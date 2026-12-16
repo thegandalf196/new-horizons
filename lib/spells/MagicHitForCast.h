@@ -58,6 +58,12 @@ DLL_LINKAGE std::optional<MagicHitRecord> magicHitForCastRemainder(const CBattle
 DLL_LINKAGE std::optional<MagicHitRecord> magicHitForShare(const CBattleInfoCallback & battle, const CSpell & spell,
 	const battle::Unit & target);
 
+/// The Runic return of damage a stack's Magic Resistance kept out of a spell:
+/// origin REFLECTED, no penetration, never grounded. The receiver's own Magic
+/// Resistance reduces it.
+DLL_LINKAGE std::optional<MagicHitRecord> magicHitForReturn(const CBattleInfoCallback & battle, const CSpell & spell,
+	const battle::Unit & target);
+
 /// A spell named as a full bypass: Force Lance. Its record meets no Magic
 /// Resistance whatever the penetration cap, and Spell Grounding does not stop
 /// it. Only a spell whose rule says so may ask for this.

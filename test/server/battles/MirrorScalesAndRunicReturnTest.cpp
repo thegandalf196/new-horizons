@@ -1,0 +1,177 @@
+/* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
+#include "StdInc.h"
+#include "ResistanceHostileEffectsFixture.h"
+
+#include "../../../lib/spells/MirrorScales.h"
+#include "../../../lib/spells/RunicReturn.h"
+
+// The two roll-free reflections of the Resistance rules: Mirror Scales turn
+// the first hostile single-target hero spell of a battle onto the nearest
+// enemy stack, and the Runic return sends the damage Magic Resistance kept
+// out back to the nearest enemy stack. Neither draws from the generator.
+
+namespace
+{
+std::shared_ptr<Bonus> scalesTestBonus(BonusType type, int32_t value)
+{
+	return std::make_shared<Bonus>(BonusDuration::PERMANENT, type, BonusSource::OTHER, value, BonusSourceID());
+}
+}
+
+class MirrorScalesAndRunicReturnTest : public ResistanceHostileEffectsTest
+{
+protected:
+	CStack * bearer = nullptr;
+	CStack * neighbour = nullptr;
+
+	/// The bearer stands on the defender's side, its enemy right next to it,
+	/// far from every other stack of the attacker's army.
+	void place(const char * bearerCreature, int32_t bearerCount)
+	{
+		bearer = addStack(BattleSide::DEFENDER, creatureByName(bearerCreature), BattleHex(10, 9), bearerCount);
+		neighbour = addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), BattleHex(9, 9), 100);
+		ASSERT_NE(bearer, nullptr);
+		ASSERT_NE(neighbour, nullptr);
+	}
+
+	int64_t open(SpellID spell, const CStack * target) const
+	{
+		spells::BattleCast cast(battle(), attackerSideHero, spells::Mode::HERO, spell.toSpell());
+		return spell.toSpell()->battleMechanics(&cast)->adjustEffectValue(target);
+	}
+
+	int64_t prevented(SpellID spell, const CStack * target) const
+	{
+		spells::BattleCast cast(battle(), attackerSideHero, spells::Mode::HERO, spell.toSpell());
+		return spell.toSpell()->battleMechanics(&cast)->magicResistancePreventedDamage(target);
+	}
+
+	void runicBearer(int32_t magicResistance)
+	{
+		place("core:pikeman", 100);
+		bearer->addNewBonus(scalesTestBonus(BonusType::NATIVE_RESISTANCE_REFLECTION, 20));
+		bearer->addNewBonus(scalesTestBonus(BonusType::MAGIC_RESISTANCE, magicResistance));
+	}
+};
+
+TEST_F(MirrorScalesAndRunicReturnTest, TheFirstHostileSpellIsTurnedToTheNearestEnemyWithoutADraw)
+{
+	prepare(SpellID::MAGIC_ARROW, 0);
+	place("core:fairieDragon", 5);
+	ASSERT_TRUE(newHorizonsMirrorScales::ready(*bearer));
+	EXPECT_EQ(newHorizonsMirrorScales::nearestEnemy(*battle(), *bearer), neighbour);
+	const auto dragonHealth = bearer->getAvailableHealth();
+	const auto neighbourHealth = neighbour->getAvailableHealth();
+	const auto generator = savedRandomizer();
+
+	ASSERT_TRUE(castAgain(SpellID::MAGIC_ARROW, bearer));
+	EXPECT_EQ(bearer->getAvailableHealth(), dragonHealth);
+	EXPECT_LT(neighbour->getAvailableHealth(), neighbourHealth);
+	EXPECT_FALSE(newHorizonsMirrorScales::ready(*bearer));
+	EXPECT_EQ(savedRandomizer(), generator);
+
+	// Once per battle: the second spell lands on the dragon.
+	const auto neighbourAfter = neighbour->getAvailableHealth();
+	ASSERT_TRUE(castAgain(SpellID::MAGIC_ARROW, bearer));
+	EXPECT_LT(bearer->getAvailableHealth(), dragonHealth);
+	EXPECT_EQ(neighbour->getAvailableHealth(), neighbourAfter);
+}
+
+TEST_F(MirrorScalesAndRunicReturnTest, AnAreaSpellIsNotTurnedAndLeavesTheScalesReady)
+{
+	equipCaster = [](CGHeroInstance & hero)
+	{
+		hero.addSpellToSpellbook(SpellID::FIREBALL);
+	};
+	prepare(SpellID::MAGIC_ARROW, 0);
+	place("core:fairieDragon", 5);
+	const auto dragonHealth = bearer->getAvailableHealth();
+	ASSERT_TRUE(castAgainAt(SpellID::FIREBALL, spells::Target{spells::Destination(bearer->getPosition())}));
+	EXPECT_LT(bearer->getAvailableHealth(), dragonHealth);
+	EXPECT_TRUE(newHorizonsMirrorScales::ready(*bearer));
+}
+
+TEST_F(MirrorScalesAndRunicReturnTest, TheReturnIsWhatMagicResistanceKeptOutLessTheReceiversOwn)
+{
+	prepare(SpellID::MAGIC_ARROW, 0);
+	runicBearer(50);
+	neighbour->addNewBonus(scalesTestBonus(BonusType::MAGIC_RESISTANCE, 30));
+	const auto whole = open(SpellID::MAGIC_ARROW, plain);
+	ASSERT_GT(whole, 0);
+	const auto kept = prevented(SpellID::MAGIC_ARROW, bearer);
+	EXPECT_EQ(kept, whole - resistance::applyToDamage(whole, 5000));
+	const auto bearerHealth = bearer->getAvailableHealth();
+	const auto neighbourHealth = neighbour->getAvailableHealth();
+	const auto generator = savedRandomizer();
+
+	ASSERT_TRUE(castAgain(SpellID::MAGIC_ARROW, bearer));
+	EXPECT_EQ(bearerHealth - bearer->getAvailableHealth(), resistance::applyToDamage(whole, 5000));
+	EXPECT_EQ(neighbourHealth - neighbour->getAvailableHealth(), resistance::applyToDamage(kept, 3000));
+	EXPECT_EQ(savedRandomizer(), generator);
+}
+
+TEST_F(MirrorScalesAndRunicReturnTest, AReturnedHitIsNeverReturnedAgain)
+{
+	prepare(SpellID::MAGIC_ARROW, 0);
+	runicBearer(50);
+	// The receiver bears the same return and Magic Resistance of its own.
+	neighbour->addNewBonus(scalesTestBonus(BonusType::NATIVE_RESISTANCE_REFLECTION, 20));
+	neighbour->addNewBonus(scalesTestBonus(BonusType::MAGIC_RESISTANCE, 30));
+	const auto whole = open(SpellID::MAGIC_ARROW, plain);
+	const auto bearerHealth = bearer->getAvailableHealth();
+	ASSERT_TRUE(castAgain(SpellID::MAGIC_ARROW, bearer));
+	EXPECT_EQ(bearerHealth - bearer->getAvailableHealth(), resistance::applyToDamage(whole, 5000));
+}
+
+TEST_F(MirrorScalesAndRunicReturnTest, AGroundedHitReturnsNothing)
+{
+	prepare(SpellID::MAGIC_ARROW, 0);
+	runicBearer(50);
+	bearer->addNewBonus(scalesTestBonus(BonusType::SPELL_GROUNDING, 5));
+	const auto neighbourHealth = neighbour->getAvailableHealth();
+	EXPECT_EQ(prevented(SpellID::MAGIC_ARROW, bearer), 0);
+	ASSERT_TRUE(castAgain(SpellID::MAGIC_ARROW, bearer));
+	EXPECT_EQ(neighbour->getAvailableHealth(), neighbourHealth);
+}
+
+TEST_F(MirrorScalesAndRunicReturnTest, TheRunicReturnIsForecastAsItIsDealt)
+{
+	prepare(SpellID::MAGIC_ARROW, 0);
+	runicBearer(50);
+	const auto callback = std::make_shared<CPlayerBattleCallback>(battle(), attackerSideHero->getOwner());
+	HostileEffectsEnvironment environment(gameState());
+	HypotheticBattle projected(&environment, callback);
+	spells::BattleCast cast(&projected, attackerSideHero, spells::Mode::HERO, SpellID(SpellID::MAGIC_ARROW).toSpell());
+	const auto mechanics = SpellID(SpellID::MAGIC_ARROW).toSpell()->battleMechanics(&cast);
+	mechanics->castEval(projected.getServerCallback(), spells::Target{spells::Destination(projected.battleGetUnitByID(bearer->unitId()))});
+	const auto forecast = projected.battleGetUnitByID(neighbour->unitId())->getAvailableHealth();
+	EXPECT_LT(forecast, neighbour->getAvailableHealth());
+
+	ASSERT_TRUE(castAgain(SpellID::MAGIC_ARROW, bearer));
+	EXPECT_EQ(neighbour->getAvailableHealth(), forecast);
+}
+
+class MirrorScalesWithoutTheRulesTest : public MirrorScalesAndRunicReturnTest
+{
+protected:
+	MirrorScalesWithoutTheRulesTest() { resistanceRules = false; }
+
+	// The shipped magic rules carry the Resistance block: take it out.
+	void mapLoaded(CMap * loaded) override
+	{
+		HeroCommandFixture::mapLoaded(loaded);
+		JsonNode rules(JsonPath::builtin("config/newHorizonsMagic"));
+		resistanceRulesForTests::optOut(rules);
+		loaded->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, rules);
+	}
+};
+
+TEST_F(MirrorScalesWithoutTheRulesTest, NothingIsTurnedOrReturned)
+{
+	prepare(SpellID::MAGIC_ARROW, 0);
+	place("core:fairieDragon", 5);
+	spells::BattleCast cast(battle(), attackerSideHero, spells::Mode::HERO, SpellID(SpellID::MAGIC_ARROW).toSpell());
+	const auto mechanics = SpellID(SpellID::MAGIC_ARROW).toSpell()->battleMechanics(&cast);
+	EXPECT_EQ(newHorizonsMirrorScales::turnedTo(*mechanics, *bearer), nullptr);
+	EXPECT_FALSE(newHorizonsRunicReturn::prepare(*mechanics, *bearer, 100).has_value());
+}

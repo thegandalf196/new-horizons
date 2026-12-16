@@ -1,0 +1,70 @@
+/* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
+#include "StdInc.h"
+#include "MirrorScales.h"
+#include "CSpell.h"
+#include "ISpellMechanics.h"
+#include "NewHorizonsMetamagicOverflow.h"
+#include "../battle/CBattleInfoCallback.h"
+#include "../battle/IBattleState.h"
+#include "../battle/Unit.h"
+#include "../battle/resistance/ResistanceAttack.h"
+#include "../bonuses/Bonus.h"
+#include "../bonuses/BonusSelector.h"
+#include "../networkPacks/SetStackEffect.h"
+#include <vcmi/ServerCallback.h>
+
+namespace newHorizonsMirrorScales
+{
+bool ready(const battle::Unit & bearer)
+{
+	if(bearer.valOfBonuses(BonusType::MAGIC_MIRROR) <= 0)
+		return false;
+	const auto markers = bearer.getBonuses(Selector::type()(BonusType::NONE));
+	return std::none_of(markers->begin(), markers->end(), [](const auto & bonus)
+	{
+		return bonus->stacking == SPENT_MARKER;
+	});
+}
+
+const battle::Unit * nearestEnemy(const CBattleInfoCallback & battle, const battle::Unit & bearer)
+{
+	const auto owner = battle.battleGetOwner(&bearer);
+	std::vector<newHorizonsMetamagic::OverflowCandidate> pool;
+	for(const auto * unit : battle.battleGetAllUnits(false))
+		if(unit)
+			pool.push_back({unit->unitId(), unit->getHexes(), unit->alive() && !unit->isGhost()
+				&& unit->isValidTarget(false) && !unit->hasBonusOfType(BonusType::SIEGE_WEAPON)
+				&& battle.battleGetOwner(unit) != PlayerColor::CANNOT_DETERMINE
+				&& battle.battleGetOwner(unit) != owner});
+	const auto selected = newHorizonsMetamagic::nearestOverflowEnemy(bearer.unitId(), bearer.getHexes(), pool);
+	return selected ? battle.battleGetUnitByID(*selected) : nullptr;
+}
+
+const battle::Unit * turnedTo(const spells::Mechanics & cast, const battle::Unit & target)
+{
+	const auto * battle = cast.battle();
+	const auto * state = battle ? battle->getBattle() : nullptr;
+	const auto * spell = dynamic_cast<const CSpell *>(cast.getSpell());
+	if(!state || !spell || !resistance::rulesActive(state->getMagicRules()))
+		return nullptr;
+	// Only an original hero cast: a turned spell is never turned again.
+	if(!cast.isGenuineHeroCast() || !cast.isNegativeSpell() || cast.isMassive()
+		|| spell->getJsonKey() == "new-horizons:forceLance"
+		|| spell->getLevelInfo(cast.getRangeLevel()).range != std::vector<int>{0})
+		return nullptr;
+	if(battle->battleGetOwner(&target) == cast.getCasterColor() || !ready(target))
+		return nullptr;
+	return nearestEnemy(*battle, target);
+}
+
+void spend(ServerCallback & server, const CBattleInfoCallback & battle, const battle::Unit & bearer)
+{
+	// Nonmagical OTHER metadata: no dispel or cleanse removes it.
+	Bonus marker(BonusDuration::ONE_BATTLE, BonusType::NONE, BonusSource::OTHER, 1, BonusSourceID());
+	marker.stacking = SPENT_MARKER;
+	SetStackEffect spent;
+	spent.battleID = battle.getBattle()->getBattleID();
+	spent.toUpdate.emplace_back(bearer.unitId(), std::vector<Bonus>{marker});
+	server.apply(spent);
+}
+}

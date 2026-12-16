@@ -107,7 +107,7 @@ const std::array<OrdinaryCreatureSpecialty, 48> ordinaryCreatureSpecialties{{
 		BonusValueType::BASE_NUMBER, "Successful ranged or melee attacks by Cyclopes and Cyclops Kings have a %VALUE%% chance to Stun the target, forfeiting its next Creature Activation.",
 		"newHorizons/heroSpecialties/YogCyclopeanBreach", "Cyclops-family ranged and melee attacks have a %VALUE%% chance to Stun the target through its next Creature Activation."},
 	{"core:ufretin", "core:dwarf", "Runic Endurance", "runicReflectionPolicyVersion", BonusType::NONE,
-		BonusValueType::BASE_NUMBER, "Dwarves and Battle Dwarves replace their native 20% and 40% Magic Resistance outcomes with equivalent hostile-spell reflection on the ordinary single resistance roll. Normal eligibility and caps apply. Illegal reflection is resisted instead, and reflected spells cannot reflect again.",
+		BonusValueType::BASE_NUMBER, "Dwarves and Battle Dwarves return the hostile spell damage their Magic Resistance keeps out to the nearest enemy stack as magical damage, which that stack's Magic Resistance reduces. A returned hit is never returned again.",
 		"newHorizons/heroSpecialties/UfretinRunicEndurance"},
 	{"core:calh", "core:gog", "Scorching Impact", "scorchingImpactDamageReductionPercent", BonusType::NONE,
 		BonusValueType::BASE_NUMBER, "Gog and Magog primary shots reduce ordinary attack damage by %VALUE%% through the victim's next accepted Creature Action, including Wait. Magical Magog primary shots qualify; splash is unchanged. Reapplication refreshes one strongest effect. Cure and Dispel do not remove it.",

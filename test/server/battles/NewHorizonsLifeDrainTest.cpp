@@ -1,5 +1,6 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "NewHorizonsLifeDrainFixture.h"
+#include "../../../lib/spells/MirrorScales.h"
 
 TEST_F(NewHorizonsLifeDrainTest, CanonicalDamageAndHealingUseActualInflictedHealth)
 {
@@ -276,7 +277,9 @@ TEST_F(NewHorizonsLifeDrainTest, ReciprocalMirrorRedirectsLifeDrainOnlyOnce)
 	ASSERT_NO_FATAL_FAILURE(verifyDesiredMirrorCase({.mirror = true, .reciprocalMirror = true}));
 }
 
-TEST_F(NewHorizonsLifeDrainTest, ReflectionWithoutEligibleRedirectCompletesOneBlockedPaidCast)
+// Under the Resistance rules Mirror Scales turn a spell only onto an eligible
+// enemy stack; with none, nothing is turned and the drain lands as aimed.
+TEST_F(NewHorizonsLifeDrainTest, MirrorScalesWithoutAnEligibleEnemyLetTheDrainLand)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	injure(friendly, 150);
@@ -291,13 +294,14 @@ TEST_F(NewHorizonsLifeDrainTest, ReflectionWithoutEligibleRedirectCompletesOneBl
 	const auto mana = attackerSideHero->getManaAvailable();
 	const auto casts = server.castsOf(lifeDrainSpell()).size();
 	ASSERT_TRUE(cast(enemy, friendly));
-	EXPECT_EQ(mirrorRecipientSnapshot(*battle()), before);
+	EXPECT_NE(mirrorRecipientSnapshot(*battle()), before);
 	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - 5);
 	const auto completed = server.castsOf(lifeDrainSpell());
 	ASSERT_EQ(completed.size(), casts + 1);
-	EXPECT_EQ(completed.back().announcement.reflectedCres, (std::set<uint32_t>{enemy->unitId()}));
-	EXPECT_TRUE(completed.back().announcement.affectedCres.empty());
+	EXPECT_TRUE(completed.back().announcement.reflectedCres.empty());
+	EXPECT_FALSE(completed.back().announcement.affectedCres.empty());
 	EXPECT_EQ(completed.back().announcement.paidHeroManaCost, 5);
+	EXPECT_TRUE(newHorizonsMirrorScales::ready(*enemy));
 }
 
 TEST_F(NewHorizonsLifeDrainTest, MirrorCharacterizationSeventyFivePercentResistanceRejectsDamageAndDependentHeal)

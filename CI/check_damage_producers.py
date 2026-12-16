@@ -99,6 +99,7 @@ DAMAGE_CALLERS = {
     "lib/spells/BattleSpellRunicReflection.cpp": [(SPELL, "reflected damage of the cast spell")],
     "lib/spells/NewHorizonsMetamagicCompletion.cpp": [(SPELL, "deferred metamagic damage of the cast spell")],
     "lib/spells/NewHorizonsMetamagicOverflow.cpp": [(MAGIC, "overflow onto the secondary target")],
+    "lib/spells/RunicReturn.cpp": [(MAGIC, "the Runic return of damage Magic Resistance kept out of a spell")],
     "lib/spells/effects/native/DamageApplication.cpp": [
         (SPELL, "spell damage; a moat is a non-magical spell, so its damage is unclassified (recorded exception: terrain)"),
         (SPELL, "spell damage with an overflow witness; moats as above"),

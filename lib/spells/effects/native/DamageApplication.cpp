@@ -7,6 +7,7 @@
 #include "../../CSpell.h"
 #include "../../NewHorizonsImplosion.h"
 #include "../../NewHorizonsInfernoSpecialties.h"
+#include "../../RunicReturn.h"
 #include "../../../battle/CUnitState.h"
 #include "../../../combatScripts/nativeEvents/NativeEventCommon.h"
 #include "../../../mapObjects/CGHeroInstance.h"
@@ -151,11 +152,17 @@ void Damage::apply(ServerCallback * server, const Mechanics * mechanics, const T
 		server->recordResolvedSpellRecipient(id);
 		const auto origin = unit->getPosition();
 		const auto amount = damageForTarget(index, mechanics, unit);
+		const bool killBy = parameters["killByPercentage"].Bool() || parameters["killByCount"].Bool();
+		std::optional<newHorizonsRunicReturn::Pending> runicReturn;
+		if(!killBy)
+			runicReturn = newHorizonsRunicReturn::prepare(*mechanics, *unit, amount);
 		const auto baseline = describeChanges && reaper ? beforeExecution(*mechanics, *unit) : std::pair<int64_t, int64_t>{};
 		newHorizonsMetamagic::OverflowPrimaryDamage witness;
 		const auto damageContext = mechanics->spellDamageContext(*unit);
 		const auto [damage, killed] = nativeEvents::damage(context, *unit, amount, mechanics->getUnitCaster(), true, nullptr, parameters["destroyRemains"].Bool(), false, &witness, &damageContext);
 		infernoSpellSpecialties::applyFireballRider(*server, *mechanics, *unit);
+		if(runicReturn)
+			newHorizonsRunicReturn::deal(context, *mechanics, *unit, *runicReturn);
 		if(!indirect && mechanics->isGenuineHeroCast() && !mechanics->isRunicReflectionShare())
 			server->recordMetamagicOverflowPrimary(witness);
 		if(mechanics->getSpell()->isMagical() && !indirect)

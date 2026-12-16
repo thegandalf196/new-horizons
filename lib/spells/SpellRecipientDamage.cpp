@@ -67,7 +67,14 @@ int64_t BaseMechanics::adjustEffectValueBeforeExecution(const battle::Unit * tar
 	return adjustEffectValueImpl(target, false);
 }
 
-int64_t BaseMechanics::adjustEffectValueImpl(const battle::Unit * target, const bool applyExecution) const
+int64_t BaseMechanics::magicResistancePreventedDamage(const battle::Unit * target) const
+{
+	int64_t prevented = 0;
+	adjustEffectValueImpl(target, true, &prevented);
+	return prevented;
+}
+
+int64_t BaseMechanics::adjustEffectValueImpl(const battle::Unit * target, const bool applyExecution, int64_t * prevented) const
 {
 	if(newHorizonsMetamagic::recipientDamagePercent(*this, target) == 0) return 0;
 	const auto * hero = caster ? caster->getHeroCaster() : nullptr;
@@ -123,6 +130,9 @@ int64_t BaseMechanics::adjustEffectValueImpl(const battle::Unit * target, const 
 		holdReductionBasisPoints, finalDamageMultiplierPercent, useIndependentMagicalDamageReduction,
 		usesNewHorizonsMagicV3(), true, perkReductionBasisPoints,
 		useIndependentMagicalDamageReduction ? penetrations : std::vector<int>{}, hit ? &*hit : nullptr);
+	// What Spell Grounding stopped is not Magic Resistance's.
+	if(prevented && hit && !hit->grounded)
+		*prevented = hit->prevented;
 	if(hero && target && cb)
 		adjustedDamage = newHorizonsRampart::holyWrathDamage(*cb, hero, *owner, *target, adjustedDamage);
 	adjustedDamage = newHorizonsMetamagic::spellDamage(adjustedDamage, getMetamagicCastProfile(), *cb,

@@ -12,6 +12,7 @@
 #include "../../lib/mapObjects/CGHeroInstance.h"
 #include "../../lib/spells/BattleSpellMechanics.h"
 #include "../../lib/spells/CSpell.h"
+#include "../../lib/spells/MirrorScales.h"
 #include "../../lib/spells/NewHorizonsMagic.h"
 #include "../../lib/spells/NewHorizonsSpellAvailability.h"
 
@@ -102,6 +103,10 @@ SpellProjection projectSpell(HypotheticBattle & state, const CBattleInfoCallback
 	std::optional<newHorizonsLifeDrain::ProjectionReceipt> preparedLifeDrain;
 	{
 		auto mechanics = candidate.spell->battleMechanics(&cast);
+		// Mirror Scales would turn this cast onto one of the AI's own stacks.
+		if(!candidateTarget.empty() && candidateTarget.front().unitValue
+			&& newHorizonsMirrorScales::turnedTo(*mechanics, *candidateTarget.front().unitValue))
+			return {};
 		result.metamagic = metamagicAI::observeBefore(state, *mechanics);
 		if(isCanonicalVerdantPrison(candidate.spell))
 		{

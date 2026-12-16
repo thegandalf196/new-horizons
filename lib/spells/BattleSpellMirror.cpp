@@ -18,6 +18,7 @@
 #include "NewHorizonsNaturesWrath.h"
 #include "NewHorizonsSpellAvailability.h"
 #include "NewHorizonsSorcery.h"
+#include "MirrorScales.h"
 #include "../ScopeGuard.h"
 #include "../battle/CBattleInfoCallback.h"
 #include "../battle/IBattleState.h"
@@ -256,9 +257,12 @@ bool BattleSpellMechanics::prepareCompoundMirror(ServerCallback * server, Battle
 			// Life Drain redirects its entire ordered relationship, once. The
 			// origin still owns potency, payment, Luck and the completion receipt.
 			sc.reflectedCres.insert(original->unitId());
-			const auto * redirected = getRandomUnitForOwner(rng, getCasterColor());
+			const auto * scales = rejectionRollsRetired(*this) ? newHorizonsMirrorScales::turnedTo(*this, *original) : nullptr;
+			const auto * redirected = scales ? scales : getRandomUnitForOwner(rng, getCasterColor());
 			if(!redirected)
 				continue; // A machine-only opposing army leaves this reflection blocked.
+			if(scales)
+				newHorizonsMirrorScales::spend(*server, *battle(), *original);
 			mode = Mode::MAGIC_MIRROR;
 			aim = {Destination(redirected), Destination(original)};
 			sc.tile = redirected->getPosition();
@@ -267,13 +271,17 @@ bool BattleSpellMechanics::prepareCompoundMirror(ServerCallback * server, Battle
 			// damage recipient, with the normal precise resistance sample policy.
 			resistanceRolls.clear();
 			resistantUnitIds.clear();
-			const int bp = newHorizonsMetamagic::normalResistanceBasisPoints(*this, redirected);
-			const bool precise = bp % 100 != 0;
-			const ResistanceSample sample{rng.nextInt(0, precise ? 9999 : 99),
-				precise ? ResistanceSample::Scale::BasisPoints : ResistanceSample::Scale::Percent};
-			resistanceRolls.push_back({redirected->unitId(), bp, sample.resists(bp), false, sample});
-			if(sample.resists(bp))
-				resistantUnitIds.insert(redirected->unitId());
+			// Mirror Scales draw nothing: the Resistance rules reject no spell.
+			if(!scales)
+			{
+				const int bp = newHorizonsMetamagic::normalResistanceBasisPoints(*this, redirected);
+				const bool precise = bp % 100 != 0;
+				const ResistanceSample sample{rng.nextInt(0, precise ? 9999 : 99),
+					precise ? ResistanceSample::Scale::BasisPoints : ResistanceSample::Scale::Percent};
+				resistanceRolls.push_back({redirected->unitId(), bp, sample.resists(bp), false, sample});
+				if(sample.resists(bp))
+					resistantUnitIds.insert(redirected->unitId());
+			}
 			if(!isReceptive(redirected) || wouldResist(redirected))
 			{
 				sc.resistedCres.insert(redirected->unitId());
@@ -318,6 +326,8 @@ bool BattleSpellMechanics::isReflected(ServerCallback * server, const battle::Un
 	const bool friendlyBlink = owner->getJsonKey() == newHorizonsBlink::SPELL_ID && unit->unitSide() == casterSide;
 	if(!targetCanReflectSpell || friendlyBlink)
 		return false;
+	if(rejectionRollsRetired(*this))
+		return server && newHorizonsMirrorScales::turnedTo(*this, *unit);
 
 	const int chance = unit->valOfBonuses(BonusType::MAGIC_MIRROR);
 	const auto draw = [&rng, chance]()
@@ -342,9 +352,13 @@ bool BattleSpellMechanics::isReflected(ServerCallback * server, const battle::Un
 void BattleSpellMechanics::reflect(ServerCallback * server, BattleSpellCast & sc, vstd::RNG & rng, const battle::Unit * unit)
 {
 	auto otherSide = battle()->otherSide(unit->unitSide());
-	auto newTarget = getRandomUnit(rng, otherSide);
+	const auto * scales = rejectionRollsRetired(*this) ? newHorizonsMirrorScales::turnedTo(*this, *unit) : nullptr;
+	auto newTarget = scales ? scales : getRandomUnit(rng, otherSide);
 	if (newTarget == nullptr)
 		throw std::runtime_error("Failed to find random unit to reflect spell!");
+	// Spent before the turned cast resolves, so nothing in it can turn it again.
+	if(scales)
+		newHorizonsMirrorScales::spend(*server, *battle(), *unit);
 	auto reflectedTo = newTarget->getPosition();
 
 	mode = Mode::MAGIC_MIRROR;

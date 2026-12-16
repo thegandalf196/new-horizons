@@ -1137,6 +1137,8 @@ set(lib_MAIN_SRCS
 	spells/BattleSpellMirror.cpp
 	spells/BattleSpellRunicReflection.cpp
 	spells/NewHorizonsRunicReflection.cpp
+	spells/MirrorScales.cpp
+	spells/RunicReturn.cpp
 	spells/RunicCreatureCaster.cpp
 	spells/BonusCaster.cpp
 	spells/IncomingSpellDamage.cpp
@@ -2338,6 +2340,8 @@ set(lib_MAIN_HEADERS
 	spells/ExternalCaster.h
 	spells/ISpellMechanics.h
 	spells/NewHorizonsRunicReflection.h
+	spells/MirrorScales.h
+	spells/RunicReturn.h
 	spells/ResistanceSample.h
 	spells/SpellBonusProvenance.h
 	spells/RunicCreatureCaster.h

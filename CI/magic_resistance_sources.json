@@ -547,6 +547,11 @@
 			"status": "notYet",
 			"missing": "Magical cutover: this older bonus is read by its own fold; under the Resistance rules it must be bridged into Magic Resistance or replaced by a RESISTANCE grant.",
 			"files": {
+				"Mods/new-horizons/mod.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
 				"Mods/vcmi/Content/config/translations/chinese.json": {
 					"count": 1,
 					"status": "outside",
@@ -682,6 +687,11 @@
 					"status": "notYet",
 					"missing": "Grants the bonus. It turns spells by a roll also under the Resistance rules (rolls.isReflected) until the mirror has its form without a roll."
 				},
+				"config/newHorizonsCombatTexts.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
 				"config/spells/timed.json": {
 					"count": 1,
 					"status": "notYet",
@@ -732,6 +742,16 @@
 					"status": "outside",
 					"reason": "The cast mode spells::Mode::MAGIC_MIRROR, not the bonus type."
 				},
+				"lib/spells/MirrorScales.cpp": {
+					"count": 1,
+					"status": "migrated",
+					"note": "Mirror Scales: under the Resistance rules the bonus marks a stack that turns the first hostile single-target hero spell of a battle; nothing is drawn."
+				},
+				"lib/spells/MirrorScales.h": {
+					"count": 1,
+					"status": "migrated",
+					"note": "Mirror Scales: under the Resistance rules the bonus marks a stack that turns the first hostile single-target hero spell of a battle; nothing is drawn."
+				},
 				"lib/spells/NewHorizonsMetamagicEffects.cpp": {
 					"count": 1,
 					"status": "notYet",
@@ -759,7 +779,17 @@
 					"status": "outside",
 					"reason": "The declaration of the bonus type; it stays until the type is deleted with the older rules."
 				},
-				"lib/spells/NewHorizonsRunicReflection.cpp": 2
+				"lib/spells/NewHorizonsRunicReflection.cpp": 2,
+				"lib/spells/RunicReturn.cpp": {
+					"count": 1,
+					"status": "migrated",
+					"note": "The Runic return: under the Resistance rules the bonus marks a stack that returns the damage its Magic Resistance kept out."
+				},
+				"lib/spells/RunicReturn.h": {
+					"count": 1,
+					"status": "migrated",
+					"note": "The Runic return: under the Resistance rules the bonus marks a stack that returns the damage its Magic Resistance kept out."
+				}
 			}
 		},
 		"TARGET_MAGICAL_DAMAGE_REDUCTION_PENETRATION": {
@@ -807,6 +837,11 @@
 				"lib/spells/NewHorizonsPandemonium.cpp": 1,
 				"lib/spells/ObstacleCasterProxy.cpp": 1,
 				"lib/spells/PlacementSpellEffectPreview.cpp": 1,
+				"lib/spells/RunicReturn.cpp": {
+					"count": 1,
+					"status": "migrated",
+					"note": "The return passes its resolved REFLECTED record, so the older fold does not run beside it."
+				},
 				"lib/spells/SpellRecipientDamage.cpp": 2,
 				"lib/spells/StormSpellEffectPreview.cpp": 1
 			}
@@ -2521,6 +2556,10 @@
 			"server/tests/CureFixture.cpp": {
 				"status": "outside",
 				"reason": "a test fixture"
+			},
+			"lib/spells/MirrorScales.cpp": {
+				"status": "outside",
+				"reason": "a battle-long marker on the bearer's own stack; no hostile effect"
 			}
 		}
 	}

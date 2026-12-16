@@ -534,6 +534,9 @@ public:
 	virtual bool isMagicalEffect() const = 0;
 
 	virtual int64_t adjustEffectValue(const battle::Unit * target) const = 0;
+	/// Damage of this spell on the target that Magic Resistance kept out (not
+	/// Spell Grounding). Zero without the Resistance rules.
+	virtual int64_t magicResistancePreventedDamage(const battle::Unit * target) const { return 0; }
 	/// Only creature-active direct damage inherits Morale or an active Second Wind output.
 	virtual int32_t getDirectCreatureActivationDamagePercent() const { return 100; }
 	/// Exact producer-scoped multiplier, independent of Morale/Second Wind output.
@@ -678,6 +681,7 @@ public:
 	bool isMagicalEffect() const override;
 
 	int64_t adjustEffectValue(const battle::Unit * target) const override;
+	int64_t magicResistancePreventedDamage(const battle::Unit * target) const override;
 	int32_t getDirectCreatureActivationDamagePercent() const override;
 	int32_t getInspirationalLeaderCreatureDamagePercent() const override;
 	int64_t adjustEffectValueBeforeExecution(const battle::Unit * target) const override;
@@ -707,7 +711,8 @@ protected:
 	newHorizonsMetamagic::CastProfile metamagicCastProfile;
 	/// Register only at an accepted execution seam, never during UI prediction.
 	void registerOverwhelmingFormulaCast(ServerCallback * server);
-	int64_t adjustEffectValueImpl(const battle::Unit * target, bool applyExecution) const;
+	/// `prevented` receives what Magic Resistance kept out of the hit, when asked.
+	int64_t adjustEffectValueImpl(const battle::Unit * target, bool applyExecution, int64_t * prevented = nullptr) const;
 	bool forceNonSmartTargeting = false;
 	bool usesNewHorizonsBerserkTargeting() const;
 	bool usesNewHorizonsDispelRules() const;
