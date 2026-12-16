@@ -89,6 +89,7 @@ constexpr std::array STATUS_BINDINGS{
 	StatusBinding{"warcastOpening", "new-horizons:warcast.opening.exposed.attacker"},
 	StatusBinding{"warcastOpening", "new-horizons:warcast.opening.exposed.defender"},
 	StatusBinding{"shadowHex", "state:shroudOfMalassa.shadowHex"},
+	StatusBinding{"brittle", "new-horizons:rampart-specialty:brittle"},
 };
 
 constexpr std::string_view STATUS_ROW_PREFIX = "status:";

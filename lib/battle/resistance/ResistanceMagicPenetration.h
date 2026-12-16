@@ -16,6 +16,10 @@ namespace resistance
 {
 inline constexpr int32_t SPELL_PENETRATION_BASIS_POINTS = 1000;
 inline constexpr int32_t ARCHMAGE_PENETRATION_BASIS_POINTS = 500;
+/// Annihilator: Disintegrate pierces 10 more points.
+inline constexpr int32_t ANNIHILATOR_PENETRATION_BASIS_POINTS = 1000;
+/// Overwhelming Formula: the side's first hostile damaging spell of the combat pierces 15 more points.
+inline constexpr int32_t OVERWHELMING_FORMULA_PENETRATION_BASIS_POINTS = 1500;
 inline constexpr int32_t CAPACITOR_PENETRATION_CEILING_BASIS_POINTS = 1500;
 
 /// What the casting hero's perks give a hostile cast of this spell: Spell

@@ -122,7 +122,7 @@ TEST(ResistanceEffectsTest, TheFourMarksAreNumericRowsOfTheInstalledTable)
 		GTEST_SKIP() << "the installed configuration is not mounted here";
 	JsonNode rules;
 	rules["resistance"]["effects"] = installed;
-	for(const char * mark : {"status:spellshock", "status:exposedWeakness", "status:warcastOpening", "status:shadowHex"})
+	for(const char * mark : {"status:spellshock", "status:exposedWeakness", "status:warcastOpening", "status:shadowHex", "status:brittle"})
 	{
 		const auto row = resistance::effectRow(rules, mark);
 		ASSERT_TRUE(row.has_value()) << mark;

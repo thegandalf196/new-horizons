@@ -16,6 +16,7 @@
 #include "../../lib/spells/CSpell.h"
 #include "../../lib/spells/ISpellMechanics.h"
 #include "../../lib/spells/NewHorizonsMetamagicCompletion.h"
+#include "../../lib/spells/SpellBonusProvenance.h"
 
 namespace battleRampartSpecialties
 {
@@ -110,8 +111,10 @@ void completeCast(CGameHandler & handler, const CBattleInfoCallback & battle, co
 		// Brittle: an enemy stack Alagar's ice spell actually hit loses its Defend.
 		if(newHorizonsRampart::isIceSpell(spell.getId()) && unit->unitSide() != side
 			&& unit->getAvailableHealth() < healthBefore)
-			if(const auto marker = newHorizonsRampart::brittleMarker(&hero))
+			if(auto marker = newHorizonsRampart::brittleMarker(&hero))
 			{
+				// The mark is a hostile effect: Magic Resistance shrinks it.
+				marker->val = spells::resistedMarkPercent(battle, *unit, hero.getOwner(), "brittle", marker->val);
 				newHorizonsMetamagic::cancelDefend(*handler.spellcastEnvironment(), battle, *unit);
 				refresh(handler, battle, *unit, *marker);
 				logLine(handler, battle, "new-horizons.rampart.brittle.log", *unit);

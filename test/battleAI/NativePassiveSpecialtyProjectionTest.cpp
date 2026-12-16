@@ -9,6 +9,8 @@
 #include "../../lib/battle/NewHorizonsBulwark.h"
 #include "../../lib/bonuses/Updaters.h"
 #include "../../lib/bonuses/Limiters.h"
+#include "../../lib/battle/NewHorizonsConfluxCombatSpecialties.h"
+#include "../../lib/entities/hero/NewHorizonsPassiveSpecialtyBonuses.h"
 #include "../../client/windows/CreatureDefensePresentation.h"
 using namespace heroQueueTest;
 class NativePassiveSpecialtyProjectionTest : public HeroQueueSelectorTest
@@ -416,4 +418,56 @@ TEST_F(NativePassiveSpecialtyProjectionTest, ReboundUnknownSourceRefusesBeforeEx
 	static_cast<BattleProxy &>(*parent) = static_cast<const BattleProxy &>(*rebound);
 	EXPECT_THROW(unit->valOfBonuses(BonusType::PHYSICAL_DEFENSE), std::invalid_argument);
 	EXPECT_EQ(*calls, 0);
+}
+
+namespace
+{
+int passiveSpecialtyValue(const std::vector<std::shared_ptr<Bonus>> & bundle, BonusType type)
+{
+	int result = 0;
+	for(const auto & bonus : bundle)
+		if(bonus->type == type)
+			result += bonus->val;
+	return result;
+}
+}
+
+TEST_F(NativePassiveSpecialtyProjectionTest, PerfectMountGrowsResistanceThenGroundingThenImmunity)
+{
+	ASSERT_NO_FATAL_FAILURE(prepareWorld("core:aeris"));
+	// Magic Resistance min(40, 20 + level); Grounding 1 / 2 / 3 from level 5 / 10 / 15; immunity from 20.
+	const std::array<std::tuple<int, int, int, int>, 5> rows{{{1, 21, 0, 0}, {5, 25, 1, 0}, {10, 30, 2, 0}, {20, 40, 3, 1}, {30, 40, 3, 1}}};
+	for(const auto & [level, resistance, grounding, immunity] : rows)
+	{
+		SCOPED_TRACE(level);
+		attackerSideHero->level = level;
+		const auto bundle = newHorizonsHeroes::passiveCreatureSpecialtyBonuses(*attackerSideHero);
+		EXPECT_EQ(passiveSpecialtyValue(bundle, BonusType::SPELL_DAMAGE_REDUCTION), resistance);
+		EXPECT_EQ(passiveSpecialtyValue(bundle, BonusType::SPELL_GROUNDING), grounding);
+		EXPECT_EQ(passiveSpecialtyValue(bundle, BonusType::MAGICAL_DAMAGE_IMMUNITY), immunity);
+	}
+}
+
+TEST_F(NativePassiveSpecialtyProjectionTest, TreantmootGrowsByHalfAPointPerLevel)
+{
+	const std::array<std::pair<int, int>, 4> rows{{{1, 1050}, {10, 1500}, {20, 2000}, {30, 2000}}};
+	ASSERT_NO_FATAL_FAILURE(prepareWorld("core:ryland"));
+	for(const auto & [level, value] : rows)
+	{
+		attackerSideHero->level = level;
+		const auto bundle = newHorizonsHeroes::passiveCreatureSpecialtyBonuses(*attackerSideHero);
+		EXPECT_EQ(passiveSpecialtyValue(bundle, BonusType::PHYSICAL_DAMAGE_REDUCTION_BASIS_POINTS), value) << level;
+	}
+}
+
+TEST_F(NativePassiveSpecialtyProjectionTest, AvleesGiftGivesPixiesTheSameValueAgainstEverything)
+{
+	ASSERT_NO_FATAL_FAILURE(prepareWorld("core:ciele"));
+	for(const auto & [level, value] : std::array<std::pair<int, int>, 4>{{{1, 1050}, {10, 1500}, {20, 2000}, {30, 2000}}})
+	{
+		attackerSideHero->level = level;
+		const auto bundle = newHorizonsConfluxCombat::passiveBonuses(*attackerSideHero);
+		EXPECT_EQ(passiveSpecialtyValue(bundle, BonusType::PHYSICAL_DAMAGE_REDUCTION_BASIS_POINTS), value) << level;
+		EXPECT_EQ(passiveSpecialtyValue(bundle, BonusType::SPELL_DAMAGE_REDUCTION_BASIS_POINTS), value) << level;
+	}
 }

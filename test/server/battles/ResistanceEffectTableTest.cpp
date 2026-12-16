@@ -26,6 +26,7 @@ const std::map<std::string, std::string> effectTableUncastRows = {
 	{"status:exposedWeakness", "a mark whose percent shrinks where it is built; checked in ResistanceHostileEffectsTest"},
 	{"status:warcastOpening", "a mark whose percent shrinks where it is built; checked in ResistanceHostileEffectsTest"},
 	{"status:shadowHex", "a percent shrunk where it is read; checked in ResistanceHostileEffectsTest"},
+	{"status:brittle", "a mark in permille shrunk where Alagar's ice spell leaves it; checked in ResistanceHeroSourcesTest"},
 };
 
 /// Bonus types of a checked row that neither the cast here nor the spell data shows, each with the reason.

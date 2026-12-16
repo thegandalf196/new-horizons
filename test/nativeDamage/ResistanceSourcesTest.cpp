@@ -4,6 +4,7 @@
 
 #include "../../lib/battle/resistance/ResistanceAttack.h"
 #include "../../lib/battle/resistance/ResistanceBonusBridge.h"
+#include "../../lib/battle/resistance/ResistanceMagicPenetration.h"
 #include "../../lib/battle/resistance/ResistanceMath.h"
 #include "../../lib/battle/resistance/ResistanceSources.h"
 #include "../../lib/bonuses/Bonus.h"
@@ -85,7 +86,6 @@ void resistanceSetToday(ResistanceSourceId id, DamageAttackInfo & p)
 	case ResistanceSourceId::ARCANE_BULWARK: p.arcaneBulwarkReductionPercent = 10; break;
 	case ResistanceSourceId::COVERING_FIRE: p.resistanceFacts.coveringFireBasisPoints = 1500; break;
 	case ResistanceSourceId::DAPPLED_COVER: p.resistanceFacts.dappledCoverBasisPoints = 2000; break;
-	case ResistanceSourceId::LUCKY_RECOVERY: p.resistanceFacts.luckyRecoveryBasisPoints = 1500; break;
 	case ResistanceSourceId::PHANTOM_FORM: p.resistanceFacts.phantomForm = true; break;
 	case ResistanceSourceId::HARDENED: p.resistanceFacts.hardenedPermille = 200; break;
 	default: break;
@@ -121,7 +121,6 @@ const std::vector<ResistanceSourceCase> RESISTANCE_SOURCE_CASES{
 	{ResistanceSourceId::ARCANE_BULWARK, 1000, 1000},
 	{ResistanceSourceId::COVERING_FIRE, 0, 1500},
 	{ResistanceSourceId::DAPPLED_COVER, 0, 2000},
-	{ResistanceSourceId::LUCKY_RECOVERY, 0, 1500},
 	{ResistanceSourceId::PHANTOM_FORM, 5000, 5000},
 };
 
@@ -339,12 +338,11 @@ TEST(ResistanceBridge, OlderProtectionBonusesTakeTheirFinalValues)
 	EXPECT_EQ(resistance::bridgedValue(resistanceBridgeBonus(basis, 1750, "new-horizons:elementalTides:earth")), 1000);
 	EXPECT_EQ(resistance::bridgedValue(resistanceBridgeBonus(basis, 1000, "new-horizons:elementalTides:ebb")), 1000);
 	EXPECT_EQ(resistance::bridgedValue(resistanceBridgeBonus(basis, 1500, "new-horizons:shroudOfMalassa.evasiveShroud")), 1500);
-	// Treantmoot and Avlee's Gift: 10 + 1 per level to 30 becomes 10 + 0.5 per level to 20.
+	// Treantmoot and Avlee's Gift carry their final value (10 + 0.5 per level, at most 20).
 	const std::string treantmoot = "new-horizons:ordinary-passive:core:ryland:dendroidProtection";
-	EXPECT_EQ(resistance::bridgedValue(resistanceBridgeBonus(basis, 1000, treantmoot)), 1000);
-	EXPECT_EQ(resistance::bridgedValue(resistanceBridgeBonus(basis, 2000, treantmoot)), 1500);
-	EXPECT_EQ(resistance::bridgedValue(resistanceBridgeBonus(basis, 3000, treantmoot)), 2000);
-	EXPECT_EQ(resistance::bridgedValue(resistanceBridgeBonus(basis, 3000, "new-horizons:conflux:core:ciele:physical")), 2000);
+	EXPECT_EQ(resistance::bridgedValue(resistanceBridgeBonus(basis, 1050, treantmoot)), 1050);
+	EXPECT_EQ(resistance::bridgedValue(resistanceBridgeBonus(basis, 2000, treantmoot)), 2000);
+	EXPECT_EQ(resistance::bridgedValue(resistanceBridgeBonus(basis, 1250, "new-horizons:conflux:core:ciele:physical")), 1250);
 	EXPECT_EQ(resistance::bridgedValue(resistanceBridgeBonus(basis, 3000, "new-horizons:conflux:core:erdamon:physical")), 1500);
 	// Shield of Chaos: min(80, 50 + 0.15 SP) as "largest only" becomes min(50, 35 + 0.15 SP).
 	// "The largest only" from anything but the Shield of Chaos spell keeps its own number:
@@ -471,7 +469,8 @@ TEST(ResistanceOverflow, ThePhysicalCombinationsComeOutOfTheTableWithTheSameTota
 	EXPECT_EQ(ranged(resistanceWith(true, {HEAVENLY_GALE, ARMORER})), 5000);
 	auto gargoyles = resistanceWith(true, {PAVISE, BATTLECRAFT_DEFEND, ARMORER, STONE_SENTINEL});
 	EXPECT_EQ(ranged(gargoyles), 6500);
-	EXPECT_EQ(ranged(resistanceWith(true, {DAPPLED_COVER, LUCKY_RECOVERY, ARMORER})), 5000);
+	// Dappled Cover is the one Sylvan cover source: its stronger variant 20 and the Armorer 15.
+	EXPECT_EQ(ranged(resistanceWith(true, {DAPPLED_COVER, ARMORER})), 3500);
 	EXPECT_EQ(melee(resistanceWith(false, {PHANTOM_FORM})), 5000);
 }
 
@@ -510,4 +509,31 @@ TEST(ResistanceSources, BattlefieldMasteryGivesDefenseInPlaceOfASecondDefendValu
 	blow.resistanceFacts.masteryDefense = resistance::MASTERY_DEFENSE;
 	// +4 Defense: 4 x 2.5% less before the Resistance.
 	EXPECT_EQ(nativeDamage::calculate(blow, facts).damage.min, 855);
+}
+
+TEST(ResistanceSources, LevelGrownSpecialtiesAtHeroLevelsOneTenTwentyAndThirty)
+{
+	const std::array<int, 4> levels{1, 10, 20, 30};
+	// Sorsha min(25, 10 + level / 2), Marius min(20, 8 + level / 2), Stone Sentinel min(15, 5 + level / 2).
+	const std::array<int32_t, 4> sorsha{1000, 1500, 2000, 2500};
+	const std::array<int32_t, 4> marius{800, 1300, 1800, 2000};
+	const std::array<int32_t, 4> sentinel{500, 1000, 1500, 1500};
+	// Avlee's Gift and Treantmoot: 10 + exactly 0.5 per level, at most 20.
+	const std::array<int32_t, 4> halfPoint{1050, 1500, 2000, 2000};
+	for(size_t index = 0; index < levels.size(); ++index)
+	{
+		SCOPED_TRACE(levels[index]);
+		EXPECT_EQ(resistance::levelGrownBasisPoints(1000, levels[index], 2500), sorsha[index]);
+		EXPECT_EQ(resistance::levelGrownBasisPoints(800, levels[index], 2000), marius[index]);
+		EXPECT_EQ(resistance::levelGrownBasisPoints(500, levels[index], 1500), sentinel[index]);
+		EXPECT_EQ(resistance::halfPointPerLevelBasisPoints(resistance::AVLEES_GIFT_BASE_BASIS_POINTS, levels[index],
+			resistance::AVLEES_GIFT_CEILING_BASIS_POINTS), halfPoint[index]);
+		EXPECT_EQ(resistance::halfPointPerLevelBasisPoints(resistance::TREANTMOOT_BASE_BASIS_POINTS, levels[index],
+			resistance::TREANTMOOT_CEILING_BASIS_POINTS), halfPoint[index]);
+	}
+	// The sheet's example: 12.5 at level 5.
+	EXPECT_EQ(resistance::halfPointPerLevelBasisPoints(1000, 5, 2000), 1250);
+	// Annihilator 10 and Overwhelming Formula 15 points of penetration.
+	EXPECT_EQ(resistance::ANNIHILATOR_PENETRATION_BASIS_POINTS, 1000);
+	EXPECT_EQ(resistance::OVERWHELMING_FORMULA_PENETRATION_BASIS_POINTS, 1500);
 }

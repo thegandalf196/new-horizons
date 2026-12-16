@@ -3,6 +3,7 @@
 #include "ResistanceMagicSources.h"
 
 #include "../CBattleInfoCallback.h"
+#include "../ConsecratedArms.h"
 #include "../CurrentFireBasis.h"
 #include "../NewHorizonsCommandResources.h"
 #include "../NewHorizonsWarcast.h"
@@ -26,17 +27,22 @@ constexpr std::array<MagicSourceRow, static_cast<size_t>(MagicSource::COUNT)> MA
 	{MagicSource::BONEWARD, "necromancy.boneward", "Boneward"},
 	{MagicSource::UNBROKEN_RANKS, "command.unbrokenRanks.magic", "Unbroken Ranks"},
 	{MagicSource::AURA_OF_RESISTANCE, "unicorn.aura", "Aura of Resistance"},
+	{MagicSource::STEADFAST_SOUL, "divineMandate.steadfastSoul", "Steadfast Soul"},
 }};
 
-bool magicSourceAuraCovers(const CBattleInfoCallback & battle, const battle::Unit & target)
+/// The strongest adjacent aura only; the bearer of an aura is not covered by
+/// its own. The Unicorn's aura is 15 and Clancy's specialty adds 10 to it.
+int64_t magicSourceAuraBasisPoints(const CBattleInfoCallback & battle, const battle::Unit & target)
 {
-	// The strongest aura only, so one neighbour is enough; the bearer of an
-	// aura is not covered by its own.
+	int64_t strongest = 0;
 	for(const auto * neighbour : battle.battleAdjacentUnits(&target))
 		if(neighbour && neighbour != &target && neighbour->alive() && neighbour->unitSide() == target.unitSide()
 			&& neighbour->hasBonusOfType(BonusType::SPELL_RESISTANCE_AURA))
-			return true;
-	return false;
+		{
+			const int value = neighbour->valOfBonuses(BonusType::SPELL_RESISTANCE_AURA);
+			strongest = std::max<int64_t>(strongest, value > 0 ? int64_t{value} * 100 : 1500);
+		}
+	return strongest;
 }
 
 template<typename Emit>
@@ -63,8 +69,9 @@ void magicSourcesVisit(const CBattleInfoCallback & battle, const battle::Unit & 
 	// The spell half of Unbroken Ranks and of the Warfare reduction: 10 inside
 	// the statistic, where the older rules took a fifth off after everything.
 	give(UNBROKEN_RANKS, newHorizonsCommand::unbrokenRanks(battle, &target) ? 1000 : 0);
-	if(magicSourceAuraCovers(battle, target))
-		give(AURA_OF_RESISTANCE, 1500);
+	give(AURA_OF_RESISTANCE, magicSourceAuraBasisPoints(battle, target));
+	// 10 + 0.05 per point of Faith, at most 25, while the prayer lasts.
+	give(STEADFAST_SOUL, consecratedArms::prayerValues(target, consecratedArms::Prayer::STEADFAST_SOUL).resistanceBP);
 }
 }
 

@@ -20,6 +20,7 @@
 #include "../../../lib/spells/CSpellHandler.h"
 #include "../../../lib/spells/IncomingMagicalDamage.h"
 #include "../../../lib/spells/ISpellMechanics.h"
+#include "../../../lib/spells/SpellBonusProvenance.h"
 
 // The natural Resistances of creatures and artifacts as the shipped data grants
 // them under the Resistance rules: each value is the final one of the balance
@@ -155,4 +156,37 @@ TEST_F(ResistanceCreatureGrantsTest, TheFireFamilyIsImmuneToFireDamageOnlyAndHol
 		// Burn, Hellforge and the other Fire abilities still pass them by.
 		EXPECT_TRUE(newHorizonsMagicalAbilityDamage::fireImmune(*unit)) << creature;
 	}
+}
+
+TEST_F(ResistanceCreatureGrantsTest, ClancysUnicornsGiveTheirAuraTwentyFive)
+{
+	const auto * unicorn = addStack(BattleSide::DEFENDER, creatureByName("core:unicorn"), BattleHex(5, 8), 1);
+	const auto * pikemen = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(5, 7), 1);
+	ASSERT_NE(unicorn, nullptr);
+	ASSERT_NE(pikemen, nullptr);
+	ASSERT_TRUE(vstd::contains(battle()->battleAdjacentUnits(pikemen), unicorn));
+	EXPECT_EQ(resistance::shownMagicResistance(*battle(), *pikemen), std::optional<int32_t>(1500));
+	// Unicorn Sanctuary: +10 to the aura of this hero's Unicorns.
+	Bonus sanctuary(BonusDuration::PERMANENT, BonusType::SPELL_RESISTANCE_AURA, BonusSource::HERO_SPECIAL, 10,
+		BonusSourceID(HeroTypeID(HeroTypeID::decode("core:clancy"))));
+	sanctuary.valType = BonusValueType::ADDITIVE_VALUE;
+	battle()->addUnitBonus(unicorn->unitId(), {sanctuary});
+	EXPECT_EQ(resistance::shownMagicResistance(*battle(), *pikemen), std::optional<int32_t>(2500));
+	// The bearer is not covered by its own aura.
+	EXPECT_EQ(resistance::shownMagicResistance(*battle(), *unicorn), std::optional<int32_t>(0));
+}
+
+TEST_F(ResistanceCreatureGrantsTest, BrittleShrinksWithTheMagicResistanceOfItsTarget)
+{
+	const auto * pikemen = place("core:pikeman");
+	const auto * stoneShell = place("core:ironGolem");
+	const auto * gilded = place("core:goldGolem");
+	ASSERT_TRUE(pikemen && stoneShell && gilded);
+	const auto owner = attackerSideHero->getOwner();
+	// 15% extra physical damage, held in permille: 0, 40 and 50 Magic Resistance.
+	EXPECT_EQ(spells::resistedMarkPercent(*battle(), *pikemen, owner, "brittle", 150), 150);
+	EXPECT_EQ(spells::resistedMarkPercent(*battle(), *stoneShell, owner, "brittle", 150), 90);
+	EXPECT_EQ(spells::resistedMarkPercent(*battle(), *gilded, owner, "brittle", 150), 75);
+	// A friendly mark is not a hostile effect.
+	EXPECT_EQ(spells::resistedMarkPercent(*battle(), *gilded, battle()->battleGetOwner(gilded), "brittle", 150), 150);
 }

@@ -7,6 +7,7 @@
 #include "StdInc.h"
 #include "NewHorizonsOverwhelmingFormula.h"
 #include "MagicalDamageReduction.h"
+#include "MagicHitForCast.h"
 #include "CSpell.h"
 #include "../battle/CBattleInfoCallback.h"
 #include "../battle/IBattleState.h"
@@ -35,7 +36,9 @@ std::optional<SetOverwhelmingFormulaState> overwhelmingFormulaClaim(
 		if(!target || hit.damageAmount <= 0
 			|| battle.battleGetOwner(target) == battle.sideToPlayer(identity->side))
 			continue;
-		const bool protectedTarget = spell->hasApplicableMagicalDamageReduction(target,
+		// Under the Resistance rules a protected target is one with Magic Resistance.
+		const auto shown = resistance::shownMagicResistance(battle, *target);
+		const bool protectedTarget = shown ? *shown > 0 : spell->hasApplicableMagicalDamageReduction(target,
 			battle.battleGetHoldTheLineMagicalReductionBasisPoints(target),
 			battle.battleGetPerkMagicalReductionBasisPoints(target), true);
 		if(!claimed.claimActualDamage(identity->token, true, hit.damageAmount, protectedTarget))

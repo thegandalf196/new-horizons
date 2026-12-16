@@ -612,13 +612,6 @@
 			"missing": "The creature window still computes the older factor; it must show the Resistance breakdown."
 		},
 		{
-			"name": "sylvanLuck.luckyRecovery",
-			"file": "lib/battle/resistance/ResistanceSources.cpp",
-			"token": "luckyRecoveryBasisPoints",
-			"status": "notYet",
-			"missing": "The sheet gives Lucky Recovery 15 Ranged while Waiting; in today's code Lucky Recovery is a heal and no ranged reduction exists, so the table row has no producer."
-		},
-		{
 			"name": "physicalDamageOutsideAttacks",
 			"file": "lib/battle/NewHorizonsBulwark.cpp",
 			"token": "physicalPoisonTickDamage",

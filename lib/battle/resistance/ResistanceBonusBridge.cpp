@@ -53,8 +53,9 @@ int32_t bridgeEarthTideDefense(int32_t older)
 	default: return std::clamp((older - 500) / 500, 0, 6);
 	}
 }
-/// 10 + 1 per level up to 30 becomes 10 + 0.5 per level up to 20.
-int32_t bridgeHalvedGrowth(int32_t older, int) { return std::clamp(1000 + (older - 1000) / 2, 0, 2000); }
+/// Avlee's Gift and Treantmoot give their final value already (10 + 0.5 per
+/// hero level, at most 20); the rule keeps Avlee's out of the Conflux row below.
+int32_t bridgeAsGiven(int32_t older, int) { return std::min(older, EFFECTIVE_CAP_BASIS_POINTS); }
 /// Sorsha's Shield and Sword: 10 + 0.5 per hero level, up to 25.
 int32_t bridgeSorsha(int32_t, int heroLevel) { return levelGrownBasisPoints(1000, heroLevel, 2500); }
 /// Marius's Demonic Solidarity: 8 + 0.5 per hero level, up to 20.
@@ -68,8 +69,8 @@ constexpr std::array RESISTANCE_BRIDGE_RULES{
 	BridgeRule{"new-horizons:elementalTides:earth", bridgeEarthTide},
 	BridgeRule{"new-horizons:elementalTides:ebb", bridgeUpTo10},
 	BridgeRule{"new-horizons:shroudOfMalassa.evasiveShroud", bridgeUpTo15},
-	BridgeRule{"new-horizons:ordinary-passive:core:ryland:dendroidProtection", bridgeHalvedGrowth},
-	BridgeRule{"new-horizons:conflux:core:ciele:physical", bridgeHalvedGrowth},
+	BridgeRule{"new-horizons:ordinary-passive:core:ryland:dendroidProtection", bridgeAsGiven},
+	BridgeRule{"new-horizons:conflux:core:ciele:physical", bridgeAsGiven},
 	BridgeRule{"new-horizons:conflux:*", bridgeUpTo15},
 	BridgeRule{"new-horizons:ordinary-creature-specialty:core:sorsha:shieldAndSword", bridgeSorsha},
 	BridgeRule{"new-horizons:ordinary-creature-specialty:core:marius:demonicSolidarity", bridgeMarius},

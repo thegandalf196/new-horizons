@@ -52,14 +52,14 @@ TEST(RampartSpecialtyRules, LevelScalingFollowsTheTable)
 	// Alagar: 5%, +0.5%/level, max 15%.
 	EXPECT_EQ(rules.brittlePermille->at(1), 50);
 	EXPECT_EQ(rules.brittlePermille->at(21), 150);
-	// Aeris: 43%, +3%/level, 100% (immunity) at level 20.
-	EXPECT_EQ(rules.perfectMountPercent->at(1), 43);
-	EXPECT_EQ(rules.perfectMountPercent->at(19), 97);
-	EXPECT_EQ(rules.perfectMountPercent->at(20), 100);
-	// Ryland: 10%, +1%/level, max 30%.
+	// Aeris: Magic Resistance min(40, 20 + level); immunity comes with level 20, not with the value.
+	EXPECT_EQ(rules.perfectMountPercent->at(1), 21);
+	EXPECT_EQ(rules.perfectMountPercent->at(19), 39);
+	EXPECT_EQ(rules.perfectMountPercent->at(20), 40);
+	EXPECT_EQ(rules.perfectMountPercent->at(30), 40);
+	// Ryland: the data's ceiling is the engine's 20; the engine grows by 0.5 per level itself.
 	EXPECT_EQ(rules.treantmootPercent->at(1), 10);
-	EXPECT_EQ(rules.treantmootPercent->at(21), 30);
-	EXPECT_EQ(rules.treantmootPercent->at(30), 30);
+	EXPECT_EQ(rules.treantmootPercent->at(30), 20);
 	// Ivor: shot from hiding +2% damage per level.
 	EXPECT_EQ(rules.forestAmbushShotPercent->at(1), 2);
 	EXPECT_EQ(rules.forestAmbushShotPercent->at(15), 30);

@@ -75,7 +75,6 @@ struct AttackFacts
 	// Sylvan ranged cover, final values in basis points.
 	int16_t coveringFireBasisPoints = 0;
 	int16_t dappledCoverBasisPoints = 0;
-	int16_t luckyRecoveryBasisPoints = 0;
 
 	/// The Magic Resistance a magical creature attack meets, resolved while the
 	/// payload is prepared, where the battle can be asked; -1 for every other

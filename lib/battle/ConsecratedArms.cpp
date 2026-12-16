@@ -97,7 +97,7 @@ Values values(int faith, const Policy & policy, int distinctPrayers)
 	result.attributes = amplify(1 + safeFaith / 150, 3);
 	result.moraleLuck = result.attributes + (policy.has(Perk::JOYFUL_DEVOTION) ? 1 : 0);
 	result.retaliationReductionBP = amplify(2000 + safeFaith * 10, 6000);
-	result.resistanceBP = amplify(1000 + safeFaith * 5, 4000);
+	result.resistanceBP = amplify(1000 + safeFaith * 5, 2500);
 	result.redemptionConversionBP = amplify(1000 + safeFaith * 10, 5000);
 	result.casualtyCeilingBP = 10000 - amplify(3000 + safeFaith * 5, 6000);
 	result.judgmentBP = amplify(500 + safeFaith * 5, 2500);

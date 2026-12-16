@@ -5,6 +5,7 @@
 #include "../Unit.h"
 #include "../../bonuses/BonusList.h"
 #include "../../mapObjects/CGHeroInstance.h"
+#include "../../spells/CSpell.h"
 #include "../../spells/NewHorizonsMagic.h"
 #include "../../spells/NewHorizonsWisdom.h"
 
@@ -21,6 +22,8 @@ int64_t heroCastPenetrationBasisPoints(const CGHeroInstance * hero, const JsonNo
 		result += SPELL_PENETRATION_BASIS_POINTS;
 	if(newHorizonsWisdom::archmagePenetrationPercent(hero, magicRules, spell) > 0)
 		result += ARCHMAGE_PENETRATION_BASIS_POINTS;
+	if(spell.hasValue() && newHorizonsMagic::hasAnnihilatorPerk(hero, spell.toSpell()))
+		result += ANNIHILATOR_PENETRATION_BASIS_POINTS;
 	return result;
 }
 

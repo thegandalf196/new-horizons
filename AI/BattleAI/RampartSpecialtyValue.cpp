@@ -8,6 +8,7 @@
 #include "../../lib/entities/hero/NewHorizonsRampartSpecialties.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
 #include "../../lib/spells/CSpell.h"
+#include "../../lib/spells/SpellBonusProvenance.h"
 
 #include <set>
 
@@ -85,8 +86,11 @@ float livingRemedyValue(const CBattleInfoCallback & battle, BattleSide side, uin
 float brittleValue(const CBattleInfoCallback & battle, const std::shared_ptr<CBattleInfoCallback> & board,
 	BattleSide side, uint32_t unit, DamageCache & damage)
 {
-	const int permille = newHorizonsHeroes::brittlePermille(battle.battleGetFightingHero(side));
+	const auto * hero = battle.battleGetFightingHero(side);
 	const auto * target = board ? board->battleGetUnitByID(unit) : nullptr;
+	// The mark the target would carry, after its Magic Resistance.
+	const int permille = hero && target ? spells::resistedMarkPercent(*board, *target, hero->getOwner(), "brittle",
+		newHorizonsHeroes::brittlePermille(hero)) : 0;
 	if(permille <= 0 || !target || !target->alive() || target->isGhost() || target->unitSide() == side)
 		return 0.0f;
 	// The mark lasts until the target's next activation: count the blows this

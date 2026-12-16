@@ -3259,7 +3259,7 @@
 					"avleesGift": {
 						"baseProtectionPercent": 10,
 						"protectionPercentPerLevel": 1,
-						"maximumProtectionPercent": 30,
+						"maximumProtectionPercent": 20,
 						"retaliations": 1,
 						"levelsPerAdditionalRetaliation": 10,
 						"maximumRetaliations": 3,
@@ -3403,14 +3403,14 @@
 						"maximumLuck": 3
 					},
 					"perfectMount": {
-						"reductionPercent": 43,
-						"reductionPercentPerLevel": 3,
-						"maximumReductionPercent": 100
+						"reductionPercent": 21,
+						"reductionPercentPerLevel": 1,
+						"maximumReductionPercent": 40
 					},
 					"treantmoot": {
 						"dendroidReductionPercent": 10,
 						"dendroidReductionPercentPerLevel": 1,
-						"maximumDendroidReductionPercent": 30
+						"maximumDendroidReductionPercent": 20
 					},
 					"forestAmbush": {
 						"shotDamagePercentPerLevel": 2,

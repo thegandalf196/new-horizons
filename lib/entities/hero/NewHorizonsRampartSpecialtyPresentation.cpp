@@ -9,6 +9,7 @@
 #include "NewHorizonsSpecialtyArtwork.h"
 #include "CHero.h"
 #include "../../battle/NewHorizonsForestAmbush.h"
+#include "../../battle/resistance/ResistanceSources.h"
 #include "../../mapObjects/CGHeroInstance.h"
 
 namespace newHorizonsHeroes
@@ -138,11 +139,11 @@ bool magicPresentation(const std::string & key, const RampartSpecialtyRules & ru
 		result.name = "Perfect Mount";
 		result.creature = CreatureID(CreatureID::decode("core:pegasus"));
 		result.artwork = detail::ordinaryCreatureSpecialtyArtwork(key);
-		result.summary = current >= 100 ? "Pegasi and Silver Pegasi are immune to magical damage."
-			: "Pegasi and Silver Pegasi take " + std::to_string(current) + "% less magical damage.";
-		result.description = "Pegasi and Silver Pegasi take " + std::to_string(current) + "% less magical damage"
-			+ growthText(value, Unit::Percent) + "; at 100% they are immune to it. The ordinary 95% cap on magical "
-			"damage reduction applies below immunity. Non-damaging magic remains eligible.";
+		result.summary = "Pegasi and Silver Pegasi gain +" + std::to_string(current) + "% Magic Resistance"
+			+ (level >= 20 ? " and are immune to magical damage." : ".");
+		result.description = "Pegasi and Silver Pegasi gain +" + std::to_string(current) + "% Magic Resistance"
+			+ growthText(value, Unit::Percent) + ". From hero level 5, 10 and 15 they gain Spell Grounding 1, 2 and 3; "
+			"from hero level 20 they are immune to magical damage. Other effects of spells still apply.";
 		return true;
 	}
 	return false;
@@ -182,16 +183,17 @@ bool changedPresentation(const std::string & key, const RampartSpecialtyRules & 
 {
 	if(key == "core:ryland" && rules.treantmootPercent)
 	{
-		const auto & value = *rules.treantmootPercent;
+		const int protection = resistance::halfPointPerLevelBasisPoints(resistance::TREANTMOOT_BASE_BASIS_POINTS, level,
+			resistance::TREANTMOOT_CEILING_BASIS_POINTS);
 		result.name = "Treantmoot";
 		result.creature = CreatureID(CreatureID::decode("core:dendroidGuard"));
 		result.artwork = detail::ordinaryCreatureSpecialtyArtwork(key);
 		result.summary = "Friendly non-Dendroid stacks beside a same-army Dendroid cannot be deliberately targeted by enemy "
-			"creature attacks; Dendroids take " + std::to_string(value.at(level)) + "% less physical damage.";
+			"creature attacks; Dendroids gain +" + amountText(protection, Unit::BasisPoints) + " Melee and Ranged Resistance.";
 		result.description = "Friendly stacks other than Dendroid Guards and Dendroid Soldiers cannot be deliberately targeted "
 			"by enemy creature attacks while adjacent to a same-army Dendroid. Multiple sources do not stack; mind control "
-			"does not transfer this aura's army affiliation. Dendroid Guards and Dendroid Soldiers take "
-			+ std::to_string(value.at(level)) + "% less physical damage" + growthText(value, Unit::Percent) + ".";
+			"does not transfer this aura's army affiliation. Dendroid Guards and Dendroid Soldiers gain +"
+			+ amountText(protection, Unit::BasisPoints) + " Melee and Ranged Resistance (10% plus 0.5% per hero level, at most 20%).";
 		return true;
 	}
 	if(key == "core:ivor" && rules.forestAmbushShotPercent)

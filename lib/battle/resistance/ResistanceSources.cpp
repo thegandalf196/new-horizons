@@ -43,7 +43,6 @@ constexpr std::array<PhysicalSourceRow, static_cast<size_t>(PhysicalSource::COUN
 	{PhysicalSource::ARCANE_BULWARK, "warcasting.arcaneBulwark", "Arcane Bulwark", RESISTANCE_ROLE_GIVES, true, true, false},
 	{PhysicalSource::COVERING_FIRE, "sylvan.coveringFire", "Covering Fire", RESISTANCE_ROLE_GIVES, false, true, false},
 	{PhysicalSource::DAPPLED_COVER, "sylvan.dappledCover", "Dappled Cover", RESISTANCE_ROLE_GIVES, false, true, false},
-	{PhysicalSource::LUCKY_RECOVERY, "sylvanLuck.luckyRecovery", "Lucky Recovery", RESISTANCE_ROLE_GIVES, false, true, false},
 	{PhysicalSource::PHANTOM_FORM, "state.phantomForm", "Phantom Form", RESISTANCE_ROLE_GIVES, true, true, false},
 	{PhysicalSource::HARDENED, "academy.hardened", "Hardened", RESISTANCE_ROLE_GIVES, true, true, false},
 	{PhysicalSource::BREAKTHROUGH, "battlecraft.breakthrough", "Breakthrough", RESISTANCE_ROLE_PIERCES, true, false, true},
@@ -103,7 +102,6 @@ void resistanceVisitSources(const DamageAttackInfo & attack, Kind kind, SourceRo
 	give(ARCANE_BULWARK, upTo(1000, resistanceSourcePercent(attack.arcaneBulwarkReductionPercent)));
 	give(COVERING_FIRE, facts.coveringFireBasisPoints);
 	give(DAPPLED_COVER, facts.dappledCoverBasisPoints);
-	give(LUCKY_RECOVERY, facts.luckyRecoveryBasisPoints);
 	give(PHANTOM_FORM, facts.phantomForm ? EFFECTIVE_CAP_BASIS_POINTS : 0);
 	// 5 per hit taken, in total 10 rising to 20 with the hero's level; the marker carries thousandths.
 	give(HARDENED, upTo(2000, int64_t{facts.hardenedPermille} * 10));
@@ -163,6 +161,11 @@ int weakenedRetaliationBasisPoints(const DamageAttackInfo & attack)
 int32_t levelGrownBasisPoints(int32_t baseBasisPoints, int heroLevel, int32_t ceilingBasisPoints)
 {
 	return std::min(ceilingBasisPoints, baseBasisPoints + 100 * (std::max(0, heroLevel) / 2));
+}
+
+int32_t halfPointPerLevelBasisPoints(int32_t baseBasisPoints, int heroLevel, int32_t ceilingBasisPoints)
+{
+	return static_cast<int32_t>(std::min<int64_t>(ceilingBasisPoints, baseBasisPoints + int64_t{50} * std::max(1, heroLevel)));
 }
 
 }

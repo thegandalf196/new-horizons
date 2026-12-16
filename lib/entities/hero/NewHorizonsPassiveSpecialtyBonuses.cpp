@@ -8,6 +8,7 @@
 #include "../../battle/NewHorizonsDungeonCreatureSpecialties.h"
 #include "NewHorizonsRevisedSpecialties.h"
 #include "../../battle/NewHorizonsConfluxCombatSpecialties.h"
+#include "../../battle/resistance/ResistanceSources.h"
 #include "../../spells/NewHorizonsRunicReflection.h"
 #include "CHero.h"
 #include "../../mapObjects/CGHeroInstance.h"
@@ -142,6 +143,28 @@ Bundle furyOfTheHorde(const Builder & builder)
 	result.push_back(std::move(rage));
 	return result;
 }
+/// Perfect Mount: Pegasi gain Magic Resistance min(40, 20 + hero level), Spell
+/// Grounding 1 / 2 / 3 from hero level 5 / 10 / 15, and immunity to magical
+/// damage from hero level 20.
+Bundle perfectMount(const CGHeroInstance & hero)
+{
+	const Builder builder(hero, "core:pegasus");
+	const int level = std::max(1, static_cast<int>(hero.level));
+	const auto percent = perfectMountPercent(hero);
+	Bundle result;
+	if(percent && *percent > 0)
+	{
+		// Read as Magic Resistance at face value by the Resistance bridge.
+		auto resistance = builder.familyBonus(BonusType::SPELL_DAMAGE_REDUCTION, *percent, "magicalImmunity");
+		resistance->subtype = BonusSubtypeID(SpellSchool::ANY);
+		result.push_back(resistance);
+	}
+	if(const int grounding = std::min(3, level / 5); grounding > 0)
+		result.push_back(builder.familyBonus(BonusType::SPELL_GROUNDING, grounding, "grounding"));
+	if(level >= 20 || !percent)
+		result.push_back(builder.familyBonus(BonusType::MAGICAL_DAMAGE_IMMUNITY, 1, "damageImmunity"));
+	return result;
+}
 }
 std::vector<std::shared_ptr<Bonus>> passiveCreatureSpecialtyBonuses(const CGHeroInstance & hero)
 {
@@ -170,9 +193,10 @@ std::vector<std::shared_ptr<Bonus>> passiveCreatureSpecialtyBonuses(const CGHero
 		const Builder builder(hero, "core:dendroidGuard");
 		Bundle result{builder.treantmoot()};
 		// Revised Treantmoot: the Dendroids themselves also take less physical damage.
-		if(const auto percent = treantmootPercent(hero))
-			result.push_back(builder.familyBonus(BonusType::PHYSICAL_DAMAGE_REDUCTION_BASIS_POINTS, *percent * 100,
-				"dendroidProtection"));
+		if(treantmootPercent(hero))
+			result.push_back(builder.familyBonus(BonusType::PHYSICAL_DAMAGE_REDUCTION_BASIS_POINTS,
+				resistance::halfPointPerLevelBasisPoints(resistance::TREANTMOOT_BASE_BASIS_POINTS, hero.level,
+					resistance::TREANTMOOT_CEILING_BASIS_POINTS), "dendroidProtection"));
 		return result;
 	}
 	if(identity == "core:charna" && has("chillingPresenceMoraleReduction"))
@@ -180,16 +204,7 @@ std::vector<std::shared_ptr<Bonus>> passiveCreatureSpecialtyBonuses(const CGHero
 	if(identity == "core:galthran" && has("boneFormationFirstBandSize"))
 		return boneFormation(Builder(hero, "core:skeleton"));
 	if(identity == "core:aeris" && has("perfectMountMagicalDamageImmunity"))
-	{
-		// Revised Perfect Mount: reduced magical damage below 100%, immunity from 100%.
-		const auto percent = perfectMountPercent(hero);
-		if(!percent || *percent >= 100)
-			return {Builder(hero, "core:pegasus").familyBonus(BonusType::MAGICAL_DAMAGE_IMMUNITY, 1, "magicalImmunity")};
-		auto reduction = Builder(hero, "core:pegasus").familyBonus(BonusType::SPELL_DAMAGE_REDUCTION, *percent,
-			"magicalImmunity");
-		reduction->subtype = BonusSubtypeID(SpellSchool::ANY);
-		return {reduction};
-	}
+		return perfectMount(hero);
 	if(identity == "core:jabarkas" && has("furyOfTheHordeAttack"))
 		return furyOfTheHorde(Builder(hero, "core:orc"));
 	auto capability = creatureSpecialtyCapabilityBonuses(hero);

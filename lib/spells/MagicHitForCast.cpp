@@ -5,6 +5,7 @@
 #include "CSpell.h"
 #include "ISpellMechanics.h"
 #include "ObstacleCasterProxy.h"
+#include "MagicalDamageReduction.h"
 #include "../battle/CBattleInfoCallback.h"
 #include "../battle/IBattleState.h"
 #include "../battle/Unit.h"
@@ -53,8 +54,10 @@ std::optional<MagicHit> magicHitBasisOf(const CBattleInfoCallback & battle, cons
 }
 }
 
-std::optional<MagicHitRecord> magicHitFor(const CBattleInfoCallback & battle, const CSpell & spell,
-	const spells::Caster * caster, spells::Mode mode, const battle::Unit & target)
+namespace
+{
+std::optional<MagicHitRecord> magicHitWithCasterPerks(const CBattleInfoCallback & battle, const CSpell & spell,
+	const spells::Caster * caster, spells::Mode mode, const battle::Unit & target, int64_t castPenetrationBasisPoints)
 {
 	auto hit = magicHitBasisOf(battle, spell, target);
 	if(!hit)
@@ -67,9 +70,26 @@ std::optional<MagicHitRecord> magicHitFor(const CBattleInfoCallback & battle, co
 		&& battle.battleGetOwner(&target) != caster->getCasterOwner())
 	{
 		hit->dealer = caster->getHeroCaster();
-		hit->penetrationOfTheHitBasisPoints += heroCastPenetrationBasisPoints(caster->getHeroCaster(), magicRules, spell.getId());
+		hit->penetrationOfTheHitBasisPoints += heroCastPenetrationBasisPoints(caster->getHeroCaster(), magicRules, spell.getId())
+			+ castPenetrationBasisPoints;
 	}
 	return resolveMagicHit(magicRules, *hit);
+}
+
+/// Overwhelming Formula: the points belong to the cast that holds the side's
+/// entitlement (the first one to injure), and to a cast that may still win it.
+int64_t overwhelmingFormulaPenetration(const CBattleInfoCallback & battle, const spells::Mechanics & mechanics)
+{
+	const auto formula = spells::capturedOverwhelmingFormula(mechanics.getCapturedMdrPenetration());
+	return formula && battle.getBattle()->getOverwhelmingFormulaState(formula->side).canPenetrate(formula->token)
+		? OVERWHELMING_FORMULA_PENETRATION_BASIS_POINTS : 0;
+}
+}
+
+std::optional<MagicHitRecord> magicHitFor(const CBattleInfoCallback & battle, const CSpell & spell,
+	const spells::Caster * caster, spells::Mode mode, const battle::Unit & target)
+{
+	return magicHitWithCasterPerks(battle, spell, caster, mode, target, 0);
 }
 
 std::optional<MagicHitRecord> magicHitFor(const CBattleInfoCallback & battle, const CSpell & spell,
@@ -88,7 +108,8 @@ std::optional<MagicHitRecord> magicHitFor(const CBattleInfoCallback & battle, co
 	const auto mode = mechanics.isGenuineHeroCast() ? spells::Mode::HERO
 		: mechanics.isMagicMirror() ? spells::Mode::MAGIC_MIRROR
 		: dynamic_cast<const spells::ObstacleCasterProxy *>(caster) ? spells::Mode::PASSIVE : spells::Mode::CREATURE_ACTIVE;
-	return magicHitFor(battle, spell, caster, mode, target);
+	const auto formula = mode == spells::Mode::HERO && battle.getBattle() ? overwhelmingFormulaPenetration(battle, mechanics) : 0;
+	return magicHitWithCasterPerks(battle, spell, caster, mode, target, formula);
 }
 
 bool leftByHeroCast(const JsonNode * capturedByCast)

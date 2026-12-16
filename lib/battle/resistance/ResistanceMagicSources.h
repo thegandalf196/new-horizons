@@ -31,6 +31,7 @@ enum class MagicSource : uint8_t
 	BONEWARD,
 	UNBROKEN_RANKS,
 	AURA_OF_RESISTANCE,
+	STEADFAST_SOUL,
 	COUNT
 };
 

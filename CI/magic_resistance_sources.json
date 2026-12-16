@@ -188,6 +188,11 @@
 			"status": "notYet",
 			"missing": "Magical cutover: this older bonus is read by its own fold; under the Resistance rules it must be bridged into Magic Resistance or replaced by a RESISTANCE grant.",
 			"files": {
+				"lib/battle/NewHorizonsConfluxCombatSpecialties.cpp": {
+					"count": 1,
+					"status": "migrated",
+					"note": "Avlee's Gift gives its final Magic Resistance (10 + 0.5 per hero level, at most 20) in basis points; the bridge reads it at face value"
+				},
 				"AI/BattleAI/BattleEvaluator.cpp": 1,
 				"AI/BattleAI/ForecastEffectState.cpp": 1,
 				"AI/BattleAI/ForecastEffectTransitions.cpp": 1,
@@ -1089,6 +1094,11 @@
 				"lib/battle/ConsecratedArms.cpp": 1,
 				"lib/battle/ConsecratedArms.h": 1,
 				"lib/battle/CreatureAbility.cpp": 1,
+				"lib/battle/resistance/ResistanceMagicSources.cpp": {
+					"count": 1,
+					"status": "migrated",
+					"note": "the prayer's new value: Magic Resistance min(25, 10 + 0.05 x Faith) while it lasts"
+				},
 				"lib/spells/NewHorizonsMetamagicCore.cpp": 13,
 				"lib/spells/NewHorizonsMetamagicCore.h": 3
 			}
@@ -1196,6 +1206,7 @@
 				"lib/spells/MagicHitForCast.cpp": 2,
 				"lib/spells/MagicHitForCast.h": 2,
 				"lib/spells/MagicalDamageReduction.cpp": 2,
+				"lib/spells/NewHorizonsOverwhelmingFormula.cpp": 1,
 				"lib/spells/SpellBonusProvenance.cpp": 4
 			}
 		},
@@ -1635,11 +1646,11 @@
 		},
 		{
 			"name": "magicTable",
-			"missing": "ResistanceMagicSources holds seven rows (Hold the Line, Spellward, Warded Ranks, Water Veil, Boneward, Unbroken Ranks and Warfare, Aura of Resistance); Hardened is Melee and Ranged only and has none. Still missing: Steadfast Soul, Clancy's larger aura, and the named rows in the breakdown (forMagicHit shows their sum as one battlefield source). Perfect Mount and the Command projections arrive through the bridge at their older values (bridge.finalValues)."
+			"missing": "ResistanceMagicSources holds eight rows (Hold the Line, Spellward, Warded Ranks, Water Veil, Boneward, Unbroken Ranks and Warfare, Aura of Resistance with Clancy's +10, Steadfast Soul); Hardened is Melee and Ranged only and has none. Still missing: the named rows in the breakdown (forMagicHit shows their sum as one battlefield source). The Command projections arrive through the bridge at their older values (bridge.finalValues)."
 		},
 		{
 			"name": "magicPenetration",
-			"missing": "ResistanceMagicPenetration feeds Spell Penetration, Archmage, the Arcane Capacitor charge and the target mark. Still missing: Annihilator, Overwhelming Formula with its token, Arcane Supremacy on a magical attack, and the captured points of delayed effects (Plague, obstacles, Divine Retribution, Soul Chain), which today carry only what is stored on the target. The target mark (TARGET_MAGICAL_DAMAGE_REDUCTION_PENETRATION) has no producer today and the sheet has no value for it: its older percent is read as points; decide the number before anything grants it."
+			"missing": "ResistanceMagicPenetration feeds Spell Penetration, Archmage, Annihilator, the Arcane Capacitor charge and the target mark; MagicHitForCast adds Overwhelming Formula for the cast that holds the side's token. Still missing: the Overwhelming Formula points in the forecast of a cast not yet accepted, Arcane Supremacy on a magical attack, and the captured points of delayed effects (Plague, obstacles, Divine Retribution, Soul Chain), which today carry only what is stored on the target. The target mark (TARGET_MAGICAL_DAMAGE_REDUCTION_PENETRATION) has no producer today and the sheet has no value for it: its older percent is read as points; decide the number before anything grants it."
 		},
 		{
 			"name": "bridge.schoolRows",
@@ -2448,8 +2459,11 @@
 				"reason": "an effect on the producer's own side, a payment or a removal; Magic Resistance shrinks only hostile effects"
 			},
 			"server/battles/BattleRampartSpecialtyCasts.cpp": {
-				"status": "notYet",
-				"missing": "Alagar's Brittle: a numeric row, the permille shrinks with the hero's perks, and its AI value (P05)"
+				"status": "migrated",
+				"rows": [
+					"status:brittle"
+				],
+				"note": "Alagar's Brittle mark shrinks where it is built (resistedMarkPercent); the AI values the shrunk mark"
 			},
 			"server/battles/BattleSpecialtyProcs.cpp": {
 				"status": "outside",

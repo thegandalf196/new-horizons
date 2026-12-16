@@ -7,6 +7,7 @@
 #include "NewHorizonsHeroRules.h"
 #include "NewHorizonsSpecialtyArtwork.h"
 #include "CHero.h"
+#include "../../battle/resistance/ResistanceSources.h"
 #include "../../mapObjects/CGHeroInstance.h"
 
 namespace newHorizonsHeroes
@@ -45,18 +46,16 @@ bool confluxNewCreaturePresentation(const std::string & key, const ConfluxSpecia
 	else if(key == "core:ciele" && rules.avleesGift)
 	{
 		const auto & row = *rules.avleesGift;
-		const int protection = std::min(row.maximumProtectionPercent,
-			row.baseProtectionPercent + (level - 1) * row.protectionPercentPerLevel);
+		const int protection = resistance::halfPointPerLevelBasisPoints(resistance::AVLEES_GIFT_BASE_BASIS_POINTS, level,
+			resistance::AVLEES_GIFT_CEILING_BASIS_POINTS);
 		result.name = "Avlee's Gift";
 		result.creature = CreatureID(CreatureID::decode("core:pixie"));
-		result.description = "Pixies and Sprites gain " + std::to_string(protection)
-			+ "% physical and magical protection, "
+		result.description = "Pixies and Sprites gain +" + confluxBasisPointText(protection)
+			+ " Melee, Ranged and Magic Resistance, "
 			+ std::to_string(std::min(row.maximumRetaliations, row.retaliations + level / row.levelsPerAdditionalRetaliation))
 			+ " extra retaliations, +" + std::to_string(row.speed) + " Speed and +"
 			+ confluxBasisPointText(row.damagePercent * (100 + (level - 1) * row.percentOfBasePerLevel))
-			+ " physical damage. Protection starts at " + std::to_string(row.baseProtectionPercent) + "%, plus "
-			+ std::to_string(row.protectionPercentPerLevel) + " percentage point per further level, capped at "
-			+ std::to_string(row.maximumProtectionPercent) + "%. Retaliations gain 1 per "
+			+ " physical damage. The Resistance is 10% plus 0.5% per hero level, at most 20%. Retaliations gain 1 per "
 			+ std::to_string(row.levelsPerAdditionalRetaliation) + " levels, capped at " + std::to_string(row.maximumRetaliations)
 			+ ". Damage starts at +" + std::to_string(row.damagePercent) + "%, growing by "
 			+ std::to_string(row.percentOfBasePerLevel) + "% of that level-1 bonus per further level.";

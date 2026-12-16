@@ -51,7 +51,6 @@ enum class PhysicalSource : uint8_t
 	ARCANE_BULWARK,
 	COVERING_FIRE,
 	DAPPLED_COVER,
-	LUCKY_RECOVERY,
 	PHANTOM_FORM,
 	HARDENED,
 	// Penetration: points the attack removes after the cap.
@@ -117,13 +116,22 @@ constexpr int16_t MASTERY_DEFENSE = 4;
 /// not touch it.
 DLL_LINKAGE int weakenedRetaliationBasisPoints(const DamageAttackInfo & attack);
 
-/// The value of a specialty that grows with the hero's level under the
-/// Resistance rules: base + 0.5 points per level, up to the ceiling.
 /// What Startle left of a retaliation as a multiplier of its own, percent
 /// (newHorizonsSylvanAmbush::STARTLE_RETALIATION_PERCENT); used where a prepared
 /// attack meets no Resistance.
 inline constexpr int STARTLE_OLDER_RETALIATION_PERCENT = 50;
+/// The value of a specialty that grows with the hero's level under the
+/// Resistance rules: base + 1 point per 2 hero levels (level / 2 rounded
+/// down), up to the ceiling.
 DLL_LINKAGE int32_t levelGrownBasisPoints(int32_t baseBasisPoints, int heroLevel, int32_t ceilingBasisPoints);
+/// base + exactly 0.5 points per hero level (12.5 at level 5 from 10), up to the ceiling.
+DLL_LINKAGE int32_t halfPointPerLevelBasisPoints(int32_t baseBasisPoints, int heroLevel, int32_t ceilingBasisPoints);
+/// Avlee's Gift (Pixies, all three Resistances) and Treantmoot (Dendroids,
+/// Melee and Ranged): 10 + 0.5 per hero level, at most 20.
+inline constexpr int32_t AVLEES_GIFT_BASE_BASIS_POINTS = 1000;
+inline constexpr int32_t AVLEES_GIFT_CEILING_BASIS_POINTS = 2000;
+inline constexpr int32_t TREANTMOOT_BASE_BASIS_POINTS = 1000;
+inline constexpr int32_t TREANTMOOT_CEILING_BASIS_POINTS = 2000;
 }
 
 VCMI_LIB_NAMESPACE_END

@@ -4,6 +4,7 @@
 #include "BattleAttackInfo.h"
 #include "CBattleInfoCallback.h"
 #include "Unit.h"
+#include "resistance/ResistanceSources.h"
 #include "../entities/hero/NewHorizonsConfluxSpecialties.h"
 #include "../entities/hero/CHero.h"
 #include "../mapObjects/CGHeroInstance.h"
@@ -55,11 +56,13 @@ std::vector<std::shared_ptr<Bonus>> passiveBonuses(const CGHeroInstance & hero)
 	if(const auto * rows = newHorizonsHeroes::confluxRules(&hero, "core:ciele"); rows && rows->avleesGift)
 	{
 		const auto & row = *rows->avleesGift;
-		const int protection = std::min(row.maximumProtectionPercent,
-			row.baseProtectionPercent + (std::max(1, static_cast<int>(hero.level)) - 1) * row.protectionPercentPerLevel);
+		// Melee, Ranged and Magic Resistance from the engine's constants.
+		const int protection = resistance::halfPointPerLevelBasisPoints(resistance::AVLEES_GIFT_BASE_BASIS_POINTS,
+			hero.level, resistance::AVLEES_GIFT_CEILING_BASIS_POINTS);
 		const int counters = std::min(row.maximumRetaliations, row.retaliations + static_cast<int>(hero.level) / row.levelsPerAdditionalRetaliation);
-		familyBonus(result, hero, "core:pixie", true, BonusType::PHYSICAL_DAMAGE_REDUCTION_BASIS_POINTS, protection * 100, "physical");
-		familyBonus(result, hero, "core:pixie", true, BonusType::SPELL_DAMAGE_REDUCTION, protection, "magical", BonusSubtypeID(SpellSchool::ANY));
+		familyBonus(result, hero, "core:pixie", true, BonusType::PHYSICAL_DAMAGE_REDUCTION_BASIS_POINTS, protection, "physical");
+		familyBonus(result, hero, "core:pixie", true, BonusType::SPELL_DAMAGE_REDUCTION_BASIS_POINTS, protection, "magical",
+			BonusSubtypeID(SpellSchool::ANY));
 		familyBonus(result, hero, "core:pixie", true, BonusType::ADDITIONAL_RETALIATION, counters, "retaliations");
 		familyBonus(result, hero, "core:pixie", true, BonusType::STACKS_SPEED, row.speed, "speed");
 	}

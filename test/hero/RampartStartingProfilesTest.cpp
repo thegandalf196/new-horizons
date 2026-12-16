@@ -110,8 +110,8 @@ TEST_F(RampartStartingProfiles, RevisedSpecialtiesPresentTheirNameLevelValuesAnd
 		{"core:gem", "Sorceress of Enroth", "at most 1 (1, +1 for every 5 hero levels, up to 5)"},
 		{"core:alagar", "Brittle", "5% at hero level 1, +0.5% per further level, up to 15%"},
 		{"core:melodia", "Against the Odds", "+1 Luck for that combat (+1, +1 for every 10 hero levels, up to +3)"},
-		{"core:aeris", "Perfect Mount", "43% at hero level 1, +3% per further level, up to 100%"},
-		{"core:ryland", "Treantmoot", "10% at hero level 1, +1% per further level, up to 30%"},
+		{"core:aeris", "Perfect Mount", "21% at hero level 1, +1% per further level, up to 40%"},
+		{"core:ryland", "Treantmoot", "10% plus 0.5% per hero level, at most 20%"},
 		{"core:ivor", "Forest Ambush", "+2% damage (+2% per hero level, up to 100%)"}};
 	for(const auto & [key, name, scaling] : expected)
 	{
