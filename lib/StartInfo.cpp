@@ -48,16 +48,16 @@ void StartInfo::applyMapStartOptions(CMap & map) const
 			JsonNode(*extraOptionsInfo.recruitmentGrowthPercent));
 }
 
-void StartInfo::validateNecromancyPolicySerialization(bool supportsV1, bool supportsV2) const
+void StartInfo::validateNecromancyPolicySerialization() const
 {
 	if(campState)
-		campState->validateNecromancyPolicySerialization(supportsV1, supportsV2);
+		campState->validateNecromancyPolicySerialization();
 }
 
-void StartInfo::validateDefaultCreatureLineSerialization(bool supported) const
+void StartInfo::validateDefaultCreatureLineSerialization() const
 {
 	if(campState)
-		campState->validateDefaultCreatureLineSerialization(supported);
+		campState->validateDefaultCreatureLineSerialization();
 }
 
 PlayerSettings::PlayerSettings()

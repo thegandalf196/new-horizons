@@ -13,8 +13,6 @@ void PerkState::validateSerializationTarget(const std::function<bool(ESerializat
 	validateCommandPerkSerialization(rules, supported(ESerializationVersion::NEW_HORIZONS_COMMAND_AUTHORITY),
 		supported(ESerializationVersion::NEW_HORIZONS_LEADERSHIP_EFFICIENCY),
 		supported(ESerializationVersion::NEW_HORIZONS_FOUR_OFFER_PROGRESSION), supported(ESerializationVersion::NEW_HORIZONS_ESTATES));
-	if(!supported(ESerializationVersion::NEW_HORIZONS_NATIVE_RULES_REDESIGN))
-		nativeRules::validatePilotPerks(rules, false);
 	newHorizonsCommand::validateRulesSerialization(rules, supported(ESerializationVersion::NEW_HORIZONS_NATIVE_RULES_REDESIGN));
 	newHorizonsElementalAttunement::validatePolicySerialization(rules, supported(ESerializationVersion::NEW_HORIZONS_NATIVE_RULES_REDESIGN),
 		supported(ESerializationVersion::NEW_HORIZONS_ELEMENTAL_TIDES));
@@ -27,7 +25,6 @@ void PerkState::validateSerializationTarget(const std::function<bool(ESerializat
 	admitted.validateWeightedSerialization(supported(ESerializationVersion::NEW_HORIZONS_WEIGHTED_PERKS_AND_DRUID_SPECIALTIES),
 		supported(ESerializationVersion::NEW_HORIZONS_R2_PERK_OFFERS), supported(ESerializationVersion::NEW_HORIZONS_STRICT_PERK_PROGRESSION),
 		supported(ESerializationVersion::NEW_HORIZONS_OPTIONAL_QUICK_STUDY), supported(ESerializationVersion::NEW_HORIZONS_PASSIVE_FACTION_SKILLS));
-	newHorizonsNecromancy::validatePolicySerialization(rules, supported(ESerializationVersion::NEW_HORIZONS_SKELETON_NECROMANCY),
-		supported(ESerializationVersion::NEW_HORIZONS_NECROMANCY_POLICY_V2));
+	newHorizonsNecromancy::validatePolicy(rules);
 }
 }

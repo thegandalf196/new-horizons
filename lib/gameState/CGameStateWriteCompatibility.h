@@ -15,7 +15,7 @@ void CGameState::validateWorldWriteCompatibility(Handler & h) const
 		throw std::runtime_error("Cannot discard captured creature ability rules in an older world format");
 	if(h.saving)
 	{
-		validateNativePilotSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_NATIVE_RULES_REDESIGN));
+		validateNativePilotSerialization();
 		validateCommandSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_COMMAND_AUTHORITY),
 			h.hasFeature(Handler::Version::NEW_HORIZONS_LEADERSHIP_EFFICIENCY),
 			h.hasFeature(Handler::Version::NEW_HORIZONS_FOUR_OFFER_PROGRESSION), h.hasFeature(Handler::Version::NEW_HORIZONS_ESTATES));
@@ -81,8 +81,7 @@ void CGameState::validateWorldSpecialtiesWriteCompatibility(Handler & h) const
 	if(h.saving)
 		validateNewHorizonsLighthouseSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_LIGHTHOUSE_DEPARTURE));
 	if(h.saving)
-		validateNewHorizonsNecromancyPolicySerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_SKELETON_NECROMANCY),
-			h.hasFeature(Handler::Version::NEW_HORIZONS_NECROMANCY_POLICY_V2));
+		validateNewHorizonsNecromancyPolicySerialization();
 	if(h.saving)
 		validateNewHorizonsWeightedPerkSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_WEIGHTED_PERKS_AND_DRUID_SPECIALTIES),
 			h.hasFeature(Handler::Version::NEW_HORIZONS_R2_PERK_OFFERS),
@@ -118,7 +117,7 @@ void CGameState::validateWorldHeroProgressionWriteCompatibility(Handler & h) con
 	if(h.saving)
 		validateNavigationStartSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_NAVIGATION_START_REPLACEMENTS));
 	if(h.saving)
-		validateDefaultCreatureLineSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_DEFAULT_CREATURE_LINE_SUCCESSORS));
+		validateDefaultCreatureLineSerialization();
 	if(h.saving)
 		validateNewHorizonsStartingBookSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_STARTING_BOOK_REPLACEMENTS));
 	if(h.saving)

@@ -6,14 +6,10 @@ void CGHeroInstance::validateCapturedRuleTarget(
 	const std::function<bool(ESerializationVersion)> & supported,
 	const newHorizonsHeroes::SpecialtySerializationContext & specialties) const
 {
-	if(!supported(ESerializationVersion::NEW_HORIZONS_NATIVE_RULES_REDESIGN))
-		nativeRules::validatePilotPerks(perkState.getRules(), false);
-	nativeRules::validatePilotCreatures(primaryGrowthRules, supported(ESerializationVersion::NEW_HORIZONS_NATIVE_RULES_REDESIGN));
+	nativeRules::validatePilotCreatures(primaryGrowthRules);
 	newHorizonsHeroes::validateSylvanTacticsSerialization(perkState.getRules(),
 		supported(ESerializationVersion::NEW_HORIZONS_SYLVAN_TACTICS));
-	newHorizonsNecromancy::validatePolicySerialization(perkState.getRules(),
-		supported(ESerializationVersion::NEW_HORIZONS_SKELETON_NECROMANCY),
-		supported(ESerializationVersion::NEW_HORIZONS_NECROMANCY_POLICY_V2));
+	newHorizonsNecromancy::validatePolicy(perkState.getRules());
 	newHorizonsHeroes::validateWeightedPerkSerialization(perkState.getRules(),
 		supported(ESerializationVersion::NEW_HORIZONS_WEIGHTED_PERKS_AND_DRUID_SPECIALTIES),
 		supported(ESerializationVersion::NEW_HORIZONS_R2_PERK_OFFERS),

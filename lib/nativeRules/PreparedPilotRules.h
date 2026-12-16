@@ -25,12 +25,12 @@ public:
 	std::shared_ptr<Bonus> attach() const { return std::make_shared<Bonus>(prototype); }
 };
 /// Structural admission can run before the native identifier registries finish loading.
-DLL_LINKAGE void validatePilotPerks(const JsonNode & rules, bool supported = true);
-DLL_LINKAGE void validatePilotCreatures(const JsonNode & development, bool supported = true);
+DLL_LINKAGE void validatePilotPerks(const JsonNode & rules);
+DLL_LINKAGE void validatePilotCreatures(const JsonNode & development);
 DLL_LINKAGE void validatePilotRankRow(const std::string & skill, const std::string & rank, const JsonNode & row, PreparedPilotPerks * collector = nullptr);
 DLL_LINKAGE void validatePilotPerkRow(const std::string & skill, const JsonNode & row, PreparedPilotPerks * collector = nullptr);
 /// Saved settings overlays may omit inherited siblings; no defaults are read here.
-DLL_LINKAGE void validatePilotOverrides(const JsonNode & overrides, bool supported);
+DLL_LINKAGE void validatePilotOverrides(const JsonNode & overrides);
 /// Resolves identifiers once after content load, exclusively from captured rows.
 DLL_LINKAGE std::shared_ptr<const PreparedPilotPerks> preparePilotPerks(const JsonNode & rules);
 DLL_LINKAGE std::shared_ptr<const PreparedPilotCreature> preparePilotCreature(const JsonNode & development, HeroTypeID hero);

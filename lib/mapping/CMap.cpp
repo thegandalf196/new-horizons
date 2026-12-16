@@ -1319,16 +1319,16 @@ void CMap::validateNewHorizonsLighthouseSerialization(bool supported) const
 }
 
 
-void CMap::validateNewHorizonsNecromancyPolicySerialization(bool supportsV1, bool supportsV2) const
+void CMap::validateNewHorizonsNecromancyPolicySerialization() const
 {
 	if(gameSettings)
-		gameSettings->validateNewHorizonsNecromancyPolicySerialization(supportsV1, supportsV2);
+		gameSettings->validateNewHorizonsNecromancyPolicySerialization();
 	for(const auto & object : objects)
 		if(const auto * hero = dynamic_cast<const CGHeroInstance *>(object.get()))
-			newHorizonsNecromancy::validatePolicySerialization(hero->getPerkState().getRules(), supportsV1, supportsV2);
+			newHorizonsNecromancy::validatePolicy(hero->getPerkState().getRules());
 	for(const auto & hero : heroesPool)
 		if(hero)
-			newHorizonsNecromancy::validatePolicySerialization(hero->getPerkState().getRules(), supportsV1, supportsV2);
+			newHorizonsNecromancy::validatePolicy(hero->getPerkState().getRules());
 }
 
 void CMap::validateNewHorizonsBottomlessMindSerialization(bool supported) const
@@ -1471,14 +1471,14 @@ void CMap::validateNavigationStartSerialization(bool supported) const
 		if(hero) newHorizonsHeroes::validateNavigationStartSerialization(hero->getPrimaryGrowthRules(), supported);
 }
 
-void CMap::validateDefaultCreatureLineSerialization(bool supported) const
+void CMap::validateDefaultCreatureLineSerialization() const
 {
-	if(gameSettings) gameSettings->validateDefaultCreatureLineSerialization(supported);
+	if(gameSettings) gameSettings->validateDefaultCreatureLineSerialization();
 	for(const auto & object : objects)
 		if(const auto * hero = dynamic_cast<const CGHeroInstance *>(object.get()))
-			hero->validateDefaultCreatureLineSerialization(supported);
+			hero->validateDefaultCreatureLineSerialization();
 	for(const auto & hero : heroesPool)
-		if(hero) hero->validateDefaultCreatureLineSerialization(supported);
+		if(hero) hero->validateDefaultCreatureLineSerialization();
 }
 
 void CMap::validateNewHorizonsMagnateSerialization(bool supported) const

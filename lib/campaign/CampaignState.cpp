@@ -329,39 +329,39 @@ std::shared_ptr<CMapInfo> CampaignState::getMapInfo(CampaignScenarioID scenarioI
 	return mapInfo;
 }
 
-void CampaignState::validateNecromancyPolicySerialization(bool supportsV1, bool supportsV2) const
+void CampaignState::validateNecromancyPolicySerialization() const
 {
 	for(const auto & [scenario, pool] : scenarioHeroPool)
 		for(const auto & hero : pool)
-			newHorizonsNecromancy::validatePolicySerialization(hero["perkState"]["rules"], supportsV1, supportsV2);
+			newHorizonsNecromancy::validatePolicy(hero["perkState"]["rules"]);
 	for(const auto & [id, hero] : globalHeroPool)
-		newHorizonsNecromancy::validatePolicySerialization(hero["perkState"]["rules"], supportsV1, supportsV2);
+		newHorizonsNecromancy::validatePolicy(hero["perkState"]["rules"]);
 }
 
-void CampaignState::validateDefaultCreatureLineSerialization(bool supported) const
+void CampaignState::validateDefaultCreatureLineSerialization() const
 {
 	for(const auto & [scenario, pool] : scenarioHeroPool)
 		for(const auto & hero : pool)
-			newHorizonsHeroes::validateDefaultCreatureLineSerialization(hero["primaryGrowthRules"], supported);
+			newHorizonsHeroes::validateDefaultCreatureLineSerialization(hero["primaryGrowthRules"]);
 	for(const auto & [id, hero] : globalHeroPool)
-		newHorizonsHeroes::validateDefaultCreatureLineSerialization(hero["primaryGrowthRules"], supported);
+		newHorizonsHeroes::validateDefaultCreatureLineSerialization(hero["primaryGrowthRules"]);
 }
 
-void CampaignState::validateNativePilotPools(const CampaignPoolType & scenarios, const GlobalPoolType & global, bool supported)
+void CampaignState::validateNativePilotPools(const CampaignPoolType & scenarios, const GlobalPoolType & global)
 {
 	const auto validate = [&](const JsonNode & hero)
 	{
-		nativeRules::validatePilotPerks(hero["perkState"]["rules"], supported);
-		nativeRules::validatePilotCreatures(hero["primaryGrowthRules"], supported);
+		nativeRules::validatePilotPerks(hero["perkState"]["rules"]);
+		nativeRules::validatePilotCreatures(hero["primaryGrowthRules"]);
 	};
 	for(const auto & [scenario, pool] : scenarios)
 		for(const auto & hero : pool) validate(hero);
 	for(const auto & [id, hero] : global) validate(hero);
 }
 
-void CampaignState::validateNativePilotSerialization(bool supported) const
+void CampaignState::validateNativePilotSerialization() const
 {
-	validateNativePilotPools(scenarioHeroPool, globalHeroPool, supported);
+	validateNativePilotPools(scenarioHeroPool, globalHeroPool);
 }
 
 JsonNode CampaignState::crossoverSerialize(CGHeroInstance * hero) const
@@ -410,7 +410,7 @@ std::shared_ptr<CGHeroInstance> CampaignState::crossoverDeserialize(const JsonNo
 	hero->setTrainingDrillLastWeek(-1);
 	hero->primaryGrowthRules = node["primaryGrowthRules"];
 	newHorizonsHeroes::validateResolvedHeroRules(hero->primaryGrowthRules);
-	hero->validateDefaultCreatureLineSerialization(true);
+	hero->validateDefaultCreatureLineSerialization();
 	hero->primaryGrowthCaptured = true; // Old crossover snapshots remain legacy too.
 	hero->capabilityRules = newHorizonsHeroes::refreshResolvedCapabilityRules(node["capabilityRules"]);
 	newHorizonsHeroes::validateResolvedCapabilityRules(hero->capabilityRules);

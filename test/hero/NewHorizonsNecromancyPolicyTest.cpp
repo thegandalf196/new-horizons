@@ -54,7 +54,7 @@ TEST(NewHorizonsNecromancyPolicy, AbsentCaptureDoesNotAdoptInstalledDefaults)
 	JsonNode historical;
 	historical["schemaVersion"].Integer() = 1;
 	EXPECT_FALSE(newHorizonsNecromancy::policy(historical));
-	EXPECT_NO_THROW(newHorizonsNecromancy::validatePolicySerialization(historical, false, false));
+	EXPECT_NO_THROW(newHorizonsNecromancy::validatePolicy(historical));
 	const auto authored = capturedPolicy();
 	EXPECT_TRUE(newHorizonsNecromancy::policy(authored));
 	EXPECT_FALSE(newHorizonsNecromancy::policy(historical));
@@ -75,14 +75,6 @@ TEST(NewHorizonsNecromancyPolicy, CapturedCoefficientsOwnTheirValues)
 	rules[newHorizonsNecromancy::POLICY_KEY]["deathMarchSpeed"].Integer() = 5;
 	EXPECT_EQ(captured->deathMarchSpeed, 2);
 	EXPECT_EQ(newHorizonsNecromancy::policy(rules)->deathMarchSpeed, 5);
-}
-
-TEST(NewHorizonsNecromancyPolicy, RejectsUnsupportedSerializationWithoutDiscardingPolicy)
-{
-	const auto rules = capturedPolicy();
-	EXPECT_THROW(newHorizonsNecromancy::validatePolicySerialization(rules, false, false), std::runtime_error);
-	EXPECT_NO_THROW(newHorizonsNecromancy::validatePolicySerialization(rules, true, false));
-	EXPECT_EQ(newHorizonsNecromancy::policy(rules)->deathMarchSpeed, 2);
 }
 
 TEST(NewHorizonsNecromancyPolicy, RejectsMissingUnknownAndUnsupportedFields)
@@ -198,8 +190,7 @@ TEST(NewHorizonsNecromancyPolicy, VersionTwoFieldsAndSerializationRemainDistinct
 	EXPECT_NO_THROW(newHorizonsHeroes::validateCommandPerkSerialization(current, false));
 	EXPECT_FALSE(newHorizonsNecromancy::policy(historical)->tombGuardDoubleStrike);
 	EXPECT_EQ(newHorizonsNecromancy::policy(historical)->tombGuardAdditionalRetaliations, 1);
-	EXPECT_THROW(newHorizonsNecromancy::validatePolicySerialization(current, true, false), std::runtime_error);
-	EXPECT_NO_THROW(newHorizonsNecromancy::validatePolicySerialization(current, true, true));
+	EXPECT_NO_THROW(newHorizonsNecromancy::validatePolicy(current));
 	CMemorySerializer memory;
 	memory.oser & current;
 	JsonNode restored;

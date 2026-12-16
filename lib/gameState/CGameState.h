@@ -310,9 +310,9 @@ public:
 	void validateNewHorizonsOffensiveStartSpecialtySerialization(bool supported) const;
 	void validateNewHorizonsRemainingSpellSpecialtySerialization(bool supported) const;
 	void validateNewHorizonsLighthouseSerialization(bool supported) const;
-	void validateNewHorizonsNecromancyPolicySerialization(bool supportsV1, bool supportsV2) const;
+	void validateNewHorizonsNecromancyPolicySerialization() const;
 	void validateNewHorizonsWeightedPerkSerialization(bool supported, bool r2Supported = false, bool strictSupported = false, bool optionalRerollSupported = false, bool passiveFactionSupported = false) const;
-	void validateNativePilotSerialization(bool supported) const;
+	void validateNativePilotSerialization() const;
 	void validateCommandSerialization(bool supported, bool leadershipSupported = false, bool fourOfferSupported = false, bool estatesSupported = false) const;
 	void validateNewHorizonsDruidSpecialtySerialization(bool supported) const;
 	void validateNewHorizonsSpecialtySerialization(const newHorizonsHeroes::SpecialtySerializationContext & context) const;
@@ -325,7 +325,7 @@ public:
 	void validateNewHorizonsGlyphsOfFearSerialization(bool supported) const;
 	void validateNewHorizonsStartingDevelopmentSerialization(bool supported) const;
 	void validateNavigationStartSerialization(bool supported) const;
-	void validateDefaultCreatureLineSerialization(bool supported) const;
+	void validateDefaultCreatureLineSerialization() const;
 	void validateNewHorizonsStartingBookSerialization(bool supported) const;
 	void validateNewHorizonsRemainingStartSerialization(bool supported) const;
 	void validateNewHorizonsTravelDayEndSerialization(bool waterWalkSupported, bool flySupported) const;

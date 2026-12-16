@@ -344,7 +344,7 @@ void GameSettings::loadSavedOverrides(const JsonNode & input)
 void GameSettings::validateSpecialtyOverrideSerialization(const JsonNode & overrides,
 	const newHorizonsHeroes::SpecialtySerializationContext & context) const
 {
-	nativeRules::validatePilotOverrides(overrides, context.nativeRulesRedesign);
+	nativeRules::validatePilotOverrides(overrides);
 	newHorizonsHeroes::validateCapturedSpecialtiesSerialization(overrides["heroes"]["newHorizons"], context, true);
 }
 

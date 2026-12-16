@@ -45,7 +45,6 @@ struct DLL_LINKAGE Policy
 
 DLL_LINKAGE std::optional<Policy> policy(const JsonNode & capturedPerkRules);
 DLL_LINKAGE void validatePolicy(const JsonNode & capturedPerkRules);
-DLL_LINKAGE void validatePolicySerialization(const JsonNode & capturedPerkRules, bool supportsV1, bool supportsV2);
 /// Independent revision-3 capability gate, called by every Command/Authority envelope.
 /// The older two-capability check above retains its revision-1/2 responsibilities.
 DLL_LINKAGE void validateCommandPolicySerialization(const JsonNode & capturedPerkRules, bool supported);

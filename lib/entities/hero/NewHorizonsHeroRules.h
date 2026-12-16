@@ -229,7 +229,7 @@ DLL_LINKAGE std::optional<StartingDevelopmentProfile> startingDevelopmentProfile
 DLL_LINKAGE void validateStartingDevelopmentSerialization(const JsonNode & rules, bool supported);
 DLL_LINKAGE bool usesNavigationStartReplacement(const JsonNode & rules);
 DLL_LINKAGE void validateNavigationStartSerialization(const JsonNode & rules, bool supported);
-DLL_LINKAGE void validateDefaultCreatureLineSerialization(const JsonNode & rules, bool supported);
+DLL_LINKAGE void validateDefaultCreatureLineSerialization(const JsonNode & rules);
 DLL_LINKAGE std::optional<CreatureID> defaultCreatureLineTarget(const JsonNode & rules, HeroTypeID hero);
 DLL_LINKAGE void validateStartingBookSerialization(const JsonNode & rules, bool supported);
 DLL_LINKAGE std::optional<SpellID> startingBookReplacement(

@@ -132,8 +132,8 @@ enum class EStartMode : int32_t
 struct DLL_LINKAGE StartInfo : public Serializeable
 {
 	EStartMode mode;
-	void validateNecromancyPolicySerialization(bool supportsV1, bool supportsV2) const;
-	void validateDefaultCreatureLineSerialization(bool supported) const;
+	void validateNecromancyPolicySerialization() const;
+	void validateDefaultCreatureLineSerialization() const;
 	void validateCommandSerialization(bool supported, bool leadershipSupported = false, bool fourOfferSupported = false, bool estatesSupported = false) const;
 	ui8 difficulty; //0=easy; 4=impossible
 
@@ -177,10 +177,9 @@ struct DLL_LINKAGE StartInfo : public Serializeable
 				h.hasFeature(Handler::Version::NEW_HORIZONS_LEADERSHIP_EFFICIENCY),
 				h.hasFeature(Handler::Version::NEW_HORIZONS_FOUR_OFFER_PROGRESSION), h.hasFeature(Handler::Version::NEW_HORIZONS_ESTATES));
 		if(h.saving)
-			validateNecromancyPolicySerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_SKELETON_NECROMANCY),
-				h.hasFeature(Handler::Version::NEW_HORIZONS_NECROMANCY_POLICY_V2));
+			validateNecromancyPolicySerialization();
 		if(h.saving)
-			validateDefaultCreatureLineSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_DEFAULT_CREATURE_LINE_SUCCESSORS));
+			validateDefaultCreatureLineSerialization();
 		h & mode;
 		h & difficulty;
 		h & playerInfos;
@@ -197,10 +196,9 @@ struct DLL_LINKAGE StartInfo : public Serializeable
 				h.hasFeature(Handler::Version::NEW_HORIZONS_LEADERSHIP_EFFICIENCY),
 				h.hasFeature(Handler::Version::NEW_HORIZONS_FOUR_OFFER_PROGRESSION), h.hasFeature(Handler::Version::NEW_HORIZONS_ESTATES));
 		if(!h.saving)
-			validateNecromancyPolicySerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_SKELETON_NECROMANCY),
-				h.hasFeature(Handler::Version::NEW_HORIZONS_NECROMANCY_POLICY_V2));
+			validateNecromancyPolicySerialization();
 		if(!h.saving)
-			validateDefaultCreatureLineSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_DEFAULT_CREATURE_LINE_SUCCESSORS));
+			validateDefaultCreatureLineSerialization();
 		if(h.hasFeature(Handler::Version::GAME_SESSION_DIRECTORY))
 			h & saveDirectory;
 		else if(!h.saving)
@@ -243,10 +241,9 @@ struct DLL_LINKAGE LobbyState
 	template <typename Handler> void serialize(Handler &h)
 	{
 		if(h.saving && si)
-			si->validateNecromancyPolicySerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_SKELETON_NECROMANCY),
-				h.hasFeature(Handler::Version::NEW_HORIZONS_NECROMANCY_POLICY_V2));
+			si->validateNecromancyPolicySerialization();
 		if(h.saving && si)
-			si->validateDefaultCreatureLineSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_DEFAULT_CREATURE_LINE_SUCCESSORS));
+			si->validateDefaultCreatureLineSerialization();
 		if(h.saving && si)
 			si->validateCommandSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_COMMAND_AUTHORITY),
 				h.hasFeature(Handler::Version::NEW_HORIZONS_LEADERSHIP_EFFICIENCY),

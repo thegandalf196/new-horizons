@@ -205,7 +205,6 @@ public:
 
 	/// Returns list of identities of heroes currently present in pool
 	std::vector<HeroTypeID> getHeroesInPool() const;
-	void validateNativePilotSerialization(bool supported) const;
 	void validateGovernorResearchSerialization(bool supported, const JsonNode * capturedMagic = nullptr) const;
 	void initializeGovernorJurisdiction();
 	ObjectInstanceID governorJurisdictionTown(const int3 & tile) const;
@@ -263,7 +262,7 @@ public:
 	void validateNewHorizonsOffensiveStartSpecialtySerialization(bool supported) const;
 	void validateNewHorizonsRemainingSpellSpecialtySerialization(bool supported) const;
 	void validateNewHorizonsLighthouseSerialization(bool supported) const;
-	void validateNewHorizonsNecromancyPolicySerialization(bool supportsV1, bool supportsV2) const;
+	void validateNewHorizonsNecromancyPolicySerialization() const;
 	void validateNewHorizonsWeightedPerkSerialization(bool supported, bool r2Supported = false, bool strictSupported = false, bool optionalRerollSupported = false, bool passiveFactionSupported = false) const;
 	void validateNewHorizonsDruidSpecialtySerialization(bool supported) const;
 	void validateNewHorizonsSpecialtySerialization(const newHorizonsHeroes::SpecialtySerializationContext & context) const;
@@ -276,7 +275,7 @@ public:
 	void validateNewHorizonsGlyphsOfFearSerialization(bool supported) const;
 	void validateNewHorizonsStartingDevelopmentSerialization(bool supported) const;
 	void validateNavigationStartSerialization(bool supported) const;
-	void validateDefaultCreatureLineSerialization(bool supported) const;
+	void validateDefaultCreatureLineSerialization() const;
 	void validateNewHorizonsStartingBookSerialization(bool supported) const;
 	void validateNewHorizonsRemainingStartSerialization(bool supported) const;
 	void validateNewHorizonsTravelDayEndSerialization(bool waterWalkSupported, bool flySupported) const;

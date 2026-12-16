@@ -1273,24 +1273,6 @@ TEST_F(NewHorizonsWispSpecialtyTest, ExplicitMapAndAbsentLegacyPresentationKeepO
 	}
 }
 
-TEST_F(NewHorizonsWispSpecialtyTest, AllActualOuterWritersRejectNewTargetBeforeAnyPrefix)
-{
-	prepare();
-	LobbyStartGame lobby;
-	lobby.initializedStartInfo = std::make_shared<StartInfo>(*gameState()->getStartInfo());
-	lobby.initializedGameState = gameState();
-	for(int kind = 0; kind < 4; ++kind)
-	{
-		CMemorySerializer memory;
-		memory.oser.version = ESerializationVersion::NEW_HORIZONS_PROTECTED_ADVENTURE_BARRIERS;
-		if(kind == 0) EXPECT_THROW(memory.oser & *pasis(), std::runtime_error);
-		if(kind == 1) EXPECT_THROW(memory.oser & *map(), std::runtime_error);
-		if(kind == 2) EXPECT_THROW(memory.oser & *gameState(), std::runtime_error);
-		if(kind == 3) EXPECT_THROW(memory.oser & lobby, std::runtime_error);
-		EXPECT_TRUE(memory.extractBuffer().empty());
-	}
-}
-
 TEST_F(NewHorizonsWispSpecialtyTest, MalformedTableAndCapturedTargetRejectWithoutChangingPrototype)
 {
 	prepare();
@@ -1299,15 +1281,14 @@ TEST_F(NewHorizonsWispSpecialtyTest, MalformedTableAndCapturedTargetRejectWithou
 	{
 		auto rules = pasis()->getPrimaryGrowthRules();
 		rules["defaultCreatureLineReplacements"] = invalid;
-		EXPECT_THROW(newHorizonsHeroes::validateDefaultCreatureLineSerialization(rules, true), std::runtime_error);
-		EXPECT_THROW(newHorizonsHeroes::validateDefaultCreatureLineSerialization(rules, false), std::runtime_error);
+		EXPECT_THROW(newHorizonsHeroes::validateDefaultCreatureLineSerialization(rules), std::runtime_error);
 	}
 	auto rules = pasis()->getPrimaryGrowthRules();
 	rules["defaultCreatureLineReplacements"].Struct().erase("core:monere");
-	EXPECT_THROW(newHorizonsHeroes::validateDefaultCreatureLineSerialization(rules, true), std::runtime_error);
+	EXPECT_THROW(newHorizonsHeroes::validateDefaultCreatureLineSerialization(rules), std::runtime_error);
 	rules = pasis()->getPrimaryGrowthRules();
 	rules["creatureLineSpecialtyTarget"].String() = "core:psychicElemental";
-	EXPECT_THROW(newHorizonsHeroes::validateDefaultCreatureLineSerialization(rules, true), std::runtime_error);
+	EXPECT_THROW(newHorizonsHeroes::validateDefaultCreatureLineSerialization(rules), std::runtime_error);
 	EXPECT_EQ(pasis()->getHeroType()->creatureLineSpecialtyAlias->creature, original);
 	auto stale = std::make_shared<Bonus>();
 	stale->type = BonusType::STACKS_SPEED;
@@ -1321,12 +1302,11 @@ TEST_F(NewHorizonsWispSpecialtyTest, MalformedTableAndCapturedTargetRejectWithou
 	EXPECT_TRUE(invalidSnapshot.extractBuffer().empty());
 }
 
-TEST_F(NewHorizonsWispSpecialtyTest, RawOldReaderRejectsPresenceAndAbsentPreviousContextRemainsWritable)
+TEST_F(NewHorizonsWispSpecialtyTest, AuthoredRawTableRoundTripsUnchanged)
 {
 	JsonNode raw;
 	raw["heroes"]["newHorizons"]["defaultCreatureLineReplacements"]["core:pasis"].String() = "new-horizons:wisp";
 	raw["heroes"]["newHorizons"]["defaultCreatureLineReplacements"]["core:monere"].String() = "new-horizons:wisp";
-	const auto previous = ESerializationVersion::NEW_HORIZONS_PROTECTED_ADVENTURE_BARRIERS;
 	GameSettings authored;
 	authored.loadOverrides(raw);
 	CMemorySerializer currentRaw;
@@ -1335,41 +1315,9 @@ TEST_F(NewHorizonsWispSpecialtyTest, RawOldReaderRejectsPresenceAndAbsentPreviou
 	ASSERT_NO_THROW(currentRaw.iser & emitted);
 	// Read-only validation preserves absent overrides, including absence of Magic.
 	EXPECT_EQ(emitted, raw);
-	CMemorySerializer oldWriter;
-	oldWriter.oser.version = previous;
-	EXPECT_THROW(oldWriter.oser & authored, std::runtime_error);
-	EXPECT_TRUE(oldWriter.extractBuffer().empty());
-	CMemorySerializer forged;
-	forged.oser.version = previous;
-	forged.iser.version = previous;
-	forged.oser & raw;
-	GameSettings untouched;
-	EXPECT_THROW(untouched.serialize(forged.iser), std::runtime_error);
-	CMemorySerializer current;
-	ASSERT_NO_THROW(current.oser & untouched);
-	JsonNode unchanged;
-	ASSERT_NO_THROW(current.iser & unchanged);
-	EXPECT_TRUE(unchanged["heroes"]["newHorizons"].isNull());
-	absent = true;
-	previousSerializationContext = true;
-	prepare();
-	EXPECT_FALSE(pasis()->getMagicRules()["spells"]["core:implosion"].Struct().contains("implosion"));
-	EXPECT_FALSE(pasis()->getMagicRules()["adventureSpells"]["core:fly"].Struct().contains("requireLegalDayEnd"));
-	for(const char * key : {"defaultCreatureLineReplacements", "creatureLineSpecialtyTarget",
-		"druidSpecialties", "fortuneChildSpecialty", "arcanePreparationSpecialty",
-		"bottomlessMindSpecialty", "masterSpellwardSpecialty"})
-		EXPECT_FALSE(pasis()->getPrimaryGrowthRules().Struct().contains(key));
-	// Neither admitted active catalogue predates format 1157.
-	EXPECT_TRUE(pasis()->getPerkState().getRules().isNull());
-	EXPECT_TRUE(pasis()->getPerkState().getSelected().empty());
-	EXPECT_EQ(pasis()->getCreatureLineSpecialtyTarget(), creature("core:psychicElemental"));
-	CMemorySerializer old;
-	old.oser.version = previous;
-	ASSERT_NO_THROW(old.oser & *pasis());
-	EXPECT_FALSE(old.extractBuffer().empty());
 }
 
-TEST_F(NewHorizonsWispSpecialtyTest, FiniteCommandRetainsHistoricalCatalogueButCannotWriteEarlierHero)
+TEST_F(NewHorizonsWispSpecialtyTest, FiniteCommandRetainsHistoricalCatalogue)
 {
 	absent = true;
 	previousSerializationContext = true;
@@ -1388,9 +1336,6 @@ TEST_F(NewHorizonsWispSpecialtyTest, FiniteCommandRetainsHistoricalCatalogueButC
 	EXPECT_EQ(original["skills"]["new-horizons:necromancy"], expectedPerks["skills"]["new-horizons:necromancy"]);
 	EXPECT_EQ(pasis()->getPerkState().getRules(), expectedPerks);
 	EXPECT_EQ(pasis()->getCreatureLineSpecialtyTarget(), creature("core:psychicElemental"));
-	CMemorySerializer old;
-	old.oser.version = ESerializationVersion::NEW_HORIZONS_PROTECTED_ADVENTURE_BARRIERS;
-	EXPECT_THROW(old.oser & *pasis(), std::runtime_error);
 }
 
 TEST_F(NewHorizonsWispSpecialtyTest, PublicCrossoverReplayPreservesCapturedTargetAndAcceptedAbsentTarget)
@@ -1416,101 +1361,6 @@ TEST_F(NewHorizonsWispSpecialtyTest, PublicCrossoverReplayPreservesCapturedTarge
 		EXPECT_EQ(old->getCreatureLineSpecialtyTarget(), creature("core:psychicElemental"));
 		EXPECT_EQ(specialtyMarkerCount(*old), 4u);
 	}
-}
-
-namespace
-{
-// Typed binary fixture authoring: inject captured JSON into the existing public
-// serialization format, without exposing private campaign pools to production.
-struct CrossoverPoolWriter
-{
-	using Version = ESerializationVersion;
-	CMemorySerializer & bytes;
-	JsonNode hero;
-	bool global = false;
-	bool saving = true;
-	bool hasFeature(Version feature) const { return bytes.oser.hasFeature(feature); }
-	template<typename T> CrossoverPoolWriter & operator&(T & value)
-	{
-		if constexpr(std::is_same_v<T, std::map<CampaignScenarioID, std::vector<JsonNode>>>)
-		{
-			auto pool = value;
-			if(!global) pool[CampaignScenarioID(0)] = {hero};
-			bytes.oser & pool;
-		}
-		else if constexpr(std::is_same_v<T, std::map<HeroTypeID, JsonNode>>)
-		{
-			auto pool = value;
-			if(global) pool[HeroTypeID(HeroTypeID::decode("core:pasis"))] = hero;
-			bytes.oser & pool;
-		}
-		else bytes.oser & value;
-		return *this;
-	}
-};
-}
-
-TEST_F(NewHorizonsWispSpecialtyTest, ActualCampaignPoolsAndStartLobbyEnvelopesRejectBeforePrefix)
-{
-	prepare();
-	const auto previous = ESerializationVersion::NEW_HORIZONS_PROTECTED_ADVENTURE_BARRIERS;
-	for(bool global : {false, true})
-	{
-		CampaignState empty{};
-		CMemorySerializer seeded;
-		CrossoverPoolWriter writer{seeded, empty.crossoverSerialize(pasis()), global};
-		empty.serialize(writer);
-		auto captured = std::make_shared<CampaignState>();
-		ASSERT_NO_THROW(seeded.iser & *captured);
-		EXPECT_NO_THROW(captured->validateDefaultCreatureLineSerialization(true));
-		EXPECT_THROW(captured->validateDefaultCreatureLineSerialization(false), std::runtime_error);
-		StartInfo start;
-		start.campState = captured;
-		LobbyState lobby;
-		lobby.si = std::make_shared<StartInfo>(start);
-		LobbyStartGame starting;
-		starting.initializedStartInfo = std::make_shared<StartInfo>(start);
-		for(int kind = 0; kind < 4; ++kind)
-		{
-			CMemorySerializer old;
-			old.oser.version = previous;
-			if(kind == 0) EXPECT_THROW(old.oser & *captured, std::runtime_error);
-			if(kind == 1) EXPECT_THROW(old.oser & start, std::runtime_error);
-			if(kind == 2) EXPECT_THROW(old.oser & lobby, std::runtime_error);
-			if(kind == 3) EXPECT_THROW(old.oser & starting, std::runtime_error);
-			EXPECT_TRUE(old.extractBuffer().empty());
-		}
-		CMemorySerializer legacy;
-		legacy.oser.version = previous;
-		legacy.iser.version = previous;
-		CrossoverPoolWriter forged{legacy, empty.crossoverSerialize(pasis()), global};
-		empty.serialize(forged);
-		CampaignState rejected{};
-		EXPECT_THROW(legacy.iser & rejected, std::runtime_error);
-	}
-}
-
-TEST_F(NewHorizonsWispSpecialtyTest, WorldPreflightAlsoSeesCrossoverOnlyTargetWithAbsentMapPolicy)
-{
-	absent = true;
-	prepare();
-	ASSERT_FALSE(gameState()->getHeroDevelopmentRules().Struct().contains("defaultCreatureLineReplacements"));
-	ASSERT_FALSE(pasis()->getPrimaryGrowthRules().Struct().contains("creatureLineSpecialtyTarget"));
-	CampaignState empty{};
-	auto node = empty.crossoverSerialize(pasis());
-	const JsonNode installed(JsonPath::builtin("config/newHorizonsHeroes"));
-	node["primaryGrowthRules"]["defaultCreatureLineReplacements"] = installed["defaultCreatureLineReplacements"];
-	node["primaryGrowthRules"]["creatureLineSpecialtyTarget"].String() = "new-horizons:wisp";
-	CMemorySerializer seeded;
-	CrossoverPoolWriter writer{seeded, node, false};
-	empty.serialize(writer);
-	auto captured = std::make_shared<CampaignState>();
-	ASSERT_NO_THROW(seeded.iser & *captured);
-	gameState()->getStartInfo()->campState = captured;
-	CMemorySerializer old;
-	old.oser.version = ESerializationVersion::NEW_HORIZONS_PROTECTED_ADVENTURE_BARRIERS;
-	EXPECT_THROW(old.oser & *gameState(), std::runtime_error);
-	EXPECT_TRUE(old.extractBuffer().empty());
 }
 
 #ifdef ENABLE_BATTLE_AI

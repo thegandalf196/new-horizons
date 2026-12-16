@@ -1019,7 +1019,6 @@ set(lib_MAIN_SRCS
 	mapping/MapSpecialtyPreflight.cpp
 	mapping/MapBonusPreflight.cpp
 	mapping/CMap.cpp
-	mapping/NativePilotSerialization.cpp
 	mapping/CMapHeader.cpp
 	mapping/CMapEditManager.cpp
 	mapping/CMapInfo.cpp

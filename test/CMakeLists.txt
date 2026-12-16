@@ -985,7 +985,6 @@ set(test_SRCS
 		server/battles/NewHorizonsNecromancyHellfireTest.cpp
 		server/battles/NewHorizonsSkeletonNecromancyTest.cpp
 		server/battles/NewHorizonsGraveKnowledgeRecoveryTest.cpp
-		server/battles/NewHorizonsNecromancyCampaignCaptureTest.cpp
 		server/battles/NewHorizonsReclaimerTest.cpp
 		server/battles/NewHorizonsReclaimerFixture.h
 		server/battles/NewHorizonsBloodrageLegacyFixture.h

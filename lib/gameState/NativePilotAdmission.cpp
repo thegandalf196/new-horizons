@@ -6,16 +6,13 @@
 #include "../mapping/CMap.h"
 #include "../campaign/CampaignState.h"
 #include "../nativeRules/PreparedPilotRules.h"
-void CGameState::validateNativePilotSerialization(bool supported) const
+void CGameState::validateNativePilotSerialization() const
 {
 	// Current perk rows are admitted by the existing weighted-rule preflight.
-	if(!supported)
-		nativeRules::validatePilotPerks(heroPerkRules, false);
-	nativeRules::validatePilotCreatures(heroDevelopmentRules, supported);
-	if(map) map->validateNativePilotSerialization(supported);
+	nativeRules::validatePilotCreatures(heroDevelopmentRules);
 	const auto * scenarioCampaign = scenarioOps ? scenarioOps->campState.get() : nullptr;
 	const auto * initialCampaign = initialOpts ? initialOpts->campState.get() : nullptr;
-	if(scenarioCampaign) scenarioCampaign->validateNativePilotSerialization(supported);
+	if(scenarioCampaign) scenarioCampaign->validateNativePilotSerialization();
 	if(initialCampaign && initialCampaign != scenarioCampaign)
-		initialCampaign->validateNativePilotSerialization(supported);
+		initialCampaign->validateNativePilotSerialization();
 }

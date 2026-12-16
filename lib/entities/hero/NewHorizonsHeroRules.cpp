@@ -341,7 +341,7 @@ void validateHeroRules(const JsonNode & rules, bool requireAllClasses)
 	validateOptionalSkillSpecialtyRules(rules);
 	validateDruidSpecialtySerialization(rules, true);
 	validateRemainingSpellSpecialtySerialization(rules, true);
-	validateDefaultCreatureLineSerialization(rules, true);
+	validateDefaultCreatureLineSerialization(rules);
 	if(rules.Struct().contains("defaultCreatureLineReplacements"))
 		require(creatureLineSpecialtyRules(rules).has_value(), "default successor needs creature-line coefficients");
 	validateExcludedSkills(rules["excludedSkills"]);
@@ -388,7 +388,7 @@ void validateResolvedHeroRules(const JsonNode & rules)
 	validateOptionalSkillSpecialtyRules(rules);
 	validateDruidSpecialtySerialization(rules, true);
 	validateRemainingSpellSpecialtySerialization(rules, true);
-	validateDefaultCreatureLineSerialization(rules, true);
+	validateDefaultCreatureLineSerialization(rules);
 	if(rules.Struct().contains("defaultCreatureLineReplacements"))
 		require(creatureLineSpecialtyRules(rules).has_value(), "default successor needs creature-line coefficients");
 	validateExcludedSkills(rules["excludedSkills"]);
@@ -706,14 +706,12 @@ void validateCoroniusHolyWrathSerialization(const JsonNode & rules, bool support
 		throw std::runtime_error("Coronius Holy Wrath replacement rules require the new save format");
 }
 
-void validateDefaultCreatureLineSerialization(const JsonNode & rules, bool supported)
+void validateDefaultCreatureLineSerialization(const JsonNode & rules)
 {
 	if(!rules.isStruct())
 		return;
 	const bool table = rules.Struct().contains("defaultCreatureLineReplacements");
 	const bool target = rules.Struct().contains("creatureLineSpecialtyTarget");
-	if(!supported && (table || target))
-		throw std::runtime_error("Default creature-line successor requires the new save format");
 	if(table)
 	{
 		const auto & replacements = rules["defaultCreatureLineReplacements"];
@@ -732,7 +730,7 @@ void validateDefaultCreatureLineSerialization(const JsonNode & rules, bool suppo
 
 std::optional<CreatureID> defaultCreatureLineTarget(const JsonNode & rules, HeroTypeID hero)
 {
-	validateDefaultCreatureLineSerialization(rules, true);
+	validateDefaultCreatureLineSerialization(rules);
 	if(!rules.isStruct() || !rules.Struct().contains("defaultCreatureLineReplacements"))
 		return std::nullopt;
 	require(creatureLineSpecialtyRules(rules).has_value(), "default successor needs creature-line coefficients");

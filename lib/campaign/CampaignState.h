@@ -268,13 +268,13 @@ class DLL_LINKAGE CampaignState : public Campaign
 	std::time_t startTime = 0;
 	std::string saveDirectory;
 
-	static void validateNativePilotPools(const CampaignPoolType & scenarios, const GlobalPoolType & global, bool supported);
+	static void validateNativePilotPools(const CampaignPoolType & scenarios, const GlobalPoolType & global);
 
 public:
 	CampaignState() = default;
-	void validateNecromancyPolicySerialization(bool supportsV1, bool supportsV2) const;
-	void validateDefaultCreatureLineSerialization(bool supported) const;
-	void validateNativePilotSerialization(bool supported) const;
+	void validateNecromancyPolicySerialization() const;
+	void validateDefaultCreatureLineSerialization() const;
+	void validateNativePilotSerialization() const;
 	void validateCommandSerialization(bool supported, bool leadershipSupported = false, bool fourOfferSupported = false, bool estatesSupported = false) const;
 	static void validateCommandPools(const CampaignPoolType & scenarios, const GlobalPoolType & global,
 		bool supported, bool leadershipSupported = false, bool fourOfferSupported = false, bool estatesSupported = false);
@@ -364,12 +364,11 @@ public:
 				h.hasFeature(Handler::Version::NEW_HORIZONS_LEADERSHIP_EFFICIENCY),
 				h.hasFeature(Handler::Version::NEW_HORIZONS_FOUR_OFFER_PROGRESSION), h.hasFeature(Handler::Version::NEW_HORIZONS_ESTATES));
 		if(h.saving)
-			validateNativePilotSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_NATIVE_RULES_REDESIGN));
+			validateNativePilotSerialization();
 		if(h.saving)
-			validateNecromancyPolicySerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_SKELETON_NECROMANCY),
-				h.hasFeature(Handler::Version::NEW_HORIZONS_NECROMANCY_POLICY_V2));
+			validateNecromancyPolicySerialization();
 		if(h.saving)
-			validateDefaultCreatureLineSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_DEFAULT_CREATURE_LINE_SUCCESSORS));
+			validateDefaultCreatureLineSerialization();
 		h & static_cast<Campaign&>(*this);
 		if(h.saving)
 		{
@@ -382,8 +381,7 @@ public:
 			GlobalPoolType incomingGlobal;
 			h & incomingScenarios;
 			h & incomingGlobal;
-			validateNativePilotPools(incomingScenarios, incomingGlobal,
-				h.hasFeature(Handler::Version::NEW_HORIZONS_NATIVE_RULES_REDESIGN));
+			validateNativePilotPools(incomingScenarios, incomingGlobal);
 			validateCommandPools(incomingScenarios, incomingGlobal,
 				h.hasFeature(Handler::Version::NEW_HORIZONS_COMMAND_AUTHORITY),
 				h.hasFeature(Handler::Version::NEW_HORIZONS_LEADERSHIP_EFFICIENCY),
@@ -392,10 +390,9 @@ public:
 			globalHeroPool = std::move(incomingGlobal);
 		}
 		if(!h.saving)
-			validateNecromancyPolicySerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_SKELETON_NECROMANCY),
-				h.hasFeature(Handler::Version::NEW_HORIZONS_NECROMANCY_POLICY_V2));
+			validateNecromancyPolicySerialization();
 		if(!h.saving)
-			validateDefaultCreatureLineSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_DEFAULT_CREATURE_LINE_SUCCESSORS));
+			validateDefaultCreatureLineSerialization();
 		h & mapPieces;
 		h & mapsConquered;
 		h & currentMap;

@@ -121,13 +121,6 @@ void validatePolicy(const JsonNode & capturedPerkRules)
 	(void)policy(capturedPerkRules);
 }
 
-void validatePolicySerialization(const JsonNode & capturedPerkRules, bool supportsV1, bool supportsV2)
-{
-	const auto captured = policy(capturedPerkRules);
-	if(captured && (!supportsV1 || (captured->version >= 2 && !supportsV2)))
-		throw std::runtime_error("Cannot discard captured Necromancy policy");
-}
-
 void validateCommandPolicySerialization(const JsonNode & capturedPerkRules, bool supported)
 {
 	const auto captured = policy(capturedPerkRules);

@@ -419,7 +419,7 @@ TEST_F(PreparedPilotFixture, WorldPilotPreflightRejectsEitherSerializedCampaignB
 	ASSERT_NE(initial, nullptr);
 	ASSERT_EQ(scenario->campState, nullptr);
 	ASSERT_EQ(initial->campState, nullptr);
-	ASSERT_NO_THROW(gameState()->validateNativePilotSerialization(true));
+	ASSERT_NO_THROW(gameState()->validateNativePilotSerialization());
 	CampaignState empty;
 	auto captured = pilotCampaign(empty.crossoverSerialize(attackerSideHero));
 	ASSERT_EQ(captured->getHeroesByPower(CampaignScenarioID(0)).size(), 1u);
@@ -428,7 +428,7 @@ TEST_F(PreparedPilotFixture, WorldPilotPreflightRejectsEitherSerializedCampaignB
 	for(auto * start : {scenario, initial})
 	{
 		start->campState = captured;
-		EXPECT_THROW(gameState()->validateNativePilotSerialization(true), std::runtime_error);
+		EXPECT_THROW(gameState()->validateNativePilotSerialization(), std::runtime_error);
 		CMemorySerializer world;
 		EXPECT_THROW(gameState()->serialize(world.oser), std::runtime_error);
 		EXPECT_TRUE(world.extractBuffer().empty());
@@ -449,7 +449,7 @@ TEST_F(PreparedPilotFixture, SharedCampaignPilotPreflightPreservesSerializedPool
 	CMemorySerializer before;
 	ASSERT_NO_THROW(captured->serialize(before.oser));
 	const auto expected = before.extractBuffer();
-	ASSERT_NO_THROW(gameState()->validateNativePilotSerialization(true));
+	ASSERT_NO_THROW(gameState()->validateNativePilotSerialization());
 	EXPECT_EQ(scenario->campState, captured);
 	EXPECT_EQ(initial->campState, captured);
 	CMemorySerializer after;

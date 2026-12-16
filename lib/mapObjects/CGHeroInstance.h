@@ -118,7 +118,7 @@ public:
 	CreatureID getCreatureLineSpecialtyTarget() const;
 	void validateHeroBonusSerialization(BonusSerializationContext context) const;
 
-	void validateDefaultCreatureLineSerialization(bool supported) const;
+	void validateDefaultCreatureLineSerialization() const;
 	//////////////////////////////////////////////////////////////////////////
 	//format:   123
 	//          8 4
@@ -838,7 +838,7 @@ public:
 			validateCapturedRuleTarget([&h](auto version) { return h.hasFeature(version); },
 				newHorizonsHeroes::SpecialtySerializationContext::fromHandler(h));
 		if(h.saving)
-			validateDefaultCreatureLineSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_DEFAULT_CREATURE_LINE_SUCCESSORS));
+			validateDefaultCreatureLineSerialization();
 		if(h.saving)
 			validateHeroBonusSerialization(BonusSerializationContext::fromHandler(h));
 		if(h.saving)
@@ -972,19 +972,19 @@ public:
 			{
 				nativeRules::CapturedRuleRef<nativeRules::CapturedRuleKind::ResolvedDevelopment> candidate;
 				h & candidate;
-				nativeRules::validatePilotCreatures(candidate, h.hasFeature(Handler::Version::NEW_HORIZONS_NATIVE_RULES_REDESIGN));
+				nativeRules::validatePilotCreatures(candidate);
 				auto prepared = nativeRules::preparePilotCreature(candidate, getHeroTypeID());
 				primaryGrowthRules = std::move(candidate);
 				preparedCreatureMechanics = std::move(prepared);
 			}
 			h & lastPrimaryGains;
 			if(!h.saving && h.hasFeature(Handler::Version::NEW_HORIZONS_SHARED_CAPTURED_RULES))
-				validateDefaultCreatureLineSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_DEFAULT_CREATURE_LINE_SUCCESSORS));
+				validateDefaultCreatureLineSerialization();
 			if(!h.saving && !h.hasFeature(Handler::Version::NEW_HORIZONS_SHARED_CAPTURED_RULES))
 			{
 				newHorizonsHeroes::validateNavigationStartSerialization(primaryGrowthRules,
 					h.hasFeature(Handler::Version::NEW_HORIZONS_NAVIGATION_START_REPLACEMENTS));
-				validateDefaultCreatureLineSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_DEFAULT_CREATURE_LINE_SUCCESSORS));
+				validateDefaultCreatureLineSerialization();
 				newHorizonsHeroes::validateStartingDevelopmentSerialization(primaryGrowthRules,
 					h.hasFeature(Handler::Version::NEW_HORIZONS_STARTING_DEVELOPMENT_PROFILES));
 				newHorizonsHeroes::validateStartingBookSerialization(primaryGrowthRules,

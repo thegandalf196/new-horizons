@@ -36,12 +36,12 @@ void validateCapturedSpecialtiesSerialization(const JsonNode & development,
 	const SpecialtySerializationContext & context, bool pilotOverrideFragments)
 {
 	if(!pilotOverrideFragments)
-		nativeRules::validatePilotCreatures(development, context.nativeRulesRedesign);
+		nativeRules::validatePilotCreatures(development);
 	else
 	{
 		JsonNode raw;
 		raw["heroes"]["newHorizons"] = development;
-		nativeRules::validatePilotOverrides(raw, context.nativeRulesRedesign);
+		nativeRules::validatePilotOverrides(raw);
 		// A raw overlay containing only the new child need not repeat its
 		// inherited Additional Specialties parent. Other fields keep their guards.
 		const auto & additional = development["additionalSpecialties"];

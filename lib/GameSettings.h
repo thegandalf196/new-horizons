@@ -149,10 +149,10 @@ public:
 			getAllOverrides()["heroes"]["newHorizons"], supported);
 	}
 
-	void validateNewHorizonsNecromancyPolicySerialization(bool supportsV1, bool supportsV2) const
+	void validateNewHorizonsNecromancyPolicySerialization() const
 	{
-		newHorizonsNecromancy::validatePolicySerialization(
-			perkSerializationContext(getAllOverrides()), supportsV1, supportsV2);
+		newHorizonsNecromancy::validatePolicy(
+			perkSerializationContext(getAllOverrides()));
 	}
 
 	void validateNewHorizonsWeightedPerkSerialization(bool supported, bool r2Supported = false, bool strictSupported = false, bool optionalRerollSupported = false, bool passiveFactionSupported = false) const
@@ -202,9 +202,9 @@ public:
 		newHorizonsHeroes::validateNavigationStartSerialization(getAllOverrides()["heroes"]["newHorizons"], supported);
 	}
 
-	void validateDefaultCreatureLineSerialization(bool supported) const
+	void validateDefaultCreatureLineSerialization() const
 	{
-		newHorizonsHeroes::validateDefaultCreatureLineSerialization(getAllOverrides()["heroes"]["newHorizons"], supported);
+		newHorizonsHeroes::validateDefaultCreatureLineSerialization(getAllOverrides()["heroes"]["newHorizons"]);
 	}
 
 	void validateNewHorizonsRemainingStartSerialization(bool supported) const
@@ -277,8 +277,7 @@ private:
 			h.hasFeature(Handler::Version::NEW_HORIZONS_SORCERY_REVISION));
 		newHorizonsHeroes::validateNavigationStartSerialization(overrides["heroes"]["newHorizons"],
 			h.hasFeature(Handler::Version::NEW_HORIZONS_NAVIGATION_START_REPLACEMENTS));
-		newHorizonsHeroes::validateDefaultCreatureLineSerialization(overrides["heroes"]["newHorizons"],
-			h.hasFeature(Handler::Version::NEW_HORIZONS_DEFAULT_CREATURE_LINE_SUCCESSORS));
+		newHorizonsHeroes::validateDefaultCreatureLineSerialization(overrides["heroes"]["newHorizons"]);
 		newHorizonsProtectedMobility::validateRulesSerialization(overrides["magic"]["newHorizons"],
 			h.hasFeature(Handler::Version::NEW_HORIZONS_PROTECTED_ADVENTURE_BARRIERS));
 		newHorizonsMagic::validateTravelDayEndSerialization(overrides["magic"]["newHorizons"],
@@ -317,9 +316,7 @@ private:
 			h.hasFeature(Handler::Version::NEW_HORIZONS_REMAINING_SPELL_SPECIALTIES));
 		newHorizonsLighthouse::validateRulesSerialization(overrides["heroes"]["newHorizons"],
 			h.hasFeature(Handler::Version::NEW_HORIZONS_LIGHTHOUSE_DEPARTURE));
-		newHorizonsNecromancy::validatePolicySerialization(perkContext,
-			h.hasFeature(Handler::Version::NEW_HORIZONS_SKELETON_NECROMANCY),
-			h.hasFeature(Handler::Version::NEW_HORIZONS_NECROMANCY_POLICY_V2));
+		newHorizonsNecromancy::validatePolicy(perkContext);
 		newHorizonsHeroes::validateWeightedPerkSerialization(perkContext,
 			h.hasFeature(Handler::Version::NEW_HORIZONS_WEIGHTED_PERKS_AND_DRUID_SPECIALTIES), h.hasFeature(Handler::Version::NEW_HORIZONS_R2_PERK_OFFERS),
 			h.hasFeature(Handler::Version::NEW_HORIZONS_STRICT_PERK_PROGRESSION),
@@ -356,8 +353,7 @@ private:
 		newHorizonsMagic::validateCanonicalSpellClausesSerialization(overrides["magic"]["newHorizons"],
 			h.hasFeature(Handler::Version::NEW_HORIZONS_IMPLOSION),
 			h.hasFeature(Handler::Version::NEW_HORIZONS_SORCERY_REVISION));
-		newHorizonsHeroes::validateDefaultCreatureLineSerialization(overrides["heroes"]["newHorizons"],
-			h.hasFeature(Handler::Version::NEW_HORIZONS_DEFAULT_CREATURE_LINE_SUCCESSORS));
+		newHorizonsHeroes::validateDefaultCreatureLineSerialization(overrides["heroes"]["newHorizons"]);
 		newHorizonsHeroes::validateSylvanTacticsSerialization(perkContext,
 			h.hasFeature(Handler::Version::NEW_HORIZONS_SYLVAN_TACTICS));
 		newHorizonsHeroes::validateRosterPolicyFormats(perkContext, overrides["heroes"]["newHorizons"], newHorizonsHeroes::RosterFormatSupport::of(h), false);
@@ -398,9 +394,7 @@ private:
 			h.hasFeature(Handler::Version::NEW_HORIZONS_REMAINING_SPELL_SPECIALTIES));
 		newHorizonsLighthouse::validateRulesSerialization(overrides["heroes"]["newHorizons"],
 			h.hasFeature(Handler::Version::NEW_HORIZONS_LIGHTHOUSE_DEPARTURE));
-		newHorizonsNecromancy::validatePolicySerialization(perkContext,
-			h.hasFeature(Handler::Version::NEW_HORIZONS_SKELETON_NECROMANCY),
-			h.hasFeature(Handler::Version::NEW_HORIZONS_NECROMANCY_POLICY_V2));
+		newHorizonsNecromancy::validatePolicy(perkContext);
 		newHorizonsHeroes::validateWeightedPerkSerialization(perkContext,
 			h.hasFeature(Handler::Version::NEW_HORIZONS_WEIGHTED_PERKS_AND_DRUID_SPECIALTIES), h.hasFeature(Handler::Version::NEW_HORIZONS_R2_PERK_OFFERS),
 			h.hasFeature(Handler::Version::NEW_HORIZONS_STRICT_PERK_PROGRESSION),

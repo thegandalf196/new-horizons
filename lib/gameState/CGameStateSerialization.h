@@ -179,13 +179,12 @@ void CGameState::serializeWorldDevelopmentRules(Handler & h)
 		{
 			nativeRules::CapturedRuleRef<nativeRules::CapturedRuleKind::WorldDevelopment> candidate;
 			h & candidate;
-			nativeRules::validatePilotCreatures(candidate, h.hasFeature(Handler::Version::NEW_HORIZONS_NATIVE_RULES_REDESIGN));
+			nativeRules::validatePilotCreatures(candidate);
 			heroDevelopmentRules = std::move(candidate);
 		}
 		if(!h.saving) newHorizonsHeroes::validateNavigationStartSerialization(heroDevelopmentRules,
 			h.hasFeature(Handler::Version::NEW_HORIZONS_NAVIGATION_START_REPLACEMENTS));
-		if(!h.saving) newHorizonsHeroes::validateDefaultCreatureLineSerialization(heroDevelopmentRules,
-			h.hasFeature(Handler::Version::NEW_HORIZONS_DEFAULT_CREATURE_LINE_SUCCESSORS));
+		if(!h.saving) newHorizonsHeroes::validateDefaultCreatureLineSerialization(heroDevelopmentRules);
 		if(!h.saving)
 		{
 			newHorizonsHeroes::validateStartingDevelopmentSerialization(heroDevelopmentRules,
@@ -280,16 +279,14 @@ void CGameState::serializeWorldPerks(Handler & h)
 		{
 			nativeRules::CapturedRuleRef<nativeRules::CapturedRuleKind::Perks> candidate;
 			h & candidate;
-			nativeRules::validatePilotPerks(candidate, h.hasFeature(Handler::Version::NEW_HORIZONS_NATIVE_RULES_REDESIGN));
+			nativeRules::validatePilotPerks(candidate);
 			newHorizonsHeroes::validateCommandPerkSerialization(candidate,
 				h.hasFeature(Handler::Version::NEW_HORIZONS_COMMAND_AUTHORITY),
 				h.hasFeature(Handler::Version::NEW_HORIZONS_LEADERSHIP_EFFICIENCY),
 				h.hasFeature(Handler::Version::NEW_HORIZONS_FOUR_OFFER_PROGRESSION), h.hasFeature(Handler::Version::NEW_HORIZONS_ESTATES));
 			heroPerkRules = std::move(candidate);
 		}
-		if(!h.saving) newHorizonsNecromancy::validatePolicySerialization(heroPerkRules,
-			h.hasFeature(Handler::Version::NEW_HORIZONS_SKELETON_NECROMANCY),
-			h.hasFeature(Handler::Version::NEW_HORIZONS_NECROMANCY_POLICY_V2));
+		if(!h.saving) newHorizonsNecromancy::validatePolicy(heroPerkRules);
 		if(!h.saving) newHorizonsHeroes::validateWeightedPerkSerialization(heroPerkRules,
 			h.hasFeature(Handler::Version::NEW_HORIZONS_WEIGHTED_PERKS_AND_DRUID_SPECIALTIES), h.hasFeature(Handler::Version::NEW_HORIZONS_R2_PERK_OFFERS),
 			h.hasFeature(Handler::Version::NEW_HORIZONS_STRICT_PERK_PROGRESSION),

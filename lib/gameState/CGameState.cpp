@@ -2012,15 +2012,15 @@ void CGameState::validateNewHorizonsLighthouseSerialization(bool supported) cons
 }
 
 
-void CGameState::validateNewHorizonsNecromancyPolicySerialization(bool supportsV1, bool supportsV2) const
+void CGameState::validateNewHorizonsNecromancyPolicySerialization() const
 {
 	if(initialOpts)
-		initialOpts->validateNecromancyPolicySerialization(supportsV1, supportsV2);
+		initialOpts->validateNecromancyPolicySerialization();
 	if(scenarioOps)
-		scenarioOps->validateNecromancyPolicySerialization(supportsV1, supportsV2);
-	newHorizonsNecromancy::validatePolicySerialization(heroPerkRules, supportsV1, supportsV2);
+		scenarioOps->validateNecromancyPolicySerialization();
+	newHorizonsNecromancy::validatePolicy(heroPerkRules);
 	if(map)
-		map->validateNewHorizonsNecromancyPolicySerialization(supportsV1, supportsV2);
+		map->validateNewHorizonsNecromancyPolicySerialization();
 }
 
 void CGameState::validateNewHorizonsWeightedPerkSerialization(bool supported, bool r2Supported, bool strictSupported, bool optionalRerollSupported, bool passiveFactionSupported) const
@@ -2120,11 +2120,11 @@ void CGameState::validateNavigationStartSerialization(bool supported) const
 	if(map) map->validateNavigationStartSerialization(supported);
 }
 
-void CGameState::validateDefaultCreatureLineSerialization(bool supported) const
+void CGameState::validateDefaultCreatureLineSerialization() const
 {
-	if(scenarioOps) scenarioOps->validateDefaultCreatureLineSerialization(supported);
-	newHorizonsHeroes::validateDefaultCreatureLineSerialization(heroDevelopmentRules, supported);
-	if(map) map->validateDefaultCreatureLineSerialization(supported);
+	if(scenarioOps) scenarioOps->validateDefaultCreatureLineSerialization();
+	newHorizonsHeroes::validateDefaultCreatureLineSerialization(heroDevelopmentRules);
+	if(map) map->validateDefaultCreatureLineSerialization();
 }
 
 void CGameState::validateNewHorizonsMagnateSerialization(bool supported) const

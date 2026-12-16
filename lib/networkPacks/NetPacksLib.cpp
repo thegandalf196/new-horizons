@@ -1202,18 +1202,18 @@ void LobbyStartGame::validateNavigationStartSerialization(bool supported) const
 	if(initializedGameState) initializedGameState->validateNavigationStartSerialization(supported);
 }
 
-void LobbyStartGame::validateNecromancyPolicySerialization(bool supportsV1, bool supportsV2) const
+void LobbyStartGame::validateNecromancyPolicySerialization() const
 {
 	if(initializedStartInfo)
-		initializedStartInfo->validateNecromancyPolicySerialization(supportsV1, supportsV2);
+		initializedStartInfo->validateNecromancyPolicySerialization();
 	if(initializedGameState)
-		initializedGameState->validateNewHorizonsNecromancyPolicySerialization(supportsV1, supportsV2);
+		initializedGameState->validateNewHorizonsNecromancyPolicySerialization();
 }
 
-void LobbyStartGame::validateDefaultCreatureLineSerialization(bool supported) const
+void LobbyStartGame::validateDefaultCreatureLineSerialization() const
 {
-	if(initializedStartInfo) initializedStartInfo->validateDefaultCreatureLineSerialization(supported);
-	if(initializedGameState) initializedGameState->validateDefaultCreatureLineSerialization(supported);
+	if(initializedStartInfo) initializedStartInfo->validateDefaultCreatureLineSerialization();
+	if(initializedGameState) initializedGameState->validateDefaultCreatureLineSerialization();
 }
 
 void LobbyStartGame::validateNewHorizonsMagnateSerialization(bool supported) const

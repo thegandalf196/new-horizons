@@ -15,8 +15,6 @@ template<typename Handler> void write(Handler & h, newHorizonsHeroes::PerkState 
 		newHorizonsNecromancy::validateLeadershipPolicySerialization(rules, h.hasFeature(Handler::Version::NEW_HORIZONS_LEADERSHIP_EFFICIENCY));
 		validateCommandPerkSerialization(rules, h.hasFeature(Handler::Version::NEW_HORIZONS_COMMAND_AUTHORITY),
 			h.hasFeature(Handler::Version::NEW_HORIZONS_LEADERSHIP_EFFICIENCY));
-		if(!h.hasFeature(Handler::Version::NEW_HORIZONS_NATIVE_RULES_REDESIGN))
-			nativeRules::validatePilotPerks(rules, false);
 		newHorizonsCommand::validateRulesSerialization(rules, h.hasFeature(Handler::Version::NEW_HORIZONS_NATIVE_RULES_REDESIGN));
 		newHorizonsElementalAttunement::validatePolicySerialization(rules, h.hasFeature(Handler::Version::NEW_HORIZONS_NATIVE_RULES_REDESIGN),
 			h.hasFeature(Handler::Version::NEW_HORIZONS_ELEMENTAL_TIDES));
@@ -36,17 +34,13 @@ template<typename Handler> void write(Handler & h, newHorizonsHeroes::PerkState 
 			h.hasFeature(Handler::Version::NEW_HORIZONS_OPTIONAL_QUICK_STUDY),
 			h.hasFeature(Handler::Version::NEW_HORIZONS_PASSIVE_FACTION_SKILLS));
 	if(h.saving)
-		newHorizonsNecromancy::validatePolicySerialization(capturedRules,
-			h.hasFeature(Handler::Version::NEW_HORIZONS_SKELETON_NECROMANCY),
-			h.hasFeature(Handler::Version::NEW_HORIZONS_NECROMANCY_POLICY_V2));
+		newHorizonsNecromancy::validatePolicy(capturedRules);
 	h & rules;
 	const auto & incomingRules = rules;
 	validateUnifiedSkillProgressionSerialization(incomingRules, h.hasFeature(Handler::Version::NEW_HORIZONS_LEADERSHIP_EFFICIENCY));
 	newHorizonsNecromancy::validateLeadershipPolicySerialization(incomingRules, h.hasFeature(Handler::Version::NEW_HORIZONS_LEADERSHIP_EFFICIENCY));
 	validateCommandPerkSerialization(incomingRules, h.hasFeature(Handler::Version::NEW_HORIZONS_COMMAND_AUTHORITY),
 		h.hasFeature(Handler::Version::NEW_HORIZONS_LEADERSHIP_EFFICIENCY));
-	if(!h.hasFeature(Handler::Version::NEW_HORIZONS_NATIVE_RULES_REDESIGN))
-		nativeRules::validatePilotPerks(incomingRules, false);
 	newHorizonsCommand::validateRulesSerialization(incomingRules, h.hasFeature(Handler::Version::NEW_HORIZONS_NATIVE_RULES_REDESIGN));
 	newHorizonsElementalAttunement::validatePolicySerialization(incomingRules, h.hasFeature(Handler::Version::NEW_HORIZONS_NATIVE_RULES_REDESIGN),
 		h.hasFeature(Handler::Version::NEW_HORIZONS_ELEMENTAL_TIDES));

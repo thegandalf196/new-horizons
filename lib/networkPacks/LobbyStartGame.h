@@ -54,8 +54,8 @@ struct DLL_LINKAGE LobbyStartGame : public CLobbyPackToPropagate
 	void validateNewHorizonsGlyphsOfFearSerialization(bool supported) const;
 	void validateNewHorizonsStartingDevelopmentSerialization(bool supported) const;
 	void validateNavigationStartSerialization(bool supported) const;
-	void validateNecromancyPolicySerialization(bool supportsV1, bool supportsV2) const;
-	void validateDefaultCreatureLineSerialization(bool supported) const;
+	void validateNecromancyPolicySerialization() const;
+	void validateDefaultCreatureLineSerialization() const;
 	void validateNewHorizonsStartingBookSerialization(bool supported) const;
 	void validateNewHorizonsRemainingStartSerialization(bool supported) const;
 	void validateNewHorizonsTravelDayEndSerialization(bool waterWalkSupported, bool flySupported) const;
@@ -189,10 +189,9 @@ void LobbyStartGame::validateHeroProgressionWriteCompatibility(Handler & h) cons
 	if(h.saving)
 		validateNavigationStartSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_NAVIGATION_START_REPLACEMENTS));
 	if(h.saving)
-		validateNecromancyPolicySerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_SKELETON_NECROMANCY),
-			h.hasFeature(Handler::Version::NEW_HORIZONS_NECROMANCY_POLICY_V2));
+		validateNecromancyPolicySerialization();
 	if(h.saving)
-		validateDefaultCreatureLineSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_DEFAULT_CREATURE_LINE_SUCCESSORS));
+		validateDefaultCreatureLineSerialization();
 	if(h.saving)
 		validateNewHorizonsStartingBookSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_STARTING_BOOK_REPLACEMENTS));
 	if(h.saving)
