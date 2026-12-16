@@ -6,6 +6,7 @@
 #include "../json/JsonNode.h"
 #include "../mapObjects/CGHeroInstance.h"
 #include "../spells/CSpell.h"
+#include "../spells/IncomingMagicalDamage.h"
 #include "../spells/ISpellMechanics.h"
 #include "../spells/SpellBonusProvenance.h"
 #include "../networkPacks/SetStackEffect.h"
@@ -67,9 +68,11 @@ std::optional<Bonus> chillFor(const CBattleInfoCallback & battle, const CGHeroIn
 
 bool chills(const spells::Mechanics & mechanics, const battle::Unit & centre)
 {
-	// A Frost Ring effect: whatever makes the stack immune to the ring blocks it (accepted 2026-11-23).
+	// A Frost Ring effect: whatever makes the stack immune to the ring blocks it (accepted 2026-11-23),
+	// and a rider of the hit does not land on a stack immune to the hit's damage.
+	const auto * spell = dynamic_cast<const CSpell *>(mechanics.getSpell());
 	return centre.unitSide() != mechanics.getCasterSide() && chill(mechanics.getHeroCaster()).has_value()
-		&& mechanics.isReceptive(&centre);
+		&& mechanics.isReceptive(&centre) && !(spell && spells::immuneToDamageOf(*spell, centre));
 }
 
 bool chills(const CBattleInfoCallback & battle, const CGHeroInstance & hero, const battle::Unit & centre)

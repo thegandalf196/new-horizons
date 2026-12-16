@@ -9,6 +9,7 @@
 
 namespace battle { class Unit; }
 class IBonusBearer;
+class CSpell;
 struct BattleAttackInfo;
 struct DamageEstimation;
 enum class SpellDamageElement : int8_t;
@@ -36,6 +37,10 @@ DLL_LINKAGE int64_t incomingElementPercent(const IBonusBearer & target, SpellDam
 DLL_LINKAGE int32_t elementProtectionBasisPoints(const IBonusBearer & target, SpellDamageElement element);
 /// The unit takes no damage of this element (its modifiers add up to -100% or less).
 DLL_LINKAGE bool immuneToElementDamage(const battle::Unit & target, SpellDamageElement element);
+/// This damage spell's hit cannot hurt the unit: it is immune to the spell's
+/// element and the spell does not pierce immunities. A rider that comes with
+/// the hit (a chill, a mark) does not land on such a unit either.
+DLL_LINKAGE bool immuneToDamageOf(const CSpell & spell, const battle::Unit & target);
 /// Intrinsic magical reduction and incoming vulnerability for otherwise raw abilities.
 DLL_LINKAGE int64_t adjustUnmitigatedMagicalDamage(const battle::Unit & target, int64_t damage);
 /// Final post-calculator magical creature stage; preserves physical results and damage caps.

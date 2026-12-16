@@ -198,8 +198,10 @@ TEST_F(CastleFrostMantleTest, FrostMantleCannotRingAnIsolatedEnemyImmuneToFrostR
 	ASSERT_NO_FATAL_FAILURE(immune(resistant, BonusType::MAGIC_RESISTANCE, 100));
 	ASSERT_NO_FATAL_FAILURE(beginCombat());
 	ASSERT_NO_FATAL_FAILURE(activate(active));
-	// Spell and level immunity: the ring reaches nobody and the centre cannot be
-	// chilled, so the cast has no effect and stays illegal.
+	// The ring reaches nobody, and the centre cannot be chilled: the Ice Elementals
+	// are immune to the ring's Water damage, so its chill does not land on them
+	// either, and the level-immune stack is out of the spell's reach. The cast
+	// has no effect and stays illegal.
 	for(const auto * immuneCentre : {iceElementals, levelImmune})
 		EXPECT_FALSE(castableAt(immuneCentre->getPosition())) << immuneCentre->getDescription();
 	EXPECT_TRUE(castableAt(enemy->getPosition())) << "An ordinary isolated enemy can still be chilled";
@@ -210,4 +212,29 @@ TEST_F(CastleFrostMantleTest, FrostMantleCannotRingAnIsolatedEnemyImmuneToFrostR
 	EXPECT_EQ(chill(*iceElementals), 0);
 	ASSERT_TRUE(submit(spellAtHex(ATTACKER, SpellID::FROST_RING, enemy->getPosition())));
 	EXPECT_EQ(chill(*enemy), -20);
+}
+
+TEST_F(CastleFrostMantleTest, FrostRingRoundAWaterImmuneCentreHurtsItsNeighbourButLeavesTheCentreUnchilled)
+{
+	ASSERT_NO_FATAL_FAILURE(specialist("core:adelaide"));
+	ASSERT_NO_FATAL_FAILURE(book(attackerSideHero, SpellID::FROST_RING, "new-horizons:havocMagic"));
+	ASSERT_NO_FATAL_FAILURE(emptyField());
+	active = place(ATTACKER, "core:pikeman", BattleHex(1, 1), 1, 1000);
+	actor = place(ATTACKER, "core:crusader", BattleHex(5, 5), 20, 800);
+	const auto * iceElementals = place(DEFENDER, "core:iceElemental", BattleHex(12, 5), 10, 300);
+	enemy = place(DEFENDER, "core:halberdier", BattleHex(13, 5), 30, 400);
+	ASSERT_TRUE(active && actor && iceElementals && enemy);
+	ASSERT_NO_FATAL_FAILURE(beginCombat());
+	ASSERT_NO_FATAL_FAILURE(activate(active));
+	// The ring reaches the Halberdiers, so the cast is legal; the chill is a rider
+	// of the ring's Water hit and does not land on the Water-immune centre.
+	EXPECT_TRUE(castableAt(iceElementals->getPosition()));
+	const auto mana = attackerSideHero->getManaAvailable();
+	const auto iceHealth = iceElementals->getAvailableHealth();
+	const auto health = enemy->getAvailableHealth();
+	ASSERT_TRUE(submit(spellAtHex(ATTACKER, SpellID::FROST_RING, iceElementals->getPosition())));
+	EXPECT_LT(attackerSideHero->getManaAvailable(), mana);
+	EXPECT_LT(enemy->getAvailableHealth(), health);
+	EXPECT_EQ(iceElementals->getAvailableHealth(), iceHealth);
+	EXPECT_EQ(chill(*iceElementals), 0);
 }

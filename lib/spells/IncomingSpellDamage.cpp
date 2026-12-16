@@ -100,6 +100,11 @@ bool spells::immuneToElementDamage(const battle::Unit & target, SpellDamageEleme
 	return incomingElementPercent(target, element) <= -100;
 }
 
+bool spells::immuneToDamageOf(const CSpell & spell, const battle::Unit & target)
+{
+	return spell.isDamage() && !spell.piercesImmunities() && immuneToElementDamage(target, spell.getDamageElement());
+}
+
 int64_t CSpell::applyIncomingMagicalDamageBonus(const battle::Unit * unit, int64_t damage) const
 {
 	// An omitted subtype is the all-magical modifier. Exact spell subtypes retain

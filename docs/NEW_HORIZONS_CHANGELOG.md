@@ -69,6 +69,9 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 - **Heavenly Gale in the spellbook.** Its effect line shows the Ranged
   Resistance it grants again; in Beta 23 the row showed "!" because the text
   did not fit.
+- **No chill on an immune stack.** Adelaide's Frost Mantle does not chill a
+  stack immune to Water damage, such as Ice Elementals: an effect that comes
+  with a damaging hit does not land where the hit does no damage.
 
 ## 0.94.0-beta.23
 
