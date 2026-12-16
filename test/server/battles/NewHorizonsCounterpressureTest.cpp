@@ -536,27 +536,6 @@ TEST_F(NewHorizonsCounterpressureTest, AcceptedOrderAndCreatureSpellDoNotConsume
 	EXPECT_TRUE(battle()->getSpellResponseState(BattleSide::ATTACKER).isReadyAt(battle()->getRound()));
 }
 
-TEST_F(NewHorizonsCounterpressureTest, AcceptedButResistedEnemySpellDoesNotArmReadiness)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare());
-	attackerVictim->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT,
-		BonusType::MAGIC_RESISTANCE, BonusSource::OTHER, 100, BonusSourceID()));
-	ASSERT_EQ(attackerVictim->magicResistance(), 75)
-		<< "New Horizons caps the raw resistance at75%, leaving the spell accepted and probabilistic";
-	const auto resistSeed = seedForResistanceDraw(attackerVictim, 74);
-	ASSERT_TRUE(resistSeed.has_value()) << "Find a deterministic roll below the 75% resistance threshold";
-	activate(defenderCaster);
-	gameHandler->randomizer->setSeed(*resistSeed);
-	const auto healthBefore = attackerVictim->getAvailableHealth();
-
-	ASSERT_TRUE(castPaid(BattleSide::DEFENDER, defenderCaster,
-		SpellID(SpellID::MAGIC_ARROW), attackerVictim));
-	EXPECT_EQ(attackerVictim->getAvailableHealth(), healthBefore)
-		<< "The accepted enemy cast was fully resisted and applied no damage";
-	EXPECT_FALSE(battle()->getSpellResponseState(BattleSide::ATTACKER).hasState());
-	EXPECT_EQ(castSpellPowerBonus(attackerSideHero, SpellID(SpellID::MAGIC_ARROW)), 0);
-}
-
 TEST_F(NewHorizonsCounterpressureTest, AcceptedEnemyDispelRemovingOurCurseArmsAndNextSpellConsumesResponse)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare());

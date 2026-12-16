@@ -3,6 +3,7 @@
  * License: GNU General Public License v2.0 or later; see license.txt
  */
 #include "StdInc.h"
+#include "../../../lib/battle/resistance/ResistanceAttack.h"
 #include "../../SpellPointTestUtils.h"
 #include "../../spells/HistoricalCrusadeRules.h"
 
@@ -311,8 +312,10 @@ TEST_F(NewHorizonsPhantomArmyTest, RealCastPreservesCountAndIntegrityAcrossUnitA
 	ASSERT_NE(phantom, nullptr);
 
 	const auto spell = phantomArmySpell();
+	// Under the Resistance rules a Phantom has double Integrity.
 	const auto expectedIntegrity = newHorizonsSorcery::phantomArmyIntegrity(
-		source->getAvailableHealth(), attackerSideHero->getEffectPower(spell.toSpell()));
+		source->getAvailableHealth(), attackerSideHero->getEffectPower(spell.toSpell()))
+		* resistance::summonHealthFactor(battle()->getMagicRules());
 	EXPECT_EQ(phantom->getCount(), source->getCount());
 	EXPECT_EQ(phantom->getTotalHealth(), source->getTotalHealth());
 	EXPECT_EQ(phantom->getAvailableHealth(), expectedIntegrity);
@@ -372,7 +375,7 @@ TEST_F(NewHorizonsPhantomArmyTest, SchoolRankScalesOnlySpellPowerIntegrityAndPre
 	const std::array<int, 4> ranks{
 		MasteryLevel::NONE, MasteryLevel::BASIC, MasteryLevel::ADVANCED, MasteryLevel::EXPERT};
 	const std::array<int, 4> coefficients{100, 115, 130, 145};
-	const std::array<int64_t, 4> expectedIntegrity{260, 269, 278, 287};
+	const std::array<int64_t, 4> expectedIntegrity{520, 538, 556, 574}; // doubled under the Resistance rules
 
 	ASSERT_EQ(attackerSideHero->getEffectPower(definition), spellPower);
 	for(size_t index = 0; index < ranks.size(); ++index)
@@ -438,7 +441,7 @@ TEST_F(NewHorizonsPhantomArmyTest, BasicRankPreservesFractionalBasisPointsUntilF
 	const auto preview = battle()->getSpellEffectValue(phantomArmySpell().toSpell(), attackerSideHero,
 		spells::Mode::HERO, source->getPosition());
 	ASSERT_NE(preview, nullptr);
-	EXPECT_EQ(preview->hpDelta, 20172);
+	EXPECT_EQ(preview->hpDelta, 40344); // 20172, doubled under the Resistance rules
 	EXPECT_EQ(phantom->getPhantomIntegrity(), preview->hpDelta);
 }
 
@@ -619,7 +622,7 @@ TEST_F(NewHorizonsPhantomArmyTest, IllusionistBoostsCappedIntegrityByTwentyFiveP
 	EXPECT_EQ(baseIntegrity, 493);
 	EXPECT_EQ(expectedIntegrity, 617);
 	EXPECT_EQ(expectedIntegrity, source->getAvailableHealth() * 5000 / 10000);
-	EXPECT_EQ(phantom->getPhantomIntegrity(), expectedIntegrity);
+	EXPECT_EQ(phantom->getPhantomIntegrity(), expectedIntegrity * resistance::summonHealthFactor(battle()->getMagicRules()));
 }
 
 TEST_F(NewHorizonsPhantomArmyTest, IllusionistIntegrityUsesOneExactFloorForNonRoundHealth)
@@ -634,7 +637,7 @@ TEST_F(NewHorizonsPhantomArmyTest, IllusionistIntegrityUsesOneExactFloorForNonRo
 
 	const auto expectedIntegrity = newHorizonsSorcery::phantomArmyIntegrity(1292, 0, true);
 	EXPECT_EQ(expectedIntegrity, 323);
-	EXPECT_EQ(phantom->getPhantomIntegrity(), expectedIntegrity);
+	EXPECT_EQ(phantom->getPhantomIntegrity(), expectedIntegrity * resistance::summonHealthFactor(battle()->getMagicRules()));
 }
 
 

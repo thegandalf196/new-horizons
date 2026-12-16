@@ -121,8 +121,10 @@ protected:
 	}
 	int64_t damage(const std::shared_ptr<HypotheticBattle> & model) const
 	{
-		return model->battleExpectedLuckDamage(BattleAttackInfo(model->battleGetUnitByID(actorId),
-			model->battleGetUnitByID(targetId), 0, false));
+		// Same stance as the cache: a stack that can shoot is valued by its shot.
+		const auto * actor = model->battleGetUnitByID(actorId);
+		const auto * target = model->battleGetUnitByID(targetId);
+		return model->battleExpectedLuckDamage(BattleAttackInfo(actor, target, 0, model->battleCanShoot(actor, target->getPosition())));
 	}
 	void addLeadership(const std::shared_ptr<HypotheticBattle> & model)
 	{

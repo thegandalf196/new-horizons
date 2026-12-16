@@ -63,18 +63,6 @@ TEST_F(NewHorizonsNaturesWrathTest, HealthyAndImmuneConductorsKeepHopIndex)
 	EXPECT_EQ(later - third->getAvailableHealth(), newHorizonsNaturesWrath::hopPower(100, coefficient, 0, false, 2));
 }
 
-TEST_F(NewHorizonsNaturesWrathTest, ResistantEnemyConductsWithoutDamageOrRerouting)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare());
-	first->addNewBonus(std::make_shared<Bonus>(BonusDuration::ONE_BATTLE, BonusType::MAGIC_RESISTANCE,
-		BonusSource::OTHER, 100, BonusSourceID()));
-	const auto health = first->getAvailableHealth();
-	const auto later = third->getAvailableHealth();
-	ASSERT_TRUE(cast(first));
-	EXPECT_EQ(first->getAvailableHealth(), health);
-	EXPECT_LT(third->getAvailableHealth(), later);
-}
-
 
 
 TEST_F(NewHorizonsNaturesWrathTest, DeadStackCannotConductOrResurrect)

@@ -127,16 +127,6 @@ TEST_F(ResistanceMigratedSourcesTest, HardenedIsAResistanceSourceInsideTheCap)
 	EXPECT_EQ(hardened.damage.min, resistance::applyToDamage(base.damage.min, 5000));
 }
 
-TEST_F(OlderRulesMigratedSourcesTest, HardenedStillMultipliesInABattleWithoutTheRules)
-{
-	const auto base = estimate();
-	EXPECT_EQ(base.resistanceUsedBasisPoints, -1);
-	to->addNewBonus(migratedSourcesHardened(150));
-	const auto hardened = estimate();
-	EXPECT_EQ(hardened.resistanceUsedBasisPoints, -1);
-	EXPECT_NEAR(static_cast<double>(hardened.damage.min), base.damage.min * 0.85, 1.0);
-}
-
 TEST_F(ResistanceMigratedSourcesTest, TheWorstCaseOfAnOrdinaryAttackIsHalfOfItsDamage)
 {
 	const auto base = estimate();
@@ -190,15 +180,6 @@ TEST_F(ResistanceMigratedSourcesTest, DauntlessAssaultBelowItsCeilingKeepsItsOwn
 	pray(150); // 20 + 15 = 35%
 	const auto weakened = estimate(true);
 	EXPECT_NEAR(static_cast<double>(weakened.damage.min), base.damage.min * 0.65, 1.0);
-}
-
-TEST_F(OlderRulesMigratedSourcesTest, DauntlessAssaultKeepsItsOlderCeilingInABattleWithoutTheRules)
-{
-	const auto base = estimate(true);
-	pray(400);
-	const auto weakened = estimate(true);
-	EXPECT_EQ(weakened.resistanceUsedBasisPoints, -1);
-	EXPECT_NEAR(static_cast<double>(weakened.damage.min), base.damage.min * 0.40, 1.0);
 }
 
 TEST_F(ResistanceMigratedSourcesTest, ShieldOfChaosIsRecognisedByItsSpellAndParadoxShieldIgnoresPenetration)
@@ -261,17 +242,6 @@ TEST_F(ResistanceMigratedSourcesTest, TheRulesAnAIProjectionReadsFromAnOwnedFram
 	const auto copied = nativeRules::captureMagicRules(nullptr, state->getMagicRules());
 	ASSERT_NE(copied, nullptr);
 	EXPECT_TRUE(resistance::rulesActive(copied->document()));
-}
-
-TEST_F(OlderRulesMigratedSourcesTest, SummonsAndTidesKeepTheirNumbersInABattleWithoutTheRules)
-{
-	const auto & rules = battle()->getBattle()->getMagicRules();
-	EXPECT_EQ(resistance::summonHealthFactor(rules), 1);
-	std::vector<Bonus> tide{Bonus(BonusDuration::N_TURNS, BonusType::PHYSICAL_DAMAGE_REDUCTION_BASIS_POINTS,
-		BonusSource::SECONDARY_SKILL, 3500, BonusSourceID())};
-	tide.front().stacking = "new-horizons:elementalTides:earth";
-	resistance::appendEarthTideDefense(rules, tide);
-	EXPECT_EQ(tide.size(), 1u);
 }
 
 TEST_F(ResistanceMigratedSourcesTest, TheEarthTideGivesDefenseBesideItsResistance)

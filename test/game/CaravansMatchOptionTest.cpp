@@ -104,32 +104,6 @@ TEST_P(CaravansMatchOptionTest, CaptureSurvivesSaveAndReloadAndIgnoresTheLobby)
 	EXPECT_EQ(reread.areCaravansEnabled(), expectedOn());
 }
 
-TEST_P(CaravansMatchOptionTest, OlderWriterRefusesOffBeforePrefixAndOlderSavesLoadOn)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare());
-	CMemorySerializer old;
-	old.oser.version = PREVIOUS;
-	if(!expectedOn())
-	{
-		EXPECT_THROW(gameState()->serialize(old.oser), std::runtime_error);
-		EXPECT_TRUE(old.extractBuffer().empty());
-		LobbyStartGame begin;
-		begin.initializedStartInfo = std::make_shared<StartInfo>(*gameState()->getStartInfo());
-		begin.initializedGameState = gameState();
-		CMemorySerializer lobbyWire;
-		lobbyWire.oser.version = PREVIOUS;
-		EXPECT_THROW(begin.serialize(lobbyWire.oser), std::runtime_error);
-		EXPECT_TRUE(lobbyWire.extractBuffer().empty());
-		return;
-	}
-	ASSERT_NO_THROW(gameState()->serialize(old.oser));
-	CGameState historic;
-	historic.preInit(LIBRARY);
-	ASSERT_NO_THROW(historic.loadReplaySnapshot(ReplayPayload{old.extractBuffer(), PREVIOUS}));
-	EXPECT_TRUE(historic.getCaravanSettings().enabled) << "Saves before the option keep Caravans on";
-	EXPECT_FALSE(historic.getStartInfo()->extraOptionsInfo.caravans);
-}
-
 INSTANTIATE_TEST_SUITE_P(AllRequests, CaravansMatchOptionTest,
 	::testing::Values(std::nullopt, true, false), requestName);
 

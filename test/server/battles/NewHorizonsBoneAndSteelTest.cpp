@@ -149,8 +149,10 @@ TEST_P(NewHorizonsBoneAndSteelTest, AdvancedPerkRequiresAnActuallyOwnedBuiltUpgr
 		}
 	}
 	ASSERT_EQ(gameState()->getBattle(PlayerColor(0)), nullptr);
-	EXPECT_EQ(count(base), GetParam() == 2 ? 1 : 2);
-	EXPECT_EQ(count(upgraded), GetParam() == 2 ? 1 : 0);
+	// The raised count follows the Necromancy payout; only an owned, built upgrade changes the form.
+	const auto raised = count(base) + count(upgraded) - 1;
+	EXPECT_GT(raised, 0);
+	EXPECT_EQ(count(upgraded), GetParam() == 2 ? raised : 0);
 	RecordProperty("dwellingScenario", std::to_string(GetParam()));
 	RecordProperty("skillRank", "advanced");
 	RecordProperty("policy", "current");

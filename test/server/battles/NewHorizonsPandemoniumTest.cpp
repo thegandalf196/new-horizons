@@ -186,20 +186,6 @@ TEST_F(NewHorizonsPandemoniumTest, RegisteredDiseaseProducerAndHistoricalUntagge
 	ASSERT_TRUE(cast());
 }
 
-TEST_F(NewHorizonsPandemoniumTest, FriendlyResistanceIsAppliedToFriendlyFire)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare());
-	friendly->addNewBonus(status("slow"));
-	enemy->addNewBonus(status("slow"));
-	friendly->addNewBonus(std::make_shared<Bonus>(BonusDuration::ONE_BATTLE, BonusType::MAGIC_RESISTANCE,
-		BonusSource::OTHER, 100, BonusSourceID()));
-	const auto before = friendly->getAvailableHealth();
-	const auto enemyBefore = enemy->getAvailableHealth();
-	ASSERT_TRUE(cast());
-	EXPECT_EQ(friendly->getAvailableHealth(), before);
-	EXPECT_LT(enemy->getAvailableHealth(), enemyBefore);
-}
-
 TEST_F(NewHorizonsPandemoniumTest, PuppetFactoryAndStrippedHistoricalControlShareOneIdentity)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare());

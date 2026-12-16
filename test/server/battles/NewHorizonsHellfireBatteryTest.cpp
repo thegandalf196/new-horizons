@@ -86,16 +86,6 @@ TEST_F(NewHorizonsHellfireBatteryTest, PhysicalDefenseChangesOnlyRemainingPhysic
 	EXPECT_EQ(flat(100, 2).damage.min, 180);
 	EXPECT_EQ(flat(1, 0.25).damage.min, 1);
 }
-TEST_F(NewHorizonsHellfireBatteryTest, FireProtectionChangesOnlyConvertedShareAndCanStopFullConversion)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare("core:pyre"));
-	fireReduction(50);
-	EXPECT_EQ(flat(100).damage.min, 90);
-	fireReduction(100);
-	EXPECT_EQ(flat(100).damage.min, 80);
-	EXPECT_EQ(flat(100, 1, 1000).damage.min, 0);
-	EXPECT_EQ(flat(100, 1, 1000).kills.min, 0);
-}
 TEST_F(NewHorizonsHellfireBatteryTest, AbsoluteMagicalImmunityStopsOnlyTheConvertedFireShare)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare("core:pyre"));

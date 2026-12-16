@@ -140,7 +140,8 @@ TEST_F(NewHorizonsFrozenAITest, FreezingTouchHasExpectedControlWithoutInventingG
 		consecratedArms::Prayer::STEADFAST_SOUL, 200, prayer, 3, 1));
 	const auto guarded = AttackPossibility::evaluate(BattleAttackInfo(model->getForUpdate(ice->unitId()).get(),
 		model->getForUpdate(target->unitId()).get(), 0, false), ice->getPosition(), cache, model);
-	EXPECT_NEAR(guarded.frozenControlValue, prediction.frozenControlValue * 0.8f, 0.001f);
+	// An unspent Unshakable Faith ward negates the affliction outright (Beta 23).
+	EXPECT_FLOAT_EQ(guarded.frozenControlValue, 0.0f);
 	EXPECT_FALSE(newHorizonsFrozen::isFrozen(*guarded.effectPreview->getForUpdate(target->unitId())));
 	EXPECT_EQ(guarded.effectPreview->getForUpdate(target->unitId())->frozenLastAppliedRound(), -1);
 }

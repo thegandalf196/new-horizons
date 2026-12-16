@@ -218,7 +218,8 @@ TEST_F(NewHorizonsHolyWrathTest, InfernoBaseFactionReceivesBonusAndOddDamageRoun
 	ASSERT_EQ(mechanics->getEffectPowerDivisor(), 10);
 	ASSERT_EQ(mechanics->getSpellPowerCoefficientBasisPoints(), 11500);
 	EXPECT_EQ(mechanics->getEffectValue(), 299);
-	EXPECT_EQ(mechanics->adjustEffectValue(target), 223);
+	// The Resistance rules round once, after the faction bonus and the 50% reduction.
+	EXPECT_EQ(mechanics->adjustEffectValue(target), 224);
 }
 
 TEST_F(NewHorizonsHolyWrathTest, SpellImmunityRejectsCastWithoutManaOrDamage)

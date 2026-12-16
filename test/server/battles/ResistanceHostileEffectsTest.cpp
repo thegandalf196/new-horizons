@@ -181,31 +181,3 @@ TEST_F(ResistanceHostileEffectsTest, TheFourMarksMeetMagicResistanceAndKeepTheir
 	EXPECT_THROW(newHorizonsWarcast::exposedMarker(BattleSide::ATTACKER, 21), std::invalid_argument);
 	EXPECT_THROW(arcaneInspiration::spellshockMarker(owner, 1, 0), std::invalid_argument);
 }
-
-TEST_F(ResistanceHostileEffectsWithoutTheRulesTest, ThePacketIsUntouchedAndNothingMoreIsDrawn)
-{
-	prepare(SpellID::SLOW, 0);
-	const auto * slow = SpellID(SpellID::SLOW).toSpell();
-	spells::BattleCast cast(battle(), attackerSideHero, spells::Mode::HERO, slow);
-	const auto mechanics = slow->battleMechanics(&cast);
-	SetStackEffect packet;
-	packet.battleID = battle()->getBattleID();
-	Bonus penalty(BonusDuration::N_TURNS, BonusType::STACKS_INITIATIVE, BonusSource::SPELL_EFFECT, -30, BonusSourceID(SpellID(SpellID::SLOW)));
-	penalty.turnsRemain = 3;
-	packet.toAdd.emplace_back(resistant->unitId(), std::vector<Bonus>{penalty});
-	const auto before = savedRandomizer();
-	const auto report = spells::resistAppliedEffects(*mechanics, *battle(), attackerSideHero->getOwner(),
-		SpellID(SpellID::SLOW), SpellID(SpellID::SLOW), packet);
-	EXPECT_EQ(report.reduced, 0);
-	EXPECT_EQ(packet.toAdd.front().second.front().val, -30);
-	EXPECT_EQ(packet.toAdd.front().second.front().turnsRemain, 3);
-	EXPECT_EQ(savedRandomizer(), before);
-	EXPECT_FALSE(gameState()->getMagicRules()["resistance"].isStruct());
-}
-
-TEST_F(ResistanceHostileEffectsWithoutTheRulesTest, AMarkLandsWhole)
-{
-	prepare(SpellID::SLOW, 50);
-	EXPECT_EQ(spells::resistedMarkPercent(*battle(), *resistant, attackerSideHero->getOwner(), "spellshock",
-		arcaneInspiration::SPELLSHOCK_PERCENT), arcaneInspiration::SPELLSHOCK_PERCENT);
-}

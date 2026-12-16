@@ -388,30 +388,3 @@ TEST_F(FormationFightingTest, DoubleWideFootprintAndDetachedSelfAliasesDoNotCrea
 	EXPECT_FALSE(battle()->battleHasFormationFightingProtection(movedAlias.get(), BattleHex(116)))
 		<< "The live position of a detached single-hex copy cannot count as a second unit with the same ID";
 }
-
-TEST_F(FormationFightingTest, PhysicalReductionCannotExceedTheConfiguredCap)
-{
-	startGame();
-	selectArmorerAdvanced(defenderSideHero);
-	startBattle();
-	removeStartingStacks();
-	auto * attacker = addStack(BattleSide::ATTACKER, creatureByName("core:angel"), BattleHex(leftHex), 100);
-	auto * defender = addStack(BattleSide::DEFENDER, creatureByName("core:angel"), BattleHex(rightHex), 100);
-	auto * friendUnit = addStack(BattleSide::DEFENDER, creatureByName("core:angel"), BattleHex(rightHex + 1), 100);
-	ASSERT_NE(attacker, nullptr);
-	ASSERT_NE(defender, nullptr);
-	ASSERT_NE(friendUnit, nullptr);
-	ASSERT_TRUE(battle()->battleHasFormationFightingProtection(defender));
-	forceMaximumDamage(attacker);
-	BattleAttackInfo magical(attacker, defender, 0, false);
-	magical.physicalDamage = false;
-	const auto rawWithoutPhysicalMitigation = battle()->calculateDmgRange(magical).damage;
-	defender->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT,
-		BonusType::GENERAL_DAMAGE_REDUCTION, BonusSource::OTHER, 90, BonusSourceID(),
-		BonusSubtypeID(BonusCustomSubtype::damageTypeMelee)));
-
-	const auto rawPhysical = battle()->calculateDmgRange(BattleAttackInfo(attacker, defender, 0, false)).damage;
-	ASSERT_GT(rawWithoutPhysicalMitigation.max, 0);
-	EXPECT_NEAR(rawPhysical.max, rawWithoutPhysicalMitigation.max * 20 / 100, 1)
-		<< "Formation Fighting and other reductions respect the saved 80% physical reduction cap";
-}

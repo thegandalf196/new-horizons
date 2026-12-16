@@ -269,40 +269,6 @@ TEST_F(MetamagicV2, RetryEligibilityRecognizesLegacySlowButExcludesMassAndDispla
 	auto damaging = damage.getSpell()->battleMechanics(&damage);
 	EXPECT_EQ(newHorizonsMetamagic::debuffRetryChance(*damaging), 0);
 }
-TEST_F(MetamagicV2, RetryOnResistedSlowUsesOneAdditionalNormalCheckAndOneCompletedCast)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare());
-	ASSERT_NO_FATAL_FAILURE(learn("conservedFormula"));
-	bonus(*primary, BonusType::MAGIC_RESISTANCE, 50);
-	attackerSideHero->addSpellToSpellbook(SpellID::SLOW);
-	auto event = cast(SpellID::SLOW);
-	auto mechanics = event.getSpell()->battleMechanics(&event);
-	ASSERT_EQ(newHorizonsMetamagic::debuffRetryChance(*mechanics), 60);
-	const auto eagerDraws = battle()->battleGetAllUnits(false).size();
-	size_t draws = 0;
-	ON_CALL(random, nextInt(testing::_, testing::_)).WillByDefault([&](int, int)
-	{
-		return draws++ <= eagerDraws ? 0 : 99; // First resist, retry chance succeeds, normal retry lands.
-	});
-	const auto mana = attackerSideHero->getManaAvailable();
-	const spells::Target aim{spells::Destination(primary)};
-	const auto cost = mechanics->getTargetAwareManaCost(aim);
-	const int round = battle()->getRound();
-	const auto action = battle()->getHeroActionAllowances(BattleSide::ATTACKER).remainingCounts(round);
-	mechanics->cast(&authority, {spells::Destination(primary)});
-	EXPECT_EQ(draws, eagerDraws + 2);
-	EXPECT_EQ(server.casts.size(), 1u);
-	EXPECT_EQ(mana - attackerSideHero->getManaAvailable(), cost); // Successful retry cannot refund.
-	const auto afterAction = battle()->getHeroActionAllowances(BattleSide::ATTACKER).remainingCounts(round);
-	EXPECT_EQ(action.heroActions, afterAction.heroActions + 1);
-
-	ASSERT_TRUE(mechanics->getResolvedHeroRecipients().size() > 0);
-	EXPECT_EQ(primary->valOfBonuses(Selector::source(BonusSource::SPELL_EFFECT, BonusSourceID(SpellID(SpellID::SLOW)))
-		.And(Selector::type()(BonusType::STACKS_INITIATIVE))) < 0, true);
-	const auto again = draws;
-	EXPECT_FALSE(mechanics->wouldResist(primary));
-	EXPECT_EQ(draws, again); // Repeated consumers never retry the same cast twice.
-}
 TEST_F(MetamagicV2, CoreFriendlyDamageReductionKeepsEnemyDamageAndSculptingReplacesIt)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare());
@@ -456,57 +422,6 @@ TEST_F(MetamagicV2, FocusEnhancementLossIsCappedByTheActualNativeShotsDestroyed)
 	EXPECT_EQ(newHorizonsFocusMagic::charges(*second), 2);
 	EXPECT_TRUE(newHorizonsFocusMagic::active(*second));
 }
-TEST_F(MetamagicV2, ConservedFormulaRefundsOnlyAfterFinalResistanceAndKeepsTheHeroActionSpent)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare());
-	ASSERT_NO_FATAL_FAILURE(learn("conservedFormula"));
-	bonus(*primary, BonusType::MAGIC_RESISTANCE, 50);
-	attackerSideHero->addSpellToSpellbook(SpellID::SLOW);
-	auto event = cast(SpellID::SLOW);
-	auto mechanics = event.getSpell()->battleMechanics(&event);
-	const auto eagerDraws = battle()->battleGetAllUnits(false).size();
-	size_t draws = 0;
-	ON_CALL(random, nextInt(testing::_, testing::_)).WillByDefault([&](int, int)
-		{ return draws++ < eagerDraws ? 0 : 99; }); // First resisted; free retry opportunity fails.
-	const auto mana = attackerSideHero->getManaAvailable();
-	ASSERT_LE(mana, attackerSideHero->manaLimit());
-	const auto cost = mechanics->getTargetAwareManaCost({spells::Destination(primary)});
-	ASSERT_GT(cost, 0);
-	const int round = battle()->getRound();
-	const auto before = battle()->getHeroActionAllowances(BattleSide::ATTACKER).remainingCounts(round);
-	int resistanceObservations = 0;
-	ON_CALL(authority, apply(testing::Matcher<CPackForClient &>(testing::_))).WillByDefault([&](CPackForClient & packet)
-	{
-		if(const auto * accepted = dynamic_cast<const BattleSpellCast *>(&packet))
-		{
-			++resistanceObservations;
-			EXPECT_EQ(accepted->spellID, SpellID(SpellID::SLOW));
-			EXPECT_TRUE(accepted->resistedCres.contains(primary->unitId()));
-			EXPECT_TRUE(accepted->affectedCres.empty());
-			// The final result belongs to this active cast's resistance journal.
-			const auto cachedDraws = draws;
-			EXPECT_TRUE(mechanics->wouldResist(primary));
-			EXPECT_TRUE(mechanics->wouldResist(primary));
-			EXPECT_EQ(draws, cachedDraws);
-		}
-		gameHandler->sendAndApply(packet);
-	});
-	mechanics->cast(&authority, {spells::Destination(primary)});
-	EXPECT_EQ(resistanceObservations, 1);
-	EXPECT_EQ(draws, eagerDraws + 1);
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana);
-	ASSERT_EQ(server.casts.size(), 1u);
-	EXPECT_EQ(server.casts.front().announcement.paidHeroManaCost, cost);
-	const auto after = battle()->getHeroActionAllowances(BattleSide::ATTACKER).remainingCounts(round);
-	EXPECT_EQ(before.heroActions, after.heroActions + 1);
-	EXPECT_EQ(before.spellActions, after.spellActions);
-	EXPECT_EQ(before.orderActions, after.orderActions);
-	EXPECT_TRUE(mechanics->getResolvedHeroRecipients().empty());
-	const auto finalDraws = draws;
-	// cast() clears its journal and detaches authoritative RNG on return.
-	EXPECT_FALSE(mechanics->wouldResist(primary));
-	EXPECT_EQ(draws, finalDraws);
-}
 // Under the Resistance rules Conserved Formula pays back by the Magic
 // Resistance a single-target cast met: a quarter at the cap of 50.
 TEST_F(MetamagicV2, TheRefundIsAQuarterAtTheCapAndNothingAtZero)
@@ -578,29 +493,6 @@ TEST_F(MetamagicV2, CreatureBindAndIndifferentStoneGazeAddNoResistanceDrawWithou
 		for(const auto & effect : *effects) ASSERT_EQ(effect->abilityDescriptor, descriptor);
 	}
 }
-TEST_F(MetamagicV2, UnshakableUsesOneCheckForTheWholeStoneGazeAffliction)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare());
-	const consecratedArms::Policy policy{3, static_cast<uint16_t>(consecratedArms::Perk::UNSHAKABLE_FAITH)};
-	for(const auto & bonus : consecratedArms::prayerBonuses(consecratedArms::Prayer::STEADFAST_SOUL, 200, policy, 3, 1))
-		primary->addNewBonus(std::make_shared<Bonus>(bonus));
-	const battle::Unit * casterUnit = nullptr;
-	for(const auto * unit : battle()->battleGetAllUnits(false))
-		if(battle()->battleGetOwner(unit) == PlayerColor(0)) { casterUnit = unit; break; }
-	ASSERT_NE(casterUnit, nullptr);
-	spells::AbilityCaster caster(casterUnit, 0);
-	const auto spell = SpellID(SpellID::STONE_GAZE);
-	spells::BattleCast event(battle(), &caster, spells::Mode::PASSIVE, spell.toSpell());
-	event.setSpellLevel(0); event.setEffectDuration(2);
-	event.setCreatureAbilityDescriptor(creatureAbility::spellEffect(spell, creatureAbility::Family::CREATURE_ABILITY,
-		creatureAbility::HOSTILE_AFFLICTION, creatureAbility::PREVENTABLE | creatureAbility::REMOVABLE, PlayerColor(0)));
-	auto mechanics = spell.toSpell()->battleMechanics(&event);
-	ASSERT_GT(newHorizonsMetamagic::normalResistanceBasisPoints(*mechanics, primary), 0);
-	EXPECT_CALL(random, nextInt(0, 99)).Times(1).WillOnce(testing::Return(0));
-	mechanics->cast(&authority, {spells::Destination(primary)});
-	EXPECT_FALSE(primary->hasBonus(Selector::source(BonusSource::SPELL_EFFECT, BonusSourceID(spell))));
-	EXPECT_EQ(server.casts.size(), 1u);
-}
 TEST_F(MetamagicV2, UnshakableCannotResistForceLanceOrItsFixedPin)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare());
@@ -619,36 +511,6 @@ TEST_F(MetamagicV2, UnshakableCannotResistForceLanceOrItsFixedPin)
 	EXPECT_TRUE(pin->abilityDescriptor->interactions & creatureAbility::IRRESISTIBLE);
 	EXPECT_EQ(pin->abilityDescriptor->sourceOwner, PlayerColor(0));
 	EXPECT_EQ(primary->getAvailableHealth(), 99);
-}
-TEST_F(MetamagicV2, PhysicalCreatureAfflictionDoesNotAcquireOrdinaryMagicResistance)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare());
-	bonus(*primary, BonusType::MAGIC_RESISTANCE, 50);
-	const consecratedArms::Policy policy{3, static_cast<uint16_t>(consecratedArms::Perk::UNSHAKABLE_FAITH)};
-	for(const auto & bonus : consecratedArms::prayerBonuses(consecratedArms::Prayer::STEADFAST_SOUL, 250, policy, 3, 1))
-		primary->addNewBonus(std::make_shared<Bonus>(bonus));
-	const battle::Unit * casterUnit = nullptr;
-	for(const auto * unit : battle()->battleGetAllUnits(false))
-		if(battle()->battleGetOwner(unit) == PlayerColor(0)) { casterUnit = unit; break; }
-	ASSERT_NE(casterUnit, nullptr);
-	spells::AbilityCaster caster(casterUnit, 0);
-	const auto bind = SpellID(SpellID::BIND);
-	spells::BattleCast event(battle(), &caster, spells::Mode::PASSIVE, bind.toSpell());
-	event.setSpellLevel(0); event.setEffectDuration(2);
-	event.setCreatureAbilityDescriptor(creatureAbility::spellEffect(bind, creatureAbility::Family::CREATURE_ABILITY,
-		creatureAbility::HOSTILE_AFFLICTION, creatureAbility::PREVENTABLE | creatureAbility::REMOVABLE, PlayerColor(0)));
-	auto mechanics = bind.toSpell()->battleMechanics(&event);
-	EXPECT_EQ(newHorizonsMetamagic::normalResistanceBasisPoints(*mechanics, primary), 2250);
-	EXPECT_CALL(random, nextInt(0, 9999)).Times(1).WillOnce(testing::Return(2300));
-	mechanics->cast(&authority, {spells::Destination(primary)});
-	EXPECT_TRUE(primary->hasBonus(Selector::source(BonusSource::SPELL_EFFECT, BonusSourceID(bind))));
-	const auto curse = SpellID(SpellID::CURSE);
-	spells::BattleCast normalEvent(battle(), &caster, spells::Mode::PASSIVE, curse.toSpell());
-	normalEvent.setCreatureAbilityDescriptor(creatureAbility::spellEffect(curse, creatureAbility::Family::CREATURE_ABILITY,
-		creatureAbility::HOSTILE_AFFLICTION,
-		creatureAbility::PREVENTABLE | creatureAbility::NORMAL_RESISTIBLE | creatureAbility::REMOVABLE, PlayerColor(0)));
-	auto normal = curse.toSpell()->battleMechanics(&normalEvent);
-	EXPECT_EQ(newHorizonsMetamagic::normalResistanceBasisPoints(*normal, primary), 7250);
 }
 TEST_F(MetamagicV2, CapturedFriendlyHazardSafetyUsesItsOwningSideAndSurvivesRankChanges)
 {

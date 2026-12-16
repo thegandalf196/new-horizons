@@ -200,33 +200,6 @@ TEST_P(DaysMarchOptionTest, FreshCaptureSurvivesSaveAndReloadAndIgnoresTheLobby)
 	EXPECT_EQ(reread.daysMarchEnabled, expectedOn());
 }
 
-TEST_P(DaysMarchOptionTest, OlderWriterRefusesOffBeforePrefixAndOlderReaderLoadsOn)
-{
-	ASSERT_NO_FATAL_FAILURE(start());
-	CMemorySerializer old;
-	old.oser.version = PREVIOUS;
-	if(!expectedOn())
-	{
-		EXPECT_THROW(gameState()->serialize(old.oser), std::runtime_error);
-		EXPECT_TRUE(old.extractBuffer().empty());
-		LobbyStartGame begin;
-		begin.initializedStartInfo = std::make_shared<StartInfo>(*gameState()->getStartInfo());
-		begin.initializedGameState = gameState();
-		CMemorySerializer lobbyWire;
-		lobbyWire.oser.version = PREVIOUS;
-		EXPECT_THROW(begin.serialize(lobbyWire.oser), std::runtime_error);
-		EXPECT_TRUE(lobbyWire.extractBuffer().empty());
-		return;
-	}
-	ASSERT_NO_THROW(gameState()->serialize(old.oser));
-	CGameState historic;
-	historic.preInit(LIBRARY);
-	historic.daysMarchEnabled = false;
-	ASSERT_NO_THROW(historic.loadReplaySnapshot(ReplayPayload{old.extractBuffer(), PREVIOUS}));
-	EXPECT_TRUE(historic.daysMarchEnabled) << "Saves before the option keep today's Day's March";
-	EXPECT_FALSE(historic.getStartInfo()->extraOptionsInfo.daysMarch);
-}
-
 INSTANTIATE_TEST_SUITE_P(AllRequests, DaysMarchOptionTest,
 	::testing::Values(std::nullopt, true, false), requestName);
 

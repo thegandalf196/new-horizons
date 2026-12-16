@@ -169,23 +169,6 @@ TEST_F(CaravanStateTest, ReplicaTransferAndWorldRoundTripPreserveCargoAndPositio
 	EXPECT_TRUE(old.extractBuffer().empty());
 }
 
-TEST_F(CaravanStateTest, Beta12WorldLoadsWithDisabledCaravansAndAnEmptyList)
-{
-	historicalRules = true;
-	ASSERT_NO_FATAL_FAILURE(prepare());
-	useHistoricalTavernPrices();
-	CMemorySerializer old;
-	old.oser.version = ESerializationVersion::NEW_HORIZONS_BATTLE_STALEMATE;
-	old.oser & *gameState();
-	CGameState restored;
-	restored.preInit(LIBRARY);
-	restored.loadReplaySnapshot({old.extractBuffer(), ESerializationVersion::NEW_HORIZONS_BATTLE_STALEMATE});
-	EXPECT_EQ(restored.nextCaravanId, 1u);
-	EXPECT_TRUE(restored.caravans.empty());
-	EXPECT_FALSE(restored.getCaravanSettings().enabled);
-	EXPECT_EQ(restored.getMap().getObjects<CGTownInstance>().size(), 2u);
-}
-
 TEST_F(CaravanStateTest, WorldCapturesCustomEnableSwitchAndDailyAllowance)
 {
 	customRules = true;

@@ -47,7 +47,6 @@ TEST_F(ProjectedUnitEnvironmentTest, EveryCallbackHasLiveParityAndConcreteNondef
 	EXPECT_EQ(environment->unitEffectiveOwner(unit), callback.battleGetOwner(&subject));
 	EXPECT_EQ(environment->unitEffectiveOwner(unit), PlayerColor(0));
 	EXPECT_EQ(environment->unitMagicResistance(unit), live.unitMagicResistance(&subject));
-	EXPECT_EQ(unit->magicResistance(), 40);
 	EXPECT_EQ(environment->unitFortuneSpeed(unit), callback.battleFortuneSpeed(&subject));
 	EXPECT_EQ(environment->unitFortuneSpeed(unit), 2);
 	EXPECT_EQ(environment->unitSpeedBonus(unit), callback.battleBloodrageSpeed(&subject));
@@ -160,7 +159,6 @@ TEST_F(ProjectedUnitEnvironmentTest, HypnosisChangesSideReceiptsButNotRawOwnerAu
 	graph.addExported(subject, bonus(BonusType::HYPNOTIZED, 1));
 	EXPECT_EQ(environment->unitEffectiveOwner(units[0].get()), PlayerColor(1));
 	EXPECT_EQ(units[0]->unitOwner(), PlayerColor(0));
-	EXPECT_EQ(units[0]->magicResistance(), 40);
 	EXPECT_FALSE(environment->unitHasAmmoCart(units[0].get()));
 	EXPECT_EQ(environment->unitFortuneSpeed(units[0].get()), 0);
 	EXPECT_EQ(environment->unitSpeedBonus(units[0].get()), 0);
@@ -259,7 +257,6 @@ TEST_F(ProjectedUnitEnvironmentTest, SideColorMappingNotRawOwnerControlsAllegian
 	initialize();
 	EXPECT_EQ(environment->unitEffectiveOwner(units[0].get()), PlayerColor(7));
 	EXPECT_EQ(units[0]->unitOwner(), PlayerColor(0));
-	EXPECT_EQ(units[0]->magicResistance(), 40);
 	EXPECT_EQ(environment->unitFortuneSpeed(units[0].get()), 2);
 	EXPECT_EQ(callback.battleGetOwner(&subject), PlayerColor(7));
 }

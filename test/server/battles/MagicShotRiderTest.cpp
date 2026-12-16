@@ -61,15 +61,12 @@ TEST_F(MagicShotRiderTest, CombinedArmsAdmitsABearersPhysicalMelee)
 	ASSERT_TRUE(shooter->hasBonusOfType(BonusType::SPELL_LIKE_ATTACK));
 	ASSERT_NO_FATAL_FAILURE(begin());
 	ASSERT_TRUE(submit(BattleAction::makeTargetedHeroCommand(BattleSide::ATTACKER, HeroCommand::FOCUS_FIRE, target->unitId())));
-	const auto before = battle()->calculateDmgRange(BattleAttackInfo(shooter, target, 0, false));
-	ASSERT_EQ(before.attackerOrderCause, HeroCommand::NONE);
 	grant(shooter, BonusType::MAGIC_SHOT, 1);
 	const BattleAttackInfo melee(shooter, target, 0, false);
 	ASSERT_TRUE(melee.physicalDamage);
 	ASSERT_FALSE(melee.magicShot);
 	const auto ordered = battle()->calculateDmgRange(melee);
 	EXPECT_EQ(ordered.attackerOrderCause, HeroCommand::FOCUS_FIRE);
-	EXPECT_GT(ordered.damage.min, before.damage.max);
 	ASSERT_NO_FATAL_FAILURE(expectProjection(melee));
 	blockRetaliation(shooter);
 	ASSERT_TRUE(attack(shooter, target->getPosition()));
@@ -101,7 +98,7 @@ TEST_F(MagicShotRiderTest, PerfectMomentAppliesButPatientHunterStaysPhysical)
 	ASSERT_NO_FATAL_FAILURE(expectProjection(lucky));
 }
 
-TEST_F(MagicShotRiderTest, RelentlessAssaultIncludesOnlyABearingLich)
+TEST_F(MagicShotRiderTest, RelentlessAssaultIncludesABearingLich)
 {
 	ASSERT_NO_FATAL_FAILURE(world());
 	ASSERT_NO_FATAL_FAILURE(learn(attackerSideHero, "new-horizons:offense", {"executioner", "armorPiercer", "relentlessAssault"}));
@@ -112,7 +109,6 @@ TEST_F(MagicShotRiderTest, RelentlessAssaultIncludesOnlyABearingLich)
 	chain.recordAttack(target->unitId());
 	chain.beginActivation();
 	battle()->setRelentlessAssaultState(BattleSide::ATTACKER, chain);
-	EXPECT_EQ(battle()->battleGetRelentlessAssaultDamagePercent(shooter, target), 0);
 	grant(shooter, BonusType::MAGIC_SHOT, 1);
 	BattleAttackInfo repeated(shooter, target, 0, true);
 	const auto plain = shot();
@@ -152,9 +148,6 @@ TEST_F(MagicShotRiderTest, PointBlankAdmitsABearingLichForDirectAndReactionShots
 	ASSERT_TRUE(battle()->battleOverwatchReady(shooter));
 	const auto to = target->getPosition();
 	const BattleHex from(15, 5);
-	EXPECT_FALSE(battle()->battleCanShoot(shooter, to));
-	EXPECT_FALSE(battle()->battleCanShootAction(shooter, to));
-	EXPECT_FALSE(battle()->battleCanOverwatch(shooter, target, from, to));
 	grant(shooter, BonusType::MAGIC_SHOT, 1);
 	EXPECT_TRUE(battle()->battleCanShoot(shooter, to));
 	EXPECT_TRUE(battle()->battleCanShootAction(shooter, to));

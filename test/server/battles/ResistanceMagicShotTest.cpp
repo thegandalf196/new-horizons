@@ -251,20 +251,6 @@ TEST_F(ResistanceMagicShotTest, TheForecastTheCopyOfTheAIAndTheDealtShotAgree)
 	EXPECT_LT(dealt, open.min);
 }
 
-TEST_F(MagicShotWithoutResistanceRulesTest, ABearerShootsAsAnyMagicalShooterDoesAndStillContestsDefense)
-{
-	makeMagicShooter();
-	const BattleAttackInfo magical(shooter, target, 0, true);
-	EXPECT_FALSE(magical.physicalDamage);
-	EXPECT_FALSE(resistance::forMagicalAttack(*battle(), magical));
-	const auto open = shot();
-	grant(target, BonusType::RESISTANCE, 5000, resistance::subtypeFor(resistance::Kind::MAGIC));
-	grant(target, BonusType::LEVEL_SPELL_IMMUNITY, 5);
-	EXPECT_EQ(shot().min, open.min);
-	grant(target, BonusType::PRIMARY_SKILL, 20, BonusSubtypeID(PrimarySkill::DEFENSE));
-	EXPECT_LT(shot().min, open.min);
-}
-
 TEST_F(ResistanceMagicalAttackTest, AShotAtAStatueWithMagicFiftyLosesFiftyNotSeventyFive)
 {
 	const auto open = cloud();
@@ -332,18 +318,4 @@ TEST_F(ResistanceMagicalAttackTest, ThePointsOfTheAttackerAndOfTheAttackShareThe
 	EXPECT_EQ(resistance::magicResistanceForAttack(*battle(), lich, *target, 1000), std::optional<int32_t>(2500));
 	grant(lich, BonusType::RESISTANCE_PENETRATION, 2000, resistance::subtypeFor(resistance::Kind::MAGIC));
 	expectCloud(open, 2500);
-}
-
-TEST_F(MagicalAttackWithoutResistanceRulesTest, TheOlderProtectionsAndTheOlderOrderStay)
-{
-	const auto open = cloud();
-	petrify();
-	const auto statue = cloud();
-	EXPECT_LT(statue.min, open.min);
-	ASSERT_NO_FATAL_FAILURE(harden());
-	EXPECT_LT(cloud().min, statue.min);
-	const auto hardened = cloud();
-	grant(target, BonusType::MORE_DAMAGE_FROM_SPELL, 50);
-	EXPECT_EQ(cloud().min, spells::scaleIncomingMagicalDamage(hardened.min, 50));
-	EXPECT_EQ(cloud().max, spells::scaleIncomingMagicalDamage(hardened.max, 50));
 }

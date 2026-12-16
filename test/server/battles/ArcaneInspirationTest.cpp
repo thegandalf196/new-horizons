@@ -472,7 +472,7 @@ TEST_F(ArcaneInspirationBattleTest, NativeDelayedHeroWallShocksWithoutCoreHistor
 	const auto baselineRandomizer = savedRandomizer();
 	EXPECT_LT(baselineHealth, health);
 	EXPECT_FALSE(victim->hasBonus(CSelector(arcaneInspiration::isSpellshock)));
-	EXPECT_NE(baselineRandomizer, randomizerBefore); // Canonical resistance draws remain native.
+	EXPECT_EQ(baselineRandomizer, randomizerBefore); // The Resistance rules draw nothing for the wall.
 	restoreWallBaseline(stateBefore, randomizerBefore);
 	ASSERT_EQ(victim->acquireState()->save(), stateBefore);
 	ASSERT_EQ(savedRandomizer(), randomizerBefore);

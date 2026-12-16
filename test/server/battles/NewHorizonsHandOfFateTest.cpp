@@ -158,13 +158,10 @@ protected:
 
 	CStack * seededCollateralRecipient(const std::vector<CStack *> & candidates) const
 	{
-		// Hand of Fate is a negative magical spell. beforeCast consumes one seeded
-		// resistance roll for every on-field non-turret stack before the Lua effect
-		// draws the uniform collateral index. There are no Spell Locks or mirrors
-		// in this fixture, so this mirrors that deterministic draw sequence.
+		// The Resistance rules draw nothing before the Lua effect draws the uniform
+		// collateral index. There are no Spell Locks or mirrors in this fixture, so
+		// this mirrors that deterministic draw sequence.
 		CRandomGenerator expectedRandom(BattleTestFixture::seed);
-		for(const auto * unit : battle()->battleGetAllUnits(false))
-			expectedRandom.nextInt(0, 99);
 		const auto chosen = expectedRandom.nextInt(1, static_cast<int>(candidates.size())) - 1;
 		return candidates.at(static_cast<size_t>(chosen));
 	}
@@ -177,13 +174,13 @@ protected:
 	int seedForFateDealerDraws(const std::vector<CStack *> & candidates,
 		int first, int second, int coin = 0) const
 	{
-		// Independently reproduce the ordinary beforeCast resistance prefix and
-		// the two with-replacement draws; do not infer the result from HP changes.
-		for(int seed = 0; seed < 10'000; ++seed)
+		// Independently reproduce the two with-replacement draws; do not infer
+		// the result from HP changes. The Resistance rules draw nothing before them.
+		// Seeds are spread out: small consecutive seeds give nearly equal first draws.
+		for(int attempt = 0; attempt < 10'000; ++attempt)
 		{
+			const int seed = attempt * 7'919 + 1;
 			CRandomGenerator random(seed);
-			for(const auto * unit : battle()->battleGetAllUnits(false))
-				random.nextInt(0, 99);
 			const auto drawnFirst = random.nextInt(1, static_cast<int>(candidates.size())) - 1;
 			const auto drawnSecond = random.nextInt(1, static_cast<int>(candidates.size())) - 1;
 			if(drawnFirst != first || drawnSecond != second)
@@ -361,29 +358,6 @@ TEST_F(NewHorizonsHandOfFateTest, SelectedSpellImmuneRecipientDoesNotCauseReroll
 	EXPECT_EQ(server.castsOf(handOfFateSpell()).front().damage, 320);
 }
 
-TEST_F(NewHorizonsHandOfFateTest, SelectedMagicResistantRecipientDoesNotCauseReroll)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare(100, 1000, true));
-	ASSERT_NE(enemyCollateral, nullptr);
-	const std::vector<CStack *> candidates{friendly, enemyCollateral};
-	CStack * resistant = seededCollateralRecipient(candidates);
-	CStack * other = resistant == friendly ? enemyCollateral : friendly;
-	resistant->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT,
-		BonusType::MAGIC_RESISTANCE, BonusSource::OTHER, 100, BonusSourceID()));
-	const auto resistantBefore = resistant->getAvailableHealth();
-	const auto otherBefore = other->getAvailableHealth();
-
-	resetCastRandomSequence();
-	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(
-		BattleID(0), PlayerColor(0), action()));
-
-	EXPECT_EQ(resistantBefore - resistant->getAvailableHealth(), 0);
-	EXPECT_EQ(otherBefore - other->getAvailableHealth(), 0)
-		<< "The selected stack's already-rolled 100% Magic Resistance prevents spill without a second draw or reroll";
-	ASSERT_EQ(server.castsOf(handOfFateSpell()).size(), 1u);
-	EXPECT_EQ(server.castsOf(handOfFateSpell()).front().damage, 320);
-}
-
 TEST_F(NewHorizonsHandOfFateTest, NoOtherSurvivingStackMeansNoCollateralHit)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare(100, 1000));
@@ -538,23 +512,6 @@ TEST_F(NewHorizonsHandOfFateTest, FateDealerChosenImmuneHostileDoesNotReroll)
 	enemyCollateral->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT,
 		BonusType::SPELL_IMMUNITY, BonusSource::OTHER, 1, BonusSourceID(),
 		BonusSubtypeID(handOfFateSpell())));
-	const auto primaryBefore = primary->getAvailableHealth();
-	const auto friendlyBefore = friendly->getAvailableHealth();
-	const auto enemyBefore = enemyCollateral->getAvailableHealth();
-	ASSERT_NO_FATAL_FAILURE(castFateDealerWithDraws({friendly, enemyCollateral}, 0, 1));
-	EXPECT_EQ(friendly->getAvailableHealth(), friendlyBefore);
-	EXPECT_EQ(enemyCollateral->getAvailableHealth(), enemyBefore);
-	ASSERT_EQ(server.castsOf(handOfFateSpell()).size(), 1u);
-	EXPECT_EQ(server.castsOf(handOfFateSpell()).front().damage,
-		primaryBefore - primary->getAvailableHealth());
-}
-
-TEST_F(NewHorizonsHandOfFateTest, FateDealerChosenResistantHostileDoesNotReroll)
-{
-	enableFateDealer = true;
-	ASSERT_NO_FATAL_FAILURE(prepare(100, 1000, true));
-	enemyCollateral->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT,
-		BonusType::MAGIC_RESISTANCE, BonusSource::OTHER, 100, BonusSourceID()));
 	const auto primaryBefore = primary->getAvailableHealth();
 	const auto friendlyBefore = friendly->getAvailableHealth();
 	const auto enemyBefore = enemyCollateral->getAvailableHealth();

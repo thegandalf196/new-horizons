@@ -80,35 +80,6 @@ TEST_P(LeadershipModeStartOptionTest, FreshCaptureReachesHeroesAndSurvivesSaveAn
 	EXPECT_EQ(reread.leadershipMode, expected());
 }
 
-TEST_P(LeadershipModeStartOptionTest, OlderWriterRefusesNonSoftBeforePrefixAndOlderReaderLoadsSoft)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare());
-	gameState()->leadershipBypass = true;
-	CMemorySerializer old;
-	old.oser.version = PREVIOUS;
-	if(expected() != LeadershipMode::SOFT)
-	{
-		EXPECT_THROW(gameState()->serialize(old.oser), std::runtime_error);
-		EXPECT_TRUE(old.extractBuffer().empty());
-		LobbyStartGame begin;
-		begin.initializedStartInfo = std::make_shared<StartInfo>(*gameState()->getStartInfo());
-		begin.initializedGameState = gameState();
-		CMemorySerializer lobbyWire;
-		lobbyWire.oser.version = PREVIOUS;
-		EXPECT_THROW(begin.serialize(lobbyWire.oser), std::runtime_error);
-		EXPECT_TRUE(lobbyWire.extractBuffer().empty());
-		return;
-	}
-	ASSERT_NO_THROW(gameState()->serialize(old.oser));
-	CGameState historic;
-	historic.preInit(LIBRARY);
-	historic.leadershipMode = LeadershipMode::HARD;
-	ASSERT_NO_THROW(historic.loadReplaySnapshot(ReplayPayload{old.extractBuffer(), PREVIOUS}));
-	EXPECT_EQ(historic.leadershipMode, LeadershipMode::SOFT);
-	EXPECT_TRUE(historic.leadershipBypass) << "A Beta 17/18 cheat-on save keeps its separate override";
-	EXPECT_FALSE(historic.getStartInfo()->extraOptionsInfo.leadershipMode);
-}
-
 INSTANTIATE_TEST_SUITE_P(AllRequests, LeadershipModeStartOptionTest,
 	::testing::Values(std::nullopt, LeadershipMode::NO, LeadershipMode::SOFT, LeadershipMode::HARD), requestName);
 

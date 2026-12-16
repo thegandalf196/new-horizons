@@ -421,38 +421,6 @@ TEST_F(NewHorizonsPuppetMasterTest, SuccessfulControlRemovesOnlyTheBerserkSpellE
 	EXPECT_TRUE(controlled->hasBonusOfType(BonusType::ATTACKS_NEAREST_CREATURE));
 }
 
-TEST_F(NewHorizonsPuppetMasterTest, ResistedControlLeavesTheExistingBerserkSpellEffectBundle)
-{
-	prepare();
-	ASSERT_TRUE(activate(controllerAlly));
-	addBerserkSpellEffectBundle(controlled);
-	controlled->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT,
-		BonusType::MAGIC_RESISTANCE, BonusSource::OTHER, 100, BonusSourceID()));
-	ASSERT_EQ(spellEffects(controlled, SpellID(SpellID::BERSERK))->size(), 2u);
-
-	const auto * spell = puppetMasterSpell().toSpell();
-	ASSERT_NE(spell, nullptr);
-	spells::BattleCast cast(battle(), attackerSideHero, spells::Mode::HERO, spell);
-	const auto mechanics = spell->battleMechanics(&cast);
-	ASSERT_NE(mechanics, nullptr);
-	ASSERT_EQ(controlled->magicResistance(), 75)
-		<< "The New Horizons resistance cap clips the fixture's 100% source to 75%";
-	EXPECT_TRUE(mechanics->isReceptive(controlled))
-		<< "Magic Resistance is rolled during accepted cast resolution, not target receptivity";
-	spells::detail::ProblemImpl problem;
-	spells::Target aim{battle::Destination(controlled->getPosition())};
-	EXPECT_TRUE(mechanics->canBeCastAt(aim, problem));
-
-	ASSERT_TRUE(castPuppetMaster()) << "The legal cast must reach its authoritative resistance roll";
-	const auto casts = server.castsOf(puppetMasterSpell());
-	ASSERT_EQ(casts.size(), 1u);
-	EXPECT_TRUE(casts.front().announcement.resistedCres.contains(controlled->unitId()))
-		<< "The seeded 75% resistance roll must actually reject Puppet Master's effect";
-	EXPECT_FALSE(newHorizonsPuppetMaster::hasControlMarker(controlled));
-	EXPECT_EQ(spellEffects(controlled, SpellID(SpellID::BERSERK))->size(), 2u)
-		<< "A resisted Puppet Master cast must not clean up the prior spell source";
-}
-
 TEST_F(NewHorizonsPuppetMasterTest, ControlledCreatureActiveSpellUsesControllerTargetingAndProvenance)
 {
 	prepare();

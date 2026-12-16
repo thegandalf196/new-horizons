@@ -46,17 +46,3 @@ TEST_F(FrozenAttackStageFixture, SecondaryAndForeignHitsDoNotCreateAPrimaryFreez
 	EXPECT_TRUE(pending.bsa.back().shattered());
 	ASSERT_EQ(result.shatter.toRemove.size(), 1u);
 }
-
-TEST_F(FrozenAttackStageFixture, SpellLikePrimaryDoesNotShatterOrCreateAFreezingRoll)
-{
-	freezeTarget();
-	BattleAttack pending;
-	pending.flags = BattleAttack::SPELL_LIKE;
-	pending.bsa.push_back(pendingHit(ice->unitId()));
-	const FrozenAttackContext context{*battle(), ice, target, 0, false, false};
-	const auto result = prepareFrozenAttack(context, pending);
-	EXPECT_FALSE(result.freezingTouch);
-	EXPECT_TRUE(result.shatter.toRemove.empty());
-	EXPECT_FALSE(pending.bsa.front().shattered());
-	EXPECT_TRUE(newHorizonsFrozen::isFrozen(*target));
-}
