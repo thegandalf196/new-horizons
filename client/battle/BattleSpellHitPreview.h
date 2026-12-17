@@ -3,6 +3,7 @@
 
 #include "../../lib/battle/BattleHex.h"
 #include "../../lib/battle/IBattleInfoCallback.h"
+#include "../../lib/battle/RangedVolleyForecast.h"
 
 VCMI_LIB_NAMESPACE_BEGIN
 class CBattleInfoCallback;
@@ -30,15 +31,13 @@ std::string zeroDamageNote(const CBattleInfoCallback & battle, const CSpell & sp
 /// For a cast aimed at a hex: one sentence per affected stack that takes no damage.
 std::string zeroDamageNotesAt(const CBattleInfoCallback & battle, const CSpell & spell,
 	const spells::Caster * caster, spells::Mode mode, const BattleHex & hex);
-/// The shots the shooter fires at once at this target: its ranged attacks and
-/// its hero's extra shots, limited by the shots it has left.
-int volleyShots(const CBattleInfoCallback & battle, const CStack & shooter);
 /// The forecast the status bar sums for a spell aimed at the hex, stack by
 /// stack: the change of health and of creatures of every stack its effects
 /// reach. A recipient's share is what it adds to the effect's running total,
 /// so a chain that weakens hop by hop is read in its own order.
 std::vector<std::pair<uint32_t, spells::effects::SpellEffectValue>> effectsByStack(const CBattleInfoCallback & battle,
 	const CSpell & spell, const spells::Caster * caster, spells::Mode mode, const BattleHex & hex);
-/// One shot's forecast summed over the volley, with the kills of the total damage.
-DamageEstimation volleyEstimate(const battle::Unit & target, const DamageEstimation & oneShot, int shots);
+/// For a volley of several shots: how many, and the damage of each, which is
+/// what each shot's line of the battle log reports; empty for a single shot.
+std::string volleyNote(const DamageEstimation & oneShot, int shots);
 }

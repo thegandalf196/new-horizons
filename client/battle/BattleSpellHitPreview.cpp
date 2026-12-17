@@ -78,33 +78,15 @@ std::string zeroDamageNotesAt(const CBattleInfoCallback & battle, const CSpell &
 	return result;
 }
 
-int volleyShots(const CBattleInfoCallback & battle, const CStack & shooter)
+std::string volleyNote(const DamageEstimation & oneShot, int shots)
 {
-	int shots = shooter.getTotalAttacks(true);
-	if(const auto * hero = battle.battleGetFightingHero(shooter.unitSide()))
-		shots += hero->valOfBonuses(BonusType::HERO_GRANTS_ATTACKS, BonusSubtypeID(shooter.creatureId()));
-	if(shooter.shots.isLimited())
-		shots = std::min(shots, shooter.shots.available());
-	return std::max(1, shots);
+	if(shots <= 1)
+		return {};
+	const auto range = oneShot.damage.min == oneShot.damage.max ? std::to_string(oneShot.damage.min)
+		: std::to_string(oneShot.damage.min) + " - " + std::to_string(oneShot.damage.max);
+	return "\n" + std::to_string(shots) + " shots of " + range + " damage each.";
 }
 
-DamageEstimation volleyEstimate(const battle::Unit & target, const DamageEstimation & oneShot, int shots)
-{
-	DamageEstimation result = oneShot;
-	if(shots <= 1)
-		return result;
-	const auto killed = [&target](int64_t damage)
-	{
-		auto state = target.acquireState();
-		state->damage(damage);
-		return static_cast<int64_t>(target.getCount() - state->getCount());
-	};
-	result.damage.min = oneShot.damage.min * shots;
-	result.damage.max = oneShot.damage.max * shots;
-	result.kills.min = killed(result.damage.min);
-	result.kills.max = killed(result.damage.max);
-	return result;
-}
 std::vector<std::pair<uint32_t, spells::effects::SpellEffectValue>> effectsByStack(const CBattleInfoCallback & battle,
 	const CSpell & spell, const spells::Caster * caster, spells::Mode mode, const BattleHex & hex)
 {

@@ -853,6 +853,7 @@ set(test_SRCS
 		server/battles/NewHorizonsBreakthroughDefendReductionTest.cpp
 		server/battles/NewHorizonsVengeanceTest.cpp
 		server/battles/NewHorizonsCleaveTest.cpp
+		server/battles/NewHorizonsVolleyForecastTest.cpp
 		server/battles/CleaveStateSerializationTest.cpp
 		server/battles/NewHorizonsNoQuarterTest.cpp
 		server/battles/NewHorizonsDefiantTest.cpp

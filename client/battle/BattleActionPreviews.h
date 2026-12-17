@@ -62,7 +62,6 @@ struct ChainLightningRecipientPreview
 	uint32_t unitId = 0;
 	BattleHex position = BattleHex::INVALID;
 	BattleHex occupiedHex = BattleHex::INVALID;
-	int64_t cumulativeDamage = 0;
 	int64_t projectedDamage = 0;
 	int64_t projectedHealing = 0;
 	bool friendly = false;
@@ -72,7 +71,6 @@ struct ChainLightningRecipientPreview
 struct ChainLightningPreview
 {
 	bool active = false;
-	bool assumesNoResistance = false;
 	BattleHex aimedHex = BattleHex::INVALID;
 	SpellID spell = SpellID::NONE;
 	uint64_t castingSession = 0;

@@ -2856,10 +2856,9 @@ std::string BattleActionsController::shotStatusMessage(const BattleHex & targetH
 
 	DamageEstimation retaliation;
 	BattleAttackInfo attackInfo(shooter, targetStack, 0, true );
-	DamageEstimation estimation = owner.getBattle()->battleEstimateDamage(attackInfo, &retaliation);
-	// Every shot of the volley counts, not only the first.
-	estimation = battleSpellHitPreview::volleyEstimate(*targetStack, estimation,
-		battleSpellHitPreview::volleyShots(*owner.getBattle(), *shooter));
+	const DamageEstimation oneShot = owner.getBattle()->battleEstimateDamage(attackInfo, &retaliation);
+	const int shots = rangedVolley::shots(*owner.getBattle(), *shooter);
+	DamageEstimation estimation = rangedVolley::total(*targetStack, oneShot, shots);
 	estimation.kills.max = std::min<int64_t>(estimation.kills.max, targetStack->getCount());
 	estimation.kills.min = std::min<int64_t>(estimation.kills.min, targetStack->getCount());
 	forecastBadges.attack = battleForecastBadges::shot({estimation.kills.min, estimation.kills.max});
@@ -2868,6 +2867,7 @@ std::string BattleActionsController::shotStatusMessage(const BattleHex & targetH
 		newHorizonsFocusMagic::active(*shooter) ? newHorizonsFocusMagic::charges(*shooter) : shooter->shots.available());
 	const auto & battle = *owner.getBattle();
 	result += pointBlankPresentation::status(battle, *shooter, targetHex);
+	result += battleSpellHitPreview::volleyNote(oneShot, shots);
 	if(battle.battleHasPendingRangedFollowUp(shooter))
 		result += "\nMaster Gunner follow-up: "
 			+ std::to_string(battle.battleGetRangedFollowUpDamagePercent(shooter))

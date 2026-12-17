@@ -11,11 +11,11 @@
 #include "../../lib/battle/IBattleState.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
 #include "../../lib/spells/CSpell.h"
+#include "../../lib/spells/ChainHopForecast.h"
 #include "../../lib/spells/ISpellMechanics.h"
 #include "../../lib/spells/NewHorizonsMagic.h"
 #include "../../lib/spells/NewHorizonsNaturesWrath.h"
 #include "../../lib/spells/NewHorizonsSpellAvailability.h"
-#include "../../lib/spells/effects/Effect.h"
 #include "../../lib/texts/CGeneralTextHandler.h"
 #include "../../lib/texts/MetaString.h"
 
@@ -132,12 +132,10 @@ void BattleActionsController::updateChainLightningPreview(PossiblePlayerBattleAc
 		return;
 	}
 
-	const auto canonicalTarget = mechanics->canonicalizeTarget(aim);
 	ChainLightningPreview preview;
 	preview.aimedHex = hoveredHex;
 	preview.spell = action.spell();
 	preview.castingSession = castingSession;
-	preview.assumesNoResistance = true;
 	bool foundDirectDamage = false;
 	const bool naturesWrath = newHorizonsNaturesWrath::enabled(*mechanics);
 	if(naturesWrath)
@@ -176,42 +174,21 @@ void BattleActionsController::updateChainLightningPreview(PossiblePlayerBattleAc
 		}
 		foundDirectDamage = true;
 	}
-	else mechanics->forEachEffect([&](const spells::effects::Effect & effect)
+	else if(const auto hops = spells::chainHopForecast(*mechanics, aim))
 	{
-		if(effect.name != "directDamage" || effect.indirect)
-			return false;
-
 		foundDirectDamage = true;
-		const auto effectTarget = effect.transformTarget(mechanics.get(), aim, canonicalTarget);
-		spells::Target prefix;
-		prefix.reserve(effectTarget.size());
-		int64_t previousCumulativeDamage = 0;
-		int64_t previousCumulativeKills = 0;
-		for(size_t index = 0; index < effectTarget.size(); ++index)
+		for(const auto & hop : *hops)
 		{
-			const auto & destination = effectTarget[index];
-			prefix.push_back(destination);
-			const auto value = effect.getHealthChange(mechanics.get(), prefix);
-			const int64_t cumulativeDamage = std::max<int64_t>(0, -value.hpDelta);
-			const int64_t cumulativeKills = std::max<int64_t>(0, -value.unitsDelta);
-			if(destination.unitValue && destination.unitValue->alive())
-			{
-				ChainLightningRecipientPreview recipient;
-				recipient.hopNumber = static_cast<int32_t>(index + 1);
-				recipient.unitId = destination.unitValue->unitId();
-				recipient.position = destination.unitValue->getPosition();
-				recipient.occupiedHex = destination.unitValue->doubleWide()
-					? destination.unitValue->occupiedHex() : BattleHex::INVALID;
-				recipient.cumulativeDamage = cumulativeDamage;
-				recipient.projectedDamage = std::max<int64_t>(0, cumulativeDamage - previousCumulativeDamage);
-				recipient.estimatedKills = std::max<int64_t>(0, cumulativeKills - previousCumulativeKills);
-				preview.recipients.push_back(std::move(recipient));
-			}
-			previousCumulativeDamage = cumulativeDamage;
-			previousCumulativeKills = cumulativeKills;
+			ChainLightningRecipientPreview recipient;
+			recipient.hopNumber = hop.hopNumber;
+			recipient.unitId = hop.unit->unitId();
+			recipient.position = hop.unit->getPosition();
+			recipient.occupiedHex = hop.unit->doubleWide() ? hop.unit->occupiedHex() : BattleHex::INVALID;
+			recipient.projectedDamage = hop.damage;
+			recipient.estimatedKills = hop.kills;
+			preview.recipients.push_back(std::move(recipient));
 		}
-		return true;
-	});
+	}
 
 	if(!foundDirectDamage || preview.recipients.empty())
 	{

@@ -201,6 +201,7 @@ set(lib_MAIN_SRCS
 	battle/BattleBonusSerialization.cpp
 	battle/BattleAction.cpp
 	battle/BattleAttackInfo.cpp
+	battle/RangedVolleyForecast.cpp
 	battle/DamageFinalization.cpp
 	battle/ResidualLife.cpp
 	battle/DamagePayloadPreparation.cpp
@@ -1142,6 +1143,7 @@ set(lib_MAIN_SRCS
 	spells/IncomingSpellDamage.cpp
 	spells/ElementalResistanceRows.cpp
 	spells/MassSpellForecast.cpp
+	spells/ChainHopForecast.cpp
 	spells/CSpell.cpp
 	spells/CSpellHandler.cpp
 	spells/NewHorizonsBlink.cpp
@@ -1515,6 +1517,7 @@ set(lib_MAIN_HEADERS
 	battle/BattleDisplacementCause.h
 	battle/AttackBaseDamageRoll.h
 	battle/BattleAttackInfo.h
+	battle/RangedVolleyForecast.h
 	battle/BattleHex.h
 	battle/GateDrawbridgeFootprint.h
 	battle/BattleHexArray.h
@@ -2323,6 +2326,7 @@ set(lib_MAIN_HEADERS
 	spells/IncomingMagicalDamage.h
 	spells/ElementalResistanceRows.h
 	spells/MassSpellForecast.h
+	spells/ChainHopForecast.h
 	spells/NewHorizonsSorceryRevision.h
 	spells/NewHorizonsMetamagicResolution.h
 	spells/NewHorizonsMetamagicDoubleCast.h

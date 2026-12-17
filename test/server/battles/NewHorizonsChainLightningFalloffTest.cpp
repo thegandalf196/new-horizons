@@ -20,7 +20,10 @@
 #include "../../../lib/gameState/CGameState.h"
 #include "../../../lib/modding/CModHandler.h"
 #include "../../../lib/networkPacks/PacksForClientBattle.h"
+#include "../../../lib/battle/resistance/ResistanceCollect.h"
+#include "../../../lib/bonuses/BonusCustomTypes.h"
 #include "../../../lib/spells/CSpell.h"
+#include "../../../lib/spells/ChainHopForecast.h"
 #include "../../../lib/spells/ISpellMechanics.h"
 #include "../../../lib/spells/NewHorizonsMagic.h"
 #include "../../../lib/spells/effects/Effect.h"
@@ -33,6 +36,7 @@
 #include <algorithm>
 #include <array>
 #include <cstddef>
+#include <map>
 #include <numeric>
 #include <string>
 #include "../../../AI/BattleAI/HypotheticBattle.h"
@@ -378,4 +382,48 @@ TEST_F(NewHorizonsChainLightningFalloffTest, V2PreservesLegacyGeometricHalving)
 	std::vector<int64_t> expected(forecast.damageByRecipient.begin(), forecast.damageByRecipient.end());
 	expected.resize(recipients.size(), 0); // Legacy Chain Lightning visits only four stacks.
 	expectAcceptedCastMatchesForecast(expected, false);
+}
+
+TEST_F(NewHorizonsChainLightningFalloffTest, HopForecastCountsEachRecipientsResistanceProtectionAndImmunity)
+{
+	magicVersion = newHorizonsMagic::CURRENT_RULESET_VERSION;
+	initialDamage = 200;
+	ASSERT_NO_FATAL_FAILURE(prepare());
+	const auto grant = [](CStack * unit, BonusType type, int32_t value, BonusSubtypeID subtype, BonusSourceID source = {})
+	{
+		unit->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT, type, BonusSource::OTHER, value, source, subtype));
+	};
+	grant(recipients[1], BonusType::RESISTANCE, 4000, resistance::subtypeFor(resistance::Kind::MAGIC));
+	grant(recipients[2], BonusType::ELEMENTAL_SPELL_DAMAGE_RECEIVED, -50,
+		BonusSubtypeID(BonusCustomSubtype(static_cast<int32_t>(SpellDamageElement::AIR))));
+	grant(recipients[3], BonusType::SPELL_IMMUNITY, 0, BonusSubtypeID(chainLightning->getId()));
+
+	spells::BattleCast cast(battle(), attackerSideHero, spells::Mode::HERO, chainLightning);
+	const auto mechanics = chainLightning->battleMechanics(&cast);
+	spells::Target aim;
+	aim.emplace_back(recipients.front());
+	const auto hops = spells::chainHopForecast(*mechanics, aim);
+	ASSERT_TRUE(hops.has_value());
+	std::map<uint32_t, int64_t> forecast;
+	for(const auto & hop : *hops)
+		forecast[hop.unit->unitId()] = hop.damage;
+	ASSERT_EQ(forecast.count(recipients[1]->unitId()), 1u);
+	EXPECT_LT(forecast[recipients[1]->unitId()], v3DamageFrom200[1]) << "Magic Resistance lowers the second hop";
+
+	std::vector<int64_t> healthBefore;
+	for(const auto * recipient : recipients)
+		healthBefore.push_back(recipient->getAvailableHealth());
+	BattleAction action;
+	action.actionType = EActionType::HERO_SPELL;
+	action.side = BattleSide::ATTACKER;
+	action.spell = chainLightning->getId();
+	action.aimToUnit(recipients.front());
+	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), attackerSideHero->getOwner(), action));
+	for(size_t index = 0; index < recipients.size(); ++index)
+	{
+		const auto id = recipients[index]->unitId();
+		EXPECT_EQ(healthBefore[index] - recipients[index]->getAvailableHealth(), forecast.count(id) ? forecast[id] : 0)
+			<< "recipient " << index << " takes what its hop forecast says";
+	}
+	EXPECT_EQ(healthBefore[3], recipients[3]->getAvailableHealth()) << "the immune stack takes nothing";
 }

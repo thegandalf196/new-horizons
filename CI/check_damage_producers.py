@@ -111,7 +111,7 @@ DAMAGE_CALLERS = {
 # path -> (number of direct unit-state damage calls, why none of them is a hit that needs a kind).
 DIRECT_HEALTH = {
     "lib/CStack.cpp": (2, "prepareAttacked itself applies the prepared hit to the state it was given"),
-    "client/battle/BattleSpellHitPreview.cpp": (1, "kills of a summed volley forecast on a detached state"),
+    "lib/battle/RangedVolleyForecast.cpp": (1, "kills of a summed volley forecast on a detached state"),
     "lib/battle/BattleRetaliationPreview.cpp": (1, "damage estimate on a detached state"),
     "lib/battle/BodyHealthLoss.cpp": (1, "casualty preview on a copy of the health"),
     "lib/battle/NewHorizonsForestAmbush.cpp": (1, "applies an attack to a projected state; no packet"),
