@@ -170,8 +170,13 @@ Forecast estimateMelee(const CBattleInfoCallback & battle, const BattleAttackInf
 		{firstBlow.attackerPos, firstBlow.chargeDistance, firstBlow.voluntaryFlightDistance});
 	if(engagement.supported())
 		return forecast(battle, engagement, *firstBlow.attacker, *firstBlow.defender);
+	// The previous path, with the travel the description reads from the same leg, so that
+	// the answer still knows how far the attacker came (Evasive Flight).
+	auto hit = firstBlow;
+	if(hit.voluntaryTravelDistance == 0)
+		hit.voluntaryTravelDistance = hit.chargeDistance;
 	Forecast result;
-	result.dealt = battle.battleEstimateDamage(firstBlow, &result.taken);
+	result.dealt = battle.battleEstimateDamage(hit, &result.taken);
 	result.dealt.kills.min = std::min<int64_t>(result.dealt.kills.min, firstBlow.defender->getCount());
 	result.dealt.kills.max = std::min<int64_t>(result.dealt.kills.max, firstBlow.defender->getCount());
 	return result;

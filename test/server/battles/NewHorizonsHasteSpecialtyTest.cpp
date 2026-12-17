@@ -176,7 +176,9 @@ protected:
 			const auto captured = attackerSideHero->getSpecialtyPresentation();
 			EXPECT_EQ(selected.spell, focus);
 			EXPECT_EQ(captured.spell, focus);
-			EXPECT_EQ(selected.name, focus.toSpell()->getNameTranslated());
+			// Cyra's specialty has a name of its own; a historical Focus specialty is named after the spell.
+			const bool arcaneAim = attackerSideHero->getHeroType()->getJsonKey() == "core:cyra";
+			EXPECT_EQ(selected.name, arcaneAim ? std::string("Arcane Aim") : focus.toSpell()->getNameTranslated());
 			EXPECT_EQ(captured.name, selected.name);
 			EXPECT_NE(captured.description.find("+10 additional percentage points of ranged damage"), std::string::npos);
 			EXPECT_EQ(captured.description.find("Arcane Breach"), std::string::npos);
