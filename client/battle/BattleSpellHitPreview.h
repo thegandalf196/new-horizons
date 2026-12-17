@@ -3,7 +3,6 @@
 
 #include "../../lib/battle/BattleHex.h"
 #include "../../lib/battle/IBattleInfoCallback.h"
-#include "../../lib/battle/RangedVolleyForecast.h"
 
 VCMI_LIB_NAMESPACE_BEGIN
 class CBattleInfoCallback;

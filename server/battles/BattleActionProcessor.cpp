@@ -1268,11 +1268,7 @@ bool BattleActionProcessor::doAttackAction(const CBattleInfoCallback & battle, c
 
 		if(!featheredDenial) performOrdinaryRangedRetaliation(battle, destinationStack, stack);
 
-		int totalRangedAttacks = stack->getTotalAttacks(true);
-		const auto * attackingHero = battle.battleGetFightingHero(ba.side);
-		if(attackingHero)
-			totalRangedAttacks += attackingHero->valOfBonuses(BonusType::HERO_GRANTS_ATTACKS,
-				BonusSubtypeID(stack->creatureId()));
+		const int totalRangedAttacks = battle::engagement::blowCount(battle, *stack, ba.side, true);
 		for(int i = firstStrike ? 0 : 1; i < totalRangedAttacks && !armorerLastStandEndedActivation(stack); ++i)
 		{
 			if(stack->alive() && destinationStack->alive() && stack->shots.canUse())
@@ -1289,7 +1285,7 @@ bool BattleActionProcessor::doAttackAction(const CBattleInfoCallback & battle, c
 		return true;
 	}
 
-	int totalAttacks = battle::engagement::meleeBlowCount(battle, *stack, ba.side);
+	int totalAttacks = battle::engagement::blowCount(battle, *stack, ba.side, false);
 
 	bool ferocityApplied = false;
 	bool destroyedEnemy = false;

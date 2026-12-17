@@ -2,6 +2,8 @@
 #include "StdInc.h"
 #include "Engagement.h"
 
+#include "../NewHorizonsArchery.h"
+
 VCMI_LIB_NAMESPACE_BEGIN
 
 namespace battle::engagement
@@ -10,7 +12,7 @@ BattleAttackInfo blowInfo(const Blow & blow, const Unit & actor, const Unit & vi
 {
 	// A counter-path blow never charges; only the mover's own blow carries its travel.
 	const bool answer = blow.role != BlowRole::PRIMARY;
-	const bool retaliation = blow.role == BlowRole::RETALIATION || blow.role == BlowRole::FIRST_STRIKE;
+	const bool retaliation = answer && blow.role != BlowRole::PREEMPTIVE;
 	BattleAttackInfo info(&actor, &victim, answer ? 0 : blow.travel, blow.ranged);
 	info.attackerPos = blow.actorPos;
 	info.defenderPos = blow.victimPos;
@@ -20,6 +22,8 @@ BattleAttackInfo blowInfo(const Blow & blow, const Unit & actor, const Unit & vi
 	info.voluntaryTravelDistance = answer || blow.secondary ? 0 : blow.travel;
 	info.voluntaryFlightDistance = answer || blow.secondary ? 0 : blow.voluntaryFlight;
 	info.defenderVoluntaryTravelDistance = retaliation && !blow.secondary ? blow.travel : 0;
+	if(blow.role == BlowRole::COUNTERFIRE)
+		info.archeryRangedDamageMultiplierPercent = newHorizonsArchery::COUNTERFIRE_DAMAGE_PERCENT;
 	return info;
 }
 }

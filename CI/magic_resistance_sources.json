@@ -1453,6 +1453,11 @@
 					"status": "migrated",
 					"decision": "Admit Magic Shots for Bloodrage alongside the existing elemental exception. Keep defended-target physical reductions separate."
 				},
+				"lib/battle/engagement/EngagementRanged.cpp": {
+					"count": 1,
+					"status": "outside",
+					"reason": "An area shot is not described as a volley yet; its forecast keeps the previous path. Magic Shot bearers are described."
+				},
 				"lib/battle/HeroCommandPreparation.cpp": {
 					"count": 1,
 					"status": "outside",

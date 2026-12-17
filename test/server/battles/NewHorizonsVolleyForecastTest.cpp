@@ -6,7 +6,7 @@
 #include "../../../lib/GameConstants.h"
 #include "../../../lib/battle/BattleAttackInfo.h"
 #include "../../../lib/battle/CPlayerBattleCallback.h"
-#include "../../../lib/battle/RangedVolleyForecast.h"
+#include "../../../lib/battle/engagement/Engagement.h"
 #include "../../../lib/modding/CModHandler.h"
 #include "../../../server/CGameHandler.h"
 #include "../../../server/battles/BattleProcessor.h"
@@ -55,9 +55,8 @@ TEST_F(NewHorizonsVolleyForecastTest, MarksmenVolleyDealsTheForecastTotalOverBot
 	beginCombat();
 
 	const auto oneShot = battle()->battleEstimateDamage(BattleAttackInfo(marksmen, pikemen, 0, true));
-	const int shots = rangedVolley::shots(*battle(), *marksmen);
-	ASSERT_EQ(shots, 2) << "Marksmen shoot twice";
-	const auto total = rangedVolley::total(*pikemen, oneShot, shots);
+	ASSERT_EQ(battle::engagement::volleyShots(*battle(), *marksmen), 2) << "Marksmen shoot twice";
+	const auto total = battle::engagement::estimateVolley(*battle(), *marksmen, *pikemen, nullptr);
 	const auto countBefore = pikemen->getCount();
 	const auto healthBefore = pikemen->getAvailableHealth();
 	const auto dealt = volley(marksmen, pikemen);
@@ -79,7 +78,7 @@ TEST_F(NewHorizonsVolleyForecastTest, VolleyForecastStopsAtWhatTheTargetHasLeft)
 
 	const auto oneShot = battle()->battleEstimateDamage(BattleAttackInfo(marksmen, pikemen, 0, true));
 	ASSERT_GE(oneShot.damage.max, pikemen->getAvailableHealth()) << "the first shot destroys the target";
-	const auto total = rangedVolley::total(*pikemen, oneShot, rangedVolley::shots(*battle(), *marksmen));
+	const auto total = battle::engagement::estimateVolley(*battle(), *marksmen, *pikemen, nullptr);
 	const auto healthBefore = pikemen->getAvailableHealth();
 	EXPECT_EQ(total.damage.max, healthBefore);
 	EXPECT_EQ(total.kills.max, 3);

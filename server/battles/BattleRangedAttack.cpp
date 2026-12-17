@@ -12,6 +12,7 @@
 #include "../../lib/battle/CUnitState.h"
 #include "../../lib/battle/NewHorizonsAttackControllers.h"
 #include "../../lib/battle/NewHorizonsMachineSpecialties.h"
+#include "../../lib/battle/engagement/Engagement.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
 #include "../../lib/gameState/CGameState.h"
 namespace
@@ -181,14 +182,7 @@ bool BattleActionProcessor::doShootActionCore(const CBattleInfoCallback & battle
 	}
 	//allow more than one additional attack
 
-	int totalRangedAttacks = stack->getTotalAttacks(true);
-
-	//TODO: move to CUnitState
-	const auto * attackingHero = battle.battleGetFightingHero(ba.side);
-	if(attackingHero)
-	{
-		totalRangedAttacks += attackingHero->valOfBonuses(BonusType::HERO_GRANTS_ATTACKS, BonusSubtypeID(stack->creatureId()));
-	}
+	const int totalRangedAttacks = battle::engagement::blowCount(battle, *stack, ba.side, true);
 
 	for(int i = firstStrike ? 0:1; i < totalRangedAttacks; ++i)
 	{

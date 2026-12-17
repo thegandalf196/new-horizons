@@ -10,23 +10,16 @@ TEST(BattleForecastBadges, ARangeReadsLowToHighAndOneNumberWhenTheEndsAgree)
 	EXPECT_EQ(battleForecastBadges::text({-2, 0}), "0") << "No forecast reads below zero";
 }
 
-TEST(BattleForecastBadges, MeleeShowsTheRetaliationBadgeOnlyWhenARetaliationHurts)
+TEST(BattleForecastBadges, AnAttackShowsTheLossesBadgeOnlyWhenAnAnswerHurts)
 {
-	const auto answered = battleForecastBadges::melee({1, 1}, true, {0, 1});
+	const auto answered = battleForecastBadges::attack({1, 1}, true, {0, 1});
 	EXPECT_EQ(answered.kills, "1");
 	EXPECT_EQ(answered.losses, "0-1");
-	const auto harmless = battleForecastBadges::melee({1, 1}, true, {0, 0});
+	const auto harmless = battleForecastBadges::attack({1, 1}, true, {0, 0});
 	EXPECT_EQ(harmless.losses, "0") << "A retaliation that kills nobody still shows its zero";
-	const auto unanswered = battleForecastBadges::melee({2, 4}, false, {0, 0});
+	const auto unanswered = battleForecastBadges::attack({2, 4}, false, {0, 0});
 	EXPECT_EQ(unanswered.kills, "2-4");
 	EXPECT_FALSE(unanswered.losses);
-}
-
-TEST(BattleForecastBadges, AShotCarriesOnlyTheKillsBadge)
-{
-	const auto badges = battleForecastBadges::shot({0, 0});
-	EXPECT_EQ(badges.kills, "0");
-	EXPECT_FALSE(badges.losses);
 }
 
 TEST(BattleForecastBadges, ASpellMarksOnlyTheStacksItHurts)

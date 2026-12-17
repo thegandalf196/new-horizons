@@ -8,6 +8,7 @@
 #include "../battle/CBattleInfoCallback.h"
 #include "../battle/Unit.h"
 #include "../bonuses/Bonus.h"
+#include "../bonuses/BonusList.h"
 #include "../bonuses/BonusSelector.h"
 #include "../texts/MetaString.h"
 

@@ -47,58 +47,26 @@ int strikeCount(const CPlayerBattleCallback & battle, const battle::Unit & unit,
 	const auto * state = dynamic_cast<const battle::CUnitState *>(&unit);
 	if(shot && state && state->rangedFollowUpDamagePercent > 0)
 		return 1;
-	int strikes = battle::engagement::meleeBlowCount(battle, unit, battle.playerToSide(battle.battleGetActionController(&unit)))
-		+ (shot ? unit.getTotalAttacks(true) - unit.getTotalAttacks(false) : 0);
-	if(shot && state && state->shots.isLimited())
-		strikes = std::min(strikes, state->shots.available());
-	return std::max(1, strikes);
+	return shot ? battle::engagement::volleyShots(battle, unit)
+		: std::max(1, battle::engagement::blowCount(battle, unit, battle.playerToSide(battle.battleGetActionController(&unit)), false));
 }
 
-AttackForecast forecast(const CPlayerBattleCallback & battle, BattleAttackInfo hit, int strikes, bool priceCounter)
+/// The middle walk of the described attack; an attack not described yet repeats its
+/// first blow for every strike, up to what the target has left.
+AttackForecast forecast(const CPlayerBattleCallback & battle, const BattleAttackInfo & hit, int strikes, bool priceCounter)
 {
-	if(!hit.shooting && (priceCounter || strikes > 1))
+	namespace engagement = battle::engagement;
+	const auto described = hit.shooting ? engagement::rangedEngagement(battle, *hit.attacker, *hit.defender)
+		: engagement::meleeEngagement(battle, *hit.attacker, *hit.defender, {hit.attackerPos, hit.chargeDistance, hit.voluntaryFlightDistance});
+	if(described.supported())
 	{
-		const auto described = battle::engagement::meleeEngagement(battle, *hit.attacker, *hit.defender,
-			{hit.attackerPos, hit.chargeDistance, hit.voluntaryFlightDistance});
-		if(described.supported())
-		{
-			const auto middle = battle::engagement::walk(battle, described, *hit.attacker, *hit.defender, battle::engagement::Roll::MID);
-			return {{middle.dealt, middle.dealt}, {middle.taken, middle.taken}};
-		}
+		const auto middle = engagement::walk(battle, described, *hit.attacker, *hit.defender, engagement::Roll::MID);
+		return {{middle.dealt, middle.dealt}, {middle.taken, middle.taken}};
 	}
 	DamageEstimation counter;
-	const auto first = battle.battleEstimateDamage(hit, !hit.shooting && (priceCounter || strikes > 1) ? &counter : nullptr);
-	if(strikes <= 1)
-		return {first.damage, counter.damage};
-
-	// Server resolves the ordinary melee counter between the first and second
-	// blows. Damage these detached copies only; the real activation remains untouched.
-	const auto attacker = hit.attacker->acquireState();
-	const auto defender = hit.defender->acquireState();
-	const auto health = defender->getAvailableHealth();
-	auto openingDamage = std::midpoint(first.damage.min, first.damage.max);
-	defender->damage(openingDamage);
-	auto retaliation = std::midpoint(counter.damage.min, counter.damage.max);
-	if(retaliation > 0)
-		attacker->damage(retaliation);
-	hit.attacker = attacker.get();
-	hit.defender = defender.get();
-	hit.chargeDistance = 0;
-	hit.voluntaryTravelDistance = 0;
-	hit.voluntaryFlightDistance = 0;
-	for(int index = 1; index < strikes && attacker->alive() && defender->alive(); ++index)
-	{
-		attacker->afterAttack(hit.shooting, false);
-		hit.ordinaryAttackIndex = index;
-		hit.equipmentAttackIndex = index;
-		const auto next = battle.battleEstimateDamage(hit).damage;
-		auto applied = std::midpoint(next.min, next.max);
-		if(applied <= 0)
-			break;
-		defender->damage(applied);
-	}
-	const auto damage = health - defender->getAvailableHealth();
-	return {{damage, damage}, counter.damage};
+	const auto first = battle.battleEstimateDamage(hit, !hit.shooting && priceCounter ? &counter : nullptr);
+	const auto health = hit.defender->getAvailableHealth();
+	return {{std::min(health, first.damage.min * strikes), std::min(health, first.damage.max * strikes)}, counter.damage};
 }
 
 double enemyDamageValue(const battle::Unit & unit, const DamageRange & damage)

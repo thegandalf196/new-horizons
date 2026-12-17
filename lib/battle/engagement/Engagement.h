@@ -18,14 +18,17 @@ enum class BlowRole : uint8_t
 	PRIMARY,
 	RETALIATION, ///< the defender's ordinary answer after the attacker's first blow
 	FIRST_STRIKE, ///< the defender's answer before the attacker's first blow
-	PREEMPTIVE ///< Brace: travels the counter path but is not a retaliation
+	PREEMPTIVE, ///< Brace: travels the counter path but is not a retaliation
+	RANGED_RETALIATION, ///< a shot answering the first shot of a volley, or before it with First Strike
+	COUNTERFIRE ///< Archery's half-damage shot answering the first shot that hurts, once a round
 };
 
 /// When the walker skips a blow, judged on the units as they are at that moment.
 enum class BlowGate : uint8_t
 {
 	ACTOR_AND_VICTIM_ALIVE,
-	ALSO_RETALIATION_LEFT
+	ALSO_RETALIATION_LEFT,
+	COUNTERFIRE_UNSPENT ///< also: the blow before it hurt this actor, and no Counterfire yet this round
 };
 
 struct Blow
@@ -47,7 +50,7 @@ struct Blow
 	bool operator==(const Blow &) const = default;
 };
 
-/// The move before a melee attack.
+/// The move before a melee attack; a shot has none.
 struct Leg
 {
 	BattleHex from = BattleHex::INVALID;
@@ -94,11 +97,16 @@ struct Forecast
 	DamageEstimation taken;
 };
 
-/// Melee blows of one action: the unit's attacks and those its fighting hero grants.
-DLL_LINKAGE int meleeBlowCount(const CBattleInfoCallback & battle, const Unit & attacker, BattleSide side);
+/// Melee blows or shots of one action: the unit's attacks and those its fighting hero grants.
+/// A ranged blow is also gated on the shots the actor still has.
+DLL_LINKAGE int blowCount(const CBattleInfoCallback & battle, const Unit & attacker, BattleSide side, bool ranged);
+/// The shots a volley fires at most: its blows, limited by the shots the shooter has left.
+DLL_LINKAGE int volleyShots(const CBattleInfoCallback & battle, const Unit & shooter);
 /// An ordinary melee attack from `leg.from` on `defender`.
 DLL_LINKAGE Engagement meleeEngagement(const CBattleInfoCallback & battle, const Unit & attacker,
 	const Unit & defender, const Leg & leg);
+/// An ordinary volley of `shooter` at `target`.
+DLL_LINKAGE Engagement rangedEngagement(const CBattleInfoCallback & battle, const Unit & shooter, const Unit & target);
 /// The only conversion from a blow to the facts its damage is calculated from.
 DLL_LINKAGE BattleAttackInfo blowInfo(const Blow & blow, const Unit & actor, const Unit & victim);
 /// Plays the blows on copies of the engagement's two units; the battle is not changed.
@@ -111,6 +119,10 @@ DLL_LINKAGE Forecast forecast(const CBattleInfoCallback & battle, const Engageme
 /// the engagement's envelope when it is described, otherwise the one-blow estimate.
 DLL_LINKAGE DamageEstimation estimateMelee(const CBattleInfoCallback & battle, const BattleAttackInfo & firstBlow,
 	DamageEstimation * retaliation);
+/// A volley forecast: the engagement's envelope when it is described, otherwise one shot's
+/// estimate repeated for every shot the shooter has, up to what the target has left.
+DLL_LINKAGE DamageEstimation estimateVolley(const CBattleInfoCallback & battle, const Unit & shooter,
+	const Unit & target, DamageEstimation * retaliation);
 }
 
 VCMI_LIB_NAMESPACE_END

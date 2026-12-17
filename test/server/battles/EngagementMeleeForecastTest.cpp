@@ -6,16 +6,21 @@
 #include "../../../lib/GameConstants.h"
 #include "../../../lib/battle/CPlayerBattleCallback.h"
 #include "../../../lib/battle/CUnitState.h"
+#include "../../../lib/battle/NewHorizonsArchery.h"
 #include "../../../lib/battle/engagement/Engagement.h"
 #include "../../../lib/callback/GameRandomizer.h"
+#include "../../../lib/mapObjects/CGHeroInstance.h"
 #include "../../../lib/modding/CModHandler.h"
 #include "../../../lib/networkPacks/PacksForClientBattle.h"
 #include "../../../server/CGameHandler.h"
+#include "../../../server/battles/BattleProcessor.h"
 
 namespace
 {
-enum class Striker { SINGLE, DOUBLE, NO_RETALIATION, LONG_REACH };
+enum class Striker { SINGLE, DOUBLE, NO_RETALIATION, LONG_REACH, SHOOTER };
 enum class Target { PLAIN, FIRST_STRIKE, UNLIMITED, RETALIATED, DOOMED };
+enum class Shooter { SINGLE, DOUBLE, LAST_SHOT };
+enum class Mark { PLAIN, SHOOTS_BACK, SHOOTS_FIRST, DOOMED };
 
 /// One blow as the server records it and as the description names it.
 struct StruckBlow
@@ -42,10 +47,11 @@ protected:
 			BonusSourceID(), subtype));
 	}
 
-	void spendRetaliation(const CStack * stack)
+	template<typename Spend>
+	void spend(const CStack * stack, Spend && spendOn)
 	{
 		auto state = stack->acquireState();
-		state->counterAttacks.use();
+		spendOn(*state);
 		BattleUnitsChanged changed;
 		changed.battleID = BattleID(0);
 		UnitChanges update(state->unitId(), UnitChanges::EOperation::UPDATE);
@@ -56,13 +62,12 @@ protected:
 
 	std::pair<CStack *, CStack *> deploy(Striker striker, Target target, int attackers, int defenders)
 	{
-		auto * attacker = addStack(BattleSide::ATTACKER, creatureByName(striker == Striker::DOUBLE ? "core:crusader" : "core:swordsman"),
+		const char * name = striker == Striker::DOUBLE ? "core:crusader" : striker == Striker::SHOOTER ? "core:archer" : "core:swordsman";
+		auto * attacker = addStack(BattleSide::ATTACKER, creatureByName(name),
 			striker == Striker::LONG_REACH ? BattleHex(4, 5) : BattleHex(5, 5), attackers);
 		auto * defender = addStack(BattleSide::DEFENDER, creatureByName("core:swordsman"), BattleHex(6, 5),
 			target == Target::DOOMED ? 2 : defenders);
-		for(auto * stack : {attacker, defender})
-			for(const auto type : {BonusType::NO_LUCK, BonusType::NO_MORALE})
-				grant(stack, type);
+		calm(attacker, defender);
 		if(striker == Striker::NO_RETALIATION)
 			blockRetaliation(attacker);
 		if(striker == Striker::LONG_REACH)
@@ -72,8 +77,38 @@ protected:
 		if(target == Target::UNLIMITED)
 			grant(defender, BonusType::UNLIMITED_RETALIATIONS);
 		if(target == Target::RETALIATED)
-			spendRetaliation(defender);
+			spend(defender, [](battle::CUnitState & state) { state.counterAttacks.use(); });
 		return {attacker, defender};
+	}
+
+	static void calm(CStack * attacker, CStack * defender)
+	{
+		for(auto * stack : {attacker, defender})
+			for(const auto type : {BonusType::NO_LUCK, BonusType::NO_MORALE})
+				grant(stack, type);
+	}
+
+	std::pair<CStack *, CStack *> deployVolley(Shooter shooter, Mark mark, int attackers, int defenders)
+	{
+		auto * attacker = addStack(BattleSide::ATTACKER, creatureByName(shooter == Shooter::SINGLE ? "core:archer" : "core:marksman"),
+			BattleHex(2, 5), attackers);
+		auto * defender = addStack(BattleSide::DEFENDER, creatureByName(mark == Mark::DOOMED ? "core:pikeman" : "core:archer"),
+			BattleHex(10, 5), mark == Mark::DOOMED ? 2 : defenders);
+		calm(attacker, defender);
+		if(shooter == Shooter::LAST_SHOT)
+			spend(attacker, [](battle::CUnitState & state) { state.shots.use(state.shots.available() - 1); });
+		if(mark == Mark::SHOOTS_BACK || mark == Mark::SHOOTS_FIRST)
+			grant(defender, BonusType::RANGED_RETALIATION);
+		if(mark == Mark::SHOOTS_FIRST)
+			grant(defender, BonusType::FIRST_STRIKE, 0, BonusCustomSubtype::damageTypeRanged);
+		return {attacker, defender};
+	}
+
+	bool shoot(const CStack * shooter, const CStack * target)
+	{
+		battle()->activeStack = shooter->unitId();
+		return gameHandler->battles->makePlayerBattleAction(BattleID(0),
+			battle()->sideToPlayer(shooter->unitSide()), BattleAction::makeShotAttack(shooter, target));
 	}
 
 	void remove(const CStack * attacker, const CStack * defender)
@@ -112,10 +147,24 @@ protected:
 	/// Forecast, AI midpoint and the server's own resolution of one attack.
 	void check(Striker striker, Target target, int attackers, int defenders, int seedValue)
 	{
-		namespace engagement = battle::engagement;
 		auto [attacker, defender] = deploy(striker, target, attackers, defenders);
 		ASSERT_TRUE(attacker && defender);
-		const auto description = engagement::meleeEngagement(*battle(), *attacker, *defender, {attacker->getPosition()});
+		verify(battle::engagement::meleeEngagement(*battle(), *attacker, *defender, {attacker->getPosition()}),
+			attacker, defender, seedValue, [&] { return attack(attacker, defender->getPosition()); });
+	}
+
+	void checkVolley(Shooter shooter, Mark mark, int attackers, int defenders, int seedValue)
+	{
+		auto [attacker, defender] = deployVolley(shooter, mark, attackers, defenders);
+		ASSERT_TRUE(attacker && defender);
+		verify(battle::engagement::rangedEngagement(*battle(), *attacker, *defender), attacker, defender, seedValue,
+			[&] { return shoot(attacker, defender); });
+	}
+
+	template<typename Act>
+	void verify(const battle::engagement::Engagement & description, CStack * attacker, CStack * defender, int seedValue, Act && act)
+	{
+		namespace engagement = battle::engagement;
 		ASSERT_TRUE(description.supported()) << description.unsupported;
 		const auto shown = engagement::forecast(*battle(), description, *attacker, *defender);
 		std::vector<std::vector<StruckBlow>> corners;
@@ -129,7 +178,7 @@ protected:
 		const auto attackerCount = attacker->getCount();
 		gameHandler->randomizer->setSeed(seedValue);
 		server.attacks.clear();
-		ASSERT_TRUE(attack(attacker, defender->getPosition()));
+		ASSERT_TRUE(act());
 
 		expectWithin(defenderHealth - defender->getAvailableHealth(), shown.dealt.damage, "damage dealt");
 		expectWithin(defenderCount - defender->getCount(), shown.dealt.kills, "kills");
@@ -149,7 +198,7 @@ TEST_F(EngagementMeleeForecastTest, ForecastContainsWhatTheServerDealsAcrossTheM
 	startGame();
 	startBattle();
 	beginCombat();
-	for(const auto striker : {Striker::SINGLE, Striker::DOUBLE, Striker::NO_RETALIATION, Striker::LONG_REACH})
+	for(const auto striker : {Striker::SINGLE, Striker::DOUBLE, Striker::NO_RETALIATION, Striker::LONG_REACH, Striker::SHOOTER})
 		for(const auto target : {Target::PLAIN, Target::FIRST_STRIKE, Target::UNLIMITED, Target::RETALIATED, Target::DOOMED})
 			for(const auto [attackers, defenders] : {std::pair{10, 30}, std::pair{20, 20}, std::pair{30, 10}})
 				for(int seedValue = 1; seedValue <= 20; ++seedValue)
@@ -239,4 +288,93 @@ TEST_F(EngagementMeleeForecastTest, ShippedCreaturesReportWhyTheirAttackIsNotDes
 		std::cout << "not described: " << cause << " " << count << "\n";
 	std::cout << "described " << described << " of " << described + std::accumulate(causes.begin(), causes.end(), 0,
 		[](int sum, const auto & entry) { return sum + entry.second; }) << " ordinary creatures\n";
+}
+
+TEST_F(EngagementMeleeForecastTest, VolleyForecastContainsWhatTheServerDealsAcrossTheMatrix)
+{
+	startGame();
+	startBattle();
+	beginCombat();
+	for(const auto shooter : {Shooter::SINGLE, Shooter::DOUBLE, Shooter::LAST_SHOT})
+		for(const auto mark : {Mark::PLAIN, Mark::SHOOTS_BACK, Mark::SHOOTS_FIRST, Mark::DOOMED})
+			for(const auto [attackers, defenders] : {std::pair{10, 30}, std::pair{20, 20}, std::pair{30, 10}})
+				for(int seedValue = 1; seedValue <= 20; ++seedValue)
+				{
+					SCOPED_TRACE(testing::Message() << "shooter " << static_cast<int>(shooter) << " mark "
+						<< static_cast<int>(mark) << " " << attackers << " vs " << defenders << " seed " << seedValue);
+					ASSERT_NO_FATAL_FAILURE(checkVolley(shooter, mark, attackers, defenders, seedValue));
+				}
+}
+
+TEST_F(EngagementMeleeForecastTest, VolleyDescriptionListsTheShotsInTheServersOrder)
+{
+	namespace engagement = battle::engagement;
+	startGame();
+	startBattle();
+	beginCombat();
+	const auto roles = [&](Shooter shooter, Mark mark)
+	{
+		auto [attacker, defender] = deployVolley(shooter, mark, 20, 20);
+		std::vector<engagement::BlowRole> result;
+		for(const auto & blow : engagement::rangedEngagement(*battle(), *attacker, *defender).blows)
+			result.push_back(blow.role);
+		remove(attacker, defender);
+		return result;
+	};
+	using enum engagement::BlowRole;
+	EXPECT_EQ(roles(Shooter::SINGLE, Mark::PLAIN), (std::vector{PRIMARY}));
+	EXPECT_EQ(roles(Shooter::DOUBLE, Mark::PLAIN), (std::vector{PRIMARY, PRIMARY}));
+	EXPECT_EQ(roles(Shooter::DOUBLE, Mark::SHOOTS_BACK), (std::vector{PRIMARY, RANGED_RETALIATION, PRIMARY}));
+	EXPECT_EQ(roles(Shooter::DOUBLE, Mark::SHOOTS_FIRST), (std::vector{RANGED_RETALIATION, PRIMARY, PRIMARY}));
+}
+
+TEST_F(EngagementMeleeForecastTest, CounterfireAnswersTheFirstShotThatHurtsOnceARound)
+{
+	namespace engagement = battle::engagement;
+	startGame();
+	const int archery = SecondarySkill::decode(std::string(newHorizonsArchery::SKILL));
+	ASSERT_GE(archery, 0);
+	defenderSideHero->setSecSkillLevel(SecondarySkill(archery), MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
+	defenderSideHero->applyPerkSelection({std::string(newHorizonsArchery::SKILL), std::string(newHorizonsArchery::COUNTERFIRE)});
+	ASSERT_TRUE(defenderSideHero->hasActivePerk(std::string(newHorizonsArchery::SKILL), std::string(newHorizonsArchery::COUNTERFIRE)));
+	startBattle();
+	beginCombat();
+	for(const auto [attackers, defenders] : {std::pair{10, 30}, std::pair{20, 20}, std::pair{30, 10}})
+		for(int seedValue = 1; seedValue <= 20; ++seedValue)
+		{
+			SCOPED_TRACE(testing::Message() << attackers << " vs " << defenders << " seed " << seedValue);
+			auto [attacker, defender] = deployVolley(Shooter::DOUBLE, Mark::PLAIN, attackers, defenders);
+			std::vector<engagement::BlowRole> roles;
+			const auto description = engagement::rangedEngagement(*battle(), *attacker, *defender);
+			for(const auto & blow : engagement::walk(*battle(), description, *attacker, *defender, engagement::Roll::MID).blows)
+				roles.push_back(blow.blow.role);
+			using enum engagement::BlowRole;
+			EXPECT_EQ(roles, (std::vector{PRIMARY, COUNTERFIRE, PRIMARY}));
+			ASSERT_NO_FATAL_FAILURE(verify(description, attacker, defender, seedValue, [&] { return shoot(attacker, defender); }));
+		}
+}
+
+TEST_F(EngagementMeleeForecastTest, EachSidesViewDescribesAndForecastsTheSameVolley)
+{
+	namespace engagement = battle::engagement;
+	startGame();
+	startBattle();
+	beginCombat();
+	for(const auto mark : {Mark::PLAIN, Mark::SHOOTS_BACK, Mark::SHOOTS_FIRST})
+	{
+		auto [attacker, defender] = deployVolley(Shooter::DOUBLE, mark, 20, 20);
+		const auto full = engagement::rangedEngagement(*battle(), *attacker, *defender);
+		const auto fullForecast = engagement::forecast(*battle(), full, *attacker, *defender);
+		for(const auto player : {PlayerColor(0), PlayerColor(1)})
+		{
+			const CPlayerBattleCallback view(battle(), player);
+			const auto seen = engagement::rangedEngagement(view, *attacker, *defender);
+			EXPECT_EQ(seen.blows, full.blows);
+			EXPECT_EQ(seen.unsupported, full.unsupported);
+			const auto seenForecast = engagement::forecast(view, seen, *attacker, *defender);
+			EXPECT_EQ(seenForecast.dealt.damage.max, fullForecast.dealt.damage.max);
+			EXPECT_EQ(seenForecast.taken.damage.max, fullForecast.taken.damage.max);
+		}
+		remove(attacker, defender);
+	}
 }

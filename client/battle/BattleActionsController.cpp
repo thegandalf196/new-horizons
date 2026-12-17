@@ -2831,7 +2831,7 @@ std::string BattleActionsController::meleeAttackStatusMessage(BattleInterface & 
 		flankPrefix = "Flank +" + std::to_string(flankPercent) + "% here (included): ";
 	}
 	auto & badges = owner.actionsController->forecastBadges;
-	badges.attack = battleForecastBadges::melee({estimation.kills.min, estimation.kills.max},
+	badges.attack = battleForecastBadges::attack({estimation.kills.min, estimation.kills.max},
 		retaliation.damage.max > 0, {retaliation.kills.min, retaliation.kills.max});
 	badges.attackTarget = targetStack->unitId();
 	return flankPrefix + formatMeleeAttack(estimation, targetStack->getName())
@@ -2855,19 +2855,18 @@ std::string BattleActionsController::shotStatusMessage(const BattleHex & targetH
 	}
 
 	DamageEstimation retaliation;
-	BattleAttackInfo attackInfo(shooter, targetStack, 0, true );
-	const DamageEstimation oneShot = owner.getBattle()->battleEstimateDamage(attackInfo, &retaliation);
-	const int shots = rangedVolley::shots(*owner.getBattle(), *shooter);
-	DamageEstimation estimation = rangedVolley::total(*targetStack, oneShot, shots);
-	estimation.kills.max = std::min<int64_t>(estimation.kills.max, targetStack->getCount());
-	estimation.kills.min = std::min<int64_t>(estimation.kills.min, targetStack->getCount());
-	forecastBadges.attack = battleForecastBadges::shot({estimation.kills.min, estimation.kills.max});
+	const int shots = battle::engagement::volleyShots(*owner.getBattle(), *shooter);
+	const auto estimation = battle::engagement::estimateVolley(*owner.getBattle(), *shooter, *targetStack, &retaliation);
+	forecastBadges.attack = battleForecastBadges::attack({estimation.kills.min, estimation.kills.max},
+		retaliation.damage.max > 0, {retaliation.kills.min, retaliation.kills.max});
 	forecastBadges.attackTarget = targetStack->unitId();
 	auto result = formatRangedAttack(estimation, targetStack->getName(),
 		newHorizonsFocusMagic::active(*shooter) ? newHorizonsFocusMagic::charges(*shooter) : shooter->shots.available());
+	if(retaliation.damage.max > 0)
+		result += "\n" + formatRetaliation(retaliation, estimation.kills.max == targetStack->getCount());
 	const auto & battle = *owner.getBattle();
 	result += pointBlankPresentation::status(battle, *shooter, targetHex);
-	result += battleSpellHitPreview::volleyNote(oneShot, shots);
+	result += battleSpellHitPreview::volleyNote(battle.battleEstimateDamage(BattleAttackInfo(shooter, targetStack, 0, true)), shots);
 	if(battle.battleHasPendingRangedFollowUp(shooter))
 		result += "\nMaster Gunner follow-up: "
 			+ std::to_string(battle.battleGetRangedFollowUpDamagePercent(shooter))
@@ -2880,7 +2879,7 @@ std::string BattleActionsController::shotStatusMessage(const BattleHex & targetH
 			&& shooter->unitSlot() != SlotID::COMMANDER_SLOT_PLACEHOLDER
 			&& !newHorizonsCombatSkills::bearsMagicShot(shooter)
 			&& newHorizonsCombatSkills::paviseReductionPercent(battle.battleGetOwnerHero(targetStack)) > 0)
-			result += "\nPavise: 25% independent ranged physical reduction (included above; combined cap applies).";
+			result += "\nPavise: 15% ranged Physical Resistance (included above; the Resistance cap applies).";
 
 	}
 	return result;

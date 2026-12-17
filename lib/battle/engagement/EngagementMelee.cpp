@@ -1,18 +1,16 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
-#include "Engagement.h"
+#include "EngagementChecks.h"
 
 #include "../BattleMeleeApproachQueries.h"
 #include "../CBattleInfoCallback.h"
 #include "../CUnitState.h"
 #include "../ConsecratedArmsCombat.h"
-#include "../NewHorizonsArmorer.h"
 #include "../NewHorizonsBattlecraft.h"
 #include "../NewHorizonsBulwark.h"
 #include "../NewHorizonsCombatSkills.h"
 #include "../NewHorizonsCoordinatedMarks.h"
 #include "../NewHorizonsFrozen.h"
-#include "../NewHorizonsParalyzingGaze.h"
 #include "../../mapObjects/CGHeroInstance.h"
 
 VCMI_LIB_NAMESPACE_BEGIN
@@ -21,24 +19,18 @@ namespace battle::engagement
 {
 namespace
 {
-/// Why the server might strike this attack differently from the plain blows below;
-/// empty when nothing does.
+/// Why the server might strike this melee attack differently from its plain blows; empty when nothing does.
 std::string engagementMeleeUnsupported(const CBattleInfoCallback & battle, const Unit & attacker,
 	const Unit & defender, const BattleAttackInfo & opening)
 {
-	using newHorizonsArmorer::DefiantDenialCause;
-	if(!newHorizonsCombatSkills::isOrdinaryCreatureAttacker(&attacker))
-		return "not an ordinary creature attacker";
+	if(const auto shared = checks::sharedUnsupported(battle, attacker, defender, opening); !shared.empty())
+		return shared;
 	if(battle.battleHasPendingDreadCavalry(&attacker) || battle.battleGetDreadCavalryDamagePercent(&attacker) != 100)
 		return "Dread Cavalry";
 	if(battle.battleResolveHeroOrderTarget(&attacker, &defender, false) != &defender)
 		return "Protect redirect";
 	if(attacker.hasBonusOfType(BonusType::FEROCITY))
 		return "Ferocity";
-	if(attacker.hasBonusOfType(BonusType::SPELL_BEFORE_ATTACK))
-		return "spell before attack";
-	if(battle.battleGetRelentlessAssaultDamagePercent(&attacker, &defender) > 0)
-		return "Relentless Assault";
 	if(battle.battleCanTriggerHeroOrderBrace(&attacker, &defender, opening.chargeDistance, false, false))
 		return "Brace";
 	if(newHorizonsCombatSkills::isPhysicalCreatureAttack(&attacker, true) && battle.battleMatchOwner(&attacker, &defender, false)
@@ -52,24 +44,10 @@ std::string engagementMeleeUnsupported(const CBattleInfoCallback & battle, const
 		if(newHorizonsBulwark::preemptivePercent(newHorizonsBulwark::rank(hero), newHorizonsBulwark::hasBogAmbush(hero)) > 0)
 			return "Bulwark pre-emptive strike";
 	}
-	// Retaliation that a consuming or random call may still deny.
-	if(battle.battleCanUseDefiant(opening, DefiantDenialCause::INNATE_BLOCK)
-		|| battle.battleCanUseDefiant(opening, DefiantDenialCause::EXPERT_SHROUD))
-		return "Defiant";
 	if(consecratedArms::fearlessAdvanceChance(attacker) > 0)
 		return "Fearless Advance";
-	if(newHorizonsParalyzingGaze::canConsume(defender))
-		return "Paralyzing Gaze";
 	return {};
 }
-}
-
-int meleeBlowCount(const CBattleInfoCallback & battle, const Unit & attacker, BattleSide side)
-{
-	int blows = attacker.getTotalAttacks(false);
-	if(const auto * hero = battle.battleGetFightingHero(side))
-		blows += hero->valOfBonuses(BonusType::HERO_GRANTS_ATTACKS, BonusSubtypeID(attacker.creatureId()));
-	return blows;
 }
 
 Engagement meleeEngagement(const CBattleInfoCallback & battle, const Unit & attacker, const Unit & defender, const Leg & leg)
@@ -88,15 +66,13 @@ Engagement meleeEngagement(const CBattleInfoCallback & battle, const Unit & atta
 	const bool answerable = !attacker.isInvincible() && !longWeapon && !longReach;
 	const bool blocked = attacker.hasBonusOfType(BonusType::BLOCKS_RETALIATION);
 	const bool feathered = newHorizonsCoordinatedMarks::deniesRetaliation(battle, openingInfo);
-	static const auto firstStrikeSelector = Selector::typeSubtype(BonusType::FIRST_STRIKE, BonusCustomSubtype::damageTypeAll)
-		.Or(Selector::typeSubtype(BonusType::FIRST_STRIKE, BonusCustomSubtype::damageTypeMelee));
-	const bool firstStrike = defender.hasBonus(firstStrikeSelector) && !defender.hasBonusOfType(BonusType::NOT_ACTIVE) && !feathered;
+	const bool firstStrike = checks::strikesFirst(defender, false, feathered);
 
 	const Blow answer{.actor = defender.unitId(), .victim = attacker.unitId(), .role = BlowRole::FIRST_STRIKE,
 		.gate = BlowGate::ALSO_RETALIATION_LEFT, .victimPos = leg.from};
 	if(firstStrike && answerable && !blocked)
 		result.blows.push_back(answer);
-	const int count = std::max(1, meleeBlowCount(battle, attacker, battle.playerToSide(battle.battleGetActionController(&attacker))));
+	const int count = std::max(1, blowCount(battle, attacker, battle.playerToSide(battle.battleGetActionController(&attacker)), false));
 	for(int index = 0; index < count; ++index)
 	{
 		Blow blow = opening;

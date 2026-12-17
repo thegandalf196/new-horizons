@@ -36,6 +36,13 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
   Storm Wings in the attack forecast, as the blow itself already counted it.
 - **Evasive Flight in the forecast.** The retaliation shown against Korbac's
   flying stacks is reduced by the hexes they flew, as the real one is.
+- **Volley forecasts follow the shots.** Each shot of a volley is counted
+  against the target as the earlier shots left it, and none after the target
+  is destroyed. A stack that shoots back, through Counterfire or a ranged
+  retaliation, shows its answer and the losses badge, and the shots after it
+  are struck by what is left of your stack.
+- **Pavise shows its real value.** The shot text names the 15% ranged
+  Physical Resistance Pavise gives, not the old 25% reduction.
 
 ## 0.94.0-beta.24
 

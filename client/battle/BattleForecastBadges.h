@@ -37,21 +37,13 @@ struct AttackBadges
 	std::optional<std::string> losses;
 };
 
-/// A melee attack: the retaliation badge exists only when a retaliation deals damage.
-inline AttackBadges melee(Kills kills, bool retaliationDealsDamage, Kills losses)
+/// A melee attack or a volley: the losses badge exists only when an answer deals damage.
+inline AttackBadges attack(Kills kills, bool answerDealsDamage, Kills losses)
 {
 	AttackBadges result;
 	result.kills = text(kills);
-	if(retaliationDealsDamage)
+	if(answerDealsDamage)
 		result.losses = text(losses);
-	return result;
-}
-
-/// A shot is never answered by a retaliation here: only the kills badge.
-inline AttackBadges shot(Kills kills)
-{
-	AttackBadges result;
-	result.kills = text(kills);
 	return result;
 }
 
