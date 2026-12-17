@@ -116,7 +116,7 @@ bool academyChangedPresentation(const std::string & key, const AcademySpecialtyR
 	{
 		const auto & focus = *rules.focusMagicPermille;
 		const SpellID spell(SpellID::decode("new-horizons:focusMagic"));
-		result.name = "Focus Magic";
+		result.name = "Arcane Aim";
 		result.spell = spell;
 		result.artwork = detail::resolvedSpecialtyArtwork(key, Family::Spell, "core:haste");
 		result.summary = "Focus Magic grants " + std::to_string(focus.at(level) / 10)

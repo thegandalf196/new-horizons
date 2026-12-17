@@ -140,7 +140,7 @@ constexpr std::array<ExpectedSpecialtyArt, 164> expectedSpecialtyArt = {{
 	{"core:drakon", "DrakonGnollHarriers", ""},
 	{"core:wystan", "WystanMarshSharpshooter", ""},
 	{"core:tazar", "", "no icon was made for Holdout; TazarArmorerCore belonged to the retired specialty"},
-	{"core:alkin", "", "no icon was made for Stone Gaze; AlkinIronHide belonged to the retired specialty"},
+	{"core:alkin", "", "no icon was made for Baleful Eye; AlkinIronHide belonged to the retired specialty"},
 	{"core:korbac", "KorbacEvasiveFlight", ""},
 	{"core:gerwulf", "GerwulfFieldMaintenance", ""},
 	{"core:broghild", "BroghildWyvernsPrey", ""},

@@ -219,7 +219,7 @@ constexpr CurrentOrdinaryPolicyCase currentCases[] = {
 	{"core:sorsha", "shieldAndSwordPhysicalReductionPercent", "Sword and Shield", 40},
 	{"core:straker", "undyingHealingHP", "Undying", 100},
 	{"core:yog", "cyclopeanStunChancePercent", "Staffbreaker", 25},
-	{"core:ufretin", "runicReflectionPolicyVersion", "Runic Endurance", 1},
+	{"core:ufretin", "runicReflectionPolicyVersion", "Grudgestone", 1},
 };
 class OrdinaryCombatPolicySerializationTest : public CurrentOrdinaryOwnerFixture, public ::testing::WithParamInterface<int> {};
 TEST_P(OrdinaryCombatPolicySerializationTest, Current1157RoundtripsHeroPoolMapSettingsWorldAndLobby)

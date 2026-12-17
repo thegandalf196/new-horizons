@@ -38,7 +38,7 @@ bool fortressCombatPresentation(const std::string & key, const FortressSpecialty
 	else if(key == "core:alkin" && rules.stoneGaze)
 	{
 		const auto & row = *rules.stoneGaze;
-		result.name = "Stone Gaze";
+		result.name = "Baleful Eye";
 		result.creature = CreatureID(CreatureID::decode("core:gorgon"));
 		result.description = "Gorgons and Mighty Gorgons gain " + fortressBasisPointText(row.at(level))
 			+ " additional chance for their native Death Stare. Starts at " + fortressBasisPointText(row.base)

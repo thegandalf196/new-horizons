@@ -561,7 +561,7 @@ void expectHasteSuccessor(const CHero & hero, const newHorizonsHeroes::Specialty
 	const bool cyra = id == "core:cyra";
 	if(cyra)
 	{
-		EXPECT_EQ(metadata.name, "Focus Magic");
+		EXPECT_EQ(metadata.name, "Arcane Aim");
 		ASSERT_TRUE(metadata.spell);
 		EXPECT_EQ(metadata.spell->toSpell()->getJsonKey(), "new-horizons:focusMagic");
 	}

@@ -337,7 +337,7 @@ void refreshLevelScaledSpecialtyBonus(CGHeroInstance & hero)
 		return;
 	if(isHero(hero, "core:ufretin") || isHero(hero, "core:jabarkas") || isHero(hero, "core:vey") || rampartPassiveBundleScales(hero) || bloodScentScaling)
 	{
-		// Runic Endurance, Perfect Mount and Treantmoot are passive bundles; replace them as a whole.
+		// Grudgestone, Perfect Mount and Treantmoot are passive bundles; replace them as a whole.
 		const auto passive = passiveCreatureSpecialtyBonuses(hero);
 		hero.removeBonuses(CSelector([&passive](const Bonus * existing)
 		{

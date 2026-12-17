@@ -73,7 +73,7 @@ bool resolveInfernoSpecialtyPresentation(const CHero & hero, const JsonNode & de
 	else if(key == "core:ash" && rules.bloodfire)
 	{
 		const auto & value = *rules.bloodfire;
-		result.name = "Bloodfire";
+		result.name = "Baptism of Fire";
 		result.artwork = detail::resolvedSpecialtyArtwork(key, detail::SpecialtyArtworkFamily::Spell, "core:fireball");
 		result.spell = SpellID::FIREBALL;
 		result.description = "Friendly stacks anywhere in Ash's Fireball area take no Fireball damage and gain +"

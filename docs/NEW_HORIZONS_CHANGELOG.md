@@ -43,10 +43,12 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
   are struck by what is left of your stack.
 - **Pavise shows its real value.** The shot text names the 15% ranged
   Physical Resistance Pavise gives, not the old 25% reduction.
-- **Seven hero specialties whose names matched or echoed a perk have their
-  own names:** Sylvia's Fresh Horses, Christian's Heavy Bolts, Vokial's
-  Predator's Thirst, Alamar's Plague Warden, Jeddite's Chain of Souls,
-  Adela's Anointed Ranks and Xsi's Iron Marrow. What they do is unchanged.
+- **Eleven hero specialties whose names matched or echoed a perk, a spell or
+  a creature ability have their own names:** Sylvia's Fresh Horses,
+  Christian's Heavy Bolts, Vokial's Predator's Thirst, Alamar's Plague
+  Warden, Jeddite's Chain of Souls, Adela's Anointed Ranks, Xsi's Iron Marrow,
+  Ufretin's Grudgestone, Ash's Baptism of Fire, Alkin's Baleful Eye and Cyra's
+  Arcane Aim. What they do is unchanged.
 - **Attack forecasts include Luck.** The range of an attack or a volley, and
   of the answer to it, now reaches what a lucky strike, a Death Blow or a
   hero's double damage can add and what an unlucky strike can take away. When

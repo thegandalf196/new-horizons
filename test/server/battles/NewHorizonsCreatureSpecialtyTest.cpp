@@ -814,7 +814,7 @@ TEST_F(NewHorizonsCreatureSpecialtyTest, CurrentThorgrimAndAshPresentationUsesSe
 	const JsonNode magic(JsonPath::builtin("config/newHorizonsMagic"));
 	for(const auto & [heroId, name, artwork] : std::array{
 		std::tuple{"core:thorgrim", "Master Spellward", "newHorizons/heroSpecialties/ThorgrimMasterSpellward"},
-		std::tuple{"core:ash", "Bloodfire", "newHorizons/heroSpecialties/AshFireball"}})
+		std::tuple{"core:ash", "Baptism of Fire", "newHorizons/heroSpecialties/AshFireball"}})
 	{
 		SCOPED_TRACE(heroId);
 		const auto * hero = HeroTypeID(HeroTypeID::decode(heroId)).toHeroType();
