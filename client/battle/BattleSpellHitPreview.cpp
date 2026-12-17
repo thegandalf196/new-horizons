@@ -11,6 +11,7 @@
 #include "../../lib/spells/ISpellMechanics.h"
 #include "../../lib/spells/MirrorScales.h"
 #include "../../lib/spells/SpellHitNotes.h"
+#include "../../lib/spells/effects/Effect.h"
 
 namespace battleSpellHitPreview
 {
@@ -102,6 +103,45 @@ DamageEstimation volleyEstimate(const battle::Unit & target, const DamageEstimat
 	result.damage.max = oneShot.damage.max * shots;
 	result.kills.min = killed(result.damage.min);
 	result.kills.max = killed(result.damage.max);
+	return result;
+}
+std::vector<std::pair<uint32_t, spells::effects::SpellEffectValue>> effectsByStack(const CBattleInfoCallback & battle,
+	const CSpell & spell, const spells::Caster * caster, spells::Mode mode, const BattleHex & hex)
+{
+	std::vector<std::pair<uint32_t, spells::effects::SpellEffectValue>> result;
+	if(!caster || !hex.isValid())
+		return result;
+	// The aim CBattleInfoCallback::getSpellEffectValue gives the status bar.
+	spells::BattleCast cast(&battle, caster, mode, &spell);
+	spells::Target aim;
+	aim.emplace_back(hex);
+	if(const auto * hovered = battle.battleGetUnitByPos(hex, false))
+		aim.emplace_back(spells::Destination(hovered));
+	const auto mechanics = cast.mechanicsForTarget(aim);
+	if(!mechanics)
+		return result;
+	const auto canonical = mechanics->canonicalizeTarget(aim);
+	mechanics->forEachEffect([&](const spells::effects::Effect & effect)
+	{
+		spells::Target reached;
+		spells::effects::SpellEffectValue before;
+		for(const auto & destination : effect.transformTarget(mechanics.get(), aim, canonical))
+		{
+			reached.push_back(destination);
+			const auto total = effect.getHealthChange(mechanics.get(), reached);
+			if(destination.unitValue)
+			{
+				const auto id = destination.unitValue->unitId();
+				auto entry = std::ranges::find(result, id, &std::pair<uint32_t, spells::effects::SpellEffectValue>::first);
+				if(entry == result.end())
+					entry = result.insert(result.end(), {id, {}});
+				entry->second.hpDelta += total.hpDelta - before.hpDelta;
+				entry->second.unitsDelta += total.unitsDelta - before.unitsDelta;
+			}
+			before = total;
+		}
+		return false;
+	});
 	return result;
 }
 }

@@ -9,6 +9,7 @@
  */
 #include "StdInc.h"
 #include "BattleFieldController.h"
+#include "BattleForecastBadgesView.h"
 
 #include "BattleActionsController.h"
 #include "BattleEffectsController.h"
@@ -341,6 +342,7 @@ void BattleFieldController::renderBattlefield(Canvas & canvas)
 	renderer.execute(clippedCanvas);
 	showChainLightningPreviewNumbers(clippedCanvas);
 	showDemonicGateReservations(clippedCanvas);
+	battleForecastBadges::draw(clippedCanvas, owner, ENGINE->getCursorPosition() - renderPos.topLeft());
 
 	owner.projectilesController->render(clippedCanvas);
 }
@@ -701,27 +703,6 @@ BattleHexArray BattleFieldController::getHighlightedHexesForSpellRange()
 		}
 	}
 	return result;
-}
-
-void BattleFieldController::showChainLightningPreviewNumbers(Canvas & canvas)
-{
-	const auto & preview = owner.actionsController->getChainLightningPreview();
-	if(!preview.active)
-		return;
-
-	for(const auto & recipient : preview.recipients)
-	{
-		if(!recipient.position.isValid())
-			continue;
-
-		const auto hexRect = hexPositionLocal(recipient.position);
-		const auto text = std::to_string(recipient.hopNumber);
-		const int badgeWidth = std::max(15, static_cast<int>(text.size()) * 6 + 6);
-		const Rect badge(hexRect.x + 2, hexRect.y + hexRect.h - 15, badgeWidth, 13);
-		canvas.drawColor(badge, ColorRGBA(32, 20, 12, 245));
-		canvas.drawBorder(badge, ColorRGBA(220, 184, 105, 255));
-		canvas.drawText(badge.center(), EFonts::FONT_TINY, Colors::YELLOW, ETextAlignment::CENTER, text);
-	}
 }
 
 BattleHexArray BattleFieldController::getHighlightedHexesForMovementTarget()

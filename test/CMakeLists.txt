@@ -101,6 +101,7 @@ set(test_SRCS
 		client/ConsecratedArmsPrayerChoiceTest.cpp
 		client/CreatureDamagePresentationTest.cpp
 		client/LeadershipEfficiencyRowTest.cpp
+		client/BattleForecastBadgesTest.cpp
 		client/SpellSchoolBadgeLayoutTest.cpp
 		client/WarMachineShopRowLayoutTest.cpp
 		client/NewHorizonsLobbyDefaultsTest.cpp

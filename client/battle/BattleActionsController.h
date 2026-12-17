@@ -12,6 +12,7 @@
 #include "../../lib/battle/CBattleInfoCallback.h"
 #include "../../lib/battle/NewHorizonsPuppetMaster.h"
 #include "BattleActionPreviews.h"
+#include "BattleForecastBadges.h"
 #include "MagicArrowOverchargeWindow.h"
 #include "SelectiveDispelWindow.h"
 #include "ShadowGiftWindow.h"
@@ -110,6 +111,10 @@ class BattleActionsController
 	};
 	std::optional<ChainLightningPreviewCacheKey> chainLightningPreviewCacheKey;
 
+	/// The casualty badges of the hovered action, filled from the forecasts
+	/// that also write the status bar.
+	battleForecastBadges::State forecastBadges;
+
 	/// if true, active stack could possibly cast some target spell
 	std::vector<const CSpell *> creatureSpells;
 
@@ -203,6 +208,8 @@ class BattleActionsController
 	void invalidateSkirmisherFiringCache();
 	void updateChainLightningPreview(PossiblePlayerBattleAction action, const BattleHex & hoveredHex);
 	void invalidateChainLightningPreview();
+	/// The kills badges of a damaging spell aimed at the hex, one per stack it hurts.
+	void refreshSpellForecastBadges(PossiblePlayerBattleAction action, const BattleHex & hoveredHex);
 
 	bool isCastingPossibleHere (const CSpell * spell, const CStack *shere, const BattleHex & myNumber);
 	std::vector<PossiblePlayerBattleAction> getPossibleActionsForStack (const CStack *stack) const; //called when stack gets its turn
@@ -353,6 +360,7 @@ public:
 	void undoRealityWarpTarget();
 	/// Read-only presentation data for the currently hovered saved-v3 Chain Lightning cast.
 	const ChainLightningPreview & getChainLightningPreview() const;
+	const battleForecastBadges::State & getForecastBadges() const { return forecastBadges; }
 
 	/// True only for the saved-ruleset canonical Fire Wall selector.
 	bool fireWallPlacementModeActive() const;

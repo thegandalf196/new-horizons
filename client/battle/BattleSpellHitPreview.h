@@ -9,7 +9,7 @@ class CBattleInfoCallback;
 class CSpell;
 class CStack;
 namespace battle { class Unit; }
-namespace spells { class Caster; enum class Mode; }
+namespace spells { class Caster; enum class Mode; namespace effects { struct SpellEffectValue; } }
 VCMI_LIB_NAMESPACE_END
 
 /// What the forecast of a hero spell or a shot must say beyond the plain
@@ -33,6 +33,12 @@ std::string zeroDamageNotesAt(const CBattleInfoCallback & battle, const CSpell &
 /// The shots the shooter fires at once at this target: its ranged attacks and
 /// its hero's extra shots, limited by the shots it has left.
 int volleyShots(const CBattleInfoCallback & battle, const CStack & shooter);
+/// The forecast the status bar sums for a spell aimed at the hex, stack by
+/// stack: the change of health and of creatures of every stack its effects
+/// reach. A recipient's share is what it adds to the effect's running total,
+/// so a chain that weakens hop by hop is read in its own order.
+std::vector<std::pair<uint32_t, spells::effects::SpellEffectValue>> effectsByStack(const CBattleInfoCallback & battle,
+	const CSpell & spell, const spells::Caster * caster, spells::Mode mode, const BattleHex & hex);
 /// One shot's forecast summed over the volley, with the kills of the total damage.
 DamageEstimation volleyEstimate(const battle::Unit & target, const DamageEstimation & oneShot, int shots);
 }

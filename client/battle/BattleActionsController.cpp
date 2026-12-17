@@ -90,8 +90,6 @@ constexpr std::string_view verdantPrisonJsonKey = "new-horizons:verdantPrison";
 constexpr std::string_view hydrasVitalityJsonKey = "new-horizons:hydrasVitality";
 constexpr std::string_view stormOfDaggersJsonKey = "new-horizons:stormOfDaggers";
 constexpr std::string_view shadowGiftJsonKey = "new-horizons:shadowGift";
-constexpr std::string_view chainLightningJsonKey = "core:chainLightning";
-constexpr std::string_view masterChainLightningJsonKey = "new-horizons:masterChainLightning";
 constexpr int32_t stormOfDaggersMaximumTargets = 5;
 constexpr int32_t vengefulVinesFootprintHexCount = 3;
 
@@ -232,13 +230,6 @@ bool isLifeDrainSpell(const CSpell * spell)
 bool isShadowGiftSpell(const CSpell * spell)
 {
 	return spell && spell->getJsonKey() == shadowGiftJsonKey;
-}
-
-bool isChainLightningPreviewSpell(const CSpell * spell)
-{
-	return spell && (spell->getJsonKey() == chainLightningJsonKey
-		|| spell->getJsonKey() == masterChainLightningJsonKey
-		|| spell->getJsonKey() == newHorizonsNaturesWrath::SPELL_KEY);
 }
 
 bool isCanonicalLandMine(const CBattleInfoCallback & battle, const CSpell * spell)
@@ -2785,217 +2776,6 @@ BattleHexArray BattleActionsController::getTeleportDestinationHexes(const CSpell
 	return result;
 }
 
-const ChainLightningPreview & BattleActionsController::getChainLightningPreview() const
-{
-	return chainLightningPreview;
-}
-
-void BattleActionsController::invalidateChainLightningPreview()
-{
-	chainLightningPreview = {};
-	chainLightningPreviewCacheKey.reset();
-}
-
-void BattleActionsController::updateChainLightningPreview(PossiblePlayerBattleAction action, const BattleHex & hoveredHex)
-{
-	if(action.get() != PossiblePlayerBattleAction::AIMED_SPELL_CREATURE || !hoveredHex.isValid())
-	{
-		invalidateChainLightningPreview();
-		return;
-	}
-
-	const auto battle = owner.getBattle();
-	const auto * battleState = battle ? battle->getBattle() : nullptr;
-	const auto * spell = action.spell().toSpell();
-	if(!battle || !battleState || !spell || !isChainLightningPreviewSpell(spell))
-	{
-		invalidateChainLightningPreview();
-		return;
-	}
-
-	const auto & savedRules = battleState->getMagicRules();
-	if(!newHorizonsMagic::rulesActive(savedRules)
-		|| savedRules["rulesetVersion"].Integer() != newHorizonsMagic::SCHOOL_RANK_POWER_COEFFICIENT_RULESET_VERSION
-		|| !newHorizonsMagic::spellAllowedBySavedRoster(savedRules, action.spell()))
-	{
-		invalidateChainLightningPreview();
-		return;
-	}
-
-	const auto mode = getCurrentCastMode();
-	const auto * caster = getCurrentSpellcaster();
-	const auto * heroCaster = mode == spells::Mode::HERO ? owner.currentHero() : nullptr;
-	const CStack * creatureCaster = mode == spells::Mode::CREATURE_ACTIVE
-		? (monsterCaster ? monsterCaster : owner.stacksController->getActiveStack()) : nullptr;
-	if(!caster || (mode == spells::Mode::HERO && !heroCaster)
-		|| (mode == spells::Mode::CREATURE_ACTIVE && !creatureCaster))
-	{
-		invalidateChainLightningPreview();
-		return;
-	}
-
-	const auto * targetUnit = battle->battleGetUnitByPos(hoveredHex, false);
-	if(!targetUnit)
-	{
-		invalidateChainLightningPreview();
-		return;
-	}
-
-	ChainLightningPreviewCacheKey cacheKey;
-	cacheKey.aimedHex = hoveredHex;
-	cacheKey.spell = action.spell();
-	cacheKey.session = castingSession;
-	cacheKey.casterUnitId = creatureCaster ? creatureCaster->unitId() : 0;
-	cacheKey.casterHeroId = heroCaster ? heroCaster->id : ObjectInstanceID::NONE;
-	cacheKey.side = heroCaster ? battle->battleGetMySide() : creatureCaster->unitSide();
-	cacheKey.round = battleState->getRound();
-	cacheKey.mode = static_cast<int32_t>(mode);
-	if(heroSpellToCast)
-	{
-		cacheKey.spellOvercharge = heroSpellToCast->spellOvercharge;
-		cacheKey.spellSelectiveDispel = heroSpellToCast->spellSelectiveDispel;
-		cacheKey.spellCureAffliction = heroSpellToCast->spellCureAffliction;
-		cacheKey.spellCurePhysicalAffliction = heroSpellToCast->spellCurePhysicalAffliction;
-		cacheKey.spellMassSlow = heroSpellToCast->spellMassSlow;
-		cacheKey.spellShadowGiftSacrificePercent = heroSpellToCast->spellShadowGiftSacrificePercent;
-	}
-
-	if(chainLightningPreview.active && chainLightningPreviewCacheKey
-		&& *chainLightningPreviewCacheKey == cacheKey)
-		return;
-
-	spells::Target aim;
-	aim.emplace_back(hoveredHex);
-	aim.emplace_back(targetUnit);
-
-	spells::BattleCast cast(battle.get(), caster, mode, spell);
-	if(heroSpellToCast && mode == spells::Mode::HERO)
-	{
-		cast.setOvercharge(heroSpellToCast->spellOvercharge);
-		cast.setSelectiveDispel(heroSpellToCast->spellSelectiveDispel);
-		cast.setCureAffliction(heroSpellToCast->spellCureAffliction);
-		cast.setCurePhysicalAffliction(heroSpellToCast->spellCurePhysicalAffliction);
-		cast.setMassSlow(heroSpellToCast->spellMassSlow);
-		cast.setShadowGiftSacrificePercent(heroSpellToCast->spellShadowGiftSacrificePercent);
-	}
-
-	auto mechanics = spell->battleMechanics(&cast);
-	if(!mechanics)
-	{
-		invalidateChainLightningPreview();
-		return;
-	}
-
-	const auto canonicalTarget = mechanics->canonicalizeTarget(aim);
-	ChainLightningPreview preview;
-	preview.aimedHex = hoveredHex;
-	preview.spell = action.spell();
-	preview.castingSession = castingSession;
-	preview.assumesNoResistance = true;
-	bool foundDirectDamage = false;
-	const bool naturesWrath = newHorizonsNaturesWrath::enabled(*mechanics);
-	if(naturesWrath)
-	{
-		const auto recipients = newHorizonsNaturesWrath::route(*mechanics, targetUnit);
-		for(size_t index = 0; index < recipients.size(); ++index)
-		{
-			const auto * unit = recipients[index].unitValue;
-			ChainLightningRecipientPreview recipient;
-			recipient.hopNumber = static_cast<int32_t>(index + 1);
-			recipient.unitId = unit->unitId();
-			recipient.position = unit->getPosition();
-			recipient.occupiedHex = unit->doubleWide() ? unit->occupiedHex() : BattleHex::INVALID;
-			recipient.friendly = mechanics->ownerMatches(unit, true);
-			if(recipient.friendly)
-			{
-				if(mechanics->isReceptive(unit) && !unit->isInvincible())
-				{
-					const auto projected = unit->acquireState();
-					auto healing = mechanics->applySpellBonus(
-						newHorizonsNaturesWrath::hopPower(*mechanics, static_cast<int32_t>(index)), unit);
-					projected->heal(healing, EHealLevel::HEAL, EHealPower::PERMANENT);
-					recipient.projectedHealing = std::max<int64_t>(0,
-						projected->getAvailableHealth() - unit->getAvailableHealth());
-				}
-			}
-			else
-			{
-				recipient.projectedDamage = std::min(unit->getAvailableHealth(),
-					newHorizonsNaturesWrath::damage(*mechanics, unit, static_cast<int32_t>(index)));
-				const auto remaining = unit->getAvailableHealth() - recipient.projectedDamage;
-				recipient.estimatedKills = unit->getCount()
-					- (remaining + unit->getMaxHealth() - 1) / unit->getMaxHealth();
-			}
-			preview.recipients.push_back(std::move(recipient));
-		}
-		foundDirectDamage = true;
-	}
-	else mechanics->forEachEffect([&](const spells::effects::Effect & effect)
-	{
-		if(effect.name != "directDamage" || effect.indirect)
-			return false;
-
-		foundDirectDamage = true;
-		const auto effectTarget = effect.transformTarget(mechanics.get(), aim, canonicalTarget);
-		spells::Target prefix;
-		prefix.reserve(effectTarget.size());
-		int64_t previousCumulativeDamage = 0;
-		int64_t previousCumulativeKills = 0;
-		for(size_t index = 0; index < effectTarget.size(); ++index)
-		{
-			const auto & destination = effectTarget[index];
-			prefix.push_back(destination);
-			const auto value = effect.getHealthChange(mechanics.get(), prefix);
-			const int64_t cumulativeDamage = std::max<int64_t>(0, -value.hpDelta);
-			const int64_t cumulativeKills = std::max<int64_t>(0, -value.unitsDelta);
-			if(destination.unitValue && destination.unitValue->alive())
-			{
-				ChainLightningRecipientPreview recipient;
-				recipient.hopNumber = static_cast<int32_t>(index + 1);
-				recipient.unitId = destination.unitValue->unitId();
-				recipient.position = destination.unitValue->getPosition();
-				recipient.occupiedHex = destination.unitValue->doubleWide()
-					? destination.unitValue->occupiedHex() : BattleHex::INVALID;
-				recipient.cumulativeDamage = cumulativeDamage;
-				recipient.projectedDamage = std::max<int64_t>(0, cumulativeDamage - previousCumulativeDamage);
-				recipient.estimatedKills = std::max<int64_t>(0, cumulativeKills - previousCumulativeKills);
-				preview.recipients.push_back(std::move(recipient));
-			}
-			previousCumulativeDamage = cumulativeDamage;
-			previousCumulativeKills = cumulativeKills;
-		}
-		return true;
-	});
-
-	if(!foundDirectDamage || preview.recipients.empty())
-	{
-		invalidateChainLightningPreview();
-		return;
-	}
-
-	const auto headerTemplate = LIBRARY->generaltexth->translate(
-		naturesWrath ? "new-horizons.combat.naturesWrath.previewHeader"
-			: "new-horizons.combat.chainLightning.previewHeader");
-	preview.consoleText = replacePlaceholders(headerTemplate,
-		{{"%SPELL", spell->getNameTranslated()}});
-	preview.consoleText += "\n";
-	for(size_t index = 0; index < preview.recipients.size(); ++index)
-	{
-		if(index > 0)
-			preview.consoleText += " ";
-		const auto & recipient = preview.recipients[index];
-		preview.consoleText += std::to_string(recipient.hopNumber) + ":";
-		if(naturesWrath && recipient.friendly)
-			preview.consoleText += "+" + std::to_string(recipient.projectedHealing) + "HP";
-		else
-			preview.consoleText += std::to_string(recipient.projectedDamage) + "/"
-				+ std::to_string(recipient.estimatedKills);
-	}
-	preview.active = true;
-	chainLightningPreview = std::move(preview);
-	chainLightningPreviewCacheKey = cacheKey;
-}
-
 const CStack * BattleActionsController::getStackForHex(const BattleHex & hoveredHex)
 {
 	const CStack * shere = owner.getBattle()->battleGetStackByPos(hoveredHex, true);
@@ -3050,6 +2830,10 @@ std::string BattleActionsController::meleeAttackStatusMessage(BattleInterface & 
 		const int flankPercent = owner.getBattle()->battleHeroOrderFlankMeleeDamagePercent(attackInfo);
 		flankPrefix = "Flank +" + std::to_string(flankPercent) + "% here (included): ";
 	}
+	auto & badges = owner.actionsController->forecastBadges;
+	badges.attack = battleForecastBadges::melee({estimation.kills.min, estimation.kills.max},
+		retaliation.damage.max > 0, {retaliation.kills.min, retaliation.kills.max});
+	badges.attackTarget = targetStack->unitId();
 	return flankPrefix + formatMeleeAttack(estimation, targetStack->getName())
 		+ "\n" + formatRetaliation(retaliation, enemyMayBeKilled)
 		+ creatureContinuationUI::attackPreview(creatureContinuationUI::read(*owner.getBattle(), attacker), &GAME->translator())
@@ -3078,6 +2862,8 @@ std::string BattleActionsController::shotStatusMessage(const BattleHex & targetH
 		battleSpellHitPreview::volleyShots(*owner.getBattle(), *shooter));
 	estimation.kills.max = std::min<int64_t>(estimation.kills.max, targetStack->getCount());
 	estimation.kills.min = std::min<int64_t>(estimation.kills.min, targetStack->getCount());
+	forecastBadges.attack = battleForecastBadges::shot({estimation.kills.min, estimation.kills.max});
+	forecastBadges.attackTarget = targetStack->unitId();
 	auto result = formatRangedAttack(estimation, targetStack->getName(),
 		newHorizonsFocusMagic::active(*shooter) ? newHorizonsFocusMagic::charges(*shooter) : shooter->shots.available());
 	const auto & battle = *owner.getBattle();
@@ -3367,6 +3153,10 @@ PossiblePlayerBattleAction BattleActionsController::selectAction(const BattleHex
 
 void BattleActionsController::onHexHovered(const BattleHex & hoveredHex)
 {
+	const auto * badgeActor = owner.stacksController->getActiveStack();
+	forecastBadges = {};
+	forecastBadges.hex = hoveredHex.toInt();
+	forecastBadges.actor = badgeActor ? badgeActor->unitId() : UINT32_MAX;
 	if(realityWarpTargetSelectionModeActive())
 	{
 		if(!realityWarpSelectionContextIsCurrent())
@@ -3513,6 +3303,7 @@ void BattleActionsController::onHexHovered(const BattleHex & hoveredHex)
 		updateChainLightningPreview(action, hoveredHex);
 		newConsoleMsg = actionGetStatusMessage(action, hoveredHex);
 		newConsoleMsg += spellTargetManaStatus(action, hoveredHex);
+		refreshSpellForecastBadges(action, hoveredHex);
 	}
 	else
 	{
@@ -3541,6 +3332,7 @@ void BattleActionsController::onHexHovered(const BattleHex & hoveredHex)
 
 void BattleActionsController::onHoverEnded()
 {
+	forecastBadges = {};
 	invalidateChainLightningPreview();
 	if(repeatedPlacementModeActive())
 	{

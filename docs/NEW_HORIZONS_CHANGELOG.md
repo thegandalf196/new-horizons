@@ -21,6 +21,11 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
   aims a single-target spell at a Faerie Dragon whose scales would turn it
   onto its own stack, and it weighs hostile effects by how much of them Magic
   Resistance lets through.
+- **Casualty badges on the battlefield.** Hovering an attack shows how many
+  of the target would perish beside the cursor and, below it, how many of
+  the attackers the retaliation would cost. Aiming a damaging spell puts the
+  same count above every stack it would hit, your own included. The numbers
+  are the ones the status bar prints.
 
 ## 0.94.0-beta.24
 

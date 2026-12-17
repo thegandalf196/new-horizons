@@ -143,8 +143,12 @@ class BattleStacksController
 	void queueInjuryAnimation(const StackAttackedInfo & attackedInfo);
 	void stageAddedStackAppearance(const CStack * stack, bool instant);
 
+	Point stackAmountBoxPosition(const CStack * stack) const;
+
 public:
 	BattleStacksController(BattleInterface & owner);
+	/// Where the stack's count box is drawn on the battlefield, in its own coordinates.
+	Rect stackAmountBoxArea(const CStack * stack);
 
 	bool shouldRotate(const CStack * stack, const BattleHex & oldPos, const BattleHex & nextHex) const;
 	bool facingRight(const CStack * stack) const;

@@ -18,6 +18,7 @@
 #include "../../lib/battle/NewHorizonsStaffbreaker.h"
 #include "../../lib/entities/artifact/CArtifact.h"
 #include "../../lib/entities/artifact/CArtifactInstance.h"
+#include "../../lib/gameState/InfoAboutArmy.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
 
 namespace

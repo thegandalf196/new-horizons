@@ -2,6 +2,7 @@
 #include "StdInc.h"
 #include "ElementalTidePresentation.h"
 #include "../GameEngine.h"
+#include "../../lib/Point.h"
 #include "render/IImage.h"
 #include "render/IRenderHandler.h"
 #include "../../lib/battle/CBattleInfoCallback.h"
