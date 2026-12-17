@@ -289,7 +289,7 @@ class BattleActionProcessor : boost::noncopyable
 	};
 	CastleCastContext prepareCastleSpecialtyCast(const CBattleInfoCallback & battle, const CSpell & spell,
 		const battle::Target & target) const;
-	/// Benediction of Arms marker, Frost Mantle and Sermon after an accepted hero cast.
+	/// Anointed Ranks marker, Frost Mantle and Sermon after an accepted hero cast.
 	void completeCastleSpecialtyCast(const CBattleInfoCallback & battle, const BattleAction & ba,
 		const CGHeroInstance & hero, const CSpell & spell, const CastleCastContext & context);
 	/// Adela's next Order also grants its chosen prayer(s) to her Blessed stack, then clears the mark.

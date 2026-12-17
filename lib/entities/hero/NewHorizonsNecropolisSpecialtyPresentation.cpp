@@ -66,7 +66,7 @@ bool necropolisCombatPresentation(const std::string & key, const NecropolisComba
 	else if(key == "core:xsi" && rules.unyieldingBones)
 	{
 		const auto & row = *rules.unyieldingBones;
-		result.name = "Unyielding Bones";
+		result.name = "Iron Marrow";
 		result.description = "Xsi's army gains +" + necropolisPermilleText(row.at(level))
 			+ " Melee and Ranged Resistance, adding to Armorer. Starts at " + necropolisPermilleText(row.base)
 			+ " at hero level 1, plus " + necropolisPermilleText(row.perLevel) + " per further level, up to "
@@ -89,7 +89,7 @@ bool necropolisRetainedPresentation(const CHero & hero, const JsonNode & develop
 		const auto & row = rows["bloodScent"];
 		const int cap = static_cast<int>(std::min<int64_t>(row["maximumCapPermille"].Integer(),
 			row["baseCapPermille"].Integer() + (level - 1) * row["capPermillePerLevel"].Integer()));
-		result.name = "Blood Scent";
+		result.name = "Predator's Thirst";
 		result.creature = CreatureID(CreatureID::decode("core:vampire"));
 		result.artwork = detail::ordinaryCreatureSpecialtyArtwork(key);
 		result.description = "Vampires and Vampire Lords gain primary melee damage equal to a living target's "

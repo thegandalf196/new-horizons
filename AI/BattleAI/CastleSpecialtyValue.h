@@ -16,7 +16,7 @@ namespace spells { class Mechanics; }
 
 /// Battle AI riders for the revised Castle specialties that a spell candidate's
 /// own forecast cannot see: Loynis's Sermon prayer on his Light spells, Adela's
-/// Benediction of Arms on her Bless target and Adelaide's Frost Mantle on a
+/// Anointed Ranks on her Bless target and Adelaide's Frost Mantle on a
 /// stack-centred Frost Ring. Heuristic exposure terms only; no search.
 namespace castleSpecialtyAI
 {

@@ -54,7 +54,7 @@ DLL_LINKAGE bool validEnemyTargetSet(
 /// Ordinary casts allow three total targets; captured specialties may raise the
 /// limit through maximumTargets, shared by UI, native effects and forecasts.
 /// The fixed 20% is unscaled; the raw Spell Power term uses the saved School ×
-/// Spellcraft coefficient. Soul Binder's 15 percentage points are added after
+/// Spellcraft coefficient. Chain of Souls' 15 percentage points are added after
 /// the ordinary 40% cap.
 DLL_LINKAGE int32_t echoPercentBasisPoints(int32_t rawSpellPower,
 	int32_t spellPowerCoefficientBasisPoints, bool soulBinderActive);

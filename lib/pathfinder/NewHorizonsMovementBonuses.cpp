@@ -284,7 +284,7 @@ DailyMovementLimits dailyMovementLimits(const CGHeroInstance & hero,
 	auto landModifiers = getNewHorizonsMovementModifiers(landBonuses, daySelector, &hero);
 	const auto waterBonuses = newHorizonsWaterBonuses(landBonuses, seaBonuses);
 	auto waterModifiers = getNewHorizonsMovementModifiers(waterBonuses, daySelector, &hero);
-	// Sylvia's Forced March raises her whole daily maximum on the first day of each week.
+	// Sylvia's Fresh Horses raises her whole daily maximum on the first day of each week.
 	if(const int forcedMarch = newHorizonsHeroes::forcedMarchMovementPercent(hero, turn))
 	{
 		landModifiers.percentageToAll = saturatingAdd(landModifiers.percentageToAll, forcedMarch);

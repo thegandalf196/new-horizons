@@ -121,7 +121,7 @@ bool dungeonSpellPresentation(const std::string & key, const DungeonSpecialtyRul
 	if(key == "core:alamar" && rules.plaguebearer)
 	{
 		const auto & row = *rules.plaguebearer;
-		result.name = "Plaguebearer";
+		result.name = "Plague Warden";
 		result.spell = SpellID(SpellID::decode("new-horizons:plague"));
 		result.description = "Alamar's Plague never spreads to his own stacks and deals "
 			+ std::to_string(std::min(row.maximumDamagePercent, level * row.damagePercentPerLevel))
@@ -131,7 +131,7 @@ bool dungeonSpellPresentation(const std::string & key, const DungeonSpecialtyRul
 	else if(key == "core:jeddite" && rules.soulBinder)
 	{
 		const auto & row = *rules.soulBinder;
-		result.name = "Soul Binder";
+		result.name = "Chain of Souls";
 		result.spell = SpellID(SpellID::decode("new-horizons:soulChain"));
 		result.description = "Soul Chain links " + std::to_string(level / row.levelsPerVictim)
 			+ " additional secondary victims, gaining 1 per " + std::to_string(row.levelsPerVictim)

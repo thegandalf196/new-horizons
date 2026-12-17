@@ -54,7 +54,7 @@ std::optional<Bonus> benedictionMarker(const CGHeroInstance * hero)
 	Bonus marker(BonusDuration::ONE_BATTLE, BonusType::NONE, BonusSource::HERO_SPECIAL, 0,
 		BonusSourceID(hero->getHeroTypeID()));
 	marker.stacking = BENEDICTION_STACKING;
-	marker.description.appendRawString("Benediction of Arms");
+	marker.description.appendRawString("Anointed Ranks");
 	return marker;
 }
 

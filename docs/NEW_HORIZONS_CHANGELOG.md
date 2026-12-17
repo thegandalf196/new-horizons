@@ -43,6 +43,10 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
   are struck by what is left of your stack.
 - **Pavise shows its real value.** The shot text names the 15% ranged
   Physical Resistance Pavise gives, not the old 25% reduction.
+- **Seven hero specialties whose names matched or echoed a perk have their
+  own names:** Sylvia's Fresh Horses, Christian's Heavy Bolts, Vokial's
+  Predator's Thirst, Alamar's Plague Warden, Jeddite's Chain of Souls,
+  Adela's Anointed Ranks and Xsi's Iron Marrow. What they do is unchanged.
 
 ## 0.94.0-beta.24
 

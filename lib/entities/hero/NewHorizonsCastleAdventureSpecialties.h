@@ -46,7 +46,7 @@ DLL_LINKAGE std::optional<CastleAdventureSpecialties> castleAdventureSpecialties
 
 /// Extra Movement percent Sylvia receives on the day `turn` days after today.
 DLL_LINKAGE int forcedMarchMovementPercent(const CGHeroInstance & hero, int turn);
-/// The Morale penalty to grant when Sylvia's weekly Forced March starts, or nothing
+/// The Morale penalty to grant when Sylvia's weekly Fresh Horses starts, or nothing
 /// when it does not apply or one is already pending (penalties never stack).
 DLL_LINKAGE std::optional<Bonus> forcedMarchMoralePenalty(const CGHeroInstance & hero);
 DLL_LINKAGE bool isForcedMarchMoralePenalty(const Bonus & bonus);

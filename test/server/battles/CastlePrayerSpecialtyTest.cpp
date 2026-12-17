@@ -8,7 +8,7 @@ namespace
 using namespace consecratedArms;
 constexpr auto ATTACKER = BattleSide::ATTACKER;
 
-/// Adela's Benediction of Arms and Loynis's Sermon grant chosen prayers.
+/// Adela's Anointed Ranks and Loynis's Sermon grant chosen prayers.
 class CastlePrayerSpecialtyTest : public CastleSpecialtyTest
 {
 };

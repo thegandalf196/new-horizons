@@ -66,8 +66,8 @@ void validateCastleAdventureSpecialties(const JsonNode & revisedRow)
 	{
 		const auto & row = revisedRow["forcedMarch"];
 		detail::fields(row, {"movementPercent", "movementPercentPerLevel", "maximumMovementPercent", "moralePenalty"});
-		detail::requireScaledRow(row, "movementPercent", "movementPercentPerLevel", "maximumMovementPercent", 500, "Forced March Movement");
-		detail::require(detail::integer(row["moralePenalty"], 0, 3), "Forced March Morale penalty");
+		detail::requireScaledRow(row, "movementPercent", "movementPercentPerLevel", "maximumMovementPercent", 500, "Fresh Horses Movement");
+		detail::require(detail::integer(row["moralePenalty"], 0, 3), "Fresh Horses Morale penalty");
 	}
 	if(revisedRow.Struct().contains("wellConnected"))
 	{
@@ -138,7 +138,7 @@ std::optional<Bonus> forcedMarchMoralePenalty(const CGHeroInstance & hero)
 	Bonus penalty(BonusDuration::ONE_BATTLE, BonusType::MORALE, BonusSource::HERO_SPECIAL,
 		-rules->forcedMarchMoralePenalty, BonusSourceID(hero.getHeroTypeID()));
 	penalty.stacking = FORCED_MARCH_STACKING;
-	penalty.description.appendRawString("Forced March");
+	penalty.description.appendRawString("Fresh Horses");
 	return penalty;
 }
 
@@ -190,7 +190,7 @@ bool resolveCastleAdventurePresentation(const CHero & hero, const JsonNode & dev
 	if(key == SYLVIA && rules->forcedMarchMovementPercent)
 	{
 		const auto & value = *rules->forcedMarchMovementPercent;
-		result.name = "Forced March";
+		result.name = "Fresh Horses";
 		result.skill = SecondarySkill(SecondarySkill::LOGISTICS);
 		result.artwork = detail::resolvedSpecialtyArtwork(key, detail::SpecialtyArtworkFamily::Skill, "core:logistics");
 		result.summary = "On the first day of each week her Movement is " + std::to_string(current(value))

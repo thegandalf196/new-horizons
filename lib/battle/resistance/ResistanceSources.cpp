@@ -35,7 +35,7 @@ constexpr std::array<PhysicalSourceRow, static_cast<size_t>(PhysicalSource::COUN
 	{PhysicalSource::STONEBOUND, "elementalRebirth.stonebound", "Stonebound", RESISTANCE_ROLE_GIVES, true, true, false},
 	{PhysicalSource::BEDROCK, "elementalRebirth.bedrock", "Bedrock", RESISTANCE_ROLE_GIVES, true, true, false},
 	{PhysicalSource::HEAVENLY_GALE, "spell.heavenlyGale", "Heavenly Gale", RESISTANCE_ROLE_GIVES, false, true, false},
-	{PhysicalSource::UNYIELDING_BONES, "xsi.unyieldingBones", "Unyielding Bones", RESISTANCE_ROLE_GIVES, true, true, false},
+	{PhysicalSource::UNYIELDING_BONES, "xsi.unyieldingBones", "Iron Marrow", RESISTANCE_ROLE_GIVES, true, true, false},
 	{PhysicalSource::USE_THE_GROUND, "mephala.useTheGround", "Use the Ground", RESISTANCE_ROLE_GIVES, true, true, false},
 	{PhysicalSource::GRAVEPLATE, "necromancy.graveplate", "Graveplate", RESISTANCE_ROLE_GIVES, true, true, false},
 	{PhysicalSource::STONE_SENTINEL, "piquedram.stoneSentinel", "Stone Sentinel", RESISTANCE_ROLE_GIVES, false, true, true},

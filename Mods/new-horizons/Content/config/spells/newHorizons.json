@@ -2627,7 +2627,7 @@
 		"levels" : {
 			"none" : {
 				"range" : "0",
-				"description" : "Select one primary enemy stack and up to two distinct secondary enemy stacks. For 2 rounds, whenever a secondary suffers damage, the primary suffers Shadow damage equal to min(40%, 20% + 0.10% x raw Spell Power), with the Spell Power term scaled by saved Shadow School and Spellcraft coefficients. Soul Binder adds 15 percentage points after the 40% cap. At unmodified raw Spell Power 100, each secondary hit echoes 30% of its actual damage. Soul Chain damage cannot trigger Soul Chain.",
+				"description" : "Select one primary enemy stack and up to two distinct secondary enemy stacks. For 2 rounds, whenever a secondary suffers damage, the primary suffers Shadow damage equal to min(40%, 20% + 0.10% x raw Spell Power), with the Spell Power term scaled by saved Shadow School and Spellcraft coefficients. Chain of Souls adds 15 percentage points after the 40% cap. At unmodified raw Spell Power 100, each secondary hit echoes 30% of its actual damage. Soul Chain damage cannot trigger Soul Chain.",
 				"cost" : 12,
 				"power" : 0,
 				"battleEffects" : {
@@ -2637,7 +2637,7 @@
 			},
 			"basic" : {
 				"range" : "0",
-				"description" : "Select one primary enemy stack and up to two distinct secondary enemy stacks. For 2 rounds, whenever a secondary suffers damage, the primary suffers Shadow damage equal to min(40%, 20% + 0.10% x raw Spell Power), with the Spell Power term scaled by saved Shadow School and Spellcraft coefficients. Soul Binder adds 15 percentage points after the 40% cap. At unmodified raw Spell Power 100, each secondary hit echoes 30% of its actual damage. Soul Chain damage cannot trigger Soul Chain.",
+				"description" : "Select one primary enemy stack and up to two distinct secondary enemy stacks. For 2 rounds, whenever a secondary suffers damage, the primary suffers Shadow damage equal to min(40%, 20% + 0.10% x raw Spell Power), with the Spell Power term scaled by saved Shadow School and Spellcraft coefficients. Chain of Souls adds 15 percentage points after the 40% cap. At unmodified raw Spell Power 100, each secondary hit echoes 30% of its actual damage. Soul Chain damage cannot trigger Soul Chain.",
 				"cost" : 12,
 				"power" : 0,
 				"battleEffects" : {
@@ -2647,7 +2647,7 @@
 			},
 			"advanced" : {
 				"range" : "0",
-				"description" : "Select one primary enemy stack and up to two distinct secondary enemy stacks. For 2 rounds, whenever a secondary suffers damage, the primary suffers Shadow damage equal to min(40%, 20% + 0.10% x raw Spell Power), with the Spell Power term scaled by saved Shadow School and Spellcraft coefficients. Soul Binder adds 15 percentage points after the 40% cap. At unmodified raw Spell Power 100, each secondary hit echoes 30% of its actual damage. Soul Chain damage cannot trigger Soul Chain.",
+				"description" : "Select one primary enemy stack and up to two distinct secondary enemy stacks. For 2 rounds, whenever a secondary suffers damage, the primary suffers Shadow damage equal to min(40%, 20% + 0.10% x raw Spell Power), with the Spell Power term scaled by saved Shadow School and Spellcraft coefficients. Chain of Souls adds 15 percentage points after the 40% cap. At unmodified raw Spell Power 100, each secondary hit echoes 30% of its actual damage. Soul Chain damage cannot trigger Soul Chain.",
 				"cost" : 12,
 				"power" : 0,
 				"battleEffects" : {
@@ -2657,7 +2657,7 @@
 			},
 			"expert" : {
 				"range" : "0",
-				"description" : "Select one primary enemy stack and up to two distinct secondary enemy stacks. For 2 rounds, whenever a secondary suffers damage, the primary suffers Shadow damage equal to min(40%, 20% + 0.10% x raw Spell Power), with the Spell Power term scaled by saved Shadow School and Spellcraft coefficients. Soul Binder adds 15 percentage points after the 40% cap. At unmodified raw Spell Power 100, each secondary hit echoes 30% of its actual damage. Soul Chain damage cannot trigger Soul Chain.",
+				"description" : "Select one primary enemy stack and up to two distinct secondary enemy stacks. For 2 rounds, whenever a secondary suffers damage, the primary suffers Shadow damage equal to min(40%, 20% + 0.10% x raw Spell Power), with the Spell Power term scaled by saved Shadow School and Spellcraft coefficients. Chain of Souls adds 15 percentage points after the 40% cap. At unmodified raw Spell Power 100, each secondary hit echoes 30% of its actual damage. Soul Chain damage cannot trigger Soul Chain.",
 				"cost" : 12,
 				"power" : 0,
 				"battleEffects" : {

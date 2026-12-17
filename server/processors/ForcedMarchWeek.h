@@ -5,7 +5,7 @@ class CGameHandler;
 
 namespace newHorizonsForcedMarch
 {
-/// At the start of each week, give every owned hero with Sylvia's Forced March
+/// At the start of each week, give every owned hero with Sylvia's Fresh Horses
 /// specialty its pending next-combat Morale penalty (never stacked).
 void grantWeeklyMoralePenalties(CGameHandler & handler);
 }

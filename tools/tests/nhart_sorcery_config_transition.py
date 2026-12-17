@@ -118,6 +118,14 @@ def restore_resistance_texts(config):
             levels[rank]['description'] = historical
 
 
+def restore_specialty_names(config):
+    """Jeddite's specialty was renamed in Soul Chain's text; the art proof keeps the old name."""
+    for level in config.get('soulChain', {}).get('levels', {}).values():
+        text = level.get('description')
+        if isinstance(text, str):
+            level['description'] = text.replace('Chain of Souls adds', 'Soul Binder adds')
+
+
 def restore_regeneration(config, spell):
     levels = config.get(spell, {}).get('levels', {})
     ranks = ('none', 'basic', 'advanced', 'expert')
@@ -161,6 +169,7 @@ def before_sorcery(config, path=CONFIG):
     # The newest revision first: these texts were rewritten after the presentation revision.
     config = copy.deepcopy(config)
     restore_resistance_texts(config)
+    restore_specialty_names(config)
     config = before_presentation(config)
     restore_resistance_formulas(config)
     restore_regeneration(config, 'regeneration')

@@ -168,7 +168,7 @@ TEST_P(NewHorizonsOrdinaryRangedPairTest, ChristianActualCaptureAndStartupRetain
 	EXPECT_FALSE(newHorizonsRangefinder::fullDamageDistance(*machine()));
 	EXPECT_FALSE(newHorizonsHeroes::ordinaryCreatureSpecialtyBonus(*attackerSideHero));
 	EXPECT_EQ(newHorizonsAttackControllers::ballistaPhysicalDamagePercent(*battle(), *machine()), GetParam() == 0 ? 200 : 100);
-	if(GetParam() == 0) EXPECT_EQ(attackerSideHero->getSpecialtyPresentation().name, "Point-Blank Shot");
+	if(GetParam() == 0) EXPECT_EQ(attackerSideHero->getSpecialtyPresentation().name, "Heavy Bolts");
 }
 TEST_P(NewHorizonsOrdinaryRangedPairTest, IndependentLegacyEnvelopeRetainsExactFamilyLimiterAndEffectRange)
 {

@@ -104,7 +104,7 @@ TEST_F(ForcedMarchSpecialtyTest, PendingPenaltySurvivesSaveAndLoad)
 	ASSERT_NE(reloaded, nullptr);
 	EXPECT_EQ(penalties(reloaded), -1);
 	EXPECT_EQ(newHorizonsHeroes::forcedMarchMovementPercent(*reloaded, 0), 20);
-	EXPECT_EQ(reloaded->getSpecialtyPresentation().name, "Forced March");
+	EXPECT_EQ(reloaded->getSpecialtyPresentation().name, "Fresh Horses");
 }
 
 TEST_F(ForcedMarchSpecialtyTest, RevisedSylviaLosesTheConvertedLogisticsSpecialty)
@@ -113,7 +113,7 @@ TEST_F(ForcedMarchSpecialtyTest, RevisedSylviaLosesTheConvertedLogisticsSpecialt
 	EXPECT_EQ(specialist->getSkillSpecialtyCoreBonusPercent(SecondarySkill(SecondarySkill::LOGISTICS)), 0);
 	EXPECT_TRUE(specialist->getExportedBonusList().getFirst(Selector::source(BonusSource::HERO_SPECIAL,
 		BonusSourceID(specialist->getHeroTypeID()))) == nullptr);
-	EXPECT_EQ(specialist->getSpecialtyPresentation().name, "Forced March");
+	EXPECT_EQ(specialist->getSpecialtyPresentation().name, "Fresh Horses");
 }
 
 TEST_F(HistoricalForcedMarchTest, HistoricalCaptureKeepsLogisticsAndHasNoWeeklyMarch)
@@ -126,7 +126,7 @@ TEST_F(HistoricalForcedMarchTest, HistoricalCaptureKeepsLogisticsAndHasNoWeeklyM
 	EXPECT_EQ(landLimit(specialist, 0), landLimit(specialist, 1));
 	EXPECT_EQ(penalties(specialist), 0);
 	EXPECT_EQ(specialist->getSkillSpecialtyCoreBonusPercent(SecondarySkill(SecondarySkill::LOGISTICS)), 20);
-	EXPECT_NE(specialist->getSpecialtyPresentation().name, "Forced March");
+	EXPECT_NE(specialist->getSpecialtyPresentation().name, "Fresh Horses");
 }
 
 TEST(ForcedMarchSpecialtyRules, ShippedRowIsStrictAndOptional)

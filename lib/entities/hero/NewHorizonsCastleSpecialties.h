@@ -82,7 +82,7 @@ DLL_LINKAGE const std::optional<LevelPercent> & sermonRule(const CGHeroInstance 
 /// Current level values; zero when the specialty is inactive.
 DLL_LINKAGE int volleyCommandDamagePercent(const CGHeroInstance * hero);
 DLL_LINKAGE int aerialCounterDamagePercent(const CGHeroInstance * hero);
-/// Prayer potency bonus of Adela's Benediction of Arms or Loynis's Sermon grants.
+/// Prayer potency bonus of Adela's Anointed Ranks or Loynis's Sermon grants.
 DLL_LINKAGE int specialtyPrayerPotencyPercent(const CGHeroInstance * hero);
 /// Potency Faith after a specialty potency bonus: potency x (100 + bonus) / 100.
 DLL_LINKAGE int boostedPotencyFaith(int potencyFaith, int bonusPercent);

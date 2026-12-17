@@ -94,7 +94,7 @@ void BattleActionProcessor::completeCastleSpecialtyCast(const CBattleInfoCallbac
 	const CGHeroInstance & hero, const CSpell & spell, const CastleCastContext & context)
 {
 	const auto side = ba.side;
-	// Benediction of Arms: Adela's latest single-target Bless marks its stack.
+	// Anointed Ranks: Adela's latest single-target Bless marks its stack.
 	if(spell.getId() == SpellID::BLESS && newHorizonsHeroes::benedictionOfArmsRule(&hero) && context.unitTarget)
 	{
 		const auto * blessed = battle.battleGetUnitByID(*context.unitTarget);
@@ -135,6 +135,6 @@ void BattleActionProcessor::grantBenediction(const CBattleInfoCallback & battle,
 	const auto blessed = castleSpecialtyPrayers::benedictionRecipient(battle, ba.side);
 	if(blessed && !prayerChoices.empty())
 		grantSpecialtyPrayers(*gameHandler, battle, ba.side, *blessed, prayerChoices,
-			"Benediction of Arms also blesses %d %s with the prayer.");
+			"Anointed Ranks also blesses %d %s with the prayer.");
 	replaceBenediction(*gameHandler, battle, ba.side, std::nullopt, *hero);
 }

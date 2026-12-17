@@ -417,7 +417,7 @@ const std::vector<ResistanceOverflowRow> RESISTANCE_OVERFLOW_ROWS{
 	{"Tazar: Bulwark + Holdout + Armorer", resistance::Kind::MELEE, {16, 5, 10, 15}, 46, 46},
 	{"Conflux: Earth tide + Bedrock + Stonebound + Armorer", resistance::Kind::MELEE, {20, 10, 10, 15}, 55, 50},
 	{"Sorsha Shield and Sword + Armorer", resistance::Kind::MELEE, {25, 15}, 40, 40},
-	{"Skeletons: Graveplate + Unyielding Bones + Armorer", resistance::Kind::MELEE, {20, 15, 15}, 50, 50},
+	{"Skeletons: Graveplate + Iron Marrow + Armorer", resistance::Kind::MELEE, {20, 15, 15}, 50, 50},
 	{"Dendroids: Treantmoot + Armorer + Defend", resistance::Kind::MELEE, {20, 15, 15}, 50, 50},
 	{"Petrified + Armorer", resistance::Kind::MELEE, {50, 15}, 65, 50},
 	{"Heavenly Gale (SP 100) alone", resistance::Kind::RANGED, {35}, 35, 35},

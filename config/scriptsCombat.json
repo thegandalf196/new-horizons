@@ -192,7 +192,7 @@
 			"properties" : {
 				"primaryUnitId" : { "type" : "number", "description" : "linked primary enemy unit" },
 				"casterSide" : { "type" : "integer", "enum" : [0, 1], "description" : "battle side whose hero cast Soul Chain" },
-				"damageMultiplierPercent" : { "type" : "integer", "minimum" : 0, "description" : "captured Hero Luck and Soul Binder echo multiplier" },
+				"damageMultiplierPercent" : { "type" : "integer", "minimum" : 0, "description" : "captured Hero Luck and Chain of Souls echo multiplier" },
 				"mdrPenetration" : { "type" : "object", "description" : "spell-damage penetration captured from the casting hero" }
 			},
 			"additionalProperties" : false

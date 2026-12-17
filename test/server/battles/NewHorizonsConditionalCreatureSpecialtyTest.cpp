@@ -177,7 +177,7 @@ TEST_P(NewHorizonsConditionalCreatureSpecialtyTest, FamilyPrimaryMeleeAndTypedRe
 	const bool vokial = std::string(std::get<0>(GetParam())) == "core:vokial";
 	if(vokial)
 	{
-		// The replacement Blood Scent scales with living casualties. Keep a wounded top.
+		// The replacement Predator's Thirst scales with living casualties. Keep a wounded top.
 		auto * living = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(11, 2), 100);
 		int64_t loss = 20LL * living->getMaxHealth() + 1;
 		living->editHealth()->damage(loss);
@@ -304,7 +304,7 @@ TEST_P(NewHorizonsConditionalCreatureSpecialtyTest, LivePredicateUsesCurrentCoun
 INSTANTIATE_TEST_SUITE_P(ThreeSpecialtyIdentities, NewHorizonsConditionalCreatureSpecialtyTest, ::testing::Values(
 	Identity{"core:shakti", "core:troglodyte", "core:infernalTroglodyte", "massedSpearsDamagePercent", "Massed Spears"},
 	Identity{"core:fiona", "core:hellHound", "core:cerberus", "packPursuitSpeed", "Pack Pursuit"},
-	Identity{"core:vokial", "core:vampire", "core:vampireLord", "bloodScentDamagePercent", "Blood Scent"}));
+	Identity{"core:vokial", "core:vampire", "core:vampireLord", "bloodScentDamagePercent", "Predator's Thirst"}));
 class NewHorizonsNeighborAttackSpecialtyTest : public NewHorizonsConditionalCreatureSpecialtyTest
 {
 protected:

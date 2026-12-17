@@ -347,7 +347,7 @@ bool commandPresentation(const std::string & key, const CastleSpecialtyRules & r
 	}
 	if(key == ADELA && rules.benedictionOfArms)
 	{
-		result.name = "Benediction of Arms";
+		result.name = "Anointed Ranks";
 		result.artwork = detail::resolvedSpecialtyArtwork(key, detail::SpecialtyArtworkFamily::Spell, "core:bless");
 		result.spell = SpellID(SpellID::BLESS);
 		result.summary = "A stack this hero Blesses also receives the prayer of her next Order.";

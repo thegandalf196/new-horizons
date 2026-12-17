@@ -321,7 +321,7 @@ struct DLL_LINKAGE DamageAttackInfo final : public scripting::ApiSerializable<Da
 		s("newHorizonsArmorerReductionPercent", newHorizonsArmorerReductionPercent,
 			"Canonical New Horizons Armorer physical creature damage reduction.");
 		s("unyieldingBonesReductionBasisPoints", unyieldingBonesReductionBasisPoints,
-			"Independent physical reduction from Unyielding Bones.");
+			"Independent physical reduction from Iron Marrow.");
 		s("formationFightingReductionPercent", formationFightingReductionPercent,
 			"Independent physical reduction supplied by Formation Fighting while the defender is adjacent to a friendly stack.");
 		s("paviseDamageReductionPercent", paviseDamageReductionPercent,

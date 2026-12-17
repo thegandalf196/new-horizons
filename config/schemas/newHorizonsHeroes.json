@@ -575,7 +575,7 @@
 	],
 	"definitions": {
 		"specialtyPrayerPotency": {
-			"description": "Adela's Benediction of Arms or Loynis's Sermon: potency Faith bonus of specialty prayers, per level, capped.",
+			"description": "Adela's Anointed Ranks or Loynis's Sermon: potency Faith bonus of specialty prayers, per level, capped.",
 			"type": "object", "additionalProperties": false,
 			"required": ["potencyPercentPerLevel", "maximumPotencyPercent"],
 			"properties": {

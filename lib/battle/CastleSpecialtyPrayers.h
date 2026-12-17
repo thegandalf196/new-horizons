@@ -11,7 +11,7 @@ class CBattleInfoCallback;
 class CGHeroInstance;
 
 /// Castle specialties that grant Consecrated Arms prayers outside an Order's own
-/// recipient choice: Loynis's Sermon and Adela's Benediction of Arms (captured
+/// recipient choice: Loynis's Sermon and Adela's Anointed Ranks (captured
 /// revisedSpecialties, format 1166). Both need Chosen Prayers (version 4).
 namespace castleSpecialtyPrayers
 {
