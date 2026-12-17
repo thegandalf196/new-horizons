@@ -2571,10 +2571,6 @@ TEST(NewHorizonsNecromancy, ResultSummaryAndEligibilityAreVersionGated)
 	EXPECT_THROW(invalidOssuaryOuterWire.oser & invalidOssuaryOuter, std::runtime_error);
 	EXPECT_TRUE(invalidOssuaryOuterWire.extractBuffer().empty());
 
-	CMemorySerializer old;
-	old.oser.version = ESerializationVersion::NEW_HORIZONS_CANONICAL_ORDERS;
-	BattleResultsApplied legacyPayload = outgoing;
-
 	BattleResult result;
 	result.battleID = BattleID(2);
 	result.necromancyEligibilityCaptured = true;

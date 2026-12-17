@@ -468,19 +468,6 @@ TEST_F(NewHorizonsHeroicSpiritTest, LegacyCreatureFieldsRoundTripButAreInertAndM
 	ASSERT_NO_THROW(decoded.localInit(battle()));
 	EXPECT_TRUE(decoded.heroicSpiritRetaliation);
 	EXPECT_EQ(decoded.counterAttacks.total(), 1);
-	const auto reject = [](const auto & value)
-	{
-		CMemorySerializer bytes;
-		bytes.oser.version = ESerializationVersion::NEW_HORIZONS_OFFENSIVE_START_SPECIALTIES;
-	};
-	UnitChanges change(actor->unitId(), UnitChanges::EOperation::UPDATE);
-	change.data = snapshot;
-	reject(change);
-	BattleUnitsChanged update;
-	update.battleID = BattleID(0);
-	update.changedStacks = {change};
-	reject(update);
-	reject(native);
 	native.heroicSpiritRetaliation = false;
 	CMemorySerializer old;
 	old.oser.version = ESerializationVersion::NEW_HORIZONS_OFFENSIVE_START_SPECIALTIES;

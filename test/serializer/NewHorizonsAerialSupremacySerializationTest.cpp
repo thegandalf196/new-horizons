@@ -64,6 +64,24 @@ TEST(NewHorizonsAerialSupremacySerialization, HistoricalAbsenceAndMalformedPolic
 	EXPECT_THROW(newHorizonsHeroes::validateAerialSupremacySerialization(rules, true), std::runtime_error);
 }
 
+TEST(NewHorizonsAerialSupremacySerialization, StackBattleAndStartRejectAMalformedRoundBeforeEveryPrefix)
+{
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
+	auto stack = std::make_unique<CStack>();
+	stack->aerialRetaliationRound = -2;
+	CMemorySerializer direct;
+	EXPECT_THROW(stack->serialize(direct.oser), std::runtime_error);
+	EXPECT_TRUE(direct.extractBuffer().empty());
+	BattleStart entry;
+	entry.info = std::make_unique<BattleInfo>(nullptr);
+	entry.info->stacks.push_back(std::move(stack));
+	CMemorySerializer battle, outer;
+	EXPECT_THROW(entry.info->serialize(battle.oser), std::runtime_error);
+	EXPECT_TRUE(battle.extractBuffer().empty());
+	EXPECT_THROW(entry.serialize(outer.oser), std::runtime_error);
+	EXPECT_TRUE(outer.extractBuffer().empty());
+}
+
 TEST(NewHorizonsAerialSupremacySerialization, ForgedAttackKindRejectsBeforePacketPrefix)
 {
 	BattleAttack packet;

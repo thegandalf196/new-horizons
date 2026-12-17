@@ -43,8 +43,10 @@ protected:
 	CGHeroInstance * hero = nullptr;
 
 	Services * gameServices() override { return LIBRARY; }
-	void configureWorldInitialization(StartInfo & info, GameRandomizer &) const override
+	void configureWorldInitialization(StartInfo & info, GameRandomizer & rng) const override
 	{
+		// Pins the random town specializations, one of which discounts construction.
+		rng.setSeed(1337);
 		info.extraOptionsInfo.governors = request;
 	}
 	void mapLoaded(CMap * loaded) override

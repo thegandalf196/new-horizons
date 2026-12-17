@@ -312,8 +312,6 @@ TEST_F(NewHorizonsRecruitersContactsTest, CurrentStockRoundtripOldOptionalDefaul
 	EXPECT_EQ(restored.recruitersContacts->row, 0);
 	EXPECT_EQ(restored.recruitersContacts->amount, pack.recruitersContacts->amount);
 	const auto previous = static_cast<ESerializationVersion>(static_cast<int>(ESerializationVersion::NEW_HORIZONS_RECRUITERS_CONTACTS) - 1);
-	CMemorySerializer old;
-	old.oser.version = previous;
 	auto plain = pack;
 	plain.recruitersContacts.reset();
 	CMemorySerializer legacy;

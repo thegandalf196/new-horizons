@@ -209,8 +209,6 @@ TEST(SylvanTacticsStateTest, CurrentSerializationRoundtripAndDowngradeRejectBefo
 	state.tactics.dappledCover = true;
 	state.tactics.beginActivation(2, true, false, true);
 	EXPECT_EQ(decode(encode(state, Version::CURRENT), Version::CURRENT), state);
-	CMemorySerializer old;
-	old.oser.version = Version::NEW_HORIZONS_DREAD_CAVALRY;
 }
 TEST(SylvanTacticsStateTest, LegacySerializationDoesNotInstallCurrentFactionPolicy)
 {

@@ -200,27 +200,10 @@ protected:
 	}
 };
 
-TEST_F(NewHorizonsFrozenFoundationTest, ReceiptAndMalformedReceiptRejectBeforeUnitPacketPrefix)
+TEST_F(NewHorizonsFrozenFoundationTest, MalformedReceiptRejectsBeforeUnitPacketPrefix)
 {
 	UnitChanges changes(unit->unitId(), BattleChanges::EOperation::UPDATE);
 	changes.data = unit->save();
-	for(const int receipt : {0, 2})
-	{
-		changes.data["state"]["frozenAppliedRound"].Integer() = receipt;
-		BattleUnitsChanged packet;
-		packet.battleID = BattleID(0);
-		packet.changedStacks = {changes};
-		BattleStackAttacked hit;
-		hit.newState = changes;
-		BattleAttack attack;
-		attack.battleID = BattleID(0);
-		attack.attackerChanges = packet;
-		attack.attackerChanges.changedStacks.clear();
-		attack.bsa = {hit};
-		StacksInjured injury;
-		injury.battleID = BattleID(0);
-		injury.stacks = {hit};
-	}
 	for(const auto & malformed : {JsonNode(), JsonNode("2"), JsonNode(-2),
 		JsonNode(static_cast<int64_t>(std::numeric_limits<int32_t>::max()) + 1)})
 	{

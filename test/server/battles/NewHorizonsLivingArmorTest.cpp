@@ -209,8 +209,6 @@ TEST(LivingArmorSerialization, OlderWritersRejectTimedSpawnAndOuterPacketBeforeP
 	BattleUnitsChanged envelope;
 	envelope.battleID = BattleID(0);
 	envelope.changedStacks.push_back(change);
-	CMemorySerializer outer;
-	outer.oser.version = direct.oser.version;
 	CMemorySerializer current;
 	ASSERT_NO_THROW(envelope.serialize(current.oser));
 	BattleUnitsChanged restored;

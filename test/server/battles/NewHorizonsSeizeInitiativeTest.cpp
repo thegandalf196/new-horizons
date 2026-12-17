@@ -233,8 +233,6 @@ TEST_F(NewHorizonsSeizeInitiativeTest, ReservedLeafReceiptCodecCannotEnableRetir
 	EXPECT_THROW(battle()->setSeizeInitiativeState(decoded), std::runtime_error);
 	EXPECT_EQ(battle()->getSeizeInitiativeState(), SeizeInitiativeState{});
 	EXPECT_EQ(queue(), queueBefore);
-	CMemorySerializer old;
-	old.oser.version = static_cast<ESerializationVersion>(static_cast<int>(ESerializationVersion::NEW_HORIZONS_SEIZE_INITIATIVE) - 1);
 }
 
 TEST_F(NewHorizonsSeizeInitiativeTest, StaleCompletionPacketCannotChangeActionsResourcesOrQueue)

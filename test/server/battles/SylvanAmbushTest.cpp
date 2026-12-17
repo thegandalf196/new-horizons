@@ -614,8 +614,6 @@ TEST_F(SylvanAmbushTest, PolicySixFleetfootFollowsEachWaitThroughTheResumedActiv
 	SylvanLuckState loaded;
 	ASSERT_NO_THROW(current.iser & loaded);
 	EXPECT_EQ(loaded, fortune);
-	CMemorySerializer old;
-	old.oser.version = ESerializationVersion::NEW_HORIZONS_TOWN_NAME_SPECIALIZATIONS;
 }
 
 TEST_F(SylvanAmbushPolicy5Test, CapturedPolicyFiveKeepsFirstActivationFleetfoot)
@@ -698,8 +696,6 @@ TEST_F(SylvanAmbushTest, StateRoundTripsAndRejectsInvalidOrDowngradedState)
 	battle::SylvanAmbushState loaded;
 	ASSERT_NO_THROW(current.iser & loaded);
 	EXPECT_EQ(loaded, state);
-	CMemorySerializer old;
-	old.oser.version = ESerializationVersion::NEW_HORIZONS_REVISED_SPECIALTIES;
 	battle::SylvanAmbushState inert;
 	CMemorySerializer oldInert;
 	oldInert.oser.version = ESerializationVersion::NEW_HORIZONS_REVISED_SPECIALTIES;
@@ -732,8 +728,6 @@ TEST_F(SylvanAmbushTest, UnitPacketsRoundTripAndOldFormatsRejectLiveState)
 	BattleUnitsChanged packet;
 	packet.battleID = BattleID(0);
 	packet.changedStacks.push_back(update);
-	CMemorySerializer old;
-	old.oser.version = ESerializationVersion::NEW_HORIZONS_REVISED_SPECIALTIES;
 	// A concealed record without the accepted Wait queue state is corrupt.
 	auto forged = restored.data;
 	forged["state"]["waiting"] = JsonNode(false);

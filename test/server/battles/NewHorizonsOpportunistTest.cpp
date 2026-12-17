@@ -472,8 +472,6 @@ TEST_F(NewHorizonsOpportunistTest, BinaryDescriptorRebindPreservesReusedTailAndO
 	restored.localInit(battle());
 	EXPECT_EQ(restored.pursuitMovementRemaining, 2);
 	EXPECT_FALSE(restored.luckyOwnAttackSequence);
-	CMemorySerializer old;
-	old.oser.version = ESerializationVersion::NEW_HORIZONS_STARTING_DEVELOPMENT_PROFILES;
 	source.pursuitMovementRemaining = 0;
 	source.luckyOwnAttackSequence = true;
 }

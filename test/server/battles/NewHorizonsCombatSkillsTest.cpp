@@ -605,8 +605,6 @@ TEST(NewHorizonsArcheryActionWireTest, ExplicitSkirmisherIntentRoundTripsAndOldP
 	EXPECT_EQ(restored.target[0].hexValue, BattleHex(70));
 	EXPECT_EQ(restored.target[1].hexValue, BattleHex(71));
 
-	CMemorySerializer old;
-	old.oser.version = ESerializationVersion::NEW_HORIZONS_IRON_DISCIPLINE;
 }
 
 TEST_F(NewHorizonsCombatSkillsTest, CounterfireAnswersEachDamagedStackInOnePhysicalRangedCommand)

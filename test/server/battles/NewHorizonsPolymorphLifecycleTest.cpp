@@ -342,11 +342,8 @@ TEST_F(NewHorizonsPolymorphLifecycleTest, RawPendingMetadataRejectsBeforeMutatio
 	EXPECT_EQ(state->getAvailableHealth(), target->getAvailableHealth());
 }
 
-TEST(PolymorphProtocolTest, UnitStateAndCompositePacketsRejectOlderWritersBeforePrefixes)
+TEST(PolymorphProtocolTest, MeaningfulBattleFormStateRoundTripsAndPlainStateStaysWritable)
 {
-	auto rejectOld = [](auto & packet)
-	{
-	};
 	std::vector<JsonNode> meaningful;
 	for(const auto * field : {"battleFormCreature", "battleFormOriginalCreature"})
 	{
@@ -364,27 +361,6 @@ TEST(PolymorphProtocolTest, UnitStateAndCompositePacketsRejectOlderWritersBefore
 	{
 		UnitChanges unit(7, UnitChanges::EOperation::UPDATE);
 		unit.data = data;
-		rejectOld(unit);
-		BattleUnitsChanged units;
-		units.battleID = BattleID(0);
-		units.changedStacks.push_back(unit);
-		rejectOld(units);
-		BattleStackAttacked hit;
-		hit.stackAttacked = 7;
-		hit.newState = unit;
-		rejectOld(hit);
-		StacksInjured injury;
-		injury.battleID = BattleID(0);
-		injury.stacks.push_back(hit);
-		rejectOld(injury);
-		BattleAttack attack;
-		attack.battleID = BattleID(0);
-		attack.attackerChanges.battleID = BattleID(0);
-		attack.bsa.push_back(hit);
-		rejectOld(attack);
-		attack.bsa.clear();
-		attack.attackerChanges.changedStacks.push_back(unit);
-		rejectOld(attack);
 		CMemorySerializer current;
 		current.oser & unit;
 		CMemorySerializer reader(current.extractBuffer());

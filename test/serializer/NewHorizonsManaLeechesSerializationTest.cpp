@@ -83,6 +83,4 @@ TEST(NewHorizonsManaLeechesSerialization, TypedRecoveryPackRetainsIdentityAndRej
 	loaded.serialize(current.iser);
 	EXPECT_EQ(loaded.operation, source.operation);
 	EXPECT_EQ(loaded.amount, 1);
-	CMemorySerializer oldReader(current.extractBuffer());
-	oldReader.iser.version = ESerializationVersion::NEW_HORIZONS_NEUTRAL_ARMY_SIZE;
 }

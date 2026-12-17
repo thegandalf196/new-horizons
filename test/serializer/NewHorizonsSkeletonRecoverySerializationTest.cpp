@@ -36,14 +36,6 @@ TEST(NewHorizonsSkeletonRecoverySerialization, CurrentCodecKeepsOwnFormsWithoutF
 	EXPECT_FALSE(restored.empty());
 }
 
-TEST(NewHorizonsSkeletonRecoverySerialization, PreviousWritersRejectBeforeDirectAndPacketPrefixes)
-{
-	auto value = ownRecovery();
-	BattleResultsApplied packet;
-	packet.battleID = BattleID(0);
-	packet.necromancy = value;
-}
-
 TEST(NewHorizonsSkeletonRecoverySerialization, PreviousReaderClearsReusedRecoveryWithoutLosingOldFields)
 {
 	newHorizonsNecromancy::NecromancyResult legacy;

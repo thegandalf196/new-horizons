@@ -225,14 +225,6 @@ TEST_F(ProjectedUnitPacketWireTest, ReservedChainWireRoundtripDoesNotAuthorizeCu
 	rejectsBoth(restored);
 }
 
-TEST_F(ProjectedUnitPacketWireTest, OlderWireCannotDiscardChainMetadataBeforeFirstByte)
-{
-	ASSERT_NO_FATAL_FAILURE(prepareSummon());
-	auto packet = chain();
-	CMemorySerializer writer;
-	writer.oser.version = ESerializationVersion::NEW_HORIZONS_LEARNING_MASTER_TEACHER;
-}
-
 TEST_F(ProjectedUnitPacketWireTest, RetiredPhoenixCannotConsumeEitherPrivateOrScalarSide)
 {
 	ASSERT_NO_FATAL_FAILURE(prepareSummon());
@@ -270,14 +262,6 @@ TEST_F(ProjectedUnitPacketWireTest, RetiredPhoenixMustRemainSeparateFromOrdinary
 	auto packet = spark();
 	packet.changedStacks.emplace_back(deadSource->unitId(), UnitChanges::EOperation::REMOVE);
 	rejectsBoth(packet);
-}
-
-TEST_F(ProjectedUnitPacketWireTest, OlderWireCannotDiscardPhoenixReceiptBeforeFirstByte)
-{
-	ASSERT_NO_FATAL_FAILURE(prepareSummon());
-	auto packet = spark();
-	CMemorySerializer writer;
-	writer.oser.version = ESerializationVersion::NEW_HORIZONS_LEARNING_MASTER_TEACHER;
 }
 
 TEST_F(ProjectedUnitPacketWireTest, BoundBattleIdentityCannotBeRelabelled)

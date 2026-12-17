@@ -333,8 +333,6 @@ TEST_F(NewHorizonsFinalLuckDamageTest, SavedPolicyRoundTripsAndOldWriterRejectsB
 	LuckRollRules restored;
 	ASSERT_NO_THROW(current.iser & restored);
 	EXPECT_EQ(restored, rules);
-	CMemorySerializer old;
-	old.oser.version = previous;
 	auto historical = rules;
 	historical.finalDirectPhysicalMultiplier = false;
 	CMemorySerializer compatible;

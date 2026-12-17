@@ -247,8 +247,6 @@ TEST(HeroLuckReceiptTest, OrderCodecPreservesDrawAndRejectsOldWriterBeforePrefix
 	HeroOrderState restored;
 	wire.iser & restored;
 	EXPECT_EQ(restored, state);
-	CMemorySerializer old;
-	old.oser.version = ESerializationVersion::NEW_HORIZONS_COMBAT_ACTIVATION_SNAPSHOT;
 	state.heroLuck->mark(Proc::DruidicLuck);
 	CMemorySerializer malformed;
 	EXPECT_THROW(malformed.oser & state, std::runtime_error);

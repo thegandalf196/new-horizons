@@ -316,34 +316,13 @@ TEST_F(NewHorizonsDeepTranceTest, LegacyFullFirstEntryConsumesOpportunityWithout
 	EXPECT_EQ(battle()->getSide(BattleSide::ATTACKER).deepTranceRecoveredNormal, 0);
 }
 
-TEST_F(NewHorizonsDeepTranceTest, ReplayPredecessorRejectsCapturedPolicyAndActualReceiptBeforeEveryPrefix)
+TEST_F(NewHorizonsDeepTranceTest, ActualReceiptRoundTripsThroughTheSideState)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	ASSERT_NO_FATAL_FAILURE(acceptEntry());
 	const auto & side = battle()->getSide(BattleSide::ATTACKER);
 	ASSERT_TRUE(side.deepTranceConsumed);
 	ASSERT_GT(side.deepTranceRecoveredNormal, 0);
-	const auto reject = [](auto & value)
-	{
-		CMemorySerializer old;
-		old.oser.version = ESerializationVersion::NEW_HORIZONS_REPLAY_PAYLOAD_VERSIONS;
-	};
-	reject(*attackerSideHero);
-	reject(battle()->getSide(BattleSide::ATTACKER));
-	reject(*battle());
-	BattleStart entry;
-	entry.battleID = battle()->getBattleID();
-	entry.info = battleStartFixture::snapshot(*battle(), gameState().get());
-	reject(entry);
-	GameSettings settings;
-	settings.addOverride(EGameSettings::HEROES_NEW_HORIZONS, gameState()->getHeroDevelopmentRules());
-	reject(settings);
-	reject(gameState()->getMap());
-	reject(*gameState());
-	LobbyStartGame lobby;
-	lobby.initializedStartInfo = std::make_shared<StartInfo>(*gameState()->getStartInfo());
-	lobby.initializedGameState = gameState();
-	reject(lobby);
 	CMemorySerializer current;
 	current.oser.version = current.iser.version = ESerializationVersion::CURRENT;
 	ASSERT_NO_THROW(battle()->getSide(BattleSide::ATTACKER).serialize(current.oser));

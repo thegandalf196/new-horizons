@@ -200,9 +200,6 @@ TEST_F(NewHorizonsWarMachinesPerksTest, PacketRoundTripAndOldWriterRejectBeforeP
 	EXPECT_EQ(restored.part, changed.part);
 	EXPECT_EQ(restored.expectedHP, changed.expectedHP);
 	EXPECT_EQ(restored.replacementHP, changed.replacementHP);
-	CMemorySerializer old;
-	old.oser.version = static_cast<ESerializationVersion>(
-		static_cast<int>(ESerializationVersion::NEW_HORIZONS_WAR_MACHINES_REPAIR) - 1);
 	CMemorySerializer malformed;
 	changed.expectedHP = 0;
 	EXPECT_THROW(malformed.oser & changed, std::runtime_error);

@@ -19,6 +19,8 @@ namespace
 using Version = ESerializationVersion;
 enum class Receipt { PHOENIX, REBIRTH, PERFECT, SERENDIPITY, LAST_STAND, CHAIN_GATE };
 constexpr std::array NAMES{"phoenix", "rebirthRollback", "perfectFortune", "luckSerendipity", "lastStand", "chainGate"};
+constexpr std::array RECEIPT_FAMILIES{Receipt::PHOENIX, Receipt::REBIRTH, Receipt::PERFECT,
+	Receipt::SERENDIPITY, Receipt::LAST_STAND, Receipt::CHAIN_GATE};
 
 BattleStackAttacked ordinaryHit()
 {
@@ -113,6 +115,64 @@ void publish(const JsonNode & rows)
 }
 
 template<typename Packet>
+void sameReceipt(const Packet & source, const Packet & restored)
+{
+	if constexpr(std::is_same_v<Packet, BattleUnitsChanged>)
+	{
+		ASSERT_EQ(source.phoenixSparkConsumption.has_value(), restored.phoenixSparkConsumption.has_value());
+		ASSERT_EQ(source.rebirthChainConsumption.has_value(), restored.rebirthChainConsumption.has_value());
+		if(source.phoenixSparkConsumption)
+		{
+			EXPECT_EQ(source.phoenixSparkConsumption->side, restored.phoenixSparkConsumption->side);
+			EXPECT_EQ(source.phoenixSparkConsumption->sourceUnitId, restored.phoenixSparkConsumption->sourceUnitId);
+		}
+		if(source.rebirthChainConsumption)
+		{
+			EXPECT_EQ(source.rebirthChainConsumption->side, restored.rebirthChainConsumption->side);
+			EXPECT_EQ(source.rebirthChainConsumption->sourceUnitId, restored.rebirthChainConsumption->sourceUnitId);
+			EXPECT_EQ(source.rebirthChainConsumption->spawnUnitId, restored.rebirthChainConsumption->spawnUnitId);
+			EXPECT_EQ(source.rebirthChainConsumption->rollback, restored.rebirthChainConsumption->rollback);
+		}
+		ASSERT_EQ(source.changedStacks.size(), restored.changedStacks.size());
+		for(size_t i = 0; i < source.changedStacks.size(); ++i)
+		{
+			EXPECT_EQ(source.changedStacks[i].id, restored.changedStacks[i].id);
+			EXPECT_EQ(source.changedStacks[i].operation, restored.changedStacks[i].operation);
+			EXPECT_EQ(source.changedStacks[i].data, restored.changedStacks[i].data);
+		}
+	}
+	else if constexpr(std::is_same_v<Packet, BattleStackAttacked>)
+	{
+		EXPECT_EQ(source.armorerLastStandSide, restored.armorerLastStandSide);
+		EXPECT_EQ(source.armorerLastStandEndsActivation, restored.armorerLastStandEndsActivation);
+		EXPECT_EQ(source.newState.data, restored.newState.data);
+	}
+	else
+	{
+		EXPECT_EQ(source.perfectFortuneSide, restored.perfectFortuneSide);
+		EXPECT_EQ(source.perfectFortuneState, restored.perfectFortuneState);
+		EXPECT_EQ(source.luckSerendipitySide, restored.luckSerendipitySide);
+		EXPECT_EQ(source.luckSerendipityState, restored.luckSerendipityState);
+		EXPECT_EQ(source.chainGateTriggered, restored.chainGateTriggered);
+		EXPECT_EQ(source.flags, restored.flags);
+	}
+}
+
+template<typename Packet>
+void roundTrip(Packet & packet, Receipt family, const std::vector<std::byte> & bytes)
+{
+	Packet restored;
+	withReceipt(family, true, [&](auto & stale)
+	{
+		if constexpr(std::is_same_v<Packet, std::remove_reference_t<decltype(stale)>>) restored = stale;
+	});
+	CMemorySerializer reader(bytes); reader.iser.version = Version::CURRENT;
+	ASSERT_NO_THROW(reader.iser & restored); sameReceipt(packet, restored);
+	const auto rewritten = encode(restored, Version::CURRENT);
+	EXPECT_TRUE(rewritten.error.empty()); EXPECT_EQ(rewritten.bytes, bytes);
+}
+
+template<typename Packet>
 void reject(Packet & packet, Version version, const char * message, const std::string & label, JsonNode & rows)
 {
 	const std::vector<std::byte> prefix{std::byte{0x31}, std::byte{0xa7}};
@@ -121,6 +181,57 @@ void reject(Packet & packet, Version version, const char * message, const std::s
 	EXPECT_TRUE(empty.bytes.empty()); EXPECT_EQ(seeded.bytes, prefix);
 	record(rows, label, empty); record(rows, label + "/prefilled", seeded);
 }
+}
+
+TEST(BattlePacketReceiptCompatibilityTest, CurrentReceiptsPreserveBytesAndClearAReusedReceiver)
+{
+	for(const auto family : RECEIPT_FAMILIES)
+		for(const bool populated : {false, true})
+			withReceipt(family, populated, [&](auto & packet)
+			{
+				SCOPED_TRACE(std::string(NAMES[static_cast<size_t>(family)]) + "/" + std::to_string(populated));
+				const auto result = encode(packet, Version::CURRENT);
+				EXPECT_TRUE(result.error.empty());
+				if(result.error.empty())
+					roundTrip(packet, family, result.bytes);
+			});
+}
+
+TEST(BattlePacketReceiptCompatibilityTest, OuterShapeErrorsKeepPriorityOverMalformedUnitState)
+{
+	JsonNode rows;
+	for(const auto family : RECEIPT_FAMILIES)
+		withReceipt(family, true, [&](auto & packet)
+		{
+			using Packet = std::remove_reference_t<decltype(packet)>;
+			const char * expected = "";
+			if constexpr(std::is_same_v<Packet, BattleUnitsChanged>)
+			{
+				if(family == Receipt::PHOENIX)
+				{
+					packet.phoenixSparkConsumption->side = BattleSide::NONE;
+					packet.changedStacks.emplace_back(8, UnitChanges::EOperation::UPDATE);
+					expected = "Invalid Phoenix Spark death provenance";
+				}
+				else { packet.changedStacks.front().id = 99; expected = "Rebirth Chain provenance must accompany exactly its output operation"; }
+				packet.changedStacks.front().data["state"]["heroicSpiritRetaliation"] = JsonNode("bad");
+			}
+			else if constexpr(std::is_same_v<Packet, BattleStackAttacked>)
+			{
+				packet.armorerLastStandSide = static_cast<BattleSide>(99);
+				packet.newState.data["state"]["frozenAppliedRound"] = JsonNode(-2);
+				expected = "Invalid Frozen application receipt in unit update";
+			}
+			else
+			{
+				packet.bsa.front().newState.data["state"]["heroicSpiritRetaliation"] = JsonNode("bad");
+				if(family == Receipt::PERFECT) { packet.perfectFortuneState->enabled = false; expected = "Perfect Fortune used without an enabled perk"; }
+				else if(family == Receipt::SERENDIPITY) { packet.luckSerendipityState->enabled = false; expected = "Invalid Luck Serendipity round history"; }
+				else expected = "Heroic Spirit receipt must be a boolean";
+			}
+			reject(packet, Version::CURRENT, expected, NAMES[static_cast<size_t>(family)], rows);
+		});
+	publish(rows);
 }
 
 TEST(BattlePacketReceiptCompatibilityTest, LastStandSidesAndActivationEndMatchNestedAttackMarkers)

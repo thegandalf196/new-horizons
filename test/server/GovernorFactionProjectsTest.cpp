@@ -30,6 +30,9 @@ const PlayerColor opponent(1);
 class GovernorFactionProjectsTest : public TinyMapGameTest
 {
 protected:
+	/// The world's random starting skills, artifacts and town specializations
+	/// are pinned, so the exact rates and costs below do not depend on the clock.
+	void configureWorldInitialization(StartInfo &, GameRandomizer & rng) const override { rng.setSeed(1337); }
 	CGTownInstance * town = nullptr;
 	CGHeroInstance * governor = nullptr;
 	Services * gameServices() override { return LIBRARY; }

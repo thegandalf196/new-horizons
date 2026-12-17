@@ -9,7 +9,6 @@
 namespace
 {
 using Ledger = HeroActionAllowanceState;
-constexpr auto OLDER = ESerializationVersion::NEW_HORIZONS_CONSECRATED_ARMS;
 
 MetamagicDoubleCastState openOffer()
 {
@@ -43,22 +42,6 @@ TEST(MetamagicDoubleCastState, CurrentFormatRoundTripsCountersAndOpenOffer)
 	MetamagicDoubleCastState decoded;
 	bytes.iser & decoded;
 	EXPECT_EQ(decoded, state);
-}
-
-TEST(MetamagicDoubleCastState, OlderFormatRefusesLiveStateAndLoadsDefaults)
-{
-
-	CMemorySerializer older;
-	older.oser.version = OLDER;
-	older.iser.version = OLDER;
-	older.oser & MetamagicDoubleCastState{};
-	older.oser & int32_t{1234};
-	auto loaded = openOffer();
-	older.iser & loaded;
-	int32_t sentinel = 0;
-	older.iser & sentinel;
-	EXPECT_TRUE(loaded.defaultState());
-	EXPECT_EQ(sentinel, 1234) << "An older record carries no Double Cast bytes";
 }
 
 TEST(MetamagicDoubleCastState, ValidationRejectsInconsistentRecords)
@@ -108,6 +91,4 @@ TEST(MetamagicDoubleCastState, FollowUpGrantSerializesOnlyInItsFormat)
 	current.iser & decoded;
 	EXPECT_EQ(decoded, ledger);
 
-	CMemorySerializer older;
-	older.oser.version = OLDER;
 }

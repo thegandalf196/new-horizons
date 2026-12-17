@@ -100,8 +100,6 @@ TEST(NewHorizonsLivingInferno, CurrentObstaclePacketRetainsFlagAndOldWriterRejec
 	BattleObstaclesChanged packet;
 	packet.battleID = BattleID(0);
 	wall.toInfo(packet.change);
-	CMemorySerializer old;
-	old.oser.version = ESerializationVersion::NEW_HORIZONS_RECRUITMENT_GROWTH;
 	CMemorySerializer current;
 	packet.serialize(current.oser);
 	BattleObstaclesChanged restored;

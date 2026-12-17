@@ -599,8 +599,6 @@ TEST(NewHorizonsPurifyHelpersTest, ActionRoundTripsAndOlderProtocolRejectsOnlyPo
 	ASSERT_EQ(restored.target.size(), 1u);
 	EXPECT_EQ(restored.target.front().hexValue, BattleHex(3, 5));
 
-	CMemorySerializer legacy;
-	legacy.oser.version = ESerializationVersion::NEW_HORIZONS_SHADOW_GIFT;
 
 	BattleAction ordinary;
 	ordinary.actionType = EActionType::HERO_SPELL;

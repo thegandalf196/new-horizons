@@ -83,8 +83,6 @@ TEST(NewHorizonsMultipleOrderPacketsTest, StartActionPreservationRoundTripsAndCa
 	ASSERT_TRUE(restored.orderState);
 	EXPECT_EQ(restored.orderState->command, HeroCommand::RIPOSTE);
 
-	CMemorySerializer older;
-	older.oser.version = ESerializationVersion::NEW_HORIZONS_BLOOD_SCENT;
 }
 
 TEST(NewHorizonsMultipleOrderPacketsTest, CurrentStateUpdateRoundTripsFullCollectionAndEmptyClear)

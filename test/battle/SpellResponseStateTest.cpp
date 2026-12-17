@@ -130,10 +130,6 @@ TEST(SpellResponseStatePacket, CurrentFormatRoundTripsAndOlderPacketsAreRejected
 	EXPECT_EQ(restored.side, original.side);
 	EXPECT_EQ(restored.state, original.state);
 
-	CMemorySerializer oldReader(currentBytes);
-	oldReader.iser.version = ESerializationVersion::NEW_HORIZONS_INCOMING_ELEMENTAL_SPELL_DAMAGE;
-	SetSpellResponseState legacyTarget;
-
 }
 
 TEST(SpellResponseStatePacket, MalformedTargetIsRejectedBeforeWritingPacketBytes)
