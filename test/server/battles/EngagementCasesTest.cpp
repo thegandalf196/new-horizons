@@ -27,34 +27,37 @@ protected:
 		}
 	}
 
+	/// Formation Fighting needs a neighbour, so a lone stack keeps its damage; Veteran would
+	/// heal the defender when it next acts, after the attack the forecast covers.
 	void learnArmorer(CGHeroInstance * hero, std::string_view expert)
 	{
 		learn(hero, newHorizonsCombatSkills::ARMORER_SKILL_ID,
-			{newHorizonsCombatSkills::PAVISE_PERK_ID, newHorizonsCombatSkills::VETERAN_PERK_ID, expert});
+			{newHorizonsCombatSkills::PAVISE_PERK_ID, newHorizonsCombatSkills::FORMATION_FIGHTING_PERK_ID, expert});
 	}
 
-	static void grantUntil(CStack * stack, BonusType type, BonusDuration::Type duration)
+	static void grantUntil(CStack * stack, BonusType type, BonusDuration::Type duration, int value = 0,
+		BonusSubtypeID subtype = BonusSubtypeID())
 	{
-		stack->addNewBonus(std::make_shared<Bonus>(duration, type, BonusSource::SPELL_EFFECT, 0, BonusSourceID()));
+		stack->addNewBonus(std::make_shared<Bonus>(duration, type, BonusSource::SPELL_EFFECT, value, BonusSourceID(), subtype));
 	}
 
-	/// The reason the melee description gives for not describing this attack.
-	std::string meleeCause(Striker striker, Target target, const std::function<void(CStack *, CStack *)> & prepare)
-	{
-		auto [attacker, defender] = deploy(striker, target, 20, 20);
-		prepare(attacker, defender);
-		const auto cause = battle::engagement::meleeEngagement(*battle(), *attacker, *defender, {attacker->getPosition()}).unsupported;
-		remove(attacker, defender);
-		return cause;
-	}
+	using Prepare = std::function<void(CStack *, CStack *)>;
 
-	void verifyRows(Striker striker, Target target)
+	/// Rows of attacks, each prepared by `prepare` and compared with the server's resolution.
+	void verifyRows(Striker striker, Target target, const Prepare & prepare = {},
+		std::initializer_list<std::pair<int, int>> rows = {{10, 30}, {20, 20}, {30, 10}, {50, 10}})
 	{
-		for(const auto [attackers, defenders] : {std::pair{10, 30}, std::pair{20, 20}, std::pair{30, 10}, std::pair{50, 10}})
+		for(const auto [attackers, defenders] : rows)
 			for(int seedValue = 1; seedValue <= 20; ++seedValue)
 			{
 				SCOPED_TRACE(testing::Message() << attackers << " vs " << defenders << " seed " << seedValue);
-				ASSERT_NO_FATAL_FAILURE(check(striker, target, attackers, defenders, seedValue));
+				auto [attacker, defender] = deploy(striker, target, attackers, defenders);
+				ASSERT_TRUE(attacker && defender);
+				if(prepare)
+					prepare(attacker, defender);
+				ASSERT_NO_FATAL_FAILURE(verify(battle::engagement::meleeEngagement(*battle(), *attacker, *defender,
+					{attacker->getPosition()}), attacker, defender, seedValue,
+					[&] { return attack(attacker, defender->getPosition()); }));
 			}
 	}
 };
@@ -96,54 +99,88 @@ TEST_F(EngagementCasesTest, AnAttackerKilledByTheAnswerMakesNoSecondBlow)
 	}
 }
 
-TEST_F(EngagementCasesTest, StateTheFirstHitEndsIsReportedNotDescribed)
+TEST_F(EngagementCasesTest, StateTheFirstHitEndsIsFollowed)
 {
 	startGame();
 	startBattle();
 	beginCombat();
-	EXPECT_EQ(meleeCause(Striker::SINGLE, Target::PLAIN, [](CStack *, CStack * defender)
+	const auto through = static_cast<BonusDuration::Type>(BonusDuration::UNTIL_BEING_ATTACKED | BonusDuration::N_TURNS);
 	{
-		grantUntil(defender, BonusType::NOT_ACTIVE, BonusDuration::UNTIL_BEING_ATTACKED);
-		grantUntil(defender, BonusType::NO_RETALIATION, BonusDuration::UNTIL_BEING_ATTACKED);
-	}), "an effect that ends when the stack is attacked") << "paralysed";
-	EXPECT_EQ(meleeCause(Striker::SINGLE, Target::PLAIN, [](CStack *, CStack * defender)
+		SCOPED_TRACE("paralysed: no answer to the first blow, an answer once it ends");
+		verifyRows(Striker::DOUBLE, Target::PLAIN, [&](CStack *, CStack * defender)
+		{
+			grantUntil(defender, BonusType::NOT_ACTIVE, through);
+			grantUntil(defender, BonusType::NO_RETALIATION, through);
+		});
+	}
 	{
-		grantUntil(defender, BonusType::NOT_ACTIVE, BonusDuration::UNTIL_BEING_ATTACKED);
-		grantUntil(defender, BonusType::GENERAL_DAMAGE_REDUCTION, BonusDuration::UNTIL_BEING_ATTACKED);
-	}), "an effect that ends when the stack is attacked") << "petrified";
-	EXPECT_EQ(meleeCause(Striker::SINGLE, Target::PLAIN, [this](CStack *, CStack * defender)
+		SCOPED_TRACE("petrified: the first blow halved, the second whole");
+		verifyRows(Striker::DOUBLE, Target::PLAIN, [&](CStack *, CStack * defender)
+		{
+			grantUntil(defender, BonusType::NOT_ACTIVE, through);
+			grantUntil(defender, BonusType::GENERAL_DAMAGE_REDUCTION, through, 50);
+		});
+	}
 	{
-		defender->addNewBonus(std::make_shared<Bonus>(newHorizonsFrozen::makeFrozenMarker(BonusSourceID(), battle()->getRound())));
-	}), "Frozen");
-	EXPECT_EQ(meleeCause(Striker::DOUBLE, Target::PLAIN, [](CStack * attacker, CStack *)
+		SCOPED_TRACE("Frozen: Shatter on the first blow, no answer, the second blow plain");
+		verifyRows(Striker::DOUBLE, Target::PLAIN, [this](CStack *, CStack * defender)
+		{
+			defender->addNewBonus(std::make_shared<Bonus>(newHorizonsFrozen::makeFrozenMarker(BonusSourceID(), battle()->getRound())));
+		});
+	}
 	{
-		grantUntil(attacker, BonusType::PRIMARY_SKILL, BonusDuration::UNTIL_ATTACK);
-	}), "an effect that ends when the stack attacks");
+		SCOPED_TRACE("an Attack bonus that ends with the first blow");
+		verifyRows(Striker::DOUBLE, Target::PLAIN, [](CStack * attacker, CStack *)
+		{
+			grantUntil(attacker, BonusType::PRIMARY_SKILL, BonusDuration::UNTIL_ATTACK, 20, BonusSubtypeID(PrimarySkill::ATTACK));
+		});
+	}
+	{
+		SCOPED_TRACE("a Defense bonus the defender keeps until it is hurt");
+		verifyRows(Striker::DOUBLE, Target::PLAIN, [](CStack *, CStack * defender)
+		{
+			grantUntil(defender, BonusType::PRIMARY_SKILL, BonusDuration::UNTIL_BEING_ATTACKED, 20, BonusSubtypeID(PrimarySkill::DEFENSE));
+		});
+	}
 }
 
-TEST_F(EngagementCasesTest, BastionIsReportedNotDescribed)
+TEST_F(EngagementCasesTest, BastionSoftensOnlyTheFirstBlow)
 {
 	startGame();
 	ASSERT_NO_FATAL_FAILURE(learnArmorer(defenderSideHero, newHorizonsCombatSkills::BASTION_PERK_ID));
 	startBattle();
 	beginCombat();
-	EXPECT_EQ(meleeCause(Striker::SINGLE, Target::PLAIN, [](CStack *, CStack * defender)
+	verifyRows(Striker::DOUBLE, Target::PLAIN, [](CStack *, CStack * defender)
 	{
-		grantUntil(defender, BonusType::UNIT_DEFENDING, BonusDuration::STACK_GETS_TURN);
-	}), "Bastion");
+		defender->addNewBonus(std::make_shared<Bonus>(BonusDuration::STACK_GETS_TURN, BonusType::UNIT_DEFENDING,
+			BonusSource::OTHER, 0, BonusSourceID()));
+	});
 }
 
-TEST_F(EngagementCasesTest, ArmorerLastStandOnEitherSideIsReportedNotDescribed)
+TEST_F(EngagementCasesTest, ArmorerLastStandOnEitherSide)
 {
 	startGame();
 	ASSERT_NO_FATAL_FAILURE(learnArmorer(attackerSideHero, newHorizonsArmorer::LAST_STAND_PERK_ID));
 	ASSERT_NO_FATAL_FAILURE(learnArmorer(defenderSideHero, newHorizonsArmorer::LAST_STAND_PERK_ID));
 	startBattle();
 	beginCombat();
-	EXPECT_EQ(meleeCause(Striker::SINGLE, Target::PLAIN, [](CStack *, CStack *) {}), "Armorer Last Stand");
-	battle()->consumeArmorerLastStand(BattleSide::ATTACKER);
-	EXPECT_EQ(meleeCause(Striker::SINGLE, Target::PLAIN, [](CStack *, CStack *) {}), "Armorer Last Stand")
-		<< "the defender's Last Stand alone";
+	// Each attack starts with both sides' Last Stand unspent.
+	const auto unspent = [this](CStack *, CStack *)
+	{
+		for(const auto side : {BattleSide::ATTACKER, BattleSide::DEFENDER})
+			battle()->getSide(side).armorerLastStandUsed = false;
+	};
+	// The defender's saves its last creature from the first blow; the second blow kills it.
+	verifyRows(Striker::DOUBLE, Target::PLAIN, unspent, {{50, 2}, {60, 3}});
+	// The attacker's saves it from the answer and ends its activation: no second blow.
+	verifyRows(Striker::DOUBLE, Target::PLAIN, unspent, {{1, 60}, {2, 60}});
+	auto [attacker, defender] = deploy(Striker::DOUBLE, Target::PLAIN, 1, 60);
+	unspent(attacker, defender);
+	const auto description = battle::engagement::meleeEngagement(*battle(), *attacker, *defender, {attacker->getPosition()});
+	const auto high = battle::engagement::walk(*battle(), description, *attacker, *defender, battle::engagement::Roll::HIGH);
+	ASSERT_EQ(high.blows.size(), 2u) << "the first blow and the answer";
+	EXPECT_EQ(high.lost, 0) << "one Crusader left at 1 HP";
+	remove(attacker, defender);
 }
 
 TEST_F(EngagementCasesTest, NoQuarterTakesTheAnswerOfABadlyHurtTarget)

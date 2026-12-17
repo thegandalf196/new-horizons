@@ -1,12 +1,16 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "Engagement.h"
+#include "EngagementUnit.h"
 
 #include "../CBattleInfoCallback.h"
 #include "../CUnitState.h"
 #include "../IBattleState.h"
+#include "../NewHorizonsArmorer.h"
 #include "../NewHorizonsCombatSkills.h"
+#include "../NewHorizonsFrozen.h"
 #include "../NewHorizonsOffense.h"
+#include "../UnitShieldState.h"
 #include "../../mapObjects/CGHeroInstance.h"
 
 VCMI_LIB_NAMESPACE_BEGIN
@@ -90,51 +94,134 @@ void engagementChances(const CBattleInfoCallback & battle, const Blow & blow, co
 	else
 		info.unluckyStrike = true;
 }
+
+/// What a walk spends during one engagement, beside each unit's own state.
+struct EngagementSpent
+{
+	EngagementFortune fortune;
+	std::array<bool, 2> answersLost{false, false}; ///< No Quarter took the retaliations: the attacker's, the defender's
+	std::array<bool, 2> lastStand{false, false}; ///< each battle side's Armorer Last Stand
+};
+
+/// The once-a-blow states a hit uses up, judged before it lands.
+struct EngagementConsumed
+{
+	bool frozen = false;
+	bool shatter = false;
+	bool bastion = false;
+};
+
+EngagementConsumed engagementConsumed(const CBattleInfoCallback & battle, const BattleAttackInfo & info,
+	const CUnitState & victim)
+{
+	EngagementConsumed result;
+	result.frozen = newHorizonsFrozen::isFrozen(victim);
+	result.shatter = result.frozen && newHorizonsFrozen::qualifiesForShatter(info, battle.getBattle()->getMagicRules());
+	result.bastion = newHorizonsCombatSkills::isPhysicalCreatureAttack(info.attacker, info.physicalDamage)
+		&& battle.battleHasBastionProtection(&victim);
+	return result;
+}
+
+/// Armorer Last Stand: a lethal physical hit on an eligible stack leaves one creature at 1 HP,
+/// once a battle for each side. Returns the damage the blow then deals.
+std::optional<int64_t> engagementLastStand(const CBattleInfoCallback & battle, const BattleAttackInfo & info,
+	const CUnitState & victim, int64_t struck, std::array<bool, 2> & spent)
+{
+	const auto side = battle.playerToSide(battle.battleGetOwner(&victim));
+	const auto index = engagementSideIndex(side);
+	if(!index || spent[*index] || battle.getBattle()->armorerLastStandUsed(side)
+		|| !newHorizonsArmorer::canTriggerLastStand(battle.battleGetOwnerHero(&victim), &victim)
+		|| !newHorizonsArmorer::isEligiblePhysicalAttack(info.attacker, info.physicalDamage))
+		return std::nullopt;
+	const auto preview = previewShieldDamage(victim, struck, DamageProvenance::PHYSICAL_CREATURE);
+	if(!preview || preview->healthLoss < victim.getAvailableHealth())
+		return std::nullopt;
+	const auto result = newHorizonsArmorer::resolveLastStandDamage(struck, struck - preview->postShield, 1,
+		victim.getAvailableHealth(), true, false);
+	if(!result.triggered)
+		return std::nullopt;
+	spent[*index] = true;
+	return result.damageToApply;
+}
+
+/// The effects the server removes once a blow has landed.
+void engagementEndEffects(const Blow & blow, WalkedUnit & actor, WalkedUnit & victim, bool shatter, bool hurt)
+{
+	static const CSelector untilBeingAttacked(Bonus::UntilBeingAttacked);
+	static const CSelector untilAttack(Bonus::UntilAttack);
+	static const CSelector untilOwnAttack(Bonus::UntilOwnAttack);
+	static const CSelector frozenMarker(newHorizonsFrozen::isMarker);
+	if(hurt)
+		victim.end(untilBeingAttacked);
+	actor.end(untilAttack);
+	if(blow.role == BlowRole::PRIMARY)
+		actor.end(untilOwnAttack);
+	if(shatter)
+		victim.end(frozenMarker);
+}
 }
 
 Outcome walk(const CBattleInfoCallback & battle, const Engagement & engagement, const Unit & attacker,
 	const Unit & defender, Roll roll, bool chances)
 {
 	Outcome outcome;
-	const auto attackerState = attacker.acquireState();
-	const auto defenderState = defender.acquireState();
+	WalkedUnit walkedAttacker(attacker);
+	WalkedUnit walkedDefender(defender);
 	int64_t previousDamage = 0;
-	EngagementFortune fortune;
-	std::array<bool, 2> answersLost{false, false}; ///< No Quarter took the retaliations: the attacker's, the defender's
+	bool provokerFrozen = false; ///< the previous blow's victim was Frozen before it
+	EngagementSpent spent;
 	for(const auto & blow : engagement.blows)
 	{
 		const bool attackersBlow = blow.actor == engagement.attacker;
-		auto & actor = attackersBlow ? *attackerState : *defenderState;
-		auto & victim = attackersBlow ? *defenderState : *attackerState;
-		if(!engagementGateHolds(battle, blow, actor, victim, std::exchange(previousDamage, 0), answersLost[attackersBlow ? 0 : 1]))
+		auto & actorUnit = attackersBlow ? walkedAttacker : walkedDefender;
+		auto & victimUnit = attackersBlow ? walkedDefender : walkedAttacker;
+		auto & actor = actorUnit.state();
+		auto & victim = victimUnit.state();
+		// A stack Frozen when struck does not answer in melee, though Shatter thaws it.
+		const bool deniedByFrost = std::exchange(provokerFrozen, false) && blow.role == BlowRole::RETALIATION;
+		if(deniedByFrost || !engagementGateHolds(battle, blow, actor, victim, std::exchange(previousDamage, 0),
+			spent.answersLost[attackersBlow ? 0 : 1]))
 			continue;
 		if(blow.role == BlowRole::COUNTERFIRE)
 			actor.archeryCounterfireRound = battle.battleGetRound();
 		auto info = blowInfo(blow, actor, victim);
 		const auto favoured = chances && roll != Roll::MID ? std::optional((roll == Roll::HIGH) == attackersBlow) : std::nullopt;
-		engagementChances(battle, blow, actor, victim, favoured, fortune, info);
+		engagementChances(battle, blow, actor, victim, favoured, spent.fortune, info);
 		BlowOutcome result{blow, battle.calculateDmgRange(info)};
 		result.lucky = info.luckyStrike;
 		result.unlucky = info.unluckyStrike;
 		result.doubled = info.deathBlow || info.doubleDamage;
+		const auto consumed = engagementConsumed(battle, info, victim);
 		const auto countBefore = victim.getCount();
 		const auto healthBefore = victim.getAvailableHealth();
 		auto struck = engagementPick(result.range.damage, roll, attackersBlow);
+		const auto stand = engagementLastStand(battle, info, victim, struck, spent.lastStand);
+		if(stand)
+			struck = *stand;
 		victim.damage(struck);
 		// What the victim lost: a clone vanishes whole, whatever the blow's amount.
 		result.damage = healthBefore - victim.getAvailableHealth();
 		result.kills = countBefore - victim.getCount();
 		previousDamage = result.damage;
+		provokerFrozen = consumed.frozen;
 		// No Quarter takes the remaining retaliations of a stack it leaves badly hurt.
 		if(victim.alive() && battle.battleCanTriggerNoQuarter(info)
 			&& newHorizonsOffense::belowNoQuarterThreshold(victim.getAvailableHealth(), battle::getMaximumHealth(victim)))
-			answersLost[attackersBlow ? 1 : 0] = true;
+			spent.answersLost[attackersBlow ? 1 : 0] = true;
+		if(consumed.bastion)
+			victim.armorerBastionRound = battle.battleGetRound();
+		if(stand)
+			victim.armorerLastStandDefending = true;
 		// Counterfire is a reaction shot, not a retaliation: it spends a shot but no retaliation.
 		actor.afterAttack(blow.ranged, blow.role != BlowRole::PRIMARY && blow.role != BlowRole::COUNTERFIRE,
 			newHorizonsCombatSkills::isPhysicalAttackDamage(&actor, blow.ranged));
 		(attackersBlow ? outcome.dealt : outcome.taken) += result.damage;
 		(attackersBlow ? outcome.killed : outcome.lost) += result.kills;
 		outcome.blows.push_back(std::move(result));
+		engagementEndEffects(blow, actorUnit, victimUnit, consumed.shatter, outcome.blows.back().damage > 0);
+		// Last Stand on the attacker, after an answer, ends its activation: no blow follows.
+		if(stand && !attackersBlow)
+			break;
 	}
 	return outcome;
 }

@@ -40,6 +40,7 @@ const JsonNode * creatureAbilities(const JsonNode & rules)
 			return nullptr;
 	return &data;
 }
+}
 
 bool isMarker(const Bonus * bonus)
 {
@@ -48,7 +49,6 @@ bool isMarker(const Bonus * bonus)
 		return false;
 	const auto metadata = physicalAfflictions::markerMetadata(*bonus);
 	return metadata && metadata->kind == "frozen";
-}
 }
 
 void validateRules(const JsonNode & rules, int version)

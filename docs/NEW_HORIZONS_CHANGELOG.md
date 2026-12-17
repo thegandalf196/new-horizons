@@ -55,6 +55,11 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
   the top of a range needs such a roll, the line ends with "(with Luck)" or
   "(with double damage)". Perfect Fortune is certain, so it moves the whole
   range. The badges follow the same range.
+- **Forecasts follow what the first blow ends.** Paralysis, Petrify and other
+  effects that end when a stack is hurt, bonuses that end with a stack's own
+  attack, Frozen with its Shatter, Armorer Bastion and Armorer Last Stand now
+  change only the blows they really touch. Each blow after them is forecast
+  as it lands, and Last Stand on your stack ends its attack, as it does.
 - **Computer heroes no longer wait behind the guards.** A computer hero that
   had used up every reward and unexplored path on its side of wandering
   monsters or an occupied neutral garrison rested every day for the rest of

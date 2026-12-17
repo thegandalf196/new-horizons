@@ -1,0 +1,41 @@
+/* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
+#pragma once
+
+#include "../CUnitState.h"
+
+VCMI_LIB_NAMESPACE_BEGIN
+
+namespace battle::engagement
+{
+/// One of the two units as a walk plays it. It starts as an ordinary copy of the live
+/// unit; once a blow ends or adds an effect, the copy keeps bonuses of its own, so the
+/// blows after it are struck as the server strikes them. The battle is never changed.
+class WalkedUnit
+{
+public:
+	explicit WalkedUnit(const Unit & live);
+	~WalkedUnit();
+	WalkedUnit(const WalkedUnit &) = delete;
+	WalkedUnit & operator=(const WalkedUnit &) = delete;
+
+	CUnitState & state() { return projected ? *projected : *plain; }
+	/// Ends the effects `selector` picks, as the server removes them; effects added later stay.
+	void end(const CSelector & selector);
+	/// Gives the unit an effect, as a landed spell or ability does.
+	void add(const Bonus & bonus);
+
+private:
+	class Bonuses;
+	void project();
+
+	const Unit & live;
+	/// The ordinary copy; once projected, the source the unit's own bonuses are read from.
+	std::shared_ptr<CUnitState> plain;
+	/// The live unit carries an effect a blow can end; checked once, a walk runs often.
+	bool endable = false;
+	std::unique_ptr<Bonuses> bonuses;
+	std::unique_ptr<CUnitStateDetached> projected;
+};
+}
+
+VCMI_LIB_NAMESPACE_END

@@ -36,30 +36,6 @@ namespace checks
 {
 namespace
 {
-/// State that the first hit of either side removes or uses up on the server, so that the
-/// blows after it are struck differently; empty when the two units carry none.
-std::string engagementConsumedState(const CBattleInfoCallback & battle, const Unit & attacker, const Unit & defender)
-{
-	static const CSelector untilBeingAttacked(Bonus::UntilBeingAttacked);
-	static const CSelector untilAttack = CSelector(Bonus::UntilAttack).Or(CSelector(Bonus::UntilOwnAttack));
-	for(const auto * unit : {&attacker, &defender})
-	{
-		if(unit->hasBonus(untilBeingAttacked))
-			return "an effect that ends when the stack is attacked";
-		if(unit->hasBonus(untilAttack))
-			return "an effect that ends when the stack attacks";
-		if(newHorizonsFrozen::isFrozen(*unit))
-			return "Frozen";
-		if(battle.battleHasBastionProtection(unit))
-			return "Bastion";
-		const auto side = battle.playerToSide(battle.battleGetOwner(unit));
-		if((side == BattleSide::ATTACKER || side == BattleSide::DEFENDER) && !battle.getBattle()->armorerLastStandUsed(side)
-			&& newHorizonsArmorer::canTriggerLastStand(battle.battleGetFightingHero(side), unit))
-			return "Armorer Last Stand";
-	}
-	return {};
-}
-
 /// A random effect of a hit, in either direction, that can change the blows after it.
 std::string engagementChanceEffect(const CBattleInfoCallback & battle, const Unit & attacker, const Unit & defender,
 	const BattleAttackInfo & opening)
@@ -105,8 +81,6 @@ std::string sharedUnsupported(const CBattleInfoCallback & battle, const Unit & a
 		return "Defiant";
 	if(newHorizonsParalyzingGaze::canConsume(defender))
 		return "Paralyzing Gaze";
-	if(auto consumed = engagementConsumedState(battle, attacker, defender); !consumed.empty())
-		return consumed;
 	return engagementChanceEffect(battle, attacker, defender, opening);
 }
 

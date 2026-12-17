@@ -205,6 +205,7 @@ set(lib_MAIN_SRCS
 	battle/engagement/EngagementChecks.cpp
 	battle/engagement/EngagementMelee.cpp
 	battle/engagement/EngagementRanged.cpp
+	battle/engagement/EngagementUnit.cpp
 	battle/engagement/EngagementWalk.cpp
 	battle/DamageFinalization.cpp
 	battle/ResidualLife.cpp
@@ -1523,6 +1524,7 @@ set(lib_MAIN_HEADERS
 	battle/BattleAttackInfo.h
 	battle/engagement/Engagement.h
 	battle/engagement/EngagementChecks.h
+	battle/engagement/EngagementUnit.h
 	battle/BattleHex.h
 	battle/GateDrawbridgeFootprint.h
 	battle/BattleHexArray.h
