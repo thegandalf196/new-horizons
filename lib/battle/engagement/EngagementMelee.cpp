@@ -11,6 +11,8 @@
 #include "../NewHorizonsCombatSkills.h"
 #include "../NewHorizonsCoordinatedMarks.h"
 #include "../NewHorizonsFrozen.h"
+#include "../NewHorizonsParalyzingGaze.h"
+#include "../CObstacleInstance.h"
 #include "../../mapObjects/CGHeroInstance.h"
 
 VCMI_LIB_NAMESPACE_BEGIN
@@ -19,6 +21,29 @@ namespace battle::engagement
 {
 namespace
 {
+/// Damage the attacker may take while it moves into place: overwatch reactions and
+/// obstacles that act on the hexes it passes.
+std::string engagementMoveUnsupported(const CBattleInfoCallback & battle, const Unit & attacker, BattleHex from)
+{
+	const auto start = attacker.getPosition();
+	if(!from.isValid() || !start.isValid() || from == start)
+		return {};
+	if(!battle.battleGetOverwatchReactors(&attacker, start, from).empty())
+		return "Overwatch";
+	const auto obstacles = battle.battleGetAllObstacles();
+	if(std::ranges::none_of(obstacles, [](const auto & obstacle) { return obstacle->triggersEffects(); }))
+		return {};
+	auto passed = battle.getPath(start, from, &attacker).first;
+	passed.insert(from);
+	if(const auto tail = attacker.occupiedHex(from); tail.isValid())
+		passed.insert(tail);
+	for(const auto & hex : passed)
+		for(const auto & obstacle : battle.battleGetAllObstaclesOnPos(hex, false))
+			if(obstacle->triggersEffects())
+				return "an obstacle on the path";
+	return {};
+}
+
 /// Why the server might strike this melee attack differently from its plain blows; empty when nothing does.
 std::string engagementMeleeUnsupported(const CBattleInfoCallback & battle, const Unit & attacker,
 	const Unit & defender, const BattleAttackInfo & opening)
@@ -46,7 +71,9 @@ std::string engagementMeleeUnsupported(const CBattleInfoCallback & battle, const
 	}
 	if(consecratedArms::fearlessAdvanceChance(attacker) > 0)
 		return "Fearless Advance";
-	return {};
+	if(newHorizonsParalyzingGaze::qualifiesAttack(battle, &attacker, &defender, false, true, false))
+		return "Paralyzing Gaze";
+	return engagementMoveUnsupported(battle, attacker, opening.attackerPos);
 }
 }
 

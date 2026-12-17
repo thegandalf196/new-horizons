@@ -1,0 +1,252 @@
+/* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
+#pragma once
+#include "BattleTestFixture.h"
+
+#include "../../../AI/HorizonsBattleAI/AttackForecast.h"
+#include "../../../lib/GameConstants.h"
+#include "../../../lib/battle/CPlayerBattleCallback.h"
+#include "../../../lib/battle/CUnitState.h"
+#include "../../../lib/battle/NewHorizonsArchery.h"
+#include "../../../lib/battle/engagement/Engagement.h"
+#include "../../../lib/callback/GameRandomizer.h"
+#include "../../../lib/mapObjects/CGHeroInstance.h"
+#include "../../../lib/modding/CModHandler.h"
+#include "../../../lib/networkPacks/PacksForClientBattle.h"
+#include "../../../server/CGameHandler.h"
+#include "../../../server/battles/BattleProcessor.h"
+
+/// Builds one attack, describes it, lets the server resolve it, and compares the two.
+namespace engagementTest
+{
+enum class Striker { SINGLE, DOUBLE, NO_RETALIATION, LONG_REACH, SHOOTER };
+enum class Target { PLAIN, FIRST_STRIKE, UNLIMITED, RETALIATED, DOOMED };
+enum class Shooter { SINGLE, DOUBLE, LAST_SHOT };
+enum class Mark { PLAIN, SHOOTS_BACK, SHOOTS_FIRST, DOOMED };
+/// Both stacks' Luck: none at all, -3, +3, or Perfect Fortune on both sides.
+enum class Fortune { NONE, UNLUCKY, LUCKY, CERTAIN };
+
+/// One blow as the server records it and as the description names it.
+struct StruckBlow
+{
+	uint32_t actor;
+	uint32_t victim;
+	bool counter;
+	bool operator==(const StruckBlow &) const = default;
+};
+
+class EngagementForecastFixture : public BattleTestFixture
+{
+protected:
+	using Striker = engagementTest::Striker;
+	using Target = engagementTest::Target;
+	using Shooter = engagementTest::Shooter;
+	using Mark = engagementTest::Mark;
+	using Fortune = engagementTest::Fortune;
+
+	void SetUp() override
+	{
+		BattleTestFixture::SetUp();
+		if(!vstd::contains(LIBRARY->modh->getActiveMods(), GameConstants::NEW_HORIZONS_MOD_SCOPE))
+			GTEST_SKIP() << "Requires the New Horizons content module";
+	}
+
+	static void grant(CStack * stack, BonusType type, int value = 1, BonusSubtypeID subtype = BonusSubtypeID())
+	{
+		stack->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT, type, BonusSource::OTHER, value,
+			BonusSourceID(), subtype));
+	}
+
+	template<typename Spend>
+	void spend(const CStack * stack, Spend && spendOn)
+	{
+		auto state = stack->acquireState();
+		spendOn(*state);
+		BattleUnitsChanged changed;
+		changed.battleID = BattleID(0);
+		UnitChanges update(state->unitId(), UnitChanges::EOperation::UPDATE);
+		update.data = state->save();
+		changed.changedStacks.push_back(std::move(update));
+		gameHandler->sendAndApply(changed);
+	}
+
+	std::pair<CStack *, CStack *> deploy(Striker striker, Target target, int attackers, int defenders)
+	{
+		const char * name = striker == Striker::DOUBLE ? "core:crusader" : striker == Striker::SHOOTER ? "core:archer" : "core:swordsman";
+		auto * attacker = addStack(BattleSide::ATTACKER, creatureByName(name),
+			striker == Striker::LONG_REACH ? BattleHex(4, 5) : BattleHex(5, 5), attackers);
+		auto * defender = addStack(BattleSide::DEFENDER, creatureByName("core:swordsman"), BattleHex(6, 5),
+			target == Target::DOOMED ? 2 : defenders);
+		calm(attacker, defender);
+		if(striker == Striker::NO_RETALIATION)
+			blockRetaliation(attacker);
+		if(striker == Striker::LONG_REACH)
+			grant(attacker, BonusType::LONG_REACH);
+		if(target == Target::FIRST_STRIKE)
+			grant(defender, BonusType::FIRST_STRIKE, 0, BonusCustomSubtype::damageTypeAll);
+		if(target == Target::UNLIMITED)
+			grant(defender, BonusType::UNLIMITED_RETALIATIONS);
+		if(target == Target::RETALIATED)
+			spend(defender, [](battle::CUnitState & state) { state.counterAttacks.use(); });
+		return {attacker, defender};
+	}
+
+	Fortune fortune = Fortune::NONE;
+	int luckyBlows = 0; ///< blows the server struck as lucky so far
+
+	void calm(CStack * attacker, CStack * defender)
+	{
+		for(auto * stack : {attacker, defender})
+		{
+			grant(stack, BonusType::NO_MORALE);
+			if(fortune == Fortune::NONE)
+				grant(stack, BonusType::NO_LUCK);
+			else if(fortune != Fortune::CERTAIN)
+				grant(stack, BonusType::LUCK, fortune == Fortune::LUCKY ? 3 : -3);
+		}
+		for(const auto side : {BattleSide::ATTACKER, BattleSide::DEFENDER})
+			battle()->setPerfectFortuneState(side, {fortune == Fortune::CERTAIN, false});
+	}
+
+	std::pair<CStack *, CStack *> deployVolley(Shooter shooter, Mark mark, int attackers, int defenders)
+	{
+		auto * attacker = addStack(BattleSide::ATTACKER, creatureByName(shooter == Shooter::SINGLE ? "core:archer" : "core:marksman"),
+			BattleHex(2, 5), attackers);
+		auto * defender = addStack(BattleSide::DEFENDER, creatureByName(mark == Mark::DOOMED ? "core:pikeman" : "core:archer"),
+			BattleHex(10, 5), mark == Mark::DOOMED ? 2 : defenders);
+		calm(attacker, defender);
+		if(shooter == Shooter::LAST_SHOT)
+			spend(attacker, [](battle::CUnitState & state) { state.shots.use(state.shots.available() - 1); });
+		if(mark == Mark::SHOOTS_BACK || mark == Mark::SHOOTS_FIRST)
+			grant(defender, BonusType::RANGED_RETALIATION);
+		if(mark == Mark::SHOOTS_FIRST)
+			grant(defender, BonusType::FIRST_STRIKE, 0, BonusCustomSubtype::damageTypeRanged);
+		return {attacker, defender};
+	}
+
+	bool shoot(const CStack * shooter, const CStack * target)
+	{
+		battle()->activeStack = shooter->unitId();
+		return gameHandler->battles->makePlayerBattleAction(BattleID(0),
+			battle()->sideToPlayer(shooter->unitSide()), BattleAction::makeShotAttack(shooter, target));
+	}
+
+	void remove(const CStack * attacker, const CStack * defender)
+	{
+		BattleUnitsChanged pack;
+		pack.battleID = BattleID(0);
+		for(const auto * stack : {attacker, defender})
+			pack.changedStacks.emplace_back(stack->unitId(), UnitChanges::EOperation::REMOVE);
+		gameHandler->sendAndApply(pack);
+	}
+
+	static std::vector<StruckBlow> described(const battle::engagement::Outcome & outcome)
+	{
+		std::vector<StruckBlow> result;
+		for(const auto & made : outcome.blows)
+			result.push_back({made.blow.actor, made.blow.victim, made.blow.role != battle::engagement::BlowRole::PRIMARY});
+		return result;
+	}
+
+	std::vector<StruckBlow> recorded(const CStack * attacker, const CStack * defender)
+	{
+		std::vector<StruckBlow> result;
+		for(const auto & made : server.attacks)
+			for(const auto & hit : made.bsa)
+				if(hit.stackAttacked == attacker->unitId() || hit.stackAttacked == defender->unitId())
+				{
+					result.push_back({made.stackAttacking, hit.stackAttacked, made.counter()});
+					luckyBlows += made.lucky();
+				}
+		return result;
+	}
+
+	static void expectWithin(int64_t value, const DamageRange & range, const char * what)
+	{
+		EXPECT_GE(value, range.min) << what;
+		EXPECT_LE(value, range.max) << what;
+	}
+
+	/// Forecast, AI midpoint and the server's own resolution of one attack.
+	void check(Striker striker, Target target, int attackers, int defenders, int seedValue)
+	{
+		auto [attacker, defender] = deploy(striker, target, attackers, defenders);
+		ASSERT_TRUE(attacker && defender);
+		verify(battle::engagement::meleeEngagement(*battle(), *attacker, *defender, {attacker->getPosition()}),
+			attacker, defender, seedValue, [&] { return attack(attacker, defender->getPosition()); });
+	}
+
+	void checkVolley(Shooter shooter, Mark mark, int attackers, int defenders, int seedValue)
+	{
+		auto [attacker, defender] = deployVolley(shooter, mark, attackers, defenders);
+		ASSERT_TRUE(attacker && defender);
+		verify(battle::engagement::rangedEngagement(*battle(), *attacker, *defender), attacker, defender, seedValue,
+			[&] { return shoot(attacker, defender); });
+	}
+
+	/// A melee attack after a real move: `name` walks or flies from (3, 5) to (9, 5) and strikes
+	/// a Swordsman stack at (10, 5).
+	void checkMove(const char * name, int attackers, int defenders, int seedValue)
+	{
+		auto * attacker = addStack(BattleSide::ATTACKER, creatureByName(name), BattleHex(3, 5), attackers);
+		auto * defender = addStack(BattleSide::DEFENDER, creatureByName("core:swordsman"), BattleHex(10, 5), defenders);
+		ASSERT_TRUE(attacker && defender);
+		calm(attacker, defender);
+		const BattleHex from(9, 5);
+		const int distance = static_cast<int>(battle()->battleGetDistances(attacker, attacker->getPosition())[from.toInt()]);
+		ASSERT_GT(distance, 0);
+		const battle::engagement::Leg leg{from, distance, attacker->hasBonusOfType(BonusType::FLYING) ? distance : 0};
+		verify(battle::engagement::meleeEngagement(*battle(), *attacker, *defender, leg), attacker, defender, seedValue, [&]
+		{
+			battle()->activeStack = attacker->unitId();
+			return gameHandler->battles->makePlayerBattleAction(BattleID(0), battle()->sideToPlayer(attacker->unitSide()),
+				BattleAction::makeMeleeAttack(attacker, defender->getPosition(), from));
+		});
+	}
+
+	/// What the battle AI prices for the same attack, from its own player's view.
+	horizonsBattleForecast::AttackForecast aiForecast(const battle::engagement::Engagement & description,
+		const CStack * attacker, const CStack * defender) const
+	{
+		const CPlayerBattleCallback view(battle(), battle()->sideToPlayer(attacker->unitSide()));
+		const bool ranged = std::ranges::any_of(description.blows, [&description](const auto & blow)
+		{
+			return blow.actor == description.attacker && blow.ranged;
+		});
+		BattleAttackInfo hit(attacker, defender, description.leg.distance, ranged);
+		hit.attackerPos = description.leg.from;
+		hit.voluntaryTravelDistance = description.leg.distance;
+		hit.voluntaryFlightDistance = description.leg.voluntaryFlight;
+		return horizonsBattleForecast::forecast(view, hit, horizonsBattleForecast::strikeCount(view, *attacker, ranged), true);
+	}
+
+	template<typename Act>
+	void verify(const battle::engagement::Engagement & description, CStack * attacker, CStack * defender, int seedValue, Act && act)
+	{
+		namespace engagement = battle::engagement;
+		ASSERT_TRUE(description.supported()) << description.unsupported;
+		const auto shown = engagement::forecast(*battle(), description, *attacker, *defender);
+		std::vector<std::vector<StruckBlow>> corners;
+		for(const auto roll : {engagement::Roll::LOW, engagement::Roll::MID, engagement::Roll::HIGH})
+			corners.push_back(described(engagement::walk(*battle(), description, *attacker, *defender, roll)));
+		const auto priced = aiForecast(description, attacker, defender);
+
+		const auto defenderHealth = defender->getAvailableHealth();
+		const auto defenderCount = defender->getCount();
+		const auto attackerHealth = attacker->getAvailableHealth();
+		const auto attackerCount = attacker->getCount();
+		gameHandler->randomizer->setSeed(seedValue);
+		server.attacks.clear();
+		ASSERT_TRUE(act());
+
+		expectWithin(defenderHealth - defender->getAvailableHealth(), shown.dealt.damage, "damage dealt");
+		expectWithin(defenderCount - defender->getCount(), shown.dealt.kills, "kills");
+		expectWithin(attackerHealth - attacker->getAvailableHealth(), shown.taken.damage, "damage taken");
+		expectWithin(attackerCount - attacker->getCount(), shown.taken.kills, "losses");
+		EXPECT_TRUE(std::ranges::find(corners, recorded(attacker, defender)) != corners.end())
+			<< "the server made blows the description does not list";
+		expectWithin(priced.damage.min, shown.dealt.damage, "AI damage dealt");
+		expectWithin(priced.counter.min, shown.taken.damage, "AI damage taken");
+		remove(attacker, defender);
+	}
+};
+}

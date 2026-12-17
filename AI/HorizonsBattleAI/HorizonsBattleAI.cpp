@@ -7,7 +7,7 @@
 #include "../../lib/battle/CPlayerBattleCallback.h"
 #include "../../lib/battle/IBattleState.h"
 #include "../../lib/battle/NewHorizonsDreadCavalry.h"
-#include "../../lib/battle/engagement/Engagement.h"
+#include "AttackForecast.h"
 #include "../../lib/battle/NewHorizonsDemonicGating.h"
 #include "../../lib/callback/CBattleCallback.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
@@ -34,39 +34,6 @@ struct Choice
 double damageValue(const battle::Unit & unit, const DamageRange & damage)
 {
 	return horizonsCombat::healthValue(unit, std::min<double>(unit.getAvailableHealth(), damage.min * 0.5 + damage.max * 0.5));
-}
-
-struct AttackForecast
-{
-	DamageRange damage;
-	DamageRange counter;
-};
-
-int strikeCount(const CPlayerBattleCallback & battle, const battle::Unit & unit, bool shot)
-{
-	const auto * state = dynamic_cast<const battle::CUnitState *>(&unit);
-	if(shot && state && state->rangedFollowUpDamagePercent > 0)
-		return 1;
-	return shot ? battle::engagement::volleyShots(battle, unit)
-		: std::max(1, battle::engagement::blowCount(battle, unit, battle.playerToSide(battle.battleGetActionController(&unit)), false));
-}
-
-/// The middle walk of the described attack; an attack not described yet repeats its
-/// first blow for every strike, up to what the target has left.
-AttackForecast forecast(const CPlayerBattleCallback & battle, const BattleAttackInfo & hit, int strikes, bool priceCounter)
-{
-	namespace engagement = battle::engagement;
-	const auto described = hit.shooting ? engagement::rangedEngagement(battle, *hit.attacker, *hit.defender)
-		: engagement::meleeEngagement(battle, *hit.attacker, *hit.defender, {hit.attackerPos, hit.chargeDistance, hit.voluntaryFlightDistance});
-	if(described.supported())
-	{
-		const auto middle = engagement::walk(battle, described, *hit.attacker, *hit.defender, engagement::Roll::MID);
-		return {{middle.dealt, middle.dealt}, {middle.taken, middle.taken}};
-	}
-	DamageEstimation counter;
-	const auto first = battle.battleEstimateDamage(hit, !hit.shooting && priceCounter ? &counter : nullptr);
-	const auto health = hit.defender->getAvailableHealth();
-	return {{std::min(health, first.damage.min * strikes), std::min(health, first.damage.max * strikes)}, counter.damage};
 }
 
 double enemyDamageValue(const battle::Unit & unit, const DamageRange & damage)
@@ -119,7 +86,8 @@ std::vector<MeleeReply> meleeReplies(const CPlayerBattleCallback & battle, const
 		if(!enemy->willMove() || !enemy->getPosition().isAvailable()
 			|| !battle.battleCanAttackUnitAction(enemy, &actor))
 			continue;
-		const auto strike = forecast(battle, BattleAttackInfo(enemy, &actor, 0, false), strikeCount(battle, *enemy, false), false);
+		const auto strike = horizonsBattleForecast::forecast(battle, BattleAttackInfo(enemy, &actor, 0, false),
+			horizonsBattleForecast::strikeCount(battle, *enemy, false), false);
 		MeleeReply reply{enemy, {}, damageValue(actor, strike.damage)};
 		// Use only landing squares accessible in our view. The union is computed
 		// once per enemy, then reused for every footprint the active stack considers.
@@ -149,7 +117,7 @@ double suppressibleVolley(const CPlayerBattleCallback & battle, const CStack & b
 	if(contact.empty() || !shooter.willMove() || shooter.canShootBlocked() || shooter.unitOwner() == blocker.unitOwner()
 		|| !battle.battleCanShoot(&shooter))
 		return 0;
-	const int shots = strikeCount(battle, shooter, true);
+	const int shots = horizonsBattleForecast::strikeCount(battle, shooter, true);
 	double best = 0;
 	for(const auto * ally : units)
 	{
@@ -161,7 +129,7 @@ double suppressibleVolley(const CPlayerBattleCallback & battle, const CStack & b
 				BattleAttackInfo shot(&shooter, ally, 0, true);
 				shot.attackerPos = shooter.getPosition();
 				shot.defenderPos = tile;
-				best = std::max(best, damageValue(*ally, forecast(battle, shot, shots, false).damage));
+				best = std::max(best, damageValue(*ally, horizonsBattleForecast::forecast(battle, shot, shots, false).damage));
 			}
 	}
 	return best;
@@ -256,8 +224,8 @@ BattleAction chooseStackAction(const CPlayerBattleCallback & battle, const CStac
 	Choice attack{BattleAction::makeNoAction(&actor), continuation ? 0.0 : -std::numeric_limits<double>::infinity()};
 	Choice movement{BattleAction::makeDefend(&actor), 0.0};
 	const auto living = battle.battleAliveUnits();
-	const int meleeStrikes = strikeCount(battle, actor, false);
-	const int rangedStrikes = strikeCount(battle, actor, true);
+	const int meleeStrikes = horizonsBattleForecast::strikeCount(battle, actor, false);
+	const int rangedStrikes = horizonsBattleForecast::strikeCount(battle, actor, true);
 	const auto replies = meleeReplies(battle, actor, living);
 	const double standingRisk = exposure(replies, actor, actor.getPosition());
 	const double armyValue = horizonsCombat::healthValue(actor, actor.getAvailableHealth());
@@ -285,12 +253,13 @@ BattleAction chooseStackAction(const CPlayerBattleCallback & battle, const CStac
 					BattleAttackInfo info(&actor, target, 0, true);
 					info.attackerPos = actor.getPosition();
 					info.defenderPos = hit;
-					const auto estimate = forecast(battle, info, rangedStrikes, false);
+					const auto estimate = horizonsBattleForecast::forecast(battle, info, rangedStrikes, false);
 					auto shot = BattleAction::makeShotAttack(&actor, target);
 					shot.target.clear();
 					shot.aimToHex(hit);
 					const auto poison = horizonsCombat::venomShotValue(battle, info, std::midpoint(estimate.damage.min, estimate.damage.max));
-					attack.offer(std::move(shot), enemyDamageValue(*target, estimate.damage) + poison + collateral(battle, actor, target, hit, info));
+					attack.offer(std::move(shot), enemyDamageValue(*target, estimate.damage) - damageValue(actor, estimate.counter)
+						+ poison + collateral(battle, actor, target, hit, info));
 				}
 		if(shootingOnly || !target->getPosition().isAvailable())
 			continue;
@@ -322,7 +291,7 @@ BattleAction chooseStackAction(const CPlayerBattleCallback & battle, const CStac
 				info.attackerPos = from;
 				info.voluntaryTravelDistance = steps;
 				info.voluntaryFlightDistance = reach.params.flying ? steps : 0;
-				const auto damage = forecast(battle, info, meleeStrikes, true);
+				const auto damage = horizonsBattleForecast::forecast(battle, info, meleeStrikes, true);
 				double value = enemyDamageValue(*target, damage.damage) - damageValue(actor, damage.counter);
 				value += collateral(battle, actor, target, target->getPosition(), info);
 				const auto finalHex = actor.hasBonusOfType(BonusType::RETURN_AFTER_STRIKE) ? actor.getPosition() : from;

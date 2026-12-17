@@ -2866,7 +2866,7 @@ std::string BattleActionsController::shotStatusMessage(const BattleHex & targetH
 		result += "\n" + formatRetaliation(retaliation, estimation.kills.max == targetStack->getCount()) + battleSpellHitPreview::chanceNote(shown.takenTop);
 	const auto & battle = *owner.getBattle();
 	result += pointBlankPresentation::status(battle, *shooter, targetHex);
-	result += battleSpellHitPreview::volleyNote(battle.battleEstimateDamage(BattleAttackInfo(shooter, targetStack, 0, true)), shots);
+	result += battleSpellHitPreview::volleyNote(battle.battleEstimateDamage(BattleAttackInfo(shooter, targetStack, 0, true)), retaliation.damage.max > 0 ? 1 : shots);
 	if(battle.battleHasPendingRangedFollowUp(shooter))
 		result += "\nMaster Gunner follow-up: "
 			+ std::to_string(battle.battleGetRangedFollowUpDamagePercent(shooter))

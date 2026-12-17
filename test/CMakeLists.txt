@@ -856,6 +856,7 @@ set(test_SRCS
 		server/battles/NewHorizonsCleaveTest.cpp
 		server/battles/NewHorizonsVolleyForecastTest.cpp
 		server/battles/EngagementMeleeForecastTest.cpp
+		server/battles/EngagementCasesTest.cpp
 		server/battles/CleaveStateSerializationTest.cpp
 		server/battles/NewHorizonsNoQuarterTest.cpp
 		server/battles/NewHorizonsDefiantTest.cpp
@@ -1342,6 +1343,7 @@ set(test_HEADERS
 		spells/targetConditions/TargetConditionItemFixture.h
 
 		server/battles/BattleTestFixture.h
+		server/battles/EngagementForecastFixture.h
 		server/battles/MagicShotRainFixture.h
 		server/battles/MagicShotStrikeFixture.h
 		server/battles/MagicShotStrikeProjection.h

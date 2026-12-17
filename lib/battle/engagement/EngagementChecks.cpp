@@ -7,7 +7,10 @@
 #include "../NewHorizonsArmorer.h"
 #include "../NewHorizonsBulwark.h"
 #include "../NewHorizonsCombatSkills.h"
+#include "../NewHorizonsFrozen.h"
 #include "../NewHorizonsParalyzingGaze.h"
+#include "../NewHorizonsSpecialtyProcs.h"
+#include "../IBattleState.h"
 #include "../../mapObjects/CGHeroInstance.h"
 
 VCMI_LIB_NAMESPACE_BEGIN
@@ -31,6 +34,53 @@ int volleyShots(const CBattleInfoCallback & battle, const Unit & shooter)
 
 namespace checks
 {
+namespace
+{
+/// State that the first hit of either side removes or uses up on the server, so that the
+/// blows after it are struck differently; empty when the two units carry none.
+std::string engagementConsumedState(const CBattleInfoCallback & battle, const Unit & attacker, const Unit & defender)
+{
+	static const CSelector untilBeingAttacked(Bonus::UntilBeingAttacked);
+	static const CSelector untilAttack = CSelector(Bonus::UntilAttack).Or(CSelector(Bonus::UntilOwnAttack));
+	for(const auto * unit : {&attacker, &defender})
+	{
+		if(unit->hasBonus(untilBeingAttacked))
+			return "an effect that ends when the stack is attacked";
+		if(unit->hasBonus(untilAttack))
+			return "an effect that ends when the stack attacks";
+		if(newHorizonsFrozen::isFrozen(*unit))
+			return "Frozen";
+		if(battle.battleHasBastionProtection(unit))
+			return "Bastion";
+		const auto side = battle.playerToSide(battle.battleGetOwner(unit));
+		if((side == BattleSide::ATTACKER || side == BattleSide::DEFENDER) && !battle.getBattle()->armorerLastStandUsed(side)
+			&& newHorizonsArmorer::canTriggerLastStand(battle.battleGetFightingHero(side), unit))
+			return "Armorer Last Stand";
+	}
+	return {};
+}
+
+/// A random effect of a hit, in either direction, that can change the blows after it.
+std::string engagementChanceEffect(const CBattleInfoCallback & battle, const Unit & attacker, const Unit & defender,
+	const BattleAttackInfo & opening)
+{
+	const auto & rules = battle.getBattle()->getMagicRules();
+	BattleAttackInfo answer(&defender, &attacker, 0, opening.shooting);
+	answer.retaliation = true;
+	for(const auto & [unit, hit] : {std::pair{&attacker, &opening}, std::pair{&defender, static_cast<const BattleAttackInfo *>(&answer)}})
+	{
+		if(unit->hasBonusOfType(BonusType::SPELL_AFTER_ATTACK)
+			|| !newHorizonsSpecialtyProcs::additionalAttackSpells(battle, *unit, hit->shooting).empty())
+			return "spell after attack";
+		if(newHorizonsFrozen::isFreezingTouchAttacker(*unit, rules))
+			return "Freezing Touch";
+		if(newHorizonsSpecialtyProcs::stunChance(battle, *hit) > 0)
+			return "stun";
+	}
+	return {};
+}
+}
+
 std::string sharedUnsupported(const CBattleInfoCallback & battle, const Unit & attacker, const Unit & defender,
 	const BattleAttackInfo & opening)
 {
@@ -55,7 +105,9 @@ std::string sharedUnsupported(const CBattleInfoCallback & battle, const Unit & a
 		return "Defiant";
 	if(newHorizonsParalyzingGaze::canConsume(defender))
 		return "Paralyzing Gaze";
-	return {};
+	if(auto consumed = engagementConsumedState(battle, attacker, defender); !consumed.empty())
+		return consumed;
+	return engagementChanceEffect(battle, attacker, defender, opening);
 }
 
 bool strikesFirst(const Unit & defender, bool ranged, bool feathered)

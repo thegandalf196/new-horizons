@@ -6,6 +6,7 @@
 #include "../CUnitState.h"
 #include "../IBattleState.h"
 #include "../NewHorizonsCombatSkills.h"
+#include "../NewHorizonsOffense.h"
 #include "../../mapObjects/CGHeroInstance.h"
 
 VCMI_LIB_NAMESPACE_BEGIN
@@ -27,14 +28,14 @@ DamageRange engagementSpan(int64_t a, int64_t b)
 }
 /// The server's conditions for a blow, judged on the units as they are at that moment.
 bool engagementGateHolds(const CBattleInfoCallback & battle, const Blow & blow, const CUnitState & actor,
-	const CUnitState & victim, int64_t previousDamage)
+	const CUnitState & victim, int64_t previousDamage, bool answersLost)
 {
 	if(!actor.alive() || !victim.alive() || (blow.ranged && !actor.shots.canUse()))
 		return false;
 	switch(blow.gate)
 	{
 		case BlowGate::ALSO_RETALIATION_LEFT:
-			return actor.ableToRetaliate();
+			return actor.ableToRetaliate() && !answersLost;
 		case BlowGate::COUNTERFIRE_UNSPENT:
 			return previousDamage > 0 && actor.archeryCounterfireRound != battle.battleGetRound();
 		default:
@@ -99,12 +100,13 @@ Outcome walk(const CBattleInfoCallback & battle, const Engagement & engagement, 
 	const auto defenderState = defender.acquireState();
 	int64_t previousDamage = 0;
 	EngagementFortune fortune;
+	std::array<bool, 2> answersLost{false, false}; ///< No Quarter took the retaliations: the attacker's, the defender's
 	for(const auto & blow : engagement.blows)
 	{
 		const bool attackersBlow = blow.actor == engagement.attacker;
 		auto & actor = attackersBlow ? *attackerState : *defenderState;
 		auto & victim = attackersBlow ? *defenderState : *attackerState;
-		if(!engagementGateHolds(battle, blow, actor, victim, std::exchange(previousDamage, 0)))
+		if(!engagementGateHolds(battle, blow, actor, victim, std::exchange(previousDamage, 0), answersLost[attackersBlow ? 0 : 1]))
 			continue;
 		if(blow.role == BlowRole::COUNTERFIRE)
 			actor.archeryCounterfireRound = battle.battleGetRound();
@@ -116,11 +118,20 @@ Outcome walk(const CBattleInfoCallback & battle, const Engagement & engagement, 
 		result.unlucky = info.unluckyStrike;
 		result.doubled = info.deathBlow || info.doubleDamage;
 		const auto countBefore = victim.getCount();
-		result.damage = engagementPick(result.range.damage, roll, attackersBlow);
-		victim.damage(result.damage);
+		const auto healthBefore = victim.getAvailableHealth();
+		auto struck = engagementPick(result.range.damage, roll, attackersBlow);
+		victim.damage(struck);
+		// What the victim lost: a clone vanishes whole, whatever the blow's amount.
+		result.damage = healthBefore - victim.getAvailableHealth();
 		result.kills = countBefore - victim.getCount();
 		previousDamage = result.damage;
-		actor.afterAttack(blow.ranged, blow.role != BlowRole::PRIMARY);
+		// No Quarter takes the remaining retaliations of a stack it leaves badly hurt.
+		if(victim.alive() && battle.battleCanTriggerNoQuarter(info)
+			&& newHorizonsOffense::belowNoQuarterThreshold(victim.getAvailableHealth(), battle::getMaximumHealth(victim)))
+			answersLost[attackersBlow ? 1 : 0] = true;
+		// Counterfire is a reaction shot, not a retaliation: it spends a shot but no retaliation.
+		actor.afterAttack(blow.ranged, blow.role != BlowRole::PRIMARY && blow.role != BlowRole::COUNTERFIRE,
+			newHorizonsCombatSkills::isPhysicalAttackDamage(&actor, blow.ranged));
 		(attackersBlow ? outcome.dealt : outcome.taken) += result.damage;
 		(attackersBlow ? outcome.killed : outcome.lost) += result.kills;
 		outcome.blows.push_back(std::move(result));
