@@ -60,6 +60,12 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
   attack, Frozen with its Shatter, Armorer Bastion and Armorer Last Stand now
   change only the blows they really touch. Each blow after them is forecast
   as it lands, and Last Stand on your stack ends its attack, as it does.
+- **Forecasts cover chances after a hit.** Attacks of creatures that cast a
+  spell after they hit, such as Blind, Curse, Paralyze or a thunderbolt, and
+  Freezing Touch now show a damage forecast. The range covers the blows with
+  and without the effect, including a retaliation it cancels, and the line
+  names the effect, as in "(with Blind)". Paralyzing Gaze takes the
+  retaliation it would take in the fight.
 - **Computer heroes no longer wait behind the guards.** A computer hero that
   had used up every reward and unexplored path on its side of wandering
   monsters or an occupied neutral garrison rested every day for the rest of

@@ -98,8 +98,8 @@ TEST_F(EngagementMeleeForecastTest, ShippedCreaturesReportWhyTheirAttackIsNotDes
 		remove(attacker, defender);
 	}
 	// A change here means an attack moved into or out of the description: update the counts on purpose.
-	EXPECT_EQ(described, 123);
-	EXPECT_EQ(causes, (std::map<std::string, int>{{"Freezing Touch", 1}, {"spell after attack", 20}}));
+	EXPECT_EQ(described, 141);
+	EXPECT_EQ(causes, (std::map<std::string, int>{{"spell after attack: core:bind", 2}, {"spell after attack: core:disease", 1}}));
 }
 
 TEST_F(EngagementMeleeForecastTest, VolleyForecastContainsWhatTheServerDealsAcrossTheMatrix)

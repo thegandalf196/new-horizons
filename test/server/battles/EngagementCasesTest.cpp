@@ -43,6 +43,24 @@ protected:
 
 	using Prepare = std::function<void(CStack *, CStack *)>;
 
+	/// `attacker` strikes `defender` in melee, row by row and seed by seed, compared with the server.
+	void verifyPair(const char * attackerName, const char * defenderName, std::initializer_list<std::pair<int, int>> rows)
+	{
+		for(const auto [attackers, defenders] : rows)
+			for(int seedValue = 1; seedValue <= 20; ++seedValue)
+			{
+				SCOPED_TRACE(testing::Message() << attackerName << " " << attackers << " vs " << defenderName << " "
+					<< defenders << " seed " << seedValue);
+				auto * attacker = addStack(BattleSide::ATTACKER, creatureByName(attackerName), BattleHex(5, 5), attackers);
+				auto * defender = addStack(BattleSide::DEFENDER, creatureByName(defenderName), BattleHex(6, 5), defenders);
+				ASSERT_TRUE(attacker && defender);
+				calm(attacker, defender);
+				ASSERT_NO_FATAL_FAILURE(verify(battle::engagement::meleeEngagement(*battle(), *attacker, *defender,
+					{attacker->getPosition()}), attacker, defender, seedValue,
+					[&] { return attack(attacker, defender->getPosition()); }));
+			}
+	}
+
 	/// Rows of attacks, each prepared by `prepare` and compared with the server's resolution.
 	void verifyRows(Striker striker, Target target, const Prepare & prepare = {},
 		std::initializer_list<std::pair<int, int>> rows = {{10, 30}, {20, 20}, {30, 10}, {50, 10}})
@@ -222,4 +240,27 @@ TEST_F(EngagementCasesTest, CounterfireBesideARangedAnswerAndFirstStrike)
 			SCOPED_TRACE(testing::Message() << "mark " << static_cast<int>(mark) << " seed " << seedValue);
 			ASSERT_NO_FATAL_FAILURE(checkVolley(Shooter::DOUBLE, mark, 20, 20, seedValue));
 		}
+}
+
+TEST_F(EngagementCasesTest, ChancesAfterAHitAreSpanned)
+{
+	startGame();
+	startBattle();
+	beginCombat();
+	// Blind, a curse, a paralysis and Freezing Touch can each cancel or soften the answer;
+	// a thunderbolt adds damage of its own.
+	for(const auto * name : {"core:unicorn", "core:blackKnight", "core:scorpicore", "core:iceElemental", "core:thunderbird"})
+		verifyPair(name, "core:swordsman", {{5, 20}, {10, 10}});
+	// The answer's chance: the Unicorns blind the stack that struck them.
+	verifyPair("core:swordsman", "core:unicorn", {{20, 5}});
+	// The answer can miss only when Blind lands, so the range of damage taken names it.
+	auto * attacker = addStack(BattleSide::ATTACKER, creatureByName("core:unicorn"), BattleHex(5, 5), 5);
+	auto * defender = addStack(BattleSide::DEFENDER, creatureByName("core:swordsman"), BattleHex(6, 5), 20);
+	calm(attacker, defender);
+	const auto description = battle::engagement::meleeEngagement(*battle(), *attacker, *defender, {attacker->getPosition()});
+	ASSERT_TRUE(description.supported()) << description.unsupported;
+	const auto shown = battle::engagement::forecast(*battle(), description, *attacker, *defender);
+	EXPECT_EQ(shown.takenEffect, SpellID(SpellID::BLIND).toSpell()->getNameTranslated()) << "Blind spares the Unicorns the answer";
+	EXPECT_EQ(shown.takenTop, battle::engagement::Chance::NONE);
+	remove(attacker, defender);
 }

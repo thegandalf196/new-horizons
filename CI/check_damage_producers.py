@@ -112,6 +112,7 @@ DAMAGE_CALLERS = {
 DIRECT_HEALTH = {
     "lib/CStack.cpp": (2, "prepareAttacked itself applies the prepared hit to the state it was given"),
     "lib/battle/BattleRetaliationPreview.cpp": (1, "damage estimate on a detached state"),
+    "lib/battle/engagement/EngagementAfterHit.cpp": (1, "a forecast lands an after-hit spell's damage on a detached state"),
     "lib/battle/engagement/EngagementWalk.cpp": (2, "plays the blows of a forecast, and kills of a summed volley, on detached states"),
     "lib/battle/BodyHealthLoss.cpp": (1, "casualty preview on a copy of the health"),
     "lib/battle/NewHorizonsForestAmbush.cpp": (1, "applies an attack to a projected state; no packet"),

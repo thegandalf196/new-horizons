@@ -1,15 +1,13 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "EngagementChecks.h"
+#include "EngagementAfterHit.h"
 
 #include "../CBattleInfoCallback.h"
 #include "../CUnitState.h"
 #include "../NewHorizonsArmorer.h"
 #include "../NewHorizonsBulwark.h"
 #include "../NewHorizonsCombatSkills.h"
-#include "../NewHorizonsFrozen.h"
-#include "../NewHorizonsParalyzingGaze.h"
-#include "../NewHorizonsSpecialtyProcs.h"
 #include "../IBattleState.h"
 #include "../../mapObjects/CGHeroInstance.h"
 
@@ -34,29 +32,6 @@ int volleyShots(const CBattleInfoCallback & battle, const Unit & shooter)
 
 namespace checks
 {
-namespace
-{
-/// A random effect of a hit, in either direction, that can change the blows after it.
-std::string engagementChanceEffect(const CBattleInfoCallback & battle, const Unit & attacker, const Unit & defender,
-	const BattleAttackInfo & opening)
-{
-	const auto & rules = battle.getBattle()->getMagicRules();
-	BattleAttackInfo answer(&defender, &attacker, 0, opening.shooting);
-	answer.retaliation = true;
-	for(const auto & [unit, hit] : {std::pair{&attacker, &opening}, std::pair{&defender, static_cast<const BattleAttackInfo *>(&answer)}})
-	{
-		if(unit->hasBonusOfType(BonusType::SPELL_AFTER_ATTACK)
-			|| !newHorizonsSpecialtyProcs::additionalAttackSpells(battle, *unit, hit->shooting).empty())
-			return "spell after attack";
-		if(newHorizonsFrozen::isFreezingTouchAttacker(*unit, rules))
-			return "Freezing Touch";
-		if(newHorizonsSpecialtyProcs::stunChance(battle, *hit) > 0)
-			return "stun";
-	}
-	return {};
-}
-}
-
 std::string sharedUnsupported(const CBattleInfoCallback & battle, const Unit & attacker, const Unit & defender,
 	const BattleAttackInfo & opening)
 {
@@ -79,9 +54,7 @@ std::string sharedUnsupported(const CBattleInfoCallback & battle, const Unit & a
 	if(battle.battleCanUseDefiant(opening, DefiantDenialCause::INNATE_BLOCK)
 		|| battle.battleCanUseDefiant(opening, DefiantDenialCause::EXPERT_SHROUD))
 		return "Defiant";
-	if(newHorizonsParalyzingGaze::canConsume(defender))
-		return "Paralyzing Gaze";
-	return engagementChanceEffect(battle, attacker, defender, opening);
+	return afterHit::unsupported(battle, attacker, defender, opening);
 }
 
 bool strikesFirst(const Unit & defender, bool ranged, bool feathered)

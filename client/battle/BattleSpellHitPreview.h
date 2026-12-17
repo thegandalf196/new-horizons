@@ -40,6 +40,7 @@ std::vector<std::pair<uint32_t, spells::effects::SpellEffectValue>> effectsBySta
 /// what each shot's line of the battle log reports; empty for a single shot.
 std::string volleyNote(const DamageEstimation & oneShot, int shots);
 /// " (with Luck)" when the top of a forecast range needs a lucky strike,
-/// " (with double damage)" when it needs a Death Blow or a hero's double damage.
-std::string chanceNote(battle::engagement::Chance top);
+/// " (with double damage)" when it needs a Death Blow or a hero's double damage, and the
+/// after-hit chance an end of the range needs after it, as in " (with Luck, Blind)".
+std::string chanceNote(battle::engagement::Chance top, const std::string & effect = {});
 }

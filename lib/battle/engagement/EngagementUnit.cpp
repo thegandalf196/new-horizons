@@ -5,6 +5,7 @@
 #include "../IUnitInfo.h"
 #include "../NewHorizonsFrozen.h"
 #include "../../bonuses/BonusList.h"
+#include "../../bonuses/BonusSelector.h"
 #include "../../bonuses/ProjectedBonusView.h"
 
 VCMI_LIB_NAMESPACE_BEGIN
@@ -117,8 +118,17 @@ void WalkedUnit::end(const CSelector & selector)
 	bonuses->end(selector);
 }
 
-void WalkedUnit::add(const Bonus & bonus)
+void WalkedUnit::remove(const CSelector & selector)
 {
+	project();
+	if(state().hasBonus(selector))
+		bonuses->end(selector);
+}
+
+void WalkedUnit::add(const Bonus & bonus, bool replace)
+{
+	if(replace)
+		remove(Selector::typeSubtype(bonus.type, bonus.subtype).And(Selector::source(bonus.source, bonus.sid)));
 	project();
 	bonuses->add(bonus);
 }

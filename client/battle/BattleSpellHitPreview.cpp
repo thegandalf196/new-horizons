@@ -88,10 +88,13 @@ std::string volleyNote(const DamageEstimation & oneShot, int shots)
 	return "\n" + std::to_string(shots) + " shots of " + range + " damage each.";
 }
 
-std::string chanceNote(battle::engagement::Chance top)
+std::string chanceNote(battle::engagement::Chance top, const std::string & effect)
 {
 	using enum battle::engagement::Chance;
-	return top == LUCK ? " (with Luck)" : top == DOUBLE_DAMAGE ? " (with double damage)" : "";
+	std::string needs = top == LUCK ? "Luck" : top == DOUBLE_DAMAGE ? "double damage" : "";
+	if(!effect.empty())
+		needs += (needs.empty() ? "" : ", ") + effect;
+	return needs.empty() ? "" : " (with " + needs + ")";
 }
 
 std::vector<std::pair<uint32_t, spells::effects::SpellEffectValue>> effectsByStack(const CBattleInfoCallback & battle,

@@ -1,5 +1,6 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
+#include "EngagementAfterHit.h"
 #include "EngagementChecks.h"
 
 #include "../BattleMeleeApproachQueries.h"
@@ -11,7 +12,6 @@
 #include "../NewHorizonsCombatSkills.h"
 #include "../NewHorizonsCoordinatedMarks.h"
 #include "../NewHorizonsFrozen.h"
-#include "../NewHorizonsParalyzingGaze.h"
 #include "../CObstacleInstance.h"
 #include "../../mapObjects/CGHeroInstance.h"
 
@@ -71,8 +71,6 @@ std::string engagementMeleeUnsupported(const CBattleInfoCallback & battle, const
 	}
 	if(consecratedArms::fearlessAdvanceChance(attacker) > 0)
 		return "Fearless Advance";
-	if(newHorizonsParalyzingGaze::qualifiesAttack(battle, &attacker, &defender, false, true, false))
-		return "Paralyzing Gaze";
 	return engagementMoveUnsupported(battle, attacker, opening.attackerPos);
 }
 }
@@ -116,6 +114,8 @@ Engagement meleeEngagement(const CBattleInfoCallback & battle, const Unit & atta
 			result.blows.push_back(retaliation);
 		}
 	}
+	if(result.supported())
+		result.unsupported = afterHit::tooMany(battle, result, attacker, defender);
 	return result;
 }
 }

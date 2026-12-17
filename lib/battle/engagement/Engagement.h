@@ -96,6 +96,8 @@ struct Outcome
 	int64_t taken = 0; ///< damage and kills of the defender's blows on the attacker
 	int64_t lost = 0;
 	std::vector<BlowOutcome> blows; ///< the blows whose gate held, in order
+	int rolls = 0; ///< after-hit rolls met, when the walk rolls them
+	std::vector<std::string> landed; ///< what the rolls that landed were called
 };
 
 struct Forecast
@@ -104,6 +106,10 @@ struct Forecast
 	DamageEstimation taken;
 	Chance dealtTop = Chance::NONE; ///< what the top of `dealt` needs
 	Chance takenTop = Chance::NONE;
+	/// The after-hit chance an end of `dealt` needs: a spell cast after an attack or Freezing
+	/// Touch; "chance effects" when it needs several. Empty when the range needs none.
+	std::string dealtEffect;
+	std::string takenEffect;
 };
 
 /// Melee blows or shots of one action: the unit's attacks and those its fighting hero grants.
@@ -119,10 +125,13 @@ DLL_LINKAGE Engagement rangedEngagement(const CBattleInfoCallback & battle, cons
 /// The only conversion from a blow to the facts its damage is calculated from.
 DLL_LINKAGE BattleAttackInfo blowInfo(const Blow & blow, const Unit & actor, const Unit & victim);
 /// Plays the blows on copies of the engagement's two units; the battle is not changed.
-/// Without `chances`, only certain outcomes such as Perfect Fortune are struck.
+/// Without `chances`, only certain outcomes such as Perfect Fortune are struck. `landing`
+/// rolls the after-hit chances and lands those whose bit is set, one bit each in the order
+/// they come; without it no after-hit chance is rolled.
 DLL_LINKAGE Outcome walk(const CBattleInfoCallback & battle, const Engagement & engagement, const Unit & attacker,
-	const Unit & defender, Roll roll, bool chances = true);
-/// The envelope of the low and the high walk, and what each top needs.
+	const Unit & defender, Roll roll, bool chances = true, std::optional<uint32_t> landing = std::nullopt);
+/// The envelope of the low and the high walks, over every way the after-hit chances can
+/// land, and what each end needs.
 DLL_LINKAGE Forecast forecast(const CBattleInfoCallback & battle, const Engagement & engagement,
 	const Unit & attacker, const Unit & defender);
 /// A melee forecast for `firstBlow` (attacker, defender, attackerPos, charge and flight):

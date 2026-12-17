@@ -1,5 +1,6 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
+#include "EngagementAfterHit.h"
 #include "EngagementChecks.h"
 
 #include "../CBattleInfoCallback.h"
@@ -76,6 +77,8 @@ Engagement rangedEngagement(const CBattleInfoCallback & battle, const Unit & sho
 		if(index == 0 && !firstStrike && answers)
 			result.blows.push_back(answer);
 	}
+	if(result.supported())
+		result.unsupported = afterHit::tooMany(battle, result, shooter, target);
 	return result;
 }
 }

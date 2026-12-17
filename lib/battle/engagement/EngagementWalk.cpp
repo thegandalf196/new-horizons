@@ -1,6 +1,7 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "Engagement.h"
+#include "EngagementAfterHit.h"
 #include "EngagementUnit.h"
 
 #include "../CBattleInfoCallback.h"
@@ -10,6 +11,7 @@
 #include "../NewHorizonsCombatSkills.h"
 #include "../NewHorizonsFrozen.h"
 #include "../NewHorizonsOffense.h"
+#include "../NewHorizonsParalyzingGaze.h"
 #include "../UnitShieldState.h"
 #include "../../mapObjects/CGHeroInstance.h"
 
@@ -26,10 +28,6 @@ int64_t engagementPick(const DamageRange & range, Roll roll, bool attackersBlow)
 	return (roll == Roll::HIGH) == attackersBlow ? range.max : range.min;
 }
 
-DamageRange engagementSpan(int64_t a, int64_t b)
-{
-	return {std::min(a, b), std::max(a, b)};
-}
 /// The server's conditions for a blow, judged on the units as they are at that moment.
 bool engagementGateHolds(const CBattleInfoCallback & battle, const Blow & blow, const CUnitState & actor,
 	const CUnitState & victim, int64_t previousDamage, bool answersLost)
@@ -95,12 +93,19 @@ void engagementChances(const CBattleInfoCallback & battle, const Blow & blow, co
 		info.unluckyStrike = true;
 }
 
-/// What a walk spends during one engagement, beside each unit's own state.
+/// What a walk spends and carries from one blow to the next, beside each unit's own state.
+/// Arrays of two name the attacker first, then the defender, unless they say otherwise.
 struct EngagementSpent
 {
 	EngagementFortune fortune;
-	std::array<bool, 2> answersLost{false, false}; ///< No Quarter took the retaliations: the attacker's, the defender's
+	std::array<bool, 2> answersLost{false, false}; ///< No Quarter took the unit's retaliations
 	std::array<bool, 2> lastStand{false, false}; ///< each battle side's Armorer Last Stand
+	std::array<bool, 2> gaze{false, false}; ///< a Paralyzing Gaze token waits on the unit
+	int64_t previousDamage = 0;
+	bool provokerFrozen = false; ///< the previous blow's victim was Frozen before it
+	bool ended = false; ///< Last Stand ended the attacker's activation
+	/// Which after-hit rolls land, one bit each in the order they come; empty: none is rolled.
+	std::optional<uint32_t> landing;
 };
 
 /// The once-a-blow states a hit uses up, judged before it lands.
@@ -159,68 +164,179 @@ void engagementEndEffects(const Blow & blow, WalkedUnit & actor, WalkedUnit & vi
 	if(shatter)
 		victim.end(frozenMarker);
 }
+
+/// One end of a forecast range, and the after-hit chances the walk that reached it needed.
+struct EngagementEnd
+{
+	int64_t value;
+	std::vector<std::string> needs;
+
+	void reach(int64_t candidate, bool lower, const std::vector<std::string> & landed)
+	{
+		if(lower ? candidate < value : candidate > value)
+		{
+			value = candidate;
+			needs = landed;
+		}
+	}
+};
+
+/// One side of a forecast: the ends of its damage and kills over every walk.
+struct EngagementEnvelope
+{
+	EngagementEnd damageLow, damageHigh, killsLow, killsHigh;
+
+	EngagementEnvelope(int64_t damageA, int64_t damageB, int64_t killsA, int64_t killsB)
+		: damageLow{std::min(damageA, damageB), {}}, damageHigh{std::max(damageA, damageB), {}},
+		killsLow{std::min(killsA, killsB), {}}, killsHigh{std::max(killsA, killsB), {}}
+	{
+	}
+	void widen(int64_t damage, int64_t kills, const std::vector<std::string> & landed)
+	{
+		damageLow.reach(damage, true, landed);
+		damageHigh.reach(damage, false, landed);
+		killsLow.reach(kills, true, landed);
+		killsHigh.reach(kills, false, landed);
+	}
+	DamageEstimation estimation() const
+	{
+		DamageEstimation result;
+		result.damage = {damageLow.value, damageHigh.value};
+		result.kills = {killsLow.value, killsHigh.value};
+		return result;
+	}
+	/// The chance the range needs, "chance effects" for several, empty for none.
+	std::string effect() const
+	{
+		std::set<std::string> names;
+		for(const auto * end : {&damageLow, &damageHigh, &killsLow, &killsHigh})
+			names.insert(end->needs.begin(), end->needs.end());
+		return names.empty() ? std::string() : names.size() == 1 ? *names.begin() : std::string("chance effects");
+	}
+};
+
+/// Whether the server makes `blow` now: its gate, and what the blows before it left.
+bool engagementAdmits(const CBattleInfoCallback & battle, const Blow & blow, WalkedUnit & actorUnit,
+	WalkedUnit & victimUnit, bool attackersBlow, EngagementSpent & spent)
+{
+	auto & actor = actorUnit.state();
+	const auto & victim = victimUnit.state();
+	// A stack Frozen when struck does not answer in melee, though Shatter thaws it.
+	const bool deniedByFrost = std::exchange(spent.provokerFrozen, false) && blow.role == BlowRole::RETALIATION;
+	if(deniedByFrost || !engagementGateHolds(battle, blow, actor, victim, std::exchange(spent.previousDamage, 0),
+		spent.answersLost[attackersBlow ? 0 : 1]))
+		return false;
+	// An effect a blow left: a Frozen stack makes no blow, a paralysed one no melee blow of its own.
+	if(actorUnit.changed() && (newHorizonsFrozen::isFrozen(actor)
+		|| (blow.role == BlowRole::PRIMARY && !blow.ranged && actor.hasBonusOfType(BonusType::NOT_ACTIVE))))
+		return false;
+	// A Paralyzing Gaze token takes the stack's next answer and the retaliation it would spend.
+	auto & gaze = spent.gaze[attackersBlow ? 0 : 1];
+	const bool answer = blow.role == BlowRole::RETALIATION || blow.role == BlowRole::FIRST_STRIKE
+		|| blow.role == BlowRole::RANGED_RETALIATION;
+	if(answer && gaze && actor.ableToRetaliate())
+	{
+		gaze = false;
+		actor.counterAttacks.use();
+		return false;
+	}
+	return true;
+}
+
+/// Plays the after-hit rolls of a blow that landed; those `spent.landing` marks land.
+/// What a landed spell's own damage takes counts for the side whose blow it followed.
+void engagementAfterHit(const CBattleInfoCallback & battle, const Blow & blow, const BattleAttackInfo & info,
+	WalkedUnit & actorUnit, WalkedUnit & victimUnit, bool frozenBeforeHit, bool attackersBlow, EngagementSpent & spent,
+	Outcome & outcome)
+{
+	if(!spent.landing)
+		return;
+	const auto rolls = afterHit::rolls(battle, blow, info, actorUnit.state(), victimUnit.state(), frozenBeforeHit);
+	const auto countBefore = victimUnit.state().getCount();
+	const auto healthBefore = victimUnit.state().getAvailableHealth();
+	for(const auto & roll : rolls)
+	{
+		const bool lands = outcome.rolls < 32 && (*spent.landing >> outcome.rolls & 1) != 0;
+		++outcome.rolls;
+		if(!lands)
+			continue;
+		afterHit::land(battle, roll, actorUnit.state(), victimUnit);
+		outcome.landed.push_back(afterHit::name(roll));
+	}
+	(attackersBlow ? outcome.dealt : outcome.taken) += healthBefore - victimUnit.state().getAvailableHealth();
+	(attackersBlow ? outcome.killed : outcome.lost) += countBefore - victimUnit.state().getCount();
+}
+
+/// Strikes one admitted blow on the walked units and returns what it did.
+BlowOutcome engagementStrike(const CBattleInfoCallback & battle, const Blow & blow, WalkedUnit & actorUnit,
+	WalkedUnit & victimUnit, Roll roll, bool chances, bool attackersBlow, EngagementSpent & spent, Outcome & outcome)
+{
+	auto & actor = actorUnit.state();
+	auto & victim = victimUnit.state();
+	if(blow.role == BlowRole::COUNTERFIRE)
+		actor.archeryCounterfireRound = battle.battleGetRound();
+	auto info = blowInfo(blow, actor, victim);
+	const auto favoured = chances && roll != Roll::MID ? std::optional((roll == Roll::HIGH) == attackersBlow) : std::nullopt;
+	engagementChances(battle, blow, actor, victim, favoured, spent.fortune, info);
+	BlowOutcome result{blow, battle.calculateDmgRange(info)};
+	result.lucky = info.luckyStrike;
+	result.unlucky = info.unluckyStrike;
+	result.doubled = info.deathBlow || info.doubleDamage;
+	const auto consumed = engagementConsumed(battle, info, victim);
+	const auto countBefore = victim.getCount();
+	const auto healthBefore = victim.getAvailableHealth();
+	auto struck = engagementPick(result.range.damage, roll, attackersBlow);
+	const auto stand = engagementLastStand(battle, info, victim, struck, spent.lastStand);
+	if(stand)
+		struck = *stand;
+	victim.damage(struck);
+	// What the victim lost: a clone vanishes whole, whatever the blow's amount.
+	result.damage = healthBefore - victim.getAvailableHealth();
+	result.kills = countBefore - victim.getCount();
+	spent.previousDamage = result.damage;
+	spent.provokerFrozen = consumed.frozen;
+	// No Quarter takes the remaining retaliations of a stack it leaves badly hurt.
+	if(victim.alive() && battle.battleCanTriggerNoQuarter(info)
+		&& newHorizonsOffense::belowNoQuarterThreshold(victim.getAvailableHealth(), battle::getMaximumHealth(victim)))
+		spent.answersLost[attackersBlow ? 1 : 0] = true;
+	if(consumed.bastion)
+		victim.armorerBastionRound = battle.battleGetRound();
+	if(stand)
+		victim.armorerLastStandDefending = true;
+	if(result.damage > 0 && newHorizonsParalyzingGaze::qualifiesAttack(battle, &actor, &victim, blow.ranged, info.physicalDamage, false))
+		spent.gaze[attackersBlow ? 1 : 0] = true;
+	// Counterfire is a reaction shot, not a retaliation: it spends a shot but no retaliation.
+	actor.afterAttack(blow.ranged, blow.role != BlowRole::PRIMARY && blow.role != BlowRole::COUNTERFIRE,
+		newHorizonsCombatSkills::isPhysicalAttackDamage(&actor, blow.ranged));
+	engagementEndEffects(blow, actorUnit, victimUnit, consumed.shatter, result.damage > 0);
+	engagementAfterHit(battle, blow, info, actorUnit, victimUnit, consumed.frozen, attackersBlow, spent, outcome);
+	// Last Stand on the attacker, after an answer, ends its activation: no blow follows.
+	spent.ended = stand && !attackersBlow;
+	return result;
+}
 }
 
 Outcome walk(const CBattleInfoCallback & battle, const Engagement & engagement, const Unit & attacker,
-	const Unit & defender, Roll roll, bool chances)
+	const Unit & defender, Roll roll, bool chances, std::optional<uint32_t> landing)
 {
 	Outcome outcome;
 	WalkedUnit walkedAttacker(attacker);
 	WalkedUnit walkedDefender(defender);
-	int64_t previousDamage = 0;
-	bool provokerFrozen = false; ///< the previous blow's victim was Frozen before it
 	EngagementSpent spent;
+	spent.landing = landing;
+	spent.gaze = {newHorizonsParalyzingGaze::pending(attacker).has_value(), newHorizonsParalyzingGaze::pending(defender).has_value()};
 	for(const auto & blow : engagement.blows)
 	{
 		const bool attackersBlow = blow.actor == engagement.attacker;
 		auto & actorUnit = attackersBlow ? walkedAttacker : walkedDefender;
 		auto & victimUnit = attackersBlow ? walkedDefender : walkedAttacker;
-		auto & actor = actorUnit.state();
-		auto & victim = victimUnit.state();
-		// A stack Frozen when struck does not answer in melee, though Shatter thaws it.
-		const bool deniedByFrost = std::exchange(provokerFrozen, false) && blow.role == BlowRole::RETALIATION;
-		if(deniedByFrost || !engagementGateHolds(battle, blow, actor, victim, std::exchange(previousDamage, 0),
-			spent.answersLost[attackersBlow ? 0 : 1]))
+		if(!engagementAdmits(battle, blow, actorUnit, victimUnit, attackersBlow, spent))
 			continue;
-		if(blow.role == BlowRole::COUNTERFIRE)
-			actor.archeryCounterfireRound = battle.battleGetRound();
-		auto info = blowInfo(blow, actor, victim);
-		const auto favoured = chances && roll != Roll::MID ? std::optional((roll == Roll::HIGH) == attackersBlow) : std::nullopt;
-		engagementChances(battle, blow, actor, victim, favoured, spent.fortune, info);
-		BlowOutcome result{blow, battle.calculateDmgRange(info)};
-		result.lucky = info.luckyStrike;
-		result.unlucky = info.unluckyStrike;
-		result.doubled = info.deathBlow || info.doubleDamage;
-		const auto consumed = engagementConsumed(battle, info, victim);
-		const auto countBefore = victim.getCount();
-		const auto healthBefore = victim.getAvailableHealth();
-		auto struck = engagementPick(result.range.damage, roll, attackersBlow);
-		const auto stand = engagementLastStand(battle, info, victim, struck, spent.lastStand);
-		if(stand)
-			struck = *stand;
-		victim.damage(struck);
-		// What the victim lost: a clone vanishes whole, whatever the blow's amount.
-		result.damage = healthBefore - victim.getAvailableHealth();
-		result.kills = countBefore - victim.getCount();
-		previousDamage = result.damage;
-		provokerFrozen = consumed.frozen;
-		// No Quarter takes the remaining retaliations of a stack it leaves badly hurt.
-		if(victim.alive() && battle.battleCanTriggerNoQuarter(info)
-			&& newHorizonsOffense::belowNoQuarterThreshold(victim.getAvailableHealth(), battle::getMaximumHealth(victim)))
-			spent.answersLost[attackersBlow ? 1 : 0] = true;
-		if(consumed.bastion)
-			victim.armorerBastionRound = battle.battleGetRound();
-		if(stand)
-			victim.armorerLastStandDefending = true;
-		// Counterfire is a reaction shot, not a retaliation: it spends a shot but no retaliation.
-		actor.afterAttack(blow.ranged, blow.role != BlowRole::PRIMARY && blow.role != BlowRole::COUNTERFIRE,
-			newHorizonsCombatSkills::isPhysicalAttackDamage(&actor, blow.ranged));
+		auto result = engagementStrike(battle, blow, actorUnit, victimUnit, roll, chances, attackersBlow, spent, outcome);
 		(attackersBlow ? outcome.dealt : outcome.taken) += result.damage;
 		(attackersBlow ? outcome.killed : outcome.lost) += result.kills;
 		outcome.blows.push_back(std::move(result));
-		engagementEndEffects(blow, actorUnit, victimUnit, consumed.shatter, outcome.blows.back().damage > 0);
-		// Last Stand on the attacker, after an answer, ends its activation: no blow follows.
-		if(stand && !attackersBlow)
+		if(spent.ended)
 			break;
 	}
 	return outcome;
@@ -229,13 +345,26 @@ Outcome walk(const CBattleInfoCallback & battle, const Engagement & engagement, 
 Forecast forecast(const CBattleInfoCallback & battle, const Engagement & engagement, const Unit & attacker,
 	const Unit & defender)
 {
-	const auto low = walk(battle, engagement, attacker, defender, Roll::LOW);
-	const auto high = walk(battle, engagement, attacker, defender, Roll::HIGH);
+	const auto low = walk(battle, engagement, attacker, defender, Roll::LOW, true, 0u);
+	const auto high = walk(battle, engagement, attacker, defender, Roll::HIGH, true, 0u);
 	Forecast result;
-	result.dealt.damage = engagementSpan(low.dealt, high.dealt);
-	result.dealt.kills = engagementSpan(low.killed, high.killed);
-	result.taken.damage = engagementSpan(low.taken, high.taken);
-	result.taken.kills = engagementSpan(low.lost, high.lost);
+	EngagementEnvelope dealt{low.dealt, high.dealt, low.killed, high.killed};
+	EngagementEnvelope taken{high.taken, low.taken, high.lost, low.lost};
+	// Every way the after-hit chances can land. A landed effect can cancel a blow or keep
+	// one alive, so each combination is walked, and one that meets more rolls adds them.
+	int count = std::min(afterHit::MAX_ROLLS, std::max(low.rolls, high.rolls));
+	for(uint32_t landing = 1; landing < (1u << count); ++landing)
+		for(const auto roll : {Roll::LOW, Roll::HIGH})
+		{
+			const auto walked = walk(battle, engagement, attacker, defender, roll, true, landing);
+			dealt.widen(walked.dealt, walked.killed, walked.landed);
+			taken.widen(walked.taken, walked.lost, walked.landed);
+			count = std::min(afterHit::MAX_ROLLS, std::max(count, walked.rolls));
+		}
+	result.dealt = dealt.estimation();
+	result.taken = taken.estimation();
+	result.dealtEffect = dealt.effect();
+	result.takenEffect = taken.effect();
 	// A top that the same walk without favourable chances does not reach needs one of them.
 	const auto needs = [&engagement](const Outcome & walked, bool attackersBlows)
 	{

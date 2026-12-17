@@ -228,6 +228,10 @@ protected:
 		std::vector<std::vector<StruckBlow>> corners;
 		for(const auto roll : {engagement::Roll::LOW, engagement::Roll::MID, engagement::Roll::HIGH})
 			corners.push_back(described(engagement::walk(*battle(), description, *attacker, *defender, roll)));
+		// Every way the after-hit chances can land, at both ends, as the forecast walks them.
+		for(uint32_t landing = 1; landing < 32; ++landing)
+			for(const auto roll : {engagement::Roll::LOW, engagement::Roll::HIGH})
+				corners.push_back(described(engagement::walk(*battle(), description, *attacker, *defender, roll, true, landing)));
 		const auto priced = aiForecast(description, attacker, defender);
 
 		const auto defenderHealth = defender->getAvailableHealth();

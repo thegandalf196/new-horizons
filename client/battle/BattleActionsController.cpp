@@ -2834,8 +2834,8 @@ std::string BattleActionsController::meleeAttackStatusMessage(BattleInterface & 
 	badges.attack = battleForecastBadges::attack({estimation.kills.min, estimation.kills.max},
 		retaliation.damage.max > 0, {retaliation.kills.min, retaliation.kills.max});
 	badges.attackTarget = targetStack->unitId();
-	return flankPrefix + formatMeleeAttack(estimation, targetStack->getName(), battleSpellHitPreview::chanceNote(shown.dealtTop))
-		+ "\n" + formatRetaliation(retaliation, enemyMayBeKilled, battleSpellHitPreview::chanceNote(shown.takenTop))
+	return flankPrefix + formatMeleeAttack(estimation, targetStack->getName(), battleSpellHitPreview::chanceNote(shown.dealtTop, shown.dealtEffect))
+		+ "\n" + formatRetaliation(retaliation, enemyMayBeKilled, battleSpellHitPreview::chanceNote(shown.takenTop, shown.takenEffect))
 		+ creatureContinuationUI::attackPreview(creatureContinuationUI::read(*owner.getBattle(), attacker), &GAME->translator())
 		+ (sortie ? "\nSortie: through the Secret Tunnel and back to its starting hex." : battleMovementPreview::overwatchWarning(*owner.getBattle(), attacker, attackFromHex));
 }
@@ -2861,9 +2861,9 @@ std::string BattleActionsController::shotStatusMessage(const BattleHex & targetH
 		retaliation.damage.max > 0, {retaliation.kills.min, retaliation.kills.max});
 	forecastBadges.attackTarget = targetStack->unitId();
 	auto result = formatRangedAttack(estimation, targetStack->getName(),
-		newHorizonsFocusMagic::active(*shooter) ? newHorizonsFocusMagic::charges(*shooter) : shooter->shots.available(), battleSpellHitPreview::chanceNote(shown.dealtTop));
+		newHorizonsFocusMagic::active(*shooter) ? newHorizonsFocusMagic::charges(*shooter) : shooter->shots.available(), battleSpellHitPreview::chanceNote(shown.dealtTop, shown.dealtEffect));
 	if(retaliation.damage.max > 0)
-		result += "\n" + formatRetaliation(retaliation, estimation.kills.max == targetStack->getCount(), battleSpellHitPreview::chanceNote(shown.takenTop));
+		result += "\n" + formatRetaliation(retaliation, estimation.kills.max == targetStack->getCount(), battleSpellHitPreview::chanceNote(shown.takenTop, shown.takenEffect));
 	const auto & battle = *owner.getBattle();
 	result += pointBlankPresentation::status(battle, *shooter, targetHex);
 	result += battleSpellHitPreview::volleyNote(battle.battleEstimateDamage(BattleAttackInfo(shooter, targetStack, 0, true)), retaliation.damage.max > 0 ? 1 : shots);

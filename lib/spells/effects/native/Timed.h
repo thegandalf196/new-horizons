@@ -16,7 +16,11 @@ public:
 	/// Raw descriptor safety before recipient enumeration, including empty aims.
 	bool supportsFiniteForecastPayload() const;
 	/// Current numeric records only; unsupported descriptors have no read-only plan.
-	std::optional<std::vector<Bonus>> preparedRecipientBonuses(const Mechanics *, const battle::Unit *) const;
+	/// `combinedDurations` also reads a list of durations, such as Blind's.
+	std::optional<std::vector<Bonus>> preparedRecipientBonuses(const Mechanics *, const battle::Unit *,
+		bool combinedDurations = false) const;
+	/// Whether a new cast adds to the effect the stack holds rather than replacing it.
+	bool cumulative() const { return parameters["cumulative"].Bool(); }
 	ForecastImplementation forecastImplementation(const Mechanics *) const override { return ForecastImplementation::CANONICAL_TIMED; }
 private:
 	struct CastPlan

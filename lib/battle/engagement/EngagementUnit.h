@@ -20,9 +20,15 @@ public:
 
 	CUnitState & state() { return projected ? *projected : *plain; }
 	/// Ends the effects `selector` picks, as the server removes them; effects added later stay.
+	/// Only a unit that held an effect that a blow ends, or that a blow changed, is searched.
 	void end(const CSelector & selector);
-	/// Gives the unit an effect, as a landed spell or ability does.
-	void add(const Bonus & bonus);
+	/// Removes the effects `selector` picks, as a spell that refreshes its own effects does.
+	void remove(const CSelector & selector);
+	/// Gives the unit an effect, as a landed spell or ability does. With `replace`, it takes
+	/// the place of the unit's effect of the same kind and source, as a repeated spell does.
+	void add(const Bonus & bonus, bool replace = false);
+	/// A blow has ended or added an effect of this unit.
+	bool changed() const { return projected != nullptr; }
 
 private:
 	class Bonuses;

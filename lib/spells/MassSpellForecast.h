@@ -1,6 +1,7 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #pragma once
 
+#include "../battle/BattleSide.h"
 #include "../constants/EntityIdentifiers.h"
 #include "../constants/Enumerations.h"
 #include <vcmi/spells/Magic.h>

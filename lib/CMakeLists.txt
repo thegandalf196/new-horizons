@@ -201,6 +201,7 @@ set(lib_MAIN_SRCS
 	battle/BattleBonusSerialization.cpp
 	battle/BattleAction.cpp
 	battle/BattleAttackInfo.cpp
+	battle/engagement/EngagementAfterHit.cpp
 	battle/engagement/EngagementBlowInfo.cpp
 	battle/engagement/EngagementChecks.cpp
 	battle/engagement/EngagementMelee.cpp
@@ -1523,6 +1524,7 @@ set(lib_MAIN_HEADERS
 	battle/AttackBaseDamageRoll.h
 	battle/BattleAttackInfo.h
 	battle/engagement/Engagement.h
+	battle/engagement/EngagementAfterHit.h
 	battle/engagement/EngagementChecks.h
 	battle/engagement/EngagementUnit.h
 	battle/BattleHex.h

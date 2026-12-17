@@ -540,35 +540,43 @@ public:
 		return legacyEffect->applicableTarget(problem, mechanics, target);
 	}
 
-	void apply(ServerCallback * server, const Mechanics * mechanics, const Target & target) const override
+	/// The Curse the cast leaves on a stack; empty when the legacy timed Curse applies.
+	std::optional<Bonus> curse(const Mechanics * mechanics) const
 	{
 		if(!enabledForSavedV3(mechanics))
+			return std::nullopt;
+		const auto & rules = mechanics->battle()->getBattle()->getMagicRules();
+		const auto duration = newHorizonsMagic::curseDurationRounds(rules, mechanics->getHeroCaster(), mechanics->getSpellId());
+		if(!duration)
+			return std::nullopt;
+		Bonus result(BonusDuration::N_TURNS, BonusType::ALWAYS_MINIMUM_DAMAGE, BonusSource::SPELL_EFFECT,
+			0, BonusSourceID(newHorizonsMagic::spellVariantBase(rules, mechanics->getSpellId())));
+		result.turnsRemain = *duration + mechanics->getExtendSpellBonusRounds();
+		result.description.appendRawString("Shadow's Curse");
+		return result;
+	}
+
+	const Effect & legacy() const { return *legacyEffect; }
+
+	void apply(ServerCallback * server, const Mechanics * mechanics, const Target & target) const override
+	{
+		const auto prepared = curse(mechanics);
+		if(!prepared)
 		{
 			legacyEffect->apply(server, mechanics, target);
 			return;
 		}
 
 		const auto * battle = mechanics->battle();
-		const auto * hero = mechanics->getHeroCaster();
-		const auto family = newHorizonsMagic::spellVariantBase(battle->getBattle()->getMagicRules(), mechanics->getSpellId());
-		const auto duration = newHorizonsMagic::curseDurationRounds(
-			battle->getBattle()->getMagicRules(), hero, mechanics->getSpellId());
-		if(!duration)
-		{
-			legacyEffect->apply(server, mechanics, target);
-			return;
-		}
-
+		const auto family = prepared->sid.as<SpellID>();
+		const int32_t duration = prepared->turnsRemain - mechanics->getExtendSpellBonusRounds();
 		for(const auto & destination : target)
 		{
 			const auto * stack = destination.unitValue;
 			if(!stack || !stack->alive())
 				continue;
 
-			Bonus curse(BonusDuration::N_TURNS, BonusType::ALWAYS_MINIMUM_DAMAGE, BonusSource::SPELL_EFFECT,
-				0, BonusSourceID(family));
-			curse.turnsRemain = *duration + mechanics->getExtendSpellBonusRounds();
-			curse.description.appendRawString("Shadow's Curse");
+			Bonus curse = *prepared;
 
 			SetStackEffect effects;
 			effects.battleID = mechanics->getBattleID();
@@ -593,7 +601,7 @@ public:
 			MetaString line;
 			// The rounds the stack really holds, after its Magic Resistance shortened them.
 			const auto rounds = appliedSpellEffect(*battle, *stack, family, BonusType::ALWAYS_MINIMUM_DAMAGE)
-				.value_or(std::pair<int32_t, int32_t>{0, *duration}).second;
+				.value_or(std::pair<int32_t, int32_t>{0, duration}).second;
 			line.appendRawString("Curse forces %s to roll minimum creature damage for ");
 			line.appendNumber(rounds);
 			line.appendRawString(rounds == 1 ? " round." : " rounds.");
@@ -625,6 +633,22 @@ protected:
 	}
 };
 
+}
+
+std::optional<CurseForecast> curseForecast(const Effect & effect, const Mechanics * mechanics)
+{
+	const auto * curse = dynamic_cast<const NewHorizonsCurseEffect *>(&effect);
+	if(!curse)
+		return std::nullopt;
+	CurseForecast result;
+	result.bonus = curse->curse(mechanics);
+	if(!result.bonus)
+		result.legacy = &curse->legacy();
+	return result;
+}
+
+namespace
+{
 class NewHorizonsSorrowEffect final : public Effect
 {
 	std::shared_ptr<Effect> legacyEffect;
