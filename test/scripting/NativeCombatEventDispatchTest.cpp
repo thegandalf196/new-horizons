@@ -26,13 +26,13 @@ TEST_F(NativeCombatEventDispatchTest, EveryShippedIdentityHasExactlyItsDeclaredE
 	};
 	// The shipped combat events, including the inert base and status scripts.
 	const Identity identities[] = {
-		{"combat/deathStare", {Event::AFTER_ATTACK}},
+		{"combat/deathStare", {Event::AFTER_ATTACK}, Forecast::CANONICAL_DEATH_STARE},
 		{"combat/destruction", {Event::AFTER_ATTACK}},
 		{"combat/transmutation", {Event::AFTER_ATTACK}},
-		{"combat/lifeDrain", {Event::AFTER_ATTACK}},
+		{"combat/lifeDrain", {Event::AFTER_ATTACK}, Forecast::CANONICAL_LIFE_DRAIN},
 		{"combat/soulSteal", {Event::AFTER_ATTACK}},
 		{"combat/vampirism", {Event::AFTER_ATTACK}},
-		{"combat/fireShield", {Event::AFTER_ATTACKED}},
+		{"combat/fireShield", {Event::AFTER_ATTACKED}, Forecast::CANONICAL_FIRE_SHIELD},
 		{"combat/frostMantle", {Event::AFTER_ATTACKED}},
 		{"combat/hexOfPain", {Event::AFTER_ATTACK}, Forecast::CANONICAL_HEX_OF_PAIN},
 		{"combat/shadowGift", {Event::AFTER_ATTACK}},

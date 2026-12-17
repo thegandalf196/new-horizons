@@ -5,6 +5,7 @@
 #include "EngagementShares.h"
 
 #include "../CBattleInfoCallback.h"
+#include "../PublicCreatureTriggers.h"
 #include "../CUnitState.h"
 #include "../IBattleState.h"
 #include "../NewHorizonsAerialSupremacy.h"
@@ -34,6 +35,7 @@ std::string engagementRangedUnsupported(const CBattleInfoCallback & battle, cons
 
 Engagement rangedEngagement(const CBattleInfoCallback & battle, const Unit & shooter, const Unit & target, BattleHex aim)
 {
+	const PublicCreatureTriggers publicTriggers;
 	Engagement result{shooter.unitId(), target.unitId(), {shooter.getPosition(), 0, 0, aim}, {}, {}};
 	const Blow opening{.actor = shooter.unitId(), .victim = target.unitId(), .ranged = true};
 	const auto facts = checks::pairFacts(battle, shooter, target, true);
@@ -97,6 +99,8 @@ Engagement rangedEngagement(const CBattleInfoCallback & battle, const Unit & sho
 		result.unsupported = afterHit::tooMany(battle, result, shooter, target);
 	if(result.supported())
 		result.shares = shares::describe(battle, result, shooter, target);
+	if(result.supported())
+		result.unsupported = checks::reactions(battle, result);
 	return result;
 }
 }

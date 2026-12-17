@@ -1,6 +1,7 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "EngagementReactions.h"
+#include "Engagement.h"
 
 #include "../CBattleInfoCallback.h"
 #include "../CUnitState.h"
@@ -40,6 +41,27 @@ int bulwarkReflection(const CBattleInfoCallback & battle, const Unit & attacker,
 	const auto * hero = battle.battleGetOwnerHero(&defender);
 	return newHorizonsBulwark::reflectionBasisPoints(newHorizonsBulwark::rank(hero), ranged,
 		newHorizonsBulwark::hasThickHide(hero), newHorizonsBulwark::hasVengefulMire(hero));
+}
+
+std::vector<Blow> preempts(const CBattleInfoCallback & battle, const Unit & actor, const Unit & victim, const Blow & provoking)
+{
+	std::vector<Blow> result;
+	if(provoking.ranged || provoking.role == BlowRole::PREEMPTIVE)
+		return result;
+	// An answer provokes only Battlecraft's strike; the actor's own blow also Brace's and Bulwark's.
+	const bool own = provoking.role == BlowRole::PRIMARY;
+	const auto strike = [&](Preempt kind, int percent)
+	{
+		result.push_back({.actor = victim.unitId(), .victim = actor.unitId(), .role = BlowRole::PREEMPTIVE,
+			.actorPos = provoking.victimPos, .victimPos = provoking.actorPos, .preempt = kind, .preemptivePercent = percent});
+	};
+	if(const int percent = battlecraftPreemptive(battle, actor, victim); percent > 0)
+		strike(Preempt::BATTLECRAFT, percent);
+	if(own && battle.battleCanTriggerHeroOrderBrace(&actor, &victim, provoking.travel, false, false))
+		strike(Preempt::BRACE, 0);
+	if(const int percent = own ? bulwarkPreemptive(battle, actor, victim) : 0; percent > 0)
+		strike(Preempt::BULWARK, percent);
+	return result;
 }
 }
 

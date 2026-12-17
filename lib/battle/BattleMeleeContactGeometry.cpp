@@ -9,16 +9,7 @@
 #include "NewHorizonsSylvanTacticsV2.h"
 #include "../bonuses/BonusList.h"
 #include "../bonuses/BonusParameters.h"
-
-namespace battle
-{
-/// Only a typed non-displacing excursion supplies this contact footprint.
-/// Ordinary and hypothetical legacy callers retain their existing geometry.
-struct MeleeContactFootprint
-{
-	const BattleHexArray & hexes;
-};
-}
+#include "MeleeContactFootprint.h"
 
 AttackableTiles CBattleInfoCallback::getPotentiallyAttackableHexes(
 	const battle::Unit* attacker,

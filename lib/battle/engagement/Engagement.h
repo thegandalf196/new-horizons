@@ -71,6 +71,7 @@ struct Blow
 	/// Protect redirected this blow from `ward` to its protector, the victim; once the protector
 	/// is gone the blow strikes the ward.
 	uint32_t ward = 0;
+	int cleavePercent = 0; ///< Cleave's blow on an enemy beside one the blow before destroyed
 
 	bool operator==(const Blow &) const = default;
 };
@@ -132,6 +133,9 @@ struct Engagement
 	/// strike, `relentlessTarget`; a blow on any other unit adds none.
 	int relentlessPercent = 0;
 	uint32_t relentlessTarget = 0;
+	/// What a side's blows deal may come back to it or heal it: Bulwark's reflection, Fire Shield
+	/// or Life Drain. The forecast then also walks both sides' blows at the same end.
+	bool coupled = false;
 
 	bool supported() const { return unsupported.empty(); }
 };
@@ -139,7 +143,8 @@ struct Engagement
 /// Which end of each blow's range a walk takes, seen from the action's attacker;
 /// the defender's blows take the opposite end. LOW and HIGH also give each side's
 /// chances their worst and best outcome: Luck, a Death Blow and a hero's double damage.
-enum class Roll : uint8_t { LOW, MID, HIGH };
+/// BOTH_LOW and BOTH_HIGH take the same end for both sides' blows and chances.
+enum class Roll : uint8_t { LOW, MID, HIGH, BOTH_LOW, BOTH_HIGH };
 
 /// The roll the top of a forecast range needs, beyond the damage roll itself.
 enum class Chance : uint8_t { NONE, LUCK, DOUBLE_DAMAGE };
@@ -228,6 +233,10 @@ DLL_LINKAGE Forecast estimateMelee(const CBattleInfoCallback & battle, const Bat
 /// A volley forecast: the engagement's envelope when it is described, otherwise one shot's
 /// estimate repeated for every shot the shooter has, up to what the target has left.
 DLL_LINKAGE Forecast estimateVolley(const CBattleInfoCallback & battle, const Unit & shooter, const Unit & target);
+/// What an attack not described yet deals beside its target, as it was estimated before
+/// descriptions: one blow of `hit`'s attacker on each further unit its area strikes at `aim`.
+DLL_LINKAGE std::vector<SharedRange> estimateShares(const CBattleInfoCallback & battle, const BattleAttackInfo & hit,
+	BattleHex aim);
 }
 
 VCMI_LIB_NAMESPACE_END

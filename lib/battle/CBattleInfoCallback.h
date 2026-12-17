@@ -527,6 +527,10 @@ public:
 	/// whether a custom hit animation is to be played. Ordered rather than a set, because who is hit
 	/// first decides in which order their abilities react and how the rolls of the attack are drawn.
 	std::pair<battle::Units, bool> getAttackedCreatures(const CStack* attacker, const BattleHex & destinationTile, bool rangedAttack, BattleHex attackerPos = BattleHex::INVALID) const;
+	/// The same for an attack on `defender` standing at `defenderPos`, whoever stands on the hexes
+	/// now, with the attacker's body at `attackerPos`: an attack after a move not made yet.
+	std::pair<battle::Units, bool> getAttackedCreatures(const CStack * attacker, const battle::Unit & defender,
+		const BattleHex & destinationTile, bool rangedAttack, BattleHex attackerPos, BattleHex defenderPos) const;
 	bool isToReverse(const battle::Unit * attacker, const battle::Unit * defender, BattleHex attackerHex = BattleHex::INVALID, BattleHex defenderHex = BattleHex::INVALID) const; //determines if attacker standing at attackerHex should reverse in order to attack defender
 
 	ReachabilityInfo getReachability(const battle::Unit * unit) const;

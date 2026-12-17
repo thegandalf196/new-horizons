@@ -27,6 +27,7 @@ BattleAttackInfo blowInfo(const Blow & blow, const Unit & actor, const Unit & vi
 	info.bracePreemptive = brace;
 	info.preemptiveDamagePercent = blow.preemptivePercent;
 	info.protectIntercepted = blow.ward != 0 && blow.victim != blow.ward;
+	info.cleaveDamagePercent = blow.cleavePercent;
 	info.archeryRangedDamageMultiplierPercent = blow.role == BlowRole::COUNTERFIRE
 		? newHorizonsArchery::COUNTERFIRE_DAMAGE_PERCENT : blow.damagePercent;
 	return info;

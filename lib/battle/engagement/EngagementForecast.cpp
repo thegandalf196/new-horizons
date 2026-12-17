@@ -4,6 +4,7 @@
 #include "EngagementAfterHit.h"
 
 #include "../CBattleInfoCallback.h"
+#include "../PublicCreatureTriggers.h"
 #include "../CUnitState.h"
 
 VCMI_LIB_NAMESPACE_BEGIN
@@ -100,6 +101,7 @@ struct EngagementSharedEnvelope
 Forecast forecast(const CBattleInfoCallback & battle, const Engagement & engagement, const Unit & attacker,
 	const Unit & defender)
 {
+	const PublicCreatureTriggers publicTriggers;
 	const auto low = walk(battle, engagement, attacker, defender, Roll::LOW, true, 0u);
 	const auto high = walk(battle, engagement, attacker, defender, Roll::HIGH, true, 0u);
 	Forecast result;
@@ -108,12 +110,25 @@ Forecast forecast(const CBattleInfoCallback & battle, const Engagement & engagem
 	EngagementSharedEnvelope shared;
 	shared.widen(low);
 	shared.widen(high);
+	int most = std::max(low.rolls, high.rolls);
+	// What a side's blows send back to it (Bulwark, Fire Shield) or heal it (Life Drain) adds a
+	// part the other side's rolls drive to its own: both sides' blows are also walked at one end.
+	std::vector<Roll> ends{Roll::LOW, Roll::HIGH};
+	if(engagement.coupled)
+		for(const auto corner : {Roll::BOTH_LOW, Roll::BOTH_HIGH})
+		{
+			ends.push_back(corner);
+			const auto walked = walk(battle, engagement, attacker, defender, corner, true, 0u);
+			dealt.widen(walked.dealt, walked.killed, walked.landed);
+			taken.widen(walked.taken, walked.lost, walked.landed);
+			shared.widen(walked);
+			most = std::max(most, walked.rolls);
+		}
 	// Every way the after-hit chances can land. A landed effect can cancel a blow or keep
 	// one alive, so each combination is walked, and one that meets more rolls adds them.
-	int most = std::max(low.rolls, high.rolls);
 	int count = std::min(afterHit::MAX_ROLLS, most);
 	for(uint32_t landing = 1; landing < (1u << count); ++landing)
-		for(const auto roll : {Roll::LOW, Roll::HIGH})
+		for(const auto roll : ends)
 		{
 			const auto walked = walk(battle, engagement, attacker, defender, roll, true, landing);
 			dealt.widen(walked.dealt, walked.killed, walked.landed);
@@ -165,6 +180,7 @@ Forecast estimateMelee(const CBattleInfoCallback & battle, const BattleAttackInf
 	result.dealt = battle.battleEstimateDamage(hit, &result.taken);
 	result.dealt.kills.min = std::min<int64_t>(result.dealt.kills.min, firstBlow.defender->getCount());
 	result.dealt.kills.max = std::min<int64_t>(result.dealt.kills.max, firstBlow.defender->getCount());
+	result.shared = estimateShares(battle, firstBlow, aim.isValid() ? aim : firstBlow.defender->getPosition());
 	return result;
 }
 
@@ -187,7 +203,29 @@ Forecast estimateVolley(const CBattleInfoCallback & battle, const Unit & shooter
 		return static_cast<int64_t>(target.getCount() - state->getCount());
 	};
 	result.kills = {killed(result.damage.min), killed(result.damage.max)};
+	shown.shared = estimateShares(battle, BattleAttackInfo(&shooter, &target, 0, true), target.getPosition());
 	return shown;
+}
+
+std::vector<SharedRange> estimateShares(const CBattleInfoCallback & battle, const BattleAttackInfo & hit, BattleHex aim)
+{
+	std::vector<SharedRange> result;
+	const auto * stack = battle.battleGetStackByID(hit.attacker->unitId(), false);
+	if(!stack)
+		return result;
+	for(const auto * other : battle.getAttackedCreatures(stack, aim, hit.shooting, hit.attackerPos).first)
+	{
+		if(other->unitId() == hit.defender->unitId() || other->unitId() == hit.attacker->unitId())
+			continue;
+		auto info = hit;
+		info.defender = other;
+		info.defenderPos = other->getPosition();
+		info.secondaryAttack = true;
+		auto range = battle.battleEstimateDamage(info);
+		range.kills = {std::min<int64_t>(range.kills.min, other->getCount()), std::min<int64_t>(range.kills.max, other->getCount())};
+		result.push_back({other->unitId(), true, range});
+	}
+	return result;
 }
 }
 

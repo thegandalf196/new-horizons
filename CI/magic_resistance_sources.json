@@ -169,7 +169,7 @@
 					"status": "outside",
 					"reason": "The declaration of the bonus type; it stays until the type is deleted with the older rules."
 				},
-				"lib/combatScripts/nativeEvents/NativeReflectEvents.cpp": 1,
+				"lib/combatScripts/nativeEvents/NativeAttackEventRules.cpp": 1,
 				"lib/entities/hero/NewHorizonsPassiveSpecialtyBonuses.cpp": 1,
 				"lib/entities/hero/OrdinaryCreatureSpecialtyRegistry.cpp": 1,
 				"lib/nativeRules/MechanicsAuthoring.cpp": 4,
@@ -835,7 +835,7 @@
 				"lib/battle/NewHorizonsPlague.cpp": 1,
 				"lib/battle/NewHorizonsSoulChain.cpp": 1,
 				"lib/battle/resistance/DamageClassification.h": 1,
-				"lib/combatScripts/nativeEvents/NativeEventCasting.cpp": 1,
+				"lib/combatScripts/nativeEvents/NativeAttackEventRules.cpp": 1,
 				"lib/spells/CSpell.cpp": 1,
 				"lib/spells/CSpell.h": 1,
 				"lib/spells/ConditionalSpellEffectPreview.cpp": 6,
@@ -1227,7 +1227,7 @@
 			"status": "migrated",
 			"files": {
 				"lib/battle/NewHorizonsPlague.cpp": 1,
-				"lib/combatScripts/nativeEvents/NativeEventCasting.cpp": 1,
+				"lib/combatScripts/nativeEvents/NativeAttackEventRules.cpp": 1,
 				"lib/spells/MagicHitForCast.cpp": 1,
 				"lib/spells/MagicHitForCast.h": 1,
 				"lib/spells/NewHorizonsDivineRetribution.cpp": 1
@@ -1497,6 +1497,11 @@
 					"count": 1,
 					"status": "outside",
 					"reason": "Focus Fire already admits shooters. The additional branch selects Combined Arms melee recipients."
+				},
+				"lib/battle/engagement/EngagementChecks.cpp": {
+					"count": 1,
+					"status": "migrated",
+					"decision": "A forecast refuses Counterfire from the further targets of a physical shot; a spell-like shot draws none."
 				},
 				"lib/battle/engagement/EngagementShares.cpp": {
 					"count": 3,

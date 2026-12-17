@@ -3,6 +3,7 @@
 
 #include "Engagement.h"
 #include "EngagementCache.h"
+#include "EngagementEvents.h"
 #include "EngagementUnit.h"
 #include "../LuckStrikesSpent.h"
 
@@ -32,8 +33,24 @@ struct EngagementStruck
 	bool deathBlow = false;
 	bool doubleDamage = false;
 	int64_t sampledBase = -1; ///< Storm Herald: the base roll the shot and its jumps share
-	bool victimDestroyed = false; ///< the blow's own hit left its victim dead, not to return
 	int relentlessPercent = 0; ///< what Relentless Assault added to the blow, and adds to its further victims
+};
+
+/// One unit a blow struck, as the server's payload records it for the attack-event reactions.
+struct EngagementTarget
+{
+	uint32_t unit = 0;
+	int64_t damage = 0; ///< what the hit took, capped at what the unit had
+	int64_t beforeDefense = 0; ///< the same hit with the unit's defences ignored, scaled as the server scales it
+	int64_t healthBefore = 0;
+};
+
+/// A reaction makeAttack collected before its blow landed, to run once the blow is over.
+struct EngagementReaction
+{
+	events::Held held;
+	uint32_t self = 0;
+	uint32_t other = 0;
 };
 
 /// What a walk spends and carries from one blow to the next, beside each unit's own state.
@@ -52,9 +69,11 @@ struct EngagementSpent
 	bool ended = false; ///< Last Stand ended the attacker's activation
 	/// Which after-hit rolls land, one bit each in the order they come; empty: none is rolled.
 	std::optional<uint32_t> landing;
-	/// The next blow shares its base roll with Storm Herald's jumps.
-	bool jumping = false;
 	EngagementStruck struck;
+	/// The blow being struck: whom it hit, the reactions it collected, the enemies it destroyed.
+	std::vector<EngagementTarget> targets;
+	std::vector<EngagementReaction> reactions;
+	std::vector<uint32_t> destroyed;
 };
 
 /// The once-a-blow states a hit uses up, judged before it lands.
@@ -66,6 +85,10 @@ struct EngagementConsumed
 };
 
 int64_t engagementPick(const DamageRange & range, Roll roll, bool attackersBlow);
+/// Whether a blow of the attacker's side, or of the defender's, takes the high end in this walk.
+bool engagementHigh(Roll roll, bool attackersBlow);
+/// The outcome a blow's chances take: the best for its side, the worst, or (empty) only what is certain.
+std::optional<bool> engagementFavoured(Roll roll, bool chances, bool attackersBlow);
 std::optional<size_t> engagementSideIndex(BattleSide side);
 void engagementChances(const CBattleInfoCallback & battle, const Blow & blow, const CUnitState & actor,
 	const CUnitState & victim, std::optional<bool> favoured, EngagementFortune & fortune, BattleAttackInfo & info);
@@ -97,10 +120,40 @@ public:
 	const Unit & current(const Unit & live);
 };
 
-/// The shares of blow `index`, just struck, in makeAttack's order: Storm Herald's jumps, the
-/// blow's further victims, then Cleave.
-void engagementShares(const CBattleInfoCallback & battle, EngagementParty & party, int index, Roll roll, bool chances,
+/// A hit as makeAttack's applyBattleEffects strikes it: its range, Last Stand, what it uses up,
+/// and the payload entry and reactions of its victim. The caller ends what the hit ends.
+struct EngagementHit
+{
+	BlowOutcome made;
+	EngagementConsumed consumed;
+	bool stand = false;
+};
+EngagementHit engagementHit(const CBattleInfoCallback & battle, const Engagement & engagement, const Blow & blow,
+	const BattleAttackInfo & info, WalkedUnit & victimUnit, Roll roll, bool attackersBlow, EngagementSpent & spent);
+/// Strikes one admitted blow as makeAttack does: its own hit, the further hits of the same packet,
+/// what the blow ends and uses up, Bulwark's reflection, the spells after the attack, then the
+/// attack-event reactions. `index`: the blow's place in the description, -1 for a blow the walk
+/// made up (a pre-emptive strike on a ward, Cleave). Returns the blow's own hit.
+BlowOutcome engagementStrike(const CBattleInfoCallback & battle, EngagementParty & party, const Blow & blow, int index,
+	WalkedUnit & actorUnit, WalkedUnit & victimUnit, Roll roll, bool chances, EngagementSpent & spent, Outcome & outcome);
+/// The pre-emptive strikes before a blow, each with its place in the description (-1: made up).
+using EngagementPreempts = std::vector<std::pair<int, Blow>>;
+/// Makes the pre-emptive strikes; false: the blow they answer is no longer made.
+bool engagementPreempts(const CBattleInfoCallback & battle, EngagementParty & party, const EngagementPreempts & preempts,
+	Roll roll, bool chances, EngagementSpent & spent, Outcome & outcome);
+/// The further hits of blow `index` in the same packet, in makeAttack's order: Storm Herald's
+/// jumps, then the blow's further victims. `blow` is the blow as struck, its victim resolved.
+void engagementShares(const CBattleInfoCallback & battle, EngagementParty & party, const Blow & blow, int index, Roll roll,
 	EngagementSpent & spent, Outcome & outcome);
+/// Cleave, makeAttack's last step after a melee blow that destroyed enemies.
+void engagementCleave(const CBattleInfoCallback & battle, EngagementParty & party, const Blow & blow, Roll roll, bool chances,
+	EngagementSpent & spent, Outcome & outcome);
+/// Collects the reactions of `unit` to `event` against `other`, before the blow lands.
+void engagementCollect(const CBattleInfoCallback & battle, const CUnitState & unit, CombatEventType event, uint32_t other,
+	std::vector<EngagementReaction> & into);
+/// Runs the collected reactions once the blow is over, the lowest priority first (runEventTriggers).
+void engagementReact(const CBattleInfoCallback & battle, EngagementParty & party, std::vector<EngagementReaction> reactions,
+	const std::vector<EngagementTarget> & targets, bool ranged, Roll roll, bool chances, Outcome & outcome);
 /// Rain of Arrows, once the volley is over.
 void engagementRain(const CBattleInfoCallback & battle, EngagementParty & party, const Share & share, Outcome & outcome);
 }

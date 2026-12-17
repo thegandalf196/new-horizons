@@ -96,6 +96,15 @@ protected:
 	Fortune fortune = Fortune::NONE;
 	int luckyBlows = 0; ///< blows the server struck as lucky so far
 	int afterHitLandings = 0; ///< spells the server cast after a hit, and stacks it left Frozen, so far
+	int luckyFirstBlows = 0; ///< attacks whose first blow of the attacker the server struck lucky, so far
+	int unanswered = 0; ///< attacks the server resolved without an answer to the attacker, so far
+	int mostAttackerBlows = 0; ///< the most blows the attacker made on the defender in one attack, so far
+	int64_t sharedDealt = 0; ///< what the server dealt to the further units of `verify`, so far
+	/// The forecast is read from the all-knowing view: the row depends on an enemy hero's perk
+	/// the attacking player's view does not see.
+	bool seesEnemyHero = false;
+	/// Read after the server resolved an attack, before its stacks are removed.
+	std::function<void(const CStack *, const CStack *)> afterAttack;
 
 	void calm(CStack * attacker, CStack * defender)
 	{
@@ -159,6 +168,9 @@ protected:
 	std::vector<StruckBlow> recorded(const CStack * attacker, const CStack * defender)
 	{
 		std::vector<StruckBlow> result;
+		bool first = true;
+		int attackerBlows = 0;
+		bool answered = false;
 		for(const auto & made : server.attacks)
 			for(const auto & hit : made.bsa)
 				if(hit.stackAttacked == attacker->unitId() || hit.stackAttacked == defender->unitId()
@@ -166,7 +178,17 @@ protected:
 				{
 					result.push_back({made.stackAttacking, hit.stackAttacked, made.counter()});
 					luckyBlows += made.lucky();
+					const bool attackers = made.stackAttacking == attacker->unitId();
+					if(attackers && !made.counter() && hit.stackAttacked == defender->unitId())
+					{
+						luckyFirstBlows += first && made.lucky();
+						first = false;
+						++attackerBlows;
+					}
+					answered = answered || (!attackers && hit.stackAttacked == attacker->unitId());
 				}
+		mostAttackerBlows = std::max(mostAttackerBlows, attackerBlows);
+		unanswered += answered ? 0 : 1;
 		return result;
 	}
 
@@ -311,13 +333,21 @@ protected:
 	{
 		namespace engagement = battle::engagement;
 		ASSERT_TRUE(description.supported()) << description.unsupported;
-		const auto shown = engagement::forecast(*battle(), description, *attacker, *defender);
+		// The range the attacking player is shown: forecast from that player's own view, unless
+		// the row rests on an enemy hero's perk that view does not see.
+		const CPlayerBattleCallback view(battle(), battle()->sideToPlayer(attacker->unitSide()));
+		const auto shown = engagement::forecast(seesEnemyHero ? static_cast<const CBattleInfoCallback &>(*battle()) : view,
+			description, *attacker, *defender);
+		std::vector<engagement::Roll> ends{engagement::Roll::LOW, engagement::Roll::HIGH};
+		if(description.coupled)
+			ends.insert(ends.end(), {engagement::Roll::BOTH_LOW, engagement::Roll::BOTH_HIGH});
 		std::vector<std::vector<StruckBlow>> corners;
-		for(const auto roll : {engagement::Roll::LOW, engagement::Roll::MID, engagement::Roll::HIGH})
+		corners.push_back(described(engagement::walk(*battle(), description, *attacker, *defender, engagement::Roll::MID)));
+		for(const auto roll : ends)
 			corners.push_back(described(engagement::walk(*battle(), description, *attacker, *defender, roll)));
-		// Every way the after-hit chances can land, at both ends, as the forecast walks them.
-		for(uint32_t landing = 1; landing < 32; ++landing)
-			for(const auto roll : {engagement::Roll::LOW, engagement::Roll::HIGH})
+		// Every way the after-hit chances can land, at every end, as the forecast walks them.
+		for(uint32_t landing = 0; landing < 32; ++landing)
+			for(const auto roll : ends)
 				corners.push_back(described(engagement::walk(*battle(), description, *attacker, *defender, roll, true, landing)));
 		const auto priced = aiForecast(description, attacker, defender);
 
@@ -343,8 +373,12 @@ protected:
 		const auto made = recorded(attacker, defender);
 		EXPECT_TRUE(std::ranges::find(corners, made) != corners.end())
 			<< "the server made blows the description does not list: " << show(made) << " against " << show(corners.front());
-		expectWithin(priced.damage.min, shown.dealt.damage, "AI damage dealt");
-		expectWithin(priced.counter.min, shown.taken.damage, "AI damage taken");
+		// The battle AI reads from its own view, which does not see what such a row rests on.
+		if(!seesEnemyHero)
+		{
+			expectWithin(priced.damage.min, shown.dealt.damage, "AI damage dealt");
+			expectWithin(priced.counter.min, shown.taken.damage, "AI damage taken");
+		}
 		for(size_t index = 0; index < others.size(); ++index)
 		{
 			const auto expected = sharedOn(shown, *others[index]);
@@ -354,7 +388,10 @@ protected:
 			for(const auto & [victim, damage] : priced.shared)
 				pricedShare += victim == others[index]->unitId() ? damage : 0;
 			expectWithin(pricedShare, expected.damage, "AI damage shared");
+			sharedDealt += othersBefore[index].first - others[index]->getAvailableHealth();
 		}
+		if(afterAttack)
+			afterAttack(attacker, defender);
 		remove(attacker, defender);
 	}
 };

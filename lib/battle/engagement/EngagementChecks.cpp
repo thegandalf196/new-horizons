@@ -2,6 +2,9 @@
 #include "StdInc.h"
 #include "EngagementChecks.h"
 #include "EngagementAfterHit.h"
+#include "EngagementReactions.h"
+#include "../NewHorizonsArchery.h"
+#include "EngagementWalkParts.h"
 
 #include "../CBattleInfoCallback.h"
 #include "../CUnitState.h"
@@ -56,6 +59,66 @@ cache::PairFacts pairFacts(const CBattleInfoCallback & battle, const Unit & atta
 		}
 		return result;
 	});
+}
+
+std::string reactions(const CBattleInfoCallback & battle, Engagement & engagement)
+{
+	std::vector<uint32_t> struck{engagement.attacker, engagement.defender};
+	const auto add = [&struck](uint32_t unit)
+	{
+		if(unit && std::ranges::find(struck, unit) == struck.end())
+			struck.push_back(unit);
+	};
+	// Storm Herald's jumps and Cleave pick their victims among the enemies of the blow's actor.
+	std::set<BattleSide> reached;
+	for(const auto & blow : engagement.blows)
+	{
+		add(blow.actor);
+		add(blow.victim);
+		add(blow.ward);
+		const auto * actor = battle.battleGetUnitByID(blow.actor);
+		const auto * victim = battle.battleGetUnitByID(blow.victim);
+		if(actor && victim && reactions::bulwarkReflection(battle, *actor, *victim, blow.ranged) > 0)
+			engagement.coupled = true;
+	}
+	for(const auto & share : engagement.shares)
+	{
+		if(share.kind == ShareKind::AREA)
+			add(share.victim);
+		// makeAttack lets every stack a physical shot strikes answer with Counterfire; the walk
+		// answers only for the target.
+		const auto & blow = engagement.blows[share.ofBlow];
+		const auto * shooter = blow.ranged ? battle.battleGetUnitByID(blow.actor) : nullptr;
+		const auto * further = share.kind == ShareKind::AREA && share.victim != blow.victim
+			? battle.battleGetUnitByID(share.victim) : nullptr;
+		if(shooter && further && !shooter->hasBonusOfType(BonusType::SPELL_LIKE_ATTACK)
+			&& newHorizonsArchery::canUseCounterfire(battle.battleGetOwnerHero(further), further)
+			&& battle.battleCanShoot(further, shooter->getPosition()))
+			return "Counterfire from a further target";
+		const auto * actor = share.kind == ShareKind::JUMP || share.kind == ShareKind::CLEAVE
+			? battle.battleGetUnitByID(engagement.blows[share.ofBlow].actor) : nullptr;
+		if(actor)
+			reached.insert(actor->unitSide() == BattleSide::ATTACKER ? BattleSide::DEFENDER : BattleSide::ATTACKER);
+	}
+	const auto * attacker = battle.battleGetUnitByID(engagement.attacker);
+	for(const auto * unit : battle.battleGetUnitsIf([&reached](const Unit * unit)
+		{
+			return unit->alive() && reached.contains(unit->unitSide());
+		}))
+	{
+		add(unit->unitId());
+		if(attacker && reactions::bulwarkReflection(battle, *attacker, *unit, false) > 0)
+			engagement.coupled = true;
+	}
+	for(const auto id : struck)
+		if(const auto * unit = battle.battleGetUnitByID(id))
+		{
+			const auto facts = walking::engagementFacts(battle, *unit);
+			if(!facts.unfollowed.empty())
+				return facts.unfollowed;
+			engagement.coupled = engagement.coupled || facts.reacts;
+		}
+	return {};
 }
 
 bool strikesFirst(const Unit & defender, bool ranged, bool feathered)

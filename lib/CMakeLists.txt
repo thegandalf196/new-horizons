@@ -127,6 +127,7 @@ set(lib_MAIN_SRCS
 	combatScripts/nativeEvents/NativeEventCommon.cpp
 	combatScripts/nativeEvents/NativeEventPackets.cpp
 	combatScripts/nativeEvents/NativeEventCasting.cpp
+	combatScripts/nativeEvents/NativeAttackEventRules.cpp
 	combatScripts/nativeEvents/NativeAttackEvents.cpp
 	combatScripts/nativeEvents/NativeRecoveryEvents.cpp
 	combatScripts/nativeEvents/NativeReflectEvents.cpp
@@ -205,6 +206,7 @@ set(lib_MAIN_SRCS
 	battle/engagement/EngagementBlowInfo.cpp
 	battle/engagement/EngagementCache.cpp
 	battle/engagement/EngagementChecks.cpp
+	battle/engagement/EngagementEvents.cpp
 	battle/engagement/EngagementForecast.cpp
 	battle/engagement/EngagementMelee.cpp
 	battle/engagement/EngagementRanged.cpp
@@ -1460,6 +1462,7 @@ set(lib_MAIN_HEADERS
 	entities/hero/NewHorizonsCommandAdmission.h
 	combatScripts/NativeCombatEvents.h
 	combatScripts/nativeEvents/NativeEventCommon.h
+	combatScripts/NativeAttackEventRules.h
 	combatScripts/NativeJsonParameters.h
 	scripting/nativeMap/EventCodes.h
 	scripting/nativeMap/EventRuntime.h
@@ -1533,6 +1536,7 @@ set(lib_MAIN_HEADERS
 	battle/engagement/EngagementAfterHit.h
 	battle/engagement/EngagementCache.h
 	battle/engagement/EngagementChecks.h
+	battle/engagement/EngagementEvents.h
 	battle/engagement/EngagementReactions.h
 	battle/engagement/EngagementShares.h
 	battle/engagement/EngagementUnit.h
@@ -1540,6 +1544,8 @@ set(lib_MAIN_HEADERS
 	battle/BattleHex.h
 	battle/GateDrawbridgeFootprint.h
 	battle/BattleHexArray.h
+	battle/MeleeContactFootprint.h
+	battle/PublicCreatureTriggers.h
 	battle/HeroCommand.h
 	battle/DemonicGateArrival.h
 	battle/HeroCommandRevision.h

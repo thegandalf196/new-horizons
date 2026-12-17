@@ -1,5 +1,6 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
+#include "EngagementReactions.h"
 #include "EngagementShares.h"
 #include "EngagementWalkParts.h"
 
@@ -32,47 +33,53 @@ bool walkRises(const CUnitState & unit)
 	return unit.valOfBonuses(BonusType::REBIRTH) > 0 && unit.canCast() && unit.getPhantomInitialIntegrity() == 0;
 }
 
-/// One hit of a share, struck as the server strikes any hit: its own range and end of it,
-/// Last Stand, and what the hit uses up on its victim.
-BlowOutcome walkShareHit(const CBattleInfoCallback & battle, const Blow & blow, const BattleAttackInfo & info,
-	WalkedUnit & victimUnit, Roll roll, bool attackersBlow, EngagementSpent & spent)
+}
+
+EngagementHit engagementHit(const CBattleInfoCallback & battle, const Engagement & engagement, const Blow & blow,
+	const BattleAttackInfo & info, WalkedUnit & victimUnit, Roll roll, bool attackersBlow, EngagementSpent & spent)
 {
-	static const CSelector untilBeingAttacked(Bonus::UntilBeingAttacked);
-	static const CSelector frozenMarker(newHorizonsFrozen::isMarker);
 	auto & victim = victimUnit.state();
-	BlowOutcome result{blow, battle.calculateDmgRange(info)};
+	EngagementHit hit{BlowOutcome{blow, battle.calculateDmgRange(info)}};
+	auto & result = hit.made;
 	result.lucky = info.luckyStrike;
 	result.unlucky = info.unluckyStrike;
 	result.doubled = info.deathBlow || info.doubleDamage;
-	const auto consumed = engagementConsumed(battle, info, victim);
+	hit.consumed = engagementConsumed(battle, info, victim);
 	const auto countBefore = victim.getCount();
 	const auto healthBefore = victim.getAvailableHealth();
 	auto struck = engagementPick(result.range.damage, roll, attackersBlow);
 	const auto stand = engagementLastStand(battle, info, victim, struck, spent.lastStand);
 	if(stand)
 		struck = *stand;
+	// What the hit takes: shields and the unit's health cap it, and a clone takes none of it.
 	victim.damage(struck);
+	// What the victim lost: a clone vanishes whole, whatever the blow's amount.
 	result.damage = healthBefore - victim.getAvailableHealth();
 	result.kills = countBefore - victim.getCount();
-	if(consumed.bastion)
+	if(hit.consumed.bastion)
 		victim.armorerBastionRound = battle.battleGetRound();
-	if(stand)
+	hit.stand = stand.has_value();
+	if(hit.stand)
 		victim.armorerLastStandDefending = true;
-	if(result.damage > 0)
-		victimUnit.end(untilBeingAttacked);
-	if(consumed.shatter)
-		victimUnit.end(frozenMarker);
-	return result;
+	// applyBattleEffects' payload entry: the hit scaled back up by what the defences took off it.
+	const auto & range = result.range;
+	spent.targets.push_back({victim.unitId(), struck,
+		range.damage.max > 0 ? struck * range.damageBeforeDefense.max / range.damage.max : 0, healthBefore});
+	if(engagement.coupled)
+		engagementCollect(battle, victim, CombatEventType::AFTER_ATTACKED, info.attacker->unitId(), spent.reactions);
+	if(!victim.alive() && !walkRises(victim) && battle.battleMatchOwner(info.attacker, &victim))
+		spent.destroyed.push_back(victim.unitId());
+	return hit;
 }
 
-/// Cleave, makeAttack's last step: after the attacker's melee blow destroyed enemies, a
-/// half-damage blow on the healthiest enemy beside the first of them, once an activation.
-void walkCleave(const CBattleInfoCallback & battle, EngagementParty & party, const Blow & blow,
-	std::vector<uint32_t> destroyed, Roll roll, bool chances, EngagementSpent & spent, Outcome & outcome)
+void engagementCleave(const CBattleInfoCallback & battle, EngagementParty & party, const Blow & blow, Roll roll, bool chances,
+	EngagementSpent & spent, Outcome & outcome)
 {
-	auto & attacker = party.attacker.state();
-	if(destroyed.empty() || !battle.battleCanTriggerCleave(&attacker))
+	auto * attackerUnit = party.get(blow.actor);
+	auto destroyed = std::move(spent.destroyed);
+	if(!attackerUnit || destroyed.empty() || !battle.battleCanTriggerCleave(&attackerUnit->state()))
 		return;
+	auto & attacker = attackerUnit->state();
 	const auto order = [&battle](uint32_t id)
 	{
 		int lowest = GameConstants::BFIELD_SIZE;
@@ -91,19 +98,25 @@ void walkCleave(const CBattleInfoCallback & battle, EngagementParty & party, con
 		if(!victimUnit)
 			continue;
 		attacker.cleaveUsedThisActivation = true;
-		const Blow cleave{.actor = blow.actor, .victim = selected->unitId()};
-		auto info = blowInfo(cleave, attacker, victimUnit->state());
-		info.cleaveDamagePercent = newHorizonsOffense::CLEAVE_DAMAGE_PERCENT;
-		const auto favoured = chances && roll != Roll::MID ? std::optional(roll == Roll::HIGH) : std::nullopt;
-		engagementChances(battle, cleave, attacker, victimUnit->state(), favoured, spent.fortune, info);
-		auto made = walkShareHit(battle, cleave, info, *victimUnit, roll, true, spent);
-		attacker.afterAttack(false, false, newHorizonsCombatSkills::isPhysicalAttackDamage(&attacker, false));
-		walkRecord(party.engagement, outcome, cleave.victim, true, made.damage, made.kills);
-		if(cleave.victim == party.engagement.defender)
-			outcome.blows.push_back(std::move(made));
+		// A whole makeAttack of its own: its victim's pre-emptive strikes, then the blow with what
+		// follows it. The answer still to come follows the blow that provoked it, not this one.
+		const Blow cleave{.actor = blow.actor, .victim = selected->unitId(), .actorPos = blow.actorPos,
+			.cleavePercent = newHorizonsOffense::CLEAVE_DAMAGE_PERCENT};
+		const auto provoked = std::pair{spent.provokerFrozen, spent.previousDamage};
+		EngagementPreempts preempts;
+		for(const auto & preempt : reactions::preempts(battle, attacker, victimUnit->state(), cleave))
+			preempts.emplace_back(-1, preempt);
+		if(engagementPreempts(battle, party, preempts, roll, chances, spent, outcome) && attacker.alive()
+			&& victimUnit->state().alive())
+		{
+			auto made = engagementStrike(battle, party, cleave, -1, *attackerUnit, *victimUnit, roll, chances, spent, outcome);
+			walkRecord(party.engagement, outcome, cleave.victim, true, made.damage, made.kills);
+			if(cleave.victim == party.engagement.defender)
+				outcome.blows.push_back(std::move(made));
+		}
+		std::tie(spent.provokerFrozen, spent.previousDamage) = provoked;
 		return;
 	}
-}
 }
 
 void walkRecord(const Engagement & engagement, Outcome & outcome, uint32_t victim, bool attackers, int64_t damage,
@@ -158,30 +171,36 @@ const Unit & EngagementParty::current(const Unit & live)
 	return found != others.end() ? found->second->state() : live;
 }
 
-void engagementShares(const CBattleInfoCallback & battle, EngagementParty & party, int index, Roll roll, bool chances,
+void engagementShares(const CBattleInfoCallback & battle, EngagementParty & party, const Blow & blow, int index, Roll roll,
 	EngagementSpent & spent, Outcome & outcome)
 {
 	static const CSelector untilTakingIndirectDamage(Bonus::UntilTakingIndirectDamage);
+	static const CSelector untilBeingAttacked(Bonus::UntilBeingAttacked);
+	static const CSelector frozenMarker(newHorizonsFrozen::isMarker);
 	const auto & engagement = party.engagement;
-	const auto & blow = engagement.blows[index];
 	const bool attackersBlow = blow.actor == engagement.attacker;
-	auto & actor = (attackersBlow ? party.attacker : party.defender).state();
-	// The further hits share the blow's chances; a secondary victim is struck lucky only if the rules say so.
-	const auto shared = [&](BattleAttackInfo & info, bool secondary)
+	auto & actor = party.get(blow.actor)->state();
+	// The further hits share the blow's chances; a secondary victim is struck lucky only if the
+	// rules say so. Relentless Assault adds to the area's victims, not to Storm Herald's jumps.
+	const auto strike = [&](const Blow & made, WalkedUnit & walked, bool secondary)
 	{
+		auto info = blowInfo(made, actor, walked.state());
 		info.luckyStrike = spent.struck.lucky && (!secondary || walkLuckReachesAll(battle));
 		info.unluckyStrike = spent.struck.unlucky;
 		info.deathBlow = spent.struck.deathBlow;
 		info.doubleDamage = spent.struck.doubleDamage;
-		info.relentlessAssaultDamagePercent = spent.struck.relentlessPercent;
+		info.relentlessAssaultDamagePercent = secondary ? spent.struck.relentlessPercent : 0;
+		if(!secondary)
+			info.sampledBaseDamage = spent.struck.sampledBase;
+		const auto hit = engagementHit(battle, engagement, made, info, walked, roll, attackersBlow, spent);
+		if(hit.made.damage > 0)
+			walked.end(untilBeingAttacked);
+		if(hit.consumed.shatter)
+			walked.end(frozenMarker);
+		if(secondary)
+			walked.end(untilTakingIndirectDamage);
+		walkRecord(engagement, outcome, made.victim, attackersBlow, hit.made.damage, hit.made.kills);
 	};
-	std::vector<uint32_t> destroyed;
-	const auto destroys = [&battle, &actor](const CUnitState & unit)
-	{
-		return !unit.alive() && !walkRises(unit) && battle.battleMatchOwner(&actor, &unit);
-	};
-	if(spent.struck.victimDestroyed && destroys(party.get(blow.victim)->state()))
-		destroyed.push_back(blow.victim);
 	for(const auto & share : engagement.shares)
 	{
 		if(share.ofBlow != index)
@@ -199,14 +218,10 @@ void engagementShares(const CBattleInfoCallback & battle, EngagementParty & part
 					Blow jump = blow;
 					jump.victim = target->unitId();
 					jump.victimPos = BattleHex::INVALID;
-					auto info = blowInfo(jump, actor, walked->state());
-					shared(info, false);
-					info.sampledBaseDamage = spent.struck.sampledBase;
-					const auto made = walkShareHit(battle, jump, info, *walked, roll, attackersBlow, spent);
-					walkRecord(engagement, outcome, jump.victim, attackersBlow, made.damage, made.kills);
+					strike(jump, *walked, false);
 				}
 		}
-		else if(share.kind == ShareKind::AREA)
+		else if(share.kind == ShareKind::AREA && share.victim != blow.victim && share.victim != blow.actor)
 		{
 			auto * walked = party.get(share.victim);
 			if(!walked || !walked->state().alive())
@@ -215,16 +230,8 @@ void engagementShares(const CBattleInfoCallback & battle, EngagementParty & part
 			secondary.victim = share.victim;
 			secondary.victimPos = BattleHex::INVALID;
 			secondary.secondary = true;
-			auto info = blowInfo(secondary, actor, walked->state());
-			shared(info, true);
-			const auto made = walkShareHit(battle, secondary, info, *walked, roll, attackersBlow, spent);
-			walked->end(untilTakingIndirectDamage);
-			walkRecord(engagement, outcome, share.victim, attackersBlow, made.damage, made.kills);
-			if(destroys(walked->state()))
-				destroyed.push_back(share.victim);
+			strike(secondary, *walked, true);
 		}
-		else if(share.kind == ShareKind::CLEAVE)
-			walkCleave(battle, party, blow, destroyed, roll, chances, spent, outcome);
 	}
 }
 

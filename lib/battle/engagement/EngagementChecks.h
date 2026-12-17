@@ -13,6 +13,10 @@ namespace battle::engagement::checks
 cache::PairFacts pairFacts(const CBattleInfoCallback & battle, const Unit & attacker, const Unit & defender, bool ranged);
 /// Whether `defender` answers before the first blow of this kind.
 bool strikesFirst(const Unit & defender, bool ranged, bool feathered);
+/// The attack-event reactions of the units the described attack may strike: the first that
+/// the walk does not follow, by name, or empty. Also marks the engagement `coupled` when a
+/// side's blows may come back to it or heal it.
+std::string reactions(const CBattleInfoCallback & battle, Engagement & engagement);
 }
 
 VCMI_LIB_NAMESPACE_END

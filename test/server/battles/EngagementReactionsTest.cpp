@@ -150,7 +150,9 @@ TEST_F(EngagementReactionsTest, FearlessAdvanceMayPreventTheAnswer)
 	EXPECT_EQ(shown.taken.damage.min, 0) << "the answer may not come";
 	EXPECT_EQ(shown.takenEffect, "Fearless Advance");
 	remove(attacker, defender);
+	unanswered = 0;
 	verifyPair("core:swordsman", "core:swordsman", {{10, 30}, {20, 20}}, prepare, 10);
+	EXPECT_GT(unanswered, 0) << "Fearless Advance denied some answer";
 }
 
 TEST_F(EngagementReactionsTest, BraceStrikesTheChargingAttackerFirst)
@@ -215,8 +217,28 @@ TEST_F(EngagementReactionsTest, AfterHitBindDiseaseAndDispelAreFollowed)
 	startGame();
 	startBattle();
 	beginCombat();
+	afterHitLandings = 0;
 	verifyPair("core:dendroidGuard", "core:swordsman", {{10, 20}, {20, 10}}, {}, 6);
-	verifyPair("core:zombie", "core:swordsman", {{20, 20}, {40, 10}}, {}, 10);
+	EXPECT_GT(afterHitLandings, 0) << "Bind landed";
+	{
+		auto * zombies = addStack(BattleSide::ATTACKER, creatureByName("core:zombieLord"), BattleHex(5, 5), 20);
+		auto * swordsmen = addStack(BattleSide::DEFENDER, creatureByName("core:swordsman"), BattleHex(6, 5), 20);
+		calm(zombies, swordsmen);
+		const auto description = battle::engagement::meleeEngagement(*battle(), *zombies, *swordsmen, {zombies->getPosition()});
+		EXPECT_TRUE(std::ranges::any_of(description.afterHit[0], [](const auto & spell) { return spell.spell == SpellID::DISEASE; }))
+			<< "the description reads Disease";
+		remove(zombies, swordsmen);
+	}
+	int diseased = 0;
+	afterAttack = [this, &diseased](const CStack *, const CStack * defender)
+	{
+		diseased += !server.castsOf(SpellID(SpellID::DISEASE)).empty()
+			|| defender->hasBonusFrom(BonusSource::SPELL_EFFECT, BonusSourceID(SpellID(SpellID::DISEASE))) ? 1 : 0;
+	};
+	verifyPair("core:zombieLord", "core:swordsman", {{20, 20}, {40, 10}, {30, 30}}, {}, 20);
+	afterAttack = {};
+	EXPECT_GT(diseased, 0) << "Disease landed";
+	afterHitLandings = 0;
 	const auto buff = [](CStack *, CStack * defender)
 	{
 		auto stoneSkin = std::make_shared<Bonus>(BonusDuration::N_TURNS, BonusType::PRIMARY_SKILL, BonusSource::SPELL_EFFECT, 5,
@@ -225,4 +247,77 @@ TEST_F(EngagementReactionsTest, AfterHitBindDiseaseAndDispelAreFollowed)
 		defender->addNewBonus(stoneSkin);
 	};
 	verifyPair("core:fireDragonFly", "core:swordsman", {{10, 20}, {30, 10}}, buff, 10);
+	EXPECT_GT(afterHitLandings, 0) << "Dispel landed";
+}
+
+TEST_F(EngagementReactionsTest, AWardWhoseProtectorDiedMeetsItsOwnPreemptiveStrike)
+{
+	historicalOrders = true;
+	startGame();
+	// Bulwark's strike comes once per defending stack: the protector's, then the ward's own.
+	const int bulwark = SecondarySkill::decode("new-horizons:bulwarkOfTheMire");
+	ASSERT_GE(bulwark, 0);
+	defenderSideHero->setSecSkillLevel(SecondarySkill(bulwark), MasteryLevel::ADVANCED, ChangeValueMode::ABSOLUTE);
+	startBattle();
+	beginCombat();
+	for(int seedValue = 1; seedValue <= 8; ++seedValue)
+	{
+		SCOPED_TRACE(testing::Message() << "seed " << seedValue);
+		auto [attacker, ward] = deploy(Striker::DOUBLE, Target::PLAIN, 30, 20);
+		auto * protector = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(7, 5), 1);
+		ASSERT_TRUE(protector);
+		calm(protector, ward);
+		defending(protector);
+		defending(ward);
+		order(HeroCommand::PROTECT, protector->unitId(), ward->unitId());
+		const auto description = battle::engagement::meleeEngagement(*battle(), *attacker, *ward, {attacker->getPosition()});
+		ASSERT_TRUE(description.supported()) << description.unsupported;
+		// The lone protector dies to the first blow: the second goes to the ward, which strikes first.
+		const auto low = battle::engagement::walk(*battle(), description, *attacker, *ward, battle::engagement::Roll::LOW);
+		EXPECT_TRUE(std::ranges::any_of(low.blows, [&](const auto & made)
+		{
+			return made.blow.role == battle::engagement::BlowRole::PREEMPTIVE && made.blow.actor == ward->unitId();
+		})) << "the ward's own pre-emptive strike";
+		alsoStruck = {protector->unitId()};
+		ASSERT_NO_FATAL_FAILURE(verify(description, attacker, ward, seedValue,
+			[&] { return attack(attacker, ward->getPosition()); }, {protector}));
+		alsoStruck.clear();
+		BattleUnitsChanged pack;
+		pack.battleID = BattleID(0);
+		if(battle()->battleGetUnitByID(protector->unitId()))
+			pack.changedStacks.emplace_back(protector->unitId(), UnitChanges::EOperation::REMOVE);
+		gameHandler->sendAndApply(pack);
+	}
+}
+
+TEST_F(EngagementReactionsTest, ABreathThroughAProtectorReachesTheWard)
+{
+	historicalOrders = true;
+	startGame();
+	startBattle();
+	beginCombat();
+	for(int seedValue = 1; seedValue <= 8; ++seedValue)
+	{
+		SCOPED_TRACE(testing::Message() << "seed " << seedValue);
+		auto * dragon = addStack(BattleSide::ATTACKER, creatureByName("core:redDragon"), BattleHex(5, 5), 4);
+		auto * ward = addStack(BattleSide::DEFENDER, creatureByName("core:swordsman"), BattleHex(6, 5), 20);
+		auto * protector = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(7, 5), 20);
+		ASSERT_TRUE(dragon && ward && protector);
+		calm(dragon, ward);
+		calm(protector, ward);
+		order(HeroCommand::PROTECT, protector->unitId(), ward->unitId());
+		const auto description = battle::engagement::meleeEngagement(*battle(), *dragon, *ward, {dragon->getPosition()});
+		ASSERT_TRUE(description.supported()) << description.unsupported;
+		ASSERT_FALSE(description.blows.empty());
+		EXPECT_EQ(description.blows.front().victim, protector->unitId());
+		alsoStruck = {protector->unitId()};
+		ASSERT_NO_FATAL_FAILURE(verify(description, dragon, ward, seedValue,
+			[&] { return attack(dragon, ward->getPosition()); }, {protector}));
+		alsoStruck.clear();
+		BattleUnitsChanged pack;
+		pack.battleID = BattleID(0);
+		if(battle()->battleGetUnitByID(protector->unitId()))
+			pack.changedStacks.emplace_back(protector->unitId(), UnitChanges::EOperation::REMOVE);
+		gameHandler->sendAndApply(pack);
+	}
 }

@@ -1,6 +1,7 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt and AUTHORS. */
 #include "StdInc.h"
 #include "NativeEventCommon.h"
+#include "../NativeAttackEventRules.h"
 #include "../../mapObjects/CGHeroInstance.h"
 #include "../../spells/AbilityCaster.h"
 #include "../../spells/BattleSpellMechanics.h"
@@ -36,10 +37,7 @@ int hostileBinomial(const Context & context, const battle::Unit & actor, const b
 
 bool receptive(const Context & context, const battle::Unit & caster, const CSpell & spell, const battle::Unit & recipient)
 {
-	spells::AbilityCaster ability(&caster, 0);
-	spells::BattleCast cast(&context.battle, &ability, spells::Mode::PASSIVE, &spell);
-	auto mechanics = spell.battleMechanics(&cast);
-	return recipient.isValidTarget(false) && !recipient.isInvincible() && mechanics && mechanics->isReceptive(&recipient);
+	return nativeAttackEventRules::receptive(context.battle, caster, spell, recipient);
 }
 
 void cast(const Context & context, const battle::Unit & caster, const CSpell & spell,
@@ -67,19 +65,7 @@ void applyEffects(const Context & context, const battle::Unit & caster, const CS
 int64_t adjustDamage(const Context & context, const CSpell & spell, const battle::Unit & source,
 	const battle::Unit & target, int64_t rawDamage)
 {
-	const spells::Caster * caster = context.battle.battleGetFightingHero(source.unitSide());
-	if(!caster) caster = &source;
-	const auto * state = context.battle.getBattle();
-	const bool fractional = state && newHorizonsMagic::rulesActive(state->getMagicRules())
-		&& state->getMagicRules()["rulesetVersion"].Integer() == newHorizonsMagic::SCHOOL_RANK_POWER_COEFFICIENT_RULESET_VERSION;
-	const int perkReduction = spell.isMagical() ? context.battle.battleGetPerkMagicalReductionBasisPoints(&target) : 0;
-	// Damage of a stored effect: a hero spell when a hero's cast left the effect,
-	// a creature's cast otherwise, whoever lends it Spell Power now.
-	auto hit = resistance::magicHitForDelayed(context.battle, spell, &context.parameters["mdrPenetration"], target);
-	const auto ordinary = spell.adjustRawDamage(caster, &target, rawDamage, 0,
-		context.battle.battleGetHoldTheLineMagicalReductionBasisPoints(&target), 100,
-		context.battle.battleUsesNewHorizonsMultiplicativeMDR(), fractional, true, perkReduction, {}, hit ? &*hit : nullptr);
-	return newHorizonsMetamagic::deferredSpellDamage(ordinary, &context.parameters["mdrPenetration"],
-		context.battle, &target, caster->getCasterOwner(), hit.has_value());
+	return nativeAttackEventRules::delayedSpellDamage(context.battle, spell, source, target, rawDamage,
+		context.parameters["mdrPenetration"]);
 }
 }

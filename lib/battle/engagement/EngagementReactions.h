@@ -1,6 +1,8 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #pragma once
 
+#include "Engagement.h"
+
 VCMI_LIB_NAMESPACE_BEGIN
 
 class CBattleInfoCallback;
@@ -24,6 +26,10 @@ DLL_LINKAGE int bulwarkPreemptive(const CBattleInfoCallback & battle, const Unit
 /// back, in basis points.
 DLL_LINKAGE int bulwarkReflection(const CBattleInfoCallback & battle, const Unit & attacker, const Unit & defender,
 	bool ranged);
+/// The pre-emptive strikes makeAttack makes before `provoking`, a melee blow of `actor` on
+/// `victim`, in its order: Battlecraft's against any blow but a pre-emptive strike, Brace's and
+/// Bulwark's against the actor's own blow. Protect's redirect is the caller's to apply.
+std::vector<Blow> preempts(const CBattleInfoCallback & battle, const Unit & actor, const Unit & victim, const Blow & provoking);
 }
 
 VCMI_LIB_NAMESPACE_END

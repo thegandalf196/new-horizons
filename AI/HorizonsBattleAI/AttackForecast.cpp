@@ -31,10 +31,15 @@ AttackForecast forecast(const CPlayerBattleCallback & battle, BattleAttackInfo h
 			result.shared.emplace_back(shared.victim, shared.damage);
 		return result;
 	}
+	// The earlier pricing: what the area strikes beside the target, one blow each.
+	std::vector<std::pair<uint32_t, int64_t>> shared;
+	for(const auto & share : engagement::estimateShares(battle, hit, hit.defenderPos.isValid() ? hit.defenderPos
+		: hit.defender->getPosition()))
+		shared.emplace_back(share.victim, std::midpoint(share.range.damage.min, share.range.damage.max));
 	DamageEstimation counter;
 	const auto first = battle.battleEstimateDamage(hit, !hit.shooting && (priceCounter || strikes > 1) ? &counter : nullptr);
 	if(strikes <= 1)
-		return {first.damage, counter.damage};
+		return {first.damage, counter.damage, std::move(shared)};
 	const auto attacker = hit.attacker->acquireState();
 	const auto defender = hit.defender->acquireState();
 	const auto health = defender->getAvailableHealth();
@@ -56,6 +61,6 @@ AttackForecast forecast(const CPlayerBattleCallback & battle, BattleAttackInfo h
 		defender->damage(applied);
 	}
 	const auto damage = health - defender->getAvailableHealth();
-	return {{damage, damage}, counter.damage};
+	return {{damage, damage}, counter.damage, std::move(shared)};
 }
 }

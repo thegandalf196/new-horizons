@@ -1,6 +1,7 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt and AUTHORS. */
 #include "StdInc.h"
 #include "NativeEventCommon.h"
+#include "../NativeAttackEventRules.h"
 #include "../../bonuses/BonusFilter.h"
 #include "../../bonuses/BonusList.h"
 #include "../../spells/CSpell.h"
@@ -18,47 +19,6 @@ namespace nativeEvents
 {
 namespace
 {
-bool fireImmune(const battle::Unit & actor)
-{
-	if(spells::immuneToElementDamage(actor, SpellDamageElement::FIRE))
-		return true;
-	static const auto filters = []
-	{
-		std::array<std::pair<CSelector, std::string>, 3> values;
-		const std::array<std::string, 3> names{"SPELL_SCHOOL_IMMUNITY", "NEGATIVE_EFFECTS_IMMUNITY", "SPELL_DAMAGE_REDUCTION"};
-		for(size_t i = 0; i < names.size(); ++i)
-		{
-			BonusFilter filter;
-			filter.type = names[i];
-			values[i] = filter.compile();
-		}
-		return values;
-	}();
-	for(size_t i = 0; i < filters.size(); ++i)
-	{
-		const auto records = actor.getBonuses(filters[i].first, filters[i].second);
-		if(std::any_of(records->begin(), records->end(), [i](const auto & bonus)
-			{ return bonus->subtype.toString() == "fire" && (i != 2 || bonus->val >= 100); }))
-			return true;
-	}
-	return false;
-}
-
-/// Rate in basis points of the HP lost, rounded down and saturating.
-int64_t fireShieldReturnDamage(int64_t lost, int64_t rate)
-{
-	if(lost <= 0 || rate <= 0)
-		return 0;
-	const auto maximum = std::numeric_limits<int64_t>::max();
-	const auto whole = lost / 10000;
-	if(whole > maximum / rate)
-		return maximum;
-	const auto residue = lost % 10000;
-	const auto remainder = residue * (rate / 10000) + residue * (rate % 10000) / 10000;
-	const auto integral = whole * rate;
-	return integral > maximum - remainder ? maximum : integral + remainder;
-}
-
 void fireShield(const Context & context)
 {
 	const auto * attacker = context.other;
@@ -67,20 +27,12 @@ void fireShield(const Context & context)
 	const auto entry = std::find_if(context.payload.targets.begin(), context.payload.targets.end(), [&](const auto & target)
 		{ return target.unit && target.unit->unitId() == bearer.unitId(); });
 	if(entry == context.payload.targets.end()) return;
-	int64_t ordinaryRate = 0;
-	const auto script = ScriptID(ScriptID::decode("core:fireShield"));
-	const auto fireShields = bearer.getUnstackedBonuses(Selector::typeSubtype(BonusType::COMBAT_EVENT_TRIGGER,
-		BonusSubtypeID(script)));
-	for(const auto & bonus : *fireShields)
-		ordinaryRate = std::max(ordinaryRate, int64_t{bonus->val} * 100);
-	const bool adjacent = context.battle.isMeleeAttackPossible(attacker, &bearer);
-	if(!attacker->alive() || fireImmune(*attacker))
+	if(!attacker->alive() || nativeAttackEventRules::fireImmune(*attacker))
 		return;
-	ordinaryRate = std::max(ordinaryRate, static_cast<int64_t>(number(context.parameters, "val")) * 100);
+	const auto base = nativeAttackEventRules::fireShieldBase(context.battle, bearer, *attacker, entry->healthBeforeAttack,
+		entry->damageBeforeDefense, static_cast<int64_t>(number(context.parameters, "val")));
 	const auto * sourceSpell = spell("core:fireShield");
 	if(!sourceSpell) throw std::runtime_error("Unknown Fire Shield spell");
-	const auto base = adjacent ? fireShieldReturnDamage(
-		std::min(entry->healthBeforeAttack, entry->damageBeforeDefense), ordinaryRate) : 0;
 	const auto amount = adjustDamage(context, *sourceSpell, bearer, *attacker, base);
 	if(amount <= 0) return;
 	animation(context, bearer, "C05SPF0", "FIRESHIE", 1.0, true);
@@ -174,7 +126,8 @@ void shadowGift(const Context & context)
 
 std::shared_ptr<ICombatEventScript> reflectEvent(const std::string & path)
 {
-	if(path == "combat/fireShield") return event(fireShield, {CombatEventType::AFTER_ATTACKED});
+	if(path == "combat/fireShield") return event(fireShield, {CombatEventType::AFTER_ATTACKED},
+		CombatEventForecastImplementation::CANONICAL_FIRE_SHIELD);
 	if(path == "combat/frostMantle") return event(frostMantle, {CombatEventType::AFTER_ATTACKED});
 	if(path == "combat/hexOfPain") return event(hexOfPain, {CombatEventType::AFTER_ATTACK}, CombatEventForecastImplementation::CANONICAL_HEX_OF_PAIN);
 	if(path == "combat/shadowGift") return event(shadowGift, {CombatEventType::AFTER_ATTACK});

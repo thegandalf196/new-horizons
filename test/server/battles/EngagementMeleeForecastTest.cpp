@@ -126,6 +126,79 @@ TEST_F(EngagementMeleeForecastTest, EveryShippedCreatureAttackIsDescribed)
 	EXPECT_EQ(causes, (std::map<std::string, int>{}));
 }
 
+TEST_F(EngagementMeleeForecastTest, EveryShippedCreatureFightsAsTheServerResolves)
+{
+	namespace engagement = battle::engagement;
+	startGame();
+	startBattle();
+	beginCombat();
+	// The armies the battle started with stay, so that a destroyed stack does not end it.
+	std::set<uint32_t> armies;
+	for(const auto * unit : battle()->battleGetAllUnits(true))
+		armies.insert(unit->unitId());
+	const auto clear = [this, &armies]
+	{
+		BattleUnitsChanged pack;
+		pack.battleID = BattleID(0);
+		for(const auto * unit : battle()->battleGetAllUnits(true))
+			if(!armies.contains(unit->unitId()))
+				pack.changedStacks.emplace_back(unit->unitId(), UnitChanges::EOperation::REMOVE);
+		if(!pack.changedStacks.empty())
+			gameHandler->sendAndApply(pack);
+	};
+	int compared = 0;
+	for(const auto & creature : LIBRARY->creh->objects)
+	{
+		if(!creature || creature->special)
+			continue;
+		for(const auto * partner : {"core:swordsman", "core:marksman", "core:efreetSultan"})
+			for(const bool attacking : {true, false})
+				for(int seedValue = 1; seedValue <= 2; ++seedValue)
+				{
+					// A struck stack that regenerates may act next and heal before the result is read.
+					if(!attacking && creature->hasBonusOfType(BonusType::HP_REGENERATION))
+						continue;
+					SCOPED_TRACE(testing::Message() << creature->getJsonKey() << (attacking ? " strikes " : " struck by ") << partner
+						<< " seed " << seedValue);
+					const auto own = creature->getId();
+					const auto other = creatureByName(partner);
+					auto * attacker = addStack(BattleSide::ATTACKER, attacking ? own : other, BattleHex(5, 5), 10);
+					auto * defender = addStack(BattleSide::DEFENDER, attacking ? other : own, BattleHex(6, 5), 10);
+					ASSERT_TRUE(attacker && defender);
+					calm(attacker, defender);
+					const auto description = engagement::meleeEngagement(*battle(), *attacker, *defender, {attacker->getPosition()});
+					if(description.supported())
+					{
+						++compared;
+						verify(description, attacker, defender, seedValue, [&] { return attack(attacker, defender->getPosition()); });
+					}
+					clear();
+					if(HasFatalFailure())
+						return;
+				}
+		if(!creature->hasBonusOfType(BonusType::SHOOTER))
+			continue;
+		for(int seedValue = 1; seedValue <= 2; ++seedValue)
+		{
+			SCOPED_TRACE(testing::Message() << creature->getJsonKey() << " shoots, seed " << seedValue);
+			auto * shooter = addStack(BattleSide::ATTACKER, creature->getId(), BattleHex(2, 5), 10);
+			auto * target = addStack(BattleSide::DEFENDER, creatureByName("core:marksman"), BattleHex(12, 5), 10);
+			ASSERT_TRUE(shooter && target);
+			calm(shooter, target);
+			const auto description = engagement::rangedEngagement(*battle(), *shooter, *target);
+			if(description.supported())
+			{
+				++compared;
+				verify(description, shooter, target, seedValue, [&] { return shoot(shooter, target); });
+			}
+			clear();
+			if(HasFatalFailure())
+				return;
+		}
+	}
+	EXPECT_GT(compared, 800);
+}
+
 TEST_F(EngagementMeleeForecastTest, VolleyForecastContainsWhatTheServerDealsAcrossTheMatrix)
 {
 	startGame();

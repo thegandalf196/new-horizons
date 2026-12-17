@@ -1,6 +1,7 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt and AUTHORS. */
 #include "StdInc.h"
 #include "NativeEventCommon.h"
+#include "../NativeAttackEventRules.h"
 #include "../../entities/hero/NewHorizonsFortressSpecialties.h"
 #include "../../CCreatureHandler.h"
 #include "../../GameLibrary.h"
@@ -13,17 +14,6 @@ namespace nativeEvents
 {
 namespace
 {
-std::string situation(const Context & context)
-{
-	if(!context.payload.ranged) return "melee";
-	const bool distance = context.battle.battleHasDistancePenalty(context.self, context.self->getPosition(), context.other->getPosition());
-	const bool wall = context.battle.battleHasWallPenalty(context.self, context.self->getPosition(), context.other->getPosition());
-	if(distance && wall) return "rangedDistanceAndWallPenalty";
-	if(distance) return "rangedDistancePenalty";
-	if(wall) return "rangedWallPenalty";
-	return "ranged";
-}
-
 void deathStare(const Context & context)
 {
 	const auto & actor = *context.self;
@@ -37,7 +27,8 @@ void deathStare(const Context & context)
 	}
 	else
 	{
-		if(string(context.parameters, "situation", "melee") != situation(context)) return;
+		if(string(context.parameters, "situation", "melee") != nativeAttackEventRules::deathStareSituation(context.battle, *context.self,
+			*context.other, context.payload.ranged)) return;
 		const auto * sourceSpell = spell(string(context.parameters, "spell", "core:deathStare"));
 		if(!sourceSpell) throw std::runtime_error("Unknown death stare spell");
 		const int chance = newHorizonsHeroes::deathStareChanceBasisPoints(actor,
@@ -119,7 +110,7 @@ void transmutation(const Context & context)
 
 std::shared_ptr<ICombatEventScript> attackEvent(const std::string & path)
 {
-	if(path == "combat/deathStare") return event(deathStare, {CombatEventType::AFTER_ATTACK});
+	if(path == "combat/deathStare") return event(deathStare, {CombatEventType::AFTER_ATTACK}, CombatEventForecastImplementation::CANONICAL_DEATH_STARE);
 	if(path == "combat/destruction") return event(destruction, {CombatEventType::AFTER_ATTACK});
 	if(path == "combat/transmutation") return event(transmutation, {CombatEventType::AFTER_ATTACK});
 	return nullptr;

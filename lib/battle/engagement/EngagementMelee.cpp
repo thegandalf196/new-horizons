@@ -7,6 +7,7 @@
 
 #include "../BattleMeleeApproachQueries.h"
 #include "../CBattleInfoCallback.h"
+#include "../PublicCreatureTriggers.h"
 #include "../CUnitState.h"
 #include "../ConsecratedArmsCombat.h"
 #include "../NewHorizonsArmorer.h"
@@ -89,24 +90,12 @@ public:
 	}
 };
 
-/// The reactions makeAttack strikes before a melee blow of `actor` on `victim`, in its order:
-/// Battlecraft's and, for the actor's own blow, Brace's and Bulwark's pre-emptive strikes.
+/// The reactions makeAttack strikes before a melee blow of `actor` on `victim`, each where Protect sends it.
 void engagementPreempt(const CBattleInfoCallback & battle, EngagementProtect & protect, const Unit & actor,
 	const Unit & victim, const Blow & provoking, std::vector<Blow> & blows)
 {
-	const bool own = provoking.role == BlowRole::PRIMARY;
-	const auto strike = [&](Preempt kind, int percent)
-	{
-		Blow made{.actor = victim.unitId(), .role = BlowRole::PREEMPTIVE, .actorPos = provoking.victimPos,
-			.victimPos = provoking.actorPos, .preempt = kind, .preemptivePercent = percent};
+	for(const auto & made : reactions::preempts(battle, actor, victim, provoking))
 		blows.push_back(protect.blow(made, victim, actor));
-	};
-	if(const int percent = reactions::battlecraftPreemptive(battle, actor, victim); percent > 0)
-		strike(Preempt::BATTLECRAFT, percent);
-	if(own && battle.battleCanTriggerHeroOrderBrace(&actor, &victim, provoking.travel, false, false))
-		strike(Preempt::BRACE, 0);
-	if(const int percent = own ? reactions::bulwarkPreemptive(battle, actor, victim) : 0; percent > 0)
-		strike(Preempt::BULWARK, percent);
 }
 
 /// When the defender answers the attacker's melee, as doAttackAction decides from the units as
@@ -149,6 +138,7 @@ struct EngagementAnswers
 
 Engagement meleeEngagement(const CBattleInfoCallback & battle, const Unit & attacker, const Unit & defender, const Leg & leg)
 {
+	const PublicCreatureTriggers publicTriggers;
 	Engagement result{attacker.unitId(), defender.unitId(), leg, {}, {}};
 	EngagementProtect protect(battle);
 	// The unit the first blow strikes, and so the one that answers it.
@@ -217,6 +207,8 @@ Engagement meleeEngagement(const CBattleInfoCallback & battle, const Unit & atta
 		result.unsupported = afterHit::tooMany(battle, result, attacker, defender);
 	if(result.supported())
 		result.shares = shares::describe(battle, result, attacker, defender);
+	if(result.supported())
+		result.unsupported = checks::reactions(battle, result);
 	return result;
 }
 }

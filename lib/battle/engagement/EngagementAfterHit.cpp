@@ -171,10 +171,14 @@ void landDispel(const BonusList & removed, WalkedUnit & victim)
 }
 
 /// The spells the server may cast after `actor` hits `victim` (attackCasting), with their levels.
-std::vector<AfterHitSpell> afterHitSpells(const CBattleInfoCallback & battle, const Unit & actor, const Unit & victim, bool ranged)
+/// A blow that is no specialty strike (a pre-emptive strike) casts no specialty spell but Poison.
+std::vector<AfterHitSpell> afterHitSpells(const CBattleInfoCallback & battle, const Unit & actor, const Unit & victim, bool ranged,
+	bool specialtyStrike = true)
 {
 	std::vector<AfterHitSpell> result;
-	const auto additional = newHorizonsSpecialtyProcs::additionalAttackSpells(battle, actor, ranged);
+	auto additional = newHorizonsSpecialtyProcs::additionalAttackSpells(battle, actor, ranged);
+	if(!specialtyStrike)
+		std::erase_if(additional, [](SpellID spell) { return spell != SpellID::POISON; });
 	if(!actor.hasBonusOfType(BonusType::SPELL_AFTER_ATTACK) && additional.empty())
 		return result;
 	const auto spells = actor.getBonuses(Selector::type()(BonusType::SPELL_AFTER_ATTACK));
@@ -183,7 +187,8 @@ std::vector<AfterHitSpell> afterHitSpells(const CBattleInfoCallback & battle, co
 	for(const auto spellID : toCast)
 	{
 		const auto ability = attackAbilityQueries::parameters(actor, BonusType::SPELL_AFTER_ATTACK, spellID, ranged);
-		const auto specialty = newHorizonsSpecialtyProcs::attackSpellChance(battle, actor, spellID, ranged);
+		const auto specialty = specialtyStrike || spellID == SpellID::POISON
+			? newHorizonsSpecialtyProcs::attackSpellChance(battle, actor, spellID, ranged) : std::nullopt;
 		const bool obeliskGaze = ranged && spellID == SpellID::STONE_GAZE && newHorizonsCartEffects::obeliskRangedGaze(battle, &actor);
 		if(!ability.castMe && !specialty && !obeliskGaze)
 			continue;
@@ -224,11 +229,14 @@ std::vector<Roll> rolls(const CBattleInfoCallback & battle, const Engagement & e
 	if(!blow.ranged && info.physicalDamage && !frozenBeforeHit
 		&& newHorizonsFrozen::isFreezingTouchAttacker(actor, rules) && newHorizonsFrozen::canApply(victim, round))
 		result.push_back({Roll::Kind::FREEZING_TOUCH, SpellID(), 0, newHorizonsFrozen::chancePercent(rules) >= 100});
-	// The description read the spells of its two units' blows of one kind; any other blow reads its own.
+	// The description read the spells of its two units' ordinary blows of one kind; any other blow
+	// reads its own, and a pre-emptive strike is no specialty strike (specialtySpellStrike).
 	const bool attackersBlow = blow.actor == engagement.attacker;
-	const bool described = blow.ranged == engagement.afterHitRanged
+	const bool specialtyStrike = blow.preempt == Preempt::NONE;
+	const bool described = specialtyStrike && blow.ranged == engagement.afterHitRanged
 		&& victim.unitId() == (attackersBlow ? engagement.defender : engagement.attacker);
-	const auto spells = described ? engagement.afterHit[attackersBlow ? 0 : 1] : afterHitSpells(battle, actor, victim, blow.ranged);
+	const auto spells = described ? engagement.afterHit[attackersBlow ? 0 : 1]
+		: afterHitSpells(battle, actor, victim, blow.ranged, specialtyStrike);
 	for(const auto & spell : spells)
 		result.push_back({Roll::Kind::SPELL, spell.spell, spell.level, spell.certain});
 	return result;

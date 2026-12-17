@@ -137,4 +137,81 @@ TEST_F(EngagementSharesTest, RainOfArrowsTakesItsPartOfWhatTheVolleyDealt)
 		verify(description, shooter, target, seedValue, [&] { return shoot(shooter, target); }, {beside});
 		removeAll({beside});
 	}
+	EXPECT_GT(sharedDealt, 0) << "the rain fell on the stack beside";
+}
+
+TEST_F(EngagementSharesTest, ABreathStrikesAFriendlyStackBehind)
+{
+	namespace engagement = battle::engagement;
+	startGame();
+	startBattle();
+	beginCombat();
+	for(int seedValue = 1; seedValue <= 6; ++seedValue)
+	{
+		SCOPED_TRACE(testing::Message() << "seed " << seedValue);
+		auto * dragon = addStack(BattleSide::ATTACKER, creatureByName("core:redDragon"), BattleHex(5, 5), 3);
+		auto * front = addStack(BattleSide::DEFENDER, creatureByName("core:swordsman"), BattleHex(6, 5), 20);
+		auto * friendly = bystander(BattleSide::ATTACKER, "core:pikeman", BattleHex(7, 5), 30);
+		ASSERT_TRUE(dragon && front && friendly);
+		calm(dragon, front);
+		const auto description = engagement::meleeEngagement(*battle(), *dragon, *front, {dragon->getPosition()});
+		ASSERT_TRUE(description.supported()) << description.unsupported;
+		verify(description, dragon, front, seedValue, [&] { return attack(dragon, front->getPosition()); }, {friendly});
+		removeAll({friendly});
+	}
+}
+
+TEST_F(EngagementSharesTest, ABreathAfterAFlightStrikesFromWhereTheDragonLands)
+{
+	namespace engagement = battle::engagement;
+	startGame();
+	startBattle();
+	beginCombat();
+	sharedDealt = 0;
+	for(int seedValue = 1; seedValue <= 6; ++seedValue)
+	{
+		SCOPED_TRACE(testing::Message() << "seed " << seedValue);
+		auto * dragon = addStack(BattleSide::ATTACKER, creatureByName("core:redDragon"), BattleHex(3, 5), 3);
+		auto * front = addStack(BattleSide::DEFENDER, creatureByName("core:swordsman"), BattleHex(10, 5), 20);
+		auto * behind = bystander(BattleSide::DEFENDER, "core:pikeman", BattleHex(11, 5), 30);
+		ASSERT_TRUE(dragon && front && behind);
+		calm(dragon, front);
+		const BattleHex from(9, 5);
+		const int distance = static_cast<int>(battle()->battleGetDistances(dragon, dragon->getPosition())[from.toInt()]);
+		ASSERT_GT(distance, 0);
+		const auto description = engagement::meleeEngagement(*battle(), *dragon, *front, {from, distance, distance});
+		ASSERT_TRUE(description.supported()) << description.unsupported;
+		EXPECT_TRUE(std::ranges::any_of(description.shares, [behind](const auto & share) { return share.victim == behind->unitId(); }));
+		verify(description, dragon, front, seedValue, [&]
+		{
+			battle()->activeStack = dragon->unitId();
+			return gameHandler->battles->makePlayerBattleAction(BattleID(0), battle()->sideToPlayer(dragon->unitSide()),
+				BattleAction::makeMeleeAttack(dragon, front->getPosition(), from));
+		}, {behind});
+		removeAll({behind});
+	}
+	EXPECT_GT(sharedDealt, 0);
+}
+
+TEST_F(EngagementSharesTest, FrenzyReachesTheStackBehindTheBreath)
+{
+	namespace engagement = battle::engagement;
+	startGame();
+	startBattle();
+	beginCombat();
+	for(int seedValue = 1; seedValue <= 6; ++seedValue)
+	{
+		SCOPED_TRACE(testing::Message() << "seed " << seedValue);
+		auto * dragon = addStack(BattleSide::ATTACKER, creatureByName("core:redDragon"), BattleHex(5, 5), 3);
+		auto * front = addStack(BattleSide::DEFENDER, creatureByName("core:swordsman"), BattleHex(6, 5), 20);
+		auto * behind = bystander(BattleSide::DEFENDER, "core:pikeman", BattleHex(7, 5), 30);
+		ASSERT_TRUE(dragon && front && behind);
+		calm(dragon, front);
+		dragon->addNewBonus(std::make_shared<Bonus>(BonusDuration::UNTIL_ATTACK, BonusType::IN_FRENZY, BonusSource::SPELL_EFFECT, 100,
+			BonusSourceID(SpellID(SpellID::FRENZY))));
+		const auto description = engagement::meleeEngagement(*battle(), *dragon, *front, {dragon->getPosition()});
+		ASSERT_TRUE(description.supported()) << description.unsupported;
+		verify(description, dragon, front, seedValue, [&] { return attack(dragon, front->getPosition()); }, {behind});
+		removeAll({behind});
+	}
 }

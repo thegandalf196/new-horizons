@@ -38,6 +38,8 @@ struct UnitFacts
 {
 	bool endable = false; ///< holds an effect a blow can end
 	bool gaze = false; ///< a Paralyzing Gaze token waits on it
+	bool reacts = false; ///< holds an attack-event reaction the walk follows
+	std::string unfollowed; ///< names an attack-event reaction it holds that the walk does not follow
 };
 
 PairFacts pair(const CBattleInfoCallback & battle, const Unit & attacker, const Unit & defender, bool ranged,

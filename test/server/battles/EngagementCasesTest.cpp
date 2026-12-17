@@ -6,6 +6,9 @@
 #include "../../../lib/battle/BattleInfo.h"
 #include "../../../lib/battle/NewHorizonsArmorer.h"
 #include "../../../lib/battle/NewHorizonsCombatSkills.h"
+#include "../../../lib/battle/NewHorizonsDreadCavalry.h"
+#include "../../../lib/battle/NewHorizonsParalyzingGaze.h"
+#include "../../../lib/mapping/CMap.h"
 #include "../../../lib/battle/NewHorizonsFrozen.h"
 #include "../../../lib/battle/NewHorizonsOffense.h"
 #include "../../../lib/battle/engagement/EngagementAfterHit.h"
@@ -16,6 +19,19 @@
 class EngagementCasesTest : public engagementTest::EngagementForecastFixture
 {
 protected:
+	/// The attacking side's hero, when a case needs its specialty.
+	const char * attackerHero = nullptr;
+
+	void mapLoaded(CMap * loaded) override
+	{
+		EngagementForecastFixture::mapLoaded(loaded);
+		if(!attackerHero)
+			return;
+		for(const auto & object : loaded->objects)
+			if(auto * hero = dynamic_cast<CGHeroInstance *>(object.get()); hero && hero->getOwner() == PlayerColor(0))
+				hero->setHeroType(HeroTypeID(HeroTypeID::decode(attackerHero)));
+	}
+
 	/// Formation Fighting needs a neighbour, so a lone stack keeps its damage; Veteran would
 	/// heal the defender when it next acts, after the attack the forecast covers.
 	void learnArmorer(CGHeroInstance * hero, std::string_view expert)
@@ -265,7 +281,10 @@ TEST_F(EngagementCasesTest, FerocityStrikesAgainOnceTheBlowsKill)
 		return [extra](CStack * attacker, CStack *) { grant(attacker, BonusType::FEROCITY, extra); };
 	};
 	verifyRows(Striker::SINGLE, Target::PLAIN, ferocious(1), {{1, 30}, {10, 30}, {30, 10}});
+	EXPECT_GE(mostAttackerBlows, 2) << "Ferocity struck again";
+	mostAttackerBlows = 0;
 	verifyRows(Striker::DOUBLE, Target::PLAIN, ferocious(2), {{1, 30}, {20, 20}});
+	EXPECT_GE(mostAttackerBlows, 4) << "Ferocity struck twice more";
 }
 
 TEST_F(EngagementCasesTest, SpellDamageAfterAHitEndsWhatDamageEnds)
@@ -372,7 +391,27 @@ TEST_F(EngagementCasesTest, DefiantKeepsTheAnswerNoQuarterWouldTake)
 		for(const auto side : {BattleSide::ATTACKER, BattleSide::DEFENDER})
 			battle()->getSide(side).armorerDefiant = {};
 	};
+	// A single blow: what the target has left after it is what No Quarter reads.
+	int kept = 0;
+	afterAttack = [this, &kept](const CStack *, const CStack * defender)
+	{
+		const bool answered = std::ranges::any_of(server.attacks, [](const BattleAttack & made) { return made.counter(); });
+		kept += answered && defender->alive() && newHorizonsOffense::belowNoQuarterThreshold(defender->getAvailableHealth(),
+			battle::getMaximumHealth(*defender)) ? 1 : 0;
+	};
 	verifyRows(Striker::SINGLE, Target::PLAIN, unspent);
+	// A target already badly hurt: the blow leaves it below the threshold, and alive.
+	verifyRows(Striker::SINGLE, Target::PLAIN, [this, &unspent](CStack * attacker, CStack * defender)
+	{
+		unspent(attacker, defender);
+		spend(defender, [](battle::CUnitState & state)
+		{
+			int64_t wound = state.getAvailableHealth() * 2 / 3;
+			state.damage(wound);
+		});
+	}, {{5, 10}});
+	afterAttack = {};
+	EXPECT_GT(kept, 0) << "a target below the No Quarter threshold still answered";
 	auto [attacker, defender] = deploy(Striker::SINGLE, Target::PLAIN, 50, 10);
 	unspent(attacker, defender);
 	const auto description = battle::engagement::meleeEngagement(*battle(), *attacker, *defender, {attacker->getPosition()});
@@ -396,6 +435,7 @@ TEST_F(EngagementCasesTest, SerendipityFavoursOnlyTheFirstStrike)
 		battle()->getSide(BattleSide::ATTACKER).luckSerendipity = {true, battle()->getRound(), false, false, false};
 	};
 	verifyRows(Striker::DOUBLE, Target::PLAIN, serendipity, {{10, 30}, {20, 20}});
+	EXPECT_GT(luckyFirstBlows, 0) << "Serendipity made a first blow lucky";
 	auto [attacker, defender] = deploy(Striker::DOUBLE, Target::PLAIN, 10, 30);
 	serendipity(attacker, defender);
 	const auto description = engagement::meleeEngagement(*battle(), *attacker, *defender, {attacker->getPosition()});
@@ -485,4 +525,118 @@ TEST_F(EngagementCasesTest, ADescriptionScopeReadsAChangedUnitAgain)
 	grant(attacker, BonusType::SPELL_AFTER_ATTACK, 50, BonusSubtypeID(SpellID(SpellID::BLIND)));
 	EXPECT_EQ(describe().afterHit[0].size(), 1u) << "the attacker gained a chance since the first description";
 	remove(attacker, defender);
+}
+
+TEST_F(EngagementCasesTest, DefiantAnswersThroughAParalyzingGaze)
+{
+	startGame();
+	ASSERT_NO_FATAL_FAILURE(learn(defenderSideHero, newHorizonsArmorer::SKILL_ID,
+		{newHorizonsCombatSkills::PAVISE_PERK_ID, "new-horizons:armorer.defiant", newHorizonsCombatSkills::BASTION_PERK_ID}));
+	startBattle();
+	beginCombat();
+	const auto gazed = [this](CStack *, CStack * defender)
+	{
+		for(const auto side : {BattleSide::ATTACKER, BattleSide::DEFENDER})
+			battle()->getSide(side).armorerDefiant = {};
+		defender->addNewBonus(std::make_shared<Bonus>(newHorizonsParalyzingGaze::marker()));
+	};
+	// The attacker's view does not see the enemy hero's Defiant against a gaze token.
+	seesEnemyHero = true;
+	unanswered = 0;
+	verifyRows(Striker::SINGLE, Target::PLAIN, gazed, {{10, 30}, {20, 20}});
+	verifyRows(Striker::DOUBLE, Target::PLAIN, gazed, {{10, 30}});
+	seesEnemyHero = false;
+	EXPECT_LT(unanswered, 60) << "Defiant kept some answers the token would take";
+}
+
+TEST_F(EngagementCasesTest, FiveChancesAreSpannedAndASixthIsRefused)
+{
+	startGame();
+	startBattle();
+	beginCombat();
+	std::vector<SpellID> chosen;
+	const auto chances = [&chosen](CStack * attacker, CStack *)
+	{
+		for(const auto spell : chosen)
+			grant(attacker, BonusType::SPELL_AFTER_ATTACK, 50, BonusSubtypeID(SpellID(spell)));
+	};
+	// Spells creatures cast after a hit; those a Swordsman can receive count, until six do.
+	battle::engagement::Engagement six;
+	for(const auto candidate : {SpellID::BLIND, SpellID::CURSE, SpellID::PARALYZE, SpellID::BIND, SpellID::WEAKNESS,
+		SpellID::DISEASE, SpellID::SLOW, SpellID::DISRUPTING_RAY})
+	{
+		chosen.push_back(candidate);
+		auto [attacker, defender] = deploy(Striker::SINGLE, Target::PLAIN, 20, 20);
+		chances(attacker, defender);
+		const auto described = battle::engagement::meleeEngagement(*battle(), *attacker, *defender, {attacker->getPosition()});
+		remove(attacker, defender);
+		if(described.afterHit[0].size() < chosen.size())
+			chosen.pop_back();
+		else if(chosen.size() == 6)
+		{
+			six = described;
+			break;
+		}
+	}
+	ASSERT_EQ(chosen.size(), 6u);
+	EXPECT_EQ(six.unsupported, battle::engagement::afterHit::TOO_MANY);
+	chosen.pop_back();
+	afterHitLandings = 0;
+	verifyRows(Striker::SINGLE, Target::PLAIN, chances, {{20, 20}, {40, 10}});
+	EXPECT_GT(afterHitLandings, 0);
+}
+
+TEST_F(EngagementCasesTest, RelentlessBarrageBesideCounterfire)
+{
+	attackerHero = "core:valeska";
+	startGame();
+	const int archery = SecondarySkill::decode(std::string(newHorizonsArchery::SKILL));
+	ASSERT_GE(archery, 0);
+	defenderSideHero->setSecSkillLevel(SecondarySkill(archery), MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
+	defenderSideHero->applyPerkSelection({std::string(newHorizonsArchery::SKILL), std::string(newHorizonsArchery::COUNTERFIRE)});
+	startBattle();
+	beginCombat();
+	mostAttackerBlows = 0;
+	for(const auto mark : {Mark::SHOOTS_BACK, Mark::PLAIN})
+		for(int seedValue = 1; seedValue <= 12; ++seedValue)
+		{
+			SCOPED_TRACE(testing::Message() << "mark " << static_cast<int>(mark) << " seed " << seedValue);
+			ASSERT_NO_FATAL_FAILURE(checkVolley(Shooter::SINGLE, mark, 30, 20, seedValue));
+		}
+	EXPECT_GE(mostAttackerBlows, 2) << "the barrage shot again";
+}
+
+TEST_F(EngagementCasesTest, DreadCavalrysFollowUpBlowIsForecast)
+{
+	attackerHero = "core:tamika";
+	startGame();
+	startBattle();
+	beginCombat();
+	for(int seedValue = 1; seedValue <= 10; ++seedValue)
+	{
+		SCOPED_TRACE(testing::Message() << "seed " << seedValue);
+		auto * knights = addStack(BattleSide::ATTACKER, creatureByName("core:blackKnight"), BattleHex(5, 5), 10);
+		auto * first = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(6, 5), 1);
+		ASSERT_TRUE(knights && first);
+		calm(knights, first);
+		blockRetaliation(knights);
+		ASSERT_TRUE(attack(knights, first->getPosition()));
+		if(!newHorizonsDreadCavalry::hasPending(*battle(), knights))
+		{
+			BattleUnitsChanged pack;
+			pack.battleID = BattleID(0);
+			pack.changedStacks.emplace_back(knights->unitId(), UnitChanges::EOperation::REMOVE);
+			gameHandler->sendAndApply(pack);
+			ADD_FAILURE() << "no follow-up blow was granted";
+			continue;
+		}
+		CStack * next = nullptr;
+		for(const auto hex : knights->getSurroundingHexes())
+			if(!next && hex.isAvailable() && !battle()->battleGetUnitByPos(hex))
+				next = addStack(BattleSide::DEFENDER, creatureByName("core:swordsman"), hex, 10);
+		ASSERT_TRUE(next);
+		calm(knights, next);
+		ASSERT_NO_FATAL_FAILURE(verify(battle::engagement::meleeEngagement(*battle(), *knights, *next, {knights->getPosition()}),
+			knights, next, seedValue, [&] { return attack(knights, next->getPosition()); }));
+	}
 }
