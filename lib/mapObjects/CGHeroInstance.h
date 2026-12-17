@@ -256,7 +256,7 @@ public:
 	const JsonNode & getMagicRules() const;
 	EPathfindingLayer getProtectedAdventureFlightLayer() const { return protectedAdventureFlightLayer; }
 	void setProtectedAdventureFlightLayer(EPathfindingLayer layer);
-	void validateProtectedAdventureMobilitySerialization(bool supported) const;
+	void validateProtectedAdventureMobilitySerialization() const;
 	std::vector<SpellSchool> getSpellSchools(const spells::Spell * spell) const;
 	int getSpellLevel(const spells::Spell * spell) const;
 	int32_t getListedSpellCost(const spells::Spell * sp) const;
@@ -388,11 +388,11 @@ public:
 			throw std::runtime_error("Invalid Reinforcement Drill use week");
 		trainingDrillLastWeek = week;
 	}
-	void validateRecruitmentTrainingSerialization(bool supported, bool cohortsSupported = true) const
+	void validateRecruitmentTrainingSerialization() const
 	{
-		CCreatureSet::validateTrainingSerialization(supported, cohortsSupported);
-		if(trainingDrillLastWeek < -1 || (!supported && trainingDrillLastWeek != -1))
-			throw std::runtime_error("Cannot discard Reinforcement Drill use week");
+		CCreatureSet::validateTrainingSerialization();
+		if(trainingDrillLastWeek < -1)
+			throw std::runtime_error("Invalid Reinforcement Drill use week");
 	}
 	int32_t getNewHorizonsPursuitMarchLastUseDay() const { return newHorizonsPursuitMarchLastUseDay; }
 	bool hasUsedNewHorizonsPursuitMarchToday(int32_t day) const { return newHorizonsPursuitMarchLastUseDay == day; }
@@ -432,13 +432,13 @@ public:
 	int32_t getNewHorizonsLegendaryReputationLastMonth() const { return newHorizonsLegendaryReputationLastMonth; }
 	bool canUseNewHorizonsLegendaryReputation(int32_t month) const;
 	void markNewHorizonsLegendaryReputationUsed(int32_t month);
-	void validateNewHorizonsLegendaryReputationSerialization(bool supported, int32_t currentMonth = -1) const;
+	void validateNewHorizonsLegendaryReputationSerialization(int32_t currentMonth = -1) const;
 	int32_t getNewHorizonsRecruitersContactsLastWeek() const { return newHorizonsRecruitersContactsLastWeek; }
 	void markNewHorizonsRecruitersContactsUsed(int32_t week);
-	void validateNewHorizonsRecruitersContactsSerialization(bool supported) const;
+	void validateNewHorizonsRecruitersContactsSerialization() const;
 	const std::set<ObjectInstanceID> & getNewHorizonsSageGuildVisits() const { return newHorizonsSageGuildVisits; }
 	void markNewHorizonsSageGuildVisit(ObjectInstanceID town);
-	void validateNewHorizonsSageSerialization(bool supported) const;
+	void validateNewHorizonsSageSerialization() const;
 	int64_t getNewHorizonsLastAcceptedCombatDay() const { return newHorizonsLastAcceptedCombatDay; }
 	void setNewHorizonsLastAcceptedCombatDay(int64_t day)
 	{
@@ -446,22 +446,18 @@ public:
 			throw std::runtime_error("Invalid accepted combat day");
 		newHorizonsLastAcceptedCombatDay = day;
 	}
-	void validateRecoverySpecialtyStateSerialization(bool supported) const
+	void validateRecoverySpecialtyStateSerialization() const
 	{
 		if(newHorizonsLastAcceptedCombatDay < -1 || newHorizonsLastAcceptedCombatDay > std::numeric_limits<uint32_t>::max())
 			throw std::runtime_error("Invalid accepted combat day");
-		if(!supported && newHorizonsLastAcceptedCombatDay != -1)
-			throw std::runtime_error("Cannot discard accepted combat day");
 	}
 	int32_t getNewHorizonsScholarWeek() const { return newHorizonsScholarWeek; }
 	const std::vector<ObjectInstanceID> & getNewHorizonsScholarPartners() const { return newHorizonsScholarPartners; }
 	static bool isValidNewHorizonsScholarState(ObjectInstanceID hero, int32_t week, const std::vector<ObjectInstanceID> & partners);
-	void validateNewHorizonsScholarSerialization(bool supported) const
+	void validateNewHorizonsScholarSerialization() const
 	{
 		if(!isValidNewHorizonsScholarState(id, newHorizonsScholarWeek, newHorizonsScholarPartners))
 			throw std::runtime_error("Invalid New Horizons Scholar state");
-		if(!supported && newHorizonsScholarWeek != -1)
-			throw std::runtime_error("New Horizons Scholar state requires the new save format");
 	}
 	void markNewHorizonsScholarMeeting(ObjectInstanceID partner, int32_t week);
 	bool hasNewHorizonsScholarMeeting(ObjectInstanceID partner, int32_t week) const;
@@ -487,18 +483,12 @@ public:
 	int32_t getNewHorizonsHoarderLastWeek() const { return newHorizonsHoarderLastWeek; }
 	int32_t getBattleTestedSpellPower() const { return battleTestedSpellPower; }
 	void applyBattleTestedSpellPower(int32_t total);
-	void validateBattleTestedProgression(int32_t total, bool supported) const;
+	void validateBattleTestedProgression(int32_t total) const;
 	template<class Handler> void serializeBattleTestedProgression(Handler & h)
 	{
-		const bool supported = h.hasFeature(Handler::Version::NEW_HORIZONS_CONFLUX_SPECIALTIES);
-		if(h.saving)
-			validateBattleTestedProgression(battleTestedSpellPower, supported);
 		int32_t candidate = battleTestedSpellPower;
-		if(supported)
-			h & candidate;
-		else if(!h.saving)
-			candidate = 0;
-		validateBattleTestedProgression(candidate, supported);
+		h & candidate;
+		validateBattleTestedProgression(candidate);
 		if(!h.saving)
 			battleTestedSpellPower = candidate;
 	}
@@ -514,13 +504,11 @@ public:
 		newHorizonsMagnateLastTown = town;
 		newHorizonsMagnateVisitWeek = week;
 	}
-	void validateNewHorizonsMagnateSerialization(bool supported) const
+	void validateNewHorizonsMagnateSerialization() const
 	{
 		if((newHorizonsMagnateLastTown == ObjectInstanceID::NONE) != (newHorizonsMagnateVisitWeek == -1)
 			|| newHorizonsMagnateVisitWeek < -1 || newHorizonsMagnateLastTown.getNum() < -1)
 			throw std::runtime_error("Invalid New Horizons Magnate visit receipt");
-		if(!supported && newHorizonsMagnateLastTown != ObjectInstanceID::NONE)
-			throw std::runtime_error("Cannot discard New Horizons Magnate visit receipt");
 	}
 	int32_t getNewHorizonsPeacemakerLastWeek() const { return newHorizonsPeacemakerLastWeek; }
 	ObjectInstanceID getNewHorizonsPacifiedCreatureId() const { return newHorizonsPacifiedCreatureId; }
@@ -749,8 +737,6 @@ private:
 	void captureDefaultCreatureLineTarget();
 	nativeRules::CapturedRuleSetId findCapturedRuleSet(const nativeRules::CapturedRulePool & pool) const;
 	void restoreCapturedRuleSet(const nativeRules::CapturedRulePool & pool, nativeRules::CapturedRuleSetId id);
-	void validateCapturedRuleTarget(const std::function<bool(ESerializationVersion)> & supported,
-		const newHorizonsHeroes::SpecialtySerializationContext & specialties) const;
 	bool capabilityRulesCaptured = false;
 	bool captureInitialDevelopmentRules(bool isFake);
 	nativeRules::CapturedRuleRef<nativeRules::CapturedRuleKind::ResolvedCapability> capabilityRules;
@@ -826,84 +812,39 @@ public:
 	template <typename Handler> void serialize(Handler &h)
 	{
 		if(h.saving)
-			validateBattleTestedProgression(battleTestedSpellPower, h.hasFeature(Handler::Version::NEW_HORIZONS_CONFLUX_SPECIALTIES));
-		if(h.saving)
-			newHorizonsEstates::validateHoarderReceipt(newHorizonsHoarderLastWeek);
-		if(h.saving)
-			validateCommandSerialization();
-		if(h.saving && !nativeRules::supportsCapturedRuleTargets(h))
-			validateCapturedRuleTarget([&h](auto version) { return h.hasFeature(version); },
-				newHorizonsHeroes::SpecialtySerializationContext::fromHandler(h));
-		if(h.saving)
-			validateDefaultCreatureLineSerialization();
-		if(h.saving)
-			validateHeroBonusSerialization(BonusSerializationContext::fromHandler(h));
-		if(h.saving)
-			validateRecoverySpecialtyStateSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_RECOVERY_SPECIALTIES));
-		if(h.saving)
-			newHorizonsMagic::validateCanonicalSpellClausesSerialization(getMagicRules(),
-				h.hasFeature(Handler::Version::NEW_HORIZONS_IMPLOSION),
-				h.hasFeature(Handler::Version::NEW_HORIZONS_SORCERY_REVISION));
-		if(h.saving)
-			newHorizonsMagic::validateTravelDayEndSerialization(getMagicRules(),
-				h.hasFeature(Handler::Version::NEW_HORIZONS_WATER_WALK_DAY_END),
-				h.hasFeature(Handler::Version::NEW_HORIZONS_FLY_DAY_END));
-		if(h.saving)
-			validateProtectedAdventureMobilitySerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_PROTECTED_ADVENTURE_BARRIERS));
-		if(h.saving)
-			validateRecruitmentTrainingSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_RECRUITMENT_TRAINING), h.hasFeature(Handler::Version::NEW_HORIZONS_DIPLOMACY_COHORTS));
-		if(h.saving)
-			validateNewHorizonsMagnateSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_MAGNATE));
-		if(h.saving && (newHorizonsProspectorLastWeek < -1
-			|| (!h.hasFeature(Handler::Version::NEW_HORIZONS_PROSPECTOR) && newHorizonsProspectorLastWeek != -1)))
-			throw std::runtime_error("Invalid or unsupported New Horizons Prospector receipt");
-		if(h.saving)
 		{
-			validateNewHorizonsScholarSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_LEARNING_SCHOLAR));
-			validateNewHorizonsRecruitersContactsSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_RECRUITERS_CONTACTS));
-			validateNewHorizonsLegendaryReputationSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_LEGENDARY_REPUTATION));
-			validateNewHorizonsSageSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_SAGE_GUILD_VISITS));
+			validateBattleTestedProgression(battleTestedSpellPower);
+			newHorizonsEstates::validateHoarderReceipt(newHorizonsHoarderLastWeek);
+			validateCommandSerialization();
+			validateDefaultCreatureLineSerialization();
+			validateHeroBonusSerialization(BonusSerializationContext::fromHandler(h));
+			validateRecoverySpecialtyStateSerialization();
+			newHorizonsMagic::validateCanonicalSpellClausesSerialization(getMagicRules(), true, true);
+			newHorizonsMagic::validateTravelDayEndSerialization(getMagicRules(), true, true);
+			validateProtectedAdventureMobilitySerialization();
+			validateRecruitmentTrainingSerialization();
+			validateNewHorizonsMagnateSerialization();
+			if(newHorizonsProspectorLastWeek < -1)
+				throw std::runtime_error("Invalid New Horizons Prospector receipt");
+			validateNewHorizonsScholarSerialization();
+			validateNewHorizonsRecruitersContactsSerialization();
+			validateNewHorizonsLegendaryReputationSerialization();
+			validateNewHorizonsSageSerialization();
 			if(!isValidNewHorizonsLearningMentorState(id, newHorizonsLearningMentorLastWeek,
 				newHorizonsLearningMentorRecipients))
 				throw std::runtime_error("Invalid New Horizons Learning Mentor state");
-			if(!h.hasFeature(Handler::Version::NEW_HORIZONS_LEARNING_MASTER_TEACHER)
-				&& newHorizonsLearningMentorRecipients[0] != ObjectInstanceID::NONE)
-				throw std::runtime_error("New Horizons Master Teacher state requires the new save format");
 			if(!isValidNewHorizonsDiplomacyState(newHorizonsPeacemakerLastWeek,
 				newHorizonsPacifiedCreatureId, newHorizonsTributeLastWeek, newHorizonsRecruitmentPactExpiryDay))
 				throw std::runtime_error("Invalid New Horizons Diplomacy weekly state");
-			if(!h.hasFeature(Handler::Version::NEW_HORIZONS_DIPLOMACY_WEEKLY_STATE)
-				&& (newHorizonsPeacemakerLastWeek != -1
-					|| newHorizonsPacifiedCreatureId != ObjectInstanceID::NONE
-					|| newHorizonsTributeLastWeek != -1))
-				throw std::runtime_error("New Horizons Diplomacy weekly state requires the new save format");
-			if(!h.hasFeature(Handler::Version::NEW_HORIZONS_RECRUITMENT_PACT_STATE)
-				&& newHorizonsRecruitmentPactExpiryDay != -1)
-				throw std::runtime_error("New Horizons Recruitment Pact state requires the new save format");
 			if(!isValidNewHorizonsForcedMarchState(newHorizonsForcedMarchLastUseDay,
 				newHorizonsForcedMarchPenaltyDay))
 				throw std::runtime_error("Invalid New Horizons Forced March state");
-			if(!h.hasFeature(Handler::Version::NEW_HORIZONS_FORCED_MARCH)
-				&& (newHorizonsForcedMarchLastUseDay != -1 || newHorizonsForcedMarchPenaltyDay != -1))
-				throw std::runtime_error("New Horizons Forced March state requires the new save format");
-		}
-		if(h.saving && (!h.hasFeature(Handler::Version::NEW_HORIZONS_INVESTOR_INCOME)
-			&& newHorizonsInvestorDailyGold != 0))
-			throw std::runtime_error("New Horizons Investor state requires the new save format");
-		if(h.saving)
-		{
 			setNewHorizonsPursuitMarchLastUseDay(newHorizonsPursuitMarchLastUseDay);
-			if(!h.hasFeature(Handler::Version::NEW_HORIZONS_PURSUIT_MARCH)
-				&& newHorizonsPursuitMarchLastUseDay != -1)
-				throw std::runtime_error("New Horizons Pursuit March use requires the new save format");
-		}
-		if(h.saving)
 			setNewHorizonsInvestorDailyGold(newHorizonsInvestorDailyGold);
+		}
 		if(!h.saving)
 			spellPointCapacityRevision.reset();
-		std::optional<nativeRules::CapturedRuleOwnerEnvelope<Handler, CGHeroInstance>> rulesEnvelope;
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_SHARED_CAPTURED_RULES))
-			rulesEnvelope.emplace(h, *this);
+		nativeRules::CapturedRuleOwnerEnvelope<Handler, CGHeroInstance> rulesEnvelope(h, *this);
 		h & static_cast<CArmedInstance&>(*this);
 		h & static_cast<CArtifactSet&>(*this);
 		h & exp;
@@ -911,7 +852,6 @@ public:
 		h & nameCustomTextId;
 		h & biographyCustomTextId;
 		h & customPortraitSource;
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_SPELL_POINTS))
 		{
 			int32_t normal = spellPointsInitialized ? spellPointState.getNormal() : 0;
 			int32_t buffer = spellPointState.getBuffer();
@@ -928,23 +868,6 @@ public:
 					spellPointState.restoreSnapshot(0, 0, std::numeric_limits<int32_t>::max());
 			}
 		}
-		else
-		{
-			if(h.saving && spellPointState.getBuffer() != 0)
-				throw std::runtime_error("Cannot discard Buffer Spell Points in an older save format");
-			int32_t legacyMana = h.saving
-				? (spellPointsInitialized ? spellPointState.getNormal() : UNINITIALIZED_MANA)
-				: UNINITIALIZED_MANA;
-			h & legacyMana;
-			if(!h.saving)
-			{
-				if(legacyMana < UNINITIALIZED_MANA)
-					throw std::runtime_error("Invalid negative legacy Spell Point pool in hero state");
-				spellPointsInitialized = legacyMana != UNINITIALIZED_MANA;
-				if(spellPointsInitialized && !spellPointState.restoreSnapshot(legacyMana, 0, std::numeric_limits<int32_t>::max()))
-					throw std::runtime_error("Invalid legacy Spell Point pool in hero state");
-			}
-		}
 		h & secSkills;
 		h & movement;
 		h & gender;
@@ -952,8 +875,7 @@ public:
 		h & spells;
 		h & patrol;
 		h & moveDir;
-		if (h.hasFeature(Handler::Version::DISABLE_TACTICS))
-			h & tacticFormationEnabled;
+		h & tacticFormationEnabled;
 
 		h & visitedTown;
 		h & boardedBoat;
@@ -961,319 +883,112 @@ public:
 		h & commander;
 		h & visitedObjects;
 
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_HERO_GROWTH))
+		if(h.saving)
+			h & primaryGrowthRules;
+		else
 		{
-			if(h.saving)
-				h & primaryGrowthRules;
-			else
-			{
-				nativeRules::CapturedRuleRef<nativeRules::CapturedRuleKind::ResolvedDevelopment> candidate;
-				h & candidate;
-				nativeRules::validatePilotCreatures(candidate);
-				auto prepared = nativeRules::preparePilotCreature(candidate, getHeroTypeID());
-				primaryGrowthRules = std::move(candidate);
-				preparedCreatureMechanics = std::move(prepared);
-			}
-			h & lastPrimaryGains;
-			if(!h.saving && h.hasFeature(Handler::Version::NEW_HORIZONS_SHARED_CAPTURED_RULES))
-				validateDefaultCreatureLineSerialization();
-			if(!h.saving && !h.hasFeature(Handler::Version::NEW_HORIZONS_SHARED_CAPTURED_RULES))
-			{
-				newHorizonsHeroes::validateNavigationStartSerialization(primaryGrowthRules,
-					h.hasFeature(Handler::Version::NEW_HORIZONS_NAVIGATION_START_REPLACEMENTS));
-				validateDefaultCreatureLineSerialization();
-				newHorizonsHeroes::validateStartingDevelopmentSerialization(primaryGrowthRules,
-					h.hasFeature(Handler::Version::NEW_HORIZONS_STARTING_DEVELOPMENT_PROFILES));
-				newHorizonsHeroes::validateStartingBookSerialization(primaryGrowthRules,
-					h.hasFeature(Handler::Version::NEW_HORIZONS_STARTING_BOOK_REPLACEMENTS));
-				newHorizonsHeroes::validateCoroniusHolyWrathSerialization(primaryGrowthRules,
-					h.hasFeature(Handler::Version::NEW_HORIZONS_CORONIUS_HOLY_WRATH));
-				newHorizonsHeroes::validateFrailtySpecialtySerialization(primaryGrowthRules,
-					h.hasFeature(Handler::Version::NEW_HORIZONS_FRAILTY_SPECIALTIES));
-				newHorizonsHeroes::validateAenainFrailtySpecialtySerialization(primaryGrowthRules,
-					h.hasFeature(Handler::Version::NEW_HORIZONS_AENAIN_FRAILTY_SPECIALTY));
-				newHorizonsHeroes::validateDefensiveStartSpecialtySerialization(primaryGrowthRules,
-					h.hasFeature(Handler::Version::NEW_HORIZONS_DEFENSIVE_START_SPECIALTIES));
-				newHorizonsHeroes::validateOffensiveStartSpecialtySerialization(primaryGrowthRules,
-					h.hasFeature(Handler::Version::NEW_HORIZONS_OFFENSIVE_START_SPECIALTIES));
-				newHorizonsHeroes::validateRemainingSpellSpecialtySerialization(primaryGrowthRules,
-					h.hasFeature(Handler::Version::NEW_HORIZONS_REMAINING_SPELL_SPECIALTIES));
-				newHorizonsLighthouse::validateRulesSerialization(primaryGrowthRules,
-					h.hasFeature(Handler::Version::NEW_HORIZONS_LIGHTHOUSE_DEPARTURE));
-				newHorizonsHeroes::validateDruidSpecialtySerialization(primaryGrowthRules,
-					h.hasFeature(Handler::Version::NEW_HORIZONS_WEIGHTED_PERKS_AND_DRUID_SPECIALTIES));
-				newHorizonsHeroes::validateCapturedSpecialtiesSerialization(primaryGrowthRules,
-				newHorizonsHeroes::SpecialtySerializationContext::fromHandler(h));
-				newHorizonsHeroes::validateBottomlessMindSerialization(primaryGrowthRules,
-					h.hasFeature(Handler::Version::NEW_HORIZONS_BOTTOMLESS_MIND));
-				newHorizonsHeroes::validateMasterSpellwardSerialization(primaryGrowthRules,
-					h.hasFeature(Handler::Version::NEW_HORIZONS_MASTER_SPELLWARD));
-				newHorizonsHeroes::validateRemainingStartSerialization(primaryGrowthRules,
-					h.hasFeature(Handler::Version::NEW_HORIZONS_REMAINING_START_REPLACEMENTS));
-				newHorizonsHeroes::validateReanimateSpecialtySerialization(primaryGrowthRules,
-					h.hasFeature(Handler::Version::NEW_HORIZONS_THANT_REANIMATE));
-				newHorizonsHeroes::validateHasteSpecialtySerialization(primaryGrowthRules,
-					h.hasFeature(Handler::Version::NEW_HORIZONS_HASTE_SPECIALTIES));
-				newHorizonsHeroes::validateResolvedHeroRules(primaryGrowthRules);
-			}
+			nativeRules::CapturedRuleRef<nativeRules::CapturedRuleKind::ResolvedDevelopment> candidate;
+			h & candidate;
+			nativeRules::validatePilotCreatures(candidate);
+			auto prepared = nativeRules::preparePilotCreature(candidate, getHeroTypeID());
+			primaryGrowthRules = std::move(candidate);
+			preparedCreatureMechanics = std::move(prepared);
 		}
-		else if(!h.saving)
+		h & lastPrimaryGains;
+		if(!h.saving)
+			validateDefaultCreatureLineSerialization();
+
+		if(h.saving) h & capabilityRules;
+		else
 		{
-			primaryGrowthRules = JsonNode();
-			preparedCreatureMechanics.reset();
-			lastPrimaryGains.fill(0);
+			nativeRules::CapturedRuleRef<nativeRules::CapturedRuleKind::ResolvedCapability> candidate;
+			h & candidate;
+			capabilityRules = std::move(candidate);
 		}
 
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_CAPABILITIES))
-		{
-			if(h.saving) h & capabilityRules;
-			else
-			{
-				nativeRules::CapturedRuleRef<nativeRules::CapturedRuleKind::ResolvedCapability> candidate;
-				h & candidate;
-				if(!h.hasFeature(Handler::Version::NEW_HORIZONS_SHARED_CAPTURED_RULES))
-				{
-					newHorizonsHeroes::validateArmyCommandSerialization(candidate);
-					newHorizonsHeroes::validateArtifactManaRegenerationSerialization(candidate,
-						h.hasFeature(Handler::Version::NEW_HORIZONS_ARTIFACT_MANA_REGENERATION));
-					newHorizonsHeroes::validateGlyphsOfFearSerialization(candidate,
-						h.hasFeature(Handler::Version::NEW_HORIZONS_GLYPHS_OF_FEAR_AURA));
-					newHorizonsHeroes::validateResolvedCapabilityRules(candidate);
-				}
-				capabilityRules = std::move(candidate);
-			}
-		}
-		else if(!h.saving)
-			capabilityRules = JsonNode();
+		h & newHorizonsAdventureSpellState;
+		h & newHorizonsCastleGateLastUseDay;
+		h & newHorizonsMusterLastWeek;
+		h & newHorizonsMusterUsesThisWeek;
+		h & newHorizonsLearningMentorLastWeek;
+		h & newHorizonsLandSurveyorLastWeek;
+		h & newHorizonsProspectorLastWeek;
+		if(newHorizonsProspectorLastWeek < -1)
+			throw std::runtime_error("Invalid New Horizons Prospector receipt");
+		h & newHorizonsMagnateLastTown;
+		h & newHorizonsMagnateVisitWeek;
+		validateNewHorizonsMagnateSerialization();
 
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_ADVENTURE_MAGIC))
-			h & newHorizonsAdventureSpellState;
-		else if(!h.saving)
-			newHorizonsAdventureSpellState = newHorizonsMagic::AdventureSpellState();
-
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_CASTLE_GATE))
-			h & newHorizonsCastleGateLastUseDay;
-		else if(h.saving && newHorizonsCastleGateLastUseDay != -1)
-			throw std::runtime_error("New Horizons Castle Gate state requires the new save format");
-		else if(!h.saving)
-			newHorizonsCastleGateLastUseDay = -1;
-
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_MUSTER))
-			h & newHorizonsMusterLastWeek;
-		else if(h.saving && newHorizonsMusterLastWeek != -1)
-			throw std::runtime_error("New Horizons Muster state requires the new save format");
-		else if(!h.saving)
-			newHorizonsMusterLastWeek = -1;
-
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_MUSTER_PERKS))
-			h & newHorizonsMusterUsesThisWeek;
-		else if(h.saving && newHorizonsMusterUsesThisWeek != 0)
-			throw std::runtime_error("New Horizons Muster perk state requires the new save format");
-		else if(!h.saving)
-			// Saves made by the rank-only vertical slice had only a boolean
-			// weekly marker. Treat an authored marker as one use when loading
-			// those saves; this cannot create a second use retroactively.
-			newHorizonsMusterUsesThisWeek = newHorizonsMusterLastWeek == -1 ? 0 : 1;
-
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_LEARNING_MENTOR))
-			h & newHorizonsLearningMentorLastWeek;
-		else if(h.saving && newHorizonsLearningMentorLastWeek != -1)
-			throw std::runtime_error("New Horizons Learning Mentor state requires the new save format");
-		else if(!h.saving)
-			newHorizonsLearningMentorLastWeek = -1;
-
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_LAND_SURVEYOR))
-			h & newHorizonsLandSurveyorLastWeek;
-		else if(h.saving && newHorizonsLandSurveyorLastWeek != -1)
-			throw std::runtime_error("New Horizons Land Surveyor state requires the new save format");
-		else if(!h.saving)
-			newHorizonsLandSurveyorLastWeek = -1;
-
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_PROSPECTOR))
-		{
-			h & newHorizonsProspectorLastWeek;
-			if(newHorizonsProspectorLastWeek < -1)
-				throw std::runtime_error("Invalid New Horizons Prospector receipt");
-		}
-		else if(!h.saving)
-			newHorizonsProspectorLastWeek = -1;
-
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_MAGNATE))
-		{
-			h & newHorizonsMagnateLastTown;
-			h & newHorizonsMagnateVisitWeek;
-			validateNewHorizonsMagnateSerialization(true);
-		}
-		else if(!h.saving)
-		{
-			newHorizonsMagnateLastTown = ObjectInstanceID::NONE;
-			newHorizonsMagnateVisitWeek = -1;
-		}
-
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_DIPLOMACY_WEEKLY_STATE))
-		{
-			h & newHorizonsPeacemakerLastWeek;
-			h & newHorizonsPacifiedCreatureId;
-			h & newHorizonsTributeLastWeek;
-		}
-		else if(!h.saving)
-		{
-			newHorizonsPeacemakerLastWeek = -1;
-			newHorizonsPacifiedCreatureId = ObjectInstanceID::NONE;
-			newHorizonsTributeLastWeek = -1;
-		}
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_RECRUITMENT_PACT_STATE))
-			h & newHorizonsRecruitmentPactExpiryDay;
-		else if(!h.saving)
-			newHorizonsRecruitmentPactExpiryDay = -1;
+		h & newHorizonsPeacemakerLastWeek;
+		h & newHorizonsPacifiedCreatureId;
+		h & newHorizonsTributeLastWeek;
+		h & newHorizonsRecruitmentPactExpiryDay;
 		if(!h.saving && !isValidNewHorizonsDiplomacyState(newHorizonsPeacemakerLastWeek,
 			newHorizonsPacifiedCreatureId, newHorizonsTributeLastWeek, newHorizonsRecruitmentPactExpiryDay))
 			throw std::runtime_error("Invalid New Horizons Diplomacy state");
 
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_DEMONIC_RESERVE))
-			h & demonicReserve;
+		h & demonicReserve;
+		h & masteryState;
+		if(h.saving)
+			h & perkState;
 		else
 		{
-			if(h.saving && !demonicReserve.empty())
-				throw std::runtime_error("New Horizons Demonic Reserve requires the new save format");
-			if(!h.saving)
-				demonicReserve.clear();
+			newHorizonsHeroes::PerkState candidate;
+			std::shared_ptr<const nativeRules::PreparedPilotPerks> prepared;
+			candidate.serialize(h, &prepared);
+			perkState = std::move(candidate);
+			preparedPilotPerks = std::move(prepared);
 		}
 
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_MASTERIES))
-			h & masteryState;
-		else if(!h.saving)
-			masteryState = newHorizonsHeroes::MasteryState();
+		h & newHorizonsInvestorDailyGold;
+		if(!h.saving)
+			setNewHorizonsInvestorDailyGold(newHorizonsInvestorDailyGold);
 
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_PERKS))
-		{
-			if(h.saving)
-				h & perkState;
-			else
-			{
-				newHorizonsHeroes::PerkState candidate;
-				std::shared_ptr<const nativeRules::PreparedPilotPerks> prepared;
-				candidate.serialize(h, &prepared);
-				perkState = std::move(candidate);
-				preparedPilotPerks = std::move(prepared);
-			}
-		}
-		else
-		{
-			if(h.saving && (newHorizonsHeroes::usesPerkRules(perkState.getRules()) || !perkState.getSelected().empty()))
-				throw std::runtime_error("New Horizons perk state requires the new save format");
-			if(!h.saving)
-			{
-				perkState = newHorizonsHeroes::PerkState();
-				preparedPilotPerks.reset();
-			}
-		}
-
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_INVESTOR_INCOME))
-		{
-			h & newHorizonsInvestorDailyGold;
-			if(!h.saving)
-				setNewHorizonsInvestorDailyGold(newHorizonsInvestorDailyGold);
-		}
-		else if(!h.saving)
-			newHorizonsInvestorDailyGold = 0;
-
-		// Appended daily use and pending first-combat penalty state.
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_FORCED_MARCH))
-		{
-			h & newHorizonsForcedMarchLastUseDay;
-			h & newHorizonsForcedMarchPenaltyDay;
-		}
-		else if(!h.saving)
-		{
-			newHorizonsForcedMarchLastUseDay = -1;
-			newHorizonsForcedMarchPenaltyDay = -1;
-		}
+		h & newHorizonsForcedMarchLastUseDay;
+		h & newHorizonsForcedMarchPenaltyDay;
 		if(!h.saving && !isValidNewHorizonsForcedMarchState(newHorizonsForcedMarchLastUseDay,
 			newHorizonsForcedMarchPenaltyDay))
 			throw std::runtime_error("Invalid New Horizons Forced March state");
 
-		// Append recipient identities without shifting any older hero fields.
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_LEARNING_MASTER_TEACHER))
-			h & newHorizonsLearningMentorRecipients;
-		else if(!h.saving)
-			newHorizonsLearningMentorRecipients = {ObjectInstanceID::NONE, ObjectInstanceID::NONE};
+		h & newHorizonsLearningMentorRecipients;
 		if(!h.saving && !isValidNewHorizonsLearningMentorState(id, newHorizonsLearningMentorLastWeek,
 			newHorizonsLearningMentorRecipients))
 			throw std::runtime_error("Invalid New Horizons Learning Mentor state");
 
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_RECRUITMENT_TRAINING))
-			h & trainingDrillLastWeek;
-		else if(!h.saving)
-			trainingDrillLastWeek = -1;
+		h & trainingDrillLastWeek;
 		if(!h.saving)
 			setTrainingDrillLastWeek(trainingDrillLastWeek);
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_PURSUIT_MARCH))
-			h & newHorizonsPursuitMarchLastUseDay;
-		else if(!h.saving)
-			newHorizonsPursuitMarchLastUseDay = -1;
+		h & newHorizonsPursuitMarchLastUseDay;
 		if(!h.saving)
 			setNewHorizonsPursuitMarchLastUseDay(newHorizonsPursuitMarchLastUseDay);
 
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_LEARNING_SCHOLAR))
-		{
-			h & newHorizonsScholarWeek;
-			h & newHorizonsScholarPartners;
-		}
-		else if(!h.saving)
-		{
-			newHorizonsScholarWeek = -1;
-			newHorizonsScholarPartners.clear();
-		}
-		if(!h.saving)
-			validateNewHorizonsScholarSerialization(true);
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_LEGENDARY_REPUTATION))
-			h & newHorizonsLegendaryReputationLastMonth;
-		else if(!h.saving)
-			newHorizonsLegendaryReputationLastMonth = -1;
-		if(!h.saving)
-			validateNewHorizonsLegendaryReputationSerialization(true);
-
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_RECRUITERS_CONTACTS))
-			h & newHorizonsRecruitersContactsLastWeek;
-		else if(!h.saving)
-			newHorizonsRecruitersContactsLastWeek = -1;
-		if(!h.saving)
-			validateNewHorizonsRecruitersContactsSerialization(true);
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_SAGE_GUILD_VISITS))
-			h & newHorizonsSageGuildVisits;
-		else if(!h.saving)
-			newHorizonsSageGuildVisits.clear();
-		if(!h.saving)
-			validateNewHorizonsSageSerialization(true);
-
+		h & newHorizonsScholarWeek;
+		h & newHorizonsScholarPartners;
+		h & newHorizonsLegendaryReputationLastMonth;
+		h & newHorizonsRecruitersContactsLastWeek;
+		h & newHorizonsSageGuildVisits;
 		if(!h.saving)
 		{
+			validateNewHorizonsScholarSerialization();
+			validateNewHorizonsLegendaryReputationSerialization();
+			validateNewHorizonsRecruitersContactsSerialization();
+			validateNewHorizonsSageSerialization();
 			masteryRulesCaptured = true;
 			perkRulesCaptured = true;
-			primaryGrowthCaptured = true; // Includes old saves: absence is legacy, not a new-game request.
+			primaryGrowthCaptured = true;
 			defaultStartingEquipmentRequested = false;
 			capabilityRulesCaptured = true;
 		}
 		if(!h.saving && h.loadingGamestate)
 			attachCommanderToArmy();
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_PROTECTED_ADVENTURE_BARRIERS))
-			h & protectedAdventureFlightLayer;
-		else if(!h.saving)
-			protectedAdventureFlightLayer = EPathfindingLayer::LAND;
+		h & protectedAdventureFlightLayer;
 		if(!h.saving)
-			validateProtectedAdventureMobilitySerialization(true);
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_RECOVERY_SPECIALTIES))
-			h & newHorizonsLastAcceptedCombatDay;
-		else if(!h.saving)
-			newHorizonsLastAcceptedCombatDay = -1;
+			validateProtectedAdventureMobilitySerialization();
+		h & newHorizonsLastAcceptedCombatDay;
 		if(!h.saving)
-			validateRecoverySpecialtyStateSerialization(true);
+			validateRecoverySpecialtyStateSerialization();
 		commandState.serialize(h, getArmyCommandRules());
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_ESTATES))
-			h & newHorizonsHoarderLastWeek;
-		else if(!h.saving)
-			newHorizonsHoarderLastWeek = -1;
+		h & newHorizonsHoarderLastWeek;
 		newHorizonsEstates::validateHoarderReceipt(newHorizonsHoarderLastWeek);
 		serializeBattleTestedProgression(h);
 		if(!h.saving)
@@ -1281,9 +996,6 @@ public:
 			commandLevelEventPending = false;
 			validateCommandSerialization();
 		}
-		if(!h.saving && !nativeRules::supportsCapturedRuleTargets(h))
-			validateCapturedRuleTarget([&h](auto version) { return h.hasFeature(version); },
-				newHorizonsHeroes::SpecialtySerializationContext::fromHandler(h));
-		if(rulesEnvelope) rulesEnvelope->verify(*this);
+		rulesEnvelope.verify(*this);
 	}
 };

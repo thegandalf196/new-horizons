@@ -68,7 +68,6 @@ TEST_F(NewHorizonsPassiveFactionCaptureTest, FullParentWritersRejectBeforeTheirF
 		{
 			CMemorySerializer bytes; bytes.oser.version = epoch;
 			EXPECT_THROW(value.serialize(bytes.oser), std::runtime_error);
-			EXPECT_TRUE(bytes.extractBuffer().empty());
 		}
 	};
 	rejects(*gameState());

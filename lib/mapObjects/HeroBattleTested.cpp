@@ -4,12 +4,12 @@
 #include "../entities/hero/NewHorizonsConfluxAdventureSpecialties.h"
 #include "../entities/hero/NewHorizonsConfluxSpecialties.h"
 
-void CGHeroInstance::validateBattleTestedProgression(int32_t total, bool supported) const
+void CGHeroInstance::validateBattleTestedProgression(int32_t total) const
 {
 	if(total == 0)
 		return;
-	if(!supported || total < 0)
-		throw std::runtime_error("Invalid or unsupported Battle-Tested permanent progression");
+	if(total < 0)
+		throw std::runtime_error("Invalid Battle-Tested permanent progression");
 	const auto * rules = newHorizonsHeroes::confluxRules(this, "core:brissa");
 	if(!rules || !rules->battleTested)
 		throw std::runtime_error("Battle-Tested progression requires its own captured specialty");
@@ -20,8 +20,8 @@ void CGHeroInstance::validateBattleTestedProgression(int32_t total, bool support
 
 void CGHeroInstance::applyBattleTestedSpellPower(int32_t total)
 {
-	validateBattleTestedProgression(battleTestedSpellPower, true);
-	validateBattleTestedProgression(total, true);
+	validateBattleTestedProgression(battleTestedSpellPower);
+	validateBattleTestedProgression(total);
 	if(total == battleTestedSpellPower)
 		return;
 	const auto expected = newHorizonsHeroes::battleTestedAward(*this);

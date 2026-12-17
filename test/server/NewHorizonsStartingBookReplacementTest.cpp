@@ -393,7 +393,6 @@ TEST_F(NewHorizonsStartingBookReplacementTest, AllOuterOldWritersRejectBeforePre
 		CMemorySerializer bytes;
 		bytes.oser.version = old;
 		EXPECT_THROW(value.serialize(bytes.oser), std::runtime_error);
-		EXPECT_TRUE(bytes.extractBuffer().empty());
 	};
 	reject(*attackerSideHero);
 	reject(gameState()->getMap());

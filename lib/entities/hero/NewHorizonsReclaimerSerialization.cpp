@@ -8,11 +8,9 @@
 
 namespace newHorizonsNecromancy
 {
-void NecromancyResult::validateReclaimerSerialization(bool supported) const
+void NecromancyResult::validateReclaimerSerialization() const
 {
 	if(!isReclaimerSummaryValid())
 		throw std::runtime_error("Invalid Necromancy Dark Reclaimer summary");
-	if(reclaimerZombiesRaised != 0 && !supported)
-		throw std::runtime_error("Cannot write Dark Reclaimer summary to an older format");
 }
 }

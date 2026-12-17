@@ -160,17 +160,16 @@ TEST(NewHorizonsProtectedMobilityRulesTest, AuthoredTriplesCanonicalizeAndReject
 	EXPECT_THROW(readTiles(JsonNode(), 36, 36, 1), std::runtime_error);
 }
 
-TEST(NewHorizonsProtectedMobilityRulesTest, AnyCapturedPresenceRejectsOlderFormatsAndAbsentIsLegacy)
+TEST(NewHorizonsProtectedMobilityRulesTest, AbsentRulesAreLegacyAndAMalformedFlagIsRejected)
 {
 	using namespace newHorizonsProtectedMobility;
 	auto rules = JsonNode(JsonPath::builtin("config/newHorizonsMagic"));
 	ASSERT_TRUE(enabled(rules));
-	EXPECT_THROW(validateRulesSerialization(rules, false), std::runtime_error);
+	EXPECT_NO_THROW(validateRulesSerialization(rules));
 	rules["protectedAdventureBarriers"].Bool() = false;
 	EXPECT_FALSE(enabled(rules));
-	EXPECT_THROW(validateRulesSerialization(rules, false), std::runtime_error);
 	rules.Struct().erase("protectedAdventureBarriers");
-	EXPECT_NO_THROW(validateRulesSerialization(rules, false));
+	EXPECT_NO_THROW(validateRulesSerialization(rules));
 	EXPECT_FALSE(enabled(rules));
 	rules["protectedAdventureBarriers"].String() = "true";
 	EXPECT_THROW(newHorizonsMagic::validateRules(rules), std::runtime_error);
@@ -435,10 +434,6 @@ TEST_F(NewHorizonsProtectedMobilityTest, CurrentHeroFlightRoundtripAndInvalidEnu
 	EXPECT_EQ(restored->movementPointsRemaining(), hero->movementPointsRemaining());
 	EXPECT_THROW(hero->setProtectedAdventureFlightLayer(EPathfindingLayer::NUM_LAYERS), std::runtime_error);
 	EXPECT_EQ(hero->getProtectedAdventureFlightLayer(), EPathfindingLayer::AIR);
-	CMemorySerializer older;
-	older.oser.version = static_cast<ESerializationVersion>(static_cast<int>(ESerializationVersion::NEW_HORIZONS_PROTECTED_ADVENTURE_BARRIERS) - 1);
-	EXPECT_THROW(older.oser & *hero, std::runtime_error);
-	EXPECT_TRUE(older.extractBuffer().empty());
 	ChangeObjPos displacement;
 	displacement.objid = hero->id;
 	displacement.nPos = hero->visitablePos() + int3(0, 1, 0);

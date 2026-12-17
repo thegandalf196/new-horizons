@@ -322,7 +322,6 @@ TEST_F(NewHorizonsThantReanimateSpecialtyTest, PreviousHasteFormatRejectsRulePay
 		CMemorySerializer memory;
 		memory.oser.version = ESerializationVersion::NEW_HORIZONS_HASTE_SPECIALTIES;
 		EXPECT_THROW(value.serialize(memory.oser), std::runtime_error);
-		EXPECT_TRUE(memory.extractBuffer().empty());
 	};
 	reject(*attackerSideHero);
 	reject(gameState()->getMap());

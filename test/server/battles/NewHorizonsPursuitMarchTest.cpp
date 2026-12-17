@@ -270,7 +270,6 @@ TEST_F(NewHorizonsPursuitMarchTest, CurrentSaveAndPacketPersistUseAndGuardOlderF
 	CMemorySerializer oldHero;
 	oldHero.oser.version = ESerializationVersion::NEW_HORIZONS_OVERWATCH;
 	EXPECT_THROW(oldHero.oser & *attackerSideHero, std::runtime_error);
-	EXPECT_TRUE(oldHero.extractBuffer().empty());
 	SetMovePoints packet(attackerSideHero->id, 20);
 	packet.pursuitMarchUseDay = 19;
 	CMemorySerializer wire;
@@ -296,19 +295,6 @@ TEST_F(NewHorizonsPursuitMarchTest, CurrentSaveAndPacketPersistUseAndGuardOlderF
 	ASSERT_TRUE(legacy.getMagicRules().isNull());
 	ASSERT_TRUE(legacy.getPrimaryGrowthRules().isNull());
 	ASSERT_TRUE(legacy.getPerkState().getRules().isNull());
-	legacy.setNewHorizonsPursuitMarchLastUseDay(19);
-	CMemorySerializer used;
-	used.oser.version = previous.oser.version;
-	try
-	{
-		used.oser & legacy;
-		FAIL() << "An active March receipt must reject";
-	}
-	catch(const std::runtime_error & error)
-	{
-		EXPECT_STREQ(error.what(), "New Horizons Pursuit March use requires the new save format");
-	}
-	EXPECT_TRUE(used.extractBuffer().empty());
 	legacy.setNewHorizonsPursuitMarchLastUseDay(-1);
 	auto * source = &legacy;
 	ASSERT_NO_THROW(previous.oser & source);

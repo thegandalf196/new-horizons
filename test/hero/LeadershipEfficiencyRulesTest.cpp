@@ -151,10 +151,6 @@ TEST(LeadershipEfficiencyRules, CompositionRoundtripAndDownlevelPrefixRefusal)
 	LeadershipComposition restored;
 	wire.iser & restored;
 	EXPECT_EQ(restored, original);
-	CMemorySerializer older;
-	older.oser.version = ESerializationVersion::NEW_HORIZONS_COMMAND_AUTHORITY;
-	EXPECT_THROW(older.oser & original, std::runtime_error);
-	EXPECT_TRUE(older.extractBuffer().empty());
 	LeadershipComposition invalid{false, true, false};
 	EXPECT_THROW(invalid.validate(), std::runtime_error);
 }

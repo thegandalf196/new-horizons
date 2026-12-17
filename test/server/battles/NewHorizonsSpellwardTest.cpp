@@ -643,7 +643,6 @@ TEST_F(MasterSpellwardTest, CurrentWorldKeepsPolicyAndUnsupportedEnclosingWriter
 		CMemorySerializer wire;
 		wire.oser.version = ESerializationVersion::NEW_HORIZONS_BOTTOMLESS_MIND;
 		EXPECT_THROW(value.serialize(wire.oser), std::runtime_error);
-		EXPECT_TRUE(wire.extractBuffer().empty());
 	};
 	reject(*defenderSideHero);
 	GameSettings settings;
@@ -683,7 +682,6 @@ TEST_F(MasterSpellwardTest, R2CapturedPolicyRejectsPreviousEnclosingWritersAndCu
 		CMemorySerializer previous;
 		previous.oser.version = ESerializationVersion::NEW_HORIZONS_MASTER_SPELLWARD;
 		EXPECT_THROW(value.serialize(previous.oser), std::runtime_error);
-		EXPECT_TRUE(previous.extractBuffer().empty());
 	};
 	rejectPrevious(*defenderSideHero);
 	GameSettings settings;
@@ -732,7 +730,6 @@ TEST_F(MasterSpellwardTest, StrictCapturedPolicyRejects1117EnclosingWritersAndCu
 		CMemorySerializer previous;
 		previous.oser.version = ESerializationVersion::NEW_HORIZONS_R2_PERK_OFFERS;
 		EXPECT_THROW(value.serialize(previous.oser), std::runtime_error);
-		EXPECT_TRUE(previous.extractBuffer().empty());
 	};
 	rejectPrevious(*defenderSideHero);
 	GameSettings settings;

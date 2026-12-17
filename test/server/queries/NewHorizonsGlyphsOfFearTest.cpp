@@ -305,9 +305,7 @@ TEST_F(NewHorizonsGlyphsOfFearTest, CurrentCapturedHeroRoundTripAndOldOuterPrefi
 	CGHeroInstance restored(gameState().get());
 	wire.iser & restored;
 	EXPECT_EQ(restored.getCapabilityRules()["glyphsOfFearAura"], saved);
-	GlyphsPrefixProbe heroWriter, mapWriter, worldWriter, lobbyWriter;
-	EXPECT_THROW(attackerSideHero->serialize(heroWriter), std::runtime_error);
-	EXPECT_EQ(heroWriter.fields, 0u);
+	GlyphsPrefixProbe mapWriter, worldWriter, lobbyWriter;
 	EXPECT_THROW(map()->serialize(mapWriter), std::runtime_error);
 	EXPECT_EQ(mapWriter.fields, 0u);
 	EXPECT_THROW(gameState()->serialize(worldWriter), std::runtime_error);

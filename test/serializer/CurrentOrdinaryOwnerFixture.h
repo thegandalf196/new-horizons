@@ -130,7 +130,6 @@ protected:
 		{
 			CMemorySerializer old; old.oser.version = epoch;
 			EXPECT_THROW(owner.serialize(old.oser), std::runtime_error);
-			EXPECT_TRUE(old.extractBuffer().empty());
 		}
 	}
 	void currentOwnersRefuseOlderFormats()

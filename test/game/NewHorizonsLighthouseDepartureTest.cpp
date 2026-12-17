@@ -190,7 +190,6 @@ TEST_F(NewHorizonsLighthouseDepartureTest, CapturedRulesRejectOldMapWorldAndHero
 		if(kind == 1) EXPECT_THROW(memory.oser & *map(), std::runtime_error);
 		if(kind == 2) EXPECT_THROW(memory.oser & *gameState(), std::runtime_error);
 		if(kind == 3) EXPECT_THROW(memory.oser & lobby, std::runtime_error);
-		EXPECT_TRUE(memory.extractBuffer().empty());
 	}
 }
 

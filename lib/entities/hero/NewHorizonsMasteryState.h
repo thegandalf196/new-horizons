@@ -77,16 +77,7 @@ public:
 		h & artilleryEligible;
 		h & pending;
 		h & selected;
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_LOGISTICS_MASTERIES))
-			h & logisticsEligible;
-		else
-		{
-			const JsonNode & savedRules = rules;
-			if((h.saving && logisticsEligible) || savedRules["rulesetVersion"].Integer() > 1)
-				throw std::runtime_error("Logistics mastery state requires the new save format");
-			if(!h.saving)
-				logisticsEligible = false;
-		}
+		h & logisticsEligible;
 		if(!h.saving)
 			validate();
 	}

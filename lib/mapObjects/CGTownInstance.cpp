@@ -186,14 +186,12 @@ CGTownInstance::CGTownInstance(IGameInfoCallback *cb):
 
 CGTownInstance::~CGTownInstance() = default;
 
-void CGTownInstance::validateNewHorizonsSageSerialization(bool supported) const
+void CGTownInstance::validateNewHorizonsSageSerialization() const
 {
 	std::set<SpellID> seen;
 	for(size_t row = 0; row < newHorizonsSageRevealedSpells.size(); ++row)
 	{
 		const auto & extra = newHorizonsSageRevealedSpells[row];
-		if(!supported && !extra.empty())
-			throw std::runtime_error("Cannot discard New Horizons Sage Guild reveals");
 		if(extra.empty())
 			continue;
 		if(!id.hasValue() || newHorizonsMageGuildVisibleSpells.size() != GameConstants::SPELL_LEVELS
@@ -214,7 +212,7 @@ void CGTownInstance::validateNewHorizonsSageSerialization(bool supported) const
 
 void CGTownInstance::revealNewHorizonsSageSpell(int level, SpellID spell)
 {
-	validateNewHorizonsSageSerialization(true);
+	validateNewHorizonsSageSerialization();
 	if(level < 1 || level > mageGuildLevel() || !spell.hasValue()
 		|| newHorizonsMageGuildVisibleSpells.size() != GameConstants::SPELL_LEVELS)
 		throw std::runtime_error("Invalid New Horizons Sage Guild reveal");

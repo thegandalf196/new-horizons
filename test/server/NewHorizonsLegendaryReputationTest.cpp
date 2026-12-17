@@ -550,8 +550,7 @@ TEST_F(NewHorizonsLegendaryReputationTest, FutureCurrentMonthRejectsInCalendarBo
 	gameState()->day = gameState()->getCalendar().getDaysInMonth() + 1;
 	hero->markNewHorizonsLegendaryReputationUsed(gameState()->getCalendar().getMonth());
 	gameState()->day = originalDay;
-	EXPECT_THROW(hero->validateNewHorizonsLegendaryReputationSerialization(true,
-		gameState()->getCalendar().getMonth()), std::runtime_error);
+	EXPECT_THROW(hero->validateNewHorizonsLegendaryReputationSerialization(gameState()->getCalendar().getMonth()), std::runtime_error);
 	CMemorySerializer worldWriter;
 	EXPECT_THROW(worldWriter.oser & *gameState(), std::runtime_error);
 	EXPECT_TRUE(worldWriter.extractBuffer().empty());

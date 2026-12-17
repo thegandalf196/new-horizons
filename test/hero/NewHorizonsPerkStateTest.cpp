@@ -611,7 +611,7 @@ TEST(NewHorizonsPerkState, SuccessfulSaveDoesNotHideLaterCatalogOrSelectionCorru
 	EXPECT_EQ(saved.toJson(), before);
 }
 
-TEST(NewHorizonsPerkState, HistoricalRetiredSpellBufferMigratesToSpellEchoAcrossJsonAndBinaryLoads)
+TEST(NewHorizonsPerkState, HistoricalRetiredSpellBufferMigratesToSpellEchoAcrossJsonLoads)
 {
 	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	auto legacy = state();
@@ -649,20 +649,8 @@ TEST(NewHorizonsPerkState, HistoricalRetiredSpellBufferMigratesToSpellEchoAcross
 	EXPECT_EQ(jsonDefinition->name, "Spell Echo");
 	EXPECT_NE(jsonDefinition->description.find("repeats the first Spell"), std::string::npos);
 
-	CMemorySerializer memory;
-	memory.oser.version = memory.iser.version = ESerializationVersion::NEW_HORIZONS_SORCERY_RETIREMENT;
-	memory.oser & legacy;
-	newHorizonsHeroes::PerkState restoredBinary;
-	memory.iser & restoredBinary;
-	EXPECT_TRUE(restoredBinary.hasSelection(skill, replacement));
-	EXPECT_FALSE(restoredBinary.hasSelection(skill, retired));
-	const auto binaryDefinition = newHorizonsHeroes::perkDefinition(
-		restoredBinary.getRules(), skill, replacement);
-	ASSERT_TRUE(binaryDefinition);
-	EXPECT_EQ(binaryDefinition->name, "Spell Echo");
-
 	// A v1 save that has already migrated must retain Echo on subsequent loads.
-	auto migrated = restoredBinary;
+	auto migrated = restoredJson;
 	const auto reloadedJson = newHorizonsHeroes::PerkState::fromJson(migrated.toJson());
 	EXPECT_EQ(reloadedJson.getRules(), migrated.getRules());
 	EXPECT_EQ(reloadedJson.getSelected(), migrated.getSelected());
@@ -1150,16 +1138,6 @@ TEST(NewHorizonsPerkState, CapturedPolicyAndLegacyPendingOfferSurviveSaveRoundtr
 	EXPECT_EQ(legacyRestored.prepareOffer(weightedOfferRank, 42, capturedWeights(parentOfferWeight)), pending);
 	legacyRestored.acceptOffer(pending, 0, weightedOfferRank, 42, capturedWeights(parentOfferWeight));
 }
-TEST(NewHorizonsPerkState, WeightedCapturedPolicyRefusesOlderBinaryWriter)
-{
-	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
-	auto saved = weightedOfferState();
-	CMemorySerializer older;
-	older.oser.version = static_cast<ESerializationVersion>(
-		static_cast<int>(ESerializationVersion::NEW_HORIZONS_WEIGHTED_PERKS_AND_DRUID_SPECIALTIES) - 1);
-	EXPECT_THROW(older.oser & saved, std::runtime_error);
-}
-
 TEST(NewHorizonsPerkState, WeightedCapturedPolicyRefusesOlderRawBinaryReader)
 {
 	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
@@ -1172,25 +1150,16 @@ TEST(NewHorizonsPerkState, WeightedCapturedPolicyRefusesOlderRawBinaryReader)
 	EXPECT_THROW(current.iser & restored, std::runtime_error);
 }
 
-TEST(NewHorizonsPerkState, AbsentWeightedPolicyRefusesPriorCodecAndCurrentCodecRetainsPendingOffer)
+TEST(NewHorizonsPerkState, AbsentWeightedPolicyCurrentCodecRetainsPendingOffer)
 {
 	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	auto legacy = weightedOfferState();
 	perkStateFixture::editRules(legacy, [&](JsonNode & rules) { rules.Struct().erase("offerWeightPolicyVersion"); });
 	const auto pending = legacy.prepareOffer(weightedOfferRank, 42);
-	const auto oldVersion = static_cast<ESerializationVersion>(
-		static_cast<int>(ESerializationVersion::NEW_HORIZONS_WEIGHTED_PERKS_AND_DRUID_SPECIALTIES) - 1);
-	CMemorySerializer older;
-	older.oser.version = oldVersion;
-	older.iser.version = oldVersion;
-	const auto before = legacy.toJson();
-	EXPECT_THROW(older.oser & legacy, std::runtime_error);
-	EXPECT_TRUE(older.extractBuffer().empty());
-	EXPECT_EQ(legacy.toJson(), before);
-	older.oser.version = older.iser.version = ESerializationVersion::CURRENT;
-	older.oser & legacy;
+	CMemorySerializer memory;
+	memory.oser & legacy;
 	newHorizonsHeroes::PerkState restored;
-	older.iser & restored;
+	memory.iser & restored;
 	EXPECT_EQ(restored.prepareOffer(weightedOfferRank, 42, capturedWeights(parentOfferWeight)), pending);
 	restored.acceptOffer(pending, 0, weightedOfferRank, 42, capturedWeights(parentOfferWeight));
 }
@@ -1198,34 +1167,19 @@ TEST(NewHorizonsPerkState, AbsentWeightedPolicyRefusesPriorCodecAndCurrentCodecR
 TEST(NewHorizonsPerkState, AbsentWeightedPolicyBinarySaveDoesNotMutateCapturedRules)
 {
 	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
-	const auto priorEpoch = static_cast<ESerializationVersion>(
-		static_cast<int>(ESerializationVersion::NEW_HORIZONS_WEIGHTED_PERKS_AND_DRUID_SPECIALTIES) - 1);
-	for(const bool older : {false, true})
-	{
-		SCOPED_TRACE(older);
-		auto saved = weightedOfferState();
-		perkStateFixture::editRules(saved, [&](JsonNode & rules) { rules.Struct().erase("offerWeightPolicyVersion"); });
-		const JsonNode originalRules = saved.getRules();
-		const auto pending = saved.prepareOffer(weightedOfferRank, 42);
-		CMemorySerializer memory;
-		if(older)
-		{
-			memory.oser.version = priorEpoch;
-			memory.iser.version = priorEpoch;
-			EXPECT_THROW(memory.oser & saved, std::runtime_error);
-			EXPECT_TRUE(memory.extractBuffer().empty());
-			EXPECT_EQ(saved.getRules(), originalRules);
-			memory.oser.version = memory.iser.version = ESerializationVersion::CURRENT;
-		}
-		ASSERT_NO_THROW(memory.oser & saved);
-		EXPECT_EQ(saved.getRules(), originalRules);
-		EXPECT_FALSE(saved.getRules().Struct().contains("offerWeightPolicyVersion"));
-		newHorizonsHeroes::PerkState restored;
-		ASSERT_NO_THROW(memory.iser & restored);
-		EXPECT_EQ(restored.getRules(), originalRules);
-		EXPECT_FALSE(restored.getRules().Struct().contains("offerWeightPolicyVersion"));
-		EXPECT_EQ(restored.prepareOffer(weightedOfferRank, 42), pending);
-	}
+	auto saved = weightedOfferState();
+	perkStateFixture::editRules(saved, [&](JsonNode & rules) { rules.Struct().erase("offerWeightPolicyVersion"); });
+	const JsonNode originalRules = saved.getRules();
+	const auto pending = saved.prepareOffer(weightedOfferRank, 42);
+	CMemorySerializer memory;
+	ASSERT_NO_THROW(memory.oser & saved);
+	EXPECT_EQ(saved.getRules(), originalRules);
+	EXPECT_FALSE(saved.getRules().Struct().contains("offerWeightPolicyVersion"));
+	newHorizonsHeroes::PerkState restored;
+	ASSERT_NO_THROW(memory.iser & restored);
+	EXPECT_EQ(restored.getRules(), originalRules);
+	EXPECT_FALSE(restored.getRules().Struct().contains("offerWeightPolicyVersion"));
+	EXPECT_EQ(restored.prepareOffer(weightedOfferRank, 42), pending);
 }
 
 TEST(NewHorizonsPerkState, NullWeightedPolicyCannotReplaceAnAdmittedCapture)
@@ -1413,25 +1367,13 @@ TEST(NewHorizonsPerkState, HistoricalStrictEligibilityDoesNotRebaseFullClassRela
 	EXPECT_EQ(saved.quantizedParentWeights(context), before);
 }
 
-TEST(NewHorizonsPerkState, StrictAndHistoricalR2Refuse1117BeforePrefixWhileCurrentCodecRoundTrips)
+TEST(NewHorizonsPerkState, HistoricalR2CurrentCodecRoundTrips)
 {
 	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
-	newHorizonsHeroes::PerkState strict;
-	strict.replaceRules(estatesTest::legacyEstatesPerks());
-	CMemorySerializer refused;
-	refused.oser.version = ESerializationVersion::NEW_HORIZONS_R2_PERK_OFFERS;
-	EXPECT_THROW(refused.oser & strict, std::runtime_error);
-	EXPECT_TRUE(refused.extractBuffer().empty());
 	auto historical = r2State();
 	historical.select("new-horizons:luck", "new-horizons:luck.opportunist", 1);
 	historical.select("new-horizons:luck", "new-horizons:luck.secondChance", 1);
 	CMemorySerializer wire;
-	wire.oser.version = wire.iser.version = ESerializationVersion::NEW_HORIZONS_R2_PERK_OFFERS;
-	const auto before = historical.toJson();
-	EXPECT_THROW(wire.oser & historical, std::runtime_error);
-	EXPECT_TRUE(wire.extractBuffer().empty());
-	EXPECT_EQ(historical.toJson(), before);
-	wire.oser.version = wire.iser.version = ESerializationVersion::CURRENT;
 	ASSERT_NO_THROW(wire.oser & historical);
 	newHorizonsHeroes::PerkState restored;
 	ASSERT_NO_THROW(wire.iser & restored);
@@ -1493,22 +1435,12 @@ TEST(NewHorizonsPerkState, R2AdditionalBasicChoicesSurviveJsonAndBinaryWithoutLe
 	EXPECT_FALSE(restored.canAdvanceSkillNormally("new-horizons:luck", 2));
 }
 
-TEST(NewHorizonsPerkState, R2AndPolicyOneRefusePriorWritersWhileCurrentCodecRetainsPolicyOne)
+TEST(NewHorizonsPerkState, CurrentCodecRetainsPolicyOne)
 {
 	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
-	auto saved = r2State();
-	CMemorySerializer old;
-	old.oser.version = ESerializationVersion::NEW_HORIZONS_MASTER_SPELLWARD;
-	EXPECT_THROW(old.oser & saved, std::runtime_error);
-	EXPECT_TRUE(old.extractBuffer().empty());
 	auto prior = weightedOfferState();
 	CMemorySerializer policyOne;
-	policyOne.oser.version = ESerializationVersion::NEW_HORIZONS_WEIGHTED_PERKS_AND_DRUID_SPECIALTIES;
 	const auto before = prior.toJson();
-	EXPECT_THROW(policyOne.oser & prior, std::runtime_error);
-	EXPECT_TRUE(policyOne.extractBuffer().empty());
-	EXPECT_EQ(prior.toJson(), before);
-	policyOne.oser.version = ESerializationVersion::CURRENT;
 	ASSERT_NO_THROW(policyOne.oser & prior);
 	newHorizonsHeroes::PerkState restored;
 	ASSERT_NO_THROW(policyOne.iser & restored);

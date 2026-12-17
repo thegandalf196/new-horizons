@@ -27,15 +27,15 @@ struct DLL_LINKAGE LobbyStartGame : public CLobbyPackToPropagate
 	void validateCrossSchoolFormulaSerialization(bool supported) const;
 	void validateOpportunistSerialization(bool supported) const;
 	void validateNewHorizonsProspectorSerialization(bool supported) const;
-	void validateNewHorizonsScholarSerialization(bool supported) const;
-	void validateProtectedAdventureMobilitySerialization(bool supported) const;
-	void validateNewHorizonsRecruitersContactsSerialization(bool supported) const;
+	void validateNewHorizonsScholarSerialization() const;
+	void validateProtectedAdventureMobilitySerialization() const;
+	void validateNewHorizonsRecruitersContactsSerialization() const;
 	void validatePlagueRulesSerialization(bool supported) const;
-	void validateNewHorizonsLegendaryReputationSerialization(bool supported) const;
-	void validateRecruitmentTrainingSerialization(bool supported, bool cohortsSupported = true) const;
+	void validateNewHorizonsLegendaryReputationSerialization() const;
+	void validateRecruitmentTrainingSerialization() const;
 	void validateExtendSpellSerialization(bool supported) const;
-	void validateNewHorizonsSageSerialization(bool supported) const;
-	void validateNewHorizonsMagnateSerialization(bool supported) const;
+	void validateNewHorizonsSageSerialization() const;
+	void validateNewHorizonsMagnateSerialization() const;
 	void validateNewHorizonsHasteSpecialtySerialization(bool supported) const;
 	void validateNewHorizonsThantReanimateSerialization(bool supported) const;
 	void validateNewHorizonsFrailtySpecialtySerialization(bool supported) const;
@@ -132,9 +132,9 @@ void LobbyStartGame::validateGameplayRulesWriteCompatibility(Handler & h) const
 			h.hasFeature(Handler::Version::NEW_HORIZONS_MORALE_EXTRA_DAMAGE));
 	if(h.saving) validatePlagueRulesSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_PLAGUEBEARER));
 	if(h.saving)
-		validateProtectedAdventureMobilitySerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_PROTECTED_ADVENTURE_BARRIERS));
+		validateProtectedAdventureMobilitySerialization();
 	if(h.saving)
-		validateRecruitmentTrainingSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_RECRUITMENT_TRAINING), h.hasFeature(Handler::Version::NEW_HORIZONS_DIPLOMACY_COHORTS));
+		validateRecruitmentTrainingSerialization();
 	if(h.saving) validateCrisisCommandSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_CRISIS_COMMAND));
 }
 
@@ -203,17 +203,17 @@ void LobbyStartGame::validateHeroProgressionWriteCompatibility(Handler & h) cons
 	if(h.saving)
 		validateNewHorizonsHasteSpecialtySerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_HASTE_SPECIALTIES));
 	if(h.saving)
-		validateNewHorizonsMagnateSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_MAGNATE));
+		validateNewHorizonsMagnateSerialization();
 	if(h.saving)
 		validateNewHorizonsProspectorSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_PROSPECTOR));
 	if(h.saving)
-		validateNewHorizonsScholarSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_LEARNING_SCHOLAR));
+		validateNewHorizonsScholarSerialization();
 	if(h.saving)
-		validateNewHorizonsRecruitersContactsSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_RECRUITERS_CONTACTS));
+		validateNewHorizonsRecruitersContactsSerialization();
 	if(h.saving)
-		validateNewHorizonsLegendaryReputationSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_LEGENDARY_REPUTATION));
+		validateNewHorizonsLegendaryReputationSerialization();
 	if(h.saving)
 		validateExtendSpellSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_SPELLCRAFT_TARGET_DURATION));
 	if(h.saving)
-		validateNewHorizonsSageSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_SAGE_GUILD_VISITS));
+		validateNewHorizonsSageSerialization();
 }

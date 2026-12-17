@@ -72,7 +72,7 @@ BattleSpellPointEntry validateBattleSpellPointEntry(const CGameState & state, co
 		const auto * hero = state.getHero(side.heroID);
 		if(!hero)
 			throw std::runtime_error("BattleStart references a missing hero");
-		hero->validateRecoverySpecialtyStateSerialization(true);
+		hero->validateRecoverySpecialtyStateSerialization();
 		if(hero->getNewHorizonsLastAcceptedCombatDay() > result.acceptedDay)
 			throw std::runtime_error("Accepted combat receipt is ahead of the world day");
 		result.deepTrance[sideID] = hasCapturedDeepTrance(*hero)

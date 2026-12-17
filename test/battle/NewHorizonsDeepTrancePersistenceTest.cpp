@@ -93,19 +93,12 @@ TEST(NewHorizonsDeepTrancePersistence, LegacyCompletionAddsOnlyActualIndependent
 	side.initialMana = std::numeric_limits<int32_t>::max();
 	EXPECT_EQ(side.legacySpellPointCompletionCeiling(), std::numeric_limits<int32_t>::max());
 }
-TEST(NewHorizonsDeepTrancePersistence, HeroReceiptRejectsLossyPrefixAndRetainsFullDayDomain)
+TEST(NewHorizonsDeepTrancePersistence, HeroReceiptRetainsFullDayDomain)
 {
 	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
-	for(const auto format : {previous, ESerializationVersion::NEW_HORIZONS_REPLAY_PAYLOAD_VERSIONS})
-	{
-		CGHeroInstance hero(nullptr);
-		EXPECT_EQ(hero.getNewHorizonsLastAcceptedCombatDay(), -1);
-		hero.setNewHorizonsLastAcceptedCombatDay(std::numeric_limits<uint32_t>::max());
-		EXPECT_NO_THROW(hero.validateRecoverySpecialtyStateSerialization(true));
-		EXPECT_THROW(hero.setNewHorizonsLastAcceptedCombatDay(-2), std::runtime_error);
-		CMemorySerializer old;
-		old.oser.version = format;
-		EXPECT_THROW(hero.serialize(old.oser), std::runtime_error);
-		EXPECT_TRUE(old.extractBuffer().empty());
-	}
+	CGHeroInstance hero(nullptr);
+	EXPECT_EQ(hero.getNewHorizonsLastAcceptedCombatDay(), -1);
+	hero.setNewHorizonsLastAcceptedCombatDay(std::numeric_limits<uint32_t>::max());
+	EXPECT_NO_THROW(hero.validateRecoverySpecialtyStateSerialization());
+	EXPECT_THROW(hero.setNewHorizonsLastAcceptedCombatDay(-2), std::runtime_error);
 }

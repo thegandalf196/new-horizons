@@ -462,7 +462,7 @@ struct DLL_LINKAGE SideInBattle : public GameCallbackHolder
 		if(h.saving)
 			validateResidualLifeShape(h.hasFeature(Handler::Version::NEW_HORIZONS_NECROPOLIS_SPECIALTIES));
 		if(h.saving)
-			leadershipComposition.validateSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_LEADERSHIP_EFFICIENCY));
+			leadershipComposition.validate();
 		heroActionAllowances.validateHeroicSpiritSerialization(h);
 		for(const auto & order : orderStates)
 			order.validateHeroLuckSerialization(h);

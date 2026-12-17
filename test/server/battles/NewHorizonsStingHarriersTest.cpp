@@ -407,7 +407,6 @@ TEST_F(NewHorizonsStingHarriersTest, MovementHistoryDescriptorRoundtripRetainsEx
 		legacy.heroID = live.heroID;
 		legacy.armyObjectID = live.armyObjectID;
 		ASSERT_TRUE(live.leadershipComposition.captured);
-		EXPECT_THROW(live.leadershipComposition.validateSerialization(false), std::runtime_error);
 		ASSERT_FALSE(legacy.leadershipComposition.captured);
 	}
 	CMemorySerializer old;

@@ -27,12 +27,6 @@ struct DLL_LINKAGE MagnateIncome
 				|| startDay < 1 || !awardOwner.isValidPlayer())))
 			throw std::runtime_error("Invalid New Horizons Magnate town income");
 	}
-	void validateSerialization(bool supported) const
-	{
-		validate();
-		if(!supported && !empty())
-			throw std::runtime_error("Cannot discard New Horizons Magnate town income");
-	}
 	int32_t goldOnDay(int32_t day, PlayerColor owner) const
 	{
 		validate();
@@ -42,7 +36,7 @@ struct DLL_LINKAGE MagnateIncome
 	template<typename Handler> void serialize(Handler & h)
 	{
 		if(h.saving)
-			validateSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_MAGNATE));
+			validate();
 		h & dailyGold;
 		h & startDay;
 		h & awardOwner;

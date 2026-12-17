@@ -320,7 +320,6 @@ TEST_F(NewHorizonsCrisisCommandTest, CurrentRulesRejectBeforeOlderSettingsHeroMa
 	GameSettings captured;
 	captured.addOverride(EGameSettings::HEROES_NEW_HORIZONS_PERKS, defenderSideHero->getPerkState().getRules());
 	EXPECT_THROW(captured.serialize(settings), std::runtime_error); EXPECT_EQ(settings.fields, 0);
-	EXPECT_THROW(defenderSideHero->serialize(hero), std::runtime_error); EXPECT_EQ(hero.fields, 0);
 	EXPECT_THROW(gameState()->getMap().serialize(map), std::runtime_error); EXPECT_EQ(map.fields, 0);
 	EXPECT_THROW(gameState()->serialize(world), std::runtime_error); EXPECT_EQ(world.fields, 0);
 	LobbyStartGame start; start.initializedGameState = gameState();

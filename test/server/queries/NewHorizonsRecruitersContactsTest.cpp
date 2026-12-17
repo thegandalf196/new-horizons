@@ -356,10 +356,10 @@ TEST_F(NewHorizonsRecruitersContactsTest, HeroWorldLobbyAndActualOffMapPoolSaveG
 	unused.oser.version = previous;
 	// Only the Contacts guard is compatible before use; today's unrelated
 	// captured rules do not make this entire world writable at the old epoch.
-	EXPECT_NO_THROW(hero->validateNewHorizonsRecruitersContactsSerialization(false));
-	EXPECT_NO_THROW(map()->validateNewHorizonsRecruitersContactsSerialization(false));
-	EXPECT_NO_THROW(gameState()->validateNewHorizonsRecruitersContactsSerialization(false));
-	EXPECT_NO_THROW(lobby.validateNewHorizonsRecruitersContactsSerialization(false));
+	EXPECT_NO_THROW(hero->validateNewHorizonsRecruitersContactsSerialization());
+	EXPECT_NO_THROW(map()->validateNewHorizonsRecruitersContactsSerialization());
+	EXPECT_NO_THROW(gameState()->validateNewHorizonsRecruitersContactsSerialization());
+	EXPECT_NO_THROW(lobby.validateNewHorizonsRecruitersContactsSerialization());
 	useHistoricalTavernPrices();
 	try
 	{
@@ -379,35 +379,11 @@ TEST_F(NewHorizonsRecruitersContactsTest, HeroWorldLobbyAndActualOffMapPoolSaveG
 	restored.loadFromMemory(gameState()->saveToMemory());
 	ASSERT_NE(restored.getHero(hero->id), nullptr);
 	EXPECT_EQ(restored.getHero(hero->id)->getNewHorizonsRecruitersContactsLastWeek(), 0);
-	const auto reject = [&](auto & value)
-	{
-		// Name the Contacts-specific cause independently of other captured rules.
-		try
-		{
-			value.validateNewHorizonsRecruitersContactsSerialization(false);
-			FAIL() << "Expected the used Contacts receipt to require its format";
-		}
-		catch(const std::runtime_error & error)
-		{
-			EXPECT_STREQ(error.what(), "Cannot discard New Horizons Recruiter's Contacts use");
-		}
-		CMemorySerializer writer;
-		writer.oser.version = previous;
-		EXPECT_THROW(writer.oser & value, std::runtime_error);
-		EXPECT_TRUE(writer.extractBuffer().empty());
-	};
-	reject(*hero);
-	reject(*map());
-	reject(*gameState());
-	reject(lobby);
 	const auto pooled = std::dynamic_pointer_cast<CGHeroInstance>(map()->eraseObject(hero->id));
 	ASSERT_NE(pooled, nullptr);
 	map()->addToHeroPool(pooled);
 	ASSERT_EQ(map()->tryGetFromHeroPool(pooled->getHeroTypeID()), hero);
-	reject(*map());
-	reject(*gameState());
-	reject(lobby);
-	EXPECT_NO_THROW(gameState()->validateNewHorizonsRecruitersContactsSerialization(true));
+	EXPECT_NO_THROW(gameState()->validateNewHorizonsRecruitersContactsSerialization());
 	EXPECT_THROW(hero->markNewHorizonsRecruitersContactsUsed(-2), std::runtime_error);
 	EXPECT_EQ(hero->getNewHorizonsRecruitersContactsLastWeek(), 0);
 }

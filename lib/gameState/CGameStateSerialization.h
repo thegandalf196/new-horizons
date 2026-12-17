@@ -82,7 +82,7 @@ void CGameState::serializeWorldMapAndReplay(Handler & h)
 {
 	h & map;
 	if(!h.saving)
-		validateNewHorizonsLegendaryReputationSerialization(true);
+		validateNewHorizonsLegendaryReputationSerialization();
 	h & players;
 	h & teams;
 	caravans::serializeState(h, caravanSettings, nextCaravanId, caravans, caravanGovernorDispatches);
@@ -154,9 +154,8 @@ void CGameState::serializeWorldMagicRules(Handler & h)
 			newHorizonsMagic::validateTravelDayEndSerialization(magicRules,
 			h.hasFeature(Handler::Version::NEW_HORIZONS_WATER_WALK_DAY_END),
 			h.hasFeature(Handler::Version::NEW_HORIZONS_FLY_DAY_END));
-			newHorizonsProtectedMobility::validateRulesSerialization(magicRules,
-				h.hasFeature(Handler::Version::NEW_HORIZONS_PROTECTED_ADVENTURE_BARRIERS));
-			validateProtectedAdventureMobilitySerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_PROTECTED_ADVENTURE_BARRIERS));
+			newHorizonsProtectedMobility::validateRulesSerialization(magicRules);
+			validateProtectedAdventureMobilitySerialization();
 			newHorizonsPlague::validateRuleSerialization(magicRules,
 				h.hasFeature(Handler::Version::NEW_HORIZONS_PLAGUEBEARER));
 			newHorizonsMagic::validateRules(magicRules);

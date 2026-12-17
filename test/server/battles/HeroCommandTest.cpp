@@ -1801,7 +1801,6 @@ TEST_F(HeroCommandTest, LegacyAdvanceIdentitySurvivesSideDecodeUntilBattleNormal
 	// active modern battle. Modern allowance downgrade rejection is tested separately.
 	source.heroActionAllowances = {};
 	ASSERT_TRUE(source.leadershipComposition.captured);
-	EXPECT_THROW(source.leadershipComposition.validateSerialization(false), std::runtime_error);
 	source.leadershipComposition = {};
 	source.initialArmyValue.reset();
 	source.initialArmyIsWandering = false;

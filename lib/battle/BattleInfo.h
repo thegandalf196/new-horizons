@@ -271,9 +271,9 @@ public:
 		for(auto side : {BattleSide::ATTACKER, BattleSide::DEFENDER})
 			newHorizonsCrossSchoolFormula::validateState(*this, getCrossSchoolFormulaState(side), supported);
 	}
-	void validateProtectedAdventureMobilitySerialization(bool supported) const
+	void validateProtectedAdventureMobilitySerialization() const
 	{
-		newHorizonsProtectedMobility::validateRulesSerialization(magicRules, supported);
+		newHorizonsProtectedMobility::validateRulesSerialization(magicRules);
 	}
 	const SpellResponseState & getSpellResponseState(BattleSide side) const override;
 	const newHorizonsCommand::ResourceState & getCommandResources(BattleSide side) const override;
@@ -532,9 +532,9 @@ public:
 		for(const auto side : {BattleSide::ATTACKER, BattleSide::DEFENDER})
 		{
 			if(const auto * army = battleGetArmyObject(side))
-				army->validateTrainingSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_RECRUITMENT_TRAINING), h.hasFeature(Handler::Version::NEW_HORIZONS_DIPLOMACY_COHORTS));
+				army->validateTrainingSerialization();
 			if(const auto * hero = getSideHero(side))
-				hero->validateRecruitmentTrainingSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_RECRUITMENT_TRAINING), h.hasFeature(Handler::Version::NEW_HORIZONS_DIPLOMACY_COHORTS));
+				hero->validateRecruitmentTrainingSerialization();
 		}
 	}
 	void validateOpportunistSerialization(bool supported) const;
@@ -656,8 +656,7 @@ public:
 			throw std::runtime_error("Pending activation input requires its format");
 		if(h.saving)
 			for(const auto side : {BattleSide::ATTACKER, BattleSide::DEFENDER})
-				getSide(side).leadershipComposition.validateSerialization(
-					h.hasFeature(Handler::Version::NEW_HORIZONS_LEADERSHIP_EFFICIENCY));
+				getSide(side).leadershipComposition.validate();
 		if(h.saving)
 		if(h.saving)
 			validatePassiveFactionStateSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_PASSIVE_FACTION_SKILLS));
@@ -701,7 +700,7 @@ public:
 		if(h.saving)
 			validateHeroicSpiritSerialization(h);
 		if(h.saving)
-			validateProtectedAdventureMobilitySerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_PROTECTED_ADVENTURE_BARRIERS));
+			validateProtectedAdventureMobilitySerialization();
 		if(h.saving)
 			newHorizonsMagic::validateTravelDayEndSerialization(magicRules,
 				h.hasFeature(Handler::Version::NEW_HORIZONS_WATER_WALK_DAY_END),
@@ -1059,7 +1058,7 @@ public:
 					h.hasFeature(Handler::Version::NEW_HORIZONS_IMPLOSION),
 				h.hasFeature(Handler::Version::NEW_HORIZONS_SORCERY_REVISION));
 			if(!h.saving)
-				validateProtectedAdventureMobilitySerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_PROTECTED_ADVENTURE_BARRIERS));
+				validateProtectedAdventureMobilitySerialization();
 			if(!h.saving)
 			{
 				newHorizonsMagic::validateTravelDayEndSerialization(magicRules,

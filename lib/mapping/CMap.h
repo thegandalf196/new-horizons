@@ -247,13 +247,13 @@ public:
 	const std::vector<int3> & getProtectedAdventureMobilityTiles() const;
 	/// Authoring-only immutable scenario metadata; canonicalize before installation.
 	void setProtectedAdventureMobilityTiles(std::vector<int3> tiles);
-	void validateProtectedAdventureMobilitySerialization(bool supported, const JsonNode * capturedRules = nullptr) const;
-	void validateNewHorizonsScholarSerialization(bool supported) const;
-	void validateNewHorizonsRecruitersContactsSerialization(bool supported) const;
-	void validateNewHorizonsLegendaryReputationSerialization(bool supported, int32_t currentMonth = -1) const;
-	void validateRecruitmentTrainingSerialization(bool supported, bool cohortsSupported = true) const;
-	void validateNewHorizonsSageSerialization(bool supported) const;
-	void validateNewHorizonsMagnateSerialization(bool supported) const;
+	void validateProtectedAdventureMobilitySerialization(const JsonNode * capturedRules = nullptr) const;
+	void validateNewHorizonsScholarSerialization() const;
+	void validateNewHorizonsRecruitersContactsSerialization() const;
+	void validateNewHorizonsLegendaryReputationSerialization(int32_t currentMonth = -1) const;
+	void validateRecruitmentTrainingSerialization() const;
+	void validateNewHorizonsSageSerialization() const;
+	void validateNewHorizonsMagnateSerialization() const;
 	void validateNewHorizonsHasteSpecialtySerialization(bool supported) const;
 	void validateNewHorizonsThantReanimateSerialization(bool supported) const;
 	void validateNewHorizonsFrailtySpecialtySerialization(bool supported) const;

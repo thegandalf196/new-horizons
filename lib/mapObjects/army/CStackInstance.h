@@ -65,23 +65,9 @@ public:
 
 	const newHorizonsTraining::Receipt & getTrainingReceipt() const { return trainingReceipt; }
 	void setTrainingReceipt(const newHorizonsTraining::Receipt & receipt);
-	void validateTrainingSerialization(bool supported, bool cohortsSupported = true) const
+	void validateTrainingSerialization() const
 	{
 		trainingReceipt.validate();
-		if(!cohortsSupported && !trainingReceipt.mercenaryOrigins.empty())
-			throw std::runtime_error("Cannot discard strategic Diplomacy cohorts");
-		if(!cohortsSupported)
-			for(const auto & bonus : getExportedBonusList())
-				if(newHorizonsTraining::isMercenaryBonus(bonus.get()))
-					throw std::runtime_error("Cannot discard strategic Mercenary Captain bonus");
-		if(!supported && !trainingReceipt.empty())
-			throw std::runtime_error("Cannot discard strategic stack training");
-		if(!supported)
-			for(const auto & bonus : getExportedBonusList())
-				if(bonus->stacking == "new-horizons:fieldInstructor"
-					|| bonus->stacking == "new-horizons:drillSergeant"
-					|| bonus->stacking == "new-horizons:reinforcementDrill")
-					throw std::runtime_error("Cannot discard strategic training bonus");
 	}
 	/// Today's share of the march left in parts of newHorizonsMarchLeft::FULL; a full day on any other day.
 	int getMarchLeft(int day) const { return day == marchLeftDay ? marchLeft : 10000; }
@@ -103,7 +89,7 @@ public:
 	{
 		if(h.saving)
 		{
-			validateTrainingSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_RECRUITMENT_TRAINING), h.hasFeature(Handler::Version::NEW_HORIZONS_DIPLOMACY_COHORTS));
+			validateTrainingSerialization();
 			for(const auto & bonus : getExportedBonusList())
 				bonus->validateTrainingSerialization(h);
 		}

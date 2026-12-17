@@ -1544,20 +1544,18 @@ bool CGHeroInstance::canLearnSpell(const spells::Spell * spell, bool allowBanned
 	return canLearnSpellImpl(spell, allowBanned, false, true, false);
 }
 
-void CGHeroInstance::validateNewHorizonsSageSerialization(bool supported) const
+void CGHeroInstance::validateNewHorizonsSageSerialization() const
 {
 	if(!id.hasValue() && !newHorizonsSageGuildVisits.empty())
 		throw std::runtime_error("New Horizons Sage visits require a valid hero identity");
 	for(const auto town : newHorizonsSageGuildVisits)
 		if(!town.hasValue() || town == id)
 			throw std::runtime_error("Invalid New Horizons Sage Guild visit state");
-	if(!supported && !newHorizonsSageGuildVisits.empty())
-		throw std::runtime_error("Cannot discard New Horizons Sage Guild visits");
 }
 
 void CGHeroInstance::markNewHorizonsSageGuildVisit(ObjectInstanceID town)
 {
-	validateNewHorizonsSageSerialization(true);
+	validateNewHorizonsSageSerialization();
 	if(!town.hasValue() || town == id || newHorizonsSageGuildVisits.contains(town))
 		throw std::runtime_error("Invalid or repeated New Horizons Sage Guild visit");
 	newHorizonsSageGuildVisits.insert(town);
@@ -1569,36 +1567,32 @@ bool CGHeroInstance::canUseNewHorizonsLegendaryReputation(int32_t month) const
 		&& hasActivePerk(newHorizonsDiplomacy::SKILL_ID, newHorizonsDiplomacy::LEGENDARY_REPUTATION_ID);
 }
 
-void CGHeroInstance::validateNewHorizonsLegendaryReputationSerialization(bool supported, int32_t currentMonth) const
+void CGHeroInstance::validateNewHorizonsLegendaryReputationSerialization(int32_t currentMonth) const
 {
 	if(newHorizonsLegendaryReputationLastMonth < -1 || newHorizonsLegendaryReputationLastMonth == 0
 		|| (newHorizonsLegendaryReputationLastMonth > 0 && !id.hasValue()))
 		throw std::runtime_error("Invalid New Horizons Legendary Reputation month");
 	if(currentMonth >= 1 && newHorizonsLegendaryReputationLastMonth > currentMonth)
 		throw std::runtime_error("New Horizons Legendary Reputation month is in the future");
-	if(!supported && newHorizonsLegendaryReputationLastMonth != -1)
-		throw std::runtime_error("Cannot discard New Horizons Legendary Reputation use");
 }
 
 void CGHeroInstance::markNewHorizonsLegendaryReputationUsed(int32_t month)
 {
-	validateNewHorizonsLegendaryReputationSerialization(true);
+	validateNewHorizonsLegendaryReputationSerialization();
 	if(!canUseNewHorizonsLegendaryReputation(month))
 		throw std::runtime_error("Invalid or repeated New Horizons Legendary Reputation use");
 	newHorizonsLegendaryReputationLastMonth = month;
 }
 
-void CGHeroInstance::validateNewHorizonsRecruitersContactsSerialization(bool supported) const
+void CGHeroInstance::validateNewHorizonsRecruitersContactsSerialization() const
 {
 	if(newHorizonsRecruitersContactsLastWeek < -1 || (newHorizonsRecruitersContactsLastWeek >= 0 && !id.hasValue()))
 		throw std::runtime_error("Invalid New Horizons Recruiter's Contacts week");
-	if(!supported && newHorizonsRecruitersContactsLastWeek != -1)
-		throw std::runtime_error("Cannot discard New Horizons Recruiter's Contacts use");
 }
 
 void CGHeroInstance::markNewHorizonsRecruitersContactsUsed(int32_t week)
 {
-	validateNewHorizonsRecruitersContactsSerialization(true);
+	validateNewHorizonsRecruitersContactsSerialization();
 	if(week < 0 || week <= newHorizonsRecruitersContactsLastWeek)
 		throw std::runtime_error("Invalid or repeated New Horizons Recruiter's Contacts use");
 	newHorizonsRecruitersContactsLastWeek = week;
@@ -1852,14 +1846,12 @@ void CGHeroInstance::setProtectedAdventureFlightLayer(EPathfindingLayer layer)
 	protectedAdventureFlightLayer = layer;
 }
 
-void CGHeroInstance::validateProtectedAdventureMobilitySerialization(bool supported) const
+void CGHeroInstance::validateProtectedAdventureMobilitySerialization() const
 {
 	if(protectedAdventureFlightLayer != EPathfindingLayer::LAND && protectedAdventureFlightLayer != EPathfindingLayer::AIR)
 		throw std::runtime_error("Invalid protected adventure flight layer");
 	if(protectedAdventureFlightLayer == EPathfindingLayer::AIR && inBoat())
 		throw std::runtime_error("A boat cannot carry an on-foot flight receipt");
-	if(!supported && protectedAdventureFlightLayer != EPathfindingLayer::LAND)
-		throw std::runtime_error("Protected adventure flight state requires a new save format");
 }
 
 std::pair<int32_t, int32_t> CGHeroInstance::getMoraleLimits() const

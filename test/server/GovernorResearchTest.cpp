@@ -380,7 +380,7 @@ TEST_F(GovernorResearchTest, SageRevealDuringCommissionCompletesWithoutAnotherPa
 	ResourceSet expected = paid;
 	expected[EGameResID::GOLD] += income;
 	EXPECT_EQ(gameState()->getPlayerState(OWNER)->resources, expected);
-	EXPECT_NO_THROW(town->validateNewHorizonsSageSerialization(true));
+	EXPECT_NO_THROW(town->validateNewHorizonsSageSerialization());
 }
 
 TEST_F(GovernorResearchTest, CompletedResearchStillRequiresTheNormalSchoolLearningRank)

@@ -22,7 +22,7 @@ void CMap::validateNewHorizonsSpecialtySerialization(
 		gameSettings->validateNewHorizonsSpecialtySerialization(context);
 	const auto validateHero = [&context](const CGHeroInstance & hero)
 	{
-		hero.validateRecoverySpecialtyStateSerialization(context.recovery);
+		hero.validateRecoverySpecialtyStateSerialization();
 		newHorizonsHeroes::validateCapturedSpecialtiesSerialization(hero.getPrimaryGrowthRules(), context);
 	};
 	for(const auto & object : objects)

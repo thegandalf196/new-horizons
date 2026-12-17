@@ -1897,28 +1897,28 @@ void CGameState::validateNewHorizonsHasteSpecialtySerialization(bool supported) 
 		map->validateNewHorizonsHasteSpecialtySerialization(supported);
 }
 
-void CGameState::validateRecruitmentTrainingSerialization(bool supported, bool cohortsSupported) const
+void CGameState::validateRecruitmentTrainingSerialization() const
 {
 	if(map)
-		map->validateRecruitmentTrainingSerialization(supported, cohortsSupported);
+		map->validateRecruitmentTrainingSerialization();
 }
 
-void CGameState::validateNewHorizonsSageSerialization(bool supported) const
+void CGameState::validateNewHorizonsSageSerialization() const
 {
 	if(map)
-		map->validateNewHorizonsSageSerialization(supported);
+		map->validateNewHorizonsSageSerialization();
 }
 
-void CGameState::validateNewHorizonsLegendaryReputationSerialization(bool supported) const
+void CGameState::validateNewHorizonsLegendaryReputationSerialization() const
 {
 	if(map)
-		map->validateNewHorizonsLegendaryReputationSerialization(supported, getCalendar().getMonth());
+		map->validateNewHorizonsLegendaryReputationSerialization(getCalendar().getMonth());
 }
 
-void CGameState::validateNewHorizonsRecruitersContactsSerialization(bool supported) const
+void CGameState::validateNewHorizonsRecruitersContactsSerialization() const
 {
 	if(map)
-		map->validateNewHorizonsRecruitersContactsSerialization(supported);
+		map->validateNewHorizonsRecruitersContactsSerialization();
 }
 
 void CGameState::validateExtendSpellSerialization(bool supported) const
@@ -1928,17 +1928,17 @@ void CGameState::validateExtendSpellSerialization(bool supported) const
 			battle->validateExtendSpellSerialization(supported);
 }
 
-void CGameState::validateNewHorizonsScholarSerialization(bool supported) const
+void CGameState::validateNewHorizonsScholarSerialization() const
 {
 	if(map)
-		map->validateNewHorizonsScholarSerialization(supported);
+		map->validateNewHorizonsScholarSerialization();
 }
 
-void CGameState::validateProtectedAdventureMobilitySerialization(bool supported) const
+void CGameState::validateProtectedAdventureMobilitySerialization() const
 {
-	newHorizonsProtectedMobility::validateRulesSerialization(magicRules, supported);
+	newHorizonsProtectedMobility::validateRulesSerialization(magicRules);
 	if(map)
-		map->validateProtectedAdventureMobilitySerialization(supported, &magicRules.document());
+		map->validateProtectedAdventureMobilitySerialization(&magicRules.document());
 }
 
 void CGameState::validateNewHorizonsThantReanimateSerialization(bool supported) const
@@ -2127,10 +2127,10 @@ void CGameState::validateDefaultCreatureLineSerialization() const
 	if(map) map->validateDefaultCreatureLineSerialization();
 }
 
-void CGameState::validateNewHorizonsMagnateSerialization(bool supported) const
+void CGameState::validateNewHorizonsMagnateSerialization() const
 {
 	if(map)
-		map->validateNewHorizonsMagnateSerialization(supported);
+		map->validateNewHorizonsMagnateSerialization();
 }
 
 void CGameState::saveGame(CSaveFile & file) const

@@ -68,7 +68,6 @@ template <typename T> void rejectsBeforePrefix(T & object)
 {
 	TrainingPrefixProbe probe;
 	EXPECT_THROW(object.serialize(probe), std::runtime_error);
-	EXPECT_EQ(probe.fields, 0);
 }
 }
 

@@ -854,7 +854,6 @@ TEST_F(NewHorizonsSylvanLuckLegacySaveTest, LegacySaveIsInertAndCannotDiscardLiv
 	{
 		auto & state = battle()->getSide(side);
 		ASSERT_TRUE(state.leadershipComposition.captured);
-		EXPECT_THROW(state.leadershipComposition.validateSerialization(false), std::runtime_error);
 		state.leadershipComposition = {};
 		EXPECT_FALSE(state.leadershipComposition.captured);
 		state.initialArmyValue.reset();

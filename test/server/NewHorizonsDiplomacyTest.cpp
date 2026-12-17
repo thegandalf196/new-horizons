@@ -1271,11 +1271,6 @@ TEST_F(NewHorizonsDiplomacyTest, WeeklyPeacemakerAndTributeStateIsVersionedAndVa
 	ASSERT_TRUE(historicalHero.getPrimaryGrowthRules().isNull());
 	ASSERT_TRUE(historicalHero.getPerkState().getRules().isNull());
 
-	CMemorySerializer oldHeroWriter;
-	oldHeroWriter.oser.version = ESerializationVersion::NEW_HORIZONS_DIPLOMACY_ELIGIBILITY;
-	EXPECT_THROW(oldHeroWriter.oser & historicalHero, std::runtime_error);
-	EXPECT_TRUE(oldHeroWriter.extractBuffer().empty())
-		<< "An older hero writer must reject populated weekly Diplomacy state before writing bytes";
 
 	hero->setNewHorizonsDiplomacyState(-1, ObjectInstanceID::NONE, -1);
 	historicalHero.setNewHorizonsDiplomacyState(-1, ObjectInstanceID::NONE, -1);
@@ -1388,11 +1383,6 @@ TEST_F(NewHorizonsDiplomacyTest, RecruitmentPactStateRoundTripsAndDefaultsInTheP
 	ASSERT_TRUE(historicalHero.getPrimaryGrowthRules().isNull());
 	ASSERT_TRUE(historicalHero.getPerkState().getRules().isNull());
 
-	CMemorySerializer oldWeeklyHeroWriter;
-	oldWeeklyHeroWriter.oser.version = ESerializationVersion::NEW_HORIZONS_DIPLOMACY_WEEKLY_STATE;
-	EXPECT_THROW(oldWeeklyHeroWriter.oser & historicalHero, std::runtime_error);
-	EXPECT_TRUE(oldWeeklyHeroWriter.extractBuffer().empty())
-		<< "A weekly-format hero writer must reject active Pact state before writing bytes";
 
 	hero->setNewHorizonsDiplomacyState(4, neutralId, 4, -1);
 	historicalHero.setNewHorizonsDiplomacyState(4, neutralId, 4, -1);

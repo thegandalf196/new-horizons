@@ -242,7 +242,7 @@ void CMapSaverJson::writeHeader()
 	header["versionMajor"].Float() = magicOverride ? VERSION_MAJOR_WITH_MAGIC_OVERRIDE : VERSION_MAJOR_WITHOUT_MAGIC_OVERRIDE;
 	if(!map->getProtectedAdventureMobilityTiles().empty())
 	{
-		map->validateProtectedAdventureMobilitySerialization(true);
+		map->validateProtectedAdventureMobilitySerialization();
 		header["versionMajor"].Float() = VERSION_MAJOR_WITH_PROTECTED_MOBILITY;
 		header["protectedAdventureMobilityTiles"] = newHorizonsProtectedMobility::writeTiles(map->getProtectedAdventureMobilityTiles());
 	}

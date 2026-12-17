@@ -690,8 +690,8 @@ void GameStatePackVisitor::visitSetNewHorizonsSageGuildVisit(SetNewHorizonsSageG
 	if(!pack.hasValidState() || !hero || !town || hero->getVisitedTown() != town
 		|| !newHorizonsSage::firstGuildVisit(*hero, *town))
 		throw std::runtime_error("Invalid or stale New Horizons Sage Guild visit");
-	hero->validateNewHorizonsSageSerialization(true);
-	town->validateNewHorizonsSageSerialization(true);
+	hero->validateNewHorizonsSageSerialization();
+	town->validateNewHorizonsSageSerialization();
 	const auto expected = newHorizonsSage::wisdomReveal(*hero, *town).value_or(SpellID::NONE);
 	if(pack.revealedSpell != expected)
 		throw std::runtime_error("Invalid New Horizons Sage Guild reveal selection");

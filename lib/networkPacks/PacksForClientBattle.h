@@ -84,7 +84,7 @@ struct DLL_LINKAGE BattleStart : public CPackForClient
 				h.hasFeature(Handler::Version::NEW_HORIZONS_WATER_WALK_DAY_END),
 				h.hasFeature(Handler::Version::NEW_HORIZONS_FLY_DAY_END));
 		if(h.saving && info)
-			info->validateProtectedAdventureMobilitySerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_PROTECTED_ADVENTURE_BARRIERS));
+			info->validateProtectedAdventureMobilitySerialization();
 		if(h.saving && trainingReplay && (!info || info->trainingEntrySnapshot.empty()
 			|| !trainingEntry.empty() || !h.hasFeature(Handler::Version::NEW_HORIZONS_RECRUITMENT_TRAINING)))
 			throw std::runtime_error("Invalid training replay snapshot");

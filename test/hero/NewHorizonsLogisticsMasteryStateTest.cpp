@@ -91,9 +91,6 @@ TEST(NewHorizonsLogisticsMasteryState, OldArtilleryBinaryLoadsWithoutInventingLo
 	EXPECT_FALSE(masteryOptions(loaded.rules, SecondarySkill::LOGISTICS));
 	MasteryState logistics;
 	logistics.rules = logisticsMasteryRules();
-	CMemorySerializer downgrade;
-	downgrade.oser.version = ESerializationVersion::NEW_HORIZONS_CREATURE_CATEGORIES;
-	EXPECT_THROW(downgrade.oser & logistics, std::runtime_error);
 	CMemorySerializer oldReader;
 	oldReader.oser & logistics;
 	oldReader.iser.version = ESerializationVersion::NEW_HORIZONS_CREATURE_CATEGORIES;

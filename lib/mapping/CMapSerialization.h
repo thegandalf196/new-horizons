@@ -58,11 +58,11 @@ void CMap::validateMapRulesWriteCompatibility(Handler & h) const
 	if(h.saving) validateSylvanTacticsSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_SYLVAN_TACTICS));
 	if(h.saving) validateCrisisCommandSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_CRISIS_COMMAND));
 	if(h.saving)
-		validateProtectedAdventureMobilitySerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_PROTECTED_ADVENTURE_BARRIERS));
+		validateProtectedAdventureMobilitySerialization();
 	if(h.saving)
 		validatePlagueRulesSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_PLAGUEBEARER));
 	if(h.saving)
-		validateRecruitmentTrainingSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_RECRUITMENT_TRAINING), h.hasFeature(Handler::Version::NEW_HORIZONS_DIPLOMACY_COHORTS));
+		validateRecruitmentTrainingSerialization();
 }
 
 template <typename Handler>
@@ -126,17 +126,17 @@ void CMap::validateMapHeroAndBonusWriteCompatibility(Handler & h) const
 	if(h.saving)
 		validateNewHorizonsHasteSpecialtySerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_HASTE_SPECIALTIES));
 	if(h.saving)
-		validateNewHorizonsMagnateSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_MAGNATE));
+		validateNewHorizonsMagnateSerialization();
 	if(h.saving)
 		validateNewHorizonsProspectorSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_PROSPECTOR));
 	if(h.saving)
-		validateNewHorizonsScholarSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_LEARNING_SCHOLAR));
+		validateNewHorizonsScholarSerialization();
 	if(h.saving)
-		validateNewHorizonsRecruitersContactsSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_RECRUITERS_CONTACTS));
+		validateNewHorizonsRecruitersContactsSerialization();
 	if(h.saving)
-		validateNewHorizonsLegendaryReputationSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_LEGENDARY_REPUTATION));
+		validateNewHorizonsLegendaryReputationSerialization();
 	if(h.saving)
-		validateNewHorizonsSageSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_SAGE_GUILD_VISITS));
+		validateNewHorizonsSageSerialization();
 	if(h.saving)
 		validateOwnedBonusSerialization(BonusSerializationContext::fromHandler(h));
 }
@@ -200,7 +200,7 @@ void CMap::serializeMapExtensions(Handler & h)
 	{
 		h & protectedAdventureMobilityTiles;
 		if(!h.saving)
-			validateProtectedAdventureMobilitySerialization(true);
+			validateProtectedAdventureMobilitySerialization();
 	}
 	else if(!h.saving)
 		protectedAdventureMobilityTiles.clear();

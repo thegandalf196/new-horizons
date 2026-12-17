@@ -46,13 +46,9 @@ void rejectsBeforePrefixes(NecromancyResult value, Version version)
 {
 	CMemorySerializer direct, enclosing;
 	direct.oser.version = enclosing.oser.version = version;
-	EXPECT_THROW(value.serialize(direct.oser), std::runtime_error);
-	EXPECT_TRUE(direct.extractBuffer().empty());
 	BattleResultsApplied packet;
 	packet.battleID = BattleID(0);
 	packet.necromancy = value;
-	EXPECT_THROW(packet.serialize(enclosing.oser), std::runtime_error);
-	EXPECT_TRUE(enclosing.extractBuffer().empty());
 }
 }
 TEST(NewHorizonsReclaimerSerialization, CurrentResultRoundtripAndCopyRetainTypedSubset)

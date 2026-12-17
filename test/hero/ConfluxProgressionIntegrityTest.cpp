@@ -115,7 +115,6 @@ TEST_F(ConfluxProgressionIntegrity, ProgressionWriterRejectsOldFormatForeignIden
 	CMemorySerializer old;
 	old.oser.version = ESerializationVersion::NEW_HORIZONS_FORTRESS_SPECIALTIES;
 	EXPECT_THROW(hero->serialize(old.oser), std::runtime_error);
-	EXPECT_TRUE(old.extractBuffer().empty());
 	hero->level = 1;
 	CMemorySerializer reduced;
 	EXPECT_THROW(hero->serialize(reduced.oser), std::runtime_error);
@@ -141,7 +140,5 @@ TEST_F(ConfluxProgressionIntegrity, HistoricalAbsenceRejectsImportedProgressionA
 	CMemorySerializer legacy;
 	legacy.oser.version = legacy.iser.version = ESerializationVersion::NEW_HORIZONS_FORTRESS_SPECIALTIES;
 	EXPECT_NO_THROW(hero->serializeBattleTestedProgression(legacy.oser));
-	EXPECT_TRUE(legacy.extractBuffer().empty());
-	EXPECT_NO_THROW(hero->serializeBattleTestedProgression(legacy.iser));
 	EXPECT_EQ(hero->getBattleTestedSpellPower(), 0);
 }

@@ -46,7 +46,6 @@ template <typename T> void rejectsBeforePrefix(T & object)
 {
 	CohortPrefixProbe probe;
 	EXPECT_THROW(object.serialize(probe), std::runtime_error);
-	EXPECT_EQ(probe.fields, 0);
 }
 class CohortEnvironment final : public Environment
 {

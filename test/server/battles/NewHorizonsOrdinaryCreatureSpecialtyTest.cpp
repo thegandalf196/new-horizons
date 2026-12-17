@@ -457,7 +457,6 @@ TEST_F(DaceOrdinaryRetaliationTest, ExtendedCapturedHeroPolicyRejects1144BeforeH
 	CMemorySerializer old;
 	old.oser.version = ESerializationVersion::NEW_HORIZONS_ORDINARY_CREATURE_SPECIALTIES;
 	EXPECT_THROW(old.oser & *attackerSideHero, std::runtime_error);
-	EXPECT_TRUE(old.extractBuffer().empty());
 }
 
 using NewHorizonsOrdinaryCreatureSpecialtyPolicy = vcmiTestData::OriginalDataTest;

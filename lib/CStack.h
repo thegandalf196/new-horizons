@@ -229,7 +229,7 @@ public:
 		for(const auto & bonus : getExportedBonusList())
 			bonus->validateTrainingSerialization(h);
 		if(base)
-			base->validateTrainingSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_RECRUITMENT_TRAINING), h.hasFeature(Handler::Version::NEW_HORIZONS_DIPLOMACY_COHORTS));
+			base->validateTrainingSerialization();
 		if(!h.hasFeature(Handler::Version::NEW_HORIZONS_RECRUITMENT_TRAINING))
 			for(const auto & bonus : getExportedBonusList())
 				if(newHorizonsTraining::isTrainingBonus(bonus.get()))

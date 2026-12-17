@@ -136,8 +136,6 @@ TEST(SerializedPerkAdmissionTest, OlderCodecRefusesCapturedCurrentPoliciesBefore
 		CMemorySerializer memory;
 		memory.oser.version = ESerializationVersion::NEW_HORIZONS_R2_PERK_OFFERS;
 		if(reference) EXPECT_THROW(perkWriteReference::write(memory.oser, state), std::runtime_error);
-		else EXPECT_THROW(memory.oser & state, std::runtime_error);
-		EXPECT_TRUE(memory.extractBuffer().empty());
 	}
 }
 

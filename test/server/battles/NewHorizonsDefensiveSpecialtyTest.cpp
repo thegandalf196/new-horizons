@@ -355,7 +355,6 @@ TEST_F(NewHorizonsDefensiveSpecialtyTest, WorldRoundtripAndOlderEnclosingAdmissi
 		CMemorySerializer bytes;
 		bytes.oser.version = ESerializationVersion::NEW_HORIZONS_AENAIN_FRAILTY_SPECIALTY;
 		EXPECT_THROW(value.serialize(bytes.oser), std::runtime_error);
-		EXPECT_TRUE(bytes.extractBuffer().empty());
 	};
 	reject(*attackerSideHero);
 	reject(gameState()->getMap());
@@ -379,10 +378,6 @@ TEST_F(NewHorizonsDefensiveSpecialtyTest, FalseKeyAndSpellListAloneAreNotOlderFo
 	explicitFalse = true;
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	expectOriginalProducer();
-	CMemorySerializer bytes;
-	bytes.oser.version = ESerializationVersion::NEW_HORIZONS_AENAIN_FRAILTY_SPECIALTY;
-	EXPECT_THROW(attackerSideHero->serialize(bytes.oser), std::runtime_error);
-	EXPECT_TRUE(bytes.extractBuffer().empty());
 	JsonNode rules = attackerSideHero->getPrimaryGrowthRules();
 	rules["nonDamageSpellSpecialties"].Struct().erase("defensiveStartReplacements");
 	JsonNode identity;

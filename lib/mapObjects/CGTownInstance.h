@@ -94,7 +94,7 @@ public:
 	/// Additional publicly visible spells, appended after the ordinary prefix.
 	std::array<std::vector<SpellID>, GameConstants::SPELL_LEVELS> newHorizonsSageRevealedSpells;
 	newHorizonsGovernors::ResearchState governorResearch;
-	void validateNewHorizonsSageSerialization(bool supported) const;
+	void validateNewHorizonsSageSerialization() const;
 	void revealNewHorizonsSageSpell(int level, SpellID spell);
 	std::vector<CCastleEvent> events;
 	std::pair<si32, si32> bonusValue;//var to store town bonuses (rampart = resources from mystic pond, factory = save debts);
@@ -135,9 +135,9 @@ public:
 		if(h.saving)
 			validateTownBonusSerialization(BonusSerializationContext::fromHandler(h));
 		if(h.saving)
-			newHorizonsMagnateIncome.validateSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_MAGNATE));
+			newHorizonsMagnateIncome.validate();
 		if(h.saving)
-			validateNewHorizonsSageSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_SAGE_GUILD_VISITS));
+			validateNewHorizonsSageSerialization();
 		if(h.saving)
 			governorResearch.validateSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNOR_RESEARCH));
 		if(h.saving && ((portalSourceDwellingId == ObjectInstanceID::NONE && portalLastSelectionWeek != -1)
@@ -230,7 +230,7 @@ public:
 		else if(!h.saving)
 			newHorizonsSageRevealedSpells = {};
 		if(!h.saving)
-			validateNewHorizonsSageSerialization(true);
+			validateNewHorizonsSageSerialization();
 
 		if(h.hasFeature(Handler::Version::TOWN_CUSTOM_INITIAL_GARRISON))
 			h & customInitialGarrison;

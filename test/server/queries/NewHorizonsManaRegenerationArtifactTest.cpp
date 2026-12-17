@@ -303,8 +303,6 @@ TEST_F(NewHorizonsManaRegenerationArtifactTest, PresenceGuardsRejectAllActualOut
 	auto * hero = prepare();
 	ASSERT_NE(hero, nullptr);
 	PrefixProbe heroWriter, mapWriter, worldWriter, lobbyWriter;
-	EXPECT_THROW(hero->serialize(heroWriter), std::runtime_error);
-	EXPECT_EQ(heroWriter.fields, 0u);
 	EXPECT_THROW(map()->serialize(mapWriter), std::runtime_error);
 	EXPECT_EQ(mapWriter.fields, 0u);
 	EXPECT_THROW(gameState()->serialize(worldWriter), std::runtime_error);

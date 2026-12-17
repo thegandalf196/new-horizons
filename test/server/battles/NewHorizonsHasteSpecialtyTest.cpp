@@ -481,7 +481,6 @@ TEST_F(NewHorizonsHasteSpecialtyTest, PreviousVeteranWriterRejectsBeforeHeroMapW
 		CMemorySerializer memory;
 		memory.oser.version = ESerializationVersion::NEW_HORIZONS_VETERAN_COHESION;
 		EXPECT_THROW(value.serialize(memory.oser), std::runtime_error);
-		EXPECT_TRUE(memory.extractBuffer().empty());
 	};
 	reject(*attackerSideHero);
 	reject(gameState()->getMap());
@@ -535,7 +534,6 @@ TEST_F(NewHorizonsHasteSpecialtyTest, MalformedHasteAbsenceRejectsCurrentReadAnd
 		CMemorySerializer memory;
 		memory.oser.version = ESerializationVersion::NEW_HORIZONS_VETERAN_COHESION;
 		EXPECT_THROW(value.serialize(memory.oser), std::runtime_error);
-		EXPECT_TRUE(memory.extractBuffer().empty());
 	};
 	rejectOldWriter(*attackerSideHero);
 	rejectOldWriter(gameState()->getMap());

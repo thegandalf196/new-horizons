@@ -21,19 +21,19 @@ void FlightReceipt::validate() const
 		|| (source != EPathfindingLayer::AIR && destination != EPathfindingLayer::AIR))
 		throw std::runtime_error("Invalid protected adventure flight receipt");
 }
-void validateRulesSerialization(const JsonNode & rules, bool supported)
+void validateRulesSerialization(const JsonNode & rules)
 {
 	if(!rules.isStruct() || !rules.Struct().contains("protectedAdventureBarriers"))
 		return;
-	if(!supported || !rules["protectedAdventureBarriers"].isBool()
+	if(!rules["protectedAdventureBarriers"].isBool()
 		|| !rules["rulesetVersion"].isNumber()
 		|| rules["rulesetVersion"].Float() != newHorizonsMagic::CURRENT_RULESET_VERSION)
-		throw std::runtime_error("Unsupported or invalid protected adventure barrier rules");
+		throw std::runtime_error("Invalid protected adventure barrier rules");
 }
 
 bool enabled(const JsonNode & rules)
 {
-	validateRulesSerialization(rules, true);
+	validateRulesSerialization(rules);
 	return rules.isStruct() && rules.Struct().contains("protectedAdventureBarriers")
 		&& rules["protectedAdventureBarriers"].Bool();
 }

@@ -1022,28 +1022,28 @@ void LobbyStartGame::validatePlagueRulesSerialization(bool supported) const
 		initializedGameState->validatePlagueRulesSerialization(supported);
 }
 
-void LobbyStartGame::validateRecruitmentTrainingSerialization(bool supported, bool cohortsSupported) const
+void LobbyStartGame::validateRecruitmentTrainingSerialization() const
 {
 	if(initializedGameState)
-		initializedGameState->validateRecruitmentTrainingSerialization(supported, cohortsSupported);
+		initializedGameState->validateRecruitmentTrainingSerialization();
 }
 
-void LobbyStartGame::validateNewHorizonsSageSerialization(bool supported) const
+void LobbyStartGame::validateNewHorizonsSageSerialization() const
 {
 	if(initializedGameState)
-		initializedGameState->validateNewHorizonsSageSerialization(supported);
+		initializedGameState->validateNewHorizonsSageSerialization();
 }
 
-void LobbyStartGame::validateNewHorizonsLegendaryReputationSerialization(bool supported) const
+void LobbyStartGame::validateNewHorizonsLegendaryReputationSerialization() const
 {
 	if(initializedGameState)
-		initializedGameState->validateNewHorizonsLegendaryReputationSerialization(supported);
+		initializedGameState->validateNewHorizonsLegendaryReputationSerialization();
 }
 
-void LobbyStartGame::validateNewHorizonsRecruitersContactsSerialization(bool supported) const
+void LobbyStartGame::validateNewHorizonsRecruitersContactsSerialization() const
 {
 	if(initializedGameState)
-		initializedGameState->validateNewHorizonsRecruitersContactsSerialization(supported);
+		initializedGameState->validateNewHorizonsRecruitersContactsSerialization();
 }
 
 void LobbyStartGame::validateExtendSpellSerialization(bool supported) const
@@ -1052,16 +1052,16 @@ void LobbyStartGame::validateExtendSpellSerialization(bool supported) const
 		initializedGameState->validateExtendSpellSerialization(supported);
 }
 
-void LobbyStartGame::validateNewHorizonsScholarSerialization(bool supported) const
+void LobbyStartGame::validateNewHorizonsScholarSerialization() const
 {
 	if(initializedGameState)
-		initializedGameState->validateNewHorizonsScholarSerialization(supported);
+		initializedGameState->validateNewHorizonsScholarSerialization();
 }
 
-void LobbyStartGame::validateProtectedAdventureMobilitySerialization(bool supported) const
+void LobbyStartGame::validateProtectedAdventureMobilitySerialization() const
 {
 	if(initializedGameState)
-		initializedGameState->validateProtectedAdventureMobilitySerialization(supported);
+		initializedGameState->validateProtectedAdventureMobilitySerialization();
 }
 
 void LobbyStartGame::validateNewHorizonsThantReanimateSerialization(bool supported) const
@@ -1216,10 +1216,10 @@ void LobbyStartGame::validateDefaultCreatureLineSerialization() const
 	if(initializedGameState) initializedGameState->validateDefaultCreatureLineSerialization();
 }
 
-void LobbyStartGame::validateNewHorizonsMagnateSerialization(bool supported) const
+void LobbyStartGame::validateNewHorizonsMagnateSerialization() const
 {
 	if(initializedGameState)
-		initializedGameState->validateNewHorizonsMagnateSerialization(supported);
+		initializedGameState->validateNewHorizonsMagnateSerialization();
 }
 
 void LobbyStartGame::visitTyped(ICPackVisitor & visitor)

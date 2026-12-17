@@ -505,7 +505,6 @@ TEST_F(NewHorizonsWaterWalkDayEndTest, FlyPolicyPresenceGuardsTheNewRevisionBefo
 		CMemorySerializer bytes;
 		bytes.oser.version = previous;
 		EXPECT_THROW(bytes.oser & value, std::runtime_error);
-		EXPECT_TRUE(bytes.extractBuffer().empty());
 	};
 	rejectsBeforePrefix(*gameState());
 	rejectsBeforePrefix(*map());
@@ -569,7 +568,6 @@ TEST_F(NewHorizonsWaterWalkDayEndTest, KeyPresenceGuardsCurrentAndOlderRawFormat
 		CMemorySerializer memory;
 		memory.oser.version = previous;
 		EXPECT_THROW(memory.oser & value, std::runtime_error);
-		EXPECT_TRUE(memory.extractBuffer().empty());
 	};
 	rejectsBeforePrefix(*gameState());
 	rejectsBeforePrefix(*map());

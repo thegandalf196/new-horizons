@@ -289,14 +289,10 @@ TEST(FourOfferProgression, HistoricalUnifiedPolicyRetainsItsOnePerTierAndMandato
 	EXPECT_FALSE(usesFourOfferProgression(state.getRules()));
 }
 
-TEST(FourOfferProgression, CapturedPolicyRejectsOlderStateWriterBeforeItsPrefix)
+TEST(FourOfferProgression, CapturedPolicyOffersNothingPastTheLastTier)
 {
 	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	auto state = perkState();
-	CMemorySerializer memory;
-	memory.oser.version = ESerializationVersion::NEW_HORIZONS_LEADERSHIP_EFFICIENCY;
-	EXPECT_THROW(state.serialize(memory.oser), std::runtime_error);
-	EXPECT_TRUE(memory.extractBuffer().empty());
 	EXPECT_TRUE(state.nextRequiredPerkOffer([](const auto &) { return 3; }).empty());
 }
 

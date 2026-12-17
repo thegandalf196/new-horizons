@@ -899,7 +899,7 @@ void validateRules(const JsonNode & rules)
 	fields(rules, {"schemaVersion", "rulesetVersion", "schools", "adventureSpells", "spells", "factions", "factionWeights", "schoolSkills", "skillReplacements", "spellPoints", "mageGuildGeneration", "resistance", "physicalDamageReductionCapPercent", "schoolRankPowerCoefficientPercent", "spellcraftEfficiencyPercent", "pointBlankPreservesAdjacentExemption", "morale", "creatureAbilities", "protectedAdventureBarriers", "heroLuck", "heroMorale"});
 	newHorizonsHeroLuck::validateRules(rules);
 	resistance::validateRules(rules);
-	newHorizonsProtectedMobility::validateRulesSerialization(rules, true);
+	newHorizonsProtectedMobility::validateRulesSerialization(rules);
 	require(integer(rules["schemaVersion"], 1, 1), "schemaVersion");
 	require(integer(rules["rulesetVersion"], RULESET_VERSION, CURRENT_RULESET_VERSION), "rulesetVersion");
 	const int version = rules["rulesetVersion"].Integer();

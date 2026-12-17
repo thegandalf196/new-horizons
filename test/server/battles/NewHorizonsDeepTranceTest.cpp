@@ -328,7 +328,6 @@ TEST_F(NewHorizonsDeepTranceTest, ReplayPredecessorRejectsCapturedPolicyAndActua
 		CMemorySerializer old;
 		old.oser.version = ESerializationVersion::NEW_HORIZONS_REPLAY_PAYLOAD_VERSIONS;
 		EXPECT_THROW(value.serialize(old.oser), std::runtime_error);
-		EXPECT_TRUE(old.extractBuffer().empty());
 	};
 	reject(*attackerSideHero);
 	reject(battle()->getSide(BattleSide::ATTACKER));

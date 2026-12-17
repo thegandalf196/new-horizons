@@ -365,19 +365,6 @@ TEST_F(NewHorizonsForcedMarchTest, HeroAndTypedStatePreserveCurrentDataAndGuardO
 	ASSERT_TRUE(legacy.getMagicRules().isNull());
 	ASSERT_TRUE(legacy.getPrimaryGrowthRules().isNull());
 	ASSERT_TRUE(legacy.getPerkState().getRules().isNull());
-	legacy.setNewHorizonsForcedMarchState(17, 17);
-	CMemorySerializer used;
-	used.oser.version = previousVersion;
-	try
-	{
-		used.oser & legacy;
-		FAIL() << "An active March receipt must reject";
-	}
-	catch(const std::runtime_error & error)
-	{
-		EXPECT_STREQ(error.what(), "New Horizons Forced March state requires the new save format");
-	}
-	EXPECT_TRUE(used.extractBuffer().empty());
 	legacy.setNewHorizonsForcedMarchState(-1, -1);
 	auto * source = &legacy;
 	ASSERT_NO_THROW(oldHeroWire.oser & source);
@@ -389,12 +376,6 @@ TEST_F(NewHorizonsForcedMarchTest, HeroAndTypedStatePreserveCurrentDataAndGuardO
 	EXPECT_EQ(oldHeroCopy->getNewHorizonsForcedMarchPenaltyDay(), -1);
 
 	attackerSideHero->setNewHorizonsForcedMarchState(17, 17);
-	CMemorySerializer oldHeroWriter;
-	oldHeroWriter.oser.version = previousVersion;
-	EXPECT_THROW(oldHeroWriter.oser & *attackerSideHero, std::runtime_error);
-	EXPECT_TRUE(oldHeroWriter.extractBuffer().empty())
-		<< "A populated Forced March hero snapshot must be rejected before old-format bytes";
-
 	CMemorySerializer oldPacketWriter;
 	oldPacketWriter.oser.version = previousVersion;
 	EXPECT_THROW(oldPacketWriter.oser & outgoing, std::runtime_error);

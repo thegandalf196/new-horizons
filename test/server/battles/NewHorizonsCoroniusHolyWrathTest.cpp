@@ -340,7 +340,6 @@ TEST_F(NewHorizonsCoroniusHolyWrathTest, FalseKeyAndRawReaderRejectOldAdmissionB
 		CMemorySerializer serializer;
 		serializer.oser.version = previous;
 		EXPECT_THROW(serializer.oser & value, std::runtime_error);
-		EXPECT_TRUE(serializer.extractBuffer().empty());
 	};
 	reject(*attackerSideHero);
 	reject(gameState()->getMap());

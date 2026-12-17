@@ -9,7 +9,6 @@
 #include "NewHorizonsPerkTypes.h"
 #include "../../nativeRules/PreparedPilotRules.h"
 #include "../../nativeRules/CapturedRuleRef.h"
-#include "../../nativeRules/CapturedRuleTargets.h"
 #include "CompiledPerkCatalogue.h"
 #include "../../battle/NewHorizonsCommandResources.h"
 #include "NewHorizonsCommandAdmission.h"
@@ -47,7 +46,6 @@ private:
 	std::vector<PerkSelection> selected;
 	std::vector<uint64_t> acquiredPerks;
 	void rebuildProjection();
-	void validateSerializationTarget(const std::function<bool(ESerializationVersion)> & supported) const;
 	std::vector<uint64_t> projectSelections(const std::vector<PerkSelection> & selections) const;
 
 public:
@@ -115,70 +113,26 @@ public:
 
 	template<typename Handler> void serialize(Handler & h, std::shared_ptr<const nativeRules::PreparedPilotPerks> * prepared = nullptr)
 	{
-		const JsonNode & rules = getRules();
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_SHARED_CAPTURED_RULES))
+		nativeRules::CapturedRuleRef<nativeRules::CapturedRuleKind::Perks> component;
+		if(h.saving)
 		{
-			if(h.saving && !nativeRules::supportsCapturedRuleTargets(h))
-				validateSerializationTarget([&h](auto feature) { return h.hasFeature(feature); });
-			nativeRules::CapturedRuleRef<nativeRules::CapturedRuleKind::Perks> component;
-			if(h.saving)
-			{
-				validateSelections();
-				component.bind(nativeRules::CapturedRuleDocument::wrapPerks(capturedRules
-					? capturedRules : nativeRules::CapturedPerkRules::compile(JsonNode())));
-			}
-			h & component;
-			if(h.saving)
-				h & selected;
-			else
-			{
-				PerkState candidate;
-				candidate.bindCapturedRules(component.owner()->perks());
-				std::vector<PerkSelection> decoded;
-				h & decoded;
-				candidate.normalizeLegacyTierConflicts(candidate.getRules(), decoded);
-				candidate.replaceSelected(std::move(decoded));
-				if(!nativeRules::supportsCapturedRuleTargets(h))
-					candidate.validateSerializationTarget([&h](auto feature) { return h.hasFeature(feature); });
-				if(prepared) *prepared = candidate.prepareNativeRules();
-				*this = std::move(candidate);
-			}
-			return;
+			validateSelections();
+			component.bind(nativeRules::CapturedRuleDocument::wrapPerks(capturedRules
+				? capturedRules : nativeRules::CapturedPerkRules::compile(JsonNode())));
 		}
-		if(h.saving) validateSerializationTarget([&h](auto feature) { return h.hasFeature(feature); });
-		const JsonNode & capturedRules = rules;
-		JsonNode decodedRules;
-		if(h.saving) h & rules;
-		else h & decodedRules;
-		const auto & incomingRules = h.saving ? rules : decodedRules;
-		newHorizonsCommand::validateRulesSerialization(incomingRules, h.hasFeature(Handler::Version::NEW_HORIZONS_NATIVE_RULES_REDESIGN));
-		newHorizonsElementalAttunement::validatePolicySerialization(incomingRules, h.hasFeature(Handler::Version::NEW_HORIZONS_NATIVE_RULES_REDESIGN),
-			h.hasFeature(Handler::Version::NEW_HORIZONS_ELEMENTAL_TIDES));
-		validateSylvanTacticsSerialization(incomingRules, h.hasFeature(Handler::Version::NEW_HORIZONS_SYLVAN_TACTICS));
-		if(!h.saving)
-			newHorizonsNecromancy::validatePolicy(incomingRules);
-		if(!h.saving)
-			validateWeightedPerkSerialization(incomingRules,
-				h.hasFeature(Handler::Version::NEW_HORIZONS_WEIGHTED_PERKS_AND_DRUID_SPECIALTIES),
-				h.hasFeature(Handler::Version::NEW_HORIZONS_R2_PERK_OFFERS),
-				h.hasFeature(Handler::Version::NEW_HORIZONS_STRICT_PERK_PROGRESSION),
-				h.hasFeature(Handler::Version::NEW_HORIZONS_OPTIONAL_QUICK_STUDY),
-				h.hasFeature(Handler::Version::NEW_HORIZONS_PASSIVE_FACTION_SKILLS));
-		if(!h.saving)
-			validateCrisisCommandProfileSerialization(incomingRules, h.hasFeature(Handler::Version::NEW_HORIZONS_CRISIS_COMMAND));
+		h & component;
 		if(h.saving)
 			h & selected;
 		else
 		{
 			PerkState candidate;
-			h & candidate.selected;
-			candidate.migrateRetiredPerks(decodedRules);
-			candidate.normalizeLegacyTierConflicts(decodedRules, candidate.selected);
-			candidate.replaceRules(std::move(decodedRules));
-			const auto incomingPrepared = prepared ? candidate.prepareNativeRules() : nullptr;
-			if(!prepared) candidate.validate();
+			candidate.bindCapturedRules(component.owner()->perks());
+			std::vector<PerkSelection> decoded;
+			h & decoded;
+			candidate.normalizeLegacyTierConflicts(candidate.getRules(), decoded);
+			candidate.replaceSelected(std::move(decoded));
+			if(prepared) *prepared = candidate.prepareNativeRules();
 			*this = std::move(candidate);
-			if(prepared) *prepared = incomingPrepared;
 		}
 	}
 };

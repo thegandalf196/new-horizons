@@ -1551,30 +1551,6 @@ TEST_F(SpellPointCapacityTest, LegacyHeroSerializationDoesNotManufactureBuffer)
 	EXPECT_EQ(restored->getBufferSpellPoints(), 0);
 }
 
-TEST_F(SpellPointCapacityTest, LegacyHeroSerializationRejectsLossOfBuffer)
-{
-	auto legacyHero = std::make_unique<CGHeroInstance>(nullptr);
-	legacyHero->setHeroType(attackerSideHero->getHeroTypeID());
-	legacyHero->pushPrimSkill(PrimarySkill::KNOWLEDGE, 100);
-	ASSERT_TRUE(legacyHero->getMagicRules().isNull());
-	ASSERT_TRUE(legacyHero->getPerkState().getRules().isNull());
-	ASSERT_TRUE(legacyHero->getPrimaryGrowthRules().isNull());
-	legacyHero->initializeSpellPoints(30, 50);
-	CMemorySerializer memory;
-	memory.oser.version = ESerializationVersion::NEW_HORIZONS_RANDOM_ARTIFACT_POOL;
-	try
-	{
-		memory.oser & legacyHero;
-		FAIL() << "An older format must not discard Buffer Spell Points";
-	}
-	catch(const std::runtime_error & error)
-	{
-		EXPECT_STREQ(error.what(), "Cannot discard Buffer Spell Points in an older save format");
-	}
-	EXPECT_EQ(legacyHero->getNormalSpellPoints(), 30);
-	EXPECT_EQ(legacyHero->getBufferSpellPoints(), 50);
-}
-
 TEST_F(SpellPointCapacityTest, BufferGrantedDuringCombatPreservesNormalAndTemporaryProvenance)
 {
 	setKnowledge(attackerSideHero, 10);

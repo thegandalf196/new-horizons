@@ -78,11 +78,9 @@ set(lib_MAIN_SRCS
 	mapObjects/TownMachineCapabilities.cpp
 	battle/MechanicsPresence.cpp
 	battle/UnitMechanicsQueries.cpp
-	entities/hero/CapturedPerkSerialization.cpp
 	entities/hero/CompiledPerkCatalogue.cpp
 	entities/hero/NewHorizonsPerkProjection.cpp
 	gameState/CapturedGameRules.cpp
-	mapObjects/HeroCapturedRuleSerialization.cpp
 	mapObjects/HeroCapturedRules.cpp
 	mapping/CapturedMapRulesSerialization.cpp
 	nativeRules/CapturedPerkRules.cpp
@@ -1433,7 +1431,6 @@ set(lib_MAIN_HEADERS
 	nativeRules/CompiledMetamagicRules.h
 	nativeRules/CapturedRuleRef.h
 	nativeRules/CapturedRuleSet.h
-	nativeRules/CapturedRuleTargets.h
 	nativeRules/CapturedRuleWireContext.h
 	nativeRules/CompiledCapabilityRules.h
 	battle/NewHorizonsWarfare.h

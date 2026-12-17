@@ -68,9 +68,9 @@ public:
 	static void validateGovernorResearchOverrides(const JsonNode & input, bool supported);
 	void validateCombatScalarSerialization(bool finalLuckSupported, bool moraleSupported) const;
 	void validateLegacyTownDevelopmentSerialization() const;
-	void validateProtectedAdventureMobilitySerialization(bool supported) const
+	void validateProtectedAdventureMobilitySerialization() const
 	{
-		newHorizonsProtectedMobility::validateRulesSerialization(getAllOverrides()["magic"]["newHorizons"], supported);
+		newHorizonsProtectedMobility::validateRulesSerialization(getAllOverrides()["magic"]["newHorizons"]);
 	}
 	GameSettings();
 	~GameSettings();
@@ -274,8 +274,7 @@ private:
 		newHorizonsHeroes::validateNavigationStartSerialization(overrides["heroes"]["newHorizons"],
 			h.hasFeature(Handler::Version::NEW_HORIZONS_NAVIGATION_START_REPLACEMENTS));
 		newHorizonsHeroes::validateDefaultCreatureLineSerialization(overrides["heroes"]["newHorizons"]);
-		newHorizonsProtectedMobility::validateRulesSerialization(overrides["magic"]["newHorizons"],
-			h.hasFeature(Handler::Version::NEW_HORIZONS_PROTECTED_ADVENTURE_BARRIERS));
+		newHorizonsProtectedMobility::validateRulesSerialization(overrides["magic"]["newHorizons"]);
 		newHorizonsMagic::validateTravelDayEndSerialization(overrides["magic"]["newHorizons"],
 			h.hasFeature(Handler::Version::NEW_HORIZONS_WATER_WALK_DAY_END),
 			h.hasFeature(Handler::Version::NEW_HORIZONS_FLY_DAY_END));
@@ -355,8 +354,7 @@ private:
 			h.hasFeature(Handler::Version::NEW_HORIZONS_CRISIS_COMMAND));
 		newHorizonsHeroes::validateNavigationStartSerialization(overrides["heroes"]["newHorizons"],
 			h.hasFeature(Handler::Version::NEW_HORIZONS_NAVIGATION_START_REPLACEMENTS));
-		newHorizonsProtectedMobility::validateRulesSerialization(overrides["magic"]["newHorizons"],
-			h.hasFeature(Handler::Version::NEW_HORIZONS_PROTECTED_ADVENTURE_BARRIERS));
+		newHorizonsProtectedMobility::validateRulesSerialization(overrides["magic"]["newHorizons"]);
 		newHorizonsMagic::validateTravelDayEndSerialization(overrides["magic"]["newHorizons"],
 			h.hasFeature(Handler::Version::NEW_HORIZONS_WATER_WALK_DAY_END),
 			h.hasFeature(Handler::Version::NEW_HORIZONS_FLY_DAY_END));

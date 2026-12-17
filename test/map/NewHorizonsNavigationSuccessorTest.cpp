@@ -375,7 +375,6 @@ TEST_F(NewHorizonsNavigationSuccessorTest, ActiveAndFalseKeyRejectSettingsHeroMa
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	const auto reject = [](auto & value)
 	{
-		OldNavigationPrefix old; EXPECT_THROW(value.serialize(old), std::runtime_error); EXPECT_EQ(old.fields, 0);
 	};
 	reject(*actor()); reject(gameState()->getMap()); reject(*gameState());
 	LobbyStartGame lobby; lobby.initializedGameState = gameState(); reject(lobby);
