@@ -1,6 +1,7 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "EngagementChecks.h"
+#include "EngagementAfterHit.h"
 
 #include "../CBattleInfoCallback.h"
 #include "../CUnitState.h"
@@ -31,10 +32,11 @@ int volleyShots(const CBattleInfoCallback & battle, const Unit & shooter)
 
 namespace checks
 {
-std::string sharedUnsupported(const CBattleInfoCallback & battle, const Unit & attacker, const Unit & defender,
-	const BattleAttackInfo & opening)
+namespace
 {
-	using newHorizonsArmorer::DefiantDenialCause;
+/// The causes a hex cannot change.
+std::string pairUnsupported(const CBattleInfoCallback & battle, const Unit & attacker, const Unit & defender, bool ranged)
+{
 	if(!newHorizonsCombatSkills::isOrdinaryCreatureAttacker(&attacker))
 		return "not an ordinary creature attacker";
 	if(attacker.hasBonusOfType(BonusType::SPELL_BEFORE_ATTACK))
@@ -45,10 +47,35 @@ std::string sharedUnsupported(const CBattleInfoCallback & battle, const Unit & a
 	if(defender.defended() && newHorizonsCombatSkills::isOrdinaryCreatureAttacker(&defender))
 	{
 		const auto * hero = battle.battleGetOwnerHero(&defender);
-		if(newHorizonsBulwark::reflectionBasisPoints(newHorizonsBulwark::rank(hero), opening.shooting,
+		if(newHorizonsBulwark::reflectionBasisPoints(newHorizonsBulwark::rank(hero), ranged,
 			newHorizonsBulwark::hasThickHide(hero), newHorizonsBulwark::hasVengefulMire(hero)) > 0)
 			return "Bulwark reflection";
 	}
+	return {};
+}
+}
+
+cache::PairFacts pairFacts(const CBattleInfoCallback & battle, const Unit & attacker, const Unit & defender, bool ranged)
+{
+	return cache::pair(battle, attacker, defender, ranged, [&]
+	{
+		cache::PairFacts result;
+		result.unsupported = pairUnsupported(battle, attacker, defender, ranged);
+		if(result.unsupported.empty())
+		{
+			result.afterHit = afterHit::spells(battle, attacker, defender, ranged);
+			result.unsupported = afterHit::unsupported(battle, result.afterHit, attacker, defender);
+		}
+		return result;
+	});
+}
+
+std::string sharedUnsupported(const CBattleInfoCallback & battle, const BattleAttackInfo & opening,
+	const cache::PairFacts & facts)
+{
+	using newHorizonsArmorer::DefiantDenialCause;
+	if(!facts.unsupported.empty())
+		return facts.unsupported;
 	// Retaliation that a consuming or random call may still deny.
 	if(battle.battleCanUseDefiant(opening, DefiantDenialCause::INNATE_BLOCK)
 		|| battle.battleCanUseDefiant(opening, DefiantDenialCause::EXPERT_SHROUD))

@@ -20,9 +20,9 @@ namespace
 {
 /// Why the server might resolve this volley differently from its plain shots; empty when nothing does.
 std::string engagementRangedUnsupported(const CBattleInfoCallback & battle, const Unit & shooter,
-	const Unit & target, const BattleAttackInfo & opening)
+	const Unit & target, const BattleAttackInfo & opening, const cache::PairFacts & facts)
 {
-	if(const auto shared = checks::sharedUnsupported(battle, shooter, target, opening); !shared.empty())
+	if(const auto shared = checks::sharedUnsupported(battle, opening, facts); !shared.empty())
 		return shared;
 	if(shooter.hasBonusOfType(BonusType::SPELL_LIKE_ATTACK))
 		return "spell-like shot";
@@ -45,13 +45,10 @@ Engagement rangedEngagement(const CBattleInfoCallback & battle, const Unit & sho
 	Engagement result{shooter.unitId(), target.unitId(), {shooter.getPosition()}, {}, {}};
 	const Blow opening{.actor = shooter.unitId(), .victim = target.unitId(), .ranged = true};
 	const auto openingInfo = blowInfo(opening, shooter, target);
-	result.unsupported = engagementRangedUnsupported(battle, shooter, target, openingInfo);
-	if(result.supported())
-	{
-		result.afterHit = afterHit::spells(battle, shooter, target, true);
-		result.afterHitRanged = true;
-		result.unsupported = afterHit::unsupported(battle, result, shooter, target);
-	}
+	const auto facts = checks::pairFacts(battle, shooter, target, true);
+	result.unsupported = engagementRangedUnsupported(battle, shooter, target, openingInfo, facts);
+	result.afterHit = facts.afterHit;
+	result.afterHitRanged = true;
 
 	// The server's conditions in doShootActionCore, performOrdinaryRangedRetaliation and the
 	// Counterfire reaction of makeAttack, read without consuming anything.

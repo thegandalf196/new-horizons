@@ -13,6 +13,7 @@
 #include "../NewHorizonsCoordinatedMarks.h"
 #include "../NewHorizonsFrozen.h"
 #include "../CObstacleInstance.h"
+#include "../../bonuses/BonusParameters.h"
 #include "../../mapObjects/CGHeroInstance.h"
 
 VCMI_LIB_NAMESPACE_BEGIN
@@ -46,9 +47,9 @@ std::string engagementMoveUnsupported(const CBattleInfoCallback & battle, const 
 
 /// Why the server might strike this melee attack differently from its plain blows; empty when nothing does.
 std::string engagementMeleeUnsupported(const CBattleInfoCallback & battle, const Unit & attacker,
-	const Unit & defender, const BattleAttackInfo & opening)
+	const Unit & defender, const BattleAttackInfo & opening, const cache::PairFacts & facts)
 {
-	if(const auto shared = checks::sharedUnsupported(battle, attacker, defender, opening); !shared.empty())
+	if(const auto shared = checks::sharedUnsupported(battle, opening, facts); !shared.empty())
 		return shared;
 	if(battle.battleHasPendingDreadCavalry(&attacker) || battle.battleGetDreadCavalryDamagePercent(&attacker) != 100)
 		return "Dread Cavalry";
@@ -79,13 +80,10 @@ Engagement meleeEngagement(const CBattleInfoCallback & battle, const Unit & atta
 	const Blow opening{.actor = attacker.unitId(), .victim = defender.unitId(), .actorPos = leg.from,
 		.travel = leg.distance, .voluntaryFlight = leg.voluntaryFlight};
 	const auto openingInfo = blowInfo(opening, attacker, defender);
-	result.unsupported = engagementMeleeUnsupported(battle, attacker, defender, openingInfo);
-	if(result.supported())
-	{
-		result.afterHit = afterHit::spells(battle, attacker, defender, false);
-		result.afterHitRanged = false;
-		result.unsupported = afterHit::unsupported(battle, result, attacker, defender);
-	}
+	const auto facts = checks::pairFacts(battle, attacker, defender, false);
+	result.unsupported = engagementMeleeUnsupported(battle, attacker, defender, openingInfo, facts);
+	result.afterHit = facts.afterHit;
+	result.afterHitRanged = false;
 
 	// The server's conditions in doAttackAction, read without consuming anything.
 	const auto from = leg.from.isValid() ? leg.from : attacker.getPosition();

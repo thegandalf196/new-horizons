@@ -13,7 +13,9 @@ namespace battle::engagement
 class WalkedUnit
 {
 public:
-	explicit WalkedUnit(const Unit & live);
+	/// `endable`: whether the live unit holds an effect a blow can end (holdsEndable).
+	WalkedUnit(const Unit & live, bool endable);
+	static bool holdsEndable(const Unit & unit);
 	~WalkedUnit();
 	WalkedUnit(const WalkedUnit &) = delete;
 	WalkedUnit & operator=(const WalkedUnit &) = delete;

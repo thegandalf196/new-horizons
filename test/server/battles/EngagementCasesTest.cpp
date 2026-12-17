@@ -9,6 +9,7 @@
 #include "../../../lib/battle/NewHorizonsFrozen.h"
 #include "../../../lib/battle/NewHorizonsOffense.h"
 #include "../../../lib/battle/engagement/EngagementAfterHit.h"
+#include "../../../lib/battle/engagement/EngagementCache.h"
 #include "../../../lib/spells/CSpell.h"
 
 /// Attacks the description must either follow exactly or report, with the reason, as not described.
@@ -515,4 +516,21 @@ TEST_F(EngagementCasesTest, AttacksBeyondTheSpannedChancesOrUnfollowableSpellsAr
 	const auto dispel = battle::engagement::meleeEngagement(*battle(), *fly, *buffed, {fly->getPosition()});
 	EXPECT_EQ(dispel.unsupported, "spell after attack: core:dispelHelpful");
 	remove(fly, buffed);
+}
+
+TEST_F(EngagementCasesTest, ADescriptionScopeReadsAChangedUnitAgain)
+{
+	startGame();
+	startBattle();
+	beginCombat();
+	const battle::engagement::DescriptionScope scope;
+	auto [attacker, defender] = deploy(Striker::SINGLE, Target::PLAIN, 10, 10);
+	const auto describe = [&]
+	{
+		return battle::engagement::meleeEngagement(*battle(), *attacker, *defender, {attacker->getPosition()});
+	};
+	EXPECT_TRUE(describe().afterHit[0].empty());
+	grant(attacker, BonusType::SPELL_AFTER_ATTACK, 50, BonusSubtypeID(SpellID(SpellID::BLIND)));
+	EXPECT_EQ(describe().afterHit[0].size(), 1u) << "the attacker gained a chance since the first description";
+	remove(attacker, defender);
 }

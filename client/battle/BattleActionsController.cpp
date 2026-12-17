@@ -49,7 +49,7 @@
 #include "../../lib/battle/NewHorizonsCombatSkills.h"
 #include "../../lib/battle/NewHorizonsFrozen.h"
 #include "../../lib/battle/CUnitState.h"
-#include "../../lib/battle/engagement/Engagement.h"
+#include "../../lib/battle/engagement/EngagementCache.h"
 #include "../../lib/battle/IBattleState.h"
 #include "../../lib/GameLibrary.h"
 #include "../../lib/battle/BattleAction.h"
@@ -3152,6 +3152,7 @@ PossiblePlayerBattleAction BattleActionsController::selectAction(const BattleHex
 
 void BattleActionsController::onHexHovered(const BattleHex & hoveredHex)
 {
+	const battle::engagement::DescriptionScope described; // the status text and the badges describe the same attack
 	const auto * badgeActor = owner.stacksController->getActiveStack();
 	forecastBadges = {};
 	forecastBadges.hex = hoveredHex.toInt();

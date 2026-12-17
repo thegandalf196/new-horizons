@@ -262,11 +262,11 @@ std::string name(const Roll & roll)
 	return spell ? spell->getNameTranslated() : "a spell after attack";
 }
 
-std::string unsupported(const CBattleInfoCallback & battle, const Engagement & engagement, const Unit & attacker,
-	const Unit & defender)
+std::string unsupported(const CBattleInfoCallback & battle, const std::array<std::vector<AfterHitSpell>, 2> & spells,
+	const Unit & attacker, const Unit & defender)
 {
 	for(const bool attackers : {true, false})
-		for(const auto & spell : engagement.afterHit[attackers ? 0 : 1])
+		for(const auto & spell : spells[attackers ? 0 : 1])
 		{
 			const auto & actor = attackers ? attacker : defender;
 			const auto & victim = attackers ? defender : attacker;

@@ -87,13 +87,17 @@ public:
 	}
 };
 
-WalkedUnit::WalkedUnit(const Unit & live)
-	: live(live), plain(live.acquireState())
+WalkedUnit::WalkedUnit(const Unit & live, bool endable)
+	: live(live), plain(live.acquireState()), endable(endable)
+{
+}
+
+bool WalkedUnit::holdsEndable(const Unit & unit)
 {
 	static const CSelector ending = CSelector(Bonus::UntilBeingAttacked).Or(CSelector(Bonus::UntilAttack))
 		.Or(CSelector(Bonus::UntilOwnAttack)).Or(CSelector(newHorizonsFrozen::isMarker))
 		.Or(CSelector(Bonus::UntilTakingIndirectDamage));
-	endable = plain->hasBonus(ending);
+	return unit.hasBonus(ending);
 }
 
 WalkedUnit::~WalkedUnit() = default;

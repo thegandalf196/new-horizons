@@ -35,8 +35,8 @@ void land(const CBattleInfoCallback & battle, const Roll & roll, const CUnitStat
 /// What the forecast calls the roll.
 std::string name(const Roll & roll);
 /// Why an after-hit spell of either side cannot be followed; empty when every one can.
-std::string unsupported(const CBattleInfoCallback & battle, const Engagement & engagement, const Unit & attacker,
-	const Unit & defender);
+std::string unsupported(const CBattleInfoCallback & battle, const std::array<std::vector<AfterHitSpell>, 2> & spells,
+	const Unit & attacker, const Unit & defender);
 /// The most rolls a forecast spans; beyond them an attack is not described.
 constexpr int MAX_ROLLS = 5;
 /// Why the description's blows could make more rolls than a forecast spans; empty when they cannot.

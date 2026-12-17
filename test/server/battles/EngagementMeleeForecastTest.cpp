@@ -52,10 +52,20 @@ TEST_F(EngagementMeleeForecastTest, EachSidesViewDescribesAndForecastsTheSameAtt
 	startGame();
 	startBattle();
 	beginCombat();
-	for(const auto target : {Target::PLAIN, Target::FIRST_STRIKE})
+	// The last case: the defender's answer always blinds, a creature ability each side can see,
+	// and the blinded Crusaders make no second blow.
+	for(const auto & [target, blinds] : {std::pair{Target::PLAIN, false}, std::pair{Target::FIRST_STRIKE, false},
+		std::pair{Target::PLAIN, true}})
 	{
 		auto [attacker, defender] = deploy(Striker::DOUBLE, target, 20, 20);
+		if(blinds)
+			grant(defender, BonusType::SPELL_AFTER_ATTACK, 100, BonusSubtypeID(SpellID(SpellID::BLIND)));
 		const auto full = engagement::meleeEngagement(*battle(), *attacker, *defender, {attacker->getPosition()});
+		if(blinds)
+		{
+			EXPECT_EQ(full.afterHit[1].size(), 1u);
+			EXPECT_EQ(engagement::walk(*battle(), full, *attacker, *defender, engagement::Roll::MID).blows.size(), 2u);
+		}
 		const auto fullForecast = engagement::forecast(*battle(), full, *attacker, *defender);
 		for(const auto player : {PlayerColor(0), PlayerColor(1)})
 		{
@@ -63,6 +73,9 @@ TEST_F(EngagementMeleeForecastTest, EachSidesViewDescribesAndForecastsTheSameAtt
 			const auto seen = engagement::meleeEngagement(view, *attacker, *defender, {attacker->getPosition()});
 			EXPECT_EQ(seen.blows, full.blows);
 			EXPECT_EQ(seen.unsupported, full.unsupported);
+			EXPECT_EQ(seen.afterHit, full.afterHit);
+			EXPECT_EQ(engagement::walk(view, seen, *attacker, *defender, engagement::Roll::MID).dealt,
+				engagement::walk(*battle(), full, *attacker, *defender, engagement::Roll::MID).dealt);
 			const auto seenForecast = engagement::forecast(view, seen, *attacker, *defender);
 			for(const auto & [a, b] : {std::pair{seenForecast.dealt.damage, fullForecast.dealt.damage},
 				std::pair{seenForecast.taken.damage, fullForecast.taken.damage}})

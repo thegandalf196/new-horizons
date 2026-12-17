@@ -203,6 +203,7 @@ set(lib_MAIN_SRCS
 	battle/BattleAttackInfo.cpp
 	battle/engagement/EngagementAfterHit.cpp
 	battle/engagement/EngagementBlowInfo.cpp
+	battle/engagement/EngagementCache.cpp
 	battle/engagement/EngagementChecks.cpp
 	battle/engagement/EngagementMelee.cpp
 	battle/engagement/EngagementRanged.cpp
@@ -1526,6 +1527,7 @@ set(lib_MAIN_HEADERS
 	battle/BattleAttackInfo.h
 	battle/engagement/Engagement.h
 	battle/engagement/EngagementAfterHit.h
+	battle/engagement/EngagementCache.h
 	battle/engagement/EngagementChecks.h
 	battle/engagement/EngagementUnit.h
 	battle/BattleHex.h

@@ -55,7 +55,10 @@ ESpellCastProblem CBattleInfoCallback::battleCanCastSpell(const spells::Caster *
 		? dynamic_cast<const spells::ObstacleCasterProxy *>(caster) : nullptr;
 	if(obstacle && !visibleObstacleTrigger(*this, *obstacle, requestedSpell))
 		return ESpellCastProblem::INVALID;
-	if(!battleDoWeKnowAbout(side) && !obstacle)
+	// A creature's triggered casts are public, as its abilities are: only hero and active
+	// casts depend on what this view may know about the other side.
+	const bool creatureTriggered = mode == spells::Mode::PASSIVE && !caster->getHeroCaster();
+	if(!battleDoWeKnowAbout(side) && !obstacle && !creatureTriggered)
 	{
 		logGlobal->warn("You can't check if enemy can cast given spell!");
 		return ESpellCastProblem::INVALID;

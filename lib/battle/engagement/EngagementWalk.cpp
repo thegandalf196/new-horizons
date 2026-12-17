@@ -2,6 +2,7 @@
 #include "StdInc.h"
 #include "Engagement.h"
 #include "EngagementAfterHit.h"
+#include "EngagementCache.h"
 #include "EngagementUnit.h"
 
 #include "../CBattleInfoCallback.h"
@@ -301,7 +302,9 @@ void engagementAfterHit(const CBattleInfoCallback & battle, const Engagement & e
 	WalkedUnit & actorUnit, WalkedUnit & victimUnit, bool frozenBeforeHit, bool attackersBlow, EngagementSpent & spent,
 	Outcome & outcome)
 {
-	if(!spent.landing && engagement.afterHit[attackersBlow ? 0 : 1].empty())
+	// A walk that rolls no chance lands only what is certain.
+	if(!spent.landing && std::ranges::none_of(engagement.afterHit[attackersBlow ? 0 : 1], &AfterHitSpell::certain)
+		&& newHorizonsFrozen::chancePercent(battle.getBattle()->getMagicRules()) < 100)
 		return;
 	const auto rolls = afterHit::rolls(battle, engagement, blow, info, actorUnit.state(), victimUnit.state(), frozenBeforeHit);
 	const auto countBefore = victimUnit.state().getCount();
@@ -383,12 +386,21 @@ BlowOutcome engagementStrike(const CBattleInfoCallback & battle, const Engagemen
 Outcome walk(const CBattleInfoCallback & battle, const Engagement & engagement, const Unit & attacker,
 	const Unit & defender, Roll roll, bool chances, std::optional<uint32_t> landing)
 {
+	const auto facts = [&battle](const Unit & unit)
+	{
+		return cache::unit(battle, unit, [&unit]
+		{
+			return cache::UnitFacts{WalkedUnit::holdsEndable(unit), newHorizonsParalyzingGaze::pending(unit).has_value()};
+		});
+	};
+	const auto attackerFacts = facts(attacker);
+	const auto defenderFacts = facts(defender);
 	Outcome outcome;
-	WalkedUnit walkedAttacker(attacker);
-	WalkedUnit walkedDefender(defender);
+	WalkedUnit walkedAttacker(attacker, attackerFacts.endable);
+	WalkedUnit walkedDefender(defender, defenderFacts.endable);
 	EngagementSpent spent;
 	spent.landing = landing;
-	spent.gaze = {newHorizonsParalyzingGaze::pending(attacker).has_value(), newHorizonsParalyzingGaze::pending(defender).has_value()};
+	spent.gaze = {attackerFacts.gaze, defenderFacts.gaze};
 	for(const auto & blow : engagement.blows)
 	{
 		const bool attackersBlow = blow.actor == engagement.attacker;

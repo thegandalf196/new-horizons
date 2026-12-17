@@ -11,6 +11,7 @@
 #include "../../lib/battle/NewHorizonsDemonicGating.h"
 #include "../../lib/callback/CBattleCallback.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
+#include "../../lib/battle/engagement/EngagementCache.h"
 #include "../../lib/spells/CSpell.h"
 #include <numeric>
 
@@ -401,6 +402,8 @@ void HorizonsBattleAI::actionStarted(const BattleID & battleID, const BattleActi
 
 void HorizonsBattleAI::activeStack(const BattleID & battleID, const CStack * stack)
 {
+	// Every candidate hex describes the same pairs of units again.
+	const battle::engagement::DescriptionScope described;
 	const auto battle = cb->getBattle(battleID);
 	if(std::exchange(rejectedUnit, std::nullopt) == std::optional<uint32_t>(stack->unitId()))
 	{
