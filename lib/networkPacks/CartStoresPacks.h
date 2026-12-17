@@ -29,28 +29,14 @@ struct DLL_LINKAGE SetCartStores : CPackForClient
 
 	template<typename Handler> void serialize(Handler & h)
 	{
-		const bool supportsFoundry = true;
 		if(h.saving)
-		{
 			validateFoundrySource();
-			if(!supportsFoundry && foundryTown != ObjectInstanceID::NONE)
-				throw std::runtime_error("Foundry refills require the terrain project prototype save format");
-		}
 		h & hero;
 		h & artifact;
 		h & stores;
-		if(supportsFoundry)
-		{
-			h & foundryTown;
-			h & foundryWeek;
-			h & foundrySpentBefore;
-		}
-		else if(!h.saving)
-		{
-			foundryTown = ObjectInstanceID::NONE;
-			foundryWeek = -1;
-			foundrySpentBefore = 0;
-		}
+		h & foundryTown;
+		h & foundryWeek;
+		h & foundrySpentBefore;
 		validateFoundrySource();
 		if(stores < 0 || stores > MAX_LEGACY_STORES)
 			throw std::runtime_error("Invalid Ammo Cart Stores packet");

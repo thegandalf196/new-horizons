@@ -72,18 +72,6 @@ struct State
 		h & reliquarySouls & reliquaryBaseSpellPower;
 		h & supplyLineQuiverRound & supplyLineCapacitorRound & ballistaHitRound & conduitRound & volleyRound;
 		validate();
-		return;
-		if(h.saving && !reliquaryEmpty())
-			throw std::runtime_error("Cannot discard Soul Reliquary state");
-		// Retired passive Cart receipts (Quiver and Capacitor rounds, restored Reliquary victims) are read and discarded.
-		int legacyQuiverRound = -1;
-		int legacyCapacitorRound = -1;
-		std::set<uint32_t> legacyHarvestedUnits;
-		h & legacyQuiverRound & legacyCapacitorRound & legacyHarvestedUnits;
-		h & supplyLineQuiverRound & supplyLineCapacitorRound & ballistaHitRound & conduitRound & volleyRound;
-		if(!h.saving)
-			reliquarySouls = reliquaryBaseSpellPower = 0;
-		validate();
 	}
 };
 /// Exchange both sides' Cart receipts without a possibly allocating move.

@@ -44,37 +44,6 @@ struct DLL_LINKAGE TentRiderState
 		if(!handler.saving) validate();
 	}
 
-private:
-	/// Formats 1177 to 1197 stored seven faction riders and their activation clocks.
-	/// Their mechanics are retired, so a reader discards them and a writer emits the
-	/// empty layout (a non-empty tonic was refused above).
-	template<typename Handler> void serializeRetiredRiders(Handler & handler)
-	{
-		int64_t grovePendingHP = 0;
-		int64_t wardRemainingHP = 0;
-		int32_t painReturnBasisPoints = 0;
-		int32_t apothecaryBasisPoints = 0;
-		int32_t yurtBasisPoints = 0;
-		int32_t hutReductionBasisPoints = 0;
-		int32_t sanctuaryBasisPoints = 0;
-		bool outgoingArmed = false;
-		bool normalActivation = false;
-		bool selectedAttack = false;
-		uint32_t primaryTarget = 0;
-		handler & grovePendingHP;
-		handler & wardRemainingHP;
-		handler & painReturnBasisPoints;
-		handler & apothecaryBasisPoints;
-		handler & yurtBasisPoints;
-		handler & hutReductionBasisPoints;
-		handler & sanctuaryBasisPoints;
-		handler & outgoingArmed;
-		handler & normalActivation;
-		handler & selectedAttack;
-		handler & primaryTarget;
-		if(!handler.saving)
-			clear();
-	}
 };
 /// Typed packet preflight, accepting absent and retired historical keys.
 DLL_LINKAGE TentRiderState parseTentRiderUnitState(const JsonNode & unit);

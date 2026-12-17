@@ -50,17 +50,12 @@ struct DLL_LINKAGE CommissionGovernorProject : CPackForServer
 
 	template<typename Handler> void serialize(Handler & h)
 	{
-		const bool supportsFoundry = true;
-		if(h.saving && !supportsFoundry && type == newHorizonsGovernors::ProjectType::FOUNDRY)
-			throw std::runtime_error("Foundry project commission requires the terrain project prototype save format");
 		if(h.saving)
 			newHorizonsGovernors::rejectUnsupportedProjectType(h, type);
 		h & static_cast<CPackForServer &>(*this);
 		h & town;
 		h & type;
 		newHorizonsGovernors::rejectUnsupportedProjectType(h, type);
-		if(!supportsFoundry && type == newHorizonsGovernors::ProjectType::FOUNDRY)
-			throw std::runtime_error("Foundry project commission requires the terrain project prototype save format");
 		h & target;
 		h & spell;
 		h & targetTiles;
