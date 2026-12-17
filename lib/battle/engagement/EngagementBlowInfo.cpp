@@ -22,8 +22,8 @@ BattleAttackInfo blowInfo(const Blow & blow, const Unit & actor, const Unit & vi
 	info.voluntaryTravelDistance = answer || blow.secondary ? 0 : blow.travel;
 	info.voluntaryFlightDistance = answer || blow.secondary ? 0 : blow.voluntaryFlight;
 	info.defenderVoluntaryTravelDistance = retaliation && !blow.secondary ? blow.travel : 0;
-	if(blow.role == BlowRole::COUNTERFIRE)
-		info.archeryRangedDamageMultiplierPercent = newHorizonsArchery::COUNTERFIRE_DAMAGE_PERCENT;
+	info.archeryRangedDamageMultiplierPercent = blow.role == BlowRole::COUNTERFIRE
+		? newHorizonsArchery::COUNTERFIRE_DAMAGE_PERCENT : blow.damagePercent;
 	return info;
 }
 }

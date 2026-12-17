@@ -54,8 +54,6 @@ std::string engagementMeleeUnsupported(const CBattleInfoCallback & battle, const
 		return "Dread Cavalry";
 	if(battle.battleResolveHeroOrderTarget(&attacker, &defender, false) != &defender)
 		return "Protect redirect";
-	if(attacker.hasBonusOfType(BonusType::FEROCITY))
-		return "Ferocity";
 	if(battle.battleCanTriggerHeroOrderBrace(&attacker, &defender, opening.chargeDistance, false, false))
 		return "Brace";
 	if(newHorizonsCombatSkills::isPhysicalCreatureAttack(&attacker, true) && battle.battleMatchOwner(&attacker, &defender, false)
@@ -112,6 +110,18 @@ Engagement meleeEngagement(const CBattleInfoCallback & battle, const Unit & atta
 			retaliation.role = BlowRole::RETALIATION;
 			retaliation.travel = leg.distance;
 			result.blows.push_back(retaliation);
+		}
+	}
+	// Ferocity: once the blows have killed enough of the defender, the attacker strikes again.
+	if(const auto ferocity = attacker.getBonus(Selector::type()(BonusType::FEROCITY)))
+	{
+		Blow extra = opening;
+		extra.travel = extra.voluntaryFlight = 0;
+		extra.kills = ferocity->parameters ? ferocity->parameters->toNumber() : 1;
+		for(int added = 0; added < attacker.valOfBonuses(BonusType::FEROCITY); ++added)
+		{
+			extra.index = count + added;
+			result.blows.push_back(extra);
 		}
 	}
 	if(result.supported())

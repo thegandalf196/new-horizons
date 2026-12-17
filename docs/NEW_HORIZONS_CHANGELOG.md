@@ -66,6 +66,10 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
   and without the effect, including a retaliation it cancels, and the line
   names the effect, as in "(with Blind)". Paralyzing Gaze takes the
   retaliation it would take in the fight.
+- **Forecasts cover blows that depend on kills.** Ferocity's extra blows and
+  Relentless Barrage's repeated volley, with the retaliations it provokes,
+  are part of the forecast. They count only when the blows before them kill
+  enough, as in the fight.
 - **Computer heroes no longer wait behind the guards.** A computer hero that
   had used up every reward and unexplored path on its side of wandering
   monsters or an occupied neutral garrison rested every day for the rest of

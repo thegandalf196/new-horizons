@@ -2,6 +2,7 @@
 #include "StdInc.h"
 #include "NewHorizonsSpecialtyProcFixture.h"
 #include "../../../lib/battle/NewHorizonsAttackControllers.h"
+#include "../../../lib/battle/engagement/Engagement.h"
 #include "../../../lib/battle/PhysicalAffliction.h"
 #include "../../../lib/spells/CurePhysicalAffliction.h"
 #include "../../../server/battles/BattleSpecialtyAttackControllers.h"
@@ -34,6 +35,29 @@ protected:
 	{
 		beginCombat();
 		ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), BattleAction::makeShotAttack(actor, enemy)));
+	}
+	/// The forecast of the shot holds what the server deals and takes, and its high walk
+	/// (damage is at its maximum) makes as many shots as the server.
+	void expectForecastCovers()
+	{
+		namespace engagement = battle::engagement;
+		beginCombat();
+		const auto description = engagement::rangedEngagement(*battle(), *actor, *enemy);
+		ASSERT_TRUE(description.supported()) << description.unsupported;
+		const auto shown = engagement::forecast(*battle(), description, *actor, *enemy);
+		const auto high = engagement::walk(*battle(), description, *actor, *enemy, engagement::Roll::HIGH);
+		const auto walkedShots = std::ranges::count_if(high.blows, [this](const engagement::BlowOutcome & made)
+			{ return made.blow.actor == actor->unitId(); });
+		const auto enemyHealth = enemy->getAvailableHealth();
+		const auto actorHealth = actor->getAvailableHealth();
+		ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), BattleAction::makeShotAttack(actor, enemy)));
+		const auto dealt = enemyHealth - enemy->getAvailableHealth();
+		const auto taken = actorHealth - actor->getAvailableHealth();
+		EXPECT_GE(dealt, shown.dealt.damage.min);
+		EXPECT_LE(dealt, shown.dealt.damage.max);
+		EXPECT_GE(taken, shown.taken.damage.min);
+		EXPECT_LE(taken, shown.taken.damage.max);
+		EXPECT_EQ(shots(), walkedShots);
 	}
 	int shots() const
 	{
@@ -103,6 +127,31 @@ TEST_F(NewHorizonsAttackControllerTest, ArcherKillRepeatsOneSequenceAtHalfDamage
 	const auto repeat = server.attacks.back().bsa.front().damageAmount;
 	EXPECT_LE(repeat, first / 2 + 1);
 	EXPECT_GT(repeat, 0);
+}
+TEST_F(NewHorizonsAttackControllerTest, BarrageIsForecastWithItsRepeatsAndAnswers)
+{
+	shooting("core:valeska", "core:marksman", 10);
+	expectForecastCovers();
+	EXPECT_EQ(shots(), 4);
+}
+TEST_F(NewHorizonsAttackControllerTest, BarrageForecastFollowsARangedAnswerAndSpentAmmunition)
+{
+	shooting("core:valeska", "core:archer", 20);
+	battle()->removeUnit(enemy->unitId());
+	enemy = addStack(BattleSide::DEFENDER, creatureByName("core:archer"), BattleHex(10, 5), 60);
+	noMorale(*enemy);
+	for(const auto type : {BonusType::RANGED_RETALIATION, BonusType::UNLIMITED_RETALIATIONS})
+		enemy->addNewBonus(std::make_shared<Bonus>(BonusDuration::ONE_BATTLE, type, BonusSource::OTHER, 1, BonusSourceID()));
+	expectForecastCovers();
+	EXPECT_EQ(shots(), 2);
+}
+TEST_F(NewHorizonsAttackControllerTest, SequenceWithoutCasualtiesIsForecastWithoutRepeats)
+{
+	shooting("core:valeska", "core:archer", 1);
+	enemy->addNewBonus(std::make_shared<Bonus>(BonusDuration::ONE_BATTLE, BonusType::STACK_HEALTH,
+		BonusSource::OTHER, 10000, BonusSourceID(), BonusSubtypeID(), BonusValueType::INDEPENDENT_MAX));
+	expectForecastCovers();
+	EXPECT_EQ(shots(), 1);
 }
 TEST_F(NewHorizonsAttackControllerTest, MarksmanKillRepeatsBothNativeShots)
 {

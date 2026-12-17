@@ -34,8 +34,6 @@ std::string engagementRangedUnsupported(const CBattleInfoCallback & battle, cons
 		&& newHorizonsArchery::hasRainOfArrows(battle.battleGetOwnerHero(&shooter))
 		&& shooter.acquireState()->archeryRainOfArrowsActivationSerial != battle.getBattle()->getActivationSerial())
 		return "Rain of Arrows";
-	if(newHorizonsAttackControllers::barrageDamagePercent(battle, shooter) != 0)
-		return "Relentless Barrage";
 	if(newHorizonsAerialSupremacy::prepare(battle, &target, &shooter))
 		return "Aerial Supremacy";
 	return {};
@@ -76,6 +74,28 @@ Engagement rangedEngagement(const CBattleInfoCallback & battle, const Unit & sho
 			result.blows.push_back(reaction);
 		if(index == 0 && !firstStrike && answers)
 			result.blows.push_back(answer);
+	}
+	// Relentless Barrage repeats the volley at its own multiplier after shots that killed.
+	if(const int percent = newHorizonsAttackControllers::barrageDamagePercent(battle, shooter); percent != 0)
+	{
+		Blow barrageAnswer = answer;
+		barrageAnswer.barrage = true;
+		Blow barrageReaction = reaction;
+		barrageReaction.barrage = true;
+		if(firstStrike && answers)
+			result.blows.push_back(barrageAnswer);
+		for(int index = 0; index < count; ++index)
+		{
+			Blow repeat = opening;
+			repeat.index = index;
+			repeat.barrage = true;
+			repeat.damagePercent = percent;
+			result.blows.push_back(repeat);
+			if(counterfire)
+				result.blows.push_back(barrageReaction);
+			if(index == 0 && !firstStrike && answers)
+				result.blows.push_back(barrageAnswer);
+		}
 	}
 	if(result.supported())
 		result.unsupported = afterHit::tooMany(battle, result, shooter, target);

@@ -264,3 +264,18 @@ TEST_F(EngagementCasesTest, ChancesAfterAHitAreSpanned)
 	EXPECT_EQ(shown.takenTop, battle::engagement::Chance::NONE);
 	remove(attacker, defender);
 }
+
+TEST_F(EngagementCasesTest, FerocityStrikesAgainOnceTheBlowsKill)
+{
+	startGame();
+	startBattle();
+	beginCombat();
+	// One extra blow once a creature died, two for a stack that already strikes twice;
+	// a lone attacker may kill nothing and strike only once.
+	const auto ferocious = [](int extra)
+	{
+		return [extra](CStack * attacker, CStack *) { grant(attacker, BonusType::FEROCITY, extra); };
+	};
+	verifyRows(Striker::SINGLE, Target::PLAIN, ferocious(1), {{1, 30}, {10, 30}, {30, 10}});
+	verifyRows(Striker::DOUBLE, Target::PLAIN, ferocious(2), {{1, 30}, {20, 20}});
+}

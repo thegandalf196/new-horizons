@@ -46,6 +46,12 @@ struct Blow
 	/// before the provoking blow for a retaliation.
 	int travel = 0;
 	int voluntaryFlight = 0;
+	/// Made only once the engagement has killed this many of the defender's creatures (Ferocity).
+	int kills = 0;
+	/// Part of a Relentless Barrage: made only after the shooter's shots killed, while it can
+	/// still move and shoot; the first repeat it cannot make ends the barrage.
+	bool barrage = false;
+	int damagePercent = 100; ///< the shot's own multiplier, such as Relentless Barrage's
 
 	bool operator==(const Blow &) const = default;
 };

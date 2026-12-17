@@ -30,9 +30,9 @@ int64_t engagementPick(const DamageRange & range, Roll roll, bool attackersBlow)
 
 /// The server's conditions for a blow, judged on the units as they are at that moment.
 bool engagementGateHolds(const CBattleInfoCallback & battle, const Blow & blow, const CUnitState & actor,
-	const CUnitState & victim, int64_t previousDamage, bool answersLost)
+	const CUnitState & victim, int64_t previousDamage, bool answersLost, int64_t killed)
 {
-	if(!actor.alive() || !victim.alive() || (blow.ranged && !actor.shots.canUse()))
+	if(!actor.alive() || !victim.alive() || (blow.ranged && !actor.shots.canUse()) || killed < blow.kills)
 		return false;
 	switch(blow.gate)
 	{
@@ -102,6 +102,8 @@ struct EngagementSpent
 	std::array<bool, 2> lastStand{false, false}; ///< each battle side's Armorer Last Stand
 	std::array<bool, 2> gaze{false, false}; ///< a Paralyzing Gaze token waits on the unit
 	int64_t previousDamage = 0;
+	int64_t shotKills = 0; ///< creatures the attacker's own blows killed, spells after them aside
+	std::optional<bool> barrage; ///< whether a Relentless Barrage goes on, once its first blow is met
 	bool provokerFrozen = false; ///< the previous blow's victim was Frozen before it
 	bool ended = false; ///< Last Stand ended the attacker's activation
 	/// Which after-hit rolls land, one bit each in the order they come; empty: none is rolled.
@@ -215,20 +217,37 @@ struct EngagementEnvelope
 	}
 };
 
+/// performRelentlessBarrage: it starts after shots that killed, while the shooter can act,
+/// and the first repeat the shooter cannot make ends it.
+bool engagementBarrageGoesOn(const Blow & blow, const CUnitState & actor, const CUnitState & victim, bool attackersBlow,
+	EngagementSpent & spent)
+{
+	const auto & shooter = attackersBlow ? actor : victim;
+	const auto & target = attackersBlow ? victim : actor;
+	const bool able = shooter.alive() && target.alive() && shooter.canMove() && shooter.canShoot();
+	if(!spent.barrage)
+		spent.barrage = spent.shotKills > 0 && able;
+	if(*spent.barrage && attackersBlow && !able)
+		spent.barrage = false;
+	return *spent.barrage;
+}
+
 /// Whether the server makes `blow` now: its gate, and what the blows before it left.
 bool engagementAdmits(const CBattleInfoCallback & battle, const Blow & blow, WalkedUnit & actorUnit,
-	WalkedUnit & victimUnit, bool attackersBlow, EngagementSpent & spent)
+	WalkedUnit & victimUnit, bool attackersBlow, EngagementSpent & spent, int64_t killed)
 {
 	auto & actor = actorUnit.state();
 	const auto & victim = victimUnit.state();
 	// A stack Frozen when struck does not answer in melee, though Shatter thaws it.
 	const bool deniedByFrost = std::exchange(spent.provokerFrozen, false) && blow.role == BlowRole::RETALIATION;
 	if(deniedByFrost || !engagementGateHolds(battle, blow, actor, victim, std::exchange(spent.previousDamage, 0),
-		spent.answersLost[attackersBlow ? 0 : 1]))
+		spent.answersLost[attackersBlow ? 0 : 1], killed))
 		return false;
 	// An effect a blow left: a Frozen stack makes no blow, a paralysed one no melee blow of its own.
 	if(actorUnit.changed() && (newHorizonsFrozen::isFrozen(actor)
 		|| (blow.role == BlowRole::PRIMARY && !blow.ranged && actor.hasBonusOfType(BonusType::NOT_ACTIVE))))
+		return false;
+	if(blow.barrage && !engagementBarrageGoesOn(blow, actor, victim, attackersBlow, spent))
 		return false;
 	// A Paralyzing Gaze token takes the stack's next answer and the retaliation it would spend.
 	auto & gaze = spent.gaze[attackersBlow ? 0 : 1];
@@ -294,6 +313,8 @@ BlowOutcome engagementStrike(const CBattleInfoCallback & battle, const Blow & bl
 	result.damage = healthBefore - victim.getAvailableHealth();
 	result.kills = countBefore - victim.getCount();
 	spent.previousDamage = result.damage;
+	if(attackersBlow)
+		spent.shotKills += result.kills;
 	spent.provokerFrozen = consumed.frozen;
 	// No Quarter takes the remaining retaliations of a stack it leaves badly hurt.
 	if(victim.alive() && battle.battleCanTriggerNoQuarter(info)
@@ -330,7 +351,7 @@ Outcome walk(const CBattleInfoCallback & battle, const Engagement & engagement, 
 		const bool attackersBlow = blow.actor == engagement.attacker;
 		auto & actorUnit = attackersBlow ? walkedAttacker : walkedDefender;
 		auto & victimUnit = attackersBlow ? walkedDefender : walkedAttacker;
-		if(!engagementAdmits(battle, blow, actorUnit, victimUnit, attackersBlow, spent))
+		if(!engagementAdmits(battle, blow, actorUnit, victimUnit, attackersBlow, spent, outcome.killed))
 			continue;
 		auto result = engagementStrike(battle, blow, actorUnit, victimUnit, roll, chances, attackersBlow, spent, outcome);
 		(attackersBlow ? outcome.dealt : outcome.taken) += result.damage;
