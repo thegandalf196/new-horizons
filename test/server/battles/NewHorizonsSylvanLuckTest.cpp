@@ -281,10 +281,6 @@ TEST(SylvanLuckRulesTest, PerfectMomentWireStateAndLegacyDefaults)
 	SylvanLuckState restored;
 	saved.iser & restored;
 	EXPECT_EQ(restored, fortune);
-	CMemorySerializer rejected;
-	rejected.oser.version = ESerializationVersion::NEW_HORIZONS_SYLVAN_FORTUNE_EFFECTS;
-	EXPECT_THROW(rejected.oser & fortune, std::runtime_error);
-	EXPECT_TRUE(rejected.extractBuffer().empty());
 	SylvanLuckState legacy;
 	legacy.serendipity = true;
 	CMemorySerializer old;
@@ -300,10 +296,6 @@ TEST(SylvanLuckRulesTest, PerfectMomentWireStateAndLegacyDefaults)
 	BattleAction decoded;
 	wire.iser & decoded;
 	EXPECT_TRUE(decoded.perfectMoment);
-	CMemorySerializer oldAction;
-	oldAction.oser.version = ESerializationVersion::NEW_HORIZONS_SYLVAN_FORTUNE_EFFECTS;
-	EXPECT_THROW(oldAction.oser & declaration, std::runtime_error);
-	EXPECT_TRUE(oldAction.extractBuffer().empty());
 }
 
 TEST_F(NewHorizonsSylvanLuckTest, PerfectMomentAutomaticallyTriggersAtFiveCurrentLuck)
@@ -653,10 +645,6 @@ TEST_F(NewHorizonsSylvanLuckTest, ExtendedStateRoundTripAndPreviousVersionDefaul
 	fortune.finishPositiveStrike({43}, true);
 	const auto restored = CMemorySerializer::deepCopy(*battle(), gameState().get());
 	EXPECT_EQ(restored->getSylvanLuckState(BattleSide::ATTACKER), fortune);
-	CMemorySerializer rejected;
-	rejected.oser.version = ESerializationVersion::NEW_HORIZONS_SYLVAN_LUCK;
-	EXPECT_THROW(rejected.oser & *battle(), std::runtime_error);
-	EXPECT_TRUE(rejected.extractBuffer().empty());
 	SylvanLuckState original;
 	original.serendipity = true;
 	original.recordStrike(42, true, false);
@@ -842,40 +830,6 @@ TEST_F(NewHorizonsSylvanLuckTest, WildChanceScopesSylvanLuckToNatureSummons)
 	EXPECT_EQ(nature->valOfBonuses(BonusType::LUCK), 2);
 	EXPECT_EQ(nature->valOfBonuses(BonusType::LUCKY_STRIKE_DAMAGE_PERCENTAGE), 60);
 	EXPECT_EQ(nonNature->valOfBonuses(BonusType::LUCKY_STRIKE_DAMAGE_PERCENTAGE), 0);
-}
-
-TEST_F(NewHorizonsSylvanLuckLegacySaveTest, LegacySaveIsInertAndCannotDiscardLiveHistory)
-{
-	startBattle();
-	// setupBattle captures later Army Value and Leadership-composition metadata
-	// even for this otherwise inert fixture. Model their historical absence.
-	ASSERT_TRUE(battle()->hasInitialArmyValueState());
-	for(const auto side : {BattleSide::ATTACKER, BattleSide::DEFENDER})
-	{
-		auto & state = battle()->getSide(side);
-		ASSERT_TRUE(state.leadershipComposition.captured);
-		state.leadershipComposition = {};
-		EXPECT_FALSE(state.leadershipComposition.captured);
-		state.initialArmyValue.reset();
-		state.initialArmyIsWandering = false;
-	}
-	ASSERT_FALSE(battle()->hasInitialArmyValueState());
-	CMemorySerializer old;
-	old.oser.version = old.iser.version = ESerializationVersion::NEW_HORIZONS_BLOODRAGE;
-	old.iser.cb = gameState().get();
-	old.oser & *battle();
-	BattleInfo restored(gameState().get());
-	restored.getSide(BattleSide::ATTACKER).sylvanLuck.serendipity = true;
-	restored.getSide(BattleSide::ATTACKER).leadershipComposition = {true, true, true};
-	old.iser & restored;
-	EXPECT_EQ(restored.getSylvanLuckState(BattleSide::ATTACKER), SylvanLuckState{});
-	EXPECT_EQ(restored.getSide(BattleSide::ATTACKER).leadershipComposition, newHorizonsHeroes::LeadershipComposition{});
-	EXPECT_EQ(restored.getLuckRollRules().diceSize, 0);
-	battle()->getSide(BattleSide::ATTACKER).sylvanLuck.serendipity = true;
-	CMemorySerializer rejected;
-	rejected.oser.version = ESerializationVersion::NEW_HORIZONS_BLOODRAGE;
-	EXPECT_THROW(rejected.oser & *battle(), std::runtime_error);
-	EXPECT_TRUE(rejected.extractBuffer().empty());
 }
 
 TEST_F(NewHorizonsSylvanLuckTest, ExpectedDamageUsesCapturedCurveWithoutAnyPerk)

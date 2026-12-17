@@ -449,10 +449,6 @@ TEST_F(NewHorizonsUnbreakableTest, StateAndPacketSerializationPreserveOldRallySa
 	EXPECT_FALSE(restoredRally.roundUsed)
 		<< "A save written before Unbreakable retains Rally while defaulting its new state";
 
-	CMemorySerializer rejectedDowngrade;
-	rejectedDowngrade.oser.version = ESerializationVersion::NEW_HORIZONS_RALLY;
-	EXPECT_THROW(rejectedDowngrade.oser & complete, std::runtime_error);
-
 	MoraleSuppressionState fresh;
 	fresh.enabled = true;
 	fresh.roundEnabled = true;

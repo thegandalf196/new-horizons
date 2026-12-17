@@ -151,10 +151,6 @@ TEST_F(NewHorizonsBattlePlanTest, BasicPerkOfferAndDescriptorPreserveCommandWith
 	ASSERT_NE(descriptor, nullptr);
 	EXPECT_EQ(descriptor->getCommandResources(BattleSide::ATTACKER), resources);
 	EXPECT_EQ(descriptor->getPreCombatOrderState(BattleSide::ATTACKER).phase, PreCombatOrderState::Phase::NOT_GRANTED);
-	CMemorySerializer older;
-	older.oser.version = ESerializationVersion::NEW_HORIZONS_MULTIPLE_ORDERS;
-	EXPECT_THROW(older.oser & *battle(), std::runtime_error);
-	EXPECT_TRUE(older.extractBuffer().empty());
 }
 
 TEST_F(NewHorizonsBattlePlanTest, BothBattlePlansBeginOrdinaryCreatureCombatAndPaidOrderConsumesNormalAction)

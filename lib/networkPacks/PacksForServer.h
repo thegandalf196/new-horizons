@@ -882,8 +882,7 @@ struct DLL_LINKAGE MakeAction : public CPackForServer
 	template <typename Handler> void serialize(Handler & h)
 	{
 		if(h.saving && !ba.spellCurePhysicalAffliction.empty())
-			ba.validatePhysicalCureSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_FROZEN),
-				h.hasFeature(Handler::Version::NEW_HORIZONS_EXTENDED_ORDINARY_SPECIALTIES), true);
+			ba.validatePhysicalCureSerialization(true);
 		h & static_cast<CPackForServer &>(*this);
 		h & ba;
 		h & battleID;

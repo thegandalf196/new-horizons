@@ -297,26 +297,6 @@ TEST_F(NewHorizonsCreatureCategoryStateTest, OldWorldIsAbsentButCurrentBattlePac
 	EXPECT_FALSE(restored->getCreatureCategory(pixie()));
 }
 
-TEST_F(NewHorizonsCreatureCategoryStateTest, OldBattleAndResavedAbsenceCannotFallBackToActiveWorld)
-{
-	legacyBattleFormat = true;
-	startGame();
-	ASSERT_NO_FATAL_FAILURE(startPreCategoryBattle());
-	ASSERT_TRUE(gameState()->getCreatureCategory(pixie()));
-	CMemorySerializer old;
-	old.oser.version = ESerializationVersion::NEW_HORIZONS_MASTERIES;
-	old.iser.version = ESerializationVersion::NEW_HORIZONS_MASTERIES;
-	old.oser & *battle();
-	old.iser.cb = gameState().get();
-	BattleInfo restored(gameState().get());
-	ASSERT_TRUE(restored.battleGetCreatureCategory(pixie())) << "Constructor captures active world";
-	old.iser & restored;
-	EXPECT_FALSE(restored.battleGetCreatureCategory(pixie())) << "Old absence clears constructor capture";
-	const auto resaved = CMemorySerializer::deepCopy(restored, gameState().get());
-	EXPECT_FALSE(resaved->battleGetCreatureCategory(pixie()));
-	EXPECT_TRUE(gameState()->getCreatureCategory(pixie()));
-}
-
 TEST_F(NewHorizonsCreatureCategoryStateTest, RealAiHypotheticProxyUsesBattleSnapshotWithoutWorldFallback)
 {
 	legacyBattleFormat = true;
@@ -326,20 +306,6 @@ TEST_F(NewHorizonsCreatureCategoryStateTest, RealAiHypotheticProxyUsesBattleSnap
 	CategoryEnvironment environment(gameState());
 	HypotheticBattle predicted(&environment, callback);
 	EXPECT_EQ(predicted.battleGetCreatureCategory(pixie()), battle()->battleGetCreatureCategory(pixie()));
-	CMemorySerializer old;
-	old.oser.version = ESerializationVersion::NEW_HORIZONS_MASTERIES;
-	old.iser.version = ESerializationVersion::NEW_HORIZONS_MASTERIES;
-	old.oser & *battle();
-	old.iser.cb = gameState().get();
-	CategoryArmyBinding restoreAttacker{*attackerSideHero, attackerSideHero->battle};
-	CategoryArmyBinding restoreDefender{*defenderSideHero, defenderSideHero->battle};
-	BattleInfo absent(gameState().get());
-	old.iser & absent;
-	ASSERT_NO_THROW(absent.localInit());
-	auto absentCallback = std::make_shared<CPlayerBattleCallback>(&absent, PlayerColor(0));
-	HypotheticBattle absentPrediction(&environment, absentCallback);
-	EXPECT_TRUE(gameState()->getCreatureCategory(pixie()));
-	EXPECT_FALSE(absentPrediction.battleGetCreatureCategory(pixie()));
 }
 
 TEST_F(NewHorizonsCreatureCategoryStateTest, RealBattleAndAiKeepDifferentMappingAndIdentityFromWorld)

@@ -136,12 +136,6 @@ TEST(NewHorizonsQuicksandTest, SelectedActionVectorRequiresTheNewSerializationFe
 	auto oldReader = CMemorySerializer(current.extractBuffer());
 	oldReader.iser.version = ESerializationVersion::NEW_HORIZONS_SIEGE_RATING;
 	BattleAction oldRestored;
-	EXPECT_THROW(oldReader.iser & oldRestored, std::runtime_error);
-
-	CMemorySerializer old;
-	old.oser.version = ESerializationVersion::NEW_HORIZONS_SIEGE_RATING;
-	EXPECT_THROW(old.oser & action, std::runtime_error);
-	EXPECT_TRUE(old.extractBuffer().empty());
 }
 
 TEST_F(NewHorizonsQuicksandRuntimeTest, ServerRejectsMalformedPlacementsBeforeManaOrActionSpend)

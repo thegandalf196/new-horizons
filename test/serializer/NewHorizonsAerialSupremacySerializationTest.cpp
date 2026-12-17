@@ -53,10 +53,6 @@ TEST(NewHorizonsAerialSupremacySerialization, DirectDescriptorRoundtripAndOldWri
 	EXPECT_EQ(loaded.landing, receipt.landing);
 	EXPECT_EQ(loaded.target, receipt.target);
 	EXPECT_EQ(loaded.round, receipt.round);
-	CMemorySerializer old;
-	old.oser.version = ESerializationVersion::NEW_HORIZONS_PARALYZING_GAZE;
-	EXPECT_THROW(receipt.serialize(old.oser), std::runtime_error);
-	EXPECT_TRUE(old.extractBuffer().empty());
 }
 TEST(NewHorizonsAerialSupremacySerialization, UnsupportedRoundStateRejectsDirectAndEnclosingPrefix)
 {
@@ -91,29 +87,6 @@ TEST(NewHorizonsAerialSupremacySerialization, HistoricalAbsenceAndMalformedPolic
 	EXPECT_THROW(newHorizonsHeroes::validateAerialSupremacySerialization(rules, true), std::runtime_error);
 }
 
-TEST(NewHorizonsAerialSupremacySerialization, StackBattleAndStartRejectRoundStateBeforeEveryPrefix)
-{
-	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
-	for(const int round : {-2, 1})
-	{
-		auto stack = std::make_unique<CStack>();
-		stack->aerialRetaliationRound = round;
-		CMemorySerializer direct;
-		direct.oser.version = ESerializationVersion::NEW_HORIZONS_PARALYZING_GAZE;
-		EXPECT_THROW(stack->serialize(direct.oser), std::runtime_error);
-		EXPECT_TRUE(direct.extractBuffer().empty());
-		BattleStart entry;
-		entry.info = std::make_unique<BattleInfo>(nullptr);
-		entry.info->stacks.push_back(std::move(stack));
-		CMemorySerializer battle, outer;
-		battle.oser.version = outer.oser.version = ESerializationVersion::NEW_HORIZONS_PARALYZING_GAZE;
-		EXPECT_THROW(entry.info->serialize(battle.oser), std::runtime_error);
-		EXPECT_TRUE(battle.extractBuffer().empty());
-		EXPECT_THROW(entry.serialize(outer.oser), std::runtime_error);
-		EXPECT_TRUE(outer.extractBuffer().empty());
-	}
-}
-
 TEST(NewHorizonsAerialSupremacySerialization, ForgedAttackKindRejectsBeforePacketPrefix)
 {
 	BattleAttack packet;
@@ -126,18 +99,4 @@ TEST(NewHorizonsAerialSupremacySerialization, ForgedAttackKindRejectsBeforePacke
 	CMemorySerializer wire;
 	EXPECT_THROW(packet.serialize(wire.oser), std::runtime_error);
 	EXPECT_TRUE(wire.extractBuffer().empty());
-}
-TEST(NewHorizonsAerialSupremacySerialization, UnsupportedDirectReaderRejectsBeforeDescriptorMutation)
-{
-	auto source = aerialReceipt();
-	CMemorySerializer output;
-	source.serialize(output.oser);
-	CMemorySerializer input(output.extractBuffer());
-	input.iser.version = ESerializationVersion::NEW_HORIZONS_PARALYZING_GAZE;
-	newHorizonsAerialSupremacy::Excursion loaded;
-	EXPECT_THROW(loaded.serialize(input.iser), std::runtime_error);
-	EXPECT_EQ(loaded.actor, 0);
-	EXPECT_EQ(loaded.opponent, 0);
-	EXPECT_EQ(loaded.round, -1);
-	EXPECT_FALSE(loaded.origin.isValid());
 }

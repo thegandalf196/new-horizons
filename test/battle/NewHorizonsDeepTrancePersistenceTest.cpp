@@ -51,36 +51,17 @@ TEST(NewHorizonsDeepTrancePersistence, PreviousReadClearsReusedProvenance)
 		EXPECT_EQ(loaded.deepTranceRecoveredNormal, 0);
 	}
 }
-TEST(NewHorizonsDeepTrancePersistence, LossySideBattleAndEntryWritersRejectBeforePrefix)
-{
-	for(const auto format : {previous, ESerializationVersion::NEW_HORIZONS_REPLAY_PAYLOAD_VERSIONS})
-	{
-		SideInBattle source(nullptr);
-		source.deepTranceConsumed = true;
-		CMemorySerializer direct, battle, outer;
-		direct.oser.version = battle.oser.version = outer.oser.version = format;
-		EXPECT_THROW(source.serialize(direct.oser), std::runtime_error);
-		EXPECT_TRUE(direct.extractBuffer().empty());
-		BattleStart entry;
-		entry.info = std::make_unique<BattleInfo>(nullptr);
-		entry.info->getSide(BattleSide::ATTACKER).deepTranceConsumed = true;
-		EXPECT_THROW(entry.info->serialize(battle.oser), std::runtime_error);
-		EXPECT_TRUE(battle.extractBuffer().empty());
-		EXPECT_THROW(entry.serialize(outer.oser), std::runtime_error);
-		EXPECT_TRUE(outer.extractBuffer().empty());
-	}
-}
 TEST(NewHorizonsDeepTrancePersistence, MalformedAndOutOfRangeProvenanceRejects)
 {
 	SideInBattle side(nullptr);
 	side.deepTranceRecoveredNormal = 1;
-	EXPECT_THROW(side.validateRecoverySpecialtySerialization(true), std::runtime_error);
+	EXPECT_THROW(side.validateRecoverySpecialtySerialization(), std::runtime_error);
 	side.deepTranceConsumed = true;
 	side.initialAcceptedCombatDay = -2;
-	EXPECT_THROW(side.validateRecoverySpecialtySerialization(true), std::runtime_error);
+	EXPECT_THROW(side.validateRecoverySpecialtySerialization(), std::runtime_error);
 	side.initialAcceptedCombatDay = 0;
 	side.deepTranceRecoveredNormal = -1;
-	EXPECT_THROW(side.validateRecoverySpecialtySerialization(true), std::runtime_error);
+	EXPECT_THROW(side.validateRecoverySpecialtySerialization(), std::runtime_error);
 }
 TEST(NewHorizonsDeepTrancePersistence, LegacyCompletionAddsOnlyActualIndependentRecoveries)
 {

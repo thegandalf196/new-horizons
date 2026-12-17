@@ -403,15 +403,6 @@ TEST(GamblerRulesTest, SideWindowAndAttackPacketRoundTripKeepLegacyDefaultsAndRe
 	ASSERT_TRUE(restoredPacket.fortuneState);
 	EXPECT_EQ(*restoredPacket.fortuneState, state);
 
-	CMemorySerializer rejectedStateDowngrade;
-	rejectedStateDowngrade.oser.version = ESerializationVersion::NEW_HORIZONS_SECOND_CHANCE;
-	EXPECT_THROW(rejectedStateDowngrade.oser & state, std::runtime_error);
-	EXPECT_TRUE(rejectedStateDowngrade.extractBuffer().empty());
-
-	CMemorySerializer rejectedPacketDowngrade;
-	rejectedPacketDowngrade.oser.version = ESerializationVersion::NEW_HORIZONS_SECOND_CHANCE;
-	EXPECT_THROW(rejectedPacketDowngrade.oser & packet, std::runtime_error);
-
 	SylvanLuckState legacy;
 	legacy.serendipity = true;
 	CMemorySerializer legacyWire;

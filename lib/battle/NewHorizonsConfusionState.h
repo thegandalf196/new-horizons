@@ -48,27 +48,18 @@ struct DLL_LINKAGE ConfusionState
 	template <typename Handler> void validateSerialization(Handler & h) const
 	{
 		validate();
-		if(pending && !h.hasFeature(Handler::Version::NEW_HORIZONS_CONFUSION_MARKER))
-			throw std::runtime_error("Cannot discard source-bound Confusion pending state in an older format");
-		if(!h.hasFeature(Handler::Version::NEW_HORIZONS_CONFUSION_STATE) && hasState())
-			throw std::runtime_error("Cannot discard Confusion pending state or history in an older format");
 	}
 
 	template <typename Handler> void serialize(Handler & h)
 	{
 		if(h.saving)
 			validateSerialization(h);
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_CONFUSION_STATE))
-		{
-			h & pending;
-			h & pendingCaster;
-			h & pendingConfounder;
-			h & previousResolved;
-			if(!h.saving)
-				validateSerialization(h);
-		}
-		else if(!h.saving)
-			*this = {};
+		h & pending;
+		h & pendingCaster;
+		h & pendingConfounder;
+		h & previousResolved;
+		if(!h.saving)
+			validateSerialization(h);
 	}
 };
 

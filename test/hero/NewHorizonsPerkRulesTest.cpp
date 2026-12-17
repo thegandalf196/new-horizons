@@ -196,7 +196,6 @@ TEST(NewHorizonsPerkRules, RuntimeRejectsIdentityCardinalityRankAndEffectForgery
 	const auto & unrelatedCorruption = invalid[1];
 	const auto before = unrelatedCorruption;
 	EXPECT_FALSE(crisisCommandProfileActive(unrelatedCorruption));
-	EXPECT_NO_THROW(validateCrisisCommandProfileSerialization(unrelatedCorruption, true));
 	EXPECT_THROW(validateWeightedPerkSerialization(unrelatedCorruption, true, true, true, true, true), std::runtime_error);
 	EXPECT_EQ(unrelatedCorruption, before);
 }

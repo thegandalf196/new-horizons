@@ -416,10 +416,6 @@ TEST(NewHorizonsCrownAndAltarProtocolTest, CapturedIntersectionRoundTripAndOldWr
 	EXPECT_EQ(restored, order);
 	StartAction action(BattleAction::makeHeroCommand(BattleSide::ATTACKER, HeroCommand::FOCUS_FIRE));
 	action.orderState = order;
-	CMemorySerializer older;
-	older.oser.version = ESerializationVersion::NEW_HORIZONS_FRAILTY_SPECIALTIES;
-	EXPECT_THROW(older.oser & action, std::runtime_error);
-	EXPECT_TRUE(older.extractBuffer().empty());
 	order.crownAndAltarRecipientUnitIds.clear();
 	EXPECT_THROW(order.validateShape(), std::runtime_error);
 	JsonNode formula;
@@ -456,11 +452,11 @@ TEST_F(NewHorizonsCrownAndAltarTest, ActualCureKeepsFixedHealingAndBoostsOnlyCap
 	EXPECT_EQ(friendly->getAvailableHealth(), before + expected);
 }
 
-
 // Proposed characterization: currently expected to expose the recipient reconstruction bug.
 TEST_F(NewHorizonsCrownAndAltarTest, RionCrownCurePreservesFixedSpecialtyAtZeroSpellPower)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare(true, "core:rion", 0));
+
 	ASSERT_EQ(attackerSideHero->getFactionID(), FactionID::CASTLE);
 	ASSERT_EQ(attackerSideHero->getHeroTypeID(), HeroTypeID(HeroTypeID::decode("core:rion")));
 	const JsonNode heroRules(JsonPath::builtin("config/newHorizonsHeroes"));

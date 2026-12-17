@@ -329,12 +329,6 @@ TEST_F(NewHorizonsReserveTest, UnitChangesAndBattleSnapshotPreserveReserveStateW
 	ASSERT_NE(restoredStack, nullptr);
 	EXPECT_EQ(restoredStack->getActivationMovementBonus(), 2);
 
-	CMemorySerializer olderSnapshot;
-	olderSnapshot.oser.version = ESerializationVersion::NEW_HORIZONS_RALLY;
-	EXPECT_THROW(olderSnapshot.oser & *battle(), std::runtime_error);
-	EXPECT_TRUE(olderSnapshot.extractBuffer().empty())
-		<< "A nonzero activation bonus must fail before writing to a legacy snapshot";
-
 	auto legacy = saved;
 	legacy["state"].Struct().erase(activationMovementKey);
 	auto restoredState = stack->acquireState();

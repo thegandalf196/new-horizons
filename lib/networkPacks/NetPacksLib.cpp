@@ -992,16 +992,16 @@ void LobbyRestartGame::visitTyped(ICPackVisitor & visitor)
 	visitor.visitLobbyRestartGame(*this);
 }
 
-void LobbyStartGame::validateOpportunistSerialization(bool supported) const
+void LobbyStartGame::validateOpportunistSerialization() const
 {
 	if(initializedGameState)
-		initializedGameState->validateOpportunistSerialization(supported);
+		initializedGameState->validateOpportunistSerialization();
 }
 
-void LobbyStartGame::validateCrossSchoolFormulaSerialization(bool supported) const
+void LobbyStartGame::validateCrossSchoolFormulaSerialization() const
 {
 	if(initializedGameState)
-		initializedGameState->validateCrossSchoolFormulaSerialization(supported);
+		initializedGameState->validateCrossSchoolFormulaSerialization();
 }
 
 void LobbyStartGame::validateNewHorizonsProspectorSerialization(bool supported) const
@@ -1046,10 +1046,10 @@ void LobbyStartGame::validateNewHorizonsRecruitersContactsSerialization() const
 		initializedGameState->validateNewHorizonsRecruitersContactsSerialization();
 }
 
-void LobbyStartGame::validateExtendSpellSerialization(bool supported) const
+void LobbyStartGame::validateExtendSpellSerialization() const
 {
 	if(initializedGameState)
-		initializedGameState->validateExtendSpellSerialization(supported);
+		initializedGameState->validateExtendSpellSerialization();
 }
 
 void LobbyStartGame::validateNewHorizonsScholarSerialization() const
@@ -1184,11 +1184,6 @@ void LobbyStartGame::validateNewHorizonsCoroniusHolyWrathSerialization(bool supp
 {
 	if(initializedGameState)
 		initializedGameState->validateNewHorizonsCoroniusHolyWrathSerialization(supported);
-}
-
-void LobbyStartGame::validateCrisisCommandSerialization(bool supported) const
-{
-	if(initializedGameState) initializedGameState->validateCrisisCommandSerialization(supported);
 }
 
 void LobbyStartGame::validateNewHorizonsStartingBookSerialization(bool supported) const

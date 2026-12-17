@@ -312,12 +312,6 @@ void publish(const JsonNode & rows)
 	::testing::Test::RecordProperty("wireRows", text);
 }
 
-std::string label(Carrier carrier, const Feature & feature, Version version, Shape shape)
-{
-	return std::string(carrierName(carrier)) + "/" + feature.name + "/"
-		+ std::to_string(static_cast<int>(version)) + "/" + std::to_string(static_cast<int>(shape));
-}
-
 // Observation only. It executes actual packet serialize bodies and nested common
 // carriers, but never reimplements a validator or emits substitute wire bytes.
 template<bool Saving>
@@ -362,20 +356,6 @@ JsonNode traceRow(const char * name, const std::vector<int> & queries)
 	result["label"] = JsonNode(name);
 	for(int query : queries) result["features"].Vector().emplace_back(query);
 	return result;
-}
-
-JsonNode allActiveData()
-{
-	JsonNode data;
-	for(size_t i = 0; i < FEATURES.size(); ++i)
-	{
-		const auto part = featureData(i, Shape::POPULATED);
-		for(const auto & [key, value] : part["state"].Struct()) data["state"][key] = value;
-		for(const auto & bonus : part["bonuses"].Vector()) data["bonuses"].Vector().push_back(bonus);
-	}
-	data["state"]["confusion"]["pending"] = JsonNode(true);
-	data["state"]["confusion"]["pendingCaster"] = JsonNode(0);
-	return data;
 }
 
 template<typename Packet>
@@ -440,80 +420,6 @@ JsonNode tailData(size_t index)
 	else result["state"][fields.at(index)] = index == 3 || index == 4 ? JsonNode(true) : JsonNode(1);
 	return result;
 }
-}
-
-TEST(BattleUnitStateCompatibilityTest, ThirteenFeaturesAcrossSixRealCarriersAndVersionBoundaries)
-{
-	JsonNode rows;
-	const std::vector<std::byte> prefix{std::byte{0xa5}, std::byte{0x6b}, std::byte{0x91}};
-	for(const auto carrier : CARRIERS)
-		for(size_t index = 0; index < FEATURES.size(); ++index)
-			for(const auto version : {previous(FEATURES[index].boundary), FEATURES[index].boundary, Version::CURRENT})
-				for(const auto shape : SHAPES)
-				{
-					const auto & feature = FEATURES[index];
-					const auto name = label(carrier, feature, version, shape);
-					SCOPED_TRACE(name);
-					withCarrier(carrier, featureData(index, shape), [&](auto & packet)
-					{
-						const auto result = encode(packet, version);
-						const auto seeded = encode(packet, version, prefix);
-						const bool malformed = shape == Shape::MALFORMED && feature.malformed;
-						const bool unsupported = shape == Shape::POPULATED && version < feature.boundary;
-						const auto expected = malformed ? feature.malformed : unsupported ? feature.unsupported : "";
-						EXPECT_EQ(result.error, expected); EXPECT_EQ(seeded.error, result.error);
-						if(malformed || unsupported)
-						{
-							EXPECT_TRUE(result.bytes.empty()); EXPECT_EQ(seeded.bytes, prefix);
-						}
-						else if(result.error.empty())
-						{
-							auto expectedBytes = prefix; expectedBytes.insert(expectedBytes.end(), result.bytes.begin(), result.bytes.end());
-							EXPECT_EQ(seeded.bytes, expectedBytes);
-							EXPECT_EQ(encode(packet, version).bytes, result.bytes);
-							roundTrip(packet, carrier, version, result.bytes);
-						}
-						rows.Vector().push_back(row(name, result));
-						rows.Vector().push_back(row(name + "/prefilled", seeded));
-						return 0;
-					});
-				}
-	ASSERT_EQ(rows.Vector().size(), 1872u);
-	publish(rows);
-}
-
-TEST(BattleUnitStateCompatibilityTest, ActualNestedQueriesKeepEnvelopeAndDirectOrderAndDuplicateChecks)
-{
-	const std::vector<int> envelope{static_cast<int>(Version::NEW_HORIZONS_HEROIC_SPIRIT),
-		static_cast<int>(Version::NEW_HORIZONS_OVERWATCH), static_cast<int>(Version::NEW_HORIZONS_VETERAN_COHESION),
-		static_cast<int>(Version::NEW_HORIZONS_DIPLOMACY_COHORTS), static_cast<int>(Version::NEW_HORIZONS_RECRUITMENT_TRAINING),
-		static_cast<int>(Version::NEW_HORIZONS_PLAGUEBEARER), static_cast<int>(Version::NEW_HORIZONS_FROZEN),
-		static_cast<int>(Version::NEW_HORIZONS_SPELLCRAFT_TARGET_DURATION), static_cast<int>(Version::NEW_HORIZONS_SAFE_BATTLE_FORMS),
-		static_cast<int>(Version::NEW_HORIZONS_CONFUSION_MARKER), static_cast<int>(Version::NEW_HORIZONS_CONFUSION_STATE),
-		static_cast<int>(Version::NEW_HORIZONS_MORALE_EXTRA_DAMAGE), static_cast<int>(Version::NEW_HORIZONS_OPPORTUNIST)};
-	auto direct = envelope;
-	direct.erase(direct.begin(), direct.begin() + 2);
-	direct.erase(direct.begin() + 9);
-	direct.insert(direct.begin(), static_cast<int>(Version::NEW_HORIZONS_MORALE_EXTRA_DAMAGE));
-	direct.insert(direct.begin() + 6, envelope.begin(), envelope.begin() + 2);
-	JsonNode rows;
-	for(const auto carrier : CARRIERS)
-		withCarrier(carrier, allActiveData(), [&](auto & packet)
-		{
-			TraceHandler<true> trace;
-			ASSERT_NO_THROW(trace.visit(packet));
-			const auto & prefix = carrier == Carrier::UNIT ? direct : envelope;
-			ASSERT_GE(trace.queries.size(), prefix.size());
-			EXPECT_TRUE(std::equal(prefix.begin(), prefix.end(), trace.queries.begin()));
-			ASSERT_EQ(trace.unitStarts.size(), 1u);
-			const auto start = trace.unitStarts.front();
-			ASSERT_GE(trace.queries.size(), start + direct.size());
-			EXPECT_TRUE(std::equal(direct.begin(), direct.end(), trace.queries.begin() + start));
-			const auto expectedCount = carrier == Carrier::UNIT ? 1 : carrier == Carrier::UNITS || carrier == Carrier::HIT ? 2 : 3;
-			EXPECT_EQ(std::count(trace.queries.begin(), trace.queries.end(), static_cast<int>(Version::NEW_HORIZONS_HEROIC_SPIRIT)), expectedCount);
-			rows.Vector().push_back(traceRow(carrierName(carrier), trace.queries));
-		});
-	publish(rows);
 }
 
 TEST(BattleUnitStateCompatibilityTest, FirstFailureIsLazyAndDirectMoralePrecedesEnvelopeHeroicSpirit)
@@ -695,21 +601,6 @@ TEST(BattleUnitStateCompatibilityTest, UnsupportedSylvanAndRelentlessRejectBefor
 	publish(rows);
 }
 
-TEST(BattleUnitStateCompatibilityTest, ConfusionAndMoraleRetainDifferentDirectAndEnvelopePriority)
-{
-	auto data = featureData(9, Shape::POPULATED);
-	data["state"]["moraleExtraActivation"] = JsonNode(true);
-	data["state"]["hadMorale"] = JsonNode(true);
-	JsonNode rows;
-	for(const auto carrier : CARRIERS)
-		withCarrier(carrier, data, [&](auto & packet)
-		{
-			expectPreflight(carrierName(carrier), packet, previous(Version::NEW_HORIZONS_CONFUSION_MARKER),
-				carrier == Carrier::UNIT ? FEATURES[11].unsupported : FEATURES[9].unsupported, rows);
-		});
-	publish(rows);
-}
-
 TEST(BattleUnitStateCompatibilityTest, RangeEnumIdentityAndProvenanceNegativesUseExistingStrictParsers)
 {
 	struct Invalid { std::string name; JsonNode data; const char * message; };
@@ -754,38 +645,6 @@ TEST(BattleUnitStateCompatibilityTest, RangeEnumIdentityAndProvenanceNegativesUs
 			EXPECT_TRUE(result.error.empty()); rows.Vector().push_back(row(carrierName(carrier), result));
 			return 0;
 		});
-	publish(rows);
-}
-
-TEST(BattleUnitStateCompatibilityTest, DirectOldReaderKeepsMidReadFencesAndUncheckedTrainingMetadata)
-{
-	JsonNode rows;
-	for(size_t i = 0; i < FEATURES.size(); ++i)
-	{
-		SCOPED_TRACE(FEATURES[i].name);
-		auto packet = change(featureData(i, Shape::POPULATED));
-		const auto wire = encode(packet, Version::CURRENT);
-		ASSERT_TRUE(wire.error.empty());
-		CMemorySerializer memory(wire.bytes);
-		memory.iser.version = previous(FEATURES[i].boundary);
-		UnitChanges restored(99, UnitChanges::EOperation::REMOVE);
-		std::string error;
-		try { memory.iser & restored; }
-		catch(const std::runtime_error & exception) { error = exception.what(); }
-		const bool unchecked = i == 3 || i == 4; // Existing direct reader does not run training validation.
-		EXPECT_EQ(error, unchecked ? "" : FEATURES[i].unsupported);
-		EXPECT_EQ(restored.id, packet.id); EXPECT_EQ(restored.healthDelta, packet.healthDelta);
-		EXPECT_EQ(restored.data, packet.data);
-		EXPECT_EQ(restored.operation, i == 5 || i == 11 ? UnitChanges::EOperation::REMOVE : UnitChanges::EOperation::UPDATE);
-		JsonNode result;
-		result["feature"] = JsonNode(FEATURES[i].name);
-		result["exception"] = JsonNode(error.empty() ? "none" : "std::runtime_error");
-		result["message"] = JsonNode(error);
-		result["operation"] = JsonNode(static_cast<int>(restored.operation));
-		result["payloadHex"] = JsonNode(hex(wire.bytes));
-		result["category"] = JsonNode(unchecked ? "legacy-reader-unchecked" : "existing-reader-rejection");
-		rows.Vector().push_back(result);
-	}
 	publish(rows);
 }
 
@@ -848,44 +707,3 @@ TEST(BattleUnitStateCompatibilityTest, UnsupportedLaterNestedRowsCannotAppendAny
 	publish(rows);
 }
 
-TEST(BattleUnitStateCompatibilityTest, NestedSylvanFeatureDowngradesRejectBeforeAttackPrefix)
-{
-	struct Feature
-	{
-		Version boundary;
-		bool SylvanLuckState::* marker;
-		const char * message;
-	};
-	const std::array features{
-		Feature{Version::NEW_HORIZONS_SYLVAN_FORTUNE_EFFECTS, &SylvanLuckState::forestsFavor, "Cannot downgrade extended Sylvan Luck state"},
-		Feature{Version::NEW_HORIZONS_PERFECT_MOMENT, &SylvanLuckState::perfectMoment, "Cannot downgrade Perfect Moment state"},
-		Feature{Version::NEW_HORIZONS_SECOND_CHANCE, &SylvanLuckState::secondChance, "Cannot downgrade Second Chance state"},
-		Feature{Version::NEW_HORIZONS_GAMBLER, &SylvanLuckState::gambler, "Cannot downgrade Gambler state"},
-		Feature{Version::NEW_HORIZONS_CHAIN_OF_FORTUNE, &SylvanLuckState::chainOfFortune, "Cannot downgrade Chain of Fortune state"},
-	};
-	JsonNode rows;
-	for(const auto & feature : features)
-	{
-		BattleAttack packet;
-		packet.battleID = packet.attackerChanges.battleID = BattleID(4);
-		packet.fortuneSide = BattleSide::ATTACKER;
-		packet.fortuneState.emplace();
-		(*packet.fortuneState).*feature.marker = true;
-		const auto label = std::string("nested-sylvan/") + std::to_string(static_cast<int>(feature.boundary));
-		expectPreflight(label.c_str(), packet, previous(feature.boundary), feature.message, rows);
-		for(const auto version : {feature.boundary, Version::CURRENT})
-		{
-			const auto wire = encode(packet, version);
-			ASSERT_TRUE(wire.error.empty());
-			BattleAttack restored;
-			CMemorySerializer memory(wire.bytes);
-			memory.iser.version = version;
-			ASSERT_NO_THROW(memory.iser & restored);
-			ASSERT_TRUE(restored.fortuneState);
-			EXPECT_EQ(*restored.fortuneState, *packet.fortuneState);
-			EXPECT_EQ(encode(restored, version).bytes, wire.bytes);
-			rows.Vector().push_back(row(label + "/supported/" + std::to_string(static_cast<int>(version)), wire));
-		}
-	}
-	publish(rows);
-}

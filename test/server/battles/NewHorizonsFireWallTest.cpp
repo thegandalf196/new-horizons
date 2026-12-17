@@ -116,11 +116,6 @@ TEST(NewHorizonsFireWallTest, DirectionActionAndActivationStateRequireCanonicalP
 	EXPECT_EQ(restored.target.front().hexValue, BattleHex(70));
 	EXPECT_EQ(restored.spellFireWallDirection, BattleHex::RIGHT);
 
-	CMemorySerializer old;
-	old.oser.version = ESerializationVersion::NEW_HORIZONS_LAND_MINE;
-	EXPECT_THROW(old.oser & action, std::runtime_error);
-	EXPECT_TRUE(old.extractBuffer().empty());
-
 	SpellCreatedObstacle obstacle;
 	obstacle.ID = SpellID::FIRE_WALL;
 	obstacle.damageSnapshot = true;
@@ -142,10 +137,6 @@ TEST(NewHorizonsFireWallTest, DirectionActionAndActivationStateRequireCanonicalP
 
 	// Isolate the Fire Wall activation fields for the older-protocol rejection.
 	obstacle.damageSnapshot = false;
-	CMemorySerializer oldObstacle;
-	oldObstacle.oser.version = ESerializationVersion::NEW_HORIZONS_LAND_MINE;
-	EXPECT_THROW(oldObstacle.oser & obstacle, std::runtime_error);
-	EXPECT_TRUE(oldObstacle.extractBuffer().empty());
 }
 
 TEST(NewHorizonsFireWallTest, TriggerProxyUsesTheCastTimeSnapshotExactly)
@@ -526,7 +517,6 @@ TEST_F(NewHorizonsFireWallRuntimeTest, LethalActivationWallNeverReleasesInputFor
 	EXPECT_EQ(battle()->getPendingActivationInputSerial(), -1);
 }
 
-
 TEST_F(NewHorizonsFireWallRuntimeTest, StationaryHazardsStillBurnOncePerFireWallActivation)
 {
 	prepareFireWall();
@@ -536,6 +526,7 @@ TEST_F(NewHorizonsFireWallRuntimeTest, StationaryHazardsStillBurnOncePerFireWall
 	ASSERT_NE(foe, nullptr);
 	const auto health = foe->getAvailableHealth();
 	ASSERT_TRUE(battle()->handleStationaryObstacleTriggersForUnit(*gameHandler->spellEnv, *foe));
+
 	EXPECT_EQ(health - foe->getAvailableHealth(), 83);
 	ASSERT_TRUE(battle()->handleStationaryObstacleTriggersForUnit(*gameHandler->spellEnv, *foe));
 	EXPECT_EQ(health - foe->getAvailableHealth(), 83);

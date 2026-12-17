@@ -215,7 +215,7 @@ TEST_F(NewHorizonsDreadCavalryTest, SameActorHeroOrderRetainsPendingChargeAndCur
 		BattleAction::makeHeroCommand(BattleSide::ATTACKER, HeroCommand::HOLD_THE_LINE)));
 	ASSERT_EQ(battle()->battleActiveUnit(), source);
 	EXPECT_EQ(source->dreadCavalryState, pending);
-	EXPECT_NO_THROW(battle()->validateDreadCavalryStateSerialization(true));
+	EXPECT_NO_THROW(battle()->validateDreadCavalryStateSerialization());
 	UnitChanges change(source->unitId(), UnitChanges::EOperation::UPDATE);
 	change.data = source->save();
 	CMemorySerializer bytes;
@@ -245,7 +245,7 @@ TEST_F(NewHorizonsDreadCavalryTest, OrdinarySecondWindRelinquishesOnlyChargeAndR
 	EXPECT_FALSE(source->dreadCavalryState.pending);
 	EXPECT_TRUE(source->dreadCavalryState.usedThisActivation);
 	EXPECT_EQ(source->pursuitMovementRemaining, 3);
-	EXPECT_NO_THROW(battle()->validateDreadCavalryStateSerialization(true));
+	EXPECT_NO_THROW(battle()->validateDreadCavalryStateSerialization());
 	UnitChanges change(source->unitId(), UnitChanges::EOperation::UPDATE);
 	change.data = source->save();
 	CMemorySerializer bytes;
@@ -268,7 +268,7 @@ TEST_F(NewHorizonsDreadCavalryTest, GenuineCrisisSuspensionAndResumeRetainOrigin
 		{ return packet.reason == BattleUnitTurnReason::CRISIS_ORDER; }));
 	const auto pending = source->dreadCavalryState;
 	ASSERT_TRUE(pending.pending);
-	EXPECT_NO_THROW(battle()->validateDreadCavalryStateSerialization(true));
+	EXPECT_NO_THROW(battle()->validateDreadCavalryStateSerialization());
 	EXPECT_FALSE(newHorizonsDreadCavalry::abandonsPendingOnActorHandoff(*battle(), source->unitId(), BattleUnitTurnReason::CRISIS_ORDER));
 	const auto attacks = server.attacks.size();
 	const auto serial = battle()->getActivationSerial();
@@ -306,7 +306,7 @@ TEST_F(NewHorizonsDreadCavalryTest, GenuineCrisisSuspensionAndResumeRetainOrigin
 	EXPECT_EQ(source->dreadCavalryState, pending);
 	EXPECT_EQ(server.attacks.size(), attacks);
 	EXPECT_TRUE(battle()->battleHasPendingDreadCavalry(source));
-	EXPECT_NO_THROW(battle()->validateDreadCavalryStateSerialization(true));
+	EXPECT_NO_THROW(battle()->validateDreadCavalryStateSerialization());
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0),
 		BattleAction::makeMeleeAttack(source, other, BattleHex(8, 5), false)));
 	EXPECT_EQ(server.attacks.size(), attacks + 1);

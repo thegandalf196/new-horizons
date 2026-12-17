@@ -11,12 +11,12 @@
 #include "../entities/hero/NewHorizonsCommandAdmission.h"
 #include "../battle/BattleInfo.h"
 
-void BattleInfo::validateCommandCaptureSerialization(bool revisedOrders, bool nativeRules) const
+void BattleInfo::validateCommandCaptureSerialization() const
 {
-	heroCommands::validateRevisedRulesSerialization(heroCommandRules, revisedOrders);
-	newHorizonsCommand::validateRulesSerialization(heroCommandRules, nativeRules);
-	newHorizonsElementalAttunement::validateSpellMetadataSerialization(magicRules, nativeRules);
-	newHorizonsMagic::validateMagicArrowChargeSerialization(magicRules, nativeRules);
+	heroCommands::validateRevisedRulesSerialization(heroCommandRules, true);
+	newHorizonsCommand::validateRulesSerialization(heroCommandRules, true);
+	newHorizonsElementalAttunement::validateSpellMetadataSerialization(magicRules, true);
+	newHorizonsMagic::validateMagicArrowChargeSerialization(magicRules, true);
 	heroCommands::validateRules(heroCommandRules);
 }
 

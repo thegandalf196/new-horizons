@@ -44,14 +44,9 @@ constexpr const char * damageKindName(DamageKind kind)
 template<typename Handler>
 void serializeDamageKind(Handler & h, DamageKind & kind)
 {
-	if(h.hasFeature(Handler::Version::NEW_HORIZONS_RESISTANCE))
-	{
-		h & kind;
-		if(kind > DamageKind::MAGIC)
-			throw std::runtime_error("Invalid damage kind");
-	}
-	else if(!h.saving)
-		kind = DamageKind::UNCLASSIFIED;
+	h & kind;
+	if(kind > DamageKind::MAGIC)
+		throw std::runtime_error("Invalid damage kind");
 }
 }
 

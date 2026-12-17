@@ -53,12 +53,6 @@ TEST(NewHorizonsSacredCommandPacketsTest, DirectStateRoundTripsAndOlderReadersDe
 	ASSERT_NO_THROW(legacy.iser & restoredLegacy);
 	EXPECT_EQ(restoredLegacy.sacredCommandEfficiencyBonusPercent, 0);
 	EXPECT_EQ(restoredLegacy.command, HeroCommand::CHARGE);
-
-	CMemorySerializer unsupported;
-	unsupported.oser.version = previousVersion;
-	EXPECT_THROW(unsupported.oser & sacredOrder, std::runtime_error);
-	EXPECT_TRUE(unsupported.extractBuffer().empty())
-		<< "An older format rejects the populated descriptor before writing any state bytes";
 }
 
 TEST(NewHorizonsSacredCommandPacketsTest, EnclosingAcceptedOrderPacketsRoundTripAndRejectUnsupportedDownsave)

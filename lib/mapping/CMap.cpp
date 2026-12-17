@@ -1437,16 +1437,6 @@ void CMap::validateSylvanTacticsSerialization(bool supported) const
 		if(hero) newHorizonsHeroes::validateSylvanTacticsSerialization(hero->getPerkState().getRules(), supported);
 }
 
-void CMap::validateCrisisCommandSerialization(bool supported) const
-{
-	if(gameSettings) gameSettings->validateCrisisCommandSerialization(supported);
-	for(const auto & object : objects)
-		if(const auto * hero = dynamic_cast<const CGHeroInstance *>(object.get()))
-			newHorizonsHeroes::validateCrisisCommandProfileSerialization(hero->getPerkState().getRules(), supported);
-	for(const auto & hero : heroesPool)
-		if(hero) newHorizonsHeroes::validateCrisisCommandProfileSerialization(hero->getPerkState().getRules(), supported);
-}
-
 void CMap::validateNewHorizonsStartingBookSerialization(bool supported) const
 {
 	if(gameSettings)

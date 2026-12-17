@@ -693,9 +693,4 @@ TEST_F(NewHorizonsLastStandTest, HistoricalSideUseRoundTripsAndOldWriterCannotDr
 	ASSERT_NE(saved, nullptr);
 	EXPECT_TRUE(saved->armorerLastStandUsed(BattleSide::DEFENDER));
 	EXPECT_FALSE(saved->armorerLastStandUsed(BattleSide::ATTACKER));
-
-	CMemorySerializer older;
-	older.oser.version = ESerializationVersion::NEW_HORIZONS_BATTLEFIELD_MASTERY;
-	EXPECT_THROW(older.oser & *battle(), std::runtime_error);
-	EXPECT_TRUE(older.extractBuffer().empty());
 }

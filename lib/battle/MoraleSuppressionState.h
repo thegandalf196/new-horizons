@@ -67,33 +67,11 @@ struct DLL_LINKAGE MoraleSuppressionState
 	template <typename Handler>
 	void serialize(Handler & h)
 	{
-		const auto feature = Handler::Version::NEW_HORIZONS_RALLY;
-		if(h.saving && !h.hasFeature(feature) && *this != MoraleSuppressionState{})
-			throw std::runtime_error("Cannot downgrade Morale suppression state");
+		h & enabled;
+		h & used;
 
-		if(h.hasFeature(feature))
-		{
-			h & enabled;
-			h & used;
-		}
-		else if(!h.saving)
-		{
-			*this = {};
-		}
-
-		const auto roundFeature = Handler::Version::NEW_HORIZONS_UNBREAKABLE;
-		if(h.hasFeature(roundFeature))
-		{
-			h & roundEnabled;
-			h & roundUsed;
-		}
-		else if(h.saving && (roundEnabled || roundUsed))
-			throw std::runtime_error("Cannot downgrade Unbreakable Morale suppression state");
-		else if(!h.saving)
-		{
-			roundEnabled = false;
-			roundUsed = false;
-		}
+		h & roundEnabled;
+		h & roundUsed;
 
 		validate();
 	}

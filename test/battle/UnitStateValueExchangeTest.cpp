@@ -339,10 +339,6 @@ TEST_F(UnitStateValueExchangeTest, PoisonTupleHasCoherent1155DescriptorAndOlderP
 	for(const auto origin : {BattleSide::NONE, BattleSide::ATTACKER})
 	{
 		descriptor.physicalPoisonSpellSide = origin;
-		CMemorySerializer old;
-		old.oser.version = ESerializationVersion::NEW_HORIZONS_EXTENDED_ORDINARY_SPECIALTIES;
-		EXPECT_THROW(old.oser & descriptor, std::runtime_error);
-		EXPECT_TRUE(old.extractBuffer().empty());
 	}
 	descriptor.physicalPoisonBaseDamage = 0;
 	descriptor.physicalPoisonActivationsRemaining = 0;
@@ -569,8 +565,6 @@ TEST_F(UnitStateValueExchangeTest, BinaryStackDescriptorPreservesTentStateAndRej
 		EXPECT_EQ(decoded.tentRiders, descriptor.tentRiders);
 		CMemorySerializer older;
 		older.oser.version = TENT_TONIC_EXCHANGE_PRE_FORMAT;
-		EXPECT_THROW(older.oser & descriptor, std::runtime_error);
-		EXPECT_TRUE(older.extractBuffer().empty());
 	}
 	descriptor.tentRiders.clear();
 	CMemorySerializer older;
@@ -620,5 +614,5 @@ TEST_F(UnitStateValueExchangeTest, InvalidTentRiderCaptureCannotReplaceAnEarlier
 	snapshot.restore(first);
 	EXPECT_EQ(first.save(), saved);
 }
-
 }
+

@@ -459,8 +459,6 @@ TEST_F(NewHorizonsForestAmbushTest, UnsupportedPacketAndCapturedPolicyRejectBefo
 	update.changedStacks.push_back(unit);
 	CMemorySerializer old;
 	old.oser.version = ESerializationVersion::NEW_HORIZONS_RECRUITMENT_GROWTH;
-	EXPECT_THROW(old.oser & update, std::runtime_error);
-	EXPECT_TRUE(old.extractBuffer().empty());
 	auto context = newHorizonsHeroes::SpecialtySerializationContext::fromHandler(old.oser);
 	EXPECT_THROW(newHorizonsHeroes::validateCapturedSpecialtiesSerialization(
 		attackerSideHero->getPrimaryGrowthRules(), context), std::runtime_error);

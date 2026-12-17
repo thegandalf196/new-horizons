@@ -256,7 +256,7 @@ public:
 	/// Same ordered inventory as copy/exchange, transformed into owned values.
 	static auto captureSnapshot(const CUnitState & source)
 	{
-		validatePhysicalPoisonSerialization(source, true);
+		validatePhysicalPoisonSerialization(source);
 		auto fields = references(source);
 		return captureFields(fields, std::make_index_sequence<std::tuple_size_v<decltype(fields)>>{});
 	}

@@ -1870,18 +1870,18 @@ CArtifactInstance * CGameState::createArtifact(const ArtifactID & artID, const S
 	return map->createArtifact(artID, spellId);
 }
 
-void CGameState::validateOpportunistSerialization(bool supported) const
+void CGameState::validateOpportunistSerialization() const
 {
 	for(const auto & battle : currentBattles)
 		if(battle)
-			battle->validateOpportunistSerialization(supported);
+			battle->validateOpportunistSerialization();
 }
 
-void CGameState::validateCrossSchoolFormulaSerialization(bool supported) const
+void CGameState::validateCrossSchoolFormulaSerialization() const
 {
 	for(const auto & battle : currentBattles)
 		if(battle)
-			battle->validateCrossSchoolFormulaSerialization(supported);
+			battle->validateCrossSchoolFormulaSerialization();
 }
 
 void CGameState::validateNewHorizonsProspectorSerialization(bool supported) const
@@ -1921,11 +1921,11 @@ void CGameState::validateNewHorizonsRecruitersContactsSerialization() const
 		map->validateNewHorizonsRecruitersContactsSerialization();
 }
 
-void CGameState::validateExtendSpellSerialization(bool supported) const
+void CGameState::validateExtendSpellSerialization() const
 {
 	for(const auto & battle : currentBattles)
 		if(battle)
-			battle->validateExtendSpellSerialization(supported);
+			battle->validateExtendSpellSerialization();
 }
 
 void CGameState::validateNewHorizonsScholarSerialization() const
@@ -2099,12 +2099,6 @@ void CGameState::validateSylvanTacticsSerialization(bool supported) const
 {
 	newHorizonsHeroes::validateSylvanTacticsSerialization(heroPerkRules, supported);
 	if(map) map->validateSylvanTacticsSerialization(supported);
-}
-
-void CGameState::validateCrisisCommandSerialization(bool supported) const
-{
-	newHorizonsHeroes::validateCrisisCommandProfileSerialization(heroPerkRules, supported);
-	if(map) map->validateCrisisCommandSerialization(supported);
 }
 
 void CGameState::validateNewHorizonsStartingBookSerialization(bool supported) const

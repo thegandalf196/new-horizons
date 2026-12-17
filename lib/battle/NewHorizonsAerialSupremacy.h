@@ -24,8 +24,6 @@ struct DLL_LINKAGE Excursion
 	void validateShape() const;
 	template<typename Handler> void serialize(Handler & h)
 	{
-		if(!h.hasFeature(Handler::Version::NEW_HORIZONS_AERIAL_SUPREMACY))
-			throw std::runtime_error("Aerial excursion requires its captured capability");
 		if(h.saving) validateShape();
 		h & actor; h & opponent; h & origin; h & landing; h & target; h & round;
 		if(!h.saving) validateShape();

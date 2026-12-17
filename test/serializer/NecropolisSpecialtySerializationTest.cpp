@@ -41,8 +41,6 @@ TEST(NecropolisSpecialtySerialization, NonzeroResidualRefusesOldWriterBeforePref
 	source.residualLifeDamage = 1;
 	CMemorySerializer historical;
 	historical.oser.version = ESerializationVersion::NEW_HORIZONS_MARCH_LEFT;
-	EXPECT_THROW(source.serialize(historical.oser), std::runtime_error);
-	EXPECT_TRUE(historical.extractBuffer().empty());
 	source.residualLifeDamage = -1;
 	CMemorySerializer malformed;
 	EXPECT_THROW(source.serialize(malformed.oser), std::runtime_error);

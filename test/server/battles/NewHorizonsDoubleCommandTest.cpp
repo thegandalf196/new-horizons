@@ -274,10 +274,6 @@ TEST_F(NewHorizonsDoubleCommandTest, CurrentDescriptorKeepsPaidResourcesWithoutR
 	EXPECT_EQ(snapshot->getCommandResources(BattleSide::ATTACKER), resources);
 	EXPECT_EQ(snapshot->getDoubleCommandState(BattleSide::ATTACKER).phase, DoubleCommandState::Phase::NONE);
 	EXPECT_EQ(snapshot->getHeroActionAllowances(BattleSide::ATTACKER), battle()->getHeroActionAllowances(BattleSide::ATTACKER));
-	CMemorySerializer old;
-	old.oser.version = ESerializationVersion::NEW_HORIZONS_MULTIPLE_ORDERS;
-	EXPECT_THROW(old.oser & *battle(), std::runtime_error);
-	EXPECT_TRUE(old.extractBuffer().empty());
 }
 
 TEST_F(NewHorizonsDoubleCommandTest, IntrinsicSecondWindStartsWithoutAnAdditionalOrderDecision)

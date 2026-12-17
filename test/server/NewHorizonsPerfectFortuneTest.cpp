@@ -431,16 +431,9 @@ TEST_F(NewHorizonsPerfectFortuneTest, ArmedBattleSaveAndUsedSidePacketRoundTripR
 
 	const auto previousVersion = static_cast<ESerializationVersion>(
 		static_cast<int>(ESerializationVersion::NEW_HORIZONS_PERFECT_FORTUNE) - 1);
-	CMemorySerializer oldState;
-	oldState.oser.version = previousVersion;
-	EXPECT_THROW(oldState.oser & state, std::runtime_error);
-	EXPECT_TRUE(oldState.extractBuffer().empty());
 	CMemorySerializer oldPacket;
 	oldPacket.oser.version = previousVersion;
 	EXPECT_THROW(oldPacket.oser & *attack, std::runtime_error);
-	CMemorySerializer oldBattle;
-	oldBattle.oser.version = previousVersion;
-	EXPECT_THROW(oldBattle.oser & *battle(), std::runtime_error);
 
 	CMemorySerializer legacy;
 	legacy.oser.version = legacy.iser.version = previousVersion;

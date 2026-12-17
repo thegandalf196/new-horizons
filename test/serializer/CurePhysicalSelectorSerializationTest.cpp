@@ -16,7 +16,6 @@ namespace
 using Version = ESerializationVersion;
 constexpr auto successor = Version::NEW_HORIZONS_EXTENDED_ORDINARY_SPECIALTIES;
 constexpr auto oldCurrent = Version::NEW_HORIZONS_ORDINARY_COMBAT_SPECIALTIES;
-Version beforeFrozen() { return static_cast<Version>(static_cast<int>(Version::NEW_HORIZONS_FROZEN) - 1); }
 BattleAction action(std::string kind)
 {
 	BattleAction result;
@@ -144,33 +143,6 @@ template<class T> void rejectedHistoricalRead(T & owner)
 	}
 }
 }
-TEST(CurePhysicalSelectorSerialization, GraveDustRejectsDirectAndEverySupportedActionOwnerBeforePrefix)
-{
-	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
-	auto direct = action("graveDust");
-	auto server = request("graveDust");
-	auto client = announcement("graveDust");
-	auto returned = frame("graveDust");
-	auto state = suspension("graveDust");
-	auto update = transition("graveDust");
-	expectRefusal([&] { state.validateShape(); }, retired);
-	expectRefusal([&] { update.validateShape(); }, retired);
-	for(const auto version : {beforeFrozen(), Version::NEW_HORIZONS_FROZEN,
-		Version::NEW_HORIZONS_ORDINARY_MAINTENANCE_SPECIALTIES,
-		Version::NEW_HORIZONS_ORDINARY_MACHINE_SPECIALTIES, oldCurrent})
-	{
-		SCOPED_TRACE(static_cast<int>(version));
-		rejectPrefix(direct, version); rejectPrefix(server, version); rejectPrefix(client, version);
-		rejectPrefix(returned, version); rejectPrefix(state, version); rejectPrefix(update, version);
-		CMemorySerializer selector;
-		selector.oser.version = version;
-		EXPECT_THROW(state.validatePhysicalCureSerialization(selector.oser), std::runtime_error);
-		EXPECT_THROW(update.state.validatePhysicalCureSerialization(selector.oser), std::runtime_error);
-	}
-	EXPECT_EQ(direct.spellCurePhysicalAffliction, "graveDust");
-	EXPECT_EQ(server.ba, direct);
-	EXPECT_EQ(client.ba, direct);
-}
 TEST(CurePhysicalSelectorSerialization, Exact1152DirectRequestAndAnnouncementRoundtripAndResaveKeepBytes)
 {
 	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
@@ -195,24 +167,6 @@ TEST(CurePhysicalSelectorSerialization, Exact1152DirectRequestAndAnnouncementRou
 	EXPECT_FALSE(restoredClient.focusFire);
 	EXPECT_FALSE(restoredClient.orderState);
 	EXPECT_EQ(encode(restoredClient, successor), clientBytes);
-}
-TEST(CurePhysicalSelectorSerialization, HistoricalFieldBearingReadersRefuseGraveDustAcrossAllActionOwners)
-{
-	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
-	auto direct = action("graveDust"); auto server = request("graveDust"); auto client = announcement("graveDust");
-	auto returned = frame("graveDust"); auto state = suspension("graveDust"); auto update = transition("graveDust");
-	rejectedHistoricalRead(direct); rejectedHistoricalRead(server); rejectedHistoricalRead(client);
-	rejectedHistoricalRead(returned);
-	const auto stateBytes = historicalCrisisBytes(state, successor);
-	const auto updateBytes = historicalCrisisBytes(update, successor);
-	for(const auto version : {Version::NEW_HORIZONS_ORDINARY_MAINTENANCE_SPECIALTIES,
-		Version::NEW_HORIZONS_ORDINARY_MACHINE_SPECIALTIES, oldCurrent})
-	{
-		SCOPED_TRACE(static_cast<int>(version));
-		const auto reason = "Grave Dust Cure selection requires format1153";
-		expectRefusal([&] { (void)decode<decltype(state)>(stateBytes, version); }, reason);
-		expectRefusal([&] { (void)decode<decltype(update)>(updateBytes, version); }, reason);
-	}
 }
 TEST(CurePhysicalSelectorSerialization, OnlyExactFrozenAndGraveDustNamesAreAdmitted)
 {
@@ -243,29 +197,6 @@ TEST(CurePhysicalSelectorSerialization, MalformedDecodedNameFailsClosedWithoutIn
 	for(size_t i = 0; i < invalid.size(); ++i) at[i] = static_cast<std::byte>(invalid[i]);
 	EXPECT_THROW((void)decode<BattleAction>(bytes, successor), std::runtime_error);
 	EXPECT_THROW((void)decode<BattleAction>(bytes, oldCurrent), std::runtime_error);
-}
-TEST(CurePhysicalSelectorSerialization, PreFrozenReadsClearReusedSelectorsAndFrozenBoundaryRemainsHistorical)
-{
-	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
-	auto empty = action("");
-	const auto bytes = encode(empty, beforeFrozen());
-	CMemorySerializer wire(bytes);
-	wire.iser.version = beforeFrozen();
-	auto reused = action("graveDust");
-	ASSERT_NO_THROW(reused.serialize(wire.iser));
-	EXPECT_TRUE(reused.spellCurePhysicalAffliction.empty());
-	EXPECT_EQ(reused, empty);
-	EXPECT_EQ(encode(reused, beforeFrozen()), bytes);
-	auto server = request("");
-	CMemorySerializer serverWire(encode(server, beforeFrozen()));
-	serverWire.iser.version = beforeFrozen();
-	auto reusedServer = request("graveDust");
-	ASSERT_NO_THROW(reusedServer.serialize(serverWire.iser));
-	EXPECT_TRUE(reusedServer.ba.spellCurePhysicalAffliction.empty());
-	auto frozen = action("frozen");
-	rejectPrefix(frozen, beforeFrozen());
-	const auto frozenBytes = encode(frozen, Version::NEW_HORIZONS_FROZEN);
-	EXPECT_EQ(decode<BattleAction>(frozenBytes, Version::NEW_HORIZONS_FROZEN), frozen);
 }
 TEST(CurePhysicalSelectorSerialization, EmptyAndFrozen1151BytesStayIdenticalAt1152ForDirectAndOwnedForms)
 {
@@ -331,15 +262,7 @@ TEST(CurePhysicalSelectorSerialization, CrisisOwnedActionShapeIsRetainedAndCurre
 	source.returns.front().action.actionType = EActionType::RETREAT;
 	EXPECT_THROW(source.validateShape(), std::runtime_error); // No new gameplay or shape legality.
 }
-TEST(CurePhysicalSelectorSerialization, ExistingUnrelatedWritePreflightStillRejectsBeforeDirectPayload)
-{
-	auto source = action("");
-	source.spellOvercharge = 1;
-	const auto before = source;
-	const auto old = static_cast<Version>(static_cast<int>(Version::NEW_HORIZONS_MAGIC_ARROW_OVERCHARGE) - 1);
-	rejectPrefix(source, old);
-	EXPECT_EQ(source, before);
-}
+
 TEST(CurePhysicalSelectorSerialization, ReplayAnnouncementUsesDeclaredCodecWithoutApplyingAction)
 {
 	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
@@ -350,11 +273,6 @@ TEST(CurePhysicalSelectorSerialization, ReplayAnnouncementUsesDeclaredCodecWitho
 	EXPECT_EQ(restored.ba, source.ba);
 	EXPECT_EQ(encode(restored, successor), bytes);
 
-	// Explicit historical writing still refuses the selector; actual default writing admits it.
-	CMemorySerializer historicalWriter;
-	historicalWriter.oser.version = Version::NEW_HORIZONS_LEADERSHIP_NEUTRAL_CALIBRATION;
-	EXPECT_THROW(source.serialize(historicalWriter.oser), std::runtime_error);
-	EXPECT_TRUE(historicalWriter.extractBuffer().empty());
 	ASSERT_GE(Version::CURRENT, Version::NEW_HORIZONS_OPTIONAL_QUICK_STUDY);
 	const auto current = ReplayPackSerializer::write(source);
 	EXPECT_EQ(current.version, Version::CURRENT);

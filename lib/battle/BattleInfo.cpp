@@ -1409,12 +1409,6 @@ void BattleInfo::nextRound()
 			stack->removeBonusesRecursive(CSelector(battle::isPolymorphMarker));
 }
 
-void BattleInfo::validateCrisisCommandProfiles(bool supported) const
-{
-	for(const auto side : {BattleSide::ATTACKER, BattleSide::DEFENDER})
-		if(const auto * hero = getSideHero(side))
-			newHorizonsCrisisCommand::validateProfileSerialization(hero->getPerkState().getRules(), supported);
-}
 
 bool BattleInfo::hasPursuitState() const
 {
@@ -1449,7 +1443,7 @@ bool BattleInfo::hasNoQuarterState() const
 	});
 }
 
-void BattleInfo::validateNoQuarterLifetimeSerialization(bool supported) const
+void BattleInfo::validateNoQuarterLifetimeSerialization() const
 {
 	std::set<uint32_t> ids;
 	for(const auto & stack : stacks)
@@ -1470,24 +1464,22 @@ void BattleInfo::validateNoQuarterLifetimeSerialization(bool supported) const
 		if(remaining < 0 || remaining > 2 || (remaining > 0) != hasPenalty
 			|| (hasPenalty && penaltyCount != 1))
 			throw std::runtime_error("Ambiguous No Quarter Morale activation lifetime");
-		if(!supported && remaining != 0)
-			throw std::runtime_error("Cannot discard No Quarter Morale activation lifetime");
 	}
 }
 
-void BattleInfo::validateVeteranDamageHistorySerialization(bool supported) const
+void BattleInfo::validateVeteranDamageHistorySerialization() const
 {
 	for(const auto & stack : stacks)
 	{
 		if(!stack)
 			throw std::runtime_error("Null unit in Veteran snapshot context");
-		stack->validateVeteranDamageHistorySerialization(supported);
+		stack->validateVeteranDamageHistorySerialization();
 	}
 }
 
 std::map<uint32_t, int32_t> BattleInfo::collectNoQuarterLifetimes() const
 {
-	validateNoQuarterLifetimeSerialization(true);
+	validateNoQuarterLifetimeSerialization();
 	std::map<uint32_t, int32_t> result;
 	for(const auto & stack : stacks)
 		if(stack->noQuarterMoraleActivationsRemaining > 0
@@ -1828,7 +1820,7 @@ void BattleInfo::normalizeLegacyHeroCommandState()
 void BattleInfo::postDeserialize()
 {
 	for(const auto side : {BattleSide::ATTACKER, BattleSide::DEFENDER})
-		getSide(side).validateResidualLifeSerialization(true, getSideHero(side));
+		getSide(side).validateResidualLifeSerialization(getSideHero(side));
 	for (const auto & unit : stacks)
 		unit->postDeserialize(getSideArmy(unit->unitSide()));
 
@@ -1871,8 +1863,8 @@ void BattleInfo::postDeserialize()
 				|| getActiveStackID() < 0 || unit->unitId() != static_cast<uint32_t>(getActiveStackID())))
 			throw std::runtime_error("Held lucky attack requires its active pending ranged sequence");
 
-	validateDreadCavalryStateSerialization(true);
-	validateOpportunistSerialization(true);
+	validateDreadCavalryStateSerialization();
+	validateOpportunistSerialization();
 	uint32_t pendingFollowUps = 0;
 	for(const auto & unit : stacks)
 	{
@@ -1911,19 +1903,17 @@ bool BattleInfo::hasReserveMovementState() const
 	});
 }
 
-void BattleInfo::validateOpportunistSerialization(bool supported) const
+void BattleInfo::validateOpportunistSerialization() const
 {
 	for(const auto & stack : stacks)
 	{
 		if(stack && (stack->pursuitMovementRemaining < 0
 			|| (stack->pursuitMovementRemaining > 0
-				&& (!supported || getActiveStackID() < 0
+				&& (getActiveStackID() < 0
 					|| stack->unitId() != static_cast<uint32_t>(getActiveStackID())))))
 			throw std::runtime_error("Cannot discard or accept invalid post-attack movement state");
 		if(stack && stack->luckyOwnAttackSequence)
 		{
-			if(!supported)
-				throw std::runtime_error("Cannot discard an earned own lucky attack sequence");
 			if(!stack->isBallista() || stack->rangedFollowUpDamagePercent <= 0
 				|| getActiveStackID() < 0 || stack->unitId() != static_cast<uint32_t>(getActiveStackID()))
 				throw std::runtime_error("Held lucky attack requires its active pending ranged sequence");

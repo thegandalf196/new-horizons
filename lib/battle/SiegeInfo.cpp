@@ -87,10 +87,8 @@ void SiegeInfo::initializeStructuralHP(int32_t reinforcementBonus)
 	}
 }
 
-void SiegeInfo::validateSerialization(bool governorsSupported) const
+void SiegeInfo::validateSerialization() const
 {
-	if(!governorsSupported && !structuralMaximumHP.empty())
-		throw std::runtime_error("Developed fortifications require the Governors save format");
 	for(const auto & [part, maximum] : structuralMaximumHP)
 	{
 		const auto base = maximumStructuralHP(part);

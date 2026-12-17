@@ -15,7 +15,6 @@
 namespace
 {
 constexpr auto snapshotVersion = ESerializationVersion::NEW_HORIZONS_COMBAT_ACTIVATION_SNAPSHOT;
-constexpr auto previousVersion = static_cast<ESerializationVersion>(static_cast<int>(snapshotVersion) - 1);
 
 class NewHorizonsVeteranHistorySerializationTest : public HeroCommandFixture
 {
@@ -82,22 +81,6 @@ protected:
 		return result;
 	}
 
-	void expectRefusal(CStack & stack, ESerializationVersion version, const char * message)
-	{
-		CMemorySerializer rejected;
-		rejected.oser.version = version;
-		try
-		{
-			rejected.oser & stack;
-			FAIL() << "Expected a stack history rejection";
-		}
-		catch(const std::runtime_error & error)
-		{
-			EXPECT_STREQ(error.what(), message);
-		}
-		EXPECT_TRUE(rejected.extractBuffer().empty());
-	}
-
 	std::unique_ptr<CStack> roundtrip(CStack & stack, ESerializationVersion version)
 	{
 		auto saved = descriptor(stack);
@@ -153,36 +136,6 @@ TEST_F(NewHorizonsVeteranHistorySerializationTest, HistoryWithoutVeteranStillPer
 	auto state = restored->acquireState();
 	EXPECT_EQ(newHorizonsCombatSkills::applyVeteran(state.get(), defenderSideHero), 0);
 	EXPECT_EQ(state->veteranPhysicalDamageSinceActivation, 0);
-}
-
-TEST_F(NewHorizonsVeteranHistorySerializationTest, OldWriterRejectsAuthenticHistoryBeforePrefixAndOldReaderDefaultsZero)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare());
-	ASSERT_NO_FATAL_FAILURE(shoot());
-	// Distinguish the two wire gates on the genuine shot before constructing
-	// either historical descriptor. Neither negative may hide the other.
-	ASSERT_TRUE(recipient->completedActionThisRound);
-	ASSERT_TRUE(source->completedActionThisRound);
-	expectRefusal(*recipient, previousVersion, "Cannot discard Veteran damage history in an older stack format");
-	expectRefusal(*recipient, snapshotVersion, "Cannot discard completed creature action history");
-	expectRefusal(*source, previousVersion, "Cannot discard completed creature action history");
-	auto recipientDescriptor = descriptor(*recipient);
-	expectRefusal(*recipientDescriptor, previousVersion, "Cannot discard Veteran damage history in an older stack format");
-
-	// The attacker's no-damage descriptor remains the older reader control.
-	ASSERT_EQ(source->veteranPhysicalDamageSinceActivation, 0);
-	auto attackerDescriptor = descriptor(*source);
-	CMemorySerializer old;
-	old.oser.version = previousVersion;
-	old.iser.version = previousVersion;
-	old.iser.cb = gameState().get();
-	ASSERT_NO_THROW(old.oser & *attackerDescriptor);
-	CStack restored;
-	restored.veteranPhysicalDamageSinceActivation = 37;
-	ASSERT_NO_THROW(old.iser & restored);
-	EXPECT_EQ(restored.veteranPhysicalDamageSinceActivation, 0);
-	ASSERT_NO_THROW(restored.localInit(battle()));
-	EXPECT_EQ(restored.veteranPhysicalDamageSinceActivation, 0);
 }
 
 TEST_F(NewHorizonsVeteranHistorySerializationTest, NegativeHistoryRejectsWriterBeforePrefixAndMalformedCurrentReader)

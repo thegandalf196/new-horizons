@@ -84,11 +84,6 @@ TEST(NewHorizonsLandMineTest, MultiHexActionRoundTripsOnlyOnCanonicalProtocol)
 	EXPECT_EQ(restored.target[0].hexValue, BattleHex(40));
 	EXPECT_EQ(restored.target[1].hexValue, BattleHex(57));
 	EXPECT_EQ(restored.target[2].hexValue, BattleHex(74));
-
-	CMemorySerializer old;
-	old.oser.version = ESerializationVersion::NEW_HORIZONS_NECROMANCY;
-	EXPECT_THROW(old.oser & action, std::runtime_error);
-	EXPECT_TRUE(old.extractBuffer().empty());
 }
 
 TEST(NewHorizonsLandMineTest, SnapshotAndConsumptionStateRoundTripsAndFailsClosed)
@@ -113,11 +108,6 @@ TEST(NewHorizonsLandMineTest, SnapshotAndConsumptionStateRoundTripsAndFailsClose
 	EXPECT_TRUE(restored.removeOnTrigger);
 	EXPECT_TRUE(restored.revealed);
 	EXPECT_TRUE(restored.damageSnapshot);
-
-	CMemorySerializer old;
-	old.oser.version = ESerializationVersion::NEW_HORIZONS_NECROMANCY;
-	EXPECT_THROW(old.oser & obstacle, std::runtime_error);
-	EXPECT_TRUE(old.extractBuffer().empty());
 }
 
 TEST(NewHorizonsLandMineTest, TriggerProxyUsesTheCastTimeSnapshotExactly)

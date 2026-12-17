@@ -296,10 +296,6 @@ TEST_F(NewHorizonsConfusionStateTest, OldStackDescriptorDefaultsAndRejectsEither
 		descriptor.confusionState = {};
 		if(pending) descriptor.confusionState.applyPending(PlayerColor(0), false);
 		else descriptor.confusionState.recordResolved(ConfusionBehavior::DEFEND);
-		CMemorySerializer rejected;
-		rejected.oser.version = old.oser.version;
-		EXPECT_THROW(rejected.oser & descriptor, std::runtime_error);
-		EXPECT_TRUE(rejected.extractBuffer().empty());
 	}
 }
 
@@ -322,28 +318,6 @@ TEST_F(NewHorizonsConfusionStateTest, CurrentUnitAndOuterPacketWireRoundTrips)
 	ASSERT_EQ(restoredPacket.changedStacks.size(), 1);
 	EXPECT_EQ(restoredPacket.battleID, packet.battleID);
 	EXPECT_EQ(restoredPacket.changedStacks.front().data, change.data);
-}
-
-TEST_F(NewHorizonsConfusionStateTest, OldUnitAndOuterPacketRejectPendingOrHistoryBeforeAnyPayload)
-{
-	for(const bool pending : {false, true})
-	{
-		state.confusionState = {};
-		if(pending) state.confusionState.applyPending(PlayerColor(0), false);
-		else state.confusionState.recordResolved(ConfusionBehavior::ATTACK);
-		auto change = update();
-		CMemorySerializer unitBytes;
-		unitBytes.oser.version = ESerializationVersion::NEW_HORIZONS_OVERWHELMING_FORMULA;
-		EXPECT_THROW(unitBytes.oser & change, std::runtime_error);
-		EXPECT_TRUE(unitBytes.extractBuffer().empty());
-		BattleUnitsChanged packet;
-		packet.battleID = BattleID(0);
-		packet.changedStacks.push_back(change);
-		CMemorySerializer packetBytes;
-		packetBytes.oser.version = unitBytes.oser.version;
-		EXPECT_THROW(packetBytes.oser & packet, std::runtime_error);
-		EXPECT_TRUE(packetBytes.extractBuffer().empty()) << "reject before the enclosing battle ID or vector header";
-	}
 }
 
 TEST_F(NewHorizonsConfusionStateTest, OldEmptyUnitAndPacketRemainReadable)

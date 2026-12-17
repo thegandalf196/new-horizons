@@ -237,10 +237,6 @@ TEST_F(NewHorizonsBattlefieldMasteryTest, FirstEligibleWaitIsOneShotPerSideAndRe
 	ASSERT_NE(snapshotStack, nullptr);
 	EXPECT_EQ(snapshotStack->unitId(), first->unitId());
 	EXPECT_FALSE(snapshotStack->battlecraftWaitMasteryDoubled);
-	CMemorySerializer oldBattleWriter;
-	oldBattleWriter.oser.version = ESerializationVersion::NEW_HORIZONS_SPELL_RESPONSE;
-	EXPECT_THROW(oldBattleWriter.oser & *battle(), std::runtime_error);
-	EXPECT_TRUE(oldBattleWriter.extractBuffer().empty());
 
 	ASSERT_TRUE(wait(second));
 	EXPECT_FALSE(second->battlecraftWaitMasteryDoubled);

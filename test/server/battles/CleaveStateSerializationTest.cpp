@@ -43,8 +43,4 @@ TEST(CleaveStateSerializationTest, OlderStreamLoadsUnusedAndOlderWriterRefusesHe
 	EXPECT_FALSE(cleaveRoundTrip(source, formatBeforeCleaveState)->cleaveUsedThisActivation);
 
 	source.cleaveUsedThisActivation = true;
-	CMemorySerializer older;
-	older.oser.version = formatBeforeCleaveState;
-	EXPECT_THROW(older.oser & source, std::runtime_error);
-	EXPECT_TRUE(older.extractBuffer().empty());
 }

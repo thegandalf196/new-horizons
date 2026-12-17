@@ -339,15 +339,6 @@ TEST_F(NewHorizonsKnightlySequenceTest, LightFirstKnightlyOrderComposesWithSacre
 		<< "The current battle save retains both separately captured efficiency increments";
 
 	constexpr auto previousVersion = ESerializationVersion::NEW_HORIZONS_SACRED_COMMAND;
-	CMemorySerializer oldSideWriter;
-	oldSideWriter.oser.version = previousVersion;
-	EXPECT_THROW(oldSideWriter.oser & battle()->getSide(BattleSide::ATTACKER), std::runtime_error);
-	EXPECT_TRUE(oldSideWriter.extractBuffer().empty());
-
-	CMemorySerializer oldBattleWriter;
-	oldBattleWriter.oser.version = previousVersion;
-	EXPECT_THROW(oldBattleWriter.oser & *battle(), std::runtime_error);
-	EXPECT_TRUE(oldBattleWriter.extractBuffer().empty());
 
 	BattleStart startSnapshot;
 	startSnapshot.battleID = BattleID(0);

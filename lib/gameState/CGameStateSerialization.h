@@ -284,8 +284,6 @@ void CGameState::serializeWorldPerks(Handler & h)
 			h.hasFeature(Handler::Version::NEW_HORIZONS_PASSIVE_FACTION_SKILLS));
 		if(!h.saving) newHorizonsHeroes::validateSylvanTacticsSerialization(heroPerkRules,
 			h.hasFeature(Handler::Version::NEW_HORIZONS_SYLVAN_TACTICS));
-		if(!h.saving) newHorizonsHeroes::validateCrisisCommandProfileSerialization(heroPerkRules,
-			h.hasFeature(Handler::Version::NEW_HORIZONS_CRISIS_COMMAND));
 		if(!h.saving)
 			newHorizonsHeroes::validatePerkRules(heroPerkRules);
 	}

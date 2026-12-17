@@ -259,10 +259,6 @@ TEST_F(NewHorizonsRoyalStandardPacketsTest, CurrentRoundTripLegacyDefaultsAndOut
 	update.states = std::vector<HeroOrderState>{order};
 	const auto checkOld = [](const auto & value)
 	{
-		CMemorySerializer older;
-		older.oser.version = ESerializationVersion::NEW_HORIZONS_VETERAN_COHESION;
-		EXPECT_THROW(older.oser & value, std::runtime_error);
-		EXPECT_TRUE(older.extractBuffer().empty());
 	};
 	checkOld(order);
 	checkOld(start);

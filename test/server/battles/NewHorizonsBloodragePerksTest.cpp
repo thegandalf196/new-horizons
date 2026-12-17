@@ -229,19 +229,6 @@ TEST_F(NewHorizonsBloodragePerksLegacySerializationTest, LegalOffersUnlockFuryAn
 	ASSERT_NE(restored, nullptr);
 	EXPECT_EQ(restored->getBloodrageCapPercent(BattleSide::ATTACKER), 80);
 	EXPECT_EQ(restored->getBloodrageDamagePercent(BattleSide::ATTACKER), 12);
-
-	CMemorySerializer oldWriter;
-	oldWriter.oser.version = ESerializationVersion::BONUS_EFFECT_HOSTILITY;
-	try
-	{
-		oldWriter.oser & *battle();
-		FAIL() << "An older writer cannot silently drop the selected extended cap";
-	}
-	catch(const std::runtime_error & error)
-	{
-		EXPECT_EQ(std::string(error.what()), "Cannot discard non-base Bloodrage cap in an older format");
-	}
-	EXPECT_TRUE(oldWriter.extractBuffer().empty());
 }
 
 TEST_F(NewHorizonsBloodragePerksLegacySerializationTest, LegacyRankOnlySnapshotRestoresTheOrdinaryExpertCap)

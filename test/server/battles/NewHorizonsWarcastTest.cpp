@@ -352,7 +352,7 @@ TEST_F(NewHorizonsWarcastTest, FocusFireWarcastsEveryShooterThroughAnEnemyCarryi
 	EXPECT_EQ(state.warcastPercentFor(enemy->unitId()), 0);
 }
 
-TEST(NewHorizonsWarcastPersistence, OrderSnapshotRoundTripsLoadsInertFromOlderFormatsAndRejectsDownsave)
+TEST(NewHorizonsWarcastPersistence, OrderSnapshotRoundTripsAndRejectsMalformedShape)
 {
 	HeroOrderState source;
 	source.command = HeroCommand::RIPOSTE;
@@ -373,21 +373,6 @@ TEST(NewHorizonsWarcastPersistence, OrderSnapshotRoundTripsLoadsInertFromOlderFo
 	HeroOrderState restored;
 	ASSERT_NO_THROW(current.iser & restored);
 	EXPECT_EQ(restored, source);
-
-	CMemorySerializer old;
-	old.oser.version = ESerializationVersion::NEW_HORIZONS_SYLVAN_AMBUSH;
-	old.iser.version = ESerializationVersion::NEW_HORIZONS_SYLVAN_AMBUSH;
-	EXPECT_THROW(old.oser & source, std::runtime_error);
-	HeroOrderState legacy = source;
-	legacy.warcast.recipients.clear();
-	legacy.warcast.riders = 0;
-	legacy.warcast.meditation = false;
-	legacy.warcast.unbroken = false;
-	legacy.divineDisciplineRecipientUnitIds.clear();
-	ASSERT_NO_THROW(old.oser & legacy);
-	HeroOrderState legacyRestored = source;
-	ASSERT_NO_THROW(old.iser & legacyRestored);
-	EXPECT_TRUE(legacyRestored.warcast.empty());
 
 	HeroOrderState unsorted = source;
 	std::swap(unsorted.warcast.recipients[0], unsorted.warcast.recipients[1]);

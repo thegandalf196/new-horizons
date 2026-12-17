@@ -70,7 +70,7 @@ void CGameState::validateGovernorJurisdictionSerialization(bool supported) const
 	if(!governorInterregnum.empty() && (!map || !getSettings().getBoolean(EGameSettings::TOWNS_GOVERNORS)))
 		throw std::runtime_error("Governor interregnum requires enabled Governors");
 	for(const auto & battle : currentBattles)
-		battle->si.validateSerialization(supported);
+		battle->si.validateSerialization();
 }
 
 void CGameState::validateGovernorFoundrySerialization(bool supported) const

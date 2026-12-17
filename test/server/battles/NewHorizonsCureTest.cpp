@@ -1207,11 +1207,6 @@ TEST_F(NewHorizonsCureTest, BattleActionSelectionRoundTripsAndCannotBeDiscardedB
 	BattleAction restored;
 	ASSERT_NO_THROW(current.iser & restored);
 	EXPECT_EQ(restored.spellCureAffliction, SpellID::DISEASE);
-
-	CMemorySerializer old;
-	old.oser.version = ESerializationVersion::NEW_HORIZONS_CHAIN_GATE;
-	EXPECT_THROW(old.oser & action, std::runtime_error);
-	EXPECT_TRUE(old.extractBuffer().empty());
 }
 
 TEST_F(NewHorizonsCureTest, HealsByTwentyFivePlusFloorOnePointFiveSpellPower)
@@ -1472,12 +1467,12 @@ TEST_F(NewHorizonsCureTest, NonCureSpellRejectsCureSelectorBeforeSpendingMana)
 	EXPECT_EQ(battle()->battleCastSpells(BattleSide::ATTACKER), 0);
 }
 
-
 TEST_F(NewHorizonsCureTest, LegacyCureRejectsAfflictionSelectorBeforeSpendingMana)
 {
 	optIntoNewCure = false;
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	ASSERT_NO_FATAL_FAILURE(injure(2));
+
 	const auto legacyMana = attackerSideHero->getManaAvailable();
 	EXPECT_FALSE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0),
 		cureAction(target, SpellID::POISON)));

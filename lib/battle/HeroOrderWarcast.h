@@ -59,17 +59,10 @@ struct DLL_LINKAGE WarcastSnapshot
 	/// Appended after every older Order field; older formats read it inert.
 	template <typename Handler> void serializeAppended(Handler & h)
 	{
-		if(h.saving && !empty() && !h.hasFeature(Handler::Version::NEW_HORIZONS_WARCAST))
-			throw std::runtime_error("Cannot discard Warcasting Order snapshot");
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_WARCAST))
-		{
-			h & recipients;
-			h & riders;
-			h & meditation;
-			h & unbroken;
-		}
-		else if(!h.saving)
-			*this = WarcastSnapshot();
+		h & recipients;
+		h & riders;
+		h & meditation;
+		h & unbroken;
 	}
 };
 }

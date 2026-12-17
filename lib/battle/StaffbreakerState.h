@@ -18,17 +18,8 @@ struct DLL_LINKAGE StaffbreakerState
 
 	template <typename Handler> void serialize(Handler & h)
 	{
-		if(h.saving && stacks != 0 && !h.hasFeature(Handler::Version::NEW_HORIZONS_STRONGHOLD_SPECIALTIES))
-			throw std::runtime_error("Cannot discard Staffbreaker stacks in an older format");
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_STRONGHOLD_SPECIALTIES))
-		{
-			h & stacks;
-			if(!h.saving && stacks > MAX_SERIALIZED_STACKS)
-				throw std::runtime_error("Invalid Staffbreaker stack count");
-		}
-		else if(!h.saving)
-		{
-			stacks = 0;
-		}
+		h & stacks;
+		if(!h.saving && stacks > MAX_SERIALIZED_STACKS)
+			throw std::runtime_error("Invalid Staffbreaker stack count");
 	}
 };

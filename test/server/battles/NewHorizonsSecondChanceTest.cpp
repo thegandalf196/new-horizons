@@ -200,11 +200,6 @@ TEST(SylvanLuckRulesTest, SecondChanceAndStrikePacketRoundTripWithLegacyDefaults
 	ASSERT_TRUE(restoredPacket.fortuneState);
 	EXPECT_EQ(*restoredPacket.fortuneState, spent);
 
-	CMemorySerializer rejectedDowngrade;
-	rejectedDowngrade.oser.version = ESerializationVersion::NEW_HORIZONS_PERFECT_MOMENT;
-	EXPECT_THROW(rejectedDowngrade.oser & spent, std::runtime_error);
-	EXPECT_TRUE(rejectedDowngrade.extractBuffer().empty());
-
 	SylvanLuckState legacyValue;
 	legacyValue.serendipity = true;
 	CMemorySerializer legacyWire;

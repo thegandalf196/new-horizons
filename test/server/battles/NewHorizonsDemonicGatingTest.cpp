@@ -2038,17 +2038,8 @@ TEST(NewHorizonsDemonicGatingWire, ChainGateStateAndAttackMarkerRoundTripOnlyOnN
 	ASSERT_EQ(restored.pendingDemonicGates.size(), 1u);
 	EXPECT_TRUE(restored.pendingDemonicGates.front().chainGateAccelerated);
 
-	CMemorySerializer oldSide;
-	oldSide.oser.version = ESerializationVersion::NEW_HORIZONS_DEMONIC_RESERVE;
-	EXPECT_THROW(oldSide.oser & outgoing, std::runtime_error);
-	EXPECT_TRUE(oldSide.extractBuffer().empty());
-
 	SideInBattle acceleratedOnly(nullptr);
 	acceleratedOnly.pendingDemonicGates.push_back(accelerated);
-	CMemorySerializer oldAccelerated;
-	oldAccelerated.oser.version = ESerializationVersion::NEW_HORIZONS_DEMONIC_RESERVE;
-	EXPECT_THROW(oldAccelerated.oser & acceleratedOnly, std::runtime_error);
-	EXPECT_TRUE(oldAccelerated.extractBuffer().empty());
 
 	SideInBattle legacySide(nullptr);
 	CMemorySerializer previousVersionSide;
@@ -2061,10 +2052,6 @@ TEST(NewHorizonsDemonicGatingWire, ChainGateStateAndAttackMarkerRoundTripOnlyOnN
 
 	SideInBattle usedMasterGateOnly(nullptr);
 	usedMasterGateOnly.masterGateUsed = true;
-	CMemorySerializer oldMasterGateSide;
-	oldMasterGateSide.oser.version = ESerializationVersion::NEW_HORIZONS_MAGE_GUILD_SLOTS;
-	EXPECT_THROW(oldMasterGateSide.oser & usedMasterGateOnly, std::runtime_error);
-	EXPECT_TRUE(oldMasterGateSide.extractBuffer().empty());
 
 	BattleAttack attack;
 	attack.battleID = BattleID(7);

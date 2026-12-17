@@ -245,11 +245,6 @@ TEST_F(NewHorizonsObstacleMovementCostTest, MovementCostPersistsInJsonPacketsAnd
 	ASSERT_NO_THROW(current.iser & binaryRestored);
 	EXPECT_EQ(binaryRestored.movementCost, 7);
 
-	CMemorySerializer oldWriter;
-	oldWriter.oser.version = ESerializationVersion::NEW_HORIZONS_LAND_SURVEYOR;
-	EXPECT_THROW(oldWriter.oser & obstacle, std::runtime_error);
-	EXPECT_TRUE(oldWriter.extractBuffer().empty());
-
 	SpellCreatedObstacle legacyObstacle;
 	CMemorySerializer legacy;
 	legacy.oser.version = ESerializationVersion::NEW_HORIZONS_LAND_SURVEYOR;

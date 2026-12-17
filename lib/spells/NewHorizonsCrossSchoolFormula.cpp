@@ -31,12 +31,12 @@ bool differentSchools(const std::vector<SpellSchool> & prior, const std::vector<
 		{ return std::find(prior.begin(), prior.end(), school) != prior.end(); });
 }
 
-void validateState(const IBattleInfo & battle, const State & state, bool supported)
+void validateState(const IBattleInfo & battle, const State & state)
 {
 	state.validate();
 	if(!state.hasState())
 		return;
-	if(!supported || state.round > battle.getRound() || state.spell.num < 0
+	if(state.round > battle.getRound() || state.spell.num < 0
 		|| static_cast<size_t>(state.spell.num) >= LIBRARY->spellh->objects.size()
 		|| !newHorizonsMagic::rulesActive(battle.getMagicRules())
 		|| !newHorizonsMagic::spellAllowedByHeroRoster(battle.getMagicRules(), state.spell)

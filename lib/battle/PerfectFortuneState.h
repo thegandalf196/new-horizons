@@ -29,21 +29,14 @@ struct DLL_LINKAGE PerfectFortuneState
 	template <typename Handler> void validateSerialization(Handler & h) const
 	{
 		validate();
-		if(!h.hasFeature(Handler::Version::NEW_HORIZONS_PERFECT_FORTUNE) && *this != PerfectFortuneState{})
-			throw std::runtime_error("Cannot discard Perfect Fortune battle state");
 	}
 	template <typename Handler> void serialize(Handler & h)
 	{
 		if(h.saving)
 			validateSerialization(h);
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_PERFECT_FORTUNE))
-		{
-			h & enabled;
-			h & used;
-			if(!h.saving)
-				validate();
-		}
-		else if(!h.saving)
-			*this = {};
+		h & enabled;
+		h & used;
+		if(!h.saving)
+			validate();
 	}
 };

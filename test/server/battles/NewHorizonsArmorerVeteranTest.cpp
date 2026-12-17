@@ -264,13 +264,6 @@ TEST_F(NewHorizonsArmorerVeteranTest, UnitUpdateCarriesHistoryAndOlderWritersCan
 	EXPECT_THROW(oldWriter.oser & packet.changedStacks.front(), std::runtime_error);
 	EXPECT_TRUE(oldWriter.extractBuffer().empty());
 
-	CMemorySerializer battleWriter;
-	battleWriter.oser.version = static_cast<ESerializationVersion>(
-		static_cast<int>(ESerializationVersion::NEW_HORIZONS_COMBAT_ACTIVATION_SNAPSHOT) - 1);
-	EXPECT_THROW(battleWriter.oser & *battle(), std::runtime_error)
-		<< "Older binary battle snapshots must still fail closed before discarding damage history";
-	EXPECT_TRUE(battleWriter.extractBuffer().empty());
-
 	const auto restoredBattle = CMemorySerializer::deepCopy(*battle(), gameState().get());
 	ASSERT_NE(restoredBattle, nullptr);
 	const auto restored = std::find_if(restoredBattle->stacks.begin(), restoredBattle->stacks.end(),

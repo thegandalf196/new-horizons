@@ -225,10 +225,6 @@ TEST_F(NewHorizonsMoraleActivationTest, OldStackWriterRejectsBeforePrefixAndOrdi
 	CStackBasicDescriptor descriptor(creatureByName("core:griffin"), 3);
 	CStack source(&descriptor, PlayerColor(0), 70, BattleSide::ATTACKER);
 	source.hadMorale = true; source.moraleExtraActivation = true;
-	CMemorySerializer rejected;
-	rejected.oser.version = ESerializationVersion::NEW_HORIZONS_IMPLOSION;
-	EXPECT_THROW(source.serialize(rejected.oser), std::runtime_error);
-	EXPECT_TRUE(rejected.extractBuffer().empty());
 	source.moraleExtraActivation = false;
 	CMemorySerializer ordinary;
 	ordinary.oser.version = ordinary.iser.version = ESerializationVersion::NEW_HORIZONS_IMPLOSION;

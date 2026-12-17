@@ -9,15 +9,13 @@
 #include "../../mapObjects/CGHeroInstance.h"
 namespace newHorizonsHeroes
 {
-void validateManaLeechesSerialization(const JsonNode & development, bool supported)
+void validateManaLeechesSerialization(const JsonNode & development)
 {
 	if(!development.isStruct() || !development.Struct().contains("additionalSpecialties"))
 		return;
 	const auto & table = development["additionalSpecialties"];
 	if(!table.isStruct() || !table.Struct().contains("manaLeeches"))
 		return;
-	if(!supported)
-		throw std::runtime_error("Captured Mana Leeches require the new save format");
 	validateAdditionalSpecialtiesSerialization(development, true);
 }
 std::optional<int> manaLeechesAmount(const JsonNode & development)
@@ -27,7 +25,7 @@ std::optional<int> manaLeechesAmount(const JsonNode & development)
 	const auto & table = development["additionalSpecialties"];
 	if(!table.isStruct() || !table.Struct().contains("manaLeeches"))
 		return std::nullopt;
-	validateManaLeechesSerialization(development, true);
+	validateManaLeechesSerialization(development);
 	return static_cast<int>(table["manaLeeches"]["manaPerDamagingAttackSequence"].Integer());
 }
 bool hasManaLeeches(const CGHeroInstance * hero)

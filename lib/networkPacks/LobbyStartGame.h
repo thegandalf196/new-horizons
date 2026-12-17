@@ -24,8 +24,8 @@ struct DLL_LINKAGE LobbyStartGame : public CLobbyPackToPropagate
 	std::shared_ptr<CGameState> initializedGameState;
 
 	void visitTyped(ICPackVisitor & visitor) override;
-	void validateCrossSchoolFormulaSerialization(bool supported) const;
-	void validateOpportunistSerialization(bool supported) const;
+	void validateCrossSchoolFormulaSerialization() const;
+	void validateOpportunistSerialization() const;
 	void validateNewHorizonsProspectorSerialization(bool supported) const;
 	void validateNewHorizonsScholarSerialization() const;
 	void validateProtectedAdventureMobilitySerialization() const;
@@ -33,7 +33,7 @@ struct DLL_LINKAGE LobbyStartGame : public CLobbyPackToPropagate
 	void validatePlagueRulesSerialization(bool supported) const;
 	void validateNewHorizonsLegendaryReputationSerialization() const;
 	void validateRecruitmentTrainingSerialization() const;
-	void validateExtendSpellSerialization(bool supported) const;
+	void validateExtendSpellSerialization() const;
 	void validateNewHorizonsSageSerialization() const;
 	void validateNewHorizonsMagnateSerialization() const;
 	void validateNewHorizonsHasteSpecialtySerialization(bool supported) const;
@@ -63,7 +63,6 @@ struct DLL_LINKAGE LobbyStartGame : public CLobbyPackToPropagate
 	void validateCombatScalarSerialization(bool finalLuckSupported, bool moraleSupported) const;
 	void validateNeutralLeadershipCalibrationSerialization(bool supported) const;
 	void validateNewHorizonsCoroniusHolyWrathSerialization(bool supported) const;
-	void validateCrisisCommandSerialization(bool supported) const;
 
 	void validateOwnedBonusSerialization(BonusSerializationContext context) const;
 	void validateGovernorResearchSerialization(bool supported) const;
@@ -135,7 +134,6 @@ void LobbyStartGame::validateGameplayRulesWriteCompatibility(Handler & h) const
 		validateProtectedAdventureMobilitySerialization();
 	if(h.saving)
 		validateRecruitmentTrainingSerialization();
-	if(h.saving) validateCrisisCommandSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_CRISIS_COMMAND));
 }
 
 template <typename Handler>
@@ -171,9 +169,9 @@ void LobbyStartGame::validateSpecialtiesWriteCompatibility(Handler & h) const
 	if(h.saving)
 		validateNewHorizonsRemainingStartSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_REMAINING_START_REPLACEMENTS));
 	if(h.saving)
-		validateOpportunistSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_OPPORTUNIST));
+		validateOpportunistSerialization();
 	if(h.saving)
-		validateCrossSchoolFormulaSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_CROSS_SCHOOL_FORMULA));
+		validateCrossSchoolFormulaSerialization();
 	if(h.saving)
 		validateNewHorizonsArtifactManaRegenerationSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_ARTIFACT_MANA_REGENERATION));
 	if(h.saving)
@@ -213,7 +211,7 @@ void LobbyStartGame::validateHeroProgressionWriteCompatibility(Handler & h) cons
 	if(h.saving)
 		validateNewHorizonsLegendaryReputationSerialization();
 	if(h.saving)
-		validateExtendSpellSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_SPELLCRAFT_TARGET_DURATION));
+		validateExtendSpellSerialization();
 	if(h.saving)
 		validateNewHorizonsSageSerialization();
 }

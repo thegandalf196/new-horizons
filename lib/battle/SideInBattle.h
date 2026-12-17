@@ -78,23 +78,13 @@ struct DLL_LINKAGE SideInBattle : public GameCallbackHolder
 		template <typename Handler> void serialize(Handler & h)
 		{
 			if(h.saving) validate();
-			if(h.saving && temporary && !h.hasFeature(Handler::Version::NEW_HORIZONS_PASSIVE_FACTION_SKILLS))
-				throw std::runtime_error("Cannot discard temporary Gate provenance");
-			if(h.saving && chainGateAccelerated && !h.hasFeature(Handler::Version::NEW_HORIZONS_CHAIN_GATE))
-				throw std::runtime_error("Cannot discard accelerated Chain Gate state");
 			h & creature;
 			h & count;
 			h & position;
 			h & arrivalRound;
 			h & sourceUnitId;
-			if(h.hasFeature(Handler::Version::NEW_HORIZONS_CHAIN_GATE))
-				h & chainGateAccelerated;
-			else if(!h.saving)
-				chainGateAccelerated = false;
-			if(h.hasFeature(Handler::Version::NEW_HORIZONS_PASSIVE_FACTION_SKILLS))
-				h & temporary;
-			else if(!h.saving)
-				temporary = false;
+			h & chainGateAccelerated;
+			h & temporary;
 			if(!h.saving) validate();
 		}
 	};
@@ -122,15 +112,10 @@ struct DLL_LINKAGE SideInBattle : public GameCallbackHolder
 		template <typename Handler> void serialize(Handler & h)
 		{
 			if(h.saving) validate();
-			if(h.saving && temporary && !h.hasFeature(Handler::Version::NEW_HORIZONS_PASSIVE_FACTION_SKILLS))
-				throw std::runtime_error("Cannot discard temporary gated-stack provenance");
 			h & unitId;
 			h & creature;
 			h & initialCount;
-			if(h.hasFeature(Handler::Version::NEW_HORIZONS_PASSIVE_FACTION_SKILLS))
-				h & temporary;
-			else if(!h.saving)
-				temporary = false;
+			h & temporary;
 			if(!h.saving) validate();
 		}
 	};
@@ -260,21 +245,20 @@ struct DLL_LINKAGE SideInBattle : public GameCallbackHolder
 	MetamagicDoubleCastState metamagicDoubleCast; // Metamagic 6 offer and per-combat uses
 	StaffbreakerState staffbreaker; // Yog's stacks from enemy hero spells
 	std::set<uint32_t> spoilsOfRageDestroyedUnits;
-	void validatePassiveFactionSerialization(bool supported) const;
-	void validateManaLeechesSerialization(bool supported) const;
-	void validateResidualLifeShape(bool supported) const
+	void validatePassiveFactionSerialization() const;
+	void validateManaLeechesSerialization() const;
+	void validateResidualLifeShape() const
 	{
-		if(residualLifeDamage < 0 || residualLifeDamage > 100000000 || (!supported && residualLifeDamage != 0))
+		if(residualLifeDamage < 0 || residualLifeDamage > 100000000)
 			throw std::runtime_error("Invalid or unrepresentable Residual Life progress");
 	}
-	void validateResidualLifeSerialization(bool supported, const CGHeroInstance * hero) const;
-	void validateRecoverySpecialtySerialization(bool supported) const;
-	void validateManaFurnaceSerialization(bool supported) const;
+	void validateResidualLifeSerialization(const CGHeroInstance * hero) const;
+	void validateRecoverySpecialtySerialization() const;
+	void validateManaFurnaceSerialization() const;
 	int32_t legacySpellPointCompletionCeiling() const;
 	/// Validate decoded typed state or reconstruct grants from captured legacy counters.
 	/// Mutates only this side's ledger; callers retain battle-level validation order.
-	void restoreHeroActionAllowancesAfterLoad(int32_t round, bool usesSharedActionBudget,
-		bool typedAllowancesSupported);
+	void restoreHeroActionAllowancesAfterLoad(int32_t round, bool usesSharedActionBudget);
 
 	static constexpr uint8_t COMPLETED_HERO_SPELL_LEVELS_MASK =
 		static_cast<uint8_t>((1u << GameConstants::SPELL_LEVELS) - 1u);
@@ -439,13 +423,6 @@ struct DLL_LINKAGE SideInBattle : public GameCallbackHolder
 			return order.knightlySequenceEfficiencyBonusPercent != 0;
 		});
 	}
-	/// Rejects an older writer before any bytes when it would drop stacks or a captured Order term.
-	template <typename Handler> void validateStaffbreakerSerialization(Handler & h) const
-	{
-		if(h.saving && !h.hasFeature(Handler::Version::NEW_HORIZONS_STRONGHOLD_SPECIALTIES) && (!spoilsOfRageDestroyedUnits.empty() || staffbreaker.stacks != 0
-			|| std::ranges::any_of(orderStates, [](const HeroOrderState & order) { return order.staffbreakerEfficiencyBonusPercent != 0; })))
-			throw std::runtime_error("Cannot discard Staffbreaker battle state in an older format");
-	}
 	bool hasMandateOfHeavenState() const
 	{
 		return heroActionAllowances.divineMandateCompletedPairs
@@ -458,46 +435,33 @@ struct DLL_LINKAGE SideInBattle : public GameCallbackHolder
 
 	template <typename Handler> void serialize(Handler &h)
 	{
-		validateStaffbreakerSerialization(h);
 		if(h.saving)
-			validateResidualLifeShape(h.hasFeature(Handler::Version::NEW_HORIZONS_NECROPOLIS_SPECIALTIES));
+			validateResidualLifeShape();
 		if(h.saving)
 			leadershipComposition.validate();
-		heroActionAllowances.validateHeroicSpiritSerialization(h);
 		for(const auto & order : orderStates)
 			order.validateHeroLuckSerialization(h);
 		commandResources.validate();
 		elementalAttunementProfile.validate();
 		if(elementalAttunementMask > 15) throw std::runtime_error("Invalid elemental Attunement mask");
-		if(h.saving && !h.hasFeature(Handler::Version::NEW_HORIZONS_NATIVE_RULES_REDESIGN)
-			&& (commandResources.initialized || elementalAttunementMask != 0))
-			throw std::runtime_error("Cannot discard native rules redesign battle state");
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_NATIVE_RULES_REDESIGN))
-		{
-			h & commandResources;
-			h & elementalAttunementMask;
-			h & elementalAttunementProfile;
-			if(elementalAttunementMask > 15) throw std::runtime_error("Invalid elemental Attunement mask");
-		}
-		else if(!h.saving) { commandResources = {}; elementalAttunementMask = 0; elementalAttunementProfile = {}; }
+		h & commandResources;
+		h & elementalAttunementMask;
+		h & elementalAttunementProfile;
+		if(elementalAttunementMask > 15) throw std::runtime_error("Invalid elemental Attunement mask");
 		if(h.saving)
-			validatePassiveFactionSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_PASSIVE_FACTION_SKILLS));
+			validatePassiveFactionSerialization();
 		if(h.saving) sylvanLuck.validateSerializationPrefix(h);
 		if(h.saving)
-			validateManaLeechesSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_MANA_LEECHES));
+			validateManaLeechesSerialization();
 		if(h.saving)
-			validateRecoverySpecialtySerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_RECOVERY_SPECIALTIES));
+			validateRecoverySpecialtySerialization();
 		if(h.saving)
-			validateManaFurnaceSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_ADDITIONAL_SPECIALTIES));
+			validateManaFurnaceSerialization();
 		if(h.saving)
 			rapidResponse.validateSerialization(h);
 		for(const auto & order : orderStates)
 			order.validateRoyalStandardSerialization(h);
 		heroActionAllowances.validateSharedPurposeSerialization(h);
-		if(h.saving && phoenixSparkUsed && !h.hasFeature(Handler::Version::NEW_HORIZONS_PHOENIX_SPARK))
-			throw std::runtime_error("Cannot discard Phoenix Spark combat use from an older side format");
-		if(h.saving && rebirthChainUsed && !h.hasFeature(Handler::Version::NEW_HORIZONS_REBIRTH_CHAIN))
-			throw std::runtime_error("Cannot discard Rebirth Chain combat use");
 		if(h.saving)
 			armorerDefiant.validateSerialization(h);
 		if(h.saving)
@@ -506,93 +470,23 @@ struct DLL_LINKAGE SideInBattle : public GameCallbackHolder
 			perfectFortune.validateSerialization(h);
 		if(h.saving)
 			luckSerendipity.validateSerialization(h);
-		if(h.saving && hasSacredCommandOrderState()
-			&& !h.hasFeature(Handler::Version::NEW_HORIZONS_SACRED_COMMAND))
-			throw std::runtime_error("Cannot discard Sacred Command battle Order state");
-		if(h.saving && hasKnightlySequenceOrderState()
-			&& !h.hasFeature(Handler::Version::NEW_HORIZONS_KNIGHTLY_SEQUENCE))
-			throw std::runtime_error("Cannot discard Knightly Sequence battle Order state");
-		if(h.saving && hasMandateOfHeavenState()
-			&& !h.hasFeature(Handler::Version::NEW_HORIZONS_MANDATE_OF_HEAVEN))
-			throw std::runtime_error("Cannot discard the Mandate of Heaven pair count");
-		if(h.saving && (runningStartSpeed != 0 || runningStartInitiativePercent != 0 || acceptedHeroManaRefunded != 0)
-			&& !h.hasFeature(Handler::Version::NEW_HORIZONS_DUNGEON_SPECIALTIES))
-			throw std::runtime_error("Cannot discard Running Start battle snapshot");
-		if(h.saving && firstRoundMoraleModifier != 0
-			&& !h.hasFeature(Handler::Version::NEW_HORIZONS_FORCED_MARCH))
-			throw std::runtime_error("Cannot discard first-round battle Morale modifier");
-		if(h.saving && (extendSpellLastRound < -1
-			|| (extendSpellLastRound >= 0 && !h.hasFeature(Handler::Version::NEW_HORIZONS_SPELLCRAFT_TARGET_DURATION))))
+		if(h.saving && (extendSpellLastRound < -1))
 			throw std::runtime_error("Invalid or unsupported Extend Spell receipt");
-		if(h.saving && spellResponseState.hasState()
-			&& !h.hasFeature(Handler::Version::NEW_HORIZONS_SPELL_RESPONSE))
-			throw std::runtime_error("Cannot discard Spell Response state in an older battle format");
 		if(h.saving)
 			spellResponseState.validate();
 		if(h.saving)
 		{
 			overwhelmingFormulaState.validateShape();
-			if(overwhelmingFormulaState.hasState()
-				&& !h.hasFeature(Handler::Version::NEW_HORIZONS_OVERWHELMING_FORMULA))
-				throw std::runtime_error("Cannot discard Overwhelming Formula state in an older battle format");
 		}
 		if(h.saving && initialArmyIsWandering && !initialArmyValue)
 			throw std::runtime_error("Wandering battle army has no initial Army Value snapshot");
-		if(h.saving && !h.hasFeature(Handler::Version::BATTLE_INITIAL_ARMY_VALUE)
-			&& (initialArmyValue.has_value() || initialArmyIsWandering))
-			throw std::runtime_error("Cannot discard initial battle Army Value snapshot");
-		if(h.saving && !h.hasFeature(Handler::Version::NEW_HORIZONS_DOUBLE_COMMAND)
-			&& (doubleCommandState != DoubleCommandState{}
-				|| std::any_of(heroActionAllowances.grants.begin(), heroActionAllowances.grants.end(), [](const auto & grant)
-				{
-					return grant.source == HeroActionAllowanceState::GrantSource::DOUBLE_COMMAND;
-				})))
-			throw std::runtime_error("Cannot discard Double Command battle state");
-		if(h.saving && !h.hasFeature(Handler::Version::NEW_HORIZONS_BATTLE_PLAN)
-			&& (preCombatOrderState != PreCombatOrderState{}
-				|| std::any_of(heroActionAllowances.grants.begin(), heroActionAllowances.grants.end(), [](const auto & grant)
-				{
-					return grant.source == HeroActionAllowanceState::GrantSource::BATTLE_PLAN;
-				})))
-			throw std::runtime_error("Cannot discard Battle Plan battle state");
-		if(h.saving && !h.hasFeature(Handler::Version::NEW_HORIZONS_MULTIPLE_ORDERS)
-			&& orderStates.size() > 1)
-			throw std::runtime_error("Cannot discard simultaneous Hero Orders in an older format");
 		if(h.saving)
 		{
 			validateOrderStates();
 			validateDoubleCommandState();
 			validatePreCombatOrderState();
 		}
-		if(h.saving && !h.hasFeature(Handler::Version::NEW_HORIZONS_CHAIN_GATE) && hasChainGateState())
-			throw std::runtime_error("Cannot discard Chain Gate battle state");
-		if(h.saving && !h.hasFeature(Handler::Version::NEW_HORIZONS_HERO_ACTION_ALLOWANCES)
-			&& heroActionAllowances != HeroActionAllowanceState{})
-			throw std::runtime_error("Cannot discard Hero Action allowance battle state");
-		if(h.saving && masterGateUsed && !h.hasFeature(Handler::Version::NEW_HORIZONS_MASTER_GATE))
-			throw std::runtime_error("Cannot discard Master Gate battle state");
-		if(h.saving && relentlessAssault.hasState()
-			&& !h.hasFeature(Handler::Version::NEW_HORIZONS_RELENTLESS_ASSAULT))
-			throw std::runtime_error("Cannot discard Relentless Assault battle state");
-		if(h.saving && heroSpellCastCompleted
-			&& !h.hasFeature(Handler::Version::BATTLE_COMPLETED_HERO_SPELL))
-			throw std::runtime_error("Cannot discard completed hero spell battle state");
-		if(h.saving && completedHeroSpellLevels != 0
-			&& !h.hasFeature(Handler::Version::BATTLE_COMPLETED_HERO_SPELL_LEVELS))
-			throw std::runtime_error("Cannot discard completed hero spell level battle state");
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_SYLVAN_LUCK))
-			h & sylvanLuck;
-		else if(!h.saving)
-			sylvanLuck = {};
-		else if(sylvanLuck != SylvanLuckState{})
-			throw std::runtime_error("Cannot discard Sylvan Luck battle state");
-		if(h.saving && temporalFieldUsed && !h.hasFeature(Handler::Version::NEW_HORIZONS_TEMPORAL_FIELD))
-			throw std::runtime_error("Cannot discard consumed Temporal Field battle state");
-		if(h.saving && !h.hasFeature(Handler::Version::NEW_HORIZONS_TARGETED_COMMANDS)
-			&& (focusFire || activeOrder == HeroCommand::FOCUS_FIRE))
-			throw std::runtime_error("Cannot discard New Horizons targeted command state");
-		if(h.saving && !h.hasFeature(Handler::Version::NEW_HORIZONS_CANONICAL_ORDERS) && !orderStates.empty())
-			throw std::runtime_error("Cannot discard New Horizons canonical Order state");
+		h & sylvanLuck;
 		h & color;
 		h & heroID;
 		h & armyObjectID;
@@ -601,294 +495,137 @@ struct DLL_LINKAGE SideInBattle : public GameCallbackHolder
 		h & enchanterCounter;
 		h & initialMana;
 		h & additionalMana;
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_TEMPORAL_FIELD))
+		h & temporalFieldUsed;
+		h & heroCommandUsed;
+		HeroCommand legacyDoctrine = HeroCommand::NONE;
+		h & legacyDoctrine;
+		h & activeOrder;
+		if(!h.saving)
 		{
-			h & temporalFieldUsed;
-		}
-		else if(!h.saving)
-		{
-			temporalFieldUsed = false;
-		}
-		if(h.hasFeature(Handler::Version::HERO_COMMANDS))
-		{
-			h & heroCommandUsed;
-			HeroCommand legacyDoctrine = HeroCommand::NONE;
-			h & legacyDoctrine;
-			h & activeOrder;
-			if(!h.saving)
-			{
-				// A legacy doctrine may have consumed the old round action, but it
-				// must not become current gameplay after a load. Keep that budget
-				// bit while dropping only the obsolete Doctrine identity. Preserve
-				// the raw Order temporarily so BattleInfo can remove any matching
-				// legacy round bonuses before clearing a decode-only Order ID.
-				activeDoctrine = HeroCommand::NONE;
-			}
-		}
-		else if(!h.saving)
-		{
-			heroCommandUsed = false;
+			// A legacy doctrine may have consumed the old round action, but it
+			// must not become current gameplay after a load. Keep that budget
+			// bit while dropping only the obsolete Doctrine identity. Preserve
+			// the raw Order temporarily so BattleInfo can remove any matching
+			// legacy round bonuses before clearing a decode-only Order ID.
 			activeDoctrine = HeroCommand::NONE;
-			activeOrder = HeroCommand::NONE;
 		}
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_TARGETED_COMMANDS))
-		{
-			h & focusFire;
-		}
-		else if(!h.saving)
-		{
-			focusFire.reset();
-		}
+		h & focusFire;
 		std::optional<HeroOrderState> legacyOrderProjection;
 		if(h.saving)
 			legacyOrderProjection = lastOrder();
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_CANONICAL_ORDERS))
-		{
-			// Preserve this historical optional slot unchanged. Multiple-order
-			// saves append the authoritative collection at the end of this record.
-			h & legacyOrderProjection;
-			if(!h.saving)
-			{
-				orderStates.clear();
-				if(legacyOrderProjection)
-					orderStates.push_back(*legacyOrderProjection);
-				validateOrderStates();
-			}
-		}
-		else if(!h.saving)
+		// Preserve this historical optional slot unchanged. Multiple-order
+		// saves append the authoritative collection at the end of this record.
+		h & legacyOrderProjection;
+		if(!h.saving)
 		{
 			orderStates.clear();
-			legacyOrderProjection.reset();
+			if(legacyOrderProjection)
+				orderStates.push_back(*legacyOrderProjection);
+			validateOrderStates();
 		}
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_DEMONIC_RESERVE))
-		{
-			h & demonicReserve;
-			h & pendingDemonicGates;
-			h & gatedDemonicStacks;
-		}
-		else if(!h.saving)
-		{
-			demonicReserve.clear();
-			pendingDemonicGates.clear();
-			gatedDemonicStacks.clear();
-		}
-		else if(!demonicReserve.empty() || !pendingDemonicGates.empty() || !gatedDemonicStacks.empty())
-			throw std::runtime_error("Cannot discard Demonic Gating battle state");
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_CHAIN_GATE))
-			h & chainGateArmed;
-		else if(!h.saving)
-			chainGateArmed = false;
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_HERO_ACTION_ALLOWANCES))
-			h & heroActionAllowances;
-		else if(!h.saving)
-			heroActionAllowances = {};
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_RELENTLESS_ASSAULT))
-			h & relentlessAssault;
-		else if(!h.saving)
-			relentlessAssault = {};
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_SPELL_POINTS))
-		{
-			h & initialNormalSpellPoints;
-			h & initialBufferSpellPoints;
-			h & temporaryBufferRemaining;
-			if(!h.saving && (initialNormalSpellPoints < 0 || initialBufferSpellPoints < 0 || temporaryBufferRemaining < 0))
-				throw std::runtime_error("Invalid saved battle Spell Point snapshot");
-		}
-		else if(h.saving && (initialBufferSpellPoints != 0 || temporaryBufferRemaining != 0))
-			throw std::runtime_error("Cannot discard battle Buffer Spell Point state");
-		else if(!h.saving)
-		{
-			initialNormalSpellPoints = std::max<int32_t>(0, initialMana);
-			initialBufferSpellPoints = 0;
-			temporaryBufferRemaining = 0;
-		}
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_MASTER_GATE))
-			h & masterGateUsed;
-		else if(!h.saving)
-			masterGateUsed = false;
-		if(h.hasFeature(Handler::Version::BATTLE_COMPLETED_HERO_SPELL))
-			h & heroSpellCastCompleted;
-		else if(!h.saving)
-			heroSpellCastCompleted = false;
-		if(h.hasFeature(Handler::Version::BATTLE_COMPLETED_HERO_SPELL_LEVELS))
-		{
-			h & completedHeroSpellLevels;
-			if(!h.saving && (completedHeroSpellLevels & static_cast<uint8_t>(~COMPLETED_HERO_SPELL_LEVELS_MASK)) != 0)
-				throw std::runtime_error("Invalid saved completed hero spell levels");
-		}
-		else if(!h.saving)
-			completedHeroSpellLevels = 0;
-		if(h.hasFeature(Handler::Version::BATTLE_HERO_MANA_EXPENDITURE))
-		{
-			h & acceptedHeroManaSpent;
-			if(!h.saving && acceptedHeroManaSpent < 0)
-				throw std::runtime_error("Invalid saved hero Mana expenditure");
-		}
-		else if(h.saving && acceptedHeroManaSpent != 0)
-			throw std::runtime_error("Cannot discard battle hero Mana expenditure");
-		else if(!h.saving)
-			acceptedHeroManaSpent = 0;
+		h & demonicReserve;
+		h & pendingDemonicGates;
+		h & gatedDemonicStacks;
+		h & chainGateArmed;
+		h & heroActionAllowances;
+		h & relentlessAssault;
+		h & initialNormalSpellPoints;
+		h & initialBufferSpellPoints;
+		h & temporaryBufferRemaining;
+		if(!h.saving && (initialNormalSpellPoints < 0 || initialBufferSpellPoints < 0 || temporaryBufferRemaining < 0))
+			throw std::runtime_error("Invalid saved battle Spell Point snapshot");
+		h & masterGateUsed;
+		h & heroSpellCastCompleted;
+		h & completedHeroSpellLevels;
+		if(!h.saving && (completedHeroSpellLevels & static_cast<uint8_t>(~COMPLETED_HERO_SPELL_LEVELS_MASK)) != 0)
+			throw std::runtime_error("Invalid saved completed hero spell levels");
+		h & acceptedHeroManaSpent;
+		if(!h.saving && acceptedHeroManaSpent < 0)
+			throw std::runtime_error("Invalid saved hero Mana expenditure");
 		h & adverseCombatReroll;
 		h & moraleSuppression;
 		h & reducedExtraActivation;
 		h & rapidResponse;
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_MULTIPLE_ORDERS))
+		std::vector<HeroOrderState> serializedOrders;
+		if(h.saving)
+			serializedOrders = orderStates;
+		h & serializedOrders;
+		if(!h.saving)
 		{
-			std::vector<HeroOrderState> serializedOrders;
-			if(h.saving)
-				serializedOrders = orderStates;
-			h & serializedOrders;
-			if(!h.saving)
-			{
-				validateOrderCollection(serializedOrders);
-				const std::optional<HeroOrderState> collectionProjection = serializedOrders.empty()
-					? std::optional<HeroOrderState>() : std::optional<HeroOrderState>(serializedOrders.back());
-				if(collectionProjection != legacyOrderProjection)
-					throw std::runtime_error("Inconsistent latest Hero Order projection");
-				orderStates = std::move(serializedOrders);
-			}
+			validateOrderCollection(serializedOrders);
+			const std::optional<HeroOrderState> collectionProjection = serializedOrders.empty()
+				? std::optional<HeroOrderState>() : std::optional<HeroOrderState>(serializedOrders.back());
+			if(collectionProjection != legacyOrderProjection)
+				throw std::runtime_error("Inconsistent latest Hero Order projection");
+			orderStates = std::move(serializedOrders);
 		}
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_DOUBLE_COMMAND))
-			h & doubleCommandState;
-		else if(!h.saving)
-			doubleCommandState = {};
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_BATTLE_PLAN))
-			h & preCombatOrderState;
-		else if(!h.saving)
-			preCombatOrderState = {};
-		if(h.hasFeature(Handler::Version::BATTLE_INITIAL_ARMY_VALUE))
+		h & doubleCommandState;
+		h & preCombatOrderState;
+		// BinaryDeserializer supports 32-bit integral values, so preserve the
+		// complete runtime uint64_t domain as two explicit wire words.
+		std::optional<std::array<uint32_t, 2>> wireInitialArmyValue;
+		if(h.saving && initialArmyValue)
+			wireInitialArmyValue = std::array<uint32_t, 2>{
+				static_cast<uint32_t>(*initialArmyValue),
+				static_cast<uint32_t>(*initialArmyValue >> 32)};
+		h & wireInitialArmyValue;
+		h & initialArmyIsWandering;
+		if(!h.saving)
 		{
-			// BinaryDeserializer supports 32-bit integral values, so preserve the
-			// complete runtime uint64_t domain as two explicit wire words.
-			std::optional<std::array<uint32_t, 2>> wireInitialArmyValue;
-			if(h.saving && initialArmyValue)
-				wireInitialArmyValue = std::array<uint32_t, 2>{
-					static_cast<uint32_t>(*initialArmyValue),
-					static_cast<uint32_t>(*initialArmyValue >> 32)};
-			h & wireInitialArmyValue;
-			h & initialArmyIsWandering;
-			if(!h.saving)
-			{
-				if(wireInitialArmyValue)
-					initialArmyValue = static_cast<uint64_t>((*wireInitialArmyValue)[0])
-						| (static_cast<uint64_t>((*wireInitialArmyValue)[1]) << 32);
-				else
-					initialArmyValue.reset();
-				if(initialArmyIsWandering && !initialArmyValue)
-					throw std::runtime_error("Wandering battle army has no initial Army Value snapshot");
-			}
+			if(wireInitialArmyValue)
+				initialArmyValue = static_cast<uint64_t>((*wireInitialArmyValue)[0])
+					| (static_cast<uint64_t>((*wireInitialArmyValue)[1]) << 32);
+			else
+				initialArmyValue.reset();
+			if(initialArmyIsWandering && !initialArmyValue)
+				throw std::runtime_error("Wandering battle army has no initial Army Value snapshot");
 		}
-		else if(!h.saving)
-		{
-			initialArmyValue.reset();
-			initialArmyIsWandering = false;
-		}
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_DUNGEON_SPECIALTIES))
-		{
-			h & acceptedHeroManaRefunded;
-			if(acceptedHeroManaRefunded < 0 || acceptedHeroManaRefunded > acceptedHeroManaSpent)
-				throw std::runtime_error("Invalid Dungeon Mana refund receipt");
-			h & runningStartSpeed;
-			h & runningStartInitiativePercent;
-			if(runningStartSpeed < 0 || runningStartInitiativePercent < 0)
-				throw std::runtime_error("Invalid Running Start battle snapshot");
-		}
-		else if(!h.saving)
-		{
-			acceptedHeroManaRefunded = 0;
-			runningStartSpeed = 0;
-			runningStartInitiativePercent = 0;
-		}
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_FORCED_MARCH))
-			h & firstRoundMoraleModifier;
-		else if(!h.saving)
-			firstRoundMoraleModifier = 0;
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_SPELL_RESPONSE))
-			h & spellResponseState;
-		else if(!h.saving)
-			spellResponseState = {};
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_OVERWHELMING_FORMULA))
-			h & overwhelmingFormulaState;
-		else if(!h.saving)
-			overwhelmingFormulaState = {};
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_SPELLCRAFT_TARGET_DURATION))
-		{
-			h & extendSpellLastRound;
-			if(!h.saving && extendSpellLastRound < -1)
-				throw std::runtime_error("Invalid Extend Spell receipt");
-		}
-		else if(!h.saving)
-			extendSpellLastRound = -1;
+		h & acceptedHeroManaRefunded;
+		if(acceptedHeroManaRefunded < 0 || acceptedHeroManaRefunded > acceptedHeroManaSpent)
+			throw std::runtime_error("Invalid Dungeon Mana refund receipt");
+		h & runningStartSpeed;
+		h & runningStartInitiativePercent;
+		if(runningStartSpeed < 0 || runningStartInitiativePercent < 0)
+			throw std::runtime_error("Invalid Running Start battle snapshot");
+		h & firstRoundMoraleModifier;
+		h & spellResponseState;
+		h & overwhelmingFormulaState;
+		h & extendSpellLastRound;
+		if(!h.saving && extendSpellLastRound < -1)
+			throw std::runtime_error("Invalid Extend Spell receipt");
 		h & perfectFortune;
 		h & armorerDefiant;
 		h & luckSerendipity;
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_REBIRTH_CHAIN))
-			h & rebirthChainUsed;
-		else if(!h.saving)
-			rebirthChainUsed = false;
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_PHOENIX_SPARK))
-			h & phoenixSparkUsed;
-		else if(!h.saving)
-			phoenixSparkUsed = false;
+		h & rebirthChainUsed;
+		h & phoenixSparkUsed;
 		if(!h.saving)
 		{
 			validateDoubleCommandState();
 			validatePreCombatOrderState();
 		}
 		h & crossSchoolFormula;
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_ADDITIONAL_SPECIALTIES))
-			h & manaFurnaceRecoveredNormal;
-		else if(!h.saving)
-			manaFurnaceRecoveredNormal = 0;
+		h & manaFurnaceRecoveredNormal;
 		if(!h.saving)
-			validateManaFurnaceSerialization(true);
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_RECOVERY_SPECIALTIES))
-		{
-			h & initialAcceptedCombatDay;
-			h & deepTranceConsumed;
-			h & deepTranceRecoveredNormal;
-		}
-		else if(!h.saving)
-		{
-			initialAcceptedCombatDay = -1;
-			deepTranceConsumed = false;
-			deepTranceRecoveredNormal = 0;
-		}
+			validateManaFurnaceSerialization();
+		h & initialAcceptedCombatDay;
+		h & deepTranceConsumed;
+		h & deepTranceRecoveredNormal;
 		if(!h.saving)
-			validateRecoverySpecialtySerialization(true);
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_NECROPOLIS_SPECIALTIES))
-			h & residualLifeDamage;
-		else if(h.saving && residualLifeDamage != 0)
-			throw std::runtime_error("Cannot discard Residual Life progress");
-		else if(!h.saving)
-			residualLifeDamage = 0;
-		validateResidualLifeShape(true);
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_MANA_LEECHES))
-			h & manaLeechesRecoveredNormal;
-		else if(!h.saving)
-			manaLeechesRecoveredNormal = 0;
+			validateRecoverySpecialtySerialization();
+		h & residualLifeDamage;
+		validateResidualLifeShape();
+		h & manaLeechesRecoveredNormal;
 		if(!h.saving)
-			validateManaLeechesSerialization(true);
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_PASSIVE_FACTION_SKILLS))
-			h & passiveDivineMandateUses;
-		else if(!h.saving)
-			passiveDivineMandateUses = 0;
+			validateManaLeechesSerialization();
+		h & passiveDivineMandateUses;
 		if(!h.saving)
-			validatePassiveFactionSerialization(true);
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_FACTION_SUPPORT_EQUIPMENT))
-			h & cartEffects;
-		else if(h.saving && !cartEffects.empty())
-			throw std::runtime_error("Cannot discard supply equipment receipts");
-		else if(!h.saving)
-			cartEffects = {};
+			validatePassiveFactionSerialization();
+		h & cartEffects;
 		h & wisdomCombatState;
 		h & leadershipComposition;
 		h & metamagicDoubleCast; // Version-gated by the state itself.
 		h & staffbreaker; // Version-gated by the state itself.
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_STRONGHOLD_SPECIALTIES))
-			h & spoilsOfRageDestroyedUnits;
-		else if(!h.saving)
-			spoilsOfRageDestroyedUnits.clear();
+		h & spoilsOfRageDestroyedUnits;
 	}
 
 };

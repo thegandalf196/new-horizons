@@ -64,12 +64,12 @@ struct DLL_LINKAGE BattleStart : public CPackForClient
 	template <typename Handler> void serialize(Handler & h)
 	{
 		if(h.saving && info)
-			info->si.validateSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNORS));
+			info->si.validateSerialization();
 		if(h.saving && info)
 			info->validateOwnedBonusSerialization(BonusSerializationContext::fromHandler(h));
 		if(h.saving && info) info->validateSylvanTacticsSerialization(h);
 		if(h.saving && info)
-			info->validatePassiveFactionStateSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_PASSIVE_FACTION_SKILLS));
+			info->validatePassiveFactionStateSerialization();
 		if(h.saving && info)
 			info->validateCapturedSideSpecialtiesSerialization(h);
 		if(h.saving && info && info->getLuckRollRules().finalDirectPhysicalMultiplier
@@ -105,18 +105,12 @@ struct DLL_LINKAGE BattleStart : public CPackForClient
 			info->validateSwiftRebirthSerialization(h);
 		if(h.saving && info)
 			info->validateRoyalStandardSerialization(h);
-		if(h.saving && info)
-			info->validateVeteranCohesionSerialization(h);
-		if(h.saving && info)
-			info->validatePhoenixSparkSerialization(h);
-		if(h.saving && info)
-			info->validateBloodrageDeathPerksSerialization(h);
 		if(h.saving && info) info->validatePetrifyingBloodSerialization(h);
 		if(h.saving && info) info->validateTimedSummonSerialization();
 		if(h.saving && info) info->validateParalyzingGazeSerialization(h);
 		if(h.saving && info) info->validateAerialSupremacySerialization(h);
 		if(h.saving && info)
-			info->validateDreadCavalryStateSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_DREAD_CAVALRY));
+			info->validateDreadCavalryStateSerialization();
 		if(h.saving && info) info->validateSerpentsEmbraceSerialization(h);
 		if(h.saving && info)
 			info->validateFrozenSerialization(h);
@@ -139,7 +133,7 @@ struct DLL_LINKAGE BattleStart : public CPackForClient
 		if(h.saving && info)
 		{
 			info->validateSpellResponseStates();
-			info->validateCrossSchoolFormulaSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_CROSS_SCHOOL_FORMULA));
+			info->validateCrossSchoolFormulaSerialization();
 		}
 		if(h.saving && info)
 		{
@@ -206,9 +200,9 @@ struct DLL_LINKAGE BattleStart : public CPackForClient
 			&& info->hasNoQuarterState())
 			throw std::runtime_error("Cannot discard No Quarter battle start state");
 		if(h.saving && info)
-			info->validateNoQuarterLifetimeSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_COMBAT_ACTIVATION_SNAPSHOT));
+			info->validateNoQuarterLifetimeSerialization();
 		if(h.saving && info)
-			info->validateVeteranDamageHistorySerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_COMBAT_ACTIVATION_SNAPSHOT));
+			info->validateVeteranDamageHistorySerialization();
 		if(h.saving && info && !h.hasFeature(Handler::Version::NEW_HORIZONS_SPELL_RESPONSE)
 			&& info->hasSpellResponseState())
 			throw std::runtime_error("Cannot discard Spell Response state from BattleStart");
@@ -221,7 +215,7 @@ struct DLL_LINKAGE BattleStart : public CPackForClient
 			&& info->hasArmorerLastStandState())
 			throw std::runtime_error("Cannot discard Armorer Last Stand state from BattleStart");
 		if(h.saving && info)
-			info->validateExtendSpellSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_SPELLCRAFT_TARGET_DURATION));
+			info->validateExtendSpellSerialization();
 		h & battleID;
 		h & info;
 		if(!h.saving && info)
@@ -1670,8 +1664,7 @@ struct DLL_LINKAGE StartAction : public CPackForClient
 			&& !h.hasFeature(Handler::Version::NEW_HORIZONS_BATTLE_PLAN))
 			throw std::runtime_error("Cannot discard Battle Plan StartAction state");
 		if(h.saving && !ba.spellCurePhysicalAffliction.empty())
-			ba.validatePhysicalCureSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_FROZEN),
-				h.hasFeature(Handler::Version::NEW_HORIZONS_EXTENDED_ORDINARY_SPECIALTIES));
+			ba.validatePhysicalCureSerialization();
 		h & battleID;
 		h & ba;
 		if(h.hasFeature(Handler::Version::NEW_HORIZONS_TARGETED_COMMANDS))

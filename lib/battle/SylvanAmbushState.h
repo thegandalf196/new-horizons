@@ -55,31 +55,24 @@ struct DLL_LINKAGE SylvanAmbushState
 	template<typename Handler> void validateSerialization(const Handler & h) const
 	{
 		validate();
-		if(hasState() && !h.hasFeature(Handler::Version::NEW_HORIZONS_SYLVAN_AMBUSH))
-			throw std::runtime_error("Cannot discard Sylvan Ambush state in an older format");
 	}
 	template<typename Handler> void serialize(Handler & h)
 	{
 		if(h.saving)
 			validateSerialization(h);
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_SYLVAN_AMBUSH))
-		{
-			h & concealed;
-			h & source;
-			h & concealedRound;
-			h & strikePending;
-			h & strikeOrigin;
-			h & harmedThisRound;
-			h & approachRound;
-			h & approachStart;
-			h & approachEnd;
-			h & huntingPackRound;
-			h & startledBy;
-			if(!h.saving)
-				validateSerialization(h);
-		}
-		else if(!h.saving)
-			*this = {};
+		h & concealed;
+		h & source;
+		h & concealedRound;
+		h & strikePending;
+		h & strikeOrigin;
+		h & harmedThisRound;
+		h & approachRound;
+		h & approachStart;
+		h & approachEnd;
+		h & huntingPackRound;
+		h & startledBy;
+		if(!h.saving)
+			validateSerialization(h);
 	}
 };
 /// Parse and validate the optional "sylvanAmbush" field of a serialized unit.

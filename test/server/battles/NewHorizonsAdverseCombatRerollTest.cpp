@@ -183,11 +183,6 @@ TEST(AdverseCombatRerollStateRulesTest, StateAndPacketSerializationValidateLegac
 	EXPECT_EQ(restoredPacket.side, BattleSide::ATTACKER);
 	EXPECT_EQ(restoredPacket.state, state);
 
-	CMemorySerializer rejectedStateDowngrade;
-	rejectedStateDowngrade.oser.version = ESerializationVersion::NEW_HORIZONS_CHAIN_OF_FORTUNE;
-	EXPECT_THROW(rejectedStateDowngrade.oser & state, std::runtime_error);
-	EXPECT_TRUE(rejectedStateDowngrade.extractBuffer().empty());
-
 	CMemorySerializer rejectedPacketDowngrade;
 	rejectedPacketDowngrade.oser.version = ESerializationVersion::NEW_HORIZONS_CHAIN_OF_FORTUNE;
 	EXPECT_THROW(rejectedPacketDowngrade.oser & packet, std::runtime_error);

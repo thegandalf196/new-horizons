@@ -482,12 +482,6 @@ TEST_F(NewHorizonsRageThroughPainTest, PersonalIncrementPersistsInJsonAndNarrowS
 	current.iser & currentRestored;
 	EXPECT_EQ(currentRestored.getPersonalBloodrageIncrement(), 5);
 
-	CMemorySerializer olderWriter;
-	olderWriter.oser.version = ESerializationVersion::BATTLE_INITIAL_ARMY_VALUE;
-	EXPECT_THROW(olderWriter.oser & descriptor, std::runtime_error);
-	EXPECT_TRUE(olderWriter.extractBuffer().empty())
-		<< "A writer without Rage Through Pain state rejects loss before writing a descriptor payload";
-
 	descriptor.personalBloodrageIncrement = 0;
 	CMemorySerializer legacy;
 	legacy.oser.version = ESerializationVersion::BATTLE_INITIAL_ARMY_VALUE;

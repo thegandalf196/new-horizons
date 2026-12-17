@@ -341,33 +341,6 @@ TEST_F(NewHorizonsRapidResponseTest, StackAndBattleBinaryRoundTripsPreserveWaitQ
 	EXPECT_TRUE(restored->waited());
 }
 
-TEST_F(NewHorizonsRapidResponseTest, OldStackBattleAndPacketWritersRejectBeforePrefix)
-{
-	prepare();
-	waitBoth();
-	capture();
-	const auto old = [](const auto & value)
-	{
-		CMemorySerializer wire;
-		wire.oser.version = static_cast<ESerializationVersion>(
-			static_cast<int>(ESerializationVersion::NEW_HORIZONS_RAPID_RESPONSE) - 1);
-		EXPECT_THROW(wire.oser & value, std::runtime_error);
-		EXPECT_TRUE(wire.extractBuffer().empty());
-	};
-	old(*first);
-	old(*battle());
-	BattleRapidResponseStateChanged update;
-	update.battleID = BattleID(0);
-	update.side = BattleSide::ATTACKER;
-	update.expected = battle()->getRapidResponseState(update.side);
-	update.state = update.expected;
-	old(update);
-	BattleStart start;
-	start.battleID = BattleID(0);
-	start.info = CMemorySerializer::deepCopy(*battle(), gameState().get());
-	old(start);
-}
-
 TEST(NewHorizonsRapidResponseProtocolTest, ShapeAndPreviousFormatEmptyState)
 {
 	RapidResponseState malformed;

@@ -187,7 +187,6 @@ DLL_LINKAGE void validateWeightedPerkSerialization(const JsonNode & rules, bool 
 /// retrofitted with a table or rejected for their intentionally absent marker.
 DLL_LINKAGE void validateWeightedPerkCapture(const JsonNode & development, const JsonNode & perks);
 DLL_LINKAGE bool crisisCommandProfileActive(const JsonNode & rules);
-DLL_LINKAGE void validateCrisisCommandProfileSerialization(const JsonNode & rules, bool supported);
 
 /// One-operation borrowed read view: construction ALWAYS validates the complete
 /// captured catalogue. Keep that exact rules object alive and unchanged until

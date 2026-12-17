@@ -37,18 +37,6 @@ struct DLL_LINKAGE TentRiderState
 		if(handler.saving)
 		{
 			validate();
-			if(!empty() && !handler.hasFeature(Handler::Version::NEW_HORIZONS_TENT_ACTIONS))
-				throw std::runtime_error("Cannot discard a Tent tonic in an older format");
-		}
-		if(!handler.hasFeature(Handler::Version::NEW_HORIZONS_FACTION_SUPPORT_EQUIPMENT))
-		{
-			if(!handler.saving) clear();
-			return;
-		}
-		if(!handler.hasFeature(Handler::Version::NEW_HORIZONS_TENT_ACTIONS))
-		{
-			serializeRetiredRiders(handler);
-			return;
 		}
 		handler & tonicBasisPoints;
 		handler & tonicCapHP;

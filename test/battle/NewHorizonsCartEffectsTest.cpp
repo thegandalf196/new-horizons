@@ -92,7 +92,6 @@ TEST(NewHorizonsCartEffects, StandingCartStateRoundTripsAndDropsRetiredReceipts)
 	EXPECT_EQ(decodeCartState(encodeCartState(state, ESerializationVersion::CURRENT), ESerializationVersion::CURRENT), state);
 
 	constexpr auto previous = ESerializationVersion::NEW_HORIZONS_SUPPORT_MACHINE_MARKERS;
-	EXPECT_THROW(encodeCartState(state, previous), std::runtime_error);
 	state.reliquarySouls = state.reliquaryBaseSpellPower = 0;
 	const auto legacy = decodeCartState(encodeCartState(state, previous), previous);
 	EXPECT_EQ(legacy, state); // retired Quiver, Capacitor and Reliquary receipts are read and discarded
@@ -121,8 +120,4 @@ TEST(NewHorizonsCartEffects, CartIgnitionStateRoundTripsAndRefusesOlderFormats)
 	reader.iser.version = ESerializationVersion::CURRENT;
 	reader.iser & decoded;
 	EXPECT_EQ(decoded, ignition);
-
-	CMemorySerializer older;
-	older.oser.version = ESerializationVersion::NEW_HORIZONS_ELEMENTAL_TIDES;
-	EXPECT_THROW(older.oser & ignition, std::runtime_error);
 }

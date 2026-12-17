@@ -33,24 +33,17 @@ struct DLL_LINKAGE ForestAmbushState
 	template<typename Handler> void validateSerialization(const Handler & h) const
 	{
 		validate();
-		if(hasState() && !h.hasFeature(Handler::Version::NEW_HORIZONS_FOREST_AMBUSH))
-			throw std::runtime_error("Cannot discard Forest Ambush state in an older format");
 	}
 	template<typename Handler> void serialize(Handler & h)
 	{
 		if(h.saving)
 			validateSerialization(h);
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_FOREST_AMBUSH))
-		{
-			h & attacked;
-			h & waited;
-			h & concealed;
-			h & shotPending;
-			if(!h.saving)
-				validateSerialization(h);
-		}
-		else if(!h.saving)
-			*this = {};
+		h & attacked;
+		h & waited;
+		h & concealed;
+		h & shotPending;
+		if(!h.saving)
+			validateSerialization(h);
 	}
 };
 DLL_LINKAGE ForestAmbushState forestAmbushStateFromUnitJson(const JsonNode & unit);

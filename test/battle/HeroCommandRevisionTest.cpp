@@ -104,7 +104,7 @@ TEST(HeroCommandRevision, SameOrderRefreshReplacesSnapshotAndKeepsOtherOrders)
 	EXPECT_TRUE(side.findOrder(HeroCommand::CHARGE));
 }
 
-TEST(HeroCommandRevision, SnapshotRoundTripAndLossyDownsaveRejection)
+TEST(HeroCommandRevision, SnapshotRoundTrip)
 {
 	auto source = vanguard(4, 150, 200, 2250);
 	CMemorySerializer current;
@@ -114,17 +114,6 @@ TEST(HeroCommandRevision, SnapshotRoundTripAndLossyDownsaveRejection)
 	HeroOrderState restored;
 	ASSERT_NO_THROW(current.iser & restored);
 	EXPECT_EQ(restored, source);
-	CMemorySerializer old;
-	old.oser.version = ESerializationVersion::NEW_HORIZONS_REMAINING_SPECIALTY_RIDERS;
-	old.iser.version = ESerializationVersion::NEW_HORIZONS_REMAINING_SPECIALTY_RIDERS;
-	EXPECT_THROW(old.oser & source, std::runtime_error);
-	HeroOrderState historical;
-	historical.command = HeroCommand::PROTECT;
-	historical.issuedRound = 4;
-	ASSERT_NO_THROW(old.oser & historical);
-	ASSERT_NO_THROW(old.iser & restored);
-	EXPECT_FALSE(restored.revision);
-	EXPECT_EQ(restored.command, HeroCommand::PROTECT);
 }
 
 TEST(HeroCommandRevision, ProfileGateAndMalformedSnapshotFailClosed)

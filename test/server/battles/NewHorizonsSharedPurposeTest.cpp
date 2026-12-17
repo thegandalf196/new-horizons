@@ -506,10 +506,6 @@ TEST_F(NewHorizonsSharedPurposeProtocolTest, GrantReceiptRoundTripLegacyDefaults
 	EXPECT_EQ(DivineMandateTransition::applyAcceptedAction(restored, *second, 1, false, 1, {4, 5}),
 		std::vector<uint32_t>({4}));
 	EXPECT_EQ(restored.divineMandateCompletedPairs, 1);
-	CMemorySerializer old;
-	old.oser.version = ESerializationVersion::NEW_HORIZONS_VETERAN_COHESION;
-	EXPECT_THROW(old.oser & ledger, std::runtime_error);
-	EXPECT_TRUE(old.extractBuffer().empty());
 	CGameState callback;
 	callback.preInit(LIBRARY);
 	BattleStart start;
@@ -519,7 +515,6 @@ TEST_F(NewHorizonsSharedPurposeProtocolTest, GrantReceiptRoundTripLegacyDefaults
 	CMemorySerializer outer;
 	outer.oser.version = ESerializationVersion::NEW_HORIZONS_VETERAN_COHESION;
 	EXPECT_THROW(outer.oser & start, std::runtime_error);
-	EXPECT_TRUE(outer.extractBuffer().empty());
 	ledger.grants.front().divineMandateRecipients.clear();
 	CMemorySerializer legacy;
 	legacy.oser.version = legacy.iser.version = ESerializationVersion::NEW_HORIZONS_VETERAN_COHESION;

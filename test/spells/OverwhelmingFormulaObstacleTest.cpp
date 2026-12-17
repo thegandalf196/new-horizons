@@ -96,15 +96,6 @@ TEST(OverwhelmingFormulaObstacle, CurrentBinaryRoundTripPreservesCapturedTokenAn
 	EXPECT_EQ(formula->token, uint64_t(9007199254740993));
 }
 
-TEST(OverwhelmingFormulaObstacle, OlderBinaryDownSaveRejectsNonemptyCaptureBeforeWriting)
-{
-	auto obstacle = hazard(SpellID::LAND_MINE);
-	CMemorySerializer old;
-	old.oser.version = ESerializationVersion::NEW_HORIZONS_CREATURE_TRANSIT_REACH;
-	EXPECT_THROW(old.oser & obstacle, std::runtime_error);
-	EXPECT_TRUE(old.extractBuffer().empty());
-}
-
 TEST(OverwhelmingFormulaObstacle, OlderBinaryAndMissingJsonCaptureLoadAsNull)
 {
 	// Serializing the obstacle encodes its spell identifier through the loaded game library

@@ -363,7 +363,7 @@ TEST_F(NewHorizonsBloodScentTest, HypnotizedAttackerUsesSavedIncrementWithoutRev
 	EXPECT_EQ(sibling->battleGetBloodrageDamagePercent(siblingAttacker.get(), siblingTarget.get()), 0);
 }
 
-TEST_F(NewHorizonsBloodScentLegacySerializationTest, CurrentRoundTripPreservesIncrementAndOlderWritersRejectLoss)
+TEST_F(NewHorizonsBloodScentLegacySerializationTest, CurrentRoundTripPreservesIncrement)
 {
 	startGame();
 	selectBloodScent(attackerSideHero);
@@ -377,47 +377,6 @@ TEST_F(NewHorizonsBloodScentLegacySerializationTest, CurrentRoundTripPreservesIn
 	ASSERT_NE(restored, nullptr);
 	EXPECT_EQ(restored->getBloodrageLowHealthIncrement(BattleSide::ATTACKER), 5);
 	EXPECT_EQ(restored->getBloodrageLowHealthIncrement(BattleSide::DEFENDER), 0);
-
-	// This format predates Army Value and Leadership composition.
-	// Verify both captures, then remove them only from the historical copy.
-	auto historicalContext = CMemorySerializer::deepCopy(*battle(), gameState().get());
-	ASSERT_NE(historicalContext, nullptr);
-	ASSERT_TRUE(historicalContext->hasInitialArmyValueState());
-	ASSERT_NO_FATAL_FAILURE(historicalBloodrageFixture::capturePreArmyValueSnapshot(*historicalContext));
-	ASSERT_FALSE(historicalContext->hasInitialArmyValueState());
-	ASSERT_EQ(historicalContext->getBloodrageLowHealthIncrement(BattleSide::ATTACKER), 5);
-
-	CMemorySerializer rejected;
-	rejected.oser.version = ESerializationVersion::NEW_HORIZONS_BLOODRAGE_THRESHOLD_BONUSES;
-	try
-	{
-		rejected.oser & *historicalContext;
-		FAIL() << "A writer before Blood Scent support must not drop an enabled snapshot increment";
-	}
-	catch(const std::runtime_error & error)
-	{
-		EXPECT_EQ(std::string(error.what()), "Cannot discard Blood Scent in an older format");
-	}
-	EXPECT_TRUE(rejected.extractBuffer().empty());
-
-	// Create a genuine pre-feature record: the increment was not present, even
-	// though the attached hero has Blood Scent in the current game state.
-	auto legacySource = CMemorySerializer::deepCopy(*historicalContext, gameState().get());
-	ASSERT_NE(legacySource, nullptr);
-	legacySource->getSide(BattleSide::ATTACKER).bloodrageLowHealthIncrement = 0;
-	legacySource->getSide(BattleSide::DEFENDER).bloodrageLowHealthIncrement = 0;
-	CMemorySerializer legacy;
-	legacy.oser.version = legacy.iser.version = ESerializationVersion::NEW_HORIZONS_BLOODRAGE_THRESHOLD_BONUSES;
-	legacy.oser & *legacySource;
-	auto bytes = legacy.extractBuffer();
-	ASSERT_FALSE(bytes.empty());
-	CMemorySerializer reader(std::move(bytes));
-	reader.iser.version = ESerializationVersion::NEW_HORIZONS_BLOODRAGE_THRESHOLD_BONUSES;
-	reader.iser.cb = gameState().get();
-	BattleInfo legacyRestored(gameState().get());
-	reader.iser & legacyRestored;
-	EXPECT_EQ(legacyRestored.getBloodrageLowHealthIncrement(BattleSide::ATTACKER), 0);
-	EXPECT_EQ(legacyRestored.getBloodrageLowHealthIncrement(BattleSide::DEFENDER), 0);
 }
 
 TEST_F(NewHorizonsBloodScentTest, ElementalCollateralRetainsHistoricalDamage)

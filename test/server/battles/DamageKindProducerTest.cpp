@@ -116,15 +116,6 @@ TEST(DamageKindPacketTest, TheKindTravelsWithTheHitFromTheResistanceFormat)
 	BattleStackAttacked restored;
 	current.iser & restored;
 	EXPECT_EQ(restored.damageKind, battle::DamageKind::RANGED);
-
-	// A peer or file of the previous format carries no kind: the hit reads as unclassified.
-	CMemorySerializer older;
-	older.oser.version = older.iser.version = ESerializationVersion::NEW_HORIZONS_REINFORCED_MACHINES;
-	older.oser & hit;
-	BattleStackAttacked legacy;
-	legacy.damageKind = battle::DamageKind::MAGIC;
-	older.iser & legacy;
-	EXPECT_EQ(legacy.damageKind, battle::DamageKind::UNCLASSIFIED);
 }
 
 TEST(DamageKindPacketTest, AKindThatNamesNothingIsRefusedOnRead)

@@ -167,22 +167,3 @@ TEST(NewHorizonsParalyzingGazeMarker, NewDefiantCauseRejectsOldPrefixButHistoric
 	EXPECT_NO_THROW(packet.serialize(old.oser));
 }
 
-TEST(NewHorizonsParalyzingGazeMarker, ActiveStackBattleAndStartRejectOldWritersBeforeAnyEnclosingPrefix)
-{
-	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
-	auto stack = std::make_unique<CStack>();
-	stack->addNewBonus(std::make_shared<Bonus>(newHorizonsParalyzingGaze::marker()));
-	CMemorySerializer stackWire;
-	stackWire.oser.version = ESerializationVersion::NEW_HORIZONS_SERPENTS_EMBRACE;
-	EXPECT_THROW(stack->serialize(stackWire.oser), std::runtime_error);
-	EXPECT_TRUE(stackWire.extractBuffer().empty());
-	BattleStart start;
-	start.info = std::make_unique<BattleInfo>(nullptr);
-	start.info->stacks.push_back(std::move(stack));
-	CMemorySerializer battleWire, startWire;
-	battleWire.oser.version = startWire.oser.version = ESerializationVersion::NEW_HORIZONS_SERPENTS_EMBRACE;
-	EXPECT_THROW(start.info->serialize(battleWire.oser), std::runtime_error);
-	EXPECT_TRUE(battleWire.extractBuffer().empty());
-	EXPECT_THROW(start.serialize(startWire.oser), std::runtime_error);
-	EXPECT_TRUE(startWire.extractBuffer().empty());
-}

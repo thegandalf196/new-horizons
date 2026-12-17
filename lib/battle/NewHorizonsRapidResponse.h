@@ -37,22 +37,15 @@ struct DLL_LINKAGE RapidResponseState
 	template <typename Handler> void validateSerialization(Handler & h) const
 	{
 		validateShape();
-		if(!h.hasFeature(Handler::Version::NEW_HORIZONS_RAPID_RESPONSE) && *this != RapidResponseState{})
-			throw std::runtime_error("Cannot discard Rapid Response state");
 	}
 	template <typename Handler> void serialize(Handler & h)
 	{
 		if(h.saving)
 			validateSerialization(h);
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_RAPID_RESPONSE))
-		{
-			h & enabled;
-			h & lastUsedRound;
-			h & pendingRound;
-			h & pendingUnitId;
-		}
-		else if(!h.saving)
-			*this = {};
+		h & enabled;
+		h & lastUsedRound;
+		h & pendingRound;
+		h & pendingUnitId;
 		validateShape();
 	}
 };

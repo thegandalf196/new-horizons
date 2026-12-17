@@ -143,10 +143,6 @@ TEST_F(NewHorizonsRelentlessAssaultTest, BattleAndAttackPacketsRoundTripAndRejec
 	EXPECT_EQ(*incomingAttack.relentlessAssaultState,
 		battle()->getRelentlessAssaultState(BattleSide::ATTACKER));
 
-	CMemorySerializer oldBattleWriter;
-	oldBattleWriter.oser.version = ESerializationVersion::NEW_HORIZONS_CLEAVE;
-	EXPECT_THROW(oldBattleWriter.oser & *battle(), std::runtime_error);
-
 	CMemorySerializer oldStartWriter;
 	oldStartWriter.oser.version = ESerializationVersion::NEW_HORIZONS_CLEAVE;
 	EXPECT_THROW(oldStartWriter.oser & outgoingStart, std::runtime_error);

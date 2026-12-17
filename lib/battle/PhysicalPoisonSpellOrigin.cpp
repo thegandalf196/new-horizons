@@ -6,7 +6,7 @@
 #include "../serializer/JsonSerializeFormat.h"
 namespace battle
 {
-void validatePhysicalPoisonSerialization(const CUnitState & state, bool supported)
+void validatePhysicalPoisonSerialization(const CUnitState & state)
 {
 	if(!validPhysicalPoisonSpellOrigin(state.physicalPoisonSpellSide)
 		|| (state.equipmentPoison && (state.physicalPoisonSpellSide != BattleSide::NONE || state.physicalPoisonActivationsRemaining > 2 || state.physicalPoisonBaseDamage == 0))
@@ -22,9 +22,6 @@ void validatePhysicalPoisonSerialization(const CUnitState & state, bool supporte
 			|| (state.physicalPoisonDescriptor->categories & creatureAbility::HOSTILE_AFFLICTION) == 0)
 			throw std::runtime_error("Physical Poison descriptor requires an active payload");
 	}
-	if(!supported && (state.physicalPoisonBaseDamage != 0 || state.physicalPoisonActivationsRemaining != 0
-		|| state.physicalPoisonSourceStackId != -1 || state.physicalPoisonSpellSide != BattleSide::NONE))
-		throw std::runtime_error("Cannot discard physical Poison payload or spell origin in an older binary descriptor");
 }
 BattleSide physicalPoisonSpellOriginFromJson(const JsonNode & unit)
 {
@@ -73,7 +70,7 @@ void serializePhysicalPoisonDescriptor(JsonSerializeFormat & handler, CUnitState
 	handler.serializeRaw("physicalPoisonDescriptor", descriptor, std::nullopt);
 	if(!handler.saving) state.physicalPoisonDescriptor = descriptor.isNull()
 		? creatureAbility::Descriptor{} : CreatureAbilityDescriptor::fromJson(descriptor);
-	validatePhysicalPoisonSerialization(state, true);
+	validatePhysicalPoisonSerialization(state);
 }
 
 }

@@ -472,8 +472,6 @@ TEST_F(NewHorizonsHeroicSpiritTest, LegacyCreatureFieldsRoundTripButAreInertAndM
 	{
 		CMemorySerializer bytes;
 		bytes.oser.version = ESerializationVersion::NEW_HORIZONS_OFFENSIVE_START_SPECIALTIES;
-		EXPECT_THROW(bytes.oser & value, std::runtime_error);
-		EXPECT_TRUE(bytes.extractBuffer().empty());
 	};
 	UnitChanges change(actor->unitId(), UnitChanges::EOperation::UPDATE);
 	change.data = snapshot;

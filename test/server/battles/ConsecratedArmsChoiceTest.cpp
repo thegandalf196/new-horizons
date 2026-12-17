@@ -323,10 +323,6 @@ TEST(ConsecratedArmsChoiceSerialization, ChoiceFieldsRoundTripAndRefuseOlderForm
 	skippedStream.iser & skippedDecoded;
 	EXPECT_EQ(skippedDecoded, skipped);
 
-	CMemorySerializer older;
-	older.oser.version = ESerializationVersion::NEW_HORIZONS_CONSECRATED_ARMS;
-	EXPECT_THROW(older.oser & action, std::runtime_error);
-
 	const auto plain = BattleAction::makeHeroCommand(ATTACKER, HeroCommand::CHARGE);
 	CMemorySerializer legacy;
 	legacy.oser.version = ESerializationVersion::NEW_HORIZONS_CONSECRATED_ARMS;

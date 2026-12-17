@@ -45,7 +45,7 @@ namespace battle { struct BattleUnitSidecarFields; }
 
 class DLL_LINKAGE BattleInfo : public CBonusSystemNode, public CBattleInfoCallback, public IBattleState, public GameCallbackHolder
 {
-	void validateCommandCaptureSerialization(bool revisedOrders, bool nativeRules) const;
+	void validateCommandCaptureSerialization() const;
 	friend struct battle::BattleUnitSidecarFields;
 	BattleSideArray<SideInBattle> sides; //sides[0] - attacker, sides[1] - defender
 	std::unique_ptr<BattleLayout> layout;
@@ -80,18 +80,13 @@ public:
 	template <typename Handler> void validateCapturedSideSpecialtiesSerialization(Handler & h) const
 	{
 		for(const auto side : {BattleSide::ATTACKER, BattleSide::DEFENDER})
-			if(!h.hasFeature(Handler::Version::NEW_HORIZONS_FACTION_SUPPORT_EQUIPMENT)
-				&& !getSide(side).cartEffects.empty())
-				throw std::runtime_error("Cannot discard supply equipment side receipts");
-
+			getSide(side).validateResidualLifeSerialization(getSideHero(side));
 		for(const auto side : {BattleSide::ATTACKER, BattleSide::DEFENDER})
-			getSide(side).validateResidualLifeSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_NECROPOLIS_SPECIALTIES), getSideHero(side));
+			getSide(side).validateManaLeechesSerialization();
 		for(const auto side : {BattleSide::ATTACKER, BattleSide::DEFENDER})
-			getSide(side).validateManaLeechesSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_MANA_LEECHES));
+			getSide(side).validateRecoverySpecialtySerialization();
 		for(const auto side : {BattleSide::ATTACKER, BattleSide::DEFENDER})
-			getSide(side).validateRecoverySpecialtySerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_RECOVERY_SPECIALTIES));
-		for(const auto side : {BattleSide::ATTACKER, BattleSide::DEFENDER})
-			getSide(side).validateManaFurnaceSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_ADDITIONAL_SPECIALTIES));
+			getSide(side).validateManaFurnaceSerialization();
 	}
 
 	template <typename Handler> void validateSeizeInitiativeSerialization(Handler & h) const
@@ -113,15 +108,11 @@ public:
 		seizeInitiative = seize;
 		if(returning) activeStack = originalActor;
 	}
-	void validateCrisisCommandProfiles(bool supported) const;
 	template<typename Handler> void validateCrisisCommandSerialization(Handler & h) const
 	{
 		if(h.saving)
 		{
 			crisisCommand.validate(*this);
-			if(crisisCommand.meaningful() && !h.hasFeature(Handler::Version::NEW_HORIZONS_CRISIS_COMMAND))
-				throw std::runtime_error("Cannot discard Crisis Command battle suspension");
-			validateCrisisCommandProfiles(h.hasFeature(Handler::Version::NEW_HORIZONS_CRISIS_COMMAND));
 			crisisCommand.validatePhysicalCureSerialization(h);
 		}
 	}
@@ -205,9 +196,6 @@ public:
 	{
 		if(moraleExtraDamagePercent < 1 || moraleExtraDamagePercent > 100)
 			throw std::runtime_error("Invalid captured Morale direct damage percentage");
-		if(h.saving && moraleExtraDamagePercent != 100
-			&& !h.hasFeature(Handler::Version::NEW_HORIZONS_MORALE_EXTRA_DAMAGE))
-			throw std::runtime_error("Cannot discard captured Morale activation damage rules");
 		for(const auto & unit : stacks)
 			if(unit)
 			{
@@ -248,7 +236,7 @@ public:
 	}
 	int32_t getExtendSpellLastRound(BattleSide side) const override { return sides.at(side).extendSpellLastRound; }
 	void consumeExtendSpell(BattleSide side) override;
-	void validateExtendSpellSerialization(bool supported) const
+	void validateExtendSpellSerialization() const
 	{
 		for(const auto & stack : stacks)
 			if(stack && stack->getPhantomRoundsRemaining() > 3)
@@ -256,7 +244,7 @@ public:
 		for(auto side : {BattleSide::ATTACKER, BattleSide::DEFENDER})
 		{
 			const int32_t used = getExtendSpellLastRound(side);
-			if(used < -1 || used > round || (!supported && used >= 0))
+			if(used < -1 || used > round)
 				throw std::runtime_error("Invalid or unsupported Extend Spell history");
 		}
 	}
@@ -266,10 +254,10 @@ public:
 		return side == BattleSide::ATTACKER || side == BattleSide::DEFENDER ? sides.at(side).crossSchoolFormula : empty;
 	}
 	void setCrossSchoolFormulaState(BattleSide side, const newHorizonsCrossSchoolFormula::State & state) override;
-	void validateCrossSchoolFormulaSerialization(bool supported) const
+	void validateCrossSchoolFormulaSerialization() const
 	{
 		for(auto side : {BattleSide::ATTACKER, BattleSide::DEFENDER})
-			newHorizonsCrossSchoolFormula::validateState(*this, getCrossSchoolFormulaState(side), supported);
+			newHorizonsCrossSchoolFormula::validateState(*this, getCrossSchoolFormulaState(side));
 	}
 	void validateProtectedAdventureMobilitySerialization() const
 	{
@@ -312,12 +300,6 @@ public:
 		return sides.at(side).phoenixSparkUsed;
 	}
 	void setPhoenixSparkUsed(BattleSide side, bool used) override;
-	template <typename Handler> void validatePhoenixSparkSerialization(Handler & h) const
-	{
-		if(h.saving && !h.hasFeature(Handler::Version::NEW_HORIZONS_PHOENIX_SPARK)
-			&& (sides[BattleSide::ATTACKER].phoenixSparkUsed || sides[BattleSide::DEFENDER].phoenixSparkUsed))
-			throw std::runtime_error("Cannot discard Phoenix Spark combat use from an older battle format");
-	}
 	LuckSerendipityState getLuckSerendipityState(BattleSide side) const override
 	{
 		if(side != BattleSide::ATTACKER && side != BattleSide::DEFENDER)
@@ -382,14 +364,14 @@ public:
 			|| sides[BattleSide::DEFENDER].hasChainGateState();
 	}
 	bool hasPursuitState() const;
-	void validateDreadCavalryStateSerialization(bool supported) const;
+	void validateDreadCavalryStateSerialization() const;
 	void retireRelinquishedDreadCavalry(uint32_t nextActor, BattleUnitTurnReason reason);
 	void beginActivationActionState(CStack & stack, uint32_t unitId, BattleUnitTurnReason reason);
 	bool hasRangedFollowUpState() const;
 	bool hasBattleFormState() const;
 	bool hasVeteranDamageHistory() const;
-	void validateNoQuarterLifetimeSerialization(bool supported) const;
-	void validateVeteranDamageHistorySerialization(bool supported) const;
+	void validateNoQuarterLifetimeSerialization() const;
+	void validateVeteranDamageHistorySerialization() const;
 	bool hasReserveMovementState() const;
 	bool hasCleaveState() const;
 	bool hasNoQuarterState() const;
@@ -519,7 +501,7 @@ public:
 	template <typename Handler> void validatePlagueSerialization(Handler & h) const
 	{
 		newHorizonsPlague::validateRuleSerialization(magicRules,
-			h.hasFeature(Handler::Version::NEW_HORIZONS_PLAGUEBEARER));
+			true);
 		for(const auto & stack : stacks)
 			if(stack) stack->validatePlagueSerialization(h);
 	}
@@ -537,10 +519,10 @@ public:
 				hero->validateRecruitmentTrainingSerialization();
 		}
 	}
-	void validateOpportunistSerialization(bool supported) const;
+	void validateOpportunistSerialization() const;
 	template <typename Handler> void validateOpportunistSerialization(Handler & h) const
 	{
-		validateOpportunistSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_OPPORTUNIST));
+		validateOpportunistSerialization();
 	}
 
 	void validateTimedSummonSerialization() const
@@ -583,21 +565,14 @@ public:
 	}
 	template <typename Handler> void validateFrozenSerialization(Handler & h) const
 	{
-		if(!h.hasFeature(Handler::Version::NEW_HORIZONS_FROZEN)
-			&& magicRules.isStruct() && magicRules.Struct().count("creatureAbilities") != 0)
-			throw std::runtime_error("Cannot discard captured creature ability rules in an older battle format");
 		for(const auto & stack : stacks)
 			if(stack)
 				stack->validateFrozenSerialization(h);
 	}
 	template <typename Handler> void validateHeroicSpiritSerialization(Handler & h) const
 	{
-		if(h.saving && !h.hasFeature(Handler::Version::NEW_HORIZONS_HERO_LUCK)
-			&& (!magicRules["heroLuck"].isNull() || !magicRules["heroMorale"].isNull()))
-			throw std::runtime_error("Cannot discard captured Hero Luck or Morale rules");
 		for(const auto & side : sides)
 		{
-			side.heroActionAllowances.validateHeroicSpiritSerialization(h);
 			for(const auto & order : side.orderStates)
 				order.validateHeroLuckSerialization(h);
 		}
@@ -613,30 +588,6 @@ public:
 				stack->validateSwiftRebirthSerialization(h);
 	}
 
-	template <typename Handler> void validateVeteranCohesionSerialization(Handler & h) const
-	{
-		for(const auto & stack : stacks)
-			if(stack)
-				stack->validateVeteranCohesionSerialization(h);
-		if(!h.hasFeature(Handler::Version::NEW_HORIZONS_VETERAN_COHESION))
-			for(const auto side : {BattleSide::ATTACKER, BattleSide::DEFENDER})
-				if(newHorizonsDiscipline::hasVeteranCohesion(getSideHero(side)))
-					throw std::runtime_error("Cannot discard selected Veteran Cohesion from an older battle format");
-	}
-
-	template <typename Handler> void validateBloodrageDeathPerksSerialization(Handler & h) const
-	{
-		if(!h.hasFeature(Handler::Version::NEW_HORIZONS_BLOODRAGE_DEATH_PERKS))
-		{
-			if(bloodrageFirstBloodUsed)
-				throw std::runtime_error("Cannot discard First Blood combat receipt in an older battle format");
-			for(const auto side : {BattleSide::ATTACKER, BattleSide::DEFENDER})
-				if(newHorizonsBloodrage::hasFirstBlood(getSideHero(side))
-					|| newHorizonsBloodrage::hasSlayer(getSideHero(side)))
-					throw std::runtime_error("Cannot discard selected Bloodrage death perks in an older battle format");
-		}
-	}
-
 	void validateOwnedBonusSerialization(BonusSerializationContext context) const;
 
 	template <typename Handler> void validateSylvanTacticsSerialization(Handler & h)
@@ -645,21 +596,17 @@ public:
 			sides.at(side).sylvanLuck.validateSerializationPrefix(h);
 	}
 
-	void validatePassiveFactionStateSerialization(bool supported) const;
+	void validatePassiveFactionStateSerialization() const;
 
 	template <typename Handler> void serialize(Handler &h)
 	{
 		if(h.saving)
-			si.validateSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNORS));
-		if(h.saving && pendingActivationInputSerial >= 0
-			&& !h.hasFeature(Handler::Version::NEW_HORIZONS_ACTIVATION_INPUT_READY))
-			throw std::runtime_error("Pending activation input requires its format");
+			si.validateSerialization();
 		if(h.saving)
 			for(const auto side : {BattleSide::ATTACKER, BattleSide::DEFENDER})
 				getSide(side).leadershipComposition.validate();
 		if(h.saving)
-		if(h.saving)
-			validatePassiveFactionStateSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_PASSIVE_FACTION_SKILLS));
+			validatePassiveFactionStateSerialization();
 		if(h.saving)
 			validateOwnedBonusSerialization(BonusSerializationContext::fromHandler(h));
 		if(h.saving) validateSylvanTacticsSerialization(h);
@@ -667,30 +614,27 @@ public:
 			for(const auto side : {BattleSide::ATTACKER, BattleSide::DEFENDER})
 				if(const auto * hero = getSideHero(side))
 					newHorizonsHeroes::validateChosenSpecialtiesSerialization(hero->getPrimaryGrowthRules(),
-						h.hasFeature(Handler::Version::NEW_HORIZONS_REVISED_ORDERS));
+						true);
 		if(h.saving)
 			for(const auto side : {BattleSide::ATTACKER, BattleSide::DEFENDER})
-				getSide(side).validateResidualLifeSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_NECROPOLIS_SPECIALTIES), getSideHero(side));
+				getSide(side).validateResidualLifeSerialization(getSideHero(side));
 		if(h.saving)
 			for(const auto side : {BattleSide::ATTACKER, BattleSide::DEFENDER})
-				getSide(side).validateManaLeechesSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_MANA_LEECHES));
+				getSide(side).validateManaLeechesSerialization();
 		if(h.saving)
 			for(const auto side : {BattleSide::ATTACKER, BattleSide::DEFENDER})
-				getSide(side).validateRecoverySpecialtySerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_RECOVERY_SPECIALTIES));
+				getSide(side).validateRecoverySpecialtySerialization();
 		if(h.saving)
 			for(const auto side : {BattleSide::ATTACKER, BattleSide::DEFENDER})
-				getSide(side).validateManaFurnaceSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_ADDITIONAL_SPECIALTIES));
+				getSide(side).validateManaFurnaceSerialization();
 		if(h.saving)
-			validateNoQuarterLifetimeSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_COMBAT_ACTIVATION_SNAPSHOT));
+			validateNoQuarterLifetimeSerialization();
 		if(h.saving)
-			validateVeteranDamageHistorySerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_COMBAT_ACTIVATION_SNAPSHOT));
-		if(h.saving && luckRollRules.finalDirectPhysicalMultiplier
-			&& !h.hasFeature(Handler::Version::NEW_HORIZONS_FINAL_LUCK))
-			throw std::runtime_error("Cannot discard captured final physical Luck policy");
+			validateVeteranDamageHistorySerialization();
 		if(h.saving)
 			newHorizonsMagic::validateCanonicalSpellClausesSerialization(magicRules,
-				h.hasFeature(Handler::Version::NEW_HORIZONS_IMPLOSION),
-				h.hasFeature(Handler::Version::NEW_HORIZONS_SORCERY_REVISION));
+				true,
+				true);
 		validateCrisisCommandSerialization(h);
 		if(h.saving)
 			validateSeizeInitiativeSerialization(h);
@@ -703,19 +647,13 @@ public:
 			validateProtectedAdventureMobilitySerialization();
 		if(h.saving)
 			newHorizonsMagic::validateTravelDayEndSerialization(magicRules,
-				h.hasFeature(Handler::Version::NEW_HORIZONS_WATER_WALK_DAY_END),
-				h.hasFeature(Handler::Version::NEW_HORIZONS_FLY_DAY_END));
+				true,
+				true);
 		validateRoyalStandardSerialization(h);
 
 		validateSharedPurposeSerialization(h);
 		if(h.saving)
-			validateVeteranCohesionSerialization(h);
-		if(h.saving)
-			validatePhoenixSparkSerialization(h);
-		if(h.saving)
 			validateSwiftRebirthSerialization(h);
-		if(h.saving)
-			validateBloodrageDeathPerksSerialization(h);
 		if(h.saving)
 			validateTrainingSerialization(h);
 		if(h.saving) validatePlagueSerialization(h);
@@ -728,9 +666,6 @@ public:
 		if(h.saving) validateSerpentsEmbraceSerialization(h);
 		if(h.saving)
 			validateFrozenSerialization(h);
-		if(h.saving && !h.hasFeature(Handler::Version::NEW_HORIZONS_REBIRTH_CHAIN)
-			&& (sides[BattleSide::ATTACKER].rebirthChainUsed || sides[BattleSide::DEFENDER].rebirthChainUsed))
-			throw std::runtime_error("Cannot discard Rebirth Chain combat use from a battle snapshot");
 		if(h.saving)
 			validateDefiantSerialization(h);
 		if(h.saving)
@@ -740,47 +675,19 @@ public:
 		if(h.saving)
 		{
 			validateConfusionStates();
-			if(!h.hasFeature(Handler::Version::NEW_HORIZONS_CONFUSION_STATE) && hasConfusionState())
-				throw std::runtime_error("Cannot discard Confusion pending state or history from a battle snapshot");
 
 			validateSpellResponseStates();
-			validateExtendSpellSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_SPELLCRAFT_TARGET_DURATION));
-			validateCrossSchoolFormulaSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_CROSS_SCHOOL_FORMULA));
+			validateExtendSpellSerialization();
+			validateCrossSchoolFormulaSerialization();
 			validateOverwhelmingFormulaStates();
-			if(!h.hasFeature(Handler::Version::NEW_HORIZONS_OVERWHELMING_FORMULA) && hasOverwhelmingFormulaState())
-				throw std::runtime_error("Cannot discard Overwhelming Formula state in an older battle format");
-			if(!h.hasFeature(Handler::Version::NEW_HORIZONS_SPELL_RESPONSE) && hasSpellResponseState())
-				throw std::runtime_error("Cannot discard Spell Response state in an older battle format");
 			validateBattlecraftMasteryState();
 			if(hasBattlecraftMasteryMarkers())
 				throw std::runtime_error("Binary battle descriptors cannot preserve active Battlefield Mastery unit markers");
-			if(!h.hasFeature(Handler::Version::NEW_HORIZONS_BATTLEFIELD_MASTERY) && hasBattlecraftMasteryState())
-				throw std::runtime_error("Cannot discard Battlefield Mastery battle state in an older format");
 			if(hasArmorerLastStandTransientUnitState())
 				throw std::runtime_error("Binary battle descriptors cannot preserve active Last Stand unit state");
-			if(!h.hasFeature(Handler::Version::NEW_HORIZONS_ARMORER_LAST_STAND)
-				&& hasArmorerLastStandState())
-				throw std::runtime_error("Cannot discard Armorer Last Stand battle state in an older format");
-			if(!h.hasFeature(Handler::Version::NEW_HORIZONS_ELEMENTAL_REBIRTH)
-				&& hasElementalRebirthBasisState())
-				throw std::runtime_error("Cannot discard Elemental Rebirth battle-start HP basis in an older battle format");
-			if(!h.hasFeature(Handler::Version::NEW_HORIZONS_REBIRTH_OUTPUT_ORIGINAL_HP)
-				&& hasRebirthOutputOriginalHPState())
-				throw std::runtime_error("Cannot discard Rebirth output original HP in an older battle format");
 			if(hasCasualtyProvenanceState())
 				throw std::runtime_error("Binary battle descriptors cannot preserve casualty health provenance");
-			if(!h.hasFeature(Handler::Version::NEW_HORIZONS_FORCED_MARCH)
-				&& hasFirstRoundMoraleModifierState())
-				throw std::runtime_error("Cannot discard first-round battle Morale modifier");
-			if(!h.hasFeature(Handler::Version::NEW_HORIZONS_RAGE_THROUGH_PAIN)
-				&& hasRageThroughPainState())
-				throw std::runtime_error("Cannot discard Rage Through Pain battle state");
-			if(!h.hasFeature(Handler::Version::BATTLE_INITIAL_ARMY_VALUE) && hasInitialArmyValueState())
-				throw std::runtime_error("Cannot discard initial battle Army Value snapshot");
 			deploymentState.validateShape();
-			if(!h.hasFeature(Handler::Version::BATTLE_INITIAL_DEPLOYMENT_ORDER)
-				&& deploymentState.hasNonDefaultInitialOrder())
-				throw std::runtime_error("Cannot discard initial deployment ordering");
 			if(deploymentState.independent)
 			{
 				const auto activeSide = deploymentState.activeSide();
@@ -788,39 +695,14 @@ public:
 				if(tacticsSide != activeSide || tacticDistance != expectedDistance)
 					throw std::runtime_error("Independent deployment state does not match its tactics projection");
 			}
-			if(!h.hasFeature(Handler::Version::BATTLE_FINAL_RELOCATION)
-				&& deploymentState.hasFinalRelocationState())
-				throw std::runtime_error("Cannot discard final relocation state");
-			if(!h.hasFeature(Handler::Version::BATTLE_DEPLOYMENT_PHASES)
-				&& hasIndependentDeploymentState())
-				throw std::runtime_error("Cannot discard independent deployment state");
 		}
 		if(h.saving)
 		{
 			for(const auto & side : sides)
 			{
-				if(side.hasMandateOfHeavenState()
-					&& !h.hasFeature(Handler::Version::NEW_HORIZONS_MANDATE_OF_HEAVEN))
-					throw std::runtime_error("Cannot discard the Mandate of Heaven pair count in an older battle format");
 				side.validateOrderStates();
 				side.validateDoubleCommandState();
 				side.validatePreCombatOrderState();
-				side.validateStaffbreakerSerialization(h);
-				if(!h.hasFeature(Handler::Version::NEW_HORIZONS_SACRED_COMMAND)
-					&& side.hasSacredCommandOrderState())
-					throw std::runtime_error("Cannot discard Sacred Command Order state in an older battle format");
-				if(!h.hasFeature(Handler::Version::NEW_HORIZONS_KNIGHTLY_SEQUENCE)
-					&& side.hasKnightlySequenceOrderState())
-					throw std::runtime_error("Cannot discard Knightly Sequence Order state in an older battle format");
-				if(!h.hasFeature(Handler::Version::NEW_HORIZONS_MULTIPLE_ORDERS)
-					&& side.orderStates.size() > 1)
-					throw std::runtime_error("Cannot discard simultaneous Hero Orders in an older format");
-				if(!h.hasFeature(Handler::Version::NEW_HORIZONS_DOUBLE_COMMAND)
-					&& side.doubleCommandState != DoubleCommandState{})
-					throw std::runtime_error("Cannot discard Double Command battle state");
-				if(!h.hasFeature(Handler::Version::NEW_HORIZONS_BATTLE_PLAN)
-					&& side.preCombatOrderState != PreCombatOrderState{})
-					throw std::runtime_error("Cannot discard Battle Plan battle state");
 			}
 			validateDoubleCommandContexts();
 			validatePreCombatOrderContexts();
@@ -829,76 +711,18 @@ public:
 			// binary battle snapshot until that broader contract is implemented.
 			if(hasBattleFormState())
 				throw std::runtime_error("Cannot discard battle creature form state in a binary battle snapshot");
-			if(!h.hasFeature(Handler::Version::NEW_HORIZONS_RESERVE) && hasReserveMovementState())
-				throw std::runtime_error("Cannot discard Battlecraft Reserve movement state in an older format");
-			if(heroCommands::supportedByRules(heroCommandRules, HeroCommand::CHARGE)
-				&& !h.hasFeature(Handler::Version::NEW_HORIZONS_HERO_ACTION_ALLOWANCES))
-				throw std::runtime_error("Cannot save typed Hero Action budgets in an older format");
-			if(!h.hasFeature(Handler::Version::NEW_HORIZONS_CHAIN_GATE) && hasChainGateState())
-				throw std::runtime_error("Cannot discard Chain Gate battle state");
-			if(!h.hasFeature(Handler::Version::NEW_HORIZONS_MASTER_GATE)
-				&& (sides[BattleSide::ATTACKER].masterGateUsed || sides[BattleSide::DEFENDER].masterGateUsed))
-				throw std::runtime_error("Cannot discard Master Gate battle state");
-			validateDreadCavalryStateSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_DREAD_CAVALRY));
-			if(!h.hasFeature(Handler::Version::NEW_HORIZONS_PURSUIT) && hasPursuitState())
-				throw std::runtime_error("Cannot discard Pursuit battle state");
-			if(!h.hasFeature(Handler::Version::NEW_HORIZONS_RANGED_FOLLOW_UP) && hasRangedFollowUpState())
-				throw std::runtime_error("Cannot discard pending ranged follow-up battle state");
-			if(!h.hasFeature(Handler::Version::NEW_HORIZONS_CLEAVE) && hasCleaveState())
-				throw std::runtime_error("Cannot discard Cleave battle state");
-			if(!h.hasFeature(Handler::Version::NEW_HORIZONS_RELENTLESS_ASSAULT) && hasRelentlessAssaultState())
-				throw std::runtime_error("Cannot discard Relentless Assault battle state");
-			if(!h.hasFeature(Handler::Version::NEW_HORIZONS_NO_QUARTER) && hasNoQuarterState())
-				throw std::runtime_error("Cannot discard No Quarter battle state");
-			validateCommandCaptureSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_REVISED_ORDERS),
-				h.hasFeature(Handler::Version::NEW_HORIZONS_NATIVE_RULES_REDESIGN));
+			validateDreadCavalryStateSerialization();
+			validateCommandCaptureSerialization();
 			for(auto side : {BattleSide::ATTACKER, BattleSide::DEFENDER})
 				sides.at(side).sylvanLuck.validateSerializationPrefix(h);
 			validateFocusFireStates();
 			validateRelentlessAssaultStates();
-			if(!h.hasFeature(Handler::Version::NEW_HORIZONS_PERFECT_MOMENT)
-				&& (sides[BattleSide::ATTACKER].sylvanLuck.perfectMoment || sides[BattleSide::DEFENDER].sylvanLuck.perfectMoment))
-				throw std::runtime_error("Cannot discard Perfect Moment battle state");
-			if(!h.hasFeature(Handler::Version::NEW_HORIZONS_SYLVAN_FORTUNE_EFFECTS)
-				&& (sides[BattleSide::ATTACKER].sylvanLuck.extendedActive()
-					|| sides[BattleSide::DEFENDER].sylvanLuck.extendedActive()))
-				throw std::runtime_error("Cannot discard extended Sylvan Luck battle state");
-			if(!h.hasFeature(Handler::Version::NEW_HORIZONS_SYLVAN_LUCK)
-				&& (sides[BattleSide::ATTACKER].sylvanLuck != SylvanLuckState{}
-					|| sides[BattleSide::DEFENDER].sylvanLuck != SylvanLuckState{}))
-				throw std::runtime_error("Cannot discard Sylvan Luck battle state");
-			if(!h.hasFeature(Handler::Version::NEW_HORIZONS_TARGETED_COMMANDS)
-				&& heroCommands::supportedByRules(heroCommandRules, HeroCommand::FOCUS_FIRE))
-				throw std::runtime_error("Cannot discard New Horizons targeted combat rules");
-			if(!h.hasFeature(Handler::Version::NEW_HORIZONS_BLOODRAGE)
-				&& (sides[BattleSide::ATTACKER].bloodrageDamagePercent != 0
-					|| sides[BattleSide::DEFENDER].bloodrageDamagePercent != 0
-					|| sides[BattleSide::ATTACKER].bloodrageRank != 0
-					|| sides[BattleSide::DEFENDER].bloodrageRank != 0
-					|| !bloodrageDestroyedUnits.empty()))
-				throw std::runtime_error("Cannot discard Bloodrage battle state");
 		}
 		if(h.saving)
 		{
 			if(!newHorizonsBloodrage::validSnapshot(sides[BattleSide::ATTACKER])
 				|| !newHorizonsBloodrage::validSnapshot(sides[BattleSide::DEFENDER]))
 				throw std::runtime_error("Invalid Bloodrage battle state");
-			if(!h.hasFeature(Handler::Version::NEW_HORIZONS_BLOODRAGE_CAP)
-				&& (sides[BattleSide::ATTACKER].bloodrageCapPercent
-					!= newHorizonsBloodrage::capForRank(sides[BattleSide::ATTACKER].bloodrageRank)
-					|| sides[BattleSide::DEFENDER].bloodrageCapPercent
-					!= newHorizonsBloodrage::capForRank(sides[BattleSide::DEFENDER].bloodrageRank)))
-				throw std::runtime_error("Cannot discard non-base Bloodrage cap in an older format");
-			if(!h.hasFeature(Handler::Version::NEW_HORIZONS_BLOODRAGE_THRESHOLD_BONUSES)
-				&& (sides[BattleSide::ATTACKER].bloodrageSpeedBonus != 0
-					|| sides[BattleSide::DEFENDER].bloodrageSpeedBonus != 0
-					|| sides[BattleSide::ATTACKER].bloodrageAdditionalRetaliations != 0
-					|| sides[BattleSide::DEFENDER].bloodrageAdditionalRetaliations != 0))
-				throw std::runtime_error("Cannot discard Bloodrage threshold bonuses in an older format");
-			if(!h.hasFeature(Handler::Version::NEW_HORIZONS_BLOOD_SCENT)
-				&& (sides[BattleSide::ATTACKER].bloodrageLowHealthIncrement != 0
-					|| sides[BattleSide::DEFENDER].bloodrageLowHealthIncrement != 0))
-				throw std::runtime_error("Cannot discard Blood Scent in an older format");
 		}
 		h & battleID;
 		h & sides;
@@ -906,106 +730,33 @@ public:
 			for(const auto side : {BattleSide::ATTACKER, BattleSide::DEFENDER})
 				if(const auto * hero = getSideHero(side))
 					newHorizonsHeroes::validateChosenSpecialtiesSerialization(hero->getPrimaryGrowthRules(),
-						h.hasFeature(Handler::Version::NEW_HORIZONS_REVISED_ORDERS));
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_SYLVAN_LUCK))
-			h & luckRollRules;
-		else if(!h.saving)
-			luckRollRules = {};
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_BLOODRAGE))
-		{
-			h & sides[BattleSide::ATTACKER].bloodrageDamagePercent;
-			h & sides[BattleSide::DEFENDER].bloodrageDamagePercent;
-			h & sides[BattleSide::ATTACKER].bloodrageRank;
-			h & sides[BattleSide::DEFENDER].bloodrageRank;
-			h & bloodrageDestroyedUnits;
-			if(h.hasFeature(Handler::Version::NEW_HORIZONS_BLOODRAGE_DEATH_PERKS))
-				h & bloodrageFirstBloodUsed;
-			else if(!h.saving)
-				bloodrageFirstBloodUsed = false;
-			if(h.hasFeature(Handler::Version::NEW_HORIZONS_BLOODRAGE_CAP))
-			{
-				h & sides[BattleSide::ATTACKER].bloodrageCapPercent;
-				h & sides[BattleSide::DEFENDER].bloodrageCapPercent;
-			}
-			else if(!h.saving)
-			{
-				sides[BattleSide::ATTACKER].bloodrageCapPercent =
-					newHorizonsBloodrage::capForRank(sides[BattleSide::ATTACKER].bloodrageRank);
-				sides[BattleSide::DEFENDER].bloodrageCapPercent =
-					newHorizonsBloodrage::capForRank(sides[BattleSide::DEFENDER].bloodrageRank);
-			}
-			if(h.hasFeature(Handler::Version::NEW_HORIZONS_BLOODRAGE_THRESHOLD_BONUSES))
-			{
-				h & sides[BattleSide::ATTACKER].bloodrageSpeedBonus;
-				h & sides[BattleSide::DEFENDER].bloodrageSpeedBonus;
-				h & sides[BattleSide::ATTACKER].bloodrageAdditionalRetaliations;
-				h & sides[BattleSide::DEFENDER].bloodrageAdditionalRetaliations;
-			}
-			else if(!h.saving)
-			{
-				// Older formats predate these active mechanics. Preserve their behavior
-				// rather than reconstructing new benefits from current content settings.
-				for(auto & side : sides)
-				{
-					side.bloodrageSpeedBonus = 0;
-					side.bloodrageAdditionalRetaliations = 0;
-				}
-			}
-			if(h.hasFeature(Handler::Version::NEW_HORIZONS_BLOOD_SCENT))
-			{
-				h & sides[BattleSide::ATTACKER].bloodrageLowHealthIncrement;
-				h & sides[BattleSide::DEFENDER].bloodrageLowHealthIncrement;
-			}
-			else if(!h.saving)
-			{
-				for(auto & side : sides)
-					side.bloodrageLowHealthIncrement = 0;
-			}
-			if(h.hasFeature(Handler::Version::NEW_HORIZONS_RAGE_THROUGH_PAIN))
-			{
-				h & sides[BattleSide::ATTACKER].bloodragePainIncrement;
-				h & sides[BattleSide::DEFENDER].bloodragePainIncrement;
-			}
-			else if(!h.saving)
-			{
-				for(auto & side : sides)
-					side.bloodragePainIncrement = 0;
-			}
-			if(!h.saving && (!newHorizonsBloodrage::validSnapshot(sides[BattleSide::ATTACKER])
-				|| !newHorizonsBloodrage::validSnapshot(sides[BattleSide::DEFENDER])))
-				throw std::runtime_error("Invalid saved Bloodrage rank, cap, or damage state");
-		}
-		else if(!h.saving)
-		{
-			sides[BattleSide::ATTACKER].bloodrageDamagePercent = 0;
-			sides[BattleSide::DEFENDER].bloodrageDamagePercent = 0;
-			sides[BattleSide::ATTACKER].bloodrageRank = 0;
-			sides[BattleSide::DEFENDER].bloodrageRank = 0;
-			sides[BattleSide::ATTACKER].bloodrageCapPercent = 0;
-			sides[BattleSide::DEFENDER].bloodrageCapPercent = 0;
-			for(auto & side : sides)
-			{
-				side.bloodrageSpeedBonus = 0;
-				side.bloodrageAdditionalRetaliations = 0;
-			}
-			bloodrageDestroyedUnits.clear();
-			for(auto & side : sides)
-				side.bloodrageLowHealthIncrement = 0;
-			for(auto & side : sides)
-				side.bloodragePainIncrement = 0;
-		}
+						true);
+		h & luckRollRules;
+		h & sides[BattleSide::ATTACKER].bloodrageDamagePercent;
+		h & sides[BattleSide::DEFENDER].bloodrageDamagePercent;
+		h & sides[BattleSide::ATTACKER].bloodrageRank;
+		h & sides[BattleSide::DEFENDER].bloodrageRank;
+		h & bloodrageDestroyedUnits;
+		h & bloodrageFirstBloodUsed;
+		h & sides[BattleSide::ATTACKER].bloodrageCapPercent;
+		h & sides[BattleSide::DEFENDER].bloodrageCapPercent;
+		h & sides[BattleSide::ATTACKER].bloodrageSpeedBonus;
+		h & sides[BattleSide::DEFENDER].bloodrageSpeedBonus;
+		h & sides[BattleSide::ATTACKER].bloodrageAdditionalRetaliations;
+		h & sides[BattleSide::DEFENDER].bloodrageAdditionalRetaliations;
+		h & sides[BattleSide::ATTACKER].bloodrageLowHealthIncrement;
+		h & sides[BattleSide::DEFENDER].bloodrageLowHealthIncrement;
+		h & sides[BattleSide::ATTACKER].bloodragePainIncrement;
+		h & sides[BattleSide::DEFENDER].bloodragePainIncrement;
+		if(!h.saving && (!newHorizonsBloodrage::validSnapshot(sides[BattleSide::ATTACKER])
+			|| !newHorizonsBloodrage::validSnapshot(sides[BattleSide::DEFENDER])))
+			throw std::runtime_error("Invalid saved Bloodrage rank, cap, or damage state");
 		h & round;
 		h & trainingEntrySnapshot;
 		if(!h.saving)
 			validateLuckSerendipitySerialization(h);
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_FIRE_WALL))
-			h & activationSerial;
-		else if(!h.saving)
-			activationSerial = 0;
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_ACTIVATION_INPUT_READY))
-			h & pendingActivationInputSerial;
-		else if(!h.saving)
-			pendingActivationInputSerial = -1;
+		h & activationSerial;
+		h & pendingActivationInputSerial;
 		if(pendingActivationInputSerial < -1
 			|| (pendingActivationInputSerial >= 0 && pendingActivationInputSerial != activationSerial))
 			throw std::runtime_error("Invalid pending activation input serial");
@@ -1023,61 +774,41 @@ public:
 		h & tacticDistance;
 		h & static_cast<CBonusSystemNode&>(*this);
 		h & replayAllowed;
-		if(h.hasFeature(Handler::Version::HERO_COMMANDS))
+		h & heroCommandRules;
+		if(!h.saving)
 		{
-			h & heroCommandRules;
-			if(!h.saving)
-			{
-				validateCommandCaptureSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_REVISED_ORDERS),
-					h.hasFeature(Handler::Version::NEW_HORIZONS_NATIVE_RULES_REDESIGN));
-				if(!h.hasFeature(Handler::Version::NEW_HORIZONS_TARGETED_COMMANDS)
-					&& heroCommands::supportedByRules(heroCommandRules, HeroCommand::FOCUS_FIRE))
-					throw std::runtime_error("Targeted battle rules require the new save format");
-			}
-		}
-		else if(!h.saving)
-		{
-			heroCommandRules = JsonNode();
+			validateCommandCaptureSerialization();
 		}
 
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_MORALE_EXTRA_DAMAGE))
-			h & moraleExtraDamagePercent;
-		else if(!h.saving)
-			moraleExtraDamagePercent = 100;
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_MAGIC))
+		h & moraleExtraDamagePercent;
+		if(h.saving)
+			newHorizonsTheChosen::validateSerialization(magicRules,
+				true);
+		h & magicRules;
+		if(!h.saving)
+			newHorizonsTheChosen::validateSerialization(magicRules,
+				true);
+		if(!h.saving)
+			newHorizonsMagic::validateCanonicalSpellClausesSerialization(magicRules,
+				true,
+			true);
+		if(!h.saving)
+			validateProtectedAdventureMobilitySerialization();
+		if(!h.saving)
 		{
-			if(h.saving)
-				newHorizonsTheChosen::validateSerialization(magicRules,
-					h.hasFeature(Handler::Version::NEW_HORIZONS_REVISED_ORDERS));
-			h & magicRules;
-			if(!h.saving)
-				newHorizonsTheChosen::validateSerialization(magicRules,
-					h.hasFeature(Handler::Version::NEW_HORIZONS_REVISED_ORDERS));
-			if(!h.saving)
-				newHorizonsMagic::validateCanonicalSpellClausesSerialization(magicRules,
-					h.hasFeature(Handler::Version::NEW_HORIZONS_IMPLOSION),
-				h.hasFeature(Handler::Version::NEW_HORIZONS_SORCERY_REVISION));
-			if(!h.saving)
-				validateProtectedAdventureMobilitySerialization();
-			if(!h.saving)
-			{
-				newHorizonsMagic::validateTravelDayEndSerialization(magicRules,
-				h.hasFeature(Handler::Version::NEW_HORIZONS_WATER_WALK_DAY_END),
-				h.hasFeature(Handler::Version::NEW_HORIZONS_FLY_DAY_END));
-				newHorizonsPlague::validateRuleSerialization(magicRules,
-					h.hasFeature(Handler::Version::NEW_HORIZONS_PLAGUEBEARER));
-				newHorizonsMagic::validateRules(magicRules);
-			}
+			newHorizonsMagic::validateTravelDayEndSerialization(magicRules,
+			true,
+			true);
+			newHorizonsPlague::validateRuleSerialization(magicRules,
+				true);
+			newHorizonsMagic::validateRules(magicRules);
 		}
-		else if(!h.saving)
-			magicRules = JsonNode();
 
 		if(!h.saving)
 		{
 			const bool usesSharedActionBudget = heroCommands::supportedByRules(heroCommandRules, HeroCommand::CHARGE);
 			for(const auto sideId : {BattleSide::ATTACKER, BattleSide::DEFENDER})
-				sides.at(sideId).restoreHeroActionAllowancesAfterLoad(round, usesSharedActionBudget,
-					usesSharedActionBudget && h.hasFeature(Handler::Version::NEW_HORIZONS_HERO_ACTION_ALLOWANCES));
+				sides.at(sideId).restoreHeroActionAllowancesAfterLoad(round, usesSharedActionBudget);
 		}
 
 
@@ -1094,166 +825,116 @@ public:
 			}
 		}
 
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_CREATURE_CATEGORIES))
+		if(h.saving)
+			h & creatureCategoryRules;
+		else
 		{
-			if(h.saving)
-				h & creatureCategoryRules;
-			else
-			{
-				newHorizonsCreatures::CreatureCategoryRules candidate;
-				h & candidate;
-				newHorizonsCreatures::validateCreatureCategoryEntities(candidate);
-				creatureCategoryRules = std::move(candidate);
-			}
+			newHorizonsCreatures::CreatureCategoryRules candidate;
+			h & candidate;
+			newHorizonsCreatures::validateCreatureCategoryEntities(candidate);
+			creatureCategoryRules = std::move(candidate);
 		}
-		else if(!h.saving)
-			creatureCategoryRules = newHorizonsCreatures::CreatureCategoryRules();
 
 		// CStack's binary payload omits CUnitState. Keep Reserve's one-activation
 		// Speed bonus in an append-only BattleInfo sidecar until that wider snapshot
 		// contract is migrated; older versions intentionally load with no bonus.
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_RESERVE))
-		{
-			std::map<uint32_t, int32_t> activationMovementBonuses;
-			if(h.saving)
-				activationMovementBonuses = collectReserveMovementBonuses();
-			h & activationMovementBonuses;
-			if(!h.saving)
-				restoreReserveMovementBonuses(activationMovementBonuses);
-		}
-		else if(!h.saving)
-			restoreReserveMovementBonuses({});
+		std::map<uint32_t, int32_t> activationMovementBonuses;
+		if(h.saving)
+			activationMovementBonuses = collectReserveMovementBonuses();
+		h & activationMovementBonuses;
+		if(!h.saving)
+			restoreReserveMovementBonuses(activationMovementBonuses);
 
 		// CStack's binary payload omits CUnitState. Preserve a pending shot using
 		// the same bounded sidecar pattern, without replaying activation entry.
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_RANGED_FOLLOW_UP))
-		{
-			std::map<uint32_t, int32_t> rangedFollowUps;
-			if(h.saving)
-				rangedFollowUps = collectRangedFollowUps();
-			h & rangedFollowUps;
-			if(!h.saving)
-				restoreRangedFollowUps(rangedFollowUps);
-		}
-		else if(!h.saving)
-			restoreRangedFollowUps({});
+		std::map<uint32_t, int32_t> rangedFollowUps;
+		if(h.saving)
+			rangedFollowUps = collectRangedFollowUps();
+		h & rangedFollowUps;
+		if(!h.saving)
+			restoreRangedFollowUps(rangedFollowUps);
 
 		// Append independent deployment state to preserve all previous BattleInfo
 		// layouts. Legacy reads retain their existing scalar tactics projection.
-		if(h.hasFeature(Handler::Version::BATTLE_DEPLOYMENT_PHASES))
+		h & deploymentState;
+		if(!h.saving && deploymentState.independent)
 		{
-			h & deploymentState;
-			if(!h.saving && deploymentState.independent)
-			{
-				const auto activeSide = deploymentState.activeSide();
-				const auto expectedDistance = deploymentState.activeDistance();
-				if(tacticsSide != activeSide || tacticDistance != expectedDistance)
-					throw std::runtime_error("Independent deployment state does not match its tactics projection");
-			}
+			const auto activeSide = deploymentState.activeSide();
+			const auto expectedDistance = deploymentState.activeDistance();
+			if(tacticsSide != activeSide || tacticDistance != expectedDistance)
+				throw std::runtime_error("Independent deployment state does not match its tactics projection");
 		}
-		else if(!h.saving)
-			deploymentState = {};
 
 		// CStack's binary descriptor does not carry CUnitState. Preserve only the
 		// historical per-side round stamp; active unit markers are rejected above.
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_BATTLEFIELD_MASTERY))
+		std::array<int32_t, 2> awardRounds{};
+		if(h.saving)
 		{
-			std::array<int32_t, 2> awardRounds{};
-			if(h.saving)
-			{
-				awardRounds[0] = sides[BattleSide::ATTACKER].battlecraftMasteryAwardRound;
-				awardRounds[1] = sides[BattleSide::DEFENDER].battlecraftMasteryAwardRound;
-			}
-			h & awardRounds;
-			if(!h.saving)
-			{
-				sides[BattleSide::ATTACKER].battlecraftMasteryAwardRound = awardRounds[0];
-				sides[BattleSide::DEFENDER].battlecraftMasteryAwardRound = awardRounds[1];
-			}
+			awardRounds[0] = sides[BattleSide::ATTACKER].battlecraftMasteryAwardRound;
+			awardRounds[1] = sides[BattleSide::DEFENDER].battlecraftMasteryAwardRound;
 		}
-		else if(!h.saving)
+		h & awardRounds;
+		if(!h.saving)
 		{
-			sides[BattleSide::ATTACKER].battlecraftMasteryAwardRound = -1;
-			sides[BattleSide::DEFENDER].battlecraftMasteryAwardRound = -1;
+			sides[BattleSide::ATTACKER].battlecraftMasteryAwardRound = awardRounds[0];
+			sides[BattleSide::DEFENDER].battlecraftMasteryAwardRound = awardRounds[1];
 		}
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_ARMORER_LAST_STAND))
+		std::array<bool, 2> used{};
+		if(h.saving)
 		{
-			std::array<bool, 2> used{};
-			if(h.saving)
-			{
-				used[0] = sides[BattleSide::ATTACKER].armorerLastStandUsed;
-				used[1] = sides[BattleSide::DEFENDER].armorerLastStandUsed;
-			}
-			h & used;
-			if(!h.saving)
-			{
-				sides[BattleSide::ATTACKER].armorerLastStandUsed = used[0];
-				sides[BattleSide::DEFENDER].armorerLastStandUsed = used[1];
-			}
+			used[0] = sides[BattleSide::ATTACKER].armorerLastStandUsed;
+			used[1] = sides[BattleSide::DEFENDER].armorerLastStandUsed;
 		}
-		else if(!h.saving)
+		h & used;
+		if(!h.saving)
 		{
-			sides[BattleSide::ATTACKER].armorerLastStandUsed = false;
-			sides[BattleSide::DEFENDER].armorerLastStandUsed = false;
+			sides[BattleSide::ATTACKER].armorerLastStandUsed = used[0];
+			sides[BattleSide::DEFENDER].armorerLastStandUsed = used[1];
 		}
 
 		h & seizeInitiative;
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_COMBAT_ACTIVATION_SNAPSHOT))
+		std::map<uint32_t, int32_t> lifetimes;
+		if(h.saving)
+			lifetimes = collectNoQuarterLifetimes();
+		uint32_t count = static_cast<uint32_t>(lifetimes.size());
+		h & count;
+		if(count > stacks.size())
+			throw std::runtime_error("No Quarter lifetime count exceeds battle units");
+		if(h.saving)
 		{
-			std::map<uint32_t, int32_t> lifetimes;
-			if(h.saving)
-				lifetimes = collectNoQuarterLifetimes();
-			uint32_t count = static_cast<uint32_t>(lifetimes.size());
-			h & count;
-			if(count > stacks.size())
-				throw std::runtime_error("No Quarter lifetime count exceeds battle units");
-			if(h.saving)
+			for(const auto & entry : lifetimes)
 			{
-				for(const auto & entry : lifetimes)
-				{
-					uint32_t id = entry.first;
-					int32_t remaining = entry.second;
-					h & id;
-					h & remaining;
-				}
-			}
-			else
-			{
-				for(uint32_t index = 0; index < count; ++index)
-				{
-					uint32_t id = 0;
-					int32_t remaining = 0;
-					h & id;
-					h & remaining;
-					if(remaining < 1 || remaining > 2 || !lifetimes.emplace(id, remaining).second)
-						throw std::runtime_error("Invalid or duplicate No Quarter lifetime");
-				}
-				restoreNoQuarterLifetimes(lifetimes);
+				uint32_t id = entry.first;
+				int32_t remaining = entry.second;
+				h & id;
+				h & remaining;
 			}
 		}
-		else if(!h.saving)
+		else
 		{
-			restoreNoQuarterLifetimes({});
+			for(uint32_t index = 0; index < count; ++index)
+			{
+				uint32_t id = 0;
+				int32_t remaining = 0;
+				h & id;
+				h & remaining;
+				if(remaining < 1 || remaining > 2 || !lifetimes.emplace(id, remaining).second)
+					throw std::runtime_error("Invalid or duplicate No Quarter lifetime");
+			}
+			restoreNoQuarterLifetimes(lifetimes);
 		}
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_BATTLE_STALEMATE))
-			h & stalemate;
-		else if(!h.saving)
-			stalemate = {};
+		h & stalemate;
 		if(!h.saving)
 		{
 			validateSeizeInitiativeSerialization(h);
-			validatePassiveFactionStateSerialization(true);
+			validatePassiveFactionStateSerialization();
 			validateConfusionStates();
 			validateDefiantSerialization(h);
 
 			validateSpellResponseStates();
-			validateCrossSchoolFormulaSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_CROSS_SCHOOL_FORMULA));
+			validateCrossSchoolFormulaSerialization();
 			validateOverwhelmingFormulaStates();
-			validateExtendSpellSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_SPELLCRAFT_TARGET_DURATION));
-			// Reject null/ambiguous unit references before postDeserialize dereferences
-			// units and resolves their army bindings. Validation does not need those bindings.
-			if(!h.hasFeature(Handler::Version::NEW_HORIZONS_MULTIPLE_ORDERS))
-				normalizeLegacyHeroCommandState();
+			validateExtendSpellSerialization();
 			for(auto side : {BattleSide::ATTACKER, BattleSide::DEFENDER})
 				sides.at(side).sylvanLuck.validateSerializationPrefix(h);
 			validateFocusFireStates();
@@ -1261,7 +942,6 @@ public:
 			crisisCommand.validateSerializedReferences(*this);
 			validateMoraleActivationSerialization(h);
 			postDeserialize();
-			validateCrisisCommandProfiles(h.hasFeature(Handler::Version::NEW_HORIZONS_CRISIS_COMMAND));
 			validateBattlecraftMasteryState();
 			validateDoubleCommandStructure();
 			validatePreCombatOrderStructure();

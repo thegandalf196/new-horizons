@@ -69,13 +69,10 @@ struct State
 	}
 	template <typename Handler> void serialize(Handler & h)
 	{
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_STANDING_CART_EFFECTS))
-		{
-			h & reliquarySouls & reliquaryBaseSpellPower;
-			h & supplyLineQuiverRound & supplyLineCapacitorRound & ballistaHitRound & conduitRound & volleyRound;
-			validate();
-			return;
-		}
+		h & reliquarySouls & reliquaryBaseSpellPower;
+		h & supplyLineQuiverRound & supplyLineCapacitorRound & ballistaHitRound & conduitRound & volleyRound;
+		validate();
+		return;
 		if(h.saving && !reliquaryEmpty())
 			throw std::runtime_error("Cannot discard Soul Reliquary state");
 		// Retired passive Cart receipts (Quiver and Capacitor rounds, restored Reliquary victims) are read and discarded.
@@ -83,12 +80,7 @@ struct State
 		int legacyCapacitorRound = -1;
 		std::set<uint32_t> legacyHarvestedUnits;
 		h & legacyQuiverRound & legacyCapacitorRound & legacyHarvestedUnits;
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_QUARTERMASTER))
-			h & supplyLineQuiverRound & supplyLineCapacitorRound & ballistaHitRound & conduitRound & volleyRound;
-		else if(h.saving && !quartermasterEmpty())
-			throw std::runtime_error("Cannot discard Quartermaster and Ballista perk receipts");
-		else if(!h.saving)
-			supplyLineQuiverRound = supplyLineCapacitorRound = ballistaHitRound = conduitRound = volleyRound = -1;
+		h & supplyLineQuiverRound & supplyLineCapacitorRound & ballistaHitRound & conduitRound & volleyRound;
 		if(!h.saving)
 			reliquarySouls = reliquaryBaseSpellPower = 0;
 		validate();

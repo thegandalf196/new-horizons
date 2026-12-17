@@ -39,19 +39,8 @@ struct DLL_LINKAGE AdverseCombatRerollState
 	template <typename Handler>
 	void serialize(Handler & h)
 	{
-		const auto feature = Handler::Version::NEW_HORIZONS_ADVERSE_COMBAT_REROLL;
-		if(h.saving && !h.hasFeature(feature) && *this != AdverseCombatRerollState{})
-			throw std::runtime_error("Cannot downgrade adverse combat reroll state");
-
-		if(h.hasFeature(feature))
-		{
-			h & enabled;
-			h & used;
-		}
-		else if(!h.saving)
-		{
-			*this = {};
-		}
+		h & enabled;
+		h & used;
 
 		if(!h.saving && used && !enabled)
 			throw std::runtime_error("Adverse combat reroll expenditure without an enabled perk");

@@ -486,11 +486,6 @@ TEST(NewHorizonsDivineMandateLedgerTest, UnusedOpportunityExpiresWithoutSpending
 	ASSERT_NO_THROW(reader.iser & restored);
 	EXPECT_EQ(restored.divineMandateCompletedPairs, 1);
 	EXPECT_EQ(restored.currentRound, 3);
-
-	CMemorySerializer oldWriter;
-	oldWriter.oser.version = ESerializationVersion::NEW_HORIZONS_ELEMENTAL_SPELL_DAMAGE;
-	EXPECT_THROW(oldWriter.oser & ledger, std::runtime_error);
-	EXPECT_TRUE(oldWriter.extractBuffer().empty());
 }
 
 TEST(NewHorizonsDivineMandateLedgerTest, NonLightSelectionSkipsMandateButKeepsOtherSpellGrantsUsable)

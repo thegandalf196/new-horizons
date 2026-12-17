@@ -468,22 +468,6 @@ TEST_F(NewHorizonsMandateOfHeavenTest, FourCompletedPairsAlternateActionsAndOnly
 	ASSERT_NE(restored, nullptr);
 	EXPECT_EQ(restored->getSide(BattleSide::ATTACKER).heroActionAllowances.divineMandateCompletedPairs, 4);
 
-	CMemorySerializer oldLedgerWriter;
-	oldLedgerWriter.oser.version = previousVersion;
-	EXPECT_THROW(oldLedgerWriter.oser & battle()->getSide(BattleSide::ATTACKER).heroActionAllowances,
-		std::runtime_error);
-	EXPECT_TRUE(oldLedgerWriter.extractBuffer().empty());
-
-	CMemorySerializer oldSideWriter;
-	oldSideWriter.oser.version = previousVersion;
-	EXPECT_THROW(oldSideWriter.oser & battle()->getSide(BattleSide::ATTACKER), std::runtime_error);
-	EXPECT_TRUE(oldSideWriter.extractBuffer().empty());
-
-	CMemorySerializer oldBattleWriter;
-	oldBattleWriter.oser.version = previousVersion;
-	EXPECT_THROW(oldBattleWriter.oser & *battle(), std::runtime_error);
-	EXPECT_TRUE(oldBattleWriter.extractBuffer().empty());
-
 	BattleStart startSnapshot;
 	startSnapshot.battleID = BattleID(0);
 	ASSERT_NO_THROW(startSnapshot.info = CMemorySerializer::deepCopy(*battle(), gameState().get()));

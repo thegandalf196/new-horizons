@@ -21,7 +21,7 @@ void applyManaLeechRecovery(CGHeroInstance & hero, SideInBattle * side, int32_t 
 		? levelScaledManaLeeches(hero, hero.compiledDevelopment()->manaLeeches.value_or(0)) : 0;
 	if(!side || side->heroID != hero.id || policy <= 0 || amount < 0 || amount > policy)
 		throw std::runtime_error("Mana Leeches recovery requires an entitled active battle hero");
-	side->validateManaLeechesSerialization(true);
+	side->validateManaLeechesSerialization();
 	const auto before = hero.getNormalSpellPoints();
 	const auto room = std::max<int64_t>(0, static_cast<int64_t>(hero.manaLimit()) - before);
 	const auto actual = static_cast<int32_t>(std::min<int64_t>(amount, room));
@@ -45,13 +45,13 @@ BattleSpellPointEntry validateBattleSpellPointEntry(const CGameState & state, co
 	for(const auto sideID : {BattleSide::ATTACKER, BattleSide::DEFENDER})
 	{
 		const auto & side = battle.getSide(sideID);
-		side.validateManaFurnaceSerialization(true);
-		side.validateManaLeechesSerialization(true);
+		side.validateManaFurnaceSerialization();
+		side.validateManaLeechesSerialization();
 		if(side.residualLifeDamage != 0)
 			throw std::runtime_error("BattleStart contains already-applied Residual Life damage");
 		if(side.manaLeechesRecoveredNormal != 0)
 			throw std::runtime_error("BattleStart contains already-applied Mana Leeches recovery");
-		side.validateRecoverySpecialtySerialization(true);
+		side.validateRecoverySpecialtySerialization();
 		if(side.deepTranceConsumed || side.initialAcceptedCombatDay != -1 || side.deepTranceRecoveredNormal != 0)
 			throw std::runtime_error("BattleStart contains already-applied Deep Trance recovery");
 		if(side.manaFurnaceRecoveredNormal != 0)

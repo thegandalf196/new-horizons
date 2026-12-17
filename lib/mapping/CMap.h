@@ -284,7 +284,6 @@ public:
 	void validateNewHorizonsCoroniusHolyWrathSerialization(bool supported) const;
 	void validatePlagueRulesSerialization(bool supported) const;
 	void validateSylvanTacticsSerialization(bool supported) const;
-	void validateCrisisCommandSerialization(bool supported) const;
 
 	CGObjectInstance * getObject(ObjectInstanceID obj);
 	const CGObjectInstance * getObject(ObjectInstanceID obj) const;

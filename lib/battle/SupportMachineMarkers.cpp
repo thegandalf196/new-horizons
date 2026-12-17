@@ -201,28 +201,3 @@ void endAction(BattleInfo & battle)
 	battle.machineMarkers.endAction([&battle](uint32_t actor) { return markerFollowUpPending(battle, actor); });
 }
 }
-
-void CStack::normalizeLegacyMachineHealth(bool hitMarkers, bool reinforcedMachines)
-{
-	if(!hitMarkers)
-		getExportedBonusList().remove_if([](const Bonus * bonus)
-		{
-			return bonus->stacking == "new-horizons:quartermaster:reinforced-pavilion";
-		});
-	const bool machine = typeID == CreatureID::AMMO_CART || typeID == CreatureID::FIRST_AID_TENT;
-	if(reinforcedMachines || !machine)
-		return;
-	// A battle in progress in an older save holds a capacity bonus computed against the
-	// historical base of two markers. Rebase it on the current creature Health.
-	const auto markerBonus = [](const Bonus * bonus)
-	{
-		return bonus->type == BonusType::STACK_HEALTH && bonus->stacking == supportMachineMarkers::CAPACITY_STACKING;
-	};
-	int extra = supportMachineMarkers::LEGACY_BASE_MARKERS - static_cast<int>(typeID.toCreature()->getMaxHealth());
-	for(const auto & bonus : getExportedBonusList())
-		if(markerBonus(bonus.get()))
-			extra += bonus->val;
-	getExportedBonusList().remove_if(markerBonus);
-	if(extra != 0)
-		getExportedBonusList().push_back(supportMachineMarkers::capacityBonus(extra));
-}

@@ -280,17 +280,6 @@ TEST_F(NewHorizonsSacredCommandTest, LightFirstSacredOrderSnapshotsBonusAndChang
 		<< "The enclosing battle save retains the captured Order descriptor";
 
 	constexpr auto previousVersion = ESerializationVersion::NEW_HORIZONS_ELEMENTAL_REBIRTH;
-	CMemorySerializer oldSideWriter;
-	oldSideWriter.oser.version = previousVersion;
-	EXPECT_THROW(oldSideWriter.oser & battle()->getSide(BattleSide::ATTACKER), std::runtime_error);
-	EXPECT_TRUE(oldSideWriter.extractBuffer().empty())
-		<< "SideInBattle refuses to discard Sacred Command before emitting bytes";
-
-	CMemorySerializer oldBattleWriter;
-	oldBattleWriter.oser.version = previousVersion;
-	EXPECT_THROW(oldBattleWriter.oser & *battle(), std::runtime_error);
-	EXPECT_TRUE(oldBattleWriter.extractBuffer().empty())
-		<< "BattleInfo refuses to discard Sacred Command before emitting bytes";
 
 	BattleStart startSnapshot;
 	startSnapshot.battleID = BattleID(0);

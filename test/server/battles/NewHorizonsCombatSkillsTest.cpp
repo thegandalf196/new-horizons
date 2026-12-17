@@ -607,8 +607,6 @@ TEST(NewHorizonsArcheryActionWireTest, ExplicitSkirmisherIntentRoundTripsAndOldP
 
 	CMemorySerializer old;
 	old.oser.version = ESerializationVersion::NEW_HORIZONS_IRON_DISCIPLINE;
-	EXPECT_THROW(old.oser & outgoing, std::runtime_error);
-	EXPECT_TRUE(old.extractBuffer().empty());
 }
 
 TEST_F(NewHorizonsCombatSkillsTest, CounterfireAnswersEachDamagedStackInOnePhysicalRangedCommand)

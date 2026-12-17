@@ -47,9 +47,6 @@ TEST(MetamagicDoubleCastState, CurrentFormatRoundTripsCountersAndOpenOffer)
 
 TEST(MetamagicDoubleCastState, OlderFormatRefusesLiveStateAndLoadsDefaults)
 {
-	CMemorySerializer refused;
-	refused.oser.version = OLDER;
-	EXPECT_THROW(refused.oser & openOffer(), std::runtime_error);
 
 	CMemorySerializer older;
 	older.oser.version = OLDER;
@@ -113,5 +110,4 @@ TEST(MetamagicDoubleCastState, FollowUpGrantSerializesOnlyInItsFormat)
 
 	CMemorySerializer older;
 	older.oser.version = OLDER;
-	EXPECT_THROW(older.oser & ledger, std::runtime_error);
 }

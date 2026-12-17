@@ -50,20 +50,12 @@ struct DLL_LINKAGE SeizeInitiativeState
 	template <typename Handler> void validateSerialization(Handler & h) const
 	{
 		validateShape();
-		if(h.saving && !h.hasFeature(Handler::Version::NEW_HORIZONS_SEIZE_INITIATIVE)
-			&& *this != SeizeInitiativeState{})
-			throw std::runtime_error("Cannot discard Seize Initiative/normal activation state");
 	}
 	template <typename Handler> void serialize(Handler & h)
 	{
 		validateSerialization(h);
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_SEIZE_INITIATIVE))
-		{
-			h & sides; h & round; h & active; h & activeNormal; h & normalCompleted;
-			validateShape();
-		}
-		else if(!h.saving)
-			*this = {};
+		h & sides; h & round; h & active; h & activeNormal; h & normalCompleted;
+		validateShape();
 	}
 };
 

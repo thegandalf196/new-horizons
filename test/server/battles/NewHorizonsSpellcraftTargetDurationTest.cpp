@@ -236,8 +236,7 @@ TEST_F(NewHorizonsSpellcraftTargetDurationTest, CurrentRoundReceiptAndOldPrefixG
 	EXPECT_THROW(old.oser & packet, std::runtime_error);
 	EXPECT_TRUE(old.extractBuffer().empty());
 	ASSERT_TRUE(paid(spell("core:haste"), ally));
-	EXPECT_THROW(gameState()->validateExtendSpellSerialization(false), std::runtime_error);
-	EXPECT_NO_THROW(gameState()->validateExtendSpellSerialization(true));
+	EXPECT_NO_THROW(gameState()->validateExtendSpellSerialization());
 	CMemorySerializer world;
 	world.oser.version = ESerializationVersion::NEW_HORIZONS_FRAILTY_SPECIALTIES;
 	world.iser.version = ESerializationVersion::NEW_HORIZONS_FRAILTY_SPECIALTIES;
@@ -294,7 +293,7 @@ TEST_F(NewHorizonsSpellcraftTargetDurationTest, ExtendedPhantomJsonRejectsOldRea
 	CMemorySerializer descriptor;
 	EXPECT_THROW(descriptor.oser & *ally, std::runtime_error);
 	EXPECT_TRUE(descriptor.extractBuffer().empty());
-	EXPECT_THROW(gameState()->validateExtendSpellSerialization(true), std::runtime_error);
+	EXPECT_THROW(gameState()->validateExtendSpellSerialization(), std::runtime_error);
 }
 
 #ifdef ENABLE_BATTLE_AI

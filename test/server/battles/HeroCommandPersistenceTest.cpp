@@ -56,7 +56,6 @@ TEST(HeroOrderStatePersistenceTest, IronDisciplineSnapshotRoundTripsDefaultsForO
 	legacyRestored.holdMagicalReductionBasisPoints = 900;
 	ASSERT_NO_THROW(old.iser & legacyRestored);
 	EXPECT_EQ(legacyRestored.holdMagicalReductionBasisPoints, 0);
-	EXPECT_THROW(old.oser & source, std::runtime_error);
 }
 
 TEST_F(HeroCommandPersistenceTest, LegacyAdvanceNormalizationRemovesIdentityAndRoundBonus)

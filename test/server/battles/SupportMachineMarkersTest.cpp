@@ -339,43 +339,6 @@ TEST_F(LegacySupportMachineMarkersTest, HistoricalCaptureKeepsOriginalCapacityAn
 	EXPECT_EQ(supportMachineMarkers::attackMarkers(*battle(), actor, *target, false), 1);
 }
 
-TEST_F(LegacySupportMachineMarkersTest, BattleInProgressInAnOlderSaveKeepsItsSavedCapacity)
-{
-	startGame();
-	equip(attackerSideHero, MasteryLevel::BASIC, {"wellStocked"});
-	giveArtifact(defenderSideHero, ArtifactID::AMMO_CART, ArtifactPosition::MACH2);
-	startBattle();
-	const auto markerBonus = [](const Bonus * bonus) { return bonus->stacking == supportMachineMarkers::CAPACITY_STACKING; };
-	const auto capacity = [&markerBonus](const CStack & stack)
-	{
-		int total = static_cast<int>(stack.unitType()->getMaxHealth());
-		for(const auto & bonus : stack.getExportedBonusList())
-			if(markerBonus(bonus.get())) total += bonus->val;
-		return total;
-	};
-	for(const auto side : {BattleSide::ATTACKER, BattleSide::DEFENDER})
-	{
-		auto * cart = machine(side, true);
-		ASSERT_NE(cart, nullptr);
-		const int historical = side == BattleSide::ATTACKER ? 4 : 2;
-		ASSERT_EQ(cart->getMaxHealth(), historical);
-		// What format 1204 stored: the capacity bonus counted from the old creature Health of 2.
-		cart->removeBonuses(CSelector(markerBonus));
-		if(historical != supportMachineMarkers::LEGACY_BASE_MARKERS)
-			cart->addNewBonus(supportMachineMarkers::capacityBonus(historical - supportMachineMarkers::LEGACY_BASE_MARKERS));
-		for(const auto version : {ESerializationVersion::NEW_HORIZONS_TOWN_NAME_SPECIALIZATIONS, ESerializationVersion::CURRENT})
-		{
-			CMemorySerializer wire;
-			wire.oser.version = wire.iser.version = version;
-			cart->serialize(wire.oser);
-			CStack loaded;
-			loaded.serialize(wire.iser);
-			const bool legacy = version != ESerializationVersion::CURRENT;
-			EXPECT_EQ(capacity(loaded), legacy ? historical : historical + 2) << static_cast<int>(version);
-		}
-	}
-}
-
 TEST_F(LegacySupportMachineMarkersTest, HistoricalSalvageStillAddsTwoMarkers)
 {
 	startGame();

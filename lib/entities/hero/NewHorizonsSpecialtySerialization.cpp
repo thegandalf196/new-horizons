@@ -61,7 +61,7 @@ void validateCapturedSpecialtiesSerialization(const JsonNode & development,
 	validateSwampSeerSerialization(development, context.remainingRiders);
 	validateReclamationSpecialtySerialization(development, context.remainingRiders);
 	validateChosenSpecialtiesSerialization(development, context.chosenSpecialties);
-	validateManaLeechesSerialization(development, context.manaLeeches);
+	validateManaLeechesSerialization(development);
 	validateSerpentsEmbraceSerialization(development, context.serpentsEmbrace);
 	validateGhostSpecialtySerialization(development, context.ghostSpecialty);
 	validateParalyzingGazeSerialization(development, context.paralyzingGaze);

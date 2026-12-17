@@ -81,17 +81,6 @@ TEST(SpellResponseState, CurrentFormatRoundTripsAndOlderReadersDefaultUnarmed)
 	EXPECT_EQ(defaulted.armedInRound, -1);
 }
 
-TEST(SpellResponseState, OlderWriterRejectsDroppingPendingReadinessWithoutWritingBytes)
-{
-	SpellResponseState state;
-	state.armAt(3);
-
-	CMemorySerializer legacy;
-	legacy.oser.version = ESerializationVersion::NEW_HORIZONS_INCOMING_ELEMENTAL_SPELL_DAMAGE;
-	EXPECT_THROW(legacy.oser & state, std::runtime_error);
-	EXPECT_TRUE(legacy.extractBuffer().empty());
-}
-
 TEST(SpellResponseState, MalformedSerializedRoundIsRejected)
 {
 	CMemorySerializer malformed;

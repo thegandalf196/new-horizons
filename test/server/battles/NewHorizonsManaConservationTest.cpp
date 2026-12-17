@@ -295,10 +295,6 @@ TEST_F(NewHorizonsManaConservationStateTest, SideAndCastAnnouncementRoundTripAnd
 	ASSERT_NO_THROW(current.iser & decoded);
 	EXPECT_EQ(decoded.acceptedHeroManaSpent, 321);
 
-	CMemorySerializer oldSide;
-	oldSide.oser.version = ESerializationVersion::NEW_HORIZONS_SPELL_POINTS;
-	EXPECT_THROW(oldSide.oser & source, std::runtime_error);
-
 	BattleSpellCast cast;
 	cast.battleID = BattleID(0);
 	cast.side = BattleSide::ATTACKER;

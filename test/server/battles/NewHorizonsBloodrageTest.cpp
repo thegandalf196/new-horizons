@@ -183,7 +183,6 @@ TEST_F(BloodrageCompatibilityTest, RanklessDeathDoesNotDirtyLegacySerialization)
 	// Damage now also sets an independent Sylvan Ambush receipt. Verify the
 	// newer guard, then model just that field's absence at the old boundary.
 	ASSERT_TRUE(victim->sylvanAmbush.harmedThisRound);
-	EXPECT_THROW(victim->sylvanAmbush.validateSerialization(legacy.oser), std::runtime_error);
 	victim->sylvanAmbush.harmedThisRound = false;
 	ASSERT_FALSE(victim->sylvanAmbush.hasState());
 	ASSERT_FALSE(victim->alive());
@@ -384,29 +383,6 @@ TEST_F(NewHorizonsBloodrageLegacySerializationTest, LegacyBattleReadDefaultsCoun
 	EXPECT_EQ(oldRestored.getBloodrageDamagePercent(BattleSide::ATTACKER), 0);
 	oldRestored.recordBloodrageStackDeath(1000);
 	EXPECT_EQ(oldRestored.getBloodrageDamagePercent(BattleSide::ATTACKER), 0);
-}
-
-TEST_F(NewHorizonsBloodrageLegacySerializationTest, LegacyBattleWriteRejectsCounterLoss)
-{
-	startBattle();
-	CMemorySerializer control;
-	control.oser.version = ESerializationVersion::NEW_HORIZONS_TIME_STOP_HERO_ACTION_PASS;
-	ASSERT_NO_THROW(control.oser & *battle());
-	EXPECT_FALSE(control.extractBuffer().empty());
-
-	battle()->getSide(BattleSide::ATTACKER).bloodrageDamagePercent = 24;
-	CMemorySerializer rejected;
-	rejected.oser.version = ESerializationVersion::NEW_HORIZONS_TIME_STOP_HERO_ACTION_PASS;
-	try
-	{
-		rejected.oser & *battle();
-		FAIL() << "Expected an older save to reject the Bloodrage counter";
-	}
-	catch(const std::runtime_error & error)
-	{
-		EXPECT_EQ(std::string(error.what()), "Cannot discard Bloodrage battle state");
-	}
-	EXPECT_TRUE(rejected.extractBuffer().empty());
 }
 
 TEST(NewHorizonsBloodrageSnapshotRulesTest, StructuralBoundariesDoNotRequireCallbackOrHero)

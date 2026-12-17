@@ -290,8 +290,8 @@ public:
 	void loadFromMemory(std::vector<std::byte> data);
 	/// Historical replay bytes require proven per-payload provenance.
 	void loadReplaySnapshot(ReplayPayload payload);
-	void validateCrossSchoolFormulaSerialization(bool supported) const;
-	void validateOpportunistSerialization(bool supported) const;
+	void validateCrossSchoolFormulaSerialization() const;
+	void validateOpportunistSerialization() const;
 	void validateNewHorizonsProspectorSerialization(bool supported) const;
 	void validateNewHorizonsScholarSerialization() const;
 	void validateProtectedAdventureMobilitySerialization() const;
@@ -299,7 +299,7 @@ public:
 	void validatePlagueRulesSerialization(bool supported) const;
 	void validateNewHorizonsLegendaryReputationSerialization() const;
 	void validateRecruitmentTrainingSerialization() const;
-	void validateExtendSpellSerialization(bool supported) const;
+	void validateExtendSpellSerialization() const;
 	void validateNewHorizonsSageSerialization() const;
 	void validateNewHorizonsMagnateSerialization() const;
 	void validateNewHorizonsHasteSpecialtySerialization(bool supported) const;
@@ -338,7 +338,6 @@ public:
 	void captureDaysMarch();
 	void validateNewHorizonsCoroniusHolyWrathSerialization(bool supported) const;
 	void validateSylvanTacticsSerialization(bool supported) const;
-	void validateCrisisCommandSerialization(bool supported) const;
 	void validateGovernorResearchSerialization(bool supported) const;
 	void validateGovernorJurisdictionSerialization(bool supported) const;
 	void validateGovernorExpansionSerialization(int formatLevel) const;

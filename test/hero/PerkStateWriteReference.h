@@ -21,8 +21,6 @@ template<typename Handler> void write(Handler & h, newHorizonsHeroes::PerkState 
 	if(h.saving)
 		state.validate();
 	if(h.saving)
-		validateCrisisCommandProfileSerialization(rules, h.hasFeature(Handler::Version::NEW_HORIZONS_CRISIS_COMMAND));
-	if(h.saving)
 		validateWeightedPerkSerialization(capturedRules,
 			h.hasFeature(Handler::Version::NEW_HORIZONS_WEIGHTED_PERKS_AND_DRUID_SPECIALTIES),
 			h.hasFeature(Handler::Version::NEW_HORIZONS_R2_PERK_OFFERS),

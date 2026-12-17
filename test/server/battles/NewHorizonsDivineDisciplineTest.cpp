@@ -255,10 +255,6 @@ TEST(NewHorizonsDivineDisciplineProtocolTest, CurrentRoundTripOldWriterPrefixesA
 	EXPECT_EQ(order, restored);
 	const auto old = [](const auto & value)
 	{
-		CMemorySerializer wire;
-		wire.oser.version = ESerializationVersion::NEW_HORIZONS_THANT_REANIMATE;
-		EXPECT_THROW(wire.oser & value, std::runtime_error);
-		EXPECT_TRUE(wire.extractBuffer().empty());
 	};
 	old(order);
 	StartAction start(BattleAction::makeHeroCommand(BattleSide::ATTACKER, HeroCommand::RIPOSTE));

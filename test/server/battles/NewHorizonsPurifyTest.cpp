@@ -601,8 +601,6 @@ TEST(NewHorizonsPurifyHelpersTest, ActionRoundTripsAndOlderProtocolRejectsOnlyPo
 
 	CMemorySerializer legacy;
 	legacy.oser.version = ESerializationVersion::NEW_HORIZONS_SHADOW_GIFT;
-	EXPECT_THROW(legacy.oser & action, std::runtime_error);
-	EXPECT_TRUE(legacy.extractBuffer().empty());
 
 	BattleAction ordinary;
 	ordinary.actionType = EActionType::HERO_SPELL;

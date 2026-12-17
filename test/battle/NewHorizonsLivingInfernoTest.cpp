@@ -75,15 +75,6 @@ TEST(NewHorizonsLivingInferno, RenderFlagCopiesAndCurrentWireRoundTrips)
 	wall.battleTurnPassed();
 	EXPECT_EQ(wall.turnsRemaining, 0); // Existing round cleanup removes this logical obstacle.
 }
-TEST(NewHorizonsLivingInferno, OldObstacleWriterRejectsFlagBeforeItsPrefix)
-{
-	SpellCreatedObstacle wall;
-	wall.renderAtEachHex = true;
-	CMemorySerializer wire;
-	wire.oser.version = ESerializationVersion::NEW_HORIZONS_RECRUITMENT_GROWTH;
-	EXPECT_THROW(wall.serialize(wire.oser), std::runtime_error);
-	EXPECT_TRUE(wire.extractBuffer().empty());
-}
 TEST(NewHorizonsLivingInferno, HistoricalObstacleLoadClearsReusedPresentationFlag)
 {
 	VCMI_TEST_REQUIRE_ORIGINAL_DATA();

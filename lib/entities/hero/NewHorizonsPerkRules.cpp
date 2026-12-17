@@ -31,11 +31,6 @@ bool crisisCommandProfileActive(const JsonNode &)
 	return false;
 }
 
-void validateCrisisCommandProfileSerialization(const JsonNode & rules, bool supported)
-{
-	if(crisisCommandProfileActive(rules) && !supported)
-		throw std::runtime_error("Cannot serialize active Crisis Command profile to an older format");
-}
 
 namespace
 {

@@ -56,7 +56,6 @@ void CMap::validateMapRulesWriteCompatibility(Handler & h) const
 		validateCanonicalSpellClausesSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_IMPLOSION),
 			h.hasFeature(Handler::Version::NEW_HORIZONS_SORCERY_REVISION));
 	if(h.saving) validateSylvanTacticsSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_SYLVAN_TACTICS));
-	if(h.saving) validateCrisisCommandSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_CRISIS_COMMAND));
 	if(h.saving)
 		validateProtectedAdventureMobilitySerialization();
 	if(h.saving)

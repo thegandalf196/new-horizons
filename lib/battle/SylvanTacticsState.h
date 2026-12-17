@@ -183,20 +183,9 @@ struct SylvanTacticsState
 		h & disrupted;
 		h & shootersByTarget;
 		h & huntTriggered;
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_REINFORCED_MACHINES))
-		{
-			h & fleetfootAfterWait;
-			h & fleetfootActivation;
-			h & fleetfootResumed;
-		}
-		else if(h.saving && (fleetfootAfterWait || fleetfootActivation || !fleetfootResumed.empty()))
-			throw std::runtime_error("Cannot write Sylvan Tactics 6 Fleetfoot state to an older format");
-		else if(!h.saving)
-		{
-			fleetfootAfterWait = false;
-			fleetfootActivation.reset();
-			fleetfootResumed.clear();
-		}
+		h & fleetfootAfterWait;
+		h & fleetfootActivation;
+		h & fleetfootResumed;
 		if(!h.saving) validate();
 	}
 };

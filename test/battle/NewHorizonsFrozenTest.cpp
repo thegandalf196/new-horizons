@@ -100,7 +100,6 @@ TEST_F(NewHorizonsFrozenSnapshotTest, CurrentActiveAndCleansedStackReceiptsRound
 		EXPECT_FALSE(newHorizonsFrozen::canApply(decoded, 2));
 		EXPECT_EQ(decoded.getCount(), 3);
 		decoded.detachFromAll();
-		rejectsOlderWriterBeforePrefix(original);
 	}
 }
 
@@ -118,22 +117,6 @@ TEST_F(NewHorizonsFrozenSnapshotTest, OrdinaryStackOlderRoundTripDefaultsToAbsen
 	EXPECT_FALSE(decoded.isNewHorizonsFrozen());
 }
 
-TEST_F(NewHorizonsFrozenSnapshotTest, CapturedCreatureRulesRejectBeforeWorldAndBattleSnapshotPrefixes)
-{
-	zeroCreatureChance = true;
-	startGame();
-	startBattle();
-	ASSERT_TRUE(gameState()->getMagicRules().Struct().count("creatureAbilities"));
-	ASSERT_TRUE(battle()->getMagicRules().Struct().count("creatureAbilities"));
-	ASSERT_EQ(newHorizonsFrozen::chancePercent(battle()->getMagicRules()), 0);
-	PrefixProbe world;
-	EXPECT_THROW(gameState()->serialize(world), std::runtime_error);
-	EXPECT_EQ(world.fields, 0);
-	PrefixProbe combat;
-	EXPECT_THROW(battle()->serialize(combat), std::runtime_error);
-	EXPECT_EQ(combat.fields, 0);
-}
-
 TEST_F(NewHorizonsFrozenSnapshotTest, OldAbsentCreatureRulesReachPayloadWithoutInventingSettings)
 {
 	includeCreatureRules = false;
@@ -149,27 +132,6 @@ TEST_F(NewHorizonsFrozenSnapshotTest, OldAbsentCreatureRulesReachPayloadWithoutI
 	EXPECT_EQ(combat.fields, 1);
 	EXPECT_EQ(gameState()->getMagicRules().Struct().count("creatureAbilities"), 0u);
 	EXPECT_EQ(battle()->getMagicRules().Struct().count("creatureAbilities"), 0u);
-}
-
-TEST_F(NewHorizonsFrozenSnapshotTest, BattleReceiptRejectsOlderSnapshotAfterMarkerCleansingToo)
-{
-	includeCreatureRules = false;
-	startGame();
-	startBattle();
-	auto * recipient = addStack(BattleSide::ATTACKER, CreatureID(0), BattleHex(leftHex), 3);
-	ASSERT_NE(recipient, nullptr);
-	const auto marker = newHorizonsFrozen::marker(BonusSourceID(CreatureID(0)), 2);
-	battle()->addUnitBonus(recipient->unitId(), {marker});
-	ASSERT_TRUE(recipient->isNewHorizonsFrozen());
-	PrefixProbe active;
-	EXPECT_THROW(battle()->serialize(active), std::runtime_error);
-	EXPECT_EQ(active.fields, 0);
-	battle()->removeUnitBonus(recipient->unitId(), {marker});
-	ASSERT_FALSE(recipient->isNewHorizonsFrozen());
-	ASSERT_EQ(recipient->frozenLastAppliedRound(), 2);
-	PrefixProbe cleansed;
-	EXPECT_THROW(battle()->serialize(cleansed), std::runtime_error);
-	EXPECT_EQ(cleansed.fields, 0);
 }
 
 TEST_F(NewHorizonsFrozenSnapshotTest, BattleStartRejectsCapturedZeroChanceRulesBeforeItsOwnPrefix)
@@ -353,7 +315,6 @@ TEST_F(NewHorizonsFrozenFoundationTest, PhysicalCureActionRequestRejectsBeforeSe
 	request.ba.side = BattleSide::ATTACKER;
 	request.ba.spell = SpellID::CURE;
 	request.ba.spellCurePhysicalAffliction = "frozen";
-	rejectsOlderWriterBeforePrefix(request);
 	request.ba.spellCurePhysicalAffliction.clear();
 	CMemorySerializer memory;
 	memory.oser.version = memory.iser.version = preFrozenVersion;

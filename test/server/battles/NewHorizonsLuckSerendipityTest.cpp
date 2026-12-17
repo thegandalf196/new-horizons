@@ -206,12 +206,6 @@ TEST_F(NewHorizonsLuckSerendipityTest, NativeSavedSideAndBattlePreserveRoundHist
 	const auto expected = battle()->getLuckSerendipityState(BattleSide::ATTACKER);
 	const auto restored = CMemorySerializer::deepCopy(*battle(), gameState().get());
 	EXPECT_EQ(restored->getLuckSerendipityState(BattleSide::ATTACKER), expected);
-	const auto oldVersion = static_cast<ESerializationVersion>(
-		static_cast<int>(ESerializationVersion::NEW_HORIZONS_LUCK_SERENDIPITY) - 1);
-	CMemorySerializer older;
-	older.oser.version = oldVersion;
-	EXPECT_THROW(older.oser & *battle(), std::runtime_error);
-	EXPECT_TRUE(older.extractBuffer().empty());
 }
 
 TEST_F(NewHorizonsLuckSerendipityTest, DetachedCandidateAndReplayConsumeOnlyTheirOwnHistoryWithoutRng)

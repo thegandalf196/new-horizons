@@ -35,14 +35,6 @@ struct DLL_LINKAGE CartIgnitionState
 		if(handler.saving)
 		{
 			validate();
-			if(!empty() && !handler.hasFeature(Handler::Version::NEW_HORIZONS_ON_HIT_CART_EFFECTS))
-				throw std::runtime_error("Cannot discard a Hellforge ignition in an older format");
-		}
-		if(!handler.hasFeature(Handler::Version::NEW_HORIZONS_ON_HIT_CART_EFFECTS))
-		{
-			if(!handler.saving)
-				clear();
-			return;
 		}
 		handler & hex;
 		handler & damage;

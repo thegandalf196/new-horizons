@@ -657,10 +657,8 @@ TEST_F(HeroCommandTest, ShieldMasterProtectCountRoundTripsAndRejectsLossyDownsav
 	legacy.iser & legacyRestored;
 	EXPECT_EQ(legacyRestored.protectInterceptionsConsumed, 1);
 	EXPECT_EQ(legacyRestored.protectInterceptionLimit, 1);
-	EXPECT_THROW(legacy.oser & twoUses, std::runtime_error);
 	HeroOrderState unspentShieldMaster = twoUses;
 	unspentShieldMaster.protectInterceptionsConsumed = 0;
-	EXPECT_THROW(legacy.oser & unspentShieldMaster, std::runtime_error);
 }
 
 TEST_F(HeroCommandTest, FlankSideMaskRoundTripsThroughClientPackPointer)

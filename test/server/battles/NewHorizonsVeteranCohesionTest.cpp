@@ -340,9 +340,6 @@ TEST_F(NewHorizonsVeteranCohesionTest, TypedMonotonicStateCurrentRoundTripAndOld
 	current.iser.cb = gameState().get();
 	current.iser & restored;
 	EXPECT_TRUE(restored.veteranCohesionEarned);
-	CohesionPrefixProbe stackProbe;
-	EXPECT_THROW(descriptor.serialize(stackProbe), std::runtime_error);
-	EXPECT_EQ(stackProbe.fields, 0);
 	UnitChanges change(victim->unitId(), UnitChanges::EOperation::UPDATE);
 	change.data = saved;
 	CohesionPrefixProbe unitProbe;
@@ -353,7 +350,4 @@ TEST_F(NewHorizonsVeteranCohesionTest, TypedMonotonicStateCurrentRoundTripAndOld
 	CohesionPrefixProbe packetProbe;
 	EXPECT_THROW(packet.serialize(packetProbe), std::runtime_error);
 	EXPECT_EQ(packetProbe.fields, 0);
-	CohesionPrefixProbe battleProbe;
-	EXPECT_THROW(battle()->serialize(battleProbe), std::runtime_error);
-	EXPECT_EQ(battleProbe.fields, 0);
 }

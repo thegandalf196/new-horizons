@@ -56,7 +56,6 @@ void CGameState::validateWorldRulesWriteCompatibility(Handler & h) const
 			h.hasFeature(Handler::Version::NEW_HORIZONS_SORCERY_REVISION));
 	if(h.saving) validatePlagueRulesSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_PLAGUEBEARER));
 	if(h.saving) validateSylvanTacticsSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_SYLVAN_TACTICS));
-	if(h.saving) validateCrisisCommandSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_CRISIS_COMMAND));
 	if(h.saving)
 		validateProtectedAdventureMobilitySerialization();
 	if(h.saving)
@@ -98,9 +97,9 @@ void CGameState::validateWorldSpecialtiesWriteCompatibility(Handler & h) const
 	if(h.saving)
 		validateNewHorizonsRemainingStartSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_REMAINING_START_REPLACEMENTS));
 	if(h.saving)
-		validateOpportunistSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_OPPORTUNIST));
+		validateOpportunistSerialization();
 	if(h.saving)
-		validateCrossSchoolFormulaSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_CROSS_SCHOOL_FORMULA));
+		validateCrossSchoolFormulaSerialization();
 	if(h.saving)
 		validateNewHorizonsArtifactManaRegenerationSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_ARTIFACT_MANA_REGENERATION));
 	if(h.saving)
@@ -138,7 +137,7 @@ void CGameState::validateWorldHeroProgressionWriteCompatibility(Handler & h) con
 	if(h.saving)
 		validateNewHorizonsLegendaryReputationSerialization();
 	if(h.saving)
-		validateExtendSpellSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_SPELLCRAFT_TARGET_DURATION));
+		validateExtendSpellSerialization();
 	if(h.saving)
 		validateNewHorizonsSageSerialization();
 }

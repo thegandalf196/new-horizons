@@ -238,12 +238,6 @@ public:
 			perkSerializationContext(getAllOverrides()), supported);
 	}
 
-	void validateCrisisCommandSerialization(bool supported) const
-	{
-		newHorizonsHeroes::validateCrisisCommandProfileSerialization(
-			perkSerializationContext(getAllOverrides()), supported);
-	}
-
 	void validateNewHorizonsStartingBookSerialization(bool supported) const
 	{
 		newHorizonsHeroes::validateStartingBookSerialization(
@@ -287,8 +281,6 @@ private:
 		newHorizonsHeroes::validateSylvanTacticsSerialization(perkContext,
 			h.hasFeature(Handler::Version::NEW_HORIZONS_SYLVAN_TACTICS));
 		newHorizonsHeroes::validateRosterPolicyFormats(perkContext, overrides["heroes"]["newHorizons"], newHorizonsHeroes::RosterFormatSupport::of(h), true);
-		newHorizonsHeroes::validateCrisisCommandProfileSerialization(perkContext,
-			h.hasFeature(Handler::Version::NEW_HORIZONS_CRISIS_COMMAND));
 		newHorizonsHeroes::validateStartingDevelopmentSerialization(overrides["heroes"]["newHorizons"],
 			h.hasFeature(Handler::Version::NEW_HORIZONS_STARTING_DEVELOPMENT_PROFILES));
 		newHorizonsHeroes::validateStartingBookSerialization(overrides["heroes"]["newHorizons"],
@@ -350,8 +342,6 @@ private:
 		newHorizonsHeroes::validateSylvanTacticsSerialization(perkContext,
 			h.hasFeature(Handler::Version::NEW_HORIZONS_SYLVAN_TACTICS));
 		newHorizonsHeroes::validateRosterPolicyFormats(perkContext, overrides["heroes"]["newHorizons"], newHorizonsHeroes::RosterFormatSupport::of(h), false);
-		newHorizonsHeroes::validateCrisisCommandProfileSerialization(perkContext,
-			h.hasFeature(Handler::Version::NEW_HORIZONS_CRISIS_COMMAND));
 		newHorizonsHeroes::validateNavigationStartSerialization(overrides["heroes"]["newHorizons"],
 			h.hasFeature(Handler::Version::NEW_HORIZONS_NAVIGATION_START_REPLACEMENTS));
 		newHorizonsProtectedMobility::validateRulesSerialization(overrides["magic"]["newHorizons"]);

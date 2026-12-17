@@ -57,12 +57,6 @@ TEST(NewHorizonsKnightlySequencePacketsTest, DirectOrderSnapshotRoundTripsAndOld
 	EXPECT_EQ(restoredOlder.sacredCommandEfficiencyBonusPercent, 10);
 	EXPECT_EQ(restoredOlder.knightlySequenceEfficiencyBonusPercent, 0);
 	EXPECT_EQ(restoredOlder.divineMandateEfficiencyBonusPercent(), 10);
-
-	CMemorySerializer unsupported;
-	unsupported.oser.version = previousVersion;
-	EXPECT_THROW(unsupported.oser & combinedOrder, std::runtime_error);
-	EXPECT_TRUE(unsupported.extractBuffer().empty())
-		<< "Older formats refuse the Knightly snapshot before output bytes are written";
 }
 
 TEST(NewHorizonsKnightlySequencePacketsTest, AcceptedOrderPacketsPreserveAndRejectLossySnapshots)

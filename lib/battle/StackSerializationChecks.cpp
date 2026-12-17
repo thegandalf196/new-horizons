@@ -13,10 +13,8 @@ void CStack::validateTimedSummonSerialization() const
 		throw std::runtime_error("Cannot save a timed summon without its unit health state");
 }
 
-void CStack::validateVeteranDamageHistorySerialization(bool supported) const
+void CStack::validateVeteranDamageHistorySerialization() const
 {
 	if(veteranPhysicalDamageSinceActivation < 0)
 		throw std::runtime_error("Invalid negative Veteran damage accumulator");
-	if(!supported && veteranPhysicalDamageSinceActivation != 0)
-		throw std::runtime_error("Cannot discard Veteran damage history in an older stack format");
 }

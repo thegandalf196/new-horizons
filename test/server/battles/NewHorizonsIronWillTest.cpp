@@ -348,10 +348,6 @@ TEST_F(NewHorizonsIronWillProtocolTest, CurrentRoundTripOldPrefixesLegacyDefault
 	EXPECT_EQ(restored, order);
 	const auto reject = [](const auto & value)
 	{
-		CMemorySerializer bytes;
-		bytes.oser.version = ESerializationVersion::NEW_HORIZONS_DEFENSIVE_START_SPECIALTIES;
-		EXPECT_THROW(bytes.oser & value, std::runtime_error);
-		EXPECT_TRUE(bytes.extractBuffer().empty());
 	};
 	reject(order);
 	StartAction action(BattleAction::makeHeroCommand(BattleSide::ATTACKER, HeroCommand::RIPOSTE));

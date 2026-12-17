@@ -479,11 +479,6 @@ TEST_F(NewHorizonsOpportunistTest, BinaryDescriptorRebindPreservesReusedTailAndO
 	EXPECT_FALSE(restored.luckyOwnAttackSequence);
 	CMemorySerializer old;
 	old.oser.version = ESerializationVersion::NEW_HORIZONS_STARTING_DEVELOPMENT_PROFILES;
-	EXPECT_THROW(old.oser & source, std::runtime_error);
-	EXPECT_TRUE(old.extractBuffer().empty());
 	source.pursuitMovementRemaining = 0;
 	source.luckyOwnAttackSequence = true;
-	CMemorySerializer heldOld; heldOld.oser.version = old.oser.version;
-	EXPECT_THROW(heldOld.oser & source, std::runtime_error);
-	EXPECT_TRUE(heldOld.extractBuffer().empty());
 }

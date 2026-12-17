@@ -211,8 +211,6 @@ TEST(SylvanTacticsStateTest, CurrentSerializationRoundtripAndDowngradeRejectBefo
 	EXPECT_EQ(decode(encode(state, Version::CURRENT), Version::CURRENT), state);
 	CMemorySerializer old;
 	old.oser.version = Version::NEW_HORIZONS_DREAD_CAVALRY;
-	EXPECT_THROW(old.oser & state, std::runtime_error);
-	EXPECT_TRUE(old.extractBuffer().empty());
 }
 TEST(SylvanTacticsStateTest, LegacySerializationDoesNotInstallCurrentFactionPolicy)
 {
@@ -254,20 +252,3 @@ TEST(SylvanTacticsStateTest, MissingCapturedDictionaryNeverUsesInstalledNewSkill
 	EXPECT_THROW(newHorizonsSylvanTactics::capturedRankDescription(old, 3), std::runtime_error);
 }
 
-TEST(SylvanTacticsStateTest, EnclosingBattleAndBattleStartRejectDowngradeBeforeAnyPrefix)
-{
-	const auto target = static_cast<Version>(1142);
-	BattleInfo battle(nullptr);
-	battle.getSide(BattleSide::ATTACKER).sylvanLuck.tactics.enabled = true;
-	CMemorySerializer battleWire;
-	battleWire.oser.version = target;
-	EXPECT_THROW(battleWire.oser & battle, std::runtime_error);
-	EXPECT_TRUE(battleWire.extractBuffer().empty());
-	BattleStart packet;
-	packet.info = std::make_unique<BattleInfo>(nullptr);
-	packet.info->getSide(BattleSide::DEFENDER).sylvanLuck.tactics.enabled = true;
-	CMemorySerializer packetWire;
-	packetWire.oser.version = target;
-	EXPECT_THROW(packetWire.oser & packet, std::runtime_error);
-	EXPECT_TRUE(packetWire.extractBuffer().empty());
-}

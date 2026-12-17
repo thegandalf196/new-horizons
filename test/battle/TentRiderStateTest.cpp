@@ -137,7 +137,7 @@ TEST(TentRiderState, TypedPacketPreflightRejectsMalformedAndOutOfRangeValues)
 	EXPECT_TRUE(battle::parseTentRiderUnitState(retired).empty()) << "Retired rider keys are ignored";
 }
 
-TEST(TentRiderState, CurrentBinaryRoundTripPreservesTheTonicAndOlderWritersRefuseIt)
+TEST(TentRiderState, CurrentBinaryRoundTripPreservesTheTonic)
 {
 	const auto source = tentTonicStateFixture(5000, 200, true);
 	CMemorySerializer current;
@@ -145,36 +145,5 @@ TEST(TentRiderState, CurrentBinaryRoundTripPreservesTheTonicAndOlderWritersRefus
 	battle::TentRiderState decoded;
 	current.iser & decoded;
 	EXPECT_EQ(decoded, source);
-	CMemorySerializer old;
-	old.oser.version = ESerializationVersion::NEW_HORIZONS_SUPPORT_MACHINE_MARKERS;
-	auto copy = source;
-	EXPECT_THROW(old.oser & copy, std::runtime_error);
-	EXPECT_TRUE(old.extractBuffer().empty());
 }
 
-TEST(TentRiderState, OldRiderDataIsReadAndDiscardedWithoutShiftingTheStream)
-{
-	CMemorySerializer old;
-	old.oser.version = ESerializationVersion::NEW_HORIZONS_SUPPORT_MACHINE_MARKERS;
-	old.iser.version = ESerializationVersion::NEW_HORIZONS_SUPPORT_MACHINE_MARKERS;
-	int64_t grove = 28, ward = 68;
-	int32_t pain = 1900, apothecary = 2200, yurt = 1700, hut = 1520, sanctuary = 2200;
-	bool armed = true, normal = true, selected = true;
-	uint32_t target = 17, sentinel = 0xC1C1C1C1;
-	old.oser & grove & ward & pain & apothecary & yurt & hut & sanctuary & armed & normal & selected & target & sentinel;
-	battle::TentRiderState decoded = tentTonicStateFixture(5000, 200);
-	uint32_t trailing = 0;
-	old.iser & decoded & trailing;
-	EXPECT_TRUE(decoded.empty());
-	EXPECT_EQ(trailing, sentinel);
-
-	CMemorySerializer empty;
-	empty.oser.version = ESerializationVersion::NEW_HORIZONS_SUPPORT_MACHINE_MARKERS;
-	empty.iser.version = ESerializationVersion::NEW_HORIZONS_SUPPORT_MACHINE_MARKERS;
-	battle::TentRiderState none;
-	empty.oser & none & sentinel;
-	int64_t first = -1, second = -1;
-	empty.iser & first & second;
-	EXPECT_EQ(first, 0);
-	EXPECT_EQ(second, 0) << "An older writer emits the empty retired layout";
-}

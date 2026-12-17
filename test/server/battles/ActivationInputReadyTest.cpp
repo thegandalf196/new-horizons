@@ -201,8 +201,6 @@ TEST_F(ActivationInputReadyTest, PendingSnapshotKeepsExactlyOneInputCompletion)
 	EXPECT_THROW(restored->completeActivationInput(completed.stack, completed.readyActivationSerial), std::runtime_error);
 	CMemorySerializer old;
 	old.oser.version = ESerializationVersion::NEW_HORIZONS_CONFLUX_SPECIALTIES;
-	EXPECT_THROW(battleStartFixture::writeDescriptors(*battle(), old), std::runtime_error);
-	EXPECT_TRUE(old.extractBuffer().empty());
 }
 
 TEST_F(ActivationInputReadyTest, DeadPreparationCannotReleaseInputOrBlockNextActor)

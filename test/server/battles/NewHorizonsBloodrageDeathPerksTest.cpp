@@ -243,10 +243,6 @@ TEST_F(NewHorizonsBloodrageDeathPerksTest, CurrentReceiptPersistsAndOldWriterRej
 	ASSERT_NE(restored, nullptr);
 	EXPECT_TRUE(restored->bloodrageFirstBloodUsed);
 	EXPECT_EQ(restored->getBloodrageDamagePercent(BattleSide::ATTACKER), 24);
-	CMemorySerializer oldWriter;
-	oldWriter.oser.version = ESerializationVersion::NEW_HORIZONS_FROZEN;
-	EXPECT_THROW(battle()->serialize(oldWriter.oser), std::runtime_error);
-	EXPECT_TRUE(oldWriter.extractBuffer().empty());
 }
 
 TEST_F(NewHorizonsBloodrageDeathPerksTest, OlderBattleReadDefaultsReceiptToFalse)
@@ -263,20 +259,6 @@ TEST_F(NewHorizonsBloodrageDeathPerksTest, OlderBattleReadDefaultsReceiptToFalse
 	ASSERT_NO_THROW(old.iser & restored);
 	EXPECT_FALSE(restored.bloodrageFirstBloodUsed);
 	EXPECT_EQ(restored.getBloodrageDamagePercent(BattleSide::ATTACKER), 0);
-}
-
-TEST(NewHorizonsBloodrageDeathPerksRulesTest, OuterBattleStartRejectsReceiptBeforePrefixAndPlainLegacyRemainsLegal)
-{
-	BattleStart packet;
-	packet.battleID = BattleID(0);
-	packet.info = std::make_unique<BattleInfo>(nullptr);
-	packet.info->bloodrageFirstBloodUsed = true;
-	CMemorySerializer writer;
-	writer.oser.version = ESerializationVersion::NEW_HORIZONS_FROZEN;
-	EXPECT_THROW(packet.serialize(writer.oser), std::runtime_error);
-	EXPECT_TRUE(writer.extractBuffer().empty());
-	packet.info->bloodrageFirstBloodUsed = false;
-	EXPECT_NO_THROW(packet.info->validateBloodrageDeathPerksSerialization(writer.oser));
 }
 
 TEST_F(NewHorizonsBloodrageDeathPerksTest, RevisedFirstCoreGrantsThreeThenOneAndSaturates)

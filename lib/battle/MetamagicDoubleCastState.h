@@ -50,14 +50,6 @@ struct DLL_LINKAGE MetamagicDoubleCastState
 
 	template <typename Handler> void serialize(Handler & h)
 	{
-		if(!h.hasFeature(Handler::Version::NEW_HORIZONS_DOUBLE_CAST_CHOSEN_PRAYERS))
-		{
-			if(h.saving && !defaultState())
-				throw std::runtime_error("Cannot discard Double Cast battle state in an older format");
-			if(!h.saving)
-				*this = {};
-			return;
-		}
 		if(h.saving)
 			validate();
 		h & usesSpent;

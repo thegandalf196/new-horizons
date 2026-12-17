@@ -247,14 +247,6 @@ TEST_F(StaffbreakerCombatTest, StacksRoundTripAndOlderWritersRejectThem)
 	const auto restored = CMemorySerializer::deepCopy(*battle(), gameState().get());
 	ASSERT_NE(restored, nullptr);
 	EXPECT_EQ(restored->getStaffbreakerStacks(ATTACKER), 2) << "the battle save keeps the stacks";
-	CMemorySerializer oldSideWriter;
-	oldSideWriter.oser.version = ESerializationVersion::NEW_HORIZONS_REVISED_SPECIALTIES;
-	EXPECT_THROW(oldSideWriter.oser & battle()->getSide(ATTACKER), std::runtime_error);
-	EXPECT_TRUE(oldSideWriter.extractBuffer().empty()) << "rejected before any byte";
-	CMemorySerializer oldBattleWriter;
-	oldBattleWriter.oser.version = ESerializationVersion::NEW_HORIZONS_REVISED_SPECIALTIES;
-	EXPECT_THROW(oldBattleWriter.oser & *battle(), std::runtime_error);
-	EXPECT_TRUE(oldBattleWriter.extractBuffer().empty()) << "rejected before any byte";
 
 	ASSERT_TRUE(issue(HeroCommand::CHARGE));
 	const auto withOrder = CMemorySerializer::deepCopy(*battle(), gameState().get());
@@ -262,9 +254,6 @@ TEST_F(StaffbreakerCombatTest, StacksRoundTripAndOlderWritersRejectThem)
 	ASSERT_TRUE(withOrder->getHeroOrderState(ATTACKER));
 	EXPECT_EQ(withOrder->getHeroOrderState(ATTACKER)->staffbreakerEfficiencyBonusPercent, 60);
 	EXPECT_EQ(withOrder->getStaffbreakerStacks(ATTACKER), 0);
-	CMemorySerializer oldOrderWriter;
-	oldOrderWriter.oser.version = ESerializationVersion::NEW_HORIZONS_REVISED_SPECIALTIES;
-	EXPECT_THROW(oldOrderWriter.oser & *battle(), std::runtime_error) << "the captured Order term cannot be dropped";
 	// A progress-only Order update cannot rewrite the captured term.
 	auto forged = battle()->battleGetHeroOrderStates(ATTACKER);
 	forged.front().staffbreakerEfficiencyBonusPercent = 0;

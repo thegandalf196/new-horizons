@@ -29,31 +29,20 @@ struct DLL_LINKAGE SiegeInfo
 	static int32_t maximumStructuralHP(EWallPart part);
 	int32_t structuralMaximum(EWallPart part) const;
 	void initializeStructuralHP(int32_t reinforcementBonus);
-	void validateSerialization(bool governorsSupported) const;
+	void validateSerialization() const;
 	static EWallState stateFromStructuralHP(EWallPart part, int32_t hp);
 	static EWallState stateFromStructuralHP(int32_t hp, int32_t maximum);
 
 	template <typename Handler> void serialize(Handler &h)
 	{
 		if(h.saving)
-			validateSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNORS));
+			validateSerialization();
 		h & wallState;
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_CATAPULT_STRUCTURAL_DAMAGE))
-		{
-			h & structuralHP;
-			h & canonicalStructuralHP;
-		}
-		else if(!h.saving)
-		{
-			structuralHP.clear();
-			canonicalStructuralHP = false;
-		}
+		h & structuralHP;
+		h & canonicalStructuralHP;
 		h & gateState;
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNORS))
-			h & structuralMaximumHP;
-		else if(!h.saving)
-			structuralMaximumHP.clear();
+		h & structuralMaximumHP;
 		if(!h.saving)
-			validateSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNORS));
+			validateSerialization();
 	}
 };

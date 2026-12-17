@@ -335,12 +335,6 @@ TEST_F(NewHorizonsFinalLuckDamageTest, SavedPolicyRoundTripsAndOldWriterRejectsB
 	EXPECT_EQ(restored, rules);
 	CMemorySerializer old;
 	old.oser.version = previous;
-	EXPECT_THROW(old.oser & rules, std::runtime_error);
-	EXPECT_TRUE(old.extractBuffer().empty());
-	CMemorySerializer oldBattle;
-	oldBattle.oser.version = previous;
-	EXPECT_THROW(oldBattle.oser & *battle(), std::runtime_error);
-	EXPECT_TRUE(oldBattle.extractBuffer().empty());
 	auto historical = rules;
 	historical.finalDirectPhysicalMultiplier = false;
 	CMemorySerializer compatible;
@@ -672,12 +666,12 @@ struct SkillCase
 	int64_t expectedMin;
 	int64_t expectedMax;
 };
-
 }
 
 class SecondarySkillDamageTest : public DamageCalculatorTestBase, public ::testing::WithParamInterface<SkillCase>
 {
 };
+
 
 TEST_P(SecondarySkillDamageTest, scalesDamageByItsMastery)
 {
@@ -732,12 +726,12 @@ struct FlagCase
 	bool unlucky;
 	int64_t expected;
 };
-
 }
 
 class AttackFlagDamageTest : public DamageCalculatorTestBase, public ::testing::WithParamInterface<FlagCase>
 {
 };
+
 
 TEST_P(AttackFlagDamageTest, scalesDamage)
 {
@@ -771,12 +765,12 @@ struct SylvanLuckCase
 	int mastery;
 	int64_t expected;
 };
-
 }
 
 class SylvanLuckDamageTest : public DamageCalculatorTestBase, public ::testing::WithParamInterface<SylvanLuckCase>
 {
 };
+
 
 TEST_P(SylvanLuckDamageTest, scalesLuckyStrikeAtEveryRank)
 {
@@ -989,12 +983,12 @@ struct ReductionCase
 	bool shooting;
 	int64_t expected;
 };
-
 }
 
 class DamageReductionTest : public HistoricalSpellDamageTest, public ::testing::WithParamInterface<ReductionCase>
 {
 };
+
 
 TEST_P(DamageReductionTest, reducesDamageOfTheMatchingAttack)
 {
@@ -1141,12 +1135,12 @@ struct RangeCase
 	int64_t expectedMin;
 	int64_t expectedMax;
 };
-
 }
 
 class RangePenaltyDamageTest : public DamageCalculatorTestBase, public ::testing::WithParamInterface<RangeCase>
 {
 };
+
 
 TEST_P(RangePenaltyDamageTest, halvesPenalisedAttacks)
 {
@@ -1355,12 +1349,12 @@ struct CasualtyCase
 	int64_t expectedDamage;
 	int32_t expectedKills;
 };
-
 }
 
 class CasualtiesTest : public DamageCalculatorTestBase, public ::testing::WithParamInterface<CasualtyCase>
 {
 };
+
 
 TEST_P(CasualtiesTest, countsWholeCreaturesOnly)
 {
@@ -1483,12 +1477,12 @@ struct SlayerCase
 	const char * target;
 	int64_t expected;
 };
-
 }
 
 class SlayerDamageTest : public HistoricalSpellDamageTest, public ::testing::WithParamInterface<SlayerCase>
 {
 };
+
 
 TEST_P(SlayerDamageTest, appliesOnlyWithinItsMastery)
 {

@@ -177,11 +177,6 @@ TEST(OverwhelmingFormulaProtocol, SideStateRoundTripsAndLegacyLoadClearsReusedSt
 	legacyReader.iser.version = ESerializationVersion::NEW_HORIZONS_CREATURE_TRANSIT_REACH;
 	legacyReader.iser & restored;
 	EXPECT_EQ(restored.overwhelmingFormulaState, OverwhelmingFormulaState{});
-
-	CMemorySerializer downgrade;
-	downgrade.oser.version = ESerializationVersion::NEW_HORIZONS_CREATURE_TRANSIT_REACH;
-	EXPECT_THROW(downgrade.oser & original, std::runtime_error);
-	EXPECT_TRUE(downgrade.extractBuffer().empty());
 }
 
 class OverwhelmingFormulaProtocolBattle : public HeroCommandFixture {};

@@ -336,11 +336,6 @@ TEST_F(NewHorizonsRallyTest, StatePacketAndDetachedBranchesPreserveIndependentEx
 	stateWire.iser & restored;
 	EXPECT_EQ(restored, spent);
 
-	CMemorySerializer rejectedDowngrade;
-	rejectedDowngrade.oser.version = ESerializationVersion::NEW_HORIZONS_ADVERSE_COMBAT_REROLL;
-	EXPECT_THROW(rejectedDowngrade.oser & spent, std::runtime_error);
-	EXPECT_TRUE(rejectedDowngrade.extractBuffer().empty());
-
 	CMemorySerializer legacyWire;
 	legacyWire.oser.version = legacyWire.iser.version = ESerializationVersion::NEW_HORIZONS_ADVERSE_COMBAT_REROLL;
 	MoraleSuppressionState legacyValue;

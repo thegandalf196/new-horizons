@@ -113,13 +113,12 @@ TEST_F(NecropolisCombatSpecialtyTest, ResidualRestoreRejectsWrongHeroAndExcessPr
 	ASSERT_NO_FATAL_FAILURE(arena());
 	auto & side = battle()->getSide(BattleSide::ATTACKER);
 	side.residualLifeDamage = 49;
-	EXPECT_NO_THROW(side.validateResidualLifeSerialization(true, attackerSideHero));
-	EXPECT_THROW(side.validateResidualLifeSerialization(false, attackerSideHero), std::runtime_error);
+	EXPECT_NO_THROW(side.validateResidualLifeSerialization(attackerSideHero));
 	side.residualLifeDamage = 981;
-	EXPECT_THROW(side.validateResidualLifeSerialization(true, attackerSideHero), std::runtime_error);
+	EXPECT_THROW(side.validateResidualLifeSerialization(attackerSideHero), std::runtime_error);
 	side.residualLifeDamage = 49;
 	attackerSideHero->setHeroType(HeroTypeID(HeroTypeID::decode("core:ivor")));
-	EXPECT_THROW(side.validateResidualLifeSerialization(true, attackerSideHero), std::runtime_error);
+	EXPECT_THROW(side.validateResidualLifeSerialization(attackerSideHero), std::runtime_error);
 }
 
 TEST_F(NecropolisCombatSpecialtyTest, ReanimateHumanHexHealsLivingCasualtiesLikeExplicitUnitTarget)

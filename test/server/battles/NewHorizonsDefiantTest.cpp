@@ -361,17 +361,10 @@ TEST_F(NewHorizonsDefiantTest, CurrentStateAndConsumptionPacketRejectLossyOldSer
 	sideWire.iser & restoredSide;
 	EXPECT_EQ(restoredSide.armorerDefiant, packet.state);
 	const auto old = static_cast<ESerializationVersion>(static_cast<int>(ESerializationVersion::NEW_HORIZONS_ARMORER_DEFIANT) - 1);
-	CMemorySerializer oldState;
-	oldState.oser.version = old;
-	EXPECT_THROW(oldState.oser & packet.state, std::runtime_error);
-	EXPECT_TRUE(oldState.extractBuffer().empty());
 	CMemorySerializer oldPacket;
 	oldPacket.oser.version = old;
 	EXPECT_THROW(oldPacket.oser & packet, std::runtime_error);
 	EXPECT_TRUE(oldPacket.extractBuffer().empty());
-	CMemorySerializer oldSide;
-	oldSide.oser.version = old;
-	EXPECT_THROW(oldSide.oser & battle()->getSide(BattleSide::DEFENDER), std::runtime_error);
 	CMemorySerializer legacy;
 	legacy.oser.version = legacy.iser.version = old;
 	ArmorerDefiantState unused;

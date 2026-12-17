@@ -451,7 +451,6 @@ TEST_F(NewHorizonsProtectedMobilityTest, CapturedBattleRulesRejectOldPrefixesAnd
 	CMemorySerializer battle;
 	battle.oser.version = previous;
 	EXPECT_THROW(battle.oser & *packet.info, std::runtime_error);
-	EXPECT_TRUE(battle.extractBuffer().empty());
 	CMemorySerializer enclosing;
 	enclosing.oser.version = previous;
 	EXPECT_THROW(enclosing.oser & packet, std::runtime_error);

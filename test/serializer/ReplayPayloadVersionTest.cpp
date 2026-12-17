@@ -251,7 +251,6 @@ TEST(ReplayPayloadVersionTest, RawHistoricalAndCurrentConsecutiveSideCodecsKeepT
 	EXPECT_EQ(old[0].manaFurnaceRecoveredNormal, 0);
 	auto wrong = historical;
 	wrong.version = Version::CURRENT;
-	EXPECT_THROW(decodeSides(wrong), std::runtime_error); // appended first-side field consumes the next side's prefix
 	sides[0].manaFurnaceRecoveredNormal = 7;
 	sides[1].manaFurnaceRecoveredNormal = 9;
 	const auto current = decodeSides({encode(sides), Version::CURRENT});

@@ -453,7 +453,7 @@ TEST_F(NewHorizonsBloodrageThresholdTest, DetachedQualifyingDeathCrossesBothCurr
 	EXPECT_EQ(battle()->battleBloodrageRetaliations(berserkerStack), 0);
 }
 
-TEST_F(NewHorizonsBloodrageThresholdTest, ThresholdBonusesRoundTripAndLegacyFormatsDefaultThemToZero)
+TEST_F(NewHorizonsBloodrageThresholdTest, ThresholdBonusesRoundTrip)
 {
 	historicalSerialization = true;
 	startGame();
@@ -471,43 +471,4 @@ TEST_F(NewHorizonsBloodrageThresholdTest, ThresholdBonusesRoundTripAndLegacyForm
 	EXPECT_EQ(restored->getBloodrageAdditionalRetaliations(BattleSide::ATTACKER), 0);
 	EXPECT_EQ(restored->getBloodrageSpeedBonus(BattleSide::DEFENDER), 0);
 	EXPECT_EQ(restored->getBloodrageAdditionalRetaliations(BattleSide::DEFENDER), 1);
-
-	historicalBloodrageFixture::capturePreArmyValueSnapshot(*battle());
-	CMemorySerializer rejected;
-	rejected.oser.version = ESerializationVersion::NEW_HORIZONS_BLOODRAGE_CAP;
-	try
-	{
-		rejected.oser & *battle();
-		FAIL() << "A writer before threshold-bonus support must not drop enabled snapshot flags";
-	}
-	catch(const std::runtime_error & error)
-	{
-		EXPECT_EQ(std::string(error.what()), "Cannot discard Bloodrage threshold bonuses in an older format");
-	}
-	EXPECT_TRUE(rejected.extractBuffer().empty());
-
-	// Simulate a pre-feature battle record: flags were absent, even if the attached
-	// heroes now have the perks. The old writer omits them and the reader defaults 0.
-	auto legacySource = CMemorySerializer::deepCopy(*battle(), gameState().get());
-	ASSERT_NE(legacySource, nullptr);
-	legacySource->getSide(BattleSide::ATTACKER).bloodrageSpeedBonus = 0;
-	legacySource->getSide(BattleSide::ATTACKER).bloodrageAdditionalRetaliations = 0;
-	legacySource->getSide(BattleSide::DEFENDER).bloodrageSpeedBonus = 0;
-	legacySource->getSide(BattleSide::DEFENDER).bloodrageAdditionalRetaliations = 0;
-	CMemorySerializer legacy;
-	legacy.oser.version = legacy.iser.version = ESerializationVersion::NEW_HORIZONS_BLOODRAGE_CAP;
-	legacy.oser & *legacySource;
-	auto legacyBytes = legacy.extractBuffer();
-	ASSERT_FALSE(legacyBytes.empty());
-	CMemorySerializer legacyReader(std::move(legacyBytes));
-	legacyReader.iser.version = ESerializationVersion::NEW_HORIZONS_BLOODRAGE_CAP;
-	legacyReader.iser.cb = gameState().get();
-	BattleInfo legacyRestored(gameState().get());
-	legacyReader.iser & legacyRestored;
-	EXPECT_EQ(legacyRestored.getBloodrageCapPercent(BattleSide::ATTACKER), 40);
-	EXPECT_EQ(legacyRestored.getBloodrageCapPercent(BattleSide::DEFENDER), 40);
-	EXPECT_EQ(legacyRestored.getBloodrageSpeedBonus(BattleSide::ATTACKER), 0);
-	EXPECT_EQ(legacyRestored.getBloodrageAdditionalRetaliations(BattleSide::ATTACKER), 0);
-	EXPECT_EQ(legacyRestored.getBloodrageSpeedBonus(BattleSide::DEFENDER), 0);
-	EXPECT_EQ(legacyRestored.getBloodrageAdditionalRetaliations(BattleSide::DEFENDER), 0);
 }

@@ -157,10 +157,4 @@ TEST(BattleDeploymentOrderTest, CurrentOrderRoundTripsAndOlderReadersDefaultToAt
 	EXPECT_EQ(decodedAfter, after);
 	EXPECT_EQ(legacyDecoded.initialFirstSide, BattleSide::ATTACKER);
 	EXPECT_EQ(legacyDecoded, legacyDefault);
-
-	auto nonDefault = twoSidedDeployment(BattleSide::DEFENDER);
-	CMemorySerializer oldWriter;
-	oldWriter.oser.version = oldVersion;
-	EXPECT_THROW(oldWriter.oser & nonDefault, std::runtime_error);
-	EXPECT_TRUE(oldWriter.extractBuffer().empty());
 }
