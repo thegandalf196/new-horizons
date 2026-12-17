@@ -2796,11 +2796,11 @@ std::string BattleActionsController::meleeAttackStatusMessage(BattleInterface & 
 		return "";
 	const auto sortie = newHorizonsSecretTunnel::sortieDistance(*owner.getBattle(), *attacker, attackFromHex);
 	int distance = sortie ? *sortie : attacker->getPosition().isValid() ? owner.getBattle()->battleGetDistances(attacker, attacker->getPosition())[attackFromHex.toInt()] : 0;
-	DamageEstimation retaliation;
 	BattleAttackInfo attackInfo(attacker, targetStack, distance, false);
 	attackInfo.attackerPos = attackFromHex;
 	attackInfo.voluntaryFlightDistance = !sortie && attacker->hasBonusOfType(BonusType::FLYING) ? distance : 0;
-	DamageEstimation estimation = battle::engagement::estimateMelee(*owner.getBattle(), attackInfo, &retaliation);
+	const auto shown = battle::engagement::estimateMelee(*owner.getBattle(), attackInfo);
+	DamageEstimation estimation = shown.dealt, retaliation = shown.taken;
 	bool enemyMayBeKilled = estimation.kills.max == targetStack->getCount();
 
 	// breath and other multi-hex attacks also strike extra units - add their kills to the prediction
@@ -2834,8 +2834,8 @@ std::string BattleActionsController::meleeAttackStatusMessage(BattleInterface & 
 	badges.attack = battleForecastBadges::attack({estimation.kills.min, estimation.kills.max},
 		retaliation.damage.max > 0, {retaliation.kills.min, retaliation.kills.max});
 	badges.attackTarget = targetStack->unitId();
-	return flankPrefix + formatMeleeAttack(estimation, targetStack->getName())
-		+ "\n" + formatRetaliation(retaliation, enemyMayBeKilled)
+	return flankPrefix + formatMeleeAttack(estimation, targetStack->getName()) + battleSpellHitPreview::chanceNote(shown.dealtTop)
+		+ "\n" + formatRetaliation(retaliation, enemyMayBeKilled) + battleSpellHitPreview::chanceNote(shown.takenTop)
 		+ creatureContinuationUI::attackPreview(creatureContinuationUI::read(*owner.getBattle(), attacker), &GAME->translator())
 		+ (sortie ? "\nSortie: through the Secret Tunnel and back to its starting hex." : battleMovementPreview::overwatchWarning(*owner.getBattle(), attacker, attackFromHex));
 }
@@ -2854,16 +2854,16 @@ std::string BattleActionsController::shotStatusMessage(const BattleHex & targetH
 		return formatRangedAttack(est, spell->getNameTranslated(), shooter->shots.available());
 	}
 
-	DamageEstimation retaliation;
 	const int shots = battle::engagement::volleyShots(*owner.getBattle(), *shooter);
-	const auto estimation = battle::engagement::estimateVolley(*owner.getBattle(), *shooter, *targetStack, &retaliation);
+	const auto shown = battle::engagement::estimateVolley(*owner.getBattle(), *shooter, *targetStack);
+	const auto & estimation = shown.dealt, & retaliation = shown.taken;
 	forecastBadges.attack = battleForecastBadges::attack({estimation.kills.min, estimation.kills.max},
 		retaliation.damage.max > 0, {retaliation.kills.min, retaliation.kills.max});
 	forecastBadges.attackTarget = targetStack->unitId();
 	auto result = formatRangedAttack(estimation, targetStack->getName(),
-		newHorizonsFocusMagic::active(*shooter) ? newHorizonsFocusMagic::charges(*shooter) : shooter->shots.available());
+		newHorizonsFocusMagic::active(*shooter) ? newHorizonsFocusMagic::charges(*shooter) : shooter->shots.available()) + battleSpellHitPreview::chanceNote(shown.dealtTop);
 	if(retaliation.damage.max > 0)
-		result += "\n" + formatRetaliation(retaliation, estimation.kills.max == targetStack->getCount());
+		result += "\n" + formatRetaliation(retaliation, estimation.kills.max == targetStack->getCount()) + battleSpellHitPreview::chanceNote(shown.takenTop);
 	const auto & battle = *owner.getBattle();
 	result += pointBlankPresentation::status(battle, *shooter, targetHex);
 	result += battleSpellHitPreview::volleyNote(battle.battleEstimateDamage(BattleAttackInfo(shooter, targetStack, 0, true)), shots);

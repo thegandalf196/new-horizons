@@ -56,7 +56,7 @@ TEST_F(NewHorizonsVolleyForecastTest, MarksmenVolleyDealsTheForecastTotalOverBot
 
 	const auto oneShot = battle()->battleEstimateDamage(BattleAttackInfo(marksmen, pikemen, 0, true));
 	ASSERT_EQ(battle::engagement::volleyShots(*battle(), *marksmen), 2) << "Marksmen shoot twice";
-	const auto total = battle::engagement::estimateVolley(*battle(), *marksmen, *pikemen, nullptr);
+	const auto total = battle::engagement::estimateVolley(*battle(), *marksmen, *pikemen).dealt;
 	const auto countBefore = pikemen->getCount();
 	const auto healthBefore = pikemen->getAvailableHealth();
 	const auto dealt = volley(marksmen, pikemen);
@@ -78,7 +78,7 @@ TEST_F(NewHorizonsVolleyForecastTest, VolleyForecastStopsAtWhatTheTargetHasLeft)
 
 	const auto oneShot = battle()->battleEstimateDamage(BattleAttackInfo(marksmen, pikemen, 0, true));
 	ASSERT_GE(oneShot.damage.max, pikemen->getAvailableHealth()) << "the first shot destroys the target";
-	const auto total = battle::engagement::estimateVolley(*battle(), *marksmen, *pikemen, nullptr);
+	const auto total = battle::engagement::estimateVolley(*battle(), *marksmen, *pikemen).dealt;
 	const auto healthBefore = pikemen->getAvailableHealth();
 	EXPECT_EQ(total.damage.max, healthBefore);
 	EXPECT_EQ(total.kills.max, 3);

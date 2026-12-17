@@ -239,10 +239,8 @@ TEST_F(FortressCombatTest, EvasiveFlightReachesTheMeleeForecastAndTheDealtRetali
 	still.attackerPos = BattleHex(7, 5);
 	BattleAttackInfo flown = still;
 	flown.chargeDistance = flown.voluntaryFlightDistance = 4;
-	DamageEstimation stillCounter;
-	DamageEstimation flownCounter;
-	battle::engagement::estimateMelee(*battle(), still, &stillCounter);
-	battle::engagement::estimateMelee(*battle(), flown, &flownCounter);
+	const auto stillCounter = battle::engagement::estimateMelee(*battle(), still).taken;
+	const auto flownCounter = battle::engagement::estimateMelee(*battle(), flown).taken;
 	EXPECT_LT(flownCounter.damage.max, stillCounter.damage.max) << "the counter shown is reduced by the flight";
 	const auto health = fly->getAvailableHealth();
 	ASSERT_TRUE(submit(BattleAction::makeMeleeAttack(fly, enemy, BattleHex(7, 5))));

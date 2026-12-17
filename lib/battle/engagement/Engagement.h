@@ -71,8 +71,12 @@ struct Engagement
 };
 
 /// Which end of each blow's range a walk takes, seen from the action's attacker;
-/// the defender's blows take the opposite end.
+/// the defender's blows take the opposite end. LOW and HIGH also give each side's
+/// chances their worst and best outcome: Luck, a Death Blow and a hero's double damage.
 enum class Roll : uint8_t { LOW, MID, HIGH };
+
+/// The roll the top of a forecast range needs, beyond the damage roll itself.
+enum class Chance : uint8_t { NONE, LUCK, DOUBLE_DAMAGE };
 
 struct BlowOutcome
 {
@@ -80,6 +84,9 @@ struct BlowOutcome
 	DamageEstimation range;
 	int64_t damage = 0;
 	int64_t kills = 0;
+	bool lucky = false;
+	bool unlucky = false;
+	bool doubled = false; ///< a Death Blow or the fighting hero's double damage
 };
 
 struct Outcome
@@ -95,6 +102,8 @@ struct Forecast
 {
 	DamageEstimation dealt;
 	DamageEstimation taken;
+	Chance dealtTop = Chance::NONE; ///< what the top of `dealt` needs
+	Chance takenTop = Chance::NONE;
 };
 
 /// Melee blows or shots of one action: the unit's attacks and those its fighting hero grants.
@@ -110,19 +119,18 @@ DLL_LINKAGE Engagement rangedEngagement(const CBattleInfoCallback & battle, cons
 /// The only conversion from a blow to the facts its damage is calculated from.
 DLL_LINKAGE BattleAttackInfo blowInfo(const Blow & blow, const Unit & actor, const Unit & victim);
 /// Plays the blows on copies of the engagement's two units; the battle is not changed.
+/// Without `chances`, only certain outcomes such as Perfect Fortune are struck.
 DLL_LINKAGE Outcome walk(const CBattleInfoCallback & battle, const Engagement & engagement, const Unit & attacker,
-	const Unit & defender, Roll roll);
-/// The envelope of the low and the high walk.
+	const Unit & defender, Roll roll, bool chances = true);
+/// The envelope of the low and the high walk, and what each top needs.
 DLL_LINKAGE Forecast forecast(const CBattleInfoCallback & battle, const Engagement & engagement,
 	const Unit & attacker, const Unit & defender);
 /// A melee forecast for `firstBlow` (attacker, defender, attackerPos, charge and flight):
 /// the engagement's envelope when it is described, otherwise the one-blow estimate.
-DLL_LINKAGE DamageEstimation estimateMelee(const CBattleInfoCallback & battle, const BattleAttackInfo & firstBlow,
-	DamageEstimation * retaliation);
+DLL_LINKAGE Forecast estimateMelee(const CBattleInfoCallback & battle, const BattleAttackInfo & firstBlow);
 /// A volley forecast: the engagement's envelope when it is described, otherwise one shot's
 /// estimate repeated for every shot the shooter has, up to what the target has left.
-DLL_LINKAGE DamageEstimation estimateVolley(const CBattleInfoCallback & battle, const Unit & shooter,
-	const Unit & target, DamageEstimation * retaliation);
+DLL_LINKAGE Forecast estimateVolley(const CBattleInfoCallback & battle, const Unit & shooter, const Unit & target);
 }
 
 VCMI_LIB_NAMESPACE_END

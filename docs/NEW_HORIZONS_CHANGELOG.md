@@ -47,6 +47,12 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
   own names:** Sylvia's Fresh Horses, Christian's Heavy Bolts, Vokial's
   Predator's Thirst, Alamar's Plague Warden, Jeddite's Chain of Souls,
   Adela's Anointed Ranks and Xsi's Iron Marrow. What they do is unchanged.
+- **Attack forecasts include Luck.** The range of an attack or a volley, and
+  of the answer to it, now reaches what a lucky strike, a Death Blow or a
+  hero's double damage can add and what an unlucky strike can take away. When
+  the top of a range needs such a roll, the line ends with "(with Luck)" or
+  "(with double damage)". Perfect Fortune is certain, so it moves the whole
+  range. The badges follow the same range.
 
 ## 0.94.0-beta.24
 

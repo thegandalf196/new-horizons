@@ -4,6 +4,9 @@
 
 #include "../CBattleInfoCallback.h"
 #include "../CUnitState.h"
+#include "../IBattleState.h"
+#include "../NewHorizonsCombatSkills.h"
+#include "../../mapObjects/CGHeroInstance.h"
 
 VCMI_LIB_NAMESPACE_BEGIN
 
@@ -38,15 +41,64 @@ bool engagementGateHolds(const CBattleInfoCallback & battle, const Blow & blow, 
 			return true;
 	}
 }
+
+/// The once-a-battle outcomes each side may still spend during one walk.
+struct EngagementFortune
+{
+	std::array<bool, 2> perfectFortune{true, true};
+	std::array<bool, 2> negativeLuckIgnored{false, false};
+};
+
+std::optional<size_t> engagementSideIndex(BattleSide side)
+{
+	if(side == BattleSide::ATTACKER || side == BattleSide::DEFENDER)
+		return static_cast<size_t>(side);
+	return std::nullopt;
+}
+
+/// The chance flags the server rolls for a blow (rollAttackFlags), set to the outcome
+/// `favoured` asks for: the best for the blow's side, the worst, or (empty) only what
+/// is certain.
+void engagementChances(const CBattleInfoCallback & battle, const Blow & blow, const CUnitState & actor,
+	const CUnitState & victim, std::optional<bool> favoured, EngagementFortune & fortune, BattleAttackInfo & info)
+{
+	const auto controller = engagementSideIndex(battle.playerToSide(battle.battleGetActionController(&actor)));
+	const bool certainLuck = controller && fortune.perfectFortune[*controller]
+		&& battle.battleCanUsePerfectFortune(&actor, &victim, blow.ranged);
+	if(certainLuck)
+		fortune.perfectFortune[*controller] = false;
+	// Only a chance walk needs the Luck value; the middle walk strikes what is certain.
+	const int luck = favoured ? battle.battleGetAttackLuck(&actor, &victim, blow.ranged) : 0;
+	const int deathBlowChance = actor.valOfBonuses(BonusType::DOUBLE_DAMAGE_CHANCE);
+	const auto * hero = battle.battleGetFightingHero(actor.unitSide());
+	const int doubleChance = hero ? hero->valOfBonuses(BonusType::BONUS_DAMAGE_CHANCE, BonusSubtypeID(actor.creatureId())) : 0;
+	const bool best = favoured.value_or(false);
+	info.luckyStrike = certainLuck || (best && luck > 0);
+	info.deathBlow = deathBlowChance >= 100 || (best && deathBlowChance > 0);
+	info.doubleDamage = doubleChance >= 100 || (best && doubleChance > 0);
+	if(certainLuck || !favoured || *favoured || luck >= 0)
+		return;
+	// Nature's Providence or Second Chance ignores this side's next unlucky strike.
+	const auto ownerSide = battle.playerToSide(battle.battleGetOwner(&actor));
+	const auto owner = engagementSideIndex(ownerSide);
+	const bool physical = newHorizonsCombatSkills::isPhysicalCreatureLuckAttack(&actor,
+		newHorizonsCombatSkills::isPhysicalAttackDamage(&actor, blow.ranged));
+	if(owner && !fortune.negativeLuckIgnored[*owner]
+		&& battle.getBattle()->getSylvanLuckState(ownerSide).canIgnoreNegativeLuck(physical))
+		fortune.negativeLuckIgnored[*owner] = true;
+	else
+		info.unluckyStrike = true;
+}
 }
 
 Outcome walk(const CBattleInfoCallback & battle, const Engagement & engagement, const Unit & attacker,
-	const Unit & defender, Roll roll)
+	const Unit & defender, Roll roll, bool chances)
 {
 	Outcome outcome;
 	const auto attackerState = attacker.acquireState();
 	const auto defenderState = defender.acquireState();
 	int64_t previousDamage = 0;
+	EngagementFortune fortune;
 	for(const auto & blow : engagement.blows)
 	{
 		const bool attackersBlow = blow.actor == engagement.attacker;
@@ -56,7 +108,13 @@ Outcome walk(const CBattleInfoCallback & battle, const Engagement & engagement, 
 			continue;
 		if(blow.role == BlowRole::COUNTERFIRE)
 			actor.archeryCounterfireRound = battle.battleGetRound();
-		BlowOutcome result{blow, battle.calculateDmgRange(blowInfo(blow, actor, victim))};
+		auto info = blowInfo(blow, actor, victim);
+		const auto favoured = chances && roll != Roll::MID ? std::optional((roll == Roll::HIGH) == attackersBlow) : std::nullopt;
+		engagementChances(battle, blow, actor, victim, favoured, fortune, info);
+		BlowOutcome result{blow, battle.calculateDmgRange(info)};
+		result.lucky = info.luckyStrike;
+		result.unlucky = info.unluckyStrike;
+		result.doubled = info.deathBlow || info.doubleDamage;
 		const auto countBefore = victim.getCount();
 		result.damage = engagementPick(result.range.damage, roll, attackersBlow);
 		victim.damage(result.damage);
@@ -80,39 +138,42 @@ Forecast forecast(const CBattleInfoCallback & battle, const Engagement & engagem
 	result.dealt.kills = engagementSpan(low.killed, high.killed);
 	result.taken.damage = engagementSpan(low.taken, high.taken);
 	result.taken.kills = engagementSpan(low.lost, high.lost);
+	// A top that the same walk without favourable chances does not reach needs one of them.
+	const auto needs = [&engagement](const Outcome & walked, bool attackersBlows)
+	{
+		bool lucky = false;
+		for(const auto & made : walked.blows)
+			lucky = lucky || (made.lucky && (made.blow.actor == engagement.attacker) == attackersBlows);
+		return lucky ? Chance::LUCK : Chance::DOUBLE_DAMAGE;
+	};
+	if(high.dealt > walk(battle, engagement, attacker, defender, Roll::HIGH, false).dealt)
+		result.dealtTop = needs(high, true);
+	if(low.taken > walk(battle, engagement, attacker, defender, Roll::LOW, false).taken)
+		result.takenTop = needs(low, false);
 	return result;
 }
 
-DamageEstimation estimateMelee(const CBattleInfoCallback & battle, const BattleAttackInfo & firstBlow,
-	DamageEstimation * retaliation)
+Forecast estimateMelee(const CBattleInfoCallback & battle, const BattleAttackInfo & firstBlow)
 {
 	const auto engagement = meleeEngagement(battle, *firstBlow.attacker, *firstBlow.defender,
 		{firstBlow.attackerPos, firstBlow.chargeDistance, firstBlow.voluntaryFlightDistance});
-	if(!engagement.supported())
-	{
-		auto result = battle.battleEstimateDamage(firstBlow, retaliation);
-		result.kills.min = std::min<int64_t>(result.kills.min, firstBlow.defender->getCount());
-		result.kills.max = std::min<int64_t>(result.kills.max, firstBlow.defender->getCount());
-		return result;
-	}
-	const auto result = forecast(battle, engagement, *firstBlow.attacker, *firstBlow.defender);
-	if(retaliation)
-		*retaliation = result.taken;
-	return result.dealt;
+	if(engagement.supported())
+		return forecast(battle, engagement, *firstBlow.attacker, *firstBlow.defender);
+	Forecast result;
+	result.dealt = battle.battleEstimateDamage(firstBlow, &result.taken);
+	result.dealt.kills.min = std::min<int64_t>(result.dealt.kills.min, firstBlow.defender->getCount());
+	result.dealt.kills.max = std::min<int64_t>(result.dealt.kills.max, firstBlow.defender->getCount());
+	return result;
 }
 
-DamageEstimation estimateVolley(const CBattleInfoCallback & battle, const Unit & shooter, const Unit & target,
-	DamageEstimation * retaliation)
+Forecast estimateVolley(const CBattleInfoCallback & battle, const Unit & shooter, const Unit & target)
 {
 	const auto engagement = rangedEngagement(battle, shooter, target);
 	if(engagement.supported())
-	{
-		const auto result = forecast(battle, engagement, shooter, target);
-		if(retaliation)
-			*retaliation = result.taken;
-		return result.dealt;
-	}
-	auto result = battle.battleEstimateDamage(BattleAttackInfo(&shooter, &target, 0, true));
+		return forecast(battle, engagement, shooter, target);
+	Forecast shown;
+	auto & result = shown.dealt;
+	result = battle.battleEstimateDamage(BattleAttackInfo(&shooter, &target, 0, true));
 	const int shots = volleyShots(battle, shooter);
 	const int64_t health = target.getAvailableHealth();
 	result.damage = {std::min(health, result.damage.min * shots), std::min(health, result.damage.max * shots)};
@@ -123,7 +184,7 @@ DamageEstimation estimateVolley(const CBattleInfoCallback & battle, const Unit &
 		return static_cast<int64_t>(target.getCount() - state->getCount());
 	};
 	result.kills = {killed(result.damage.min), killed(result.damage.max)};
-	return result;
+	return shown;
 }
 }
 

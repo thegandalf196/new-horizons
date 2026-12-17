@@ -21,6 +21,8 @@ enum class Striker { SINGLE, DOUBLE, NO_RETALIATION, LONG_REACH, SHOOTER };
 enum class Target { PLAIN, FIRST_STRIKE, UNLIMITED, RETALIATED, DOOMED };
 enum class Shooter { SINGLE, DOUBLE, LAST_SHOT };
 enum class Mark { PLAIN, SHOOTS_BACK, SHOOTS_FIRST, DOOMED };
+/// Both stacks' Luck: none at all, -3, +3, or Perfect Fortune on both sides.
+enum class Fortune { NONE, UNLUCKY, LUCKY, CERTAIN };
 
 /// One blow as the server records it and as the description names it.
 struct StruckBlow
@@ -81,11 +83,21 @@ protected:
 		return {attacker, defender};
 	}
 
-	static void calm(CStack * attacker, CStack * defender)
+	Fortune fortune = Fortune::NONE;
+	int luckyBlows = 0; ///< blows the server struck as lucky so far
+
+	void calm(CStack * attacker, CStack * defender)
 	{
 		for(auto * stack : {attacker, defender})
-			for(const auto type : {BonusType::NO_LUCK, BonusType::NO_MORALE})
-				grant(stack, type);
+		{
+			grant(stack, BonusType::NO_MORALE);
+			if(fortune == Fortune::NONE)
+				grant(stack, BonusType::NO_LUCK);
+			else if(fortune != Fortune::CERTAIN)
+				grant(stack, BonusType::LUCK, fortune == Fortune::LUCKY ? 3 : -3);
+		}
+		for(const auto side : {BattleSide::ATTACKER, BattleSide::DEFENDER})
+			battle()->setPerfectFortuneState(side, {fortune == Fortune::CERTAIN, false});
 	}
 
 	std::pair<CStack *, CStack *> deployVolley(Shooter shooter, Mark mark, int attackers, int defenders)
@@ -128,13 +140,16 @@ protected:
 		return result;
 	}
 
-	std::vector<StruckBlow> recorded(const CStack * attacker, const CStack * defender) const
+	std::vector<StruckBlow> recorded(const CStack * attacker, const CStack * defender)
 	{
 		std::vector<StruckBlow> result;
 		for(const auto & made : server.attacks)
 			for(const auto & hit : made.bsa)
 				if(hit.stackAttacked == attacker->unitId() || hit.stackAttacked == defender->unitId())
+				{
 					result.push_back({made.stackAttacking, hit.stackAttacked, made.counter()});
+					luckyBlows += made.lucky();
+				}
 		return result;
 	}
 
@@ -377,4 +392,69 @@ TEST_F(EngagementMeleeForecastTest, EachSidesViewDescribesAndForecastsTheSameVol
 		}
 		remove(attacker, defender);
 	}
+}
+
+TEST_F(EngagementMeleeForecastTest, LuckWidensTheForecastToWhatTheServerMayDeal)
+{
+	startGame();
+	startBattle();
+	beginCombat();
+	// A rolled Luck needs many seeds to be struck both ways; Perfect Fortune is certain.
+	for(const auto [luck, seeds] : {std::pair{Fortune::UNLUCKY, 200}, std::pair{Fortune::LUCKY, 200}, std::pair{Fortune::CERTAIN, 20}})
+	{
+		fortune = luck;
+		luckyBlows = 0;
+		for(const auto striker : {Striker::SINGLE, Striker::DOUBLE})
+			for(const auto target : {Target::PLAIN, Target::FIRST_STRIKE})
+				for(int seedValue = 1; seedValue <= seeds; ++seedValue)
+				{
+					SCOPED_TRACE(testing::Message() << "luck " << static_cast<int>(luck) << " striker "
+						<< static_cast<int>(striker) << " target " << static_cast<int>(target) << " seed " << seedValue);
+					ASSERT_NO_FATAL_FAILURE(check(striker, target, 20, 20, seedValue));
+				}
+		for(const auto mark : {Mark::PLAIN, Mark::SHOOTS_BACK})
+			for(int seedValue = 1; seedValue <= seeds; ++seedValue)
+			{
+				SCOPED_TRACE(testing::Message() << "luck " << static_cast<int>(luck) << " mark "
+					<< static_cast<int>(mark) << " seed " << seedValue);
+				ASSERT_NO_FATAL_FAILURE(checkVolley(Shooter::DOUBLE, mark, 20, 20, seedValue));
+			}
+		if(luck == Fortune::UNLUCKY)
+			EXPECT_EQ(luckyBlows, 0);
+		else
+			EXPECT_GT(luckyBlows, 0) << "the cells must include lucky strikes";
+	}
+}
+
+TEST_F(EngagementMeleeForecastTest, TheTopOfARangeNamesTheLuckItNeeds)
+{
+	namespace engagement = battle::engagement;
+	startGame();
+	startBattle();
+	beginCombat();
+	const auto shown = [&](Fortune luck)
+	{
+		fortune = luck;
+		auto [attacker, defender] = deploy(Striker::SINGLE, Target::PLAIN, 20, 40);
+		const auto description = engagement::meleeEngagement(*battle(), *attacker, *defender, {attacker->getPosition()});
+		const auto result = engagement::forecast(*battle(), description, *attacker, *defender);
+		const auto middle = engagement::walk(*battle(), description, *attacker, *defender, engagement::Roll::MID);
+		remove(attacker, defender);
+		return std::pair{result, middle};
+	};
+	const auto [plain, plainMiddle] = shown(Fortune::NONE);
+	const auto [lucky, luckyMiddle] = shown(Fortune::LUCKY);
+	const auto [unlucky, unluckyMiddle] = shown(Fortune::UNLUCKY);
+	const auto [certain, certainMiddle] = shown(Fortune::CERTAIN);
+	EXPECT_EQ(plain.dealtTop, engagement::Chance::NONE);
+	EXPECT_EQ(lucky.dealtTop, engagement::Chance::LUCK);
+	EXPECT_EQ(lucky.takenTop, engagement::Chance::LUCK) << "the answer's top needs the defender's lucky strike";
+	EXPECT_GT(lucky.dealt.damage.max, plain.dealt.damage.max);
+	EXPECT_EQ(lucky.dealt.damage.min, plain.dealt.damage.min);
+	EXPECT_LT(unlucky.dealt.damage.min, plain.dealt.damage.min);
+	EXPECT_EQ(unlucky.dealtTop, engagement::Chance::NONE);
+	EXPECT_EQ(luckyMiddle.dealt, plainMiddle.dealt) << "the AI's middle walk counts no chance";
+	EXPECT_EQ(certain.dealtTop, engagement::Chance::NONE) << "Perfect Fortune is certain, not a chance";
+	EXPECT_GT(certain.dealt.damage.min, plain.dealt.damage.min);
+	EXPECT_GT(certainMiddle.dealt, plainMiddle.dealt);
 }

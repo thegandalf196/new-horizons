@@ -5,6 +5,7 @@
 #include "../../lib/CStack.h"
 #include "../../lib/battle/CBattleInfoCallback.h"
 #include "../../lib/battle/CUnitState.h"
+#include "../../lib/battle/engagement/Engagement.h"
 #include "../../lib/bonuses/Bonus.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
 #include "../../lib/spells/CSpell.h"
@@ -85,6 +86,12 @@ std::string volleyNote(const DamageEstimation & oneShot, int shots)
 	const auto range = oneShot.damage.min == oneShot.damage.max ? std::to_string(oneShot.damage.min)
 		: std::to_string(oneShot.damage.min) + " - " + std::to_string(oneShot.damage.max);
 	return "\n" + std::to_string(shots) + " shots of " + range + " damage each.";
+}
+
+std::string chanceNote(battle::engagement::Chance top)
+{
+	using enum battle::engagement::Chance;
+	return top == LUCK ? " (with Luck)" : top == DOUBLE_DAMAGE ? " (with double damage)" : "";
 }
 
 std::vector<std::pair<uint32_t, spells::effects::SpellEffectValue>> effectsByStack(const CBattleInfoCallback & battle,
