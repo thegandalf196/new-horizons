@@ -5,6 +5,7 @@
 #include "NewHorizonsMagic.h"
 #include "NewHorizonsSpellAvailability.h"
 #include "CSpell.h"
+#include "IncomingMagicalDamage.h"
 #include "../battle/IBattleState.h"
 #include "../battle/CBattleInfoCallback.h"
 #include "../battle/Unit.h"
@@ -136,7 +137,9 @@ void applyFireballRider(ServerCallback & server, const spells::Mechanics & mecha
 		if(!previous.empty()) packet.toRemove.emplace_back(unit.unitId(), previous);
 		packet.toAdd.emplace_back(unit.unitId(), std::vector<Bonus>{bonus});
 	}
-	else if(!friendly(mechanics, unit))
+	// An enemy the Fireball cannot hurt keeps its buffs: the rider comes with the hit.
+	else if(const auto * fireball = dynamic_cast<const CSpell *>(mechanics.getSpell());
+		!friendly(mechanics, unit) && !(fireball && spells::immuneToDamageOf(*fireball, unit)))
 	{
 		const int count = newHorizonsHeroes::burnAwayEffects(mechanics.getHeroCaster());
 		if(count > 0)

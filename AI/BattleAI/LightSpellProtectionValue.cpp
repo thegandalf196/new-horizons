@@ -427,7 +427,7 @@ float holyArmorMitigationValue(BattleSide side,
 		const auto rows = resistance::magicSituationalBasisPoints(*projectedBattle, *projectedTarget);
 		const auto had = resistance::shownMagicResistance(state->getMagicRules(), *liveTarget, rows);
 		const auto has = resistance::shownMagicResistance(state->getMagicRules(), *projectedTarget, rows);
-		addedExposure = std::max(0, has.value_or(0) - had.value_or(0)) / 100 * after.rounds;
+		addedExposure = std::max(0, has.value_or(0) - had.value_or(0)) * after.rounds / 100;
 		if(addedExposure <= 0)
 			return 0.0f;
 	}

@@ -104,3 +104,22 @@ TEST_F(InfernoSpellSpecialtiesTest, BurnAwayRefreshBecomesNewestAndOrderSurvives
 	ASSERT_EQ(local.size(), 1);
 	EXPECT_EQ(local.front().sid, second.sid);
 }
+TEST_F(InfernoSpellSpecialtiesTest, BurnAwaySparesTheBuffsOfAnEnemyTheFireballCannotHurt)
+{
+	arena("core:xarfax", 1);
+	auto * efreet = place(BattleSide::DEFENDER, "core:efreet", BattleHex(10, 5), 10, 100);
+	ASSERT_TRUE(efreet);
+	Bonus bless(BonusDuration::N_TURNS, BonusType::PRIMARY_SKILL, BonusSource::SPELL_EFFECT,
+		1, BonusSourceID(SpellID(SpellID::BLESS)), BonusSubtypeID(PrimarySkill::DEFENSE));
+	bless.turnsRemain = 2;
+	SetStackEffect buffs;
+	buffs.battleID = BattleID(0);
+	buffs.toAdd.emplace_back(enemy->unitId(), std::vector<Bonus>{bless});
+	buffs.toAdd.emplace_back(efreet->unitId(), std::vector<Bonus>{bless});
+	gameHandler->sendAndApply(buffs);
+	const auto efreetHealth = efreet->getAvailableHealth();
+	ASSERT_TRUE(submit(spellAt(BattleSide::ATTACKER, SpellID::FIREBALL, enemy)));
+	EXPECT_TRUE(battle()->getLocalSpellEffects(enemy->unitId()).empty());
+	EXPECT_EQ(efreet->getAvailableHealth(), efreetHealth);
+	EXPECT_EQ(battle()->getLocalSpellEffects(efreet->unitId()).size(), 1);
+}

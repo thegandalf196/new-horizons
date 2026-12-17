@@ -166,6 +166,57 @@ TEST_F(HorizonsBattleAITest, FireballHitsTwoStacksFromAnEmptyHexAndSparesTheAlly
 	EXPECT_LT(right->getAvailableHealth(), rightHealth);
 }
 
+TEST_F(HorizonsBattleAITest, MagicArrowSkipsReadyMirrorScalesThatWouldTurnItOntoAnAlly)
+{
+	useCommands = false;
+	startGame();
+	giveArtifact(attackerSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
+	attackerSideHero->addSpellToSpellbook(SpellID::MAGIC_ARROW);
+	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 10, ChangeValueMode::ABSOLUTE);
+	setTestSpellPointTotal(attackerSideHero, 100);
+	startBattle();
+	auto * ally = addStack(BattleSide::ATTACKER, CreatureID::ARCHER, BattleHex(9, 5), 60);
+	auto * dragons = addStack(BattleSide::DEFENDER, creatureByName("core:fairieDragon"), BattleHex(10, 5), 5);
+	auto * pikemen = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(14, 9), 10);
+	beginCombat();
+	connect();
+	select(ally);
+	ASSERT_TRUE(callback->sent);
+	// The scales would turn the arrow onto the Archers next to the Dragons.
+	ASSERT_EQ(callback->sent->actionType, EActionType::HERO_SPELL);
+	ASSERT_EQ(callback->sent->spell, SpellID::MAGIC_ARROW);
+	ASSERT_EQ(callback->sent->target.size(), 1u);
+	EXPECT_EQ(battle()->battleGetUnitByPos(callback->sent->target.front().hexValue), pikemen);
+	const auto allyHealth = ally->getAvailableHealth();
+	ASSERT_TRUE(submitCaptured());
+	EXPECT_EQ(ally->getAvailableHealth(), allyHealth);
+	EXPECT_TRUE(dragons->alive());
+}
+
+TEST_F(HorizonsBattleAITest, SlowGoesToTheStackWhoseMagicResistanceShrinksItLeast)
+{
+	useCommands = false;
+	startGame();
+	giveArtifact(attackerSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
+	attackerSideHero->addSpellToSpellbook(SpellID::SLOW);
+	setTestSpellPointTotal(attackerSideHero, 100);
+	startBattle();
+	auto * ally = addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), BattleHex(1, 1), 1);
+	// The resistant stack comes first, so an even score would choose it.
+	auto * resistant = addStack(BattleSide::DEFENDER, creatureByName("core:swordsman"), BattleHex(14, 3), 40);
+	auto * plain = addStack(BattleSide::DEFENDER, creatureByName("core:swordsman"), BattleHex(14, 7), 40);
+	resistant->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT, BonusType::MAGIC_RESISTANCE,
+		BonusSource::OTHER, 40, BonusSourceID()));
+	beginCombat();
+	connect();
+	select(ally);
+	ASSERT_TRUE(callback->sent);
+	ASSERT_EQ(callback->sent->actionType, EActionType::HERO_SPELL);
+	ASSERT_EQ(callback->sent->spell, SpellID::SLOW);
+	ASSERT_EQ(callback->sent->target.size(), 1u);
+	EXPECT_EQ(battle()->battleGetUnitByPos(callback->sent->target.front().hexValue), plain);
+}
+
 TEST_F(HorizonsBattleAITest, FocusEnablesAnUnengagedMeleeStackToTakeARangedShot)
 {
 	useCommands = false;

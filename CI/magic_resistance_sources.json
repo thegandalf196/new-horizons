@@ -869,6 +869,7 @@
 			"files": {
 				"AI/BattleAI/ConsecratedStrikeProjection.cpp": 1,
 				"lib/battle/ArcaneReprisal.cpp": 1,
+				"lib/battle/tentActions/TentMultiTargetPlan.cpp": 1,
 				"server/battles/BattleConsecratedArms.cpp": 1
 			}
 		},
@@ -1259,6 +1260,7 @@
 			"status": "migrated",
 			"files": {
 				"AI/BattleAI/LightSpellProtectionValue.cpp": 2,
+				"AI/HorizonsBattleAI/HeroActions.cpp": 1,
 				"client/battle/BattleMagicArrowUI.cpp": 1,
 				"client/windows/CreatureSupplementalStats.cpp": 2,
 				"lib/spells/MagicHitForCast.cpp": 2,

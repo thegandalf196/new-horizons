@@ -111,7 +111,9 @@ void frostMantle(const Context & context)
 		const auto result = damage(context, *attacker, amount, &bearer, true);
 		spellDamageLog(context, *sourceSpell, attacker, result.first, result.second);
 	}
-	if(!attacker->alive()) return;
+	// The chill comes with the returned hit: an attacker immune to Frost Ring's
+	// Water damage is not chilled. Spell Grounding stops the damage, not the chill.
+	if(!attacker->alive() || spells::immuneToDamageOf(*sourceSpell, *attacker)) return;
 	if(const auto chill = newHorizonsFrostMantle::chillFor(context.battle, context.battle.battleGetFightingHero(bearer.unitSide()), *attacker))
 		addBonus(context, *attacker, *chill, false); // Refreshes an existing chill instead of stacking.
 }

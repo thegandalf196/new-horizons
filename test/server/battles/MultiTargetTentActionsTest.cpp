@@ -191,6 +191,39 @@ TEST_F(MultiTargetTentActionsTest, EmbalmersPavilionAffectsBothSidesAndRefusesNe
 	EXPECT_EQ(enemyPikeBefore - enemies[1]->getAvailableHealth(), baseFumes);
 }
 
+TEST_F(MultiTargetTentActionsTest, EmbalmersPavilionFumesMeetEachStacksMagicResistance)
+{
+	ASSERT_NO_FATAL_FAILURE(prepareBattle("new-horizons:embalmersPavilion",
+		{{"core:skeleton", 20}},
+		{{"core:pikeman", 20}, {"core:pikeman", 20}}));
+	const BattleHex center(75);
+	const auto neighbours = center.getNeighbouringTiles();
+	placeStack(allies[0], neighbours[0]);
+	placeStack(enemies[0], neighbours[2]);
+	placeStack(enemies[1], neighbours[3]);
+	injure(allies[0], 100);
+	enemies[1]->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT, BonusType::MAGIC_RESISTANCE,
+		BonusSource::OTHER, 40, BonusSourceID()));
+	const auto ctx = tentActions::context(*battle(), tent);
+	ASSERT_TRUE(ctx);
+	const int64_t baseFumes = tentActions::embalmerFumes(ctx->supply);
+	ASSERT_GT(baseFumes, 0);
+	BattleAction action;
+	action.aimToHex(center);
+	const auto plan = tentActions::planMultiTarget(*ctx, action.getTarget(battle()));
+	ASSERT_EQ(plan.damages.size(), 2u);
+	const auto plainBefore = enemies[0]->getAvailableHealth();
+	const auto resistantBefore = enemies[1]->getAvailableHealth();
+	ASSERT_TRUE(act(action));
+	const auto resistantLoss = resistantBefore - enemies[1]->getAvailableHealth();
+	EXPECT_EQ(plainBefore - enemies[0]->getAvailableHealth(), baseFumes);
+	EXPECT_LT(resistantLoss, baseFumes) << "The fumes are Magical Damage";
+	EXPECT_GT(resistantLoss, 0);
+	for(const auto & entry : plan.damages)
+		EXPECT_EQ(entry.damage, entry.unitId == enemies[1]->unitId() ? resistantLoss : baseFumes)
+			<< "The plan the chooser and the AI read is what the server deals";
+}
+
 TEST_F(MultiTargetTentActionsTest, EmbalmersPavilionChooserRefusesOnlyFriendlyLivingArmy)
 {
 	ASSERT_NO_FATAL_FAILURE(prepareBattle("new-horizons:embalmersPavilion",

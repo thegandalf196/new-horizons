@@ -119,6 +119,23 @@ TEST_F(CastleFrostMantleTest, TheChillOfAStruckCloakShrinksWithTheAttackersMagic
 	EXPECT_EQ(chill(*enemy), -10);
 }
 
+TEST_F(CastleFrostMantleTest, AStruckCloakDoesNotChillAnAttackerImmuneToItsWaterDamage)
+{
+	ASSERT_NO_FATAL_FAILURE(specialist("core:adelaide", 10));
+	ASSERT_NO_FATAL_FAILURE(book(attackerSideHero, SpellID::FROST_RING, "new-horizons:havocMagic"));
+	ASSERT_NO_FATAL_FAILURE(arena());
+	ASSERT_NO_FATAL_FAILURE(immune(enemy, BonusType::ELEMENTAL_SPELL_DAMAGE_RECEIVED, -100,
+		BonusSubtypeID(BonusCustomSubtype(static_cast<int32_t>(SpellDamageElement::WATER)))));
+	ASSERT_TRUE(submit(spellAtHex(ATTACKER, SpellID::FROST_RING, actor->getPosition())));
+	ASSERT_TRUE(cloaked(*actor));
+	blockRetaliation(enemy);
+	ASSERT_NO_FATAL_FAILURE(activate(enemy));
+	const auto health = enemy->getAvailableHealth();
+	ASSERT_TRUE(submit(BattleAction::makeMeleeAttack(enemy, actor, enemy->getPosition()), PlayerColor(1)));
+	EXPECT_EQ(enemy->getAvailableHealth(), health) << "No cold damage comes back to a Water-immune attacker";
+	EXPECT_EQ(chill(*enemy), 0) << "and no chill rides on a hit that cannot land";
+}
+
 TEST_F(CastleFrostMantleTest, HistoricalAdelaideCastsAnOrdinaryFrostRing)
 {
 	stripped = {"frostMantle"};

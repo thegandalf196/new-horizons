@@ -6,6 +6,7 @@
 #include "../CUnitState.h"
 #include "../FirstAidTreatment.h"
 #include "../HealingReceipt.h"
+#include "../NewHorizonsMagicalAbilityDamage.h"
 #include "../NewHorizonsElementalAttunement.h"
 #include <algorithm>
 #include <limits>
@@ -206,8 +207,14 @@ MultiTargetPlan planEmbalmersPavilion(const Context & context, const battle::Tar
 			if(heal.totalHealedHP() > 0)
 				result.heals.push_back(heal);
 		}
+		// The fumes are Magical Damage: each living stack meets its own Magic
+		// Resistance here, once, so the chooser, the AI and the server agree.
 		else if(unit->isLiving() && livingDamage > 0)
-			result.damages.push_back({unit->unitId(), livingDamage, friendly});
+		{
+			const auto damage = newHorizonsMagicalAbilityDamage::adjustDamage(*context.battle, *unit, livingDamage);
+			if(damage > 0)
+				result.damages.push_back({unit->unitId(), damage, friendly});
+		}
 	}
 	result.valid = !result.heals.empty() || !result.damages.empty();
 	return result;

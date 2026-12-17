@@ -7,6 +7,21 @@ and revisions as the game develops.
 For individual perk effects, spell formulas, creature statistics and Order rules,
 read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 
+## 0.94.0-beta.25 — Unreleased
+
+- **Burn Away needs a hit.** Xarfax's Fireball no longer strips buffs from an
+  enemy immune to its Fire damage, such as Efreets.
+- **Frost Mantle needs a hit too.** A melee attacker immune to Water damage
+  takes no cold from a cloaked stack and is not chilled either. Spell
+  Grounding still stops only the damage.
+- **Embalmer's Pavilion fumes meet Magic Resistance.** Each living stack in
+  the cloud loses the fumes less its own Magic Resistance; the targeting text
+  shows the range when the stacks differ.
+- **The battle AI reads Mirror Scales and Magic Resistance.** It no longer
+  aims a single-target spell at a Faerie Dragon whose scales would turn it
+  onto its own stack, and it weighs hostile effects by how much of them Magic
+  Resistance lets through.
+
 ## 0.94.0-beta.24
 
 Released 2026-12-16.

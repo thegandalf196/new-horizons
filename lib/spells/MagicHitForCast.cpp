@@ -164,7 +164,9 @@ std::optional<MagicHitRecord> magicHitForReturn(const CBattleInfoCallback & batt
 	if(!hit)
 		return std::nullopt;
 	hit->origin = MagicOrigin::REFLECTED;
+	// A return carries no penetration, not even the spell's own.
 	hit->penetrationOfTheHitBasisPoints = 0;
+	hit->spellPenetrationBasisPoints = 0;
 	hit->passesGrounding = true;
 	return resolveMagicHit(battle.getBattle()->getMagicRules(), *hit);
 }

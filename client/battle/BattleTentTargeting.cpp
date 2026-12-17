@@ -40,8 +40,11 @@ std::string areaStatus(const tentActions::MultiTargetPlan & plan)
 	{
 		if(!plan.heals.empty())
 			text += ",";
-		text += " deal " + std::to_string(plan.damages.front().damage) + " damage ("
-			+ std::to_string(plan.damages.size()) + " living)";
+		// Each living stack meets its own Magic Resistance, so the amounts may differ.
+		const auto [low, high] = std::ranges::minmax_element(plan.damages, {}, &tentActions::DamageEntry::damage);
+		text += " deal " + std::to_string(low->damage)
+			+ (high->damage != low->damage ? "-" + std::to_string(high->damage) : std::string())
+			+ " damage (" + std::to_string(plan.damages.size()) + " living)";
 	}
 	return text;
 }

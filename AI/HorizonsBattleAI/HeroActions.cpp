@@ -14,6 +14,11 @@
 #include "../../lib/spells/CSpell.h"
 #include "../../lib/spells/CSpellHandler.h"
 #include "../../lib/spells/ISpellMechanics.h"
+#include "../../lib/spells/MagicHitForCast.h"
+#include "../../lib/spells/MirrorScales.h"
+#include "../../lib/spells/SpellBonusProvenance.h"
+#include "../../lib/battle/resistance/ResistanceAttack.h"
+#include "../../lib/battle/resistance/ResistanceEffects.h"
 #include "../../lib/spells/NewHorizonsMagic.h"
 #include "../../lib/spells/NewHorizonsMagicArrow.h"
 #include "../../lib/spells/NewHorizonsSpellAvailability.h"
@@ -148,15 +153,44 @@ double durationWeight(const CSpell & spell)
 	return 0;
 }
 
+/// The share of a hostile magical effect that lands on the unit. Under the
+/// Resistance rules nothing rolls: Magic Resistance shrinks the effect, after the
+/// caster's penetration and Insistent floor, as the server applies it.
+double effectShareLanding(const CPlayerBattleCallback & battle, const spells::Mechanics & mechanics, const battle::Unit & unit)
+{
+	if(!mechanics.isNegativeSpell() || !mechanics.isMagicalEffect())
+		return 1.0;
+	const auto * state = battle.getBattle();
+	if(!state || !resistance::rulesActive(state->getMagicRules()))
+		return 1.0 - std::clamp(battle.battleGetMagicResistanceBasisPoints(&unit), 0, 10000) / 10000.0;
+	const auto caster = mechanics.getCasterColor();
+	const auto cast = spells::effectCastFor(mechanics, battle, caster, mechanics.getSpellId(), mechanics.getSpellId());
+	if(cast.beneficial || !cast.magical || battle.battleGetOwner(&unit) == caster)
+		return 1.0;
+	return 1.0 - resistance::effectBasisPoints(resistance::shownMagicResistance(battle, unit).value_or(0),
+		cast.penetrationBasisPoints, cast.floorPercent) / 10000.0;
+}
+
 double affectedValue(const CPlayerBattleCallback & battle, const CStack & actor, const CSpell & spell,
 	const spells::Mechanics & mechanics, const battle::Target & aim, double weight)
 {
 	double score = 0;
-	for(const auto * unit : mechanics.getAffectedStacks(aim))
+	auto recipients = mechanics.getAffectedStacks(aim);
+	// Mirror Scales turn a single-target hero spell onto the bearer's nearest
+	// enemy, one of the caster's own stacks: score the stack it really lands on.
+	if(!aim.empty() && aim.front().unitValue)
+		if(const auto * turned = newHorizonsMirrorScales::turnedTo(mechanics, *aim.front().unitValue))
+		{
+			const auto * receiver = battle.battleGetStackByID(turned->unitId());
+			recipients = receiver ? std::vector<const CStack *>{receiver} : std::vector<const CStack *>{};
+		}
+	for(const auto * unit : recipients)
 	{
 		const bool friendly = battle.battleMatchActionController(&actor, unit, true);
-		const double chance = mechanics.isNegativeSpell() && mechanics.isMagicalEffect()
-			? 1.0 - std::clamp(battle.battleGetMagicResistanceBasisPoints(unit), 0, 10000) / 10000.0 : 1.0;
+		// Damage carries its Magic Resistance in the projected amount already.
+		const double chance = spell.isDamage() ? (mechanics.isNegativeSpell() && mechanics.isMagicalEffect()
+			? 1.0 - std::clamp(battle.battleGetMagicResistanceBasisPoints(unit), 0, 10000) / 10000.0 : 1.0)
+			: effectShareLanding(battle, mechanics, *unit);
 		if(spell.isDamage())
 		{
 			const auto amount = std::clamp<int64_t>(mechanics.adjustEffectValue(unit), 0, unit->getAvailableHealth());
