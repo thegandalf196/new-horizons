@@ -190,3 +190,37 @@ TEST_F(EngagementEventsTest, AnUnfollowedAttackEventIsRefusedByName)
 	EXPECT_NE(description.unsupported.find("destruction"), std::string::npos) << description.unsupported;
 	remove(attacker, defender);
 }
+
+TEST_F(EngagementEventsTest, VampirismHealsTheWoundedAttackerWithoutRaising)
+{
+	startGame();
+	startBattle();
+	beginCombat();
+	const auto script = ScriptID(*LIBRARY->identifiers()->getIdentifier(ModScope::scopeGame(), "script", "vampirism", false));
+	// The spell's trigger at 40%, on a stack that lost creatures and part of its top one.
+	const auto drinking = [this, script](CStack * attacker, CStack *)
+	{
+		attacker->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT, BonusType::COMBAT_EVENT_TRIGGER,
+			BonusSource::SPELL_EFFECT, 4000, BonusSourceID(), BonusSubtypeID(script)));
+		spend(attacker, [](battle::CUnitState & state)
+		{
+			int64_t wound = state.getMaxHealth() * 3 + state.getMaxHealth() / 2;
+			state.damage(wound);
+		});
+	};
+	verifyAnswerless("core:swordsman", "core:pikeman", 20, 30, [&](CStack * attacker, CStack * defender)
+	{
+		drinking(attacker, defender);
+		spend(defender, [](battle::CUnitState & state) { state.counterAttacks.use(state.counterAttacks.available()); });
+	});
+	EXPECT_GT(attackerGain, 0) << "Vampirism healed the attacker";
+	verifyPair("core:crusader", "core:swordsman", {{10, 30}, {20, 20}}, drinking, 10);
+	auto * attacker = addStack(BattleSide::ATTACKER, creatureByName("core:swordsman"), BattleHex(5, 5), 20);
+	auto * defender = addStack(BattleSide::DEFENDER, creatureByName("core:swordsman"), BattleHex(6, 5), 20);
+	calm(attacker, defender);
+	drinking(attacker, defender);
+	const auto description = battle::engagement::meleeEngagement(*battle(), *attacker, *defender, {attacker->getPosition()});
+	EXPECT_TRUE(description.supported()) << description.unsupported;
+	EXPECT_TRUE(description.coupled) << "the heal sums the attacker's blow with the answer";
+	remove(attacker, defender);
+}

@@ -1503,6 +1503,11 @@
 					"status": "migrated",
 					"decision": "A forecast refuses Counterfire from the further targets of a physical shot; a spell-like shot draws none."
 				},
+				"lib/battle/engagement/EngagementPath.cpp": {
+					"count": 1,
+					"status": "migrated",
+					"decision": "A forecast refuses an Overwatch shot that strikes further units, as a spell-like shot does."
+				},
 				"lib/battle/engagement/EngagementShares.cpp": {
 					"count": 3,
 					"status": "migrated",

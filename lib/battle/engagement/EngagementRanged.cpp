@@ -2,10 +2,11 @@
 #include "StdInc.h"
 #include "EngagementAfterHit.h"
 #include "EngagementChecks.h"
+#include "EngagementPath.h"
 #include "EngagementShares.h"
 
 #include "../CBattleInfoCallback.h"
-#include "../PublicCreatureTriggers.h"
+#include "../AttackForecastScope.h"
 #include "../CUnitState.h"
 #include "../IBattleState.h"
 #include "../NewHorizonsAerialSupremacy.h"
@@ -31,15 +32,26 @@ std::string engagementRangedUnsupported(const CBattleInfoCallback & battle, cons
 		return "Aerial Supremacy";
 	return {};
 }
-}
 
-Engagement rangedEngagement(const CBattleInfoCallback & battle, const Unit & shooter, const Unit & target, BattleHex aim)
+/// A volley from `leg.from` at `percent` of the shots' damage, after the move there; `barrage`:
+/// Relentless Barrage may repeat it.
+Engagement engagementVolley(const CBattleInfoCallback & battle, const Unit & shooter, const Unit & target, const Leg & leg,
+	int percent, bool barrage)
 {
-	const PublicCreatureTriggers publicTriggers;
-	Engagement result{shooter.unitId(), target.unitId(), {shooter.getPosition(), 0, 0, aim}, {}, {}};
-	const Blow opening{.actor = shooter.unitId(), .victim = target.unitId(), .ranged = true};
+	Engagement result{shooter.unitId(), target.unitId(), leg, {}, {}};
+	const bool moved = leg.from != shooter.getPosition();
+	// The target answers the shooter where it will stand.
+	const auto placed = moved ? shooter.acquireState() : nullptr;
+	if(placed)
+		placed->setPosition(leg.from);
+	const Unit * answered = placed ? placed.get() : &shooter;
+	const BattleHex from = moved ? leg.from : BattleHex::INVALID;
+	const Blow opening{.actor = shooter.unitId(), .victim = target.unitId(), .ranged = true, .actorPos = from,
+		.damagePercent = percent};
 	const auto facts = checks::pairFacts(battle, shooter, target, true);
 	result.unsupported = engagementRangedUnsupported(battle, shooter, target, facts);
+	if(result.supported() && moved)
+		result.unsupported = path::describe(battle, shooter, result);
 	result.afterHit = facts.afterHit;
 	result.afterHitRanged = true;
 	result.relentlessTarget = target.unitId();
@@ -51,12 +63,12 @@ Engagement rangedEngagement(const CBattleInfoCallback & battle, const Unit & sho
 	const bool firstStrike = checks::strikesFirst(target, true, feathered);
 	const bool answers = !feathered && target.hasBonusOfType(BonusType::RANGED_RETALIATION)
 		&& !shooter.hasBonusOfType(BonusType::BLOCKS_RANGED_RETALIATION)
-		&& battle.battleCanShoot(&target, shooter.getPosition());
+		&& battle.battleCanShootUnit(&target, answered, leg.from);
 	const bool counterfire = newHorizonsArchery::canUseCounterfire(battle.battleGetOwnerHero(&target), &target)
-		&& battle.battleCanShoot(&target, shooter.getPosition());
+		&& battle.battleCanShootUnit(&target, answered, leg.from);
 
 	const Blow answer{.actor = target.unitId(), .victim = shooter.unitId(), .role = BlowRole::RANGED_RETALIATION,
-		.gate = BlowGate::ALSO_RETALIATION_LEFT, .ranged = true};
+		.gate = BlowGate::ALSO_RETALIATION_LEFT, .ranged = true, .victimPos = from};
 	Blow reaction = answer;
 	reaction.role = BlowRole::COUNTERFIRE;
 	reaction.gate = BlowGate::COUNTERFIRE_UNSPENT;
@@ -74,7 +86,7 @@ Engagement rangedEngagement(const CBattleInfoCallback & battle, const Unit & sho
 			result.blows.push_back(answer);
 	}
 	// Relentless Barrage repeats the volley at its own multiplier after shots that killed.
-	if(const int percent = newHorizonsAttackControllers::barrageDamagePercent(battle, shooter); percent != 0)
+	if(const int repeated = barrage ? newHorizonsAttackControllers::barrageDamagePercent(battle, shooter) : 0; repeated != 0)
 	{
 		Blow barrageAnswer = answer;
 		barrageAnswer.barrage = true;
@@ -87,7 +99,7 @@ Engagement rangedEngagement(const CBattleInfoCallback & battle, const Unit & sho
 			Blow repeat = opening;
 			repeat.index = index;
 			repeat.barrage = true;
-			repeat.damagePercent = percent;
+			repeat.damagePercent = repeated;
 			result.blows.push_back(repeat);
 			if(counterfire)
 				result.blows.push_back(barrageReaction);
@@ -102,6 +114,19 @@ Engagement rangedEngagement(const CBattleInfoCallback & battle, const Unit & sho
 	if(result.supported())
 		result.unsupported = checks::reactions(battle, result);
 	return result;
+}
+}
+
+Engagement rangedEngagement(const CBattleInfoCallback & battle, const Unit & shooter, const Unit & target, BattleHex aim)
+{
+	const AttackForecastScope forecastScope;
+	return engagementVolley(battle, shooter, target, {shooter.getPosition(), 0, 0, aim}, 100, true);
+}
+
+Engagement skirmishEngagement(const CBattleInfoCallback & battle, const Unit & shooter, const Unit & target, const Leg & leg)
+{
+	const AttackForecastScope forecastScope;
+	return engagementVolley(battle, shooter, target, leg, newHorizonsArchery::SKIRMISHER_DAMAGE_PERCENT, false);
 }
 }
 

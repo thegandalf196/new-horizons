@@ -38,6 +38,8 @@ std::optional<Kind> eventKind(CombatEventForecastImplementation implementation)
 			return Kind::FIRE_SHIELD;
 		case CombatEventForecastImplementation::CANONICAL_DEATH_STARE:
 			return Kind::DEATH_STARE;
+		case CombatEventForecastImplementation::CANONICAL_VAMPIRISM:
+			return Kind::VAMPIRISM;
 		default:
 			return std::nullopt;
 	}
@@ -129,6 +131,25 @@ void engagementLifeDrain(const Engagement & engagement, EngagementParty & party,
 	const auto healthBefore = actor.getAvailableHealth();
 	const auto countBefore = actor.getCount();
 	actor.heal(requested, EHealLevel::RESURRECT, EHealPower::PERMANENT);
+	engagementReacted(engagement, outcome, actor, healthBefore, countBefore);
+}
+
+/// nativeEvents' vampirism: the living actor heals, without raising, by a part in basis points
+/// of what its blow took from any victim.
+void engagementVampirism(const Engagement & engagement, CUnitState & actor, int64_t basisPoints,
+	const std::vector<EngagementTarget> & targets, Outcome & outcome)
+{
+	if(!actor.alive() || actor.getAvailableHealth() >= actor.getTotalHealth())
+		return;
+	double total = 0;
+	for(const auto & target : targets)
+		total += std::min(std::max(0.0, static_cast<double>(target.damage)), std::max(0.0, static_cast<double>(target.healthBefore)));
+	auto requested = static_cast<int64_t>(std::floor(total * std::max(0.0, static_cast<double>(basisPoints)) / 10000));
+	if(requested <= 0)
+		return;
+	const auto healthBefore = actor.getAvailableHealth();
+	const auto countBefore = actor.getCount();
+	actor.heal(requested, EHealLevel::HEAL, EHealPower::PERMANENT);
 	engagementReacted(engagement, outcome, actor, healthBefore, countBefore);
 }
 
@@ -225,6 +246,9 @@ void engagementReact(const CBattleInfoCallback & battle, EngagementParty & party
 		{
 			case events::Kind::LIFE_DRAIN:
 				engagementLifeDrain(engagement, party, self->state(), bonus.val, targets, outcome);
+				break;
+			case events::Kind::VAMPIRISM:
+				engagementVampirism(engagement, self->state(), bonus.val, targets, outcome);
 				break;
 			case events::Kind::FIRE_SHIELD:
 				if(other)

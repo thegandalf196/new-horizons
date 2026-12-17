@@ -91,6 +91,8 @@ std::vector<Share> describe(const CBattleInfoCallback & battle, const Engagement
 	for(int index = 0; index < static_cast<int>(engagement.blows.size()); ++index)
 	{
 		const auto & blow = engagement.blows[index];
+		if(blow.role == BlowRole::OVERWATCH)
+			continue;
 		const bool attackers = blow.actor == engagement.attacker;
 		const auto * actor = battle.battleGetStackByID(blow.actor, false);
 		const auto * victim = battle.battleGetUnitByID(blow.victim);

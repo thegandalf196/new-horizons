@@ -30,7 +30,8 @@ enum class CombatEventForecastImplementation
 	CANONICAL_HEX_OF_PAIN,
 	CANONICAL_LIFE_DRAIN, ///< attack forecasts walk it
 	CANONICAL_FIRE_SHIELD, ///< attack forecasts walk it
-	CANONICAL_DEATH_STARE ///< attack forecasts walk it
+	CANONICAL_DEATH_STARE, ///< attack forecasts walk it
+	CANONICAL_VAMPIRISM ///< attack forecasts walk it
 };
 
 /// Reacts to combat events on behalf of a unit carrying a COMBAT_EVENT_TRIGGER bonus.

@@ -71,14 +71,20 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
   are part of the forecast. They count only when the blows before them kill
   enough, as in the fight.
 - **Forecasts cover what a hit sets off.** Death Stare, the Efreet Sultans'
-  and the spell's Fire Shield, and Life Drain are counted in the order the
-  fight resolves them. Breath, clouds and chain lightning strike their
+  and the spell's Fire Shield, Life Drain and Vampirism are counted in the
+  order the fight resolves them. Breath, clouds and chain lightning strike their
   further stacks before what ends with the blow, and Cleave's extra blow
   meets the pre-emptive strikes and reflection a blow of its own would. An
   attack with any other reaction to a hit shows the plain estimate instead.
-- **Forecasts see an enemy creature's spells after a hit,** as they see its
-  other abilities. Everything else still reads only what your side may know,
-  and the older battle AI evaluates as before.
+- **Forecasts follow the way to the target.** Overwatch shots, Fire Wall,
+  moats and Land Mines the attacker meets on its way, Quicksand that holds it,
+  and a Skirmisher's shot after its move are counted. A move through other
+  units or the gate, or a Secret Tunnel sortie, shows the plain estimate.
+- **Forecasts account for the enemy hero's perks.** An attack forecast reads
+  whatever changes what the attack deals or which blows it makes, such as the
+  enemy hero's perks and specialties and an enemy creature's spells after a
+  hit. Nothing else about the enemy hero is shown, and the older battle AI
+  evaluates as before.
 - **Computer heroes no longer wait behind the guards.** A computer hero that
   had used up every reward and unexplored path on its side of wandering
   monsters or an occupied neutral garrison rested every day for the rest of

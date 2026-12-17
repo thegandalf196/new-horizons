@@ -209,6 +209,7 @@ set(lib_MAIN_SRCS
 	battle/engagement/EngagementEvents.cpp
 	battle/engagement/EngagementForecast.cpp
 	battle/engagement/EngagementMelee.cpp
+	battle/engagement/EngagementPath.cpp
 	battle/engagement/EngagementRanged.cpp
 	battle/engagement/EngagementReactions.cpp
 	battle/engagement/EngagementShares.cpp
@@ -453,6 +454,7 @@ set(lib_MAIN_SRCS
 	battle/BattleRetaliationPreview.cpp
 	battle/BattleReachQueries.cpp
 	battle/BattleObstacleTriggers.cpp
+	battle/ObstacleTriggerQueries.cpp
 	battle/BattleSpellCastPermissions.cpp
 	battle/BattleMeleeContactGeometry.cpp
 	battle/CartReliquary.cpp
@@ -1537,6 +1539,7 @@ set(lib_MAIN_HEADERS
 	battle/engagement/EngagementCache.h
 	battle/engagement/EngagementChecks.h
 	battle/engagement/EngagementEvents.h
+	battle/engagement/EngagementPath.h
 	battle/engagement/EngagementReactions.h
 	battle/engagement/EngagementShares.h
 	battle/engagement/EngagementUnit.h
@@ -1545,7 +1548,7 @@ set(lib_MAIN_HEADERS
 	battle/GateDrawbridgeFootprint.h
 	battle/BattleHexArray.h
 	battle/MeleeContactFootprint.h
-	battle/PublicCreatureTriggers.h
+	battle/AttackForecastScope.h
 	battle/HeroCommand.h
 	battle/DemonicGateArrival.h
 	battle/HeroCommandRevision.h
@@ -1715,6 +1718,7 @@ set(lib_MAIN_HEADERS
 	battle/NewHorizonsCombatSkills.h
 	battle/NewHorizonsShroud.h
 	battle/NewHorizonsSecretTunnel.h
+	battle/ObstacleTriggerQueries.h
 	battle/NewHorizonsFactionSpellDamage.h
 	battle/BattleLayout.h
 	battle/BattleSide.h

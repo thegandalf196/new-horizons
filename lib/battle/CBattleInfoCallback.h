@@ -398,6 +398,8 @@ public:
 	/// Exact legality test for a player-selected Skirmisher firing destination.
 	bool battleCanSkirmisherAttackFromHex(const battle::Unit * attacker, const BattleHex & targetHex, const BattleHex & attackFromHex) const;
 	bool battleCanShoot(const battle::Unit * attacker, const BattleHex & dest) const; //determines if stack with given ID shoot at the selected destination
+	/// battleCanShoot at `dest` with `defender` standing there, such as a unit's state after a move it has not made yet.
+	bool battleCanShootUnit(const battle::Unit * attacker, const battle::Unit * defender, const BattleHex & dest) const;
 	bool battleOverwatchReady(const battle::Unit * shooter) const;
 	/// Strict outside-to-inside entry, evaluated using the mover's proposed
 	/// footprint. Instant relocation and movement cause are handled by callers.

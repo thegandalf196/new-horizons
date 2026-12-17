@@ -66,7 +66,7 @@ std::shared_ptr<ICombatEventScript> recoveryEvent(const std::string & path)
 {
 	if(path == "combat/lifeDrain") return event(lifeDrain, {CombatEventType::AFTER_ATTACK}, CombatEventForecastImplementation::CANONICAL_LIFE_DRAIN);
 	if(path == "combat/soulSteal") return event(soulSteal, {CombatEventType::AFTER_ATTACK});
-	if(path == "combat/vampirism") return event(vampirism, {CombatEventType::AFTER_ATTACK});
+	if(path == "combat/vampirism") return event(vampirism, {CombatEventType::AFTER_ATTACK}, CombatEventForecastImplementation::CANONICAL_VAMPIRISM);
 	return nullptr;
 }
 }

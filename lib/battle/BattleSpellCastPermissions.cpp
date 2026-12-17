@@ -1,7 +1,6 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "CBattleInfoCallback.h"
-#include "PublicCreatureTriggers.h"
 #include "IBattleState.h"
 #include "../mapObjects/CGHeroInstance.h"
 #include "../spells/ObstacleCasterProxy.h"
@@ -9,8 +8,6 @@
 #include <typeinfo>
 namespace
 {
-thread_local int publicCreatureTriggersDepth = 0;
-
 bool visibleObstacleTrigger(const CBattleInfoCallback & battle,
 	const spells::ObstacleCasterProxy & caster, SpellID requestedSpell)
 {
@@ -36,21 +33,6 @@ bool visibleObstacleTrigger(const CBattleInfoCallback & battle,
 }
 }
 
-PublicCreatureTriggers::PublicCreatureTriggers()
-{
-	++publicCreatureTriggersDepth;
-}
-
-PublicCreatureTriggers::~PublicCreatureTriggers()
-{
-	--publicCreatureTriggersDepth;
-}
-
-bool PublicCreatureTriggers::active()
-{
-	return publicCreatureTriggersDepth > 0;
-}
-
 ESpellCastProblem CBattleInfoCallback::battleCanCastSpell(const spells::Caster * caster, spells::Mode mode) const
 {
 	return battleCanCastSpell(caster, mode, SpellID::NONE);
@@ -73,11 +55,7 @@ ESpellCastProblem CBattleInfoCallback::battleCanCastSpell(const spells::Caster *
 		? dynamic_cast<const spells::ObstacleCasterProxy *>(caster) : nullptr;
 	if(obstacle && !visibleObstacleTrigger(*this, *obstacle, requestedSpell))
 		return ESpellCastProblem::INVALID;
-	// Within an attack forecast a creature's triggered casts are public, as its abilities are;
-	// hero and active casts, and every other reader, depend on what this view may know.
-	const bool creatureTriggered = mode == spells::Mode::PASSIVE && !caster->getHeroCaster()
-		&& PublicCreatureTriggers::active();
-	if(!battleDoWeKnowAbout(side) && !obstacle && !creatureTriggered)
+	if(!battleDoWeKnowAbout(side) && !obstacle)
 	{
 		logGlobal->warn("You can't check if enemy can cast given spell!");
 		return ESpellCastProblem::INVALID;

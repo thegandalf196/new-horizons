@@ -20,7 +20,8 @@ enum class BlowRole : uint8_t
 	FIRST_STRIKE, ///< the defender's answer before the attacker's first blow
 	PREEMPTIVE, ///< a strike before the blow after it, made only when that blow is (see `Preempt`)
 	RANGED_RETALIATION, ///< a shot answering the first shot of a volley, or before it with First Strike
-	COUNTERFIRE ///< Archery's half-damage shot answering the first shot that hurts, once a round
+	COUNTERFIRE, ///< Archery's half-damage shot answering the first shot that hurts, once a round
+	OVERWATCH ///< a waiting shooter's reaction shot at the mover, where its move pauses (`pathStep`)
 };
 
 /// When the walker skips a blow, judged on the units as they are at that moment.
@@ -72,17 +73,31 @@ struct Blow
 	/// is gone the blow strikes the ward.
 	uint32_t ward = 0;
 	int cleavePercent = 0; ///< Cleave's blow on an enemy beside one the blow before destroyed
+	int pathStep = -1; ///< OVERWATCH: the pause of `Leg::path` at which the shot strikes the mover
 
 	bool operator==(const Blow &) const = default;
 };
 
-/// The move before a melee attack; a shot has none.
+/// An obstacle that acts on the mover where its move pauses.
+struct Hazard
+{
+	int32_t obstacle = 0; ///< the obstacle's unique id
+	int step = 0; ///< the pause of `Leg::path` at which it acts
+	bool stops = false; ///< the move ends there, and the attack with it
+
+	bool operator==(const Hazard &) const = default;
+};
+
+/// The move before a melee attack or a Skirmisher's shot; an ordinary shot has none.
 struct Leg
 {
 	BattleHex from = BattleHex::INVALID;
 	int distance = 0;
 	int voluntaryFlight = 0;
 	BattleHex aim = BattleHex::INVALID; ///< the hex the attack is aimed at; invalid: where the defender stands
+	/// Where the move pauses for an Overwatch shot or an obstacle, in order; empty when nothing waits on the way.
+	std::vector<BattleHex> path;
+	std::vector<Hazard> hazards;
 };
 
 /// What the action deals beside the blows' own victims, in the order the server deals it.
@@ -214,6 +229,9 @@ DLL_LINKAGE Engagement meleeEngagement(const CBattleInfoCallback & battle, const
 /// An ordinary volley of `shooter` at `target`, aimed at `aim` (invalid: where the target stands).
 DLL_LINKAGE Engagement rangedEngagement(const CBattleInfoCallback & battle, const Unit & shooter, const Unit & target,
 	BattleHex aim = BattleHex::INVALID);
+/// A Skirmisher's move to `leg.from` and its volley from there, at the perk's damage.
+DLL_LINKAGE Engagement skirmishEngagement(const CBattleInfoCallback & battle, const Unit & shooter, const Unit & target,
+	const Leg & leg);
 /// The only conversion from a blow to the facts its damage is calculated from.
 DLL_LINKAGE BattleAttackInfo blowInfo(const Blow & blow, const Unit & actor, const Unit & victim);
 /// Plays the blows on copies of the engagement's two units; the battle is not changed.
@@ -237,6 +255,11 @@ DLL_LINKAGE Forecast estimateVolley(const CBattleInfoCallback & battle, const Un
 /// descriptions: one blow of `hit`'s attacker on each further unit its area strikes at `aim`.
 DLL_LINKAGE std::vector<SharedRange> estimateShares(const CBattleInfoCallback & battle, const BattleAttackInfo & hit,
 	BattleHex aim);
+
+/// A Skirmisher forecast: the engagement's envelope when it is described, otherwise one shot's
+/// estimate from `leg.from` repeated for every shot.
+DLL_LINKAGE Forecast estimateSkirmish(const CBattleInfoCallback & battle, const Unit & shooter, const Unit & target,
+	const Leg & leg);
 }
 
 VCMI_LIB_NAMESPACE_END

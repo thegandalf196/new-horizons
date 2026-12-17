@@ -1,0 +1,171 @@
+/* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
+#include "StdInc.h"
+
+#include "EngagementForecastFixture.h"
+
+#include "../../../lib/IGameSettings.h"
+#include "../../../lib/battle/CObstacleInstance.h"
+#include "../../../lib/mapping/CMap.h"
+#include "../../../lib/networkPacks/PacksForClientBattle.h"
+
+/// What the attacker meets on its way to the attack hex: Overwatch shots and obstacles, and a
+/// Skirmisher's move before its volley; the forecast's description against the server.
+class EngagementPathTest : public engagementTest::EngagementForecastFixture
+{
+protected:
+	static constexpr int32_t obstacleId = 7001;
+
+	void mapLoaded(CMap * loaded) override
+	{
+		EngagementForecastFixture::mapLoaded(loaded);
+		// Overwatch belongs to the current Order rules.
+		const JsonNode file(JsonPath::builtin("config/newHorizonsCombat"));
+		loaded->overrideGameSetting(EGameSettings::COMBAT_HERO_COMMANDS, file["combat"]["heroCommands"]);
+	}
+
+	/// A defender's spell obstacle on `hex`.
+	void place(SpellID spell, const std::string & trigger, BattleHex hex, bool trap = false, bool hidden = false)
+	{
+		SpellCreatedObstacle obstacle;
+		obstacle.uniqueID = obstacleId;
+		obstacle.ID = spell;
+		obstacle.trigger = trigger.empty() ? SpellID(SpellID::NONE) : SpellID(SpellID::decode(trigger));
+		obstacle.pos = hex;
+		obstacle.casterSide = BattleSide::DEFENDER;
+		obstacle.turnsRemaining = 3;
+		obstacle.spellLevel = 1;
+		obstacle.casterSpellPower = 1;
+		obstacle.casterPowerDivisor = 1;
+		obstacle.minimalDamage = 60;
+		obstacle.damageSnapshot = true;
+		obstacle.passable = true;
+		obstacle.trap = trap;
+		obstacle.hidden = hidden;
+		obstacle.removeOnTrigger = hidden;
+		obstacle.customSize.insert(hex);
+		BattleObstaclesChanged packet;
+		packet.battleID = BattleID(0);
+		packet.change = ObstacleChanges(obstacleId, BattleChanges::EOperation::ADD);
+		obstacle.toInfo(packet.change);
+		gameHandler->sendAndApply(packet);
+	}
+
+	void clear()
+	{
+		if(!battle()->battleGetObstacleByID(obstacleId))
+			return;
+		BattleObstaclesChanged packet;
+		packet.battleID = BattleID(0);
+		packet.change = ObstacleChanges(obstacleId, BattleChanges::EOperation::REMOVE);
+		gameHandler->sendAndApply(packet);
+	}
+
+	/// `name` walks from (5, 5) to (9, 5) and strikes a Swordsman stack at (10, 5); `prepare` sets the way.
+	void walkInto(const char * name, int attackers, const std::function<void()> & prepare, size_t hazards, size_t shots)
+	{
+		for(int seedValue = 1; seedValue <= 6; ++seedValue)
+		{
+			SCOPED_TRACE(testing::Message() << name << " " << attackers << " seed " << seedValue);
+			prepare();
+			auto * attacker = addStack(BattleSide::ATTACKER, creatureByName(name), BattleHex(5, 5), attackers);
+			auto * defender = addStack(BattleSide::DEFENDER, creatureByName("core:swordsman"), BattleHex(10, 5), 20);
+			ASSERT_TRUE(attacker && defender);
+			calm(attacker, defender);
+			const BattleHex from(9, 5);
+			const int distance = static_cast<int>(battle()->battleGetDistances(attacker, attacker->getPosition())[from.toInt()]);
+			const battle::engagement::Leg leg{from, distance, attacker->hasBonusOfType(BonusType::FLYING) ? distance : 0};
+			const auto description = battle::engagement::meleeEngagement(*battle(), *attacker, *defender, leg);
+			EXPECT_EQ(description.leg.hazards.size(), hazards);
+			EXPECT_EQ(std::ranges::count(description.blows, battle::engagement::BlowRole::OVERWATCH, &battle::engagement::Blow::role),
+				static_cast<std::ptrdiff_t>(shots));
+			ASSERT_NO_FATAL_FAILURE(verify(description, attacker, defender, seedValue, [&]
+			{
+				battle()->activeStack = attacker->unitId();
+				return gameHandler->battles->makePlayerBattleAction(BattleID(0), battle()->sideToPlayer(attacker->unitSide()),
+					BattleAction::makeMeleeAttack(attacker, defender->getPosition(), from));
+			}));
+			clear();
+		}
+	}
+};
+
+TEST_F(EngagementPathTest, ObstaclesOnTheWayStrikeOrStopTheAttacker)
+{
+	startGame();
+	startBattle();
+	beginCombat();
+	const auto fireWall = [this] { place(SpellID::FIRE_WALL, "core:fireWallTrigger", BattleHex(6, 5)); };
+	walkInto("core:swordsman", 10, fireWall, 1, 0);
+	walkInto("core:swordsman", 1, fireWall, 1, 0);
+	const auto landMine = [this] { place(SpellID::LAND_MINE, "core:landMineTrigger", BattleHex(7, 5), false, true); };
+	// A hidden mine goes off, and hidden Quicksand holds the walker so that no blow follows, only
+	// under a side that does not see them. A side with a stack native to the battlefield sees
+	// them: it walks around the Quicksand and over the mine unharmed.
+	landMine();
+	const auto mine = battle()->battleGetObstacleByID(obstacleId);
+	ASSERT_TRUE(mine);
+	const bool seen = battle()->battleIsObstacleVisibleForSide(*mine, BattleSide::ATTACKER);
+	clear();
+	{
+		SCOPED_TRACE(seen ? "the attackers see hidden obstacles" : "the attackers do not see hidden obstacles");
+		walkInto("core:pikeman", 10, landMine, seen ? 0 : 1, 0);
+		walkInto("core:swordsman", 10, [this] { place(SpellID::QUICKSAND, "", BattleHex(6, 5), true, true); }, seen ? 0 : 1, 0);
+	}
+	// A flyer passes over them all and meets only what lies where it lands.
+	walkInto("core:griffin", 10, fireWall, 0, 0);
+}
+
+TEST_F(EngagementPathTest, OverwatchShootsTheAttackerOnItsWay)
+{
+	startGame();
+	ASSERT_NO_FATAL_FAILURE(train(defenderSideHero, "battlecraft", {"overwatch"}));
+	startBattle();
+	beginCombat();
+	CStack * shooter = nullptr;
+	const auto ready = [&]
+	{
+		if(!shooter)
+		{
+			shooter = addStack(BattleSide::DEFENDER, creatureByName("core:archer"), BattleHex(14, 2), 20);
+			grant(shooter, BonusType::NO_LUCK);
+			grant(shooter, BonusType::NO_MORALE);
+		}
+		spend(shooter, [this](battle::CUnitState & state)
+		{
+			state.battlecraftOverwatchReadyRound = battle()->getRound();
+			state.battlecraftOverwatchUsedRound = -1;
+			state.shots.reset();
+		});
+		ASSERT_TRUE(battle()->battleOverwatchReady(shooter));
+	};
+	alsoStruck.clear();
+	walkInto("core:swordsman", 10, ready, 0, 1);
+	walkInto("core:swordsman", 1, ready, 0, 1);
+}
+
+TEST_F(EngagementPathTest, SkirmisherMovesThenShootsAtItsReducedDamage)
+{
+	startGame();
+	ASSERT_NO_FATAL_FAILURE(train(attackerSideHero, "archery", {"skirmisher"}));
+	startBattle();
+	beginCombat();
+	aiPrices = false;
+	for(const auto mark : {Mark::PLAIN, Mark::SHOOTS_BACK, Mark::SHOOTS_FIRST})
+		for(int seedValue = 1; seedValue <= 6; ++seedValue)
+		{
+			SCOPED_TRACE(testing::Message() << "mark " << static_cast<int>(mark) << " seed " << seedValue);
+			auto [shooter, target] = deployVolley(Shooter::DOUBLE, mark, 10, 10);
+			ASSERT_TRUE(shooter && target);
+			const BattleHex from(4, 5);
+			ASSERT_TRUE(battle()->battleCanSkirmisherAttackFromHex(shooter, target->getPosition(), from));
+			const int distance = static_cast<int>(battle()->battleGetDistances(shooter, shooter->getPosition())[from.toInt()]);
+			const auto description = battle::engagement::skirmishEngagement(*battle(), *shooter, *target, {from, distance});
+			ASSERT_NO_FATAL_FAILURE(verify(description, shooter, target, seedValue, [&]
+			{
+				battle()->activeStack = shooter->unitId();
+				auto action = BattleAction::makeMeleeAttack(shooter, target->getPosition(), from, false);
+				action.archerySkirmisherAttack = true;
+				return gameHandler->battles->makePlayerBattleAction(BattleID(0), battle()->sideToPlayer(shooter->unitSide()), action);
+			}));
+		}
+}

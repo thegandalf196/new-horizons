@@ -858,6 +858,7 @@ set(test_SRCS
 		server/battles/EngagementMeleeForecastTest.cpp
 		server/battles/EngagementCasesTest.cpp
 		server/battles/EngagementEventsTest.cpp
+		server/battles/EngagementPathTest.cpp
 		server/battles/EngagementReactionsTest.cpp
 		server/battles/EngagementSharesTest.cpp
 		server/battles/CleaveStateSerializationTest.cpp

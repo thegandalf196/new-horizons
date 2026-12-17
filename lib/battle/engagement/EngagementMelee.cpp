@@ -2,18 +2,18 @@
 #include "StdInc.h"
 #include "EngagementAfterHit.h"
 #include "EngagementChecks.h"
+#include "EngagementPath.h"
 #include "EngagementReactions.h"
 #include "EngagementShares.h"
 
 #include "../BattleMeleeApproachQueries.h"
 #include "../CBattleInfoCallback.h"
-#include "../PublicCreatureTriggers.h"
+#include "../AttackForecastScope.h"
 #include "../CUnitState.h"
 #include "../ConsecratedArmsCombat.h"
 #include "../NewHorizonsArmorer.h"
 #include "../NewHorizonsCoordinatedMarks.h"
 #include "../NewHorizonsFrozen.h"
-#include "../CObstacleInstance.h"
 #include "../../bonuses/BonusParameters.h"
 #include "../../mapObjects/CGHeroInstance.h"
 
@@ -23,38 +23,6 @@ namespace battle::engagement
 {
 namespace
 {
-/// Damage the attacker may take while it moves into place: overwatch reactions and
-/// obstacles that act on the hexes it passes.
-std::string engagementMoveUnsupported(const CBattleInfoCallback & battle, const Unit & attacker, BattleHex from)
-{
-	const auto start = attacker.getPosition();
-	if(!from.isValid() || !start.isValid() || from == start)
-		return {};
-	if(!battle.battleGetOverwatchReactors(&attacker, start, from).empty())
-		return "Overwatch";
-	const auto obstacles = battle.battleGetAllObstacles();
-	if(std::ranges::none_of(obstacles, [](const auto & obstacle) { return obstacle->triggersEffects(); }))
-		return {};
-	auto passed = battle.getPath(start, from, &attacker).first;
-	passed.insert(from);
-	if(const auto tail = attacker.occupiedHex(from); tail.isValid())
-		passed.insert(tail);
-	for(const auto & hex : passed)
-		for(const auto & obstacle : battle.battleGetAllObstaclesOnPos(hex, false))
-			if(obstacle->triggersEffects())
-				return "an obstacle on the path";
-	return {};
-}
-
-/// Why the server might strike this melee attack differently from its plain blows; empty when nothing does.
-std::string engagementMeleeUnsupported(const CBattleInfoCallback & battle, const Unit & attacker,
-	const BattleAttackInfo & opening, const cache::PairFacts & facts)
-{
-	if(!facts.unsupported.empty())
-		return facts.unsupported;
-	return engagementMoveUnsupported(battle, attacker, opening.attackerPos);
-}
-
 /// Protect, as makeAttack resolves it for each melee blow in turn: a blow on a ward goes to its
 /// protector while the side's Order has interceptions left.
 class EngagementProtect
@@ -138,7 +106,7 @@ struct EngagementAnswers
 
 Engagement meleeEngagement(const CBattleInfoCallback & battle, const Unit & attacker, const Unit & defender, const Leg & leg)
 {
-	const PublicCreatureTriggers publicTriggers;
+	const AttackForecastScope forecastScope;
 	Engagement result{attacker.unitId(), defender.unitId(), leg, {}, {}};
 	EngagementProtect protect(battle);
 	// The unit the first blow strikes, and so the one that answers it.
@@ -147,9 +115,12 @@ Engagement meleeEngagement(const CBattleInfoCallback & battle, const Unit & atta
 		.travel = leg.distance, .voluntaryFlight = leg.voluntaryFlight};
 	const auto openingInfo = blowInfo(opening, attacker, answerer);
 	const auto facts = checks::pairFacts(battle, attacker, defender, false);
-	result.unsupported = engagementMeleeUnsupported(battle, attacker, openingInfo, facts);
+	result.unsupported = facts.unsupported;
 	if(result.supported() && &answerer != &defender)
 		result.unsupported = checks::pairFacts(battle, attacker, answerer, false).unsupported;
+	// The Overwatch shots and obstacles the attacker meets on its way come first.
+	if(result.supported())
+		result.unsupported = path::describe(battle, attacker, result);
 	result.afterHit = facts.afterHit;
 	result.afterHitRanged = false;
 	result.relentlessTarget = answerer.unitId();

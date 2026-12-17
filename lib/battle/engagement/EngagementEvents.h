@@ -16,7 +16,8 @@ enum class Kind : uint8_t
 {
 	LIFE_DRAIN, ///< heals and raises the attacker by a part of the damage its blow dealt
 	FIRE_SHIELD, ///< burns a melee attacker standing beside the struck bearer
-	DEATH_STARE ///< kills creatures of the attacker's target outright
+	DEATH_STARE, ///< kills creatures of the attacker's target outright
+	VAMPIRISM ///< heals the attacker, without raising, by a part of the damage its blow dealt
 };
 
 /// One reaction a unit holds: what runs, when (the lowest priority first), and the bonus that

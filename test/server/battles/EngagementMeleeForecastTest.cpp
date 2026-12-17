@@ -3,6 +3,11 @@
 
 #include "EngagementForecastFixture.h"
 
+#include "../../../lib/battle/NewHorizonsArmorer.h"
+#include "../../../lib/battle/NewHorizonsCombatSkills.h"
+#include "../../../lib/battle/NewHorizonsOffense.h"
+#include "../../../lib/battle/NewHorizonsParalyzingGaze.h"
+
 class EngagementMeleeForecastTest : public engagementTest::EngagementForecastFixture
 {
 };
@@ -87,6 +92,72 @@ TEST_F(EngagementMeleeForecastTest, EachSidesViewDescribesAndForecastsTheSameAtt
 		}
 		remove(attacker, defender);
 	}
+}
+
+TEST_F(EngagementMeleeForecastTest, EachSidesViewReadsBothHerosPerksAlike)
+{
+	namespace engagement = battle::engagement;
+	startGame();
+	// Perks of either hero that change what an attack deals or which blows it makes.
+	ASSERT_NO_FATAL_FAILURE(learn(attackerSideHero, newHorizonsOffense::SKILL,
+		{"new-horizons:offense.shockAssault", newHorizonsOffense::VENGEANCE, newHorizonsOffense::NO_QUARTER}));
+	ASSERT_NO_FATAL_FAILURE(learn(defenderSideHero, newHorizonsArmorer::SKILL_ID,
+		{newHorizonsCombatSkills::PAVISE_PERK_ID, "new-horizons:armorer.defiant", newHorizonsCombatSkills::BASTION_PERK_ID}));
+	ASSERT_NO_FATAL_FAILURE(train(defenderSideHero, "battlecraft", {"entrench", "preEmptiveStrike"}));
+	const int bulwark = SecondarySkill::decode("new-horizons:bulwarkOfTheMire");
+	ASSERT_GE(bulwark, 0);
+	defenderSideHero->setSecSkillLevel(SecondarySkill(bulwark), MasteryLevel::ADVANCED, ChangeValueMode::ABSOLUTE);
+	const int archery = SecondarySkill::decode(std::string(newHorizonsArchery::SKILL));
+	ASSERT_GE(archery, 0);
+	defenderSideHero->setSecSkillLevel(SecondarySkill(archery), MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
+	defenderSideHero->applyPerkSelection({std::string(newHorizonsArchery::SKILL), std::string(newHorizonsArchery::COUNTERFIRE)});
+	startBattle();
+	beginCombat();
+	const auto compare = [this](const CStack * attacker, const CStack * defender, auto && describe)
+	{
+		const auto full = describe(static_cast<const CBattleInfoCallback &>(*battle()));
+		ASSERT_TRUE(full.supported()) << full.unsupported;
+		const auto fullForecast = engagement::forecast(*battle(), full, *attacker, *defender);
+		for(const auto player : {PlayerColor(0), PlayerColor(1)})
+		{
+			SCOPED_TRACE(testing::Message() << "player " << player.getNum());
+			const CPlayerBattleCallback view(battle(), player);
+			const auto seen = describe(view);
+			EXPECT_EQ(seen.blows, full.blows);
+			EXPECT_EQ(seen.unsupported, full.unsupported);
+			EXPECT_EQ(seen.shares, full.shares);
+			EXPECT_EQ(seen.coupled, full.coupled);
+			const auto seenForecast = engagement::forecast(view, seen, *attacker, *defender);
+			for(const auto & [a, b] : {std::pair{seenForecast.dealt.damage, fullForecast.dealt.damage},
+				std::pair{seenForecast.taken.damage, fullForecast.taken.damage},
+				std::pair{seenForecast.dealt.kills, fullForecast.dealt.kills}})
+			{
+				EXPECT_EQ(a.min, b.min);
+				EXPECT_EQ(a.max, b.max);
+			}
+		}
+	};
+	// Melee into a defending stack: Battlecraft and Bulwark strike first, Bulwark reflects,
+	// No Quarter and Defiant decide the answer, and a gaze token waits on the target.
+	for(const bool gazed : {false, true})
+	{
+		SCOPED_TRACE(gazed ? "gaze token" : "no token");
+		for(const auto side : {BattleSide::ATTACKER, BattleSide::DEFENDER})
+			battle()->getSide(side).armorerDefiant = {};
+		auto [attacker, defender] = deploy(Striker::DOUBLE, Target::PLAIN, 40, 10);
+		spend(defender, [](battle::CUnitState & state) { state.defending = true; });
+		if(gazed)
+			defender->addNewBonus(std::make_shared<Bonus>(newHorizonsParalyzingGaze::marker()));
+		compare(attacker, defender, [&](const CBattleInfoCallback & view)
+		{
+			return engagement::meleeEngagement(view, *attacker, *defender, {attacker->getPosition()});
+		});
+		remove(attacker, defender);
+	}
+	// A volley the target's Counterfire answers.
+	auto [shooter, target] = deployVolley(Shooter::DOUBLE, Mark::SHOOTS_BACK, 20, 20);
+	compare(shooter, target, [&](const CBattleInfoCallback & view) { return engagement::rangedEngagement(view, *shooter, *target); });
+	remove(shooter, target);
 }
 
 TEST_F(EngagementMeleeForecastTest, EveryShippedCreatureAttackIsDescribed)
@@ -197,6 +268,54 @@ TEST_F(EngagementMeleeForecastTest, EveryShippedCreatureFightsAsTheServerResolve
 		}
 	}
 	EXPECT_GT(compared, 800);
+}
+
+TEST_F(EngagementMeleeForecastTest, ARegeneratingDefenderIsReadFromTheBlowsTheServerStruck)
+{
+	namespace engagement = battle::engagement;
+	startGame();
+	startBattle();
+	beginCombat();
+	// The struck stack may act next and heal before its health can be read: read what the
+	// server's blows took from it instead.
+	int compared = 0;
+	for(const auto & creature : LIBRARY->creh->objects)
+	{
+		if(!creature || creature->special || !creature->hasBonusOfType(BonusType::HP_REGENERATION))
+			continue;
+		for(const auto * name : {"core:swordsman", "core:crusader"})
+			for(int seedValue = 1; seedValue <= 4; ++seedValue)
+			{
+				SCOPED_TRACE(testing::Message() << creature->getJsonKey() << " struck by " << name << " seed " << seedValue);
+				auto * attacker = addStack(BattleSide::ATTACKER, creatureByName(name), BattleHex(5, 5), 10);
+				auto * defender = addStack(BattleSide::DEFENDER, creature->getId(), BattleHex(6, 5), 10);
+				ASSERT_TRUE(attacker && defender);
+				calm(attacker, defender);
+				const auto description = engagement::meleeEngagement(*battle(), *attacker, *defender, {attacker->getPosition()});
+				ASSERT_TRUE(description.supported()) << description.unsupported;
+				const CPlayerBattleCallback view(battle(), battle()->sideToPlayer(attacker->unitSide()));
+				const auto shown = engagement::forecast(view, description, *attacker, *defender);
+				const auto attackerHealth = attacker->getAvailableHealth();
+				gameHandler->randomizer->setSeed(seedValue);
+				server.attacks.clear();
+				ASSERT_TRUE(attack(attacker, defender->getPosition()));
+				int64_t dealt = 0;
+				int64_t killed = 0;
+				for(const auto & made : server.attacks)
+					for(const auto & hit : made.bsa)
+						if(made.stackAttacking == attacker->unitId() && hit.stackAttacked == defender->unitId())
+						{
+							dealt += hit.damageAmount;
+							killed += hit.killedAmount;
+						}
+				expectWithin(dealt, shown.dealt.damage, "damage dealt");
+				expectWithin(killed, shown.dealt.kills, "kills");
+				expectWithin(attackerHealth - attacker->getAvailableHealth(), shown.taken.damage, "damage taken");
+				++compared;
+				remove(attacker, defender);
+			}
+	}
+	EXPECT_GE(compared, 24) << "trolls, wights and wraiths";
 }
 
 TEST_F(EngagementMeleeForecastTest, VolleyForecastContainsWhatTheServerDealsAcrossTheMatrix)

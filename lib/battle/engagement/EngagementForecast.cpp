@@ -4,7 +4,8 @@
 #include "EngagementAfterHit.h"
 
 #include "../CBattleInfoCallback.h"
-#include "../PublicCreatureTriggers.h"
+#include "../AttackForecastScope.h"
+#include "../NewHorizonsArchery.h"
 #include "../CUnitState.h"
 
 VCMI_LIB_NAMESPACE_BEGIN
@@ -101,7 +102,7 @@ struct EngagementSharedEnvelope
 Forecast forecast(const CBattleInfoCallback & battle, const Engagement & engagement, const Unit & attacker,
 	const Unit & defender)
 {
-	const PublicCreatureTriggers publicTriggers;
+	const AttackForecastScope forecastScope;
 	const auto low = walk(battle, engagement, attacker, defender, Roll::LOW, true, 0u);
 	const auto high = walk(battle, engagement, attacker, defender, Roll::HIGH, true, 0u);
 	Forecast result;
@@ -184,15 +185,18 @@ Forecast estimateMelee(const CBattleInfoCallback & battle, const BattleAttackInf
 	return result;
 }
 
-Forecast estimateVolley(const CBattleInfoCallback & battle, const Unit & shooter, const Unit & target)
+namespace
 {
-	const auto engagement = rangedEngagement(battle, shooter, target);
+/// The envelope of a described volley; otherwise `shot`'s estimate repeated for every shot.
+Forecast engagementVolleyForecast(const CBattleInfoCallback & battle, const Engagement & engagement, const Unit & shooter,
+	const Unit & target, const BattleAttackInfo & shot)
+{
 	if(engagement.supported())
 		if(auto shown = forecast(battle, engagement, shooter, target); shown.spanned)
 			return shown;
 	Forecast shown;
 	auto & result = shown.dealt;
-	result = battle.battleEstimateDamage(BattleAttackInfo(&shooter, &target, 0, true));
+	result = battle.battleEstimateDamage(shot);
 	const int shots = volleyShots(battle, shooter);
 	const int64_t health = target.getAvailableHealth();
 	result.damage = {std::min(health, result.damage.min * shots), std::min(health, result.damage.max * shots)};
@@ -203,8 +207,9 @@ Forecast estimateVolley(const CBattleInfoCallback & battle, const Unit & shooter
 		return static_cast<int64_t>(target.getCount() - state->getCount());
 	};
 	result.kills = {killed(result.damage.min), killed(result.damage.max)};
-	shown.shared = estimateShares(battle, BattleAttackInfo(&shooter, &target, 0, true), target.getPosition());
+	shown.shared = estimateShares(battle, shot, target.getPosition());
 	return shown;
+}
 }
 
 std::vector<SharedRange> estimateShares(const CBattleInfoCallback & battle, const BattleAttackInfo & hit, BattleHex aim)
@@ -226,6 +231,20 @@ std::vector<SharedRange> estimateShares(const CBattleInfoCallback & battle, cons
 		result.push_back({other->unitId(), true, range});
 	}
 	return result;
+}
+
+Forecast estimateVolley(const CBattleInfoCallback & battle, const Unit & shooter, const Unit & target)
+{
+	return engagementVolleyForecast(battle, rangedEngagement(battle, shooter, target), shooter, target,
+		BattleAttackInfo(&shooter, &target, 0, true));
+}
+
+Forecast estimateSkirmish(const CBattleInfoCallback & battle, const Unit & shooter, const Unit & target, const Leg & leg)
+{
+	BattleAttackInfo shot(&shooter, &target, leg.distance, true);
+	shot.attackerPos = leg.from;
+	shot.archeryRangedDamageMultiplierPercent = newHorizonsArchery::SKIRMISHER_DAMAGE_PERCENT;
+	return engagementVolleyForecast(battle, skirmishEngagement(battle, shooter, target, leg), shooter, target, shot);
 }
 }
 

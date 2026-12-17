@@ -114,6 +114,7 @@ DIRECT_HEALTH = {
     "lib/battle/BattleRetaliationPreview.cpp": (1, "damage estimate on a detached state"),
     "lib/battle/engagement/EngagementAfterHit.cpp": (1, "a forecast lands an after-hit spell's damage on a detached state"),
     "lib/battle/engagement/EngagementForecast.cpp": (1, "kills of a summed volley estimate on a detached state"),
+    "lib/battle/ObstacleTriggerQueries.cpp": (1, "plays an obstacle's spell damage on a forecast's detached state"),
     "lib/battle/engagement/EngagementEvents.cpp": (2, "plays a forecast's Fire Shield and Death Stare on detached states"),
     "lib/battle/engagement/EngagementWalk.cpp": (1, "plays what Bulwark reflects in a forecast on a detached state"),
     "lib/battle/engagement/EngagementWalkShares.cpp": (2, "plays a forecast's further hits and Rain of Arrows on detached states"),

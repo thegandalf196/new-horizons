@@ -8,7 +8,7 @@
 #include "EngagementWalkParts.h"
 
 #include "../CBattleInfoCallback.h"
-#include "../PublicCreatureTriggers.h"
+#include "../AttackForecastScope.h"
 #include "../CUnitState.h"
 #include "../IBattleState.h"
 #include "../NewHorizonsArmorer.h"
@@ -17,6 +17,8 @@
 #include "../NewHorizonsFrozen.h"
 #include "../NewHorizonsOffense.h"
 #include "../NewHorizonsParalyzingGaze.h"
+#include "../ObstacleTriggerQueries.h"
+#include "../CObstacleInstance.h"
 #include "../UnitShieldState.h"
 #include "../../mapObjects/CGHeroInstance.h"
 
@@ -411,6 +413,46 @@ bool engagementPreempts(const CBattleInfoCallback & battle, EngagementParty & pa
 	return true;
 }
 
+/// The attacker's way to its attack hex, pause by pause as moveStack resolves it: the Overwatch
+/// shots, then the obstacles under the mover. False: the move ends there, and the attack with it.
+bool engagementPath(const CBattleInfoCallback & battle, const Engagement & engagement, EngagementParty & party, Roll roll,
+	bool chances, EngagementSpent & spent, Outcome & outcome)
+{
+	auto * mover = party.get(engagement.attacker);
+	for(int step = 0; mover && step < static_cast<int>(engagement.leg.path.size()); ++step)
+	{
+		for(int index = 0; index < static_cast<int>(engagement.blows.size()); ++index)
+		{
+			const auto & blow = engagement.blows[index];
+			auto * shooter = blow.role == BlowRole::OVERWATCH && blow.pathStep == step ? party.get(blow.actor) : nullptr;
+			if(!shooter || !engagementGateHolds(battle, blow, shooter->state(), mover->state(), 0, false, 0))
+				continue;
+			auto result = engagementStrike(battle, party, blow, index, *shooter, *mover, roll, chances, spent, outcome);
+			walkRecord(engagement, outcome, blow.victim, false, result.damage, result.kills);
+			outcome.blows.push_back(std::move(result));
+		}
+		bool stops = false;
+		for(const auto & hazard : engagement.leg.hazards)
+		{
+			const auto obstacle = hazard.step == step ? battle.battleGetObstacleByID(hazard.obstacle) : nullptr;
+			const auto * spell = dynamic_cast<const SpellCreatedObstacle *>(obstacle.get());
+			if(spell && mover->state().alive())
+			{
+				auto & state = mover->state();
+				const auto count = state.getCount();
+				const auto damage = obstacleTriggers::strike(battle, state, *spell);
+				walkRecord(engagement, outcome, state.unitId(), false, damage, count - state.getCount());
+			}
+			stops = stops || (hazard.step == step && hazard.stops);
+		}
+		if(stops || !mover->state().alive())
+			return false;
+	}
+	spent.previousDamage = 0;
+	spent.provokerFrozen = false;
+	return true;
+}
+
 cache::UnitFacts engagementFacts(const CBattleInfoCallback & battle, const Unit & unit)
 {
 	return cache::unit(battle, unit, [&battle, &unit]
@@ -427,7 +469,7 @@ namespace battle::engagement
 Outcome walk(const CBattleInfoCallback & battle, const Engagement & engagement, const Unit & attacker,
 	const Unit & defender, Roll roll, bool chances, std::optional<uint32_t> landing)
 {
-	const PublicCreatureTriggers publicTriggers;
+	const AttackForecastScope forecastScope;
 	using namespace walking;
 	const auto attackerFacts = engagementFacts(battle, attacker);
 	const auto defenderFacts = engagementFacts(battle, defender);
@@ -438,10 +480,14 @@ Outcome walk(const CBattleInfoCallback & battle, const Engagement & engagement, 
 	EngagementSpent spent;
 	spent.landing = landing;
 	spent.gaze = {attackerFacts.gaze, defenderFacts.gaze};
+	if(!engagementPath(battle, engagement, party, roll, chances, spent, outcome))
+		return outcome;
 	EngagementPreempts preempting; ///< the pre-emptive strikes waiting for the blow they answer
 	for(int index = 0; index < static_cast<int>(engagement.blows.size()); ++index)
 	{
 		auto blow = engagement.blows[index];
+		if(blow.role == BlowRole::OVERWATCH)
+			continue;
 		if(blow.role == BlowRole::PREEMPTIVE)
 		{
 			preempting.emplace_back(index, blow);

@@ -234,6 +234,7 @@ std::vector<Roll> rolls(const CBattleInfoCallback & battle, const Engagement & e
 	const bool attackersBlow = blow.actor == engagement.attacker;
 	const bool specialtyStrike = blow.preempt == Preempt::NONE;
 	const bool described = specialtyStrike && blow.ranged == engagement.afterHitRanged
+		&& (attackersBlow || blow.actor == engagement.defender)
 		&& victim.unitId() == (attackersBlow ? engagement.defender : engagement.attacker);
 	const auto spells = described ? engagement.afterHit[attackersBlow ? 0 : 1]
 		: afterHitSpells(battle, actor, victim, blow.ranged, specialtyStrike);
@@ -324,7 +325,8 @@ std::string tooMany(const CBattleInfoCallback & battle, const Engagement & engag
 	// Fearless Advance rolls once for each answer it may prevent.
 	int total = 0;
 	for(const auto & blow : engagement.blows)
-		total += perBlow[blow.actor == engagement.attacker ? 0 : 1] + (blow.fearless ? 1 : 0);
+		if(blow.role != BlowRole::OVERWATCH)
+			total += perBlow[blow.actor == engagement.attacker ? 0 : 1] + (blow.fearless ? 1 : 0);
 	return total > MAX_ROLLS ? TOO_MANY : "";
 }
 }

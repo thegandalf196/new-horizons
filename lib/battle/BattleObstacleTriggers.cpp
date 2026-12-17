@@ -5,6 +5,7 @@
 #include "CObstacleInstance.h"
 #include "Unit.h"
 #include "IBattleState.h"
+#include "ObstacleTriggerQueries.h"
 #include "../mapObjects/CGHeroInstance.h"
 #include "../spells/ObstacleCasterProxy.h"
 #include "../spells/NewHorizonsMagic.h"
@@ -53,24 +54,11 @@ bool CBattleInfoCallback::handleObstacleTriggersForUnitWithObstacles(ServerCallb
 
 		if(spellObstacle)
 		{
-			// Canonical NH Land Mine is a hidden, hostile-ground-only trap.  Do
-			// this gate before visibility/reveal/removal so allied or airborne
-			// units neither consume the mine nor leak its position.
-			const bool canonicalLandMine = newHorizonsMagic::rulesActive(getBattle()->getMagicRules())
-				&& newHorizonsMagic::isLandMine(SpellID(spellObstacle->ID));
+			// A Land Mine or Fire Wall this unit is exempt from is neither revealed nor consumed.
+			if(obstacleTriggers::exempt(*this, unit, *spellObstacle, airborneTransit))
+				continue;
 			const bool canonicalFireWall = newHorizonsMagic::rulesActive(getBattle()->getMagicRules())
 				&& newHorizonsMagic::isFireWall(SpellID(spellObstacle->ID));
-			const bool alreadyTriggeredThisActivation = canonicalFireWall
-				&& spellObstacle->lastTriggerUnit == static_cast<si32>(unit.unitId())
-				&& spellObstacle->lastTriggerActivation == getBattle()->getActivationSerial();
-			if(canonicalLandMine
-				&& (unit.hasBonusOfType(BonusType::FLYING)
-					|| battleGetOwner(&unit) == getBattle()->getSidePlayer(spellObstacle->casterSide)))
-				continue;
-			const bool flyingImmune = unit.hasBonusOfType(BonusType::FLYING)
-				&& (airborneTransit || !newHorizonsFireWall::groundedFlyersBurn(getBattle()->getMagicRules()));
-			if(canonicalFireWall && (flyingImmune || alreadyTriggeredThisActivation))
-				continue;
 
 			auto revealObstacles = [&](const SpellCreatedObstacle & spellObstacle) -> void
 			{
@@ -94,34 +82,18 @@ bool CBattleInfoCallback::handleObstacleTriggersForUnitWithObstacles(ServerCallb
 				changedObstacle.toInfo(bocp.change, operation);
 				server.apply(bocp);
 			};
-			const auto side = unit.unitSide();
-			auto shouldReveal = !spellObstacle->hidden || !battleIsObstacleVisibleForSide(*obstacle, side);
-			// A neutral obstacle (casterSide == NONE) belongs to no side and must impede units of both sides;
-			// treat it as hostile to whichever unit triggered it so its effect still applies (and to avoid an invalid side lookup)
-			const bool neutralObstacle = spellObstacle->casterSide != BattleSide::ATTACKER && spellObstacle->casterSide != BattleSide::DEFENDER;
-			const auto casterSide = neutralObstacle ? otherSide(side) : spellObstacle->casterSide;
-			const auto * hero = neutralObstacle ? nullptr : battleGetFightingHero(casterSide);
-			auto caster = spells::ObstacleCasterProxy(getBattle()->getSidePlayer(casterSide), hero, *spellObstacle);
-
+			const bool shouldReveal = obstacleTriggers::reveals(*this, unit, *spellObstacle);
 			if(obstacle->triggersEffects() && obstacle->getTrigger().hasValue())
-			{
-				const auto * sp = obstacle->getTrigger().toSpell();
-				auto cast = spells::BattleCast(this, &caster, spells::Mode::PASSIVE, sp);
-				if(canonicalFireWall)
-					cast.setForceNonSmartTargeting(true);
-				spells::detail::ProblemImpl ignored;
-				auto target = spells::Target(1, spells::Destination(&unit));
-				if(sp->battleMechanics(&cast)->canBeCastAt(target, ignored)) // Obstacles should not be revealed by immune creatures
+				obstacleTriggers::withCast(*this, unit, *spellObstacle, [&](spells::BattleCast & cast, const battle::Target & target)
 				{
-					if(shouldReveal) { //hidden obstacle triggers effects after revealed
-						revealObstacles(*spellObstacle);
-						if(nativeEnvironment)
-							cast.cast(nativeEnvironment, target);
-						else
-							cast.castEval(&server, target);
-					}
-				}
-			}
+					if(!shouldReveal) //hidden obstacle triggers effects after revealed
+						return;
+					revealObstacles(*spellObstacle);
+					if(nativeEnvironment)
+						cast.cast(nativeEnvironment, target);
+					else
+						cast.castEval(&server, target);
+				});
 			else if(shouldReveal)
 				revealObstacles(*spellObstacle);
 		}
@@ -129,7 +101,7 @@ bool CBattleInfoCallback::handleObstacleTriggersForUnitWithObstacles(ServerCallb
 		if(!unit.alive())
 			return false;
 
-		if(obstacle->stopsMovement() && !unit.hasBonusOfType(BonusType::FLYING))
+		if(obstacleTriggers::stops(*obstacle, unit))
 		{
 			if(spellObstacle) newHorizonsEarthsinger::trap(server, *this, *spellObstacle, unit);
 			movementStopped = true;

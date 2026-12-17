@@ -100,9 +100,6 @@ protected:
 	int unanswered = 0; ///< attacks the server resolved without an answer to the attacker, so far
 	int mostAttackerBlows = 0; ///< the most blows the attacker made on the defender in one attack, so far
 	int64_t sharedDealt = 0; ///< what the server dealt to the further units of `verify`, so far
-	/// The forecast is read from the all-knowing view: the row depends on an enemy hero's perk
-	/// the attacking player's view does not see.
-	bool seesEnemyHero = false;
 	/// Read after the server resolved an attack, before its stacks are removed.
 	std::function<void(const CStack *, const CStack *)> afterAttack;
 
@@ -151,6 +148,9 @@ protected:
 			pack.changedStacks.emplace_back(stack->unitId(), UnitChanges::EOperation::REMOVE);
 		gameHandler->sendAndApply(pack);
 	}
+
+	/// False: the battle AI does not price this kind of attack (a Skirmisher's move and volley).
+	bool aiPrices = true;
 
 	/// Further units a blow of the attack itself may strike, such as Protect's protector.
 	std::vector<uint32_t> alsoStruck;
@@ -333,11 +333,9 @@ protected:
 	{
 		namespace engagement = battle::engagement;
 		ASSERT_TRUE(description.supported()) << description.unsupported;
-		// The range the attacking player is shown: forecast from that player's own view, unless
-		// the row rests on an enemy hero's perk that view does not see.
+		// The range the attacking player is shown: forecast from that player's own view.
 		const CPlayerBattleCallback view(battle(), battle()->sideToPlayer(attacker->unitSide()));
-		const auto shown = engagement::forecast(seesEnemyHero ? static_cast<const CBattleInfoCallback &>(*battle()) : view,
-			description, *attacker, *defender);
+		const auto shown = engagement::forecast(view, description, *attacker, *defender);
 		std::vector<engagement::Roll> ends{engagement::Roll::LOW, engagement::Roll::HIGH};
 		if(description.coupled)
 			ends.insert(ends.end(), {engagement::Roll::BOTH_LOW, engagement::Roll::BOTH_HIGH});
@@ -373,8 +371,7 @@ protected:
 		const auto made = recorded(attacker, defender);
 		EXPECT_TRUE(std::ranges::find(corners, made) != corners.end())
 			<< "the server made blows the description does not list: " << show(made) << " against " << show(corners.front());
-		// The battle AI reads from its own view, which does not see what such a row rests on.
-		if(!seesEnemyHero)
+		if(aiPrices)
 		{
 			expectWithin(priced.damage.min, shown.dealt.damage, "AI damage dealt");
 			expectWithin(priced.counter.min, shown.taken.damage, "AI damage taken");

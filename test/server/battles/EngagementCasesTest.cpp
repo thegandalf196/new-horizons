@@ -540,12 +540,10 @@ TEST_F(EngagementCasesTest, DefiantAnswersThroughAParalyzingGaze)
 			battle()->getSide(side).armorerDefiant = {};
 		defender->addNewBonus(std::make_shared<Bonus>(newHorizonsParalyzingGaze::marker()));
 	};
-	// The attacker's view does not see the enemy hero's Defiant against a gaze token.
-	seesEnemyHero = true;
+	// The attacker's forecast reads the enemy hero's Defiant, which its view alone does not see.
 	unanswered = 0;
 	verifyRows(Striker::SINGLE, Target::PLAIN, gazed, {{10, 30}, {20, 20}});
 	verifyRows(Striker::DOUBLE, Target::PLAIN, gazed, {{10, 30}});
-	seesEnemyHero = false;
 	EXPECT_LT(unanswered, 60) << "Defiant kept some answers the token would take";
 }
 

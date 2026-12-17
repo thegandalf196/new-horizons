@@ -2282,11 +2282,16 @@ std::vector<uint32_t> CBattleInfoCallback::battleGetOverwatchReactors(const batt
 bool CBattleInfoCallback::battleCanShoot(const battle::Unit * attacker, const BattleHex & dest) const
 {
 	RETURN_IF_NOT_BATTLE(false);
+	return battleCanShootUnit(attacker, dest.isAvailable() ? battleGetUnitByPos(dest) : nullptr, dest);
+}
+
+bool CBattleInfoCallback::battleCanShootUnit(const battle::Unit * attacker, const battle::Unit * defender, const BattleHex & dest) const
+{
+	RETURN_IF_NOT_BATTLE(false);
 
 	if(!dest.isAvailable())
 		return false;
 
-	const battle::Unit * defender = battleGetUnitByPos(dest);
 	if(!attacker)
 		return false;
 

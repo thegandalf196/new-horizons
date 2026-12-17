@@ -31,7 +31,7 @@ TEST_F(NativeCombatEventDispatchTest, EveryShippedIdentityHasExactlyItsDeclaredE
 		{"combat/transmutation", {Event::AFTER_ATTACK}},
 		{"combat/lifeDrain", {Event::AFTER_ATTACK}, Forecast::CANONICAL_LIFE_DRAIN},
 		{"combat/soulSteal", {Event::AFTER_ATTACK}},
-		{"combat/vampirism", {Event::AFTER_ATTACK}},
+		{"combat/vampirism", {Event::AFTER_ATTACK}, Forecast::CANONICAL_VAMPIRISM},
 		{"combat/fireShield", {Event::AFTER_ATTACKED}, Forecast::CANONICAL_FIRE_SHIELD},
 		{"combat/frostMantle", {Event::AFTER_ATTACKED}},
 		{"combat/hexOfPain", {Event::AFTER_ATTACK}, Forecast::CANONICAL_HEX_OF_PAIN},
