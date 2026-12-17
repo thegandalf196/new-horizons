@@ -86,15 +86,7 @@ TEST(NewHorizonsSacredCommandPacketsTest, EnclosingAcceptedOrderPacketsRoundTrip
 	EXPECT_EQ(restoredUpdate.state->sacredCommandEfficiencyBonusPercent, 10);
 	EXPECT_EQ(restoredUpdate.states->front().sacredCommandEfficiencyBonusPercent, 10);
 
-	CMemorySerializer unsupportedStart;
-	unsupportedStart.oser.version = previousVersion;
-	EXPECT_THROW(unsupportedStart.oser & startAction, std::runtime_error);
-	EXPECT_TRUE(unsupportedStart.extractBuffer().empty());
 
-	CMemorySerializer unsupportedUpdate;
-	unsupportedUpdate.oser.version = previousVersion;
-	EXPECT_THROW(unsupportedUpdate.oser & update, std::runtime_error);
-	EXPECT_TRUE(unsupportedUpdate.extractBuffer().empty());
 }
 
 TEST(NewHorizonsSacredCommandPacketsTest, OnlyZeroAndTenAreValidSnapshots)

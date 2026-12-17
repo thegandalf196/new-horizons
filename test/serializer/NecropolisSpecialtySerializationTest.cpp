@@ -46,7 +46,7 @@ TEST(NecropolisSpecialtySerialization, NonzeroResidualRefusesOldWriterBeforePref
 	EXPECT_THROW(source.serialize(malformed.oser), std::runtime_error);
 	EXPECT_TRUE(malformed.extractBuffer().empty());
 }
-TEST(NecropolisSpecialtySerialization, EternalHealthAndOriginalFormRoundtripAndOldRefusal)
+TEST(NecropolisSpecialtySerialization, EternalHealthAndOriginalFormRoundtrip)
 {
 	for(const bool original : {false, true})
 	{
@@ -56,10 +56,6 @@ TEST(NecropolisSpecialtySerialization, EternalHealthAndOriginalFormRoundtripAndO
 		UnitChanges restored;
 		restored.serialize(current.iser);
 		EXPECT_EQ(restored.data, source.data);
-		CMemorySerializer historical;
-		historical.oser.version = ESerializationVersion::NEW_HORIZONS_MARCH_LEFT;
-		EXPECT_THROW(source.serialize(historical.oser), std::runtime_error);
-		EXPECT_TRUE(historical.extractBuffer().empty());
 	}
 }
 TEST(NecropolisSpecialtySerialization, InvalidMarkerRefusesBeforeUnitPrefix)
@@ -72,7 +68,7 @@ TEST(NecropolisSpecialtySerialization, InvalidMarkerRefusesBeforeUnitPrefix)
 		EXPECT_TRUE(malformed.extractBuffer().empty());
 	}
 }
-TEST(NecropolisSpecialtySerialization, ReceiptRoundtripAndOldRefusal)
+TEST(NecropolisSpecialtySerialization, ReceiptRoundtrip)
 {
 	RecordResidualLife source;
 	source.battleID = BattleID(4);
@@ -85,10 +81,6 @@ TEST(NecropolisSpecialtySerialization, ReceiptRoundtripAndOldRefusal)
 	EXPECT_EQ(restored.battleID, source.battleID);
 	EXPECT_EQ(restored.side, source.side);
 	EXPECT_EQ(restored.damage, source.damage);
-	CMemorySerializer old;
-	old.oser.version = ESerializationVersion::NEW_HORIZONS_MARCH_LEFT;
-	EXPECT_THROW(source.serialize(old.oser), std::runtime_error);
-	EXPECT_TRUE(old.extractBuffer().empty());
 }
 
 TEST(NecropolisSpecialtySerialization, NewStartingBookRefusesOldFormatEvenWithoutOptionalSpecialties)

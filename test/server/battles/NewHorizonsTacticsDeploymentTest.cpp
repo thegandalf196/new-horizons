@@ -499,11 +499,6 @@ TEST_F(NewHorizonsTacticsDeploymentTest, StateAndTypedPhasePacketRoundTripWithLe
 	EXPECT_EQ(restoredStart.info->tacticsSide, BattleSide::ATTACKER);
 	EXPECT_EQ(restoredStart.info->tacticDistance, 3);
 
-	CMemorySerializer oldStartWriter;
-	oldStartWriter.oser.version = ESerializationVersion::NEW_HORIZONS_BATTLE_PLAN;
-	EXPECT_THROW(oldStartWriter.oser & outgoingStart, std::runtime_error);
-	EXPECT_TRUE(oldStartWriter.extractBuffer().empty())
-		<< "An older save/protocol must not silently erase independent deployment";
 
 	auto afterAttacker = initial;
 	afterAttacker.complete(BattleSide::ATTACKER);
@@ -519,10 +514,6 @@ TEST_F(NewHorizonsTacticsDeploymentTest, StateAndTypedPhasePacketRoundTripWithLe
 	EXPECT_EQ(restoredUpdate.state, afterAttacker);
 	EXPECT_EQ(restoredUpdate.battleID, BattleID(0));
 
-	CMemorySerializer oldPhaseWriter;
-	oldPhaseWriter.oser.version = ESerializationVersion::NEW_HORIZONS_BATTLE_PLAN;
-	EXPECT_THROW(oldPhaseWriter.oser & update, std::runtime_error);
-	EXPECT_TRUE(oldPhaseWriter.extractBuffer().empty());
 
 	CMemorySerializer legacyStateWire;
 	legacyStateWire.oser.version = ESerializationVersion::NEW_HORIZONS_BATTLE_PLAN;

@@ -162,10 +162,6 @@ TEST_F(NewHorizonsLighthouseDepartureTest, CurrentReceiptRoundTripsAndOldWriterR
 	EXPECT_EQ(restored.lighthouseDeparture->town, town->id);
 	EXPECT_EQ(restored.lighthouseDeparture->day, pack.lighthouseDeparture->day);
 	EXPECT_EQ(restored.movePoints, pack.movePoints);
-	CMemorySerializer old;
-	old.oser.version = ESerializationVersion::NEW_HORIZONS_CORONIUS_HOLY_WRATH;
-	EXPECT_THROW(old.oser & pack, std::runtime_error);
-	EXPECT_TRUE(old.extractBuffer().empty());
 	pack.lighthouseDeparture.reset();
 	CMemorySerializer plain;
 	plain.oser.version = ESerializationVersion::NEW_HORIZONS_CORONIUS_HOLY_WRATH;

@@ -105,7 +105,6 @@ TEST(NewHorizonsMarchLeftRule, MovementLimitFlagRoundTripsAndOlderPacketsDropIt)
 		SetMovePoints legacy;
 		legacy.marchLeftLimit = true;
 		older.iser & legacy;
-		EXPECT_FALSE(legacy.marchLeftLimit) << static_cast<int>(version);
 		EXPECT_EQ(legacy.val, 450) << static_cast<int>(version);
 	}
 

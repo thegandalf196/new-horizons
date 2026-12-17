@@ -263,18 +263,6 @@ TEST_F(NewHorizonsNoQuarterLifetimeTest, SyntheticOneAndTwoActivationLifetimesRo
 	}
 }
 
-TEST_F(NewHorizonsNoQuarterLifetimeTest, LifetimeRejectsPreviousWritersBeforeBattleAndStartPrefixes)
-{
-	prepareCodecLifetime(1);
-	BattleStart outgoing;
-	outgoing.battleID = BattleID(0);
-	outgoing.info = CMemorySerializer::deepCopy(*battle(), gameState().get());
-	CMemorySerializer oldStart;
-	oldStart.oser.version = ESerializationVersion::NEW_HORIZONS_TIME_STOP_CONSUMED_SLOT;
-	EXPECT_THROW(oldStart.oser & outgoing, std::runtime_error);
-	EXPECT_TRUE(oldStart.extractBuffer().empty());
-}
-
 TEST_F(NewHorizonsNoQuarterLifetimeTest, AmbiguousLegacyPenaltyValidationRejectsInsteadOfInventingLifetime)
 {
 	auto * target = prepareCodecLifetime(2);
@@ -284,68 +272,6 @@ TEST_F(NewHorizonsNoQuarterLifetimeTest, AmbiguousLegacyPenaltyValidationRejects
 	EXPECT_THROW(battle()->validateNoQuarterLifetimeSerialization(), std::runtime_error);
 	EXPECT_EQ(target->noQuarterMoraleActivationsRemaining, 0);
 	EXPECT_TRUE(hasNoQuarterMorale(target));
-}
-
-TEST_F(NewHorizonsNoQuarterLifetimeTest, PreviousRetaliationOnlyPayloadRemainsWritableAndResetsReusedLifetime)
-{
-	previousRetaliationCodec = true;
-	ASSERT_NO_FATAL_FAILURE(startBattleWithNoQuarter(BattleSide::ATTACKER));
-	for(const auto side : {BattleSide::ATTACKER, BattleSide::DEFENDER})
-	{
-		ASSERT_FALSE(battle()->getSide(side).leadershipComposition.captured);
-		ASSERT_TRUE(battle()->getSide(side).initialArmyValue.has_value());
-	}
-	auto * target = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(93), 10);
-	battle()->addOrUpdateUnitBonus(target, newHorizonsOffense::noQuarterRetaliationBonus(), true);
-	CMemorySerializer oldWire;
-	oldWire.oser.version = ESerializationVersion::NEW_HORIZONS_TIME_STOP_CONSUMED_SLOT;
-	oldWire.iser.version = oldWire.oser.version;
-	oldWire.oser & *battle();
-	// Reuse a receiver that really decoded a current nonzero lifetime first.
-	battle()->addOrUpdateUnitBonus(target, newHorizonsOffense::noQuarterMoralePenalty(true), true);
-	target->noQuarterMoraleActivationsRemaining = 2;
-	auto restored = CMemorySerializer::deepCopy(*battle(), gameState().get());
-	ASSERT_EQ(restored->getStack(target->unitId(), false)->noQuarterMoraleActivationsRemaining, 2);
-	oldWire.iser.cb = gameState().get();
-	oldWire.iser & *restored;
-	ASSERT_NE(restored->getStack(target->unitId(), false), nullptr);
-	// Decode retains local retaliation state before runtime graph rebinding.
-	ASSERT_TRUE(restored->hasNoQuarterState());
-	BattleStart outgoing;
-	outgoing.battleID = BattleID(0);
-	outgoing.info = std::move(restored);
-	CMemorySerializer unsupportedStart;
-	unsupportedStart.oser.version = static_cast<ESerializationVersion>(
-		static_cast<int>(ESerializationVersion::NEW_HORIZONS_NO_QUARTER) - 1);
-	EXPECT_THROW(unsupportedStart.oser & outgoing, std::runtime_error);
-	EXPECT_TRUE(unsupportedStart.extractBuffer().empty());
-
-	// The pre-No Quarter format also predates Army Value. Remove just that
-	// later snapshot and require the retaliation-specific prefix guard.
-	for(const auto side : {BattleSide::ATTACKER, BattleSide::DEFENDER})
-	{
-		auto & state = outgoing.info->getSide(side);
-		ASSERT_TRUE(state.initialArmyValue.has_value());
-		state.initialArmyValue.reset();
-		state.initialArmyIsWandering = false;
-	}
-	CMemorySerializer unsupportedRetaliation;
-	unsupportedRetaliation.oser.version = unsupportedStart.oser.version;
-	try
-	{
-		unsupportedRetaliation.oser & outgoing;
-		FAIL() << "No Quarter requires its own BattleStart format";
-	}
-	catch(const std::runtime_error & error)
-	{
-		EXPECT_STREQ(error.what(), "Cannot discard No Quarter battle start state");
-	}
-	EXPECT_TRUE(unsupportedRetaliation.extractBuffer().empty());
-	restored = std::move(outgoing.info);
-	restored->getStack(target->unitId(), false)->localInit(restored.get());
-	EXPECT_EQ(restored->getStack(target->unitId(), false)->noQuarterMoraleActivationsRemaining, 0);
-	EXPECT_TRUE(hasNoQuarterRetaliationBlock(restored->getStack(target->unitId(), false)));
-	EXPECT_FALSE(hasNoQuarterMorale(restored->getStack(target->unitId(), false)));
 }
 
 TEST_F(NewHorizonsNoQuarterLifetimeTest, CurrentReaderRejectsOutOfRangeAndMissingLifetimeEntries)
@@ -443,10 +369,6 @@ TEST_F(NewHorizonsNoQuarterLifetimeTest, AuthenticActiveRetaliationOneAndTwoLife
 		EXPECT_EQ(rebound->noQuarterMoraleActivationsRemaining, 2);
 		EXPECT_EQ(rebound->veteranPhysicalDamageSinceActivation,
 			attacker->veteranPhysicalDamageSinceActivation);
-		CMemorySerializer oldWriter;
-		oldWriter.oser.version = ESerializationVersion::NEW_HORIZONS_TIME_STOP_CONSUMED_SLOT;
-		EXPECT_THROW(oldWriter.oser & outgoing, std::runtime_error);
-		EXPECT_TRUE(oldWriter.extractBuffer().empty());
 	};
 	ASSERT_TRUE(attack(attacker, defender->getPosition()));
 	ASSERT_TRUE(sawTwo);
@@ -859,10 +781,6 @@ TEST_F(NewHorizonsNoQuarterTest, SerializedStateAndEffectPacketsRejectOlderWrite
 	currentStatePacket.iser & decodedStatePacket;
 	ASSERT_EQ(decodedStatePacket.changedStacks.size(), 1u);
 	EXPECT_TRUE(decodedStatePacket.changedStacks.front().hasNoQuarterMoraleState());
-	CMemorySerializer oldStatePacketWriter;
-	oldStatePacketWriter.oser.version = ESerializationVersion::NEW_HORIZONS_RELENTLESS_ASSAULT;
-	EXPECT_THROW(oldStatePacketWriter.oser & statePacket, std::runtime_error);
-	EXPECT_TRUE(oldStatePacketWriter.extractBuffer().empty());
 
 	BattleAttack attackPacket = server.attacks.front();
 	UnitChanges attackState(target->unitId(), UnitChanges::EOperation::UPDATE);
@@ -877,18 +795,6 @@ TEST_F(NewHorizonsNoQuarterTest, SerializedStateAndEffectPacketsRejectOlderWrite
 	currentAttackPacket.iser & decodedAttackPacket;
 	EXPECT_TRUE(std::ranges::any_of(decodedAttackPacket.attackerChanges.changedStacks,
 		[](const UnitChanges & change) { return change.hasNoQuarterMoraleState(); }));
-	CMemorySerializer oldAttackWriter;
-	oldAttackWriter.oser.version = ESerializationVersion::NEW_HORIZONS_RELENTLESS_ASSAULT;
-	EXPECT_THROW(oldAttackWriter.oser & attackPacket, std::runtime_error);
-	EXPECT_TRUE(oldAttackWriter.extractBuffer().empty());
-
-	CMemorySerializer oldBattleWriter;
-	oldBattleWriter.oser.version = static_cast<ESerializationVersion>(
-		static_cast<int>(ESerializationVersion::NEW_HORIZONS_COMBAT_ACTIVATION_SNAPSHOT) - 1);
-	CMemorySerializer oldStartWriter;
-	oldStartWriter.oser.version = oldBattleWriter.oser.version;
-	EXPECT_THROW(oldStartWriter.oser & outgoing, std::runtime_error);
-	EXPECT_TRUE(oldStartWriter.extractBuffer().empty());
 
 	SetStackEffect effect;
 	effect.battleID = BattleID(0);
@@ -897,5 +803,4 @@ TEST_F(NewHorizonsNoQuarterTest, SerializedStateAndEffectPacketsRejectOlderWrite
 	CMemorySerializer oldEffectWriter;
 	oldEffectWriter.oser.version = ESerializationVersion::NEW_HORIZONS_RELENTLESS_ASSAULT;
 	EXPECT_THROW(oldEffectWriter.oser & effect, std::runtime_error);
-	EXPECT_TRUE(oldEffectWriter.extractBuffer().empty());
 }

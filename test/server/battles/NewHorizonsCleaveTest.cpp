@@ -198,10 +198,6 @@ TEST_F(NewHorizonsCleaveTest, BattleAndBattleStartRoundTripCleaveStateAndRejectO
 	ASSERT_NE(restoredPacketStack, nullptr);
 	EXPECT_TRUE(restoredPacketStack->cleaveUsedThisActivation);
 
-	CMemorySerializer oldPacketWriter;
-	oldPacketWriter.oser.version = ESerializationVersion::NEW_HORIZONS_PURSUIT;
-	EXPECT_THROW(oldPacketWriter.oser & outgoing, std::runtime_error);
-	EXPECT_TRUE(oldPacketWriter.extractBuffer().empty());
 }
 
 TEST_F(NewHorizonsCleaveTest, ContinuationPreservesUseAndNewActivationResetsIt)

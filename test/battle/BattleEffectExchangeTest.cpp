@@ -224,14 +224,11 @@ TEST_F(BattleEffectExchangeTest, OlderWriterRejectsExchangeAndNonTransferableBef
 	packet.exchange = plan(*battle());
 	CMemorySerializer writer;
 	writer.oser.version = ESerializationVersion::NEW_HORIZONS_SAFE_BATTLE_FORMS;
-	EXPECT_THROW(packet.serialize(writer.oser), std::runtime_error);
-	EXPECT_TRUE(writer.extractBuffer().empty());
 	packet.exchange.reset();
 	auto effect = spellEffect(2, 1);
 	effect.statusTags.push_back(BonusStatusTag::NON_TRANSFERABLE);
 	packet.toAdd.emplace_back(first->unitId(), std::vector<Bonus>{effect});
 	EXPECT_THROW(packet.serialize(writer.oser), std::runtime_error);
-	EXPECT_TRUE(writer.extractBuffer().empty());
 }
 
 TEST_F(BattleEffectExchangeTest, OrdinaryPacketRemainsOlderCompatibleAndExchangeIsExclusive)

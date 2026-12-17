@@ -82,10 +82,6 @@ TEST(ActivationInputReadyProtocolTest, ReadinessRefusesOlderWriterBeforePayload)
 	sent.stack = 7;
 	sent.reason = BattleUnitTurnReason::ACTIVATION_READY;
 	sent.readyActivationSerial = 12;
-	CMemorySerializer old;
-	old.oser.version = ESerializationVersion::NEW_HORIZONS_CONFLUX_SPECIALTIES;
-	EXPECT_THROW(old.oser & sent, std::runtime_error);
-	EXPECT_TRUE(old.extractBuffer().empty());
 	const auto payload = ReplayPackSerializer::write(sent);
 	EXPECT_EQ(payload.version, ESerializationVersion::CURRENT);
 	auto loaded = ReplayPackSerializer::read(payload, nullptr);
@@ -199,8 +195,6 @@ TEST_F(ActivationInputReadyTest, PendingSnapshotKeepsExactlyOneInputCompletion)
 	EXPECT_NO_THROW(restored->completeActivationInput(completed.stack, completed.readyActivationSerial));
 	EXPECT_EQ(restored->getActivationSerial(), completed.readyActivationSerial);
 	EXPECT_THROW(restored->completeActivationInput(completed.stack, completed.readyActivationSerial), std::runtime_error);
-	CMemorySerializer old;
-	old.oser.version = ESerializationVersion::NEW_HORIZONS_CONFLUX_SPECIALTIES;
 }
 
 TEST_F(ActivationInputReadyTest, DeadPreparationCannotReleaseInputOrBlockNextActor)

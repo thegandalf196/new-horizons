@@ -471,10 +471,6 @@ TEST_F(NewHorizonsMandateOfHeavenTest, FourCompletedPairsAlternateActionsAndOnly
 	BattleStart startSnapshot;
 	startSnapshot.battleID = BattleID(0);
 	ASSERT_NO_THROW(startSnapshot.info = CMemorySerializer::deepCopy(*battle(), gameState().get()));
-	CMemorySerializer oldStartWriter;
-	oldStartWriter.oser.version = previousVersion;
-	EXPECT_THROW(oldStartWriter.oser & startSnapshot, std::runtime_error);
-	EXPECT_TRUE(oldStartWriter.extractBuffer().empty());
 
 	// A fifth ordinary Charge can still be issued, but the cap no longer offers its Spell continuation.
 	advanceRound();

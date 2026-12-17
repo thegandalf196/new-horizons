@@ -20,14 +20,6 @@ struct DLL_LINKAGE GovernorProjectChanged : CPackForClient
 
 	template<typename Handler> void serialize(Handler & h)
 	{
-		if(!h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNORS))
-			throw std::runtime_error("Project updates require the Governors save format");
-		if(h.saving && !h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNOR_PROJECT_TRACKS)
-			&& (before.requiresProjectTracksFormat() || after.requiresProjectTracksFormat()))
-			throw std::runtime_error("Project update requires the five-rank project format");
-		if(h.saving && !h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNOR_TERRAIN_PROTOTYPES)
-			&& (before.type == newHorizonsGovernors::ProjectType::FOUNDRY || after.type == newHorizonsGovernors::ProjectType::FOUNDRY))
-			throw std::runtime_error("Foundry project update requires the terrain project prototype save format");
 		if(h.saving)
 		{
 			newHorizonsGovernors::rejectUnsupportedProjectType(h, before.type);
@@ -58,12 +50,7 @@ struct DLL_LINKAGE CommissionGovernorProject : CPackForServer
 
 	template<typename Handler> void serialize(Handler & h)
 	{
-		if(!h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNORS))
-			throw std::runtime_error("Project commissions require the Governors save format");
-		if(h.saving && !h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNOR_PROJECT_TRACKS)
-			&& (type > newHorizonsGovernors::ProjectType::MINE_GUARDS || !targetTiles.empty() || focus != newHorizonsGovernors::ProjectFocus::NONE))
-			throw std::runtime_error("Project commission requires the five-rank project format");
-		const bool supportsFoundry = h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNOR_TERRAIN_PROTOTYPES);
+		const bool supportsFoundry = true;
 		if(h.saving && !supportsFoundry && type == newHorizonsGovernors::ProjectType::FOUNDRY)
 			throw std::runtime_error("Foundry project commission requires the terrain project prototype save format");
 		if(h.saving)
@@ -76,11 +63,8 @@ struct DLL_LINKAGE CommissionGovernorProject : CPackForServer
 			throw std::runtime_error("Foundry project commission requires the terrain project prototype save format");
 		h & target;
 		h & spell;
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNOR_PROJECT_TRACKS))
-		{
-			h & targetTiles;
-			h & focus;
-		}
+		h & targetTiles;
+		h & focus;
 	}
 };
 
@@ -97,8 +81,6 @@ struct DLL_LINKAGE GovernorAllowanceSpent : CPackForClient
 
 	template<typename Handler> void serialize(Handler & h)
 	{
-		if(!h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNOR_PROJECT_EXPANSION))
-			throw std::runtime_error("Governor weekly allowances require the project expansion save format");
 		h & town;
 		h & type;
 		h & week;

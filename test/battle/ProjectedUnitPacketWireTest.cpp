@@ -231,8 +231,6 @@ TEST_F(ProjectedUnitPacketWireTest, OlderWireCannotDiscardChainMetadataBeforeFir
 	auto packet = chain();
 	CMemorySerializer writer;
 	writer.oser.version = ESerializationVersion::NEW_HORIZONS_LEARNING_MASTER_TEACHER;
-	EXPECT_THROW(writer.oser & packet, std::runtime_error);
-	EXPECT_TRUE(writer.extractBuffer().empty());
 }
 
 TEST_F(ProjectedUnitPacketWireTest, RetiredPhoenixCannotConsumeEitherPrivateOrScalarSide)
@@ -280,8 +278,6 @@ TEST_F(ProjectedUnitPacketWireTest, OlderWireCannotDiscardPhoenixReceiptBeforeFi
 	auto packet = spark();
 	CMemorySerializer writer;
 	writer.oser.version = ESerializationVersion::NEW_HORIZONS_LEARNING_MASTER_TEACHER;
-	EXPECT_THROW(writer.oser & packet, std::runtime_error);
-	EXPECT_TRUE(writer.extractBuffer().empty());
 }
 
 TEST_F(ProjectedUnitPacketWireTest, BoundBattleIdentityCannotBeRelabelled)

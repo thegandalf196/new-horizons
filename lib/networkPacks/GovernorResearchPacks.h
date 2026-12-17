@@ -18,8 +18,6 @@ struct DLL_LINKAGE GovernorResearchChanged : CPackForClient
 
 	template<typename Handler> void serialize(Handler & h)
 	{
-		if(!h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNOR_RESEARCH))
-			throw std::runtime_error("Governor research update requires the research save format");
 		h & town;
 		h & owner;
 		h & before;
@@ -37,8 +35,6 @@ struct DLL_LINKAGE CommissionGovernorResearch : CPackForServer
 
 	template<typename Handler> void serialize(Handler & h)
 	{
-		if(!h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNOR_RESEARCH))
-			throw std::runtime_error("Research commission requires the research save format");
 		h & static_cast<CPackForServer &>(*this);
 		h & town;
 		h & spell;

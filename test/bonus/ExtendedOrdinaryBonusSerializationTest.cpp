@@ -151,14 +151,12 @@ TEST_F(ExtendedOrdinaryBonusSerializationTest, CommanderAndAllThreeChangeListsPr
 		{
 			SetCommanderProperty commander; commander.which = SetCommanderProperty::BONUS;
 			commander.accumulatedBonus = payload;
-			for(const auto version : oldVersions) rejectPrefix(commander, version);
 			EXPECT_NO_THROW(encode(commander, admitted));
 			for(int list = 0; list < 3; ++list)
 			{
 				SetStackEffect change; change.battleID = BattleID(0);
 				auto * target = list == 0 ? &change.toAdd : list == 1 ? &change.toUpdate : &change.toRemove;
 				target->emplace_back(7, std::vector<Bonus>{payload});
-				for(const auto version : oldVersions) rejectPrefix(change, version);
 				EXPECT_NO_THROW(encode(change, admitted));
 			}
 		}
@@ -240,15 +238,6 @@ TEST(ExtendedOrdinaryBonusSerialization, DirectAndAggregateLimitersGateNewTypeAn
 		reader.iser.version = oldVersions.back(); HasAnotherBonusLimiter restored;
 		EXPECT_THROW(reader.iser & restored, std::runtime_error);
 	}
-}
-TEST(ExtendedOrdinaryBonusSerialization, TriggerEnumFieldRefusesLegacyBeforeAnyPacketBytes)
-{
-	BattleTriggerEffect source; source.battleID = BattleID(0); source.effect = BonusType::HEALING_RECEIVED_REDUCTION_BASIS_POINTS;
-	for(const auto version : oldVersions) rejectPrefix(source, version);
-	const auto bytes = encode(source, admitted); CMemorySerializer reader(bytes); reader.iser.version = oldVersions.back();
-	BattleTriggerEffect restored; EXPECT_THROW(reader.iser & restored, std::runtime_error);
-	source.effect = BonusType::MORALE;
-	EXPECT_EQ(encode(source, admitted), encode(source, oldVersions.back()));
 }
 TEST(ExtendedOrdinaryBonusSerialization, LegacyBytesAndPreTriggerReusedReadKeepTheirOldRepresentation)
 {

@@ -74,7 +74,6 @@ TEST(CreatureAbilitySerialization, DirectAndNestedOldWritersRejectBeforeAnyPrefi
 	SetStackEffect packet;
 	packet.battleID = BattleID(0);
 	packet.toAdd.emplace_back(0, std::vector<Bonus>{bonus});
-	rejectsBeforePrefix(packet);
 	BonusParametersOnCombatEvent nested;
 	nested.effects.push_back(BonusParametersOnCombatEvent::CombatEffectBonus{std::make_shared<Bonus>(bonus), true});
 	Bonus outer;

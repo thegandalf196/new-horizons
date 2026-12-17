@@ -11,8 +11,6 @@ struct DLL_LINKAGE RecordResidualLife : CPackForClient
 	void visitTyped(ICPackVisitor &) override;
 	template<typename Handler> void serialize(Handler & h)
 	{
-		if(!h.hasFeature(Handler::Version::NEW_HORIZONS_NECROPOLIS_SPECIALTIES))
-			throw std::runtime_error("Residual Life requires the Necropolis specialty format");
 		h & battleID;
 		h & side;
 		h & damage;

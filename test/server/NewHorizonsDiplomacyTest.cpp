@@ -1304,32 +1304,6 @@ TEST_F(NewHorizonsDiplomacyTest, WeeklyPeacemakerAndTributeStateIsVersionedAndVa
 	EXPECT_EQ(packetCopy.tributeLastWeek, 4);
 	EXPECT_TRUE(packetCopy.hasValidState());
 
-	CMemorySerializer oldPacketWriter;
-	oldPacketWriter.oser.version = ESerializationVersion::NEW_HORIZONS_DIPLOMACY_ELIGIBILITY;
-	EXPECT_THROW(oldPacketWriter.oser & packet, std::runtime_error);
-	EXPECT_TRUE(oldPacketWriter.extractBuffer().empty())
-		<< "An older packet writer must reject weekly Diplomacy state before writing bytes";
-
-	SetNewHorizonsDiplomacyState legacyPacket;
-	legacyPacket.heroId = hero->id;
-	CMemorySerializer oldPacketSnapshot;
-	oldPacketSnapshot.oser.version = ESerializationVersion::NEW_HORIZONS_DIPLOMACY_ELIGIBILITY;
-	oldPacketSnapshot.iser.version = ESerializationVersion::NEW_HORIZONS_DIPLOMACY_ELIGIBILITY;
-	// The packet was introduced with the new format, so an old-version packet
-	// writer correctly refuses to emit one. Supply only its historical heroId
-	// prefix to exercise the old reader's defaulting branch without weakening
-	// that writer guard or implying this was a valid old network packet.
-	oldPacketSnapshot.oser & legacyPacket.heroId;
-	SetNewHorizonsDiplomacyState legacyPacketCopy;
-	legacyPacketCopy.peacemakerLastWeek = 8;
-	legacyPacketCopy.pacifiedCreatureId = neutralId;
-	legacyPacketCopy.tributeLastWeek = 9;
-	oldPacketSnapshot.iser & legacyPacketCopy;
-	EXPECT_EQ(legacyPacketCopy.heroId, hero->id);
-	EXPECT_EQ(legacyPacketCopy.peacemakerLastWeek, -1);
-	EXPECT_EQ(legacyPacketCopy.pacifiedCreatureId, ObjectInstanceID::NONE);
-	EXPECT_EQ(legacyPacketCopy.tributeLastWeek, -1)
-		<< "An older packet snapshot must default all appended state fields";
 
 	EXPECT_THROW(hero->setNewHorizonsDiplomacyState(-2, neutralId, 4), std::runtime_error);
 	EXPECT_THROW(hero->setNewHorizonsDiplomacyState(-1, ObjectInstanceID(-2), 4), std::runtime_error);
@@ -1419,30 +1393,6 @@ TEST_F(NewHorizonsDiplomacyTest, RecruitmentPactStateRoundTripsAndDefaultsInTheP
 	EXPECT_EQ(currentPacketCopy.pactExpiryDay, pactExpiryDay);
 	EXPECT_TRUE(currentPacketCopy.hasValidState());
 
-	CMemorySerializer oldWeeklyPacketWriter;
-	oldWeeklyPacketWriter.oser.version = ESerializationVersion::NEW_HORIZONS_DIPLOMACY_WEEKLY_STATE;
-	EXPECT_THROW(oldWeeklyPacketWriter.oser & currentPacket, std::runtime_error);
-	EXPECT_TRUE(oldWeeklyPacketWriter.extractBuffer().empty())
-		<< "A previous weekly packet writer must reject active Pact state before writing bytes";
-
-	SetNewHorizonsDiplomacyState oldWeeklyPacket;
-	oldWeeklyPacket.heroId = hero->id;
-	oldWeeklyPacket.peacemakerLastWeek = 4;
-	oldWeeklyPacket.pacifiedCreatureId = neutralId;
-	oldWeeklyPacket.tributeLastWeek = 4;
-	CMemorySerializer oldWeeklyPacketSnapshot;
-	oldWeeklyPacketSnapshot.oser.version = ESerializationVersion::NEW_HORIZONS_DIPLOMACY_WEEKLY_STATE;
-	oldWeeklyPacketSnapshot.iser.version = ESerializationVersion::NEW_HORIZONS_DIPLOMACY_WEEKLY_STATE;
-	oldWeeklyPacketSnapshot.oser & oldWeeklyPacket;
-	SetNewHorizonsDiplomacyState oldWeeklyPacketCopy;
-	oldWeeklyPacketCopy.pactExpiryDay = pactExpiryDay;
-	oldWeeklyPacketSnapshot.iser & oldWeeklyPacketCopy;
-	EXPECT_EQ(oldWeeklyPacketCopy.heroId, hero->id);
-	EXPECT_EQ(oldWeeklyPacketCopy.peacemakerLastWeek, 4);
-	EXPECT_EQ(oldWeeklyPacketCopy.pacifiedCreatureId, neutralId);
-	EXPECT_EQ(oldWeeklyPacketCopy.tributeLastWeek, 4);
-	EXPECT_EQ(oldWeeklyPacketCopy.pactExpiryDay, -1)
-		<< "A previous weekly packet snapshot retains the weekly trio and defaults Pact";
 
 	EXPECT_THROW(hero->setNewHorizonsDiplomacyState(-1, ObjectInstanceID::NONE, -1, -2), std::runtime_error);
 	SetNewHorizonsDiplomacyState invalidPactPacket;

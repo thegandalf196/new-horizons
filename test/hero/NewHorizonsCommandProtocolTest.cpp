@@ -6,29 +6,6 @@
 #include "../../lib/networkPacks/PacksForServer.h"
 #include "../../lib/serializer/CMemorySerializer.h"
 
-namespace
-{
-template<typename Packet> void rejectsBeforePrefix(Packet & packet)
-{
-	CMemorySerializer memory;
-	memory.oser.version = ESerializationVersion::NEW_HORIZONS_NATIVE_RULES_REDESIGN;
-	EXPECT_THROW(packet.serialize(memory.oser), std::runtime_error);
-	EXPECT_TRUE(memory.extractBuffer().empty());
-}
-}
-
-TEST(NewHorizonsCommandProtocol, AllDedicatedPacketsRejectThePreviousEpochBeforeTheirPrefix)
-{
-	HeroCommandProgression event;
-	HeroCommandEnhancementDialog dialog;
-	HeroCommandEnhancementChosen chosen;
-	HeroCommandEnhancementReply reply;
-	rejectsBeforePrefix(event);
-	rejectsBeforePrefix(dialog);
-	rejectsBeforePrefix(chosen);
-	rejectsBeforePrefix(reply);
-}
-
 TEST(NewHorizonsCommandProtocol, MissingCrossoverHistoryCannotBeDiscarded)
 {
 	using namespace newHorizonsHeroes;

@@ -203,20 +203,6 @@ TEST(NewHorizonsAstrologyWire, PreviewResultRoundTripsWithTheNewSaveFeature)
 	EXPECT_EQ(incoming.nextAstrologyWeek, outgoing.nextAstrologyWeek);
 }
 
-TEST(NewHorizonsAstrologyWire, OlderFormatsRejectAnAuthoredPreviewInsteadOfDiscardingIt)
-{
-	NewTurn outgoing;
-	outgoing.nextAstrologyWeek = {
-		EWeekType::PLAGUE,
-		CreatureID::NONE,
-		0
-	};
-
-	CMemorySerializer old;
-	old.oser.version = ESerializationVersion::NEW_HORIZONS_MYSTIC_POND_RESULTS;
-	EXPECT_THROW(old.oser & outgoing, std::runtime_error);
-}
-
 TEST(NewHorizonsAstrologyWire, ConstructionPreviewRoundTripsAndOlderFormatsRemainEmpty)
 {
 	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
@@ -241,10 +227,6 @@ TEST(NewHorizonsAstrologyWire, ConstructionPreviewRoundTripsAndOlderFormatsRemai
 
 	const auto previousFormat = ESerializationVersion::NEW_HORIZONS_REBIRTH_OUTPUT_ORIGINAL_HP;
 	NewStructures unsupported = outgoing;
-	CMemorySerializer oldWriter;
-	oldWriter.oser.version = previousFormat;
-	EXPECT_THROW(oldWriter.oser & unsupported, std::runtime_error);
-	EXPECT_TRUE(oldWriter.extractBuffer().empty());
 
 	NewStructures legacyOutgoing;
 	legacyOutgoing.tid = ObjectInstanceID(7);

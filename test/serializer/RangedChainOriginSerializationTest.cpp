@@ -36,15 +36,6 @@ TEST(RangedChainOriginSerialization, CurrentHopKeepsOriginalShooterAndDistinctOr
 	EXPECT_EQ(loaded.tile, BattleHex(10, 5));
 }
 
-TEST(RangedChainOriginSerialization, OldWriterRejectsHopBeforePrefix)
-{
-	auto source = rangedChainPacket(true);
-	CMemorySerializer wire;
-	wire.oser.version = ESerializationVersion::NEW_HORIZONS_MARCH_LEFT;
-	EXPECT_THROW(source.serialize(wire.oser), std::runtime_error);
-	EXPECT_TRUE(wire.extractBuffer().empty());
-}
-
 TEST(RangedChainOriginSerialization, OldOrdinaryShotLoadsWithNoOrigin)
 {
 	auto source = rangedChainPacket(false);

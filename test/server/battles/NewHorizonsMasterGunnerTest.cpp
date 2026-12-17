@@ -314,10 +314,6 @@ TEST_F(NewHorizonsMasterGunnerTest, LegalBasicPerkFiresTwoDifferentTargetShotsAt
 	EXPECT_EQ(restoredContinuation.battleID, continuation->battleID);
 	EXPECT_EQ(restoredContinuation.stack, ballista->unitId());
 	EXPECT_EQ(restoredContinuation.reason, BattleUnitTurnReason::RANGED_ATTACK_CONTINUATION);
-	CMemorySerializer rejectedContinuationDowngrade;
-	rejectedContinuationDowngrade.oser.version = ESerializationVersion::NEW_HORIZONS_PHYSICAL_AFFLICTIONS;
-	EXPECT_THROW(rejectedContinuationDowngrade.oser & *continuation, std::runtime_error);
-	EXPECT_TRUE(rejectedContinuationDowngrade.extractBuffer().empty());
 
 	const auto secondShotForecast = battle()->calculateDmgRange(BattleAttackInfo(ballista, secondTarget, 0, true)).damage;
 	const auto secondHealthBefore = secondTarget->getAvailableHealth();

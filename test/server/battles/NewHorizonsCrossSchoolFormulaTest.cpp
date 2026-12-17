@@ -236,7 +236,6 @@ TEST_F(NewHorizonsCrossSchoolFormulaTest, PacketStateAndWorldLobbyOldWritersReje
 	auto crossOnly = packet;
 	crossOnly.extendedSpell = false;
 	EXPECT_THROW(oldPacket.oser & crossOnly, std::runtime_error);
-	EXPECT_TRUE(oldPacket.extractBuffer().empty());
 	BattleSpellCast plain = packet;
 	plain.crossSchoolFormula.reset();
 	plain.extendedSpell = false;

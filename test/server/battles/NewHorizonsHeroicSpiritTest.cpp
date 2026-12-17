@@ -509,8 +509,4 @@ TEST_F(NewHorizonsHeroicSpiritTest, LegacyCreatureEventIsReadableButCannotProduc
 	const auto before = actor->save();
 	EXPECT_THROW(gameHandler->sendAndApply(decoded), std::runtime_error);
 	EXPECT_EQ(actor->save(), before);
-	CMemorySerializer oldWriter;
-	oldWriter.oser.version = ESerializationVersion::NEW_HORIZONS_OFFENSIVE_START_SPECIALTIES;
-	EXPECT_THROW(oldWriter.oser & grant, std::runtime_error);
-	EXPECT_TRUE(oldWriter.extractBuffer().empty());
 }

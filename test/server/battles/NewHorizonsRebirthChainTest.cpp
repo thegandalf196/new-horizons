@@ -105,10 +105,6 @@ TEST_F(NewHorizonsRebirthChainTest, ReservedReceiptCodecCannotAuthorizeAReplacem
 	const auto before = battle()->battleGetAllUnits(false).size();
 	EXPECT_THROW(gameHandler->sendAndApply(decoded), std::runtime_error);
 	EXPECT_EQ(battle()->battleGetAllUnits(false).size(), before);
-	CMemorySerializer old;
-	old.oser.version = ESerializationVersion::NEW_HORIZONS_LEARNING_MASTER_TEACHER;
-	EXPECT_THROW(old.oser & packet, std::runtime_error);
-	EXPECT_TRUE(old.extractBuffer().empty());
 	SideInBattle side(gameState().get());
 	side.rebirthChainUsed = true; // Reserved leaf codec only, never admitted battle state.
 	CMemorySerializer leaf;

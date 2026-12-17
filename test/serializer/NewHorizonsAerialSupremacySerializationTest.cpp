@@ -54,29 +54,6 @@ TEST(NewHorizonsAerialSupremacySerialization, DirectDescriptorRoundtripAndOldWri
 	EXPECT_EQ(loaded.target, receipt.target);
 	EXPECT_EQ(loaded.round, receipt.round);
 }
-TEST(NewHorizonsAerialSupremacySerialization, UnsupportedRoundStateRejectsDirectAndEnclosingPrefix)
-{
-	UnitChanges change;
-	change.id = 1;
-	change.data["state"]["aerialRetaliationRound"].Integer() = 1;
-	BattleUnitsChanged packet;
-	packet.battleID = BattleID(0);
-	packet.changedStacks.push_back(change);
-	for(const bool enclosing : {false, true})
-	{
-		CMemorySerializer old;
-		old.oser.version = ESerializationVersion::NEW_HORIZONS_PARALYZING_GAZE;
-		if(enclosing)
-		{
-			EXPECT_THROW(packet.serialize(old.oser), std::runtime_error);
-		}
-		else
-		{
-			EXPECT_THROW(change.serialize(old.oser), std::runtime_error);
-		}
-		EXPECT_TRUE(old.extractBuffer().empty());
-	}
-}
 TEST(NewHorizonsAerialSupremacySerialization, HistoricalAbsenceAndMalformedPolicyRemainDistinct)
 {
 	JsonNode historical;

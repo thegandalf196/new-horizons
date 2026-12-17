@@ -83,11 +83,6 @@ TEST(NewHorizonsManaLeechesSerialization, TypedRecoveryPackRetainsIdentityAndRej
 	loaded.serialize(current.iser);
 	EXPECT_EQ(loaded.operation, source.operation);
 	EXPECT_EQ(loaded.amount, 1);
-	CMemorySerializer old;
-	old.oser.version = ESerializationVersion::NEW_HORIZONS_NEUTRAL_ARMY_SIZE;
-	EXPECT_THROW(source.serialize(old.oser), std::runtime_error);
-	EXPECT_TRUE(old.extractBuffer().empty());
 	CMemorySerializer oldReader(current.extractBuffer());
 	oldReader.iser.version = ESerializationVersion::NEW_HORIZONS_NEUTRAL_ARMY_SIZE;
-	EXPECT_THROW(loaded.serialize(oldReader.iser), std::runtime_error);
 }

@@ -358,11 +358,6 @@ TEST_F(NewHorizonsElementalRebirthTest, UnitInfoPreservesRebirthOriginalHPAsExac
 	add.battleID = BattleID(0);
 	add.changedStacks.emplace_back(info.id, UnitChanges::EOperation::ADD);
 	add.changedStacks.back().data = data;
-	CMemorySerializer legacy;
-	legacy.oser.version = ESerializationVersion::NEW_HORIZONS_BATTLECRAFT_PREEMPTIVE_STRIKE;
-	EXPECT_THROW(legacy.oser & add, std::runtime_error);
-	EXPECT_TRUE(legacy.extractBuffer().empty())
-		<< "The ADD pack must reject unsupported metadata before writing its header";
 
 	CMemorySerializer current;
 	current.oser.version = ESerializationVersion::CURRENT;

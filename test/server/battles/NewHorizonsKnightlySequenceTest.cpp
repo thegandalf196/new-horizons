@@ -338,15 +338,9 @@ TEST_F(NewHorizonsKnightlySequenceTest, LightFirstKnightlyOrderComposesWithSacre
 	EXPECT_EQ(restored->getHeroOrderState(BattleSide::ATTACKER)->divineMandateEfficiencyBonusPercent(), 15)
 		<< "The current battle save retains both separately captured efficiency increments";
 
-	constexpr auto previousVersion = ESerializationVersion::NEW_HORIZONS_SACRED_COMMAND;
-
 	BattleStart startSnapshot;
 	startSnapshot.battleID = BattleID(0);
 	ASSERT_NO_THROW(startSnapshot.info = CMemorySerializer::deepCopy(*battle(), gameState().get()));
-	CMemorySerializer oldStartWriter;
-	oldStartWriter.oser.version = previousVersion;
-	EXPECT_THROW(oldStartWriter.oser & startSnapshot, std::runtime_error);
-	EXPECT_TRUE(oldStartWriter.extractBuffer().empty());
 
 	attackerSideHero->setSecSkillLevel(divineMandate(), MasteryLevel::NONE, ChangeValueMode::ABSOLUTE);
 	EXPECT_EQ(newHorizonsDivineMandate::knightlySequenceOrderBonusPercent(attackerSideHero), 0);

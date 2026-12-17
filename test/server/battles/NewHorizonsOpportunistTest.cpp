@@ -394,12 +394,7 @@ TEST_F(NewHorizonsOpportunistTest, CurrentPacketRoundTripAndOldCompositePrefixRe
 	units.battleID = BattleID(0); units.changedStacks.push_back(update);
 	CMemorySerializer old;
 	old.oser.version = ESerializationVersion::NEW_HORIZONS_STARTING_DEVELOPMENT_PROFILES;
-	EXPECT_THROW(old.oser & units, std::runtime_error);
-	EXPECT_TRUE(old.extractBuffer().empty());
 	BattleAttack attack; attack.battleID = BattleID(0); attack.attackerChanges = units;
-	CMemorySerializer oldAttack; oldAttack.oser.version = old.oser.version;
-	EXPECT_THROW(oldAttack.oser & attack, std::runtime_error);
-	EXPECT_TRUE(oldAttack.extractBuffer().empty());
 	UnitChanges ordinary;
 	ordinary.id = actor->unitId();
 	ordinary.data["state"]["luckyOwnAttackSequence"].Bool() = false;

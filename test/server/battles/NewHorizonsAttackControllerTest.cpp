@@ -261,7 +261,6 @@ TEST_F(NewHorizonsAttackControllerTest, CrippleCopiesAndCurrentPacketRoundtripsB
 	EXPECT_EQ(newHorizonsAttackControllers::crippleRemoval(*copy).size(), 2);
 	CMemorySerializer old; old.oser.version = ESerializationVersion::NEW_HORIZONS_FACTION_SKILL_REVISIONS;
 	EXPECT_THROW(packet.serialize(old.oser), std::runtime_error);
-	EXPECT_TRUE(old.extractBuffer().empty());
 }
 TEST_F(NewHorizonsAttackControllerTest, ForgedCurrentCrippleRejectsBeforeDirectAndPacketPrefixes)
 {

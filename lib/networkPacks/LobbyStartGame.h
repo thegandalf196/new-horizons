@@ -94,8 +94,8 @@ inline void LobbyStartGame::serialize(Handler &h)
 	h & initializedStartInfo;
 	h & initializedGameState;
 	if(!h.saving)
-		validateCanonicalSpellClausesSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_IMPLOSION),
-			h.hasFeature(Handler::Version::NEW_HORIZONS_SORCERY_REVISION));
+		validateCanonicalSpellClausesSerialization(true,
+			true);
 	if (!h.saving)
 		h.loadingGamestate = false;
 }
@@ -104,11 +104,11 @@ template <typename Handler>
 void LobbyStartGame::validateGovernorAndBonusWriteCompatibility(Handler & h) const
 {
 	if(h.saving)
-		validateGovernorJurisdictionSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNORS),
-			h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNOR_PROJECT_TRACKS),
-			h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNOR_TERRAIN_PROTOTYPES));
+		validateGovernorJurisdictionSerialization(true,
+			true,
+			true);
 	if(h.saving)
-		validateGovernorResearchSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNOR_RESEARCH));
+		validateGovernorResearchSerialization(true);
 	if(h.saving)
 		validateOwnedBonusSerialization(BonusSerializationContext::fromHandler(h));
 }
@@ -117,19 +117,19 @@ template <typename Handler>
 void LobbyStartGame::validateMatchOptionsWriteCompatibility(Handler & h) const
 {
 	if(h.saving)
-		validateNeutralLeadershipCalibrationSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_LEADERSHIP_NEUTRAL_CALIBRATION));
+		validateNeutralLeadershipCalibrationSerialization(true);
 }
 
 template <typename Handler>
 void LobbyStartGame::validateGameplayRulesWriteCompatibility(Handler & h) const
 {
 	if(h.saving)
-		validateCanonicalSpellClausesSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_IMPLOSION),
-			h.hasFeature(Handler::Version::NEW_HORIZONS_SORCERY_REVISION));
+		validateCanonicalSpellClausesSerialization(true,
+			true);
 	if(h.saving)
-		validateCombatScalarSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_FINAL_LUCK),
-			h.hasFeature(Handler::Version::NEW_HORIZONS_MORALE_EXTRA_DAMAGE));
-	if(h.saving) validatePlagueRulesSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_PLAGUEBEARER));
+		validateCombatScalarSerialization(true,
+			true);
+	if(h.saving) validatePlagueRulesSerialization(true);
 	if(h.saving)
 		validateProtectedAdventureMobilitySerialization();
 	if(h.saving)
@@ -140,70 +140,70 @@ template <typename Handler>
 void LobbyStartGame::validateSpecialtiesWriteCompatibility(Handler & h) const
 {
 	if(h.saving)
-		validateNewHorizonsFrailtySpecialtySerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_FRAILTY_SPECIALTIES));
+		validateNewHorizonsFrailtySpecialtySerialization(true);
 	if(h.saving)
-		validateNewHorizonsAenainFrailtySpecialtySerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_AENAIN_FRAILTY_SPECIALTY));
+		validateNewHorizonsAenainFrailtySpecialtySerialization(true);
 	if(h.saving)
-		validateNewHorizonsDefensiveStartSpecialtySerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_DEFENSIVE_START_SPECIALTIES));
+		validateNewHorizonsDefensiveStartSpecialtySerialization(true);
 	if(h.saving)
-		validateNewHorizonsOffensiveStartSpecialtySerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_OFFENSIVE_START_SPECIALTIES));
+		validateNewHorizonsOffensiveStartSpecialtySerialization(true);
 	if(h.saving)
-		validateNewHorizonsRemainingSpellSpecialtySerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_REMAINING_SPELL_SPECIALTIES));
+		validateNewHorizonsRemainingSpellSpecialtySerialization(true);
 	if(h.saving)
-		validateNewHorizonsLighthouseSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_LIGHTHOUSE_DEPARTURE));
+		validateNewHorizonsLighthouseSerialization(true);
 	if(h.saving)
-		validateNewHorizonsWeightedPerkSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_WEIGHTED_PERKS_AND_DRUID_SPECIALTIES),
-			h.hasFeature(Handler::Version::NEW_HORIZONS_R2_PERK_OFFERS),
-			h.hasFeature(Handler::Version::NEW_HORIZONS_STRICT_PERK_PROGRESSION),
-			h.hasFeature(Handler::Version::NEW_HORIZONS_OPTIONAL_QUICK_STUDY),
-			h.hasFeature(Handler::Version::NEW_HORIZONS_PASSIVE_FACTION_SKILLS));
+		validateNewHorizonsWeightedPerkSerialization(true,
+			true,
+			true,
+			true,
+			true);
 	if(h.saving)
-		validateNewHorizonsDruidSpecialtySerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_WEIGHTED_PERKS_AND_DRUID_SPECIALTIES));
+		validateNewHorizonsDruidSpecialtySerialization(true);
 	if(h.saving)
 		validateNewHorizonsSpecialtySerialization(
 			newHorizonsHeroes::SpecialtySerializationContext::fromHandler(h));
 	if(h.saving)
-		validateNewHorizonsBottomlessMindSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_BOTTOMLESS_MIND));
+		validateNewHorizonsBottomlessMindSerialization(true);
 	if(h.saving)
-		validateNewHorizonsMasterSpellwardSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_MASTER_SPELLWARD));
+		validateNewHorizonsMasterSpellwardSerialization(true);
 	if(h.saving)
-		validateNewHorizonsRemainingStartSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_REMAINING_START_REPLACEMENTS));
+		validateNewHorizonsRemainingStartSerialization(true);
 	if(h.saving)
 		validateOpportunistSerialization();
 	if(h.saving)
 		validateCrossSchoolFormulaSerialization();
 	if(h.saving)
-		validateNewHorizonsArtifactManaRegenerationSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_ARTIFACT_MANA_REGENERATION));
+		validateNewHorizonsArtifactManaRegenerationSerialization(true);
 	if(h.saving)
-		validateNewHorizonsGlyphsOfFearSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_GLYPHS_OF_FEAR_AURA));
+		validateNewHorizonsGlyphsOfFearSerialization(true);
 }
 
 template <typename Handler>
 void LobbyStartGame::validateHeroProgressionWriteCompatibility(Handler & h) const
 {
 	if(h.saving)
-		validateNewHorizonsStartingDevelopmentSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_STARTING_DEVELOPMENT_PROFILES));
+		validateNewHorizonsStartingDevelopmentSerialization(true);
 	if(h.saving)
-		validateNavigationStartSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_NAVIGATION_START_REPLACEMENTS));
+		validateNavigationStartSerialization(true);
 	if(h.saving)
 		validateNecromancyPolicySerialization();
 	if(h.saving)
 		validateDefaultCreatureLineSerialization();
 	if(h.saving)
-		validateNewHorizonsStartingBookSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_STARTING_BOOK_REPLACEMENTS));
+		validateNewHorizonsStartingBookSerialization(true);
 	if(h.saving)
-		validateNewHorizonsTravelDayEndSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_WATER_WALK_DAY_END),
-			h.hasFeature(Handler::Version::NEW_HORIZONS_FLY_DAY_END));
+		validateNewHorizonsTravelDayEndSerialization(true,
+			true);
 	if(h.saving)
-		validateNewHorizonsCoroniusHolyWrathSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_CORONIUS_HOLY_WRATH));
+		validateNewHorizonsCoroniusHolyWrathSerialization(true);
 	if(h.saving)
-		validateNewHorizonsThantReanimateSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_THANT_REANIMATE));
+		validateNewHorizonsThantReanimateSerialization(true);
 	if(h.saving)
-		validateNewHorizonsHasteSpecialtySerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_HASTE_SPECIALTIES));
+		validateNewHorizonsHasteSpecialtySerialization(true);
 	if(h.saving)
 		validateNewHorizonsMagnateSerialization();
 	if(h.saving)
-		validateNewHorizonsProspectorSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_PROSPECTOR));
+		validateNewHorizonsProspectorSerialization(true);
 	if(h.saving)
 		validateNewHorizonsScholarSerialization();
 	if(h.saving)

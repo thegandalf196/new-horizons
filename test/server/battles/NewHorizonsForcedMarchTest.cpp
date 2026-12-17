@@ -376,9 +376,4 @@ TEST_F(NewHorizonsForcedMarchTest, HeroAndTypedStatePreserveCurrentDataAndGuardO
 	EXPECT_EQ(oldHeroCopy->getNewHorizonsForcedMarchPenaltyDay(), -1);
 
 	attackerSideHero->setNewHorizonsForcedMarchState(17, 17);
-	CMemorySerializer oldPacketWriter;
-	oldPacketWriter.oser.version = previousVersion;
-	EXPECT_THROW(oldPacketWriter.oser & outgoing, std::runtime_error);
-	EXPECT_TRUE(oldPacketWriter.extractBuffer().empty())
-		<< "The typed packet must reject an older wire version before writing bytes";
 }

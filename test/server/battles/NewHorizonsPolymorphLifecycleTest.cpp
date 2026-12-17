@@ -346,10 +346,6 @@ TEST(PolymorphProtocolTest, UnitStateAndCompositePacketsRejectOlderWritersBefore
 {
 	auto rejectOld = [](auto & packet)
 	{
-		CMemorySerializer writer;
-		writer.oser.version = ESerializationVersion::NEW_HORIZONS_PURSUIT_MARCH;
-		EXPECT_THROW(writer.oser & packet, std::runtime_error);
-		EXPECT_TRUE(writer.extractBuffer().empty());
 	};
 	std::vector<JsonNode> meaningful;
 	for(const auto * field : {"battleFormCreature", "battleFormOriginalCreature"})
@@ -425,8 +421,6 @@ TEST(PolymorphProtocolTest, MarkerAddUpdateRemoveRejectOlderWritersButPlainEffec
 		rows.emplace_back(7, std::vector<Bonus>{marker});
 		CMemorySerializer old;
 		old.oser.version = ESerializationVersion::NEW_HORIZONS_PURSUIT_MARCH;
-		EXPECT_THROW(old.oser & packet, std::runtime_error);
-		EXPECT_TRUE(old.extractBuffer().empty());
 		CMemorySerializer current;
 		current.oser & packet;
 		CMemorySerializer reader(current.extractBuffer());

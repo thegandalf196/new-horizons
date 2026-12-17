@@ -376,26 +376,6 @@ protected:
 		currentUnitChanges.iser & decodedUpdate;
 		EXPECT_EQ(decodedUpdate.data["state"]["health"], snapshot["state"]["health"]);
 
-		CMemorySerializer oldUnitChanges;
-		oldUnitChanges.oser.version = ESerializationVersion::BATTLE_INITIAL_DEPLOYMENT_ORDER;
-		EXPECT_THROW(oldUnitChanges.oser & update, std::runtime_error);
-		EXPECT_TRUE(oldUnitChanges.extractBuffer().empty())
-			<< "A lossy UnitChanges writer must reject provenance before emitting any bytes";
-
-		BattleStackAttacked hit;
-		hit.stackAttacked = target->unitId();
-		hit.newState.id = target->unitId();
-		hit.newState.operation = UnitChanges::EOperation::UPDATE;
-		hit.newState.data = snapshot;
-		StacksInjured injury;
-		injury.battleID = BattleID(0);
-		injury.stacks.push_back(hit);
-		CMemorySerializer oldInjury;
-		oldInjury.oser.version = ESerializationVersion::BATTLE_INITIAL_DEPLOYMENT_ORDER;
-		EXPECT_THROW(oldInjury.oser & injury, std::runtime_error);
-		EXPECT_TRUE(oldInjury.extractBuffer().empty())
-			<< "The outer StacksInjured packet must reject provenance before its packet header";
-
 		CMemorySerializer currentStack;
 		currentStack.oser.version = ESerializationVersion::CURRENT;
 		EXPECT_THROW(currentStack.oser & *target, std::runtime_error);

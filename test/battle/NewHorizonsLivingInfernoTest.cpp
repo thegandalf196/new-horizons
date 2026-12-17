@@ -102,8 +102,6 @@ TEST(NewHorizonsLivingInferno, CurrentObstaclePacketRetainsFlagAndOldWriterRejec
 	wall.toInfo(packet.change);
 	CMemorySerializer old;
 	old.oser.version = ESerializationVersion::NEW_HORIZONS_RECRUITMENT_GROWTH;
-	EXPECT_THROW(packet.serialize(old.oser), std::runtime_error);
-	EXPECT_TRUE(old.extractBuffer().empty());
 	CMemorySerializer current;
 	packet.serialize(current.oser);
 	BattleObstaclesChanged restored;
@@ -120,6 +118,6 @@ TEST(NewHorizonsLivingInferno, MalformedPresentationPacketFlagRejects)
 	{
 		ObstacleChanges change;
 		change.data["obstacle"]["renderAtEachHex"] = flag;
-		EXPECT_THROW(change.validatePresentationSerialization(true), std::runtime_error);
+		EXPECT_THROW(change.validatePresentationSerialization(), std::runtime_error);
 	}
 }

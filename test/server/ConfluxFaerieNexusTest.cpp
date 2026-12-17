@@ -448,9 +448,6 @@ TEST_F(ConfluxFaerieNexusTest, NexusStateRoundTripsAndRefusesOlderFormats)
 	EXPECT_EQ(read.before, update.before);
 
 	const auto olderVersion = ESerializationVersion::NEW_HORIZONS_SECRET_TUNNEL;
-	CMemorySerializer rejectedUpdate;
-	rejectedUpdate.oser.version = olderVersion;
-	EXPECT_THROW(rejectedUpdate.oser & update, std::runtime_error);
 	CMemorySerializer rejectedTown;
 	rejectedTown.oser.version = olderVersion;
 	EXPECT_THROW(rejectedTown.oser & *town, std::runtime_error);

@@ -310,7 +310,4 @@ TEST_F(NewHorizonsManaConservationStateTest, SideAndCastAnnouncementRoundTripAnd
 	ASSERT_NO_THROW(packet.iser & decodedCast);
 	EXPECT_EQ(decodedCast.paidHeroManaCost, 7);
 
-	CMemorySerializer oldPacket;
-	oldPacket.oser.version = ESerializationVersion::NEW_HORIZONS_SPELL_POINTS;
-	EXPECT_THROW(oldPacket.oser & cast, std::runtime_error);
 }

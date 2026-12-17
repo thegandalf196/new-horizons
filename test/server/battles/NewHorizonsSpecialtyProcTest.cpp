@@ -242,9 +242,6 @@ TEST_F(StrongWyvernPoisonReceipt, UnsupportedOrForgedReceiptRejectsBeforeAnyPack
 	packet.battleID = BattleID(0); packet.side = BattleSide::ATTACKER;
 	packet.spellID = SpellID::POISON; packet.castByHero = false; packet.casterStack = 1; packet.activeCast = false;
 	packet.strongWyvernPoison = true;
-	CMemorySerializer old; old.oser.version = ESerializationVersion::NEW_HORIZONS_FACTION_SKILL_REVISIONS;
-	EXPECT_THROW(old.oser & packet, std::runtime_error);
-	EXPECT_TRUE(old.extractBuffer().empty());
 	packet.spellID = SpellID::MAGIC_ARROW;
 	CMemorySerializer forged;
 	EXPECT_THROW(forged.oser & packet, std::runtime_error);

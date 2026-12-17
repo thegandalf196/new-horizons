@@ -248,32 +248,3 @@ TEST(CaravanSerialization, HistoricalLoadClearsReusedRulesCounterAndJourneys)
 	}
 }
 
-namespace
-{
-template<typename Packet> void expectHistoricalPacketRefusal()
-{
-	for(const auto version : {ESerializationVersion::NEW_HORIZONS_CONSECRATED_ARMS,
-		ESerializationVersion::NEW_HORIZONS_BATTLE_STALEMATE})
-	{
-		SCOPED_TRACE(static_cast<int>(version));
-		Packet packet;
-		CMemorySerializer old;
-		old.oser.version = old.iser.version = version;
-		EXPECT_THROW(packet.serialize(old.oser), std::runtime_error);
-		EXPECT_TRUE(old.extractBuffer().empty());
-		EXPECT_THROW(packet.serialize(old.iser), std::runtime_error);
-		EXPECT_TRUE(old.extractBuffer().empty());
-	}
-}
-}
-
-TEST(CaravanSerialization, CommandsRefuseHistoricalReadersAndWritersBeforeFields)
-{
-	expectHistoricalPacketRefusal<CaravanCommand>();
-}
-
-TEST(CaravanSerialization, UpdatesRefuseHistoricalReadersAndWritersBeforeFields)
-{
-	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
-	expectHistoricalPacketRefusal<CaravanUpdate>();
-}

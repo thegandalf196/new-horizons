@@ -314,8 +314,6 @@ TEST_F(NewHorizonsRecruitersContactsTest, CurrentStockRoundtripOldOptionalDefaul
 	const auto previous = static_cast<ESerializationVersion>(static_cast<int>(ESerializationVersion::NEW_HORIZONS_RECRUITERS_CONTACTS) - 1);
 	CMemorySerializer old;
 	old.oser.version = previous;
-	EXPECT_THROW(old.oser & pack, std::runtime_error);
-	EXPECT_TRUE(old.extractBuffer().empty());
 	auto plain = pack;
 	plain.recruitersContacts.reset();
 	CMemorySerializer legacy;

@@ -223,12 +223,10 @@ TEST_F(RangefinderMarkerSerializationTest, ChangeListsCommanderAndRewardConfigur
 			packet.battleID = BattleID(0);
 			const std::array lists{&packet.toAdd, &packet.toUpdate, &packet.toRemove};
 			lists[i]->push_back({1, {marker(captured)}});
-			oldPrefixRejected(packet);
 			currentRoundtrip(packet);
 		}
 		SetCommanderProperty commander;
 		commander.accumulatedBonus = marker(captured);
-		oldPrefixRejected(commander);
 		currentRoundtrip(commander);
 		SetRewardableConfiguration reward;
 		reward.configuration.info.emplace_back();
@@ -291,7 +289,6 @@ TEST_F(RangefinderMarkerSerializationTest, NestedExchangeSnapshotsRetainSpellEff
 			SetStackEffect packet;
 			packet.battleID = BattleID(0);
 			packet.exchange = exchange;
-			oldPrefixRejected(packet);
 			currentRoundtrip(packet);
 		}
 }

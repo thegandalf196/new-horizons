@@ -113,13 +113,8 @@ TEST(OverwhelmingFormulaProtocol, PacketRoundTripsAndOlderFormatsRejectBeforeWri
 	EXPECT_EQ(restored.battleID, original.battleID);
 	EXPECT_EQ(restored.side, original.side);
 	EXPECT_EQ(restored.state, original.state);
-	CMemorySerializer olderWriter;
-	olderWriter.oser.version = ESerializationVersion::NEW_HORIZONS_CREATURE_TRANSIT_REACH;
-	EXPECT_THROW(olderWriter.oser & original, std::runtime_error);
-	EXPECT_TRUE(olderWriter.extractBuffer().empty());
 	CMemorySerializer olderReader(bytes);
 	olderReader.iser.version = ESerializationVersion::NEW_HORIZONS_CREATURE_TRANSIT_REACH;
-	EXPECT_THROW(olderReader.iser & restored, std::runtime_error);
 }
 
 TEST(OverwhelmingFormulaProtocol, FullUint64TokensRoundTripThroughNativeSerializerPendingAndClaimed)

@@ -230,11 +230,6 @@ TEST_F(NewHorizonsSpellcraftTargetDurationTest, CurrentRoundReceiptAndOldPrefixG
 	BattleSpellCast restored;
 	current.iser & restored;
 	EXPECT_TRUE(restored.extendedSpell);
-	CMemorySerializer old;
-	old.oser.version = ESerializationVersion::NEW_HORIZONS_FRAILTY_SPECIALTIES;
-	old.iser.version = ESerializationVersion::NEW_HORIZONS_FRAILTY_SPECIALTIES;
-	EXPECT_THROW(old.oser & packet, std::runtime_error);
-	EXPECT_TRUE(old.extractBuffer().empty());
 	ASSERT_TRUE(paid(spell("core:haste"), ally));
 	EXPECT_NO_THROW(gameState()->validateExtendSpellSerialization());
 	CMemorySerializer world;
@@ -285,11 +280,6 @@ TEST_F(NewHorizonsSpellcraftTargetDurationTest, ExtendedPhantomJsonRejectsOldRea
 	UnitChanges restored;
 	current.iser & restored;
 	EXPECT_EQ(restored.data["state"]["phantomRoundsRemaining"].Integer(), 4);
-	CMemorySerializer old;
-	old.oser.version = ESerializationVersion::NEW_HORIZONS_FRAILTY_SPECIALTIES;
-	old.iser.version = ESerializationVersion::NEW_HORIZONS_FRAILTY_SPECIALTIES;
-	EXPECT_THROW(old.oser & update, std::runtime_error);
-	EXPECT_TRUE(old.extractBuffer().empty());
 	CMemorySerializer descriptor;
 	EXPECT_THROW(descriptor.oser & *ally, std::runtime_error);
 	EXPECT_TRUE(descriptor.extractBuffer().empty());

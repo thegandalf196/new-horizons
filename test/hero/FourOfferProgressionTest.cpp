@@ -208,16 +208,6 @@ TEST(FourOfferProgression, CompleteSnapshotRoundTripsWithoutRedrawing)
 	EXPECT_TRUE(decoded.restoredOffer);
 }
 
-TEST(FourOfferProgression, NewPayloadRejectsOlderWriterBeforeAnyPrefix)
-{
-	HeroLevelUp original;
-	original.fourOffers.skills[0] = SecondarySkill(0);
-	CMemorySerializer memory;
-	memory.oser.version = ESerializationVersion::NEW_HORIZONS_LEADERSHIP_EFFICIENCY;
-	EXPECT_THROW(original.serialize(memory.oser), std::runtime_error);
-	EXPECT_TRUE(memory.extractBuffer().empty());
-}
-
 TEST(FourOfferProgression, ExternalExpertRankStillBeginsWithBasicPerks)
 {
 	VCMI_TEST_REQUIRE_ORIGINAL_DATA();

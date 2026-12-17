@@ -363,11 +363,9 @@ public:
 		return sides[BattleSide::ATTACKER].hasChainGateState()
 			|| sides[BattleSide::DEFENDER].hasChainGateState();
 	}
-	bool hasPursuitState() const;
 	void validateDreadCavalryStateSerialization() const;
 	void retireRelinquishedDreadCavalry(uint32_t nextActor, BattleUnitTurnReason reason);
 	void beginActivationActionState(CStack & stack, uint32_t unitId, BattleUnitTurnReason reason);
-	bool hasRangedFollowUpState() const;
 	bool hasBattleFormState() const;
 	bool hasVeteranDamageHistory() const;
 	void validateNoQuarterLifetimeSerialization() const;
@@ -375,27 +373,9 @@ public:
 	bool hasReserveMovementState() const;
 	bool hasCleaveState() const;
 	bool hasNoQuarterState() const;
-	bool hasRageThroughPainState() const;
 	bool hasConfusionState() const;
 	void validateConfusionStates() const;
 	bool hasCasualtyProvenanceState() const;
-	bool hasElementalRebirthBasisState() const;
-	bool hasRebirthOutputOriginalHPState() const;
-	bool hasRelentlessAssaultState() const
-	{
-		return sides[BattleSide::ATTACKER].relentlessAssault.hasState()
-			|| sides[BattleSide::DEFENDER].relentlessAssault.hasState();
-	}
-	bool hasSpellResponseState() const
-	{
-		return sides[BattleSide::ATTACKER].spellResponseState.hasState()
-			|| sides[BattleSide::DEFENDER].spellResponseState.hasState();
-	}
-	bool hasOverwhelmingFormulaState() const
-	{
-		return sides[BattleSide::ATTACKER].overwhelmingFormulaState.hasState()
-			|| sides[BattleSide::DEFENDER].overwhelmingFormulaState.hasState();
-	}
 	void validateOverwhelmingFormulaStates() const
 	{
 		for(const auto & side : sides)
@@ -414,8 +394,6 @@ public:
 		return sides.at(side).armorerLastStandUsed;
 	}
 	bool hasArmorerLastStandTransientUnitState() const;
-	bool hasArmorerLastStandState() const;
-	bool hasBattlecraftMasteryState() const;
 	bool hasBattlecraftMasteryMarkers() const;
 	void validateBattlecraftMasteryState() const;
 	void validateSpellResponseStates() const
@@ -994,21 +972,6 @@ public:
 	BattleSide getTacticsSide() const override;
 	const BattleDeploymentState & getDeploymentState() const override { return deploymentState; }
 	void setDeploymentState(const BattleDeploymentState & state) override;
-	bool hasIndependentDeploymentState() const { return deploymentState != BattleDeploymentState{}; }
-	bool hasInitialArmyValueState() const
-	{
-		return std::any_of(sides.begin(), sides.end(), [](const SideInBattle & side)
-		{
-			return side.initialArmyValue.has_value() || side.initialArmyIsWandering;
-		});
-	}
-	bool hasFirstRoundMoraleModifierState() const
-	{
-		return std::any_of(sides.begin(), sides.end(), [](const SideInBattle & side)
-		{
-			return side.firstRoundMoraleModifier != 0;
-		});
-	}
 	int32_t getRound() const override;
 	int32_t getActivationSerial() const override { return activationSerial; }
 	int32_t getPendingActivationInputSerial() const { return pendingActivationInputSerial; }

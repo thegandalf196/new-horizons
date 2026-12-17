@@ -355,55 +355,6 @@ TEST_F(UnitStateValueExchangeTest, PoisonTupleHasCoherent1155DescriptorAndOlderP
 	EXPECT_EQ(restored.physicalPoisonSpellOrigin(), BattleSide::NONE);
 }
 
-TEST_F(UnitStateValueExchangeTest, UnsupportedPassiveUnitReadersRejectBeforeGameplayApplication)
-{
-	const auto before = second.save();
-	for(const int receipt : {0, 1, 2})
-	{
-		UnitChanges incoming(2, UnitChanges::EOperation::UPDATE);
-		incoming.data = before;
-		if(receipt == 1) incoming.data["state"]["demonicGateOpened"].Bool() = true;
-		if(receipt == 0 || receipt == 2)
-		{
-			incoming.data["state"]["physicalPoisonBaseDamage"].Integer() = 10;
-			incoming.data["state"]["physicalPoisonActivationsRemaining"].Integer() = 2;
-			incoming.data["state"]["physicalPoisonSpellSide"].Integer() = receipt == 0 ? 0 : 1;
-		}
-		CMemorySerializer direct;
-		direct.oser.version = ESerializationVersion::NEW_HORIZONS_PASSIVE_FACTION_SKILLS;
-		direct.iser.version = static_cast<ESerializationVersion>(1154);
-		direct.oser & incoming;
-		bool directReadCompleted = false;
-		try
-		{
-			UnitChanges decoded;
-			direct.iser & decoded;
-			directReadCompleted = true;
-			second.load(decoded.data);
-		}
-		catch(const std::runtime_error &) {}
-		EXPECT_FALSE(directReadCompleted);
-		EXPECT_EQ(second.save(), before);
-		BattleUnitsChanged packet;
-		packet.battleID = BattleID(0);
-		packet.changedStacks.push_back(incoming);
-		CMemorySerializer outer;
-		outer.oser.version = ESerializationVersion::NEW_HORIZONS_PASSIVE_FACTION_SKILLS;
-		outer.iser.version = static_cast<ESerializationVersion>(1154);
-		outer.oser & packet;
-		bool outerReadCompleted = false;
-		try
-		{
-			BattleUnitsChanged decoded;
-			outer.iser & decoded;
-			outerReadCompleted = true;
-			for(const auto & change : decoded.changedStacks) second.load(change.data);
-		}
-		catch(const std::runtime_error &) {}
-		EXPECT_FALSE(outerReadCompleted);
-		EXPECT_EQ(second.save(), before);
-	}
-}
 TEST_F(UnitStateValueExchangeTest, HistoricalEmptyPassiveUnitReceiptRemainsReadable)
 {
 	UnitChanges incoming(2, UnitChanges::EOperation::UPDATE);
@@ -523,14 +474,6 @@ TEST_F(UnitStateValueExchangeTest, TentRiderUnitUpdatesPreserveCurrentStateAndRe
 	UnitChanges decoded;
 	current.iser & decoded;
 	EXPECT_EQ(decoded.data, source.data);
-	CMemorySerializer older;
-	older.oser.version = TENT_TONIC_EXCHANGE_PRE_FORMAT;
-	EXPECT_THROW(older.oser & source, std::runtime_error);
-	EXPECT_TRUE(older.extractBuffer().empty());
-	CMemorySerializer oldReader;
-	oldReader.oser & source;
-	oldReader.iser.version = TENT_TONIC_EXCHANGE_PRE_FORMAT;
-	EXPECT_THROW(oldReader.iser & decoded, std::runtime_error);
 }
 
 TEST_F(UnitStateValueExchangeTest, OlderUnitUpdatesWithRetiredRiderKeysLoadWithoutATonic)

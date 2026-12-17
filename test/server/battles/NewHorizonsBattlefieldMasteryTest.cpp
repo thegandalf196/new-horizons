@@ -216,10 +216,6 @@ TEST_F(NewHorizonsBattlefieldMasteryTest, FirstEligibleWaitIsOneShotPerSideAndRe
 	EXPECT_EQ(restoredAward.round, award.round);
 	EXPECT_EQ(restoredAward.action, award.action);
 
-	CMemorySerializer oldAwardWriter;
-	oldAwardWriter.oser.version = ESerializationVersion::NEW_HORIZONS_SPELL_RESPONSE;
-	EXPECT_THROW(oldAwardWriter.oser & award, std::runtime_error);
-	EXPECT_TRUE(oldAwardWriter.extractBuffer().empty());
 
 	ASSERT_TRUE(attack(first, enemy->getPosition()));
 	EXPECT_TRUE(first->battlecraftWaitBonusUsed);

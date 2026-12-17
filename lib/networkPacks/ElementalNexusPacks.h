@@ -16,8 +16,6 @@ struct DLL_LINKAGE SetElementalNexusMode : CPackForClient
 
 	template<typename Handler> void serialize(Handler & h)
 	{
-		if(!h.hasFeature(Handler::Version::NEW_HORIZONS_ELEMENTAL_NEXUS))
-			throw std::runtime_error("Elemental Nexus updates require the Elemental Nexus save format");
 		h & town;
 		h & owner;
 		h & before;
@@ -35,8 +33,6 @@ struct DLL_LINKAGE ChangeElementalNexusMode : CPackForServer
 
 	template<typename Handler> void serialize(Handler & h)
 	{
-		if(!h.hasFeature(Handler::Version::NEW_HORIZONS_ELEMENTAL_NEXUS))
-			throw std::runtime_error("Elemental Nexus requests require the Elemental Nexus save format");
 		h & static_cast<CPackForServer &>(*this);
 		h & town;
 		h & mode;

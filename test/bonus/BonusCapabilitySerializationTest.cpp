@@ -199,7 +199,6 @@ TEST(BonusCapabilitySerialization, AllFourExchangeSnapshotsProtectEveryEnvelope)
 			SetStackEffect packet;
 		packet.battleID = BattleID(0);
 			packet.exchange = value;
-			expectRejectedBeforePrefix(packet);
 		}
 }
 
@@ -222,17 +221,6 @@ TEST(BonusCapabilitySerialization, CurrentExchangePacketRoundtripRetainsMarker)
 	EXPECT_EQ(effects.back().val, bonus.val);
 }
 
-TEST(BonusCapabilitySerialization, OrdinaryPacketChangeListsAllRejectBeforeBattleId)
-{
-	for(size_t which = 0; which < 3; ++which)
-	{
-		SetStackEffect packet;
-		packet.battleID = BattleID(0);
-		const std::array lists{&packet.toAdd, &packet.toUpdate, &packet.toRemove};
-		lists[which]->push_back({1, {ordinary(), marker()}});
-		expectRejectedBeforePrefix(packet);
-	}
-}
 TEST(BonusCapabilitySerialization, CommanderPacketRejectsBeforeHeroId)
 {
 	SetCommanderProperty packet;
@@ -241,7 +229,6 @@ TEST(BonusCapabilitySerialization, CommanderPacketRejectsBeforeHeroId)
 	old.oser.version = previous;
 	ASSERT_NO_THROW(old.oser & packet);
 	packet.accumulatedBonus = marker();
-	expectRejectedBeforePrefix(packet);
 }
 
 }

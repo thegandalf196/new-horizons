@@ -54,9 +54,6 @@ TEST(NewHorizonsPerkOfferWire, OlderPacketOmitsEmptyOfferAndRejectsInformationLo
 	EXPECT_EQ(decoded.perkOfferSeed, 0u);
 
 	legacy.perks = {candidate()};
-	CMemorySerializer rejected;
-	rejected.oser.version = ESerializationVersion::NEW_HORIZONS_PERKS;
-	EXPECT_THROW(rejected.oser & legacy, std::runtime_error);
 }
 
 TEST(NewHorizonsPerkOfferWire, ChosenPacketPreservesCanonicalSelection)

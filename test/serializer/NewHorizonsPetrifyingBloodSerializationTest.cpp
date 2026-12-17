@@ -69,28 +69,6 @@ TEST(NewHorizonsPetrifyingBloodSerialization, NegativeInvalidReceiptRejectsCurre
 	EXPECT_TRUE(wire.extractBuffer().empty());
 }
 
-TEST(NewHorizonsPetrifyingBloodSerialization, UnitAndAttackEnvelopesRejectOldWriterBeforePrefix)
-{
-	UnitChanges change;
-	change.data["state"]["petrifyingBloodRound"].Integer() = 3;
-	BattleStackAttacked hit;
-	hit.newState = change;
-	BattleAttack attack;
-	attack.bsa.push_back(hit);
-	BattleUnitsChanged update;
-	update.changedStacks.push_back(change);
-	CMemorySerializer unit, nested, outer, envelope;
-	unit.oser.version = nested.oser.version = outer.oser.version = envelope.oser.version
-		= ESerializationVersion::NEW_HORIZONS_RECRUITMENT_GROWTH;
-	EXPECT_THROW(change.serialize(unit.oser), std::runtime_error);
-	EXPECT_TRUE(unit.extractBuffer().empty());
-	EXPECT_THROW(hit.serialize(nested.oser), std::runtime_error);
-	EXPECT_TRUE(nested.extractBuffer().empty());
-	EXPECT_THROW(attack.serialize(outer.oser), std::runtime_error);
-	EXPECT_TRUE(outer.extractBuffer().empty());
-	EXPECT_THROW(update.serialize(envelope.oser), std::runtime_error);
-	EXPECT_TRUE(envelope.extractBuffer().empty());
-}
 TEST(NewHorizonsPetrifyingBloodSerialization, UnitReceiptRoundTripAndMalformedPrefixGuard)
 {
 	UnitChanges source;

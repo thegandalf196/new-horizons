@@ -210,13 +210,6 @@ bool BattleInfo::hasBattlecraftMasteryMarkers() const
 	});
 }
 
-bool BattleInfo::hasBattlecraftMasteryState() const
-{
-	return sides[BattleSide::ATTACKER].battlecraftMasteryAwardRound >= 0
-		|| sides[BattleSide::DEFENDER].battlecraftMasteryAwardRound >= 0
-		|| hasBattlecraftMasteryMarkers();
-}
-
 void BattleInfo::validateBattlecraftMasteryState() const
 {
 	for(const auto side : {BattleSide::ATTACKER, BattleSide::DEFENDER})
@@ -279,13 +272,6 @@ bool BattleInfo::hasArmorerLastStandTransientUnitState() const
 		const auto state = stack->acquireState();
 		return state->armorerLastStandEndedActivation || state->armorerLastStandDefending;
 	});
-}
-
-bool BattleInfo::hasArmorerLastStandState() const
-{
-	return sides[BattleSide::ATTACKER].armorerLastStandUsed
-		|| sides[BattleSide::DEFENDER].armorerLastStandUsed
-		|| hasArmorerLastStandTransientUnitState();
 }
 
 void BattleInfo::consumeArmorerLastStand(BattleSide side)
@@ -1410,14 +1396,6 @@ void BattleInfo::nextRound()
 }
 
 
-bool BattleInfo::hasPursuitState() const
-{
-	return std::any_of(stacks.begin(), stacks.end(), [](const auto & stack)
-	{
-		return stack && stack->pursuitMovementRemaining > 0;
-	});
-}
-
 bool BattleInfo::hasCleaveState() const
 {
 	return std::any_of(stacks.begin(), stacks.end(), [](const auto & stack)
@@ -1519,17 +1497,6 @@ void BattleInfo::restoreNoQuarterLifetimes(const std::map<uint32_t, int32_t> & l
 	}
 }
 
-bool BattleInfo::hasRageThroughPainState() const
-{
-	if(sides[BattleSide::ATTACKER].bloodragePainIncrement != 0
-		|| sides[BattleSide::DEFENDER].bloodragePainIncrement != 0)
-		return true;
-	return std::ranges::any_of(stacks, [](const auto & stack)
-	{
-		return stack && stack->getPersonalBloodrageIncrement() != 0;
-	});
-}
-
 bool BattleInfo::hasConfusionState() const
 {
 	return std::ranges::any_of(stacks, [](const auto & stack)
@@ -1555,14 +1522,6 @@ bool BattleInfo::hasCasualtyProvenanceState() const
 	});
 }
 
-bool BattleInfo::hasElementalRebirthBasisState() const
-{
-	return std::ranges::any_of(stacks, [](const auto & stack)
-	{
-		return stack && stack->getBattleStartMaximumAggregateHP() > 0;
-	});
-}
-
 void BattleInfo::setRebirthChainUsed(BattleSide side, bool used)
 {
 	if(side != BattleSide::ATTACKER && side != BattleSide::DEFENDER)
@@ -1577,14 +1536,6 @@ void BattleInfo::setPhoenixSparkUsed(BattleSide side, bool used)
 	if(!used && sides.at(side).phoenixSparkUsed)
 		throw std::runtime_error("Cannot restore a spent Phoenix Spark combat use");
 	sides.at(side).phoenixSparkUsed = used;
-}
-
-bool BattleInfo::hasRebirthOutputOriginalHPState() const
-{
-	return std::ranges::any_of(stacks, [](const auto & stack)
-	{
-		return stack && stack->getRebirthOriginalAggregateHP() > 0;
-	});
 }
 
 void BattleInfo::moveUnit(uint32_t id, const BattleHex & destination)
@@ -1919,14 +1870,6 @@ void BattleInfo::validateOpportunistSerialization() const
 				throw std::runtime_error("Held lucky attack requires its active pending ranged sequence");
 		}
 	}
-}
-
-bool BattleInfo::hasRangedFollowUpState() const
-{
-	return std::any_of(stacks.begin(), stacks.end(), [](const auto & stack)
-	{
-		return stack && stack->rangedFollowUpDamagePercent != 0;
-	});
 }
 
 std::map<uint32_t, int32_t> BattleInfo::collectReserveMovementBonuses() const

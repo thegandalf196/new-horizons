@@ -15,8 +15,6 @@ struct DLL_LINKAGE SetNewHorizonsSpellPractice : CPackForClient
 
 	template<typename Handler> void serialize(Handler & h)
 	{
-		if(!h.hasFeature(Handler::Version::NEW_HORIZONS_REVISED_SPECIALTIES))
-			throw std::runtime_error("Practice Makes Perfect packet requires the revised specialty format");
 		h & heroID;
 		h & spell;
 		h & percent;

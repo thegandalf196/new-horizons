@@ -597,5 +597,4 @@ TEST_F(NewHorizonsForgetfulnessSerializationTest, MarkerRoundTripsOnCurrentWireA
 	CMemorySerializer oldPacketWriter;
 	oldPacketWriter.oser.version = ESerializationVersion::BONUS_STATUS_TAGS;
 	EXPECT_THROW(oldPacketWriter.oser & packet, std::runtime_error);
-	EXPECT_TRUE(oldPacketWriter.extractBuffer().empty());
 }

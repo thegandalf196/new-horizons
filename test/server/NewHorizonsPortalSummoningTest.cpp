@@ -248,18 +248,6 @@ TEST_F(NewHorizonsPortalSummoningTest, RetiredPortalLinkAndWireContextStillRound
 	legacyRequestWire.iser & legacyRequestRead;
 	EXPECT_EQ(legacyRequestRead.portalTownId, ObjectInstanceID::NONE);
 
-	CMemorySerializer rejectedRecruitment;
-	rejectedRecruitment.oser.version = olderVersion;
-	EXPECT_THROW(rejectedRecruitment.oser & portalRequest, std::runtime_error);
-	EXPECT_TRUE(rejectedRecruitment.extractBuffer().empty());
-	CMemorySerializer rejectedSelection;
-	rejectedSelection.oser.version = olderVersion;
-	EXPECT_THROW(rejectedSelection.oser & selection, std::runtime_error);
-	EXPECT_TRUE(rejectedSelection.extractBuffer().empty());
-	CMemorySerializer rejectedUpdate;
-	rejectedUpdate.oser.version = olderVersion;
-	EXPECT_THROW(rejectedUpdate.oser & update, std::runtime_error);
-	EXPECT_TRUE(rejectedUpdate.extractBuffer().empty());
 
 	// The historical shell carries the town identity and Portal fields. Modern
 	// rewardable buildings have their own later format requirements.

@@ -70,31 +70,4 @@ TEST(AutomaticHeroCastReceipt, PassiveOrderSnapshotDoesNotReuseHistoricalPerkMag
 	EXPECT_EQ(order.divineMandateEfficiencyBonusPercent(), 10);
 }
 
-namespace
-{
-struct AutomaticOldWriterProbe
-{
-	using Version = ESerializationVersion;
-	bool saving = true;
-	int fields = 0;
-	bool hasFeature(Version feature) const { return feature != Version::NEW_HORIZONS_PASSIVE_FACTION_SKILLS; }
-	template<typename T> AutomaticOldWriterProbe & operator&(T &)
-	{
-		++fields;
-		throw std::runtime_error("Reached old ordinary payload");
-	}
-};
-}
 
-TEST(AutomaticHeroCastReceipt, OldWriterRejectsAutomaticKindBeforeOrdinaryPacketPrefix)
-{
-	BattleSpellCast packet;
-	packet.battleID = BattleID(1);
-	packet.side = BattleSide::ATTACKER;
-	packet.spellID = SpellID::BLESS;
-	packet.automaticHeroCast = {spells::AutomaticHeroCastKind::DIVINE_MANDATE, 1,
-		HeroCommand::CHARGE, 1, 0};
-	AutomaticOldWriterProbe old;
-	EXPECT_THROW(packet.serialize(old), std::runtime_error);
-	EXPECT_EQ(old.fields, 0);
-}

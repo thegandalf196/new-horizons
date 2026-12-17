@@ -278,10 +278,6 @@ TEST_F(NewHorizonsPursuitMarchTest, CurrentSaveAndPacketPersistUseAndGuardOlderF
 	wire.iser & restored;
 	EXPECT_EQ(restored.pursuitMarchUseDay, 19);
 	EXPECT_EQ(restored.val, 20);
-	CMemorySerializer oldPacket;
-	oldPacket.oser.version = ESerializationVersion::NEW_HORIZONS_OVERWATCH;
-	EXPECT_THROW(oldPacket.oser & packet, std::runtime_error);
-	EXPECT_TRUE(oldPacket.extractBuffer().empty());
 	attackerSideHero->setNewHorizonsPursuitMarchLastUseDay(-1);
 	CMemorySerializer previous;
 	previous.oser.version = ESerializationVersion::NEW_HORIZONS_OVERWATCH;

@@ -469,11 +469,6 @@ TEST_F(NewHorizonsRedeploymentTest, FinalRelocationSavePacketAndDetachedProjecti
 	ASSERT_NE(restoredStart.info, nullptr);
 	EXPECT_EQ(restoredStart.info->getDeploymentState(), initial);
 
-	CMemorySerializer oldStartWriter;
-	oldStartWriter.oser.version = ESerializationVersion::BATTLE_DEPLOYMENT_PHASES;
-	EXPECT_THROW(oldStartWriter.oser & outgoingStart, std::runtime_error);
-	EXPECT_TRUE(oldStartWriter.extractBuffer().empty())
-		<< "An older save/protocol must reject final relocation state before writing bytes";
 
 	auto afterAttackerEnd = initial;
 	afterAttackerEnd.complete(BattleSide::ATTACKER);
@@ -489,11 +484,6 @@ TEST_F(NewHorizonsRedeploymentTest, FinalRelocationSavePacketAndDetachedProjecti
 	EXPECT_EQ(restoredUpdate.state, afterAttackerEnd);
 	EXPECT_EQ(restoredUpdate.battleID, BattleID(0));
 
-	CMemorySerializer oldPhaseWriter;
-	oldPhaseWriter.oser.version = ESerializationVersion::BATTLE_DEPLOYMENT_PHASES;
-	EXPECT_THROW(oldPhaseWriter.oser & update, std::runtime_error);
-	EXPECT_TRUE(oldPhaseWriter.extractBuffer().empty())
-		<< "An older packet writer must reject final relocation state before writing bytes";
 
 	RedeploymentEnvironment environment(gameState());
 	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));

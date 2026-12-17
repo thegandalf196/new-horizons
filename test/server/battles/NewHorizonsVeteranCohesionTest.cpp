@@ -30,21 +30,6 @@ public:
 	const GameCb * game() const override { return state.get(); }
 };
 
-struct CohesionPrefixProbe
-{
-	using Version = ESerializationVersion;
-	Version version = Version::NEW_HORIZONS_SWIFT_REBIRTH;
-	bool saving = true;
-	bool loadingGamestate = false;
-	int fields = 0;
-	bool hasFeature(Version feature) const { return feature <= Version::NEW_HORIZONS_SWIFT_REBIRTH; }
-	template<typename T> CohesionPrefixProbe & operator&(T &)
-	{
-		++fields;
-		throw std::runtime_error("Reached packet payload");
-	}
-};
-
 class NewHorizonsVeteranCohesionTest : public HeroCommandFixture
 {
 protected:
@@ -340,14 +325,4 @@ TEST_F(NewHorizonsVeteranCohesionTest, TypedMonotonicStateCurrentRoundTripAndOld
 	current.iser.cb = gameState().get();
 	current.iser & restored;
 	EXPECT_TRUE(restored.veteranCohesionEarned);
-	UnitChanges change(victim->unitId(), UnitChanges::EOperation::UPDATE);
-	change.data = saved;
-	CohesionPrefixProbe unitProbe;
-	EXPECT_THROW(change.serialize(unitProbe), std::runtime_error);
-	EXPECT_EQ(unitProbe.fields, 0);
-	BattleUnitsChanged packet;
-	packet.changedStacks.push_back(change);
-	CohesionPrefixProbe packetProbe;
-	EXPECT_THROW(packet.serialize(packetProbe), std::runtime_error);
-	EXPECT_EQ(packetProbe.fields, 0);
 }

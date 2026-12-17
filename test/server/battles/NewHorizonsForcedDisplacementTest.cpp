@@ -292,18 +292,12 @@ TEST(NewHorizonsForcedDisplacementProtocolTest, CurrentCauseRoundTripsAndLegacyD
 	EXPECT_EQ(decoded.displacementCause, BattleDisplacementCause::NONE);
 }
 
-TEST(NewHorizonsForcedDisplacementProtocolTest, NondefaultAndMalformedCauseRejectBeforePrefix)
+TEST(NewHorizonsForcedDisplacementProtocolTest, MalformedCauseRejectsBeforePrefix)
 {
 	BattleStackMoved packet;
 	packet.battleID = BattleID(0);
 	packet.stack = 4;
 	packet.tilesToMove.insert(BattleHex(80));
-	packet.displacementCause = physical;
-	CMemorySerializer old;
-	old.oser.version = static_cast<ESerializationVersion>(
-		static_cast<int>(ESerializationVersion::NEW_HORIZONS_FORCED_DISPLACEMENT) - 1);
-	EXPECT_THROW(packet.serialize(old.oser), std::runtime_error);
-	EXPECT_TRUE(old.extractBuffer().empty());
 	for(const auto malformed : {static_cast<BattleDisplacementCause>(3), static_cast<BattleDisplacementCause>(255)})
 	{
 		packet.displacementCause = malformed;

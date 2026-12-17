@@ -638,10 +638,6 @@ TEST_F(NewHorizonsLastStandTest, AttackAndBattleDescriptorsPreserveOrRejectTrans
 	EXPECT_EQ(decodedHit.armorerLastStandSide, BattleSide::DEFENDER);
 	EXPECT_FALSE(decodedHit.armorerLastStandEndsActivation);
 
-	CMemorySerializer oldAttack;
-	oldAttack.oser.version = ESerializationVersion::NEW_HORIZONS_BATTLEFIELD_MASTERY;
-	EXPECT_THROW(oldAttack.oser & *hit, std::runtime_error);
-	EXPECT_TRUE(oldAttack.extractBuffer().empty());
 	EXPECT_FALSE(hit->armorerLastStandEndsActivation);
 }
 

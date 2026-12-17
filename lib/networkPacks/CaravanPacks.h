@@ -21,11 +21,6 @@ struct DLL_LINKAGE CaravanCommand : CPackForServer
 
 	template<typename Handler> void serialize(Handler & h)
 	{
-		if(!h.hasFeature(Handler::Version::NEW_HORIZONS_CARAVANS))
-			throw std::runtime_error("Caravan commands require the caravan format");
-		if(h.saving && !h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNOR_PROJECT_TRACKS)
-			&& expectedJourney && expectedJourney->requiresGovernorFormat())
-			throw std::runtime_error("Governor Caravan commands require the five-rank project format");
 		h & static_cast<CPackForServer &>(*this);
 		h & action & origin & destination & id & expectedNextId & expectedJourney & purchases & transfers;
 	}
@@ -46,14 +41,6 @@ struct DLL_LINKAGE CaravanUpdate : CPackForClient
 
 	template<typename Handler> void serialize(Handler & h)
 	{
-		if(!h.hasFeature(Handler::Version::NEW_HORIZONS_CARAVANS))
-			throw std::runtime_error("Caravan updates require the caravan format");
-		if(h.saving && !h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNOR_PROJECT_TRACKS))
-		{
-			const auto needsGovernor = [](const caravans::Journey & journey) { return journey.requiresGovernorFormat(); };
-			if(std::ranges::any_of(journeys, needsGovernor) || std::ranges::any_of(previousJourneys, needsGovernor))
-				throw std::runtime_error("Governor Caravan updates require the five-rank project format");
-		}
 		h & type & journeys & previousJourneys & purchases & transfers & cost & deliverySlots;
 	}
 };

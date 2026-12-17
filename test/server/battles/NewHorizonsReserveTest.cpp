@@ -310,11 +310,6 @@ TEST_F(NewHorizonsReserveTest, UnitChangesAndBattleSnapshotPreserveReserveStateW
 	UnitChanges decoded;
 	unitChangesWire.iser & decoded;
 	EXPECT_EQ(decoded.data["state"][activationMovementKey].Integer(), 2);
-	CMemorySerializer olderUnitChanges;
-	olderUnitChanges.oser.version = ESerializationVersion::NEW_HORIZONS_RALLY;
-	EXPECT_THROW(olderUnitChanges.oser & update, std::runtime_error);
-	EXPECT_TRUE(olderUnitChanges.extractBuffer().empty())
-		<< "A nonzero activation bonus must fail before writing to a legacy unit update";
 
 	CMemorySerializer snapshot;
 	snapshot.oser.version = ESerializationVersion::CURRENT;

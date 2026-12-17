@@ -143,7 +143,6 @@ TEST_F(NewHorizonsFrozenSnapshotTest, BattleStartRejectsCapturedZeroChanceRulesB
 	packet.info = std::make_unique<BattleInfo>(gameState().get());
 	ASSERT_TRUE(packet.info->getMagicRules().Struct().count("creatureAbilities"));
 	ASSERT_EQ(newHorizonsFrozen::chancePercent(packet.info->getMagicRules()), 0);
-	rejectsOlderWriterBeforePrefix(packet);
 }
 
 TEST_F(NewHorizonsFrozenSnapshotTest, BattleStartRejectsCleansedReceiptBeforeItsOwnPrefixWithoutCreatureRules)
@@ -159,7 +158,6 @@ TEST_F(NewHorizonsFrozenSnapshotTest, BattleStartRejectsCleansedReceiptBeforeIts
 	recipient->restoreFrozenApplicationRound(2);
 	ASSERT_FALSE(recipient->isNewHorizonsFrozen());
 	packet.info->stacks.push_back(std::move(recipient));
-	rejectsOlderWriterBeforePrefix(packet);
 }
 
 class NewHorizonsFrozenFoundationTest : public testing::Test
@@ -209,25 +207,19 @@ TEST_F(NewHorizonsFrozenFoundationTest, ReceiptAndMalformedReceiptRejectBeforeUn
 	for(const int receipt : {0, 2})
 	{
 		changes.data["state"]["frozenAppliedRound"].Integer() = receipt;
-		rejectsOlderWriterBeforePrefix(changes);
 		BattleUnitsChanged packet;
 		packet.battleID = BattleID(0);
 		packet.changedStacks = {changes};
-		rejectsOlderWriterBeforePrefix(packet);
 		BattleStackAttacked hit;
 		hit.newState = changes;
-		rejectsOlderWriterBeforePrefix(hit);
 		BattleAttack attack;
 		attack.battleID = BattleID(0);
 		attack.attackerChanges = packet;
-		rejectsOlderWriterBeforePrefix(attack);
 		attack.attackerChanges.changedStacks.clear();
 		attack.bsa = {hit};
-		rejectsOlderWriterBeforePrefix(attack);
 		StacksInjured injury;
 		injury.battleID = BattleID(0);
 		injury.stacks = {hit};
-		rejectsOlderWriterBeforePrefix(injury);
 	}
 	for(const auto & malformed : {JsonNode(), JsonNode("2"), JsonNode(-2),
 		JsonNode(static_cast<int64_t>(std::numeric_limits<int32_t>::max()) + 1)})
@@ -331,15 +323,12 @@ TEST_F(NewHorizonsFrozenFoundationTest, ShatterRejectsBeforeDirectAndOuterAttack
 {
 	BattleStackAttacked hit;
 	hit.flags = BattleStackAttacked::SHATTER;
-	rejectsOlderWriterBeforePrefix(hit);
 	BattleAttack attack;
 	attack.battleID = BattleID(0);
 	attack.bsa = {hit};
-	rejectsOlderWriterBeforePrefix(attack);
 	StacksInjured injury;
 	injury.battleID = BattleID(0);
 	injury.stacks = {hit};
-	rejectsOlderWriterBeforePrefix(injury);
 	CMemorySerializer memory;
 	ASSERT_NO_THROW(injury.serialize(memory.oser));
 	StacksInjured decoded;

@@ -149,9 +149,6 @@ TEST_F(NewHorizonsDemonicReserveWire, SnapshotRoundTripsAndRejectsOlderWire)
 	EXPECT_EQ(incoming.heroId, outgoing.heroId);
 	EXPECT_EQ(incoming.reserve, outgoing.reserve);
 
-	CMemorySerializer legacy;
-	legacy.oser.version = ESerializationVersion::NEW_HORIZONS_MUSTER_PERKS;
-	EXPECT_THROW(legacy.oser & outgoing, std::runtime_error);
 }
 
 TEST_F(NewHorizonsDemonicReserveTest, TemporaryPolicyRecoversOwnedPreexistingReserveWithoutGatingRank)

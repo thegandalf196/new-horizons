@@ -259,10 +259,6 @@ TEST_F(NewHorizonsArmorerVeteranTest, UnitUpdateCarriesHistoryAndOlderWritersCan
 	ASSERT_EQ(decoded.changedStacks.size(), 1u);
 	EXPECT_EQ(decoded.changedStacks.front().data["state"][damageHistoryKey].Integer(), 37);
 
-	CMemorySerializer oldWriter;
-	oldWriter.oser.version = ESerializationVersion::NEW_HORIZONS_LEARNING_MENTOR;
-	EXPECT_THROW(oldWriter.oser & packet.changedStacks.front(), std::runtime_error);
-	EXPECT_TRUE(oldWriter.extractBuffer().empty());
 
 	const auto restoredBattle = CMemorySerializer::deepCopy(*battle(), gameState().get());
 	ASSERT_NE(restoredBattle, nullptr);

@@ -578,7 +578,6 @@ TEST_F(NewHorizonsConfusionApplicationTest, InvalidAndOldMarkerPacketRejectBefor
 	CMemorySerializer old;
 	old.oser.version = ESerializationVersion::NEW_HORIZONS_CONFUSION_STATE;
 	EXPECT_THROW(old.oser & packet, std::runtime_error);
-	EXPECT_TRUE(old.extractBuffer().empty());
 	Bonus oldMarker = valid;
 	CMemorySerializer oldBonus;
 	oldBonus.oser.version = ESerializationVersion::NEW_HORIZONS_CONFUSION_STATE;

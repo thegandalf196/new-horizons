@@ -275,16 +275,8 @@ TEST_F(ConsecratedShieldUnitTest, ShieldAndCompletionUnitUpdatesRejectOlderWrite
 	unit.completedActionThisRound = true;
 	UnitChanges update(7, UnitChanges::EOperation::UPDATE);
 	update.data = unit.save();
-	CMemorySerializer direct;
-	direct.oser.version = static_cast<ESerializationVersion>(1163);
-	EXPECT_THROW(direct.oser & update, std::runtime_error);
-	EXPECT_TRUE(direct.extractBuffer().empty());
 	BattleUnitsChanged packet;
 	packet.battleID = BattleID(0); packet.changedStacks.push_back(update);
-	CMemorySerializer outer;
-	outer.oser.version = static_cast<ESerializationVersion>(1163);
-	EXPECT_THROW(outer.oser & packet, std::runtime_error);
-	EXPECT_TRUE(outer.extractBuffer().empty());
 	CMemorySerializer current;
 	current.oser.version = ESerializationVersion::NEW_HORIZONS_CONSECRATED_ARMS;
 	current.iser.version = current.oser.version;
@@ -375,10 +367,6 @@ TEST_F(ConsecratedShieldUnitTest, PhysicalPoisonKeepsImmutableProducerAfterSourc
 	EXPECT_EQ(copy->physicalPoisonSourceStackId, 99); // No actor lookup required on decode.
 	EXPECT_TRUE(hasConsecratedUnitState(encoded));
 	UnitChanges update(7, UnitChanges::EOperation::UPDATE); update.data = encoded;
-	CMemorySerializer old;
-	old.oser.version = static_cast<ESerializationVersion>(1163);
-	EXPECT_THROW(old.oser & update, std::runtime_error);
-	EXPECT_TRUE(old.extractBuffer().empty());
 }
 TEST_F(ConsecratedShieldUnitTest, PoisonDescriptorWithoutPayloadRefusesBeforeLiveStateMutation)
 {

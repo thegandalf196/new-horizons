@@ -22,8 +22,6 @@ struct DLL_LINKAGE SetElementalAttunementState : public CPackForClient
 	}
 	template<typename Handler> void serialize(Handler & h)
 	{
-		if(!h.hasFeature(Handler::Version::NEW_HORIZONS_NATIVE_RULES_REDESIGN))
-			throw std::runtime_error("Elemental Attunement updates require the native rules redesign format");
 		if(h.saving) validateShape();
 		h & battleID; h & side; h & spellID; h & beforeMask; h & afterMask;
 		if(!h.saving) validateShape();

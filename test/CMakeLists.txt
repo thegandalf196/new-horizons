@@ -243,7 +243,6 @@ set(test_SRCS
 		../tools/native/SaveParityInput.cpp
 		../tools/native/SaveParityEvidence.cpp
 		../tools/native/SaveParityCoverage.cpp
-		serializer/BattleUnitStateCompatibilityTest.cpp
 		serializer/BattlePacketReceiptCompatibilityTest.cpp
 		serializer/RangedChainOriginSerializationTest.cpp
 		serializer/QuestLegacyBorderSerializationTest.cpp

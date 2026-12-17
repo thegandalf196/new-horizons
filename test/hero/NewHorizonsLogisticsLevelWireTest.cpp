@@ -49,7 +49,4 @@ TEST(NewHorizonsLogisticsLevelWire, OlderPacketClearsMissingLogisticsAndRejectsL
 	EXPECT_TRUE(incoming.artilleryExpertBeforeGain);
 	EXPECT_FALSE(incoming.logisticsExpertBeforeGain);
 	outgoing.logisticsExpertBeforeGain = true;
-	CMemorySerializer rejected;
-	rejected.oser.version = ESerializationVersion::NEW_HORIZONS_CREATURE_CATEGORIES;
-	EXPECT_THROW(rejected.oser & outgoing, std::runtime_error);
 }

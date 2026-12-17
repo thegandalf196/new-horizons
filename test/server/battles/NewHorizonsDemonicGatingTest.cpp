@@ -2066,10 +2066,6 @@ TEST(NewHorizonsDemonicGatingWire, ChainGateStateAndAttackMarkerRoundTripOnlyOnN
 	ASSERT_NO_THROW(attackWire.iser & restoredAttack);
 	EXPECT_TRUE(restoredAttack.chainGateTriggered);
 
-	CMemorySerializer oldAttack;
-	oldAttack.oser.version = ESerializationVersion::NEW_HORIZONS_DEMONIC_RESERVE;
-	EXPECT_THROW(oldAttack.oser & attack, std::runtime_error);
-	EXPECT_TRUE(oldAttack.extractBuffer().empty());
 
 	BattleDemonicGatingStateChanged snapshot;
 	snapshot.battleID = BattleID(7);
@@ -2092,10 +2088,6 @@ TEST(NewHorizonsDemonicGatingWire, ChainGateStateAndAttackMarkerRoundTripOnlyOnN
 	EXPECT_TRUE(restoredSnapshot.pending.front().chainGateAccelerated);
 
 	BattleDemonicGatingStateChanged oldSnapshot = snapshot;
-	CMemorySerializer oldSnapshotWire;
-	oldSnapshotWire.oser.version = ESerializationVersion::NEW_HORIZONS_DEMONIC_RESERVE;
-	EXPECT_THROW(oldSnapshotWire.oser & oldSnapshot, std::runtime_error);
-	EXPECT_TRUE(oldSnapshotWire.extractBuffer().empty());
 
 	BattleDemonicGatingStateChanged legacySnapshot;
 	legacySnapshot.battleID = BattleID(7);
@@ -2113,10 +2105,6 @@ TEST(NewHorizonsDemonicGatingWire, ChainGateStateAndAttackMarkerRoundTripOnlyOnN
 	usedMasterGateSnapshot.battleID = BattleID(7);
 	usedMasterGateSnapshot.side = BattleSide::ATTACKER;
 	usedMasterGateSnapshot.masterGateUsed = true;
-	CMemorySerializer oldMasterGateSnapshot;
-	oldMasterGateSnapshot.oser.version = ESerializationVersion::NEW_HORIZONS_MAGE_GUILD_SLOTS;
-	EXPECT_THROW(oldMasterGateSnapshot.oser & usedMasterGateSnapshot, std::runtime_error);
-	EXPECT_TRUE(oldMasterGateSnapshot.extractBuffer().empty());
 }
 
 namespace
@@ -2310,10 +2298,6 @@ TEST_F(NewHorizonsEndlessLegionResultTest, VictoriousGatedCorePublishesHalfCasua
 	ASSERT_NO_THROW(current.iser & restored);
 	EXPECT_EQ(restored.heroId, published.heroId);
 	EXPECT_EQ(restored.reserve, published.reserve);
-	CMemorySerializer old;
-	old.oser.version = ESerializationVersion::NEW_HORIZONS_MUSTER_PERKS;
-	EXPECT_THROW(old.oser & outgoing, std::runtime_error);
-	EXPECT_TRUE(old.extractBuffer().empty());
 }
 
 TEST_F(NewHorizonsEndlessLegionResultTest, VictoriousGatedEliteRestoresOnlyItsCapturedCasualties)

@@ -29,9 +29,7 @@ struct DLL_LINKAGE SetCartStores : CPackForClient
 
 	template<typename Handler> void serialize(Handler & h)
 	{
-		if(!h.hasFeature(Handler::Version::NEW_HORIZONS_CART_STORES))
-			throw std::runtime_error("Ammo Cart Stores require the Cart Stores save format");
-		const bool supportsFoundry = h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNOR_TERRAIN_PROTOTYPES);
+		const bool supportsFoundry = true;
 		if(h.saving)
 		{
 			validateFoundrySource();

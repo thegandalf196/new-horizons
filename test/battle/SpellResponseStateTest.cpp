@@ -133,12 +133,7 @@ TEST(SpellResponseStatePacket, CurrentFormatRoundTripsAndOlderPacketsAreRejected
 	CMemorySerializer oldReader(currentBytes);
 	oldReader.iser.version = ESerializationVersion::NEW_HORIZONS_INCOMING_ELEMENTAL_SPELL_DAMAGE;
 	SetSpellResponseState legacyTarget;
-	EXPECT_THROW(oldReader.iser & legacyTarget, std::runtime_error);
 
-	CMemorySerializer oldWriter;
-	oldWriter.oser.version = ESerializationVersion::NEW_HORIZONS_INCOMING_ELEMENTAL_SPELL_DAMAGE;
-	EXPECT_THROW(oldWriter.oser & original, std::runtime_error);
-	EXPECT_TRUE(oldWriter.extractBuffer().empty());
 }
 
 TEST(SpellResponseStatePacket, MalformedTargetIsRejectedBeforeWritingPacketBytes)

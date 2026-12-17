@@ -279,16 +279,9 @@ TEST_F(NewHorizonsSacredCommandTest, LightFirstSacredOrderSnapshotsBonusAndChang
 	EXPECT_EQ(restored->getHeroOrderState(BattleSide::ATTACKER)->sacredCommandEfficiencyBonusPercent, 10)
 		<< "The enclosing battle save retains the captured Order descriptor";
 
-	constexpr auto previousVersion = ESerializationVersion::NEW_HORIZONS_ELEMENTAL_REBIRTH;
-
 	BattleStart startSnapshot;
 	startSnapshot.battleID = BattleID(0);
 	ASSERT_NO_THROW(startSnapshot.info = CMemorySerializer::deepCopy(*battle(), gameState().get()));
-	CMemorySerializer oldStartWriter;
-	oldStartWriter.oser.version = previousVersion;
-	EXPECT_THROW(oldStartWriter.oser & startSnapshot, std::runtime_error);
-	EXPECT_TRUE(oldStartWriter.extractBuffer().empty())
-		<< "BattleStart refuses to discard Sacred Command before emitting bytes";
 
 	attackerSideHero->setSecSkillLevel(divineMandate(), MasteryLevel::NONE, ChangeValueMode::ABSOLUTE);
 	EXPECT_EQ(newHorizonsDivineMandate::sacredCommandEfficiencyBonusPercent(attackerSideHero), 0);

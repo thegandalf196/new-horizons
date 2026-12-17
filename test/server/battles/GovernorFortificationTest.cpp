@@ -127,8 +127,6 @@ TEST(GovernorFortificationSerialization, MaximumSnapshotRoundTripsAndRejectsOlde
 	ASSERT_NO_THROW(restored.serialize(wire.iser));
 	EXPECT_EQ(restored.structuralMaximum(EWallPart::GATE), 550);
 	EXPECT_EQ(restored.structuralMaximum(EWallPart::BOTTOM_WALL), 400);
-	CMemorySerializer old;
-	old.oser.version = ESerializationVersion::NEW_HORIZONS_GOVERNOR_RESEARCH;
 	CMemorySerializer legacy;
 	legacy.oser.version = legacy.iser.version = ESerializationVersion::NEW_HORIZONS_GOVERNOR_RESEARCH;
 	source.structuralMaximumHP.clear();
@@ -152,10 +150,6 @@ TEST(GovernorFortificationSerialization, DevelopedRepairPacketRejectsOlderWriter
 	BattleStructureRepaired restored;
 	ASSERT_NO_THROW(restored.serialize(wire.iser));
 	EXPECT_EQ(restored.replacementHP, 550);
-	CMemorySerializer old;
-	old.oser.version = ESerializationVersion::NEW_HORIZONS_GOVERNOR_RESEARCH;
-	EXPECT_THROW(repair.serialize(old.oser), std::runtime_error);
-	EXPECT_TRUE(old.extractBuffer().empty());
 	repair.replacementHP = SiegeInfo::MAX_GOVERNOR_STRUCTURAL_BONUS + 451;
 	CMemorySerializer malformed;
 	EXPECT_THROW(repair.serialize(malformed.oser), std::runtime_error);

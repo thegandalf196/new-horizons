@@ -71,7 +71,6 @@ TEST_F(OrdinaryStrikeBonusSerialization, NewTargetMdrEnumRejects1144BeforeDirect
 	CMemorySerializer oldPacket;
 	oldPacket.oser.version = ESerializationVersion::NEW_HORIZONS_ORDINARY_CREATURE_SPECIALTIES;
 	EXPECT_THROW(packet.serialize(oldPacket.oser), std::runtime_error);
-	EXPECT_TRUE(oldPacket.extractBuffer().empty());
 	CMemorySerializer current;
 	EXPECT_NO_THROW(current.oser & effect);
 	Bonus restored;

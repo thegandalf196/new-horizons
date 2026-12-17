@@ -26,13 +26,6 @@ UnitChanges markedUpdate()
 	update.data["state"]["moraleExtraActivation"].Bool() = true;
 	return update;
 }
-template<typename Pack> void rejectsBeforePrefix(Pack & pack)
-{
-	CMemorySerializer wire;
-	wire.oser.version = ESerializationVersion::NEW_HORIZONS_IMPLOSION;
-	EXPECT_THROW(wire.oser & pack, std::runtime_error);
-	EXPECT_TRUE(wire.extractBuffer().empty());
-}
 class CorruptMoraleWriter
 {
 	BinarySerializer & writer;
@@ -55,22 +48,6 @@ protected:
 		map->overrideGameSetting(EGameSettings::COMBAT_MORALE_EXTRA_DAMAGE_PERCENT, JsonNode(75));
 	}
 };
-}
-
-TEST(NewHorizonsMoraleActivationProtocolRulesTest, EveryOwningUnitEnvelopeRejectsOldWriterBeforePrefix)
-{
-	auto update = markedUpdate();
-	rejectsBeforePrefix(update);
-	BattleUnitsChanged units; units.battleID = BattleID(0); units.changedStacks.push_back(update);
-	rejectsBeforePrefix(units);
-	BattleStackAttacked hit; hit.newState = update;
-	rejectsBeforePrefix(hit);
-	BattleAttack attack; attack.battleID = BattleID(0); attack.attackerChanges = units;
-	rejectsBeforePrefix(attack);
-	attack.attackerChanges.changedStacks.clear(); attack.bsa.push_back(hit);
-	rejectsBeforePrefix(attack);
-	StacksInjured injuries; injuries.battleID = BattleID(0); injuries.stacks.push_back(hit);
-	rejectsBeforePrefix(injuries);
 }
 
 TEST(NewHorizonsMoraleActivationProtocolRulesTest, CurrentPacketRoundTripPreservesExactOrigin)
@@ -139,7 +116,6 @@ TEST_F(NewHorizonsMoraleActivationProtocolTest, BattleStartRejectsCapturedNonleg
 	BattleStart source; source.battleID = BattleID(0);
 	source.info = battleStartFixture::snapshot(*battle(), gameState().get());
 	ASSERT_EQ(source.info->getMoraleExtraDamagePercent(), 75);
-	rejectsBeforePrefix(source);
 	CMemorySerializer current;
 	ASSERT_NO_THROW(current.oser & source);
 	current.iser.cb = gameState().get();

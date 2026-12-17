@@ -677,10 +677,6 @@ TEST_F(NewHorizonsQuickStudyTest, ReplacementEnvelopeRoundTripsAndRejectsOldWire
 	offer.reachedLevel = 6;
 	offer.queryID = QueryID(9);
 	offer.replacesQueryID = QueryID(8);
-	CMemorySerializer old;
-	old.oser.version = ESerializationVersion::NEW_HORIZONS_EXTENDED_ORDINARY_SPECIALTIES;
-	EXPECT_THROW(offer.serialize(old.oser), std::runtime_error);
-	EXPECT_TRUE(old.extractBuffer().empty());
 	CMemorySerializer current;
 	current.oser.version = ESerializationVersion::NEW_HORIZONS_OPTIONAL_QUICK_STUDY;
 	current.iser.version = ESerializationVersion::NEW_HORIZONS_OPTIONAL_QUICK_STUDY;

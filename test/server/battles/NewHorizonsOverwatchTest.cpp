@@ -499,14 +499,6 @@ TEST_F(NewHorizonsOverwatchTest, StateCopiesAndVersionedUpdateRoundTripRejectOld
 	pack.battleID = BattleID(0);
 	pack.changedStacks.emplace_back(shooter->unitId(), UnitChanges::EOperation::UPDATE);
 	pack.changedStacks.back().data = state->save();
-	CMemorySerializer old;
-	old.oser.version = ESerializationVersion::NEW_HORIZONS_REBIRTH_CHAIN;
-	EXPECT_THROW(old.oser & pack, std::runtime_error);
-	EXPECT_TRUE(old.extractBuffer().empty());
-	CMemorySerializer oldUpdate;
-	oldUpdate.oser.version = ESerializationVersion::NEW_HORIZONS_REBIRTH_CHAIN;
-	EXPECT_THROW(oldUpdate.oser & pack.changedStacks.front(), std::runtime_error);
-	EXPECT_TRUE(oldUpdate.extractBuffer().empty());
 	CMemorySerializer current;
 	current.oser.version = ESerializationVersion::CURRENT;
 	current.oser & pack;

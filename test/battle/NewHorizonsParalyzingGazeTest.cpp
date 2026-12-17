@@ -161,8 +161,6 @@ TEST(NewHorizonsParalyzingGazeMarker, NewDefiantCauseRejectsOldPrefixButHistoric
 	packet.cause = newHorizonsArmorer::DefiantDenialCause::PARALYZING_GAZE;
 	CMemorySerializer old;
 	old.oser.version = ESerializationVersion::NEW_HORIZONS_SERPENTS_EMBRACE;
-	EXPECT_THROW(packet.serialize(old.oser), std::runtime_error);
-	EXPECT_TRUE(old.extractBuffer().empty());
 	packet.cause = newHorizonsArmorer::DefiantDenialCause::INNATE_BLOCK;
 	EXPECT_NO_THROW(packet.serialize(old.oser));
 }

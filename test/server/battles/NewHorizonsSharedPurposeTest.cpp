@@ -543,10 +543,6 @@ TEST_F(NewHorizonsSharedPurposeProtocolTest, GrantReceiptRoundTripLegacyDefaults
 	EXPECT_EQ(restoredCapture.originalAction, capture.originalAction);
 	EXPECT_EQ(restoredCapture.recipients, capture.recipients);
 	EXPECT_EQ(restoredCapture.pendingGrantId, capture.pendingGrantId);
-	CMemorySerializer captureOld;
-	captureOld.oser.version = ESerializationVersion::NEW_HORIZONS_VETERAN_COHESION;
-	EXPECT_THROW(captureOld.oser & capture, std::runtime_error);
-	EXPECT_TRUE(captureOld.extractBuffer().empty());
 	capture.recipients = {};
 	EXPECT_THROW(capture.validateShape(), std::runtime_error);
 	capture.recipients = {2, 2};

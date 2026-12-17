@@ -1038,7 +1038,7 @@ void GameStatePackVisitor::visitTryMoveHero(TryMoveHero & pack)
 		return;
 	}
 
-	pack.validateProtectedFlightSerialization(true);
+	pack.validateProtectedFlightSerialization();
 	if(pack.protectedFlight)
 	{
 		const auto & receipt = *pack.protectedFlight;
@@ -1151,7 +1151,7 @@ void GameStatePackVisitor::visitSetAvailableCreatures(SetAvailableCreatures & pa
 	auto * dw = dynamic_cast<CGDwelling *>(gs.getObjInstance(pack.tid));
 	if(pack.recruitersContacts)
 	{
-		pack.validateRecruitersContactsSerialization(true);
+		pack.validateRecruitersContactsSerialization();
 		const auto & receipt = *pack.recruitersContacts;
 		auto * hero = gs.getHero(receipt.hero);
 		const auto calendar = gs.getCalendar();

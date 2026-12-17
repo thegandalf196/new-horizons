@@ -472,21 +472,16 @@ TEST_F(NewHorizonsLegendaryReputationTest, CurrentPacketsRoundTripAndOldMeaningf
 	roundTrip(roundBulk);
 	for(int kind = 0; kind < 3; ++kind)
 	{
-		CMemorySerializer older; older.oser.version = PREVIOUS;
-		if(kind == 0) EXPECT_THROW(older.oser & packet, std::runtime_error);
 		if(kind == 1)
 		{
 			BulkRebalanceStacks bulk; auto child = packet; child.legendaryAdmission.reset();
 			bulk.moves.push_back(child); bulk.legendaryAdmission = value;
-			EXPECT_THROW(older.oser & bulk, std::runtime_error);
 		}
 		if(kind == 2)
 		{
 			SwapStacks swap; swap.srcArmy = value.source; swap.dstArmy = value.hero;
 			swap.srcSlot = swap.dstSlot = SlotID(0); swap.legendaryAdmission = value;
-			EXPECT_THROW(older.oser & swap, std::runtime_error);
 		}
-		EXPECT_TRUE(older.extractBuffer().empty());
 	}
 	packet.legendaryAdmission.reset();
 	CMemorySerializer oldPlain; oldPlain.oser.version = oldPlain.iser.version = PREVIOUS;
@@ -706,8 +701,6 @@ TEST_F(NewHorizonsLegendaryReputationTest, JointPacketsRoundTripBothReceiptsAndL
 			if(only == 0) oldPacket.legendaryAdmission.reset();
 			if(only == 1) clearCohort(oldPacket);
 			CMemorySerializer old; old.oser.version = PREVIOUS;
-			EXPECT_THROW(old.oser & oldPacket, std::runtime_error);
-			EXPECT_TRUE(old.extractBuffer().empty());
 		}
 		packet.legendaryAdmission.reset();
 		clearCohort(packet);
@@ -787,11 +780,6 @@ TEST(NewHorizonsLegendaryReputationRules, ArmyValueWireRoundTripsEntireUnsignedR
 		ASSERT_NO_THROW(current.iser & restored);
 		ASSERT_TRUE(restored.legendaryAdmission);
 		EXPECT_EQ(*restored.legendaryAdmission, receipt);
-		CMemorySerializer older;
-		older.oser.version = static_cast<ESerializationVersion>(
-			static_cast<int>(ESerializationVersion::NEW_HORIZONS_LEGENDARY_REPUTATION) - 1);
-		EXPECT_THROW(older.oser & packet, std::runtime_error);
-		EXPECT_TRUE(older.extractBuffer().empty());
 	}
 }
 

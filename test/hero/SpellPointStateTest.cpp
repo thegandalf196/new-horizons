@@ -275,11 +275,6 @@ TEST(SpellPointStateTest, HeroLuckRefundPacketPreservesThreePoolsAndRejectsOlder
 	EXPECT_EQ(restored.bufferAmount, 2);
 	EXPECT_EQ(restored.temporaryBufferAmount, 3);
 
-	CMemorySerializer old;
-	old.oser.version = static_cast<ESerializationVersion>(
-		static_cast<int>(ESerializationVersion::NEW_HORIZONS_HERO_LUCK) - 1);
-	EXPECT_THROW(old.oser & original, std::runtime_error);
-	EXPECT_TRUE(old.extractBuffer().empty());
 	SetMana malformed = original;
 	malformed.temporaryBufferAmount = -1;
 	CMemorySerializer invalid;

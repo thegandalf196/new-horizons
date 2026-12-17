@@ -655,7 +655,4 @@ TEST(NewHorizonsRecruitmentMusterWire, SplitRequestRoundTripsAndLegacySoloRemain
 	EXPECT_EQ(oldIncoming.creatureId, solo.creatureId);
 	EXPECT_EQ(oldIncoming.secondCreatureId, CreatureID::NONE);
 	EXPECT_EQ(oldIncoming.firstAmount, 0);
-	CMemorySerializer forbidden;
-	forbidden.oser.version = ESerializationVersion::NEW_HORIZONS_OBSTACLE_MOVEMENT_COST;
-	EXPECT_THROW(forbidden.oser & outgoing, std::runtime_error);
 }

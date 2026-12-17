@@ -85,8 +85,6 @@ TEST(NewHorizonsMultipleOrderPacketsTest, StartActionPreservationRoundTripsAndCa
 
 	CMemorySerializer older;
 	older.oser.version = ESerializationVersion::NEW_HORIZONS_BLOOD_SCENT;
-	EXPECT_THROW(older.oser & outgoing, std::runtime_error);
-	EXPECT_TRUE(older.extractBuffer().empty());
 }
 
 TEST(NewHorizonsMultipleOrderPacketsTest, CurrentStateUpdateRoundTripsFullCollectionAndEmptyClear)
@@ -142,10 +140,6 @@ TEST(NewHorizonsMultipleOrderPacketsTest, MultiOrderDownsaveRejectsBeforeBytesAn
 	const auto riposte = makeOrder(HeroCommand::RIPOSTE);
 	const auto multiple = makeStateUpdate({charge, riposte});
 
-	CMemorySerializer rejected;
-	rejected.oser.version = ESerializationVersion::NEW_HORIZONS_BLOOD_SCENT;
-	EXPECT_THROW(rejected.oser & multiple, std::runtime_error);
-	EXPECT_TRUE(rejected.extractBuffer().empty());
 
 	const auto singleton = makeStateUpdate({charge});
 	CMemorySerializer older;

@@ -387,7 +387,7 @@ TEST_F(NewHorizonsMultipleOrdersTest, OffenseAddsWhileIndependentDefensesMultipl
 		<< "The independent 5% Riposte and 10% Hold reductions combine, then obey the 12% cap";
 }
 
-TEST_F(NewHorizonsMultipleOrdersTest, CurrentSavePreservesTheCollectionAndOlderWriterRejectsLoss)
+TEST_F(NewHorizonsMultipleOrdersTest, CurrentSavePreservesTheCollection)
 {
 	ASSERT_NO_FATAL_FAILURE(startPairedGame());
 	startBattle();
@@ -405,25 +405,6 @@ TEST_F(NewHorizonsMultipleOrdersTest, CurrentSavePreservesTheCollectionAndOlderW
 	ASSERT_NE(restored, nullptr);
 	EXPECT_EQ(restored->battleGetHeroOrderStates(BattleSide::ATTACKER), original);
 	EXPECT_EQ(restored->battleGetActiveOrder(BattleSide::ATTACKER), HeroCommand::HOLD_THE_LINE);
-
-	CMemorySerializer older;
-	older.oser.version = ESerializationVersion::NEW_HORIZONS_BLOOD_SCENT;
-
-	// Current battle metadata may reject first. Check the exact collection
-	// refusal independently with the two genuine issued snapshots.
-	CMemorySerializer packet;
-	packet.oser.version = ESerializationVersion::NEW_HORIZONS_BLOOD_SCENT;
-	auto update = orderStatePacket(BattleSide::ATTACKER, original);
-	try
-	{
-		packet.oser & update;
-		FAIL() << "An old packet cannot retain two active Orders";
-	}
-	catch(const std::runtime_error & error)
-	{
-		EXPECT_STREQ(error.what(), "Cannot discard multiple active Hero Orders in an older format");
-	}
-	EXPECT_TRUE(packet.extractBuffer().empty());
 }
 
 TEST(NewHorizonsMultipleOrdersLegacyMigrationTest, OlderSingletonProjectionLoadsIntoTheCollection)

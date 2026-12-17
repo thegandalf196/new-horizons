@@ -357,10 +357,6 @@ TEST_F(NewHorizonsRallyTest, StatePacketAndDetachedBranchesPreserveIndependentEx
 	packetWire.iser & restoredPacket;
 	EXPECT_EQ(restoredPacket.side, BattleSide::ATTACKER);
 	EXPECT_EQ(restoredPacket.state, spent);
-	CMemorySerializer rejectedPacketDowngrade;
-	rejectedPacketDowngrade.oser.version = ESerializationVersion::NEW_HORIZONS_ADVERSE_COMBAT_REROLL;
-	EXPECT_THROW(rejectedPacketDowngrade.oser & packet, std::runtime_error);
-	EXPECT_TRUE(rejectedPacketDowngrade.extractBuffer().empty());
 
 	startRallyBattle(true, false);
 	ASSERT_TRUE(battle()->getMoraleSuppressionState(BattleSide::ATTACKER).available());

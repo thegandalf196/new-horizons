@@ -181,8 +181,4 @@ TEST(NewHorizonsMagicArrowActionTest, TemporalFieldConsumptionStateRoundTripsAnd
 	ASSERT_NO_THROW(currentPacket.iser & restoredPacket);
 	EXPECT_TRUE(restoredPacket.temporalFieldCast);
 
-	CMemorySerializer oldPacket;
-	oldPacket.oser.version = ESerializationVersion::NEW_HORIZONS_SELECTIVE_DISPEL;
-	EXPECT_THROW(oldPacket.oser & packet, std::runtime_error);
-	EXPECT_TRUE(oldPacket.extractBuffer().empty());
 }

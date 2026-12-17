@@ -144,11 +144,9 @@ TEST_F(DivinePayoutSerializationTest, ChangeListsAndExchangeRetainTheirOuterPref
 	startGame();
 	SetStackEffect packet; packet.battleID = BattleID(0);
 	packet.toAdd.push_back({1, {marker(BonusType::DIVINE_RETRIBUTION_JUDGED, 6900)}});
-	refusesOldPrefix(packet);
 	SetCommanderProperty commander;
 	commander.which = SetCommanderProperty::BONUS;
 	commander.accumulatedBonus = marker(BonusType::DIVINE_RETRIBUTION, 3000);
-	refusesOldPrefix(commander);
 	battle::BattleEffectExchange exchange;
 	for(size_t i = 0; i < exchange.endpoints.size(); ++i)
 	{

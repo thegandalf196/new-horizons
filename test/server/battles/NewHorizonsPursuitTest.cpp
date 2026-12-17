@@ -269,10 +269,6 @@ TEST(NewHorizonsPursuitWireTest, ContinuationRequiresThePursuitProtocol)
 	ASSERT_NO_THROW(current.iser & restored);
 	EXPECT_EQ(restored.reason, BattleUnitTurnReason::PURSUIT_CONTINUATION);
 
-	CMemorySerializer old;
-	old.oser.version = ESerializationVersion::NEW_HORIZONS_MASTER_GATE;
-	EXPECT_THROW(old.oser & outgoing, std::runtime_error);
-	EXPECT_TRUE(old.extractBuffer().empty());
 }
 
 TEST_F(NewHorizonsPursuitTest, BattleAIChoosesMovementWithinAllowanceAndNeverAnotherAttack)

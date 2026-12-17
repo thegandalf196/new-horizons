@@ -3,11 +3,6 @@
 #include "../../lib/networkPacks/PacksForClient.h"
 #include "../../lib/serializer/CMemorySerializer.h"
 
-namespace
-{
-using Version = ESerializationVersion;
-}
-
 TEST(LeadershipBypassSerialization, ExplicitOnAndOffRoundTrip)
 {
 	for(bool enabled : {false, true})
@@ -16,7 +11,6 @@ TEST(LeadershipBypassSerialization, ExplicitOnAndOffRoundTrip)
 		source.player = PlayerColor(0);
 		source.leadershipBypass = enabled;
 		CMemorySerializer wire;
-		wire.oser.version = wire.iser.version = Version::NEW_HORIZONS_LEADERSHIP_BYPASS;
 		source.serialize(wire.oser);
 		PlayerCheated target;
 		target.serialize(wire.iser);
@@ -26,12 +20,11 @@ TEST(LeadershipBypassSerialization, ExplicitOnAndOffRoundTrip)
 	}
 }
 
-TEST(LeadershipBypassSerialization, OlderPacketClearsAnExistingValue)
+TEST(LeadershipBypassSerialization, AbsentValueClearsAnExistingValue)
 {
 	PlayerCheated source;
 	source.player = PlayerColor(0);
 	CMemorySerializer wire;
-	wire.oser.version = wire.iser.version = Version::NEW_HORIZONS_GOVERNOR_TERRAIN_PROTOTYPES;
 	source.serialize(wire.oser);
 	PlayerCheated target;
 	target.leadershipBypass = true;
@@ -39,16 +32,3 @@ TEST(LeadershipBypassSerialization, OlderPacketClearsAnExistingValue)
 	EXPECT_FALSE(target.leadershipBypass.has_value());
 }
 
-TEST(LeadershipBypassSerialization, ExplicitValueRejectsOlderWriterBeforePrefix)
-{
-	for(bool enabled : {false, true})
-	{
-		PlayerCheated source;
-		source.player = PlayerColor(0);
-		source.leadershipBypass = enabled;
-		CMemorySerializer wire;
-		wire.oser.version = Version::NEW_HORIZONS_GOVERNOR_TERRAIN_PROTOTYPES;
-		EXPECT_THROW(source.serialize(wire.oser), std::runtime_error);
-		EXPECT_TRUE(wire.extractBuffer().empty());
-	}
-}

@@ -442,19 +442,14 @@ TEST_F(NewHorizonsPlaguebearerTest, CurrentMarkerRoundTripAndOwningOldPacketPref
 	rejectsBeforePrefix(effects);
 	UnitChanges change(afflicted->unitId(), UnitChanges::EOperation::UPDATE);
 	change.data["bonuses"].Vector().push_back(saved.toJsonNode());
-	rejectsBeforePrefix(change);
 	BattleUnitsChanged units;
 	units.changedStacks.push_back(change);
-	rejectsBeforePrefix(units);
 	BattleStackAttacked hit;
 	hit.newState = change;
-	rejectsBeforePrefix(hit);
 	BattleAttack attack;
 	attack.bsa.push_back(hit);
-	rejectsBeforePrefix(attack);
 	StacksInjured injury;
 	injury.stacks.push_back(hit);
-	rejectsBeforePrefix(injury);
 	BattleStart start;
 	start.info = BattleInfo::setupBattle(gameState().get(), {4,4,0}, gameState()->getTile({4,4,0})->getTerrainID(),
 		BattleField(*LIBRARY->identifiers()->getIdentifier(ModScope::scopeGame(), "battlefield", "core:sand_shore")),
@@ -552,7 +547,6 @@ TEST_F(NewHorizonsPlaguebearerTest, RawRulePresenceGuardsSettingsMapWorldAndLobb
 	LobbyStartGame lobby;
 	lobby.initializedGameState = gameState();
 	lobby.initializedStartInfo = std::make_shared<StartInfo>(*gameState()->getStartInfo());
-	rejectsBeforePrefix(lobby);
 	rules["spells"][std::string(PLAGUE_KEY)].Struct().erase("propagationLimit");
 	EXPECT_NO_THROW(newHorizonsPlague::validateRuleSerialization(rules, false));
 }

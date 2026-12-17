@@ -18,18 +18,7 @@ namespace
 {
 using Version = ESerializationVersion;
 enum class Receipt { PHOENIX, REBIRTH, PERFECT, SERENDIPITY, LAST_STAND, CHAIN_GATE };
-constexpr std::array RECEIPTS{Receipt::PHOENIX, Receipt::REBIRTH, Receipt::PERFECT,
-	Receipt::SERENDIPITY, Receipt::LAST_STAND, Receipt::CHAIN_GATE};
-constexpr std::array BOUNDARIES{Version::NEW_HORIZONS_PHOENIX_SPARK, Version::NEW_HORIZONS_REBIRTH_CHAIN,
-	Version::NEW_HORIZONS_PERFECT_FORTUNE, Version::NEW_HORIZONS_LUCK_SERENDIPITY,
-	Version::NEW_HORIZONS_ARMORER_LAST_STAND, Version::NEW_HORIZONS_CHAIN_GATE};
 constexpr std::array NAMES{"phoenix", "rebirthRollback", "perfectFortune", "luckSerendipity", "lastStand", "chainGate"};
-constexpr std::array UNSUPPORTED{"Cannot discard Phoenix Spark death receipt from an older packet",
-	"Cannot discard Rebirth Chain consumption from an older packet", "Cannot discard Perfect Fortune strike state",
-	"Cannot discard Luck Serendipity strike history", "Cannot discard Last Stand attack state update",
-	"Cannot discard Chain Gate attack state"};
-
-Version previous(Version boundary) { return static_cast<Version>(static_cast<int>(boundary) - 1); }
 
 BattleStackAttacked ordinaryHit()
 {
@@ -124,64 +113,6 @@ void publish(const JsonNode & rows)
 }
 
 template<typename Packet>
-void sameReceipt(const Packet & source, const Packet & restored)
-{
-	if constexpr(std::is_same_v<Packet, BattleUnitsChanged>)
-	{
-		ASSERT_EQ(source.phoenixSparkConsumption.has_value(), restored.phoenixSparkConsumption.has_value());
-		ASSERT_EQ(source.rebirthChainConsumption.has_value(), restored.rebirthChainConsumption.has_value());
-		if(source.phoenixSparkConsumption)
-		{
-			EXPECT_EQ(source.phoenixSparkConsumption->side, restored.phoenixSparkConsumption->side);
-			EXPECT_EQ(source.phoenixSparkConsumption->sourceUnitId, restored.phoenixSparkConsumption->sourceUnitId);
-		}
-		if(source.rebirthChainConsumption)
-		{
-			EXPECT_EQ(source.rebirthChainConsumption->side, restored.rebirthChainConsumption->side);
-			EXPECT_EQ(source.rebirthChainConsumption->sourceUnitId, restored.rebirthChainConsumption->sourceUnitId);
-			EXPECT_EQ(source.rebirthChainConsumption->spawnUnitId, restored.rebirthChainConsumption->spawnUnitId);
-			EXPECT_EQ(source.rebirthChainConsumption->rollback, restored.rebirthChainConsumption->rollback);
-		}
-		ASSERT_EQ(source.changedStacks.size(), restored.changedStacks.size());
-		for(size_t i = 0; i < source.changedStacks.size(); ++i)
-		{
-			EXPECT_EQ(source.changedStacks[i].id, restored.changedStacks[i].id);
-			EXPECT_EQ(source.changedStacks[i].operation, restored.changedStacks[i].operation);
-			EXPECT_EQ(source.changedStacks[i].data, restored.changedStacks[i].data);
-		}
-	}
-	else if constexpr(std::is_same_v<Packet, BattleStackAttacked>)
-	{
-		EXPECT_EQ(source.armorerLastStandSide, restored.armorerLastStandSide);
-		EXPECT_EQ(source.armorerLastStandEndsActivation, restored.armorerLastStandEndsActivation);
-		EXPECT_EQ(source.newState.data, restored.newState.data);
-	}
-	else
-	{
-		EXPECT_EQ(source.perfectFortuneSide, restored.perfectFortuneSide);
-		EXPECT_EQ(source.perfectFortuneState, restored.perfectFortuneState);
-		EXPECT_EQ(source.luckSerendipitySide, restored.luckSerendipitySide);
-		EXPECT_EQ(source.luckSerendipityState, restored.luckSerendipityState);
-		EXPECT_EQ(source.chainGateTriggered, restored.chainGateTriggered);
-		EXPECT_EQ(source.flags, restored.flags);
-	}
-}
-
-template<typename Packet>
-void roundTrip(Packet & packet, Receipt family, Version version, const std::vector<std::byte> & bytes)
-{
-	Packet restored;
-	withReceipt(family, true, [&](auto & stale)
-	{
-		if constexpr(std::is_same_v<Packet, std::remove_reference_t<decltype(stale)>>) restored = stale;
-	});
-	CMemorySerializer reader(bytes); reader.iser.version = version;
-	ASSERT_NO_THROW(reader.iser & restored); sameReceipt(packet, restored);
-	const auto rewritten = encode(restored, version);
-	EXPECT_TRUE(rewritten.error.empty()); EXPECT_EQ(rewritten.bytes, bytes);
-}
-
-template<typename Packet>
 void reject(Packet & packet, Version version, const char * message, const std::string & label, JsonNode & rows)
 {
 	const std::vector<std::byte> prefix{std::byte{0x31}, std::byte{0xa7}};
@@ -190,73 +121,6 @@ void reject(Packet & packet, Version version, const char * message, const std::s
 	EXPECT_TRUE(empty.bytes.empty()); EXPECT_EQ(seeded.bytes, prefix);
 	record(rows, label, empty); record(rows, label + "/prefilled", seeded);
 }
-}
-
-TEST(BattlePacketReceiptCompatibilityTest, ReceiptBoundariesAndCurrentPreserveBytesAndReusedDefaults)
-{
-	JsonNode rows;
-	for(const auto family : RECEIPTS)
-		for(const bool populated : {false, true})
-			for(const auto version : {previous(BOUNDARIES[static_cast<size_t>(family)]), BOUNDARIES[static_cast<size_t>(family)], Version::CURRENT})
-				withReceipt(family, populated, [&](auto & packet)
-				{
-					const auto index = static_cast<size_t>(family);
-					const auto label = std::string(NAMES[index]) + "/" + std::to_string(populated) + "/" + std::to_string(static_cast<int>(version));
-					SCOPED_TRACE(label);
-					if(populated && version < BOUNDARIES[index]) reject(packet, version, UNSUPPORTED[index], label, rows);
-					else
-					{
-						const auto result = encode(packet, version); EXPECT_TRUE(result.error.empty());
-						if(result.error.empty()) roundTrip(packet, family, version, result.bytes);
-						record(rows, label, result);
-					}
-				});
-	ASSERT_EQ(rows.Vector().size(), 42u); publish(rows);
-}
-
-TEST(BattlePacketReceiptCompatibilityTest, OuterShapeAndVersionErrorsKeepPriorityOverMalformedUnitState)
-{
-	JsonNode rows;
-	for(const auto family : RECEIPTS)
-		withReceipt(family, true, [&](auto & packet)
-		{
-			using Packet = std::remove_reference_t<decltype(packet)>;
-			const char * expected = "";
-			if constexpr(std::is_same_v<Packet, BattleUnitsChanged>)
-			{
-				if(family == Receipt::PHOENIX)
-				{
-					packet.phoenixSparkConsumption->side = BattleSide::NONE;
-					packet.changedStacks.emplace_back(8, UnitChanges::EOperation::UPDATE);
-					expected = "Invalid Phoenix Spark death provenance";
-				}
-				else { packet.changedStacks.front().id = 99; expected = "Rebirth Chain provenance must accompany exactly its output operation"; }
-				packet.changedStacks.front().data["state"]["heroicSpiritRetaliation"] = JsonNode("bad");
-			}
-			else if constexpr(std::is_same_v<Packet, BattleStackAttacked>)
-			{
-				packet.armorerLastStandSide = static_cast<BattleSide>(99);
-				packet.newState.data["state"]["frozenAppliedRound"] = JsonNode(-2);
-				expected = "Invalid Frozen application receipt in unit update";
-			}
-			else
-			{
-				packet.bsa.front().newState.data["state"]["heroicSpiritRetaliation"] = JsonNode("bad");
-				if(family == Receipt::PERFECT) { packet.perfectFortuneState->enabled = false; expected = "Perfect Fortune used without an enabled perk"; }
-				else if(family == Receipt::SERENDIPITY) { packet.luckSerendipityState->enabled = false; expected = "Invalid Luck Serendipity round history"; }
-				else expected = "Heroic Spirit receipt must be a boolean";
-			}
-			reject(packet, Version::CURRENT, expected, NAMES[static_cast<size_t>(family)], rows);
-		});
-	withReceipt(Receipt::PERFECT, true, [&](auto & packet)
-	{
-		if constexpr(std::is_same_v<std::remove_reference_t<decltype(packet)>, BattleAttack>)
-		{
-			packet.bsa.front().newState.data["state"]["heroicSpiritRetaliation"] = JsonNode("bad");
-			reject(packet, previous(Version::NEW_HORIZONS_PERFECT_FORTUNE), UNSUPPORTED[2], "perfect-version-first", rows);
-		}
-	});
-	publish(rows);
 }
 
 TEST(BattlePacketReceiptCompatibilityTest, LastStandSidesAndActivationEndMatchNestedAttackMarkers)
