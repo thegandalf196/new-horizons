@@ -3,6 +3,7 @@
 #include "Engagement.h"
 #include "EngagementAfterHit.h"
 #include "EngagementCache.h"
+#include "EngagementReactions.h"
 #include "EngagementUnit.h"
 #include "EngagementWalkParts.h"
 
@@ -10,6 +11,7 @@
 #include "../CUnitState.h"
 #include "../IBattleState.h"
 #include "../NewHorizonsArmorer.h"
+#include "../NewHorizonsBulwark.h"
 #include "../NewHorizonsCombatSkills.h"
 #include "../NewHorizonsFrozen.h"
 #include "../NewHorizonsOffense.h"
@@ -218,7 +220,8 @@ void engagementAfterHit(const CBattleInfoCallback & battle, const Engagement & e
 	Outcome & outcome)
 {
 	// A walk that rolls no chance lands only what is certain.
-	if(!spent.landing && std::ranges::none_of(engagement.afterHit[attackersBlow ? 0 : 1], &AfterHitSpell::certain)
+	const bool pair = victimUnit.state().unitId() == (attackersBlow ? engagement.defender : engagement.attacker);
+	if(!spent.landing && pair && std::ranges::none_of(engagement.afterHit[attackersBlow ? 0 : 1], &AfterHitSpell::certain)
 		&& newHorizonsFrozen::chancePercent(battle.getBattle()->getMagicRules()) < 100)
 		return;
 	const auto rolls = afterHit::rolls(battle, engagement, blow, info, actorUnit.state(), victimUnit.state(), frozenBeforeHit);
@@ -241,8 +244,27 @@ void engagementAfterHit(const CBattleInfoCallback & battle, const Engagement & e
 		}
 		afterHit::land(battle, roll, actorUnit.state(), victimUnit);
 	}
-	(attackersBlow ? outcome.dealt : outcome.taken) += healthBefore - victimUnit.state().getAvailableHealth();
-	(attackersBlow ? outcome.killed : outcome.lost) += countBefore - victimUnit.state().getCount();
+	walkRecord(engagement, outcome, victimUnit.state().unitId(), attackersBlow,
+		healthBefore - victimUnit.state().getAvailableHealth(), countBefore - victimUnit.state().getCount());
+}
+
+/// Bulwark sends part of the health a Defending victim lost back at its striker, once the blow
+/// and what follows it are over.
+void engagementReflect(const CBattleInfoCallback & battle, const Engagement & engagement, const Blow & blow,
+	const BattleAttackInfo & info, CUnitState & actor, const CUnitState & victim, int64_t received, bool attackersBlow,
+	Outcome & outcome)
+{
+	if(received <= 0 || !actor.alive() || !newHorizonsCombatSkills::isPhysicalCreatureAttack(&actor, info.physicalDamage))
+		return;
+	int64_t reflected = newHorizonsBulwark::reflectedDamage(received,
+		reactions::bulwarkReflection(battle, actor, victim, blow.ranged));
+	if(reflected <= 0)
+		return;
+	const auto countBefore = actor.getCount();
+	const auto healthBefore = actor.getAvailableHealth();
+	actor.damage(reflected, false, DamageProvenance::PHYSICAL_CREATURE);
+	walkRecord(engagement, outcome, actor.unitId(), !attackersBlow, healthBefore - actor.getAvailableHealth(),
+		countBefore - actor.getCount());
 }
 
 /// Strikes one admitted blow on the walked units and returns what it did.
@@ -258,6 +280,9 @@ BlowOutcome engagementStrike(const CBattleInfoCallback & battle, const Engagemen
 	engagementChances(battle, blow, actor, victim, favoured, spent.fortune, info);
 	if(std::exchange(spent.jumping, false))
 		info.sampledBaseDamage = engagementPick(battle.battleAttackBaseDamageRange(info), roll, attackersBlow);
+	// Relentless Assault adds to the attacker's own blows on the unit they struck first.
+	if(attackersBlow && blow.role == BlowRole::PRIMARY && victim.unitId() == engagement.relentlessTarget)
+		info.relentlessAssaultDamagePercent = engagement.relentlessPercent;
 	BlowOutcome result{blow, battle.calculateDmgRange(info)};
 	result.lucky = info.luckyStrike;
 	result.unlucky = info.unluckyStrike;
@@ -274,7 +299,7 @@ BlowOutcome engagementStrike(const CBattleInfoCallback & battle, const Engagemen
 	result.damage = healthBefore - victim.getAvailableHealth();
 	result.kills = countBefore - victim.getCount();
 	spent.struck = {info.luckyStrike, info.unluckyStrike, info.deathBlow, info.doubleDamage, info.sampledBaseDamage,
-		!victim.alive()};
+		!victim.alive(), info.relentlessAssaultDamagePercent};
 	spent.previousDamage = result.damage;
 	if(attackersBlow)
 		spent.shotKills += result.kills;
@@ -291,14 +316,74 @@ BlowOutcome engagementStrike(const CBattleInfoCallback & battle, const Engagemen
 	if(result.damage > 0 && newHorizonsParalyzingGaze::qualifiesAttack(battle, &actor, &victim, blow.ranged, info.physicalDamage, false)
 		&& !std::exchange(spent.gaze[attackersBlow ? 1 : 0], true))
 		victimUnit.add(newHorizonsParalyzingGaze::marker());
-	// Counterfire is a reaction shot, not a retaliation: it spends a shot but no retaliation.
-	actor.afterAttack(blow.ranged, blow.role != BlowRole::PRIMARY && blow.role != BlowRole::COUNTERFIRE,
-		newHorizonsCombatSkills::isPhysicalAttackDamage(&actor, blow.ranged));
+	// Counterfire and the pre-emptive strikes are reactions: they spend no retaliation.
+	const bool retaliation = blow.role == BlowRole::RETALIATION || blow.role == BlowRole::FIRST_STRIKE
+		|| blow.role == BlowRole::RANGED_RETALIATION;
+	actor.afterAttack(blow.ranged, retaliation, newHorizonsCombatSkills::isPhysicalAttackDamage(&actor, blow.ranged));
 	engagementEndEffects(blow, actorUnit, victimUnit, consumed.shatter, result.damage > 0);
 	engagementAfterHit(battle, engagement, blow, info, actorUnit, victimUnit, consumed.frozen, attackersBlow, spent, outcome);
+	engagementReflect(battle, engagement, blow, info, actor, victim, result.damage, attackersBlow, outcome);
 	// Last Stand on the attacker, after an answer, ends its activation: no blow follows.
 	spent.ended = spent.ended || (stand && !attackersBlow);
 	return result;
+}
+
+/// The unit a blow strikes: Protect's protector, or the ward once the protector is gone.
+WalkedUnit * engagementVictim(EngagementParty & party, Blow & blow)
+{
+	auto * victim = party.get(blow.victim);
+	if(!blow.ward || (victim && victim->state().alive()))
+		return victim;
+	blow.victim = std::exchange(blow.ward, 0);
+	return party.get(blow.victim);
+}
+
+/// What doAttackAction asks last before an answer: the side's Armorer Defiant for one the
+/// attacker's block would deny, then the attacker's Fearless Advance, a chance roll.
+bool engagementAnswers(const CBattleInfoCallback & battle, const Blow & blow, const CUnitState & actor,
+	EngagementSpent & spent, Outcome & outcome)
+{
+	if(blow.defiant && !engagementDefiant(battle, actor, true, spent))
+		return false;
+	if(!blow.fearless || !spent.landing)
+		return true;
+	const bool prevented = outcome.rolls < 32 && (*spent.landing >> outcome.rolls & 1) != 0;
+	++outcome.rolls;
+	if(prevented)
+		outcome.landed.emplace_back("Fearless Advance");
+	return !prevented;
+}
+
+/// The pre-emptive strikes makeAttack makes before the blow they answer, each while both
+/// units stand and, for Battlecraft and Bulwark, while the strike is unspent. False: the
+/// blow they answer is no longer made.
+bool engagementPreempts(const CBattleInfoCallback & battle, const Engagement & engagement, const std::vector<Blow> & preempts,
+	EngagementParty & party, Roll roll, bool chances, EngagementSpent & spent, Outcome & outcome)
+{
+	for(auto blow : preempts)
+	{
+		const bool attackersBlow = blow.actor == engagement.attacker;
+		auto * actorUnit = party.get(blow.actor);
+		auto * victimUnit = engagementVictim(party, blow);
+		if(!actorUnit || !victimUnit)
+			continue;
+		auto & actor = actorUnit->state();
+		const auto & victim = victimUnit->state();
+		const bool unspent = blow.preempt == Preempt::BATTLECRAFT ? reactions::battlecraftPreemptive(battle, victim, actor) > 0
+			: blow.preempt != Preempt::BULWARK || reactions::bulwarkPreemptive(battle, victim, actor) > 0;
+		if(!unspent || !actor.alive() || !victim.alive() || newHorizonsFrozen::isFrozen(actor))
+			continue;
+		if(blow.preempt == Preempt::BATTLECRAFT)
+			actor.battlecraftPreemptiveStrikeRound = battle.battleGetRound();
+		if(blow.preempt == Preempt::BULWARK)
+			actor.bulwarkPreemptiveUsed = true;
+		auto result = engagementStrike(battle, engagement, blow, *actorUnit, *victimUnit, roll, chances, attackersBlow, spent, outcome);
+		walkRecord(engagement, outcome, blow.victim, attackersBlow, result.damage, result.kills);
+		outcome.blows.push_back(std::move(result));
+		if(!victimUnit->state().alive() || !actor.alive() || spent.ended)
+			return false;
+	}
+	return true;
 }
 
 cache::UnitFacts engagementFacts(const CBattleInfoCallback & battle, const Unit & unit)
@@ -325,24 +410,33 @@ Outcome walk(const CBattleInfoCallback & battle, const Engagement & engagement, 
 	EngagementSpent spent;
 	spent.landing = landing;
 	spent.gaze = {attackerFacts.gaze, defenderFacts.gaze};
+	std::vector<Blow> preempting; ///< the pre-emptive strikes waiting for the blow they answer
 	for(int index = 0; index < static_cast<int>(engagement.blows.size()); ++index)
 	{
-		const auto & blow = engagement.blows[index];
-		const bool attackersBlow = blow.actor == engagement.attacker;
-		auto & actorUnit = attackersBlow ? walkedAttacker : walkedDefender;
-		auto & victimUnit = attackersBlow ? walkedDefender : walkedAttacker;
-		// Last Stand on the attacker ends its own blows; an answer already provoked still comes.
-		if(spent.ended && attackersBlow)
+		auto blow = engagement.blows[index];
+		if(blow.role == BlowRole::PREEMPTIVE)
+		{
+			preempting.push_back(blow);
 			continue;
-		if(!engagementAdmits(battle, blow, actorUnit, victimUnit, attackersBlow, spent, outcome.killed))
+		}
+		const auto preempts = std::exchange(preempting, {});
+		const bool attackersBlow = blow.actor == engagement.attacker;
+		auto * actorUnit = party.get(blow.actor);
+		auto * victimUnit = engagementVictim(party, blow);
+		// Last Stand on the attacker ends its own blows; an answer already provoked still comes.
+		if((spent.ended && attackersBlow) || !actorUnit || !victimUnit
+			|| !engagementAdmits(battle, blow, *actorUnit, *victimUnit, attackersBlow, spent, outcome.killed)
+			|| !engagementAnswers(battle, blow, actorUnit->state(), spent, outcome))
+			continue;
+		if(!engagementPreempts(battle, engagement, preempts, party, roll, chances, spent, outcome)
+			|| !actorUnit->state().alive() || !victimUnit->state().alive() || (spent.ended && attackersBlow))
 			continue;
 		spent.jumping = std::ranges::any_of(engagement.shares, [index](const Share & share)
 		{
 			return share.kind == ShareKind::JUMP && share.ofBlow == index;
 		});
-		auto result = engagementStrike(battle, engagement, blow, actorUnit, victimUnit, roll, chances, attackersBlow, spent, outcome);
-		(attackersBlow ? outcome.dealt : outcome.taken) += result.damage;
-		(attackersBlow ? outcome.killed : outcome.lost) += result.kills;
+		auto result = engagementStrike(battle, engagement, blow, *actorUnit, *victimUnit, roll, chances, attackersBlow, spent, outcome);
+		walkRecord(engagement, outcome, blow.victim, attackersBlow, result.damage, result.kills);
 		outcome.blows.push_back(std::move(result));
 		if(!engagement.shares.empty())
 			engagementShares(battle, party, index, roll, chances, spent, outcome);

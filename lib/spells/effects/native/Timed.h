@@ -2,6 +2,7 @@
 #pragma once
 #include "UnitEffect.h"
 #include "../../../bonuses/Bonus.h"
+#include <functional>
 #include <optional>
 
 namespace nativeEvents { struct Context; }
@@ -19,6 +20,9 @@ public:
 	/// `combinedDurations` also reads a list of durations, such as Blind's.
 	std::optional<std::vector<Bonus>> preparedRecipientBonuses(const Mechanics *, const battle::Unit *,
 		bool combinedDurations = false) const;
+	/// What apply gives the unit: every descriptor materialized as the server does, finished as
+	/// the packet recorder finishes it. Empty when the cast is not allowed.
+	std::optional<std::vector<Bonus>> landedBonuses(const Mechanics *, const battle::Unit *) const;
 	/// Whether a new cast adds to the effect the stack holds rather than replacing it.
 	bool cumulative() const { return parameters["cumulative"].Bool(); }
 	ForecastImplementation forecastImplementation(const Mechanics *) const override { return ForecastImplementation::CANONICAL_TIMED; }
@@ -40,6 +44,8 @@ private:
 	CastPlan prepareCast(const Mechanics *) const;
 	RecipientPlan prepareRecipient(const Mechanics *, const battle::Unit *, const CastPlan &) const;
 	static bool slowSpeed(const Mechanics &);
+	std::optional<std::vector<Bonus>> recipientBonuses(const Mechanics *, const battle::Unit *, bool numericOnly,
+		const std::function<std::optional<Bonus>(const JsonNode &)> & materialize) const;
 	bool bindPatch, shieldPatch;
 	JsonMap convert(const Mechanics *) const;
 	void specialty(const Mechanics *, const battle::Unit *, JsonMap &, double * preparedValue = nullptr) const;

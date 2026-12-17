@@ -2,6 +2,7 @@
 #include "StdInc.h"
 #include "../../../battle/NewHorizonsSylvanTacticsV2.h"
 #include "Timed.h"
+#include "../../../combatScripts/NativeJsonParameters.h"
 #include "../../ISpellMechanics.h"
 #include "../../CSpell.h"
 #include "../../../battle/Unit.h"
@@ -158,10 +159,29 @@ std::optional<std::vector<Bonus>> Timed::preparedRecipientBonuses(const Mechanic
 	if(!parameters["bonus"].isNull() && !parameters["bonus"].isStruct()) return std::nullopt;
 	for(const auto & [name, descriptor] : parameters["bonus"].Struct())
 		if(!descriptorShape(descriptor, combinedDurations)) return std::nullopt;
+	const auto spell = newHorizonsMagic::effectSpellForCast(*mechanics)->getId();
+	return recipientBonuses(mechanics, unit, true, [spell, combinedDurations](const JsonNode & descriptor)
+	{
+		return numericBonus(descriptor, spell, combinedDurations);
+	});
+}
+
+std::optional<std::vector<Bonus>> Timed::landedBonuses(const Mechanics * mechanics, const battle::Unit * unit) const
+{
+	if(!mechanics || !unit || (!parameters["bonus"].isNull() && !parameters["bonus"].isStruct())) return std::nullopt;
+	return recipientBonuses(mechanics, unit, false, [](const JsonNode & descriptor)
+	{
+		return std::optional(nativeRules::bonusFromDescriptor(descriptor));
+	});
+}
+
+std::optional<std::vector<Bonus>> Timed::recipientBonuses(const Mechanics * mechanics, const battle::Unit * unit,
+	bool numericOnly, const std::function<std::optional<Bonus>(const JsonNode &)> & materialize) const
+{
 	const auto cast = prepareCast(mechanics);
 	if(!cast.allowed) return std::nullopt;
 	auto plan = prepareRecipient(mechanics, unit, cast);
-	if(plan.prepared && (plan.prepared->limiter || plan.prepared->updater || plan.prepared->propagator
+	if(numericOnly && plan.prepared && (plan.prepared->limiter || plan.prepared->updater || plan.prepared->propagator
 		|| plan.prepared->propagationUpdater || plan.prepared->parameters
 		|| plan.prepared->type == BonusType::COMBAT_EVENT_TRIGGER)) return std::nullopt;
 	const auto spell = newHorizonsMagic::effectSpellForCast(*mechanics)->getId();
@@ -172,7 +192,7 @@ std::optional<std::vector<Bonus>> Timed::preparedRecipientBonuses(const Mechanic
 		{ result.push_back(*plan.prepared); plan.prepared.reset(); }
 		if(plan.preparedKey.empty() || std::string_view(name) != plan.preparedKey)
 		{
-			auto bonus = numericBonus(descriptor, spell, combinedDurations);
+			auto bonus = materialize(descriptor);
 			if(!bonus) return std::nullopt;
 			result.push_back(std::move(*bonus));
 		}

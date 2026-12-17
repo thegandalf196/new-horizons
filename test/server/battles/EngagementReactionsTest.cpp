@@ -1,0 +1,228 @@
+/* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
+#include "StdInc.h"
+
+#include "EngagementForecastFixture.h"
+#include "HistoricalOrderFixture.h"
+
+#include "../../../lib/battle/BattleInfo.h"
+#include "../../../lib/battle/ConsecratedArms.h"
+#include "../../../lib/battle/HeroCommand.h"
+#include "../../../lib/battle/NewHorizonsArmorer.h"
+#include "../../../lib/battle/NewHorizonsCombatSkills.h"
+#include "../../../lib/battle/NewHorizonsOffense.h"
+#include "../../../lib/IGameSettings.h"
+#include "../../../lib/mapping/CMap.h"
+
+/// What a struck stack answers with from inside the blow, and what may lift or prevent an
+/// answer: the forecast's description against the server.
+class EngagementReactionsTest : public engagementTest::EngagementForecastFixture
+{
+protected:
+	/// The battle uses the original eight Orders, which still have Protect, instead of the current ones.
+	bool historicalOrders = false;
+
+	void mapLoaded(CMap * loaded) override
+	{
+		EngagementForecastFixture::mapLoaded(loaded);
+		const JsonNode file(JsonPath::builtin(historicalOrders ? "config/newHorizonsCombatV3" : "config/newHorizonsCombat"));
+		if(historicalOrders)
+			historicalOrderTest::install(*loaded, file["combat"]["heroCommands"]);
+		else
+			loaded->overrideGameSetting(EGameSettings::COMBAT_HERO_COMMANDS, file["combat"]["heroCommands"]);
+	}
+
+	static bool has(const battle::engagement::Engagement & description, battle::engagement::Preempt kind)
+	{
+		return std::ranges::any_of(description.blows, [kind](const auto & blow) { return blow.preempt == kind; });
+	}
+
+	void defending(const CStack * stack)
+	{
+		spend(stack, [](battle::CUnitState & state) { state.defending = true; });
+	}
+
+	/// The defender's side Order, issued this round.
+	void order(HeroCommand command, uint32_t primary = HeroOrderState::INVALID_UNIT_ID,
+		uint32_t secondary = HeroOrderState::INVALID_UNIT_ID)
+	{
+		HeroOrderState state;
+		state.command = command;
+		state.issuedRound = battle()->getRound();
+		state.primaryTargetUnitId = primary;
+		state.secondaryTargetUnitId = secondary;
+		battle()->setHeroOrderState(BattleSide::DEFENDER, state);
+	}
+};
+
+TEST_F(EngagementReactionsTest, BattlecraftAndBulwarkStrikeBeforeTheBlowTheyAnswer)
+{
+	startGame();
+	ASSERT_NO_FATAL_FAILURE(train(defenderSideHero, "battlecraft", {"entrench", "preEmptiveStrike"}));
+	// Bulwark's strike and reflection come with its rank alone.
+	const int bulwark = SecondarySkill::decode("new-horizons:bulwarkOfTheMire");
+	ASSERT_GE(bulwark, 0);
+	defenderSideHero->setSecSkillLevel(SecondarySkill(bulwark), MasteryLevel::ADVANCED, ChangeValueMode::ABSOLUTE);
+	startBattle();
+	beginCombat();
+	const auto prepare = [this](CStack *, CStack * defender) { defending(defender); };
+	auto * attacker = addStack(BattleSide::ATTACKER, creatureByName("core:crusader"), BattleHex(5, 5), 20);
+	auto * defender = addStack(BattleSide::DEFENDER, creatureByName("core:swordsman"), BattleHex(6, 5), 20);
+	ASSERT_TRUE(attacker && defender);
+	prepare(attacker, defender);
+	const auto description = battle::engagement::meleeEngagement(*battle(), *attacker, *defender, {attacker->getPosition()});
+	ASSERT_TRUE(description.supported()) << description.unsupported;
+	EXPECT_TRUE(has(description, battle::engagement::Preempt::BATTLECRAFT));
+	EXPECT_TRUE(has(description, battle::engagement::Preempt::BULWARK));
+	remove(attacker, defender);
+	// The second rank of Bulwark also sends part of each blow back.
+	verifyPair("core:crusader", "core:swordsman", {{10, 30}, {20, 20}, {40, 10}}, prepare, 8);
+}
+
+TEST_F(EngagementReactionsTest, RelentlessAssaultAddsToTheBlowsOnItsTarget)
+{
+	startGame();
+	ASSERT_NO_FATAL_FAILURE(learn(attackerSideHero, newHorizonsOffense::SKILL,
+		{"new-horizons:offense.encirclement", newHorizonsOffense::VENGEANCE, newHorizonsOffense::RELENTLESS_ASSAULT}));
+	startBattle();
+	beginCombat();
+	const auto prepare = [this](CStack *, CStack * defender)
+	{
+		auto & state = battle()->getSide(BattleSide::ATTACKER).relentlessAssault;
+		state = {};
+		state.targetUnitId = defender->unitId();
+		state.tier = 1;
+		state.activationInitialized = true;
+	};
+	auto [attacker, defender] = deploy(Striker::DOUBLE, Target::PLAIN, 20, 20);
+	prepare(attacker, defender);
+	const auto description = battle::engagement::meleeEngagement(*battle(), *attacker, *defender, {attacker->getPosition()});
+	EXPECT_EQ(description.relentlessPercent, 20);
+	remove(attacker, defender);
+	verifyPair("core:crusader", "core:swordsman", {{10, 30}, {30, 10}}, prepare, 8);
+}
+
+TEST_F(EngagementReactionsTest, DefiantLiftsTheAttackersRetaliationBlock)
+{
+	startGame();
+	ASSERT_NO_FATAL_FAILURE(learn(defenderSideHero, newHorizonsArmorer::SKILL_ID,
+		{newHorizonsCombatSkills::PAVISE_PERK_ID, "new-horizons:armorer.defiant", newHorizonsCombatSkills::BASTION_PERK_ID}));
+	startBattle();
+	beginCombat();
+	const auto prepare = [this](CStack * attacker, CStack *)
+	{
+		blockRetaliation(attacker);
+		for(const auto side : {BattleSide::ATTACKER, BattleSide::DEFENDER})
+			battle()->getSide(side).armorerDefiant = {};
+	};
+	auto * attacker = addStack(BattleSide::ATTACKER, creatureByName("core:swordsman"), BattleHex(5, 5), 20);
+	auto * defender = addStack(BattleSide::DEFENDER, creatureByName("core:swordsman"), BattleHex(6, 5), 20);
+	ASSERT_TRUE(attacker && defender);
+	calm(attacker, defender);
+	prepare(attacker, defender);
+	const auto description = battle::engagement::meleeEngagement(*battle(), *attacker, *defender, {attacker->getPosition()});
+	EXPECT_TRUE(std::ranges::any_of(description.blows, [](const auto & blow) { return blow.defiant; }));
+	remove(attacker, defender);
+	verifyPair("core:swordsman", "core:swordsman", {{10, 30}, {20, 20}}, prepare, 8);
+}
+
+TEST_F(EngagementReactionsTest, FearlessAdvanceMayPreventTheAnswer)
+{
+	startGame();
+	startBattle();
+	beginCombat();
+	const auto prepare = [](CStack * attacker, CStack *)
+	{
+		consecratedArms::Policy policy;
+		policy.rank = 1;
+		policy.perks = static_cast<uint16_t>(consecratedArms::Perk::FEARLESS_ADVANCE);
+		for(const auto & bonus : consecratedArms::prayerBonuses(consecratedArms::Prayer::DAUNTLESS_ASSAULT, 200, policy, 3, 1))
+			attacker->addNewBonus(std::make_shared<Bonus>(bonus));
+	};
+	auto * attacker = addStack(BattleSide::ATTACKER, creatureByName("core:swordsman"), BattleHex(5, 5), 20);
+	auto * defender = addStack(BattleSide::DEFENDER, creatureByName("core:swordsman"), BattleHex(6, 5), 20);
+	ASSERT_TRUE(attacker && defender);
+	calm(attacker, defender);
+	prepare(attacker, defender);
+	const auto description = battle::engagement::meleeEngagement(*battle(), *attacker, *defender, {attacker->getPosition()});
+	ASSERT_TRUE(description.supported()) << description.unsupported;
+	EXPECT_TRUE(std::ranges::any_of(description.blows, [](const auto & blow) { return blow.fearless; }));
+	const auto shown = battle::engagement::forecast(*battle(), description, *attacker, *defender);
+	EXPECT_EQ(shown.taken.damage.min, 0) << "the answer may not come";
+	EXPECT_EQ(shown.takenEffect, "Fearless Advance");
+	remove(attacker, defender);
+	verifyPair("core:swordsman", "core:swordsman", {{10, 30}, {20, 20}}, prepare, 10);
+}
+
+TEST_F(EngagementReactionsTest, BraceStrikesTheChargingAttackerFirst)
+{
+	startGame();
+	startBattle();
+	beginCombat();
+	for(int seedValue = 1; seedValue <= 8; ++seedValue)
+	{
+		SCOPED_TRACE(testing::Message() << "seed " << seedValue);
+		order(HeroCommand::BRACE);
+		auto * attacker = addStack(BattleSide::ATTACKER, creatureByName("core:swordsman"), BattleHex(3, 5), 20);
+		auto * defender = addStack(BattleSide::DEFENDER, creatureByName("core:swordsman"), BattleHex(10, 5), 20);
+		ASSERT_TRUE(attacker && defender);
+		calm(attacker, defender);
+		const BattleHex from(9, 5);
+		const int distance = static_cast<int>(battle()->battleGetDistances(attacker, attacker->getPosition())[from.toInt()]);
+		ASSERT_GE(distance, 3);
+		const auto description = battle::engagement::meleeEngagement(*battle(), *attacker, *defender, {from, distance, 0});
+		EXPECT_TRUE(has(description, battle::engagement::Preempt::BRACE));
+		ASSERT_NO_FATAL_FAILURE(verify(description, attacker, defender, seedValue, [&]
+		{
+			battle()->activeStack = attacker->unitId();
+			return gameHandler->battles->makePlayerBattleAction(BattleID(0), battle()->sideToPlayer(attacker->unitSide()),
+				BattleAction::makeMeleeAttack(attacker, defender->getPosition(), from));
+		}));
+	}
+}
+
+TEST_F(EngagementReactionsTest, ProtectSendsTheFirstBlowToTheProtector)
+{
+	historicalOrders = true;
+	startGame();
+	startBattle();
+	beginCombat();
+	for(int seedValue = 1; seedValue <= 8; ++seedValue)
+	{
+		SCOPED_TRACE(testing::Message() << "seed " << seedValue);
+		auto [attacker, ward] = deploy(Striker::DOUBLE, Target::PLAIN, 20, 20);
+		auto * protector = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(7, 5), 20);
+		ASSERT_TRUE(protector);
+		calm(protector, ward);
+		order(HeroCommand::PROTECT, protector->unitId(), ward->unitId());
+		const auto description = battle::engagement::meleeEngagement(*battle(), *attacker, *ward, {attacker->getPosition()});
+		ASSERT_TRUE(description.supported()) << description.unsupported;
+		ASSERT_FALSE(description.blows.empty());
+		EXPECT_EQ(description.blows.front().victim, protector->unitId());
+		EXPECT_EQ(description.blows.front().ward, ward->unitId());
+		alsoStruck = {protector->unitId()};
+		ASSERT_NO_FATAL_FAILURE(verify(description, attacker, ward, seedValue,
+			[&] { return attack(attacker, ward->getPosition()); }, {protector}));
+		alsoStruck.clear();
+		BattleUnitsChanged pack;
+		pack.battleID = BattleID(0);
+		pack.changedStacks.emplace_back(protector->unitId(), UnitChanges::EOperation::REMOVE);
+		gameHandler->sendAndApply(pack);
+	}
+}
+
+TEST_F(EngagementReactionsTest, AfterHitBindDiseaseAndDispelAreFollowed)
+{
+	startGame();
+	startBattle();
+	beginCombat();
+	verifyPair("core:dendroidGuard", "core:swordsman", {{10, 20}, {20, 10}}, {}, 6);
+	verifyPair("core:zombie", "core:swordsman", {{20, 20}, {40, 10}}, {}, 10);
+	const auto buff = [](CStack *, CStack * defender)
+	{
+		auto stoneSkin = std::make_shared<Bonus>(BonusDuration::N_TURNS, BonusType::PRIMARY_SKILL, BonusSource::SPELL_EFFECT, 5,
+			BonusSourceID(SpellID(SpellID::STONE_SKIN)), BonusSubtypeID(PrimarySkill::DEFENSE));
+		stoneSkin->turnsRemain = 3;
+		defender->addNewBonus(stoneSkin);
+	};
+	verifyPair("core:fireDragonFly", "core:swordsman", {{10, 20}, {30, 10}}, buff, 10);
+}

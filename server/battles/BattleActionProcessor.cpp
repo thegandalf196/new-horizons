@@ -15,6 +15,7 @@
 #include "../../lib/battle/NewHorizonsCoordinatedMarks.h"
 #include "../../lib/battle/BattleAttackInfo.h"
 #include "../../lib/battle/engagement/Engagement.h"
+#include "../../lib/battle/engagement/EngagementReactions.h"
 #include "../../lib/battle/engagement/EngagementShares.h"
 #include "../../lib/battle/NewHorizonsConfluxCombatSpecialties.h"
 #include "../../lib/battle/AttackBaseDamageRoll.h"
@@ -3239,18 +3240,13 @@ void BattleActionProcessor::makeAttack(const CBattleInfoCallback & battle, const
 	// against a Defending friendly creature this round. Its own pre-emptive
 	// damage marker and counter flag prevent recursion without spending
 	// ordinary retaliation.
-	if(defender && !attack.ranged && !attack.brace && attack.preemptiveDamagePercent <= 0
-		&& newHorizonsCombatSkills::isPhysicalCreatureAttack(attacker, true)
-		&& battle.battleMatchOwner(attacker, defender, false))
+	if(defender && !attack.ranged && !attack.brace && attack.preemptiveDamagePercent <= 0)
 	{
-		const auto * defenderHero = battle.battleGetOwnerHero(defender);
-		const auto round = battle.battleGetRound();
-		const int percent = newHorizonsBattlecraft::preemptiveStrikeDamagePercent(
-			defenderHero, defender, round);
+		const int percent = battle::engagement::reactions::battlecraftPreemptive(battle, *attacker, *defender);
 		if(percent > 0)
 		{
 			auto state = defender->acquireState();
-			state->battlecraftPreemptiveStrikeRound = round;
+			state->battlecraftPreemptiveStrikeRound = battle.battleGetRound();
 			BattleUnitsChanged changed;
 			changed.battleID = battle.getBattle()->getBattleID();
 			UnitChanges update(state->unitId(), UnitChanges::EOperation::UPDATE);
@@ -3274,15 +3270,8 @@ void BattleActionProcessor::makeAttack(const CBattleInfoCallback & battle, const
 		}
 	}
 
-	const auto * bulwarkHero = defender && defender->defended()
-		&& newHorizonsCombatSkills::isOrdinaryCreatureAttacker(defender)
-		? battle.battleGetOwnerHero(defender) : nullptr;
-	const int bulwarkReflectionBasisPoints = bulwarkHero
-		&& newHorizonsCombatSkills::isOrdinaryCreatureAttacker(attacker)
-		? newHorizonsBulwark::reflectionBasisPoints(newHorizonsBulwark::rank(bulwarkHero),
-			attack.ranged, newHorizonsBulwark::hasThickHide(bulwarkHero),
-			newHorizonsBulwark::hasVengefulMire(bulwarkHero))
-		: 0;
+	const int bulwarkReflectionBasisPoints = defender
+		? battle::engagement::reactions::bulwarkReflection(battle, *attacker, *defender, attack.ranged) : 0;
 
 	// Brace answers every qualifying incoming melee attack after the enemy has
 	// voluntarily crossed three or more hexes. The recursive pre-emptive strike
@@ -3296,14 +3285,9 @@ void BattleActionProcessor::makeAttack(const CBattleInfoCallback & battle, const
 			return;
 	}
 
-	if(defender && !attack.ranged && !attack.counter && defender->defended()
-		&& newHorizonsCombatSkills::isOrdinaryCreatureAttacker(defender)
-		&& newHorizonsCombatSkills::isOrdinaryCreatureAttacker(attacker)
-		&& !defender->acquireState()->bulwarkPreemptiveUsed)
+	if(defender && !attack.ranged && !attack.counter)
 	{
-		const int percent = newHorizonsBulwark::preemptivePercent(
-			newHorizonsBulwark::rank(battle.battleGetOwnerHero(defender)),
-			newHorizonsBulwark::hasBogAmbush(battle.battleGetOwnerHero(defender)));
+		const int percent = battle::engagement::reactions::bulwarkPreemptive(battle, *attacker, *defender);
 		if(percent > 0)
 		{
 			auto state = defender->acquireState();
@@ -4306,7 +4290,8 @@ DamageEstimation BattleActionProcessor::applyBattleEffects(const CBattleInfoCall
 	auto bai = battle::engagement::blowInfo({.actor = attackerState->unitId(), .victim = def->unitId(), .role = role,
 		.ranged = bat.shot(), .secondary = secondary, .index = attackerState->rangedFollowUpDamagePercent > 0 ? 0 : payload.attackIndex,
 		.travel = role == BlowRole::RETALIATION ? attack.defenderVoluntaryTravelDistance : attack.distance,
-		.voluntaryFlight = attack.voluntaryFlightDistance}, *attackerState, *def);
+		.voluntaryFlight = attack.voluntaryFlightDistance,
+		.preempt = bracePreemptive ? battle::engagement::Preempt::BRACE : battle::engagement::Preempt::NONE}, *attackerState, *def);
 	bai.dreadCavalryDamagePercent = dreadCavalryDamagePercent;
 	bai.bracePreemptive = bracePreemptive;
 	bai.preemptiveDamagePercent = preemptiveDamagePercent;

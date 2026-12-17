@@ -89,14 +89,15 @@ TEST_F(EngagementMeleeForecastTest, EachSidesViewDescribesAndForecastsTheSameAtt
 	}
 }
 
-TEST_F(EngagementMeleeForecastTest, ShippedCreaturesReportWhyTheirAttackIsNotDescribed)
+TEST_F(EngagementMeleeForecastTest, EveryShippedCreatureAttackIsDescribed)
 {
 	namespace engagement = battle::engagement;
 	startGame();
 	startBattle();
 	beginCombat();
 	std::map<std::string, int> causes;
-	int described = 0;
+	int melee = 0;
+	int shots = 0;
 	for(const auto & creature : LIBRARY->creh->objects)
 	{
 		if(!creature || creature->special)
@@ -104,16 +105,25 @@ TEST_F(EngagementMeleeForecastTest, ShippedCreaturesReportWhyTheirAttackIsNotDes
 		auto * attacker = addStack(BattleSide::ATTACKER, creature->getId(), BattleHex(5, 5), 10);
 		auto * defender = addStack(BattleSide::DEFENDER, creatureByName("core:swordsman"), BattleHex(7, 5), 10);
 		ASSERT_TRUE(attacker && defender);
-		const auto description = engagement::meleeEngagement(*battle(), *attacker, *defender, {BattleHex(6, 5)});
-		if(description.supported())
-			++described;
-		else
-			++causes[description.unsupported];
+		const auto described = [&](const engagement::Engagement & description, int & count)
+		{
+			++count;
+			if(!description.supported())
+				++causes[creature->getJsonKey() + ": " + description.unsupported];
+		};
+		described(engagement::meleeEngagement(*battle(), *attacker, *defender, {BattleHex(6, 5)}), melee);
+		remove(attacker, defender);
+		if(!creature->hasBonusOfType(BonusType::SHOOTER))
+			continue;
+		attacker = addStack(BattleSide::ATTACKER, creature->getId(), BattleHex(2, 5), 10);
+		defender = addStack(BattleSide::DEFENDER, creatureByName("core:swordsman"), BattleHex(12, 5), 10);
+		ASSERT_TRUE(attacker && defender);
+		described(engagement::rangedEngagement(*battle(), *attacker, *defender), shots);
 		remove(attacker, defender);
 	}
-	// A change here means an attack moved into or out of the description: update the counts on purpose.
-	EXPECT_EQ(described, 141);
-	EXPECT_EQ(causes, (std::map<std::string, int>{{"spell after attack: core:bind", 2}, {"spell after attack: core:disease", 1}}));
+	EXPECT_GT(melee, 140);
+	EXPECT_GE(shots, 30);
+	EXPECT_EQ(causes, (std::map<std::string, int>{}));
 }
 
 TEST_F(EngagementMeleeForecastTest, VolleyForecastContainsWhatTheServerDealsAcrossTheMatrix)

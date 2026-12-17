@@ -22,21 +22,6 @@ protected:
 		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS, perkRules);
 	}
 
-	static void train(CGHeroInstance * hero, const std::string & name, std::initializer_list<const char *> perks)
-	{
-		const std::string skill = "new-horizons:" + name;
-		const int decoded = SecondarySkill::decode(skill);
-		ASSERT_GE(decoded, 0);
-		int rank = 0;
-		for(const auto * perk : perks)
-		{
-			const std::string id = skill + "." + perk;
-			hero->setSecSkillLevel(SecondarySkill(decoded), ++rank, ChangeValueMode::ABSOLUTE);
-			hero->applyPerkSelection({skill, id});
-			ASSERT_TRUE(hero->hasActivePerk(skill, id)) << id;
-		}
-	}
-
 	CStack * bystander(BattleSide side, const char * name, BattleHex hex, int count)
 	{
 		auto * stack = addStack(side, creatureByName(name), hex, count);

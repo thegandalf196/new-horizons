@@ -208,6 +208,7 @@ set(lib_MAIN_SRCS
 	battle/engagement/EngagementForecast.cpp
 	battle/engagement/EngagementMelee.cpp
 	battle/engagement/EngagementRanged.cpp
+	battle/engagement/EngagementReactions.cpp
 	battle/engagement/EngagementShares.cpp
 	battle/engagement/EngagementUnit.cpp
 	battle/engagement/EngagementWalk.cpp
@@ -1532,6 +1533,7 @@ set(lib_MAIN_HEADERS
 	battle/engagement/EngagementAfterHit.h
 	battle/engagement/EngagementCache.h
 	battle/engagement/EngagementChecks.h
+	battle/engagement/EngagementReactions.h
 	battle/engagement/EngagementShares.h
 	battle/engagement/EngagementUnit.h
 	battle/engagement/EngagementWalkParts.h
@@ -2403,6 +2405,7 @@ set(lib_MAIN_HEADERS
 	spells/effects/native/Damage.h
 	spells/effects/native/Heal.h
 	spells/effects/native/LifeDrain.h
+	spells/effects/native/Dispel.h
 	spells/effects/native/Timed.h
 	spells/effects/native/StatusHelpers.h
 	spells/effects/native/SpellEffect.h

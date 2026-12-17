@@ -23,6 +23,7 @@
 #include "../../spells/SpellBonusProvenance.h"
 #include "../../spells/effects/NewHorizonsShadowEffects.h"
 #include "../../spells/effects/native/Damage.h"
+#include "../../spells/effects/native/Dispel.h"
 #include "../../spells/effects/native/Timed.h"
 
 VCMI_LIB_NAMESPACE_BEGIN
@@ -70,7 +71,7 @@ AfterHitEffect afterHitEffect(const spells::effects::Effect & effect, const spel
 		dynamic_cast<const spells::effects::native::Damage *>(acting), std::nullopt};
 }
 
-/// Every effect of the spell is one the walk can play: a timed bonus or plain damage.
+/// Every effect of the spell is one the walk can play: a timed bonus, plain damage or a dispel.
 bool afterHitFollowable(const spells::Mechanics & mechanics, const Unit & victim)
 {
 	bool followable = true;
@@ -80,11 +81,11 @@ bool afterHitFollowable(const spells::Mechanics & mechanics, const Unit & victim
 			return false;
 		const auto acting = afterHitEffect(effect, mechanics);
 		if(acting.timed)
-			followable = acting.timed->preparedRecipientBonuses(&mechanics, &victim, true).has_value();
+			followable = acting.timed->landedBonuses(&mechanics, &victim).has_value();
 		else if(acting.damage)
 			followable = acting.damage->supportsFiniteForecast();
 		else
-			followable = acting.curse.has_value();
+			followable = acting.curse.has_value() || spells::effects::native::dispelled(effect, &mechanics, &victim).has_value();
 		return !followable;
 	});
 	return followable;
@@ -119,7 +120,7 @@ std::vector<Bonus> finishedCurse(const CBattleInfoCallback & battle, const spell
 void landTimed(const spells::effects::native::Timed & timed, const spells::Mechanics & mechanics, SpellID spell,
 	WalkedUnit & victim)
 {
-	auto bonuses = timed.preparedRecipientBonuses(&mechanics, &victim.state(), true);
+	auto bonuses = timed.landedBonuses(&mechanics, &victim.state());
 	if(!bonuses)
 		return;
 	stampDescriptor(mechanics, *bonuses);
@@ -150,6 +151,23 @@ void landDamage(const spells::Mechanics & mechanics, int64_t amount, WalkedUnit 
 		victim.end(untilBeingAttacked);
 	if(clearsFrozen)
 		victim.end(frozenMarker);
+}
+
+/// Removes what a dispel removes; the walk's copy holds copies of the unit's effects, so they
+/// are matched by what they are.
+void landDispel(const BonusList & removed, WalkedUnit & victim)
+{
+	if(removed.empty())
+		return;
+	victim.remove(CSelector([removed](const Bonus * bonus)
+	{
+		return std::ranges::any_of(removed, [bonus](const auto & gone)
+		{
+			return gone->source == bonus->source && gone->sid == bonus->sid && gone->type == bonus->type
+				&& gone->subtype == bonus->subtype && gone->val == bonus->val && gone->duration == bonus->duration
+				&& gone->turnsRemain == bonus->turnsRemain && gone->valType == bonus->valType;
+		});
+	}));
 }
 
 /// The spells the server may cast after `actor` hits `victim` (attackCasting), with their levels.
@@ -206,9 +224,11 @@ std::vector<Roll> rolls(const CBattleInfoCallback & battle, const Engagement & e
 	if(!blow.ranged && info.physicalDamage && !frozenBeforeHit
 		&& newHorizonsFrozen::isFreezingTouchAttacker(actor, rules) && newHorizonsFrozen::canApply(victim, round))
 		result.push_back({Roll::Kind::FREEZING_TOUCH, SpellID(), 0, newHorizonsFrozen::chancePercent(rules) >= 100});
+	// The description read the spells of its two units' blows of one kind; any other blow reads its own.
 	const bool attackersBlow = blow.actor == engagement.attacker;
-	const auto spells = blow.ranged == engagement.afterHitRanged
-		? engagement.afterHit[attackersBlow ? 0 : 1] : afterHitSpells(battle, actor, victim, blow.ranged);
+	const bool described = blow.ranged == engagement.afterHitRanged
+		&& victim.unitId() == (attackersBlow ? engagement.defender : engagement.attacker);
+	const auto spells = described ? engagement.afterHit[attackersBlow ? 0 : 1] : afterHitSpells(battle, actor, victim, blow.ranged);
 	for(const auto & spell : spells)
 		result.push_back({Roll::Kind::SPELL, spell.spell, spell.level, spell.certain});
 	return result;
@@ -242,6 +262,8 @@ void land(const CBattleInfoCallback & battle, const Roll & roll, const CUnitStat
 		else if(acting.damage)
 			landDamage(*cast.mechanics, acting.damage->damageForTarget(0, cast.mechanics.get(), &victim.state()),
 				victim, spell->isMagical());
+		else if(auto removed = spells::effects::native::dispelled(effect, cast.mechanics.get(), &victim.state()))
+			landDispel(*removed, victim);
 		else if(acting.curse)
 		{
 			// The server removes the earlier Curse, then adds the new one.
@@ -291,9 +313,10 @@ std::string tooMany(const CBattleInfoCallback & battle, const Engagement & engag
 			[](const AfterHitSpell & spell) { return !spell.certain; }))
 			+ (!engagement.afterHitRanged && !frozenAlways && newHorizonsFrozen::isFreezingTouchAttacker(actor, rules) ? 1 : 0);
 	}
+	// Fearless Advance rolls once for each answer it may prevent.
 	int total = 0;
 	for(const auto & blow : engagement.blows)
-		total += perBlow[blow.actor == engagement.attacker ? 0 : 1];
+		total += perBlow[blow.actor == engagement.attacker ? 0 : 1] + (blow.fearless ? 1 : 0);
 	return total > MAX_ROLLS ? TOO_MANY : "";
 }
 }

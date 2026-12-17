@@ -2,15 +2,14 @@
 #include "StdInc.h"
 #include "EngagementAfterHit.h"
 #include "EngagementChecks.h"
+#include "EngagementReactions.h"
 #include "EngagementShares.h"
 
 #include "../BattleMeleeApproachQueries.h"
 #include "../CBattleInfoCallback.h"
 #include "../CUnitState.h"
 #include "../ConsecratedArmsCombat.h"
-#include "../NewHorizonsBattlecraft.h"
-#include "../NewHorizonsBulwark.h"
-#include "../NewHorizonsCombatSkills.h"
+#include "../NewHorizonsArmorer.h"
 #include "../NewHorizonsCoordinatedMarks.h"
 #include "../NewHorizonsFrozen.h"
 #include "../CObstacleInstance.h"
@@ -48,58 +47,143 @@ std::string engagementMoveUnsupported(const CBattleInfoCallback & battle, const 
 
 /// Why the server might strike this melee attack differently from its plain blows; empty when nothing does.
 std::string engagementMeleeUnsupported(const CBattleInfoCallback & battle, const Unit & attacker,
-	const Unit & defender, const BattleAttackInfo & opening, const cache::PairFacts & facts)
+	const BattleAttackInfo & opening, const cache::PairFacts & facts)
 {
-	if(const auto shared = checks::sharedUnsupported(battle, opening, facts); !shared.empty())
-		return shared;
-	if(battle.battleHasPendingDreadCavalry(&attacker) || battle.battleGetDreadCavalryDamagePercent(&attacker) != 100)
-		return "Dread Cavalry";
-	if(battle.battleResolveHeroOrderTarget(&attacker, &defender, false) != &defender)
-		return "Protect redirect";
-	if(battle.battleCanTriggerHeroOrderBrace(&attacker, &defender, opening.chargeDistance, false, false))
-		return "Brace";
-	if(newHorizonsCombatSkills::isPhysicalCreatureAttack(&attacker, true) && battle.battleMatchOwner(&attacker, &defender, false)
-		&& newHorizonsBattlecraft::preemptiveStrikeDamagePercent(battle.battleGetOwnerHero(&defender), &defender,
-			battle.battleGetRound()) > 0)
-		return "Battlecraft pre-emptive strike";
-	if(defender.defended() && newHorizonsCombatSkills::isOrdinaryCreatureAttacker(&defender)
-		&& !defender.acquireState()->bulwarkPreemptiveUsed)
-	{
-		const auto * hero = battle.battleGetOwnerHero(&defender);
-		if(newHorizonsBulwark::preemptivePercent(newHorizonsBulwark::rank(hero), newHorizonsBulwark::hasBogAmbush(hero)) > 0)
-			return "Bulwark pre-emptive strike";
-	}
-	if(consecratedArms::fearlessAdvanceChance(attacker) > 0)
-		return "Fearless Advance";
+	if(!facts.unsupported.empty())
+		return facts.unsupported;
 	return engagementMoveUnsupported(battle, attacker, opening.attackerPos);
 }
+
+/// Protect, as makeAttack resolves it for each melee blow in turn: a blow on a ward goes to its
+/// protector while the side's Order has interceptions left.
+class EngagementProtect
+{
+	const CBattleInfoCallback & battle;
+	std::array<int, 2> used{};
+
+public:
+	explicit EngagementProtect(const CBattleInfoCallback & battle) : battle(battle) {}
+
+	/// Where a melee blow of `actor` on `victim` lands; `spend`: the blow is made and takes an interception.
+	const Unit & aim(const Unit & actor, const Unit & victim, bool spend = true)
+	{
+		const auto * target = battle.battleResolveHeroOrderTarget(&actor, &victim, false);
+		const auto side = battle.playerToSide(battle.battleGetOwner(&victim));
+		if(!target || target == &victim || (side != BattleSide::ATTACKER && side != BattleSide::DEFENDER))
+			return victim;
+		const auto order = battle.battleGetHeroOrderState(side, HeroCommand::PROTECT);
+		auto & count = used[static_cast<size_t>(side)];
+		if(!order || order->protectInterceptionsConsumed + count >= battle.battleHeroOrderProtectInterceptionLimit(side))
+			return victim;
+		count += spend ? 1 : 0;
+		return *target;
+	}
+
+	/// The blow from `actor` on `victim`, redirected as `aim` says.
+	Blow blow(Blow made, const Unit & actor, const Unit & victim)
+	{
+		const auto & target = aim(actor, victim);
+		made.victim = target.unitId();
+		made.ward = &target == &victim ? 0 : victim.unitId();
+		return made;
+	}
+};
+
+/// The reactions makeAttack strikes before a melee blow of `actor` on `victim`, in its order:
+/// Battlecraft's and, for the actor's own blow, Brace's and Bulwark's pre-emptive strikes.
+void engagementPreempt(const CBattleInfoCallback & battle, EngagementProtect & protect, const Unit & actor,
+	const Unit & victim, const Blow & provoking, std::vector<Blow> & blows)
+{
+	const bool own = provoking.role == BlowRole::PRIMARY;
+	const auto strike = [&](Preempt kind, int percent)
+	{
+		Blow made{.actor = victim.unitId(), .role = BlowRole::PREEMPTIVE, .actorPos = provoking.victimPos,
+			.victimPos = provoking.actorPos, .preempt = kind, .preemptivePercent = percent};
+		blows.push_back(protect.blow(made, victim, actor));
+	};
+	if(const int percent = reactions::battlecraftPreemptive(battle, actor, victim); percent > 0)
+		strike(Preempt::BATTLECRAFT, percent);
+	if(own && battle.battleCanTriggerHeroOrderBrace(&actor, &victim, provoking.travel, false, false))
+		strike(Preempt::BRACE, 0);
+	if(const int percent = own ? reactions::bulwarkPreemptive(battle, actor, victim) : 0; percent > 0)
+		strike(Preempt::BULWARK, percent);
+}
+
+/// When the defender answers the attacker's melee, as doAttackAction decides from the units as
+/// they are: whether it may, which answer needs the side's Armorer Defiant, and the attacker's
+/// Fearless Advance.
+struct EngagementAnswers
+{
+	bool firstStrike = false;
+	bool strikesFirst = false;
+	bool retaliates = false;
+	bool firstDefiant = false;
+	bool retaliationDefiant = false;
+	bool fearless = false;
+
+	EngagementAnswers(const CBattleInfoCallback & battle, const Unit & attacker, const Unit & answerer,
+		const BattleAttackInfo & opening, bool answerable)
+	{
+		using newHorizonsArmorer::DefiantDenialCause;
+		const bool feathered = newHorizonsCoordinatedMarks::deniesRetaliation(battle, opening);
+		firstStrike = checks::strikesFirst(answerer, false, feathered);
+		const int fearlessChance = consecratedArms::fearlessAdvanceChance(attacker);
+		fearless = fearlessChance > 0;
+		if(!answerable || fearlessChance >= 100)
+			return;
+		// Defiant lifts the attacker's own retaliation block, or else an Expert Shroud's.
+		bool blocked = attacker.hasBonusOfType(BonusType::BLOCKS_RETALIATION);
+		const bool innate = battle.battleCanUseDefiant(opening, DefiantDenialCause::INNATE_BLOCK);
+		if(innate)
+			blocked = battle.battleHasMagicalRetaliationBlock(&attacker);
+		strikesFirst = firstStrike && !blocked;
+		firstDefiant = innate;
+		bool shrouded = battle.battleShroudDeniesRetaliation(opening);
+		const bool shroudDefiant = shrouded && !innate && battle.battleCanUseDefiant(opening, DefiantDenialCause::EXPERT_SHROUD);
+		shrouded = shrouded && !shroudDefiant;
+		retaliates = !firstStrike && !blocked && !feathered && !newHorizonsFrozen::isFrozen(answerer) && !shrouded;
+		retaliationDefiant = innate || shroudDefiant;
+	}
+};
 }
 
 Engagement meleeEngagement(const CBattleInfoCallback & battle, const Unit & attacker, const Unit & defender, const Leg & leg)
 {
 	Engagement result{attacker.unitId(), defender.unitId(), leg, {}, {}};
-	const Blow opening{.actor = attacker.unitId(), .victim = defender.unitId(), .actorPos = leg.from,
+	EngagementProtect protect(battle);
+	// The unit the first blow strikes, and so the one that answers it.
+	const auto & answerer = protect.aim(attacker, defender, false);
+	const Blow opening{.actor = attacker.unitId(), .victim = answerer.unitId(), .actorPos = leg.from,
 		.travel = leg.distance, .voluntaryFlight = leg.voluntaryFlight};
-	const auto openingInfo = blowInfo(opening, attacker, defender);
+	const auto openingInfo = blowInfo(opening, attacker, answerer);
 	const auto facts = checks::pairFacts(battle, attacker, defender, false);
-	result.unsupported = engagementMeleeUnsupported(battle, attacker, defender, openingInfo, facts);
+	result.unsupported = engagementMeleeUnsupported(battle, attacker, openingInfo, facts);
+	if(result.supported() && &answerer != &defender)
+		result.unsupported = checks::pairFacts(battle, attacker, answerer, false).unsupported;
 	result.afterHit = facts.afterHit;
 	result.afterHitRanged = false;
+	result.relentlessTarget = answerer.unitId();
+	result.relentlessPercent = battle.battleGetRelentlessAssaultDamagePercent(&attacker, &answerer);
 
 	// The server's conditions in doAttackAction, read without consuming anything.
 	const auto from = leg.from.isValid() ? leg.from : attacker.getPosition();
-	const bool longWeapon = battleMeleeApproach::isLongWeaponAttack(battle, &attacker, &defender, from, BattleHex::INVALID);
-	const bool longReach = !battle.isMeleeAttackPossible(&attacker, &defender, from)
-		&& battle.isMeleeAttackPossibleWithLongReach(&attacker, &defender, from);
-	const bool answerable = !attacker.isInvincible() && !longWeapon && !longReach;
-	const bool blocked = attacker.hasBonusOfType(BonusType::BLOCKS_RETALIATION);
-	const bool feathered = newHorizonsCoordinatedMarks::deniesRetaliation(battle, openingInfo);
-	const bool firstStrike = checks::strikesFirst(defender, false, feathered);
+	const bool longWeapon = battleMeleeApproach::isLongWeaponAttack(battle, &attacker, &answerer, from, BattleHex::INVALID);
+	const bool longReach = !battle.isMeleeAttackPossible(&attacker, &answerer, from)
+		&& battle.isMeleeAttackPossibleWithLongReach(&attacker, &answerer, from);
+	const EngagementAnswers answers(battle, attacker, answerer, openingInfo, !attacker.isInvincible() && !longWeapon && !longReach);
 
-	const Blow answer{.actor = defender.unitId(), .victim = attacker.unitId(), .role = BlowRole::FIRST_STRIKE,
-		.gate = BlowGate::ALSO_RETALIATION_LEFT, .victimPos = leg.from};
-	if(firstStrike && answerable && !blocked)
-		result.blows.push_back(answer);
+	const Blow answer{.actor = answerer.unitId(), .victim = attacker.unitId(), .role = BlowRole::FIRST_STRIKE,
+		.gate = BlowGate::ALSO_RETALIATION_LEFT, .victimPos = leg.from, .defiant = answers.firstDefiant,
+		.fearless = answers.fearless};
+	const auto strike = [&](const Blow & made)
+	{
+		const auto * actor = made.actor == attacker.unitId() ? &attacker : &answerer;
+		const auto & victim = protect.aim(*actor, actor == &attacker ? defender : attacker, false);
+		engagementPreempt(battle, protect, *actor, victim, made, result.blows);
+		result.blows.push_back(protect.blow(made, *actor, actor == &attacker ? defender : attacker));
+	};
+	if(answers.strikesFirst)
+		strike(answer);
 	const int count = std::max(1, blowCount(battle, attacker, battle.playerToSide(battle.battleGetActionController(&attacker)), false));
 	for(int index = 0; index < count; ++index)
 	{
@@ -107,14 +191,14 @@ Engagement meleeEngagement(const CBattleInfoCallback & battle, const Unit & atta
 		blow.index = index;
 		if(index > 0)
 			blow.travel = blow.voluntaryFlight = 0;
-		result.blows.push_back(blow);
-		if(index == 0 && !firstStrike && answerable && !blocked && !feathered && !newHorizonsFrozen::isFrozen(defender)
-			&& !battle.battleShroudDeniesRetaliation(openingInfo))
+		strike(blow);
+		if(index == 0 && answers.retaliates)
 		{
 			Blow retaliation = answer;
 			retaliation.role = BlowRole::RETALIATION;
 			retaliation.travel = leg.distance;
-			result.blows.push_back(retaliation);
+			retaliation.defiant = answers.retaliationDefiant;
+			strike(retaliation);
 		}
 	}
 	// Ferocity: once the blows have killed enough of the defender, the attacker strikes again.
@@ -126,7 +210,7 @@ Engagement meleeEngagement(const CBattleInfoCallback & battle, const Unit & atta
 		for(int added = 0; added < attacker.valOfBonuses(BonusType::FEROCITY); ++added)
 		{
 			extra.index = count + added;
-			result.blows.push_back(extra);
+			strike(extra);
 		}
 	}
 	if(result.supported())

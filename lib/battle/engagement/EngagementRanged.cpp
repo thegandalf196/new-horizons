@@ -20,10 +20,10 @@ namespace
 {
 /// Why the server might resolve this volley differently from its plain shots; empty when nothing does.
 std::string engagementRangedUnsupported(const CBattleInfoCallback & battle, const Unit & shooter,
-	const Unit & target, const BattleAttackInfo & opening, const cache::PairFacts & facts)
+	const Unit & target, const cache::PairFacts & facts)
 {
-	if(const auto shared = checks::sharedUnsupported(battle, opening, facts); !shared.empty())
-		return shared;
+	if(!facts.unsupported.empty())
+		return facts.unsupported;
 	if(battle.battleHasPendingRangedFollowUp(&shooter))
 		return "Master Gunner follow-up";
 	if(newHorizonsAerialSupremacy::prepare(battle, &target, &shooter))
@@ -36,11 +36,12 @@ Engagement rangedEngagement(const CBattleInfoCallback & battle, const Unit & sho
 {
 	Engagement result{shooter.unitId(), target.unitId(), {shooter.getPosition(), 0, 0, aim}, {}, {}};
 	const Blow opening{.actor = shooter.unitId(), .victim = target.unitId(), .ranged = true};
-	const auto openingInfo = blowInfo(opening, shooter, target);
 	const auto facts = checks::pairFacts(battle, shooter, target, true);
-	result.unsupported = engagementRangedUnsupported(battle, shooter, target, openingInfo, facts);
+	result.unsupported = engagementRangedUnsupported(battle, shooter, target, facts);
 	result.afterHit = facts.afterHit;
 	result.afterHitRanged = true;
+	result.relentlessTarget = target.unitId();
+	result.relentlessPercent = battle.battleGetRelentlessAssaultDamagePercent(&shooter, &target);
 
 	// The server's conditions in doShootActionCore, performOrdinaryRangedRetaliation and the
 	// Counterfire reaction of makeAttack, read without consuming anything.

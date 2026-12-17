@@ -114,7 +114,7 @@ DIRECT_HEALTH = {
     "lib/battle/BattleRetaliationPreview.cpp": (1, "damage estimate on a detached state"),
     "lib/battle/engagement/EngagementAfterHit.cpp": (1, "a forecast lands an after-hit spell's damage on a detached state"),
     "lib/battle/engagement/EngagementForecast.cpp": (1, "kills of a summed volley estimate on a detached state"),
-    "lib/battle/engagement/EngagementWalk.cpp": (1, "plays the blows of a forecast on detached states"),
+    "lib/battle/engagement/EngagementWalk.cpp": (2, "plays the blows of a forecast, and what Bulwark reflects, on detached states"),
     "lib/battle/engagement/EngagementWalkShares.cpp": (2, "plays a forecast's further hits and Rain of Arrows on detached states"),
     "lib/battle/BodyHealthLoss.cpp": (1, "casualty preview on a copy of the health"),
     "lib/battle/NewHorizonsForestAmbush.cpp": (1, "applies an attack to a projected state; no packet"),

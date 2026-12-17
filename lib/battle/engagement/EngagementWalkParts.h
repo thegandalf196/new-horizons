@@ -33,6 +33,7 @@ struct EngagementStruck
 	bool doubleDamage = false;
 	int64_t sampledBase = -1; ///< Storm Herald: the base roll the shot and its jumps share
 	bool victimDestroyed = false; ///< the blow's own hit left its victim dead, not to return
+	int relentlessPercent = 0; ///< what Relentless Assault added to the blow, and adds to its further victims
 };
 
 /// What a walk spends and carries from one blow to the next, beside each unit's own state.
@@ -73,6 +74,9 @@ EngagementConsumed engagementConsumed(const CBattleInfoCallback & battle, const 
 std::optional<int64_t> engagementLastStand(const CBattleInfoCallback & battle, const BattleAttackInfo & info,
 	const CUnitState & victim, int64_t struck, std::array<bool, 2> & spent);
 cache::UnitFacts engagementFacts(const CBattleInfoCallback & battle, const Unit & unit);
+/// Counts what a hit did: on the two as dealt or taken, on any other unit by unit and side.
+void walkRecord(const Engagement & engagement, Outcome & outcome, uint32_t victim, bool attackers, int64_t damage,
+	int64_t kills);
 
 /// The units one walk plays: the two, and the further units its shares strike.
 class EngagementParty

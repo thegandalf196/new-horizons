@@ -12,7 +12,9 @@ BattleAttackInfo blowInfo(const Blow & blow, const Unit & actor, const Unit & vi
 {
 	// A counter-path blow never charges; only the mover's own blow carries its travel.
 	const bool answer = blow.role != BlowRole::PRIMARY;
-	const bool retaliation = answer && blow.role != BlowRole::PREEMPTIVE;
+	// Brace is no retaliation; the pre-emptive strikes of Battlecraft and Bulwark travel as one.
+	const bool brace = blow.preempt == Preempt::BRACE;
+	const bool retaliation = answer && !brace;
 	BattleAttackInfo info(&actor, &victim, answer ? 0 : blow.travel, blow.ranged);
 	info.attackerPos = blow.actorPos;
 	info.defenderPos = blow.victimPos;
@@ -22,6 +24,9 @@ BattleAttackInfo blowInfo(const Blow & blow, const Unit & actor, const Unit & vi
 	info.voluntaryTravelDistance = answer || blow.secondary ? 0 : blow.travel;
 	info.voluntaryFlightDistance = answer || blow.secondary ? 0 : blow.voluntaryFlight;
 	info.defenderVoluntaryTravelDistance = retaliation && !blow.secondary ? blow.travel : 0;
+	info.bracePreemptive = brace;
+	info.preemptiveDamagePercent = blow.preemptivePercent;
+	info.protectIntercepted = blow.ward != 0 && blow.victim != blow.ward;
 	info.archeryRangedDamageMultiplierPercent = blow.role == BlowRole::COUNTERFIRE
 		? newHorizonsArchery::COUNTERFIRE_DAMAGE_PERCENT : blow.damagePercent;
 	return info;

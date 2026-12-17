@@ -18,7 +18,7 @@ enum class BlowRole : uint8_t
 	PRIMARY,
 	RETALIATION, ///< the defender's ordinary answer after the attacker's first blow
 	FIRST_STRIKE, ///< the defender's answer before the attacker's first blow
-	PREEMPTIVE, ///< Brace: travels the counter path but is not a retaliation
+	PREEMPTIVE, ///< a strike before the blow after it, made only when that blow is (see `Preempt`)
 	RANGED_RETALIATION, ///< a shot answering the first shot of a volley, or before it with First Strike
 	COUNTERFIRE ///< Archery's half-damage shot answering the first shot that hurts, once a round
 };
@@ -29,6 +29,15 @@ enum class BlowGate : uint8_t
 	ACTOR_AND_VICTIM_ALIVE,
 	ALSO_RETALIATION_LEFT,
 	COUNTERFIRE_UNSPENT ///< also: the blow before it hurt this actor, and no Counterfire yet this round
+};
+
+/// Which reaction a PREEMPTIVE blow is. Each answers the blow after it from inside makeAttack.
+enum class Preempt : uint8_t
+{
+	NONE,
+	BRACE, ///< the Brace Order: not a retaliation, at full damage
+	BATTLECRAFT, ///< Battlecraft's Pre-emptive Strike: once a round for a Defending stack
+	BULWARK ///< Bulwark's pre-emptive strike: once for a Defending stack
 };
 
 struct Blow
@@ -52,6 +61,16 @@ struct Blow
 	/// still move and shoot; the first repeat it cannot make ends the barrage.
 	bool barrage = false;
 	int damagePercent = 100; ///< the shot's own multiplier, such as Relentless Barrage's
+	Preempt preempt = Preempt::NONE;
+	int preemptivePercent = 0; ///< a Battlecraft or Bulwark pre-emptive strike's damage percent
+	/// An answer the attacker's retaliation block would deny: made only while the answering
+	/// side's Armorer Defiant is unused, which it then spends.
+	bool defiant = false;
+	/// An answer the attacker's Fearless Advance may prevent: one chance roll.
+	bool fearless = false;
+	/// Protect redirected this blow from `ward` to its protector, the victim; once the protector
+	/// is gone the blow strikes the ward.
+	uint32_t ward = 0;
 
 	bool operator==(const Blow &) const = default;
 };
@@ -109,6 +128,10 @@ struct Engagement
 	/// kind `afterHitRanged` names; read once, when the attack is described.
 	std::array<std::vector<AfterHitSpell>, 2> afterHit;
 	bool afterHitRanged = false;
+	/// Relentless Assault: the percent the attacker's own blows add against the first unit they
+	/// strike, `relentlessTarget`; a blow on any other unit adds none.
+	int relentlessPercent = 0;
+	uint32_t relentlessTarget = 0;
 
 	bool supported() const { return unsupported.empty(); }
 };

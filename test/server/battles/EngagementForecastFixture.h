@@ -2,7 +2,10 @@
 #pragma once
 #include "BattleTestFixture.h"
 
+#include <functional>
+
 #include "../../../AI/HorizonsBattleAI/AttackForecast.h"
+#include "../../../lib/CSkillHandler.h"
 #include "../../../lib/GameConstants.h"
 #include "../../../lib/battle/CPlayerBattleCallback.h"
 #include "../../../lib/battle/CUnitState.h"
@@ -140,11 +143,16 @@ protected:
 		gameHandler->sendAndApply(pack);
 	}
 
-	static std::vector<StruckBlow> described(const battle::engagement::Outcome & outcome)
+	/// Further units a blow of the attack itself may strike, such as Protect's protector.
+	std::vector<uint32_t> alsoStruck;
+
+	std::vector<StruckBlow> described(const battle::engagement::Outcome & outcome) const
 	{
 		std::vector<StruckBlow> result;
 		for(const auto & made : outcome.blows)
-			result.push_back({made.blow.actor, made.blow.victim, made.blow.role != battle::engagement::BlowRole::PRIMARY});
+			// The server's record counts a pre-emptive strike as no counter.
+			result.push_back({made.blow.actor, made.blow.victim, made.blow.role != battle::engagement::BlowRole::PRIMARY
+				&& made.blow.role != battle::engagement::BlowRole::PREEMPTIVE});
 		return result;
 	}
 
@@ -153,11 +161,20 @@ protected:
 		std::vector<StruckBlow> result;
 		for(const auto & made : server.attacks)
 			for(const auto & hit : made.bsa)
-				if(hit.stackAttacked == attacker->unitId() || hit.stackAttacked == defender->unitId())
+				if(hit.stackAttacked == attacker->unitId() || hit.stackAttacked == defender->unitId()
+					|| std::ranges::find(alsoStruck, hit.stackAttacked) != alsoStruck.end())
 				{
 					result.push_back({made.stackAttacking, hit.stackAttacked, made.counter()});
 					luckyBlows += made.lucky();
 				}
+		return result;
+	}
+
+	static std::string show(const std::vector<StruckBlow> & blows)
+	{
+		std::string result;
+		for(const auto & blow : blows)
+			result += std::to_string(blow.actor) + (blow.counter ? "~>" : "->") + std::to_string(blow.victim) + " ";
 		return result;
 	}
 
@@ -202,6 +219,59 @@ protected:
 			return gameHandler->battles->makePlayerBattleAction(BattleID(0), battle()->sideToPlayer(attacker->unitSide()),
 				BattleAction::makeMeleeAttack(attacker, defender->getPosition(), from));
 		});
+	}
+
+	/// Gives `hero` the skill at Expert with one perk of each rank, the last being `expert`.
+	void learn(CGHeroInstance * hero, std::string_view skill, std::array<std::string_view, 3> perks)
+	{
+		const int id = SecondarySkill::decode(std::string(skill));
+		ASSERT_GE(id, 0);
+		for(const auto level : {MasteryLevel::BASIC, MasteryLevel::ADVANCED, MasteryLevel::EXPERT})
+		{
+			const std::string perk(perks.at(level - MasteryLevel::BASIC));
+			hero->setSecSkillLevel(SecondarySkill(id), level, ChangeValueMode::ABSOLUTE);
+			hero->applyPerkSelection({std::string(skill), perk});
+			ASSERT_TRUE(hero->hasActivePerk(std::string(skill), perk));
+		}
+	}
+
+	/// Gives `hero` the New Horizons skill `name` one rank per perk, in order.
+	static void train(CGHeroInstance * hero, const std::string & name, std::initializer_list<const char *> perks)
+	{
+		const std::string skill = "new-horizons:" + name;
+		const int decoded = SecondarySkill::decode(skill);
+		ASSERT_GE(decoded, 0);
+		int rank = 0;
+		for(const auto * perk : perks)
+		{
+			const std::string id = skill + "." + perk;
+			hero->setSecSkillLevel(SecondarySkill(decoded), ++rank, ChangeValueMode::ABSOLUTE);
+			hero->applyPerkSelection({skill, id});
+			ASSERT_TRUE(hero->hasActivePerk(skill, id)) << id;
+		}
+	}
+
+	using Prepare = std::function<void(CStack *, CStack *)>;
+
+	/// `attacker` strikes `defender` in melee, row by row and seed by seed, compared with the server.
+	void verifyPair(const char * attackerName, const char * defenderName, std::initializer_list<std::pair<int, int>> rows,
+		const Prepare & prepare = {}, int seeds = 20)
+	{
+		for(const auto [attackers, defenders] : rows)
+			for(int seedValue = 1; seedValue <= seeds; ++seedValue)
+			{
+				SCOPED_TRACE(testing::Message() << attackerName << " " << attackers << " vs " << defenderName << " "
+					<< defenders << " seed " << seedValue);
+				auto * attacker = addStack(BattleSide::ATTACKER, creatureByName(attackerName), BattleHex(5, 5), attackers);
+				auto * defender = addStack(BattleSide::DEFENDER, creatureByName(defenderName), BattleHex(6, 5), defenders);
+				ASSERT_TRUE(attacker && defender);
+				calm(attacker, defender);
+				if(prepare)
+					prepare(attacker, defender);
+				ASSERT_NO_FATAL_FAILURE(verify(battle::engagement::meleeEngagement(*battle(), *attacker, *defender,
+					{attacker->getPosition()}), attacker, defender, seedValue,
+					[&] { return attack(attacker, defender->getPosition()); }));
+			}
 	}
 
 	/// What the battle AI prices for the same attack, from its own player's view.
@@ -270,8 +340,9 @@ protected:
 		expectWithin(defenderCount - defender->getCount(), shown.dealt.kills, "kills");
 		expectWithin(attackerHealth - attacker->getAvailableHealth(), shown.taken.damage, "damage taken");
 		expectWithin(attackerCount - attacker->getCount(), shown.taken.kills, "losses");
-		EXPECT_TRUE(std::ranges::find(corners, recorded(attacker, defender)) != corners.end())
-			<< "the server made blows the description does not list";
+		const auto made = recorded(attacker, defender);
+		EXPECT_TRUE(std::ranges::find(corners, made) != corners.end())
+			<< "the server made blows the description does not list: " << show(made) << " against " << show(corners.front());
 		expectWithin(priced.damage.min, shown.dealt.damage, "AI damage dealt");
 		expectWithin(priced.counter.min, shown.taken.damage, "AI damage taken");
 		for(size_t index = 0; index < others.size(); ++index)

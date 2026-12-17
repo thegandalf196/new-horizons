@@ -32,29 +32,6 @@ bool walkRises(const CUnitState & unit)
 	return unit.valOfBonuses(BonusType::REBIRTH) > 0 && unit.canCast() && unit.getPhantomInitialIntegrity() == 0;
 }
 
-/// Counts what a share did: on the two as dealt or taken, on a further unit by unit and side.
-void walkRecord(const Engagement & engagement, Outcome & outcome, uint32_t victim, bool attackers, int64_t damage,
-	int64_t kills)
-{
-	if(victim == (attackers ? engagement.defender : engagement.attacker))
-	{
-		(attackers ? outcome.dealt : outcome.taken) += damage;
-		(attackers ? outcome.killed : outcome.lost) += kills;
-		return;
-	}
-	const auto found = std::ranges::find_if(outcome.shared, [victim, attackers](const SharedHit & hit)
-	{
-		return hit.victim == victim && hit.attackers == attackers;
-	});
-	if(found == outcome.shared.end())
-		outcome.shared.push_back({victim, attackers, damage, kills});
-	else
-	{
-		found->damage += damage;
-		found->kills += kills;
-	}
-}
-
 /// One hit of a share, struck as the server strikes any hit: its own range and end of it,
 /// Last Stand, and what the hit uses up on its victim.
 BlowOutcome walkShareHit(const CBattleInfoCallback & battle, const Blow & blow, const BattleAttackInfo & info,
@@ -129,6 +106,28 @@ void walkCleave(const CBattleInfoCallback & battle, EngagementParty & party, con
 }
 }
 
+void walkRecord(const Engagement & engagement, Outcome & outcome, uint32_t victim, bool attackers, int64_t damage,
+	int64_t kills)
+{
+	if(victim == (attackers ? engagement.defender : engagement.attacker))
+	{
+		(attackers ? outcome.dealt : outcome.taken) += damage;
+		(attackers ? outcome.killed : outcome.lost) += kills;
+		return;
+	}
+	const auto found = std::ranges::find_if(outcome.shared, [victim, attackers](const SharedHit & hit)
+	{
+		return hit.victim == victim && hit.attackers == attackers;
+	});
+	if(found == outcome.shared.end())
+		outcome.shared.push_back({victim, attackers, damage, kills});
+	else
+	{
+		found->damage += damage;
+		found->kills += kills;
+	}
+}
+
 EngagementParty::EngagementParty(const CBattleInfoCallback & battle, const Engagement & engagement, WalkedUnit & attacker,
 	WalkedUnit & defender)
 	: battle(battle), engagement(engagement), attacker(attacker), defender(defender)
@@ -174,6 +173,7 @@ void engagementShares(const CBattleInfoCallback & battle, EngagementParty & part
 		info.unluckyStrike = spent.struck.unlucky;
 		info.deathBlow = spent.struck.deathBlow;
 		info.doubleDamage = spent.struck.doubleDamage;
+		info.relentlessAssaultDamagePercent = spent.struck.relentlessPercent;
 	};
 	std::vector<uint32_t> destroyed;
 	const auto destroys = [&battle, &actor](const CUnitState & unit)

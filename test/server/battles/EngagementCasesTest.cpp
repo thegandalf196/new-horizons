@@ -16,20 +16,6 @@
 class EngagementCasesTest : public engagementTest::EngagementForecastFixture
 {
 protected:
-	/// Gives `hero` the skill at Expert with one perk of each rank, the last being `expert`.
-	void learn(CGHeroInstance * hero, std::string_view skill, std::array<std::string_view, 3> perks)
-	{
-		const int id = SecondarySkill::decode(std::string(skill));
-		ASSERT_GE(id, 0);
-		for(const auto level : {MasteryLevel::BASIC, MasteryLevel::ADVANCED, MasteryLevel::EXPERT})
-		{
-			const std::string perk(perks.at(level - MasteryLevel::BASIC));
-			hero->setSecSkillLevel(SecondarySkill(id), level, ChangeValueMode::ABSOLUTE);
-			hero->applyPerkSelection({std::string(skill), perk});
-			ASSERT_TRUE(hero->hasActivePerk(std::string(skill), perk));
-		}
-	}
-
 	/// Formation Fighting needs a neighbour, so a lone stack keeps its damage; Veteran would
 	/// heal the defender when it next acts, after the attack the forecast covers.
 	void learnArmorer(CGHeroInstance * hero, std::string_view expert)
@@ -42,29 +28,6 @@ protected:
 		BonusSubtypeID subtype = BonusSubtypeID())
 	{
 		stack->addNewBonus(std::make_shared<Bonus>(duration, type, BonusSource::SPELL_EFFECT, value, BonusSourceID(), subtype));
-	}
-
-	using Prepare = std::function<void(CStack *, CStack *)>;
-
-	/// `attacker` strikes `defender` in melee, row by row and seed by seed, compared with the server.
-	void verifyPair(const char * attackerName, const char * defenderName, std::initializer_list<std::pair<int, int>> rows,
-		const Prepare & prepare = {})
-	{
-		for(const auto [attackers, defenders] : rows)
-			for(int seedValue = 1; seedValue <= 20; ++seedValue)
-			{
-				SCOPED_TRACE(testing::Message() << attackerName << " " << attackers << " vs " << defenderName << " "
-					<< defenders << " seed " << seedValue);
-				auto * attacker = addStack(BattleSide::ATTACKER, creatureByName(attackerName), BattleHex(5, 5), attackers);
-				auto * defender = addStack(BattleSide::DEFENDER, creatureByName(defenderName), BattleHex(6, 5), defenders);
-				ASSERT_TRUE(attacker && defender);
-				calm(attacker, defender);
-				if(prepare)
-					prepare(attacker, defender);
-				ASSERT_NO_FATAL_FAILURE(verify(battle::engagement::meleeEngagement(*battle(), *attacker, *defender,
-					{attacker->getPosition()}), attacker, defender, seedValue,
-					[&] { return attack(attacker, defender->getPosition()); }));
-			}
 	}
 
 	/// Rows of attacks, each prepared by `prepare` and compared with the server's resolution.
@@ -492,7 +455,7 @@ TEST_F(EngagementCasesTest, LastStandOnTheShooterKeepsTheRangedAnswer)
 	remove(shooter, target);
 }
 
-TEST_F(EngagementCasesTest, AttacksBeyondTheSpannedChancesOrUnfollowableSpellsAreRefused)
+TEST_F(EngagementCasesTest, AttacksBeyondTheSpannedChancesAreRefused)
 {
 	startGame();
 	startBattle();
@@ -505,17 +468,6 @@ TEST_F(EngagementCasesTest, AttacksBeyondTheSpannedChancesOrUnfollowableSpellsAr
 	const auto many = battle::engagement::meleeEngagement(*battle(), *attacker, *defender, {attacker->getPosition()});
 	EXPECT_EQ(many.unsupported, battle::engagement::afterHit::TOO_MANY);
 	remove(attacker, defender);
-	// Dispel Helpful against a buffed target is not followed.
-	auto * fly = addStack(BattleSide::ATTACKER, creatureByName("core:fireDragonFly"), BattleHex(5, 5), 10);
-	auto * buffed = addStack(BattleSide::DEFENDER, creatureByName("core:swordsman"), BattleHex(6, 5), 20);
-	calm(fly, buffed);
-	auto stoneSkin = std::make_shared<Bonus>(BonusDuration::N_TURNS, BonusType::PRIMARY_SKILL, BonusSource::SPELL_EFFECT, 5,
-		BonusSourceID(SpellID(SpellID::STONE_SKIN)), BonusSubtypeID(PrimarySkill::DEFENSE));
-	stoneSkin->turnsRemain = 3;
-	buffed->addNewBonus(stoneSkin);
-	const auto dispel = battle::engagement::meleeEngagement(*battle(), *fly, *buffed, {fly->getPosition()});
-	EXPECT_EQ(dispel.unsupported, "spell after attack: core:dispelHelpful");
-	remove(fly, buffed);
 }
 
 TEST_F(EngagementCasesTest, ADescriptionScopeReadsAChangedUnitAgain)

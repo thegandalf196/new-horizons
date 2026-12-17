@@ -2,6 +2,7 @@
 #include "StdInc.h"
 #include "../../../battle/NewHorizonsSylvanTacticsV2.h"
 #include "UnitEffect.h"
+#include "Dispel.h"
 #include "StatusHelpers.h"
 #include "../../ISpellMechanics.h"
 #include "../../CurePhysicalAffliction.h"
@@ -21,6 +22,7 @@ namespace
 {
 class Dispel final : public UnitEffect
 {
+public:
 	BonusList removable(const Mechanics * mechanics, const battle::Unit * unit) const
 	{
 		const auto key = mechanics->getSpell()->getJsonKey();
@@ -49,6 +51,7 @@ class Dispel final : public UnitEffect
 		}
 		return result;
 	}
+private:
 	bool isValidTarget(const Mechanics * mechanics, const battle::Unit * unit) const override
 	{
 		if(!unit->isValidTarget(false)) return false;
@@ -120,6 +123,14 @@ public:
 		}
 	}
 };
+}
+
+std::optional<BonusList> dispelled(const Effect & effect, const Mechanics * mechanics, const battle::Unit * unit)
+{
+	const auto * dispel = dynamic_cast<const Dispel *>(&effect);
+	if(!dispel)
+		return std::nullopt;
+	return dispel->removable(mechanics, unit);
 }
 }
 
