@@ -21,7 +21,6 @@ DLL_LINKAGE bool usesCoreStewardship(const JsonNode & rules);
 /// so a match without Governors has none, and the Stewardship perk raises Hall Gold.
 DLL_LINKAGE bool usesGovernorOnlyStewards(const JsonNode & rules);
 DLL_LINKAGE void validateRevisedPolicy(const JsonNode & rules);
-DLL_LINKAGE void validateRevisedSerialization(const JsonNode & rules, bool supported);
 DLL_LINKAGE bool hasRevisedPerk(const CGHeroInstance * hero, const char * perk);
 DLL_LINKAGE bool anyRevisedHolder(const PlayerState & player, const char * perk);
 DLL_LINKAGE ResourceSet visitReward(const ResourceSet & base, const CGHeroInstance * hero);

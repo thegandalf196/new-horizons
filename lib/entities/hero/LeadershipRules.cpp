@@ -175,9 +175,4 @@ JsonNode refreshResolvedCapabilityRules(JsonNode rules)
 	return rules;
 }
 
-void validateLeadershipEfficiencySerialization(const JsonNode & rules, bool supported)
-{
-	if(rules.isStruct() && rules["rulesetVersion"].Integer() >= 7 && !supported)
-		throw std::runtime_error("Leadership Efficiency requires format1159");
-}
 }

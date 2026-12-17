@@ -48,7 +48,6 @@ public:
 	const std::vector<CommandEnhancementAward> & getAwards() const { return awards; }
 	bool empty() const { return highestCommand == 0 && lastCaptureLevel == 0 && awards.empty(); }
 	void validate(const std::optional<CommandRules> & rules) const;
-	void validateSerialization(const std::optional<CommandRules> & rules, bool supported) const;
 	/// Returns number of newly earned choices. Repeated/lowered eligibility is idempotent.
 	size_t capture(const CommandRules & rules, uint32_t level, int authorityRank);
 	std::optional<CommandEnhancementAward> nextPending() const;
@@ -62,21 +61,9 @@ public:
 
 	template<typename Handler> void serialize(Handler & h, const std::optional<CommandRules> & rules)
 	{
-		const bool supported = h.hasFeature(Handler::Version::NEW_HORIZONS_COMMAND_AUTHORITY);
-		if(h.saving)
-			validateSerialization(rules, supported);
-		if(!supported)
-		{
-			if(!h.saving)
-			{
-				CommandState candidate;
-				candidate.validateSerialization(rules, false);
-				*this = std::move(candidate);
-			}
-			return;
-		}
 		if(h.saving)
 		{
+			validate(rules);
 			h & highestCommand;
 			h & lastCaptureLevel;
 			h & awards;

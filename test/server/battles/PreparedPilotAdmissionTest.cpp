@@ -306,7 +306,6 @@ TEST_F(PreparedPilotFixture, PartialPerkOverrideEnclosingMapRejectsUnsupportedPo
 	basicMechanics(partial)["version"].Integer() = 1;
 	ASSERT_NO_THROW(isolated.overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS, partial));
 	// These are the public preflights used by enclosing persistence owners.
-	EXPECT_THROW(isolated.validateCommandSerialization(false), std::runtime_error);
 	EXPECT_THROW(isolated.validateSylvanTacticsSerialization(false), std::runtime_error);
 	CMemorySerializer unsupported;
 	unsupported.oser.version = ESerializationVersion::NEW_HORIZONS_R2_PERK_OFFERS;

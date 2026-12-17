@@ -19,7 +19,7 @@ bool CGMine::hasCompanyDefenders() const
 	return isCompanySlot(companyDefenseSlot) && hasStackAtSlot(companyDefenseSlot);
 }
 
-void CGMine::validateCompanyDefenseSerialization(bool supported, bool governorSupported) const
+void CGMine::validateCompanyDefenseSerialization() const
 {
 	if(companyDefenseLastWeek < -1 || companyDefenseSlot.getNum() < -1
 		|| (companyDefenseSlot.getNum() != -1 && !companyDefenseSlot.validSlot())
@@ -27,14 +27,9 @@ void CGMine::validateCompanyDefenseSerialization(bool supported, bool governorSu
 			|| companyDefenseOwner != getOwner()))
 		|| (companyDefenseOwner != PlayerColor::NEUTRAL && !companyDefenseOwner.isValidPlayer()))
 		throw std::runtime_error("Invalid defensive Mercenary Company provenance");
-	if(companyDefenseSlot.validSlot() && companyDefenseLastWeek < 0 && !governorSupported)
-		throw std::runtime_error("Governor-created mine guards require the Governors format");
 	if(companyDefenseSlot.validSlot() && hasStackAtSlot(companyDefenseSlot)
 		&& getStack(companyDefenseSlot).getCreatureID() != CreatureID(CreatureID::decode("core:rogue")))
 		throw std::runtime_error("Defensive Company provenance must refer to a Rogue stack");
-	if(!supported && (companyDefenseLastWeek != -1 || companyDefenseOwner != PlayerColor::NEUTRAL
-		|| companyDefenseSlot.getNum() != -1))
-		throw std::runtime_error("Defensive Mercenary Company requires revised Estates format");
 }
 
 int CGMine::companyDefenderCount() const
@@ -50,7 +45,7 @@ bool CGMine::canReceiveGovernorGuards() const
 
 void CGMine::replenishGovernorGuards(int capacity)
 {
-	validateCompanyDefenseSerialization(true);
+	validateCompanyDefenseSerialization();
 	const int target = capacity;
 	if(target < 1)
 		throw std::runtime_error("Invalid Governor guard capacity");
@@ -76,7 +71,7 @@ void CGMine::replenishGovernorGuards(int capacity)
 
 void CGMine::grantWeeklyCompanyDefenders(IGameEventCallback & events, int32_t week, int32_t level) const
 {
-	validateCompanyDefenseSerialization(true);
+	validateCompanyDefenseSerialization();
 	if(week < 0 || level < 0)
 		throw std::runtime_error("Invalid defensive Mercenary Company weekly grant");
 	if(!getOwner().isValidPlayer() || week <= companyDefenseLastWeek)

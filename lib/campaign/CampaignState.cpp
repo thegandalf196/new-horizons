@@ -366,7 +366,7 @@ void CampaignState::validateNativePilotSerialization() const
 
 JsonNode CampaignState::crossoverSerialize(CGHeroInstance * hero) const
 {
-	hero->validateCommandSerialization(true, true, true, true);
+	hero->validateCommandSerialization();
 	nativeRules::validatePilotPerks(hero->getPerkState().getRules());
 	nativeRules::validatePilotCreatures(hero->getPrimaryGrowthRules());
 	JsonNode node;
@@ -401,7 +401,7 @@ JsonNode CampaignState::crossoverSerialize(CGHeroInstance * hero) const
 
 std::shared_ptr<CGHeroInstance> CampaignState::crossoverDeserialize(const JsonNode & node, CMap * map) const
 {
-	newHorizonsHeroes::validateCommandCrossover(node, true, true, true, true);
+	newHorizonsHeroes::validateCommandCrossover(node);
 	JsonDeserializer handler(nullptr, const_cast<JsonNode&>(node));
 	auto hero = std::make_shared<CGHeroInstance>(map ? map->cb : nullptr);
 	hero->ID = Obj::HERO;

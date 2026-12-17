@@ -123,12 +123,10 @@ std::optional<CommandRules> capturedCommandRules(const JsonNode & capabilities)
 	return result;
 }
 
-void validateArmyCommandSerialization(const JsonNode & capabilities, bool supported)
+void validateArmyCommandSerialization(const JsonNode & capabilities)
 {
 	if(!capabilities.isStruct() || !capabilities.Struct().contains("armyCommand"))
 		return;
-	if(!supported)
-		throw std::runtime_error("Army Command requires a new game/save format");
 	const auto & policy = capabilities["armyCommand"];
 	validateArmyCommandPolicy(policy, !policy.Struct().contains("classLevelIntervals"));
 }

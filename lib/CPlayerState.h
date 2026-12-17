@@ -132,7 +132,7 @@ public:
 	{
 		if(h.saving)
 		{
-			estates.validateSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_ESTATES));
+			estates.validate();
 			validateOwnedBonusSerialization(BonusSerializationContext::fromHandler(h));
 			validateFirstTavernHireSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_FIRST_TAVERN_HIRE));
 		}

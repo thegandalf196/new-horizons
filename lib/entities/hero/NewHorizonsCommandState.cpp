@@ -46,13 +46,6 @@ void CommandState::validate(const std::optional<CommandRules> & rules) const
 	}
 }
 
-void CommandState::validateSerialization(const std::optional<CommandRules> & rules, bool supported) const
-{
-	validate(rules);
-	if(!supported && (rules || !empty()))
-		throw std::runtime_error("Cannot discard army Command policy or acquisition history");
-}
-
 size_t CommandState::capture(const CommandRules & rules, uint32_t level, int authorityRank)
 {
 	validate(rules);

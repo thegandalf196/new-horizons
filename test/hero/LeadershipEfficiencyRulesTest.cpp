@@ -158,26 +158,3 @@ TEST(LeadershipEfficiencyRules, CompositionRoundtripAndDownlevelPrefixRefusal)
 	LeadershipComposition invalid{false, true, false};
 	EXPECT_THROW(invalid.validate(), std::runtime_error);
 }
-
-TEST(LeadershipEfficiencyRules, DownlevelSettingsRejectBeforePrefixAndPreservePriorStateOnRead)
-{
-	const JsonNode capabilities(JsonPath::builtin("config/newHorizonsCapabilities"));
-	GameSettings authored;
-	authored.addOverride(EGameSettings::HEROES_NEW_HORIZONS_CAPABILITIES, capabilities);
-	CMemorySerializer writer;
-	writer.oser.version = ESerializationVersion::NEW_HORIZONS_COMMAND_AUTHORITY;
-	EXPECT_THROW(authored.serialize(writer.oser), std::runtime_error);
-	EXPECT_TRUE(writer.extractBuffer().empty());
-	GameSettings recipient;
-	// An unloaded GameSettings has no values to read, so compare its saved form.
-	const auto saved = [](GameSettings & value) { CMemorySerializer memory; value.serialize(memory.oser); return memory.extractBuffer(); };
-	const auto before = saved(recipient);
-	JsonNode incoming;
-	incoming["heroes"]["newHorizonsCapabilities"] = capabilities;
-	CMemorySerializer reader;
-	reader.oser.version = ESerializationVersion::NEW_HORIZONS_COMMAND_AUTHORITY;
-	reader.iser.version = reader.oser.version;
-	reader.oser & incoming;
-	EXPECT_THROW(recipient.serialize(reader.iser), std::runtime_error);
-	EXPECT_EQ(saved(recipient), before);
-}

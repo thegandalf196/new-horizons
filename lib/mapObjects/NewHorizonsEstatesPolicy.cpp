@@ -68,12 +68,6 @@ bool hasRevisedPerk(const CGHeroInstance * hero, const char * perk)
 		&& hero->hasActivePerk("new-horizons:estates", perk);
 }
 
-void validateRevisedSerialization(const JsonNode & rules, bool supported)
-{
-	if(rules.isStruct() && rules.Struct().contains("estatesPolicyVersion") && !supported)
-		throw std::runtime_error("Revised Estates requires its supported save format");
-}
-
 bool anyRevisedHolder(const PlayerState & player, const char * perk)
 {
 	for(const auto * hero : player.getHeroes())

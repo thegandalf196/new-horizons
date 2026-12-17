@@ -27,9 +27,8 @@ TEST(NewHorizonsCommandCapability, HistoricalV5ResolvesAllClassesWithoutRetiredT
 		EXPECT_FALSE(saved.Struct().contains("leadership"));
 		ASSERT_TRUE(capturedCommandRules(saved));
 		EXPECT_EQ(capturedCommandRules(saved)->levelInterval, interval.Integer());
-		EXPECT_NO_THROW(validateArmyCommandSerialization(world, true));
-		EXPECT_NO_THROW(validateArmyCommandSerialization(saved, true));
-		EXPECT_THROW(validateArmyCommandSerialization(saved, false), std::runtime_error);
+		EXPECT_NO_THROW(validateArmyCommandSerialization(world));
+		EXPECT_NO_THROW(validateArmyCommandSerialization(saved));
 		CMemorySerializer wire;
 		wire.oser & saved;
 		JsonNode restored;

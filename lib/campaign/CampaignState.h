@@ -275,9 +275,8 @@ public:
 	void validateNecromancyPolicySerialization() const;
 	void validateDefaultCreatureLineSerialization() const;
 	void validateNativePilotSerialization() const;
-	void validateCommandSerialization(bool supported, bool leadershipSupported = false, bool fourOfferSupported = false, bool estatesSupported = false) const;
-	static void validateCommandPools(const CampaignPoolType & scenarios, const GlobalPoolType & global,
-		bool supported, bool leadershipSupported = false, bool fourOfferSupported = false, bool estatesSupported = false);
+	void validateCommandSerialization() const;
+	static void validateCommandPools(const CampaignPoolType & scenarios, const GlobalPoolType & global);
 
 	/// Copies persist-flagged script variables of the given map into the campaign state.
 	void savePersistentVariables(const CMap & map);
@@ -360,9 +359,7 @@ public:
 	template <typename Handler> void serialize(Handler &h)
 	{
 		if(h.saving)
-			validateCommandSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_COMMAND_AUTHORITY),
-				h.hasFeature(Handler::Version::NEW_HORIZONS_LEADERSHIP_EFFICIENCY),
-				h.hasFeature(Handler::Version::NEW_HORIZONS_FOUR_OFFER_PROGRESSION), h.hasFeature(Handler::Version::NEW_HORIZONS_ESTATES));
+			validateCommandSerialization();
 		if(h.saving)
 			validateNativePilotSerialization();
 		if(h.saving)
@@ -382,10 +379,7 @@ public:
 			h & incomingScenarios;
 			h & incomingGlobal;
 			validateNativePilotPools(incomingScenarios, incomingGlobal);
-			validateCommandPools(incomingScenarios, incomingGlobal,
-				h.hasFeature(Handler::Version::NEW_HORIZONS_COMMAND_AUTHORITY),
-				h.hasFeature(Handler::Version::NEW_HORIZONS_LEADERSHIP_EFFICIENCY),
-				h.hasFeature(Handler::Version::NEW_HORIZONS_FOUR_OFFER_PROGRESSION), h.hasFeature(Handler::Version::NEW_HORIZONS_ESTATES));
+			validateCommandPools(incomingScenarios, incomingGlobal);
 			scenarioHeroPool = std::move(incomingScenarios);
 			globalHeroPool = std::move(incomingGlobal);
 		}

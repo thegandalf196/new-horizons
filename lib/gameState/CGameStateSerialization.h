@@ -117,8 +117,6 @@ void CGameState::serializeWorldCommandRules(Handler & h)
 				h.hasFeature(Handler::Version::NEW_HORIZONS_REVISED_ORDERS));
 			newHorizonsCommand::validateRulesSerialization(heroCommandRules,
 			h.hasFeature(Handler::Version::NEW_HORIZONS_NATIVE_RULES_REDESIGN));
-			newHorizonsWarfare::validateRulesSerialization(heroCommandRules,
-				h.hasFeature(Handler::Version::NEW_HORIZONS_COMMAND_AUTHORITY));
 		newHorizonsElementalAttunement::validateSpellMetadataSerialization(magicRules,
 			h.hasFeature(Handler::Version::NEW_HORIZONS_NATIVE_RULES_REDESIGN));
 		newHorizonsMagic::validateMagicArrowChargeSerialization(magicRules,
@@ -243,10 +241,7 @@ void CGameState::serializeWorldCapabilitiesAndMasteries(Handler & h)
 		{
 			nativeRules::CapturedRuleRef<nativeRules::CapturedRuleKind::WorldCapability> candidate;
 			h & candidate;
-			newHorizonsHeroes::validateArmyCommandSerialization(candidate,
-				h.hasFeature(Handler::Version::NEW_HORIZONS_COMMAND_AUTHORITY));
-			newHorizonsHeroes::validateLeadershipEfficiencySerialization(candidate,
-				h.hasFeature(Handler::Version::NEW_HORIZONS_LEADERSHIP_EFFICIENCY));
+			newHorizonsHeroes::validateArmyCommandSerialization(candidate);
 			newHorizonsHeroes::validateArtifactManaRegenerationSerialization(candidate,
 				h.hasFeature(Handler::Version::NEW_HORIZONS_ARTIFACT_MANA_REGENERATION));
 			newHorizonsHeroes::validateGlyphsOfFearSerialization(candidate,
@@ -280,10 +275,6 @@ void CGameState::serializeWorldPerks(Handler & h)
 			nativeRules::CapturedRuleRef<nativeRules::CapturedRuleKind::Perks> candidate;
 			h & candidate;
 			nativeRules::validatePilotPerks(candidate);
-			newHorizonsHeroes::validateCommandPerkSerialization(candidate,
-				h.hasFeature(Handler::Version::NEW_HORIZONS_COMMAND_AUTHORITY),
-				h.hasFeature(Handler::Version::NEW_HORIZONS_LEADERSHIP_EFFICIENCY),
-				h.hasFeature(Handler::Version::NEW_HORIZONS_FOUR_OFFER_PROGRESSION), h.hasFeature(Handler::Version::NEW_HORIZONS_ESTATES));
 			heroPerkRules = std::move(candidate);
 		}
 		if(!h.saving) newHorizonsNecromancy::validatePolicy(heroPerkRules);

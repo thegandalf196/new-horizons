@@ -11,61 +11,59 @@
 #include "../entities/hero/NewHorizonsCommandAdmission.h"
 #include "../battle/BattleInfo.h"
 
-void BattleInfo::validateCommandCaptureSerialization(bool revisedOrders, bool nativeRules, bool commandAuthority) const
+void BattleInfo::validateCommandCaptureSerialization(bool revisedOrders, bool nativeRules) const
 {
 	heroCommands::validateRevisedRulesSerialization(heroCommandRules, revisedOrders);
-	newHorizonsWarfare::validateRulesSerialization(heroCommandRules, commandAuthority);
 	newHorizonsCommand::validateRulesSerialization(heroCommandRules, nativeRules);
 	newHorizonsElementalAttunement::validateSpellMetadataSerialization(magicRules, nativeRules);
 	newHorizonsMagic::validateMagicArrowChargeSerialization(magicRules, nativeRules);
 	heroCommands::validateRules(heroCommandRules);
 }
 
-void CampaignState::validateCommandPools(const CampaignPoolType & scenarios, const GlobalPoolType & global,
-	bool supported, bool leadershipSupported, bool fourOfferSupported, bool estatesSupported)
+void CampaignState::validateCommandPools(const CampaignPoolType & scenarios, const GlobalPoolType & global)
 {
 	for(const auto & [scenario, pool] : scenarios)
 		for(const auto & hero : pool)
-			newHorizonsHeroes::validateCommandCrossover(hero, supported, leadershipSupported, fourOfferSupported, estatesSupported);
+			newHorizonsHeroes::validateCommandCrossover(hero);
 	for(const auto & [id, hero] : global)
-		newHorizonsHeroes::validateCommandCrossover(hero, supported, leadershipSupported, fourOfferSupported, estatesSupported);
+		newHorizonsHeroes::validateCommandCrossover(hero);
 }
 
-void CampaignState::validateCommandSerialization(bool supported, bool leadershipSupported, bool fourOfferSupported, bool estatesSupported) const
+void CampaignState::validateCommandSerialization() const
 {
-	validateCommandPools(scenarioHeroPool, globalHeroPool, supported, leadershipSupported, fourOfferSupported, estatesSupported);
+	validateCommandPools(scenarioHeroPool, globalHeroPool);
 }
 
-void StartInfo::validateCommandSerialization(bool supported, bool leadershipSupported, bool fourOfferSupported, bool estatesSupported) const
+void StartInfo::validateCommandSerialization() const
 {
 	if(campState)
-		campState->validateCommandSerialization(supported, leadershipSupported, fourOfferSupported, estatesSupported);
+		campState->validateCommandSerialization();
 }
 
-void CMap::validateCommandSerialization(bool supported, bool leadershipSupported, bool fourOfferSupported, bool estatesSupported) const
+void CMap::validateCommandSerialization() const
 {
-	gameSettings->validateCommandSerialization(supported, leadershipSupported, fourOfferSupported, estatesSupported);
+	gameSettings->validateCommandSerialization();
 	for(const auto & hero : heroesPool)
 		if(hero)
-			hero->validateCommandSerialization(supported, leadershipSupported, fourOfferSupported, estatesSupported);
+			hero->validateCommandSerialization();
 	for(const auto & object : objects)
 	{
 		if(const auto * hero = dynamic_cast<const CGHeroInstance *>(object.get()))
-			hero->validateCommandSerialization(supported, leadershipSupported, fourOfferSupported, estatesSupported);
+			hero->validateCommandSerialization();
 		if(const auto * mine = dynamic_cast<const CGMine *>(object.get()))
-			mine->validateCompanyDefenseSerialization(estatesSupported);
+			mine->validateCompanyDefenseSerialization();
 	}
 }
 
-void CGameState::validateCommandSerialization(bool supported, bool leadershipSupported, bool fourOfferSupported, bool estatesSupported) const
+void CGameState::validateCommandSerialization() const
 {
 	for(const auto & [player, state] : players)
-		state.estates.validateSerialization(estatesSupported);
-	newHorizonsHeroes::validateCommandCaptures(heroCapabilityRules, heroPerkRules, heroCommandRules, supported, leadershipSupported, fourOfferSupported, estatesSupported);
+		state.estates.validate();
+	newHorizonsHeroes::validateArmyCommandSerialization(heroCapabilityRules);
 	if(map)
-		map->validateCommandSerialization(supported, leadershipSupported, fourOfferSupported, estatesSupported);
+		map->validateCommandSerialization();
 	if(scenarioOps)
-		scenarioOps->validateCommandSerialization(supported, leadershipSupported, fourOfferSupported, estatesSupported);
+		scenarioOps->validateCommandSerialization();
 	if(initialOpts && initialOpts != scenarioOps)
-		initialOpts->validateCommandSerialization(supported, leadershipSupported, fourOfferSupported, estatesSupported);
+		initialOpts->validateCommandSerialization();
 }

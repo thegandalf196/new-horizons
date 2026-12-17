@@ -186,7 +186,7 @@ TEST_F(GovernorMineGuardsTest, FullOrForeignMinesRejectAdmissionAndCaptureClears
 	EXPECT_FALSE(projectQuote(*town, ProjectType::MINE_GUARDS, mine->id));
 }
 
-TEST_F(GovernorMineGuardsTest, SavePreservesProtectedProvenanceAndOlderMineWriterRefusesItBeforePrefix)
+TEST_F(GovernorMineGuardsTest, SavePreservesProtectedProvenance)
 {
 	ASSERT_NO_FATAL_FAILURE(startGame());
 	GameHandlerTestServer server(gameState(), guardOwner);
@@ -201,8 +201,4 @@ TEST_F(GovernorMineGuardsTest, SavePreservesProtectedProvenanceAndOlderMineWrite
 	ASSERT_NE(copy, nullptr);
 	EXPECT_EQ(copy->companyDefenderCount(), 5);
 	EXPECT_EQ(copy->getCompanyDefenseLastWeek(), -1);
-	CMemorySerializer wire;
-	wire.oser.version = ESerializationVersion::NEW_HORIZONS_GOVERNOR_RESEARCH;
-	EXPECT_THROW(wire.oser & *mine, std::runtime_error);
-	EXPECT_TRUE(wire.extractBuffer().empty());
 }

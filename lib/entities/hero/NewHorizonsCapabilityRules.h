@@ -68,7 +68,6 @@ DLL_LINKAGE JsonNode resolveLeadershipEfficiencyMetadata(const JsonNode & leader
 /// with that derivation or names an unknown creature. Adding a creature keeps old saves loadable.
 DLL_LINKAGE JsonNode refreshLeadershipEfficiencyMetadata(const JsonNode & leadership);
 DLL_LINKAGE JsonNode refreshResolvedCapabilityRules(JsonNode rules);
-DLL_LINKAGE void validateLeadershipEfficiencySerialization(const JsonNode & rules, bool supported);
 /// Distinguishes world tables from resolved hero captures, including V5 without classProfiles.
 DLL_LINKAGE bool isWorldCapabilityRules(const JsonNode & rules);
 

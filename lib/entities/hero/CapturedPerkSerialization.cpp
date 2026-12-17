@@ -7,12 +7,6 @@ namespace newHorizonsHeroes
 void PerkState::validateSerializationTarget(const std::function<bool(ESerializationVersion)> & supported) const
 {
 	const auto & rules = getRules();
-	validateFourOfferProgressionSerialization(rules, supported(ESerializationVersion::NEW_HORIZONS_FOUR_OFFER_PROGRESSION));
-	validateUnifiedSkillProgressionSerialization(rules, supported(ESerializationVersion::NEW_HORIZONS_LEADERSHIP_EFFICIENCY));
-	newHorizonsNecromancy::validateLeadershipPolicySerialization(rules, supported(ESerializationVersion::NEW_HORIZONS_LEADERSHIP_EFFICIENCY));
-	validateCommandPerkSerialization(rules, supported(ESerializationVersion::NEW_HORIZONS_COMMAND_AUTHORITY),
-		supported(ESerializationVersion::NEW_HORIZONS_LEADERSHIP_EFFICIENCY),
-		supported(ESerializationVersion::NEW_HORIZONS_FOUR_OFFER_PROGRESSION), supported(ESerializationVersion::NEW_HORIZONS_ESTATES));
 	newHorizonsCommand::validateRulesSerialization(rules, supported(ESerializationVersion::NEW_HORIZONS_NATIVE_RULES_REDESIGN));
 	newHorizonsElementalAttunement::validatePolicySerialization(rules, supported(ESerializationVersion::NEW_HORIZONS_NATIVE_RULES_REDESIGN),
 		supported(ESerializationVersion::NEW_HORIZONS_ELEMENTAL_TIDES));

@@ -172,7 +172,7 @@ private:
 	PlayerColor companyDefenseOwner = PlayerColor::NEUTRAL;
 	SlotID companyDefenseSlot = SlotID(-1);
 public:
-	void validateCompanyDefenseSerialization(bool supported, bool governorSupported = true) const;
+	void validateCompanyDefenseSerialization() const;
 private:
     void validateMercenaryState() const;
     void setPropertyDer(ObjProperty what, ObjPropertyID value) override;
@@ -193,8 +193,7 @@ public:
 	template <typename Handler> void serialize(Handler &h)
 	{
 		if(h.saving)
-			validateCompanyDefenseSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_ESTATES),
-				h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNORS));
+			validateCompanyDefenseSerialization();
 		h & static_cast<CArmedInstance&>(*this);
 		h & producedResource;
 		h & producedQuantity;
@@ -222,7 +221,7 @@ public:
 			companyDefenseOwner = PlayerColor::NEUTRAL;
 			companyDefenseSlot = SlotID(-1);
 		}
-		validateCompanyDefenseSerialization(true, h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNORS));
+		validateCompanyDefenseSerialization();
 	}
 	ui32 defaultResProduction() const;
 	ui32 getProducedQuantity() const;

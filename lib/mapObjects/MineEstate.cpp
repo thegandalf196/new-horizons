@@ -351,7 +351,7 @@ void CGMine::setPropertyDer(ObjProperty what, ObjPropertyID value)
 		pendingMercenaryOwner = count > 0 ? getOwner() : PlayerColor::NEUTRAL;
 	}
 	validateMercenaryState();
-	validateCompanyDefenseSerialization(true);
+	validateCompanyDefenseSerialization();
 }
 
 void CGMine::grantWeeklyMercenaries(IGameEventCallback & events, int32_t week, int32_t amount) const

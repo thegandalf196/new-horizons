@@ -16,9 +16,7 @@ void CGameState::validateWorldWriteCompatibility(Handler & h) const
 	if(h.saving)
 	{
 		validateNativePilotSerialization();
-		validateCommandSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_COMMAND_AUTHORITY),
-			h.hasFeature(Handler::Version::NEW_HORIZONS_LEADERSHIP_EFFICIENCY),
-			h.hasFeature(Handler::Version::NEW_HORIZONS_FOUR_OFFER_PROGRESSION), h.hasFeature(Handler::Version::NEW_HORIZONS_ESTATES));
+		validateCommandSerialization();
 		newHorizonsCommand::validateRulesSerialization(heroCommandRules,
 			h.hasFeature(Handler::Version::NEW_HORIZONS_NATIVE_RULES_REDESIGN));
 		newHorizonsElementalAttunement::validateSpellMetadataSerialization(magicRules,

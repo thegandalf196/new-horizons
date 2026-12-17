@@ -103,8 +103,7 @@ TEST(NewHorizonsCommandRules, CapturesClassIntervalsAndNeverFillsAbsentPolicy)
 	caps = commandTest::capabilities();
 	caps["armyCommand"]["authorityRankBonuses"].Vector()[0] = JsonNode(1);
 	EXPECT_THROW(capturedCommandRules(caps), std::runtime_error);
-	EXPECT_THROW(validateArmyCommandSerialization(saved, false), std::runtime_error);
-	EXPECT_NO_THROW(validateArmyCommandSerialization(saved, true));
+	EXPECT_NO_THROW(validateArmyCommandSerialization(saved));
 }
 
 TEST(NewHorizonsCommandRules, AuthorityPassivesFollowSlotGradeAndAccumulateWithoutOverflow)

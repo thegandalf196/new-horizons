@@ -45,7 +45,7 @@ namespace battle { struct BattleUnitSidecarFields; }
 
 class DLL_LINKAGE BattleInfo : public CBonusSystemNode, public CBattleInfoCallback, public IBattleState, public GameCallbackHolder
 {
-	void validateCommandCaptureSerialization(bool revisedOrders, bool nativeRules, bool commandAuthority) const;
+	void validateCommandCaptureSerialization(bool revisedOrders, bool nativeRules) const;
 	friend struct battle::BattleUnitSidecarFields;
 	BattleSideArray<SideInBattle> sides; //sides[0] - attacker, sides[1] - defender
 	std::unique_ptr<BattleLayout> layout;
@@ -852,8 +852,7 @@ public:
 			if(!h.hasFeature(Handler::Version::NEW_HORIZONS_NO_QUARTER) && hasNoQuarterState())
 				throw std::runtime_error("Cannot discard No Quarter battle state");
 			validateCommandCaptureSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_REVISED_ORDERS),
-				h.hasFeature(Handler::Version::NEW_HORIZONS_NATIVE_RULES_REDESIGN),
-				h.hasFeature(Handler::Version::NEW_HORIZONS_COMMAND_AUTHORITY));
+				h.hasFeature(Handler::Version::NEW_HORIZONS_NATIVE_RULES_REDESIGN));
 			for(auto side : {BattleSide::ATTACKER, BattleSide::DEFENDER})
 				sides.at(side).sylvanLuck.validateSerializationPrefix(h);
 			validateFocusFireStates();
@@ -1031,8 +1030,7 @@ public:
 			if(!h.saving)
 			{
 				validateCommandCaptureSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_REVISED_ORDERS),
-					h.hasFeature(Handler::Version::NEW_HORIZONS_NATIVE_RULES_REDESIGN),
-					h.hasFeature(Handler::Version::NEW_HORIZONS_COMMAND_AUTHORITY));
+					h.hasFeature(Handler::Version::NEW_HORIZONS_NATIVE_RULES_REDESIGN));
 				if(!h.hasFeature(Handler::Version::NEW_HORIZONS_TARGETED_COMMANDS)
 					&& heroCommands::supportedByRules(heroCommandRules, HeroCommand::FOCUS_FIRE))
 					throw std::runtime_error("Targeted battle rules require the new save format");

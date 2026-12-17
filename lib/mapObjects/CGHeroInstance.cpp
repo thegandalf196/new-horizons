@@ -1195,7 +1195,7 @@ void CGHeroInstance::setPropertyDer(ObjProperty what, ObjPropertyID identifier)
 	else if(what == ObjProperty::NEW_HORIZONS_HOARDER_LAST_WEEK)
 	{
 		const auto week = identifier.as<NumericID>().getNum();
-		newHorizonsEstates::validateHoarderReceipt(week, true);
+		newHorizonsEstates::validateHoarderReceipt(week);
 		if(week < newHorizonsHoarderLastWeek)
 			throw std::runtime_error("Hoarder weekly receipt cannot move backward");
 		newHorizonsHoarderLastWeek = week;

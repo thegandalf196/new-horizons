@@ -58,11 +58,9 @@ class DLL_LINKAGE GameSettings final : public IGameSettings, boost::noncopyable
 		const newHorizonsHeroes::SpecialtySerializationContext & context) const;
 
 public:
-	void validateCommandSerialization(bool supported, bool leadershipSupported = false, bool fourOfferSupported = false, bool estatesSupported = false) const
+	void validateCommandSerialization() const
 	{
-		auto overrides = getAllOverrides();
-		overrides["heroes"]["newHorizonsPerks"] = perkSerializationContext(overrides);
-		newHorizonsHeroes::validateCommandOverrides(overrides, supported, leadershipSupported, fourOfferSupported, estatesSupported);
+		newHorizonsHeroes::validateCommandOverrides(getAllOverrides());
 	}
 	static void validateCombatScalarOverrides(const JsonNode & input, bool finalLuckSupported, bool moraleSupported);
 	static void validateGovernorOverrides(const JsonNode & input, bool supported, bool tracksSupported = true,
@@ -263,9 +261,7 @@ private:
 		const auto perkContext = perkSerializationContext(overrides);
 		auto commandContext = overrides;
 		commandContext["heroes"]["newHorizonsPerks"] = perkContext;
-		newHorizonsHeroes::validateCommandOverrides(commandContext, h.hasFeature(Handler::Version::NEW_HORIZONS_COMMAND_AUTHORITY),
-			h.hasFeature(Handler::Version::NEW_HORIZONS_LEADERSHIP_EFFICIENCY),
-			h.hasFeature(Handler::Version::NEW_HORIZONS_FOUR_OFFER_PROGRESSION), h.hasFeature(Handler::Version::NEW_HORIZONS_ESTATES));
+		newHorizonsHeroes::validateCommandOverrides(commandContext);
 		newHorizonsNeutralArmies::validateOverrides(overrides, h.hasFeature(Handler::Version::NEW_HORIZONS_NEUTRAL_ARMY_SIZE));
 		newHorizonsNeutralArmies::calibration::validateOverrides(overrides, h.hasFeature(Handler::Version::NEW_HORIZONS_LEADERSHIP_NEUTRAL_CALIBRATION));
 		newHorizonsRecruitmentGrowth::validateOverrides(overrides, h.hasFeature(Handler::Version::NEW_HORIZONS_RECRUITMENT_GROWTH));
@@ -344,9 +340,7 @@ private:
 		const auto perkContext = perkSerializationContext(overrides);
 		auto commandContext = overrides;
 		commandContext["heroes"]["newHorizonsPerks"] = perkContext;
-		newHorizonsHeroes::validateCommandOverrides(commandContext, h.hasFeature(Handler::Version::NEW_HORIZONS_COMMAND_AUTHORITY),
-			h.hasFeature(Handler::Version::NEW_HORIZONS_LEADERSHIP_EFFICIENCY),
-			h.hasFeature(Handler::Version::NEW_HORIZONS_FOUR_OFFER_PROGRESSION), h.hasFeature(Handler::Version::NEW_HORIZONS_ESTATES));
+		newHorizonsHeroes::validateCommandOverrides(commandContext);
 		validateCombatScalarOverrides(overrides,
 			h.hasFeature(Handler::Version::NEW_HORIZONS_FINAL_LUCK),
 			h.hasFeature(Handler::Version::NEW_HORIZONS_MORALE_EXTRA_DAMAGE));

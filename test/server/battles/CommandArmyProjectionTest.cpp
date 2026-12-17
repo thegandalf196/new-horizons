@@ -47,23 +47,6 @@ protected:
 		if(leadershipMode)
 			info.extraOptionsInfo.leadershipMode = *leadershipMode;
 	}
-	void expectLobbyRefusal(const char * message)
-	{
-		LobbyStartGame lobby;
-		lobby.initializedGameState = gameState();
-		CMemorySerializer memory;
-		memory.oser.version = ESerializationVersion::NEW_HORIZONS_NATIVE_RULES_REDESIGN;
-		try
-		{
-			lobby.serialize(memory.oser);
-			FAIL() << "Expected current-world refusal before the lobby envelope";
-		}
-		catch(const std::runtime_error & error)
-		{
-			EXPECT_STREQ(error.what(), message);
-		}
-		EXPECT_TRUE(memory.extractBuffer().empty());
-	}
 	void select(const char * skill, std::initializer_list<const char *> perks)
 	{
 		int rank = 0;
@@ -248,20 +231,6 @@ TEST_F(CommandArmyProjectionTest, ActualSpellLikeCreatureShotUsesCommandMdrWitho
 	const auto reduced = battle()->calculateDmgRange(shot);
 	EXPECT_EQ(reduced.damage.min, 630);
 	EXPECT_EQ(reduced.damage.max, 630);
-}
-
-TEST_F(CommandArmyProjectionTest, OlderLobbyWriterRejectsCurrentCommandWorldBeforeEnvelopePrefix)
-{
-	startGame();
-	expectLobbyRefusal("Leadership Efficiency requires format1159");
-}
-
-TEST_F(CommandArmyProjectionTest, OlderLobbyWriterRejectsArmyCommandBeforeEnvelopePrefix)
-{
-	capture = Capture::COMMAND;
-	startGame();
-	ASSERT_TRUE(attackerSideHero->getArmyCommand());
-	expectLobbyRefusal("Army Command requires a new game/save format");
 }
 
 TEST_F(CommandArmyProjectionTest, PrimordialHostCoversDirectAttackModesWithoutAnyAttunementFlag)

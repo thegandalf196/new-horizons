@@ -350,7 +350,7 @@ public:
 	void selectCommandEnhancement(int64_t milestone, newHorizonsHeroes::CommandEnhancement enhancement);
 	JsonNode commandProgressionToJson() const;
 	void restoreCommandProgression(const JsonNode & node);
-	void validateCommandSerialization(bool supported, bool leadershipSupported = false, bool fourOfferSupported = false, bool estatesSupported = false) const;
+	void validateCommandSerialization() const;
 	const newHorizonsHeroes::MasteryState & getMasteryState() const { return masteryState; }
 	const newHorizonsHeroes::PerkState & getPerkState() const { return perkState; }
 	const nativeRules::PreparedPilotPerks * getPreparedPilotPerks() const { return preparedPilotPerks.get(); }
@@ -828,12 +828,9 @@ public:
 		if(h.saving)
 			validateBattleTestedProgression(battleTestedSpellPower, h.hasFeature(Handler::Version::NEW_HORIZONS_CONFLUX_SPECIALTIES));
 		if(h.saving)
-			newHorizonsEstates::validateHoarderReceipt(newHorizonsHoarderLastWeek,
-				h.hasFeature(Handler::Version::NEW_HORIZONS_ESTATES));
+			newHorizonsEstates::validateHoarderReceipt(newHorizonsHoarderLastWeek);
 		if(h.saving)
-			validateCommandSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_COMMAND_AUTHORITY),
-				h.hasFeature(Handler::Version::NEW_HORIZONS_LEADERSHIP_EFFICIENCY),
-				h.hasFeature(Handler::Version::NEW_HORIZONS_FOUR_OFFER_PROGRESSION), h.hasFeature(Handler::Version::NEW_HORIZONS_ESTATES));
+			validateCommandSerialization();
 		if(h.saving && !nativeRules::supportsCapturedRuleTargets(h))
 			validateCapturedRuleTarget([&h](auto version) { return h.hasFeature(version); },
 				newHorizonsHeroes::SpecialtySerializationContext::fromHandler(h));
@@ -1036,10 +1033,7 @@ public:
 				h & candidate;
 				if(!h.hasFeature(Handler::Version::NEW_HORIZONS_SHARED_CAPTURED_RULES))
 				{
-					newHorizonsHeroes::validateLeadershipEfficiencySerialization(candidate,
-						h.hasFeature(Handler::Version::NEW_HORIZONS_LEADERSHIP_EFFICIENCY));
-					newHorizonsHeroes::validateArmyCommandSerialization(candidate,
-						h.hasFeature(Handler::Version::NEW_HORIZONS_COMMAND_AUTHORITY));
+					newHorizonsHeroes::validateArmyCommandSerialization(candidate);
 					newHorizonsHeroes::validateArtifactManaRegenerationSerialization(candidate,
 						h.hasFeature(Handler::Version::NEW_HORIZONS_ARTIFACT_MANA_REGENERATION));
 					newHorizonsHeroes::validateGlyphsOfFearSerialization(candidate,
@@ -1280,14 +1274,12 @@ public:
 			h & newHorizonsHoarderLastWeek;
 		else if(!h.saving)
 			newHorizonsHoarderLastWeek = -1;
-		newHorizonsEstates::validateHoarderReceipt(newHorizonsHoarderLastWeek, true);
+		newHorizonsEstates::validateHoarderReceipt(newHorizonsHoarderLastWeek);
 		serializeBattleTestedProgression(h);
 		if(!h.saving)
 		{
 			commandLevelEventPending = false;
-			validateCommandSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_COMMAND_AUTHORITY),
-				h.hasFeature(Handler::Version::NEW_HORIZONS_LEADERSHIP_EFFICIENCY),
-				h.hasFeature(Handler::Version::NEW_HORIZONS_FOUR_OFFER_PROGRESSION), h.hasFeature(Handler::Version::NEW_HORIZONS_ESTATES));
+			validateCommandSerialization();
 		}
 		if(!h.saving && !nativeRules::supportsCapturedRuleTargets(h))
 			validateCapturedRuleTarget([&h](auto version) { return h.hasFeature(version); },

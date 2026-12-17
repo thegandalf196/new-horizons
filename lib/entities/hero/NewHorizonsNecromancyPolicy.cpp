@@ -121,20 +121,6 @@ void validatePolicy(const JsonNode & capturedPerkRules)
 	(void)policy(capturedPerkRules);
 }
 
-void validateCommandPolicySerialization(const JsonNode & capturedPerkRules, bool supported)
-{
-	const auto captured = policy(capturedPerkRules);
-	if(captured && captured->version >= 3 && !supported)
-		throw std::runtime_error("Necromancy policy3 requires the Command/Authority format");
-}
-
-void validateLeadershipPolicySerialization(const JsonNode & capturedPerkRules, bool supported)
-{
-	const auto captured = policy(capturedPerkRules);
-	if(captured && captured->version >= 4 && !supported)
-		throw std::runtime_error("Necromancy policy4 requires Leadership Efficiency format1159");
-}
-
 int discountedLeadershipRequirement(int baseRequirement, int reductionPercent)
 {
 	if(baseRequirement < 1 || reductionPercent < 0 || reductionPercent >= 100)

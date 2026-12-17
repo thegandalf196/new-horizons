@@ -151,12 +151,6 @@ public:
 		if(h.saving) h & rules;
 		else h & decodedRules;
 		const auto & incomingRules = h.saving ? rules : decodedRules;
-		validateFourOfferProgressionSerialization(incomingRules, h.hasFeature(Handler::Version::NEW_HORIZONS_FOUR_OFFER_PROGRESSION));
-		validateUnifiedSkillProgressionSerialization(incomingRules, h.hasFeature(Handler::Version::NEW_HORIZONS_LEADERSHIP_EFFICIENCY));
-		newHorizonsNecromancy::validateLeadershipPolicySerialization(incomingRules, h.hasFeature(Handler::Version::NEW_HORIZONS_LEADERSHIP_EFFICIENCY));
-		validateCommandPerkSerialization(incomingRules, h.hasFeature(Handler::Version::NEW_HORIZONS_COMMAND_AUTHORITY),
-			h.hasFeature(Handler::Version::NEW_HORIZONS_LEADERSHIP_EFFICIENCY),
-			h.hasFeature(Handler::Version::NEW_HORIZONS_FOUR_OFFER_PROGRESSION), h.hasFeature(Handler::Version::NEW_HORIZONS_ESTATES));
 		newHorizonsCommand::validateRulesSerialization(incomingRules, h.hasFeature(Handler::Version::NEW_HORIZONS_NATIVE_RULES_REDESIGN));
 		newHorizonsElementalAttunement::validatePolicySerialization(incomingRules, h.hasFeature(Handler::Version::NEW_HORIZONS_NATIVE_RULES_REDESIGN),
 			h.hasFeature(Handler::Version::NEW_HORIZONS_ELEMENTAL_TIDES));

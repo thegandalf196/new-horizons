@@ -99,12 +99,3 @@ TEST_F(UnifiedSkillProgression, AuthoredStartingPerkAndBinaryReloadRetainMandato
 	restored.selectMissingPerksDeterministically(expert);
 	EXPECT_EQ(restored.toJson(), completed);
 }
-
-TEST_F(UnifiedSkillProgression, DowngradeRefusesBeforeWritingAnyPerkPayload)
-{
-	auto current = state();
-	CMemorySerializer memory;
-	memory.oser.version = ESerializationVersion::NEW_HORIZONS_COMMAND_AUTHORITY;
-	EXPECT_THROW(memory.oser & current, std::runtime_error);
-	EXPECT_TRUE(memory.extractBuffer().empty());
-}

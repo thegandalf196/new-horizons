@@ -91,7 +91,7 @@ TEST(NewHorizonsCommandState, EnduranceAndWardingAddPerSourceAndWardingCannotBec
 	EXPECT_EQ(raw.enhancements.magicalReductionPercent, 140); // Receipt remains exact, final95% cap belongs downstream.
 }
 
-TEST(NewHorizonsCommandState, PendingAndChosenBinaryRoundtripAndUnsupportedWritesFailBeforeBytes)
+TEST(NewHorizonsCommandState, PendingAndChosenBinaryRoundtrip)
 {
 	const auto rules = commandTest::rules();
 	CommandState state;
@@ -104,20 +104,6 @@ TEST(NewHorizonsCommandState, PendingAndChosenBinaryRoundtripAndUnsupportedWrite
 	EXPECT_EQ(restored, state);
 	EXPECT_EQ(restored.nextPending()->acquisitionLevel, 13u);
 	EXPECT_EQ(restored.capture(rules, 13, 3), 0u);
-	CMemorySerializer old;
-	old.oser.version = ESerializationVersion::NEW_HORIZONS_NATIVE_RULES_REDESIGN;
-	EXPECT_THROW(state.serialize(old.oser, rules), std::runtime_error);
-	EXPECT_TRUE(old.extractBuffer().empty());
-	CommandState empty;
-	EXPECT_THROW(empty.serialize(old.oser, rules), std::runtime_error);
-	EXPECT_TRUE(old.extractBuffer().empty());
-	EXPECT_NO_THROW(empty.serialize(old.oser, std::nullopt));
-	old.iser.version = ESerializationVersion::NEW_HORIZONS_NATIVE_RULES_REDESIGN;
-	const auto previous = restored;
-	EXPECT_THROW(restored.serialize(old.iser, rules), std::runtime_error);
-	EXPECT_EQ(restored, previous);
-	restored.serialize(old.iser, std::nullopt);
-	EXPECT_TRUE(restored.empty());
 }
 
 TEST(NewHorizonsCommandState, JsonRejectsRescalingMissingHistoryGapsAndForgedRecipient)

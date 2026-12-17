@@ -134,7 +134,7 @@ struct DLL_LINKAGE StartInfo : public Serializeable
 	EStartMode mode;
 	void validateNecromancyPolicySerialization() const;
 	void validateDefaultCreatureLineSerialization() const;
-	void validateCommandSerialization(bool supported, bool leadershipSupported = false, bool fourOfferSupported = false, bool estatesSupported = false) const;
+	void validateCommandSerialization() const;
 	ui8 difficulty; //0=easy; 4=impossible
 
 	using TPlayerInfos = std::map<PlayerColor, PlayerSettings>;
@@ -173,9 +173,7 @@ struct DLL_LINKAGE StartInfo : public Serializeable
 	void serialize(Handler &h)
 	{
 		if(h.saving)
-			validateCommandSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_COMMAND_AUTHORITY),
-				h.hasFeature(Handler::Version::NEW_HORIZONS_LEADERSHIP_EFFICIENCY),
-				h.hasFeature(Handler::Version::NEW_HORIZONS_FOUR_OFFER_PROGRESSION), h.hasFeature(Handler::Version::NEW_HORIZONS_ESTATES));
+			validateCommandSerialization();
 		if(h.saving)
 			validateNecromancyPolicySerialization();
 		if(h.saving)
@@ -192,9 +190,7 @@ struct DLL_LINKAGE StartInfo : public Serializeable
 		h & mapGenOptions;
 		h & campState;
 		if(!h.saving)
-			validateCommandSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_COMMAND_AUTHORITY),
-				h.hasFeature(Handler::Version::NEW_HORIZONS_LEADERSHIP_EFFICIENCY),
-				h.hasFeature(Handler::Version::NEW_HORIZONS_FOUR_OFFER_PROGRESSION), h.hasFeature(Handler::Version::NEW_HORIZONS_ESTATES));
+			validateCommandSerialization();
 		if(!h.saving)
 			validateNecromancyPolicySerialization();
 		if(!h.saving)
@@ -245,9 +241,7 @@ struct DLL_LINKAGE LobbyState
 		if(h.saving && si)
 			si->validateDefaultCreatureLineSerialization();
 		if(h.saving && si)
-			si->validateCommandSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_COMMAND_AUTHORITY),
-				h.hasFeature(Handler::Version::NEW_HORIZONS_LEADERSHIP_EFFICIENCY),
-				h.hasFeature(Handler::Version::NEW_HORIZONS_FOUR_OFFER_PROGRESSION), h.hasFeature(Handler::Version::NEW_HORIZONS_ESTATES));
+			si->validateCommandSerialization();
 		h & si;
 		h & mi;
 		h & playerNames;

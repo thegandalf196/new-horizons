@@ -92,12 +92,6 @@ void validatePolicy(const JsonNode & rules)
 	readPolicy(rules);
 }
 
-void validateRulesSerialization(const JsonNode & rules, bool supported)
-{
-	if(usesRules(rules) && !supported)
-		throw std::runtime_error("Warfare rules require the Command/Authority serialization feature");
-}
-
 std::optional<Policy> policy(const CGHeroInstance * hero)
 {
 	// Parsed once by the hero's immutable captured rules; a new game or load captures anew.

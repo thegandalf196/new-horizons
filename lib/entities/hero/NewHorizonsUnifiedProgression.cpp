@@ -14,12 +14,6 @@ bool usesUnifiedSkillProgression(const JsonNode & rules)
 		&& rules["unifiedSkillProgressionVersion"].Integer() == 1;
 }
 
-void validateUnifiedSkillProgressionSerialization(const JsonNode & rules, bool supported)
-{
-	if(rules.isStruct() && rules.Struct().contains("unifiedSkillProgressionVersion") && !supported)
-		throw std::runtime_error("Unified Skill progression requires the Leadership Efficiency save format");
-}
-
 bool PerkState::hasPerkForTier(const std::string & skillId, int tier) const
 {
 	return std::any_of(selected.begin(), selected.end(), [&](const PerkSelection & choice)

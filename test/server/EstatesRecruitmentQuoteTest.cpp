@@ -103,16 +103,12 @@ TEST(EstatesRecruitmentQuote, CancelledAndStaleProjectionDoesNotAdvanceCursor)
 	EXPECT_EQ(cursor.current(), committed);
 }
 
-TEST(EstatesKingdomState, AssignmentsAreOneToOneAndHistoricalWritesFailBeforePayload)
+TEST(EstatesKingdomState, StewardAssignmentsAreOneToOne)
 {
 	KingdomState state;
-	EXPECT_NO_THROW(state.validateSerialization(false));
+	EXPECT_NO_THROW(state.validate());
 	state.stewards.emplace(ObjectInstanceID(1), ObjectInstanceID(2));
 	EXPECT_NO_THROW(state.validate());
-	EXPECT_THROW(state.validateSerialization(false), std::runtime_error);
 	state.stewards.emplace(ObjectInstanceID(3), ObjectInstanceID(2));
 	EXPECT_THROW(state.validate(), std::runtime_error);
-	state.stewards.clear();
-	state.recruitmentBaseCost[0] = 1;
-	EXPECT_THROW(state.validateSerialization(false), std::runtime_error);
 }

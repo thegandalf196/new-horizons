@@ -241,7 +241,7 @@ public:
 	void validateTownDevelopmentSerialization(bool supported, bool nameModeSupported = true) const;
 	void cancelGovernorProjectsForLostObject(ObjectInstanceID target);
 	void validateGovernorAdministrationSerialization(bool supported, const JsonNode * capturedMagic = nullptr) const;
-	void validateCommandSerialization(bool supported, bool leadershipSupported = false, bool fourOfferSupported = false, bool estatesSupported = false) const;
+	void validateCommandSerialization() const;
 	/// Validate all serialized hero receipts before an enclosing writer's prefix.
 	void validateNewHorizonsProspectorSerialization(bool supported) const;
 	const std::vector<int3> & getProtectedAdventureMobilityTiles() const;

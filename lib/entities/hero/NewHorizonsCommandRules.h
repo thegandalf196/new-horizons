@@ -76,7 +76,7 @@ DLL_LINKAGE void validateArmyCommandPolicy(const JsonNode & policy, bool resolve
 DLL_LINKAGE JsonNode resolveArmyCommandPolicy(const JsonNode & policy, std::string_view classKey);
 /// Missing policy returns nullopt; present null/unknown/malformed policies reject.
 DLL_LINKAGE std::optional<CommandRules> capturedCommandRules(const JsonNode & capabilities);
-DLL_LINKAGE void validateArmyCommandSerialization(const JsonNode & capabilities, bool supported);
+DLL_LINKAGE void validateArmyCommandSerialization(const JsonNode & capabilities);
 DLL_LINKAGE CommandValue commandValue(const CommandRules & rules, uint32_t heroLevel, int authorityRank);
 DLL_LINKAGE CommandSlotView commandSlotView(int64_t command, SlotID slot);
 DLL_LINKAGE CommandRecipient commandMilestoneRecipient(int64_t milestone);

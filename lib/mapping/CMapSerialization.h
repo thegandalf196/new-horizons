@@ -46,9 +46,7 @@ template <typename Handler>
 void CMap::validateMapRulesWriteCompatibility(Handler & h) const
 {
 	if(h.saving)
-		validateCommandSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_COMMAND_AUTHORITY),
-			h.hasFeature(Handler::Version::NEW_HORIZONS_LEADERSHIP_EFFICIENCY),
-			h.hasFeature(Handler::Version::NEW_HORIZONS_FOUR_OFFER_PROGRESSION), h.hasFeature(Handler::Version::NEW_HORIZONS_ESTATES));
+		validateCommandSerialization();
 	if(h.saving)
 		newHorizonsNeutralArmies::calibration::validateSerialization(getSettings(), h.hasFeature(Handler::Version::NEW_HORIZONS_LEADERSHIP_NEUTRAL_CALIBRATION));
 	if(h.saving)

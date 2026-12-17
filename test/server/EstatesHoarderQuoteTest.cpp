@@ -35,7 +35,6 @@ TEST(EstatesHoarderQuote, HalfGoldRoundsUpAndUnusedAllowanceSurvivesZeroPrice)
 	EXPECT_EQ(hoarderGoldCost(500, true, 4, 3), 500);
 	EXPECT_THROW(hoarderGoldCost(-1, true, -1, 0), std::runtime_error);
 	EXPECT_THROW(hoarderGoldCost(1, true, -2, 0), std::runtime_error);
-	EXPECT_THROW(newHorizonsEstates::validateHoarderReceipt(0, false), std::runtime_error);
 }
 
 TEST(EstatesHoarderQuote, StandardMerchantBuybackCannotProfitAfterHoarderDiscount)

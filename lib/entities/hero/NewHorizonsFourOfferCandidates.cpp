@@ -44,12 +44,6 @@ bool usesPersistentHeroProgression(const JsonNode & rules)
 	return usesUnifiedSkillProgression(rules) || usesFourOfferProgression(rules);
 }
 
-void validateFourOfferProgressionSerialization(const JsonNode & rules, bool supported)
-{
-	if(rules.isStruct() && rules.Struct().contains("fourOfferProgressionVersion") && !supported)
-		throw std::runtime_error("Four-offer hero progression requires its successor save format");
-}
-
 void validateFourOfferSnapshot(const FourOfferProgressionOffer & offer, const PerkState & state)
 {
 	if(!usesFourOfferProgression(state.getRules()))
