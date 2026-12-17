@@ -55,6 +55,12 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
   the top of a range needs such a roll, the line ends with "(with Luck)" or
   "(with double damage)". Perfect Fortune is certain, so it moves the whole
   range. The badges follow the same range.
+- **Computer heroes no longer wait behind the guards.** A computer hero that
+  had used up every reward and unexplored path on its side of wandering
+  monsters or an occupied neutral garrison rested every day for the rest of
+  the game. It now attacks the guard or garrison it expects to beat with the
+  smallest losses, when nothing else is worth a move. Neutral garrisons with
+  troops now count as targets.
 
 ## 0.94.0-beta.24
 

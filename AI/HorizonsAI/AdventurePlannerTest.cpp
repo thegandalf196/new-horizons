@@ -38,6 +38,31 @@ TEST_F(HorizonsAdventurePlanner, guardedChoicesUseVisibleTroopsAndAReachableFirs
 	EXPECT_GT(advance->loss,0u);
 }
 
+TEST_F(HorizonsAdventurePlanner, anIdleHeroClearsTheCheapestBeatableGuardInsteadOfResting)
+{
+	// All for One seed 631: with every reward and frontier used up, a guard's
+	// flat reward stayed below its projected loss and the heroes rested for good.
+	// Calibrate the counts so the guard is safe (ratio < 0.5) yet 0.8 * loss > 400.
+	const PlayerColor player(0);
+	TinyH3M::TinyH3MBuilder map(EMapFormat::SOD);
+	map.size(36,false).playerActive(player).playerActive(PlayerColor(1))
+		.hero({14,10,0},HeroTypeID(0),player).heroGarrison({{CreatureID::ARCHER,400}})
+		.monster({10,10,0},CreatureID(CreatureID::decode("core:walkingDead")),60)
+		.monster({20,10,0},CreatureID::ARCHER,320);
+	startWithMap(std::move(map));
+	revealMap(player); // Nothing left to scout.
+	auto * hero = findHeroByOwner(player);
+	ASSERT_NE(hero,nullptr);
+	hero->setMovementPoints(2000);
+	auto cb = makeCallback(player);
+	const auto advance = horizons::planAdventure(*cb,*hero,{});
+	ASSERT_TRUE(advance) << "Resting here would repeat every day";
+	EXPECT_EQ(advance->objective.object,findObjectAt({10,10,0})->id) << "The weak guard, not the near-equal archers";
+	EXPECT_GT(0.8 * static_cast<double>(advance->loss),400.0) << "The scenario must reproduce a non-positive score";
+	ASSERT_FALSE(advance->steps.empty());
+	EXPECT_TRUE(hero->visitablePos().areNeighbours(advance->steps.front()));
+}
+
 TEST_F(HorizonsAdventurePlanner, consumedDirectedEdgeCannotSpendMovementAgain)
 {
 	const PlayerColor player(0);

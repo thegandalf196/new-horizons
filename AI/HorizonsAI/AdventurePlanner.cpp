@@ -57,6 +57,16 @@ struct MapThreats
 };
 
 constexpr double battleLimit = 0.85;
+/// Safety ratio below which an otherwise idle hero clears a blocker whose own
+/// reward does not cover its projected loss.
+constexpr double breakoutLimit = 0.5;
+
+/// Wandering guards and hostile garrisons close passages. The pathfinder ends a
+/// route at them, so the land behind them never contributes to their value.
+bool blocksPassage(const CGObjectInstance & obj)
+{
+	return obj.ID == Obj::MONSTER || obj.ID == Obj::GARRISON || obj.ID == Obj::GARRISON2;
+}
 
 MapThreats assessThreats(CCallback & cb, const CGHeroInstance & hero, double ourPower,
 	const std::vector<const CGObjectInstance *> & visible)
@@ -178,6 +188,12 @@ double objectiveReward(const CGObjectInstance & obj, const CGHeroInstance & hero
 	case Obj::TREASURE_CHEST: return 1600;
 	case Obj::CAMPFIRE: return 800;
 	case Obj::MONSTER: return 400;
+	case Obj::GARRISON: case Obj::GARRISON2:
+	{
+		// An empty or friendly garrison is passable and needs no visit.
+		const auto * troops = dynamic_cast<const CArmedInstance *>(&obj);
+		return allied || !troops || !troops->stacksCount() ? 0 : 400;
+	}
 	case Obj::CREATURE_GENERATOR1: case Obj::CREATURE_GENERATOR2:
 	case Obj::CREATURE_GENERATOR3: case Obj::CREATURE_GENERATOR4:
 		if(ours)
@@ -219,7 +235,7 @@ double opponentStrength(const CGObjectInstance & obj, const CGHeroInstance & her
 			return defenders * (1 + 0.2 * std::max(0,info.fortLevel));
 		}
 	}
-	if(obj.ID == Obj::MONSTER || obj.ID == Obj::MINE
+	if(obj.ID == Obj::MONSTER || obj.ID == Obj::MINE || obj.ID == Obj::GARRISON || obj.ID == Obj::GARRISON2
 		|| obj.ID == Obj::CREATURE_GENERATOR1 || obj.ID == Obj::CREATURE_GENERATOR4
 		|| obj.ID == Obj::CREATURE_GENERATOR2 || obj.ID == Obj::CREATURE_GENERATOR3)
 	{
@@ -285,7 +301,9 @@ std::optional<Candidate> objectCandidate(const CGObjectInstance & obj, double re
 	if(ratio >= battleLimit) return {};
 	const double travel = path.lastNode().getCost();
 	const double score = (reward - 0.8 * loss) / (0.6 + travel);
-	if(score <= 0) return {};
+	// A non-positive score is kept only as a breakout: planAdventure uses it
+	// when nothing else, including scouting, is worth a move.
+	if(score <= 0 && !(blocksPassage(obj) && ratio < breakoutLimit)) return {};
 	return Candidate{destination, std::move(path), reward, danger, loss, score};
 }
 
@@ -364,6 +382,52 @@ double conquestReward(double base, double defeatedStrength)
 	return base + 0.6 * std::max(0.0,defeatedStrength);
 }
 
+/// The first leg of the route to the chosen objective, cut where the hero must replan.
+std::optional<Advance> advanceToward(CCallback & cb, const CGHeroInstance & hero, const Candidate & best,
+	const HeroCampaign & campaign)
+{
+	Advance result{best.goal,{},best.path.nextNode().layer,static_cast<float>(best.score),static_cast<uint64_t>(best.loss)};
+	if(const auto landing = shortcut(cb,hero,best,campaign))
+	{
+		result.steps.push_back(*landing);
+		result.spell = SpellID::DIMENSION_DOOR;
+		return result;
+	}
+	if(best.path.nextNode().isTeleportAction())
+	{
+		result.activateTeleport = true;
+		result.teleportExit = best.path.nextNode().coord;
+		result.steps.push_back(*result.teleportExit);
+		return result;
+	}
+	auto previous = hero.visitablePos();
+	for(auto it = std::next(best.path.nodes.rbegin()); it != best.path.nodes.rend(); ++it)
+	{
+		if(it->turns || it->layer != result.layer || it->isTeleportAction() || campaign.crossed.contains({previous,it->coord})) break;
+		result.steps.push_back(it->coord);
+		previous = it->coord;
+		if(it->action != EPathNodeAction::NORMAL || !cb.getVisitableObjs(it->coord,false).empty())
+		{
+			const auto next = std::next(it);
+			if(next != best.path.nodes.rend() && next->isTeleportAction()) result.teleportExit = next->coord;
+			break;
+		}
+	}
+	return result.steps.empty() ? std::nullopt : std::optional<Advance>(std::move(result));
+}
+
+/// Every reward and frontier this side of the remaining guards is used up. Resting would
+/// repeat daily: the guards grow and keep their projected loss above their own reward.
+/// The cheapest beatable one is cleared instead.
+const Candidate * cheapestBreakout(const std::vector<Candidate> & breakouts)
+{
+	const auto cheapest = std::ranges::min_element(breakouts, {}, [](const Candidate & option)
+	{
+		return std::pair(option.loss, option.path.lastNode().getCost());
+	});
+	return cheapest == breakouts.end() ? nullptr : &*cheapest;
+}
+
 std::optional<Advance> planAdventure(CCallback & cb, const CGHeroInstance & hero, const HeroCampaign & campaign)
 {
 	CPathsInfo paths(cb.getMapSize(), &hero);
@@ -381,7 +445,7 @@ std::optional<Advance> planAdventure(CCallback & cb, const CGHeroInstance & hero
 	std::map<MapObjectSubID,int> ownedMines;
 	for(const auto * obj : visible)
 		if(obj->ID == Obj::MINE && obj->getOwner() == hero.getOwner()) ++ownedMines[obj->subID];
-	std::vector<Candidate> options;
+	std::vector<Candidate> options, breakouts;
 	for(const auto * object : visible)
 	{
 		if(defending && !invasions.at(station->id).attackers.contains(object->id)) continue;
@@ -389,7 +453,7 @@ std::optional<Advance> planAdventure(CCallback & cb, const CGHeroInstance & hero
 		if(auto option = objectCandidate(*object, reward, strength, hero, cb, paths, campaign))
 		{
 			if(defending && (option->path.lastNode().turns || invasions.at(station->id).attackers.size() > 1)) continue;
-			options.push_back(std::move(*option));
+			(option->score > 0 ? options : breakouts).push_back(std::move(*option));
 		}
 	}
 	scoreContinuations(options,strength,std::max(1.0,hero.getHeroStrength()));
@@ -409,34 +473,8 @@ std::optional<Advance> planAdventure(CCallback & cb, const CGHeroInstance & hero
 	if(!defending && (!best || best->score < unexploredGateReward))
 		if(auto visit = activateCurrentGate(cb, hero, campaign))
 			return visit;
-	if(!best) return {};
-	Advance result{best->goal,{},best->path.nextNode().layer,static_cast<float>(best->score),static_cast<uint64_t>(best->loss)};
-	if(const auto landing = shortcut(cb,hero,*best,campaign))
-	{
-		result.steps.push_back(*landing);
-		result.spell = SpellID::DIMENSION_DOOR;
-		return result;
-	}
-	if(best->path.nextNode().isTeleportAction())
-	{
-		result.activateTeleport = true;
-		result.teleportExit = best->path.nextNode().coord;
-		result.steps.push_back(*result.teleportExit);
-		return result;
-	}
-	auto previous = hero.visitablePos();
-	for(auto it = std::next(best->path.nodes.rbegin()); it != best->path.nodes.rend(); ++it)
-	{
-		if(it->turns || it->layer != result.layer || it->isTeleportAction() || campaign.crossed.contains({previous,it->coord})) break;
-		result.steps.push_back(it->coord);
-		previous = it->coord;
-		if(it->action != EPathNodeAction::NORMAL || !cb.getVisitableObjs(it->coord,false).empty())
-		{
-			const auto next = std::next(it);
-			if(next != best->path.nodes.rend() && next->isTeleportAction()) result.teleportExit = next->coord;
-			break;
-		}
-	}
-	return result.steps.empty() ? std::nullopt : std::optional<Advance>(std::move(result));
+	if(!best && !defending)
+		best = cheapestBreakout(breakouts);
+	return best ? advanceToward(cb, hero, *best, campaign) : std::nullopt;
 }
 }
