@@ -14,6 +14,7 @@
 #include "../../../lib/entities/hero/NewHorizonsRevisedSpecialties.h"
 #include "../../../lib/entities/hero/NewHorizonsPassiveSpecialtyBonuses.h"
 #include "../../../lib/battle/BattleAttackInfo.h"
+#include "../../../lib/battle/engagement/Engagement.h"
 #include "../../../lib/entities/hero/NewHorizonsOrdinaryCreatureSpecialties.h"
 #include "../../../lib/spells/ISpellMechanics.h"
 #include "../../../lib/spells/CSpell.h"
@@ -222,4 +223,29 @@ TEST_F(FortressCombatTest, StoneGazeCardsUseCurrentHeroLevelAndSharedEffectiveCh
 		const auto reducedText = LIBRARY->bth->bonusToString(events->front(), actor);
 		EXPECT_NE(reducedText.find(upgraded ? "9.75%" : "4.75%"), std::string::npos);
 	}
+}
+
+TEST_F(FortressCombatTest, EvasiveFlightReachesTheMeleeForecastAndTheDealtRetaliation)
+{
+	ASSERT_NO_FATAL_FAILURE(arena("core:korbac", 2));
+	auto * fly = place(BattleSide::ATTACKER, "core:serpentFly", BattleHex(3, 5), 10, 100);
+	auto * enemy = place(BattleSide::DEFENDER, "core:pikeman", BattleHex(8, 5), 100, 10);
+	ASSERT_TRUE(fly && enemy);
+	for(auto * stack : {fly, enemy})
+		effect(stack, Bonus(BonusDuration::ONE_BATTLE, BonusType::NO_LUCK, BonusSource::OTHER, 1, BonusSourceID()));
+	beginCombat();
+	ASSERT_EQ(battle()->battleActiveUnit(), fly);
+	BattleAttackInfo still(fly, enemy, 0, false);
+	still.attackerPos = BattleHex(7, 5);
+	BattleAttackInfo flown = still;
+	flown.chargeDistance = flown.voluntaryFlightDistance = 4;
+	DamageEstimation stillCounter;
+	DamageEstimation flownCounter;
+	battle::engagement::estimateMelee(*battle(), still, &stillCounter);
+	battle::engagement::estimateMelee(*battle(), flown, &flownCounter);
+	EXPECT_LT(flownCounter.damage.max, stillCounter.damage.max) << "the counter shown is reduced by the flight";
+	const auto health = fly->getAvailableHealth();
+	ASSERT_TRUE(submit(BattleAction::makeMeleeAttack(fly, enemy, BattleHex(7, 5))));
+	EXPECT_GE(health - fly->getAvailableHealth(), flownCounter.damage.min);
+	EXPECT_LE(health - fly->getAvailableHealth(), flownCounter.damage.max);
 }

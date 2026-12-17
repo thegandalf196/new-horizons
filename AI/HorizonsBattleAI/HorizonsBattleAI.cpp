@@ -7,6 +7,7 @@
 #include "../../lib/battle/CPlayerBattleCallback.h"
 #include "../../lib/battle/IBattleState.h"
 #include "../../lib/battle/NewHorizonsDreadCavalry.h"
+#include "../../lib/battle/engagement/Engagement.h"
 #include "../../lib/battle/NewHorizonsDemonicGating.h"
 #include "../../lib/callback/CBattleCallback.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
@@ -46,9 +47,8 @@ int strikeCount(const CPlayerBattleCallback & battle, const battle::Unit & unit,
 	const auto * state = dynamic_cast<const battle::CUnitState *>(&unit);
 	if(shot && state && state->rangedFollowUpDamagePercent > 0)
 		return 1;
-	int strikes = unit.getTotalAttacks(shot);
-	if(const auto * hero = battle.battleGetFightingHero(battle.playerToSide(battle.battleGetActionController(&unit))))
-		strikes += hero->valOfBonuses(BonusType::HERO_GRANTS_ATTACKS, BonusSubtypeID(unit.creatureId()));
+	int strikes = battle::engagement::meleeBlowCount(battle, unit, battle.playerToSide(battle.battleGetActionController(&unit)))
+		+ (shot ? unit.getTotalAttacks(true) - unit.getTotalAttacks(false) : 0);
 	if(shot && state && state->shots.isLimited())
 		strikes = std::min(strikes, state->shots.available());
 	return std::max(1, strikes);
@@ -56,6 +56,16 @@ int strikeCount(const CPlayerBattleCallback & battle, const battle::Unit & unit,
 
 AttackForecast forecast(const CPlayerBattleCallback & battle, BattleAttackInfo hit, int strikes, bool priceCounter)
 {
+	if(!hit.shooting && (priceCounter || strikes > 1))
+	{
+		const auto described = battle::engagement::meleeEngagement(battle, *hit.attacker, *hit.defender,
+			{hit.attackerPos, hit.chargeDistance, hit.voluntaryFlightDistance});
+		if(described.supported())
+		{
+			const auto middle = battle::engagement::walk(battle, described, *hit.attacker, *hit.defender, battle::engagement::Roll::MID);
+			return {{middle.dealt, middle.dealt}, {middle.taken, middle.taken}};
+		}
+	}
 	DamageEstimation counter;
 	const auto first = battle.battleEstimateDamage(hit, !hit.shooting && (priceCounter || strikes > 1) ? &counter : nullptr);
 	if(strikes <= 1)

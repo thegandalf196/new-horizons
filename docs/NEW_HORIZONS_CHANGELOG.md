@@ -26,6 +26,16 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
   the attackers the retaliation would cost. Aiming a damaging spell puts the
   same count above every stack it would hit, your own included. The numbers
   are the ones the status bar prints.
+- **Attack forecasts count every blow.** The status bar and the badges add
+  up both blows of a stack that strikes twice. The retaliation shown is the
+  one the target makes after the first blow, and the second blow is struck
+  by what is left of your stack.
+- **First Strike in the forecast.** Against a stack with First Strike, the
+  forecast has it hit your stack before your stack swings.
+- **Storm Wings in the forecast.** A long voluntary flight now shows Shiva's
+  Storm Wings in the attack forecast, as the blow itself already counted it.
+- **Evasive Flight in the forecast.** The retaliation shown against Korbac's
+  flying stacks is reduced by the hexes they flew, as the real one is.
 
 ## 0.94.0-beta.24
 

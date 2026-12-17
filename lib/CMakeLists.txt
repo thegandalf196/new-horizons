@@ -202,6 +202,9 @@ set(lib_MAIN_SRCS
 	battle/BattleAction.cpp
 	battle/BattleAttackInfo.cpp
 	battle/RangedVolleyForecast.cpp
+	battle/engagement/EngagementBlowInfo.cpp
+	battle/engagement/EngagementMelee.cpp
+	battle/engagement/EngagementWalk.cpp
 	battle/DamageFinalization.cpp
 	battle/ResidualLife.cpp
 	battle/DamagePayloadPreparation.cpp
@@ -1518,6 +1521,7 @@ set(lib_MAIN_HEADERS
 	battle/AttackBaseDamageRoll.h
 	battle/BattleAttackInfo.h
 	battle/RangedVolleyForecast.h
+	battle/engagement/Engagement.h
 	battle/BattleHex.h
 	battle/GateDrawbridgeFootprint.h
 	battle/BattleHexArray.h

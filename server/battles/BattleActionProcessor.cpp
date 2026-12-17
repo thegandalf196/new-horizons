@@ -14,6 +14,7 @@
 #include "BattleTentRiders.h"
 #include "../../lib/battle/NewHorizonsCoordinatedMarks.h"
 #include "../../lib/battle/BattleAttackInfo.h"
+#include "../../lib/battle/engagement/Engagement.h"
 #include "../../lib/battle/NewHorizonsConfluxCombatSpecialties.h"
 #include "../../lib/battle/AttackBaseDamageRoll.h"
 #include "BattleConsecratedArms.h"
@@ -1288,15 +1289,7 @@ bool BattleActionProcessor::doAttackAction(const CBattleInfoCallback & battle, c
 		return true;
 	}
 
-	//attack
-	int totalAttacks = stack->getTotalAttacks(false);
-
-	//TODO: move to CUnitState
-	const auto * attackingHero = battle.battleGetFightingHero(ba.side);
-	if(attackingHero)
-	{
-		totalAttacks += attackingHero->valOfBonuses(BonusType::HERO_GRANTS_ATTACKS, BonusSubtypeID(stack->creatureId()));
-	}
+	int totalAttacks = battle::engagement::meleeBlowCount(battle, *stack, ba.side);
 
 	bool ferocityApplied = false;
 	bool destroyedEnemy = false;
@@ -4340,19 +4333,15 @@ DamageEstimation BattleActionProcessor::applyBattleEffects(const CBattleInfoCall
 	bsa.attackerID = attackerState->unitId();
 	bsa.stackAttacked = def->unitId();
 
-	BattleAttackInfo bai(attackerState.get(), def, attack.distance, bat.shot(), dreadCavalryDamagePercent);
-	bai.voluntaryFlightDistance = secondary ? 0 : attack.voluntaryFlightDistance;
-	bai.secondaryAttack = secondary;
-	// Master Gunner's selected follow-up is a new attack action even though
-	// its historical event index remains 1 for existing trigger consumers.
-	bai.ordinaryAttackIndex = attackerState->rangedFollowUpDamagePercent > 0 ? 0 : payload.attackIndex;
-	// Brace travels through the counterattack path for ordering, but its
-	// pre-emptive blow is not a normal retaliation for Riposte or retaliation
-	// consumption purposes.
-	bai.retaliation = bat.counter() && !bracePreemptive;
-	bai.voluntaryTravelDistance = !secondary && !bat.counter() ? attack.distance : 0;
-	bai.defenderVoluntaryTravelDistance = !secondary && bai.retaliation
-		? attack.defenderVoluntaryTravelDistance : 0;
+	// Master Gunner's follow-up is a new action although its event index stays 1. Brace travels the
+	// counter path but is not a normal retaliation for Riposte or retaliation consumption.
+	using battle::engagement::BlowRole;
+	const auto role = !bat.counter() ? BlowRole::PRIMARY : bracePreemptive ? BlowRole::PREEMPTIVE : BlowRole::RETALIATION;
+	auto bai = battle::engagement::blowInfo({.actor = attackerState->unitId(), .victim = def->unitId(), .role = role,
+		.ranged = bat.shot(), .secondary = secondary, .index = attackerState->rangedFollowUpDamagePercent > 0 ? 0 : payload.attackIndex,
+		.travel = role == BlowRole::RETALIATION ? attack.defenderVoluntaryTravelDistance : attack.distance,
+		.voluntaryFlight = attack.voluntaryFlightDistance}, *attackerState, *def);
+	bai.dreadCavalryDamagePercent = dreadCavalryDamagePercent;
 	bai.bracePreemptive = bracePreemptive;
 	bai.preemptiveDamagePercent = preemptiveDamagePercent;
 	bai.cleaveDamagePercent = cleaveDamagePercent;

@@ -49,6 +49,7 @@
 #include "../../lib/battle/NewHorizonsCombatSkills.h"
 #include "../../lib/battle/NewHorizonsFrozen.h"
 #include "../../lib/battle/CUnitState.h"
+#include "../../lib/battle/engagement/Engagement.h"
 #include "../../lib/battle/IBattleState.h"
 #include "../../lib/GameLibrary.h"
 #include "../../lib/battle/BattleAction.h"
@@ -2798,9 +2799,8 @@ std::string BattleActionsController::meleeAttackStatusMessage(BattleInterface & 
 	DamageEstimation retaliation;
 	BattleAttackInfo attackInfo(attacker, targetStack, distance, false);
 	attackInfo.attackerPos = attackFromHex;
-	DamageEstimation estimation = owner.getBattle()->battleEstimateDamage(attackInfo, &retaliation);
-	estimation.kills.max = std::min<int64_t>(estimation.kills.max, targetStack->getCount());
-	estimation.kills.min = std::min<int64_t>(estimation.kills.min, targetStack->getCount());
+	attackInfo.voluntaryFlightDistance = !sortie && attacker->hasBonusOfType(BonusType::FLYING) ? distance : 0;
+	DamageEstimation estimation = battle::engagement::estimateMelee(*owner.getBattle(), attackInfo, &retaliation);
 	bool enemyMayBeKilled = estimation.kills.max == targetStack->getCount();
 
 	// breath and other multi-hex attacks also strike extra units - add their kills to the prediction

@@ -3,6 +3,7 @@
 #include "HeroCommandFixture.h"
 #include "../../../server/battles/BattleActionProcessor.h"
 #include "../../../lib/battle/BattleAttackInfo.h"
+#include "../../../lib/battle/engagement/Engagement.h"
 #include "../../../lib/battle/NewHorizonsChargeSpecialties.h"
 #include "../../../lib/battle/NewHorizonsSpecialtyEvents.h"
 #include "../../../lib/battle/BattleInfo.h"
@@ -757,3 +758,19 @@ TEST_F(NewHorizonsChargeSpecialtiesTest, ApplicableKorbacRetainsTravelRequiremen
 	EXPECT_GT(probe.siegeQueries, 0);
 }
 #endif
+TEST_F(NewHorizonsChargeSpecialtiesTest, MeleeForecastCountsStormWingsForTheVoluntaryFlight)
+{
+	prepare(true); deterministicNative(true); victim->setPosition(BattleHex(8, 5));
+	fixedDefense(actor->getAttack(false) + 20);
+	beginCombat(); ASSERT_EQ(battle()->battleActiveUnit(), actor);
+	const auto qualified = expectedAttack(4, 4, BattleHex(7, 5)).damage;
+	ASSERT_GT(qualified.min, expectedAttack(4, 0, BattleHex(7, 5)).damage.min);
+	BattleAttackInfo flight(actor, victim, 4, false);
+	flight.attackerPos = BattleHex(7, 5); flight.voluntaryFlightDistance = 4;
+	const auto shown = battle::engagement::estimateMelee(*battle(), flight, nullptr).damage;
+	EXPECT_EQ(shown.min, qualified.min); EXPECT_EQ(shown.max, qualified.max);
+	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0),
+		BattleAction::makeMeleeAttack(actor, victim, BattleHex(7, 5))));
+	const auto damage = primaryDamageReceived(); ASSERT_EQ(damage.size(), 1u);
+	EXPECT_EQ(damage.front(), shown.min);
+}

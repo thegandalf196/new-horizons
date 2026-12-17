@@ -113,6 +113,7 @@ DIRECT_HEALTH = {
     "lib/CStack.cpp": (2, "prepareAttacked itself applies the prepared hit to the state it was given"),
     "lib/battle/RangedVolleyForecast.cpp": (1, "kills of a summed volley forecast on a detached state"),
     "lib/battle/BattleRetaliationPreview.cpp": (1, "damage estimate on a detached state"),
+    "lib/battle/engagement/EngagementWalk.cpp": (1, "plays the blows of a forecast on detached states"),
     "lib/battle/BodyHealthLoss.cpp": (1, "casualty preview on a copy of the health"),
     "lib/battle/NewHorizonsForestAmbush.cpp": (1, "applies an attack to a projected state; no packet"),
     "lib/battle/ProjectedBattleWorldArenaForecast.cpp": (1, "forecast arena; no packet"),
