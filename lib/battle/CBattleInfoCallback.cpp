@@ -669,11 +669,14 @@ bool CBattleInfoCallback::battleCanTriggerNoQuarter(const BattleAttackInfo & att
 }
 
 const battle::Unit * CBattleInfoCallback::battleSelectCleaveTarget(const battle::Unit * attacker,
-	const battle::Unit * destroyed) const
+	const battle::Unit * destroyed, const std::function<const battle::Unit *(const battle::Unit *)> & current) const
 {
 	if(!attacker || !destroyed || !getBattle())
 		return nullptr;
 	auto candidates = battleAdjacentUnits(destroyed);
+	if(current)
+		for(auto & candidate : candidates)
+			candidate = current(candidate);
 	vstd::erase_if(candidates, [this, attacker](const battle::Unit * candidate)
 	{
 		return !candidate || !candidate->alive() || candidate->isGhost()

@@ -2,6 +2,7 @@
 #include "StdInc.h"
 #include "EngagementAfterHit.h"
 #include "EngagementChecks.h"
+#include "EngagementShares.h"
 
 #include "../BattleMeleeApproachQueries.h"
 #include "../CBattleInfoCallback.h"
@@ -130,6 +131,8 @@ Engagement meleeEngagement(const CBattleInfoCallback & battle, const Unit & atta
 	}
 	if(result.supported())
 		result.unsupported = afterHit::tooMany(battle, result, attacker, defender);
+	if(result.supported())
+		result.shares = shares::describe(battle, result, attacker, defender);
 	return result;
 }
 }

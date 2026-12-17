@@ -51,22 +51,15 @@ double enemyDamageValue(const battle::Unit & unit, const DamageRange & damage)
 	return value;
 }
 
-double collateral(const CPlayerBattleCallback & battle, const CStack & actor, const battle::Unit * target,
-	BattleHex hit, const BattleAttackInfo & primary)
+/// What an attack also deals to further units: harm to enemies counts for it, harm to friends against it.
+double sharedValue(const CPlayerBattleCallback & battle, const CStack & actor,
+	const horizonsBattleForecast::AttackForecast & forecast)
 {
 	double net = 0;
-	for(const auto * other : battle.getAttackedCreatures(&actor, hit, primary.shooting, primary.attackerPos).first)
-	{
-		if(other == target)
-			continue;
-		auto info = primary;
-		info.defender = other;
-		info.defenderPos = other->getPosition();
-		info.secondaryAttack = true;
-		const auto damage = battle.battleEstimateDamage(info);
-		net += battle.battleMatchActionController(&actor, other)
-			? enemyDamageValue(*other, damage.damage) : -damageValue(*other, damage.damage);
-	}
+	for(const auto & [victim, damage] : forecast.shared)
+		if(const auto * other = battle.battleGetUnitByID(victim))
+			net += battle.battleMatchActionController(&actor, other) ? enemyDamageValue(*other, {damage, damage})
+				: -damageValue(*other, {damage, damage});
 	return net;
 }
 
@@ -260,7 +253,7 @@ BattleAction chooseStackAction(const CPlayerBattleCallback & battle, const CStac
 					shot.aimToHex(hit);
 					const auto poison = horizonsCombat::venomShotValue(battle, info, std::midpoint(estimate.damage.min, estimate.damage.max));
 					attack.offer(std::move(shot), enemyDamageValue(*target, estimate.damage) - damageValue(actor, estimate.counter)
-						+ poison + collateral(battle, actor, target, hit, info));
+						+ poison + sharedValue(battle, actor, estimate));
 				}
 		if(shootingOnly || !target->getPosition().isAvailable())
 			continue;
@@ -294,7 +287,7 @@ BattleAction chooseStackAction(const CPlayerBattleCallback & battle, const CStac
 				info.voluntaryFlightDistance = reach.params.flying ? steps : 0;
 				const auto damage = horizonsBattleForecast::forecast(battle, info, meleeStrikes, true);
 				double value = enemyDamageValue(*target, damage.damage) - damageValue(actor, damage.counter);
-				value += collateral(battle, actor, target, target->getPosition(), info);
+				value += sharedValue(battle, actor, damage);
 				const auto finalHex = actor.hasBonusOfType(BonusType::RETURN_AFTER_STRIKE) ? actor.getPosition() : from;
 				const double survivors = std::max(0.0, 1.0 - (damage.damage.min * 0.5 + damage.damage.max * 0.5) / target->getAvailableHealth());
 				value -= 0.60 * (exposure(replies, actor, finalHex, target, survivors) - standingRisk);

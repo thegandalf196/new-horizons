@@ -62,6 +62,28 @@ struct Leg
 	BattleHex from = BattleHex::INVALID;
 	int distance = 0;
 	int voluntaryFlight = 0;
+	BattleHex aim = BattleHex::INVALID; ///< the hex the attack is aimed at; invalid: where the defender stands
+};
+
+/// What the action deals beside the blows' own victims, in the order the server deals it.
+enum class ShareKind : uint8_t
+{
+	AREA, ///< the same blow on a further unit: a breath, a multi-hex or area attack, a spell-like shot's area
+	JUMP, ///< Storm Herald: the shot jumps on to the nearest enemies, on its own base roll
+	CLEAVE, ///< a half-damage blow on an enemy next to one the blow destroyed, once an activation
+	RAIN ///< Rain of Arrows: a part of the damage the volley dealt to its target, on the enemy beside it
+};
+
+struct Share
+{
+	ShareKind kind = ShareKind::AREA;
+	uint32_t victim = 0; ///< AREA only; the walk picks the other kinds' victims as the server does
+	int ofBlow = 0; ///< the blow it follows: RAIN follows the last
+	int percentOfDealt = 100; ///< RAIN: the part of what the volley dealt to its target
+	int jumps = 0; ///< JUMP: how many further enemies the shot strikes
+	bool immune = false; ///< AREA of a spell-like shot: the victim is immune to its spell's damage
+
+	bool operator==(const Share &) const = default;
 };
 
 /// A spell the server may cast once a blow lands (attackCasting), read from the live units.
@@ -80,6 +102,7 @@ struct Engagement
 	uint32_t defender = 0;
 	Leg leg;
 	std::vector<Blow> blows;
+	std::vector<Share> shares;
 	/// Not empty: this attack is not described yet, and consumers keep their own path.
 	std::string unsupported;
 	/// The after-hit spells of the attacker's blows, then of the defender's, for blows of the
@@ -109,6 +132,15 @@ struct BlowOutcome
 	bool doubled = false; ///< a Death Blow or the fighting hero's double damage
 };
 
+/// What the shares of one side's blows did to a unit other than the two.
+struct SharedHit
+{
+	uint32_t victim = 0;
+	bool attackers = true; ///< dealt by the attacker's blows
+	int64_t damage = 0;
+	int64_t kills = 0;
+};
+
 struct Outcome
 {
 	int64_t dealt = 0; ///< damage and kills of the attacker's blows on the defender
@@ -118,6 +150,14 @@ struct Outcome
 	std::vector<BlowOutcome> blows; ///< the blows whose gate held, in order
 	int rolls = 0; ///< after-hit rolls met, when the walk rolls them
 	std::vector<std::string> landed; ///< what the rolls that landed were called
+	std::vector<SharedHit> shared;
+};
+
+struct SharedRange
+{
+	uint32_t victim = 0;
+	bool attackers = true;
+	DamageEstimation range;
 };
 
 struct Forecast
@@ -132,6 +172,7 @@ struct Forecast
 	std::string takenEffect;
 	/// False: a walk met more after-hit rolls than a forecast spans, and the range is not shown.
 	bool spanned = true;
+	std::vector<SharedRange> shared;
 };
 
 /// Melee blows or shots of one action: the unit's attacks and those its fighting hero grants.
@@ -142,8 +183,9 @@ DLL_LINKAGE int volleyShots(const CBattleInfoCallback & battle, const Unit & sho
 /// An ordinary melee attack from `leg.from` on `defender`.
 DLL_LINKAGE Engagement meleeEngagement(const CBattleInfoCallback & battle, const Unit & attacker,
 	const Unit & defender, const Leg & leg);
-/// An ordinary volley of `shooter` at `target`.
-DLL_LINKAGE Engagement rangedEngagement(const CBattleInfoCallback & battle, const Unit & shooter, const Unit & target);
+/// An ordinary volley of `shooter` at `target`, aimed at `aim` (invalid: where the target stands).
+DLL_LINKAGE Engagement rangedEngagement(const CBattleInfoCallback & battle, const Unit & shooter, const Unit & target,
+	BattleHex aim = BattleHex::INVALID);
 /// The only conversion from a blow to the facts its damage is calculated from.
 DLL_LINKAGE BattleAttackInfo blowInfo(const Blow & blow, const Unit & actor, const Unit & victim);
 /// Plays the blows on copies of the engagement's two units; the battle is not changed.
@@ -156,9 +198,10 @@ DLL_LINKAGE Outcome walk(const CBattleInfoCallback & battle, const Engagement & 
 /// land, and what each end needs.
 DLL_LINKAGE Forecast forecast(const CBattleInfoCallback & battle, const Engagement & engagement,
 	const Unit & attacker, const Unit & defender);
-/// A melee forecast for `firstBlow` (attacker, defender, attackerPos, charge and flight):
-/// the engagement's envelope when it is described, otherwise the one-blow estimate.
-DLL_LINKAGE Forecast estimateMelee(const CBattleInfoCallback & battle, const BattleAttackInfo & firstBlow);
+/// A melee forecast for `firstBlow` (attacker, defender, attackerPos, charge and flight) aimed
+/// at `aim`: the engagement's envelope when it is described, otherwise the one-blow estimate.
+DLL_LINKAGE Forecast estimateMelee(const CBattleInfoCallback & battle, const BattleAttackInfo & firstBlow,
+	BattleHex aim = BattleHex::INVALID);
 /// A volley forecast: the engagement's envelope when it is described, otherwise one shot's
 /// estimate repeated for every shot the shooter has, up to what the target has left.
 DLL_LINKAGE Forecast estimateVolley(const CBattleInfoCallback & battle, const Unit & shooter, const Unit & target);

@@ -2799,22 +2799,16 @@ std::string BattleActionsController::meleeAttackStatusMessage(BattleInterface & 
 	BattleAttackInfo attackInfo(attacker, targetStack, distance, false);
 	attackInfo.attackerPos = attackFromHex;
 	attackInfo.voluntaryFlightDistance = !sortie && attacker->hasBonusOfType(BonusType::FLYING) ? distance : 0;
-	const auto shown = battle::engagement::estimateMelee(*owner.getBattle(), attackInfo);
+	const auto shown = battle::engagement::estimateMelee(*owner.getBattle(), attackInfo, targetHex);
 	DamageEstimation estimation = shown.dealt, retaliation = shown.taken;
 	bool enemyMayBeKilled = estimation.kills.max == targetStack->getCount();
-
-	// breath and other multi-hex attacks also strike extra units - add their kills to the prediction
-	// (getAttackedBattleUnits excludes the directly-attacked hex, so the main target is handled above)
-	for(const auto * splashTarget : owner.getBattle()->getAttackedCreatures(attacker, targetHex, false, attackFromHex).first)
-	{
-		if(splashTarget == targetStack || splashTarget == attacker)
-			continue;
-		BattleAttackInfo splashInfo(attacker, splashTarget, distance, false);
-		splashInfo.attackerPos = attackFromHex;
-		DamageEstimation splash = owner.getBattle()->battleEstimateDamage(splashInfo, nullptr);
-		estimation.kills.min += std::min<int64_t>(splash.kills.min, splashTarget->getCount());
-		estimation.kills.max += std::min<int64_t>(splash.kills.max, splashTarget->getCount());
-	}
+	// A breath, a multi-hex attack or Cleave also kills further units: add them to the prediction.
+	for(const auto & shared : shown.shared)
+		if(shared.attackers)
+		{
+			estimation.kills.min += shared.range.kills.min;
+			estimation.kills.max += shared.range.kills.max;
+		}
 
 	std::string flankPrefix;
 	const auto battle = owner.getBattle();

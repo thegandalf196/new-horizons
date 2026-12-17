@@ -74,6 +74,7 @@ TEST_F(EngagementMeleeForecastTest, EachSidesViewDescribesAndForecastsTheSameAtt
 			EXPECT_EQ(seen.blows, full.blows);
 			EXPECT_EQ(seen.unsupported, full.unsupported);
 			EXPECT_EQ(seen.afterHit, full.afterHit);
+			EXPECT_EQ(seen.shares, full.shares);
 			EXPECT_EQ(engagement::walk(view, seen, *attacker, *defender, engagement::Roll::MID).dealt,
 				engagement::walk(*battle(), full, *attacker, *defender, engagement::Roll::MID).dealt);
 			const auto seenForecast = engagement::forecast(view, seen, *attacker, *defender);

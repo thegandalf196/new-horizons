@@ -16,6 +16,8 @@ struct AttackForecast
 {
 	DamageRange damage;
 	DamageRange counter;
+	/// What the attack also deals to units other than the two, by unit.
+	std::vector<std::pair<uint32_t, int64_t>> shared;
 };
 
 /// The blows or shots one attack action makes.

@@ -20,12 +20,16 @@ int strikeCount(const CPlayerBattleCallback & battle, const battle::Unit & unit,
 AttackForecast forecast(const CPlayerBattleCallback & battle, BattleAttackInfo hit, int strikes, bool priceCounter)
 {
 	namespace engagement = battle::engagement;
-	const auto described = hit.shooting ? engagement::rangedEngagement(battle, *hit.attacker, *hit.defender)
-		: engagement::meleeEngagement(battle, *hit.attacker, *hit.defender, {hit.attackerPos, hit.chargeDistance, hit.voluntaryFlightDistance});
+	const auto described = hit.shooting ? engagement::rangedEngagement(battle, *hit.attacker, *hit.defender, hit.defenderPos)
+		: engagement::meleeEngagement(battle, *hit.attacker, *hit.defender,
+			{hit.attackerPos, hit.chargeDistance, hit.voluntaryFlightDistance, hit.defenderPos});
 	if(described.supported())
 	{
 		const auto middle = engagement::walk(battle, described, *hit.attacker, *hit.defender, engagement::Roll::MID);
-		return {{middle.dealt, middle.dealt}, {middle.taken, middle.taken}};
+		AttackForecast result{{middle.dealt, middle.dealt}, {middle.taken, middle.taken}, {}};
+		for(const auto & shared : middle.shared)
+			result.shared.emplace_back(shared.victim, shared.damage);
+		return result;
 	}
 	DamageEstimation counter;
 	const auto first = battle.battleEstimateDamage(hit, !hit.shooting && (priceCounter || strikes > 1) ? &counter : nullptr);

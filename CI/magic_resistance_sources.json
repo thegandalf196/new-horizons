@@ -1453,11 +1453,6 @@
 					"status": "migrated",
 					"decision": "Admit Magic Shots for Bloodrage alongside the existing elemental exception. Keep defended-target physical reductions separate."
 				},
-				"lib/battle/engagement/EngagementRanged.cpp": {
-					"count": 1,
-					"status": "outside",
-					"reason": "An area shot is not described as a volley yet; its forecast keeps the previous path. Magic Shot bearers are described."
-				},
 				"lib/battle/HeroCommandPreparation.cpp": {
 					"count": 1,
 					"status": "outside",
@@ -1502,6 +1497,11 @@
 					"count": 1,
 					"status": "outside",
 					"reason": "Focus Fire already admits shooters. The additional branch selects Combined Arms melee recipients."
+				},
+				"lib/battle/engagement/EngagementShares.cpp": {
+					"count": 3,
+					"status": "migrated",
+					"decision": "Read the area of a spell-like shot for the server and the forecast alike, and keep Storm Herald off such shots."
 				},
 				"lib/bonuses/BonusCustomTypes.cpp": {
 					"count": 1,

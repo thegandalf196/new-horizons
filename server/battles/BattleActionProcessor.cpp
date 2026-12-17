@@ -15,6 +15,7 @@
 #include "../../lib/battle/NewHorizonsCoordinatedMarks.h"
 #include "../../lib/battle/BattleAttackInfo.h"
 #include "../../lib/battle/engagement/Engagement.h"
+#include "../../lib/battle/engagement/EngagementShares.h"
 #include "../../lib/battle/NewHorizonsConfluxCombatSpecialties.h"
 #include "../../lib/battle/AttackBaseDamageRoll.h"
 #include "BattleConsecratedArms.h"
@@ -3143,52 +3144,21 @@ void BattleActionProcessor::describeUpcomingAttack(CombatEventPayload & payload,
 
 battle::Units BattleActionProcessor::collectSecondaryTargets(const CBattleInfoCallback & battle, const CStack * attacker, const CStack * defender, const AttackDescriptor & attack, BattleAttack & bat) const
 {
-	battle::Units result;
-
-	const auto & addOnce = [&result, defender](const battle::Unit * unit)
-	{
-		if(unit != defender && unit->alive() && !vstd::contains(result, unit)) //do not hit same unit twice
-			result.push_back(unit);
-	};
-
-	//multiple-hex normal attack
-	if(attack.ranged && newHorizonsFocusMagic::converted(*attacker))
-		return result;
-	const auto & [attackedCreatures, useCustomAnimation] = attack.aerialExcursion
-		? battle.getAerialAttackedBattleUnits(*attack.aerialExcursion)
-		: battle.getAttackedCreatures(attacker, attack.targetHex, attack.ranged);
-
-	for(const auto * unit : attackedCreatures)
-		addOnce(unit);
-
-	if (useCustomAnimation)
+	// The forecast reads the same victims for each blow it describes.
+	const auto area = battle::engagement::areaVictims(battle, *attacker, defender, attack.targetHex, attack.ranged,
+		BattleHex::INVALID, attack.aerialExcursion ? std::function([&battle, &attack]
+		{
+			return battle.getAerialAttackedBattleUnits(*attack.aerialExcursion);
+		}) : nullptr);
+	if(area.customAnimation)
 		bat.flags |= BattleAttack::CUSTOM_ANIMATION;
-
-	std::shared_ptr<const Bonus> bonus = attacker->getBonus(Selector::type()(BonusType::SPELL_LIKE_ATTACK));
-
-	if(!bonus || !attack.ranged || !bonus->subtype.hasValue()) //TODO: make it work in melee?
-		return result;
-
-	//this is need for displaying hit animation
-	bat.flags |= BattleAttack::SPELL_LIKE;
-	bat.spellID = bonus->subtype.as<SpellID>();
-
-	//TODO: should spell override creature`s projectile?
-
-	const auto * spell = bat.spellID.toSpell();
-
-	battle::Target target;
-	target.emplace_back(defender, attack.targetHex);
-
-	spells::BattleCast event(&battle, attacker, spells::Mode::SPELL_LIKE_ATTACK, spell);
-	event.setSpellLevel(bonus->val);
-
-	//TODO: get exact attacked hex for defender
-
-	for(const CStack * stack : spell->battleMechanics(&event)->getAffectedStacks(target))
-		addOnce(stack);
-
-	return result;
+	if(area.spellLike.hasValue())
+	{
+		//this is need for displaying hit animation
+		bat.flags |= BattleAttack::SPELL_LIKE;
+		bat.spellID = area.spellLike;
+	}
+	return area.units;
 }
 
 void BattleActionProcessor::markSpellLikeAttack(const CStack * attacker, BattleAttack & bat) const

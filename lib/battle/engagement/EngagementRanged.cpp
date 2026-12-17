@@ -2,6 +2,7 @@
 #include "StdInc.h"
 #include "EngagementAfterHit.h"
 #include "EngagementChecks.h"
+#include "EngagementShares.h"
 
 #include "../CBattleInfoCallback.h"
 #include "../CUnitState.h"
@@ -9,7 +10,6 @@
 #include "../NewHorizonsAerialSupremacy.h"
 #include "../NewHorizonsArchery.h"
 #include "../NewHorizonsAttackControllers.h"
-#include "../NewHorizonsConfluxCombatSpecialties.h"
 #include "../NewHorizonsCoordinatedMarks.h"
 
 VCMI_LIB_NAMESPACE_BEGIN
@@ -24,25 +24,17 @@ std::string engagementRangedUnsupported(const CBattleInfoCallback & battle, cons
 {
 	if(const auto shared = checks::sharedUnsupported(battle, opening, facts); !shared.empty())
 		return shared;
-	if(shooter.hasBonusOfType(BonusType::SPELL_LIKE_ATTACK))
-		return "spell-like shot";
 	if(battle.battleHasPendingRangedFollowUp(&shooter))
 		return "Master Gunner follow-up";
-	if(newHorizonsConfluxCombat::stormHeraldJumps(battle, shooter) > 0)
-		return "Storm Herald";
-	if(newHorizonsArchery::isOrdinaryPhysicalShooter(&shooter) && !battle.battleMatchOwner(&shooter, &target, true)
-		&& newHorizonsArchery::hasRainOfArrows(battle.battleGetOwnerHero(&shooter))
-		&& shooter.acquireState()->archeryRainOfArrowsActivationSerial != battle.getBattle()->getActivationSerial())
-		return "Rain of Arrows";
 	if(newHorizonsAerialSupremacy::prepare(battle, &target, &shooter))
 		return "Aerial Supremacy";
 	return {};
 }
 }
 
-Engagement rangedEngagement(const CBattleInfoCallback & battle, const Unit & shooter, const Unit & target)
+Engagement rangedEngagement(const CBattleInfoCallback & battle, const Unit & shooter, const Unit & target, BattleHex aim)
 {
-	Engagement result{shooter.unitId(), target.unitId(), {shooter.getPosition()}, {}, {}};
+	Engagement result{shooter.unitId(), target.unitId(), {shooter.getPosition(), 0, 0, aim}, {}, {}};
 	const Blow opening{.actor = shooter.unitId(), .victim = target.unitId(), .ranged = true};
 	const auto openingInfo = blowInfo(opening, shooter, target);
 	const auto facts = checks::pairFacts(battle, shooter, target, true);
@@ -102,6 +94,8 @@ Engagement rangedEngagement(const CBattleInfoCallback & battle, const Unit & sho
 	}
 	if(result.supported())
 		result.unsupported = afterHit::tooMany(battle, result, shooter, target);
+	if(result.supported())
+		result.shares = shares::describe(battle, result, shooter, target);
 	return result;
 }
 }

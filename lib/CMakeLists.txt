@@ -205,10 +205,13 @@ set(lib_MAIN_SRCS
 	battle/engagement/EngagementBlowInfo.cpp
 	battle/engagement/EngagementCache.cpp
 	battle/engagement/EngagementChecks.cpp
+	battle/engagement/EngagementForecast.cpp
 	battle/engagement/EngagementMelee.cpp
 	battle/engagement/EngagementRanged.cpp
+	battle/engagement/EngagementShares.cpp
 	battle/engagement/EngagementUnit.cpp
 	battle/engagement/EngagementWalk.cpp
+	battle/engagement/EngagementWalkShares.cpp
 	battle/DamageFinalization.cpp
 	battle/ResidualLife.cpp
 	battle/DamagePayloadPreparation.cpp
@@ -1529,7 +1532,9 @@ set(lib_MAIN_HEADERS
 	battle/engagement/EngagementAfterHit.h
 	battle/engagement/EngagementCache.h
 	battle/engagement/EngagementChecks.h
+	battle/engagement/EngagementShares.h
 	battle/engagement/EngagementUnit.h
+	battle/engagement/EngagementWalkParts.h
 	battle/BattleHex.h
 	battle/GateDrawbridgeFootprint.h
 	battle/BattleHexArray.h

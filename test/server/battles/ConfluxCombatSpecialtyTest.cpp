@@ -4,6 +4,7 @@
 #include "FullGameSnapshotTypes.h"
 #include "../../../lib/battle/BattleAttackInfo.h"
 #include "../../../lib/battle/NewHorizonsConfluxCombatSpecialties.h"
+#include "../../../lib/battle/engagement/Engagement.h"
 #include "../../../lib/entities/hero/NewHorizonsConfluxSpecialties.h"
 #include "../../../lib/entities/hero/NewHorizonsRevisedSpecialties.h"
 #include "../../../lib/CRandomGenerator.h"
@@ -188,8 +189,31 @@ TEST_F(ConfluxCombatSpecialtyTest, StormHeraldReusesOneShotWithFreshTargetDefens
 	const auto friendHealth = friendNear->getAvailableHealth();
 	const auto lowHealth = low->getAvailableHealth();
 	const auto highHealth = high->getAvailableHealth();
+	const auto lastHealth = last->getAvailableHealth();
+	const auto primaryHealth = primary->getAvailableHealth();
+	// The attack forecast follows the same jumps on the same base roll.
+	const auto description = battle::engagement::rangedEngagement(*battle(), *source, *primary);
+	ASSERT_TRUE(description.supported()) << description.unsupported;
+	const auto shown = battle::engagement::forecast(*battle(), description, *source, *primary);
 	server.attacks.clear();
 	ASSERT_TRUE(submit(BattleAction::makeShotAttack(source, primary)));
+	const auto shared = [&shown](const CStack * unit)
+	{
+		DamageRange result{0, 0};
+		for(const auto & range : shown.shared)
+			if(range.victim == unit->unitId())
+				result = range.range.damage;
+		return result;
+	};
+	for(const auto & [unit, before] : {std::pair{low, lowHealth}, std::pair{high, highHealth}, std::pair{last, lastHealth}})
+	{
+		EXPECT_GE(before - unit->getAvailableHealth(), shared(unit).min);
+		EXPECT_LE(before - unit->getAvailableHealth(), shared(unit).max);
+		EXPECT_GT(shared(unit).max, 0);
+	}
+	EXPECT_EQ(shared(friendNear).max, 0);
+	EXPECT_GE(primaryHealth - primary->getAvailableHealth(), shown.dealt.damage.min);
+	EXPECT_LE(primaryHealth - primary->getAvailableHealth(), shown.dealt.damage.max);
 	std::vector<const BattleAttack *> shots;
 	std::set<uint32_t> recipients;
 	for(const auto & attack : server.attacks)

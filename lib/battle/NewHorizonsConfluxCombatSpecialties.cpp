@@ -144,7 +144,8 @@ bool stormHeraldPreviewDamage(const CBattleInfoCallback & battle, const BattleAt
 	return true;
 }
 std::vector<const battle::Unit *> stormHeraldTargets(const CBattleInfoCallback & battle,
-	const battle::Unit & source, const battle::Unit & primary, int jumps)
+	const battle::Unit & source, const battle::Unit & primary, int jumps,
+	const std::function<bool(const battle::Unit &)> & alive)
 {
 	std::vector<const battle::Unit *> result;
 	std::set<uint32_t> hit{primary.unitId()};
@@ -155,7 +156,7 @@ std::vector<const battle::Unit *> stormHeraldTargets(const CBattleInfoCallback &
 		int bestDistance = std::numeric_limits<int>::max();
 		for(const auto * target : battle.battleGetAllUnits(false))
 		{
-			if(!target || !target->alive() || target->isGhost() || target->isTurret() || target->isInvincible()
+			if(!target || !(alive ? alive(*target) : target->alive()) || target->isGhost() || target->isTurret() || target->isInvincible()
 				|| hit.contains(target->unitId()) || battle.battleGetOwner(target) == battle.battleGetOwner(&source)) continue;
 			const int distance = stormHeraldDistance(*previous, *target);
 			if(!selected || std::pair{distance, target->unitId()} < std::pair{bestDistance, selected->unitId()})

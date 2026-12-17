@@ -857,6 +857,7 @@ set(test_SRCS
 		server/battles/NewHorizonsVolleyForecastTest.cpp
 		server/battles/EngagementMeleeForecastTest.cpp
 		server/battles/EngagementCasesTest.cpp
+		server/battles/EngagementSharesTest.cpp
 		server/battles/CleaveStateSerializationTest.cpp
 		server/battles/NewHorizonsNoQuarterTest.cpp
 		server/battles/NewHorizonsDefiantTest.cpp

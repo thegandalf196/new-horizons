@@ -229,8 +229,9 @@ public:
 	bool battleCanTriggerPerfectFortune(const BattleAttackInfo & attack) const;
 	bool battleCanTriggerCleave(const battle::Unit * attacker) const;
 	bool battleCanTriggerNoQuarter(const BattleAttackInfo & attack) const;
-	const battle::Unit * battleSelectCleaveTarget(const battle::Unit * attacker,
-		const battle::Unit * destroyed) const;
+	/// `current`: a unit as a forecast's walk has it now, when it plays copies of the units.
+	const battle::Unit * battleSelectCleaveTarget(const battle::Unit * attacker, const battle::Unit * destroyed,
+		const std::function<const battle::Unit *(const battle::Unit *)> & current = nullptr) const;
 	int battleSylvanTacticsSpeed(const battle::Unit * unit, int turn = 0) const;
 	int battleSylvanTacticsInitiativePercent(const battle::Unit * unit) const;
 	int battleFortuneSpeed(const battle::Unit * unit) const;

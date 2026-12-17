@@ -220,8 +220,24 @@ protected:
 		return horizonsBattleForecast::forecast(view, hit, horizonsBattleForecast::strikeCount(view, *attacker, ranged), true);
 	}
 
+	/// What the forecast's shares give `unit`, from either side's blows.
+	static DamageEstimation sharedOn(const battle::engagement::Forecast & shown, const battle::Unit & unit)
+	{
+		DamageEstimation result;
+		result.damage = result.kills = DamageRange{0, 0};
+		for(const auto & shared : shown.shared)
+			if(shared.victim == unit.unitId())
+			{
+				result.damage = {result.damage.min + shared.range.damage.min, result.damage.max + shared.range.damage.max};
+				result.kills = {result.kills.min + shared.range.kills.min, result.kills.max + shared.range.kills.max};
+			}
+		return result;
+	}
+
+	/// `others`: further units the attack's shares may strike; the caller removes them.
 	template<typename Act>
-	void verify(const battle::engagement::Engagement & description, CStack * attacker, CStack * defender, int seedValue, Act && act)
+	void verify(const battle::engagement::Engagement & description, CStack * attacker, CStack * defender, int seedValue, Act && act,
+		const std::vector<const CStack *> & others = {})
 	{
 		namespace engagement = battle::engagement;
 		ASSERT_TRUE(description.supported()) << description.unsupported;
@@ -239,6 +255,9 @@ protected:
 		const auto defenderCount = defender->getCount();
 		const auto attackerHealth = attacker->getAvailableHealth();
 		const auto attackerCount = attacker->getCount();
+		std::vector<std::pair<int64_t, int64_t>> othersBefore;
+		for(const auto * other : others)
+			othersBefore.emplace_back(other->getAvailableHealth(), other->getCount());
 		gameHandler->randomizer->setSeed(seedValue);
 		server.attacks.clear();
 		server.casts.clear();
@@ -255,6 +274,16 @@ protected:
 			<< "the server made blows the description does not list";
 		expectWithin(priced.damage.min, shown.dealt.damage, "AI damage dealt");
 		expectWithin(priced.counter.min, shown.taken.damage, "AI damage taken");
+		for(size_t index = 0; index < others.size(); ++index)
+		{
+			const auto expected = sharedOn(shown, *others[index]);
+			expectWithin(othersBefore[index].first - others[index]->getAvailableHealth(), expected.damage, "damage shared");
+			expectWithin(othersBefore[index].second - others[index]->getCount(), expected.kills, "kills shared");
+			int64_t pricedShare = 0;
+			for(const auto & [victim, damage] : priced.shared)
+				pricedShare += victim == others[index]->unitId() ? damage : 0;
+			expectWithin(pricedShare, expected.damage, "AI damage shared");
+		}
 		remove(attacker, defender);
 	}
 };
