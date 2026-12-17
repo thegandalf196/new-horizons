@@ -334,11 +334,11 @@ static std::string formatPlural(DamageRange range, const std::string & baseTextI
 	return formatPluralImpl(range.max, rangeString, baseTextID);
 }
 
-static std::string formatAttack(const DamageEstimation & estimation, const std::string & creatureName, const std::string & baseTextID, int shotsLeft)
+static std::string formatAttack(const DamageEstimation & estimation, const std::string & creatureName, const std::string & baseTextID, int shotsLeft, const std::string & note = {})
 {
 	TextReplacementList replacements = {
 		{ "%CREATURE", creatureName },
-		{ "%DAMAGE", formatPlural(estimation.damage, "vcmi.battleWindow.damageEstimation.damage") },
+		{ "%DAMAGE", formatPlural(estimation.damage, "vcmi.battleWindow.damageEstimation.damage") + note },
 		{ "%SHOTS", formatPlural(shotsLeft, "vcmi.battleWindow.damageEstimation.shots") },
 		{ "%KILLS", formatPlural(estimation.kills, "vcmi.battleWindow.damageEstimation.kills") },
 	};
@@ -346,25 +346,25 @@ static std::string formatAttack(const DamageEstimation & estimation, const std::
 	return replacePlaceholders(LIBRARY->generaltexth->translate(baseTextID), replacements);
 }
 
-static std::string formatMeleeAttack(const DamageEstimation & estimation, const std::string & creatureName)
+static std::string formatMeleeAttack(const DamageEstimation & estimation, const std::string & creatureName, const std::string & note)
 {
 	std::string baseTextID = estimation.kills.max == 0 ?
 		"vcmi.battleWindow.damageEstimation.melee" :
 		"vcmi.battleWindow.damageEstimation.meleeKills";
 
-	return formatAttack(estimation, creatureName, baseTextID, 0);
+	return formatAttack(estimation, creatureName, baseTextID, 0, note);
 }
 
-static std::string formatRangedAttack(const DamageEstimation & estimation, const std::string & creatureName, int shotsLeft)
+static std::string formatRangedAttack(const DamageEstimation & estimation, const std::string & creatureName, int shotsLeft, const std::string & note = {})
 {
 	std::string baseTextID = estimation.kills.max == 0 ?
 		"vcmi.battleWindow.damageEstimation.ranged" :
 		"vcmi.battleWindow.damageEstimation.rangedKills";
 
-	return formatAttack(estimation, creatureName, baseTextID, shotsLeft);
+	return formatAttack(estimation, creatureName, baseTextID, shotsLeft, note);
 }
 
-static std::string formatRetaliation(const DamageEstimation & estimation, bool mayBeKilled)
+static std::string formatRetaliation(const DamageEstimation & estimation, bool mayBeKilled, const std::string & note)
 {
 	if (estimation.damage.max == 0)
 		return LIBRARY->generaltexth->translate("vcmi.battleWindow.damageRetaliation.never");
@@ -377,7 +377,7 @@ static std::string formatRetaliation(const DamageEstimation & estimation, bool m
 		"vcmi.battleWindow.damageRetaliation.may" :
 		"vcmi.battleWindow.damageRetaliation.will";
 
-	return LIBRARY->generaltexth->translate(prefixTextID) + formatAttack(estimation, "", baseTextID, 0);
+	return LIBRARY->generaltexth->translate(prefixTextID) + formatAttack(estimation, "", baseTextID, 0, note);
 }
 
 std::string BattleActionsController::prepareSpellEffectText(int gnrlTextID, const spells::effects::SpellEffectValue & value,
@@ -2834,8 +2834,8 @@ std::string BattleActionsController::meleeAttackStatusMessage(BattleInterface & 
 	badges.attack = battleForecastBadges::attack({estimation.kills.min, estimation.kills.max},
 		retaliation.damage.max > 0, {retaliation.kills.min, retaliation.kills.max});
 	badges.attackTarget = targetStack->unitId();
-	return flankPrefix + formatMeleeAttack(estimation, targetStack->getName()) + battleSpellHitPreview::chanceNote(shown.dealtTop)
-		+ "\n" + formatRetaliation(retaliation, enemyMayBeKilled) + battleSpellHitPreview::chanceNote(shown.takenTop)
+	return flankPrefix + formatMeleeAttack(estimation, targetStack->getName(), battleSpellHitPreview::chanceNote(shown.dealtTop))
+		+ "\n" + formatRetaliation(retaliation, enemyMayBeKilled, battleSpellHitPreview::chanceNote(shown.takenTop))
 		+ creatureContinuationUI::attackPreview(creatureContinuationUI::read(*owner.getBattle(), attacker), &GAME->translator())
 		+ (sortie ? "\nSortie: through the Secret Tunnel and back to its starting hex." : battleMovementPreview::overwatchWarning(*owner.getBattle(), attacker, attackFromHex));
 }
@@ -2861,9 +2861,9 @@ std::string BattleActionsController::shotStatusMessage(const BattleHex & targetH
 		retaliation.damage.max > 0, {retaliation.kills.min, retaliation.kills.max});
 	forecastBadges.attackTarget = targetStack->unitId();
 	auto result = formatRangedAttack(estimation, targetStack->getName(),
-		newHorizonsFocusMagic::active(*shooter) ? newHorizonsFocusMagic::charges(*shooter) : shooter->shots.available()) + battleSpellHitPreview::chanceNote(shown.dealtTop);
+		newHorizonsFocusMagic::active(*shooter) ? newHorizonsFocusMagic::charges(*shooter) : shooter->shots.available(), battleSpellHitPreview::chanceNote(shown.dealtTop));
 	if(retaliation.damage.max > 0)
-		result += "\n" + formatRetaliation(retaliation, estimation.kills.max == targetStack->getCount()) + battleSpellHitPreview::chanceNote(shown.takenTop);
+		result += "\n" + formatRetaliation(retaliation, estimation.kills.max == targetStack->getCount(), battleSpellHitPreview::chanceNote(shown.takenTop));
 	const auto & battle = *owner.getBattle();
 	result += pointBlankPresentation::status(battle, *shooter, targetHex);
 	result += battleSpellHitPreview::volleyNote(battle.battleEstimateDamage(BattleAttackInfo(shooter, targetStack, 0, true)), retaliation.damage.max > 0 ? 1 : shots);
