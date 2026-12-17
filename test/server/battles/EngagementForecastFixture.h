@@ -92,6 +92,7 @@ protected:
 
 	Fortune fortune = Fortune::NONE;
 	int luckyBlows = 0; ///< blows the server struck as lucky so far
+	int afterHitLandings = 0; ///< spells the server cast after a hit, and stacks it left Frozen, so far
 
 	void calm(CStack * attacker, CStack * defender)
 	{
@@ -240,7 +241,11 @@ protected:
 		const auto attackerCount = attacker->getCount();
 		gameHandler->randomizer->setSeed(seedValue);
 		server.attacks.clear();
+		server.casts.clear();
 		ASSERT_TRUE(act());
+		afterHitLandings += static_cast<int>(server.casts.size());
+		for(const auto * stack : {attacker, defender})
+			afterHitLandings += stack->frozenLastAppliedRound() == battle()->getRound() ? 1 : 0;
 
 		expectWithin(defenderHealth - defender->getAvailableHealth(), shown.dealt.damage, "damage dealt");
 		expectWithin(defenderCount - defender->getCount(), shown.dealt.kills, "kills");

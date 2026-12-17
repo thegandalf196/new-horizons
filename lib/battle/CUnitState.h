@@ -376,6 +376,8 @@ public:
 	void localInit(const IUnitEnvironment * env_);
 	/// Bind copied/prepared state to its environment without resetting values.
 	void bindStateEnvironment(const IUnitEnvironment * env_) noexcept;
+	/// Binds this copy to the environment `other` is bound to, without exposing it.
+	void bindStateEnvironmentOf(const CUnitState & other) noexcept { bindStateEnvironment(other.env); }
 	/// Identity only; does not expose, acquire or change the environment.
 	bool usesStateEnvironment(const IUnitEnvironment & expected) const noexcept { return env == &expected; }
 

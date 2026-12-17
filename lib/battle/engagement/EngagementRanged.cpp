@@ -46,6 +46,12 @@ Engagement rangedEngagement(const CBattleInfoCallback & battle, const Unit & sho
 	const Blow opening{.actor = shooter.unitId(), .victim = target.unitId(), .ranged = true};
 	const auto openingInfo = blowInfo(opening, shooter, target);
 	result.unsupported = engagementRangedUnsupported(battle, shooter, target, openingInfo);
+	if(result.supported())
+	{
+		result.afterHit = afterHit::spells(battle, shooter, target, true);
+		result.afterHitRanged = true;
+		result.unsupported = afterHit::unsupported(battle, result, shooter, target);
+	}
 
 	// The server's conditions in doShootActionCore, performOrdinaryRangedRetaliation and the
 	// Counterfire reaction of makeAttack, read without consuming anything.

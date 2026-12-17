@@ -24,9 +24,9 @@ public:
 	void end(const CSelector & selector);
 	/// Removes the effects `selector` picks, as a spell that refreshes its own effects does.
 	void remove(const CSelector & selector);
-	/// Gives the unit an effect, as a landed spell or ability does. With `replace`, it takes
-	/// the place of the unit's effect of the same kind and source, as a repeated spell does.
-	void add(const Bonus & bonus, bool replace = false);
+	/// Gives the unit an effect, as a landed spell or ability does. With `refresh`, an effect
+	/// the unit already holds (the same identity) stays as it is, as a repeated spell leaves it.
+	void add(const Bonus & bonus, bool refresh = false);
 	/// A blow has ended or added an effect of this unit.
 	bool changed() const { return projected != nullptr; }
 

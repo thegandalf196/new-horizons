@@ -1,7 +1,6 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "EngagementChecks.h"
-#include "EngagementAfterHit.h"
 
 #include "../CBattleInfoCallback.h"
 #include "../CUnitState.h"
@@ -54,7 +53,7 @@ std::string sharedUnsupported(const CBattleInfoCallback & battle, const Unit & a
 	if(battle.battleCanUseDefiant(opening, DefiantDenialCause::INNATE_BLOCK)
 		|| battle.battleCanUseDefiant(opening, DefiantDenialCause::EXPERT_SHROUD))
 		return "Defiant";
-	return afterHit::unsupported(battle, attacker, defender, opening);
+	return {};
 }
 
 bool strikesFirst(const Unit & defender, bool ranged, bool feathered)

@@ -1275,6 +1275,7 @@ set(lib_MAIN_SRCS
 	spells/effects/BattleForm.cpp
 	spells/effects/RealityWarp.cpp
 	spells/effects/Effects.cpp
+	spells/effects/NewHorizonsShadowEffects.cpp
 	spells/effects/LocationEffect.cpp
 
 	texts/CGeneralTextHandler.cpp
@@ -1548,6 +1549,7 @@ set(lib_MAIN_HEADERS
 	battle/NewHorizonsSylvanTactics.h
 	battle/SylvanLuckState.h
 	battle/LuckSerendipityState.h
+	battle/LuckStrikesSpent.h
 	battle/PerfectFortuneState.h
 	battle/ArmorerDefiantState.h
 	battle/AdverseCombatRerollState.h
@@ -2406,6 +2408,7 @@ set(lib_MAIN_HEADERS
 	spells/effects/BattleForm.h
 	spells/effects/RealityWarp.h
 	spells/effects/Effects.h
+	spells/effects/NewHorizonsShadowEffects.h
 	spells/effects/EffectsFwd.h
 	spells/effects/LocationEffect.h
 

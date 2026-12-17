@@ -2119,7 +2119,7 @@
 				"status": "outside",
 				"reason": "the caster's Sylvan Tactics duration rules, applied before Magic Resistance in the recorder and in the previews"
 			},
-			"lib/spells/effects/Effects.cpp": {
+			"lib/spells/effects/NewHorizonsShadowEffects.cpp": {
 				"count": 2,
 				"status": "migrated",
 				"rows": [
@@ -2178,6 +2178,10 @@
 			}
 		},
 		"recorders": {
+			"lib/battle/engagement/EngagementAfterHit.cpp": {
+				"status": "outside",
+				"reason": "a forecast finishes Curse's bonus with stampSpellEffectOrigins, which resists it (SpellBonusProvenance.cpp); nothing is sent"
+			},
 			"lib/spells/BattleSpellMechanics.cpp": {
 				"status": "outside",
 				"reason": "the recorder calls stampSpellEffectOrigins, which resists the packet (SpellBonusProvenance.cpp); the recorder is frozen"
@@ -2419,6 +2423,14 @@
 			"lib/spells/effects/Effects.cpp": {
 				"status": "migrated",
 				"note": "a cast packet: its hostile effects meet Magic Resistance in the recorder's stamp (resistAppliedEffects, P04)"
+			},
+			"lib/spells/effects/NewHorizonsShadowEffects.cpp": {
+				"status": "migrated",
+				"note": "Curse and Sorrow cast packets: their hostile effects meet Magic Resistance in the recorder's stamp (resistAppliedEffects, P04)"
+			},
+			"lib/battle/engagement/EngagementAfterHit.cpp": {
+				"status": "migrated",
+				"note": "a forecast copy of Curse's packet, finished by stampSpellEffectOrigins, which resists it; nothing is sent"
 			},
 			"lib/spells/effects/RealityWarp.cpp": {
 				"status": "outside",

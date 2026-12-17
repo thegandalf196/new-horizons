@@ -2,8 +2,8 @@
 #include "StdInc.h"
 #include "EngagementUnit.h"
 
-#include "../IUnitInfo.h"
 #include "../NewHorizonsFrozen.h"
+#include "../StackEffectRefresh.h"
 #include "../../bonuses/BonusList.h"
 #include "../../bonuses/BonusSelector.h"
 #include "../../bonuses/ProjectedBonusView.h"
@@ -91,7 +91,8 @@ WalkedUnit::WalkedUnit(const Unit & live)
 	: live(live), plain(live.acquireState())
 {
 	static const CSelector ending = CSelector(Bonus::UntilBeingAttacked).Or(CSelector(Bonus::UntilAttack))
-		.Or(CSelector(Bonus::UntilOwnAttack)).Or(CSelector(newHorizonsFrozen::isMarker));
+		.Or(CSelector(Bonus::UntilOwnAttack)).Or(CSelector(newHorizonsFrozen::isMarker))
+		.Or(CSelector(Bonus::UntilTakingIndirectDamage));
 	endable = plain->hasBonus(ending);
 }
 
@@ -104,8 +105,7 @@ void WalkedUnit::project()
 	bonuses = std::make_unique<Bonuses>(*plain);
 	projected = std::make_unique<CUnitStateDetached>(&live, bonuses.get());
 	bonuses->bind(*projected);
-	if(const auto * environment = dynamic_cast<const IUnitEnvironment *>(&live))
-		projected->bindStateEnvironment(environment);
+	projected->bindStateEnvironmentOf(*plain);
 	*projected = *plain;
 	bonuses->settle();
 }
@@ -125,10 +125,19 @@ void WalkedUnit::remove(const CSelector & selector)
 		bonuses->end(selector);
 }
 
-void WalkedUnit::add(const Bonus & bonus, bool replace)
+void WalkedUnit::add(const Bonus & bonus, bool refresh)
 {
-	if(replace)
-		remove(Selector::typeSubtype(bonus.type, bonus.subtype).And(Selector::source(bonus.source, bonus.sid)));
+	// applyUnitBonusRecord: an effect the unit already holds keeps its value; only its
+	// rounds are refreshed, which no blow of the same attack reads.
+	if(refresh)
+	{
+		const bool identified = bonus.hasStatusMetadata() || bonus.abilityDescriptor;
+		const bool held = identified
+			? state().hasBonus(CSelector([&bonus](const Bonus * held) { return stackEffectRefresh::matchesIdentity(bonus, held); }))
+			: state().hasBonus(stackEffectRefresh::legacyCandidateSelector(bonus));
+		if(held)
+			return;
+	}
 	project();
 	bonuses->add(bonus);
 }

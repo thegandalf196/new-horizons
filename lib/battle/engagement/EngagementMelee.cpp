@@ -80,6 +80,12 @@ Engagement meleeEngagement(const CBattleInfoCallback & battle, const Unit & atta
 		.travel = leg.distance, .voluntaryFlight = leg.voluntaryFlight};
 	const auto openingInfo = blowInfo(opening, attacker, defender);
 	result.unsupported = engagementMeleeUnsupported(battle, attacker, defender, openingInfo);
+	if(result.supported())
+	{
+		result.afterHit = afterHit::spells(battle, attacker, defender, false);
+		result.afterHitRanged = false;
+		result.unsupported = afterHit::unsupported(battle, result, attacker, defender);
+	}
 
 	// The server's conditions in doAttackAction, read without consuming anything.
 	const auto from = leg.from.isValid() ? leg.from : attacker.getPosition();

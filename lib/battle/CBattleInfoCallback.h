@@ -22,6 +22,7 @@
 #include "RelentlessAssaultState.h"
 #include "HeroCommand.h"
 #include "FocusFireState.h"
+#include "LuckStrikesSpent.h"
 #include "BattleUnitTurnReason.h"
 #include "ReducedExtraActivationState.h"
 #include "ArmorerDefiantState.h"
@@ -212,8 +213,9 @@ public:
 	std::optional<FocusFireState> battleGetFocusFireState(BattleSide side) const;
 	/// Effective Luck for this strike; leaves displayed/static unit bonuses unchanged.
 	/// Threshold checks may exclude Serendipity's trigger-chance-only +1.
+	/// `spent` names what earlier strikes of the same attack used up, for a forecast.
 	int battleGetAttackLuck(const battle::Unit * attacker, const battle::Unit * target, bool shooting,
-		bool includeChanceOnlySerendipity = true) const;
+		bool includeChanceOnlySerendipity = true, const LuckStrikesSpent & spent = {}) const;
 	bool battleCanUsePerfectMoment(const battle::Unit * attacker, const battle::Unit * target = nullptr,
 		bool shooting = false) const;
 	bool battleCanUseCounterBattery(const battle::Unit * attacker) const;

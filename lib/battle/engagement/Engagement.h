@@ -64,6 +64,16 @@ struct Leg
 	int voluntaryFlight = 0;
 };
 
+/// A spell the server may cast once a blow lands (attackCasting), read from the live units.
+struct AfterHitSpell
+{
+	SpellID spell;
+	int32_t level = 0;
+	bool certain = false; ///< its chance is whole: it lands without a roll that could fail
+
+	bool operator==(const AfterHitSpell &) const = default;
+};
+
 struct Engagement
 {
 	uint32_t attacker = 0;
@@ -72,6 +82,10 @@ struct Engagement
 	std::vector<Blow> blows;
 	/// Not empty: this attack is not described yet, and consumers keep their own path.
 	std::string unsupported;
+	/// The after-hit spells of the attacker's blows, then of the defender's, for blows of the
+	/// kind `afterHitRanged` names; read once, when the attack is described.
+	std::array<std::vector<AfterHitSpell>, 2> afterHit;
+	bool afterHitRanged = false;
 
 	bool supported() const { return unsupported.empty(); }
 };
@@ -116,6 +130,8 @@ struct Forecast
 	/// Touch; "chance effects" when it needs several. Empty when the range needs none.
 	std::string dealtEffect;
 	std::string takenEffect;
+	/// False: a walk met more after-hit rolls than a forecast spans, and the range is not shown.
+	bool spanned = true;
 };
 
 /// Melee blows or shots of one action: the unit's attacks and those its fighting hero grants.

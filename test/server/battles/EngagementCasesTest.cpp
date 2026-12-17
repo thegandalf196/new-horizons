@@ -8,6 +8,8 @@
 #include "../../../lib/battle/NewHorizonsCombatSkills.h"
 #include "../../../lib/battle/NewHorizonsFrozen.h"
 #include "../../../lib/battle/NewHorizonsOffense.h"
+#include "../../../lib/battle/engagement/EngagementAfterHit.h"
+#include "../../../lib/spells/CSpell.h"
 
 /// Attacks the description must either follow exactly or report, with the reason, as not described.
 class EngagementCasesTest : public engagementTest::EngagementForecastFixture
@@ -44,7 +46,8 @@ protected:
 	using Prepare = std::function<void(CStack *, CStack *)>;
 
 	/// `attacker` strikes `defender` in melee, row by row and seed by seed, compared with the server.
-	void verifyPair(const char * attackerName, const char * defenderName, std::initializer_list<std::pair<int, int>> rows)
+	void verifyPair(const char * attackerName, const char * defenderName, std::initializer_list<std::pair<int, int>> rows,
+		const Prepare & prepare = {})
 	{
 		for(const auto [attackers, defenders] : rows)
 			for(int seedValue = 1; seedValue <= 20; ++seedValue)
@@ -55,6 +58,8 @@ protected:
 				auto * defender = addStack(BattleSide::DEFENDER, creatureByName(defenderName), BattleHex(6, 5), defenders);
 				ASSERT_TRUE(attacker && defender);
 				calm(attacker, defender);
+				if(prepare)
+					prepare(attacker, defender);
 				ASSERT_NO_FATAL_FAILURE(verify(battle::engagement::meleeEngagement(*battle(), *attacker, *defender,
 					{attacker->getPosition()}), attacker, defender, seedValue,
 					[&] { return attack(attacker, defender->getPosition()); }));
@@ -248,11 +253,30 @@ TEST_F(EngagementCasesTest, ChancesAfterAHitAreSpanned)
 	startBattle();
 	beginCombat();
 	// Blind, a curse, a paralysis and Freezing Touch can each cancel or soften the answer;
-	// a thunderbolt adds damage of its own.
+	// a thunderbolt adds damage of its own. Over the seeds, each lands at least once.
 	for(const auto * name : {"core:unicorn", "core:blackKnight", "core:scorpicore", "core:iceElemental", "core:thunderbird"})
+	{
+		afterHitLandings = 0;
 		verifyPair(name, "core:swordsman", {{5, 20}, {10, 10}});
+		// Freezing Touch rolls only under the rules that define it.
+		if(std::string_view(name) != "core:iceElemental" || newHorizonsFrozen::enabled(battle()->getMagicRules()))
+			EXPECT_GT(afterHitLandings, 0) << name;
+	}
 	// The answer's chance: the Unicorns blind the stack that struck them.
+	afterHitLandings = 0;
 	verifyPair("core:swordsman", "core:unicorn", {{20, 5}});
+	EXPECT_GT(afterHitLandings, 0);
+	// Magic Resistance shortens what lands; Blind still spares the Unicorns the answer.
+	verifyPair("core:unicorn", "core:swordsman", {{5, 20}}, [](CStack *, CStack * defender)
+	{
+		grant(defender, BonusType::MAGIC_RESISTANCE, 40);
+	});
+	// The same chances after a real move.
+	for(int seedValue = 1; seedValue <= 20; ++seedValue)
+	{
+		SCOPED_TRACE(testing::Message() << "moving Unicorns, seed " << seedValue);
+		ASSERT_NO_FATAL_FAILURE(checkMove("core:unicorn", 10, 20, seedValue));
+	}
 	// The answer can miss only when Blind lands, so the range of damage taken names it.
 	auto * attacker = addStack(BattleSide::ATTACKER, creatureByName("core:unicorn"), BattleHex(5, 5), 5);
 	auto * defender = addStack(BattleSide::DEFENDER, creatureByName("core:swordsman"), BattleHex(6, 5), 20);
@@ -278,4 +302,217 @@ TEST_F(EngagementCasesTest, FerocityStrikesAgainOnceTheBlowsKill)
 	};
 	verifyRows(Striker::SINGLE, Target::PLAIN, ferocious(1), {{1, 30}, {10, 30}, {30, 10}});
 	verifyRows(Striker::DOUBLE, Target::PLAIN, ferocious(2), {{1, 30}, {20, 20}});
+}
+
+TEST_F(EngagementCasesTest, SpellDamageAfterAHitEndsWhatDamageEnds)
+{
+	namespace engagement = battle::engagement;
+	startGame();
+	startBattle();
+	beginCombat();
+	// A Swordsman's might that the first indirect damage ends: the thunderbolt takes it.
+	const auto mighty = [](CStack *, CStack * defender)
+	{
+		grantUntil(defender, BonusType::PRIMARY_SKILL, BonusDuration::UNTIL_TAKING_INDIRECT_DAMAGE, 30,
+			BonusSubtypeID(PrimarySkill::ATTACK));
+	};
+	verifyPair("core:thunderbird", "core:swordsman", {{5, 20}}, mighty);
+	const auto taken = [&](bool might, uint32_t landing)
+	{
+		auto * attacker = addStack(BattleSide::ATTACKER, creatureByName("core:thunderbird"), BattleHex(5, 5), 5);
+		auto * defender = addStack(BattleSide::DEFENDER, creatureByName("core:swordsman"), BattleHex(6, 5), 20);
+		calm(attacker, defender);
+		if(might)
+			mighty(attacker, defender);
+		const auto description = engagement::meleeEngagement(*battle(), *attacker, *defender, {attacker->getPosition()});
+		EXPECT_TRUE(description.supported()) << description.unsupported;
+		const auto result = engagement::walk(*battle(), description, *attacker, *defender, engagement::Roll::LOW, true, landing);
+		remove(attacker, defender);
+		return result.taken;
+	};
+	EXPECT_GT(taken(true, 0), taken(false, 0)) << "the might strengthens the answer";
+	EXPECT_EQ(taken(true, 1), taken(false, 1)) << "the thunderbolt ended it";
+}
+
+TEST_F(EngagementCasesTest, CertainEffectsLandInEveryWalk)
+{
+	namespace engagement = battle::engagement;
+	startGame();
+	startBattle();
+	beginCombat();
+	// The Rust Dragons' acid always lands and softens their second blow.
+	const auto twice = [](CStack * attacker, CStack *) { grant(attacker, BonusType::ADDITIONAL_ATTACK); };
+	verifyPair("core:rustDragon", "core:swordsman", {{2, 40}, {4, 30}}, twice);
+	// A Blind that always lands takes the answer in every walk, the middle one too, with no note.
+	const auto blinding = [](CStack * attacker, CStack *)
+	{
+		grant(attacker, BonusType::SPELL_AFTER_ATTACK, 100, BonusSubtypeID(SpellID(SpellID::BLIND)));
+	};
+	verifyPair("core:swordsman", "core:swordsman", {{10, 20}}, blinding);
+	// Blind cast without a level halves the answer.
+	const auto middle = [&](bool blind)
+	{
+		auto * attacker = addStack(BattleSide::ATTACKER, creatureByName("core:swordsman"), BattleHex(5, 5), 10);
+		auto * defender = addStack(BattleSide::DEFENDER, creatureByName("core:swordsman"), BattleHex(6, 5), 20);
+		calm(attacker, defender);
+		if(blind)
+			blinding(attacker, defender);
+		const auto description = engagement::meleeEngagement(*battle(), *attacker, *defender, {attacker->getPosition()});
+		EXPECT_TRUE(description.supported()) << description.unsupported;
+		if(blind)
+		{
+			EXPECT_EQ(description.afterHit[0].size(), 1u);
+			EXPECT_TRUE(!description.afterHit[0].empty() && description.afterHit[0].front().certain);
+			const auto shown = engagement::forecast(*battle(), description, *attacker, *defender);
+			EXPECT_TRUE(shown.dealtEffect.empty() && shown.takenEffect.empty()) << shown.dealtEffect << shown.takenEffect;
+		}
+		const auto taken = engagement::walk(*battle(), description, *attacker, *defender, engagement::Roll::MID).taken;
+		remove(attacker, defender);
+		return taken;
+	};
+	EXPECT_LT(middle(true), middle(false));
+}
+
+TEST_F(EngagementCasesTest, ARepeatedEffectRefreshesWithoutStacking)
+{
+	startGame();
+	startBattle();
+	beginCombat();
+	// A second Rust Dragon attack finds the acid of the first one on the Swordsmen.
+	for(int seedValue = 1; seedValue <= 20; ++seedValue)
+	{
+		SCOPED_TRACE(testing::Message() << "seed " << seedValue);
+		auto * attacker = addStack(BattleSide::ATTACKER, creatureByName("core:rustDragon"), BattleHex(5, 5), 2);
+		auto * defender = addStack(BattleSide::DEFENDER, creatureByName("core:swordsman"), BattleHex(6, 5), 40);
+		calm(attacker, defender);
+		gameHandler->randomizer->setSeed(seedValue);
+		ASSERT_TRUE(attack(attacker, defender->getPosition()));
+		ASSERT_TRUE(attacker->alive() && defender->alive());
+		spend(defender, [](battle::CUnitState & state) { state.counterAttacks.reset(); });
+		ASSERT_NO_FATAL_FAILURE(verify(battle::engagement::meleeEngagement(*battle(), *attacker, *defender,
+			{attacker->getPosition()}), attacker, defender, seedValue, [&] { return attack(attacker, defender->getPosition()); }));
+	}
+}
+
+TEST_F(EngagementCasesTest, DefiantKeepsTheAnswerNoQuarterWouldTake)
+{
+	startGame();
+	ASSERT_NO_FATAL_FAILURE(learn(attackerSideHero, newHorizonsOffense::SKILL,
+		{"new-horizons:offense.shockAssault", newHorizonsOffense::VENGEANCE, newHorizonsOffense::NO_QUARTER}));
+	ASSERT_NO_FATAL_FAILURE(learn(defenderSideHero, newHorizonsArmorer::SKILL_ID,
+		{newHorizonsCombatSkills::PAVISE_PERK_ID, "new-horizons:armorer.defiant", newHorizonsCombatSkills::BASTION_PERK_ID}));
+	startBattle();
+	beginCombat();
+	const auto unspent = [this](CStack *, CStack *)
+	{
+		for(const auto side : {BattleSide::ATTACKER, BattleSide::DEFENDER})
+			battle()->getSide(side).armorerDefiant = {};
+	};
+	verifyRows(Striker::SINGLE, Target::PLAIN, unspent);
+	auto [attacker, defender] = deploy(Striker::SINGLE, Target::PLAIN, 50, 10);
+	unspent(attacker, defender);
+	const auto description = battle::engagement::meleeEngagement(*battle(), *attacker, *defender, {attacker->getPosition()});
+	const auto high = battle::engagement::walk(*battle(), description, *attacker, *defender, battle::engagement::Roll::HIGH);
+	ASSERT_LT(high.dealt, defender->getAvailableHealth());
+	EXPECT_EQ(high.blows.size(), 2u) << "Defiant kept the retaliation";
+	remove(attacker, defender);
+}
+
+TEST_F(EngagementCasesTest, SerendipityFavoursOnlyTheFirstStrike)
+{
+	namespace engagement = battle::engagement;
+	startGame();
+	startBattle();
+	beginCombat();
+	while(battle()->getRound() < 2)
+		battle()->nextRound();
+	const auto serendipity = [this](CStack * attacker, CStack *)
+	{
+		attacker->removeBonusesRecursive(Selector::type()(BonusType::NO_LUCK));
+		battle()->getSide(BattleSide::ATTACKER).luckSerendipity = {true, battle()->getRound(), false, false, false};
+	};
+	verifyRows(Striker::DOUBLE, Target::PLAIN, serendipity, {{10, 30}, {20, 20}});
+	auto [attacker, defender] = deploy(Striker::DOUBLE, Target::PLAIN, 10, 30);
+	serendipity(attacker, defender);
+	const auto description = engagement::meleeEngagement(*battle(), *attacker, *defender, {attacker->getPosition()});
+	ASSERT_TRUE(description.supported()) << description.unsupported;
+	std::vector<bool> lucky;
+	for(const auto & made : engagement::walk(*battle(), description, *attacker, *defender, engagement::Roll::HIGH).blows)
+		if(made.blow.role == engagement::BlowRole::PRIMARY)
+			lucky.push_back(made.lucky);
+	EXPECT_EQ(lucky, (std::vector{true, false}));
+	remove(attacker, defender);
+}
+
+TEST_F(EngagementCasesTest, ABadLuckTopNamesNoChance)
+{
+	startGame();
+	startBattle();
+	beginCombat();
+	// The attacker's bad Luck kills fewer Swordsmen and the answer grows: that needs none of
+	// the answering side's own chances.
+	fortune = Fortune::UNLUCKY;
+	auto [attacker, defender] = deploy(Striker::SINGLE, Target::PLAIN, 20, 20);
+	const auto description = battle::engagement::meleeEngagement(*battle(), *attacker, *defender, {attacker->getPosition()});
+	ASSERT_TRUE(description.supported()) << description.unsupported;
+	const auto shown = battle::engagement::forecast(*battle(), description, *attacker, *defender);
+	EXPECT_GT(shown.taken.damage.max, shown.taken.damage.min);
+	EXPECT_EQ(shown.takenTop, battle::engagement::Chance::NONE);
+	remove(attacker, defender);
+	fortune = Fortune::NONE;
+}
+
+TEST_F(EngagementCasesTest, LastStandOnTheShooterKeepsTheRangedAnswer)
+{
+	namespace engagement = battle::engagement;
+	startGame();
+	ASSERT_NO_FATAL_FAILURE(learnArmorer(attackerSideHero, newHorizonsArmorer::LAST_STAND_PERK_ID));
+	const int archery = SecondarySkill::decode(std::string(newHorizonsArchery::SKILL));
+	ASSERT_GE(archery, 0);
+	defenderSideHero->setSecSkillLevel(SecondarySkill(archery), MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
+	defenderSideHero->applyPerkSelection({std::string(newHorizonsArchery::SKILL), std::string(newHorizonsArchery::COUNTERFIRE)});
+	startBattle();
+	beginCombat();
+	for(int seedValue = 1; seedValue <= 20; ++seedValue)
+	{
+		SCOPED_TRACE(testing::Message() << "seed " << seedValue);
+		battle()->getSide(BattleSide::ATTACKER).armorerLastStandUsed = false;
+		ASSERT_NO_FATAL_FAILURE(checkVolley(Shooter::DOUBLE, Mark::SHOOTS_BACK, 1, 30, seedValue));
+	}
+	battle()->getSide(BattleSide::ATTACKER).armorerLastStandUsed = false;
+	auto [shooter, target] = deployVolley(Shooter::DOUBLE, Mark::SHOOTS_BACK, 1, 30);
+	const auto description = engagement::rangedEngagement(*battle(), *shooter, *target);
+	ASSERT_TRUE(description.supported()) << description.unsupported;
+	std::vector<engagement::BlowRole> roles;
+	for(const auto & made : engagement::walk(*battle(), description, *shooter, *target, engagement::Roll::LOW).blows)
+		roles.push_back(made.blow.role);
+	using enum engagement::BlowRole;
+	EXPECT_EQ(roles, (std::vector{PRIMARY, COUNTERFIRE, RANGED_RETALIATION})) << "no second shot, the answer still comes";
+	remove(shooter, target);
+}
+
+TEST_F(EngagementCasesTest, AttacksBeyondTheSpannedChancesOrUnfollowableSpellsAreRefused)
+{
+	startGame();
+	startBattle();
+	beginCombat();
+	// Two blows with three or more chances each: more than five rolls.
+	auto [attacker, defender] = deploy(Striker::DOUBLE, Target::PLAIN, 10, 30);
+	for(const auto spell : {SpellID::SLOW, SpellID::WEAKNESS, SpellID::BLIND, SpellID::CURSE, SpellID::DISRUPTING_RAY})
+		grant(attacker, BonusType::SPELL_AFTER_ATTACK, 50, BonusSubtypeID(SpellID(spell)));
+	ASSERT_GE(battle::engagement::meleeEngagement(*battle(), *attacker, *defender, {attacker->getPosition()}).blows.size(), 2u);
+	const auto many = battle::engagement::meleeEngagement(*battle(), *attacker, *defender, {attacker->getPosition()});
+	EXPECT_EQ(many.unsupported, battle::engagement::afterHit::TOO_MANY);
+	remove(attacker, defender);
+	// Dispel Helpful against a buffed target is not followed.
+	auto * fly = addStack(BattleSide::ATTACKER, creatureByName("core:fireDragonFly"), BattleHex(5, 5), 10);
+	auto * buffed = addStack(BattleSide::DEFENDER, creatureByName("core:swordsman"), BattleHex(6, 5), 20);
+	calm(fly, buffed);
+	auto stoneSkin = std::make_shared<Bonus>(BonusDuration::N_TURNS, BonusType::PRIMARY_SKILL, BonusSource::SPELL_EFFECT, 5,
+		BonusSourceID(SpellID(SpellID::STONE_SKIN)), BonusSubtypeID(PrimarySkill::DEFENSE));
+	stoneSkin->turnsRemain = 3;
+	buffed->addNewBonus(stoneSkin);
+	const auto dispel = battle::engagement::meleeEngagement(*battle(), *fly, *buffed, {fly->getPosition()});
+	EXPECT_EQ(dispel.unsupported, "spell after attack: core:dispelHelpful");
+	remove(fly, buffed);
 }

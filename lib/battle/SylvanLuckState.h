@@ -4,6 +4,8 @@
  */
 #pragma once
 
+#include "LuckStrikesSpent.h"
+
 #include "SylvanTacticsState.h"
 #include <algorithm>
 #include <array>
@@ -134,11 +136,12 @@ struct DLL_LINKAGE SylvanLuckState
 	{
 		return (sharedUnits.contains(unitId) ? 1 : 0) + (cascadingUnits.contains(unitId) ? 3 : 0);
 	}
-	int chanceLuck(int baseLuck, uint32_t unitId, bool focusFireShot) const
+	int chanceLuck(int baseLuck, uint32_t unitId, bool focusFireShot, const LuckStrikesSpent & spent = {}) const
 	{
-		return baseLuck + (serendipity && !positiveLuckUnits.contains(unitId) ? 1 : 0)
+		return baseLuck + (serendipity && !positiveLuckUnits.contains(unitId) && !spent.unitLucky ? 1 : 0)
 			+ (fortunateAim && focusFireShot ? 1 : 0) + temporaryLuck(unitId)
-			+ (gamblerAttackAvailable() ? 3 : 0) + (chainFortuneAvailable(unitId) ? 1 : 0);
+			+ (gamblerAttackAvailable() && !spent.sideStruck ? 3 : 0)
+			+ (chainFortuneAvailable(unitId) && !spent.sideStruck ? 1 : 0);
 	}
 	/// Returns whether a rolled bad-luck result is suppressed. Positive and
 	/// negative outcomes are mutually exclusive and applied once per strike.

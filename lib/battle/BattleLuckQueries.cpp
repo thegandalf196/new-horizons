@@ -30,7 +30,7 @@ LuckRollRules battleLuckRules(const IBattleInfo & battle)
 }
 
 int CBattleInfoCallback::battleGetAttackLuck(const battle::Unit * attacker, const battle::Unit * target,
-	bool shooting, bool includeChanceOnlySerendipity) const
+	bool shooting, bool includeChanceOnlySerendipity, const LuckStrikesSpent & spent) const
 {
 	if(!attacker || !getBattle())
 		return 0;
@@ -61,17 +61,17 @@ int CBattleInfoCallback::battleGetAttackLuck(const battle::Unit * attacker, cons
 	const bool focused = shooting && target && battleIsFocusFireRecipient(attacker, side)
 		&& battleIsFocusFireTargetActive(side) && mark && mark->targetUnitId == target->unitId();
 	const auto & fortune = getBattle()->getSylvanLuckState(side);
-	int luck = fortune.chanceLuck(baseLuck, attacker->unitId(), focused)
+	int luck = fortune.chanceLuck(baseLuck, attacker->unitId(), focused, spent)
 		+ newHorizonsForestAmbush::shotLuck(*this, attacker, shooting);
 	const auto controllerSide = playerToSide(battleGetActionController(attacker));
 	if((controllerSide == BattleSide::ATTACKER || controllerSide == BattleSide::DEFENDER)
-		&& getBattle()->getLuckSerendipityState(controllerSide).availableAt(battleGetRound())
+		&& getBattle()->getLuckSerendipityState(controllerSide).availableAt(battleGetRound()) && !spent.sidePhysicalStruck
 		&& !battleTacticDist() && attacker->alive()
 		&& newHorizonsCombatSkills::isPhysicalCreatureLuckAttack(attacker,
 			newHorizonsCombatSkills::isPhysicalAttackDamage(attacker, shooting)))
 		luck += 2;
 	if(!includeChanceOnlySerendipity && fortune.serendipity
-		&& !fortune.positiveLuckUnits.contains(attacker->unitId()))
+		&& !fortune.positiveLuckUnits.contains(attacker->unitId()) && !spent.unitLucky)
 		--luck;
 	return cap(std::clamp(luck, minimum, maximum));
 }

@@ -45,11 +45,14 @@ bool engagementGateHolds(const CBattleInfoCallback & battle, const Blow & blow, 
 	}
 }
 
-/// The once-a-battle outcomes each side may still spend during one walk.
+/// The once-a-battle outcomes each side may still spend during one walk, and what its
+/// strikes so far used up of the round's Luck: Serendipity goes with the side that controls
+/// the striker, Gambler and a carried gift with the side that owns it.
 struct EngagementFortune
 {
 	std::array<bool, 2> perfectFortune{true, true};
 	std::array<bool, 2> negativeLuckIgnored{false, false};
+	std::array<LuckStrikesSpent, 2> strikes{};
 };
 
 std::optional<size_t> engagementSideIndex(BattleSide side)
@@ -70,8 +73,20 @@ void engagementChances(const CBattleInfoCallback & battle, const Blow & blow, co
 		&& battle.battleCanUsePerfectFortune(&actor, &victim, blow.ranged);
 	if(certainLuck)
 		fortune.perfectFortune[*controller] = false;
+	const auto ownerSide = battle.playerToSide(battle.battleGetOwner(&actor));
+	const auto owner = engagementSideIndex(ownerSide);
+	const bool physical = newHorizonsCombatSkills::isPhysicalCreatureLuckAttack(&actor,
+		newHorizonsCombatSkills::isPhysicalAttackDamage(&actor, blow.ranged));
+	LuckStrikesSpent spentLuck;
+	if(owner)
+	{
+		spentLuck.sideStruck = fortune.strikes[*owner].sideStruck;
+		spentLuck.unitLucky = fortune.strikes[*owner].unitLucky;
+	}
+	if(controller)
+		spentLuck.sidePhysicalStruck = fortune.strikes[*controller].sidePhysicalStruck;
 	// Only a chance walk needs the Luck value; the middle walk strikes what is certain.
-	const int luck = favoured ? battle.battleGetAttackLuck(&actor, &victim, blow.ranged) : 0;
+	const int luck = favoured ? battle.battleGetAttackLuck(&actor, &victim, blow.ranged, true, spentLuck) : 0;
 	const int deathBlowChance = actor.valOfBonuses(BonusType::DOUBLE_DAMAGE_CHANCE);
 	const auto * hero = battle.battleGetFightingHero(actor.unitSide());
 	const int doubleChance = hero ? hero->valOfBonuses(BonusType::BONUS_DAMAGE_CHANCE, BonusSubtypeID(actor.creatureId())) : 0;
@@ -79,13 +94,16 @@ void engagementChances(const CBattleInfoCallback & battle, const Blow & blow, co
 	info.luckyStrike = certainLuck || (best && luck > 0);
 	info.deathBlow = deathBlowChance >= 100 || (best && deathBlowChance > 0);
 	info.doubleDamage = doubleChance >= 100 || (best && doubleChance > 0);
+	if(owner)
+	{
+		fortune.strikes[*owner].sideStruck = true;
+		fortune.strikes[*owner].unitLucky = fortune.strikes[*owner].unitLucky || info.luckyStrike;
+	}
+	if(controller)
+		fortune.strikes[*controller].sidePhysicalStruck = fortune.strikes[*controller].sidePhysicalStruck || physical;
 	if(certainLuck || !favoured || *favoured || luck >= 0)
 		return;
 	// Nature's Providence or Second Chance ignores this side's next unlucky strike.
-	const auto ownerSide = battle.playerToSide(battle.battleGetOwner(&actor));
-	const auto owner = engagementSideIndex(ownerSide);
-	const bool physical = newHorizonsCombatSkills::isPhysicalCreatureLuckAttack(&actor,
-		newHorizonsCombatSkills::isPhysicalAttackDamage(&actor, blow.ranged));
 	if(owner && !fortune.negativeLuckIgnored[*owner]
 		&& battle.getBattle()->getSylvanLuckState(ownerSide).canIgnoreNegativeLuck(physical))
 		fortune.negativeLuckIgnored[*owner] = true;
@@ -101,6 +119,7 @@ struct EngagementSpent
 	std::array<bool, 2> answersLost{false, false}; ///< No Quarter took the unit's retaliations
 	std::array<bool, 2> lastStand{false, false}; ///< each battle side's Armorer Last Stand
 	std::array<bool, 2> gaze{false, false}; ///< a Paralyzing Gaze token waits on the unit
+	std::array<bool, 2> defiant{false, false}; ///< each battle side's Armorer Defiant, used this walk
 	int64_t previousDamage = 0;
 	int64_t shotKills = 0; ///< creatures the attacker's own blows killed, spells after them aside
 	std::optional<bool> barrage; ///< whether a Relentless Barrage goes on, once its first blow is met
@@ -224,12 +243,23 @@ bool engagementBarrageGoesOn(const Blow & blow, const CUnitState & actor, const 
 {
 	const auto & shooter = attackersBlow ? actor : victim;
 	const auto & target = attackersBlow ? victim : actor;
-	const bool able = shooter.alive() && target.alive() && shooter.canMove() && shooter.canShoot();
+	const bool able = shooter.alive() && target.alive() && shooter.canMove() && shooter.canShoot() && !spent.ended;
 	if(!spent.barrage)
 		spent.barrage = spent.shotKills > 0 && able;
 	if(*spent.barrage && attackersBlow && !able)
 		spent.barrage = false;
 	return *spent.barrage;
+}
+
+/// Armorer Defiant lets `unit` answer despite No Quarter or a Paralyzing Gaze token, once a
+/// round for its side: true when it does so now.
+bool engagementDefiant(const CBattleInfoCallback & battle, const Unit & unit, bool usable, EngagementSpent & spent)
+{
+	const auto side = engagementSideIndex(battle.playerToSide(battle.battleGetActionController(&unit)));
+	if(!usable || !side || spent.defiant[*side])
+		return false;
+	spent.defiant[*side] = true;
+	return true;
 }
 
 /// Whether the server makes `blow` now: its gate, and what the blows before it left.
@@ -253,41 +283,52 @@ bool engagementAdmits(const CBattleInfoCallback & battle, const Blow & blow, Wal
 	auto & gaze = spent.gaze[attackersBlow ? 0 : 1];
 	const bool answer = blow.role == BlowRole::RETALIATION || blow.role == BlowRole::FIRST_STRIKE
 		|| blow.role == BlowRole::RANGED_RETALIATION;
-	if(answer && gaze && actor.ableToRetaliate())
-	{
-		gaze = false;
-		actor.counterAttacks.use();
-		return false;
-	}
-	return true;
+	if(!answer || !gaze || !actor.ableToRetaliate())
+		return true;
+	static const CSelector token([](const Bonus * bonus) { return bonus && newHorizonsParalyzingGaze::isMarker(*bonus); });
+	const bool defiant = engagementDefiant(battle, actor, battle.battleCanUseGazeDefiant(&victim, &actor, blow.ranged), spent);
+	gaze = false;
+	actorUnit.remove(token);
+	if(defiant)
+		return true;
+	actorUnit.state().counterAttacks.use();
+	return false;
 }
 
 /// Plays the after-hit rolls of a blow that landed; those `spent.landing` marks land.
 /// What a landed spell's own damage takes counts for the side whose blow it followed.
-void engagementAfterHit(const CBattleInfoCallback & battle, const Blow & blow, const BattleAttackInfo & info,
+void engagementAfterHit(const CBattleInfoCallback & battle, const Engagement & engagement, const Blow & blow, const BattleAttackInfo & info,
 	WalkedUnit & actorUnit, WalkedUnit & victimUnit, bool frozenBeforeHit, bool attackersBlow, EngagementSpent & spent,
 	Outcome & outcome)
 {
-	if(!spent.landing)
+	if(!spent.landing && engagement.afterHit[attackersBlow ? 0 : 1].empty())
 		return;
-	const auto rolls = afterHit::rolls(battle, blow, info, actorUnit.state(), victimUnit.state(), frozenBeforeHit);
+	const auto rolls = afterHit::rolls(battle, engagement, blow, info, actorUnit.state(), victimUnit.state(), frozenBeforeHit);
 	const auto countBefore = victimUnit.state().getCount();
 	const auto healthBefore = victimUnit.state().getAvailableHealth();
 	for(const auto & roll : rolls)
 	{
-		const bool lands = outcome.rolls < 32 && (*spent.landing >> outcome.rolls & 1) != 0;
-		++outcome.rolls;
-		if(!lands)
-			continue;
+		// attackCasting stops once the victim is dead; a whole chance lands in every walk.
+		if(!victimUnit.state().alive())
+			break;
+		if(!roll.certain)
+		{
+			if(!spent.landing)
+				continue;
+			const bool lands = outcome.rolls < 32 && (*spent.landing >> outcome.rolls & 1) != 0;
+			++outcome.rolls;
+			if(!lands)
+				continue;
+			outcome.landed.push_back(afterHit::name(roll));
+		}
 		afterHit::land(battle, roll, actorUnit.state(), victimUnit);
-		outcome.landed.push_back(afterHit::name(roll));
 	}
 	(attackersBlow ? outcome.dealt : outcome.taken) += healthBefore - victimUnit.state().getAvailableHealth();
 	(attackersBlow ? outcome.killed : outcome.lost) += countBefore - victimUnit.state().getCount();
 }
 
 /// Strikes one admitted blow on the walked units and returns what it did.
-BlowOutcome engagementStrike(const CBattleInfoCallback & battle, const Blow & blow, WalkedUnit & actorUnit,
+BlowOutcome engagementStrike(const CBattleInfoCallback & battle, const Engagement & engagement, const Blow & blow, WalkedUnit & actorUnit,
 	WalkedUnit & victimUnit, Roll roll, bool chances, bool attackersBlow, EngagementSpent & spent, Outcome & outcome)
 {
 	auto & actor = actorUnit.state();
@@ -318,21 +359,23 @@ BlowOutcome engagementStrike(const CBattleInfoCallback & battle, const Blow & bl
 	spent.provokerFrozen = consumed.frozen;
 	// No Quarter takes the remaining retaliations of a stack it leaves badly hurt.
 	if(victim.alive() && battle.battleCanTriggerNoQuarter(info)
-		&& newHorizonsOffense::belowNoQuarterThreshold(victim.getAvailableHealth(), battle::getMaximumHealth(victim)))
+		&& newHorizonsOffense::belowNoQuarterThreshold(victim.getAvailableHealth(), battle::getMaximumHealth(victim))
+		&& !engagementDefiant(battle, victim, battle.battleCanUseDefiant(info, newHorizonsArmorer::DefiantDenialCause::NO_QUARTER), spent))
 		spent.answersLost[attackersBlow ? 1 : 0] = true;
 	if(consumed.bastion)
 		victim.armorerBastionRound = battle.battleGetRound();
 	if(stand)
 		victim.armorerLastStandDefending = true;
-	if(result.damage > 0 && newHorizonsParalyzingGaze::qualifiesAttack(battle, &actor, &victim, blow.ranged, info.physicalDamage, false))
-		spent.gaze[attackersBlow ? 1 : 0] = true;
+	if(result.damage > 0 && newHorizonsParalyzingGaze::qualifiesAttack(battle, &actor, &victim, blow.ranged, info.physicalDamage, false)
+		&& !std::exchange(spent.gaze[attackersBlow ? 1 : 0], true))
+		victimUnit.add(newHorizonsParalyzingGaze::marker());
 	// Counterfire is a reaction shot, not a retaliation: it spends a shot but no retaliation.
 	actor.afterAttack(blow.ranged, blow.role != BlowRole::PRIMARY && blow.role != BlowRole::COUNTERFIRE,
 		newHorizonsCombatSkills::isPhysicalAttackDamage(&actor, blow.ranged));
 	engagementEndEffects(blow, actorUnit, victimUnit, consumed.shatter, result.damage > 0);
-	engagementAfterHit(battle, blow, info, actorUnit, victimUnit, consumed.frozen, attackersBlow, spent, outcome);
+	engagementAfterHit(battle, engagement, blow, info, actorUnit, victimUnit, consumed.frozen, attackersBlow, spent, outcome);
 	// Last Stand on the attacker, after an answer, ends its activation: no blow follows.
-	spent.ended = stand && !attackersBlow;
+	spent.ended = spent.ended || (stand && !attackersBlow);
 	return result;
 }
 }
@@ -351,14 +394,15 @@ Outcome walk(const CBattleInfoCallback & battle, const Engagement & engagement, 
 		const bool attackersBlow = blow.actor == engagement.attacker;
 		auto & actorUnit = attackersBlow ? walkedAttacker : walkedDefender;
 		auto & victimUnit = attackersBlow ? walkedDefender : walkedAttacker;
+		// Last Stand on the attacker ends its own blows; an answer already provoked still comes.
+		if(spent.ended && attackersBlow)
+			continue;
 		if(!engagementAdmits(battle, blow, actorUnit, victimUnit, attackersBlow, spent, outcome.killed))
 			continue;
-		auto result = engagementStrike(battle, blow, actorUnit, victimUnit, roll, chances, attackersBlow, spent, outcome);
+		auto result = engagementStrike(battle, engagement, blow, actorUnit, victimUnit, roll, chances, attackersBlow, spent, outcome);
 		(attackersBlow ? outcome.dealt : outcome.taken) += result.damage;
 		(attackersBlow ? outcome.killed : outcome.lost) += result.kills;
 		outcome.blows.push_back(std::move(result));
-		if(spent.ended)
-			break;
 	}
 	return outcome;
 }
@@ -373,26 +417,35 @@ Forecast forecast(const CBattleInfoCallback & battle, const Engagement & engagem
 	EngagementEnvelope taken{high.taken, low.taken, high.lost, low.lost};
 	// Every way the after-hit chances can land. A landed effect can cancel a blow or keep
 	// one alive, so each combination is walked, and one that meets more rolls adds them.
-	int count = std::min(afterHit::MAX_ROLLS, std::max(low.rolls, high.rolls));
+	int most = std::max(low.rolls, high.rolls);
+	int count = std::min(afterHit::MAX_ROLLS, most);
 	for(uint32_t landing = 1; landing < (1u << count); ++landing)
 		for(const auto roll : {Roll::LOW, Roll::HIGH})
 		{
 			const auto walked = walk(battle, engagement, attacker, defender, roll, true, landing);
 			dealt.widen(walked.dealt, walked.killed, walked.landed);
 			taken.widen(walked.taken, walked.lost, walked.landed);
-			count = std::min(afterHit::MAX_ROLLS, std::max(count, walked.rolls));
+			most = std::max(most, walked.rolls);
+			count = std::min(afterHit::MAX_ROLLS, most);
 		}
 	result.dealt = dealt.estimation();
 	result.taken = taken.estimation();
 	result.dealtEffect = dealt.effect();
 	result.takenEffect = taken.effect();
-	// A top that the same walk without favourable chances does not reach needs one of them.
+	result.spanned = most <= afterHit::MAX_ROLLS;
+	// A top that the same walk without favourable chances does not reach needs one of the
+	// side's own chances; one reached only by the other side's bad Luck names none.
 	const auto needs = [&engagement](const Outcome & walked, bool attackersBlows)
 	{
 		bool lucky = false;
+		bool doubled = false;
 		for(const auto & made : walked.blows)
-			lucky = lucky || (made.lucky && (made.blow.actor == engagement.attacker) == attackersBlows);
-		return lucky ? Chance::LUCK : Chance::DOUBLE_DAMAGE;
+			if((made.blow.actor == engagement.attacker) == attackersBlows)
+			{
+				lucky = lucky || made.lucky;
+				doubled = doubled || made.doubled;
+			}
+		return lucky ? Chance::LUCK : doubled ? Chance::DOUBLE_DAMAGE : Chance::NONE;
 	};
 	if(high.dealt > walk(battle, engagement, attacker, defender, Roll::HIGH, false).dealt)
 		result.dealtTop = needs(high, true);
@@ -406,7 +459,8 @@ Forecast estimateMelee(const CBattleInfoCallback & battle, const BattleAttackInf
 	const auto engagement = meleeEngagement(battle, *firstBlow.attacker, *firstBlow.defender,
 		{firstBlow.attackerPos, firstBlow.chargeDistance, firstBlow.voluntaryFlightDistance});
 	if(engagement.supported())
-		return forecast(battle, engagement, *firstBlow.attacker, *firstBlow.defender);
+		if(auto shown = forecast(battle, engagement, *firstBlow.attacker, *firstBlow.defender); shown.spanned)
+			return shown;
 	// The previous path, with the travel the description reads from the same leg, so that
 	// the answer still knows how far the attacker came (Evasive Flight).
 	auto hit = firstBlow;
@@ -423,7 +477,8 @@ Forecast estimateVolley(const CBattleInfoCallback & battle, const Unit & shooter
 {
 	const auto engagement = rangedEngagement(battle, shooter, target);
 	if(engagement.supported())
-		return forecast(battle, engagement, shooter, target);
+		if(auto shown = forecast(battle, engagement, shooter, target); shown.spanned)
+			return shown;
 	Forecast shown;
 	auto & result = shown.dealt;
 	result = battle.battleEstimateDamage(BattleAttackInfo(&shooter, &target, 0, true));
