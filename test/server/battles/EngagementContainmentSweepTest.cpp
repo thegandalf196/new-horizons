@@ -8,6 +8,7 @@
 #include "../../../lib/IGameSettings.h"
 #include "../../../lib/battle/ArcaneInspiration.h"
 #include "../../../lib/battle/BattleInfo.h"
+#include "../../../lib/battle/CObstacleInstance.h"
 #include "../../../lib/battle/CPlayerBattleCallback.h"
 #include "../../../lib/battle/HeroCommand.h"
 #include "../../../lib/battle/NewHorizonsArmorer.h"
@@ -49,6 +50,7 @@ struct ContainmentCase
 	int attackers = 10;
 	int defenders = 300;
 	bool ranged = false;
+	bool skirmish = false;
 	BattleHex attackerHex = BattleHex::INVALID;
 	BattleHex defenderHex = BattleHex::INVALID;
 	BattleHex moveFrom = BattleHex::INVALID;
@@ -121,7 +123,9 @@ class EngagementContainmentSweepTest : public engagementTest::EngagementForecast
 protected:
 	ContainmentTally tally;
 	bool enableCleave = false;
+	bool enableHeroCommands = false;
 	bool useHistoricalOrders = false;
+	static constexpr int32_t sweepObstacleId = 7001;
 	std::string attackerHeroId;
 	int attackerHeroLevel = 1;
 
@@ -132,6 +136,11 @@ protected:
 		{
 			const JsonNode file(JsonPath::builtin("config/newHorizonsCombatV3"));
 			historicalOrderTest::install(*loaded, file["combat"]["heroCommands"]);
+		}
+		else if(enableHeroCommands)
+		{
+			const JsonNode file(JsonPath::builtin("config/newHorizonsCombat"));
+			loaded->overrideGameSetting(EGameSettings::COMBAT_HERO_COMMANDS, file["combat"]["heroCommands"]);
 		}
 		if(enableCleave)
 		{
@@ -183,11 +192,48 @@ protected:
 		std::vector<CStack *> bystanders;
 	};
 
+	void placeObstacle(SpellID spell, const std::string & trigger, BattleHex hex, int minimalDamage = 60)
+	{
+		SpellCreatedObstacle obstacle;
+		obstacle.uniqueID = sweepObstacleId;
+		obstacle.ID = spell;
+		obstacle.trigger = trigger.empty() ? SpellID(SpellID::NONE) : SpellID(SpellID::decode(trigger));
+		obstacle.pos = hex;
+		obstacle.casterSide = BattleSide::DEFENDER;
+		obstacle.turnsRemaining = 3;
+		obstacle.spellLevel = 1;
+		obstacle.casterSpellPower = 1;
+		obstacle.casterPowerDivisor = 1;
+		obstacle.minimalDamage = minimalDamage;
+		obstacle.damageSnapshot = true;
+		obstacle.passable = true;
+		obstacle.trap = false;
+		obstacle.hidden = false;
+		obstacle.removeOnTrigger = false;
+		obstacle.customSize.insert(hex);
+		BattleObstaclesChanged packet;
+		packet.battleID = BattleID(0);
+		packet.change = ObstacleChanges(sweepObstacleId, BattleChanges::EOperation::ADD);
+		obstacle.toInfo(packet.change);
+		gameHandler->sendAndApply(packet);
+	}
+
+	void clearObstacle()
+	{
+		if(!battle()->battleGetObstacleByID(sweepObstacleId))
+			return;
+		BattleObstaclesChanged packet;
+		packet.battleID = BattleID(0);
+		packet.change = ObstacleChanges(sweepObstacleId, BattleChanges::EOperation::REMOVE);
+		gameHandler->sendAndApply(packet);
+	}
+
 	PlacedStacks placeCase(const ContainmentCase & spec)
 	{
 		PlacedStacks placed;
-		const BattleHex aHex = spec.attackerHex.isValid() ? spec.attackerHex : BattleHex(spec.ranged ? 2 : 5, 5);
-		const BattleHex dHex = spec.defenderHex.isValid() ? spec.defenderHex : BattleHex(spec.ranged ? 12 : 6, 5);
+		const bool afar = spec.ranged || spec.skirmish;
+		const BattleHex aHex = spec.attackerHex.isValid() ? spec.attackerHex : BattleHex(afar ? 2 : 5, 5);
+		const BattleHex dHex = spec.defenderHex.isValid() ? spec.defenderHex : BattleHex(afar ? 12 : 6, 5);
 		placed.attacker = addStack(BattleSide::ATTACKER, creatureByName(spec.attacker), aHex, spec.attackers);
 		placed.defender = addStack(BattleSide::DEFENDER, creatureByName(spec.defender), dHex, spec.defenders);
 		if(!placed.attacker || !placed.defender)
@@ -232,6 +278,19 @@ protected:
 		bool & reachable)
 	{
 		reachable = true;
+		if(spec.skirmish)
+		{
+			if(!spec.moveFrom.isValid() || !battle()->battleCanSkirmisherAttackFromHex(attacker, defender->getPosition(), spec.moveFrom))
+			{
+				reachable = false;
+				return {};
+			}
+			const int distance = static_cast<int>(battle()->battleGetDistances(attacker, attacker->getPosition())[spec.moveFrom.toInt()]);
+			battle::engagement::Leg leg;
+			leg.from = spec.moveFrom;
+			leg.distance = distance;
+			return battle::engagement::skirmishEngagement(*battle(), *attacker, *defender, leg);
+		}
 		if(spec.ranged)
 			return battle::engagement::rangedEngagement(*battle(), *attacker, *defender);
 		if(spec.moveFrom.isValid())
@@ -342,7 +401,15 @@ protected:
 					snapshotNow();
 			};
 			bool ok = false;
-			if(spec.ranged)
+			if(spec.skirmish)
+			{
+				battle()->activeStack = placed.attacker->unitId();
+				auto action = BattleAction::makeMeleeAttack(placed.attacker, placed.defender->getPosition(), spec.moveFrom, false);
+				action.archerySkirmisherAttack = true;
+				ok = gameHandler->battles->makePlayerBattleAction(BattleID(0),
+					battle()->sideToPlayer(placed.attacker->unitSide()), action);
+			}
+			else if(spec.ranged)
 				ok = shoot(placed.attacker, placed.defender);
 			else if(spec.moveFrom.isValid())
 			{
@@ -918,8 +985,23 @@ TEST_F(EngagementContainmentSweepTest, StormHeraldAndRebirthShapes)
 		checkCase(s6j);
 	}
 
+	// Described non-Rebirth, uncoupled Storm Herald JUMP
+	{
+		ContainmentCase jumpOk;
+		jumpOk.label = "StormHerald described JUMP -> plain bystander";
+		jumpOk.attacker = "core:stormElemental";
+		jumpOk.defender = "core:swordsman";
+		jumpOk.attackers = 20;
+		jumpOk.defenders = 30;
+		jumpOk.ranged = true;
+		jumpOk.bystanders.push_back({BattleSide::DEFENDER, "core:swordsman", BattleHex(12, 4), 30, {}});
+		jumpOk.seeds = 60;
+		checkCase(jumpOk);
+	}
+
 	const double elapsed = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
 	std::cerr << tally.summary(elapsed);
+	EXPECT_EQ(tally.described, 1);
 	EXPECT_EQ(tally.refused["Storm Herald in a coupled engagement"], 2);
 	EXPECT_EQ(tally.notShown[battle::engagement::RISES_AGAIN], 1);
 	EXPECT_EQ(tally.failedCases, 0);
@@ -952,8 +1034,22 @@ TEST_F(EngagementContainmentSweepTest, CleaveRebirthShape)
 		checkCase(s6c);
 	}
 
+	// Described non-Rebirth Cleave
+	{
+		ContainmentCase cleaveOk;
+		cleaveOk.label = "Cleave described -> plain bystander";
+		cleaveOk.attacker = "core:crusader";
+		cleaveOk.defender = "core:pikeman";
+		cleaveOk.attackers = 10;
+		cleaveOk.defenders = 1;
+		cleaveOk.bystanders.push_back({BattleSide::DEFENDER, "core:swordsman", BattleHex(5, 4), 10, {}});
+		cleaveOk.seeds = 60;
+		checkCase(cleaveOk);
+	}
+
 	const double elapsed = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
 	std::cerr << tally.summary(elapsed);
+	EXPECT_EQ(tally.described, 1);
 	EXPECT_EQ(tally.notShown[battle::engagement::RISES_AGAIN], 1);
 	EXPECT_EQ(tally.failedCases, 0);
 }
@@ -1138,5 +1234,232 @@ TEST_F(EngagementContainmentSweepTest, TrainedHeroesCreatureSweep)
 	const double elapsed = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
 	std::cerr << tally.summary(elapsed);
 	EXPECT_GT(tally.described, 300);
+	EXPECT_EQ(tally.failedCases, 0);
+}
+
+TEST_F(EngagementContainmentSweepTest, ExtendedDescribedShapes)
+{
+	const auto t0 = std::chrono::steady_clock::now();
+	enableHeroCommands = true;
+	startGame();
+	ASSERT_NO_FATAL_FAILURE(train(attackerSideHero, "archery", {"skirmisher"}));
+	ASSERT_NO_FATAL_FAILURE(train(defenderSideHero, "battlecraft", {"overwatch"}));
+	ASSERT_NO_FATAL_FAILURE(learn(defenderSideHero, newHorizonsArmorer::SKILL_ID,
+		{newHorizonsCombatSkills::PAVISE_PERK_ID, "new-horizons:armorer.defiant", newHorizonsArmorer::LAST_STAND_PERK_ID}));
+	startBattle();
+	beginCombat();
+
+	// 1. Path obstacle killing a Rebirth unit (Phoenix landing on Land Mine) -> RISES_AGAIN (not shown)
+	{
+		placeObstacle(SpellID::LAND_MINE, "core:landMineTrigger", BattleHex(9, 5), 60);
+		ContainmentCase phoenixMine;
+		phoenixMine.label = "Path LandMine kills Phoenix on landing -> RISES_AGAIN";
+		phoenixMine.attacker = "core:phoenix";
+		phoenixMine.defender = "core:swordsman";
+		phoenixMine.attackers = 1;
+		phoenixMine.defenders = 20;
+		phoenixMine.attackerHex = BattleHex(5, 5);
+		phoenixMine.defenderHex = BattleHex(10, 5);
+		phoenixMine.moveFrom = BattleHex(9, 5);
+		phoenixMine.seeds = 20;
+		phoenixMine.prepare = [this](CStack * a, CStack *, const std::vector<CStack *> &)
+		{
+			woundStack(a, a->getAvailableHealth() - 5);
+		};
+		checkCase(phoenixMine);
+		clearObstacle();
+	}
+
+	// 2. Surviving unit moving through Fire Wall (described, seeded containment)
+	{
+		placeObstacle(SpellID::FIRE_WALL, "core:fireWallTrigger", BattleHex(6, 5), 60);
+		ContainmentCase fireWallSurvive;
+		fireWallSurvive.label = "Path FireWall surviving Swordsmen";
+		fireWallSurvive.attacker = "core:swordsman";
+		fireWallSurvive.defender = "core:swordsman";
+		fireWallSurvive.attackers = 10;
+		fireWallSurvive.defenders = 20;
+		fireWallSurvive.attackerHex = BattleHex(5, 5);
+		fireWallSurvive.defenderHex = BattleHex(10, 5);
+		fireWallSurvive.moveFrom = BattleHex(9, 5);
+		fireWallSurvive.seeds = 60;
+		checkCase(fireWallSurvive);
+		clearObstacle();
+	}
+
+	// 3. Overwatch shooter firing along the approach path (described, seeded containment)
+	{
+		ContainmentCase ow;
+		ow.label = "Path Overwatch shooter on approach";
+		ow.attacker = "core:swordsman";
+		ow.defender = "core:swordsman";
+		ow.attackers = 10;
+		ow.defenders = 20;
+		ow.attackerHex = BattleHex(5, 5);
+		ow.defenderHex = BattleHex(10, 5);
+		ow.moveFrom = BattleHex(9, 5);
+		ow.bystanders.push_back({BattleSide::DEFENDER, "core:archer", BattleHex(14, 2), 20, [this](CStack * shooter)
+		{
+			spend(shooter, [this](battle::CUnitState & state)
+			{
+				state.battlecraftOverwatchReadyRound = battle()->getRound();
+				state.battlecraftOverwatchUsedRound = -1;
+				state.shots.reset();
+			});
+		}});
+		ow.seeds = 60;
+		checkCase(ow);
+	}
+
+	// 4. Skirmisher move-and-shoot (plain target + Counterfire target from leg.from)
+	{
+		ContainmentCase skPlain;
+		skPlain.label = "Skirmisher move-and-shoot plain";
+		skPlain.attacker = "core:marksman";
+		skPlain.defender = "core:swordsman";
+		skPlain.attackers = 15;
+		skPlain.defenders = 20;
+		skPlain.skirmish = true;
+		skPlain.moveFrom = BattleHex(4, 5);
+		skPlain.seeds = 60;
+		checkCase(skPlain);
+
+		const int archery = SecondarySkill::decode(std::string(newHorizonsArchery::SKILL));
+		ASSERT_GE(archery, 0);
+		defenderSideHero->setSecSkillLevel(SecondarySkill(archery), MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
+		defenderSideHero->applyPerkSelection({std::string(newHorizonsArchery::SKILL), std::string(newHorizonsArchery::COUNTERFIRE)});
+
+		ContainmentCase skCf;
+		skCf.label = "Skirmisher move-and-shoot vs Counterfire";
+		skCf.attacker = "core:marksman";
+		skCf.defender = "core:marksman";
+		skCf.attackers = 15;
+		skCf.defenders = 15;
+		skCf.skirmish = true;
+		skCf.moveFrom = BattleHex(4, 5);
+		skCf.seeds = 60;
+		checkCase(skCf);
+
+		defenderSideHero->setSecSkillLevel(SecondarySkill(archery), 0, ChangeValueMode::ABSOLUTE);
+	}
+
+	// 5. Armorer Last Stand (lethal clamp to 1 HP + mid-engagement Defend stance)
+	{
+		ContainmentCase ls;
+		ls.label = "Armorer LastStand 2-blow Crusader vs small Swordsmen";
+		ls.attacker = "core:crusader";
+		ls.defender = "core:swordsman";
+		ls.attackers = 10;
+		ls.defenders = 3;
+		ls.seeds = 60;
+		checkCase(ls);
+	}
+
+	// 6. Hero Order BRACE
+	{
+		ContainmentCase brace;
+		brace.label = "HeroOrder BRACE vs moving Swordsmen";
+		brace.attacker = "core:swordsman";
+		brace.defender = "core:swordsman";
+		brace.attackers = 10;
+		brace.defenders = 20;
+		brace.attackerHex = BattleHex(5, 5);
+		brace.defenderHex = BattleHex(10, 5);
+		brace.moveFrom = BattleHex(9, 5);
+		brace.seeds = 60;
+		brace.prepare = [this](CStack *, CStack *, const std::vector<CStack *> &)
+		{
+			HeroOrderState state;
+			state.command = HeroCommand::BRACE;
+			state.issuedRound = battle()->getRound();
+			battle()->setHeroOrderState(BattleSide::DEFENDER, state);
+		};
+		checkCase(brace);
+	}
+
+	// 7. First Strike (BlowRole::FIRST_STRIKE)
+	{
+		ContainmentCase fs;
+		fs.label = "FirstStrike defender strikes before attacker";
+		fs.attacker = "core:swordsman";
+		fs.defender = "core:swordsman";
+		fs.attackers = 10;
+		fs.defenders = 10;
+		fs.seeds = 60;
+		fs.prepare = [](CStack *, CStack * d, const std::vector<CStack *> &)
+		{
+			grant(d, BonusType::FIRST_STRIKE, 1);
+		};
+		checkCase(fs);
+	}
+
+	// 8. Rain of Arrows (ShareKind::RAIN)
+	{
+		const int archery = SecondarySkill::decode(std::string(newHorizonsArchery::SKILL));
+		ASSERT_GE(archery, 0);
+		attackerSideHero->setSecSkillLevel(SecondarySkill(archery), 0, ChangeValueMode::ABSOLUTE);
+		const_cast<newHorizonsHeroes::PerkState &>(attackerSideHero->getPerkState()).replaceSelected({});
+		ASSERT_NO_FATAL_FAILURE(train(attackerSideHero, "archery", {"targetCaller", "highArc", "rainOfArrows"}));
+		ContainmentCase rain;
+		rain.label = "RainOfArrows marksman with adjacent enemy bystander";
+		rain.attacker = "core:marksman";
+		rain.defender = "core:swordsman";
+		rain.attackers = 20;
+		rain.defenders = 30;
+		rain.ranged = true;
+		rain.bystanders.push_back({BattleSide::DEFENDER, "core:swordsman", BattleHex(12, 4), 30, {}});
+		rain.seeds = 60;
+		checkCase(rain);
+	}
+
+	// 9. Positive and Negative Luck (Fortune::LUCKY / Fortune::UNLUCKY)
+	for(const auto f : {Fortune::LUCKY, Fortune::UNLUCKY})
+	{
+		fortune = f;
+		ContainmentCase lk;
+		lk.label = f == Fortune::LUCKY ? "Fortune LUCKY melee" : "Fortune UNLUCKY melee";
+		lk.attacker = "core:swordsman";
+		lk.defender = "core:swordsman";
+		lk.attackers = 10;
+		lk.defenders = 30;
+		lk.seeds = 60;
+		checkCase(lk);
+	}
+	fortune = Fortune::NONE;
+
+	const double elapsed = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
+	std::cerr << tally.summary(elapsed);
+	EXPECT_EQ(tally.notShown[battle::engagement::RISES_AGAIN], 1);
+	EXPECT_EQ(tally.described, 10);
+	EXPECT_EQ(tally.failedCases, 0);
+}
+
+TEST_F(EngagementContainmentSweepTest, RelentlessBarrageShape)
+{
+	const auto t0 = std::chrono::steady_clock::now();
+	ASSERT_NO_FATAL_FAILURE(startWithCustomHero("core:valeska", 1));
+	const int archery = SecondarySkill::decode(std::string(newHorizonsArchery::SKILL));
+	ASSERT_GE(archery, 0);
+	defenderSideHero->setSecSkillLevel(SecondarySkill(archery), MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
+	defenderSideHero->applyPerkSelection({std::string(newHorizonsArchery::SKILL), std::string(newHorizonsArchery::COUNTERFIRE)});
+	startBattle();
+	beginCombat();
+
+	for(const auto * target : {"core:swordsman", "core:marksman"})
+	{
+		ContainmentCase rb;
+		rb.label = std::string("RelentlessBarrage archer vs ") + target;
+		rb.attacker = "core:archer";
+		rb.defender = target;
+		rb.attackers = 30;
+		rb.defenders = 20;
+		rb.ranged = true;
+		rb.seeds = 60;
+		checkCase(rb);
+	}
+
+	const double elapsed = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
+	std::cerr << tally.summary(elapsed);
+	EXPECT_EQ(tally.described, 2);
 	EXPECT_EQ(tally.failedCases, 0);
 }

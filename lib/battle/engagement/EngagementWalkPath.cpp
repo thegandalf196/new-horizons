@@ -40,6 +40,8 @@ bool engagementPath(const CBattleInfoCallback & battle, const Engagement & engag
 				auto & state = mover->state();
 				const auto count = state.getCount();
 				const auto damage = obstacleTriggers::strike(battle, state, *spell);
+				if(!state.alive() && walkRises(state))
+					spent.rose = true;
 				walkRecord(engagement, outcome, state.unitId(), false, damage, count - state.getCount());
 			}
 			stops = stops || (hazard.step == step && hazard.stops);
