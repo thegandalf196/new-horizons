@@ -238,7 +238,7 @@ TEST_F(EngagementArmedGuardTest, ChargeSpentByTheFirstBlowEndsItsRidersForTheSec
 	ASSERT_TRUE(spent);
 	EXPECT_TRUE(spent->containsConsumed(attacker->unitId())) << "the server spent the Charge";
 	EXPECT_EQ(newHorizonsPassiveDivineMandate::activeOrderRiders(*battle(), attacker).meleeDamagePercent, 0);
-	EXPECT_EQ(leftOut(), "a Charge spent by the first blow");
+	EXPECT_EQ(leftOut(), "") << "the walk spends Charge on its own Order copy and matches the server";
 }
 
 TEST_F(EngagementArmedGuardTest, RebirthRaisesADefenderTheFirstBlowWiped)

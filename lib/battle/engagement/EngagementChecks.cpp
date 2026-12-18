@@ -119,22 +119,41 @@ std::string reactions(const CBattleInfoCallback & battle, Engagement & engagemen
 			|| arcaneInspiration::captureReprisal(battle, BattleAttackInfo(actor, victim, 0, blow.ranged), 1000)))
 			engagement.coupled = true;
 	}
+	const auto sendsBack = [&battle](const Unit & striker, const Unit & struck, bool ranged)
+	{
+		return reactions::bulwarkReflection(battle, striker, struck, ranged) > 0
+			|| arcaneInspiration::captureReprisal(battle, BattleAttackInfo(&striker, &struck, 0, ranged), 1000).has_value()
+			|| (!ranged && walking::engagementFacts(battle, struck).reacts);
+	};
+	bool hasJump = false;
+	bool shareSendsBackWithLaterBlow = false;
 	for(const auto & share : engagement.shares)
 	{
 		if(share.kind == ShareKind::AREA)
 			add(share.victim);
+		if(share.kind == ShareKind::JUMP)
+			hasJump = true;
 		// makeAttack lets every stack a physical shot strikes answer with Counterfire; the walk
 		// answers only for the target.
 		const auto & blow = engagement.blows[share.ofBlow];
-		const auto * shooter = blow.ranged ? battle.battleGetUnitByID(blow.actor) : nullptr;
+		const auto * blowActor = battle.battleGetUnitByID(blow.actor);
+		const auto * shooter = blow.ranged ? blowActor : nullptr;
 		const auto * further = share.kind == ShareKind::AREA && share.victim != blow.victim
 			? battle.battleGetUnitByID(share.victim) : nullptr;
 		if(shooter && further && !shooter->hasBonusOfType(BonusType::SPELL_LIKE_ATTACK)
 			&& newHorizonsArchery::canUseCounterfire(battle.battleGetOwnerHero(further), further)
 			&& battle.battleCanShoot(further, shooter->getPosition()))
 			return "Counterfire from a further target";
+		if(blowActor && further && sendsBack(*blowActor, *further, blow.ranged))
+		{
+			engagement.coupled = true;
+			const bool laterBlow = std::any_of(engagement.blows.begin() + share.ofBlow + 1, engagement.blows.end(),
+				[actorId = blow.actor](const Blow & next) { return next.actor == actorId || next.victim == actorId; });
+			if(laterBlow)
+				shareSendsBackWithLaterBlow = true;
+		}
 		const auto * actor = share.kind == ShareKind::JUMP || share.kind == ShareKind::CLEAVE
-			? battle.battleGetUnitByID(engagement.blows[share.ofBlow].actor) : nullptr;
+			? blowActor : nullptr;
 		if(actor)
 			reached.insert(actor->unitSide() == BattleSide::ATTACKER ? BattleSide::DEFENDER : BattleSide::ATTACKER);
 	}
@@ -145,8 +164,13 @@ std::string reactions(const CBattleInfoCallback & battle, Engagement & engagemen
 		}))
 	{
 		add(unit->unitId());
-		if(attacker && reactions::bulwarkReflection(battle, *attacker, *unit, false) > 0)
+		if(attacker && (reactions::bulwarkReflection(battle, *attacker, *unit, false) > 0
+			|| arcaneInspiration::captureReprisal(battle, BattleAttackInfo(attacker, unit, 0, hasJump), 1000)))
+		{
 			engagement.coupled = true;
+			if(unit->unitId() != engagement.defender && engagement.blows.size() > 1)
+				shareSendsBackWithLaterBlow = true;
+		}
 	}
 	for(const auto id : struck)
 		if(const auto * unit = battle.battleGetUnitByID(id))
@@ -158,58 +182,11 @@ std::string reactions(const CBattleInfoCallback & battle, Engagement & engagemen
 				return facts.unfollowed;
 			engagement.coupled = engagement.coupled || facts.reacts;
 		}
+	if(shareSendsBackWithLaterBlow)
+		return "damage sent back by a further target";
+	if(engagement.coupled && hasJump)
+		return "Storm Herald in a coupled engagement";
 	return {};
-}
-
-namespace
-{
-/// The hero perks that read whether a unit benefits from an Order at all (newHorizonsCommand::beneficiary).
-bool checksBenefitRead(const CGHeroInstance * hero)
-{
-	static constexpr std::array<const char *, 4> perks{"new-horizons:command.crisisCommand",
-		"new-horizons:command.veteranCommander", "new-horizons:command.decisiveOrders",
-		"new-horizons:command.commandingPresence"};
-	return hero && std::ranges::any_of(perks, [hero](const char * perk) { return hero->hasActivePerk("new-horizons:command", perk); });
-}
-
-/// Whether the attacker's first blow spends its Charge (makeAttack's consumeHeroOrderUnit) and so
-/// changes what the Orders give it on the blows that meet it later.
-bool checksChargeSpent(const CBattleInfoCallback & battle, const Engagement & engagement)
-{
-	const auto * attacker = battle.battleGetUnitByID(engagement.attacker);
-	const auto first = std::ranges::find_if(engagement.blows, [&engagement](const Blow & blow)
-	{
-		return blow.actor == engagement.attacker && blow.role == BlowRole::PRIMARY && !blow.ranged;
-	});
-	if(!attacker || first == engagement.blows.end() || first->travel < 3 || attacker->isGhost() || attacker->isTurret()
-		|| attacker->hasBonusOfType(BonusType::SIEGE_WEAPON) || attacker->unitSlot() == SlotID::COMMANDER_SLOT_PLACEHOLDER
-		|| std::none_of(std::next(first), engagement.blows.end(), [&engagement](const Blow & blow)
-		{
-			return blow.actor == engagement.attacker || blow.victim == engagement.attacker;
-		}))
-		return false;
-	const auto side = battle.playerToSide(battle.battleGetOwner(attacker));
-	if(side != BattleSide::ATTACKER && side != BattleSide::DEFENDER)
-		return false;
-	const auto orders = battle.getBattle()->getHeroOrderStates(side);
-	auto spent = orders;
-	const auto charge = std::ranges::find(spent, HeroCommand::CHARGE, &HeroOrderState::command);
-	if(charge == spent.end() || charge->containsConsumed(attacker->unitId()))
-		return false;
-	auto & consumed = charge->consumedUnitIds;
-	consumed.insert(std::lower_bound(consumed.begin(), consumed.end(), attacker->unitId()), attacker->unitId());
-	if(newHorizonsPassiveDivineMandate::activeOrderRiders(battle, attacker, orders)
-		!= newHorizonsPassiveDivineMandate::activeOrderRiders(battle, attacker, spent))
-		return true;
-	const auto benefits = [&battle, side, attacker](const std::vector<HeroOrderState> & held)
-	{
-		return heroCommands::activeVanguardBonuses(attacker) || std::ranges::any_of(held, [&](const HeroOrderState & order)
-		{
-			return battle.battleOrderBenefitAppliesTo(order, side, attacker);
-		});
-	};
-	return benefits(orders) != benefits(spent) && checksBenefitRead(battle.battleGetOwnerHero(attacker));
-}
 }
 
 std::string orders(const CBattleInfoCallback & battle, const Engagement & engagement)
@@ -219,8 +196,6 @@ std::string orders(const CBattleInfoCallback & battle, const Engagement & engage
 		if(const auto * actor = battle.battleGetUnitByID(blow.actor);
 			actor && newHorizonsPassiveDivineMandate::activeOrderRiders(battle, actor).fury)
 			return "Divine Fury";
-	if(checksChargeSpent(battle, engagement))
-		return "a Charge spent by the first blow";
 	return {};
 }
 

@@ -3433,7 +3433,7 @@ void BattleActionProcessor::makeAttack(const CBattleInfoCallback & battle, const
 				const bool eligibleOrderUnit = !attacker->isGhost() && !attacker->isTurret()
 					&& !attacker->hasBonusOfType(BonusType::SIEGE_WEAPON)
 					&& attacker->unitSlot() != SlotID::COMMANDER_SLOT_PLACEHOLDER;
-				if(chargeOrder && eligibleOrderUnit && attack.distance >= 3)
+				if(chargeOrder && strikeAftermath::chargeConsumedByBlow(*attacker, attack.distance, attack.ranged, attack.counter))
 					mutableState->consumeHeroOrderUnit(side, attacker->unitId());
 				if(flankOrder && eligibleOrderUnit
 					&& flankOrder->primaryTargetUnitId == defender->unitId())

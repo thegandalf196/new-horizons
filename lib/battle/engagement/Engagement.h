@@ -209,6 +209,8 @@ struct Outcome
 	/// A unit that rises again (Rebirth) was dead in the walk before a blow it strikes or meets:
 	/// what follows is not what the server does, and the forecast is not shown.
 	bool rose = false;
+	/// Health-fraction rules tripped on the struck units after the first blow (firstOnly probes).
+	int healthFlips = 0;
 };
 
 /// The most kill thresholds of a first blow a forecast walks: where, within its range, the blow

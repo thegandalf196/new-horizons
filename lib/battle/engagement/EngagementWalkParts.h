@@ -79,6 +79,9 @@ struct EngagementSpent
 	bool firstMet = false; ///< the attacker's first blow has struck
 	bool firstOnly = false; ///< the walk ends once that blow is over
 	bool sentBack = false; ///< the blow after the first sent damage back at its striker
+	bool rose = false; ///< a hit destroyed a unit that rises again (Rebirth)
+	/// Optional hook to spend Charge on a per-walk Order copy right after the primary hit.
+	std::function<void(const Unit &, const Blow &)> onPrimaryHit;
 	/// Which after-hit rolls land, one bit each in the order they come; empty: none is rolled.
 	std::optional<uint32_t> landing;
 	EngagementStruck struck;

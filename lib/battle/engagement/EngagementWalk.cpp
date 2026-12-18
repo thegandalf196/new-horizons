@@ -277,16 +277,18 @@ BlowOutcome engagementStrike(const CBattleInfoCallback & battle, EngagementParty
 	const auto temporaryBefore = victim.getHealth().getTemporaryHitPoints();
 	const auto watch = walkWatchBefore(engagement, blow, actor, spent, outcome);
 	auto [result, consumed, stand] = engagementHit(battle, engagement, blow, info, victimUnit, roll, attackersBlow, spent);
-	walkWatchHit(battle, watch, blow, actor, victim, spent, outcome);
+	if(spent.onPrimaryHit)
+		spent.onPrimaryHit(actor, blow);
 	spent.struck = {info.luckyStrike, info.unluckyStrike, info.deathBlow, info.doubleDamage, info.sampledBaseDamage,
 		info.relentlessAssaultDamagePercent};
 	spent.previousDamage = result.damage;
 	if(attackersBlow)
 		spent.shotKills += result.kills;
 	spent.provokerFrozen = consumed.frozen;
-	// The packet's further hits, struck with the actor as it was for its own.
+	// The packet's further hits, struck with the actor as it was for its own (after Charge consumption).
 	if(index >= 0)
 		engagementShares(battle, party, blow, index, roll, spent, outcome);
+	walkWatchHit(battle, watch, blow, actor, victim, spent, outcome);
 	engagementAftermath(battle, party, blow, info, actorUnit, victimUnit, temporaryBefore, spent, outcome);
 	// An effect added or ended gives a unit a copy of its own: from here on, read each unit afresh.
 	const bool answering = engagementAnswering(engagement, victimUnit.state().unitId());
@@ -384,6 +386,133 @@ cache::UnitFacts engagementFacts(const CBattleInfoCallback & battle, const Unit 
 
 namespace battle::engagement
 {
+namespace
+{
+/// Per-walk view of Hero Orders so Charge consumption on the first primary melee hit is visible
+/// to that blow's area shares and to later blows without touching the live battle.
+class WalkOrderView final : public CBattleInfoCallback
+{
+	const CBattleInfoCallback & source;
+	std::array<std::shared_ptr<std::vector<HeroOrderState>>, 2> orders;
+
+	std::shared_ptr<std::vector<HeroOrderState>> & slot(BattleSide side)
+	{
+		return orders[side == BattleSide::DEFENDER ? 1 : 0];
+	}
+	const std::shared_ptr<std::vector<HeroOrderState>> & slot(BattleSide side) const
+	{
+		return orders[side == BattleSide::DEFENDER ? 1 : 0];
+	}
+
+public:
+	explicit WalkOrderView(const CBattleInfoCallback & source) : source(source)
+	{
+		for(const auto side : {BattleSide::ATTACKER, BattleSide::DEFENDER})
+		{
+			auto held = source.battleGetHeroOrderStates(side);
+			if(std::ranges::any_of(held, [](const HeroOrderState & order) { return order.command == HeroCommand::CHARGE; }))
+				slot(side) = std::make_shared<std::vector<HeroOrderState>>(std::move(held));
+		}
+	}
+
+	bool active() const { return orders[0] || orders[1]; }
+
+	void consumeCharge(const Unit & actor, const Blow & blow)
+	{
+		const auto side = source.playerToSide(source.battleGetOwner(&actor));
+		if(side != BattleSide::ATTACKER && side != BattleSide::DEFENDER)
+			return;
+		auto & held = slot(side);
+		if(!held)
+			return;
+		const bool counter = blow.role == BlowRole::RETALIATION || blow.role == BlowRole::FIRST_STRIKE
+			|| blow.role == BlowRole::RANGED_RETALIATION || blow.role == BlowRole::COUNTERFIRE
+			|| blow.role == BlowRole::OVERWATCH || blow.role == BlowRole::PREEMPTIVE;
+		if(!strikeAftermath::chargeConsumedByBlow(actor, blow.travel, blow.ranged, counter))
+			return;
+		auto copy = std::make_shared<std::vector<HeroOrderState>>(*held);
+		if(strikeAftermath::consumeCharge(actor, blow.travel, blow.ranged, counter, *copy))
+			held = std::move(copy);
+	}
+
+	const IBattleInfo * getBattle() const override { return source.getBattle(); }
+	std::optional<PlayerColor> getPlayerID() const override { return source.getPlayerID(); }
+	VisibleHeroPolicy battleGetVisibleHeroPolicy(BattleSide side) const override { return source.battleGetVisibleHeroPolicy(side); }
+	const nativeDamage::PreparedUnit * preparedUnitDamageFacts(const Unit & u, bool s) const override
+	{
+		return source.preparedUnitDamageFacts(u, s);
+	}
+	std::shared_ptr<const std::vector<HeroOrderState>> preparedHeroOrderStates(BattleSide side) const override
+	{
+		if((side == BattleSide::ATTACKER || side == BattleSide::DEFENDER) && slot(side))
+			return slot(side);
+		return source.preparedHeroOrderStates(side);
+	}
+	std::vector<HeroOrderState> battleGetHeroOrderStates(BattleSide side) const override
+	{
+		if((side == BattleSide::ATTACKER || side == BattleSide::DEFENDER) && slot(side))
+			return *slot(side);
+		return source.battleGetHeroOrderStates(side);
+	}
+	std::optional<HeroOrderState> battleGetHeroOrderState(BattleSide side, HeroCommand command) const override
+	{
+		if((side == BattleSide::ATTACKER || side == BattleSide::DEFENDER) && slot(side))
+		{
+			const auto found = std::ranges::find(*slot(side), command, &HeroOrderState::command);
+			return found == slot(side)->end() ? std::nullopt : std::optional(*found);
+		}
+		return source.battleGetHeroOrderState(side, command);
+	}
+	std::optional<HeroOrderState> battleGetHeroOrderState(BattleSide side) const override
+	{
+		if((side == BattleSide::ATTACKER || side == BattleSide::DEFENDER) && slot(side))
+			return slot(side)->empty() ? std::nullopt : std::optional(slot(side)->back());
+		return source.battleGetHeroOrderState(side);
+	}
+};
+
+/// Count active health-fraction rules currently tripped on `unit` (monotone non-decreasing in first-blow damage).
+int walkHealthFlips(const CBattleInfoCallback & battle, const Engagement & engagement,
+	const CUnitState & attacker, const CUnitState & defender)
+{
+	int flips = 0;
+	const auto aSide = battle.playerToSide(battle.battleGetOwner(&attacker));
+	const auto dSide = battle.playerToSide(battle.battleGetOwner(&defender));
+	const auto * aHero = aSide == BattleSide::ATTACKER || aSide == BattleSide::DEFENDER ? battle.battleGetFightingHero(aSide) : nullptr;
+	const auto halfOf = [](int64_t maximum) { return maximum / 2 + maximum % 2; };
+	const int64_t dHp = defender.getAvailableHealth();
+	const int64_t dMax = getMaximumHealth(defender);
+	if(dMax > 0)
+	{
+		if(aHero && aHero->hasActivePerk(newHorizonsOffense::SKILL, newHorizonsOffense::NO_QUARTER)
+			&& newHorizonsOffense::belowNoQuarterThreshold(dHp, dMax))
+			++flips;
+		if((aSide == BattleSide::ATTACKER || aSide == BattleSide::DEFENDER)
+			&& battle.getBattle()->getBloodrageLowHealthIncrement(aSide) > 0 && dHp < halfOf(dMax))
+			++flips;
+		if((dSide == BattleSide::ATTACKER || dSide == BattleSide::DEFENDER)
+			&& battle.getBattle()->getBloodragePainIncrement(dSide) > 0 && dHp < halfOf(dMax))
+			++flips;
+	}
+	if(aHero && aHero->hasActivePerk(newHorizonsHeroes::BuiltinCombatPerk::Executioner)
+		&& dHp * 100 < defender.getTotalHealth() * 40)
+		++flips;
+	if(defender.veteranCohesionEarned)
+		++flips;
+	if(engagement.coupled)
+	{
+		const int64_t aHp = attacker.getAvailableHealth();
+		const int64_t aMax = getMaximumHealth(attacker);
+		if(aMax > 0 && (aSide == BattleSide::ATTACKER || aSide == BattleSide::DEFENDER)
+			&& battle.getBattle()->getBloodragePainIncrement(aSide) > 0 && aHp < halfOf(aMax))
+			++flips;
+		if(attacker.veteranCohesionEarned)
+			++flips;
+	}
+	return flips;
+}
+}
+
 Outcome walk(const CBattleInfoCallback & battle, const Engagement & engagement, const Unit & attacker,
 	const Unit & defender, Roll roll, bool chances, std::optional<uint32_t> landing, const BlowObserver * observer,
 	std::optional<int64_t> firstStruck, bool firstOnly)
@@ -391,19 +520,24 @@ Outcome walk(const CBattleInfoCallback & battle, const Engagement & engagement, 
 	const AttackForecastScope forecastScope;
 	using namespace walking;
 
-	const auto attackerFacts = engagementFacts(battle, attacker);
-	const auto defenderFacts = engagementFacts(battle, defender);
+	WalkOrderView orderView(battle);
+	const CBattleInfoCallback & view = orderView.active() ? static_cast<const CBattleInfoCallback &>(orderView) : battle;
+
+	const auto attackerFacts = engagementFacts(view, attacker);
+	const auto defenderFacts = engagementFacts(view, defender);
 	Outcome outcome;
 	WalkedUnit walkedAttacker(attacker, attackerFacts.endable);
 	WalkedUnit walkedDefender(defender, defenderFacts.endable);
-	EngagementParty party(battle, engagement, walkedAttacker, walkedDefender);
+	EngagementParty party(view, engagement, walkedAttacker, walkedDefender);
 	EngagementSpent spent;
 	spent.landing = landing;
 	spent.observer = observer;
 	spent.firstStruck = firstStruck;
 	spent.firstOnly = firstOnly;
+	if(orderView.active())
+		spent.onPrimaryHit = [&orderView](const Unit & actor, const Blow & blow) { orderView.consumeCharge(actor, blow); };
 	// The attacker's action has started, as StartAction leaves it.
-	if(!battle.battleTacticDist())
+	if(!view.battleTacticDist())
 		strikeAftermath::startAction(walkedAttacker.state());
 	spent.gaze = {attackerFacts.gaze, defenderFacts.gaze};
 	// The observer sees the units once more when the walk is over.
@@ -413,8 +547,9 @@ Outcome walk(const CBattleInfoCallback & battle, const Engagement & engagement, 
 			(*spent.observer)(party.attacker.state(), party.defender.state(),
 				[&party](uint32_t unit) { return party.walked(unit); });
 	};
-	if(!engagementPath(battle, engagement, party, roll, chances, spent, outcome))
+	if(!engagementPath(view, engagement, party, roll, chances, spent, outcome))
 	{
+		outcome.rose = outcome.rose || spent.rose;
 		over();
 		return outcome;
 	}
@@ -437,41 +572,46 @@ Outcome walk(const CBattleInfoCallback & battle, const Engagement & engagement, 
 		// The server raises such a unit with the hit that kills it: the blows after it differ, and
 		// the walk goes on only to keep what it has always given a consumer that asks no forecast.
 		// A risen stack's retaliations are spent, so an answer it would make is no blow either way.
-		outcome.rose = outcome.rose || engagementRisen(engagement, index, blow, actorUnit, victimUnit, party);
+		outcome.rose = outcome.rose || spent.rose || engagementRisen(engagement, index, blow, actorUnit, victimUnit, party);
 		// Last Stand on the attacker ends its own blows; an answer already provoked still comes.
 		if((spent.ended && attackersBlow) || !actorUnit || !victimUnit
-			|| !engagementAdmits(battle, blow, *actorUnit, *victimUnit, attackersBlow, spent, outcome.killed)
-			|| !engagementAnswers(battle, blow, actorUnit->state(), spent, outcome))
+			|| !engagementAdmits(view, blow, *actorUnit, *victimUnit, attackersBlow, spent, outcome.killed)
+			|| !engagementAnswers(view, blow, actorUnit->state(), spent, outcome))
 			continue;
 		// Once the protector is gone, the blow is the ward's to answer; a unit Last Stand saved
 		// Defends now, and its pre-emptive strikes are judged as the server judges them again.
 		if((ward && blow.victim == ward) || (attackersBlow && vstd::contains(spent.stood, blow.victim)))
 		{
 			preempts.clear();
-			for(const auto & preempt : reactions::preempts(battle, actorUnit->state(), victimUnit->state(), blow))
+			for(const auto & preempt : reactions::preempts(view, actorUnit->state(), victimUnit->state(), blow))
 				preempts.emplace_back(-1, preempt);
 		}
-		if(!engagementPreempts(battle, party, preempts, roll, chances, spent, outcome)
+		if(!engagementPreempts(view, party, preempts, roll, chances, spent, outcome)
 			|| !actorUnit->state().alive() || !victimUnit->state().alive() || (spent.ended && attackersBlow))
 		{
-			outcome.rose = outcome.rose || engagementRisen(engagement, index, blow, actorUnit, victimUnit, party);
+			outcome.rose = outcome.rose || spent.rose || engagementRisen(engagement, index, blow, actorUnit, victimUnit, party);
 			continue;
 		}
-		auto result = engagementStrike(battle, party, blow, index, *actorUnit, *victimUnit, roll, chances, spent, outcome);
+		auto result = engagementStrike(view, party, blow, index, *actorUnit, *victimUnit, roll, chances, spent, outcome);
 		walkRecord(engagement, outcome, blow.victim, attackersBlow, result.damage, result.kills);
 		outcome.blows.push_back(std::move(result));
 		if(std::ranges::any_of(engagement.shares, [index](const Share & share)
 			{
 				return share.kind == ShareKind::CLEAVE && share.ofBlow == index;
 			}))
-			engagementCleave(battle, party, blow, roll, chances, spent, outcome);
+			engagementCleave(view, party, blow, roll, chances, spent, outcome);
+		outcome.rose = outcome.rose || spent.rose;
 		if(spent.firstOnly && spent.firstMet)
+		{
+			outcome.healthFlips = walkHealthFlips(view, engagement, party.attacker.state(), party.defender.state());
 			return outcome;
+		}
 	}
-	engagementReturn(battle, engagement, party, attacker.getPosition(), spent);
+	engagementReturn(view, engagement, party, attacker.getPosition(), spent);
 	for(const auto & share : engagement.shares)
 		if(share.kind == ShareKind::RAIN)
-			engagementRain(battle, party, share, outcome);
+			engagementRain(view, party, share, outcome);
+	outcome.rose = outcome.rose || spent.rose;
 	over();
 	return outcome;
 }

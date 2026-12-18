@@ -9,14 +9,14 @@
 
 namespace
 {
-namespace E = battle::engagement;
+namespace ForecastEngagement = battle::engagement;
 using ForecastKey = std::vector<int64_t>;
 
 struct RememberedForecast
 {
 	std::optional<uint64_t> changes;
 	ForecastKey key;
-	E::Forecast forecast;
+	ForecastEngagement::Forecast forecast;
 };
 
 int64_t forecastsComputed = 0;
@@ -28,7 +28,7 @@ ForecastKey forecastKeyFor(const CPlayerBattleCallback & battle)
 }
 
 template<typename Compute>
-E::Forecast rememberedForecast(RememberedForecast & slot, ForecastKey key, const Compute & compute)
+ForecastEngagement::Forecast rememberedForecast(RememberedForecast & slot, ForecastKey key, const Compute & compute)
 {
 	// Read before computing: a change made meanwhile leaves this value behind it.
 	const auto changes = CGameState::stateChanges();
@@ -43,7 +43,7 @@ E::Forecast rememberedForecast(RememberedForecast & slot, ForecastKey key, const
 }
 }
 
-E::Forecast battleForecastCache::melee(const CPlayerBattleCallback & battle, const BattleAttackInfo & hit, BattleHex aim)
+ForecastEngagement::Forecast battleForecastCache::melee(const CPlayerBattleCallback & battle, const BattleAttackInfo & hit, BattleHex aim)
 {
 	static RememberedForecast slot;
 	auto key = forecastKeyFor(battle);
@@ -51,28 +51,30 @@ E::Forecast battleForecastCache::melee(const CPlayerBattleCallback & battle, con
 		aim.toInt(), hit.chargeDistance, hit.voluntaryTravelDistance, hit.defenderVoluntaryTravelDistance,
 		hit.voluntaryFlightDistance, hit.sampledBaseDamage, hit.shooting, hit.physicalDamage, hit.magicShot,
 		hit.ordinaryAttackIndex, hit.dreadCavalryDamagePercent, hit.archeryRangedDamageMultiplierPercent});
-	return rememberedForecast(slot, std::move(key), [&] { return E::estimateMelee(battle, hit, aim); });
+	return rememberedForecast(slot, std::move(key), [&] { return ForecastEngagement::estimateMelee(battle, hit, aim); });
 }
 
-E::Forecast battleForecastCache::volley(const CPlayerBattleCallback & battle, const battle::Unit & shooter,
+ForecastEngagement::Forecast battleForecastCache::volley(const CPlayerBattleCallback & battle, const battle::Unit & shooter,
 	const battle::Unit & target)
 {
 	static RememberedForecast slot;
 	auto key = forecastKeyFor(battle);
 	key.insert(key.end(), {shooter.unitId(), target.unitId()});
-	return rememberedForecast(slot, std::move(key), [&] { return E::estimateVolley(battle, shooter, target); });
+	return rememberedForecast(slot, std::move(key), [&] { return ForecastEngagement::estimateVolley(battle, shooter, target); });
 }
 
-E::Forecast battleForecastCache::skirmish(const CPlayerBattleCallback & battle, const battle::Unit & shooter,
-	const battle::Unit & target, const E::Leg & leg)
+ForecastEngagement::Forecast battleForecastCache::skirmish(const CPlayerBattleCallback & battle, const battle::Unit & shooter,
+	const battle::Unit & target, const ForecastEngagement::Leg & leg)
 {
 	static RememberedForecast slot;
 	auto key = forecastKeyFor(battle);
 	key.insert(key.end(), {shooter.unitId(), target.unitId(), leg.from.toInt(), leg.distance, leg.voluntaryFlight,
-		leg.aim.toInt(), leg.returns, static_cast<int64_t>(leg.hazards.size())});
+		leg.aim.toInt(), leg.returns, static_cast<int64_t>(leg.path.size()), static_cast<int64_t>(leg.hazards.size())});
 	for(const auto & hex : leg.path)
 		key.push_back(hex.toInt());
-	return rememberedForecast(slot, std::move(key), [&] { return E::estimateSkirmish(battle, shooter, target, leg); });
+	for(const auto & hazard : leg.hazards)
+		key.insert(key.end(), {hazard.obstacle, hazard.step, hazard.stops ? 1 : 0});
+	return rememberedForecast(slot, std::move(key), [&] { return ForecastEngagement::estimateSkirmish(battle, shooter, target, leg); });
 }
 
 int64_t battleForecastCache::computed()

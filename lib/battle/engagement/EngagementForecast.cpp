@@ -174,12 +174,14 @@ Forecast forecast(const CBattleInfoCallback & battle, const Engagement & engagem
 			reached(roll, landing, walk(battle, engagement, attacker, defender, roll, true, landing));
 			count = std::min(afterHit::MAX_ROLLS, most);
 		}
-	if(engagement.coupled && unshown.empty() && most <= afterHit::MAX_ROLLS && !rose
+	const int landedCount = count;
+	if((engagement.coupled || thresholds::hasHealthRule(battle, engagement, attacker, defender))
+		&& unshown.empty() && most <= afterHit::MAX_ROLLS && !rose
 		&& !thresholds::walkAt(battle, engagement, attacker, defender, ended, widen))
 		result.unspanned = TOO_MANY_OUTCOMES;
 	if(!unshown.empty())
 		result.unspanned = unshown;
-	if(most > afterHit::MAX_ROLLS)
+	if(most > afterHit::MAX_ROLLS || most > landedCount)
 		result.unspanned = afterHit::TOO_MANY;
 	if(rose)
 		result.unspanned = RISES_AGAIN;

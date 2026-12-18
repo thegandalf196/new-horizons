@@ -150,9 +150,10 @@ TEST_F(EngagementRefusalTest, AChargeTheFirstBlowSpends)
 	};
 	order(HeroCommand::CHARGE, 0);
 	EXPECT_EQ(cause(distance), "");
-	// Knightly Valor's damage is the Charge's: once the first blow spends it, the later blows lose it.
+	// Knightly Valor's damage is the Charge's: the walk now consumes Charge on a per-walk Order
+	// copy right after the first primary hit, so Charge attacks are described instead of refused.
 	order(HeroCommand::CHARGE, static_cast<uint16_t>(newHorizonsPassiveDivineMandate::Perk::KNIGHTLY_VALOR));
-	EXPECT_EQ(cause(distance), "a Charge spent by the first blow");
+	EXPECT_EQ(cause(distance), "");
 	EXPECT_EQ(cause(2), "");
 	remove(attacker, defender);
 }

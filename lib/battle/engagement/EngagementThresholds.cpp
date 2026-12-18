@@ -1,6 +1,10 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "EngagementThresholds.h"
+#include "../CBattleInfoCallback.h"
+#include "../IBattleState.h"
+#include "../NewHorizonsOffense.h"
+#include "../../mapObjects/CGHeroInstance.h"
 
 #include <map>
 
@@ -40,10 +44,14 @@ public:
 	const ThresholdsFound & find(Roll roll, uint32_t landing, const DamageRange & range);
 };
 
-/// Every creature the first blow and what it sends back killed, or raised, on any unit.
-int64_t firstBlowTally(const Outcome & probe)
+/// Every creature the first blow and what it sends back killed, or raised, on any unit (when
+/// coupled), plus health-fraction rules tripped by the first blow.
+int64_t firstBlowTally(const Outcome & probe, bool coupled)
 {
-	auto tally = std::abs(probe.killed) + std::abs(probe.lost);
+	int64_t tally = probe.healthFlips;
+	if(!coupled)
+		return tally;
+	tally += std::abs(probe.killed) + std::abs(probe.lost);
 	for(const auto & hit : probe.shared)
 		tally += std::abs(hit.kills);
 	return tally;
@@ -69,7 +77,7 @@ const ThresholdsFound & ThresholdSearch::find(Roll roll, uint32_t landing, const
 		++walks;
 		const auto probe = walk(battle, engagement, attacker, defender, roll, true, landing, nullptr, struck, true);
 		result.rolls = std::max(result.rolls, probe.rolls);
-		return tallied[struck] = firstBlowTally(probe);
+		return tallied[struck] = firstBlowTally(probe, engagement.coupled);
 	};
 	const auto fewest = tally(range.min);
 	const auto most = tally(range.max);
@@ -121,6 +129,30 @@ const ThresholdsFound & ThresholdSearch::find(Roll roll, uint32_t landing, const
 	found.push_back(std::move(result));
 	return found.back();
 }
+}
+
+bool hasHealthRule(const CBattleInfoCallback & battle, const Engagement & engagement, const Unit & attacker,
+	const Unit & defender)
+{
+	if(engagement.blows.size() <= 1)
+		return false;
+	const auto aSide = battle.playerToSide(battle.battleGetOwner(&attacker));
+	const auto dSide = battle.playerToSide(battle.battleGetOwner(&defender));
+	const auto * aHero = aSide == BattleSide::ATTACKER || aSide == BattleSide::DEFENDER ? battle.battleGetFightingHero(aSide) : nullptr;
+	if(aHero && aHero->hasActivePerk(newHorizonsOffense::SKILL, newHorizonsOffense::NO_QUARTER))
+		return true;
+	if(aHero && aHero->hasActivePerk(newHorizonsHeroes::BuiltinCombatPerk::Executioner))
+		return true;
+	if((aSide == BattleSide::ATTACKER || aSide == BattleSide::DEFENDER)
+		&& battle.getBattle()->getBloodrageLowHealthIncrement(aSide) > 0)
+		return true;
+	if((dSide == BattleSide::ATTACKER || dSide == BattleSide::DEFENDER)
+		&& battle.getBattle()->getBloodragePainIncrement(dSide) > 0)
+		return true;
+	if(const auto * dHero = dSide == BattleSide::ATTACKER || dSide == BattleSide::DEFENDER ? battle.battleGetFightingHero(dSide) : nullptr;
+		dHero && dHero->hasActivePerk("new-horizons:command", "new-horizons:command.veteranCohesion"))
+		return true;
+	return false;
 }
 
 std::optional<DamageRange> firstBlowRange(const Engagement & engagement, const Outcome & walked)

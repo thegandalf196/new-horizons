@@ -259,8 +259,18 @@ CALLED_WRITERS = {
                                       ["gainRedemptionShield", "COMMUNION_OF_SAINTS"]),
     },
     "lib/combatScripts/nativeEvents/NativeEventPackets.cpp": {
-        "damage": (WALKED, "attack-event reactions' damage (Fire Shield)", ["engagementReact"]),
-        "heal": (WALKED, "attack-event reactions' healing (Life Drain)", ["engagementReact"]),
+        "damage": (WALKED, "attack-event reactions' damage (Fire Shield); other scripts refused by events::survey", ["engagementReact"]),
+        "heal": (WALKED, "attack-event reactions' healing (Life Drain, Vampirism); other scripts refused by events::survey", ["engagementReact"]),
+        "addBonus": (WALKED, "attack-event bonus writers; non-followed scripts are refused by events::survey", ["events::survey"]),
+        "removeBonuses": (WALKED, "attack-event bonus removals; non-followed scripts are refused by events::survey", ["events::survey"]),
+        "clearFrozen": (WALKED, "attack-event frozen clear; non-followed scripts are refused by events::survey", ["events::survey"]),
+        "addUnit": (WALKED, "attack-event summon; non-followed scripts are refused by events::survey", ["events::survey"]),
+        "removeUnit": (WALKED, "attack-event unit removal; non-followed scripts are refused by events::survey", ["events::survey"]),
+        "changeUnit": (WALKED, "attack-event unit mutation; non-followed scripts are refused by events::survey", ["events::survey"]),
+        "moveUnit": (WALKED, "attack-event unit move; non-followed scripts are refused by events::survey", ["events::survey"]),
+    },
+    "lib/battle/BattleObstacleTriggers.cpp": {
+        "CBattleInfoCallback::handleObstacleTriggersForUnitWithObstacles": (WALKED, "obstacle triggers along the mover's path", ["engagementPath"]),
     },
     "server/battles/BattlePassiveDivineMandate.cpp": {
         "BattleActionProcessor::castDivineFury": (REFUSED, "Divine Fury's Holy Wrath, a hero spell cast after a blow",
@@ -270,8 +280,14 @@ CALLED_WRITERS = {
         "BattleActionProcessor::handleAfterAttackCasting": (WALKED, "the spells cast after an attack", ["afterHit::land"]),
     },
     "server/battles/BattleActionProcessor.cpp": {
-        "consumeHeroOrderUnit": (REFUSED, "a Charge the first blow spends, ending what the Order gives the later ones",
-                                 ["a Charge spent by the first blow"]),
+        "consumeHeroOrderUnit": (SHARED, "a Charge the first melee blow spends (travel >= 3), walked on a per-walk Order copy",
+                                 ["strikeAftermath::chargeConsumedByBlow"]),
+        "battleFocusMagic::consumeAcceptedStrike": (WALKED, "Focus Magic strike-counter bookkeeping; changes no blow damage or unit count",
+                                                    ["engagementFocusPaid"]),
+    },
+    "server/battles/BattlePrimaryStrikeAftermath.cpp": {
+        "apply": (SHARED, "primary-strike aftermath (Petrifying Blood, Hardened, Frozen, Mana Leeches)",
+                  ["strikeAftermath::primaryPlans"]),
     },
     "server/battles/BattleTentRiders.cpp": {
         "resolveTentTonic": (SHARED, "the Tent's tonic after the attacker's melee blow",
@@ -280,20 +296,34 @@ CALLED_WRITERS = {
 }
 
 
+def has_identifier(text: str, ident: str) -> bool:
+    prefix = r"(?<![\w:])" if "::" in ident else r"(?<!\w)"
+    return re.search(rf"{prefix}{re.escape(ident)}\b", text) is not None
+
+
+def has_call_or_def(text: str, ident: str) -> bool:
+    prefix = r"(?<![\w:])" if "::" in ident else r"(?<!\w)"
+    return re.search(rf"{prefix}{re.escape(ident)}\s*\(", text) is not None
+
+
 def called_issues(repo: Path, walk: str) -> list[str]:
     issues: list[str] = []
+    server_text = "\n".join((repo / p).read_text() for p in sorted((repo / "server/battles").glob("*.cpp")))
     for relative, functions in CALLED_WRITERS.items():
         source = (repo / relative).read_text()
         for function, (disposition, _, names) in functions.items():
-            if function.split("::")[-1] not in source:
-                issues.append(f"{relative}: {function} is listed but no longer appears there")
+            short = function.split("::")[-1]
+            if not has_call_or_def(source, function) and not has_call_or_def(source, short):
+                issues.append(f"{relative}: {function} is listed but no longer appears as a function/call there")
+            if relative.startswith("server/battles/") and not has_call_or_def(server_text, short):
+                issues.append(f"{relative}: {function} is no longer called in server/battles/")
             for name in names:
                 if disposition == REFUSED:
                     if f'"{name}"' not in walk:
                         issues.append(f"{relative}: {function}: the walk names no refusal \"{name}\"")
-                elif name not in walk and name.split("::")[-1] not in walk:
+                elif not has_identifier(walk, name) and not has_identifier(walk, name.split("::")[-1]):
                     issues.append(f"{relative}: {function}: {name} does not appear in {WALK}")
-                if disposition == SHARED and name.split("::")[-1] not in source:
+                if disposition == SHARED and not has_identifier(source, name.split("::")[-1]):
                     issues.append(f"{relative}: {function}: {name} does not appear in its file")
     return issues
 

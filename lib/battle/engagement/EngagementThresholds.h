@@ -23,6 +23,11 @@ struct Ended
 /// The range of the attacker's first blow in `walked`; empty when it struck none.
 std::optional<DamageRange> firstBlowRange(const Engagement & engagement, const Outcome & walked);
 
+/// Whether any health-fraction rule (No Quarter, Blood Scent, Rage Through Pain, Executioner,
+/// Veteran Cohesion) can flip on the first blow and be read by a later blow.
+bool hasHealthRule(const CBattleInfoCallback & battle, const Engagement & engagement, const Unit & attacker,
+	const Unit & defender);
+
 /// Walks each of `ended` again with its first blow at each of its thresholds and one below,
 /// found in that walk's own state, and gives every walk to `widen`. False: more thresholds or
 /// walks than a forecast makes (MAX_THRESHOLDS, MAX_THRESHOLD_WALKS), and none is walked.

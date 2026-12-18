@@ -58,7 +58,17 @@ void walkWatchHit(const CBattleInfoCallback & battle, const EngagementWatch & wa
 	if(!watch.first || !outcome.unshown.empty())
 		return;
 	bool heals = watch.tonic && !blow.ranged;
+	const auto side = battle.playerToSide(battle.battleGetOwner(&actor));
+	if(!blow.ranged && (side == BattleSide::ATTACKER || side == BattleSide::DEFENDER))
+	{
+		const auto fortune = battle.getBattle()->getSylvanLuckState(side);
+		heals = heals || (fortune.active() && fortune.luckyRecovery && !fortune.tactics.enabled);
+	}
 	bool burns = !spent.reprisals.empty() || reactions::bulwarkReflection(battle, actor, victim, blow.ranged) > 0;
+	for(const auto & target : spent.targets)
+		if(target.unit != victim.unitId())
+			if(const auto * other = battle.battleGetUnitByID(target.unit))
+				burns = burns || reactions::bulwarkReflection(battle, actor, *other, blow.ranged) > 0;
 	for(const auto & reaction : spent.reactions)
 	{
 		const auto kind = reaction.held.kind;
@@ -201,8 +211,13 @@ EngagementHit engagementHit(const CBattleInfoCallback & battle, const Engagement
 		harvest && !walkRises(victim), judged, hit.stand});
 	if(engagement.coupled)
 		engagementCollect(battle, victim, CombatEventType::AFTER_ATTACKED, info.attacker->unitId(), spent.reactions);
-	if(!victim.alive() && !walkRises(victim) && battle.battleMatchOwner(info.attacker, &victim))
-		spent.destroyed.push_back(victim.unitId());
+	if(!victim.alive())
+	{
+		if(walkRises(victim))
+			spent.rose = true;
+		else if(battle.battleMatchOwner(info.attacker, &victim))
+			spent.destroyed.push_back(victim.unitId());
+	}
 	return hit;
 }
 

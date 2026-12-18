@@ -46,6 +46,8 @@ OrderRiders activeOrderRiders(const CBattleInfoCallback & battle, const battle::
 	const auto side = battle.playerToSide(battle.battleGetOwner(unit));
 	if(side != BattleSide::ATTACKER && side != BattleSide::DEFENDER)
 		return {};
+	if(const auto lease = battle.preparedHeroOrderStates(side))
+		return activeOrderRiders(battle, unit, *lease);
 	return activeOrderRiders(battle, unit, battle.getBattle()->getHeroOrderStates(side));
 }
 }

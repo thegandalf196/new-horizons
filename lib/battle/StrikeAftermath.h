@@ -16,6 +16,7 @@ class CBattleInfoCallback;
 class CGHeroInstance;
 struct BattleAttackInfo;
 struct Bonus;
+struct HeroOrderState;
 namespace battle
 {
 class Unit;
@@ -167,6 +168,13 @@ DLL_LINKAGE bool toxicSpinesReady(const CBattleInfoCallback & battle, const batt
 /// poison took hold.
 DLL_LINKAGE bool applyToxicSpines(const CBattleInfoCallback & battle, battle::CUnitState & attacker,
 	battle::CUnitState & defender, int64_t reflectedLoss);
+
+/// Whether a primary melee blow spends the attacker's Charge Order (travel >= 3, eligible unit).
+DLL_LINKAGE bool chargeConsumedByBlow(const battle::Unit & attacker, int travel, bool ranged, bool counter);
+/// Records the attacker as having spent Charge in `orders` when `chargeConsumedByBlow` holds.
+/// Returns whether `orders` changed.
+DLL_LINKAGE bool consumeCharge(const battle::Unit & attacker, int travel, bool ranged, bool counter,
+	std::vector<HeroOrderState> & orders);
 }
 
 VCMI_LIB_NAMESPACE_END
