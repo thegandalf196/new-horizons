@@ -13,6 +13,7 @@
 #include "BattleTentTargeting.h"
 #include "BattleConsole.h"
 #include "LifeDrainPresentation.h"
+#include "BattleForecastCache.h"
 #include "BattleMovementPreview.h"
 #include "BattlePointBlankPresentation.h"
 
@@ -2799,7 +2800,7 @@ std::string BattleActionsController::meleeAttackStatusMessage(BattleInterface & 
 	BattleAttackInfo attackInfo(attacker, targetStack, distance, false);
 	attackInfo.attackerPos = attackFromHex;
 	attackInfo.voluntaryFlightDistance = !sortie && attacker->hasBonusOfType(BonusType::FLYING) ? distance : 0;
-	const auto shown = battle::engagement::estimateMelee(*owner.getBattle(), attackInfo, targetHex);
+	const auto shown = battleForecastCache::melee(*owner.getBattle(), attackInfo, targetHex);
 	DamageEstimation estimation = shown.dealt, retaliation = shown.taken;
 	bool enemyMayBeKilled = estimation.kills.max == targetStack->getCount();
 	// A breath, a multi-hex attack or Cleave also kills further units: add them to the prediction.
@@ -2849,7 +2850,7 @@ std::string BattleActionsController::shotStatusMessage(const BattleHex & targetH
 	}
 
 	const int shots = battle::engagement::volleyShots(*owner.getBattle(), *shooter);
-	const auto shown = battle::engagement::estimateVolley(*owner.getBattle(), *shooter, *targetStack);
+	const auto shown = battleForecastCache::volley(*owner.getBattle(), *shooter, *targetStack);
 	const auto & estimation = shown.dealt, & retaliation = shown.taken;
 	forecastBadges.attack = battleForecastBadges::attack({estimation.kills.min, estimation.kills.max},
 		retaliation.damage.max > 0, {retaliation.kills.min, retaliation.kills.max});

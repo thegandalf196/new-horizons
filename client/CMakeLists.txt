@@ -40,6 +40,7 @@ set(vcmiclientcommon_SRCS
 	battle/BattleSpellHitPreview.cpp
 	battle/BattleChainLightningPreview.cpp
 	battle/BattleForecastBadgesView.cpp
+	battle/BattleForecastCache.cpp
 	battle/BattleAnimationClasses.cpp
 	battle/BattleConsole.cpp
 	battle/BattleEffectsController.cpp
@@ -462,6 +463,7 @@ set(vcmiclientcommon_HEADERS
 	battle/BattleSpellHitPreview.h
 	battle/BattleForecastBadges.h
 	battle/BattleForecastBadgesView.h
+	battle/BattleForecastCache.h
 	battle/BattleAnimationClasses.h
 	battle/BattleConsole.h
 	battle/BattleEffectsController.h

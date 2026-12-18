@@ -66,6 +66,7 @@ void CGameState::loadReplaySnapshot(ReplayPayload payload)
 	if(nhLoadProfile::active())
 		nhLoadProfile::count(nhLoadProfile::Metric::SnapshotBytes, payload.bytes.size());
 	replayPayload::requireKnownVersion(payload.version);
+	CGameState::noteStateReplaced();
 	auto rootMutation = battleRootLifetime.mutate();
 	// battles are not part of serialize(), so leftovers of the discarded state have to go explicitly
 	currentBattles.clear();
@@ -75,6 +76,7 @@ void CGameState::loadReplaySnapshot(ReplayPayload payload)
 	serializer.iser.loadingGamestate = true;
 	serializer.iser.cb = this;
 	serializer.iser & *this;
+	noteStateReplaced();
 }
 
 void CGameState::updateOnLoad(const StartInfo & si)

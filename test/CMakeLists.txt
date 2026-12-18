@@ -109,6 +109,8 @@ set(test_SRCS
 		client/CreatureAbilityGroupingTest.cpp
 		client/ShortcutSharedBindingTest.cpp
 		../client/gui/ShortcutHandler.cpp
+		../client/battle/BattleForecastCache.cpp
+		client/BattleForecastCacheTest.cpp
 		hero/LeadershipEfficiencyRulesTest.cpp
 		server/battles/LeadershipEfficiencyBattleTest.cpp
 		server/battles/CreatureSupplementalStatsTest.cpp

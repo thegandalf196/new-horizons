@@ -124,6 +124,28 @@ SchoolSpellMatching maximumSchoolSpellMatching(const JsonNode & rules,
 
 std::shared_mutex CGameState::mutex;
 
+namespace
+{
+std::atomic<uint64_t> gameStateChanges{0};
+
+/// Bumped as a change starts and once it is over, also when it throws.
+struct GameStateChange
+{
+	GameStateChange() { ++gameStateChanges; }
+	~GameStateChange() { ++gameStateChanges; }
+};
+}
+
+uint64_t CGameState::stateChanges()
+{
+	return gameStateChanges.load();
+}
+
+void CGameState::noteStateReplaced()
+{
+	++gameStateChanges;
+}
+
 const Services * GameStateEnvironment::services() const
 {
 	return LIBRARY;
@@ -207,6 +229,7 @@ CGameState::CGameState()
 	heroesPool = std::make_unique<TavernHeroesPool>(this);
 	scriptingEnvironment = std::make_unique<GameStateEnvironment>(*this);
 	scriptingPool = LIBRARY->scripts()->createPoolInstance(scriptingEnvironment.get());
+	++gameStateChanges;
 }
 
 CGameState::~CGameState()
@@ -1256,6 +1279,7 @@ PlayerRelations CGameState::getPlayerRelations( PlayerColor color1, PlayerColor 
 
 void CGameState::apply(CPackForClient & pack)
 {
+	const GameStateChange changing;
 	NativeBonusGraphMutation nativeMutation;
 	// recorded first, so that a snapshot taken here holds the pre-pack state
 	if(replayLog.isRecordingPacks())

@@ -162,6 +162,10 @@ public:
 
 	// NOTE: effectively AI mutex, only used by adventure map AI
 	static std::shared_mutex mutex;
+	/// Moves whenever any game state is built, reloaded or has a pack applied (before and after):
+	/// what was computed from a game state at one value may be stale at another.
+	static uint64_t stateChanges();
+	static void noteStateReplaced();
 
 	void updateEntity(Metatype metatype, int32_t index, const JsonNode & data) override;
 

@@ -99,6 +99,8 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
   Shield, Bulwark or Arcane Reprisal kills one more of your stack, including
   on a protector; when a later blow or a strike before the first would change
   what comes back, the plain estimate shows instead.
+- **Hovering an attack no longer stutters:** its forecast is kept while the
+  same attack stays under the cursor and nothing in the battle changes.
 - **Defiant is no longer used up when the retaliation is denied anyway,** as
   by a spell's retaliation block beside the attacker's own or by Feathered
   Feint's mark.

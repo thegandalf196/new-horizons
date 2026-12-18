@@ -6,6 +6,7 @@
 #include "StdInc.h"
 #include "BattleMovementPreview.h"
 #include "BattleActionsController.h"
+#include "BattleForecastCache.h"
 #include "BattleInterface.h"
 #include "BattleStacksController.h"
 #include "../GameInstance.h"
@@ -75,7 +76,7 @@ std::string BattleActionsController::skirmisherStatusMessage(const BattleHex & t
 	const int rangedAttacks = battle::engagement::volleyShots(battle, *attacker);
 	const int shotsAfterAction = std::max(0, attacker->shots.available() - rangedAttacks);
 	// The whole volley, with what the move there and the target's answers cost.
-	const auto shown = battle::engagement::estimateSkirmish(battle, *attacker, *selectedTarget, {targetHex, distance});
+	const auto shown = battleForecastCache::skirmish(battle, *attacker, *selectedTarget, {targetHex, distance});
 	const auto reactors = overwatchReactorCount(battle, attacker, targetHex);
 	const std::string attackCount = std::to_string(rangedAttacks)
 		+ (rangedAttacks == 1 ? " shot" : " shots");
