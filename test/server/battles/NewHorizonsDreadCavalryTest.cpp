@@ -4,6 +4,8 @@
  */
 #include "StdInc.h"
 #include "NewHorizonsDreadCavalryFixture.h"
+#include "../../../lib/battle/engagement/Engagement.h"
+#include "../../../lib/bonuses/Bonus.h"
 using NewHorizonsDreadCavalryTest = NewHorizonsDreadCavalryFixture;
 
 TEST_F(NewHorizonsDreadCavalryTest, NativeKillArmsOneSameActivationChoiceWithUnusedMovement)
@@ -390,4 +392,20 @@ TEST_F(NewHorizonsDreadCavalryInitializationTest, PreDreadDescriptorStaysAbsentA
 {
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	ASSERT_NO_FATAL_FAILURE(expectDescriptorRebind({}, ESerializationVersion::NEW_HORIZONS_AERIAL_SUPREMACY));
+}
+
+TEST_F(NewHorizonsDreadCavalryTest, AStrikeAndReturnAfterTheMoveIsNotForecast)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare());
+	ASSERT_TRUE(killFirst());
+	ASSERT_TRUE(battle()->battleHasPendingDreadCavalry(source));
+	const BattleHex from(8, 5);
+	const int distance = static_cast<int>(battle()->battleGetDistances(source, source->getPosition())[from.toInt()]);
+	ASSERT_GT(distance, 0);
+	EXPECT_EQ(battle::engagement::meleeEngagement(*battle(), *source, *other, {from, distance}).unsupported, "");
+	// The way back runs on what the Dread Cavalry move left, which the forecast does not follow.
+	source->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT, BonusType::RETURN_AFTER_STRIKE,
+		BonusSource::OTHER, 0, BonusSourceID()));
+	EXPECT_EQ(battle::engagement::meleeEngagement(*battle(), *source, *other, {from, distance}).unsupported,
+		"strike and return after a Dread Cavalry move");
 }

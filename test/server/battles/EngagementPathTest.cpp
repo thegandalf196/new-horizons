@@ -241,3 +241,74 @@ TEST_F(EngagementPathTest, ASkirmishersTargetAnswersInTheRulesOrder)
 		remove(shooter, target);
 	}
 }
+
+TEST_F(EngagementPathTest, AOneHexStepOfATwoHexUnitAndAStrikeAndReturnPastAnObstacle)
+{
+	startGame();
+	startBattle();
+	beginCombat();
+	namespace engagement = battle::engagement;
+	const auto cause = [this](const char * name, BattleHex start, BattleHex at, BattleHex from)
+	{
+		auto * attacker = addStack(BattleSide::ATTACKER, creatureByName(name), start, 10);
+		auto * defender = addStack(BattleSide::DEFENDER, creatureByName("core:swordsman"), at, 10);
+		EXPECT_TRUE(attacker && defender);
+		if(!attacker || !defender)
+			return std::string("no stacks");
+		const int distance = static_cast<int>(battle()->battleGetDistances(attacker, start)[from.toInt()]);
+		const engagement::Leg leg{from, distance, attacker->hasBonusOfType(BonusType::FLYING) ? distance : 0};
+		const auto description = engagement::meleeEngagement(*battle(), *attacker, *defender, leg);
+		remove(attacker, defender);
+		return description.unsupported;
+	};
+	// The paths are followed only when something on the field can meet them: a Fire Wall away from both.
+	EXPECT_EQ(cause("core:cavalier", BattleHex(5, 5), BattleHex(8, 5), BattleHex(6, 5)), "");
+	EXPECT_EQ(cause("core:harpy", BattleHex(5, 5), BattleHex(10, 5), BattleHex(9, 5)), "");
+	place(SpellID::FIRE_WALL, "core:fireWallTrigger", BattleHex(12, 9));
+	EXPECT_EQ(cause("core:cavalier", BattleHex(5, 5), BattleHex(8, 5), BattleHex(6, 5)), "a one-hex step of a two-hex unit");
+	EXPECT_EQ(cause("core:harpy", BattleHex(5, 5), BattleHex(10, 5), BattleHex(9, 5)),
+		"strike and return past an Overwatch shot or an obstacle");
+	clear();
+}
+
+TEST_F(EngagementPathTest, AnOverwatchShotThatStrikesFurtherUnits)
+{
+	startGame();
+	ASSERT_NO_FATAL_FAILURE(train(defenderSideHero, "battlecraft", {"overwatch"}));
+	startBattle();
+	beginCombat();
+	auto * shooter = addStack(BattleSide::DEFENDER, creatureByName("core:magog"), BattleHex(14, 2), 20);
+	ASSERT_TRUE(shooter);
+	spend(shooter, [this](battle::CUnitState & state)
+	{
+		state.battlecraftOverwatchReadyRound = battle()->getRound();
+		state.battlecraftOverwatchUsedRound = -1;
+	});
+	ASSERT_TRUE(battle()->battleOverwatchReady(shooter));
+	auto * attacker = addStack(BattleSide::ATTACKER, creatureByName("core:swordsman"), BattleHex(5, 5), 10);
+	auto * defender = addStack(BattleSide::DEFENDER, creatureByName("core:swordsman"), BattleHex(10, 5), 20);
+	ASSERT_TRUE(attacker && defender);
+	const BattleHex from(9, 5);
+	const int distance = static_cast<int>(battle()->battleGetDistances(attacker, attacker->getPosition())[from.toInt()]);
+	EXPECT_EQ(battle::engagement::meleeEngagement(*battle(), *attacker, *defender, {from, distance}).unsupported,
+		"an Overwatch shot that strikes further units");
+	remove(attacker, defender);
+}
+
+TEST_F(EngagementPathTest, AShroudPathThroughOtherUnits)
+{
+	startGame();
+	ASSERT_NO_FATAL_FAILURE(train(attackerSideHero, "shroudOfMalassa", {"veiledMovement"}));
+	startBattle();
+	beginCombat();
+	place(SpellID::FIRE_WALL, "core:fireWallTrigger", BattleHex(12, 9));
+	auto * attacker = addStack(BattleSide::ATTACKER, creatureByName("core:swordsman"), BattleHex(5, 5), 10);
+	auto * defender = addStack(BattleSide::DEFENDER, creatureByName("core:swordsman"), BattleHex(10, 5), 20);
+	ASSERT_TRUE(attacker && defender);
+	const BattleHex from(9, 5);
+	const int distance = static_cast<int>(battle()->battleGetDistances(attacker, attacker->getPosition())[from.toInt()]);
+	EXPECT_EQ(battle::engagement::meleeEngagement(*battle(), *attacker, *defender, {from, distance}).unsupported,
+		"a path through other units");
+	remove(attacker, defender);
+	clear();
+}

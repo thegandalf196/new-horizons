@@ -22,6 +22,7 @@
 #include "../../../lib/spells/CSpell.h"
 #include "../../../lib/spells/ISpellMechanics.h"
 #include "../../../lib/spells/ObstacleCasterProxy.h"
+#include "../../../lib/battle/engagement/Engagement.h"
 #include "../../../server/CGameHandler.h"
 #include "../../../server/battles/BattleProcessor.h"
 
@@ -206,4 +207,33 @@ TEST_F(NewHorizonsSecretTunnelTest, ShootersCannotSortie)
 	EXPECT_FALSE(newHorizonsSecretTunnel::hasTunnelAccess(*battle(), *archer));
 	EXPECT_FALSE(sortie(archer, tunnelEnemyHex, tunnelSortieHex));
 	EXPECT_EQ(archer->getPosition(), tunnelHome);
+}
+
+TEST_F(NewHorizonsSecretTunnelTest, ASortieIsNotForecast)
+{
+	ASSERT_NO_FATAL_FAILURE(startSiege(true));
+	auto * defender = addStack(BattleSide::DEFENDER, creatureByName("core:swordsman"), tunnelHome, 20);
+	auto * enemy = addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), tunnelEnemyHex, 40);
+	ASSERT_TRUE(defender && enemy);
+	beginCombat();
+	activate(defender);
+	// The way out runs beneath the wall and the moat and back, which the forecast does not follow.
+	EXPECT_EQ(battle::engagement::meleeEngagement(*battle(), *defender, *enemy, {tunnelSortieHex, 3}).unsupported,
+		"a Secret Tunnel sortie");
+}
+
+TEST_F(NewHorizonsSecretTunnelTest, AWalkThroughTheGateIsNotForecast)
+{
+	ASSERT_NO_FATAL_FAILURE(startSiege(false));
+	// A defender walking out opens the gate as it passes.
+	auto * walker = addStack(BattleSide::DEFENDER, creatureByName("core:swordsman"), BattleHex(BattleHex::GATE_INNER + 2), 20);
+	auto * outside = addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), BattleHex(BattleHex::GATE_BRIDGE - 2), 40);
+	ASSERT_TRUE(walker && outside);
+	beginCombat();
+	activate(walker);
+	const BattleHex from(BattleHex::GATE_BRIDGE - 1);
+	const int distance = static_cast<int>(battle()->battleGetDistances(walker, walker->getPosition())[from.toInt()]);
+	ASSERT_GT(distance, 0);
+	EXPECT_EQ(battle::engagement::meleeEngagement(*battle(), *walker, *outside, {from, distance}).unsupported,
+		"a path through the gate");
 }

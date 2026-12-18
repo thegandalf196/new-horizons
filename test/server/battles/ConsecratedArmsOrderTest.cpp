@@ -6,6 +6,7 @@
 #include "../../../lib/battle/NewHorizonsWarfare.h"
 #include "../../../lib/battle/ConsecratedArmsCombat.h"
 #include "../../../lib/battle/BattleAttackInfo.h"
+#include "../../../lib/battle/engagement/Engagement.h"
 #include "../../../lib/bonuses/BonusList.h"
 #include "../../../lib/bonuses/BonusParameters.h"
 #include "../../../lib/networkPacks/SetStackEffect.h"
@@ -493,4 +494,22 @@ TEST_F(ConsecratedArmsOrderTest, UnrelatedLegacyRemovalRetainsItsExistingContrac
 	EXPECT_TRUE(battle::matchesStackEffectRemoval(selected, candidate));
 	candidate.val = 201;
 	EXPECT_FALSE(battle::matchesStackEffectRemoval(selected, candidate));
+}
+
+TEST_F(ConsecratedArmsOrderTest, AJudgmentAndAFaithWardAreNotForecast)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare());
+	auto * striker = original(BattleSide::ATTACKER, SlotID(0), BattleHex(5, 5));
+	auto * struck = original(BattleSide::DEFENDER, SlotID(0), BattleHex(6, 5));
+	const auto cause = [&]
+	{
+		return battle::engagement::meleeEngagement(*battle(), *striker, *struck, {striker->getPosition()}).unsupported;
+	};
+	EXPECT_EQ(cause(), "");
+	// The server drops an affliction Unshakable Faith turns away from its packet; the walk cannot.
+	grant(*struck, Prayer::STEADFAST_SOUL, Policy{3, static_cast<uint16_t>(Perk::UNSHAKABLE_FAITH), 100, 100});
+	EXPECT_EQ(cause(), "an Unshakable Faith ward on a struck unit");
+	// A judgment deals magical damage after each blow.
+	grant(*striker, Prayer::HEAVENS_JUDGMENT);
+	EXPECT_EQ(cause(), "a Consecrated Arms judgment");
 }

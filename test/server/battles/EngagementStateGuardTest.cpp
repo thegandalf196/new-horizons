@@ -10,6 +10,8 @@
 #include "../../../lib/entities/hero/CHeroHandler.h"
 #include "../../../lib/mapObjects/CGHeroInstance.h"
 #include "../../../lib/battle/NewHorizonsArmorer.h"
+#include "../../../lib/battle/NewHorizonsCombatSkills.h"
+#include "../../../lib/battle/NewHorizonsOffense.h"
 #include "../../../lib/battle/NewHorizonsFocusMagic.h"
 #include "../../../lib/bonuses/Bonus.h"
 #include "../../../lib/json/JsonNode.h"
@@ -43,6 +45,110 @@ protected:
 		remove(attacker, defender);
 	}
 
+	/// Stacks of `side` that stand beside an attack and leave with it.
+	std::vector<const CStack *> bystanders;
+
+	void stand(BattleSide side, BattleHex hex)
+	{
+		if(auto * stack = addStack(side, creatureByName("core:swordsman"), hex, 50))
+			bystanders.push_back(stack);
+		else
+			ADD_FAILURE() << "a bystander at " << hex.toInt();
+	}
+
+	void leave(const CStack * attacker, const CStack * defender)
+	{
+		BattleUnitsChanged pack;
+		pack.battleID = BattleID(0);
+		for(const auto * stack : bystanders)
+			pack.changedStacks.emplace_back(stack->unitId(), UnitChanges::EOperation::REMOVE);
+		bystanders.clear();
+		if(!pack.changedStacks.empty())
+			gameHandler->sendAndApply(pack);
+		remove(attacker, defender);
+	}
+
+	/// `striker` moves from (2, 5) to (5, 5) and strikes `target`, when its speed takes it there.
+	void guardAfterMove(const char * striker, const char * target)
+	{
+		auto * attacker = addStack(BattleSide::ATTACKER, creatureByName(striker), BattleHex(2, 5), 10);
+		auto * defender = addStack(BattleSide::DEFENDER, creatureByName(target), BattleHex(6, 5), 300);
+		ASSERT_TRUE(attacker && defender);
+		calm(attacker, defender);
+		const BattleHex from(5, 5);
+		const auto distance = static_cast<int>(battle()->battleGetDistances(attacker, attacker->getPosition())[from.toInt()]);
+		if(distance > 0 && distance <= static_cast<int>(attacker->getMovementRange()))
+		{
+			const battle::engagement::Leg leg{from, distance, attacker->hasBonusOfType(BonusType::FLYING) ? distance : 0};
+			guard(battle::engagement::meleeEngagement(*battle(), *attacker, *defender, leg), attacker, defender, [&]
+			{
+				battle()->activeStack = attacker->unitId();
+				return gameHandler->battles->makePlayerBattleAction(BattleID(0), battle()->sideToPlayer(attacker->unitSide()),
+					BattleAction::makeMeleeAttack(attacker, defender->getPosition(), from));
+			});
+		}
+		remove(attacker, defender);
+	}
+
+	/// `striker` strikes a Swordsman stack with enemies beside it and behind it, and a friend beside.
+	void guardBeside(const char * striker, bool ranged)
+	{
+		const BattleHex from(ranged ? 2 : 5, 5);
+		const BattleHex at(ranged ? 12 : 6, 5);
+		auto * attacker = addStack(BattleSide::ATTACKER, creatureByName(striker), from, 10);
+		auto * defender = addStack(BattleSide::DEFENDER, creatureByName("core:swordsman"), at, 300);
+		ASSERT_TRUE(attacker && defender);
+		calm(attacker, defender);
+		stand(BattleSide::DEFENDER, at.copyToNorthWest());
+		stand(BattleSide::DEFENDER, at.copyToEast());
+		stand(BattleSide::ATTACKER, from.copyToSouthEast());
+		if(ranged)
+			guard(battle::engagement::rangedEngagement(*battle(), *attacker, *defender), attacker, defender,
+				[&] { return shoot(attacker, defender); });
+		else
+			guard(battle::engagement::meleeEngagement(*battle(), *attacker, *defender, {attacker->getPosition()}), attacker,
+				defender, [&] { return attack(attacker, defender->getPosition()); });
+		leave(attacker, defender);
+	}
+
+	/// Every shipped creature's attacks: it strikes and is struck, shoots, and, `around`, strikes
+	/// after a move and beside other stacks.
+	void sweep(bool around)
+	{
+		for(const auto & creature : LIBRARY->creh->objects)
+		{
+			if(!creature || creature->special)
+				continue;
+			const auto name = creature->getJsonKey();
+			const bool shooter = creature->hasBonusOfType(BonusType::SHOOTER);
+			for(const auto * partner : {"core:swordsman", "core:marksman"})
+			{
+				SCOPED_TRACE(testing::Message() << name << " strikes " << partner);
+				tally.label = name + " strikes " + partner;
+				ASSERT_NO_FATAL_FAILURE(guardMelee(name.c_str(), partner));
+			}
+			SCOPED_TRACE(testing::Message() << name);
+			tally.label = name + " struck";
+			ASSERT_NO_FATAL_FAILURE(guardMelee("core:swordsman", name.c_str()));
+			if(shooter)
+			{
+				tally.label = name + " shoots";
+				ASSERT_NO_FATAL_FAILURE(guardVolley(name.c_str(), "core:marksman"));
+			}
+			if(!around)
+				continue;
+			tally.label = name + " moves";
+			ASSERT_NO_FATAL_FAILURE(guardAfterMove(name.c_str(), "core:swordsman"));
+			tally.label = name + " beside";
+			ASSERT_NO_FATAL_FAILURE(guardBeside(name.c_str(), false));
+			if(shooter)
+			{
+				tally.label = name + " shoots beside";
+				ASSERT_NO_FATAL_FAILURE(guardBeside(name.c_str(), true));
+			}
+		}
+	}
+
 	void guardVolley(const char * shooterName, const char * targetName, int attackers = 10, int defenders = 300)
 	{
 		auto * shooter = addStack(BattleSide::ATTACKER, creatureByName(shooterName), BattleHex(2, 5), attackers);
@@ -60,27 +166,154 @@ TEST_F(EngagementStateGuardTest, EveryShippedCreatureLeavesTheUnitsAsTheServerDo
 	startGame();
 	startBattle();
 	beginCombat();
-	for(const auto & creature : LIBRARY->creh->objects)
-	{
-		if(!creature || creature->special)
-			continue;
-		const auto name = creature->getJsonKey();
-		for(const auto * partner : {"core:swordsman", "core:marksman"})
-		{
-			SCOPED_TRACE(testing::Message() << name << " strikes " << partner);
-			ASSERT_NO_FATAL_FAILURE(guardMelee(name.c_str(), partner));
-		}
-		{
-			SCOPED_TRACE(testing::Message() << name << " struck by a swordsman");
-			ASSERT_NO_FATAL_FAILURE(guardMelee("core:swordsman", name.c_str()));
-		}
-		if(!creature->hasBonusOfType(BonusType::SHOOTER))
-			continue;
-		SCOPED_TRACE(testing::Message() << name << " shoots");
-		ASSERT_NO_FATAL_FAILURE(guardVolley(name.c_str(), "core:marksman"));
-	}
+	ASSERT_NO_FATAL_FAILURE(sweep(true));
+	EXPECT_GT(tally.guarded, 700);
+	std::cerr << "guarded " << tally.guarded << " attacks, left out " << tally.skipped << "\n";
+	// Every attack left out, and every one whose forecast is not shown, by cause.
+	const std::map<std::string, std::set<std::string>> expected{
+		{"a chance struck only when asked", {
+			"core:mightyGorgon beside",
+			"core:mightyGorgon moves",
+			"core:mightyGorgon strikes core:marksman",
+			"core:mightyGorgon strikes core:swordsman"}},
+		{"a double damage chance", {
+			"core:dreadKnight beside",
+			"core:dreadKnight moves",
+			"core:dreadKnight strikes core:marksman",
+			"core:dreadKnight strikes core:swordsman",
+			"core:dreadKnight struck"}},
+		{"after-hit rolls", {
+			"core:basilisk beside",
+			"core:basilisk moves",
+			"core:basilisk strikes core:marksman",
+			"core:basilisk strikes core:swordsman",
+			"core:blackKnight beside",
+			"core:blackKnight moves",
+			"core:blackKnight strikes core:marksman",
+			"core:blackKnight strikes core:swordsman",
+			"core:ghostDragon beside",
+			"core:ghostDragon moves",
+			"core:ghostDragon strikes core:marksman",
+			"core:ghostDragon strikes core:swordsman",
+			"core:greaterBasilisk beside",
+			"core:greaterBasilisk moves",
+			"core:greaterBasilisk strikes core:marksman",
+			"core:greaterBasilisk strikes core:swordsman",
+			"core:iceElemental beside",
+			"core:iceElemental moves",
+			"core:iceElemental strikes core:marksman",
+			"core:iceElemental strikes core:swordsman",
+			"core:medusa beside",
+			"core:medusa moves",
+			"core:medusa strikes core:marksman",
+			"core:medusa strikes core:swordsman",
+			"core:medusaQueen beside",
+			"core:medusaQueen moves",
+			"core:medusaQueen strikes core:marksman",
+			"core:medusaQueen strikes core:swordsman",
+			"core:mummy beside",
+			"core:mummy moves",
+			"core:mummy strikes core:marksman",
+			"core:mummy strikes core:swordsman",
+			"core:rustDragon beside",
+			"core:rustDragon moves",
+			"core:rustDragon strikes core:marksman",
+			"core:rustDragon strikes core:swordsman",
+			"core:scorpicore beside",
+			"core:scorpicore moves",
+			"core:scorpicore strikes core:marksman",
+			"core:scorpicore strikes core:swordsman",
+			"core:thunderbird beside",
+			"core:thunderbird moves",
+			"core:thunderbird strikes core:marksman",
+			"core:thunderbird strikes core:swordsman",
+			"core:unicorn beside",
+			"core:unicorn moves",
+			"core:unicorn strikes core:marksman",
+			"core:unicorn strikes core:swordsman",
+			"core:warUnicorn beside",
+			"core:warUnicorn moves",
+			"core:warUnicorn strikes core:marksman",
+			"core:warUnicorn strikes core:swordsman",
+			"core:wyvernMonarch beside",
+			"core:wyvernMonarch moves",
+			"core:wyvernMonarch strikes core:marksman",
+			"core:wyvernMonarch strikes core:swordsman",
+			"core:zombieLord beside",
+			"core:zombieLord moves",
+			"core:zombieLord strikes core:marksman",
+			"core:zombieLord strikes core:swordsman",
+			"core:zombieLord struck",
+			"new-horizons:faerie beside",
+			"new-horizons:faerie moves",
+			"new-horizons:faerie strikes core:marksman",
+			"new-horizons:faerie strikes core:swordsman"}},
+		{"not shown: too many outcomes", {
+			"core:efreetSultan strikes core:marksman"}},
+	};
+	EXPECT_EQ(tally.left, expected) << tally.written();
+}
+
+TEST_F(EngagementStateGuardTest, EveryShippedCreatureUnderTrainedHeroesLeavesTheUnitsAsTheServerDoes)
+{
+	startGame();
+	// Perks of either hero that change what an attack deals or which blows it makes.
+	ASSERT_NO_FATAL_FAILURE(learn(attackerSideHero, newHorizonsOffense::SKILL,
+		{"new-horizons:offense.shockAssault", newHorizonsOffense::VENGEANCE, newHorizonsOffense::NO_QUARTER}));
+	ASSERT_NO_FATAL_FAILURE(learn(defenderSideHero, newHorizonsArmorer::SKILL_ID,
+		{newHorizonsCombatSkills::PAVISE_PERK_ID, "new-horizons:armorer.defiant", newHorizonsCombatSkills::BASTION_PERK_ID}));
+	ASSERT_NO_FATAL_FAILURE(train(defenderSideHero, "battlecraft", {"entrench", "preEmptiveStrike"}));
+	startBattle();
+	beginCombat();
+	ASSERT_NO_FATAL_FAILURE(sweep(false));
 	EXPECT_GT(tally.guarded, 300);
 	std::cerr << "guarded " << tally.guarded << " attacks, left out " << tally.skipped << "\n";
+	const std::map<std::string, std::set<std::string>> expected{
+		{"a chance struck only when asked", {
+			"core:mightyGorgon strikes core:marksman",
+			"core:mightyGorgon strikes core:swordsman"}},
+		{"a double damage chance", {
+			"core:dreadKnight strikes core:marksman",
+			"core:dreadKnight strikes core:swordsman",
+			"core:dreadKnight struck"}},
+		{"after-hit rolls", {
+			"core:basilisk strikes core:marksman",
+			"core:basilisk strikes core:swordsman",
+			"core:blackKnight strikes core:marksman",
+			"core:blackKnight strikes core:swordsman",
+			"core:ghostDragon strikes core:marksman",
+			"core:ghostDragon strikes core:swordsman",
+			"core:greaterBasilisk strikes core:marksman",
+			"core:greaterBasilisk strikes core:swordsman",
+			"core:iceElemental strikes core:marksman",
+			"core:iceElemental strikes core:swordsman",
+			"core:medusa strikes core:marksman",
+			"core:medusa strikes core:swordsman",
+			"core:medusaQueen strikes core:marksman",
+			"core:medusaQueen strikes core:swordsman",
+			"core:mummy strikes core:marksman",
+			"core:mummy strikes core:swordsman",
+			"core:rustDragon strikes core:marksman",
+			"core:rustDragon strikes core:swordsman",
+			"core:scorpicore strikes core:marksman",
+			"core:scorpicore strikes core:swordsman",
+			"core:thunderbird strikes core:marksman",
+			"core:thunderbird strikes core:swordsman",
+			"core:unicorn strikes core:marksman",
+			"core:unicorn strikes core:swordsman",
+			"core:warUnicorn strikes core:marksman",
+			"core:warUnicorn strikes core:swordsman",
+			"core:wyvernMonarch strikes core:marksman",
+			"core:wyvernMonarch strikes core:swordsman",
+			"core:zombieLord strikes core:marksman",
+			"core:zombieLord strikes core:swordsman",
+			"core:zombieLord struck",
+			"new-horizons:faerie strikes core:marksman",
+			"new-horizons:faerie strikes core:swordsman"}},
+		{"not shown: too many outcomes", {
+			"core:efreetSultan strikes core:marksman"}},
+	};
+	EXPECT_EQ(tally.left, expected) << tally.written();
 }
 
 TEST_F(EngagementStateGuardTest, DeadeyeAndSuppressionLeaveTheUnitsAsTheServerDoes)

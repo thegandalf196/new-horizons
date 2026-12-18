@@ -14,6 +14,7 @@
 #include "../../../lib/networkPacks/PacksForClientBattle.h"
 
 #include <gtest/gtest.h>
+#include <map>
 #include <regex>
 #include <set>
 #include <sstream>
@@ -105,6 +106,26 @@ struct Tally
 {
 	int guarded = 0; ///< attacks compared so far
 	int skipped = 0; ///< attacks left out: not described, or with a chance in them
+	std::string label; ///< names the next attack in `left`
+	/// The attacks left out, or whose forecast is not shown, by cause.
+	std::map<std::string, std::set<std::string>> left;
+	void leave(const std::string & cause)
+	{
+		left[cause].insert(label);
+	}
+	/// `left` written as the initializer a test compares it with.
+	std::string written() const
+	{
+		std::string result;
+		for(const auto & [cause, labels] : left)
+		{
+			result += "\n\t\t{\"" + cause + "\", {";
+			for(const auto & label : labels)
+				result += "\n\t\t\t\"" + label + "\",";
+			result += "}},";
+		}
+		return result;
+	}
 };
 
 /// Walks `description` at the high end, then lets the server resolve it, both at maximum damage.
@@ -120,12 +141,18 @@ void guard(BattleTestFixture & fixture, const battle::engagement::Engagement & d
 	{
 		return newHorizonsToxicSting::chancePercent(*battle, BattleAttackInfo(striker, struck, 0, false)) > 0;
 	};
-	if(!description.supported() || attacker->hasBonusOfType(BonusType::DOUBLE_DAMAGE_CHANCE)
-		|| defender->hasBonusOfType(BonusType::DOUBLE_DAMAGE_CHANCE) || stings(attacker, defender) || stings(defender, attacker))
+	const auto cause = !description.supported() ? description.unsupported
+		: attacker->hasBonusOfType(BonusType::DOUBLE_DAMAGE_CHANCE) || defender->hasBonusOfType(BonusType::DOUBLE_DAMAGE_CHANCE)
+			? std::string("a double damage chance")
+		: stings(attacker, defender) || stings(defender, attacker) ? std::string("a Toxic Sting chance") : std::string();
+	if(!cause.empty())
 	{
 		++tally.skipped;
+		tally.leave(cause);
 		return;
 	}
+	if(const auto shown = battle::engagement::forecast(*battle, description, *attacker, *defender); !shown.spanned)
+		tally.leave("not shown: " + shown.unspanned);
 	BattleTestFixture::forceMaximumDamage(attacker);
 	BattleTestFixture::forceMaximumDamage(defender);
 	std::vector<Pair> walked;
@@ -143,6 +170,7 @@ void guard(BattleTestFixture & fixture, const battle::engagement::Engagement & d
 		|| chanced.taken != outcome.taken || chanced.lost != outcome.lost)
 	{
 		++tally.skipped;
+		tally.leave(outcome.rolls > 0 ? "after-hit rolls" : "a chance struck only when asked");
 		return;
 	}
 	std::vector<Pair> struck;
