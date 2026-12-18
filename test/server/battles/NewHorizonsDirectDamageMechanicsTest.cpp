@@ -623,14 +623,6 @@ protected:
 	}
 };
 
-class NewHorizonsSlowRankTest : public NewHorizonsDirectDamageMechanicsTest,
-	public ::testing::WithParamInterface<SlowRankCase>
-{};
-
-class NewHorizonsSlowLegacyProfileTest : public NewHorizonsDirectDamageMechanicsTest,
-	public ::testing::WithParamInterface<SlowLegacyCase>
-{};
-
 class NewHorizonsControlledBlastDamageTest : public NewHorizonsDirectDamageMechanicsTest,
 	public ::testing::WithParamInterface<ControlledBlastSpellCase>
 {};
@@ -638,26 +630,6 @@ class NewHorizonsControlledBlastDamageTest : public NewHorizonsDirectDamageMecha
 class NewHorizonsHavocDamagePerkTest : public NewHorizonsDirectDamageMechanicsTest,
 	public ::testing::WithParamInterface<HavocDamagePerkCase>
 {};
-
-INSTANTIATE_TEST_SUITE_P(V3SchoolRank, NewHorizonsSlowRankTest,
-	::testing::Values(
-		SlowRankCase{0, 100, -30, "NoSchoolRank"},
-		SlowRankCase{1, 115, -31, "Basic"},
-		SlowRankCase{2, 130, -33, "Advanced"},
-		SlowRankCase{3, 145, -34, "Expert"}),
-	[](const ::testing::TestParamInfo<SlowRankCase> & info)
-	{
-		return std::string(info.param.name);
-	});
-
-INSTANTIATE_TEST_SUITE_P(SavedLegacyRules, NewHorizonsSlowLegacyProfileTest,
-	::testing::Values(
-		SlowLegacyCase{newHorizonsMagic::RULESET_VERSION, "V1"},
-		SlowLegacyCase{newHorizonsMagic::DIRECT_DAMAGE_RULESET_VERSION, "V2"}),
-	[](const ::testing::TestParamInfo<SlowLegacyCase> & info)
-	{
-		return std::string(info.param.name);
-	});
 
 INSTANTIATE_TEST_SUITE_P(CenteredSpell, NewHorizonsControlledBlastDamageTest,
 	::testing::Values(

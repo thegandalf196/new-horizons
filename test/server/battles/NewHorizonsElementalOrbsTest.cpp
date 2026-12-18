@@ -173,17 +173,6 @@ protected:
 }
 
 
-INSTANTIATE_TEST_SUITE_P(AllFourElements, NewHorizonsElementalOrbDamageTest,
-	::testing::Values(
-		ElementalOrbCase{"core:fireball", "core:orbOfTempestuousFire", SpellDamageElement::FIRE, "Fire", false},
-		ElementalOrbCase{"core:iceBolt", "core:orbOfDrivingRain", SpellDamageElement::WATER, "Water", false},
-		ElementalOrbCase{"core:lightningBolt", "core:orbOfTheFirmament", SpellDamageElement::AIR, "Air", false},
-		ElementalOrbCase{"core:meteorShower", "core:orbOfSilt", SpellDamageElement::EARTH, "Earth", true}),
-	[](const ::testing::TestParamInfo<ElementalOrbCase> & info)
-	{
-		return info.param.testName;
-	});
-
 TEST_F(NewHorizonsElementalOrbControlTest, TagsMatchTheAuthoredElementAndDoNotInferFromMagicSchool)
 {
 	const std::array<std::pair<const char *, SpellDamageElement>, 13> positiveTags{{

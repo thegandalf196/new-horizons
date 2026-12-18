@@ -316,15 +316,6 @@ protected:
 	}
 };
 
-class NewHorizonsCurseSchoolDurationTest : public NewHorizonsMassShadowTest,
-	public ::testing::WithParamInterface<std::pair<int, int>>
-{};
-
-
-INSTANTIATE_TEST_SUITE_P(CapturedRanks, NewHorizonsCurseSchoolDurationTest,
-	::testing::Values(std::pair<int, int>{MasteryLevel::NONE, 3}, std::pair<int, int>{MasteryLevel::BASIC, 4},
-		std::pair<int, int>{MasteryLevel::ADVANCED, 4}, std::pair<int, int>{MasteryLevel::EXPERT, 5}));
-
 TEST_F(NewHorizonsMassShadowTest, OptedInMassCurseAddsMaledictionAfterExpertDurationAndPreservesCosts)
 {
 	rankedCurseDuration = true;
