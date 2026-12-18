@@ -323,3 +323,56 @@ TEST_F(FormationFightingTest, DoubleWideFootprintAndDetachedSelfAliasesDoNotCrea
 	EXPECT_FALSE(battle()->battleHasFormationFightingProtection(movedAlias.get(), BattleHex(116)))
 		<< "The live position of a detached single-hex copy cannot count as a second unit with the same ID";
 }
+
+TEST_F(FormationFightingTest, PhysicalReductionMatchesDetachedForecastAndAuthoritativeMeleeHit)
+{
+	startGame();
+	selectArmorerAdvanced(defenderSideHero);
+	startBattle();
+	removeStartingStacks();
+	auto * attacker = addStack(BattleSide::ATTACKER, creatureByName("core:angel"), BattleHex(leftHex), 100);
+	auto * defender = addStack(BattleSide::DEFENDER, creatureByName("core:angel"), BattleHex(rightHex), 100);
+	auto * friendUnit = addStack(BattleSide::DEFENDER, creatureByName("core:angel"), BattleHex(rightHex + 1), 100);
+	ASSERT_NE(attacker, nullptr);
+	ASSERT_NE(defender, nullptr);
+	ASSERT_NE(friendUnit, nullptr);
+	attackerSideHero->addNewBonus(std::make_shared<Bonus>(BonusDuration::ONE_BATTLE,
+		BonusType::LEADERSHIP, BonusSource::OTHER, 100'000, BonusSourceID()));
+	ASSERT_DOUBLE_EQ(battle()->battleLeadershipReadout(attacker).efficiency, 1.0);
+	forceMaximumDamage(attacker);
+	blockRetaliation(defender);
+	beginCombat();
+
+	const BattleAttackInfo physical(attacker, defender, 0, false);
+	ASSERT_TRUE(battle()->battleHasFormationFightingProtection(defender));
+	const auto protectedDamage = battle()->calculateDmgRange(physical).damage;
+	ASSERT_GT(protectedDamage.max, 0);
+
+	BattleAttackInfo unprotected = physical;
+	unprotected.defenderPos = BattleHex(rightHex + 3 * GameConstants::BFIELD_WIDTH);
+	const auto unprotectedDamage = battle()->calculateDmgRange(unprotected).damage;
+	EXPECT_NEAR(protectedDamage.min, unprotectedDamage.min * 90 / 100, 1);
+	EXPECT_NEAR(protectedDamage.max, unprotectedDamage.max * 90 / 100, 1)
+		<< "Formation Fighting is an independent additional 10% physical reduction";
+
+	BattleAttackInfo nonphysical = physical;
+	nonphysical.physicalDamage = false;
+	BattleAttackInfo nonphysicalAtFarPosition = nonphysical;
+	nonphysicalAtFarPosition.defenderPos = unprotected.defenderPos;
+	EXPECT_EQ(battle()->calculateDmgRange(nonphysical).damage.max,
+		battle()->calculateDmgRange(nonphysicalAtFarPosition).damage.max)
+		<< "Formation Fighting does not reduce magical or otherwise nonphysical damage";
+
+	FormationFightingEnvironment environment(gameState());
+
+	ASSERT_TRUE(attack(attacker, defender->getPosition()));
+	const auto attackResult = std::ranges::find_if(server.attacks, [attacker](const BattleAttack & value)
+	{
+		return value.stackAttacking == attacker->unitId() && !value.counter();
+	});
+	ASSERT_NE(attackResult, server.attacks.end());
+	const auto hit = std::ranges::find(attackResult->bsa, defender->unitId(), &BattleStackAttacked::stackAttacked);
+	ASSERT_NE(hit, attackResult->bsa.end());
+	EXPECT_EQ(hit->damageAmount, protectedDamage.max)
+		<< "The authoritative melee result uses the same protected physical damage as the live forecast";
+}

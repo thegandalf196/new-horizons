@@ -289,3 +289,23 @@ TEST_F(ResistanceMagicalAttackTest, ThePointsOfTheAttackerAndOfTheAttackShareThe
 	grant(lich, BonusType::RESISTANCE_PENETRATION, 2000, resistance::subtypeFor(resistance::Kind::MAGIC));
 	expectCloud(open, 2500);
 }
+
+TEST_F(ResistanceMagicShotTest, TheForecastTheCopyOfTheAIAndTheDealtShotAgree)
+{
+	makeMagicShooter();
+	const auto open = shot();
+	grant(target, BonusType::PRIMARY_SKILL, 20, BonusSubtypeID(PrimarySkill::DEFENSE));
+	grant(target, BonusType::RESISTANCE, 5000, resistance::subtypeFor(resistance::Kind::MAGIC));
+	const auto forecast = shot();
+	EXPECT_EQ(forecast.min, resistance::applyToDamage(open.min, 5000));
+
+	beginCombat();
+	const auto health = target->getAvailableHealth();
+	battle()->activeStack = shooter->unitId();
+	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), battle()->sideToPlayer(shooter->unitSide()),
+		BattleAction::makeShotAttack(shooter, target)));
+	const auto dealt = health - target->getAvailableHealth();
+	EXPECT_GE(dealt, forecast.min);
+	EXPECT_LE(dealt, forecast.max);
+	EXPECT_LT(dealt, open.min);
+}

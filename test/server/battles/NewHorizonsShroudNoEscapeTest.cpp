@@ -351,3 +351,56 @@ TEST_F(NewHorizonsShroudNoEscapeTest, TimedPenaltyHasNarrowCurrentRoundTripAndRe
 	}
 	EXPECT_TRUE(older.extractBuffer().empty());
 }
+
+TEST_F(NewHorizonsShroudNoEscapeTest, LegalAdvancedOfferProjectsAndAppliesOnlyToRearMeleeVictim)
+{
+	startGameWithDungeonHero();
+	selectNoEscape(attackerSideHero);
+	startBattle();
+	removeStartingUnits();
+	auto * defender = addStack(BattleSide::DEFENDER, creatureByName("core:angel"), BattleHex(81), 1000);
+	auto * front = addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), BattleHex(80), 10);
+	auto * rear = addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), BattleHex(82), 10);
+	auto * shooter = addStack(BattleSide::ATTACKER, creatureByName("core:archer"), BattleHex(3, 5), 10);
+	auto * reserve = addStack(BattleSide::ATTACKER, creatureByName("core:zombie"), BattleHex(4, 9), 1);
+	ASSERT_NE(defender, nullptr);
+	ASSERT_NE(front, nullptr);
+	ASSERT_NE(rear, nullptr);
+	ASSERT_NE(shooter, nullptr);
+	ASSERT_NE(reserve, nullptr);
+	blockRetaliation(front);
+	blockRetaliation(rear);
+	blockRetaliation(shooter);
+	beginCombat();
+	defendOnFirstQueueActivation(defender);
+
+	const auto baseMovement = defender->getMovementRange();
+	BattleAttackInfo frontInfo(front, defender, 0, false);
+	BattleAttackInfo rangedInfo(rear, defender, 0, true);
+	BattleAttackInfo collateralInfo(rear, defender, 0, false);
+	collateralInfo.secondaryAttack = true;
+	const BattleAttackInfo rearInfo(rear, defender, 0, false);
+	EXPECT_FALSE(battle()->battleIsShroudFlankingAttack(frontInfo));
+	EXPECT_FALSE(battle()->battleIsShroudFlankingAttack(rangedInfo));
+	EXPECT_FALSE(battle()->battleIsShroudFlankingAttack(collateralInfo));
+	ASSERT_TRUE(battle()->battleIsShroudFlankingAttack(rearInfo));
+
+
+	ASSERT_TRUE(attack(front, defender->getPosition()));
+	EXPECT_TRUE(front->alive());
+	EXPECT_EQ(defender->getMovementRange(), baseMovement)
+		<< "A front-side physical melee attack is not a Shroud flank";
+	ASSERT_TRUE(shoot(shooter, defender));
+	EXPECT_TRUE(shooter->alive());
+	EXPECT_EQ(defender->getMovementRange(), baseMovement)
+		<< "An ordinary ranged attack does not trigger No Escape";
+	ASSERT_TRUE(attack(rear, defender->getPosition()));
+	EXPECT_TRUE(rear->alive());
+	EXPECT_TRUE(defender->alive());
+	EXPECT_EQ(defender->getMovementRange(), baseMovement - 2);
+	EXPECT_EQ(noEscapePenaltyCount(defender), 1u);
+	EXPECT_TRUE(std::ranges::any_of(server.battleLogLines, [](const auto & line)
+	{
+		return line.find("No Escape reduces") != std::string::npos;
+	})) << "The applied penalty is reported in the combat log";
+}

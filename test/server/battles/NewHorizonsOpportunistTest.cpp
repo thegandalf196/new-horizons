@@ -345,3 +345,70 @@ TEST_F(NewHorizonsOpportunistTest, BinaryDescriptorRebindPreservesReusedTailAndO
 	source.pursuitMovementRemaining = 0;
 	source.luckyOwnAttackSequence = true;
 }
+
+TEST_F(NewHorizonsOpportunistTest, MasterGunnerHoldsLuckUntilAcceptedSecondRequest)
+{
+	historicalMachineLuck = true;
+	ASSERT_NO_FATAL_FAILURE(prepare(true, true));
+	ASSERT_FALSE(battle()->getRawFinalDirectPhysicalLuckPolicy());
+	// War machines do not count as surviving armies. Keep this battle live so
+	// completing the follow-up exercises the real next-activation boundary.
+	addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), BattleHex(4, 3), 10);
+	auto * actor = addStack(BattleSide::ATTACKER, creatureByName("core:ballista"), BattleHex(80), 1);
+	auto * first = target();
+	auto * second = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(103), 1000);
+	lucky(actor);
+	beginCombat();
+	ASSERT_FALSE(battle()->battleIsFinished().has_value());
+	ASSERT_TRUE(act(actor, BattleAction::makeShotAttack(actor, first)));
+	expectLucky(actor);
+	ASSERT_GT(actor->rangedFollowUpDamagePercent, 0);
+	EXPECT_TRUE(actor->luckyOwnAttackSequence);
+	for(const auto action : {BattleAction::makeMove(actor, BattleHex(81)), BattleAction::makeWait(actor), BattleAction::makeDefend(actor)})
+		EXPECT_FALSE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), action));
+	EXPECT_TRUE(actor->luckyOwnAttackSequence);
+	const auto completedRound = battle()->getRound();
+	const auto completedActivation = battle()->getActivationSerial();
+	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), BattleAction::makeShotAttack(actor, second)));
+	EXPECT_EQ(actor->rangedFollowUpDamagePercent, 0);
+	EXPECT_FALSE(actor->luckyOwnAttackSequence);
+	EXPECT_EQ(actor->getMovementRange(0), 0u); // Innate SIEGE_WEAPON immobilization is not bypassed.
+	EXPECT_EQ(actor->pursuitMovementRemaining, 0);
+	ASSERT_FALSE(battle()->battleIsFinished().has_value());
+	EXPECT_EQ(battle()->getRound(), completedRound);
+	EXPECT_GT(battle()->getActivationSerial(), completedActivation);
+	ASSERT_FALSE(server.stackActivations.empty());
+	EXPECT_EQ(server.stackActivations.back().reason, BattleUnitTurnReason::TURN_QUEUE);
+	EXPECT_NE(battle()->battleActiveUnit(), actor);
+	EXPECT_FALSE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), BattleAction::makeShotAttack(actor, second)));
+}
+
+TEST_F(NewHorizonsOpportunistTest, MasterGunnerDeclineFinalizesHeldSequenceWithoutAnotherAttack)
+{
+	historicalMachineLuck = true;
+	ASSERT_NO_FATAL_FAILURE(prepare(true, true));
+	ASSERT_FALSE(battle()->getRawFinalDirectPhysicalLuckPolicy());
+	// The Ballista alone would already lose, suppressing normal queue advancement.
+	addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), BattleHex(4, 3), 10);
+	auto * actor = addStack(BattleSide::ATTACKER, creatureByName("core:ballista"), BattleHex(80), 1);
+	auto * enemy = target(); lucky(actor);
+	ASSERT_FALSE(battle()->battleIsFinished().has_value());
+	ASSERT_TRUE(act(actor, BattleAction::makeShotAttack(actor, enemy)));
+	ASSERT_TRUE(actor->luckyOwnAttackSequence);
+	const auto attacks = server.attacks.size();
+	const auto completedRound = battle()->getRound();
+	const auto completedActivation = battle()->getActivationSerial();
+	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), BattleAction::makeNoAction(actor)));
+	EXPECT_EQ(server.attacks.size(), attacks);
+	EXPECT_FALSE(actor->luckyOwnAttackSequence);
+	EXPECT_EQ(actor->rangedFollowUpDamagePercent, 0);
+	EXPECT_EQ(actor->getMovementRange(0), 0u); // Innate SIEGE_WEAPON immobilization is not bypassed.
+	EXPECT_EQ(actor->pursuitMovementRemaining, 0);
+	ASSERT_FALSE(battle()->battleIsFinished().has_value());
+	EXPECT_EQ(battle()->getRound(), completedRound);
+	EXPECT_GT(battle()->getActivationSerial(), completedActivation);
+	ASSERT_FALSE(server.stackActivations.empty());
+	EXPECT_EQ(server.stackActivations.back().reason, BattleUnitTurnReason::TURN_QUEUE);
+	EXPECT_NE(battle()->battleActiveUnit(), actor);
+	EXPECT_FALSE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), BattleAction::makeShotAttack(actor, enemy)));
+}

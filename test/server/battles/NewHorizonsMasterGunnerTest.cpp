@@ -300,3 +300,113 @@ TEST_F(NewHorizonsMasterGunnerTest, BasicWarMachinesWithoutSavedPerkAndOrdinaryS
 	EXPECT_EQ(ballista->acquireState()->rangedFollowUpDamagePercent, 0);
 	EXPECT_EQ(shotsBy(ballista).size(), 1u);
 }
+
+TEST_F(NewHorizonsMasterGunnerTest, LegalBasicPerkFiresTwoDifferentTargetShotsAtSharedSixtyPercentForecast)
+{
+	prepareBallistaBattle(true);
+	const auto * ballista = ballistaFor(BattleSide::ATTACKER);
+	ASSERT_NE(ballista, nullptr);
+	ASSERT_EQ(battle()->battleGetOwnerHero(ballista), attackerSideHero);
+	ASSERT_TRUE(attackerSideHero->hasActivePerk(warMachinesSkillId, masterGunnerPerkId));
+
+	auto * firstTarget = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(rightHex), 1000);
+	auto * secondTarget = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(rightHex + 2), 1000);
+	auto * ordinaryShooter = addStack(BattleSide::ATTACKER, creatureByName("core:archer"), BattleHex(leftHex + 2), 20);
+	ASSERT_NE(firstTarget, nullptr);
+	ASSERT_NE(secondTarget, nullptr);
+	ASSERT_NE(ordinaryShooter, nullptr);
+	ASSERT_TRUE(battle()->battleCanShoot(ballista, firstTarget->getPosition()));
+	ASSERT_TRUE(battle()->battleCanShoot(ballista, secondTarget->getPosition()));
+	ASSERT_FALSE(ordinaryShooter->isBallista());
+
+	advanceUntilBallista(ballista);
+	// The accepted Defend actions above change target defense. Capture the normal
+	// shot baseline only after reaching the Ballista, so the later pending-shot
+	// forecast differs solely by Master Gunner's final damage multiplier.
+	const auto ordinaryForecast = battle()->calculateDmgRange(BattleAttackInfo(ballista, secondTarget, 0, true)).damage;
+	ASSERT_GT(ordinaryForecast.max, 0);
+
+	BattleClientInterfaceData clientData{};
+	const auto availableActions = battle()->getClientActionsForStack(ballista, clientData);
+	EXPECT_TRUE(std::ranges::any_of(availableActions, [](const PossiblePlayerBattleAction & action)
+	{
+		return action.get() == PossiblePlayerBattleAction::SHOOT;
+	})) << "Basic War Machines should expose the existing manual Ballista Shoot action";
+
+	const auto activationSerial = battle()->getActivationSerial();
+	const auto firstShotForecast = battle()->calculateDmgRange(BattleAttackInfo(ballista, firstTarget, 0, true)).damage;
+	const auto firstHealthBefore = firstTarget->getAvailableHealth();
+	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0),
+		battle()->sideToPlayer(ballista->unitSide()), BattleAction::makeShotAttack(ballista, firstTarget)));
+	const auto firstDamage = firstHealthBefore - firstTarget->getAvailableHealth();
+	EXPECT_GE(firstDamage, firstShotForecast.min);
+	EXPECT_LE(firstDamage, firstShotForecast.max);
+	ASSERT_TRUE(battle()->battleHasPendingRangedFollowUp(ballista));
+	EXPECT_EQ(battle()->battleGetRangedFollowUpDamagePercent(ballista), 60);
+	EXPECT_EQ(battle()->battleActiveUnit(), ballista);
+	EXPECT_EQ(battle()->getActivationSerial(), activationSerial)
+		<< "Continuing to the second shot must not begin a new Ballista activation";
+	EXPECT_FALSE(battle()->battleHasPendingRangedFollowUp(ordinaryShooter));
+
+	const auto continuation = std::find_if(server.stackActivations.rbegin(), server.stackActivations.rend(),
+		[ballista](const BattleSetActiveStack & activation)
+	{
+		return activation.battleID == BattleID(0) && activation.stack == ballista->unitId()
+			&& activation.reason == BattleUnitTurnReason::RANGED_ATTACK_CONTINUATION;
+	});
+	ASSERT_NE(continuation, server.stackActivations.rend());
+
+	const auto pendingForecast = battle()->calculateDmgRange(BattleAttackInfo(ballista, secondTarget, 0, true)).damage;
+	EXPECT_NEAR(pendingForecast.min, ordinaryForecast.min * 0.6, 1.0);
+	EXPECT_NEAR(pendingForecast.max, ordinaryForecast.max * 0.6, 1.0);
+	EXPECT_LT(pendingForecast.max, ordinaryForecast.max);
+
+	const auto liveState = ballista->acquireState();
+	ASSERT_EQ(liveState->rangedFollowUpDamagePercent, 60);
+	auto copiedState = ballista->acquireState();
+	*copiedState = *liveState;
+	EXPECT_EQ(copiedState->rangedFollowUpDamagePercent, 60);
+	const auto savedUnitState = liveState->save();
+	EXPECT_EQ(savedUnitState["state"][rangedFollowUpStateKey].Integer(), 60);
+	auto restoredUnitState = ballista->acquireState();
+	restoredUnitState->load(savedUnitState);
+	EXPECT_EQ(restoredUnitState->rangedFollowUpDamagePercent, 60);
+	auto legacyUnitState = savedUnitState;
+	legacyUnitState["state"].Struct().erase(rangedFollowUpStateKey);
+	restoredUnitState->load(legacyUnitState);
+	EXPECT_EQ(restoredUnitState->rangedFollowUpDamagePercent, 0)
+		<< "Older unit-state JSON has no pending follow-up";
+
+	MasterGunnerEnvironment environment(gameState());
+
+	CMemorySerializer continuationWire;
+	continuationWire.oser.version = ESerializationVersion::CURRENT;
+	continuationWire.iser.version = ESerializationVersion::CURRENT;
+	continuationWire.oser & *continuation;
+	BattleSetActiveStack restoredContinuation;
+	continuationWire.iser & restoredContinuation;
+	EXPECT_EQ(restoredContinuation.battleID, continuation->battleID);
+	EXPECT_EQ(restoredContinuation.stack, ballista->unitId());
+	EXPECT_EQ(restoredContinuation.reason, BattleUnitTurnReason::RANGED_ATTACK_CONTINUATION);
+
+	const auto secondShotForecast = battle()->calculateDmgRange(BattleAttackInfo(ballista, secondTarget, 0, true)).damage;
+	const auto secondHealthBefore = secondTarget->getAvailableHealth();
+	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0),
+		battle()->sideToPlayer(ballista->unitSide()), BattleAction::makeShotAttack(ballista, secondTarget)));
+	const auto secondDamage = secondHealthBefore - secondTarget->getAvailableHealth();
+	EXPECT_GE(secondDamage, secondShotForecast.min);
+	EXPECT_LE(secondDamage, secondShotForecast.max);
+	EXPECT_NE(battle()->battleActiveUnit(), ballista)
+		<< "The accepted second shot should finish the original activation";
+	EXPECT_FALSE(battle()->battleHasPendingRangedFollowUp(ballista))
+		<< "The accepted second shot consumes rather than rearms the allowance";
+	EXPECT_EQ(ballista->acquireState()->rangedFollowUpDamagePercent, 0);
+
+	const auto ballistaShots = shotsBy(ballista);
+	ASSERT_EQ(ballistaShots.size(), 2u);
+	ASSERT_EQ(ballistaShots[0]->bsa.size(), 1u);
+	ASSERT_EQ(ballistaShots[1]->bsa.size(), 1u);
+	EXPECT_EQ(ballistaShots[0]->bsa.front().stackAttacked, firstTarget->unitId());
+	EXPECT_EQ(ballistaShots[1]->bsa.front().stackAttacked, secondTarget->unitId());
+	EXPECT_GT(recordedDamage(*ballistaShots[1]), 0);
+}

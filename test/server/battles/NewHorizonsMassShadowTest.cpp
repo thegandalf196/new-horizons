@@ -316,6 +316,36 @@ protected:
 	}
 };
 
+class NewHorizonsCurseSchoolDurationTest : public NewHorizonsMassShadowTest,
+	public ::testing::WithParamInterface<std::pair<int, int>>
+{};
+
+TEST_P(NewHorizonsCurseSchoolDurationTest, RegisteredSingleCastAppliesExpectedDurationWithoutAdditionalTargets)
+{
+	rankedCurseDuration = true;
+	const auto [rank, expected] = GetParam();
+	ASSERT_NO_FATAL_FAILURE(prepareHero(false, rank));
+	ASSERT_NO_FATAL_FAILURE(prepareBattle());
+	const auto description = newHorizonsMagic::spellDescriptionForHero(
+		attackerSideHero, SpellID(SpellID::CURSE).toSpell(), rank);
+	EXPECT_NE(description.find("3/4/4/5"), std::string::npos);
+	EXPECT_EQ(description.find("Malediction extends"), std::string::npos);
+	EXPECT_FALSE(attackerSideHero->canCastThisSpell(massCurseSpell().toSpell()));
+	const auto mana = attackerSideHero->getManaAvailable();
+	const auto cost = battle()->battleGetSpellCost(SpellID(SpellID::CURSE).toSpell(), attackerSideHero);
+	ASSERT_TRUE(castSpell(SpellID::CURSE, firstEnemy));
+	const auto * actual = effect(firstEnemy, SpellID::CURSE, BonusType::ALWAYS_MINIMUM_DAMAGE);
+	ASSERT_NE(actual, nullptr);
+	EXPECT_EQ(actual->turnsRemain, expected);
+	EXPECT_EQ(actual->val, 0);
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - cost);
+	EXPECT_EQ(effect(secondEnemy, SpellID::CURSE, BonusType::ALWAYS_MINIMUM_DAMAGE), nullptr);
+}
+
+INSTANTIATE_TEST_SUITE_P(CapturedRanks, NewHorizonsCurseSchoolDurationTest,
+	::testing::Values(std::pair<int, int>{MasteryLevel::NONE, 3}, std::pair<int, int>{MasteryLevel::BASIC, 4},
+		std::pair<int, int>{MasteryLevel::ADVANCED, 4}, std::pair<int, int>{MasteryLevel::EXPERT, 5}));
+
 TEST_F(NewHorizonsMassShadowTest, OptedInMassCurseAddsMaledictionAfterExpertDurationAndPreservesCosts)
 {
 	rankedCurseDuration = true;

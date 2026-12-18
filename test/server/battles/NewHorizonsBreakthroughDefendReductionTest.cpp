@@ -201,3 +201,78 @@ TEST_F(NewHorizonsBreakthroughDefendReductionTest, BreakthroughHalvesCombinedFra
 	ASSERT_GT(capWithoutBreakthrough, 0);
 	EXPECT_NEAR(static_cast<double>(capWithBreakthrough) / capWithoutBreakthrough, 2.5, 0.02);
 }
+
+TEST_F(NewHorizonsBreakthroughDefendReductionTest, LegalBreakthroughScalesBattlecraftDefendAndMatchesAttackAndDetachedPreview)
+{
+	startGame();
+	ASSERT_NO_FATAL_FAILURE(selectBreakthrough());
+	const auto battlecraft = SecondarySkill(SecondarySkill::decode(BATTLECRAFT));
+	defenderSideHero->setSecSkillLevel(battlecraft, MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);
+	acceptPerk(defenderSideHero, BATTLECRAFT, "new-horizons:battlecraft.entrench");
+	ASSERT_EQ(newHorizonsBattlecraft::defendReductionPercent(defenderSideHero), 20);
+
+	startBattle();
+	auto * attacker = addStack(BattleSide::ATTACKER, creatureByName("core:angel"), BattleHex(80), 1000);
+	auto * defender = addStack(BattleSide::DEFENDER, creatureByName("core:angel"), BattleHex(81), 1000);
+	forceMaximumDamage(attacker);
+	blockRetaliation(attacker);
+	beginCombat();
+	ASSERT_TRUE(defend(defender));
+	ASSERT_TRUE(defender->defended());
+
+	const BattleAttackInfo attackInfo(attacker, defender, 0, false);
+	// Real Defend also changes Creature Defense, which Breakthrough already
+	// pierces. Isolate the new reduction channel without removing that stance.
+	defenderSideHero->setSecSkillLevel(battlecraft, MasteryLevel::NONE, ChangeValueMode::ABSOLUTE);
+	const auto beforeReduction = battle()->calculateDmgRange(attackInfo).damage;
+	const auto baselineBeforeReduction = withoutBreakthrough([&]
+	{
+		return battle()->calculateDmgRange(attackInfo).damage;
+	});
+	defenderSideHero->setSecSkillLevel(battlecraft, MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);
+	const auto withBreakthrough = battle()->calculateDmgRange(attackInfo).damage;
+	const auto baseline = withoutBreakthrough([&]
+	{
+		return battle()->calculateDmgRange(attackInfo).damage;
+	});
+	ASSERT_GT(baseline.max, 0);
+	EXPECT_NEAR(withBreakthrough.max, beforeReduction.max * 0.9, 1.0);
+	EXPECT_NEAR(baseline.max, baselineBeforeReduction.max * 0.8, 1.0);
+
+	BattleAttackInfo ranged(attacker, defender, 0, true);
+	BattleAttackInfo nonPhysical(attacker, defender, 0, false);
+	nonPhysical.physicalDamage = false;
+	const auto rangedWithBreakthrough = battle()->calculateDmgRange(ranged).damage;
+	const auto rangedWithoutBreakthrough = withoutBreakthrough([&]
+	{
+		return battle()->calculateDmgRange(ranged).damage;
+	});
+	EXPECT_EQ(rangedWithBreakthrough.min, rangedWithoutBreakthrough.min);
+	EXPECT_EQ(rangedWithBreakthrough.max, rangedWithoutBreakthrough.max);
+	const auto nonPhysicalWithBreakthrough = battle()->calculateDmgRange(nonPhysical).damage;
+	const auto nonPhysicalWithoutBreakthrough = withoutBreakthrough([&]
+	{
+		return battle()->calculateDmgRange(nonPhysical).damage;
+	});
+	EXPECT_EQ(nonPhysicalWithBreakthrough.min, nonPhysicalWithoutBreakthrough.min);
+	EXPECT_EQ(nonPhysicalWithBreakthrough.max, nonPhysicalWithoutBreakthrough.max);
+
+	const auto firstPacket = server.attacks.size();
+	ASSERT_TRUE(attack(attacker, defender->getPosition()));
+	const auto accepted = std::find_if(server.attacks.begin() + static_cast<std::ptrdiff_t>(firstPacket),
+		server.attacks.end(), [attacker, defender](const BattleAttack & packet)
+	{
+		return packet.stackAttacking == attacker->unitId() && !packet.counter()
+			&& std::ranges::any_of(packet.bsa, [defender](const BattleStackAttacked & hit)
+			{
+				return hit.stackAttacked == defender->unitId();
+			});
+		});
+	ASSERT_NE(accepted, server.attacks.end());
+	const auto hit = std::find_if(accepted->bsa.begin(), accepted->bsa.end(), [defender](const BattleStackAttacked & item)
+	{
+		return item.stackAttacked == defender->unitId();
+	});
+	ASSERT_NE(hit, accepted->bsa.end());
+	EXPECT_EQ(hit->damageAmount, withBreakthrough.max);
+}

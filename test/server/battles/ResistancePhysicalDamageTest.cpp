@@ -553,3 +553,47 @@ TEST_F(ResistancePhysicalDamageTest, AnAttackThatNamesItsKindKeepsIt)
 	blow.damageKind = battle::DamageKind::RANGED;
 	EXPECT_EQ(battle()->calculateDmgRange(blow).damage.min, resistance::applyToDamage(asMelee, 4000));
 }
+
+TEST_F(ResistancePhysicalDamageTest, ADealtBlowTheForecastAndTheProjectionOfTheAIAgree)
+{
+	stacks("core:angel");
+	const auto unresisted = estimate().damage;
+	resist(to, resistance::Kind::MELEE, 3000);
+	grant(from, BonusType::RESISTANCE_PENETRATION, 500, resistance::subtypeFor(resistance::Kind::MELEE));
+	const auto forecast = estimate();
+	EXPECT_EQ(forecast.damage.min, resistance::applyToDamage(unresisted.min, 2500));
+	EXPECT_EQ(forecast.damage.max, resistance::applyToDamage(unresisted.max, 2500));
+
+	beginCombat();
+	const auto health = to->getAvailableHealth();
+	ASSERT_TRUE(BattleTestFixture::attack(from, to->getPosition()));
+	const auto dealt = health - to->getAvailableHealth();
+	EXPECT_GE(dealt, forecast.damage.min);
+	EXPECT_LE(dealt, forecast.damage.max);
+	EXPECT_LT(dealt, unresisted.min);
+}
+
+TEST_F(ResistancePhysicalDamageTest, ADealtMagicalShotTheForecastAndTheProjectionOfTheAIAgree)
+{
+	from = addStack(BattleSide::ATTACKER, creatureByName("core:lich"), BattleHex(leftHex - 5), 20);
+	to = addStack(BattleSide::DEFENDER, creatureByName("core:angel"), BattleHex(rightHex), 100);
+	ASSERT_NE(from, nullptr);
+	ASSERT_NE(to, nullptr);
+	const BattleAttackInfo shot(from, to, 0, true);
+	ASSERT_FALSE(shot.physicalDamage);
+	const auto open = battle()->calculateDmgRange(shot).damage;
+	resist(to, resistance::Kind::MAGIC, 5000);
+	const auto forecast = battle()->calculateDmgRange(shot);
+	EXPECT_EQ(forecast.damage.min, resistance::applyToDamage(open.min, 5000));
+	EXPECT_EQ(forecast.damage.max, resistance::applyToDamage(open.max, 5000));
+
+	beginCombat();
+	const auto health = to->getAvailableHealth();
+	battle()->activeStack = from->unitId();
+	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), battle()->sideToPlayer(from->unitSide()),
+		BattleAction::makeShotAttack(from, to)));
+	const auto dealt = health - to->getAvailableHealth();
+	EXPECT_GE(dealt, forecast.damage.min);
+	EXPECT_LE(dealt, forecast.damage.max);
+	EXPECT_LT(dealt, open.min);
+}

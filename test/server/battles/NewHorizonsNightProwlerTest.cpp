@@ -383,3 +383,77 @@ TEST_F(NewHorizonsNightProwlerTest, BonusesAreTypedAndRoundTripWithoutWholeBattl
 	}
 	EXPECT_NE(bonuses[0].stacking, bonuses[1].stacking);
 }
+
+TEST_F(NewHorizonsNightProwlerTest, LegalAdvancedPerkRewardsACommittedEnemyTransitOnItsFirstAttack)
+{
+	startGameWithDungeonHero();
+	selectNightProwler(attackerSideHero);
+	const auto pikeman = creatureByName("core:pikeman");
+	attackerSideHero->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT,
+		BonusType::HERO_GRANTS_ATTACKS, BonusSource::OTHER, 1, BonusSourceID(), BonusSubtypeID(pikeman)));
+
+	startBattle();
+	removeStartingUnits();
+	auto * mover = addStack(BattleSide::ATTACKER, pikeman, corridorStart, 10);
+	auto * hostileBlocker = addStack(BattleSide::DEFENDER,
+		creatureByName("core:peasant"), hostileTransitHex, 1);
+	auto * target = addStack(BattleSide::DEFENDER,
+		creatureByName("core:peasant"), corridorTargetPosition, 1000);
+	auto * reserve = addStack(BattleSide::ATTACKER,
+		creatureByName("core:zombie"), BattleHex(4, 9), 1);
+	ASSERT_NE(mover, nullptr);
+	ASSERT_NE(hostileBlocker, nullptr);
+	ASSERT_NE(target, nullptr);
+	ASSERT_NE(reserve, nullptr);
+	mover->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT,
+		BonusType::STACKS_SPEED, BonusSource::OTHER, 20, BonusSourceID()));
+	forceMaximumDamage(mover);
+	blockRetaliation(mover);
+	BattleHexArray openings;
+	openings.insert(hostileTransitHex);
+	openings.insert(BattleHex(10, hostileTransitHex.getY()));
+	addCorridorWall(317, openings);
+	beginCombat();
+
+	const auto [path, movementCost] = battle()->getPath(corridorStart, corridorAttackPosition, mover);
+	ASSERT_GT(movementCost, 0);
+	ASSERT_NE(std::ranges::find(path, hostileTransitHex), path.end())
+		<< "The wall leaves the hostile stack's footprint as the only traversable crossing";
+	BattleHexArray committedPath;
+	for(const auto & hex : path)
+		committedPath.insert(hex);
+	EXPECT_TRUE(battle()->battleNightProwlerCrossesEnemy(mover, committedPath));
+	const auto [alternatePath, alternateCost] = battle()->getPath(corridorStart, alternateAttackPosition, mover);
+	ASSERT_GT(alternateCost, 0);
+	BattleHexArray alternateCommittedPath;
+	for(const auto & hex : alternatePath)
+		alternateCommittedPath.insert(hex);
+	EXPECT_FALSE(battle()->battleNightProwlerCrossesEnemy(mover, alternateCommittedPath))
+		<< "The second legal route opens beside the hostile stack and does not cross its footprint";
+
+	BattleAttackInfo unbuffed(mover, target, movementCost, false);
+	unbuffed.attackerPos = corridorAttackPosition;
+	unbuffed.defenderPos = corridorTargetPosition;
+	const auto unbuffedRange = battle()->calculateDmgRange(unbuffed).damage;
+	ASSERT_GT(unbuffedRange.max, 0);
+
+	const auto firstAttackIndex = server.attacks.size();
+	const auto action = BattleAction::makeMeleeAttack(mover, target->getPosition(), corridorAttackPosition, false);
+	ASSERT_EQ(action.actionType, EActionType::WALK_AND_ATTACK);
+	ASSERT_TRUE(act(mover, action)) << "This is the accepted WALK_AND_ATTACK path through the hostile footprint";
+	EXPECT_EQ(mover->getPosition(), corridorAttackPosition);
+	ASSERT_TRUE(target->alive());
+	const auto directHits = acceptedPrimaryDamageFrom(firstAttackIndex, mover, target);
+	ASSERT_EQ(directHits.size(), 2u) << "The legal extra-strike bonus distinguishes the first attack from the follow-up";
+	EXPECT_GT(directHits.front(), unbuffedRange.max)
+		<< "The first committed attack uses Night Prowler's +10% damage";
+	EXPECT_GT(directHits.front(), directHits.back())
+		<< "UNTIL_ATTACK consumes the crossing bonus before the second attack";
+	const auto remainingBonuses = nightProwlerBonuses(mover);
+	EXPECT_TRUE(!remainingBonuses || remainingBonuses->empty());
+	EXPECT_TRUE(std::ranges::any_of(server.battleLogLines, [](const auto & line)
+	{
+		return line.find("Night Prowler:") != std::string::npos
+			&& line.find("+10% damage on its next attack this activation") != std::string::npos;
+	})) << "The accepted crossing is reported in combat feedback";
+}

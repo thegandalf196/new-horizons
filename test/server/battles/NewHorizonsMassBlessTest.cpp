@@ -377,3 +377,70 @@ TEST_F(NewHorizonsMassBlessTest, OlderSavedRosterWithoutMassBlessCannotResolveOr
 	EXPECT_TRUE(attackerSideHero->getSourcesForSpell(variant).empty());
 	EXPECT_FALSE(attackerSideHero->canCastThisSpell(variant.toSpell()));
 }
+
+TEST_F(NewHorizonsMassBlessTest, MassBlessUsesBlessPowerCapBenedictionWisdomCostAndDetachedProjection)
+{
+	prepareHero(true, MasteryLevel::ADVANCED, 500, MasteryLevel::EXPERT);
+	prepareBattle();
+	const auto variant = massBlessSpell();
+	ASSERT_EQ(newHorizonsMagic::spellVariantBase(attackerSideHero->getMagicRules(), variant),
+		SpellID(SpellID::BLESS));
+	ASSERT_FALSE(newHorizonsMagic::spellAvailableForOrdinaryAcquisition(
+		attackerSideHero->getMagicRules(), variant));
+	EXPECT_FALSE(attackerSideHero->canLearnSpell(variant.toSpell(), true));
+
+	const auto & rules = battle()->getBattle()->getMagicRules();
+	const auto & baseRow = rules["spells"]["core:bless"];
+	const auto & variantRow = rules["spells"][massBlessKey];
+	ASSERT_EQ(baseRow["schools"].Vector().size(), 1u);
+	ASSERT_EQ(variantRow["schools"].Vector().size(), 1u);
+	EXPECT_EQ(variantRow["schools"].Vector().front().String(), baseRow["schools"].Vector().front().String());
+	EXPECT_EQ(variantRow["level"].Integer(), baseRow["level"].Integer());
+	for(const int mastery : {MasteryLevel::NONE, MasteryLevel::BASIC,
+		MasteryLevel::ADVANCED, MasteryLevel::EXPERT})
+	{
+		EXPECT_EQ(newHorizonsMagic::spellCost(rules, variant, mastery),
+			3 * newHorizonsMagic::spellCost(rules, SpellID(SpellID::BLESS), mastery))
+			<< "listed cost before Wisdom at mastery rank " << mastery;
+	}
+
+	const auto * massBlessDefinition = variant.toSpell();
+	ASSERT_NE(massBlessDefinition, nullptr);
+	const int listedCost = newHorizonsMagic::spellCost(rules, variant, MasteryLevel::ADVANCED);
+	const int expectedManaCost = newHorizonsMagic::wisdomAdjustedCost(
+		listedCost, 1, MasteryLevel::EXPERT);
+	EXPECT_EQ(battle()->battleGetSpellCost(massBlessDefinition, attackerSideHero), expectedManaCost);
+
+	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 62, ChangeValueMode::ABSOLUTE);
+	spells::BattleCast thresholdBaseCast(battle(), attackerSideHero, spells::Mode::HERO, bless);
+	spells::BattleCast thresholdVariantCast(battle(), attackerSideHero, spells::Mode::HERO, massBlessDefinition);
+	const int thresholdDuration = newHorizonsMagic::BLESS_BASE_DURATION + 2;
+	EXPECT_EQ(bless->battleMechanics(&thresholdBaseCast)->getEffectDuration(), thresholdDuration)
+		<< "Advanced Light at 62 Spell Power gives three ordinary rounds plus Benediction";
+	EXPECT_EQ(massBlessDefinition->battleMechanics(&thresholdVariantCast)->getEffectDuration(), thresholdDuration)
+		<< "Mass Bless uses the same uncapped Bless duration term";
+	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 500, ChangeValueMode::ABSOLUTE);
+
+	Bonus priorCurse(BonusDuration::N_TURNS, BonusType::ALWAYS_MINIMUM_DAMAGE,
+		BonusSource::SPELL_EFFECT, 0, BonusSourceID(SpellID(SpellID::CURSE)));
+	priorCurse.turnsRemain = 2;
+	secondFriendly->addNewBonus(std::make_shared<Bonus>(priorCurse));
+	ASSERT_NE(curseEffect(secondFriendly), nullptr);
+
+	const auto manaBefore = attackerSideHero->getManaAvailable();
+	ASSERT_TRUE(castSpell(variant));
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBefore - expectedManaCost);
+	for(const CStack * unit : {firstFriendly, secondFriendly})
+	{
+		const auto applied = blessEffect(unit);
+		ASSERT_NE(applied, nullptr);
+		EXPECT_EQ(applied->val, 0);
+		EXPECT_EQ(applied->turnsRemain, newHorizonsMagic::BLESS_MAX_DURATION + 1);
+	}
+	EXPECT_EQ(blessEffectCount(firstFriendly), 1u);
+	EXPECT_EQ(blessEffect(blessImmuneFriendly), nullptr);
+	EXPECT_EQ(blessEffect(massBlessImmuneFriendly), nullptr);
+	EXPECT_EQ(blessEffect(enemy), nullptr);
+	EXPECT_EQ(curseEffect(secondFriendly), nullptr)
+		<< "The accepted Mass Bless removes the same Curse as the detached forecast";
+}

@@ -173,6 +173,54 @@ protected:
 }
 
 
+TEST_P(NewHorizonsElementalOrbDamageTest, MatchingOrbBoostsForecastAndAcceptedCastThenRemovalRestoresBaseline)
+{
+	const auto testCase = GetParam();
+	prepare(testCase);
+	ASSERT_EQ(spell->getDamageElement(), testCase.element);
+
+	target->addNewBonus(spellDamageReduction(20));
+	spells::BattleCast actualCast(battle(), attackerSideHero, spells::Mode::HERO, spell);
+	auto mechanics = spell->battleMechanics(&actualCast);
+	spells::detail::ProblemImpl problem;
+	const auto destination = destinationFor(testCase);
+	ASSERT_TRUE(mechanics->canBeCast(problem));
+	ASSERT_TRUE(mechanics->canBeCastAt(destination, problem));
+	const auto rawDamage = mechanics->getEffectValue();
+	ASSERT_GT(rawDamage, 0);
+	const int64_t afterReduction = rawDamage * 80 / 100;
+	const int64_t expectedBoostedDamage = multipliedBy125Percent(afterReduction);
+	EXPECT_EQ(mechanics->adjustEffectValue(target), expectedBoostedDamage)
+		<< "Elemental damage is a final multiplier after ordinary magical reduction";
+
+	const auto healthBefore = target->getAvailableHealth();
+	submitCast(testCase);
+	EXPECT_EQ(healthBefore - target->getAvailableHealth(), expectedBoostedDamage);
+
+	gameHandler->removeArtifact(ArtifactLocation(attackerSideHero->id, ArtifactPosition::MISC1));
+	EXPECT_EQ(attackerSideHero->getElementalSpellDamageBonus(testCase.element), 0);
+	advanceRound();
+	spells::BattleCast unboostedCast(battle(), attackerSideHero, spells::Mode::HERO, spell);
+	mechanics = spell->battleMechanics(&unboostedCast);
+	const auto unboostedRawDamage = mechanics->getEffectValue();
+	ASSERT_GT(unboostedRawDamage, 0);
+	const int64_t expectedUnboostedDamage = unboostedRawDamage * 80 / 100;
+	const auto unboostedHealthBefore = target->getAvailableHealth();
+	submitCast(testCase);
+	EXPECT_EQ(unboostedHealthBefore - target->getAvailableHealth(), expectedUnboostedDamage);
+}
+
+INSTANTIATE_TEST_SUITE_P(AllFourElements, NewHorizonsElementalOrbDamageTest,
+	::testing::Values(
+		ElementalOrbCase{"core:fireball", "core:orbOfTempestuousFire", SpellDamageElement::FIRE, "Fire", false},
+		ElementalOrbCase{"core:iceBolt", "core:orbOfDrivingRain", SpellDamageElement::WATER, "Water", false},
+		ElementalOrbCase{"core:lightningBolt", "core:orbOfTheFirmament", SpellDamageElement::AIR, "Air", false},
+		ElementalOrbCase{"core:meteorShower", "core:orbOfSilt", SpellDamageElement::EARTH, "Earth", true}),
+	[](const ::testing::TestParamInfo<ElementalOrbCase> & info)
+	{
+		return info.param.testName;
+	});
+
 TEST_F(NewHorizonsElementalOrbControlTest, TagsMatchTheAuthoredElementAndDoNotInferFromMagicSchool)
 {
 	const std::array<std::pair<const char *, SpellDamageElement>, 13> positiveTags{{

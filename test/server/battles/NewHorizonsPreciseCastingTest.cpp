@@ -624,3 +624,75 @@ TEST_F(NewHorizonsPreciseCastingHistoricalResistanceTest, HistoricalCaptureKeeps
 	EXPECT_TRUE(newHorizonsMagic::isProtectedAreaCenter(*battle(), attackerSideHero, spellNamed("core:frostRing"),
 		*center, center->getPosition(), BattleSide::ATTACKER));
 }
+
+TEST_F(NewHorizonsPreciseCastingTest, DetachedMultiTargetDamageThawsCurrentUnitsAndMatchesPaidLiveCast)
+{
+	prepare("core:fireball");
+	const BattleHex centerHex(8, 5);
+	auto * center = addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), centerHex, 1000);
+	ASSERT_NE(center, nullptr);
+	const auto adjacent = adjacentHexesOutsideCenter(center, centerHex);
+	ASSERT_EQ(adjacent.size(), 2u);
+	auto * ally = addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), adjacent[0], 1000);
+	auto * enemy = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), adjacent[1], 1000);
+	ASSERT_NE(ally, nullptr);
+	ASSERT_NE(enemy, nullptr);
+	beginScenarioCombat();
+	ASSERT_TRUE(newHorizonsFrozen::enabled(battle()->getMagicRules()));
+	const auto round = battle()->getRound();
+	SetStackEffect frozen;
+	frozen.battleID = BattleID(0);
+	for(const auto * recipient : {ally, enemy})
+		frozen.toAdd.emplace_back(recipient->unitId(), std::vector<Bonus>{
+			newHorizonsFrozen::marker(BonusSourceID(creatureByName("core:iceElemental")), round)});
+	gameHandler->sendAndApply(frozen);
+	const auto allyHP = ally->getAvailableHealth();
+	const auto enemyHP = enemy->getAvailableHealth();
+	const auto mana = attackerSideHero->getManaAvailable();
+	ASSERT_TRUE(newHorizonsFrozen::isFrozen(*ally));
+	ASSERT_TRUE(newHorizonsFrozen::isFrozen(*enemy));
+
+	ASSERT_TRUE(castAtHex(centerHex));
+	for(const auto * original : {ally, enemy})
+	{
+		EXPECT_FALSE(newHorizonsFrozen::isFrozen(*original));
+		EXPECT_EQ(original->frozenLastAppliedRound(), round);
+	}
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - attackerSideHero->getSpellCost(spell));
+}
+
+TEST_F(NewHorizonsPreciseCastingTest, PurifyPickerAIAndPaidValidationExcludeCenterStackAndRejectForgedChoiceWithoutCharge)
+{
+	prepare("new-horizons:purify");
+	auto * center = addStack(BattleSide::ATTACKER, creatureByName("core:archangel"), BattleHex(8, 5), 1000);
+	const auto aim = center->getHexes()[1];
+	const auto adjacent = adjacentHexesOutsideCenter(center, aim);
+	auto * ally = addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), adjacent[0], 1000);
+	addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(12, 0), 1000);
+	for(auto * unit : {center, ally})
+	{
+		auto slow = std::make_shared<Bonus>(BonusDuration::N_TURNS, BonusType::STACKS_SPEED,
+			BonusSource::SPELL_EFFECT, -2, BonusSourceID(SpellID(SpellID::SLOW)));
+		slow->turnsRemain = 3;
+		unit->addNewBonus(slow);
+	}
+	beginScenarioCombat();
+	const auto eligible = newHorizonsPurify::eligibleStacks(*battle(), BattleSide::ATTACKER, aim, 0, false);
+	ASSERT_EQ(eligible.size(), 1u);
+	EXPECT_EQ(eligible.front().unitId, ally->unitId());
+	BattleAction action;
+	action.actionType = EActionType::HERO_SPELL;
+	action.side = BattleSide::ATTACKER;
+	action.spell = spell->getId();
+	action.aimToHex(aim);
+	action.spellPurifyChoices = {{static_cast<int32_t>(center->unitId()), SpellID(SpellID::SLOW)}};
+	const auto mana = attackerSideHero->getManaAvailable();
+	EXPECT_FALSE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), action));
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana);
+	EXPECT_EQ(battle()->battleCastSpells(BattleSide::ATTACKER), 0);
+	action.spellPurifyChoices = {{static_cast<int32_t>(ally->unitId()), SpellID(SpellID::SLOW)}};
+	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), action));
+	EXPECT_EQ(mana - attackerSideHero->getManaAvailable(), 15);
+	EXPECT_TRUE(newHorizonsPurify::spellEffectGroupBonuses(ally, SpellID(SpellID::SLOW)).empty());
+	EXPECT_EQ(newHorizonsPurify::spellEffectGroupBonuses(center, SpellID(SpellID::SLOW)).size(), 1u);
+}

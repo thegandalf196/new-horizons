@@ -563,3 +563,94 @@ TEST_F(NewHorizonsMassSlowTest, FocusChargesAreExcludedFromRoundExtensionsAndDoN
 	ASSERT_EQ(applied->size(), 2);
 	for(const auto & bonus : *applied) EXPECT_EQ(bonus->duration, BonusDuration::ONE_BATTLE);
 }
+
+TEST_F(NewHorizonsMassSlowTest, MassSlowScalesTheFinalCappedSpecializedSlowAndMatchesDetachedFamilyRefresh)
+{
+	prepareHero(true, MasteryLevel::EXPERT, 300, MasteryLevel::EXPERT);
+	prepareBattle();
+	addSlowSpecialty(-10);
+
+	const auto variant = massSlowSpell();
+	const auto * definition = variant.toSpell();
+	ASSERT_NE(definition, nullptr);
+	const auto & rules = battle()->getBattle()->getMagicRules();
+	EXPECT_EQ(newHorizonsMagic::spellVariantBase(rules, variant), SpellID(SpellID::SLOW));
+	EXPECT_EQ(newHorizonsMagic::spellVariantPowerPercent(rules, variant), 60);
+	EXPECT_FALSE(newHorizonsMagic::spellAvailableForOrdinaryAcquisition(rules, variant));
+	EXPECT_FALSE(attackerSideHero->canLearnSpell(definition, true));
+
+	for(const int mastery : {MasteryLevel::NONE, MasteryLevel::BASIC,
+		MasteryLevel::ADVANCED, MasteryLevel::EXPERT})
+	{
+		EXPECT_EQ(newHorizonsMagic::spellCost(rules, variant, mastery),
+			3 * newHorizonsMagic::spellCost(rules, SpellID(SpellID::SLOW), mastery))
+			<< "Mass Slow's listed Mana cost is triple Slow before Wisdom at rank " << mastery;
+	}
+	const int listedCost = newHorizonsMagic::spellCost(rules, variant, MasteryLevel::EXPERT);
+	EXPECT_EQ(listedCost, 33);
+	const int expectedManaCost = newHorizonsMagic::wisdomAdjustedCost(
+		listedCost, 1, MasteryLevel::EXPERT);
+	EXPECT_EQ(battle()->battleGetSpellCost(definition, attackerSideHero), expectedManaCost)
+		<< "Wisdom discounts the already-tripled listed cost";
+
+	spells::BattleCast variantCast(battle(), attackerSideHero, spells::Mode::HERO, definition);
+	const auto variantMechanics = definition->battleMechanics(&variantCast);
+	EXPECT_TRUE(variantMechanics->isMassive());
+	EXPECT_EQ(variantMechanics->getEffectLevel(), MasteryLevel::EXPERT);
+	EXPECT_EQ(variantMechanics->getEffectDuration(), 3)
+		<< "Mass Slow retains Slow's two-round base plus Temporalist's one additional round";
+	EXPECT_EQ(affectedIds(*variantMechanics, massAim()),
+		(std::set<uint32_t>{firstEnemy->unitId(), secondEnemy->unitId()}));
+
+	const auto realManaBefore = attackerSideHero->getManaAvailable();
+	ASSERT_TRUE(castSpell(variant));
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), realManaBefore - expectedManaCost);
+	for(const CStack * unit : {firstEnemy, secondEnemy})
+	{
+		ASSERT_NE(slowEffect(unit), nullptr);
+		EXPECT_EQ(slowEffect(unit)->val, -36);
+		EXPECT_EQ(slowSpeedCount(unit, -36), 1u);
+		EXPECT_EQ(slowEffect(unit)->turnsRemain, 3);
+	}
+	EXPECT_EQ(slowEffectCount(firstEnemy), 1u)
+		<< "Accepted cast refreshes the family-scoped Slow instead of duplicating it";
+	EXPECT_EQ(slowEffect(friendly), nullptr);
+	EXPECT_EQ(slowEffect(baseImmuneEnemy), nullptr);
+	EXPECT_EQ(slowEffect(variantImmuneEnemy), nullptr);
+	EXPECT_EQ(slowEffect(resistantEnemy), nullptr)
+		<< "Ordinary magic resistance excludes the target";
+	EXPECT_FALSE(battle()->getSide(BattleSide::ATTACKER).temporalFieldUsed)
+		<< "The distinct spell does not consume the legacy Temporal Field toggle budget";
+}
+
+TEST_F(NewHorizonsMassSlowTest, OrdinarySlowRefreshAfterMassRestoresFullSpecializedMagnitudeInDetachedAndLiveState)
+{
+	prepareHero(true, MasteryLevel::EXPERT, 300);
+	prepareBattle();
+	addSlowSpecialty(-10);
+	const auto variant = massSlowSpell();
+	const auto * baseDefinition = SpellID(SpellID::SLOW).toSpell();
+	ASSERT_NE(baseDefinition, nullptr);
+
+	const int manaBeforeMass = attackerSideHero->getManaAvailable();
+	ASSERT_TRUE(castSpell(variant));
+	ASSERT_NE(slowEffect(firstEnemy), nullptr);
+	EXPECT_EQ(slowEffect(firstEnemy)->val, -36);
+	EXPECT_EQ(slowEffectCount(firstEnemy), 1u);
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBeforeMass - 33);
+
+	ASSERT_NO_FATAL_FAILURE(advanceRoundForAttackerAction());
+
+
+	const int manaBeforeOrdinary = attackerSideHero->getManaAvailable();
+	ASSERT_TRUE(castSpell(SpellID::SLOW, firstEnemy));
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBeforeOrdinary - 11);
+	ASSERT_EQ(slowEffectCount(firstEnemy), 1u);
+	EXPECT_EQ(slowEffect(firstEnemy)->val, -60);
+	EXPECT_EQ(slowSpeedCount(firstEnemy, -60), 1u);
+	EXPECT_EQ(slowEffect(firstEnemy)->turnsRemain, 3);
+	ASSERT_NE(slowEffect(secondEnemy), nullptr);
+	EXPECT_EQ(slowEffect(secondEnemy)->val, -36)
+		<< "The accepted ordinary Slow updates only its selected enemy";
+	EXPECT_FALSE(battle()->getSide(BattleSide::ATTACKER).temporalFieldUsed);
+}

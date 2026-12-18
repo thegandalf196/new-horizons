@@ -471,3 +471,37 @@ TEST_F(NewHorizonsManagedMissileTest, ValidOld69IncomingBattleDoesNotAdoptValid7
 	EXPECT_EQ(defenderSideHero->battle, battle());
 }
 
+TEST_F(NewHorizonsManagedMissileTest, RealManagedSpellAiPredictionAndAuthoritativeCastChargeExactlyFiveMana)
+{
+	ASSERT_NO_FATAL_FAILURE(startWithRules(current70()));
+	giveArtifact(attackerSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
+	attackerSideHero->addSpellToSpellbook(missile);
+	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 24, ChangeValueMode::ABSOLUTE);
+	setTestSpellPointTotal(attackerSideHero, 100);
+	startBattle();
+	auto * target = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(rightHex), 1000);
+	beginCombat();
+	const auto * definition = missile.toSpell();
+	ASSERT_TRUE(newHorizonsMagic::spellAllowedByBattleRoster(*battle(), missile));
+	ASSERT_EQ(attackerSideHero->getEffectPowerDivisor(definition), 10);
+	ASSERT_EQ(attackerSideHero->getEffectPower(definition), 24);
+	ASSERT_EQ(attackerSideHero->getSpellCost(definition), 5);
+	spells::Target destination;
+	destination.emplace_back(target);
+	spells::BattleCast legal(battle(), attackerSideHero, spells::Mode::HERO, definition);
+	spells::detail::ProblemImpl problem;
+	auto mechanics = definition->battleMechanics(&legal);
+	ASSERT_TRUE(mechanics->canBeCast(problem));
+	ASSERT_TRUE(mechanics->canBeCastAt(destination, problem));
+	const auto health = target->getAvailableHealth();
+	action.side = BattleSide::ATTACKER;
+	action.spell = missile;
+	action.aimToUnit(target);
+	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), action));
+	EXPECT_EQ(health - target->getAvailableHealth(), 68);
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - 5);
+	EXPECT_FALSE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), action));
+	EXPECT_EQ(target->getAvailableHealth(), health - 68);
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - 5);
+	// Actual AI effect evaluation, not yet BattleAI's candidate selection gate.
+}

@@ -199,4 +199,34 @@ TEST_F(NewHorizonsMineLayerTest, PyromancerUnlocksLegalAdvancedMineLayerOfferInS
 		<< "Only this map's saved perk-rules snapshot opts the Mine Layer row in";
 }
 
+TEST_F(NewHorizonsMineLayerTest, ServerRejectsBaseCountThenPlacesAndSnapshotsTheBonusMine)
+{
+	prepareLandMine();
+	const auto * spell = SpellID(SpellID::LAND_MINE).toSpell();
+	ASSERT_NE(spell, nullptr);
+	spells::BattleCast cast(battle(), attackerSideHero, spells::Mode::HERO, spell);
+	cast.setEffectPower(0);
+	auto mechanics = spell->battleMechanics(&cast);
+	ASSERT_NE(mechanics, nullptr);
+	ASSERT_EQ(mechanics->getNewHorizonsLandMinePatchCount(), 3);
+	const auto manaBefore = attackerSideHero->getManaAvailable();
 
+	EXPECT_FALSE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0),
+		landMineAction({BattleHex(70), BattleHex(71)})))
+		<< "The old base count is invalid when Mine Layer is active";
+	EXPECT_TRUE(battle()->obstacles.empty());
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBefore);
+
+	BattleAction accepted = landMineAction({BattleHex(70), BattleHex(71), BattleHex(72)});
+	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), accepted));
+	ASSERT_EQ(battle()->obstacles.size(), 3u);
+	for(const auto & obstacle : battle()->obstacles)
+	{
+		const auto * mine = dynamic_cast<const SpellCreatedObstacle *>(obstacle.get());
+		ASSERT_NE(mine, nullptr);
+		EXPECT_EQ(mine->ID, SpellID::LAND_MINE);
+		EXPECT_EQ(mine->minimalDamage, 60);
+		EXPECT_TRUE(mine->damageSnapshot);
+		EXPECT_TRUE(mine->hidden);
+	}
+}

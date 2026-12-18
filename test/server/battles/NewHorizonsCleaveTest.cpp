@@ -353,3 +353,66 @@ TEST_F(NewHorizonsCleaveTest, BulwarkPreemptiveKillDoesNotTriggerCleave)
 	EXPECT_GT(cleaveCandidate->getAvailableHealth(), 0);
 	EXPECT_FALSE(defender->cleaveUsedThisActivation);
 }
+
+TEST_F(NewHorizonsCleaveTest, CollateralCloneDestroyedBySubAggregateHitCanEnableCleave)
+{
+	startBattleWithCleave(BattleSide::ATTACKER);
+	auto * attacker = addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), BattleHex(92), 1);
+	auto * primaryDefender = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(93), 1000);
+	auto * clone = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(94), 20);
+	addTwoHexBreath(attacker);
+	blockRetaliation(attacker);
+	forceMaximumDamage(attacker);
+	giveGuaranteedRebirth(clone);
+	beginCombat();
+	// Synthetic clones have no spell marker and expire at the round boundary.
+	markAsClone(clone);
+	ASSERT_TRUE(clone->alive());
+	ASSERT_TRUE(clone->isClone());
+	BattleAttackInfo cloneCollateralAttack(attacker, clone, 0, false);
+	cloneCollateralAttack.secondaryAttack = true;
+	cloneCollateralAttack.defenderPos = clone->getPosition();
+	const auto incomingDamage = battle()->calculateDmgRange(cloneCollateralAttack).damage.max;
+	ASSERT_GT(incomingDamage, 0);
+	ASSERT_LT(incomingDamage, clone->getTotalHealth());
+
+
+	server.attacks.clear();
+	ASSERT_TRUE(attack(attacker, primaryDefender->getPosition()));
+	EXPECT_FALSE(clone->alive());
+	EXPECT_TRUE(attacker->cleaveUsedThisActivation);
+	ASSERT_EQ(server.attacks.size(), 2u);
+	const auto cloneHit = std::find_if(server.attacks.front().bsa.begin(), server.attacks.front().bsa.end(),
+		[clone](const BattleStackAttacked & hit) { return hit.stackAttacked == clone->unitId(); });
+	ASSERT_NE(cloneHit, server.attacks.front().bsa.end());
+	EXPECT_TRUE(cloneHit->cloneKilled());
+	EXPECT_EQ(server.attacks.back().bsa.front().stackAttacked, primaryDefender->unitId());
+}
+
+TEST_F(NewHorizonsCleaveTest, CollateralRebirthDoesNotQualifyAsCleaveOrigin)
+{
+	startBattleWithCleave(BattleSide::ATTACKER);
+	auto * attacker = addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), BattleHex(92), 5);
+	auto * primaryDefender = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(93), 1000);
+	auto * rebirthing = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(94), 1);
+	addTwoHexBreath(attacker);
+	blockRetaliation(attacker);
+	forceMaximumDamage(attacker);
+	giveGuaranteedRebirth(rebirthing);
+	beginCombat();
+
+	BattleAttackInfo rebirthCollateralAttack(attacker, rebirthing, 0, false);
+	rebirthCollateralAttack.secondaryAttack = true;
+	rebirthCollateralAttack.defenderPos = rebirthing->getPosition();
+	const auto incomingDamage = battle()->calculateDmgRange(rebirthCollateralAttack).damage.max;
+	ASSERT_GE(incomingDamage, rebirthing->getAvailableHealth());
+	ASSERT_TRUE(attack(attacker, primaryDefender->getPosition()));
+	ASSERT_EQ(server.attacks.size(), 1u);
+	const auto rebirthHit = std::find_if(server.attacks.front().bsa.begin(), server.attacks.front().bsa.end(),
+		[rebirthing](const BattleStackAttacked & hit) { return hit.stackAttacked == rebirthing->unitId(); });
+	ASSERT_NE(rebirthHit, server.attacks.front().bsa.end());
+	EXPECT_TRUE(rebirthHit->killed());
+	EXPECT_TRUE(rebirthHit->willRebirth());
+	EXPECT_TRUE(rebirthing->alive());
+	EXPECT_FALSE(attacker->cleaveUsedThisActivation);
+}

@@ -349,3 +349,64 @@ TEST(NewHorizonsMultipleOrdersLegacyMigrationTest, OlderSingletonProjectionLoads
 	EXPECT_EQ(restored.orderStates.front(), charge);
 	EXPECT_EQ(restored.lastOrder(), charge);
 }
+
+TEST_F(NewHorizonsMultipleOrdersTest, PresencePersistsAcrossIndependentOrderExpiryAndRejectsInvalidPackets)
+{
+	ASSERT_NO_FATAL_FAILURE(startPairedGame());
+	selectAdvancedCommandPerk(attackerSideHero, commandingPresencePerk);
+	startBattle();
+	clearStartingUnits();
+	auto * held = addStack(BattleSide::ATTACKER, creatureByName("core:angel"), BattleHex(70), 100);
+	auto * enemy = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(71), 100);
+	ASSERT_NE(enemy, nullptr);
+	beginWith(held);
+	giveNegativeMorale(held);
+	ASSERT_EQ(battle()->battleGetMorale(held), expectedNegativeMorale());
+
+	ASSERT_NO_FATAL_FAILURE(grantOrderAllowance(BattleSide::ATTACKER));
+	ASSERT_TRUE(issue(BattleSide::ATTACKER, HeroCommand::CHARGE));
+	ASSERT_TRUE(issue(BattleSide::ATTACKER, HeroCommand::HOLD_THE_LINE));
+	auto orders = battle()->battleGetHeroOrderStates(BattleSide::ATTACKER);
+	ASSERT_EQ(orders.size(), 2u);
+	ASSERT_EQ(orders[0].command, HeroCommand::CHARGE);
+	ASSERT_EQ(orders[1].command, HeroCommand::HOLD_THE_LINE);
+	EXPECT_EQ(battle()->battleGetMorale(held), 0);
+
+	const auto allowancesBeforeInvalidUpdates = battle()->getHeroActionAllowances(BattleSide::ATTACKER);
+	const auto activeOrderBeforeInvalidUpdates = battle()->battleGetActiveOrder(BattleSide::ATTACKER);
+	auto droppedSibling = orderStatePacket(BattleSide::ATTACKER, {orders.back()});
+	EXPECT_THROW(gameHandler->sendAndApply(droppedSibling), std::runtime_error)
+		<< "A same-command update may not silently remove the issued Charge sibling";
+	EXPECT_EQ(battle()->battleGetHeroOrderStates(BattleSide::ATTACKER), orders);
+	EXPECT_EQ(battle()->getHeroActionAllowances(BattleSide::ATTACKER), allowancesBeforeInvalidUpdates);
+	EXPECT_EQ(battle()->battleGetActiveOrder(BattleSide::ATTACKER), activeOrderBeforeInvalidUpdates);
+	EXPECT_EQ(battle()->battleGetMorale(held), 0);
+
+	auto changedAnchor = orders;
+	auto hold = std::ranges::find(changedAnchor, HeroCommand::HOLD_THE_LINE, &HeroOrderState::command);
+	ASSERT_NE(hold, changedAnchor.end());
+	ASSERT_FALSE(hold->anchors.empty());
+	hold->anchors.front().unitId = 123456789u; // valid wire ID, but no such issued recipient exists
+	auto forgedAnchorUpdate = orderStatePacket(BattleSide::ATTACKER, changedAnchor);
+	EXPECT_THROW(gameHandler->sendAndApply(forgedAnchorUpdate), std::runtime_error)
+		<< "An active Order snapshot cannot replace its issued Hold anchor";
+	EXPECT_EQ(battle()->battleGetHeroOrderStates(BattleSide::ATTACKER), orders);
+	EXPECT_EQ(battle()->getHeroActionAllowances(BattleSide::ATTACKER), allowancesBeforeInvalidUpdates);
+	EXPECT_EQ(battle()->battleGetActiveOrder(BattleSide::ATTACKER), activeOrderBeforeInvalidUpdates);
+	EXPECT_EQ(battle()->battleGetMorale(held), 0);
+
+	ASSERT_TRUE(battle()->consumeHeroOrderUnit(BattleSide::ATTACKER, held->unitId()));
+	EXPECT_EQ(battle()->battleGetMorale(held), 0)
+		<< "Hold independently keeps Commanding Presence after this stack spends Charge";
+	BattleStackMoved moved;
+	moved.battleID = BattleID(0);
+	moved.stack = held->unitId();
+	moved.tilesToMove.insert(BattleHex(72));
+	gameHandler->sendAndApply(moved);
+	const auto finalOrders = battle()->battleGetHeroOrderStates(BattleSide::ATTACKER);
+	ASSERT_EQ(finalOrders.size(), 2u);
+	EXPECT_TRUE(finalOrders[0].containsConsumed(held->unitId()));
+	EXPECT_TRUE(finalOrders[1].containsHoldBroken(held->unitId()));
+	EXPECT_EQ(battle()->battleGetMorale(held), expectedNegativeMorale())
+		<< "After both independent benefits end, the negative Morale is visible again";
+}

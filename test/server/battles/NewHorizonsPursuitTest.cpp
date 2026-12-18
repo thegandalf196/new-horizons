@@ -273,7 +273,7 @@ TEST(NewHorizonsPursuitWireTest, ContinuationRequiresThePursuitProtocol)
 
 }
 
-TEST_F(NewHorizonsPursuitTest, BattleAIChoosesMovementWithinAllowanceAndNeverAnotherAttack)
+TEST_F(NewHorizonsPursuitTest, HorizonsBattleAIChoosesMovementWithinAllowanceAndNeverAnotherAttack)
 {
 	prepare(true);
 	auto * attacker = addStack(BattleSide::ATTACKER, creatureByName("core:angel"), BattleHex(80), 1);
@@ -304,15 +304,12 @@ TEST_F(NewHorizonsPursuitTest, BattleAIChoosesMovementWithinAllowanceAndNeverAno
 	ai.activeStack(BattleID(0), attacker);
 	ASSERT_EQ(cb->actions.size(), 1u);
 	const auto & action = cb->actions.front();
-	EXPECT_TRUE(action.actionType == EActionType::WALK || action.actionType == EActionType::NO_ACTION);
-	if(action.actionType == EActionType::WALK)
-	{
-		const auto target = action.getTarget(battle());
-		ASSERT_EQ(target.size(), 1u);
-		const auto [path, distance] = battle()->getPath(
-			attacker->getPosition(), target.front().hexValue, attacker);
-		EXPECT_FALSE(path.empty());
-		EXPECT_GT(distance, 0);
-		EXPECT_LE(distance, attacker->pursuitMovementRemaining);
-	}
+	ASSERT_EQ(action.actionType, EActionType::WALK);
+	const auto target = action.getTarget(battle());
+	ASSERT_EQ(target.size(), 1u);
+	const auto [path, distance] = battle()->getPath(
+		attacker->getPosition(), target.front().hexValue, attacker);
+	EXPECT_FALSE(path.empty());
+	EXPECT_GT(distance, 0);
+	EXPECT_LE(distance, attacker->pursuitMovementRemaining);
 }

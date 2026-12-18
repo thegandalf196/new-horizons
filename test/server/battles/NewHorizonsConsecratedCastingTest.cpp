@@ -271,3 +271,49 @@ TEST_F(NewHorizonsConsecratedCastingTest, NonLightMetamagicAndCreatureModesDoNot
 	EXPECT_TRUE(battle()->battleGetDivineMandateStatus(BattleSide::ATTACKER).pendingFollowup)
 		<< "A creature cast neither borrows nor consumes the hero's pending allowance";
 }
+
+TEST_F(NewHorizonsConsecratedCastingTest, OnlyTheDivineMandateLightSpellFollowupScalesAndForecastsBless)
+{
+	prepare(true, MasteryLevel::ADVANCED);
+	ASSERT_TRUE(attackerSideHero->hasActivePerk(divineMandateSkill, consecratedCastingPerk));
+	ASSERT_EQ(attackerSideHero->getPrimSkillLevel(PrimarySkill::SPELL_POWER), 75);
+
+	spells::BattleCast initialCast(battle(), attackerSideHero, spells::Mode::HERO, bless);
+	auto initialMechanics = bless->battleMechanics(&initialCast);
+	ASSERT_NE(initialMechanics, nullptr);
+	EXPECT_EQ(initialMechanics->getEffectPower(), 75);
+	EXPECT_EQ(initialMechanics->getCastSpellPowerComponentBonusPercent(), 0)
+		<< "The ordinary first Hero Action is not a Divine Mandate follow-up";
+	EXPECT_EQ(initialMechanics->getSpellPowerCoefficientBasisPoints(), 10'000);
+	EXPECT_EQ(initialMechanics->getEffectDuration(), 2);
+	ASSERT_TRUE(cast(SpellID(SpellID::BLESS), initialTarget));
+	EXPECT_EQ(appliedBlessDuration(initialTarget), 2);
+	EXPECT_EQ(initialMechanics->getCastSpellPowerComponentBonusPercent(), 0)
+		<< "The already-created Mechanics snapshot is stable after its cast opens a follow-up";
+
+	ASSERT_TRUE(issue(HeroCommand::CHARGE));
+	EXPECT_EQ(battle()->battleGetDivineMandateStatus(BattleSide::ATTACKER).completedPairs, 1);
+	advanceRound();
+	ASSERT_TRUE(issue(HeroCommand::CHARGE));
+	const auto status = battle()->battleGetDivineMandateStatus(BattleSide::ATTACKER);
+	ASSERT_TRUE(status.pendingFollowup);
+	EXPECT_EQ(status.pendingFollowup->source, HeroActionAllowanceState::GrantSource::DIVINE_MANDATE);
+	EXPECT_EQ(status.pendingFollowup->allowance, HeroActionAllowanceState::AllowanceKind::SPELL);
+
+	spells::BattleCast followupCast(battle(), attackerSideHero, spells::Mode::HERO, bless);
+	const auto followupMechanics = bless->battleMechanics(&followupCast);
+	ASSERT_NE(followupMechanics, nullptr);
+	EXPECT_EQ(followupMechanics->getCastSpellPowerComponentBonusPercent(), 10);
+	EXPECT_EQ(followupMechanics->getSpellPowerCoefficientBasisPoints(), 11'000);
+	EXPECT_EQ(followupMechanics->getEffectDuration(), 3)
+		<< "Bless keeps its fixed two-round base; floor(75 * 11000 / (80 * 10000)) adds one";
+
+	ASSERT_TRUE(cast(SpellID(SpellID::BLESS), followupTarget));
+	EXPECT_EQ(appliedBlessDuration(followupTarget), 3);
+	EXPECT_EQ(battle()->battleGetDivineMandateStatus(BattleSide::ATTACKER).completedPairs, 2);
+	EXPECT_FALSE(battle()->battleGetDivineMandateStatus(BattleSide::ATTACKER).pendingFollowup);
+	EXPECT_EQ(followupMechanics->getCastSpellPowerComponentBonusPercent(), 10)
+		<< "The cast Mechanics object retains the captured allowance snapshot after resolution";
+	EXPECT_TRUE(attackerSideHero->hasActivePerk(divineMandateSkill, consecratedCastingPerk))
+		<< "The saved selected perk remains after the temporary action allowance is consumed";
+}

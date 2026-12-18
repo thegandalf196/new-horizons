@@ -379,3 +379,26 @@ TEST_F(NewHorizonsMagicArrowChargeMechanics, AcceptedChargedSpellCanReflectWitho
 	EXPECT_EQ(mana - attackerSideHero->getManaAvailable(), 30);
 	EXPECT_EQ(battle()->battleCastSpells(BattleSide::ATTACKER), 1);
 }
+
+TEST_F(NewHorizonsMagicArrowChargeMechanics, FullPriceDamageAndDetachedPredictionAgree)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare());
+	spells::Target destination{spells::Destination(target)};
+	spells::BattleCast cast(battle(), attackerSideHero, spells::Mode::HERO, spell);
+	cast.setOvercharge(2);
+	const auto mechanics = spell->battleMechanics(&cast);
+	spells::detail::ProblemImpl problem;
+	ASSERT_TRUE(mechanics->canBeCast(problem));
+	ASSERT_TRUE(mechanics->canBeCastAt(destination, problem));
+	EXPECT_EQ(mechanics->getEffectValue(), 620);
+	EXPECT_EQ(mechanics->getTargetAwareManaCost(destination), 30);
+
+	const auto mana = attackerSideHero->getManaAvailable();
+	const auto health = target->getAvailableHealth();
+	EXPECT_EQ(battle()->battleCastSpells(BattleSide::ATTACKER), 0);
+
+	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), action(2)));
+	EXPECT_EQ(health - target->getAvailableHealth(), 620);
+	EXPECT_EQ(mana - attackerSideHero->getManaAvailable(), 30);
+	EXPECT_EQ(battle()->battleCastSpells(BattleSide::ATTACKER), 1);
+}

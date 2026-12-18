@@ -623,6 +623,14 @@ protected:
 	}
 };
 
+class NewHorizonsSlowRankTest : public NewHorizonsDirectDamageMechanicsTest,
+	public ::testing::WithParamInterface<SlowRankCase>
+{};
+
+class NewHorizonsSlowLegacyProfileTest : public NewHorizonsDirectDamageMechanicsTest,
+	public ::testing::WithParamInterface<SlowLegacyCase>
+{};
+
 class NewHorizonsControlledBlastDamageTest : public NewHorizonsDirectDamageMechanicsTest,
 	public ::testing::WithParamInterface<ControlledBlastSpellCase>
 {};
@@ -630,6 +638,26 @@ class NewHorizonsControlledBlastDamageTest : public NewHorizonsDirectDamageMecha
 class NewHorizonsHavocDamagePerkTest : public NewHorizonsDirectDamageMechanicsTest,
 	public ::testing::WithParamInterface<HavocDamagePerkCase>
 {};
+
+INSTANTIATE_TEST_SUITE_P(V3SchoolRank, NewHorizonsSlowRankTest,
+	::testing::Values(
+		SlowRankCase{0, 100, -30, "NoSchoolRank"},
+		SlowRankCase{1, 115, -31, "Basic"},
+		SlowRankCase{2, 130, -33, "Advanced"},
+		SlowRankCase{3, 145, -34, "Expert"}),
+	[](const ::testing::TestParamInfo<SlowRankCase> & info)
+	{
+		return std::string(info.param.name);
+	});
+
+INSTANTIATE_TEST_SUITE_P(SavedLegacyRules, NewHorizonsSlowLegacyProfileTest,
+	::testing::Values(
+		SlowLegacyCase{newHorizonsMagic::RULESET_VERSION, "V1"},
+		SlowLegacyCase{newHorizonsMagic::DIRECT_DAMAGE_RULESET_VERSION, "V2"}),
+	[](const ::testing::TestParamInfo<SlowLegacyCase> & info)
+	{
+		return std::string(info.param.name);
+	});
 
 INSTANTIATE_TEST_SUITE_P(CenteredSpell, NewHorizonsControlledBlastDamageTest,
 	::testing::Values(
@@ -656,6 +684,302 @@ INSTANTIATE_TEST_SUITE_P(ActiveHavocPerk, NewHorizonsHavocDamagePerkTest,
 		return std::string(info.param.name);
 	});
 
+
+TEST_P(NewHorizonsSlowRankTest, SavedV3MagnitudeDurationPreviewAndAuthoritativeCastAgree)
+{
+	const auto rank = GetParam();
+	prepareSlow(newHorizonsMagic::CURRENT_RULESET_VERSION, rank.rank, 50);
+	ASSERT_EQ(attackerSideHero->getEffectPowerDivisor(spell), 10);
+	ASSERT_EQ(attackerSideHero->getEffectPower(spell), 50);
+	const auto description = newHorizonsMagic::spellDescriptionForHero(attackerSideHero, spell, rank.rank);
+	EXPECT_NE(description.find("Fixed base duration: 2 rounds"), std::string::npos);
+	EXPECT_NE(description.find("before target-specific specialties"), std::string::npos);
+	EXPECT_NE(description.find(std::to_string(-rank.expectedMagnitude) + "%"), std::string::npos);
+
+	const int32_t movementBefore = target->getMovementRange();
+	const int32_t initiativeBefore = target->getInitiative();
+	const auto manaBefore = attackerSideHero->getManaAvailable();
+	const auto spellCost = attackerSideHero->getSpellCost(spell);
+	const auto originalSlow = slowBonus(target);
+	EXPECT_EQ(originalSlow, nullptr);
+
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBefore);
+
+	BattleAction action;
+	action.actionType = EActionType::HERO_SPELL;
+	action.side = BattleSide::ATTACKER;
+	action.spell = spell->getId();
+	action.aimToUnit(target);
+	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), action));
+
+	const auto authoritativeSlow = slowBonus(target);
+	ASSERT_NE(authoritativeSlow, nullptr);
+	EXPECT_EQ(authoritativeSlow->type, BonusType::STACKS_INITIATIVE);
+	EXPECT_EQ(authoritativeSlow->valType, BonusValueType::ADDITIVE_VALUE);
+	EXPECT_EQ(authoritativeSlow->val, rank.expectedMagnitude);
+	EXPECT_EQ(authoritativeSlow->turnsRemain, 2);
+	EXPECT_EQ(target->getMovementRange(), movementBefore);
+	EXPECT_EQ(target->getInitiative(), initiativeBefore * (100 + rank.expectedMagnitude) / 100);
+	EXPECT_EQ(target->getInitiative(), initiativeBefore * (100 + rank.expectedMagnitude) / 100);
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBefore - spellCost);
+}
+
+TEST_P(NewHorizonsSlowLegacyProfileTest, SavedV1AndV2KeepConfiguredRankMagnitudeAndPowerDuration)
+{
+	const auto profile = GetParam();
+	prepareSlow(profile.version, MasteryLevel::ADVANCED, 50);
+	ASSERT_EQ(attackerSideHero->getEffectPowerDivisor(spell), 10);
+	EXPECT_EQ(newHorizonsMagic::spellDescriptionForHero(attackerSideHero, spell, MasteryLevel::ADVANCED)
+		.find("Current Sorcery rank:"), std::string::npos);
+
+	spells::BattleCast preview(battle(), attackerSideHero, spells::Mode::HERO, spell);
+	const int legacyDuration = attackerSideHero->getEnchantPower(spell);
+	const auto previewMechanics = spell->battleMechanics(&preview);
+	EXPECT_EQ(previewMechanics->getSchoolRankPowerCoefficientPercent(), 100);
+	EXPECT_EQ(previewMechanics->getEffectDuration(), legacyDuration);
+	const auto initiativeBefore = target->getInitiative();
+	const auto movementBefore = target->getMovementRange();
+	const auto manaBefore = attackerSideHero->getManaAvailable();
+	const auto spellCost = attackerSideHero->getSpellCost(spell);
+	const auto baseDuration = spell->battleMechanics(&preview)->getEffectDuration();
+	EXPECT_EQ(baseDuration, legacyDuration);
+
+	BattleAction action;
+	action.actionType = EActionType::HERO_SPELL;
+	action.side = BattleSide::ATTACKER;
+	action.spell = spell->getId();
+	action.aimToUnit(target);
+	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), action));
+
+	const auto applied = slowBonus(target);
+	ASSERT_NE(applied, nullptr);
+	EXPECT_EQ(applied->val, -50);
+	EXPECT_EQ(applied->turnsRemain, legacyDuration);
+	EXPECT_EQ(target->getInitiative(), initiativeBefore / 2);
+	EXPECT_EQ(target->getInitiative(), initiativeBefore / 2);
+	EXPECT_EQ(target->getMovementRange(), movementBefore);
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBefore - spellCost);
+}
+
+TEST_F(NewHorizonsDirectDamageMechanicsTest, RealHeroLegalityAiPredictionAndAuthoritativeActionAgree)
+{
+	forceRealHeroScale = true;
+	authoredRules = savedV3Formula();
+	prepare();
+	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 24, ChangeValueMode::ABSOLUTE);
+	ASSERT_EQ(attackerSideHero->getEffectPowerDivisor(spell), 10);
+	ASSERT_EQ(attackerSideHero->getEffectPower(spell), 24);
+	ASSERT_EQ(battle()->battleGetOwner(battle()->battleActiveUnit()), PlayerColor(0));
+	spells::Target destination;
+	destination.emplace_back(target);
+	spells::BattleCast legal(battle(), attackerSideHero, spells::Mode::HERO, spell);
+	auto mechanics = spell->battleMechanics(&legal);
+	spells::detail::ProblemImpl problem;
+	ASSERT_TRUE(mechanics->canBeCast(problem));
+	ASSERT_TRUE(mechanics->canBeCastAt(destination, problem));
+	ASSERT_EQ(mechanics->getEffectValue(), 44);
+	const auto before = target->getAvailableHealth();
+	const auto mana = attackerSideHero->getManaAvailable();
+	BattleAction action;
+	action.actionType = EActionType::HERO_SPELL;
+	action.side = BattleSide::ATTACKER;
+	action.spell = spell->getId();
+	action.aimToUnit(target);
+	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), action));
+	EXPECT_EQ(before - target->getAvailableHealth(), 44);
+	EXPECT_LT(attackerSideHero->getManaAvailable(), mana);
+	EXPECT_FALSE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), action));
+	EXPECT_EQ(before - target->getAvailableHealth(), 44) << "Rejected second hero action must not apply damage";
+}
+
+TEST_F(NewHorizonsDirectDamageMechanicsTest, MagicArrowOverchargeUsesTheSamePredictionAndAuthoritativeManaPath)
+{
+	forceRealHeroScale = true;
+	authoredRules = savedV3Formula();
+	prepare();
+	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 100, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode("new-horizons:sorceryMagic")),
+		MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);
+
+	spells::Target destination;
+	destination.emplace_back(target);
+	spells::BattleCast legal(battle(), attackerSideHero, spells::Mode::HERO, spell);
+	legal.setOvercharge(4);
+	auto mechanics = spell->battleMechanics(&legal);
+	spells::detail::ProblemImpl problem;
+	ASSERT_TRUE(mechanics->canBeCast(problem));
+	ASSERT_TRUE(mechanics->canBeCastAt(destination, problem));
+	EXPECT_EQ(mechanics->getEffectValue(), 745);
+
+	const auto before = target->getAvailableHealth();
+	const auto mana = attackerSideHero->getManaAvailable();
+
+	BattleAction action;
+	action.actionType = EActionType::HERO_SPELL;
+	action.side = BattleSide::ATTACKER;
+	action.spell = spell->getId();
+	action.spellOvercharge = 4;
+	action.aimToUnit(target);
+	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), action));
+	EXPECT_EQ(before - target->getAvailableHealth(), 745);
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - 75);
+}
+
+TEST_F(NewHorizonsDirectDamageMechanicsTest, OverchargerExtendsPredictionAndAuthoritativeCastToSixPoints)
+{
+	forceRealHeroScale = true;
+	usePerks = true;
+	authoredRules = savedV3Formula();
+	prepare();
+	setTestSpellPointTotal(attackerSideHero, 200);
+	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 150, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->setSecSkillLevel(
+		SecondarySkill(SecondarySkill::decode("new-horizons:sorceryMagic")), 1, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->applyPerkSelection(
+		{"new-horizons:sorceryMagic", "new-horizons:sorceryMagic.overcharger"});
+
+	spells::Target destination;
+	destination.emplace_back(target);
+	spells::BattleCast tooMuch(battle(), attackerSideHero, spells::Mode::HERO, spell);
+	tooMuch.setOvercharge(7);
+	spells::detail::ProblemImpl excessProblem;
+	EXPECT_FALSE(spell->battleMechanics(&tooMuch)->canBeCast(excessProblem));
+
+	spells::BattleCast legal(battle(), attackerSideHero, spells::Mode::HERO, spell);
+	legal.setOvercharge(6);
+	auto mechanics = spell->battleMechanics(&legal);
+	spells::detail::ProblemImpl problem;
+	ASSERT_TRUE(mechanics->canBeCast(problem));
+	ASSERT_TRUE(mechanics->canBeCastAt(destination, problem));
+	EXPECT_EQ(mechanics->getEffectValue(), 1227);
+
+	const auto before = target->getAvailableHealth();
+	const auto mana = attackerSideHero->getManaAvailable();
+
+	BattleAction action;
+	action.actionType = EActionType::HERO_SPELL;
+	action.side = BattleSide::ATTACKER;
+	action.spell = spell->getId();
+	action.spellOvercharge = 6;
+	action.aimToUnit(target);
+	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), action));
+	EXPECT_EQ(before - target->getAvailableHealth(), 1227);
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - 140);
+}
+
+TEST_F(NewHorizonsDirectDamageMechanicsTest, SpellPenetrationIgnoresTwentyPercentOfHostileTargetReductionAndMatchesPrediction)
+{
+	forceRealHeroScale = true;
+	usePerks = true;
+	prepare();
+	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 24, ChangeValueMode::ABSOLUTE);
+
+	const auto reduction = std::make_shared<Bonus>(BonusDuration::PERMANENT,
+		BonusType::SPELL_DAMAGE_REDUCTION, BonusSource::CREATURE_ABILITY, 50,
+		BonusSourceID(), BonusSubtypeID(SpellSchool::ANY));
+	target->addNewBonus(reduction);
+
+	spells::BattleCast withoutPerk(battle(), attackerSideHero, spells::Mode::HERO, spell);
+	EXPECT_EQ(spell->battleMechanics(&withoutPerk)->adjustEffectValue(target), 34);
+	const auto spellCostBefore = attackerSideHero->getSpellCost(spell);
+
+	selectSpellPenetration();
+	auto * friendly = addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"),
+		BattleHex(leftHex - 1), 1000);
+	ASSERT_NE(friendly, nullptr);
+	friendly->addNewBonus(std::make_shared<Bonus>(*reduction));
+	spells::BattleCast cast(battle(), attackerSideHero, spells::Mode::HERO, spell);
+	const auto mechanics = spell->battleMechanics(&cast);
+	EXPECT_EQ(mechanics->getEffectValue(), 68);
+	EXPECT_EQ(mechanics->adjustEffectValue(target), 40);
+	EXPECT_EQ(mechanics->adjustEffectValue(friendly), 34)
+		<< "Spell Penetration applies only to hostile targets";
+	ASSERT_EQ(attackerSideHero->getSpellCost(spell), spellCostBefore)
+		<< "Spell Penetration must not alter the Mana cost";
+
+	const auto targetHealthBefore = target->getAvailableHealth();
+	const auto manaBefore = attackerSideHero->getManaAvailable();
+
+	BattleAction action;
+	action.actionType = EActionType::HERO_SPELL;
+	action.side = BattleSide::ATTACKER;
+	action.spell = spell->getId();
+	action.aimToUnit(target);
+	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), action));
+	EXPECT_EQ(targetHealthBefore - target->getAvailableHealth(), 40);
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBefore - spellCostBefore);
+}
+
+TEST_F(NewHorizonsDirectDamageMechanicsTest, SpellPenetrationCaptureMatchesDelayedAndProjectedDamage)
+{
+	forceRealHeroScale = true;
+	usePerks = true;
+	authoredRules = savedV3Formula();
+	selectedSpellKey = "core:lightningBolt";
+	authoredRules["spells"][selectedSpellKey]["directDamage"]["base"].Integer() = 10000;
+	authoredRules["spells"][selectedSpellKey]["directDamage"]["powerCoefficient"].Integer() = 0;
+	prepare();
+	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 0, ChangeValueMode::ABSOLUTE);
+	const auto reduction = std::make_shared<Bonus>(BonusDuration::PERMANENT,
+		BonusType::SPELL_DAMAGE_REDUCTION, BonusSource::CREATURE_ABILITY, 50,
+		BonusSourceID(), BonusSubtypeID(SpellSchool::ANY));
+	target->addNewBonus(reduction);
+	auto * friendly = addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"),
+		BattleHex(leftHex - 1), 1000);
+	ASSERT_NE(friendly, nullptr);
+	friendly->addNewBonus(std::make_shared<Bonus>(*reduction));
+	spells::BattleCast plain(battle(), attackerSideHero, spells::Mode::HERO, spell);
+	EXPECT_EQ(spell->battleMechanics(&plain)->adjustEffectValue(target), 5000);
+	selectSpellPenetration();
+	spells::BattleCast penetrating(battle(), attackerSideHero, spells::Mode::HERO, spell);
+	const auto captured = spell->battleMechanics(&penetrating);
+	EXPECT_EQ(captured->getEffectValue(), 10000);
+	EXPECT_EQ(captured->adjustEffectValue(target), 6000);
+	EXPECT_EQ(captured->adjustEffectValue(friendly), 5000);
+	EXPECT_EQ(captured->adjustEffectValue(target), 6000)
+		<< "The accepted spell retains its recipient penetration";
+	spells::BattleCast freshSelected(battle(), attackerSideHero, spells::Mode::HERO, spell);
+	EXPECT_EQ(spell->battleMechanics(&freshSelected)->adjustEffectValue(target), 6000);
+	EXPECT_EQ(captured->adjustEffectValue(target), 6000);
+	EXPECT_EQ(captured->adjustEffectValue(friendly), 5000);
+
+	const auto delayedCapture = captured->getCapturedMdrPenetration();
+	EXPECT_EQ(newHorizonsPlague::adjustedTickDamage(*battle(), BattleSide::ATTACKER,
+		target, 10000), 5000);
+	EXPECT_EQ(newHorizonsSoulChain::adjustedEchoDamage(*battle(), BattleSide::ATTACKER,
+		target, 40000, 2500), 5000);
+	EXPECT_EQ(newHorizonsPlague::adjustedTickDamage(*battle(), BattleSide::ATTACKER,
+		target, 10000, &delayedCapture), 6000);
+	EXPECT_EQ(newHorizonsPlague::adjustedTickDamage(*battle(), BattleSide::ATTACKER,
+		friendly, 10000, &delayedCapture), 5000);
+	EXPECT_EQ(newHorizonsSoulChain::adjustedEchoDamage(*battle(), BattleSide::ATTACKER,
+		friendly, 40000, 2500, &delayedCapture), 5000);
+	const auto hypnosis = std::make_shared<Bonus>(BonusDuration::PERMANENT,
+		BonusType::HYPNOTIZED, BonusSource::OTHER, 1, BonusSourceID());
+	target->addNewBonus(hypnosis);
+	friendly->addNewBonus(std::make_shared<Bonus>(*hypnosis));
+	ASSERT_EQ(battle()->battleGetOwner(target), attackerSideHero->getOwner());
+	ASSERT_EQ(battle()->battleGetOwner(friendly), defenderSideHero->getOwner());
+	EXPECT_EQ(captured->adjustEffectValue(target), 5000);
+	EXPECT_EQ(captured->adjustEffectValue(friendly), 6000);
+	EXPECT_EQ(captured->adjustRecipientDamage(target, 10000), 5000);
+	EXPECT_EQ(captured->adjustRecipientDamage(friendly, 10000), 6000);
+	EXPECT_EQ(newHorizonsPlague::adjustedTickDamage(*battle(), BattleSide::ATTACKER,
+		target, 10000, &delayedCapture), 5000);
+	EXPECT_EQ(newHorizonsSoulChain::adjustedEchoDamage(*battle(), BattleSide::ATTACKER,
+		friendly, 40000, 2500, &delayedCapture), 6000);
+	target->removeBonus(hypnosis);
+	friendly->removeBonuses(Selector::type()(BonusType::HYPNOTIZED));
+	const auto healthBefore = target->getAvailableHealth();
+	const auto manaBefore = attackerSideHero->getManaAvailable();
+	BattleAction action;
+	action.actionType = EActionType::HERO_SPELL;
+	action.side = BattleSide::ATTACKER;
+	action.spell = spell->getId();
+	action.aimToUnit(target);
+	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), action));
+	EXPECT_EQ(healthBefore - target->getAvailableHealth(), 6000);
+}
 
 TEST_F(NewHorizonsDirectDamageMechanicsTest, SavedV3SlowCapsAtFiftyPercentInItsAppliedInitiativeBonus)
 {

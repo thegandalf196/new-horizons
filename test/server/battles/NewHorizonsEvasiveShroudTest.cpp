@@ -241,6 +241,75 @@ protected:
 };
 }
 
+TEST_F(NewHorizonsEvasiveShroudTest, LegalAdvancedFlankProtectsAttackerBeforeRetaliation)
+{
+	startGameWithDungeonHero();
+	selectEvasiveShroud(attackerSideHero);
+	startBattle();
+	removeStartingUnits();
+	auto * target = addStack(BattleSide::DEFENDER, creatureByName("core:peasant"), BattleHex(81), 3000);
+	auto * front = addStack(BattleSide::ATTACKER, creatureByName("core:angel"), BattleHex(80), 1);
+	auto * flanker = addStack(BattleSide::ATTACKER, creatureByName("core:angel"), BattleHex(82), 20);
+	auto * shooter = addStack(BattleSide::ATTACKER, creatureByName("core:archer"), BattleHex(3, 5), 1);
+	auto * reserve = addStack(BattleSide::ATTACKER, creatureByName("core:zombie"), BattleHex(4, 9), 1);
+	ASSERT_NE(target, nullptr);
+	ASSERT_NE(front, nullptr);
+	ASSERT_NE(flanker, nullptr);
+	ASSERT_NE(shooter, nullptr);
+	ASSERT_NE(reserve, nullptr);
+	blockRetaliation(front);
+	blockRetaliation(shooter);
+	beginCombat();
+	advanceUntilActive(target);
+	ASSERT_TRUE(act(target, BattleAction::makeDefend(target)));
+
+	const BattleAttackInfo frontAttack(front, target, 0, false);
+	const BattleAttackInfo rangedAttack(shooter, target, 0, true);
+	const BattleAttackInfo flankAttack(flanker, target, 0, false);
+	EXPECT_FALSE(battle()->battleIsShroudFlankingAttack(frontAttack));
+	EXPECT_FALSE(battle()->battleIsShroudFlankingAttack(rangedAttack));
+	ASSERT_TRUE(battle()->battleIsShroudFlankingAttack(flankAttack));
+
+	ASSERT_TRUE(attack(front, target->getPosition()));
+	EXPECT_FALSE(hasEvasiveProtection(front));
+	ASSERT_TRUE(shoot(shooter, target));
+	EXPECT_FALSE(hasEvasiveProtection(shooter));
+	ASSERT_TRUE(target->alive());
+	const auto primaryFlankRange = battle()->calculateDmgRange(BattleAttackInfo(flanker, target, 0, false)).damage;
+	ASSERT_GT(primaryFlankRange.max, 0);
+	ASSERT_LT(primaryFlankRange.max, target->getAvailableHealth())
+		<< "The target's remaining health must exceed the maximum primary flank damage";
+	BattleAttackInfo retaliationEstimate(target, flanker, 0, false);
+	retaliationEstimate.retaliation = true;
+	const auto unprotectedRetaliationRange = battle()->calculateDmgRange(retaliationEstimate).damage;
+	ASSERT_LT(unprotectedRetaliationRange.max, flanker->getAvailableHealth())
+		<< "Even an unprotected retaliation must leave the flanker alive for the reduction check";
+	ASSERT_TRUE(attack(flanker, target->getPosition()));
+	ASSERT_TRUE(flanker->alive());
+	ASSERT_TRUE(target->alive());
+	EXPECT_EQ(evasiveProtectionCount(flanker), 1u);
+	EXPECT_TRUE(std::ranges::any_of(server.battleLogLines, [](const auto & line)
+	{
+		return line.find("Evasive Shroud grants") != std::string::npos;
+	})) << "The actual hit reports the acquired protection in combat feedback";
+
+	const auto retaliation = std::ranges::find_if(server.attacks, [target](const BattleAttack & entry)
+	{
+		return entry.counter() && entry.stackAttacking == target->unitId();
+	});
+	ASSERT_NE(retaliation, server.attacks.end()) << "The target should make its ordinary retaliation after the flank";
+	const auto hit = std::ranges::find(retaliation->bsa, flanker->unitId(), &BattleStackAttacked::stackAttacked);
+	ASSERT_NE(hit, retaliation->bsa.end());
+	EXPECT_GT(hit->damageAmount, 0);
+
+	BattleAttackInfo protectedRetaliation(target, flanker, 0, false);
+	protectedRetaliation.retaliation = true;
+	const auto protectedRange = battle()->calculateDmgRange(protectedRetaliation).damage;
+	EXPECT_LT(protectedRange.max, unprotectedRetaliationRange.max)
+		<< "The live marker lowers the target's physical damage against its protected attacker";
+	EXPECT_LE(hit->damageAmount, protectedRange.max);
+}
+
 
 TEST_F(NewHorizonsEvasiveShroudTest, RepeatedAcceptedStrikesRefreshOneMarkerUntilItsNextRealActivation)
 {

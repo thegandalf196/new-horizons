@@ -237,15 +237,12 @@ TEST_F(NewHorizonsVanishTest, ActualFlankKillKeepsMovementOnlyUIAndAIThenAccepts
 		ai.activeStack(BattleID(0), first);
 	ASSERT_EQ(cb->actions.size(), 1u);
 	const auto & aiAction = cb->actions.front();
-	EXPECT_TRUE(aiAction.actionType == EActionType::WALK || aiAction.actionType == EActionType::NO_ACTION);
-	if(aiAction.actionType == EActionType::WALK)
-	{
-		const auto aiTarget = aiAction.getTarget(battle());
-		ASSERT_EQ(aiTarget.size(), 1u);
-		const auto aiPath = battle()->getPath(first->getPosition(), aiTarget.front().hexValue, first);
-		EXPECT_GT(aiPath.second, 0);
-		EXPECT_LE(aiPath.second, first->pursuitMovementRemaining);
-	}
+	ASSERT_EQ(aiAction.actionType, EActionType::WALK);
+	const auto aiTarget = aiAction.getTarget(battle());
+	ASSERT_EQ(aiTarget.size(), 1u);
+	const auto aiPath = battle()->getPath(first->getPosition(), aiTarget.front().hexValue, first);
+	EXPECT_GT(aiPath.second, 0);
+	EXPECT_LE(aiPath.second, first->pursuitMovementRemaining);
 	const auto oldPosition = first->getPosition();
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), battle()->battleGetOwner(first),
 		BattleAction::makeMove(first, target->getPosition())));

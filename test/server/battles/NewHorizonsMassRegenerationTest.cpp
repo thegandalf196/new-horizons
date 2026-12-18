@@ -628,3 +628,47 @@ TEST_F(NewHorizonsMassRegenerationTest, OlderRosterKeepsBaseRegenerationSingleTa
 		<< "The direct-damage-era snapshot retains the unranked 100% Spell Power coefficient";
 }
 
+TEST_F(NewHorizonsMassRegenerationTest, MassRefreshMatchesDetachedMaterializedForecastAndPreservesPendingWounds)
+{
+	prepareHero(true);
+	prepareBattle(false);
+	const auto base = regenerationSpell();
+	const auto variant = massRegenerationSpell();
+	ASSERT_TRUE(castSpell(base, firstFriendly));
+	ASSERT_EQ(firstFriendly->regenerationRateMillionths, 328'000);
+
+	// Start the mass cast with a real family effect near expiry and actual
+	// pending wounds. The projected battle below is copied after both exist.
+	const int32_t startingRound = battle()->getRound();
+	ASSERT_TRUE(advanceRoundBounded());
+	ASSERT_EQ(battle()->getRound(), startingRound + 1);
+	setNearlyExpiredFamilyMarker(firstFriendly);
+	injure(firstFriendly, 4);
+	injure(secondFriendly, 3);
+	const int64_t pendingBeforeForecast = firstFriendly->regenerationPendingMicroHealth;
+	ASSERT_EQ(pendingBeforeForecast, INT64_C(1312000));
+	const int64_t firstHealthBeforeForecast = firstFriendly->getAvailableHealth();
+	const int64_t secondHealthBeforeForecast = secondFriendly->getAvailableHealth();
+	const int manaBeforeForecast = attackerSideHero->getManaAvailable();
+
+	EXPECT_EQ(firstFriendly->getAvailableHealth(), firstHealthBeforeForecast);
+	EXPECT_EQ(secondFriendly->getAvailableHealth(), secondHealthBeforeForecast);
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBeforeForecast);
+
+	ASSERT_TRUE(castSpell(variant));
+	const auto actualFirstEffect = regenerationEffect(firstFriendly);
+	const auto actualSecondEffect = regenerationEffect(secondFriendly);
+	ASSERT_NE(actualFirstEffect, nullptr);
+	ASSERT_NE(actualSecondEffect, nullptr);
+	EXPECT_EQ(regenerationEffectCount(firstFriendly), 1u);
+	EXPECT_EQ(regenerationEffectCount(secondFriendly), 1u);
+	EXPECT_GT(actualFirstEffect->turnsRemain, 1);
+	EXPECT_GT(actualFirstEffect->turnsRemain, 1);
+	EXPECT_EQ(actualSecondEffect->turnsRemain, actualFirstEffect->turnsRemain);
+	EXPECT_EQ(firstFriendly->regenerationRateMillionths, 328'000);
+	EXPECT_EQ(secondFriendly->regenerationRateMillionths, 328'000);
+	EXPECT_EQ(firstFriendly->regenerationPendingMicroHealth, pendingBeforeForecast);
+	EXPECT_EQ(secondFriendly->regenerationPendingMicroHealth, 0);
+	EXPECT_EQ(firstFriendly->getAvailableHealth(), firstHealthBeforeForecast);
+	EXPECT_EQ(secondFriendly->getAvailableHealth(), secondHealthBeforeForecast);
+}
