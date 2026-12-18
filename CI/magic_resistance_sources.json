@@ -1588,6 +1588,11 @@
 					"status": "migrated",
 					"decision": "Admit Magic Shots alongside ordinary creature attacks to the Divine Fury forecast."
 				},
+				"client/battle/BattleForecastCache.cpp": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Copies the scalar flag into the hover forecast cache key; makes no damage or resistance decision."
+				},
 				"lib/battle/BattleAttackInfo.cpp": {
 					"count": 2,
 					"status": "migrated",
