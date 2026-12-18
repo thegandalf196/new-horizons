@@ -15,6 +15,7 @@
 #include "../../lib/battle/NewHorizonsCoordinatedMarks.h"
 #include "../../lib/battle/BattleAttackInfo.h"
 #include "../../lib/battle/engagement/Engagement.h"
+#include "../../lib/battle/engagement/EngagementPath.h"
 #include "../../lib/battle/engagement/EngagementReactions.h"
 #include "../../lib/battle/engagement/EngagementShares.h"
 #include "../../lib/battle/NewHorizonsConfluxCombatSpecialties.h"
@@ -2462,7 +2463,6 @@ BattleActionProcessor::MovementResult BattleActionProcessor::moveStack(const CBa
 
 	//initing necessary tables
 	auto accessibility = battle.getAccessibility(currentUnit);
-	const bool ghostWalk = newHorizonsShroud::rank(battle.battleGetOwnerHero(currentUnit)) > 0;
 	bool nightProwlerGrantedThisMove = false;
 	BattleHexArray passed;
 	//Ignore obstacles on starting position
@@ -2486,7 +2486,6 @@ BattleActionProcessor::MovementResult BattleActionProcessor::moveStack(const CBa
 	}
 
 	const auto reachability = battle.getReachability(currentUnit);
-	const bool passThrough = reachability.params.passThrough;
 	if(!reachability.isReachable(dest)
 		|| reachability.predecessors[dest.toInt()] == BattleHex::INVALID)
 	{
@@ -2529,242 +2528,30 @@ BattleActionProcessor::MovementResult BattleActionProcessor::moveStack(const CBa
 		return obst->obstacleType == CObstacleInstance::MOAT;
 	});
 
-
 	if (currentUnit->hasBonusOfType(BonusType::FLYING))
 	{
 		movementSuccess = commitFlyingMovement(battle, *currentUnit,
 			{start, dest, unitPath, pathDistance, unitMovementRange, canUseGate, dbState, hasWideMoat, voluntary},
 			livingInferno, result);
 	}
-	else //for non-flying creatures
+	else //for non-flying creatures: consume the described movement plan
 	{
-		BattleHexArray tiles;
+		const auto plan = battle::engagement::path::describeMove(battle, *currentUnit, dest,
+			voluntary ? battle::engagement::MoveKind::VOLUNTARY : battle::engagement::MoveKind::FORCED,
+			voluntary, unitMovementRange, &reachability, &accessibility);
 		BattleHex lastCommittedPosition = start;
-		const int tilesToMove = std::max<int>(unitPath.size() - unitMovementRange, 0);
-		int movementsLeft = static_cast<int>(unitPath.size())-1;
-		unitPath.insert(start);
-
-		// check if gate need to be open or closed at some point
-		BattleHex openGateAtHex;
-		BattleHex gateMayCloseAtHex;
-		if (canUseGate)
+		for(const auto & segment : plan.segments)
 		{
-			for (int i = static_cast<int>(unitPath.size())-1; i >= 0; i--)
+			if(!movementSuccess)
+				break;
+			for(const auto & hex : segment.passedTiles)
+				passed.insert(hex);
+
+			if(!segment.tiles.empty())
 			{
-				auto needOpenGates = [hasWideMoat, i, unitPath = unitPath](const BattleHex & hex) -> bool
-				{
-					if (hasWideMoat && hex == BattleHex::GATE_BRIDGE)
-						return true;
-					if (hex == BattleHex::GATE_BRIDGE && i-1 >= 0 && unitPath[i-1] == BattleHex::GATE_OUTER)
-						return true;
-					if (hex == BattleHex::GATE_OUTER || hex == BattleHex::GATE_INNER)
-						return true;
-
-					return false;
-				};
-
-				auto hex = unitPath[i];
-				if (!openGateAtHex.isValid() && dbState != EGateState::OPENED)
-				{
-					if (needOpenGates(hex) || needOpenGates(currentUnit->occupiedHex(hex)))
-						openGateAtHex = unitPath[i+1];
-
-					//gate may be opened and then closed during stack movement, but not other way around
-					if (openGateAtHex.isValid())
-						dbState = EGateState::OPENED;
-				}
-
-				if (!gateMayCloseAtHex.isValid() && dbState != EGateState::CLOSED)
-				{
-					if (hex == BattleHex::GATE_INNER && i-1 >= 0 && unitPath[i-1] != BattleHex::GATE_OUTER)
-					{
-						gateMayCloseAtHex = unitPath[i-1];
-					}
-					if (hasWideMoat)
-					{
-						if (hex == BattleHex::GATE_BRIDGE && i-1 >= 0 && unitPath[i-1] != BattleHex::GATE_OUTER)
-						{
-							gateMayCloseAtHex = unitPath[i-1];
-						}
-						else if (hex == BattleHex::GATE_OUTER && i-1 >= 0 &&
-							unitPath[i-1] != BattleHex::GATE_INNER &&
-							unitPath[i-1] != BattleHex::GATE_BRIDGE)
-						{
-							gateMayCloseAtHex = unitPath[i-1];
-						}
-					}
-					else if (hex == BattleHex::GATE_OUTER && i-1 >= 0 && unitPath[i-1] != BattleHex::GATE_INNER)
-					{
-						gateMayCloseAtHex = unitPath[i-1];
-					}
-				}
-			}
-		}
-
-		bool deferredGateClose = false;
-		auto trimToLastLegalTransitEndpoint = [&]() -> int
-		{
-			int lastLegalTile = -1;
-			for(int index = static_cast<int>(tiles.size()) - 1; index >= 0; --index)
-			{
-				if(accessibility.accessible(tiles[static_cast<size_t>(index)], currentUnit))
-				{
-					lastLegalTile = index;
-					break;
-				}
-			}
-
-			// The current position is the legal fallback when this segment starts
-			// inside a run of friendly occupied transit hexes.
-			BattleHex lastLegalHex = lastCommittedPosition;
-			if(lastLegalTile >= 0)
-			{
-				lastLegalHex = tiles[static_cast<size_t>(lastLegalTile)];
-				std::vector<BattleHex> legalPrefix;
-				legalPrefix.reserve(static_cast<size_t>(lastLegalTile + 1));
-				for(int index = 0; index <= lastLegalTile; ++index)
-					legalPrefix.push_back(tiles[static_cast<size_t>(index)]);
-				tiles.clear();
-				for(const auto & tile : legalPrefix)
-					tiles.insert(tile);
-			}
-			else
-				tiles.clear();
-
-			for(int index = 0; index < static_cast<int>(unitPath.size()); ++index)
-				if(unitPath[static_cast<size_t>(index)] == lastLegalHex)
-					return index - 1;
-			return -1;
-		};
-		while(movementSuccess)
-		{
-			if (movementsLeft<tilesToMove)
-				throw std::runtime_error("Movement terminated abnormally");
-
-			bool gateStateChanging = false;
-			bool openGateBeforeTransit = false;
-			bool deferredTransitHazard = false;
-			BattleHexArray transitHazardPositions;
-			int resumeMovementLeft = -1;
-			//special handling for opening gate on from starting hex
-			if (openGateAtHex.isValid() && openGateAtHex == start)
-				gateStateChanging = true;
-			else
-			{
-				for (bool obstacleHit = false; (!obstacleHit) && (!gateStateChanging) && (movementsLeft >= tilesToMove); --movementsLeft)
-				{
-					BattleHex hex = unitPath[movementsLeft];
-					tiles.insert(hex);
-					const auto footprint = currentUnit->getHexes(hex);
-					const bool crossingPassingLinesStack = std::ranges::any_of(footprint, [&](const BattleHex & occupiedHex)
-					{
-						return occupiedHex.isValid()
-							&& reachability.params.friendlyTransit.test(static_cast<size_t>(occupiedHex.toInt()));
-					});
-					const bool crossingPassThroughStack = passThrough && !crossingPassingLinesStack
-						&& std::ranges::any_of(footprint, [&](const BattleHex & occupiedHex)
-						{
-							if(!occupiedHex.isValid())
-								return false;
-							const auto * occupant = battle.battleGetStackByPos(occupiedHex);
-							return occupant && occupant->unitId() != currentUnit->unitId();
-						});
-					const bool crossingOccupiedStack = crossingPassThroughStack
-						|| (ghostWalk && !crossingPassingLinesStack
-						&& std::ranges::any_of(footprint, [&](const BattleHex & occupiedHex)
-					{
-						return occupiedHex.isValid()
-							&& accessibility[occupiedHex.toInt()] == EAccessibility::ALIVE_STACK;
-						}));
-
-					const bool openingGateHere = openGateAtHex.isValid() && openGateAtHex == hex;
-					const bool closingGateHere = gateMayCloseAtHex.isValid() && gateMayCloseAtHex == hex;
-					if(openingGateHere && crossingPassingLinesStack)
-					{
-						// Open before traversing this friendly-occupied boundary. The
-						// current segment ends at its last legal tile; this tile is
-						// revisited after the gate update.
-						resumeMovementLeft = trimToLastLegalTransitEndpoint();
-						gateStateChanging = true;
-						openGateBeforeTransit = true;
-						continue;
-					}
-
-					if ((openingGateHere && !crossingPassingLinesStack)
-						|| (closingGateHere && !crossingPassingLinesStack))
-					{
-						gateStateChanging = true;
-					}
-
-					bool obstacleOnFootprint = !battle.battleGetAllObstaclesOnPos(hex, false).empty();
-					if(currentUnit->doubleWide())
-					{
-						BattleHex otherHex = currentUnit->occupiedHex(hex);
-						if(otherHex.isValid() && !battle.battleGetAllObstaclesOnPos(otherHex, false).empty())
-							obstacleOnFootprint = true;
-					}
-					const bool alreadyProcessedObstacle = std::ranges::all_of(footprint, [&](const BattleHex & occupiedHex)
-					{
-						return !occupiedHex.isValid() || passed.contains(occupiedHex);
-					});
-
-					// PASS_THROUGH traverses solid obstacle cells as well as stacks.
-					// Resolve any obstacle trigger at its crossed footprint without
-					// committing the unit to that non-endpoint tile.
-					if(passThrough && obstacleOnFootprint && !alreadyProcessedObstacle)
-					{
-						resumeMovementLeft = trimToLastLegalTransitEndpoint();
-						transitHazardPositions.insert(hex);
-						deferredTransitHazard = true;
-						obstacleHit = true;
-					}
-					//if we walked onto something, finalize this portion of stack movement check into obstacle
-					else if(!crossingOccupiedStack && obstacleOnFootprint && !alreadyProcessedObstacle)
-					{
-						if(crossingPassingLinesStack)
-						{
-							// Do not stop on the occupied cell. First commit only the
-							// legal prefix, trigger the obstacle at this crossed
-							// footprint, then resume only if movement continues.
-							resumeMovementLeft = trimToLastLegalTransitEndpoint();
-							transitHazardPositions.insert(hex);
-							deferredTransitHazard = true;
-							obstacleHit = true;
-						}
-						else
-							obstacleHit = true;
-					}
-
-					if(closingGateHere && crossingPassingLinesStack && !deferredTransitHazard)
-					{
-						// The unit is already beyond the gate, but this friendly
-						// footprint cannot be a close-gate movement endpoint.
-						deferredGateClose = true;
-						gateMayCloseAtHex = BattleHex();
-					}
-
-					if(!obstacleHit)
-						passed.insert(hex);
-
-					// Stop the presentation segment at the first legal endpoint
-					// entering a waiting shooter's range. Occupied transit hexes
-					// cannot be published as a stack position; defer to the next
-					// legal endpoint rather than corrupting the battle occupancy.
-					if(voluntary && !crossingOccupiedStack && !crossingPassingLinesStack
-						&& accessibility.accessible(hex, currentUnit)
-						&& !battle.battleGetOverwatchReactors(currentUnit, lastCommittedPosition, hex).empty())
-						obstacleHit = true;
-				}
-			}
-			if(resumeMovementLeft >= 0)
-				movementsLeft = resumeMovementLeft;
-
-			if (!tiles.empty())
-			{
-				//commit movement
 				const BattleHex previousSegmentPosition = currentUnit->getPosition();
 				int segmentDistance = 0;
-				for(const auto & hex : tiles)
+				for(const auto & hex : segment.tiles)
 				{
 					if(hex == lastCommittedPosition)
 						continue;
@@ -2779,7 +2566,7 @@ BattleActionProcessor::MovementResult BattleActionProcessor::moveStack(const CBa
 					result.distance += segmentDistance;
 					sm.distance = segmentDistance;
 					sm.teleporting = false;
-					sm.tilesToMove = tiles;
+					sm.tilesToMove = segment.tiles;
 					const bool nightProwlerTriggered = !nightProwlerGrantedThisMove
 						&& battle.battleNightProwlerCrossesEnemy(currentUnit, sm.tilesToMove);
 					breakSanctuary(battle, currentUnit);
@@ -2824,59 +2611,45 @@ BattleActionProcessor::MovementResult BattleActionProcessor::moveStack(const CBa
 						break;
 					}
 				}
-				tiles.clear();
 			}
 
 			//we don't handle obstacle at the destination tile -> it's handled separately in the if at the end
-			if (currentUnit->getPosition() != dest)
+			if(currentUnit->getPosition() != dest)
 			{
-				if(movementSuccess && start != currentUnit->getPosition())
+				if(segment.checkObstacles && movementSuccess && start != currentUnit->getPosition())
 				{
 					movementSuccess &= battle.handleObstacleTriggersForUnit(*gameHandler->spellEnv, *currentUnit, passed);
 					passed.insert(currentUnit->getPosition());
 					if(currentUnit->doubleWide())
 						passed.insert(currentUnit->occupiedHex());
 				}
-				if (gateStateChanging && !openGateBeforeTransit)
+				if(segment.gateAction == battle::engagement::GateAction::OPEN && !segment.gateBeforeTransit)
 				{
-					if (currentUnit->getPosition() == openGateAtHex)
+					if(currentUnit->alive())
 					{
-						openGateAtHex = BattleHex();
-						//only open gate if stack is still alive
-						if (currentUnit->alive())
-						{
-							BattleUpdateGateState db;
-							db.battleID = battle.getBattle()->getBattleID();
-							db.state = EGateState::OPENED;
-							gameHandler->sendAndApply(db);
-						}
-					}
-					else if (currentUnit->getPosition() == gateMayCloseAtHex)
-					{
-						gateMayCloseAtHex = BattleHex();
-						owner->updateGateState(battle);
+						BattleUpdateGateState db;
+						db.battleID = battle.getBattle()->getBattleID();
+						db.state = EGateState::OPENED;
+						gameHandler->sendAndApply(db);
 					}
 				}
+				else if(segment.gateAction == battle::engagement::GateAction::CLOSE)
+				{
+					owner->updateGateState(battle);
+				}
 
-				if(deferredTransitHazard && movementSuccess)
+				if(!segment.transitHazards.empty() && movementSuccess)
 				{
 					movementSuccess = battle.handleObstacleTriggersForUnitAtPositions(
-						*gameHandler->spellEnv, *currentUnit, transitHazardPositions, passed);
-					for(const auto & position : transitHazardPositions)
+						*gameHandler->spellEnv, *currentUnit, segment.transitHazards, passed);
+					for(const auto & position : segment.transitHazards)
 						passed.insert(currentUnit->getHexes(position));
-
 					if(movementSuccess)
-					{
-						// The stack stayed at its last legal position while the
-						// crossed hazard resolved. Revisit that path step now that
-						// its obstacle has already been processed.
 						continue;
-					}
 				}
 
-				if(openGateBeforeTransit)
+				if(segment.gateBeforeTransit && segment.gateAction == battle::engagement::GateAction::OPEN)
 				{
-					openGateAtHex = BattleHex();
 					if(movementSuccess && currentUnit->alive())
 					{
 						BattleUpdateGateState db;
@@ -2885,21 +2658,15 @@ BattleActionProcessor::MovementResult BattleActionProcessor::moveStack(const CBa
 						gameHandler->sendAndApply(db);
 					}
 					if(movementSuccess)
-					{
 						continue;
-					}
 				}
 
-				if(deferredGateClose)
-				{
+				if(segment.deferredGateClose)
 					owner->updateGateState(battle);
-					deferredGateClose = false;
-				}
 			}
 			else
 			{
-				//movement finished normally: we reached destination
-				if(deferredGateClose)
+				if(segment.deferredGateClose)
 					owner->updateGateState(battle);
 				break;
 			}

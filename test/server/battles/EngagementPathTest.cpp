@@ -5,6 +5,7 @@
 
 #include "../../../lib/IGameSettings.h"
 #include "../../../lib/battle/CObstacleInstance.h"
+#include "../../../lib/battle/engagement/EngagementPath.h"
 #include "../../../lib/mapping/CMap.h"
 #include "../../../lib/networkPacks/PacksForClientBattle.h"
 
@@ -343,5 +344,117 @@ TEST_F(EngagementPathTest, StationaryAttackerOnFireWallRefusesStandingHexTrigger
 	EXPECT_EQ(volley.unsupported, "a standing-hex obstacle trigger");
 	EXPECT_FALSE(volley.actsBeforeFirstBlow);
 	remove(shooter, target);
+	clear();
+}
+
+TEST_F(EngagementPathTest, DescribeMoveCoversPlainMovesObstaclesAndOverwatch)
+{
+	startGame();
+	ASSERT_NO_FATAL_FAILURE(train(defenderSideHero, "battlecraft", {"overwatch"}));
+	startBattle();
+	beginCombat();
+
+	// 1. Plain voluntary move through Fire Wall: describeMove splits at the obstacle and server moveStack consumes it.
+	place(SpellID::FIRE_WALL, "core:fireWallTrigger", BattleHex(6, 5));
+	auto * mover = addStack(BattleSide::ATTACKER, creatureByName("core:swordsman"), BattleHex(5, 5), 10);
+	ASSERT_TRUE(mover);
+	const BattleHex dest(9, 5);
+	const auto firePlan = battle::engagement::path::describeMove(*battle(), *mover, dest,
+		battle::engagement::MoveKind::VOLUNTARY, true, static_cast<int>(mover->getMovementRange()));
+	EXPECT_EQ(firePlan.kind, battle::engagement::MoveKind::VOLUNTARY);
+	EXPECT_EQ(firePlan.distance, 4);
+	EXPECT_GE(firePlan.segments.size(), 2u);
+	ASSERT_EQ(firePlan.hazards.size(), 1u);
+	EXPECT_EQ(firePlan.hazards.front().obstacle, obstacleId);
+	EXPECT_FALSE(firePlan.hazards.front().stops);
+	const int64_t hpBefore = mover->getAvailableHealth();
+	battle()->activeStack = mover->unitId();
+	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), battle()->sideToPlayer(mover->unitSide()),
+		BattleAction::makeMove(mover, dest)));
+	EXPECT_EQ(mover->getPosition(), dest);
+	EXPECT_LT(mover->getAvailableHealth(), hpBefore) << "moveStack triggered Fire Wall along described segment";
+	remove(mover, nullptr);
+	clear();
+
+	// 2. Plain voluntary move stopped by hidden Quicksand (non-native terrain so the mover walks into it).
+	place(SpellID::QUICKSAND, "", BattleHex(6, 5), true, true);
+	mover = addStack(BattleSide::ATTACKER, creatureByName("core:swordsman"), BattleHex(5, 5), 10);
+	ASSERT_TRUE(mover);
+	const auto sand = battle()->battleGetObstacleByID(obstacleId);
+	ASSERT_TRUE(sand);
+	for(const auto terrain : {ETerrainId::DIRT, ETerrainId::SAND, ETerrainId::GRASS, ETerrainId::SNOW, ETerrainId::SWAMP})
+	{
+		battle()->terrainType = terrain;
+		if(!battle()->battleIsObstacleVisibleForSide(*sand, BattleSide::ATTACKER))
+			break;
+	}
+	ASSERT_FALSE(battle()->battleIsObstacleVisibleForSide(*sand, BattleSide::ATTACKER));
+	const auto sandPlan = battle::engagement::path::describeMove(*battle(), *mover, dest,
+		battle::engagement::MoveKind::VOLUNTARY, true, static_cast<int>(mover->getMovementRange()));
+	EXPECT_GE(sandPlan.segments.size(), 2u);
+	ASSERT_EQ(sandPlan.hazards.size(), 1u);
+	EXPECT_TRUE(sandPlan.hazards.front().stops);
+	battle()->activeStack = mover->unitId();
+	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), battle()->sideToPlayer(mover->unitSide()),
+		BattleAction::makeMove(mover, dest)));
+	EXPECT_EQ(mover->getPosition(), BattleHex(6, 5)) << "moveStack stopped on described Quicksand segment";
+	remove(mover, nullptr);
+	clear();
+
+	// 3. Plain voluntary move drawing Overwatch shot along the described segment.
+	auto * shooter = addStack(BattleSide::DEFENDER, creatureByName("core:archer"), BattleHex(14, 2), 20);
+	ASSERT_TRUE(shooter);
+	spend(shooter, [this](battle::CUnitState & state)
+	{
+		state.battlecraftOverwatchReadyRound = battle()->getRound();
+		state.battlecraftOverwatchUsedRound = -1;
+		state.shots.reset();
+	});
+	mover = addStack(BattleSide::ATTACKER, creatureByName("core:swordsman"), BattleHex(5, 5), 10);
+	ASSERT_TRUE(mover);
+	const auto owPlan = battle::engagement::path::describeMove(*battle(), *mover, dest,
+		battle::engagement::MoveKind::VOLUNTARY, true, static_cast<int>(mover->getMovementRange()));
+	EXPECT_EQ(owPlan.overwatch.size(), 1u);
+	EXPECT_TRUE(std::ranges::any_of(owPlan.segments, [id = shooter->unitId()](const auto & seg)
+	{
+		return vstd::contains(seg.overwatchReactors, id);
+	}));
+	const int64_t hpBeforeOw = mover->getAvailableHealth();
+	battle()->activeStack = mover->unitId();
+	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), battle()->sideToPlayer(mover->unitSide()),
+		BattleAction::makeMove(mover, dest)));
+	EXPECT_LT(mover->getAvailableHealth(), hpBeforeOw) << "moveStack fired Overwatch on described segment";
+	remove(mover, shooter);
+}
+
+TEST_F(EngagementPathTest, DescribeForcedMoveCoversObstaclesWithoutOverwatch)
+{
+	startGame();
+	ASSERT_NO_FATAL_FAILURE(train(defenderSideHero, "battlecraft", {"overwatch"}));
+	startBattle();
+	beginCombat();
+
+	auto * shooter = addStack(BattleSide::DEFENDER, creatureByName("core:archer"), BattleHex(14, 2), 20);
+	ASSERT_TRUE(shooter);
+	spend(shooter, [this](battle::CUnitState & state)
+	{
+		state.battlecraftOverwatchReadyRound = battle()->getRound();
+		state.battlecraftOverwatchUsedRound = -1;
+		state.shots.reset();
+	});
+	place(SpellID::FIRE_WALL, "core:fireWallTrigger", BattleHex(7, 5));
+	auto * pushed = addStack(BattleSide::ATTACKER, creatureByName("core:swordsman"), BattleHex(5, 5), 10);
+	ASSERT_TRUE(pushed);
+
+	const std::vector<BattleHex> trajectory{BattleHex(6, 5), BattleHex(7, 5), BattleHex(8, 5)};
+	const auto forced = battle::engagement::path::describeForcedMove(*battle(), *pushed, trajectory);
+	EXPECT_EQ(forced.kind, battle::engagement::MoveKind::FORCED);
+	EXPECT_EQ(forced.distance, 3);
+	EXPECT_EQ(forced.destination, BattleHex(8, 5));
+	EXPECT_TRUE(forced.overwatch.empty()) << "forced displacement draws no Overwatch";
+	ASSERT_EQ(forced.hazards.size(), 1u);
+	EXPECT_EQ(forced.hazards.front().obstacle, obstacleId);
+	EXPECT_EQ(forced.segments.size(), 2u);
+	remove(pushed, shooter);
 	clear();
 }

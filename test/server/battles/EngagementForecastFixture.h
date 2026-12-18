@@ -145,7 +145,8 @@ protected:
 		BattleUnitsChanged pack;
 		pack.battleID = BattleID(0);
 		for(const auto * stack : {attacker, defender})
-			pack.changedStacks.emplace_back(stack->unitId(), UnitChanges::EOperation::REMOVE);
+			if(stack)
+				pack.changedStacks.emplace_back(stack->unitId(), UnitChanges::EOperation::REMOVE);
 		gameHandler->sendAndApply(pack);
 	}
 

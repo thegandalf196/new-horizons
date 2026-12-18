@@ -95,6 +95,51 @@ struct Hazard
 	bool operator==(const Hazard &) const = default;
 };
 
+/// How a unit traverses hexes: voluntary movement (plain move or attack approach) vs forced
+/// hex-by-hex displacement (push/pull). Teleports and blinks vanish and reappear without a hex leg.
+enum class MoveKind : uint8_t
+{
+	VOLUNTARY,
+	ATTACK_APPROACH,
+	FORCED
+};
+
+enum class GateAction : uint8_t
+{
+	NONE,
+	OPEN,
+	CLOSE
+};
+
+/// One described segment of a unit's movement path: the tiles committed in one step,
+/// any gate change, whether obstacles act here, and any crossed transit-hazard hexes.
+struct PathSegment
+{
+	BattleHexArray tiles;
+	BattleHexArray passedTiles; ///< hexes cleared without hitting an obstacle in this segment
+	GateAction gateAction = GateAction::NONE;
+	bool gateBeforeTransit = false;
+	bool deferredGateClose = false;
+	bool checkObstacles = false;
+	BattleHexArray transitHazards;
+	std::vector<uint32_t> overwatchReactors;
+};
+
+/// Complete described path of a unit's movement (plain move, attack approach, or forced displacement).
+struct MovementPlan
+{
+	MoveKind kind = MoveKind::VOLUNTARY;
+	BattleHex start = BattleHex::INVALID;
+	BattleHex destination = BattleHex::INVALID;
+	int distance = 0;
+	bool flying = false;
+	std::vector<PathSegment> segments;
+	std::vector<BattleHex> path;
+	std::vector<Hazard> hazards;
+	std::vector<Blow> overwatch;
+	std::string unfollowed;
+};
+
 /// The move before a melee attack or a Skirmisher's shot; an ordinary shot has none.
 struct Leg
 {
@@ -107,6 +152,7 @@ struct Leg
 	std::vector<Hazard> hazards;
 	/// The action asks a unit that strikes and returns to go back (makeMeleeAttack's returnAfterAttack).
 	bool returns = true;
+	MoveKind kind = MoveKind::ATTACK_APPROACH;
 };
 
 /// What the action deals beside the blows' own victims, in the order the server deals it.
