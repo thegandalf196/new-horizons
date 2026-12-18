@@ -17,9 +17,6 @@
 #include "../NewHorizonsFrozen.h"
 #include "../NewHorizonsOffense.h"
 #include "../NewHorizonsParalyzingGaze.h"
-#include "../ObstacleTriggerQueries.h"
-#include "../CObstacleInstance.h"
-#include "../UnitShieldState.h"
 #include "../../mapObjects/CGHeroInstance.h"
 
 VCMI_LIB_NAMESPACE_BEGIN
@@ -122,41 +119,6 @@ void engagementChances(const CBattleInfoCallback & battle, const Blow & blow, co
 		fortune.negativeLuckIgnored[*owner] = true;
 	else
 		info.unluckyStrike = true;
-}
-
-
-
-EngagementConsumed engagementConsumed(const CBattleInfoCallback & battle, const BattleAttackInfo & info,
-	const CUnitState & victim)
-{
-	EngagementConsumed result;
-	result.frozen = newHorizonsFrozen::isFrozen(victim);
-	result.shatter = result.frozen && newHorizonsFrozen::qualifiesForShatter(info, battle.getBattle()->getMagicRules());
-	result.bastion = newHorizonsCombatSkills::isPhysicalCreatureAttack(info.attacker, info.physicalDamage)
-		&& battle.battleHasBastionProtection(&victim);
-	return result;
-}
-
-/// Armorer Last Stand: a lethal physical hit on an eligible stack leaves one creature at 1 HP,
-/// once a battle for each side. Returns the damage the blow then deals.
-std::optional<int64_t> engagementLastStand(const CBattleInfoCallback & battle, const BattleAttackInfo & info,
-	const CUnitState & victim, int64_t struck, std::array<bool, 2> & spent)
-{
-	const auto side = battle.playerToSide(battle.battleGetOwner(&victim));
-	const auto index = engagementSideIndex(side);
-	if(!index || spent[*index] || battle.getBattle()->armorerLastStandUsed(side)
-		|| !newHorizonsArmorer::canTriggerLastStand(battle.battleGetOwnerHero(&victim), &victim)
-		|| !newHorizonsArmorer::isEligiblePhysicalAttack(info.attacker, info.physicalDamage))
-		return std::nullopt;
-	const auto preview = previewShieldDamage(victim, struck, DamageProvenance::PHYSICAL_CREATURE);
-	if(!preview || preview->healthLoss < victim.getAvailableHealth())
-		return std::nullopt;
-	const auto result = newHorizonsArmorer::resolveLastStandDamage(struck, struck - preview->postShield, 1,
-		victim.getAvailableHealth(), true, false);
-	if(!result.triggered)
-		return std::nullopt;
-	spent[*index] = true;
-	return result.damageToApply;
 }
 
 /// The effects the server removes once a blow has landed.
@@ -317,6 +279,7 @@ BlowOutcome engagementStrike(const CBattleInfoCallback & battle, EngagementParty
 	if(attackersBlow && blow.role == BlowRole::PRIMARY && victim.unitId() == engagement.relentlessTarget)
 		info.relentlessAssaultDamagePercent = engagement.relentlessPercent;
 	spent.targets.clear();
+	spent.vow.clear();
 	spent.reactions.clear();
 	spent.destroyed.clear();
 	if(engagement.coupled)
@@ -413,46 +376,6 @@ bool engagementPreempts(const CBattleInfoCallback & battle, EngagementParty & pa
 	return true;
 }
 
-/// The attacker's way to its attack hex, pause by pause as moveStack resolves it: the Overwatch
-/// shots, then the obstacles under the mover. False: the move ends there, and the attack with it.
-bool engagementPath(const CBattleInfoCallback & battle, const Engagement & engagement, EngagementParty & party, Roll roll,
-	bool chances, EngagementSpent & spent, Outcome & outcome)
-{
-	auto * mover = party.get(engagement.attacker);
-	for(int step = 0; mover && step < static_cast<int>(engagement.leg.path.size()); ++step)
-	{
-		for(int index = 0; index < static_cast<int>(engagement.blows.size()); ++index)
-		{
-			const auto & blow = engagement.blows[index];
-			auto * shooter = blow.role == BlowRole::OVERWATCH && blow.pathStep == step ? party.get(blow.actor) : nullptr;
-			if(!shooter || !engagementGateHolds(battle, blow, shooter->state(), mover->state(), 0, false, 0))
-				continue;
-			auto result = engagementStrike(battle, party, blow, index, *shooter, *mover, roll, chances, spent, outcome);
-			walkRecord(engagement, outcome, blow.victim, false, result.damage, result.kills);
-			outcome.blows.push_back(std::move(result));
-		}
-		bool stops = false;
-		for(const auto & hazard : engagement.leg.hazards)
-		{
-			const auto obstacle = hazard.step == step ? battle.battleGetObstacleByID(hazard.obstacle) : nullptr;
-			const auto * spell = dynamic_cast<const SpellCreatedObstacle *>(obstacle.get());
-			if(spell && mover->state().alive())
-			{
-				auto & state = mover->state();
-				const auto count = state.getCount();
-				const auto damage = obstacleTriggers::strike(battle, state, *spell);
-				walkRecord(engagement, outcome, state.unitId(), false, damage, count - state.getCount());
-			}
-			stops = stops || (hazard.step == step && hazard.stops);
-		}
-		if(stops || !mover->state().alive())
-			return false;
-	}
-	spent.previousDamage = 0;
-	spent.provokerFrozen = false;
-	return true;
-}
-
 cache::UnitFacts engagementFacts(const CBattleInfoCallback & battle, const Unit & unit)
 {
 	return cache::unit(battle, unit, [&battle, &unit]
@@ -522,6 +445,7 @@ Outcome walk(const CBattleInfoCallback & battle, const Engagement & engagement, 
 			}))
 			engagementCleave(battle, party, blow, roll, chances, spent, outcome);
 	}
+	engagementReturn(battle, engagement, party, attacker.getPosition(), spent);
 	for(const auto & share : engagement.shares)
 		if(share.kind == ShareKind::RAIN)
 			engagementRain(battle, party, share, outcome);

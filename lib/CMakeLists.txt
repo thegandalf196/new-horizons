@@ -215,6 +215,7 @@ set(lib_MAIN_SRCS
 	battle/engagement/EngagementShares.cpp
 	battle/engagement/EngagementUnit.cpp
 	battle/engagement/EngagementWalk.cpp
+	battle/engagement/EngagementWalkPath.cpp
 	battle/engagement/EngagementWalkShares.cpp
 	battle/DamageFinalization.cpp
 	battle/ResidualLife.cpp

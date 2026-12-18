@@ -80,6 +80,9 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
   moats and Land Mines the attacker meets on its way, Quicksand that holds it,
   and a Skirmisher's shot after its move are counted. A move through other
   units or the gate, or a Secret Tunnel sortie, shows the plain estimate.
+  Each blow is judged from where the attacker stands when it strikes, so
+  Defiant through a Paralyzing Gaze now counts after a move. Guardian
+  Spirit, Arcane Ward and Redemption shields take their part of each blow.
 - **Defiant is no longer used up when the retaliation is denied anyway,** as
   by a spell's retaliation block beside the attacker's own or by Feathered
   Feint's mark.

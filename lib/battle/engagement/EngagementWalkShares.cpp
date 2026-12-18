@@ -10,6 +10,12 @@
 #include "../NewHorizonsConfluxCombatSpecialties.h"
 #include "../NewHorizonsFrozen.h"
 #include "../NewHorizonsOffense.h"
+#include "../BodyHealthLoss.h"
+#include "../ConsecratedArmsCombat.h"
+#include "../NewHorizonsArmorer.h"
+#include "../SupportMachineMarkers.h"
+#include "../UnitShieldState.h"
+#include "../resistance/DamageClassification.h"
 #include "../../GameLibrary.h"
 #include "../../IGameSettings.h"
 
@@ -35,6 +41,39 @@ bool walkRises(const CUnitState & unit)
 
 }
 
+EngagementConsumed engagementConsumed(const CBattleInfoCallback & battle, const BattleAttackInfo & info,
+	const CUnitState & victim)
+{
+	EngagementConsumed result;
+	result.frozen = newHorizonsFrozen::isFrozen(victim);
+	result.shatter = result.frozen && newHorizonsFrozen::qualifiesForShatter(info, battle.getBattle()->getMagicRules());
+	result.bastion = newHorizonsCombatSkills::isPhysicalCreatureAttack(info.attacker, info.physicalDamage)
+		&& battle.battleHasBastionProtection(&victim);
+	return result;
+}
+
+/// Armorer Last Stand: a lethal physical hit on an eligible stack leaves one creature at 1 HP,
+/// once a battle for each side. Returns the damage the blow then deals.
+std::optional<int64_t> engagementLastStand(const CBattleInfoCallback & battle, const BattleAttackInfo & info,
+	const CUnitState & victim, int64_t struck, std::array<bool, 2> & spent, const DamageContext & context)
+{
+	const auto side = battle.playerToSide(battle.battleGetOwner(&victim));
+	const auto index = engagementSideIndex(side);
+	if(!index || spent[*index] || battle.getBattle()->armorerLastStandUsed(side)
+		|| !newHorizonsArmorer::canTriggerLastStand(battle.battleGetOwnerHero(&victim), &victim)
+		|| !newHorizonsArmorer::isEligiblePhysicalAttack(info.attacker, info.physicalDamage))
+		return std::nullopt;
+	const auto preview = previewShieldDamage(victim, struck, DamageProvenance::PHYSICAL_CREATURE, &context);
+	if(!preview || preview->healthLoss < victim.getAvailableHealth())
+		return std::nullopt;
+	const auto result = newHorizonsArmorer::resolveLastStandDamage(struck, struck - preview->postShield, 1,
+		victim.getAvailableHealth(), true, false);
+	if(!result.triggered)
+		return std::nullopt;
+	spent[*index] = true;
+	return result.damageToApply;
+}
+
 EngagementHit engagementHit(const CBattleInfoCallback & battle, const Engagement & engagement, const Blow & blow,
 	const BattleAttackInfo & info, WalkedUnit & victimUnit, Roll roll, bool attackersBlow, EngagementSpent & spent)
 {
@@ -48,11 +87,16 @@ EngagementHit engagementHit(const CBattleInfoCallback & battle, const Engagement
 	const auto countBefore = victim.getCount();
 	const auto healthBefore = victim.getAvailableHealth();
 	auto struck = engagementPick(result.range.damage, roll, attackersBlow);
-	const auto stand = engagementLastStand(battle, info, victim, struck, spent.lastStand);
+	// The hit's damage context, as applyBattleEffects gives it: Last Stand reads the shields
+	// it would meet, and the hit then meets them.
+	auto context = consecratedArms::strikeDamageContext(spent.vow, victim, strikeDamageClass(info));
+	context.machineMarkers = static_cast<int8_t>(std::max(1,
+		supportMachineMarkers::attackMarkers(battle, info.attacker, victim, info.shooting)));
+	const auto stand = engagementLastStand(battle, info, victim, struck, spent.lastStand, context);
 	if(stand)
 		struck = *stand;
 	// What the hit takes: shields and the unit's health cap it, and a clone takes none of it.
-	victim.damage(struck);
+	victim.damageWithContext(struck, false, strikeProvenance(info.attacker, info.physicalDamage), context);
 	// What the victim lost: a clone vanishes whole, whatever the blow's amount.
 	result.damage = healthBefore - victim.getAvailableHealth();
 	result.kills = countBefore - victim.getCount();

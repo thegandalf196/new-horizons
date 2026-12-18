@@ -1,6 +1,8 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #pragma once
 #include "ConsecratedArms.h"
+#include "UnitShieldState.h"
+#include <map>
 struct BattleAttackInfo;
 struct DamageEstimation;
 namespace consecratedArms
@@ -22,4 +24,8 @@ DLL_LINKAGE int64_t judgmentDamage(int64_t actualBodyDamage, int judgmentBP, boo
 DLL_LINKAGE JudgmentPotency judgmentPotency(const battle::Unit & source);
 DLL_LINKAGE int64_t judgmentRawDamage(const JudgmentPotency & potency, const battle::Unit & target, int64_t actualBodyDamage);
 DLL_LINKAGE int64_t casualtyLimit(int64_t currentCount, int casualtyCeilingBP);
+/// The damage context of one creature blow on `target`. `vow` holds the blow's Unbroken Vow
+/// casualty quotas, one for each unit it strikes, captured when the blow first strikes it.
+DLL_LINKAGE battle::DamageContext strikeDamageContext(std::map<uint32_t, battle::VowCasualtyQuota> & vow,
+	const battle::Unit & target, battle::DamageClass strikeClass);
 }

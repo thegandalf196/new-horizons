@@ -224,13 +224,16 @@ protected:
 	}
 
 	/// A melee attack after a real move: `name` walks or flies from (3, 5) to (9, 5) and strikes
-	/// a Swordsman stack at (10, 5).
-	void checkMove(const char * name, int attackers, int defenders, int seedValue)
+	/// a Swordsman stack at (10, 5). `prepare` readies the two before the attack is described.
+	void checkMove(const char * name, int attackers, int defenders, int seedValue,
+		const std::function<void(CStack *, CStack *)> & prepare = {})
 	{
 		auto * attacker = addStack(BattleSide::ATTACKER, creatureByName(name), BattleHex(3, 5), attackers);
 		auto * defender = addStack(BattleSide::DEFENDER, creatureByName("core:swordsman"), BattleHex(10, 5), defenders);
 		ASSERT_TRUE(attacker && defender);
 		calm(attacker, defender);
+		if(prepare)
+			prepare(attacker, defender);
 		const BattleHex from(9, 5);
 		const int distance = static_cast<int>(battle()->battleGetDistances(attacker, attacker->getPosition())[from.toInt()]);
 		ASSERT_GT(distance, 0);

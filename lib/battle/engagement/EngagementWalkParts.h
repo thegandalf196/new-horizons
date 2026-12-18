@@ -6,6 +6,7 @@
 #include "EngagementEvents.h"
 #include "EngagementUnit.h"
 #include "../LuckStrikesSpent.h"
+#include "../UnitShieldState.h"
 
 #include <functional>
 
@@ -74,6 +75,8 @@ struct EngagementSpent
 	std::vector<EngagementTarget> targets;
 	std::vector<EngagementReaction> reactions;
 	std::vector<uint32_t> destroyed;
+	/// The blow's Unbroken Vow casualty quotas, one for each unit it strikes (one packet's AttackContext).
+	std::map<uint32_t, VowCasualtyQuota> vow;
 };
 
 /// The once-a-blow states a hit uses up, judged before it lands.
@@ -95,8 +98,11 @@ void engagementChances(const CBattleInfoCallback & battle, const Blow & blow, co
 EngagementConsumed engagementConsumed(const CBattleInfoCallback & battle, const BattleAttackInfo & info,
 	const CUnitState & victim);
 std::optional<int64_t> engagementLastStand(const CBattleInfoCallback & battle, const BattleAttackInfo & info,
-	const CUnitState & victim, int64_t struck, std::array<bool, 2> & spent);
+	const CUnitState & victim, int64_t struck, std::array<bool, 2> & spent, const DamageContext & context);
 cache::UnitFacts engagementFacts(const CBattleInfoCallback & battle, const Unit & unit);
+/// The server's conditions for a blow, judged on the units as they are at that moment.
+bool engagementGateHolds(const CBattleInfoCallback & battle, const Blow & blow, const CUnitState & actor,
+	const CUnitState & victim, int64_t previousDamage, bool answersLost, int64_t killed);
 /// Counts what a hit did: on the two as dealt or taken, on any other unit by unit and side.
 void walkRecord(const Engagement & engagement, Outcome & outcome, uint32_t victim, bool attackers, int64_t damage,
 	int64_t kills);
@@ -119,6 +125,16 @@ public:
 	/// A live unit as the walk has it now.
 	const Unit & current(const Unit & live);
 };
+
+/// The attacker's way to its attack hex, pause by pause as moveStack resolves it: the Overwatch
+/// shots, then the obstacles under the mover. The mover stands where it pauses, then at the hex
+/// it attacks from. False: the move ends there, and the attack with it.
+bool engagementPath(const CBattleInfoCallback & battle, const Engagement & engagement, EngagementParty & party, Roll roll,
+	bool chances, EngagementSpent & spent, Outcome & outcome);
+/// Strike and return once the blows are over: the attacker goes back the way returnAfterMeleeStrike
+/// takes it, when it still can.
+void engagementReturn(const CBattleInfoCallback & battle, const Engagement & engagement, EngagementParty & party,
+	BattleHex start, const EngagementSpent & spent);
 
 /// A hit as makeAttack's applyBattleEffects strikes it: its range, Last Stand, what it uses up,
 /// and the payload entry and reactions of its victim. The caller ends what the hit ends.

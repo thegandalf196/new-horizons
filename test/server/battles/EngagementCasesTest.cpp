@@ -547,6 +547,45 @@ TEST_F(EngagementCasesTest, DefiantAnswersThroughAParalyzingGaze)
 	EXPECT_LT(unanswered, 60) << "Defiant kept some answers the token would take";
 }
 
+TEST_F(EngagementCasesTest, DefiantThroughAGazeIsJudgedWhereTheAttackerStrikesFrom)
+{
+	startGame();
+	ASSERT_NO_FATAL_FAILURE(learn(defenderSideHero, newHorizonsArmorer::SKILL_ID,
+		{newHorizonsCombatSkills::PAVISE_PERK_ID, "new-horizons:armorer.defiant", newHorizonsCombatSkills::BASTION_PERK_ID}));
+	startBattle();
+	beginCombat();
+	// Defiant needs the gazed stack able to strike its attacker back: from the hex the attacker
+	// moved to, not from the one it set out from.
+	unanswered = 0;
+	for(int seedValue = 1; seedValue <= 10; ++seedValue)
+	{
+		SCOPED_TRACE(testing::Message() << "seed " << seedValue);
+		ASSERT_NO_FATAL_FAILURE(checkMove("core:royalGriffin", 10, 20, seedValue, [this](CStack *, CStack * defender)
+		{
+			for(const auto side : {BattleSide::ATTACKER, BattleSide::DEFENDER})
+				battle()->getSide(side).armorerDefiant = {};
+			defender->addNewBonus(std::make_shared<Bonus>(newHorizonsParalyzingGaze::marker()));
+		}));
+	}
+	EXPECT_EQ(unanswered, 0) << "Defiant kept every answer the token would take";
+}
+
+TEST_F(EngagementCasesTest, AGuardianSpiritShieldIsStruckAsTheServerStrikesIt)
+{
+	startGame();
+	startBattle();
+	beginCombat();
+	// The walk's hits meet the shields the server's do, with the same damage context.
+	verifyRows(Striker::DOUBLE, Target::PLAIN, [this](CStack *, CStack * defender)
+	{
+		spend(defender, [](battle::CUnitState & state)
+		{
+			state.guardianSpiritHitPoints = 40;
+			state.guardianSpiritRoundsRemaining = 2;
+		});
+	}, {{10, 30}, {20, 20}});
+}
+
 TEST_F(EngagementCasesTest, FiveChancesAreSpannedAndASixthIsRefused)
 {
 	startGame();

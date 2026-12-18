@@ -21,15 +21,7 @@ namespace battleConsecratedArms
 {
 battle::DamageContext damageContext(AttackContext & attack, const battle::Unit & target, battle::DamageClass strikeClass)
 {
-	battle::VowCasualtyQuota * quota = nullptr;
-	if(consecratedArms::activePrayer(target, consecratedArms::Prayer::UNBROKEN_VOW))
-	{
-		const auto [entry, inserted] = attack.vow.try_emplace(target.unitId(),
-			battle::VowCasualtyQuota::capture(target.unitId(), target.getCount(),
-				consecratedArms::prayerValues(target, consecratedArms::Prayer::UNBROKEN_VOW).casualtyCeilingBP));
-		quota = &entry->second;
-	}
-	return {strikeClass, battle::DamageOrigin::CREATURE_STRIKE, quota};
+	return consecratedArms::strikeDamageContext(attack.vow, target, strikeClass);
 }
 
 std::vector<Judgment> prepareJudgment(const CBattleInfoCallback & battle,
