@@ -211,9 +211,9 @@ struct Outcome
 };
 
 /// The most kill thresholds of a first blow a forecast walks.
-constexpr int MAX_THRESHOLDS = 4;
+constexpr int MAX_THRESHOLDS = 8;
 /// The most walks a forecast adds for those thresholds; beyond them it is not shown.
-constexpr int MAX_THRESHOLD_WALKS = 32;
+constexpr int MAX_THRESHOLD_WALKS = 64;
 /// The cause a forecast with more outcomes than it walks is not shown for.
 inline constexpr const char * TOO_MANY_OUTCOMES = "too many outcomes";
 

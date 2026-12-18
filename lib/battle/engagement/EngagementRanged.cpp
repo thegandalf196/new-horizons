@@ -39,6 +39,8 @@ std::string engagementRangedUnsupported(const CBattleInfoCallback & battle, cons
 {
 	if(!facts.unsupported.empty())
 		return facts.unsupported;
+	// Cannot be reached today: only a ballista has a pending follow-up, and pairFacts refuses
+	// every war machine first. Kept for an ordinary shooter that may gain one.
 	if(battle.battleHasPendingRangedFollowUp(&shooter))
 		return "Master Gunner follow-up";
 	if(engagementAerial(battle, target))

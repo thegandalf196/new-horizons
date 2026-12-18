@@ -83,3 +83,37 @@ TEST_F(EngagementServerOrderTest, VolleyShotsAndAnswersComeInTheRulesOrder)
 	expectVolley(Shooter::LAST_SHOT, Mark::SHOOTS_BACK, [](uint32_t a, uint32_t d)
 		{ return std::vector<engagementTest::StruckBlow>{{a, d, false}, {d, a, true}}; });
 }
+
+TEST_F(EngagementServerOrderTest, ABerserkHypnotizedStackStrikesWithItsOwnHerosGrantedAttack)
+{
+	startGame();
+	// The defending hero grants its Swordsmen a second attack; the attacking hero grants nothing.
+	defenderSideHero->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT, BonusType::HERO_GRANTS_ATTACKS,
+		BonusSource::OTHER, 1, BonusSourceID(), BonusSubtypeID(creatureByName("core:swordsman"))));
+	startBattle();
+	BattleUnitsChanged clear;
+	clear.battleID = BattleID(0);
+	for(const auto * unit : battle()->battleGetAllUnits(false))
+		clear.changedStacks.emplace_back(unit->unitId(), UnitChanges::EOperation::REMOVE);
+	gameHandler->sendAndApply(clear);
+	// The defender's Swordsmen, Hypnotized by the attacker and in Berserk, strike the stack beside them.
+	auto * berserker = addStack(BattleSide::DEFENDER, creatureByName("core:swordsman"), BattleHex(6, 5), 20);
+	auto * target = addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), BattleHex(5, 5), 200);
+	ASSERT_TRUE(berserker && target);
+	calm(target, berserker);
+	grant(berserker, BonusType::HYPNOTIZED);
+	berserker->addNewBonus(std::make_shared<Bonus>(BonusDuration::UNTIL_OWN_ATTACK,
+		BonusType::ATTACKS_NEAREST_CREATURE, BonusSource::SPELL_EFFECT, 0, BonusSourceID(SpellID(SpellID::BERSERK))));
+	grant(berserker, BonusType::STACKS_INITIATIVE_BASE, 1000);
+	ASSERT_EQ(battle()->playerToSide(battle()->battleGetActionController(berserker)), BattleSide::ATTACKER);
+	// Counted for the stack's own side, the description plans the granted blow too.
+	EXPECT_EQ(battle::engagement::meleeEngagement(*battle(), *berserker, *target, {berserker->getPosition()},
+		BattleSide::DEFENDER).blows.size(), 3u);
+	server.attacks.clear();
+	beginCombat();
+	// Berserk acts for the side that owns the stack, so its hero's granted attack is struck:
+	// blow, answer, blow.
+	const auto b = berserker->unitId();
+	const auto t = target->unitId();
+	EXPECT_EQ(struck(), (std::vector<engagementTest::StruckBlow>{{b, t, false}, {t, b, true}, {b, t, false}}));
+}
