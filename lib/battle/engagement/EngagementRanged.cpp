@@ -13,6 +13,7 @@
 #include "../NewHorizonsArchery.h"
 #include "../NewHorizonsAttackControllers.h"
 #include "../NewHorizonsCoordinatedMarks.h"
+#include "../../entities/hero/NewHorizonsAerialSupremacy.h"
 
 VCMI_LIB_NAMESPACE_BEGIN
 
@@ -20,6 +21,18 @@ namespace battle::engagement
 {
 namespace
 {
+/// Whether `target` may answer with an Aerial Supremacy flight at all, wherever it stands: a
+/// Griffin of a hero with the specialty, judged before the shots that may clear its way.
+bool engagementAerial(const CBattleInfoCallback & battle, const Unit & target)
+{
+	if(target.creatureId() != CreatureID(CreatureID::decode("core:griffin"))
+		&& target.creatureId() != CreatureID(CreatureID::decode("core:royalGriffin")))
+		return false;
+	const auto side = battle.playerToSide(battle.battleGetOwner(&target));
+	return (side == BattleSide::ATTACKER || side == BattleSide::DEFENDER)
+		&& newHorizonsHeroes::aerialSupremacyEnabled(battle.battleGetFightingHero(side));
+}
+
 /// Why the server might resolve this volley differently from its plain shots; empty when nothing does.
 std::string engagementRangedUnsupported(const CBattleInfoCallback & battle, const Unit & shooter,
 	const Unit & target, const cache::PairFacts & facts)
@@ -28,7 +41,7 @@ std::string engagementRangedUnsupported(const CBattleInfoCallback & battle, cons
 		return facts.unsupported;
 	if(battle.battleHasPendingRangedFollowUp(&shooter))
 		return "Master Gunner follow-up";
-	if(newHorizonsAerialSupremacy::prepare(battle, &target, &shooter))
+	if(engagementAerial(battle, target))
 		return "Aerial Supremacy";
 	return {};
 }
@@ -36,7 +49,7 @@ std::string engagementRangedUnsupported(const CBattleInfoCallback & battle, cons
 /// A volley from `leg.from` at `percent` of the shots' damage, after the move there; `barrage`:
 /// Relentless Barrage may repeat it.
 Engagement engagementVolley(const CBattleInfoCallback & battle, const Unit & shooter, const Unit & target, const Leg & leg,
-	int percent, bool barrage)
+	int percent, bool barrage, BattleSide side)
 {
 	Engagement result{shooter.unitId(), target.unitId(), leg, {}, {}};
 	const bool moved = leg.from != shooter.getPosition();
@@ -61,8 +74,9 @@ Engagement engagementVolley(const CBattleInfoCallback & battle, const Unit & sho
 	// Counterfire reaction of makeAttack, read without consuming anything.
 	const bool feathered = newHorizonsCoordinatedMarks::deniesRetaliation(battle, BattleAttackInfo(&shooter, &target, 0, true));
 	const bool firstStrike = checks::strikesFirst(target, true, feathered);
-	// An Aerial Supremacy flight answers in the same place; such a volley is not walked.
-	const bool answers = !feathered && (newHorizonsAerialSupremacy::prepare(battle, &target, &shooter)
+	// An Aerial Supremacy flight answers in the same place, and may become possible only once
+	// a shot has cleared its way: such a volley keeps the place and is not walked.
+	const bool answers = !feathered && (engagementAerial(battle, target)
 		|| (target.hasBonusOfType(BonusType::RANGED_RETALIATION) && !shooter.hasBonusOfType(BonusType::BLOCKS_RANGED_RETALIATION)
 		&& battle.battleCanShootUnit(&target, answered, leg.from)));
 	const bool counterfire = newHorizonsArchery::canUseCounterfire(battle.battleGetOwnerHero(&target), &target)
@@ -73,7 +87,9 @@ Engagement engagementVolley(const CBattleInfoCallback & battle, const Unit & sho
 	Blow reaction = answer;
 	reaction.role = BlowRole::COUNTERFIRE;
 	reaction.gate = BlowGate::COUNTERFIRE_UNSPENT;
-	const int count = std::max(1, blowCount(battle, shooter, battle.playerToSide(battle.battleGetActionController(&shooter)), true));
+	if(side == BattleSide::NONE)
+		side = battle.playerToSide(battle.battleGetActionController(&shooter));
+	const int count = std::max(1, blowCount(battle, shooter, side, true));
 	for(int index = 0; index < count; ++index)
 	{
 		if(index == 0 && firstStrike && answers)
@@ -118,16 +134,17 @@ Engagement engagementVolley(const CBattleInfoCallback & battle, const Unit & sho
 }
 }
 
-Engagement rangedEngagement(const CBattleInfoCallback & battle, const Unit & shooter, const Unit & target, BattleHex aim)
+Engagement rangedEngagement(const CBattleInfoCallback & battle, const Unit & shooter, const Unit & target, BattleHex aim,
+	BattleSide side)
 {
 	const AttackForecastScope forecastScope;
-	return engagementVolley(battle, shooter, target, {shooter.getPosition(), 0, 0, aim}, 100, true);
+	return engagementVolley(battle, shooter, target, {shooter.getPosition(), 0, 0, aim}, 100, true, side);
 }
 
 Engagement skirmishEngagement(const CBattleInfoCallback & battle, const Unit & shooter, const Unit & target, const Leg & leg)
 {
 	const AttackForecastScope forecastScope;
-	return engagementVolley(battle, shooter, target, leg, newHorizonsArchery::SKIRMISHER_DAMAGE_PERCENT, false);
+	return engagementVolley(battle, shooter, target, leg, newHorizonsArchery::SKIRMISHER_DAMAGE_PERCENT, false, BattleSide::NONE);
 }
 }
 

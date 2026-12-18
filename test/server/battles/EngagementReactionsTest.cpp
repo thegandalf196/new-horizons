@@ -212,6 +212,31 @@ TEST_F(EngagementReactionsTest, ProtectSendsTheFirstBlowToTheProtector)
 	}
 }
 
+TEST_F(EngagementReactionsTest, AProtectorAnswersALongReachAttackerBesideItsWard)
+{
+	historicalOrders = true;
+	startGame();
+	startBattle();
+	beginCombat();
+	// Long Reach is judged against the ward the attacker stands beside, so the attack is an
+	// ordinary one and the protector who takes the blow answers it, written from the rules.
+	auto [attacker, ward] = deploy(Striker::SINGLE, Target::PLAIN, 100, 300);
+	grant(attacker, BonusType::LONG_REACH);
+	auto * protector = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(7, 5), 200);
+	ASSERT_TRUE(protector);
+	calm(protector, ward);
+	order(HeroCommand::PROTECT, protector->unitId(), ward->unitId());
+	server.attacks.clear();
+	ASSERT_TRUE(attack(attacker, ward->getPosition()));
+	std::vector<std::tuple<uint32_t, uint32_t, bool>> struck;
+	for(const auto & made : server.attacks)
+		for(const auto & hit : made.bsa)
+			struck.emplace_back(made.stackAttacking, hit.stackAttacked, made.counter());
+	const std::vector<std::tuple<uint32_t, uint32_t, bool>> expected{
+		{attacker->unitId(), protector->unitId(), false}, {protector->unitId(), attacker->unitId(), true}};
+	EXPECT_EQ(struck, expected);
+}
+
 TEST_F(EngagementReactionsTest, AfterHitBindDiseaseAndDispelAreFollowed)
 {
 	startGame();

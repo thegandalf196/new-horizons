@@ -418,3 +418,22 @@ TEST_F(NewHorizonsDefiantTest, AnAnswerCoordinatedMarksDenyKeepsDefiantUnspent)
 	EXPECT_EQ(counters(target), 0);
 	EXPECT_EQ(battle()->getArmorerDefiantState(BattleSide::DEFENDER).lastConsumedRound, -1);
 }
+
+TEST_F(NewHorizonsDefiantTest, AnInnateBlockWithAnExpertShroudFlankKeepsDefiantUnspent)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare(true, false, true));
+	auto * target = unit(BattleSide::DEFENDER, 81, 1000);
+	auto * rear = unit(BattleSide::ATTACKER, 82);
+	unit(BattleSide::ATTACKER, 80);
+	blockRetaliation(rear);
+	beginCombat();
+	// Defiant would lift the attacker's own block, but the flank still denies the answer, and
+	// Defiant lifts only one of them: it is not used up on an answer that stays denied.
+	const BattleAttackInfo rearAttack(rear, target, 0, false);
+	ASSERT_TRUE(battle()->battleShroudDeniesRetaliation(rearAttack));
+	ASSERT_TRUE(battle()->battleCanUseDefiant(rearAttack, Cause::INNATE_BLOCK));
+	server.attacks.clear();
+	ASSERT_TRUE(strike(rear, target));
+	EXPECT_EQ(counters(target), 0);
+	EXPECT_EQ(battle()->getArmorerDefiantState(BattleSide::DEFENDER).lastConsumedRound, -1);
+}

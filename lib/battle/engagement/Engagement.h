@@ -58,6 +58,7 @@ struct Blow
 	int voluntaryFlight = 0;
 	/// Made only once the engagement has killed this many of the defender's creatures (Ferocity).
 	int kills = 0;
+	bool ferocity = false; ///< one of Ferocity's extra blows
 	/// Part of a Relentless Barrage: made only after the shooter's shots killed, while it can
 	/// still move and shoot; the first repeat it cannot make ends the barrage.
 	bool barrage = false;
@@ -223,12 +224,13 @@ struct Forecast
 DLL_LINKAGE int blowCount(const CBattleInfoCallback & battle, const Unit & attacker, BattleSide side, bool ranged);
 /// The shots a volley fires at most: its blows, limited by the shots the shooter has left.
 DLL_LINKAGE int volleyShots(const CBattleInfoCallback & battle, const Unit & shooter);
-/// An ordinary melee attack from `leg.from` on `defender`.
+/// An ordinary melee attack from `leg.from` on `defender`. `side`: the side whose action it is
+/// (it counts the blows its hero grants); NONE: the side controlling the attacker.
 DLL_LINKAGE Engagement meleeEngagement(const CBattleInfoCallback & battle, const Unit & attacker,
-	const Unit & defender, const Leg & leg);
+	const Unit & defender, const Leg & leg, BattleSide side = BattleSide::NONE);
 /// An ordinary volley of `shooter` at `target`, aimed at `aim` (invalid: where the target stands).
 DLL_LINKAGE Engagement rangedEngagement(const CBattleInfoCallback & battle, const Unit & shooter, const Unit & target,
-	BattleHex aim = BattleHex::INVALID);
+	BattleHex aim = BattleHex::INVALID, BattleSide side = BattleSide::NONE);
 /// A Skirmisher's move to `leg.from` and its volley from there, at the perk's damage.
 DLL_LINKAGE Engagement skirmishEngagement(const CBattleInfoCallback & battle, const Unit & shooter, const Unit & target,
 	const Leg & leg);

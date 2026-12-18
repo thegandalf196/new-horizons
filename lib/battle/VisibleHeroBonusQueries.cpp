@@ -15,7 +15,7 @@ TConstBonusListPtr CBattleInfoCallback::battleGetHeroBonuses(BattleSide side,
 {
 	static const auto empty = std::make_shared<const BonusList>();
 	if(!getBattle() || (side != BattleSide::ATTACKER && side != BattleSide::DEFENDER)
-		|| !battleDoWeKnowAbout(side))
+		|| !battleReadsHeroOf(side))
 		return empty;
 	return visibleHeroBonuses(side, selector, unstacked);
 }
@@ -36,7 +36,7 @@ TConstBonusListPtr CBattleInfoCallback::visibleHeroBonuses(BattleSide side,
 int CBattleInfoCallback::battleGetHeroMorale(BattleSide side) const
 {
 	if(!getBattle() || (side != BattleSide::ATTACKER && side != BattleSide::DEFENDER)
-		|| !battleDoWeKnowAbout(side))
+		|| !battleReadsHeroOf(side))
 		return 0;
 	if(const auto * world = dynamic_cast<const CBattleInfoCallback *>(getBattle()); world && world != this)
 		return world->battleGetHeroMorale(side);

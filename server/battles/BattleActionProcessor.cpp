@@ -1263,9 +1263,10 @@ bool BattleActionProcessor::doAttackAction(const CBattleInfoCallback & battle, c
 			BonusCustomSubtype::damageTypeRanged));
 		const bool firstStrike = destinationStack->hasBonus(firstStrikeSelector)
 			&& !destinationStack->hasBonusOfType(BonusType::NOT_ACTIVE) && !featheredDenial;
-		walkVolley(battle, stack, destinationStack, {.targetHex = destinationTile, .first = true, .ranged = true,
+		walkVolley(battle, stack, destinationStack, {{.targetHex = destinationTile, .first = true, .ranged = true,
 			.archeryRangedDamageMultiplierPercent = newHorizonsArchery::SKIRMISHER_DAMAGE_PERCENT, .perfectMomentSide = perfectMomentSide},
-			battle::engagement::blowCount(battle, *stack, ba.side, true), firstStrike, !featheredDenial, nullptr, rainOfArrows, [] { return true; }, [] {});
+			battle::engagement::blowCount(battle, *stack, ba.side, true), ba.side, firstStrike, !featheredDenial},
+			nullptr, rainOfArrows, [] { return true; }, [] {});
 
 		removeBonuses(battle, stack, attackerBonusesToRemove);
 		removeBonuses(battle, destinationStack, defenderBonusesToRemove);
@@ -1299,7 +1300,7 @@ bool BattleActionProcessor::doAttackAction(const CBattleInfoCallback & battle, c
 	// below, judged on the units as they are when its turn comes.
 	using battle::engagement::BlowRole;
 	const auto engagement = battle::engagement::meleeEngagement(battle, *stack, *destinationStack,
-		{stack->getPosition(), movementResult.distance, movementResult.voluntaryFlightDistance});
+		{stack->getPosition(), movementResult.distance, movementResult.voluntaryFlightDistance}, ba.side);
 	const int totalAttacks = battle::engagement::blowCount(battle, *stack, ba.side, false);
 	int begun = -1; // the attacker's blow whose target and conditions below were read
 	const CStack * attackTarget = nullptr;
@@ -1311,7 +1312,7 @@ bool BattleActionProcessor::doAttackAction(const CBattleInfoCallback & battle, c
 			continue; // pre-emptive strikes and Overwatch shots resolve inside makeAttack and moveStack
 		const int i = answer ? 0 : blow.index;
 		// A stack with no attacks where it stands makes none, nor draws an answer.
-		if((blow.kills > 0 && !ferocityApplied) || totalAttacks <= 0 || (blow.kills == 0 && i >= totalAttacks))
+		if(totalAttacks <= 0 || (blow.ferocity ? !ferocityApplied : i >= totalAttacks))
 			continue;
 		if(i != begun)
 		{

@@ -92,7 +92,7 @@ newHorizonsHeroes::LeadershipStackReadout BattleProxy::battleLeadershipReadout(c
 {
 	// Branch-owned hero bonuses of a known side stay this view's to read.
 	const auto side = unit ? playerToSide(battleGetOwner(unit)) : BattleSide::NONE;
-	if((side == BattleSide::ATTACKER || side == BattleSide::DEFENDER) && !battleDoWeKnowAbout(side))
+	if((side == BattleSide::ATTACKER || side == BattleSide::DEFENDER) && !battleReadsHeroOf(side))
 		return subject->battleLeadershipReadout(unit);
 	return CBattleInfoCallback::battleLeadershipReadout(unit);
 }

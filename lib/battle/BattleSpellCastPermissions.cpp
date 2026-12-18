@@ -1,6 +1,7 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "CBattleInfoCallback.h"
+#include "AttackForecastScope.h"
 #include "IBattleState.h"
 #include "../mapObjects/CGHeroInstance.h"
 #include "../spells/ObstacleCasterProxy.h"
@@ -55,7 +56,11 @@ ESpellCastProblem CBattleInfoCallback::battleCanCastSpell(const spells::Caster *
 		? dynamic_cast<const spells::ObstacleCasterProxy *>(caster) : nullptr;
 	if(obstacle && !visibleObstacleTrigger(*this, *obstacle, requestedSpell))
 		return ESpellCastProblem::INVALID;
-	if(!battleDoWeKnowAbout(side) && !obstacle)
+	// Within an attack forecast a creature's triggered casts are public, as its abilities are;
+	// hero and active casts, and every other reader, depend on what this view may know.
+	const bool creatureTriggered = mode == spells::Mode::PASSIVE && !caster->getHeroCaster()
+		&& AttackForecastScope::active();
+	if(!battleDoWeKnowAbout(side) && !obstacle && !creatureTriggered)
 	{
 		logGlobal->warn("You can't check if enemy can cast given spell!");
 		return ESpellCastProblem::INVALID;

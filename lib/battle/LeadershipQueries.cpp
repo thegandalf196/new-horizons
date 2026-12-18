@@ -31,7 +31,7 @@ newHorizonsHeroes::LeadershipStackReadout CBattleInfoCallback::battleLeadershipR
 	if(!hero) return leadershipStackReadout(nullptr, unit->creatureId(), unit->getCount());
 	auto modifiers = captureLeadershipModifiers(*hero);
 	// This virtual query reads branch-owned hero bonuses in hypothetical worlds.
-	if(battleDoWeKnowAbout(side))
+	if(battleReadsHeroOf(side))
 		modifiers.flatLeadership = battleGetHeroBonuses(side, Selector::type()(BonusType::LEADERSHIP), false)->totalValue();
 	return leadershipStackReadout(hero, unit->creatureId(), unit->getCount(),
 		&getBattle()->getLeadershipComposition(side), nullptr, &modifiers);

@@ -104,7 +104,8 @@ struct EngagementAnswers
 };
 }
 
-Engagement meleeEngagement(const CBattleInfoCallback & battle, const Unit & attacker, const Unit & defender, const Leg & leg)
+Engagement meleeEngagement(const CBattleInfoCallback & battle, const Unit & attacker, const Unit & defender, const Leg & leg,
+	BattleSide side)
 {
 	const AttackForecastScope forecastScope;
 	Engagement result{attacker.unitId(), defender.unitId(), leg, {}, {}};
@@ -126,11 +127,12 @@ Engagement meleeEngagement(const CBattleInfoCallback & battle, const Unit & atta
 	result.relentlessTarget = answerer.unitId();
 	result.relentlessPercent = battle.battleGetRelentlessAssaultDamagePercent(&attacker, &answerer);
 
-	// The server's conditions in doAttackAction, read without consuming anything.
+	// The server's conditions in doAttackAction, read without consuming anything. Like the
+	// server, they judge the reach against the unit attacked, not a protector answering for it.
 	const auto from = leg.from.isValid() ? leg.from : attacker.getPosition();
-	const bool longWeapon = battleMeleeApproach::isLongWeaponAttack(battle, &attacker, &answerer, from, BattleHex::INVALID);
-	const bool longReach = !battle.isMeleeAttackPossible(&attacker, &answerer, from)
-		&& battle.isMeleeAttackPossibleWithLongReach(&attacker, &answerer, from);
+	const bool longWeapon = battleMeleeApproach::isLongWeaponAttack(battle, &attacker, &defender, from, BattleHex::INVALID);
+	const bool longReach = !battle.isMeleeAttackPossible(&attacker, &defender, from)
+		&& battle.isMeleeAttackPossibleWithLongReach(&attacker, &defender, from);
 	const EngagementAnswers answers(battle, attacker, answerer, openingInfo, !attacker.isInvincible() && !longWeapon && !longReach);
 
 	const Blow answer{.actor = answerer.unitId(), .victim = attacker.unitId(), .role = BlowRole::FIRST_STRIKE,
@@ -145,7 +147,9 @@ Engagement meleeEngagement(const CBattleInfoCallback & battle, const Unit & atta
 	};
 	if(answers.strikesFirst)
 		strike(answer);
-	const int count = std::max(1, blowCount(battle, attacker, battle.playerToSide(battle.battleGetActionController(&attacker)), false));
+	if(side == BattleSide::NONE)
+		side = battle.playerToSide(battle.battleGetActionController(&attacker));
+	const int count = std::max(1, blowCount(battle, attacker, side, false));
 	for(int index = 0; index < count; ++index)
 	{
 		Blow blow = opening;
@@ -168,6 +172,7 @@ Engagement meleeEngagement(const CBattleInfoCallback & battle, const Unit & atta
 		Blow extra = opening;
 		extra.travel = extra.voluntaryFlight = 0;
 		extra.kills = ferocity->parameters ? ferocity->parameters->toNumber() : 1;
+		extra.ferocity = true;
 		for(int added = 0; added < attacker.valOfBonuses(BonusType::FEROCITY); ++added)
 		{
 			extra.index = count + added;

@@ -204,13 +204,22 @@ class BattleActionProcessor : boost::noncopyable
 	void performOrdinaryRangedRetaliation(const CBattleInfoCallback & battle,
 		const CStack * retaliator, const CStack * shooter);
 	bool tryAerialRetaliation(const CBattleInfoCallback & battle, const CStack * griffin, const CStack * shooter);
-	/// A volley's shots and its target's answer in the order the volley's engagement describes;
-	/// `shot` is the first shot; beyond the opening one, no more than `shots` are made. Before
-	/// anything after the opening shot, `beyondOpening` runs once.
+	/// How walkVolley makes a volley.
+	struct VolleyPlan
+	{
+		AttackDescriptor shot; ///< the first shot; the others take their index
+		int shots = 0; ///< beyond the opening shot, no more than this many are made
+		BattleSide side = BattleSide::NONE; ///< the side whose action it is
+		bool firstStrike = false; ///< the target answers before the first shot
+		bool answered = false; ///< the target may answer at all
+		bool area = false; ///< a shot that may aim at an empty hex: its shots alone, whatever stands there
+	};
+	/// A volley's shots and its target's answer in the order the volley's engagement describes.
+	/// Before anything after the opening shot, `beyondOpening` runs once.
 	/// False: the battle has gone away and the action ends.
-	bool walkVolley(const CBattleInfoCallback & battle, const CStack *& stack, const CStack *& target,
-		AttackDescriptor shot, int shots, bool firstStrike, bool answered, RelentlessAssaultActionContext * relentlessAssault,
-		RainOfArrowsAction & rainOfArrows, const std::function<bool()> & reacquire, const std::function<void()> & beyondOpening);
+	bool walkVolley(const CBattleInfoCallback & battle, const CStack *& stack, const CStack *& target, const VolleyPlan & plan,
+		RelentlessAssaultActionContext * relentlessAssault, RainOfArrowsAction & rainOfArrows,
+		const std::function<bool()> & reacquire, const std::function<void()> & beyondOpening);
 	MovementResult moveStack(const CBattleInfoCallback & battle, int stack, BattleHex dest, bool voluntary = false);
 	/// Ordinary approach, or a validated Secret Tunnel sortie (lib/battle/NewHorizonsSecretTunnel.h).
 	MovementResult moveToAttackSource(const CBattleInfoCallback & battle, const CStack & stack, BattleHex dest, const CStack * target);

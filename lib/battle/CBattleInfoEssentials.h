@@ -37,6 +37,10 @@ class DLL_LINKAGE CBattleInfoEssentials : public IBattleInfoCallback
 {
 protected:
 	bool battleDoWeKnowAbout(BattleSide side) const;
+	/// Whether this view reads the hero of `side`: its own, all of them, or, inside an attack
+	/// forecast, either side's perks, specialties and Leadership (AttackForecastScope). Armies,
+	/// obstacles and everything else follow battleDoWeKnowAbout.
+	bool battleReadsHeroOf(BattleSide side) const;
 	virtual int battleGetRetreatPermission(BattleSide side, BonusType permission) const;
 
 public:

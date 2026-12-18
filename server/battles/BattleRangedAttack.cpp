@@ -88,17 +88,19 @@ bool BattleActionProcessor::performPendingRangedFollowUp(const CBattleInfoCallba
 }
 
 bool BattleActionProcessor::walkVolley(const CBattleInfoCallback & battle, const CStack *& stack, const CStack *& target,
-	AttackDescriptor shot, int shots, bool firstStrike, bool answered, RelentlessAssaultActionContext * relentlessAssault,
-	RainOfArrowsAction & rainOfArrows, const std::function<bool()> & reacquire, const std::function<void()> & beyondOpening)
+	const VolleyPlan & plan, RelentlessAssaultActionContext * relentlessAssault, RainOfArrowsAction & rainOfArrows,
+	const std::function<bool()> & reacquire, const std::function<void()> & beyondOpening)
 {
 	using battle::engagement::BlowRole;
-	// A shot at an empty hex has no target to answer: its shots alone.
+	// A shot that may aim at an empty hex draws no answer: its shots alone.
 	std::vector<battle::engagement::Blow> blows;
-	if(target)
-		blows = battle::engagement::rangedEngagement(battle, *stack, *target).blows;
+	if(target && !plan.area)
+		blows = battle::engagement::rangedEngagement(battle, *stack, *target, BattleHex::INVALID, plan.side).blows;
 	else
-		for(int index = 0; index < std::max(1, shots); ++index)
+		for(int index = 0; index < std::max(1, plan.shots); ++index)
 			blows.push_back({.actor = stack->unitId(), .ranged = true, .index = index});
+	const auto & shot = plan.shot;
+	const bool firstStrike = plan.firstStrike;
 	bool beyond = false;
 	for(const auto & blow : blows)
 	{
@@ -108,9 +110,9 @@ bool BattleActionProcessor::walkVolley(const CBattleInfoCallback & battle, const
 		const bool opening = blow.role == BlowRole::PRIMARY && blow.index == 0 && !firstStrike;
 		if(!opening && !std::exchange(beyond, true))
 			beyondOpening();
-		if(blow.role == BlowRole::RANGED_RETALIATION && answered)
+		if(blow.role == BlowRole::RANGED_RETALIATION && plan.answered)
 			performOrdinaryRangedRetaliation(battle, target, stack);
-		else if(blow.role != BlowRole::PRIMARY || (!opening && (blow.index >= shots || !stack->alive() || (target && !target->alive())
+		else if(blow.role != BlowRole::PRIMARY || (!opening && (blow.index >= plan.shots || !stack->alive() || (!plan.area && !target->alive())
 			|| !stack->shots.canUse() || armorerLastStandEndedActivation(stack))))
 			continue;
 		else
@@ -218,9 +220,10 @@ bool BattleActionProcessor::doShootActionCore(const CBattleInfoCallback & battle
 			defenderBonusesToRemove = *destinationStack->getAllBonuses(Bonus::untilAfterAttackSequence);
 	};
 	const int totalRangedAttacks = battle::engagement::blowCount(battle, *stack, ba.side, true);
-	if(!walkVolley(battle, stack, destinationStack, {.targetHex = destination, .first = true, .ranged = true,
-		.perfectMomentSide = perfectMomentSide, .equipmentPoisonSpent = &equipmentPoisonSpent, .hostileCreatureKills = &sequenceKills},
-		totalRangedAttacks, firstStrike, !featheredDenial, &relentlessAssault, rainOfArrows, reacquire, gather))
+	const VolleyPlan plan{{.targetHex = destination, .first = true, .ranged = true, .perfectMomentSide = perfectMomentSide,
+		.equipmentPoisonSpent = &equipmentPoisonSpent, .hostileCreatureKills = &sequenceKills},
+		totalRangedAttacks, ba.side, firstStrike, !featheredDenial && !emptyTileAreaAttack, emptyTileAreaAttack};
+	if(!walkVolley(battle, stack, destinationStack, plan, &relentlessAssault, rainOfArrows, reacquire, gather))
 		return true;
 
 	if(destinationStack && sequenceKills > 0)

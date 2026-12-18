@@ -4,6 +4,11 @@
  */
 #include "StdInc.h"
 #include "NewHorizonsAerialSupremacyFixture.h"
+#include "../../../lib/battle/AttackForecastScope.h"
+#include "../../../lib/battle/CObstacleInstance.h"
+#include "../../../lib/battle/CPlayerBattleCallback.h"
+#include "../../../lib/battle/engagement/Engagement.h"
+#include "../../../lib/networkPacks/PacksForClientBattle.h"
 
 TEST_F(NewHorizonsAerialSupremacyBattleTest, OrdinaryCounterKeepsOriginAndUsesOneExistingRetaliation)
 {
@@ -141,4 +146,44 @@ TEST_F(NewHorizonsAerialSupremacyBattleTest, ShooterFootprintMustBeWithinRangeEv
 	ASSERT_TRUE(reach.accessibility.accessibleForMovementEndpoint(adjacent, griffin->doubleWide(), griffin->unitSide()));
 	EXPECT_FALSE(newHorizonsAerialSupremacy::prepare(*battle(), griffin, shooter));
 	EXPECT_EQ(griffin->aerialRetaliationRound, -1);
+}
+
+TEST_F(NewHorizonsAerialSupremacyBattleTest, AVolleyForecastReadsNoHiddenObstacleAndKeepsTheFlightsPlace)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare());
+	const CPlayerBattleCallback view(battle(), PlayerColor(0));
+	const auto before = battle::engagement::rangedEngagement(view, *shooter, *griffin);
+	// The Griffins' side lays hidden Quicksand beside the archer, where a flight could land.
+	SpellCreatedObstacle quicksand;
+	quicksand.uniqueID = 7101;
+	quicksand.ID = SpellID::QUICKSAND;
+	quicksand.pos = BattleHex(6, 5);
+	quicksand.casterSide = BattleSide::DEFENDER;
+	quicksand.turnsRemaining = 3;
+	quicksand.spellLevel = 1;
+	quicksand.casterSpellPower = 1;
+	quicksand.casterPowerDivisor = 1;
+	quicksand.passable = true;
+	quicksand.trap = true;
+	quicksand.hidden = true;
+	quicksand.customSize.insert(quicksand.pos);
+	BattleObstaclesChanged packet;
+	packet.battleID = battle()->getBattleID();
+	packet.change = ObstacleChanges(quicksand.uniqueID, BattleChanges::EOperation::ADD);
+	quicksand.toInfo(packet.change);
+	gameHandler->sendAndApply(packet);
+	const auto after = battle::engagement::rangedEngagement(view, *shooter, *griffin);
+	EXPECT_EQ(after.blows, before.blows);
+	EXPECT_EQ(after.unsupported, before.unsupported);
+	// Inside a forecast the archer's player still reaches the Griffins' moves from its own side,
+	// so it neither reads their hidden obstacles nor asks for them (which would log a warning).
+	{
+		const AttackForecastScope forecastScope;
+		EXPECT_EQ(view.getReachability(griffin).params.perspective, BattleSide::ATTACKER);
+	}
+	// The flight keeps its place in the volley even where it cannot fly yet: a shot may clear
+	// its way. Such a volley is not walked.
+	EXPECT_EQ(after.unsupported, "Aerial Supremacy");
+	EXPECT_TRUE(std::ranges::any_of(after.blows, [this](const auto & blow)
+		{ return blow.role == battle::engagement::BlowRole::RANGED_RETALIATION && blow.actor == griffin->unitId(); }));
 }
