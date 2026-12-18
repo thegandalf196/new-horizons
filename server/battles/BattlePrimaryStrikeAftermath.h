@@ -20,13 +20,8 @@ struct Prepared
 	newHorizonsCartEffects::PrimaryHit equipment;
 	bool hostilePrimaryMelee = false;
 	std::optional<newHorizonsSerpentsEmbrace::PreparedBinding> binding;
-	std::vector<newHorizonsOrdinaryStrike::EffectPlan> specialtyEvents;
-	newHorizonsOrdinaryStrike::EffectPlan ordinary;
-	newHorizonsOrdinaryStrike::EffectPlan lanceFormation;
-	newHorizonsOrdinaryStrike::EffectPlan graveDust;
-	newHorizonsOrdinaryStrike::EffectPlan exposedWeakness;
-	newHorizonsOrdinaryStrike::EffectPlan warcastOpening;
-	newHorizonsOrdinaryStrike::EffectPlan quickRedeployment;
+	/// strikeAftermath::primaryPlans, sent in order.
+	std::vector<newHorizonsOrdinaryStrike::EffectPlan> plans;
 };
 Prepared prepare(const CBattleInfoCallback & battle, const BattleAttackInfo & attack,
 	const std::vector<BattleStackAttacked> & hits);

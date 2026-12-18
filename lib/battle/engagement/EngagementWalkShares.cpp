@@ -10,9 +10,11 @@
 #include "../NewHorizonsConfluxCombatSpecialties.h"
 #include "../NewHorizonsFrozen.h"
 #include "../NewHorizonsOffense.h"
+#include "../NewHorizonsSoulHarvest.h"
 #include "../BodyHealthLoss.h"
 #include "../ConsecratedArmsCombat.h"
 #include "../NewHorizonsArmorer.h"
+#include "../StrikeAftermath.h"
 #include "../SupportMachineMarkers.h"
 #include "../UnitShieldState.h"
 #include "../resistance/DamageClassification.h"
@@ -84,8 +86,13 @@ EngagementHit engagementHit(const CBattleInfoCallback & battle, const Engagement
 	result.unlucky = info.unluckyStrike;
 	result.doubled = info.deathBlow || info.doubleDamage;
 	hit.consumed = engagementConsumed(battle, info, victim);
+	strikeAftermath::victimBeforeHit(battle, info, victim);
 	const auto countBefore = victim.getCount();
 	const auto healthBefore = victim.getAvailableHealth();
+	const bool harvest = newHorizonsSoulHarvest::qualifies(battle, *info.attacker, victim, info.physicalDamage);
+	const bool judged = (strikeProvenance(info.attacker, info.physicalDamage) == DamageProvenance::PHYSICAL_CREATURE
+		|| (!blow.secondary && newHorizonsCombatSkills::isOrdinaryCreatureAttacker(info.attacker)))
+		&& info.attacker->unitSide() != victim.unitSide();
 	auto struck = engagementPick(result.range.damage, roll, attackersBlow);
 	// The hit's damage context, as applyBattleEffects gives it: Last Stand reads the shields
 	// it would meet, and the hit then meets them.
@@ -96,19 +103,27 @@ EngagementHit engagementHit(const CBattleInfoCallback & battle, const Engagement
 	if(stand)
 		struck = *stand;
 	// What the hit takes: shields and the unit's health cap it, and a clone takes none of it.
-	victim.damageWithContext(struck, false, strikeProvenance(info.attacker, info.physicalDamage), context);
+	int64_t postShield = 0;
+	victim.damageWithContext(struck, false, strikeProvenance(info.attacker, info.physicalDamage), context, &postShield);
 	// What the victim lost: a clone vanishes whole, whatever the blow's amount.
 	result.damage = healthBefore - victim.getAvailableHealth();
 	result.kills = countBefore - victim.getCount();
 	if(hit.consumed.bastion)
 		victim.armorerBastionRound = battle.battleGetRound();
+	const auto side = battle.playerToSide(battle.battleGetOwner(&victim));
+	strikeAftermath::victimAfterHit(battle, {.attacker = info.attacker, .victim = &victim,
+		.victimHero = side == BattleSide::ATTACKER || side == BattleSide::DEFENDER ? battle.battleGetFightingHero(side) : nullptr,
+		.physical = info.physicalDamage, .shot = blow.ranged,
+		.spellLike = blow.ranged && info.attacker->hasBonusOfType(BonusType::SPELL_LIKE_ATTACK), .damage = struck,
+		.postShield = postShield, .healthBefore = healthBefore}, victim);
 	hit.stand = stand.has_value();
 	if(hit.stand)
 		victim.armorerLastStandDefending = true;
 	// applyBattleEffects' payload entry: the hit scaled back up by what the defences took off it.
 	const auto & range = result.range;
 	spent.targets.push_back({victim.unitId(), struck,
-		range.damage.max > 0 ? struck * range.damageBeforeDefense.max / range.damage.max : 0, healthBefore});
+		range.damage.max > 0 ? struck * range.damageBeforeDefense.max / range.damage.max : 0, healthBefore, result.kills,
+		harvest && !walkRises(victim), judged});
 	if(engagement.coupled)
 		engagementCollect(battle, victim, CombatEventType::AFTER_ATTACKED, info.attacker->unitId(), spent.reactions);
 	if(!victim.alive() && !walkRises(victim) && battle.battleMatchOwner(info.attacker, &victim))

@@ -1,6 +1,7 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "HeroCommandFixture.h"
+#include "EngagementStateGuard.h"
 #include "../../ElementalAttunementHistoricalRules.h"
 #include "../../../lib/battle/BattleAttackInfo.h"
 #include "../../../lib/battle/NewHorizonsElementalAttunement.h"
@@ -174,6 +175,57 @@ TEST_F(ElementalTidesCombatTest, RiptideSlowsAnEnemyThatMeleeAttacksAWaterRider)
 	ASSERT_NO_FATAL_FAILURE(beginCombat());
 	ASSERT_NO_FATAL_FAILURE(reachRound(3));
 	ASSERT_TRUE(attack(enemy, water->getPosition()));
+	EXPECT_EQ(debuffValue(enemy, BonusType::STACKS_SPEED), -25);
+}
+
+/// The tides' debuffs on the units an attack forecast walks are those the server leaves.
+class ElementalTidesGuardTest : public ElementalTidesCombatTest
+{
+protected:
+	engagementGuard::Tally tally;
+
+	void guardMelee(CStack * attacker, CStack * defender)
+	{
+		for(auto * stack : {attacker, defender})
+			for(const auto type : {BonusType::NO_MORALE, BonusType::NO_LUCK})
+				stack->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT, type, BonusSource::OTHER, 1, BonusSourceID()));
+		engagementGuard::guard(*this, battle::engagement::meleeEngagement(*battle(), *attacker, *defender, {attacker->getPosition()}),
+			attacker, defender, [&] { return attack(attacker, defender->getPosition()); }, tally);
+	}
+};
+
+TEST_F(ElementalTidesGuardTest, TheWaterTidesSlowLeavesTheUnitsAsTheServerDoes)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare(2));
+	auto * water = addStack(BattleSide::ATTACKER, creatureByName("core:waterElemental"), BattleHex(80), 10);
+	auto * target = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(81), 100);
+	ASSERT_NO_FATAL_FAILURE(beginCombat());
+	ASSERT_NO_FATAL_FAILURE(reachRound(3));
+	ASSERT_NO_FATAL_FAILURE(guardMelee(water, target));
+	EXPECT_EQ(tally.guarded, 1);
+	EXPECT_EQ(debuffValue(target, BonusType::STACKS_SPEED), -20);
+}
+
+TEST_F(ElementalTidesGuardTest, EmberWakeLeavesTheUnitsAsTheServerDoes)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare(1, {"emberWake"}));
+	auto * fire = addStack(BattleSide::ATTACKER, creatureByName("core:fireElemental"), BattleHex(80), 10);
+	auto * target = addStack(BattleSide::DEFENDER, creatureByName("core:dendroidGuard"), BattleHex(81), 100);
+	ASSERT_NO_FATAL_FAILURE(beginCombat());
+	ASSERT_NO_FATAL_FAILURE(guardMelee(fire, target));
+	EXPECT_EQ(tally.guarded, 1);
+	EXPECT_EQ(debuffValue(target, BonusType::PRIMARY_SKILL), -20);
+}
+
+TEST_F(ElementalTidesGuardTest, RiptideLeavesTheUnitsAsTheServerDoes)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare(3, {"riptide"}));
+	auto * water = addStack(BattleSide::ATTACKER, creatureByName("core:waterElemental"), BattleHex(80), 10);
+	auto * enemy = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(81), 20);
+	ASSERT_NO_FATAL_FAILURE(beginCombat());
+	ASSERT_NO_FATAL_FAILURE(reachRound(3));
+	ASSERT_NO_FATAL_FAILURE(guardMelee(enemy, water));
+	EXPECT_EQ(tally.guarded, 1);
 	EXPECT_EQ(debuffValue(enemy, BonusType::STACKS_SPEED), -25);
 }
 

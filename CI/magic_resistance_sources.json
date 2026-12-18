@@ -1513,6 +1513,16 @@
 					"status": "migrated",
 					"decision": "Read the area of a spell-like shot for the server and the forecast alike, and keep Storm Herald off such shots."
 				},
+				"lib/battle/engagement/EngagementWalkAftermath.cpp": {
+					"count": 1,
+					"status": "migrated",
+					"decision": "The walk tells the shared attacker fields a spell-like shot as the server does."
+				},
+				"lib/battle/engagement/EngagementWalkShares.cpp": {
+					"count": 1,
+					"status": "migrated",
+					"decision": "The walk tells the shared victim fields a spell-like shot as the server does."
+				},
 				"lib/bonuses/BonusCustomTypes.cpp": {
 					"count": 1,
 					"status": "outside",
@@ -2074,6 +2084,11 @@
 				"status": "notYet",
 				"missing": "a double cast adds rounds to effects already applied; the added rounds of a hostile effect meet no Magic Resistance yet"
 			},
+			"lib/spells/NewHorizonsDivineRetribution.cpp": {
+				"count": 1,
+				"status": "outside",
+				"reason": "a one-round Divine Retribution judgment marker; its damage is delayed damage, not an effect magnitude or duration"
+			},
 			"lib/spells/NewHorizonsInfernoSpecialties.cpp": {
 				"count": 1,
 				"status": "outside",
@@ -2180,11 +2195,6 @@
 				"rows": [
 					"core:slow"
 				]
-			},
-			"server/battles/BattleActionProcessor.cpp": {
-				"count": 1,
-				"status": "outside",
-				"reason": "a one-round Divine Retribution judgment marker; its damage is delayed damage, not an effect magnitude or duration"
 			}
 		},
 		"recorders": {

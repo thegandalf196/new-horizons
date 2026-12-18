@@ -10,6 +10,8 @@
 #pragma once
 
 #include "mock/TinyMapGameTest.h"
+
+#include <functional>
 #include "FullGameSnapshotTypes.h"
 
 #include "../../../server/IGameServer.h"
@@ -69,6 +71,8 @@ public:
 	bool hasBothPlayersAtSameConnection(PlayerColor, PlayerColor) const override { return true; }
 	void sendPack(CPackForClient &, GameConnectionID) override {}
 	void applyPack(CPackForClient & pack) override;
+	/// Called with every packet before it is recorded and applied, when set.
+	std::function<void(const CPackForClient &)> beforeApply;
 
 	/// Casts of one spell, in the order they happened.
 	std::vector<RecordedCast> castsOf(const SpellID & spell) const;

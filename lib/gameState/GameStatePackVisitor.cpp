@@ -13,6 +13,7 @@
 #include "../entities/hero/NewHorizonsInfernoSpecialties.h"
 #include "../entities/hero/NewHorizonsHoardedPower.h"
 #include "../entities/hero/NewHorizonsDungeonSpecialties.h"
+#include "../battle/StrikeAftermath.h"
 #include "../battle/NewHorizonsStrongholdCombatSpecialties.h"
 #include "../battle/StrongholdArmyCasualties.h"
 #include "SpellLearningState.h"
@@ -2617,8 +2618,7 @@ void GameStatePackVisitor::visitStartAction(StartAction & pack)
 				break;
 			case EActionType::NO_ACTION:
 			default: //any active stack action - attack, catapult, heal, spell...
-				st->waiting = false;
-				st->movedThisRound = true;
+				strikeAftermath::startAction(*st);
 				break;
 		}
 		if(masterGateContinuation)

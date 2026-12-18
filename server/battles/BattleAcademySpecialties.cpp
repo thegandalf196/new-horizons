@@ -5,6 +5,7 @@
 #include "../../lib/CCreatureHandler.h"
 #include "../../lib/battle/CBattleInfoCallback.h"
 #include "../../lib/battle/NewHorizonsAcademySpecialties.h"
+#include "../../lib/battle/StrikeAftermath.h"
 #include "../../lib/battle/Unit.h"
 #include "../../lib/bonuses/BonusList.h"
 #include "../../lib/bonuses/BonusSelector.h"
@@ -21,29 +22,18 @@ namespace battleAcademySpecialties
 void markHardenedHits(CGameHandler & handler, const CBattleInfoCallback & battle,
 	const std::vector<BattleStackAttacked> & hits)
 {
+	std::vector<strikeAftermath::Hit> struck;
+	for(const auto & hit : hits)
+		struck.push_back({hit.stackAttacked, hit.damageAmount});
 	SetStackEffect effect;
 	effect.battleID = battle.getBattle()->getBattleID();
-	std::vector<uint32_t> marked;
-	for(const auto & hit : hits)
+	for(auto & plan : strikeAftermath::hardenedMarks(battle, struck, [&battle](uint32_t unit) { return battle.battleGetUnitByID(unit); }))
 	{
-		const auto * unit = battle.battleGetUnitByID(hit.stackAttacked);
-		if(hit.damageAmount <= 0 || !unit || !unit->alive() || vstd::contains(marked, unit->unitId()))
-			continue;
-		const auto side = unit->unitSide();
-		const auto * hero = side == BattleSide::ATTACKER || side == BattleSide::DEFENDER ? battle.battleGetFightingHero(side) : nullptr;
-		const auto marker = newHorizonsAcademy::hardenedMarker(hero, *unit);
-		if(!marker)
-			continue;
-		// Replace the earlier mark: the newer, larger total wins and the duration restarts.
-		const auto held = unit->getBonuses(CSelector(newHorizonsAcademy::isHardenedMarker));
-		std::vector<Bonus> earlier;
-		for(const auto & bonus : *held)
-			earlier.push_back(*bonus);
-		if(!earlier.empty())
-			effect.toRemove.emplace_back(unit->unitId(), std::move(earlier));
-		effect.toAdd.emplace_back(unit->unitId(), std::vector<Bonus>{*marker});
-		marked.push_back(unit->unitId());
-		logGlobal->debug("Hardened: %s now has %d permille Melee and Ranged Resistance", unit->getDescription(), marker->val);
+		if(!plan.remove.empty())
+			effect.toRemove.emplace_back(plan.target, std::move(plan.remove));
+		logGlobal->debug("Hardened: %s now has %d permille Melee and Ranged Resistance",
+			battle.battleGetUnitByID(plan.target)->getDescription(), plan.add.front().val);
+		effect.toAdd.emplace_back(plan.target, std::move(plan.add));
 	}
 	if(!effect.toAdd.empty())
 		handler.sendAndApply(effect);

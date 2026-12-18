@@ -40,6 +40,8 @@
 
 void RecordingGameServer::applyPack(CPackForClient & pack)
 {
+	if(beforeApply)
+		beforeApply(pack);
 	record(pack);
 	gameState->apply(pack);
 }

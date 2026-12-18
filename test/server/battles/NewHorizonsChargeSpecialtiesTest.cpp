@@ -217,10 +217,20 @@ TEST_F(NewHorizonsChargeSpecialtiesTest, ChampionCompletedZeroDamagePrimaryPrepa
 {
 	prepare(false, true);
 	BattleAttackInfo attack(actor, victim, 4, false);
-	EXPECT_TRUE(battlePrimaryStrikeAftermath::prepare(*battle(), attack, {}).lanceFormation.add.empty());
+	// The Lance Formation marks among the primary strike's plans.
+	const auto formation = [](const battlePrimaryStrikeAftermath::Prepared & prepared)
+	{
+		std::vector<Bonus> result;
+		for(const auto & plan : prepared.plans)
+			for(const auto & bonus : plan.add)
+				if(charge::isLanceFormation(&bonus))
+					result.push_back(bonus);
+		return result;
+	};
+	EXPECT_TRUE(formation(battlePrimaryStrikeAftermath::prepare(*battle(), attack, {})).empty());
 	BattleStackAttacked hit; hit.attackerID = actor->unitId(); hit.stackAttacked = victim->unitId(); hit.damageAmount = 0;
-	const auto prepared = battlePrimaryStrikeAftermath::prepare(*battle(), attack, {hit});
-	ASSERT_EQ(prepared.lanceFormation.add.size(), 1u); EXPECT_EQ(prepared.lanceFormation.add.front().val, 4);
+	const auto marks = formation(battlePrimaryStrikeAftermath::prepare(*battle(), attack, {hit}));
+	ASSERT_EQ(marks.size(), 1u); EXPECT_EQ(marks.front().val, 4);
 	// This tests accepted-hit planning, not movement execution or retaliation order.
 }
 TEST_F(NewHorizonsChargeSpecialtiesTest, NativeChargeImmunityAndNonordinaryBlowsCannotGrantFormation)

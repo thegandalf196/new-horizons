@@ -119,6 +119,7 @@ jobs:
           "$PYTHON" -B CI/check_bonus_list_lifetimes.py
           "$PYTHON" -B CI/check_unit_state_writes.py
           "$PYTHON" -B CI/check_damage_producers.py
+          "$PYTHON" -B CI/check_attack_state_writers.py
           "$PYTHON" -B CI/check_class_key_mismatches.py
           "$PYTHON" -B CI/check_faction_skill_first.py
           "$PYTHON" -B tools/ci/source_export_policy.py

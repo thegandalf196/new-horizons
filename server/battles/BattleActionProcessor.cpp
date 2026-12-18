@@ -64,6 +64,7 @@
 #include "NewHorizonsLivingInferno.h"
 #include "FrozenAttackResolution.h"
 #include "../../lib/battle/NewHorizonsOpportunist.h"
+#include "../../lib/battle/StrikeAftermath.h"
 #include "../../lib/battle/NewHorizonsArchery.h"
 #include "../../lib/battle/NewHorizonsArmorer.h"
 #include "../../lib/battle/NewHorizonsBattlecraft.h"
@@ -249,104 +250,14 @@ static AttackedTarget unitAboutToBeAttacked(const battle::Unit * unit)
 static void recordDivineRetributionDamage(const CBattleInfoCallback & battle, CGameHandler & gameHandler,
 	const battle::Unit * attacker, const battle::Unit * protectedUnit, int64_t actualHpDamage)
 {
-	if(actualHpDamage <= 0 || !attacker || !protectedUnit || attacker->unitSide() == protectedUnit->unitSide())
-		return;
-
-	const SpellID spell = newHorizonsDivineRetribution::spellId(battle.getBattle()->getMagicRules());
-	if(!spell.hasValue())
-		return;
-
-	const auto protections = protectedUnit->getBonuses(Selector::type()(BonusType::DIVINE_RETRIBUTION));
-	if(!protections || protections->empty())
-		return;
-
 	SetStackEffect updates;
 	updates.battleID = battle.getBattle()->getBattleID();
-	const auto protectedUnitId = static_cast<int32_t>(protectedUnit->unitId());
-	const auto protectedSubtype = BonusSubtypeID(BonusCustomSubtype(protectedUnitId));
-	const auto round = battle.battleGetRound();
-
-	for(const auto & protection : *protections)
+	for(auto & [removed, judgment] : newHorizonsDivineRetribution::judgments(battle, attacker, protectedUnit, actualHpDamage))
 	{
-		if(!protection || protection->source != BonusSource::SPELL_EFFECT
-			|| protection->sid.as<SpellID>() != spell || protection->turnsRemain <= 0 || protection->val <= 0)
-			continue;
-
-		int32_t retributionistPercent = 100;
-		if(protection->parameters)
-		{
-			try
-			{
-				const auto parameters = protection->parameters->toCustom<JsonNode>();
-				retributionistPercent = static_cast<int32_t>(parameters["retributionistPercent"].Integer());
-			}
-			catch(const std::exception &)
-			{
-				// Legacy or malformed markers retain the unmodified payout.
-			}
-		}
-		if(retributionistPercent != 120)
-			retributionistPercent = 100;
-
-		const auto existing = attacker->getBonuses(Selector::source(BonusSource::SPELL_EFFECT,
-			BonusSourceID(spell)).And(Selector::typeSubtype(BonusType::DIVINE_RETRIBUTION_JUDGED,
-				protectedSubtype)));
-		int64_t accumulatedDamage = actualHpDamage;
-		std::vector<Bonus> removed;
-		if(existing)
-		{
-			for(const auto & judgment : *existing)
-			{
-				if(!judgment)
-					continue;
-				removed.emplace_back(*judgment);
-				if(judgment->parameters)
-				{
-					try
-					{
-						const auto previous = judgment->parameters->toCustom<JsonNode>();
-						if(previous["round"].Integer() == round)
-						{
-							const auto previousDamage = std::max<int64_t>(0, previous["actualHpDamage"].Integer());
-							if(previousDamage > std::numeric_limits<int64_t>::max() - accumulatedDamage)
-								accumulatedDamage = std::numeric_limits<int64_t>::max();
-							else
-								accumulatedDamage += previousDamage;
-						}
-					}
-					catch(const std::exception &)
-					{
-						// An unreadable marker starts a fresh per-round accumulator.
-					}
-				}
-			}
-		}
-
-		JsonNode parameters;
-		parameters["round"].Integer() = round;
-		parameters["protectedUnitId"].Integer() = protectedUnitId;
-		parameters["actualHpDamage"].Integer() = accumulatedDamage;
-		parameters["rawCap"].Integer() = protection->val;
-		parameters["retributionistPercent"].Integer() = retributionistPercent;
-		if(protection->parameters)
-		{
-			const auto original = protection->parameters->toJsonNode();
-			if(!original["mdrPenetration"].isNull()) parameters["mdrPenetration"] = original["mdrPenetration"];
-		}
-		if(const auto ratio = newHorizonsDivineRetribution::capturedPayoutRatioBasisPoints(*protection))
-			parameters["payoutRatioBasisPoints"].Integer() = *ratio;
-
-		Bonus judgment(BonusDuration::N_TURNS, BonusType::DIVINE_RETRIBUTION_JUDGED,
-			BonusSource::SPELL_EFFECT, 1, BonusSourceID(spell), protectedSubtype);
-		judgment.turnsRemain = 1;
-		judgment.spellCasterOwner = protection->spellCasterOwner;
-		judgment.parameters = std::make_shared<BonusParameters>(parameters);
-
 		if(!removed.empty())
 			updates.toRemove.emplace_back(attacker->unitId(), std::move(removed));
 		updates.toAdd.emplace_back(attacker->unitId(), std::vector<Bonus>{std::move(judgment)});
 	}
-
 	if(!updates.toAdd.empty())
 		gameHandler.sendAndApply(updates);
 }
@@ -3556,22 +3467,8 @@ void BattleActionProcessor::makeAttack(const CBattleInfoCallback & battle, const
 		removeBonuses(battle, unit, *unit->getAllBonuses(Bonus::UntilTakingIndirectDamage));
 	}
 
-	const auto currentActivationSerial = battle.getBattle()->getActivationSerial();
-	const int currentRound = battle.battleGetRound();
-	const auto * attackerHero = battle.battleGetOwnerHero(attacker);
-	if(bat.lucky() && !attack.counter && !attack.retaliation
-		&& !attack.archeryCounterfire && !attack.battlecraftOverwatch && !attack.brace
-		&& !attack.bulwarkPreemptive && battle.battleActiveUnit() == attacker
-		&& newHorizonsOpportunist::hasPerk(battle, attacker))
-		attackerState->luckyOwnAttackSequence = true;
 	const bool ordinaryArcheryShot = attack.ranged && !attack.brace && !attack.cleaveFollowup
 		&& newHorizonsArchery::isOrdinaryPhysicalShooter(attacker);
-	if(ordinaryArcheryShot && attackerHero && newHorizonsArchery::hasDeadeye(attackerHero)
-		&& attackerState->archeryDeadeyeRound != currentRound)
-		attackerState->archeryDeadeyeRound = currentRound;
-	if(ordinaryArcheryShot && !attack.counter && rainOfArrows && rainOfArrows->enabled
-		&& attackerState->archeryRainOfArrowsActivationSerial != currentActivationSerial)
-		attackerState->archeryRainOfArrowsActivationSerial = currentActivationSerial;
 	if(ordinaryArcheryShot && !attack.counter && rainOfArrows && rainOfArrows->enabled
 		&& rainOfArrows->primaryTargetUnitId == (defender ? defender->unitId() : 0))
 	{
@@ -3579,35 +3476,17 @@ void BattleActionProcessor::makeAttack(const CBattleInfoCallback & battle, const
 			if(hit.stackAttacked == rainOfArrows->primaryTargetUnitId)
 				rainOfArrows->actualPrimaryDamage += hit.damageAmount;
 	}
-	const bool mireGripTriggered = !attack.ranged && !bat.spellLike()
-		&& newHorizonsCombatSkills::isOrdinaryCreatureAttacker(attacker)
-		&& !attackerState->bulwarkMireGripApplied
-		&& std::ranges::any_of(bat.bsa, [&battle](const BattleStackAttacked & hit)
-		{
-			if(hit.damageAmount <= 0)
-				return false;
-			const auto * target = dynamic_cast<const CStack *>(battle.battleGetUnitByID(hit.stackAttacked));
-			const auto * targetHero = target && target->defended()
-				? battle.battleGetOwnerHero(target) : nullptr;
-			return target && newHorizonsCombatSkills::isOrdinaryCreatureAttacker(target)
-				&& newHorizonsBulwark::hasMireGrip(targetHero);
-		});
-	if(mireGripTriggered)
-		attackerState->bulwarkMireGripApplied = true;
-	std::optional<uint32_t> suppressedTargetId;
-	if(ordinaryArcheryShot && !attack.counter && attackerHero && newHorizonsArchery::hasSuppression(attackerHero)
-		&& attackerState->archerySuppressionActivationSerial != currentActivationSerial)
-	{
-		const auto firstDamaged = std::ranges::find_if(bat.bsa, [](const BattleStackAttacked & hit)
-		{
-			return hit.damageAmount > 0;
-		});
-		if(firstDamaged != bat.bsa.end())
-		{
-			suppressedTargetId = firstDamaged->stackAttacked;
-			attackerState->archerySuppressionActivationSerial = currentActivationSerial;
-		}
-	}
+	std::vector<strikeAftermath::Hit> landed;
+	for(const auto & hit : bat.bsa)
+		landed.push_back({hit.stackAttacked, hit.damageAmount});
+	const auto [suppressedTargetId, mireGripTriggered] = strikeAftermath::attackerFields(battle, *attacker, *attackerState,
+		{.ranged = attack.ranged, .counter = attack.counter, .retaliation = attack.retaliation,
+			.counterfire = attack.archeryCounterfire, .overwatch = attack.battlecraftOverwatch, .brace = attack.brace,
+			.bulwarkPreemptive = attack.bulwarkPreemptive, .cleaveFollowup = attack.cleaveFollowup,
+			.aerialExcursion = attack.aerialExcursion.has_value(), .lucky = bat.lucky(), .spellLike = bat.spellLike(),
+			.rainOfArrows = rainOfArrows && rainOfArrows->enabled,
+			.activeUnit = battle.battleActiveUnit() ? std::optional(battle.battleActiveUnit()->unitId()) : std::nullopt},
+		landed);
 
 	markSpellLikeAttack(attacker, bat);
 	battleSylvanStrikeAftermath::finish(*gameHandler, battle, attacker, defender, bat,
@@ -3617,8 +3496,6 @@ void BattleActionProcessor::makeAttack(const CBattleInfoCallback & battle, const
 	const bool physicalDamage = newHorizonsCombatSkills::isPhysicalAttackDamage(attacker, attack.ranged);
 	const bool soulHarvestGrowth = battleCreatureKillRewards::finishStrike(
 		battle, *attackerState, bat.bsa, attack.ranged, normalCounter, physicalDamage);
-	if(attack.aerialExcursion && attackerState->creatureId() == CreatureID(CreatureID::decode("core:griffin")))
-		attackerState->aerialRetaliationRound = battle.battleGetRound();
 
 	{
 		UnitChanges info(attackerState->unitId(), UnitChanges::EOperation::UPDATE);
@@ -3757,23 +3634,20 @@ void BattleActionProcessor::makeAttack(const CBattleInfoCallback & battle, const
 		});
 		if(primaryHit != bat.bsa.end())
 		{
-			BattleAttackInfo shroudAttack(attacker, defender, attack.distance, attack.ranged);
-			shroudAttack.retaliation = counterAttack;
-			const bool flankingAttack = battle.battleIsShroudFlankingAttack(shroudAttack);
+			const auto flank = strikeAftermath::flankEffects(battle, *attacker, *defender, attack.distance, attack.ranged,
+				counterAttack);
+			const bool flankingAttack = flank.flanking;
 			const auto * attackingHero = battle.battleGetOwnerHero(attacker);
 			if(vanishKillOut && flankingAttack && !counterAttack && !attack.brace
 				&& attack.preemptiveDamagePercent <= 0 && primaryHit->killed() && !primaryHit->willRebirth()
 				&& battle.battleActiveUnit() && battle.battleActiveUnit()->unitId() == attacker->unitId()
 				&& newHorizonsShroud::hasVanish(attackingHero))
 				*vanishKillOut = true;
-			noEscapeTriggered = newHorizonsShroud::hasNoEscape(attackingHero) && flankingAttack;
-			evasiveShroudTriggered = newHorizonsShroud::hasEvasiveShroud(attackingHero) && flankingAttack;
-			ambusherTriggered = flankingAttack
-				&& newHorizonsShroud::ambusherDamagePercent(attackingHero, attacker) > 0;
-			shadowAssaultAttackingSide = battle.playerToSide(battle.battleGetOwner(attacker));
-			shadowAssaultTriggered = flankingAttack
-				&& newHorizonsShroud::shadowAssaultDefenseIgnorePercent(
-					attackingHero, defender, shadowAssaultAttackingSide) > 0;
+			noEscapeTriggered = flank.noEscape;
+			evasiveShroudTriggered = flank.evasiveShroud;
+			ambusherTriggered = flank.ambusher;
+			shadowAssaultAttackingSide = flank.side;
+			shadowAssaultTriggered = flank.shadowAssault;
 			if(ambusherTriggered)
 				ambusherAttackerCount = attacker->getCount();
 			if(shadowAssaultTriggered)
@@ -3935,10 +3809,7 @@ void BattleActionProcessor::makeAttack(const CBattleInfoCallback & battle, const
 	{
 		SetStackEffect mireGrip;
 		mireGrip.battleID = battle.getBattle()->getBattleID();
-		const int bulwarkSkillId = SecondarySkill::decode(std::string(newHorizonsBulwark::SKILL_ID));
-		const Bonus slow(BonusDuration::ONE_BATTLE, BonusType::STACKS_SPEED,
-			BonusSource::OTHER, -2, BonusSourceID(SecondarySkill(bulwarkSkillId)));
-		mireGrip.toAdd.emplace_back(attacker->unitId(), std::vector<Bonus>{slow});
+		mireGrip.toAdd.emplace_back(attacker->unitId(), std::vector<Bonus>{strikeAftermath::mireGripSlow()});
 		gameHandler->sendAndApply(mireGrip);
 
 		BattleLogMessage message;
@@ -3959,9 +3830,7 @@ void BattleActionProcessor::makeAttack(const CBattleInfoCallback & battle, const
 		{
 			SetStackEffect suppression;
 			suppression.battleID = battle.getBattle()->getBattleID();
-			const Bonus slow(BonusDuration::UNTIL_NEXT_CREATURE_ACTIVATION, BonusType::STACKS_SPEED,
-				BonusSource::OTHER, -1, BonusSourceID());
-			suppression.toAdd.emplace_back(target->unitId(), std::vector<Bonus>{slow});
+			suppression.toAdd.emplace_back(target->unitId(), std::vector<Bonus>{strikeAftermath::suppressionSlow()});
 			gameHandler->sendAndApply(suppression);
 
 			MetaString line;
@@ -4001,12 +3870,8 @@ void BattleActionProcessor::makeAttack(const CBattleInfoCallback & battle, const
 				hit.stackAttacked = attacker->unitId();
 				hit.damageAmount = reflected;
 				auto reflectedAttackerState = attacker->acquireState();
-				const auto * reflectedDefenderHero = battle.battleGetOwnerHero(defender);
 				auto reflectedDefenderState = defender->acquireState();
-				const int32_t currentRound = battle.battleGetRound();
-				const bool toxicSpinesEligible = !attack.ranged
-					&& newHorizonsBulwark::hasToxicSpines(reflectedDefenderHero)
-					&& reflectedDefenderState->bulwarkToxicSpinesRound != currentRound;
+				const bool toxicSpinesEligible = strikeAftermath::toxicSpinesReady(battle, *reflectedDefenderState, attack.ranged);
 				const int64_t guardianSpiritBefore = reflectedAttackerState->guardianSpiritHitPoints;
 				CStack::prepareAttacked(hit, gameHandler->getRandomGenerator(), reflectedAttackerState,
 					battle::DamageKind::UNCLASSIFIED, false, false, battle::DamageProvenance::PHYSICAL_CREATURE); // a share of damage already received
@@ -4018,19 +3883,10 @@ void BattleActionProcessor::makeAttack(const CBattleInfoCallback & battle, const
 					? std::max<int64_t>(0, reflected - guardianSpiritAbsorbed) : 0;
 				appendGuardianSpiritFeedback(reflectionFeedback, attacker);
 				const bool toxicSpinesConsumed = toxicSpinesEligible && hit.damageAmount > 0;
-				if(toxicSpinesConsumed)
-					reflectedDefenderState->bulwarkToxicSpinesRound = currentRound;
-				const bool poisonApplied = toxicSpinesConsumed
-					&& newHorizonsBulwark::applyPhysicalPoison(reflectedAttackerState.get(),
-						newHorizonsBulwark::toxicSpinesPoisonBase(hit.damageAmount),
-						static_cast<int32_t>(defender->unitId()));
+				const bool poisonApplied = toxicSpinesConsumed && strikeAftermath::applyToxicSpines(battle,
+					*reflectedAttackerState, *reflectedDefenderState, hit.damageAmount);
 				if(poisonApplied)
-				{
-					reflectedAttackerState->physicalPoisonDescriptor = creatureAbility::nativeAffliction(
-						creatureAbility::Native::PHYSICAL_POISON, creatureAbility::Family::SKILL,
-						battle.battleGetOwner(defender));
 					hit.newState.data = reflectedAttackerState->save();
-				}
 				BattleLogMessage reflectionLog;
 				reflectionLog.battleID = battle.getBattle()->getBattleID();
 				MetaString reflectionLine;
@@ -4309,8 +4165,7 @@ DamageEstimation BattleActionProcessor::applyBattleEffects(const CBattleInfoCall
 	{
 		bsa.damageAmount = battle.getBattle()->getActualDamage(range.damage, attackerState->getCount(), gameHandler->getRandomGenerator());
 		auto defenderState = bai.defender->acquireState();
-		newHorizonsForestAmbush::receiveAttack(battle, *defenderState);
-		newHorizonsSylvanAmbush::receiveAttack(battle, bai, *defenderState);
+		strikeAftermath::victimBeforeHit(battle, bai, *defenderState);
 		const int64_t incomingDamage = bsa.damageAmount;
 		const int64_t guardianSpiritBefore = defenderState->guardianSpiritHitPoints;
 		const int64_t healthBeforeAttack = def->getAvailableHealth();
@@ -4342,36 +4197,15 @@ DamageEstimation BattleActionProcessor::applyBattleEffects(const CBattleInfoCall
 			recordDivineRetributionDamage(battle, *gameHandler, attackerState.get(), def, bsa.damageAmount);
 		range.recordGuardianSpiritAbsorption(guardianSpiritBefore,
 			defenderState->guardianSpiritHitPoints, incomingDamage);
-		const bool ordinaryPhysicalCreatureAttack = bai.physicalDamage
-			&& newHorizonsCombatSkills::isOrdinaryCreatureAttacker(attackerState.get());
-		if(ordinaryPhysicalCreatureAttack && def->defended()
-			&& newHorizonsCombatSkills::isOrdinaryCreatureAttacker(def)
-			&& newHorizonsBulwark::hasImmovable(targetHero)
-			&& defenderState->bulwarkImmovableRound != battle.battleGetRound())
-		{
-			defenderState->bulwarkImmovableRound = battle.battleGetRound();
-			defenderStateChanged = true;
-		}
 		if(bastionProtectionConsumed)
 		{
 			defenderState->armorerBastionRound = battle.battleGetRound();
 			defenderStateChanged = true;
 		}
-		if(bsa.damageAmount > 0 && bai.physicalDamage && def->defended()
-			&& newHorizonsCombatSkills::isOrdinaryCreatureAttacker(def)
-			&& newHorizonsCombatSkills::isOrdinaryCreatureAttacker(attackerState.get())
-			&& newHorizonsBulwark::hasSwampRenewal(targetHero))
-		{
-			const auto actualLoss = std::min(bsa.damageAmount, healthBeforeAttack);
-			if(actualLoss > 0 && defenderState->bulwarkDefendPhysicalDamage
-				<= std::numeric_limits<int64_t>::max() - actualLoss)
-				defenderState->bulwarkDefendPhysicalDamage += actualLoss;
-			else if(actualLoss > 0)
-				defenderState->bulwarkDefendPhysicalDamage = std::numeric_limits<int64_t>::max();
-			defenderStateChanged = true;
-		}
-		defenderStateChanged = battleSylvanStrikeAftermath::recordDamageResources(battle, attackerState.get(),
-			def, *defenderState, bat.shot(), bat.spellLike(), bsa.damageAmount, postShieldBeforeCasualties) || defenderStateChanged;
+		defenderStateChanged = strikeAftermath::victimAfterHit(battle, {.attacker = attackerState.get(), .victim = def,
+			.victimHero = targetHero, .physical = bai.physicalDamage, .shot = bat.shot(), .spellLike = bat.spellLike(),
+			.damage = bsa.damageAmount, .postShield = postShieldBeforeCasualties, .healthBefore = healthBeforeAttack},
+			*defenderState) || defenderStateChanged;
 		if(defenderStateChanged)
 			bsa.newState.data = defenderState->save();
 	}

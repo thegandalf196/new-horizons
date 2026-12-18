@@ -40,17 +40,12 @@ void applyBinding(CGameHandler & handler, const CBattleInfoCallback & battle,
 		return;
 	const auto * source = battle.battleGetUnitByID(binding->source);
 	const auto * target = battle.battleGetUnitByID(binding->target);
-	if(!qualifiesAttack(battle, source, target, false, true, false))
-		return;
-	// There is no potency or round timer to refresh before this source next acts.
-	if(!releasePlan(*target, binding->source).empty())
+	const auto restraint = bindingAfterHit(battle, source, target, binding->restraint);
+	if(!restraint)
 		return;
 	SetStackEffect effect;
 	effect.battleID = battle.getBattle()->getBattleID();
-	auto restraint = binding->restraint;
-	restraint.abilityDescriptor = creatureAbility::nativeAffliction(creatureAbility::Native::SERPENTS_EMBRACE,
-		creatureAbility::Family::CREATURE_ABILITY, battle.battleGetOwner(source));
-	effect.toAdd.emplace_back(binding->target, std::vector<Bonus>{restraint});
+	effect.toAdd.emplace_back(binding->target, std::vector<Bonus>{*restraint});
 	handler.sendAndApply(effect);
 	if(releasePlan(*target, binding->source).empty())
 		return; // Unshakable Faith may have prevented the whole logical binding.

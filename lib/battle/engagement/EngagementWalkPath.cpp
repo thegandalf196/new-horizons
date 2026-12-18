@@ -60,14 +60,15 @@ void engagementReturn(const CBattleInfoCallback & battle, const Engagement & eng
 	auto * mover = party.get(engagement.attacker);
 	if(!mover || !mover->state().alive() || !engagement.leg.from.isValid() || engagement.leg.from == start)
 		return;
+	// Dread Cavalry's reduced budget for the way back is refused when the attack is described.
 	auto & state = mover->state();
 	if(newHorizonsSecretTunnel::returnsFrom(battle, state, start))
 	{
 		state.setPosition(start);
 		return;
 	}
-	// The way back is the one the attacker asked for when it struck from where it moved to.
-	if(spent.ended || !state.hasBonusOfType(BonusType::RETURN_AFTER_STRIKE) || state.hasBonusOfType(BonusType::NOT_ACTIVE)
+	// The way back, when the action asks for it (returnAfterMeleeStrike's third target).
+	if(!engagement.leg.returns || spent.ended || !state.hasBonusOfType(BonusType::RETURN_AFTER_STRIKE) || state.hasBonusOfType(BonusType::NOT_ACTIVE)
 		|| state.hasBonusOfType(BonusType::BIND_EFFECT))
 		return;
 	if(const auto destination = battleMovement::meleeReturnDestination(battle, state, start,

@@ -17,6 +17,7 @@
 #include "../NewHorizonsFrozen.h"
 #include "../NewHorizonsOffense.h"
 #include "../NewHorizonsParalyzingGaze.h"
+#include "../StrikeAftermath.h"
 #include "../../mapObjects/CGHeroInstance.h"
 
 VCMI_LIB_NAMESPACE_BEGIN
@@ -234,7 +235,7 @@ void engagementAfterHit(const CBattleInfoCallback & battle, const Engagement & e
 /// Bulwark sends part of what a Defending victim's hit took back at its striker, once the blow's
 /// packet is over and before the spells after the attack.
 void engagementReflect(const CBattleInfoCallback & battle, const Engagement & engagement, const Blow & blow,
-	const BattleAttackInfo & info, CUnitState & actor, const CUnitState & victim, const std::vector<EngagementTarget> & targets,
+	const BattleAttackInfo & info, CUnitState & actor, CUnitState & victim, const std::vector<EngagementTarget> & targets,
 	bool attackersBlow, Outcome & outcome)
 {
 	const auto hit = std::ranges::find(targets, victim.unitId(), &EngagementTarget::unit);
@@ -247,7 +248,10 @@ void engagementReflect(const CBattleInfoCallback & battle, const Engagement & en
 		return;
 	const auto countBefore = actor.getCount();
 	const auto healthBefore = actor.getAvailableHealth();
+	const bool spines = strikeAftermath::toxicSpinesReady(battle, victim, blow.ranged);
 	actor.damage(reflected, false, DamageProvenance::PHYSICAL_CREATURE);
+	if(spines && reflected > 0)
+		strikeAftermath::applyToxicSpines(battle, actor, victim, reflected);
 	walkRecord(engagement, outcome, actor.unitId(), !attackersBlow, healthBefore - actor.getAvailableHealth(),
 		countBefore - actor.getCount());
 }
@@ -267,6 +271,9 @@ BlowOutcome engagementStrike(const CBattleInfoCallback & battle, EngagementParty
 	auto & victim = victimUnit.state();
 	if(blow.role == BlowRole::COUNTERFIRE)
 		actor.archeryCounterfireRound = battle.battleGetRound();
+	// The two units as this blow meets them.
+	if(spent.observer)
+		(*spent.observer)(party.attacker.state(), party.defender.state());
 	auto info = blowInfo(blow, actor, victim);
 	engagementChances(battle, blow, actor, victim, engagementFavoured(roll, chances, attackersBlow), spent.fortune, info);
 	// Storm Herald's shot and its jumps share one base roll.
@@ -284,6 +291,7 @@ BlowOutcome engagementStrike(const CBattleInfoCallback & battle, EngagementParty
 	spent.destroyed.clear();
 	if(engagement.coupled)
 		engagementCollect(battle, actor, CombatEventType::AFTER_ATTACK, victim.unitId(), spent.reactions);
+	const auto temporaryBefore = victim.getHealth().getTemporaryHitPoints();
 	auto [result, consumed, stand] = engagementHit(battle, engagement, blow, info, victimUnit, roll, attackersBlow, spent);
 	spent.struck = {info.luckyStrike, info.unluckyStrike, info.deathBlow, info.doubleDamage, info.sampledBaseDamage,
 		info.relentlessAssaultDamagePercent};
@@ -294,22 +302,23 @@ BlowOutcome engagementStrike(const CBattleInfoCallback & battle, EngagementParty
 	// The packet's further hits, struck with the actor as it was for its own.
 	if(index >= 0)
 		engagementShares(battle, party, blow, index, roll, spent, outcome);
-	const bool answering = engagementAnswering(engagement, victim.unitId());
-	// No Quarter takes the remaining retaliations of a stack it leaves badly hurt.
-	if(answering && victim.alive() && battle.battleCanTriggerNoQuarter(info)
-		&& newHorizonsOffense::belowNoQuarterThreshold(victim.getAvailableHealth(), battle::getMaximumHealth(victim))
-		&& !engagementDefiant(battle, victim, battle.battleCanUseDefiant(info, newHorizonsArmorer::DefiantDenialCause::NO_QUARTER), spent))
-		spent.answersLost[attackersBlow ? 1 : 0] = true;
+	engagementAftermath(battle, party, blow, info, actorUnit, victimUnit, temporaryBefore, spent);
+	// An effect added or ended gives a unit a copy of its own: from here on, read each unit afresh.
+	const bool answering = engagementAnswering(engagement, victimUnit.state().unitId());
 	if(answering && result.damage > 0
-		&& newHorizonsParalyzingGaze::qualifiesAttack(battle, &actor, &victim, blow.ranged, info.physicalDamage, false)
+		&& newHorizonsParalyzingGaze::qualifiesAttack(battle, &actorUnit.state(), &victimUnit.state(), blow.ranged,
+			info.physicalDamage, false)
 		&& !std::exchange(spent.gaze[attackersBlow ? 1 : 0], true))
 		victimUnit.add(newHorizonsParalyzingGaze::marker());
 	// Counterfire and the pre-emptive strikes are reactions: they spend no retaliation.
 	const bool retaliation = blow.role == BlowRole::RETALIATION || blow.role == BlowRole::FIRST_STRIKE
 		|| blow.role == BlowRole::RANGED_RETALIATION;
-	actor.afterAttack(blow.ranged, retaliation, newHorizonsCombatSkills::isPhysicalAttackDamage(&actor, blow.ranged));
+	actorUnit.state().afterAttack(blow.ranged, retaliation,
+		newHorizonsCombatSkills::isPhysicalAttackDamage(&actorUnit.state(), blow.ranged));
+	engagementFocusPaid(blow, actorUnit);
 	engagementEndEffects(blow, actorUnit, victimUnit, consumed.shatter, result.damage > 0);
-	engagementReflect(battle, engagement, blow, info, actor, victim, spent.targets, attackersBlow, outcome);
+	engagementReflect(battle, engagement, blow, info, actorUnit.state(), victimUnit.state(), spent.targets, attackersBlow,
+		outcome);
 	// Cleave's blow casts no spell after the attack.
 	if(blow.cleavePercent == 0)
 		engagementAfterHit(battle, engagement, blow, info, actorUnit, victimUnit, consumed.frozen, attackersBlow, spent, outcome);
@@ -390,7 +399,7 @@ cache::UnitFacts engagementFacts(const CBattleInfoCallback & battle, const Unit 
 namespace battle::engagement
 {
 Outcome walk(const CBattleInfoCallback & battle, const Engagement & engagement, const Unit & attacker,
-	const Unit & defender, Roll roll, bool chances, std::optional<uint32_t> landing)
+	const Unit & defender, Roll roll, bool chances, std::optional<uint32_t> landing, const BlowObserver * observer)
 {
 	const AttackForecastScope forecastScope;
 	using namespace walking;
@@ -402,6 +411,10 @@ Outcome walk(const CBattleInfoCallback & battle, const Engagement & engagement, 
 	EngagementParty party(battle, engagement, walkedAttacker, walkedDefender);
 	EngagementSpent spent;
 	spent.landing = landing;
+	spent.observer = observer;
+	// The attacker's action has started, as StartAction leaves it.
+	if(!battle.battleTacticDist())
+		strikeAftermath::startAction(walkedAttacker.state());
 	spent.gaze = {attackerFacts.gaze, defenderFacts.gaze};
 	if(!engagementPath(battle, engagement, party, roll, chances, spent, outcome))
 		return outcome;

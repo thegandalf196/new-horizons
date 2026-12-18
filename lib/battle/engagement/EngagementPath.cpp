@@ -168,8 +168,16 @@ std::string describe(const CBattleInfoCallback & battle, const Unit & mover, Eng
 {
 	const auto start = mover.getPosition();
 	const auto from = engagement.leg.from;
-	if(!from.isValid() || !start.isValid() || from == start || !pathMeetsAnything(battle, mover))
+	if(!from.isValid() || !start.isValid() || from == start)
 		return {};
+	// The way back: its budget after a Dread Cavalry move, and what it meets, are not followed.
+	const bool returns = engagement.leg.returns && mover.hasBonusOfType(BonusType::RETURN_AFTER_STRIKE);
+	if(returns && battle.battleHasPendingDreadCavalry(&mover))
+		return "strike and return after a Dread Cavalry move";
+	if(!pathMeetsAnything(battle, mover))
+		return {};
+	if(returns)
+		return "strike and return past an Overwatch shot or an obstacle";
 	if(newHorizonsSecretTunnel::sortieDistance(battle, mover, from))
 		return "a Secret Tunnel sortie";
 	std::string unfollowed;

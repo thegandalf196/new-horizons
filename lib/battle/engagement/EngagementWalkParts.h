@@ -44,6 +44,9 @@ struct EngagementTarget
 	int64_t damage = 0; ///< what the hit took, capped at what the unit had
 	int64_t beforeDefense = 0; ///< the same hit with the unit's defences ignored, scaled as the server scales it
 	int64_t healthBefore = 0;
+	int64_t kills = 0;
+	bool harvest = false; ///< the struck unit qualified for Soul Harvest before the hit
+	bool judged = false; ///< the hit is one Divine Retribution records on its attacker
 };
 
 /// A reaction makeAttack collected before its blow landed, to run once the blow is over.
@@ -67,6 +70,7 @@ struct EngagementSpent
 	int64_t shotKills = 0; ///< creatures the attacker's own blows killed, spells after them aside
 	std::optional<bool> barrage; ///< whether a Relentless Barrage goes on, once its first blow is met
 	bool provokerFrozen = false; ///< the previous blow's victim was Frozen before it
+	bool cartPoison = false; ///< the attacker's Venom Poison landed: its later shots poison no more
 	bool ended = false; ///< Last Stand ended the attacker's activation
 	/// Which after-hit rolls land, one bit each in the order they come; empty: none is rolled.
 	std::optional<uint32_t> landing;
@@ -77,6 +81,7 @@ struct EngagementSpent
 	std::vector<uint32_t> destroyed;
 	/// The blow's Unbroken Vow casualty quotas, one for each unit it strikes (one packet's AttackContext).
 	std::map<uint32_t, VowCasualtyQuota> vow;
+	const BlowObserver * observer = nullptr;
 };
 
 /// The once-a-blow states a hit uses up, judged before it lands.
@@ -125,6 +130,18 @@ public:
 	/// A live unit as the walk has it now.
 	const Unit & current(const Unit & live);
 };
+
+/// Armorer Defiant lets `unit` answer despite No Quarter or a Paralyzing Gaze token, once a
+/// round for its side: true when it does so now.
+bool engagementDefiant(const CBattleInfoCallback & battle, const Unit & unit, bool usable, EngagementSpent & spent);
+/// What a landed blow leaves on the units the walk plays, as makeAttack sends it once the packet
+/// is applied: the primary strike's plans, the striker's fields and effects, and No Quarter.
+/// `temporaryBefore`: the victim's temporary Health before the blow.
+void engagementAftermath(const CBattleInfoCallback & battle, EngagementParty & party, const Blow & blow,
+	const BattleAttackInfo & info, WalkedUnit & actorUnit, WalkedUnit & victimUnit, int64_t temporaryBefore,
+	EngagementSpent & spent);
+/// Focus Magic's payment for a shot (consumeAcceptedStrike), after the blow's afterAttack.
+void engagementFocusPaid(const Blow & blow, WalkedUnit & actorUnit);
 
 /// The attacker's way to its attack hex, pause by pause as moveStack resolves it: the Overwatch
 /// shots, then the obstacles under the mover. The mover stands where it pauses, then at the hex

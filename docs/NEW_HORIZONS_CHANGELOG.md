@@ -83,6 +83,11 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
   Each blow is judged from where the attacker stands when it strikes, so
   Defiant through a Paralyzing Gaze now counts after a move. Guardian
   Spirit, Arcane Ward and Redemption shields take their part of each blow.
+- **Forecasts keep what each blow leaves on the two stacks,** as the fight
+  does: No Quarter, Vendetta, Soul Harvest, Toxic Spines, Serpent's Embrace,
+  the Carts' shot effects and Focus Magic's charges carry into the blows after
+  them. An Ogre's Bloodlust, a Consecrated Arms judgment or a ready Unshakable
+  Faith ward shows the plain estimate instead.
 - **Defiant is no longer used up when the retaliation is denied anyway,** as
   by a spell's retaliation block beside the attacker's own or by Feathered
   Feint's mark.

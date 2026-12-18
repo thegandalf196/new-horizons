@@ -8,7 +8,13 @@
 
 #include "../CBattleInfoCallback.h"
 #include "../CUnitState.h"
+#include "../ConsecratedArms.h"
+#include "../ConsecratedArmsCombat.h"
+#include "../NewHorizonsAttackControllers.h"
+#include "../UnshakableFaithWard.h"
+#include "../resistance/ResistanceAttack.h"
 #include "../NewHorizonsCombatSkills.h"
+#include "../BattleAttackInfo.h"
 #include "../IBattleState.h"
 #include "../../mapObjects/CGHeroInstance.h"
 
@@ -44,6 +50,16 @@ std::string pairUnsupported(const Unit & attacker)
 		return "spell before attack";
 	return {};
 }
+
+/// Whether Unshakable Faith may still turn away an affliction a blow leaves on `unit`: the
+/// server drops the affliction from its packet (CreatureAbilityApplication), which the walk does not.
+bool faithWards(const CBattleInfoCallback & battle, const Unit & unit)
+{
+	const auto prayer = consecratedArms::activePrayer(unit, consecratedArms::Prayer::STEADFAST_SOUL);
+	if(!prayer || !prayer->policy.has(consecratedArms::Perk::UNSHAKABLE_FAITH))
+		return false;
+	return !resistance::rulesActive(battle.getBattle()->getMagicRules()) || unshakableFaithWard::spentMarkers(unit).empty();
+}
 }
 
 cache::PairFacts pairFacts(const CBattleInfoCallback & battle, const Unit & attacker, const Unit & defender, bool ranged)
@@ -57,6 +73,17 @@ cache::PairFacts pairFacts(const CBattleInfoCallback & battle, const Unit & atta
 			result.afterHit = afterHit::spells(battle, attacker, defender, ranged);
 			result.unsupported = afterHit::unsupported(battle, result.afterHit, attacker, defender);
 		}
+		// Bloodlust after an Ogre's melee blow falls on one of its side's units at random.
+		const auto bloodlust = [&battle](const Unit & striker, const Unit & struck)
+		{
+			return newHorizonsAttackControllers::captureStrike(battle, BattleAttackInfo(&striker, &struck, 0, false), 0).bloodlust;
+		};
+		if(result.unsupported.empty() && !ranged && (bloodlust(attacker, defender) || bloodlust(defender, attacker)))
+			result.unsupported = "Bloodlust after an Ogre's melee blow";
+		// A Consecrated Arms judgment deals magical damage after each blow (battleConsecratedArms::applyJudgment).
+		if(result.unsupported.empty() && (consecratedArms::judgmentPotency(attacker).basisPoints
+			|| consecratedArms::judgmentPotency(defender).basisPoints))
+			result.unsupported = "a Consecrated Arms judgment";
 		return result;
 	});
 }
@@ -113,6 +140,8 @@ std::string reactions(const CBattleInfoCallback & battle, Engagement & engagemen
 	for(const auto id : struck)
 		if(const auto * unit = battle.battleGetUnitByID(id))
 		{
+			if(faithWards(battle, *unit))
+				return "an Unshakable Faith ward on a struck unit";
 			const auto facts = walking::engagementFacts(battle, *unit);
 			if(!facts.unfollowed.empty())
 				return facts.unfollowed;

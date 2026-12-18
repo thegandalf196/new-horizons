@@ -216,6 +216,7 @@ set(lib_MAIN_SRCS
 	battle/engagement/EngagementUnit.cpp
 	battle/engagement/EngagementWalk.cpp
 	battle/engagement/EngagementWalkPath.cpp
+	battle/engagement/EngagementWalkAftermath.cpp
 	battle/engagement/EngagementWalkShares.cpp
 	battle/DamageFinalization.cpp
 	battle/ResidualLife.cpp
@@ -399,6 +400,8 @@ set(lib_MAIN_SRCS
 	battle/NewHorizonsSeizeInitiative.cpp
 	battle/BattleStalemate.cpp
 	battle/NewHorizonsOpportunist.cpp
+	battle/StrikeAftermath.cpp
+	battle/StrikeAftermathPlans.cpp
 	battle/NewHorizonsCrisisCommand.cpp
 	battle/NewHorizonsIronWill.cpp
 	battle/NewHorizonsElementalRebirth.cpp
@@ -1646,6 +1649,7 @@ set(lib_MAIN_HEADERS
 	battle/NewHorizonsSeizeInitiative.h
 	battle/BattleStalemate.h
 	battle/NewHorizonsOpportunist.h
+	battle/StrikeAftermath.h
 	battle/NewHorizonsCrisisCommand.h
 	battle/NewHorizonsIronWill.h
 	battle/NewHorizonsWarcast.h

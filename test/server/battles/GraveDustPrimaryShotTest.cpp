@@ -4,6 +4,7 @@
 #include "../../../lib/battle/BattleAttackInfo.h"
 #include "../../../lib/ScopeGuard.h"
 #include "../../../lib/CCreatureHandler.h"
+#include "../../../lib/battle/NewHorizonsGraveDust.h"
 #include "../../../lib/battle/NewHorizonsGraveDustStrike.h"
 #include "../../../lib/battle/NewHorizonsArchery.h"
 #include "../../../lib/battle/CPlayerBattleCallback.h"
@@ -33,7 +34,8 @@ TEST_P(GraveDustCapturedShotTest, ActualMagicalPrimaryAppliesOnlyCurrentEntitlem
 	EXPECT_FALSE(primary->isSecondary()); EXPECT_TRUE(cloud->isSecondary());
 	BattleAttackInfo cloudContext(actor, collateral, 0, true);
 	cloudContext.secondaryAttack = true;
-	EXPECT_TRUE(battlePrimaryStrikeAftermath::prepare(*battle(), cloudContext, attack.bsa).graveDust.add.empty());
+	for(const auto & plan : battlePrimaryStrikeAftermath::prepare(*battle(), cloudContext, attack.bsa).plans)
+		EXPECT_TRUE(std::ranges::none_of(plan.add, [](const Bonus & bonus) { return newHorizonsGraveDust::isEffect(&bonus); }));
 	EXPECT_LT(victim->getHealth().getCreatureHealthAvailable(), before);
 	EXPECT_LT(collateral->getAvailableHealth(), collateralBefore);
 	EXPECT_EQ(battle::healingReceivedReduction(*victim), mode == 0 ? 5000 : 0);

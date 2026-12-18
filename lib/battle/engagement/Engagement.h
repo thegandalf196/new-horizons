@@ -4,9 +4,15 @@
 #include "../BattleAttackInfo.h"
 #include "../IBattleInfoCallback.h"
 
+#include <functional>
+
 VCMI_LIB_NAMESPACE_BEGIN
 
 class CBattleInfoCallback;
+namespace battle
+{
+class CUnitState;
+}
 
 /// One attack action described as the ordered blows the server resolves, so that the
 /// server, the forecast and the AI agree on which blows happen and how each is struck.
@@ -99,6 +105,8 @@ struct Leg
 	/// Where the move pauses for an Overwatch shot or an obstacle, in order; empty when nothing waits on the way.
 	std::vector<BattleHex> path;
 	std::vector<Hazard> hazards;
+	/// The action asks a unit that strikes and returns to go back (makeMeleeAttack's returnAfterAttack).
+	bool returns = true;
 };
 
 /// What the action deals beside the blows' own victims, in the order the server deals it.
@@ -240,8 +248,11 @@ DLL_LINKAGE BattleAttackInfo blowInfo(const Blow & blow, const Unit & actor, con
 /// Without `chances`, only certain outcomes such as Perfect Fortune are struck. `landing`
 /// rolls the after-hit chances and lands those whose bit is set, one bit each in the order
 /// they come; without it no after-hit chance is rolled.
+/// Sees the two units as each blow (one packet of the server) meets them.
+using BlowObserver = std::function<void(const CUnitState & attacker, const CUnitState & defender)>;
 DLL_LINKAGE Outcome walk(const CBattleInfoCallback & battle, const Engagement & engagement, const Unit & attacker,
-	const Unit & defender, Roll roll, bool chances = true, std::optional<uint32_t> landing = std::nullopt);
+	const Unit & defender, Roll roll, bool chances = true, std::optional<uint32_t> landing = std::nullopt,
+	const BlowObserver * observer = nullptr);
 /// The envelope of the low and the high walks, over every way the after-hit chances can
 /// land, and what each end needs.
 DLL_LINKAGE Forecast forecast(const CBattleInfoCallback & battle, const Engagement & engagement,
