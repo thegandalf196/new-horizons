@@ -80,8 +80,7 @@ public:
 	template <typename Handler> void serialize(Handler & h)
 	{
 		if(h.saving)
-			validateBonusTypeSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_ADJACENCY_FILTERS),
-				h.hasFeature(Handler::Version::NEW_HORIZONS_EXTENDED_ORDINARY_SPECIALTIES));
+			validateBonusTypeSerialization(true, true);
 		h & static_cast<ILimiter&>(*this);
 		h & limiters;
 	}
@@ -169,9 +168,7 @@ public:
 
 	template <typename Handler> void serialize(Handler &h)
 	{
-		const bool supported = h.hasFeature(Handler::Version::NEW_HORIZONS_ADJACENCY_FILTERS);
-		const bool healingSupported = h.hasFeature(Handler::Version::NEW_HORIZONS_EXTENDED_ORDINARY_SPECIALTIES);
-		if(h.saving) validateBonusTypeSerialization(supported, healingSupported);
+		if(h.saving) validateBonusTypeSerialization(true, true);
 		h & static_cast<ILimiter&>(*this);
 		h & type;
 		h & subtype;
@@ -180,12 +177,9 @@ public:
 		h & isSourceRelevant;
 		h & sid;
 		h & isSourceIDRelevant;
-		if (h.hasFeature(Handler::Version::BONUS_TRIGGER))
-		{
-			h & minValue;
-			h & maxValue;
-		}
-		if(!h.saving) validateBonusTypeSerialization(supported, healingSupported);
+		h & minValue;
+		h & maxValue;
+		if(!h.saving) validateBonusTypeSerialization(true, true);
 	}
 };
 
@@ -324,21 +318,15 @@ public:
 
 	template <typename Handler> void serialize(Handler &h)
 	{
-		const bool supported = h.hasFeature(Handler::Version::NEW_HORIZONS_ADJACENCY_FILTERS);
 		if(h.saving)
-			validateAdjacencySerialization(supported);
+			validateAdjacencySerialization(true);
 		h & static_cast<ILimiter&>(*this);
 		h & targetUnit;
-		if(supported)
-		{
-			h & filter.relationship;
-			h & filter.nativeTrait;
-			h & filter.includeUpgrades;
-			h & filter.anyCreature;
-			validateAdjacencySerialization(true);
-		}
-		else if(!h.saving)
-			filter = {};
+		h & filter.relationship;
+		h & filter.nativeTrait;
+		h & filter.includeUpgrades;
+		h & filter.anyCreature;
+		validateAdjacencySerialization(true);
 	}
 };
 

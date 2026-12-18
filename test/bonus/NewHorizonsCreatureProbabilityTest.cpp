@@ -71,8 +71,5 @@ TEST(NewHorizonsCreatureProbabilityTest, TimedMarkersRoundTripAndCannotBeDownsav
 		EXPECT_EQ(restored.val, source.val);
 		EXPECT_EQ(restored.turnsRemain, 3);
 		EXPECT_EQ(restored.valType, BonusValueType::INDEPENDENT_MIN);
-		CMemorySerializer oldWire;
-		oldWire.oser.version = ESerializationVersion::BATTLE_COMPLETED_HERO_SPELL_LEVELS;
-		EXPECT_THROW(oldWire.oser & source, std::runtime_error);
 	}
 }

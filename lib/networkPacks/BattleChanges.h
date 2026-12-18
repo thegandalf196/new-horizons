@@ -68,7 +68,6 @@ public:
 		(void)battle::hasOverwatchState(data);
 		(void)newHorizonsPlague::containsExtendedPropagation(data);
 		(void)battle::hasConsecratedUnitState(data);
-		(void)battle::hasArcaneWardUnitState(data);
 	}
 
 	template <typename Handler> void validateOpportunistSerialization(Handler & h) const

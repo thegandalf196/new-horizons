@@ -315,15 +315,10 @@ TEST(NewHorizonsCapabilityRules, SavedBlacksmithInventoryPricesAndLegacyFallback
 	EXPECT_EQ(resolved["warMachineShop"]["favoredMachineByFaction"]["core:castle"].String(), "core:ballista");
 }
 
-TEST(NewHorizonsCapabilityRules, SiegeRatingBonusCannotBeSilentlyDroppedByOlderSaves)
+TEST(NewHorizonsCapabilityRules, SiegeRatingBonusRoundTripsAtCurrentVersion)
 {
 	Bonus bonus(BonusDuration::ONE_WEEK, BonusType::SIEGE_RATING,
 		BonusSource::TOWN_STRUCTURE, 20, BonusSourceID(ObjectInstanceID(1)));
-
-	CMemorySerializer old;
-	old.oser.version = ESerializationVersion::NEW_HORIZONS_ADVENTURE_SPELL_UNLOCKS;
-	EXPECT_THROW(old.oser & bonus, std::runtime_error);
-	EXPECT_TRUE(old.extractBuffer().empty());
 
 	CMemorySerializer current;
 	current.oser.version = ESerializationVersion::CURRENT;

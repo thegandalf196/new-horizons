@@ -8,7 +8,6 @@
 #include "../../../lib/battle/BattleAttackInfo.h"
 #include "../../../lib/battle/BattleInfo.h"
 #include "../../../lib/bonuses/Bonus.h"
-#include "../../../lib/bonuses/BonusTypeFormats.h"
 #include "../../../lib/bonuses/OwnedBonusPayloads.h"
 #include "../../../lib/mapping/CMap.h"
 #include "../../../lib/serializer/CMemorySerializer.h"
@@ -101,21 +100,12 @@ TEST_P(MagicShotGroundingBonusTest, TheShotOfABearerIsMagicalAndTheBareDamageSea
 	}
 }
 
-TEST_P(MagicShotGroundingBonusTest, TheCurrentFormatKeepsThemAndOlderWritersRefuseThem)
+TEST_P(MagicShotGroundingBonusTest, TheCurrentFormatKeepsThem)
 {
-	EXPECT_EQ(bonusTypeFormats::first(BonusType::MAGIC_SHOT), ESerializationVersion::NEW_HORIZONS_MAGIC_SHOT_AND_GROUNDING);
-	EXPECT_EQ(bonusTypeFormats::first(BonusType::SPELL_GROUNDING), ESerializationVersion::NEW_HORIZONS_MAGIC_SHOT_AND_GROUNDING);
-	EXPECT_EQ(bonusTypeFormats::first(BonusType::RESISTANCE), ESerializationVersion::NEW_HORIZONS_RESISTANCE);
 	for(const auto type : {BonusType::MAGIC_SHOT, BonusType::SPELL_GROUNDING})
 	{
 		const auto bonus = marker(type, 3);
 		EXPECT_NO_THROW(ownedBonusPayloads::copy({bonus}));
-		for(const auto older : {ESerializationVersion::NEW_HORIZONS_RESISTANCE, ESerializationVersion::NEW_HORIZONS_REINFORCED_MACHINES})
-		{
-			CMemorySerializer old;
-			old.oser.version = older;
-			EXPECT_THROW(bonus->serialize(old.oser), std::runtime_error);
-		}
 		CMemorySerializer current;
 		current.oser & *bonus;
 		Bonus restored;
@@ -123,10 +113,6 @@ TEST_P(MagicShotGroundingBonusTest, TheCurrentFormatKeepsThemAndOlderWritersRefu
 		EXPECT_EQ(restored.type, type);
 		EXPECT_EQ(restored.val, 3);
 	}
-	// The older Resistance types are still written in the format that introduced them.
-	CMemorySerializer resistanceFormat;
-	resistanceFormat.oser.version = ESerializationVersion::NEW_HORIZONS_RESISTANCE;
-	EXPECT_NO_THROW(marker(BonusType::RESISTANCE, 1000)->serialize(resistanceFormat.oser));
 }
 
 TEST_P(MagicShotGroundingBonusTest, ABattleSavedInProgressKeepsBothBonuses)

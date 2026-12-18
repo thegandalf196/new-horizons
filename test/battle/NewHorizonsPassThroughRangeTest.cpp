@@ -347,10 +347,5 @@ TEST(CreatureTransitReachSerializationTest, StaticCapabilitiesRoundTripAndReject
 		ASSERT_NO_THROW(reader.iser & restored);
 		EXPECT_EQ(restored.type, type);
 		EXPECT_EQ(restored.val, value);
-
-		CMemorySerializer oldWriter;
-		oldWriter.oser.version = ESerializationVersion::NEW_HORIZONS_ARMORER_LAST_STAND;
-		EXPECT_THROW(oldWriter.oser & original, std::runtime_error);
-		EXPECT_TRUE(oldWriter.extractBuffer().empty());
 	}
 }

@@ -233,9 +233,4 @@ TEST(NewHorizonsIncomingElementDamageWireTest, NewSubtypeRoundTripsAndCannotBeSi
 	EXPECT_EQ(restored.type, BonusType::ELEMENTAL_SPELL_DAMAGE_RECEIVED);
 	EXPECT_EQ(restored.val, -50);
 	EXPECT_EQ(restored.subtype.getNum(), static_cast<int32_t>(SpellDamageElement::FIRE));
-
-	CMemorySerializer oldWriter;
-	oldWriter.oser.version = ESerializationVersion::NEW_HORIZONS_HERO_ACTION_SEQUENCE;
-	EXPECT_THROW(oldWriter.oser & incoming, std::runtime_error);
-	EXPECT_TRUE(oldWriter.extractBuffer().empty());
 }

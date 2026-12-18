@@ -15,9 +15,9 @@ a writer of an older format refuses a bonus of a type its format does not know,
 and in-process owned copies use the matching `magicShotAndGrounding` or
 `resistanceBonuses` profile. `BattleStackAttacked` carries the damage
 kind named by its producer; read from an older format it is unclassified, and
-a value that names no kind is refused. `lib/bonuses/BonusTypeFormats.h` lists
-the first format of every bonus type added after the oldest supported one; the
-single guard in `Bonus::serialize` reads it, so a new type adds one line there.
+a value that names no kind is refused. Every supported save now starts at a
+format that knows these types, so `Bonus::serialize` no longer guards bonus
+types by format.
 
 Format 1205 is `NEW_HORIZONS_REINFORCED_MACHINES`. Heroes captured from the installed perk
 rules carry `supportMachinePolicy` 2 (doubled Cart and Tent hit markers, two

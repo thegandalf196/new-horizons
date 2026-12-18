@@ -412,11 +412,6 @@
 			"via": "bridge",
 			"note": "The bridge itself; also reads the Earth tide bonus to add its Defense and the Shield of Chaos bonus for the Paradox Shield marker."
 		},
-		"lib/bonuses/Bonus.h": {
-			"status": "outside",
-			"count": 1,
-			"reason": "Reads the type only (serialization guard)."
-		},
 		"lib/bonuses/BonusCustomTypes.cpp": {
 			"status": "outside",
 			"count": 1,

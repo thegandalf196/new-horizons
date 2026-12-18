@@ -413,8 +413,7 @@ TEST(BattleUnitStateCompatibilityTest, CurrentTailsRoundTripAcrossAllCarriers)
 			});
 }
 /// One malformed receipt for each typed parser UnitChanges::validateReceiptShapes()
-/// runs, refused by every carrier before its first byte and by the reader after
-/// it. The Arcane Ward parser accepts any shape, so it has no row.
+/// runs, refused by every carrier before its first byte and by the reader after it.
 TEST(BattleUnitStateCompatibilityTest, EveryReceiptParserRefusesItsMalformedShapeOnBothSides)
 {
 	struct Malformed { const char * key; JsonNode value; const char * message; };

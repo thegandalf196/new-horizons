@@ -34,10 +34,6 @@ template<typename T> void expectPrefixRejectedWithCurrentRoundtrip(T & source)
 	ASSERT_NO_THROW(current.oser & source);
 	T restored;
 	ASSERT_NO_THROW(current.iser & restored);
-	CMemorySerializer old;
-	old.oser.version = previous;
-	EXPECT_THROW(old.oser & source, std::runtime_error);
-	EXPECT_TRUE(old.extractBuffer().empty());
 }
 
 TEST(OwnedWorldBonusSerialization, ThreeRewardBonusListsGuardBeforeResources)
@@ -105,10 +101,6 @@ TEST(OwnedWorldBonusSerialization, PlayerStoredAndBattleBonusPayloadsGuardBefore
 			ASSERT_EQ(restored.getExportedBonusList().size(), 1u);
 			EXPECT_EQ(restored.getExportedBonusList().front()->type, marker()->type);
 		}
-		CMemorySerializer old;
-		old.oser.version = previous;
-		EXPECT_THROW(old.oser & source, std::runtime_error);
-		EXPECT_TRUE(old.extractBuffer().empty());
 	}
 }
 

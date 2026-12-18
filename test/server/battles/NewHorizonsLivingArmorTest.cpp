@@ -217,22 +217,6 @@ TEST(LivingArmorSerialization, OlderWritersRejectTimedSpawnAndOuterPacketBeforeP
 	EXPECT_EQ(restored.changedStacks.front().data["summonRoundsRemaining"].Integer(), 3);
 }
 
-TEST(LivingArmorSerialization, AllMagicalVulnerabilityRejectsOldBonusAndEffectPrefixes)
-{
-	Bonus value(BonusDuration::PERMANENT, BonusType::MORE_DAMAGE_FROM_SPELL,
-		BonusSource::OTHER, 100, BonusSourceID(), BonusSubtypeID());
-	CMemorySerializer direct;
-	direct.oser.version = ESerializationVersion::NEW_HORIZONS_NECROMANCY_POLICY_V2;
-	EXPECT_THROW(value.serialize(direct.oser), std::runtime_error);
-	EXPECT_TRUE(direct.extractBuffer().empty());
-	SetStackEffect packet;
-	packet.toAdd.emplace_back(1, std::vector<Bonus>{value});
-	CMemorySerializer outer;
-	outer.oser.version = direct.oser.version;
-	EXPECT_THROW(packet.serialize(outer.oser), std::runtime_error);
-	EXPECT_TRUE(outer.extractBuffer().empty());
-}
-
 TEST_F(NewHorizonsLivingArmorTest, CountdownAndPhysicalReductionUseOrdinaryLayers)
 {
 	prepare();

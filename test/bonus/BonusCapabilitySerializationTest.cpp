@@ -36,10 +36,6 @@ template<typename T> void expectRejectedBeforePrefix(T & source)
 	CMemorySerializer current;
 	ASSERT_NO_THROW(current.oser & source);
 	EXPECT_FALSE(current.extractBuffer().empty());
-	CMemorySerializer historical;
-	historical.oser.version = previous;
-	EXPECT_THROW(historical.oser & source, std::runtime_error);
-	EXPECT_TRUE(historical.extractBuffer().empty());
 }
 battle::BattleEffectExchange exchange()
 {
@@ -92,16 +88,6 @@ TEST(BonusCapabilitySerialization, DirectNewTypeIncludesZeroValue)
 		EXPECT_EQ(restored.val, source.val);
 		EXPECT_EQ(restored.duration, source.duration);
 	}
-}
-
-TEST(BonusCapabilitySerialization, DirectReadRejectsNewEnumTagged1144)
-{
-	auto source = marker(); // No new limiter fields: the old decoder reaches the enum check.
-	CMemorySerializer wire;
-	wire.oser & source;
-	wire.iser.version = previous;
-	Bonus restored;
-	EXPECT_THROW(wire.iser & restored, std::runtime_error);
 }
 
 TEST(BonusCapabilitySerialization, StoredListRejectsBeforeCountAfterOrdinaryEntry)

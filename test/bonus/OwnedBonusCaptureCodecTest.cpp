@@ -238,11 +238,8 @@ TEST(OwnedBonusCaptureCodecTest, ResistanceEpochRequiresItsOwnNamedProfile)
 	EXPECT_EQ(OwnedBonusCaptureCodec::fromSourceCapabilities(current).version(), epoch);
 	EXPECT_THROW(OwnedBonusCaptureCodec::fromSourceEpoch(epoch, capabilities(previous)), std::invalid_argument);
 	EXPECT_THROW(OwnedBonusCaptureCodec::fromSourceEpoch(previous, current), std::invalid_argument);
-	// A copy made for a peer of the previous format cannot hold the new bonus types.
-	const auto older = OwnedBonusCaptureCodec::fromSourceEpoch(previous, capabilities(previous));
 	const auto resistance = std::make_shared<Bonus>(BonusDuration::PERMANENT, BonusType::RESISTANCE,
 		BonusSource::OTHER, 2500, BonusSourceID());
-	EXPECT_THROW(ownedBonusPayloads::copy({resistance}, older), std::runtime_error);
 	EXPECT_NO_THROW(ownedBonusPayloads::copy({resistance}, OwnedBonusCaptureCodec::fromSourceEpoch(epoch, current)));
 	EXPECT_NO_THROW(ownedBonusPayloads::copy({resistance}));
 }
@@ -260,12 +257,9 @@ TEST(OwnedBonusCaptureCodecTest, MagicShotAndGroundingEpochRequiresItsOwnNamedPr
 	EXPECT_EQ(OwnedBonusCaptureCodec::current().version(), epoch);
 	EXPECT_THROW(OwnedBonusCaptureCodec::fromSourceEpoch(epoch, capabilities(previous)), std::invalid_argument);
 	EXPECT_THROW(OwnedBonusCaptureCodec::fromSourceEpoch(previous, current), std::invalid_argument);
-	// A copy made for a peer of the previous format cannot hold the new bonus types.
-	const auto older = OwnedBonusCaptureCodec::fromSourceEpoch(previous, capabilities(previous));
 	for(const auto type : {BonusType::MAGIC_SHOT, BonusType::SPELL_GROUNDING})
 	{
 		const auto bonus = std::make_shared<Bonus>(BonusDuration::PERMANENT, type, BonusSource::OTHER, 2, BonusSourceID());
-		EXPECT_THROW(ownedBonusPayloads::copy({bonus}, older), std::runtime_error);
 		EXPECT_NO_THROW(ownedBonusPayloads::copy({bonus}));
 	}
 }
@@ -626,12 +620,4 @@ TEST(OwnedBonusCaptureCodecTest, EquipmentCodecOwnsSpellChronologyAndRejectsMism
 	EXPECT_EQ(copied->roots()[0]->spellApplicationOrder, 17);
 	effect->spellApplicationOrder = 20;
 	EXPECT_EQ(copied->roots()[0]->spellApplicationOrder, 17);
-	const auto historical = OwnedBonusCaptureCodec::fromSourceEpoch(conflux, capabilities(conflux));
-	EXPECT_THROW(ownedBonusPayloads::copy({effect}, historical), std::runtime_error);
-	CMemorySerializer older;
-	older.oser.version = conflux;
-	EXPECT_THROW(older.oser & *effect, std::runtime_error);
-	EXPECT_TRUE(older.extractBuffer().empty());
-	effect->spellApplicationOrder = 0;
-	EXPECT_NO_THROW(ownedBonusPayloads::copy({effect}, historical));
 }

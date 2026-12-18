@@ -67,20 +67,6 @@ TEST(CreatureAbilitySerialization, JsonRoundTripRejectsUnknownOrAmbiguousMetadat
 	EXPECT_THROW(CreatureAbilityDescriptor::fromJson(malformed), std::runtime_error);
 }
 
-TEST(CreatureAbilitySerialization, DirectAndNestedOldWritersRejectBeforeAnyPrefix)
-{
-	auto bonus = marker();
-	rejectsBeforePrefix(bonus);
-	SetStackEffect packet;
-	packet.battleID = BattleID(0);
-	packet.toAdd.emplace_back(0, std::vector<Bonus>{bonus});
-	BonusParametersOnCombatEvent nested;
-	nested.effects.push_back(BonusParametersOnCombatEvent::CombatEffectBonus{std::make_shared<Bonus>(bonus), true});
-	Bonus outer;
-	outer.parameters = std::make_shared<BonusParameters>(nested);
-	rejectsBeforePrefix(outer);
-}
-
 TEST(CreatureAbilitySerialization, CurrentCloneProfileIsDistinctAndAllPriorProfilesRemain)
 {
 	using Context = newHorizonsHeroes::SpecialtySerializationContext;

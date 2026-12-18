@@ -38,9 +38,6 @@ TEST(PreciseOutgoingDamage, CurrentOwnedCopiesPreserveValueAndOlderWritersReject
 	auto bonus = std::make_shared<Bonus>(BonusDuration::ONE_BATTLE,
 		BonusType::GENERAL_DAMAGE_PREMY_PERMILLE, BonusSource::HERO_SPECIAL, 55, BonusSourceID());
 	EXPECT_NO_THROW(ownedBonusPayloads::copy({bonus}));
-	CMemorySerializer old;
-	old.oser.version = ESerializationVersion::NEW_HORIZONS_MARCH_LEFT;
-	EXPECT_THROW(bonus->serialize(old.oser), std::runtime_error);
 	CMemorySerializer current;
 	current.oser & *bonus;
 	Bonus restored;

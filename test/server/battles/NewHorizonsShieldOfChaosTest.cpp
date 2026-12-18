@@ -412,8 +412,4 @@ TEST(NewHorizonsShieldOfChaosSerializationTest, PhysicalReductionRoundTripsAndRe
 	EXPECT_EQ(loaded.type, BonusType::PHYSICAL_DAMAGE_REDUCTION_BASIS_POINTS);
 	EXPECT_EQ(loaded.val, 5750);
 	EXPECT_EQ(loaded.subtype, BonusSubtypeID());
-
-	CMemorySerializer oldSave;
-	oldSave.oser.version = ESerializationVersion::NEW_HORIZONS_CREATURE_PROBABILITY_MODIFIERS;
-	EXPECT_THROW(oldSave.oser & source, std::runtime_error);
 }

@@ -22,21 +22,10 @@ struct BonusSerializationContext
 	bool confluxSpecialtiesSupported = false;
 	bool factionSupportEquipmentSupported = false;
 
+	/// Every supported format carries every capability.
 	template<typename Handler>
-	static BonusSerializationContext fromHandler(const Handler & handler)
+	static BonusSerializationContext fromHandler(const Handler &)
 	{
-		return {handler.hasFeature(Handler::Version::NEW_HORIZONS_ADJACENCY_FILTERS),
-			handler.hasFeature(Handler::Version::BONUS_TRIGGER),
-			handler.hasFeature(Handler::Version::NEW_HORIZONS_ORDINARY_RANGED_SPECIALTIES),
-			handler.hasFeature(Handler::Version::NEW_HORIZONS_ORDINARY_MAINTENANCE_SPECIALTIES),
-			handler.hasFeature(Handler::Version::NEW_HORIZONS_ORDINARY_COMBAT_SPECIALTIES),
-			handler.hasFeature(Handler::Version::NEW_HORIZONS_EXTENDED_ORDINARY_SPECIALTIES),
-			handler.hasFeature(Handler::Version::NEW_HORIZONS_PASSIVE_FACTION_SKILLS),
-			handler.hasFeature(Handler::Version::NEW_HORIZONS_NATIVE_RULES_REDESIGN),
-			handler.hasFeature(Handler::Version::NEW_HORIZONS_COMMAND_AUTHORITY),
-			handler.hasFeature(Handler::Version::NEW_HORIZONS_CONSECRATED_ARMS),
-			handler.hasFeature(Handler::Version::NEW_HORIZONS_FORTRESS_SPECIALTIES),
-			handler.hasFeature(Handler::Version::NEW_HORIZONS_CONFLUX_SPECIALTIES),
-			handler.hasFeature(Handler::Version::NEW_HORIZONS_FACTION_SUPPORT_EQUIPMENT)};
+		return {true, true, true, true, true, true, true, true, true, true, true, true, true};
 	}
 };

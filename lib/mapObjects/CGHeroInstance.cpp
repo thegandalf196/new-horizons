@@ -1710,7 +1710,7 @@ CStackBasicDescriptor CGHeroInstance::calculateNecromancy (const BattleResult &b
 	for(const std::shared_ptr<Bonus> & newPick : *improvedNecromancy)
 	{
 		// addInfo[0] = required necromancy skill
-		// MOD COMPATIBILITY: Bonus::convertAddInfo stored multi-element legacy addInfo
+		// MOD COMPATIBILITY: older saves stored multi-element legacy addInfo
 		// as std::vector<int32_t> regardless of bonus type; saves taken with that bug
 		// keep the wrong variant after re-save. Fall back to the first vector element.
 		int requiredSkill = 0;

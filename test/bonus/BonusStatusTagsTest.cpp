@@ -131,23 +131,6 @@ TEST(BonusStatusTagsTest, NonTransferableTagRoundTripsAndRejectsDuplicate)
 	EXPECT_EQ(restored.spellCasterOwner, tagged.spellCasterOwner);
 }
 
-TEST(BonusStatusTagsTest, NonTransferableTagRejectsOlderBonusAndPacketBeforePrefix)
-{
-	Bonus tagged = makeStatusBonus("test.slow.fixed", -4, PlayerColor(0));
-	tagged.statusTags.push_back(BonusStatusTag::NON_TRANSFERABLE);
-	CMemorySerializer oldBonus;
-	oldBonus.oser.version = ESerializationVersion::NEW_HORIZONS_SAFE_BATTLE_FORMS;
-	EXPECT_THROW(oldBonus.oser & tagged, std::runtime_error);
-	EXPECT_TRUE(oldBonus.extractBuffer().empty());
-
-	SetStackEffect packet;
-	packet.battleID = BattleID(0);
-	packet.toAdd.emplace_back(17, std::vector<Bonus>{tagged});
-	CMemorySerializer oldPacket;
-	oldPacket.oser.version = ESerializationVersion::NEW_HORIZONS_SAFE_BATTLE_FORMS;
-	EXPECT_THROW(oldPacket.oser & packet, std::runtime_error);
-}
-
 TEST(BonusStatusTagsTest, PolymorphMarkerRecognitionPreservesLegacyAndExplicitNonTransferableForms)
 {
 	Bonus marker = battle::polymorphMarker(SpellID(SpellID::CLONE), PlayerColor(0));

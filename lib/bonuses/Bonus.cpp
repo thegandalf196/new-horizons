@@ -193,22 +193,6 @@ JsonNode Bonus::toJsonNode() const
 	return root;
 }
 
-void Bonus::convertAddInfo(const std::vector<int> & oldAddInfo)
-{
-	if (oldAddInfo.size() > 1)
-		parameters = std::make_shared<BonusParameters>(oldAddInfo);
-
-	if (oldAddInfo.size() == 1 && oldAddInfo[0] != -1)
-	{
-		if (type == BonusType::SPECIAL_UPGRADE || type == BonusType::UNUSED_TRANSMUTATION)
-			parameters = std::make_shared<BonusParameters>(CreatureID(oldAddInfo[0]));
-		else if (type == BonusType::UNUSED_DEATH_STARE)
-			parameters = std::make_shared<BonusParameters>(SpellID(oldAddInfo[0]));
-		else
-			parameters = std::make_shared<BonusParameters>(oldAddInfo[0]);
-	}
-}
-
 Bonus::Bonus(BonusDuration::Type Duration, BonusType Type, BonusSource Src, si32 Val, BonusSourceID ID)
 	: Bonus(Duration, Type, Src, Val, ID, BonusSubtypeID())
 {}

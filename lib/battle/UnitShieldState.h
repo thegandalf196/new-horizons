@@ -96,8 +96,6 @@ DLL_LINKAGE std::optional<ShieldDamagePreview> previewShieldDamage(const Unit & 
 	DamageProvenance provenance, const DamageContext * context = nullptr, bool bypassTemporaryHP = false);
 DLL_LINKAGE bool redemptionCovers(DamageContext damage);
 DLL_LINKAGE bool hasConsecratedUnitState(const JsonNode & unit);
-/// True when a unit-state document carries an Arcane Ward pool (format 1165 and later).
-DLL_LINKAGE bool hasArcaneWardUnitState(const JsonNode & unit);
 DLL_LINKAGE ShieldSnapshot shieldSnapshot(const Unit & unit);
 DLL_LINKAGE void synchronizePrayerEffects(IBattleState & state, const SetStackEffect & effects);
 }

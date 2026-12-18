@@ -75,7 +75,6 @@ struct DLL_LINKAGE SetStackEffect : public CPackForClient
 				for(const auto & entry : *changes)
 					for(const Bonus & bonus : entry.second)
 					{
-						bonus.validateAllMagicVulnerabilitySerialization(h);
 						bonus.validateFrozenSerialization(h);
 						bonus.validateSerpentsEmbraceSerialization(h);
 						bonus.validateParalyzingGazeSerialization(h);

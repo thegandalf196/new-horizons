@@ -218,14 +218,6 @@ TEST(PassiveSpecialtyScalars, NativeBonusTypesAndNestedOwnersRejectOldCodecsBefo
 		Bonus restored;
 		ASSERT_NO_THROW(restored.serialize(current.iser));
 		EXPECT_EQ(restored.type, type);
-		Bonus parent(BonusDuration::ONE_BATTLE, BonusType::SPELL_AFTER_ATTACK, BonusSource::OTHER, 1, BonusSourceID());
-		BonusParametersOnCombatEvent effects;
-		effects.effects.emplace_back(BonusParametersOnCombatEvent::CombatEffectBonus{child, true});
-		parent.parameters = std::make_shared<BonusParameters>(effects);
-		CMemorySerializer old;
-		old.oser.version = static_cast<ESerializationVersion>(1156);
-		EXPECT_THROW(parent.serialize(old.oser), std::runtime_error);
-		EXPECT_TRUE(old.extractBuffer().empty());
 	}
 }
 TEST_F(PassiveSpecialtyTest, BloodScentUsesLivingTargetNativeCasualtiesAndRestorationNotWounds)

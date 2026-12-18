@@ -495,12 +495,5 @@ TEST(PhysicalAfflictionPersistenceTest, JsonParametersAndMarkerRoundTripAtCurren
 	EXPECT_EQ(restoredMetadata->applicationOrder, 23);
 }
 
-TEST(PhysicalAfflictionPersistenceTest, OlderSaveHandlerRejectsMarkerBeforeWritingFields)
-{
-	auto marker = makeAfflictionMarker(BonusSource::SPELL_EFFECT, SpellID(102), "poison", 1);
-	CountingLegacySaveHandler legacy;
-	EXPECT_THROW(marker.serialize(legacy), std::runtime_error);
-	EXPECT_EQ(legacy.fieldsWritten, 0u);
-}
 
 

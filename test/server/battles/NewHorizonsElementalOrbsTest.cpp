@@ -369,9 +369,4 @@ TEST(NewHorizonsElementalOrbsWireTest, ExplicitSubtypeRoundTripsAndCannotBeSilen
 	EXPECT_EQ(restored.type, BonusType::ELEMENTAL_SPELL_DAMAGE);
 	EXPECT_EQ(restored.val, 25);
 	EXPECT_EQ(restored.subtype.getNum(), static_cast<int32_t>(SpellDamageElement::WATER));
-
-	CMemorySerializer oldWriter;
-	oldWriter.oser.version = ESerializationVersion::NEW_HORIZONS_REWARDABLE_NEXT_LEVEL_EXPERIENCE;
-	EXPECT_THROW(oldWriter.oser & outgoing, std::runtime_error);
-	EXPECT_TRUE(oldWriter.extractBuffer().empty());
 }

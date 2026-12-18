@@ -239,32 +239,6 @@ TEST(ExtendedOrdinaryBonusSerialization, DirectAndAggregateLimitersGateNewTypeAn
 		EXPECT_THROW(reader.iser & restored, std::runtime_error);
 	}
 }
-TEST(ExtendedOrdinaryBonusSerialization, LegacyBytesAndPreTriggerReusedReadKeepTheirOldRepresentation)
-{
-	auto source = ordinary(); const auto clean = encode(source, oldVersions.back());
-	EXPECT_EQ(encode(source, admitted), clean);
-	const auto preTrigger = static_cast<Version>(899);
-	const auto oldBytes = encode(source, preTrigger);
-	auto child = ordinary(); child.type = BonusType::HEALING_RECEIVED_REDUCTION_BASIS_POINTS; child.val = 0;
-	source.parameters = owned(std::make_shared<Bonus>(child));
-	const auto retained = source.parameters;
-	EXPECT_EQ(encode(source, preTrigger), oldBytes);
-	EXPECT_EQ(source.parameters, retained);
-	CMemorySerializer reader(oldBytes); reader.iser.version = preTrigger;
-	ASSERT_NO_THROW(reader.iser & source);
-	// Pre-trigger oldAddInfo does not own or replace unsent destination parameters.
-	EXPECT_EQ(source.parameters, retained);
-	EXPECT_EQ(encode(source, preTrigger), oldBytes);
-
-	const auto trigger = Version::BONUS_TRIGGER;
-	ASSERT_EQ(static_cast<int>(trigger), 901);
-	auto plain = ordinary(); const auto triggerBytes = encode(plain, trigger);
-	CMemorySerializer triggerReader(triggerBytes); triggerReader.iser.version = trigger;
-	ASSERT_NO_THROW(triggerReader.iser & source);
-	EXPECT_FALSE(source.parameters); // Decoded absence owns and clears this field from901 onward.
-	EXPECT_EQ(encode(source, trigger), triggerBytes);
-}
-
 // Frozen pre-fastpath behavior: preserve classification and exception text.
 bool originalExtendedClassification(const Bonus & bonus)
 {
