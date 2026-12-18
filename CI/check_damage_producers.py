@@ -59,7 +59,6 @@ CALLER = "CALLER"
 
 # path -> (kind, what it is; for unclassified damage, why) of each CStack::prepareAttacked call, in source order.
 PRODUCERS = {
-    "AI/BattleAI/CreatureBurnOwnedProjection.cpp": [(MAGIC, "creature Burn as the battle AI projects it")],
     "lib/CStack.cpp": [(UNCLASSIFIED, "the unit's own convenience overload, for tests only; production code may not call it")],
     "lib/battle/ArcaneReprisal.cpp": [(MAGIC, "Arcane Reprisal")],
     "lib/battle/NewHorizonsPlague.cpp": [(MAGIC, "Plague")],

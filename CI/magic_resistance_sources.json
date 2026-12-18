@@ -5,11 +5,6 @@
 			"status": "notYet",
 			"missing": "Magical cutover: this older bonus is read by its own fold; under the Resistance rules it must be bridged into Magic Resistance or replaced by a RESISTANCE grant.",
 			"files": {
-				"AI/BattleAI/ForecastEffectState.cpp": 1,
-				"AI/BattleAI/ForecastEffectTransitions.cpp": 1,
-				"AI/BattleAI/ForecastNativeAdapter.cpp": 1,
-				"AI/BattleAI/LightSpellProtectionValue.cpp": 1,
-				"AI/BattleAI/ProjectedAdjacencyBonuses.cpp": 1,
 				"Mods/new-horizons/Content/config/spells/newHorizons.json": 4,
 				"Mods/new-horizons/mod.json": 1,
 				"Mods/vcmi/Content/config/translations/chinese.json": {
@@ -193,10 +188,6 @@
 					"status": "migrated",
 					"note": "Avlee's Gift gives its final Magic Resistance (10 + 0.5 per hero level, at most 20) in basis points; the bridge reads it at face value"
 				},
-				"AI/BattleAI/BattleEvaluator.cpp": 1,
-				"AI/BattleAI/ForecastEffectState.cpp": 1,
-				"AI/BattleAI/ForecastEffectTransitions.cpp": 1,
-				"AI/BattleAI/ForecastNativeAdapter.cpp": 1,
 				"Mods/new-horizons/Content/config/spells/newHorizons.json": 8,
 				"client/battle/NewHorizonsBattleStatus.h": 1,
 				"config/bonuses.json": {
@@ -233,9 +224,6 @@
 			"status": "notYet",
 			"missing": "Magical cutover: this older bonus is read by its own fold; under the Resistance rules it must be bridged into Magic Resistance or replaced by a RESISTANCE grant.",
 			"files": {
-				"AI/BattleAI/ForecastEffectState.cpp": 1,
-				"AI/BattleAI/ForecastEffectTransitions.cpp": 1,
-				"AI/BattleAI/ForecastNativeAdapter.cpp": 1,
 				"AI/Nullkiller2/AIUtility.cpp": 2,
 				"Mods/new-horizons/mod.json": 1,
 				"Mods/vcmi/Content/config/translations/chinese.json": {
@@ -867,7 +855,6 @@
 		"newHorizonsMagicalAbilityDamage::adjustDamage": {
 			"status": "migrated",
 			"files": {
-				"AI/BattleAI/ConsecratedStrikeProjection.cpp": 1,
 				"lib/battle/ArcaneReprisal.cpp": 1,
 				"lib/battle/tentActions/TentMultiTargetPlan.cpp": 1,
 				"server/battles/BattleConsecratedArms.cpp": 1
@@ -902,7 +889,6 @@
 		"adjustFireDamage": {
 			"status": "migrated",
 			"files": {
-				"AI/BattleAI/CreatureBurnOwnedProjection.cpp": 1,
 				"lib/battle/DemonicGateArrival.cpp": 1,
 				"lib/battle/NewHorizonsCartPrimaryEffects.cpp": 1,
 				"lib/battle/NewHorizonsCreatureBurn.cpp": 3,
@@ -1016,13 +1002,6 @@
 			"status": "notYet",
 			"missing": "Under the Resistance rules the chance is none: UnitMagicResistanceQuery::queryBasisPoints answers 0 in the live, projected, owned and forecast environments, no rejection is drawn and nobody resists (see rolls.offSwitch). This reader then says that the spell lands. Remaining until the flip: remove the dead chance arithmetic and show Magic Resistance instead where it is displayed.",
 			"files": {
-				"AI/BattleAI/BattleEvaluator.cpp": 4,
-				"AI/BattleAI/ForecastNativeReadEnvironment.cpp": 1,
-				"AI/BattleAI/ForecastNativeReadViewInternal.h": 1,
-				"AI/BattleAI/HeroActionUtility.cpp": 1,
-				"AI/BattleAI/HeroRandomSpellOutcomeValue.cpp": 1,
-				"AI/BattleAI/RunicReflectionValue.cpp": 1,
-				"AI/BattleAI/SpellTargetsEvaluator.cpp": 4,
 				"client/battle/BattleMagicArrowUI.cpp": 1,
 				"client/windows/CreatureStatPresentation.cpp": {
 					"count": 1,
@@ -1051,7 +1030,6 @@
 			"status": "notYet",
 			"missing": "Under the Resistance rules the chance is none: UnitMagicResistanceQuery::queryBasisPoints answers 0 in the live, projected, owned and forecast environments, no rejection is drawn and nobody resists (see rolls.offSwitch). This reader then says that the spell lands. Remaining until the flip: remove the dead chance arithmetic and show Magic Resistance instead where it is displayed.",
 			"files": {
-				"AI/BattleAI/HypotheticBattle.cpp": 1,
 				"AI/HorizonsBattleAI/HeroActions.cpp": 1,
 				"lib/battle/CBattleInfoCallback.h": 2,
 				"lib/battle/LiveUnitEnvironmentContext.cpp": 1,
@@ -1066,8 +1044,6 @@
 			"status": "notYet",
 			"missing": "Under the Resistance rules the chance is none: the query answers 0 in every environment and newHorizonsMetamagic::normalResistanceBasisPoints answers 0 before any prayer adds to it, so this reader says that the spell lands. Remaining until the flip: remove the dead chance arithmetic and show Magic Resistance instead where it is displayed.",
 			"files": {
-				"AI/BattleAI/RunicReflectionValue.cpp": 1,
-				"AI/BattleAI/SpellApplicationChance.cpp": 1,
 				"lib/spells/BattleSpellMirror.cpp": 2,
 				"lib/spells/BattleSpellRunicReflection.cpp": 1,
 				"lib/spells/NewHorizonsMetamagicCore.cpp": 3,
@@ -1078,17 +1054,7 @@
 		"applicationChance": {
 			"status": "notYet",
 			"missing": "Under the Resistance rules the chance is none: UnitMagicResistanceQuery::queryBasisPoints answers 0 in the live, projected, owned and forecast environments, no rejection is drawn and nobody resists (see rolls.offSwitch). This reader then says that the spell lands. Remaining until the flip: remove the dead chance arithmetic and show Magic Resistance instead where it is displayed.",
-			"files": {
-				"AI/BattleAI/BattleEvaluator.cpp": 10,
-				"AI/BattleAI/HandOfFateExpectedValue.cpp": 3,
-				"AI/BattleAI/HeroRandomSpellOutcomeValue.cpp": 4,
-				"AI/BattleAI/MetamagicCompletionValue.cpp": 4,
-				"AI/BattleAI/MetamagicCompletionValue.h": 1,
-				"AI/BattleAI/PassiveDivineFuryValue.cpp": 1,
-				"AI/BattleAI/SpellApplicationChance.cpp": 1,
-				"AI/BattleAI/SpellTargetsEvaluator.cpp": 20,
-				"AI/BattleAI/SpellTargetsEvaluator.h": 1
-			}
+			"files": {}
 		},
 		"prepareResistanceRolls": {
 			"status": "migrated",
@@ -1110,11 +1076,6 @@
 		"unshakableResistanceBP": {
 			"status": "migrated",
 			"files": {
-				"AI/BattleAI/ConsecratedStrikeProjection.cpp": {
-					"count": 1,
-					"status": "migrated",
-					"note": "Under the Resistance rules the battle AI counts an unspent ward as a certain negation and a spent one as none; the chance is read only without the rules."
-				},
 				"lib/battle/CreatureAbility.cpp": 1,
 				"lib/battle/CreatureAbility.h": 1,
 				"lib/battle/UnshakableFaithWard.cpp": {
@@ -1136,11 +1097,6 @@
 			"status": "notYet",
 			"missing": "Steadfast Soul's chance to resist (consecratedArms::Values::resistanceBP) and the older chance arithmetic that carries it. Under the Resistance rules no roll reads it; remove it with the older chance or give the prayer its new value.",
 			"files": {
-				"AI/BattleAI/ConsecratedArmsValue.cpp": {
-					"count": 1,
-					"status": "notYet",
-					"missing": "The battle AI values casting Steadfast Soul for the chance to resist that the prayer no longer gives under the Resistance rules."
-				},
 				"client/battle/CurrentFactionSkillPresentation.h": {
 					"count": 1,
 					"status": "notYet",
@@ -1162,7 +1118,6 @@
 			"status": "notYet",
 			"missing": "The Metamagic retry of a resisted hostile spell. Under the Resistance rules nothing is resisted, so nothing is retried or drawn; the readers that value it multiply it by a chance of none. Remove it with the older chance.",
 			"files": {
-				"AI/BattleAI/SpellApplicationChance.cpp": 1,
 				"lib/spells/BattleSpellMirror.cpp": {
 					"count": 1,
 					"status": "migrated"
@@ -1175,7 +1130,6 @@
 			"status": "notYet",
 			"missing": "Under the Resistance rules the chance is none: the query answers 0 in every environment and newHorizonsMetamagic::normalResistanceBasisPoints answers 0 before any prayer adds to it, so this reader says that the spell lands. Remaining until the flip: remove the dead chance arithmetic and show Magic Resistance instead where it is displayed.",
 			"files": {
-				"AI/BattleAI/SpellApplicationChance.cpp": 1,
 				"lib/spells/NewHorizonsMetamagicCore.cpp": 1,
 				"lib/spells/NewHorizonsMetamagicCore.h": 1
 			}
@@ -1259,7 +1213,6 @@
 		"shownMagicResistance": {
 			"status": "migrated",
 			"files": {
-				"AI/BattleAI/LightSpellProtectionValue.cpp": 2,
 				"AI/HorizonsBattleAI/HeroActions.cpp": 1,
 				"client/battle/BattleMagicArrowUI.cpp": 1,
 				"client/windows/CreatureSupplementalStats.cpp": 2,
@@ -1314,7 +1267,6 @@
 		"magicSituationalBasisPoints": {
 			"status": "migrated",
 			"files": {
-				"AI/BattleAI/LightSpellProtectionValue.cpp": 1,
 				"lib/battle/resistance/ResistanceMagicSources.cpp": 1,
 				"lib/battle/resistance/ResistanceMagicSources.h": 1,
 				"lib/spells/MagicHitForCast.cpp": 4
@@ -1331,7 +1283,6 @@
 		"magicResistanceForAbility": {
 			"status": "migrated",
 			"files": {
-				"AI/BattleAI/CreatureBurnOwnedProjection.cpp": 1,
 				"lib/battle/NewHorizonsMagicalAbilityDamage.cpp": 3,
 				"lib/battle/resistance/ResistanceMagic.h": 1,
 				"lib/spells/MagicHitForCast.cpp": 1,
@@ -1368,31 +1319,6 @@
 		"SPELL_LIKE_ATTACK": {
 			"status": "migrated",
 			"files": {
-				"AI/BattleAI/AttackPossibility.cpp": {
-					"count": 7,
-					"status": "migrated",
-					"decision": "Admit bearers for attack benefits while keeping area targeting and the spell-like Counterfire restriction consistent with the server."
-				},
-				"AI/BattleAI/AttackPreviewHitContext.cpp": {
-					"count": 4,
-					"status": "outside",
-					"reason": "Last Stand also checks the attack's physical classification. Its physical-only eligibility stays separate from creature-shot benefits."
-				},
-				"AI/BattleAI/BattleExchangeAftermath.cpp": {
-					"count": 1,
-					"status": "migrated",
-					"decision": "Include Magic Shot bearers in the projected primary hit for Relentless Assault."
-				},
-				"AI/BattleAI/HeroDecisionPressure.cpp": {
-					"count": 1,
-					"status": "outside",
-					"reason": "Area attacks bypass the direct-only shortcut and need the full forecast."
-				},
-				"AI/BattleAI/TacticsHandler.cpp": {
-					"count": 1,
-					"status": "outside",
-					"reason": "Deployment checks Fireball and Death Cloud splash hazards."
-				},
 				"client/battle/BattleActionDispatch.cpp": {
 					"count": 1,
 					"status": "outside",
@@ -1563,36 +1489,6 @@
 		"magicShot": {
 			"status": "migrated",
 			"files": {
-				"AI/BattleAI/AttackPossibility.cpp": {
-					"count": 6,
-					"status": "migrated",
-					"decision": "Apply the creature-shot admissions for Relentless Assault, Opportunist and Crossfire to primary and returning attacks."
-				},
-				"AI/BattleAI/AttackPreviewArcheryAdmission.cpp": {
-					"count": 3,
-					"status": "migrated",
-					"decision": "Admit Deadeye, Suppression and Rain of Arrows for Magic Shots in the attack preview."
-				},
-				"AI/BattleAI/AttackPreviewTargets.cpp": {
-					"count": 1,
-					"status": "migrated",
-					"decision": "Project Rain of Arrows as a share of resolved magical damage with the secondary target's immunity rule."
-				},
-				"AI/BattleAI/BattleExchangeAftermath.cpp": {
-					"count": 1,
-					"status": "migrated",
-					"decision": "Treat the magical shot as a creature attack for Relentless Assault."
-				},
-				"AI/BattleAI/ConsecratedStrikeProjection.cpp": {
-					"count": 1,
-					"status": "migrated",
-					"decision": "Permit a bearer's eligible strike to project the Consecrated Target mark."
-				},
-				"AI/BattleAI/PassiveDivineFuryValue.cpp": {
-					"count": 1,
-					"status": "migrated",
-					"decision": "Admit Magic Shots alongside ordinary creature attacks to the Divine Fury forecast."
-				},
 				"client/battle/BattleForecastCache.cpp": {
 					"count": 1,
 					"status": "outside",

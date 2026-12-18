@@ -464,28 +464,6 @@
 			"via": "texts",
 			"note": "The spellbook preview shows the Resistance formulas of Holy Armor, Heavenly Gale and Shield of Chaos under Resistance labels."
 		},
-		"AI/BattleAI/ForecastEffectState.cpp": {
-			"status": "outside",
-			"count": 2,
-			"reason": "AI bookkeeping of which bonus types a forecast tracks; damage itself goes through the calculator.",
-			"alsoNamesResistance": "Lists the bonus types a forecast tracks; grants nothing."
-		},
-		"AI/BattleAI/ForecastNativeAdapter.cpp": {
-			"status": "outside",
-			"count": 2,
-			"reason": "AI bookkeeping; reads only.",
-			"alsoNamesResistance": "Lists the bonus types a forecast tracks; grants nothing."
-		},
-		"AI/BattleAI/HeroSpellRefinement.cpp": {
-			"status": "notYet",
-			"count": 2,
-			"missing": "AI valuation of protective spells still reads the older bonus value; revalue with the bridged number before the flip."
-		},
-		"AI/BattleAI/RunicReflectionValue.cpp": {
-			"status": "outside",
-			"count": 1,
-			"reason": "Reads the type only."
-		},
 		"client/battle/ElementalTidePresentation.cpp": {
 			"status": "migrated",
 			"count": 1,

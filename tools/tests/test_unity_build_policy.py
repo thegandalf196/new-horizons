@@ -18,7 +18,7 @@ import build_windows_client as windows
 
 
 class UnityBuildPolicyTest(unittest.TestCase):
-    def configure_policy(self, enabled=None, batch=8, target='BattleAI'):
+    def configure_policy(self, enabled=None, batch=8, target='vcmiMain'):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             (root / 'probe.cpp').write_text('int unity_probe() { return 1; }\n')
@@ -32,10 +32,8 @@ set_target_properties({target} PROPERTIES LINKER_LANGUAGE CXX)
 nh_enable_unity_build({target})
 get_target_property(unity {target} UNITY_BUILD)
 get_target_property(batch {target} UNITY_BUILD_BATCH_SIZE)
-get_source_file_property(guard ForecastRoundIntegration.cpp SKIP_UNITY_BUILD_INCLUSION)
-get_source_file_property(attack AttackPossibility.cpp SKIP_UNITY_BUILD_INCLUSION)
-get_source_file_property(exchange BattleExchangeVariant.cpp SKIP_UNITY_BUILD_INCLUSION)
-file(WRITE "${{CMAKE_BINARY_DIR}}/policy.txt" "${{unity}}\\n${{batch}}\\n${{guard}}\\n${{attack}}\\n${{exchange}}\\n")
+get_source_file_property(guard CBonusTypeHandler.cpp SKIP_UNITY_BUILD_INCLUSION)
+file(WRITE "${{CMAKE_BINARY_DIR}}/policy.txt" "${{unity}}\\n${{batch}}\\n${{guard}}\\n")
 '''
             (root / 'CMakeLists.txt').write_text(source)
             command = ['cmake', '-S', str(root), '-B', str(root / 'build'), '-G', 'Ninja',
@@ -53,14 +51,14 @@ file(WRITE "${{CMAKE_BINARY_DIR}}/policy.txt" "${{unity}}\\n${{batch}}\\n${{guar
         result, policy = self.configure_policy()
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(policy[0], 'unity-NOTFOUND')
-        self.assertEqual(policy[2:], ['NOTFOUND'] * 3)
-        for target in ('vcmiMain', 'BattleAI', 'vcmiclientcommon'):
+        self.assertEqual(policy[2:], ['NOTFOUND'])
+        for target in ('vcmiMain', 'vcmiclientcommon'):
             with self.subTest(target=target):
                 result, policy = self.configure_policy('ON', target=target)
                 self.assertEqual(result.returncode, 0, result.stderr)
                 self.assertEqual(policy[:2], ['ON', '8'])
-                if target == 'BattleAI':
-                    self.assertEqual(policy[2:], ['ON'] * 3)
+                if target == 'vcmiMain':
+                    self.assertEqual(policy[2:], ['ON'])
 
     def test_batch_boundaries_and_unadmitted_targets_fail_closed(self):
         for batch in range(8, 17):

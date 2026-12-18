@@ -7,10 +7,6 @@
 # directory to find the first kind, and the second for namespaces declared in project
 # headers; MSVC reports the rest.
 set(NH_TEST_UNITY_STANDALONE_vcmitest
-	../AI/BattleAI/AttackPossibility.cpp
-	../AI/BattleAI/ForecastExchangeIntegration.cpp
-	../AI/BattleAI/SpellTargetGeometry.cpp
-	../AI/BattleAI/SpellTargetsEvaluator.cpp
 	battle/BattleLuckReadbackTest.cpp
 	battle/CBattleInfoCallbackTest.cpp
 	battle/CHealthTest.cpp
@@ -35,24 +31,6 @@ set(NH_TEST_UNITY_STANDALONE_vcmitest
 	battle/TentRiderStateTest.cpp
 	battle/UnitShieldStateTest.cpp
 	battle/UnitUpdateAdmissionTest.cpp
-	battleAI/AttunementAllegianceProjectionTest.cpp
-	battleAI/BarrageValueTest.cpp
-	battleAI/BattleSearchPolicyTest.cpp
-	battleAI/CommandAuthorityProjectionTest.cpp
-	battleAI/ForecastSideStateTest.cpp
-	battleAI/ForecastSpellPaymentTest.cpp
-	battleAI/HypotheticSpellServerRouteTest.cpp
-	battleAI/NewHorizonsArcaneFocusAITest.cpp
-	battleAI/NewHorizonsHandOfFateAITest.cpp
-	battleAI/NewHorizonsMachineSpecialtyAITest.cpp
-	battleAI/NewHorizonsMasteryAttackCountTest.cpp
-	battleAI/NewHorizonsPuppetMasterAITest.cpp
-	battleAI/NewHorizonsSummonTrollsAITest.cpp
-	battleAI/NewHorizonsWispLongReachAITest.cpp
-	battleAI/OrdinaryEffectLifetimeAITest.cpp
-	battleAI/StaffbreakerAITest.cpp
-	battleAI/StoneboundPeriodicProjectionTest.cpp
-	benchmark/NativeEncounterBenchmarkTest.cpp
 	bonus/BonusDependencyFactsTest.cpp
 	bonus/BonusDependencyTerrainTest.cpp
 	bonus/CreatureAbilitySerializationTest.cpp
@@ -124,7 +102,6 @@ set(NH_TEST_UNITY_STANDALONE_vcmitest
 	server/battles/SylvanAmbushTest.cpp
 	server/queries/NewHorizonsGlyphsOfFearTest.cpp
 	spells/NewHorizonsMetamagicResolutionTest.cpp
-	spells/NewHorizonsVinesProjectionReceiptTest.cpp
 	spells/TargetConditionTest.cpp
 	spells/effects/DamageTest.cpp
 	spells/effects/OwnedBattleFormQueryTest.cpp

@@ -19,22 +19,7 @@ TARGETS = (
 )
 
 
-# Compile publication-guard users first so MSVC storage errors fail before the
-# rest of the client. The normal Ninja build reuses these exact object outputs.
-GUARD_OBJECT_TARGETS = tuple(
-    'AI/BattleAI/CMakeFiles/BattleAI.dir/' + source + '.obj'
-    for source in (
-        'ForecastRoundIntegration.cpp',
-        'ForecastActivationIntegration.cpp',
-        'ForecastNativePreparation.cpp',
-        'ForecastUnitUpdateIntegration.cpp',
-        'ForecastEffectIntegration.cpp',
-        'ForecastSelectedReceiptIntegration.cpp',
-        'ForecastAcceptedAttackIntegration.cpp',
-        'StackPreparedEffectState.cpp',
-        'OwnedFrameEffectPublication.cpp',
-    )
-)
+GUARD_OBJECT_TARGETS = ()
 
 
 def configure(args):
@@ -82,6 +67,8 @@ def build_targets(args, diagnostics=None):
         (GUARD_OBJECT_TARGETS, ('-k', '0')),
         (TARGETS, ()),
     ):
+        if not targets:
+            continue
         command = [
             args.cmake, '--build', args.build_root, '--target', *targets,
             '--parallel', str(args.jobs), '--', '-d', 'keeprsp', *failure_options,

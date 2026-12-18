@@ -15,9 +15,6 @@
 #ifdef ENABLE_NULLKILLER2_AI
 #  include "../../AI/Nullkiller2/AIGateway.h"
 #endif
-#ifdef ENABLE_BATTLE_AI
-#  include "../../AI/BattleAI/BattleAI.h"
-#endif
 #ifdef ENABLE_STUPID_AI
 #  include "../../AI/StupidAI/StupidAI.h"
 #endif
@@ -58,16 +55,11 @@ std::shared_ptr<CBattleGameInterface> AIFactory::createBattleAI(const std::strin
 	if(name == "HorizonsBattleAI")
 		return std::make_shared<HorizonsBattleAI>();
 
-#ifdef ENABLE_BATTLE_AI
-	if(const auto profile = battleSearch::profileForAIName(name))
-		return std::make_shared<CBattleAI>(nullptr, nullptr, *profile);
-#else
 	if(name == "BattleAI" || name == "BattleAIBeamOne" || name == "BattleAIQuick" || name == "BattleAIUnlimitedReference")
 	{
 		logGlobal->warn("Saved controller %s is unavailable. Selecting HorizonsBattleAI.", name);
 		return createBattleAI("HorizonsBattleAI");
 	}
-#endif
 
 	if(name == "StupidAI")
 #ifdef ENABLE_STUPID_AI
@@ -104,10 +96,6 @@ bool AIFactory::isAvailableBattleAI(const std::string & name)
 {
 	if(name == "HorizonsBattleAI" || name == "EmptyAI")
 		return true;
-#ifdef ENABLE_BATTLE_AI
-	if(battleSearch::profileForAIName(name))
-		return true;
-#endif
 #ifdef ENABLE_STUPID_AI
 	if(name == "StupidAI")
 		return true;

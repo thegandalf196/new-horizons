@@ -6,7 +6,7 @@ from pathlib import Path
 import re
 import stat
 
-SOURCES = ("AI/BattleAI/AttackPossibility.cpp", "AI/BattleAI/BattleExchangeVariant.cpp")
+SOURCES = ("AI/HorizonsBattleAI/HorizonsBattleAI.cpp", "AI/HorizonsBattleAI/AttackForecast.cpp")
 LIMIT = 16 * 1024 * 1024
 FLAG = re.compile(r"[/-](?:O[12dxst]|Ob[0-3]|O[yi]-?|GL-?|LTCG(?::(?:OFF|INCREMENTAL))?|fp:(?:fast|precise|strict)|DNDEBUG|D_ITERATOR_DEBUG_LEVEL=[012]|M[DT]d?|Z[7iI])\Z", re.I)
 

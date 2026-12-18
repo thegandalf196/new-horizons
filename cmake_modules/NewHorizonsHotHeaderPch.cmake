@@ -7,7 +7,7 @@ get_filename_component(_NH_HOT_HEADER_PCH_ROOT "${CMAKE_CURRENT_LIST_DIR}/.." AB
 if(ENABLE_NH_HOT_HEADER_PCH AND NOT ENABLE_PCH)
 	message(FATAL_ERROR "ENABLE_NH_HOT_HEADER_PCH requires ENABLE_PCH=ON")
 endif()
-foreach(target vcmiMain BattleAI vcmiclientcommon)
+foreach(target vcmiMain vcmiclientcommon)
 	set(NH_HOT_HEADER_PCH_HEADERS_${target} "" CACHE INTERNAL "Selected relative hot PCH headers" FORCE)
 endforeach()
 
@@ -15,7 +15,7 @@ function(nh_enable_hot_header_pch target)
 	if(NOT ENABLE_NH_HOT_HEADER_PCH)
 		return()
 	endif()
-	if(NOT target MATCHES "^(vcmiMain|BattleAI|vcmiclientcommon)$")
+	if(NOT target MATCHES "^(vcmiMain|vcmiclientcommon)$")
 		return()
 	endif()
 	set(headers

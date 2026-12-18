@@ -89,8 +89,8 @@ class WindowsBuildDiagnosticsTest(unittest.TestCase):
             compile_calls = [invocation for invocation in calls.call_args_list if invocation.args[0][0] != 'sccache']
             self.assertEqual(len(compile_calls), 1)
             self.assertEqual(compile_calls[0].args[0], [
-                'cmake', '--build', str(tree), '--target', *build.GUARD_OBJECT_TARGETS,
-                '--parallel', '4', '--', '-d', 'keeprsp', '-k', '0'])
+                'cmake', '--build', str(tree), '--target', *build.TARGETS,
+                '--parallel', '4', '--', '-d', 'keeprsp'])
             report = json.loads((output / 'build-diagnostics.json').read_text())
             self.assertEqual(report['stages'][0]['exitCode'], 17)
             self.assertGreaterEqual(report['wallSeconds'], 0)
@@ -121,7 +121,7 @@ class WindowsBuildDiagnosticsTest(unittest.TestCase):
             self.assertEqual(status, 0)
             report = json.loads((root / 'diagnostics/build-diagnostics.json').read_text())
             self.assertEqual(len(report['diagnosticErrors']), 4)
-            self.assertEqual(len(report['stages']), 2)
+            self.assertEqual(len(report['stages']), 1)
             self.assertFalse(report['cacheDelta']['available'])
             self.assertFalse(report['ninja']['available'])
 

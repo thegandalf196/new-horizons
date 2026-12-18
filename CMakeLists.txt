@@ -54,7 +54,6 @@ option(ENABLE_GOLDMASTER "Build in public release mode in which some debug routi
 
 option(ENABLE_NULLKILLER2_AI "Enable compilation of Nullkiller2AI library" ON)
 option(ENABLE_STUPID_AI "Enable compilation of StupidAI library" ON)
-option(ENABLE_BATTLE_AI "Enable compilation of BattleAI library" ON)
 
 # Compilation options
 
@@ -324,9 +323,6 @@ if(ENABLE_NULLKILLER2_AI)
 endif()
 if(ENABLE_STUPID_AI)
 	add_definitions(-DENABLE_STUPID_AI)
-endif()
-if(ENABLE_BATTLE_AI)
-	add_definitions(-DENABLE_BATTLE_AI)
 endif()
 
 if(IOS)

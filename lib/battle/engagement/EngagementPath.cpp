@@ -574,10 +574,15 @@ MovementPlan describeForcedMove(const CBattleInfoCallback & battle, const Unit &
 	MovementPlan plan;
 	plan.kind = MoveKind::FORCED;
 	plan.start = mover.getPosition();
-	if(!plan.start.isValid() || hexes.empty())
+	std::vector<BattleHex> valid;
+	valid.reserve(hexes.size());
+	for(const auto hex : hexes)
+		if(hex.isValid())
+			valid.push_back(hex);
+	if(!plan.start.isValid() || valid.empty())
 		return plan;
-	plan.destination = hexes.back();
-	plan.distance = static_cast<int>(hexes.size());
+	plan.destination = valid.back();
+	plan.distance = static_cast<int>(valid.size());
 	plan.flying = false;
 
 	BattleHexArray passed;
@@ -590,11 +595,9 @@ MovementPlan describeForcedMove(const CBattleInfoCallback & battle, const Unit &
 	PathSegment segment;
 	bool stopped = false;
 
-	for(size_t i = 0; i < hexes.size(); ++i)
+	for(size_t i = 0; i < valid.size(); ++i)
 	{
-		const auto hex = hexes[i];
-		if(!hex.isValid())
-			continue;
+		const auto hex = valid[i];
 		segment.tiles.insert(hex);
 		const auto footprint = mover.getHexes(hex);
 		const bool obstacle = std::ranges::any_of(footprint, [&](const BattleHex & occupied)
@@ -605,7 +608,7 @@ MovementPlan describeForcedMove(const CBattleInfoCallback & battle, const Unit &
 		{
 			return !occupied.isValid() || passed.contains(occupied);
 		});
-		const bool isLast = i + 1 == hexes.size();
+		const bool isLast = i + 1 == valid.size();
 		if((obstacle && !passedAlready) || isLast)
 		{
 			segment.checkObstacles = true;
@@ -622,6 +625,7 @@ MovementPlan describeForcedMove(const CBattleInfoCallback & battle, const Unit &
 		else
 		{
 			passed.insert(hex);
+			segment.passedTiles.insert(hex);
 			pauses.passed.insert(hex);
 		}
 	}

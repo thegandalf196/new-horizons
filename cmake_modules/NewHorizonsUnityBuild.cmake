@@ -31,28 +31,6 @@ function(nh_enable_unity_build target)
 			battle/HeroCommandCoefficient.cpp
 			entities/hero/LeadershipRules.cpp
 			spells/CSpellHandler.cpp)
-	elseif(target STREQUAL "BattleAI")
-		# Windows CI compiles these publication-guard objects by their original
-		# Ninja object paths before building the rest of the client.
-		set(standalone
-			ForecastRoundIntegration.cpp
-			ForecastActivationIntegration.cpp
-			ForecastNativePreparation.cpp
-			ForecastUnitUpdateIntegration.cpp
-			ForecastEffectIntegration.cpp
-			ForecastSelectedReceiptIntegration.cpp
-			ForecastAcceptedAttackIntegration.cpp
-			StackPreparedEffectState.cpp
-			OwnedFrameEffectPublication.cpp
-			# The Windows AI flag audit requires original compile database rows.
-			AttackPossibility.cpp
-			BattleExchangeVariant.cpp
-			# Its anonymous require(bool) collides with ForecastExchangeIntegration.
-			ForecastFocusIntegration.cpp
-			ForecastNativeReadView.cpp
-			ForecastEffectHealth.cpp
-			ForecastAcceptedSnapshotAdmission.cpp
-			ForecastExchangeIntegration.cpp)
 	elseif(target STREQUAL "vcmiclientcommon")
 		# Local category/settings/icon helpers have identical signatures in the
 		# companion source files. Keep their original translation-unit scopes.

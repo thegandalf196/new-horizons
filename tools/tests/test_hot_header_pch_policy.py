@@ -66,7 +66,7 @@ file(WRITE "${{CMAKE_BINARY_DIR}}/headers.txt" "${{headers}}")
         self.assertIn('!inputs.use_hot_header_pch', steps['Select isolated PCH-off cache']['env']['FULL_PCH_OFF_BUILD'])
         from tools.ci.windows_build_diagnostics import BUILD_SETTINGS
         for key in ('ENABLE_NH_HOT_HEADER_PCH', 'NH_HOT_HEADER_PCH_PROFILE',
-                    'NH_HOT_HEADER_PCH_HEADERS_vcmiMain', 'NH_HOT_HEADER_PCH_HEADERS_BattleAI',
+                    'NH_HOT_HEADER_PCH_HEADERS_vcmiMain',
                     'NH_HOT_HEADER_PCH_HEADERS_vcmiclientcommon'):
             self.assertIn(key, BUILD_SETTINGS)
 

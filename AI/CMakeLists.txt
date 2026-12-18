@@ -7,10 +7,6 @@ if(ENABLE_STUPID_AI)
 	add_subdirectory(StupidAI)
 endif()
 
-if(ENABLE_BATTLE_AI)
-	add_subdirectory(BattleAI)
-endif()
-
 # Adventure AI's
 add_subdirectory(EmptyAI)
 add_subdirectory(HorizonsBattleAI)
