@@ -6,7 +6,6 @@
 #include "../../PerkTestSetup.h"
 #include "HeroCommandFixture.h"
 
-#include "../../../AI/BattleAI/StackWithBonuses.h"
 #include "../../../client/battle/NewHorizonsBattleStatus.h"
 #include "../../../lib/GameConstants.h"
 #include "../../../lib/battle/CPlayerBattleCallback.h"
@@ -25,7 +24,6 @@
 #include <string>
 #include <utility>
 #include <vector>
-#include "../../../AI/BattleAI/HypotheticBattle.h"
 
 namespace
 {
@@ -209,29 +207,6 @@ TEST_F(NewHorizonsEspritDeCorpsTest, OpposingHeroPerkDoesNotRepairAnUnselectedAr
 	EXPECT_EQ(battle()->battleGetMoraleInfo(unit).espritDeCorpsAdjustment, 0);
 }
 
-TEST_F(NewHorizonsEspritDeCorpsTest, DetachedProjectionUsesBeneficiaryPerkAndPreservesLiveBonuses)
-{
-	startGame();
-	selectEsprit(attackerSideHero);
-	mixedArmy(attackerSideHero);
-	startBattle();
-	auto * unit = livingUnit(BattleSide::ATTACKER);
-	ASSERT_NE(unit, nullptr);
-	const auto penalty = addMorale(*unit, BonusSource::SPELL_EFFECT, -3, true);
-	EspritEnvironment environment(gameState());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	auto parent = std::make_shared<HypotheticBattle>(&environment, callback);
-	auto branch = std::make_shared<HypotheticBattle>(&environment, parent);
-	auto projected = branch->getForUpdate(unit->unitId());
-	EXPECT_EQ(branch->battleGetMorale(projected.get()), battle()->battleGetMorale(unit));
-	EXPECT_EQ(branch->battleGetMoraleInfo(projected.get()).espritDeCorpsAdjustment, 2);
-	EXPECT_EQ(branch->battleGetMorale(projected.get()), -3);
-	branch->removeUnitBonus(unit->unitId(), {*penalty});
-	EXPECT_EQ(branch->battleGetMorale(projected.get()), 0);
-	EXPECT_EQ(parent->battleGetMorale(parent->getForUpdate(unit->unitId()).get()), -3);
-	EXPECT_EQ(battle()->battleGetMorale(unit), -3);
-	EXPECT_EQ(penalty->val, -3);
-}
 
 TEST_F(NewHorizonsEspritDeCorpsTest, ExistingMoraleHelpSnapshotReportsEspritAndSuppressesImmuneSources)
 {

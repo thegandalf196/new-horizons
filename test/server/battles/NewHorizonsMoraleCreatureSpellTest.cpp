@@ -17,10 +17,6 @@
 #include "../../../lib/spells/effects/Effects.h"
 #include "../../../server/CGameHandler.h"
 #include "../../../server/battles/BattleProcessor.h"
-#if ENABLE_BATTLE_AI
-#include "../../../AI/BattleAI/StackWithBonuses.h"
-#include "../../../AI/BattleAI/HypotheticBattle.h"
-#endif
 
 namespace
 {
@@ -104,17 +100,6 @@ protected:
 		return -effects.at("damage")->getHealthChange(context, destination).hpDelta;
 	}
 };
-#if ENABLE_BATTLE_AI
-class MoraleSpellEnvironment final : public Environment
-{
-	std::shared_ptr<CGameState> state;
-public:
-	explicit MoraleSpellEnvironment(std::shared_ptr<CGameState> value) : state(std::move(value)) {}
-	const Services * services() const override { return LIBRARY; }
-	const BattleCb * battle(const BattleID & id) const override { return state->getBattle(id); }
-	const GameCb * game() const override { return state.get(); }
-};
-#endif
 }
 
 TEST_F(NewHorizonsMoraleCreatureSpellTest, ActualEarnedMoraleCastPaysChargeAndUsesFinalSeventyFivePercent)
@@ -247,31 +232,3 @@ TEST_F(NewHorizonsMoraleCreatureSpellTest, FinalHpFloorIsExactWithoutInt64Produc
 	EXPECT_EQ(extra->adjustDirectCreatureActivationDamage(0), 0);
 }
 
-#if ENABLE_BATTLE_AI
-TEST_F(NewHorizonsMoraleCreatureSpellTest, DetachedCastEvaluationMatchesPreviewAndPreservesParentSiblingAndLive)
-{
-	prepare(); activateMorale();
-	MoraleSpellEnvironment environment(gameState());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	auto parent = std::make_shared<HypotheticBattle>(&environment, callback);
-	HypotheticBattle child(&environment, parent);
-	HypotheticBattle sibling(&environment, parent);
-	const auto before = target->getAvailableHealth();
-	const auto full = mechanics(spells::Mode::CREATURE_ACTIVE)->adjustEffectValue(target);
-	const auto liveCharges = actor->casts.available();
-	const auto * localActor = child.battleGetUnitByID(actor->unitId());
-	const auto * localTarget = child.battleGetUnitByID(target->unitId());
-	spells::BattleCast cast(&child, localActor, spells::Mode::CREATURE_ACTIVE, arrow.toSpell());
-	cast.setSpellLevel(MasteryLevel::ADVANCED);
-	auto context = arrow.toSpell()->battleMechanics(&cast);
-	EXPECT_EQ(context->getDirectCreatureActivationDamagePercent(), 75);
-	battle::Target destination;
-	destination.emplace_back(localTarget);
-	context->castEval(child.getServerCallback(), destination);
-	EXPECT_EQ(before - child.battleGetUnitByID(target->unitId())->getAvailableHealth(), full * 75 / 100);
-	EXPECT_EQ(parent->battleGetUnitByID(target->unitId())->getAvailableHealth(), before);
-	EXPECT_EQ(sibling.battleGetUnitByID(target->unitId())->getAvailableHealth(), before);
-	EXPECT_EQ(target->getAvailableHealth(), before);
-	EXPECT_EQ(actor->casts.available(), liveCharges);
-}
-#endif

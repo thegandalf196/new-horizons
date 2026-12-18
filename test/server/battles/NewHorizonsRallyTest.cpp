@@ -11,7 +11,6 @@
 #include "../../PerkTestSetup.h"
 #include "BattleTestFixture.h"
 
-#include "../../../AI/BattleAI/StackWithBonuses.h"
 #include "../../../lib/GameConstants.h"
 #include "../../../lib/GameSettings.h"
 #include "../../../lib/battle/BattleInfo.h"
@@ -33,7 +32,6 @@
 #include <optional>
 #include <string>
 #include <string_view>
-#include "../../../AI/BattleAI/HypotheticBattle.h"
 
 namespace
 {
@@ -327,56 +325,3 @@ TEST_F(NewHorizonsRallyTest, MoraleImmunityAndAnUnselectedPerkDoNotConsumeRally)
 		<< "A side without the perk retains the ordinary negative-Morale failure";
 }
 
-TEST_F(NewHorizonsRallyTest, StatePacketAndDetachedBranchesPreserveIndependentExpenditure)
-{
-	MoraleSuppressionState spent{true, true};
-	CMemorySerializer stateWire;
-	stateWire.oser & spent;
-	MoraleSuppressionState restored;
-	stateWire.iser & restored;
-	EXPECT_EQ(restored, spent);
-
-	CMemorySerializer legacyWire;
-	legacyWire.oser.version = legacyWire.iser.version = ESerializationVersion::NEW_HORIZONS_ADVERSE_COMBAT_REROLL;
-	MoraleSuppressionState legacyValue;
-	legacyWire.oser & legacyValue;
-	MoraleSuppressionState legacyRestored{true, true};
-	legacyWire.iser & legacyRestored;
-	EXPECT_EQ(legacyRestored, MoraleSuppressionState{});
-
-	BattleMoraleSuppressionStateChanged packet;
-	packet.battleID = BattleID(0);
-	packet.side = BattleSide::ATTACKER;
-	packet.state = spent;
-	EXPECT_NO_THROW(packet.validateTransitionFrom({true, false}));
-	EXPECT_NO_THROW(packet.validateTransitionFrom({true, true}));
-	EXPECT_THROW(packet.validateTransitionFrom({}), std::runtime_error);
-	CMemorySerializer packetWire;
-	packetWire.oser & packet;
-	BattleMoraleSuppressionStateChanged restoredPacket;
-	packetWire.iser & restoredPacket;
-	EXPECT_EQ(restoredPacket.side, BattleSide::ATTACKER);
-	EXPECT_EQ(restoredPacket.state, spent);
-
-	startRallyBattle(true, false);
-	ASSERT_TRUE(battle()->getMoraleSuppressionState(BattleSide::ATTACKER).available());
-
-	auto * original = addStack(BattleSide::ATTACKER, creatureByName("core:archangel"), BattleHex(leftHex), 10);
-	RallyTestEnvironment environment(gameState());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	auto parent = std::make_shared<HypotheticBattle>(&environment, callback);
-	auto branch = std::make_shared<HypotheticBattle>(&environment, parent);
-	auto sibling = std::make_shared<HypotheticBattle>(&environment, parent);
-	const auto projected = branch->getForUpdate(original->unitId());
-	ASSERT_NE(projected, nullptr);
-	const auto firstDelta = branch->projectMoraleActivationDelta(original, projected.get(), -0.35f, -0.70f, 2.0f);
-	EXPECT_FLOAT_EQ(firstDelta, -0.35f)
-		<< "Rally protects one prospective negative-Morale event, leaving the later event exposed";
-	EXPECT_TRUE(branch->getMoraleSuppressionState(BattleSide::ATTACKER).used);
-	const auto secondDelta = branch->projectMoraleActivationDelta(original, projected.get(), -0.35f, -0.70f, 2.0f);
-	EXPECT_FLOAT_EQ(secondDelta, -0.70f)
-		<< "The same hypothetical branch cannot spend Rally a second time";
-	EXPECT_TRUE(parent->getMoraleSuppressionState(BattleSide::ATTACKER).available());
-	EXPECT_TRUE(sibling->getMoraleSuppressionState(BattleSide::ATTACKER).available());
-	EXPECT_TRUE(battle()->getMoraleSuppressionState(BattleSide::ATTACKER).available());
-}

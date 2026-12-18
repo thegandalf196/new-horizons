@@ -12,10 +12,6 @@
 #include "../../../lib/spells/BattleSpellMechanics.h"
 #include "../../../lib/spells/CSpell.h"
 #include "../../../lib/spells/effects/Effects.h"
-#if ENABLE_BATTLE_AI
-#include "../../../AI/BattleAI/StackWithBonuses.h"
-#include "../../../AI/BattleAI/HypotheticBattle.h"
-#endif
 
 namespace
 {
@@ -107,17 +103,6 @@ protected:
 		return -effects.at("damage")->getHealthChange(context, destination).hpDelta;
 	}
 };
-#if ENABLE_BATTLE_AI
-class SecondWindSpellEnvironment final : public Environment
-{
-	std::shared_ptr<CGameState> state;
-public:
-	explicit SecondWindSpellEnvironment(std::shared_ptr<CGameState> value) : state(std::move(value)) {}
-	const Services * services() const override { return LIBRARY; }
-	const BattleCb * battle(const BattleID & id) const override { return state->getBattle(id); }
-	const GameCb * game() const override { return state.get(); }
-};
-#endif
 }
 
 TEST_F(NewHorizonsSecondWindCreatureSpellTest, ActualNormalCastThenAcceptedSecondWindRenewsCastAndPaysOnlyRemainingCharge)
@@ -261,76 +246,3 @@ TEST_F(NewHorizonsSecondWindCreatureSpellTest, HeroPassiveIndirectAndHealingDoNo
 	EXPECT_EQ(effects.at("heal")->getHealthChange(context.get(), destination).hpDelta, 10);
 }
 
-#if ENABLE_BATTLE_AI
-TEST_F(NewHorizonsSecondWindCreatureSpellTest, CopiedActiveGrantSurvivesLaterParentEndWithoutSiblingOrLiveMutation)
-{
-	prepare(); grantSecondWind(false);
-	SecondWindSpellEnvironment environment(gameState());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	auto parent = std::make_shared<HypotheticBattle>(&environment, callback);
-	auto child = std::make_shared<HypotheticBattle>(&environment, parent);
-	auto sibling = std::make_shared<HypotheticBattle>(&environment, parent);
-	auto spent = parent->getHeroOrderState(BattleSide::ATTACKER, HeroCommand::SECOND_WIND);
-	ASSERT_TRUE(spent);
-	spent->secondWindActive = false;
-	parent->setHeroOrderState(BattleSide::ATTACKER, spent);
-	parent->nextTurn(window->unitId(), BattleUnitTurnReason::TURN_QUEUE);
-	const auto * localActor = child->battleGetUnitByID(actor->unitId());
-	const auto * localTarget = child->battleGetUnitByID(target->unitId());
-	spells::BattleCast cast(child.get(), localActor, spells::Mode::CREATURE_ACTIVE, arrow.toSpell());
-	cast.setSpellLevel(MasteryLevel::ADVANCED);
-	auto context = arrow.toSpell()->battleMechanics(&cast);
-	ASSERT_EQ(context->getDirectCreatureActivationDamagePercent(), output());
-	const auto before = target->getAvailableHealth();
-	const auto full = context->adjustEffectValue(localTarget);
-	battle::Target destination; destination.emplace_back(localTarget);
-	context->castEval(child->getServerCallback(), destination);
-	EXPECT_EQ(before - child->battleGetUnitByID(target->unitId())->getAvailableHealth(), full * output() / 100);
-	EXPECT_EQ(parent->battleGetUnitByID(target->unitId())->getAvailableHealth(), before);
-	EXPECT_EQ(sibling->battleGetUnitByID(target->unitId())->getAvailableHealth(), before);
-	EXPECT_EQ(target->getAvailableHealth(), before);
-	EXPECT_FALSE(parent->getHeroOrderState(BattleSide::ATTACKER, HeroCommand::SECOND_WIND)->secondWindActive);
-	EXPECT_TRUE(sibling->getHeroOrderState(BattleSide::ATTACKER, HeroCommand::SECOND_WIND)->secondWindActive);
-	EXPECT_TRUE(battle()->battleGetHeroOrderState(BattleSide::ATTACKER, HeroCommand::SECOND_WIND)->secondWindActive);
-}
-
-TEST_F(NewHorizonsSecondWindCreatureSpellTest, DetachedSecondWindRenewsPriorCastAndUsesCopiedGrantWithoutParentLeaks)
-{
-	prepare();
-	ASSERT_TRUE(castActive());
-	ASSERT_TRUE(actor->castSpellThisTurn);
-	const auto proposal = battle()->battlePrepareHeroOrderState(BattleSide::ATTACKER,
-		HeroCommand::SECOND_WIND, {actor->unitId()});
-	ASSERT_TRUE(proposal);
-	SecondWindSpellEnvironment environment(gameState());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	auto parent = std::make_shared<HypotheticBattle>(&environment, callback);
-	auto child = std::make_shared<HypotheticBattle>(&environment, parent);
-	auto sibling = std::make_shared<HypotheticBattle>(&environment, parent);
-	auto localOrder = *proposal; localOrder.secondWindActive = true;
-	child->setHeroOrderState(BattleSide::ATTACKER, localOrder);
-	child->nextTurn(actor->unitId(), BattleUnitTurnReason::HERO_COMMAND);
-	const auto * localActor = child->battleGetUnitByID(actor->unitId());
-	const auto * localTarget = child->battleGetUnitByID(target->unitId());
-	EXPECT_TRUE(localActor->canCast());
-	EXPECT_TRUE(actor->castSpellThisTurn);
-	EXPECT_FALSE(parent->getForUpdate(actor->unitId())->canCast());
-	EXPECT_FALSE(sibling->getForUpdate(actor->unitId())->canCast());
-	const auto before = target->getAvailableHealth();
-	const auto charges = actor->casts.available();
-	const int percent = newHorizonsDivineMandate::crownSecondWindPercent(*attackerSideHero,
-		localOrder, actor->unitId());
-	spells::BattleCast cast(child.get(), localActor, spells::Mode::CREATURE_ACTIVE, arrow.toSpell());
-	cast.setSpellLevel(MasteryLevel::ADVANCED);
-	auto context = arrow.toSpell()->battleMechanics(&cast);
-	ASSERT_EQ(context->getDirectCreatureActivationDamagePercent(), percent);
-	const auto full = context->adjustEffectValue(localTarget);
-	battle::Target destination; destination.emplace_back(localTarget);
-	context->castEval(child->getServerCallback(), destination);
-	EXPECT_EQ(before - child->battleGetUnitByID(target->unitId())->getAvailableHealth(), full * percent / 100);
-	EXPECT_EQ(parent->battleGetUnitByID(target->unitId())->getAvailableHealth(), before);
-	EXPECT_EQ(sibling->battleGetUnitByID(target->unitId())->getAvailableHealth(), before);
-	EXPECT_EQ(target->getAvailableHealth(), before);
-	EXPECT_EQ(actor->casts.available(), charges);
-}
-#endif

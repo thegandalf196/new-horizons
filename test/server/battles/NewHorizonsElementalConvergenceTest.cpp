@@ -6,9 +6,6 @@
 #include "StdInc.h"
 #include "../../OriginalDataRequirement.h"
 #include "NewHorizonsElementalTerrainFixture.h"
-#include "../../../AI/BattleAI/BattleEvaluator.h"
-#include "../../../AI/BattleAI/SpellTargetsEvaluator.h"
-#include "../../../AI/BattleAI/StackWithBonuses.h"
 #include "../../../lib/battle/CPlayerBattleCallback.h"
 #include "../../../lib/callback/CBattleCallback.h"
 #include "../../../lib/battle/CUnitState.h"
@@ -19,7 +16,6 @@
 #include "../../../lib/spells/NewHorizonsElementalTerrain.h"
 #include "../../../lib/spells/NewHorizonsMagic.h"
 #include "../../../lib/spells/effects/Effect.h"
-#include "../../../AI/BattleAI/HypotheticBattle.h"
 
 class NewHorizonsElementalConvergenceTest : public NewHorizonsElementalTerrainFixture
 {
@@ -27,7 +23,6 @@ protected:
 	const BattleHex selected{8, 5};
 	CStack * friendly = nullptr;
 	static SpellID spell() { return SpellID(SpellID::decode("new-horizons:elementalConvergence")); }
-	void expectPaidAI(TerrainId terrain, const std::string & arena, int spellPower);
 
 	void prepare(TerrainId terrain = TerrainId::DIRT, const std::string & arena = "core:dirt_hills",
 		bool healthArtifact = false, int forceCount = 20)
@@ -210,75 +205,6 @@ public:
 	ConvergenceCallback() : CBattleCallback(PlayerColor(0), nullptr) {}
 	void battleMakeSpellAction(const BattleID &, const BattleAction & action) override { submitted.push_back(action); }
 };
-}
-
-void NewHorizonsElementalConvergenceTest::expectPaidAI(TerrainId terrain,
-	const std::string & arena, int spellPower)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare(terrain, arena, false, 1));
-	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, spellPower, ChangeValueMode::ABSOLUTE);
-	for(const auto known : attackerSideHero->getSpellsInSpellbook())
-		if(known != spell())
-			attackerSideHero->removeSpellFromSpellbook(known);
-	Bonus immobilized;
-	immobilized.type = BonusType::STACKS_SPEED;
-	immobilized.duration = BonusDuration::ONE_BATTLE;
-	immobilized.val = -friendly->getMovementRange();
-	friendly->addNewBonus(std::make_shared<Bonus>(immobilized));
-	BattleSetActiveStack activate;
-	activate.battleID = BattleID(0);
-	activate.stack = friendly->unitId();
-	activate.reason = BattleUnitTurnReason::TURN_QUEUE;
-	gameHandler->sendAndApply(activate);
-	auto callback = std::make_shared<ConvergenceCallback>();
-	callback->onBattleStarted(battle());
-	auto environment = std::make_shared<ConvergenceEnvironment>(gameState());
-	BattleEvaluator evaluator(environment, callback, friendly, PlayerColor(0), BattleID(0), BattleSide::ATTACKER, 1.0f, 2);
-	evaluator.selectStackAction(friendly);
-	const auto mana = attackerSideHero->getManaAvailable();
-	ASSERT_TRUE(evaluator.attemptCastingSpell(friendly));
-	ASSERT_EQ(callback->submitted.size(), 1u);
-	const auto action = callback->submitted.front();
-	ASSERT_EQ(action.spell, spell());
-	const auto target = action.getTarget(battle());
-	ASSERT_EQ(target.size(), 1u);
-	ASSERT_EQ(target.front().unitValue, nullptr);
-	const auto forecast = battle()->getSpellEffectValue(spell().toSpell(), attackerSideHero,
-		spells::Mode::HERO, target.front().hexValue);
-	ASSERT_NE(forecast, nullptr);
-	ASSERT_GT(forecast->hpDelta, 0);
-	HypotheticBattle projected(environment.get(), callback->getBattle(BattleID(0)));
-	spells::BattleCast cast(&projected, attackerSideHero, spells::Mode::HERO, spell().toSpell());
-	const auto mechanics = spell().toSpell()->battleMechanics(&cast);
-	ASSERT_TRUE(mechanics->canBeCastAt(target));
-	mechanics->castEval(projected.getServerCallback(), target);
-	const battle::Unit * predicted = nullptr;
-	for(const auto * unit : projected.battleGetAllUnits(false))
-		if(unit->isSummoned() && unit->acquireState()->natureSummoned)
-			predicted = unit;
-	ASSERT_NE(predicted, nullptr);
-	const auto expectedType = newHorizonsElementalTerrain::primaryElemental(*battle());
-	ASSERT_TRUE(expectedType);
-	EXPECT_EQ(predicted->creatureId(), *expectedType);
-	EXPECT_EQ(predicted->getAvailableHealth(), forecast->hpDelta);
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana);
-	EXPECT_EQ(summoned(), nullptr);
-	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), action));
-	ASSERT_NE(summoned(), nullptr);
-	EXPECT_EQ(summoned()->getPosition(), target.front().hexValue);
-	EXPECT_EQ(summoned()->getAvailableHealth(), predicted->getAvailableHealth());
-	EXPECT_EQ(summoned()->getCount(), predicted->getCount());
-	EXPECT_LT(attackerSideHero->getManaAvailable(), mana);
-}
-
-TEST_F(NewHorizonsElementalConvergenceTest, BattleAISelectsLegalHexAndPaidCastAgreesWithDetachedPreview)
-{
-	ASSERT_NO_FATAL_FAILURE(expectPaidAI(TerrainId::GRASS, "core:grass_hills", 100));
-}
-
-TEST_F(NewHorizonsElementalConvergenceTest, EarthBattleAISelectsPaidCastAtProvisionalSpellPower)
-{
-	ASSERT_NO_FATAL_FAILURE(expectPaidAI(TerrainId::DIRT, "core:dirt_hills", 41));
 }
 
 using NewHorizonsElementalTerrainRulesTest = vcmiTestData::OriginalDataTest;

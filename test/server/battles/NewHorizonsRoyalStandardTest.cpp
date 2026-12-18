@@ -9,7 +9,6 @@
 #include "../../OriginalDataRequirement.h"
 #include "../../PerkTestSetup.h"
 #include "HistoricalOrderFixture.h"
-#include "../../../AI/BattleAI/StackWithBonuses.h"
 #include "../../../lib/GameLibrary.h"
 #include "../../../lib/GameConstants.h"
 #include "../../../lib/GameSettings.h"
@@ -21,7 +20,6 @@
 #include "../../../lib/modding/CModHandler.h"
 #include "../../../lib/serializer/CMemorySerializer.h"
 #include <vcmi/Environment.h>
-#include "../../../AI/BattleAI/HypotheticBattle.h"
 
 namespace
 {
@@ -163,28 +161,6 @@ TEST_F(NewHorizonsRoyalStandardTest, UnselectedMandateDoesNotGrantFloor)
 	EXPECT_LT(battle()->battleGetMorale(friendly), 0);
 }
 
-TEST_F(NewHorizonsRoyalStandardTest, ConsumedChargeKeepsScheduledFloorInDetachedBranch)
-{
-	prepare();
-	castLight();
-	ASSERT_TRUE(issue(HeroCommand::CHARGE));
-	EXPECT_EQ(battle()->battleGetMorale(friendly), 0);
-	EXPECT_LT(battle()->battleGetMorale(enemy), 0);
-	RoyalEnvironment environment(gameState());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	auto parent = std::make_shared<HypotheticBattle>(&environment, callback);
-	auto branch = std::make_shared<HypotheticBattle>(&environment, parent);
-	auto order = current(HeroCommand::CHARGE);
-	order.consumedUnitIds = {friendly->unitId()};
-	branch->setHeroOrderState(BattleSide::ATTACKER, order);
-	EXPECT_EQ(branch->battleGetMorale(branch->getForUpdate(friendly->unitId()).get()), 0);
-	EXPECT_EQ(parent->battleGetMorale(parent->getForUpdate(friendly->unitId()).get()), 0);
-	branch->setHeroOrderState(BattleSide::ATTACKER, {});
-	EXPECT_LT(branch->battleGetMorale(branch->getForUpdate(friendly->unitId()).get()), 0);
-	EXPECT_EQ(battle()->battleGetMorale(friendly), 0);
-	advanceRound();
-	EXPECT_LT(battle()->battleGetMorale(friendly), 0);
-}
 
 TEST_F(NewHorizonsRoyalStandardTest, ProtectCapturedPairKeepsFloorAfterBrokenLink)
 {

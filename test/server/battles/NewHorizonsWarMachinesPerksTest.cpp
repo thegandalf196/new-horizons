@@ -22,12 +22,6 @@
 #include "../../../lib/spells/effects/Effect.h"
 #include "../../mock/mock_ServerCallback.h"
 #include "../../mock/mock_vstd_RNG.h"
-#ifdef ENABLE_BATTLE_AI
-#include "../../../AI/BattleAI/BattleAI.h"
-#include "../../../AI/BattleAI/StackWithBonuses.h"
-#include "../../../lib/callback/CBattleCallback.h"
-#include "../../../AI/BattleAI/HypotheticBattle.h"
-#endif
 
 namespace
 {
@@ -331,18 +325,3 @@ TEST_F(NewHorizonsWarMachinesPerksTest, RegisteredPrecisionDestroyedTargetStopsB
 			EXPECT_EQ(battle()->getWallStructuralHP(other), hp);
 }
 
-#ifdef ENABLE_BATTLE_AI
-namespace
-{
-class WorkshopEnvironment : public Environment
-{
-	std::shared_ptr<CGameState> state;
-public:
-	explicit WorkshopEnvironment(std::shared_ptr<CGameState> value) : state(std::move(value)) {}
-	const Services * services() const override { return LIBRARY; }
-	const BattleCb * battle(const BattleID & id) const override { return state->getBattle(id); }
-	const GameCb * game() const override { return state.get(); }
-};
-}
-
-#endif

@@ -5,9 +5,6 @@
 #include "StdInc.h"
 #include "BattleTestFixture.h"
 
-#include "../../../AI/BattleAI/AttackPossibility.h"
-#include "../../../AI/BattleAI/BattleExchangeVariant.h"
-#include "../../../AI/BattleAI/StackWithBonuses.h"
 #include "../../../lib/GameConstants.h"
 #include "../../../lib/GameSettings.h"
 #include "../../../lib/battle/BattleAttackInfo.h"
@@ -23,7 +20,6 @@
 #include "../../../server/battles/BattleProcessor.h"
 
 #include <algorithm>
-#include "../../../AI/BattleAI/HypotheticBattle.h"
 
 namespace
 {
@@ -221,142 +217,5 @@ TEST(SylvanLuckRulesTest, SecondChanceAndStrikePacketRoundTripWithLegacyDefaults
 	EXPECT_THROW(invalidWire.iser & decodedInvalid, std::runtime_error);
 }
 
-TEST_F(NewHorizonsSecondChanceTest, DetachedDoubleShotProjectionConsumesOnlyTheSelectedBranch)
-{
-	selectSecondChance(attackerSideHero);
-	startBattle();
-	auto * shooter = addStack(BattleSide::ATTACKER, creatureByName("core:marksman"), BattleHex(leftHex), 10);
-	auto * target = addStack(BattleSide::DEFENDER, creatureByName("core:angel"), BattleHex(rightHex + 5), 100);
-	luck(shooter, -20);
-	ASSERT_TRUE(battle()->getSylvanLuckState(BattleSide::ATTACKER).secondChance);
 
-	auto environment = std::make_shared<SecondChanceEnvironment>(gameState());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	auto parent = std::make_shared<HypotheticBattle>(environment.get(), callback);
-	auto branch = std::make_shared<HypotheticBattle>(environment.get(), parent);
-	auto projectedShooter = branch->getForUpdate(shooter->unitId());
-	auto projectedTarget = branch->getForUpdate(target->unitId());
-	BattleAttackInfo attack(projectedShooter.get(), projectedTarget.get(), 0, true);
-	ASSERT_TRUE(branch->fortuneStrikeIsCertain(attack));
 
-	DamageCache cache;
-	const auto prediction = AttackPossibility::evaluate(attack, BattleHex::INVALID, cache, branch);
-	ASSERT_EQ(prediction.fortuneStrikes.size(), 2u) << "Marksman contributes its two physical shots";
-	ASSERT_FALSE(prediction.fortuneStrikes[0].hits.empty());
-	ASSERT_FALSE(prediction.fortuneStrikes[1].hits.empty());
-
-	const auto averageDamage = [](const DamageRange & range)
-	{
-		return range.min + (range.max - range.min) / 2;
-	};
-	const auto expectedNormal = averageDamage(branch->calculateDmgRange(attack).damage);
-	auto unluckyAttack = attack;
-	unluckyAttack.unluckyStrike = true;
-	const auto expectedUnlucky = averageDamage(branch->calculateDmgRange(unluckyAttack).damage);
-	EXPECT_EQ(prediction.fortuneStrikes[0].hits.front().second, expectedNormal)
-		<< "The first certain negative trigger should consume Second Chance as a normal hit";
-	EXPECT_EQ(prediction.fortuneStrikes[1].hits.front().second, expectedUnlucky)
-		<< "The second shot should retain its negative-Luck damage";
-
-	BattleExchangeVariant committed;
-	auto selected = std::make_shared<HypotheticBattle>(environment.get(), parent);
-	committed.trackAttack(prediction, selected, cache);
-	EXPECT_TRUE(selected->getSylvanLuckState(BattleSide::ATTACKER).secondChanceUsed);
-	EXPECT_FALSE(parent->getSylvanLuckState(BattleSide::ATTACKER).secondChanceUsed);
-	EXPECT_TRUE(battle()->getSylvanLuckState(BattleSide::ATTACKER).secondChance);
-	EXPECT_FALSE(battle()->getSylvanLuckState(BattleSide::ATTACKER).secondChanceUsed);
-}
-
-TEST_F(NewHorizonsSecondChanceTest, DetachedRetaliationUsesDefenderSideSecondChanceWithoutMutatingLiveState)
-{
-	selectSecondChance(attackerSideHero);
-	selectSecondChance(defenderSideHero);
-	startBattle();
-	auto * attacker = addStack(BattleSide::ATTACKER, creatureByName("core:angel"), BattleHex(leftHex), 10);
-	auto * defender = addStack(BattleSide::DEFENDER, creatureByName("core:angel"), BattleHex(rightHex), 10);
-	luck(attacker, -20);
-	luck(defender, -20);
-	ASSERT_TRUE(battle()->getSylvanLuckState(BattleSide::ATTACKER).secondChance);
-	ASSERT_TRUE(battle()->getSylvanLuckState(BattleSide::DEFENDER).secondChance);
-
-	auto environment = std::make_shared<SecondChanceEnvironment>(gameState());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	auto parent = std::make_shared<HypotheticBattle>(environment.get(), callback);
-	auto branch = std::make_shared<HypotheticBattle>(environment.get(), parent);
-	auto projectedAttacker = branch->getForUpdate(attacker->unitId());
-	auto projectedDefender = branch->getForUpdate(defender->unitId());
-	BattleAttackInfo melee(projectedAttacker.get(), projectedDefender.get(), 0, false);
-	ASSERT_TRUE(branch->fortuneStrikeIsCertain(melee));
-	ASSERT_TRUE(branch->fortuneStrikeIsCertain(BattleAttackInfo(projectedDefender.get(), projectedAttacker.get(), 0, false)));
-
-	DamageCache cache;
-	const auto prediction = AttackPossibility::evaluate(melee, attacker->getPosition(), cache, branch);
-	ASSERT_EQ(prediction.fortuneStrikes.size(), 2u)
-		<< "The expected exchange contains the declared melee hit and its retaliation";
-	EXPECT_FALSE(prediction.fortuneStrikes.front().retaliation);
-	EXPECT_TRUE(prediction.fortuneStrikes.back().retaliation);
-	ASSERT_FALSE(prediction.fortuneStrikes.front().hits.empty());
-	ASSERT_FALSE(prediction.fortuneStrikes.back().hits.empty());
-	ASSERT_EQ(prediction.fortuneStrikes.front().hits.front().first, defender->unitId());
-	ASSERT_EQ(prediction.fortuneStrikes.back().hits.front().first, attacker->unitId());
-
-	const auto averageDamage = [](const DamageRange & range)
-	{
-		return range.min + (range.max - range.min) / 2;
-	};
-	EXPECT_EQ(prediction.fortuneStrikes.front().hits.front().second,
-		averageDamage(branch->calculateDmgRange(melee).damage));
-	auto expectedAfterHit = std::make_shared<HypotheticBattle>(environment.get(), parent);
-	auto expectedRetaliator = expectedAfterHit->getForUpdate(defender->unitId());
-	auto expectedRetaliationTarget = expectedAfterHit->getForUpdate(attacker->unitId());
-	auto primaryDamage = prediction.fortuneStrikes.front().hits.front().second;
-	ASSERT_EQ(prediction.fortuneStrikes.front().damageProvenance, battle::DamageProvenance::PHYSICAL_CREATURE);
-	expectedRetaliator->damage(primaryDamage, false, prediction.fortuneStrikes.front().damageProvenance);
-	BattleAttackInfo retaliation(expectedRetaliator.get(), expectedRetaliationTarget.get(), 0, false);
-	retaliation.retaliation = true;
-	EXPECT_EQ(prediction.fortuneStrikes.back().hits.front().second,
-		averageDamage(expectedAfterHit->calculateDmgRange(retaliation).damage))
-		<< "The defender's first certain negative retaliation is suppressed by its own token";
-
-	ASSERT_NE(prediction.effectPreview, nullptr);
-	EXPECT_TRUE(prediction.effectPreview->getSylvanLuckState(BattleSide::ATTACKER).secondChanceUsed);
-	EXPECT_TRUE(prediction.effectPreview->getSylvanLuckState(BattleSide::DEFENDER).secondChanceUsed);
-	EXPECT_FALSE(parent->getSylvanLuckState(BattleSide::ATTACKER).secondChanceUsed);
-	EXPECT_FALSE(parent->getSylvanLuckState(BattleSide::DEFENDER).secondChanceUsed);
-	EXPECT_FALSE(battle()->getSylvanLuckState(BattleSide::ATTACKER).secondChanceUsed);
-	EXPECT_FALSE(battle()->getSylvanLuckState(BattleSide::DEFENDER).secondChanceUsed);
-}
-
-TEST_F(NewHorizonsSecondChanceTest, ForcedPositivePerfectMomentDoesNotSpendNegativeLuckAllowance)
-{
-	selectSecondChance(attackerSideHero);
-	startBattle();
-	auto * attacker = addStack(BattleSide::ATTACKER, creatureByName("core:angel"), BattleHex(leftHex), 3);
-	auto * defender = addStack(BattleSide::DEFENDER, creatureByName("core:angel"), BattleHex(rightHex), 10);
-	luck(attacker, -20);
-	auto environment = std::make_shared<SecondChanceEnvironment>(gameState());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	HypotheticBattle branch(environment.get(), callback);
-	SylvanLuckState fortune;
-	fortune.perfectMoment = true;
-	fortune.secondChance = true;
-	branch.setSylvanLuckState(BattleSide::ATTACKER, fortune);
-
-	const auto consumedMoment = [&branch]
-	{
-		auto current = branch.getSylvanLuckState(BattleSide::ATTACKER);
-		EXPECT_TRUE(current.consumePerfectMoment());
-		branch.setSylvanLuckState(BattleSide::ATTACKER, current);
-	};
-	consumedMoment();
-	auto projectedAttacker = branch.getForUpdate(attacker->unitId());
-	auto projectedDefender = branch.getForUpdate(defender->unitId());
-	BattleAttackInfo guaranteed(projectedAttacker.get(), projectedDefender.get(), 0, false);
-	guaranteed.luckyStrike = true;
-	ASSERT_LT(branch.battleGetAttackLuck(projectedAttacker.get(), projectedDefender.get(), false), 0);
-	ASSERT_TRUE(branch.fortuneStrikeIsCertain(guaranteed));
-	branch.projectFortuneStrike(guaranteed, {{defender->unitId(), 100}}, projectedAttacker.get(), false);
-	EXPECT_TRUE(branch.getSylvanLuckState(BattleSide::ATTACKER).perfectMomentUsed);
-	EXPECT_FALSE(branch.getSylvanLuckState(BattleSide::ATTACKER).secondChanceUsed)
-		<< "The guaranteed positive trigger cannot also count as negative Luck";
-}

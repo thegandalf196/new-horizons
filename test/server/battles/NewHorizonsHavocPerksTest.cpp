@@ -9,7 +9,6 @@
 #include "HeroCommandFixture.h"
 #include "../../hero/NewHorizonsHeroRulesFixture.h"
 
-#include "../../../AI/BattleAI/StackWithBonuses.h"
 #include "../../../lib/GameConstants.h"
 #include "../../../lib/GameSettings.h"
 #include "../../../lib/ObstacleHandler.h"
@@ -41,7 +40,6 @@
 #include <string_view>
 #include <utility>
 #include <vector>
-#include "../../../AI/BattleAI/HypotheticBattle.h"
 
 namespace
 {
@@ -499,48 +497,6 @@ TEST_F(NewHorizonsHavocPerksTest, SavedV3MissingStructuralOptInRetainsOrdinaryLe
 	EXPECT_EQ(structuralHP(), before);
 }
 
-TEST_F(NewHorizonsHavocPerksTest, DetachedCataclysmCleanupAndDamageMatchPaidCastWithoutLiveMutation)
-{
-	prepare(armageddonKey, true, false, true, false, true);
-	addMagicObstacle(450, BattleHex(8, 2));
-	auto tower = addMagicObstacle(451, BattleHex(12, 6));
-	tower->ID = SpellID::decode("core:towerMoat");
-	auto hidden = addMagicObstacle(452, BattleHex(10, 2));
-	hidden->ID = SpellID::LAND_MINE;
-	hidden->casterSide = BattleSide::DEFENDER;
-	hidden->hidden = true;
-	hidden->nativeVisible = false;
-	addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), BattleHex(5, 5), 1000);
-	auto * hostile = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(12, 5), 1000);
-	beginScenario();
-	const auto hp = hostile->getAvailableHealth();
-	const auto before = structuralHP();
-	const auto callback = std::make_shared<CPlayerBattleCallback>(battle(), attackerSideHero->getOwner());
-	HavocPredictionEnvironment environment(gameState());
-	HypotheticBattle projected(&environment, callback);
-	EXPECT_FALSE(containsObstacle(projected.battleGetAllObstacles(), 452))
-		<< "Detached prediction must not discover an unrevealed hostile mine";
-	spells::BattleCast event(&projected, attackerSideHero, spells::Mode::HERO, activeSpell);
-	const auto mechanics = activeSpell->battleMechanics(&event);
-	spells::detail::ProblemImpl problem;
-	const spells::Target aim{spells::Destination(BattleHex::INVALID)};
-	ASSERT_TRUE(mechanics->canBeCast(problem));
-	ASSERT_TRUE(mechanics->canBeCastAt(aim, problem));
-	mechanics->castEval(projected.getServerCallback(), aim);
-	EXPECT_FALSE(containsObstacle(projected.battleGetAllObstacles(), 450));
-	EXPECT_TRUE(containsObstacle(projected.battleGetAllObstacles(), 451));
-	EXPECT_TRUE(containsObstacle(battle()->obstacles, 450));
-	EXPECT_TRUE(containsObstacle(battle()->obstacles, 452));
-	EXPECT_EQ(hostile->getAvailableHealth(), hp);
-	EXPECT_EQ(structuralHP(), before);
-	ASSERT_TRUE(castGlobally());
-	EXPECT_EQ(hostile->getAvailableHealth(), projected.battleGetUnitByID(hostile->unitId())->getAvailableHealth());
-	for(const auto & [part, oldHP] : before)
-		EXPECT_EQ(battle()->getWallStructuralHP(part), projected.getWallStructuralHP(part));
-	EXPECT_FALSE(containsObstacle(battle()->obstacles, 450));
-	EXPECT_FALSE(containsObstacle(battle()->obstacles, 452));
-	EXPECT_TRUE(containsObstacle(battle()->obstacles, 451));
-}
 
 TEST(NewHorizonsHavocPerkMathTest, SingleFloorAdditiveCategoryAndSaturationAreExact)
 {

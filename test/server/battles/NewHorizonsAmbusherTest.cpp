@@ -8,9 +8,6 @@
 #include "BattleTestFixture.h"
 #include "HistoricalOrderFixture.h"
 
-#include "../../../AI/BattleAI/AttackPossibility.h"
-#include "../../../AI/BattleAI/BattleExchangeVariant.h"
-#include "../../../AI/BattleAI/StackWithBonuses.h"
 #include "../../../lib/CSkillHandler.h"
 #include "../../../lib/GameConstants.h"
 #include "../../../lib/GameLibrary.h"
@@ -34,7 +31,6 @@
 
 #include <algorithm>
 #include <cstddef>
-#include "../../../AI/BattleAI/HypotheticBattle.h"
 
 namespace
 {
@@ -293,30 +289,6 @@ TEST_F(NewHorizonsAmbusherTest, LegalBasicPerkSpendsOnFirstFlankPerStackAndProje
 	EXPECT_EQ(newHorizonsShroud::ambusherDamagePercent(attackerSideHero, secondFlanker),
 		newHorizonsShroud::AMBUSHER_DAMAGE_PERCENT);
 
-	AmbusherEnvironment environment(gameState());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	auto model = std::make_shared<HypotheticBattle>(&environment, callback);
-	DamageCache cache;
-	cache.buildDamageCache(model, BattleSide::ATTACKER);
-	BattleAttackInfo candidateAttack(model->getForUpdate(firstFlanker->unitId()).get(),
-		model->getForUpdate(target->unitId()).get(), 0, false);
-	const auto preview = AttackPossibility::evaluate(candidateAttack, firstFlanker->getPosition(), cache, model);
-	ASSERT_NE(preview.effectPreview, nullptr);
-	auto projectedFirst = preview.effectPreview->getForUpdate(firstFlanker->unitId());
-	ASSERT_NE(projectedFirst, nullptr);
-	EXPECT_TRUE(hasAmbusherMarker(projectedFirst.get()));
-	EXPECT_EQ(ambusherMarkerCount(projectedFirst.get()), 1u);
-	EXPECT_EQ(newHorizonsShroud::ambusherDamagePercent(attackerSideHero, projectedFirst.get()), 0);
-	EXPECT_FALSE(hasAmbusherMarker(model->getForUpdate(firstFlanker->unitId()).get()));
-	EXPECT_FALSE(hasAmbusherMarker(firstFlanker));
-
-	auto selected = std::make_shared<HypotheticBattle>(&environment, model);
-	BattleExchangeVariant replay;
-	replay.trackAttack(preview, selected, cache);
-	EXPECT_TRUE(hasAmbusherMarker(selected->getForUpdate(firstFlanker->unitId()).get()));
-	EXPECT_FALSE(hasAmbusherMarker(model->getForUpdate(firstFlanker->unitId()).get()));
-	auto sibling = std::make_shared<HypotheticBattle>(&environment, model);
-	EXPECT_FALSE(hasAmbusherMarker(sibling->getForUpdate(firstFlanker->unitId()).get()));
 
 	ASSERT_TRUE(attack(front, target->getPosition()));
 	EXPECT_FALSE(hasAmbusherMarker(front)) << "A front-side attack does not spend Ambusher";

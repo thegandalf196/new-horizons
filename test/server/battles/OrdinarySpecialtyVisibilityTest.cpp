@@ -15,11 +15,6 @@
 #include <array>
 #include <tuple>
 #include <string_view>
-#if ENABLE_BATTLE_AI
-#include "../../../AI/BattleAI/HypotheticBattle.h"
-#include "../../../AI/BattleAI/StackWithBonuses.h"
-#include <vcmi/Environment.h>
-#endif
 namespace
 {
 enum class Kind { DAMAGE, PROTECTION, STRIKE, SPEED, POLICY };
@@ -183,45 +178,6 @@ TEST_P(OrdinarySpecialtyVisibilityTest, RealPlayerKnownHiddenAndAuthorityDoNotRe
 	expectContribution(*battle(), actor, victim, true);
 	EXPECT_EQ(worldAndRng(), before);
 }
-#if ENABLE_BATTLE_AI
-class VisibilityEnvironment final : public Environment
-{
-	std::shared_ptr<CGameState> state;
-public:
-	explicit VisibilityEnvironment(std::shared_ptr<CGameState> value) : state(std::move(value)) {}
-	const Services * services() const override { return LIBRARY; }
-	const BattleCb * battle(const BattleID & id) const override { return state->getBattle(id); }
-	const GameCb * game() const override { return state.get(); }
-};
-TEST_P(OrdinarySpecialtyVisibilityTest, ProjectedKnownHiddenAndAllKnowingKeepTheSamePerspectiveBoundary)
-{
-	const auto & row = cases.at(std::get<0>(GetParam()));
-	const auto variant = std::get<1>(GetParam());
-	if(variant == 1 && (row.kind == Kind::SPEED || row.kind == Kind::POLICY)
-		&& std::string_view(row.hero) != "core:sorsha")
-	{
-		EXPECT_THROW(prepare(row, variant), std::runtime_error);
-		return;
-	}
-	ASSERT_NO_FATAL_FAILURE(prepare(row, variant));
-	const auto before = worldAndRng();
-	VisibilityEnvironment environment(gameState());
-	for(const auto player : {PlayerColor(0), PlayerColor(1), PlayerColor::SPECTATOR})
-	{
-		auto callback = std::make_shared<CPlayerBattleCallback>(battle(), player);
-		auto parent = std::make_shared<HypotheticBattle>(&environment, callback);
-		auto branch = std::make_shared<HypotheticBattle>(&environment, parent);
-		const auto source = branch->getForUpdate(actor->unitId());
-		const auto target = branch->getForUpdate(victim->unitId());
-		ASSERT_NE(source, nullptr);
-		ASSERT_NE(target, nullptr);
-		ASSERT_EQ(branch->battleGetOwnerHero(source.get()), attackerSideHero); // Override is raw on both layers.
-		EXPECT_EQ(newHorizonsHeroes::ordinaryCreatureVisibleOwnerHero(*branch, *source), player == PlayerColor(1) ? nullptr : attackerSideHero);
-		expectContribution(*branch, source.get(), target.get(), player != PlayerColor(1));
-	}
-	EXPECT_EQ(worldAndRng(), before);
-}
-#endif
 INSTANTIATE_TEST_SUITE_P(FifteenFamiliesCurrentStrictZeroAndAbsent, OrdinarySpecialtyVisibilityTest,
 	::testing::Combine(::testing::Range(0, 15), ::testing::Range(0, 3)));
 TEST_F(OrdinarySpecialtyVisibilityFixture, NativeEffectiveOwnerTracksHypnotizeWhilePuppetKeepsOriginalArmy)
@@ -245,29 +201,6 @@ TEST_F(OrdinarySpecialtyVisibilityFixture, NativeEffectiveOwnerTracksHypnotizeWh
 	expectContribution(own, imported, victim, true);
 	expectContribution(*battle(), imported, victim, true);
 }
-#if ENABLE_BATTLE_AI
-TEST_F(OrdinarySpecialtyVisibilityFixture, ProjectedOwnerTransferChangesOnlyTheBranchAndRetainsAuthorityRules)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare(cases.front()));
-	auto * imported = addStack(BattleSide::DEFENDER, creatureByName("core:minotaur"), BattleHex(6, 6), 10);
-	const auto before = worldAndRng();
-	VisibilityEnvironment environment(gameState());
-	auto own = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	auto parent = std::make_shared<HypotheticBattle>(&environment, own);
-	auto branch = std::make_shared<HypotheticBattle>(&environment, parent);
-	const auto source = branch->getForUpdate(actor->unitId());
-	const auto foreign = branch->getForUpdate(imported->unitId());
-	source->addUnitBonus({newHorizonsPuppetMaster::controlMarker(SpellID(SpellID::decode("new-horizons:puppetMaster")), PlayerColor(1))});
-	EXPECT_EQ(newHorizonsHeroes::ordinaryCreatureVisibleOwnerHero(*branch, *source), attackerSideHero);
-	source->removeUnitBonus(Selector::type()(BonusType::PUPPET_MASTER_CONTROL));
-	source->addUnitBonus({hypnotize()});
-	EXPECT_EQ(newHorizonsHeroes::ordinaryCreatureVisibleOwnerHero(*branch, *source), nullptr);
-	foreign->addUnitBonus({hypnotize()});
-	EXPECT_EQ(newHorizonsHeroes::ordinaryCreatureVisibleOwnerHero(*branch, *foreign), attackerSideHero);
-	expectContribution(*branch, foreign.get(), branch->battleGetUnitByID(victim->unitId()), true);
-	EXPECT_EQ(worldAndRng(), before);
-}
-#endif
 TEST_F(OrdinarySpecialtyVisibilityFixture, UnavailableCallbackDoesNotInventEntitlementForItsRealUnit)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare(cases.front()));

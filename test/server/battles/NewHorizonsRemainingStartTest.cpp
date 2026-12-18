@@ -23,25 +23,9 @@
 #include "../../../lib/spells/ISpellMechanics.h"
 #include "../../../lib/spells/NewHorizonsMagic.h"
 #include "../../../lib/StartInfo.h"
-#ifdef ENABLE_BATTLE_AI
-#include "../../../AI/BattleAI/StackWithBonuses.h"
-#include "../../../lib/battle/CPlayerBattleCallback.h"
-#include "../../../AI/BattleAI/HypotheticBattle.h"
-#endif
 
 namespace
 {
-#ifdef ENABLE_BATTLE_AI
-class RemainingPredictionEnvironment final : public Environment
-{
-	std::shared_ptr<CGameState> state;
-public:
-	explicit RemainingPredictionEnvironment(std::shared_ptr<CGameState> value) : state(std::move(value)) {}
-	const Services * services() const override { return LIBRARY; }
-	const BattleCb * battle(const BattleID & id) const override { return state->getBattle(id); }
-	const GameCb * game() const override { return state.get(); }
-};
-#endif
 
 class NewHorizonsRemainingStartTest : public HeroCommandFixture, public ::testing::WithParamInterface<bool>
 {
@@ -445,35 +429,6 @@ TEST_P(NewHorizonsRemainingStartTest, NullKeyAndMissingInteusIdentityRejectWhile
 	EXPECT_THROW(newHorizonsHeroes::nonDamageSpellSpecialtyRules(rules), std::runtime_error);
 }
 
-#ifdef ENABLE_BATTLE_AI
-TEST_P(NewHorizonsRemainingStartTest, DetachedPredictionMatchesPaidCastWithoutMutatingLiveOrPassiveMetamagic)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare());
-	ASSERT_NO_FATAL_FAILURE(combat());
-	RemainingPredictionEnvironment environment(gameState());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor::SPECTATOR);
-	HypotheticBattle projected(&environment, callback);
-	const auto mana = attackerSideHero->getManaAvailable();
-	const auto rank = nativeRules::metamagicSkillRank(attackerSideHero);
-	const auto policyOwner = attackerSideHero->getPerkState().capturedOwner();
-	const auto selections = attackerSideHero->getPerkState().getSelected();
-	spells::BattleCast cast(&projected, attackerSideHero, spells::Mode::HERO, replacement().toSpell());
-	const auto mechanics = replacement().toSpell()->battleMechanics(&cast);
-	spells::Target aim{halon() ? spells::Destination(projected.battleGetUnitByID(target->unitId()))
-		: spells::Destination(BattleHex::INVALID)};
-	ASSERT_TRUE(mechanics->canBeCastAt(aim));
-	mechanics->castEval(projected.getServerCallback(), aim);
-	expectValues(projected.battleGetUnitByID(target->unitId()));
-	EXPECT_EQ(target->getGuardianSpiritHitPoints(), 0);
-	EXPECT_TRUE(target->getAllBonuses(Selector::source(BonusSource::SPELL_EFFECT, BonusSourceID(replacement())))->empty());
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana);
-	EXPECT_EQ(nativeRules::metamagicSkillRank(attackerSideHero), rank);
-	EXPECT_EQ(attackerSideHero->getPerkState().capturedOwner(), policyOwner);
-	EXPECT_EQ(attackerSideHero->getPerkState().getSelected(), selections);
-	ASSERT_TRUE(paidCast());
-	expectValues(target);
-}
-#endif
 
 INSTANTIATE_TEST_SUITE_P(InteusAndHalon, NewHorizonsRemainingStartTest, ::testing::Values(false, true),
 	[](const auto & info) { return info.param ? "Halon" : "Inteus"; });

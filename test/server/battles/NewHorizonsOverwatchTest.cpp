@@ -7,9 +7,6 @@
 #include "../../hero/PreDevelopmentProfiles.h"
 #include "../../PerkTestSetup.h"
 #include "HeroCommandFixture.h"
-#include "../../../AI/BattleAI/StackWithBonuses.h"
-#include "../../../AI/BattleAI/AttackPossibility.h"
-#include "../../../AI/BattleAI/BattleExchangeVariant.h"
 #include "../../../lib/GameConstants.h"
 #include "../../../lib/battle/BattleAttackInfo.h"
 #include "../../../lib/battle/CUnitState.h"
@@ -21,7 +18,6 @@
 #include "../../../lib/mapObjects/army/CStackBasicDescriptor.h"
 #include "../../../lib/networkPacks/SetStackEffect.h"
 #include "../../../lib/serializer/CMemorySerializer.h"
-#include "../../../AI/BattleAI/HypotheticBattle.h"
 
 namespace
 {
@@ -263,34 +259,6 @@ protected:
 	}
 };
 
-TEST_F(NewHorizonsOverwatchTest, SelectedVeiledMovementSuppressesLiveDetachedAndHazardReactions)
-{
-	grantGhostWalk = selectVeiledMovement = true;
-	ASSERT_NO_FATAL_FAILURE(prepare());
-	ASSERT_TRUE(wait(shooter));
-	ASSERT_TRUE(battle()->battleOverwatchReady(shooter));
-	EXPECT_FALSE(battle()->battleCanOverwatch(shooter, mover, BattleHex(3, 5), BattleHex(4, 5)));
-	EXPECT_TRUE(battle()->battleGetOverwatchReactors(mover, BattleHex(3, 5), BattleHex(4, 5)).empty());
-	const auto ammo = shooter->shots.available();
-	const auto health = mover->getAvailableHealth();
-	OverwatchEnvironment environment(gameState());
-	auto callback = std::make_shared<OverwatchCallback>();
-	callback->onBattleStarted(battle());
-	auto parent = std::make_shared<HypotheticBattle>(&environment, callback->getBattle(BattleID(0)));
-	auto child = std::make_shared<HypotheticBattle>(&environment, parent);
-	EXPECT_TRUE(child->projectVoluntaryMovement(mover->unitId(), BattleHex(4, 5)).empty());
-	EXPECT_EQ(child->battleGetUnitByID(mover->unitId())->getPosition(), BattleHex(4, 5));
-	EXPECT_EQ(child->battleGetUnitByID(mover->unitId())->getAvailableHealth(), health);
-	EXPECT_EQ(child->getForUpdate(shooter->unitId())->shots.available(), ammo);
-	EXPECT_EQ(parent->battleGetUnitByID(mover->unitId())->getPosition(), BattleHex(2, 5));
-	ASSERT_TRUE(move(mover, BattleHex(4, 5)));
-	EXPECT_EQ(mover->getPosition(), BattleHex(4, 5));
-	EXPECT_EQ(mover->getAvailableHealth(), health);
-	EXPECT_EQ(shooter->shots.available(), ammo);
-	EXPECT_EQ(shotsRecorded(), 0u);
-	EXPECT_TRUE(battle()->battleOverwatchReady(shooter));
-	EXPECT_EQ(shooter->battlecraftOverwatchUsedRound, -1);
-}
 
 TEST_F(NewHorizonsOverwatchTest, UnselectedVeiledMovementDoesNotHideOrdinaryGhostWalk)
 {
@@ -563,181 +531,6 @@ TEST_F(NewHorizonsOverwatchTest, BattleStartRestoreRebindPreservesReadyAndUsedMa
 	ASSERT_NO_FATAL_FAILURE(restoreAndCheck(false));
 }
 
-TEST_F(NewHorizonsOverwatchTest, DetachedMovementMatchesLiveDamageAmmoMarkersAndKeepsParentIndependent)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare());
-	ASSERT_TRUE(wait(shooter));
-	const auto id = shooter->unitId();
-	const auto moverId = mover->unitId();
-	const auto ammo = shooter->shots.available();
-	const auto health = mover->getAvailableHealth();
-	OverwatchEnvironment environment(gameState());
-	auto callback = std::make_shared<OverwatchCallback>();
-	callback->onBattleStarted(battle());
-	auto parent = std::make_shared<HypotheticBattle>(&environment, callback->getBattle(BattleID(0)));
-	auto child = std::make_shared<HypotheticBattle>(&environment, parent);
-	const auto hits = child->projectVoluntaryMovement(moverId, BattleHex(4, 5));
-	ASSERT_EQ(hits.size(), 1u);
-	EXPECT_EQ(hits.front().shooterId, id);
-	EXPECT_EQ(hits.front().position, BattleHex(4, 5));
-	const auto projectedShooter = child->getForUpdate(id);
-	const auto * projectedMover = child->battleGetUnitByID(moverId);
-	ASSERT_NE(projectedMover, nullptr);
-	EXPECT_EQ(projectedShooter->shots.available(), ammo - 1);
-	EXPECT_FALSE(child->battleOverwatchReady(projectedShooter.get()));
-	EXPECT_TRUE(parent->battleOverwatchReady(parent->battleGetUnitByID(id)));
-	EXPECT_TRUE(battle()->battleOverwatchReady(shooter));
-	EXPECT_EQ(mover->getAvailableHealth(), health);
-	EXPECT_EQ(shooter->shots.available(), ammo);
-	ASSERT_TRUE(move(mover, BattleHex(4, 5)));
-	EXPECT_EQ(mover->getAvailableHealth(), projectedMover->getAvailableHealth());
-	EXPECT_EQ(health - mover->getAvailableHealth(), hits.front().healthLoss);
-	EXPECT_EQ(shooter->shots.available(), projectedShooter->shots.available());
-	EXPECT_EQ(shooter->battlecraftOverwatchUsedRound, projectedShooter->battlecraftOverwatchUsedRound);
-}
 
-TEST_F(NewHorizonsOverwatchTest, LethalAttackForecastHasNoOutgoingStrikeAndSelectedReplaySpendsOneAmmo)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare(true, 1, 1000));
-	auto * intendedTarget = addStack(BattleSide::DEFENDER, creatureByName("core:peasant"), BattleHex(6, 5), 1000);
-	ASSERT_NE(intendedTarget, nullptr);
-	ASSERT_TRUE(wait(shooter));
-	const auto ammo = shooter->shots.available();
-	const auto targetHealth = intendedTarget->getAvailableHealth();
-	OverwatchEnvironment environment(gameState());
-	auto callback = std::make_shared<OverwatchCallback>();
-	callback->onBattleStarted(battle());
-	auto parent = std::make_shared<HypotheticBattle>(&environment, callback->getBattle(BattleID(0)));
-	DamageCache damageCache;
-	damageCache.buildDamageCache(parent, BattleSide::ATTACKER);
-	const BattleAttackInfo incoming(parent->battleGetUnitByID(mover->unitId()),
-		parent->battleGetUnitByID(intendedTarget->unitId()), 0, false);
-	const auto possibility = AttackPossibility::evaluate(incoming, BattleHex(5, 5), damageCache, parent);
-	ASSERT_NE(possibility.attackerState, nullptr);
-	EXPECT_FALSE(possibility.attackerState->alive());
-	EXPECT_EQ(possibility.defenderDamageReduce, 0);
-	EXPECT_TRUE(possibility.fortuneStrikes.empty());
-	ASSERT_EQ(possibility.overwatchHits.size(), 1u);
-	EXPECT_TRUE(parent->battleGetUnitByID(mover->unitId())->alive());
-	EXPECT_TRUE(parent->battleOverwatchReady(parent->battleGetUnitByID(shooter->unitId())));
-	EXPECT_TRUE(mover->alive());
-	EXPECT_EQ(shooter->shots.available(), ammo);
-	EXPECT_EQ(intendedTarget->getAvailableHealth(), targetHealth);
-	auto replay = std::make_shared<HypotheticBattle>(&environment, parent);
-	BattleExchangeVariant exchange;
-	exchange.trackAttack(possibility, replay, damageCache);
-	EXPECT_FALSE(replay->battleGetUnitByID(mover->unitId())->alive());
-	EXPECT_EQ(replay->getForUpdate(shooter->unitId())->shots.available(), ammo - 1);
-	EXPECT_EQ(replay->battleGetUnitByID(intendedTarget->unitId())->getAvailableHealth(), targetHealth);
-	EXPECT_TRUE(mover->alive());
-	EXPECT_EQ(shooter->shots.available(), ammo);
-}
 
-TEST_F(NewHorizonsOverwatchTest, ProbeBatchMatchesFreshScoresTargetsAndActionsBeforeAndAfterReaction)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare());
-	auto * first = addStack(BattleSide::DEFENDER, creatureByName("core:peasant"), BattleHex(6, 5), 1000);
-	auto * second = addStack(BattleSide::DEFENDER, creatureByName("core:peasant"), BattleHex(6, 6), 1000);
-	ASSERT_NE(first, nullptr);
-	ASSERT_NE(second, nullptr);
-	ASSERT_TRUE(wait(shooter));
-	OverwatchEnvironment environment(gameState());
-	auto callback = std::make_shared<OverwatchCallback>();
-	callback->onBattleStarted(battle());
-	auto parent = std::make_shared<HypotheticBattle>(&environment, callback->getBattle(BattleID(0)));
-	auto sibling = std::make_shared<HypotheticBattle>(&environment, parent);
-	auto model = std::make_shared<HypotheticBattle>(&environment, parent);
-	const auto liveShooter = shooter->acquireState()->save();
-	const auto liveMover = mover->acquireState()->save();
-	const auto parentShooter = parent->getForUpdate(shooter->unitId())->acquireState()->save();
-	const auto siblingShooter = sibling->getForUpdate(shooter->unitId())->acquireState()->save();
-	DamageCache cache;
-	cache.buildDamageCache(model, BattleSide::ATTACKER);
-	const BattleAttackInfo incoming(model->battleGetUnitByID(mover->unitId()),
-		model->battleGetUnitByID(first->unitId()), 0, false);
-	const auto reactionProbe = AttackPossibility::evaluate(incoming, BattleHex(5, 5), cache, model);
-	ASSERT_EQ(reactionProbe.overwatchHits.size(), 1u);
-	const std::array<uint32_t, 2> candidates{first->unitId(), second->unitId()};
-	for(int phase = 0; phase < 2; ++phase)
-	{
-		SCOPED_TRACE(phase);
-		EXPECT_EQ(model->battleOverwatchReady(model->battleGetUnitByID(shooter->unitId())), phase == 0);
-		std::vector<JsonNode> before;
-		for(const auto * unit : model->battleAliveUnits())
-			before.push_back(model->getForUpdate(unit->unitId())->acquireState()->save());
-		BattleExchangeVariant fresh, cached;
-		std::optional<bool> ready;
-		std::array<float, 2> freshScores, cachedScores;
-		for(size_t index = 0; index < candidates.size(); ++index)
-		{
-			auto actor = model->getForUpdate(mover->unitId());
-			auto target = model->getForUpdate(candidates[index]);
-			freshScores[index] = fresh.trackAttack(actor, target, false, true, cache, model, true);
-			cachedScores[index] = cached.trackAttack(actor, target, false, true, cache, model, true, true, &ready);
-			EXPECT_EQ(freshScores[index], cachedScores[index]);
-		}
-		ASSERT_TRUE(ready.has_value());
-		EXPECT_EQ(*ready, phase == 0);
-		EXPECT_EQ(fresh.getScore().ourDamageReduce, cached.getScore().ourDamageReduce);
-		EXPECT_EQ(fresh.getScore().enemyDamageReduce, cached.getScore().enemyDamageReduce);
-		// Preserve production's strict-greater comparator and first-candidate tie.
-		const size_t freshBest = freshScores[1] > freshScores[0] ? 1 : 0;
-		const size_t cachedBest = cachedScores[1] > cachedScores[0] ? 1 : 0;
-		EXPECT_EQ(candidates[freshBest], candidates[cachedBest]);
-		const auto freshAction = BattleAction::makeMeleeAttack(model->battleGetUnitByID(mover->unitId()),
-			model->battleGetUnitByID(candidates[freshBest]), BattleHex(5, 5));
-		const auto cachedAction = BattleAction::makeMeleeAttack(model->battleGetUnitByID(mover->unitId()),
-			model->battleGetUnitByID(candidates[cachedBest]), BattleHex(5, 5));
-		EXPECT_EQ(freshAction.toString(), cachedAction.toString());
-		std::vector<JsonNode> after;
-		for(const auto * unit : model->battleAliveUnits())
-			after.push_back(model->getForUpdate(unit->unitId())->acquireState()->save());
-		EXPECT_EQ(before, after) << "Speculative probes must not spend ammo/readiness or injure their parent";
-		if(phase == 0)
-		{
-			const auto hits = model->projectVoluntaryMovement(mover->unitId(), BattleHex(4, 5));
-			ASSERT_EQ(hits.size(), 1u);
-			EXPECT_EQ(model->getForUpdate(shooter->unitId())->shots.available(), shooter->shots.available() - 1);
-		}
-	}
-	EXPECT_EQ(parent->getForUpdate(shooter->unitId())->acquireState()->save(), parentShooter);
-	EXPECT_EQ(sibling->getForUpdate(shooter->unitId())->acquireState()->save(), siblingShooter);
-	EXPECT_EQ(shooter->acquireState()->save(), liveShooter);
-	EXPECT_EQ(mover->acquireState()->save(), liveMover);
-}
 
-TEST_F(NewHorizonsOverwatchTest, ProbeHintIsLazyForShootingAndIgnoredByAppliedAttacks)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare(true, 1000, 100, true));
-	auto * target = addStack(BattleSide::DEFENDER, creatureByName("core:peasant"), BattleHex(6, 5), 1000);
-	ASSERT_NE(target, nullptr);
-	ASSERT_TRUE(wait(shooter));
-	OverwatchEnvironment environment(gameState());
-	auto callback = std::make_shared<OverwatchCallback>();
-	callback->onBattleStarted(battle());
-	auto parent = std::make_shared<HypotheticBattle>(&environment, callback->getBattle(BattleID(0)));
-	DamageCache cache;
-	cache.buildDamageCache(parent, BattleSide::ATTACKER);
-	std::optional<bool> hint;
-	BattleExchangeVariant probe;
-	probe.trackAttack(parent->getForUpdate(mover->unitId()), parent->getForUpdate(target->unitId()),
-		true, true, cache, parent, true, true, &hint);
-	EXPECT_FALSE(hint.has_value());
-	probe.trackAttack(parent->getForUpdate(mover->unitId()), parent->getForUpdate(target->unitId()),
-		false, true, cache, parent, true, false, &hint);
-	EXPECT_FALSE(hint.has_value());
-	auto fresh = std::make_shared<HypotheticBattle>(&environment, parent);
-	auto withHint = std::make_shared<HypotheticBattle>(&environment, parent);
-	BattleExchangeVariant freshExchange, hintedExchange;
-	hint = false; // An applied hit must ignore even a stale probe hint.
-	const auto freshScore = freshExchange.trackAttack(fresh->getForUpdate(mover->unitId()),
-		fresh->getForUpdate(target->unitId()), false, true, cache, fresh);
-	const auto hintedScore = hintedExchange.trackAttack(withHint->getForUpdate(mover->unitId()),
-		withHint->getForUpdate(target->unitId()), false, true, cache, withHint, false, true, &hint);
-	EXPECT_EQ(freshScore, hintedScore);
-	EXPECT_EQ(fresh->getForUpdate(shooter->unitId())->shots.available(), shooter->shots.available() - 1);
-	for(const auto * unit : fresh->battleAliveUnits())
-		EXPECT_EQ(fresh->getForUpdate(unit->unitId())->acquireState()->save(),
-			withHint->getForUpdate(unit->unitId())->acquireState()->save());
-	EXPECT_TRUE(parent->battleOverwatchReady(parent->battleGetUnitByID(shooter->unitId())));
-}

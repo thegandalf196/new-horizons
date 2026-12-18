@@ -5,7 +5,6 @@
 #include "StdInc.h"
 #include "NewHorizonsElementalTerrainFixture.h"
 #include "../../spells/HistoricalCrusadeRules.h"
-#include "../../../AI/BattleAI/HypotheticBattle.h"
 #include "../../../lib/CCreatureHandler.h"
 #include "../../../lib/CStack.h"
 #include "../../../lib/gameState/CGameState.h"
@@ -132,25 +131,7 @@ protected:
 
 	void projectAndCast(SpellID spell, int speed, int initiative, size_t speedCount = 1, size_t initiativeCount = 1)
 	{
-		const auto original = target->save();
-		const auto mana = attackerSideHero->getManaAvailable();
 		const bool mass = spell == massSlow();
-		auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-		SlowEnvironment environment(gameState());
-		HypotheticBattle projected(&environment, callback);
-		spells::BattleCast projectedCast(&projected, attackerSideHero, spells::Mode::HERO, spell.toSpell());
-		const auto mechanics = spell.toSpell()->battleMechanics(&projectedCast);
-		const spells::Target aim = mass ? spells::Target{spells::Destination(BattleHex::INVALID)}
-			: spells::Target{spells::Destination(projected.battleGetUnitByID(target->unitId()))};
-		ASSERT_TRUE(mechanics->canBeCastAt(aim));
-		mechanics->castEval(projected.getServerCallback(), aim);
-		const auto * result = projected.battleGetUnitByID(target->unitId());
-		expectPair(result, speed, initiative);
-		EXPECT_EQ(components(result, BonusType::STACKS_SPEED), speedCount);
-		EXPECT_EQ(components(result, BonusType::STACKS_INITIATIVE), initiativeCount);
-		EXPECT_EQ(target->save(), original);
-		EXPECT_EQ(attackerSideHero->getManaAvailable(), mana);
-
 		BattleAction action;
 		action.actionType = EActionType::HERO_SPELL;
 		action.side = BattleSide::ATTACKER;

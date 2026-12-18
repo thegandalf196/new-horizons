@@ -7,9 +7,6 @@
 
 #include "BattleTestFixture.h"
 
-#include "../../../AI/BattleAI/AttackPossibility.h"
-#include "../../../AI/BattleAI/BattleExchangeVariant.h"
-#include "../../../AI/BattleAI/StackWithBonuses.h"
 #include "../../../lib/GameConstants.h"
 #include "../../../lib/GameLibrary.h"
 #include "../../../lib/GameSettings.h"
@@ -48,7 +45,6 @@
 #include <string_view>
 #include <utility>
 #include <vector>
-#include "../../../AI/BattleAI/HypotheticBattle.h"
 
 namespace
 {
@@ -210,31 +206,6 @@ protected:
 		gameHandler->sendAndApply(packet);
 	}
 
-	int64_t baselineDamageAt(const std::shared_ptr<HypotheticBattle> & model,
-		const CStack * attacker, const CStack * target, const BattleHex & position)
-	{
-		auto baseline = std::make_shared<HypotheticBattle>(model->env, model);
-		auto projectedAttacker = baseline->getForUpdate(attacker->unitId());
-		auto projectedTarget = baseline->getForUpdate(target->unitId());
-		projectedAttacker->setPosition(position);
-		BattleAttackInfo ordinary(projectedAttacker.get(), projectedTarget.get(), 0, false);
-		ordinary.attackerPos = position;
-		ordinary.defenderPos = projectedTarget->getPosition();
-		return baseline->battleExpectedLuckDamage(ordinary);
-	}
-
-	int64_t firstStrikeDamage(const AttackPossibility & possibility, uint32_t targetId, size_t strikeIndex)
-	{
-		if(strikeIndex >= possibility.fortuneStrikes.size())
-			return -1;
-		const auto & hits = possibility.fortuneStrikes[strikeIndex].hits;
-		const auto hit = std::ranges::find_if(hits, [targetId](const auto & candidate)
-		{
-			return candidate.first == targetId;
-		});
-		return hit == hits.end() ? -1 : hit->second;
-	}
-
 	bool act(const battle::Unit * stack, const BattleAction & action)
 	{
 		return gameHandler->battles->makePlayerBattleAction(BattleID(0),
@@ -274,122 +245,6 @@ protected:
 };
 }
 
-TEST_F(NewHorizonsNightProwlerTest, LegalAdvancedPerkRewardsACommittedEnemyTransitOnItsFirstAttack)
-{
-	startGameWithDungeonHero();
-	selectNightProwler(attackerSideHero);
-	const auto pikeman = creatureByName("core:pikeman");
-	attackerSideHero->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT,
-		BonusType::HERO_GRANTS_ATTACKS, BonusSource::OTHER, 1, BonusSourceID(), BonusSubtypeID(pikeman)));
-
-	startBattle();
-	removeStartingUnits();
-	auto * mover = addStack(BattleSide::ATTACKER, pikeman, corridorStart, 10);
-	auto * hostileBlocker = addStack(BattleSide::DEFENDER,
-		creatureByName("core:peasant"), hostileTransitHex, 1);
-	auto * target = addStack(BattleSide::DEFENDER,
-		creatureByName("core:peasant"), corridorTargetPosition, 1000);
-	auto * reserve = addStack(BattleSide::ATTACKER,
-		creatureByName("core:zombie"), BattleHex(4, 9), 1);
-	ASSERT_NE(mover, nullptr);
-	ASSERT_NE(hostileBlocker, nullptr);
-	ASSERT_NE(target, nullptr);
-	ASSERT_NE(reserve, nullptr);
-	mover->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT,
-		BonusType::STACKS_SPEED, BonusSource::OTHER, 20, BonusSourceID()));
-	forceMaximumDamage(mover);
-	blockRetaliation(mover);
-	BattleHexArray openings;
-	openings.insert(hostileTransitHex);
-	openings.insert(BattleHex(10, hostileTransitHex.getY()));
-	addCorridorWall(317, openings);
-	beginCombat();
-
-	const auto [path, movementCost] = battle()->getPath(corridorStart, corridorAttackPosition, mover);
-	ASSERT_GT(movementCost, 0);
-	ASSERT_NE(std::ranges::find(path, hostileTransitHex), path.end())
-		<< "The wall leaves the hostile stack's footprint as the only traversable crossing";
-	BattleHexArray committedPath;
-	for(const auto & hex : path)
-		committedPath.insert(hex);
-	EXPECT_TRUE(battle()->battleNightProwlerCrossesEnemy(mover, committedPath));
-	const auto [alternatePath, alternateCost] = battle()->getPath(corridorStart, alternateAttackPosition, mover);
-	ASSERT_GT(alternateCost, 0);
-	BattleHexArray alternateCommittedPath;
-	for(const auto & hex : alternatePath)
-		alternateCommittedPath.insert(hex);
-	EXPECT_FALSE(battle()->battleNightProwlerCrossesEnemy(mover, alternateCommittedPath))
-		<< "The second legal route opens beside the hostile stack and does not cross its footprint";
-
-	BattleAttackInfo unbuffed(mover, target, movementCost, false);
-	unbuffed.attackerPos = corridorAttackPosition;
-	unbuffed.defenderPos = corridorTargetPosition;
-	const auto unbuffedRange = battle()->calculateDmgRange(unbuffed).damage;
-	ASSERT_GT(unbuffedRange.max, 0);
-
-	NightProwlerEnvironment environment(gameState());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	auto model = std::make_shared<HypotheticBattle>(&environment, callback);
-	DamageCache cache;
-	cache.buildDamageCache(model, BattleSide::ATTACKER);
-	auto projectedMover = model->getForUpdate(mover->unitId());
-	auto projectedTarget = model->getForUpdate(target->unitId());
-	BattleAttackInfo crossingAttack(projectedMover.get(), projectedTarget.get(), 0, false);
-	const auto crossingPreview = AttackPossibility::evaluate(
-		crossingAttack, corridorAttackPosition, cache, model);
-	ASSERT_GE(crossingPreview.fortuneStrikes.size(), 2u);
-	EXPECT_TRUE(battle()->battleNightProwlerCrossesEnemy(mover, committedPath));
-	EXPECT_GT(firstStrikeDamage(crossingPreview, target->unitId(), 0),
-		baselineDamageAt(model, mover, target, corridorAttackPosition))
-		<< "The detached candidate applies the one-strike bonus after its hostile crossing";
-	EXPECT_EQ(firstStrikeDamage(crossingPreview, target->unitId(), 1),
-		baselineDamageAt(model, mover, target, corridorAttackPosition))
-		<< "The candidate's follow-up strike is already unboosted";
-	auto alternateAttack = BattleAttackInfo(projectedMover.get(), projectedTarget.get(), 0, false);
-	const auto alternatePreview = AttackPossibility::evaluate(
-		alternateAttack, alternateAttackPosition, cache, model);
-	ASSERT_NE(alternatePreview.attackerState, nullptr);
-	const auto alternateBonusPair = nightProwlerBonuses(alternatePreview.attackerState.get());
-	EXPECT_TRUE(!alternateBonusPair || alternateBonusPair->empty());
-	alternateAttack.attackerPos = alternateAttackPosition;
-	alternateAttack.defenderPos = corridorTargetPosition;
-	EXPECT_EQ(model->battleExpectedLuckDamage(alternateAttack),
-		baselineDamageAt(model, mover, target, alternateAttackPosition))
-		<< "A route which ends adjacent without crossing an enemy receives no candidate bonus";
-	const auto modelTargetHealth = model->getForUpdate(target->unitId())->getAvailableHealth();
-	const auto modelMoverPosition = model->getForUpdate(mover->unitId())->getPosition();
-	auto sibling = std::make_shared<HypotheticBattle>(&environment, model);
-	auto selected = std::make_shared<HypotheticBattle>(&environment, model);
-	BattleExchangeVariant replay;
-	replay.trackAttack(crossingPreview, selected, cache);
-	EXPECT_EQ(model->getForUpdate(mover->unitId())->getPosition(), modelMoverPosition);
-	EXPECT_EQ(model->getForUpdate(target->unitId())->getAvailableHealth(), modelTargetHealth);
-	EXPECT_EQ(sibling->getForUpdate(mover->unitId())->getPosition(), modelMoverPosition);
-	EXPECT_EQ(sibling->getForUpdate(target->unitId())->getAvailableHealth(), modelTargetHealth);
-	EXPECT_EQ(selected->getForUpdate(mover->unitId())->getPosition(), corridorAttackPosition);
-	EXPECT_LT(selected->getForUpdate(target->unitId())->getAvailableHealth(), modelTargetHealth);
-
-	activate(mover);
-	const auto firstAttackIndex = server.attacks.size();
-	const auto action = BattleAction::makeMeleeAttack(mover, target->getPosition(), corridorAttackPosition, false);
-	ASSERT_EQ(action.actionType, EActionType::WALK_AND_ATTACK);
-	ASSERT_TRUE(act(mover, action)) << "This is the accepted WALK_AND_ATTACK path through the hostile footprint";
-	EXPECT_EQ(mover->getPosition(), corridorAttackPosition);
-	ASSERT_TRUE(target->alive());
-	const auto directHits = acceptedPrimaryDamageFrom(firstAttackIndex, mover, target);
-	ASSERT_EQ(directHits.size(), 2u) << "The legal extra-strike bonus distinguishes the first attack from the follow-up";
-	EXPECT_GT(directHits.front(), unbuffedRange.max)
-		<< "The first committed attack uses Night Prowler's +10% damage";
-	EXPECT_GT(directHits.front(), directHits.back())
-		<< "UNTIL_ATTACK consumes the crossing bonus before the second attack";
-	const auto remainingBonuses = nightProwlerBonuses(mover);
-	EXPECT_TRUE(!remainingBonuses || remainingBonuses->empty());
-	EXPECT_TRUE(std::ranges::any_of(server.battleLogLines, [](const auto & line)
-	{
-		return line.find("Night Prowler:") != std::string::npos
-			&& line.find("+10% damage on its next attack this activation") != std::string::npos;
-	})) << "The accepted crossing is reported in combat feedback";
-}
 
 TEST_F(NewHorizonsNightProwlerTest, EnemyTransitWithoutAnAttackExpiresUnusedAndFriendlyTransitDoesNotGrant)
 {

@@ -6,8 +6,6 @@
 #pragma once
 
 #include "../server/battles/HeroCommandFixture.h"
-#include "../../AI/BattleAI/BattleEvaluator.h"
-#include "../../AI/BattleAI/HypotheticBattle.h"
 #include "../../lib/CRandomGenerator.h"
 #include "../../lib/battle/CPlayerBattleCallback.h"
 #include "../../lib/callback/CBattleCallback.h"
@@ -66,7 +64,6 @@ protected:
 	std::shared_ptr<QueueEnvironment> environment;
 	std::shared_ptr<QueueCallback> callback;
 	std::shared_ptr<CPlayerBattleCallback> live;
-	std::shared_ptr<HypotheticBattle> parent, child, sibling;
 	bool useHistoricalElementalAttunement1 = false;
 	bool useHistoricalMandate = false;
 
@@ -85,8 +82,6 @@ protected:
 	void infectedForfeit(bool lethal);
 	std::vector<std::vector<uint32_t>> queue() const;
 	void expectBeforeEnemy(const CStack * unit);
-	void characterize(bool requireSubmittedRequest);
 	std::string state(const CBattleInfoCallback & view) const;
-	std::string observation();
 };
 }

@@ -6,7 +6,6 @@
 #include "StdInc.h"
 
 #include "../server/battles/BattleTestFixture.h"
-#include "../../AI/BattleAI/StackWithBonuses.h"
 #include "../../lib/CCreatureHandler.h"
 #include "../../lib/battle/CPlayerBattleCallback.h"
 #include "../../lib/battle/NewHorizonsConfusionState.h"
@@ -17,7 +16,6 @@
 #include "mock/mock_BonusBearer.h"
 #include "mock/mock_UnitEnvironment.h"
 #include "mock/mock_UnitInfo.h"
-#include "../../AI/BattleAI/HypotheticBattle.h"
 
 using namespace battle;
 using namespace testing;
@@ -356,33 +354,3 @@ TEST_F(NewHorizonsConfusionStateTest, LoadedStackInitializationPreservesBothExpl
 	EXPECT_EQ(restored.confusionState, pendingWithHistory());
 }
 
-TEST_F(NewHorizonsConfusionStateTest, DetachedVisitorUpdateAndNestedCopyPreserveHistoryWithoutMutatingLiveBattle)
-{
-	startGame();
-	startBattle();
-	auto * live = addStack(BattleSide::ATTACKER, CreatureID(CreatureID::IMP), BattleHex(4, 5), 2);
-	ASSERT_NE(live, nullptr);
-	live->confusionState = pendingWithHistory();
-	ConfusionStateEnvironment env(gameState());
-	auto liveCallback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	auto model = std::make_shared<HypotheticBattle>(&env, liveCallback);
-	auto projected = model->getForUpdate(live->unitId());
-	EXPECT_EQ(projected->confusionState, live->confusionState);
-	auto updateState = projected->acquireState();
-	updateState->confusionState.clearPending();
-	UnitChanges changed(live->unitId(), UnitChanges::EOperation::UPDATE);
-	changed.data = updateState->save();
-	BattleUnitsChanged packet;
-	packet.battleID = BattleID(0);
-	packet.changedStacks.push_back(changed);
-	BattleStatePackVisitor visitor(*model);
-	packet.visit(visitor);
-	EXPECT_EQ(projected->confusionState, updateState->confusionState);
-	EXPECT_EQ(live->confusionState, pendingWithHistory());
-	HypotheticBattle nested(&env, model);
-	auto nestedUnit = nested.getForUpdate(live->unitId());
-	EXPECT_EQ(nestedUnit->confusionState, projected->confusionState);
-	nestedUnit->confusionState.recordResolved(ConfusionBehavior::DEFEND);
-	EXPECT_EQ(projected->confusionState.previousResolved, ConfusionBehavior::WANDER);
-	EXPECT_EQ(live->confusionState, pendingWithHistory());
-}

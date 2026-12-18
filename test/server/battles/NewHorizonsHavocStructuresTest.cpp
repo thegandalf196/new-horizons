@@ -8,7 +8,6 @@
 #include "HeroCommandFixture.h"
 #include "../../hero/NewHorizonsHeroRulesFixture.h"
 
-#include "../../../AI/BattleAI/StackWithBonuses.h"
 #include "../../../lib/GameConstants.h"
 #include "../../../lib/GameSettings.h"
 #include "../../../lib/ObstacleHandler.h"
@@ -39,7 +38,6 @@
 #include <string_view>
 #include <utility>
 #include <vector>
-#include "../../../AI/BattleAI/HypotheticBattle.h"
 
 namespace
 {
@@ -433,44 +431,3 @@ TEST_F(NewHorizonsHavocStructuresTest, SavedV3WithoutStructuresRetainsArmageddon
 		EXPECT_EQ(battle()->getWallStructuralHP(part), hpBefore) << "Fort part " << static_cast<int>(part);
 }
 
-TEST_F(NewHorizonsHavocStructuresTest, DetachedMeteorPredictionMatchesObstacleAndUnitResolutionWithoutMutatingLiveBattle)
-{
-	prepare(meteorShowerKey);
-	auto ordinary = addPhysicalObstacle(230, BattleHex(9, 5));
-	auto * friendly = addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), BattleHex(5, 5), 1000);
-	auto * hostile = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(8, 4), 1000);
-	ASSERT_NE(ordinary, nullptr);
-	ASSERT_NE(friendly, nullptr);
-	ASSERT_NE(hostile, nullptr);
-	beginScenario();
-
-	const auto liveFriendlyHealth = friendly->getAvailableHealth();
-	const auto liveHostileHealth = hostile->getAvailableHealth();
-	const auto callback = std::make_shared<CPlayerBattleCallback>(battle(), attackerSideHero->getOwner());
-	HavocPredictionEnvironment environment(gameState());
-	HypotheticBattle projected(&environment, callback);
-	const auto * projectedHostile = projected.battleGetUnitByID(hostile->unitId());
-	ASSERT_NE(projectedHostile, nullptr);
-	const auto projectedHostileHealth = projectedHostile->getAvailableHealth();
-
-	spells::BattleCast castEvent(&projected, attackerSideHero, spells::Mode::HERO, activeSpell);
-	const auto mechanics = activeSpell->battleMechanics(&castEvent);
-	spells::detail::ProblemImpl problem;
-	const spells::Target aim{spells::Destination(meteorCenter)};
-	ASSERT_TRUE(mechanics->canBeCast(problem));
-	ASSERT_TRUE(mechanics->canBeCastAt(aim, problem));
-	mechanics->castEval(projected.getServerCallback(), aim);
-
-	const auto projectedObstacles = projected.battleGetAllObstacles();
-	EXPECT_FALSE(containsObstacle(projectedObstacles, ordinary->uniqueID));
-	EXPECT_EQ(projectedHostileHealth - projected.battleGetUnitByID(hostile->unitId())->getAvailableHealth(),
-		meteorUnitDamageAtZeroPower);
-	EXPECT_EQ(friendly->getAvailableHealth(), liveFriendlyHealth);
-	EXPECT_EQ(hostile->getAvailableHealth(), liveHostileHealth);
-	EXPECT_TRUE(containsObstacle(battle()->obstacles, ordinary->uniqueID));
-
-	ASSERT_TRUE(castAtHex(meteorCenter));
-	EXPECT_EQ(liveHostileHealth - hostile->getAvailableHealth(),
-		projectedHostileHealth - projected.battleGetUnitByID(hostile->unitId())->getAvailableHealth());
-	EXPECT_FALSE(containsObstacle(battle()->obstacles, ordinary->uniqueID));
-}

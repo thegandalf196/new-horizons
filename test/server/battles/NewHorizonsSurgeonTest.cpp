@@ -14,7 +14,6 @@
 #include "../../../lib/battle/NewHorizonsGraveDust.h"
 
 
-#include "../../../AI/BattleAI/BattleAI.h"
 #include "../../../lib/GameConstants.h"
 #include "../../../lib/GameLibrary.h"
 #include "../../../lib/GameSettings.h"

@@ -20,11 +20,6 @@
 #include "../../../lib/spells/ISpellMechanics.h"
 #include "../../../lib/spells/NewHorizonsMagic.h"
 #include "../../../lib/StartInfo.h"
-#ifdef ENABLE_BATTLE_AI
-#include "../../../AI/BattleAI/StackWithBonuses.h"
-#include "../../../lib/battle/CPlayerBattleCallback.h"
-#include "../../../AI/BattleAI/HypotheticBattle.h"
-#endif
 
 namespace
 {
@@ -33,17 +28,6 @@ SpellID defensiveSpell(bool merist)
 	return SpellID(SpellID::decode(merist ? "new-horizons:hydrasVitality" : "new-horizons:guardianSpirit"));
 }
 
-#ifdef ENABLE_BATTLE_AI
-class DefensivePredictionEnvironment final : public Environment
-{
-	std::shared_ptr<CGameState> state;
-public:
-	explicit DefensivePredictionEnvironment(std::shared_ptr<CGameState> value) : state(std::move(value)) {}
-	const Services * services() const override { return LIBRARY; }
-	const BattleCb * battle(const BattleID & id) const override { return state->getBattle(id); }
-	const GameCb * game() const override { return state.get(); }
-};
-#endif
 
 class NewHorizonsDefensiveSpecialtyTest : public HeroCommandFixture
 {
@@ -388,53 +372,4 @@ TEST_F(NewHorizonsDefensiveSpecialtyTest, FalseKeyAndSpellListAloneAreNotOlderFo
 	EXPECT_THROW(newHorizonsHeroes::nonDamageSpellSpecialtyRules(rules), std::runtime_error);
 }
 
-#ifdef ENABLE_BATTLE_AI
-TEST_F(NewHorizonsDefensiveSpecialtyTest, MeristDetachedForecastMatchesPaidCapacityWithoutLiveMutation)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare());
-	ASSERT_NO_FATAL_FAILURE(combat());
-	DefensivePredictionEnvironment environment(gameState());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor::SPECTATOR);
-	HypotheticBattle projected(&environment, callback);
-	const auto mana = attackerSideHero->getManaAvailable();
-	const auto maximum = target->getMaxHealth();
-	const auto hp = target->getAvailableHealth();
-	spells::BattleCast cast(&projected, attackerSideHero, spells::Mode::HERO, defensiveSpell(true).toSpell());
-	const auto mechanics = defensiveSpell(true).toSpell()->battleMechanics(&cast);
-	spells::Target aim{spells::Destination(projected.battleGetUnitByID(target->unitId()))};
-	ASSERT_TRUE(mechanics->canBeCastAt(aim));
-	mechanics->castEval(projected.getServerCallback(), aim);
-	const auto * detached = projected.battleGetUnitByID(target->unitId());
-	EXPECT_EQ(detached->getMaxHealth(), maximum * 143 / 100);
-	EXPECT_EQ(detached->getAvailableHealth(), hp);
-	EXPECT_EQ(target->getMaxHealth(), maximum);
-	EXPECT_EQ(target->getAvailableHealth(), hp);
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana);
-	ASSERT_TRUE(paidCast());
-	EXPECT_EQ(target->getMaxHealth(), detached->getMaxHealth());
-	EXPECT_EQ(target->getAvailableHealth(), detached->getAvailableHealth());
-}
-
-TEST_F(NewHorizonsDefensiveSpecialtyTest, LabethaDetachedForecastMatchesPaidPoolWithoutLiveMutation)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare(false));
-	ASSERT_NO_FATAL_FAILURE(combat());
-	DefensivePredictionEnvironment environment(gameState());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor::SPECTATOR);
-	HypotheticBattle projected(&environment, callback);
-	const auto mana = attackerSideHero->getManaAvailable();
-	spells::BattleCast cast(&projected, attackerSideHero, spells::Mode::HERO, defensiveSpell(false).toSpell());
-	const auto mechanics = defensiveSpell(false).toSpell()->battleMechanics(&cast);
-	spells::Target aim{spells::Destination(projected.battleGetUnitByID(target->unitId()))};
-	ASSERT_TRUE(mechanics->canBeCastAt(aim));
-	mechanics->castEval(projected.getServerCallback(), aim);
-	const auto * detached = dynamic_cast<const battle::CUnitState *>(projected.battleGetUnitByID(target->unitId()));
-	ASSERT_NE(detached, nullptr);
-	EXPECT_EQ(detached->guardianSpiritHitPoints, 290);
-	EXPECT_EQ(target->guardianSpiritHitPoints, 0);
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana);
-	ASSERT_TRUE(paidCast());
-	EXPECT_EQ(target->guardianSpiritHitPoints, detached->guardianSpiritHitPoints);
-}
-#endif
 }

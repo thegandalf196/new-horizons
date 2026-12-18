@@ -13,7 +13,6 @@
 
 #include "HeroCommandFixture.h"
 
-#include "../../../AI/BattleAI/StackWithBonuses.h"
 #include "../../../lib/GameConstants.h"
 #include "../../../lib/IGameSettings.h"
 #include "../../../lib/battle/BattleAttackInfo.h"
@@ -38,7 +37,6 @@
 #include <memory>
 #include <string>
 #include <utility>
-#include "../../../AI/BattleAI/HypotheticBattle.h"
 
 namespace
 {
@@ -222,16 +220,12 @@ protected:
 		order->sacredCommandEfficiencyBonusPercent = sacredPercent;
 		order->knightlySequenceEfficiencyBonusPercent = knightlyPercent;
 
-		auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-		KnightlySequencePredictionEnvironment environment(gameState());
-		HypotheticBattle projected(&environment, callback);
-		projected.setHeroOrderState(BattleSide::ATTACKER, order);
-		const auto * projectedAttacker = projected.battleGetUnitByID(chargingStack->unitId());
-		const auto * projectedDefender = projected.battleGetUnitByID(enemy->unitId());
-		if(!projectedAttacker || !projectedDefender)
-			return -1;
-		return projected.calculateDmgRange(
-			BattleAttackInfo(projectedAttacker, projectedDefender, 3, false)).damage.min;
+		const auto saved = battle()->battleGetHeroOrderState(BattleSide::ATTACKER);
+		battle()->setHeroOrderState(BattleSide::ATTACKER, *order);
+		const auto dmg = battle()->calculateDmgRange(BattleAttackInfo(chargingStack, enemy, 3, false)).damage.min;
+		if(saved)
+			battle()->setHeroOrderState(BattleSide::ATTACKER, *saved);
+		return dmg;
 	}
 };
 

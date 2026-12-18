@@ -18,10 +18,6 @@
 #include "../../../lib/serializer/CMemorySerializer.h"
 #include "../../../server/CGameHandler.h"
 #include "../../../server/battles/BattleProcessor.h"
-#if ENABLE_BATTLE_AI
-#include "../../../AI/BattleAI/StackWithBonuses.h"
-#include "../../../AI/BattleAI/HypotheticBattle.h"
-#endif
 
 namespace
 {
@@ -88,17 +84,6 @@ protected:
 		gameHandler->sendAndApply(pack);
 	}
 };
-#if ENABLE_BATTLE_AI
-class MoraleEnvironment final : public Environment
-{
-	std::shared_ptr<CGameState> state;
-public:
-	explicit MoraleEnvironment(std::shared_ptr<CGameState> value) : state(std::move(value)) {}
-	const Services * services() const override { return LIBRARY; }
-	const BattleCb * battle(const BattleID & id) const override { return state->getBattle(id); }
-	const GameCb * game() const override { return state.get(); }
-};
-#endif
 }
 
 TEST_F(NewHorizonsMoraleActivationTest, GenuineMoraleActivationScalesDirectAttackDamage)
@@ -234,31 +219,6 @@ TEST_F(NewHorizonsMoraleActivationTest, OldStackWriterRejectsBeforePrefixAndOrdi
 	EXPECT_FALSE(restored.moraleExtraActivation);
 }
 
-#if ENABLE_BATTLE_AI
-TEST_F(NewHorizonsMoraleActivationTest, DetachedBranchesRetainCapturedOriginAndIsolateNormalReset)
-{
-	prepare(); activate(BattleUnitTurnReason::MORALE);
-	MoraleEnvironment environment(gameState());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	auto parent = std::make_shared<HypotheticBattle>(&environment, callback);
-	auto child = std::make_shared<HypotheticBattle>(&environment, parent);
-	auto sibling = std::make_shared<HypotheticBattle>(&environment, parent);
-	parent->getForUpdate(actor->unitId())->movedThisRound = true;
-	parent->nextTurn(actor->unitId(), BattleUnitTurnReason::TURN_QUEUE);
-	auto childActor = child->getForUpdate(actor->unitId());
-	auto childTarget = child->getForUpdate(target->unitId());
-	BattleAttackInfo attackInfo(childActor.get(), childTarget.get(), 0, false);
-	EXPECT_EQ(child->battleGetDirectActivationOutputPercent(attackInfo), 75);
-	EXPECT_TRUE(sibling->getForUpdate(actor->unitId())->moraleExtraActivation);
-	EXPECT_TRUE(actor->moraleExtraActivation);
-	EXPECT_FALSE(parent->getForUpdate(actor->unitId())->moraleExtraActivation);
-	childActor->movedThisRound = true;
-	child->nextTurn(actor->unitId(), BattleUnitTurnReason::TURN_QUEUE);
-	EXPECT_FALSE(childActor->moraleExtraActivation);
-	EXPECT_TRUE(sibling->getForUpdate(actor->unitId())->moraleExtraActivation);
-	EXPECT_TRUE(actor->moraleExtraActivation);
-}
-#endif
 
 TEST_F(NewHorizonsMoraleActivationTest, RangedPreviewUsesSameFinalPhysicalCoefficient)
 {
@@ -285,24 +245,3 @@ TEST_F(NewHorizonsMoraleActivationTest, RangedPreviewUsesSameFinalPhysicalCoeffi
 	EXPECT_EQ(battle()->battleGetDirectActivationOutputPercent(ranged), 100);
 }
 
-#if ENABLE_BATTLE_AI
-TEST_F(NewHorizonsMoraleActivationTest, DetachedFalseOriginDoesNotImportLaterParentMoraleActivation)
-{
-	prepare();
-	ASSERT_FALSE(actor->moraleExtraActivation);
-	MoraleEnvironment environment(gameState());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	auto parent = std::make_shared<HypotheticBattle>(&environment, callback);
-	auto child = std::make_shared<HypotheticBattle>(&environment, parent);
-	auto sibling = std::make_shared<HypotheticBattle>(&environment, parent);
-	parent->nextTurn(actor->unitId(), BattleUnitTurnReason::MORALE);
-	ASSERT_TRUE(parent->getForUpdate(actor->unitId())->moraleExtraActivation);
-	auto childActor = child->getForUpdate(actor->unitId());
-	auto childTarget = child->getForUpdate(target->unitId());
-	BattleAttackInfo attackInfo(childActor.get(), childTarget.get(), 0, false);
-	EXPECT_FALSE(childActor->moraleExtraActivation);
-	EXPECT_EQ(child->battleGetDirectActivationOutputPercent(attackInfo), 100);
-	EXPECT_FALSE(sibling->getForUpdate(actor->unitId())->moraleExtraActivation);
-	EXPECT_FALSE(actor->moraleExtraActivation);
-}
-#endif

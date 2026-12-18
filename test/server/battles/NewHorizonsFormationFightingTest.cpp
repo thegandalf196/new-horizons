@@ -26,8 +26,6 @@
 #include "../../../lib/gameState/CGameState.h"
 #include "../../../lib/mapObjects/CGHeroInstance.h"
 #include "../../../lib/modding/CModHandler.h"
-#include "../../../AI/BattleAI/StackWithBonuses.h"
-#include "../../../AI/BattleAI/HypotheticBattle.h"
 
 namespace
 {
@@ -192,69 +190,6 @@ TEST_F(FormationFightingTest, ProtectionRequiresSelectedAdvancedPerkAndCurrentAd
 		<< "A stored Advanced choice stops applying if Armorer rank falls below Advanced";
 }
 
-TEST_F(FormationFightingTest, PhysicalReductionMatchesDetachedForecastAndAuthoritativeMeleeHit)
-{
-	startGame();
-	selectArmorerAdvanced(defenderSideHero);
-	startBattle();
-	removeStartingStacks();
-	auto * attacker = addStack(BattleSide::ATTACKER, creatureByName("core:angel"), BattleHex(leftHex), 100);
-	auto * defender = addStack(BattleSide::DEFENDER, creatureByName("core:angel"), BattleHex(rightHex), 100);
-	auto * friendUnit = addStack(BattleSide::DEFENDER, creatureByName("core:angel"), BattleHex(rightHex + 1), 100);
-	ASSERT_NE(attacker, nullptr);
-	ASSERT_NE(defender, nullptr);
-	ASSERT_NE(friendUnit, nullptr);
-	attackerSideHero->addNewBonus(std::make_shared<Bonus>(BonusDuration::ONE_BATTLE,
-		BonusType::LEADERSHIP, BonusSource::OTHER, 100'000, BonusSourceID()));
-	ASSERT_DOUBLE_EQ(battle()->battleLeadershipReadout(attacker).efficiency, 1.0);
-	forceMaximumDamage(attacker);
-	blockRetaliation(defender);
-	beginCombat();
-
-	const BattleAttackInfo physical(attacker, defender, 0, false);
-	ASSERT_TRUE(battle()->battleHasFormationFightingProtection(defender));
-	const auto protectedDamage = battle()->calculateDmgRange(physical).damage;
-	ASSERT_GT(protectedDamage.max, 0);
-
-	BattleAttackInfo unprotected = physical;
-	unprotected.defenderPos = BattleHex(rightHex + 3 * GameConstants::BFIELD_WIDTH);
-	const auto unprotectedDamage = battle()->calculateDmgRange(unprotected).damage;
-	EXPECT_NEAR(protectedDamage.min, unprotectedDamage.min * 90 / 100, 1);
-	EXPECT_NEAR(protectedDamage.max, unprotectedDamage.max * 90 / 100, 1)
-		<< "Formation Fighting is an independent additional 10% physical reduction";
-
-	BattleAttackInfo nonphysical = physical;
-	nonphysical.physicalDamage = false;
-	BattleAttackInfo nonphysicalAtFarPosition = nonphysical;
-	nonphysicalAtFarPosition.defenderPos = unprotected.defenderPos;
-	EXPECT_EQ(battle()->calculateDmgRange(nonphysical).damage.max,
-		battle()->calculateDmgRange(nonphysicalAtFarPosition).damage.max)
-		<< "Formation Fighting does not reduce magical or otherwise nonphysical damage";
-
-	FormationFightingEnvironment environment(gameState());
-	// Use the defending player's view so the projected model can include its own
-	// Armorer perk without depending on hidden opposing-hero information.
-	auto liveCallback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(1));
-	ASSERT_EQ(liveCallback->battleGetFightingHero(BattleSide::ATTACKER), nullptr);
-	HypotheticBattle prediction(&environment, liveCallback);
-	auto predictedAttacker = prediction.getForUpdate(attacker->unitId());
-	auto predictedDefender = prediction.getForUpdate(defender->unitId());
-	const auto predicted = prediction.calculateDmgRange(
-		BattleAttackInfo(predictedAttacker.get(), predictedDefender.get(), 0, false)).damage;
-	EXPECT_EQ(predicted.min, protectedDamage.min);
-	EXPECT_EQ(predicted.max, protectedDamage.max);
-
-	ASSERT_TRUE(attack(attacker, defender->getPosition()));
-	const auto attackResult = std::ranges::find_if(server.attacks, [attacker](const BattleAttack & value)
-	{
-		return value.stackAttacking == attacker->unitId() && !value.counter();
-	});
-	ASSERT_NE(attackResult, server.attacks.end());
-	const auto hit = std::ranges::find(attackResult->bsa, defender->unitId(), &BattleStackAttacked::stackAttacked);
-	ASSERT_NE(hit, attackResult->bsa.end());
-	EXPECT_EQ(hit->damageAmount, protectedDamage.max)
-		<< "The authoritative melee result uses the same protected physical damage as the live forecast";
-}
 
 TEST_F(FormationFightingTest, ProtectsRearContactFromShroudAndFlankButPreservesCombinedArmsRangedBonus)
 {

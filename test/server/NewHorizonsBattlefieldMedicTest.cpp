@@ -7,7 +7,6 @@
 #include "battles/HeroCommandFixture.h"
 #include "../SpellPointTestUtils.h"
 
-#include "../../AI/BattleAI/BattleAI.h"
 #include "../../lib/GameLibrary.h"
 #include "../../lib/GameSettings.h"
 #include "../../lib/CSkillHandler.h"

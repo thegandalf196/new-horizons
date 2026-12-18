@@ -9,7 +9,6 @@
 #include "HeroCommandFixture.h"
 #include "../../../lib/spells/CSpell.h"
 
-#include "../../../AI/BattleAI/StackWithBonuses.h"
 #include "../../../lib/GameConstants.h"
 #include "../../../lib/IGameSettings.h"
 #include "../../../lib/battle/CPlayerBattleCallback.h"
@@ -26,7 +25,6 @@
 #include "../../../lib/modding/CModHandler.h"
 #include "../../../lib/serializer/CMemorySerializer.h"
 #include "../../../lib/spells/ISpellMechanics.h"
-#include "../../../AI/BattleAI/HypotheticBattle.h"
 
 namespace
 {
@@ -329,144 +327,13 @@ TEST_F(NewHorizonsWarcastingTest, InjectedOrderOnlyGrantCannotIssueAfterHeroSpel
 	EXPECT_EQ(restoredCounts.spellActions, 0u);
 }
 
-TEST_F(NewHorizonsWarcastingTest, HypotheticalBattleSpendsGenericTypedSpellAndHeroGrantsWithoutChangingLiveState)
-{
-	prepareWarcasting(1, true);
-	const auto side = BattleSide::ATTACKER;
-	// This explicit PERK grant tests the generic engine ledger, not a Metamagic producer.
-	grantSpellAllowanceForFixture(side);
-	const auto authoritative = battle()->getHeroActionAllowances(side);
-	const auto wisdom = wisdomBytes(battle()->getWisdomCombatState(side));
-	const auto random = rng();
-	WarcastingEnvironment environment(gameState());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	HypotheticBattle projection(&environment, callback);
-	ASSERT_EQ(projection.battleHeroActionAllowanceCounts(side).heroActions, 1u);
-	ASSERT_EQ(projection.battleHeroActionAllowanceCounts(side).spellActions, 1u);
-	const auto typed = projection.prepareHeroSpellAllowance(side, SpellID::BLESS);
-	ASSERT_TRUE(typed);
-	EXPECT_EQ(typed->action.receipt.allowance, HeroActionAllowanceState::AllowanceKind::SPELL);
-	EXPECT_EQ(typed->action.receipt.source, HeroActionAllowanceState::GrantSource::PERK);
-	ASSERT_TRUE(projection.projectHeroSpellAllowance(side, SpellID::BLESS, attacker->unitId()));
-	EXPECT_EQ(projection.battleHeroActionAllowanceCounts(side).heroActions, 1u);
-	EXPECT_EQ(projection.battleHeroActionAllowanceCounts(side).spellActions, 0u);
-	const auto ordinary = projection.prepareHeroSpellAllowance(side, SpellID::SLOW);
-	ASSERT_TRUE(ordinary);
-	EXPECT_EQ(ordinary->action.receipt.allowance, HeroActionAllowanceState::AllowanceKind::HERO);
-	ASSERT_TRUE(projection.projectHeroSpellAllowance(side, SpellID::SLOW, defender->unitId()));
-	EXPECT_EQ(projection.battleHeroActionAllowanceCounts(side).heroActions, 0u);
-	EXPECT_FALSE(projection.projectHeroOrderAllowance(side));
-	EXPECT_EQ(projection.getWisdomCombatState(side).priorCasts(SpellID::BLESS), 1u);
-	EXPECT_EQ(projection.getWisdomCombatState(side).priorCasts(SpellID::SLOW), 1u);
-	EXPECT_EQ(battle()->getHeroActionAllowances(side), authoritative);
-	EXPECT_EQ(wisdomBytes(battle()->getWisdomCombatState(side)), wisdom);
-	EXPECT_EQ(rng(), random);
-	projection.nextRound();
-	EXPECT_EQ(projection.battleHeroActionAllowanceCounts(side).heroActions, 1u);
-	EXPECT_EQ(projection.battleHeroActionAllowanceCounts(side).spellActions, 0u);
-	ASSERT_TRUE(projection.projectHeroOrderAllowance(side));
-	EXPECT_EQ(projection.battleHeroActionAllowanceCounts(side).heroActions, 0u);
-	EXPECT_EQ(battle()->getHeroActionAllowances(side), authoritative);
-	EXPECT_EQ(wisdomBytes(battle()->getWisdomCombatState(side)), wisdom);
-	EXPECT_EQ(rng(), random);
-}
 
 
 
 
 
-TEST_F(NewHorizonsWarcastingTest, PreparedAllowanceCommitCannotBeReplayed)
-{
-	prepareWarcasting(1, true);
-	WarcastingEnvironment environment(gameState());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	HypotheticBattle projection(&environment, callback);
-	const auto prepared = projection.prepareHeroSpellAllowance(BattleSide::ATTACKER, SpellID::BLESS);
-	ASSERT_TRUE(prepared);
-	const auto mana = projection.getProjectedManaAvailable(BattleSide::ATTACKER);
-	ASSERT_TRUE(mana);
-	const int32_t cost = projection.battleGetSpellCost(SpellID(SpellID::BLESS).toSpell(),
-		projection.getSideHero(BattleSide::ATTACKER));
-	ASSERT_GT(cost, 0);
-	ASSERT_TRUE(projection.beginProjectedHeroAction(BattleSide::ATTACKER, *prepared));
-	ASSERT_TRUE(projection.stageProjectedSpellPayment(BattleSide::ATTACKER, SpellID::BLESS, cost));
-	ASSERT_TRUE(projection.projectAcceptedHeroSpell(BattleSide::ATTACKER, SpellID::BLESS,
-		attacker->unitId(), *prepared));
-	const auto afterCommit = projection.getHeroActionAllowances(BattleSide::ATTACKER);
-	EXPECT_EQ(projection.getProjectedManaAvailable(BattleSide::ATTACKER), *mana - cost);
-	EXPECT_EQ(projection.getWisdomCombatState(BattleSide::ATTACKER).priorCasts(SpellID::BLESS), 1u);
-	EXPECT_FALSE(projection.projectAcceptedHeroSpell(BattleSide::ATTACKER, SpellID::BLESS,
-		attacker->unitId(), *prepared));
-	EXPECT_EQ(projection.getHeroActionAllowances(BattleSide::ATTACKER), afterCommit);
-	EXPECT_EQ(projection.getProjectedManaAvailable(BattleSide::ATTACKER), *mana - cost);
-}
 
-TEST_F(NewHorizonsWarcastingTest, StalePreparedActionCannotClearEffectsBeforeCommitRejection)
-{
-	prepareWarcasting(1, true);
-	const auto side = BattleSide::ATTACKER;
-	const auto round = battle()->battleGetRound();
-	battle()->getSide(side).heroActionAllowances.grantAllowance(
-		HeroActionAllowanceState::AllowanceKind::ORDER,
-		HeroActionAllowanceState::GrantSource::PERK, round);
-	auto marker = ordinaryLuckMarker(side);
-	battle()->addOrUpdateUnitBonus(attacker, *marker, true);
 
-	WarcastingEnvironment environment(gameState());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	HypotheticBattle projection(&environment, callback);
-	const auto staleSpell = projection.prepareHeroSpellAllowance(side, SpellID::BLESS);
-	ASSERT_TRUE(staleSpell);
-
-	// The accepted ordinary Order consumes the competing Hero Action and makes
-	// the prepared spell token stale while preserving unrelated effects.
-	ASSERT_TRUE(projection.projectHeroOrderAllowance(side));
-	auto projectedAttacker = projection.battleGetUnitByID(attacker->unitId());
-	ASSERT_NE(projectedAttacker, nullptr);
-	EXPECT_TRUE(projectedAttacker->hasBonusOfType(BonusType::LUCK));
-
-	EXPECT_FALSE(projection.beginProjectedHeroAction(side, *staleSpell));
-	EXPECT_FALSE(projection.projectAcceptedHeroSpell(side, SpellID::BLESS,
-		attacker->unitId(), *staleSpell));
-	EXPECT_TRUE(projectedAttacker->hasBonusOfType(BonusType::LUCK));
-}
-
-TEST_F(NewHorizonsWarcastingTest, BegunOrderTokenCannotAuthorizeSameEpochSpellCommit)
-{
-	prepareWarcasting(1, true);
-	const auto side = BattleSide::ATTACKER;
-	const auto round = battle()->battleGetRound();
-	battle()->getSide(side).heroActionAllowances.grantAllowance(
-		HeroActionAllowanceState::AllowanceKind::ORDER,
-		HeroActionAllowanceState::GrantSource::PERK, round);
-	auto marker = ordinaryLuckMarker(side);
-	battle()->addOrUpdateUnitBonus(attacker, *marker, true);
-
-	WarcastingEnvironment environment(gameState());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	HypotheticBattle projection(&environment, callback);
-	const auto spell = projection.prepareHeroSpellAllowance(side, SpellID::BLESS);
-	const auto order = projection.prepareHeroOrderAllowance(side);
-	ASSERT_TRUE(spell);
-	ASSERT_TRUE(order);
-	EXPECT_EQ(spell->action.receipt.allowance, HeroActionAllowanceState::AllowanceKind::HERO);
-	// Injected ORDER/PERK grants are not eligible current Order producers.
-	EXPECT_EQ(order->action.receipt.allowance, HeroActionAllowanceState::AllowanceKind::HERO);
-	EXPECT_EQ(order->action.receipt.source, HeroActionAllowanceState::GrantSource::ROUND);
-	EXPECT_EQ(projection.battleHeroActionAllowanceCounts(side).orderActions, 1u);
-
-	ASSERT_TRUE(projection.beginProjectedHeroAction(side, *order));
-	EXPECT_FALSE(projection.projectAcceptedHeroSpell(side, SpellID::BLESS,
-		attacker->unitId(), *spell));
-	auto projectedAttacker = projection.battleGetUnitByID(attacker->unitId());
-	ASSERT_NE(projectedAttacker, nullptr);
-	EXPECT_TRUE(projectedAttacker->hasBonusOfType(BonusType::LUCK));
-
-	ASSERT_TRUE(projection.projectAcceptedHeroOrder(side, *order));
-	EXPECT_TRUE(projectedAttacker->hasBonusOfType(BonusType::LUCK));
-	EXPECT_EQ(projection.battleHeroActionAllowanceCounts(side).heroActions, 0u);
-	EXPECT_EQ(projection.battleHeroActionAllowanceCounts(side).orderActions, 1u);
-}
 
 
 

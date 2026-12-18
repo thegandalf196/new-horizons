@@ -14,11 +14,6 @@
 #include "../../../lib/spells/IncomingMagicalDamage.h"
 #include "../../../lib/spells/MagicHitForCast.h"
 #include "../../../server/battles/BattleCreatureBurn.h"
-#if ENABLE_BATTLE_AI
-#include "../../../AI/BattleAI/HypotheticBattle.h"
-#include "../../../AI/BattleAI/StackWithBonuses.h"
-#include <vcmi/Environment.h>
-#endif
 #include <limits>
 namespace
 {
@@ -53,17 +48,6 @@ protected:
 	}
 	bool hasBurn(const battle::Unit & unit) { return unit.hasBonus(CSelector(burn::isBurn)); }
 };
-#if ENABLE_BATTLE_AI
-class BurnEnvironment final : public Environment
-{
-	std::shared_ptr<CGameState> state;
-public:
-	explicit BurnEnvironment(std::shared_ptr<CGameState> value) : state(std::move(value)) {}
-	const Services * services() const override { return LIBRARY; }
-	const BattleCb * battle(const BattleID & id) const override { return state->getBattle(id); }
-	const GameCb * game() const override { return state.get(); }
-};
-#endif
 }
 TEST(NewHorizonsCreatureBurnBudgetTest, BodyLossIsRoundedBoundedAndZeroNeverBecomesDamage)
 {
@@ -267,58 +251,6 @@ TEST_F(NewHorizonsCreatureBurnTest, SnapshotClassifierAcceptsOnlyExactReservedBu
 		EXPECT_THROW(recipientBonusOverlay::isSnapshotHeroSpecialEffect(&claimed), std::runtime_error);
 	}
 }
-#if ENABLE_BATTLE_AI
-TEST_F(NewHorizonsCreatureBurnTest, MaterializedChildKeepsBurnWhenParentConsumesBeforeFirstChildQuery)
-{
-	setup(); add(pending()); BurnEnvironment env(gameState());
-	auto parent = std::make_shared<HypotheticBattle>(&env, std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0)));
-	auto parentTarget = parent->getForUpdate(victim->unitId());
-	ASSERT_TRUE(hasBurn(*parentTarget));
-	auto child = std::make_shared<HypotheticBattle>(&env, parent);
-	auto sibling = std::make_shared<HypotheticBattle>(&env, parent);
-	// Materialize the units while the parent owns the burn, then delay all
-	// child/sibling bonus and tick queries until after parent consumption.
-	auto childTarget = child->getForUpdate(victim->unitId());
-	auto siblingTarget = sibling->getForUpdate(victim->unitId());
-	const auto liveHealth = victim->getAvailableHealth();
-	const auto parentTick = burn::activationTick(*parent, *parentTarget, BattleUnitTurnReason::TURN_QUEUE);
-	ASSERT_EQ(parentTick.damage, 20);
-	parentTarget->removeUnitBonus(parentTick.remove);
-	ASSERT_FALSE(hasBurn(*parentTarget));
-	const auto childTick = burn::activationTick(*child, *childTarget, BattleUnitTurnReason::TURN_QUEUE);
-	const auto siblingTick = burn::activationTick(*sibling, *siblingTarget, BattleUnitTurnReason::TURN_QUEUE);
-	ASSERT_EQ(childTick.remove.size(), 1u); ASSERT_EQ(siblingTick.remove.size(), 1u);
-	EXPECT_EQ(childTick.damage, 20); EXPECT_EQ(siblingTick.damage, 20);
-	EXPECT_EQ(childTick.source, actor->unitId()); EXPECT_EQ(siblingTick.source, actor->unitId());
-	childTarget->removeUnitBonus(childTick.remove);
-	EXPECT_FALSE(hasBurn(*childTarget)); EXPECT_FALSE(hasBurn(*parentTarget));
-	EXPECT_TRUE(hasBurn(*siblingTarget)); EXPECT_TRUE(hasBurn(*victim));
-	EXPECT_EQ(victim->getAvailableHealth(), liveHealth);
-	EXPECT_EQ(childTarget->getAvailableHealth(), liveHealth);
-	EXPECT_EQ(siblingTarget->getAvailableHealth(), liveHealth);
-}
-TEST_F(NewHorizonsCreatureBurnTest, MaterializedBranchesKeepIndependentBurnAfterLiveSourceRemovesIt)
-{
-	setup(); add(pending()); BurnEnvironment env(gameState());
-	auto parent = std::make_shared<HypotheticBattle>(&env, std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0)));
-	auto parentTarget = parent->getForUpdate(victim->unitId());
-	auto child = std::make_shared<HypotheticBattle>(&env, parent);
-	auto sibling = std::make_shared<HypotheticBattle>(&env, parent);
-	auto childTarget = child->getForUpdate(victim->unitId());
-	auto siblingTarget = sibling->getForUpdate(victim->unitId());
-	// A materialized native-backed unit also freezes recognized statuses.
-	victim->removeBonuses(CSelector(burn::isBurn));
-	ASSERT_FALSE(hasBurn(*victim));
-	const auto childTick = burn::activationTick(*child, *childTarget, BattleUnitTurnReason::TURN_QUEUE);
-	ASSERT_EQ(childTick.remove.size(), 1u); EXPECT_EQ(childTick.damage, 20);
-	EXPECT_TRUE(hasBurn(*parentTarget)); EXPECT_TRUE(hasBurn(*siblingTarget));
-	parentTarget->removeUnitBonus(CSelector(burn::isBurn));
-	EXPECT_FALSE(hasBurn(*parentTarget)); EXPECT_TRUE(hasBurn(*childTarget));
-	EXPECT_TRUE(hasBurn(*siblingTarget)); EXPECT_FALSE(hasBurn(*victim));
-	childTarget->removeUnitBonus(childTick.remove);
-	EXPECT_FALSE(hasBurn(*childTarget)); EXPECT_TRUE(hasBurn(*siblingTarget));
-}
-#endif
 
 namespace
 {

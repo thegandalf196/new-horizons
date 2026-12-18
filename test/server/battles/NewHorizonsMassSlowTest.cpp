@@ -6,7 +6,6 @@
 #include "StdInc.h"
 #include "HeroCommandFixture.h"
 
-#include "../../../AI/BattleAI/StackWithBonuses.h"
 #include "../../../lib/GameConstants.h"
 #include "../../../lib/CStack.h"
 #include "../../../lib/bonuses/Bonus.h"
@@ -32,7 +31,6 @@
 #include <set>
 #include <string>
 #include <utility>
-#include "../../../AI/BattleAI/HypotheticBattle.h"
 
 namespace
 {
@@ -392,104 +390,6 @@ TEST_F(NewHorizonsMassSlowTest, ExpertOrdinarySlowRemainsFullStrengthAndSingleTa
 	EXPECT_FALSE(battle()->getSide(BattleSide::ATTACKER).temporalFieldUsed);
 }
 
-TEST_F(NewHorizonsMassSlowTest, MassSlowScalesTheFinalCappedSpecializedSlowAndMatchesDetachedFamilyRefresh)
-{
-	prepareHero(true, MasteryLevel::EXPERT, 300, MasteryLevel::EXPERT);
-	prepareBattle();
-	addSlowSpecialty(-10);
-
-	const auto variant = massSlowSpell();
-	const auto * definition = variant.toSpell();
-	ASSERT_NE(definition, nullptr);
-	const auto & rules = battle()->getBattle()->getMagicRules();
-	EXPECT_EQ(newHorizonsMagic::spellVariantBase(rules, variant), SpellID(SpellID::SLOW));
-	EXPECT_EQ(newHorizonsMagic::spellVariantPowerPercent(rules, variant), 60);
-	EXPECT_FALSE(newHorizonsMagic::spellAvailableForOrdinaryAcquisition(rules, variant));
-	EXPECT_FALSE(attackerSideHero->canLearnSpell(definition, true));
-
-	for(const int mastery : {MasteryLevel::NONE, MasteryLevel::BASIC,
-		MasteryLevel::ADVANCED, MasteryLevel::EXPERT})
-	{
-		EXPECT_EQ(newHorizonsMagic::spellCost(rules, variant, mastery),
-			3 * newHorizonsMagic::spellCost(rules, SpellID(SpellID::SLOW), mastery))
-			<< "Mass Slow's listed Mana cost is triple Slow before Wisdom at rank " << mastery;
-	}
-	const int listedCost = newHorizonsMagic::spellCost(rules, variant, MasteryLevel::EXPERT);
-	EXPECT_EQ(listedCost, 33);
-	const int expectedManaCost = newHorizonsMagic::wisdomAdjustedCost(
-		listedCost, 1, MasteryLevel::EXPERT);
-	EXPECT_EQ(battle()->battleGetSpellCost(definition, attackerSideHero), expectedManaCost)
-		<< "Wisdom discounts the already-tripled listed cost";
-
-	spells::BattleCast variantCast(battle(), attackerSideHero, spells::Mode::HERO, definition);
-	const auto variantMechanics = definition->battleMechanics(&variantCast);
-	EXPECT_TRUE(variantMechanics->isMassive());
-	EXPECT_EQ(variantMechanics->getEffectLevel(), MasteryLevel::EXPERT);
-	EXPECT_EQ(variantMechanics->getEffectDuration(), 3)
-		<< "Mass Slow retains Slow's two-round base plus Temporalist's one additional round";
-	EXPECT_EQ(affectedIds(*variantMechanics, massAim()),
-		(std::set<uint32_t>{firstEnemy->unitId(), secondEnemy->unitId()}));
-
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	MassSlowPredictionEnvironment environment(gameState());
-	HypotheticBattle projected(&environment, callback);
-	Bonus priorSlow(BonusDuration::N_TURNS, BonusType::STACKS_INITIATIVE,
-		BonusSource::SPELL_EFFECT, -10, BonusSourceID(SpellID(SpellID::SLOW)));
-	priorSlow.turnsRemain = 1;
-	firstEnemy->addNewBonus(std::make_shared<Bonus>(priorSlow));
-	projected.addUnitBonus(firstEnemy->unitId(), {priorSlow});
-	priorSlow.type = BonusType::STACKS_SPEED;
-	priorSlow.valType = BonusValueType::PERCENT_TO_ALL;
-	firstEnemy->addNewBonus(std::make_shared<Bonus>(priorSlow));
-	projected.addUnitBonus(firstEnemy->unitId(), {priorSlow});
-	const int realManaBefore = attackerSideHero->getManaAvailable();
-	spells::BattleCast projectedCast(&projected, attackerSideHero, spells::Mode::HERO, definition);
-	const auto projectedMechanics = definition->battleMechanics(&projectedCast);
-	ASSERT_TRUE(projectedMechanics->isMassive());
-	projectedMechanics->castEval(projected.getServerCallback(), massAim());
-
-	const auto * projectedFirst = projected.battleGetUnitByID(firstEnemy->unitId());
-	const auto * projectedSecond = projected.battleGetUnitByID(secondEnemy->unitId());
-	const auto * projectedFriendly = projected.battleGetUnitByID(friendly->unitId());
-	const auto * projectedBaseImmune = projected.battleGetUnitByID(baseImmuneEnemy->unitId());
-	const auto * projectedVariantImmune = projected.battleGetUnitByID(variantImmuneEnemy->unitId());
-	const auto * projectedResistant = projected.battleGetUnitByID(resistantEnemy->unitId());
-	ASSERT_NE(slowEffect(projectedFirst), nullptr);
-	ASSERT_NE(slowEffect(projectedSecond), nullptr);
-	ASSERT_EQ(slowEffectCount(projectedFirst), 1u)
-		<< "Detached AI refreshes an already-materialized Slow family effect";
-	EXPECT_EQ(slowEffect(projectedFirst)->val, -36)
-		<< "Ordinary Slow is capped at -50, specialty makes -60, then the variant applies 60%";
-	EXPECT_EQ(slowEffect(projectedSecond)->val, -36);
-	EXPECT_EQ(slowSpeedCount(projectedSecond, -36), 1u);
-	EXPECT_EQ(slowEffect(projectedFirst)->turnsRemain, 3);
-	EXPECT_EQ(slowEffect(projectedSecond)->turnsRemain, 3);
-	EXPECT_EQ(slowEffect(projectedFriendly), nullptr);
-	EXPECT_EQ(slowEffect(projectedBaseImmune), nullptr);
-	EXPECT_EQ(slowEffect(projectedVariantImmune), nullptr);
-	EXPECT_EQ(slowEffect(projectedResistant), nullptr);
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), realManaBefore)
-		<< "Detached prediction does not spend the authoritative hero's Mana";
-
-	ASSERT_TRUE(castSpell(variant));
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), realManaBefore - expectedManaCost);
-	for(const CStack * unit : {firstEnemy, secondEnemy})
-	{
-		ASSERT_NE(slowEffect(unit), nullptr);
-		EXPECT_EQ(slowEffect(unit)->val, -36);
-		EXPECT_EQ(slowSpeedCount(unit, -36), 1u);
-		EXPECT_EQ(slowEffect(unit)->turnsRemain, 3);
-	}
-	EXPECT_EQ(slowEffectCount(firstEnemy), 1u)
-		<< "Accepted cast refreshes the family-scoped Slow instead of duplicating it";
-	EXPECT_EQ(slowEffect(friendly), nullptr);
-	EXPECT_EQ(slowEffect(baseImmuneEnemy), nullptr);
-	EXPECT_EQ(slowEffect(variantImmuneEnemy), nullptr);
-	EXPECT_EQ(slowEffect(resistantEnemy), nullptr)
-		<< "Ordinary magic resistance excludes the target";
-	EXPECT_FALSE(battle()->getSide(BattleSide::ATTACKER).temporalFieldUsed)
-		<< "The distinct spell does not consume the legacy Temporal Field toggle budget";
-}
 
 TEST_F(NewHorizonsMassSlowTest, DistinctMassSlowCanBeCastAgainNextRoundWithoutUsingTheLegacyBudget)
 {
@@ -515,64 +415,6 @@ TEST_F(NewHorizonsMassSlowTest, DistinctMassSlowCanBeCastAgainNextRoundWithoutUs
 	EXPECT_FALSE(battle()->getSide(BattleSide::ATTACKER).temporalFieldUsed);
 }
 
-TEST_F(NewHorizonsMassSlowTest, OrdinarySlowRefreshAfterMassRestoresFullSpecializedMagnitudeInDetachedAndLiveState)
-{
-	prepareHero(true, MasteryLevel::EXPERT, 300);
-	prepareBattle();
-	addSlowSpecialty(-10);
-	const auto variant = massSlowSpell();
-	const auto * baseDefinition = SpellID(SpellID::SLOW).toSpell();
-	ASSERT_NE(baseDefinition, nullptr);
-
-	const int manaBeforeMass = attackerSideHero->getManaAvailable();
-	ASSERT_TRUE(castSpell(variant));
-	ASSERT_NE(slowEffect(firstEnemy), nullptr);
-	EXPECT_EQ(slowEffect(firstEnemy)->val, -36);
-	EXPECT_EQ(slowEffectCount(firstEnemy), 1u);
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBeforeMass - 33);
-
-	ASSERT_NO_FATAL_FAILURE(advanceRoundForAttackerAction());
-
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	MassSlowPredictionEnvironment environment(gameState());
-	HypotheticBattle projected(&environment, callback);
-	const auto * projectedFirst = projected.battleGetUnitByID(firstEnemy->unitId());
-	const auto * projectedSecond = projected.battleGetUnitByID(secondEnemy->unitId());
-	ASSERT_NE(slowEffect(projectedFirst), nullptr);
-	ASSERT_NE(slowEffect(projectedSecond), nullptr);
-	EXPECT_EQ(slowEffect(projectedFirst)->val, -36)
-		<< "The detached battle starts from the already-materialized Mass Slow value";
-	spells::BattleCast projectedCast(&projected, attackerSideHero, spells::Mode::HERO, baseDefinition);
-	const auto projectedMechanics = baseDefinition->battleMechanics(&projectedCast);
-	EXPECT_FALSE(projectedMechanics->isMassive());
-	spells::Target projectedAim{spells::Destination(projectedFirst)};
-	projectedMechanics->castEval(projected.getServerCallback(), projectedAim);
-
-	const auto * projectedFirstAfterCast = projected.battleGetUnitByID(firstEnemy->unitId());
-	const auto * projectedSecondAfterCast = projected.battleGetUnitByID(secondEnemy->unitId());
-	ASSERT_NE(projectedFirstAfterCast, nullptr);
-	ASSERT_NE(projectedSecondAfterCast, nullptr);
-	ASSERT_EQ(slowEffectCount(projectedFirstAfterCast), 1u)
-		<< "Ordinary Slow refresh removes the old family member before adding its full-strength value";
-	EXPECT_EQ(slowEffect(projectedFirstAfterCast)->val, -60)
-		<< "Detached ordinary Slow restores the capped 50% plus the -10 specialty";
-	EXPECT_EQ(slowEffect(projectedFirstAfterCast)->turnsRemain, 3);
-	EXPECT_EQ(slowSpeedCount(projectedFirstAfterCast, -60), 1u);
-	EXPECT_EQ(slowEffect(projectedSecondAfterCast)->val, -36)
-		<< "The single-target refresh leaves Mass Slow on the other enemy unchanged";
-
-	const int manaBeforeOrdinary = attackerSideHero->getManaAvailable();
-	ASSERT_TRUE(castSpell(SpellID::SLOW, firstEnemy));
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBeforeOrdinary - 11);
-	ASSERT_EQ(slowEffectCount(firstEnemy), 1u);
-	EXPECT_EQ(slowEffect(firstEnemy)->val, -60);
-	EXPECT_EQ(slowSpeedCount(firstEnemy, -60), 1u);
-	EXPECT_EQ(slowEffect(firstEnemy)->turnsRemain, 3);
-	ASSERT_NE(slowEffect(secondEnemy), nullptr);
-	EXPECT_EQ(slowEffect(secondEnemy)->val, -36)
-		<< "The accepted ordinary Slow updates only its selected enemy";
-	EXPECT_FALSE(battle()->getSide(BattleSide::ATTACKER).temporalFieldUsed);
-}
 
 TEST_F(NewHorizonsMassSlowTest, LegacyToggleIsRejectedAtomicallyWhenTheSavedProfileHasDistinctMassSlow)
 {

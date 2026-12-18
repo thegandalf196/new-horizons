@@ -11,7 +11,6 @@
 #include "../../PerkTestSetup.h"
 #include "BattleTestFixture.h"
 
-#include "../../../AI/BattleAI/StackWithBonuses.h"
 #include "../../../lib/GameConstants.h"
 #include "../../../lib/GameSettings.h"
 #include "../../../lib/battle/BattleAction.h"
@@ -30,7 +29,6 @@
 #include <string>
 #include <string_view>
 #include <utility>
-#include "../../../AI/BattleAI/HypotheticBattle.h"
 
 namespace
 {
@@ -384,56 +382,3 @@ TEST_F(NewHorizonsFearlessTest, SuppressedFearLeavesRallyAvailableWithoutCreatin
 	EXPECT_EQ(activationCount(negativeMorale->unitId(), BattleUnitTurnReason::AUTOMATIC_ACTION), 0u);
 }
 
-TEST_F(NewHorizonsFearlessTest, CurrentControllerAndDetachedControlBranchDetermineFearImmunity)
-{
-	startGame();
-	selectFearless(defenderSideHero);
-	ASSERT_TRUE(defenderSideHero->hasActivePerk(disciplineSkillId, fearlessPerkId));
-	EXPECT_FALSE(attackerSideHero->hasActivePerk(disciplineSkillId, fearlessPerkId));
-	startBattle();
-	removeDeployedUnits();
-
-	auto * target = addStack(BattleSide::ATTACKER, creatureByName("core:archangel"), BattleHex(5, 5), 10);
-	auto * enemy = addStack(BattleSide::DEFENDER, creatureByName("core:zombie"), BattleHex(15, 5), 10);
-	ASSERT_NE(target, nullptr);
-	ASSERT_NE(enemy, nullptr);
-	addFearful(target, BonusSource::CREATURE_ABILITY, 100, creatureFearSource());
-	EXPECT_EQ(battle()->battleGetFearChance(target), 100)
-		<< "The original controller has no Fearless perk";
-
-	const Bonus hypnosis(BonusDuration::PERMANENT, BonusType::HYPNOTIZED,
-		BonusSource::OTHER, 1, BonusSourceID());
-	target->addNewBonus(std::make_shared<Bonus>(hypnosis));
-	ASSERT_EQ(battle()->battleGetOwnerHero(target), defenderSideHero);
-	EXPECT_EQ(battle()->battleGetFearChance(target), 0)
-		<< "A hypnotized stack uses its current controller's active perk";
-
-	FearlessTestEnvironment environment(gameState());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(1));
-	auto parent = std::make_shared<HypotheticBattle>(&environment, callback);
-	const auto parentTarget = parent->getForUpdate(target->unitId());
-	ASSERT_EQ(parent->battleGetOwnerHero(parentTarget.get()), defenderSideHero)
-		<< "The projection's player context can see the hypnotized stack's current controller";
-	ASSERT_EQ(parent->battleGetFearChance(parentTarget.get()), 0);
-	auto branch = std::make_shared<HypotheticBattle>(&environment, parent);
-	auto sibling = std::make_shared<HypotheticBattle>(&environment, parent);
-	const auto branchTarget = branch->getForUpdate(target->unitId());
-	const auto siblingTarget = sibling->getForUpdate(target->unitId());
-	EXPECT_EQ(branch->battleGetFearChance(branchTarget.get()), 0);
-	EXPECT_EQ(sibling->battleGetFearChance(siblingTarget.get()), 0);
-
-	branch->removeUnitBonus(target->unitId(), {hypnosis});
-	const auto changedBranchTarget = branch->getForUpdate(target->unitId());
-	EXPECT_EQ(branch->battleGetOwner(changedBranchTarget.get()), PlayerColor(0));
-	// Rule resolution follows control. The player-facing queries still hide the opposing hero.
-	EXPECT_EQ(branch->battleGetOwnerHero(changedBranchTarget.get()), attackerSideHero);
-	EXPECT_EQ(branch->battleGetVisibleHeroPolicy(BattleSide::ATTACKER).kind(), VisibleHeroPolicy::Knowledge::HIDDEN_UNKNOWN);
-	EXPECT_EQ(branch->battleGetFightingHero(BattleSide::ATTACKER), nullptr)
-		<< "The opposing hero remains hidden under the projection's player context";
-	EXPECT_EQ(branch->battleGetFearChance(changedBranchTarget.get()), 100)
-		<< "Changing control inside one detached candidate branch removes its Fearless protection";
-	EXPECT_EQ(parent->battleGetFearChance(parentTarget.get()), 0);
-	EXPECT_EQ(sibling->battleGetFearChance(siblingTarget.get()), 0);
-	EXPECT_EQ(battle()->battleGetFearChance(target), 0)
-		<< "The candidate control change does not mutate its sibling or the live battle";
-}

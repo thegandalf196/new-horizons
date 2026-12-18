@@ -20,11 +20,6 @@
 #include "../../../lib/spells/NewHorizonsDirectDamage.h"
 #include "../../../lib/spells/NewHorizonsSorcery.h"
 #include "../../../lib/StartInfo.h"
-#ifdef ENABLE_BATTLE_AI
-#include "../../../AI/BattleAI/StackWithBonuses.h"
-#include "../../../lib/battle/CPlayerBattleCallback.h"
-#include "../../../AI/BattleAI/HypotheticBattle.h"
-#endif
 
 namespace
 {
@@ -52,17 +47,6 @@ constexpr std::array<Successor, 6> successors{{
 
 SpellID spell(const char * key) { return SpellID(SpellID::decode(key)); }
 
-#ifdef ENABLE_BATTLE_AI
-class SuccessorEnvironment final : public Environment
-{
-	std::shared_ptr<CGameState> state;
-public:
-	explicit SuccessorEnvironment(std::shared_ptr<CGameState> value) : state(std::move(value)) {}
-	const Services * services() const override { return LIBRARY; }
-	const BattleCb * battle(const BattleID & id) const override { return state->getBattle(id); }
-	const GameCb * game() const override { return state.get(); }
-};
-#endif
 
 class NewHorizonsRemainingSpellSpecialtyTest : public HeroCommandFixture
 {
@@ -481,28 +465,6 @@ TEST_P(ApprovedSpellSuccessors, LegacySnapshotDoesNotConvertBookOrPrototype)
 	EXPECT_FALSE(attackerSideHero->spellbookContainsSpell(targetSpell()));
 	EXPECT_EQ(percent(*attackerSideHero), 0);
 }
-#ifdef ENABLE_BATTLE_AI
-TEST_P(ApprovedSpellSuccessors, DetachedActualEffectMatchesPaidWithoutLiveMutation)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare(GetParam()));
-	ASSERT_NO_FATAL_FAILURE(combat());
-	SuccessorEnvironment environment(gameState());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor::SPECTATOR);
-	HypotheticBattle projected(&environment, callback);
-	const auto hp = recipient()->getAvailableHealth();
-	const auto mana = attackerSideHero->getManaAvailable();
-	spells::BattleCast cast(&projected, attackerSideHero, spells::Mode::HERO, targetSpell().toSpell());
-	const auto mechanics = targetSpell().toSpell()->battleMechanics(&cast);
-	spells::Target aim{spells::Destination(projected.battleGetUnitByID(recipient()->unitId()))};
-	ASSERT_TRUE(mechanics->canBeCastAt(aim));
-	mechanics->castEval(projected.getServerCallback(), aim);
-	checkEffects(projected, 100, hp, mechanics->getEffectDuration());
-	EXPECT_EQ(recipient()->getAvailableHealth(), hp);
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana);
-	ASSERT_TRUE(paid());
-	checkEffects(*battle(), 100, hp, mechanics->getEffectDuration());
-}
-#endif
 INSTANTIATE_TEST_SUITE_P(Six, ApprovedSpellSuccessors, testing::Range(0, 6));
 
 TEST_F(NewHorizonsRemainingSpellSpecialtyTest, CurrentWorldAndReinitializationRetainLocalCapture)

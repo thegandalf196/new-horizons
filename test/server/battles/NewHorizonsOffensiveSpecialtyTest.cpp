@@ -21,11 +21,6 @@
 #include "../../../lib/spells/ISpellMechanics.h"
 #include "../../../lib/spells/NewHorizonsMagic.h"
 #include "../../../lib/StartInfo.h"
-#ifdef ENABLE_BATTLE_AI
-#include "../../../AI/BattleAI/StackWithBonuses.h"
-#include "../../../lib/battle/CPlayerBattleCallback.h"
-#include "../../../AI/BattleAI/HypotheticBattle.h"
-#endif
 
 namespace
 {
@@ -39,17 +34,6 @@ SpellID offensiveSpell()
 	return SpellID(SpellID::decode("new-horizons:crusade"));
 }
 
-#ifdef ENABLE_BATTLE_AI
-class OffensivePredictionEnvironment final : public Environment
-{
-	std::shared_ptr<CGameState> state;
-public:
-	explicit OffensivePredictionEnvironment(std::shared_ptr<CGameState> value) : state(std::move(value)) {}
-	const Services * services() const override { return LIBRARY; }
-	const BattleCb * battle(const BattleID & id) const override { return state->getBattle(id); }
-	const GameCb * game() const override { return state.get(); }
-};
-#endif
 
 class NewHorizonsOffensiveSpecialtyTest : public HeroCommandFixture
 {
@@ -353,32 +337,4 @@ TEST_F(NewHorizonsOffensiveSpecialtyTest, EnabledFlagRequiresBothIdentities)
 	EXPECT_THROW(newHorizonsHeroes::nonDamageSpellSpecialtyRules(rules), std::runtime_error);
 }
 
-#ifdef ENABLE_BATTLE_AI
-TEST_F(NewHorizonsOffensiveSpecialtyTest, LoynisDetachedFloorsCapsAndPaidMatchWithoutLiveMutation)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare());
-	ASSERT_NO_FATAL_FAILURE(combat());
-	OffensivePredictionEnvironment environment(gameState());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor::SPECTATOR);
-	for(const auto power : {0, 63, 84, 100, 2000})
-	{
-		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, power, ChangeValueMode::ABSOLUTE);
-		HypotheticBattle projected(&environment, callback);
-		const auto mana = attackerSideHero->getManaAvailable();
-		spells::BattleCast cast(&projected, attackerSideHero, spells::Mode::HERO, offensiveSpell().toSpell());
-		const auto mechanics = offensiveSpell().toSpell()->battleMechanics(&cast);
-		spells::Target aim{spells::Destination(BattleHex::INVALID)};
-		ASSERT_TRUE(mechanics->canBeCastAt(aim));
-		mechanics->castEval(projected.getServerCallback(), aim);
-		expectValues(projected.battleGetUnitByID(target->unitId()), power);
-		EXPECT_TRUE(target->getAllBonuses(Selector::source(BonusSource::SPELL_EFFECT,
-			BonusSourceID(offensiveSpell())))->empty());
-		EXPECT_EQ(attackerSideHero->getManaAvailable(), mana);
-	}
-	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 100, ChangeValueMode::ABSOLUTE);
-	ASSERT_TRUE(paidCast());
-	expectValues(target, 100);
-}
-
-#endif
 }

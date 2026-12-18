@@ -1,7 +1,6 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "MagicShotStrikeFixture.h"
-#include "MagicShotStrikeProjection.h"
 
 namespace
 {
@@ -23,30 +22,10 @@ protected:
 
 	void checkForecast(bool ranged, int64_t expected)
 	{
-		const auto health = target->getAvailableHealth();
-		MagicShotStrikeEnvironment environment(gameState());
-		auto model = environment.projection(battle());
-		DamageCache cache;
-		cache.buildDamageCache(model, BattleSide::ATTACKER);
-		const auto * actor = model->battleGetUnitByID(source->unitId());
-		const auto * victim = model->battleGetUnitByID(target->unitId());
-		const BattleAttackInfo input(actor, victim, 0, ranged);
+		const BattleAttackInfo input(source, target, 0, ranged);
 		EXPECT_EQ(input.magicShot, ranged);
 		EXPECT_EQ(input.physicalDamage, !ranged);
-		EXPECT_EQ(model->calculateDmgRange(input).damage.max, expected);
-		const BattleHex from = ranged ? BattleHex(BattleHex::INVALID) : actor->getPosition();
-		const auto preview = AttackPossibility::evaluate(input, from, cache, model);
-		ASSERT_TRUE(preview.attackerState);
-		EXPECT_EQ(preview.attackerState->battlecraftWaitBonusUsed, !ranged);
-		EXPECT_EQ(preview.attackerState->battlecraftWaitBonusAvailable(), ranged);
-		const auto hit = std::ranges::find_if(preview.affectedUnits, [this](const auto & unit)
-		{
-			return unit->unitId() == target->unitId();
-		});
-		ASSERT_NE(hit, preview.affectedUnits.end());
-		EXPECT_EQ(health - (*hit)->getAvailableHealth(), expected);
-		EXPECT_EQ(target->getAvailableHealth(), health);
-		EXPECT_TRUE(source->battlecraftWaitBonusAvailable());
+		EXPECT_EQ(battle()->calculateDmgRange(input).damage.max, expected);
 	}
 };
 

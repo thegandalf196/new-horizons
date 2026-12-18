@@ -12,7 +12,6 @@
 #include "BattleTestFixture.h"
 #include "../../SpellPointTestUtils.h"
 
-#include "../../../AI/BattleAI/StackWithBonuses.h"
 #include "../../../lib/CRandomGenerator.h"
 #include "../../../lib/GameConstants.h"
 #include "../../../lib/GameSettings.h"
@@ -33,7 +32,6 @@
 #include <optional>
 #include <string>
 #include <string_view>
-#include "../../../AI/BattleAI/HypotheticBattle.h"
 
 namespace
 {
@@ -217,30 +215,6 @@ TEST_F(NewHorizonsTwistRuntimeTest, DruidicLuckKeepsOrdinaryNegativeLuckForecast
 	EXPECT_EQ(battle()->battleExpectedLuckDamage(ordinary), forecast(chance));
 }
 
-TEST_F(NewHorizonsTwistRuntimeTest, HypotheticalDruidicBranchesKeepOneDrawAndNoRetiredAllowance)
-{
-	startTwistBattle();
-	TwistRuntimeEnvironment environment(gameState());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	auto root = std::make_shared<HypotheticBattle>(&environment, callback);
-	auto branch = std::make_shared<HypotheticBattle>(&environment, root);
-	auto sibling = std::make_shared<HypotheticBattle>(&environment, root);
-	int draws = 0;
-
-	const bool finalResult = branch->getServerCallback()->resolveAdverseCombatRoll(BattleID(0),
-		BattleSide::ATTACKER, true, true, [&draws]
-		{
-			++draws;
-			return draws == 1;
-		});
-
-	EXPECT_TRUE(finalResult);
-	EXPECT_EQ(draws, 1);
-	EXPECT_FALSE(branch->getAdverseCombatRerollState(BattleSide::ATTACKER).used);
-	EXPECT_FALSE(root->getAdverseCombatRerollState(BattleSide::ATTACKER).available());
-	EXPECT_FALSE(sibling->getAdverseCombatRerollState(BattleSide::ATTACKER).available());
-	EXPECT_FALSE(battle()->getAdverseCombatRerollState(BattleSide::ATTACKER).available());
-}
 
 TEST_F(NewHorizonsTwistRuntimeTest, ActualNegativeLuckDoesNotCreateADruidicRerollAllowance)
 {

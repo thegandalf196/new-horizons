@@ -36,7 +36,6 @@
 #include "../../../lib/spells/Problem.h"
 #include "../../../server/CGameHandler.h"
 #include "../../../server/battles/BattleProcessor.h"
-#include "../../../AI/BattleAI/StackWithBonuses.h"
 
 #include <vcmi/Environment.h>
 
@@ -46,7 +45,6 @@
 #include <string>
 #include <string_view>
 #include <vector>
-#include "../../../AI/BattleAI/HypotheticBattle.h"
 
 namespace
 {
@@ -449,32 +447,6 @@ TEST_F(NewHorizonsForgetfulnessTest, DISABLED_SuppressionFilterPreservesSameBonu
 		<< "Spell-sourced bonuses are not suppressed just because their type is normally an innate trait";
 }
 
-TEST_F(NewHorizonsForgetfulnessTest, DetachedChildCanRestoreAnAbilityWithoutMutatingTheLiveSuppressedStack)
-{
-	prepare("core:hydra", false, false);
-	ASSERT_TRUE(afflicted->hasBonusOfType(BonusType::ATTACKS_ALL_ADJACENT));
-	ASSERT_TRUE(castForgetfulness());
-	ASSERT_EQ(newHorizonsCreatureAbilitySuppression::suppressionLevel(*afflicted), 1);
-	EXPECT_FALSE(afflicted->hasBonusOfType(BonusType::ATTACKS_ALL_ADJACENT));
-
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(1));
-	ForgetfulnessPredictionEnvironment environment(gameState());
-	auto projected = std::make_shared<HypotheticBattle>(&environment, callback);
-	const auto * projectedHydra = projected->battleGetUnitByID(afflicted->unitId());
-	ASSERT_NE(projectedHydra, nullptr);
-	EXPECT_EQ(newHorizonsCreatureAbilitySuppression::suppressionLevel(*projectedHydra), 1);
-	EXPECT_FALSE(projectedHydra->hasBonusOfType(BonusType::ATTACKS_ALL_ADJACENT));
-
-	HypotheticBattle child(&environment, projected);
-	const auto childHydra = child.getForUpdate(afflicted->unitId());
-	ASSERT_NE(childHydra, nullptr);
-	childHydra->removeUnitBonus(Selector::source(BonusSource::SPELL_EFFECT,
-		BonusSourceID(forgetfulnessSpell())));
-	EXPECT_EQ(newHorizonsCreatureAbilitySuppression::suppressionLevel(*childHydra), 0);
-	EXPECT_TRUE(childHydra->hasBonusOfType(BonusType::ATTACKS_ALL_ADJACENT));
-	EXPECT_FALSE(projectedHydra->hasBonusOfType(BonusType::ATTACKS_ALL_ADJACENT));
-	EXPECT_FALSE(afflicted->hasBonusOfType(BonusType::ATTACKS_ALL_ADJACENT));
-}
 
 // Beta 23: NO_MELEE_PENALTY is retired, and this test used it as its sample native passive; rewrite pending.
 TEST_F(NewHorizonsForgetfulnessTest, DISABLED_MindbreakerRequiresAnAdvancedOfferAndSuppressesPassiveOffense)

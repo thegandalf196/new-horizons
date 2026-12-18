@@ -5,13 +5,9 @@
 #include "StdInc.h"
 #include "../../PerkTestSetup.h"
 #include "HeroCommandFixture.h"
-#include "../../../AI/BattleAI/StackWithBonuses.h"
-#include "../../../AI/BattleAI/AttackPossibility.h"
-#include "../../../AI/BattleAI/BattleExchangeVariant.h"
 #include "../../../lib/battle/CPlayerBattleCallback.h"
 #include "../../../lib/callback/GameRandomizer.h"
 #include "../../../lib/serializer/CMemorySerializer.h"
-#include "../../../AI/BattleAI/HypotheticBattle.h"
 
 namespace
 {
@@ -208,39 +204,3 @@ TEST_F(NewHorizonsLuckSerendipityTest, NativeSavedSideAndBattlePreserveRoundHist
 	EXPECT_EQ(restored->getLuckSerendipityState(BattleSide::ATTACKER), expected);
 }
 
-TEST_F(NewHorizonsLuckSerendipityTest, DetachedCandidateAndReplayConsumeOnlyTheirOwnHistoryWithoutRng)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare());
-	advanceRound();
-	activate(source);
-	const auto liveHealth = target->getAvailableHealth();
-	CMemorySerializer rngBefore;
-	gameHandler->randomizer->serialize(rngBefore.oser);
-	const auto rngBytes = rngBefore.extractBuffer();
-	auto environment = std::make_shared<SerendipityEnvironment>(gameState());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	auto model = std::make_shared<HypotheticBattle>(environment.get(), callback);
-	HypotheticBattle sibling(environment.get(), model);
-	DamageCache cache;
-	const auto prediction = AttackPossibility::evaluate(BattleAttackInfo(source, target, 0, false),
-		source->getPosition(), cache, model);
-	ASSERT_NE(prediction.effectPreview, nullptr);
-	EXPECT_TRUE(prediction.effectPreview->getLuckSerendipityState(BattleSide::ATTACKER).firstAttackUsed);
-	EXPECT_FALSE(prediction.effectPreview->getLuckSerendipityState(BattleSide::ATTACKER).currentRoundPositiveLuck);
-	ASSERT_FALSE(prediction.fortuneStrikes.empty());
-	EXPECT_EQ(prediction.fortuneStrikes.front().luckSerendipitySide, BattleSide::ATTACKER);
-	EXPECT_TRUE(prediction.fortuneStrikes.front().luckSerendipityOrdinaryAttack);
-	EXPECT_TRUE(model->getLuckSerendipityState(BattleSide::ATTACKER).availableAt(2));
-	BattleExchangeVariant exchange;
-	exchange.trackAttack(prediction, model, cache);
-	EXPECT_TRUE(model->getLuckSerendipityState(BattleSide::ATTACKER).firstAttackUsed);
-	EXPECT_TRUE(sibling.getLuckSerendipityState(BattleSide::ATTACKER).availableAt(2));
-	EXPECT_TRUE(battle()->getLuckSerendipityState(BattleSide::ATTACKER).availableAt(2));
-	EXPECT_EQ(target->getAvailableHealth(), liveHealth);
-	CMemorySerializer rngAfter;
-	gameHandler->randomizer->serialize(rngAfter.oser);
-	EXPECT_EQ(rngAfter.extractBuffer(), rngBytes);
-	ASSERT_TRUE(strike(source));
-	EXPECT_EQ(target->getAvailableHealth(), model->battleGetUnitByID(target->unitId())->getAvailableHealth());
-	EXPECT_EQ(battle()->getLuckSerendipityState(BattleSide::ATTACKER), model->getLuckSerendipityState(BattleSide::ATTACKER));
-}

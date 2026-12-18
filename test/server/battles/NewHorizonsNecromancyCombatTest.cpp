@@ -9,8 +9,6 @@
 #include "../../hero/HistoricalHeroEpochFixture.h"
 #include "HistoricalNecromancy087Fixture.h"
 #include "HistoricalNecromancyFixture.h"
-#include "../../../AI/BattleAI/AttackPossibility.h"
-#include "../../../AI/BattleAI/HypotheticBattle.h"
 #include "../../../lib/battle/CPlayerBattleCallback.h"
 #include "../../../lib/battle/NewHorizonsFrozen.h"
 #include "../../../lib/battle/NewHorizonsMagicalAbilityDamage.h"
@@ -160,11 +158,6 @@ protected:
 		environment = std::make_shared<NecromancyEnvironment>(gameState());
 	}
 
-	std::shared_ptr<HypotheticBattle> forecast()
-	{
-		return std::make_shared<HypotheticBattle>(environment.get(), callback->getBattle(BattleID(0)));
-	}
-
 	// Calculator arithmetic witness; action legality is covered separately by the native melee test.
 	DamageEstimation physicalDamage(CStack * target, int cap = 80, int armorer = 0, int order = 0,
 		int intrinsic = -1, int output = 100, bool physical = true)
@@ -233,20 +226,12 @@ TEST_F(NewHorizonsNecromancyCombatTest, ImmobilityAndFrozenActionLegalityPreserv
 	ASSERT_TRUE(newHorizonsFrozen::isFrozen(*warrior));
 	EXPECT_FALSE(warrior->canMove());
 	EXPECT_EQ(warrior->getMovementRange(), warriorRange);
-	const auto frozenForecast = forecast();
-	const auto * frozenWarrior = frozenForecast->battleGetUnitByID(warrior->unitId());
-	ASSERT_NE(frozenWarrior, nullptr);
-	ASSERT_TRUE(newHorizonsFrozen::isFrozen(*frozenWarrior));
-	EXPECT_FALSE(frozenWarrior->canMove());
-	EXPECT_EQ(frozenWarrior->getMovementRange(), warriorRange);
 }
 
 TEST_F(NewHorizonsNecromancyCombatTest, AbsentCapturedPolicyRetainsAllHistoricalCombatOutputs)
 {
 	currentPolicy = false;
 	ASSERT_NO_FATAL_FAILURE(prepare());
-	auto unchanged = forecast();
-	EXPECT_FALSE(unchanged->stackStates.contains(skeleton->unitId()));
 	for(auto * target : {skeleton, warrior, ordinary})
 	{
 		EXPECT_EQ(target->intrinsicMagicalDamageReductionPercent(), 0);
@@ -286,17 +271,11 @@ TEST_F(NewHorizonsNecromancyCombatTest, BonewardIsIndependentFromSpellwardAndNev
 TEST_F(NewHorizonsNecromancyCombatTest, NativeSpellUsesSameMitigatedValueAsDetachedForecast)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare());
-	auto projected = forecast();
-	auto target = projected->getForUpdate(skeleton->unitId());
 	const auto * fireball = SpellID(SpellID::FIREBALL).toSpell();
 	spells::BattleCast live(battle(), attackerSideHero, spells::Mode::HERO, fireball);
 	const auto mechanics = fireball->battleMechanics(&live);
 	const auto expected = mechanics->adjustEffectValue(skeleton);
 	ASSERT_GT(expected, 0);
-	spells::BattleCast detached(projected.get(), attackerSideHero, spells::Mode::HERO, fireball);
-	const auto beforeProjected = target->getAvailableHealth();
-	detached.castEval(projected->getServerCallback(), {spells::Destination(target.get())});
-	EXPECT_EQ(beforeProjected - target->getAvailableHealth(), expected);
 	const auto beforeLive = skeleton->getAvailableHealth();
 	ASSERT_TRUE(castOn(attackerSideHero, SpellID::FIREBALL, skeleton));
 	EXPECT_EQ(beforeLive - skeleton->getAvailableHealth(), expected);
@@ -310,11 +289,6 @@ TEST_F(NewHorizonsNecromancyCombatTest, MagicalShotPredictionAndAppliedDamageAgr
 	ASSERT_FALSE(attack.physicalDamage);
 	const auto predicted = battle()->battleEstimateDamage(attack);
 	ASSERT_EQ(predicted.damage.min, predicted.damage.max);
-	auto projected = forecast();
-	const auto * projectedMage = projected->battleGetUnitByID(magicalShooter->unitId());
-	const auto * projectedTarget = projected->battleGetUnitByID(skeleton->unitId());
-	const auto preview = projected->battleEstimateDamage(BattleAttackInfo(projectedMage, projectedTarget, 0, true));
-	EXPECT_EQ(preview.damage.min, predicted.damage.min);
 	DamageEstimation raw;
 	// Normalize the calculator output before the real native magical-attack stage.
 	raw.damage = {100, 100};
@@ -337,66 +311,7 @@ TEST_F(NewHorizonsNecromancyCombatTest, MagicalShotPredictionAndAppliedDamageAgr
 }
 
 // Beta 23: shooter Melee/Ranged Attack values changed the expected damage; numbers follow the balance sheet later.
-TEST_F(NewHorizonsNecromancyCombatTest, DISABLED_CapturedInputsAndCurrentControllerKeepParentChildSiblingAndCacheIndependent)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare());
-	const auto serverRng = serialized(*gameHandler->randomizer);
-	const auto defaultRng = serialized(CRandomGenerator::getDefault());
-	auto parent = forecast();
-	auto first = parent->getForUpdate(skeleton->unitId());
-	const auto nativeHealth = skeleton->getAvailableHealth();
-	const auto captured = battle::ProjectedUnitEnvironmentState::capture(*battle());
-	defenderSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode(newHorizonsNecromancy::SKILL_ID)),
-		0, ChangeValueMode::ABSOLUTE);
-	EXPECT_EQ(skeleton->intrinsicMagicalDamageReductionPercent(), 0);
-	EXPECT_EQ(captured.inputs(BattleSide::DEFENDER).necromancy.magicalReductionPercent, 30);
-	auto child = std::make_shared<HypotheticBattle>(environment.get(), parent);
-	auto sibling = std::make_shared<HypotheticBattle>(environment.get(), parent);
-	auto changed = child->getForUpdate(skeleton->unitId());
-	EXPECT_EQ(changed->intrinsicMagicalDamageReductionPercent(), 30);
-	EXPECT_EQ(changed->counterAttacks.available(), 2);
-	changed->counterAttacks.use();
-	EXPECT_EQ(first->counterAttacks.available(), 2);
-	DamageCache baseline;
-	baseline.buildDamageCache(parent, BattleSide::DEFENDER);
-	DamageCache current(&baseline);
-	current.buildDamageCache(child, BattleSide::DEFENDER);
-	const auto * shooter = child->battleGetUnitByID(magicalShooter->unitId());
-	changed->beginBattleForm(creatureByName("core:zombie"), 2);
-	EXPECT_EQ(changed->intrinsicMagicalDamageReductionPercent(), 0);
-	const bool formShot = child->battleCanShoot(shooter, changed->getPosition());
-	ASSERT_TRUE(formShot);
-	const auto formDamage = child->battleExpectedLuckDamage(BattleAttackInfo(shooter, changed.get(), 0, formShot));
-	EXPECT_EQ(current.getDamage(shooter, changed.get(), child), formDamage);
-	changed->endBattleForm();
-	EXPECT_EQ(changed->intrinsicMagicalDamageReductionPercent(), 30);
-	changed->addUnitBonus(std::vector<Bonus>{*marker(BonusType::HYPNOTIZED)});
-	EXPECT_EQ(changed->intrinsicMagicalDamageReductionPercent(), 0);
-	EXPECT_EQ(changed->counterAttacks.available(), 0);
-	EXPECT_EQ(sibling->getForUpdate(skeleton->unitId())->intrinsicMagicalDamageReductionPercent(), 30);
-	const bool currentShot = child->battleCanShoot(shooter, changed->getPosition());
-	const auto expected = child->battleExpectedLuckDamage(BattleAttackInfo(shooter, changed.get(), 0, currentShot));
-	EXPECT_EQ(current.getDamage(shooter, changed.get(), child), expected);
-	EXPECT_EQ(first->intrinsicMagicalDamageReductionPercent(), 30);
-	EXPECT_EQ(skeleton->getAvailableHealth(), nativeHealth);
-	EXPECT_EQ(serialized(*gameHandler->randomizer), serverRng);
-	EXPECT_EQ(serialized(CRandomGenerator::getDefault()), defaultRng);
-}
 
-TEST_F(NewHorizonsNecromancyCombatTest, ObservingEnemyDoesNotImportHiddenPassivesFromInitialExportWorld)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare());
-	ASSERT_EQ(skeleton->intrinsicMagicalDamageReductionPercent(), 30);
-	auto observer = std::make_shared<CBattleCallback>(PlayerColor(0), nullptr);
-	observer->onBattleStarted(battle());
-	auto hidden = std::make_shared<HypotheticBattle>(environment.get(), observer->getBattle(BattleID(0)));
-	const auto * viewed = hidden->battleGetUnitByID(skeleton->unitId());
-	ASSERT_NE(viewed, nullptr);
-	EXPECT_EQ(viewed->intrinsicMagicalDamageReductionPercent(), 0);
-	EXPECT_EQ(viewed->getMovementRange(), viewed->getInitiative());
-	EXPECT_EQ(viewed->acquireState()->counterAttacks.available(), 1);
-	EXPECT_EQ(skeleton->intrinsicMagicalDamageReductionPercent(), 30);
-}
 
 TEST_F(NewHorizonsNecromancyCombatTest, NewPassiveWithHistoricalMdrReducesMagicalDamageOnly)
 {
@@ -500,12 +415,6 @@ TEST_F(NewHorizonsNecromancyCombatTest, GraveplateNativePhysicalHitMatchesDetach
 	BattleAttackInfo physical(physicalSource, target, 0, false);
 	const auto native = battle()->battleEstimateDamage(physical);
 	ASSERT_EQ(native.damage.min, native.damage.max);
-	auto projected = forecast();
-	const auto * from = projected->battleGetUnitByID(physicalSource->unitId());
-	const auto * to = projected->battleGetUnitByID(target->unitId());
-	const auto preview = projected->battleEstimateDamage(BattleAttackInfo(from, to, 0, false));
-	EXPECT_EQ(preview.damage.min, native.damage.min);
-	EXPECT_EQ(to->intrinsicPhysicalDamageReductionPercent(), 20);
 	BattleSetActiveStack active;
 	active.battleID = BattleID(0);
 	active.stack = physicalSource->unitId();
@@ -516,32 +425,3 @@ TEST_F(NewHorizonsNecromancyCombatTest, GraveplateNativePhysicalHitMatchesDetach
 	EXPECT_EQ(health - target->getAvailableHealth(), native.damage.min);
 }
 
-TEST_F(NewHorizonsNecromancyCombatTest, GraveplateSnapshotVisibilityAndCacheFollowControllerAndForm)
-{
-	useGraveplate = true;
-	ASSERT_NO_FATAL_FAILURE(prepare());
-	auto parent = forecast();
-	auto child = std::make_shared<HypotheticBattle>(environment.get(), parent);
-	auto sibling = std::make_shared<HypotheticBattle>(environment.get(), parent);
-	auto target = child->getForUpdate(skeleton->unitId());
-	ASSERT_EQ(target->intrinsicPhysicalDamageReductionPercent(), 20);
-	DamageCache baseline;
-	baseline.buildDamageCache(parent, BattleSide::DEFENDER);
-	DamageCache current(&baseline);
-	current.buildDamageCache(child, BattleSide::DEFENDER);
-	const auto * from = child->battleGetUnitByID(physicalSource->unitId());
-	target->beginBattleForm(creatureByName("core:zombie"), 2);
-	EXPECT_EQ(target->intrinsicPhysicalDamageReductionPercent(), 0);
-	EXPECT_EQ(current.getDamage(from, target.get(), child),
-		child->battleExpectedLuckDamage(BattleAttackInfo(from, target.get(), 0, false)));
-	target->endBattleForm();
-	EXPECT_EQ(target->intrinsicPhysicalDamageReductionPercent(), 20);
-	target->addUnitBonus(std::vector<Bonus>{*marker(BonusType::HYPNOTIZED)});
-	EXPECT_EQ(target->intrinsicPhysicalDamageReductionPercent(), 0);
-	EXPECT_EQ(sibling->getForUpdate(skeleton->unitId())->intrinsicPhysicalDamageReductionPercent(), 20);
-	EXPECT_EQ(skeleton->intrinsicPhysicalDamageReductionPercent(), 20);
-	auto observer = std::make_shared<CBattleCallback>(PlayerColor(0), nullptr);
-	observer->onBattleStarted(battle());
-	auto hidden = std::make_shared<HypotheticBattle>(environment.get(), observer->getBattle(BattleID(0)));
-	EXPECT_EQ(hidden->battleGetUnitByID(skeleton->unitId())->intrinsicPhysicalDamageReductionPercent(), 0);
-}

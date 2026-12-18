@@ -10,7 +10,6 @@
 #include "HeroCommandFixture.h"
 #include "../../SpellPointTestUtils.h"
 
-#include "../../../AI/BattleAI/StackWithBonuses.h"
 #include "../../../lib/GameConstants.h"
 #include "../../../lib/GameLibrary.h"
 #include "../../../lib/GameSettings.h"
@@ -42,7 +41,6 @@
 #include <string_view>
 #include <utility>
 #include <vector>
-#include "../../../AI/BattleAI/HypotheticBattle.h"
 
 namespace
 {
@@ -261,62 +259,6 @@ protected:
 		return target->hasBonus(Selector::source(BonusSource::SPELL_EFFECT,
 			BonusSourceID(SpellID(SpellID::CURSE))));
 	}
-
-	void checkDetachedDispel(bool seedCurse)
-	{
-		if(seedCurse)
-			addCurse(attackerVictim);
-		auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor::SPECTATOR);
-		CounterpressurePredictionEnvironment environment(gameState());
-		HypotheticBattle projected(&environment, callback);
-		projected.addUnitBonus(attackerVictim->unitId(), {Bonus(BonusDuration::ONE_BATTLE,
-			BonusType::MORALE, BonusSource::OTHER, 0, BonusSourceID())});
-		projected.addUnitBonus(defenderVictim->unitId(), {Bonus(BonusDuration::ONE_BATTLE,
-			BonusType::MORALE, BonusSource::OTHER, 0, BonusSourceID())});
-		const auto liveHealth = attackerVictim->getAvailableHealth();
-		const auto liveMana = defenderSideHero->getManaAvailable();
-		const auto * dispel = SpellID(SpellID::DISPEL).toSpell();
-		spells::BattleCast cast(&projected, defenderSideHero, spells::Mode::HERO, dispel);
-		const auto mechanics = dispel->battleMechanics(&cast);
-		spells::Target aim{spells::Destination(projected.battleGetUnitByID(attackerVictim->unitId()))};
-		if(seedCurse)
-		{
-			ASSERT_TRUE(mechanics->canBeCastAt(aim));
-			mechanics->castEval(projected.getServerCallback(), aim);
-		}
-		else
-		{
-			// Dispel's actual Lua target contract requires a removable effect.
-			// Do not manufacture an accepted empty cast by bypassing that gate.
-			EXPECT_FALSE(mechanics->canBeCastAt(aim));
-		}
-		EXPECT_FALSE(hasCurse(projected.battleGetUnitByID(attackerVictim->unitId())));
-		EXPECT_EQ(projected.getSpellResponseState(BattleSide::ATTACKER).isReadyAt(projected.getRound()), seedCurse);
-		EXPECT_EQ(castSpellPowerBonus(attackerSideHero, SpellID(SpellID::MAGIC_ARROW), &projected),
-			seedCurse ? newHorizonsMagic::SPELLCRAFT_COUNTERPRESSURE_BONUS_PERCENT : 0);
-		EXPECT_EQ(hasCurse(attackerVictim), seedCurse);
-		EXPECT_EQ(attackerVictim->getAvailableHealth(), liveHealth);
-		EXPECT_EQ(defenderSideHero->getManaAvailable(), liveMana);
-		EXPECT_FALSE(battle()->getSpellResponseState(BattleSide::ATTACKER).hasState());
-		EXPECT_FALSE(projected.getSpellResponseState(BattleSide::DEFENDER).hasState());
-
-		const auto * arrow = SpellID(SpellID::MAGIC_ARROW).toSpell();
-		const auto * target = projected.battleGetUnitByID(defenderVictim->unitId());
-		const auto targetHealth = target->getAvailableHealth();
-		const auto liveTargetHealth = defenderVictim->getAvailableHealth();
-		spells::BattleCast response(&projected, attackerSideHero, spells::Mode::HERO, arrow);
-		const auto responseMechanics = arrow->battleMechanics(&response);
-		spells::Target responseAim{spells::Destination(target)};
-		ASSERT_TRUE(responseMechanics->canBeCastAt(responseAim));
-		const auto expectedDamage = responseMechanics->adjustEffectValue(target);
-		responseMechanics->castEval(projected.getServerCallback(), responseAim);
-		EXPECT_EQ(targetHealth - projected.battleGetUnitByID(defenderVictim->unitId())->getAvailableHealth(), expectedDamage);
-		EXPECT_FALSE(projected.getSpellResponseState(BattleSide::ATTACKER).hasState());
-		EXPECT_EQ(castSpellPowerBonus(attackerSideHero, SpellID(SpellID::MAGIC_ARROW), &projected), 0);
-		EXPECT_EQ(defenderVictim->getAvailableHealth(), liveTargetHealth);
-		EXPECT_EQ(hasCurse(attackerVictim), seedCurse);
-		EXPECT_FALSE(battle()->getSpellResponseState(BattleSide::ATTACKER).hasState());
-	}
 };
 }
 
@@ -366,107 +308,7 @@ TEST_F(NewHorizonsCounterpressureTest, AcceptedEnemyDamageArmsTheOtherSideAndIts
 	EXPECT_EQ(castSpellPowerBonus(attackerSideHero, SpellID(SpellID::MAGIC_ARROW)), 0);
 }
 
-TEST_F(NewHorizonsCounterpressureTest, DetachedEnemyDamageArmsOnlyTheRecipientAndItsNextCastConsumesOnlyTheCopy)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare());
-	// Both projected hero casts must see their actual opposing target and hero.
-	// A player-scoped callback hides the enemy side and can make castEval apply
-	// effects without representing an accepted cast.
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor::SPECTATOR);
-	ASSERT_NE(callback->battleGetFightingHero(BattleSide::DEFENDER), nullptr);
-	CounterpressurePredictionEnvironment environment(gameState());
-	HypotheticBattle projected(&environment, callback);
-	const auto materializationBonus = Bonus(BonusDuration::ONE_BATTLE, BonusType::MORALE,
-		BonusSource::OTHER, 0, BonusSourceID());
-	projected.addUnitBonus(attackerVictim->unitId(), {materializationBonus});
-	projected.addUnitBonus(defenderVictim->unitId(), {materializationBonus});
-	const auto * projectedAttackerVictim = projected.battleGetUnitByID(attackerVictim->unitId());
-	const auto * projectedDefenderVictim = projected.battleGetUnitByID(defenderVictim->unitId());
-	ASSERT_NE(projectedAttackerVictim, nullptr);
-	ASSERT_NE(projectedDefenderVictim, nullptr);
 
-	EXPECT_FALSE(battle()->getSpellResponseState(BattleSide::ATTACKER).hasState());
-	EXPECT_FALSE(battle()->getSpellResponseState(BattleSide::DEFENDER).hasState());
-	EXPECT_FALSE(defenderSideHero->hasActivePerk(std::string(spellcraftSkillId), std::string(counterpressureId)));
-	const auto liveAttackerHealth = attackerVictim->getAvailableHealth();
-	const auto * magicArrow = SpellID(SpellID::MAGIC_ARROW).toSpell();
-	spells::BattleCast enemyCast(&projected, defenderSideHero, spells::Mode::HERO, magicArrow);
-	const auto enemyMechanics = magicArrow->battleMechanics(&enemyCast);
-	spells::Target projectedEnemyAim{spells::Destination(projectedAttackerVictim)};
-	ASSERT_TRUE(enemyMechanics->canBeCastAt(projectedEnemyAim));
-	enemyMechanics->castEval(projected.getServerCallback(), projectedEnemyAim);
-	EXPECT_LT(projected.battleGetUnitByID(attackerVictim->unitId())->getAvailableHealth(), liveAttackerHealth);
-	EXPECT_TRUE(projected.getSpellResponseState(BattleSide::ATTACKER).isReadyAt(projected.getRound()))
-		<< "A detached enemy cast must arm its recipient side even when only that recipient owns the perk";
-	EXPECT_FALSE(projected.getSpellResponseState(BattleSide::DEFENDER).hasState());
-	EXPECT_FALSE(battle()->getSpellResponseState(BattleSide::ATTACKER).hasState())
-		<< "Detached damage must not arm the authoritative battle";
-
-	EXPECT_EQ(castSpellPowerBonus(attackerSideHero, SpellID(SpellID::MAGIC_ARROW), &projected),
-		newHorizonsMagic::SPELLCRAFT_COUNTERPRESSURE_BONUS_PERCENT);
-	const auto liveDefenderHealth = defenderVictim->getAvailableHealth();
-	const auto * projectedOwnTarget = projected.battleGetUnitByID(defenderVictim->unitId());
-	ASSERT_NE(projectedOwnTarget, nullptr);
-	spells::BattleCast ownCast(&projected, attackerSideHero, spells::Mode::HERO, magicArrow);
-	const auto ownMechanics = magicArrow->battleMechanics(&ownCast);
-	spells::Target projectedOwnAim{spells::Destination(projectedOwnTarget)};
-	ASSERT_TRUE(ownMechanics->canBeCastAt(projectedOwnAim));
-	const auto projectedDamage = ownMechanics->adjustEffectValue(projectedOwnTarget);
-	ownMechanics->castEval(projected.getServerCallback(), projectedOwnAim);
-	EXPECT_EQ(liveDefenderHealth, defenderVictim->getAvailableHealth());
-	EXPECT_EQ(liveAttackerHealth, attackerVictim->getAvailableHealth());
-	EXPECT_EQ(projected.getSpellResponseState(BattleSide::ATTACKER).hasState(), false);
-	EXPECT_EQ(castSpellPowerBonus(attackerSideHero, SpellID(SpellID::MAGIC_ARROW), &projected), 0);
-	EXPECT_EQ(battle()->getSpellResponseState(BattleSide::ATTACKER).hasState(), false)
-		<< "Projected consumption must not clear or otherwise mutate live response state";
-	EXPECT_EQ(castSpellPowerBonus(attackerSideHero, SpellID(SpellID::MAGIC_ARROW)), 0);
-
-	const auto projectedOwnHealth = projected.battleGetUnitByID(defenderVictim->unitId())->getAvailableHealth();
-	EXPECT_EQ(liveDefenderHealth - projectedOwnHealth, projectedDamage)
-		<< "Detached next-cast damage must use the consumed response snapshot exactly once";
-}
-
-TEST_F(NewHorizonsCounterpressureTest, DetachedStatusRefreshSnapshotsAnExistingSpellEffectWithoutChangingLiveBattle)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare(false));
-
-	// Seed a real SPELL_EFFECT bonus in the detached target. The refresh is
-	// evaluated through the normal projected spell/effect-recorder path, but no
-	// hero has Counterpressure selected for this regression.
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor::SPECTATOR);
-	CounterpressurePredictionEnvironment environment(gameState());
-	HypotheticBattle projected(&environment, callback);
-	const auto slowSelector = Selector::source(BonusSource::SPELL_EFFECT,
-		BonusSourceID(SpellID(SpellID::SLOW))).And(Selector::type()(BonusType::STACKS_INITIATIVE));
-	Bonus priorSlow(BonusDuration::N_TURNS, BonusType::STACKS_INITIATIVE,
-		BonusSource::SPELL_EFFECT, -10, BonusSourceID(SpellID(SpellID::SLOW)));
-	priorSlow.turnsRemain = 1;
-	projected.addUnitBonus(attackerVictim->unitId(), {priorSlow});
-
-	const auto * projectedTarget = projected.battleGetUnitByID(attackerVictim->unitId());
-	ASSERT_NE(projectedTarget, nullptr);
-	const auto existingSlow = projectedTarget->getBonuses(slowSelector);
-	ASSERT_TRUE(existingSlow && existingSlow->size() == 1);
-	EXPECT_EQ(existingSlow->front()->turnsRemain, 1);
-	const auto liveTargetHealth = attackerVictim->getAvailableHealth();
-	EXPECT_TRUE(attackerVictim->getBonuses(slowSelector)->empty());
-
-	const auto * slow = SpellID(SpellID::SLOW).toSpell();
-	ASSERT_NE(slow, nullptr);
-	spells::BattleCast cast(&projected, defenderSideHero, spells::Mode::HERO, slow);
-	const auto mechanics = slow->battleMechanics(&cast);
-	spells::Target aim{spells::Destination(projectedTarget)};
-	ASSERT_TRUE(mechanics->canBeCastAt(aim));
-	mechanics->castEval(projected.getServerCallback(), aim);
-
-	const auto refreshedSlow = projected.battleGetUnitByID(attackerVictim->unitId())->getBonuses(slowSelector);
-	ASSERT_TRUE(refreshedSlow && refreshedSlow->size() == 1);
-	EXPECT_GT(refreshedSlow->front()->turnsRemain, 1)
-		<< "The projected accepted Slow refreshes the existing timed spell effect";
-	EXPECT_EQ(attackerVictim->getAvailableHealth(), liveTargetHealth);
-	EXPECT_TRUE(attackerVictim->getBonuses(slowSelector)->empty())
-		<< "Applying the projected refresh must not mutate the authoritative stack";
-}
 
 TEST_F(NewHorizonsCounterpressureTest, DebuffArmsThroughTheNextRoundButNotAfterIt)
 {
@@ -570,96 +412,3 @@ TEST_F(NewHorizonsCounterpressureTest, RejectedEmptyEnemyDispelDoesNotArmRespons
 	EXPECT_EQ(castSpellPowerBonus(attackerSideHero, SpellID(SpellID::MAGIC_ARROW)), 0);
 }
 
-TEST_F(NewHorizonsCounterpressureTest, DetachedEnemyDispelRemovalArmsAndConsumesOnlyProjectedResponse)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare());
-	ASSERT_NO_FATAL_FAILURE(checkDetachedDispel(true));
-}
-
-TEST_F(NewHorizonsCounterpressureTest, DetachedRejectedEmptyEnemyDispelDoesNotArmOrChangeLiveBattle)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare());
-	ASSERT_NO_FATAL_FAILURE(checkDetachedDispel(false));
-}
-
-TEST_F(NewHorizonsCounterpressureTest, IdenticalDetachedEnemySlowRefreshDoesNotRearmConsumedResponse)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor::SPECTATOR);
-	CounterpressurePredictionEnvironment environment(gameState());
-	HypotheticBattle projected(&environment, callback);
-	for(const auto * target : {attackerVictim, defenderVictim})
-		projected.addUnitBonus(target->unitId(), {Bonus(BonusDuration::ONE_BATTLE,
-			BonusType::MORALE, BonusSource::OTHER, 0, BonusSourceID())});
-	const auto * slow = SpellID(SpellID::SLOW).toSpell();
-	spells::BattleCast first(&projected, defenderSideHero, spells::Mode::HERO, slow);
-	spells::Target aim{spells::Destination(projected.battleGetUnitByID(attackerVictim->unitId()))};
-	const auto firstMechanics = slow->battleMechanics(&first);
-	ASSERT_TRUE(firstMechanics->canBeCastAt(aim));
-	firstMechanics->castEval(projected.getServerCallback(), aim);
-	ASSERT_TRUE(projected.getSpellResponseState(BattleSide::ATTACKER).isReadyAt(projected.getRound()));
-
-	const auto * arrow = SpellID(SpellID::MAGIC_ARROW).toSpell();
-	spells::BattleCast response(&projected, attackerSideHero, spells::Mode::HERO, arrow);
-	spells::Target responseAim{spells::Destination(projected.battleGetUnitByID(defenderVictim->unitId()))};
-	const auto responseMechanics = arrow->battleMechanics(&response);
-	ASSERT_TRUE(responseMechanics->canBeCastAt(responseAim));
-	responseMechanics->castEval(projected.getServerCallback(), responseAim);
-	ASSERT_FALSE(projected.getSpellResponseState(BattleSide::ATTACKER).hasState());
-
-	const auto selector = Selector::source(BonusSource::SPELL_EFFECT, BonusSourceID(SpellID(SpellID::SLOW)));
-	const auto before = projected.battleGetUnitByID(attackerVictim->unitId())->getBonuses(selector);
-	ASSERT_FALSE(before->empty());
-	std::vector<Bonus> saved;
-	for(const auto & bonus : *before)
-		saved.push_back(*bonus);
-	const auto * beforeUnit = projected.battleGetUnitByID(attackerVictim->unitId());
-	const auto beforeState = beforeUnit->acquireState()->save();
-	const auto allBonusSnapshots = [](const battle::Unit * unit)
-	{
-		std::vector<JsonNode> result;
-		const auto bonuses = unit->getBonuses(Selector::all);
-		for(const auto & bonus : *bonuses)
-		{
-			auto value = bonus->toJsonNode();
-			value["bonusOwner"].Integer() = bonus->bonusOwner.getNum();
-			value["spellCasterOwner"].Integer() = bonus->spellCasterOwner.getNum();
-			value["appliedByEnemy"].Bool() = bonus->appliedByEnemy;
-			if(bonus->propagationUpdater)
-				value["propagationUpdater"] = bonus->propagationUpdater->toJsonNode();
-			result.push_back(std::move(value));
-		}
-		return result;
-	};
-	const auto allBefore = allBonusSnapshots(beforeUnit);
-	spells::BattleCast identical(&projected, defenderSideHero, spells::Mode::HERO, slow);
-	const auto identicalMechanics = slow->battleMechanics(&identical);
-	ASSERT_TRUE(identicalMechanics->canBeCastAt(aim));
-	identicalMechanics->castEval(projected.getServerCallback(), aim);
-	const auto * afterUnit = projected.battleGetUnitByID(attackerVictim->unitId());
-	EXPECT_EQ(afterUnit->acquireState()->save(), beforeState)
-		<< "An identical refresh must not change unit-owned state";
-	const auto allAfter = allBonusSnapshots(afterUnit);
-	ASSERT_EQ(allAfter.size(), allBefore.size());
-	std::vector<bool> matched(allAfter.size(), false);
-	for(const auto & value : allBefore)
-	{
-		size_t index = 0;
-		for(; index < allAfter.size(); ++index)
-			if(!matched[index] && value == allAfter[index])
-				break;
-		EXPECT_LT(index, allAfter.size()) << "Full bonus snapshot changed: " << value.toString();
-		if(index < allAfter.size())
-			matched[index] = true;
-	}
-	const auto after = projected.battleGetUnitByID(attackerVictim->unitId())->getBonuses(selector);
-	ASSERT_EQ(after->size(), saved.size());
-	for(size_t index = 0; index < saved.size(); ++index)
-	{
-		EXPECT_EQ((*after)[index]->toJsonNode(), saved[index].toJsonNode());
-		EXPECT_EQ((*after)[index]->turnsRemain, saved[index].turnsRemain);
-	}
-	EXPECT_FALSE(projected.getSpellResponseState(BattleSide::ATTACKER).hasState());
-	EXPECT_FALSE(battle()->getSpellResponseState(BattleSide::ATTACKER).hasState());
-	EXPECT_TRUE(attackerVictim->getBonuses(selector)->empty());
-}

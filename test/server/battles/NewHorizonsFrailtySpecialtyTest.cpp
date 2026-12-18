@@ -23,11 +23,6 @@
 #include "../../../lib/spells/ISpellMechanics.h"
 #include "../../../lib/spells/NewHorizonsMagic.h"
 #include "../../../lib/StartInfo.h"
-#ifdef ENABLE_BATTLE_AI
-#include "../../../AI/BattleAI/StackWithBonuses.h"
-#include "../../../lib/battle/CPlayerBattleCallback.h"
-#include "../../../AI/BattleAI/HypotheticBattle.h"
-#endif
 
 namespace
 {
@@ -36,17 +31,6 @@ SpellID frailty()
 	return SpellID(SpellID::decode(std::string(newHorizonsMagic::SHADOW_FRAILTY_SPELL)));
 }
 
-#ifdef ENABLE_BATTLE_AI
-class FrailtyPredictionEnvironment final : public Environment
-{
-	std::shared_ptr<CGameState> state;
-public:
-	explicit FrailtyPredictionEnvironment(std::shared_ptr<CGameState> value) : state(std::move(value)) {}
-	const Services * services() const override { return LIBRARY; }
-	const BattleCb * battle(const BattleID & id) const override { return state->getBattle(id); }
-	const GameCb * game() const override { return state.get(); }
-};
-#endif
 
 class NewHorizonsFrailtySpecialtyTest : public HeroCommandFixture
 {
@@ -577,51 +561,4 @@ TEST_F(NewHorizonsFrailtySpecialtyTest, CurrentOptOutPreservesProducerAndPreviou
 	expectMarker(target, 1500);
 }
 
-#ifdef ENABLE_BATTLE_AI
-TEST_F(NewHorizonsFrailtySpecialtyTest, AenainDetachedAICastMatchesPaidResolutionWithoutLiveMutation)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare("core:aenain"));
-	ASSERT_NO_FATAL_FAILURE(combat());
-	FrailtyPredictionEnvironment environment(gameState());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor::SPECTATOR);
-	HypotheticBattle projected(&environment, callback);
-	const auto before = target->getDefense(false);
-	const auto mana = attackerSideHero->getManaAvailable();
-	spells::BattleCast cast(&projected, attackerSideHero, spells::Mode::HERO, frailty().toSpell());
-	const auto mechanics = frailty().toSpell()->battleMechanics(&cast);
-	spells::Target aim{spells::Destination(projected.battleGetUnitByID(target->unitId()))};
-	ASSERT_TRUE(mechanics->canBeCastAt(aim));
-	EXPECT_EQ(mechanics->getFrailtyDefenseLossBasisPoints(), 1600);
-	mechanics->castEval(projected.getServerCallback(), aim);
-	expectMarker(projected.battleGetUnitByID(target->unitId()), 1600);
-	EXPECT_EQ(target->getDefense(false), before);
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana);
-	ASSERT_TRUE(paidCast());
-	expectMarker(target, 1600);
-	EXPECT_EQ(target->getDefense(false), projected.battleGetUnitByID(target->unitId())->getDefense(false));
-	EXPECT_EQ(mana - attackerSideHero->getManaAvailable(), 8);
-}
-
-TEST_F(NewHorizonsFrailtySpecialtyTest, DetachedAICastUsesSameSpecializedLossWithoutChangingLiveState)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare());
-	ASSERT_NO_FATAL_FAILURE(combat());
-	FrailtyPredictionEnvironment environment(gameState());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor::SPECTATOR);
-	HypotheticBattle projected(&environment, callback);
-	const auto before = target->getDefense(false);
-	const auto mana = attackerSideHero->getManaAvailable();
-	spells::BattleCast cast(&projected, attackerSideHero, spells::Mode::HERO, frailty().toSpell());
-	const auto mechanics = frailty().toSpell()->battleMechanics(&cast);
-	const auto * detached = projected.battleGetUnitByID(target->unitId());
-	spells::Target aim{spells::Destination(detached)};
-	ASSERT_TRUE(mechanics->canBeCastAt(aim));
-	EXPECT_EQ(mechanics->getFrailtyDefenseLossBasisPoints(), 1600);
-	mechanics->castEval(projected.getServerCallback(), aim);
-	expectMarker(projected.battleGetUnitByID(target->unitId()), 1600);
-	EXPECT_EQ(target->getDefense(false), before);
-	EXPECT_TRUE(target->getAllBonuses(Selector::source(BonusSource::SPELL_EFFECT, BonusSourceID(frailty())))->empty());
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana);
-}
-#endif
 }

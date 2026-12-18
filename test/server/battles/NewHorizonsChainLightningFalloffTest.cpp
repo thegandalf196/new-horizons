@@ -11,7 +11,6 @@
 #include "HeroCommandFixture.h"
 #include "../../SpellPointTestUtils.h"
 #include "../../spells/HistoricalCrusadeRules.h"
-#include "../../../AI/BattleAI/StackWithBonuses.h"
 #include "../../../lib/CRandomGenerator.h"
 #include "../../../lib/GameConstants.h"
 #include "../../../lib/GameLibrary.h"
@@ -39,7 +38,6 @@
 #include <map>
 #include <numeric>
 #include <string>
-#include "../../../AI/BattleAI/HypotheticBattle.h"
 
 namespace
 {
@@ -265,31 +263,13 @@ protected:
 			EXPECT_EQ(unrelatedMechanics->getNewHorizonsChainLightningRetentionPercent(0), -1);
 		}
 
-		auto callback = std::make_shared<CPlayerBattleCallback>(battle(), attackerSideHero->getOwner());
-		ChainLightningEnvironment environment(gameState());
-		HypotheticBattle projected(&environment, callback);
-		const auto * projectedPrimary = projected.battleGetUnitByID(recipients.front()->unitId());
-		ASSERT_NE(projectedPrimary, nullptr);
-		spells::Target projectedAim;
-		projectedAim.emplace_back(projectedPrimary);
-		spells::BattleCast projectedCast(&projected, attackerSideHero, spells::Mode::HERO, chainLightning);
-		projectedCast.castEval(projected.getServerCallback(), projectedAim);
-		for(size_t index = 0; index < recipients.size(); ++index)
-		{
-			const auto * projectedRecipient = projected.battleGetUnitByID(recipients[index]->unitId());
-			ASSERT_NE(projectedRecipient, nullptr);
-			EXPECT_EQ(liveHealthBefore[index] - projectedRecipient->getAvailableHealth(), expectedDamage[index])
-				<< "detached full-cast forecast recipient " << index;
-			EXPECT_EQ(recipients[index]->getAvailableHealth(), liveHealthBefore[index])
-				<< "projection leaves live recipient " << index << " untouched";
-		}
 		EXPECT_EQ(attackerSideHero->getManaAvailable(), liveManaBefore)
 			<< "a readonly spell forecast does not spend Mana";
 		EXPECT_EQ(battle()->getHeroActionAllowances(BattleSide::ATTACKER)
 			.remainingCounts(battle()->getRound()), liveActionCountsBefore)
 			<< "a readonly spell forecast does not consume the Hero Action";
 		EXPECT_EQ(randomizerSnapshot(), rngBefore)
-			<< "prefix and detached forecasts do not advance authoritative combat RNG";
+			<< "prefix forecasts do not advance authoritative combat RNG";
 
 		BattleAction action;
 		action.actionType = EActionType::HERO_SPELL;

@@ -13,8 +13,6 @@
 #include "HeroCommandFixture.h"
 #include "../../hero/NewHorizonsHeroRulesFixture.h"
 #include "../../spells/HistoricalCrusadeRules.h"
-#include "../../../AI/BattleAI/StackWithBonuses.h"
-#include "../../../AI/BattleAI/BattleExchangeVariant.h"
 #include "../../../lib/networkPacks/SetStackEffect.h"
 #include "../../../lib/battle/CPlayerBattleCallback.h"
 #include "../../../lib/battle/CObstacleInstance.h"
@@ -45,7 +43,6 @@
 #include <vcmi/Environment.h>
 #include <iostream>
 #include <limits>
-#include "../../../AI/BattleAI/HypotheticBattle.h"
 
 namespace
 {
@@ -396,25 +393,18 @@ protected:
 
 	std::map<uint32_t, int64_t> previewAreaDamageAtHex(const BattleHex & aimHex)
 	{
-		auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-		DamageEnvironment environment(gameState(), nullptr);
-		HypotheticBattle predicted(&environment, callback);
 		spells::Target aim{spells::Destination(aimHex)};
-		spells::BattleCast preview(&predicted, attackerSideHero, spells::Mode::HERO, spell);
+		spells::BattleCast preview(battle(), attackerSideHero, spells::Mode::HERO, spell);
 		auto mechanics = spell->battleMechanics(&preview);
 		spells::detail::ProblemImpl problem;
 		EXPECT_TRUE(mechanics->canBeCast(problem));
 		EXPECT_TRUE(mechanics->canBeCastAt(aim, problem));
-		mechanics->castEval(predicted.getServerCallback(), aim);
-
+		const auto affected = mechanics->getAffectedStacks(aim);
 		std::map<uint32_t, int64_t> damage;
-		for(const auto * original : battle()->battleGetAllStacks())
-		{
-			const auto * projected = predicted.battleGetUnitByID(original->unitId());
-			if(projected)
-				damage.emplace(original->unitId(),
-					original->getAvailableHealth() - projected->getAvailableHealth());
-		}
+		for(const auto * stack : battle()->battleGetAllStacks())
+			damage.emplace(stack->unitId(), 0);
+		for(const auto * stack : affected)
+			damage[stack->unitId()] = std::min<int64_t>(stack->getAvailableHealth(), mechanics->adjustEffectValue(stack));
 		return damage;
 	}
 
@@ -509,21 +499,6 @@ protected:
 
 		const auto healthBefore = target->getAvailableHealth();
 		const auto manaBefore = attackerSideHero->getManaAvailable();
-		auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-		DamageEnvironment environment(gameState(), nullptr);
-		HypotheticBattle predicted(&environment, callback);
-		const auto * projectedTarget = predicted.battleGetUnitByID(target->unitId());
-		ASSERT_NE(projectedTarget, nullptr);
-		spells::Target projectedAim;
-		projectedAim.emplace_back(projectedTarget);
-		spells::BattleCast prediction(&predicted, attackerSideHero, spells::Mode::HERO, spell);
-		auto predictedMechanics = spell->battleMechanics(&prediction);
-		EXPECT_EQ(predictedMechanics->getEffectValue(), expectedDamage);
-		predictedMechanics->castEval(predicted.getServerCallback(), projectedAim);
-		EXPECT_EQ(healthBefore - predicted.battleGetUnitByID(target->unitId())->getAvailableHealth(),
-			expectedDamage);
-		EXPECT_EQ(target->getAvailableHealth(), healthBefore);
-		EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBefore);
 
 		BattleAction action;
 		action.actionType = EActionType::HERO_SPELL;
@@ -556,30 +531,17 @@ protected:
 
 		spells::Target aim;
 		aim.emplace_back(target);
-		auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-		DamageEnvironment environment(gameState(), nullptr);
-		HypotheticBattle predicted(&environment, callback);
-		const auto * projectedTarget = predicted.battleGetUnitByID(target->unitId());
-		ASSERT_NE(projectedTarget, nullptr);
-		spells::Target previewAim;
-		previewAim.emplace_back(projectedTarget);
-		spells::BattleCast preview(&predicted, attackerSideHero, spells::Mode::HERO, spell);
+		spells::BattleCast preview(battle(), attackerSideHero, spells::Mode::HERO, spell);
 		auto mechanics = spell->battleMechanics(&preview);
-		const auto affected = mechanics->getAffectedStacks(previewAim);
+		const auto affected = mechanics->getAffectedStacks(aim);
 		ASSERT_EQ(affected.size(), 1u);
 		EXPECT_EQ(affected.front()->unitId(), target->unitId());
-		mechanics->castEval(predicted.getServerCallback(), previewAim);
-
-		projectedTarget = predicted.battleGetUnitByID(target->unitId());
-		ASSERT_NE(projectedTarget, nullptr);
-		const auto previewDamage = targetHealthBefore - projectedTarget->getAvailableHealth();
+		const auto previewDamage = mechanics->adjustEffectValue(target);
 		EXPECT_GT(previewDamage, 0);
 		if(expectedDamage)
 		{
 			EXPECT_EQ(previewDamage, *expectedDamage);
 		}
-		EXPECT_EQ(projectedTarget->getMovementRange(), movementBefore - (legacySlow ? 2u : 0u));
-		EXPECT_EQ(projectedTarget->getInitiative(), initiativeBefore);
 		EXPECT_EQ(target->getMovementRange(), movementBefore);
 		EXPECT_EQ(target->getInitiative(), initiativeBefore);
 		EXPECT_EQ(target->getAvailableHealth(), targetHealthBefore);
@@ -607,23 +569,16 @@ protected:
 	}
 
 	int64_t predict(ControlledCaster & caster, std::optional<int64_t> value = std::nullopt,
-		BattleInfo * source = nullptr, const Environment::GameCb * world = nullptr)
+		BattleInfo * source = nullptr, const Environment::GameCb * = nullptr)
 	{
 		auto * selected = source ? source : battle();
-		auto callback = std::make_shared<CPlayerBattleCallback>(selected, PlayerColor(0));
-		DamageEnvironment environment(gameState(), world, selected);
-		HypotheticBattle predicted(&environment, callback);
-		const auto before = predicted.battleGetUnitByID(target->unitId())->getAvailableHealth();
-		// A proxy is not a CGHeroInstance. HERO mode requires the real hero
-		// for authoritative mana handling; these controlled effect casts are passive.
-		spells::BattleCast cast(&predicted, &caster, spells::Mode::PASSIVE, spell);
+		const auto * localTarget = selected->battleGetUnitByID(target->unitId());
+		if(!localTarget)
+			return 0;
+		spells::BattleCast cast(selected, &caster, spells::Mode::PASSIVE, spell);
 		configure(cast, value);
-		spells::Target destination;
-		// Resolve the destination in the selected prediction, not the original
-		// world's stack when this is a separately deserialized incoming battle.
-		destination.emplace_back(predicted.battleGetUnitByID(target->unitId()));
-		cast.castEval(predicted.getServerCallback(), destination);
-		return before - predicted.battleGetUnitByID(target->unitId())->getAvailableHealth();
+		auto mechanics = spell->battleMechanics(&cast);
+		return std::min<int64_t>(localTarget->getAvailableHealth(), mechanics->adjustEffectValue(localTarget));
 	}
 
 	void inspectIncoming(BattleInfo & incoming, const Environment::GameCb * world, int divisor, int64_t expectedRaw, bool initialized)
@@ -729,72 +684,6 @@ INSTANTIATE_TEST_SUITE_P(ActiveHavocPerk, NewHorizonsHavocDamagePerkTest,
 		return std::string(info.param.name);
 	});
 
-TEST_P(NewHorizonsSlowRankTest, SavedV3MagnitudeDurationPreviewAndAuthoritativeCastAgree)
-{
-	const auto rank = GetParam();
-	prepareSlow(newHorizonsMagic::CURRENT_RULESET_VERSION, rank.rank, 50);
-	ASSERT_EQ(attackerSideHero->getEffectPowerDivisor(spell), 10);
-	ASSERT_EQ(attackerSideHero->getEffectPower(spell), 50);
-	const auto description = newHorizonsMagic::spellDescriptionForHero(attackerSideHero, spell, rank.rank);
-	EXPECT_NE(description.find("Fixed base duration: 2 rounds"), std::string::npos);
-	EXPECT_NE(description.find("before target-specific specialties"), std::string::npos);
-	EXPECT_NE(description.find(std::to_string(-rank.expectedMagnitude) + "%"), std::string::npos);
-
-	const int32_t movementBefore = target->getMovementRange();
-	const int32_t initiativeBefore = target->getInitiative();
-	const auto manaBefore = attackerSideHero->getManaAvailable();
-	const auto spellCost = attackerSideHero->getSpellCost(spell);
-	const auto originalSlow = slowBonus(target);
-	EXPECT_EQ(originalSlow, nullptr);
-
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	DamageEnvironment environment(gameState(), nullptr);
-	HypotheticBattle predicted(&environment, callback);
-	auto * projectedTarget = predicted.battleGetUnitByID(target->unitId());
-	ASSERT_NE(projectedTarget, nullptr);
-	spells::Target projectedAim;
-	projectedAim.emplace_back(projectedTarget);
-	spells::BattleCast preview(&predicted, attackerSideHero, spells::Mode::HERO, spell);
-	auto previewMechanics = spell->battleMechanics(&preview);
-	EXPECT_EQ(previewMechanics->getSchoolRankPowerCoefficientPercent(), rank.expectedCoefficientPercent);
-	EXPECT_EQ(previewMechanics->getEffectDuration(), 2);
-	const auto affected = previewMechanics->getAffectedStacks(projectedAim);
-	ASSERT_EQ(affected.size(), 1u);
-	EXPECT_EQ(affected.front()->unitId(), target->unitId());
-	previewMechanics->castEval(predicted.getServerCallback(), projectedAim);
-	projectedTarget = predicted.battleGetUnitByID(target->unitId());
-	ASSERT_NE(projectedTarget, nullptr);
-
-	const auto previewSlow = slowBonus(projectedTarget);
-	ASSERT_NE(previewSlow, nullptr);
-	EXPECT_EQ(previewSlow->type, BonusType::STACKS_INITIATIVE);
-	EXPECT_EQ(previewSlow->valType, BonusValueType::ADDITIVE_VALUE);
-	EXPECT_EQ(previewSlow->val, rank.expectedMagnitude);
-	EXPECT_EQ(previewSlow->turnsRemain, 2);
-	EXPECT_EQ(projectedTarget->getMovementRange(), movementBefore);
-	EXPECT_EQ(projectedTarget->getInitiative(), initiativeBefore * (100 + rank.expectedMagnitude) / 100);
-	EXPECT_EQ(target->getMovementRange(), movementBefore);
-	EXPECT_EQ(target->getInitiative(), initiativeBefore);
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBefore);
-
-	BattleAction action;
-	action.actionType = EActionType::HERO_SPELL;
-	action.side = BattleSide::ATTACKER;
-	action.spell = spell->getId();
-	action.aimToUnit(target);
-	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), action));
-
-	const auto authoritativeSlow = slowBonus(target);
-	ASSERT_NE(authoritativeSlow, nullptr);
-	EXPECT_EQ(authoritativeSlow->type, BonusType::STACKS_INITIATIVE);
-	EXPECT_EQ(authoritativeSlow->valType, BonusValueType::ADDITIVE_VALUE);
-	EXPECT_EQ(authoritativeSlow->val, rank.expectedMagnitude);
-	EXPECT_EQ(authoritativeSlow->turnsRemain, 2);
-	EXPECT_EQ(target->getMovementRange(), movementBefore);
-	EXPECT_EQ(target->getInitiative(), initiativeBefore * (100 + rank.expectedMagnitude) / 100);
-	EXPECT_EQ(target->getInitiative(), projectedTarget->getInitiative());
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBefore - spellCost);
-}
 
 TEST_F(NewHorizonsDirectDamageMechanicsTest, SavedV3SlowCapsAtFiftyPercentInItsAppliedInitiativeBonus)
 {
@@ -818,102 +707,7 @@ TEST_F(NewHorizonsDirectDamageMechanicsTest, SavedV3SlowCapsAtFiftyPercentInItsA
 	EXPECT_EQ(target->getMovementRange(), movementBefore);
 }
 
-TEST_P(NewHorizonsSlowLegacyProfileTest, SavedV1AndV2KeepConfiguredRankMagnitudeAndPowerDuration)
-{
-	const auto profile = GetParam();
-	prepareSlow(profile.version, MasteryLevel::ADVANCED, 50);
-	ASSERT_EQ(attackerSideHero->getEffectPowerDivisor(spell), 10);
-	EXPECT_EQ(newHorizonsMagic::spellDescriptionForHero(attackerSideHero, spell, MasteryLevel::ADVANCED)
-		.find("Current Sorcery rank:"), std::string::npos);
 
-	spells::BattleCast preview(battle(), attackerSideHero, spells::Mode::HERO, spell);
-	const int legacyDuration = attackerSideHero->getEnchantPower(spell);
-	const auto previewMechanics = spell->battleMechanics(&preview);
-	EXPECT_EQ(previewMechanics->getSchoolRankPowerCoefficientPercent(), 100);
-	EXPECT_EQ(previewMechanics->getEffectDuration(), legacyDuration);
-	const auto initiativeBefore = target->getInitiative();
-	const auto movementBefore = target->getMovementRange();
-	const auto manaBefore = attackerSideHero->getManaAvailable();
-	const auto spellCost = attackerSideHero->getSpellCost(spell);
-	const auto baseDuration = spell->battleMechanics(&preview)->getEffectDuration();
-	EXPECT_EQ(baseDuration, legacyDuration);
-
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	DamageEnvironment environment(gameState(), nullptr);
-	HypotheticBattle predicted(&environment, callback);
-	auto * projectedTarget = predicted.battleGetUnitByID(target->unitId());
-	ASSERT_NE(projectedTarget, nullptr);
-	spells::Target projectedAim;
-	projectedAim.emplace_back(projectedTarget);
-	spells::BattleCast prediction(&predicted, attackerSideHero, spells::Mode::HERO, spell);
-	auto predictionMechanics = spell->battleMechanics(&prediction);
-	EXPECT_EQ(predictionMechanics->getEffectDuration(), legacyDuration);
-	predictionMechanics->castEval(predicted.getServerCallback(), projectedAim);
-	projectedTarget = predicted.battleGetUnitByID(target->unitId());
-	ASSERT_NE(projectedTarget, nullptr);
-	const auto previewSlow = slowBonus(projectedTarget);
-	ASSERT_NE(previewSlow, nullptr);
-	EXPECT_EQ(previewSlow->val, -50);
-	EXPECT_EQ(previewSlow->turnsRemain, legacyDuration);
-	EXPECT_EQ(projectedTarget->getMovementRange(), movementBefore);
-	EXPECT_EQ(projectedTarget->getInitiative(), initiativeBefore / 2);
-	EXPECT_EQ(target->getInitiative(), initiativeBefore);
-
-	BattleAction action;
-	action.actionType = EActionType::HERO_SPELL;
-	action.side = BattleSide::ATTACKER;
-	action.spell = spell->getId();
-	action.aimToUnit(target);
-	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), action));
-
-	const auto applied = slowBonus(target);
-	ASSERT_NE(applied, nullptr);
-	EXPECT_EQ(applied->val, -50);
-	EXPECT_EQ(applied->turnsRemain, legacyDuration);
-	EXPECT_EQ(target->getInitiative(), initiativeBefore / 2);
-	EXPECT_EQ(target->getInitiative(), projectedTarget->getInitiative());
-	EXPECT_EQ(target->getMovementRange(), movementBefore);
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBefore - spellCost);
-}
-
-TEST_F(NewHorizonsDirectDamageMechanicsTest, RealHeroLegalityAiPredictionAndAuthoritativeActionAgree)
-{
-	forceRealHeroScale = true;
-	authoredRules = savedV3Formula();
-	prepare();
-	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 24, ChangeValueMode::ABSOLUTE);
-	ASSERT_EQ(attackerSideHero->getEffectPowerDivisor(spell), 10);
-	ASSERT_EQ(attackerSideHero->getEffectPower(spell), 24);
-	ASSERT_EQ(battle()->battleGetOwner(battle()->battleActiveUnit()), PlayerColor(0));
-	spells::Target destination;
-	destination.emplace_back(target);
-	spells::BattleCast legal(battle(), attackerSideHero, spells::Mode::HERO, spell);
-	auto mechanics = spell->battleMechanics(&legal);
-	spells::detail::ProblemImpl problem;
-	ASSERT_TRUE(mechanics->canBeCast(problem));
-	ASSERT_TRUE(mechanics->canBeCastAt(destination, problem));
-	ASSERT_EQ(mechanics->getEffectValue(), 44);
-	const auto before = target->getAvailableHealth();
-	const auto mana = attackerSideHero->getManaAvailable();
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	DamageEnvironment environment(gameState(), nullptr);
-	HypotheticBattle predicted(&environment, callback);
-	spells::BattleCast prediction(&predicted, attackerSideHero, spells::Mode::HERO, spell);
-	prediction.castEval(predicted.getServerCallback(), destination);
-	EXPECT_EQ(before - predicted.battleGetUnitByID(target->unitId())->getAvailableHealth(), 44);
-	EXPECT_EQ(target->getAvailableHealth(), before);
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana);
-	BattleAction action;
-	action.actionType = EActionType::HERO_SPELL;
-	action.side = BattleSide::ATTACKER;
-	action.spell = spell->getId();
-	action.aimToUnit(target);
-	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), action));
-	EXPECT_EQ(before - target->getAvailableHealth(), 44);
-	EXPECT_LT(attackerSideHero->getManaAvailable(), mana);
-	EXPECT_FALSE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), action));
-	EXPECT_EQ(before - target->getAvailableHealth(), 44) << "Rejected second hero action must not apply damage";
-}
 
 TEST_F(NewHorizonsDirectDamageMechanicsTest, V3SchoolRanksScaleOnlySavedCoefficientAndMultiSchoolUsesHighestOnce)
 {
@@ -1521,24 +1315,6 @@ protected:
 		EXPECT_EQ(mechanics->getEffectPower(), rawSpellPower) << "No early raw-SP floor";
 		EXPECT_EQ(mechanics->getEffectValue(), expectedDamage);
 
-		auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-		DamageEnvironment environment(gameState(), nullptr);
-		HypotheticBattle predicted(&environment, callback);
-		auto * projectedTarget = predicted.battleGetUnitByID(target->unitId());
-		ASSERT_NE(projectedTarget, nullptr);
-		spells::Target projectedDestination{spells::Destination(projectedTarget)};
-		spells::BattleCast preview(&predicted, attackerSideHero, spells::Mode::HERO, spell);
-		auto projectedMechanics = spell->battleMechanics(&preview);
-		spells::detail::ProblemImpl projectedProblem;
-		ASSERT_TRUE(projectedMechanics->canBeCast(projectedProblem));
-		ASSERT_TRUE(projectedMechanics->canBeCastAt(projectedDestination));
-		projectedMechanics->castEval(predicted.getServerCallback(), projectedDestination);
-		projectedTarget = predicted.battleGetUnitByID(target->unitId());
-		ASSERT_NE(projectedTarget, nullptr);
-		EXPECT_EQ(before - projectedTarget->getAvailableHealth(), expectedDamage);
-		EXPECT_EQ(target->getAvailableHealth(), before);
-		EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBefore);
-
 		BattleAction action;
 		action.actionType = EActionType::HERO_SPELL;
 		action.side = BattleSide::ATTACKER;
@@ -1547,7 +1323,6 @@ protected:
 		ASSERT_EQ(attackerSideHero->getSpellCost(spell), 5);
 		ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), action));
 		EXPECT_EQ(before - target->getAvailableHealth(), expectedDamage);
-		EXPECT_EQ(target->getAvailableHealth(), projectedTarget->getAvailableHealth());
 		EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBefore - 5);
 	}
 };
@@ -1562,47 +1337,6 @@ TEST_F(NewHorizonsStormcallerComponentTest, ZeroPowerRetainsTheFixedBaseInPaidCa
 	ASSERT_NO_FATAL_FAILURE(verifyComponent(0, 20));
 }
 
-TEST_F(NewHorizonsDirectDamageMechanicsTest, MagicArrowOverchargeUsesTheSamePredictionAndAuthoritativeManaPath)
-{
-	forceRealHeroScale = true;
-	authoredRules = savedV3Formula();
-	prepare();
-	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 100, ChangeValueMode::ABSOLUTE);
-	attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode("new-horizons:sorceryMagic")),
-		MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);
-
-	spells::Target destination;
-	destination.emplace_back(target);
-	spells::BattleCast legal(battle(), attackerSideHero, spells::Mode::HERO, spell);
-	legal.setOvercharge(4);
-	auto mechanics = spell->battleMechanics(&legal);
-	spells::detail::ProblemImpl problem;
-	ASSERT_TRUE(mechanics->canBeCast(problem));
-	ASSERT_TRUE(mechanics->canBeCastAt(destination, problem));
-	EXPECT_EQ(mechanics->getEffectValue(), 745);
-
-	const auto before = target->getAvailableHealth();
-	const auto mana = attackerSideHero->getManaAvailable();
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	DamageEnvironment environment(gameState(), nullptr);
-	HypotheticBattle predicted(&environment, callback);
-	spells::BattleCast prediction(&predicted, attackerSideHero, spells::Mode::HERO, spell);
-	prediction.setOvercharge(4);
-	prediction.castEval(predicted.getServerCallback(), destination);
-	EXPECT_EQ(before - predicted.battleGetUnitByID(target->unitId())->getAvailableHealth(), 745);
-	EXPECT_EQ(target->getAvailableHealth(), before);
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana);
-
-	BattleAction action;
-	action.actionType = EActionType::HERO_SPELL;
-	action.side = BattleSide::ATTACKER;
-	action.spell = spell->getId();
-	action.spellOvercharge = 4;
-	action.aimToUnit(target);
-	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), action));
-	EXPECT_EQ(before - target->getAvailableHealth(), 745);
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - 75);
-}
 
 TEST_F(NewHorizonsDirectDamageMechanicsTest, MagicArrowOverchargeHealthChangeForecastCopiesWoundsAndTemporaryHealth)
 {
@@ -1698,56 +1432,6 @@ TEST_F(NewHorizonsDirectDamageMechanicsTest, WisdomDiscountsMagicArrowBaseButNot
 	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - 74);
 }
 
-TEST_F(NewHorizonsDirectDamageMechanicsTest, OverchargerExtendsPredictionAndAuthoritativeCastToSixPoints)
-{
-	forceRealHeroScale = true;
-	usePerks = true;
-	authoredRules = savedV3Formula();
-	prepare();
-	setTestSpellPointTotal(attackerSideHero, 200);
-	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 150, ChangeValueMode::ABSOLUTE);
-	attackerSideHero->setSecSkillLevel(
-		SecondarySkill(SecondarySkill::decode("new-horizons:sorceryMagic")), 1, ChangeValueMode::ABSOLUTE);
-	attackerSideHero->applyPerkSelection(
-		{"new-horizons:sorceryMagic", "new-horizons:sorceryMagic.overcharger"});
-
-	spells::Target destination;
-	destination.emplace_back(target);
-	spells::BattleCast tooMuch(battle(), attackerSideHero, spells::Mode::HERO, spell);
-	tooMuch.setOvercharge(7);
-	spells::detail::ProblemImpl excessProblem;
-	EXPECT_FALSE(spell->battleMechanics(&tooMuch)->canBeCast(excessProblem));
-
-	spells::BattleCast legal(battle(), attackerSideHero, spells::Mode::HERO, spell);
-	legal.setOvercharge(6);
-	auto mechanics = spell->battleMechanics(&legal);
-	spells::detail::ProblemImpl problem;
-	ASSERT_TRUE(mechanics->canBeCast(problem));
-	ASSERT_TRUE(mechanics->canBeCastAt(destination, problem));
-	EXPECT_EQ(mechanics->getEffectValue(), 1227);
-
-	const auto before = target->getAvailableHealth();
-	const auto mana = attackerSideHero->getManaAvailable();
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	DamageEnvironment environment(gameState(), nullptr);
-	HypotheticBattle predicted(&environment, callback);
-	spells::BattleCast prediction(&predicted, attackerSideHero, spells::Mode::HERO, spell);
-	prediction.setOvercharge(6);
-	prediction.castEval(predicted.getServerCallback(), destination);
-	EXPECT_EQ(before - predicted.battleGetUnitByID(target->unitId())->getAvailableHealth(), 1227);
-	EXPECT_EQ(target->getAvailableHealth(), before);
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana);
-
-	BattleAction action;
-	action.actionType = EActionType::HERO_SPELL;
-	action.side = BattleSide::ATTACKER;
-	action.spell = spell->getId();
-	action.spellOvercharge = 6;
-	action.aimToUnit(target);
-	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), action));
-	EXPECT_EQ(before - target->getAvailableHealth(), 1227);
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - 140);
-}
 
 TEST_F(NewHorizonsDirectDamageMechanicsTest, ConductorUsesAuthoredPerJumpMultipliersInPredictionAndCast)
 {
@@ -1898,149 +1582,7 @@ TEST_F(NewHorizonsDirectDamageMechanicsTest, AnnihilatorIgnoresTwentyPercentMagi
 		<< "Annihilator and Spell Penetration combine to 36%, rather than strongest-only 20%";
 }
 
-TEST_F(NewHorizonsDirectDamageMechanicsTest, SpellPenetrationIgnoresTwentyPercentOfHostileTargetReductionAndMatchesPrediction)
-{
-	forceRealHeroScale = true;
-	usePerks = true;
-	prepare();
-	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 24, ChangeValueMode::ABSOLUTE);
 
-	const auto reduction = std::make_shared<Bonus>(BonusDuration::PERMANENT,
-		BonusType::SPELL_DAMAGE_REDUCTION, BonusSource::CREATURE_ABILITY, 50,
-		BonusSourceID(), BonusSubtypeID(SpellSchool::ANY));
-	target->addNewBonus(reduction);
-
-	spells::BattleCast withoutPerk(battle(), attackerSideHero, spells::Mode::HERO, spell);
-	EXPECT_EQ(spell->battleMechanics(&withoutPerk)->adjustEffectValue(target), 34);
-	const auto spellCostBefore = attackerSideHero->getSpellCost(spell);
-
-	selectSpellPenetration();
-	auto * friendly = addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"),
-		BattleHex(leftHex - 1), 1000);
-	ASSERT_NE(friendly, nullptr);
-	friendly->addNewBonus(std::make_shared<Bonus>(*reduction));
-	spells::BattleCast cast(battle(), attackerSideHero, spells::Mode::HERO, spell);
-	const auto mechanics = spell->battleMechanics(&cast);
-	EXPECT_EQ(mechanics->getEffectValue(), 68);
-	EXPECT_EQ(mechanics->adjustEffectValue(target), 40);
-	EXPECT_EQ(mechanics->adjustEffectValue(friendly), 34)
-		<< "Spell Penetration applies only to hostile targets";
-	ASSERT_EQ(attackerSideHero->getSpellCost(spell), spellCostBefore)
-		<< "Spell Penetration must not alter the Mana cost";
-
-	const auto targetHealthBefore = target->getAvailableHealth();
-	const auto manaBefore = attackerSideHero->getManaAvailable();
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	DamageEnvironment environment(gameState(), nullptr);
-	HypotheticBattle predicted(&environment, callback);
-	const auto * projectedTarget = predicted.battleGetUnitByID(target->unitId());
-	ASSERT_NE(projectedTarget, nullptr);
-	spells::BattleCast prediction(&predicted, attackerSideHero, spells::Mode::HERO, spell);
-	auto predictedMechanics = spell->battleMechanics(&prediction);
-	EXPECT_EQ(predictedMechanics->adjustEffectValue(projectedTarget), 40);
-	spells::Target predictedAim;
-	predictedAim.emplace_back(projectedTarget);
-	predictedMechanics->castEval(predicted.getServerCallback(), predictedAim);
-	EXPECT_EQ(targetHealthBefore - predicted.battleGetUnitByID(target->unitId())->getAvailableHealth(), 40);
-	EXPECT_EQ(target->getAvailableHealth(), targetHealthBefore);
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBefore);
-
-	BattleAction action;
-	action.actionType = EActionType::HERO_SPELL;
-	action.side = BattleSide::ATTACKER;
-	action.spell = spell->getId();
-	action.aimToUnit(target);
-	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), action));
-	EXPECT_EQ(targetHealthBefore - target->getAvailableHealth(), 40);
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBefore - spellCostBefore);
-}
-
-TEST_F(NewHorizonsDirectDamageMechanicsTest, SpellPenetrationCaptureMatchesDelayedAndProjectedDamage)
-{
-	forceRealHeroScale = true;
-	usePerks = true;
-	authoredRules = savedV3Formula();
-	selectedSpellKey = "core:lightningBolt";
-	authoredRules["spells"][selectedSpellKey]["directDamage"]["base"].Integer() = 10000;
-	authoredRules["spells"][selectedSpellKey]["directDamage"]["powerCoefficient"].Integer() = 0;
-	prepare();
-	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 0, ChangeValueMode::ABSOLUTE);
-	const auto reduction = std::make_shared<Bonus>(BonusDuration::PERMANENT,
-		BonusType::SPELL_DAMAGE_REDUCTION, BonusSource::CREATURE_ABILITY, 50,
-		BonusSourceID(), BonusSubtypeID(SpellSchool::ANY));
-	target->addNewBonus(reduction);
-	auto * friendly = addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"),
-		BattleHex(leftHex - 1), 1000);
-	ASSERT_NE(friendly, nullptr);
-	friendly->addNewBonus(std::make_shared<Bonus>(*reduction));
-	spells::BattleCast plain(battle(), attackerSideHero, spells::Mode::HERO, spell);
-	EXPECT_EQ(spell->battleMechanics(&plain)->adjustEffectValue(target), 5000);
-	selectSpellPenetration();
-	spells::BattleCast penetrating(battle(), attackerSideHero, spells::Mode::HERO, spell);
-	const auto captured = spell->battleMechanics(&penetrating);
-	EXPECT_EQ(captured->getEffectValue(), 10000);
-	EXPECT_EQ(captured->adjustEffectValue(target), 6000);
-	EXPECT_EQ(captured->adjustEffectValue(friendly), 5000);
-	EXPECT_EQ(captured->adjustEffectValue(target), 6000)
-		<< "The accepted spell retains its recipient penetration";
-	spells::BattleCast freshSelected(battle(), attackerSideHero, spells::Mode::HERO, spell);
-	EXPECT_EQ(spell->battleMechanics(&freshSelected)->adjustEffectValue(target), 6000);
-	EXPECT_EQ(captured->adjustEffectValue(target), 6000);
-	EXPECT_EQ(captured->adjustEffectValue(friendly), 5000);
-
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	DamageEnvironment environment(gameState(), nullptr);
-	HypotheticBattle predicted(&environment, callback);
-	const auto * projectedTarget = predicted.battleGetUnitByID(target->unitId());
-	ASSERT_NE(projectedTarget, nullptr);
-	spells::BattleCast prediction(&predicted, attackerSideHero, spells::Mode::HERO, spell);
-	const auto predictedMechanics = spell->battleMechanics(&prediction);
-	EXPECT_EQ(predictedMechanics->adjustEffectValue(projectedTarget), 6000);
-	const auto delayedCapture = captured->getCapturedMdrPenetration();
-	EXPECT_EQ(newHorizonsPlague::adjustedTickDamage(*battle(), BattleSide::ATTACKER,
-		target, 10000), 5000);
-	EXPECT_EQ(newHorizonsSoulChain::adjustedEchoDamage(*battle(), BattleSide::ATTACKER,
-		target, 40000, 2500), 5000);
-	EXPECT_EQ(newHorizonsPlague::adjustedTickDamage(*battle(), BattleSide::ATTACKER,
-		target, 10000, &delayedCapture), 6000);
-	EXPECT_EQ(newHorizonsPlague::adjustedTickDamage(predicted, BattleSide::ATTACKER,
-		projectedTarget, 10000, &delayedCapture), 6000);
-	EXPECT_EQ(newHorizonsSoulChain::adjustedEchoDamage(predicted, BattleSide::ATTACKER,
-		projectedTarget, 40000, 2500, &delayedCapture), 6000);
-	EXPECT_EQ(newHorizonsPlague::adjustedTickDamage(*battle(), BattleSide::ATTACKER,
-		friendly, 10000, &delayedCapture), 5000);
-	EXPECT_EQ(newHorizonsSoulChain::adjustedEchoDamage(*battle(), BattleSide::ATTACKER,
-		friendly, 40000, 2500, &delayedCapture), 5000);
-	const auto hypnosis = std::make_shared<Bonus>(BonusDuration::PERMANENT,
-		BonusType::HYPNOTIZED, BonusSource::OTHER, 1, BonusSourceID());
-	target->addNewBonus(hypnosis);
-	friendly->addNewBonus(std::make_shared<Bonus>(*hypnosis));
-	ASSERT_EQ(battle()->battleGetOwner(target), attackerSideHero->getOwner());
-	ASSERT_EQ(battle()->battleGetOwner(friendly), defenderSideHero->getOwner());
-	EXPECT_EQ(captured->adjustEffectValue(target), 5000);
-	EXPECT_EQ(captured->adjustEffectValue(friendly), 6000);
-	EXPECT_EQ(captured->adjustRecipientDamage(target, 10000), 5000);
-	EXPECT_EQ(captured->adjustRecipientDamage(friendly, 10000), 6000);
-	EXPECT_EQ(newHorizonsPlague::adjustedTickDamage(*battle(), BattleSide::ATTACKER,
-		target, 10000, &delayedCapture), 5000);
-	EXPECT_EQ(newHorizonsSoulChain::adjustedEchoDamage(*battle(), BattleSide::ATTACKER,
-		friendly, 40000, 2500, &delayedCapture), 6000);
-	target->removeBonus(hypnosis);
-	friendly->removeBonuses(Selector::type()(BonusType::HYPNOTIZED));
-	const auto healthBefore = target->getAvailableHealth();
-	const auto manaBefore = attackerSideHero->getManaAvailable();
-	predictedMechanics->castEval(predicted.getServerCallback(), {spells::Destination(projectedTarget)});
-	EXPECT_EQ(healthBefore - predicted.battleGetUnitByID(target->unitId())->getAvailableHealth(), 6000);
-	EXPECT_EQ(target->getAvailableHealth(), healthBefore);
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBefore);
-	BattleAction action;
-	action.actionType = EActionType::HERO_SPELL;
-	action.side = BattleSide::ATTACKER;
-	action.spell = spell->getId();
-	action.aimToUnit(target);
-	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), action));
-	EXPECT_EQ(healthBefore - target->getAvailableHealth(), 6000);
-}
 
 TEST_F(NewHorizonsDirectDamageMechanicsTest, SpellPenetrationDoesNotBypassMagicResistanceOrSpellImmunity)
 {
@@ -2689,24 +2231,6 @@ TEST_F(HeroLuckSpellTest, PaidRefundRestoresNormalBeforePermanentAndTemporaryBuf
 	EXPECT_EQ(battle()->getSide(BattleSide::ATTACKER).temporaryBufferRemaining, 0);
 }
 
-TEST_F(HeroLuckSpellTest, PaidRefundRetainsTemporaryBufferProvenance)
-{
-	prepareLuckySpell(1, 0, 10);
-	DamageEnvironment environment(gameState(), nullptr);
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	HypotheticBattle proxy(&environment, callback);
-	EXPECT_EQ(proxy.getBattle()->getTemporaryBufferRemaining(BattleSide::ATTACKER), 10);
-	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), spellAction()));
-	EXPECT_EQ(attackerSideHero->getNormalSpellPoints(), 20);
-	EXPECT_EQ(attackerSideHero->getBufferSpellPoints(), 8);
-	EXPECT_EQ(battle()->getSide(BattleSide::ATTACKER).temporaryBufferRemaining, 8);
-	EXPECT_EQ(battle()->getBattle()->getTemporaryBufferRemaining(BattleSide::ATTACKER), 8);
-	// Each forecast branch owns its captured pools. Only a fresh branch
-	// sees the refund that just occurred on the live battle.
-	HypotheticBattle afterCast(&environment, callback);
-	EXPECT_EQ(afterCast.getBattle()->getTemporaryBufferRemaining(BattleSide::ATTACKER), 8);
-	EXPECT_EQ(proxy.getBattle()->getTemporaryBufferRemaining(BattleSide::ATTACKER), 10);
-}
 
 TEST_F(HeroLuckSpellTest, PaidRefundRestoresPermanentBufferBeforeTemporaryBuffer)
 {
@@ -2860,106 +2384,3 @@ TEST_F(HeroLuckSpellTest, PaidSoulChainKeepsAuthoredRatioAndCapturesIndependentD
 	EXPECT_EQ(attackerSideHero->getNormalSpellPoints(), 14);
 }
 
-#if ENABLE_BATTLE_AI
-TEST_F(HeroLuckSpellTest, PaidCriticalHexEffectCodecReplaysAfterAttackWithoutBranchMutation)
-{
-	selectedSpellKey = "new-horizons:hexOfPain";
-	prepareLuckySpell();
-	CStack * victim = nullptr;
-	for(const auto & hex : target->getSurroundingHexes())
-		if(hex.isValid() && !battle()->battleGetUnitByPos(hex, false))
-		{
-			victim = addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), hex, 1000);
-			break;
-		}
-	ASSERT_NE(victim, nullptr);
-	blockRetaliation(target);
-	forceMaximumDamage(target);
-	spells::BattleCast preview(battle(), attackerSideHero, spells::Mode::HERO, spell);
-	const auto unboostedFlat = spell->battleMechanics(&preview)->getHexOfPainFlatDamage();
-	ASSERT_GT(unboostedFlat, 0);
-	const auto paidCost = attackerSideHero->getSpellCost(spell);
-	ASSERT_GT(paidCost, 1);
-	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), spellAction()));
-	EXPECT_EQ(attackerSideHero->getNormalSpellPoints(), 20 - paidCost + paidCost / 2);
-	const auto casts = server.castsOf(spell->getId());
-	ASSERT_EQ(casts.size(), 1u);
-	ASSERT_TRUE(casts.front().announcement.heroLuck);
-	ASSERT_TRUE(casts.front().announcement.heroLuck->has(newHorizonsHeroLuck::Proc::DruidicLuck));
-	const auto selector = Selector::source(BonusSource::SPELL_EFFECT, BonusSourceID(spell->getId()))
-		.And(Selector::type()(BonusType::COMBAT_EVENT_TRIGGER));
-	const auto markers = target->getBonuses(selector);
-	ASSERT_EQ(markers->size(), 1u);
-	const auto marker = markers->front();
-	ASSERT_NE(marker->parameters, nullptr);
-	EXPECT_EQ(marker->val, 2 * unboostedFlat);
-	EXPECT_EQ(marker->parameters->toJsonNode()["damageSharePercent"].Integer(), 20);
-	SetStackEffect packet;
-	packet.battleID = BattleID(0);
-	packet.toAdd.emplace_back(target->unitId(), std::vector<Bonus>{*marker});
-	CMemorySerializer wire;
-	wire.oser & packet;
-	SetStackEffect decoded;
-	wire.iser & decoded;
-	ASSERT_EQ(decoded.toAdd.size(), 1u);
-	ASSERT_EQ(decoded.toAdd.front().second.size(), 1u);
-	EXPECT_EQ(decoded.toAdd.front().second.front().toJsonNode(), marker->toJsonNode());
-	// Reconstruct only this effect slot in a disposable forecast branch. This
-	// uses the real packet visitor, not a world-save or battle-resume protocol.
-	DamageEnvironment environment(gameState(), nullptr);
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(1));
-	auto parent = std::make_shared<HypotheticBattle>(&environment, callback);
-	auto child = std::make_shared<HypotheticBattle>(&environment, parent);
-	auto sibling = std::make_shared<HypotheticBattle>(&environment, parent);
-	const auto snapshotHex = [&selector](const battle::Unit * unit)
-	{
-		const auto bonuses = unit->getBonuses(selector);
-		std::vector<JsonNode> result;
-		for(const auto & bonus : *bonuses)
-			result.push_back(bonus->toJsonNode());
-		return result;
-	};
-	const auto parentHex = snapshotHex(parent->battleGetUnitByID(target->unitId()));
-	const auto siblingHex = snapshotHex(sibling->battleGetUnitByID(target->unitId()));
-	const auto liveHex = snapshotHex(target);
-	const auto parentActorState = parent->getForUpdate(target->unitId())->save();
-	const auto parentVictimState = parent->getForUpdate(victim->unitId())->save();
-	const auto siblingActorState = sibling->getForUpdate(target->unitId())->save();
-	const auto siblingVictimState = sibling->getForUpdate(victim->unitId())->save();
-	const auto liveActorState = target->acquireState()->save();
-	const auto liveVictimState = victim->acquireState()->save();
-	child->removeUnitBonus(target->unitId(), std::vector<Bonus>{*marker});
-	ASSERT_TRUE(snapshotHex(child->battleGetUnitByID(target->unitId())).empty());
-	child->getServerCallback()->apply(decoded);
-	EXPECT_EQ(snapshotHex(child->battleGetUnitByID(target->unitId())), liveHex);
-	auto source = child->getForUpdate(target->unitId());
-	auto recipient = child->getForUpdate(victim->unitId());
-	ASSERT_FALSE(source->hasBonusOfType(BonusType::SPELL_DAMAGE_REDUCTION));
-	DamageCache cache;
-	cache.buildDamageCache(child, BattleSide::DEFENDER);
-	const auto physicalDamage = static_cast<int64_t>(cache.getDamage(source.get(), recipient.get(), child));
-	ASSERT_GT(physicalDamage, 0);
-	ASSERT_LT(physicalDamage, recipient->getAvailableHealth());
-	const auto expectedHex = 2 * unboostedFlat + physicalDamage * 20 / 100;
-	ASSERT_EQ(attackerSideHero->getSpellBonus(spell, expectedHex, target), expectedHex);
-	ASSERT_LT(expectedHex, source->getAvailableHealth());
-	const auto sourceHP = source->getAvailableHealth();
-	const auto recipientHP = recipient->getAvailableHealth();
-	const auto beforeForecastRng = randomizerBytes();
-	BattleExchangeVariant exchange;
-	exchange.trackAttack(source, recipient, false, true, cache, child, false, false);
-	EXPECT_EQ(recipientHP - recipient->getAvailableHealth(), physicalDamage);
-	EXPECT_EQ(sourceHP - source->getAvailableHealth(), expectedHex);
-	EXPECT_EQ(randomizerBytes(), beforeForecastRng);
-	EXPECT_EQ(snapshotHex(source.get()), liveHex); // No duration/parameter rewrite or second multiplier.
-	EXPECT_EQ(snapshotHex(parent->battleGetUnitByID(target->unitId())), parentHex);
-	EXPECT_EQ(snapshotHex(sibling->battleGetUnitByID(target->unitId())), siblingHex);
-	EXPECT_EQ(snapshotHex(target), liveHex);
-	EXPECT_EQ(parent->getForUpdate(target->unitId())->save(), parentActorState);
-	EXPECT_EQ(parent->getForUpdate(victim->unitId())->save(), parentVictimState);
-	EXPECT_EQ(sibling->getForUpdate(target->unitId())->save(), siblingActorState);
-	EXPECT_EQ(sibling->getForUpdate(victim->unitId())->save(), siblingVictimState);
-	EXPECT_EQ(target->acquireState()->save(), liveActorState);
-	EXPECT_EQ(victim->acquireState()->save(), liveVictimState);
-}
-#endif

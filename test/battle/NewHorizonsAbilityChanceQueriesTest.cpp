@@ -8,11 +8,6 @@
 #include "../../lib/bonuses/BonusParameters.h"
 #include "../../lib/callback/GameRandomizer.h"
 #include "../../lib/spells/CSpell.h"
-#if ENABLE_BATTLE_AI
-#include "../../AI/BattleAI/NominalAbilityChance.h"
-#include "../../AI/BattleAI/AttackAbilityPrefix.h"
-#include "../../lib/battle/CPlayerBattleCallback.h"
-#endif
 namespace
 {
 class AbilityQueryTest : public BattleTestFixture
@@ -113,76 +108,3 @@ TEST(AbilityChanceCharacterization, ActualBiasedRerollIsDistinctFromNominalIndep
 		auto proof = second; proof.draw = draw; EXPECT_FALSE(proof.triggered());
 	}
 }
-#if ENABLE_BATTLE_AI
-TEST(NominalAbilityChanceTest, ConditionalResourceMassPreservesZeroHundredAndNominalTwenty)
-{
-	const auto zero = nominalAbilityChance::harmful({0, 0}, true), certain = nominalAbilityChance::harmful({100, 0}, true);
-	EXPECT_DOUBLE_EQ(zero[0], 1); EXPECT_DOUBLE_EQ(certain[1], 1);
-	const auto twenty = nominalAbilityChance::harmful({20, 0}, true);
-	EXPECT_NEAR(twenty[0], .8, 1e-12); EXPECT_NEAR(twenty[2], .16, 1e-12); EXPECT_NEAR(twenty[3], .04, 1e-12);
-	EXPECT_NEAR(nominalAbilityChance::success({20, 0}, 0), .2, 1e-12);
-}
-TEST(NominalAbilityChanceTest, FractionalChanceUsesWeightedIntegerSquaresInsteadOfSquareOfMean)
-{
-	EXPECT_NEAR(nominalAbilityChance::success({8, 25}, 1), .006825, 1e-12);
-	EXPECT_NEAR(nominalAbilityChance::availableAfter({8, 25}, 1), .9175, 1e-12);
-	EXPECT_NE(nominalAbilityChance::success({8, 25}, 1), .0825 * .0825);
-	EXPECT_NEAR(nominalAbilityChance::success({0, 50}, 1), .00005, 1e-12);
-	EXPECT_NEAR(nominalAbilityChance::availableAfter({0, 50}, 1), .995, 1e-12);
-	EXPECT_NEAR(nominalAbilityChance::success({99, 50}, 1), .99005, 1e-12);
-	EXPECT_NEAR(nominalAbilityChance::availableAfter({99, 50}, 1), .505, 1e-12);
-}
-TEST(NominalAbilityChanceTest, ScorpicorePrefixConsumesVisibleAllowanceBeforeThePoisonModel)
-{
-	const auto afterParalysis = nominalAbilityChance::availableAfter({20, 0}, 1);
-	EXPECT_NEAR(afterParalysis, .8, 1e-12);
-	EXPECT_NEAR(nominalAbilityChance::success({20, 0}, afterParalysis), .072, 1e-12);
-	// These are nominal marginal model values, not default abilityBias25 native probabilities.
-	EXPECT_NEAR(nominalAbilityChance::success({20, 0}, 1), .04, 1e-12);
-}
-TEST_F(AbilityQueryTest, SharedNativeScorpicoreSelectionAndMechanicsDriveReadOnlyNominalPrefix)
-{
-	prepare(true); ASSERT_TRUE(SpellID(SpellID::PARALYZE).toSpell()->isNegative());
-	AdverseCombatRerollState adverse; adverse.enabled = true;
-	battle()->setAdverseCombatRerollState(BattleSide::DEFENDER, adverse);
-	const auto sourceBefore = source->save(), targetBefore = target->save();
-	const auto prefix = attackAbilityPrefix::query(*battle(), *source, *target, false);
-	EXPECT_TRUE(prefix.adverseFactVisible); EXPECT_TRUE(prefix.eligibilityStableForPoison);
-	EXPECT_EQ(prefix.eligibleHarmfulAttempts, (std::vector<SpellID>{SpellID::PARALYZE}));
-	EXPECT_NEAR(prefix.nominalRerollAvailability, .8, 1e-12);
-	EXPECT_EQ(source->save(), sourceBefore); EXPECT_EQ(target->save(), targetBefore);
-	EXPECT_EQ(battle()->getAdverseCombatRerollState(BattleSide::DEFENDER), adverse);
-}
-TEST_F(AbilityQueryTest, ActualParalysisSpellImmunitySkipsThePrefixAttemptButNotPhysicalPoisonEligibility)
-{
-	prepare(true); AdverseCombatRerollState adverse; adverse.enabled = true;
-	battle()->setAdverseCombatRerollState(BattleSide::DEFENDER, adverse);
-	target->addNewBonus(std::make_shared<Bonus>(BonusDuration::ONE_BATTLE, BonusType::SPELL_IMMUNITY,
-		BonusSource::OTHER, 1, BonusSourceID(), BonusSubtypeID(SpellID(SpellID::PARALYZE))));
-	const auto prefix = attackAbilityPrefix::query(*battle(), *source, *target, false);
-	EXPECT_TRUE(prefix.eligibleHarmfulAttempts.empty()); EXPECT_DOUBLE_EQ(prefix.nominalRerollAvailability, 1);
-	EXPECT_TRUE(newHorizonsToxicSting::livingTarget(*target));
-}
-TEST_F(AbilityQueryTest, OtherEligiblePassiveCastsAreReportedAsUnvaluedEligibilityChanges)
-{
-	prepare(true); AdverseCombatRerollState adverse; adverse.enabled = true;
-	battle()->setAdverseCombatRerollState(BattleSide::DEFENDER, adverse);
-	auto curse = layered(SpellID::CURSE, -1); source->addNewBonus(curse);
-	const auto prefix = attackAbilityPrefix::query(*battle(), *source, *target, false);
-	EXPECT_FALSE(prefix.eligibilityStableForPoison);
-	EXPECT_EQ(prefix.eligibleHarmfulAttempts, (std::vector<SpellID>{SpellID::CURSE, SpellID::PARALYZE}));
-	EXPECT_NEAR(prefix.nominalRerollAvailability, .64, 1e-12);
-	EXPECT_EQ(battle()->getAdverseCombatRerollState(BattleSide::DEFENDER), adverse);
-}
-TEST_F(AbilityQueryTest, HiddenRecipientPolicyDoesNotExposeItsRerollAndNoAbilityCreatesNoPrefix)
-{
-	prepare(); AdverseCombatRerollState adverse; adverse.enabled = true;
-	battle()->setAdverseCombatRerollState(BattleSide::DEFENDER, adverse);
-	CPlayerBattleCallback visible(battle(), PlayerColor(0));
-	const auto hidden = attackAbilityPrefix::query(visible, *source, *target, false);
-	EXPECT_FALSE(hidden.adverseFactVisible); EXPECT_DOUBLE_EQ(hidden.nominalRerollAvailability, 0);
-	EXPECT_TRUE(hidden.eligibleHarmfulAttempts.empty());
-	const auto known = attackAbilityPrefix::query(*battle(), *source, *target, false);
-	EXPECT_TRUE(known.adverseFactVisible); EXPECT_DOUBLE_EQ(known.nominalRerollAvailability, 1);
-}
-#endif

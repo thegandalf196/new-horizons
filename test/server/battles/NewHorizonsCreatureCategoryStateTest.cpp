@@ -14,7 +14,6 @@
 #include "../../../lib/mapObjects/CGHeroInstance.h"
 #include "../../../lib/entities/creature/NewHorizonsCreatureCategoryRules.h"
 #include "../../../lib/battle/CPlayerBattleCallback.h"
-#include "../../../AI/BattleAI/StackWithBonuses.h"
 #include "../../../lib/serializer/CMemorySerializer.h"
 #include "../../../lib/battle/CObstacleInstance.h"
 #include "../../../lib/campaign/CampaignState.h"
@@ -37,7 +36,6 @@
 #include "../../../lib/networkPacks/PacksForClient.h"
 #include <limits>
 #include <stdexcept>
-#include "../../../AI/BattleAI/HypotheticBattle.h"
 
 using namespace newHorizonsCreatures;
 
@@ -297,62 +295,4 @@ TEST_F(NewHorizonsCreatureCategoryStateTest, OldWorldIsAbsentButCurrentBattlePac
 	EXPECT_FALSE(restored->getCreatureCategory(pixie()));
 }
 
-TEST_F(NewHorizonsCreatureCategoryStateTest, RealAiHypotheticProxyUsesBattleSnapshotWithoutWorldFallback)
-{
-	legacyBattleFormat = true;
-	startGame();
-	ASSERT_NO_FATAL_FAILURE(startPreCategoryBattle());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	CategoryEnvironment environment(gameState());
-	HypotheticBattle predicted(&environment, callback);
-	EXPECT_EQ(predicted.battleGetCreatureCategory(pixie()), battle()->battleGetCreatureCategory(pixie()));
-}
 
-TEST_F(NewHorizonsCreatureCategoryStateTest, RealBattleAndAiKeepDifferentMappingAndIdentityFromWorld)
-{
-	startGame();
-	startBattle();
-	auto alternative = contextFixture();
-	alternative["creatures"]["core:pixie"].String() = "champion";
-	alternative["sourceRulesetId"].String() = "new-horizons:otherWorldCategories";
-	const auto * creature = pixie().toCreature();
-	const auto tier = creature->getLevel();
-	const auto attack = creature->getBaseMeleeAttack();
-	const auto upgrades = creature->upgrades;
-	const auto army = attackerSideHero->getArmyStrength();
-	const auto count = attackerSideHero->getStackCount(SlotID(0));
-	const auto capacity = attackerSideHero->getLeadershipCapacity();
-	CategoryWorldCallback otherWorld(*gameState(), alternative);
-	ASSERT_EQ(otherWorld.getCreatureCategory(pixie())->category, CreatureCategory::CHAMPION);
-	CMemorySerializer wire;
-	wire.oser & *battle();
-	wire.iser.cb = &otherWorld;
-	CategoryArmyBinding restoreAttacker{*attackerSideHero, attackerSideHero->battle};
-	CategoryArmyBinding restoreDefender{*defenderSideHero, defenderSideHero->battle};
-	BattleInfo incoming(&otherWorld);
-	ASSERT_EQ(incoming.battleGetCreatureCategory(pixie())->category, CreatureCategory::CHAMPION);
-	wire.iser & incoming;
-	ASSERT_NO_THROW(incoming.localInit());
-	auto callback = std::make_shared<CPlayerBattleCallback>(&incoming, PlayerColor(0));
-	CategoryEnvironment environment(gameState(), &otherWorld);
-	HypotheticBattle predicted(&environment, callback);
-	const auto view = predicted.battleGetCreatureCategory(pixie());
-	ASSERT_TRUE(view);
-	EXPECT_EQ(view->category, CreatureCategory::CORE);
-	EXPECT_EQ(view->sourceRulesetId, "new-horizons:creatureCategories");
-	EXPECT_EQ(otherWorld.getCreatureCategory(pixie())->category, CreatureCategory::CHAMPION);
-	EXPECT_EQ(otherWorld.getCreatureCategory(pixie())->sourceRulesetId, "new-horizons:otherWorldCategories");
-	EXPECT_EQ(creature->getLevel(), tier);
-	EXPECT_EQ(creature->getBaseMeleeAttack(), attack);
-	EXPECT_EQ(creature->upgrades, upgrades);
-	EXPECT_EQ(attackerSideHero->getArmyStrength(), army);
-	EXPECT_EQ(attackerSideHero->getStackCount(SlotID(0)), count);
-	const auto afterCapacity = attackerSideHero->getLeadershipCapacity();
-	ASSERT_EQ(afterCapacity.has_value(), capacity.has_value());
-	if(capacity && afterCapacity)
-	{
-		EXPECT_EQ(afterCapacity->capacity, capacity->capacity);
-		EXPECT_EQ(afterCapacity->used, capacity->used);
-		EXPECT_EQ(afterCapacity->movementPercent, capacity->movementPercent);
-	}
-}

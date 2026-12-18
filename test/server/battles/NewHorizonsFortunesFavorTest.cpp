@@ -14,7 +14,6 @@
 #include "../../../lib/LeadershipMode.h"
 #include "../../../lib/StartInfo.h"
 
-#include "../../../AI/BattleAI/StackWithBonuses.h"
 #include "../../../lib/GameConstants.h"
 #include "../../../lib/GameSettings.h"
 #include "../../../lib/battle/BattleAttackInfo.h"
@@ -26,7 +25,6 @@
 #include "../../../server/CGameHandler.h"
 
 #include <algorithm>
-#include "../../../AI/BattleAI/HypotheticBattle.h"
 
 namespace
 {
@@ -198,27 +196,3 @@ TEST_F(NewHorizonsFortunesFavorTest, AddsDamageOnlyToPositiveLuckyStrike)
 	EXPECT_EQ(battle()->calculateDmgRange(unlucky).damage.min, 2500);
 }
 
-TEST_F(NewHorizonsFortunesFavorTest, LiveAndProjectedExpectedDamageUseTheSameLuckyMultiplier)
-{
-	setLuckRank(MasteryLevel::BASIC);
-	acceptFortuneFavorThroughNormalOffer(attackerSideHero);
-
-	const auto * source = attackerAngel();
-	const auto * target = defenderAngel();
-	const BattleAttackInfo ordinary(source, target, 0, false);
-	auto lucky = ordinary;
-	lucky.luckyStrike = true;
-	const auto expectedStrike = battle()->calculateDmgRange(lucky).damage.min;
-	ASSERT_EQ(expectedStrike, 11250);
-	EXPECT_EQ(battle()->battleExpectedLuckDamage(ordinary), expectedStrike);
-
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	FortunesFavorEnvironment environment(gameState());
-	HypotheticBattle projected(&environment, callback);
-	auto projectedSource = projected.getForUpdate(source->unitId());
-	auto projectedTarget = projected.getForUpdate(target->unitId());
-	ASSERT_NE(static_cast<const battle::Unit *>(projectedSource.get()), static_cast<const battle::Unit *>(source));
-	ASSERT_NE(static_cast<const battle::Unit *>(projectedTarget.get()), static_cast<const battle::Unit *>(target));
-	const BattleAttackInfo projectedAttack(projectedSource.get(), projectedTarget.get(), 0, false);
-	EXPECT_EQ(projected.battleExpectedLuckDamage(projectedAttack), expectedStrike);
-}

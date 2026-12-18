@@ -13,12 +13,6 @@
 #include "../../../lib/spells/NewHorizonsSorcery.h"
 #include "../../../lib/serializer/CMemorySerializer.h"
 #include "../../../lib/networkPacks/PacksForLobby.h"
-#ifdef ENABLE_BATTLE_AI
-#include "../../../AI/BattleAI/StackWithBonuses.h"
-#include "../../../lib/battle/CPlayerBattleCallback.h"
-#include "../../../lib/callback/CBattleCallback.h"
-#include "../../../AI/BattleAI/HypotheticBattle.h"
-#endif
 
 namespace
 {
@@ -34,17 +28,6 @@ public:
 constexpr auto SPELLCRAFT = "new-horizons:spellcraft";
 SpellID spell(const char * key) { return SpellID(SpellID::decode(key)); }
 
-#ifdef ENABLE_BATTLE_AI
-class SpellcraftEnvironment final : public Environment
-{
-	std::shared_ptr<CGameState> state;
-public:
-	explicit SpellcraftEnvironment(std::shared_ptr<CGameState> value) : state(std::move(value)) {}
-	const Services * services() const override { return LIBRARY; }
-	const BattleCb * battle(const BattleID & id) const override { return state->getBattle(id); }
-	const GameCb * game() const override { return state.get(); }
-};
-#endif
 
 class NewHorizonsSpellcraftTargetDurationTest : public NewHorizonsElementalTerrainFixture
 {
@@ -286,28 +269,3 @@ TEST_F(NewHorizonsSpellcraftTargetDurationTest, ExtendedPhantomJsonRejectsOldRea
 	EXPECT_THROW(gameState()->validateExtendSpellSerialization(), std::runtime_error);
 }
 
-#ifdef ENABLE_BATTLE_AI
-TEST_F(NewHorizonsSpellcraftTargetDurationTest, DetachedProjectionCopiesAndConsumesItsOwnAllowanceWithoutTouchingLiveState)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare());
-	auto callback = std::make_shared<CBattleCallback>(battle()->sideToPlayer(BattleSide::ATTACKER), nullptr);
-	callback->onBattleStarted(battle());
-	SpellcraftEnvironment environment(gameState());
-	HypotheticBattle projected(&environment, callback->getBattle(BattleID(0)));
-	const auto mana = attackerSideHero->getManaAvailable();
-	const auto liveHp = enemy->getAvailableHealth();
-	spells::BattleCast cast(&projected, attackerSideHero, spells::Mode::HERO, spell("core:haste").toSpell());
-	const spells::Target target{spells::Destination(projected.battleGetUnitByID(ally->unitId()))};
-	const auto projectedMechanics = cast.mechanicsForTarget(target);
-	ASSERT_TRUE(projectedMechanics->canBeCastAt(target));
-	ASSERT_EQ(projectedMechanics->getExtendSpellBonusRounds(), 1);
-	cast.castEval(projected.getServerCallback(), target);
-	EXPECT_EQ(projected.getExtendSpellLastRound(BattleSide::ATTACKER), projected.getRound());
-	EXPECT_EQ(battle()->getExtendSpellLastRound(BattleSide::ATTACKER), -1);
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana);
-	EXPECT_EQ(enemy->getAvailableHealth(), liveHp);
-	// A second independent forecast starts from authoritative, unspent state.
-	HypotheticBattle independent(&environment, callback->getBattle(BattleID(0)));
-	EXPECT_EQ(independent.getExtendSpellLastRound(BattleSide::ATTACKER), -1);
-}
-#endif

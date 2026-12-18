@@ -8,7 +8,6 @@
 #include "HeroCommandFixture.h"
 #include "../../hero/HistoricalLevelOfferFixture.h"
 
-#include "../../../AI/BattleAI/StackWithBonuses.h"
 #include "../../../lib/GameConstants.h"
 #include "../../../lib/GameLibrary.h"
 #include "../../../lib/GameSettings.h"
@@ -44,7 +43,6 @@
 #include <tuple>
 #include <utility>
 #include <vector>
-#include "../../../AI/BattleAI/HypotheticBattle.h"
 
 namespace
 {
@@ -453,26 +451,6 @@ protected:
 			expectedDamage(rawDamage, specialtyBonuses.back() + UNRELATED_MELEE_BONUS + EXECUTIONER_BONUS));
 		EXPECT_GT(executionerForecast, expertForecast);
 
-		OffenseProjectionEnvironment environment(gameState());
-		std::shared_ptr<CBattleInfoCallback> callback(gameState(), battle());
-		HypotheticBattle projected(&environment, callback);
-		auto projectedAttacker = projected.getForUpdate(specialistAttack->unitId());
-		ASSERT_NE(projectedAttacker, nullptr);
-		const auto selector = coreOffenseDamageSelector();
-		const auto projectedCore = projectedAttacker->getBonuses(selector);
-		ASSERT_NE(projectedCore, nullptr);
-		ASSERT_EQ(projectedCore->size(), 1u);
-		EXPECT_EQ(projectedCore->front()->val, specialtyBonuses.back());
-		projectedAttacker->removeUnitBonus(selector);
-		const auto removedCore = projectedAttacker->getBonuses(selector);
-		EXPECT_TRUE(!removedCore || removedCore->empty());
-		EXPECT_EQ(projectedAttacker->valOfBonuses(BonusType::PERCENTAGE_DAMAGE_BOOST, meleeDamageSubtype()),
-			UNRELATED_MELEE_BONUS)
-			<< "The projected removal preserves an unrelated PERCENTAGE_DAMAGE_BOOST source";
-		const int64_t withoutCore = meleeForecast(*battle(), projectedAttacker.get(), specialistTarget);
-		EXPECT_EQ(withoutCore,
-			expectedDamage(rawDamage, UNRELATED_MELEE_BONUS + EXECUTIONER_BONUS))
-			<< "Hero rank does not restore the removed source-stamped core bonus in a projection";
 
 		activateForAttack(specialistAttack);
 		const auto * active = battle()->battleActiveUnit();

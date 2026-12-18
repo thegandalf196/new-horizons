@@ -11,9 +11,6 @@
 #include "../../PerkTestSetup.h"
 #include "BattleTestFixture.h"
 
-#include "../../../AI/BattleAI/AttackPossibility.h"
-#include "../../../AI/BattleAI/BattleExchangeVariant.h"
-#include "../../../AI/BattleAI/StackWithBonuses.h"
 #include "../../../lib/GameConstants.h"
 #include "../../../lib/GameSettings.h"
 #include "../../../lib/battle/BattleAction.h"
@@ -32,8 +29,6 @@
 
 #include <algorithm>
 #include <memory>
-#include "../../../AI/BattleAI/HypotheticBattle.h"
-#include "../../../AI/BattleAI/HypotheticBattleTypes.h"
 
 namespace
 {
@@ -465,90 +460,3 @@ TEST_F(NewHorizonsChainOfFortuneTest, HypnotizedReactionUsesItsCurrentController
 		<< "The other army's round allowance remains independent";
 }
 
-TEST_F(NewHorizonsChainOfFortuneTest, DetachedCandidateAndSelectedReplayConsumeOnlyTheirOwnPendingGift)
-{
-	startGame();
-	selectChainOfFortune(attackerSideHero);
-	startBattle();
-	auto * source = addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), BattleHex(leftHex), 100);
-	auto * recipient = addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), BattleHex(leftHex + 2), 100);
-	auto * target = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(rightHex), 1000);
-	blockRetaliation(source);
-	blockRetaliation(recipient);
-	blockRetaliation(target);
-	addLuck(source, 1);
-	beginCombat();
-	ASSERT_TRUE(melee(source, target));
-	ASSERT_TRUE(battle()->getSylvanLuckState(BattleSide::ATTACKER).chainFortuneAvailable(recipient->unitId()));
-
-	auto environment = std::make_shared<ChainOfFortuneEnvironment>(gameState());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	auto root = std::make_shared<HypotheticBattle>(environment.get(), callback);
-	auto branch = std::make_shared<HypotheticBattle>(environment.get(), root);
-	auto projectedRecipient = branch->getForUpdate(recipient->unitId());
-	auto projectedTarget = branch->getForUpdate(target->unitId());
-	ASSERT_NE(projectedRecipient, nullptr);
-	ASSERT_NE(projectedTarget, nullptr);
-	BattleAttackInfo candidate(projectedRecipient.get(), projectedTarget.get(), 0, false);
-	EXPECT_EQ(branch->battleGetAttackLuck(projectedRecipient.get(), projectedTarget.get(), false), 1);
-	ASSERT_TRUE(branch->fortuneStrikeIsCertain(candidate));
-
-	DamageCache cache;
-	const auto prediction = AttackPossibility::evaluate(candidate, recipient->getPosition(), cache, branch);
-	ASSERT_FALSE(prediction.fortuneStrikes.empty());
-	ASSERT_TRUE(prediction.fortuneStrikes.front().resolvedLuck);
-	EXPECT_EQ(*prediction.fortuneStrikes.front().resolvedLuck, ProjectedLuckOutcome::POSITIVE);
-	ASSERT_NE(prediction.effectPreview, nullptr);
-	const auto previewState = prediction.effectPreview->getSylvanLuckState(BattleSide::ATTACKER);
-	EXPECT_TRUE(previewState.chainTriggeredThisRound);
-	EXPECT_FALSE(previewState.chainSourceUnitId)
-		<< "The detached positive strike consumes the inherited gift without arming a duplicate";
-	EXPECT_TRUE(branch->getSylvanLuckState(BattleSide::ATTACKER).chainFortuneAvailable(recipient->unitId()));
-	EXPECT_TRUE(root->getSylvanLuckState(BattleSide::ATTACKER).chainFortuneAvailable(recipient->unitId()));
-	EXPECT_TRUE(battle()->getSylvanLuckState(BattleSide::ATTACKER).chainFortuneAvailable(recipient->unitId()));
-
-	// An uncertain candidate still consumes its pending gift in the detached
-	// preview and selected replay, but it must not invent a positive outcome.
-	battle()->luckRollRules.goodChance.assign(10, 50);
-	battle()->luckRollRules.badChance.assign(10, 50);
-	auto unknownRoot = std::make_shared<HypotheticBattle>(environment.get(), callback);
-	auto unknownBranch = std::make_shared<HypotheticBattle>(environment.get(), unknownRoot);
-	auto unknownRecipient = unknownBranch->getForUpdate(recipient->unitId());
-	auto unknownTarget = unknownBranch->getForUpdate(target->unitId());
-	ASSERT_NE(unknownRecipient, nullptr);
-	ASSERT_NE(unknownTarget, nullptr);
-	BattleAttackInfo unknownCandidate(unknownRecipient.get(), unknownTarget.get(), 0, false);
-	EXPECT_FALSE(unknownBranch->fortuneStrikeIsCertain(unknownCandidate));
-
-	DamageCache unknownCache;
-	const auto unknownPrediction = AttackPossibility::evaluate(
-		unknownCandidate, recipient->getPosition(), unknownCache, unknownBranch);
-	ASSERT_FALSE(unknownPrediction.fortuneStrikes.empty());
-	ASSERT_TRUE(unknownPrediction.fortuneStrikes.front().resolvedLuck);
-	EXPECT_EQ(*unknownPrediction.fortuneStrikes.front().resolvedLuck, ProjectedLuckOutcome::UNKNOWN);
-	ASSERT_NE(unknownPrediction.effectPreview, nullptr);
-	const auto unknownPreviewState = unknownPrediction.effectPreview->getSylvanLuckState(BattleSide::ATTACKER);
-	EXPECT_FALSE(unknownPreviewState.chainSourceUnitId);
-	EXPECT_FALSE(unknownPreviewState.positiveLuckUnits.contains(recipient->unitId()));
-	EXPECT_TRUE(unknownRoot->getSylvanLuckState(BattleSide::ATTACKER).chainFortuneAvailable(recipient->unitId()));
-
-	auto unknownSelected = std::make_shared<HypotheticBattle>(environment.get(), unknownRoot);
-	BattleExchangeVariant unknownCommitted;
-	unknownCommitted.trackAttack(unknownPrediction, unknownSelected, unknownCache);
-	const auto selectedUnknownState = unknownSelected->getSylvanLuckState(BattleSide::ATTACKER);
-	EXPECT_FALSE(selectedUnknownState.chainSourceUnitId);
-	EXPECT_FALSE(selectedUnknownState.positiveLuckUnits.contains(recipient->unitId()));
-	EXPECT_TRUE(unknownRoot->getSylvanLuckState(BattleSide::ATTACKER).chainFortuneAvailable(recipient->unitId()));
-	EXPECT_TRUE(battle()->getSylvanLuckState(BattleSide::ATTACKER).chainFortuneAvailable(recipient->unitId()));
-
-	auto sibling = std::make_shared<HypotheticBattle>(environment.get(), root);
-	EXPECT_TRUE(sibling->getSylvanLuckState(BattleSide::ATTACKER).chainFortuneAvailable(recipient->unitId()));
-	auto selected = std::make_shared<HypotheticBattle>(environment.get(), root);
-	BattleExchangeVariant committed;
-	committed.trackAttack(prediction, selected, cache);
-	EXPECT_FALSE(selected->getSylvanLuckState(BattleSide::ATTACKER).chainSourceUnitId)
-		<< "Replaying the selected attack consumes only the selected branch's copy";
-	EXPECT_TRUE(sibling->getSylvanLuckState(BattleSide::ATTACKER).chainFortuneAvailable(recipient->unitId()));
-	EXPECT_TRUE(root->getSylvanLuckState(BattleSide::ATTACKER).chainFortuneAvailable(recipient->unitId()));
-	EXPECT_TRUE(battle()->getSylvanLuckState(BattleSide::ATTACKER).chainFortuneAvailable(recipient->unitId()));
-}

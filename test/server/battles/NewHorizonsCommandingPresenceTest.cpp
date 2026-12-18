@@ -12,7 +12,6 @@
 #include "HeroCommandFixture.h"
 #include "HistoricalOrderFixture.h"
 
-#include "../../../AI/BattleAI/StackWithBonuses.h"
 #include "../../../lib/GameConstants.h"
 #include "../../../lib/GameSettings.h"
 #include "../../../lib/battle/BattleAction.h"
@@ -23,7 +22,6 @@
 #include "../../../lib/modding/CModHandler.h"
 #include "../../../server/CGameHandler.h"
 #include "../../../server/battles/BattleProcessor.h"
-#include "../../../AI/BattleAI/HypotheticBattle.h"
 
 namespace
 {
@@ -222,61 +220,6 @@ TEST_F(NewHorizonsCommandingPresenceTest, AdvancedPerkRequiresLegalBasicThenAdva
 	EXPECT_TRUE(attackerSideHero->hasActivePerk(commandSkill, commandingPresence));
 }
 
-TEST_F(NewHorizonsCommandingPresenceTest, ChargeBenefitEndsOnConsumptionAndIsBranchLocal)
-{
-	preparePresenceBattle();
-	auto * charger = addStack(BattleSide::ATTACKER, creatureByName("core:angel"), BattleHex(89), 100);
-	auto * enemy = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(93), 100);
-	auto * otherFriendly = addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), BattleHex(70), 100);
-	beginPresenceCombat(charger);
-	giveNegativeMorale(charger);
-	giveNegativeMorale(otherFriendly);
-	giveNegativeMorale(enemy);
-	ASSERT_EQ(battle()->battleGetMorale(charger), expectedNegativeMorale());
-	ASSERT_TRUE(issue(HeroCommand::CHARGE));
-	EXPECT_EQ(battle()->battleGetMorale(charger), 0);
-	EXPECT_EQ(battle()->battleGetMorale(otherFriendly), 0);
-	EXPECT_EQ(battle()->battleGetMorale(enemy), expectedNegativeMorale())
-		<< "An enemy unit is not protected by this hero's Order or perk";
-
-	CommandingPresenceEnvironment environment(gameState());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	auto parent = std::make_shared<HypotheticBattle>(&environment, callback);
-	auto branch = std::make_shared<HypotheticBattle>(&environment, parent);
-	auto sibling = std::make_shared<HypotheticBattle>(&environment, parent);
-	auto projected = branch->getForUpdate(charger->unitId());
-	ASSERT_EQ(branch->battleGetMorale(projected.get()), 0);
-	auto branchOrder = branch->battleGetHeroOrderState(BattleSide::ATTACKER);
-	ASSERT_TRUE(branchOrder);
-	branchOrder->consumedUnitIds.push_back(charger->unitId());
-	branch->setHeroOrderState(BattleSide::ATTACKER, branchOrder);
-	EXPECT_EQ(branch->battleGetMorale(branch->getForUpdate(charger->unitId()).get()), expectedNegativeMorale());
-	EXPECT_EQ(parent->battleGetMorale(parent->getForUpdate(charger->unitId()).get()), 0);
-	EXPECT_EQ(sibling->battleGetMorale(sibling->getForUpdate(charger->unitId()).get()), 0);
-	EXPECT_EQ(battle()->battleGetMorale(charger), 0);
-
-	auto control = std::make_shared<Bonus>(BonusDuration::ONE_BATTLE,
-		BonusType::HYPNOTIZED, BonusSource::OTHER, 1, BonusSourceID());
-	charger->addNewBonus(control);
-	ASSERT_EQ(battle()->battleGetOwnerHero(charger), defenderSideHero);
-	EXPECT_EQ(battle()->battleGetMorale(charger), expectedNegativeMorale())
-		<< "An old-side Order and its hero perk do not follow a unit after hostile control changes";
-	charger->removeBonus(control);
-	EXPECT_EQ(battle()->battleGetMorale(charger), 0);
-
-	blockRetaliation(charger);
-	blockRetaliation(enemy);
-	battle()->activeStack = charger->unitId();
-	const auto chargeAttack = BattleAction::makeMeleeAttack(charger, enemy, BattleHex(92), false);
-	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), chargeAttack));
-	const auto consumed = battle()->battleGetHeroOrderState(BattleSide::ATTACKER);
-	ASSERT_TRUE(consumed);
-	EXPECT_TRUE(consumed->containsConsumed(charger->unitId()));
-	EXPECT_EQ(battle()->battleGetMorale(charger), expectedNegativeMorale())
-		<< "The floor ends as soon as this stack spends its one-shot Charge benefit";
-	EXPECT_EQ(battle()->battleGetMorale(otherFriendly), 0)
-		<< "Other unconsumed recipients keep their own Charge benefit";
-}
 
 TEST_F(NewHorizonsCommandingPresenceTest, FocusFireCoversItsShooterCohortButNotMeleeStacks)
 {

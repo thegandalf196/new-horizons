@@ -8,8 +8,6 @@
 #include "../../../lib/GameLibrary.h"
 #include "../../../lib/CStack.h"
 #include "../../../lib/gameState/CGameState.h"
-#include "../../../AI/BattleAI/HypotheticBattle.h"
-#include "../../../AI/BattleAI/StackWithBonuses.h"
 #include <vcmi/Environment.h>
 
 namespace
@@ -121,22 +119,6 @@ TEST_F(PassiveDivineOrderCoverageTest, OrdinaryExpiryRemovesAllDerivedRetaliatio
 	EXPECT_EQ(friendly->counterAttacks.total(), baseline);
 }
 
-TEST_F(PassiveDivineOrderCoverageTest, HypotheticFallbackUsesCurrentBranchCoverageAndPreservesNativeParent)
-{
-	prepare();
-	const auto baseline = friendly->counterAttacks.total();
-	auto state = order(HeroCommand::CHARGE);
-	install(state);
-	DivineCoverageEnvironment environment(gameState());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	auto fallback = std::make_shared<HypotheticBattle>(&environment, callback);
-	auto projected = fallback->getForUpdate(friendly->unitId());
-	EXPECT_EQ(projected->counterAttacks.total(), baseline + 1);
-	state.consumedUnitIds = {friendly->unitId()};
-	fallback->setHeroOrderState(BattleSide::ATTACKER, state);
-	EXPECT_EQ(projected->counterAttacks.total(), baseline);
-	EXPECT_EQ(friendly->counterAttacks.total(), baseline + 1);
-}
 
 
 

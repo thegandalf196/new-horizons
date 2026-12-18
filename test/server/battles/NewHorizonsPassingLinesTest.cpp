@@ -8,7 +8,6 @@
 
 #include "BattleTestFixture.h"
 
-#include "../../../AI/BattleAI/StackWithBonuses.h"
 #include "../../../lib/GameConstants.h"
 #include "../../../lib/GameSettings.h"
 #include "../../../lib/battle/BattleAction.h"
@@ -36,7 +35,6 @@
 #include <string>
 #include <string_view>
 #include <utility>
-#include "../../../AI/BattleAI/HypotheticBattle.h"
 
 namespace
 {
@@ -249,37 +247,6 @@ TEST_F(NewHorizonsPassingLinesTest, WithoutThePerkAFriendlyStackStillSealsTheOnl
 	EXPECT_FALSE(battle()->getReachability(mover).isReachable(corridorDestination));
 }
 
-TEST_F(NewHorizonsPassingLinesTest, FriendlyOccupiedHexIsTransitOnlyAndTheServerAcceptsTheEmptyEndpoint)
-{
-	prepareCorridor();
-	ASSERT_FALSE(mover->hasBonusOfType(BonusType::FLYING));
-	const auto reachability = battle()->getReachability(mover);
-	ASSERT_LT(reachability.distances[blocker->getPosition().toInt()], ReachabilityInfo::INFINITE_DIST);
-	EXPECT_FALSE(reachability.isReachable(blocker->getPosition()));
-	EXPECT_TRUE(reachability.isReachable(corridorDestination));
-	EXPECT_FALSE(battle()->battleGetAvailableHexes(mover, false).contains(blocker->getPosition()));
-	ASSERT_GE(mover->getMovementRange(0), static_cast<int>(reachability.distances[corridorDestination.toInt()]));
-
-	PassingLinesEnvironment environment(gameState());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	HypotheticBattle projected(&environment, callback);
-	const auto projectedMover = projected.getForUpdate(mover->unitId());
-	ASSERT_NE(projectedMover, nullptr);
-	const auto projectedReachability = projected.getReachability(projectedMover.get());
-	EXPECT_TRUE(projectedReachability.isReachable(corridorDestination));
-	EXPECT_FALSE(projectedReachability.isReachable(blocker->getPosition()));
-	EXPECT_EQ(projectedMover->getPosition(), corridorStart);
-
-	activateMover();
-	const auto originalPosition = mover->getPosition();
-	EXPECT_FALSE(moveTo(mover, blocker->getPosition()))
-		<< "A crossed friendly unit is never a legal movement endpoint";
-	EXPECT_EQ(mover->getPosition(), originalPosition);
-	ASSERT_TRUE(moveTo(mover, corridorDestination));
-	EXPECT_EQ(mover->getPosition(), corridorDestination);
-	EXPECT_EQ(projectedMover->getPosition(), corridorStart)
-		<< "The detached AI view remains isolated from the authoritative move";
-}
 
 TEST_F(NewHorizonsPassingLinesTest, HypnotizedDoubleWideFootprintUsesCurrentControllerForTransit)
 {
@@ -315,67 +282,6 @@ TEST_F(NewHorizonsPassingLinesTest, HypnotizedDoubleWideFootprintUsesCurrentCont
 	EXPECT_EQ(mover->getPosition(), corridorDestination);
 }
 
-TEST_F(NewHorizonsPassingLinesTest, OrdinaryMovementThroughTheFormationStillTriggersFireWallAndAiPreview)
-{
-	prepareCorridor();
-	BattleHexArray wallTiles{blocker->getPosition()};
-	const SpellID fireWallTrigger(SpellID::decode("core:fireWallTrigger"));
-	ASSERT_TRUE(fireWallTrigger.hasValue());
-	addObstacle(302, SpellID::FIRE_WALL, fireWallTrigger, BattleSide::DEFENDER,
-		true, false, false, wallTiles, 5);
-
-	const auto realBefore = battle()->getReachability(mover);
-	ASSERT_TRUE(realBefore.isReachable(corridorDestination));
-	PassingLinesEnvironment environment(gameState());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	HypotheticBattle projected(&environment, callback);
-	const auto projectedMover = projected.getForUpdate(mover->unitId());
-	ASSERT_NE(projectedMover, nullptr);
-	EXPECT_TRUE(projected.getReachability(projectedMover.get()).isReachable(corridorDestination));
-
-	activateMover();
-	const auto movementActivation = battle()->getActivationSerial();
-	const auto healthBefore = mover->getAvailableHealth();
-	const auto blockerHealthBefore = blocker->getAvailableHealth();
-	const auto obstaclesBefore = server.obstacleChanges.size();
-	const auto activationsBefore = server.stackActivations.size();
-	ASSERT_TRUE(moveTo(mover, corridorDestination));
-	EXPECT_EQ(mover->getPosition(), corridorDestination);
-	EXPECT_EQ(healthBefore - mover->getAvailableHealth(), 5)
-		<< "The Fire Wall on the crossed occupied footprint triggers exactly once";
-	const auto obstacles = battle()->getAllObstacles();
-	const auto fireWall = std::ranges::find_if(obstacles, [](const auto & obstacle)
-	{
-		return obstacle->ID == SpellID::FIRE_WALL;
-	});
-	ASSERT_NE(fireWall, obstacles.end());
-	const auto * triggered = dynamic_cast<const SpellCreatedObstacle *>(fireWall->get());
-	ASSERT_NE(triggered, nullptr);
-	std::vector<const BattleObstaclesChanged *> wallUpdates;
-	for(size_t index = obstaclesBefore; index < server.obstacleChanges.size(); ++index)
-	{
-		const auto & update = server.obstacleChanges[index];
-		if(update.change.id == 302 && update.change.operation == BattleChanges::EOperation::UPDATE)
-			wallUpdates.push_back(&update);
-	}
-	ASSERT_EQ(wallUpdates.size(), 2u);
-	const auto & movementTrigger = wallUpdates.front()->change.data["obstacle"];
-	EXPECT_EQ(movementTrigger["lastTriggerUnit"].Integer(), mover->unitId());
-	EXPECT_EQ(movementTrigger["lastTriggerActivation"].Integer(), movementActivation);
-	// moveTo also advances the normal queue: the blocker starts inside the wall.
-	ASSERT_EQ(server.stackActivations.size(), activationsBefore + 1);
-	EXPECT_EQ(server.stackActivations.back().stack, blocker->unitId());
-	EXPECT_EQ(server.stackActivations.back().reason, BattleUnitTurnReason::TURN_QUEUE);
-	EXPECT_EQ(battle()->getActivationSerial(), movementActivation + 1);
-	EXPECT_EQ(blockerHealthBefore - blocker->getAvailableHealth(), 5);
-	const auto & activationTrigger = wallUpdates.back()->change.data["obstacle"];
-	EXPECT_EQ(activationTrigger["lastTriggerUnit"].Integer(), blocker->unitId());
-	EXPECT_EQ(activationTrigger["lastTriggerActivation"].Integer(), movementActivation + 1);
-	EXPECT_EQ(triggered->lastTriggerUnit, static_cast<si32>(blocker->unitId()));
-	EXPECT_EQ(triggered->lastTriggerActivation, movementActivation + 1);
-	EXPECT_EQ(projectedMover->getPosition(), corridorStart)
-		<< "Movement preview does not mutate the authoritative or detached stack position";
-}
 
 TEST_F(NewHorizonsPassingLinesTest, HiddenQuicksandAtAFriendlyFootprintStopsBeforeTheOccupiedRun)
 {

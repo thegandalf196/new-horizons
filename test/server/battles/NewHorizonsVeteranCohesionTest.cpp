@@ -15,8 +15,6 @@
 #include "../../../lib/mapObjects/army/CStackBasicDescriptor.h"
 #include "../../../lib/serializer/CMemorySerializer.h"
 #include "../../../lib/spells/NewHorizonsMagic.h"
-#include "../../../AI/BattleAI/StackWithBonuses.h"
-#include "../../../AI/BattleAI/HypotheticBattle.h"
 
 namespace
 {
@@ -258,36 +256,6 @@ TEST_F(NewHorizonsVeteranCohesionTest, SameRankUnselectedAndNonNormalAddedStackD
 	EXPECT_FALSE(state->veteranCohesionEarned);
 }
 
-TEST_F(NewHorizonsVeteranCohesionTest, DetachedParentChildrenAndLiveStackHaveIndependentOnceOnlyReceipts)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare());
-	CohesionEnvironment environment(gameState());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	auto parent = std::make_shared<HypotheticBattle>(&environment, callback);
-	auto child = std::make_shared<HypotheticBattle>(&environment, parent);
-	auto sibling = std::make_shared<HypotheticBattle>(&environment, parent);
-	auto branch = child->getForUpdate(victim->unitId());
-	const auto basis = branch->getBattleStartMaximumAggregateHP();
-	const int raw = branch->valOfBonuses(BonusType::MORALE);
-	auto damage = branch->getAvailableHealth() - basis / 2 + 1;
-	branch->damage(damage);
-	EXPECT_TRUE(branch->veteranCohesionEarned);
-	EXPECT_EQ(branch->valOfBonuses(BonusType::MORALE), raw + 2);
-	EXPECT_FALSE(parent->getForUpdate(victim->unitId())->veteranCohesionEarned);
-	EXPECT_FALSE(sibling->getForUpdate(victim->unitId())->veteranCohesionEarned);
-	EXPECT_FALSE(victim->veteranCohesionEarned);
-	EXPECT_EQ(victim->valOfBonuses(BonusType::MORALE), raw);
-	// A materialized untouched child cannot inherit a later parent's reward.
-	auto parentUnit = parent->getForUpdate(victim->unitId());
-	damage = parentUnit->getAvailableHealth() - basis / 2 + 1;
-	parentUnit->damage(damage);
-	EXPECT_EQ(sibling->getForUpdate(victim->unitId())->valOfBonuses(BonusType::MORALE), raw);
-	auto healing = basis;
-	branch->heal(healing, EHealLevel::RESURRECT, EHealPower::PERMANENT);
-	damage = branch->getAvailableHealth() - basis / 2 + 1;
-	branch->damage(damage);
-	EXPECT_EQ(branch->valOfBonuses(BonusType::MORALE), raw + 2);
-}
 
 TEST_F(NewHorizonsVeteranCohesionTest, NonLivingImmunityAndOrdinaryMoraleCapRemainEffective)
 {

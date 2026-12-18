@@ -10,7 +10,6 @@
 #include "../server/battles/HistoricalLeadershipOrderRules.h"
 #include "../server/battles/HistoricalOrderFixture.h"
 #include "HeroQueueBonusSnapshot.h"
-#include "../../AI/BattleAI/AttackPossibility.h"
 #include "../../lib/GameLibrary.h"
 #include "../../lib/battle/NewHorizonsFrozen.h"
 #include "../../lib/bonuses/BonusSelector.h"
@@ -222,89 +221,5 @@ std::string HeroQueueSelectorTest::state(const CBattleInfoCallback & view) const
 		out << wire(value->getHeroActionAllowances(side)) << wire(value->getHeroOrderStates(side))
 			<< wire(value->getRapidResponseState(side)) << value->getCastSpells(side);
 	return out.str();
-}
-
-std::string HeroQueueSelectorTest::observation()
-{
-	JsonNode result;
-	result["live"].String() = state(*live);
-	result["parent"].String() = state(*parent);
-	result["sibling"].String() = state(*sibling);
-	result["points"].String() = wire(std::vector<int64_t>{attackerSideHero->getManaAvailable(),
-		attackerSideHero->getNormalSpellPoints(), attackerSideHero->getBufferSpellPoints(),
-		defenderSideHero->getManaAvailable(), defenderSideHero->getNormalSpellPoints(), defenderSideHero->getBufferSpellPoints()});
-	result["authorityRng"].String() = wire(*gameHandler->randomizer);
-	result["fixtureRng"].String() = wire(dynamic_cast<CRandomGenerator &>(*getRNG()));
-	result["traffic"].String() = wire(std::vector<size_t>{server.startedActions.size(), server.stackActivations.size(),
-			server.orderStateUpdates.size(), server.attacks.size(), server.injuries.size(), server.battleLogLines.size(),
-			server.casts.size(), server.battleAnimations.size(), server.unitAdditionRounds.size(), server.progressionPackets.size()});
-	return result.toString();
-}
-
-void HeroQueueSelectorTest::characterize(bool requireSubmittedRequest)
-{
-	ASSERT_EQ(battle()->battleActiveUnit(), active);
-	callback = std::make_shared<QueueCallback>();
-	callback->onBattleStarted(battle());
-	live = callback->getBattle(BattleID(0));
-	ASSERT_FALSE(live->battleHasPendingDoubleCommand(BattleSide::ATTACKER));
-	ASSERT_FALSE(live->battleHasPendingPreCombatOrder(BattleSide::ATTACKER));
-	ASSERT_FALSE(live->battleHasPendingPreCombatOrder(BattleSide::DEFENDER));
-	ASSERT_FALSE(battle()->getCrisisCommandState().choice());
-	RecordProperty("coldLive", state(*live));
-	for(const auto * unit : live->battleGetAllUnits(false))
-		(void)unit->ableToRetaliate();
-	RecordProperty("warmLive", state(*live));
-	environment = std::make_shared<QueueEnvironment>(gameState());
-	parent = std::make_shared<HypotheticBattle>(environment.get(), live);
-	child = std::make_shared<HypotheticBattle>(environment.get(), parent);
-	sibling = std::make_shared<HypotheticBattle>(environment.get(), parent);
-	RecordProperty("publicQueue", wire(queue()));
-	const auto before = observation();
-	DamageCache cache;
-	cache.buildDamageCache(child, BattleSide::ATTACKER);
-	BattleEvaluator evaluator(environment, callback, child, cache, active, PlayerColor(0), BattleID(0), BattleSide::ATTACKER, 1.0f, 2);
-	const auto ordinary = evaluator.selectStackAction(active);
-	ASSERT_TRUE(evaluator.canCastSpell());
-	RecordProperty("canCastSpell", "1");
-	// These are the exact queue-call guards, immediately before the real selector.
-	JsonNode guards;
-	guards["mandatoryDoubleCommand"].Bool() = live->battleHasPendingDoubleCommand(BattleSide::ATTACKER);
-	guards["mandatoryPreCombatOrder"].Bool() = live->battleHasPendingPreCombatOrder(BattleSide::ATTACKER);
-	guards["crisisChoice"].Bool() = live->getBattle()->getCrisisCommandState().choice();
-	guards["attackerUnresolvedPreCombat"].Bool() = live->getBattle()->getPreCombatOrderState(BattleSide::ATTACKER).isUnresolved();
-	guards["defenderUnresolvedPreCombat"].Bool() = live->getBattle()->getPreCombatOrderState(BattleSide::DEFENDER).isUnresolved();
-	bool queueGuardsClear = true;
-	for(const auto & [name, flag] : guards.Struct())
-	{
-		(void)name;
-		queueGuardsClear = queueGuardsClear && !flag.Bool();
-	}
-	EXPECT_TRUE(queueGuardsClear);
-	ASSERT_TRUE(callback->heroRequests.empty());
-	ASSERT_TRUE(callback->unitRequests.empty());
-	const bool submitted = evaluator.attemptCastingSpell(active, true);
-	const auto after = observation();
-	EXPECT_EQ(after, before);
-	EXPECT_TRUE(callback->unitRequests.empty());
-	EXPECT_EQ(callback->heroRequests.size(), submitted ? 1u : 0u);
-	RecordProperty("before", before);
-	RecordProperty("after", after);
-	RecordProperty("ordinaryWire", wire(ordinary));
-	RecordProperty("submitted", submitted ? "1" : "0");
-	RecordProperty("requestWires", wire(callback->heroRequests));
-	RecordProperty("unitRequestWires", wire(callback->unitRequests));
-	RecordProperty("suppliedChildAfter", state(*child)); // Not the private no-cast queue state.
-	const bool requestWitness = submitted && callback->heroRequests.size() == 1
-		&& (callback->heroRequests.front().actionType == EActionType::HERO_COMMAND
-			|| callback->heroRequests.front().actionType == EActionType::HERO_SPELL);
-	RecordProperty("queueEntryGuards", guards.toString());
-	RecordProperty("queueEntryWitnessRequired", requireSubmittedRequest ? "1" : "0");
-	RecordProperty("queueEntryWitness", queueGuardsClear && requestWitness ? "submitted-request" : "none");
-	if(requireSubmittedRequest)
-	{
-		EXPECT_TRUE(queueGuardsClear && requestWitness)
-			<< "No queue-entry coverage: canCastSpell and publicQueue alone are insufficient";
-	}
 }
 }

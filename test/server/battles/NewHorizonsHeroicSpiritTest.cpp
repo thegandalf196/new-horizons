@@ -7,7 +7,6 @@
 #include "HistoricalOrderFixture.h"
 #include "HistoricalHasteFixture.h"
 #include "BattleStartSnapshotFixture.h"
-#include "../../../AI/BattleAI/StackWithBonuses.h"
 #include "../../../lib/GameConstants.h"
 #include "../../../lib/GameSettings.h"
 #include "../../../lib/battle/CPlayerBattleCallback.h"
@@ -23,7 +22,6 @@
 #include "../../../lib/networkPacks/SetStackEffect.h"
 #include "../../../lib/serializer/CMemorySerializer.h"
 #include <vcmi/Environment.h>
-#include "../../../AI/BattleAI/HypotheticBattle.h"
 
 namespace
 {
@@ -406,29 +404,6 @@ TEST_F(NewHorizonsHeroicSpiritTest, ZeroMoraleRollChanceDoesNotDisableDeterminis
 	EXPECT_TRUE(ledger.heroicSpiritProcessedReceipts.empty());
 }
 
-TEST_F(NewHorizonsHeroicSpiritTest, ActualCreatureMoraleStillOccursWithoutRetiredRetaliationGrant)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare());
-	actor->counterAttacks.use();
-	ASSERT_EQ(actor->counterAttacks.available(), 0);
-	ASSERT_NO_FATAL_FAILURE(earn());
-	EXPECT_FALSE(actor->heroicSpiritRetaliation);
-	EXPECT_FALSE(actor->heroicSpiritMoralePending);
-	EXPECT_EQ(actor->counterAttacks.total(), 1);
-	EXPECT_EQ(actor->counterAttacks.available(), 0);
-	EXPECT_TRUE(battle()->getHeroActionAllowances(BattleSide::ATTACKER).heroicSpiritProcessedReceipts.empty());
-	SpiritEnvironment environment(gameState());
-	auto parent = std::make_shared<HypotheticBattle>(&environment,
-		std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0)));
-	auto child = std::make_shared<HypotheticBattle>(&environment, parent);
-	auto projected = child->getForUpdate(actor->unitId());
-	projected->hadMorale = false; // Isolated already-earned projection control.
-	ASSERT_TRUE(child->projectEarnedMoraleActivation(actor->unitId()));
-	EXPECT_EQ(projected->counterAttacks.total(), 1);
-	EXPECT_FALSE(projected->heroicSpiritRetaliation);
-	EXPECT_FALSE(actor->heroicSpiritRetaliation);
-	EXPECT_TRUE(actor->hadMorale);
-}
 
 TEST_F(NewHorizonsHeroicSpiritTest, LegacyCreatureFieldsRoundTripButAreInertAndMalformedStateStillRejects)
 {

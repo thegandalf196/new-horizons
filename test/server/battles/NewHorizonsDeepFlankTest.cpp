@@ -6,7 +6,6 @@
 #include "../../PerkTestSetup.h"
 #include "BattleTestFixture.h"
 #include "../../battleAI/PurifyRuleFixtures.h"
-#include "../../../AI/BattleAI/StackWithBonuses.h"
 #include "../../../lib/CSkillHandler.h"
 #include "../../../lib/GameConstants.h"
 #include "../../../lib/GameLibrary.h"
@@ -24,7 +23,6 @@
 #include "../../../server/CGameHandler.h"
 #include "../../../server/battles/BattleProcessor.h"
 #include <vcmi/Environment.h>
-#include "../../../AI/BattleAI/HypotheticBattle.h"
 
 namespace
 {
@@ -175,16 +173,10 @@ protected:
 	void acceptedElementalShot(const std::string & creature)
 	{
 		prepare(true, creature);
+		const auto baseline = battle()->calculateDmgRange(shot()).damage;
 		surround();
 		ASSERT_FALSE(shot().physicalDamage);
 		ASSERT_DOUBLE_EQ(battle()->battleDeepFlankDamagePercent(shot()), 20.0);
-		DeepFlankEnvironment environment(gameState());
-		auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-		auto ordinary = std::make_shared<HypotheticBattle>(&environment, callback);
-		ordinary->getForUpdate(second->unitId())->setPosition(BattleHex(20));
-		BattleAttackInfo ordinaryShot(ordinary->getForUpdate(shooter->unitId()).get(),
-			ordinary->getForUpdate(target->unitId()).get(), 0, true);
-		const auto baseline = ordinary->calculateDmgRange(ordinaryShot).damage;
 		const auto predicted = battle()->calculateDmgRange(shot()).damage;
 		EXPECT_GT(predicted.min, baseline.min);
 		EXPECT_GT(predicted.max, baseline.max);
@@ -271,31 +263,6 @@ TEST_F(NewHorizonsDeepFlankTest, HostileControlAndRemovedContactDoNotCount)
 	EXPECT_DOUBLE_EQ(battle()->battleDeepFlankDamagePercent(shot()), 0.0);
 }
 
-TEST_F(NewHorizonsDeepFlankTest, DetachedMovedContactChangesRealDamageWithoutLeaking)
-{
-	prepare();
-	surround();
-	DeepFlankEnvironment environment(gameState());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	auto parent = std::make_shared<HypotheticBattle>(&environment, callback);
-	auto branch = std::make_shared<HypotheticBattle>(&environment, parent);
-	auto sibling = std::make_shared<HypotheticBattle>(&environment, parent);
-	BattleAttackInfo attack(branch->getForUpdate(shooter->unitId()).get(),
-		branch->getForUpdate(target->unitId()).get(), 0, true);
-	const auto enhanced = branch->calculateDmgRange(attack).damage;
-	branch->getForUpdate(second->unitId())->setPosition(BattleHex(20));
-	EXPECT_DOUBLE_EQ(branch->battleDeepFlankDamagePercent(attack), 0.0);
-	const auto ordinary = branch->calculateDmgRange(attack).damage;
-	EXPECT_GT(enhanced.min, ordinary.min);
-	EXPECT_GT(enhanced.max, ordinary.max);
-	BattleAttackInfo parentAttack(parent->getForUpdate(shooter->unitId()).get(),
-		parent->getForUpdate(target->unitId()).get(), 0, true);
-	EXPECT_DOUBLE_EQ(parent->battleDeepFlankDamagePercent(parentAttack), 20.0);
-	BattleAttackInfo siblingAttack(sibling->getForUpdate(shooter->unitId()).get(),
-		sibling->getForUpdate(target->unitId()).get(), 0, true);
-	EXPECT_DOUBLE_EQ(sibling->battleDeepFlankDamagePercent(siblingAttack), 20.0);
-	EXPECT_DOUBLE_EQ(battle()->battleDeepFlankDamagePercent(shot()), 20.0);
-}
 
 TEST_F(NewHorizonsDeepFlankTest, FormationFightingStopsMultiSideRangedPremium)
 {
@@ -375,34 +342,6 @@ TEST_F(NewHorizonsDeepFlankElementalTest, AcceptedLichPrimaryShotUsesEnhancedFin
 	acceptedElementalShot("core:lich");
 }
 
-TEST_F(NewHorizonsDeepFlankElementalTest, DetachedElementalContactRemovalChangesFinalDamageWithoutLeaking)
-{
-	prepare(true, "core:lich");
-	surround();
-	DeepFlankEnvironment environment(gameState());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	auto parent = std::make_shared<HypotheticBattle>(&environment, callback);
-	auto child = std::make_shared<HypotheticBattle>(&environment, parent);
-	auto sibling = std::make_shared<HypotheticBattle>(&environment, parent);
-	const auto attack = [&](const auto & branch)
-	{
-		return BattleAttackInfo(branch->getForUpdate(shooter->unitId()).get(),
-			branch->getForUpdate(target->unitId()).get(), 0, true);
-	};
-	const auto enhanced = child->calculateDmgRange(attack(child)).damage;
-	child->getForUpdate(second->unitId())->setPosition(BattleHex(20));
-	EXPECT_DOUBLE_EQ(child->battleDeepFlankDamagePercent(attack(child)), 0.0);
-	const auto ordinary = child->calculateDmgRange(attack(child)).damage;
-	EXPECT_GT(enhanced.min, ordinary.min);
-	EXPECT_GT(enhanced.max, ordinary.max);
-	for(const auto & branch : {parent, sibling})
-	{
-		EXPECT_DOUBLE_EQ(branch->battleDeepFlankDamagePercent(attack(branch)), 20.0);
-		EXPECT_EQ(branch->calculateDmgRange(attack(branch)).damage.min, enhanced.min);
-		EXPECT_EQ(branch->calculateDmgRange(attack(branch)).damage.max, enhanced.max);
-	}
-	EXPECT_DOUBLE_EQ(battle()->battleDeepFlankDamagePercent(shot()), 20.0);
-}
 
 TEST_F(NewHorizonsDeepFlankElementalTest, UnselectedElementalPrimaryHasNoPremium)
 {
@@ -411,26 +350,3 @@ TEST_F(NewHorizonsDeepFlankElementalTest, UnselectedElementalPrimaryHasNoPremium
 	EXPECT_DOUBLE_EQ(battle()->battleDeepFlankDamagePercent(shot()), 0.0);
 }
 
-TEST_F(NewHorizonsDeepFlankElementalTest, ElementalCollateralAndNonShotHaveNoPremium)
-{
-	prepare(true, "core:magog");
-	surround();
-	ASSERT_DOUBLE_EQ(battle()->battleDeepFlankDamagePercent(shot()), 20.0);
-	auto secondary = shot();
-	secondary.secondaryAttack = true;
-	EXPECT_DOUBLE_EQ(battle()->battleDeepFlankDamagePercent(secondary), 0.0);
-	DeepFlankEnvironment environment(gameState());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	auto branch = std::make_shared<HypotheticBattle>(&environment, callback);
-	BattleAttackInfo projected(branch->getForUpdate(shooter->unitId()).get(),
-		branch->getForUpdate(target->unitId()).get(), 0, true);
-	projected.secondaryAttack = true;
-	const auto before = branch->calculateDmgRange(projected).damage;
-	branch->getForUpdate(second->unitId())->setPosition(BattleHex(20));
-	const auto after = branch->calculateDmgRange(projected).damage;
-	EXPECT_EQ(before.min, after.min);
-	EXPECT_EQ(before.max, after.max);
-	auto nonShot = shot();
-	nonShot.shooting = false;
-	EXPECT_DOUBLE_EQ(battle()->battleDeepFlankDamagePercent(nonShot), 0.0);
-}

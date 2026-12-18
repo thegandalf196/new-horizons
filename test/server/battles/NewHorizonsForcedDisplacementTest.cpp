@@ -18,10 +18,6 @@
 #include "../../../lib/gameState/GameStatePackVisitor.h"
 #include "../../../lib/modding/CModHandler.h"
 #include "../../../lib/serializer/CMemorySerializer.h"
-#ifdef ENABLE_BATTLE_AI
-#include "../../../AI/BattleAI/StackWithBonuses.h"
-#include "../../../AI/BattleAI/HypotheticBattle.h"
-#endif
 
 namespace
 {
@@ -323,32 +319,3 @@ TEST(NewHorizonsForcedDisplacementProtocolTest, CurrentRawUnknownCauseIsRejected
 	EXPECT_THROW(restored.serialize(memory.iser), std::runtime_error);
 }
 
-#ifdef ENABLE_BATTLE_AI
-TEST_F(NewHorizonsForcedDisplacementTest, DetachedSharedPacketAdmissionAndSiblingIsolation)
-{
-	prepare(true);
-	defend();
-	class ProjectionEnvironment final : public Environment
-	{
-		std::shared_ptr<CGameState> state;
-	public:
-		explicit ProjectionEnvironment(std::shared_ptr<CGameState> value) : state(std::move(value)) {}
-		const Services * services() const override { return LIBRARY; }
-		const BattleCb * battle(const BattleID & id) const override { return state->getBattle(id); }
-		const GameCb * game() const override { return state.get(); }
-	} environment(gameState());
-	std::shared_ptr<CBattleInfoCallback> callback(gameState(), battle());
-	auto parent = std::make_shared<HypotheticBattle>(&environment, callback);
-	auto child = std::make_shared<HypotheticBattle>(&environment, parent);
-	auto sibling = std::make_shared<HypotheticBattle>(&environment, parent);
-	auto rejected = movePacket(target, BattleHex(11, 5), physical);
-	EXPECT_THROW(child->getServerCallback()->apply(rejected), std::runtime_error);
-	EXPECT_EQ(child->battleGetUnitByID(target->unitId())->getPosition(), target->getPosition());
-	auto allowed = movePacket(target, BattleHex(11, 5), magical);
-	ASSERT_NO_THROW(child->getServerCallback()->apply(allowed));
-	EXPECT_EQ(child->battleGetUnitByID(target->unitId())->getPosition(), BattleHex(11, 5));
-	EXPECT_EQ(parent->battleGetUnitByID(target->unitId())->getPosition(), BattleHex(10, 5));
-	EXPECT_EQ(sibling->battleGetUnitByID(target->unitId())->getPosition(), BattleHex(10, 5));
-	EXPECT_EQ(target->getPosition(), BattleHex(10, 5));
-}
-#endif

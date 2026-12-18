@@ -86,18 +86,14 @@ TEST_F(ResistanceHostileEffectsTest, ThePreviewAndTheBattleAICopyShowWhatLands)
 {
 	prepare(SpellID::SLOW, 50);
 	const auto * slow = SpellID(SpellID::SLOW).toSpell();
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), attackerSideHero->getOwner());
-	HostileEffectsEnvironment environment(gameState());
-	HypotheticBattle projected(&environment, callback);
-	spells::BattleCast forecast(&projected, attackerSideHero, spells::Mode::HERO, slow);
+	spells::BattleCast forecast(battle(), attackerSideHero, spells::Mode::HERO, slow);
 	const auto mechanics = slow->battleMechanics(&forecast);
-	const auto target = projected.getForUpdate(resistant->unitId());
-	ASSERT_NE(target, nullptr);
+	const auto * target = resistant;
 	std::optional<int32_t> predicted;
 	mechanics->forEachEffect([&](const spells::effects::Effect & effect)
 	{
 		if(const auto * timed = dynamic_cast<const spells::effects::native::Timed *>(&effect))
-			if(const auto bonuses = timed->preparedRecipientBonuses(mechanics.get(), target.get()))
+			if(const auto bonuses = timed->preparedRecipientBonuses(mechanics.get(), target))
 				for(const auto & bonus : *bonuses)
 					if(isSlowPenalty(bonus.type) && bonus.val < 0)
 						predicted = bonus.val;

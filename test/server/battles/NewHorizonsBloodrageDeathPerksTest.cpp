@@ -16,8 +16,6 @@
 #include "../../../lib/gameState/CGameState.h"
 #include "../../../lib/modding/CModHandler.h"
 #include "../../../lib/serializer/CMemorySerializer.h"
-#include "../../../AI/BattleAI/StackWithBonuses.h"
-#include "../../../AI/BattleAI/HypotheticBattle.h"
 
 namespace
 {
@@ -214,25 +212,6 @@ TEST_F(NewHorizonsBloodrageDeathPerksTest, SummonedAndCloneDeathsDoNotSpendFirst
 	EXPECT_EQ(battle()->getBloodrageDamagePercent(BattleSide::ATTACKER), 0);
 }
 
-TEST_F(NewHorizonsBloodrageDeathPerksTest, DetachedNestedDeathReceiptMatchesLiveWithoutParentMutation)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare());
-	auto * unit = victim("core:ogre");
-	DeathPerksEnvironment environment(gameState());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	auto parent = std::make_shared<HypotheticBattle>(&environment, callback);
-	parent->getForUpdate(unit->unitId());
-	auto child = std::make_shared<HypotheticBattle>(&environment, parent);
-	auto projected = child->getForUpdate(unit->unitId());
-	int64_t lethal = projected->getAvailableHealth();
-	projected->damage(lethal);
-	child->recordBloodrageTransition(projected, true);
-	EXPECT_EQ(child->getBloodrageDamagePercent(BattleSide::ATTACKER), 24);
-	EXPECT_EQ(parent->getBloodrageDamagePercent(BattleSide::ATTACKER), 0);
-	EXPECT_EQ(battle()->getBloodrageDamagePercent(BattleSide::ATTACKER), 0);
-	ASSERT_NO_FATAL_FAILURE(kill(unit));
-	EXPECT_EQ(battle()->getBloodrageDamagePercent(BattleSide::ATTACKER), 24);
-}
 
 TEST_F(NewHorizonsBloodrageDeathPerksTest, CurrentReceiptPersistsAndOldWriterRejectsBeforePrefix)
 {

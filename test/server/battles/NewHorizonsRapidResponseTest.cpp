@@ -22,11 +22,6 @@
 #include "../../../lib/serializer/CMemorySerializer.h"
 #include "../../../server/CGameHandler.h"
 #include "../../../server/battles/BattleProcessor.h"
-#if ENABLE_BATTLE_AI
-#include "../../../AI/BattleAI/StackWithBonuses.h"
-#include <vcmi/Environment.h>
-#include "../../../AI/BattleAI/HypotheticBattle.h"
-#endif
 
 namespace
 {
@@ -179,17 +174,6 @@ protected:
 	}
 };
 
-#if ENABLE_BATTLE_AI
-class RapidEnvironment final : public Environment
-{
-	std::shared_ptr<CGameState> state;
-public:
-	explicit RapidEnvironment(std::shared_ptr<CGameState> value) : state(std::move(value)) {}
-	const Services * services() const override { return LIBRARY; }
-	const BattleCb * battle(const BattleID & id) const override { return state->getBattle(id); }
-	const GameCb * game() const override { return state.get(); }
-};
-#endif
 }
 
 TEST_F(NewHorizonsRapidResponseTest, RealWaitThenEnemyCompletionMovesLatestExistingDelayedSlotOnce)
@@ -359,71 +343,6 @@ TEST(NewHorizonsRapidResponseProtocolTest, ShapeAndPreviousFormatEmptyState)
 	EXPECT_EQ(restored, empty);
 }
 
-#if ENABLE_BATTLE_AI
-TEST_F(NewHorizonsRapidResponseTest, DetachedQueueCaptureConsumptionAndCopyDoNotMutateLiveState)
-{
-	prepare();
-	waitBoth();
-	RapidEnvironment environment(gameState());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	auto projected = std::make_shared<HypotheticBattle>(&environment, callback);
-	projected->completeRapidResponseActivation(enemy->unitId());
-	const auto receipt = projected->getRapidResponseState(BattleSide::ATTACKER);
-	ASSERT_TRUE(receipt.pending());
-	EXPECT_FALSE(battle()->getRapidResponseState(BattleSide::ATTACKER).pending());
-	HypotheticBattle branch(&environment, projected);
-	EXPECT_EQ(branch.getRapidResponseState(BattleSide::ATTACKER), receipt);
-	std::vector<battle::Units> queue;
-	branch.battleGetTurnOrder(queue, 0, 1, -1);
-	ASSERT_FALSE(queue.empty());
-	ASSERT_FALSE(queue.front().empty());
-	EXPECT_EQ(queue.front().front()->unitId(), receipt.pendingUnitId);
-	branch.nextTurn(receipt.pendingUnitId, BattleUnitTurnReason::TURN_QUEUE);
-	EXPECT_EQ(branch.getRapidResponseState(BattleSide::ATTACKER).lastUsedRound, branch.getRound());
-	EXPECT_EQ(projected->getRapidResponseState(BattleSide::ATTACKER), receipt);
-	EXPECT_EQ(battle()->getRapidResponseState(BattleSide::ATTACKER).lastUsedRound, -1);
-}
-
-TEST_F(NewHorizonsRapidResponseTest, ExtraAndContinuationForecastsRetainPendingDelayedSlot)
-{
-	prepare();
-	waitBoth();
-	capture();
-	const auto receipt = battle()->getRapidResponseState(BattleSide::ATTACKER);
-	RapidEnvironment environment(gameState());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	HypotheticBattle projected(&environment, callback);
-	projected.nextTurn(enemy->unitId(), BattleUnitTurnReason::MORALE);
-	EXPECT_EQ(projected.getRapidResponseState(BattleSide::ATTACKER), receipt);
-	projected.nextTurn(enemy->unitId(), BattleUnitTurnReason::PURSUIT_CONTINUATION);
-	EXPECT_EQ(projected.getRapidResponseState(BattleSide::ATTACKER), receipt);
-	std::vector<battle::Units> queue;
-	projected.battleGetTurnOrder(queue, 2, 1);
-	ASSERT_FALSE(queue.empty());
-	ASSERT_EQ(queue.front().size(), 2u);
-	EXPECT_EQ(queue.front()[0]->unitId(), enemy->unitId());
-	EXPECT_EQ(queue.front()[1]->unitId(), receipt.pendingUnitId);
-	EXPECT_EQ(battle()->getRapidResponseState(BattleSide::ATTACKER), receipt);
-}
-
-TEST_F(NewHorizonsRapidResponseTest, CompletedIncapacitatedActorTriggersOnlyItsOwnProjection)
-{
-	prepare();
-	waitBoth();
-	RapidEnvironment environment(gameState());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	HypotheticBattle genuine(&environment, callback), synthetic(&environment, callback);
-	Bonus stopped(BonusDuration::ONE_BATTLE, BonusType::NOT_ACTIVE, BonusSource::OTHER, 1, BonusSourceID());
-	stopped.parameters = std::make_shared<BonusParameters>(static_cast<int32_t>(BattleSide::ATTACKER));
-	genuine.addUnitBonus(enemy->unitId(), {stopped});
-	synthetic.addUnitBonus(enemy->unitId(), {stopped});
-	ASSERT_TRUE(genuine.battleGetUnitByID(enemy->unitId())->hasBonusOfType(BonusType::NOT_ACTIVE));
-	genuine.completeRapidResponseActivation(enemy->unitId());
-	EXPECT_TRUE(genuine.getRapidResponseState(BattleSide::ATTACKER).pending());
-	EXPECT_FALSE(synthetic.getRapidResponseState(BattleSide::ATTACKER).pending());
-	EXPECT_FALSE(battle()->getRapidResponseState(BattleSide::ATTACKER).pending());
-}
-#endif
 
 TEST_F(NewHorizonsRapidResponseTest, JointEarnedHeroicMoralePrecedesRapidWithoutRearmingCompletedNormalSlot)
 {

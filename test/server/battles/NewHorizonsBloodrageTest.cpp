@@ -19,8 +19,6 @@
 #include "../../../lib/modding/CModHandler.h"
 #include "../../../lib/serializer/CMemorySerializer.h"
 #include "../../../lib/battle/CPlayerBattleCallback.h"
-#include "../../../AI/BattleAI/StackWithBonuses.h"
-#include "../../../AI/BattleAI/HypotheticBattle.h"
 #include <stdexcept>
 
 namespace
@@ -276,33 +274,6 @@ TEST_F(NewHorizonsBloodrageRuntimeTest, SurvivingDamageRebirthAndGenuineResurrec
 	EXPECT_EQ(battle()->getBloodrageDamagePercent(BattleSide::ATTACKER), 10);
 }
 
-TEST_F(NewHorizonsBloodrageRuntimeTest, HypotheticalKillAdvancesOnlyIsolatedDamageState)
-{
-	setRank(attackerSideHero, 1);
-	startBattle();
-	auto * attacker = addStack(BattleSide::ATTACKER, creatureByName("core:angel"), BattleHex(leftHex), 10);
-	auto * victim = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(rightHex), 1);
-	auto * nextTarget = addStack(BattleSide::DEFENDER, creatureByName("core:angel"), BattleHex(rightHex + 1), 10);
-	ASSERT_NO_FATAL_FAILURE(requireUnscaledDamage(attackerSideHero, attacker));
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	auto environment = std::make_shared<BloodrageEnvironment>(gameState());
-	auto model = std::make_shared<HypotheticBattle>(environment.get(), callback);
-	auto projectedVictim = model->getForUpdate(victim->unitId());
-	const bool wasAlive = projectedVictim->alive();
-	int64_t lethal = projectedVictim->getAvailableHealth();
-	projectedVictim->damage(lethal);
-	model->recordBloodrageTransition(projectedVictim, wasAlive);
-
-	EXPECT_EQ(model->getBloodrageDamagePercent(BattleSide::ATTACKER), 5);
-	EXPECT_EQ(battle()->getBloodrageDamagePercent(BattleSide::ATTACKER), 0);
-	const auto live = battle()->calculateDmgRange(BattleAttackInfo(attacker, nextTarget, 0, false)).damage;
-	const auto projectedAttacker = model->getForUpdate(attacker->unitId());
-	const auto projectedTarget = model->getForUpdate(nextTarget->unitId());
-	ASSERT_DOUBLE_EQ(model->battleLeadershipReadout(projectedAttacker.get()).efficiency, 1.0);
-	const auto simulated = model->calculateDmgRange(BattleAttackInfo(projectedAttacker.get(), projectedTarget.get(), 0, false)).damage;
-	EXPECT_EQ(simulated.min, live.min * 105 / 100);
-	EXPECT_EQ(simulated.max, live.max * 105 / 100);
-}
 
 TEST_F(NewHorizonsBloodrageRuntimeTest, CounterCapsAndAffectsCreatureDamageAndSharedPreviewOnly)
 {

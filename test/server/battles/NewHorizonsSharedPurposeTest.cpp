@@ -7,7 +7,6 @@
 #include "../../PerkTestSetup.h"
 
 #include "HistoricalOrderFixture.h"
-#include "../../../AI/BattleAI/StackWithBonuses.h"
 #include "../../../lib/battle/CPlayerBattleCallback.h"
 #include "../../../lib/battle/BattleInfo.h"
 #include "../../../lib/GameLibrary.h"
@@ -31,7 +30,6 @@
 
 #include <algorithm>
 #include <string>
-#include "../../../AI/BattleAI/HypotheticBattle.h"
 
 namespace
 {
@@ -434,52 +432,7 @@ public:
 };
 }
 
-TEST_F(NewHorizonsSharedPurposeTest, DetachedAcceptedPairMirrorsLiveWithoutChangingParentOrSibling)
-{
-	prepare();
-	ASSERT_TRUE(cast(SpellID(SpellID::BLESS), friendly));
-	SharedPurposeEnvironment environment(gameState());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	auto parent = std::make_shared<HypotheticBattle>(&environment, callback);
-	auto child = std::make_shared<HypotheticBattle>(&environment, parent);
-	auto sibling = std::make_shared<HypotheticBattle>(&environment, parent);
-	const auto prepared = child->prepareHeroOrderAllowance(BattleSide::ATTACKER);
-	ASSERT_TRUE(prepared);
-	ASSERT_TRUE(child->beginProjectedHeroOrder(BattleSide::ATTACKER, HeroCommand::CHARGE, {}, *prepared));
-	ASSERT_TRUE(child->projectAcceptedHeroOrder(BattleSide::ATTACKER, HeroCommand::CHARGE, {}, *prepared));
-	EXPECT_TRUE(hasPurpose(child->battleGetUnitByID(friendly->unitId())));
-	EXPECT_FALSE(hasPurpose(parent->battleGetUnitByID(friendly->unitId())));
-	EXPECT_FALSE(hasPurpose(sibling->battleGetUnitByID(friendly->unitId())));
-	EXPECT_FALSE(hasPurpose(friendly));
-	ASSERT_TRUE(issue(HeroCommand::CHARGE));
-	EXPECT_TRUE(hasPurpose(friendly));
-	EXPECT_EQ(child->battleGetMorale(child->battleGetUnitByID(friendly->unitId())), battle()->battleGetMorale(friendly));
-}
 
-TEST_F(NewHorizonsSharedPurposeTest, ExistingPurposeParentChildActivationKeepsSiblingParentAndLiveIndependent)
-{
-	prepare();
-	ASSERT_TRUE(issue(HeroCommand::CHARGE));
-	ASSERT_TRUE(cast(SpellID(SpellID::BLESS), friendly));
-	ASSERT_TRUE(hasPurpose(friendly));
-	SharedPurposeEnvironment environment(gameState());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	auto parent = std::make_shared<HypotheticBattle>(&environment, callback);
-	ASSERT_TRUE(hasPurpose(parent->getForUpdate(friendly->unitId()).get()));
-	auto child = std::make_shared<HypotheticBattle>(&environment, parent);
-	auto sibling = std::make_shared<HypotheticBattle>(&environment, parent);
-	ASSERT_TRUE(hasPurpose(child->getForUpdate(friendly->unitId()).get()));
-	ASSERT_TRUE(hasPurpose(sibling->getForUpdate(friendly->unitId()).get()));
-	child->nextTurn(friendly->unitId(), BattleUnitTurnReason::TURN_QUEUE);
-	EXPECT_FALSE(hasPurpose(child->battleGetUnitByID(friendly->unitId())));
-	EXPECT_TRUE(hasPurpose(sibling->battleGetUnitByID(friendly->unitId())));
-	EXPECT_TRUE(hasPurpose(parent->battleGetUnitByID(friendly->unitId())));
-	EXPECT_TRUE(hasPurpose(friendly));
-	activate(friendly);
-	EXPECT_FALSE(hasPurpose(friendly));
-	EXPECT_TRUE(hasPurpose(parent->battleGetUnitByID(friendly->unitId())));
-	EXPECT_TRUE(hasPurpose(sibling->battleGetUnitByID(friendly->unitId())));
-}
 
 using NewHorizonsSharedPurposeProtocolTest = vcmiTestData::OriginalDataTest;
 

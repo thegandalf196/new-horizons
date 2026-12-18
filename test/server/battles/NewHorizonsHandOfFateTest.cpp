@@ -9,7 +9,6 @@
 #include "StdInc.h"
 #include "HeroCommandFixture.h"
 #include "../../../lib/CRandomGenerator.h"
-#include "../../../AI/BattleAI/StackWithBonuses.h"
 #include "../../../lib/battle/CPlayerBattleCallback.h"
 #include "../../../lib/modding/CModHandler.h"
 #include "../../../lib/spells/BattleSpellMechanics.h"
@@ -19,7 +18,6 @@
 #include "../../../lib/spells/NewHorizonsSpellAvailability.h"
 #include "../../../lib/spells/effects/Effects.h"
 #include <vcmi/Environment.h>
-#include "../../../AI/BattleAI/HypotheticBattle.h"
 
 namespace
 {
@@ -358,36 +356,6 @@ TEST_F(NewHorizonsHandOfFateTest, SelectedSpellImmuneRecipientDoesNotCauseReroll
 	EXPECT_EQ(server.castsOf(handOfFateSpell()).front().damage, 320);
 }
 
-TEST_F(NewHorizonsHandOfFateTest, NoOtherSurvivingStackMeansNoCollateralHit)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare(100, 1000));
-
-	// A valid hero spell cannot normally be submitted after a side has lost its
-	// last living stack. Exercise the same authoritative spell effect on a
-	// detached server projection with its only non-primary stack dead.
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	HandOfFatePredictionEnvironment environment(gameState());
-	HypotheticBattle predicted(&environment, callback);
-	auto projectedFriendly = predicted.getForUpdate(friendly->unitId());
-	int64_t lethalDamage = projectedFriendly->getAvailableHealth();
-	projectedFriendly->damage(lethalDamage);
-
-	const auto * projectedPrimary = predicted.battleGetUnitByID(primary->unitId());
-	ASSERT_NE(projectedPrimary, nullptr);
-	const auto primaryBefore = projectedPrimary->getAvailableHealth();
-	spells::BattleCast cast(&predicted, attackerSideHero, spells::Mode::HERO, spell);
-	const auto mechanics = spell->battleMechanics(&cast);
-	spells::Target aim;
-	aim.emplace_back(projectedPrimary);
-	mechanics->castEval(predicted.getServerCallback(), aim);
-
-	const auto * primaryAfter = predicted.battleGetUnitByID(primary->unitId());
-	ASSERT_NE(primaryAfter, nullptr);
-	EXPECT_EQ(primaryBefore - primaryAfter->getAvailableHealth(), 320);
-	EXPECT_EQ(projectedFriendly->getAvailableHealth(), 0);
-	EXPECT_EQ(primary->getAvailableHealth(), 10000)
-		<< "Detached no-spill verification must not mutate the authoritative battle";
-}
 
 TEST_F(NewHorizonsHandOfFateTest, FateDealerSingletonUsesActualOverkillLossOnlyOnce)
 {
@@ -523,26 +491,3 @@ TEST_F(NewHorizonsHandOfFateTest, FateDealerChosenImmuneHostileDoesNotReroll)
 		primaryBefore - primary->getAvailableHealth());
 }
 
-TEST_F(NewHorizonsHandOfFateTest, FateDealerEmptyPoolLeavesDetachedPrimaryDamageUnchanged)
-{
-	enableFateDealer = true;
-	ASSERT_NO_FATAL_FAILURE(prepare());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	HandOfFatePredictionEnvironment environment(gameState());
-	HypotheticBattle predicted(&environment, callback);
-	auto projectedFriendly = predicted.getForUpdate(friendly->unitId());
-	int64_t lethalDamage = projectedFriendly->getAvailableHealth();
-	projectedFriendly->damage(lethalDamage);
-	const auto * projectedPrimary = predicted.battleGetUnitByID(primary->unitId());
-	ASSERT_NE(projectedPrimary, nullptr);
-	const auto primaryBefore = projectedPrimary->getAvailableHealth();
-	const auto forecast = primaryForecast();
-	spells::BattleCast cast(&predicted, attackerSideHero, spells::Mode::HERO, spell);
-	const auto mechanics = spell->battleMechanics(&cast);
-	spells::Target aim;
-	aim.emplace_back(projectedPrimary);
-	mechanics->castEval(predicted.getServerCallback(), aim);
-	EXPECT_EQ(primaryBefore - predicted.battleGetUnitByID(primary->unitId())->getAvailableHealth(), forecast);
-	EXPECT_EQ(projectedFriendly->getAvailableHealth(), 0);
-	EXPECT_EQ(primary->getAvailableHealth(), 10000);
-}

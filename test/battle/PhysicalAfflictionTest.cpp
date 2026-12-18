@@ -11,7 +11,6 @@
 #include "../OriginalDataRequirement.h"
 
 #include "../server/battles/BattleTestFixture.h"
-#include "../../AI/BattleAI/StackWithBonuses.h"
 #include "../../lib/battle/CPlayerBattleCallback.h"
 #include "../../lib/battle/CUnitState.h"
 #include "../../lib/battle/PhysicalAffliction.h"
@@ -30,7 +29,6 @@
 #include <stdexcept>
 #include <string>
 #include <vector>
-#include "../../AI/BattleAI/HypotheticBattle.h"
 
 namespace
 {
@@ -505,131 +503,4 @@ TEST(PhysicalAfflictionPersistenceTest, OlderSaveHandlerRejectsMarkerBeforeWriti
 	EXPECT_EQ(legacy.fieldsWritten, 0u);
 }
 
-TEST_F(PhysicalAfflictionHypotheticTest, DetachedChildRemovesAndRefreshesGenericOtherGroupWithoutMutatingParent)
-{
-	startGame();
-	startBattle();
-	auto * target = addStack(BattleSide::ATTACKER, creatureByName("core:angel"), BattleHex(leftHex), 2);
-	ASSERT_NE(target, nullptr);
-	beginCombat();
 
-	auto environment = std::make_shared<PhysicalAfflictionEnvironment>(gameState());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	auto parent = std::make_shared<HypotheticBattle>(environment.get(), callback);
-
-	const BonusSourceID sourceID(BonusCustomSource(1707));
-	Bonus marker(BonusDuration::N_TURNS, BonusType::PHYSICAL_AFFLICTION,
-		BonusSource::OTHER, 0, sourceID);
-	JsonNode parameters;
-	parameters["kind"].String() = "other";
-	marker.parameters = std::make_shared<BonusParameters>(parameters);
-	marker.turnsRemain = 2;
-	Bonus effect(BonusDuration::N_TURNS, BonusType::STACKS_SPEED, BonusSource::OTHER, -2, sourceID);
-	effect.turnsRemain = 2;
-	parent->addUnitBonus(target->unitId(), {marker, effect});
-
-	const auto parentAfflictions = physicalAfflictions::enumerate(*parent->battleGetUnitByID(target->unitId()));
-	ASSERT_EQ(parentAfflictions.size(), 1u);
-	ASSERT_EQ(parentAfflictions.front().kind, "other");
-	const auto originalOrder = parentAfflictions.front().applicationOrder;
-	ASSERT_EQ(originalOrder, 1);
-	ASSERT_EQ(parentAfflictions.front().effects.size(), 1u);
-
-	HypotheticBattle removalChild(environment.get(), parent);
-	const auto * childUnit = removalChild.battleGetUnitByID(target->unitId());
-	ASSERT_NE(childUnit, nullptr);
-	const auto selected = physicalAfflictions::first(*childUnit);
-	ASSERT_TRUE(selected);
-	const auto removal = physicalAfflictions::removalPlan(*childUnit, *selected);
-	ASSERT_EQ(markerCount(removal), 1u);
-	removalChild.getForUpdate(target->unitId())->removeUnitBonus(removal);
-	EXPECT_TRUE(physicalAfflictions::enumerate(*removalChild.battleGetUnitByID(target->unitId())).empty());
-	const auto afterChildRemovalParent = physicalAfflictions::enumerate(*parent->battleGetUnitByID(target->unitId()));
-	ASSERT_EQ(afterChildRemovalParent.size(), 1u);
-	EXPECT_EQ(afterChildRemovalParent.front().applicationOrder, originalOrder);
-	EXPECT_EQ(afterChildRemovalParent.front().effects.size(), 1u);
-	EXPECT_TRUE(physicalAfflictions::enumerate(*target).empty());
-
-	HypotheticBattle refreshChild(environment.get(), parent);
-	auto refreshedMarker = marker;
-	refreshedMarker.turnsRemain = 5;
-	auto refreshedEffect = effect;
-	refreshedEffect.turnsRemain = 5;
-	refreshChild.getForUpdate(target->unitId())->updateUnitBonus({refreshedMarker, refreshedEffect});
-	const auto * refreshedUnit = refreshChild.battleGetUnitByID(target->unitId());
-	const auto refreshedAfflictions = physicalAfflictions::enumerate(*refreshedUnit);
-	ASSERT_EQ(refreshedAfflictions.size(), 1u);
-	EXPECT_EQ(refreshedAfflictions.front().applicationOrder, originalOrder);
-	ASSERT_EQ(refreshedAfflictions.front().effects.size(), 1u);
-	EXPECT_EQ(refreshedAfflictions.front().effects.front().turnsRemain, 5);
-	const auto projectedMarkers = refreshedUnit->getAllBonuses(CSelector([](const Bonus * bonus)
-	{
-		return bonus->type == BonusType::PHYSICAL_AFFLICTION;
-	}));
-	ASSERT_EQ(projectedMarkers->size(), 1u);
-	const auto afterRefreshParent = physicalAfflictions::enumerate(*parent->battleGetUnitByID(target->unitId()));
-	ASSERT_EQ(afterRefreshParent.size(), 1u);
-	EXPECT_EQ(afterRefreshParent.front().applicationOrder, originalOrder);
-	EXPECT_EQ(afterRefreshParent.front().effects.size(), 1u);
-	EXPECT_TRUE(physicalAfflictions::enumerate(*target).empty());
-}
-
-TEST_F(PhysicalAfflictionHypotheticTest, MarkerOnlyRemovalPreservesTimedEffectAcrossChildUpdatesAndGrandchildren)
-{
-	startGame();
-	startBattle();
-	auto * target = addStack(BattleSide::ATTACKER, creatureByName("core:angel"), BattleHex(leftHex), 2);
-	ASSERT_NE(target, nullptr);
-	beginCombat();
-
-	auto environment = std::make_shared<PhysicalAfflictionEnvironment>(gameState());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	auto parent = std::make_shared<HypotheticBattle>(environment.get(), callback);
-
-	const BonusSourceID groupID(BonusCustomSource(1710));
-	Bonus marker(BonusDuration::N_TURNS, BonusType::PHYSICAL_AFFLICTION,
-		BonusSource::OTHER, 0, groupID);
-	JsonNode parameters;
-	parameters["kind"].String() = "other";
-	marker.parameters = std::make_shared<BonusParameters>(parameters);
-	marker.turnsRemain = 5;
-	Bonus effect(BonusDuration::N_TURNS, BonusType::STACKS_SPEED, BonusSource::OTHER, -2, groupID);
-	effect.turnsRemain = 5;
-	parent->addUnitBonus(target->unitId(), {marker, effect});
-
-	auto markerOnlyChild = std::make_shared<HypotheticBattle>(environment.get(), parent);
-	markerOnlyChild->getForUpdate(target->unitId())->removeUnitBonus(std::vector<Bonus>{marker});
-	EXPECT_TRUE(physicalAfflictions::enumerate(*markerOnlyChild->battleGetUnitByID(target->unitId())).empty());
-	const CSelector groupEffect([&](const Bonus * bonus)
-	{
-		return bonus->type == BonusType::STACKS_SPEED
-			&& bonus->source == BonusSource::OTHER
-			&& bonus->sid == groupID;
-	});
-	auto childEffects = markerOnlyChild->battleGetUnitByID(target->unitId())->getAllBonuses(groupEffect);
-	ASSERT_EQ(childEffects->size(), 1u);
-	EXPECT_EQ(childEffects->front()->turnsRemain, 5);
-
-	const BonusSourceID unrelatedID(BonusCustomSource(1711));
-	Bonus unrelated(BonusDuration::N_TURNS, BonusType::STACKS_SPEED, BonusSource::OTHER, 1, unrelatedID);
-	unrelated.turnsRemain = 5;
-	markerOnlyChild->updateUnitBonus(target->unitId(), {unrelated});
-	markerOnlyChild->nextRound();
-	childEffects = markerOnlyChild->battleGetUnitByID(target->unitId())->getAllBonuses(groupEffect);
-	ASSERT_EQ(childEffects->size(), 1u);
-	EXPECT_EQ(childEffects->front()->turnsRemain, 4);
-
-	auto grandchild = std::make_shared<HypotheticBattle>(environment.get(), markerOnlyChild);
-	EXPECT_TRUE(physicalAfflictions::enumerate(*grandchild->battleGetUnitByID(target->unitId())).empty());
-	const auto grandchildEffects = grandchild->battleGetUnitByID(target->unitId())->getAllBonuses(groupEffect);
-	ASSERT_EQ(grandchildEffects->size(), 1u);
-	EXPECT_EQ(grandchildEffects->front()->val, -2);
-	EXPECT_EQ(grandchildEffects->front()->turnsRemain, 4);
-
-	const auto parentAfflictions = physicalAfflictions::enumerate(*parent->battleGetUnitByID(target->unitId()));
-	ASSERT_EQ(parentAfflictions.size(), 1u);
-	EXPECT_EQ(parentAfflictions.front().applicationOrder, 1);
-	ASSERT_EQ(parentAfflictions.front().effects.size(), 1u);
-	EXPECT_EQ(parentAfflictions.front().effects.front().turnsRemain, 5);
-	EXPECT_TRUE(physicalAfflictions::enumerate(*target).empty());
-}

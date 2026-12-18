@@ -17,9 +17,6 @@
 #include "../../lib/networkPacks/PacksForLobby.h"
 #include "battles/FullGameSnapshotTypes.h"
 #include "../../lib/serializer/CMemorySerializer.h"
-#ifdef ENABLE_BATTLE_AI
-#include "../../AI/BattleAI/SpellTargetsEvaluator.h"
-#endif
 
 namespace
 {
@@ -435,20 +432,6 @@ TEST_F(NewHorizonsStartingBookReplacementTest, RawReadRejectsExplicitNullAndOldT
 	outgoing.iser & savedRaw;
 	EXPECT_FALSE(savedRaw["heroes"]["newHorizons"]["startingSkills"].Struct().contains("startingBookReplacements"));
 }
-#ifdef ENABLE_BATTLE_AI
-TEST_F(NewHorizonsStartingBookReplacementTest, ExistingAiTargetEnumeratorUsesActualInscribedSlow)
-{
-	ASSERT_NO_FATAL_FAILURE(combat(books[2]));
-	ASSERT_TRUE(attackerSideHero->getSpellsInSpellbook().contains(spell(selected.to)));
-	spells::BattleCast castInfo(battle(), attackerSideHero, spells::Mode::HERO, spell(selected.to).toSpell());
-	auto mechanics = spell(selected.to).toSpell()->battleMechanics(&castInfo);
-	const auto targets = SpellTargetEvaluator::getViableTargets(mechanics.get());
-	EXPECT_TRUE(std::ranges::any_of(targets, [this](const spells::Target & target)
-	{
-		return !target.empty() && target.front().unitValue == enemy;
-	}));
-}
-#endif
 }
 
 TEST_F(NewHorizonsStartingBookReplacementTest, AuthoredVoyLightSpellDoesNotBlockUnrelatedFortressInitialization)

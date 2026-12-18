@@ -6,8 +6,6 @@
 
 #include "../../../lib/CStack.h"
 #include "../../../lib/GameConstants.h"
-#include "../../../AI/BattleAI/HypotheticBattle.h"
-#include "../../../AI/BattleAI/StackWithBonuses.h"
 #include "../../../lib/CSkillHandler.h"
 #include "../../../lib/GameLibrary.h"
 #include "../../../lib/IGameSettings.h"
@@ -447,69 +445,7 @@ TEST_F(ResistancePhysicalDamageTest, AnAttackThroughTheBattleIsPreparedAndAHandB
 	EXPECT_THROW(resistance::usedForAttack(unprepared, battle()->getBattle()->getMagicRules()), std::logic_error);
 }
 
-TEST_F(ResistancePhysicalDamageTest, ADealtBlowTheForecastAndTheProjectionOfTheAIAgree)
-{
-	stacks("core:angel");
-	const auto unresisted = estimate().damage;
-	resist(to, resistance::Kind::MELEE, 3000);
-	grant(from, BonusType::RESISTANCE_PENETRATION, 500, resistance::subtypeFor(resistance::Kind::MELEE));
-	const auto forecast = estimate();
-	EXPECT_EQ(forecast.damage.min, resistance::applyToDamage(unresisted.min, 2500));
-	EXPECT_EQ(forecast.damage.max, resistance::applyToDamage(unresisted.max, 2500));
 
-	// The AI weighs the attack on its own copy of the battle and of both units.
-	ResistanceTestEnvironment environment(gameState());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	auto projection = std::make_shared<HypotheticBattle>(&environment, callback);
-	const BattleAttackInfo projected(projection->getForUpdate(from->unitId()).get(),
-		projection->getForUpdate(to->unitId()).get(), 0, false);
-	const auto estimateOfTheAI = projection->calculateDmgRange(projected);
-	EXPECT_EQ(estimateOfTheAI.damage.min, forecast.damage.min);
-	EXPECT_EQ(estimateOfTheAI.damage.max, forecast.damage.max);
-	EXPECT_EQ(estimateOfTheAI.kills.min, forecast.kills.min);
-
-	beginCombat();
-	const auto health = to->getAvailableHealth();
-	ASSERT_TRUE(BattleTestFixture::attack(from, to->getPosition()));
-	const auto dealt = health - to->getAvailableHealth();
-	EXPECT_GE(dealt, forecast.damage.min);
-	EXPECT_LE(dealt, forecast.damage.max);
-	EXPECT_LT(dealt, unresisted.min);
-}
-
-TEST_F(ResistancePhysicalDamageTest, ADealtMagicalShotTheForecastAndTheProjectionOfTheAIAgree)
-{
-	from = addStack(BattleSide::ATTACKER, creatureByName("core:lich"), BattleHex(leftHex - 5), 20);
-	to = addStack(BattleSide::DEFENDER, creatureByName("core:angel"), BattleHex(rightHex), 100);
-	ASSERT_NE(from, nullptr);
-	ASSERT_NE(to, nullptr);
-	const BattleAttackInfo shot(from, to, 0, true);
-	ASSERT_FALSE(shot.physicalDamage);
-	const auto open = battle()->calculateDmgRange(shot).damage;
-	resist(to, resistance::Kind::MAGIC, 5000);
-	const auto forecast = battle()->calculateDmgRange(shot);
-	EXPECT_EQ(forecast.damage.min, resistance::applyToDamage(open.min, 5000));
-	EXPECT_EQ(forecast.damage.max, resistance::applyToDamage(open.max, 5000));
-
-	ResistanceTestEnvironment environment(gameState());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	auto projection = std::make_shared<HypotheticBattle>(&environment, callback);
-	const BattleAttackInfo projected(projection->getForUpdate(from->unitId()).get(),
-		projection->getForUpdate(to->unitId()).get(), 0, true);
-	const auto estimateOfTheAI = projection->calculateDmgRange(projected);
-	EXPECT_EQ(estimateOfTheAI.damage.min, forecast.damage.min);
-	EXPECT_EQ(estimateOfTheAI.damage.max, forecast.damage.max);
-
-	beginCombat();
-	const auto health = to->getAvailableHealth();
-	battle()->activeStack = from->unitId();
-	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), battle()->sideToPlayer(from->unitSide()),
-		BattleAction::makeShotAttack(from, to)));
-	const auto dealt = health - to->getAvailableHealth();
-	EXPECT_GE(dealt, forecast.damage.min);
-	EXPECT_LE(dealt, forecast.damage.max);
-	EXPECT_LT(dealt, open.min);
-}
 
 TEST_F(ResistancePhysicalDamageTest, ABattleSavedInProgressKeepsTheBlock)
 {

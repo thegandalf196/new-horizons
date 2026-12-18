@@ -9,7 +9,6 @@
 #include "StdInc.h"
 #include "BattleTestFixture.h"
 
-#include "../../../AI/BattleAI/StackWithBonuses.h"
 #include "../../../lib/GameConstants.h"
 #include "../../../lib/GameSettings.h"
 #include "../../../lib/callback/GameRandomizer.h"
@@ -29,7 +28,6 @@
 #include <string>
 #include <utility>
 #include <vector>
-#include "../../../AI/BattleAI/HypotheticBattle.h"
 
 namespace
 {
@@ -125,66 +123,6 @@ TEST_F(NewHorizonsMoraleRulesTest, SavedCurveHasTenPointBoundsAndAuthoredSignedC
 	EXPECT_FALSE(newHorizonsMagic::moraleChance(malformed, 10));
 }
 
-TEST_F(NewHorizonsMoraleRulesTest, SavedRulesBoundHeroArmyBattleAndDetachedMorale)
-{
-	startGame();
-	ASSERT_EQ(attackerSideHero->getMagicRules()["morale"]["minimum"].Integer(), -10);
-	ASSERT_EQ(attackerSideHero->getMagicRules()["morale"]["maximum"].Integer(), 10);
-	EXPECT_EQ(attackerSideHero->moraleValWithBonus(25), 10);
-	EXPECT_EQ(attackerSideHero->moraleValWithBonus(-25), -10);
-
-	auto * armyStack = attackerSideHero->getStackPtr(SlotID(0));
-	ASSERT_NE(armyStack, nullptr);
-	EXPECT_EQ(armyStack->moraleValWithBonus(25), 10);
-	EXPECT_EQ(armyStack->moraleValWithBonus(-25), -10);
-
-	startBattle();
-	const auto battleLimits = newHorizonsMagic::moraleLimits(battle()->getMagicRules());
-	ASSERT_TRUE(battleLimits);
-	EXPECT_EQ(battleLimits->first, -10);
-	EXPECT_EQ(battleLimits->second, 10);
-	clearStartingUnits();
-	auto * target = addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), BattleHex(7, 5), 10);
-	addStack(BattleSide::DEFENDER, creatureByName("core:peasant"), BattleHex(12, 5), 10);
-	ASSERT_NE(target, nullptr);
-
-	auto positive = addBonus(target, BonusType::MORALE, 25);
-	EXPECT_EQ(target->moraleVal(), 10);
-	target->removeBonus(positive);
-	auto negative = addBonus(target, BonusType::MORALE, -25);
-	EXPECT_EQ(target->moraleVal(), -10);
-	auto floor = addBonus(target, BonusType::MINIMUM_MORALE, -4);
-	EXPECT_EQ(target->moraleVal(), -4);
-	target->removeBonus(floor);
-	auto maximum = addBonus(target, BonusType::MAX_MORALE);
-	EXPECT_EQ(target->moraleVal(), 10);
-	target->removeBonus(maximum);
-	auto immunity = addBonus(target, BonusType::NO_MORALE);
-	EXPECT_EQ(target->moraleVal(), 0);
-	target->removeBonus(immunity);
-	target->removeBonus(negative);
-
-	MoraleRulesEnvironment environment(gameState());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	auto parent = std::make_shared<HypotheticBattle>(&environment, callback);
-	auto branch = std::make_shared<HypotheticBattle>(&environment, parent);
-	auto sibling = std::make_shared<HypotheticBattle>(&environment, parent);
-	const auto detachedLimits = newHorizonsMagic::moraleLimits(branch->getMagicRules());
-	ASSERT_TRUE(detachedLimits);
-	EXPECT_EQ(detachedLimits->first, -10);
-	EXPECT_EQ(detachedLimits->second, 10);
-	const int originalMorale = battle()->battleGetMorale(target);
-	ASSERT_EQ(originalMorale, 1) << "The same-faction army supplies the baseline Morale bonus";
-	EXPECT_EQ(parent->battleGetMorale(parent->getForUpdate(target->unitId()).get()), originalMorale);
-	auto projected = branch->getForUpdate(target->unitId());
-	auto branchPenalty = std::make_shared<Bonus>(BonusDuration::PERMANENT, BonusType::MORALE,
-		BonusSource::OTHER, -25, BonusSourceID());
-	branch->addUnitBonus(target->unitId(), {*branchPenalty});
-	EXPECT_EQ(branch->battleGetMorale(projected.get()), -10);
-	EXPECT_EQ(parent->battleGetMorale(parent->getForUpdate(target->unitId()).get()), originalMorale);
-	EXPECT_EQ(sibling->battleGetMorale(sibling->getForUpdate(target->unitId()).get()), originalMorale);
-	EXPECT_EQ(battle()->battleGetMorale(target), originalMorale);
-}
 
 TEST_F(NewHorizonsMoraleRulesTest, SavedRollUsesItsSignedCurveAndHundredSidedDice)
 {

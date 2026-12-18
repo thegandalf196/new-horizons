@@ -6,7 +6,7 @@
 
 #include "../server/battles/HeroCommandFixture.h"
 #include "hero/HistoricalCapabilityRules.h"
-#include "AI/BattleAI/BattleAI.h"
+#include "AI/HorizonsBattleAI/HorizonsBattleAI.h"
 #include "AI/Nullkiller2/AIGateway.h"
 #include "AI/Nullkiller2/Engine/Nullkiller.h"
 #include "lib/CPlayerState.h"
@@ -242,7 +242,7 @@ TEST_F(NewHorizonsDemonicReserveAITest, OrdinaryRecruitedNonduplicateArmyProduce
 	auto environment = std::make_shared<ReserveEnvironment>(gameState());
 	auto combatCallback = std::make_shared<ReserveBattleCallback>();
 	combatCallback->onBattleStarted(battle());
-	CBattleAI ai;
+	HorizonsBattleAI ai;
 	ai.initBattleInterface(environment, combatCallback);
 	ai.battleStart(BattleID(0), attackerSideHero, defenderSideHero, int3(4, 4, 0),
 		attackerSideHero, defenderSideHero, BattleSide::ATTACKER, false);

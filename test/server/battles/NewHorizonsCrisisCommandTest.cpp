@@ -18,16 +18,6 @@
 #include "../../../lib/networkPacks/SetStackEffect.h"
 #include "../../../lib/modding/CModHandler.h"
 #include "../../../lib/serializer/CMemorySerializer.h"
-#if ENABLE_BATTLE_AI
-#include "../../../AI/BattleAI/StackWithBonuses.h"
-#include "../../../AI/BattleAI/BattleEvaluator.h"
-#include "../../../AI/BattleAI/BattleAI.h"
-#include "../../../AI/BattleAI/HeroDecisionPressure.h"
-#include "../../../lib/CCreatureHandler.h"
-#include "../../../lib/StartInfo.h"
-#include "../../../lib/callback/CBattleCallback.h"
-#include "../../../AI/BattleAI/HypotheticBattle.h"
-#endif
 
 namespace
 {

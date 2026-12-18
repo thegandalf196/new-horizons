@@ -11,7 +11,6 @@
 #include "../../PerkTestSetup.h"
 #include "BattleTestFixture.h"
 
-#include "../../../AI/BattleAI/StackWithBonuses.h"
 #include "../../../lib/GameConstants.h"
 #include "../../../lib/GameSettings.h"
 #include "../../../lib/battle/AdverseCombatRerollState.h"
@@ -33,7 +32,6 @@
 #include <memory>
 #include <string>
 #include <string_view>
-#include "../../../AI/BattleAI/HypotheticBattle.h"
 
 namespace
 {
@@ -314,32 +312,3 @@ TEST_F(NewHorizonsAdverseCombatRerollTest, NestedAdverseCallbacksKeepCurrentStat
 	EXPECT_FALSE(battle()->getAdverseCombatRerollState(BattleSide::ATTACKER).used);
 }
 
-TEST_F(NewHorizonsAdverseCombatRerollTest, HypotheticalBranchesRejectRetiredAllowanceWithoutChangingParent)
-{
-	startTwistBattle();
-	const auto liveState = battle()->getAdverseCombatRerollState(BattleSide::ATTACKER);
-	ASSERT_FALSE(liveState.enabled);
-	ASSERT_FALSE(liveState.used);
-
-	auto environment = std::make_shared<AdverseCombatRerollEnvironment>(gameState());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	auto root = std::make_shared<HypotheticBattle>(environment.get(), callback);
-	auto branch = std::make_shared<HypotheticBattle>(environment.get(), root);
-	EXPECT_EQ(root->getAdverseCombatRerollState(BattleSide::ATTACKER), liveState);
-	EXPECT_EQ(branch->getAdverseCombatRerollState(BattleSide::ATTACKER), liveState);
-
-	BattleAdverseRerollStateChanged packet;
-	packet.battleID = BattleID(0);
-	packet.side = BattleSide::ATTACKER;
-	packet.state = {true, true};
-	EXPECT_EQ(branch->getBattleID(), packet.battleID);
-	EXPECT_THROW(packet.validateTransitionFrom(liveState), std::runtime_error)
-		<< "A current Druidic Luck selection must not acquire a retired allowance";
-
-	HypotheticBattle nested(environment.get(), branch);
-	EXPECT_EQ(nested.getAdverseCombatRerollState(BattleSide::ATTACKER), liveState)
-		<< "A nested projection retains the current inert allowance";
-	EXPECT_FALSE(branch->getAdverseCombatRerollState(BattleSide::ATTACKER).used);
-	EXPECT_EQ(root->getAdverseCombatRerollState(BattleSide::ATTACKER), liveState);
-	EXPECT_EQ(battle()->getAdverseCombatRerollState(BattleSide::ATTACKER), liveState);
-}

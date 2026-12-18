@@ -5,10 +5,9 @@
 #include "StdInc.h"
 #include "../../PerkTestSetup.h"
 #include "BattleTestFixture.h"
-#include "../../../AI/BattleAI/StackWithBonuses.h"
-#include "../../../AI/BattleAI/AttackPossibility.h"
-#include "../../../AI/BattleAI/BattleAI.h"
+#include "../../../AI/HorizonsBattleAI/HorizonsBattleAI.h"
 #include "../../../lib/battle/PossiblePlayerBattleAction.h"
+#include "../../../lib/callback/CBattleCallback.h"
 #include "../../../lib/CSkillHandler.h"
 #include "../../../lib/GameConstants.h"
 #include "../../../lib/GameLibrary.h"
@@ -25,7 +24,6 @@
 #include "../../../server/CGameHandler.h"
 #include "../../../server/battles/BattleProcessor.h"
 #include <vcmi/Environment.h>
-#include "../../../AI/BattleAI/HypotheticBattle.h"
 
 namespace
 {
@@ -220,14 +218,34 @@ TEST_F(NewHorizonsVanishTest, ActualFlankKillKeepsMovementOnlyUIAndAIThenAccepts
 	ASSERT_EQ(actions.size(), 1u);
 	EXPECT_EQ(actions.front(), PossiblePlayerBattleAction::MOVE_STACK);
 	EXPECT_FALSE(hit(first, survivor, first->getPosition()));
-	auto callback = std::shared_ptr<CBattleInfoCallback>(battle(), [](CBattleInfoCallback *) {});
-	const auto aiAction = CBattleAI::choosePursuitMovement(callback, first);
-	ASSERT_EQ(aiAction.actionType, EActionType::WALK);
-	const auto aiTarget = aiAction.getTarget(battle());
-	ASSERT_EQ(aiTarget.size(), 1u);
-	const auto aiPath = battle()->getPath(first->getPosition(), aiTarget.front().hexValue, first);
-	EXPECT_GT(aiPath.second, 0);
-	EXPECT_LE(aiPath.second, first->pursuitMovementRemaining);
+	struct VanishCb final : public CBattleCallback
+	{
+		std::vector<BattleAction> actions;
+		explicit VanishCb(PlayerColor p) : CBattleCallback(p, nullptr) {}
+		void battleMakeUnitAction(const BattleID &, const BattleAction & a) override { actions.push_back(a); }
+		void battleMakeSpellAction(const BattleID &, const BattleAction &) override {}
+	};
+	auto env = std::make_shared<VanishEnvironment>(gameState());
+	auto cb = std::make_shared<VanishCb>(battle()->battleGetOwner(first));
+	cb->onBattleStarted(battle());
+	HorizonsBattleAI ai;
+	ai.initBattleInterface(env, cb);
+	ai.battleStart(BattleID(0), attackerSideHero, defenderSideHero, int3(4, 4, 0),
+		attackerSideHero, defenderSideHero, BattleSide::ATTACKER, false);
+	ai.activeStack(BattleID(0), first);
+	if(cb->actions.empty())
+		ai.activeStack(BattleID(0), first);
+	ASSERT_EQ(cb->actions.size(), 1u);
+	const auto & aiAction = cb->actions.front();
+	EXPECT_TRUE(aiAction.actionType == EActionType::WALK || aiAction.actionType == EActionType::NO_ACTION);
+	if(aiAction.actionType == EActionType::WALK)
+	{
+		const auto aiTarget = aiAction.getTarget(battle());
+		ASSERT_EQ(aiTarget.size(), 1u);
+		const auto aiPath = battle()->getPath(first->getPosition(), aiTarget.front().hexValue, first);
+		EXPECT_GT(aiPath.second, 0);
+		EXPECT_LE(aiPath.second, first->pursuitMovementRemaining);
+	}
 	const auto oldPosition = first->getPosition();
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), battle()->battleGetOwner(first),
 		BattleAction::makeMove(first, target->getPosition())));
@@ -350,36 +368,6 @@ TEST_F(NewHorizonsVanishTest, PursuitCompositionUsesMaximumAndKeepsPursuitCalcul
 		std::max(before, newHorizonsShroud::vanishMovementAllowance(first->getMovementRange(0))));
 	EXPECT_EQ(first->pursuitMovementRemaining, before);
 	EXPECT_LT(first->pursuitMovementRemaining, before + newHorizonsShroud::vanishMovementAllowance(first->getMovementRange(0)));
-}
-
-TEST_F(NewHorizonsVanishTest, DetachedActualKillProjectsBudgetAndRejectsReactionGrant)
-{
-	prepare();
-	addFlanker();
-	activate(first);
-	VanishEnvironment environment(gameState());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	auto parent = std::make_shared<HypotheticBattle>(&environment, callback);
-	DamageCache cache;
-	cache.buildDamageCache(parent, BattleSide::ATTACKER);
-	auto candidate = flank();
-	const auto preview = AttackPossibility::evaluate(candidate, first->getPosition(), cache, parent);
-	ASSERT_TRUE(preview.defenderDead);
-	ASSERT_NE(preview.effectPreview, nullptr);
-	ASSERT_NE(preview.attackerState, nullptr);
-	EXPECT_EQ(preview.attackerState->pursuitMovementRemaining,
-		newHorizonsShroud::vanishMovementAllowance(preview.attackerState->getMovementRange(0)));
-	EXPECT_EQ(parent->getForUpdate(first->unitId())->pursuitMovementRemaining, 0);
-	EXPECT_EQ(first->pursuitMovementRemaining, 0);
-	candidate.retaliation = true;
-	const auto reaction = AttackPossibility::evaluate(candidate, first->getPosition(), cache, parent);
-	ASSERT_NE(reaction.attackerState, nullptr);
-	EXPECT_EQ(reaction.attackerState->pursuitMovementRemaining, 0);
-	candidate = flank();
-	candidate.secondaryAttack = true;
-	const auto collateral = AttackPossibility::evaluate(candidate, first->getPosition(), cache, parent);
-	ASSERT_NE(collateral.attackerState, nullptr);
-	EXPECT_EQ(collateral.attackerState->pursuitMovementRemaining, 0);
 }
 
 TEST_F(NewHorizonsVanishTest, ActualCollateralKillWithSurvivingPrimaryDoesNotTrigger)

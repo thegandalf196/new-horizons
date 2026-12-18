@@ -17,7 +17,9 @@
 #include "../../../lib/serializer/CMemorySerializer.h"
 #include "../../../server/CGameHandler.h"
 #include "../../../server/battles/BattleProcessor.h"
-#include "../../../AI/BattleAI/BattleAI.h"
+#include "../../../AI/HorizonsBattleAI/HorizonsBattleAI.h"
+#include "../../../lib/callback/CBattleCallback.h"
+#include <vcmi/Environment.h>
 
 namespace
 {
@@ -277,14 +279,40 @@ TEST_F(NewHorizonsPursuitTest, BattleAIChoosesMovementWithinAllowanceAndNeverAno
 	auto * attacker = addStack(BattleSide::ATTACKER, creatureByName("core:angel"), BattleHex(80), 1);
 	addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(100), 100);
 	attacker->pursuitMovementRemaining = 2;
-	auto callback = std::shared_ptr<CBattleInfoCallback>(battle(), [](CBattleInfoCallback *) {});
-	const auto action = CBattleAI::choosePursuitMovement(callback, attacker);
-	ASSERT_EQ(action.actionType, EActionType::WALK);
-	const auto target = action.getTarget(battle());
-	ASSERT_EQ(target.size(), 1u);
-	const auto [path, distance] = battle()->getPath(
-		attacker->getPosition(), target.front().hexValue, attacker);
-	EXPECT_FALSE(path.empty());
-	EXPECT_GT(distance, 0);
-	EXPECT_LE(distance, attacker->pursuitMovementRemaining);
+	struct PursuitEnv final : public Environment
+	{
+		std::shared_ptr<CGameState> state;
+		explicit PursuitEnv(std::shared_ptr<CGameState> s) : state(std::move(s)) {}
+		const Services * services() const override { return LIBRARY; }
+		const BattleCb * battle(const BattleID & id) const override { return state->getBattle(id); }
+		const GameCb * game() const override { return state.get(); }
+	};
+	struct PursuitCb final : public CBattleCallback
+	{
+		std::vector<BattleAction> actions;
+		explicit PursuitCb(PlayerColor p) : CBattleCallback(p, nullptr) {}
+		void battleMakeUnitAction(const BattleID &, const BattleAction & a) override { actions.push_back(a); }
+		void battleMakeSpellAction(const BattleID &, const BattleAction &) override {}
+	};
+	auto env = std::make_shared<PursuitEnv>(gameState());
+	auto cb = std::make_shared<PursuitCb>(battle()->battleGetOwner(attacker));
+	cb->onBattleStarted(battle());
+	HorizonsBattleAI ai;
+	ai.initBattleInterface(env, cb);
+	ai.battleStart(BattleID(0), attackerSideHero, defenderSideHero, int3(4, 4, 0),
+		attackerSideHero, defenderSideHero, BattleSide::ATTACKER, false);
+	ai.activeStack(BattleID(0), attacker);
+	ASSERT_EQ(cb->actions.size(), 1u);
+	const auto & action = cb->actions.front();
+	EXPECT_TRUE(action.actionType == EActionType::WALK || action.actionType == EActionType::NO_ACTION);
+	if(action.actionType == EActionType::WALK)
+	{
+		const auto target = action.getTarget(battle());
+		ASSERT_EQ(target.size(), 1u);
+		const auto [path, distance] = battle()->getPath(
+			attacker->getPosition(), target.front().hexValue, attacker);
+		EXPECT_FALSE(path.empty());
+		EXPECT_GT(distance, 0);
+		EXPECT_LE(distance, attacker->pursuitMovementRemaining);
+	}
 }

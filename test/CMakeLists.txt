@@ -262,7 +262,6 @@ set(test_SRCS
 
 		battle/AutocombatPreferencesTest.cpp
 		battle/SpellResponseStateTest.cpp
-		battle/NewHorizonsCounterBatteryAITest.cpp
 		battle/BattleDeploymentOrderTest.cpp
 		battle/CasualtyProvenanceTest.cpp
 		battle/HeroActionAllowanceStateTest.cpp
@@ -284,9 +283,6 @@ set(test_SRCS
 		battle/CHealthTest.cpp
 		battle/CHealthValueContextTest.cpp
 		battle/FocusMagicValueStateTest.cpp
-		battleAI/ForecastEffectStateTest.cpp
-		battleAI/ForecastEffectNativeTest.cpp
-		battleAI/SearchBudgetTest.cpp
 		battle/CUnitStateTest.cpp
 		battle/HealingReceiptTest.cpp
 		battle/NewHorizonsCartEffectsTest.cpp
@@ -380,7 +376,6 @@ set(test_SRCS
 		bonus/OwnedRecipientRootQueryTest.cpp
 		battle/OwnedUnitBonusFrameTest.cpp
 	battle/OwnedFrameBranchQueriesTest.cpp
-	battleAI/OwnedStackQuerySourceTest.cpp
 	bonus/OwnedSourceExportRoleTest.cpp
 	bonus/OwnedSourceRelationRecipeTest.cpp
 		battle/StackFormSourceIdentityTest.cpp
@@ -605,7 +600,6 @@ set(test_SRCS
 		spells/NewHorizonsDirectDamageTest.cpp
 		spells/NewHorizonsAdventureMagicTest.cpp
 		spells/NewHorizonsMagicTest.cpp
-		spells/NewHorizonsVinesProjectionReceiptTest.cpp
 		spells/OrientedSpellPatternTest.cpp
 		spells/MagicalDamageReductionTest.cpp
 		spells/NewHorizonsMagicArrowTest.cpp
@@ -613,24 +607,11 @@ set(test_SRCS
 		battle/NewHorizonsElementalAttunementTest.cpp
 		battle/NewHorizonsElementalTidesTest.cpp
 		server/battles/NewHorizonsElementalTidesCombatTest.cpp
-		battleAI/NativeRulesResourceProjectionTest.cpp
-		battleAI/AttunementAllegianceProjectionTest.cpp
 		server/battles/NewHorizonsMagicArrowChargeMechanicsTest.cpp
 		server/battles/NewHorizonsFiniteCommandTest.cpp
 		serializer/NewHorizonsFixedOrdinaryPolicySerializationTest.cpp
 		serializer/CurrentOrdinaryOwnerFixture.h
-		battleAI/NativeSpecialtyProjectionTest.cpp
-		battleAI/NativePassiveSpecialtyProjectionTest.cpp
-		battleAI/NativeSpecialtyProcAITest.cpp
-		battleAI/NativeStunProjectionTest.cpp
 		nullkiller2/NewHorizonsGoldStandardAITest.cpp
-		battleAI/NativeCreatureCapabilityAITest.cpp
-		battleAI/BarrageProbabilityTest.cpp
-		battleAI/KrellionOpportunityTest.cpp
-		battleAI/RunicReflectionValueTest.cpp
-		battleAI/PhysicalCleanseMobilityTest.cpp
-		battleAI/BarrageValueTest.cpp
-		battleAI/AttackControllerProjectionTest.cpp
 		server/battles/NewHorizonsRisingTideTransitionTest.cpp
 		server/battles/NewHorizonsSpecialtyRoundEventsTest.cpp
 		server/battles/NewHorizonsPassiveSpecialtyTest.cpp
@@ -657,7 +638,6 @@ set(test_SRCS
 		server/battles/StoneboundPeriodicDamageTest.cpp
 		server/NewHorizonsGoldStandardUpgradeTest.cpp
 		server/battles/NewHorizonsCreatureSpecialtyCapabilityTest.cpp
-		battleAI/StoneboundPeriodicProjectionTest.cpp
 		server/battles/CommittedBonusOperationsTest.cpp
 		server/battles/NewHorizonsSpecialtyStrikeEventsTest.cpp
 		server/battles/NewHorizonsSpecialtyEventFixture.h
@@ -669,22 +649,15 @@ set(test_SRCS
 		spells/NewHorizonsSpellAvailabilityTest.cpp
 		spells/NewHorizonsModCompatibilityTest.cpp
 		spells/NewHorizonsSorceryTest.cpp
-		battleAI/MetamagicStochasticProjectionTest.cpp
 		server/battles/NewHorizonsFocusAndRecallIntegrationTest.cpp
 		spells/SpellEffectScalingProfileTest.cpp
 		server/battles/NewHorizonsForceLanceAdmissionTest.cpp
-		battleAI/FocusMagicProjectionTest.cpp
 		spells/NewHorizonsMetamagicResolutionTest.cpp
 		spells/NewHorizonsMetamagicDoubleCastTest.cpp
 		server/battles/NewHorizonsMetamagicCompletionTest.cpp
 		spells/effects/NewHorizonsSorceryEffectsTest.cpp
 		PerkStateFixture.h
 		battle/MechanicsPresenceTest.cpp
-		battleAI/FlatDamageInputsTest.cpp
-		battleAI/MechanicsPresenceAITest.cpp
-		battleAI/UnitHotStatsAITest.cpp
-		battleAI/HeroRefinementBudgetTest.cpp
-		battleAI/NativeRosterDecisionProfileTest.cpp
 		hero/CompiledPerkCatalogueTest.cpp
 		hero/CompiledPerkLookupBenchmark.cpp
 		nativeRules/CapturedRulePoolTest.cpp
@@ -703,16 +676,9 @@ set(test_SRCS
 		nativeRules/CompiledRuleExecutionAuditTest.cpp
 		server/battles/CompiledCreatureSpecialtyBindingTest.cpp
 		server/battles/CapturedRulePersistenceTest.cpp
-		battleAI/HeroSpellRefinementTest.cpp
-		benchmark/NativeBenchmarkEvidence.h
-		benchmark/NativeEncounterBenchmarkSupport.h
-		benchmark/NativeEncounterBenchmarkTest.cpp
-		benchmark/NativeWorldBenchmarkTest.cpp
 		serializer/RollingReplayPolicyTest.cpp
 		hero/ExclusivePerkProgressionTest.cpp
 		network/NewHorizonsSorceryRetirementBoundaryTest.cpp
-		battleAI/MetamagicExpectedValueTest.cpp
-		battleAI/OrdinaryEffectLifetimeAITest.cpp
 		spells/NewHorizonsRegenerationTest.cpp
 		spells/NewHorizonsRealityWarpPlannerTest.cpp
 		spells/NewHorizonsRealityWarpCollectionTest.cpp
@@ -775,7 +741,6 @@ set(test_SRCS
 		server/battles/ResistanceMagicRowsTest.cpp
 		server/battles/ResistanceAbilityDamageTest.cpp
 		server/battles/ResistanceMagicShotTest.cpp
-		server/battles/MagicShotForecastTest.cpp
 		server/battles/MagicShotLastStandTest.cpp
 		server/battles/MagicShotRainTest.cpp
 		server/battles/MagicShotStrikeTest.cpp
@@ -906,8 +871,6 @@ set(test_SRCS
 		server/battles/NewHorizonsInfernoSpellSpecialtiesTest.cpp
 		server/battles/NewHorizonsSephinrothRewardTest.cpp
 		server/battles/NewHorizonsDungeonSpellSpecialtiesTest.cpp
-		battleAI/HypotheticHiddenManaTest.cpp
-		battleAI/HeroActionRefusalGuardTest.cpp
 		server/battles/NewHorizonsZubinSpellcraftTest.cpp
 		server/battles/NewHorizonsFortressAdventureSpecialtiesTest.cpp
 		server/battles/NewHorizonsConfluxRetainedScalingTest.cpp
@@ -1115,7 +1078,6 @@ set(test_SRCS
 		server/battles/NewHorizonsCounterpressureTest.cpp
 		server/battles/NewHorizonsPreciseCastingTest.cpp
 		server/battles/NewHorizonsForcedDisplacementTest.cpp
-		battleAI/NewHorizonsPreciseCastingAITest.cpp
 		server/battles/NewHorizonsStormOfDaggersTest.cpp
 		server/battles/NewHorizonsSanctuaryTest.cpp
 		server/battles/NewHorizonsSanctuaryKeeperTest.cpp
@@ -1127,11 +1089,8 @@ set(test_SRCS
 		server/battles/NewHorizonsCorpsePreservationTest.cpp
 		server/battles/NewHorizonsRedeploymentTest.cpp
 		server/battles/NewHorizonsEarthquakeTest.cpp
-		battleAI/NewHorizonsEarthquakeAITest.cpp
-		battleAI/NewHorizonsCreatureSiegeAITest.cpp
 		server/battles/NewHorizonsHavocStructuresTest.cpp
 		server/battles/NewHorizonsFriendlyFireTest.cpp
-		battleAI/NewHorizonsHavocStructuresAITest.cpp
 		server/battles/NewHorizonsVenomancerTest.cpp
 		server/battles/NewHorizonsRegenerationTest.cpp
 		server/battles/NewHorizonsBerserkProfileTest.cpp
@@ -1325,9 +1284,6 @@ set(test_HEADERS
 		OverkillRandomPrayerRules.h
 		ReleasedEstatesCaptures.h
 		ActivatedOrdinarySpecialties.h
-		battleAI/HeroActionTimingCapture.h
-		battleAI/HeroQueueSelectorFixture.h
-		battleAI/HeroExpectedSpellFixture.h
 		battleAI/PurifyRuleFixtures.h
 		battleAI/HeroQueueBonusSnapshot.h
  		StdInc.h
@@ -1337,17 +1293,6 @@ set(test_HEADERS
 		JsonComparer.h
 		SpellPointTestUtils.h
 		HeroLevelUpTestReplies.h
-		battleAI/InitialExportWorldFixture.h
-		battleAI/OriginalMeleeSequenceFixture.h
-		battleAI/BattlecraftPreemptiveAIFixture.h
-		battleAI/OwnedExportLifecycleFixture.h
-		battleAI/LegacyOrderOracleChecks.h
-		battleAI/SelectedHeroUtilityCapture.h
-		battleAI/HeroActionSelectionObserver.h
-		battleAI/HeroActionSelectionState.h
-		battleAI/BattlecraftFutureBoundaryFixture.h
-		battleAI/OwnedExportMeleeFixture.h
-		battleAI/ProjectedTargetHitFixture.h
 		battleAI/ScopedDamageCalculatorRegistry.h
 
 		map/MapComparer.h
@@ -1362,7 +1307,6 @@ set(test_HEADERS
 		server/battles/EngagementForecastFixture.h
 		server/battles/MagicShotRainFixture.h
 		server/battles/MagicShotStrikeFixture.h
-		server/battles/MagicShotStrikeProjection.h
 		server/battles/MagicShotPayloadFixture.h
 		server/battles/MagicShotBattleFixture.h
 		server/battles/NewHorizonsPetrifyingBloodFixture.h
@@ -1395,273 +1339,39 @@ set(test_HEADERS
 		quest/QuestScenarios.h
 )
 
-if(ENABLE_BATTLE_AI)
-	file(GLOB_RECURSE BATTLE_AI_TEST_SRCS "../AI/BattleAI/*.cpp")
-	list(FILTER BATTLE_AI_TEST_SRCS EXCLUDE REGEX ".*main\\.cpp$")
-	# vcmitest recompiles these sources outside the BattleAI directory's property scope.
-	if(ENABLE_NH_COMPACT_FORECAST)
-		set_property(SOURCE ../AI/BattleAI/ForecastExchangeIntegration.cpp APPEND PROPERTY COMPILE_DEFINITIONS NH_COMPACT_FORECAST)
-	endif()
-
-	list(APPEND test_SRCS
-		battleAI/FrozenScoringReadViewTest.cpp
-		battleAI/ForecastStateTest.cpp
-		battleAI/ForecastSpellPaymentTest.cpp
-		battleAI/ForecastSideTestFixture.h
-		battleAI/ForecastSideStateTest.cpp
-		battleAI/ForecastSelectedReceiptIntegrationTest.cpp
-		battleAI/ForecastReadPublicationTest.cpp
-		battleAI/ForecastOverflowConsumerTest.cpp
-		battleAI/ForecastNativeRetaliationForkTest.cpp
-		battleAI/ForecastNativeReadWorkTest.cpp
-		battleAI/ForecastNativeReadViewTest.cpp
-		battleAI/ForecastNativeJoinTest.cpp
-		battleAI/ForecastInertHeroMetadataTest.cpp
-		battleAI/ForecastPassiveCartAdmissionTest.cpp
-		battleAI/ForecastNativeAdapterTest.cpp
-		battleAI/ForecastTerrainNativeIntegrationTest.cpp
-		battleAI/ForecastNativeAdapterFixture.h
-		battleAI/ForecastModifierOverlayBindingTest.cpp
-		battleAI/ForecastModifierOriginBindingTest.cpp
-		battleAI/ForecastLifecycleIntegrationTest.cpp
-		battleAI/ForecastHeroActionRoutingTest.cpp
-		battleAI/ForecastHeroActionAdmissionTest.cpp
-		battleAI/ForecastFrozenRoleTest.cpp
-		battleAI/ForecastFortificationSnapshotTest.cpp
-		battleAI/ForecastFocusIntegrationTest.cpp
-		battleAI/ForecastEffectConsumerTest.cpp
-		battleAI/ForecastCasterFactsTest.cpp
-		battleAI/ForecastAcceptedAttackIntegrationTest.cpp
-		battleAI/ArcaneOverflowValueTest.cpp
-		battleAI/ArcaneOverflowProjectionTest.cpp
-		battleAI/MetamagicDoubleCastAITest.cpp
-		battleAI/LeadershipProjectionTest.cpp
-		battleAI/LeadershipDamageCacheTest.cpp
-		${BATTLE_AI_TEST_SRCS}
-		battleAI/CommandAuthorityProjectionTest.cpp
-		battleAI/HeroicSpiritProjectionTest.cpp
-		battleAI/PassiveFactionAIValueTest.cpp
-		battleAI/PassiveTemporaryGatingAITest.cpp
-		battleAI/PassiveDivineMandateAITest.cpp
-		battleAI/ConsecratedArmsValueTest.cpp
-		battleAI/ConsecratedArmsChoiceAITest.cpp
-		battleAI/DispelValueTest.cpp
-		battleAI/FortressSpecialtyAITest.cpp
-		battleAI/InfernoSpellProjectionTest.cpp
-		battleAI/NecropolisSpecialtyAITest.cpp
-		battleAI/DungeonSpecialtyAITest.cpp
-		battleAI/ConfluxSpecialtyAITest.cpp
-		battleAI/RecoverableEvaluationTest.cpp
-		server/battles/NewHorizonsAvatarOfRageTest.cpp
-		server/battles/NewHorizonsBloodrageDeathPerksTest.cpp
-		server/battles/NewHorizonsVeteranCohesionTest.cpp
-		server/battles/NewHorizonsRoyalStandardTest.cpp
-		server/battles/NewHorizonsDeepFlankTest.cpp
-		server/battles/NewHorizonsEncircledDoomTest.cpp
-		server/battles/NewHorizonsVanishTest.cpp
-		server/battles/NewHorizonsHasteSpecialtyTest.cpp
-		server/battles/NewHorizonsThantReanimateSpecialtyTest.cpp
-		server/battles/NewHorizonsSharedPurposeTest.cpp
-		server/battles/NewHorizonsFrailtySpecialtyTest.cpp
-		server/battles/NewHorizonsRecruitmentTrainingTest.cpp
-		server/battles/NewHorizonsDivineDisciplineTest.cpp
-		server/battles/NewHorizonsCrownAndAltarTest.cpp
-		server/battles/NewHorizonsHavocPerksTest.cpp
-		server/battles/NewHorizonsPlaguebearerTest.cpp
-		server/battles/NewHorizonsIronWillTest.cpp
-		server/battles/NewHorizonsWarcastTest.cpp
-		server/battles/NewHorizonsHeroicSpiritTest.cpp
-		server/battles/NewHorizonsMercenaryCombatTest.cpp
-		server/battles/NewHorizonsOpportunistTest.cpp
-		battleAI/HeroCommandAITest.cpp
-		battleAI/FutureAttackReactionTest.cpp
-		battleAI/CanonicalOrderValueTest.cpp
-		battleAI/HeroDecisionPressureTest.cpp
-		battleAI/HeroOrderShortlistTest.cpp
-		battleAI/SecondWindOpportunityTest.cpp
-		battleAI/HeroOrderCandidatesTest.cpp
-		battleAI/TheChosenValueTest.cpp
-		battleAI/SpellAdmissionCharacterizationTest.cpp
-		battleAI/HeroActionAdmissionTest.cpp
-		battleAI/HeroActionUtilityTest.cpp
-		battleAI/HeroActionSelectionTest.cpp
-		battleAI/VinesCandidateValueReuseTest.cpp
-		battleAI/LifeDrainCandidateValueReuseTest.cpp
-		battleAI/LifeDrainCandidateValueReuseAITest.cpp
-		battleAI/CreatureSpellTimingTest.cpp
-		battleAI/HeroActionTimingTest.cpp
-		battleAI/DamageCalculationTimingRoutingTest.cpp
-		battleAI/ProtectAttackPreviewTest.cpp
-		battleAI/HeroOrderEffectsProjectionTest.cpp
-		battleAI/FactionRevisionProjectionTest.cpp
-		battleAI/LegacyHeroOrderProjectionTest.cpp
-		battleAI/BraceAttackPreviewTest.cpp
-		battleAI/BracePreemptiveForecastTest.cpp
-		battleAI/InitialExportWorldTest.cpp
-		battleAI/MeleeExpiryOwnershipTest.cpp
-		battleAI/MeleeResourceOrderTest.cpp
-		battleAI/MovementBonusProvenanceTest.cpp
-		battleAI/ReachabilityMapProjectionTest.cpp
-		battleAI/MovementQueryCacheTest.cpp
-		battleAI/MovementQueryAdmissionTest.cpp
-		battleAI/MovementQueryProjectionTest.cpp
-		battleAI/EnemyBypassReachabilityTest.cpp
-		battleAI/DamageCacheObstacleVisibilityTest.cpp
-		battleAI/CreaturePressureCachePreparationTest.cpp
-		battleAI/SelectedProbeScoreTest.cpp
-		battleAI/RegenerationBaselineReuseTest.cpp
-		battleAI/DamageCacheAdmissionTest.cpp
-		battleAI/OrdinaryDamageObservationTest.cpp
-		battleAI/DamageCacheOrderStateTest.cpp
-		battleAI/ExchangeInitiativeQueueTest.cpp
-		battleAI/CreatureCandidateBaselineTest.cpp
-		battleAI/MovementCandidateScreeningTest.cpp
-		battleAI/BattleSearchPolicyTest.cpp
-		battleAI/BattleAISelectionTest.cpp
-		battleAI/BattleStrengthRatioTest.cpp
-		battleAI/BattleAIDiagnosticAdmissionTest.cpp
-		battleAI/OrdinaryStrikeEvaluatorIntegrationTest.cpp
-		battleAI/ActivatedOrdinarySpecialtyAITest.cpp
-		battleAI/CastleSpecialtyAITest.cpp
-		battleAI/RampartSpecialtyAITest.cpp
-		battleAI/AcademySpecialtyAITest.cpp
-		battleAI/StrongholdCombatSpecialtyAITest.cpp
-		battleAI/StaffbreakerAITest.cpp
-		battleAI/DamageFinalizationParityTest.cpp
-		battleAI/PrimaryFortuneProducerTest.cpp
-		battleAI/AppliedStrikeFactsTest.cpp
-		battleAI/BattleShroudStrikeTest.cpp
-		battleAI/StackWithBonusesQueryTest.cpp
-		battleAI/SelectedBonusOverlayReuseTest.cpp
-		battleAI/OrdinaryMeleeRetaliationTest.cpp
-		battleAI/OriginalMeleeSequenceTest.cpp
-		battleAI/NewHorizonsSerpentsEmbraceAITest.cpp
-		battleAI/NewHorizonsMaintenanceAITest.cpp
-		battleAI/NewHorizonsMachineSpecialtyAITest.cpp
-		battleAI/NewHorizonsMeleeSpecialtyAITest.cpp
-		battleAI/GraveDustSnapshotTest.cpp
-	battleAI/HypotheticFortificationSnapshotTest.cpp
-		battleAI/OwnedBurnProjectionTest.cpp
-		battleAI/NewHorizonsParalyzingGazeAITest.cpp
-		battleAI/NewHorizonsPetrifyingBloodAITest.cpp
-		battleAI/OwnedExportBranchQueryTest.cpp
-		battleAI/OwnedExportLifecycleTest.cpp
-		battleAI/OwnedExportMeleeTest.cpp
-		battleAI/OwnedBraceArrivalTest.cpp
-		battleAI/VisibleHeroBonusQueryTest.cpp
-		battleAI/HeroCommandCoefficientInputsTest.cpp
-		battleAI/RecipientMeleeInjuryTest.cpp
-		battleAI/VisibleCandidateWorldTest.cpp
-		battleAI/SelectedAttackReceiptTest.cpp
-		battleAI/LegacyRecipientMovementTest.cpp
-		battleAI/OwnedExportRoundSequenceTest.cpp
-		battleAI/ProjectedTargetHitTest.cpp
-		battleAI/EquipmentCartProjectionTest.cpp
-		battleAI/StackEffectRemovalTest.cpp
-		battleAI/HeroQueueSelectorFixture.cpp
-		battleAI/HeroQueueBonusSnapshot.cpp
-		battleAI/HeroQueueBonusSnapshotTest.cpp
-		battleAI/HeroQueueCompletionSelectorTest.cpp
-		battleAI/HeroQueueContinuationSelectorTest.cpp
-		battleAI/HeroQueueOrderSelectorTest.cpp
-		battleAI/HeroOrderDecisionMeasurementTest.cpp
-		battleAI/HeroExpectedSpellFixture.cpp
-		battleAI/HeroExpectedSpellSelectorTest.cpp
-		battleAI/HeroExpectedSpellComponentTest.cpp
-		battleAI/NewHorizonsGenieSupportAITest.cpp
-		battleAI/NewHorizonsGenieWheelAITest.cpp
-		battleAI/NewHorizonsBeneficialCreatureAITest.cpp
-		battleAI/NewHorizonsWispLongReachAITest.cpp
-		battleAI/NewHorizonsDoubleCommandAITest.cpp
-		battleAI/NewHorizonsDivineMandateAITest.cpp
-		battleAI/KnownNativeRebirthPacketTest.cpp
-		battleAI/InfernoStrikeDebuffAITest.cpp
-		battleAI/PrismaticVanguardAITest.cpp
-		battleAI/ReactiveDefenseProjectionTest.cpp
-		battleAI/NewHorizonsCoordinatedMarkAITest.cpp
-		battleAI/ReactiveDefenseDirectRoutesTest.cpp
-		battleAI/NewHorizonsBattlePlanAITest.cpp
-		battleAI/AttackResourceProjectionTest.cpp
-		battleAI/DamageReductionControlTest.cpp
-		battleAI/FocusFireAITest.cpp
-		battleAI/ProjectedAdditionTerrainTest.cpp
-		battleAI/NewHorizonsMagicAITest.cpp
-		battleAI/NewHorizonsImplosionAITest.cpp
-		server/battles/NewHorizonsTeleportFreedomTest.cpp
-		battleAI/NewHorizonsForgetfulnessAITest.cpp
-		battleAI/NewHorizonsHolyWrathAITest.cpp
-		battleAI/NewHorizonsHandOfFateAITest.cpp
-		battleAI/NewHorizonsMisfortuneAITest.cpp
-		battleAI/NewHorizonsShieldOfChaosAITest.cpp
-		battleAI/NewHorizonsArcaneFocusAITest.cpp
-		battleAI/NewHorizonsBattleFormAITest.cpp
-		battleAI/NewHorizonsBerserkAITest.cpp
-		battleAI/NewHorizonsPuppetMasterAITest.cpp
-		battleAI/NewHorizonsHolyArmorAITest.cpp
-		battleAI/NewHorizonsHeavenlyGaleAITest.cpp
-		battleAI/NewHorizonsDivineRetributionAITest.cpp
-		battleAI/NewHorizonsPurifyAITest.cpp
-		battleAI/PurifyRuleFixturesTest.cpp
-		battleAI/NewHorizonsCrusadeAITest.cpp
-		battleAI/NewHorizonsEntangleAITest.cpp
-		battleAI/NewHorizonsVengefulVinesAITest.cpp
-		battleAI/IndividualRiderDamageIntegrationTest.cpp
-		battleAI/NewHorizonsSummonTrollsAITest.cpp
-		battleAI/NewHorizonsLivingArmorAITest.cpp
-		battleAI/NewHorizonsVerdantPrisonAITest.cpp
-		battleAI/NewHorizonsHydrasVitalityAITest.cpp
-		battleAI/OptionalHydraForecastTest.cpp
-		battleAI/NewHorizonsChaosBlinkAITest.cpp
-		battleAI/NewHorizonsCommandEfficiencyAITest.cpp
-		battleAI/NewHorizonsCombinedArmsAITest.cpp
-		battleAI/NewHorizonsPreparedCasterAITest.cpp
-		battleAI/NewHorizonsGrandFormulaAITest.cpp
-		battleAI/NewHorizonsTomeAITest.cpp
-		battleAI/NewHorizonsHeroGrowthAITest.cpp
-		battleAI/NewHorizonsMasteryAttackCountTest.cpp
-		battleAI/NewHorizonsLevelGrantAITest.cpp
-		battleAI/NewHorizonsPlagueCompletionAITest.cpp
-		battleAI/NewHorizonsPlagueActionCompletionAITest.cpp
-		battleAI/NewHorizonsPlagueMovementCompletionAITest.cpp
-		battleAI/NewHorizonsHexSnapshotAITest.cpp
-		battleAI/NewHorizonsNaturesWrathAITest.cpp
-		battleAI/NewHorizonsPandemoniumAITest.cpp
-		battleAI/NewHorizonsRealityWarpAITest.cpp
-		battleAI/NewHorizonsFrozenAITest.cpp
-		battleAI/FrozenPredicateCharacterizationTest.cpp
-		battle/NewHorizonsBattleAITimingTest.cpp
-		battle/NewHorizonsBalanceDataExportTest.cpp
-		battleAI/SpellTargetsEvaluatorTest.cpp
-		battleAI/HypotheticCloneTest.cpp
-		battleAI/HypotheticLifeDrainObservationTest.cpp
-		battleAI/HypotheticTimedSpellTest.cpp
-		battleAI/HypotheticObstacleTest.cpp
-		battleAI/HypotheticSpellServerRouteTest.cpp
-		battleAI/NewHorizonsWisdomAITest.cpp
-		battleAI/ArcaneInspirationAITest.cpp
-		battleAI/HypotheticWallTest.cpp
-		battleAI/AttackPreviewRainTargetsTest.cpp
-		battleAI/NewHorizonsSylvanTacticsAITest.cpp
-		battleAI/NewHorizonsSylvanAllianceAITest.cpp
-		battleAI/NewHorizonsSylvanLuckAITest.cpp
-		battleAI/MagicShotStrikeAITest.cpp
-		battleAI/NewHorizonsNoQuarterAITest.cpp
-		battleAI/NewHorizonsRelentlessAssaultAITest.cpp
-		battleAI/NewHorizonsBulwarkAITest.cpp
-		battleAI/NewHorizonsBattlecraftPreemptiveStrikeAITest.cpp
-		battleAI/BattlecraftFutureExchangeTest.cpp
-		battleAI/NewHorizonsBattlefieldMasteryAITest.cpp
-		battleAI/BattlecraftFutureBoundaryTest.cpp
-		battleAI/BattlecraftFutureMultiattackExchangeTest.cpp
-		battleAI/NewHorizonsLastStandAITest.cpp
-		battleAI/NewHorizonsArmorerVeteranAITest.cpp
-		battleAI/NewHorizonsPaviseAITest.cpp
-		battleAI/NewHorizonsArcheryAITest.cpp
-		battleAI/ElementalTidesAITest.cpp
-		battleAI/NewHorizonsAerialSupremacyAITest.cpp
-		battleAI/NewHorizonsDreadCavalryAITest.cpp
-	)
-endif()
+list(APPEND test_SRCS
+	battleAI/HeroQueueBonusSnapshot.cpp
+	battleAI/HeroQueueBonusSnapshotTest.cpp
+	battleAI/HeroQueueSelectorFixture.cpp
+	battleAI/NewHorizonsElementalOrbAITest.cpp
+	battleAI/NewHorizonsLevelGrantAITest.cpp
+	battleAI/NewHorizonsTomeAITest.cpp
+	battleAI/OrdinaryMeleeRetaliationTest.cpp
+	battleAI/PurifyRuleFixturesTest.cpp
+	battleAI/StackEffectRemovalTest.cpp
+	server/battles/NewHorizonsAvatarOfRageTest.cpp
+	server/battles/NewHorizonsBloodrageDeathPerksTest.cpp
+	server/battles/NewHorizonsVeteranCohesionTest.cpp
+	server/battles/NewHorizonsRoyalStandardTest.cpp
+	server/battles/NewHorizonsDeepFlankTest.cpp
+	server/battles/NewHorizonsEncircledDoomTest.cpp
+	server/battles/NewHorizonsVanishTest.cpp
+	server/battles/NewHorizonsThantReanimateSpecialtyTest.cpp
+	server/battles/NewHorizonsSharedPurposeTest.cpp
+	server/battles/NewHorizonsFrailtySpecialtyTest.cpp
+	server/battles/NewHorizonsRecruitmentTrainingTest.cpp
+	server/battles/NewHorizonsDivineDisciplineTest.cpp
+	server/battles/NewHorizonsCrownAndAltarTest.cpp
+	server/battles/NewHorizonsHavocPerksTest.cpp
+	server/battles/NewHorizonsPlaguebearerTest.cpp
+	server/battles/NewHorizonsIronWillTest.cpp
+	server/battles/NewHorizonsWarcastTest.cpp
+	server/battles/NewHorizonsHeroicSpiritTest.cpp
+	server/battles/NewHorizonsMercenaryCombatTest.cpp
+	server/battles/NewHorizonsOpportunistTest.cpp
+	server/battles/NewHorizonsTeleportFreedomTest.cpp
+	battle/NewHorizonsBalanceDataExportTest.cpp
+)
 
 if(ENABLE_NULLKILLER2_AI)
 	list(APPEND test_SRCS
@@ -1753,9 +1463,7 @@ if(ENABLE_NULLKILLER2_AI)
 	)
 	# This fixture follows adventure preparation into the combat AI consumer.
 	list(APPEND test_SRCS nullkiller2/NewHorizonsElementalDwellingPriorityTest.cpp)
-	if(ENABLE_BATTLE_AI)
-		list(APPEND test_SRCS nullkiller2/NewHorizonsDemonicReserveAITest.cpp)
-	endif()
+	list(APPEND test_SRCS nullkiller2/NewHorizonsDemonicReserveAITest.cpp)
 endif()
 
 if(ENABLE_NH_PERF_EXPERIMENTS)
@@ -1771,7 +1479,6 @@ endif()
 if(ENABLE_NEW_HORIZONS_MANAGED_TESTS)
 	list(APPEND test_SRCS
 		server/battles/NewHorizonsManagedMissileTest.cpp
-		battleAI/NewHorizonsManagedMissileAITest.cpp
 		server/battles/NewHorizonsAuthoredMagicMapTest.cpp
 	)
 endif()
@@ -2035,9 +1742,6 @@ if(ENABLE_NULLKILLER2_AI)
 	)
 	target_include_directories(nhCaravanAITest PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}" "${CMAKE_SOURCE_DIR}")
 	target_link_libraries(nhCaravanAITest PRIVATE ${vcmitest_LIBS} Threads::Threads)
-	if(TARGET BattleAI)
-		target_sources(nhCaravanAITest PRIVATE server/battles/BattleTestFixture.cpp battleAI/HypotheticWallTest.cpp $<TARGET_OBJECTS:BattleAI>)
-	endif()
 	if(WIN32)
 		target_compile_definitions(nhCaravanAITest PRIVATE VCMI_DLL_STATIC=1)
 	endif()
@@ -2130,4 +1834,3 @@ include(StartingPerkTests.cmake)
 include(ReplayDayZeroTests.cmake)
 include(SethRoyalTests.cmake)
 include(CreatureProtectionTests.cmake)
-include(NativeAcceptanceBenchmarks.cmake)

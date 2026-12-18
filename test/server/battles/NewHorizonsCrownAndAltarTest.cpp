@@ -8,7 +8,6 @@
 #include "StdInc.h"
 #include "../../PerkTestSetup.h"
 #include "HistoricalOrderFixture.h"
-#include "../../../AI/BattleAI/StackWithBonuses.h"
 #include "../../../lib/GameLibrary.h"
 #include "../../../lib/spells/CSpell.h"
 #include "../../../lib/spells/ISpellMechanics.h"
@@ -25,7 +24,6 @@
 #include "../../../lib/serializer/CMemorySerializer.h"
 #include <vcmi/Environment.h>
 #include <tuple>
-#include "../../../AI/BattleAI/HypotheticBattle.h"
 
 namespace
 {
@@ -250,32 +248,6 @@ TEST_F(NewHorizonsCrownAndAltarTest, GuardianSharedGetterPreservesRealCastleCrow
 	EXPECT_LT(attackerSideHero->getManaAvailable(), mana);
 }
 
-TEST_F(NewHorizonsCrownAndAltarTest, GuardianRealCastleDetachedCrownMatchesPaidPoolWithoutLiveMutation)
-{
-	prepare();
-	const SpellID spell(SpellID::decode("new-horizons:guardianSpirit"));
-	attackerSideHero->addSpellToSpellbook(spell);
-	ASSERT_TRUE(issue(HeroCommand::RIPOSTE));
-	CrownEnvironment environment(gameState());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor::SPECTATOR);
-	HypotheticBattle projected(&environment, callback);
-	const auto mana = attackerSideHero->getManaAvailable();
-	spells::BattleCast query(&projected, attackerSideHero, spells::Mode::HERO, spell.toSpell());
-	const auto mechanics = spell.toSpell()->battleMechanics(&query);
-	const auto * recipient = projected.battleGetUnitByID(friendly->unitId());
-	ASSERT_EQ(mechanics->getCrownAndAltarBonusPercent(recipient), 20);
-	spells::Target aim{spells::Destination(recipient)};
-	ASSERT_TRUE(mechanics->canBeCastAt(aim));
-	const auto expected = mechanics->getGuardianSpiritHitPoints(recipient);
-	mechanics->castEval(projected.getServerCallback(), aim);
-	const auto * detached = dynamic_cast<const battle::CUnitState *>(projected.battleGetUnitByID(friendly->unitId()));
-	ASSERT_NE(detached, nullptr);
-	EXPECT_EQ(detached->guardianSpiritHitPoints, expected);
-	EXPECT_EQ(friendly->guardianSpiritHitPoints, 0);
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana);
-	ASSERT_TRUE(cast("new-horizons:guardianSpirit", friendly));
-	EXPECT_EQ(friendly->guardianSpiritHitPoints, detached->guardianSpiritHitPoints);
-}
 
 TEST_F(NewHorizonsCrownAndAltarTest, RecipientAndSpecialtyArithmeticComposesBeforeSingleFloor)
 {
@@ -374,30 +346,6 @@ TEST_F(NewHorizonsCrownAndAltarTest, SecondActionFriendlyControllerAndPreparedCa
 	EXPECT_EQ(spell.toSpell()->battleMechanics(&later)->getCrownAndAltarBonusPercent(friendly), 0);
 }
 
-TEST_F(NewHorizonsCrownAndAltarTest, DetachedRealEffectMatchesLiveWithoutMutatingParentOrSibling)
-{
-	prepare();
-	ASSERT_TRUE(issue(HeroCommand::RIPOSTE));
-	CrownEnvironment environment(gameState());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	auto parent = std::make_shared<HypotheticBattle>(&environment, callback);
-	auto child = std::make_shared<HypotheticBattle>(&environment, parent);
-	auto sibling = std::make_shared<HypotheticBattle>(&environment, parent);
-	const auto original = friendly->valOfBonuses(BonusType::SPELL_DAMAGE_REDUCTION);
-	ASSERT_EQ(original, 0);
-	ASSERT_EQ(parent->battleGetUnitByID(friendly->unitId())->valOfBonuses(BonusType::SPELL_DAMAGE_REDUCTION), original);
-	ASSERT_EQ(sibling->battleGetUnitByID(friendly->unitId())->valOfBonuses(BonusType::SPELL_DAMAGE_REDUCTION), original);
-	const SpellID spell(SpellID::decode("new-horizons:holyArmor"));
-	spells::BattleCast projection(child.get(), attackerSideHero, spells::Mode::HERO, spell.toSpell());
-	projection.castEval(child->getServerCallback(), {spells::Destination(child->battleGetUnitByID(friendly->unitId()))});
-	EXPECT_GT(child->battleGetUnitByID(friendly->unitId())->valOfBonuses(BonusType::SPELL_DAMAGE_REDUCTION), original);
-	EXPECT_EQ(friendly->valOfBonuses(BonusType::SPELL_DAMAGE_REDUCTION), original);
-	EXPECT_EQ(parent->battleGetUnitByID(friendly->unitId())->valOfBonuses(BonusType::SPELL_DAMAGE_REDUCTION), original);
-	EXPECT_EQ(sibling->battleGetUnitByID(friendly->unitId())->valOfBonuses(BonusType::SPELL_DAMAGE_REDUCTION), original);
-	ASSERT_TRUE(cast("new-horizons:holyArmor", friendly));
-	EXPECT_EQ(child->battleGetUnitByID(friendly->unitId())->valOfBonuses(BonusType::SPELL_DAMAGE_REDUCTION),
-		friendly->valOfBonuses(BonusType::SPELL_DAMAGE_REDUCTION));
-}
 
 TEST(NewHorizonsCrownAndAltarProtocolTest, CapturedIntersectionRoundTripAndOldWriterPreflight)
 {

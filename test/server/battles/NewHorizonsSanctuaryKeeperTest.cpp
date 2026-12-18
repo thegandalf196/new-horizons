@@ -12,7 +12,6 @@
 #include "HeroCommandFixture.h"
 #include "../../hero/NewHorizonsHeroRulesFixture.h"
 
-#include "../../../AI/BattleAI/StackWithBonuses.h"
 #include "../../../lib/GameConstants.h"
 #include "../../../lib/GameSettings.h"
 #include "../../../lib/battle/CPlayerBattleCallback.h"
@@ -37,7 +36,6 @@
 #include <string>
 #include <string_view>
 #include <utility>
-#include "../../../AI/BattleAI/HypotheticBattle.h"
 
 namespace
 {
@@ -409,44 +407,3 @@ TEST_F(NewHorizonsSanctuaryKeeperTest, IncoherentV2DowngradeRejectsAndCurrentKee
 	EXPECT_EQ(sanctuaryMoraleBonuses(protectedStack)->size(), 1);
 }
 
-TEST_F(NewHorizonsSanctuaryKeeperTest, DetachedCastEvalRefreshesMaterializedForecastWithoutStackingOrChangingLiveState)
-{
-	prepare();
-	const int liveMoraleBefore = morale(protectedStack);
-	const auto liveManaBefore = attackerSideHero->getManaAvailable();
-	const auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	SanctuaryKeeperPredictionEnvironment environment(gameState());
-	HypotheticBattle projected(&environment, callback);
-	const Bonus materializationBonus(BonusDuration::ONE_BATTLE, BonusType::MORALE,
-		BonusSource::OTHER, 0, BonusSourceID());
-	projected.addUnitBonus(protectedStack->unitId(), {materializationBonus});
-	const auto * projectedTarget = projected.battleGetUnitByID(protectedStack->unitId());
-	ASSERT_NE(projectedTarget, nullptr);
-	ASSERT_FALSE(projectedTarget->hasBonusOfType(BonusType::SANCTIFIED));
-	const int projectedMoraleBefore = projectedTarget->valOfBonuses(BonusType::MORALE);
-
-	const auto * spell = sanctuarySpell().toSpell();
-	ASSERT_NE(spell, nullptr);
-	spells::BattleCast castEvent(&projected, attackerSideHero, spells::Mode::HERO, spell);
-	const auto mechanics = spell->battleMechanics(&castEvent);
-	spells::Target aim{spells::Destination(projectedTarget)};
-	mechanics->castEval(projected.getServerCallback(), aim);
-
-	const auto * afterFirstForecast = projected.battleGetUnitByID(protectedStack->unitId());
-	ASSERT_NE(afterFirstForecast, nullptr);
-	EXPECT_TRUE(afterFirstForecast->hasBonusOfType(BonusType::SANCTIFIED));
-	EXPECT_EQ(afterFirstForecast->valOfBonuses(BonusType::MORALE), projectedMoraleBefore + 2);
-	ASSERT_EQ(sanctuaryMoraleBonuses(afterFirstForecast)->size(), 1u);
-
-	const auto * targetForRepeatedForecast = projected.battleGetUnitByID(protectedStack->unitId());
-	ASSERT_NE(targetForRepeatedForecast, nullptr);
-	spells::Target repeatedAim{spells::Destination(targetForRepeatedForecast)};
-	mechanics->castEval(projected.getServerCallback(), repeatedAim);
-	const auto * afterRepeatedForecast = projected.battleGetUnitByID(protectedStack->unitId());
-	ASSERT_NE(afterRepeatedForecast, nullptr);
-	EXPECT_EQ(afterRepeatedForecast->valOfBonuses(BonusType::MORALE), projectedMoraleBefore + 2);
-	EXPECT_EQ(sanctuaryMoraleBonuses(afterRepeatedForecast)->size(), 1u);
-	EXPECT_FALSE(protectedStack->hasBonusOfType(BonusType::SANCTIFIED));
-	EXPECT_EQ(morale(protectedStack), liveMoraleBefore);
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), liveManaBefore);
-}

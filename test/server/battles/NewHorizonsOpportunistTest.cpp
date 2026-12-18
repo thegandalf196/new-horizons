@@ -5,9 +5,6 @@
 #include "StdInc.h"
 #include "../../PerkTestSetup.h"
 #include "BattleTestFixture.h"
-#include "../../../AI/BattleAI/AttackPossibility.h"
-#include "../../../AI/BattleAI/BattleExchangeVariant.h"
-#include "../../../AI/BattleAI/StackWithBonuses.h"
 #include "../../../lib/GameSettings.h"
 #include "../../../lib/filesystem/ResourcePath.h"
 #include <algorithm>
@@ -27,8 +24,6 @@
 #include "../../../lib/serializer/CMemorySerializer.h"
 #include "../../../server/CGameHandler.h"
 #include "../../../server/battles/BattleProcessor.h"
-#include "../../../AI/BattleAI/HypotheticBattle.h"
-#include "../../../AI/BattleAI/HypotheticBattleTypes.h"
 
 namespace
 {
@@ -199,106 +194,7 @@ TEST_F(NewHorizonsOpportunistTest, CurrentCreatureLuckPolicyExcludesMasterGunner
 		{ return hit.stackAttacking == actor->unitId() && hit.lucky(); }));
 }
 
-TEST_F(NewHorizonsOpportunistTest, MasterGunnerHoldsLuckUntilAcceptedSecondRequest)
-{
-	historicalMachineLuck = true;
-	ASSERT_NO_FATAL_FAILURE(prepare(true, true));
-	ASSERT_FALSE(battle()->getRawFinalDirectPhysicalLuckPolicy());
-	// War machines do not count as surviving armies. Keep this battle live so
-	// completing the follow-up exercises the real next-activation boundary.
-	addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), BattleHex(4, 3), 10);
-	auto * actor = addStack(BattleSide::ATTACKER, creatureByName("core:ballista"), BattleHex(80), 1);
-	auto * first = target();
-	auto * second = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(103), 1000);
-	lucky(actor);
-	beginCombat();
-	ASSERT_FALSE(battle()->battleIsFinished().has_value());
-	auto environment = std::make_shared<OpportunistEnvironment>(gameState());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	auto firstBranch = std::make_shared<HypotheticBattle>(environment.get(), callback);
-	DamageCache firstCache;
-	BattleAttackInfo firstCandidate(firstBranch->getForUpdate(actor->unitId()).get(),
-		firstBranch->getForUpdate(first->unitId()).get(), 0, true);
-	EXPECT_EQ(firstBranch->captureFortuneStrikeOutcome(firstCandidate), ProjectedLuckOutcome::POSITIVE);
-	const auto firstPrediction = AttackPossibility::evaluate(
-		firstCandidate,
-		actor->getPosition(), firstCache, firstBranch);
-	EXPECT_TRUE(firstPrediction.attackerState->luckyOwnAttackSequence);
-	EXPECT_EQ(firstPrediction.attackerState->pursuitMovementRemaining, 0);
-	EXPECT_FALSE(actor->luckyOwnAttackSequence);
-	ASSERT_TRUE(act(actor, BattleAction::makeShotAttack(actor, first)));
-	expectLucky(actor);
-	ASSERT_GT(actor->rangedFollowUpDamagePercent, 0);
-	EXPECT_TRUE(actor->luckyOwnAttackSequence);
-	EXPECT_EQ(actor->pursuitMovementRemaining, 0);
-	auto branch = std::make_shared<HypotheticBattle>(environment.get(), callback);
-	branch->nextTurn(actor->unitId(), BattleUnitTurnReason::RANGED_ATTACK_CONTINUATION);
-	EXPECT_TRUE(branch->getForUpdate(actor->unitId())->luckyOwnAttackSequence);
-	DamageCache secondCache;
-	const auto secondPrediction = AttackPossibility::evaluate(
-		BattleAttackInfo(branch->getForUpdate(actor->unitId()).get(),
-			branch->getForUpdate(second->unitId()).get(), 0, true),
-		actor->getPosition(), secondCache, branch);
-	EXPECT_FALSE(secondPrediction.attackerState->luckyOwnAttackSequence);
-	EXPECT_EQ(secondPrediction.attackerState->pursuitMovementRemaining, 0);
-	EXPECT_TRUE(branch->getForUpdate(actor->unitId())->luckyOwnAttackSequence);
-	EXPECT_TRUE(actor->luckyOwnAttackSequence);
-	for(const auto action : {BattleAction::makeMove(actor, BattleHex(81)), BattleAction::makeWait(actor), BattleAction::makeDefend(actor)})
-		EXPECT_FALSE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), action));
-	EXPECT_TRUE(actor->luckyOwnAttackSequence);
-	const auto completedRound = battle()->getRound();
-	const auto completedActivation = battle()->getActivationSerial();
-	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), BattleAction::makeShotAttack(actor, second)));
-	EXPECT_EQ(actor->rangedFollowUpDamagePercent, 0);
-	EXPECT_FALSE(actor->luckyOwnAttackSequence);
-	EXPECT_EQ(actor->getMovementRange(0), 0u); // Innate SIEGE_WEAPON immobilization is not bypassed.
-	EXPECT_EQ(actor->pursuitMovementRemaining, 0);
-	ASSERT_FALSE(battle()->battleIsFinished().has_value());
-	EXPECT_EQ(battle()->getRound(), completedRound);
-	EXPECT_GT(battle()->getActivationSerial(), completedActivation);
-	ASSERT_FALSE(server.stackActivations.empty());
-	EXPECT_EQ(server.stackActivations.back().reason, BattleUnitTurnReason::TURN_QUEUE);
-	EXPECT_NE(battle()->battleActiveUnit(), actor);
-	EXPECT_FALSE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), BattleAction::makeShotAttack(actor, second)));
-}
 
-TEST_F(NewHorizonsOpportunistTest, MasterGunnerDeclineFinalizesHeldSequenceWithoutAnotherAttack)
-{
-	historicalMachineLuck = true;
-	ASSERT_NO_FATAL_FAILURE(prepare(true, true));
-	ASSERT_FALSE(battle()->getRawFinalDirectPhysicalLuckPolicy());
-	// The Ballista alone would already lose, suppressing normal queue advancement.
-	addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), BattleHex(4, 3), 10);
-	auto * actor = addStack(BattleSide::ATTACKER, creatureByName("core:ballista"), BattleHex(80), 1);
-	auto * enemy = target(); lucky(actor);
-	ASSERT_FALSE(battle()->battleIsFinished().has_value());
-	ASSERT_TRUE(act(actor, BattleAction::makeShotAttack(actor, enemy)));
-	ASSERT_TRUE(actor->luckyOwnAttackSequence);
-	auto environment = std::make_shared<OpportunistEnvironment>(gameState());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	auto declined = std::make_shared<HypotheticBattle>(environment.get(), callback);
-	ASSERT_TRUE(declined->getForUpdate(actor->unitId())->luckyOwnAttackSequence);
-	const auto attacks = server.attacks.size();
-	const auto completedRound = battle()->getRound();
-	const auto completedActivation = battle()->getActivationSerial();
-	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), BattleAction::makeNoAction(actor)));
-	EXPECT_EQ(server.attacks.size(), attacks);
-	// There is no detached NO_ACTION projector. Mirror the genuine activation
-	// boundary after its accepted live decline, not a fabricated extra shot.
-	declined->nextTurn(actor->unitId(), BattleUnitTurnReason::TURN_QUEUE);
-	EXPECT_FALSE(declined->getForUpdate(actor->unitId())->luckyOwnAttackSequence);
-	EXPECT_FALSE(actor->luckyOwnAttackSequence);
-	EXPECT_EQ(actor->rangedFollowUpDamagePercent, 0);
-	EXPECT_EQ(actor->getMovementRange(0), 0u); // Innate SIEGE_WEAPON immobilization is not bypassed.
-	EXPECT_EQ(actor->pursuitMovementRemaining, 0);
-	ASSERT_FALSE(battle()->battleIsFinished().has_value());
-	EXPECT_EQ(battle()->getRound(), completedRound);
-	EXPECT_GT(battle()->getActivationSerial(), completedActivation);
-	ASSERT_FALSE(server.stackActivations.empty());
-	EXPECT_EQ(server.stackActivations.back().reason, BattleUnitTurnReason::TURN_QUEUE);
-	EXPECT_NE(battle()->battleActiveUnit(), actor);
-	EXPECT_FALSE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), BattleAction::makeShotAttack(actor, enemy)));
-}
 
 TEST_F(NewHorizonsOpportunistTest, UnselectedPositiveLuckDoesNotGrantMovement)
 {
@@ -405,32 +301,6 @@ TEST_F(NewHorizonsOpportunistTest, CurrentPacketRoundTripAndOldCompositePrefixRe
 	EXPECT_FALSE(read.data["state"]["luckyOwnAttackSequence"].Bool());
 }
 
-TEST_F(NewHorizonsOpportunistTest, DetachedCertainLuckPredictionArmsOnlyItsOwnBranch)
-{
-	prepare();
-	auto * actor = addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), BattleHex(80), 10);
-	auto * enemy = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(81), 1000);
-	lucky(actor); blockRetaliation(actor);
-	beginCombat();
-	auto environment = std::make_shared<OpportunistEnvironment>(gameState());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	auto branch = std::make_shared<HypotheticBattle>(environment.get(), callback);
-	auto source = branch->getForUpdate(actor->unitId());
-	auto target = branch->getForUpdate(enemy->unitId());
-	BattleAttackInfo candidate(source.get(), target.get(), 0, false);
-	EXPECT_EQ(branch->captureFortuneStrikeOutcome(candidate), ProjectedLuckOutcome::POSITIVE);
-	DamageCache cache;
-	const auto prediction = AttackPossibility::evaluate(candidate, actor->getPosition(), cache, branch);
-	EXPECT_EQ(prediction.attackerState->pursuitMovementRemaining, 2);
-	auto selected = std::make_shared<HypotheticBattle>(environment.get(), callback);
-	BattleExchangeVariant exchange;
-	exchange.trackAttack(prediction, selected, cache);
-	EXPECT_EQ(selected->getForUpdate(actor->unitId())->pursuitMovementRemaining, 2);
-	EXPECT_EQ(branch->getForUpdate(actor->unitId())->pursuitMovementRemaining, 0);
-	EXPECT_FALSE(prediction.attackerState->luckyOwnAttackSequence);
-	EXPECT_EQ(actor->pursuitMovementRemaining, 0);
-	EXPECT_FALSE(actor->luckyOwnAttackSequence);
-}
 
 TEST_F(NewHorizonsOpportunistTest, NoLuckPhysicalAttackCannotEarnSequence)
 {

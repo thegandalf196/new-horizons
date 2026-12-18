@@ -6,7 +6,6 @@
 #include "StdInc.h"
 #include "HistoricalOrderFixture.h"
 #include "BattleStartSnapshotFixture.h"
-#include "../../../AI/BattleAI/HypotheticBattle.h"
 #include "../../../lib/GameLibrary.h"
 #include "../../../lib/gameState/ReplayLog.h"
 #include "../../../lib/battle/CPlayerBattleCallback.h"
@@ -63,11 +62,6 @@ protected:
 		live = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
 	}
 
-	std::shared_ptr<HypotheticBattle> detached()
-	{
-		return std::make_shared<HypotheticBattle>(environment.get(), live);
-	}
-
 	void expectPremium(const CBattleInfoCallback & view, int expected)
 	{
 		const auto * own = view.battleGetUnitByID(shooter->unitId());
@@ -86,12 +80,6 @@ TEST_F(FocusFireCompatibilityTest, AcceptedLegacyMarkWorksLiveAndDetachedWithout
 	ASSERT_NO_THROW(battle()->validateFocusFireStates());
 	EXPECT_TRUE(live->battleIsFocusFireTargetActive(BattleSide::ATTACKER));
 	ASSERT_NO_FATAL_FAILURE(expectPremium(*live, 30));
-	auto child = detached();
-	ASSERT_TRUE(child->getHeroOrderStates(BattleSide::ATTACKER).empty());
-	ASSERT_NO_FATAL_FAILURE(expectPremium(*child, 30));
-	child->nextRound();
-	ASSERT_NO_FATAL_FAILURE(expectPremium(*child, 0));
-	ASSERT_NO_FATAL_FAILURE(expectPremium(*live, 30));
 }
 
 TEST_F(FocusFireCompatibilityTest, LegacySnapshotMembershipAndControllerStillGateThePrimary)
@@ -100,13 +88,6 @@ TEST_F(FocusFireCompatibilityTest, LegacySnapshotMembershipAndControllerStillGat
 	ASSERT_TRUE(submit(focusAction(target->unitId())));
 	auto * late = addShooter(BattleSide::ATTACKER, BattleHex(leftHex + 3));
 	EXPECT_EQ(live->battleTargetedRangedCommandPercent(late, target, true), 0);
-	auto child = detached();
-	const Bonus control(BonusDuration::ONE_BATTLE, BonusType::HYPNOTIZED, BonusSource::OTHER, 1, BonusSourceID());
-	child->addUnitBonus(target->unitId(), {control});
-	EXPECT_FALSE(child->battleIsFocusFireTargetActive(BattleSide::ATTACKER));
-	ASSERT_NO_FATAL_FAILURE(expectPremium(*child, 0));
-	child->removeUnitBonus(target->unitId(), {control});
-	ASSERT_NO_FATAL_FAILURE(expectPremium(*child, 30));
 	ASSERT_NO_FATAL_FAILURE(expectPremium(*live, 30));
 }
 
@@ -154,11 +135,6 @@ TEST_F(FocusFireCompatibilityTest, CanonicalMarkStillRequiresItsAcceptedOrder)
 	const auto mark = live->battleGetFocusFireState(BattleSide::ATTACKER);
 	ASSERT_TRUE(mark);
 	ASSERT_FALSE(battle()->getHeroOrderStates(BattleSide::ATTACKER).empty());
-	ASSERT_NO_FATAL_FAILURE(expectPremium(*live, mark->rangedDamagePercent));
-	auto child = detached();
-	child->setHeroOrderStates(BattleSide::ATTACKER, {});
-	EXPECT_FALSE(child->battleIsFocusFireTargetActive(BattleSide::ATTACKER));
-	ASSERT_NO_FATAL_FAILURE(expectPremium(*child, 0));
 	ASSERT_NO_FATAL_FAILURE(expectPremium(*live, mark->rangedDamagePercent));
 	EXPECT_NO_THROW(battle()->validateFocusFireStates());
 }
@@ -215,10 +191,6 @@ TEST_F(FocusFireCompatibilityTest, AcceptedLegacyCommandKeepsMarkerBudgetAndDeta
 	EXPECT_TRUE(battle()->getHeroOrderStates(BattleSide::ATTACKER).empty());
 	ASSERT_TRUE(battle()->battleGetFocusFireState(BattleSide::ATTACKER));
 	ASSERT_NO_THROW(battle()->validateFocusFireStates());
-	auto child = detached();
-	EXPECT_EQ(child->getActiveOrder(BattleSide::ATTACKER), HeroCommand::FOCUS_FIRE);
-	EXPECT_TRUE(child->getHeroOrderStates(BattleSide::ATTACKER).empty());
-	ASSERT_NO_FATAL_FAILURE(expectPremium(*child, 30));
 	ASSERT_NO_FATAL_FAILURE(expectPremium(*live, 30));
 }
 

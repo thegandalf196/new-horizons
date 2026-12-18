@@ -11,26 +11,9 @@
 #include "../../lib/networkPacks/SetStackEffect.h"
 #include "../../lib/serializer/CMemorySerializer.h"
 #include "../../lib/modding/CModHandler.h"
-#ifdef ENABLE_BATTLE_AI
-#include "../../lib/battle/CPlayerBattleCallback.h"
-#include "../../AI/BattleAI/StackWithBonuses.h"
-#include <vcmi/Environment.h>
-#include "../../AI/BattleAI/HypotheticBattle.h"
-#endif
 
 namespace
 {
-#ifdef ENABLE_BATTLE_AI
-class ExchangeEnvironment final : public Environment
-{
-	std::shared_ptr<CGameState> state;
-public:
-	explicit ExchangeEnvironment(std::shared_ptr<CGameState> state) : state(std::move(state)) {}
-	const Services * services() const override { return LIBRARY; }
-	const BattleCb * battle(const BattleID & id) const override { return state->getBattle(id); }
-	const GameCb * game() const override { return state.get(); }
-};
-#endif
 
 Bonus spellEffect(int value, int turns)
 {
@@ -193,28 +176,6 @@ TEST_F(BattleEffectExchangeTest, SidecarPoolsMoveWithoutRefreshAndConfusionHisto
 	EXPECT_FALSE(first->confusionState.pending);
 }
 
-#ifdef ENABLE_BATTLE_AI
-TEST_F(BattleEffectExchangeTest, LiveAndNestedDetachedExchangeMatchWithoutMutatingParent)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare());
-	ExchangeEnvironment environment(gameState());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	auto parent = std::make_shared<HypotheticBattle>(&environment, callback);
-	parent->getForUpdate(first->unitId());
-	parent->getForUpdate(second->unitId());
-	HypotheticBattle child(&environment, parent);
-	const auto exchange = plan(child);
-	ASSERT_NO_THROW(child.exchangeBattleEffects(exchange));
-	EXPECT_TRUE(battle::exactBattleEffectSnapshotEqual(parent->captureBattleEffects(first->unitId()),
-		exchange.endpoints[0].expected));
-	EXPECT_TRUE(battle::exactBattleEffectSnapshotEqual(battle()->captureBattleEffects(first->unitId()),
-		exchange.endpoints[0].expected));
-	ASSERT_NO_THROW(apply(exchange));
-	for(const auto & endpoint : exchange.endpoints)
-		EXPECT_TRUE(battle::exactBattleEffectSnapshotEqual(child.captureBattleEffects(endpoint.id),
-			battle()->captureBattleEffects(endpoint.id)));
-}
-#endif
 
 TEST_F(BattleEffectExchangeTest, OlderWriterRejectsExchangeAndNonTransferableBeforePacketPrefix)
 {

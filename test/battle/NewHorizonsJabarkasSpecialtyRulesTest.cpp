@@ -9,11 +9,6 @@
 #include "../../lib/mapObjects/CGHeroInstance.h"
 #include "../../lib/CCreatureHandler.h"
 #include "../../lib/GameLibrary.h"
-#if ENABLE_BATTLE_AI
-#include "../../AI/BattleAI/HypotheticBattle.h"
-#include "../../AI/BattleAI/StackWithBonuses.h"
-#include <vcmi/Environment.h>
-#endif
 #include <stdexcept>
 namespace
 {
@@ -70,17 +65,6 @@ protected:
 		return LIBRARY->scriptTypes()->getDamageCalculator()->calculate(*battle(), payload);
 	}
 };
-#if ENABLE_BATTLE_AI
-class RangedSpecialtyEnvironment final : public Environment
-{
-	std::shared_ptr<CGameState> state;
-public:
-	explicit RangedSpecialtyEnvironment(std::shared_ptr<CGameState> value) : state(std::move(value)) {}
-	const Services * services() const override { return LIBRARY; }
-	const BattleCb * battle(const BattleID & id) const override { return state->getBattle(id); }
-	const GameCb * game() const override { return state.get(); }
-};
-#endif
 }
 TEST_F(NewHorizonsJabarkasSpecialtyRulesTest, DeployedAndAddedUnitsKeepTheirOwnEntryCounts)
 {
@@ -194,44 +178,6 @@ TEST_F(NewHorizonsJabarkasSpecialtyRulesTest, RealCalculatorScalesDamageAndDamag
 	EXPECT_EQ(boosted.damageBeforeDefense.max, baseline.damageBeforeDefense.max * 120 / 100);
 	EXPECT_GT(boosted.damageBeforeDefense.min, boosted.damage.min);
 }
-#if ENABLE_BATTLE_AI
-TEST_F(NewHorizonsJabarkasSpecialtyRulesTest, HypotheticalCopiesKeepLocalCasualtyCountsThroughResurrectionAndFormExpiry)
-{
-	beginCombat();
-	loseOne(*target);
-	target->beginBattleForm(CreatureID(CreatureID::decode("core:peasant")), 1);
-	RangedSpecialtyEnvironment environment(gameState());
-	auto parent = std::make_shared<HypotheticBattle>(&environment, std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0)));
-	auto child = std::make_shared<HypotheticBattle>(&environment, parent);
-	// Ordinary projections are lazy: materialize both branch states before mutating either.
-	const auto parentTarget = parent->getForUpdate(target->unitId());
-	const auto childSnapshot = child->getForUpdate(target->unitId());
-	ASSERT_NE(parentTarget.get(), childSnapshot.get());
-	ASSERT_EQ(parentTarget->getCurrentOriginalCreatureCount(), 2);
-	ASSERT_EQ(childSnapshot->getCurrentOriginalCreatureCount(), 2);
-	ASSERT_EQ(premium(*childSnapshot), 20);
-	int64_t healing = target->getTotalHealth();
-	parentTarget->heal(healing, EHealLevel::RESURRECT, EHealPower::ONE_BATTLE);
-	EXPECT_EQ(premium(*parentTarget), 0);
-	EXPECT_EQ(premium(*child->battleGetUnitByID(target->unitId())), 20);
-	EXPECT_EQ(premium(*target), 20);
-	parent->nextRound();
-	// Expiring the provider must not replace its descendant's still-active native body.
-	EXPECT_EQ(parentTarget->unitType()->getId(), CreatureID(CreatureID::decode("core:pikeman")));
-	EXPECT_EQ(parentTarget->getMaxHealth(), 10u);
-	EXPECT_EQ(childSnapshot->unitType()->getId(), CreatureID(CreatureID::decode("core:peasant")));
-	EXPECT_EQ(childSnapshot->getMaxHealth(), 1u);
-	EXPECT_EQ(childSnapshot->getCurrentOriginalCreatureCount(), 2);
-	child->nextRound();
-	const auto * childTarget = child->battleGetUnitByID(target->unitId());
-	EXPECT_EQ(parentTarget->getCurrentOriginalCreatureCount(), 3);
-	EXPECT_EQ(childTarget->getCurrentOriginalCreatureCount(), 2);
-	EXPECT_FALSE(parentTarget->hasBattleForm());
-	const auto * childSource = child->battleGetUnitByID(orc->unitId());
-	EXPECT_EQ(consumer(*childSource, *childTarget, 20).damage.min, consumer(*orc, *target, 20).damage.min);
-	EXPECT_EQ(premium(*target), 20);
-}
-#endif
 TEST_F(NewHorizonsJabarkasSpecialtyRulesTest, DetachedAndJsonCopiesOwnTheirSourceCountsThroughTemporaryResurrectionAndExpiry)
 {
 	loseOne(*target);

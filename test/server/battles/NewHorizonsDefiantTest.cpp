@@ -6,9 +6,6 @@
 #include "../../PerkTestSetup.h"
 #include "HeroCommandFixture.h"
 
-#include "../../../AI/BattleAI/AttackPossibility.h"
-#include "../../../AI/BattleAI/BattleExchangeVariant.h"
-#include "../../../AI/BattleAI/StackWithBonuses.h"
 #include "../../../lib/battle/ArmorerDefiantState.h"
 #include "../../../lib/battle/BattleAttackInfo.h"
 #include "../../../lib/battle/CPlayerBattleCallback.h"
@@ -19,7 +16,6 @@
 #include "../../../lib/bonuses/BonusParameters.h"
 #include "../../../lib/bonuses/BonusSelector.h"
 #include "../../../lib/serializer/CMemorySerializer.h"
-#include "../../../AI/BattleAI/HypotheticBattle.h"
 
 namespace
 {
@@ -284,47 +280,6 @@ TEST_F(NewHorizonsDefiantTest, UnselectedArmorerDoesNotOverrideInnateDenial)
 	EXPECT_EQ(battle()->getArmorerDefiantState(BattleSide::DEFENDER).lastConsumedRound, -1);
 }
 
-TEST_F(NewHorizonsDefiantTest, DetachedCandidateAndReplayConsumeOnlyTheirOwnSideState)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare());
-	auto * source = unit(BattleSide::ATTACKER, 92);
-	auto * target = unit(BattleSide::DEFENDER, 93, 1000);
-	blockRetaliation(source);
-	beginCombat();
-	DefiantEnvironment environment(gameState());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	auto model = std::make_shared<HypotheticBattle>(&environment, callback);
-	auto sibling = std::make_shared<HypotheticBattle>(&environment, model);
-	const auto original = battle()->getArmorerDefiantState(BattleSide::DEFENDER);
-	const auto healthBefore = target->getAvailableHealth();
-	DamageCache cache;
-	const auto prediction = AttackPossibility::evaluate(BattleAttackInfo(
-		model->getForUpdate(source->unitId()).get(), model->getForUpdate(target->unitId()).get(), 0, false),
-		source->getPosition(), cache, model);
-	ASSERT_NE(prediction.effectPreview, nullptr);
-	EXPECT_EQ(prediction.effectPreview->getArmorerDefiantState(BattleSide::DEFENDER).lastConsumedRound,
-		battle()->getRound());
-	EXPECT_TRUE(std::ranges::any_of(prediction.fortuneStrikes, [](const auto & strike)
-	{
-		return strike.retaliation;
-	}));
-	EXPECT_EQ(model->getArmorerDefiantState(BattleSide::DEFENDER), original);
-	EXPECT_EQ(sibling->getArmorerDefiantState(BattleSide::DEFENDER), original);
-	EXPECT_EQ(battle()->getArmorerDefiantState(BattleSide::DEFENDER), original);
-	EXPECT_EQ(target->getAvailableHealth(), healthBefore);
-	BattleExchangeVariant exchange;
-	exchange.trackAttack(prediction, model, cache);
-	EXPECT_EQ(model->getArmorerDefiantState(BattleSide::DEFENDER).lastConsumedRound, battle()->getRound());
-	EXPECT_EQ(sibling->getArmorerDefiantState(BattleSide::DEFENDER), original);
-	EXPECT_EQ(battle()->getArmorerDefiantState(BattleSide::DEFENDER), original);
-	const auto projectedHealth = model->battleGetUnitByID(target->unitId())->getAvailableHealth();
-	server.attacks.clear();
-	ASSERT_TRUE(strike(source, target));
-	EXPECT_EQ(counters(target), 1);
-	EXPECT_EQ(target->getAvailableHealth(), projectedHealth);
-	EXPECT_EQ(battle()->getArmorerDefiantState(BattleSide::DEFENDER), model->getArmorerDefiantState(BattleSide::DEFENDER));
-	EXPECT_EQ(sibling->getArmorerDefiantState(BattleSide::DEFENDER), original);
-}
 
 TEST_F(NewHorizonsDefiantTest, CurrentStateAndConsumptionPacketRejectLossyOldSerialization)
 {

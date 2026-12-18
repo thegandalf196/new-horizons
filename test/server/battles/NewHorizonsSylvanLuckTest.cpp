@@ -26,10 +26,7 @@
 #include "../../../lib/modding/CModHandler.h"
 #include "../../../lib/serializer/CMemorySerializer.h"
 #include "../../../lib/battle/CPlayerBattleCallback.h"
-#include "../../../AI/BattleAI/StackWithBonuses.h"
-#include "../../../AI/BattleAI/AttackPossibility.h"
 #include <limits>
-#include "../../../AI/BattleAI/HypotheticBattle.h"
 
 namespace
 {
@@ -590,51 +587,6 @@ TEST_F(NewHorizonsSylvanLuckTest, RangedPositiveTriggerDoesNotRecoverHealth)
 	EXPECT_EQ(source->getAvailableHealth(), health);
 }
 
-TEST_F(NewHorizonsSylvanLuckTest, GenuineActivationAndHypotheticalCopiesConsumeOnlyFriendlyPendingGift)
-{
-	startBattle();
-	battle()->nextRound(); // Hero Orders require a genuine combat round.
-	auto * source = addStack(BattleSide::ATTACKER, creatureByName("core:angel"), BattleHex(leftHex), 10);
-	auto * enemy = addStack(BattleSide::DEFENDER, creatureByName("core:angel"), BattleHex(rightHex), 10);
-	auto & fortune = battle()->getSide(BattleSide::ATTACKER).sylvanLuck;
-	fortune.forestsFavor = fortune.sharedFortune = fortune.cascadingFortune = true;
-	fortune.recordStrike(source->unitId(), true, false);
-	fortune.finishPositiveStrike({source->unitId()}, true);
-	const auto speed = source->getMovementRange();
-	for(auto reason : {BattleUnitTurnReason::HERO_COMMAND, BattleUnitTurnReason::HERO_SPELLCAST,
-		BattleUnitTurnReason::UNIT_SPELLCAST, BattleUnitTurnReason::ACTION_REJECTED})
-	{
-		battle()->nextTurn(source->unitId(), reason);
-		EXPECT_TRUE(fortune.cascadingPending);
-		EXPECT_EQ(fortune.temporaryLuck(source->unitId()), 1);
-		EXPECT_EQ(source->getMovementRange(), speed);
-	}
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	SylvanEnvironment environment(gameState());
-	auto model = std::make_shared<HypotheticBattle>(&environment, callback);
-	model->nextTurn(enemy->unitId(), BattleUnitTurnReason::TURN_QUEUE);
-	EXPECT_TRUE(model->getSylvanLuckState(BattleSide::ATTACKER).cascadingPending);
-	model->nextTurn(source->unitId(), BattleUnitTurnReason::MORALE);
-	EXPECT_EQ(model->getSylvanLuckState(BattleSide::ATTACKER).temporaryLuck(source->unitId()), 3);
-	EXPECT_TRUE(fortune.cascadingPending);
-	battle()->nextTurn(enemy->unitId(), BattleUnitTurnReason::TURN_QUEUE);
-	EXPECT_EQ(source->getMovementRange(), speed - 2);
-	EXPECT_TRUE(fortune.cascadingPending);
-	battle()->nextTurn(source->unitId(), BattleUnitTurnReason::MORALE);
-	EXPECT_EQ(fortune, model->getSylvanLuckState(BattleSide::ATTACKER));
-	fortune.finishPositiveStrike({}, true);
-	HeroOrderState order;
-	order.command = HeroCommand::SECOND_WIND;
-	order.issuedRound = battle()->battleGetRound();
-	order.secondWindActive = true;
-	order.primaryTargetUnitId = source->unitId();
-	battle()->getSide(BattleSide::ATTACKER).upsertOrder(order);
-	battle()->getSide(BattleSide::ATTACKER).activeOrder = order.command;
-	battle()->getSide(BattleSide::ATTACKER).heroCommandUsed = true;
-	battle()->nextTurn(source->unitId(), BattleUnitTurnReason::HERO_COMMAND);
-	EXPECT_FALSE(fortune.cascadingPending);
-	EXPECT_EQ(fortune.temporaryLuck(source->unitId()), 3);
-}
 
 TEST_F(NewHorizonsSylvanLuckTest, ExtendedStateRoundTripAndPreviousVersionDefaults)
 {
@@ -751,33 +703,6 @@ TEST_F(NewHorizonsSylvanLuckTest, ProvidenceSuppressesOnlyFirstBadStrikePerRound
 	EXPECT_FALSE(battle()->getSylvanLuckState(BattleSide::ATTACKER).negativeLuckIgnored);
 }
 
-TEST_F(NewHorizonsSylvanLuckTest, CurrentSaveAndHypotheticalCopyPreserveIsolatedHistory)
-{
-	const SecondarySkill skill(SecondarySkill::decode("new-horizons:sylvanLuck"));
-	ASSERT_GE(skill.getNum(), 0);
-	attackerSideHero->setSecSkillLevel(skill, MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
-	attackerSideHero->applyPerkSelection({"new-horizons:sylvanLuck", "new-horizons:sylvanLuck.elvenPrecision"});
-	ASSERT_TRUE(attackerSideHero->hasActivePerk("new-horizons:sylvanLuck", "new-horizons:sylvanLuck.elvenPrecision"));
-	perks({"natureSProvidence"});
-	startBattle();
-	auto * source = addStack(BattleSide::ATTACKER, creatureByName("core:angel"), BattleHex(leftHex), 10);
-	auto & state = battle()->getSide(BattleSide::ATTACKER).sylvanLuck;
-	state.recordStrike(source->unitId(), true, false);
-	state.recordStrike(source->unitId(), false, true);
-	const auto restored = CMemorySerializer::deepCopy(*battle(), gameState().get());
-	EXPECT_EQ(restored->getSylvanLuckState(BattleSide::ATTACKER), state);
-	EXPECT_EQ(restored->getLuckRollRules(), battle()->getLuckRollRules());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	SylvanEnvironment environment(gameState());
-	auto model = std::make_shared<HypotheticBattle>(&environment, callback);
-	EXPECT_EQ(model->getSylvanLuckState(BattleSide::ATTACKER), state);
-	EXPECT_EQ(model->getLuckRollRules(), battle()->getLuckRollRules());
-	EXPECT_EQ(model->battleGetAttackLuck(source, nullptr, false), battle()->battleGetAttackLuck(source, nullptr, false));
-	model->nextRound();
-	EXPECT_FALSE(model->getSylvanLuckState(BattleSide::ATTACKER).negativeLuckIgnored);
-	EXPECT_TRUE(state.negativeLuckIgnored);
-	EXPECT_EQ(model->getSylvanLuckState(BattleSide::ATTACKER).positiveLuckUnits, state.positiveLuckUnits);
-}
 
 TEST_F(NewHorizonsSylvanLuckTest, WildChanceScopesSylvanLuckToNatureSummons)
 {
@@ -856,40 +781,6 @@ TEST_F(NewHorizonsSylvanLuckTest, ExpectedDamageUsesCapturedCurveWithoutAnyPerk)
 	EXPECT_GT(battle()->battleExpectedLuckDamage(ordinary), battle()->calculateDmgRange(ordinary).damage.min * 2);
 }
 
-TEST_F(NewHorizonsSylvanLuckTest, GuaranteedLuckyKillHasNoPhantomRetaliation)
-{
-	startBattle();
-	auto * source = addStack(BattleSide::ATTACKER, creatureByName("core:angel"), BattleHex(leftHex), 3);
-	auto * target = addStack(BattleSide::DEFENDER, creatureByName("core:angel"), BattleHex(rightHex), 1);
-	luck(source, 1);
-	ASSERT_LT(battle()->calculateDmgRange(BattleAttackInfo(source, target, 0, false)).damage.max, target->getAvailableHealth());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	SylvanEnvironment environment(gameState());
-	auto model = std::make_shared<HypotheticBattle>(&environment, callback);
-	DamageCache cache;
-	const auto projected = AttackPossibility::evaluate(BattleAttackInfo(source, target, 0, false), source->getPosition(), cache, model);
-	EXPECT_TRUE(projected.defenderDead);
-	EXPECT_EQ(projected.attackerState->getAvailableHealth(), source->getAvailableHealth());
-}
-
-TEST_F(NewHorizonsSylvanLuckTest, RetaliationIncludesItsOwnLuckyStrike)
-{
-	startBattle();
-	auto * source = addStack(BattleSide::ATTACKER, creatureByName("core:angel"), BattleHex(leftHex), 3);
-	auto * target = addStack(BattleSide::DEFENDER, creatureByName("core:angel"), BattleHex(rightHex), 4);
-	luck(target, 1);
-	// The player view reads the enemy's Leadership efficiency as it really is;
-	// give the defending hero room so only Luck scales the retaliation.
-	defenderSideHero->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT,
-		BonusType::LEADERSHIP, BonusSource::OTHER, 100'000, BonusSourceID()));
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	SylvanEnvironment environment(gameState());
-	auto model = std::make_shared<HypotheticBattle>(&environment, callback);
-	DamageCache cache;
-	const auto projected = AttackPossibility::evaluate(BattleAttackInfo(source, target, 0, false), source->getPosition(), cache, model);
-	EXPECT_FALSE(projected.defenderDead);
-	EXPECT_EQ(projected.attackerState->getAvailableHealth(), 200);
-}
 
 TEST_F(NewHorizonsSylvanLuckTest, OpaqueOwnedAcceptanceKeepsLegacyPolicyAfterSourceRetirement)
 {

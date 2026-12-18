@@ -4,7 +4,6 @@
 
 #include "HeroCommandFixture.h"
 
-#include "../../../AI/BattleAI/HypotheticBattle.h"
 #include "../../../lib/IGameSettings.h"
 #include "../../../lib/battle/ArcaneReprisal.h"
 #include "../../../lib/battle/CPlayerBattleCallback.h"
@@ -159,21 +158,6 @@ TEST_F(ResistanceAbilityDamageTest, AnOlderProtectionIsASourceOfMagicResistanceA
 		EXPECT_EQ(producer(*battle(), *target), 600) << name;
 }
 
-TEST_F(ResistanceAbilityDamageTest, TheCopyOfTheAIGivesTheNumberTheBattleDeals)
-{
-	ASSERT_NO_FATAL_FAILURE(arena());
-	ASSERT_NO_FATAL_FAILURE(protect());
-	const auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	AbilitySeamEnvironment environment(gameState());
-	const HypotheticBattle predicted(&environment, callback);
-	const auto * projected = predicted.battleGetUnitByID(target->unitId());
-	ASSERT_NE(projected, nullptr);
-	for(const auto & [name, producer] : abilityProducers())
-	{
-		EXPECT_EQ(producer(predicted, *projected), producer(*battle(), *target)) << name;
-		EXPECT_EQ(producer(predicted, *projected), 600) << name;
-	}
-}
 
 TEST_F(ResistanceAbilityDamageTest, FireImmunityStillStopsFireAndOnlyFire)
 {

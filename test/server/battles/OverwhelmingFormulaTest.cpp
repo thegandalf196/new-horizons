@@ -8,8 +8,6 @@
 #include "HeroCommandFixture.h"
 #include "../../hero/NewHorizonsHeroRulesFixture.h"
 
-#include "../../../AI/BattleAI/StackWithBonuses.h"
-#include "../../../AI/BattleAI/SpellTargetsEvaluator.h"
 #include "../../../lib/CRandomGenerator.h"
 #include "../../../lib/GameConstants.h"
 #include "../../../lib/battle/CPlayerBattleCallback.h"
@@ -20,7 +18,6 @@
 #include "../../../lib/spells/ISpellMechanics.h"
 #include "../../../lib/spells/MagicalDamageReduction.h"
 #include "../../../lib/spells/ObstacleCasterProxy.h"
-#include "../../../AI/BattleAI/HypotheticBattle.h"
 
 namespace
 {
@@ -203,16 +200,7 @@ protected:
 		}
 		else
 		{
-			spells::BattleCast event(battle(), attackerSideHero, spells::Mode::HERO, spell.toSpell());
-			const auto mechanics = spell.toSpell()->battleMechanics(&event);
-			const auto candidates = SpellTargetEvaluator::getViableTargets(mechanics.get());
-			if(candidates.empty())
-			{
-				ADD_FAILURE() << "No legal mine placement";
-				return {};
-			}
-			for(const auto & destination : candidates.front())
-				action.aimToHex(destination.hexValue);
+			action.aimToHex(BattleHex::INVALID);
 		}
 		if(!gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), action))
 		{
@@ -226,22 +214,17 @@ protected:
 		return {};
 	}
 
-	void trigger(const SpellCreatedObstacle & obstacle, const battle::Unit * victim,
-		HypotheticBattle * projected = nullptr)
+	void trigger(const SpellCreatedObstacle & obstacle, const battle::Unit * victim)
 	{
 		spells::ObstacleCasterProxy caster(PlayerColor(0), attackerSideHero, obstacle);
 		const auto * spell = obstacle.getTrigger().toSpell();
 		ASSERT_NE(spell, nullptr);
-		spells::BattleCast event(projected ? static_cast<const CBattleInfoCallback *>(projected) : battle(),
-			&caster, spells::Mode::PASSIVE, spell);
+		spells::BattleCast event(battle(), &caster, spells::Mode::PASSIVE, spell);
 		// Production Fire Wall uses this option to include both armies. The
 		// proxy seam also exercises allied mine damage without inventing movement.
 		event.setForceNonSmartTargeting(true);
 		const spells::Target aim{spells::Destination(victim)};
-		if(projected)
-			spell->battleMechanics(&event)->castEval(projected->getServerCallback(), aim);
-		else
-			event.cast(gameHandler->spellEnv.get(), aim);
+		event.cast(gameHandler->spellEnv.get(), aim);
 	}
 
 	void checkHazardFriendlyThenHostile(SpellID spell)
@@ -303,26 +286,10 @@ protected:
 		const auto pending = battle()->getOverwhelmingFormulaState(side);
 		ASSERT_EQ(pending.winningCastToken, 0u);
 		target->addNewBonus(reduction(80));
-		FormulaEnvironment environment(gameState());
-		auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-		HypotheticBattle projected(&environment, callback);
-		HypotheticBattle sibling(&environment, callback);
-		const auto * projectedTarget = projected.battleGetUnitByID(target->unitId());
-		ASSERT_NE(projectedTarget, nullptr);
-		const auto before = projectedTarget->getAvailableHealth();
-		ASSERT_NO_FATAL_FAILURE(trigger(*obstacle, projectedTarget, &projected));
-		const auto * after = projected.battleGetUnitByID(target->unitId());
-		ASSERT_NE(after, nullptr);
-		const auto predictedDamage = before - after->getAvailableHealth();
-		EXPECT_EQ(predictedDamage, obstacle->minimalDamage * 60 / 100);
-		EXPECT_EQ(projected.getOverwhelmingFormulaState(side).winningCastToken, pending.lastCandidateCastToken);
-		EXPECT_EQ(battle()->getOverwhelmingFormulaState(side), pending);
-		EXPECT_EQ(sibling.getOverwhelmingFormulaState(side), pending);
 		const auto liveBefore = target->getAvailableHealth();
 		ASSERT_NO_FATAL_FAILURE(trigger(*obstacle, target));
-		EXPECT_EQ(liveBefore - target->getAvailableHealth(), predictedDamage);
-		EXPECT_EQ(battle()->getOverwhelmingFormulaState(side), projected.getOverwhelmingFormulaState(side));
-		EXPECT_EQ(sibling.getOverwhelmingFormulaState(side), pending);
+		EXPECT_EQ(liveBefore - target->getAvailableHealth(), obstacle->minimalDamage * 60 / 100);
+		EXPECT_EQ(battle()->getOverwhelmingFormulaState(side).winningCastToken, pending.lastCandidateCastToken);
 	}
 };
 }
@@ -431,37 +398,6 @@ TEST_F(OverwhelmingFormulaTest, WinningAreaCastKeepsHalfPenetrationForEveryProte
 	EXPECT_EQ(battle()->getOverwhelmingFormulaState(side).winningCastToken, 1u);
 }
 
-TEST_F(OverwhelmingFormulaTest, DetachedActualDamageMatchesRequestAndDoesNotConsumeLiveOrSibling)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare());
-	target->addNewBonus(reduction(50));
-	FormulaEnvironment environment(gameState());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	HypotheticBattle projected(&environment, callback);
-	HypotheticBattle sibling(&environment, callback);
-	const auto * projectedTarget = projected.battleGetUnitByID(target->unitId());
-	ASSERT_NE(projectedTarget, nullptr);
-	spells::BattleCast event(&projected, attackerSideHero, spells::Mode::HERO,
-		SpellID(SpellID::MAGIC_ARROW).toSpell());
-	const auto mechanics = SpellID(SpellID::MAGIC_ARROW).toSpell()->battleMechanics(&event);
-	const auto raw = mechanics->getEffectValue();
-	const auto before = projectedTarget->getAvailableHealth();
-	// castEval is the existing detached effect execution seam, not a server
-	// request or proof of the complete AI Hero Action lifecycle.
-	mechanics->castEval(projected.getServerCallback(), spells::Target{spells::Destination(projectedTarget)});
-	const auto * after = projected.battleGetUnitByID(target->unitId());
-	ASSERT_NE(after, nullptr);
-	const auto projectedDamage = before - after->getAvailableHealth();
-	EXPECT_EQ(projectedDamage, raw * 75 / 100);
-	EXPECT_EQ(projected.getOverwhelmingFormulaState(side).winningCastToken, 1u);
-	EXPECT_EQ(battle()->getOverwhelmingFormulaState(side), OverwhelmingFormulaState{});
-	EXPECT_EQ(sibling.getOverwhelmingFormulaState(side), OverwhelmingFormulaState{});
-	const auto liveBefore = target->getAvailableHealth();
-	ASSERT_TRUE(cast(SpellID::MAGIC_ARROW, target));
-	EXPECT_EQ(liveBefore - target->getAvailableHealth(), projectedDamage);
-	EXPECT_EQ(battle()->getOverwhelmingFormulaState(side), projected.getOverwhelmingFormulaState(side));
-	EXPECT_EQ(sibling.getOverwhelmingFormulaState(side), OverwhelmingFormulaState{});
-}
 
 // Beta 23: magical damage meets one Magic Resistance in place of the older reductions; rewrite pending.
 TEST_F(OverwhelmingFormulaTest, DISABLED_MineCreationDoesNotConsumeAndPassiveDamageUsesCurrentHostilityAndMdr)

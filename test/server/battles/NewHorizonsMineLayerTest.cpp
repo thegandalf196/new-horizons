@@ -9,8 +9,6 @@
 #include "HeroCommandFixture.h"
 #include "../../hero/NewHorizonsHeroRulesFixture.h"
 
-#include "../../../AI/BattleAI/SpellTargetsEvaluator.h"
-#include "../../../AI/BattleAI/StackWithBonuses.h"
 #include "../../../lib/GameConstants.h"
 #include "../../../lib/GameSettings.h"
 #include "../../../lib/battle/BattleAction.h"
@@ -38,7 +36,6 @@
 #include <string>
 #include <string_view>
 #include <utility>
-#include "../../../AI/BattleAI/HypotheticBattle.h"
 
 namespace
 {
@@ -202,77 +199,4 @@ TEST_F(NewHorizonsMineLayerTest, PyromancerUnlocksLegalAdvancedMineLayerOfferInS
 		<< "Only this map's saved perk-rules snapshot opts the Mine Layer row in";
 }
 
-TEST_F(NewHorizonsMineLayerTest, MechanicsAndDetachedAITargetsAddOneAfterBaseThresholdAndCap)
-{
-	prepareLandMine();
-	const auto * spell = SpellID(SpellID::LAND_MINE).toSpell();
-	ASSERT_NE(spell, nullptr);
-	const std::array<std::pair<int32_t, int32_t>, 4> cases{{
-		{0, 3}, {100, 4}, {200, 5}, {1'000'000, 5}
-	}};
-	for(const auto [spellPower, expectedCount] : cases)
-	{
-		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, spellPower, ChangeValueMode::ABSOLUTE);
-		spells::BattleCast cast(battle(), attackerSideHero, spells::Mode::HERO, spell);
-		cast.setEffectPower(spellPower);
-		auto mechanics = spell->battleMechanics(&cast);
-		ASSERT_NE(mechanics, nullptr);
-		const auto baseCount = newHorizonsMagic::landMineHexCount(
-			spellPower, mechanics->getSpellPowerCoefficientBasisPoints());
-		EXPECT_EQ(mechanics->getNewHorizonsLandMinePatchCount(), baseCount + 1);
-		EXPECT_EQ(mechanics->getNewHorizonsLandMinePatchCount(), expectedCount);
-	}
 
-	// The AI candidate generator runs against a detached battle projection and
-	// must emit the same exact placement count as the live Mechanics accessor.
-	const int32_t candidatePower = 200;
-	auto environment = std::make_shared<MineLayerEnvironment>(gameState());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	HypotheticBattle projected(environment.get(), callback);
-	spells::BattleCast projectedCast(&projected, attackerSideHero, spells::Mode::HERO, spell);
-	projectedCast.setEffectPower(candidatePower);
-	auto projectedMechanics = spell->battleMechanics(&projectedCast);
-	ASSERT_NE(projectedMechanics, nullptr);
-	ASSERT_EQ(projectedMechanics->getNewHorizonsLandMinePatchCount(), 5);
-	const auto targets = SpellTargetEvaluator::getViableTargets(projectedMechanics.get());
-	ASSERT_EQ(targets.size(), 1u);
-	EXPECT_EQ(targets.front().size(), 5u);
-	EXPECT_TRUE(projectedMechanics->canBeCastAt(targets.front()));
-}
-
-TEST_F(NewHorizonsMineLayerTest, ServerRejectsBaseCountThenPlacesAndSnapshotsTheBonusMine)
-{
-	prepareLandMine();
-	const auto * spell = SpellID(SpellID::LAND_MINE).toSpell();
-	ASSERT_NE(spell, nullptr);
-	spells::BattleCast cast(battle(), attackerSideHero, spells::Mode::HERO, spell);
-	cast.setEffectPower(0);
-	auto mechanics = spell->battleMechanics(&cast);
-	ASSERT_NE(mechanics, nullptr);
-	ASSERT_EQ(mechanics->getNewHorizonsLandMinePatchCount(), 3);
-	const auto manaBefore = attackerSideHero->getManaAvailable();
-
-	EXPECT_FALSE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0),
-		landMineAction({BattleHex(70), BattleHex(71)})))
-		<< "The old base count is invalid when Mine Layer is active";
-	EXPECT_TRUE(battle()->obstacles.empty());
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBefore);
-
-	const auto candidates = SpellTargetEvaluator::getViableTargets(mechanics.get());
-	ASSERT_EQ(candidates.size(), 1u);
-	ASSERT_EQ(candidates.front().size(), 3u);
-	BattleAction accepted = landMineAction({});
-	for(const auto & destination : candidates.front())
-		accepted.aimToHex(destination.hexValue);
-	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), accepted));
-	ASSERT_EQ(battle()->obstacles.size(), 3u);
-	for(const auto & obstacle : battle()->obstacles)
-	{
-		const auto * mine = dynamic_cast<const SpellCreatedObstacle *>(obstacle.get());
-		ASSERT_NE(mine, nullptr);
-		EXPECT_EQ(mine->ID, SpellID::LAND_MINE);
-		EXPECT_EQ(mine->minimalDamage, 60);
-		EXPECT_TRUE(mine->damageSnapshot);
-		EXPECT_TRUE(mine->hidden);
-	}
-}

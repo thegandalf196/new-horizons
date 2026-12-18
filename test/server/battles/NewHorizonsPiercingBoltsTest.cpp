@@ -11,7 +11,6 @@
 #include "../../PerkTestSetup.h"
 #include "BattleTestFixture.h"
 
-#include "../../../AI/BattleAI/StackWithBonuses.h"
 #include "../../../lib/GameConstants.h"
 #include "../../../lib/GameSettings.h"
 #include "../../../lib/CSkillHandler.h"
@@ -39,7 +38,6 @@
 #include <string>
 #include <string_view>
 #include <utility>
-#include "../../../AI/BattleAI/HypotheticBattle.h"
 
 namespace
 {
@@ -259,34 +257,6 @@ TEST_F(NewHorizonsPiercingBoltsTest, LegalAdvancedPerkImprovesBallistaForecastAn
 	EXPECT_LE(actualDamage, acceptedShotPreview.max);
 }
 
-TEST_F(NewHorizonsPiercingBoltsTest, DetachedForecastUsesTheCurrentBallistaController)
-{
-	prepareMirrorBallistaBattle();
-	const auto * ballista = ballistaFor(BattleSide::ATTACKER);
-	ASSERT_NE(ballista, nullptr);
-	ASSERT_EQ(battle()->battleGetOwner(ballista), battle()->sideToPlayer(ballista->unitSide()));
-	ASSERT_EQ(battle()->battleGetOwnerHero(ballista), attackerSideHero);
-
-	auto * target = addHighDefenseTarget(BattleSide::DEFENDER, BattleHex(rightHex), ballista);
-	ASSERT_NE(target, nullptr);
-	const auto liveInfo = BattleAttackInfo(ballista, target, 0, true);
-	const auto live = battle()->calculateDmgRange(liveInfo);
-
-	const auto controller = battle()->sideToPlayer(ballista->unitSide());
-	const auto callback = std::make_shared<CPlayerBattleCallback>(battle(), controller);
-	PiercingBoltsEnvironment environment(gameState());
-	HypotheticBattle projected(&environment, callback);
-	const auto projectedBallista = projected.getForUpdate(ballista->unitId());
-	const auto projectedTarget = projected.getForUpdate(target->unitId());
-	ASSERT_NE(projectedBallista, nullptr);
-	ASSERT_NE(projectedTarget, nullptr);
-	EXPECT_EQ(projected.battleGetOwnerHero(projectedBallista.get()), attackerSideHero);
-
-	const auto projectedInfo = BattleAttackInfo(projectedBallista.get(), projectedTarget.get(), 0, true);
-	const auto detached = projected.calculateDmgRange(projectedInfo);
-	expectSameDamage(detached.damage, live.damage);
-	expectSameDamage(detached.damageBeforeDefense, live.damageBeforeDefense);
-}
 
 TEST_F(NewHorizonsPiercingBoltsTest, OrdinaryPhysicalRangedCreaturesDoNotReceiveBallistaPenetration)
 {

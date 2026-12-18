@@ -218,26 +218,6 @@ TEST_F(MetamagicOverflowPipeline, TargetProtectionAndImmunityDoNotRerouteOrMulti
 		for(const auto & hit : server.injuries[index].stacks)
 			EXPECT_NE(hit.stackAttacked, secondary->unitId());
 }
-TEST_F(MetamagicOverflowPipeline, ProjectionOutcomeIsChosenBeforeEffectsAndKeepsOneCompletion)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare());
-	projectedHitTest::Environment environment(gameState());
-	auto live = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	for(const auto outcome : {OverflowProjectionOutcome::PrimaryResisted, OverflowProjectionOutcome::SpillResisted, OverflowProjectionOutcome::BothLand})
-	{
-		auto state = std::make_shared<HypotheticBattle>(&environment, live);
-		auto event = cast(state.get()); auto mechanics = event.getSpell()->battleMechanics(&event);
-		mechanics->setMetamagicOverflowProjectionOutcome(outcome);
-		const auto secondaryHealth = state->battleGetUnitByID(secondary->unitId())->getAvailableHealth();
-		const auto originalMana = state->getProjectedManaAvailable(BattleSide::ATTACKER);
-		mechanics->castEval(state->getServerCallback(), {spells::Destination(state->battleGetUnitByID(primary->unitId()))});
-		EXPECT_EQ(state->getProjectedManaAvailable(BattleSide::ATTACKER), originalMana); // Existing evaluation resource contract.
-		EXPECT_TRUE(state->hasCompletedHeroSpellCast(BattleSide::ATTACKER));
-		EXPECT_EQ(state->battleGetUnitByID(primary->unitId())->alive(), outcome == OverflowProjectionOutcome::PrimaryResisted);
-		EXPECT_EQ(secondaryHealth - state->battleGetUnitByID(secondary->unitId())->getAvailableHealth(), outcome == OverflowProjectionOutcome::BothLand ? 30 : 0);
-	}
-	EXPECT_TRUE(primary->alive());
-}
 TEST_F(MetamagicOverflowPipeline, ConsumedTemporaryHpBelongsToPrimaryHealthExactlyOnce)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare());

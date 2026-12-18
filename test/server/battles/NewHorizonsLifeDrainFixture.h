@@ -10,7 +10,6 @@
  */
 #include "StdInc.h"
 #include "../../PerkTestSetup.h"
-#include "../../../AI/BattleAI/HypotheticBattle.h"
 #include "../../../lib/battle/CPlayerBattleCallback.h"
 #include "../../../lib/battle/CUnitState.h"
 #include "../../../lib/battle/NewHorizonsPuppetMaster.h"
@@ -511,28 +510,6 @@ protected:
 			EXPECT_FALSE(liveMechanics->canBeCastAt({spells::Destination(friendly), spells::Destination(enemy)}));
 		}
 
-		MirrorCharacterizationEnvironment environment(gameState());
-		auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-		HypotheticBattle projected(&environment, callback);
-		spells::Target projectedAim{spells::Destination(projected.battleGetUnitByID(enemy->unitId())),
-			spells::Destination(projected.battleGetUnitByID(friendly->unitId()))};
-		spells::BattleCast preview(&projected, attackerSideHero, spells::Mode::HERO, lifeDrainSpell().toSpell());
-		auto mechanics = lifeDrainSpell().toSpell()->battleMechanics(&preview);
-		ASSERT_TRUE(mechanics->canBeCastAt(projectedAim));
-		mechanics->castEval(projected.getServerCallback(), projectedAim);
-		const auto forecastUnits = mirrorRecipientSnapshot(projected);
-		EXPECT_EQ(beforeUnits.at(enemy->unitId()).first - forecastUnits.at(enemy->unitId()).first,
-			scenario.bloodDrinker ? 232 : 205);
-		EXPECT_EQ(forecastUnits.at(friendly->unitId()).first - beforeUnits.at(friendly->unitId()).first,
-			scenario.bloodDrinker ? 150 : 123);
-		EXPECT_EQ(forecastUnits.at(friendly->unitId()).second, beforeUnits.at(friendly->unitId()).second);
-		EXPECT_EQ(mirrorRecipientSnapshot(*battle()), beforeUnits);
-		EXPECT_EQ(mirrorResources(), beforeResources);
-		EXPECT_EQ(mirrorRandomizerBytes(*gameHandler->randomizer), beforeRandom);
-		EXPECT_EQ(battle()->getHeroActionAllowances(BattleSide::ATTACKER), casterLedger);
-		EXPECT_EQ(battle()->getHeroActionAllowances(BattleSide::DEFENDER), defenderLedger);
-		EXPECT_EQ(server.startedActions.size(), beforeActions);
-		EXPECT_EQ(server.castsOf(lifeDrainSpell()).size(), beforeCasts);
 
 		MirrorExpected expected;
 		ASSERT_NO_FATAL_FAILURE(mirrorExpectedResolution(scenario, expected));
@@ -573,7 +550,6 @@ protected:
 		EXPECT_EQ(injuries, expected.injuries);
 		if(scenario.mirror)
 		{
-			EXPECT_NE(expected.units, forecastUnits);
 			EXPECT_EQ(enemy->getAvailableHealth() - beforeUnits.at(enemy->unitId()).first, expected.healing);
 			EXPECT_EQ(enemy->getCount(), beforeUnits.at(enemy->unitId()).second);
 			if(expected.damage > 0)

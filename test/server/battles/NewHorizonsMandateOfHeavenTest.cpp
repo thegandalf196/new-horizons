@@ -11,7 +11,6 @@
 #include "../../PerkStateFixture.h"
 
 #include "HeroCommandFixture.h"
-#include "../../../AI/BattleAI/HypotheticBattle.h"
 
 #include "../../../lib/GameConstants.h"
 #include "../../../lib/GameSettings.h"
@@ -486,54 +485,6 @@ TEST_F(NewHorizonsMandateOfHeavenTest, FourCompletedPairsAlternateActionsAndOnly
 		<< "Completing or exhausting Hero-action pairs does not lock Creature Activation";
 }
 
-TEST_F(NewHorizonsMandateOfHeavenTest, RealHistoricalSpellFollowupProjectsAndConsumesTheSameOrderGrantOnce)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare(true));
-	const auto side = BattleSide::ATTACKER;
-	ASSERT_TRUE(newHorizonsWarfare::usesRules(battle()->getHeroCommandRules()));
-	ASSERT_TRUE(attackerSideHero->getPerkState().getRules()["divineMandatePolicy"].isNull());
-	// Complete the one-time recovery first so this branch compares only the
-	// second pair's ordinary payment and exact Order receipt.
-	completeOrderFirstPair(1);
-	advanceRound();
-	ASSERT_TRUE(castBless());
-	const auto pending = battle()->battleGetDivineMandateStatus(side);
-	ASSERT_TRUE(pending.pendingFollowup);
-	ASSERT_EQ(pending.pendingFollowup->allowance, HeroActionAllowanceState::AllowanceKind::ORDER);
-	ASSERT_EQ(pending.pendingFollowup->source, HeroActionAllowanceState::GrantSource::DIVINE_MANDATE);
-	const auto selected = battle()->battleGetOrderActionAllowance(side);
-	ASSERT_TRUE(selected);
-	ASSERT_EQ(selected->grantId, pending.pendingFollowup->id);
-	const auto liveLedger = battle()->getHeroActionAllowances(side);
-	const auto world = gameState()->saveToMemory();
-	const auto liveMana = attackerSideHero->getManaAvailable();
-	MandateProjectionEnvironment environment(gameState());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	HypotheticBattle projection(&environment, callback);
-	HypotheticBattle sibling(&environment, callback);
-	const auto prepared = projection.prepareHeroOrderAllowance(side);
-	ASSERT_TRUE(prepared);
-	EXPECT_EQ(prepared->action.receipt.grantId, selected->grantId);
-	EXPECT_EQ(prepared->action.receipt.source, selected->source);
-	EXPECT_EQ(prepared->action.receipt.allowance, selected->allowance);
-	const auto projectedMana = projection.getProjectedManaAvailable(side);
-	const auto effects = projection.beginProjectedHeroOrder(side, HeroCommand::CHARGE, {}, *prepared);
-	ASSERT_TRUE(effects);
-	ASSERT_TRUE(projection.projectAcceptedHeroOrder(side, *effects, *prepared));
-	const auto projectedLedger = projection.getHeroActionAllowances(side);
-	EXPECT_EQ(projectedLedger.divineMandateCompletedPairs, 2);
-	EXPECT_FALSE(projection.prepareHeroOrderAllowance(side));
-	EXPECT_FALSE(projection.projectAcceptedHeroOrder(side, *effects, *prepared));
-	EXPECT_EQ(projection.getHeroActionAllowances(side), projectedLedger);
-	EXPECT_EQ(projection.getProjectedManaAvailable(side), projectedMana);
-	EXPECT_EQ(sibling.getHeroActionAllowances(side), liveLedger);
-	EXPECT_EQ(battle()->getHeroActionAllowances(side), liveLedger);
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), liveMana);
-	EXPECT_EQ(gameState()->saveToMemory(), world);
-	ASSERT_TRUE(issueCharge());
-	EXPECT_EQ(battle()->getHeroActionAllowances(side), projectedLedger);
-	assertConsumedPair(selected->grantId);
-}
 
 TEST_F(NewHorizonsMandateOfHeavenTest, ExpertWithoutSelectedPerkRetainsThreePairCap)
 {

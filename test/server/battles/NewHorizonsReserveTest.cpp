@@ -7,7 +7,6 @@
 
 #include "BattleTestFixture.h"
 
-#include "../../../AI/BattleAI/StackWithBonuses.h"
 #include "../../../lib/GameConstants.h"
 #include "../../../lib/IGameSettings.h"
 #include "../../../lib/battle/BattleAction.h"
@@ -30,7 +29,6 @@
 #include <memory>
 #include <string>
 #include <string_view>
-#include "../../../AI/BattleAI/HypotheticBattle.h"
 
 namespace
 {
@@ -357,57 +355,3 @@ TEST_F(NewHorizonsReserveTest, ImmobilizationStillSuppressesReserveMovement)
 	EXPECT_EQ(stack->getMovementRange(0), normalRange + 2);
 }
 
-TEST_F(NewHorizonsReserveTest, HypotheticWaitKeepsReserveMovementBranchLocalThroughItsDelayedActivation)
-{
-	startGame();
-	selectReserve(defenderSideHero);
-	startBattle();
-	removeStartingStacks();
-	auto * original = addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), BattleHex(leftHex), 10);
-	ASSERT_NE(original, nullptr);
-	original->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT,
-		BonusType::HYPNOTIZED, BonusSource::OTHER, 1, BonusSourceID()));
-	ASSERT_EQ(original->unitSide(), BattleSide::ATTACKER);
-	ASSERT_EQ(battle()->battleGetOwner(original), PlayerColor(1));
-	ASSERT_EQ(battle()->battleGetOwnerHero(original), defenderSideHero)
-		<< "Reserve follows the current controller, not the unit's original army side";
-
-	const auto initialRange = original->getMovementRange(0);
-	const auto initialInitiative = original->getInitiative(0);
-	ReserveTestEnvironment environment(gameState());
-	// Evaluate the current controller's visible view, not the opposing player's
-	// callback, which deliberately hides this hero's perk state.
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(1));
-	ASSERT_EQ(callback->battleGetOwnerHero(original), defenderSideHero);
-	auto parent = std::make_shared<HypotheticBattle>(&environment, callback);
-	auto branch = std::make_shared<HypotheticBattle>(&environment, parent);
-	auto sibling = std::make_shared<HypotheticBattle>(&environment, parent);
-
-	branch->makeWait(original);
-	auto projected = branch->getForUpdate(original->unitId());
-	ASSERT_NE(projected, nullptr);
-	EXPECT_TRUE(projected->waiting);
-	EXPECT_TRUE(projected->waitedThisTurn);
-	EXPECT_EQ(projected->getActivationMovementBonus(), 2);
-	EXPECT_EQ(projected->getMovementRange(0), initialRange + 2)
-		<< "The hypothetical Wait exposes Reserve movement in this candidate only";
-	EXPECT_EQ(projected->getInitiative(0), initialInitiative)
-		<< "The candidate's delayed movement does not change its initiative";
-	EXPECT_EQ(parent->getForUpdate(original->unitId())->getActivationMovementBonus(), 0);
-	EXPECT_EQ(sibling->getForUpdate(original->unitId())->getActivationMovementBonus(), 0);
-	EXPECT_EQ(original->getActivationMovementBonus(), 0);
-	EXPECT_EQ(original->getMovementRange(0), initialRange);
-
-	branch->nextTurn(original->unitId(), BattleUnitTurnReason::TURN_QUEUE);
-	projected = branch->getForUpdate(original->unitId());
-	EXPECT_EQ(projected->getActivationMovementBonus(), 2)
-		<< "The delayed TURN_QUEUE activation preserves the branch's Reserve movement";
-	EXPECT_EQ(projected->getInitiative(0), initialInitiative);
-	branch->endFortuneActivation();
-	EXPECT_EQ(branch->getForUpdate(original->unitId())->getActivationMovementBonus(), 0)
-		<< "Closing the hypothetical activation clears only its branch state";
-	EXPECT_EQ(parent->getForUpdate(original->unitId())->getActivationMovementBonus(), 0);
-	EXPECT_EQ(sibling->getForUpdate(original->unitId())->getActivationMovementBonus(), 0);
-	EXPECT_EQ(original->getActivationMovementBonus(), 0);
-	EXPECT_EQ(original->getMovementRange(0), initialRange);
-}

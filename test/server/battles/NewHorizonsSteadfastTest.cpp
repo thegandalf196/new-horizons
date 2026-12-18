@@ -6,7 +6,6 @@
 #include "../../PerkTestSetup.h"
 #include "HeroCommandFixture.h"
 
-#include "../../../AI/BattleAI/StackWithBonuses.h"
 #include "../../../lib/GameConstants.h"
 #include "../../../lib/GameSettings.h"
 #include "../../../lib/battle/CPlayerBattleCallback.h"
@@ -27,7 +26,6 @@
 #include <string>
 #include <string_view>
 #include <utility>
-#include "../../../AI/BattleAI/HypotheticBattle.h"
 
 namespace
 {
@@ -443,27 +441,6 @@ TEST_F(NewHorizonsSteadfastTest, FriendlyShieldOfChaosPenaltyIsNotAttenuated)
 	EXPECT_EQ(battle()->battleGetMorale(target), minimumMorale());
 }
 
-TEST_F(NewHorizonsSteadfastTest, DetachedRemovalChangesOnlyItsOwnMoraleProjection)
-{
-	prepareMoraleBattle(BattleSide::ATTACKER);
-	setRawMorale(target, 0);
-	auto hostilePenalty = addMorale(target, -3, BonusSource::SPELL_EFFECT, true);
-	ASSERT_EQ(battle()->battleGetMorale(target), -2);
-
-	SteadfastEnvironment environment(gameState());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	auto parent = std::make_shared<HypotheticBattle>(&environment, callback);
-	auto branch = std::make_shared<HypotheticBattle>(&environment, parent);
-	auto sibling = std::make_shared<HypotheticBattle>(&environment, parent);
-	auto projected = branch->getForUpdate(target->unitId());
-	ASSERT_EQ(branch->battleGetMorale(projected.get()), -2);
-
-	branch->removeUnitBonus(target->unitId(), {*hostilePenalty});
-	EXPECT_EQ(branch->battleGetMorale(projected.get()), 0);
-	EXPECT_EQ(parent->battleGetMorale(parent->getForUpdate(target->unitId()).get()), -2);
-	EXPECT_EQ(sibling->battleGetMorale(sibling->getForUpdate(target->unitId()).get()), -2);
-	EXPECT_EQ(battle()->battleGetMorale(target), -2);
-}
 
 TEST_F(NewHorizonsSteadfastTest, ProvenanceRoundTripsThroughBinaryAndJsonAndCannotBeDownsaved)
 {

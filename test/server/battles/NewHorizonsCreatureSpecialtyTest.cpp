@@ -44,11 +44,6 @@
 #include <string_view>
 #include <tuple>
 #include <type_traits>
-#ifdef ENABLE_BATTLE_AI
-#include "../../../AI/BattleAI/StackWithBonuses.h"
-#include "../../../lib/battle/CPlayerBattleCallback.h"
-#include "../../../AI/BattleAI/HypotheticBattle.h"
-#endif
 
 namespace
 {
@@ -1363,47 +1358,3 @@ TEST_F(NewHorizonsWispSpecialtyTest, PublicCrossoverReplayPreservesCapturedTarge
 	}
 }
 
-#ifdef ENABLE_BATTLE_AI
-namespace
-{
-class WispPredictionEnvironment final : public Environment
-{
-	std::shared_ptr<CGameState> state;
-public:
-	explicit WispPredictionEnvironment(std::shared_ptr<CGameState> value) : state(std::move(value)) {}
-	const Services * services() const override { return LIBRARY; }
-	const BattleCb * battle(const BattleID & id) const override { return state->getBattle(id); }
-	const GameCb * game() const override { return state.get(); }
-};
-}
-
-TEST_F(NewHorizonsWispSpecialtyTest, DetachedBattleAIInheritsRealWispStatsWithoutChangingLiveArmy)
-{
-	prepare();
-	for(int level = 1; level < 5; ++level)
-		for(auto * hero : {pasis(), control()}) applyLevelUp(*gameState(), *hero);
-	attackerSideHero = pasis();
-	defenderSideHero = control();
-	startBattle();
-	WispPredictionEnvironment environment(gameState());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor::SPECTATOR);
-	HypotheticBattle projected(&environment, callback);
-	const auto before = specialtyMarkers(*pasis());
-	int enrolled = 0;
-	for(const auto & live : battle()->stacks)
-	{
-		const auto * copy = projected.battleGetUnitByID(live->unitId());
-		ASSERT_NE(copy, nullptr);
-		EXPECT_EQ(copy->getAttack(false), live->getAttack(false));
-		EXPECT_EQ(copy->getDefense(false), live->getDefense(false));
-		EXPECT_EQ(copy->getMovementRange(), live->getMovementRange());
-		EXPECT_EQ(copy->getInitiative(), live->getInitiative());
-		if(live->unitSide() == BattleSide::ATTACKER
-			&& (live->creatureId() == creature("new-horizons:wisp") || live->creatureId() == creature("new-horizons:wispUpgrade")))
-			++enrolled;
-	}
-	EXPECT_EQ(enrolled, 2);
-	EXPECT_EQ(specialtyMarkers(*pasis()), before);
-	expectLine(*pasis(), *control(), true);
-}
-#endif

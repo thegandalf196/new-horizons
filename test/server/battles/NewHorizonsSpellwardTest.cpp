@@ -16,7 +16,6 @@
 
 #include "../../../lib/GameConstants.h"
 #include "../../../lib/GameSettings.h"
-#include "../../../AI/BattleAI/StackWithBonuses.h"
 #include "../../../lib/battle/CPlayerBattleCallback.h"
 #include "../../../lib/battle/NewHorizonsMagicalAbilityDamage.h"
 #include "../../../lib/battle/BattleLayout.h"
@@ -47,7 +46,6 @@
 #include <string>
 #include <string_view>
 #include <utility>
-#include "../../../AI/BattleAI/HypotheticBattle.h"
 
 namespace
 {
@@ -225,33 +223,6 @@ protected:
 		return spell->battleMechanics(&castEvent)->adjustEffectValue(target);
 	}
 
-	DetachedDamage detachedDamage(CGHeroInstance * caster, const CStack * target) const
-	{
-		const auto * spell = SpellID(SpellID::MAGIC_ARROW).toSpell();
-		auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-		SpellwardPredictionEnvironment environment(gameState());
-		HypotheticBattle projected(&environment, callback);
-		const auto * projectedTarget = projected.battleGetUnitByID(target->unitId());
-		EXPECT_NE(projectedTarget, nullptr);
-		if(!projectedTarget)
-			return {};
-		EXPECT_EQ(projected.battleGetPerkMagicalReductionBasisPoints(projectedTarget),
-			battle()->battleGetPerkMagicalReductionBasisPoints(target));
-
-		spells::BattleCast castEvent(&projected, caster, spells::Mode::HERO, spell);
-		const auto mechanics = spell->battleMechanics(&castEvent);
-		DetachedDamage result;
-		result.forecast = mechanics->adjustEffectValue(projectedTarget);
-		const auto projectedHealthBefore = projectedTarget->getAvailableHealth();
-		spells::Target aim{spells::Destination(projectedTarget)};
-		mechanics->castEval(projected.getServerCallback(), aim);
-		const auto * projectedAfter = projected.battleGetUnitByID(target->unitId());
-		EXPECT_NE(projectedAfter, nullptr);
-		if(projectedAfter)
-			result.applied = projectedHealthBefore - projectedAfter->getAvailableHealth();
-		return result;
-	}
-
 	bool castPaid(BattleSide side, const CStack * actor,
 		SpellID spell, const CStack * target)
 	{
@@ -296,16 +267,6 @@ TEST_F(NewHorizonsSpellwardTest, AcceptedBasicOfferReducesPaidMagicalDamageAndMa
 		<< "A 95% independent source and Spellward cap total MDR at 95%";
 	EXPECT_EQ(forecastDamage(defenderSideHero, battle(), attackerCaster), raw)
 		<< "The attacker's stack is controlled by a hero without Spellward";
-
-	const auto detached = detachedDamage(attackerSideHero, protectedStack);
-	EXPECT_EQ(detached.forecast, expectedProtectedDamage);
-	EXPECT_EQ(detached.applied, expectedProtectedDamage);
-	const auto combinedDetached = detachedDamage(attackerSideHero, independentlyProtectedStack);
-	EXPECT_EQ(combinedDetached.forecast, expectedCombinedDamage);
-	EXPECT_EQ(combinedDetached.applied, expectedCombinedDamage);
-	const auto cappedDetached = detachedDamage(attackerSideHero, cappedStack);
-	EXPECT_EQ(cappedDetached.forecast, expectedCappedDamage);
-	EXPECT_EQ(cappedDetached.applied, expectedCappedDamage);
 
 	const auto healthBefore = protectedStack->getAvailableHealth();
 	const auto manaBefore = attackerSideHero->getManaAvailable();
@@ -382,31 +343,6 @@ TEST_F(NewHorizonsSpellwardTest, RankLossReacquisitionAndHypnotizeUseCurrentCont
 		<< "Spellward follows the current controlling hero after Hypnotize";
 }
 
-TEST_F(NewHorizonsSpellwardTest, ProjectedControlChangesUseProjectedOwnershipWithoutChangingLiveStacks)
-{
-	prepare();
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	SpellwardPredictionEnvironment environment(gameState());
-	HypotheticBattle projected(&environment, callback);
-	const auto target = projected.getForUpdate(protectedStack->unitId());
-	ASSERT_NE(target, nullptr);
-	EXPECT_EQ(projected.battleGetPerkMagicalReductionBasisPoints(target.get()), 1000);
-	target->addUnitBonus({Bonus(BonusDuration::PERMANENT,
-		BonusType::HYPNOTIZED, BonusSource::OTHER, 1, BonusSourceID())});
-	ASSERT_TRUE(target->isHypnotized());
-	EXPECT_FALSE(protectedStack->isHypnotized());
-	EXPECT_EQ(projected.battleGetPerkMagicalReductionBasisPoints(target.get()), 0);
-	EXPECT_EQ(battle()->battleGetPerkMagicalReductionBasisPoints(protectedStack), 1000);
-
-	const auto attacker = projected.getForUpdate(attackerCaster->unitId());
-	ASSERT_NE(attacker, nullptr);
-	attacker->addUnitBonus({Bonus(BonusDuration::PERMANENT,
-		BonusType::HYPNOTIZED, BonusSource::OTHER, 1, BonusSourceID())});
-	ASSERT_TRUE(attacker->isHypnotized());
-	EXPECT_FALSE(attackerCaster->isHypnotized());
-	EXPECT_EQ(projected.battleGetPerkMagicalReductionBasisPoints(attacker.get()), 1000);
-	EXPECT_EQ(battle()->battleGetPerkMagicalReductionBasisPoints(attackerCaster), 0);
-}
 
 TEST_F(NewHorizonsSpellwardTest, SpellwardDoesNotTurnIntoSpellResistanceOrReduceSlowOrPhysicalAttacks)
 {
@@ -598,9 +534,6 @@ TEST_F(MasterSpellwardTest, RealThorgrimScalesOneSpellwardSourceAndPaidDamageMat
 		before.oser & *gameHandler->randomizer;
 		const auto expected = raw * (10000 - reduction) / 10000;
 		EXPECT_EQ(forecastDamage(attackerSideHero, battle(), protectedStack), expected);
-		const auto detached = detachedDamage(attackerSideHero, protectedStack);
-		EXPECT_EQ(detached.forecast, expected);
-		EXPECT_EQ(detached.applied, expected);
 		CMemorySerializer after;
 		after.oser & *gameHandler->randomizer;
 		EXPECT_EQ(after.extractBuffer(), before.extractBuffer());
@@ -790,71 +723,6 @@ public:
 	}
 	void clear() const { calls.clear(); recipients.clear(); }
 };
-}
-TEST_F(NewHorizonsSpellwardTest, CurrentFireContextReadsPrivatePositionOrdersAndControllerAtEachQuery)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare());
-	(void)protectedStack->counterAttacks.total();
-	const auto nativeBefore = protectedStack->save();
-	CMemorySerializer randomBefore; randomBefore.oser & *gameHandler->randomizer;
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	SpellwardPredictionEnvironment environment(gameState()); HypotheticBattle projected(&environment, callback);
-	const auto target = projected.getForUpdate(protectedStack->unitId()); ASSERT_NE(target, nullptr);
-	FireDamageContextProbe context(projected);
-	const auto check = [&](int64_t expected)
-	{
-		context.clear();
-		EXPECT_EQ(newHorizonsMagicalAbilityDamage::adjustFireDamage(context, *target, 100), expected);
-		EXPECT_THAT(context.calls, ::testing::ElementsAre("mode", "hold", "perk"));
-		ASSERT_EQ(context.recipients.size(), 2u);
-		for(const auto * recipient : context.recipients) EXPECT_EQ(recipient, target.get());
-		EXPECT_EQ(newHorizonsMagicalAbilityDamage::adjustFireDamage(projected, *target, 100), expected);
-	};
-	ASSERT_EQ(projected.battleGetPerkMagicalReductionBasisPoints(target.get()), 1000);
-	check(90);
-	const auto originalPosition = target->getPosition();
-	HeroOrderState hold; hold.command = HeroCommand::HOLD_THE_LINE; hold.issuedRound = projected.getRound();
-	hold.holdMagicalReductionBasisPoints = 2000;
-	hold.anchors.push_back({target->unitId(), static_cast<int16_t>(originalPosition.toInt())});
-	projected.setHeroOrderState(BattleSide::DEFENDER, hold); check(72);
-	target->setPosition(BattleHex(11, 5)); check(90);
-	target->setPosition(originalPosition);
-	hold.holdBrokenUnitIds = {target->unitId()};
-	projected.setHeroOrderState(BattleSide::DEFENDER, hold); check(90);
-	hold.holdBrokenUnitIds.clear();
-	projected.setHeroOrderState(BattleSide::DEFENDER, hold); projected.nextRound(); check(90);
-	projected.setHeroOrderState(BattleSide::DEFENDER, std::nullopt);
-	target->addUnitBonus({Bonus(BonusDuration::ONE_BATTLE, BonusType::HYPNOTIZED, BonusSource::OTHER, 1, BonusSourceID())});
-	ASSERT_EQ(projected.battleGetOwnerHero(target.get()), attackerSideHero); check(100);
-	target->removeUnitBonus(Selector::type()(BonusType::HYPNOTIZED)); check(90);
-	EXPECT_FALSE(protectedStack->isHypnotized()); EXPECT_EQ(protectedStack->save(), nativeBefore);
-	EXPECT_FALSE(battle()->battleGetHeroOrderState(BattleSide::DEFENDER, HeroCommand::HOLD_THE_LINE));
-	CMemorySerializer randomAfter; randomAfter.oser & *gameHandler->randomizer;
-	EXPECT_EQ(randomAfter.extractBuffer(), randomBefore.extractBuffer());
-}
-TEST_F(NewHorizonsSpellwardTest, CurrentFireContextKeepsZeroImmunityAndUnsupportedQueriesLazy)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	SpellwardPredictionEnvironment environment(gameState()); HypotheticBattle projected(&environment, callback);
-	const auto target = projected.getForUpdate(protectedStack->unitId()); ASSERT_NE(target, nullptr);
-	FireDamageContextProbe context(projected); context.refuseHold = true;
-	EXPECT_EQ(newHorizonsMagicalAbilityDamage::adjustFireDamage(context, *target, 0), 0);
-	EXPECT_TRUE(context.calls.empty());
-	target->addUnitBonus({Bonus(BonusDuration::ONE_BATTLE, BonusType::INVINCIBLE, BonusSource::OTHER, 1, BonusSourceID())});
-	EXPECT_EQ(newHorizonsMagicalAbilityDamage::adjustFireDamage(context, *target, 100), 0);
-	EXPECT_THAT(context.calls, ::testing::ElementsAre("mode"));
-	target->removeUnitBonus(Selector::type()(BonusType::INVINCIBLE)); context.clear();
-	target->addUnitBonus({Bonus(BonusDuration::ONE_BATTLE, BonusType::SPELL_SCHOOL_IMMUNITY,
-		BonusSource::OTHER, 1, BonusSourceID(), BonusSubtypeID(SpellSchool::FIRE))});
-	EXPECT_EQ(newHorizonsMagicalAbilityDamage::adjustFireDamage(context, *target, 100), 0);
-	EXPECT_THAT(context.calls, ::testing::ElementsAre("mode"));
-	target->removeUnitBonus(Selector::type()(BonusType::SPELL_SCHOOL_IMMUNITY)); context.clear();
-	const auto before = target->save();
-	EXPECT_THROW(newHorizonsMagicalAbilityDamage::adjustFireDamage(context, *target, 100), std::logic_error);
-	EXPECT_THAT(context.calls, ::testing::ElementsAre("mode", "hold"));
-	EXPECT_EQ(target->save(), before); EXPECT_FALSE(protectedStack->isInvincible());
-	EXPECT_FALSE(protectedStack->hasBonusOfType(BonusType::SPELL_SCHOOL_IMMUNITY));
 }
 TEST_F(MasterSpellwardTest, CurrentFireContextReadsCanonicalLevelAndRankInsteadOfCapturedReduction)
 {

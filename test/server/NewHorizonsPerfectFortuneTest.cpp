@@ -9,9 +9,6 @@
 #include "../PerkTestSetup.h"
 #include "battles/HeroCommandFixture.h"
 
-#include "../../AI/BattleAI/StackWithBonuses.h"
-#include "../../AI/BattleAI/AttackPossibility.h"
-#include "../../AI/BattleAI/BattleExchangeVariant.h"
 #include "../../lib/battle/BattleAttackInfo.h"
 #include "../../lib/battle/CPlayerBattleCallback.h"
 #include "../../lib/battle/PerfectFortuneState.h"
@@ -19,8 +16,6 @@
 #include "../../lib/callback/GameRandomizer.h"
 #include "../../lib/networkPacks/SetStackEffect.h"
 #include "../../lib/serializer/CMemorySerializer.h"
-#include "../../AI/BattleAI/HypotheticBattle.h"
-#include "../../AI/BattleAI/HypotheticBattleTypes.h"
 
 namespace
 {
@@ -291,109 +286,7 @@ TEST_F(NewHorizonsPerfectFortuneTest, WarMachineAndNonphysicalSecondaryDamageCan
 	EXPECT_TRUE(lastAttack(source->unitId())->lucky());
 }
 
-TEST_F(NewHorizonsPerfectFortuneTest, DetachedGuaranteedStrikeMatchesLiveDamageAndKeepsSiblingAndRngIsolated)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare());
-	blockRetaliation(target);
-	const auto original = source->acquireState()->save();
-	CMemorySerializer rngBefore;
-	gameHandler->randomizer->serialize(rngBefore.oser);
-	const auto rngBytes = rngBefore.extractBuffer();
-	auto environment = std::make_shared<PerfectFortuneEnvironment>(gameState());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	auto model = std::make_shared<HypotheticBattle>(environment.get(), callback);
-	HypotheticBattle sibling(environment.get(), model);
-	auto projectedSource = model->getForUpdate(source->unitId());
-	auto projectedTarget = model->getForUpdate(target->unitId());
-	BattleAttackInfo attack(projectedSource.get(), projectedTarget.get(), 0, false);
-	const auto captured = model->captureFortuneStrikeOutcome(attack);
-	EXPECT_EQ(captured, ProjectedLuckOutcome::POSITIVE);
-	auto lucky = attack;
-	lucky.luckyStrike = true;
-	const auto actualLuckyRange = model->calculateDmgRange(lucky).damage;
-	EXPECT_EQ(model->battleExpectedLuckDamage(attack), actualLuckyRange.min);
-	ASSERT_EQ(actualLuckyRange.min, actualLuckyRange.max);
-	model->projectFortuneStrike(attack, {{target->unitId(), actualLuckyRange.min}}, projectedSource.get(), false);
-	EXPECT_TRUE(model->getPerfectFortuneState(BattleSide::ATTACKER).used);
-	EXPECT_EQ(model->captureFortuneStrikeOutcome(attack), ProjectedLuckOutcome::NEUTRAL);
-	EXPECT_TRUE(sibling.getPerfectFortuneState(BattleSide::ATTACKER).available());
-	EXPECT_TRUE(battle()->getPerfectFortuneState(BattleSide::ATTACKER).available());
-	EXPECT_EQ(source->acquireState()->save(), original);
-	CMemorySerializer rngAfter;
-	gameHandler->randomizer->serialize(rngAfter.oser);
-	EXPECT_EQ(rngAfter.extractBuffer(), rngBytes);
-	const auto healthBefore = target->getAvailableHealth();
-	ASSERT_TRUE(strike(source, target));
-	EXPECT_EQ(healthBefore - target->getAvailableHealth(), actualLuckyRange.min);
-}
 
-TEST_F(NewHorizonsPerfectFortuneTest, ActualCleaveCandidateKeepsFirstStrikeMetadataAndReplaysOnlyIntoItsBranch)
-{
-	startGame();
-	ASSERT_NO_FATAL_FAILURE(acquire(attackerSideHero));
-	const auto offense = SecondarySkill(SecondarySkill::decode(newHorizonsOffense::SKILL));
-	attackerSideHero->setSecSkillLevel(offense, MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
-	ASSERT_NO_FATAL_FAILURE(acceptPerk(attackerSideHero, "new-horizons:offense.encirclement", newHorizonsOffense::SKILL));
-	attackerSideHero->setSecSkillLevel(offense, MasteryLevel::ADVANCED, ChangeValueMode::ABSOLUTE);
-	ASSERT_NO_FATAL_FAILURE(acceptPerk(attackerSideHero, newHorizonsOffense::CLEAVE, newHorizonsOffense::SKILL));
-	startBattle();
-	source = addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), BattleHex(92), 100);
-	target = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(93), 1);
-	auto * followUp = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(76), 100);
-	forceMaximumDamage(source);
-	beginCombat();
-	activate(source);
-	const auto liveSource = source->acquireState()->save();
-	const auto liveTarget = target->acquireState()->save();
-	const auto liveFollowUp = followUp->acquireState()->save();
-	auto environment = std::make_shared<PerfectFortuneEnvironment>(gameState());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	auto model = std::make_shared<HypotheticBattle>(environment.get(), callback);
-	HypotheticBattle sibling(environment.get(), model);
-	DamageCache cache;
-	const auto candidate = AttackPossibility::evaluate(BattleAttackInfo(source, target, 0, false),
-		source->getPosition(), cache, model);
-	ASSERT_TRUE(candidate.defenderDead);
-	ASSERT_NE(candidate.effectPreview, nullptr);
-	ASSERT_GE(candidate.fortuneStrikes.size(), 2u);
-	const auto & primary = candidate.fortuneStrikes.front();
-	EXPECT_TRUE(primary.perfectFortune);
-	EXPECT_EQ(primary.perfectFortuneSide, BattleSide::ATTACKER);
-	EXPECT_EQ(primary.resolvedLuck, ProjectedLuckOutcome::POSITIVE);
-	const auto cleave = std::ranges::find_if(candidate.fortuneStrikes, [](const auto & strike)
-	{
-		return strike.cleaveDamagePercent > 0;
-	});
-	ASSERT_NE(cleave, candidate.fortuneStrikes.end());
-	EXPECT_FALSE(cleave->perfectFortune);
-	EXPECT_EQ(cleave->perfectFortuneSide, BattleSide::ATTACKER);
-	EXPECT_EQ(cleave->resolvedLuck, ProjectedLuckOutcome::NEUTRAL);
-	EXPECT_EQ(cleave->defenderId, followUp->unitId());
-	ASSERT_FALSE(cleave->hits.empty());
-	EXPECT_GT(cleave->hits.front().second, 0);
-	EXPECT_TRUE(candidate.effectPreview->getPerfectFortuneState(BattleSide::ATTACKER).used);
-	EXPECT_TRUE(model->getPerfectFortuneState(BattleSide::ATTACKER).available());
-	EXPECT_TRUE(sibling.getPerfectFortuneState(BattleSide::ATTACKER).available());
-	EXPECT_TRUE(battle()->getPerfectFortuneState(BattleSide::ATTACKER).available());
-	EXPECT_EQ(source->acquireState()->save(), liveSource);
-	EXPECT_EQ(target->acquireState()->save(), liveTarget);
-	EXPECT_EQ(followUp->acquireState()->save(), liveFollowUp);
-	BattleExchangeVariant exchange;
-	exchange.trackAttack(candidate, model, cache);
-	EXPECT_TRUE(model->getPerfectFortuneState(BattleSide::ATTACKER).used);
-	EXPECT_TRUE(sibling.getPerfectFortuneState(BattleSide::ATTACKER).available());
-	EXPECT_TRUE(battle()->getPerfectFortuneState(BattleSide::ATTACKER).available());
-	const auto projectedHealth = candidate.effectPreview->battleGetUnitByID(followUp->unitId())->getAvailableHealth();
-	EXPECT_EQ(model->battleGetUnitByID(followUp->unitId())->getAvailableHealth(), projectedHealth);
-	server.attacks.clear();
-	ASSERT_TRUE(strike(source, target));
-	ASSERT_EQ(server.attacks.size(), 2u);
-	EXPECT_TRUE(server.attacks.front().lucky());
-	EXPECT_FALSE(server.attacks.back().lucky());
-	EXPECT_EQ(server.attacks.back().bsa.front().stackAttacked, followUp->unitId());
-	EXPECT_FALSE(target->alive());
-	EXPECT_EQ(followUp->getAvailableHealth(), projectedHealth);
-}
 
 TEST_F(NewHorizonsPerfectFortuneTest, ArmedBattleSaveAndUsedSidePacketRoundTripRejectLossyOlderFormat)
 {

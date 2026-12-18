@@ -3,11 +3,6 @@
 #include "HeroCommandFixture.h"
 #include "../../../lib/battle/CPlayerBattleCallback.h"
 #include "../../../server/battles/BattleRoundHealing.h"
-#if ENABLE_BATTLE_AI
-#include "../../../AI/BattleAI/HypotheticBattle.h"
-#include "../../../AI/BattleAI/StackWithBonuses.h"
-#include <vcmi/Environment.h>
-#endif
 namespace
 {
 class NewHorizonsRisingTideTransitionTest : public HeroCommandFixture
@@ -75,17 +70,6 @@ protected:
 		battleRoundHealing::afterRound(*gameHandler, *battle());
 	}
 };
-#if ENABLE_BATTLE_AI
-class RisingTideEnvironment final : public Environment
-{
-	std::shared_ptr<CGameState> state;
-public:
-	explicit RisingTideEnvironment(std::shared_ptr<CGameState> value) : state(std::move(value)) {}
-	const Services * services() const override { return LIBRARY; }
-	const BattleCb * battle(const BattleID & id) const override { return state->getBattle(id); }
-	const GameCb * game() const override { return state.get(); }
-};
-#endif
 }
 TEST_F(NewHorizonsRisingTideTransitionTest, ActualRoundTransitionGrowsBeforeSelectionWithoutActivationGrowth)
 {
@@ -164,37 +148,3 @@ TEST_F(NewHorizonsRisingTideTransitionTest, NativePreTurnRegenerationKeepsItsSep
 	battleRoundHealing::beforeTurn(*gameHandler, *battle(), elemental);
 	EXPECT_EQ(elemental->getAvailableHealth(), wounded + elemental->getMaxHealth() + 4);
 }
-#if ENABLE_BATTLE_AI
-TEST_F(NewHorizonsRisingTideTransitionTest, ProjectedRoundMatchesAuthoritativeGrowthAndActivationDoesNotRepeat)
-{
-	prepare();
-	injure(15);
-	RisingTideEnvironment env(gameState());
-	auto branch = std::make_shared<HypotheticBattle>(&env, std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0)));
-	const auto wounded = elemental->getAvailableHealth();
-	branch->nextRound();
-	EXPECT_EQ(elemental->getAvailableHealth(), wounded);
-	roundPhase();
-	const auto projected = branch->getForUpdate(elemental->unitId());
-	EXPECT_EQ(projected->getAvailableHealth(), elemental->getAvailableHealth());
-	EXPECT_EQ(projected->getCount(), elemental->getCount());
-	branch->nextTurn(projected->unitId(), BattleUnitTurnReason::TURN_QUEUE);
-	EXPECT_EQ(projected->getAvailableHealth(), wounded + elemental->getMaxHealth());
-}
-TEST_F(NewHorizonsRisingTideTransitionTest, ExpiringSummonIsRemovedBeforeEitherRisingTideConsumer)
-{
-	prepare();
-	injure(15);
-	auto state = elemental->acquireState();
-	state->summoned = true;
-	state->summonRoundsRemaining = 1;
-	publish(*state);
-	RisingTideEnvironment env(gameState());
-	auto branch = std::make_shared<HypotheticBattle>(&env, std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0)));
-	branch->nextRound();
-	roundPhase();
-	EXPECT_FALSE(elemental->alive());
-	const auto * projected = branch->battleGetUnitByID(elemental->unitId());
-	EXPECT_TRUE(!projected || !projected->alive());
-}
-#endif

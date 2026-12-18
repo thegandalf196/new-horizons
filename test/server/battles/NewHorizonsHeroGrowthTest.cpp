@@ -12,7 +12,6 @@
 #include "../../PerkTestSetup.h"
 #include "../../HeroLevelUpTestReplies.h"
 #include "HeroCommandFixture.h"
-#include "../../../AI/BattleAI/BattleEvaluator.h"
 #include "../../../lib/callback/CBattleCallback.h"
 #include "../../hero/NewHorizonsHeroRulesFixture.h"
 #include "../../../lib/callback/GameRandomizer.h"
@@ -1780,91 +1779,6 @@ TEST_F(NewHorizonsCapabilityStateTest, RealSiegeDamageUsesArtilleryNotExpandedAt
 	EXPECT_EQ(damage().max, untrained.max * 4);
 }
 
-TEST_F(NewHorizonsCapabilityStateTest, BattleAIBallistaExecutesValidatedShotWithScaledRange)
-{
-	startGame();
-	attackerSideHero->setSecSkillLevel(SecondarySkill::ARTILLERY, 3, ChangeValueMode::ABSOLUTE);
-	giveArtifact(attackerSideHero, ArtifactID::BALLISTA, ArtifactPosition::MACH1);
-	defenderSideHero->setStackCount(SlotID(0), 1000);
-	startBattle();
-	const auto machines = battle()->battleGetStacksIf([](const CStack * stack)
-	{
-		return stack->unitSide() == BattleSide::ATTACKER && stack->isBallista();
-	});
-	ASSERT_EQ(machines.size(), 1u);
-	const auto * ballista = machines.front();
-	const auto targets = battle()->battleGetStacksIf([](const CStack * stack)
-	{
-		return stack->unitSide() == BattleSide::DEFENDER;
-	});
-	ASSERT_EQ(targets.size(), 1u);
-	const auto * target = targets.front();
-	ASSERT_TRUE(battle()->battleCanShoot(ballista, target->getPosition()));
-	beginCombat();
-	const auto firstRound = battle()->getRound();
-	const auto maximumTurns = battle()->stacks.size() * 2;
-	for(size_t turn = 0; turn < maximumTurns; ++turn)
-	{
-		const auto * active = battle()->battleActiveUnit();
-		ASSERT_NE(active, nullptr);
-		if(active->unitId() == ballista->unitId())
-			break;
-		ASSERT_EQ(battle()->getRound(), firstRound);
-		ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0),
-			battle()->sideToPlayer(active->unitSide()), BattleAction::makeDefend(active)));
-	}
-	ASSERT_NE(battle()->battleActiveUnit(), nullptr);
-	ASSERT_EQ(battle()->battleActiveUnit()->unitId(), ballista->unitId());
-	BattleAttackInfo estimate(ballista, target, 0, true);
-	estimate.doubleDamage = true; // Expert Artillery's existing 100% doubled-shot chance.
-	const auto range = battle()->calculateDmgRange(estimate).damage;
-	ASSERT_GT(range.min, 0);
-	ASSERT_EQ(ballista->getTotalAttacks(true), 1);
-	ASSERT_EQ(attackerSideHero->valOfBonuses(BonusType::HERO_GRANTS_ATTACKS,
-		BonusSubtypeID(CreatureID(CreatureID::BALLISTA))), 1);
-	class CapabilityEnvironment final : public Environment
-	{
-		std::shared_ptr<CGameState> state;
-	public:
-		explicit CapabilityEnvironment(std::shared_ptr<CGameState> state) : state(std::move(state)) {}
-		const Services * services() const override { return LIBRARY; }
-		const BattleCb * battle(const BattleID & id) const override { return state->getBattle(id); }
-		const GameCb * game() const override { return state.get(); }
-	};
-	auto callback = std::make_shared<CBattleCallback>(PlayerColor(0), nullptr);
-	callback->onBattleStarted(battle());
-	auto environment = std::make_shared<CapabilityEnvironment>(gameState());
-	BattleEvaluator evaluator(environment, callback, ballista, PlayerColor(0), BattleID(0), BattleSide::ATTACKER, 1.0f, 2);
-	const auto firstChoice = evaluator.selectStackAction(ballista);
-	// The real evaluator chose WAIT in both recorded RED contexts. Exercise that
-	// legal decision rather than forcing an immediate shot or changing AI policy.
-	ASSERT_EQ(firstChoice.actionType, EActionType::WAIT);
-	ASSERT_FALSE(ballista->waited());
-	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), firstChoice));
-	for(size_t turn = 0; turn < maximumTurns; ++turn)
-	{
-		const auto * active = battle()->battleActiveUnit();
-		ASSERT_NE(active, nullptr);
-		ASSERT_EQ(battle()->getRound(), firstRound);
-		if(active->unitId() == ballista->unitId())
-			break;
-		ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0),
-			battle()->sideToPlayer(active->unitSide()), BattleAction::makeDefend(active)));
-	}
-	ASSERT_NE(battle()->battleActiveUnit(), nullptr);
-	ASSERT_EQ(battle()->battleActiveUnit()->unitId(), ballista->unitId());
-	ASSERT_TRUE(ballista->waited());
-	BattleEvaluator waitedEvaluator(environment, callback, ballista, PlayerColor(0), BattleID(0), BattleSide::ATTACKER, 1.0f, 2);
-	const auto chosen = waitedEvaluator.selectStackAction(ballista);
-	ASSERT_EQ(chosen.actionType, EActionType::SHOOT);
-	const auto before = target->getAvailableHealth();
-	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), chosen));
-	const auto lost = before - target->getAvailableHealth();
-	EXPECT_GE(lost, range.min * 2);
-	EXPECT_LE(lost, range.max * 2);
-	EXPECT_TRUE(target->alive());
-	EXPECT_EQ(attackerSideHero->getLeadershipCapacity()->used, 1); // Artifact machine is not a roster creature.
-}
 
 TEST_F(NewHorizonsCapabilityStateTest, SiegeViewReportsActualSkillRanksAndManualControl)
 {

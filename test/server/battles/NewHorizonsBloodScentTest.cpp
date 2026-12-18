@@ -10,7 +10,6 @@
 #include "NewHorizonsBloodrageLegacyFixture.h"
 #include "../../NewHorizonsHistoricalAdventurePolicyTestUtils.h"
 
-#include "../../../AI/BattleAI/StackWithBonuses.h"
 #include "../../../lib/GameConstants.h"
 #include "../../../lib/GameSettings.h"
 #include "../../../lib/battle/BattleAttackInfo.h"
@@ -28,7 +27,6 @@
 #include "../../../server/battles/BattleProcessor.h"
 #include "../../../lib/spells/ISpellMechanics.h"
 #include "../../../lib/spells/NewHorizonsMagic.h"
-#include "../../../AI/BattleAI/HypotheticBattle.h"
 
 namespace
 {
@@ -321,46 +319,13 @@ TEST_F(NewHorizonsBloodScentTest, HypnotizedAttackerUsesSavedIncrementWithoutRev
 	EXPECT_EQ(battle()->battleGetBloodrageDamagePercent(hypnotized, nextTarget), 0)
 		<< "A healthy hostile target does not receive the low-health increment";
 
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	ASSERT_EQ(callback->battleGetFightingHero(BattleSide::DEFENDER), nullptr)
-		<< "The player-scoped callback intentionally hides the enemy hero";
-	auto environment = std::make_shared<BloodScentEnvironment>(gameState());
-	auto parent = std::make_shared<HypotheticBattle>(environment.get(), callback);
-	auto branch = std::make_shared<HypotheticBattle>(environment.get(), parent);
-	auto sibling = std::make_shared<HypotheticBattle>(environment.get(), parent);
-	auto parentAttacker = parent->getForUpdate(hypnotized->unitId());
-	auto parentTarget = parent->getForUpdate(nextTarget->unitId());
-	auto branchAttacker = branch->getForUpdate(hypnotized->unitId());
-	auto branchTarget = branch->getForUpdate(nextTarget->unitId());
-	auto siblingAttacker = sibling->getForUpdate(hypnotized->unitId());
-	auto siblingTarget = sibling->getForUpdate(nextTarget->unitId());
-	int64_t branchDamage = 51;
-	branchTarget->damage(branchDamage);
-	EXPECT_EQ(branch->battleGetBloodrageDamagePercent(branchAttacker.get(), branchTarget.get()), 5)
-		<< "The detached branch uses the saved defender-side increment while the enemy hero is hidden";
-	EXPECT_EQ(parent->battleGetBloodrageDamagePercent(parentAttacker.get(), parentTarget.get()), 0);
-	EXPECT_EQ(sibling->battleGetBloodrageDamagePercent(siblingAttacker.get(), siblingTarget.get()), 0);
-	const auto projectedBaseline = parent->calculateDmgRange(
-		BattleAttackInfo(parentAttacker.get(), parentTarget.get(), 0, false)).damage;
-	const auto projectedLowTarget = branch->calculateDmgRange(
-		BattleAttackInfo(branchAttacker.get(), branchTarget.get(), 0, false)).damage;
-	EXPECT_GT(projectedLowTarget.min, projectedBaseline.min);
-	EXPECT_GT(projectedLowTarget.max, projectedBaseline.max)
-		<< "Detached damage prediction applies the attack-local increment";
-	EXPECT_EQ(battle()->battleGetBloodrageDamagePercent(hypnotized, nextTarget), 0)
-		<< "Branch-local damage has not changed the live target";
 	setAvailableHealth(nextTarget, 49);
 	const BattleAttackInfo liveBranchAttack(hypnotized, nextTarget, 0, false);
 	const auto liveBranchRange = battle()->calculateDmgRange(liveBranchAttack).damage;
 	const auto liveBranchReference = persistentBloodrageReference(liveBranchAttack, BattleSide::DEFENDER);
-	EXPECT_EQ(projectedLowTarget.min, liveBranchRange.min);
-	EXPECT_EQ(projectedLowTarget.max, liveBranchRange.max)
-		<< "The detached and live paths agree for the same wounded hostile stack";
 	EXPECT_EQ(liveBranchRange.min, liveBranchReference.min);
 	EXPECT_EQ(liveBranchRange.max, liveBranchReference.max);
 	EXPECT_EQ(battle()->battleGetBloodrageDamagePercent(hypnotized, nextTarget), 5);
-	EXPECT_EQ(parent->battleGetBloodrageDamagePercent(parentAttacker.get(), parentTarget.get()), 0);
-	EXPECT_EQ(sibling->battleGetBloodrageDamagePercent(siblingAttacker.get(), siblingTarget.get()), 0);
 }
 
 TEST_F(NewHorizonsBloodScentLegacySerializationTest, CurrentRoundTripPreservesIncrement)

@@ -250,15 +250,6 @@ TEST_F(DungeonSpellSpecialtiesTest, IronShadowPacketRoundtripPreservesOwnerAndFi
 		EXPECT_EQ(remote.damage.min, native.damage.min);
 		EXPECT_EQ(remote.damage.max, native.damage.max);
 	}
-	environment = std::make_shared<heroQueueTest::QueueEnvironment>(gameState());
-	live = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	parent = std::make_shared<HypotheticBattle>(environment.get(), live);
-	const BattleAttackInfo projected(parent->battleGetUnitByID(eye->unitId()),
-		parent->battleGetUnitByID(enemy->unitId()), 0, true);
-	EXPECT_DOUBLE_EQ(newHorizonsIronAndShadow::attackDamageMultiplier(*parent, projected), 1.19);
-	const auto projection = parent->calculateDmgRange(projected);
-	EXPECT_EQ(projection.damage.min, native.damage.min);
-	EXPECT_EQ(projection.damage.max, native.damage.max);
 	auto magical = physical;
 	magical.physicalDamage = false;
 	EXPECT_DOUBLE_EQ(newHorizonsIronAndShadow::attackDamageMultiplier(*battle(), magical), 1.0);

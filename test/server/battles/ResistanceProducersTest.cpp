@@ -5,9 +5,6 @@
 #include "HeroCommandFixture.h"
 #include "../../SpellPointTestUtils.h"
 
-#include "../../../AI/BattleAI/AttackPossibility.h"
-#include "../../../AI/BattleAI/HypotheticBattle.h"
-#include "../../../AI/BattleAI/LightSpellProtectionValue.h"
 #include "../../../lib/IGameSettings.h"
 #include "../../../lib/battle/CPlayerBattleCallback.h"
 #include "../../../lib/battle/HeroCommand.h"
@@ -173,13 +170,6 @@ protected:
 	{
 		const auto * arrow = spell("core:magicArrow");
 		EXPECT_EQ(heroCast(arrow)->adjustEffectValue(target), expected);
-		const auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-		ProducerSeamEnvironment environment(gameState());
-		const HypotheticBattle predicted(&environment, callback);
-		const auto * projected = predicted.battleGetUnitByID(target->unitId());
-		ASSERT_NE(projected, nullptr);
-		spells::BattleCast prediction(&predicted, attackerSideHero, spells::Mode::HERO, arrow);
-		EXPECT_EQ(arrow->battleMechanics(&prediction)->adjustEffectValue(projected), expected);
 		EXPECT_EQ(castAtTheTarget(arrow->getId()), expected);
 	}
 
@@ -302,25 +292,6 @@ TEST_F(ResistanceProducersTest, PandemoniumMeetsMagicResistanceOnce)
 	expectOneReduction([&] { return mechanics->getPandemoniumDamage(target, 2); }, true);
 }
 
-TEST_F(ResistanceProducersTest, TheDischargeIsTheSameNumberForTheServerAndForTheAI)
-{
-	ASSERT_NO_FATAL_FAILURE(arena());
-	const auto * arrow = spell("core:magicArrow");
-	const auto server = [&] { return newHorizonsMetamagic::dischargeDamage(*battle(), *arrow, *target, 1000); };
-	const auto open = server();
-	ASSERT_GT(open, 0);
-	ASSERT_NO_FATAL_FAILURE(protect());
-	EXPECT_EQ(server(), resistance::applyToDamage(open, 4000));
-	// The AI values the discharge on its own copy of the battle with the same function.
-	const auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	ProducerSeamEnvironment environment(gameState());
-	const HypotheticBattle predicted(&environment, callback);
-	const auto * projected = predicted.battleGetUnitByID(target->unitId());
-	ASSERT_NE(projected, nullptr);
-	EXPECT_EQ(newHorizonsMetamagic::dischargeDamage(predicted, *arrow, *projected, 1000), server());
-	ground();
-	EXPECT_EQ(server(), 0);
-}
 
 TEST_F(ResistanceProducersTest, AMirrorCopyIsTheHeroSpellOfItsLevelWithoutThePerks)
 {
@@ -438,34 +409,6 @@ TEST_F(ResistanceProducersTest, TheReadoutsShowTheMagicResistanceAHitMeets)
 	EXPECT_EQ(spells::spellMagicalProtectionBasisPoints(*battle(), *target), std::optional<int>(5000));
 }
 
-TEST_F(ResistanceProducersTest, TheAIValuesHolyArmorByTheMagicResistanceItAdds)
-{
-	ASSERT_NO_FATAL_FAILURE(arena());
-	const SpellID armor(SpellID::decode("new-horizons:holyArmor"));
-	ASSERT_TRUE(armor.hasValue());
-	const auto value = [&]
-	{
-		const auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(1));
-		ProducerSeamEnvironment environment(gameState());
-		const auto projected = std::make_shared<HypotheticBattle>(&environment, callback);
-		Bonus cover(BonusDuration::N_TURNS, BonusType::SPELL_DAMAGE_REDUCTION, BonusSource::SPELL_EFFECT, 30,
-			BonusSourceID(armor), BonusSubtypeID(SpellSchool::ANY));
-		cover.turnsRemain = 2;
-		projected->addUnitBonus(target->unitId(), {cover});
-		DamageCache cache;
-		return holyArmorMitigationValue(BattleSide::DEFENDER, target, projected->battleGetUnitByID(target->unitId()), armor,
-			target->getAvailableHealth(), 5000.0f, cache, projected);
-	};
-	const auto open = value();
-	ASSERT_GT(open, 0.0f);
-	// Twenty of the thirty points fit under the cap, then none.
-	give(target, BonusType::RESISTANCE, 3000, resistance::subtypeFor(resistance::Kind::MAGIC));
-	const auto partly = value();
-	EXPECT_GT(partly, 0.0f);
-	EXPECT_LT(partly, open);
-	give(target, BonusType::RESISTANCE, 2000, resistance::subtypeFor(resistance::Kind::MAGIC));
-	EXPECT_EQ(value(), 0.0f);
-}
 
 TEST_F(ResistanceProducersTest, ARunicShareOnTheMainPathIsReturnedDamageToo)
 {

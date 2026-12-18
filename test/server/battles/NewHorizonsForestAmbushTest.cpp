@@ -21,11 +21,6 @@
 #include "../../../lib/serializer/CMemorySerializer.h"
 #include "../../../server/CGameHandler.h"
 #include "../../../server/battles/BattleProcessor.h"
-#ifdef ENABLE_BATTLE_AI
-#include "../../../AI/BattleAI/AttackPossibility.h"
-#include "../../../AI/BattleAI/BattleExchangeVariant.h"
-#include "../../../AI/BattleAI/HypotheticBattle.h"
-#endif
 namespace
 {
 class NewHorizonsForestAmbushTest : public BattleTestFixture
@@ -499,153 +494,6 @@ TEST_F(NewHorizonsForestAmbushTest, NativeBreathCollateralRevealsConcealedElf)
 	EXPECT_FALSE(elf->forestAmbush.concealed);
 }
 
-#ifdef ENABLE_BATTLE_AI
-namespace
-{
-class AmbushEnvironment final : public Environment
-{
-	std::shared_ptr<CGameState> state;
-public:
-	explicit AmbushEnvironment(std::shared_ptr<CGameState> value) : state(std::move(value)) {}
-	const Services * services() const override { return LIBRARY; }
-	const BattleCb * battle(const BattleID & id) const override { return state->getBattle(id); }
-	const GameCb * game() const override { return state.get(); }
-};
-template<typename T> std::vector<std::byte> ambushBytes(const T & value)
-{
-	CMemorySerializer bytes;
-	bytes.oser & value;
-	return bytes.extractBuffer();
-}
-}
-TEST_F(NewHorizonsForestAmbushTest, HypotheticalWaitRevealAndSelectedDoubleShotMatchWithoutParentMutationOrRng)
-{
-	upgraded = true;
-	ASSERT_NO_FATAL_FAILURE(prepare());
-	activate(elf);
-	AmbushEnvironment env(gameState());
-	auto callback = std::shared_ptr<CBattleInfoCallback>(battle(), [](auto *) {});
-	auto model = std::make_shared<HypotheticBattle>(&env, callback);
-	model->makeWait(elf);
-	ASSERT_TRUE(model->getForUpdate(elf->unitId())->forestAmbush.concealed);
-	auto sibling = std::make_shared<HypotheticBattle>(&env, model);
-	auto branch = std::make_shared<HypotheticBattle>(&env, model);
-	branch->nextTurn(elf->unitId(), BattleUnitTurnReason::TURN_QUEUE);
-	auto actor = branch->getForUpdate(elf->unitId());
-	auto victim = branch->getForUpdate(enemy->unitId());
-	ASSERT_TRUE(actor->forestAmbush.shotPending);
-	const auto actorBefore = actor->save();
-	const auto nativeBefore = elf->save();
-	const auto rng = ambushBytes(*gameHandler->randomizer);
-	const auto gameRng = ambushBytes(dynamic_cast<CRandomGenerator &>(*getRNG()));
-	DamageCache cache;
-	cache.buildDamageCache(branch, BattleSide::ATTACKER);
-	const auto preview = AttackPossibility::evaluate(BattleAttackInfo(actor.get(), victim.get(), 0, true),
-		actor->getPosition(), cache, branch);
-	ASSERT_NE(preview.attackerState, nullptr);
-	EXPECT_FALSE(preview.attackerState->forestAmbush.shotPending);
-	auto replay = std::make_shared<HypotheticBattle>(&env, branch);
-	BattleExchangeVariant exchange;
-	DamageCache replayCache;
-	exchange.trackAttack(preview, replay, replayCache);
-	EXPECT_EQ(replay->getForUpdate(elf->unitId())->forestAmbush, preview.attackerState->forestAmbush);
-	EXPECT_EQ(replay->getForUpdate(elf->unitId())->shots.available(), preview.attackerState->shots.available());
-	EXPECT_EQ(actor->save(), actorBefore);
-	EXPECT_TRUE(model->getForUpdate(elf->unitId())->forestAmbush.concealed);
-	EXPECT_TRUE(sibling->getForUpdate(elf->unitId())->forestAmbush.concealed);
-	EXPECT_EQ(elf->save(), nativeBefore);
-	EXPECT_EQ(ambushBytes(*gameHandler->randomizer), rng);
-	EXPECT_EQ(ambushBytes(dynamic_cast<CRandomGenerator &>(*getRNG())), gameRng);
-}
-
-TEST_F(NewHorizonsForestAmbushTest, PreWaitCachedPreviewRefreshesOnlyTheSameGeometryInDelayedBranch)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare());
-	activate(elf);
-	AmbushEnvironment env(gameState());
-	auto callback = std::shared_ptr<CBattleInfoCallback>(battle(), [](auto *) {});
-	auto model = std::make_shared<HypotheticBattle>(&env, callback);
-	DamageCache cache;
-	cache.buildDamageCache(model, BattleSide::ATTACKER);
-	const auto cached = AttackPossibility::evaluate(BattleAttackInfo(elf, enemy, 0, true),
-		elf->getPosition(), cache, model);
-	auto waited = std::make_shared<HypotheticBattle>(&env, model);
-	waited->makeWait(elf);
-	waited->nextTurn(elf->unitId(), BattleUnitTurnReason::TURN_QUEUE);
-	auto actor = waited->getForUpdate(elf->unitId());
-	auto target = waited->getForUpdate(enemy->unitId());
-	ASSERT_TRUE(actor->forestAmbush.shotPending);
-	const auto fresh = AttackPossibility::evaluate(BattleAttackInfo(actor.get(), target.get(), 0, true),
-		cached.from, cache, waited);
-	auto staleReplay = std::make_shared<HypotheticBattle>(&env, waited);
-	auto freshReplay = std::make_shared<HypotheticBattle>(&env, waited);
-	BattleExchangeVariant staleExchange, freshExchange;
-	DamageCache staleCache, freshCache;
-	staleExchange.trackAttack(cached, staleReplay, staleCache);
-	freshExchange.trackAttack(fresh, freshReplay, freshCache);
-	EXPECT_EQ(staleReplay->getForUpdate(enemy->unitId())->getAvailableHealth(),
-		freshReplay->getForUpdate(enemy->unitId())->getAvailableHealth());
-	EXPECT_EQ(staleReplay->getForUpdate(elf->unitId())->forestAmbush,
-		freshReplay->getForUpdate(elf->unitId())->forestAmbush);
-	EXPECT_TRUE(actor->forestAmbush.shotPending);
-}
-
-TEST_F(NewHorizonsForestAmbushTest, ConcealedPrimaryRefusesStaleSelectedReplayWithoutBranchOrRngMutation)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare());
-	activate(enemy);
-	AmbushEnvironment env(gameState());
-	auto callback = std::shared_ptr<CBattleInfoCallback>(battle(), [](auto *) {});
-	auto model = std::make_shared<HypotheticBattle>(&env, callback);
-	DamageCache cache;
-	cache.buildDamageCache(model, BattleSide::DEFENDER);
-	const auto old = AttackPossibility::evaluate(BattleAttackInfo(enemy, elf, 0, true), enemy->getPosition(), cache, model);
-	auto branch = std::make_shared<HypotheticBattle>(&env, model);
-	branch->makeWait(branch->battleGetUnitByID(elf->unitId()));
-	auto actor = branch->getForUpdate(enemy->unitId());
-	auto target = branch->getForUpdate(elf->unitId());
-	const auto actorBefore = actor->save(), targetBefore = target->save();
-	const auto rng = ambushBytes(*gameHandler->randomizer);
-	const auto gameRng = ambushBytes(dynamic_cast<CRandomGenerator &>(*getRNG()));
-	BattleExchangeVariant exchange;
-	DamageCache replayCache;
-	EXPECT_EQ(exchange.trackAttack(old, branch, replayCache), 0);
-	EXPECT_EQ(actor->save(), actorBefore);
-	EXPECT_EQ(target->save(), targetBefore);
-	EXPECT_EQ(ambushBytes(*gameHandler->randomizer), rng);
-	EXPECT_EQ(ambushBytes(dynamic_cast<CRandomGenerator &>(*getRNG())), gameRng);
-	EXPECT_FALSE(model->getForUpdate(elf->unitId())->forestAmbush.hasState());
-}
-
-TEST_F(NewHorizonsForestAmbushTest, BreathPreviewSelectedReplayAndNativeAgreeOnCollateralReveal)
-{
-	breathEnemy = true;
-	enemyCount = 1;
-	elfCount = 20; // Survive the Dragon's creature-Attack advantage; this tests reveal while alive.
-	ASSERT_NO_FATAL_FAILURE(prepare());
-	ASSERT_NO_FATAL_FAILURE(conceal());
-	activate(enemy);
-	auto * primary = original(BattleSide::ATTACKER, SlotID(1));
-	AmbushEnvironment env(gameState());
-	auto callback = std::shared_ptr<CBattleInfoCallback>(battle(), [](auto *) {});
-	auto model = std::make_shared<HypotheticBattle>(&env, callback);
-	DamageCache cache;
-	cache.buildDamageCache(model, BattleSide::DEFENDER);
-	const auto preview = AttackPossibility::evaluate(BattleAttackInfo(enemy, primary, 0, false), enemy->getPosition(), cache, model);
-	const auto found = std::ranges::find_if(preview.affectedUnits, [this](const auto & unit)
-		{ return unit->unitId() == elf->unitId(); });
-	ASSERT_NE(found, preview.affectedUnits.end());
-	EXPECT_TRUE((*found)->forestAmbush.attacked);
-	EXPECT_FALSE((*found)->forestAmbush.concealed);
-	auto replay = std::make_shared<HypotheticBattle>(&env, model);
-	BattleExchangeVariant exchange;
-	DamageCache replayCache;
-	exchange.trackAttack(preview, replay, replayCache);
-	EXPECT_EQ(replay->getForUpdate(elf->unitId())->forestAmbush, (*found)->forestAmbush);
-	ASSERT_TRUE(attack(enemy, primary->getPosition()));
-	EXPECT_EQ(elf->forestAmbush, (*found)->forestAmbush);
-}
-#endif
 
 TEST_F(NewHorizonsForestAmbushTest, ContinuationsPreserveShotButExtraGenuineActivationExpiresIt)
 {
@@ -736,20 +584,6 @@ TEST_F(NewHorizonsForestAmbushTest, ConcealedOverwatchUsesExistingLuckThenReveal
 	const auto counters = elf->counterAttacks.available();
 	const auto firstAttack = server.attacks.size();
 	activate(enemy);
-#ifdef ENABLE_BATTLE_AI
-	AmbushEnvironment env(gameState());
-	auto callback = std::shared_ptr<CBattleInfoCallback>(battle(), [](auto *) {});
-	auto model = std::make_shared<HypotheticBattle>(&env, callback);
-	auto branch = std::make_shared<HypotheticBattle>(&env, model);
-	const auto rng = ambushBytes(*gameHandler->randomizer);
-	const auto projected = branch->projectVoluntaryMovement(enemy->unitId(), BattleHex(11, 5));
-	ASSERT_EQ(projected.size(), 1u);
-	const auto projectedForest = branch->getForUpdate(elf->unitId())->forestAmbush;
-	EXPECT_FALSE(projectedForest.concealed);
-	EXPECT_FALSE(projectedForest.shotPending);
-	EXPECT_TRUE(model->getForUpdate(elf->unitId())->forestAmbush.concealed);
-	EXPECT_EQ(ambushBytes(*gameHandler->randomizer), rng);
-#endif
 	ASSERT_TRUE(submit(enemy, BattleAction::makeMove(enemy, BattleHex(11, 5))));
 	const auto shotsBy = [&](uint32_t actor)
 	{
@@ -763,9 +597,6 @@ TEST_F(NewHorizonsForestAmbushTest, ConcealedOverwatchUsesExistingLuckThenReveal
 	EXPECT_EQ(elf->shots.available(), ammo - 1);
 	EXPECT_EQ(elf->counterAttacks.available(), counters);
 	EXPECT_TRUE(battle()->battleCanShoot(enemy, elf->getPosition())) << "Forest Ambush no longer protects the revealed source";
-#ifdef ENABLE_BATTLE_AI
-	EXPECT_EQ(elf->forestAmbush, projectedForest);
-#endif
 	activate(elf);
 	EXPECT_FALSE(elf->forestAmbush.shotPending);
 	EXPECT_EQ(shotLuck(), baseLuck);

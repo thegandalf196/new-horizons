@@ -3,7 +3,6 @@
 #include "HeroCommandFixture.h"
 #include "../../battle/ResistanceTestRules.h"
 
-#include "../../../AI/BattleAI/HypotheticBattle.h"
 #include "../../../lib/GameConstants.h"
 #include "../../../lib/battle/ArcaneInspiration.h"
 #include "../../../lib/battle/CPlayerBattleCallback.h"

@@ -25,10 +25,6 @@
 #include "../../../lib/networkPacks/PacksForLobby.h"
 #include "../../../lib/serializer/CMemorySerializer.h"
 #include "../../../server/CGameHandler.h"
-#ifdef ENABLE_BATTLE_AI
-#include "../../../AI/BattleAI/StackWithBonuses.h"
-#include "../../../AI/BattleAI/HypotheticBattle.h"
-#endif
 
 namespace
 {
@@ -42,17 +38,6 @@ struct GlyphsPrefixProbe
 	template<class T> GlyphsPrefixProbe & operator&(T &) { ++fields; return *this; }
 };
 
-#ifdef ENABLE_BATTLE_AI
-class GlyphsEnvironment final : public Environment
-{
-	std::shared_ptr<CGameState> state;
-public:
-	explicit GlyphsEnvironment(std::shared_ptr<CGameState> value) : state(std::move(value)) {}
-	const Services * services() const override { return LIBRARY; }
-	const BattleCb * battle(const BattleID & id) const override { return state->getBattle(id); }
-	const GameCb * game() const override { return state.get(); }
-};
-#endif
 
 class NewHorizonsGlyphsOfFearTest : public BattleTestFixture
 {
@@ -345,37 +330,3 @@ TEST_F(NewHorizonsGlyphsOfFearTest, RawSettingsPresenceAndMalformedAuraRejectBef
 	EXPECT_NO_THROW(newHorizonsHeroes::validateGlyphsOfFearSerialization(absent, false));
 }
 
-#ifdef ENABLE_BATTLE_AI
-TEST_F(NewHorizonsGlyphsOfFearTest, DetachedBranchesUseSameBattleAuraAndDoNotCreatePersistentState)
-{
-	prepare();
-	combatAt(attackerSideHero->visitablePos());
-	const auto live = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	GlyphsEnvironment environment(gameState());
-	HypotheticBattle parent(&environment, live);
-	const auto parentView = std::make_shared<CPlayerBattleCallback>(&parent, PlayerColor(0));
-	HypotheticBattle child(&environment, parentView);
-	HypotheticBattle sibling(&environment, parentView);
-	EXPECT_EQ(parent.getLocation(), battle()->getLocation());
-	EXPECT_EQ(child.getLocation(), battle()->getLocation());
-	EXPECT_EQ(sibling.getLocation(), battle()->getLocation());
-	const auto * actual = battle()->getStack(0);
-	ASSERT_NE(actual, nullptr);
-	const int expected = live->battleGetMorale(actual);
-	EXPECT_EQ(parent.battleGetMorale(parent.battleGetUnitByID(actual->unitId())), expected);
-	EXPECT_EQ(child.battleGetMorale(child.battleGetUnitByID(actual->unitId())), expected);
-	EXPECT_EQ(sibling.battleGetMorale(sibling.battleGetUnitByID(actual->unitId())), expected);
-	EXPECT_EQ(expected, actual->moraleValWithBonus(-1));
-	EXPECT_EQ(newHorizonsGlyphsOfFear::moraleBonuses(attackerSideHero)->size(), 1u);
-	// Aura evaluation stays dynamic; even an owned child unit has no stored aura.
-	const auto originalBonuses = actual->getBonusesOfType(BonusType::MORALE)->size();
-	auto childUnit = child.getForUpdate(actual->unitId());
-	ASSERT_NE(childUnit, nullptr);
-	EXPECT_EQ(child.battleGetMorale(childUnit.get()), expected);
-	EXPECT_EQ(childUnit->getBonusesOfType(BonusType::MORALE)->size(), originalBonuses);
-	EXPECT_EQ(parent.battleGetMorale(parent.battleGetUnitByID(actual->unitId())), expected);
-	EXPECT_EQ(sibling.battleGetMorale(sibling.battleGetUnitByID(actual->unitId())), expected);
-	EXPECT_EQ(live->battleGetMorale(actual), expected);
-	EXPECT_EQ(actual->getBonusesOfType(BonusType::MORALE)->size(), originalBonuses);
-}
-#endif

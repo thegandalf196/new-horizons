@@ -15,8 +15,6 @@
 #include "../../../lib/battle/BattleLayout.h"
 #include "../../../lib/networkPacks/SetStackEffect.h"
 #include "../../../lib/networkPacks/PacksForLobby.h"
-#include "../../../AI/BattleAI/StackWithBonuses.h"
-#include "../../../AI/BattleAI/SpellTargetsEvaluator.h"
 
 #include "../../../lib/GameSettings.h"
 #include "../../../lib/battle/NewHorizonsPlague.h"
@@ -29,7 +27,6 @@
 #include "FullGameSnapshotTypes.h"
 #include "../../../lib/spells/NewHorizonsMagic.h"
 #include <limits>
-#include "../../../AI/BattleAI/HypotheticBattle.h"
 
 namespace
 {
@@ -388,34 +385,6 @@ TEST_F(NewHorizonsPlaguebearerTest, ChildKeepsCapturedLimitAndOrdinaryFreshThree
 	EXPECT_EQ(newHorizonsPlague::capturedPropagationLimit(*child), 2);
 	EXPECT_EQ(child->parameters->toCustom<JsonNode>()["spreadAttempts"].Integer(), 0);
 	EXPECT_EQ(child->parameters->toCustom<JsonNode>()["lastProcessedRound"].Integer(), infectionRound - 1);
-}
-TEST_F(NewHorizonsPlaguebearerTest, DetachedForecastIncludesSecondEnemyRecipientWithoutMutatingLive)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare(true));
-	ASSERT_NO_FATAL_FAILURE(advancedShadow(false));
-	spells::BattleCast ordinary(battle(), attackerSideHero, spells::Mode::HERO, plagueSpell().toSpell());
-	auto ordinaryMechanics = plagueSpell().toSpell()->battleMechanics(&ordinary);
-	const spells::Target target{spells::Destination(afflicted)};
-	const auto one = SpellTargetEvaluator::plagueDelayedDamageValue(ordinaryMechanics.get(), target);
-	ASSERT_NO_FATAL_FAILURE(advancedShadow(true));
-	spells::BattleCast enhanced(battle(), attackerSideHero, spells::Mode::HERO, plagueSpell().toSpell());
-	auto enhancedMechanics = plagueSpell().toSpell()->battleMechanics(&enhanced);
-	EXPECT_EQ(enhancedMechanics->getPlaguePropagationLimit(), 2);
-	EXPECT_GT(SpellTargetEvaluator::plagueDelayedDamageValue(enhancedMechanics.get(), target), one);
-	EXPECT_FALSE(newHorizonsPlague::hasPlague(afflicted));
-	EXPECT_FALSE(newHorizonsPlague::hasPlague(friendlyVictim));
-	EXPECT_FALSE(newHorizonsPlague::hasPlague(enemyVictim));
-	ASSERT_TRUE(castOn(attackerSideHero, plagueSpell(), afflicted));
-	PlagueEnvironment environment(gameState());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	auto parent = std::make_shared<HypotheticBattle>(&environment, callback);
-	auto child = std::make_shared<HypotheticBattle>(&environment, parent);
-	const auto projected = child->getForUpdate(afflicted->unitId());
-	const auto bonuses = projected->getBonuses(Selector::source(BonusSource::SPELL_EFFECT, BonusSourceID(plagueSpell()))
-		.And(Selector::type()(BonusType::COMBAT_EVENT_TRIGGER)));
-	ASSERT_FALSE(bonuses->empty());
-	EXPECT_EQ(newHorizonsPlague::capturedPropagationLimit(*bonuses->front()), 2);
-	EXPECT_EQ(newHorizonsPlague::capturedPropagationLimit(*plagueStatus(afflicted)), 2);
 }
 TEST_F(NewHorizonsPlaguebearerTest, CurrentMarkerRoundTripAndOwningOldPacketPrefixes)
 {

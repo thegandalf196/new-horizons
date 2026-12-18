@@ -7,9 +7,6 @@
 #include "../../PerkTestSetup.h"
 #include "../../hero/NewHorizonsHeroRulesFixture.h"
 #include "HeroCommandFixture.h"
-#include "../../../AI/BattleAI/StackWithBonuses.h"
-#include "../../../AI/BattleAI/BattleEvaluator.h"
-#include "../../../AI/BattleAI/SpellTargetsEvaluator.h"
 #include "../../../lib/callback/CBattleCallback.h"
 #include "../../../lib/CRandomGenerator.h"
 #include "../../../lib/battle/CPlayerBattleCallback.h"
@@ -23,7 +20,6 @@
 #include "../../../lib/spells/BattleSpellMechanics.h"
 #include "../../../lib/spells/CSpell.h"
 #include "../../../lib/spells/NewHorizonsMagic.h"
-#include "../../../AI/BattleAI/HypotheticBattle.h"
 
 namespace
 {
@@ -482,48 +478,6 @@ TEST_F(NewHorizonsConfusionApplicationTest, ConfounderForcedAttackUsesEnemyOnlyO
 	EXPECT_LT(victim->getAvailableHealth(), victimHealth);
 }
 
-TEST_F(NewHorizonsConfusionApplicationTest, DetachedExpectationAndActualAIChoosePaidLegalConfusion)
-{
-	// Exercise Confusion discovery/submission independently of Order ranking;
-	// a higher-valued legal Order is not a failed spell implementation.
-	useCommands = false;
-	ASSERT_NO_FATAL_FAILURE(prepare());
-	for(const auto spell : attackerSideHero->getSpellsInSpellbook())
-		if(spell != confusion()) attackerSideHero->removeSpellFromSpellbook(spell);
-	const auto * shooter = addStack(BattleSide::DEFENDER, creatureByName("core:archer"), BattleHex(10, 2), 100);
-	auto environment = std::make_shared<ConfusionApplicationEnvironment>(gameState());
-	auto callback = std::make_shared<ConfusionAICallback>();
-	callback->onBattleStarted(battle());
-	spells::BattleCast preview(battle(), attackerSideHero, spells::Mode::HERO, confusion().toSpell());
-	const auto mechanics = confusion().toSpell()->battleMechanics(&preview);
-	const auto hp = friendly->getAvailableHealth();
-	const auto mana = attackerSideHero->getManaAvailable();
-	auto * rng = dynamic_cast<CRandomGenerator *>(&gameHandler->getRandomGenerator());
-	ASSERT_NE(rng, nullptr);
-	const auto randomBefore = randomState(*rng);
-	const auto expected = SpellTargetEvaluator::confusionExpectedActivationValue(mechanics.get(),
-		spells::Target{spells::Destination(shooter)}, environment.get());
-	ASSERT_TRUE(expected);
-	EXPECT_GT(*expected, 0);
-	EXPECT_FALSE(shooter->confusionState.pending);
-	EXPECT_EQ(friendly->getAvailableHealth(), hp);
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana);
-	BattleEvaluator evaluator(environment, callback, friendly, PlayerColor(0), BattleID(0), BattleSide::ATTACKER, 1.0f, 2);
-	evaluator.selectStackAction(friendly);
-	ASSERT_TRUE(evaluator.canCastSpell());
-	ASSERT_TRUE(evaluator.attemptCastingSpell(friendly));
-	ASSERT_EQ(callback->submitted.size(), 1);
-	EXPECT_EQ(randomState(*rng), randomBefore);
-	const auto & action = callback->submitted.front();
-	ASSERT_EQ(action.spell, confusion());
-	const auto aim = action.getTarget(battle());
-	ASSERT_EQ(aim.size(), 1);
-	ASSERT_NE(aim.front().unitValue, nullptr);
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana);
-	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), action));
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - battle()->battleGetSpellCost(confusion().toSpell(), attackerSideHero));
-	EXPECT_TRUE(aim.front().unitValue->hasBonusOfType(BonusType::CONFUSION_PENDING));
-}
 
 
 
@@ -539,27 +493,6 @@ TEST_F(NewHorizonsConfusionApplicationTest, ActualDispelRemovesPendingMarkerAndR
 	EXPECT_EQ(target->confusionState.previousResolved, battle::ConfusionBehavior::ATTACK);
 }
 
-TEST_F(NewHorizonsConfusionApplicationTest, DetachedActualEffectProducerRemovesBerserkAndKeepsLiveBattleUnchanged)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare());
-	berserk(target);
-	history(battle::ConfusionBehavior::WANDER);
-	ConfusionApplicationEnvironment env(gameState());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	auto model = std::make_shared<HypotheticBattle>(&env, callback);
-	auto projected = model->getForUpdate(target->unitId());
-	spells::BattleCast cast(model.get(), attackerSideHero, spells::Mode::HERO, confusion().toSpell());
-	const auto mechanics = confusion().toSpell()->battleMechanics(&cast);
-	spells::Target aim{spells::Destination(projected.get())};
-	ASSERT_TRUE(mechanics->canBeCastAt(aim));
-	mechanics->castEval(model->getServerCallback(), aim);
-	EXPECT_TRUE(projected->confusionState.pending);
-	EXPECT_EQ(projected->confusionState.previousResolved, battle::ConfusionBehavior::WANDER);
-	EXPECT_TRUE(projected->hasBonusOfType(BonusType::CONFUSION_PENDING));
-	EXPECT_FALSE(projected->hasBonusOfType(BonusType::ATTACKS_NEAREST_CREATURE));
-	EXPECT_FALSE(target->confusionState.pending);
-	EXPECT_TRUE(target->hasBonusOfType(BonusType::ATTACKS_NEAREST_CREATURE));
-}
 
 TEST_F(NewHorizonsConfusionApplicationTest, InvalidAndOldMarkerPacketRejectBeforeAnyPayload)
 {

@@ -22,8 +22,6 @@
 #include "../../../lib/mapObjects/CGHeroInstance.h"
 #include "../../../server/queries/MapQueries.h"
 #include "../../../server/queries/QueriesProcessor.h"
-#include "../../../AI/BattleAI/StackWithBonuses.h"
-#include "../../../AI/BattleAI/HypotheticBattle.h"
 
 namespace
 {
@@ -163,61 +161,6 @@ TEST_F(NewHorizonsOffenseRankTest, ExpandedPrimaryAttackDoesNotLeakIntoOrdinaryC
 	EXPECT_EQ(after.max, before.max);
 }
 
-TEST_F(NewHorizonsOffenseRankTest, ExecutionerUsesCurrentHealthAndMatchesHypotheticBattlePreview)
-{
-	isolateDamagePercentages = true;
-	auto * attacker = preparePerk("executioner", 1);
-	ASSERT_EQ(gameState()->leadershipMode, LeadershipMode::NO);
-	auto * defender = addDefender();
-	const BattleAttackInfo attack(attacker, defender, 0, false);
-	EXPECT_NE(battle()->battleGetOwner(attacker), battle()->battleGetOwner(defender));
-	const auto fullHealth = battle()->calculateDmgRange(attack).damage;
-	ASSERT_EQ(defender->getAvailableHealth(), defender->getTotalHealth());
-
-	const auto savedSelections = attackerSideHero->getPerkState().getSelected();
-	auto & mutablePerks = const_cast<newHorizonsHeroes::PerkState &>(attackerSideHero->getPerkState());
-	mutablePerks.replaceSelected({});
-	const auto fullHealthWithoutExecutioner = battle()->calculateDmgRange(attack).damage;
-	mutablePerks.replaceSelected(savedSelections);
-	EXPECT_EQ(fullHealth.min, fullHealthWithoutExecutioner.min);
-	EXPECT_EQ(fullHealth.max, fullHealthWithoutExecutioner.max);
-
-	int64_t wound = defender->getTotalHealth() * 61 / 100;
-	defender->damage(wound);
-	ASSERT_LT(defender->getAvailableHealth() * 100, defender->getTotalHealth() * 40);
-	const auto wounded = battle()->calculateDmgRange(attack).damage;
-	mutablePerks.replaceSelected({});
-	const auto woundedWithoutExecutioner = battle()->calculateDmgRange(attack).damage;
-	attackerSideHero->setSecSkillLevel(offense(), MasteryLevel::NONE, ChangeValueMode::ABSOLUTE);
-	const auto woundedWithoutOffense = battle()->calculateDmgRange(attack).damage;
-	attackerSideHero->setSecSkillLevel(offense(), MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
-	mutablePerks.replaceSelected(savedSelections);
-	// Offense rank and Executioner are additive percentage points in the
-	// authoritative damage-premium pipeline: Basic Offense is already present
-	// in the control, so Executioner adds 20% of the underlying base damage.
-	EXPECT_EQ(wounded.min, woundedWithoutExecutioner.min
-		+ woundedWithoutOffense.min * 20 / 100);
-	EXPECT_EQ(wounded.max, woundedWithoutExecutioner.max
-		+ woundedWithoutOffense.max * 20 / 100);
-
-	class OffenseEnvironment final : public Environment
-	{
-		std::shared_ptr<CGameState> state;
-	public:
-		explicit OffenseEnvironment(std::shared_ptr<CGameState> value) : state(std::move(value)) {}
-		const Services * services() const override { return LIBRARY; }
-		const BattleCb * battle(const BattleID & id) const override { return state->getBattle(id); }
-		const GameCb * game() const override { return state.get(); }
-	} environment(gameState());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	HypotheticBattle model(&environment, callback);
-	auto projectedAttacker = model.getForUpdate(attacker->unitId());
-	auto projectedDefender = model.getForUpdate(defender->unitId());
-	const auto projected = model.calculateDmgRange(
-		BattleAttackInfo(projectedAttacker.get(), projectedDefender.get(), 0, false)).damage;
-	EXPECT_EQ(projected.min, wounded.min);
-	EXPECT_EQ(projected.max, wounded.max);
-}
 
 TEST_F(NewHorizonsOffenseRankTest, ArmorPiercerIgnoresOnlyMeleeCreatureDefense)
 {

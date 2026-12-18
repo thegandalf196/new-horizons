@@ -12,7 +12,6 @@
 
 #include "HeroCommandFixture.h"
 
-#include "../../../AI/BattleAI/StackWithBonuses.h"
 #include "../../../lib/GameConstants.h"
 #include "../../../lib/GameSettings.h"
 #include "../../../lib/IGameSettings.h"
@@ -32,7 +31,6 @@
 #include <algorithm>
 #include <memory>
 #include <string>
-#include "../../../AI/BattleAI/HypotheticBattle.h"
 
 namespace
 {
@@ -390,110 +388,4 @@ TEST_F(NewHorizonsHoldFastTest, AcceptedSecondWindIsAGenuineActivationAndExpires
 		<< "The explicit Second Wind Hero Command begins a Creature Activation";
 }
 
-TEST_F(NewHorizonsHoldFastTest, HypnotizedDefenderUsesItsControllerForDefendAndSecondWind)
-{
-	startGame();
-	selectHoldFast(attackerSideHero);
-	startBattle();
-	removeStartingUnits();
-	auto * target = addStack(BattleSide::DEFENDER, creatureByName("core:archangel"), BattleHex(12, 5), 10);
-	auto * commandWindow = addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), BattleHex(5, 5), 10);
-	auto * enemy = addStack(BattleSide::DEFENDER, creatureByName("core:zombie"), BattleHex(15, 5), 10);
-	ASSERT_NE(target, nullptr);
-	ASSERT_NE(commandWindow, nullptr);
-	ASSERT_NE(enemy, nullptr);
-	target->addNewBonus(std::make_shared<Bonus>(BonusDuration::ONE_BATTLE,
-		BonusType::HYPNOTIZED, BonusSource::OTHER, 1, BonusSourceID()));
-	ASSERT_EQ(target->unitSide(), BattleSide::DEFENDER);
-	ASSERT_EQ(battle()->battleGetOwner(target), PlayerColor(0));
-	beginCombat();
-	advanceUntilActive(target);
-	ASSERT_TRUE(act(target, BattleAction::makeDefend(target)));
-	ASSERT_EQ(holdFastFloorCount(target), 1u);
-	addNegativeMorale(target);
-	advanceUntilActive(commandWindow);
 
-	auto prepared = battle()->battlePrepareHeroOrderState(BattleSide::ATTACKER,
-		HeroCommand::SECOND_WIND, {target->unitId()});
-	ASSERT_TRUE(prepared);
-	prepared->secondWindActive = true;
-	HoldFastTestEnvironment environment(gameState());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	auto parent = std::make_shared<HypotheticBattle>(&environment, callback);
-	auto branch = std::make_shared<HypotheticBattle>(&environment, parent);
-	branch->setHeroOrderState(BattleSide::ATTACKER, prepared);
-	ASSERT_TRUE(branch->battleBeginsActivation(branch->battleGetUnitByID(target->unitId()),
-		BattleUnitTurnReason::HERO_COMMAND));
-	branch->nextTurn(target->unitId(), BattleUnitTurnReason::HERO_COMMAND);
-	EXPECT_EQ(holdFastFloorCount(branch->getForUpdate(target->unitId()).get()), 0u);
-	EXPECT_EQ(holdFastFloorCount(parent->getForUpdate(target->unitId()).get()), 1u);
-	EXPECT_EQ(holdFastFloorCount(target), 1u);
-
-	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0),
-		BattleAction::makeTargetedHeroCommand(BattleSide::ATTACKER, HeroCommand::SECOND_WIND,
-			target->unitId())));
-	ASSERT_EQ(battle()->battleActiveUnit(), target);
-	EXPECT_EQ(holdFastFloorCount(target), 0u);
-	const auto activeOrder = battle()->battleGetHeroOrderState(BattleSide::ATTACKER);
-	ASSERT_TRUE(activeOrder);
-	ASSERT_TRUE(activeOrder->secondWindActive);
-
-	BattleHex destination = BattleHex::INVALID;
-	for(const auto hex : battle()->battleGetAvailableHexes(target, false))
-	{
-		if(hex != target->getPosition() && BattleHex::getDistance(hex, target->getPosition()) == 1)
-		{
-			destination = hex;
-			break;
-		}
-	}
-	ASSERT_TRUE(destination.isAvailable());
-	ASSERT_TRUE(act(target, BattleAction::makeMove(target, destination)));
-	const auto finishedOrder = battle()->battleGetHeroOrderState(BattleSide::ATTACKER);
-	EXPECT_TRUE(!finishedOrder || !finishedOrder->secondWindActive);
-}
-
-TEST_F(NewHorizonsHoldFastTest, DurationRoundTripsAndHypotheticalExpiryIsBranchLocal)
-{
-	startGame();
-	selectHoldFast(attackerSideHero);
-	startBattle();
-	removeStartingUnits();
-	auto * target = addStack(BattleSide::ATTACKER, creatureByName("core:archangel"), BattleHex(4, 5), 10);
-	auto * enemy = addStack(BattleSide::DEFENDER, creatureByName("core:zombie"), BattleHex(15, 5), 10);
-	ASSERT_NE(target, nullptr);
-	ASSERT_NE(enemy, nullptr);
-	beginCombat();
-	advanceUntilActive(target);
-	ASSERT_TRUE(act(target, BattleAction::makeDefend(target)));
-	const auto bonuses = target->getAllBonuses(CSelector(isHoldFastFloor));
-	ASSERT_EQ(bonuses->size(), 1u);
-	Bonus source = *bonuses->front();
-
-	CMemorySerializer current;
-	current.oser.version = ESerializationVersion::CURRENT;
-	current.iser.version = ESerializationVersion::CURRENT;
-	current.oser & source;
-	current.iser.cb = gameState().get();
-	Bonus restored;
-	current.iser & restored;
-	EXPECT_TRUE(newHorizonsDiscipline::isHoldFastMoraleFloorBonus(&restored));
-
-	CMemorySerializer older;
-	older.oser.version = ESerializationVersion::NEW_HORIZONS_RESERVE;
-	EXPECT_THROW(older.oser & source, std::runtime_error);
-	EXPECT_TRUE(older.extractBuffer().empty())
-		<< "A down-save cannot silently discard the new duration bit";
-
-	HoldFastTestEnvironment environment(gameState());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	auto parent = std::make_shared<HypotheticBattle>(&environment, callback);
-	auto branch = std::make_shared<HypotheticBattle>(&environment, parent);
-	auto sibling = std::make_shared<HypotheticBattle>(&environment, parent);
-	ASSERT_EQ(holdFastFloorCount(parent->getForUpdate(target->unitId()).get()), 1u);
-	branch->nextTurn(target->unitId(), BattleUnitTurnReason::TURN_QUEUE);
-	EXPECT_EQ(holdFastFloorCount(branch->getForUpdate(target->unitId()).get()), 0u);
-	EXPECT_EQ(holdFastFloorCount(parent->getForUpdate(target->unitId()).get()), 1u);
-	EXPECT_EQ(holdFastFloorCount(sibling->getForUpdate(target->unitId()).get()), 1u);
-	EXPECT_EQ(holdFastFloorCount(target), 1u);
-}

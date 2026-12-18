@@ -7,9 +7,6 @@
 
 #include "BattleTestFixture.h"
 
-#include "../../../AI/BattleAI/AttackPossibility.h"
-#include "../../../AI/BattleAI/BattleExchangeVariant.h"
-#include "../../../AI/BattleAI/StackWithBonuses.h"
 #include "../../../lib/CSkillHandler.h"
 #include "../../../lib/GameConstants.h"
 #include "../../../lib/GameLibrary.h"
@@ -33,7 +30,6 @@
 
 #include <algorithm>
 #include <cstddef>
-#include "../../../AI/BattleAI/HypotheticBattle.h"
 
 namespace
 {
@@ -338,41 +334,6 @@ TEST_F(NewHorizonsShadowAssaultTest, LegalPerkIgnoresDefenseOncePerTargetAndAtta
 	EXPECT_FALSE(hasMarker(defenderTarget, BattleSide::ATTACKER));
 	EXPECT_FALSE(hasMarker(defenderTarget, BattleSide::DEFENDER));
 
-	ShadowAssaultEnvironment environment(gameState());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	auto model = std::make_shared<HypotheticBattle>(&environment, callback);
-	DamageCache cache;
-	cache.buildDamageCache(model, BattleSide::ATTACKER);
-	battle()->activeStack = firstAttackerFlanker->unitId();
-	BattleAttackInfo candidateAttack(model->getForUpdate(firstAttackerFlanker->unitId()).get(),
-		model->getForUpdate(defenderTarget->unitId()).get(), 0, false);
-	const auto preview = AttackPossibility::evaluate(
-		candidateAttack, firstAttackerFlanker->getPosition(), cache, model);
-	ASSERT_NE(preview.effectPreview, nullptr);
-	ASSERT_FALSE(preview.defenderDead);
-	auto projectedTarget = preview.effectPreview->getForUpdate(defenderTarget->unitId());
-	ASSERT_NE(projectedTarget, nullptr);
-	EXPECT_TRUE(hasMarker(projectedTarget.get(), BattleSide::ATTACKER));
-	EXPECT_FALSE(hasMarker(projectedTarget.get(), BattleSide::DEFENDER));
-	EXPECT_EQ(newHorizonsShroud::shadowAssaultDefenseIgnorePercent(
-		attackerSideHero, projectedTarget.get(), BattleSide::ATTACKER), 0);
-	EXPECT_FALSE(hasMarker(model->getForUpdate(defenderTarget->unitId()).get(), BattleSide::ATTACKER));
-	EXPECT_FALSE(hasMarker(defenderTarget, BattleSide::ATTACKER));
-	const auto aiFirstRange = model->calculateDmgRange(candidateAttack).damage;
-	BattleAttackInfo projectedRepeat(
-		preview.effectPreview->getForUpdate(firstAttackerFlanker->unitId()).get(),
-		projectedTarget.get(), 0, false);
-	const auto aiRepeatRange = preview.effectPreview->calculateDmgRange(projectedRepeat).damage;
-	EXPECT_GT(aiFirstRange.max, aiRepeatRange.max)
-		<< "The AI preview spends the target-side allowance after the first projected flank";
-
-	auto selected = std::make_shared<HypotheticBattle>(&environment, model);
-	BattleExchangeVariant replay;
-	replay.trackAttack(preview, selected, cache);
-	EXPECT_TRUE(hasMarker(selected->getForUpdate(defenderTarget->unitId()).get(), BattleSide::ATTACKER));
-	EXPECT_FALSE(hasMarker(model->getForUpdate(defenderTarget->unitId()).get(), BattleSide::ATTACKER));
-	auto sibling = std::make_shared<HypotheticBattle>(&environment, model);
-	EXPECT_FALSE(hasMarker(sibling->getForUpdate(defenderTarget->unitId()).get(), BattleSide::ATTACKER));
 
 	ASSERT_TRUE(attack(attackerApproach.front, defenderTarget->getPosition()));
 	ASSERT_TRUE(shoot(shooter, defenderTarget));

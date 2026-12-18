@@ -10,7 +10,6 @@
 #include "HeroCommandFixture.h"
 #include "../../spells/HistoricalCrusadeRules.h"
 
-#include "../../../AI/BattleAI/StackWithBonuses.h"
 #include "../../../lib/GameConstants.h"
 #include "../../../lib/CStack.h"
 #include "../../../lib/bonuses/Bonus.h"
@@ -30,7 +29,6 @@
 #include <set>
 #include <string>
 #include <utility>
-#include "../../../AI/BattleAI/HypotheticBattle.h"
 
 namespace
 {
@@ -346,109 +344,6 @@ TEST_F(NewHorizonsMassBlessTest, ExpertBlessRemainsSingleTargetEvenWhenLitanyGra
 		<< "Expert Light mastery does not turn the ordinary Bless entry into a Mass cast";
 }
 
-TEST_F(NewHorizonsMassBlessTest, MassBlessUsesBlessPowerCapBenedictionWisdomCostAndDetachedProjection)
-{
-	prepareHero(true, MasteryLevel::ADVANCED, 500, MasteryLevel::EXPERT);
-	prepareBattle();
-	const auto variant = massBlessSpell();
-	ASSERT_EQ(newHorizonsMagic::spellVariantBase(attackerSideHero->getMagicRules(), variant),
-		SpellID(SpellID::BLESS));
-	ASSERT_FALSE(newHorizonsMagic::spellAvailableForOrdinaryAcquisition(
-		attackerSideHero->getMagicRules(), variant));
-	EXPECT_FALSE(attackerSideHero->canLearnSpell(variant.toSpell(), true));
-
-	const auto & rules = battle()->getBattle()->getMagicRules();
-	const auto & baseRow = rules["spells"]["core:bless"];
-	const auto & variantRow = rules["spells"][massBlessKey];
-	ASSERT_EQ(baseRow["schools"].Vector().size(), 1u);
-	ASSERT_EQ(variantRow["schools"].Vector().size(), 1u);
-	EXPECT_EQ(variantRow["schools"].Vector().front().String(), baseRow["schools"].Vector().front().String());
-	EXPECT_EQ(variantRow["level"].Integer(), baseRow["level"].Integer());
-	for(const int mastery : {MasteryLevel::NONE, MasteryLevel::BASIC,
-		MasteryLevel::ADVANCED, MasteryLevel::EXPERT})
-	{
-		EXPECT_EQ(newHorizonsMagic::spellCost(rules, variant, mastery),
-			3 * newHorizonsMagic::spellCost(rules, SpellID(SpellID::BLESS), mastery))
-			<< "listed cost before Wisdom at mastery rank " << mastery;
-	}
-
-	const auto * massBlessDefinition = variant.toSpell();
-	ASSERT_NE(massBlessDefinition, nullptr);
-	const int listedCost = newHorizonsMagic::spellCost(rules, variant, MasteryLevel::ADVANCED);
-	const int expectedManaCost = newHorizonsMagic::wisdomAdjustedCost(
-		listedCost, 1, MasteryLevel::EXPERT);
-	EXPECT_EQ(battle()->battleGetSpellCost(massBlessDefinition, attackerSideHero), expectedManaCost);
-
-	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 62, ChangeValueMode::ABSOLUTE);
-	spells::BattleCast thresholdBaseCast(battle(), attackerSideHero, spells::Mode::HERO, bless);
-	spells::BattleCast thresholdVariantCast(battle(), attackerSideHero, spells::Mode::HERO, massBlessDefinition);
-	const int thresholdDuration = newHorizonsMagic::BLESS_BASE_DURATION + 2;
-	EXPECT_EQ(bless->battleMechanics(&thresholdBaseCast)->getEffectDuration(), thresholdDuration)
-		<< "Advanced Light at 62 Spell Power gives three ordinary rounds plus Benediction";
-	EXPECT_EQ(massBlessDefinition->battleMechanics(&thresholdVariantCast)->getEffectDuration(), thresholdDuration)
-		<< "Mass Bless uses the same uncapped Bless duration term";
-	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 500, ChangeValueMode::ABSOLUTE);
-
-	Bonus priorCurse(BonusDuration::N_TURNS, BonusType::ALWAYS_MINIMUM_DAMAGE,
-		BonusSource::SPELL_EFFECT, 0, BonusSourceID(SpellID(SpellID::CURSE)));
-	priorCurse.turnsRemain = 2;
-	secondFriendly->addNewBonus(std::make_shared<Bonus>(priorCurse));
-	ASSERT_NE(curseEffect(secondFriendly), nullptr);
-
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	MassBlessPredictionEnvironment environment(gameState());
-	HypotheticBattle projected(&environment, callback);
-	spells::BattleCast projectedCast(&projected, attackerSideHero, spells::Mode::HERO, massBlessDefinition);
-	auto projectedMechanics = massBlessDefinition->battleMechanics(&projectedCast);
-	ASSERT_TRUE(projectedMechanics->isMassive());
-	EXPECT_EQ(projectedMechanics->getEffectDuration(), newHorizonsMagic::BLESS_MAX_DURATION + 1)
-		<< "The high Spell Power term is capped before Benediction adds one round";
-	EXPECT_EQ(affectedIds(*projectedMechanics, massAim()),
-		(std::set<uint32_t>{firstFriendly->unitId(), secondFriendly->unitId()}));
-	const int manaBefore = attackerSideHero->getManaAvailable();
-	Bonus priorBless(BonusDuration::N_TURNS, BonusType::ALWAYS_MAXIMUM_DAMAGE,
-		BonusSource::SPELL_EFFECT, 0, BonusSourceID(SpellID(SpellID::BLESS)));
-	priorBless.turnsRemain = 1;
-	firstFriendly->addNewBonus(std::make_shared<Bonus>(priorBless));
-	projected.addUnitBonus(firstFriendly->unitId(), {priorBless});
-	projectedMechanics->castEval(projected.getServerCallback(), massAim());
-
-	const auto projectedFirst = blessEffect(projected.battleGetUnitByID(firstFriendly->unitId()));
-	const auto projectedSecond = blessEffect(projected.battleGetUnitByID(secondFriendly->unitId()));
-	ASSERT_NE(projectedFirst, nullptr);
-	ASSERT_NE(projectedSecond, nullptr);
-	const int projectedValue = projectedFirst->val;
-	const int projectedDuration = projectedFirst->turnsRemain;
-	EXPECT_EQ(projectedValue, 0);
-	EXPECT_EQ(projectedSecond->val, projectedValue);
-	EXPECT_EQ(blessEffectCount(projected.battleGetUnitByID(firstFriendly->unitId())), 1u)
-		<< "The already-materialized AI stack refreshes its family-scoped Bless instead of duplicating it";
-	EXPECT_EQ(projectedDuration, newHorizonsMagic::BLESS_MAX_DURATION + 1);
-	EXPECT_EQ(projectedSecond->turnsRemain, projectedDuration);
-	EXPECT_EQ(blessEffect(projected.battleGetUnitByID(blessImmuneFriendly->unitId())), nullptr);
-	EXPECT_EQ(blessEffect(projected.battleGetUnitByID(massBlessImmuneFriendly->unitId())), nullptr);
-	EXPECT_EQ(blessEffect(projected.battleGetUnitByID(enemy->unitId())), nullptr);
-	EXPECT_EQ(curseEffect(projected.battleGetUnitByID(secondFriendly->unitId())), nullptr)
-		<< "Mass Bless removes the existing Curse in the detached forecast";
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBefore)
-		<< "The detached AI projection evaluates the already-materialized battle without spending real Mana";
-
-	ASSERT_TRUE(castSpell(variant));
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBefore - expectedManaCost);
-	for(const CStack * unit : {firstFriendly, secondFriendly})
-	{
-		const auto applied = blessEffect(unit);
-		ASSERT_NE(applied, nullptr);
-		EXPECT_EQ(applied->val, projectedValue);
-		EXPECT_EQ(applied->turnsRemain, projectedDuration);
-	}
-	EXPECT_EQ(blessEffectCount(firstFriendly), 1u);
-	EXPECT_EQ(blessEffect(blessImmuneFriendly), nullptr);
-	EXPECT_EQ(blessEffect(massBlessImmuneFriendly), nullptr);
-	EXPECT_EQ(blessEffect(enemy), nullptr);
-	EXPECT_EQ(curseEffect(secondFriendly), nullptr)
-		<< "The accepted Mass Bless removes the same Curse as the detached forecast";
-}
 
 TEST_F(NewHorizonsMassBlessTest, ManualAndScrollAcquisitionCannotGrantMassBless)
 {

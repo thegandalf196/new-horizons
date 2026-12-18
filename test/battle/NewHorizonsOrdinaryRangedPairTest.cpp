@@ -19,13 +19,6 @@
 #include "../../client/windows/HeroSpecialtyPresentation.h"
 #include "../../lib/callback/GameRandomizer.h"
 #include "../../lib/GameLibrary.h"
-#if ENABLE_BATTLE_AI
-#include "../../AI/BattleAI/HypotheticBattle.h"
-#include "../../AI/BattleAI/StackWithBonuses.h"
-#include "../../AI/BattleAI/AttackPossibility.h"
-#include "../../lib/battle/CPlayerBattleCallback.h"
-#include <vcmi/Environment.h>
-#endif
 namespace
 {
 class NewHorizonsOrdinaryRangedPairTest : public HeroCommandFixture, public ::testing::WithParamInterface<int>
@@ -142,17 +135,6 @@ public:
 	using CPlayerBattleCallback::CPlayerBattleCallback;
 	using CBattleInfoCallback::finalizeDamagePayload;
 };
-#if ENABLE_BATTLE_AI
-class RangedPairEnvironment final : public Environment
-{
-	std::shared_ptr<CGameState> state;
-public:
-	explicit RangedPairEnvironment(std::shared_ptr<CGameState> value) : state(std::move(value)) {}
-	const Services * services() const override { return LIBRARY; }
-	const BattleCb * battle(const BattleID & id) const override { return state->getBattle(id); }
-	const GameCb * game() const override { return state.get(); }
-};
-#endif
 }
 TEST_P(NewHorizonsOrdinaryRangedPairTest, ChristianActualCaptureAndStartupRetainMasterGunnerAndFixedSiegeOutput)
 {
@@ -416,47 +398,6 @@ TEST_P(NewHorizonsOrdinaryRangedPairTest, JabarkasPreparedNativeConversionSurviv
 	EXPECT_FALSE(foreign->hasBonusOfType(BonusType::CASUALTY_DAMAGE_PERCENTAGE));
 }
 
-#if ENABLE_BATTLE_AI
-TEST_P(NewHorizonsOrdinaryRangedPairTest, JabarkasHypotheticalCacheTracksOwnCasualtiesAndFullTemporaryRestoration)
-{
-	prepare("core:jabarkas"); beginCombat();
-	RangedPairEnvironment environment(gameState());
-	auto model = std::make_shared<HypotheticBattle>(&environment, std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0)));
-	auto source = model->getForUpdate(unit(BattleSide::ATTACKER, 0)->unitId());
-	auto target = model->getForUpdate(unit(BattleSide::DEFENDER, 0)->unitId());
-	source->setPosition(BattleHex(1, 5)); target->setPosition(BattleHex(8, 5));
-	DamageCache cache;
-	for(int stage = 0; stage < 3; ++stage)
-	{
-		if(stage == 1) { int64_t damage = source->getMaxHealth(); source->damage(damage); }
-		if(stage == 2) { int64_t healing = source->getTotalHealth(); source->heal(healing, EHealLevel::RESURRECT, EHealPower::ONE_BATTLE); }
-		const BattleAttackInfo attack(source.get(), target.get(), 0, GetParam() == 1);
-		DamageCache historicalFresh;
-		auto & currentCache = GetParam() == 0 ? cache : historicalFresh;
-		EXPECT_EQ(currentCache.getDamage(source.get(), target.get(), model), model->battleExpectedLuckDamage(attack));
-	}
-	EXPECT_EQ(unit(BattleSide::DEFENDER, 0)->getCount(), 10);
-}
-TEST_P(NewHorizonsOrdinaryRangedPairTest, ChristianHypotheticalCacheAndReadoutTrackDistanceAcrossBoundary)
-{
-	prepare("core:christian"); beginCombat();
-	RangedPairEnvironment environment(gameState());
-	auto model = std::make_shared<HypotheticBattle>(&environment, std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0)));
-	auto source = model->getForUpdate(machine()->unitId());
-	auto target = model->getForUpdate(unit(BattleSide::DEFENDER, 0)->unitId());
-	source->setPosition(BattleHex(1, 5));
-	DamageCache cache;
-	for(int distance : {10, 11, 12, 13, 10})
-	{
-		target->setPosition(BattleHex(1 + distance, 5));
-		EXPECT_EQ(source->getRangedFullDamageDistance(), 10);
-		const BattleAttackInfo attack(source.get(), target.get(), 0, true);
-		DamageCache historicalFresh;
-		auto & currentCache = GetParam() == 0 ? cache : historicalFresh;
-		EXPECT_EQ(currentCache.getDamage(source.get(), target.get(), model), model->battleExpectedLuckDamage(attack));
-	}
-}
-#endif
 INSTANTIATE_TEST_SUITE_P(CurrentAndAuthoredOmission, NewHorizonsOrdinaryRangedPairTest, ::testing::Values(0, 1));
 
 TEST(OrdinaryRangedReplacementPolicies, ExplicitZeroFixedRecipesRejectWithoutInventingLegacyRules)

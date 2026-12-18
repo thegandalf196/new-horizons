@@ -4,7 +4,6 @@
 
 #include "BattleTestFixture.h"
 
-#include "../../../AI/BattleAI/HypotheticBattle.h"
 #include "../../../lib/CStack.h"
 #include "../../../lib/IGameSettings.h"
 #include "../../../lib/battle/BattleAction.h"
@@ -221,35 +220,6 @@ TEST_F(ResistanceMagicShotTest, AStackImmuneToAllMagicTakesHalf)
 	EXPECT_NEAR(static_cast<double>(shot().min), open.min / 2.0, 1.0);
 }
 
-TEST_F(ResistanceMagicShotTest, TheForecastTheCopyOfTheAIAndTheDealtShotAgree)
-{
-	makeMagicShooter();
-	const auto open = shot();
-	grant(target, BonusType::PRIMARY_SKILL, 20, BonusSubtypeID(PrimarySkill::DEFENSE));
-	grant(target, BonusType::RESISTANCE, 5000, resistance::subtypeFor(resistance::Kind::MAGIC));
-	const auto forecast = shot();
-	EXPECT_EQ(forecast.min, resistance::applyToDamage(open.min, 5000));
-
-	MagicShotEnvironment environment(gameState());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	auto projection = std::make_shared<HypotheticBattle>(&environment, callback);
-	const BattleAttackInfo projected(projection->getForUpdate(shooter->unitId()).get(),
-		projection->getForUpdate(target->unitId()).get(), 0, true);
-	ASSERT_TRUE(projected.magicShot);
-	const auto estimateOfTheAI = projection->calculateDmgRange(projected).damage;
-	EXPECT_EQ(estimateOfTheAI.min, forecast.min);
-	EXPECT_EQ(estimateOfTheAI.max, forecast.max);
-
-	beginCombat();
-	const auto health = target->getAvailableHealth();
-	battle()->activeStack = shooter->unitId();
-	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), battle()->sideToPlayer(shooter->unitSide()),
-		BattleAction::makeShotAttack(shooter, target)));
-	const auto dealt = health - target->getAvailableHealth();
-	EXPECT_GE(dealt, forecast.min);
-	EXPECT_LE(dealt, forecast.max);
-	EXPECT_LT(dealt, open.min);
-}
 
 TEST_F(ResistanceMagicalAttackTest, AShotAtAStatueWithMagicFiftyLosesFiftyNotSeventyFive)
 {

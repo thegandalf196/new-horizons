@@ -6,7 +6,6 @@
 #include "StdInc.h"
 #include "HeroCommandFixture.h"
 #include "../../hero/NewHorizonsHeroRulesFixture.h"
-#include "../../../AI/BattleAI/StackWithBonuses.h"
 #include "../../../lib/GameSettings.h"
 #include "../../../lib/battle/CPlayerBattleCallback.h"
 #include "../../../lib/bonuses/Bonus.h"
@@ -17,7 +16,6 @@
 #include "../../../lib/spells/NewHorizonsMagic.h"
 #include "../../../lib/spells/Problem.h"
 #include <vcmi/Environment.h>
-#include "../../../AI/BattleAI/HypotheticBattle.h"
 
 namespace
 {
@@ -136,31 +134,6 @@ TEST_F(NewHorizonsTeleportFreedomTest, UntrainedPaidCastCrossesActualStandingWal
 	EXPECT_NE(battle()->battleCanCastSpell(attackerSideHero, spells::Mode::HERO), ESpellCastProblem::OK);
 }
 
-TEST_F(NewHorizonsTeleportFreedomTest, BasicDetachedDestinationMatchesPaidCastAndDoesNotMutateLiveState)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare(MasteryLevel::BASIC));
-	const auto original = traveler->save();
-	const auto mana = attackerSideHero->getManaAvailable();
-	TeleportPredictionEnvironment environment(gameState());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	HypotheticBattle predicted(&environment, callback);
-	spells::BattleCast event(&predicted, attackerSideHero, spells::Mode::HERO, SpellID(SpellID::TELEPORT).toSpell());
-	const auto mechanics = event.getSpell()->battleMechanics(&event);
-	spells::detail::ProblemImpl problem;
-	const spells::Target aim{spells::Destination(traveler), spells::Destination(destination)};
-	ASSERT_TRUE(mechanics->canBeCast(problem));
-	ASSERT_TRUE(mechanics->canBeCastAt(aim, problem));
-	mechanics->castEval(predicted.getServerCallback(), aim);
-	const auto * projected = predicted.battleGetUnitByID(traveler->unitId());
-	ASSERT_NE(projected, nullptr);
-	EXPECT_EQ(projected->getPosition(), destination);
-	EXPECT_EQ(projected->getAvailableHealth(), traveler->getAvailableHealth());
-	EXPECT_EQ(traveler->save(), original);
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana);
-	ASSERT_TRUE(castAt(destination));
-	EXPECT_EQ(traveler->getPosition(), projected->getPosition());
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - 12);
-}
 
 TEST_F(NewHorizonsTeleportFreedomTest, AbsentCapturedPolicyPreservesUntrainedWallRejection)
 {

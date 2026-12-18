@@ -21,64 +21,8 @@
 #include "../../../server/battles/BattleProcessor.h"
 #include "../../../server/battles/BattleResultProcessor.h"
 #include "../../../server/battles/BattleCreatureKillRewards.h"
-#ifdef ENABLE_BATTLE_AI
-#include "../../../AI/BattleAI/AttackPossibility.h"
-#include "../../../AI/BattleAI/BattleExchangeVariant.h"
-#include "../../../AI/BattleAI/HypotheticBattle.h"
-#endif
 namespace
 {
-#ifdef ENABLE_BATTLE_AI
-class HarvestEnvironment final : public Environment
-{
-	std::shared_ptr<CGameState> state;
-public:
-	explicit HarvestEnvironment(std::shared_ptr<CGameState> value) : state(std::move(value)) {}
-	const Services * services() const override { return LIBRARY; }
-	const BattleCb * battle(const BattleID & id) const override { return state->getBattle(id); }
-	const GameCb * game() const override { return state.get(); }
-};
-// A selected candidate must transfer the same HP and temporary bodies while
-// leaving its query model, sibling and native stack untouched.
-int64_t harvestForecast(const std::shared_ptr<CGameState> & game, CBattleInfoCallback * battle,
-	CStack * actor, CStack * victim, CStack * harvestingGhost, int expectedCount)
-{
-	HarvestEnvironment env(game);
-	auto callback = std::shared_ptr<CBattleInfoCallback>(battle, [](CBattleInfoCallback *) {});
-	auto model = std::make_shared<HypotheticBattle>(&env, callback);
-	auto sibling = std::make_shared<HypotheticBattle>(&env, model);
-	const auto native = harvestingGhost->save();
-	DamageCache cache;
-	cache.buildDamageCache(model, actor->unitSide());
-	const auto preview = AttackPossibility::evaluate(BattleAttackInfo(actor, victim, 0, false),
-		actor->getPosition(), cache, model);
-	const battle::CUnitState * projected = preview.attackerState.get();
-	if(actor != harvestingGhost)
-	{
-		const auto found = std::ranges::find_if(preview.affectedUnits, [&](const auto & unit)
-		{
-			return unit->unitId() == harvestingGhost->unitId();
-		});
-		EXPECT_NE(found, preview.affectedUnits.end());
-		if(found == preview.affectedUnits.end())
-			return -1;
-		projected = found->get();
-	}
-	EXPECT_EQ(projected->getCount(), expectedCount);
-	auto replay = std::make_shared<HypotheticBattle>(&env, model);
-	BattleExchangeVariant exchange;
-	DamageCache replayCache;
-	exchange.trackAttack(preview, replay, replayCache);
-	const auto result = replay->getForUpdate(harvestingGhost->unitId());
-	EXPECT_EQ(result->getCount(), projected->getCount());
-	EXPECT_EQ(result->getAvailableHealth(), projected->getAvailableHealth());
-	EXPECT_EQ(result->getHealth().getResurrected(), projected->getHealth().getResurrected());
-	EXPECT_EQ(model->battleGetUnitByID(harvestingGhost->unitId())->getAvailableHealth(), harvestingGhost->getAvailableHealth());
-	EXPECT_EQ(sibling->battleGetUnitByID(harvestingGhost->unitId())->getAvailableHealth(), harvestingGhost->getAvailableHealth());
-	EXPECT_EQ(harvestingGhost->save(), native);
-	return projected->getAvailableHealth();
-}
-#endif
 }
 TEST_F(NewHorizonsSoulHarvestTest, LiveKillAddsExactlyOneTemporaryGhost)
 {
@@ -253,53 +197,6 @@ TEST_F(NewHorizonsSoulHarvestTest, DeadActorCannotHarvestOrResurrectItself)
 	EXPECT_FALSE(newHorizonsSoulHarvest::grant(*ghost, 1));
 	EXPECT_FALSE(ghost->alive());
 }
-#ifdef ENABLE_BATTLE_AI
-TEST_F(NewHorizonsSoulHarvestTest, PreviewReplayAndLiveAgreeWithoutMutatingSibling)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare());
-	HarvestEnvironment env(gameState());
-	auto callback = std::shared_ptr<CBattleInfoCallback>(battle(), [](CBattleInfoCallback *) {});
-	auto model = std::make_shared<HypotheticBattle>(&env, callback);
-	auto sibling = std::make_shared<HypotheticBattle>(&env, model);
-	const auto live = ghost->save();
-	DamageCache cache;
-	cache.buildDamageCache(model, BattleSide::ATTACKER);
-	const auto preview = AttackPossibility::evaluate(BattleAttackInfo(ghost, target, 0, false),
-		ghost->getPosition(), cache, model);
-	EXPECT_EQ(preview.attackerState->getCount(), 11);
-	EXPECT_EQ(model->battleGetUnitByID(ghost->unitId())->getCount(), 10);
-	EXPECT_EQ(sibling->battleGetUnitByID(ghost->unitId())->getCount(), 10);
-	EXPECT_EQ(ghost->save(), live);
-	auto replay = std::make_shared<HypotheticBattle>(&env, model);
-	BattleExchangeVariant exchange;
-	DamageCache replayCache;
-	exchange.trackAttack(preview, replay, replayCache);
-	EXPECT_EQ(replay->getForUpdate(ghost->unitId())->getCount(), 11);
-	EXPECT_FALSE(replay->getForUpdate(target->unitId())->alive());
-	ASSERT_TRUE(attack(ghost, target->getPosition()));
-	EXPECT_EQ(replay->getForUpdate(ghost->unitId())->getCount(), ghost->getCount());
-	EXPECT_EQ(replay->getForUpdate(ghost->unitId())->getHealth().getResurrected(), ghost->getHealth().getResurrected());
-}
-TEST_F(NewHorizonsSoulHarvestTest, FutureStrikeAppliesGrowthButReadOnlyProbeLeavesUnitsUnchanged)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare());
-	HarvestEnvironment env(gameState());
-	auto callback = std::shared_ptr<CBattleInfoCallback>(battle(), [](CBattleInfoCallback *) {});
-	auto model = std::make_shared<HypotheticBattle>(&env, callback);
-	auto actor = model->getForUpdate(ghost->unitId());
-	auto victim = model->getForUpdate(target->unitId());
-	DamageCache cache;
-	cache.buildDamageCache(model, BattleSide::ATTACKER);
-	BattleExchangeVariant exchange;
-	exchange.trackAttack(actor, victim, false, true, cache, model, true, false);
-	EXPECT_EQ(actor->getCount(), 10);
-	EXPECT_TRUE(victim->alive());
-	exchange.trackAttack(actor, victim, false, true, cache, model, false, false);
-	EXPECT_EQ(actor->getCount(), 11);
-	EXPECT_FALSE(victim->alive());
-	EXPECT_EQ(ghost->getCount(), 10);
-}
-#endif
 
 TEST_F(NewHorizonsSoulHarvestTest, WorldSaveRoundTripKeepsNewIdentityAndHistoricalAbsence)
 {
@@ -453,32 +350,20 @@ TEST_F(NewHorizonsSoulHarvestTest, LegalForgetfulnessSuppressesHarvestAndNatural
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	ASSERT_TRUE(castOn(defenderSideHero, SpellID::FORGETFULNESS, ghost));
 	ASSERT_EQ(newHorizonsCreatureAbilitySuppression::suppressionLevel(*ghost), 1);
-#ifdef ENABLE_BATTLE_AI
-	const auto suppressedHP = harvestForecast(gameState(), battle(), ghost, target, ghost, 10);
-#endif
 	ASSERT_TRUE(attack(ghost, target->getPosition()));
 	EXPECT_FALSE(target->alive());
 	EXPECT_EQ(ghost->getCount(), 10);
 	EXPECT_EQ(ghost->getHealth().getResurrected(), 0);
-#ifdef ENABLE_BATTLE_AI
-	EXPECT_EQ(ghost->getAvailableHealth(), suppressedHP);
-#endif
 	for(int round = 0; round < 4 && newHorizonsCreatureAbilitySuppression::suppressionLevel(*ghost); ++round)
 		endRound();
 	ASSERT_EQ(newHorizonsCreatureAbilitySuppression::suppressionLevel(*ghost), 0);
 	target = spare;
 	target->setPosition(BattleHex(rightHex));
 	blockRetaliation(target);
-#ifdef ENABLE_BATTLE_AI
-	const auto restoredHP = harvestForecast(gameState(), battle(), ghost, target, ghost, 11);
-#endif
 	ASSERT_TRUE(attack(ghost, target->getPosition()));
 	EXPECT_FALSE(target->alive());
 	EXPECT_EQ(ghost->getCount(), 11);
 	EXPECT_EQ(ghost->getHealth().getResurrected(), 1);
-#ifdef ENABLE_BATTLE_AI
-	EXPECT_EQ(ghost->getAvailableHealth(), restoredHP);
-#endif
 }
 TEST_F(NewHorizonsSoulHarvestTest, RevertedBattleFormRetainsIdentityThroughCodecAndHarvestsAgain)
 {
@@ -496,16 +381,10 @@ TEST_F(NewHorizonsSoulHarvestTest, RevertedBattleFormRetainsIdentityThroughCodec
 	EXPECT_TRUE(restored->hasBattleFormState());
 	EXPECT_EQ(restored->save(), saved);
 	ghost->load(restored->save());
-#ifdef ENABLE_BATTLE_AI
-	const auto projectedHP = harvestForecast(gameState(), battle(), ghost, target, ghost, 11);
-#endif
 	ASSERT_TRUE(attack(ghost, target->getPosition()));
 	EXPECT_FALSE(target->alive());
 	EXPECT_EQ(ghost->getCount(), 11);
 	EXPECT_EQ(ghost->getHealth().getResurrected(), 1);
-#ifdef ENABLE_BATTLE_AI
-	EXPECT_EQ(ghost->getAvailableHealth(), projectedHP);
-#endif
 }
 TEST_F(NewHorizonsSoulHarvestTest, BulwarkPreemptiveGhostKillAgreesInPreviewSelectedReplayAndNative)
 {
@@ -513,17 +392,11 @@ TEST_F(NewHorizonsSoulHarvestTest, BulwarkPreemptiveGhostKillAgreesInPreviewSele
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	ghost->defending = true;
 	ASSERT_FALSE(ghost->bulwarkPreemptiveUsed);
-#ifdef ENABLE_BATTLE_AI
-	const auto projectedHP = harvestForecast(gameState(), battle(), target, ghost, ghost, 11);
-#endif
 	ASSERT_TRUE(attack(target, ghost->getPosition()));
 	EXPECT_FALSE(target->alive());
 	EXPECT_TRUE(ghost->bulwarkPreemptiveUsed);
 	EXPECT_EQ(ghost->getCount(), 11);
 	EXPECT_EQ(ghost->getHealth().getResurrected(), 1);
-#ifdef ENABLE_BATTLE_AI
-	EXPECT_EQ(ghost->getAvailableHealth(), projectedHP);
-#endif
 }
 TEST_F(NewHorizonsSoulHarvestTest, SoulHarvestGainCannotMaskBulwarkReflectedLossInSelectedReplay)
 {
@@ -532,20 +405,12 @@ TEST_F(NewHorizonsSoulHarvestTest, SoulHarvestGainCannotMaskBulwarkReflectedLoss
 	target->defending = true;
 	target->bulwarkPreemptiveUsed = true;
 	const auto before = ghost->getAvailableHealth();
-#ifdef ENABLE_BATTLE_AI
-	const auto projectedHP = harvestForecast(gameState(), battle(), ghost, target, ghost, 11);
-	EXPECT_LT(projectedHP, before + ghost->getMaxHealth());
-	EXPECT_GT(projectedHP, before);
-#endif
 	ASSERT_TRUE(attack(ghost, target->getPosition()));
 	EXPECT_FALSE(target->alive());
 	EXPECT_EQ(ghost->getCount(), 11);
 	EXPECT_EQ(ghost->getHealth().getResurrected(), 1);
 	EXPECT_LT(ghost->getAvailableHealth(), before + ghost->getMaxHealth());
 	EXPECT_GT(ghost->getAvailableHealth(), before);
-#ifdef ENABLE_BATTLE_AI
-	EXPECT_EQ(ghost->getAvailableHealth(), projectedHP);
-#endif
 }
 
 TEST_F(NewHorizonsSoulHarvestTest, SuppressedGhostKeepsZeroGrowthAndOrdinaryReflectedDamageAccounting)
@@ -558,18 +423,11 @@ TEST_F(NewHorizonsSoulHarvestTest, SuppressedGhostKeepsZeroGrowthAndOrdinaryRefl
 	target->defending = true;
 	target->bulwarkPreemptiveUsed = true;
 	const auto before = ghost->getAvailableHealth();
-#ifdef ENABLE_BATTLE_AI
-	const auto projectedHP = harvestForecast(gameState(), battle(), ghost, target, ghost, 10);
-	EXPECT_LT(projectedHP, before);
-#endif
 	ASSERT_TRUE(attack(ghost, target->getPosition()));
 	EXPECT_FALSE(target->alive());
 	EXPECT_EQ(ghost->getCount(), 10);
 	EXPECT_EQ(ghost->getHealth().getResurrected(), 0);
 	EXPECT_LT(ghost->getAvailableHealth(), before);
-#ifdef ENABLE_BATTLE_AI
-	EXPECT_EQ(ghost->getAvailableHealth(), projectedHP);
-#endif
 }
 
 TEST_F(NewHorizonsSoulHarvestTest, DestroyingThreeCreaturesAddsThreeTemporaryGhosts)
@@ -608,18 +466,12 @@ TEST_F(NewHorizonsSoulHarvestTest, PartialCasualtiesWithUnusedRebirthAgreeInPrev
 	const int casualties = static_cast<int>(damage.kills.max);
 	ASSERT_GT(casualties, 1);
 	ASSERT_LT(casualties, 1000);
-#ifdef ENABLE_BATTLE_AI
-	const auto projectedHP = harvestForecast(gameState(), battle(), ghost, target, ghost, 10 + casualties);
-#endif
 	ASSERT_TRUE(attack(ghost, target->getPosition()));
 	ASSERT_TRUE(target->alive());
 	EXPECT_EQ(target->getCount(), 1000 - casualties);
 	EXPECT_TRUE(target->canCast()); // No whole-stack Rebirth was triggered.
 	EXPECT_EQ(ghost->getCount(), 10 + casualties);
 	EXPECT_EQ(ghost->getHealth().getResurrected(), casualties);
-#ifdef ENABLE_BATTLE_AI
-	EXPECT_EQ(ghost->getAvailableHealth(), projectedHP);
-#endif
 }
 TEST_F(NewHorizonsSoulHarvestTest, ReplayedPartialCompletionCannotCreditSameAppliedCasualtiesAgain)
 {
@@ -718,9 +570,6 @@ TEST_F(NewHorizonsSoulHarvestTest, GhostCounterHarvestCreditsThreeCreaturesExact
 	const auto damage = battle()->calculateDmgRange(BattleAttackInfo(target, ghost, 0, false));
 	const int lost = static_cast<int>(damage.kills.max);
 	ASSERT_LT(lost, 1000);
-#ifdef ENABLE_BATTLE_AI
-	const auto projectedHP = harvestForecast(gameState(), battle(), target, ghost, ghost, 1000 - lost + 3);
-#endif
 	const auto activationsBefore = server.stackActivations.size();
 	ASSERT_TRUE(attack(target, ghost->getPosition()));
 	EXPECT_FALSE(target->alive());
@@ -736,9 +585,6 @@ TEST_F(NewHorizonsSoulHarvestTest, GhostCounterHarvestCreditsThreeCreaturesExact
 	completedCounter->load(snapshot->data);
 	EXPECT_EQ(completedCounter->getCount(), 1000 - lost + 3);
 	EXPECT_EQ(completedCounter->getHealth().getResurrected(), 3);
-#ifdef ENABLE_BATTLE_AI
-	EXPECT_EQ(completedCounter->getAvailableHealth(), projectedHP);
-#endif
 	// attack() also advances turn flow: Ghost regeneration heals its wounded
 	// front creature before the next ordinary activation, after this receipt.
 	const auto missingFrontHP = ghost->getMaxHealth() - completedCounter->getFirstHPleft();

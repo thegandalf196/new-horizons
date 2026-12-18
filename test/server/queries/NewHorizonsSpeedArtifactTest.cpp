@@ -6,7 +6,6 @@
 
 #include "../battles/BattleTestFixture.h"
 
-#include "../../../AI/BattleAI/StackWithBonuses.h"
 #include "../../../lib/GameConstants.h"
 #include "../../../lib/GameLibrary.h"
 #include "../../../lib/bonuses/BonusEnum.h"
@@ -25,7 +24,6 @@
 #include <memory>
 #include <utility>
 #include <vector>
-#include "../../../AI/BattleAI/HypotheticBattle.h"
 
 namespace
 {
@@ -141,19 +139,6 @@ TEST_F(NewHorizonsSpeedArtifactTest, EquippedSpeedArtifactsAlsoGrantExplicitInit
 
 	expectDeltas(4);
 
-	SpeedArtifactEnvironment environment(gameState());
-	std::shared_ptr<CBattleInfoCallback> callback(gameState(), battle());
-	HypotheticBattle projected(&environment, callback);
-	for(const auto & [live, control] : comparedStacks)
-	{
-		const auto projectedLive = projected.getForUpdate(live->unitId());
-		const auto projectedControl = projected.getForUpdate(control->unitId());
-		ASSERT_NE(projectedLive, nullptr);
-		ASSERT_NE(projectedControl, nullptr);
-		EXPECT_EQ(static_cast<int32_t>(projectedLive->getMovementRange())
-			- static_cast<int32_t>(projectedControl->getMovementRange()), 4);
-		EXPECT_EQ(projectedLive->getInitiative() - projectedControl->getInitiative(), 4);
-	}
 
 	int32_t remainingBonus = 4;
 	for(auto it = equipped.rbegin(); it != equipped.rend(); ++it)

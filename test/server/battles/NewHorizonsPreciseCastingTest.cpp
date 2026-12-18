@@ -11,7 +11,6 @@
 #include "HeroCommandFixture.h"
 #include "../../hero/NewHorizonsHeroRulesFixture.h"
 
-#include "../../../AI/BattleAI/StackWithBonuses.h"
 #include "../../../lib/GameConstants.h"
 #include "../../../lib/GameSettings.h"
 #include "../../../lib/battle/BattleHexArray.h"
@@ -48,7 +47,6 @@
 #include <string_view>
 #include <utility>
 #include <vector>
-#include "../../../AI/BattleAI/HypotheticBattle.h"
 
 namespace
 {
@@ -199,31 +197,6 @@ protected:
 		return result;
 	}
 
-	std::map<uint32_t, int64_t> detachedDamageAt(const BattleHex & aimHex)
-	{
-		const auto * liveBattle = battle();
-		auto callback = std::make_shared<CPlayerBattleCallback>(liveBattle, attackerSideHero->getOwner());
-		PreciseCastingPredictionEnvironment environment(gameState());
-		HypotheticBattle predicted(&environment, callback);
-		spells::BattleCast cast(&predicted, attackerSideHero, spells::Mode::HERO, spell);
-		const auto mechanics = spell->battleMechanics(&cast);
-		spells::detail::ProblemImpl problem;
-		const spells::Target aim{spells::Destination(aimHex)};
-		EXPECT_TRUE(mechanics->canBeCast(problem));
-		EXPECT_TRUE(mechanics->canBeCastAt(aim, problem));
-		mechanics->castEval(predicted.getServerCallback(), aim);
-
-		std::map<uint32_t, int64_t> damage;
-		for(const auto * original : liveBattle->battleGetAllStacks())
-		{
-			const auto * projected = predicted.battleGetUnitByID(original->unitId());
-			if(projected)
-				damage.emplace(original->unitId(),
-					original->getAvailableHealth() - projected->getAvailableHealth());
-		}
-		return damage;
-	}
-
 	bool castAtHex(const BattleHex & aimHex)
 	{
 		BattleAction action;
@@ -271,15 +244,6 @@ TEST_F(NewHorizonsPreciseCastingTest, AcceptedFireballExcludesOnlyItsFriendlyCen
 	const auto enemyBefore = adjacentEnemy->getAvailableHealth();
 	const auto distantBefore = distant->getAvailableHealth();
 	const auto manaBefore = attackerSideHero->getManaAvailable();
-	const auto detached = detachedDamageAt(centerHex);
-	ASSERT_TRUE(detached.contains(center->unitId()));
-	ASSERT_TRUE(detached.contains(adjacentAlly->unitId()));
-	ASSERT_TRUE(detached.contains(adjacentEnemy->unitId()));
-	ASSERT_TRUE(detached.contains(distant->unitId()));
-	EXPECT_EQ(detached.at(center->unitId()), 0);
-	EXPECT_EQ(detached.at(adjacentAlly->unitId()), 25);
-	EXPECT_EQ(detached.at(adjacentEnemy->unitId()), 25);
-	EXPECT_EQ(detached.at(distant->unitId()), 0);
 	EXPECT_EQ(center->getAvailableHealth(), centerBefore);
 	EXPECT_EQ(adjacentAlly->getAvailableHealth(), allyBefore);
 	EXPECT_EQ(adjacentEnemy->getAvailableHealth(), enemyBefore);
@@ -294,70 +258,6 @@ TEST_F(NewHorizonsPreciseCastingTest, AcceptedFireballExcludesOnlyItsFriendlyCen
 	EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBefore - attackerSideHero->getSpellCost(spell));
 }
 
-TEST_F(NewHorizonsPreciseCastingTest, DetachedMultiTargetDamageThawsCurrentUnitsAndMatchesPaidLiveCast)
-{
-	prepare("core:fireball");
-	const BattleHex centerHex(8, 5);
-	auto * center = addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), centerHex, 1000);
-	ASSERT_NE(center, nullptr);
-	const auto adjacent = adjacentHexesOutsideCenter(center, centerHex);
-	ASSERT_EQ(adjacent.size(), 2u);
-	auto * ally = addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), adjacent[0], 1000);
-	auto * enemy = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), adjacent[1], 1000);
-	ASSERT_NE(ally, nullptr);
-	ASSERT_NE(enemy, nullptr);
-	beginScenarioCombat();
-	ASSERT_TRUE(newHorizonsFrozen::enabled(battle()->getMagicRules()));
-	const auto round = battle()->getRound();
-	SetStackEffect frozen;
-	frozen.battleID = BattleID(0);
-	for(const auto * recipient : {ally, enemy})
-		frozen.toAdd.emplace_back(recipient->unitId(), std::vector<Bonus>{
-			newHorizonsFrozen::marker(BonusSourceID(creatureByName("core:iceElemental")), round)});
-	gameHandler->sendAndApply(frozen);
-	const auto allyHP = ally->getAvailableHealth();
-	const auto enemyHP = enemy->getAvailableHealth();
-	const auto mana = attackerSideHero->getManaAvailable();
-	ASSERT_TRUE(newHorizonsFrozen::isFrozen(*ally));
-	ASSERT_TRUE(newHorizonsFrozen::isFrozen(*enemy));
-
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), attackerSideHero->getOwner());
-	PreciseCastingPredictionEnvironment environment(gameState());
-	HypotheticBattle predicted(&environment, callback);
-	spells::BattleCast cast(&predicted, attackerSideHero, spells::Mode::HERO, spell);
-	const auto mechanics = spell->battleMechanics(&cast);
-	spells::detail::ProblemImpl problem;
-	const spells::Target aim{spells::Destination(centerHex)};
-	ASSERT_TRUE(mechanics->canBeCast(problem));
-	ASSERT_TRUE(mechanics->canBeCastAt(aim, problem));
-	mechanics->castEval(predicted.getServerCallback(), aim);
-	for(const auto * original : {ally, enemy})
-	{
-		const auto * projected = predicted.battleGetUnitByID(original->unitId());
-		ASSERT_NE(projected, nullptr);
-		EXPECT_NE(projected, original);
-		EXPECT_EQ(original->getAvailableHealth() - projected->getAvailableHealth(), 25);
-		EXPECT_FALSE(newHorizonsFrozen::isFrozen(*projected));
-		const auto * projectedState = dynamic_cast<const battle::CUnitState *>(projected);
-		ASSERT_NE(projectedState, nullptr);
-		EXPECT_EQ(projectedState->frozenLastAppliedRound(), round);
-		EXPECT_TRUE(newHorizonsFrozen::isFrozen(*original));
-	}
-	EXPECT_EQ(ally->getAvailableHealth(), allyHP);
-	EXPECT_EQ(enemy->getAvailableHealth(), enemyHP);
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana);
-	EXPECT_EQ(predicted.battleGetUnitByID(center->unitId())->getAvailableHealth(), center->getAvailableHealth());
-
-	ASSERT_TRUE(castAtHex(centerHex));
-	for(const auto * original : {ally, enemy})
-	{
-		const auto * projected = predicted.battleGetUnitByID(original->unitId());
-		EXPECT_EQ(original->getAvailableHealth(), projected->getAvailableHealth());
-		EXPECT_FALSE(newHorizonsFrozen::isFrozen(*original));
-		EXPECT_EQ(original->frozenLastAppliedRound(), round);
-	}
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - attackerSideHero->getSpellCost(spell));
-}
 
 TEST_F(NewHorizonsPreciseCastingTest, ActivePreciseCastingHasNoEffectUntilTheAdvancedPerkIsSelected)
 {
@@ -374,11 +274,6 @@ TEST_F(NewHorizonsPreciseCastingTest, ActivePreciseCastingHasNoEffectUntilTheAdv
 	beginScenarioCombat();
 	const auto centerBefore = center->getAvailableHealth();
 	const auto enemyBefore = enemy->getAvailableHealth();
-	const auto detached = detachedDamageAt(centerHex);
-	ASSERT_TRUE(detached.contains(center->unitId()));
-	ASSERT_TRUE(detached.contains(enemy->unitId()));
-	EXPECT_EQ(detached.at(center->unitId()), 25);
-	EXPECT_EQ(detached.at(enemy->unitId()), 25);
 	ASSERT_TRUE(castAtHex(centerHex));
 	EXPECT_EQ(centerBefore - center->getAvailableHealth(), 25);
 	EXPECT_EQ(enemyBefore - enemy->getAvailableHealth(), 25);
@@ -408,13 +303,6 @@ TEST_F(NewHorizonsPreciseCastingTest, HypnotizedDoubleWideCenterUsesCurrentContr
 	const auto centerBefore = center->getAvailableHealth();
 	const auto allyBefore = adjacentAlly->getAvailableHealth();
 	const auto enemyBefore = adjacentEnemy->getAvailableHealth();
-	const auto detached = detachedDamageAt(aimHex);
-	ASSERT_TRUE(detached.contains(center->unitId()));
-	ASSERT_TRUE(detached.contains(adjacentAlly->unitId()));
-	ASSERT_TRUE(detached.contains(adjacentEnemy->unitId()));
-	EXPECT_EQ(detached.at(center->unitId()), 0);
-	EXPECT_EQ(detached.at(adjacentAlly->unitId()), 110);
-	EXPECT_EQ(detached.at(adjacentEnemy->unitId()), 110);
 	ASSERT_TRUE(castAtHex(aimHex));
 	EXPECT_EQ(centerBefore - center->getAvailableHealth(), 0);
 	EXPECT_EQ(allyBefore - adjacentAlly->getAvailableHealth(), 110);
@@ -448,12 +336,9 @@ TEST_F(NewHorizonsPreciseCastingTest, InfernoPreservesFriendlyCenterButAffectsOr
 	beginScenarioCombat();
 	const auto centerHP = center->getAvailableHealth();
 	const auto enemyHP = enemy->getAvailableHealth();
-	const auto forecast = detachedDamageAt(aim);
-	EXPECT_EQ(forecast.at(center->unitId()), 0);
-	EXPECT_GT(forecast.at(enemy->unitId()), 0);
 	ASSERT_TRUE(castAtHex(aim));
 	EXPECT_EQ(center->getAvailableHealth(), centerHP);
-	EXPECT_EQ(enemyHP - enemy->getAvailableHealth(), forecast.at(enemy->unitId()));
+	EXPECT_GT(enemyHP - enemy->getAvailableHealth(), 0);
 }
 
 TEST_F(NewHorizonsPreciseCastingTest, FrostRingExcludesEntireFriendlyDoubleWideCenterIncludingTail)
@@ -470,9 +355,6 @@ TEST_F(NewHorizonsPreciseCastingTest, FrostRingExcludesEntireFriendlyDoubleWideC
 	ASSERT_TRUE(mechanics->rangeInHexes(aim).contains(center->getHexes()[1]));
 	EXPECT_EQ(mechanics->getTargetedStackCount({spells::Destination(aim)}), 1u);
 	const auto before = center->getAvailableHealth();
-	const auto forecast = detachedDamageAt(aim);
-	EXPECT_EQ(forecast.at(center->unitId()), 0);
-	EXPECT_GT(forecast.at(enemy->unitId()), 0);
 	ASSERT_TRUE(castAtHex(aim));
 	EXPECT_EQ(center->getAvailableHealth(), before);
 }
@@ -485,10 +367,8 @@ TEST_F(NewHorizonsPreciseCastingTest, UnselectedFrostRingStillHasItsOrdinaryTail
 	addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), adjacent[0], 1000);
 	beginScenarioCombat();
 	const auto before = center->getAvailableHealth();
-	const auto forecast = detachedDamageAt(center->getPosition());
-	EXPECT_GT(forecast.at(center->unitId()), 0);
 	ASSERT_TRUE(castAtHex(center->getPosition()));
-	EXPECT_EQ(before - center->getAvailableHealth(), forecast.at(center->unitId()));
+	EXPECT_GT(before - center->getAvailableHealth(), 0);
 }
 
 TEST_F(NewHorizonsPreciseCastingTest, ProtectedMeteorCenterDoesNotEraseStructuralHexMetadata)
@@ -543,47 +423,6 @@ TEST_F(NewHorizonsPreciseCastingTest, ProtectedCenterIsExcludedBeforeResistanceD
 	EXPECT_TRUE(receiptSeen);
 }
 
-TEST_F(NewHorizonsPreciseCastingTest, PurifyPickerAIAndPaidValidationExcludeCenterStackAndRejectForgedChoiceWithoutCharge)
-{
-	prepare("new-horizons:purify");
-	auto * center = addStack(BattleSide::ATTACKER, creatureByName("core:archangel"), BattleHex(8, 5), 1000);
-	const auto aim = center->getHexes()[1];
-	const auto adjacent = adjacentHexesOutsideCenter(center, aim);
-	auto * ally = addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), adjacent[0], 1000);
-	addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(12, 0), 1000);
-	for(auto * unit : {center, ally})
-	{
-		auto slow = std::make_shared<Bonus>(BonusDuration::N_TURNS, BonusType::STACKS_SPEED,
-			BonusSource::SPELL_EFFECT, -2, BonusSourceID(SpellID(SpellID::SLOW)));
-		slow->turnsRemain = 3;
-		unit->addNewBonus(slow);
-	}
-	beginScenarioCombat();
-	const auto eligible = newHorizonsPurify::eligibleStacks(*battle(), BattleSide::ATTACKER, aim, 0, false);
-	ASSERT_EQ(eligible.size(), 1u);
-	EXPECT_EQ(eligible.front().unitId, ally->unitId());
-	PreciseCastingPredictionEnvironment environment(gameState());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), attackerSideHero->getOwner());
-	HypotheticBattle projected(&environment, callback);
-	const auto detached = newHorizonsPurify::eligibleStacks(projected, BattleSide::ATTACKER, aim, 0, false);
-	ASSERT_EQ(detached.size(), 1u);
-	EXPECT_EQ(detached.front().unitId, ally->unitId());
-	BattleAction action;
-	action.actionType = EActionType::HERO_SPELL;
-	action.side = BattleSide::ATTACKER;
-	action.spell = spell->getId();
-	action.aimToHex(aim);
-	action.spellPurifyChoices = {{static_cast<int32_t>(center->unitId()), SpellID(SpellID::SLOW)}};
-	const auto mana = attackerSideHero->getManaAvailable();
-	EXPECT_FALSE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), action));
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana);
-	EXPECT_EQ(battle()->battleCastSpells(BattleSide::ATTACKER), 0);
-	action.spellPurifyChoices = {{static_cast<int32_t>(ally->unitId()), SpellID(SpellID::SLOW)}};
-	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), action));
-	EXPECT_EQ(mana - attackerSideHero->getManaAvailable(), 15);
-	EXPECT_TRUE(newHorizonsPurify::spellEffectGroupBonuses(ally, SpellID(SpellID::SLOW)).empty());
-	EXPECT_EQ(newHorizonsPurify::spellEffectGroupBonuses(center, SpellID(SpellID::SLOW)).size(), 1u);
-}
 
 TEST_F(NewHorizonsPreciseCastingTest, PurifierAutomaticPhysicalRemovalAlsoRespectsProtectedCenter)
 {

@@ -6,14 +6,6 @@
 #include "StdInc.h"
 #include "../../PerkTestSetup.h"
 #include "HeroCommandFixture.h"
-#if ENABLE_BATTLE_AI
-#include "../../../AI/BattleAI/HypotheticBattle.h"
-#include "../../../lib/battle/CPlayerBattleCallback.h"
-#include "../../../lib/battle/CUnitState.h"
-#include "../../../lib/callback/GameRandomizer.h"
-#include "../../../lib/CRandomGenerator.h"
-#include <map>
-#endif
 
 #include "../../../lib/GameConstants.h"
 #include "../../../lib/GameLibrary.h"
@@ -43,17 +35,6 @@
 
 namespace
 {
-#if ENABLE_BATTLE_AI
-class PointBlankEnvironment final : public Environment
-{
-	std::shared_ptr<CGameState> state;
-public:
-	explicit PointBlankEnvironment(std::shared_ptr<CGameState> value) : state(std::move(value)) {}
-	const Services * services() const override { return LIBRARY; }
-	const BattleCb * battle(const BattleID & id) const override { return state->getBattle(id); }
-	const GameCb * game() const override { return state.get(); }
-};
-#endif
 constexpr std::string_view NH_ARCHERY_ID = "new-horizons:archery";
 constexpr std::string_view UNRELATED_RANGED_DAMAGE_ID = "test:unrelated-ranged-damage";
 constexpr int UNRELATED_RANGED_DAMAGE_PERCENT = 50;
@@ -247,43 +228,6 @@ protected:
 		EXPECT_EQ(newBattle.getMagicRules(), captured);
 	}
 
-#if ENABLE_BATTLE_AI
-	void expectPointBlankForecastPure(const CStack * shooter, const CStack * target, int64_t expected)
-	{
-		PointBlankEnvironment environment(gameState());
-		auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-		auto projected = std::make_shared<HypotheticBattle>(&environment, callback);
-		const auto units = [](const auto & view)
-		{
-			std::map<uint32_t, JsonNode> result;
-			for(const auto * unit : view.battleAliveUnits())
-				result.emplace(unit->unitId(), unit->acquireState()->save());
-			return result;
-		};
-		const auto bytes = [](const auto & value)
-		{
-			CMemorySerializer wire;
-			wire.oser & value;
-			return wire.extractBuffer();
-		};
-		for(const auto & unit : battle()->stacks)
-			(void)unit->counterAttacks.available();
-		const auto projectedBefore = units(*projected);
-		const auto worldBefore = gameState()->saveToMemory();
-		const auto serverBefore = bytes(*gameHandler->randomizer);
-		const auto fixtureBefore = bytes(dynamic_cast<CRandomGenerator &>(*getRNG()));
-		const auto defaultBefore = bytes(CRandomGenerator::getDefault());
-		const BattleAttackInfo shot(projected->battleGetUnitByID(shooter->unitId()),
-			projected->battleGetUnitByID(target->unitId()), 0, true);
-		EXPECT_EQ(projected->calculateDmgRange(shot).damage.max, expected);
-		EXPECT_EQ(projected->calculateDmgRange(shot).damage.max, expected);
-		EXPECT_EQ(units(*projected), projectedBefore);
-		EXPECT_EQ(gameState()->saveToMemory(), worldBefore);
-		EXPECT_EQ(bytes(*gameHandler->randomizer), serverBefore);
-		EXPECT_EQ(bytes(dynamic_cast<CRandomGenerator &>(*getRNG())), fixtureBefore);
-		EXPECT_EQ(bytes(CRandomGenerator::getDefault()), defaultBefore);
-	}
-#endif
 
 	void expectPointBlankFocusFire(bool corrected)
 	{
@@ -348,9 +292,6 @@ protected:
 			EXPECT_EQ(marked.min, 86);
 			EXPECT_EQ(marked.max, 86);
 		}
-#if ENABLE_BATTLE_AI
-		ASSERT_NO_FATAL_FAILURE(expectPointBlankForecastPure(shooter, target, marked.max));
-#endif
 
 		ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0),
 			BattleAction::makeShotAttack(shooter, target)));

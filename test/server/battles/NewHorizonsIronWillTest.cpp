@@ -9,7 +9,6 @@
 #include "../../OriginalDataRequirement.h"
 #include "../../PerkTestSetup.h"
 #include "HistoricalOrderFixture.h"
-#include "../../../AI/BattleAI/StackWithBonuses.h"
 #include "../../../lib/GameLibrary.h"
 #include "../../../lib/GameConstants.h"
 #include "../../../lib/GameSettings.h"
@@ -25,7 +24,6 @@
 #include "../../../lib/modding/CModHandler.h"
 #include "../../../lib/serializer/CMemorySerializer.h"
 #include <vcmi/Environment.h>
-#include "../../../AI/BattleAI/HypotheticBattle.h"
 
 namespace
 {
@@ -277,32 +275,6 @@ TEST_F(NewHorizonsIronWillTest, ActualFrozenForfeitureCompletesCarryAndThaws)
 	EXPECT_FALSE(current(HeroCommand::RIPOSTE).scheduledFor(friendly->unitId(), battle()->battleGetRound()));
 }
 
-TEST_F(NewHorizonsIronWillTest, DetachedTurnAndGenuineCompletionIsolateParentSiblingAndLive)
-{
-	prepare();
-	ASSERT_TRUE(issue(HeroCommand::RIPOSTE));
-	IronWillEnvironment environment(gameState());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	auto parent = std::make_shared<HypotheticBattle>(&environment, callback);
-	parent->nextRound();
-	auto child = std::make_shared<HypotheticBattle>(&environment, parent);
-	auto sibling = std::make_shared<HypotheticBattle>(&environment, parent);
-	Bonus stopped(BonusDuration::ONE_BATTLE, BonusType::LUCK, BonusSource::OTHER, 1, BonusSourceID());
-	child->addUnitBonus(friendly->unitId(), {stopped});
-	child->nextTurn(friendly->unitId(), BattleUnitTurnReason::TURN_QUEUE);
-	EXPECT_TRUE(child->getHeroOrderState(BattleSide::ATTACKER, HeroCommand::RIPOSTE)
-		->scheduledFor(friendly->unitId(), child->getRound()));
-	child->removeUnitBonus(friendly->unitId(), {stopped});
-	EXPECT_FALSE(child->battleGetUnitByID(friendly->unitId())->hasBonusOfType(BonusType::LUCK));
-	child->completeNormalActivation(friendly->unitId());
-	EXPECT_FALSE(child->getHeroOrderState(BattleSide::ATTACKER, HeroCommand::RIPOSTE)
-		->scheduledFor(friendly->unitId(), child->getRound()));
-	EXPECT_TRUE(parent->getHeroOrderState(BattleSide::ATTACKER, HeroCommand::RIPOSTE)
-		->scheduledFor(friendly->unitId(), parent->getRound()));
-	EXPECT_TRUE(sibling->getHeroOrderState(BattleSide::ATTACKER, HeroCommand::RIPOSTE)
-		->scheduledFor(friendly->unitId(), sibling->getRound()));
-	EXPECT_TRUE(current(HeroCommand::RIPOSTE).divineDisciplineCompletedUnitIds.empty());
-}
 
 TEST_F(NewHorizonsIronWillTest, BothPerksCaptureOneSharedNonstackingRecipientLedger)
 {

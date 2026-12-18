@@ -6,7 +6,6 @@
 
 #include "HeroCommandFixture.h"
 
-#include "../../../AI/BattleAI/StackWithBonuses.h"
 #include "../../../lib/GameConstants.h"
 #include "../../../lib/IGameSettings.h"
 #include "../../../lib/battle/BattleAction.h"
@@ -23,7 +22,6 @@
 
 #include <algorithm>
 #include <memory>
-#include "../../../AI/BattleAI/HypotheticBattle.h"
 
 namespace
 {
@@ -118,90 +116,6 @@ protected:
 };
 }
 
-TEST_F(NewHorizonsBattlecraftDefendLifetimeTest, AcceptedDefendSurvivesRolloverUntilItsNextRealQueueActivation)
-{
-	startGame();
-	setBattlecraftRank(attackerSideHero, MasteryLevel::EXPERT);
-	startBattle();
-	removeStartingUnits();
-	auto * defender = addStack(BattleSide::ATTACKER, creatureByName("core:angel"), BattleHex(4, 5), 10);
-	auto * damageProbe = addStack(BattleSide::ATTACKER, creatureByName("core:archangel"), BattleHex(1, 5), 10);
-	auto * striker = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(5, 5), 10);
-	auto * slowReserve = addStack(BattleSide::DEFENDER, creatureByName("core:zombie"), BattleHex(14, 5), 10);
-	ASSERT_NE(defender, nullptr);
-	ASSERT_NE(damageProbe, nullptr);
-	ASSERT_NE(striker, nullptr);
-	ASSERT_NE(slowReserve, nullptr);
-	forceMaximumDamage(damageProbe);
-	beginCombat();
-
-	const BattleAttackInfo probeAttack(damageProbe, defender, 0, false);
-	const auto unguardedDamage = battle()->calculateDmgRange(probeAttack).damage.max;
-	ASSERT_GT(unguardedDamage, 0);
-	advanceUntilActive(defender);
-	ASSERT_TRUE(act(defender, BattleAction::makeDefend(defender)));
-	ASSERT_TRUE(defender->defending);
-	ASSERT_TRUE(defender->hasBonusOfType(BonusType::UNIT_DEFENDING));
-	ASSERT_GT(defender->defensiveStanceMeleeBonus, 0);
-	const auto capturedMeleeStance = defender->defensiveStanceMeleeBonus;
-	const auto defendedDamage = battle()->calculateDmgRange(probeAttack).damage.max;
-	EXPECT_LT(defendedDamage, unguardedDamage);
-
-	const auto retaliationTotal = defender->counterAttacks.total();
-	ASSERT_GT(retaliationTotal, 0);
-	advanceUntilActive(striker);
-	ASSERT_TRUE(attack(striker, defender->getPosition()));
-	ASSERT_EQ(battle()->getRound(), 1)
-		<< "The untouched slower reserve must leave the spent-counter observation inside round one";
-	ASSERT_EQ(defender->counterAttacks.available(), retaliationTotal - 1)
-		<< "The physical attack should spend the defender's normal retaliation allowance";
-
-	endRound();
-	ASSERT_EQ(battle()->getRound(), 2);
-	ASSERT_NE(battle()->battleActiveUnit(), defender)
-		<< "A faster stack should open the next round before the defended stack's normal turn";
-	EXPECT_FALSE(defender->defending) << "The action flag resets at round rollover so the stack can move";
-	EXPECT_TRUE(defender->defended()) << "The captured defensive stance persists until the next activation";
-	EXPECT_TRUE(defender->hasBonusOfType(BonusType::UNIT_DEFENDING));
-	EXPECT_TRUE(defender->willMove(0));
-	EXPECT_EQ(defender->defensiveStanceMeleeBonus, capturedMeleeStance);
-	EXPECT_EQ(battle()->calculateDmgRange(probeAttack).damage.max, defendedDamage);
-	EXPECT_EQ(defender->counterAttacks.total(), retaliationTotal);
-	EXPECT_EQ(defender->counterAttacks.available(), retaliationTotal)
-		<< "Retaliation counters still reset normally at the round boundary";
-
-	BattlecraftDefendLifetimeEnvironment environment(gameState());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	auto parent = std::make_shared<HypotheticBattle>(&environment, callback);
-	auto branch = std::make_shared<HypotheticBattle>(&environment, parent);
-	auto sibling = std::make_shared<HypotheticBattle>(&environment, parent);
-	auto branchDefender = branch->getForUpdate(defender->unitId());
-	auto parentDefender = parent->getForUpdate(defender->unitId());
-	auto siblingDefender = sibling->getForUpdate(defender->unitId());
-	ASSERT_NE(branchDefender, nullptr);
-	ASSERT_NE(parentDefender, nullptr);
-	ASSERT_NE(siblingDefender, nullptr);
-	ASSERT_TRUE(branchDefender->defended());
-	EXPECT_EQ(branchDefender->defensiveStanceMeleeBonus, capturedMeleeStance);
-	EXPECT_TRUE(parentDefender->defended());
-	EXPECT_TRUE(siblingDefender->defended());
-
-	branch->nextTurn(defender->unitId(), BattleUnitTurnReason::TURN_QUEUE);
-	EXPECT_FALSE(branch->getForUpdate(defender->unitId())->defended());
-	EXPECT_FALSE(branch->getForUpdate(defender->unitId())->hasBonusOfType(BonusType::UNIT_DEFENDING));
-	EXPECT_EQ(branch->getForUpdate(defender->unitId())->defensiveStanceMeleeBonus, 0);
-	EXPECT_TRUE(parent->getForUpdate(defender->unitId())->defended());
-	EXPECT_TRUE(sibling->getForUpdate(defender->unitId())->defended());
-	EXPECT_TRUE(defender->defended()) << "A detached activation cannot mutate the live battle";
-
-	const auto queuedBefore = queueActivations(defender);
-	advanceUntilActive(defender);
-	EXPECT_EQ(queueActivations(defender), queuedBefore + 1);
-	EXPECT_FALSE(defender->defended());
-	EXPECT_FALSE(defender->hasBonusOfType(BonusType::UNIT_DEFENDING));
-	EXPECT_EQ(defender->defensiveStanceMeleeBonus, 0);
-	EXPECT_EQ(battle()->calculateDmgRange(probeAttack).damage.max, unguardedDamage);
-}
 
 TEST_F(NewHorizonsBattlecraftDefendLifetimeTest, PriorRoundDefendDoesNotQualifySecondWindButCurrentRoundDefendDoes)
 {

@@ -23,8 +23,6 @@
 #include "../../../lib/serializer/CMemorySerializer.h"
 #include "../../../lib/serializer/JsonSerializer.h"
 #include "../../../lib/serializer/JsonDeserializer.h"
-#include "../../../AI/BattleAI/StackWithBonuses.h"
-#include "../../../AI/BattleAI/HypotheticBattle.h"
 
 namespace
 {
@@ -226,22 +224,6 @@ TEST_F(NewHorizonsMercenaryCombatTest, ForeignOriginDoesNotQualifyForEitherPerk)
 	ASSERT_NO_FATAL_FAILURE(acceptedBattle());
 	EXPECT_FALSE(original(SlotID(2))->hasBonus(CSelector(newHorizonsTraining::isMercenaryBonus)));
 	EXPECT_EQ(strategic->getTrainingReceipt().mercenaryOrigins.front().combatsRemaining, 3);
-}
-TEST_F(NewHorizonsMercenaryCombatTest, DetachedCaptainSnapshotAndNestedBranchesPreserveLive)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare());
-	cohort();
-	ASSERT_NO_FATAL_FAILURE(acceptedBattle());
-	auto * live = original();
-	CohortEnvironment environment(gameState());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	auto parent = std::make_shared<HypotheticBattle>(&environment, callback);
-	auto child = std::make_shared<HypotheticBattle>(&environment, parent);
-	auto sibling = std::make_shared<HypotheticBattle>(&environment, parent);
-	EXPECT_EQ(child->getForUpdate(live->unitId())->moraleVal(), live->moraleVal());
-	EXPECT_TRUE(child->getForUpdate(live->unitId())->hasBonus(CSelector(newHorizonsTraining::isMercenaryBonus)));
-	EXPECT_EQ(parent->getForUpdate(live->unitId())->moraleVal(), sibling->getForUpdate(live->unitId())->moraleVal());
-	EXPECT_TRUE(live->hasBonus(CSelector(newHorizonsTraining::isMercenaryBonus)));
 }
 TEST_F(NewHorizonsMercenaryCombatTest, CurrentStrategicJsonAndReceiptBinaryRoundTrip)
 {

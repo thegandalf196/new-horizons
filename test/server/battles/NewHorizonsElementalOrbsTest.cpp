@@ -9,7 +9,6 @@
  */
 #include "StdInc.h"
 #include "HeroCommandFixture.h"
-#include "../../../AI/BattleAI/StackWithBonuses.h"
 #include "../../../lib/GameConstants.h"
 #include "../../../lib/GameLibrary.h"
 #include "../../../lib/battle/CObstacleInstance.h"
@@ -31,7 +30,6 @@
 #include "../../../server/CGameHandler.h"
 #include "../../../server/battles/BattleProcessor.h"
 #include <vcmi/Environment.h>
-#include "../../../AI/BattleAI/HypotheticBattle.h"
 
 namespace
 {
@@ -174,52 +172,6 @@ protected:
 };
 }
 
-TEST_P(NewHorizonsElementalOrbDamageTest, MatchingOrbBoostsForecastAndAcceptedCastThenRemovalRestoresBaseline)
-{
-	const auto testCase = GetParam();
-	prepare(testCase);
-	ASSERT_EQ(spell->getDamageElement(), testCase.element);
-
-	target->addNewBonus(spellDamageReduction(20));
-	spells::BattleCast actualCast(battle(), attackerSideHero, spells::Mode::HERO, spell);
-	auto mechanics = spell->battleMechanics(&actualCast);
-	spells::detail::ProblemImpl problem;
-	const auto destination = destinationFor(testCase);
-	ASSERT_TRUE(mechanics->canBeCast(problem));
-	ASSERT_TRUE(mechanics->canBeCastAt(destination, problem));
-	const auto rawDamage = mechanics->getEffectValue();
-	ASSERT_GT(rawDamage, 0);
-	const int64_t afterReduction = rawDamage * 80 / 100;
-	const int64_t expectedBoostedDamage = multipliedBy125Percent(afterReduction);
-	EXPECT_EQ(mechanics->adjustEffectValue(target), expectedBoostedDamage)
-		<< "Elemental damage is a final multiplier after ordinary magical reduction";
-
-	const auto healthBefore = target->getAvailableHealth();
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	ElementalDamageEnvironment environment(gameState());
-	HypotheticBattle projected(&environment, callback);
-	spells::BattleCast forecast(&projected, attackerSideHero, spells::Mode::HERO, spell);
-	forecast.castEval(projected.getServerCallback(), destination);
-	const auto * forecastTarget = projected.battleGetUnitByID(target->unitId());
-	ASSERT_NE(forecastTarget, nullptr);
-	EXPECT_EQ(healthBefore - forecastTarget->getAvailableHealth(), expectedBoostedDamage);
-	EXPECT_EQ(target->getAvailableHealth(), healthBefore) << "A preview must not mutate the live unit";
-
-	submitCast(testCase);
-	EXPECT_EQ(healthBefore - target->getAvailableHealth(), expectedBoostedDamage);
-
-	gameHandler->removeArtifact(ArtifactLocation(attackerSideHero->id, ArtifactPosition::MISC1));
-	EXPECT_EQ(attackerSideHero->getElementalSpellDamageBonus(testCase.element), 0);
-	advanceRound();
-	spells::BattleCast unboostedCast(battle(), attackerSideHero, spells::Mode::HERO, spell);
-	mechanics = spell->battleMechanics(&unboostedCast);
-	const auto unboostedRawDamage = mechanics->getEffectValue();
-	ASSERT_GT(unboostedRawDamage, 0);
-	const int64_t expectedUnboostedDamage = unboostedRawDamage * 80 / 100;
-	const auto unboostedHealthBefore = target->getAvailableHealth();
-	submitCast(testCase);
-	EXPECT_EQ(unboostedHealthBefore - target->getAvailableHealth(), expectedUnboostedDamage);
-}
 
 INSTANTIATE_TEST_SUITE_P(AllFourElements, NewHorizonsElementalOrbDamageTest,
 	::testing::Values(

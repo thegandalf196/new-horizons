@@ -11,7 +11,6 @@
 #include "../../PerkTestSetup.h"
 #include "BattleTestFixture.h"
 
-#include "../../../AI/BattleAI/StackWithBonuses.h"
 #include "../../../lib/GameConstants.h"
 #include "../../../lib/GameSettings.h"
 #include "../../../lib/battle/BattleInfo.h"
@@ -33,7 +32,6 @@
 #include <string>
 #include <string_view>
 #include <vector>
-#include "../../../AI/BattleAI/HypotheticBattle.h"
 
 namespace
 {
@@ -482,42 +480,3 @@ TEST_F(NewHorizonsUnbreakableTest, StateAndPacketSerializationPreserveOldRallySa
 	EXPECT_EQ(restoredPacket.side, BattleSide::ATTACKER);
 }
 
-TEST_F(NewHorizonsUnbreakableTest, DetachedBranchesCopySpendAndResetOnlyTheirRoundAllowance)
-{
-	startUnbreakableBattle(BattleSide::ATTACKER, true);
-	ASSERT_TRUE(battle()->getMoraleSuppressionState(BattleSide::ATTACKER).roundAvailable());
-	ASSERT_TRUE(battle()->getMoraleSuppressionState(BattleSide::ATTACKER).available());
-	auto * original = addStack(BattleSide::ATTACKER, creatureByName("core:archangel"), BattleHex(leftHex), 10);
-	UnbreakableTestEnvironment environment(gameState());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	auto parent = std::make_shared<HypotheticBattle>(&environment, callback);
-	auto branch = std::make_shared<HypotheticBattle>(&environment, parent);
-	auto sibling = std::make_shared<HypotheticBattle>(&environment, parent);
-	const auto projected = branch->getForUpdate(original->unitId());
-	ASSERT_NE(projected, nullptr);
-
-	EXPECT_FLOAT_EQ(branch->projectMoraleActivationDelta(original, projected.get(), -0.35f, -0.70f, 2.0f), -0.35f)
-		<< "The detached branch models Unbreakable's first event";
-	EXPECT_TRUE(branch->getMoraleSuppressionState(BattleSide::ATTACKER).roundUsed);
-	EXPECT_FALSE(branch->getMoraleSuppressionState(BattleSide::ATTACKER).used)
-		<< "The first detached event does not also spend Rally";
-	EXPECT_FLOAT_EQ(branch->projectMoraleActivationDelta(original, projected.get(), -0.35f, -0.70f, 2.0f), -0.35f)
-		<< "The next event in the same round falls through to Rally";
-	EXPECT_TRUE(branch->getMoraleSuppressionState(BattleSide::ATTACKER).used);
-	EXPECT_FLOAT_EQ(branch->projectMoraleActivationDelta(original, projected.get(), -0.35f, -0.70f, 2.0f), -0.70f)
-		<< "A third event in the same round has no suppression left";
-
-	branch->nextRound();
-	EXPECT_FALSE(branch->getMoraleSuppressionState(BattleSide::ATTACKER).roundUsed);
-	EXPECT_TRUE(branch->getMoraleSuppressionState(BattleSide::ATTACKER).used)
-		<< "Round reset renews Unbreakable without restoring Rally";
-	EXPECT_FLOAT_EQ(branch->projectMoraleActivationDelta(original, projected.get(), -0.35f, -0.70f, 2.0f), -0.35f)
-		<< "The renewed detached-round allowance protects its first event";
-
-	EXPECT_TRUE(parent->getMoraleSuppressionState(BattleSide::ATTACKER).roundAvailable());
-	EXPECT_TRUE(parent->getMoraleSuppressionState(BattleSide::ATTACKER).available());
-	EXPECT_TRUE(sibling->getMoraleSuppressionState(BattleSide::ATTACKER).roundAvailable());
-	EXPECT_TRUE(sibling->getMoraleSuppressionState(BattleSide::ATTACKER).available());
-	EXPECT_TRUE(battle()->getMoraleSuppressionState(BattleSide::ATTACKER).roundAvailable());
-	EXPECT_TRUE(battle()->getMoraleSuppressionState(BattleSide::ATTACKER).available());
-}
