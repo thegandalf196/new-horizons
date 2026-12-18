@@ -7,7 +7,12 @@ and revisions as the game develops.
 For individual perk effects, spell formulas, creature statistics and Order rules,
 read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 
-## 0.94.0-beta.25 — Unreleased
+## 0.94.0-beta.25
+
+Released 2026-12-18.
+
+**Beta 23 and Beta 24 saves load.** Beta 25 writes and reads save format 1209,
+like Beta 23 and Beta 24. Saves from Beta 22 and earlier still cannot be loaded.
 
 - **Burn Away needs a hit.** Xarfax's Fireball no longer strips buffs from an
   enemy immune to its Fire damage, such as Efreets.
@@ -91,10 +96,10 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
   meets the next blow Defending, as in the fight. Against Fire Shield and
   other damage sent back, the range also covers a first blow that falls one
   point short of a kill.
-- **Forecasts carry the Tent's tonic, Arcane Reprisal and Redemption shields
-  into the next blow;** an attack under Divine Fury, one whose first blow
-  spends a Charge the later blows would feel, or one that meets a stack rising
-  again shows the plain estimate instead.
+- **Forecasts carry the Tent's tonic, Arcane Reprisal, Charge and Redemption
+  shields into the next blow;** an attack under Divine Fury or one that meets a
+  stack rising again shows the plain estimate instead, and attacks whose path or
+  spell before the first blow cannot be forecast say so in place of a number.
 - **Forecasts against damage sent back** also cover a first blow whose Fire
   Shield, Bulwark or Arcane Reprisal kills one more of your stack, including
   on a protector; when a later blow or a strike before the first would change
