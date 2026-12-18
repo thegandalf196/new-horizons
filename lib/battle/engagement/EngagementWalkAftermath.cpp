@@ -329,6 +329,8 @@ void engagementReprisals(const CBattleInfoCallback & battle, EngagementParty & p
 		const auto countBefore = state.getCount();
 		const auto healthBefore = state.getAvailableHealth();
 		state.damage(amount, false, DamageProvenance::SPELL);
+		if(!state.alive() && walkRises(state))
+			outcome.rose = true;
 		walkRecord(party.engagement, outcome, receipt.target, !attackersBlow, healthBefore - state.getAvailableHealth(),
 			countBefore - state.getCount());
 	}
@@ -353,6 +355,8 @@ void engagementReflect(const CBattleInfoCallback & battle, const Engagement & en
 	const auto healthBefore = actor.getAvailableHealth();
 	const bool spines = strikeAftermath::toxicSpinesReady(battle, victim, blow.ranged);
 	actor.damage(reflected, false, DamageProvenance::PHYSICAL_CREATURE);
+	if(!actor.alive() && walkRises(actor))
+		outcome.rose = true;
 	if(spines && reflected > 0)
 		strikeAftermath::applyToxicSpines(battle, actor, victim, reflected);
 	walkRecord(engagement, outcome, actor.unitId(), !attackersBlow, healthBefore - actor.getAvailableHealth(),

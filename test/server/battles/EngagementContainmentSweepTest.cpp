@@ -659,42 +659,10 @@ TEST_F(EngagementContainmentSweepTest, TargetedReviewShapes)
 			};
 			checkCase(f);
 		}
-		// Ferocity + after-hit with Fire Shield: LOW=0 kills (no Ferocity), HIGH=2 kills (defender dead, no Ferocity), interior=1 kill (Ferocity triggers + 2nd lightning bolt!)
+		// Ferocity + after-hit with Fire Shield: LOW=0 kills (no Ferocity), interior=1 kill
+		// (Ferocity triggers + 2nd Freezing Touch roll), HIGH=2 kills (defender wiped, no Ferocity).
 		ContainmentCase fc;
-		fc.label = "S4 Ferocity + thunderbird + FireShield (interior Ferocity + 2nd roll)";
-		fc.attacker = "core:thunderbird";
-		fc.defender = "core:efreetSultan";
-		fc.attackers = 10; // ~88-120? Wait: 10 thunderbirds dmg 11-15 -> 110-150; 2 wounded Sultans at 150 HP total (90+60) -> LOW<60? Let's use 10 thunderbirds vs 2 wounded Sultans
-		fc.defenders = 2; // 180 max HP
-		fc.seeds = 300;
-		fc.prepare = [this](CStack * a, CStack * d, const std::vector<CStack *> &)
-		{
-			grant(a, BonusType::FEROCITY, 1);
-			woundStack(d, 45); // 135 HP left (top 45, bottom 90); 10 thunderbirds deal ~110-150? Wait: use 6 thunderbirds (~66-90) vs 2 Sultans wounded by 100 (80 HP left, 1 alive? No, wound by 30 -> 150 HP left: top 60, bottom 90)
-		};
-		// Actually 10 unicorns (dmg 18-22 -> 180-220) or 6 thunderbirds (dmg 66-90) vs 2 swordsmen? Let's use 6 thunderbirds vs 2 Sultans (wounded by 30 -> 150 HP? 66-90 kills 1 at 60..89, wipes at 150? No, 8 thunderbirds: 88-120 vs 2 wounded Sultans at 110 HP (20+90): LOW 88 kills 1, HIGH 120 wipes!).
-		// Better: 6 thunderbirds (dmg 11-15 -> 66-90; vs Swordsman def 11, att 13 -> +10% -> 72-99) vs 3 Swordsmen (90 max HP) with Fire Shield spell!
-		// LOW 72 -> 2 kills (1 alive, 18 HP) -> Ferocity triggers; wait we want LOW=0 kills, interior=1 kill, HIGH=2 kills (wipes)!
-		// 2 Thunderbirds (att 13 vs def 11 -> 1.1x; dmg 11-15 -> 24-33) vs 2 Pikemen (10 HP each? No, 2 Archers? 2 Swordsmen = 60 HP, wounded by 30 -> 30 HP? That's 1 alive).
-		// 1 Thunderbird (dmg 11-15) vs 2 Goblins (5 HP each = 10 HP)? No, 11 > 10.
-		// 1 Gorgon/Thunderbird vs 2 Halberdiers (10 HP each = 20 HP): 1 Thunderbird deals 11-15 * 1.35 = 14-20! Wait: 14 kills 1, 20 wipes 2. What about LOW < 10, interior 10..19, HIGH >= 20?
-		// 2 Swordsmen (dmg 5-7 -> 10-14) or 1 Thunderbird with Luck? No, 3 Pikemen? No, 1 Scorpicore (dmg 14-20, att 16 vs def 11 = 1.25 -> 17-25) vs 2 Pikemen (10 HP each, def 6 -> too high) vs 2 Centaur Captains (10 HP, def 3) vs 2 Golems (30 HP)!
-		// 2 Thunderbirds (dmg 22-30, att 13 vs def 12 -> 1.05x -> 23-31) vs 2 Marksmen? No, 2 Wood Elves (15 HP each = 30 HP): LOW 23 kills 1 (1 alive), HIGH 31 wipes 2! Wait: we need LOW=0 kills -> 2x15=30, need range spanning 15 and 30 -> 1.5x spread!
-		// 1 Unicorn (dmg 18-22) has small spread. 2 Pikemen have 3x spread (1-3)! 1 Thunderbird (11-15) + 10 Pikemen? No, 1 creature with 2x+ spread + after-hit cast:
-		// core:mummy (dmg 3-5, Curse), core:blackKnight (dmg 15-30!! 2x spread!! Curse!), core:ghostDragon (dmg 25-50!! 2x spread!! Aging!).
-		// YES! 1 Black Knight (dmg 15-30, att 16 vs def 11 -> 1.25x -> 18-37) vs 2 Swordsmen (30 HP each? No, 2 Iron Golems? 2 Halberdiers? 2 Pikemen? 2 Wolf Raiders? 2 Orc Chieftains = 20 HP each, def 4 -> 1.6x -> 24-48):
-		// 1 Black Knight (att 16 vs Swordsman def 11 -> 1.25x -> 18-37) vs 2 Marksmen? No, 2 Dwarves (20 HP each, def 7 -> 1.45x -> 21-43; wound top by 0 -> 40 HP total: LOW 21 kills 1, HIGH 43 wipes 2)!
-		// What about 1 Black Knight (att 16 vs Iron Golem def 10 -> 1.3x -> 19-39) vs 2 Wood Elves (15 HP each, def 5 -> 1.55x -> 23-46) vs 2 Dwarves (20 HP, def 7 -> 21-43):
-		// To get LOW < 1 unit HP AND HIGH >= 2 unit HP: need unit HP between LOW and HIGH/2, i.e. 19 < HP <= 19.5 -> 20 HP with 1 Black Knight vs 2 Battle Dwarves (20 HP, def 7): 15*1.45=21. Wait: against def 14 (e.g. Swordsman? No, Crusader def 12 -> 1.2x -> 18-36):
-		// 2 units of 20 HP with def 14 (e.g. 2 Zombies = 20 HP, grant +8 def -> 18-36): LOW=18 (0 kills!), interior=20..35 (1 kill, 1 alive -> Ferocity triggers + 2nd Curse roll!), HIGH=36? Need >=40 -> grant +0 def? Wait: 15-30 has ratio 2.0, so 15*f < H and 30*f >= 2*H is IMPOSSIBLE (since 2*15*f = 30*f < 2*H)!
-		// Unless top unit is wounded by 1 HP! If 2 units of 20 HP, top wounded by 2 HP (18 + 20 = 38 HP total): LOW=18 (kills top? No, wound top by 0, bottom has 20, need 19..38 -> 18 kills 0, 20..37 kills 1 -> Ferocity triggers, 38..39 wipes 2)!
-		// Let's check: 2 units of 20 HP, top wounded by 1 HP -> 19 + 20 = 39 HP total. With dmg 18..40 (ratio > 2.1, e.g. 1 Black Knight + Luck? Or 1 Ghost Dragon 25-50? Wait: ratio 2.0 -> 18..36 cannot span 19 AND 39! Need ratio > 2.0, e.g. 1 Wyvern Monarch (18-22) no, 1 Scorpicore no, 1 Zombie Lord (2-3), 1 Mummy (3-5) -> ratio 1.67, 1 Ice Elemental (3-7 -> ratio 2.33!!)).
-		// BINGO!! core:iceElemental has damage 3-7 (ratio 2.33) AND Freezing Touch after-hit roll!
-		// 4 Ice Elementals (dmg 12-28) vs 2 Archers (10 HP each = 20 HP) with Fire Shield spell!
-		// Wait: 4 Ice Elementals: att 8 vs Archer def 4 -> 1.2x -> dmg 14..33 (Wait: 14 > 10).
-		// 3 Ice Elementals (dmg 9-21) vs 2 Archers (10 HP each = 20 HP, def 4 -> 1.2x -> 10..25).
-		// 3 Ice Elementals (dmg 9-21) vs 2 Swordsmen (def 11 -> 0.925x -> 8..19) -> wound 2nd? No, vs 2 Pikemen (10 HP each, def 6 -> 1.1x -> 9..23!!):
-		// LOW = 9 (0 kills -> NO Ferocity!), interior 10..19 (1 kill, 1 alive -> Ferocity TRIGGERS -> 2nd Freezing Touch!), HIGH = 23 (2 kills, wiped -> NO Ferocity!)!
+		fc.label = "S4 Ferocity + iceElemental + FireShield (interior Ferocity + 2nd roll)";
 		fc.attacker = "core:iceElemental";
 		fc.defender = "core:pikeman";
 		fc.attackers = 3;
@@ -811,8 +779,80 @@ TEST_F(EngagementContainmentSweepTest, TargetedReviewShapes)
 		const_cast<newHorizonsHeroes::PerkState &>(defenderSideHero->getPerkState()).replaceSelected({});
 	}
 
+	// 12. Additional health-fraction cases (No Quarter lethal HIGH, Blood Scent, Executioner, Veteran Cohesion)
+	{
+		// No Quarter with defender dying at HIGH (12 Swordsmen vs 3 Swordsmen + FireShield spell:
+		// LOW leaves >= 25%, interior < 25%, HIGH kills all 3)
+		ASSERT_NO_FATAL_FAILURE(learn(attackerSideHero, newHorizonsOffense::SKILL,
+			{"new-horizons:offense.shockAssault", newHorizonsOffense::VENGEANCE, newHorizonsOffense::NO_QUARTER}));
+		ContainmentCase nqKill;
+		nqKill.label = "HealthFrac NoQuarter lethal HIGH (12 Swordsmen vs 3 Swordsmen + FireShield)";
+		nqKill.attacker = "core:swordsman";
+		nqKill.defender = "core:swordsman";
+		nqKill.attackers = 12;
+		nqKill.defenders = 3;
+		nqKill.seeds = 300;
+		nqKill.prepare = [](CStack *, CStack * d, const std::vector<CStack *> &)
+		{
+			d->addNewBonus(containmentFireShieldSpell(30));
+		};
+		checkCase(nqKill);
+		const int off = SecondarySkill::decode(newHorizonsOffense::SKILL);
+		attackerSideHero->setSecSkillLevel(SecondarySkill(off), 0, ChangeValueMode::ABSOLUTE);
+		const_cast<newHorizonsHeroes::PerkState &>(attackerSideHero->getPerkState()).replaceSelected({});
+
+		// Blood Scent (<50% HP on defender, 2-blow Crusader crossing 50% on blow 1)
+		ContainmentCase bs;
+		bs.label = "HealthFrac BloodScent 2-blow Crusader crossing 50%";
+		bs.attacker = "core:crusader";
+		bs.defender = "core:swordsman";
+		bs.attackers = 10;
+		bs.defenders = 10;
+		bs.seeds = 300;
+		bs.prepare = [this](CStack *, CStack * d, const std::vector<CStack *> &)
+		{
+			auto & side = battle()->getSide(BattleSide::ATTACKER);
+			side.bloodrageRank = 3;
+			side.bloodrageCapPercent = 60;
+			side.bloodrageLowHealthIncrement = 10;
+			woundStack(d, 90);
+		};
+		checkCase(bs);
+
+		// Executioner (<40% total HP on defender, 2-blow Crusader crossing 40% on blow 1)
+		ASSERT_NO_FATAL_FAILURE(train(attackerSideHero, "offense", {"executioner"}));
+		ContainmentCase ex;
+		ex.label = "HealthFrac Executioner 2-blow Crusader crossing 40%";
+		ex.attacker = "core:crusader";
+		ex.defender = "core:swordsman";
+		ex.attackers = 10;
+		ex.defenders = 10;
+		ex.seeds = 300;
+		ex.prepare = [this](CStack *, CStack * d, const std::vector<CStack *> &) { woundStack(d, 120); };
+		checkCase(ex);
+		attackerSideHero->setSecSkillLevel(SecondarySkill(off), 0, ChangeValueMode::ABSOLUTE);
+		const_cast<newHorizonsHeroes::PerkState &>(attackerSideHero->getPerkState()).replaceSelected({});
+
+		// Veteran Cohesion (Discipline perk, defender crossing 50% start HP)
+		ASSERT_NO_FATAL_FAILURE(train(defenderSideHero, "discipline", {"steadfast", "veteranCohesion"}));
+		ContainmentCase vc;
+		vc.label = "HealthFrac VeteranCohesion 2-blow Crusader crossing 50%";
+		vc.attacker = "core:crusader";
+		vc.defender = "core:swordsman";
+		vc.attackers = 10;
+		vc.defenders = 10;
+		vc.seeds = 300;
+		vc.prepare = [this](CStack *, CStack * d, const std::vector<CStack *> &) { woundStack(d, 90); };
+		checkCase(vc);
+		const int disc = SecondarySkill::decode("new-horizons:discipline");
+		defenderSideHero->setSecSkillLevel(SecondarySkill(disc), 0, ChangeValueMode::ABSOLUTE);
+		const_cast<newHorizonsHeroes::PerkState &>(defenderSideHero->getPerkState()).replaceSelected({});
+	}
+
 	const double elapsed = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
 	std::cerr << tally.summary(elapsed);
+	EXPECT_GE(tally.described, 30);
+	EXPECT_EQ(tally.failedCases, 0);
 }
 
 TEST_F(EngagementContainmentSweepTest, StormHeraldAndRebirthShapes)
@@ -880,6 +920,9 @@ TEST_F(EngagementContainmentSweepTest, StormHeraldAndRebirthShapes)
 
 	const double elapsed = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
 	std::cerr << tally.summary(elapsed);
+	EXPECT_EQ(tally.refused["Storm Herald in a coupled engagement"], 2);
+	EXPECT_EQ(tally.notShown[battle::engagement::RISES_AGAIN], 1);
+	EXPECT_EQ(tally.failedCases, 0);
 }
 
 TEST_F(EngagementContainmentSweepTest, CleaveRebirthShape)
@@ -911,6 +954,8 @@ TEST_F(EngagementContainmentSweepTest, CleaveRebirthShape)
 
 	const double elapsed = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
 	std::cerr << tally.summary(elapsed);
+	EXPECT_EQ(tally.notShown[battle::engagement::RISES_AGAIN], 1);
+	EXPECT_EQ(tally.failedCases, 0);
 }
 
 TEST_F(EngagementContainmentSweepTest, ProtectRedirectShapes)
@@ -946,6 +991,8 @@ TEST_F(EngagementContainmentSweepTest, ProtectRedirectShapes)
 
 	const double elapsed = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
 	std::cerr << tally.summary(elapsed);
+	EXPECT_EQ(tally.described, 2);
+	EXPECT_EQ(tally.failedCases, 0);
 }
 
 TEST_F(EngagementContainmentSweepTest, ShippedCreatureSweep)
@@ -1038,6 +1085,8 @@ TEST_F(EngagementContainmentSweepTest, ShippedCreatureSweep)
 
 	const double elapsed = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
 	std::cerr << tally.summary(elapsed);
+	EXPECT_GT(tally.described, 900);
+	EXPECT_EQ(tally.failedCases, 0);
 }
 
 TEST_F(EngagementContainmentSweepTest, TrainedHeroesCreatureSweep)
@@ -1088,4 +1137,6 @@ TEST_F(EngagementContainmentSweepTest, TrainedHeroesCreatureSweep)
 
 	const double elapsed = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
 	std::cerr << tally.summary(elapsed);
+	EXPECT_GT(tally.described, 300);
+	EXPECT_EQ(tally.failedCases, 0);
 }

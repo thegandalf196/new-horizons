@@ -417,6 +417,8 @@ void engagementRain(const CBattleInfoCallback & battle, EngagementParty & party,
 	const auto countBefore = victim.getCount();
 	const auto healthBefore = victim.getAvailableHealth();
 	victim.damage(amount, false, magical ? DamageProvenance::SPELL : DamageProvenance::PHYSICAL_CREATURE);
+	if(!victim.alive() && walkRises(victim))
+		outcome.rose = true;
 	walkRecord(engagement, outcome, victim.unitId(), true, healthBefore - victim.getAvailableHealth(),
 		countBefore - victim.getCount());
 }

@@ -3,6 +3,7 @@
 #include "EngagementThresholds.h"
 #include "../CBattleInfoCallback.h"
 #include "../IBattleState.h"
+#include "../NewHorizonsDiscipline.h"
 #include "../NewHorizonsOffense.h"
 #include "../../mapObjects/CGHeroInstance.h"
 
@@ -150,7 +151,7 @@ bool hasHealthRule(const CBattleInfoCallback & battle, const Engagement & engage
 		&& battle.getBattle()->getBloodragePainIncrement(dSide) > 0)
 		return true;
 	if(const auto * dHero = dSide == BattleSide::ATTACKER || dSide == BattleSide::DEFENDER ? battle.battleGetFightingHero(dSide) : nullptr;
-		dHero && dHero->hasActivePerk("new-horizons:command", "new-horizons:command.veteranCohesion"))
+		newHorizonsDiscipline::hasVeteranCohesion(dHero))
 		return true;
 	return false;
 }

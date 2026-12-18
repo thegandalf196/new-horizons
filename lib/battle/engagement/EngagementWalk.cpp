@@ -310,7 +310,11 @@ BlowOutcome engagementStrike(const CBattleInfoCallback & battle, EngagementParty
 	if(blow.cleavePercent == 0)
 		engagementAfterHit(battle, party, blow, info, actorUnit, victimUnit, consumed.frozen, attackersBlow, spent, outcome);
 	if(!spent.reactions.empty())
+	{
 		engagementReact(battle, party, std::exchange(spent.reactions, {}), spent.targets, blow.ranged, roll, chances, outcome);
+		if(!actorUnit.state().alive() && walkRises(actorUnit.state()))
+			outcome.rose = true;
+	}
 	walkWatchAfter(watch, actorUnit.state(), spent, outcome);
 	// Last Stand on the attacker, after an answer, ends its activation: no blow follows.
 	spent.ended = spent.ended || (stand && !attackersBlow);
@@ -471,44 +475,44 @@ public:
 	}
 };
 
-/// Count active health-fraction rules currently tripped on `unit` (monotone non-decreasing in first-blow damage).
+/// Count active health-fraction rules currently tripped on `firstVictim` (and on `attacker` when
+/// coupled), monotone non-decreasing in first-blow damage (including when the unit dies).
 int walkHealthFlips(const CBattleInfoCallback & battle, const Engagement & engagement,
-	const CUnitState & attacker, const CUnitState & defender)
+	const CUnitState & attacker, const CUnitState & firstVictim)
 {
 	int flips = 0;
 	const auto aSide = battle.playerToSide(battle.battleGetOwner(&attacker));
-	const auto dSide = battle.playerToSide(battle.battleGetOwner(&defender));
+	const auto dSide = battle.playerToSide(battle.battleGetOwner(&firstVictim));
 	const auto * aHero = aSide == BattleSide::ATTACKER || aSide == BattleSide::DEFENDER ? battle.battleGetFightingHero(aSide) : nullptr;
+	const auto * dHero = dSide == BattleSide::ATTACKER || dSide == BattleSide::DEFENDER ? battle.battleGetFightingHero(dSide) : nullptr;
 	const auto halfOf = [](int64_t maximum) { return maximum / 2 + maximum % 2; };
-	const int64_t dHp = defender.getAvailableHealth();
-	const int64_t dMax = getMaximumHealth(defender);
-	if(dMax > 0)
+	const auto countOn = [&](const CUnitState & target, BattleSide targetSide, const CGHeroInstance * oppHero, BattleSide oppSide)
 	{
-		if(aHero && aHero->hasActivePerk(newHorizonsOffense::SKILL, newHorizonsOffense::NO_QUARTER)
-			&& newHorizonsOffense::belowNoQuarterThreshold(dHp, dMax))
+		const int64_t hp = target.getAvailableHealth();
+		const int64_t maxHp = getMaximumHealth(target);
+		const bool dead = hp <= 0;
+		if(maxHp > 0)
+		{
+			if(oppHero && oppHero->hasActivePerk(newHorizonsOffense::SKILL, newHorizonsOffense::NO_QUARTER)
+				&& (dead || newHorizonsOffense::belowNoQuarterThreshold(hp, maxHp)))
+				++flips;
+			if((oppSide == BattleSide::ATTACKER || oppSide == BattleSide::DEFENDER)
+				&& battle.getBattle()->getBloodrageLowHealthIncrement(oppSide) > 0 && (dead || hp < halfOf(maxHp)))
+				++flips;
+			if((targetSide == BattleSide::ATTACKER || targetSide == BattleSide::DEFENDER)
+				&& battle.getBattle()->getBloodragePainIncrement(targetSide) > 0
+				&& (dead || target.personalBloodrageIncrement > 0))
+				++flips;
+		}
+		if(oppHero && oppHero->hasActivePerk(newHorizonsHeroes::BuiltinCombatPerk::Executioner)
+			&& (dead || hp * 100 < target.getTotalHealth() * 40))
 			++flips;
-		if((aSide == BattleSide::ATTACKER || aSide == BattleSide::DEFENDER)
-			&& battle.getBattle()->getBloodrageLowHealthIncrement(aSide) > 0 && dHp < halfOf(dMax))
+		if(dead || target.veteranCohesionEarned)
 			++flips;
-		if((dSide == BattleSide::ATTACKER || dSide == BattleSide::DEFENDER)
-			&& battle.getBattle()->getBloodragePainIncrement(dSide) > 0 && dHp < halfOf(dMax))
-			++flips;
-	}
-	if(aHero && aHero->hasActivePerk(newHorizonsHeroes::BuiltinCombatPerk::Executioner)
-		&& dHp * 100 < defender.getTotalHealth() * 40)
-		++flips;
-	if(defender.veteranCohesionEarned)
-		++flips;
+	};
+	countOn(firstVictim, dSide, aHero, aSide);
 	if(engagement.coupled)
-	{
-		const int64_t aHp = attacker.getAvailableHealth();
-		const int64_t aMax = getMaximumHealth(attacker);
-		if(aMax > 0 && (aSide == BattleSide::ATTACKER || aSide == BattleSide::DEFENDER)
-			&& battle.getBattle()->getBloodragePainIncrement(aSide) > 0 && aHp < halfOf(aMax))
-			++flips;
-		if(attacker.veteranCohesionEarned)
-			++flips;
-	}
+		countOn(attacker, aSide, dHero, dSide);
 	return flips;
 }
 }
@@ -603,7 +607,7 @@ Outcome walk(const CBattleInfoCallback & battle, const Engagement & engagement, 
 		outcome.rose = outcome.rose || spent.rose;
 		if(spent.firstOnly && spent.firstMet)
 		{
-			outcome.healthFlips = walkHealthFlips(view, engagement, party.attacker.state(), party.defender.state());
+			outcome.healthFlips = walkHealthFlips(view, engagement, party.attacker.state(), victimUnit->state());
 			return outcome;
 		}
 	}
