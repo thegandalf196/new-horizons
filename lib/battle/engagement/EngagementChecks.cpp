@@ -13,6 +13,7 @@
 #include "../HeroCommandRevision.h"
 #include "../PassiveDivineMandate.h"
 #include "../NewHorizonsAttackControllers.h"
+#include "../NewHorizonsPuppetMaster.h"
 #include "../UnshakableFaithWard.h"
 #include "../resistance/ResistanceAttack.h"
 #include "../NewHorizonsCombatSkills.h"
@@ -32,9 +33,16 @@ int blowCount(const CBattleInfoCallback & battle, const Unit & attacker, BattleS
 	return blows;
 }
 
+BattleSide blowSide(const CBattleInfoCallback & battle, const Unit & unit)
+{
+	if(unit.hasBonusOfType(BonusType::ATTACKS_NEAREST_CREATURE) && !newHorizonsPuppetMaster::hasValidControlMarker(battle, &unit))
+		return unit.unitSide();
+	return battle.playerToSide(battle.battleGetActionController(&unit));
+}
+
 int volleyShots(const CBattleInfoCallback & battle, const Unit & shooter)
 {
-	const int shots = blowCount(battle, shooter, battle.playerToSide(battle.battleGetActionController(&shooter)), true);
+	const int shots = blowCount(battle, shooter, blowSide(battle, shooter), true);
 	const auto state = shooter.acquireState();
 	return std::max(1, state->shots.isLimited() ? std::min(shots, state->shots.available()) : shots);
 }
@@ -107,7 +115,8 @@ std::string reactions(const CBattleInfoCallback & battle, Engagement & engagemen
 		add(blow.ward);
 		const auto * actor = battle.battleGetUnitByID(blow.actor);
 		const auto * victim = battle.battleGetUnitByID(blow.victim);
-		if(actor && victim && reactions::bulwarkReflection(battle, *actor, *victim, blow.ranged) > 0)
+		if(actor && victim && (reactions::bulwarkReflection(battle, *actor, *victim, blow.ranged) > 0
+			|| arcaneInspiration::captureReprisal(battle, BattleAttackInfo(actor, victim, 0, blow.ranged), 1000)))
 			engagement.coupled = true;
 	}
 	for(const auto & share : engagement.shares)

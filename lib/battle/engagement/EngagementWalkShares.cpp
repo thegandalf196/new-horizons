@@ -34,51 +34,53 @@ bool walkLuckReachesAll(const CBattleInfoCallback & battle)
 	return rules.diceSize != 0 ? rules.affectsAllTargets
 		: LIBRARY->engineSettings()->getBoolean(EGameSettings::COMBAT_LUCKY_STRIKE_AFFECTS_ALL_TARGETS);
 }
-
-/// Where a blow striking within `range` kills one more creature of `victim`: the least it strikes
-/// for each further kill, found on copies of the unit. More than MAX_THRESHOLDS: none, and crowded.
-void walkKillThresholds(const CUnitState & victim, const DamageRange & range, DamageProvenance provenance,
-	const DamageContext & context, EngagementSpent & spent)
-{
-	const auto kills = [&](int64_t struck)
-	{
-		auto copy = victim.acquireState();
-		auto quota = context.vow ? std::optional(*context.vow) : std::nullopt;
-		auto hit = context;
-		hit.vow = quota ? &*quota : nullptr;
-		copy->damageWithContext(struck, false, provenance, hit);
-		return static_cast<int64_t>(victim.getCount() - copy->getCount());
-	};
-	const auto fewest = kills(range.min);
-	const auto most = kills(range.max);
-	if(most - fewest > MAX_THRESHOLDS)
-	{
-		spent.crowded = true;
-		return;
-	}
-	auto low = range.min;
-	auto lowKills = fewest;
-	for(auto killed = fewest + 1; killed <= most; ++killed)
-	{
-		if(lowKills >= killed)
-			continue;
-		// The least struck value in (low, range.max] that kills `killed`.
-		auto high = range.max;
-		auto highKills = most;
-		while(high - low > 1)
-		{
-			const auto middle = std::midpoint(low, high);
-			const auto killedThere = kills(middle);
-			if(killedThere >= killed)
-				std::tie(high, highKills) = std::pair(middle, killedThere);
-			else
-				std::tie(low, lowKills) = std::pair(middle, killedThere);
-		}
-		spent.thresholds.push_back(high);
-		std::tie(low, lowKills) = std::pair(high, highKills);
-	}
 }
 
+EngagementWatch walkWatchBefore(const Engagement & engagement, const Blow & blow, const CUnitState & actor,
+	const EngagementSpent & spent, Outcome & outcome)
+{
+	EngagementWatch watch{blow.actor == engagement.attacker && blow.role == BlowRole::PRIMARY && !spent.firstMet,
+		actor.tentRiders.tonicArmed, actor.getAvailableHealth(), outcome.blows.size()};
+	// A forecast walks the first blow at its kill thresholds; what else it walks grows with the rolls.
+	if(engagement.coupled && outcome.unshown.empty())
+	{
+		if(watch.first && !outcome.blows.empty())
+			outcome.unshown = BEFORE_FIRST_BLOW;
+		else if(spent.sentBack)
+			outcome.unshown = SENT_BACK_LATER;
+	}
+	return watch;
+}
+
+void walkWatchHit(const CBattleInfoCallback & battle, const EngagementWatch & watch, const Blow & blow,
+	const CUnitState & actor, const CUnitState & victim, const EngagementSpent & spent, Outcome & outcome)
+{
+	if(!watch.first || !outcome.unshown.empty())
+		return;
+	bool heals = watch.tonic && !blow.ranged;
+	bool burns = !spent.reprisals.empty() || reactions::bulwarkReflection(battle, actor, victim, blow.ranged) > 0;
+	for(const auto & reaction : spent.reactions)
+	{
+		const auto kind = reaction.held.kind;
+		heals = heals || ((kind == events::Kind::LIFE_DRAIN || kind == events::Kind::VAMPIRISM) && reaction.self == actor.unitId());
+		burns = burns || (kind == events::Kind::FIRE_SHIELD && reaction.other == actor.unitId());
+	}
+	if(heals && burns)
+		outcome.unshown = HEALS_AND_BURNS;
+}
+
+void walkWatchAfter(const EngagementWatch & watch, const CUnitState & actor, EngagementSpent & spent, Outcome & outcome)
+{
+	if(watch.first || actor.getAvailableHealth() >= watch.strikerHealth)
+		return;
+	spent.sentBack = true;
+	// What came back reads counts a blow other than the first left, or was capped by the health
+	// the blows before it left: it no longer grows with the rolls.
+	if(outcome.unshown.empty() && (watch.before > 1 || std::ranges::any_of(spent.targets, [](const EngagementTarget & target)
+		{
+			return target.damage >= target.healthBefore || target.beforeDefense > target.healthBefore;
+		})))
+		outcome.unshown = SENT_BACK_LATER;
 }
 
 /// A stack the server leaves to rise again is not destroyed for Cleave.
@@ -163,15 +165,12 @@ EngagementHit engagementHit(const CBattleInfoCallback & battle, const Engagement
 	auto context = consecratedArms::strikeDamageContext(spent.vow, victim, strikeDamageClass(info));
 	context.machineMarkers = static_cast<int8_t>(std::max(1,
 		supportMachineMarkers::attackMarkers(battle, info.attacker, victim, info.shooting)));
-	// The attacker's first blow: what a forecast sets it to strike, or where it kills one more.
-	if(attackersBlow && blow.role == BlowRole::PRIMARY && victim.unitId() == engagement.defender && !spent.firstMet)
+	// The attacker's first blow, whichever unit it strikes: what a forecast sets it to strike.
+	if(attackersBlow && blow.role == BlowRole::PRIMARY && !spent.firstMet)
 	{
 		spent.firstMet = true;
 		if(spent.firstStruck)
 			struck = std::clamp(*spent.firstStruck, result.range.damage.min, result.range.damage.max);
-		else if(engagement.coupled && spent.landing == 0u)
-			walkKillThresholds(victim, result.range.damage, strikeProvenance(info.attacker, info.physicalDamage),
-				context, spent);
 	}
 	const auto stand = engagementLastStand(battle, info, victim, struck, spent.lastStand, context);
 	if(stand)

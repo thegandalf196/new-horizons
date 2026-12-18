@@ -2,6 +2,7 @@
 #include "StdInc.h"
 
 #include "EngagementForecastFixture.h"
+#include "../../../lib/battle/CPlayerBattleCallback.h"
 
 /// The blows the server strikes, in order, written by hand from the rules rather than read from
 /// an engagement description, so that a blow the description left out fails here.
@@ -106,9 +107,14 @@ TEST_F(EngagementServerOrderTest, ABerserkHypnotizedStackStrikesWithItsOwnHerosG
 		BonusType::ATTACKS_NEAREST_CREATURE, BonusSource::SPELL_EFFECT, 0, BonusSourceID(SpellID(SpellID::BERSERK))));
 	grant(berserker, BonusType::STACKS_INITIATIVE_BASE, 1000);
 	ASSERT_EQ(battle()->playerToSide(battle()->battleGetActionController(berserker)), BattleSide::ATTACKER);
-	// Counted for the stack's own side, the description plans the granted blow too.
+	// Counted for the stack's own side, the description plans the granted blow too: by default,
+	// as the forecast asks, and in the AI's count, which its threat forecasts use.
+	EXPECT_EQ(battle::engagement::blowSide(*battle(), *berserker), BattleSide::DEFENDER);
 	EXPECT_EQ(battle::engagement::meleeEngagement(*battle(), *berserker, *target, {berserker->getPosition()},
 		BattleSide::DEFENDER).blows.size(), 3u);
+	EXPECT_EQ(battle::engagement::meleeEngagement(*battle(), *berserker, *target, {berserker->getPosition()}).blows.size(), 3u);
+	const CPlayerBattleCallback view(battle(), PlayerColor(1));
+	EXPECT_EQ(horizonsBattleForecast::strikeCount(view, *berserker, false), 2);
 	server.attacks.clear();
 	beginCombat();
 	// Berserk acts for the side that owns the stack, so its hero's granted attack is struck:

@@ -14,7 +14,7 @@ int strikeCount(const CPlayerBattleCallback & battle, const battle::Unit & unit,
 	if(shot && state && state->rangedFollowUpDamagePercent > 0)
 		return 1;
 	return shot ? battle::engagement::volleyShots(battle, unit)
-		: std::max(1, battle::engagement::blowCount(battle, unit, battle.playerToSide(battle.battleGetActionController(&unit)), false));
+		: std::max(1, battle::engagement::blowCount(battle, unit, battle::engagement::blowSide(battle, unit), false));
 }
 
 AttackForecast forecast(const CPlayerBattleCallback & battle, BattleAttackInfo hit, int strikes, bool priceCounter)
@@ -23,6 +23,9 @@ AttackForecast forecast(const CPlayerBattleCallback & battle, BattleAttackInfo h
 	const auto described = hit.shooting ? engagement::rangedEngagement(battle, *hit.attacker, *hit.defender, hit.defenderPos)
 		: engagement::meleeEngagement(battle, *hit.attacker, *hit.defender,
 			{hit.attackerPos, hit.chargeDistance, hit.voluntaryFlightDistance, hit.defenderPos});
+	// Its middle walk also prices an attack whose forecast the player is not shown (too many
+	// outcomes, the after-hit roll cap, a unit rising again): it is nearer the server than the
+	// one-blow estimate, and counting a forecast's outcomes on every AI call costs too much.
 	if(described.supported())
 	{
 		const auto middle = engagement::walk(battle, described, *hit.attacker, *hit.defender, engagement::Roll::MID);

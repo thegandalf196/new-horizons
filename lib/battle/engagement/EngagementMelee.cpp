@@ -148,7 +148,7 @@ Engagement meleeEngagement(const CBattleInfoCallback & battle, const Unit & atta
 	if(answers.strikesFirst)
 		strike(answer);
 	if(side == BattleSide::NONE)
-		side = battle.playerToSide(battle.battleGetActionController(&attacker));
+		side = blowSide(battle, attacker);
 	const int count = std::max(1, blowCount(battle, attacker, side, false));
 	for(int index = 0; index < count; ++index)
 	{

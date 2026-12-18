@@ -90,7 +90,7 @@ Engagement engagementVolley(const CBattleInfoCallback & battle, const Unit & sho
 	reaction.role = BlowRole::COUNTERFIRE;
 	reaction.gate = BlowGate::COUNTERFIRE_UNSPENT;
 	if(side == BattleSide::NONE)
-		side = battle.playerToSide(battle.battleGetActionController(&shooter));
+		side = blowSide(battle, shooter);
 	const int count = std::max(1, blowCount(battle, shooter, side, true));
 	for(int index = 0; index < count; ++index)
 	{

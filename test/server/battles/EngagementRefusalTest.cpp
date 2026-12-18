@@ -180,3 +180,61 @@ TEST_F(EngagementRefusalTest, AUnitRisingAgainBeforeALaterBlow)
 	EXPECT_EQ(shown(), battle::engagement::RISES_AGAIN);
 	remove(attacker, phoenix);
 }
+
+namespace
+{
+/// The forecast of `attacker` striking `defender` beside it, and why it is not shown.
+std::string engagementUnshown(const CBattleInfoCallback & battle, const CStack * attacker, const CStack * defender)
+{
+	const auto description = battle::engagement::meleeEngagement(battle, *attacker, *defender, {attacker->getPosition()});
+	if(!description.supported())
+		return "not described: " + description.unsupported;
+	return battle::engagement::forecast(battle, description, *attacker, *defender).unspanned;
+}
+}
+
+TEST_F(EngagementRefusalTest, AStrikeBeforeTheFirstBlowThatSendsDamageBack)
+{
+	begin();
+	// The Swordsmen strike first; what the Sultans' Fire Shield sends back at them, and so the
+	// Swordsmen the Sultans' blow then meets, moves with that roll.
+	auto * attacker = addStack(BattleSide::ATTACKER, creatureByName("core:efreetSultan"), BattleHex(5, 5), 10);
+	auto * defender = addStack(BattleSide::DEFENDER, creatureByName("core:swordsman"), BattleHex(6, 5), 30);
+	ASSERT_TRUE(attacker && defender);
+	calm(attacker, defender);
+	EXPECT_EQ(engagementUnshown(*battle(), attacker, defender), "");
+	grant(defender, BonusType::FIRST_STRIKE, 0, BonusCustomSubtype::damageTypeAll);
+	EXPECT_EQ(engagementUnshown(*battle(), attacker, defender), battle::engagement::BEFORE_FIRST_BLOW);
+	remove(attacker, defender);
+}
+
+TEST_F(EngagementRefusalTest, DamageSentBackByALaterBlow)
+{
+	begin();
+	// The Sultans answer the first blow, and the second blow's Fire Shield reads the Crusaders
+	// that answer left.
+	auto * attacker = addStack(BattleSide::ATTACKER, creatureByName("core:crusader"), BattleHex(5, 5), 10);
+	auto * defender = addStack(BattleSide::DEFENDER, creatureByName("core:efreetSultan"), BattleHex(6, 5), 12);
+	ASSERT_TRUE(attacker && defender);
+	calm(attacker, defender);
+	EXPECT_EQ(engagementUnshown(*battle(), attacker, defender), battle::engagement::SENT_BACK_LATER);
+	// Unanswered, the second blow's Fire Shield reads only what the first left.
+	blockRetaliation(attacker);
+	EXPECT_EQ(engagementUnshown(*battle(), attacker, defender), "");
+	remove(attacker, defender);
+}
+
+TEST_F(EngagementRefusalTest, AFirstBlowThatHealsAndBurnsItsStriker)
+{
+	begin();
+	// Life Drain heals the Vampire Lords by what the blow deals; Fire Shield burns them by it.
+	for(const auto & [target, cause] : {std::pair{"core:swordsman", ""}, std::pair{"core:efreetSultan", battle::engagement::HEALS_AND_BURNS}})
+	{
+		auto * attacker = addStack(BattleSide::ATTACKER, creatureByName("core:vampireLord"), BattleHex(5, 5), 10);
+		auto * defender = addStack(BattleSide::DEFENDER, creatureByName(target), BattleHex(6, 5), 12);
+		ASSERT_TRUE(attacker && defender);
+		calm(attacker, defender);
+		EXPECT_EQ(engagementUnshown(*battle(), attacker, defender), cause) << target;
+		remove(attacker, defender);
+	}
+}

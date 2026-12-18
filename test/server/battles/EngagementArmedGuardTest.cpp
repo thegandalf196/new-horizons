@@ -129,7 +129,9 @@ TEST_F(EngagementArmedGuardTest, ArcaneReprisalStrikesTheAttackerBeforeTheAnswer
 		});
 	});
 	EXPECT_TRUE(reprisal) << "the server dealt Arcane Reprisal's damage";
-	EXPECT_EQ(leftOut(), "");
+	// The walk follows it; the second blow's Reprisal reads the Crusaders the answer left, so
+	// the forecast is not shown.
+	EXPECT_EQ(leftOut(), std::string("not shown: ") + battle::engagement::SENT_BACK_LATER);
 }
 
 TEST_F(EngagementArmedGuardTest, VicariousRedemptionShieldsTheStruckUnitAndACommunionAlly)

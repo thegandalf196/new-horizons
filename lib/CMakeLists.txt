@@ -213,6 +213,7 @@ set(lib_MAIN_SRCS
 	battle/engagement/EngagementRanged.cpp
 	battle/engagement/EngagementReactions.cpp
 	battle/engagement/EngagementShares.cpp
+	battle/engagement/EngagementThresholds.cpp
 	battle/engagement/EngagementUnit.cpp
 	battle/engagement/EngagementWalk.cpp
 	battle/engagement/EngagementWalkPath.cpp
@@ -1546,6 +1547,7 @@ set(lib_MAIN_HEADERS
 	battle/engagement/EngagementPath.h
 	battle/engagement/EngagementReactions.h
 	battle/engagement/EngagementShares.h
+	battle/engagement/EngagementThresholds.h
 	battle/engagement/EngagementUnit.h
 	battle/engagement/EngagementWalkParts.h
 	battle/BattleHex.h

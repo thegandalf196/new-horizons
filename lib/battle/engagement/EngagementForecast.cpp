@@ -2,6 +2,7 @@
 #include "StdInc.h"
 #include "Engagement.h"
 #include "EngagementAfterHit.h"
+#include "EngagementThresholds.h"
 
 #include "../CBattleInfoCallback.h"
 #include "../AttackForecastScope.h"
@@ -97,90 +98,12 @@ struct EngagementSharedEnvelope
 		++walks;
 	}
 };
-}
 
-Forecast forecast(const CBattleInfoCallback & battle, const Engagement & engagement, const Unit & attacker,
-	const Unit & defender)
+/// The chance each top needs: one that the same walk without favourable chances does not reach
+/// needs one of the side's own chances; one reached only by the other side's bad Luck names none.
+void engagementTops(const CBattleInfoCallback & battle, const Engagement & engagement, const Unit & attacker,
+	const Unit & defender, const Outcome & low, const Outcome & high, Forecast & result)
 {
-	const AttackForecastScope forecastScope;
-	const auto low = walk(battle, engagement, attacker, defender, Roll::LOW, true, 0u);
-	const auto high = walk(battle, engagement, attacker, defender, Roll::HIGH, true, 0u);
-	Forecast result;
-	EngagementEnvelope dealt{low.dealt, high.dealt, low.killed, high.killed};
-	EngagementEnvelope taken{high.taken, low.taken, high.lost, low.lost};
-	EngagementSharedEnvelope shared;
-	shared.widen(low);
-	shared.widen(high);
-	int most = std::max(low.rolls, high.rolls);
-	// Where the first blow kills one more, what follows it (the answer, Fire Shield's share)
-	// can turn: that blow is also walked at each such threshold and just below it.
-	std::set<int64_t> thresholds;
-	bool crowded = false;
-	bool rose = low.rose || high.rose;
-	const auto stepping = [&thresholds, &crowded](const Outcome & walked)
-	{
-		crowded = crowded || walked.crowded;
-		for(const auto threshold : walked.thresholds)
-			thresholds.insert({threshold - 1, threshold});
-	};
-	stepping(low);
-	stepping(high);
-	// What a side's blows send back to it (Bulwark, Fire Shield) or heal it (Life Drain) adds a
-	// part the other side's rolls drive to its own: both sides' blows are also walked at one end.
-	std::vector<Roll> ends{Roll::LOW, Roll::HIGH};
-	if(engagement.coupled)
-		for(const auto corner : {Roll::BOTH_LOW, Roll::BOTH_HIGH})
-		{
-			ends.push_back(corner);
-			const auto walked = walk(battle, engagement, attacker, defender, corner, true, 0u);
-			dealt.widen(walked.dealt, walked.killed, walked.landed);
-			taken.widen(walked.taken, walked.lost, walked.landed);
-			shared.widen(walked);
-			stepping(walked);
-			rose = rose || walked.rose;
-			most = std::max(most, walked.rolls);
-		}
-	// Every way the after-hit chances can land. A landed effect can cancel a blow or keep
-	// one alive, so each combination is walked, and one that meets more rolls adds them.
-	int count = std::min(afterHit::MAX_ROLLS, most);
-	for(uint32_t landing = 1; landing < (1u << count); ++landing)
-		for(const auto roll : ends)
-		{
-			const auto walked = walk(battle, engagement, attacker, defender, roll, true, landing);
-			dealt.widen(walked.dealt, walked.killed, walked.landed);
-			taken.widen(walked.taken, walked.lost, walked.landed);
-			shared.widen(walked);
-			rose = rose || walked.rose;
-			most = std::max(most, walked.rolls);
-			count = std::min(afterHit::MAX_ROLLS, most);
-		}
-	const auto landings = 1u << count;
-	if(crowded || thresholds.size() * ends.size() * landings > static_cast<size_t>(MAX_THRESHOLD_WALKS))
-		result.unspanned = TOO_MANY_OUTCOMES;
-	else
-		for(const auto struck : thresholds)
-			for(uint32_t landing = 0; landing < landings; ++landing)
-				for(const auto roll : ends)
-				{
-					const auto walked = walk(battle, engagement, attacker, defender, roll, true, landing, nullptr, struck);
-					dealt.widen(walked.dealt, walked.killed, walked.landed);
-					taken.widen(walked.taken, walked.lost, walked.landed);
-					shared.widen(walked);
-					rose = rose || walked.rose;
-					most = std::max(most, walked.rolls);
-				}
-	if(most > afterHit::MAX_ROLLS)
-		result.unspanned = afterHit::TOO_MANY;
-	if(rose)
-		result.unspanned = RISES_AGAIN;
-	result.dealt = dealt.estimation();
-	result.taken = taken.estimation();
-	result.dealtEffect = dealt.effect();
-	result.takenEffect = taken.effect();
-	result.spanned = result.unspanned.empty();
-	result.shared = std::move(shared.ranges);
-	// A top that the same walk without favourable chances does not reach needs one of the
-	// side's own chances; one reached only by the other side's bad Luck names none.
 	const auto needs = [&engagement](const Outcome & walked, bool attackersBlows)
 	{
 		bool lucky = false;
@@ -197,6 +120,76 @@ Forecast forecast(const CBattleInfoCallback & battle, const Engagement & engagem
 		result.dealtTop = needs(high, true);
 	if(low.taken > walk(battle, engagement, attacker, defender, Roll::LOW, false).taken)
 		result.takenTop = needs(low, false);
+}
+}
+
+Forecast forecast(const CBattleInfoCallback & battle, const Engagement & engagement, const Unit & attacker,
+	const Unit & defender)
+{
+	const AttackForecastScope forecastScope;
+	const auto low = walk(battle, engagement, attacker, defender, Roll::LOW, true, 0u);
+	const auto high = walk(battle, engagement, attacker, defender, Roll::HIGH, true, 0u);
+	Forecast result;
+	EngagementEnvelope dealt{low.dealt, high.dealt, low.killed, high.killed};
+	EngagementEnvelope taken{high.taken, low.taken, high.lost, low.lost};
+	EngagementSharedEnvelope shared;
+	int most = 0;
+	bool rose = false;
+	std::string unshown;
+	// Each walk at an end, and the range its first blow struck within: where that blow kills one
+	// more, what follows it can turn, so the walk is also made at each such threshold and below it.
+	std::vector<thresholds::Ended> ended;
+	const auto widen = [&](const Outcome & walked)
+	{
+		dealt.widen(walked.dealt, walked.killed, walked.landed);
+		taken.widen(walked.taken, walked.lost, walked.landed);
+		shared.widen(walked);
+		rose = rose || walked.rose;
+		most = std::max(most, walked.rolls);
+		if(unshown.empty())
+			unshown = walked.unshown;
+	};
+	const auto reached = [&](Roll roll, uint32_t landing, const Outcome & walked)
+	{
+		widen(walked);
+		ended.push_back({roll, landing, thresholds::firstBlowRange(engagement, walked)});
+	};
+	reached(Roll::LOW, 0u, low);
+	reached(Roll::HIGH, 0u, high);
+	// What a side's blows send back to it (Bulwark, Fire Shield) or heal it (Life Drain) adds a
+	// part the other side's rolls drive to its own: both sides' blows are also walked at one end.
+	std::vector<Roll> ends{Roll::LOW, Roll::HIGH};
+	if(engagement.coupled)
+		for(const auto corner : {Roll::BOTH_LOW, Roll::BOTH_HIGH})
+		{
+			ends.push_back(corner);
+			reached(corner, 0u, walk(battle, engagement, attacker, defender, corner, true, 0u));
+		}
+	// Every way the after-hit chances can land. A landed effect can cancel a blow or keep
+	// one alive, so each combination is walked, and one that meets more rolls adds them.
+	int count = std::min(afterHit::MAX_ROLLS, most);
+	for(uint32_t landing = 1; landing < (1u << count); ++landing)
+		for(const auto roll : ends)
+		{
+			reached(roll, landing, walk(battle, engagement, attacker, defender, roll, true, landing));
+			count = std::min(afterHit::MAX_ROLLS, most);
+		}
+	if(engagement.coupled && unshown.empty() && most <= afterHit::MAX_ROLLS && !rose
+		&& !thresholds::walkAt(battle, engagement, attacker, defender, ended, widen))
+		result.unspanned = TOO_MANY_OUTCOMES;
+	if(!unshown.empty())
+		result.unspanned = unshown;
+	if(most > afterHit::MAX_ROLLS)
+		result.unspanned = afterHit::TOO_MANY;
+	if(rose)
+		result.unspanned = RISES_AGAIN;
+	result.dealt = dealt.estimation();
+	result.taken = taken.estimation();
+	result.dealtEffect = dealt.effect();
+	result.takenEffect = taken.effect();
+	result.spanned = result.unspanned.empty();
+	result.shared = std::move(shared.ranges);
+	engagementTops(battle, engagement, attacker, defender, low, high, result);
 	return result;
 }
 

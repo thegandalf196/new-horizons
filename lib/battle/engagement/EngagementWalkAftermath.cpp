@@ -8,7 +8,9 @@
 #include "../ConsecratedArms.h"
 #include "../HealingReceipt.h"
 #include "../IBattleState.h"
+#include "EngagementReactions.h"
 #include "../NewHorizonsArmorer.h"
+#include "../NewHorizonsBulwark.h"
 #include "../NewHorizonsCombatSkills.h"
 #include "../NewHorizonsOffense.h"
 #include "../NewHorizonsPetrifyingBlood.h"
@@ -331,6 +333,30 @@ void engagementReprisals(const CBattleInfoCallback & battle, EngagementParty & p
 			countBefore - state.getCount());
 	}
 }
+}
+
+/// Bulwark sends part of what a Defending victim's hit took back at its striker, once the blow's
+/// packet is over and before the spells after the attack.
+void engagementReflect(const CBattleInfoCallback & battle, const Engagement & engagement, const Blow & blow,
+	const BattleAttackInfo & info, CUnitState & actor, CUnitState & victim, const std::vector<EngagementTarget> & targets,
+	bool attackersBlow, Outcome & outcome)
+{
+	const auto hit = std::ranges::find(targets, victim.unitId(), &EngagementTarget::unit);
+	const auto received = hit == targets.end() ? 0 : std::min(hit->damage, hit->healthBefore);
+	if(received <= 0 || !actor.alive() || !newHorizonsCombatSkills::isPhysicalCreatureAttack(&actor, info.physicalDamage))
+		return;
+	int64_t reflected = newHorizonsBulwark::reflectedDamage(received,
+		reactions::bulwarkReflection(battle, actor, victim, blow.ranged));
+	if(reflected <= 0)
+		return;
+	const auto countBefore = actor.getCount();
+	const auto healthBefore = actor.getAvailableHealth();
+	const bool spines = strikeAftermath::toxicSpinesReady(battle, victim, blow.ranged);
+	actor.damage(reflected, false, DamageProvenance::PHYSICAL_CREATURE);
+	if(spines && reflected > 0)
+		strikeAftermath::applyToxicSpines(battle, actor, victim, reflected);
+	walkRecord(engagement, outcome, actor.unitId(), !attackersBlow, healthBefore - actor.getAvailableHealth(),
+		countBefore - actor.getCount());
 }
 
 void engagementAftermath(const CBattleInfoCallback & battle, EngagementParty & party, const Blow & blow,

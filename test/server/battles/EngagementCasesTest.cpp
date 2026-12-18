@@ -701,8 +701,12 @@ TEST_F(EngagementCasesTest, FireShieldTurnsAtTheFirstBlowsKillThresholds)
 	const auto first = engagement::walk(*battle(), description, *attacker, *defender, engagement::Roll::LOW, true, 0u);
 	ASSERT_FALSE(first.blows.empty());
 	const auto range = first.blows.front().range.damage;
-	ASSERT_FALSE(first.thresholds.empty()) << "the first blow's range holds a kill: " << range.min << "-" << range.max
-		<< " on " << defender->getAvailableHealth() << " crowded " << first.crowded << " blows " << first.blows.size();
+	const auto top = engagement::walk(*battle(), description, *attacker, *defender, engagement::Roll::LOW, true, 0u,
+		nullptr, range.max, true);
+	const auto bottom = engagement::walk(*battle(), description, *attacker, *defender, engagement::Roll::LOW, true, 0u,
+		nullptr, range.min, true);
+	ASSERT_GT(top.killed, bottom.killed) << "the first blow's range holds a kill: " << range.min << "-" << range.max
+		<< " on " << defender->getAvailableHealth();
 	DamageRange dealt{INT64_MAX, 0}, taken{INT64_MAX, 0}, killed{INT64_MAX, 0}, lost{INT64_MAX, 0};
 	int64_t endsTaken = 0;
 	const auto widen = [](DamageRange & range, int64_t value)

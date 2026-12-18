@@ -50,6 +50,10 @@ protected:
 		bool firstStrike = false;
 		const char * protector = nullptr;
 		int protectors = 0;
+		/// The attacker gets no answer, and the rows end with the injuries sent back after the
+		/// blows ("D>A 35/1": the defender's Fire Shield on the attacker).
+		bool unanswered = false;
+		int wound = 0; ///< taken from the attacker's top creature beforehand
 	};
 
 	struct Placed
@@ -69,6 +73,14 @@ protected:
 		if(!result.attacker || !result.defender)
 			return result;
 		calm(result.attacker, result.defender);
+		if(row.unanswered)
+			blockRetaliation(result.attacker);
+		if(row.wound > 0)
+			spend(result.attacker, [&row](battle::CUnitState & state)
+			{
+				int64_t taken = row.wound;
+				state.damage(taken);
+			});
 		if(row.firstStrike)
 			grant(result.defender, BonusType::FIRST_STRIKE, 0, BonusCustomSubtype::damageTypeAll);
 		if(row.protector)
@@ -128,16 +140,23 @@ protected:
 				high ? BonusType::ALWAYS_MAXIMUM_DAMAGE : BonusType::ALWAYS_MINIMUM_DAMAGE, BonusSource::OTHER, 0, BonusSourceID()));
 		}
 		server.attacks.clear();
+		server.injuries.clear();
 		EXPECT_TRUE(row.ranged ? shoot(placed.attacker, placed.defender) : attack(placed.attacker, placed.defender->getPosition()));
 		std::ostringstream written;
+		const auto write = [&](uint32_t from, const BattleStackAttacked & hit)
+		{
+			if(written.tellp() > 0)
+				written << "; ";
+			written << letter(placed, from) << '>' << letter(placed, hit.stackAttacked) << ' ' << hit.damageAmount << '/'
+				<< hit.killedAmount;
+		};
 		for(const auto & made : server.attacks)
 			for(const auto & hit : made.bsa)
-			{
-				if(written.tellp() > 0)
-					written << "; ";
-				written << letter(placed, made.stackAttacking) << '>' << letter(placed, hit.stackAttacked) << ' '
-					<< hit.damageAmount << '/' << hit.killedAmount;
-			}
+				write(made.stackAttacking, hit);
+		if(row.unanswered)
+			for(const auto & injury : server.injuries)
+				for(const auto & hit : injury.stacks)
+					write(hit.attackerID, hit);
 		clear(placed);
 		return written.str();
 	}
@@ -343,4 +362,45 @@ TEST_F(EngagementCanonicalTableTest, AProtectRedirectMatchesTheLiteralTable)
 	row.protector = "core:pikeman";
 	row.protectors = 27;
 	check(row);
+}
+
+TEST_F(EngagementCanonicalTableTest, FireShieldAgainstADoubleAttackerMatchesTheLiteralTable)
+{
+	startGame();
+	startBattle();
+	beginCombat();
+	// 10 Crusaders, who get no answer and whose top one has 12 health left, on 12 Efreet Sultans
+	// (16 Attack, 14 Defense, 90 health, Fire Shield 20%): 0.925 (14 Defense on 11 Attack). Fire
+	// Shield sends back 20%, rounded down, of the blow before Attack and Defense: the struck
+	// damage scaled by the range's top before and after them (10 Crusaders: 80 and 74; 9: 72
+	// and 66). A row's blows are pinned at one end, which pins that range too: 55 and 60 at the
+	// least for 10, 49 and 54 for 9.
+	// Least: 60 x 0.925 = 55, none; 12 back, the top Crusader dies; 9 alive, 54 x 0.925 = 49 on
+	// a top Sultan of 35, one dies; 10 back, none.
+	// Most: 80 x 0.925 = 74, none; 16 back, one dies; 9 alive, 72 x 0.925 = 66 on a top Sultan
+	// of 16, one dies; 14 back, none.
+	// The forecast's blows roll within 55-74 (80 before the defences at 74): at 55, 55 x 80 / 74
+	// = 59 and 11 back, the top Crusader lives, and 10 strike the second blow, 55 at their least.
+	// At 56, the least that sends back 12, 9 strike it, 49 at their least: 105 dealt. Taken:
+	// 11 + 11 at the least, 12 + 49 x 72 / 66 = 53 and 10 back; at most 16 + 14.
+	Row row{"core:crusader", "core:efreetSultan", 10, 12, false, "A>D 55/0; A>D 49/1; D>A 12/1; D>A 10/0",
+		"A>D 74/0; A>D 66/1; D>A 16/1; D>A 14/0", {Role::PRIMARY, Role::PRIMARY}};
+	row.unanswered = true;
+	row.wound = 23;
+	EXPECT_EQ(serve(row, false), row.low) << "the server at the attacker's least";
+	EXPECT_EQ(serve(row, true), row.high) << "the server at the attacker's most";
+	const auto placed = place(row);
+	ASSERT_TRUE(placed.attacker && placed.defender);
+	const auto full = shown(*battle(), row, placed.attacker, placed.defender);
+	ASSERT_TRUE(full.spanned) << full.unspanned;
+	EXPECT_EQ(full.dealt.damage.min, 105);
+	EXPECT_EQ(full.dealt.damage.max, 140);
+	EXPECT_EQ(full.dealt.kills.min, 1);
+	EXPECT_EQ(full.dealt.kills.max, 1);
+	// What comes back grows with the attacker's blows: the least taken is at its least.
+	EXPECT_EQ(full.taken.damage.min, 22);
+	EXPECT_EQ(full.taken.damage.max, 30);
+	EXPECT_EQ(full.taken.kills.min, 1);
+	EXPECT_EQ(full.taken.kills.max, 1);
+	clear(placed);
 }

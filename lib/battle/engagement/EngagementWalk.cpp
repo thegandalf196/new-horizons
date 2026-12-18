@@ -237,30 +237,6 @@ void engagementAfterHit(const CBattleInfoCallback & battle, EngagementParty & pa
 		healthBefore - victimUnit.state().getAvailableHealth(), countBefore - victimUnit.state().getCount());
 }
 
-/// Bulwark sends part of what a Defending victim's hit took back at its striker, once the blow's
-/// packet is over and before the spells after the attack.
-void engagementReflect(const CBattleInfoCallback & battle, const Engagement & engagement, const Blow & blow,
-	const BattleAttackInfo & info, CUnitState & actor, CUnitState & victim, const std::vector<EngagementTarget> & targets,
-	bool attackersBlow, Outcome & outcome)
-{
-	const auto hit = std::ranges::find(targets, victim.unitId(), &EngagementTarget::unit);
-	const auto received = hit == targets.end() ? 0 : std::min(hit->damage, hit->healthBefore);
-	if(received <= 0 || !actor.alive() || !newHorizonsCombatSkills::isPhysicalCreatureAttack(&actor, info.physicalDamage))
-		return;
-	int64_t reflected = newHorizonsBulwark::reflectedDamage(received,
-		reactions::bulwarkReflection(battle, actor, victim, blow.ranged));
-	if(reflected <= 0)
-		return;
-	const auto countBefore = actor.getCount();
-	const auto healthBefore = actor.getAvailableHealth();
-	const bool spines = strikeAftermath::toxicSpinesReady(battle, victim, blow.ranged);
-	actor.damage(reflected, false, DamageProvenance::PHYSICAL_CREATURE);
-	if(spines && reflected > 0)
-		strikeAftermath::applyToxicSpines(battle, actor, victim, reflected);
-	walkRecord(engagement, outcome, actor.unitId(), !attackersBlow, healthBefore - actor.getAvailableHealth(),
-		countBefore - actor.getCount());
-}
-
 /// Whether `unit` answers in this engagement: what its blow leaves it uses up only an answer.
 bool engagementAnswering(const Engagement & engagement, uint32_t unit)
 {
@@ -299,7 +275,9 @@ BlowOutcome engagementStrike(const CBattleInfoCallback & battle, EngagementParty
 	if(engagement.coupled)
 		engagementCollect(battle, actor, CombatEventType::AFTER_ATTACK, victim.unitId(), spent.reactions);
 	const auto temporaryBefore = victim.getHealth().getTemporaryHitPoints();
+	const auto watch = walkWatchBefore(engagement, blow, actor, spent, outcome);
 	auto [result, consumed, stand] = engagementHit(battle, engagement, blow, info, victimUnit, roll, attackersBlow, spent);
+	walkWatchHit(battle, watch, blow, actor, victim, spent, outcome);
 	spent.struck = {info.luckyStrike, info.unluckyStrike, info.deathBlow, info.doubleDamage, info.sampledBaseDamage,
 		info.relentlessAssaultDamagePercent};
 	spent.previousDamage = result.damage;
@@ -331,6 +309,7 @@ BlowOutcome engagementStrike(const CBattleInfoCallback & battle, EngagementParty
 		engagementAfterHit(battle, party, blow, info, actorUnit, victimUnit, consumed.frozen, attackersBlow, spent, outcome);
 	if(!spent.reactions.empty())
 		engagementReact(battle, party, std::exchange(spent.reactions, {}), spent.targets, blow.ranged, roll, chances, outcome);
+	walkWatchAfter(watch, actorUnit.state(), spent, outcome);
 	// Last Stand on the attacker, after an answer, ends its activation: no blow follows.
 	spent.ended = spent.ended || (stand && !attackersBlow);
 	return result;
@@ -407,7 +386,7 @@ namespace battle::engagement
 {
 Outcome walk(const CBattleInfoCallback & battle, const Engagement & engagement, const Unit & attacker,
 	const Unit & defender, Roll roll, bool chances, std::optional<uint32_t> landing, const BlowObserver * observer,
-	std::optional<int64_t> firstStruck)
+	std::optional<int64_t> firstStruck, bool firstOnly)
 {
 	const AttackForecastScope forecastScope;
 	using namespace walking;
@@ -422,6 +401,7 @@ Outcome walk(const CBattleInfoCallback & battle, const Engagement & engagement, 
 	spent.landing = landing;
 	spent.observer = observer;
 	spent.firstStruck = firstStruck;
+	spent.firstOnly = firstOnly;
 	// The attacker's action has started, as StartAction leaves it.
 	if(!battle.battleTacticDist())
 		strikeAftermath::startAction(walkedAttacker.state());
@@ -485,13 +465,13 @@ Outcome walk(const CBattleInfoCallback & battle, const Engagement & engagement, 
 				return share.kind == ShareKind::CLEAVE && share.ofBlow == index;
 			}))
 			engagementCleave(battle, party, blow, roll, chances, spent, outcome);
+		if(spent.firstOnly && spent.firstMet)
+			return outcome;
 	}
 	engagementReturn(battle, engagement, party, attacker.getPosition(), spent);
 	for(const auto & share : engagement.shares)
 		if(share.kind == ShareKind::RAIN)
 			engagementRain(battle, party, share, outcome);
-	outcome.thresholds = std::move(spent.thresholds);
-	outcome.crowded = spent.crowded;
 	over();
 	return outcome;
 }

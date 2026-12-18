@@ -203,20 +203,27 @@ struct Outcome
 	int rolls = 0; ///< after-hit rolls met, when the walk rolls them
 	std::vector<std::string> landed; ///< what the rolls that landed were called
 	std::vector<SharedHit> shared;
-	/// Where the attacker's first blow, within its range, kills one more creature: the least
-	/// it strikes for each further kill. Found by a walk of a coupled engagement whose rolls all
-	/// fail (`landing` 0), and only up to `MAX_THRESHOLDS`; `crowded` when its range holds more.
-	std::vector<int64_t> thresholds;
-	bool crowded = false;
+	/// Not empty: why no forecast range can hold what the server does after this walk's rolls
+	/// (a cause below), though the walk itself follows the server.
+	std::string unshown;
 	/// A unit that rises again (Rebirth) was dead in the walk before a blow it strikes or meets:
 	/// what follows is not what the server does, and the forecast is not shown.
 	bool rose = false;
 };
 
-/// The most kill thresholds of a first blow a forecast walks.
+/// The most kill thresholds of a first blow a forecast walks: where, within its range, the blow
+/// and what it sends back kill one more creature of any unit they strike.
 constexpr int MAX_THRESHOLDS = 8;
-/// The most walks a forecast adds for those thresholds; beyond them it is not shown.
-constexpr int MAX_THRESHOLD_WALKS = 64;
+/// The most walks a forecast adds to find those thresholds and walk them; beyond them it is not shown.
+constexpr int MAX_THRESHOLD_WALKS = 96;
+/// Something rolled before the attacker's first blow, in an engagement whose blows send damage
+/// back: the blow's kill thresholds move with that roll.
+inline constexpr const char * BEFORE_FIRST_BLOW = "a strike before the first blow";
+/// A blow after the first sent damage back, and another blow came between them, a blow followed
+/// it, or what came back was capped by the health left: the outcome no longer grows with the rolls.
+inline constexpr const char * SENT_BACK_LATER = "damage sent back by a later blow";
+/// The first blow both heals its striker and sends damage back at it.
+inline constexpr const char * HEALS_AND_BURNS = "a blow that heals and burns its striker";
 /// The cause a forecast with more outcomes than it walks is not shown for.
 inline constexpr const char * TOO_MANY_OUTCOMES = "too many outcomes";
 /// The cause a forecast whose walk met a unit rising again is not shown for.
@@ -250,6 +257,9 @@ struct Forecast
 /// Melee blows or shots of one action: the unit's attacks and those its fighting hero grants.
 /// A ranged blow is also gated on the shots the actor still has.
 DLL_LINKAGE int blowCount(const CBattleInfoCallback & battle, const Unit & attacker, BattleSide side, bool ranged);
+/// The side whose action an attack of `unit` is, the side `blowCount` counts for: its own under
+/// Berserk, whose attack the server forces, otherwise the side that controls it.
+DLL_LINKAGE BattleSide blowSide(const CBattleInfoCallback & battle, const Unit & unit);
 /// The shots a volley fires at most: its blows, limited by the shots the shooter has left.
 DLL_LINKAGE int volleyShots(const CBattleInfoCallback & battle, const Unit & shooter);
 /// An ordinary melee attack from `leg.from` on `defender`. `side`: the side whose action it is
@@ -271,12 +281,12 @@ DLL_LINKAGE BattleAttackInfo blowInfo(const Blow & blow, const Unit & actor, con
 /// Sees the two units as each blow (one packet of the server) meets them, then once more when
 /// the walk is over, and through `walked` any other unit the walk plays a copy of (null: the
 /// walk has not touched it). `firstStruck` sets what the attacker's first blow strikes, held
-/// within its range.
+/// within its range; `firstOnly` ends the walk once that blow and what it sends back are over.
 using WalkedLookup = std::function<const CUnitState *(uint32_t unit)>;
 using BlowObserver = std::function<void(const CUnitState & attacker, const CUnitState & defender, const WalkedLookup & walked)>;
 DLL_LINKAGE Outcome walk(const CBattleInfoCallback & battle, const Engagement & engagement, const Unit & attacker,
 	const Unit & defender, Roll roll, bool chances = true, std::optional<uint32_t> landing = std::nullopt,
-	const BlowObserver * observer = nullptr, std::optional<int64_t> firstStruck = std::nullopt);
+	const BlowObserver * observer = nullptr, std::optional<int64_t> firstStruck = std::nullopt, bool firstOnly = false);
 /// The envelope of the low and the high walks, over every way the after-hit chances can
 /// land, and what each end needs.
 DLL_LINKAGE Forecast forecast(const CBattleInfoCallback & battle, const Engagement & engagement,

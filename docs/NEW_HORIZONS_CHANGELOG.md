@@ -95,6 +95,10 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
   into the next blow;** an attack under Divine Fury, one whose first blow
   spends a Charge the later blows would feel, or one that meets a stack rising
   again shows the plain estimate instead.
+- **Forecasts against damage sent back** also cover a first blow whose Fire
+  Shield, Bulwark or Arcane Reprisal kills one more of your stack, including
+  on a protector; when a later blow or a strike before the first would change
+  what comes back, the plain estimate shows instead.
 - **Defiant is no longer used up when the retaliation is denied anyway,** as
   by a spell's retaliation block beside the attacker's own or by Feathered
   Feint's mark.

@@ -77,8 +77,8 @@ struct EngagementSpent
 	std::vector<uint32_t> stood; ///< the units Last Stand saved: they Defend from then on
 	std::optional<int64_t> firstStruck; ///< what the attacker's first blow strikes, when it is set
 	bool firstMet = false; ///< the attacker's first blow has struck
-	std::vector<int64_t> thresholds; ///< where that blow kills one more, when the walk looks for them
-	bool crowded = false;
+	bool firstOnly = false; ///< the walk ends once that blow is over
+	bool sentBack = false; ///< the blow after the first sent damage back at its striker
 	/// Which after-hit rolls land, one bit each in the order they come; empty: none is rolled.
 	std::optional<uint32_t> landing;
 	EngagementStruck struck;
@@ -119,6 +119,23 @@ bool engagementGateHolds(const CBattleInfoCallback & battle, const Blow & blow, 
 	const CUnitState & victim, int64_t previousDamage, bool answersLost, int64_t killed);
 /// A stack the server leaves to rise again (Rebirth) once it is destroyed.
 bool walkRises(const CUnitState & unit);
+/// Bulwark sends part of what a Defending victim's hit took back at its striker.
+void engagementReflect(const CBattleInfoCallback & battle, const Engagement & engagement, const Blow & blow,
+	const BattleAttackInfo & info, CUnitState & actor, CUnitState & victim, const std::vector<EngagementTarget> & targets,
+	bool attackersBlow, Outcome & outcome);
+/// What the walk reads around one blow to tell a forecast it cannot span the outcome (Outcome::unshown).
+struct EngagementWatch
+{
+	bool first = false; ///< the attacker's first blow
+	bool tonic = false; ///< the Tent's tonic waits to heal the striker
+	int64_t strikerHealth = 0;
+	size_t before = 0; ///< the blows struck before it
+};
+EngagementWatch walkWatchBefore(const Engagement & engagement, const Blow & blow, const CUnitState & actor,
+	const EngagementSpent & spent, Outcome & outcome);
+void walkWatchHit(const CBattleInfoCallback & battle, const EngagementWatch & watch, const Blow & blow,
+	const CUnitState & actor, const CUnitState & victim, const EngagementSpent & spent, Outcome & outcome);
+void walkWatchAfter(const EngagementWatch & watch, const CUnitState & actor, EngagementSpent & spent, Outcome & outcome);
 /// Counts what a hit did: on the two as dealt or taken, on any other unit by unit and side.
 void walkRecord(const Engagement & engagement, Outcome & outcome, uint32_t victim, bool attackers, int64_t damage,
 	int64_t kills);

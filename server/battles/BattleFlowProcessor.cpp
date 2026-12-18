@@ -81,6 +81,7 @@
 #include "BattleRampartSpecialtyCasts.h"
 #include "BattleAcademySpecialties.h"
 #include "BattleStalemateRule.h"
+#include "../../lib/battle/engagement/Engagement.h"
 
 namespace
 {
@@ -979,7 +980,8 @@ bool BattleFlowProcessor::tryActivateBerserkPenalty(const CBattleInfoCallback & 
 	{
 		const auto battleID = battle.getBattle()->getBattleID();
 		const auto unitID = next->unitId();
-		const auto unitSide = next->unitSide();
+		// The forced attack is the stack's own side's action, as its forecast counts it.
+		const auto unitSide = battle::engagement::blowSide(battle, *next);
 		const auto forcedActivationSpeed = newHorizonsBerserk::forcedActivationSpeedBonus(battle, next);
 		const auto removeCompletedBerserkActivation = [this, battleID, unitID]()
 		{
