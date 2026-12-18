@@ -1,259 +1,11 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 
-#include "EngagementForecastFixture.h"
-#include "HistoricalOrderFixture.h"
-#include "../../../lib/battle/BattleInfo.h"
-#include "../../../lib/battle/CPlayerBattleCallback.h"
-#include "../../../lib/battle/HeroCommand.h"
-#include "../../../lib/battle/NewHorizonsCombatSkills.h"
-#include "../../../lib/bonuses/Bonus.h"
-#include "../../../lib/networkPacks/PacksForClientBattle.h"
+#include "EngagementCanonicalTableFixture.h"
 
-
-#include <sstream>
-
-/// Canonical attacks with the packets the server must send when each side strikes at one end of
-/// its damage, written out by hand from the rules, and the forecast each player must be shown.
-/// Neither the server nor the forecast is the reference: each must match the literal values.
-class EngagementCanonicalTableTest : public engagementTest::EngagementForecastFixture
+class EngagementCanonicalTableTest : public engagementTest::CanonicalTableFixture
 {
-protected:
-	using BlowRole = battle::engagement::BlowRole;
-
-	/// The battle uses the original eight Orders, which still have Protect, instead of the current ones.
-	bool historicalOrders = false;
-
-	void mapLoaded(CMap * loaded) override
-	{
-		EngagementForecastFixture::mapLoaded(loaded);
-		if(!historicalOrders)
-			return;
-		const JsonNode file(JsonPath::builtin("config/newHorizonsCombatV3"));
-		historicalOrderTest::install(*loaded, file["combat"]["heroCommands"]);
-	}
-
-	struct Row
-	{
-		const char * attacker;
-		const char * defender;
-		int attackers;
-		int defenders;
-		bool ranged = false;
-		/// The server's packets when the attacker strikes at its least and the defender at its
-		/// most: "A>D 120/3" is a blow of the attacker (A) on the defender (D) for 120 damage and
-		/// 3 kills; P is a protector. Then the same with the ends swapped.
-		const char * low = "";
-		const char * high = "";
-		/// The blows the engagement plans, in order.
-		std::vector<BlowRole> roles;
-		bool firstStrike = false;
-		const char * protector = nullptr;
-		int protectors = 0;
-		/// The attacker gets no answer, and the rows end with the injuries sent back after the
-		/// blows ("D>A 35/1": the defender's Fire Shield on the attacker).
-		bool unanswered = false;
-		int wound = 0; ///< taken from the attacker's top creature beforehand
-	};
-
-	struct Placed
-	{
-		CStack * attacker = nullptr;
-		CStack * defender = nullptr;
-		CStack * protector = nullptr;
-	};
-
-	Placed place(const Row & row)
-	{
-		Placed result;
-		result.attacker = addStack(BattleSide::ATTACKER, creatureByName(row.attacker), BattleHex(row.ranged ? 2 : 5, 5),
-			row.attackers);
-		result.defender = addStack(BattleSide::DEFENDER, creatureByName(row.defender), BattleHex(row.ranged ? 13 : 6, 5),
-			row.defenders);
-		if(!result.attacker || !result.defender)
-			return result;
-		calm(result.attacker, result.defender);
-		if(row.unanswered)
-			blockRetaliation(result.attacker);
-		if(row.wound > 0)
-			spend(result.attacker, [&row](battle::CUnitState & state)
-			{
-				int64_t taken = row.wound;
-				state.damage(taken);
-			});
-		if(row.firstStrike)
-			grant(result.defender, BonusType::FIRST_STRIKE, 0, BonusCustomSubtype::damageTypeAll);
-		if(row.protector)
-		{
-			result.protector = addStack(BattleSide::DEFENDER, creatureByName(row.protector), BattleHex(7, 5), row.protectors);
-			if(result.protector)
-			{
-				calm(result.protector, result.defender);
-				HeroOrderState state;
-				state.command = HeroCommand::PROTECT;
-				state.issuedRound = battle()->getRound();
-				state.primaryTargetUnitId = result.protector->unitId();
-				state.secondaryTargetUnitId = result.defender->unitId();
-				battle()->setHeroOrderState(BattleSide::DEFENDER, state);
-			}
-		}
-		return result;
-	}
-
-	void clear(const Placed & placed)
-	{
-		if(placed.protector)
-		{
-			BattleUnitsChanged pack;
-			pack.battleID = BattleID(0);
-			pack.changedStacks.emplace_back(placed.protector->unitId(), UnitChanges::EOperation::REMOVE);
-			gameHandler->sendAndApply(pack);
-		}
-		remove(placed.attacker, placed.defender);
-	}
-
-	static char letter(const Placed & placed, uint32_t unit)
-	{
-		if(unit == placed.attacker->unitId())
-			return 'A';
-		if(unit == placed.defender->unitId())
-			return 'D';
-		return placed.protector && unit == placed.protector->unitId() ? 'P' : '?';
-	}
-
-	/// The attack resolved by the server with the attacker's blows at the top of their range
-	/// and the defenders' at the bottom, or the other way round, written like a row's packets.
-	std::string serve(const Row & row, bool attackerHigh)
-	{
-		const auto placed = place(row);
-		if(!placed.attacker || !placed.defender || (row.protector && !placed.protector))
-		{
-			ADD_FAILURE() << "placing " << row.attacker << " and " << row.defender;
-			return {};
-		}
-		for(auto * stack : {placed.attacker, placed.defender, placed.protector})
-		{
-			if(!stack)
-				continue;
-			const bool high = (stack == placed.attacker) == attackerHigh;
-			stack->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT,
-				high ? BonusType::ALWAYS_MAXIMUM_DAMAGE : BonusType::ALWAYS_MINIMUM_DAMAGE, BonusSource::OTHER, 0, BonusSourceID()));
-		}
-		server.attacks.clear();
-		server.injuries.clear();
-		EXPECT_TRUE(row.ranged ? shoot(placed.attacker, placed.defender) : attack(placed.attacker, placed.defender->getPosition()));
-		std::ostringstream written;
-		const auto write = [&](uint32_t from, const BattleStackAttacked & hit)
-		{
-			if(written.tellp() > 0)
-				written << "; ";
-			written << letter(placed, from) << '>' << letter(placed, hit.stackAttacked) << ' ' << hit.damageAmount << '/'
-				<< hit.killedAmount;
-		};
-		for(const auto & made : server.attacks)
-			for(const auto & hit : made.bsa)
-				write(made.stackAttacking, hit);
-		if(row.unanswered)
-			for(const auto & injury : server.injuries)
-				for(const auto & hit : injury.stacks)
-					write(hit.attackerID, hit);
-		clear(placed);
-		return written.str();
-	}
-
-	/// What a row's packets did: by the attacker to `victim`, or by the defenders to the attacker.
-	static std::pair<int64_t, int64_t> total(const std::string & packets, char actor, char victim)
-	{
-		std::pair<int64_t, int64_t> result;
-		std::istringstream read(packets);
-		std::string blow;
-		while(std::getline(read, blow, ';'))
-		{
-			char from = 0, arrow = 0, to = 0, slash = 0;
-			int64_t damage = 0, kills = 0;
-			std::istringstream fields(blow);
-			fields >> from >> arrow >> to >> damage >> slash >> kills;
-			const bool matches = actor == 'A' ? from == 'A' && to == victim : from != 'A' && to == 'A';
-			if(matches)
-			{
-				result.first += damage;
-				result.second += kills;
-			}
-		}
-		return result;
-	}
-
-	/// The forecast `callback` shows for the row's attack, as the battle interface asks for it.
-	static battle::engagement::Forecast shown(const CBattleInfoCallback & callback, const Row & row, const CStack * attacker,
-		const CStack * defender)
-	{
-		if(row.ranged)
-			return battle::engagement::estimateVolley(callback, *attacker, *defender);
-		BattleAttackInfo hit(attacker, defender, 0, false);
-		hit.attackerPos = attacker->getPosition();
-		return battle::engagement::estimateMelee(callback, hit);
-	}
-
-	void check(const Row & row)
-	{
-		SCOPED_TRACE(testing::Message() << row.attacker << " " << row.attackers << " on " << row.defender << " " << row.defenders);
-		EXPECT_EQ(serve(row, false), row.low) << "the server at the attacker's least";
-		EXPECT_EQ(serve(row, true), row.high) << "the server at the attacker's most";
-		const auto placed = place(row);
-		ASSERT_TRUE(placed.attacker && placed.defender);
-		const auto * attacker = placed.attacker;
-		const auto * defender = placed.defender;
-		const auto description = row.ranged ? battle::engagement::rangedEngagement(*battle(), *attacker, *defender)
-			: battle::engagement::meleeEngagement(*battle(), *attacker, *defender, {attacker->getPosition()});
-		ASSERT_TRUE(description.supported()) << description.unsupported;
-		std::vector<BlowRole> roles;
-		for(const auto & blow : description.blows)
-			roles.push_back(blow.role);
-		EXPECT_EQ(roles, row.roles);
-		const auto full = shown(*battle(), row, attacker, defender);
-		ASSERT_TRUE(full.spanned) << full.unspanned;
-		const auto dealtLow = total(row.low, 'A', 'D');
-		const auto dealtHigh = total(row.high, 'A', 'D');
-		const auto takenLow = total(row.low, 'D', 'A');
-		const auto takenHigh = total(row.high, 'D', 'A');
-		EXPECT_EQ(full.dealt.damage.min, dealtLow.first);
-		EXPECT_EQ(full.dealt.damage.max, dealtHigh.first);
-		EXPECT_EQ(full.dealt.kills.min, dealtLow.second);
-		EXPECT_EQ(full.dealt.kills.max, dealtHigh.second);
-		EXPECT_EQ(full.taken.damage.min, takenHigh.first);
-		EXPECT_EQ(full.taken.damage.max, takenLow.first);
-		EXPECT_EQ(full.taken.kills.min, takenHigh.second);
-		EXPECT_EQ(full.taken.kills.max, takenLow.second);
-		if(placed.protector)
-		{
-			const auto onLow = total(row.low, 'A', 'P');
-			const auto onHigh = total(row.high, 'A', 'P');
-			const auto shared = std::ranges::find_if(full.shared, [&](const auto & range)
-				{ return range.attackers && range.victim == placed.protector->unitId(); });
-			ASSERT_NE(shared, full.shared.end()) << "what the protector takes";
-			EXPECT_EQ(shared->range.damage.min, onLow.first);
-			EXPECT_EQ(shared->range.damage.max, onHigh.first);
-			EXPECT_EQ(shared->range.kills.min, onLow.second);
-			EXPECT_EQ(shared->range.kills.max, onHigh.second);
-		}
-		// Each player is shown the same forecast through its own callback.
-		for(const auto player : {PlayerColor(0), PlayerColor(1)})
-		{
-			SCOPED_TRACE(testing::Message() << "player " << player.getNum());
-			const CPlayerBattleCallback view(battle(), player);
-			const auto seen = shown(view, row, attacker, defender);
-			EXPECT_EQ(seen.spanned, full.spanned);
-			for(const auto & [a, b] : {std::pair{seen.dealt.damage, full.dealt.damage}, std::pair{seen.dealt.kills, full.dealt.kills},
-				std::pair{seen.taken.damage, full.taken.damage}, std::pair{seen.taken.kills, full.taken.kills}})
-			{
-				EXPECT_EQ(a.min, b.min);
-				EXPECT_EQ(a.max, b.max);
-			}
-		}
-		clear(placed);
-	}
 };
-
 
 using Role = battle::engagement::BlowRole;
 
@@ -333,14 +85,17 @@ TEST_F(EngagementCanonicalTableTest, CounterfireMatchesTheLiteralTable)
 	defenderSideHero->applyPerkSelection({std::string(newHorizonsArchery::SKILL), std::string(newHorizonsArchery::COUNTERFIRE)});
 	startBattle();
 	beginCombat();
-	// 18 Marksmen at 18 Archers whose hero has Basic Archery and Counterfire: the first shot that
-	// hurts is answered once this round by the Archers still alive, at (1.15 + 0.10 for Basic
-	// Archery) x 0.5 for the distance, then halved: 0.3125. The second Counterfire is planned
-	// but already spent.
-	// Least: 36 x 0.575 = 20, 2 die; 16 alive, 48 x 0.3125 = 15, one Marksman dies; 165 left =
-	// 17 alive, 34 x 0.575 = 19, one dies.
-	// Most: 54 x 0.575 = 31, 3 die; 15 alive, 30 x 0.3125 = 9, none; 31 on a top Archer of 9, 3 die.
-	check(Row{"core:marksman", "core:archer", 18, 18, true, "A>D 20/2; D>A 15/1; A>D 19/1", "A>D 31/3; D>A 9/0; A>D 31/3",
+	// 18 Marksmen at 19 Archers whose hero has Basic Archery and Counterfire: the first shot that
+	// hurts is answered once this round by the Archers still alive at 1.15 (7 on 4) with Basic
+	// Archery's +10% added to it, 1.25, x 0.5 for the distance, then halved: 0.3125. Multiplied
+	// instead, 1.15 x 1.10 = 1.265, it would be 0.31625: 51 x 0.31625 = 16.1, 16, not 15. The
+	// written rules do not say which; the row pins the addition the game makes, so that a change
+	// either way shows here. The second Counterfire is planned but already spent.
+	// Least: 36 x 0.575 = 20, 2 die, 17 alive; 51 x 0.3125 = 15.9, 15, one Marksman dies; 165
+	// left = 17 alive, 34 x 0.575 = 19, one dies.
+	// Most: 54 x 0.575 = 31, 3 die, 159 left = 16 alive; 32 x 0.3125 = 10, one Marksman dies; 17
+	// alive, 51 x 0.575 = 29 on a top Archer of 9, 3 die.
+	check(Row{"core:marksman", "core:archer", 18, 19, true, "A>D 20/2; D>A 15/1; A>D 19/1", "A>D 31/3; D>A 10/1; A>D 29/3",
 		{Role::PRIMARY, Role::COUNTERFIRE, Role::PRIMARY, Role::COUNTERFIRE}});
 }
 

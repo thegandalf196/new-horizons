@@ -110,6 +110,8 @@ set(test_SRCS
 		client/ShortcutSharedBindingTest.cpp
 		../client/gui/ShortcutHandler.cpp
 		../client/battle/BattleForecastCache.cpp
+		../client/battle/BattleSpellHitPreview.cpp
+		server/battles/EngagementLiteralRulesTest.cpp
 		client/BattleForecastCacheTest.cpp
 		hero/LeadershipEfficiencyRulesTest.cpp
 		server/battles/LeadershipEfficiencyBattleTest.cpp
