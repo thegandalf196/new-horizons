@@ -61,9 +61,10 @@ Engagement engagementVolley(const CBattleInfoCallback & battle, const Unit & sho
 	// Counterfire reaction of makeAttack, read without consuming anything.
 	const bool feathered = newHorizonsCoordinatedMarks::deniesRetaliation(battle, BattleAttackInfo(&shooter, &target, 0, true));
 	const bool firstStrike = checks::strikesFirst(target, true, feathered);
-	const bool answers = !feathered && target.hasBonusOfType(BonusType::RANGED_RETALIATION)
-		&& !shooter.hasBonusOfType(BonusType::BLOCKS_RANGED_RETALIATION)
-		&& battle.battleCanShootUnit(&target, answered, leg.from);
+	// An Aerial Supremacy flight answers in the same place; such a volley is not walked.
+	const bool answers = !feathered && (newHorizonsAerialSupremacy::prepare(battle, &target, &shooter)
+		|| (target.hasBonusOfType(BonusType::RANGED_RETALIATION) && !shooter.hasBonusOfType(BonusType::BLOCKS_RANGED_RETALIATION)
+		&& battle.battleCanShootUnit(&target, answered, leg.from)));
 	const bool counterfire = newHorizonsArchery::canUseCounterfire(battle.battleGetOwnerHero(&target), &target)
 		&& battle.battleCanShootUnit(&target, answered, leg.from);
 

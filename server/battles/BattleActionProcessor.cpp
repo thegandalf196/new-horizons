@@ -1263,22 +1263,9 @@ bool BattleActionProcessor::doAttackAction(const CBattleInfoCallback & battle, c
 			BonusCustomSubtype::damageTypeRanged));
 		const bool firstStrike = destinationStack->hasBonus(firstStrikeSelector)
 			&& !destinationStack->hasBonusOfType(BonusType::NOT_ACTIVE) && !featheredDenial;
-		if(!firstStrike)
-			makeAttack(battle, stack, destinationStack, {.targetHex = destinationTile, .first = true, .ranged = true,
-				.archeryRangedDamageMultiplierPercent = newHorizonsArchery::SKIRMISHER_DAMAGE_PERCENT,
-				.perfectMomentSide = perfectMomentSide}, nullptr, nullptr, &rainOfArrows);
-
-		if(!featheredDenial) performOrdinaryRangedRetaliation(battle, destinationStack, stack);
-
-		const int totalRangedAttacks = battle::engagement::blowCount(battle, *stack, ba.side, true);
-		for(int i = firstStrike ? 0 : 1; i < totalRangedAttacks && !armorerLastStandEndedActivation(stack); ++i)
-		{
-			if(stack->alive() && destinationStack->alive() && stack->shots.canUse())
-				makeAttack(battle, stack, destinationStack, {.targetHex = destinationTile, .attackIndex = i,
-					.first = i == 0, .ranged = true,
-					.archeryRangedDamageMultiplierPercent = newHorizonsArchery::SKIRMISHER_DAMAGE_PERCENT,
-					.perfectMomentSide = i == 0 ? perfectMomentSide : BattleSide::NONE}, nullptr, nullptr, &rainOfArrows);
-		}
+		walkVolley(battle, stack, destinationStack, {.targetHex = destinationTile, .first = true, .ranged = true,
+			.archeryRangedDamageMultiplierPercent = newHorizonsArchery::SKIRMISHER_DAMAGE_PERCENT, .perfectMomentSide = perfectMomentSide},
+			battle::engagement::blowCount(battle, *stack, ba.side, true), firstStrike, !featheredDenial, nullptr, rainOfArrows, [] { return true; }, [] {});
 
 		removeBonuses(battle, stack, attackerBonusesToRemove);
 		removeBonuses(battle, destinationStack, defenderBonusesToRemove);
@@ -1286,8 +1273,6 @@ bool BattleActionProcessor::doAttackAction(const CBattleInfoCallback & battle, c
 		finalizeOpportunistSequence(battle, stack, std::max(0, beforeAttackSpeed - movementSpent), allowPursuitContinuation);
 		return true;
 	}
-
-	int totalAttacks = battle::engagement::blowCount(battle, *stack, ba.side, false);
 
 	bool ferocityApplied = false;
 	bool destroyedEnemy = false;
@@ -1310,85 +1295,89 @@ bool BattleActionProcessor::doAttackAction(const CBattleInfoCallback & battle, c
 	const bool firstStrike = openingAttackTarget->hasBonus(firstStrikeSelector) && !openingAttackTarget->hasBonusOfType(BonusType::NOT_ACTIVE)
 		&& !newHorizonsCoordinatedMarks::deniesRetaliation(battle, BattleAttackInfo(stack, openingAttackTarget, movementResult.distance, false));
 
-	for (int i = 0; i < totalAttacks && !armorerLastStandEndedActivation(stack)
-		&& !newHorizonsFrozen::isFrozen(*stack); ++i)
+	// The blows come in the order the engagement describes; each is made under the conditions
+	// below, judged on the units as they are when its turn comes.
+	using battle::engagement::BlowRole;
+	const auto engagement = battle::engagement::meleeEngagement(battle, *stack, *destinationStack,
+		{stack->getPosition(), movementResult.distance, movementResult.voluntaryFlightDistance});
+	const int totalAttacks = battle::engagement::blowCount(battle, *stack, ba.side, false);
+	int begun = -1; // the attacker's blow whose target and conditions below were read
+	const CStack * attackTarget = nullptr;
+	bool frozenBeforeHit = false, featheredBeforeHit = false;
+	for(const auto & blow : engagement.blows)
 	{
-		const CStack * attackTarget = resolveAttackTarget();
-		if(!attackTarget)
-			return false;
-		// Shatter removes the marker after damage, but that hit still denies
-		// retaliation. Keep this attack-local receipt, not another saved flag.
-		const bool frozenBeforeHit = newHorizonsFrozen::isFrozen(*attackTarget);
-		const bool featheredBeforeHit = newHorizonsCoordinatedMarks::deniesRetaliation(battle,
-			BattleAttackInfo(stack, attackTarget, movementResult.distance, false));
-		//first strike
-		bool firstStrikeBlocked = stack->hasBonusOfType(BonusType::BLOCKS_RETALIATION);
-		if(i == 0 && firstStrike && openingAttackTarget->ableToRetaliate()
-			&& !stack->isInvincible() && !longWeaponAttack && !longReachAttack)
+		const bool answer = blow.role == BlowRole::FIRST_STRIKE || blow.role == BlowRole::RETALIATION;
+		if(!answer && (blow.role != BlowRole::PRIMARY || blow.actor != stack->unitId()))
+			continue; // pre-emptive strikes and Overwatch shots resolve inside makeAttack and moveStack
+		const int i = answer ? 0 : blow.index;
+		// A stack with no attacks where it stands makes none, nor draws an answer.
+		if((blow.kills > 0 && !ferocityApplied) || totalAttacks <= 0 || (blow.kills == 0 && i >= totalAttacks))
+			continue;
+		if(i != begun)
 		{
-			const BattleAttackInfo denial(stack, openingAttackTarget, movementResult.distance, false);
-			if(battleDefiant::consume(*gameHandler, battle, denial, newHorizonsArmorer::DefiantDenialCause::INNATE_BLOCK))
-				firstStrikeBlocked = battle.battleHasMagicalRetaliationBlock(stack);
+			if(armorerLastStandEndedActivation(stack) || newHorizonsFrozen::isFrozen(*stack))
+				break;
+			begun = i;
+			if(!(attackTarget = resolveAttackTarget()))
+				return false;
+			// Shatter removes the marker after damage, but that hit still denies retaliation.
+			frozenBeforeHit = newHorizonsFrozen::isFrozen(*attackTarget);
+			featheredBeforeHit = newHorizonsCoordinatedMarks::deniesRetaliation(battle,
+				BattleAttackInfo(stack, attackTarget, movementResult.distance, false));
 		}
-		if(i == 0 && firstStrike && openingAttackTarget->ableToRetaliate() && !firstStrikeBlocked
-			&& !stack->isInvincible() && !longWeaponAttack && !longReachAttack
-			&& !battleConsecratedArms::fearlessAdvance(*gameHandler, battle, *stack))
+		if(blow.role == BlowRole::FIRST_STRIKE)
 		{
-			makeAttack(battle, openingAttackTarget, stack, {.targetHex = stack->getPosition(), .first = true,
-				.counter = true, .retaliation = true});
+			if(!firstStrike || !openingAttackTarget->ableToRetaliate() || stack->isInvincible() || longWeaponAttack || longReachAttack)
+				continue;
+			const BattleAttackInfo denial(stack, openingAttackTarget, movementResult.distance, false);
+			if(stack->hasBonusOfType(BonusType::BLOCKS_RETALIATION) && (battle.battleHasMagicalRetaliationBlock(stack)
+				|| !battleDefiant::consume(*gameHandler, battle, denial, newHorizonsArmorer::DefiantDenialCause::INNATE_BLOCK)))
+				continue;
+			if(battleConsecratedArms::fearlessAdvance(*gameHandler, battle, *stack))
+				continue;
+			makeAttack(battle, openingAttackTarget, stack, {.targetHex = stack->getPosition(), .first = true, .counter = true, .retaliation = true});
 			if(armorerLastStandEndedActivation(stack))
 				break;
 		}
-
 		//move can cause death, eg. by walking into the moat, first strike can cause death or paralysis/petrification
-		if(stack->alive() && !stack->hasBonusOfType(BonusType::NOT_ACTIVE)
+		else if(blow.role == BlowRole::PRIMARY && stack->alive() && !stack->hasBonusOfType(BonusType::NOT_ACTIVE)
 			&& !newHorizonsFrozen::isFrozen(*stack) && attackTarget->alive())
 		{
-			//no distance travelled on second attack
-			// Pass the originally selected Ward to makeAttack so Protect can
-			// consume its first interception atomically; attackTarget is only the
-			// resolved recipient used for local retaliation checks below.
+			// No distance on later blows. The originally selected Ward goes to makeAttack so Protect can
+			// consume its first interception atomically; attackTarget is the recipient that answers.
 			makeAttack(battle, stack, destinationStack, {.targetHex = destinationTile, .distance = (i ? 0 : movementResult.distance), .voluntaryFlightDistance = (i ? 0 : movementResult.voluntaryFlightDistance), .attackIndex = i, .first = i == 0, .perfectMomentSide = i == 0 ? perfectMomentSide : BattleSide::NONE, .manaLeechSequenceSpent = &manaLeechSequenceSpent, .dreadCavalryDamagePercent = dreadCavalry.percent}, &destroyedEnemy, &relentlessAssault, nullptr, &vanishKill, &dreadCavalry, &completedPrimaryTarget);
 			if(armorerLastStandEndedActivation(stack))
 				break;
 
-			if(!ferocityApplied && stack->hasBonusOfType(BonusType::FEROCITY))
+			if(const auto ferocity = ferocityApplied ? nullptr : stack->getBonus(Selector::type()(BonusType::FEROCITY)))
+				ferocityApplied = defenderInitialQuantity - destinationStack->getCount() >= (ferocity->parameters ? ferocity->parameters->toNumber() : 1);
+		}
+		else if(blow.role == BlowRole::RETALIATION)
+		{
+			//we check retaliation twice, so if it unblocked during attack it will work only on next attack
+			bool counterBlocked = stack->hasBonusOfType(BonusType::BLOCKS_RETALIATION);
+			bool shroudBlocked = battle.battleShroudDeniesRetaliation(
+				BattleAttackInfo(stack, attackTarget, movementResult.distance, false));
+			if(stack->alive() && !stack->isInvincible() && !longWeaponAttack && !longReachAttack
+				&& !frozenBeforeHit && !firstStrike && attackTarget->ableToRetaliate())
 			{
-				auto ferocityBonus = stack->getBonus(Selector::type()(BonusType::FEROCITY));
-				int32_t requiredCreaturesToKill = ferocityBonus->parameters ? ferocityBonus->parameters->toNumber() : 1;
-				if(defenderInitialQuantity - destinationStack->getCount() >= requiredCreaturesToKill)
-				{
-					ferocityApplied = true;
-					int additionalAttacksCount = stack->valOfBonuses(BonusType::FEROCITY);
-					totalAttacks += additionalAttacksCount;
-				}
+				const BattleAttackInfo denial(stack, attackTarget, movementResult.distance, false);
+				if(battleDefiant::consume(*gameHandler, battle, denial, newHorizonsArmorer::DefiantDenialCause::INNATE_BLOCK))
+					counterBlocked = battle.battleHasMagicalRetaliationBlock(stack);
+				if(shroudBlocked && battleDefiant::consume(*gameHandler, battle, denial,
+					newHorizonsArmorer::DefiantDenialCause::EXPERT_SHROUD))
+					shroudBlocked = false;
 			}
-		}
-
-		//counterattack
-		//we check retaliation twice, so if it unblocked during attack it will work only on next attack
-		bool counterBlocked = stack->hasBonusOfType(BonusType::BLOCKS_RETALIATION);
-		bool shroudBlocked = battle.battleShroudDeniesRetaliation(
-			BattleAttackInfo(stack, attackTarget, movementResult.distance, false));
-		if(stack->alive() && !stack->isInvincible() && !longWeaponAttack && !longReachAttack
-			&& !frozenBeforeHit && i == 0 && !firstStrike && attackTarget->ableToRetaliate())
-		{
-			const BattleAttackInfo denial(stack, attackTarget, movementResult.distance, false);
-			if(battleDefiant::consume(*gameHandler, battle, denial, newHorizonsArmorer::DefiantDenialCause::INNATE_BLOCK))
-				counterBlocked = battle.battleHasMagicalRetaliationBlock(stack);
-			if(shroudBlocked && battleDefiant::consume(*gameHandler, battle, denial,
-				newHorizonsArmorer::DefiantDenialCause::EXPERT_SHROUD))
-				shroudBlocked = false;
-		}
-		if(battle::canRetaliateAfterOrdinaryMelee(*stack, *attackTarget,
-			{counterBlocked, longWeaponAttack, longReachAttack, i, firstStrike, shroudBlocked, frozenBeforeHit || featheredBeforeHit})
-			&& !battleConsecratedArms::fearlessAdvance(*gameHandler, battle, *stack))
-		{
-			makeAttack(battle, attackTarget, stack, {.targetHex = stack->getPosition(), .first = true,
-				.counter = true, .retaliation = true,
-				.defenderVoluntaryTravelDistance = i == 0 ? movementResult.distance : 0});
-			if(armorerLastStandEndedActivation(stack))
-				break;
+			if(battle::canRetaliateAfterOrdinaryMelee(*stack, *attackTarget,
+				{counterBlocked, longWeaponAttack, longReachAttack, 0, firstStrike, shroudBlocked, frozenBeforeHit || featheredBeforeHit})
+				&& !battleConsecratedArms::fearlessAdvance(*gameHandler, battle, *stack))
+			{
+				makeAttack(battle, attackTarget, stack, {.targetHex = stack->getPosition(), .first = true,
+					.counter = true, .retaliation = true,
+					.defenderVoluntaryTravelDistance = movementResult.distance});
+				if(armorerLastStandEndedActivation(stack))
+					break;
+			}
 		}
 	}
 

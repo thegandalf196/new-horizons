@@ -13,8 +13,10 @@
 #include "../../../lib/battle/BattleAttackInfo.h"
 #include "../../../lib/battle/CPlayerBattleCallback.h"
 #include "../../../lib/battle/NewHorizonsArmorer.h"
+#include "../../../lib/battle/NewHorizonsCoordinatedMarks.h"
 #include "../../../lib/battle/NewHorizonsOffense.h"
 #include "../../../lib/battle/NewHorizonsShroud.h"
+#include "../../../lib/bonuses/BonusParameters.h"
 #include "../../../lib/bonuses/BonusSelector.h"
 #include "../../../lib/serializer/CMemorySerializer.h"
 #include "../../../AI/BattleAI/HypotheticBattle.h"
@@ -371,4 +373,48 @@ TEST_F(NewHorizonsDefiantTest, CurrentStateAndConsumptionPacketRejectLossyOldSer
 	ArmorerDefiantState invalid;
 	invalid.lastConsumedRound = -2;
 	EXPECT_THROW(invalid.validate(), std::runtime_error);
+}
+
+TEST_F(NewHorizonsDefiantTest, ASpellEffectBlockBesideAnInnateOneKeepsDefiantUnspent)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare());
+	auto * source = unit(BattleSide::ATTACKER, 92);
+	auto * target = unit(BattleSide::DEFENDER, 93, 1000);
+	blockRetaliation(source);
+	source->addNewBonus(std::make_shared<Bonus>(BonusDuration::ONE_BATTLE,
+		BonusType::BLOCKS_RETALIATION, BonusSource::SPELL_EFFECT, 1, BonusSourceID(SpellID(SpellID::HYPNOTIZE))));
+	beginCombat();
+	// Defiant lifts only the innate block; the answer stays denied, so Defiant is not used up.
+	ASSERT_TRUE(battle()->battleCanUseDefiant(BattleAttackInfo(source, target, 0, false), Cause::INNATE_BLOCK));
+	server.attacks.clear();
+	ASSERT_TRUE(strike(source, target));
+	EXPECT_EQ(counters(target), 0);
+	EXPECT_EQ(battle()->getArmorerDefiantState(BattleSide::DEFENDER).lastConsumedRound, -1);
+}
+
+TEST_F(NewHorizonsDefiantTest, AnAnswerCoordinatedMarksDenyKeepsDefiantUnspent)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare());
+	auto * source = unit(BattleSide::ATTACKER, 92);
+	auto * target = unit(BattleSide::DEFENDER, 93, 1000);
+	auto * marker = unit(BattleSide::ATTACKER, 126);
+	blockRetaliation(source);
+	// Feathered Feint's denial, left on the target by another attacking stack.
+	auto denial = std::make_shared<Bonus>(BonusDuration::N_TURNS, BonusType::NONE, BonusSource::HERO_SPECIAL, 1,
+		BonusSourceID(HeroTypeID(HeroTypeID::decode("core:lorelei"))), BonusSubtypeID(), BonusValueType::BASE_NUMBER);
+	denial->turnsRemain = 1;
+	denial->stacking = "new-horizons:ordinary-creature-specialty:core:lorelei:featheredFeintDenial";
+	denial->statusIdentity = "featheredFeintDenial";
+	denial->statusTags = {BonusStatusTag::DEBUFF, BonusStatusTag::NON_TRANSFERABLE};
+	denial->parameters = std::make_shared<BonusParameters>(std::vector<int32_t>{
+		static_cast<int32_t>(BattleSide::ATTACKER), static_cast<int32_t>(marker->unitId())});
+	target->addNewBonus(denial);
+	beginCombat();
+	const BattleAttackInfo attack(source, target, 0, false);
+	ASSERT_TRUE(newHorizonsCoordinatedMarks::deniesRetaliation(*battle(), attack));
+	ASSERT_TRUE(battle()->battleCanUseDefiant(attack, Cause::INNATE_BLOCK));
+	server.attacks.clear();
+	ASSERT_TRUE(strike(source, target));
+	EXPECT_EQ(counters(target), 0);
+	EXPECT_EQ(battle()->getArmorerDefiantState(BattleSide::DEFENDER).lastConsumedRound, -1);
 }

@@ -80,6 +80,9 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
   moats and Land Mines the attacker meets on its way, Quicksand that holds it,
   and a Skirmisher's shot after its move are counted. A move through other
   units or the gate, or a Secret Tunnel sortie, shows the plain estimate.
+- **Defiant is no longer used up when the retaliation is denied anyway,** as
+  by a spell's retaliation block beside the attacker's own or by Feathered
+  Feint's mark.
 - **Forecasts account for the enemy hero's perks.** An attack forecast reads
   whatever changes what the attack deals or which blows it makes, such as the
   enemy hero's perks and specialties and an enemy creature's spells after a

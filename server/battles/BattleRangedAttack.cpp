@@ -87,6 +87,50 @@ bool BattleActionProcessor::performPendingRangedFollowUp(const CBattleInfoCallba
 	return true;
 }
 
+bool BattleActionProcessor::walkVolley(const CBattleInfoCallback & battle, const CStack *& stack, const CStack *& target,
+	AttackDescriptor shot, int shots, bool firstStrike, bool answered, RelentlessAssaultActionContext * relentlessAssault,
+	RainOfArrowsAction & rainOfArrows, const std::function<bool()> & reacquire, const std::function<void()> & beyondOpening)
+{
+	using battle::engagement::BlowRole;
+	// A shot at an empty hex has no target to answer: its shots alone.
+	std::vector<battle::engagement::Blow> blows;
+	if(target)
+		blows = battle::engagement::rangedEngagement(battle, *stack, *target).blows;
+	else
+		for(int index = 0; index < std::max(1, shots); ++index)
+			blows.push_back({.actor = stack->unitId(), .ranged = true, .index = index});
+	bool beyond = false;
+	for(const auto & blow : blows)
+	{
+		// Relentless Barrage follows the volley on its own; Counterfire answers inside makeAttack.
+		if(blow.barrage)
+			break;
+		const bool opening = blow.role == BlowRole::PRIMARY && blow.index == 0 && !firstStrike;
+		if(!opening && !std::exchange(beyond, true))
+			beyondOpening();
+		if(blow.role == BlowRole::RANGED_RETALIATION && answered)
+			performOrdinaryRangedRetaliation(battle, target, stack);
+		else if(blow.role != BlowRole::PRIMARY || (!opening && (blow.index >= shots || !stack->alive() || (target && !target->alive())
+			|| !stack->shots.canUse() || armorerLastStandEndedActivation(stack))))
+			continue;
+		else
+		{
+			// When the target strikes first the opening shot is not made, so the first shot made
+			// here is the one abilities fire on.
+			auto made = shot;
+			made.attackIndex = blow.index;
+			made.first = blow.index == 0;
+			made.perfectMomentSide = blow.index == 0 ? shot.perfectMomentSide : BattleSide::NONE;
+			makeAttack(battle, stack, target, made, nullptr, relentlessAssault, &rainOfArrows);
+		}
+		if(!reacquire())
+			return false;
+	}
+	if(!beyond)
+		beyondOpening();
+	return true;
+}
+
 bool BattleActionProcessor::doShootActionCore(const CBattleInfoCallback & battle, const BattleAction & ba,
 	bool allowPursuitContinuation)
 {
@@ -163,40 +207,21 @@ bool BattleActionProcessor::doShootActionCore(const CBattleInfoCallback & battle
 		firstStrike = destinationStack->hasBonus(firstStrikeSelector) && !destinationStack->hasBonusOfType(BonusType::NOT_ACTIVE) && !featheredDenial;
 	}
 
-	if (!firstStrike)
-	{
-		makeAttack(battle, stack, destinationStack, {.targetHex = destination, .first = true, .ranged = true, .perfectMomentSide = perfectMomentSide, .equipmentPoisonSpent = &equipmentPoisonSpent, .hostileCreatureKills = &sequenceKills}, nullptr, &relentlessAssault, &rainOfArrows);
-		if(!reacquire()) return true;
-	}
-
-	BonusList attackerBonusesToRemove = *stack->getAllBonuses(Bonus::untilAfterAttackSequence);	//they need to be gathered here since bonuses with this duration added during attack (like blind) should not be removed
+	// Bonuses lasting until after the attack sequence are gathered after the opening shot, so that
+	// those it adds (like Blind) are not removed.
+	BonusList attackerBonusesToRemove;
 	BonusList defenderBonusesToRemove;
-	if (destinationStack)
-		defenderBonusesToRemove = *destinationStack->getAllBonuses(Bonus::untilAfterAttackSequence);
-
-	//ranged counterattack
-	if(!emptyTileAreaAttack)
+	const auto gather = [&]()
 	{
-		if(!featheredDenial) performOrdinaryRangedRetaliation(battle, destinationStack, stack);
-		if(!reacquire()) return true;
-	}
-	//allow more than one additional attack
-
+		attackerBonusesToRemove = *stack->getAllBonuses(Bonus::untilAfterAttackSequence);
+		if(destinationStack)
+			defenderBonusesToRemove = *destinationStack->getAllBonuses(Bonus::untilAfterAttackSequence);
+	};
 	const int totalRangedAttacks = battle::engagement::blowCount(battle, *stack, ba.side, true);
-
-	for(int i = firstStrike ? 0:1; i < totalRangedAttacks; ++i)
-	{
-		if(stack->alive()
-			&& (emptyTileAreaAttack || destinationStack->alive())
-		&& stack->shots.canUse()
-		&& !armorerLastStandEndedActivation(stack))
-		{
-			// when the defender strikes first the opening shot above is skipped and this loop makes
-			// it instead, so the shot that abilities fire on is the first one this loop makes
-			makeAttack(battle, stack, destinationStack, {.targetHex = destination, .attackIndex = i, .first = i == 0, .ranged = true, .perfectMomentSide = i == 0 ? perfectMomentSide : BattleSide::NONE, .equipmentPoisonSpent = &equipmentPoisonSpent, .hostileCreatureKills = &sequenceKills}, nullptr, &relentlessAssault, &rainOfArrows);
-			if(!reacquire()) return true;
-		}
-	}
+	if(!walkVolley(battle, stack, destinationStack, {.targetHex = destination, .first = true, .ranged = true,
+		.perfectMomentSide = perfectMomentSide, .equipmentPoisonSpent = &equipmentPoisonSpent, .hostileCreatureKills = &sequenceKills},
+		totalRangedAttacks, firstStrike, !featheredDenial, &relentlessAssault, rainOfArrows, reacquire, gather))
+		return true;
 
 	if(destinationStack && sequenceKills > 0)
 		performRelentlessBarrage(battle, stack, destinationStack, destination, totalRangedAttacks, relentlessAssault, rainOfArrows);

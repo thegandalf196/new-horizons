@@ -169,3 +169,42 @@ TEST_F(EngagementPathTest, SkirmisherMovesThenShootsAtItsReducedDamage)
 			}));
 		}
 }
+
+TEST_F(EngagementPathTest, AForecastDoesNotReadAMineItsSideCannotSee)
+{
+	startGame();
+	startBattle();
+	auto * attacker = addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), BattleHex(5, 5), 10);
+	auto * defender = addStack(BattleSide::DEFENDER, creatureByName("core:swordsman"), BattleHex(10, 5), 20);
+	ASSERT_TRUE(attacker && defender);
+	place(SpellID::LAND_MINE, "core:landMineTrigger", BattleHex(7, 5), false, true);
+	const auto mine = battle()->battleGetObstacleByID(obstacleId);
+	ASSERT_TRUE(mine);
+	// A battlefield none of the attacking side is native to, so that side does not see the mine.
+	for(const auto terrain : {ETerrainId::DIRT, ETerrainId::SAND, ETerrainId::GRASS, ETerrainId::SNOW, ETerrainId::SWAMP,
+		ETerrainId::ROUGH, ETerrainId::SUBTERRANEAN, ETerrainId::LAVA})
+	{
+		battle()->terrainType = terrain;
+		if(!battle()->battleIsObstacleVisibleForSide(*mine, BattleSide::ATTACKER))
+			break;
+	}
+	ASSERT_FALSE(battle()->battleIsObstacleVisibleForSide(*mine, BattleSide::ATTACKER));
+	beginCombat();
+	calm(attacker, defender);
+	const BattleHex from(9, 5);
+	const int distance = static_cast<int>(battle()->battleGetDistances(attacker, attacker->getPosition())[from.toInt()]);
+	const battle::engagement::Leg leg{from, distance, 0};
+	// The battle itself knows the mine lies on the way.
+	const auto known = battle::engagement::meleeEngagement(*battle(), *attacker, *defender, leg);
+	EXPECT_EQ(known.leg.hazards.size(), 1u);
+	// The attacking player's forecast is built without it: the owner's ruling lets a forecast read
+	// the enemy hero's perks, not a hidden mine. The fight may then fall outside the range shown.
+	const CPlayerBattleCallback view(battle(), battle()->sideToPlayer(BattleSide::ATTACKER));
+	const auto seen = battle::engagement::meleeEngagement(view, *attacker, *defender, leg);
+	EXPECT_TRUE(seen.leg.hazards.empty());
+	EXPECT_TRUE(seen.leg.path.empty());
+	battle()->activeStack = attacker->unitId();
+	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), battle()->sideToPlayer(BattleSide::ATTACKER),
+		BattleAction::makeMeleeAttack(attacker, defender->getPosition(), from)));
+	EXPECT_FALSE(battle()->battleGetObstacleByID(obstacleId)) << "the mine went off under the attacker";
+}
