@@ -26,6 +26,11 @@ BattleStackMoved) is listed here with what the walk does about it:
 
 A new, moved or removed writer fails until this list says what the walk does about it.
 
+The scan finds only packets declared in server/battles. The writers an attack reaches
+through lib/ (a packet applied by a lib function) or through a spell cast are kept by
+hand in CALLED_WRITERS: each named function must still appear in its file, with the
+same dispositions and checks as above.
+
 What a text check does not catch, stated plainly:
 
 * a packet declared outside server/battles, or built by a helper with another name;
@@ -192,7 +197,8 @@ WRITERS = {
         "BattleFlowProcessor::completeStunnedActivation": (2, OUTSIDE, "activation", []),
     },
     "BattleTentRiders.cpp": {
-        "publish": (1, OUTSIDE, "First Aid Tent riders", []),
+        "publish": (1, SHARED, "First Aid Tent riders at activation, and the tonic's healing after the attacker's "
+                               "melee blow (resolveTentTonic)", ["newHorizonsEquipment::tentTonicRestoration"]),
     },
     "BattleToxicSting.cpp": {
         "apply": (1, CHANCE, "Toxic Sting: its poison ticks at the unit's activation and changes no damage, answer or "
@@ -240,6 +246,56 @@ WRITERS = {
         "publishUnitState": (1, OUTSIDE, "First Aid Tent", []),
     },
 }
+
+
+# Writers an attack reaches that the scan cannot see: file -> function -> (disposition, what, names).
+CALLED_WRITERS = {
+    "lib/battle/ArcaneReprisal.cpp": {
+        "publishReprisals": (SHARED, "Arcane Reprisal's magical strike back at the unit that struck",
+                             ["arcaneInspiration::captureReprisal", "arcaneInspiration::reprisalDamage"]),
+    },
+    "lib/battle/RedemptionEvent.cpp": {
+        "RedemptionEvent::complete": (WALKED, "Vicarious Redemption's shields from the kills of an attack or a cast",
+                                      ["gainRedemptionShield", "COMMUNION_OF_SAINTS"]),
+    },
+    "lib/combatScripts/nativeEvents/NativeEventPackets.cpp": {
+        "damage": (WALKED, "attack-event reactions' damage (Fire Shield)", ["engagementReact"]),
+        "heal": (WALKED, "attack-event reactions' healing (Life Drain)", ["engagementReact"]),
+    },
+    "server/battles/BattlePassiveDivineMandate.cpp": {
+        "BattleActionProcessor::castDivineFury": (REFUSED, "Divine Fury's Holy Wrath, a hero spell cast after a blow",
+                                                  ["Divine Fury"]),
+    },
+    "server/battles/BattleAttackCasting.cpp": {
+        "BattleActionProcessor::handleAfterAttackCasting": (WALKED, "the spells cast after an attack", ["afterHit::land"]),
+    },
+    "server/battles/BattleActionProcessor.cpp": {
+        "consumeHeroOrderUnit": (REFUSED, "a Charge the first blow spends, ending what the Order gives the later ones",
+                                 ["a Charge spent by the first blow"]),
+    },
+    "server/battles/BattleTentRiders.cpp": {
+        "resolveTentTonic": (SHARED, "the Tent's tonic after the attacker's melee blow",
+                             ["newHorizonsEquipment::tentTonicRestoration"]),
+    },
+}
+
+
+def called_issues(repo: Path, walk: str) -> list[str]:
+    issues: list[str] = []
+    for relative, functions in CALLED_WRITERS.items():
+        source = (repo / relative).read_text()
+        for function, (disposition, _, names) in functions.items():
+            if function.split("::")[-1] not in source:
+                issues.append(f"{relative}: {function} is listed but no longer appears there")
+            for name in names:
+                if disposition == REFUSED:
+                    if f'"{name}"' not in walk:
+                        issues.append(f"{relative}: {function}: the walk names no refusal \"{name}\"")
+                elif name not in walk and name.split("::")[-1] not in walk:
+                    issues.append(f"{relative}: {function}: {name} does not appear in {WALK}")
+                if disposition == SHARED and name.split("::")[-1] not in source:
+                    issues.append(f"{relative}: {function}: {name} does not appear in its file")
+    return issues
 
 
 def function_name(node) -> str:
@@ -301,6 +357,7 @@ def main(repo: Path | None = None) -> int:
                 issues.append(f"{ROOT}{key[0]}: {key[1]}: {name} does not appear in the server file")
     for key in sorted(listed - set(found)):
         issues.append(f"{ROOT}{key[0]}: {key[1]} is listed but writes no unit state any more")
+    issues += called_issues(repo, walk)
     for issue in issues:
         print(issue)
     print(f"Attack state writers: {len(found)} functions, {len(issues)} issues")

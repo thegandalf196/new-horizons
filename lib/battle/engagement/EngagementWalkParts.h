@@ -5,6 +5,7 @@
 #include "EngagementCache.h"
 #include "EngagementEvents.h"
 #include "EngagementUnit.h"
+#include "../ArcaneReprisal.h"
 #include "../LuckStrikesSpent.h"
 #include "../UnitShieldState.h"
 
@@ -85,6 +86,8 @@ struct EngagementSpent
 	std::vector<EngagementTarget> targets;
 	std::vector<EngagementReaction> reactions;
 	std::vector<uint32_t> destroyed;
+	/// Arcane Reprisal's strikes back for the blow's hits, sent once its packet is over.
+	std::vector<arcaneInspiration::Reprisal> reprisals;
 	/// The blow's Unbroken Vow casualty quotas, one for each unit it strikes (one packet's AttackContext).
 	std::map<uint32_t, VowCasualtyQuota> vow;
 	const BlowObserver * observer = nullptr;
@@ -114,6 +117,8 @@ cache::UnitFacts engagementFacts(const CBattleInfoCallback & battle, const Unit 
 /// The server's conditions for a blow, judged on the units as they are at that moment.
 bool engagementGateHolds(const CBattleInfoCallback & battle, const Blow & blow, const CUnitState & actor,
 	const CUnitState & victim, int64_t previousDamage, bool answersLost, int64_t killed);
+/// A stack the server leaves to rise again (Rebirth) once it is destroyed.
+bool walkRises(const CUnitState & unit);
 /// Counts what a hit did: on the two as dealt or taken, on any other unit by unit and side.
 void walkRecord(const Engagement & engagement, Outcome & outcome, uint32_t victim, bool attackers, int64_t damage,
 	int64_t kills);
@@ -135,17 +140,30 @@ public:
 	WalkedUnit * get(uint32_t id);
 	/// A live unit as the walk has it now.
 	const Unit & current(const Unit & live);
+	/// The walk's copy of a unit, without making one; null when it has none.
+	const CUnitState * walked(uint32_t id) const;
 };
+
+/// Whether blow `index` meets a unit the walk has dead that the server raised again: its victim,
+/// a further victim it strikes for certain, or the actor of a blow that is no answer.
+bool engagementRisen(const Engagement & engagement, int index, const Blow & blow, const WalkedUnit * actorUnit,
+	const WalkedUnit * victimUnit, const EngagementParty & party);
 
 /// Armorer Defiant lets `unit` answer despite No Quarter or a Paralyzing Gaze token, once a
 /// round for its side: true when it does so now.
 bool engagementDefiant(const CBattleInfoCallback & battle, const Unit & unit, bool usable, EngagementSpent & spent);
 /// What a landed blow leaves on the units the walk plays, as makeAttack sends it once the packet
-/// is applied: the primary strike's plans, the striker's fields and effects, and No Quarter.
-/// `temporaryBefore`: the victim's temporary Health before the blow.
+/// is applied: Vicarious Redemption's shields, the primary strike's plans, the Tent's tonic,
+/// Arcane Reprisal, the striker's fields and effects, and No Quarter. `temporaryBefore`: the
+/// victim's temporary Health before the blow.
 void engagementAftermath(const CBattleInfoCallback & battle, EngagementParty & party, const Blow & blow,
 	const BattleAttackInfo & info, WalkedUnit & actorUnit, WalkedUnit & victimUnit, int64_t temporaryBefore,
-	EngagementSpent & spent);
+	EngagementSpent & spent, Outcome & outcome);
+/// Vicarious Redemption once an event's hits are over (RedemptionEvent): each living unit with
+/// the prayer gains a shield from its own creatures `kills` took, and under Communion of Saints
+/// from its allies'. `kills`: each struck unit and the creatures it lost.
+void engagementRedemption(const CBattleInfoCallback & battle, EngagementParty & party,
+	const std::vector<std::pair<uint32_t, int64_t>> & kills);
 /// Focus Magic's payment for a shot (consumeAcceptedStrike), after the blow's afterAttack.
 void engagementFocusPaid(const Blow & blow, WalkedUnit & actorUnit);
 

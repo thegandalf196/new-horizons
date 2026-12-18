@@ -21,6 +21,7 @@ public:
 	WalkedUnit & operator=(const WalkedUnit &) = delete;
 
 	CUnitState & state() { return projected ? *projected : *plain; }
+	const CUnitState & state() const { return projected ? *projected : *plain; }
 	/// Ends the effects `selector` picks, as the server removes them; effects added later stay.
 	/// Only a unit that held an effect that a blow ends, or that a blow changed, is searched.
 	void end(const CSelector & selector);

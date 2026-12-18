@@ -35,12 +35,6 @@ bool walkLuckReachesAll(const CBattleInfoCallback & battle)
 		: LIBRARY->engineSettings()->getBoolean(EGameSettings::COMBAT_LUCKY_STRIKE_AFFECTS_ALL_TARGETS);
 }
 
-/// A stack the server leaves to rise again is not destroyed for Cleave.
-bool walkRises(const CUnitState & unit)
-{
-	return unit.valOfBonuses(BonusType::REBIRTH) > 0 && unit.canCast() && unit.getPhantomInitialIntegrity() == 0;
-}
-
 /// Where a blow striking within `range` kills one more creature of `victim`: the least it strikes
 /// for each further kill, found on copies of the unit. More than MAX_THRESHOLDS: none, and crowded.
 void walkKillThresholds(const CUnitState & victim, const DamageRange & range, DamageProvenance provenance,
@@ -85,6 +79,32 @@ void walkKillThresholds(const CUnitState & victim, const DamageRange & range, Da
 	}
 }
 
+}
+
+/// A stack the server leaves to rise again is not destroyed for Cleave.
+bool walkRises(const CUnitState & unit)
+{
+	return unit.valOfBonuses(BonusType::REBIRTH) > 0 && unit.canCast() && unit.getPhantomInitialIntegrity() == 0;
+}
+
+/// Whether blow `index` meets a unit the walk has dead that the server raised again: its victim,
+/// a further victim it strikes for certain, or the actor of a blow that is no answer.
+bool engagementRisen(const Engagement & engagement, int index, const Blow & blow, const WalkedUnit * actorUnit,
+	const WalkedUnit * victimUnit, const EngagementParty & party)
+{
+	const auto risen = [&party](uint32_t id)
+	{
+		const auto * unit = party.walked(id);
+		return unit && !unit->alive() && walkRises(*unit);
+	};
+	const bool answer = blow.role == BlowRole::RETALIATION || blow.role == BlowRole::FIRST_STRIKE
+		|| blow.role == BlowRole::RANGED_RETALIATION;
+	if((victimUnit && risen(blow.victim)) || (!answer && actorUnit && risen(blow.actor)))
+		return true;
+	return std::ranges::any_of(engagement.shares, [&](const Share & share)
+	{
+		return share.ofBlow == index && share.kind == ShareKind::AREA && risen(share.victim);
+	});
 }
 
 EngagementConsumed engagementConsumed(const CBattleInfoCallback & battle, const BattleAttackInfo & info,
@@ -159,6 +179,8 @@ EngagementHit engagementHit(const CBattleInfoCallback & battle, const Engagement
 	// What the hit takes: shields and the unit's health cap it, and a clone takes none of it.
 	int64_t postShield = 0;
 	victim.damageWithContext(struck, false, strikeProvenance(info.attacker, info.physicalDamage), context, &postShield);
+	if(const auto reprisal = arcaneInspiration::captureReprisal(battle, info, postShield))
+		spent.reprisals.push_back(*reprisal);
 	// What the victim lost: a clone vanishes whole, whatever the blow's amount.
 	result.damage = healthBefore - victim.getAvailableHealth();
 	result.kills = countBefore - victim.getCount();
@@ -282,6 +304,16 @@ const Unit & EngagementParty::current(const Unit & live)
 		return defender.state();
 	const auto found = others.find(live.unitId());
 	return found != others.end() ? found->second->state() : live;
+}
+
+const CUnitState * EngagementParty::walked(uint32_t id) const
+{
+	if(id == engagement.attacker)
+		return &std::as_const(attacker).state();
+	if(id == engagement.defender)
+		return &std::as_const(defender).state();
+	const auto found = others.find(id);
+	return found != others.end() ? &std::as_const(*found->second).state() : nullptr;
 }
 
 void engagementShares(const CBattleInfoCallback & battle, EngagementParty & party, const Blow & blow, int index, Roll roll,

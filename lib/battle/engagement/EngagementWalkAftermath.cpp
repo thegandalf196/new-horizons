@@ -5,6 +5,8 @@
 #include "../BattleAttackInfo.h"
 #include "../CBattleInfoCallback.h"
 #include "../CUnitState.h"
+#include "../ConsecratedArms.h"
+#include "../HealingReceipt.h"
 #include "../IBattleState.h"
 #include "../NewHorizonsArmorer.h"
 #include "../NewHorizonsCombatSkills.h"
@@ -12,6 +14,7 @@
 #include "../NewHorizonsPetrifyingBlood.h"
 #include "../NewHorizonsSerpentsEmbrace.h"
 #include "../NewHorizonsSoulHarvest.h"
+#include "../NewHorizonsTentRiders.h"
 #include "../SylvanLuckState.h"
 #include "../../spells/NewHorizonsDivineRetribution.h"
 #include "../../GameLibrary.h"
@@ -252,9 +255,87 @@ void engagementActorRewards(const CBattleInfoCallback & battle, const Blow & blo
 	newHorizonsSoulHarvest::grant(battle, actor, killed);
 }
 
+void engagementRedemption(const CBattleInfoCallback & battle, EngagementParty & party,
+	const std::vector<std::pair<uint32_t, int64_t>> & kills)
+{
+	struct Loss
+	{
+		uint32_t unit;
+		PlayerColor owner;
+		int64_t maximumHP;
+	};
+	std::vector<Loss> losses;
+	for(const auto & [id, killed] : kills)
+		if(auto * struck = killed > 0 ? party.get(id) : nullptr)
+			losses.push_back({id, battle.battleGetOwner(&struck->state()), killed * struck->state().getMaxHealth()});
+	if(losses.empty())
+		return;
+	for(const auto * live : battle.battleGetAllUnits(false))
+	{
+		const auto & unit = party.current(*live);
+		if(!unit.alive() || unit.isClone() || unit.getPhantomInitialIntegrity() > 0 || !unit.mayHaveBonusType(BonusType::NONE))
+			continue;
+		const auto prayer = consecratedArms::activePrayer(unit, consecratedArms::Prayer::VICARIOUS_REDEMPTION);
+		if(!prayer)
+			continue;
+		const auto conversion = consecratedArms::prayerValues(unit, consecratedArms::Prayer::VICARIOUS_REDEMPTION)
+			.redemptionConversionBP;
+		const bool communion = prayer->policy.has(consecratedArms::Perk::COMMUNION_OF_SAINTS);
+		const auto owner = battle.battleGetOwner(&unit);
+		for(const auto & loss : losses)
+		{
+			const bool self = loss.unit == unit.unitId();
+			if(loss.owner == owner && (self || communion))
+				party.get(unit.unitId())->state().gainRedemptionShield(loss.maximumHP, conversion, !self);
+		}
+	}
+}
+
+namespace
+{
+/// The Tent's tonic heals the attacker after its own melee blow struck (resolveTentTonic), and is spent.
+void engagementTentTonic(const Blow & blow, WalkedUnit & actorUnit, const EngagementSpent & spent)
+{
+	auto & actor = actorUnit.state();
+	if(blow.role != BlowRole::PRIMARY || blow.ranged || blow.cleavePercent > 0 || blow.preempt != Preempt::NONE
+		|| blow.preemptivePercent > 0 || !actor.tentRiders.tonicArmed)
+		return;
+	const auto struck = std::ranges::find(spent.targets, blow.victim, &EngagementTarget::unit);
+	const auto removed = struck == spent.targets.end() ? 0 : std::max<int64_t>(0, struck->damage);
+	if(removed <= 0)
+		return;
+	auto amount = newHorizonsEquipment::tentTonicRestoration(actor.tentRiders, removed);
+	actor.tentRiders.clear();
+	if(amount > 0 && actor.alive())
+		actor.heal(amount, livingPermanentHealingLevel(actor), EHealPower::PERMANENT);
+}
+
+/// Arcane Reprisal's magical strikes back at the units that struck an inspired one (publishReprisals).
+void engagementReprisals(const CBattleInfoCallback & battle, EngagementParty & party, const Blow & blow,
+	const EngagementSpent & spent, Outcome & outcome)
+{
+	const bool attackersBlow = blow.actor == party.engagement.attacker;
+	for(const auto & receipt : spent.reprisals)
+	{
+		auto * target = party.get(receipt.target);
+		if(!target)
+			continue;
+		auto & state = target->state();
+		auto amount = arcaneInspiration::reprisalDamage(battle, state, receipt.rawDamage);
+		if(amount <= 0)
+			continue;
+		const auto countBefore = state.getCount();
+		const auto healthBefore = state.getAvailableHealth();
+		state.damage(amount, false, DamageProvenance::SPELL);
+		walkRecord(party.engagement, outcome, receipt.target, !attackersBlow, healthBefore - state.getAvailableHealth(),
+			countBefore - state.getCount());
+	}
+}
+}
+
 void engagementAftermath(const CBattleInfoCallback & battle, EngagementParty & party, const Blow & blow,
 	const BattleAttackInfo & info, WalkedUnit & actorUnit, WalkedUnit & victimUnit, int64_t temporaryBefore,
-	EngagementSpent & spent)
+	EngagementSpent & spent, Outcome & outcome)
 {
 	engagementActorRewards(battle, blow, info, actorUnit.state(), spent);
 	// Divine Retribution records each judged hit on its attacker.
@@ -270,7 +351,13 @@ void engagementAftermath(const CBattleInfoCallback & battle, EngagementParty & p
 				engagementApplyPlan(actorUnit, plan);
 			}
 	engagementVendetta(battle, party, actorUnit.state(), spent);
+	std::vector<std::pair<uint32_t, int64_t>> kills;
+	for(const auto & target : spent.targets)
+		kills.emplace_back(target.unit, target.kills);
+	engagementRedemption(battle, party, kills);
 	engagementPrimaryPlans(battle, party, blow, info, temporaryBefore, spent);
+	engagementTentTonic(blow, actorUnit, spent);
+	engagementReprisals(battle, party, blow, spent, outcome);
 	std::vector<strikeAftermath::Hit> landed;
 	for(const auto & target : spent.targets)
 		landed.push_back({target.unit, target.damage});

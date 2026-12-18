@@ -185,6 +185,8 @@ Engagement meleeEngagement(const CBattleInfoCallback & battle, const Unit & atta
 		result.shares = shares::describe(battle, result, attacker, defender);
 	if(result.supported())
 		result.unsupported = checks::reactions(battle, result);
+	if(result.supported())
+		result.unsupported = checks::orders(battle, result);
 	return result;
 }
 }

@@ -3,6 +3,8 @@
 
 #include "EngagementForecastFixture.h"
 
+#include "../../../lib/battle/HeroCommand.h"
+#include "../../../lib/battle/PassiveDivineMandate.h"
 #include "../../../lib/entities/hero/CHero.h"
 #include "../../../lib/mapping/CMap.h"
 #include "../../../lib/spells/CSpell.h"
@@ -29,6 +31,17 @@ protected:
 		startGame();
 		startBattle();
 		beginCombat();
+	}
+
+	/// Issues `command` for the attacking side, its Divine Mandate riders those of `perks`.
+	void order(HeroCommand command, uint16_t perks)
+	{
+		HeroOrderState state;
+		state.command = command;
+		state.issuedRound = battle()->getRound();
+		if(perks)
+			state.passiveDivineMandate = newHorizonsPassiveDivineMandate::Policy{1, perks};
+		battle()->setHeroOrderState(BattleSide::ATTACKER, state);
 	}
 
 	/// The cause `striker` striking a Swordsman stack beside it is not described for.
@@ -109,4 +122,61 @@ TEST_F(EngagementRefusalTest, ASpellAfterTheAttackTheForecastCannotFollow)
 	{
 		grant(attacker, BonusType::SPELL_AFTER_ATTACK, 100, BonusSubtypeID(SpellID(SpellID::ARMAGEDDON)));
 	}), "spell after attack: core:armageddon");
+}
+
+TEST_F(EngagementRefusalTest, DivineFuryUnderAnOrder)
+{
+	begin();
+	order(HeroCommand::RIPOSTE, 0);
+	EXPECT_EQ(meleeCause("core:crusader"), "");
+	// Holy Wrath, a hero spell, may follow any blow of a striker under the Order.
+	order(HeroCommand::RIPOSTE, static_cast<uint16_t>(newHorizonsPassiveDivineMandate::Perk::DIVINE_FURY));
+	EXPECT_EQ(meleeCause("core:crusader"), "Divine Fury");
+}
+
+TEST_F(EngagementRefusalTest, AChargeTheFirstBlowSpends)
+{
+	begin();
+	auto * attacker = addStack(BattleSide::ATTACKER, creatureByName("core:crusader"), BattleHex(2, 5), 10);
+	auto * defender = addStack(BattleSide::DEFENDER, creatureByName("core:swordsman"), BattleHex(6, 5), 10);
+	ASSERT_TRUE(attacker && defender);
+	calm(attacker, defender);
+	const BattleHex from(5, 5);
+	const int distance = static_cast<int>(battle()->battleGetDistances(attacker, attacker->getPosition())[from.toInt()]);
+	ASSERT_GE(distance, 3);
+	const auto cause = [&](int travel)
+	{
+		return battle::engagement::meleeEngagement(*battle(), *attacker, *defender, {from, travel, 0}).unsupported;
+	};
+	order(HeroCommand::CHARGE, 0);
+	EXPECT_EQ(cause(distance), "");
+	// Knightly Valor's damage is the Charge's: once the first blow spends it, the later blows lose it.
+	order(HeroCommand::CHARGE, static_cast<uint16_t>(newHorizonsPassiveDivineMandate::Perk::KNIGHTLY_VALOR));
+	EXPECT_EQ(cause(distance), "a Charge spent by the first blow");
+	EXPECT_EQ(cause(2), "");
+	remove(attacker, defender);
+}
+
+TEST_F(EngagementRefusalTest, AUnitRisingAgainBeforeALaterBlow)
+{
+	begin();
+	auto * attacker = addStack(BattleSide::ATTACKER, creatureByName("core:crusader"), BattleHex(5, 5), 10);
+	auto * phoenix = addStack(BattleSide::DEFENDER, creatureByName("core:phoenix"), BattleHex(6, 5), 1);
+	ASSERT_TRUE(attacker && phoenix);
+	calm(attacker, phoenix);
+	const auto shown = [&]
+	{
+		const auto description = battle::engagement::meleeEngagement(*battle(), *attacker, *phoenix, {attacker->getPosition()});
+		EXPECT_TRUE(description.supported()) << description.unsupported;
+		return battle::engagement::forecast(*battle(), description, *attacker, *phoenix).unspanned;
+	};
+	EXPECT_EQ(shown(), "");
+	// With a few Health left the first blow destroys the Phoenix, which rises for the second.
+	spend(phoenix, [](battle::CUnitState & state)
+	{
+		int64_t wound = state.getAvailableHealth() - 5;
+		state.damage(wound);
+	});
+	EXPECT_EQ(shown(), battle::engagement::RISES_AGAIN);
+	remove(attacker, phoenix);
 }

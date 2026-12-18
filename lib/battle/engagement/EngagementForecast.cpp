@@ -116,6 +116,7 @@ Forecast forecast(const CBattleInfoCallback & battle, const Engagement & engagem
 	// can turn: that blow is also walked at each such threshold and just below it.
 	std::set<int64_t> thresholds;
 	bool crowded = false;
+	bool rose = low.rose || high.rose;
 	const auto stepping = [&thresholds, &crowded](const Outcome & walked)
 	{
 		crowded = crowded || walked.crowded;
@@ -136,6 +137,7 @@ Forecast forecast(const CBattleInfoCallback & battle, const Engagement & engagem
 			taken.widen(walked.taken, walked.lost, walked.landed);
 			shared.widen(walked);
 			stepping(walked);
+			rose = rose || walked.rose;
 			most = std::max(most, walked.rolls);
 		}
 	// Every way the after-hit chances can land. A landed effect can cancel a blow or keep
@@ -148,6 +150,7 @@ Forecast forecast(const CBattleInfoCallback & battle, const Engagement & engagem
 			dealt.widen(walked.dealt, walked.killed, walked.landed);
 			taken.widen(walked.taken, walked.lost, walked.landed);
 			shared.widen(walked);
+			rose = rose || walked.rose;
 			most = std::max(most, walked.rolls);
 			count = std::min(afterHit::MAX_ROLLS, most);
 		}
@@ -163,10 +166,13 @@ Forecast forecast(const CBattleInfoCallback & battle, const Engagement & engagem
 					dealt.widen(walked.dealt, walked.killed, walked.landed);
 					taken.widen(walked.taken, walked.lost, walked.landed);
 					shared.widen(walked);
+					rose = rose || walked.rose;
 					most = std::max(most, walked.rolls);
 				}
 	if(most > afterHit::MAX_ROLLS)
 		result.unspanned = afterHit::TOO_MANY;
+	if(rose)
+		result.unspanned = RISES_AGAIN;
 	result.dealt = dealt.estimation();
 	result.taken = taken.estimation();
 	result.dealtEffect = dealt.effect();

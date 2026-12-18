@@ -863,6 +863,7 @@ set(test_SRCS
 		server/battles/EngagementPathTest.cpp
 		server/battles/EngagementServerOrderTest.cpp
 		server/battles/EngagementStateGuardTest.cpp
+		server/battles/EngagementArmedGuardTest.cpp
 		server/battles/EngagementReactionsTest.cpp
 		server/battles/EngagementSharesTest.cpp
 		server/battles/CleaveStateSerializationTest.cpp

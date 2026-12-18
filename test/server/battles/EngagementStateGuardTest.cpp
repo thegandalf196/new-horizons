@@ -159,7 +159,128 @@ protected:
 			[&] { return shoot(shooter, target); });
 		remove(shooter, target);
 	}
+
+	/// `striker` strikes so few `target` that its first blow kills some of them, or (`wipe`) all.
+	void guardFew(const char * striker, const char * target, bool wipe)
+	{
+		auto * attacker = addStack(BattleSide::ATTACKER, creatureByName(striker), BattleHex(5, 5), 10);
+		auto * probe = addStack(BattleSide::DEFENDER, creatureByName(target), BattleHex(6, 5), 1);
+		ASSERT_TRUE(attacker && probe);
+		calm(attacker, probe);
+		const auto killed = battle()->calculateDmgRange(BattleAttackInfo(attacker, probe, 0, false)).damage.max
+			/ std::max<int64_t>(1, probe->getMaxHealth());
+		remove(attacker, probe);
+		const auto count = wipe ? std::max<int64_t>(1, killed) : killed + std::max<int64_t>(1, killed);
+		guardMelee(striker, target, 10, static_cast<int>(std::min<int64_t>(count, 300)));
+	}
+
+	/// Every shipped creature strikes, and is struck by, stacks so small its blows kill.
+	void sweepFew()
+	{
+		for(const auto & creature : LIBRARY->creh->objects)
+		{
+			if(!creature || creature->special)
+				continue;
+			const auto name = creature->getJsonKey();
+			for(const bool wipe : {false, true})
+			{
+				const std::string size = wipe ? " wiped" : " thinned";
+				for(const auto * partner : {"core:swordsman", "core:marksman"})
+				{
+					tally.label = name + size + " " + partner;
+					ASSERT_NO_FATAL_FAILURE(guardFew(name.c_str(), partner, wipe));
+				}
+				tally.label = name + size + " by core:swordsman";
+				ASSERT_NO_FATAL_FAILURE(guardFew("core:swordsman", name.c_str(), wipe));
+			}
+		}
+	}
 };
+
+TEST_F(EngagementStateGuardTest, EveryShippedCreatureAgainstFewLeavesTheUnitsAsTheServerDoes)
+{
+	startGame();
+	startBattle();
+	beginCombat();
+	ASSERT_NO_FATAL_FAILURE(sweepFew());
+	EXPECT_GT(tally.guarded, 600);
+	std::cerr << "guarded " << tally.guarded << " attacks, left out " << tally.skipped << "\n";
+	// The causes the forecast tests pin: what kills a few in one blow rolls as it does against many.
+	const std::map<std::string, std::set<std::string>> expected{
+		{"a chance struck only when asked", {
+			"core:mightyGorgon thinned core:marksman",
+			"core:mightyGorgon thinned core:swordsman"}},
+		{"a double damage chance", {
+			"core:dreadKnight thinned by core:swordsman",
+			"core:dreadKnight thinned core:marksman",
+			"core:dreadKnight thinned core:swordsman",
+			"core:dreadKnight wiped by core:swordsman",
+			"core:dreadKnight wiped core:marksman",
+			"core:dreadKnight wiped core:swordsman"}},
+		{"after-hit rolls", {
+			"core:basilisk thinned by core:swordsman",
+			"core:basilisk thinned core:marksman",
+			"core:basilisk thinned core:swordsman",
+			"core:blackKnight thinned by core:swordsman",
+			"core:blackKnight thinned core:marksman",
+			"core:blackKnight thinned core:swordsman",
+			"core:blackKnight wiped by core:swordsman",
+			"core:ghostDragon thinned by core:swordsman",
+			"core:ghostDragon thinned core:marksman",
+			"core:ghostDragon thinned core:swordsman",
+			"core:ghostDragon wiped by core:swordsman",
+			"core:greaterBasilisk thinned by core:swordsman",
+			"core:greaterBasilisk thinned core:marksman",
+			"core:greaterBasilisk thinned core:swordsman",
+			"core:iceElemental thinned by core:swordsman",
+			"core:iceElemental thinned core:marksman",
+			"core:iceElemental thinned core:swordsman",
+			"core:iceElemental wiped by core:swordsman",
+			"core:medusa thinned by core:swordsman",
+			"core:medusa thinned core:marksman",
+			"core:medusa thinned core:swordsman",
+			"core:medusaQueen thinned by core:swordsman",
+			"core:medusaQueen thinned core:marksman",
+			"core:medusaQueen thinned core:swordsman",
+			"core:mummy thinned by core:swordsman",
+			"core:mummy thinned core:marksman",
+			"core:mummy thinned core:swordsman",
+			"core:rustDragon thinned by core:swordsman",
+			"core:rustDragon thinned core:marksman",
+			"core:rustDragon thinned core:swordsman",
+			"core:rustDragon wiped by core:swordsman",
+			"core:scorpicore thinned by core:swordsman",
+			"core:scorpicore thinned core:marksman",
+			"core:scorpicore thinned core:swordsman",
+			"core:scorpicore wiped by core:swordsman",
+			"core:thunderbird thinned by core:swordsman",
+			"core:thunderbird thinned core:marksman",
+			"core:thunderbird thinned core:swordsman",
+			"core:unicorn thinned by core:swordsman",
+			"core:unicorn thinned core:marksman",
+			"core:unicorn thinned core:swordsman",
+			"core:unicorn wiped by core:swordsman",
+			"core:warUnicorn thinned by core:swordsman",
+			"core:warUnicorn thinned core:marksman",
+			"core:warUnicorn thinned core:swordsman",
+			"core:warUnicorn wiped by core:swordsman",
+			"core:wyvernMonarch thinned by core:swordsman",
+			"core:wyvernMonarch thinned core:marksman",
+			"core:wyvernMonarch thinned core:swordsman",
+			"core:wyvernMonarch wiped by core:swordsman",
+			"core:zombieLord thinned by core:swordsman",
+			"core:zombieLord thinned core:marksman",
+			"core:zombieLord thinned core:swordsman",
+			"core:zombieLord wiped core:swordsman",
+			"new-horizons:faerie thinned by core:swordsman",
+			"new-horizons:faerie thinned core:marksman",
+			"new-horizons:faerie thinned core:swordsman",
+			"new-horizons:faerie wiped core:swordsman"}},
+		{"not shown: too many outcomes", {
+			"core:efreetSultan thinned core:marksman",
+			"core:efreetSultan wiped core:marksman"}}};
+	EXPECT_EQ(tally.left, expected) << tally.written();
+}
 
 TEST_F(EngagementStateGuardTest, EveryShippedCreatureLeavesTheUnitsAsTheServerDoes)
 {

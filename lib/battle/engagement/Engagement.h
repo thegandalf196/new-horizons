@@ -208,6 +208,9 @@ struct Outcome
 	/// fail (`landing` 0), and only up to `MAX_THRESHOLDS`; `crowded` when its range holds more.
 	std::vector<int64_t> thresholds;
 	bool crowded = false;
+	/// A unit that rises again (Rebirth) was dead in the walk before a blow it strikes or meets:
+	/// what follows is not what the server does, and the forecast is not shown.
+	bool rose = false;
 };
 
 /// The most kill thresholds of a first blow a forecast walks.
@@ -216,6 +219,8 @@ constexpr int MAX_THRESHOLDS = 8;
 constexpr int MAX_THRESHOLD_WALKS = 64;
 /// The cause a forecast with more outcomes than it walks is not shown for.
 inline constexpr const char * TOO_MANY_OUTCOMES = "too many outcomes";
+/// The cause a forecast whose walk met a unit rising again is not shown for.
+inline constexpr const char * RISES_AGAIN = "a unit rising again before a later blow";
 
 struct SharedRange
 {
@@ -263,9 +268,12 @@ DLL_LINKAGE BattleAttackInfo blowInfo(const Blow & blow, const Unit & actor, con
 /// Without `chances`, only certain outcomes such as Perfect Fortune are struck. `landing`
 /// rolls the after-hit chances and lands those whose bit is set, one bit each in the order
 /// they come; without it no after-hit chance is rolled.
-/// Sees the two units as each blow (one packet of the server) meets them. `firstStruck` sets
-/// what the attacker's first blow strikes, held within its range.
-using BlowObserver = std::function<void(const CUnitState & attacker, const CUnitState & defender)>;
+/// Sees the two units as each blow (one packet of the server) meets them, then once more when
+/// the walk is over, and through `walked` any other unit the walk plays a copy of (null: the
+/// walk has not touched it). `firstStruck` sets what the attacker's first blow strikes, held
+/// within its range.
+using WalkedLookup = std::function<const CUnitState *(uint32_t unit)>;
+using BlowObserver = std::function<void(const CUnitState & attacker, const CUnitState & defender, const WalkedLookup & walked)>;
 DLL_LINKAGE Outcome walk(const CBattleInfoCallback & battle, const Engagement & engagement, const Unit & attacker,
 	const Unit & defender, Roll roll, bool chances = true, std::optional<uint32_t> landing = std::nullopt,
 	const BlowObserver * observer = nullptr, std::optional<int64_t> firstStruck = std::nullopt);

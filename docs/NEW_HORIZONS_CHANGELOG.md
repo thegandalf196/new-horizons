@@ -91,6 +91,10 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
   meets the next blow Defending, as in the fight. Against Fire Shield and
   other damage sent back, the range also covers a first blow that falls one
   point short of a kill.
+- **Forecasts carry the Tent's tonic, Arcane Reprisal and Redemption shields
+  into the next blow;** an attack under Divine Fury, one whose first blow
+  spends a Charge the later blows would feel, or one that meets a stack rising
+  again shows the plain estimate instead.
 - **Defiant is no longer used up when the retaliation is denied anyway,** as
   by a spell's retaliation block beside the attacker's own or by Feathered
   Feint's mark.

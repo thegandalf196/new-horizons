@@ -17,6 +17,9 @@ bool strikesFirst(const Unit & defender, bool ranged, bool feathered);
 /// the walk does not follow, by name, or empty. Also marks the engagement `coupled` when a
 /// side's blows may come back to it or heal it.
 std::string reactions(const CBattleInfoCallback & battle, Engagement & engagement);
+/// What the hero's Orders do between the blows that the walk does not follow, by name, or
+/// empty: Divine Fury's Holy Wrath after a blow, and a Charge the first blow spends.
+std::string orders(const CBattleInfoCallback & battle, const Engagement & engagement);
 }
 
 VCMI_LIB_NAMESPACE_END

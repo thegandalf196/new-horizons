@@ -132,6 +132,8 @@ Engagement engagementVolley(const CBattleInfoCallback & battle, const Unit & sho
 		result.shares = shares::describe(battle, result, shooter, target);
 	if(result.supported())
 		result.unsupported = checks::reactions(battle, result);
+	if(result.supported())
+		result.unsupported = checks::orders(battle, result);
 	return result;
 }
 }
