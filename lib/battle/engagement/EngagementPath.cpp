@@ -162,6 +162,19 @@ std::string pathWalk(const CBattleInfoCallback & battle, const Unit & mover, Eng
 	pauses.meet(from);
 	return {};
 }
+bool stationaryTrigger(const CBattleInfoCallback & battle, const Unit & mover)
+{
+	for(const auto & obstacle : battle.getAllAffectedObstaclesByStack(&mover, {}))
+	{
+		if(!obstacle || !obstacle->triggersEffects() || !obstacle->getTrigger().hasValue())
+			continue;
+		if(const auto * spell = dynamic_cast<const SpellCreatedObstacle *>(obstacle.get());
+			spell && spell->ID == SpellID::QUICKSAND)
+			continue;
+		return true;
+	}
+	return false;
+}
 }
 
 std::string describe(const CBattleInfoCallback & battle, const Unit & mover, Engagement & engagement)
@@ -169,7 +182,9 @@ std::string describe(const CBattleInfoCallback & battle, const Unit & mover, Eng
 	const auto start = mover.getPosition();
 	const auto from = engagement.leg.from;
 	if(!from.isValid() || !start.isValid() || from == start)
-		return {};
+		return stationaryTrigger(battle, mover) ? "a standing-hex obstacle trigger" : std::string();
+	if(newHorizonsSecretTunnel::sortieDistance(battle, mover, from))
+		return "a Secret Tunnel sortie";
 	// The way back: its budget after a Dread Cavalry move, and what it meets, are not followed.
 	const bool returns = engagement.leg.returns && mover.hasBonusOfType(BonusType::RETURN_AFTER_STRIKE);
 	if(returns && battle.battleHasPendingDreadCavalry(&mover))
@@ -178,8 +193,6 @@ std::string describe(const CBattleInfoCallback & battle, const Unit & mover, Eng
 		return {};
 	if(returns)
 		return "strike and return past an Overwatch shot or an obstacle";
-	if(newHorizonsSecretTunnel::sortieDistance(battle, mover, from))
-		return "a Secret Tunnel sortie";
 	std::string unfollowed;
 	if(mover.hasBonusOfType(BonusType::FLYING))
 	{

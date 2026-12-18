@@ -66,10 +66,10 @@ Engagement engagementVolley(const CBattleInfoCallback & battle, const Unit & sho
 	const auto facts = checks::pairFacts(battle, shooter, target, true);
 	result.unsupported = engagementRangedUnsupported(battle, shooter, target, facts);
 	result.actsBeforeFirstBlow = !facts.unsupported.empty() && facts.actsBeforeFirstBlow;
-	if(result.supported() && moved)
+	if(result.supported())
 	{
 		result.unsupported = path::describe(battle, shooter, result);
-		if(!result.supported())
+		if(!result.supported() && moved)
 			result.actsBeforeFirstBlow = true;
 	}
 	result.afterHit = facts.afterHit;

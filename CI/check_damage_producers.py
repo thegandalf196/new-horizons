@@ -113,7 +113,7 @@ DIRECT_HEALTH = {
     "lib/CStack.cpp": (2, "prepareAttacked itself applies the prepared hit to the state it was given"),
     "lib/battle/BattleRetaliationPreview.cpp": (1, "damage estimate on a detached state"),
     "lib/battle/engagement/EngagementAfterHit.cpp": (1, "a forecast lands an after-hit spell's damage on a detached state"),
-    "lib/battle/engagement/EngagementForecast.cpp": (1, "kills of a summed volley estimate on a detached state"),
+    "lib/battle/engagement/EngagementForecast.cpp": (1, "kills of a summed melee or volley fallback estimate on a detached state"),
     "lib/battle/ObstacleTriggerQueries.cpp": (1, "plays an obstacle's spell damage on a forecast's detached state"),
     "lib/battle/engagement/EngagementEvents.cpp": (2, "plays a forecast's Fire Shield and Death Stare on detached states"),
     "lib/battle/engagement/EngagementWalkAftermath.cpp": (2, "plays what Bulwark reflects and Arcane Reprisal's strike "

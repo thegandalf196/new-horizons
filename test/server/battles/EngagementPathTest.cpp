@@ -312,3 +312,36 @@ TEST_F(EngagementPathTest, AShroudPathThroughOtherUnits)
 	remove(attacker, defender);
 	clear();
 }
+
+TEST_F(EngagementPathTest, StationaryAttackerOnFireWallRefusesStandingHexTrigger)
+{
+	startGame();
+	startBattle();
+	beginCombat();
+	// Fire Wall under a stationary melee attacker: the server triggers it after the blows, and
+	// the engagement refuses by name (not pre-first-blow).
+	place(SpellID::FIRE_WALL, "core:fireWallTrigger", BattleHex(5, 5));
+	auto * attacker = addStack(BattleSide::ATTACKER, creatureByName("core:swordsman"), BattleHex(5, 5), 20);
+	auto * defender = addStack(BattleSide::DEFENDER, creatureByName("core:swordsman"), BattleHex(6, 5), 20);
+	ASSERT_TRUE(attacker && defender);
+	calm(attacker, defender);
+	blockRetaliation(attacker);
+	const auto melee = battle::engagement::meleeEngagement(*battle(), *attacker, *defender, {attacker->getPosition()});
+	EXPECT_EQ(melee.unsupported, "a standing-hex obstacle trigger");
+	EXPECT_FALSE(melee.actsBeforeFirstBlow);
+	const int64_t hpBefore = attacker->getAvailableHealth();
+	ASSERT_TRUE(attack(attacker, defender->getPosition()));
+	EXPECT_LT(attacker->getAvailableHealth(), hpBefore) << "the server fired the standing-hex Fire Wall";
+	remove(attacker, defender);
+
+	// Stationary shooter standing on Fire Wall: rangedEngagement also refuses by name.
+	auto * shooter = addStack(BattleSide::ATTACKER, creatureByName("core:archer"), BattleHex(5, 5), 20);
+	auto * target = addStack(BattleSide::DEFENDER, creatureByName("core:swordsman"), BattleHex(12, 5), 20);
+	ASSERT_TRUE(shooter && target);
+	calm(shooter, target);
+	const auto volley = battle::engagement::rangedEngagement(*battle(), *shooter, *target);
+	EXPECT_EQ(volley.unsupported, "a standing-hex obstacle trigger");
+	EXPECT_FALSE(volley.actsBeforeFirstBlow);
+	remove(shooter, target);
+	clear();
+}

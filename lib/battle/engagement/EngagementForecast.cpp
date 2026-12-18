@@ -262,13 +262,15 @@ Forecast engagementVolleyForecast(const CBattleInfoCallback & battle, const Enga
 	const auto oneShot = battle.battleEstimateDamage(shot);
 	shown.dealt = fallbackScaledDealt(target, oneShot, volleyShots(battle, shooter));
 	const bool feathered = newHorizonsCoordinatedMarks::deniesRetaliation(battle, shot);
-	if(!feathered && target.ableToRetaliate())
+	if(!feathered && target.ableToRetaliate() && oneShot.damage.min < target.getAvailableHealth())
 	{
 		if(const auto aerial = newHorizonsAerialSupremacy::prepare(battle, &target, &shooter))
 		{
 			BattleAttackInfo answer(&target, &shooter, 0, false);
 			answer.retaliation = true;
 			answer.attackerPos = aerial->landing;
+			if(shot.attackerPos.isValid())
+				answer.defenderPos = shot.attackerPos;
 			shown.taken = battle.battleEstimateDamage(answer);
 		}
 		else if(target.hasBonusOfType(BonusType::RANGED_RETALIATION)
@@ -277,6 +279,8 @@ Forecast engagementVolleyForecast(const CBattleInfoCallback & battle, const Enga
 		{
 			BattleAttackInfo answer(&target, &shooter, 0, true);
 			answer.retaliation = true;
+			if(shot.attackerPos.isValid())
+				answer.defenderPos = shot.attackerPos;
 			shown.taken = battle.battleEstimateDamage(answer);
 		}
 		shown.taken.kills = {std::min<int64_t>(shown.taken.kills.min, shooter.getCount()),

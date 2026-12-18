@@ -235,6 +235,8 @@ void engagementAfterHit(const CBattleInfoCallback & battle, EngagementParty & pa
 	}
 	walkRecord(engagement, outcome, victimUnit.state().unitId(), attackersBlow,
 		healthBefore - victimUnit.state().getAvailableHealth(), countBefore - victimUnit.state().getCount());
+	if(!victimUnit.state().alive() && walkRises(victimUnit.state()))
+		spent.rose = true;
 }
 
 /// Whether `unit` answers in this engagement: what its blow leaves it uses up only an answer.
@@ -314,6 +316,8 @@ BlowOutcome engagementStrike(const CBattleInfoCallback & battle, EngagementParty
 		engagementReact(battle, party, std::exchange(spent.reactions, {}), spent.targets, blow.ranged, roll, chances, outcome);
 		if(!actorUnit.state().alive() && walkRises(actorUnit.state()))
 			outcome.rose = true;
+		if(!victimUnit.state().alive() && walkRises(victimUnit.state()))
+			spent.rose = true;
 	}
 	walkWatchAfter(watch, actorUnit.state(), spent, outcome);
 	// Last Stand on the attacker, after an answer, ends its activation: no blow follows.

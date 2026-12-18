@@ -55,7 +55,8 @@ DamageEstimation CBattleInfoCallback::battleEstimateDamage(const BattleAttackInf
 				return DamageEstimation();
 			const auto stripped = strikeAftermath::noQuarterTargets(*this, bai, {{bai.defender->unitId(), damage}},
 				[&state](uint32_t) { return state.get(); });
-			if(vstd::contains(stripped, bai.defender->unitId()))
+			if(vstd::contains(stripped, bai.defender->unitId())
+				&& (answers.retaliationDefiant || !battleCanUseDefiant(bai, newHorizonsArmorer::DefiantDenialCause::NO_QUARTER)))
 				return DamageEstimation();
 		}
 		retaliationAttack.attacker = state.get();

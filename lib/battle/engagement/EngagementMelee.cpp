@@ -118,7 +118,7 @@ Engagement meleeEngagement(const CBattleInfoCallback & battle, const Unit & atta
 	if(result.supported())
 	{
 		result.unsupported = path::describe(battle, attacker, result);
-		if(!result.supported())
+		if(!result.supported() && leg.from.isValid() && leg.from != attacker.getPosition())
 			result.actsBeforeFirstBlow = true;
 	}
 	result.afterHit = facts.afterHit;
