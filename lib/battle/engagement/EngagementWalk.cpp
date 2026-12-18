@@ -9,7 +9,9 @@
 
 #include "../CBattleInfoCallback.h"
 #include "../AttackForecastScope.h"
+#include "../CObstacleInstance.h"
 #include "../CUnitState.h"
+#include "../ConsecratedArms.h"
 #include "../IBattleState.h"
 #include "../NewHorizonsArmorer.h"
 #include "../NewHorizonsBulwark.h"
@@ -17,7 +19,10 @@
 #include "../NewHorizonsFrozen.h"
 #include "../NewHorizonsOffense.h"
 #include "../NewHorizonsParalyzingGaze.h"
+#include "../PassiveDivineMandate.h"
 #include "../StrikeAftermath.h"
+#include "../UnshakableFaithWard.h"
+#include "../resistance/ResistanceAttack.h"
 #include "../../mapObjects/CGHeroInstance.h"
 
 VCMI_LIB_NAMESPACE_BEGIN
@@ -385,9 +390,41 @@ cache::UnitFacts engagementFacts(const CBattleInfoCallback & battle, const Unit 
 {
 	return cache::unit(battle, unit, [&battle, &unit]
 	{
+		static const CSelector meleeAreaSelector = Selector::type()(BonusType::ATTACKS_ALL_ADJACENT)
+			.Or(Selector::type()(BonusType::MULTIHEX_UNIT_ATTACK))
+			.Or(Selector::type()(BonusType::MULTIHEX_ENEMY_ATTACK))
+			.Or(Selector::type()(BonusType::MULTIHEX_ANIMATION))
+			.Or(Selector::type()(BonusType::THREE_HEADED_ATTACK))
+			.Or(Selector::type()(BonusType::WIDE_BREATH))
+			.Or(Selector::type()(BonusType::TWO_HEX_ATTACK_BREATH))
+			.Or(Selector::type()(BonusType::PRISM_HEX_ATTACK_BREATH));
+		static const CSelector rangedAreaSelector = Selector::type()(BonusType::SHOOTS_ALL_ADJACENT)
+			.Or(Selector::type()(BonusType::SPELL_LIKE_ATTACK));
 		auto reactions = events::survey(battle, unit);
-		return cache::UnitFacts{WalkedUnit::holdsEndable(unit), newHorizonsParalyzingGaze::pending(unit).has_value(),
-			reactions.followed, std::move(reactions.unfollowed)};
+		cache::UnitFacts facts;
+		facts.endable = WalkedUnit::holdsEndable(unit);
+		facts.gaze = newHorizonsParalyzingGaze::pending(unit).has_value();
+		facts.reacts = reactions.followed;
+		facts.unfollowed = std::move(reactions.unfollowed);
+		facts.hasMeleeArea = unit.hasBonus(meleeAreaSelector);
+		facts.hasRangedArea = unit.hasBonus(rangedAreaSelector);
+		const auto prayer = consecratedArms::activePrayer(unit, consecratedArms::Prayer::STEADFAST_SOUL);
+		facts.faithWards = prayer && prayer->policy.has(consecratedArms::Perk::UNSHAKABLE_FAITH)
+			&& (!resistance::rulesActive(battle.getBattle()->getMagicRules()) || unshakableFaithWard::spentMarkers(unit).empty());
+		facts.divineFury = newHorizonsPassiveDivineMandate::activeOrderRiders(battle, &unit).fury;
+		facts.returnsAfterStrike = unit.hasBonusOfType(BonusType::RETURN_AFTER_STRIKE);
+		facts.pendingDreadCavalry = battle.battleHasPendingDreadCavalry(&unit);
+		for(const auto & obstacle : battle.getAllAffectedObstaclesByStack(&unit, {}))
+		{
+			if(!obstacle || !obstacle->triggersEffects() || !obstacle->getTrigger().hasValue())
+				continue;
+			if(const auto * spell = dynamic_cast<const SpellCreatedObstacle *>(obstacle.get());
+				spell && spell->ID == SpellID::QUICKSAND)
+				continue;
+			facts.stationaryTrigger = true;
+			break;
+		}
+		return facts;
 	});
 }
 }
@@ -413,10 +450,13 @@ class WalkOrderView final : public CBattleInfoCallback
 	}
 
 public:
-	explicit WalkOrderView(const CBattleInfoCallback & source) : source(source)
+	WalkOrderView(const CBattleInfoCallback & source, std::array<bool, 2> hasCharge) : source(source)
 	{
 		for(const auto side : {BattleSide::ATTACKER, BattleSide::DEFENDER})
 		{
+			const size_t idx = side == BattleSide::DEFENDER ? 1 : 0;
+			if(!hasCharge[idx])
+				continue;
 			auto held = source.battleGetHeroOrderStates(side);
 			if(std::ranges::any_of(held, [](const HeroOrderState & order) { return order.command == HeroCommand::CHARGE; }))
 				slot(side) = std::make_shared<std::vector<HeroOrderState>>(std::move(held));
@@ -528,7 +568,8 @@ Outcome walk(const CBattleInfoCallback & battle, const Engagement & engagement, 
 	const AttackForecastScope forecastScope;
 	using namespace walking;
 
-	WalkOrderView orderView(battle);
+	const auto bf = cache::battle(battle);
+	WalkOrderView orderView(battle, bf.hasCharge);
 	const CBattleInfoCallback & view = orderView.active() ? static_cast<const CBattleInfoCallback &>(orderView) : battle;
 
 	const auto attackerFacts = engagementFacts(view, attacker);

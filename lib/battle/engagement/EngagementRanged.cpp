@@ -1,6 +1,7 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "EngagementAfterHit.h"
+#include "EngagementCache.h"
 #include "EngagementChecks.h"
 #include "EngagementPath.h"
 #include "EngagementShares.h"
@@ -25,8 +26,8 @@ namespace
 /// Griffin of a hero with the specialty, judged before the shots that may clear its way.
 bool engagementAerial(const CBattleInfoCallback & battle, const Unit & target)
 {
-	if(target.creatureId() != CreatureID(CreatureID::decode("core:griffin"))
-		&& target.creatureId() != CreatureID(CreatureID::decode("core:royalGriffin")))
+	const auto bf = cache::battle(battle);
+	if(target.creatureId() != bf.griffinId && target.creatureId() != bf.royalGriffinId)
 		return false;
 	const auto side = battle.playerToSide(battle.battleGetOwner(&target));
 	return (side == BattleSide::ATTACKER || side == BattleSide::DEFENDER)

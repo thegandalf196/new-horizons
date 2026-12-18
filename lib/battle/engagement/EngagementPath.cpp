@@ -1,6 +1,8 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "EngagementPath.h"
+#include "EngagementCache.h"
+#include "EngagementWalkParts.h"
 
 #include "../CBattleInfoCallback.h"
 #include "../CObstacleInstance.h"
@@ -87,9 +89,11 @@ public:
 
 bool pathMeetsAnything(const CBattleInfoCallback & battle, const Unit & mover)
 {
-	const auto obstacles = battle.battleGetAllObstacles();
-	if(std::ranges::any_of(obstacles, [](const auto & obstacle) { return obstacle->triggersEffects() || obstacle->stopsMovement(); }))
+	const auto bf = cache::battle(battle);
+	if(bf.anyPathObstacles)
 		return true;
+	if(!bf.anyOverwatch)
+		return false;
 	const auto units = battle.battleAliveUnits();
 	return std::ranges::any_of(units, [&](const Unit * unit) { return battle.battleOverwatchReady(unit) && battle.battleMatchOwner(unit, &mover); });
 }
@@ -162,32 +166,20 @@ std::string pathWalk(const CBattleInfoCallback & battle, const Unit & mover, Eng
 	pauses.meet(from);
 	return {};
 }
-bool stationaryTrigger(const CBattleInfoCallback & battle, const Unit & mover)
-{
-	for(const auto & obstacle : battle.getAllAffectedObstaclesByStack(&mover, {}))
-	{
-		if(!obstacle || !obstacle->triggersEffects() || !obstacle->getTrigger().hasValue())
-			continue;
-		if(const auto * spell = dynamic_cast<const SpellCreatedObstacle *>(obstacle.get());
-			spell && spell->ID == SpellID::QUICKSAND)
-			continue;
-		return true;
-	}
-	return false;
-}
 }
 
 std::string describe(const CBattleInfoCallback & battle, const Unit & mover, Engagement & engagement)
 {
 	const auto start = mover.getPosition();
 	const auto from = engagement.leg.from;
+	const auto uf = walking::engagementFacts(battle, mover);
 	if(!from.isValid() || !start.isValid() || from == start)
-		return stationaryTrigger(battle, mover) ? "a standing-hex obstacle trigger" : std::string();
+		return uf.stationaryTrigger ? "a standing-hex obstacle trigger" : std::string();
 	if(newHorizonsSecretTunnel::sortieDistance(battle, mover, from))
 		return "a Secret Tunnel sortie";
 	// The way back: its budget after a Dread Cavalry move, and what it meets, are not followed.
-	const bool returns = engagement.leg.returns && mover.hasBonusOfType(BonusType::RETURN_AFTER_STRIKE);
-	if(returns && battle.battleHasPendingDreadCavalry(&mover))
+	const bool returns = engagement.leg.returns && uf.returnsAfterStrike;
+	if(returns && uf.pendingDreadCavalry)
 		return "strike and return after a Dread Cavalry move";
 	if(!pathMeetsAnything(battle, mover))
 		return {};

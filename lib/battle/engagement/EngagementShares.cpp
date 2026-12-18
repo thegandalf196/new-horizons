@@ -1,6 +1,7 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "EngagementShares.h"
+#include "EngagementWalkParts.h"
 
 #include "../CBattleInfoCallback.h"
 #include "../CUnitState.h"
@@ -98,32 +99,36 @@ std::vector<Share> describe(const CBattleInfoCallback & battle, const Engagement
 		const auto * victim = battle.battleGetUnitByID(blow.victim);
 		if(!actor || !victim)
 			continue;
-		auto found = std::ranges::find_if(areas, [&blow](const auto & area)
+		const auto actorFacts = walking::engagementFacts(battle, *actor);
+		if(blow.ranged ? actorFacts.hasRangedArea : actorFacts.hasMeleeArea)
 		{
-			return std::get<0>(area) == blow.actor && std::get<1>(area) == blow.victim && std::get<2>(area) == blow.ranged;
-		});
-		if(found == areas.end())
-		{
-			const auto & aimedAt = attackers ? defender : attacker;
-			const auto target = attackers ? aim : from;
-			const auto actorPos = attackers ? from : BattleHex::INVALID;
-			const auto targetPos = attackers ? defender.getPosition() : from;
-			areas.emplace_back(blow.actor, blow.victim, blow.ranged, areaVictims(battle, *actor, victim, target, blow.ranged,
-				actorPos, [&]
-				{
-					return battle.getAttackedCreatures(actor, aimedAt, target, blow.ranged, actorPos, targetPos);
-				}));
-			found = std::prev(areas.end());
+			auto found = std::ranges::find_if(areas, [&blow](const auto & area)
+			{
+				return std::get<0>(area) == blow.actor && std::get<1>(area) == blow.victim && std::get<2>(area) == blow.ranged;
+			});
+			if(found == areas.end())
+			{
+				const auto & aimedAt = attackers ? defender : attacker;
+				const auto target = attackers ? aim : from;
+				const auto actorPos = attackers ? from : BattleHex::INVALID;
+				const auto targetPos = attackers ? defender.getPosition() : from;
+				areas.emplace_back(blow.actor, blow.victim, blow.ranged, areaVictims(battle, *actor, victim, target, blow.ranged,
+					actorPos, [&]
+					{
+						return battle.getAttackedCreatures(actor, aimedAt, target, blow.ranged, actorPos, targetPos);
+					}));
+				found = std::prev(areas.end());
+			}
+			const auto & area = std::get<3>(*found);
+			const auto * spell = area.spellLike.hasValue() ? area.spellLike.toSpell() : nullptr;
+			for(const auto * unit : area.units)
+				if(unit->unitId() != blow.actor)
+					result.push_back({.victim = unit->unitId(), .ofBlow = index,
+						.immune = spell && spells::immuneToDamageOf(*spell, *unit)});
 		}
-		const auto & area = std::get<3>(*found);
 		if(const int jumps = blow.ranged && !actor->hasBonusOfType(BonusType::SPELL_LIKE_ATTACK)
 			? newHorizonsConfluxCombat::stormHeraldJumps(battle, *actor) : 0; jumps > 0)
 			result.push_back({.kind = ShareKind::JUMP, .ofBlow = index, .jumps = jumps});
-		const auto * spell = area.spellLike.hasValue() ? area.spellLike.toSpell() : nullptr;
-		for(const auto * unit : area.units)
-			if(unit->unitId() != blow.actor)
-				result.push_back({.victim = unit->unitId(), .ofBlow = index,
-					.immune = spell && spells::immuneToDamageOf(*spell, *unit)});
 		if(cleaves && attackers && !blow.ranged && blow.role == BlowRole::PRIMARY)
 			result.push_back({.kind = ShareKind::CLEAVE, .ofBlow = index});
 	}

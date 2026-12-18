@@ -1,6 +1,7 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "EngagementAfterHit.h"
+#include "EngagementCache.h"
 #include "EngagementChecks.h"
 #include "EngagementPath.h"
 #include "EngagementReactions.h"
@@ -28,17 +29,23 @@ namespace
 class EngagementProtect
 {
 	const CBattleInfoCallback & battle;
+	std::array<bool, 2> hasProtect{};
 	std::array<int, 2> used{};
 
 public:
-	explicit EngagementProtect(const CBattleInfoCallback & battle) : battle(battle) {}
+	EngagementProtect(const CBattleInfoCallback & battle, std::array<bool, 2> hasProtect)
+		: battle(battle), hasProtect(hasProtect) {}
 
 	/// Where a melee blow of `actor` on `victim` lands; `spend`: the blow is made and takes an interception.
 	const Unit & aim(const Unit & actor, const Unit & victim, bool spend = true)
 	{
-		const auto * target = battle.battleResolveHeroOrderTarget(&actor, &victim, false);
+		if(!hasProtect[0] && !hasProtect[1])
+			return victim;
 		const auto side = battle.playerToSide(battle.battleGetOwner(&victim));
-		if(!target || target == &victim || (side != BattleSide::ATTACKER && side != BattleSide::DEFENDER))
+		if((side != BattleSide::ATTACKER && side != BattleSide::DEFENDER) || !hasProtect[static_cast<size_t>(side)])
+			return victim;
+		const auto * target = battle.battleResolveHeroOrderTarget(&actor, &victim, false);
+		if(!target || target == &victim)
 			return victim;
 		const auto order = battle.battleGetHeroOrderState(side, HeroCommand::PROTECT);
 		auto & count = used[static_cast<size_t>(side)];
@@ -99,21 +106,39 @@ Engagement meleeEngagement(const CBattleInfoCallback & battle, const Unit & atta
 {
 	const AttackForecastScope forecastScope;
 	Engagement result{attacker.unitId(), defender.unitId(), leg, {}, {}};
-	EngagementProtect protect(battle);
+	const auto bf = cache::battle(battle);
+	EngagementProtect protect(battle, bf.hasProtect);
+	const auto pairBase = cache::meleePair(battle, attacker, defender, side, [&]
+	{
+		cache::MeleePairFacts base;
+		const auto & target = protect.aim(attacker, defender, false);
+		base.answererId = target.unitId();
+		base.facts = checks::pairFacts(battle, attacker, defender, false);
+		if(base.facts.unsupported.empty() && &target != &defender)
+		{
+			const auto answerFacts = checks::pairFacts(battle, attacker, target, false);
+			base.facts.unsupported = answerFacts.unsupported;
+			base.facts.actsBeforeFirstBlow = answerFacts.actsBeforeFirstBlow;
+		}
+		base.relentlessPercent = battle.battleGetRelentlessAssaultDamagePercent(&attacker, &target);
+		const auto resolvedSide = side == BattleSide::NONE ? blowSide(battle, attacker) : side;
+		base.blowCount = std::max(1, blowCount(battle, attacker, resolvedSide, false));
+		if(const auto ferocity = attacker.getBonus(Selector::type()(BonusType::FEROCITY)))
+		{
+			base.ferocityKills = ferocity->parameters ? ferocity->parameters->toNumber() : 1;
+			base.ferocityCount = attacker.valOfBonuses(BonusType::FEROCITY);
+		}
+		base.attackerInvincible = attacker.isInvincible();
+		return base;
+	});
 	// The unit the first blow strikes, and so the one that answers it.
-	const auto & answerer = protect.aim(attacker, defender, false);
+	const auto * redirected = pairBase.answererId == defender.unitId() ? &defender : battle.battleGetUnitByID(pairBase.answererId);
+	const auto & answerer = redirected ? *redirected : defender;
 	const Blow opening{.actor = attacker.unitId(), .victim = answerer.unitId(), .actorPos = leg.from,
 		.travel = leg.distance, .voluntaryFlight = leg.voluntaryFlight};
 	const auto openingInfo = blowInfo(opening, attacker, answerer);
-	const auto facts = checks::pairFacts(battle, attacker, defender, false);
-	result.unsupported = facts.unsupported;
-	result.actsBeforeFirstBlow = facts.actsBeforeFirstBlow;
-	if(result.supported() && &answerer != &defender)
-	{
-		const auto answerFacts = checks::pairFacts(battle, attacker, answerer, false);
-		result.unsupported = answerFacts.unsupported;
-		result.actsBeforeFirstBlow = answerFacts.actsBeforeFirstBlow;
-	}
+	result.unsupported = pairBase.facts.unsupported;
+	result.actsBeforeFirstBlow = pairBase.facts.actsBeforeFirstBlow;
 	// The Overwatch shots and obstacles the attacker meets on its way come first.
 	if(result.supported())
 	{
@@ -121,10 +146,10 @@ Engagement meleeEngagement(const CBattleInfoCallback & battle, const Unit & atta
 		if(!result.supported() && leg.from.isValid() && leg.from != attacker.getPosition())
 			result.actsBeforeFirstBlow = true;
 	}
-	result.afterHit = facts.afterHit;
+	result.afterHit = pairBase.facts.afterHit;
 	result.afterHitRanged = false;
 	result.relentlessTarget = answerer.unitId();
-	result.relentlessPercent = battle.battleGetRelentlessAssaultDamagePercent(&attacker, &answerer);
+	result.relentlessPercent = pairBase.relentlessPercent;
 
 	// The server's conditions in doAttackAction, read without consuming anything. Like the
 	// server, they judge the reach against the unit attacked, not a protector answering for it.
@@ -132,7 +157,7 @@ Engagement meleeEngagement(const CBattleInfoCallback & battle, const Unit & atta
 	const bool longWeapon = battleMeleeApproach::isLongWeaponAttack(battle, &attacker, &defender, from, BattleHex::INVALID);
 	const bool longReach = !battle.isMeleeAttackPossible(&attacker, &defender, from)
 		&& battle.isMeleeAttackPossibleWithLongReach(&attacker, &defender, from);
-	const auto answers = meleeAnswers(battle, attacker, answerer, openingInfo, !attacker.isInvincible() && !longWeapon && !longReach);
+	const auto answers = meleeAnswers(battle, attacker, answerer, openingInfo, !pairBase.attackerInvincible && !longWeapon && !longReach);
 
 	const Blow answer{.actor = answerer.unitId(), .victim = attacker.unitId(), .role = BlowRole::FIRST_STRIKE,
 		.gate = BlowGate::ALSO_RETALIATION_LEFT, .victimPos = leg.from, .defiant = answers.firstDefiant,
@@ -146,9 +171,7 @@ Engagement meleeEngagement(const CBattleInfoCallback & battle, const Unit & atta
 	};
 	if(answers.strikesFirst)
 		strike(answer);
-	if(side == BattleSide::NONE)
-		side = blowSide(battle, attacker);
-	const int count = std::max(1, blowCount(battle, attacker, side, false));
+	const int count = pairBase.blowCount;
 	for(int index = 0; index < count; ++index)
 	{
 		Blow blow = opening;
@@ -166,13 +189,13 @@ Engagement meleeEngagement(const CBattleInfoCallback & battle, const Unit & atta
 		}
 	}
 	// Ferocity: once the blows have killed enough of the defender, the attacker strikes again.
-	if(const auto ferocity = attacker.getBonus(Selector::type()(BonusType::FEROCITY)))
+	if(pairBase.ferocityCount > 0)
 	{
 		Blow extra = opening;
 		extra.travel = extra.voluntaryFlight = 0;
-		extra.kills = ferocity->parameters ? ferocity->parameters->toNumber() : 1;
+		extra.kills = pairBase.ferocityKills;
 		extra.ferocity = true;
-		for(int added = 0; added < attacker.valOfBonuses(BonusType::FEROCITY); ++added)
+		for(int added = 0; added < pairBase.ferocityCount; ++added)
 		{
 			extra.index = count + added;
 			strike(extra);

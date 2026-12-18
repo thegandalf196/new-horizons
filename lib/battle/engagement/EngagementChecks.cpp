@@ -60,16 +60,6 @@ std::string pairUnsupported(const Unit & attacker)
 		return "spell before attack";
 	return {};
 }
-
-/// Whether Unshakable Faith may still turn away an affliction a blow leaves on `unit`: the
-/// server drops the affliction from its packet (CreatureAbilityApplication), which the walk does not.
-bool faithWards(const CBattleInfoCallback & battle, const Unit & unit)
-{
-	const auto prayer = consecratedArms::activePrayer(unit, consecratedArms::Prayer::STEADFAST_SOUL);
-	if(!prayer || !prayer->policy.has(consecratedArms::Perk::UNSHAKABLE_FAITH))
-		return false;
-	return !resistance::rulesActive(battle.getBattle()->getMagicRules()) || unshakableFaithWard::spentMarkers(unit).empty();
-}
 }
 
 cache::PairFacts pairFacts(const CBattleInfoCallback & battle, const Unit & attacker, const Unit & defender, bool ranged)
@@ -159,28 +149,31 @@ std::string reactions(const CBattleInfoCallback & battle, Engagement & engagemen
 			reached.insert(actor->unitSide() == BattleSide::ATTACKER ? BattleSide::DEFENDER : BattleSide::ATTACKER);
 	}
 	const auto * attacker = battle.battleGetUnitByID(engagement.attacker);
-	const bool hasCleave = std::ranges::any_of(engagement.shares, [](const Share & s) { return s.kind == ShareKind::CLEAVE; });
-	for(const auto * unit : battle.battleGetUnitsIf([&reached](const Unit * unit)
-		{
-			return unit->alive() && reached.contains(unit->unitSide());
-		}))
+	if(!reached.empty())
 	{
-		add(unit->unitId());
-		if(attacker && (reactions::bulwarkReflection(battle, *attacker, *unit, false) > 0
-			|| arcaneInspiration::captureReprisal(battle, BattleAttackInfo(attacker, unit, 0, hasJump), 1000)
-			|| (hasCleave && walking::engagementFacts(battle, *unit).reacts)))
+		const bool hasCleave = std::ranges::any_of(engagement.shares, [](const Share & s) { return s.kind == ShareKind::CLEAVE; });
+		for(const auto * unit : battle.battleGetUnitsIf([&reached](const Unit * unit)
+			{
+				return unit->alive() && reached.contains(unit->unitSide());
+			}))
 		{
-			engagement.coupled = true;
-			if(unit->unitId() != engagement.defender && engagement.blows.size() > 1)
-				shareSendsBackWithLaterBlow = true;
+			add(unit->unitId());
+			if(attacker && (reactions::bulwarkReflection(battle, *attacker, *unit, false) > 0
+				|| arcaneInspiration::captureReprisal(battle, BattleAttackInfo(attacker, unit, 0, hasJump), 1000)
+				|| (hasCleave && walking::engagementFacts(battle, *unit).reacts)))
+			{
+				engagement.coupled = true;
+				if(unit->unitId() != engagement.defender && engagement.blows.size() > 1)
+					shareSendsBackWithLaterBlow = true;
+			}
 		}
 	}
 	for(const auto id : struck)
 		if(const auto * unit = battle.battleGetUnitByID(id))
 		{
-			if(faithWards(battle, *unit))
-				return "an Unshakable Faith ward on a struck unit";
 			const auto facts = walking::engagementFacts(battle, *unit);
+			if(facts.faithWards)
+				return "an Unshakable Faith ward on a struck unit";
 			if(!facts.unfollowed.empty())
 				return facts.unfollowed;
 			engagement.coupled = engagement.coupled || facts.reacts;
@@ -197,7 +190,7 @@ std::string orders(const CBattleInfoCallback & battle, const Engagement & engage
 	// Divine Fury may cast Holy Wrath, a hero spell, after any blow of a striker under the Order.
 	for(const auto & blow : engagement.blows)
 		if(const auto * actor = battle.battleGetUnitByID(blow.actor);
-			actor && newHorizonsPassiveDivineMandate::activeOrderRiders(battle, actor).fury)
+			actor && walking::engagementFacts(battle, *actor).divineFury)
 			return "Divine Fury";
 	return {};
 }

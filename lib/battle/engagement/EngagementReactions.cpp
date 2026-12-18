@@ -2,6 +2,7 @@
 #include "StdInc.h"
 #include "EngagementReactions.h"
 #include "Engagement.h"
+#include "EngagementCache.h"
 
 #include "../CBattleInfoCallback.h"
 #include "../CUnitState.h"
@@ -57,7 +58,8 @@ std::vector<Blow> preempts(const CBattleInfoCallback & battle, const Unit & acto
 	};
 	if(const int percent = battlecraftPreemptive(battle, actor, victim); percent > 0)
 		strike(Preempt::BATTLECRAFT, percent);
-	if(own && battle.battleCanTriggerHeroOrderBrace(&actor, &victim, provoking.travel, false, false))
+	const auto bf = cache::battle(battle);
+	if(own && (bf.hasBrace[0] || bf.hasBrace[1]) && battle.battleCanTriggerHeroOrderBrace(&actor, &victim, provoking.travel, false, false))
 		strike(Preempt::BRACE, 0);
 	if(const int percent = own ? bulwarkPreemptive(battle, actor, victim) : 0; percent > 0)
 		strike(Preempt::BULWARK, percent);

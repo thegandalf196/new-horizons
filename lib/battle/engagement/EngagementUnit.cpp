@@ -22,6 +22,10 @@ class WalkedUnit::Bonuses final : public ProjectedBonusView
 	std::vector<std::shared_ptr<Bonus>> added;
 	int32_t revision = 0;
 	mutable uint64_t synced = 0;
+	mutable int32_t cacheTree = 0;
+	mutable int32_t cacheRevision = -1;
+	mutable uint64_t cacheSynced = 0;
+	mutable std::unordered_map<std::string, TConstBonusListPtr> cachedAll;
 	bool holding = true; ///< while the walked state is copied from the source
 
 	/// Count and health decide count-dependent bonuses: the source follows the walked state.
@@ -73,10 +77,26 @@ public:
 	const Unit * evaluatedUnit() const override { return evaluated; }
 	const Unit * completeOwnedFormSource() const override { return &source; }
 	void onBattleFormChanged(const CUnitState &) const override {}
-	TConstBonusListPtr getAllBonuses(const CSelector & selector, const std::string &) const override
+	TConstBonusListPtr getAllBonuses(const CSelector & selector, const std::string & cachingStr) const override
 	{
+		sync();
+		const int32_t tree = source.getTreeVersion();
+		if(tree != cacheTree || revision != cacheRevision || synced != cacheSynced)
+		{
+			cachedAll.clear();
+			cacheTree = tree;
+			cacheRevision = revision;
+			cacheSynced = synced;
+		}
+		if(!cachingStr.empty())
+		{
+			if(const auto it = cachedAll.find(cachingStr); it != cachedAll.end())
+				return it->second;
+		}
 		auto result = own(selector);
 		result->stackBonuses();
+		if(!cachingStr.empty())
+			cachedAll.emplace(cachingStr, result);
 		return result;
 	}
 	TConstBonusListPtr getUnstackedBonuses(const CSelector & selector) const override { return own(selector); }

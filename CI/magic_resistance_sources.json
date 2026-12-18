@@ -1513,6 +1513,11 @@
 					"status": "migrated",
 					"decision": "Read the area of a spell-like shot for the server and the forecast alike, and keep Storm Herald off such shots."
 				},
+				"lib/battle/engagement/EngagementWalk.cpp": {
+					"count": 1,
+					"status": "migrated",
+					"decision": "Cache whether a unit has a ranged area or spell-like attack bonus in UnitFacts to skip area-victim scans for plain shooters."
+				},
 				"lib/battle/engagement/EngagementWalkAftermath.cpp": {
 					"count": 1,
 					"status": "migrated",
