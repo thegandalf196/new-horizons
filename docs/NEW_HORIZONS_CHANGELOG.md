@@ -87,7 +87,10 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
   does: No Quarter, Vendetta, Soul Harvest, Toxic Spines, Serpent's Embrace,
   the Carts' shot effects and Focus Magic's charges carry into the blows after
   them. An Ogre's Bloodlust, a Consecrated Arms judgment or a ready Unshakable
-  Faith ward shows the plain estimate instead.
+  Faith ward shows the plain estimate instead. A stack Last Stand saves now
+  meets the next blow Defending, as in the fight. Against Fire Shield and
+  other damage sent back, the range also covers a first blow that falls one
+  point short of a kill.
 - **Defiant is no longer used up when the retaliation is denied anyway,** as
   by a spell's retaliation block beside the attacker's own or by Feathered
   Feint's mark.

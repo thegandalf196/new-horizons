@@ -203,7 +203,19 @@ struct Outcome
 	int rolls = 0; ///< after-hit rolls met, when the walk rolls them
 	std::vector<std::string> landed; ///< what the rolls that landed were called
 	std::vector<SharedHit> shared;
+	/// Where the attacker's first blow, within its range, kills one more creature: the least
+	/// it strikes for each further kill. Found by a walk of a coupled engagement whose rolls all
+	/// fail (`landing` 0), and only up to `MAX_THRESHOLDS`; `crowded` when its range holds more.
+	std::vector<int64_t> thresholds;
+	bool crowded = false;
 };
+
+/// The most kill thresholds of a first blow a forecast walks.
+constexpr int MAX_THRESHOLDS = 4;
+/// The most walks a forecast adds for those thresholds; beyond them it is not shown.
+constexpr int MAX_THRESHOLD_WALKS = 32;
+/// The cause a forecast with more outcomes than it walks is not shown for.
+inline constexpr const char * TOO_MANY_OUTCOMES = "too many outcomes";
 
 struct SharedRange
 {
@@ -222,8 +234,11 @@ struct Forecast
 	/// Touch; "chance effects" when it needs several. Empty when the range needs none.
 	std::string dealtEffect;
 	std::string takenEffect;
-	/// False: a walk met more after-hit rolls than a forecast spans, and the range is not shown.
+	/// False: a walk met more after-hit rolls than a forecast spans, or the first blow's kill
+	/// thresholds make more outcomes than it walks, and the range is not shown.
 	bool spanned = true;
+	std::string unspanned; ///< why not
+
 	std::vector<SharedRange> shared;
 };
 
@@ -248,11 +263,12 @@ DLL_LINKAGE BattleAttackInfo blowInfo(const Blow & blow, const Unit & actor, con
 /// Without `chances`, only certain outcomes such as Perfect Fortune are struck. `landing`
 /// rolls the after-hit chances and lands those whose bit is set, one bit each in the order
 /// they come; without it no after-hit chance is rolled.
-/// Sees the two units as each blow (one packet of the server) meets them.
+/// Sees the two units as each blow (one packet of the server) meets them. `firstStruck` sets
+/// what the attacker's first blow strikes, held within its range.
 using BlowObserver = std::function<void(const CUnitState & attacker, const CUnitState & defender)>;
 DLL_LINKAGE Outcome walk(const CBattleInfoCallback & battle, const Engagement & engagement, const Unit & attacker,
 	const Unit & defender, Roll roll, bool chances = true, std::optional<uint32_t> landing = std::nullopt,
-	const BlowObserver * observer = nullptr);
+	const BlowObserver * observer = nullptr, std::optional<int64_t> firstStruck = std::nullopt);
 /// The envelope of the low and the high walks, over every way the after-hit chances can
 /// land, and what each end needs.
 DLL_LINKAGE Forecast forecast(const CBattleInfoCallback & battle, const Engagement & engagement,

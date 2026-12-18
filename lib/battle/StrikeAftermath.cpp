@@ -5,6 +5,9 @@
 #include "CBattleInfoCallback.h"
 #include "CUnitState.h"
 #include "CreatureAbility.h"
+#include "HeroCommand.h"
+#include "NewHorizonsDiscipline.h"
+#include "NewHorizonsRampartSpecialties.h"
 #include "IBattleState.h"
 #include "NewHorizonsArchery.h"
 #include "NewHorizonsBulwark.h"
@@ -207,6 +210,18 @@ Bonus suppressionSlow()
 {
 	return Bonus(BonusDuration::UNTIL_NEXT_CREATURE_ACTIVATION, BonusType::STACKS_SPEED, BonusSource::OTHER, -1,
 		BonusSourceID());
+}
+
+std::optional<newHorizonsArmorer::DefendStance> defendStance(const CBattleInfoCallback & battle,
+	const battle::Unit & unit)
+{
+	// Alagar's Brittle prevents Defending until the stack's next activation.
+	if(!unit.alive() || newHorizonsRampart::brittlePermille(unit) > 0)
+		return std::nullopt;
+	const bool holdFastApplies = heroCommands::isCanonicalRules(battle.getBattle()->getHeroCommandRules())
+		&& newHorizonsCombatSkills::isOrdinaryCreatureAttacker(&unit)
+		&& newHorizonsDiscipline::hasHoldFast(battle.battleGetOwnerHero(&unit));
+	return newHorizonsArmorer::buildDefendStance(&unit, holdFastApplies);
 }
 
 bool toxicSpinesReady(const CBattleInfoCallback & battle, const battle::CUnitState & defender, bool ranged)

@@ -677,3 +677,57 @@ TEST_F(EngagementCasesTest, DreadCavalrysFollowUpBlowIsForecast)
 			knights, next, seedValue, [&] { return attack(knights, next->getPosition()); }));
 	}
 }
+
+TEST_F(EngagementCasesTest, FireShieldTurnsAtTheFirstBlowsKillThresholds)
+{
+	namespace engagement = battle::engagement;
+	startGame();
+	startBattle();
+	beginCombat();
+	// Fire Shield sends back a share of what the first blow deals, and the Sultans the blow
+	// leaves answer: a blow one point short of a kill makes the larger answer.
+	auto * attacker = addStack(BattleSide::ATTACKER, creatureByName("core:swordsman"), BattleHex(5, 5), 64);
+	auto * defender = addStack(BattleSide::DEFENDER, creatureByName("core:efreetSultan"), BattleHex(6, 5), 6);
+	ASSERT_TRUE(attacker && defender);
+	calm(attacker, defender);
+	const auto description = engagement::meleeEngagement(*battle(), *attacker, *defender, {attacker->getPosition()});
+	ASSERT_TRUE(description.supported()) << description.unsupported;
+	ASSERT_TRUE(description.coupled);
+	const auto shown = engagement::forecast(*battle(), description, *attacker, *defender);
+	ASSERT_TRUE(shown.spanned) << shown.unspanned;
+	// Every value the first blow can strike, at every end of the other blows.
+	const std::array ends{engagement::Roll::LOW, engagement::Roll::HIGH, engagement::Roll::BOTH_LOW,
+		engagement::Roll::BOTH_HIGH};
+	const auto first = engagement::walk(*battle(), description, *attacker, *defender, engagement::Roll::LOW, true, 0u);
+	ASSERT_FALSE(first.blows.empty());
+	const auto range = first.blows.front().range.damage;
+	ASSERT_FALSE(first.thresholds.empty()) << "the first blow's range holds a kill: " << range.min << "-" << range.max
+		<< " on " << defender->getAvailableHealth() << " crowded " << first.crowded << " blows " << first.blows.size();
+	DamageRange dealt{INT64_MAX, 0}, taken{INT64_MAX, 0}, killed{INT64_MAX, 0}, lost{INT64_MAX, 0};
+	int64_t endsTaken = 0;
+	const auto widen = [](DamageRange & range, int64_t value)
+	{
+		range = {std::min(range.min, value), std::max(range.max, value)};
+	};
+	for(auto struck = range.min; struck <= range.max; ++struck)
+		for(const auto roll : ends)
+		{
+			const auto walked = engagement::walk(*battle(), description, *attacker, *defender, roll, true, 0u, nullptr, struck);
+			widen(dealt, walked.dealt);
+			widen(taken, walked.taken);
+			widen(killed, walked.killed);
+			widen(lost, walked.lost);
+			if(struck == range.min || struck == range.max)
+				endsTaken = std::max(endsTaken, walked.taken);
+		}
+	EXPECT_EQ(shown.dealt.damage.min, dealt.min);
+	EXPECT_EQ(shown.dealt.damage.max, dealt.max);
+	EXPECT_EQ(shown.dealt.kills.min, killed.min);
+	EXPECT_EQ(shown.dealt.kills.max, killed.max);
+	EXPECT_EQ(shown.taken.damage.min, taken.min);
+	EXPECT_EQ(shown.taken.damage.max, taken.max);
+	EXPECT_EQ(shown.taken.kills.min, lost.min);
+	EXPECT_EQ(shown.taken.kills.max, lost.max);
+	EXPECT_GT(taken.max, endsTaken) << "the ends of the first blow's range miss the largest answer";
+	remove(attacker, defender);
+}

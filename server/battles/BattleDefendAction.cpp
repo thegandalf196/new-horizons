@@ -10,11 +10,9 @@
 #include "../../lib/battle/BattleAction.h"
 #include "../../lib/battle/NewHorizonsArmorer.h"
 #include "../../lib/battle/NewHorizonsCombatSkills.h"
-#include "../../lib/battle/NewHorizonsDiscipline.h"
-#include "../../lib/battle/HeroCommand.h"
 #include "../../lib/networkPacks/PacksForClientBattle.h"
 #include "../../lib/networkPacks/SetStackEffect.h"
-#include "../../lib/battle/NewHorizonsRampartSpecialties.h"
+#include "../../lib/battle/StrikeAftermath.h"
 bool BattleActionProcessor::doDefendAction(const CBattleInfoCallback & battle, const BattleAction & ba)
 {
 	const CStack * stack = battle.battleGetStackByID(ba.stackNumber);
@@ -27,20 +25,16 @@ bool BattleActionProcessor::doDefendAction(const CBattleInfoCallback & battle, c
 bool BattleActionProcessor::applyDefendStance(const CBattleInfoCallback & battle, const CStack * stack,
 	bool voluntary)
 {
-	if(!stack || !stack->alive())
+	if(!stack)
 		return false;
-	// Alagar's Brittle prevents Defending until the stack's next activation.
-	if(newHorizonsRampart::brittlePermille(*stack) > 0)
+	const auto prepared = strikeAftermath::defendStance(battle, *stack);
+	if(!prepared)
 		return false;
+	const auto & stance = *prepared;
 
 	//defensive stance, TODO: filter out spell boosts from bonus (stone skin etc.)
 	SetStackEffect sse;
 	sse.battleID = battle.getBattle()->getBattleID();
-	const auto * defendingHero = battle.battleGetOwnerHero(stack);
-	const bool holdFastApplies = heroCommands::isCanonicalRules(battle.getBattle()->getHeroCommandRules())
-		&& newHorizonsCombatSkills::isOrdinaryCreatureAttacker(stack)
-		&& newHorizonsDiscipline::hasHoldFast(defendingHero);
-	const auto stance = newHorizonsArmorer::buildDefendStance(stack, holdFastApplies);
 	sse.toUpdate.emplace_back(stack->unitId(), stance.bonuses);
 	if(stance.holdFastBonus)
 		sse.toAdd.emplace_back(stack->unitId(),

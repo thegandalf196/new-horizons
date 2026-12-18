@@ -112,6 +112,18 @@ Forecast forecast(const CBattleInfoCallback & battle, const Engagement & engagem
 	shared.widen(low);
 	shared.widen(high);
 	int most = std::max(low.rolls, high.rolls);
+	// Where the first blow kills one more, what follows it (the answer, Fire Shield's share)
+	// can turn: that blow is also walked at each such threshold and just below it.
+	std::set<int64_t> thresholds;
+	bool crowded = false;
+	const auto stepping = [&thresholds, &crowded](const Outcome & walked)
+	{
+		crowded = crowded || walked.crowded;
+		for(const auto threshold : walked.thresholds)
+			thresholds.insert({threshold - 1, threshold});
+	};
+	stepping(low);
+	stepping(high);
 	// What a side's blows send back to it (Bulwark, Fire Shield) or heal it (Life Drain) adds a
 	// part the other side's rolls drive to its own: both sides' blows are also walked at one end.
 	std::vector<Roll> ends{Roll::LOW, Roll::HIGH};
@@ -123,6 +135,7 @@ Forecast forecast(const CBattleInfoCallback & battle, const Engagement & engagem
 			dealt.widen(walked.dealt, walked.killed, walked.landed);
 			taken.widen(walked.taken, walked.lost, walked.landed);
 			shared.widen(walked);
+			stepping(walked);
 			most = std::max(most, walked.rolls);
 		}
 	// Every way the after-hit chances can land. A landed effect can cancel a blow or keep
@@ -138,11 +151,27 @@ Forecast forecast(const CBattleInfoCallback & battle, const Engagement & engagem
 			most = std::max(most, walked.rolls);
 			count = std::min(afterHit::MAX_ROLLS, most);
 		}
+	const auto landings = 1u << count;
+	if(crowded || thresholds.size() * ends.size() * landings > static_cast<size_t>(MAX_THRESHOLD_WALKS))
+		result.unspanned = TOO_MANY_OUTCOMES;
+	else
+		for(const auto struck : thresholds)
+			for(uint32_t landing = 0; landing < landings; ++landing)
+				for(const auto roll : ends)
+				{
+					const auto walked = walk(battle, engagement, attacker, defender, roll, true, landing, nullptr, struck);
+					dealt.widen(walked.dealt, walked.killed, walked.landed);
+					taken.widen(walked.taken, walked.lost, walked.landed);
+					shared.widen(walked);
+					most = std::max(most, walked.rolls);
+				}
+	if(most > afterHit::MAX_ROLLS)
+		result.unspanned = afterHit::TOO_MANY;
 	result.dealt = dealt.estimation();
 	result.taken = taken.estimation();
 	result.dealtEffect = dealt.effect();
 	result.takenEffect = taken.effect();
-	result.spanned = most <= afterHit::MAX_ROLLS;
+	result.spanned = result.unspanned.empty();
 	result.shared = std::move(shared.ranges);
 	// A top that the same walk without favourable chances does not reach needs one of the
 	// side's own chances; one reached only by the other side's bad Luck names none.

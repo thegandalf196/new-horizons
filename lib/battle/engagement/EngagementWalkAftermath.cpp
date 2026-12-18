@@ -280,6 +280,20 @@ void engagementAftermath(const CBattleInfoCallback & battle, EngagementParty & p
 			return walked ? &walked->state() : nullptr;
 		}))
 		engagementApplyPlan(*party.get(plan.target), plan);
+	// A unit Last Stand saved takes the Defend stance (applyDefendStance), which the blows after
+	// this one meet: its Defense, and the reactions of a Defending unit.
+	for(const auto & target : spent.targets)
+		if(auto * saved = target.stand ? party.get(target.unit) : nullptr)
+			if(const auto stance = strikeAftermath::defendStance(battle, saved->state()))
+			{
+				spent.stood.push_back(target.unit);
+				for(const auto & effect : stance->bonuses)
+					saved->add(effect, true);
+				if(stance->holdFastBonus)
+					saved->add(*stance->holdFastBonus);
+				saved->state().defensiveStanceMeleeBonus = stance->meleeDefenseBonus;
+				saved->state().defensiveStanceRangedBonus = stance->rangedDefenseBonus;
+			}
 	engagementAttackerFields(battle, party, blow, info, actorUnit, victimUnit, spent);
 	engagementNoQuarter(battle, party, blow, info, spent);
 	// Petrifying Blood marks each unit it guards that a melee blow struck; its stare follows the action.

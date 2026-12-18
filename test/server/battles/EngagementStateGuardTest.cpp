@@ -9,6 +9,7 @@
 #include "../../../lib/entities/hero/CHeroClass.h"
 #include "../../../lib/entities/hero/CHeroHandler.h"
 #include "../../../lib/mapObjects/CGHeroInstance.h"
+#include "../../../lib/battle/NewHorizonsArmorer.h"
 #include "../../../lib/battle/NewHorizonsFocusMagic.h"
 #include "../../../lib/bonuses/Bonus.h"
 #include "../../../lib/json/JsonNode.h"
@@ -147,6 +148,26 @@ TEST_F(EngagementStateGuardTest, ToxicSpinesLeaveTheUnitsAsTheServerDoes)
 		ASSERT_NO_FATAL_FAILURE(guardMelee(striker, "core:swordsman", 10, 300, defending));
 	}
 	EXPECT_EQ(tally.guarded, 2);
+}
+
+TEST_F(EngagementStateGuardTest, LastStandsDefendStanceMeetsTheSecondBlow)
+{
+	startGame();
+	ASSERT_NO_FATAL_FAILURE(train(defenderSideHero, "armorer", {"pavise", "veteran", "lastStand"}));
+	ASSERT_NO_FATAL_FAILURE(train(defenderSideHero, "battlecraft", {"entrench", "preEmptiveStrike", "battlefieldMastery"}));
+	startBattle();
+	beginCombat();
+	// The first blow is lethal; Last Stand keeps one creature, which then Defends, so the
+	// Crusaders' second blow meets its Defense and Battlecraft's pre-emptive strike.
+	auto * attacker = addStack(BattleSide::ATTACKER, creatureByName("core:crusader"), BattleHex(5, 5), 40);
+	auto * defender = addStack(BattleSide::DEFENDER, creatureByName("core:swordsman"), BattleHex(6, 5), 3);
+	ASSERT_TRUE(attacker && defender);
+	calm(attacker, defender);
+	ASSERT_TRUE(newHorizonsArmorer::canTriggerLastStand(defenderSideHero, defender));
+	ASSERT_NO_FATAL_FAILURE(guard(battle::engagement::meleeEngagement(*battle(), *attacker, *defender,
+		{attacker->getPosition()}), attacker, defender, [&] { return attack(attacker, defender->getPosition()); }));
+	EXPECT_TRUE(battle()->armorerLastStandUsed(BattleSide::DEFENDER));
+	EXPECT_EQ(tally.guarded, 1);
 }
 
 TEST_F(EngagementStateGuardTest, ShroudFlankPerksLeaveTheUnitsAsTheServerDoes)

@@ -41,6 +41,50 @@ bool walkRises(const CUnitState & unit)
 	return unit.valOfBonuses(BonusType::REBIRTH) > 0 && unit.canCast() && unit.getPhantomInitialIntegrity() == 0;
 }
 
+/// Where a blow striking within `range` kills one more creature of `victim`: the least it strikes
+/// for each further kill, found on copies of the unit. More than MAX_THRESHOLDS: none, and crowded.
+void walkKillThresholds(const CUnitState & victim, const DamageRange & range, DamageProvenance provenance,
+	const DamageContext & context, EngagementSpent & spent)
+{
+	const auto kills = [&](int64_t struck)
+	{
+		auto copy = victim.acquireState();
+		auto quota = context.vow ? std::optional(*context.vow) : std::nullopt;
+		auto hit = context;
+		hit.vow = quota ? &*quota : nullptr;
+		copy->damageWithContext(struck, false, provenance, hit);
+		return static_cast<int64_t>(victim.getCount() - copy->getCount());
+	};
+	const auto fewest = kills(range.min);
+	const auto most = kills(range.max);
+	if(most - fewest > MAX_THRESHOLDS)
+	{
+		spent.crowded = true;
+		return;
+	}
+	auto low = range.min;
+	auto lowKills = fewest;
+	for(auto killed = fewest + 1; killed <= most; ++killed)
+	{
+		if(lowKills >= killed)
+			continue;
+		// The least struck value in (low, range.max] that kills `killed`.
+		auto high = range.max;
+		auto highKills = most;
+		while(high - low > 1)
+		{
+			const auto middle = std::midpoint(low, high);
+			const auto killedThere = kills(middle);
+			if(killedThere >= killed)
+				std::tie(high, highKills) = std::pair(middle, killedThere);
+			else
+				std::tie(low, lowKills) = std::pair(middle, killedThere);
+		}
+		spent.thresholds.push_back(high);
+		std::tie(low, lowKills) = std::pair(high, highKills);
+	}
+}
+
 }
 
 EngagementConsumed engagementConsumed(const CBattleInfoCallback & battle, const BattleAttackInfo & info,
@@ -99,6 +143,16 @@ EngagementHit engagementHit(const CBattleInfoCallback & battle, const Engagement
 	auto context = consecratedArms::strikeDamageContext(spent.vow, victim, strikeDamageClass(info));
 	context.machineMarkers = static_cast<int8_t>(std::max(1,
 		supportMachineMarkers::attackMarkers(battle, info.attacker, victim, info.shooting)));
+	// The attacker's first blow: what a forecast sets it to strike, or where it kills one more.
+	if(attackersBlow && blow.role == BlowRole::PRIMARY && victim.unitId() == engagement.defender && !spent.firstMet)
+	{
+		spent.firstMet = true;
+		if(spent.firstStruck)
+			struck = std::clamp(*spent.firstStruck, result.range.damage.min, result.range.damage.max);
+		else if(engagement.coupled && spent.landing == 0u)
+			walkKillThresholds(victim, result.range.damage, strikeProvenance(info.attacker, info.physicalDamage),
+				context, spent);
+	}
 	const auto stand = engagementLastStand(battle, info, victim, struck, spent.lastStand, context);
 	if(stand)
 		struck = *stand;
@@ -123,7 +177,7 @@ EngagementHit engagementHit(const CBattleInfoCallback & battle, const Engagement
 	const auto & range = result.range;
 	spent.targets.push_back({victim.unitId(), struck,
 		range.damage.max > 0 ? struck * range.damageBeforeDefense.max / range.damage.max : 0, healthBefore, result.kills,
-		harvest && !walkRises(victim), judged});
+		harvest && !walkRises(victim), judged, hit.stand});
 	if(engagement.coupled)
 		engagementCollect(battle, victim, CombatEventType::AFTER_ATTACKED, info.attacker->unitId(), spent.reactions);
 	if(!victim.alive() && !walkRises(victim) && battle.battleMatchOwner(info.attacker, &victim))

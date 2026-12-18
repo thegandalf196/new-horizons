@@ -47,6 +47,7 @@ struct EngagementTarget
 	int64_t kills = 0;
 	bool harvest = false; ///< the struck unit qualified for Soul Harvest before the hit
 	bool judged = false; ///< the hit is one Divine Retribution records on its attacker
+	bool stand = false; ///< Last Stand saved the unit from this hit
 };
 
 /// A reaction makeAttack collected before its blow landed, to run once the blow is over.
@@ -72,6 +73,11 @@ struct EngagementSpent
 	bool provokerFrozen = false; ///< the previous blow's victim was Frozen before it
 	bool cartPoison = false; ///< the attacker's Venom Poison landed: its later shots poison no more
 	bool ended = false; ///< Last Stand ended the attacker's activation
+	std::vector<uint32_t> stood; ///< the units Last Stand saved: they Defend from then on
+	std::optional<int64_t> firstStruck; ///< what the attacker's first blow strikes, when it is set
+	bool firstMet = false; ///< the attacker's first blow has struck
+	std::vector<int64_t> thresholds; ///< where that blow kills one more, when the walk looks for them
+	bool crowded = false;
 	/// Which after-hit rolls land, one bit each in the order they come; empty: none is rolled.
 	std::optional<uint32_t> landing;
 	EngagementStruck struck;

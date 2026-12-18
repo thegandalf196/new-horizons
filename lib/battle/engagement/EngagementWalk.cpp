@@ -399,10 +399,12 @@ cache::UnitFacts engagementFacts(const CBattleInfoCallback & battle, const Unit 
 namespace battle::engagement
 {
 Outcome walk(const CBattleInfoCallback & battle, const Engagement & engagement, const Unit & attacker,
-	const Unit & defender, Roll roll, bool chances, std::optional<uint32_t> landing, const BlowObserver * observer)
+	const Unit & defender, Roll roll, bool chances, std::optional<uint32_t> landing, const BlowObserver * observer,
+	std::optional<int64_t> firstStruck)
 {
 	const AttackForecastScope forecastScope;
 	using namespace walking;
+
 	const auto attackerFacts = engagementFacts(battle, attacker);
 	const auto defenderFacts = engagementFacts(battle, defender);
 	Outcome outcome;
@@ -412,6 +414,7 @@ Outcome walk(const CBattleInfoCallback & battle, const Engagement & engagement, 
 	EngagementSpent spent;
 	spent.landing = landing;
 	spent.observer = observer;
+	spent.firstStruck = firstStruck;
 	// The attacker's action has started, as StartAction leaves it.
 	if(!battle.battleTacticDist())
 		strikeAftermath::startAction(walkedAttacker.state());
@@ -439,8 +442,9 @@ Outcome walk(const CBattleInfoCallback & battle, const Engagement & engagement, 
 			|| !engagementAdmits(battle, blow, *actorUnit, *victimUnit, attackersBlow, spent, outcome.killed)
 			|| !engagementAnswers(battle, blow, actorUnit->state(), spent, outcome))
 			continue;
-		// Once the protector is gone, the blow is the ward's to answer.
-		if(ward && blow.victim == ward)
+		// Once the protector is gone, the blow is the ward's to answer; a unit Last Stand saved
+		// Defends now, and its pre-emptive strikes are judged as the server judges them again.
+		if((ward && blow.victim == ward) || (attackersBlow && vstd::contains(spent.stood, blow.victim)))
 		{
 			preempts.clear();
 			for(const auto & preempt : reactions::preempts(battle, actorUnit->state(), victimUnit->state(), blow))
@@ -462,6 +466,8 @@ Outcome walk(const CBattleInfoCallback & battle, const Engagement & engagement, 
 	for(const auto & share : engagement.shares)
 		if(share.kind == ShareKind::RAIN)
 			engagementRain(battle, party, share, outcome);
+	outcome.thresholds = std::move(spent.thresholds);
+	outcome.crowded = spent.crowded;
 	return outcome;
 }
 }

@@ -17,9 +17,11 @@ BattleStackMoved) is listed here with what the walk does about it:
 * REFUSED: the walk refuses the attack by name; the named cause must appear as a
   string in lib/battle/engagement.
 * MOVEMENT: a leg of the move before or after the blows, which the walk's path plays.
-* CHANCE: a roll the walk does not play (its forecast keeps the certain outcome).
+* CHANCE: a roll the walk does not play; the entry says why it changes nothing the
+  forecast shows for this action (a later blow's damage, an answer, kills, losses).
+  A roll that can change one of these is rolled with the after-hit chances or refused.
 * AFTER: runs once the attack's last blow is over (a continuation, a follow-up).
-* REMAINING: a known difference, with the reason it does not change a forecast.
+* REMAINING: a known difference, with the reason it changes nothing the forecast shows.
 * OUTSIDE: not part of an attack (activation, round, spell, action of another kind).
 
 A new, moved or removed writer fails until this list says what the walk does about it.
@@ -107,10 +109,9 @@ WRITERS = {
         "onActivation": (2, OUTSIDE, "activation", []),
     },
     "BattleDefendAction.cpp": {
-        "BattleActionProcessor::applyDefendStance": (2, REMAINING, "the Defend action, and the stance Last Stand gives the "
-                                                     "unit it saved; the walk marks the save but leaves the stance out: "
-                                                     "the unit holds one creature at 1 HP, so no later blow of the "
-                                                     "engagement depends on its Defense", []),
+        "BattleActionProcessor::applyDefendStance": (2, SHARED, "the Defend action, and the stance Last Stand gives the unit "
+                                                     "it saved, which a later blow meets",
+                                                     ["strikeAftermath::defendStance"]),
     },
     "BattleDemonicGatingArrival.cpp": {
         "addStack": (1, OUTSIDE, "arrival", []),
@@ -184,7 +185,8 @@ WRITERS = {
         "BattleActionProcessor::tunnelStack": (1, REFUSED, "a Secret Tunnel move", ["a Secret Tunnel sortie"]),
     },
     "BattleSpecialtyProcs.cpp": {
-        "resolveStun": (1, CHANCE, "a specialty's Stun", []),
+        "resolveStun": (1, CHANCE, "a specialty's Stun: it costs the unit its next activation and gates neither an answer "
+                                   "(ableToRetaliate) nor any damage of this action", []),
     },
     "BattleStunActivation.cpp": {
         "BattleFlowProcessor::completeStunnedActivation": (2, OUTSIDE, "activation", []),
@@ -193,7 +195,8 @@ WRITERS = {
         "publish": (1, OUTSIDE, "First Aid Tent riders", []),
     },
     "BattleToxicSting.cpp": {
-        "apply": (1, CHANCE, "Toxic Sting", []),
+        "apply": (1, CHANCE, "Toxic Sting: its poison ticks at the unit's activation and changes no damage, answer or "
+                             "count of this action", []),
     },
     "BattleVoluntaryMovementHistory.cpp": {
         "record": (1, MOVEMENT, "the distance a voluntary move covered", []),

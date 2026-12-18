@@ -3,6 +3,7 @@
 
 #include "../GameConstants.h"
 #include "../bonuses/Bonus.h"
+#include "NewHorizonsArmorer.h"
 #include "NewHorizonsOrdinaryStrike.h"
 
 #include <functional>
@@ -152,6 +153,12 @@ DLL_LINKAGE std::vector<Bonus> noQuarterEffects();
 DLL_LINKAGE Bonus suppressionSlow();
 /// Mire Grip's effect on a living attacker it caught: Speed -2 for the battle.
 DLL_LINKAGE Bonus mireGripSlow();
+
+/// The Defend stance `unit` takes, by its own Defend or after Last Stand saved it: its effects,
+/// the Defense it adds and Hold Fast's Morale floor. None for a dead unit or one Brittle keeps
+/// from Defending.
+DLL_LINKAGE std::optional<newHorizonsArmorer::DefendStance> defendStance(const CBattleInfoCallback & battle,
+	const battle::Unit & unit);
 
 /// Whether the defender's Toxic Spines (Bulwark) still answer a reflection this round.
 DLL_LINKAGE bool toxicSpinesReady(const CBattleInfoCallback & battle, const battle::CUnitState & defender, bool ranged);
