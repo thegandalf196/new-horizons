@@ -99,6 +99,9 @@ std::vector<Share> describe(const CBattleInfoCallback & battle, const Engagement
 		const auto * victim = battle.battleGetUnitByID(blow.victim);
 		if(!actor || !victim)
 			continue;
+		if(const int jumps = blow.ranged && !actor->hasBonusOfType(BonusType::SPELL_LIKE_ATTACK)
+			? newHorizonsConfluxCombat::stormHeraldJumps(battle, *actor) : 0; jumps > 0)
+			result.push_back({.kind = ShareKind::JUMP, .ofBlow = index, .jumps = jumps});
 		const auto actorFacts = walking::engagementFacts(battle, *actor);
 		if(blow.ranged ? actorFacts.hasRangedArea : actorFacts.hasMeleeArea)
 		{
@@ -126,9 +129,6 @@ std::vector<Share> describe(const CBattleInfoCallback & battle, const Engagement
 					result.push_back({.victim = unit->unitId(), .ofBlow = index,
 						.immune = spell && spells::immuneToDamageOf(*spell, *unit)});
 		}
-		if(const int jumps = blow.ranged && !actor->hasBonusOfType(BonusType::SPELL_LIKE_ATTACK)
-			? newHorizonsConfluxCombat::stormHeraldJumps(battle, *actor) : 0; jumps > 0)
-			result.push_back({.kind = ShareKind::JUMP, .ofBlow = index, .jumps = jumps});
 		if(cleaves && attackers && !blow.ranged && blow.role == BlowRole::PRIMARY)
 			result.push_back({.kind = ShareKind::CLEAVE, .ofBlow = index});
 	}

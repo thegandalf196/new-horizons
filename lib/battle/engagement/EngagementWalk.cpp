@@ -572,12 +572,12 @@ Outcome walk(const CBattleInfoCallback & battle, const Engagement & engagement, 
 	WalkOrderView orderView(battle, bf.hasCharge);
 	const CBattleInfoCallback & view = orderView.active() ? static_cast<const CBattleInfoCallback &>(orderView) : battle;
 
-	const auto attackerFacts = engagementFacts(view, attacker);
-	const auto defenderFacts = engagementFacts(view, defender);
+	const auto attackerFacts = engagementFacts(battle, attacker);
+	const auto defenderFacts = engagementFacts(battle, defender);
 	Outcome outcome;
 	WalkedUnit walkedAttacker(attacker, attackerFacts.endable);
 	WalkedUnit walkedDefender(defender, defenderFacts.endable);
-	EngagementParty party(view, engagement, walkedAttacker, walkedDefender);
+	EngagementParty party(battle, engagement, walkedAttacker, walkedDefender);
 	EngagementSpent spent;
 	spent.landing = landing;
 	spent.observer = observer;
