@@ -8,6 +8,7 @@
 #include "BattleActionsController.h"
 #include "BattleForecastCache.h"
 #include "BattleInterface.h"
+#include "BattleSpellHitPreview.h"
 #include "BattleStacksController.h"
 #include "../GameInstance.h"
 
@@ -82,6 +83,8 @@ std::string BattleActionsController::skirmisherStatusMessage(const BattleHex & t
 		+ (rangedAttacks == 1 ? " shot" : " shots");
 	const std::string hazard = reactors == 0 ? std::string()
 		: " Overwatch: " + std::to_string(reactors) + " may fire at 50%.";
+	if(const auto skipped = battleSpellHitPreview::notForecastText(shown); !skipped.empty())
+		return "Move " + std::to_string(distance) + "; " + attackCount + " at 75% damage." + hazard + "\n" + skipped;
 	std::string taken;
 	if(shown.taken.damage.max > 0)
 	{

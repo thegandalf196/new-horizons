@@ -7,8 +7,9 @@
 #include "CUnitState.h"
 #include "NewHorizonsArmorer.h"
 #include "NewHorizonsParalyzingGaze.h"
-#include "NewHorizonsCoordinatedMarks.h"
 #include "NewHorizonsConfluxCombatSpecialties.h"
+#include "StrikeAftermath.h"
+#include "engagement/Engagement.h"
 
 DamageEstimation CBattleInfoCallback::battleEstimateDamage(const BattleAttackInfo & bai, DamageEstimation * retaliationDmg) const
 {
@@ -29,22 +30,12 @@ DamageEstimation CBattleInfoCallback::battleEstimateDamage(const BattleAttackInf
 	if (!bai.defender->ableToRetaliate())	//FIXME: handle situation when NO_RETALIATION bonus is removed during attack
 		return ret;
 
-	const bool ignoreInnate = battleCanUseDefiant(bai, newHorizonsArmorer::DefiantDenialCause::INNATE_BLOCK);
-	const bool blocked = bai.attacker->hasBonusOfType(BonusType::BLOCKS_RETALIATION)
-		&& (!ignoreInnate || battleHasMagicalRetaliationBlock(bai.attacker));
 	const bool distantReach = battleReach::maximumMeleeDistance(*bai.attacker) > 1
 		&& !isMeleeAttackPossible(bai.attacker, bai.defender, bai.attackerPos, bai.defenderPos);
-	if(blocked || bai.attacker->isInvincible() || distantReach
-		|| battleMeleeApproach::isLongWeaponAttack(*this, bai.attacker, bai.defender, bai.attackerPos, bai.defenderPos))
-		return ret;
-	if(bai.defender->mayHaveBonusType(BonusType::NONE)
-		&& newHorizonsCoordinatedMarks::deniesRetaliation(*this, bai))
-		return ret;
-
-	static const auto firstStrikeSelector = Selector::typeSubtype(BonusType::FIRST_STRIKE, BonusCustomSubtype::damageTypeAll)
-		.Or(Selector::typeSubtype(BonusType::FIRST_STRIKE, BonusCustomSubtype::damageTypeMelee));
-	if(battleShroudDeniesRetaliation(bai) && !bai.defender->hasBonus(firstStrikeSelector)
-		&& (ignoreInnate || !battleCanUseDefiant(bai, newHorizonsArmorer::DefiantDenialCause::EXPERT_SHROUD)))
+	const bool answerable = !bai.attacker->isInvincible() && !distantReach
+		&& !battleMeleeApproach::isLongWeaponAttack(*this, bai.attacker, bai.defender, bai.attackerPos, bai.defenderPos);
+	const auto answers = battle::engagement::meleeAnswers(*this, *bai.attacker, *bai.defender, bai, answerable);
+	if(!answers.strikesFirst && !answers.retaliates)
 		return ret;
 
 	if(newHorizonsParalyzingGaze::canConsume(*bai.defender)
@@ -57,22 +48,31 @@ DamageEstimation CBattleInfoCallback::battleEstimateDamage(const BattleAttackInf
 	{
 		auto retaliationAttack = bai.reverse();
 		auto state = retaliationAttack.attacker->acquireState();
-		state->damage(damage);
+		if(!answers.strikesFirst)
+		{
+			state->damage(damage);
+			if(!state->alive())
+				return DamageEstimation();
+			const auto stripped = strikeAftermath::noQuarterTargets(*this, bai, {{bai.defender->unitId(), damage}},
+				[&state](uint32_t) { return state.get(); });
+			if(vstd::contains(stripped, bai.defender->unitId()))
+				return DamageEstimation();
+		}
 		retaliationAttack.attacker = state.get();
-		if (state->alive())
-			return calculateDmgRange(retaliationAttack);
-		else
-			return DamageEstimation();
+		return calculateDmgRange(retaliationAttack);
 	};
 
-	DamageEstimation retaliationMin = estimateRetaliation(ret.damage.min);
-	DamageEstimation retaliationMax = estimateRetaliation(ret.damage.max);
+	DamageEstimation retaliationMin = answers.strikesFirst ? estimateRetaliation(0) : estimateRetaliation(ret.damage.min);
+	DamageEstimation retaliationMax = answers.strikesFirst ? retaliationMin : estimateRetaliation(ret.damage.max);
 
 	retaliationDmg->damage.min = std::min(retaliationMin.damage.min, retaliationMax.damage.min);
 	retaliationDmg->damage.max = std::max(retaliationMin.damage.max, retaliationMax.damage.max);
 
 	retaliationDmg->kills.min = std::min(retaliationMin.kills.min, retaliationMax.kills.min);
 	retaliationDmg->kills.max = std::max(retaliationMin.kills.max, retaliationMax.kills.max);
+
+	if(answers.fearless && answers.fearlessChance < 100)
+		retaliationDmg->damage.min = retaliationDmg->kills.min = 0;
 
 	return ret;
 }

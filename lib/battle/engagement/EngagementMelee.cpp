@@ -66,42 +66,32 @@ void engagementPreempt(const CBattleInfoCallback & battle, EngagementProtect & p
 		blows.push_back(protect.blow(made, victim, actor));
 }
 
-/// When the defender answers the attacker's melee, as doAttackAction decides from the units as
-/// they are: whether it may, which answer needs the side's Armorer Defiant, and the attacker's
-/// Fearless Advance.
-struct EngagementAnswers
-{
-	bool firstStrike = false;
-	bool strikesFirst = false;
-	bool retaliates = false;
-	bool firstDefiant = false;
-	bool retaliationDefiant = false;
-	bool fearless = false;
+}
 
-	EngagementAnswers(const CBattleInfoCallback & battle, const Unit & attacker, const Unit & answerer,
-		const BattleAttackInfo & opening, bool answerable)
-	{
-		using newHorizonsArmorer::DefiantDenialCause;
-		const bool feathered = newHorizonsCoordinatedMarks::deniesRetaliation(battle, opening);
-		firstStrike = checks::strikesFirst(answerer, false, feathered);
-		const int fearlessChance = consecratedArms::fearlessAdvanceChance(attacker);
-		fearless = fearlessChance > 0;
-		if(!answerable || fearlessChance >= 100)
-			return;
-		// Defiant lifts the attacker's own retaliation block, or else an Expert Shroud's.
-		bool blocked = attacker.hasBonusOfType(BonusType::BLOCKS_RETALIATION);
-		const bool innate = battle.battleCanUseDefiant(opening, DefiantDenialCause::INNATE_BLOCK);
-		if(innate)
-			blocked = battle.battleHasMagicalRetaliationBlock(&attacker);
-		strikesFirst = firstStrike && !blocked;
-		firstDefiant = innate;
-		bool shrouded = battle.battleShroudDeniesRetaliation(opening);
-		const bool shroudDefiant = shrouded && !innate && battle.battleCanUseDefiant(opening, DefiantDenialCause::EXPERT_SHROUD);
-		shrouded = shrouded && !shroudDefiant;
-		retaliates = !firstStrike && !blocked && !feathered && !newHorizonsFrozen::isFrozen(answerer) && !shrouded;
-		retaliationDefiant = innate || shroudDefiant;
-	}
-};
+MeleeAnswers meleeAnswers(const CBattleInfoCallback & battle, const Unit & attacker, const Unit & answerer,
+	const BattleAttackInfo & opening, bool answerable)
+{
+	using newHorizonsArmorer::DefiantDenialCause;
+	MeleeAnswers result;
+	const bool feathered = newHorizonsCoordinatedMarks::deniesRetaliation(battle, opening);
+	result.firstStrike = checks::strikesFirst(answerer, false, feathered);
+	result.fearlessChance = consecratedArms::fearlessAdvanceChance(attacker);
+	result.fearless = result.fearlessChance > 0;
+	if(!answerable || result.fearlessChance >= 100)
+		return result;
+	// Defiant lifts the attacker's own retaliation block, or else an Expert Shroud's.
+	bool blocked = attacker.hasBonusOfType(BonusType::BLOCKS_RETALIATION);
+	const bool innate = battle.battleCanUseDefiant(opening, DefiantDenialCause::INNATE_BLOCK);
+	if(innate)
+		blocked = battle.battleHasMagicalRetaliationBlock(&attacker);
+	result.strikesFirst = result.firstStrike && !blocked;
+	result.firstDefiant = innate;
+	bool shrouded = battle.battleShroudDeniesRetaliation(opening);
+	const bool shroudDefiant = shrouded && !innate && battle.battleCanUseDefiant(opening, DefiantDenialCause::EXPERT_SHROUD);
+	shrouded = shrouded && !shroudDefiant;
+	result.retaliates = !result.firstStrike && !blocked && !feathered && !newHorizonsFrozen::isFrozen(answerer) && !shrouded;
+	result.retaliationDefiant = innate || shroudDefiant;
+	return result;
 }
 
 Engagement meleeEngagement(const CBattleInfoCallback & battle, const Unit & attacker, const Unit & defender, const Leg & leg,
@@ -117,11 +107,20 @@ Engagement meleeEngagement(const CBattleInfoCallback & battle, const Unit & atta
 	const auto openingInfo = blowInfo(opening, attacker, answerer);
 	const auto facts = checks::pairFacts(battle, attacker, defender, false);
 	result.unsupported = facts.unsupported;
+	result.actsBeforeFirstBlow = facts.actsBeforeFirstBlow;
 	if(result.supported() && &answerer != &defender)
-		result.unsupported = checks::pairFacts(battle, attacker, answerer, false).unsupported;
+	{
+		const auto answerFacts = checks::pairFacts(battle, attacker, answerer, false);
+		result.unsupported = answerFacts.unsupported;
+		result.actsBeforeFirstBlow = answerFacts.actsBeforeFirstBlow;
+	}
 	// The Overwatch shots and obstacles the attacker meets on its way come first.
 	if(result.supported())
+	{
 		result.unsupported = path::describe(battle, attacker, result);
+		if(!result.supported())
+			result.actsBeforeFirstBlow = true;
+	}
 	result.afterHit = facts.afterHit;
 	result.afterHitRanged = false;
 	result.relentlessTarget = answerer.unitId();
@@ -133,7 +132,7 @@ Engagement meleeEngagement(const CBattleInfoCallback & battle, const Unit & atta
 	const bool longWeapon = battleMeleeApproach::isLongWeaponAttack(battle, &attacker, &defender, from, BattleHex::INVALID);
 	const bool longReach = !battle.isMeleeAttackPossible(&attacker, &defender, from)
 		&& battle.isMeleeAttackPossibleWithLongReach(&attacker, &defender, from);
-	const EngagementAnswers answers(battle, attacker, answerer, openingInfo, !attacker.isInvincible() && !longWeapon && !longReach);
+	const auto answers = meleeAnswers(battle, attacker, answerer, openingInfo, !attacker.isInvincible() && !longWeapon && !longReach);
 
 	const Blow answer{.actor = answerer.unitId(), .victim = attacker.unitId(), .role = BlowRole::FIRST_STRIKE,
 		.gate = BlowGate::ALSO_RETALIATION_LEFT, .victimPos = leg.from, .defiant = answers.firstDefiant,

@@ -65,8 +65,13 @@ Engagement engagementVolley(const CBattleInfoCallback & battle, const Unit & sho
 		.damagePercent = percent};
 	const auto facts = checks::pairFacts(battle, shooter, target, true);
 	result.unsupported = engagementRangedUnsupported(battle, shooter, target, facts);
+	result.actsBeforeFirstBlow = !facts.unsupported.empty() && facts.actsBeforeFirstBlow;
 	if(result.supported() && moved)
+	{
 		result.unsupported = path::describe(battle, shooter, result);
+		if(!result.supported())
+			result.actsBeforeFirstBlow = true;
+	}
 	result.afterHit = facts.afterHit;
 	result.afterHitRanged = true;
 	result.relentlessTarget = target.unitId();

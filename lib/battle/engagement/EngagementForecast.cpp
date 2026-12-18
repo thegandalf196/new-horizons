@@ -6,7 +6,9 @@
 
 #include "../CBattleInfoCallback.h"
 #include "../AttackForecastScope.h"
+#include "../NewHorizonsAerialSupremacy.h"
 #include "../NewHorizonsArchery.h"
+#include "../NewHorizonsCoordinatedMarks.h"
 #include "../CUnitState.h"
 
 VCMI_LIB_NAMESPACE_BEGIN
@@ -195,41 +197,14 @@ Forecast forecast(const CBattleInfoCallback & battle, const Engagement & engagem
 	return result;
 }
 
-Forecast estimateMelee(const CBattleInfoCallback & battle, const BattleAttackInfo & firstBlow, BattleHex aim)
-{
-	const auto engagement = meleeEngagement(battle, *firstBlow.attacker, *firstBlow.defender,
-		{firstBlow.attackerPos, firstBlow.chargeDistance, firstBlow.voluntaryFlightDistance, aim});
-	if(engagement.supported())
-		if(auto shown = forecast(battle, engagement, *firstBlow.attacker, *firstBlow.defender); shown.spanned)
-			return shown;
-	// The previous path, with the travel the description reads from the same leg, so that
-	// the answer still knows how far the attacker came (Evasive Flight).
-	auto hit = firstBlow;
-	if(hit.voluntaryTravelDistance == 0)
-		hit.voluntaryTravelDistance = hit.chargeDistance;
-	Forecast result;
-	result.dealt = battle.battleEstimateDamage(hit, &result.taken);
-	result.dealt.kills.min = std::min<int64_t>(result.dealt.kills.min, firstBlow.defender->getCount());
-	result.dealt.kills.max = std::min<int64_t>(result.dealt.kills.max, firstBlow.defender->getCount());
-	result.shared = estimateShares(battle, firstBlow, aim.isValid() ? aim : firstBlow.defender->getPosition());
-	return result;
-}
-
 namespace
 {
-/// The envelope of a described volley; otherwise `shot`'s estimate repeated for every shot.
-Forecast engagementVolleyForecast(const CBattleInfoCallback & battle, const Engagement & engagement, const Unit & shooter,
-	const Unit & target, const BattleAttackInfo & shot)
+/// Kills from `damage` on a fresh copy of `target`, capped at what it has.
+DamageEstimation fallbackScaledDealt(const Unit & target, const DamageEstimation & oneBlow, int blows)
 {
-	if(engagement.supported())
-		if(auto shown = forecast(battle, engagement, shooter, target); shown.spanned)
-			return shown;
-	Forecast shown;
-	auto & result = shown.dealt;
-	result = battle.battleEstimateDamage(shot);
-	const int shots = volleyShots(battle, shooter);
 	const int64_t health = target.getAvailableHealth();
-	result.damage = {std::min(health, result.damage.min * shots), std::min(health, result.damage.max * shots)};
+	DamageEstimation result = oneBlow;
+	result.damage = {std::min(health, oneBlow.damage.min * blows), std::min(health, oneBlow.damage.max * blows)};
 	const auto killed = [&target](int64_t damage)
 	{
 		auto state = target.acquireState();
@@ -237,7 +212,79 @@ Forecast engagementVolleyForecast(const CBattleInfoCallback & battle, const Enga
 		return static_cast<int64_t>(target.getCount() - state->getCount());
 	};
 	result.kills = {killed(result.damage.min), killed(result.damage.max)};
+	return result;
+}
+}
+
+Forecast estimateMelee(const CBattleInfoCallback & battle, const BattleAttackInfo & firstBlow, BattleHex aim)
+{
+	const auto engagement = meleeEngagement(battle, *firstBlow.attacker, *firstBlow.defender,
+		{firstBlow.attackerPos, firstBlow.chargeDistance, firstBlow.voluntaryFlightDistance, aim});
+	std::string refusal = engagement.unsupported;
+	if(engagement.supported())
+	{
+		auto shown = forecast(battle, engagement, *firstBlow.attacker, *firstBlow.defender);
+		if(shown.spanned)
+			return shown;
+		refusal = shown.unspanned;
+	}
+	// The previous path, with the travel the description reads from the same leg, so that
+	// the answer still knows how far the attacker came (Evasive Flight).
+	auto hit = firstBlow;
+	if(hit.voluntaryTravelDistance == 0)
+		hit.voluntaryTravelDistance = hit.chargeDistance;
+	Forecast result;
+	const auto oneBlow = battle.battleEstimateDamage(hit, &result.taken);
+	const int blows = std::max(1, blowCount(battle, *firstBlow.attacker, blowSide(battle, *firstBlow.attacker), false));
+	result.dealt = fallbackScaledDealt(*firstBlow.defender, oneBlow, blows);
+	result.shared = estimateShares(battle, firstBlow, aim.isValid() ? aim : firstBlow.defender->getPosition());
+	result.refusal = std::move(refusal);
+	result.notForecast = !engagement.supported() && engagement.actsBeforeFirstBlow;
+	return result;
+}
+
+namespace
+{
+/// The envelope of a described volley; otherwise `shot`'s estimate repeated for every shot,
+/// with any ranged or Aerial Supremacy answer priced into `taken`.
+Forecast engagementVolleyForecast(const CBattleInfoCallback & battle, const Engagement & engagement, const Unit & shooter,
+	const Unit & target, const BattleAttackInfo & shot)
+{
+	std::string refusal = engagement.unsupported;
+	if(engagement.supported())
+	{
+		auto shown = forecast(battle, engagement, shooter, target);
+		if(shown.spanned)
+			return shown;
+		refusal = shown.unspanned;
+	}
+	Forecast shown;
+	const auto oneShot = battle.battleEstimateDamage(shot);
+	shown.dealt = fallbackScaledDealt(target, oneShot, volleyShots(battle, shooter));
+	const bool feathered = newHorizonsCoordinatedMarks::deniesRetaliation(battle, shot);
+	if(!feathered && target.ableToRetaliate())
+	{
+		if(const auto aerial = newHorizonsAerialSupremacy::prepare(battle, &target, &shooter))
+		{
+			BattleAttackInfo answer(&target, &shooter, 0, false);
+			answer.retaliation = true;
+			answer.attackerPos = aerial->landing;
+			shown.taken = battle.battleEstimateDamage(answer);
+		}
+		else if(target.hasBonusOfType(BonusType::RANGED_RETALIATION)
+			&& !shooter.hasBonusOfType(BonusType::BLOCKS_RANGED_RETALIATION)
+			&& battle.battleCanShootUnit(&target, &shooter, shot.attackerPos.isValid() ? shot.attackerPos : shooter.getPosition()))
+		{
+			BattleAttackInfo answer(&target, &shooter, 0, true);
+			answer.retaliation = true;
+			shown.taken = battle.battleEstimateDamage(answer);
+		}
+		shown.taken.kills = {std::min<int64_t>(shown.taken.kills.min, shooter.getCount()),
+			std::min<int64_t>(shown.taken.kills.max, shooter.getCount())};
+	}
 	shown.shared = estimateShares(battle, shot, target.getPosition());
+	shown.refusal = std::move(refusal);
+	shown.notForecast = !engagement.supported() && engagement.actsBeforeFirstBlow;
 	return shown;
 }
 }

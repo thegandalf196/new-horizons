@@ -78,6 +78,7 @@ cache::PairFacts pairFacts(const CBattleInfoCallback & battle, const Unit & atta
 	{
 		cache::PairFacts result;
 		result.unsupported = pairUnsupported(attacker);
+		result.actsBeforeFirstBlow = attacker.hasBonusOfType(BonusType::SPELL_BEFORE_ATTACK);
 		if(result.unsupported.empty())
 		{
 			result.afterHit = afterHit::spells(battle, attacker, defender, ranged);
@@ -158,6 +159,7 @@ std::string reactions(const CBattleInfoCallback & battle, Engagement & engagemen
 			reached.insert(actor->unitSide() == BattleSide::ATTACKER ? BattleSide::DEFENDER : BattleSide::ATTACKER);
 	}
 	const auto * attacker = battle.battleGetUnitByID(engagement.attacker);
+	const bool hasCleave = std::ranges::any_of(engagement.shares, [](const Share & s) { return s.kind == ShareKind::CLEAVE; });
 	for(const auto * unit : battle.battleGetUnitsIf([&reached](const Unit * unit)
 		{
 			return unit->alive() && reached.contains(unit->unitSide());
@@ -165,7 +167,8 @@ std::string reactions(const CBattleInfoCallback & battle, Engagement & engagemen
 	{
 		add(unit->unitId());
 		if(attacker && (reactions::bulwarkReflection(battle, *attacker, *unit, false) > 0
-			|| arcaneInspiration::captureReprisal(battle, BattleAttackInfo(attacker, unit, 0, hasJump), 1000)))
+			|| arcaneInspiration::captureReprisal(battle, BattleAttackInfo(attacker, unit, 0, hasJump), 1000)
+			|| (hasCleave && walking::engagementFacts(battle, *unit).reacts)))
 		{
 			engagement.coupled = true;
 			if(unit->unitId() != engagement.defender && engagement.blows.size() > 1)

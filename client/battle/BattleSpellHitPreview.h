@@ -8,7 +8,7 @@ VCMI_LIB_NAMESPACE_BEGIN
 class CBattleInfoCallback;
 class CSpell;
 class CStack;
-namespace battle { class Unit; namespace engagement { enum class Chance : uint8_t; } }
+namespace battle { class Unit; namespace engagement { enum class Chance : uint8_t; struct Forecast; } }
 namespace spells { class Caster; enum class Mode; namespace effects { struct SpellEffectValue; } }
 VCMI_LIB_NAMESPACE_END
 
@@ -43,4 +43,6 @@ std::string volleyNote(const DamageEstimation & oneShot, int shots);
 /// " (with double damage)" when it needs a Death Blow or a hero's double damage, and the
 /// after-hit chance an end of the range needs after it, as in " (with Luck, Blind)".
 std::string chanceNote(battle::engagement::Chance top, const std::string & effect = {});
+/// "not forecast (<cause>)" when the fallback has no honest number; empty otherwise.
+std::string notForecastText(const battle::engagement::Forecast & shown);
 }

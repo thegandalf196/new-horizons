@@ -97,6 +97,11 @@ std::string chanceNote(battle::engagement::Chance top, const std::string & effec
 	return needs.empty() ? "" : " (with " + needs + ")";
 }
 
+std::string notForecastText(const battle::engagement::Forecast & shown)
+{
+	return shown.notForecast && !shown.refusal.empty() ? "not forecast (" + shown.refusal + ")" : std::string();
+}
+
 std::vector<std::pair<uint32_t, spells::effects::SpellEffectValue>> effectsByStack(const CBattleInfoCallback & battle,
 	const CSpell & spell, const spells::Caster * caster, spells::Mode mode, const BattleHex & hex)
 {

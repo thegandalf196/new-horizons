@@ -2826,6 +2826,8 @@ std::string BattleActionsController::meleeAttackStatusMessage(BattleInterface & 
 		flankPrefix = "Flank +" + std::to_string(flankPercent) + "% here (included): ";
 	}
 	auto & badges = owner.actionsController->forecastBadges;
+	if(const auto skipped = battleSpellHitPreview::notForecastText(shown); !skipped.empty())
+		return badges.attack = {}, flankPrefix + skipped;
 	badges.attack = battleForecastBadges::attack({estimation.kills.min, estimation.kills.max},
 		retaliation.damage.max > 0, {retaliation.kills.min, retaliation.kills.max});
 	badges.attackTarget = targetStack->unitId();
@@ -2851,6 +2853,8 @@ std::string BattleActionsController::shotStatusMessage(const BattleHex & targetH
 
 	const int shots = battle::engagement::volleyShots(*owner.getBattle(), *shooter);
 	const auto shown = battleForecastCache::volley(*owner.getBattle(), *shooter, *targetStack);
+	if(const auto skipped = battleSpellHitPreview::notForecastText(shown); !skipped.empty())
+		return forecastBadges.attack = {}, skipped;
 	const auto & estimation = shown.dealt, & retaliation = shown.taken;
 	forecastBadges.attack = battleForecastBadges::attack({estimation.kills.min, estimation.kills.max},
 		retaliation.damage.max > 0, {retaliation.kills.min, retaliation.kills.max});

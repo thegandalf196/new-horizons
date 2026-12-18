@@ -149,6 +149,9 @@ struct Engagement
 	std::vector<Share> shares;
 	/// Not empty: this attack is not described yet, and consumers keep their own path.
 	std::string unsupported;
+	/// True when `unsupported` acts before the attacker's first blow lands (spell before attack,
+	/// or an unfollowed move path), so the one-blow fallback has no honest number.
+	bool actsBeforeFirstBlow = false;
 	/// The after-hit spells of the attacker's blows, then of the defender's, for blows of the
 	/// kind `afterHitRanged` names; read once, when the attack is described.
 	std::array<std::vector<AfterHitSpell>, 2> afterHit;
@@ -252,9 +255,29 @@ struct Forecast
 	/// thresholds make more outcomes than it walks, and the range is not shown.
 	bool spanned = true;
 	std::string unspanned; ///< why not
+	/// Non-empty when estimateMelee/estimateVolley/estimateSkirmish fell back (refusal or unspanned cause).
+	std::string refusal;
+	/// True when the fallback has no honest number because the refusal acts before the first blow.
+	bool notForecast = false;
 
 	std::vector<SharedRange> shared;
 };
+
+/// When a defender answers a melee attack, as doAttackAction decides from the units as they are.
+struct MeleeAnswers
+{
+	bool firstStrike = false;
+	bool strikesFirst = false;
+	bool retaliates = false;
+	bool firstDefiant = false;
+	bool retaliationDefiant = false;
+	bool fearless = false;
+	int fearlessChance = 0;
+};
+
+/// Melee answer predicates shared by the engagement description and BattleRetaliationPreview.
+DLL_LINKAGE MeleeAnswers meleeAnswers(const CBattleInfoCallback & battle, const Unit & attacker, const Unit & answerer,
+	const BattleAttackInfo & opening, bool answerable);
 
 /// Melee blows or shots of one action: the unit's attacks and those its fighting hero grants.
 /// A ranged blow is also gated on the shots the actor still has.

@@ -868,6 +868,7 @@ set(test_SRCS
 		server/battles/EngagementServerOrderTest.cpp
 		server/battles/EngagementStateGuardTest.cpp
 		server/battles/EngagementContainmentSweepTest.cpp
+		server/battles/EngagementFallbackPreviewTest.cpp
 		server/battles/EngagementArmedGuardTest.cpp
 		server/battles/EngagementThresholdServerTest.cpp
 		server/battles/EngagementReactionsTest.cpp

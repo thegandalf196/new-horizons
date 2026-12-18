@@ -29,6 +29,7 @@ struct PairFacts
 {
 	/// Why the attack is not described, judged without the hex; empty when nothing is found.
 	std::string unsupported;
+	bool actsBeforeFirstBlow = false;
 	/// The after-hit spells of the attacker's blows, then of the defender's.
 	std::array<std::vector<AfterHitSpell>, 2> afterHit;
 };
