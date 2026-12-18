@@ -23,6 +23,7 @@
 #include "MagicalCreatureAttackDamage.h"
 #include "../spells/NewHorizonsWisdom.h"
 #include "PassiveDivineMandate.h"
+#include "engagement/EngagementShares.h"
 #include "NewHorizonsRangefinder.h"
 #include "NewHorizonsForestAmbush.h"
 #include "NewHorizonsDreadCavalry.h"
@@ -1580,32 +1581,27 @@ BattleHexArray CBattleInfoCallback::battleGetAttackedHexes(const battle::Unit * 
 {
 	BattleHexArray attackedHexes;
 	RETURN_IF_NOT_BATTLE(attackedHexes);
-
-	AttackableTiles at;
-	try
-	{
-		at = getPotentiallyAttackableHexes(attacker, destinationTile, attackerPos);
-	}
-	catch(const std::runtime_error &)
-	{
+	const auto * stack = attacker ? battleGetStackByID(attacker->unitId(), false) : nullptr;
+	const auto * target = battleGetUnitByPos(destinationTile, true);
+	if(!stack || !target)
 		return attackedHexes;
-	}
 
-	for (const BattleHex & tile : at.hostileCreaturePositions)
+	const BattleHex from = attackerPos.isValid() ? attackerPos : stack->getPosition();
+	battle::engagement::Engagement preview;
+	preview.attacker = stack->unitId();
+	preview.defender = target->unitId();
+	preview.leg.from = from;
+	preview.leg.aim = destinationTile;
+	preview.blows.push_back({.actor = stack->unitId(), .victim = target->unitId(), .actorPos = from});
+
+	if(!target->isInvincible())
+		attackedHexes.insert(target->getHexes());
+	for(const auto & share : battle::engagement::shares::describe(*this, preview, *stack, *target))
 	{
-		const auto * st = battleGetUnitByPos(tile, true);
-		if(st && battleGetOwner(st) != battleGetOwner(attacker) && !st->isInvincible()) //only hostile stacks - does it work well with Berserk?
-		{
-			attackedHexes.insert(tile);
-		}
-	}
-	for (const BattleHex & tile : at.friendlyCreaturePositions)
-	{
-		const auto * st = battleGetUnitByPos(tile, true);
-		if(st && !st->isInvincible()) //friendly stacks can also be damaged by Dragon Breath
-		{
-			attackedHexes.insert(tile);
-		}
+		if(share.kind != battle::engagement::ShareKind::AREA)
+			continue;
+		if(const auto * unit = battleGetUnitByID(share.victim); unit && !unit->isInvincible())
+			attackedHexes.insert(unit->getHexes());
 	}
 	return attackedHexes;
 }

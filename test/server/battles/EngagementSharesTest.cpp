@@ -2,6 +2,7 @@
 #include "StdInc.h"
 
 #include "EngagementForecastFixture.h"
+#include "SylvanTacticsHistoricalRules.h"
 
 #include "../../../lib/CSkillHandler.h"
 #include "../../../lib/IGameSettings.h"
@@ -11,9 +12,16 @@
 class EngagementSharesTest : public engagementTest::EngagementForecastFixture
 {
 protected:
+	bool historicalSylvan = false;
+
 	void mapLoaded(CMap * loaded) override
 	{
 		EngagementForecastFixture::mapLoaded(loaded);
+		if(historicalSylvan)
+		{
+			loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS, sylvanTacticsHistoricalRules(4));
+			return;
+		}
 		// Cleave ships inactive; these attacks need it on.
 		auto perkRules = JsonNode(JsonPath::builtin("config/newHorizonsPerks"));
 		for(auto & perk : perkRules["skills"][newHorizonsOffense::SKILL]["perks"].Vector())
@@ -213,5 +221,55 @@ TEST_F(EngagementSharesTest, FrenzyReachesTheStackBehindTheBreath)
 		ASSERT_TRUE(description.supported()) << description.unsupported;
 		verify(description, dragon, front, seedValue, [&] { return attack(dragon, front->getPosition()); }, {behind});
 		removeAll({behind});
+	}
+}
+
+TEST_F(EngagementSharesTest, AttackHexHighlightMatchesEngagementSharesAndWildChanceSparesFriends)
+{
+	historicalSylvan = true;
+	startGame();
+	startBattle();
+	beginCombat();
+
+	// 1. Ordinary Green Dragon breath: attack-hex highlight includes both target and friendly stack behind it.
+	{
+		auto * dragon = addStack(BattleSide::ATTACKER, creatureByName("core:greenDragon"), BattleHex(5, 5), 3);
+		auto * front = addStack(BattleSide::DEFENDER, creatureByName("core:swordsman"), BattleHex(6, 5), 20);
+		auto * allyBehind = bystander(BattleSide::ATTACKER, "core:pikeman", BattleHex(7, 5), 20);
+		ASSERT_TRUE(dragon && front && allyBehind);
+		const auto hexes = battle()->battleGetAttackedHexes(dragon, front->getPosition(), dragon->getPosition());
+		EXPECT_TRUE(hexes.contains(front->getPosition()));
+		EXPECT_TRUE(hexes.contains(allyBehind->getPosition())) << "ordinary breath hits friendly stack behind target";
+		removeAll({allyBehind});
+		remove(dragon, front);
+	}
+
+	// 2. Wild Chance breath: engagement shares and attack-hex highlight both spare the friendly stack behind target.
+	{
+		ASSERT_NO_FATAL_FAILURE(train(attackerSideHero, "sylvanLuck", {"elvenPrecision", "wildChance"}));
+		auto * dragon = addStack(BattleSide::ATTACKER, creatureByName("core:greenDragon"), BattleHex(5, 5), 3);
+		auto * front = addStack(BattleSide::DEFENDER, creatureByName("core:swordsman"), BattleHex(6, 5), 20);
+		auto * allyBehind = bystander(BattleSide::ATTACKER, "core:pikeman", BattleHex(7, 5), 20);
+		ASSERT_TRUE(dragon && front && allyBehind);
+		const auto hexes = battle()->battleGetAttackedHexes(dragon, front->getPosition(), dragon->getPosition());
+		EXPECT_TRUE(hexes.contains(front->getPosition()));
+		EXPECT_FALSE(hexes.contains(allyBehind->getPosition())) << "Wild Chance breath spares friendly stack behind target";
+		removeAll({allyBehind});
+		remove(dragon, front);
+	}
+
+	// 3. Chaos Hydra multi-hex attack: highlights adjacent enemies, excludes adjacent friends.
+	{
+		auto * hydra = addStack(BattleSide::ATTACKER, creatureByName("core:chaosHydra"), BattleHex(5, 5), 3);
+		auto * front = addStack(BattleSide::DEFENDER, creatureByName("core:swordsman"), BattleHex(6, 5), 20);
+		auto * enemyBeside = bystander(BattleSide::DEFENDER, "core:pikeman", BattleHex(5, 4), 20);
+		auto * allyBeside = bystander(BattleSide::ATTACKER, "core:pikeman", BattleHex(5, 6), 20);
+		ASSERT_TRUE(hydra && front && enemyBeside && allyBeside);
+		const auto hexes = battle()->battleGetAttackedHexes(hydra, front->getPosition(), hydra->getPosition());
+		EXPECT_TRUE(hexes.contains(front->getPosition()));
+		EXPECT_TRUE(hexes.contains(enemyBeside->getPosition()));
+		EXPECT_FALSE(hexes.contains(allyBeside->getPosition()));
+		removeAll({enemyBeside, allyBeside});
+		remove(hydra, front);
 	}
 }
