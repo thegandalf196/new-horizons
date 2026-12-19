@@ -154,17 +154,18 @@ class ConfluxGrowthDataTest(unittest.TestCase):
 
                 abilities = creature['abilities']
                 self.assertEqual(abilities['passThrough']['type'], 'PASS_THROUGH')
-                self.assertEqual(abilities['longReach'], {'type': 'LONG_REACH', 'val': 5})
+                self.assertEqual(abilities['shooter'], {'type': 'SHOOTER'})
+                self.assertEqual(abilities['shootingRange'], {'type': 'LIMITED_SHOOTING_RANGE', 'val': 6})
                 # Beta 23: Body of Light, Magic Resistance 50 and Spell Grounding 2 or 3.
                 magic = abilities['magicProtection']
                 self.assertEqual((magic['type'], magic['subtype'], magic['val']), ('RESISTANCE', 'resistanceMagic', 5000))
                 self.assertEqual(abilities['spellGrounding']['type'], 'SPELL_GROUNDING')
                 self.assertEqual(abilities['spellGrounding']['val'], 2 if key == 'wisp' else 3)
                 self.assertEqual(abilities['noRetaliation']['type'], 'BLOCKS_RETALIATION')
-                self.assertNotIn('shooter', abilities)
+                self.assertNotIn('longReach', abilities)
                 self.assertNotIn('canFly', abilities)
-                self.assertNotIn('shots', creature)
-                self.assertNotIn('missile', creature['graphics'])
+                self.assertEqual(creature['shots'], 12 if key == 'wisp' else 16)
+                self.assertIn('missile', creature['graphics'])
 
                 graphics = creature['graphics']
                 self.assertEqual(graphics['animation'], values['animation'])

@@ -157,7 +157,7 @@ TEST_F(EngagementPathTest, SkirmisherMovesThenShootsAtItsReducedDamage)
 			SCOPED_TRACE(testing::Message() << "mark " << static_cast<int>(mark) << " seed " << seedValue);
 			auto [shooter, target] = deployVolley(Shooter::DOUBLE, mark, 10, 10);
 			ASSERT_TRUE(shooter && target);
-			const BattleHex from(4, 5);
+			const BattleHex from(6, 5);
 			ASSERT_TRUE(battle()->battleCanSkirmisherAttackFromHex(shooter, target->getPosition(), from));
 			const int distance = static_cast<int>(battle()->battleGetDistances(shooter, shooter->getPosition())[from.toInt()]);
 			const auto description = battle::engagement::skirmishEngagement(*battle(), *shooter, *target, {from, distance});
@@ -225,7 +225,7 @@ TEST_F(EngagementPathTest, ASkirmishersTargetAnswersInTheRulesOrder)
 		ASSERT_TRUE(shooter && target);
 		const auto a = shooter->unitId();
 		const auto d = target->unitId();
-		const BattleHex from(4, 5);
+		const BattleHex from(6, 5);
 		server.attacks.clear();
 		battle()->activeStack = a;
 		auto action = BattleAction::makeMeleeAttack(shooter, target->getPosition(), from, false);

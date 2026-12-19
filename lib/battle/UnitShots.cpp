@@ -30,7 +30,7 @@ bool CShots::isLimited() const
 {
 	if(env && env->unitCartPassives(owner).obeliskRangedGaze)
 		return false;
-	if(newHorizonsFocusMagic::converted(*owner) || disruptedSupply.hasBonus())
+	if(disruptedSupply.hasBonus())
 		return true;
 	return !shooter.hasBonus() || !env->unitHasAmmoCart(owner);
 }
@@ -42,10 +42,6 @@ void CShots::setEnv(const IUnitEnvironment * env_) noexcept
 
 int32_t CShots::total() const
 {
-	if(newHorizonsDungeonCreatures::mutatedBrood(*owner)) return 0;
-	if(newHorizonsFocusMagic::converted(*owner))
-		return static_cast<int32_t>(std::min<int64_t>(std::numeric_limits<int32_t>::max(),
-			static_cast<int64_t>(used) + newHorizonsFocusMagic::charges(*owner)));
 	if(shooter.hasBonus())
 		return CAmmo::total();
 	else

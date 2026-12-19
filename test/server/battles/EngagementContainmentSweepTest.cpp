@@ -232,9 +232,17 @@ protected:
 	{
 		PlacedStacks placed;
 		const bool afar = spec.ranged || spec.skirmish;
-		const BattleHex aHex = spec.attackerHex.isValid() ? spec.attackerHex : BattleHex(afar ? 2 : 5, 5);
+		const auto attackerId = creatureByName(spec.attacker);
+		int rangedDist = 10;
+		if(afar && !spec.attackerHex.isValid())
+		{
+			if(const auto * cr = attackerId.toCreature())
+				if(const auto lim = cr->getBonus(Selector::type()(BonusType::LIMITED_SHOOTING_RANGE)); lim && lim->val > 0)
+					rangedDist = std::clamp<int>(lim->val, 2, 10);
+		}
 		const BattleHex dHex = spec.defenderHex.isValid() ? spec.defenderHex : BattleHex(afar ? 12 : 6, 5);
-		placed.attacker = addStack(BattleSide::ATTACKER, creatureByName(spec.attacker), aHex, spec.attackers);
+		const BattleHex aHex = spec.attackerHex.isValid() ? spec.attackerHex : BattleHex(afar ? (12 - rangedDist) : 5, 5);
+		placed.attacker = addStack(BattleSide::ATTACKER, attackerId, aHex, spec.attackers);
 		placed.defender = addStack(BattleSide::DEFENDER, creatureByName(spec.defender), dHex, spec.defenders);
 		if(!placed.attacker || !placed.defender)
 			return placed;
@@ -1320,7 +1328,8 @@ TEST_F(EngagementContainmentSweepTest, ExtendedDescribedShapes)
 		skPlain.attackers = 15;
 		skPlain.defenders = 20;
 		skPlain.skirmish = true;
-		skPlain.moveFrom = BattleHex(4, 5);
+		skPlain.attackerHex = BattleHex(3, 5);
+		skPlain.moveFrom = BattleHex(5, 5);
 		skPlain.seeds = 60;
 		checkCase(skPlain);
 
@@ -1336,7 +1345,8 @@ TEST_F(EngagementContainmentSweepTest, ExtendedDescribedShapes)
 		skCf.attackers = 15;
 		skCf.defenders = 15;
 		skCf.skirmish = true;
-		skCf.moveFrom = BattleHex(4, 5);
+		skCf.attackerHex = BattleHex(3, 5);
+		skCf.moveFrom = BattleHex(5, 5);
 		skCf.seeds = 60;
 		checkCase(skCf);
 

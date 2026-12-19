@@ -242,9 +242,12 @@ BattleAction chooseStackAction(const CPlayerBattleCallback & battle, const CStac
 		if(!battle.battleMatchActionController(&actor, target) || target->isGhost() || target->isInvincible())
 			continue;
 		if(!movementOnly && !dread)
+		{
+			bool shotFromHere = false;
 			for(const auto hit : target->getHexes())
 				if(battle.battleCanShootAction(&actor, hit))
 				{
+					shotFromHere = true;
 					BattleAttackInfo info(&actor, target, 0, true);
 					info.attackerPos = actor.getPosition();
 					info.defenderPos = hit;
@@ -256,6 +259,49 @@ BattleAction chooseStackAction(const CPlayerBattleCallback & battle, const CStac
 					attack.offer(std::move(shot), enemyDamageValue(*target, estimate.damage) - damageValue(actor, estimate.counter)
 						+ poison + sharedValue(battle, actor, estimate));
 				}
+			// Two-step move-into-Range-and-shoot: if this shooter cannot shoot target from its
+			// current hex (out of Range or blocked), consider moving to a hex in Range to fire 1 shot.
+			if(!shotFromHere && !movedThisAct && actor.isShooter() && actor.canShoot() && target->getPosition().isAvailable())
+			{
+				const int range = actor.getShootingRangeDistance();
+				const bool canShootBlocked = actor.hasBonusOfType(BonusType::FREE_SHOOTING);
+				BattleHex bestFrom = BattleHex::INVALID;
+				double bestScore = 0.0;
+				for(const auto from : destinations)
+				{
+					if(!from.isAvailable() || from == actor.getPosition())
+						continue;
+					if(!battle.isEnemyUnitWithinSpecifiedRange(from, target, range))
+						continue;
+					if(!canShootBlocked)
+					{
+						bool blocked = false;
+						for(const auto * enemy : living)
+							if(enemy && enemy->alive() && battle.battleMatchActionController(&actor, enemy)
+								&& battle.isMeleeAttackPossible(&actor, enemy, from))
+							{
+								blocked = true;
+								break;
+							}
+						if(blocked)
+							continue;
+					}
+					BattleAttackInfo info(&actor, target, 0, true);
+					info.attackerPos = from;
+					info.defenderPos = target->getPosition();
+					const auto estimate = horizonsBattleForecast::forecast(battle, info, 1, false);
+					const double val = enemyDamageValue(*target, estimate.damage) - damageValue(actor, estimate.counter)
+						- 0.60 * std::max(0.0, exposure(replies, actor, from) - standingRisk);
+					if(val > bestScore)
+					{
+						bestScore = val;
+						bestFrom = from;
+					}
+				}
+				if(bestFrom.isAvailable())
+					attack.offer(BattleAction::makeMove(&actor, bestFrom), bestScore);
+			}
+		}
 		if(shootingOnly || !target->getPosition().isAvailable())
 			continue;
 		BattleHexArray contact;

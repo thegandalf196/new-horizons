@@ -49,6 +49,10 @@
 			"undead": {
 				"type": "UNDEAD"
 			},
+			"shootingRange": {
+				"type": "LIMITED_SHOOTING_RANGE",
+				"val": 6
+			},
 			"castCurse": {
 				"type": "SPELL_AFTER_ATTACK",
 				"subtype": "core:curse",

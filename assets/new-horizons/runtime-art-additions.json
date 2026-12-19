@@ -27776,6 +27776,31 @@
           ]
         }
       ]
+    },
+    {
+      "approval": "Owner-approved variant a (yellow-white core, green sparks) for Beta 26 Priestess/Archpriestess (2026-12-18).",
+      "baselineArchiveSha256": "d97b033f9ee109d92a460098d2f3eb3886b96a9c092858f65a75f346de6f02c7",
+      "baselineCount": 7388,
+      "baselineEntriesSha256": "17023c49f1c00ba584bc3f8c78bbaefec57bc1337c9f15e1ef3ac1a09423ec60",
+      "baselineHeaderSha256": "91dea1e38277a4c3fb549cae215b857927f4b1b498598602d27fbc39f45c131b",
+      "baselineManifestSha256": "8b2ad4b322e9271b9819c919c61fe37b9f676df063169728d1ef2755839a807b",
+      "entryCount": 7389,
+      "newArchiveSha256": "a27ea12365a172ccb08c1d99f984e03e54c215e3015a8411414e1afcccedca35",
+      "perks": [],
+      "priestessBoltArtwork": [
+        {
+          "id": "PRIESTESS_BOLT_A",
+          "family": "priestess-bolt-projectile",
+          "resources": [
+            "SPRITES/NH_PriestessBolt.def"
+          ]
+        }
+      ],
+      "replacedEntries": [],
+      "resources": [
+        "SPRITES/NH_PriestessBolt.def"
+      ],
+      "statuses": []
     }
   ]
 }

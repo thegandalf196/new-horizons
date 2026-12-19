@@ -48,7 +48,7 @@ TEST(HellfireBatteryDamage, SharedBudgetKeepsRangeWallsAndMasterGunnerOutput)
 	nativeDamage::Facts facts;
 	facts.distancePenalty = true;
 	facts.wallPenalty = true;
-	EXPECT_DOUBLE_EQ(commonFactor(info, facts), 0.15);
+	EXPECT_DOUBLE_EQ(commonFactor(info, facts), 0.30);
 }
 
 TEST(HellfireBatteryDamage, SharedBudgetExcludesPhysicalDefenseAndPhantomProtection)

@@ -27,6 +27,8 @@ namespace battle::engagement
 {
 int blowCount(const CBattleInfoCallback & battle, const Unit & attacker, BattleSide side, bool ranged)
 {
+	if(ranged && attacker.hasMovedThisActivation() && !attacker.isBallista())
+		return 1;
 	int blows = attacker.getTotalAttacks(ranged);
 	if(const auto * hero = battle.battleGetFightingHero(side))
 		blows += hero->valOfBonuses(BonusType::HERO_GRANTS_ATTACKS, BonusSubtypeID(attacker.creatureId()));

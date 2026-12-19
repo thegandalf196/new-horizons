@@ -218,9 +218,11 @@
 		"growth": 8,
 		"advMapAmount": {"min": 8, "max": 16},
 		"doubleWide": false,
+		"shots": 12,
 		"abilities": {
 			"passThrough": {"type": "PASS_THROUGH"},
-			"longReach": {"type": "LONG_REACH", "val": 5},
+			"shooter": {"type": "SHOOTER"},
+			"shootingRange": {"type": "LIMITED_SHOOTING_RANGE", "val": 6},
 			"magicProtection": {"type": "RESISTANCE", "subtype": "resistanceMagic", "val": 5000, "valueType": "ADDITIVE_VALUE",
 				"description": "{Body of Light}\n+50% Magic Resistance."},
 			"spellGrounding": {"type": "SPELL_GROUNDING", "val": 2,
@@ -235,7 +237,13 @@
 			"iconLarge": "Wisp/icons/wisp-icon-58x64.png",
 			"iconSmall": "Wisp/icons/wisp-icon-32.png",
 			"animationTime": {"attack": 1.0, "walk": 0.75, "idle": 1.0},
-			"timeBetweenFidgets": 1.0
+			"timeBetweenFidgets": 1.0,
+			"missile": {
+				"projectile": "WispProjectile.json",
+				"frameAngles": [90, 45, 0, -45, -90],
+				"attackClimaxFrame": 3,
+				"offset": {"upperX": 20, "upperY": -60, "middleX": 35, "middleY": -40, "lowerX": 25, "lowerY": -20}
+			}
 		},
 		"sound": {
 			"attack": "MAGICBLT.wav",
@@ -260,9 +268,11 @@
 		"growth": 8,
 		"advMapAmount": {"min": 8, "max": 16},
 		"doubleWide": false,
+		"shots": 16,
 		"abilities": {
 			"passThrough": {"type": "PASS_THROUGH"},
-			"longReach": {"type": "LONG_REACH", "val": 5},
+			"shooter": {"type": "SHOOTER"},
+			"shootingRange": {"type": "LIMITED_SHOOTING_RANGE", "val": 6},
 			"magicProtection": {"type": "RESISTANCE", "subtype": "resistanceMagic", "val": 5000, "valueType": "ADDITIVE_VALUE",
 				"description": "{Body of Light}\n+50% Magic Resistance."},
 			"spellGrounding": {"type": "SPELL_GROUNDING", "val": 3,
@@ -277,7 +287,13 @@
 			"iconLarge": "WispUpgrade/icons/icon-58x64.png",
 			"iconSmall": "WispUpgrade/icons/icon-32x32.png",
 			"animationTime": {"attack": 1.0, "walk": 0.75, "idle": 1.0},
-			"timeBetweenFidgets": 1.0
+			"timeBetweenFidgets": 1.0,
+			"missile": {
+				"projectile": "WispUpgradeProjectile.json",
+				"frameAngles": [90, 45, 0, -45, -90],
+				"attackClimaxFrame": 3,
+				"offset": {"upperX": 20, "upperY": -60, "middleX": 35, "middleY": -40, "lowerX": 25, "lowerY": -20}
+			}
 		},
 		"sound": {
 			"attack": "MAGICBLT.wav",

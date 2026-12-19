@@ -93,9 +93,15 @@ protected:
 	/// `striker` strikes a Swordsman stack with enemies beside it and behind it, and a friend beside.
 	void guardBeside(const char * striker, bool ranged)
 	{
-		const BattleHex from(ranged ? 2 : 5, 5);
+		const auto strikerId = creatureByName(striker);
+		int dist = 10;
+		if(ranged)
+			if(const auto * cr = strikerId.toCreature())
+				if(const auto lim = cr->getBonus(Selector::type()(BonusType::LIMITED_SHOOTING_RANGE)); lim && lim->val > 0)
+					dist = std::clamp<int>(lim->val, 2, 10);
+		const BattleHex from(ranged ? (12 - dist) : 5, 5);
 		const BattleHex at(ranged ? 12 : 6, 5);
-		auto * attacker = addStack(BattleSide::ATTACKER, creatureByName(striker), from, 10);
+		auto * attacker = addStack(BattleSide::ATTACKER, strikerId, from, 10);
 		auto * defender = addStack(BattleSide::DEFENDER, creatureByName("core:swordsman"), at, 300);
 		ASSERT_TRUE(attacker && defender);
 		calm(attacker, defender);
@@ -151,7 +157,12 @@ protected:
 
 	void guardVolley(const char * shooterName, const char * targetName, int attackers = 10, int defenders = 300)
 	{
-		auto * shooter = addStack(BattleSide::ATTACKER, creatureByName(shooterName), BattleHex(2, 5), attackers);
+		const auto shooterId = creatureByName(shooterName);
+		int dist = 10;
+		if(const auto * cr = shooterId.toCreature())
+			if(const auto lim = cr->getBonus(Selector::type()(BonusType::LIMITED_SHOOTING_RANGE)); lim && lim->val > 0)
+				dist = std::clamp<int>(lim->val, 2, 10);
+		auto * shooter = addStack(BattleSide::ATTACKER, shooterId, BattleHex(12 - dist, 5), attackers);
 		auto * target = addStack(BattleSide::DEFENDER, creatureByName(targetName), BattleHex(12, 5), defenders);
 		ASSERT_TRUE(shooter && target);
 		calm(shooter, target);
@@ -564,13 +575,14 @@ TEST_F(EngagementStateGuardTest, SoulHarvestAndFocusMagicLeaveTheUnitsAsTheServe
 	for(const auto * shooter : {"core:swordsman", "core:marksman"})
 	{
 		SCOPED_TRACE(shooter);
-		auto * focused = addStack(BattleSide::ATTACKER, creatureByName(shooter), BattleHex(2, 5), 10);
+		auto * focused = addStack(BattleSide::ATTACKER, creatureByName(shooter), BattleHex(6, 5), 10);
 		auto * target = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(12, 5), 300);
 		ASSERT_TRUE(focused && target);
 		calm(focused, target);
-		for(const auto & bonus : newHorizonsFocusMagic::enchantment(*focused, focus))
+		for(const auto & bonus : newHorizonsFocusMagic::magicShotEnchantment(*focused, focus, 1))
 			focused->addNewBonus(std::make_shared<Bonus>(bonus));
-		ASSERT_TRUE(newHorizonsFocusMagic::active(*focused));
+		focused->shots.reset();
+		ASSERT_TRUE(focused->isShooter());
 		ASSERT_NO_FATAL_FAILURE(guard(battle::engagement::rangedEngagement(*battle(), *focused, *target), focused, target,
 			[&] { return shoot(focused, target); }));
 		remove(focused, target);
@@ -698,8 +710,8 @@ TEST_P(EngagementPerkGuardTest, LeavesTheUnitsAsTheServerDoes)
 			remove(attacker, defender);
 		}
 		SCOPED_TRACE(testing::Message() << "volley for side " << static_cast<int>(side));
-		auto * shooter = addStack(side, creatureByName("core:marksman"), BattleHex(side == BattleSide::ATTACKER ? 2 : 12, 5), 10);
-		auto * mark = addStack(other, creatureByName("core:marksman"), BattleHex(side == BattleSide::ATTACKER ? 12 : 2, 5), 300);
+		auto * shooter = addStack(side, creatureByName("core:marksman"), BattleHex(side == BattleSide::ATTACKER ? 5 : 12, 5), 10);
+		auto * mark = addStack(other, creatureByName("core:marksman"), BattleHex(side == BattleSide::ATTACKER ? 12 : 5, 5), 300);
 		ASSERT_TRUE(shooter && mark);
 		calm(shooter, mark);
 		guard(battle::engagement::rangedEngagement(*battle(), *shooter, *mark), shooter, mark, [&] { return shoot(shooter, mark); });

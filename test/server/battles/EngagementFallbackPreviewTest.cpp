@@ -67,7 +67,7 @@ TEST_F(EngagementFallbackPreviewTest, VolleyFallbackPricesRangedRetaliationAnswe
 	startGame();
 	startBattle();
 	beginCombat();
-	auto * shooter = addStack(BattleSide::ATTACKER, creatureByName("core:marksman"), BattleHex(2, 5), 10);
+	auto * shooter = addStack(BattleSide::ATTACKER, creatureByName("core:marksman"), BattleHex(4, 5), 10);
 	auto * target = addStack(BattleSide::DEFENDER, creatureByName("core:archer"), BattleHex(10, 5), 20);
 	ASSERT_TRUE(shooter && target);
 	calm(shooter, target);

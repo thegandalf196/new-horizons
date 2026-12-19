@@ -2333,6 +2333,9 @@ bool CBattleInfoCallback::battleCanShootUnit(const battle::Unit * attacker, cons
 				&& !pointBlankAdjacentShot)
 				return false;
 
+			if(attacker->isTurret())
+				return true;
+
 			auto limitedRangeBonus = newHorizonsRangefinder::legalRangeBonus(*attacker);
 			if(limitedRangeBonus == nullptr)
 			{
@@ -2392,6 +2395,9 @@ bool CBattleInfoCallback::battleCanShootActionWithoutCounterBatteryRestriction(
 			if(defender && !canShootAdjacentUnits(attacker) && isMeleeAttackPossible(attacker, defender)
 				&& !pointBlankAdjacentShot)
 				return false;
+
+			if(attacker->isTurret())
+				return true;
 
 			const auto limitedRangeBonus = newHorizonsRangefinder::legalRangeBonus(*attacker);
 			if(!limitedRangeBonus)

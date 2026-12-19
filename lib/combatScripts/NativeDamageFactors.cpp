@@ -217,8 +217,12 @@ std::array<double, 24> factors(const DamageAttackInfo & info, const Facts & fact
 	if(!meetsMagicResistanceAlone(info))
 		std::copy(protections.begin(), protections.end(), result.begin() + 8);
 	result[13] = rangeFactor(info, facts);
-	if(info.shooting && !info.archeryIgnoreObstaclePenalty && !info.archeryHighArc && facts.wallPenalty)
-		result[14] = info.targetedRangedCommand ? -0.25 : -0.5;
+	const double wallFactor = (info.shooting && !info.archeryIgnoreObstaclePenalty && !info.archeryHighArc && facts.wallPenalty)
+		? (info.targetedRangedCommand ? -0.25 : -0.5) : 0.0;
+	// Distance and wall penalties never stack to a quarter: half is the floor.
+	if(result[13] < 0 && wallFactor < 0)
+		result[13] = std::min(result[13], wallFactor);
+	result[14] = (facts.wallPenalty && result[13] >= 0) ? wallFactor : 0.0;
 	result[15] = -facts.attackerAttackReduction / 100;
 	result[16] = info.unluckyStrike ? -0.5 : 0;
 	if(info.shooting && attacker.has(BonusType::FORGETFULL))

@@ -17,7 +17,7 @@ TEST_F(EngagementMeleeForecastTest, ForecastContainsWhatTheServerDealsAcrossTheM
 	startGame();
 	startBattle();
 	beginCombat();
-	for(const auto striker : {Striker::SINGLE, Striker::DOUBLE, Striker::NO_RETALIATION, Striker::LONG_REACH, Striker::SHOOTER})
+	for(const auto striker : {Striker::SINGLE, Striker::DOUBLE, Striker::NO_RETALIATION, Striker::SHOOTER})
 		for(const auto target : {Target::PLAIN, Target::FIRST_STRIKE, Target::UNLIMITED, Target::RETALIATED, Target::DOOMED})
 			for(const auto [attackers, defenders] : {std::pair{10, 30}, std::pair{20, 20}, std::pair{30, 10}})
 				for(int seedValue = 1; seedValue <= 20; ++seedValue)
@@ -48,7 +48,6 @@ TEST_F(EngagementMeleeForecastTest, DescriptionListsTheBlowsInTheServersOrder)
 	EXPECT_EQ(roles(Striker::DOUBLE, Target::PLAIN), (std::vector{PRIMARY, RETALIATION, PRIMARY}));
 	EXPECT_EQ(roles(Striker::DOUBLE, Target::FIRST_STRIKE), (std::vector{FIRST_STRIKE, PRIMARY, PRIMARY}));
 	EXPECT_EQ(roles(Striker::NO_RETALIATION, Target::FIRST_STRIKE), (std::vector{PRIMARY}));
-	EXPECT_EQ(roles(Striker::LONG_REACH, Target::PLAIN), (std::vector{PRIMARY}));
 }
 
 TEST_F(EngagementMeleeForecastTest, EachSidesViewDescribesAndForecastsTheSameAttack)
@@ -252,7 +251,10 @@ TEST_F(EngagementMeleeForecastTest, EveryShippedCreatureFightsAsTheServerResolve
 		for(int seedValue = 1; seedValue <= 2; ++seedValue)
 		{
 			SCOPED_TRACE(testing::Message() << creature->getJsonKey() << " shoots, seed " << seedValue);
-			auto * shooter = addStack(BattleSide::ATTACKER, creature->getId(), BattleHex(2, 5), 10);
+			int dist = 10;
+			if(const auto lim = creature->getBonus(Selector::type()(BonusType::LIMITED_SHOOTING_RANGE)); lim && lim->val > 0)
+				dist = std::clamp<int>(lim->val, 2, 10);
+			auto * shooter = addStack(BattleSide::ATTACKER, creature->getId(), BattleHex(12 - dist, 5), 10);
 			auto * target = addStack(BattleSide::DEFENDER, creatureByName("core:marksman"), BattleHex(12, 5), 10);
 			ASSERT_TRUE(shooter && target);
 			calm(shooter, target);

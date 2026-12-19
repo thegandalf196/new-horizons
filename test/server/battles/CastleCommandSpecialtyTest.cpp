@@ -52,9 +52,9 @@ protected:
 		ASSERT_NO_FATAL_FAILURE(specialist("core:edric", 10));
 		ASSERT_NO_FATAL_FAILURE(emptyField());
 		griffins = place(ATTACKER, griffin, BattleHex(1, 5), 30, 100);
-		firstShooter = place(DEFENDER, "core:archer", BattleHex(15, 1), 30, 900);
-		secondShooter = place(DEFENDER, "core:archer", BattleHex(15, 5), 30, 800);
-		thirdShooter = place(DEFENDER, "core:archer", BattleHex(15, 9), 30, 700);
+		firstShooter = place(DEFENDER, "core:sharpshooter", BattleHex(12, 3), 30, 900);
+		secondShooter = place(DEFENDER, "core:sharpshooter", BattleHex(12, 5), 30, 800);
+		thirdShooter = place(DEFENDER, "core:sharpshooter", BattleHex(12, 7), 30, 700);
 		ASSERT_TRUE(griffins && firstShooter && secondShooter && thirdShooter);
 		ASSERT_NO_FATAL_FAILURE(beginCombat());
 		ASSERT_LT(griffins->getMovementRange(0),

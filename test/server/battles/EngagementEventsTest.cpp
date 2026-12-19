@@ -104,7 +104,7 @@ TEST_F(EngagementEventsTest, AnEfreetSultansShieldBurnsTheMeleeAttacker)
 	// A shot is not burnt.
 	for(int seedValue = 1; seedValue <= 4; ++seedValue)
 	{
-		auto * archers = addStack(BattleSide::ATTACKER, creatureByName("core:archer"), BattleHex(2, 5), 20);
+		auto * archers = addStack(BattleSide::ATTACKER, creatureByName("core:archer"), BattleHex(5, 5), 20);
 		auto * sultans = addStack(BattleSide::DEFENDER, creatureByName("core:efreetSultan"), BattleHex(12, 5), 10);
 		calm(archers, sultans);
 		ASSERT_NO_FATAL_FAILURE(verify(battle::engagement::rangedEngagement(*battle(), *archers, *sultans), archers, sultans,

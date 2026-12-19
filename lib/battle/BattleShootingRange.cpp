@@ -13,9 +13,11 @@ bool CBattleInfoCallback::battleHasDistancePenalty(const IBonusBearer * shooter,
 	RETURN_IF_NOT_BATTLE(false);
 	if(const auto penalty = newHorizonsRangefinder::distancePenalty(*shooter, shooterPosition, destHex, *this))
 		return *penalty;
-	if(const auto * unit = dynamic_cast<const battle::Unit *>(shooter);
-		unit && newHorizonsCartEffects::obeliskRangedGaze(*this, unit))
-		return false;
+	if(const auto * unit = dynamic_cast<const battle::Unit *>(shooter))
+	{
+		if(unit->isTurret() || newHorizonsCartEffects::obeliskRangedGaze(*this, unit))
+			return false;
+	}
 
 	const std::string cachingStrNoDistancePenalty = "type_NO_DISTANCE_PENALTY";
 	static const auto selectorNoDistancePenalty = Selector::type()(BonusType::NO_DISTANCE_PENALTY);
@@ -23,21 +25,19 @@ bool CBattleInfoCallback::battleHasDistancePenalty(const IBonusBearer * shooter,
 	if(shooter->hasBonus(selectorNoDistancePenalty, cachingStrNoDistancePenalty))
 		return false;
 
+	int range = GameConstants::BATTLE_SHOOTING_PENALTY_DISTANCE;
+	if(auto bonus = newHorizonsRangefinder::legalRangeBonus(*shooter))
+		range = bonus->parameters ? bonus->parameters->toNumber() : (bonus->val + 1) / 2;
+
 	if(const auto * target = battleGetUnitByPos(destHex, true))
 	{
-		//If any hex of target creature is within range, there is no penalty
-		int range = GameConstants::BATTLE_SHOOTING_PENALTY_DISTANCE;
-
-		auto bonus = shooter->getBonus(Selector::type()(BonusType::LIMITED_SHOOTING_RANGE));
-		if(bonus != nullptr && bonus->parameters)
-			range = bonus->parameters->toNumber();
-
+		// If any hex of target creature is within ceil(Range / 2), there is no penalty.
 		if(isEnemyUnitWithinSpecifiedRange(shooterPosition, target, range))
 			return false;
 	}
 	else
 	{
-		if(BattleHex::getDistance(shooterPosition, destHex) <= GameConstants::BATTLE_SHOOTING_PENALTY_DISTANCE)
+		if(BattleHex::getDistance(shooterPosition, destHex) <= range)
 			return false;
 	}
 

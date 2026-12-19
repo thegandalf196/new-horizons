@@ -189,8 +189,8 @@ class WispPreviewOverlayTest(unittest.TestCase):
         for key in ('wisp', 'wispUpgrade'):
             with self.subTest(shipped=key):
                 self.assertEqual(shipped[key]['sound']['attack'], expected)
-                self.assertNotIn('shooter', shipped[key]['abilities'])
-                self.assertNotIn('shoot', shipped[key]['sound'])
+                self.assertEqual(shipped[key]['abilities']['shooter'], {'type': 'SHOOTER'})
+                self.assertEqual(shipped[key]['abilities']['shootingRange'], {'type': 'LIMITED_SHOOTING_RANGE', 'val': 6})
 
     def test_builder_is_read_only_against_the_normal_module(self):
         self.assertEqual(self.source_hashes_before, self.source_hashes_after)

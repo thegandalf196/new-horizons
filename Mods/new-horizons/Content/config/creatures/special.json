@@ -1,6 +1,12 @@
 {
 	"core:ballista": {
-		"hitPoints": 300
+		"hitPoints": 300,
+		"abilities": {
+			"shootingRange": {
+				"type": "LIMITED_SHOOTING_RANGE",
+				"val": 14
+			}
+		}
 	},
 	"core:catapult": {
 		"hitPoints": 500

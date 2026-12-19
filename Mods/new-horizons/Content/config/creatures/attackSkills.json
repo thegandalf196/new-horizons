@@ -1,45 +1,85 @@
 {
-	// Melee Attack and Ranged Attack of every creature that can shoot. A
+	// Melee Attack, Ranged Attack, and hard numeric Range of every shooter. A
 	// creature without an entry here uses its Attack for both. Hero Attack adds
 	// to both values. There is no fixed melee penalty for shooters: a dedicated
 	// shooter is weak in melee through its Melee Attack instead.
+	// Full damage within ceil(Range / 2); half damage from there out to Range.
 
 	// Dedicated shooters.
-	"core:archer": {"meleeAttack": 0, "rangedAttack": 6},
-	"core:marksman": {"meleeAttack": 0, "rangedAttack": 6},
-	"core:lizardman": {"meleeAttack": 0, "rangedAttack": 5},
-	"core:lizardWarrior": {"meleeAttack": 0, "rangedAttack": 6},
-	"core:gog": {"meleeAttack": 0, "rangedAttack": 6},
-	"core:magog": {"meleeAttack": 0, "rangedAttack": 7},
-	"core:halfling": {"meleeAttack": 0, "rangedAttack": 4},
-	"core:woodElf": {"meleeAttack": 0, "rangedAttack": 9},
-	"core:grandElf": {"meleeAttack": 0, "rangedAttack": 9},
-	"core:gremlin": {"meleeAttack": 0, "rangedAttack": 3},
-	"core:masterGremlin": {"meleeAttack": 0, "rangedAttack": 4},
-	"core:sharpshooter": {"meleeAttack": 1, "rangedAttack": 12},
-	"core:airElemental": {"meleeAttack": 2, "rangedAttack": 12},
-	"core:stormElemental": {"meleeAttack": 3, "rangedAttack": 13},
+	"core:archer": {"meleeAttack": 0, "rangedAttack": 6, "abilities": {"shootingRange": {"type": "LIMITED_SHOOTING_RANGE", "val": 7}}},
+	"core:marksman": {"meleeAttack": 0, "rangedAttack": 6, "abilities": {"shootingRange": {"type": "LIMITED_SHOOTING_RANGE", "val": 8}}},
+	"core:lizardman": {"meleeAttack": 0, "rangedAttack": 5, "abilities": {"shootingRange": {"type": "LIMITED_SHOOTING_RANGE", "val": 8}}},
+	"core:lizardWarrior": {"meleeAttack": 0, "rangedAttack": 6, "abilities": {"shootingRange": {"type": "LIMITED_SHOOTING_RANGE", "val": 9}}},
+	"core:gog": {"meleeAttack": 0, "rangedAttack": 6, "abilities": {"shootingRange": {"type": "LIMITED_SHOOTING_RANGE", "val": 6}}},
+	"core:magog": {"meleeAttack": 0, "rangedAttack": 7, "abilities": {"shootingRange": {"type": "LIMITED_SHOOTING_RANGE", "val": 7}}},
+	"core:halfling": {"meleeAttack": 0, "rangedAttack": 4, "abilities": {"shootingRange": {"type": "LIMITED_SHOOTING_RANGE", "val": 6}}},
+	"core:woodElf": {"meleeAttack": 0, "rangedAttack": 9, "abilities": {"shootingRange": {"type": "LIMITED_SHOOTING_RANGE", "val": 9}}},
+	"core:grandElf": {"meleeAttack": 0, "rangedAttack": 9, "abilities": {"shootingRange": {"type": "LIMITED_SHOOTING_RANGE", "val": 10}}},
+	"core:gremlin": {"meleeAttack": 0, "rangedAttack": 3, "abilities": {"shootingRange": {"type": "LIMITED_SHOOTING_RANGE", "val": 5}}},
+	"core:masterGremlin": {"meleeAttack": 0, "rangedAttack": 4, "abilities": {"shootingRange": {"type": "LIMITED_SHOOTING_RANGE", "val": 6}}},
+	"core:sharpshooter": {"meleeAttack": 1, "rangedAttack": 12, "abilities": {"shootingRange": {"type": "LIMITED_SHOOTING_RANGE", "val": 12}}},
+	"core:airElemental": {"meleeAttack": 2, "rangedAttack": 12, "abilities": {"shootingRange": {"type": "LIMITED_SHOOTING_RANGE", "val": 5}}},
+	"core:stormElemental": {"meleeAttack": 3, "rangedAttack": 13, "abilities": {"shootingRange": {"type": "LIMITED_SHOOTING_RANGE", "val": 6}}},
 
 	// Shooters that can brawl.
-	"core:orc": {"meleeAttack": 4, "rangedAttack": 8},
-	"core:orcChieftain": {"meleeAttack": 6, "rangedAttack": 8},
-	"core:cyclop": {"meleeAttack": 11, "rangedAttack": 15},
-	"core:cyclopKing": {"meleeAttack": 13, "rangedAttack": 17},
+	"core:orc": {"meleeAttack": 4, "rangedAttack": 8, "abilities": {"shootingRange": {"type": "LIMITED_SHOOTING_RANGE", "val": 6}}},
+	"core:orcChieftain": {"meleeAttack": 6, "rangedAttack": 8, "abilities": {"shootingRange": {"type": "LIMITED_SHOOTING_RANGE", "val": 7}}},
+	"core:cyclop": {"meleeAttack": 11, "rangedAttack": 15, "abilities": {"shootingRange": {"type": "LIMITED_SHOOTING_RANGE", "val": 7}}},
+	"core:cyclopKing": {"meleeAttack": 13, "rangedAttack": 17, "abilities": {"shootingRange": {"type": "LIMITED_SHOOTING_RANGE", "val": 8}}},
 
 	// Equally good both ways.
-	"core:beholder": {"meleeAttack": 9, "rangedAttack": 9},
-	"core:evilEye": {"meleeAttack": 10, "rangedAttack": 10},
-	"core:medusa": {"meleeAttack": 9, "rangedAttack": 9},
-	"core:medusaQueen": {"meleeAttack": 10, "rangedAttack": 10},
-	"core:enchanter": {"meleeAttack": 17, "rangedAttack": 17},
-	"core:titan": {"meleeAttack": 24, "rangedAttack": 24},
+	"core:beholder": {"meleeAttack": 9, "rangedAttack": 9, "abilities": {"shootingRange": {"type": "LIMITED_SHOOTING_RANGE", "val": 7}}},
+	"core:evilEye": {"meleeAttack": 10, "rangedAttack": 10, "abilities": {"shootingRange": {"type": "LIMITED_SHOOTING_RANGE", "val": 8}}},
+	"core:medusa": {"meleeAttack": 9, "rangedAttack": 9, "abilities": {"shootingRange": {"type": "LIMITED_SHOOTING_RANGE", "val": 6}}},
+	"core:medusaQueen": {"meleeAttack": 10, "rangedAttack": 10, "abilities": {"shootingRange": {"type": "LIMITED_SHOOTING_RANGE", "val": 7}}},
+	"core:enchanter": {"meleeAttack": 17, "rangedAttack": 17, "abilities": {"shootingRange": {"type": "LIMITED_SHOOTING_RANGE", "val": 9}}},
+	"core:titan": {"meleeAttack": 24, "rangedAttack": 24, "abilities": {"shootingRange": {"type": "LIMITED_SHOOTING_RANGE", "val": 12}}},
 
 	// Magic Shot: the shot is struck against a fixed Defense, so the Lich line's
-	// Ranged Attack rises to 15. In melee all six are poor.
-	"core:monk": {"meleeAttack": 1, "rangedAttack": 12},
-	"core:zealot": {"meleeAttack": 1, "rangedAttack": 12},
-	"core:mage": {"meleeAttack": 1, "rangedAttack": 13},
-	"core:archMage": {"meleeAttack": 4, "rangedAttack": 15},
-	"core:lich": {"meleeAttack": 1, "rangedAttack": 15},
-	"core:powerLich": {"meleeAttack": 1, "rangedAttack": 15}
+	// Ranged Attack rises to 15. Priestess / Archpriestess are the only magic
+	// shooters strong in melee (Range 3, Magic Shot, flying).
+	"core:monk": {"meleeAttack": 1, "rangedAttack": 12, "abilities": {"shootingRange": {"type": "LIMITED_SHOOTING_RANGE", "val": 8}}},
+	"core:zealot": {"meleeAttack": 1, "rangedAttack": 12, "abilities": {"shootingRange": {"type": "LIMITED_SHOOTING_RANGE", "val": 9}}},
+	"core:mage": {"meleeAttack": 1, "rangedAttack": 13, "abilities": {"shootingRange": {"type": "LIMITED_SHOOTING_RANGE", "val": 10}}},
+	"core:archMage": {"meleeAttack": 4, "rangedAttack": 15, "abilities": {"shootingRange": {"type": "LIMITED_SHOOTING_RANGE", "val": 12}}},
+	"core:lich": {"meleeAttack": 1, "rangedAttack": 15, "abilities": {"shootingRange": {"type": "LIMITED_SHOOTING_RANGE", "val": 8}}},
+	"core:powerLich": {"meleeAttack": 1, "rangedAttack": 15, "abilities": {"shootingRange": {"type": "LIMITED_SHOOTING_RANGE", "val": 9}}},
+	"core:pegasus": {
+		"name": {"singular": "Priestess", "plural": "Priestesses"},
+		"shots": 12,
+		"meleeAttack": 9,
+		"rangedAttack": 9,
+		"abilities": {
+			"shooter": {"type": "SHOOTER"},
+			"shootingRange": {"type": "LIMITED_SHOOTING_RANGE", "val": 3},
+			"magicShot": {"type": "MAGIC_SHOT"}
+		},
+		"graphics": {
+			"missile": {
+				"projectile": "NH_PriestessBolt.def",
+				"frameAngles": [90, 72, 45, 27, 0, -27, -45, -72, -90],
+				"attackClimaxFrame": 3,
+				"offset": {"upperX": 25, "upperY": -75, "middleX": 45, "middleY": -55, "lowerX": 35, "lowerY": -35}
+			}
+		}
+	},
+	"core:silverPegasus": {
+		"name": {"singular": "Archpriestess", "plural": "Archpriestesses"},
+		"shots": 16,
+		"meleeAttack": 10,
+		"rangedAttack": 10,
+		"abilities": {
+			"shooter": {"type": "SHOOTER"},
+			"shootingRange": {"type": "LIMITED_SHOOTING_RANGE", "val": 3},
+			"magicShot": {"type": "MAGIC_SHOT"}
+		},
+		"graphics": {
+			"missile": {
+				"projectile": "NH_PriestessBolt.def",
+				"frameAngles": [90, 72, 45, 27, 0, -27, -45, -72, -90],
+				"attackClimaxFrame": 3,
+				"offset": {"upperX": 25, "upperY": -75, "middleX": 45, "middleY": -55, "lowerX": 35, "lowerY": -35}
+			}
+		}
+	}
 }

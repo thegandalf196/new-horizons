@@ -172,10 +172,11 @@ TEST_F(EngagementLiteralRulesTest, RainOfArrowsTakesThirtyFivePercentOfWhatTheTa
 	// Least: 8 x 1.17 = 9, none; 9 x 0.35 = 3.15, 3 on the Pikemen, none.
 	// Most: 12 x 1.17 = 14, none; 14 x 0.35 = 4.9, 4, none.
 	Row row{"core:archer", "core:swordsman", 4, 10, true, "A>D 9/0; A>B 3/0", "A>D 14/0; A>B 4/0", {LiteralRole::PRIMARY}};
-	row.defenderHex = BattleHex(8, 5);
+	row.attackerHex = BattleHex(2, 5);
+	row.defenderHex = BattleHex(6, 5);
 	row.beside = "core:pikeman";
 	row.besides = 10;
-	row.besideHex = BattleHex(9, 5);
+	row.besideHex = BattleHex(7, 5);
 	row.injuries = true;
 	check(row);
 }

@@ -1223,7 +1223,10 @@ class NewHorizonsContentTest(unittest.TestCase):
         path = 'config/creatures/special.json'
         patch = load('Mods/new-horizons/Content/' + path)
         self.assertEqual(patch, {
-            'core:ballista': {'hitPoints': 300},
+            'core:ballista': {
+                'hitPoints': 300,
+                'abilities': {'shootingRange': {'type': 'LIMITED_SHOOTING_RANGE', 'val': 14}},
+            },
             'core:catapult': {'hitPoints': 500},
             'core:firstAidTent': {'initiative': 5, 'hitPoints': 4},
             'core:ammoCart': {'hitPoints': 4},

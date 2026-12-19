@@ -62,9 +62,6 @@ TEST_F(EngagementServerOrderTest, MeleeBlowsAndAnswersComeInTheRulesOrder)
 		{ return std::vector<engagementTest::StruckBlow>{{a, d, false}}; });
 	expectMelee(Striker::DOUBLE, Target::RETALIATED, [](uint32_t a, uint32_t d)
 		{ return std::vector<engagementTest::StruckBlow>{{a, d, false}, {a, d, false}}; });
-	// Long Reach from two hexes away draws no answer.
-	expectMelee(Striker::LONG_REACH, Target::PLAIN, [](uint32_t a, uint32_t d)
-		{ return std::vector<engagementTest::StruckBlow>{{a, d, false}}; });
 }
 
 TEST_F(EngagementServerOrderTest, VolleyShotsAndAnswersComeInTheRulesOrder)

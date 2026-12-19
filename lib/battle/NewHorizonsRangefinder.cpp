@@ -61,10 +61,16 @@ std::optional<int> fullDamageDistance(const IBonusBearer & shooter)
 }
 std::shared_ptr<const Bonus> legalRangeBonus(const IBonusBearer & shooter)
 {
-	// Preserve existing selection/ordering over all non-Rangefinder range sources.
+	// Among all non-Rangefinder range sources, the tightest positive limit governs
+	// (e.g. Ajit's Mutated Brood Range 2 overrides Beholder's base Range 7).
 	static const auto selector = Selector::type()(BonusType::LIMITED_SHOOTING_RANGE).And(
 		CSelector([](const Bonus * bonus) { return bonus && !isEnvelope(*bonus); }));
-	return shooter.getAllBonuses(selector, "newHorizonsRangefinderLegalRange")->getFirst(Selector::all);
+	const auto all = shooter.getAllBonuses(selector, "newHorizonsRangefinderLegalRange");
+	std::shared_ptr<const Bonus> best;
+	for(const auto & bonus : *all)
+		if(bonus && bonus->val > 0 && (!best || bonus->val < best->val))
+			best = bonus;
+	return best;
 }
 std::optional<bool> distancePenalty(const IBonusBearer & shooter, const BattleHex & source,
 	const BattleHex & destination, const CBattleInfoCallback & battle)

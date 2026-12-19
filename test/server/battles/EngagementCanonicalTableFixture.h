@@ -82,7 +82,7 @@ protected:
 	{
 		Placed result;
 		result.attacker = addStack(BattleSide::ATTACKER, creatureByName(row.attacker),
-			row.attackerHex.isValid() ? row.attackerHex : BattleHex(row.ranged ? 2 : 5, 5), row.attackers);
+			row.attackerHex.isValid() ? row.attackerHex : BattleHex(row.ranged ? 6 : 5, 5), row.attackers);
 		result.defender = addStack(BattleSide::DEFENDER, creatureByName(row.defender),
 			row.defenderHex.isValid() ? row.defenderHex : BattleHex(row.ranged ? 13 : 6, 5), row.defenders);
 		if(!result.attacker || !result.defender)

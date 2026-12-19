@@ -120,7 +120,7 @@ protected:
 	std::pair<CStack *, CStack *> deployVolley(Shooter shooter, Mark mark, int attackers, int defenders)
 	{
 		auto * attacker = addStack(BattleSide::ATTACKER, creatureByName(shooter == Shooter::SINGLE ? "core:archer" : "core:marksman"),
-			BattleHex(2, 5), attackers);
+			BattleHex(4, 5), attackers);
 		auto * defender = addStack(BattleSide::DEFENDER, creatureByName(mark == Mark::DOOMED ? "core:pikeman" : "core:archer"),
 			BattleHex(10, 5), mark == Mark::DOOMED ? 2 : defenders);
 		calm(attacker, defender);

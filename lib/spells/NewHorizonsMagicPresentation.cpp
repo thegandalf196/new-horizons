@@ -370,7 +370,7 @@ constexpr std::pair<std::string_view, std::string_view> spellSummaries[] = {
 	{"new-horizons:masterChainLightning", "Strike up to four stacks with lightning that jumps between nearby creatures, including allies, weakening with each jump."},
 	{"new-horizons:frailty", "Reduce one enemy stack's Creature Defense for the rest of battle; repeated casts strengthen the reduction."},
 	{"new-horizons:summonLivingArmor", "Summon temporary Living Armor with high Melee and Ranged Resistance that takes extra magical damage."},
-	{"new-horizons:focusMagic", "Enchant one friendly stack with 3 hard ranged-strike charges. Nonshooters gain physical ranged attacks; native shooters gain enhanced ranged damage. Recasting resets charges; Ammo Cart cannot replenish them."},
+	{"new-horizons:focusMagic", "Enchant one friendly stack with +6/8/10 Ranged Attack, 3/4/5 ordinary ammo (Ammo Cart refills), Range 6 if it has none, and Magic Shot. On a unit that already has Magic Shot, upgrades it to Superior Magic Shot (+15% Magic Penetration)."},
 	{"new-horizons:hexOfPain", "Curse one enemy stack to suffer Shadow damage after each attack or retaliation it makes."},
 	{"new-horizons:plague", "Afflict one stack with recurring magical damage that spreads to adjacent creatures, including allies."},
 	{"new-horizons:soulChain", "Link enemy stacks so damage to the secondary targets also harms the primary target."},

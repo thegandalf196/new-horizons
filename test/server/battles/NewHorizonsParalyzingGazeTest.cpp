@@ -149,7 +149,7 @@ TEST_F(NewHorizonsParalyzingGazeBattleTest, ActualRangedCounterCancellationDoesN
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	battle()->moveUnit(melee->unitId(), BattleHex(3, 8));
 	battle()->removeUnit(target->unitId());
-	target = addStack(BattleSide::DEFENDER, creatureByName("core:archMage"), BattleHex(12, 5), 100);
+	target = addStack(BattleSide::DEFENDER, creatureByName("core:archMage"), BattleHex(source->getPosition().getX() + 6, 5), 100);
 	give(target, BonusType::RANGED_RETALIATION);
 	give(target, BonusType::NO_MORALE);
 	ASSERT_TRUE(battle()->battleCanShoot(target, source->getPosition()));
@@ -169,7 +169,7 @@ TEST_F(NewHorizonsParalyzingGazeBattleTest, ActualRangedCounterDefiantConsumesBu
 	ASSERT_NO_FATAL_FAILURE(acquireDefiant());
 	battle()->moveUnit(melee->unitId(), BattleHex(3, 8));
 	battle()->removeUnit(target->unitId());
-	target = addStack(BattleSide::DEFENDER, creatureByName("core:archMage"), BattleHex(12, 5), 100);
+	target = addStack(BattleSide::DEFENDER, creatureByName("core:archMage"), BattleHex(source->getPosition().getX() + 6, 5), 100);
 	give(target, BonusType::RANGED_RETALIATION);
 	give(target, BonusType::NO_MORALE);
 	ASSERT_TRUE(battle()->battleCanShoot(target, source->getPosition()));

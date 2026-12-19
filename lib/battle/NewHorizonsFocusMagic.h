@@ -8,6 +8,10 @@ namespace newHorizonsFocusMagic
 {
 inline constexpr const char * SPELL = "new-horizons:focusMagic";
 inline constexpr int MAX_CHARGES = 3;
+inline constexpr int DEFAULT_RANGE = 6;
+inline constexpr int SUPERIOR_MAGIC_PENETRATION_BP = 1500;
+DLL_LINKAGE int rangedAttackBonusForRank(int effectLevel);
+DLL_LINKAGE int ammoForRank(int effectLevel);
 DLL_LINKAGE bool isEnchantmentRecord(const Bonus & bonus);
 /// Native boundary receipt; typed value admission must validate before retaining.
 DLL_LINKAGE std::vector<Bonus> nativeRecords(const battle::Unit & unit);
@@ -16,6 +20,9 @@ DLL_LINKAGE int charges(const battle::Unit & unit);
 DLL_LINKAGE bool active(const battle::Unit & unit);
 DLL_LINKAGE bool converted(const battle::Unit & unit);
 DLL_LINKAGE std::vector<Bonus> enchantment(const battle::Unit & unit, SpellID spell, int32_t additionalRangedPercent = 0);
+/// Beta 26 Focus Magic: +6/8/10 Ranged Attack, 3/4/5 ordinary ammo, Range 6 if none,
+/// Magic Shot, and Superior Magic Shot (+15% Magic Penetration) when already bearing Magic Shot.
+DLL_LINKAGE std::vector<Bonus> magicShotEnchantment(const battle::Unit & unit, SpellID spell, int effectLevel);
 struct DLL_LINKAGE Consumption
 {
 	std::vector<Bonus> remove;

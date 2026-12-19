@@ -798,6 +798,7 @@ set(test_SRCS
 		server/battles/NewHorizonsNecromancyCombatTest.cpp
 		server/battles/NewHorizonsPerkEffectsTest.cpp
 		server/battles/NewHorizonsUnifiedActivationTest.cpp
+		server/battles/NewHorizonsRangeAndFocusMagicTest.cpp
 		server/battles/NewHorizonsElementalConvergenceTest.cpp
 		server/battles/NewHorizonsRebirthChainTest.cpp
 		server/battles/NewHorizonsChaplainReserveTest.cpp

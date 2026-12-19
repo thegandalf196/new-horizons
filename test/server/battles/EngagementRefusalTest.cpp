@@ -99,7 +99,7 @@ TEST_F(EngagementRefusalTest, CounterfireFromAFurtherTargetOfAPhysicalAreaShot)
 	defenderSideHero->applyPerkSelection({std::string(newHorizonsArchery::SKILL), std::string(newHorizonsArchery::COUNTERFIRE)});
 	startBattle();
 	beginCombat();
-	auto * shooter = addStack(BattleSide::ATTACKER, creatureByName("core:marksman"), BattleHex(2, 5), 10);
+	auto * shooter = addStack(BattleSide::ATTACKER, creatureByName("core:marksman"), BattleHex(6, 5), 10);
 	auto * target = addStack(BattleSide::DEFENDER, creatureByName("core:swordsman"), BattleHex(12, 5), 10);
 	auto * further = addStack(BattleSide::DEFENDER, creatureByName("core:archer"), BattleHex(12, 5).copyToNorthWest(), 10);
 	ASSERT_TRUE(shooter && target && further);

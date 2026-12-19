@@ -1751,6 +1751,16 @@
       "source": "Mods/new-horizons/Content/sprites/NH_MageRedProjectile.json"
     },
     {
+      "approval": "Owner-approved variant a (yellow-white core, green sparks) for Beta 26 Priestess/Archpriestess (2026-12-18).",
+      "family": "priestess-bolt-projectile",
+      "origin": "Recoloured projectile sprite derived from original game energy bolt; authored for New Horizons Priestess/Archpriestess.",
+      "resource": "SPRITES/NH_PriestessBolt.def",
+      "selection": "Owner-selected variant a green-yellow energy bolt projectile (NH_PriestessBolt.def).",
+      "sha256": "cf9fc7fb27513325304d3215d9cf5fdbd03bfd13bc6ecc72729ffcd5b89455fd",
+      "size": 15777,
+      "source": "Mods/new-horizons/Priestess/NH_PriestessBolt.def"
+    },
+    {
       "approval": "Selected provisional runtime; not Final; rendered acceptance pending",
       "family": "builtin-skills-perks-orders-and-ui",
       "origin": "independently-authored-built-in-generation",
@@ -73909,6 +73919,7 @@
     "native-specialty-effect-aliases",
     "orders-command-entry-button",
     "original-hero-portraits",
+    "priestess-bolt-projectile",
     "rampart-hero-portraits",
     "royal-mummy-runtime",
     "seth-portrait-runtime",
@@ -73944,6 +73955,7 @@
     "native-specialty-effect-aliases": 1,
     "orders-command-entry-button": 5,
     "original-hero-portraits": 2,
+    "priestess-bolt-projectile": 1,
     "rampart-hero-portraits": 2,
     "royal-mummy-runtime": 39,
     "seth-portrait-runtime": 2,

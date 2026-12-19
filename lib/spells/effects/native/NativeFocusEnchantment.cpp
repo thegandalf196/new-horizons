@@ -6,6 +6,8 @@
 #include "../../NewHorizonsSorceryRevision.h"
 #include "../../ISpellMechanics.h"
 #include "../../../battle/NewHorizonsFocusMagic.h"
+#include "../../../battle/CUnitState.h"
+#include "../../../networkPacks/PacksForClientBattle.h"
 #include "../../../networkPacks/SetStackEffect.h"
 #include "../../../mapObjects/CGHeroInstance.h"
 #include <typeinfo>
@@ -40,9 +42,17 @@ public:
 		for(const auto & bonus : *bonuses)
 			if(bonus->sid == BonusSourceID(mechanics->getSpellId())) previous.push_back(*bonus);
 		if(!previous.empty()) pack.toRemove.emplace_back(unit.unitId(), std::move(previous));
-		pack.toAdd.emplace_back(unit.unitId(), newHorizonsFocusMagic::enchantment(unit, mechanics->getSpellId(),
-			newHorizonsSorceryRevision::focusAdditionalRangedPercent(mechanics->getHeroCaster(), mechanics->getSpellId())));
+		pack.toAdd.emplace_back(unit.unitId(), newHorizonsFocusMagic::magicShotEnchantment(
+			unit, mechanics->getSpellId(), mechanics->getEffectLevel()));
 		server->apply(pack);
+		auto state = unit.acquireState();
+		state->shots.reset();
+		BattleUnitsChanged updated;
+		updated.battleID = mechanics->getBattleID();
+		UnitChanges changes(unit.unitId(), UnitChanges::EOperation::UPDATE);
+		changes.data = state->save();
+		updated.changedStacks.push_back(std::move(changes));
+		server->apply(updated);
 		server->recordResolvedSpellRecipient(unit.unitId());
 	}
 };
