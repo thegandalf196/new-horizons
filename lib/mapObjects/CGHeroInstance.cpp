@@ -2632,11 +2632,12 @@ int32_t CGHeroInstance::getNewHorizonsNecromancyAmplifierBonusPercent() const
 void CGHeroInstance::applyPerkSelection(const newHorizonsHeroes::PerkSelection & selection)
 {
 	perkState.select(selection.skillId, selection.perkId, getPerkSkillRank(selection.skillId));
-	if(selection.skillId == "new-horizons:luck")
+	const bool dataPerkEffects = preparedPilotPerks && preparedPilotPerks->hasPerkEffects(selection.perkId);
+	if(selection.skillId == "new-horizons:luck" || dataPerkEffects)
 	{
-		const int luckSkillIndex = SecondarySkill::decode(selection.skillId);
-		if(luckSkillIndex >= 0)
-			updateSkillBonus(SecondarySkill(luckSkillIndex), getPerkSkillRank(selection.skillId));
+		const int skillIndex = SecondarySkill::decode(selection.skillId);
+		if(skillIndex >= 0)
+			updateSkillBonus(SecondarySkill(skillIndex), getPerkSkillRank(selection.skillId));
 	}
 	if(selection.perkId == newHorizonsTraining::LOYAL_MERCENARIES)
 		armyChanged();

@@ -148,7 +148,17 @@ void validateRank(const JsonNode & rank, const std::string & context)
 void validatePerk(const JsonNode & node, const std::string & skillId, const std::string & context,
 	std::set<std::string> & identities)
 {
-	fields(node, {"id", "name", "requires", "description", "details", "effect", "mechanics", "legacyIdentity"});
+	fields(node, {"id", "name", "requires", "description", "details", "effect", "effects", "mechanics", "legacyIdentity"});
+	if(node.Struct().contains("effects"))
+	{
+		require(node["effects"].isStruct(), context + " effects object");
+		for(const auto & [effectKey, effectNode] : node["effects"].Struct())
+		{
+			require(!effectKey.empty() && effectNode.isStruct()
+				&& effectNode["type"].isString() && !effectNode["type"].String().empty(),
+				context + " effect " + effectKey);
+		}
+	}
 	if(node.Struct().contains("legacyIdentity"))
 	{
 		const auto & legacy = node["legacyIdentity"];

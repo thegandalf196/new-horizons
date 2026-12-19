@@ -3,6 +3,8 @@
 #include "PreparedPilotRules.h"
 #include "MechanicsSourceAdapters.h"
 #include "../json/JsonNode.h"
+#include "../json/JsonBonus.h"
+#include "../modding/ModScope.h"
 #include "../CSkillHandler.h"
 #include "../entities/hero/NewHorizonsPerkRules.h"
 #include "../CCreatureHandler.h"
@@ -179,6 +181,37 @@ void validatePilotRankRow(const std::string & key, const std::string & rank, con
 }
 void validatePilotPerkRow(const std::string & key, const JsonNode & row, PreparedPilotPerks * collector)
 {
+	if(row.Struct().contains("effects"))
+	{
+		require(row["effects"].isStruct());
+		for(const auto & [effectKey, effectNode] : row["effects"].Struct())
+		{
+			require(!effectKey.empty() && effectNode.isStruct()
+				&& effectNode["type"].isString() && !effectNode["type"].String().empty());
+		}
+		if(collector)
+		{
+			const SecondarySkill skill(SecondarySkill::decode(key));
+			require(skill.hasValue() && skill.toSkill());
+			auto & bucket = collector->perkEffects[row["id"].String()];
+			for(const auto & [effectKey, effectNode] : row["effects"].Struct())
+			{
+				(void)effectKey;
+				JsonNode copy = effectNode;
+				if(copy.getModScope().empty())
+					copy.setModScope(ModScope::scopeGame(), true);
+				auto bonus = JsonUtils::parseBonus(copy);
+				require(bonus && bonus->type != BonusType::NONE);
+				bonus->source = BonusSource::SECONDARY_SKILL;
+				bonus->sid = BonusSourceID(skill);
+				if(bonus->duration == 0)
+					bonus->duration = BonusDuration::PERMANENT;
+				if(bonus->description.empty() && row["name"].isString() && !row["name"].String().empty())
+					bonus->description.appendRawString(row["name"].String());
+				bucket.push_back(std::move(bonus));
+			}
+		}
+	}
 	if(!row.Struct().contains("mechanics")) return;
 	const bool sanctuary = key == "new-horizons:lightMagic" && row["id"].String() == "new-horizons:lightMagic.sanctuaryKeeper";
 	require(sanctuary || (key == "new-horizons:chaosMagic" && row["id"].String() == "new-horizons:chaosMagic.mindbreaker"));
@@ -199,6 +232,20 @@ std::optional<std::vector<std::shared_ptr<Bonus>>> PreparedPilotPerks::rank(Seco
 	std::vector<std::shared_ptr<Bonus>> result;
 	for(const auto & bonus : found->second) result.push_back(std::make_shared<Bonus>(*bonus));
 	return result;
+}
+std::vector<std::shared_ptr<Bonus>> PreparedPilotPerks::perkBonuses(const std::string & perkId) const
+{
+	const auto found = perkEffects.find(perkId);
+	if(found == perkEffects.end()) return {};
+	std::vector<std::shared_ptr<Bonus>> result;
+	result.reserve(found->second.size());
+	for(const auto & bonus : found->second) result.push_back(std::make_shared<Bonus>(*bonus));
+	return result;
+}
+bool PreparedPilotPerks::hasPerkEffects(const std::string & perkId) const
+{
+	const auto found = perkEffects.find(perkId);
+	return found != perkEffects.end() && !found->second.empty();
 }
 const PreparedMechanics * PreparedPilotPerks::addition(TimedSourceSlot slot) const
 {

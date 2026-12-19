@@ -3381,6 +3381,13 @@
 					"effect": {
 						"status": "active",
 						"description": "Positive Lucky Strike damage multipliers increase by +0.25x."
+					},
+					"effects": {
+						"fortuneSFavor": {
+							"type": "LUCKY_STRIKE_DAMAGE_PERCENTAGE",
+							"val": 25,
+							"valueType": "ADDITIVE_VALUE"
+						}
 					}
 				},
 				{
@@ -4207,6 +4214,21 @@
 						"status": "active",
 						"description": "Your Skeletons and Skeleton Warriors gain +30% Magic Resistance."
 					},
+					"effects": {
+						"bonewardMagicResistance": {
+							"type": "RESISTANCE",
+							"subtype": "resistanceMagic",
+							"val": 3000,
+							"valueType": "ADDITIVE_VALUE",
+							"limiters": [
+								{
+									"type": "CREATURE_TYPE_LIMITER",
+									"creature": "core:skeleton",
+									"includeUpgrades": true
+								}
+							]
+						}
+					},
 					"details": "Skeletons and Skeleton Warriors commanded by this hero gain +30% Magic Resistance. It reduces magical damage and weakens or shortens hostile effects; it never rejects a spell."
 				},
 				{
@@ -4228,6 +4250,20 @@
 					"effect": {
 						"status": "active",
 						"description": "Skeletons and Skeleton Warriors commanded by this hero gain +2 Speed. Initiative is unchanged."
+					},
+					"effects": {
+						"deathMarchSpeed": {
+							"type": "STACKS_MOVEMENT_RANGE",
+							"val": 2,
+							"valueType": "ADDITIVE_VALUE",
+							"limiters": [
+								{
+									"type": "CREATURE_TYPE_LIMITER",
+									"creature": "core:skeleton",
+									"includeUpgrades": true
+								}
+							]
+						}
 					}
 				},
 				{
@@ -4258,6 +4294,34 @@
 					"effect": {
 						"status": "active",
 						"description": "Skeletons and Skeleton Warriors commanded by this hero gain +20% Melee and Ranged Resistance."
+					},
+					"effects": {
+						"graveplateMeleeResistance": {
+							"type": "RESISTANCE",
+							"subtype": "resistanceMelee",
+							"val": 2000,
+							"valueType": "ADDITIVE_VALUE",
+							"limiters": [
+								{
+									"type": "CREATURE_TYPE_LIMITER",
+									"creature": "core:skeleton",
+									"includeUpgrades": true
+								}
+							]
+						},
+						"graveplateRangedResistance": {
+							"type": "RESISTANCE",
+							"subtype": "resistanceRanged",
+							"val": 2000,
+							"valueType": "ADDITIVE_VALUE",
+							"limiters": [
+								{
+									"type": "CREATURE_TYPE_LIMITER",
+									"creature": "core:skeleton",
+									"includeUpgrades": true
+								}
+							]
+						}
 					}
 				},
 				{
@@ -4268,6 +4332,20 @@
 					"effect": {
 						"status": "active",
 						"description": "Skeletons and Skeleton Warriors commanded by this hero gain +3 Luck, subject to the normal Luck limit."
+					},
+					"effects": {
+						"deadMansLuck": {
+							"type": "LUCK",
+							"val": 3,
+							"valueType": "ADDITIVE_VALUE",
+							"limiters": [
+								{
+									"type": "CREATURE_TYPE_LIMITER",
+									"creature": "core:skeleton",
+									"includeUpgrades": true
+								}
+							]
+						}
 					}
 				},
 				{
@@ -4278,6 +4356,21 @@
 					"effect": {
 						"status": "active",
 						"description": "Your Skeletons and Skeleton Warriors strike twice on normal melee attacks; retaliations remain unchanged."
+					},
+					"effects": {
+						"tombGuardDoubleStrike": {
+							"type": "ADDITIONAL_ATTACK",
+							"val": 1,
+							"valueType": "INDEPENDENT_MAX",
+							"effectRange": "ONLY_MELEE_FIGHT",
+							"limiters": [
+								{
+									"type": "CREATURE_TYPE_LIMITER",
+									"creature": "core:skeleton",
+									"includeUpgrades": true
+								}
+							]
+						}
 					},
 					"details": "Skeletons and Skeleton Warriors commanded by this hero strike twice when making a normal melee attack. Retaliations are unchanged. Multiple Double Strike effects do not add more strikes."
 				},

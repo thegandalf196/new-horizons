@@ -17,6 +17,7 @@
 #include "../mapObjects/army/CStackInstance.h"
 #include "../entities/hero/NewHorizonsNecromancyPolicy.h"
 #include "../entities/hero/NewHorizonsNecromancy.h"
+#include "../nativeRules/PreparedPilotRules.h"
 #include "../spells/MagicalDamageReduction.h"
 #include <stdexcept>
 
@@ -34,10 +35,18 @@ namespace newHorizonsNecromancy
 CombatPassives captureCombatPassives(const CGHeroInstance * hero)
 {
 	const CreatureID skeleton(CreatureID::SKELETON);
-	return {deathMarchSpeed(hero, skeleton), bonewardMagicalReductionPercent(hero, skeleton),
-		tombGuardAdditionalRetaliations(hero, skeleton), graveplatePhysicalReductionPercent(hero, skeleton),
-		bonewardMagicResistancePercent(hero, skeleton), tombGuardDoubleStrike(hero, skeleton),
-		deadMansLuckBonus(hero, skeleton)};
+	const auto * prepared = hero ? hero->getPreparedPilotPerks() : nullptr;
+	const auto dataOwned = [prepared](const char * perkId)
+	{
+		return prepared && prepared->hasPerkEffects(perkId);
+	};
+	return {dataOwned(CORPSE_PRESERVATION_ID) ? 0 : deathMarchSpeed(hero, skeleton),
+		bonewardMagicalReductionPercent(hero, skeleton),
+		tombGuardAdditionalRetaliations(hero, skeleton),
+		dataOwned(DEATH_LORD_ID) ? 0 : graveplatePhysicalReductionPercent(hero, skeleton),
+		dataOwned(DARK_CONVERSION_ID) ? 0 : bonewardMagicResistancePercent(hero, skeleton),
+		dataOwned(SOUL_HARVESTER_ID) ? false : tombGuardDoubleStrike(hero, skeleton),
+		dataOwned(OSSUARY_ID) ? 0 : deadMansLuckBonus(hero, skeleton)};
 }
 
 std::shared_ptr<const BonusList> appendLuckBonuses(const AFactionMember & member,
@@ -56,7 +65,8 @@ std::shared_ptr<const BonusList> appendLuckBonuses(const AFactionMember & member
 		if(!hero)
 			if(const auto * town = dynamic_cast<const CGTownInstance *>(stack->getArmy()))
 				hero = town->getGarrisonHero();
-		luck = deadMansLuckBonus(hero, stack->getCreatureID());
+		const auto * prepared = hero ? hero->getPreparedPilotPerks() : nullptr;
+		luck = (prepared && prepared->hasPerkEffects(OSSUARY_ID)) ? 0 : deadMansLuckBonus(hero, stack->getCreatureID());
 	}
 	additionalLuck = luck;
 	if(luck == 0)

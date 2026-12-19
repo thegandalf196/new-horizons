@@ -14,6 +14,8 @@
 #include "../../lib/combatScripts/IDamageCalculatorScript.h"
 #include "../../lib/combatScripts/NativePhysicalProtection.h"
 #include "../../lib/entities/hero/NewHorizonsNecromancyPolicy.h"
+#include "../../lib/entities/hero/NewHorizonsNecromancy.h"
+#include "../../lib/nativeRules/PreparedPilotRules.h"
 #include "../../lib/entities/hero/NewHorizonsNecropolisCombatSpecialties.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
 #include "../../lib/spells/NewHorizonsMagic.h"
@@ -49,9 +51,11 @@ DamageAttackInfo universalProtectionInputs(const CStackInstance & armyStack, con
 	DamageAttackInfo inputs;
 	inputs.newHorizonsArmorerReductionPercent = newHorizonsCombatSkills::armorerReductionPercent(hero);
 	inputs.unyieldingBonesReductionBasisPoints = 10 * newHorizonsHeroes::unyieldingBonesPermille(hero);
+	const auto * prepared = hero ? hero->getPreparedPilotPerks() : nullptr;
 	inputs.intrinsicPhysicalDamageReductionPercent = battleStack
 		? battleStack->intrinsicPhysicalDamageReductionPercent()
-		: newHorizonsNecromancy::graveplatePhysicalReductionPercent(hero, armyStack.getCreatureID());
+		: ((prepared && prepared->hasPerkEffects(newHorizonsNecromancy::DEATH_LORD_ID))
+			? 0 : newHorizonsNecromancy::graveplatePhysicalReductionPercent(hero, armyStack.getCreatureID()));
 	inputs.stoneboundPhysicalReductionBasisPoints = battleStack
 		? battleStack->elementalAttunementPassives().physicalReductionBasisPoints
 		: newHorizonsElementalAttunement::captureProfile(hero).stoneboundBasisPoints;
@@ -116,9 +120,12 @@ Readout query(const CStackInstance & armyStack, const CStack * battleStack,
 	result.spellMagicalReductionBasisPoints = battleStack && battleStack->getBattle()
 		? spells::spellMagicalProtectionBasisPoints(*battleStack->getBattle(), *battleStack)
 		: spells::spellMagicalProtectionBasisPoints(armyStack, hero, magicRules);
+	const auto * prepared = hero ? hero->getPreparedPilotPerks() : nullptr;
+	const int legacyBoneward = (prepared && prepared->hasPerkEffects(newHorizonsNecromancy::DARK_CONVERSION_ID))
+		? 0 : newHorizonsNecromancy::bonewardMagicResistancePercent(hero, armyStack.getCreatureID());
 	result.magicResistancePercent = battleStack ? battleStack->magicResistance()
 		: battle::combinedMagicResistance(armyStack.valOfBonuses(BonusType::MAGIC_RESISTANCE),
-			newHorizonsNecromancy::bonewardMagicResistancePercent(hero, armyStack.getCreatureID()), 0,
+			legacyBoneward, 0,
 			newHorizonsMagic::rulesActive(magicRules));
 	if(resistance::rulesActive(magicRules))
 		result.resistanceBasisPoints = shownResistances(armyStack, battleStack, hero, magicRules);

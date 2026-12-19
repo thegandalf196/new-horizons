@@ -67,10 +67,20 @@ void CGHeroInstance::updateSkillBonus(const SecondarySkill & which, int val)
 		}
 	}
 
+	if(val > 0 && preparedPilotPerks)
+	{
+		const std::string skillKey = (*LIBRARY->skillh)[which]->getJsonKey();
+		for(const auto & selection : perkState.getSelected())
+			if(selection.skillId == skillKey && hasActivePerk(selection.skillId, selection.perkId))
+				for(auto & bonus : preparedPilotPerks->perkBonuses(selection.perkId))
+					incoming.push_back(std::move(bonus));
+	}
+
 	const auto luckSkillIndex = LIBRARY->identifiers()->getIdentifier(
 		ModScope::scopeGame(), SecondarySkill::entityType(), "new-horizons:luck", true);
 	if(luckSkillIndex && which == SecondarySkill(*luckSkillIndex)
-		&& hasActivePerk("new-horizons:luck", "new-horizons:luck.fortuneSFavor"))
+		&& hasActivePerk("new-horizons:luck", "new-horizons:luck.fortuneSFavor")
+		&& !(preparedPilotPerks && preparedPilotPerks->hasPerkEffects("new-horizons:luck.fortuneSFavor")))
 	{
 		incoming.push_back(std::make_shared<Bonus>(BonusDuration::PERMANENT,
 			BonusType::LUCKY_STRIKE_DAMAGE_PERCENTAGE, BonusSource::SECONDARY_SKILL, 25, BonusSourceID(which)));

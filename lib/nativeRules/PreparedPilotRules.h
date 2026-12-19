@@ -9,11 +9,14 @@ namespace nativeRules
 class DLL_LINKAGE PreparedPilotPerks
 {
 	std::map<std::pair<SecondarySkill, int>, std::vector<std::shared_ptr<const Bonus>>> ranks;
+	std::map<std::string, std::vector<std::shared_ptr<const Bonus>>> perkEffects;
 	std::array<std::optional<PreparedMechanics>, 2> timed;
 	friend DLL_LINKAGE void validatePilotRankRow(const std::string &, const std::string &, const JsonNode &, PreparedPilotPerks *);
 	friend DLL_LINKAGE void validatePilotPerkRow(const std::string &, const JsonNode &, PreparedPilotPerks *);
 public:
 	std::optional<std::vector<std::shared_ptr<Bonus>>> rank(SecondarySkill skill, int level) const;
+	std::vector<std::shared_ptr<Bonus>> perkBonuses(const std::string & perkId) const;
+	bool hasPerkEffects(const std::string & perkId) const;
 	const PreparedMechanics * addition(TimedSourceSlot slot) const;
 };
 class DLL_LINKAGE PreparedPilotCreature

@@ -257,6 +257,7 @@
 											"description": {"type": "string", "minLength": 1},
 											"details": {"type": "string", "minLength": 1},
 											"effect": {"$ref": "#/definitions/effect"},
+											"effects": {"$ref": "#/definitions/perkEffects"},
 											"mechanics": {
 												"type": "object",
 												"additionalProperties": false,
@@ -294,7 +295,8 @@
 											"requires": {"type": "string", "enum": ["basic", "advanced", "expert"]},
 											"description": {"type": "string", "minLength": 1},
 											"details": {"type": "string", "minLength": 1},
-											"effect": {"$ref": "#/definitions/effect"}
+											"effect": {"$ref": "#/definitions/effect"},
+											"effects": {"$ref": "#/definitions/perkEffects"}
 										},
 										"not": {"required": ["id"], "properties": {"id": {"enum": ["new-horizons:chaosMagic.mindbreaker"]}}}
 									}
@@ -427,6 +429,7 @@
 											"description": {"type": "string", "minLength": 1},
 											"details": {"type": "string", "minLength": 1},
 											"effect": {"$ref": "#/definitions/effect"},
+											"effects": {"$ref": "#/definitions/perkEffects"},
 											"mechanics": {
 												"type": "object",
 												"additionalProperties": false,
@@ -464,7 +467,8 @@
 											"requires": {"type": "string", "enum": ["basic", "advanced", "expert"]},
 											"description": {"type": "string", "minLength": 1},
 											"details": {"type": "string", "minLength": 1},
-											"effect": {"$ref": "#/definitions/effect"}
+											"effect": {"$ref": "#/definitions/effect"},
+											"effects": {"$ref": "#/definitions/perkEffects"}
 										},
 										"not": {"required": ["id"], "properties": {"id": {"enum": ["new-horizons:lightMagic.sanctuaryKeeper"]}}}
 									}
@@ -774,7 +778,18 @@
 				"requires": {"type": "string", "enum": ["basic", "advanced", "expert"]},
 				"description": {"type": "string", "minLength": 1},
 				"details": {"type": "string", "minLength": 1},
-				"effect": {"$ref": "#/definitions/effect"}
+				"effect": {"$ref": "#/definitions/effect"},
+				"effects": {"$ref": "#/definitions/perkEffects"}
+			}
+		},
+		"perkEffects": {
+			"type": "object",
+			"additionalProperties": {
+				"type": "object",
+				"required": ["type"],
+				"properties": {
+					"type": { "type": "string", "minLength": 1 }
+				}
 			}
 		},
 		"skill": {

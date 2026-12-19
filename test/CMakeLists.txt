@@ -796,6 +796,7 @@ set(test_SRCS
 		server/battles/ConfluxAdventureCompletionTest.cpp
 		server/battles/NewHorizonsElementalRebirthTest.cpp
 		server/battles/NewHorizonsNecromancyCombatTest.cpp
+		server/battles/NewHorizonsPerkEffectsTest.cpp
 		server/battles/NewHorizonsElementalConvergenceTest.cpp
 		server/battles/NewHorizonsRebirthChainTest.cpp
 		server/battles/NewHorizonsChaplainReserveTest.cpp
