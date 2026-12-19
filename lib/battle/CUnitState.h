@@ -109,6 +109,7 @@ public:
 	int32_t noQuarterMoraleActivationsRemaining;
 	/// Earned personal Bloodrage percentage: historical one-increment crossing or revised two-increment first damage.
 	int32_t personalBloodrageIncrement = 0;
+	int32_t opportunityAttacksUsed = 0;
 	/// Battle-long one-shot receipt; healing, death and round changes never rearm it.
 	bool veteranCohesionEarned = false;
 	int32_t ordinarySpecialtyLastRound = -1;

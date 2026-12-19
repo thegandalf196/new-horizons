@@ -387,6 +387,12 @@ public:
 			movedDefendStance = false;
 			movedThisActivation = false;
 		}
+		if(h.version >= ESerializationVersion::NEW_HORIZONS_OPPORTUNITY_ATTACK)
+			h & opportunityAttacksUsed;
+		else if(!h.saving)
+			opportunityAttacksUsed = 0;
+		if(!h.saving && opportunityAttacksUsed < 0)
+			throw std::runtime_error("Invalid saved opportunity attacks counter");
 		if(!h.saving && movedDefendStance && !defended())
 			throw std::runtime_error("Invalid saved basic Defend stance without Defending state");
 		if(!h.saving) battle::validatePhysicalPoisonSerialization(*this);

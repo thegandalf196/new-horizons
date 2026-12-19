@@ -98,6 +98,13 @@ bool ServerSpellCastEnvironment::resolveAdverseCombatRoll(const BattleID & battl
 	return gh->battles->resolveAdverseCombatRoll(battleID, affectedSide, stochastic, adverseOnTrue, draw);
 }
 
+bool ServerSpellCastEnvironment::resolveOpportunityAttacksOnLeave(const BattleID & battleID, uint32_t moverId,
+	int16_t fromHex, int16_t toHex, std::set<uint32_t> & alreadyStruck)
+{
+	return gh->battles->resolveOpportunityAttacksOnLeave(
+		battleID, moverId, BattleHex(fromHex), BattleHex(toHex), alreadyStruck);
+}
+
 void ServerSpellCastEnvironment::apply(CPackForClient & pack)
 {
 	gh->sendAndApply(pack);

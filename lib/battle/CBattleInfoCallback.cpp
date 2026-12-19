@@ -2240,16 +2240,15 @@ bool CBattleInfoCallback::battleOverwatchReady(const battle::Unit * shooter) con
 }
 
 bool CBattleInfoCallback::battleCanOverwatch(const battle::Unit * shooter, const battle::Unit * mover,
-	const BattleHex & from, const BattleHex & to) const
+	const BattleHex & from, const BattleHex & to, bool crossesOccupiedHex) const
 {
 	if(!shooter || !mover || shooter->unitId() == mover->unitId() || !from.isAvailable() || !to.isAvailable()
 		|| from == to || !battleOverwatchReady(shooter) || !mover->alive() || mover->isGhost()
 		|| !battleMatchOwner(shooter, mover) || mover->isInvincible()
 		|| (newHorizonsForestAmbush::protectsFromRangedOrSpell(mover) && battleMatchOwner(shooter, mover)))
 		return false;
-	// Ghost Walk is supplied by the mover's current controller. Veiled
-	// Movement suppresses movement reactions, not ordinary ranged attacks.
-	if(newHorizonsShroud::hasVeiledMovement(battleGetOwnerHero(mover)))
+	// Veiled Movement suppresses movement reactions only on moves passing through an occupied hex.
+	if(crossesOccupiedHex && newHorizonsShroud::hasVeiledMovement(battleGetOwnerHero(mover)))
 		return false;
 	const int range = newHorizonsBattlecraft::overwatchRange(shooter);
 	if(range <= 0)
@@ -2276,13 +2275,13 @@ bool CBattleInfoCallback::battleCanOverwatch(const battle::Unit * shooter, const
 }
 
 std::vector<uint32_t> CBattleInfoCallback::battleGetOverwatchReactors(const battle::Unit * mover,
-	const BattleHex & from, const BattleHex & to) const
+	const BattleHex & from, const BattleHex & to, bool crossesOccupiedHex) const
 {
 	std::vector<uint32_t> result;
 	if(!getBattle() || !mover)
 		return result;
 	for(const auto * shooter : battleAliveUnits())
-		if(battleCanOverwatch(shooter, mover, from, to))
+		if(battleCanOverwatch(shooter, mover, from, to, crossesOccupiedHex))
 			result.push_back(shooter->unitId());
 	std::sort(result.begin(), result.end());
 	return result;

@@ -1139,6 +1139,7 @@ CUnitState::CUnitState():
 	defending(false),
 	movedDefendStance(false),
 	movedThisActivation(false),
+	opportunityAttacksUsed(0),
 	drainedMana(false),
 	fear(false),
 	hadMorale(false),

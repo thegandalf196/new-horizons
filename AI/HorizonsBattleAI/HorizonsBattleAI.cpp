@@ -7,6 +7,7 @@
 #include "../../lib/battle/CPlayerBattleCallback.h"
 #include "../../lib/battle/IBattleState.h"
 #include "../../lib/battle/NewHorizonsDreadCavalry.h"
+#include "../../lib/battle/NewHorizonsOpportunityAttack.h"
 #include "AttackForecast.h"
 #include "../../lib/battle/NewHorizonsDemonicGating.h"
 #include "../../lib/callback/CBattleCallback.h"
@@ -177,6 +178,26 @@ void considerGate(Choice & choice, const CPlayerBattleCallback & battle, const C
 	}
 }
 
+double opportunityLeaveCost(const CPlayerBattleCallback & battle, const CStack & actor, BattleHex to)
+{
+	if(!to.isAvailable() || to == actor.getPosition())
+		return 0.0;
+	const auto provokers = newHorizonsOpportunityAttack::provokersOnLeave(
+		battle, actor, actor.getPosition(), to, {}, false);
+	double cost = 0.0;
+	for(const auto * enemy : provokers)
+	{
+		if(!enemy)
+			continue;
+		const auto est = battle.battleEstimateDamage(BattleAttackInfo(enemy, &actor, 0, false));
+		const double avg = 0.5 * (double(est.damage.min) + est.damage.max);
+		cost += damageValue(actor, {static_cast<int64_t>(avg), static_cast<int64_t>(avg)});
+		if(enemy->hasBonusOfType(BonusType::BIND_EFFECT))
+			cost += 0.15 * damageValue(actor, {actor.getAvailableHealth(), actor.getAvailableHealth()});
+	}
+	return cost;
+}
+
 template<typename Allow>
 BattleHex approach(const ReachabilityInfo & reach, const BattleHexArray & destinations, BattleHex goal, const Allow & allowed)
 {
@@ -291,6 +312,7 @@ BattleAction chooseStackAction(const CPlayerBattleCallback & battle, const CStac
 					info.defenderPos = target->getPosition();
 					const auto estimate = horizonsBattleForecast::forecast(battle, info, 1, false);
 					const double val = enemyDamageValue(*target, estimate.damage) - damageValue(actor, estimate.counter)
+						- opportunityLeaveCost(battle, actor, from)
 						- 0.60 * std::max(0.0, exposure(replies, actor, from) - standingRisk);
 					if(val > bestScore)
 					{
@@ -315,7 +337,7 @@ BattleAction chooseStackAction(const CPlayerBattleCallback & battle, const CStac
 			{
 				// Walking into contact does not draw retaliation. It can deny a
 				// volley even when the same blocker's melee attack would kill it.
-				const double risk = exposure(replies, actor, landing);
+				const double risk = exposure(replies, actor, landing) + opportunityLeaveCost(battle, actor, landing);
 				const auto value = deniedShot - risk;
 				if(value > 0)
 					attack.offer(BattleAction::makeMove(&actor, landing), value);
@@ -333,7 +355,8 @@ BattleAction chooseStackAction(const CPlayerBattleCallback & battle, const CStac
 				info.voluntaryTravelDistance = steps;
 				info.voluntaryFlightDistance = reach.params.flying ? steps : 0;
 				const auto damage = horizonsBattleForecast::forecast(battle, info, meleeStrikes, true);
-				double value = enemyDamageValue(*target, damage.damage) - damageValue(actor, damage.counter);
+				double value = enemyDamageValue(*target, damage.damage) - damageValue(actor, damage.counter)
+					- opportunityLeaveCost(battle, actor, from);
 				value += sharedValue(battle, actor, damage);
 				const auto finalHex = actor.hasBonusOfType(BonusType::RETURN_AFTER_STRIKE) ? actor.getPosition() : from;
 				const double survivors = std::max(0.0, 1.0 - (damage.damage.min * 0.5 + damage.damage.max * 0.5) / target->getAvailableHealth());
@@ -352,7 +375,8 @@ BattleAction chooseStackAction(const CPlayerBattleCallback & battle, const CStac
 		auto destination = approach(reach, destinations, goal, [](BattleHex) { return true; });
 		if(!destination.isAvailable() || destination == actor.getPosition())
 			continue;
-		double increasedRisk = std::max(0.0, exposure(replies, actor, destination) - standingRisk);
+		double increasedRisk = std::max(0.0, exposure(replies, actor, destination) - standingRisk)
+			+ opportunityLeaveCost(battle, actor, destination);
 		if(!continuation && increasedRisk > armyValue * 0.10 && !hasEnemyShooting)
 		{
 			const auto safe = approach(reach, destinations, goal, [&](BattleHex hex)

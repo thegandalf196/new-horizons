@@ -93,6 +93,7 @@ set(vcmiservercommon_SRCS
 	battles/BattleRangedFollowup.cpp
 	battles/BattleBallistaPerks.cpp
 	battles/BattleDefendAction.cpp
+	battles/BattleOpportunityAttack.cpp
 	battles/NewHorizonsParalyzingGaze.cpp
 	battles/NewHorizonsAerialSupremacy.cpp
 		battles/DefiantDenial.cpp

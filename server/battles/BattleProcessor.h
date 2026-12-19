@@ -94,6 +94,10 @@ public:
 	/// successful movement uses the same validated live/detached packet consumer.
 	bool tryForcedDisplacement(const BattleID & battleID, uint32_t unitId,
 		const BattleHex & destination, BattleDisplacementCause cause);
+	bool resolveForcedDisplacementSteps(const BattleID & battleID, uint32_t unitId,
+		const BattleHex & destination, BattleDisplacementCause cause);
+	bool resolveOpportunityAttacksOnLeave(const BattleID & battleID, uint32_t moverId,
+		BattleHex from, BattleHex to, std::set<uint32_t> & alreadyStruck);
 
 	/// Processing of incoming battle action netpack
 	bool makePlayerBattleAction(const BattleID & battleID, PlayerColor player, const BattleAction & ba);

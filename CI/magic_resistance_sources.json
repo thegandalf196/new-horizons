@@ -2114,6 +2114,10 @@
 			}
 		},
 		"packets": {
+			"server/battles/BattleOpportunityAttack.cpp": {
+				"status": "outside",
+				"reason": "applies Night Prowler self-buff on the moving unit (relocated from BattleActionProcessor::moveStack); Magic Resistance shrinks only hostile effects"
+			},
 			"lib/battle/NewHorizonsFrostMantle.cpp": {
 				"status": "migrated",
 				"note": "builds the chill for one enemy and shrinks it with resistAppliedEffects"

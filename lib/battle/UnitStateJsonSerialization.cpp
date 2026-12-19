@@ -40,6 +40,7 @@ void CUnitState::serializeJsonActivationState(JsonSerializeFormat & handler)
 	handler.serializeBool("defending", defending);
 	handler.serializeBool("movedDefendStance", movedDefendStance);
 	handler.serializeBool("movedThisActivation", movedThisActivation);
+	handler.serializeInt("opportunityAttacksUsed", opportunityAttacksUsed, 0);
 	handler.serializeBool("drainedMana", drainedMana);
 	handler.serializeBool("fear", fear);
 	handler.serializeBool("hadMorale", hadMorale);

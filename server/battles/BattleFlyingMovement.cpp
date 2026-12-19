@@ -14,6 +14,25 @@ bool BattleActionProcessor::commitFlyingMovement(const CBattleInfoCallback & bat
 {
 	if(input.distance > input.movementRange || input.path.empty())
 		return true;
+	const int flightDist = BattleHex::getDistance(input.start, input.destination);
+	bool crossesOccupied = false;
+	for(const auto * other : battle.battleAliveUnits())
+	{
+		if(!other || other->unitId() == unit.unitId())
+			continue;
+		for(const auto hex : other->getHexes())
+			if(hex.isAvailable() && hex != input.start && hex != input.destination
+				&& BattleHex::getDistance(input.start, hex) + BattleHex::getDistance(hex, input.destination) == flightDist)
+			{
+				crossesOccupied = true;
+				break;
+			}
+		if(crossesOccupied)
+			break;
+	}
+	std::set<uint32_t> opportunityStruck;
+	if(!resolveOpportunityAttacksOnLeave(battle, &unit, input.start, input.destination, opportunityStruck, crossesOccupied))
+		return false;
 	if(input.canUseGate && input.gateState != EGateState::OPENED
 		&& gateDrawbridgeFootprintContains(unit, input.destination, input.hasWideMoat))
 	{
@@ -40,7 +59,7 @@ bool BattleActionProcessor::commitFlyingMovement(const CBattleInfoCallback & bat
 	result.distance = input.distance;
 	result.movementCost = input.distance;
 	if(input.voluntary)
-		resolveOverwatch(battle, &unit, input.start, unit.getPosition());
+		resolveOverwatch(battle, &unit, input.start, unit.getPosition(), crossesOccupied);
 	if(!unit.alive())
 		return false;
 	const auto state = unit.acquireState();

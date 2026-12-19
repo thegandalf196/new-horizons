@@ -73,7 +73,6 @@ WRITERS = {
                                               ["strikeAftermath::flankEffects", "strikeAftermath::mireGripSlow",
                                                "strikeAftermath::suppressionSlow", "strikeAftermath::toxicSpinesReady",
                                                "strikeAftermath::applyToxicSpines"]),
-        "BattleActionProcessor::moveStack": (2, MOVEMENT, "the move and Night Prowler (a Shroud hero's path is refused)", []),
         "BattleActionProcessor::removeBonuses": (1, WALKED, "effects that end on being struck or after the sequence",
                                                  ["untilTakingIndirectDamage"]),
         "BattleActionProcessor::resolveOverwatch": (1, MOVEMENT, "Overwatch's shot on a voluntary move", []),
@@ -86,6 +85,11 @@ WRITERS = {
         "completeHeroPurifyAction": (1, OUTSIDE, "the hero's Purify cast", []),
         "recordDivineRetributionDamage": (1, SHARED, "Divine Retribution's judgment record on the attacker",
                                           ["newHorizonsDivineRetribution::judgments"]),
+    },
+    "BattleOpportunityAttack.cpp": {
+        "BattleActionProcessor::commitWalkSegmentWithOpportunityAttacks": (2, MOVEMENT, "walk segment movement and Night Prowler (Shroud path refused)", []),
+        "BattleActionProcessor::resolveForcedDisplacementSteps": (1, MOVEMENT, "step-by-step forced displacement movement", []),
+        "BattleActionProcessor::resolveOpportunityAttacksOnLeave": (1, MOVEMENT, "per-round opportunityAttacksUsed update before strike", []),
     },
     "BattleActivationEffects.cpp": {
         "applyBulwarkCleanup": (3, OUTSIDE, "activation", []),

@@ -32,6 +32,7 @@ private:
 			unit.defending,
 			unit.movedDefendStance,
 			unit.movedThisActivation,
+			unit.opportunityAttacksUsed,
 			unit.drainedMana,
 			unit.fear,
 			unit.hadMorale,

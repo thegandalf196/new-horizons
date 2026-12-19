@@ -16,6 +16,7 @@
 #include "DreadCavalryAction.h"
 #include <optional>
 
+#include "battle/BattleDisplacementCause.h"
 #include "battle/IBattleInfoCallback.h"
 #include "battle/Destination.h"
 #include "battle/NewHorizonsOrdinaryStrike.h"
@@ -228,7 +229,11 @@ class BattleActionProcessor : boost::noncopyable
 	bool commitFlyingMovement(const CBattleInfoCallback & battle, const CStack & unit,
 		const FlightMovementInput & input, newHorizonsLivingInferno::Trail & trail, MovementResult & result);
 	void resolveOverwatch(const CBattleInfoCallback & battle, const CStack * mover,
-		const BattleHex & from, const BattleHex & to);
+		const BattleHex & from, const BattleHex & to, bool crossesOccupiedHex = false);
+	bool commitWalkSegmentWithOpportunityAttacks(const CBattleInfoCallback & battle, const CStack * currentUnit,
+		BattleHex dest, const BattleHexArray & tiles, bool voluntary, BattleHex & lastCommittedPosition,
+		std::set<uint32_t> & alreadyStruck, newHorizonsLivingInferno::Trail & livingInferno,
+		bool & nightProwlerGrantedThisMove, MovementResult & result);
 	void breakSanctuary(const CBattleInfoCallback & battle, const battle::Unit * stack);
 	battlePrimaryStrikeAftermath::Prepared preparePrimaryStrikeAftermath(const CBattleInfoCallback & battle,
 		const CStack * attacker, const CStack * defender, const AttackDescriptor & attack, const BattleAttack & packet) const;
@@ -352,6 +357,10 @@ class BattleActionProcessor : boost::noncopyable
 	void removeBonuses(const CBattleInfoCallback & battle, const battle::Unit * stack, BonusList bonuses);
 
 public:
+	bool resolveOpportunityAttacksOnLeave(const CBattleInfoCallback & battle, const CStack * mover,
+		BattleHex fromPos, BattleHex toPos, std::set<uint32_t> & alreadyStruck, bool crossesOccupiedHex);
+	bool resolveForcedDisplacementSteps(const CBattleInfoCallback & battle, const CStack * mover,
+		BattleHex destination, BattleDisplacementCause cause);
 	explicit BattleActionProcessor(BattleProcessor * owner, CGameHandler * newGameHandler);
 
 	void processBattleEventTriggers(const CBattleInfoCallback & battle, CombatEventType event, const battle::Unit * target, const battle::Unit * secondary, const CombatEventPayload & payload = CombatEventPayload());

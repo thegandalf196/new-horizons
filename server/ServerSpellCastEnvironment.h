@@ -28,6 +28,8 @@ public:
 		const battle::Unit & recipient, int percentageChance) override;
 	bool resolveAdverseCombatRoll(const BattleID & battleID, BattleSide affectedSide,
 		bool stochastic, bool adverseOnTrue, const std::function<bool()> & draw) override;
+	bool resolveOpportunityAttacksOnLeave(const BattleID & battleID, uint32_t moverId,
+		int16_t fromHex, int16_t toHex, std::set<uint32_t> & alreadyStruck) override;
 	std::function<void()> prepareAdventureSpellCastCompletion(const spells::Caster * caster, SpellID spell) override;
 
 	void apply(CPackForClient & pack) override;

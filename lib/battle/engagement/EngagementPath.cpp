@@ -11,6 +11,7 @@
 #include "../IBattleState.h"
 #include "../NewHorizonsBattlecraft.h"
 #include "../NewHorizonsConfluxCombatSpecialties.h"
+#include "../NewHorizonsOpportunityAttack.h"
 #include "../NewHorizonsSecretTunnel.h"
 #include "../NewHorizonsShroud.h"
 #include "../ObstacleTriggerQueries.h"
@@ -182,6 +183,56 @@ std::string describe(const CBattleInfoCallback & battle, const Unit & mover, Eng
 	const bool returns = engagement.leg.returns && uf.returnsAfterStrike;
 	if(returns && uf.pendingDreadCavalry)
 		return "strike and return after a Dread Cavalry move";
+	if(!newHorizonsOpportunityAttack::creatureExempt(mover))
+	{
+		if(mover.hasBonusOfType(BonusType::FLYING))
+		{
+			const int flightDist = BattleHex::getDistance(start, from);
+			bool crossesOccupied = false;
+			for(const auto * other : battle.battleAliveUnits())
+			{
+				if(!other || other->unitId() == mover.unitId())
+					continue;
+				for(const auto hex : other->getHexes())
+					if(hex.isAvailable() && hex != start && hex != from
+						&& BattleHex::getDistance(start, hex) + BattleHex::getDistance(hex, from) == flightDist)
+					{
+						crossesOccupied = true;
+						break;
+					}
+				if(crossesOccupied)
+					break;
+			}
+			if(!newHorizonsOpportunityAttack::provokersOnLeave(battle, mover, start, from, {}, crossesOccupied).empty())
+				return "an attack of opportunity on the way";
+		}
+		else
+		{
+			const auto reach = battle.getReachability(&mover);
+			if(reach.isReachable(from) && reach.predecessors[from.toInt()] != BattleHex::INVALID)
+			{
+				std::vector<BattleHex> steps;
+				for(BattleHex cur = from; cur.isAvailable() && cur != start; cur = reach.predecessors[cur.toInt()])
+				{
+					steps.push_back(cur);
+					if(steps.size() > 64)
+						break;
+				}
+				std::reverse(steps.begin(), steps.end());
+				BattleHexArray tiles;
+				for(const auto h : steps)
+					tiles.insert(h);
+				const bool crossesOccupied = newHorizonsOpportunityAttack::pathCrossesOccupiedHex(battle, mover, tiles);
+				BattleHex prev = start;
+				for(const auto h : steps)
+				{
+					if(!newHorizonsOpportunityAttack::provokersOnLeave(battle, mover, prev, h, {}, crossesOccupied).empty())
+						return "an attack of opportunity on the way";
+					prev = h;
+				}
+			}
+		}
+	}
 	if(!pathMeetsAnything(battle, mover))
 		return {};
 	if(returns)

@@ -2339,15 +2339,15 @@ void BattleActionProcessor::breakSanctuary(const CBattleInfoCallback & battle, c
 }
 
 void BattleActionProcessor::resolveOverwatch(const CBattleInfoCallback & battle, const CStack * mover,
-	const BattleHex & from, const BattleHex & to)
+	const BattleHex & from, const BattleHex & to, bool crossesOccupiedHex)
 {
-	const auto reactors = battle.battleGetOverwatchReactors(mover, from, to);
+	const auto reactors = battle.battleGetOverwatchReactors(mover, from, to, crossesOccupiedHex);
 	for(const auto id : reactors)
 	{
 		if(!mover->alive() || armorerLastStandEndedActivation(mover))
 			break;
 		const auto * shooter = battle.battleGetStackByID(id, false);
-		if(!shooter || !battle.battleCanOverwatch(shooter, mover, from, to)
+		if(!shooter || !battle.battleCanOverwatch(shooter, mover, from, to, crossesOccupiedHex)
 			|| !battle.battleCanShoot(shooter, mover->getPosition()))
 			continue;
 		auto state = shooter->acquireState();
@@ -2483,6 +2483,7 @@ BattleActionProcessor::MovementResult BattleActionProcessor::moveStack(const CBa
 			voluntary ? battle::engagement::MoveKind::VOLUNTARY : battle::engagement::MoveKind::FORCED,
 			voluntary, unitMovementRange, &reachability, &accessibility);
 		BattleHex lastCommittedPosition = start;
+		std::set<uint32_t> opportunityStruck;
 		for(const auto & segment : plan.segments)
 		{
 			if(!movementSuccess)
@@ -2492,67 +2493,11 @@ BattleActionProcessor::MovementResult BattleActionProcessor::moveStack(const CBa
 
 			if(!segment.tiles.empty())
 			{
-				const BattleHex previousSegmentPosition = currentUnit->getPosition();
-				int segmentDistance = 0;
-				for(const auto & hex : segment.tiles)
+				if(!commitWalkSegmentWithOpportunityAttacks(battle, currentUnit, dest, segment.tiles, voluntary,
+					lastCommittedPosition, opportunityStruck, livingInferno, nightProwlerGrantedThisMove, result))
 				{
-					if(hex == lastCommittedPosition)
-						continue;
-					++segmentDistance;
-					lastCommittedPosition = hex;
-				}
-				if(segmentDistance > 0)
-				{
-					BattleStackMoved sm;
-					sm.battleID = battle.getBattle()->getBattleID();
-					sm.stack = currentUnit->unitId();
-					result.distance += segmentDistance;
-					sm.distance = segmentDistance;
-					sm.teleporting = false;
-					sm.tilesToMove = segment.tiles;
-					const bool nightProwlerTriggered = !nightProwlerGrantedThisMove
-						&& battle.battleNightProwlerCrossesEnemy(currentUnit, sm.tilesToMove);
-					breakSanctuary(battle, currentUnit);
-					gameHandler->sendAndApply(sm);
-					result.destinationCommitted |= currentUnit->getPosition() == dest;
-					battleVoluntaryMovementHistory::record(*gameHandler, battle, *currentUnit, voluntary,
-						previousSegmentPosition, currentUnit->getPosition(), segmentDistance);
-					livingInferno.traverse(previousSegmentPosition, sm.tilesToMove, false);
-					if(nightProwlerTriggered)
-					{
-						SetStackEffect effect;
-						effect.battleID = battle.getBattle()->getBattleID();
-						if(const auto existing = currentUnit->getAllBonuses(
-							CSelector(newHorizonsShroud::isNightProwlerBonus));
-							existing && !existing->empty())
-						{
-							std::vector<Bonus> previous;
-							previous.reserve(existing->size());
-							for(const auto & bonus : *existing)
-								previous.push_back(*bonus);
-							effect.toRemove.emplace_back(currentUnit->unitId(), std::move(previous));
-						}
-						effect.toAdd.emplace_back(currentUnit->unitId(), newHorizonsShroud::nightProwlerDamageBonuses());
-						gameHandler->sendAndApply(effect);
-
-						BattleLogMessage message;
-						message.battleID = battle.getBattle()->getBattleID();
-						MetaString line;
-						line.appendRawString("Night Prowler: %s gains +");
-						currentUnit->addNameReplacement(line, currentUnit->getCount());
-						line.appendNumber(newHorizonsShroud::NIGHT_PROWLER_DAMAGE_PERCENT);
-						line.appendRawString("% damage on its next attack this activation.");
-						message.lines.push_back(std::move(line));
-						gameHandler->sendAndApply(message);
-						nightProwlerGrantedThisMove = true;
-					}
-					if(voluntary)
-						resolveOverwatch(battle, currentUnit, previousSegmentPosition, currentUnit->getPosition());
-					if(!currentUnit->alive() || armorerLastStandEndedActivation(currentUnit))
-					{
-						movementSuccess = false;
-						break;
-					}
+					movementSuccess = false;
+					break;
 				}
 			}
 

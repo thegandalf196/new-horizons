@@ -144,7 +144,7 @@ void resolveForceArrow(CGameHandler & handler, BattleProcessor & processor,
 
 	const auto battleId = battle.getBattle()->getBattleID();
 	if(const auto dest = forceArrowPushDestination(battle, *shooter, *target))
-		processor.tryForcedDisplacement(battleId, target->unitId(), *dest, BattleDisplacementCause::NON_MAGICAL);
+		processor.resolveForcedDisplacementSteps(battleId, target->unitId(), *dest, BattleDisplacementCause::NON_MAGICAL);
 
 	const auto * currentTarget = battle.battleGetUnitByID(target->unitId());
 	if(!currentTarget || !currentTarget->alive() || currentTarget->isGhost()

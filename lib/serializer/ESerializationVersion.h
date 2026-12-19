@@ -318,8 +318,9 @@ enum class ESerializationVersion : int32_t
 	NEW_HORIZONS_CLEAVE_STATE = 1208, // per-unit Cleave use of the current activation in binary stack descriptors
 	NEW_HORIZONS_RESISTANCE_RULES = 1209, // Resistance rules live in shipped content; earlier saves are refused
 	NEW_HORIZONS_UNIFIED_ACTIVATION = 1210, // Holding stance distinct from basic Defend, and moved-this-activation state
+	NEW_HORIZONS_OPPORTUNITY_ATTACK = 1211, // per-round Attacks of Opportunity counter on battle stacks
 	MINIMAL = NEW_HORIZONS_RESISTANCE_RULES,
-	CURRENT = NEW_HORIZONS_UNIFIED_ACTIVATION,
+	CURRENT = NEW_HORIZONS_OPPORTUNITY_ATTACK,
 };
 
 inline bool isSupportedNewHorizonsVersion(ESerializationVersion version)

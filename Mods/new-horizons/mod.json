@@ -7978,10 +7978,10 @@
 								"id": "new-horizons:archery.skirmisher",
 								"name": "Skirmisher",
 								"requires": "basic",
-								"description": "A shooter may move up to half its Speed and then make a ranged attack at 75% normal damage during the same activation.",
+								"description": "Your shooters do not provoke attacks of opportunity when moving away from enemies.",
 								"effect": {
 									"status": "active",
-									"description": "A shooter may move up to half its Speed and then make a ranged attack at 75% normal damage during the same activation."
+									"description": "Your shooters do not provoke attacks of opportunity when moving away from enemies."
 								}
 							},
 							{
@@ -10920,7 +10920,7 @@
 						"perks": [
 							{
 								"id": "new-horizons:luck.opportunist",
-								"name": "Opportunist",
+								"name": "Lucky Break",
 								"requires": "basic",
 								"description": "After a lucky attack, move up to 2 hexes using remaining movement, without another attack.",
 								"effect": {
@@ -11501,10 +11501,10 @@
 								"id": "new-horizons:shroudOfMalassa.veiledMovement",
 								"name": "Veiled Movement",
 								"requires": "basic",
-								"description": "Ghost Walk movement does not trigger explicitly movement-based reaction attacks.",
+								"description": "Moves that pass through an occupied hex do not provoke attacks of opportunity or Overwatch.",
 								"effect": {
 									"status": "active",
-									"description": "Ghost Walk movement does not trigger explicitly movement-based reaction attacks."
+									"description": "Moves that pass through an occupied hex do not provoke attacks of opportunity or Overwatch."
 								}
 							},
 							{

@@ -447,6 +447,7 @@ set(lib_MAIN_SRCS
 	battle/NewHorizonsArchery.cpp
 	battle/NewHorizonsArmorer.cpp
 	battle/NewHorizonsCombatSkills.cpp
+	battle/NewHorizonsOpportunityAttack.cpp
 	battle/NewHorizonsShroud.cpp
 	battle/NewHorizonsSecretTunnel.cpp
 	battle/NewHorizonsFactionSpellDamage.cpp
@@ -1723,6 +1724,7 @@ set(lib_MAIN_HEADERS
 	battle/NewHorizonsArchery.h
 	battle/NewHorizonsArmorer.h
 	battle/NewHorizonsCombatSkills.h
+	battle/NewHorizonsOpportunityAttack.h
 	battle/NewHorizonsShroud.h
 	battle/NewHorizonsSecretTunnel.h
 	battle/ObstacleTriggerQueries.h

@@ -35,8 +35,10 @@ void CUnitState::reset()
 	frozenAppliedRound = -1;
 	battlecraftOverwatchReadyRound = -1;
 	battlecraftOverwatchUsedRound = -1;
+	opportunityAttacksUsed = 0;
 	cloned = false;
 	personalBloodrageIncrement = 0;
+	opportunityAttacksUsed = 0;
 	veteranCohesionEarned = false;
 	ordinarySpecialtyLastRound = -1;
 	activationMovementBonus = 0;
@@ -163,6 +165,7 @@ void CUnitState::afterNewRound(bool isFirstRound, bool deferBattleFormRestoratio
 	moraleExtraActivation = false;
 	battlecraftOverwatchReadyRound = -1;
 	battlecraftOverwatchUsedRound = -1;
+	opportunityAttacksUsed = 0;
 	if(!isFirstRound && hasBattleForm())
 	{
 		// The preserved initiative only represents the remainder of the round

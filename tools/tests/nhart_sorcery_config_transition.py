@@ -186,6 +186,39 @@ def before_sorcery(config, path=CONFIG):
                       for rank in ('none', 'basic', 'advanced', 'expert')):
         for rank in ('none', 'basic', 'advanced', 'expert'):
             chosen[rank]['description'] = HISTORICAL_CHOSEN_DESCRIPTION
+    focus = config.get('focusMagic', {}).get('levels', {})
+    current_focus = {
+        'none': (
+            'Enchant one friendly stack for the rest of combat. Grants +6 Ranged Attack, +3 ordinary ammo '
+            '(Ammo Cart refills), Range 6 if the unit has none, and Magic Shot. If the unit already has '
+            'Magic Shot, upgrades it to Superior Magic Shot (+15% Magic Penetration).'
+        ),
+        'basic': (
+            'Enchant one friendly stack for the rest of combat. Grants +6 Ranged Attack, +3 ordinary ammo '
+            '(Ammo Cart refills), Range 6 if the unit has none, and Magic Shot. If the unit already has '
+            'Magic Shot, upgrades it to Superior Magic Shot (+15% Magic Penetration).'
+        ),
+        'advanced': (
+            'Enchant one friendly stack for the rest of combat. Grants +8 Ranged Attack, +4 ordinary ammo '
+            '(Ammo Cart refills), Range 6 if the unit has none, and Magic Shot. If the unit already has '
+            'Magic Shot, upgrades it to Superior Magic Shot (+15% Magic Penetration).'
+        ),
+        'expert': (
+            'Enchant one friendly stack for the rest of combat. Grants +10 Ranged Attack, +5 ordinary ammo '
+            '(Ammo Cart refills), Range 6 if the unit has none, and Magic Shot. If the unit already has '
+            'Magic Shot, upgrades it to Superior Magic Shot (+15% Magic Penetration).'
+        ),
+    }
+    historical_focus = (
+        'Enchant one friendly stack for the rest of combat. Nonshooters gain ranged attacks with 3 hard charges; '
+        'native shooters deal +20% ranged damage. These are physical attacks with normal ranged penalties. '
+        'Each projectile consumes a charge; Ammo Cart does not replenish charges. Recasting resets charges to 3. '
+        'Melee attacks are unchanged.'
+    )
+    if focus and all(focus.get(rank, {}).get('description') == expected
+                     for rank, expected in current_focus.items()):
+        for rank in current_focus:
+            focus[rank]['description'] = historical_focus
     record = transition_record()
     excluded = record['excludedGraphics']
     retired = [row['key'] for row in record['changes'] if 'after' not in row]

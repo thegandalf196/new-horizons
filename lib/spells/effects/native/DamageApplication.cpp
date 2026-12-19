@@ -31,9 +31,17 @@ void implosionPull(const nativeEvents::Context & context, const Mechanics & mech
 	for(const auto pulled : newHorizonsImplosion::pullOrder(context.battle, id, origin, profile->pullRadius))
 	{
 		const auto * unit = context.battle.battleGetUnitByID(pulled);
-		if(!unit) continue;
+		if(!unit || !unit->alive() || unit->isGhost()) continue;
 		const auto destination = newHorizonsImplosion::pullDestination(context.battle, *unit, origin);
 		if(!destination) continue;
+		const BattleHex fromPos = unit->getPosition();
+		std::set<uint32_t> alreadyStruck;
+		if(!context.server.resolveOpportunityAttacksOnLeave(
+			context.battle.getBattle()->getBattleID(), pulled, fromPos.toInt(), destination->toInt(), alreadyStruck))
+			continue;
+		const auto * afterStrike = context.battle.battleGetUnitByID(pulled);
+		if(!afterStrike || !afterStrike->alive() || afterStrike->hasBonusOfType(BonusType::BIND_EFFECT))
+			continue;
 		BattleStackMoved move;
 		move.battleID = context.battle.getBattle()->getBattleID();
 		move.stack = pulled;

@@ -62,6 +62,26 @@ bool BattleProcessor::tryForcedDisplacement(const BattleID & battleID, uint32_t 
 	return true;
 }
 
+bool BattleProcessor::resolveForcedDisplacementSteps(const BattleID & battleID, uint32_t unitId,
+	const BattleHex & destination, BattleDisplacementCause cause)
+{
+	auto * battle = gameHandler->gameState().getBattle(battleID);
+	const CStack * unit = battle ? battle->battleGetStackByID(unitId) : nullptr;
+	if(!battle || !unit)
+		return false;
+	return actionsProcessor->resolveForcedDisplacementSteps(*battle, unit, destination, cause);
+}
+
+bool BattleProcessor::resolveOpportunityAttacksOnLeave(const BattleID & battleID, uint32_t moverId,
+	BattleHex from, BattleHex to, std::set<uint32_t> & alreadyStruck)
+{
+	auto * battle = gameHandler->gameState().getBattle(battleID);
+	const CStack * mover = battle ? battle->battleGetStackByID(moverId) : nullptr;
+	if(!battle || !mover)
+		return true;
+	return actionsProcessor->resolveOpportunityAttacksOnLeave(*battle, mover, from, to, alreadyStruck, false);
+}
+
 BattleProcessor::BattleProcessor(CGameHandler * gameHandler)
 	: gameHandler(gameHandler)
 	, actionsProcessor(std::make_unique<BattleActionProcessor>(this, gameHandler))
