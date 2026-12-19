@@ -475,7 +475,7 @@ bool BattleProcessor::makePlayerBattleAction(const BattleID & battleID, PlayerCo
 		&& updatedStack && (updatedStack->pursuitMovementRemaining > 0 || updatedStack->dreadCavalryState.pending);
 	const bool postMoveContinuation = result
 		&& effectiveAction.actionType == EActionType::WALK
-		&& updatedStack && updatedStack->hasMovedThisActivation();
+		&& updatedStack && !updatedStack->armorerLastStandEndedActivation && updatedStack->hasMovedThisActivation();
 	if(!masterGateActivationContinuation && !pursuitActivationContinuation && !postMoveContinuation && !rangedAttackContinuation)
 		expireStackActivationBonuses(battleID, effectiveAction);
 	if (gameHandler->gameState().getBattle(battleID) != nullptr && !resultProcessor->battleIsEnding(*battle))

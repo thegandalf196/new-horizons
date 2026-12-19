@@ -69,6 +69,7 @@ bool eligibleOriginalStack(const CBattleInfoCallback & battle, const battle::Uni
 	if(!usesTemporaryGating(hero) || !source.alive() || source.isGhost() || source.isClone()
 		|| source.isSummoned() || !source.unitSlot().validSlot() || source.hasOpenedDemonicGate()
 		|| source.unitSide() != side || battle.battleGetOwner(&source) != battle.sideToPlayer(side) || source.isFrozen() || source.hasBonusOfType(BonusType::NOT_ACTIVE)
+		|| source.hasMovedThisActivation()
 		|| source.creatureId().toCreature()->getFactionID() != FactionID::INFERNO)
 		return false;
 	const int rank = hero->getPerkSkillRank(SKILL);

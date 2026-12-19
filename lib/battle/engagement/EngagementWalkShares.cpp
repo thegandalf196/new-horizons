@@ -203,7 +203,11 @@ EngagementHit engagementHit(const CBattleInfoCallback & battle, const Engagement
 		.postShield = postShield, .healthBefore = healthBefore}, victim);
 	hit.stand = stand.has_value();
 	if(hit.stand)
+	{
 		victim.armorerLastStandDefending = true;
+		victim.defending = true;
+		victim.movedDefendStance = false;
+	}
 	// applyBattleEffects' payload entry: the hit scaled back up by what the defences took off it.
 	const auto & range = result.range;
 	spent.targets.push_back({victim.unitId(), struck,

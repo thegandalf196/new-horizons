@@ -326,6 +326,7 @@ class BattleActionProcessor : boost::noncopyable
 	bool validatePostMoveAction(const CBattleInfoCallback & battle, const BattleAction & ba, const CStack * stack);
 	void finishUnifiedWalkActivation(const CBattleInfoCallback & battle, uint32_t stackNumber,
 		const BattleHex & startingPosition, bool allowContinuation);
+	void clearMovedThisActivation(const CBattleInfoCallback & battle, uint32_t stackNumber);
 	bool doAttackAction(const CBattleInfoCallback & battle, const BattleAction & ba, bool allowPursuitContinuation,
 		dreadCavalryAction::Context & dreadCavalry);
 	bool doMeleeActionWithContinuation(const CBattleInfoCallback & battle, const BattleAction & ba, bool allowPursuitContinuation);

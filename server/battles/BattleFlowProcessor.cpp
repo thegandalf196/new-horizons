@@ -1950,10 +1950,10 @@ void BattleFlowProcessor::onActionMade(const CBattleInfoCallback & battle, const
 
 	if(pursuitActivationContinuation)
 	{
-		if(actedStack && activeStack == actedStack && actedStack->alive() && actedStack->hasMovedThisActivation())
-			setActiveStack(battle, actedStack, BattleUnitTurnReason::POST_MOVE_CONTINUATION);
-		else if(actedStack && activeStack == actedStack && actedStack->alive() && (actedStack->pursuitMovementRemaining > 0 || actedStack->dreadCavalryState.pending))
+		if(actedStack && activeStack == actedStack && actedStack->alive() && (actedStack->pursuitMovementRemaining > 0 || actedStack->dreadCavalryState.pending))
 			setActiveStack(battle, actedStack, newHorizonsDreadCavalry::continuationReason(actedStack));
+		else if(actedStack && activeStack == actedStack && actedStack->alive() && actedStack->hasMovedThisActivation())
+			setActiveStack(battle, actedStack, BattleUnitTurnReason::POST_MOVE_CONTINUATION);
 		else
 		{
 			if(!(ba.isUnitAction() && completeAcceptedActivation(actedStack)))

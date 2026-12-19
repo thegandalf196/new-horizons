@@ -119,6 +119,7 @@ WRITERS = {
                                                      "it saved, which a later blow meets",
                                                      ["strikeAftermath::defendStance"]),
         "BattleActionProcessor::finishUnifiedWalkActivation": (1, OUTSIDE, "unified activation post-move continuation state", []),
+        "BattleActionProcessor::clearMovedThisActivation": (1, OUTSIDE, "clears movedThisActivation after a closing action", []),
     },
     "BattleDemonicGatingArrival.cpp": {
         "addStack": (1, OUTSIDE, "arrival", []),

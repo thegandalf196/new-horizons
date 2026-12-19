@@ -2873,7 +2873,7 @@ std::string BattleActionsController::shotStatusMessage(const BattleHex & targetH
 	if(newHorizonsMagic::rulesActive(battle.getBattle()->getMagicRules())
 		&& battle.battleGetOwner(shooter) != battle.battleGetOwner(targetStack))
 	{
-		if(targetStack->defended() && !shooter->isTurret()
+		if(targetStack->holding() && !shooter->isTurret()
 			&& !shooter->hasBonusOfType(BonusType::SIEGE_WEAPON)
 			&& shooter->unitSlot() != SlotID::COMMANDER_SLOT_PLACEHOLDER
 			&& !newHorizonsCombatSkills::bearsMagicShot(shooter)

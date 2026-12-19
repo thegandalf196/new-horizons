@@ -125,16 +125,6 @@
 
 namespace
 {
-bool isLongReachAttack(const CBattleInfoCallback & battle, const battle::Unit * attacker,
-	const battle::Unit * defender)
-{
-	// Keep the shared helper's adjacency-or-extension contract. Only attacks
-	// which are not legal ordinary melee attacks use Long Reach's no-counter
-	// behavior; adjacent attacks retain the normal retaliation baseline.
-	return !battle.isMeleeAttackPossible(attacker, defender)
-		&& battle.isMeleeAttackPossibleWithLongReach(attacker, defender);
-}
-
 BattleSide activeDeploymentSide(const CBattleInfoCallback & battle)
 {
 	const auto * state = battle.getBattle();
@@ -1061,8 +1051,7 @@ bool BattleActionProcessor::doAttackAction(const CBattleInfoCallback & battle, c
 		auto projectedAttacker = stack->acquireState();
 		projectedAttacker->setPosition(attackPos);
 		const bool ordinaryAttackFromPosition = battle.isMeleeAttackPossible(projectedAttacker.get(), destinationStack)
-			|| battle.isLongWeaponAttack(projectedAttacker.get(), destinationStack)
-			|| isLongReachAttack(battle, projectedAttacker.get(), destinationStack);
+			|| battle.isLongWeaponAttack(projectedAttacker.get(), destinationStack);
 		if(!ordinaryAttackFromPosition)
 		{
 			gameHandler->complain("Attack position is not a legal melee hex. Use the explicit Skirmisher action to move and fire.");
@@ -1101,7 +1090,7 @@ bool BattleActionProcessor::doAttackAction(const CBattleInfoCallback & battle, c
 
 	const bool regularMeleeAttack = battle.isMeleeAttackPossible(stack, destinationStack);
 	const bool longWeaponAttack = battle.isLongWeaponAttack(stack, destinationStack);
-	const bool longReachAttack = isLongReachAttack(battle, stack, destinationStack);
+	const bool longReachAttack = false;
 	const bool skirmisherShot = requestedSkirmisherPosition
 		&& newHorizonsArchery::canUseSkirmisher(skirmisherHero, stack)
 		&& battle.battleCanShootAction(stack, destinationTile);
@@ -2000,8 +1989,7 @@ bool BattleActionProcessor::makeBattleActionImpl(const CBattleInfoCallback & bat
 			moved->setPosition(position);
 			legal = (position == unit->getPosition() || battle.battleGetAvailableHexes(unit, false).contains(position))
 				&& (battle.isMeleeAttackPossible(moved.get(), target)
-					|| battle.isLongWeaponAttack(moved.get(), target)
-					|| isLongReachAttack(battle, moved.get(), target));
+					|| battle.isLongWeaponAttack(moved.get(), target));
 		}
 		if(!legal)
 		{
@@ -2264,6 +2252,8 @@ bool BattleActionProcessor::makeBattleActionImpl(const CBattleInfoCallback & bat
 	if (!ba.isBattleEndAction())
 	{
 		const auto * updatedBattle = gameHandler->gs->getBattle(battle.getBattle()->getBattleID());
+		if(result && hadMovedBeforeAction && effectiveAction.actionType != EActionType::WALK && updatedBattle)
+			clearMovedThisActivation(*updatedBattle, effectiveAction.stackNumber);
 		const auto * updatedStack = updatedBattle && effectiveAction.stackNumber >= 0
 			? updatedBattle->battleGetStackByID(effectiveAction.stackNumber, false) : nullptr;
 		const bool activationEndedByLastStand = armorerLastStandEndedActivation(updatedStack);

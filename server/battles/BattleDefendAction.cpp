@@ -32,12 +32,13 @@ bool hasPostMoveClosingAction(const CBattleInfoCallback & battle, const CStack *
 	const bool canShoot = battle.battleCanShoot(stack);
 	for(const auto * enemy : enemies)
 	{
-		if(canShoot && battle.battleCanShoot(stack, enemy->getPosition()))
+		if(canShoot && battle.battleCanShootAction(stack, enemy->getPosition()))
 			return true;
-		if(battle.isMeleeAttackPossible(stack, enemy, pos))
+		if(battle.battleCanAttackUnitAction(stack, enemy) && battle.isMeleeAttackPossible(stack, enemy, pos))
 			return true;
 	}
-	if(stack->canCast() && stack->hasBonusOfType(BonusType::SPELLCASTER))
+	if(stack->canCast() && stack->hasBonusOfType(BonusType::SPELLCASTER)
+		&& !stack->hasBonusOfType(BonusType::FORGETFULL))
 		return true;
 	return false;
 }
@@ -49,7 +50,7 @@ bool BattleActionProcessor::doDefendAction(const CBattleInfoCallback & battle, c
 
 	if (!canStackAct(battle, stack))
 		return false;
-	const bool holding = !stack->hasMovedThisActivation();
+	const bool holding = !stack->movedDefendStance;
 	// A Brittle unit that already moved can close its activation with no stance.
 	if(!holding && newHorizonsRampart::brittlePermille(*stack) > 0)
 	{
@@ -165,6 +166,11 @@ bool BattleActionProcessor::validatePostMoveAction(const CBattleInfoCallback & b
 		gameHandler->complain("Unit has already moved this activation.");
 		return false;
 	}
+	if(ba.actionType == EActionType::DEMONIC_GATING)
+	{
+		gameHandler->complain("Unit cannot open a Demonic Gate after moving.");
+		return false;
+	}
 	if(ba.actionType == EActionType::WALK_AND_ATTACK)
 	{
 		const auto target = ba.getTarget(&battle);
@@ -181,7 +187,8 @@ void BattleActionProcessor::finishUnifiedWalkActivation(const CBattleInfoCallbac
 	const BattleHex & startingPosition, bool allowContinuation)
 {
 	const auto * movedStack = battle.battleGetStackByID(stackNumber, false);
-	if(!movedStack || !movedStack->alive() || !movedStack->canMove() || battle.battleIsFinished())
+	if(!movedStack || !movedStack->alive() || !movedStack->canMove() || battle.battleIsFinished()
+		|| armorerLastStandEndedActivation(movedStack))
 		return;
 	if(movedStack->getPosition() == startingPosition)
 	{
@@ -204,6 +211,21 @@ void BattleActionProcessor::finishUnifiedWalkActivation(const CBattleInfoCallbac
 	// No closing action other than Defend (or forced/automatic move): end in basic Defend.
 	// Brittle units fail defendStance() cleanly and finish with no stance.
 	applyDefendStance(battle, movedStack, true, false);
+}
+
+void BattleActionProcessor::clearMovedThisActivation(const CBattleInfoCallback & battle, uint32_t stackNumber)
+{
+	const auto * stack = battle.battleGetStackByID(stackNumber, false);
+	if(!stack || !stack->hasMovedThisActivation())
+		return;
+	auto state = stack->acquireState();
+	state->movedThisActivation = false;
+	BattleUnitsChanged stateChanged;
+	stateChanged.battleID = battle.getBattle()->getBattleID();
+	UnitChanges stateUpdate(stack->unitId(), UnitChanges::EOperation::UPDATE);
+	stateUpdate.data = state->save();
+	stateChanged.changedStacks.push_back(std::move(stateUpdate));
+	gameHandler->sendAndApply(stateChanged);
 }
 
 bool BattleActionProcessor::doWalkAction(const CBattleInfoCallback & battle, const BattleAction & ba)

@@ -114,6 +114,14 @@ TEST_F(NewHorizonsUnifiedActivationTest, ShooterMoveStaysOpenForShootOrBasicDefe
 	ASSERT_NE(archer, nullptr);
 	ASSERT_NE(enemy, nullptr);
 
+	// Place enemy within Archer's Range 7 so the shooter has a legal target after moving.
+	BattleStackMoved placeEnemy;
+	placeEnemy.battleID = BattleID(0);
+	placeEnemy.stack = enemy->unitId();
+	placeEnemy.tilesToMove = {BattleHex(7, 5)};
+	placeEnemy.teleporting = true;
+	gameHandler->sendAndApply(placeEnemy);
+
 	activate(archer);
 	const BattleHex step(archer->getPosition().getX() + 1, archer->getPosition().getY());
 	ASSERT_TRUE(act(PlayerColor(0), BattleAction::makeMove(archer, step)));
@@ -229,3 +237,52 @@ TEST_F(NewHorizonsUnifiedActivationTest, StackSerializationRoundTripsHoldingAt12
 	CMemorySerializer badWire;
 	EXPECT_THROW(badWire.oser & invalid, std::runtime_error);
 }
+
+TEST_F(NewHorizonsUnifiedActivationTest, MoveThenAdjacentKillGrantsPursuitWithoutSoftLock)
+{
+	startGame();
+	const auto offenseId = SecondarySkill::decode("new-horizons:offense");
+	ASSERT_GE(offenseId, 0);
+	attackerSideHero->setSecSkillLevel(SecondarySkill(offenseId), 1, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->applyPerkSelection({"new-horizons:offense", "new-horizons:offense.pursuit"});
+
+	attackerSideHero->clearSlots();
+	defenderSideHero->clearSlots();
+	ASSERT_TRUE(attackerSideHero->setCreature(SlotID(0), creatureByName("core:crusader"), 50));
+	ASSERT_TRUE(defenderSideHero->setCreature(SlotID(0), creatureByName("core:pikeman"), 1));
+	ASSERT_TRUE(defenderSideHero->setCreature(SlotID(1), creatureByName("core:pikeman"), 50));
+	startBattle();
+	beginCombat();
+
+	auto * crusader = battle()->battleGetStackByID(
+		battle()->battleGetUnitsIf([](const battle::Unit * u) { return u && u->unitSide() == BattleSide::ATTACKER; }).front()->unitId());
+	auto * fragile = battle()->battleGetStackByID(
+		battle()->battleGetUnitsIf([](const battle::Unit * u) { return u && u->unitSide() == BattleSide::DEFENDER && u->getCount() == 1; }).front()->unitId());
+	ASSERT_NE(crusader, nullptr);
+	ASSERT_NE(fragile, nullptr);
+
+	// Place Crusader 2 hexes away from fragile enemy so it can WALK adjacent, then attack from there.
+	BattleStackMoved move;
+	move.battleID = BattleID(0);
+	move.stack = crusader->unitId();
+	move.tilesToMove = {BattleHex(fragile->getPosition().getX() - 2, fragile->getPosition().getY())};
+	move.teleporting = true;
+	gameHandler->sendAndApply(move);
+
+	activate(crusader);
+	const BattleHex adj(fragile->getPosition().getX() - 1, fragile->getPosition().getY());
+	ASSERT_TRUE(act(PlayerColor(0), BattleAction::makeMove(crusader, adj)));
+	ASSERT_TRUE(crusader->hasMovedThisActivation());
+
+	// Attack fragile enemy from `adj` -> kills it -> Pursuit continuation opens with movedThisActivation cleared.
+	ASSERT_TRUE(act(PlayerColor(0), BattleAction::makeMeleeAttack(crusader, fragile->getPosition(), adj)));
+	EXPECT_FALSE(fragile->alive());
+	EXPECT_FALSE(crusader->hasMovedThisActivation());
+	EXPECT_GT(crusader->pursuitMovementRemaining, 0);
+	// Pursuit walk must succeed (not rejected as a second move!) and must not grant Defend.
+	const BattleHex pursuitHex(adj.getX() - 1, adj.getY());
+	ASSERT_TRUE(act(PlayerColor(0), BattleAction::makeMove(crusader, pursuitHex)));
+	EXPECT_EQ(crusader->getPosition(), pursuitHex);
+	EXPECT_FALSE(crusader->defended());
+}
+

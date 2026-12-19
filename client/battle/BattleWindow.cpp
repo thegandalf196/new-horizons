@@ -1170,8 +1170,8 @@ void BattleWindow::blockUI(bool on)
 		setShortcutBlocked(EShortcut::BATTLE_OPEN_ORDERS, ordersBlocked);
 	}
 
-	bool canWait = owner.stacksController->getActiveStack() ? !owner.stacksController->getActiveStack()->waitedThisTurn : false;
 	const auto * activeStack = owner.stacksController->getActiveStack();
+	bool canWait = activeStack && !activeStack->waitedThisTurn && !activeStack->hasMovedThisActivation();
 	const auto continuation = creatureContinuationUI::read(*owner.getBattle(), activeStack);
 	const bool continuationPending = continuation.pending();
 	const bool deploymentPhase = owner.isDeploymentPhase();
