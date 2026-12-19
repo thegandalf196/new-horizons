@@ -85,6 +85,14 @@ def resource_before_wave(name, waves, index, reader=None):
                     len(payload) != current['size'] or hashlib.sha256(payload).hexdigest() != current['sha256'])):
                 raise ValueError('Current replacement payload mismatch')
             proven = None
+            if 'plasmaPaletteImport' in wave:
+                if (name not in {'SPRITES/avwattak.json', 'SPRITES/cprsmall.json', 'SPRITES/twcrport.json'}
+                        or set(replacement) != {'previous', 'current', 'previousJson'}):
+                    raise ValueError('Unexpected Plasma descriptor replacement')
+                payload = replacement['previousJson'].encode()
+                if (len(payload), hashlib.sha256(payload).hexdigest()) != (old['size'], old['sha256']):
+                    raise ValueError('Historical Plasma descriptor changed')
+                continue
             if 'waterIceRestoration' in wave:
                 from .nhart_water_ice_restoration import historical_payload
                 payload = historical_payload(wave, replacement, payload)

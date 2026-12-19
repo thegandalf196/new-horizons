@@ -53401,13 +53401,13 @@
       "source": "Mods/new-horizons/Images/WispUpgradeProjectile/bolt-phase-03.png"
     },
     {
-      "approval": "Owner-approved handoff artwork selected for corrective integration; actual runtime rendering is verified separately.",
+      "approval": "Owner-selected existing red presentation for portable integration. Rendered verification tracked separately.",
       "family": "conflux-water-ice-runtime",
-      "origin": "Owner-supplied selected generated Water and Ice Elemental artwork and original-resource graphical bindings; existing attribution and licensing remain applicable.",
+      "origin": "Retained selected Water and Ice Elemental mappings with the selected red Plasma presentation appended. Palette aliases use the installed original frames. The large portrait references the selected edited derivative.",
       "resource": "SPRITES/avwattak.json",
-      "selection": "Selected faceless Water and Ice Elemental battle, adventure, portrait and cosmetic projectile exports.",
-      "sha256": "eca7509177cb472487841b1aa5dcf8b2194f9bacb480e28e7f04b3ca40e69160",
-      "size": 453,
+      "selection": "Selected red Plasma Elemental presentation across battle, map and portraits.",
+      "sha256": "5f6f00049bf81de9ac038924c7c0801528394e64b72fc9f9e64db31796669735",
+      "size": 5497,
       "source": "Mods/new-horizons/Images/ConfluxElementals/SPRITES/avwattak.json"
     },
     {
@@ -53429,6 +53429,16 @@
       "sha256": "034e4f16b21b0db39c98640152a34f5fb8fefe8272118198b5f8d3f732b09780",
       "size": 730,
       "source": "Mods/new-horizons/Images/ConfluxElementals/SPRITES/avwicee.json"
+    },
+    {
+      "approval": "Owner-selected existing red presentation for portable integration. Rendered verification tracked separately.",
+      "family": "plasma-elemental-palette-aliases",
+      "origin": "Existing selected red Plasma Elemental palette applied through aliases to player-owned original DEF frames. Original sprite pixels remain external.",
+      "resource": "SPRITES/avwnrg.json",
+      "selection": "Selected red Plasma Elemental presentation across battle, map and portraits.",
+      "sha256": "30e3337f2697bafc6ffca5d0db5da8a881b9eec0ff067565d18cf8fab9c4284e",
+      "size": 14652,
+      "source": "Mods/new-horizons/Images/avwnrg.json"
     },
     {
       "approval": "Owner-selected for Beta 26 Holding visuals (2026-12-14 / 2026-12-18).",
@@ -55561,13 +55571,23 @@
       "source": "Mods/new-horizons/Images/ConfluxElementals/SPRITES/cicee.json"
     },
     {
-      "approval": "Owner-approved handoff artwork selected for corrective integration; actual runtime rendering is verified separately.",
+      "approval": "Owner-selected existing red presentation for portable integration. Rendered verification tracked separately.",
+      "family": "plasma-elemental-palette-aliases",
+      "origin": "Existing selected red Plasma Elemental palette applied through aliases to player-owned original DEF frames. Original sprite pixels remain external.",
+      "resource": "SPRITES/cnrg.json",
+      "selection": "Selected red Plasma Elemental presentation across battle, map and portraits.",
+      "sha256": "128960af303c8983102176f86bb815c3c1631072017e9ccc406d748f892f7c46",
+      "size": 26696,
+      "source": "Mods/new-horizons/Images/cnrg.json"
+    },
+    {
+      "approval": "Owner-selected existing red presentation for portable integration. Rendered verification tracked separately.",
       "family": "conflux-water-ice-runtime",
-      "origin": "Owner-supplied selected generated Water and Ice Elemental artwork and original-resource graphical bindings; existing attribution and licensing remain applicable.",
+      "origin": "Retained selected Water and Ice Elemental mappings with the selected red Plasma presentation appended. Palette aliases use the installed original frames. The large portrait references the selected edited derivative.",
       "resource": "SPRITES/cprsmall.json",
-      "selection": "Selected faceless Water and Ice Elemental battle, adventure, portrait and cosmetic projectile exports.",
-      "sha256": "f719f1845c08b03db1546644ba1e39180d59a173192d3617b380c7341a1774f1",
-      "size": 239,
+      "selection": "Selected red Plasma Elemental presentation across battle, map and portraits.",
+      "sha256": "0ea8d84b9473da6569ba28e4ed2f4ccf40792074c60b52fb2f4aa4a22321cdf6",
+      "size": 3113,
       "source": "Mods/new-horizons/Images/ConfluxElementals/SPRITES/cprsmall.json"
     },
     {
@@ -56889,6 +56909,16 @@
       "sha256": "f1820df0d1760a88f03b59f5a57c89baf8b2688723ec2c4b6a45c90806f2b7ee",
       "size": 9871,
       "source": "Mods/new-horizons/Images/ConfluxElementals/SPRITES/elementals/shared/twcrport-125.png"
+    },
+    {
+      "approval": "Owner-selected existing red presentation for portable integration. Rendered verification tracked separately.",
+      "family": "plasma-elemental-palette-aliases",
+      "origin": "Preexisting selected edit of original Heroes III TWCRPORT frame 131, decoded losslessly to 58x64 RGBA. Original-based derivative. Original attribution remains applicable. No additional license grant is asserted.",
+      "resource": "SPRITES/elementals/shared/twcrport-131.png",
+      "selection": "Selected red Plasma Elemental presentation across battle, map and portraits.",
+      "sha256": "9646845184696ecb234e207e4a904c378192edb63f107b0b6d76ccb22349996b",
+      "size": 8195,
+      "source": "Mods/new-horizons/Images/elementals/shared/twcrport-131.png"
     },
     {
       "approval": "Owner-approved handoff artwork selected for corrective integration; actual runtime rendering is verified separately.",
@@ -73371,13 +73401,13 @@
       "source": "Mods/new-horizons/Images/SPRITES/stackWindow/NH_iconElementWater.png"
     },
     {
-      "approval": "Owner-approved handoff artwork selected for corrective integration; actual runtime rendering is verified separately.",
+      "approval": "Owner-selected existing red presentation for portable integration. Rendered verification tracked separately.",
       "family": "conflux-water-ice-runtime",
-      "origin": "Owner-supplied selected generated Water and Ice Elemental artwork and original-resource graphical bindings; existing attribution and licensing remain applicable.",
+      "origin": "Retained selected Water and Ice Elemental mappings with the selected red Plasma presentation appended. Palette aliases use the installed original frames. The large portrait references the selected edited derivative.",
       "resource": "SPRITES/twcrport.json",
-      "selection": "Selected faceless Water and Ice Elemental battle, adventure, portrait and cosmetic projectile exports.",
-      "sha256": "7f4b6a835d46fc798bfd8125adb1231b58b0838baf5fff88abb8dc72c3c161b6",
-      "size": 239,
+      "selection": "Selected red Plasma Elemental presentation across battle, map and portraits.",
+      "sha256": "ce4304c9a573542c2cccbbdefd996bcfabccfc48a5e53380e62cfa6869cebd45",
+      "size": 327,
       "source": "Mods/new-horizons/Images/ConfluxElementals/SPRITES/twcrport.json"
     },
     {
@@ -73919,6 +73949,7 @@
     "native-specialty-effect-aliases",
     "orders-command-entry-button",
     "original-hero-portraits",
+    "plasma-elemental-palette-aliases",
     "priestess-bolt-projectile",
     "rampart-hero-portraits",
     "royal-mummy-runtime",
@@ -73955,6 +73986,7 @@
     "native-specialty-effect-aliases": 1,
     "orders-command-entry-button": 5,
     "original-hero-portraits": 2,
+    "plasma-elemental-palette-aliases": 3,
     "priestess-bolt-projectile": 1,
     "rampart-hero-portraits": 2,
     "royal-mummy-runtime": 39,

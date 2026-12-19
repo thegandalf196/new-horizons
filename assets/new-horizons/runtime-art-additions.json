@@ -27801,6 +27801,104 @@
         "SPRITES/NH_PriestessBolt.def"
       ],
       "statuses": []
+    },
+    {
+      "baselineArchiveSha256": "a27ea12365a172ccb08c1d99f984e03e54c215e3015a8411414e1afcccedca35",
+      "baselineManifestSha256": "13646530665416f18a9c197b208efd7078a769e23a65cd7d85998971af103691",
+      "baselineEntriesSha256": "0179ed2e3c02b9c91d65b1572c2d7af087a1d10dc213ebb72049dbd927f2318c",
+      "baselineHeaderSha256": "cb470ac85bafada9e251f251320e10af63181ee30ba6287821f00241aec16ee9",
+      "baselineCount": 7389,
+      "entryCount": 7392,
+      "newArchiveSha256": "1d7beba1d175f79a5db9edbdc19c597f7fa6ed11350d1f22124d3705081b1c7d",
+      "resources": [
+        "SPRITES/avwnrg.json",
+        "SPRITES/cnrg.json",
+        "SPRITES/elementals/shared/twcrport-131.png"
+      ],
+      "replacedEntries": [
+        {
+          "previous": {
+            "approval": "Owner-approved handoff artwork selected for corrective integration; actual runtime rendering is verified separately.",
+            "family": "conflux-water-ice-runtime",
+            "origin": "Owner-supplied selected generated Water and Ice Elemental artwork and original-resource graphical bindings; existing attribution and licensing remain applicable.",
+            "resource": "SPRITES/avwattak.json",
+            "selection": "Selected faceless Water and Ice Elemental battle, adventure, portrait and cosmetic projectile exports.",
+            "sha256": "eca7509177cb472487841b1aa5dcf8b2194f9bacb480e28e7f04b3ca40e69160",
+            "size": 453,
+            "source": "Mods/new-horizons/Images/ConfluxElementals/SPRITES/avwattak.json"
+          },
+          "current": {
+            "approval": "Owner-selected existing red presentation for portable integration. Rendered verification tracked separately.",
+            "family": "conflux-water-ice-runtime",
+            "origin": "Retained selected Water and Ice Elemental mappings with the selected red Plasma presentation appended. Palette aliases use the installed original frames. The large portrait references the selected edited derivative.",
+            "resource": "SPRITES/avwattak.json",
+            "selection": "Selected red Plasma Elemental presentation across battle, map and portraits.",
+            "sha256": "5f6f00049bf81de9ac038924c7c0801528394e64b72fc9f9e64db31796669735",
+            "size": 5497,
+            "source": "Mods/new-horizons/Images/ConfluxElementals/SPRITES/avwattak.json"
+          },
+          "previousJson": "{\r\n  \"images\": [\r\n    {\r\n      \"group\": 0,\r\n      \"frame\": 230,\r\n      \"file\": \"elementals/shared/avwattak-230.png\"\r\n    },\r\n    {\r\n      \"group\": 0,\r\n      \"frame\": 231,\r\n      \"file\": \"elementals/shared/avwattak-231.png\"\r\n    },\r\n    {\r\n      \"group\": 0,\r\n      \"frame\": 246,\r\n      \"file\": \"elementals/shared/avwattak-246.png\"\r\n    },\r\n    {\r\n      \"group\": 0,\r\n      \"frame\": 247,\r\n      \"file\": \"elementals/shared/avwattak-247.png\"\r\n    }\r\n  ]\r\n}\r\n"
+        },
+        {
+          "previous": {
+            "approval": "Owner-approved handoff artwork selected for corrective integration; actual runtime rendering is verified separately.",
+            "family": "conflux-water-ice-runtime",
+            "origin": "Owner-supplied selected generated Water and Ice Elemental artwork and original-resource graphical bindings; existing attribution and licensing remain applicable.",
+            "resource": "SPRITES/cprsmall.json",
+            "selection": "Selected faceless Water and Ice Elemental battle, adventure, portrait and cosmetic projectile exports.",
+            "sha256": "f719f1845c08b03db1546644ba1e39180d59a173192d3617b380c7341a1774f1",
+            "size": 239,
+            "source": "Mods/new-horizons/Images/ConfluxElementals/SPRITES/cprsmall.json"
+          },
+          "current": {
+            "approval": "Owner-selected existing red presentation for portable integration. Rendered verification tracked separately.",
+            "family": "conflux-water-ice-runtime",
+            "origin": "Retained selected Water and Ice Elemental mappings with the selected red Plasma presentation appended. Palette aliases use the installed original frames. The large portrait references the selected edited derivative.",
+            "resource": "SPRITES/cprsmall.json",
+            "selection": "Selected red Plasma Elemental presentation across battle, map and portraits.",
+            "sha256": "0ea8d84b9473da6569ba28e4ed2f4ccf40792074c60b52fb2f4aa4a22321cdf6",
+            "size": 3113,
+            "source": "Mods/new-horizons/Images/ConfluxElementals/SPRITES/cprsmall.json"
+          },
+          "previousJson": "{\r\n  \"images\": [\r\n    {\r\n      \"group\": 0,\r\n      \"frame\": 117,\r\n      \"file\": \"elementals/shared/cprsmall-117.png\"\r\n    },\r\n    {\r\n      \"group\": 0,\r\n      \"frame\": 125,\r\n      \"file\": \"elementals/shared/cprsmall-125.png\"\r\n    }\r\n  ]\r\n}\r\n"
+        },
+        {
+          "previous": {
+            "approval": "Owner-approved handoff artwork selected for corrective integration; actual runtime rendering is verified separately.",
+            "family": "conflux-water-ice-runtime",
+            "origin": "Owner-supplied selected generated Water and Ice Elemental artwork and original-resource graphical bindings; existing attribution and licensing remain applicable.",
+            "resource": "SPRITES/twcrport.json",
+            "selection": "Selected faceless Water and Ice Elemental battle, adventure, portrait and cosmetic projectile exports.",
+            "sha256": "7f4b6a835d46fc798bfd8125adb1231b58b0838baf5fff88abb8dc72c3c161b6",
+            "size": 239,
+            "source": "Mods/new-horizons/Images/ConfluxElementals/SPRITES/twcrport.json"
+          },
+          "current": {
+            "approval": "Owner-selected existing red presentation for portable integration. Rendered verification tracked separately.",
+            "family": "conflux-water-ice-runtime",
+            "origin": "Retained selected Water and Ice Elemental mappings with the selected red Plasma presentation appended. Palette aliases use the installed original frames. The large portrait references the selected edited derivative.",
+            "resource": "SPRITES/twcrport.json",
+            "selection": "Selected red Plasma Elemental presentation across battle, map and portraits.",
+            "sha256": "ce4304c9a573542c2cccbbdefd996bcfabccfc48a5e53380e62cfa6869cebd45",
+            "size": 327,
+            "source": "Mods/new-horizons/Images/ConfluxElementals/SPRITES/twcrport.json"
+          },
+          "previousJson": "{\r\n  \"images\": [\r\n    {\r\n      \"group\": 0,\r\n      \"frame\": 117,\r\n      \"file\": \"elementals/shared/twcrport-117.png\"\r\n    },\r\n    {\r\n      \"group\": 0,\r\n      \"frame\": 125,\r\n      \"file\": \"elementals/shared/twcrport-125.png\"\r\n    }\r\n  ]\r\n}\r\n"
+        }
+      ],
+      "perks": [],
+      "statuses": [],
+      "plasmaPaletteImport": {
+        "resources": [
+          "SPRITES/avwattak.json",
+          "SPRITES/avwnrg.json",
+          "SPRITES/cnrg.json",
+          "SPRITES/cprsmall.json",
+          "SPRITES/elementals/shared/twcrport-131.png",
+          "SPRITES/twcrport.json"
+        ]
+      },
+      "approval": "Owner-selected existing red Plasma Elemental presentation. No new artwork."
     }
   ]
 }
