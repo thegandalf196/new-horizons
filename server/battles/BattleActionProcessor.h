@@ -87,6 +87,7 @@ class BattleActionProcessor : boost::noncopyable
 		EGateState gateState;
 		bool hasWideMoat;
 		bool voluntary;
+		bool provokesOpportunityAttacks = true;
 	};
 
 	/// Per-action snapshot shared by an attack's multistrikes. It is local to
@@ -221,7 +222,8 @@ class BattleActionProcessor : boost::noncopyable
 	bool walkVolley(const CBattleInfoCallback & battle, const CStack *& stack, const CStack *& target, const VolleyPlan & plan,
 		RelentlessAssaultActionContext * relentlessAssault, RainOfArrowsAction & rainOfArrows,
 		const std::function<bool()> & reacquire, const std::function<void()> & beyondOpening);
-	MovementResult moveStack(const CBattleInfoCallback & battle, int stack, BattleHex dest, bool voluntary = false);
+	MovementResult moveStack(const CBattleInfoCallback & battle, int stack, BattleHex dest,
+		bool voluntary = false, bool provokesOpportunityAttacks = true);
 	/// Ordinary approach, or a validated Secret Tunnel sortie (lib/battle/NewHorizonsSecretTunnel.h).
 	MovementResult moveToAttackSource(const CBattleInfoCallback & battle, const CStack & stack, BattleHex dest, const CStack * target);
 	bool tunnelStack(const CBattleInfoCallback & battle, const CStack & stack, BattleHex dest, int distance);
@@ -231,9 +233,10 @@ class BattleActionProcessor : boost::noncopyable
 	void resolveOverwatch(const CBattleInfoCallback & battle, const CStack * mover,
 		const BattleHex & from, const BattleHex & to, bool crossesOccupiedHex = false);
 	bool commitWalkSegmentWithOpportunityAttacks(const CBattleInfoCallback & battle, const CStack * currentUnit,
-		BattleHex dest, const BattleHexArray & tiles, bool voluntary, BattleHex & lastCommittedPosition,
-		std::set<uint32_t> & alreadyStruck, newHorizonsLivingInferno::Trail & livingInferno,
-		bool & nightProwlerGrantedThisMove, MovementResult & result);
+		BattleHex dest, const BattleHexArray & tiles, bool voluntary, bool provokesOpportunityAttacks,
+		BattleHex & lastCommittedPosition, std::set<uint32_t> & alreadyStruck,
+		newHorizonsLivingInferno::Trail & livingInferno, bool & nightProwlerGrantedThisMove,
+		MovementResult & result);
 	void breakSanctuary(const CBattleInfoCallback & battle, const battle::Unit * stack);
 	battlePrimaryStrikeAftermath::Prepared preparePrimaryStrikeAftermath(const CBattleInfoCallback & battle,
 		const CStack * attacker, const CStack * defender, const AttackDescriptor & attack, const BattleAttack & packet) const;
@@ -330,7 +333,7 @@ class BattleActionProcessor : boost::noncopyable
 	bool applyDefendStance(const CBattleInfoCallback & battle, const CStack * stack, bool voluntary, bool holding = true);
 	bool validatePostMoveAction(const CBattleInfoCallback & battle, const BattleAction & ba, const CStack * stack);
 	void finishUnifiedWalkActivation(const CBattleInfoCallback & battle, uint32_t stackNumber,
-		const BattleHex & startingPosition, bool allowContinuation);
+		const BattleHex & startingPosition, bool requestedStationary, bool allowContinuation);
 	void clearMovedThisActivation(const CBattleInfoCallback & battle, uint32_t stackNumber);
 	bool doAttackAction(const CBattleInfoCallback & battle, const BattleAction & ba, bool allowPursuitContinuation,
 		dreadCavalryAction::Context & dreadCavalry);

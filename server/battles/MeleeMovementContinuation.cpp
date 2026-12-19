@@ -86,7 +86,7 @@ BattleActionProcessor::MeleeReturnResult BattleActionProcessor::returnAfterMelee
 		{
 			const auto preparedMark = victim ? newHorizonsCoordinatedMarks::prepareReturn(battle, *stack, *victim)
 				: newHorizonsOrdinaryStrike::EffectPlan{};
-			const auto returnResult = moveStack(battle, ba.stackNumber, *returnDestination);
+			const auto returnResult = moveStack(battle, ba.stackNumber, *returnDestination, false, false);
 			if(!returnResult.invalidRequest)
 			{
 				result.movementCost = returnResult.movementCost;

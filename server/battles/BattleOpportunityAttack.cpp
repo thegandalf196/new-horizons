@@ -21,9 +21,10 @@ bool isStepStopped(const CStack * mover)
 		|| mover->armorerLastStandEndedActivation;
 }
 
-BattleHex nextStepToward(BattleHex from, BattleHex target)
+BattleHex nextStepToward(const CBattleInfoCallback & battle, const CStack * mover,
+	BattleHex from, BattleHex target, BattleDisplacementCause cause)
 {
-	if(!from.isAvailable() || !target.isAvailable() || from == target)
+	if(!mover || !from.isAvailable() || !target.isAvailable() || from == target)
 		return BattleHex::INVALID;
 	BattleHex best = BattleHex::INVALID;
 	int bestDist = BattleHex::getDistance(from, target);
@@ -31,6 +32,8 @@ BattleHex nextStepToward(BattleHex from, BattleHex target)
 	{
 		const BattleHex adj = from.cloneInDirection(dir, false);
 		if(!adj.isAvailable())
+			continue;
+		if(adj != target && !battle.battleCanForciblyDisplace(mover, adj, cause))
 			continue;
 		const int d = BattleHex::getDistance(adj, target);
 		if(d < bestDist)
@@ -57,7 +60,9 @@ bool BattleActionProcessor::resolveOpportunityAttacksOnLeave(const CBattleInfoCa
 		const CStack * liveProvoker = provoker ? battle.battleGetStackByID(provoker->unitId()) : nullptr;
 		if(isStepStopped(liveMover))
 			return false;
-		if(!liveProvoker || !newHorizonsOpportunityAttack::canThreaten(battle, *liveProvoker))
+		if(!liveProvoker || liveProvoker->armorerLastStandEndedActivation
+			|| !newHorizonsOpportunityAttack::canThreaten(battle, *liveProvoker)
+			|| !battle.battleCanAttackUnitAction(liveProvoker, liveMover))
 			continue;
 		alreadyStruck.insert(liveProvoker->unitId());
 		{
@@ -91,10 +96,10 @@ bool BattleActionProcessor::resolveForcedDisplacementSteps(const CBattleInfoCall
 	bool movedAny = false;
 	for(int guard = 0; guard < 17 && current != destination; ++guard)
 	{
-		const BattleHex next = nextStepToward(current, destination);
+		const CStack * liveMover = battle.battleGetStackByID(mover->unitId());
+		const BattleHex next = nextStepToward(battle, liveMover, current, destination, cause);
 		if(!next.isAvailable())
 			break;
-		const CStack * liveMover = battle.battleGetStackByID(mover->unitId());
 		if(!resolveOpportunityAttacksOnLeave(battle, liveMover, current, next, alreadyStruck, false))
 			return movedAny;
 		BattleStackMoved step;
@@ -112,7 +117,7 @@ bool BattleActionProcessor::resolveForcedDisplacementSteps(const CBattleInfoCall
 
 bool BattleActionProcessor::commitWalkSegmentWithOpportunityAttacks(const CBattleInfoCallback & battle,
 	const CStack * currentUnit, BattleHex dest, const BattleHexArray & tiles, bool voluntary,
-	BattleHex & lastCommittedPosition, std::set<uint32_t> & alreadyStruck,
+	bool provokesOpportunityAttacks, BattleHex & lastCommittedPosition, std::set<uint32_t> & alreadyStruck,
 	newHorizonsLivingInferno::Trail & livingInferno, bool & nightProwlerGrantedThisMove,
 	MovementResult & result)
 {
@@ -190,15 +195,18 @@ bool BattleActionProcessor::commitWalkSegmentWithOpportunityAttacks(const CBattl
 			batch.insert(stepHex);
 			continue;
 		}
-		const auto provokers = newHorizonsOpportunityAttack::provokersOnLeave(
-			battle, *currentUnit, cursor, stepHex, alreadyStruck, crossesOccupied);
-		if(!provokers.empty())
+		if(provokesOpportunityAttacks)
 		{
-			if(!flushBatch(batch))
-				return false;
-			batch = BattleHexArray();
-			if(!resolveOpportunityAttacksOnLeave(battle, currentUnit, cursor, stepHex, alreadyStruck, crossesOccupied))
-				return false;
+			const auto provokers = newHorizonsOpportunityAttack::provokersOnLeave(
+				battle, *currentUnit, cursor, stepHex, alreadyStruck, crossesOccupied);
+			if(!provokers.empty())
+			{
+				if(!flushBatch(batch))
+					return false;
+				batch = BattleHexArray();
+				if(!resolveOpportunityAttacksOnLeave(battle, currentUnit, cursor, stepHex, alreadyStruck, crossesOccupied))
+					return false;
+			}
 		}
 		batch.insert(stepHex);
 		cursor = stepHex;

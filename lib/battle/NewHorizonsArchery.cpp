@@ -73,12 +73,11 @@ bool isOrdinaryPhysicalShooter(const battle::Unit * shooter)
 		&& shooter->isShooter();
 }
 
-bool canUseSkirmisher(const CGHeroInstance * hero, const battle::Unit * shooter)
+bool canUseSkirmisher(const CGHeroInstance *, const battle::Unit *)
 {
-	return hasSkirmisher(hero) && shooter && shooter->alive() && shooter->isShooter()
-		&& shooter->canShoot() && !shooter->isTurret()
-		&& !shooter->hasBonusOfType(BonusType::SIEGE_WEAPON)
-		&& shooter->unitSlot() != SlotID::COMMANDER_SLOT_PLACEHOLDER;
+	// Beta 26: Skirmisher grants shooters immunity to Attacks of Opportunity;
+	// move-and-shoot is now part of unified activation at full damage.
+	return false;
 }
 
 bool canUseCounterfire(const CGHeroInstance * hero, const battle::Unit * shooter)

@@ -35,7 +35,6 @@ void CUnitState::reset()
 	frozenAppliedRound = -1;
 	battlecraftOverwatchReadyRound = -1;
 	battlecraftOverwatchUsedRound = -1;
-	opportunityAttacksUsed = 0;
 	cloned = false;
 	personalBloodrageIncrement = 0;
 	opportunityAttacksUsed = 0;

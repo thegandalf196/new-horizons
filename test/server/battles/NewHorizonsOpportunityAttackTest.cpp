@@ -4,6 +4,7 @@
 #include "../../../lib/battle/NewHorizonsArchery.h"
 #include "../../../lib/battle/NewHorizonsOpportunityAttack.h"
 #include "../../../lib/battle/NewHorizonsShroud.h"
+#include "../../../lib/battle/NewHorizonsStun.h"
 #include "../../../lib/battle/engagement/Engagement.h"
 #include "../../../lib/json/JsonNode.h"
 #include "../../../lib/serializer/CMemorySerializer.h"
@@ -115,7 +116,8 @@ TEST_F(NewHorizonsOpportunityAttackTest, CreatureExceptionsMultiStrikesAndDendro
 	EXPECT_GT(newHorizonsOpportunityAttack::maxPerRound(*royalGriffin), 1000);
 	EXPECT_GT(newHorizonsOpportunityAttack::maxPerRound(*hydra), 1000);
 
-	// Dendroid Guard roots mover on opportunity strike and stops it at the left hex!
+	// Dendroid Guard roots mover on opportunity strike, stops it at the left hex,
+	// and ends the walk in basic Defend (NOT Holding).
 	auto * swords = place(BattleSide::ATTACKER, "core:swordsman", BattleHex(5, 5), 30, 300);
 	auto * dendroid = place(BattleSide::DEFENDER, "core:dendroidGuard", BattleHex(6, 5), 10, 100);
 	ASSERT_TRUE(swords && dendroid);
@@ -126,6 +128,42 @@ TEST_F(NewHorizonsOpportunityAttackTest, CreatureExceptionsMultiStrikesAndDendro
 	EXPECT_TRUE(swords->hasBonusOfType(BonusType::BIND_EFFECT));
 	EXPECT_EQ(swords->getPosition(), startHex);
 	EXPECT_EQ(dendroid->opportunityAttacksUsed, 1);
+	EXPECT_TRUE(swords->defended());
+	EXPECT_FALSE(swords->holding());
+}
+
+TEST_F(NewHorizonsOpportunityAttackTest, HarpyAutomaticReturnDoesNotProvokeAndStunnedUnitCannotThreaten)
+{
+	startGame();
+	startBattle();
+	clearStacks();
+	beginCombat();
+
+	// Unupgraded Harpy strikes an enemy and returns automatically: must NOT provoke AoO.
+	auto * harpy = place(BattleSide::ATTACKER, "core:harpy", BattleHex(3, 5), 20, 300);
+	auto * target = place(BattleSide::DEFENDER, "core:swordsman", BattleHex(8, 5), 30, 100);
+	auto * bystander = place(BattleSide::DEFENDER, "core:pikeman", BattleHex(7, 4), 20, 100);
+	ASSERT_TRUE(harpy && target && bystander);
+	ASSERT_FALSE(newHorizonsOpportunityAttack::creatureExempt(*harpy));
+	activate(harpy);
+	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0),
+		BattleAction::makeMeleeAttack(harpy, target->getPosition(), BattleHex(7, 5), true)));
+	EXPECT_EQ(harpy->getPosition(), BattleHex(3, 5));
+	EXPECT_EQ(bystander->opportunityAttacksUsed, 0);
+	EXPECT_EQ(target->opportunityAttacksUsed, 0);
+
+	// Stunned enemy cannot threaten AoOs.
+	auto * mover = place(BattleSide::ATTACKER, "core:swordsman", BattleHex(6, 8), 20, 250);
+	auto * stunned = place(BattleSide::DEFENDER, "core:swordsman", BattleHex(7, 8), 20, 100);
+	ASSERT_TRUE(mover && stunned);
+	stunned->addNewBonus(std::make_shared<Bonus>(newHorizonsStun::marker()));
+	EXPECT_FALSE(newHorizonsOpportunityAttack::canThreaten(*battle(), *stunned));
+	const int64_t before = mover->getAvailableHealth();
+	activate(mover);
+	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0),
+		BattleAction::makeMove(mover, BattleHex(4, 8))));
+	EXPECT_EQ(mover->getAvailableHealth(), before);
+	EXPECT_EQ(stunned->opportunityAttacksUsed, 0);
 }
 
 TEST_F(NewHorizonsOpportunityAttackTest, SkirmisherVeiledMovementForecastRefusalAndLuckyBreakRename)

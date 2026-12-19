@@ -209,16 +209,22 @@ bool BattleActionProcessor::validatePostMoveAction(const CBattleInfoCallback & b
 }
 
 void BattleActionProcessor::finishUnifiedWalkActivation(const CBattleInfoCallback & battle, uint32_t stackNumber,
-	const BattleHex & startingPosition, bool allowContinuation)
+	const BattleHex & startingPosition, bool requestedStationary, bool allowContinuation)
 {
 	const auto * movedStack = battle.battleGetStackByID(stackNumber, false);
 	if(!movedStack || !movedStack->alive() || !movedStack->canMove() || battle.battleIsFinished()
 		|| armorerLastStandEndedActivation(movedStack))
 		return;
-	if(movedStack->getPosition() == startingPosition)
+	if(requestedStationary && movedStack->getPosition() == startingPosition)
 	{
 		// Zero-length move to own hex counts as Holding.
 		applyDefendStance(battle, movedStack, true, true);
+		return;
+	}
+	if(movedStack->getPosition() == startingPosition)
+	{
+		// Stopped at starting hex (e.g. Dendroid root AoO or obstacle): basic Defend, not Holding.
+		applyDefendStance(battle, movedStack, true, false);
 		return;
 	}
 	if(allowContinuation && hasPostMoveClosingAction(battle, movedStack))
@@ -304,6 +310,9 @@ bool BattleActionProcessor::doWalkAction(const CBattleInfoCallback & battle, con
 	}
 	processBattleEventTriggers(battle, CombatEventType::AFTER_MOVE, stack, nullptr);
 	if(!battle.battleTacticDist() && !finalRelocation && !pursuitContinuation)
-		finishUnifiedWalkActivation(battle, ba.stackNumber, startingPosition, voluntaryMovementAction);
+	{
+		const bool requestedStationary = !movementResult.obstacleHit && target.at(0).hexValue == startingPosition;
+		finishUnifiedWalkActivation(battle, ba.stackNumber, startingPosition, requestedStationary, voluntaryMovementAction);
+	}
 	return true;
 }

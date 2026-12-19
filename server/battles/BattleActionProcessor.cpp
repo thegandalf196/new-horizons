@@ -2373,7 +2373,8 @@ void BattleActionProcessor::resolveOverwatch(const CBattleInfoCallback & battle,
 	}
 }
 
-BattleActionProcessor::MovementResult BattleActionProcessor::moveStack(const CBattleInfoCallback & battle, int stack, BattleHex dest, bool voluntary)
+BattleActionProcessor::MovementResult BattleActionProcessor::moveStack(const CBattleInfoCallback & battle, int stack,
+	BattleHex dest, bool voluntary, bool provokesOpportunityAttacks)
 {
 	const CStack *currentUnit = battle.battleGetStackByID(stack);
 	if(!currentUnit || !dest.isValid())
@@ -2474,7 +2475,7 @@ BattleActionProcessor::MovementResult BattleActionProcessor::moveStack(const CBa
 	if (currentUnit->hasBonusOfType(BonusType::FLYING))
 	{
 		movementSuccess = commitFlyingMovement(battle, *currentUnit,
-			{start, dest, unitPath, pathDistance, unitMovementRange, canUseGate, dbState, hasWideMoat, voluntary},
+			{start, dest, unitPath, pathDistance, unitMovementRange, canUseGate, dbState, hasWideMoat, voluntary, provokesOpportunityAttacks},
 			livingInferno, result);
 	}
 	else //for non-flying creatures: consume the described movement plan
@@ -2494,7 +2495,8 @@ BattleActionProcessor::MovementResult BattleActionProcessor::moveStack(const CBa
 			if(!segment.tiles.empty())
 			{
 				if(!commitWalkSegmentWithOpportunityAttacks(battle, currentUnit, dest, segment.tiles, voluntary,
-					lastCommittedPosition, opportunityStruck, livingInferno, nightProwlerGrantedThisMove, result))
+					provokesOpportunityAttacks, lastCommittedPosition, opportunityStruck, livingInferno,
+					nightProwlerGrantedThisMove, result))
 				{
 					movementSuccess = false;
 					break;

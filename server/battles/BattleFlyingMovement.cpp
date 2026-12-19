@@ -31,7 +31,8 @@ bool BattleActionProcessor::commitFlyingMovement(const CBattleInfoCallback & bat
 			break;
 	}
 	std::set<uint32_t> opportunityStruck;
-	if(!resolveOpportunityAttacksOnLeave(battle, &unit, input.start, input.destination, opportunityStruck, crossesOccupied))
+	if(input.provokesOpportunityAttacks
+		&& !resolveOpportunityAttacksOnLeave(battle, &unit, input.start, input.destination, opportunityStruck, crossesOccupied))
 		return false;
 	if(input.canUseGate && input.gateState != EGateState::OPENED
 		&& gateDrawbridgeFootprintContains(unit, input.destination, input.hasWideMoat))

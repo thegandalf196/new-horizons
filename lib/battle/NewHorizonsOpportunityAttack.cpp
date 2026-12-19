@@ -5,6 +5,7 @@
 #include "CUnitState.h"
 #include "NewHorizonsArchery.h"
 #include "NewHorizonsShroud.h"
+#include "NewHorizonsStun.h"
 #include "../CCreatureHandler.h"
 #include <algorithm>
 #include <limits>
@@ -63,7 +64,7 @@ bool canThreaten(const CBattleInfoCallback & battle, const battle::Unit & threat
 		return false;
 	if(threatener.isTurret() || threatener.hasBonusOfType(BonusType::SIEGE_WEAPON))
 		return false;
-	if(!threatener.canMove())
+	if(!threatener.canMove() || newHorizonsStun::isStunned(threatener))
 		return false;
 	const auto * state = dynamic_cast<const battle::CUnitState *>(&threatener);
 	if(state && state->opportunityAttacksUsed >= maxPerRound(threatener))
