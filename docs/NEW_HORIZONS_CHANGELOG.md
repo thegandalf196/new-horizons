@@ -7,9 +7,9 @@ and revisions as the game develops.
 For individual perk effects, spell formulas, creature statistics and Order rules,
 read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 
-## 0.94.0-beta.26 — Unreleased
+## 0.94.0-beta.26 — Released 2026-12-19
 
-**Beta 23, Beta 24 and Beta 25 saves load.** Beta 26 writes save format 1211 and still loads format 1209 saves.
+**Beta 23, Beta 24, and Beta 25 saves load.** Beta 26 writes save format 1211 while keeping minimum accepted save format 1209. Saves from Beta 22 and earlier still cannot be loaded.
 
 - **Unified activation and Holding.** Wait is available only before moving. Otherwise a unit may move up to its full Speed and then take one closing action (attack, shoot, activated ability, or Defend). A move with no other closing action ends automatically in basic Defend (+20% Defense, min +1). Defending without moving is **Holding**, which activates hold-your-ground Skills, perks and specialties (Battlecraft Defend, Pavise, Bastion, Unyielding, Hold Fast, Pre-emptive Strike, Bulwark of the Mire and its perks, Holdout, Stone Sentinel) and displays the new Holding button icon and turn-queue badge. Good Morale still rolls after a move that ends in basic Defend, not after Holding or Wait.
 - **Universal Range and half-Range distance.** Every shooter now has a hard numeric Range (5–14 hexes; Priestess/Archpriestess 3, Wisp/Greater Wisp 6, Ajit's Beholders 2; arrow towers still cover the whole battlefield). Shots deal full damage within `ceil(Range / 2)` and half damage from there out to Range (Magic Shot follows the same rule). Intact castle walls halve shots from outside and never stack with distance below half damage. Effects that remove distance penalties grant full damage out to full Range. Marksmen and Grand Elves fire their second shot only if they did not move that activation. `LONG_REACH` is retired: Wisps and Greater Wisps are Range 6 shooters, and Ajit's Mutated Brood Beholders keep their shot at Range 2 while gaining Flying.
