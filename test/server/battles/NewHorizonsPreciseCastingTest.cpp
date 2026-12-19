@@ -653,6 +653,8 @@ TEST_F(NewHorizonsPreciseCastingTest, DetachedMultiTargetDamageThawsCurrentUnits
 	ASSERT_TRUE(newHorizonsFrozen::isFrozen(*enemy));
 
 	ASSERT_TRUE(castAtHex(centerHex));
+	EXPECT_LT(ally->getAvailableHealth(), allyHP);
+	EXPECT_LT(enemy->getAvailableHealth(), enemyHP);
 	for(const auto * original : {ally, enemy})
 	{
 		EXPECT_FALSE(newHorizonsFrozen::isFrozen(*original));

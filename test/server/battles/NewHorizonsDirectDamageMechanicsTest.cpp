@@ -2680,3 +2680,49 @@ TEST_F(HeroLuckSpellTest, PaidSoulChainKeepsAuthoredRatioAndCapturesIndependentD
 	EXPECT_EQ(attackerSideHero->getNormalSpellPoints(), 14);
 }
 
+TEST_F(HeroLuckSpellTest, PaidCriticalHexEffectCodecReplaysAfterAttackWithoutBranchMutation)
+{
+	selectedSpellKey = "new-horizons:hexOfPain";
+	prepareLuckySpell();
+	CStack * victim = nullptr;
+	for(const auto & hex : target->getSurroundingHexes())
+		if(hex.isValid() && !battle()->battleGetUnitByPos(hex, false))
+		{
+			victim = addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), hex, 1000);
+			break;
+		}
+	ASSERT_NE(victim, nullptr);
+	blockRetaliation(target);
+	forceMaximumDamage(target);
+	spells::BattleCast preview(battle(), attackerSideHero, spells::Mode::HERO, spell);
+	const auto unboostedFlat = spell->battleMechanics(&preview)->getHexOfPainFlatDamage();
+	ASSERT_GT(unboostedFlat, 0);
+	const auto paidCost = attackerSideHero->getSpellCost(spell);
+	ASSERT_GT(paidCost, 1);
+	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), spellAction()));
+	EXPECT_EQ(attackerSideHero->getNormalSpellPoints(), 20 - paidCost + paidCost / 2);
+	const auto casts = server.castsOf(spell->getId());
+	ASSERT_EQ(casts.size(), 1u);
+	ASSERT_TRUE(casts.front().announcement.heroLuck);
+	ASSERT_TRUE(casts.front().announcement.heroLuck->has(newHorizonsHeroLuck::Proc::DruidicLuck));
+	const auto selector = Selector::source(BonusSource::SPELL_EFFECT, BonusSourceID(spell->getId()))
+		.And(Selector::type()(BonusType::COMBAT_EVENT_TRIGGER));
+	const auto markers = target->getBonuses(selector);
+	ASSERT_EQ(markers->size(), 1u);
+	const auto marker = markers->front();
+	ASSERT_NE(marker->parameters, nullptr);
+	EXPECT_EQ(marker->val, 2 * unboostedFlat);
+	EXPECT_EQ(marker->parameters->toJsonNode()["damageSharePercent"].Integer(), 20);
+	SetStackEffect packet;
+	packet.battleID = BattleID(0);
+	packet.toAdd.emplace_back(target->unitId(), std::vector<Bonus>{*marker});
+	CMemorySerializer wire;
+	wire.oser & packet;
+	SetStackEffect decoded;
+	wire.iser & decoded;
+	ASSERT_EQ(decoded.toAdd.size(), 1u);
+	ASSERT_EQ(decoded.toAdd.front().second.size(), 1u);
+	EXPECT_EQ(decoded.toAdd.front().second.front().toJsonNode(), marker->toJsonNode());
+}
+
+

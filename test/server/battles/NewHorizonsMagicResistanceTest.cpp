@@ -18,6 +18,7 @@
 #include "../../../lib/battle/BattleHexArray.h"
 #include "../../../lib/battle/ConsecratedArms.h"
 #include "../../../lib/battle/CPlayerBattleCallback.h"
+#include "../../../lib/battle/resistance/ResistanceCollect.h"
 #include "../../../lib/bonuses/Bonus.h"
 #include "../../../lib/entities/artifact/CArtifact.h"
 #include "../../../lib/entities/artifact/CArtifactInstance.h"
@@ -289,6 +290,58 @@ TEST_F(NewHorizonsMagicResistanceTest, APrayingTargetKeepsItsPrayerChanceWithout
 	spells::BattleCast cast(battle(), attackerSideHero, spells::Mode::HERO, slow);
 	const auto mechanics = slow->battleMechanics(&cast);
 	EXPECT_EQ(newHorizonsMetamagic::normalResistanceBasisPoints(*mechanics, hostileStack), base + prayer);
+}
+
+TEST_F(MagicRejectionRollsRetiredTest, TheChanceIsNoneAndAHostileCastLandsWithoutADraw)
+{
+	prepareBattle(BattleSide::DEFENDER, SpellID::MAGIC_ARROW);
+	ASSERT_NE(protectedStack, nullptr);
+	ASSERT_NE(auraStack, nullptr);
+	// The sources are still there as Magic Resistance (35 + 30 + the aura's 15,
+	// capped at 50); the chance they made is not.
+	ASSERT_EQ(resistance::shownMagicResistance(*battle(), *protectedStack), std::optional<int32_t>(5000));
+	ASSERT_EQ(auraStack->valOfBonuses(BonusType::SPELL_RESISTANCE_AURA), 15);
+	EXPECT_EQ(protectedStack->magicResistance(), 0);
+	EXPECT_EQ(battle()->battleGetMagicResistance(protectedStack), 0);
+	EXPECT_EQ(battle()->battleGetMagicResistanceBasisPoints(protectedStack), 0);
+
+	// A raw 100 no longer refuses the target either.
+	protectedStack->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT, BonusType::MAGIC_RESISTANCE,
+		BonusSource::OTHER, 100, BonusSourceID()));
+	ASSERT_EQ(protectedStack->valOfBonuses(BonusType::MAGIC_RESISTANCE), 100);
+	EXPECT_EQ(protectedStack->magicResistance(), 0);
+
+	// The seed whose first draws made the older rules reject the arrow.
+	ASSERT_TRUE(activateHeroActionSide(BattleSide::ATTACKER));
+	const auto resistSeed = seedForResistanceDraw(protectedStack, 0);
+	ASSERT_TRUE(resistSeed.has_value());
+	gameHandler->randomizer->setSeed(*resistSeed);
+	const auto untouched = randomizerBytes();
+	const auto healthBefore = protectedStack->getAvailableHealth();
+	ASSERT_TRUE(castHeroSpell(SpellID::MAGIC_ARROW, protectedStack));
+	EXPECT_LT(protectedStack->getAvailableHealth(), healthBefore);
+	EXPECT_EQ(randomizerBytes(), untouched) << "the cast drew nothing";
+}
+
+TEST_F(MagicRejectionRollsRetiredTest, APrayingTargetHasNoChanceEither)
+{
+	prepareBattle(BattleSide::ATTACKER, SpellID::SLOW);
+	ASSERT_NE(hostileStack, nullptr);
+	ASSERT_NE(battle()->battleGetOwner(hostileStack), attackerSideHero->getOwner());
+	// The prayer still names its value; nothing reads it as a chance.
+	ASSERT_GT(prayForSteadfastSoul(*hostileStack), 0);
+	const auto * slow = SpellID(SpellID::SLOW).toSpell();
+	spells::BattleCast cast(battle(), attackerSideHero, spells::Mode::HERO, slow);
+	const auto mechanics = slow->battleMechanics(&cast);
+	EXPECT_EQ(newHorizonsMetamagic::normalResistanceBasisPoints(*mechanics, hostileStack), 0);
+	EXPECT_EQ(newHorizonsMetamagic::effectiveResistanceFailureProbability(*mechanics, hostileStack), 0.0);
+
+	// The hostile non-damaging spell lands on the praying stack without a draw.
+	ASSERT_TRUE(activateHeroActionSide(BattleSide::ATTACKER));
+	const auto untouched = randomizerBytes();
+	ASSERT_TRUE(castHeroSpell(SpellID::SLOW, hostileStack));
+	EXPECT_TRUE(hostileStack->hasBonus(Selector::source(BonusSource::SPELL_EFFECT, BonusSourceID(SpellID(SpellID::SLOW)))));
+	EXPECT_EQ(randomizerBytes(), untouched) << "the cast drew nothing";
 }
 
 
