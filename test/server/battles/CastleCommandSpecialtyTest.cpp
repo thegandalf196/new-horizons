@@ -30,7 +30,7 @@ protected:
 		active = place(ATTACKER, "core:pikeman", BattleHex(2, 5), 5, 1000);
 		archers = place(ATTACKER, "core:archer", BattleHex(1, 3), 20, 800);
 		crossbows = place(ATTACKER, "core:marksman", BattleHex(1, 7), 20, 700);
-		target = place(DEFENDER, counterfire ? "core:marksman" : "core:pikeman", BattleHex(14, 5), 200, 600);
+		target = place(DEFENDER, counterfire ? "core:marksman" : "core:pikeman", BattleHex(7, 5), 200, 600);
 		ASSERT_TRUE(active && archers && crossbows && target);
 		ASSERT_NO_FATAL_FAILURE(beginCombat());
 		ASSERT_NO_FATAL_FAILURE(activate(active));

@@ -219,8 +219,8 @@ TEST_F(NewHorizonsPiercingBoltsTest, LegalAdvancedPerkImprovesBallistaForecastAn
 	ASSERT_TRUE(attackerSideHero->hasActivePerk(warMachinesSkillId, piercingBoltsPerkId));
 	ASSERT_FALSE(defenderSideHero->hasActivePerk(warMachinesSkillId, piercingBoltsPerkId));
 
-	auto * target = addHighDefenseTarget(BattleSide::DEFENDER, BattleHex(rightHex), ballista);
-	auto * noPerkTarget = addHighDefenseTarget(BattleSide::ATTACKER, BattleHex(leftHex), noPerkBallista);
+	auto * target = addHighDefenseTarget(BattleSide::DEFENDER, BattleHex(7, 3), ballista);
+	auto * noPerkTarget = addHighDefenseTarget(BattleSide::ATTACKER, BattleHex(9, 3), noPerkBallista);
 	ASSERT_NE(target, nullptr);
 	ASSERT_NE(noPerkTarget, nullptr);
 	ASSERT_EQ(ballista->getAttack(true), noPerkBallista->getAttack(true));
@@ -287,8 +287,8 @@ TEST_F(NewHorizonsPiercingBoltsTest, BallistaPerkDoesNotAffectNonPhysicalOrMelee
 	const auto * noPerkBallista = ballistaFor(BattleSide::DEFENDER);
 	ASSERT_NE(ballista, nullptr);
 	ASSERT_NE(noPerkBallista, nullptr);
-	auto * target = addHighDefenseTarget(BattleSide::DEFENDER, BattleHex(rightHex), ballista);
-	auto * noPerkTarget = addHighDefenseTarget(BattleSide::ATTACKER, BattleHex(leftHex), noPerkBallista);
+	auto * target = addHighDefenseTarget(BattleSide::DEFENDER, BattleHex(7, 3), ballista);
+	auto * noPerkTarget = addHighDefenseTarget(BattleSide::ATTACKER, BattleHex(9, 3), noPerkBallista);
 	ASSERT_NE(target, nullptr);
 	ASSERT_NE(noPerkTarget, nullptr);
 	ASSERT_EQ(target->getDefense(true), noPerkTarget->getDefense(true));

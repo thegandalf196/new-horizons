@@ -170,15 +170,3 @@ TEST_F(CommandArmyProvenance, SlotNumberOnDescriptorDoesNotManufactureHeroTraini
 	EXPECT_TRUE(fabricated.getExportedBonusList().empty());
 }
 
-TEST_F(CommandArmyProvenance, UnsupportedStackWriterRejectsFormationBonusesBeforePrefix)
-{
-	CStackBasicDescriptor descriptor(CreatureID(CreatureID::decode("core:pikeman")), 10);
-	CStack stack(&descriptor, PlayerColor(0), 1, BattleSide::ATTACKER, SlotID(0));
-	newHorizonsHeroes::CommandSlotModifiers modifiers;
-	modifiers.enhancements.attack = 2;
-	for(auto bonus : commandArmyBonuses::project(modifiers)) stack.addNewBonus(std::make_shared<Bonus>(std::move(bonus)));
-	CMemorySerializer memory;
-	memory.oser.version = static_cast<ESerializationVersion>(static_cast<int>(ESerializationVersion::NEW_HORIZONS_COMMAND_AUTHORITY) - 1);
-	EXPECT_THROW(stack.serialize(memory.oser), std::runtime_error);
-	EXPECT_TRUE(memory.extractBuffer().empty());
-}

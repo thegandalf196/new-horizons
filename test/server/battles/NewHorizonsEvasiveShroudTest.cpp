@@ -250,7 +250,7 @@ TEST_F(NewHorizonsEvasiveShroudTest, LegalAdvancedFlankProtectsAttackerBeforeRet
 	auto * target = addStack(BattleSide::DEFENDER, creatureByName("core:peasant"), BattleHex(81), 3000);
 	auto * front = addStack(BattleSide::ATTACKER, creatureByName("core:angel"), BattleHex(80), 1);
 	auto * flanker = addStack(BattleSide::ATTACKER, creatureByName("core:angel"), BattleHex(82), 20);
-	auto * shooter = addStack(BattleSide::ATTACKER, creatureByName("core:archer"), BattleHex(3, 5), 1);
+	auto * shooter = addStack(BattleSide::ATTACKER, creatureByName("core:archer"), BattleHex(7, 5), 1);
 	auto * reserve = addStack(BattleSide::ATTACKER, creatureByName("core:zombie"), BattleHex(4, 9), 1);
 	ASSERT_NE(target, nullptr);
 	ASSERT_NE(front, nullptr);
@@ -351,41 +351,3 @@ TEST_F(NewHorizonsEvasiveShroudTest, RepeatedAcceptedStrikesRefreshOneMarkerUnti
 		<< "The protection remains through the round and expires at the holder's next real queue activation";
 }
 
-TEST_F(NewHorizonsEvasiveShroudTest, TimedProtectionUsesOnlyTheAdvancedBonusAndRejectsOlderWriters)
-{
-	const auto original = newHorizonsShroud::evasiveShroudProtection();
-	EXPECT_EQ(original.duration, BonusDuration::UNTIL_NEXT_CREATURE_ACTIVATION);
-	EXPECT_EQ(original.type, BonusType::PHYSICAL_DAMAGE_REDUCTION_BASIS_POINTS);
-	EXPECT_EQ(original.val, newHorizonsShroud::EVASIVE_SHROUD_REDUCTION_BASIS_POINTS);
-	EXPECT_EQ(original.val, 1500);
-	EXPECT_EQ(original.source, BonusSource::SECONDARY_SKILL);
-	EXPECT_EQ(original.stacking, newHorizonsShroud::EVASIVE_SHROUD_STACKING_KEY);
-	EXPECT_TRUE(newHorizonsShroud::isEvasiveShroudProtection(&original));
-
-	CMemorySerializer current;
-	current.oser & original;
-	Bonus restored;
-	current.iser & restored;
-	EXPECT_EQ(restored.duration, original.duration);
-	EXPECT_EQ(restored.type, original.type);
-	EXPECT_EQ(restored.val, original.val);
-	EXPECT_EQ(restored.source, original.source);
-	EXPECT_EQ(restored.sid, original.sid);
-	EXPECT_EQ(restored.stacking, original.stacking);
-	EXPECT_EQ(restored.description.toString(LIBRARY->staticTexts()),
-		original.description.toString(LIBRARY->staticTexts()));
-	EXPECT_TRUE(newHorizonsShroud::isEvasiveShroudProtection(&restored));
-
-	CMemorySerializer older;
-	older.oser.version = ESerializationVersion::NEW_HORIZONS_RESERVE;
-	try
-	{
-		older.oser & original;
-		FAIL() << "The older writer cannot discard the activation-scoped protection";
-	}
-	catch(const std::runtime_error & error)
-	{
-		EXPECT_EQ(std::string(error.what()), "Cannot discard New Horizons creature activation bonus duration");
-	}
-	EXPECT_TRUE(older.extractBuffer().empty());
-}

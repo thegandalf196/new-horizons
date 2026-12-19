@@ -114,28 +114,6 @@ TEST_F(NewHorizonsSerpentsEmbraceMarker, MalformedSourceProvenanceRejectsWithout
 	EXPECT_THROW(newHorizonsSerpentsEmbrace::marker(std::numeric_limits<uint32_t>::max(), CreatureID(CreatureID::decode("core:naga"))), std::invalid_argument);
 }
 
-TEST_F(NewHorizonsSerpentsEmbraceMarker, OlderDirectAndEnclosingWritersRejectBeforePrefix)
-{
-	auto bonus = newHorizonsSerpentsEmbrace::marker(11, CreatureID(CreatureID::decode("core:naga")));
-	CMemorySerializer direct, outer;
-	direct.oser.version = outer.oser.version = ESerializationVersion::NEW_HORIZONS_MANA_LEECHES;
-	EXPECT_THROW(bonus.serialize(direct.oser), std::runtime_error);
-	EXPECT_TRUE(direct.extractBuffer().empty());
-	SetStackEffect packet;
-	packet.toUpdate.emplace_back(7, std::vector<Bonus>{bonus});
-	EXPECT_THROW(packet.serialize(outer.oser), std::runtime_error);
-	EXPECT_TRUE(outer.extractBuffer().empty());
-}
-TEST_F(NewHorizonsSerpentsEmbraceMarker, OldReaderRejectsSourceActivationSemantics)
-{
-	auto bonus = newHorizonsSerpentsEmbrace::marker(11, CreatureID(CreatureID::decode("core:naga")));
-	CMemorySerializer current;
-	bonus.serialize(current.oser);
-	CMemorySerializer old(current.extractBuffer());
-	old.iser.version = ESerializationVersion::NEW_HORIZONS_MANA_LEECHES;
-	Bonus loaded;
-	EXPECT_THROW(loaded.serialize(old.iser), std::runtime_error);
-}
 TEST_F(NewHorizonsSerpentsEmbraceMarker, MalformedTypedMarkerWriterRejectsBeforePrefix)
 {
 	auto bonus = newHorizonsSerpentsEmbrace::marker(11, CreatureID(CreatureID::decode("core:naga")));

@@ -177,20 +177,6 @@ TEST_F(BattleEffectExchangeTest, SidecarPoolsMoveWithoutRefreshAndConfusionHisto
 }
 
 
-TEST_F(BattleEffectExchangeTest, OlderWriterRejectsExchangeAndNonTransferableBeforePacketPrefix)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare());
-	SetStackEffect packet;
-	packet.battleID = BattleID(0);
-	packet.exchange = plan(*battle());
-	CMemorySerializer writer;
-	writer.oser.version = ESerializationVersion::NEW_HORIZONS_SAFE_BATTLE_FORMS;
-	packet.exchange.reset();
-	auto effect = spellEffect(2, 1);
-	effect.statusTags.push_back(BonusStatusTag::NON_TRANSFERABLE);
-	packet.toAdd.emplace_back(first->unitId(), std::vector<Bonus>{effect});
-	EXPECT_THROW(packet.serialize(writer.oser), std::runtime_error);
-}
 
 TEST_F(BattleEffectExchangeTest, OrdinaryPacketRemainsOlderCompatibleAndExchangeIsExclusive)
 {

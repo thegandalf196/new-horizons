@@ -133,7 +133,7 @@ void CUnitState::afterAttack(bool ranged, bool counter, bool physical)
 	if(counter)
 		counterAttacks.use();
 
-	if(ranged && !newHorizonsFocusMagic::converted(*this))
+	if(ranged && !(newHorizonsFocusMagic::converted(*this) && newHorizonsFocusMagic::charges(*this) > 0))
 		shots.use();
 
 	finishOrdinaryAttackFlags(waitedThisTurn, physical,

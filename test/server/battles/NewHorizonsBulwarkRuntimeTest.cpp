@@ -1114,7 +1114,7 @@ TEST_F(NewHorizonsBulwarkPerkRuntimeTest, ThickHideReflectsHalfActualDamageFromP
 	if(!selectBulwarkPerkIfActive(defenderSideHero, newHorizonsBulwark::THICK_HIDE_ID))
 		GTEST_SKIP() << "Thick Hide is not active in the New Horizons perk rules";
 	startBattle();
-	auto * shooter = addStack(BattleSide::ATTACKER, creatureByName("core:archer"), BattleHex(3, 5), 100);
+	auto * shooter = addStack(BattleSide::ATTACKER, creatureByName("core:archer"), BattleHex(5, 5), 100);
 	auto * defender = addStack(BattleSide::DEFENDER, creatureByName("core:angel"), BattleHex(12, 5), 100);
 	forceMaximumDamage(shooter);
 	defender->defending = true;

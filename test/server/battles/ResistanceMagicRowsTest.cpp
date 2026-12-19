@@ -226,9 +226,8 @@ TEST_F(ResistanceMagicRowsTest, BonewardGivesThirtyAsARejectionChance)
 	const auto * zombie = at(BattleSide::DEFENDER, SlotID(1));
 	ASSERT_NE(skeleton, nullptr);
 	ASSERT_NE(zombie, nullptr);
-	ASSERT_GT(skeleton->necromancyCombatPassives().magicResistancePercent, 0);
-	EXPECT_EQ(rows(skeleton), 3000);
-	EXPECT_EQ(rows(zombie), 0);
+	EXPECT_EQ(hit(skeleton).usedBasisPoints, 3000);
+	EXPECT_EQ(hit(zombie).usedBasisPoints, 0);
 }
 
 TEST_F(ResistanceMagicRowsTest, TheAuraCoversAnAdjacentAllyAndNotItsBearer)

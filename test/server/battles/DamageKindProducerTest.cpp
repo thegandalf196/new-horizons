@@ -70,8 +70,8 @@ TEST_F(DamageKindProducerTest, AMeleeAttackAndItsRetaliationAreMelee)
 
 TEST_F(DamageKindProducerTest, AShotIsRanged)
 {
-	const auto * shooter = addStack(BattleSide::ATTACKER, creatureByName("core:archer"), BattleHex(farLeftHex), stackCount);
-	const auto * victim = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(farRightHex), stackCount);
+	const auto * shooter = addStack(BattleSide::ATTACKER, creatureByName("core:archer"), BattleHex(3, 5), stackCount);
+	const auto * victim = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(9, 5), stackCount);
 	battle()->activeStack = shooter->unitId();
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), battle()->sideToPlayer(shooter->unitSide()),
 		BattleAction::makeShotAttack(shooter, victim)));

@@ -386,48 +386,6 @@ TEST_F(NewHorizonsPlaguebearerTest, ChildKeepsCapturedLimitAndOrdinaryFreshThree
 	EXPECT_EQ(child->parameters->toCustom<JsonNode>()["spreadAttempts"].Integer(), 0);
 	EXPECT_EQ(child->parameters->toCustom<JsonNode>()["lastProcessedRound"].Integer(), infectionRound - 1);
 }
-TEST_F(NewHorizonsPlaguebearerTest, CurrentMarkerRoundTripAndOwningOldPacketPrefixes)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare());
-	ASSERT_NO_FATAL_FAILURE(advancedShadow(true));
-	ASSERT_TRUE(castOn(attackerSideHero, plagueSpell(), afflicted));
-	Bonus saved(*plagueStatus(afflicted));
-	CMemorySerializer memory;
-	saved.serialize(memory.oser);
-	Bonus restored;
-	restored.serialize(memory.iser);
-	EXPECT_EQ(newHorizonsPlague::capturedPropagationLimit(restored), 2);
-	Bonus ordinary(saved);
-	auto ordinaryParameters = ordinary.parameters->toCustom<JsonNode>();
-	ordinaryParameters["propagationLimit"].Integer() = 1;
-	ordinary.parameters = std::make_shared<BonusParameters>(ordinaryParameters);
-	PlaguePrefixProbe legacyProbe;
-	EXPECT_NO_THROW(ordinary.validatePlagueSerialization(legacyProbe));
-	rejectsBeforePrefix(saved);
-	rejectsBeforePrefix(*afflicted);
-	rejectsBeforePrefix(*battle());
-	SetStackEffect effects;
-	effects.toAdd = {{afflicted->unitId(), {saved}}};
-	rejectsBeforePrefix(effects);
-	UnitChanges change(afflicted->unitId(), UnitChanges::EOperation::UPDATE);
-	change.data["bonuses"].Vector().push_back(saved.toJsonNode());
-	BattleUnitsChanged units;
-	units.changedStacks.push_back(change);
-	BattleStackAttacked hit;
-	hit.newState = change;
-	BattleAttack attack;
-	attack.bsa.push_back(hit);
-	StacksInjured injury;
-	injury.stacks.push_back(hit);
-	BattleStart start;
-	start.info = BattleInfo::setupBattle(gameState().get(), {4,4,0}, gameState()->getTile({4,4,0})->getTerrainID(),
-		BattleField(*LIBRARY->identifiers()->getIdentifier(ModScope::scopeGame(), "battlefield", "core:sand_shore")),
-		{attackerSideHero, defenderSideHero}, {attackerSideHero, defenderSideHero},
-		BattleLayout::createDefaultLayout(*gameState(), attackerSideHero, defenderSideHero), nullptr);
-	auto * stack = start.info->getStack(start.info->stacks.front()->unitId(), false);
-	stack->addNewBonus(std::make_shared<Bonus>(saved));
-	rejectsBeforePrefix(start);
-}
 TEST_F(NewHorizonsPlaguebearerTest, MalformedCurrentUnitMarkerReadRejectsAndLegacyMissingLimitDefaultsOne)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare());

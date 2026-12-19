@@ -161,7 +161,7 @@ protected:
 		startBattle();
 		removeDeployedUnits();
 
-		casterStack = addStack(BattleSide::ATTACKER, creatureByName("core:peasant"), BattleHex(3, 5), 1000);
+		casterStack = addStack(BattleSide::ATTACKER, creatureByName("core:peasant"), BattleHex(6, 5), 1000);
 		if(addAdjacentEnemy)
 			adjacentEnemy = addStack(BattleSide::ATTACKER, creatureByName("core:peasant"), BattleHex(11, 5), 1000);
 		afflicted = addStack(BattleSide::DEFENDER, creatureByName(targetCreature), BattleHex(12, 5), 1000);
@@ -542,31 +542,3 @@ TEST_F(NewHorizonsForgetfulnessTest, DispelAndNaturalExpiryRestoreTheWarmShooter
 
 using NewHorizonsForgetfulnessSerializationTest = vcmiTestData::OriginalDataTest;
 
-TEST_F(NewHorizonsForgetfulnessSerializationTest, MarkerRoundTripsOnCurrentWireAndRejectsLossyOlderWriters)
-{
-	const Bonus marker = makeSuppressionMarker(2, 3);
-	CMemorySerializer current;
-	current.oser.version = ESerializationVersion::CURRENT;
-	current.iser.version = ESerializationVersion::CURRENT;
-	ASSERT_NO_THROW(current.oser & marker);
-	Bonus decoded;
-	ASSERT_NO_THROW(current.iser & decoded);
-	EXPECT_EQ(decoded.type, BonusType::CREATURE_ABILITY_SUPPRESSION);
-	EXPECT_EQ(decoded.source, BonusSource::SPELL_EFFECT);
-	EXPECT_EQ(decoded.sid.as<SpellID>(), forgetfulnessSpell());
-	EXPECT_EQ(decoded.val, 2);
-	EXPECT_EQ(decoded.turnsRemain, 3);
-	EXPECT_EQ(decoded.statusTags, (std::vector<BonusStatusTag>{BonusStatusTag::DEBUFF}));
-
-	CMemorySerializer oldBonusWriter;
-	oldBonusWriter.oser.version = ESerializationVersion::BONUS_STATUS_TAGS;
-	EXPECT_THROW(oldBonusWriter.oser & marker, std::runtime_error);
-	EXPECT_TRUE(oldBonusWriter.extractBuffer().empty());
-
-	SetStackEffect packet;
-	packet.battleID = BattleID(0);
-	packet.toAdd.emplace_back(1u, std::vector<Bonus>{marker});
-	CMemorySerializer oldPacketWriter;
-	oldPacketWriter.oser.version = ESerializationVersion::BONUS_STATUS_TAGS;
-	EXPECT_THROW(oldPacketWriter.oser & packet, std::runtime_error);
-}

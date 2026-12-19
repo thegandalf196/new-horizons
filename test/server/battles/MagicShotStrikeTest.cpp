@@ -88,8 +88,8 @@ TEST_F(MagicShotStrikeTest, ASpellLikeAndAConvertedShooterKeepTheirPhysicalStrik
 	beginCombat();
 	ASSERT_NO_FATAL_FAILURE(convertWithFocusMagic(converted));
 	ASSERT_NO_FATAL_FAILURE(checkDefenses(magog, first, true, true, false));
-	ASSERT_NO_FATAL_FAILURE(checkDefenses(converted, second, true, false, true));
-	EXPECT_EQ(newHorizonsFocusMagic::charges(*converted), 2);
+	ASSERT_NO_FATAL_FAILURE(checkDefenses(converted, second, false, false, true));
+	EXPECT_EQ(converted->shots.available(), 2);
 }
 
 TEST_F(MagicShotStrikeTest, AMagicShotDoesNotTriggerBastionOrImmovable)

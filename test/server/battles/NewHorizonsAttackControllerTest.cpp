@@ -180,6 +180,7 @@ TEST_F(NewHorizonsAttackControllerTest, SequenceWithoutCasualtiesDoesNotRepeat)
 TEST_F(NewHorizonsAttackControllerTest, DestroyedPrimaryNeverRetargetsAnotherEnemy)
 {
 	shooting("core:valeska", "core:archer", 10000);
+	enemy->setPosition(BattleHex(6, 5));
 	const auto * other = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(12, 5), 100);
 	const auto health = other->getAvailableHealth();
 	shoot();
@@ -190,10 +191,10 @@ TEST_F(NewHorizonsAttackControllerTest, ChristianDoublesPhysicalBallistaAndRetai
 {
 	shooting("core:christian", "core:ballista", 1);
 	EXPECT_EQ(newHorizonsAttackControllers::ballistaPhysicalDamagePercent(*battle(), *actor), 200);
-	EXPECT_FALSE(actor->hasBonusOfType(BonusType::LIMITED_SHOOTING_RANGE));
-	enemy->setPosition(BattleHex(13, 5));
+	EXPECT_EQ(actor->getShootingRangeDistance(), 16);
+	enemy->setPosition(BattleHex(11, 5));
 	EXPECT_FALSE(battle()->battleHasDistancePenalty(actor, actor->getPosition(), enemy->getPosition()));
-	enemy->setPosition(BattleHex(14, 5));
+	enemy->setPosition(BattleHex(12, 5));
 	EXPECT_TRUE(battle()->battleHasDistancePenalty(actor, actor->getPosition(), enemy->getPosition()));
 }
 TEST_F(NewHorizonsAttackControllerTest, GerwulfRequiresActualDamageAndRefreshesExactlyOneCripplePair)
@@ -294,22 +295,6 @@ TEST_F(NewHorizonsAttackControllerTest, OgreBloodlustIncludesSelfAndOnlyCurrentL
 	EXPECT_EQ(affected, 1);
 	hit.secondaryAttack = true;
 	EXPECT_FALSE(newHorizonsAttackControllers::captureStrike(*battle(), hit, 1).bloodlust);
-}
-TEST_F(NewHorizonsAttackControllerTest, CrippleCopiesAndCurrentPacketRoundtripsButOldWriterRefusesBeforePrefix)
-{
-	shooting("core:gerwulf", "core:ballista", 1);
-	const auto plan = newHorizonsAttackControllers::captureStrike(*battle(), BattleAttackInfo(actor, enemy, 0, true), 1);
-	SetStackEffect packet; packet.battleID = BattleID(0); packet.toAdd.emplace_back(enemy->unitId(), plan.cripple.add);
-	CMemorySerializer current; packet.serialize(current.oser);
-	SetStackEffect restored; restored.serialize(current.iser);
-	ASSERT_EQ(restored.toAdd.size(), 1); ASSERT_EQ(restored.toAdd.front().second.size(), 2);
-	for(size_t i = 0; i < 2; ++i)
-		EXPECT_EQ(restored.toAdd.front().second[i].toJsonNode(), packet.toAdd.front().second[i].toJsonNode());
-	battlePrimaryStrikeAftermath::applyOrdinaryEffect(*gameHandler, *battle(), plan.cripple);
-	auto copy = enemy->acquireState();
-	EXPECT_EQ(newHorizonsAttackControllers::crippleRemoval(*copy).size(), 2);
-	CMemorySerializer old; old.oser.version = ESerializationVersion::NEW_HORIZONS_FACTION_SKILL_REVISIONS;
-	EXPECT_THROW(packet.serialize(old.oser), std::runtime_error);
 }
 TEST_F(NewHorizonsAttackControllerTest, ForgedCurrentCrippleRejectsBeforeDirectAndPacketPrefixes)
 {

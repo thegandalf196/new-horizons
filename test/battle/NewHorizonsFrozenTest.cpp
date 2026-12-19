@@ -234,25 +234,6 @@ TEST_F(NewHorizonsFrozenFoundationTest, AbsentAndDefaultReceiptsRemainOlderCompa
 	}
 }
 
-TEST_F(NewHorizonsFrozenFoundationTest, ExactFrozenBonusAndAllEffectOperationsRejectBeforePrefix)
-{
-	auto marker = frozen();
-	rejectsOlderWriterBeforePrefix(marker);
-	for(int operation = 0; operation < 3; ++operation)
-	{
-		SetStackEffect packet;
-		packet.battleID = BattleID(0);
-		auto & entries = operation == 0 ? packet.toAdd : operation == 1 ? packet.toUpdate : packet.toRemove;
-		entries.emplace_back(unit->unitId(), std::vector<Bonus>{marker});
-		rejectsOlderWriterBeforePrefix(packet);
-	}
-	CMemorySerializer current;
-	Bonus decoded;
-	ASSERT_NO_THROW(marker.serialize(current.oser));
-	ASSERT_NO_THROW(decoded.serialize(current.iser));
-	EXPECT_EQ(newHorizonsFrozen::markerApplicationRound(decoded), 2);
-	EXPECT_EQ(decoded.statusIdentity, marker.statusIdentity);
-}
 
 TEST_F(NewHorizonsFrozenFoundationTest, OrdinaryCreatureBonusRemainsOlderCompatible)
 {

@@ -208,7 +208,7 @@ protected:
 		for(const auto * unit : battle()->battleGetAllUnits(false))
 			remove.changedStacks.emplace_back(unit->unitId(), UnitChanges::EOperation::REMOVE);
 		gameHandler->sendAndApply(remove);
-		shooter = addStack(BattleSide::DEFENDER, creatureByName("core:archer"), BattleHex(14, 5), shooterCount);
+		shooter = addStack(BattleSide::DEFENDER, creatureByName("core:archer"), BattleHex(11, 5), shooterCount);
 		mover = addStack(BattleSide::ATTACKER,
 			creatureByName(counterfireMover ? "core:archer" : "core:pikeman"), BattleHex(2, 5), moverCount);
 		secondMover = addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), BattleHex(2, 6), 1000);
@@ -279,7 +279,7 @@ TEST_F(NewHorizonsOverwatchTest, VeilingUsesCurrentControllerRatherThanOriginalA
 	grantGhostWalk = selectVeiledMovement = attackerOverwatch = true;
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	ASSERT_TRUE(wait(shooter));
-	EXPECT_FALSE(battle()->battleCanOverwatch(shooter, mover, BattleHex(3, 5), BattleHex(4, 5)));
+	EXPECT_FALSE(battle()->battleCanOverwatch(shooter, mover, BattleHex(3, 5), BattleHex(4, 5), true));
 	const auto shooterControl = std::make_shared<Bonus>(BonusDuration::ONE_BATTLE,
 		BonusType::HYPNOTIZED, BonusSource::OTHER, 1, BonusSourceID());
 	shooter->addNewBonus(shooterControl);
@@ -329,6 +329,7 @@ TEST_F(NewHorizonsOverwatchTest, AcceptedWaitReactsOnFirstEntryAtHalfDamageSpend
 	ASSERT_TRUE(move(mover, BattleHex(3, 5)));
 	EXPECT_EQ(shotsRecorded(), 0u);
 	EXPECT_TRUE(battle()->battleOverwatchReady(shooter));
+	activate(mover);
 	BattleAttackInfo expected(shooter, mover, 0, true);
 	expected.retaliation = true;
 	expected.attackerPos = shooter->getPosition();
@@ -401,17 +402,18 @@ TEST_F(NewHorizonsOverwatchTest, LimitedRangeAndLegalTargetControlsUseSharedPred
 		(std::vector<uint32_t>{shooter->unitId()}));
 	EXPECT_FALSE(battle()->battleCanOverwatch(shooter, secondMover, BattleHex(4, 6), BattleHex(5, 6)));
 	EXPECT_FALSE(battle()->battleCanOverwatch(shooter, shooter, BattleHex(3, 5), BattleHex(4, 5)));
-	Bonus limited(BonusDuration::ONE_BATTLE, BonusType::LIMITED_SHOOTING_RANGE, BonusSource::OTHER, 4, BonusSourceID());
+	Bonus limited(BonusDuration::ONE_BATTLE, BonusType::LIMITED_SHOOTING_RANGE, BonusSource::OTHER, 4, BonusSourceID(),
+		BonusSubtypeID(), BonusValueType::INDEPENDENT_MIN);
 	SetStackEffect apply;
 	apply.battleID = BattleID(0);
 	apply.toAdd.emplace_back(shooter->unitId(), std::vector<Bonus>{limited});
 	gameHandler->sendAndApply(apply);
 	EXPECT_EQ(newHorizonsBattlecraft::overwatchRange(shooter), 4);
 	EXPECT_FALSE(battle()->battleCanOverwatch(shooter, mover, BattleHex(3, 5), BattleHex(4, 5)));
-	EXPECT_TRUE(battle()->battleCanOverwatch(shooter, mover, BattleHex(9, 5), BattleHex(10, 5)));
+	EXPECT_TRUE(battle()->battleCanOverwatch(shooter, mover, BattleHex(6, 5), BattleHex(7, 5)));
 	shooter->shots.use(shooter->shots.available());
 	EXPECT_FALSE(battle()->battleOverwatchReady(shooter));
-	EXPECT_FALSE(battle()->battleCanOverwatch(shooter, mover, BattleHex(9, 5), BattleHex(10, 5)));
+	EXPECT_FALSE(battle()->battleCanOverwatch(shooter, mover, BattleHex(6, 5), BattleHex(7, 5)));
 }
 
 TEST_F(NewHorizonsOverwatchTest, UnselectedPerkDoesNotArmOrReact)

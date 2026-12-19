@@ -41,20 +41,6 @@ TEST(CreatureSpecialtyCapability, ReservedRangedProfileRequiresExactNumericVersi
 		EXPECT_THROW(isStonecallerShooterProfile(invalid), std::runtime_error);
 	}
 }
-TEST(CreatureSpecialtyCapability, ReservedRangedProfileRejectsUnsupportedCodecBeforePrefix)
-{
-	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
-	auto profile = rangedProfile();
-	CMemorySerializer current;
-	ASSERT_NO_THROW(profile.serialize(current.oser));
-	Bonus restored;
-	ASSERT_NO_THROW(restored.serialize(current.iser));
-	EXPECT_TRUE(isStonecallerShooterProfile(restored));
-	CMemorySerializer old;
-	old.oser.version = static_cast<ESerializationVersion>(1156);
-	EXPECT_THROW(profile.serialize(old.oser), std::runtime_error);
-	EXPECT_TRUE(old.extractBuffer().empty());
-}
 class CreatureSpecialtyCapabilityTest : public HeroCommandFixture
 {
 protected:

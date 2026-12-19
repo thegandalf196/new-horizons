@@ -208,7 +208,7 @@ TEST_F(NewHorizonsPetrifyingBloodBattleTest, LaterOrdinaryDamageUsesNativeWakeCl
 	ASSERT_TRUE(attack(enemy, basilisk->getPosition()));
 	ASSERT_TRUE(petrified(*enemy));
 	battle()->moveUnit(enemy->unitId(), BattleHex(12, 6));
-	auto * shooter = addStack(BattleSide::ATTACKER, CreatureID(CreatureID::ARCHER), BattleHex(3, 6), 1);
+	auto * shooter = addStack(BattleSide::ATTACKER, CreatureID(CreatureID::ARCHER), BattleHex(6, 6), 1);
 	battle()->activeStack = shooter->unitId();
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0),
 		BattleAction::makeShotAttack(shooter, enemy)));

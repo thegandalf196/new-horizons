@@ -253,7 +253,7 @@ TEST_F(NewHorizonsNightProwlerTest, EnemyTransitWithoutAnAttackExpiresUnusedAndF
 	startBattle();
 	removeStartingUnits();
 	auto * enemyTransitMover = addStack(BattleSide::ATTACKER,
-		creatureByName("core:pikeman"), corridorStart, 5);
+		creatureByName("core:pikeman"), corridorStart, 1000);
 	auto * enemyBlocker = addStack(BattleSide::DEFENDER,
 		creatureByName("core:peasant"), hostileTransitHex, 1);
 	auto * friendlyTransitMover = addStack(BattleSide::ATTACKER,
@@ -303,6 +303,8 @@ TEST_F(NewHorizonsNightProwlerTest, EnemyTransitWithoutAnAttackExpiresUnusedAndF
 	activate(enemyTransitMover);
 	ASSERT_TRUE(act(enemyTransitMover, BattleAction::makeMove(enemyTransitMover, enemyDestination)));
 	EXPECT_EQ(enemyTransitMover->getPosition(), enemyDestination);
+	if(enemyTransitMover->hasMovedThisActivation())
+		ASSERT_TRUE(act(enemyTransitMover, BattleAction::makeDefend(enemyTransitMover)));
 	const auto expired = nightProwlerBonuses(enemyTransitMover);
 	EXPECT_TRUE(!expired || expired->empty())
 		<< "The accepted movement-only activation expires an unused next-attack reward";
@@ -395,6 +397,12 @@ TEST_F(NewHorizonsNightProwlerTest, LegalAdvancedPerkRewardsACommittedEnemyTrans
 	startBattle();
 	removeStartingUnits();
 	auto * mover = addStack(BattleSide::ATTACKER, pikeman, corridorStart, 10);
+	mover->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT,
+		BonusType::STACK_HEALTH, BonusSource::OTHER, 5000, BonusSourceID()));
+	{
+		int64_t topUp = 5000;
+		mover->heal(topUp, EHealLevel::HEAL, EHealPower::PERMANENT);
+	}
 	auto * hostileBlocker = addStack(BattleSide::DEFENDER,
 		creatureByName("core:peasant"), hostileTransitHex, 1);
 	auto * target = addStack(BattleSide::DEFENDER,

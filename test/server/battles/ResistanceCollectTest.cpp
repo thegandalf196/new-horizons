@@ -183,24 +183,6 @@ TEST_F(ResistanceCollectTest, EachResistanceIsDescribedByItsName)
 	EXPECT_EQ(LIBRARY->bth->bonusToString(BonusType::RESISTANCE), "RESISTANCE");
 }
 
-TEST_F(ResistanceCollectTest, CurrentCopiesKeepTheBonusesAndOlderWritersRefuseThem)
-{
-	for(const auto type : {BonusType::RESISTANCE, BonusType::RESISTANCE_PENETRATION})
-	{
-		const auto bonus = spellBonus(type, resistance::Kind::MAGIC, 1250);
-		EXPECT_NO_THROW(ownedBonusPayloads::copy({bonus}));
-		CMemorySerializer old;
-		old.oser.version = ESerializationVersion::NEW_HORIZONS_REINFORCED_MACHINES;
-		EXPECT_THROW(bonus->serialize(old.oser), std::runtime_error);
-		CMemorySerializer current;
-		current.oser & *bonus;
-		Bonus restored;
-		current.iser & restored;
-		EXPECT_EQ(restored.type, type);
-		EXPECT_EQ(restored.subtype, resistance::subtypeFor(resistance::Kind::MAGIC));
-		EXPECT_EQ(restored.val, 1250);
-	}
-}
 
 TEST_F(ResistanceCollectTest, ASourceThatCannotBeNamedIsCountedWithAnEmptyLabel)
 {

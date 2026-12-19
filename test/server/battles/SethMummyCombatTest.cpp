@@ -56,8 +56,8 @@ protected:
 				(unit->unitSide() == BattleSide::ATTACKER ? actor : target) = battle()->getStack(unit->unitId());
 		ASSERT_NE(actor, nullptr);
 		ASSERT_NE(target, nullptr);
-		actor->setPosition(BattleHex(3, 5));
-		target->setPosition(BattleHex(siege ? 15 : ranged ? 6 : 4, 5));
+		actor->setPosition(BattleHex(siege ? 9 : 3, 5));
+		target->setPosition(BattleHex(siege ? 14 : ranged ? 6 : 4, 5));
 		for(auto * unit : {actor, target})
 			for(const auto type : {BonusType::NO_LUCK, BonusType::NO_MORALE})
 				unit->addNewBonus(std::make_shared<Bonus>(BonusDuration::ONE_BATTLE,

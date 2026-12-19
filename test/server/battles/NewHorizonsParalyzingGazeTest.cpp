@@ -137,7 +137,8 @@ TEST_F(NewHorizonsParalyzingGazeBattleTest, LethalPrimaryDoesNotConsumeDeadRecip
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	install(target);
 	battle()->removeUnit(melee->unitId());
-	melee = addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), BattleHex(11, 5), 10000);
+	melee = addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"),
+		BattleHex(target->getPosition().getX() - 1, target->getPosition().getY()), 10000);
 	forceMaximumDamage(melee);
 	battle()->activeStack = melee->unitId();
 	ASSERT_TRUE(attack(melee, target->getPosition()));
@@ -396,7 +397,8 @@ TEST_F(NewHorizonsParalyzingGazeBattleTest, MultipleCountersSpendOneThenNextAtta
 {
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	give(target, BonusType::ADDITIONAL_RETALIATION, 1);
-	auto * second = addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), BattleHex(12, 4), 1);
+	auto * second = addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"),
+		BattleHex(target->getPosition().getX(), target->getPosition().getY() - 1), 1);
 	give(second, BonusType::NO_MORALE);
 	install(target);
 	const auto counters = target->counterAttacks.available();

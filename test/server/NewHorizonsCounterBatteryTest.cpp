@@ -211,7 +211,7 @@ TEST_F(NewHorizonsCounterBatteryTest, BallistaMachineShotAddsFinalDamageButCreat
 	ASSERT_EQ(machines.size(), 1u);
 	const auto * source = machines.front();
 	auto * enemyMachine = addStack(BattleSide::DEFENDER, CreatureID::BALLISTA, BattleHex(92), 1);
-	auto * friendlyMachine = addStack(BattleSide::ATTACKER, CreatureID::BALLISTA, BattleHex(110), 1);
+	auto * friendlyMachine = addStack(BattleSide::ATTACKER, CreatureID::BALLISTA, BattleHex(75), 1);
 	auto * enemyCreature = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(94), 1000);
 	auto * friendlyCreature = addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), BattleHex(77), 1000);
 	ASSERT_NO_FATAL_FAILURE(expectFinalFiftyPercent(source, enemyMachine, friendlyMachine));

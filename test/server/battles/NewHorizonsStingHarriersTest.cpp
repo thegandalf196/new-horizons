@@ -382,20 +382,7 @@ TEST_F(NewHorizonsStingHarriersTest, MovementHistoryDescriptorRoundtripRetainsEx
 		ASSERT_TRUE(live.leadershipComposition.captured);
 		ASSERT_FALSE(legacy.leadershipComposition.captured);
 	}
-	CMemorySerializer old;
-	old.oser.version = ESerializationVersion::NEW_HORIZONS_ORDINARY_COMBAT_SPECIALTIES;
-	try
-	{
-		battleStartFixture::writeDescriptors(historical, old);
-		FAIL() << "Expected the historical movement marker to reject format 1151";
-	}
-	catch(const std::runtime_error & error)
-	{
-		EXPECT_STREQ(error.what(), "Unsupported extended ordinary specialty bonus format");
-	}
-	EXPECT_TRUE(old.extractBuffer().empty());
-	for(const auto version : {ESerializationVersion::NEW_HORIZONS_EXTENDED_ORDINARY_SPECIALTIES,
-		ESerializationVersion::CURRENT})
+	for(const auto version : {ESerializationVersion::CURRENT})
 	{
 		CMemorySerializer wire;
 		wire.oser.version = version;

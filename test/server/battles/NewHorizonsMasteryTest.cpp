@@ -701,7 +701,7 @@ TEST_P(NewHorizonsMasteryExecutionTest, VolleyExecutesActualAdditionalShotWithou
 	const auto machines = battle()->battleGetStacksIf([](const CStack * stack) { return stack->isBallista(); });
 	ASSERT_EQ(machines.size(), 1u);
 	const auto * machine = machines.front();
-	const auto * archer = addStack(BattleSide::ATTACKER, creatureByName("core:archer"), BattleHex(3, 5), 10);
+	const auto * archer = addStack(BattleSide::ATTACKER, creatureByName("core:archer"), BattleHex(7, 5), 10);
 	const BattleHex targetHex(14, 5);
 	ASSERT_EQ(battle()->battleGetStackByPos(targetHex), nullptr);
 	const auto * target = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), targetHex, 10000);

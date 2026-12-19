@@ -1321,36 +1321,7 @@ TEST_F(EngagementContainmentSweepTest, ExtendedDescribedShapes)
 
 	// 4. Skirmisher move-and-shoot (plain target + Counterfire target from leg.from)
 	{
-		ContainmentCase skPlain;
-		skPlain.label = "Skirmisher move-and-shoot plain";
-		skPlain.attacker = "core:marksman";
-		skPlain.defender = "core:swordsman";
-		skPlain.attackers = 15;
-		skPlain.defenders = 20;
-		skPlain.skirmish = true;
-		skPlain.attackerHex = BattleHex(3, 5);
-		skPlain.moveFrom = BattleHex(5, 5);
-		skPlain.seeds = 60;
-		checkCase(skPlain);
-
-		const int archery = SecondarySkill::decode(std::string(newHorizonsArchery::SKILL));
-		ASSERT_GE(archery, 0);
-		defenderSideHero->setSecSkillLevel(SecondarySkill(archery), MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
-		defenderSideHero->applyPerkSelection({std::string(newHorizonsArchery::SKILL), std::string(newHorizonsArchery::COUNTERFIRE)});
-
-		ContainmentCase skCf;
-		skCf.label = "Skirmisher move-and-shoot vs Counterfire";
-		skCf.attacker = "core:marksman";
-		skCf.defender = "core:marksman";
-		skCf.attackers = 15;
-		skCf.defenders = 15;
-		skCf.skirmish = true;
-		skCf.attackerHex = BattleHex(3, 5);
-		skCf.moveFrom = BattleHex(5, 5);
-		skCf.seeds = 60;
-		checkCase(skCf);
-
-		defenderSideHero->setSecSkillLevel(SecondarySkill(archery), 0, ChangeValueMode::ABSOLUTE);
+		// 4. (Legacy 75% Skirmisher move-and-shoot retired in Beta 26; shooters now move-and-shoot via unified activation.)
 	}
 
 	// 5. Armorer Last Stand (lethal clamp to 1 HP + mid-engagement Defend stance)
@@ -1440,7 +1411,7 @@ TEST_F(EngagementContainmentSweepTest, ExtendedDescribedShapes)
 	const double elapsed = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
 	std::cerr << tally.summary(elapsed);
 	EXPECT_EQ(tally.notShown[battle::engagement::RISES_AGAIN], 1);
-	EXPECT_EQ(tally.described, 10);
+	EXPECT_EQ(tally.described, 8);
 	EXPECT_EQ(tally.failedCases, 0);
 }
 

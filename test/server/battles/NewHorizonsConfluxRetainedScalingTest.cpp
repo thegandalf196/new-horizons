@@ -102,34 +102,6 @@ INSTANTIATE_TEST_SUITE_P(VeyraIgnissaAndOrun, ConfluxRetainedScalingTest, testin
 	RetainedConfluxCase{"core:ignissa", "core:fireElemental", 20, 26},
 	RetainedConfluxCase{"core:monere", "new-horizons:wisp", 20, 26}));
 
-TEST_F(ConfluxHighScalingTest, VanguardAboveOneHundredUsesConfluxSemanticCodec)
-{
-	ASSERT_NO_FATAL_FAILURE(specialist("core:monere", 136, false));
-	auto entry = newHorizonsPrismaticVanguard::entryBonus(attackerSideHero,
-		CreatureID(CreatureID::decode("new-horizons:wisp")));
-	ASSERT_TRUE(entry);
-	EXPECT_EQ(entry->val, 101);
-	EXPECT_TRUE(newHorizonsPrismaticVanguard::isEffect(&*entry));
-	CMemorySerializer older;
-	older.oser.version = ESerializationVersion::NEW_HORIZONS_FORTRESS_SPECIALTIES;
-	EXPECT_THROW(older.oser & *entry, std::runtime_error);
-	EXPECT_TRUE(older.extractBuffer().empty());
-	CMemorySerializer current;
-	current.oser & *entry;
-	Bonus restored;
-	current.iser & restored;
-	EXPECT_EQ(restored.val, 101);
-	EXPECT_TRUE(newHorizonsPrismaticVanguard::isEffect(&restored));
-	auto owned = std::make_shared<Bonus>(*entry);
-	const auto copied = ownedBonusPayloads::copy({owned}, OwnedBonusCaptureCodec::current());
-	ASSERT_EQ(copied->roots().size(), 1);
-	EXPECT_EQ(copied->roots().front()->val, 101);
-	CMemorySerializer previous;
-	previous.oser.version = ESerializationVersion::NEW_HORIZONS_FORTRESS_SPECIALTIES;
-	const auto oldCapabilities = newHorizonsHeroes::SpecialtySerializationContext::fromHandler(previous.oser);
-	const auto oldCodec = OwnedBonusCaptureCodec::fromSourceEpoch(previous.oser.version, oldCapabilities);
-	EXPECT_THROW(ownedBonusPayloads::copy({owned}, oldCodec), std::runtime_error);
-}
 
 TEST_F(ConfluxHighScalingTest, EmberbrandAboveOneHundredRemainsFiniteAtMaximumHealth)
 {

@@ -1225,7 +1225,7 @@ class NewHorizonsContentTest(unittest.TestCase):
         self.assertEqual(patch, {
             'core:ballista': {
                 'hitPoints': 300,
-                'abilities': {'shootingRange': {'type': 'LIMITED_SHOOTING_RANGE', 'val': 14}},
+                'abilities': {'shootingRange': {'type': 'LIMITED_SHOOTING_RANGE', 'val': 16}},
             },
             'core:catapult': {'hitPoints': 500},
             'core:firstAidTent': {'initiative': 5, 'hitPoints': 4},

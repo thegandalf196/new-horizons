@@ -48,9 +48,9 @@ protected:
 		for(const auto * unit : battle()->battleGetAllUnits(false))
 			remove.changedStacks.emplace_back(unit->unitId(), UnitChanges::EOperation::REMOVE);
 		gameHandler->sendAndApply(remove);
-		source = addStack(BattleSide::ATTACKER, creatureByName(evilEye ? "core:evilEye" : "core:beholder"), BattleHex(3, 5), 1);
-		target = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(12, 5), 100);
-		melee = addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), BattleHex(11, 5), 100);
+		source = addStack(BattleSide::ATTACKER, creatureByName(evilEye ? "core:evilEye" : "core:beholder"), BattleHex(5, 5), 1);
+		target = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(11, 5), 100);
+		melee = addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), BattleHex(10, 5), 100);
 		ASSERT_FALSE(attackerSideHero->getPrimaryGrowthRules()["revisedSpecialties"].Struct().contains("mutatedBrood"));
 		ASSERT_EQ(newHorizonsHeroes::hasParalyzingGaze(attackerSideHero), captured);
 		ASSERT_TRUE(source->isShooter());

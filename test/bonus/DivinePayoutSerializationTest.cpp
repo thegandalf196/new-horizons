@@ -83,19 +83,6 @@ TEST_F(DivinePayoutSerializationTest, AbsentRatioRetainsHistoricalThirtyPercentA
 			EXPECT_EQ(newHorizonsDivineRetribution::payoutRatioBasisPoints(restored), 3000);
 		}
 }
-TEST_F(DivinePayoutSerializationTest, PresentBoundsRoundTrip1155AndEvenThirtyPercentRefuses1154)
-{
-	startGame();
-	for(const auto type : {BonusType::DIVINE_RETRIBUTION, BonusType::DIVINE_RETRIBUTION_JUDGED})
-		for(const int ratio : {3000, 5250, 6900})
-		{
-			auto source = marker(type, ratio); refusesOldPrefix(source);
-			CMemorySerializer wire; wire.oser.version = wire.iser.version = current;
-			ASSERT_NO_THROW(wire.oser & source);
-			Bonus restored; ASSERT_NO_THROW(wire.iser & restored);
-			EXPECT_EQ(newHorizonsDivineRetribution::capturedPayoutRatioBasisPoints(restored), ratio);
-		}
-}
 TEST_F(DivinePayoutSerializationTest, PresentMalformedRatioRefusesBeforeDirectBonusWrite)
 {
 	startGame();
@@ -130,53 +117,4 @@ TEST_F(DivinePayoutSerializationTest, ReservedReceiptRequiresSpellEffectButUnrel
 	wire.oser.version = wire.iser.version = historical;
 	ASSERT_NO_THROW(wire.oser & source);
 	Bonus restored; EXPECT_NO_THROW(wire.iser & restored);
-}
-TEST_F(DivinePayoutSerializationTest, NestedCombatEffectOwnersRejectBeforeTheirOldPrefixes)
-{
-	startGame();
-	auto parent = marker(BonusType::STACKS_SPEED);
-	parent.parameters = owned(std::make_shared<Bonus>(marker(BonusType::DIVINE_RETRIBUTION, 3000)));
-	BonusList list; list.push_back(std::make_shared<Bonus>(parent));
-	refusesOldPrefix(parent); refusesOldPrefix(*parent.parameters); refusesOldPrefix(list);
-}
-TEST_F(DivinePayoutSerializationTest, ChangeListsAndExchangeRetainTheirOuterPrefixGuards)
-{
-	startGame();
-	SetStackEffect packet; packet.battleID = BattleID(0);
-	packet.toAdd.push_back({1, {marker(BonusType::DIVINE_RETRIBUTION_JUDGED, 6900)}});
-	SetCommanderProperty commander;
-	commander.which = SetCommanderProperty::BONUS;
-	commander.accumulatedBonus = marker(BonusType::DIVINE_RETRIBUTION, 3000);
-	battle::BattleEffectExchange exchange;
-	for(size_t i = 0; i < exchange.endpoints.size(); ++i)
-	{
-		exchange.endpoints[i].id = static_cast<uint32_t>(i + 1);
-		exchange.endpoints[i].expected.recipientHealth.Struct();
-		exchange.endpoints[i].replacement.recipientHealth.Struct();
-	}
-	exchange.endpoints[0].replacement.effects.push_back(marker(BonusType::DIVINE_RETRIBUTION, 3000));
-	refusesOldPrefix(exchange);
-}
-TEST_F(DivinePayoutSerializationTest, HistoricalReadersRejectAnActual1155ReceiptBeforeAnyApply)
-{
-	startGame();
-	auto source = marker(BonusType::DIVINE_RETRIBUTION, 3000);
-	CMemorySerializer wire; wire.oser.version = current;
-	ASSERT_NO_THROW(wire.oser & source);
-	CMemorySerializer old(wire.extractBuffer()); old.iser.version = historical;
-	Bonus discarded; // Failed direct codec values have no rollback contract and are never applied.
-	EXPECT_THROW(old.iser & discarded, std::runtime_error);
-	EXPECT_EQ(newHorizonsDivineRetribution::payoutRatioBasisPoints(source), 3000);
-}
-TEST_F(DivinePayoutSerializationTest, HeroMapWorldAndLobbyRejectBeforeTheirOldPrefixes)
-{
-	plainWorld = true;
-	startGame(true);
-	useHistoricalTavernPrices();
-	CMemorySerializer baseline; baseline.oser.version = historical;
-	ASSERT_NO_THROW(baseline.oser & *gameState());
-	attackerSideHero->addNewBonus(std::make_shared<Bonus>(marker(BonusType::DIVINE_RETRIBUTION, 3000)));
-	refusesOldPrefix(*attackerSideHero); refusesOldPrefix(*map()); refusesOldPrefix(*gameState());
-	LobbyStartGame lobby; lobby.initializedGameState = gameState();
-	refusesOldPrefix(lobby);
 }

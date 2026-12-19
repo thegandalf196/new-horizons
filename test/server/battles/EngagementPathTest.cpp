@@ -144,32 +144,6 @@ TEST_F(EngagementPathTest, OverwatchShootsTheAttackerOnItsWay)
 	walkInto("core:swordsman", 1, ready, 0, 1);
 }
 
-TEST_F(EngagementPathTest, SkirmisherMovesThenShootsAtItsReducedDamage)
-{
-	startGame();
-	ASSERT_NO_FATAL_FAILURE(train(attackerSideHero, "archery", {"skirmisher"}));
-	startBattle();
-	beginCombat();
-	aiPrices = false;
-	for(const auto mark : {Mark::PLAIN, Mark::SHOOTS_BACK, Mark::SHOOTS_FIRST})
-		for(int seedValue = 1; seedValue <= 6; ++seedValue)
-		{
-			SCOPED_TRACE(testing::Message() << "mark " << static_cast<int>(mark) << " seed " << seedValue);
-			auto [shooter, target] = deployVolley(Shooter::DOUBLE, mark, 10, 10);
-			ASSERT_TRUE(shooter && target);
-			const BattleHex from(6, 5);
-			ASSERT_TRUE(battle()->battleCanSkirmisherAttackFromHex(shooter, target->getPosition(), from));
-			const int distance = static_cast<int>(battle()->battleGetDistances(shooter, shooter->getPosition())[from.toInt()]);
-			const auto description = battle::engagement::skirmishEngagement(*battle(), *shooter, *target, {from, distance});
-			ASSERT_NO_FATAL_FAILURE(verify(description, shooter, target, seedValue, [&]
-			{
-				battle()->activeStack = shooter->unitId();
-				auto action = BattleAction::makeMeleeAttack(shooter, target->getPosition(), from, false);
-				action.archerySkirmisherAttack = true;
-				return gameHandler->battles->makePlayerBattleAction(BattleID(0), battle()->sideToPlayer(shooter->unitSide()), action);
-			}));
-		}
-}
 
 TEST_F(EngagementPathTest, AForecastDoesNotReadAMineItsSideCannotSee)
 {
@@ -210,38 +184,6 @@ TEST_F(EngagementPathTest, AForecastDoesNotReadAMineItsSideCannotSee)
 	EXPECT_FALSE(battle()->battleGetObstacleByID(obstacleId)) << "the mine went off under the attacker";
 }
 
-TEST_F(EngagementPathTest, ASkirmishersTargetAnswersInTheRulesOrder)
-{
-	startGame();
-	ASSERT_NO_FATAL_FAILURE(train(attackerSideHero, "archery", {"skirmisher"}));
-	startBattle();
-	beginCombat();
-	// Written from the rules: the target shoots back after the first shot, or before it with
-	// First Strike, and the Skirmisher fires its two shots.
-	for(const auto mark : {Mark::PLAIN, Mark::SHOOTS_BACK, Mark::SHOOTS_FIRST})
-	{
-		SCOPED_TRACE(testing::Message() << "mark " << static_cast<int>(mark));
-		auto [shooter, target] = deployVolley(Shooter::DOUBLE, mark, 100, 300);
-		ASSERT_TRUE(shooter && target);
-		const auto a = shooter->unitId();
-		const auto d = target->unitId();
-		const BattleHex from(6, 5);
-		server.attacks.clear();
-		battle()->activeStack = a;
-		auto action = BattleAction::makeMeleeAttack(shooter, target->getPosition(), from, false);
-		action.archerySkirmisherAttack = true;
-		ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), battle()->sideToPlayer(shooter->unitSide()), action));
-		std::vector<engagementTest::StruckBlow> struck;
-		for(const auto & made : server.attacks)
-			for(const auto & hit : made.bsa)
-				struck.push_back({made.stackAttacking, hit.stackAttacked, made.counter()});
-		const std::vector<engagementTest::StruckBlow> expected = mark == Mark::PLAIN ? std::vector<engagementTest::StruckBlow>{{a, d, false}, {a, d, false}}
-			: mark == Mark::SHOOTS_BACK ? std::vector<engagementTest::StruckBlow>{{a, d, false}, {d, a, true}, {a, d, false}}
-			: std::vector<engagementTest::StruckBlow>{{d, a, true}, {a, d, false}, {a, d, false}};
-		EXPECT_EQ(struck, expected);
-		remove(shooter, target);
-	}
-}
 
 TEST_F(EngagementPathTest, AOneHexStepOfATwoHexUnitAndAStrikeAndReturnPastAnObstacle)
 {

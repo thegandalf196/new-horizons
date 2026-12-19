@@ -30,27 +30,27 @@ TEST_F(DungeonCreatureSpecialtyTest, AjitBeholderLineFliesAndReachesWithoutAmmoO
 	attackerSideHero->initHero(*gameHandler->randomizer);
 	ASSERT_EQ(attackerSideHero->level, 10);
 	ASSERT_NO_FATAL_FAILURE(emptyField());
-	auto * eye = place(BattleSide::ATTACKER, "core:evilEye", BattleHex(4, 5), 20, 1000);
+	auto * eye = place(BattleSide::ATTACKER, "core:evilEye", BattleHex(5, 5), 20, 1000);
 	auto * target = place(BattleSide::DEFENDER, "core:pikeman", BattleHex(7, 5), 500, 100);
 	ASSERT_TRUE(eye && target);
 	EXPECT_TRUE(newHorizonsDungeonCreatures::mutatedBrood(*battle(), *eye));
 	EXPECT_TRUE(eye->hasBonusOfType(BonusType::FLYING));
-	EXPECT_EQ(eye->valOfBonuses(BonusType::LONG_REACH), 2);
-	EXPECT_EQ(eye->shots.total(), 0);
-	EXPECT_FALSE(eye->isShooter());
-	EXPECT_FALSE(battle()->battleCanShoot(eye, target->getPosition()));
-	EXPECT_TRUE(battle()->isMeleeAttackPossibleWithLongReach(eye, target));
-	EXPECT_TRUE(newHorizonsParalyzingGaze::qualifiesAttack(*battle(), eye, target, false, true, false));
+	EXPECT_EQ(eye->getShootingRangeDistance(), 2);
+	EXPECT_GT(eye->shots.total(), 0);
+	EXPECT_TRUE(eye->isShooter());
+	EXPECT_TRUE(battle()->battleCanShoot(eye, target->getPosition()));
+	EXPECT_TRUE(newHorizonsParalyzingGaze::qualifiesAttack(*battle(), eye, target, true, true, false));
 	ASSERT_NO_FATAL_FAILURE(beginCombat());
 	ASSERT_NO_FATAL_FAILURE(activate(eye));
 	const auto health = target->getAvailableHealth();
+	const auto shotsBefore = eye->shots.available();
 	const auto attacks = server.attacks.size();
-	ASSERT_TRUE(submit(BattleAction::makeMeleeAttack(eye, target, eye->getPosition())));
+	ASSERT_TRUE(submit(BattleAction::makeShotAttack(eye, target)));
 	EXPECT_LT(target->getAvailableHealth(), health);
 	EXPECT_TRUE(newHorizonsParalyzingGaze::pending(*target));
-	EXPECT_EQ(eye->shots.available(), 0);
+	EXPECT_EQ(eye->shots.available(), shotsBefore - 1);
 	ASSERT_EQ(server.attacks.size(), attacks + 1);
-	EXPECT_FALSE(server.attacks.back().shot());
+	EXPECT_TRUE(server.attacks.back().shot());
 }
 TEST_F(DungeonCreatureSpecialtyTest, HistoricalAjitKeepsRangedGaze)
 {

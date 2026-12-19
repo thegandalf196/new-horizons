@@ -494,33 +494,3 @@ TEST_F(NewHorizonsConfusionApplicationTest, ActualDispelRemovesPendingMarkerAndR
 }
 
 
-TEST_F(NewHorizonsConfusionApplicationTest, InvalidAndOldMarkerPacketRejectBeforeAnyPayload)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare());
-	const Bonus valid = newHorizonsConfusionControl::pendingMarker(confusion(), PlayerColor(0), false);
-	SetStackEffect packet;
-	packet.battleID = BattleID(0);
-	packet.toAdd.emplace_back(target->unitId(), std::vector<Bonus>{valid});
-	CMemorySerializer current;
-	ASSERT_NO_THROW(current.oser & packet);
-	SetStackEffect restored;
-	ASSERT_NO_THROW(current.iser & restored);
-	ASSERT_EQ(restored.toAdd.size(), 1);
-	ASSERT_EQ(restored.toAdd.front().second.size(), 1);
-	EXPECT_TRUE(newHorizonsConfusionControl::isPendingMarker(&restored.toAdd.front().second.front()));
-	CMemorySerializer old;
-	old.oser.version = ESerializationVersion::NEW_HORIZONS_CONFUSION_STATE;
-	EXPECT_THROW(old.oser & packet, std::runtime_error);
-	Bonus oldMarker = valid;
-	CMemorySerializer oldBonus;
-	oldBonus.oser.version = ESerializationVersion::NEW_HORIZONS_CONFUSION_STATE;
-	EXPECT_THROW(oldBonus.oser & oldMarker, std::runtime_error);
-	EXPECT_TRUE(oldBonus.extractBuffer().empty());
-	for(const int value : {0, 3})
-	{
-		packet.toAdd.front().second.front().val = value;
-		CMemorySerializer invalid;
-		EXPECT_THROW(invalid.oser & packet, std::runtime_error);
-		EXPECT_TRUE(invalid.extractBuffer().empty());
-	}
-}

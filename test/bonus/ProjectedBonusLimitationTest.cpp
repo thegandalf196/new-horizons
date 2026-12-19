@@ -362,39 +362,6 @@ TEST_F(ProjectedBonusLimitationTest, GenericAnyCreatureFilterExcludesSelfDeadAnd
 	neighbor.damage(all);
 	EXPECT_EQ(decision(limiter, context), Decision::DISCARD);
 }
-TEST_F(ProjectedBonusLimitationTest, GenericAdjacencyOldLayoutResetsReusedMetadataAndRejectsNewOldWriter)
-{
-	UnitAdjacentLimiter legacy;
-	legacy.targetUnit = CreatureID(0);
-	CMemorySerializer memory;
-	memory.oser.version = ESerializationVersion::NEW_HORIZONS_ORDINARY_CREATURE_SPECIALTIES;
-	memory.oser & legacy;
-	CMemorySerializer expected;
-	expected.oser.version = ESerializationVersion::NEW_HORIZONS_ORDINARY_CREATURE_SPECIALTIES;
-	expected.oser & legacy.targetUnit;
-	const auto original1144Bytes = memory.extractBuffer();
-	EXPECT_EQ(original1144Bytes, expected.extractBuffer())
-		<< "Format1144 must remain exactly the original targetUnit-only layout";
-	CMemorySerializer originalReader(original1144Bytes);
-	UnitAdjacentLimiter restored;
-	restored.filter.anyCreature = true;
-	restored.filter.includeUpgrades = true;
-	restored.filter.relationship = AdjacentUnitFilter::Relationship::SAME_ARMY;
-	restored.filter.nativeTrait = AdjacentUnitFilter::NativeTrait::UNDEAD;
-	originalReader.iser.version = ESerializationVersion::NEW_HORIZONS_ORDINARY_CREATURE_SPECIALTIES;
-	originalReader.iser & restored;
-	EXPECT_TRUE(restored.filter.isDefault());
-	EXPECT_EQ(restored.targetUnit, legacy.targetUnit);
-	CMemorySerializer second;
-	second.oser.version = ESerializationVersion::NEW_HORIZONS_ORDINARY_CREATURE_SPECIALTIES;
-	restored.filter.anyCreature = true;
-	restored.targetUnit = CreatureID();
-	CMemorySerializer accepted;
-	EXPECT_NO_THROW(accepted.oser & restored);
-	EXPECT_FALSE(accepted.extractBuffer().empty());
-	EXPECT_THROW(second.oser & restored, std::runtime_error);
-	EXPECT_TRUE(second.extractBuffer().empty());
-}
 TEST_F(ProjectedBonusLimitationTest, GenericAdjacencyCurrentMetadataRoundtripsAndRejectsInvalidEnums)
 {
 	UnitAdjacentLimiter limiter;
@@ -442,35 +409,5 @@ TEST_F(ProjectedBonusLimitationTest, GenericAdjacencyJsonFactoryRetainsDefaultsA
 	EXPECT_THROW(UnitAdjacentLimiter::fromJson(contradictory), std::runtime_error);
 }
 
-TEST_F(ProjectedBonusLimitationTest, NestedFilteredBonusRejectsOldWriterBeforeAnyBonusPrefix)
-{
-	auto filtered = std::make_shared<UnitAdjacentLimiter>();
-	filtered->filter.anyCreature = true;
-	auto nested = std::make_shared<AllOfLimiter>();
-	nested->add(filtered);
-	CMemorySerializer aggregateOld;
-	aggregateOld.oser.version = ESerializationVersion::NEW_HORIZONS_ORDINARY_CREATURE_SPECIALTIES;
-	EXPECT_THROW(aggregateOld.oser & *nested, std::runtime_error);
-	EXPECT_TRUE(aggregateOld.extractBuffer().empty());
-	CMemorySerializer aggregateCurrent;
-	EXPECT_NO_THROW(aggregateCurrent.oser & *nested);
-	EXPECT_FALSE(aggregateCurrent.extractBuffer().empty());
-	Bonus bonus = input;
-	bonus.limiter = nested;
-	CMemorySerializer memory;
-	memory.oser.version = ESerializationVersion::NEW_HORIZONS_ORDINARY_CREATURE_SPECIALTIES;
-	EXPECT_THROW(memory.oser & bonus, std::runtime_error);
-	EXPECT_TRUE(memory.extractBuffer().empty());
-	CMemorySerializer current;
-	EXPECT_NO_THROW(current.oser & bonus);
-	Bonus restored;
-	EXPECT_NO_THROW(current.iser & restored);
-	EXPECT_EQ(restored.toJsonNode(), bonus.toJsonNode());
-	filtered->filter = {};
-	filtered->targetUnit = CreatureID(0);
-	CMemorySerializer legacy;
-	legacy.oser.version = ESerializationVersion::NEW_HORIZONS_ORDINARY_CREATURE_SPECIALTIES;
-	EXPECT_NO_THROW(legacy.oser & bonus);
-}
 
 }

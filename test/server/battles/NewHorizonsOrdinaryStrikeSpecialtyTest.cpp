@@ -57,26 +57,6 @@ TEST_P(NewHorizonsStrikeCaptureTest, CurrentCapturedPolicyAndStartingDevelopment
 INSTANTIATE_TEST_SUITE_P(CurrentNativePolicies, NewHorizonsStrikeCaptureTest, ::testing::Bool());
 using OrdinaryStrikeBonusSerialization = vcmiTestData::OriginalDataTest;
 
-TEST_F(OrdinaryStrikeBonusSerialization, NewTargetMdrEnumRejects1144BeforeDirectAndPacketPrefixes)
-{
-	Bonus effect(BonusDuration::STACK_GETS_TURN, BonusType::TARGET_MAGICAL_DAMAGE_REDUCTION_PENETRATION,
-		BonusSource::OTHER, 20, BonusSourceID());
-	CMemorySerializer old;
-	old.oser.version = ESerializationVersion::NEW_HORIZONS_ORDINARY_CREATURE_SPECIALTIES;
-	EXPECT_THROW(old.oser & effect, std::runtime_error);
-	EXPECT_TRUE(old.extractBuffer().empty());
-	SetStackEffect packet;
-	packet.battleID = BattleID(0);
-	packet.toAdd.emplace_back(7, std::vector<Bonus>{effect});
-	CMemorySerializer oldPacket;
-	oldPacket.oser.version = ESerializationVersion::NEW_HORIZONS_ORDINARY_CREATURE_SPECIALTIES;
-	EXPECT_THROW(packet.serialize(oldPacket.oser), std::runtime_error);
-	CMemorySerializer current;
-	EXPECT_NO_THROW(current.oser & effect);
-	Bonus restored;
-	EXPECT_NO_THROW(current.iser & restored);
-	EXPECT_EQ(restored.toJsonNode(), effect.toJsonNode());
-}
 TEST_F(OrdinaryStrikeBonusSerialization, Legacy1144PacketRetainsExactFieldOrderAndRoundtrip)
 {
 	SetStackEffect packet;

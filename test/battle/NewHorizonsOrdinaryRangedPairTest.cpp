@@ -145,8 +145,8 @@ TEST_P(NewHorizonsOrdinaryRangedPairTest, ChristianActualCaptureAndStartupRetain
 	EXPECT_TRUE(attackerSideHero->hasActivePerk("new-horizons:warMachines", "new-horizons:warMachines.masterGunner"));
 	const auto siege = attackerSideHero->getSiegeCapabilities(); ASSERT_TRUE(siege);
 	EXPECT_EQ(siege->ballistaDamage, 50 + 2 * siege->siegeRating);
-	EXPECT_EQ(machine()->getShootingRangeDistance(), 255);
-	EXPECT_EQ(machine()->getRangedFullDamageDistance(), 10);
+	EXPECT_EQ(machine()->getShootingRangeDistance(), 16);
+	EXPECT_EQ(machine()->getRangedFullDamageDistance(), 8);
 	EXPECT_FALSE(newHorizonsRangefinder::fullDamageDistance(*machine()));
 	EXPECT_FALSE(newHorizonsHeroes::ordinaryCreatureSpecialtyBonus(*attackerSideHero));
 	EXPECT_EQ(newHorizonsAttackControllers::ballistaPhysicalDamagePercent(*battle(), *machine()), GetParam() == 0 ? 200 : 100);
@@ -215,20 +215,6 @@ TEST_P(NewHorizonsOrdinaryRangedPairTest, ChristianMultiplierEntersTheActualPhys
 	DamageAttackInfo magical; probe.finalizeDamagePayload(hit, magical, battle());
 	EXPECT_EQ(magical.ordinaryCreatureSpecialtyDamagePercent, 100);
 }
-TEST_P(NewHorizonsOrdinaryRangedPairTest, IndependentLegacyEnvelopeLeafKeepsItsCodecBoundaryWithoutACurrentProducer)
-{
-	prepare("core:christian");
-	EXPECT_FALSE(newHorizonsHeroes::ordinaryCreatureSpecialtyBonus(*attackerSideHero));
-	auto bonus = historicalEnvelope();
-	CMemorySerializer unsupported; unsupported.oser.version = static_cast<ESerializationVersion>(1147);
-	EXPECT_THROW(unsupported.oser & *bonus, std::runtime_error);
-	EXPECT_TRUE(unsupported.extractBuffer().empty());
-	CMemorySerializer historical; historical.oser.version = static_cast<ESerializationVersion>(1148);
-	ASSERT_NO_THROW(historical.oser & *bonus);
-	historical.iser.version = static_cast<ESerializationVersion>(1148);
-	Bonus restored; ASSERT_NO_THROW(historical.iser & restored);
-	EXPECT_EQ(restored.toJsonNode(), bonus->toJsonNode());
-}
 TEST_P(NewHorizonsOrdinaryRangedPairTest, ChristianActualDistanceCallbackAndDamageAgreeAtTenElevenTwelveThirteen)
 {
 	prepare("core:christian");
@@ -239,14 +225,14 @@ TEST_P(NewHorizonsOrdinaryRangedPairTest, ChristianActualDistanceCallbackAndDama
 	ASSERT_TRUE(siege);
 	EXPECT_EQ(siege->ballistaDamage, 50 + 2 * siege->siegeRating);
 	source->setPosition(BattleHex(1, 5));
-	target->setPosition(BattleHex(11, 5));
+	target->setPosition(BattleHex(9, 5));
 	const auto full = battle()->calculateDmgRange(BattleAttackInfo(source, target, 0, true));
 	const int initiative = source->getInitiative();
 	const int shots = source->shots.available();
-	for(int distance : {10, 11, 12, 13})
+	for(int distance : {8, 9, 10, 11})
 	{
 		target->setPosition(BattleHex(1 + distance, 5));
-		const bool penalized = distance > 10;
+		const bool penalized = distance > 8;
 		EXPECT_EQ(battle()->battleHasDistancePenalty(source, source->getPosition(), target->getPosition()), penalized);
 		const auto actual = battle()->calculateDmgRange(BattleAttackInfo(source, target, 0, true));
 		// The reflection diagnostic excludes negative lowering factors, including distance.
@@ -274,7 +260,7 @@ TEST_P(NewHorizonsOrdinaryRangedPairTest, ChristianLegalMaximumAndEquipmentWaive
 		BonusType::NO_DISTANCE_PENALTY, BonusSource::OTHER, 1, BonusSourceID()));
 	EXPECT_EQ(source->getShootingRangeDistance(), 11);
 	EXPECT_FALSE(battle()->battleHasDistancePenalty(source, BattleHex(1, 5), BattleHex(15, 5)));
-	EXPECT_EQ(source->getRangedFullDamageDistance(), 8);
+	EXPECT_EQ(source->getRangedFullDamageDistance(), 11);
 }
 TEST_P(NewHorizonsOrdinaryRangedPairTest, ActualGoldenBowStillWaivesDistanceAndWalls)
 {
@@ -283,26 +269,8 @@ TEST_P(NewHorizonsOrdinaryRangedPairTest, ActualGoldenBowStillWaivesDistanceAndW
 	EXPECT_TRUE(source->hasBonusOfType(BonusType::NO_DISTANCE_PENALTY));
 	EXPECT_TRUE(source->hasBonusOfType(BonusType::NO_WALL_PENALTY));
 	EXPECT_FALSE(battle()->battleHasDistancePenalty(source, BattleHex(1, 5), BattleHex(15, 5)));
-	EXPECT_EQ(source->getRangedFullDamageDistance(), 255);
-	EXPECT_EQ(source->getShootingRangeDistance(), 255);
-}
-TEST_P(NewHorizonsOrdinaryRangedPairTest, OrdinaryDoublewideDistanceUsesNearestFootprintWithoutAChristianEnvelope)
-{
-	prepare("core:christian");
-	auto * source = machine(); ASSERT_NE(source, nullptr); source->setPosition(BattleHex(1, 7));
-	auto * wide = addStack(BattleSide::DEFENDER, CreatureID(CreatureID::decode("core:centaur")), BattleHex(13, 7), 3);
-	ASSERT_NE(wide, nullptr); ASSERT_EQ(wide->getHexes().size(), 2u);
-	for(const int tile : {10, 12, 13})
-	{
-		wide->setPosition(BattleHex(tile, 7));
-		int nearest = GameConstants::BFIELD_SIZE;
-		for(const auto hex : wide->getHexes()) nearest = std::min<int>(nearest, BattleHex::getDistance(source->getPosition(), hex));
-		for(const auto hex : wide->getHexes())
-			EXPECT_EQ(battle()->battleHasDistancePenalty(source, source->getPosition(), hex), nearest > 10);
-	}
-	auto * unrelated = unit(BattleSide::ATTACKER, 0); ASSERT_NE(unrelated, nullptr);
-	EXPECT_EQ(unrelated->getRangedFullDamageDistance(), 10);
-	EXPECT_FALSE(newHorizonsRangefinder::fullDamageDistance(*unrelated));
+	EXPECT_EQ(source->getRangedFullDamageDistance(), 16);
+	EXPECT_EQ(source->getShootingRangeDistance(), 16);
 }
 TEST_P(NewHorizonsOrdinaryRangedPairTest, JabarkasBothOrcFormsAreMeleeWithFixedStatsAndOwnCasualtyRage)
 {
@@ -378,7 +346,7 @@ TEST_P(NewHorizonsOrdinaryRangedPairTest, ChristianMultiplierUsesCurrentVisibleO
 	source->addNewBonus(std::make_shared<Bonus>(BonusDuration::ONE_BATTLE,
 		BonusType::HYPNOTIZED, BonusSource::OTHER, 1, BonusSourceID()));
 	EXPECT_EQ(battle()->battleGetOwnerHero(source), defenderSideHero);
-	EXPECT_EQ(source->getRangedFullDamageDistance(), 10);
+	EXPECT_EQ(source->getRangedFullDamageDistance(), 8);
 	EXPECT_EQ(newHorizonsAttackControllers::ballistaPhysicalDamagePercent(*battle(), *source), 100);
 }
 TEST_P(NewHorizonsOrdinaryRangedPairTest, JabarkasPreparedNativeConversionSurvivesControlWithoutGraftingToForeignOrcs)

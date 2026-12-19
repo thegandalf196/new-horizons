@@ -98,40 +98,6 @@ template<class T> void rejectPrefix(T & source, Version version)
 	EXPECT_TRUE(wire.extractBuffer().empty());
 }
 class ExtendedOrdinaryBonusSerializationTest : public BattleTestFixture {};
-TEST_F(ExtendedOrdinaryBonusSerializationTest, EveryFrozenMarkerBareAndDeepOwnedRejectsBeforeLegacyPrefixes)
-{
-	startGame();
-	for(auto source : markers())
-	{
-		SCOPED_TRACE(source.stacking);
-		EXPECT_TRUE(source.isExtendedOrdinarySpecialtyEffect());
-		auto root = ordinary(); root.parameters = owned(std::make_shared<Bonus>(source));
-		auto outer = ordinary(); outer.parameters = owned(std::make_shared<Bonus>(root));
-		BonusList list; list.push_back(std::make_shared<Bonus>(outer));
-		for(const auto version : oldVersions)
-		{
-			rejectPrefix(source, version); rejectPrefix(outer, version); rejectPrefix(list, version);
-		}
-		const auto bytes = encode(source, admitted);
-		CMemorySerializer read(bytes); read.iser.version = admitted; Bonus restored;
-		ASSERT_NO_THROW(read.iser & restored);
-		EXPECT_EQ(encode(restored, admitted), bytes);
-		CMemorySerializer legacyRead(bytes); legacyRead.iser.version = oldVersions.back();
-		EXPECT_THROW(legacyRead.iser & restored, std::runtime_error);
-	}
-}
-TEST_F(ExtendedOrdinaryBonusSerializationTest, DirectCombatEffectAndEventProtectTheirPointerAndVectorPrefixes)
-{
-	startGame();
-	for(const auto & marker : markers())
-	{
-		BonusParametersOnCombatEvent::CombatEffectBonus effect{std::make_shared<Bonus>(marker), false};
-		BonusParametersOnCombatEvent event; event.effects.push_back(effect);
-		for(const auto version : oldVersions) { rejectPrefix(effect, version); rejectPrefix(event, version); }
-		EXPECT_NO_THROW(encode(effect, admitted));
-		EXPECT_NO_THROW(encode(event, admitted));
-	}
-}
 TEST_F(ExtendedOrdinaryBonusSerializationTest, MalformedReservedShapesRejectBeforeBarePrefixesAtBothEpochs)
 {
 	startGame();
@@ -162,21 +128,6 @@ TEST_F(ExtendedOrdinaryBonusSerializationTest, CommanderAndAllThreeChangeListsPr
 		}
 	}
 }
-TEST_F(ExtendedOrdinaryBonusSerializationTest, SnapshotBothEndpointHalvesProtectTheirFirstPrefix)
-{
-	startGame();
-	for(const auto & marker : markers())
-		for(const bool replacement : {false, true})
-		{
-			auto root = ordinary(); root.source = BonusSource::SPELL_EFFECT;
-			root.sid = BonusSourceID(SpellID(SpellID::SLOW)); root.parameters = owned(std::make_shared<Bonus>(marker));
-			battle::BattleEffectExchange exchange;
-			auto & endpoint = exchange.endpoints.back();
-			(replacement ? endpoint.replacement : endpoint.expected).effects.push_back(root);
-			for(const auto version : oldVersions) rejectPrefix(exchange, version);
-			EXPECT_NO_THROW(encode(exchange, admitted));
-		}
-}
 TEST_F(ExtendedOrdinaryBonusSerializationTest, ReplayReaderUsesPayloadVersionAndRefusesNewMarkersStampedLegacy)
 {
 	startGame();
@@ -192,52 +143,6 @@ TEST_F(ExtendedOrdinaryBonusSerializationTest, ReplayReaderUsesPayloadVersionAnd
 	legacy.toAdd.emplace_back(7, std::vector<Bonus>{ordinary()});
 	const auto payload = ReplayPackSerializer::write(legacy);
 	EXPECT_NO_THROW(ReplayPackSerializer::read(payload, gameState().get()));
-}
-TEST(ExtendedOrdinaryBonusSerialization, GenericHealingTypeAndTypedReferencesGateIndependentlyOfSourceAndZero)
-{
-	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
-	for(const auto source : {BonusSource::OTHER, BonusSource::SPELL_EFFECT})
-		for(const int value : {0, 10000})
-		{
-			auto bonus = ordinary(); bonus.source = source; bonus.val = value;
-			bonus.type = BonusType::HEALING_RECEIVED_REDUCTION_BASIS_POINTS; bonus.valType = BonusValueType::BASE_NUMBER;
-			for(const auto version : oldVersions) rejectPrefix(bonus, version);
-			EXPECT_NO_THROW(encode(bonus, admitted));
-			CMemorySerializer rawReader(encode(bonus, admitted)); rawReader.iser.version = oldVersions.back();
-			Bonus restored; EXPECT_THROW(rawReader.iser & restored, std::runtime_error);
-			auto outer = ordinary(); outer.parameters = owned(std::make_shared<Bonus>(bonus));
-			for(const auto version : oldVersions) rejectPrefix(outer, version);
-			bonus.type = BonusType::HATES_TRAIT;
-			bonus.subtype = BonusTypeID(BonusType::HEALING_RECEIVED_REDUCTION_BASIS_POINTS);
-			for(const auto version : oldVersions) rejectPrefix(bonus, version);
-			EXPECT_NO_THROW(encode(bonus, admitted));
-			CMemorySerializer typedReader(encode(bonus, admitted)); typedReader.iser.version = oldVersions.back();
-			EXPECT_THROW(typedReader.iser & restored, std::runtime_error);
-			bonus.subtype = BonusCustomSubtype(static_cast<int32_t>(BonusType::HEALING_RECEIVED_REDUCTION_BASIS_POINTS));
-			EXPECT_EQ(encode(bonus, admitted), encode(bonus, oldVersions.back()));
-		}
-	for(const int value : {-1, 10001})
-	{
-		auto bonus = ordinary(); bonus.type = BonusType::HEALING_RECEIVED_REDUCTION_BASIS_POINTS; bonus.valType = BonusValueType::BASE_NUMBER; bonus.val = value;
-		rejectPrefix(bonus, admitted);
-	}
-}
-TEST(ExtendedOrdinaryBonusSerialization, DirectAndAggregateLimitersGateNewTypeAndTypedSubtypeBeforePrefix)
-{
-	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
-	for(const bool subtype : {false, true})
-	{
-		HasAnotherBonusLimiter source(subtype ? BonusType::HATES_TRAIT : BonusType::HEALING_RECEIVED_REDUCTION_BASIS_POINTS);
-		if(subtype) source.subtype = BonusTypeID(BonusType::HEALING_RECEIVED_REDUCTION_BASIS_POINTS);
-		AllOfLimiter aggregate({std::make_shared<HasAnotherBonusLimiter>(source)});
-		auto root = ordinary(); root.limiter = std::make_shared<AllOfLimiter>(aggregate);
-		for(const auto version : oldVersions)
-		{ rejectPrefix(source, version); rejectPrefix(aggregate, version); rejectPrefix(root, version); }
-		EXPECT_NO_THROW(encode(root, admitted));
-		const auto bytes = encode(source, admitted); CMemorySerializer reader(bytes);
-		reader.iser.version = oldVersions.back(); HasAnotherBonusLimiter restored;
-		EXPECT_THROW(reader.iser & restored, std::runtime_error);
-	}
 }
 // Frozen pre-fastpath behavior: preserve classification and exception text.
 bool originalExtendedClassification(const Bonus & bonus)

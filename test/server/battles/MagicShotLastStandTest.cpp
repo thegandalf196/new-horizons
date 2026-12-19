@@ -129,14 +129,13 @@ TEST_F(MagicShotLastStandTest, FocusConversionTakesPriorityOverSpellLikeMetadata
 	ASSERT_TRUE(ability);
 	ASSERT_TRUE(ability->subtype.hasValue());
 	grant(source, BonusType::SPELL_LIKE_ATTACK, ability->val, ability->subtype);
-	ASSERT_FALSE(source->hasBonusOfType(BonusType::MAGIC_SHOT));
+	ASSERT_TRUE(source->hasBonusOfType(BonusType::MAGIC_SHOT));
 	ASSERT_TRUE(source->hasBonusOfType(BonusType::SPELL_LIKE_ATTACK));
-	ASSERT_TRUE(BattleAttackInfo(source, target, 0, true).physicalDamage);
+	ASSERT_FALSE(BattleAttackInfo(source, target, 0, true).physicalDamage);
 	ASSERT_FALSE(battle()->getLuckSerendipityState(BattleSide::ATTACKER).firstAttackUsed);
 	ASSERT_NO_FATAL_FAILURE(shoot(source, target));
 	const auto & packet = server.attacks.back();
-	ASSERT_TRUE(packet.focusMagicConverted);
-	ASSERT_FALSE(packet.spellLike());
+	ASSERT_TRUE(packet.focusMagicRanged);
 	ASSERT_TRUE(packet.luckSerendipityState);
 	EXPECT_TRUE(packet.luckSerendipityState->firstAttackUsed);
 	EXPECT_TRUE(battle()->getLuckSerendipityState(BattleSide::ATTACKER).firstAttackUsed);

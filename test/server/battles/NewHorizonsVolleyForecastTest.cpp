@@ -49,7 +49,7 @@ TEST_F(NewHorizonsVolleyForecastTest, MarksmenVolleyDealsTheForecastTotalOverBot
 {
 	startGame();
 	startBattle();
-	auto * marksmen = addStack(BattleSide::ATTACKER, creatureByName("core:marksman"), BattleHex(2, 5), 20);
+	auto * marksmen = addStack(BattleSide::ATTACKER, creatureByName("core:marksman"), BattleHex(6, 5), 20);
 	auto * pikemen = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(14, 5), 60);
 	forceMaximumDamage(marksmen);
 	beginCombat();
@@ -71,7 +71,7 @@ TEST_F(NewHorizonsVolleyForecastTest, VolleyForecastStopsAtWhatTheTargetHasLeft)
 {
 	startGame();
 	startBattle();
-	auto * marksmen = addStack(BattleSide::ATTACKER, creatureByName("core:marksman"), BattleHex(2, 5), 40);
+	auto * marksmen = addStack(BattleSide::ATTACKER, creatureByName("core:marksman"), BattleHex(6, 5), 40);
 	auto * pikemen = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(14, 5), 3);
 	forceMaximumDamage(marksmen);
 	beginCombat();

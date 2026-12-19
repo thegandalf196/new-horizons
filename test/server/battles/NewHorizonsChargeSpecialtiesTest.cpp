@@ -362,6 +362,8 @@ TEST_F(NewHorizonsChargeSpecialtiesTest, APreviousMoveActionDoesNotCreateASavedF
 	fixedDefense(actor->getAttack(false) + 20);
 	beginCombat(); ASSERT_EQ(battle()->battleActiveUnit(), actor);
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), BattleAction::makeMove(actor, BattleHex(7, 5))));
+	if(battle()->battleActiveUnit() == actor)
+		ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), BattleAction::makeDefend(actor)));
 	ASSERT_EQ(battle()->battleActiveUnit(), victim);
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(1), BattleAction::makeDefend(victim)));
 	ASSERT_EQ(battle()->battleActiveUnit(), actor);

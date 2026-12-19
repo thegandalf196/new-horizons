@@ -70,7 +70,7 @@ TEST_P(NewHorizonsCommandTest, AuthoritativeFocusFireStateUsesTheRankedCoefficie
 {
 	prepareRank(GetParam().rank, 100);
 	auto * shooter = addStack(BattleSide::ATTACKER, creatureByName("core:marksman"), BattleHex(70), 100);
-	auto * target = addStack(BattleSide::DEFENDER, creatureByName("core:angel"), BattleHex(100), 100);
+	auto * target = addStack(BattleSide::DEFENDER, creatureByName("core:angel"), BattleHex(77), 100);
 	ASSERT_TRUE(battle()->battleCanShoot(shooter, target->getPosition()));
 
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0),

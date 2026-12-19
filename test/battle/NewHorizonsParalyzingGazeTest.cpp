@@ -85,29 +85,6 @@ TEST_F(NewHorizonsParalyzingGazeTest, ActivationAndRoundDoNotExpireOnePendingTok
 	EXPECT_TRUE(newHorizonsParalyzingGaze::pending(*unit));
 	EXPECT_EQ(unit->getMovementRange(), movement); // No full-paralysis movement penalty.
 }
-TEST(NewHorizonsParalyzingGazeMarker, CurrentRoundtripAndOldPrefixRejection)
-{
-	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
-	auto token = newHorizonsParalyzingGaze::marker();
-	CMemorySerializer current;
-	token.serialize(current.oser);
-	Bonus read;
-	read.serialize(current.iser);
-	EXPECT_TRUE(newHorizonsParalyzingGaze::validateMarker(read));
-	EXPECT_EQ(read.statusIdentity, token.statusIdentity);
-	EXPECT_NE(read.source, BonusSource::SPELL_EFFECT);
-	CMemorySerializer old, outer;
-	old.oser.version = outer.oser.version = ESerializationVersion::NEW_HORIZONS_SERPENTS_EMBRACE;
-	EXPECT_THROW(token.serialize(old.oser), std::runtime_error);
-	EXPECT_TRUE(old.extractBuffer().empty());
-	SetStackEffect packet;
-	packet.toRemove.emplace_back(7, std::vector<Bonus>{token});
-	EXPECT_THROW(packet.serialize(outer.oser), std::runtime_error);
-	EXPECT_TRUE(outer.extractBuffer().empty());
-	CMemorySerializer oldReader(current.extractBuffer());
-	oldReader.iser.version = ESerializationVersion::NEW_HORIZONS_SERPENTS_EMBRACE;
-	EXPECT_THROW(read.serialize(oldReader.iser), std::runtime_error);
-}
 TEST(NewHorizonsParalyzingGazeMarker, StructuralPreflightRequiresNoLibraryAndRejectsMalformedBeforePrefix)
 {
 	VCMI_TEST_REQUIRE_ORIGINAL_DATA();

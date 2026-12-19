@@ -558,9 +558,9 @@ TEST_F(NewHorizonsMassSlowTest, FocusChargesAreExcludedFromRoundExtensionsAndDoN
 	const auto before = battle()->getExtendSpellLastRound(BattleSide::ATTACKER);
 	ASSERT_TRUE(castSpell(focus, friendly));
 	EXPECT_EQ(battle()->getExtendSpellLastRound(BattleSide::ATTACKER), before);
-	EXPECT_EQ(newHorizonsFocusMagic::charges(*friendly), 3);
+	EXPECT_TRUE(newHorizonsFocusMagic::active(*friendly));
 	const auto applied = friendly->getAllBonuses(Selector::source(BonusSource::SPELL_EFFECT, BonusSourceID(focus)));
-	ASSERT_EQ(applied->size(), 2);
+	ASSERT_GE(applied->size(), 4u);
 	for(const auto & bonus : *applied) EXPECT_EQ(bonus->duration, BonusDuration::ONE_BATTLE);
 }
 

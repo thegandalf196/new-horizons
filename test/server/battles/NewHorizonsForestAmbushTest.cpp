@@ -120,8 +120,8 @@ protected:
 		ASSERT_NE(opponentReserve, nullptr);
 		reserve->setPosition(BattleHex(3, 2));
 		opponentReserve->setPosition(BattleHex(13, 2));
-		elf->setPosition(BattleHex(breathEnemy ? 5 : overwatchCounterfire ? 2 : 3, 5));
-		enemy->setPosition(BattleHex(breathEnemy ? 2 : overwatchCounterfire ? 14 : 12, 5));
+		elf->setPosition(BattleHex(breathEnemy ? 5 : overwatchCounterfire ? 4 : 5, 5));
+		enemy->setPosition(BattleHex(breathEnemy ? 2 : overwatchCounterfire ? 14 : 11, 5));
 		if(breathEnemy)
 		{
 			reserve->setPosition(BattleHex(4, 5));
@@ -606,6 +606,7 @@ TEST_F(NewHorizonsForestAmbushTest, RevealedDelayedFirstShotCanReceiveOrdinaryCo
 {
 	overwatchCounterfire = true;
 	ASSERT_NO_FATAL_FAILURE(prepare());
+	enemy->setPosition(BattleHex(10, 5));
 	ASSERT_NO_FATAL_FAILURE(conceal());
 	activate(elf);
 	ASSERT_FALSE(elf->forestAmbush.concealed);

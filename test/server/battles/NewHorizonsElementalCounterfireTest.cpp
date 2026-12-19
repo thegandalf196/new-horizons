@@ -60,7 +60,7 @@ protected:
 		for(const auto * unit : battle()->battleGetAllUnits(false))
 			remove.changedStacks.emplace_back(unit->unitId(), UnitChanges::EOperation::REMOVE);
 		gameHandler->sendAndApply(remove);
-		shooter = addStack(BattleSide::ATTACKER, creatureByName(creature), BattleHex(3, 5), 1000);
+		shooter = addStack(BattleSide::ATTACKER, creatureByName(creature), BattleHex(5, 5), 1000);
 		responder = addStack(BattleSide::DEFENDER, creatureByName("core:titan"), BattleHex(11, 5), 100);
 		forceMaximumDamage(shooter);
 		forceMaximumDamage(responder);
@@ -108,7 +108,7 @@ TEST_F(NewHorizonsElementalCounterfireTest, OrdinaryLichPrimaryShotProvokesRespo
 {
 	ASSERT_NO_FATAL_FAILURE(prepare("core:lich"));
 	ASSERT_NO_FATAL_FAILURE(expectResponse());
-	auto * second = addStack(BattleSide::ATTACKER, creatureByName("core:lich"), BattleHex(3, 7), 1000);
+	auto * second = addStack(BattleSide::ATTACKER, creatureByName("core:lich"), BattleHex(5, 7), 1000);
 	forceMaximumDamage(second);
 	const auto ammo = responder->shots.available();
 	battle()->activeStack = second->unitId();

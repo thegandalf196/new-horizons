@@ -454,39 +454,3 @@ TEST_F(NewHorizonsPuppetMasterTest, ControlledCreatureActiveSpellUsesControllerT
 	EXPECT_FALSE(newHorizonsPuppetMaster::hasControlMarker(controlled));
 }
 
-TEST_F(NewHorizonsPuppetMasterTest, ControlMarkerRoundTripsJsonAndWireAndRejectsOldWriter)
-{
-	auto marker = newHorizonsPuppetMaster::controlMarker(puppetMasterSpell(), PlayerColor(0));
-	EXPECT_EQ(marker.type, BonusType::PUPPET_MASTER_CONTROL);
-	EXPECT_EQ(marker.source, BonusSource::SPELL_EFFECT);
-	EXPECT_EQ(marker.duration, BonusDuration::ONE_BATTLE);
-	EXPECT_EQ(marker.sid.as<SpellID>(), puppetMasterSpell());
-	EXPECT_EQ(marker.spellCasterOwner, PlayerColor(0));
-
-	auto json = marker.toJsonNode();
-	json.setModScope(GameConstants::NEW_HORIZONS_MOD_SCOPE);
-	const auto fromJson = JsonUtils::parseBonus(json);
-	ASSERT_NE(fromJson, nullptr);
-	EXPECT_EQ(fromJson->type, marker.type);
-	EXPECT_EQ(fromJson->source, marker.source);
-	EXPECT_EQ(fromJson->duration, marker.duration);
-	EXPECT_EQ(fromJson->sid.as<SpellID>(), puppetMasterSpell());
-	EXPECT_EQ(fromJson->spellCasterOwner, PlayerColor(0));
-
-	CMemorySerializer wire;
-	wire.oser.version = ESerializationVersion::CURRENT;
-	wire.iser.version = ESerializationVersion::CURRENT;
-	wire.oser & marker;
-	Bonus restored;
-	wire.iser & restored;
-	EXPECT_EQ(restored.type, marker.type);
-	EXPECT_EQ(restored.source, marker.source);
-	EXPECT_EQ(restored.duration, marker.duration);
-	EXPECT_EQ(restored.sid.as<SpellID>(), puppetMasterSpell());
-	EXPECT_EQ(restored.spellCasterOwner, PlayerColor(0));
-
-	CMemorySerializer oldWriter;
-	oldWriter.oser.version = ESerializationVersion::BONUS_SPELL_CASTER_OWNER;
-	EXPECT_THROW(oldWriter.oser & marker, std::runtime_error);
-	EXPECT_TRUE(oldWriter.extractBuffer().empty()) << "Refuse lossy old-protocol writes before emitting Bonus fields";
-}

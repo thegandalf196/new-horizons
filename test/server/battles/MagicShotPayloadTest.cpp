@@ -39,6 +39,7 @@ TEST_F(MagicShotPayloadTest, ArcheryRaisesAMagicShot)
 {
 	ASSERT_NO_FATAL_FAILURE(world());
 	ASSERT_NO_FATAL_FAILURE(field());
+	target->setPosition(BattleHex(shooter->getPosition().getX() + 3, 5));
 	grant(shooter, BonusType::MAGIC_SHOT, 1);
 	ASSERT_NO_FATAL_FAILURE(begin());
 	ASSERT_EQ(newHorizonsCombatSkills::archeryDamagePercent(attackerSideHero), 0);
@@ -48,7 +49,7 @@ TEST_F(MagicShotPayloadTest, ArcheryRaisesAMagicShot)
 	ASSERT_GT(newHorizonsCombatSkills::archeryDamagePercent(attackerSideHero), 0);
 	const auto trained = shot();
 	EXPECT_GT(trained.min, untrained.max);
-	target->setPosition(BattleHex(15, 5));
+	target->setPosition(BattleHex(shooter->getPosition().getX() + 6, 5));
 	ASSERT_TRUE(battle()->battleHasDistancePenalty(shooter, shooter->getPosition(), target->getPosition()));
 	// High Arc reduces the distance penalty to a quarter.
 	EXPECT_NEAR(shot().min, trained.min * 0.75, 1.0);
@@ -83,7 +84,7 @@ TEST_F(MagicShotPayloadTest, WallAndDistancePenaltiesApplyToAMagicShot)
 	const auto towns = gameState()->getPlayerState(PlayerColor(1))->getTowns();
 	ASSERT_EQ(towns.size(), 1u);
 	ASSERT_GT(towns.front()->fortificationsLevel().wallsHealth, 0);
-	ASSERT_NO_FATAL_FAILURE(field("core:archer", BattleHex(15, 5), "core:pikeman", towns.front()));
+	ASSERT_NO_FATAL_FAILURE(field("core:titan", BattleHex(14, 5), "core:pikeman", towns.front()));
 	grant(shooter, BonusType::MAGIC_SHOT, 1);
 	ASSERT_NO_FATAL_FAILURE(begin());
 	const auto from = shooter->getPosition();
@@ -100,7 +101,7 @@ TEST_F(MagicShotPayloadTest, WallAndDistancePenaltiesApplyToAMagicShot)
 	const auto open = shot();
 	ASSERT_GT(open.min, 50);
 	EXPECT_NEAR(distance.min, open.min / 2.0, 1.0);
-	EXPECT_NEAR(both.min, open.min / 4.0, 1.0);
+	EXPECT_NEAR(both.min, open.min / 2.0, 1.0);
 	shooter->removeBonus(ignoreDistance);
 	shooter->removeBonus(ignoreWall);
 	ASSERT_EQ(shot().min, both.min);

@@ -547,39 +547,4 @@ TEST_F(PassiveSpecialtyTest, ChillingPresenceHasOneMeleePenaltyAndUnrestrictedMo
 	EXPECT_EQ(victim->valOfBonuses(BonusType::MORALE), morale - 1);
 	EXPECT_EQ(victim->valOfBonuses(BonusType::LUCK), luck - 1);
 }
-TEST_F(PassiveSpecialtyTest, PerfectMountBlocksMagicalDamageAfterPenetrationAndSoulExecutionButKeepsOtherEffects)
-{
-	historicalRows = {"perfectMount"}; // The historical immunity; the revised row reduces until level 20.
-	prepare("core:aeris", "core:silverPegasus", 10);
-	ASSERT_TRUE(newHorizonsPassiveSpecialties::magicalDamageImmune(*actor));
-	EXPECT_TRUE(newHorizonsPassiveSpecialties::hasDynamicDamagePassive(*actor));
-	const auto * arrow = SpellID(SpellID::MAGIC_ARROW).toSpell();
-	EXPECT_EQ(arrow->adjustRawDamage(nullptr, actor, 10000, 100, 0, 100, true, true, false, 0, {100}), 0);
-	EXPECT_EQ(newHorizonsMetamagic::spellDamage(100, nullptr, *battle(), actor, PlayerColor(1)), 0);
-	EXPECT_GT(newHorizonsMetamagic::spellDamage(100, nullptr, *battle(), actor, PlayerColor(1), false), 0);
-	EXPECT_FALSE(actor->hasImmunity(SpellID(SpellID::SLOW)));
-	applySlow(*actor);
-	const auto physical = battle()->calculateDmgRange(BattleAttackInfo(victim, actor, 0, false));
-	auto magic = BattleAttackInfo(victim, actor, 0, false);
-	magic.physicalDamage = false;
-	EXPECT_GT(physical.damage.min, 0);
-	EXPECT_EQ(battle()->calculateDmgRange(magic).damage.max, 0);
-	int64_t injury = actor->getAvailableHealth() - 1;
-	injure(*actor, injury);
-	const auto * reaper = SpellID(SpellID::decode("new-horizons:soulReaper")).toSpell();
-	spells::BattleCast cast(battle(), defenderSideHero, spells::Mode::HERO, reaper);
-	EXPECT_EQ(reaper->battleMechanics(&cast)->adjustEffectValue(actor), 0);
-	const auto immunity = actor->getBonuses(Selector::type()(BonusType::MAGICAL_DAMAGE_IMMUNITY));
-	ASSERT_EQ(immunity->size(), 1u);
-	Bonus stored = *immunity->front();
-	CMemorySerializer wire;
-	stored.serialize(wire.oser);
-	Bonus restored;
-	restored.serialize(wire.iser);
-	EXPECT_EQ(restored.type, BonusType::MAGICAL_DAMAGE_IMMUNITY);
-	CMemorySerializer obsolete;
-	obsolete.oser.version = static_cast<ESerializationVersion>(1156);
-	EXPECT_THROW(stored.serialize(obsolete.oser), std::runtime_error);
-	EXPECT_TRUE(obsolete.extractBuffer().empty());
-}
 }

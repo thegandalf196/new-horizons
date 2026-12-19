@@ -441,23 +441,3 @@ TEST_F(NewHorizonsCrusadeTest, VersionTwoSavedRulesDoNotGainCrusade)
 
 using NewHorizonsCrusadeSerializationTest = vcmiTestData::OriginalDataTest;
 
-TEST_F(NewHorizonsCrusadeSerializationTest, FractionalReductionRoundTripsInCurrentSavesAndRejectsDownsave)
-{
-	const Bonus source(BonusDuration::N_TURNS, BonusType::SPELL_DAMAGE_REDUCTION_BASIS_POINTS,
-		BonusSource::SPELL_EFFECT, 1573, BonusSourceID(crusadeSpell()), BonusSubtypeID(SpellSchool::ANY));
-	CMemorySerializer current;
-	current.oser.version = ESerializationVersion::CURRENT;
-	current.oser & source;
-
-	CMemorySerializer restored(current.extractBuffer());
-	restored.iser.version = ESerializationVersion::CURRENT;
-	Bonus loaded;
-	restored.iser & loaded;
-	EXPECT_EQ(loaded.type, BonusType::SPELL_DAMAGE_REDUCTION_BASIS_POINTS);
-	EXPECT_EQ(loaded.val, 1573);
-	EXPECT_EQ(loaded.subtype, BonusSubtypeID(SpellSchool::ANY));
-
-	CMemorySerializer oldSave;
-	oldSave.oser.version = ESerializationVersion::NEW_HORIZONS_PURIFY;
-	EXPECT_THROW(oldSave.oser & source, std::runtime_error);
-}

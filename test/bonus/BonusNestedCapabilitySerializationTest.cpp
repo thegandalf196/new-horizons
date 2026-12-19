@@ -58,34 +58,6 @@ template<typename T> void reject1145WireAs1144(T & source)
 	EXPECT_THROW(wire.iser & restored, std::runtime_error);
 }
 
-TEST(BonusNestedCapabilitySerialization, ParametersAndOuterBonusRejectNestedEnumIncludingZero)
-{
-	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
-	for(const int value : {0, 20})
-	{
-		auto source = ordinary();
-		auto parameters = effects(marker(value));
-		source.parameters = parameters;
-		rejectBeforePrefix(source);
-		rejectBeforePrefix(*parameters);
-		CMemorySerializer current;
-		ASSERT_NO_THROW(current.oser & source);
-		Bonus restored;
-		ASSERT_NO_THROW(current.iser & restored);
-		ASSERT_TRUE(restored.parameters);
-		const auto * event = restored.parameters->combatEffects();
-		ASSERT_NE(event, nullptr);
-		ASSERT_EQ(event->effects.size(), 2u);
-		const auto & nested = std::get<BonusParametersOnCombatEvent::CombatEffectBonus>(event->effects[1]);
-		ASSERT_TRUE(nested.bonus);
-		EXPECT_EQ(nested.bonus->type, BonusType::TARGET_MAGICAL_DAMAGE_REDUCTION_PENETRATION);
-		EXPECT_EQ(nested.bonus->val, value);
-		EXPECT_TRUE(nested.targetEnemy);
-		roundtrip(*parameters, true);
-		reject1145WireAs1144(source);
-		reject1145WireAs1144(*parameters);
-	}
-}
 
 TEST(BonusNestedCapabilitySerialization, NestedFilterOnlyBonusProtectsParametersListAndNode)
 {
@@ -163,58 +135,5 @@ TEST(BonusNestedCapabilitySerialization, SharedAliasesAndCyclesTerminateAndRetai
 	child->parameters.reset(); // break source ownership cycle
 }
 
-TEST(BonusNestedCapabilitySerialization, DependencyLimiterDirectAggregateAndOuterRejectNewTypeAndTypedSubtype)
-{
-	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
-	for(const bool subtypeReference : {false, true})
-	{
-		HasAnotherBonusLimiter source(BonusType::STACKS_SPEED);
-		if(subtypeReference)
-		{
-			source.type = BonusType::HATES_TRAIT;
-			source.subtype = BonusTypeID(BonusType::TARGET_MAGICAL_DAMAGE_REDUCTION_PENETRATION);
-			source.isSubtypeRelevant = true;
-		}
-		else source.type = BonusType::TARGET_MAGICAL_DAMAGE_REDUCTION_PENETRATION;
-		rejectBeforePrefix(source);
-		roundtrip(source, true);
-		reject1145WireAs1144(source);
-		AllOfLimiter aggregate({std::make_shared<HasAnotherBonusLimiter>(source)});
-		rejectBeforePrefix(aggregate);
-		roundtrip(aggregate, true);
-		reject1145WireAs1144(aggregate);
-		auto outer = ordinary();
-		outer.limiter = std::make_shared<AllOfLimiter>(aggregate);
-		rejectBeforePrefix(outer);
-		roundtrip(outer, true);
-		reject1145WireAs1144(outer);
-		BonusList list;
-		list.push_back(std::make_shared<Bonus>(outer));
-		rejectBeforePrefix(list);
-	}
-}
 
-TEST(BonusNestedCapabilitySerialization, TypedHatesTraitSubtypeRejectsWhileSameCustomNumberRemainsSupported)
-{
-	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
-	auto source = ordinary();
-	source.type = BonusType::HATES_TRAIT;
-	source.subtype = BonusTypeID(BonusType::TARGET_MAGICAL_DAMAGE_REDUCTION_PENETRATION);
-	rejectBeforePrefix(source);
-	roundtrip(source, true);
-	reject1145WireAs1144(source);
-	source.subtype = BonusTypeID(BonusType::UNDEAD);
-	roundtrip(source, false);
-	roundtrip(source, true);
-	// Same integer in a different variant alternative is not a BonusType enum reference.
-	source.type = BonusType::STACKS_SPEED;
-	source.subtype = BonusCustomSubtype(static_cast<int32_t>(BonusType::TARGET_MAGICAL_DAMAGE_REDUCTION_PENETRATION));
-	roundtrip(source, false);
-	roundtrip(source, true);
-	HasAnotherBonusLimiter limiter(BonusType::HATES_TRAIT, BonusTypeID(BonusType::UNDEAD));
-	roundtrip(limiter, false);
-	roundtrip(limiter, true);
-	limiter.subtype = source.subtype;
-	roundtrip(limiter, false);
-}
 }

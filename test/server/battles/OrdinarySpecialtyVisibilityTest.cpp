@@ -228,7 +228,7 @@ TEST_F(OrdinarySpecialtyVisibilityFixture, HiddenChristianPolicyDoesNotInventAPh
 	ASSERT_EQ(newHorizonsHeroes::ordinaryCreatureVisibleOwnerHero(hidden, *actor), nullptr);
 	EXPECT_EQ(newHorizonsAttackControllers::ballistaPhysicalDamagePercent(*battle(), *actor), 200);
 	EXPECT_EQ(newHorizonsAttackControllers::ballistaPhysicalDamagePercent(hidden, *actor), 100);
-	EXPECT_FALSE(actor->hasBonusOfType(BonusType::LIMITED_SHOOTING_RANGE));
+	EXPECT_EQ(actor->getShootingRangeDistance(), 16);
 }
 TEST_F(OrdinarySpecialtyVisibilityFixture, AlreadyPublishedCrippleStaysObservableWhenItsSourceHeroIsHidden)
 {

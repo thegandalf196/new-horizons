@@ -252,7 +252,7 @@ TEST_F(NewHorizonsAmbusherTest, LegalBasicPerkSpendsOnFirstFlankPerStackAndProje
 	removeStartingUnits();
 	auto * target = addStack(BattleSide::DEFENDER, creatureByName("core:peasant"), BattleHex(81), 10000);
 	auto * front = addStack(BattleSide::ATTACKER, angel, BattleHex(80), 10);
-	auto * shooter = addStack(BattleSide::ATTACKER, creatureByName("core:archer"), BattleHex(3, 5), 10);
+	auto * shooter = addStack(BattleSide::ATTACKER, creatureByName("core:archer"), BattleHex(7, 5), 10);
 	auto * firstFlanker = addStack(BattleSide::ATTACKER, angel, BattleHex(82), 10);
 	auto * reserve = addStack(BattleSide::ATTACKER, creatureByName("core:zombie"), BattleHex(4, 9), 1);
 	ASSERT_NE(target, nullptr);

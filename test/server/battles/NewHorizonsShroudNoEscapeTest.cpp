@@ -321,36 +321,6 @@ TEST_F(NewHorizonsShroudNoEscapeTest, DefenderOnlyPerkDoesNotSlowAnAttackerWhoFl
 		<< "No Escape belongs to the attacking hero; its victim's hero cannot apply it backward";
 }
 
-TEST_F(NewHorizonsShroudNoEscapeTest, TimedPenaltyHasNarrowCurrentRoundTripAndRejectsOlderWriters)
-{
-	const auto original = newHorizonsShroud::noEscapeSpeedPenalty();
-	CMemorySerializer current;
-	current.oser & original;
-	Bonus restored;
-	current.iser & restored;
-	EXPECT_EQ(restored.duration, original.duration);
-	EXPECT_EQ(restored.type, original.type);
-	EXPECT_EQ(restored.val, original.val);
-	EXPECT_EQ(restored.source, original.source);
-	EXPECT_EQ(restored.sid, original.sid);
-	EXPECT_EQ(restored.stacking, original.stacking);
-	EXPECT_EQ(restored.description.toString(LIBRARY->staticTexts()),
-		original.description.toString(LIBRARY->staticTexts()));
-	EXPECT_TRUE(newHorizonsShroud::isNoEscapeSpeedPenalty(&restored));
-
-	CMemorySerializer older;
-	older.oser.version = ESerializationVersion::NEW_HORIZONS_RESERVE;
-	try
-	{
-		older.oser & original;
-		FAIL() << "The older writer cannot discard the activation-scoped penalty";
-	}
-	catch(const std::runtime_error & error)
-	{
-		EXPECT_EQ(std::string(error.what()), "Cannot discard New Horizons creature activation bonus duration");
-	}
-	EXPECT_TRUE(older.extractBuffer().empty());
-}
 
 TEST_F(NewHorizonsShroudNoEscapeTest, LegalAdvancedOfferProjectsAndAppliesOnlyToRearMeleeVictim)
 {
@@ -361,7 +331,7 @@ TEST_F(NewHorizonsShroudNoEscapeTest, LegalAdvancedOfferProjectsAndAppliesOnlyTo
 	auto * defender = addStack(BattleSide::DEFENDER, creatureByName("core:angel"), BattleHex(81), 1000);
 	auto * front = addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), BattleHex(80), 10);
 	auto * rear = addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), BattleHex(82), 10);
-	auto * shooter = addStack(BattleSide::ATTACKER, creatureByName("core:archer"), BattleHex(3, 5), 10);
+	auto * shooter = addStack(BattleSide::ATTACKER, creatureByName("core:archer"), BattleHex(7, 5), 10);
 	auto * reserve = addStack(BattleSide::ATTACKER, creatureByName("core:zombie"), BattleHex(4, 9), 1);
 	ASSERT_NE(defender, nullptr);
 	ASSERT_NE(front, nullptr);

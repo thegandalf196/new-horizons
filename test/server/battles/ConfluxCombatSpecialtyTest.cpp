@@ -174,7 +174,7 @@ TEST_F(ConfluxCombatSpecialtyTest, StormHeraldReusesOneShotWithFreshTargetDefens
 	ASSERT_NO_FATAL_FAILURE(specialist("core:aenain", 20));
 	ASSERT_NO_FATAL_FAILURE(initializeSpecialty());
 	ASSERT_NO_FATAL_FAILURE(emptyField());
-	auto * source = place(BattleSide::ATTACKER, "core:airElemental", BattleHex(3, 5), 10, 1000);
+	auto * source = place(BattleSide::ATTACKER, "core:airElemental", BattleHex(7, 5), 10, 1000);
 	auto * primary = place(BattleSide::DEFENDER, "core:pikeman", BattleHex(11, 5), 500, 100);
 	auto * low = place(BattleSide::DEFENDER, "core:pikeman", BattleHex(12, 5), 500, 90);
 	auto * high = place(BattleSide::DEFENDER, "core:pikeman", BattleHex(13, 5), 500, 80);
@@ -238,7 +238,7 @@ TEST_F(ConfluxCombatSpecialtyTest, StormHeraldBreaksNearestTiesByUnitId)
 	ASSERT_NO_FATAL_FAILURE(specialist("core:aenain", 1));
 	ASSERT_NO_FATAL_FAILURE(initializeSpecialty());
 	ASSERT_NO_FATAL_FAILURE(emptyField());
-	auto * source = place(BattleSide::ATTACKER, "core:airElemental", BattleHex(3, 5), 10, 1000);
+	auto * source = place(BattleSide::ATTACKER, "core:airElemental", BattleHex(7, 5), 10, 1000);
 	auto * primary = place(BattleSide::DEFENDER, "core:pikeman", BattleHex(11, 5), 500, 100);
 	auto * first = place(BattleSide::DEFENDER, "core:pikeman", BattleHex(12, 5), 500, 90);
 	auto * second = place(BattleSide::DEFENDER, "core:pikeman", BattleHex(11, 4), 500, 80);
@@ -263,7 +263,7 @@ TEST_F(ConfluxCombatSpecialtyTest, StormHeraldFreezesOneUseOutgoingBonusesAndSpe
 	ASSERT_NO_FATAL_FAILURE(specialist("core:aenain", 20));
 	ASSERT_NO_FATAL_FAILURE(initializeSpecialty());
 	ASSERT_NO_FATAL_FAILURE(emptyField());
-	auto * source = place(BattleSide::ATTACKER, "core:airElemental", BattleHex(3, 5), 10, 1000);
+	auto * source = place(BattleSide::ATTACKER, "core:airElemental", BattleHex(7, 5), 10, 1000);
 	auto * primary = place(BattleSide::DEFENDER, "core:pikeman", BattleHex(11, 5), 500, 100);
 	ASSERT_TRUE(source && primary);
 	for(int column = 12; column <= 14; ++column)
@@ -310,7 +310,7 @@ TEST_F(ConfluxCombatSpecialtyTest, StormHeraldNearestDistanceIncludesBothOccupie
 	ASSERT_NO_FATAL_FAILURE(specialist("core:aenain", 1));
 	ASSERT_NO_FATAL_FAILURE(initializeSpecialty());
 	ASSERT_NO_FATAL_FAILURE(emptyField());
-	auto * source = place(BattleSide::ATTACKER, "core:airElemental", BattleHex(3, 5), 10, 1000);
+	auto * source = place(BattleSide::ATTACKER, "core:airElemental", BattleHex(7, 5), 10, 1000);
 	auto * primary = place(BattleSide::DEFENDER, "core:hydra", BattleHex(11, 5), 500, 100);
 	auto * behind = place(BattleSide::DEFENDER, "core:pikeman", BattleHex(13, 5), 500, 90);
 	auto * inFront = place(BattleSide::DEFENDER, "core:pikeman", BattleHex(10, 5), 500, 80);
@@ -337,7 +337,7 @@ TEST_F(ConfluxCombatSpecialtyTest, StormHeraldVisualHopDoesNotMoveShooterBesideD
 	ASSERT_NO_FATAL_FAILURE(specialist("core:aenain", 1));
 	ASSERT_NO_FATAL_FAILURE(initializeSpecialty());
 	ASSERT_NO_FATAL_FAILURE(emptyField());
-	auto * source = place(BattleSide::ATTACKER, "core:airElemental", BattleHex(2, 5), 10, 1000);
+	auto * source = place(BattleSide::ATTACKER, "core:airElemental", BattleHex(8, 5), 10, 1000);
 	auto * primary = place(BattleSide::DEFENDER, "core:hydra", BattleHex(12, 5), 500, 100);
 	auto * adjacent = place(BattleSide::DEFENDER, "core:hydra", BattleHex(12, 4), 500, 90);
 	ASSERT_TRUE(source && primary && adjacent);

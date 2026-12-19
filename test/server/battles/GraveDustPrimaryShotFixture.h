@@ -86,7 +86,7 @@ protected:
 		remove.battleID = battle()->getBattleID();
 		for(const auto * unit : battle()->battleGetAllUnits(false)) remove.changedStacks.emplace_back(unit->unitId(), UnitChanges::EOperation::REMOVE);
 		gameHandler->sendAndApply(remove);
-		actor = addStack(BattleSide::ATTACKER, creature, watch ? BattleHex(14, 5) : BattleHex(3, 5), 20);
+		actor = addStack(BattleSide::ATTACKER, creature, watch ? BattleHex(upgraded ? 13 : 12, 5) : BattleHex(5, 5), 20);
 		victim = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), watch ? BattleHex(2, 5) : melee ? BattleHex(4, 5) : BattleHex(12, 5), victimCount);
 		collateral = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), watch ? BattleHex(2, 7) : BattleHex(12, 6), 200);
 		ASSERT_NE(actor, nullptr); ASSERT_NE(victim, nullptr); ASSERT_NE(collateral, nullptr);

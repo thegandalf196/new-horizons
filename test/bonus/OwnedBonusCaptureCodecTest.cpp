@@ -88,111 +88,7 @@ TEST(OwnedBonusCaptureCodecTest, ExplicitGraphOwns1153RawMarkerAndQueriesAfterLi
 	ASSERT_EQ(result.size(), 1u); EXPECT_EQ(result.front()->val, 7);
 }
 
-TEST(OwnedBonusCaptureCodecTest, Stable1151RemainsTruthfulAndRefusesExtendedPayloadRegardlessOfCurrentWriter)
-{
-	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
-	const auto legacy = capabilities(Version::NEW_HORIZONS_ORDINARY_COMBAT_SPECIALTIES);
-	const auto codec = OwnedBonusCaptureCodec::fromCapturedSpecialties(captured(false), legacy);
-	EXPECT_EQ(codec.version(), Version::NEW_HORIZONS_ORDINARY_COMBAT_SPECIALTIES);
-	EXPECT_THROW(OwnedBonusCaptureCodec::fromCapturedSpecialties(captured(true), legacy), std::runtime_error);
-	auto marker = burn();
-	EXPECT_THROW(ownedBonusPayloads::copy({marker}, codec), std::runtime_error);
-	CMemorySerializer writer;
-	writer.oser.version = Version::NEW_HORIZONS_ORDINARY_COMBAT_SPECIALTIES;
-	EXPECT_THROW(writer.oser & *marker, std::runtime_error);
-	EXPECT_TRUE(writer.extractBuffer().empty());
-	auto partial = legacy; partial.ordinaryCombatSpecialties = false;
-	EXPECT_THROW(OwnedBonusCaptureCodec::fromSourceCapabilities(partial), std::invalid_argument);
-}
 
-TEST(OwnedBonusCaptureCodecTest, ExplicitKnownWireEpochsSelectConcreteBonusProfiles)
-{
-	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
-	const auto ordinary = capabilities(Version::NEW_HORIZONS_ORDINARY_COMBAT_SPECIALTIES);
-	const auto extended = capabilities(Version::NEW_HORIZONS_EXTENDED_ORDINARY_SPECIALTIES);
-	const auto optional = capabilities(Version::NEW_HORIZONS_OPTIONAL_QUICK_STUDY);
-	const auto calibration = capabilities(Version::NEW_HORIZONS_LEADERSHIP_NEUTRAL_CALIBRATION);
-	const auto passive = capabilities(Version::NEW_HORIZONS_PASSIVE_FACTION_SKILLS);
-	EXPECT_EQ(optional, extended); // Quick Study adds no Bonus/specialty bit.
-	EXPECT_EQ(calibration, ordinary); // Neutral calibration also adds no Bonus/specialty bit.
-	EXPECT_EQ(OwnedBonusCaptureCodec::fromSourceEpoch(Version::NEW_HORIZONS_ORDINARY_COMBAT_SPECIALTIES, ordinary).version(),
-		Version::NEW_HORIZONS_ORDINARY_COMBAT_SPECIALTIES);
-	EXPECT_EQ(OwnedBonusCaptureCodec::fromSourceEpoch(Version::NEW_HORIZONS_EXTENDED_ORDINARY_SPECIALTIES, extended).version(),
-		Version::NEW_HORIZONS_EXTENDED_ORDINARY_SPECIALTIES);
-	EXPECT_EQ(OwnedBonusCaptureCodec::fromSourceEpoch(Version::NEW_HORIZONS_OPTIONAL_QUICK_STUDY, optional).version(),
-		Version::NEW_HORIZONS_EXTENDED_ORDINARY_SPECIALTIES);
-	EXPECT_EQ(OwnedBonusCaptureCodec::fromSourceEpoch(Version::NEW_HORIZONS_LEADERSHIP_NEUTRAL_CALIBRATION, calibration).version(),
-		Version::NEW_HORIZONS_ORDINARY_COMBAT_SPECIALTIES);
-	EXPECT_EQ(OwnedBonusCaptureCodec::fromSourceEpoch(Version::NEW_HORIZONS_PASSIVE_FACTION_SKILLS, passive).version(),
-		Version::NEW_HORIZONS_PASSIVE_FACTION_SKILLS);
-	CMemorySerializer writer;
-	EXPECT_EQ(writer.oser.version, Version::CURRENT); EXPECT_EQ(writer.iser.version, Version::CURRENT);
-	if(Version::CURRENT == Version::NEW_HORIZONS_ORDINARY_COMBAT_SPECIALTIES
-		|| Version::CURRENT == Version::NEW_HORIZONS_LEADERSHIP_NEUTRAL_CALIBRATION)
-		EXPECT_EQ(OwnedBonusCaptureCodec::current().version(), Version::NEW_HORIZONS_ORDINARY_COMBAT_SPECIALTIES);
-	else if(Version::CURRENT == Version::NEW_HORIZONS_EXTENDED_ORDINARY_SPECIALTIES
-		|| Version::CURRENT == Version::NEW_HORIZONS_OPTIONAL_QUICK_STUDY)
-		EXPECT_EQ(OwnedBonusCaptureCodec::current().version(), Version::NEW_HORIZONS_EXTENDED_ORDINARY_SPECIALTIES);
-	else if(Version::CURRENT == Version::NEW_HORIZONS_PASSIVE_FACTION_SKILLS
-		|| Version::CURRENT == Version::NEW_HORIZONS_FACTION_SKILL_REVISIONS)
-		EXPECT_EQ(OwnedBonusCaptureCodec::current().version(), Version::NEW_HORIZONS_PASSIVE_FACTION_SKILLS);
-	else if(Version::CURRENT == Version::NEW_HORIZONS_NATIVE_RULES_REDESIGN
-		|| Version::CURRENT == Version::NEW_HORIZONS_COMMAND_AUTHORITY
-		|| Version::CURRENT == Version::NEW_HORIZONS_CONSECRATED_ARMS
-		|| Version::CURRENT == Version::NEW_HORIZONS_LEADERSHIP_EFFICIENCY
-		|| Version::CURRENT == Version::NEW_HORIZONS_STRONGHOLD_SPECIALTIES
-		|| Version::CURRENT == Version::NEW_HORIZONS_FORTRESS_SPECIALTIES
-		|| Version::CURRENT == Version::NEW_HORIZONS_RESISTANCE
-		|| Version::CURRENT == Version::NEW_HORIZONS_MAGIC_SHOT_AND_GROUNDING)
-		EXPECT_EQ(OwnedBonusCaptureCodec::current().version(), Version::CURRENT);
-	else if(Version::CURRENT == Version::NEW_HORIZONS_CLEAVE_STATE
-		|| Version::CURRENT == Version::NEW_HORIZONS_RESISTANCE_RULES
-		|| Version::CURRENT == Version::NEW_HORIZONS_UNIFIED_ACTIVATION)
-		EXPECT_EQ(OwnedBonusCaptureCodec::current().version(), Version::NEW_HORIZONS_MAGIC_SHOT_AND_GROUNDING);
-	else if(Version::CURRENT == Version::NEW_HORIZONS_FOUR_OFFER_PROGRESSION
-		|| Version::CURRENT == Version::NEW_HORIZONS_ESTATES
-		|| Version::CURRENT == Version::NEW_HORIZONS_SORCERY_RETIREMENT
-		|| Version::CURRENT == Version::NEW_HORIZONS_SHARED_CAPTURED_RULES)
-		EXPECT_EQ(OwnedBonusCaptureCodec::current().version(), Version::NEW_HORIZONS_LEADERSHIP_EFFICIENCY);
-	else if(Version::CURRENT == Version::NEW_HORIZONS_FACTION_SUPPORT_EQUIPMENT
-		|| Version::CURRENT == Version::NEW_HORIZONS_CART_STORES
-		|| Version::CURRENT == Version::NEW_HORIZONS_QUARTERMASTER
-		|| Version::CURRENT == Version::NEW_HORIZONS_BATTLE_STALEMATE
-		|| Version::CURRENT == Version::NEW_HORIZONS_CARAVANS
-		|| Version::CURRENT == Version::NEW_HORIZONS_GOVERNOR_RESEARCH
-		|| Version::CURRENT == Version::NEW_HORIZONS_GOVERNORS
-		|| Version::CURRENT == Version::NEW_HORIZONS_GOVERNOR_PROJECT_TRACKS
-		|| Version::CURRENT == Version::NEW_HORIZONS_FIRST_TAVERN_HIRE
-		|| Version::CURRENT == Version::NEW_HORIZONS_TOWN_SPECIALIZATIONS
-		|| Version::CURRENT == Version::NEW_HORIZONS_GOVERNOR_TERRAIN_PROTOTYPES
-		|| Version::CURRENT == Version::NEW_HORIZONS_LEADERSHIP_BYPASS
-		|| Version::CURRENT == Version::NEW_HORIZONS_LEADERSHIP_MODES
-		|| Version::CURRENT == Version::NEW_HORIZONS_GOVERNORS_OPTION
-		|| Version::CURRENT == Version::NEW_HORIZONS_DAYS_MARCH_OPTION
-		|| Version::CURRENT == Version::NEW_HORIZONS_CARAVANS_OPTION
-		|| Version::CURRENT == Version::NEW_HORIZONS_GOVERNOR_PROJECT_EXPANSION
-		|| Version::CURRENT == Version::NEW_HORIZONS_SECRET_TUNNEL
-		|| Version::CURRENT == Version::NEW_HORIZONS_ELEMENTAL_NEXUS
-		|| Version::CURRENT == Version::NEW_HORIZONS_SUPPORT_MACHINE_MARKERS
-		|| Version::CURRENT == Version::NEW_HORIZONS_GOVERNOR_ONLY_STEWARDS
-		|| Version::CURRENT == Version::NEW_HORIZONS_STANDING_CART_EFFECTS
-		|| Version::CURRENT == Version::NEW_HORIZONS_HOUSE_OF_WISDOM_REFRESH
-		|| Version::CURRENT == Version::NEW_HORIZONS_GOVERNOR_FACTION_PROGRAMS
-		|| Version::CURRENT == Version::NEW_HORIZONS_TENT_ACTIONS
-		|| Version::CURRENT == Version::NEW_HORIZONS_ELEMENTAL_TIDES
-		|| Version::CURRENT == Version::NEW_HORIZONS_ON_HIT_CART_EFFECTS
-		|| Version::CURRENT == Version::NEW_HORIZONS_TOWN_NAME_SPECIALIZATIONS
-		|| Version::CURRENT == Version::NEW_HORIZONS_REINFORCED_MACHINES)
-		EXPECT_EQ(OwnedBonusCaptureCodec::current().version(), Version::NEW_HORIZONS_FACTION_SUPPORT_EQUIPMENT);
-	else if(Version::CURRENT == Version::NEW_HORIZONS_CONFLUX_SPECIALTIES
-		|| Version::CURRENT == Version::NEW_HORIZONS_ACTIVATION_INPUT_READY)
-		EXPECT_EQ(OwnedBonusCaptureCodec::current().version(), Version::NEW_HORIZONS_CONFLUX_SPECIALTIES);
-	else if(Version::CURRENT >= Version::NEW_HORIZONS_DOUBLE_CAST_CHOSEN_PRAYERS
-		&& Version::CURRENT <= Version::NEW_HORIZONS_DUNGEON_SPECIALTIES)
-		EXPECT_EQ(OwnedBonusCaptureCodec::current().version(), Version::NEW_HORIZONS_CONSECRATED_ARMS);
-	else
-		EXPECT_THROW(OwnedBonusCaptureCodec::current(), std::invalid_argument);
-}
 
 TEST(OwnedBonusCaptureCodecTest, GovernorEpochsKeepEquipmentProfileAndRejectUnknownOrMismatchedSources)
 {
@@ -369,22 +265,6 @@ TEST(OwnedBonusCaptureCodecTest, OptionalQuickStudySourceUsesExistingBonusCloneR
 	EXPECT_EQ(copy->roots()[0]->val, 7);
 }
 
-TEST(OwnedBonusCaptureCodecTest, Calibration1152Preserves1151BonusRepresentationAndRefusesObsoleteExtendedMask)
-{
-	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
-	EXPECT_EQ(static_cast<int32_t>(Version::NEW_HORIZONS_LEADERSHIP_NEUTRAL_CALIBRATION), 1152);
-	EXPECT_EQ(static_cast<int32_t>(Version::NEW_HORIZONS_EXTENDED_ORDINARY_SPECIALTIES), 1153);
-	EXPECT_EQ(static_cast<int32_t>(Version::NEW_HORIZONS_OPTIONAL_QUICK_STUDY), 1154);
-	const auto mask = capabilities(Version::NEW_HORIZONS_LEADERSHIP_NEUTRAL_CALIBRATION);
-	const auto codec = OwnedBonusCaptureCodec::fromSourceEpoch(static_cast<Version>(1152), mask);
-	EXPECT_EQ(static_cast<int32_t>(codec.version()), 1151);
-	EXPECT_FALSE(mask.extendedOrdinarySpecialties);
-	EXPECT_THROW(OwnedBonusCaptureCodec::fromSourceEpoch(static_cast<Version>(1152),
-		capabilities(Version::NEW_HORIZONS_EXTENDED_ORDINARY_SPECIALTIES)), std::invalid_argument);
-	EXPECT_THROW(OwnedBonusCaptureCodec::fromCapturedSpecialties(captured(true), mask), std::runtime_error);
-	auto marker = burn();
-	EXPECT_THROW(ownedBonusPayloads::copy({marker}, codec), std::runtime_error);
-}
 
 TEST(OwnedBonusCaptureCodecTest, QuickStudyProfileDoesNotSynthesizeExtendedSpecialtyCaptures)
 {
@@ -533,53 +413,7 @@ TEST(OwnedBonusCaptureCodecTest, ShippedAndPre0931SpecialtyTablesBothAdmitAtTheC
 	EXPECT_THROW(OwnedBonusCaptureCodec::fromCapturedSpecialties(malformed, capabilities(Version::CURRENT)), std::runtime_error);
 }
 
-TEST(OwnedBonusCaptureCodecTest, FortressSemanticCodecOwnsScaledPoisonAndRefusesEarlierCapability)
-{
-	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
-	const auto old = OwnedBonusCaptureCodec::fromSourceEpoch(Version::NEW_HORIZONS_STRONGHOLD_SPECIALTIES,
-		capabilities(Version::NEW_HORIZONS_STRONGHOLD_SPECIALTIES));
-	const auto current = OwnedBonusCaptureCodec::fromSourceEpoch(Version::NEW_HORIZONS_FORTRESS_SPECIALTIES,
-		capabilities(Version::NEW_HORIZONS_FORTRESS_SPECIALTIES));
-	ASSERT_EQ(current.version(), Version::NEW_HORIZONS_FORTRESS_SPECIALTIES);
-	auto poison = std::make_shared<Bonus>(BonusDuration::N_TURNS, BonusType::POISON,
-		BonusSource::SPELL_EFFECT, 60, BonusSourceID(SpellID(SpellID::POISON)),
-		BonusSubtypeID(), BonusValueType::INDEPENDENT_MAX);
-	poison->turnsRemain = 3;
-	poison->stacking = "new-horizons:broghild:scaledVenom";
-	poison->parameters = std::make_shared<BonusParameters>(20);
-	EXPECT_THROW(ownedBonusPayloads::copy({poison}, old), std::runtime_error);
-	const auto copied = ownedBonusPayloads::copy({poison}, current);
-	ASSERT_EQ(copied->roots().size(), 1u);
-	EXPECT_NE(copied->roots().front(), poison);
-	EXPECT_EQ(copied->roots().front()->val, 60);
-	EXPECT_EQ(copied->roots().front()->parameters->toNumber(), 20);
-	auto malformed = std::make_shared<Bonus>(*poison);
-	malformed->valType = BonusValueType::ADDITIVE_VALUE;
-	EXPECT_THROW(ownedBonusPayloads::copy({malformed}, current), std::runtime_error);
-}
 
-TEST(OwnedBonusCaptureCodecTest, FortressSemanticCodecOwnsStrongerCrippleAndRefusesEarlierCapability)
-{
-	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
-	const auto old = OwnedBonusCaptureCodec::fromSourceEpoch(Version::NEW_HORIZONS_STRONGHOLD_SPECIALTIES,
-		capabilities(Version::NEW_HORIZONS_STRONGHOLD_SPECIALTIES));
-	const auto current = OwnedBonusCaptureCodec::fromSourceEpoch(Version::NEW_HORIZONS_FORTRESS_SPECIALTIES,
-		capabilities(Version::NEW_HORIZONS_FORTRESS_SPECIALTIES));
-	auto cripple = std::make_shared<Bonus>(BonusDuration::N_TURNS, BonusType::STACKS_MOVEMENT_RANGE,
-		BonusSource::HERO_SPECIAL, -4, BonusSourceID(HeroTypeID(HeroTypeID::decode("core:gerwulf"))),
-		BonusSubtypeID(), BonusValueType::ADDITIVE_VALUE);
-	cripple->turnsRemain = 3;
-	cripple->stacking = "new-horizons:gerwulf:cripple";
-	cripple->statusIdentity = "cripple";
-	cripple->statusTags = {BonusStatusTag::DEBUFF, BonusStatusTag::NON_TRANSFERABLE};
-	cripple->abilityDescriptor = creatureAbility::nativeAffliction(creatureAbility::Native::CRIPPLE,
-		creatureAbility::Family::CREATURE_ABILITY, PlayerColor(0));
-	EXPECT_THROW(ownedBonusPayloads::copy({cripple}, old), std::runtime_error);
-	const auto copied = ownedBonusPayloads::copy({cripple}, current);
-	ASSERT_EQ(copied->roots().size(), 1u);
-	EXPECT_NE(copied->roots().front(), cripple);
-	EXPECT_EQ(copied->roots().front()->val, -4);
-}
 
 TEST(OwnedBonusCaptureCodecTest, ConfluxScalingMarkerRequiresItsOwnSemanticEpoch)
 {

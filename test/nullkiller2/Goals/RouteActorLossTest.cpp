@@ -279,10 +279,31 @@ public:
 			{
 				const auto targets = b->battleGetStacksIf([](const CStack * s)
 					{ return s->alive() && s->unitSide() == BattleSide::ATTACKER; });
-				if(targets.size() != 1 || !b->battleCanShoot(active, targets.front()->getPosition()))
+				if(targets.size() != 1)
 					throw std::runtime_error("Normal defeat requires the ordinary ranged target and remaining shots");
-				action = BattleAction::makeShotAttack(active, targets.front());
-				++shots;
+				if(b->battleCanShoot(active, targets.front()->getPosition()))
+				{
+					action = BattleAction::makeShotAttack(active, targets.front());
+					++shots;
+				}
+				else
+				{
+					const auto reachable = b->battleGetAvailableHexes(active, false);
+					BattleHex best = BattleHex::INVALID;
+					int bestDist = BattleHex::getDistance(active->getPosition(), targets.front()->getPosition());
+					for(const auto & hex : reachable)
+					{
+						const int d = BattleHex::getDistance(hex, targets.front()->getPosition());
+						if(d < bestDist)
+						{
+							bestDist = d;
+							best = hex;
+						}
+					}
+					if(!best.isValid())
+						throw std::runtime_error("Normal defeat requires the ordinary ranged target and remaining shots");
+					action = BattleAction::makeMove(active, best);
+				}
 			}
 			submit(b->getBattleID(), b->battleGetActionController(active), action);
 		}

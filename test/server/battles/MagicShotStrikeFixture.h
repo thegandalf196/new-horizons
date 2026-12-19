@@ -71,10 +71,18 @@ protected:
 		ASSERT_TRUE(spell.hasValue());
 		SetStackEffect effect;
 		effect.battleID = battle()->getBattleID();
-		effect.toAdd.emplace_back(unit->unitId(), newHorizonsFocusMagic::enchantment(*unit, spell));
+		effect.toAdd.emplace_back(unit->unitId(), newHorizonsFocusMagic::magicShotEnchantment(*unit, spell, 1));
 		gameHandler->sendAndApply(effect);
-		ASSERT_TRUE(newHorizonsFocusMagic::converted(*unit));
-		ASSERT_EQ(newHorizonsFocusMagic::charges(*unit), 3);
+		auto state = unit->acquireState();
+		state->shots.reset();
+		BattleUnitsChanged changed;
+		changed.battleID = battle()->getBattleID();
+		UnitChanges update(unit->unitId(), UnitChanges::EOperation::UPDATE);
+		update.data = state->save();
+		changed.changedStacks.push_back(std::move(update));
+		gameHandler->sendAndApply(changed);
+		ASSERT_TRUE(newHorizonsFocusMagic::active(*unit));
+		ASSERT_GT(unit->shots.available(), 0);
 	}
 
 	void shoot(CStack * source, CStack * target)

@@ -208,7 +208,7 @@ TEST_F(NewHorizonsLivingInfernoBattleTest, LethalOverwatchKeepsOnlyCommittedTrai
 	const SecondarySkill skill(SecondarySkill::decode("new-horizons:battlecraft"));
 	defenderSideHero->setSecSkillLevel(skill, MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
 	defenderSideHero->applyPerkSelection({"new-horizons:battlecraft", "new-horizons:battlecraft.overwatch"});
-	auto * shooter = addStack(BattleSide::DEFENDER, creatureByName("core:archer"), BattleHex(14, 5), 10000);
+	auto * shooter = addStack(BattleSide::DEFENDER, creatureByName("core:grandElf"), BattleHex(14, 5), 10000);
 	forceMaximumDamage(shooter);
 	battle()->moveUnit(source->unitId(), BattleHex(2, 5));
 	battle()->activeStack = shooter->unitId();

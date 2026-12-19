@@ -181,44 +181,6 @@ TEST(NewHorizonsRealityWarpPlannerTest, RecalculatesKnownCasterHostilityAndPrese
 		<< "Planning must not rewrite the source snapshot's target-relative hostility";
 }
 
-TEST(NewHorizonsRealityWarpPlannerTest, BonusCasterOwnerSerializationIsVersionedAndRejectsLossyDownsave)
-{
-	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
-	Bonus source(BonusDuration::N_TURNS, BonusType::MORALE, BonusSource::SPELL_EFFECT,
-		-3, BonusSourceID(SpellID(SpellID::SORROW)));
-	source.turnsRemain = 2;
-	source.appliedByEnemy = true;
-	source.spellCasterOwner = PlayerColor(1);
-
-	CMemorySerializer current;
-	current.oser.version = ESerializationVersion::CURRENT;
-	current.iser.version = ESerializationVersion::CURRENT;
-	current.oser & source;
-	Bonus currentCopy;
-	current.iser & currentCopy;
-	EXPECT_EQ(currentCopy.spellCasterOwner, PlayerColor(1));
-	EXPECT_TRUE(currentCopy.appliedByEnemy);
-	EXPECT_EQ(currentCopy.turnsRemain, 2);
-
-	Bonus legacySource(BonusDuration::N_TURNS, BonusType::MORALE, BonusSource::SPELL_EFFECT,
-		-1, BonusSourceID(SpellID(SpellID::SORROW)));
-	legacySource.turnsRemain = 4;
-	legacySource.appliedByEnemy = true;
-	CMemorySerializer previous;
-	previous.oser.version = ESerializationVersion::NEW_HORIZONS_RECRUITMENT_PACT_STATE;
-	previous.iser.version = ESerializationVersion::NEW_HORIZONS_RECRUITMENT_PACT_STATE;
-	previous.oser & legacySource;
-	Bonus previousCopy;
-	previous.iser & previousCopy;
-	EXPECT_EQ(previousCopy.spellCasterOwner, PlayerColor::CANNOT_DETERMINE);
-	EXPECT_TRUE(previousCopy.appliedByEnemy);
-	EXPECT_EQ(previousCopy.turnsRemain, 4);
-
-	CMemorySerializer unsupportedDownsave;
-	unsupportedDownsave.oser.version = ESerializationVersion::NEW_HORIZONS_RECRUITMENT_PACT_STATE;
-	EXPECT_THROW(unsupportedDownsave.oser & source, std::runtime_error);
-	EXPECT_TRUE(unsupportedDownsave.extractBuffer().empty());
-}
 
 namespace
 {

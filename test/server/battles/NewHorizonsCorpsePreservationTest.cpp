@@ -223,6 +223,7 @@ protected:
 		shooter = findArmyStack(BattleSide::ATTACKER, creatureById("core:archer"));
 		ASSERT_NE(target, nullptr);
 		ASSERT_NE(shooter, nullptr);
+		battle()->getStack(shooter->unitId())->setPosition(BattleHex(9, 5));
 		beginCombat();
 	}
 

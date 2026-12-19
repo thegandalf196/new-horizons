@@ -226,7 +226,7 @@ TEST_F(NewHorizonsCommandingPresenceTest, FocusFireCoversItsShooterCohortButNotM
 	preparePresenceBattle();
 	auto * shooter = addStack(BattleSide::ATTACKER, creatureByName("core:archer"), BattleHex(3, 5), 100);
 	auto * melee = addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), BattleHex(5, 5), 100);
-	auto * target = addStack(BattleSide::DEFENDER, creatureByName("core:angel"), BattleHex(14, 5), 100);
+	auto * target = addStack(BattleSide::DEFENDER, creatureByName("core:angel"), BattleHex(9, 5), 100);
 	beginPresenceCombat(shooter);
 	giveNegativeMorale(shooter);
 	giveNegativeMorale(melee);

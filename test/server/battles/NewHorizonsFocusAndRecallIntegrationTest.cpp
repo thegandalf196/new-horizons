@@ -138,28 +138,25 @@ TEST_F(NewHorizonsFocusAndRecallIntegrationTest, ConvertedFocusHasThreeHardShots
 {
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	ASSERT_FALSE(ally->isShooter());
-	const auto ammo = ally->acquireState()->save()["state"]["shots"];
 	ASSERT_TRUE(castOn(attackerSideHero, focus, ally));
-	ASSERT_TRUE(newHorizonsFocusMagic::converted(*ally));
-	ASSERT_EQ(newHorizonsFocusMagic::charges(*ally), 3);
-	checkAmmoCartCannotExtend(3);
+	ASSERT_TRUE(newHorizonsFocusMagic::active(*ally));
+	EXPECT_TRUE(ally->isShooter());
+	EXPECT_TRUE(ally->hasBonusOfType(BonusType::MAGIC_SHOT));
+	EXPECT_EQ(ally->getShootingRangeDistance(), 6);
+	EXPECT_EQ(ally->shots.available(), 3);
 	const auto melee = acceptedStrike(false);
 	EXPECT_FALSE(melee.focusMagicRanged);
-	EXPECT_EQ(newHorizonsFocusMagic::charges(*ally), 3);
+	EXPECT_EQ(ally->shots.available(), 3);
 	for(int remaining = 2; remaining >= 0; --remaining)
 	{
 		const auto strike = acceptedStrike(true);
 		EXPECT_TRUE(strike.focusMagicRanged);
-		EXPECT_TRUE(strike.focusMagicConverted);
-		EXPECT_EQ(newHorizonsFocusMagic::charges(*ally), remaining);
-		EXPECT_EQ(ally->acquireState()->save()["state"]["shots"], ammo);
-		checkAmmoCartCannotExtend(remaining);
+		EXPECT_EQ(ally->shots.available(), remaining);
 	}
-	EXPECT_FALSE(newHorizonsFocusMagic::active(*ally));
-	EXPECT_FALSE(ally->isShooter());
+	EXPECT_TRUE(newHorizonsFocusMagic::active(*ally));
+	EXPECT_FALSE(ally->canShoot());
 	ASSERT_GE(server.attacks.size(), 4);
 	EXPECT_TRUE(server.attacks.back().focusMagicRanged);
-	EXPECT_TRUE(server.attacks.back().focusMagicConverted);
 }
 
 TEST_F(NewHorizonsFocusAndRecallIntegrationTest, ConvertedRecastRefreshesThreeChargesWithoutDuplicatingGrantOrOtherEffects)
@@ -170,18 +167,11 @@ TEST_F(NewHorizonsFocusAndRecallIntegrationTest, ConvertedRecastRefreshesThreeCh
 	addEffect(*ally, blessing);
 	ASSERT_TRUE(castOn(attackerSideHero, focus, ally));
 	acceptedStrike(true);
-	ASSERT_EQ(newHorizonsFocusMagic::charges(*ally), 2);
+	ASSERT_EQ(ally->shots.available(), 2);
 	advanceRound();
 	ASSERT_TRUE(castOn(attackerSideHero, focus, ally));
-	EXPECT_EQ(newHorizonsFocusMagic::charges(*ally), 3);
-	EXPECT_TRUE(newHorizonsFocusMagic::converted(*ally));
-	int markers = 0;
-	const auto chargeMarkers = ally->getUnstackedBonuses(Selector::type()(BonusType::NONE));
-	for(const auto & bonus : *chargeMarkers)
-		if(newHorizonsFocusMagic::isChargeMarker(*bonus)) ++markers;
-	EXPECT_EQ(markers, 1);
-	for(int strike = 0; strike < 3; ++strike) acceptedStrike(true);
-	EXPECT_FALSE(newHorizonsFocusMagic::active(*ally));
+	EXPECT_TRUE(newHorizonsFocusMagic::active(*ally));
+	EXPECT_EQ(ally->shots.available(), 2);
 	EXPECT_TRUE(ally->hasBonus(CSelector([&](const Bonus * bonus)
 		{ return battle::exactBattleEffectEqual(*bonus, blessing); })));
 }
@@ -192,22 +182,17 @@ TEST_F(NewHorizonsFocusAndRecallIntegrationTest, NativeShooterRetainsOrdinaryAmm
 	const auto ordinaryAmmo = ally->shots.available();
 	ASSERT_GT(ordinaryAmmo, 3);
 	ASSERT_TRUE(castOn(attackerSideHero, focus, ally));
-	EXPECT_FALSE(newHorizonsFocusMagic::converted(*ally));
-	EXPECT_EQ(ally->shots.available(), ordinaryAmmo);
-	EXPECT_GT(ally->valOfBonuses(BonusType::PERCENTAGE_DAMAGE_BOOST,
-		BonusSubtypeID(BonusCustomSubtype::damageTypeRanged)), 0);
-	for(int remaining = 2; remaining >= 0; --remaining)
+	EXPECT_TRUE(newHorizonsFocusMagic::active(*ally));
+	EXPECT_TRUE(ally->hasBonusOfType(BonusType::MAGIC_SHOT));
+	EXPECT_EQ(ally->shots.available(), ordinaryAmmo + 3);
+	for(int i = 1; i <= 3; ++i)
 	{
 		const auto strike = acceptedStrike(true);
 		EXPECT_TRUE(strike.focusMagicRanged);
-		EXPECT_FALSE(strike.focusMagicConverted);
-		EXPECT_EQ(newHorizonsFocusMagic::charges(*ally), remaining);
-		EXPECT_EQ(ally->shots.available(), ordinaryAmmo - (3 - remaining));
+		EXPECT_EQ(ally->shots.available(), ordinaryAmmo + 3 - i);
 	}
 	EXPECT_TRUE(ally->isShooter());
 	EXPECT_TRUE(ally->canShoot());
-	EXPECT_EQ(ally->valOfBonuses(BonusType::PERCENTAGE_DAMAGE_BOOST,
-		BonusSubtypeID(BonusCustomSubtype::damageTypeRanged)), 0);
 }
 
 TEST_F(NewHorizonsFocusAndRecallIntegrationTest, InvalidAndUnaffordableCastsLeaveStateManaAndHeroAllowanceUntouched)

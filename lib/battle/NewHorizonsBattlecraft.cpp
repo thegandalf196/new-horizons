@@ -56,8 +56,12 @@ int overwatchRange(const battle::Unit * shooter)
 {
 	if(!shooter)
 		return 0;
-	const auto limited = shooter->getBonus(Selector::type()(BonusType::LIMITED_SHOOTING_RANGE));
-	return limited ? std::clamp(static_cast<int>(limited->val), 0, OVERWATCH_RANGE) : OVERWATCH_RANGE;
+	if(const auto * state = dynamic_cast<const battle::CUnitState *>(shooter))
+		return std::clamp(static_cast<int>(state->getShootingRangeDistance()), 0, OVERWATCH_RANGE);
+	int result = OVERWATCH_RANGE;
+	for(const auto bonuses = shooter->getBonusesOfType(BonusType::LIMITED_SHOOTING_RANGE); const auto & bonus : *bonuses)
+		result = std::min(result, std::max(0, static_cast<int>(bonus->val)));
+	return result;
 }
 
 bool hasBattlefieldMastery(const CGHeroInstance * hero)

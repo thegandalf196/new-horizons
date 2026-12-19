@@ -122,7 +122,7 @@ TEST_F(HorizonsBattleAITest, ShootsTheActiveThreatWithoutWakingBlindedSurvivors)
 	startBattle();
 	auto * shooter = addStack(BattleSide::ATTACKER, CreatureID::ARCHER, BattleHex(leftHex - 5), 12);
 	auto * blinded = addStack(BattleSide::DEFENDER, CreatureID::ARCHER, BattleHex(rightHex), 100);
-	auto * threat = addStack(BattleSide::DEFENDER, CreatureID::ARCHER, BattleHex(rightHex + 6 - GameConstants::BFIELD_WIDTH), 20);
+	auto * threat = addStack(BattleSide::DEFENDER, CreatureID::ARCHER, BattleHex(7, 4), 20);
 	beginCombat();
 	blinded->addNewBonus(std::make_shared<Bonus>(BonusDuration::UNTIL_BEING_ATTACKED, BonusType::NOT_ACTIVE,
 		BonusSource::SPELL_EFFECT, 1, BonusSourceID(SpellID(SpellID::BLIND))));
@@ -231,7 +231,7 @@ TEST_F(HorizonsBattleAITest, FocusEnablesAnUnengagedMeleeStackToTakeARangedShot)
 	auto * ogres = addStack(BattleSide::ATTACKER, ogre, BattleHex(2, 2), 34);
 	auto * engaged = addStack(BattleSide::ATTACKER, ogre, BattleHex(11, 7), 80);
 	auto * archers = addStack(BattleSide::ATTACKER, CreatureID::ARCHER, BattleHex(3, 9), 2);
-	addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(13, 2), 60);
+	addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(8, 2), 60);
 	addStack(BattleSide::DEFENDER, ogre, BattleHex(12, 7), 30);
 	beginCombat();
 	connect();
@@ -243,10 +243,10 @@ TEST_F(HorizonsBattleAITest, FocusEnablesAnUnengagedMeleeStackToTakeARangedShot)
 	ASSERT_EQ(callback->sent->actionType, EActionType::HERO_SPELL);
 	ASSERT_EQ(callback->sent->spell, focus);
 	ASSERT_TRUE(submitCaptured());
-	ASSERT_TRUE(newHorizonsFocusMagic::converted(*ogres));
+	ASSERT_TRUE(newHorizonsFocusMagic::active(*ogres));
 	EXPECT_FALSE(newHorizonsFocusMagic::active(*engaged));
 	EXPECT_FALSE(newHorizonsFocusMagic::active(*archers));
-	ASSERT_EQ(newHorizonsFocusMagic::charges(*ogres), newHorizonsFocusMagic::MAX_CHARGES);
+	ASSERT_EQ(ogres->shots.available(), 3);
 	callback->sent.reset();
 	controller->activeStack(BattleID(0), ogres);
 	ASSERT_TRUE(callback->sent);
@@ -257,7 +257,7 @@ TEST_F(HorizonsBattleAITest, FocusEnablesAnUnengagedMeleeStackToTakeARangedShot)
 	const auto before = victim->getAvailableHealth();
 	ASSERT_TRUE(submitCaptured());
 	EXPECT_LT(victim->getAvailableHealth(), before);
-	EXPECT_EQ(newHorizonsFocusMagic::charges(*ogres), newHorizonsFocusMagic::MAX_CHARGES - 1);
+	EXPECT_EQ(ogres->shots.available(), 2);
 }
 
 TEST_F(HorizonsBattleAITest, HeroRestoresActualCasualties)
@@ -454,8 +454,8 @@ TEST_F(HorizonsSupportMachineTest, LizardmenWithAVenomCauldronPoisonAFreshTarget
 	ASSERT_NO_FATAL_FAILURE(equip("new-horizons:venomCauldron", ArtifactPosition::MACH2));
 	ASSERT_NO_FATAL_FAILURE(openBattle());
 	auto * shooter = addStack(BattleSide::ATTACKER, creatureByName("core:lizardman"), BattleHex(4, 5), 40);
-	auto * poisoned = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(10, 4), 100);
-	auto * fresh = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(10, 6), 100);
+	auto * poisoned = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(7, 4), 100);
+	auto * fresh = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(7, 6), 100);
 	ASSERT_TRUE(newHorizonsBulwark::applyPhysicalPoison(poisoned, 150, shooter->unitId()));
 	ASSERT_TRUE(battle()->battleCanShootAction(shooter, poisoned->getPosition()));
 	ASSERT_TRUE(battle()->battleCanShootAction(shooter, fresh->getPosition()));
@@ -558,8 +558,9 @@ TEST_F(HorizonsBattleAITest, WalksIntoContactToDenyAVolleyWhenRetaliationWouldKi
 		ASSERT_TRUE(gameHandler->changeStackCount(slot, 80, ChangeValueMode::ABSOLUTE));
 	}
 	startBattle();
-	const auto * archers = battle()->battleAliveUnits(BattleSide::ATTACKER).front();
+	auto * archers = battle()->getStack(battle()->battleAliveUnits(BattleSide::ATTACKER).front()->unitId());
 	const auto * shooter = battle()->battleAliveUnits(BattleSide::DEFENDER).front();
+	archers->setPosition(BattleHex(shooter->getPosition().toInt() - 6));
 	auto * blocker = addStack(BattleSide::ATTACKER, CreatureID(CreatureID::decode("core:pikeman")),
 		BattleHex(shooter->getPosition().toInt() - 3), 1);
 	beginCombat();
