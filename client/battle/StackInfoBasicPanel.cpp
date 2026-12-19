@@ -138,7 +138,8 @@ newHorizonsBattleStatus::DefendStatus currentDefendStatus(
 		return result;
 
 	result.defending = true;
-	if(!battleCallback || !newHorizonsCombatSkills::isOrdinaryCreatureAttacker(stack))
+	result.holding = stack->holding();
+	if(!result.holding || !battleCallback || !newHorizonsCombatSkills::isOrdinaryCreatureAttacker(stack))
 		return result;
 
 	const auto ownerSide = battleCallback->playerToSide(battleCallback->battleGetOwner(stack));
@@ -166,7 +167,7 @@ newHorizonsBattleStatus::DefendStatus currentDefendStatus(
 		const auto stackSide = stack->unitSide();
 		sharedCoverApplies = std::any_of(adjacentUnits.begin(), adjacentUnits.end(), [stackSide](const auto * adjacent)
 		{
-			return adjacent->unitSide() == stackSide && adjacent->defended()
+			return adjacent->unitSide() == stackSide && adjacent->holding()
 				&& newHorizonsCombatSkills::isOrdinaryCreatureAttacker(adjacent);
 		});
 	}

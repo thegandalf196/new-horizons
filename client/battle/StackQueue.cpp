@@ -173,9 +173,11 @@ StackQueue::StackBox::StackBox(StackQueue * owner)
 		Point iconPos(pos.w - 16, pos.h - 16);
 
 		defendIcon = std::make_shared<CPicture>(ImagePath::builtin("battle/QueueDefend"), iconPos);
+		holdingIcon = std::make_shared<CPicture>(ImagePath::builtin("battle/queueHolding"), iconPos);
 		waitIcon = std::make_shared<CPicture>(ImagePath::builtin("battle/QueueWait"), iconPos);
 
 		defendIcon->setEnabled(false);
+		holdingIcon->setEnabled(false);
 		waitIcon->setEnabled(false);
 	}
 
@@ -229,9 +231,11 @@ void StackQueue::StackBox::setUnit(const battle::Unit * unit, size_t turn, std::
 		if(!owner->embedded)
 		{
 			bool defended = unit->defended(turn) || (turn > 0 && unit->defended(turn - 1));
+			bool holding = unit->holding(turn) || (turn > 0 && unit->holding(turn - 1));
 			bool waited = unit->waited(turn) && !defended;
 
-			defendIcon->setEnabled(defended);
+			holdingIcon->setEnabled(holding);
+			defendIcon->setEnabled(defended && !holding);
 			waitIcon->setEnabled(waited);
 		}
 
@@ -253,6 +257,7 @@ void StackQueue::StackBox::setUnit(const battle::Unit * unit, size_t turn, std::
 		if(!owner->embedded)
 		{
 			defendIcon->setEnabled(false);
+			holdingIcon->setEnabled(false);
 			waitIcon->setEnabled(false);
 		}
 		setExtraActivation(newHorizonsQueueActivationStatus::Origin::NONE);
@@ -311,7 +316,9 @@ void StackQueue::StackBox::drawTideBadge(Canvas & to) const
 	Point at(pos.x + 3, pos.y + 1);
 	if(!owner->embedded)
 	{
-		const bool slotTaken = (waitIcon && !waitIcon->isDisabled()) || (defendIcon && !defendIcon->isDisabled());
+		const bool slotTaken = (waitIcon && !waitIcon->isDisabled())
+			|| (defendIcon && !defendIcon->isDisabled())
+			|| (holdingIcon && !holdingIcon->isDisabled());
 		at = Point(pos.x + pos.w - size - (slotTaken ? size + 1 : 0), pos.y + pos.h - size);
 	}
 	to.draw(tideBadge, at);

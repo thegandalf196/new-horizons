@@ -957,7 +957,7 @@ bool CBattleInfoCallback::battleHasBastionProtection(const battle::Unit * defend
 	const auto defenderState = defender->acquireState();
 	if(!defenderState || defenderState->armorerBastionRound == battleGetRound())
 		return false;
-	if(defender->defended())
+	if(defender->holding())
 		return true;
 
 	const auto side = playerToSide(battleGetOwner(defender));
@@ -1144,11 +1144,11 @@ bool CBattleInfoCallback::battleIsForcedDisplacementImmune(const battle::Unit * 
 	const auto hold = battleGetHeroOrderState(side, HeroCommand::HOLD_THE_LINE);
 	const bool effectiveHold = hold && battleIsHoldTheLineRecipient(*hold, unit);
 	if(hero->hasActivePerk("new-horizons:armorer", "new-horizons:armorer.unyielding")
-		&& (unit->defended() || effectiveHold))
+		&& (unit->holding() || effectiveHold))
 		return true;
 	// This is the same ordinary Defending recipient gate and positive ranked
 	// Bulwark benefit as the physical damage payload, not merely a selected perk.
-	return unit->defended() && newHorizonsBulwark::rank(hero) > 0
+	return unit->holding() && newHorizonsBulwark::rank(hero) > 0
 		&& newHorizonsBulwark::hasDeepBulwark(hero);
 }
 
@@ -1456,9 +1456,10 @@ std::vector<PossiblePlayerBattleAction> CBattleInfoCallback::getClientActionsFor
 			if(stack->isMeleeAttacker())
 			{
 				allowedActionList.push_back(PossiblePlayerBattleAction::ATTACK);
-				allowedActionList.push_back(PossiblePlayerBattleAction::WALK_AND_ATTACK);
+				if(!stack->hasMovedThisActivation())
+					allowedActionList.push_back(PossiblePlayerBattleAction::WALK_AND_ATTACK);
 			}
-			if(stack->canMove() && stack->getMovementRange(0))
+			if(!stack->hasMovedThisActivation() && stack->canMove() && stack->getMovementRange(0))
 				allowedActionList.push_back(PossiblePlayerBattleAction::MOVE_STACK);
 			return allowedActionList;
 		}
@@ -1515,6 +1516,18 @@ std::vector<PossiblePlayerBattleAction> CBattleInfoCallback::getClientActionsFor
 			SpellID spellID = stack->getBonus(Selector::type()(BonusType::ADJACENT_SPELLCASTER))->subtype.as<SpellID>();
 			if(stack->canCast()) //TODO: check for battlefield effects that prevent casting?
 				allowedActionList.push_back(PossiblePlayerBattleAction(PossiblePlayerBattleAction::WALK_AND_SPELLCAST, spellID));
+		}
+		if(stack->hasMovedThisActivation())
+		{
+			vstd::erase_if(allowedActionList, [](const PossiblePlayerBattleAction & action)
+			{
+				const auto kind = action.get();
+				return kind == PossiblePlayerBattleAction::MOVE_STACK
+					|| kind == PossiblePlayerBattleAction::WALK_AND_ATTACK
+					|| kind == PossiblePlayerBattleAction::ATTACK_AND_RETURN
+					|| kind == PossiblePlayerBattleAction::DEMONIC_GATE
+					|| kind == PossiblePlayerBattleAction::SKIRMISHER_ATTACK;
+			});
 		}
 	}
 

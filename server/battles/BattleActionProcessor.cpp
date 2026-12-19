@@ -983,58 +983,7 @@ bool BattleActionProcessor::doHeroSpellAction(const CBattleInfoCallback & battle
 	return true;
 }
 
-bool BattleActionProcessor::doWalkAction(const CBattleInfoCallback & battle, const BattleAction & ba)
-{
-	const CStack * stack = battle.battleGetStackByID(ba.stackNumber);
-	battle::Target target = ba.getTarget(&battle);
-	const bool pursuitContinuation = stack && stack->pursuitMovementRemaining > 0;
-	const auto & deployment = battle.getBattle()->getDeploymentState();
-	const bool finalRelocation = deployment.independent && deployment.isFinalRelocation()
-		&& ba.side == deployment.activeSide();
-	const auto startingPosition = stack ? stack->getPosition() : BattleHex::INVALID;
-
-	if (!canStackAct(battle, stack))
-		return false;
-
-	if(target.empty())
-	{
-		gameHandler->complain("Destination required for move action.");
-		return false;
-	}
-
-	processBattleEventTriggers(battle, CombatEventType::BEFORE_MOVE, stack, nullptr);
-
-	auto movementResult = moveStack(battle, ba.stackNumber, target.at(0).hexValue, voluntaryMovementAction); //move
-	if (movementResult.invalidRequest)
-	{
-		gameHandler->complain("Stack failed movement!");
-		return false;
-	}
-	if(finalRelocation)
-	{
-		const auto * movedStack = battle.battleGetStackByID(ba.stackNumber, false);
-		if(movedStack && movedStack->alive() && movedStack->getPosition() == startingPosition)
-		{
-			gameHandler->complain("Final deployment relocation did not change the stack's position!");
-			return false;
-		}
-	}
-	if(pursuitContinuation)
-	{
-		setPursuitMovementRemaining(battle, stack, 0);
-		BattleLogMessage message;
-		message.battleID = battle.getBattle()->getBattleID();
-		MetaString line;
-		line.appendRawString("%s use post-attack movement to move ");
-		stack->addNameReplacement(line, stack->getCount());
-		line.appendNumber(movementResult.distance);
-		line.appendRawString(movementResult.distance == 1 ? " hex." : " hexes.");
-		message.lines.push_back(std::move(line));
-		gameHandler->sendAndApply(message);
-	}
-	processBattleEventTriggers(battle, CombatEventType::AFTER_MOVE, stack, nullptr);
-	return true;
-}
+// doWalkAction lives in BattleDefendAction.cpp alongside unified activation & Holding.
 
 bool BattleActionProcessor::doAttackAction(const CBattleInfoCallback & battle, const BattleAction & ba,
 	bool allowPursuitContinuation, dreadCavalryAction::Context & dreadCavalry)
@@ -2198,6 +2147,8 @@ bool BattleActionProcessor::makeBattleActionImpl(const CBattleInfoCallback & bat
 		gameHandler->complain("Serpent's Embrace prevents voluntary movement until its source next activates or dies.");
 		return false;
 	}
+	if(!validatePostMoveAction(battle, ba, stack)) return false;
+	const bool hadMovedBeforeAction = stack && stack->hasMovedThisActivation();
 	if(stack && actionDirectlyTargetsSanctified(battle, ba, stack))
 	{
 		gameHandler->complain("A protected stack cannot be selected by a direct attack or hostile single-target spell.");
@@ -2323,25 +2274,27 @@ bool BattleActionProcessor::makeBattleActionImpl(const CBattleInfoCallback & bat
 				|| effectiveAction.actionType == EActionType::SHOOT || effectiveAction.actionType == EActionType::NO_ACTION)
 			&& updatedStack && !activationEndedByLastStand
 			&& (updatedStack->pursuitMovementRemaining > 0 || updatedStack->dreadCavalryState.pending);
+		const bool postMoveContinuation = result && effectiveAction.actionType == EActionType::WALK
+			&& updatedStack && !activationEndedByLastStand && updatedStack->hasMovedThisActivation();
 		supportMachineSalvage::resolve(*gameHandler, battle);
 		EndAction endAction;
 		endAction.battleID = battle.getBattle()->getBattleID();
 		if(result && effectiveAction.isUnitAction() && !battle.battleTacticDist()
 			&& effectiveAction.actionType != EActionType::WAIT && effectiveAction.actionType != EActionType::NO_ACTION
 			&& !(masterGateActivationContinuationOut && *masterGateActivationContinuationOut)
-			&& !pursuitContinuation && !rangedFollowUpStillPending)
+			&& !pursuitContinuation && !postMoveContinuation && !rangedFollowUpStillPending)
 			endAction.completedUnitAction = effectiveAction.stackNumber;
 		endAction.endsFortuneActivation = result && effectiveAction.isUnitAction() && !battle.battleTacticDist()
 			&& stack
 			&& !(masterGateActivationContinuationOut && *masterGateActivationContinuationOut)
-			&& !pursuitContinuation
+			&& !pursuitContinuation && !postMoveContinuation
 			&& !rangedFollowUpStillPending
 			&& !(effectiveAction.actionType == EActionType::MONSTER_SPELL && effectiveAction.spell.hasValue()
 				&& effectiveAction.spell.toSpell()->canCastWithoutSkip());
 		gameHandler->sendAndApply(endAction);
 	}
 
-	if(result && (effectiveAction.actionType == EActionType::WAIT || effectiveAction.actionType == EActionType::DEFEND
+	if(result && !hadMovedBeforeAction && (effectiveAction.actionType == EActionType::WAIT || effectiveAction.actionType == EActionType::DEFEND
 		|| effectiveAction.actionType == EActionType::SHOOT || effectiveAction.actionType == EActionType::MONSTER_SPELL))
 	{
 		const auto * current = gameHandler->gs->getBattle(actionBattleID);
@@ -3365,7 +3318,7 @@ void BattleActionProcessor::makeAttack(const CBattleInfoCallback & battle, const
 		{
 			const auto * target = battle.battleGetUnitByID(hit.stackAttacked);
 			const auto * targetStack = dynamic_cast<const CStack *>(target);
-			const auto * targetHero = targetStack && targetStack->defended()
+			const auto * targetHero = targetStack && targetStack->holding()
 				? battle.battleGetOwnerHero(targetStack) : nullptr;
 			const auto targetState = targetStack ? targetStack->acquireState() : nullptr;
 			if(targetStack && newHorizonsCombatSkills::isOrdinaryCreatureAttacker(targetStack)

@@ -222,7 +222,7 @@ void BattleInfo::validateBattlecraftMasteryState() const
 	{
 		if(stack && stack->battlecraftWaitMasteryDoubled && !stack->battlecraftWaitBonusAvailable())
 			throw std::runtime_error("Battlefield Mastery Wait marker has no available Wait bonus");
-		if(stack && stack->battlecraftDefendMasteryDoubled && !stack->defended())
+		if(stack && stack->battlecraftDefendMasteryDoubled && !stack->holding())
 			throw std::runtime_error("Battlefield Mastery Defend marker has no active defensive stance");
 	}
 }

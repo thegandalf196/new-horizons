@@ -354,7 +354,7 @@ int ordinaryCreatureProtectionPercent(const CBattleInfoCallback & battle, const 
 {
 
 	if(!attack.physicalDamage || !attack.shooting || !attack.defender || !attack.defender->alive()
-		|| attack.defender->isGhost() || !attack.defender->defended())
+		|| attack.defender->isGhost() || !attack.defender->holding())
 		return 0;
 	const auto * hero = battle.battleGetFightingHero(attack.defender->unitSide());
 	if(!hero || !hero->getHeroType() || hero->getHeroType()->getJsonKey() != "core:piquedram")

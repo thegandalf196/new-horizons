@@ -118,6 +118,7 @@ void disrupt(ServerCallback & server, const CBattleInfoCallback & battle, const 
 	remove(server, battle, unit.unitId(), bonuses);
 	state = unit.acquireState();
 	state->defending = false;
+	state->movedDefendStance = false;
 	state->defensiveStanceMeleeBonus = 0;
 	state->defensiveStanceRangedBonus = 0;
 	state->battlecraftDefendMasteryDoubled = false;

@@ -53,7 +53,7 @@ class DLL_LINKAGE CUnitState : public Unit
 	friend class PreparedStackStateTransfer;
 	friend class PreparedBattleUnitRoots;
 public:
-	bool cloned, defending, drainedMana, fear, hadMorale;
+	bool cloned, defending, movedDefendStance, movedThisActivation, drainedMana, fear, hadMorale;
 	/// Origin of this unit\'s current genuine activation, not its round-long Morale history.
 	/// Only the captured current combat rule arms this; continuations preserve it.
 	bool moraleExtraActivation = false;
@@ -335,6 +335,8 @@ public:
 
 	bool canMove(int turn = 0) const override;
 	bool defended(int turn = 0) const override;
+	bool holding(int turn = 0) const override;
+	bool hasMovedThisActivation() const override { return movedThisActivation; }
 	bool moved(int turn = 0) const override;
 	bool willMove(int turn = 0) const override;
 	bool waited(int turn = 0) const override;

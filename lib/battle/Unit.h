@@ -217,6 +217,10 @@ public:
 
 	virtual bool canMove(int turn = 0) const = 0; //if stack can move
 	virtual bool defended(int turn = 0) const = 0;
+	/// True while this unit is Holding (Defended without moving in that activation, or Last Stand).
+	virtual bool holding(int turn = 0) const { return defended(turn); }
+	/// True during a two-step activation after moving when a closing action is still pending.
+	virtual bool hasMovedThisActivation() const { return false; }
 	virtual bool moved(int turn = 0) const = 0; //if stack was already moved this turn
 	/// True after the synthetic queue activation used to advance a stopped unit.
 	/// This is scheduling state, not permission to move or act.

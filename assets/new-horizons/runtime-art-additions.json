@@ -27735,6 +27735,47 @@
         "SPRITES4X/stackWindow/NH_iconElementEarth.png"
       ],
       "statuses": []
+    },
+    {
+      "approval": "Owner-selected for Beta 26 Holding visuals (battlement button b, parapet queue badge b3; 2026-12-14 / 2026-12-18).",
+      "baselineArchiveSha256": "d24f35b7e4ebcea9b652aa626d9b37abbe73d80906da35e8a9b292f1c9ea733a",
+      "baselineCount": 7382,
+      "baselineEntriesSha256": "c1eca9a87b62ac39ae81b777975b78cf2fba3170617ae092ec5794ec4fe1b372",
+      "baselineHeaderSha256": "e6cea3e3701186ec1795ee46cc343e5ba2fadb7404f87c178e8d7979aa038953",
+      "baselineManifestSha256": "27c7606bb5243e26ebc2ec33fc8a61a3abf74d2432a417966d9409d4607252c8",
+      "entryCount": 7388,
+      "newArchiveSha256": "d97b033f9ee109d92a460098d2f3eb3886b96a9c092858f65a75f346de6f02c7",
+      "perks": [],
+      "replacedEntries": [],
+      "resources": [
+        "SPRITES/NH_holding_button.json",
+        "SPRITES/NH_holding_disabled.png",
+        "SPRITES/NH_holding_highlighted.png",
+        "SPRITES/NH_holding_normal.png",
+        "SPRITES/NH_holding_pressed.png",
+        "SPRITES/battle/queueHolding.png"
+      ],
+      "statuses": [],
+      "holdingStanceArtwork": [
+        {
+          "id": "HOLDING_BUTTON",
+          "family": "holding-stance-icons",
+          "resources": [
+            "SPRITES/NH_holding_button.json",
+            "SPRITES/NH_holding_normal.png",
+            "SPRITES/NH_holding_pressed.png",
+            "SPRITES/NH_holding_disabled.png",
+            "SPRITES/NH_holding_highlighted.png"
+          ]
+        },
+        {
+          "id": "HOLDING_QUEUE_BADGE",
+          "family": "holding-stance-icons",
+          "resources": [
+            "SPRITES/battle/queueHolding.png"
+          ]
+        }
+      ]
     }
   ]
 }

@@ -101,6 +101,7 @@ class BattleWindow : public InterfaceObjectConfigurable
 	uint32_t announcedDoubleCastOffer = 0;
 	bool doubleCastCueShown = false;
 	bool ambushWaitArtShown = false; ///< Sylvan Ambush Wait button art is loaded.
+	bool holdingDefendArtShown = false; ///< Holding battlement Defend button art is loaded.
 	int heroBattleStatusHeight(BattleSide side) const;
 	void createQuickSpellWindow();
 	void createTimerInfoWindows();

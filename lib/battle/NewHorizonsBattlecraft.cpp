@@ -84,7 +84,7 @@ bool canAwardBattlefieldMastery(const CGHeroInstance * hero, const battle::Unit 
 	case BattlecraftMasteryAction::WAIT:
 		return state->waitedThisTurn;
 	case BattlecraftMasteryAction::DEFEND:
-		return stack->defended();
+		return stack->holding();
 	}
 	return false;
 }
@@ -99,7 +99,7 @@ int waitDamagePercent(const CGHeroInstance * hero, const battle::CUnitState * st
 int defendReductionPercent(const CGHeroInstance * hero, const battle::CUnitState * stack)
 {
 	const int rankBonus = rankPercent(rank(hero));
-	const int reduction = stack && stack->defended() && stack->battlecraftDefendMasteryDoubled
+	const int reduction = stack && stack->holding() && stack->battlecraftDefendMasteryDoubled
 		? rankBonus * 2 : rankBonus;
 	return reduction > 0 ? reduction + (hasEntrench(hero) ? 5 : 0) : 0;
 }
@@ -114,7 +114,7 @@ int preemptiveStrikeDamagePercent(const CGHeroInstance * defenderHero,
 	const battle::Unit * defender, int32_t round)
 {
 	if(round < 0 || !hasPreemptiveStrike(defenderHero) || !defender || !defender->canMove()
-		|| !defender->defended() || !newHorizonsCombatSkills::isOrdinaryCreatureAttacker(defender))
+		|| !defender->holding() || !newHorizonsCombatSkills::isOrdinaryCreatureAttacker(defender))
 		return 0;
 	const auto * state = dynamic_cast<const battle::CUnitState *>(defender);
 	if(!state || state->battlecraftPreemptiveStrikeRound == round)

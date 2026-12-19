@@ -68,6 +68,13 @@ bool DamagePayloadPreparation::defenderDefended(const BattleAttackInfo & info)
 	return *defended;
 }
 
+bool DamagePayloadPreparation::defenderHolding(const BattleAttackInfo & info)
+{
+	if(!holding.has_value())
+		holding = info.defender->holding();
+	return *holding;
+}
+
 void CBattleInfoCallback::prepareAttackDamageContext(const BattleAttackInfo & info,
 	DamagePayloadPreparation & p) const
 {
@@ -251,7 +258,7 @@ void CBattleInfoCallback::preparePhysicalDamageModifiers(const BattleAttackInfo 
 		if(info.defender && battleHasFormationFightingProtection(info.defender, info.defenderPos))
 			p.payload.formationFightingReductionPercent = newHorizonsCombatSkills::formationFightingReductionPercent(
 				p.readDefenderHero(*this, info));
-		if(ordinaryCreatureAttack && info.defender && p.defenderDefended(info))
+		if(ordinaryCreatureAttack && info.defender && p.defenderHolding(info))
 		{
 			p.payload.battlecraftDefendReductionPercent = newHorizonsBattlecraft::defendReductionPercent(
 				p.readDefenderHero(*this, info), dynamic_cast<const battle::CUnitState *>(info.defender));
@@ -273,7 +280,7 @@ void CBattleInfoCallback::preparePhysicalDamageModifiers(const BattleAttackInfo 
 			p.payload.meleeDefenseIgnorePercent += newHorizonsShroud::shadowAssaultDefenseIgnorePercent(
 				attackerHero, info.defender, playerToSide(p.readAttackerOwner(*this, info)));
 		}
-		if(info.defender && p.defenderDefended(info) && ordinaryCreatureAttack
+		if(info.defender && p.defenderHolding(info) && ordinaryCreatureAttack
 			&& newHorizonsCombatSkills::isOrdinaryCreatureAttacker(info.defender)
 			&& !info.magicShot)
 		{
@@ -297,7 +304,7 @@ void CBattleInfoCallback::preparePhysicalDamageModifiers(const BattleAttackInfo 
 				const auto friends = battleAdjacentUnits(info.defender);
 				for(const auto * friendUnit : friends)
 				{
-					if(friendUnit->unitSide() != info.defender->unitSide() || !friendUnit->defended()
+					if(friendUnit->unitSide() != info.defender->unitSide() || !friendUnit->holding()
 						|| !newHorizonsCombatSkills::isOrdinaryCreatureAttacker(friendUnit))
 						continue;
 					p.payload.bulwarkDamageReductionBasisPoints = std::min(10000,

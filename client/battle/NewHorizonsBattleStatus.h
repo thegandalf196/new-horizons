@@ -810,6 +810,7 @@ inline std::optional<BulwarkStatus> makeBulwarkStatus(int rank, int heroDefense,
 struct DefendStatus
 {
 	bool defending = false;
+	bool holding = false;
 	int32_t battlecraftReductionPercent = 0;
 	std::optional<BulwarkStatus> bulwark;
 
@@ -1036,8 +1037,11 @@ inline std::string defendStatusTooltip(const DefendStatus & status)
 	if(!status.defending)
 		return {};
 
-	std::string result = status.bulwark ? "Bulwark of the Mire - Defend\n" : "Defend\n";
-	result += "This stack remains Defending until its next normal Creature Activation.";
+	std::string result = status.bulwark ? "Bulwark of the Mire - Holding\n"
+		: status.holding ? "Holding\n" : "Defend\n";
+	result += status.holding
+		? "This stack is Holding until its next normal Creature Activation."
+		: "This stack remains Defending (+20% Defense) until its next normal Creature Activation.";
 	if(status.battlecraftReductionPercent > 0)
 	{
 		result += "\nBattlecraft: +"

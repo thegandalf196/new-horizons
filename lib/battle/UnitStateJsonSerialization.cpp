@@ -38,6 +38,8 @@ void CUnitState::serializeJsonActivationState(JsonSerializeFormat & handler)
 	serializePassiveFactionUnitState(handler, demonicGateOpened, physicalPoisonSpellSide);
 	handler.serializeBool("cloned", cloned);
 	handler.serializeBool("defending", defending);
+	handler.serializeBool("movedDefendStance", movedDefendStance);
+	handler.serializeBool("movedThisActivation", movedThisActivation);
 	handler.serializeBool("drainedMana", drainedMana);
 	handler.serializeBool("fear", fear);
 	handler.serializeBool("hadMorale", hadMorale);

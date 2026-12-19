@@ -51,7 +51,7 @@ AttackerFields attackerFields(const CBattleInfoCallback & battle, const battle::
 			if(hit.damage <= 0)
 				return false;
 			const auto * target = battle.battleGetUnitByID(hit.victim);
-			const auto * targetHero = target && target->defended() ? battle.battleGetOwnerHero(target) : nullptr;
+			const auto * targetHero = target && target->holding() ? battle.battleGetOwnerHero(target) : nullptr;
 			return target && newHorizonsCombatSkills::isOrdinaryCreatureAttacker(target)
 				&& newHorizonsBulwark::hasMireGrip(targetHero);
 		});
@@ -93,13 +93,13 @@ bool victimAfterHit(const CBattleInfoCallback & battle, const VictimHit & hit, b
 	bool changed = false;
 	const bool ordinaryAttacker = newHorizonsCombatSkills::isOrdinaryCreatureAttacker(hit.attacker);
 	const bool ordinaryVictim = newHorizonsCombatSkills::isOrdinaryCreatureAttacker(hit.victim);
-	if(hit.physical && ordinaryAttacker && hit.victim->defended() && ordinaryVictim
+	if(hit.physical && ordinaryAttacker && hit.victim->holding() && ordinaryVictim
 		&& newHorizonsBulwark::hasImmovable(hit.victimHero) && victim.bulwarkImmovableRound != battle.battleGetRound())
 	{
 		victim.bulwarkImmovableRound = battle.battleGetRound();
 		changed = true;
 	}
-	if(hit.damage > 0 && hit.physical && hit.victim->defended() && ordinaryVictim && ordinaryAttacker
+	if(hit.damage > 0 && hit.physical && hit.victim->holding() && ordinaryVictim && ordinaryAttacker
 		&& newHorizonsBulwark::hasSwampRenewal(hit.victimHero))
 	{
 		const auto loss = std::min(hit.damage, hit.healthBefore);
@@ -213,12 +213,13 @@ Bonus suppressionSlow()
 }
 
 std::optional<newHorizonsArmorer::DefendStance> defendStance(const CBattleInfoCallback & battle,
-	const battle::Unit & unit)
+	const battle::Unit & unit, bool holding)
 {
 	// Alagar's Brittle prevents Defending until the stack's next activation.
 	if(!unit.alive() || newHorizonsRampart::brittlePermille(unit) > 0)
 		return std::nullopt;
-	const bool holdFastApplies = heroCommands::isCanonicalRules(battle.getBattle()->getHeroCommandRules())
+	const bool holdFastApplies = holding
+		&& heroCommands::isCanonicalRules(battle.getBattle()->getHeroCommandRules())
 		&& newHorizonsCombatSkills::isOrdinaryCreatureAttacker(&unit)
 		&& newHorizonsDiscipline::hasHoldFast(battle.battleGetOwnerHero(&unit));
 	return newHorizonsArmorer::buildDefendStance(&unit, holdFastApplies);

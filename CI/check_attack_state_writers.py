@@ -114,9 +114,11 @@ WRITERS = {
         "onActivation": (2, OUTSIDE, "activation", []),
     },
     "BattleDefendAction.cpp": {
+        "BattleActionProcessor::doDefendAction": (1, OUTSIDE, "Brittle post-move Defend close clears activation flags", []),
         "BattleActionProcessor::applyDefendStance": (2, SHARED, "the Defend action, and the stance Last Stand gives the unit "
                                                      "it saved, which a later blow meets",
                                                      ["strikeAftermath::defendStance"]),
+        "BattleActionProcessor::finishUnifiedWalkActivation": (1, OUTSIDE, "unified activation post-move continuation state", []),
     },
     "BattleDemonicGatingArrival.cpp": {
         "addStack": (1, OUTSIDE, "arrival", []),

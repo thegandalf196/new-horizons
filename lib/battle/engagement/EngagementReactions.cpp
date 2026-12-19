@@ -24,7 +24,7 @@ int battlecraftPreemptive(const CBattleInfoCallback & battle, const Unit & attac
 
 int bulwarkPreemptive(const CBattleInfoCallback & battle, const Unit & attacker, const Unit & defender)
 {
-	if(!defender.defended() || !newHorizonsCombatSkills::isOrdinaryCreatureAttacker(&defender)
+	if(!defender.holding() || !newHorizonsCombatSkills::isOrdinaryCreatureAttacker(&defender)
 		|| !newHorizonsCombatSkills::isOrdinaryCreatureAttacker(&attacker))
 		return 0;
 	const auto * state = dynamic_cast<const CUnitState *>(&defender);
@@ -36,7 +36,7 @@ int bulwarkPreemptive(const CBattleInfoCallback & battle, const Unit & attacker,
 
 int bulwarkReflection(const CBattleInfoCallback & battle, const Unit & attacker, const Unit & defender, bool ranged)
 {
-	if(!defender.defended() || !newHorizonsCombatSkills::isOrdinaryCreatureAttacker(&defender)
+	if(!defender.holding() || !newHorizonsCombatSkills::isOrdinaryCreatureAttacker(&defender)
 		|| !newHorizonsCombatSkills::isOrdinaryCreatureAttacker(&attacker))
 		return 0;
 	const auto * hero = battle.battleGetOwnerHero(&defender);

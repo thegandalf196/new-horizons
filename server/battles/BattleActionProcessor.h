@@ -322,7 +322,10 @@ class BattleActionProcessor : boost::noncopyable
 	bool doWalkAction(const CBattleInfoCallback & battle, const BattleAction & ba);
 	bool doWaitAction(const CBattleInfoCallback & battle, const BattleAction & ba);
 	bool doDefendAction(const CBattleInfoCallback & battle, const BattleAction & ba);
-	bool applyDefendStance(const CBattleInfoCallback & battle, const CStack * stack, bool voluntary);
+	bool applyDefendStance(const CBattleInfoCallback & battle, const CStack * stack, bool voluntary, bool holding = true);
+	bool validatePostMoveAction(const CBattleInfoCallback & battle, const BattleAction & ba, const CStack * stack);
+	void finishUnifiedWalkActivation(const CBattleInfoCallback & battle, uint32_t stackNumber,
+		const BattleHex & startingPosition, bool allowContinuation);
 	bool doAttackAction(const CBattleInfoCallback & battle, const BattleAction & ba, bool allowPursuitContinuation,
 		dreadCavalryAction::Context & dreadCavalry);
 	bool doMeleeActionWithContinuation(const CBattleInfoCallback & battle, const BattleAction & ba, bool allowPursuitContinuation);

@@ -410,6 +410,7 @@ void engagementAftermath(const CBattleInfoCallback & battle, EngagementParty & p
 					saved->add(*stance->holdFastBonus);
 				saved->state().defensiveStanceMeleeBonus = stance->meleeDefenseBonus;
 				saved->state().defensiveStanceRangedBonus = stance->rangedDefenseBonus;
+				saved->state().movedDefendStance = false;
 			}
 	engagementAttackerFields(battle, party, blow, info, actorUnit, victimUnit, spent);
 	engagementNoQuarter(battle, party, blow, info, spent);

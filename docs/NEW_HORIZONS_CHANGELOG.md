@@ -7,6 +7,12 @@ and revisions as the game develops.
 For individual perk effects, spell formulas, creature statistics and Order rules,
 read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 
+## 0.94.0-beta.26 — Unreleased
+
+**Beta 23, Beta 24 and Beta 25 saves load.** Beta 26 writes save format 1210 and still loads format 1209 saves.
+
+- **Unified activation and Holding.** Wait is available only before moving. Otherwise a unit may move up to its full Speed and then take one closing action (attack, shoot, activated ability, or Defend). A move with no other closing action ends automatically in basic Defend (+20% Defense, min +1). Defending without moving is **Holding**, which activates hold-your-ground Skills, perks and specialties (Battlecraft Defend, Pavise, Bastion, Unyielding, Hold Fast, Pre-emptive Strike, Bulwark of the Mire and its perks, Holdout, Stone Sentinel) and displays the new Holding button icon and turn-queue badge. Good Morale still rolls after a move that ends in basic Defend, not after Holding or Wait.
+
 ## 0.94.0-beta.25
 
 Released 2026-12-18.

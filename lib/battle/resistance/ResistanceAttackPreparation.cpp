@@ -162,7 +162,7 @@ void prepareAttackFacts(const CBattleInfoCallback & battle, const BattleAttackIn
 		// The rank value without a stack is the value before Battlefield Mastery.
 		facts.battlecraftDefendPercent = resistanceFactValue(newHorizonsBattlecraft::defendReductionPercent(hero, nullptr));
 		const auto * stack = dynamic_cast<const battle::CUnitState *>(attack.defender);
-		if(stack && stack->defended() && stack->battlecraftDefendMasteryDoubled)
+		if(stack && stack->holding() && stack->battlecraftDefendMasteryDoubled)
 			facts.masteryDefense = MASTERY_DEFENSE;
 	}
 	resistanceBulwarkFacts(battle, hero, payload, facts);

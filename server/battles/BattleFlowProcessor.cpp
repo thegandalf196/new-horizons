@@ -1467,7 +1467,7 @@ bool BattleFlowProcessor::rollGoodMorale(const CBattleInfoCallback & battle, con
 	//check for good morale
 	auto nextStackMorale = battle.battleGetMorale(next);
 	if(    !next->hadMorale
-		&& !next->defending
+		&& !next->holding()
 		&& !next->waited()
 		&& !next->fear
 		&& next->alive()
@@ -1546,7 +1546,7 @@ void BattleFlowProcessor::onAutomaticUnitActionCompleted(const BattleID & battle
 	if(action.actionType == EActionType::NO_ACTION
 		&& (newHorizonsFrozen::isFrozen(*stack) || newHorizonsStun::isStunned(*stack)))
 		return;
-	if(stack->pursuitMovementRemaining > 0 || stack->dreadCavalryState.pending || battle->battleHasPendingRangedFollowUp(stack))
+	if(stack->pursuitMovementRemaining > 0 || stack->dreadCavalryState.pending || stack->hasMovedThisActivation() || battle->battleHasPendingRangedFollowUp(stack))
 		return;
 	if(action.actionType == EActionType::MONSTER_SPELL
 		&& (!action.spell.hasValue() || action.spell.toSpell()->canCastWithoutSkip()))
@@ -1950,7 +1950,9 @@ void BattleFlowProcessor::onActionMade(const CBattleInfoCallback & battle, const
 
 	if(pursuitActivationContinuation)
 	{
-		if(actedStack && activeStack == actedStack && actedStack->alive() && (actedStack->pursuitMovementRemaining > 0 || actedStack->dreadCavalryState.pending))
+		if(actedStack && activeStack == actedStack && actedStack->alive() && actedStack->hasMovedThisActivation())
+			setActiveStack(battle, actedStack, BattleUnitTurnReason::POST_MOVE_CONTINUATION);
+		else if(actedStack && activeStack == actedStack && actedStack->alive() && (actedStack->pursuitMovementRemaining > 0 || actedStack->dreadCavalryState.pending))
 			setActiveStack(battle, actedStack, newHorizonsDreadCavalry::continuationReason(actedStack));
 		else
 		{

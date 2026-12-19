@@ -300,6 +300,8 @@ public:
 			throw std::runtime_error("Cannot save magical casualty provenance without its health state");
 		if(h.saving && !newHorizonsBloodrage::isValidPersonalIncrement(personalBloodrageIncrement))
 			throw std::runtime_error("Invalid personal Bloodrage increment");
+		if(h.saving && movedDefendStance && !defended())
+			throw std::runtime_error("Invalid basic Defend stance without Defending state");
 	}
 
 	template <typename Handler> void serialize(Handler & h)
@@ -375,6 +377,18 @@ public:
 		h & tentRiders;
 		h & cartIgnition;
 		h & cleaveUsedThisActivation;
+		if(h.version >= ESerializationVersion::NEW_HORIZONS_UNIFIED_ACTIVATION)
+		{
+			h & movedDefendStance;
+			h & movedThisActivation;
+		}
+		else if(!h.saving)
+		{
+			movedDefendStance = false;
+			movedThisActivation = false;
+		}
+		if(!h.saving && movedDefendStance && !defended())
+			throw std::runtime_error("Invalid saved basic Defend stance without Defending state");
 		if(!h.saving) battle::validatePhysicalPoisonSerialization(*this);
 	}
 

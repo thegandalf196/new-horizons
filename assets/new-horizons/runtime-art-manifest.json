@@ -10681,6 +10681,56 @@
       "source": "Mods/new-horizons/Images/NH_holdTheLine_pressed.png"
     },
     {
+      "approval": "Owner-selected for Beta 26 Holding visuals (2026-12-14 / 2026-12-18).",
+      "family": "holding-stance-icons",
+      "origin": "Original-derived modification of icm007; descriptor authored for New Horizons.",
+      "resource": "SPRITES/NH_holding_button.json",
+      "selection": "Owner-selected battlement (b) Holding console button descriptor.",
+      "sha256": "8cce89da4ca2ffe768651adeb0b9319bf35aa98b9c29288ee41454b8a7cc1b17",
+      "size": 377,
+      "source": "Mods/new-horizons/Holding/NH_holding_button.json"
+    },
+    {
+      "approval": "Owner-selected for Beta 26 Holding visuals (2026-12-14 / 2026-12-18).",
+      "family": "holding-stance-icons",
+      "origin": "Original-derived modification of icm007 disabled state with hand-pixelled battlement.",
+      "resource": "SPRITES/NH_holding_disabled.png",
+      "selection": "Owner-selected battlement (b) Holding button disabled state (48x36).",
+      "sha256": "ef6edc0e1eafb03f3eb7262cc1011d9ed3ea9954df22ed2ebda6798f18e29b1e",
+      "size": 2212,
+      "source": "Mods/new-horizons/Holding/NH_holding_disabled.png"
+    },
+    {
+      "approval": "Owner-selected for Beta 26 Holding visuals (2026-12-14 / 2026-12-18).",
+      "family": "holding-stance-icons",
+      "origin": "Original-derived modification of icm007 highlighted state with hand-pixelled battlement.",
+      "resource": "SPRITES/NH_holding_highlighted.png",
+      "selection": "Owner-selected battlement (b) Holding button highlighted state (48x36).",
+      "sha256": "01abea31f4c4836ba3708d65b3251a3e964bc7a705ca435c00b3e20e9e696fcb",
+      "size": 3137,
+      "source": "Mods/new-horizons/Holding/NH_holding_highlighted.png"
+    },
+    {
+      "approval": "Owner-selected for Beta 26 Holding visuals (2026-12-14 / 2026-12-18).",
+      "family": "holding-stance-icons",
+      "origin": "Original-derived modification of icm007 normal state with hand-pixelled battlement.",
+      "resource": "SPRITES/NH_holding_normal.png",
+      "selection": "Owner-selected battlement (b) Holding button normal state (48x36).",
+      "sha256": "c24b3516979d596d69f62e5e054cd3e388a24a228498413eb50033a81f4c9f8b",
+      "size": 3528,
+      "source": "Mods/new-horizons/Holding/NH_holding_normal.png"
+    },
+    {
+      "approval": "Owner-selected for Beta 26 Holding visuals (2026-12-14 / 2026-12-18).",
+      "family": "holding-stance-icons",
+      "origin": "Original-derived modification of icm007 pressed state with hand-pixelled battlement.",
+      "resource": "SPRITES/NH_holding_pressed.png",
+      "selection": "Owner-selected battlement (b) Holding button pressed state (48x36).",
+      "sha256": "aab8b907a85e1f4e0b138363a7e431ea1fef585ea784e147dc715dd86d597d99",
+      "size": 3236,
+      "source": "Mods/new-horizons/Holding/NH_holding_pressed.png"
+    },
+    {
       "approval": "user-selected-runtime-art-bundle-2026-10-08; not blanket-original-archive-authorization",
       "family": "builtin-skills-perks-orders-and-ui",
       "origin": "selected-mixed-original-based-UI-and-independently-authored-icons",
@@ -53371,6 +53421,16 @@
       "source": "Mods/new-horizons/Images/ConfluxElementals/SPRITES/avwicee.json"
     },
     {
+      "approval": "Owner-selected for Beta 26 Holding visuals (2026-12-14 / 2026-12-18).",
+      "family": "holding-stance-icons",
+      "origin": "Derived from VCMI queueDefend.png with hand-pixelled parapet crenellations.",
+      "resource": "SPRITES/battle/queueHolding.png",
+      "selection": "Owner-selected parapet (b3) Holding turn-queue badge (16x16).",
+      "sha256": "403dcd03a5963b1d4118bf9874811015e96a335e2cdfae89981c654b368ab1bd",
+      "size": 705,
+      "source": "Mods/new-horizons/Holding/queueHolding.png"
+    },
+    {
       "approval": "user-selected-runtime-art-bundle-2026-10-08; not blanket-original-archive-authorization",
       "family": "cabir-and-master",
       "origin": "selected-original-Lizardman-derived-modified-creature-art-and-descriptors",
@@ -73842,6 +73902,7 @@
     "guild-room-composites-and-bindings",
     "hero-interface-buttons",
     "hero-specialty-icons",
+    "holding-stance-icons",
     "mage-guild-town-art-and-ui",
     "magi-and-archmagi",
     "mummy-runtime",
@@ -73876,6 +73937,7 @@
     "guild-room-composites-and-bindings": 10,
     "hero-interface-buttons": 11,
     "hero-specialty-icons": 264,
+    "holding-stance-icons": 6,
     "mage-guild-town-art-and-ui": 87,
     "magi-and-archmagi": 350,
     "mummy-runtime": 102,

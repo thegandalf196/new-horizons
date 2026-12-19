@@ -32,6 +32,7 @@ void GameStatePackVisitor::visitEndAction(EndAction & pack)
 		auto * unit = battle->getStack(pack.completedUnitAction, false);
 		if(!unit) throw std::runtime_error("Completed action references a missing unit");
 		unit->completedActionThisRound = true;
+		unit->movedThisActivation = false;
 	}
 
 	if(pack.endsFortuneActivation)

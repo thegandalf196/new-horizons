@@ -41,6 +41,8 @@ void CUnitState::reset()
 	ordinarySpecialtyLastRound = -1;
 	activationMovementBonus = 0;
 	defending = false;
+	movedDefendStance = false;
+	movedThisActivation = false;
 	drainedMana = false;
 	fear = false;
 	hadMorale = false;
@@ -192,6 +194,7 @@ void CUnitState::afterNewRound(bool isFirstRound, bool deferBattleFormRestoratio
 	// stack's next activation, so retain the captured stance values here.
 	resetOrdinaryRoundFlags(defending, waiting, waitedThisTurn, movedThisRound, hadMorale,
 		battlecraftWaitBonusUsed, battlecraftWaitMasteryDoubled);
+	movedThisActivation = false;
 	activationMovementBonus = 0;
 	bulwarkPreemptiveUsed = false;
 	pursuitMovementRemaining = 0;
@@ -216,6 +219,8 @@ void CUnitState::afterGetsTurn(BattleUnitTurnReason reason)
 	// never survive merely because another temporary bonus used the same
 	// duration.
 	defending = false;
+	movedDefendStance = false;
+	movedThisActivation = false;
 	defensiveStanceMeleeBonus = 0;
 	defensiveStanceRangedBonus = 0;
 	battlecraftDefendMasteryDoubled = false;

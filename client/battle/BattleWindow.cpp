@@ -1229,7 +1229,8 @@ void BattleWindow::updateBattleTargetSelectionControls()
 	setShortcutBlocked(EShortcut::GLOBAL_BACKSPACE,
 		!canUndo && !vengefulVinesCanUndo && !stormCanUndo && !soulChainCanUndo
 			&& !(owner.actionsController && owner.actionsController->realityWarpTargetSelectionModeActive()));
-	widget<CButton>("wait")->setEnabled(!continuationPending
+	const bool movedThisAct = activeStack && activeStack->hasMovedThisActivation();
+	widget<CButton>("wait")->setEnabled(!continuationPending && !movedThisAct
 		&& !active && !vengefulVinesActive && !stormActive && !soulChainActive);
 	const auto * overwatchStack = owner.stacksController->getActiveStack();
 	if(overwatchStack && overwatchStack->isShooter()
@@ -1241,12 +1242,23 @@ void BattleWindow::updateBattleTargetSelectionControls()
 	else
 		widget<CButton>("wait")->setHelp(CButton::tooltipLocalized("core.help.386"));
 	sylvanAmbushWaitButton::refresh(*widget<CButton>("wait"), ambushWaitArtShown, *owner.getBattle(), activeStack);
+	auto defendButton = widget<CButton>("defence");
+	const bool showHoldingArt = !continuationPending && activeStack && !movedThisAct;
+	if(showHoldingArt != holdingDefendArtShown)
+	{
+		defendButton->setImage(AnimationPath::builtin(showHoldingArt ? "NH_holding_button" : "icm007"));
+		holdingDefendArtShown = showHoldingArt;
+	}
 	if(continuationPending)
-		widget<CButton>("defence")->setHelp(CButton::tooltip(
+		defendButton->setHelp(CButton::tooltip(
 			creatureContinuationUI::closeTitle(continuation, &GAME->translator()),
 			creatureContinuationUI::closeHelp(continuation, &GAME->translator())));
+	else if(movedThisAct)
+		defendButton->setHelp(CButton::tooltip("Defend",
+			"End this activation in basic Defend (+20% Defense, min +1) until this unit's next activation."));
 	else
-		widget<CButton>("defence")->setHelp(CButton::tooltipLocalized("core.help.387"));
+		defendButton->setHelp(CButton::tooltip("Hold",
+			"Defend without moving: this unit holds its ground (+20% Defense, min +1, and its Holding bonuses) until its next activation."));
 	if(battleTargetSelectionPanel)
 		battleTargetSelectionPanel->update();
 }

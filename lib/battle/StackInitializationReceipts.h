@@ -41,6 +41,8 @@ class DLL_LINKAGE StackInitializationReceipts final
 	int32_t restoredFrozenAppliedRound;
 	int64_t restoredVeteranDamageHistory;
 	int32_t restoredNoQuarterLifetime;
+	bool restoredMovedDefendStance;
+	bool restoredMovedThisActivation;
 public:
 	explicit StackInitializationReceipts(const CUnitState & state);
 	void initialize(CUnitState & state, const IUnitEnvironment * environment, const BattleHex & initialPosition) const;

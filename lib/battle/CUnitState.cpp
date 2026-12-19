@@ -1137,6 +1137,8 @@ CUnitState::CUnitState():
 	battleFormOriginalHealth(this),
 	cloned(false),
 	defending(false),
+	movedDefendStance(false),
+	movedThisActivation(false),
 	drainedMana(false),
 	fear(false),
 	hadMorale(false),
@@ -1677,6 +1679,11 @@ ui32 CUnitState::getMovementRange() const
 bool CUnitState::defended(int turn) const
 {
 	return !turn && (defending || hasBonusOfType(BonusType::UNIT_DEFENDING));
+}
+
+bool CUnitState::holding(int turn) const
+{
+	return defended(turn) && !movedDefendStance;
 }
 
 bool CUnitState::moved(int turn) const

@@ -22,10 +22,11 @@ struct DamagePayloadPreparation
 	} causes;
 	std::optional<const CGHeroInstance *> attackerHero, defenderHero;
 	std::optional<PlayerColor> attackerOwner, defenderOwner;
-	std::optional<bool> defended;
+	std::optional<bool> defended, holding;
 	const CGHeroInstance * readAttackerHero(const CBattleInfoCallback &, const BattleAttackInfo &);
 	const CGHeroInstance * readDefenderHero(const CBattleInfoCallback &, const BattleAttackInfo &);
 	PlayerColor readAttackerOwner(const CBattleInfoCallback &, const BattleAttackInfo &);
 	PlayerColor readDefenderOwner(const CBattleInfoCallback &, const BattleAttackInfo &);
 	bool defenderDefended(const BattleAttackInfo &);
+	bool defenderHolding(const BattleAttackInfo &);
 };

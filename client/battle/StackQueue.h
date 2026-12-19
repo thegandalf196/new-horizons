@@ -41,6 +41,7 @@ class StackQueue : public CIntObject
 		std::shared_ptr<CLabel> extraActivation;
 		std::shared_ptr<CPicture> waitIcon;
 		std::shared_ptr<CPicture> defendIcon;
+		std::shared_ptr<CPicture> holdingIcon;
 		std::shared_ptr<CLabel> round;
 		std::shared_ptr<TransparentFilledRectangle> roundRect;
 

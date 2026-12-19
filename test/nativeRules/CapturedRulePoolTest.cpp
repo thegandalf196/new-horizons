@@ -149,8 +149,9 @@ TEST(CapturedRulePool, InvalidTableAdmissionPreservesExistingPool)
 
 TEST(CapturedRulePool, ResistanceRulesMinimumAndWriterRejectEarlierFormats)
 {
-	EXPECT_EQ(ESerializationVersion::CURRENT, ESerializationVersion::NEW_HORIZONS_RESISTANCE_RULES);
-	EXPECT_EQ(static_cast<int>(ESerializationVersion::CURRENT), 1209);
+	EXPECT_EQ(ESerializationVersion::CURRENT, ESerializationVersion::NEW_HORIZONS_UNIFIED_ACTIVATION);
+	EXPECT_EQ(static_cast<int>(ESerializationVersion::CURRENT), 1210);
+	EXPECT_EQ(static_cast<int>(ESerializationVersion::NEW_HORIZONS_RESISTANCE_RULES), 1209);
 	EXPECT_EQ(static_cast<int>(ESerializationVersion::NEW_HORIZONS_CLEAVE_STATE), 1208);
 	EXPECT_EQ(static_cast<int>(ESerializationVersion::NEW_HORIZONS_MAGIC_SHOT_AND_GROUNDING), 1207);
 	EXPECT_EQ(static_cast<int>(ESerializationVersion::NEW_HORIZONS_RESISTANCE), 1206);
@@ -179,7 +180,7 @@ TEST(CapturedRulePool, ResistanceRulesMinimumAndWriterRejectEarlierFormats)
 	EXPECT_EQ(static_cast<int>(ESerializationVersion::NEW_HORIZONS_REVISED_SPECIALTIES), 1166);
 	EXPECT_EQ(static_cast<int>(ESerializationVersion::NEW_HORIZONS_DOUBLE_CAST_CHOSEN_PRAYERS), 1165);
 	EXPECT_EQ(ESerializationVersion::MINIMAL, ESerializationVersion::NEW_HORIZONS_RESISTANCE_RULES);
-	EXPECT_EQ(ESerializationVersion::MINIMAL, ESerializationVersion::CURRENT);
+	EXPECT_LE(ESerializationVersion::MINIMAL, ESerializationVersion::CURRENT);
 	EXPECT_LT(ESerializationVersion::NEW_HORIZONS_CLEAVE_STATE, ESerializationVersion::MINIMAL);
 	EXPECT_LT(ESerializationVersion::NEW_HORIZONS_CONSECRATED_ARMS, ESerializationVersion::MINIMAL);
 }

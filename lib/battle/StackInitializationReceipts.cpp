@@ -36,6 +36,8 @@ battle::StackInitializationReceipts::StackInitializationReceipts(const CUnitStat
 	restoredFrozenAppliedRound = state.frozenLastAppliedRound();
 	restoredVeteranDamageHistory = state.veteranPhysicalDamageSinceActivation;
 	restoredNoQuarterLifetime = state.noQuarterMoraleActivationsRemaining;
+	restoredMovedDefendStance = state.movedDefendStance;
+	restoredMovedThisActivation = state.movedThisActivation;
 
 }
 
@@ -50,6 +52,8 @@ void battle::StackInitializationReceipts::initialize(CUnitState & state,
 	state.personalBloodrageIncrement = restoredPersonalBloodrageIncrement;
 	state.veteranCohesionEarned = restoredVeteranCohesion;
 	state.completedActionThisRound = restoredCompletedAction;
+	state.movedDefendStance = restoredMovedDefendStance;
+	state.movedThisActivation = restoredMovedThisActivation;
 	state.physicalPoisonDescriptor = restoredPoisonDescriptor;
 	state.equipmentPoison = restoredEquipmentPoison;
 	// Binary stack descriptors carry pending Confusion and target history too;

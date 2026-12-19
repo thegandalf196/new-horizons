@@ -30,6 +30,8 @@ private:
 			unit.cloned,
 			unit.activationMovementBonus,
 			unit.defending,
+			unit.movedDefendStance,
+			unit.movedThisActivation,
 			unit.drainedMana,
 			unit.fear,
 			unit.hadMorale,

@@ -203,17 +203,18 @@ BattleAction chooseStackAction(const CPlayerBattleCallback & battle, const CStac
 	const bool dread = actor.dreadCavalryState.pending;
 	const bool shootingOnly = actor.rangedFollowUpDamagePercent > 0;
 	const bool movementOnly = !dread && actor.pursuitMovementRemaining > 0;
+	const bool movedThisAct = actor.hasMovedThisActivation();
 	const bool continuation = dread || shootingOnly || movementOnly;
 	if((dread && !battle.battleHasPendingDreadCavalry(&actor))
 		|| (shootingOnly && !battle.battleCanTakeRangedFollowUp(&actor)))
 		return BattleAction::makeNoAction(&actor);
-	if(!continuation && actor.isCatapult())
+	if(!continuation && !movedThisAct && actor.isCatapult())
 		return siege(battle, actor);
-	if(!continuation && actor.isFirstAidTent())
+	if(!continuation && !movedThisAct && actor.isFirstAidTent())
 		return horizonsCombat::tentAction(battle, actor);
 
-	const auto reach = actor.getPosition().isAvailable() ? battle.getReachability(&actor) : ReachabilityInfo{};
-	auto destinations = actor.getPosition().isAvailable() ? battle.battleGetAvailableHexes(reach, &actor, false) : BattleHexArray{};
+	const auto reach = !movedThisAct && actor.getPosition().isAvailable() ? battle.getReachability(&actor) : ReachabilityInfo{};
+	auto destinations = !movedThisAct && actor.getPosition().isAvailable() ? battle.battleGetAvailableHexes(reach, &actor, false) : BattleHexArray{};
 	destinations.insert(actor.getPosition());
 	Choice attack{BattleAction::makeNoAction(&actor), continuation ? 0.0 : -std::numeric_limits<double>::infinity()};
 	Choice movement{BattleAction::makeDefend(&actor), 0.0};
@@ -234,7 +235,7 @@ BattleAction chooseStackAction(const CPlayerBattleCallback & battle, const CStac
 				hasFriendlyShooting = true;
 		}
 	bool waitForApproach = false;
-	const bool canWait = !continuation && !actor.waitedThisTurn && !actor.hasBonusOfType(BonusType::SIEGE_WEAPON);
+	const bool canWait = !continuation && !movedThisAct && !actor.waitedThisTurn && !actor.hasBonusOfType(BonusType::SIEGE_WEAPON);
 	const bool canDelayAdvance = canWait && !hasEnemyShooting && !replies.empty() && standingRisk == 0;
 	for(const auto * target : living)
 	{
@@ -258,7 +259,7 @@ BattleAction chooseStackAction(const CPlayerBattleCallback & battle, const CStac
 		if(shootingOnly || !target->getPosition().isAvailable())
 			continue;
 		BattleHexArray contact;
-		if(!dread && target->isShooter())
+		if(!dread && !movedThisAct && target->isShooter())
 			for(const auto hex : target->getAttackableHexes(&actor))
 				if(destinations.contains(hex) && hex != actor.getPosition())
 					contact.insert(hex);
@@ -296,7 +297,7 @@ BattleAction chooseStackAction(const CPlayerBattleCallback & battle, const CStac
 				attack.offer(BattleAction::makeMeleeAttack(&actor, target, from), value);
 			}
 		}
-		if(dread || !actor.getPosition().isAvailable())
+		if(dread || movedThisAct || !actor.getPosition().isAvailable())
 			continue;
 		BattleHex goal;
 		const auto distance = reach.distToNearestNeighbour(&actor, target, &goal);
@@ -326,11 +327,14 @@ BattleAction chooseStackAction(const CPlayerBattleCallback & battle, const CStac
 		const double priority = (target->isShooter() ? 1.5 : 1.0) / distance;
 		movement.offer(BattleAction::makeMove(&actor, destination), priority / (1.0 + increasedRisk / std::max(1.0, armyValue)));
 	}
-	if(!continuation)
+	if(!continuation && !movedThisAct)
 		considerGate(attack, battle, actor, living);
 	if(!continuation)
 		if(auto cast = horizonsCombat::creatureAction(battle, actor, std::max(0.0, attack.score)))
 			return *cast;
+	if(movedThisAct)
+		return attack.action.actionType != EActionType::NO_ACTION && attack.score >= 0
+			? attack.action : BattleAction::makeDefend(&actor);
 	if(attack.action.actionType != EActionType::NO_ACTION
 		&& (attack.score >= 0 || continuation || !waitForApproach || (actor.waitedThisTurn && !hasFriendlyShooting)))
 		return attack.action;

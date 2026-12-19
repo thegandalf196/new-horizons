@@ -159,7 +159,7 @@ DLL_LINKAGE Bonus mireGripSlow();
 /// the Defense it adds and Hold Fast's Morale floor. None for a dead unit or one Brittle keeps
 /// from Defending.
 DLL_LINKAGE std::optional<newHorizonsArmorer::DefendStance> defendStance(const CBattleInfoCallback & battle,
-	const battle::Unit & unit);
+	const battle::Unit & unit, bool holding = true);
 
 /// Whether the defender's Toxic Spines (Bulwark) still answer a reflection this round.
 DLL_LINKAGE bool toxicSpinesReady(const CBattleInfoCallback & battle, const battle::CUnitState & defender, bool ranged);

@@ -2053,7 +2053,7 @@ void GameStatePackVisitor::visitBattleTriggerEffect(BattleTriggerEffect & pack)
 	auto * battle = gs.getBattle(pack.battleID);
 	CStack * st = battle ? battle->getStack(pack.stackID) : nullptr;
 	if(pack.heroicSpiritGrant && (!battle || !st || pack.effect != BonusType::MORALE
-		|| pack.val <= 0 || st->defending || st->waited() || st->fear || !st->canMove()
+		|| pack.val <= 0 || st->holding() || st->waited() || st->fear || !st->canMove()
 		|| battle->battleGetMorale(st) <= 0
 		|| !newHorizonsHeroicSpirit::canGrantEarnedMorale(*st, battle->battleGetOwnerHero(st))))
 		throw std::runtime_error("Invalid authoritative Heroic Spirit grant");
@@ -2592,10 +2592,13 @@ void GameStatePackVisitor::visitStartAction(StartAction & pack)
 		switch(pack.ba.actionType)
 		{
 			case EActionType::DEFEND:
+			{
 				st->defending = true;
+				st->movedDefendStance = st->movedThisActivation;
 				st->bulwarkPreemptiveUsed = false;
 				st->waiting = false;
 				break;
+			}
 			case EActionType::WAIT:
 				st->afterWait();
 				break;

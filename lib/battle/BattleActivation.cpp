@@ -23,6 +23,7 @@ void BattleInfo::nextTurn(uint32_t unitId, BattleUnitTurnReason reason)
 	if(reason == BattleUnitTurnReason::ACTION_REJECTED
 		|| reason == BattleUnitTurnReason::MASTER_GATE_CONTINUATION
 		|| reason == BattleUnitTurnReason::PURSUIT_CONTINUATION
+		|| reason == BattleUnitTurnReason::POST_MOVE_CONTINUATION
 		|| reason == BattleUnitTurnReason::DREAD_CAVALRY_CONTINUATION
 		|| reason == BattleUnitTurnReason::RANGED_ATTACK_CONTINUATION)
 		return;
@@ -30,7 +31,7 @@ void BattleInfo::nextTurn(uint32_t unitId, BattleUnitTurnReason reason)
 	CStack * st = getStack(activeStack);
 	if(battleBeginsActivation(st, reason))
 	{
-		const bool sylvanRedeploy = st->defended() && !st->armorerLastStandDefending;
+		const bool sylvanRedeploy = st->holding() && !st->armorerLastStandDefending;
 		newHorizonsSerpentsEmbrace::releaseBindings(*this, unitId);
 		// Second Wind can interrupt an earned Morale action before the unit spends it.
 		const bool resumingMorale = reason == BattleUnitTurnReason::TURN_QUEUE && st->moraleExtraActivation && !st->movedThisRound;

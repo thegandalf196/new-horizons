@@ -473,11 +473,14 @@ bool BattleProcessor::makePlayerBattleAction(const BattleID & battleID, PlayerCo
 		&& (effectiveAction.actionType == EActionType::WALK_AND_ATTACK
 			|| effectiveAction.actionType == EActionType::SHOOT || effectiveAction.actionType == EActionType::NO_ACTION)
 		&& updatedStack && (updatedStack->pursuitMovementRemaining > 0 || updatedStack->dreadCavalryState.pending);
-	if(!masterGateActivationContinuation && !pursuitActivationContinuation && !rangedAttackContinuation)
+	const bool postMoveContinuation = result
+		&& effectiveAction.actionType == EActionType::WALK
+		&& updatedStack && updatedStack->hasMovedThisActivation();
+	if(!masterGateActivationContinuation && !pursuitActivationContinuation && !postMoveContinuation && !rangedAttackContinuation)
 		expireStackActivationBonuses(battleID, effectiveAction);
 	if (gameHandler->gameState().getBattle(battleID) != nullptr && !resultProcessor->battleIsEnding(*battle))
 		flowProcessor->onActionMade(*battle, effectiveAction, masterGateActivationContinuation,
-			pursuitActivationContinuation, rangedAttackContinuation);
+			pursuitActivationContinuation || postMoveContinuation, rangedAttackContinuation);
 	return result;
 }
 
