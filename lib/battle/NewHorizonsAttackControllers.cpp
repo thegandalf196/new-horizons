@@ -2,6 +2,7 @@
 #include "StdInc.h"
 #include "../entities/hero/NewHorizonsFortressSpecialties.h"
 #include "../mapObjects/CGHeroInstance.h"
+#include "engagement/Engagement.h"
 #include "NewHorizonsAttackControllers.h"
 #include "SpecialtyEventPolicy.h"
 #include "NewHorizonsCombatSkills.h"
@@ -73,11 +74,7 @@ int barrageDamagePercent(const CBattleInfoCallback & battle, const battle::Unit 
 int barrageShots(const CBattleInfoCallback & battle, const battle::Unit & unit)
 {
 	if(!family(unit, Family::Archer)) return 0;
-	int result = unit.getTotalAttacks(true);
-	const auto visible = battle.battleGetVisibleHeroPolicy(battle.playerToSide(battle.battleGetOwner(&unit)));
-	if(visible.kind() == VisibleHeroPolicy::Knowledge::VISIBLE_HERO)
-		result += visible.legacyHero()->valOfBonuses(BonusType::HERO_GRANTS_ATTACKS, BonusSubtypeID(unit.creatureId()));
-	return result;
+	return battle::engagement::blowCount(battle, unit, battle::engagement::blowSide(battle, unit), true);
 }
 int ballistaPhysicalDamagePercent(const CBattleInfoCallback & battle, const battle::Unit & unit)
 {

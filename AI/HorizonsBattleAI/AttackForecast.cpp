@@ -20,6 +20,16 @@ int strikeCount(const CPlayerBattleCallback & battle, const battle::Unit & unit,
 AttackForecast forecast(const CPlayerBattleCallback & battle, BattleAttackInfo hit, int strikes, bool priceCounter)
 {
 	namespace engagement = battle::engagement;
+	std::shared_ptr<battle::CUnitState> movedShooter;
+	if(hit.shooting && hit.attacker && hit.attackerPos.isValid() && hit.attackerPos != hit.attacker->getPosition())
+	{
+		movedShooter = hit.attacker->acquireState();
+		movedShooter->setPosition(hit.attackerPos);
+		movedShooter->movedThisActivation = true;
+		hit.attacker = movedShooter.get();
+		if(!movedShooter->isBallista())
+			strikes = 1;
+	}
 	const auto described = hit.shooting ? engagement::rangedEngagement(battle, *hit.attacker, *hit.defender, hit.defenderPos)
 		: engagement::meleeEngagement(battle, *hit.attacker, *hit.defender,
 			{hit.attackerPos, hit.chargeDistance, hit.voluntaryFlightDistance, hit.defenderPos});

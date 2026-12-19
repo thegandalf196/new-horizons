@@ -102,13 +102,16 @@ std::optional<EffectTile> describeEffect(const CStack & battleStack, SpellID eff
 	if(confusion)
 		description = newHorizonsBattleStatus::confusionTooltip(spell->getDescriptionTranslated(0), confusionStatus);
 	else if(focusMagic)
+	{
+		const int legacyCharges = newHorizonsFocusMagic::charges(battleStack);
 		description = spell->getDescriptionTranslated(0)
-			+ "\n\nEnergy shots remaining: " + std::to_string(newHorizonsFocusMagic::charges(battleStack)) + ".";
+			+ (legacyCharges > 0 ? ("\n\nEnergy shots remaining: " + std::to_string(legacyCharges) + ".") : std::string());
+	}
 	if(doom && doomEffect.active())
 		description = newHorizonsBattleStatus::doomTooltip(spell->getDescriptionTranslated(0), doomEffect);
 
 	const std::string badge = confusion ? std::string(newHorizonsBattleStatus::CONFUSION_BADGE)
-		: focusMagic ? std::to_string(newHorizonsFocusMagic::charges(battleStack))
+		: focusMagic ? (newHorizonsFocusMagic::charges(battleStack) > 0 ? std::to_string(newHorizonsFocusMagic::charges(battleStack)) : std::string())
 		: doom && doomEffect.active()
 			? newHorizonsBattleStatus::formatBasisPoints(static_cast<int64_t>(doomEffect.damagePenaltyPercent) * 100)
 			: std::to_string(duration);

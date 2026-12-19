@@ -58,12 +58,15 @@ std::optional<RecipientSpellEffectPreview> recipientSpellEffectPreview(
 	std::optional<RecipientSpellEffectPreview> result;
 	if(key == "new-horizons:focusMagic")
 	{
-		const auto bonuses = newHorizonsFocusMagic::enchantment(*recipient, mechanics.getSpellId(),
-			newHorizonsSorceryRevision::focusAdditionalRangedPercent(mechanics.getHeroCaster(), mechanics.getSpellId()));
-		const bool shooter = bonuses.back().type == BonusType::PERCENTAGE_DAMAGE_BOOST;
-		result = quantity(shooter ? "focusShooter" : "focusConverted", 3);
-		if(shooter) result->effect.secondary = SpellEffectPreview::Quantity{
-			bonuses.back().val, 1, "new-horizons.spellbook.unit.number"};
+		const int level = mechanics.getEffectLevel();
+		const int ammo = newHorizonsFocusMagic::ammoForRank(level);
+		const int attack = newHorizonsFocusMagic::rangedAttackBonusForRank(level);
+		bool alreadyMagicShot = false;
+		for(const auto bonuses = recipient->getBonusesOfType(BonusType::MAGIC_SHOT); const auto & bonus : *bonuses)
+			if(!newHorizonsFocusMagic::isEnchantmentRecord(*bonus)) alreadyMagicShot = true;
+		result = quantity(alreadyMagicShot ? "focusShooter" : "focusConverted", ammo);
+		result->effect.secondary = SpellEffectPreview::Quantity{
+			attack, 1, "new-horizons.spellbook.unit.number"};
 	}
 	else if(key == "new-horizons:hexOfPain")
 	{

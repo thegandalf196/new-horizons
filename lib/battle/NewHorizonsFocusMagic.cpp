@@ -41,7 +41,7 @@ int charges(const battle::Unit & unit)
 	});
 }
 
-bool active(const battle::Unit & unit) { return charges(unit) > 0; }
+bool active(const battle::Unit & unit) { return charges(unit) > 0 || !nativeRecords(unit).empty(); }
 
 bool converted(const battle::Unit & unit)
 {

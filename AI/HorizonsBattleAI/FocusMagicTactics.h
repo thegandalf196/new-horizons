@@ -8,6 +8,7 @@
 #include "../../lib/battle/NewHorizonsFocusMagic.h"
 #include "../../lib/battle/NewHorizonsForestAmbush.h"
 #include "../../lib/battle/NewHorizonsRangefinder.h"
+#include "../../lib/spells/CSpellHandler.h"
 #include "../../lib/spells/NewHorizonsSorceryRevision.h"
 
 namespace horizonsCombat
@@ -15,7 +16,7 @@ namespace horizonsCombat
 inline double focusMagicValue(const CPlayerBattleCallback & battle, const CGHeroInstance & hero,
 	const CStack & actor, const CStack & recipient, SpellID spell)
 {
-	if(!recipient.getPosition().isAvailable() || newHorizonsFocusMagic::charges(recipient) > 0
+	if(!recipient.getPosition().isAvailable() || newHorizonsFocusMagic::active(recipient)
 		|| recipient.isNewHorizonsFrozen() || recipient.hasBonusOfType(BonusType::NOT_ACTIVE)
 		|| recipient.hasBonusOfType(BonusType::CANNOT_SHOOT) || recipient.valOfBonuses(BonusType::FORGETFULL) >= 100
 		|| newHorizonsCreatureAbilitySuppression::suppressionLevel(recipient) > 0
@@ -23,18 +24,13 @@ inline double focusMagicValue(const CPlayerBattleCallback & battle, const CGHero
 		return 0;
 
 	const bool nativeShooter = recipient.isShooter();
-	const auto modifiers = newHorizonsFocusMagic::enchantment(recipient, spell,
-		newHorizonsSorceryRevision::focusAdditionalRangedPercent(&hero, spell));
-	int charges = 0;
-	int boost = 0;
-	for(const Bonus & bonus : modifiers)
-	{
-		if(newHorizonsFocusMagic::isChargeMarker(bonus))
-			charges = bonus.val;
-		if(bonus.type == BonusType::PERCENTAGE_DAMAGE_BOOST)
-			boost = bonus.val;
-	}
+	const int effectLevel = hero.getSpellSchoolLevel(spell.toSpell());
+	const int ammo = newHorizonsFocusMagic::ammoForRank(effectLevel);
+	const int attackBonus = newHorizonsFocusMagic::rangedAttackBonusForRank(effectLevel);
+	const double boostFactor = 1.0 + attackBonus * 0.05;
 	const auto rangeLimit = newHorizonsRangefinder::legalRangeBonus(recipient);
+	const int effectiveRange = nativeShooter ? (rangeLimit ? rangeLimit->val : recipient.getShootingRangeDistance())
+		: newHorizonsFocusMagic::DEFAULT_RANGE;
 	const auto reach = battle.getReachability(&recipient);
 	const auto landings = battle.battleGetAvailableHexes(reach, &recipient, false);
 	double existingAttack = 0;
@@ -61,18 +57,18 @@ inline double focusMagicValue(const CPlayerBattleCallback & battle, const CGHero
 			existingAttack = std::max(existingAttack, damageValue(melee, 1));
 		}
 		if(newHorizonsForestAmbush::protectsFromRangedOrSpell(enemy)
-			|| (rangeLimit && !battle.isEnemyUnitWithinSpecifiedRange(recipient.getPosition(), enemy, rangeLimit->val))
+			|| (effectiveRange > 0 && !battle.isEnemyUnitWithinSpecifiedRange(recipient.getPosition(), enemy, effectiveRange))
 			|| (nativeShooter && !battle.battleCanShootAction(&recipient, enemy->getPosition())))
 			continue;
 		const BattleAttackInfo shot(&recipient, enemy, 0, true);
 		if(nativeShooter)
 			existingAttack = std::max(existingAttack, damageValue(shot, 1));
-		focusedShot = std::max(focusedShot, damageValue(shot, 1.0 + boost / 100.0));
+		focusedShot = std::max(focusedShot, damageValue(shot, boostFactor));
 		remainingEnemyValue += healthValue(*enemy, enemy->getAvailableHealth());
 		threatened |= BattleHex::getDistance(recipient.getPosition(), enemy->getPosition()) <= enemy->getMovementRange(0) + 1;
 	}
-	// Only the current shot is certain. Discount later charges if an enemy can close before another volley.
-	const double opportunities = 1 + std::max(0, charges - 1) * (threatened ? 0.15 : 0.55);
+	// Only the current shot is certain. Discount later shots if an enemy can close before another volley.
+	const double opportunities = 1 + std::max(0, ammo - 1) * (threatened ? 0.15 : 0.55);
 	const double gain = std::max(0.0, focusedShot - existingAttack);
 	return std::min(remainingEnemyValue, gain * opportunities)
 		* (&recipient == &actor ? 1.0 : recipient.willMove() ? 0.85 : 0.45);

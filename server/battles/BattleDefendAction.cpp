@@ -14,6 +14,8 @@
 #include "../../lib/networkPacks/PacksForClientBattle.h"
 #include "../../lib/networkPacks/SetStackEffect.h"
 #include "../../lib/battle/StrikeAftermath.h"
+#include "../../lib/spells/CSpellHandler.h"
+#include "../../lib/spells/ISpellMechanics.h"
 
 namespace
 {
@@ -39,7 +41,30 @@ bool hasPostMoveClosingAction(const CBattleInfoCallback & battle, const CStack *
 	}
 	if(stack->canCast() && stack->hasBonusOfType(BonusType::SPELLCASTER)
 		&& !stack->hasBonusOfType(BonusType::FORGETFULL))
-		return true;
+	{
+		if(stack->hasBonusOfType(BonusType::RANDOM_SPELLCASTER))
+			return true;
+		const auto allUnits = battle.battleGetUnitsIf([](const battle::Unit * unit) { return unit != nullptr; });
+		for(const auto bl = stack->getBonusesOfType(BonusType::SPELLCASTER); const auto & bonus : *bl)
+		{
+			const auto spellId = bonus->subtype.as<SpellID>();
+			const CSpell * spell = spellId.hasValue() ? spellId.toSpell() : nullptr;
+			if(!spell)
+				continue;
+			spells::BattleCast cast(&battle, stack, spells::Mode::CREATURE_ACTIVE, spell);
+			cast.setSpellLevel(std::max(0, bonus->val));
+			if(!spell->canBeCast(&battle, spells::Mode::CREATURE_ACTIVE, stack))
+				continue;
+			const auto mechanics = spell->battleMechanics(&cast);
+			if(!mechanics)
+				continue;
+			if(spell->getTargetType() == spells::AimType::NOTHING || spell->getTargetType() == spells::AimType::LOCATION)
+				return true;
+			for(const auto * unit : allUnits)
+				if(mechanics->canBeCastAt(spells::Target(1, spells::Destination(unit))))
+					return true;
+		}
+	}
 	return false;
 }
 }

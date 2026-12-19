@@ -775,7 +775,8 @@ void StackInfoBasicPanel::initializeData(const CStack * stack)
 		icons.push_back(std::make_shared<CAnimImage>(AnimationPath::builtin("SpellInt"), (wheelSpell.hasValue() ? wheelSpell : effect).getNum() + 1, 0, slotX, slotY));
 		if(settings["general"]["enableUiEnhancements"].Bool() || confusion || focusMagic || (entangle && displayedStatus.entangle.active()) || frailty || plague || soulChain || shadowGift || divineRetribution || vampirism || doom || guardianSpirit || heavenlyGale || crusade || chosen || wheelSpell.hasValue())
 		{
-			const std::string badge = confusion ? std::string(newHorizonsBattleStatus::CONFUSION_BADGE) : focusMagic ? std::to_string(newHorizonsFocusMagic::charges(*stack))
+			const std::string badge = confusion ? std::string(newHorizonsBattleStatus::CONFUSION_BADGE)
+				: focusMagic ? (newHorizonsFocusMagic::charges(*stack) > 0 ? std::to_string(newHorizonsFocusMagic::charges(*stack)) : std::string())
 				: entangle && displayedStatus.entangle.active()
 					? std::to_string(displayedStatus.entangle.remainingRounds)
 				: divineRetribution && displayedStatus.divineRetribution.active()
@@ -862,8 +863,9 @@ void StackInfoBasicPanel::initializeData(const CStack * stack)
 		}
 		else if(focusMagic)
 		{
+			const int legacyCharges = newHorizonsFocusMagic::charges(*stack);
 			const auto tooltip = effect.toSpell()->getDescriptionTranslated(0)
-				+ "\n\nEnergy shots remaining: " + std::to_string(newHorizonsFocusMagic::charges(*stack)) + ".";
+				+ (legacyCharges > 0 ? ("\n\nEnergy shots remaining: " + std::to_string(legacyCharges) + ".") : std::string());
 			statusTooltips.push_back(std::make_shared<LRClickableAreaWText>(Rect(slotX, slotY, 48, 36), tooltip, tooltip));
 		}
 		else if(spellKey == FRAILTY_SPELL_KEY)

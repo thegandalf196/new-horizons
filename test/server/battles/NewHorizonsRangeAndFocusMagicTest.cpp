@@ -248,8 +248,21 @@ TEST_F(NewHorizonsRangeAndFocusMagicTest, FocusMagicGrantsMagicShotAndUpgradesEx
 	EXPECT_EQ(pike->getShootingRangeDistance(), 6);
 	EXPECT_GE(pike->shots.available(), 3);
 
-	// Advance round and cast Focus Magic on Monk (already has Magic Shot): upgrades to Superior Magic Shot (+15% Magic Penetration).
+	// Advance round, spend 2 shots on Monk, and cast Focus Magic: upgrades to Superior Magic Shot
+	// (+15% Magic Penetration) and adds +3 ammo without refilling already-spent shots.
 	advanceRound();
+	const int32_t monkShotsBeforeSpend = monk->shots.available();
+	{
+		auto state = monk->acquireState();
+		state->shots.use(2);
+		BattleUnitsChanged pack;
+		pack.battleID = BattleID(0);
+		UnitChanges ch(monk->unitId(), UnitChanges::EOperation::UPDATE);
+		ch.data = state->save();
+		pack.changedStacks.push_back(std::move(ch));
+		gameHandler->sendAndApply(pack);
+	}
+	ASSERT_EQ(monk->shots.available(), monkShotsBeforeSpend - 2);
 	activate(monk);
 	BattleAction castMonk;
 	castMonk.actionType = EActionType::HERO_SPELL;
@@ -257,6 +270,10 @@ TEST_F(NewHorizonsRangeAndFocusMagicTest, FocusMagicGrantsMagicShotAndUpgradesEx
 	castMonk.spell = focusId;
 	castMonk.aimToUnit(monk);
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), castMonk));
+	const int32_t expectedAddedAmmo = newHorizonsFocusMagic::ammoForRank(
+		attackerSideHero->getSpellSchoolLevel(focusId.toSpell()));
+	EXPECT_EQ(monk->shots.available(), monkShotsBeforeSpend - 2 + expectedAddedAmmo);
+	EXPECT_TRUE(newHorizonsFocusMagic::active(*monk));
 	const auto pen = resistance::collectPenetration(monk, resistance::Kind::MAGIC,
 		resistance::Rules::fromCapturedRules(battle()->getMagicRules()));
 	EXPECT_GE(pen.appliedBasisPoints, 1500);

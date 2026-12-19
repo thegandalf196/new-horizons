@@ -2393,7 +2393,7 @@
 		"levels": {
 			"none": {
 				"range": "0",
-				"description": "Enchant one friendly stack for the rest of combat. Nonshooters gain ranged attacks with 3 hard charges; native shooters deal +20% ranged damage. These are physical attacks with normal ranged penalties. Each projectile consumes a charge; Ammo Cart does not replenish charges. Recasting resets charges to 3. Melee attacks are unchanged.",
+				"description": "Enchant one friendly stack for the rest of combat. Grants +6 Ranged Attack, +3 ordinary ammo (Ammo Cart refills), Range 6 if the unit has none, and Magic Shot. If the unit already has Magic Shot, upgrades it to Superior Magic Shot (+15% Magic Penetration).",
 				"cost": 6,
 				"power": 0,
 				"battleEffects": {
@@ -2407,7 +2407,7 @@
 			},
 			"basic": {
 				"range": "0",
-				"description": "Enchant one friendly stack for the rest of combat. Nonshooters gain ranged attacks with 3 hard charges; native shooters deal +20% ranged damage. These are physical attacks with normal ranged penalties. Each projectile consumes a charge; Ammo Cart does not replenish charges. Recasting resets charges to 3. Melee attacks are unchanged.",
+				"description": "Enchant one friendly stack for the rest of combat. Grants +6 Ranged Attack, +3 ordinary ammo (Ammo Cart refills), Range 6 if the unit has none, and Magic Shot. If the unit already has Magic Shot, upgrades it to Superior Magic Shot (+15% Magic Penetration).",
 				"cost": 6,
 				"power": 0,
 				"battleEffects": {
@@ -2421,7 +2421,7 @@
 			},
 			"advanced": {
 				"range": "0",
-				"description": "Enchant one friendly stack for the rest of combat. Nonshooters gain ranged attacks with 3 hard charges; native shooters deal +20% ranged damage. These are physical attacks with normal ranged penalties. Each projectile consumes a charge; Ammo Cart does not replenish charges. Recasting resets charges to 3. Melee attacks are unchanged.",
+				"description": "Enchant one friendly stack for the rest of combat. Grants +8 Ranged Attack, +4 ordinary ammo (Ammo Cart refills), Range 6 if the unit has none, and Magic Shot. If the unit already has Magic Shot, upgrades it to Superior Magic Shot (+15% Magic Penetration).",
 				"cost": 6,
 				"power": 0,
 				"battleEffects": {
@@ -2435,7 +2435,7 @@
 			},
 			"expert": {
 				"range": "0",
-				"description": "Enchant one friendly stack for the rest of combat. Nonshooters gain ranged attacks with 3 hard charges; native shooters deal +20% ranged damage. These are physical attacks with normal ranged penalties. Each projectile consumes a charge; Ammo Cart does not replenish charges. Recasting resets charges to 3. Melee attacks are unchanged.",
+				"description": "Enchant one friendly stack for the rest of combat. Grants +10 Ranged Attack, +5 ordinary ammo (Ammo Cart refills), Range 6 if the unit has none, and Magic Shot. If the unit already has Magic Shot, upgrades it to Superior Magic Shot (+15% Magic Penetration).",
 				"cost": 6,
 				"power": 0,
 				"battleEffects": {

@@ -35,6 +35,7 @@ public:
 		if(target.size() != 1 || !isValidTarget(mechanics, target.front().unitValue)
 			|| !isReceptive(mechanics, target.front().unitValue)) return;
 		const auto & unit = *target.front().unitValue;
+		const bool wasShooter = unit.isShooter();
 		SetStackEffect pack;
 		pack.battleID = mechanics->getBattleID();
 		std::vector<Bonus> previous;
@@ -45,14 +46,17 @@ public:
 		pack.toAdd.emplace_back(unit.unitId(), newHorizonsFocusMagic::magicShotEnchantment(
 			unit, mechanics->getSpellId(), mechanics->getEffectLevel()));
 		server->apply(pack);
-		auto state = unit.acquireState();
-		state->shots.reset();
-		BattleUnitsChanged updated;
-		updated.battleID = mechanics->getBattleID();
-		UnitChanges changes(unit.unitId(), UnitChanges::EOperation::UPDATE);
-		changes.data = state->save();
-		updated.changedStacks.push_back(std::move(changes));
-		server->apply(updated);
+		if(!wasShooter)
+		{
+			auto state = unit.acquireState();
+			state->shots.reset();
+			BattleUnitsChanged updated;
+			updated.battleID = mechanics->getBattleID();
+			UnitChanges changes(unit.unitId(), UnitChanges::EOperation::UPDATE);
+			changes.data = state->save();
+			updated.changedStacks.push_back(std::move(changes));
+			server->apply(updated);
+		}
 		server->recordResolvedSpellRecipient(unit.unitId());
 	}
 };
