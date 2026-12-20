@@ -209,7 +209,9 @@ are registered through `AIFactory`, not dynamically loaded libraries.
 Read `docs/developers/Code_Organization.md` before implementation and review.
 Keep new files and functions focused. Do not add to the largest functions (the
 attack resolution and the AI's attack evaluation) when a rule can be data or a
-small separate unit; the planned consolidation will shrink them.
+small separate unit.
+Define perks and Skill ranks as data and use the combat extension points; that
+guide lists them and the legacy patterns not to copy.
 
 For bonus changes, read `docs/developers/Bonus_System.md`. Preserve serialization
 and save compatibility for state changes; read `docs/developers/Serialization.md`.
