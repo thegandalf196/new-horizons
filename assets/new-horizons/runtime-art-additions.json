@@ -27899,6 +27899,31 @@
         ]
       },
       "approval": "Owner-selected existing red Plasma Elemental presentation. No new artwork."
+    },
+    {
+      "baselineArchiveSha256": "1d7beba1d175f79a5db9edbdc19c597f7fa6ed11350d1f22124d3705081b1c7d",
+      "baselineManifestSha256": "734853182c699062837853cc267fdee37c18417c5d9c339e5f0950302d111f29",
+      "baselineEntriesSha256": "3285ac7793c0c5ff7dc7e5efe778bbac6f215524ff20a5ed3314001d3f5b860d",
+      "baselineHeaderSha256": "cb470ac85bafada9e251f251320e10af63181ee30ba6287821f00241aec16ee9",
+      "baselineCount": 7392,
+      "entryCount": 7395,
+      "newArchiveSha256": "2be22e9d619a19f07fbacd9bb31e114f614fce5a85510b7338aafc81020ac0b2",
+      "resources": [
+        "SPRITES/NH_firing_range_blocked.png",
+        "SPRITES/NH_firing_range_full.png",
+        "SPRITES/NH_firing_range_half.png"
+      ],
+      "replacedEntries": [],
+      "perks": [],
+      "statuses": [],
+      "firingRangeOverlayArtwork": {
+        "resources": [
+          "SPRITES/NH_firing_range_blocked.png",
+          "SPRITES/NH_firing_range_full.png",
+          "SPRITES/NH_firing_range_half.png"
+        ]
+      },
+      "approval": "Provisional, not Final: firing overlay cells authored 2026-12-20; owner visual review pending."
     }
   ]
 }
