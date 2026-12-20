@@ -372,6 +372,14 @@ native/enlarged previews where available; preserve previous versions. A preview
 is not Final approval. Selected provisional drafts may be integrated when explicitly
 authorized; keep selection, visual approval, technical verification and playable delivery distinct.
 
+When the owner is away from the development machine, also send the same review
+material (artwork and rendered previews) to the owner's remote preview
+destination. Its host, folder, key and command are in `REMOTE-PREVIEWS.md` in
+the private project storage; keep those details out of tracked files. Copy to
+the local review folder first, verify the remote copy arrived, and say in the
+report where the files are. If the transfer fails, report it and continue;
+the local copy remains the reference.
+
 Selected runtime artwork belongs in `Mods/new-horizons/NewHorizons.nhart`.
 Record selection, approval, and origin separately, including selected Cabirs,
 turbaned Magi, Guild composites, and custom interface resources. Preserve local
