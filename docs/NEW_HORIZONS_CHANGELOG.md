@@ -13,15 +13,15 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 saves and saves from Beta 23 to Beta 26 load.
 
 - **Firing marks replace the range outlines.** Each hex the active shooter
-  could shoot at carries a small bow on a faint tint: green for a
-  full-strength shot, yellow for a reduced one, grey and struck through where
-  no shot is possible. The marks come from the shot rules themselves, so
-  Range, the distance penalty, walls, an adjacent target, engagement and
-  perks such as Point-Blank Shot all count. Pointing at a hex the shooter can
-  move to shows the marks from there, since it may still shoot after the
-  move. Pointing at another shooter, yours or the enemy's, shows what it can
-  shoot from where it stands. The dashed red outlines for attacks of
-  opportunity are unchanged.
+  could shoot at is outlined in colour: green for a full-strength shot,
+  yellow for a reduced one, grey where no shot is possible. Each colour reads
+  the same on the darkened movement area and on open ground. The marks come
+  from the shot rules themselves, so Range, the distance penalty, walls, an
+  adjacent target, engagement and perks such as Point-Blank Shot all count.
+  Pointing at a hex the shooter can move to shows the marks from there, since
+  it may still shoot after the move. Pointing at another shooter, yours or
+  the enemy's, shows what it can shoot from where it stands. The dashed red
+  outlines for attacks of opportunity are unchanged.
 - **Range is a creature statistic.** The creature window and the wiki show
   a Range row below Shots instead of a Range ability card. `8/4` means the
   creature shoots up to 8 hexes away and at full strength up to 4; a single

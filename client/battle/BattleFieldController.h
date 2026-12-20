@@ -37,8 +37,8 @@ class BattleFieldController : public CIntObject
 	std::shared_ptr<IImage> cellUnitMovementHighlight;
 	std::shared_ptr<IImage> cellUnitMaxMovementHighlight;
 	std::shared_ptr<IImage> cellShade;
-	/// Full, half and blocked firing marks, in battleTacticalIndicators::FiringMark order.
-	std::array<std::shared_ptr<IImage>, 3> firingMarkImages;
+	/// Full, half and blocked firing cells, in battleTacticalIndicators::FiringMark order.
+	std::array<std::shared_ptr<IImage>, 3> firingCellImages;
 	std::vector<std::shared_ptr<IImage>> demonicGateReservationFlameFrames;
 	float demonicGateAnimationTime = 0.f;
 
