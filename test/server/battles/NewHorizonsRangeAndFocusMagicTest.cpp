@@ -197,6 +197,13 @@ TEST_F(NewHorizonsRangeAndFocusMagicTest, WispsPriestessAndAjitBeholdersMatchBet
 	EXPECT_EQ(archpriestess->getShootingRangeDistance(), 3);
 	EXPECT_GE(priestess->getAttack(false), 9);
 	EXPECT_GE(archpriestess->getAttack(false), 10);
+	// Their shot sounds like the Monk's and the Zealot's; the rest of their sounds stay.
+	const auto sounds = [](const char * key) { return CreatureID(CreatureID::decode(key)).toCreature()->sounds; };
+	EXPECT_EQ(priestess->unitType()->sounds.shoot, sounds("core:monk").shoot);
+	EXPECT_EQ(archpriestess->unitType()->sounds.shoot, sounds("core:zealot").shoot);
+	EXPECT_FALSE(priestess->unitType()->sounds.shoot.empty());
+	EXPECT_EQ(priestess->unitType()->sounds.attack, AudioPath::builtin("PEGAATTK.wav"));
+	EXPECT_EQ(archpriestess->unitType()->sounds.attack, AudioPath::builtin("APEGATTK.wav"));
 }
 
 TEST_F(NewHorizonsRangeAndFocusMagicTest, FocusMagicGrantsMagicShotAndUpgradesExistingMagicShotToSuperior)
