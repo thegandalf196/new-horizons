@@ -12155,10 +12155,19 @@
 								"requires": "basic",
 								"description": "Fortress creatures cost 10% less Gold.",
 								"effect": {
-									"status": "planned",
+									"status": "active",
 									"description": "Fortress creatures cost 10% less Gold."
 								},
-								"details": "Recruiting Fortress creatures into this hero's army costs 10% less Gold. The saving is counted over everything the hero recruits, so buying creatures one at a time costs the same as buying them together. It adds to Conscription; town discounts apply afterwards."
+								"details": "Recruiting Fortress creatures into this hero's army costs 10% less Gold. The saving is counted over all such purchases in the kingdom, so buying creatures one at a time costs the same as buying them together. It adds to Conscription; town discounts apply afterwards. Upgrades cost the same.",
+								"effects": {
+									"domestication": {
+										"type": "BEAST_ABILITY",
+										"subtype": "domestication",
+										"val": 100,
+										"valueType": "BASE_NUMBER",
+										"hidden": true
+									}
+								}
 							},
 							{
 								"id": "new-horizons:bulwarkOfTheMire.healthySpecimens",

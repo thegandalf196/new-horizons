@@ -29,9 +29,9 @@ Payment prepare(const CGDwelling & source, const CArmedInstance & destination,
 		result.cost = result.artifact->cost;
 		return result;
 	}
-	if(newHorizonsEstates::usesConscriptionLedger(buyer, creature))
-		result.ledger = newHorizonsEstates::quoteRecruitment(source.getRecruitmentCost(creature), count,
-			newHorizonsEstates::recruitmentLedger(buyer), true, newHorizonsEstates::recruitmentSpecialtyDiscount(buyer, creature));
+	if(newHorizonsEstates::usesRecruitmentLedger(buyer, creature))
+		result.ledger = newHorizonsEstates::quoteFor(source.getRecruitmentCost(creature), count,
+			newHorizonsEstates::recruitmentLedger(buyer), buyer, creature);
 	result.cost = source.getTotalRecruitmentCost(creature, count, buyer);
 	return result;
 }

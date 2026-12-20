@@ -68,9 +68,9 @@ QuickRecruitmentWindow::BasketQuote QuickRecruitmentWindow::quoteBasket(
 		const auto creature = card->creatureOnTheCard->getId();
 		const auto amount = card->slider->getValue();
 		total += town->getTotalRecruitmentCost(creature, amount, buyer, &cursor.current());
-		if(newHorizonsEstates::usesConscriptionLedger(buyer, creature))
-			cursor.accept(newHorizonsEstates::quoteRecruitment(town->getRecruitmentCost(creature),
-				amount, cursor.current(), true));
+		if(newHorizonsEstates::usesRecruitmentLedger(buyer, creature))
+			cursor.accept(newHorizonsEstates::quoteFor(town->getRecruitmentCost(creature),
+				amount, cursor.current(), buyer, creature));
 	}
 	return {total, cursor.current()};
 }
@@ -97,9 +97,9 @@ void QuickRecruitmentWindow::maxAllCards(std::vector<std::shared_ptr<CreaturePur
 				amount = 0;
 		}
 		resources -= town->getTotalRecruitmentCost(creature, amount, buyer, &cursor.current());
-		if(newHorizonsEstates::usesConscriptionLedger(buyer, creature))
-			cursor.accept(newHorizonsEstates::quoteRecruitment(town->getRecruitmentCost(creature),
-				amount, cursor.current(), true));
+		if(newHorizonsEstates::usesRecruitmentLedger(buyer, creature))
+			cursor.accept(newHorizonsEstates::quoteFor(town->getRecruitmentCost(creature),
+				amount, cursor.current(), buyer, creature));
 		plan.emplace_back(card, amount);
 	}
 	{

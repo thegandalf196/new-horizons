@@ -66,8 +66,8 @@ uint64_t townMusterArmyReward(const Nullkiller * aiNk, const CGHeroInstance * he
 	const auto pay = [&](CreatureID creature, int count)
 	{
 		resources -= town->getTotalRecruitmentCost(creature, count, buyer, &prices.current());
-		if(newHorizonsEstates::usesConscriptionLedger(buyer, creature))
-			prices.accept(newHorizonsEstates::quoteRecruitment(town->getRecruitmentCost(creature), count, prices.current(), true));
+		if(newHorizonsEstates::usesRecruitmentLedger(buyer, creature))
+			prices.accept(newHorizonsEstates::quoteFor(town->getRecruitmentCost(creature), count, prices.current(), buyer, creature));
 	};
 	const auto recruitableValue = [hero, buyer, town, &resources, &projectedSlots, &prices, &pay](CreatureID creature, int amount) -> uint64_t
 	{

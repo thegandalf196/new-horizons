@@ -6,6 +6,7 @@
 
 #include "../constants/EntityIdentifiers.h"
 
+#include <algorithm>
 #include <array>
 #include <cstdint>
 #include <map>
@@ -14,8 +15,12 @@
 
 namespace newHorizonsEstates
 {
+/// The base resources whose cumulative prices Conscription counts (slots 0-6).
+inline constexpr size_t CONSCRIPTION_RESOURCES = 7;
+/// The slot after them counts Domestication's cumulative Gold for Fortress creatures.
+inline constexpr size_t DOMESTICATION_GOLD = 7;
 /// One kingdom ledger. Quotes never modify these cumulative base prices.
-using ConscriptionLedger = std::array<int64_t, 7>;
+using ConscriptionLedger = std::array<int64_t, 8>;
 
 struct DLL_LINKAGE KingdomState
 {
@@ -38,7 +43,14 @@ struct DLL_LINKAGE KingdomState
 		else
 		{
 			KingdomState candidate;
-			h & candidate.recruitmentBaseCost;
+			if(h.hasFeature(Handler::Version::NEW_HORIZONS_HAZARDOUS_BEASTS))
+				h & candidate.recruitmentBaseCost;
+			else
+			{
+				std::array<int64_t, CONSCRIPTION_RESOURCES> conscription{};
+				h & conscription;
+				std::copy(conscription.begin(), conscription.end(), candidate.recruitmentBaseCost.begin());
+			}
 			h & candidate.stewards;
 			candidate.validate();
 			*this = std::move(candidate);

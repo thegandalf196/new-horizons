@@ -220,6 +220,7 @@ ACTIVE_PERKS = {
     "new-horizons:bulwarkOfTheMire.prolificBrood",
     "new-horizons:bulwarkOfTheMire.leechingParasites",
     "new-horizons:bulwarkOfTheMire.naturalVenom",
+    "new-horizons:bulwarkOfTheMire.domestication",
     "new-horizons:logistics.pathfinding",
     "new-horizons:logistics.forcedMarch",
     "new-horizons:logistics.navigation",
