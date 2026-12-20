@@ -160,7 +160,6 @@ RUNTIME_ACTIVE_RANKS = {
     "logistics",
     "shroudOfMalassa",
     "bloodrage",
-    "bulwarkOfTheMire",
     "spellcraft",
     "diplomacy",
 }

@@ -44,7 +44,7 @@
 	},
 	"core:tiva": {
 		"images": {"large": "HPL127WH.bmp", "small": "HPS127WH.bmp", "specialtyLarge": "NH_bulwarkOfTheMire_rankart_v2_basic_medium.png", "specialtySmall": "NH_bulwarkOfTheMire_rankart_v2_basic_small.png"},
-		"texts": {"specialty": {"name": "Bulwark of the Mire", "tooltip": "Faction skill: Bulwark of the Mire", "description": "Fortress heroes begin with Bulwark of the Mire. A defending friendly stack gains additional physical protection and a pre-emptive strike against its first melee attacker."}},
+		"texts": {"specialty": {"name": "Handling of Hazardous Beasts", "tooltip": "Faction skill: Handling of Hazardous Beasts", "description": "Fortress heroes begin with Handling of Hazardous Beasts. Fortress creatures use dangerous abilities of their own, more of them at each mastery."}},
 		"specialty": {"secondary": null}
 	},
 	"core:nimbus": {
@@ -87,7 +87,7 @@
 	},
 	"core:verdish": {
 		"images": {"large": "HPL123WH.bmp", "small": "HPS123WH.bmp", "specialtyLarge": "NH_bulwarkOfTheMire_rankart_v2_basic_medium.png", "specialtySmall": "NH_bulwarkOfTheMire_rankart_v2_basic_small.png"},
-		"texts": {"specialty": {"name": "Bulwark of the Mire", "tooltip": "Faction skill: Bulwark of the Mire", "description": "Fortress heroes begin with Bulwark of the Mire. A defending friendly stack gains additional physical protection and a pre-emptive strike against its first melee attacker."}},
+		"texts": {"specialty": {"name": "Handling of Hazardous Beasts", "tooltip": "Faction skill: Handling of Hazardous Beasts", "description": "Fortress heroes begin with Handling of Hazardous Beasts. Fortress creatures use dangerous abilities of their own, more of them at each mastery."}},
 		"specialty": {"secondary": null}
 	},
 	"core:gem": {
@@ -97,7 +97,7 @@
 	},
 	"core:andra": {
 		"images": {"large": "HPL126WH.bmp", "small": "HPS126WH.bmp", "specialtyLarge": "NH_bulwarkOfTheMire_rankart_v2_basic_medium.png", "specialtySmall": "NH_bulwarkOfTheMire_rankart_v2_basic_small.png"},
-		"texts": {"specialty": {"name": "Bulwark of the Mire", "tooltip": "Faction skill: Bulwark of the Mire", "description": "Fortress heroes begin with Bulwark of the Mire. A defending friendly stack gains additional physical protection and a pre-emptive strike against its first melee attacker."}},
+		"texts": {"specialty": {"name": "Handling of Hazardous Beasts", "tooltip": "Faction skill: Handling of Hazardous Beasts", "description": "Fortress heroes begin with Handling of Hazardous Beasts. Fortress creatures use dangerous abilities of their own, more of them at each mastery."}},
 		"specialty": {"secondary": null}
 	},
 	"core:ayden": {
@@ -120,7 +120,7 @@
 	},
 	"core:rosic": {
 		"images": {"large": "HPL121WH.bmp", "small": "HPS121WH.bmp", "specialtyLarge": "NH_bulwarkOfTheMire_rankart_v2_basic_medium.png", "specialtySmall": "NH_bulwarkOfTheMire_rankart_v2_basic_small.png"},
-		"texts": {"specialty": {"name": "Bulwark of the Mire", "tooltip": "Faction skill: Bulwark of the Mire", "description": "Fortress heroes begin with Bulwark of the Mire. A defending friendly stack gains additional physical protection and a pre-emptive strike against its first melee attacker."}},
+		"texts": {"specialty": {"name": "Handling of Hazardous Beasts", "tooltip": "Faction skill: Handling of Hazardous Beasts", "description": "Fortress heroes begin with Handling of Hazardous Beasts. Fortress creatures use dangerous abilities of their own, more of them at each mastery."}},
 		"specialty": {
 			"secondary": null,
 			"bonuses": {"mysticismExtra": null}
@@ -156,7 +156,7 @@
 	},
 	"core:styg": {
 		"images": {"large": "HPL125WH.bmp", "small": "HPS125WH.bmp", "specialtyLarge": "NH_bulwarkOfTheMire_rankart_v2_basic_medium.png", "specialtySmall": "NH_bulwarkOfTheMire_rankart_v2_basic_small.png"},
-		"texts": {"specialty": {"name": "Bulwark of the Mire", "tooltip": "Faction skill: Bulwark of the Mire", "description": "Fortress heroes begin with Bulwark of the Mire. A defending friendly stack gains additional physical protection and a pre-emptive strike against its first melee attacker."}},
+		"texts": {"specialty": {"name": "Handling of Hazardous Beasts", "tooltip": "Faction skill: Handling of Hazardous Beasts", "description": "Fortress heroes begin with Handling of Hazardous Beasts. Fortress creatures use dangerous abilities of their own, more of them at each mastery."}},
 		"specialty": {"secondary": null}
 	},
 	"core:zydar": {
