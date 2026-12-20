@@ -588,8 +588,8 @@
 		},
 		{
 			"name": "physicalDamageOutsideAttacks",
-			"file": "lib/battle/NewHorizonsBulwark.cpp",
-			"token": "physicalPoisonTickDamage",
+			"file": "lib/battle/PhysicalPoison.cpp",
+			"token": "tickDamage",
 			"status": "outside",
 			"reason": "Poison ticks, moats and reflection do not pass the attack seam and keep their rules (classification slice); the owner forks are recorded in the progress note."
 		},
