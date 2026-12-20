@@ -41,6 +41,14 @@ CasualtiesAfterBattle::CasualtiesAfterBattle(const CBattleInfoCallback & battle,
 		return true;
 	});
 
+	// The winner's own stacks wait for Survival of the Fittest, which counts each type's fallen together.
+	struct Remaining
+	{
+		SlotID slot;
+		int currentCount;
+	};
+	std::vector<Remaining> remaining;
+	std::vector<newHorizonsHeroes::FallenStack> fallen;
 	for(const CStack * stConst : allStacks)
 	{
 		// Keep the historical cleanup path for ordinary stacks. For active forms,
@@ -121,24 +129,28 @@ CasualtiesAfterBattle::CasualtiesAfterBattle(const CBattleInfoCallback & battle,
 			const int restored = wonCombat && originalSlot ? newHorizonsHeroes::mendingRestoredCreatures(
 				battle.battleGetFightingHero(sideInBattle), st->creatureId(),
 				st->unitBaseAmount(), survivors) : 0;
-			const int finalCount = survivors + restored;
 			logGlobal->debug("Count: %d; base count: %d; Mending: %d", survivors, army->getStackCount(st->unitSlot()), restored);
-			if(finalCount == 0)
-			{
-				logGlobal->debug("Stack has been destroyed.");
-				StackLocation sl(army->id, st->unitSlot());
-				newStackCounts.push_back(TStackAndItsNewCount(sl, 0));
-			}
-			else if(finalCount != army->getStackCount(st->unitSlot()))
-			{
-				logGlobal->debug("Stack size changed: %d -> %d units.", army->getStackCount(st->unitSlot()), st->getCount());
-				StackLocation sl(army->id, st->unitSlot());
-				newStackCounts.push_back(TStackAndItsNewCount(sl, finalCount));
-			}
+			remaining.push_back({st->unitSlot(), static_cast<int>(army->getStackCount(st->unitSlot()))});
+			fallen.push_back({st->creatureId(), wonCombat && originalSlot ? static_cast<int>(st->unitBaseAmount()) : survivors,
+				survivors, restored});
 		}
 		else
 		{
 			logGlobal->warn("Unable to process stack: %s", stConst->nodeName());
 		}
+	}
+	const auto fittest = wonCombat
+		? newHorizonsHeroes::survivalOfTheFittestRestored(battle.battleGetFightingHero(sideInBattle), fallen)
+		: std::vector<int>(fallen.size(), 0);
+	for(size_t index = 0; index < remaining.size(); ++index)
+	{
+		const int finalCount = fallen[index].survivors + fallen[index].mended + fittest[index];
+		if(fittest[index] > 0)
+			logGlobal->debug("Survival of the Fittest: %d return", fittest[index]);
+		StackLocation sl(army->id, remaining[index].slot);
+		if(finalCount == 0)
+			newStackCounts.push_back(TStackAndItsNewCount(sl, 0));
+		else if(finalCount != remaining[index].currentCount)
+			newStackCounts.push_back(TStackAndItsNewCount(sl, finalCount));
 	}
 }
