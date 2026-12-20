@@ -9901,36 +9901,6 @@
       "source": "Mods/new-horizons/Images/NH_feint_pressed.png"
     },
     {
-      "approval": "Provisional, not Final: authored 2026-12-20 for the owner-requested firing overlay; owner visual review via previews pending; rendered check recorded separately.",
-      "family": "firing-range-overlay",
-      "origin": "Original New Horizons pixel artwork authored for the battlefield firing overlay (45x52 RGBA hex cell, translucent tint inside the stock grid line, 17px bow icon). No third-party pixels.",
-      "resource": "SPRITES/NH_firing_range_blocked.png",
-      "selection": "Effective firing overlay, grey struck-out bow: no shot.",
-      "sha256": "c6b9f3ab6a44a558376a237836f1a52167a8385cb59925b9a92eaa46515b0320",
-      "size": 661,
-      "source": "Mods/new-horizons/FiringRange/NH_firing_range_blocked.png"
-    },
-    {
-      "approval": "Provisional, not Final: authored 2026-12-20 for the owner-requested firing overlay; owner visual review via previews pending; rendered check recorded separately.",
-      "family": "firing-range-overlay",
-      "origin": "Original New Horizons pixel artwork authored for the battlefield firing overlay (45x52 RGBA hex cell, translucent tint inside the stock grid line, 17px bow icon). No third-party pixels.",
-      "resource": "SPRITES/NH_firing_range_full.png",
-      "selection": "Effective firing overlay, green bow: full-strength shot.",
-      "sha256": "466dc3d6c0c66f4842700cdf06b1add08683ebae134c2cb0186074b242d25038",
-      "size": 643,
-      "source": "Mods/new-horizons/FiringRange/NH_firing_range_full.png"
-    },
-    {
-      "approval": "Provisional, not Final: authored 2026-12-20 for the owner-requested firing overlay; owner visual review via previews pending; rendered check recorded separately.",
-      "family": "firing-range-overlay",
-      "origin": "Original New Horizons pixel artwork authored for the battlefield firing overlay (45x52 RGBA hex cell, translucent tint inside the stock grid line, 17px bow icon). No third-party pixels.",
-      "resource": "SPRITES/NH_firing_range_half.png",
-      "selection": "Effective firing overlay, yellow bow: half-strength shot.",
-      "sha256": "bb33d068cb9cd30bb7ea195fb6a6aa1601af8b072e35f9d306885ca1597d6afb",
-      "size": 645,
-      "source": "Mods/new-horizons/FiringRange/NH_firing_range_half.png"
-    },
-    {
       "approval": "user-selected-runtime-art-bundle-2026-10-08; not blanket-original-archive-authorization",
       "family": "builtin-skills-perks-orders-and-ui",
       "origin": "selected-mixed-original-based-UI-and-independently-authored-icons",
@@ -73964,7 +73934,6 @@
     "elemental-tide-indicators",
     "elemental-tide-orb-motion",
     "elementalist-hero-portraits",
-    "firing-range-overlay",
     "force-lance-provisional-effects",
     "gelare-portrait-runtime",
     "ghost-creature-animation",
@@ -74002,7 +73971,6 @@
     "elemental-tide-indicators": 8,
     "elemental-tide-orb-motion": 4,
     "elementalist-hero-portraits": 8,
-    "firing-range-overlay": 3,
     "force-lance-provisional-effects": 7,
     "gelare-portrait-runtime": 2,
     "ghost-creature-animation": 1,

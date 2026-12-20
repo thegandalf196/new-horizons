@@ -87,10 +87,22 @@ BattleFieldController::BattleFieldController(BattleInterface & owner):
 	cellUnitMovementHighlight = ENGINE->renderHandler().loadImage(ImagePath::builtin("UnitMovementHighlight.PNG"), EImageBlitMode::COLORKEY);
 	cellUnitMaxMovementHighlight = ENGINE->renderHandler().loadImage(ImagePath::builtin("UnitMaxMovementHighlight.PNG"), EImageBlitMode::COLORKEY);
 
-	firingMarkImages = {
-		ENGINE->renderHandler().loadImage(ImagePath::builtin("NH_firing_range_full"), EImageBlitMode::SIMPLE),
-		ENGINE->renderHandler().loadImage(ImagePath::builtin("NH_firing_range_half"), EImageBlitMode::SIMPLE),
-		ENGINE->renderHandler().loadImage(ImagePath::builtin("NH_firing_range_blocked"), EImageBlitMode::SIMPLE)};
+	for(size_t index = 0; index < firingCellImages.size(); ++index)
+	{
+		const auto mark = static_cast<battleTacticalIndicators::FiringMark>(index + 1);
+		auto image = ENGINE->renderHandler().createImage(
+			Point(battleTacticalIndicators::FIRING_CELL_WIDTH, battleTacticalIndicators::FIRING_CELL_HEIGHT),
+			CanvasScalingPolicy::AUTO);
+		auto cell = image->getCanvas();
+		cell.drawColor(Rect(0, 0, battleTacticalIndicators::FIRING_CELL_WIDTH, battleTacticalIndicators::FIRING_CELL_HEIGHT),
+			ColorRGBA(0, 0, 0, 0));
+		cell.applyTransparency(true);
+		for(int y = 0; y < battleTacticalIndicators::FIRING_CELL_HEIGHT; ++y)
+			for(int x = 0; x < battleTacticalIndicators::FIRING_CELL_WIDTH; ++x)
+				if(const auto pixel = battleTacticalIndicators::firingCellPixel(mark, x, y); pixel.a)
+					cell.drawColor(Rect(x, y, 1, 1), pixel);
+		firingCellImages[index] = std::move(image);
+	}
 	const auto gateReservationFlames = ENGINE->renderHandler().loadAnimation(AnimationPath::builtin("C07SPF61"), EImageBlitMode::SIMPLE);
 	if(gateReservationFlames)
 	{
@@ -815,7 +827,7 @@ void BattleFieldController::showFiringOverlay(Canvas & canvas)
 		const auto mark = firingOverlay.marks[index];
 		if(mark == battleTacticalIndicators::FiringMark::NONE)
 			continue;
-		const auto & image = firingMarkImages[static_cast<size_t>(mark) - 1];
+		const auto & image = firingCellImages[static_cast<size_t>(mark) - 1];
 		if(image)
 			canvas.draw(image, hexPositionLocal(BattleHex(index)).topLeft());
 	}
