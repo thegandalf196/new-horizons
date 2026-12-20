@@ -14,6 +14,14 @@ namespace hazardousBeasts
 namespace
 {
 const std::string DEATH_INCARNATE_STACKING = "new-horizons:hazardous-beasts:death-incarnate";
+
+bool adjacent(const battle::Unit & one, const battle::Unit & other)
+{
+	for(const auto & hex : other.getSurroundingHexes())
+		if(one.coversPos(hex))
+			return true;
+	return false;
+}
 }
 
 bool livingBody(const battle::Unit & unit)
@@ -53,6 +61,31 @@ std::optional<Bonus> deathIncarnateGain(const battle::Unit & actor, int64_t kill
 	gain.stacking = DEATH_INCARNATE_STACKING;
 	gain.description.appendRawString("Death Incarnate");
 	return gain;
+}
+
+int64_t feast(const battle::Unit & gnolls)
+{
+	if(!gnolls.mayHaveBonusType(BonusType::BEAST_ABILITY))
+		return 0;
+	return gnolls.valOfBonuses(BonusType::BEAST_ABILITY, beastAbility::subtypeFor(beastAbility::Ability::CANNIBALISM_FEAST));
+}
+
+int64_t feastShare(const battle::Unit & gnolls, const battle::Unit & dead, int64_t deaths)
+{
+	if(deaths <= 0 || !gnolls.alive() || gnolls.unitId() == dead.unitId() || !organic(dead)
+		|| !beastAbility::has(gnolls, beastAbility::Ability::CANNIBALISM) || !adjacent(gnolls, dead))
+		return 0;
+	return beastAbility::scaled(gnolls, beastAbility::Ability::CANNIBALISM,
+		deaths * dead.getMaxHealth() * CANNIBALISM_FEAST_PERMILLE);
+}
+
+Bonus feastRecord(const battle::Unit & gnolls, int64_t total)
+{
+	Bonus record(BonusDuration::ONE_BATTLE, BonusType::BEAST_ABILITY, BonusSource::CREATURE_ABILITY,
+		static_cast<int32_t>(std::clamp<int64_t>(total, 0, std::numeric_limits<int32_t>::max())),
+		BonusSourceID(gnolls.creatureId()), beastAbility::subtypeFor(beastAbility::Ability::CANNIBALISM_FEAST));
+	record.hidden = true;
+	return record;
 }
 
 int64_t livingStoneKills(const battle::Unit & basilisks, const battle::Unit & target)

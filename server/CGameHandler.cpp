@@ -31,6 +31,7 @@
 #include "ServerSpellCastEnvironment.h"
 #include "TurnStartVisitScheduler.h"
 #include "battles/BattleProcessor.h"
+#include "battles/BattleBeastCasualties.h"
 #include "battles/BattleImmortalFleshPresentation.h"
 #include "processors/HeroPoolProcessor.h"
 #include "processors/NewTurnProcessor.h"
@@ -1879,8 +1880,10 @@ void CGameHandler::sendAndApply(CPackForClient & pack)
 	}
 
 	const auto immortalFlesh = battleImmortalFleshPresentation::watch(gameState(), pack);
+	const auto beastCasualties = battleBeastCasualties::watch(gameState(), pack);
 	gameServer().applyPack(pack);
 	battleImmortalFleshPresentation::present(*this, immortalFlesh);
+	battleBeastCasualties::record(*this, beastCasualties);
 	if(learningGoldOwner)
 		checkVictoryLossConditionsForPlayer(*learningGoldOwner);
 	for(const auto & [heroId, before] : archivistBefore)

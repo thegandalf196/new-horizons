@@ -4791,10 +4791,25 @@
 					"requires": "advanced",
 					"description": "Cannibalism recovers 50% more Gnolls.",
 					"effect": {
-						"status": "planned",
+						"status": "active",
 						"description": "Cannibalism recovers 50% more Gnolls."
 					},
-					"details": "Each organic creature that dies next to the Gnolls adds 22.5% of its Health to their feeding pool instead of 15%."
+					"details": "Each organic creature that dies next to the Gnolls adds 22.5% of its Health to their feeding pool instead of 15%.",
+					"effects": {
+						"frenziedAppetite": {
+							"type": "BEAST_ABILITY",
+							"subtype": "cannibalism",
+							"val": 50,
+							"valueType": "BASE_NUMBER",
+							"limiters": [
+								{
+									"type": "FACTION_LIMITER",
+									"faction": "fortress"
+								}
+							],
+							"hidden": true
+						}
+					}
 				},
 				{
 					"id": "new-horizons:bulwarkOfTheMire.leechingParasites",

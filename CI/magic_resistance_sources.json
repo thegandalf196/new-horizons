@@ -2537,6 +2537,14 @@
 			"lib/spells/MirrorScales.cpp": {
 				"status": "outside",
 				"reason": "a battle-long marker on the bearer's own stack; no hostile effect"
+			},
+			"server/battles/BattleBeastCasualties.cpp": {
+				"status": "outside",
+				"reason": "Cannibalism's hidden feast record on the Gnolls themselves; Magic Resistance shrinks only hostile effects"
+			},
+			"server/battles/BattleBeastEffects.cpp": {
+				"status": "outside",
+				"reason": "removes the Gnolls' own digested feast record; Magic Resistance shrinks only hostile effects"
 			}
 		}
 	}
