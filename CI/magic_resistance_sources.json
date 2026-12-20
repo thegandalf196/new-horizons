@@ -2545,6 +2545,10 @@
 			"server/battles/BattleBeastEffects.cpp": {
 				"status": "outside",
 				"reason": "removes the Gnolls' own digested feast record; Magic Resistance shrinks only hostile effects"
+			},
+			"server/battles/BattleBroodArrival.cpp": {
+				"status": "outside",
+				"reason": "marks a brood on its own side; Magic Resistance shrinks only hostile effects"
 			}
 		}
 	}

@@ -4854,10 +4854,25 @@
 					"requires": "advanced",
 					"description": "Oviposition hatches 50% more Wyverns.",
 					"effect": {
-						"status": "planned",
+						"status": "active",
 						"description": "Oviposition hatches 50% more Wyverns."
 					},
-					"details": "Oviposition hatches 15% of the Wyvern stack instead of 10%, up to three quarters of its starting number per battle."
+					"details": "Oviposition hatches 15% of the Wyvern stack instead of 10%, up to three quarters of its starting number per battle.",
+					"effects": {
+						"prolificBrood": {
+							"type": "BEAST_ABILITY",
+							"subtype": "oviposition",
+							"val": 50,
+							"valueType": "BASE_NUMBER",
+							"limiters": [
+								{
+									"type": "FACTION_LIMITER",
+									"faction": "fortress"
+								}
+							],
+							"hidden": true
+						}
+					}
 				},
 				{
 					"id": "new-horizons:bulwarkOfTheMire.patientStalkers",

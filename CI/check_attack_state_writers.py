@@ -121,6 +121,12 @@ WRITERS = {
     },
     "BattleBeastEffects.cpp": {
         "digest": (2, OUTSIDE, "activation", []),
+        "send": (1, REMAINING, "Oviposition's hidden records; a clutch laid by a Last Stand Hold inside an attack "
+                 "hatches only at the next activation, so nothing an attack's forecast shows changes", []),
+    },
+    "BattleBroodArrival.cpp": {
+        "form": (2, OUTSIDE, "activation (a brood hatching)", []),
+        "grow": (1, OUTSIDE, "activation (a brood hatching)", []),
     },
     "BattleCreatureBurn.cpp": {
         "onActivation": (2, OUTSIDE, "activation", []),

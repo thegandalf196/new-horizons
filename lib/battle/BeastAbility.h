@@ -37,6 +37,12 @@ enum class Ability : int32_t
 	SKILL_RANK,
 	/// Hidden battle record on Gnolls: thousandths of Health eaten and not yet digested.
 	CANNIBALISM_FEAST,
+	/// Hidden battle record on Wyverns that Held: eggs to hatch at their next activation.
+	OVIPOSITION_CLUTCH,
+	/// Hidden battle record on Wyverns: how many have hatched from them this battle.
+	OVIPOSITION_HATCHED,
+	/// Hidden battle record on a hatched brood: the unit id of the Wyverns it hatched from.
+	OVIPOSITION_BROOD,
 	COUNT
 };
 
