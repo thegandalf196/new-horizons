@@ -98,16 +98,19 @@ TEST(CreatureStatLayout, NewHorizonsRowsLeaveNoBlankRowAndFitTheTallestCreature)
 	// A shooter that casts, in battle, with Leadership and Rank: every row.
 	auto rows = newHorizonsRows(used);
 	EXPECT_EQ(rows[static_cast<size_t>(Stat::RANGED_ATTACK)], rows[static_cast<size_t>(Stat::ATTACK)] + 1);
+	EXPECT_EQ(rows[static_cast<size_t>(Stat::RANGE)], rows[static_cast<size_t>(Stat::SHOTS)] + 1);
 	EXPECT_EQ(rows[static_cast<size_t>(Stat::RANK)], STAT_COUNT - 1);
-	EXPECT_EQ(panelRows(true, true, true, 1), static_cast<int>(STAT_COUNT));
-	EXPECT_LT(rowIconY(rows[static_cast<size_t>(Stat::RANK)]) + 20, panelHeight(true, true, true, 1));
+	EXPECT_EQ(panelRows(true, true, true, 2), static_cast<int>(STAT_COUNT));
+	EXPECT_LT(rowIconY(rows[static_cast<size_t>(Stat::RANK)]) + 20, panelHeight(true, true, true, 2));
 	// A creature that neither shoots nor casts: Defense right below Melee Attack.
 	for(const auto stat : {Stat::RANGED_ATTACK, Stat::SHOTS, Stat::MANA})
 		used[static_cast<size_t>(stat)] = false;
 	rows = newHorizonsRows(used);
 	EXPECT_EQ(rows[static_cast<size_t>(Stat::RANGED_ATTACK)], NO_ROW);
 	EXPECT_EQ(rows[static_cast<size_t>(Stat::DEFENCE)], 1u);
-	EXPECT_EQ(rows[static_cast<size_t>(Stat::DAMAGE)], 2u);
+	// Range stays, reading "-", where Shots would stand.
+	EXPECT_EQ(rows[static_cast<size_t>(Stat::RANGE)], 2u);
+	EXPECT_EQ(rows[static_cast<size_t>(Stat::DAMAGE)], 3u);
 	EXPECT_EQ(rows[static_cast<size_t>(Stat::RANK)], STAT_COUNT - 4);
 }
 

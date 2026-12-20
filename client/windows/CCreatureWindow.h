@@ -24,6 +24,7 @@ class UpgradeInfo;
 class CGHeroInstance;
 class AFactionMember;
 class IGameInfoCallback;
+namespace battle { struct ShootingRange; }
 
 class UnitView;
 class CTabbedInt;
@@ -164,6 +165,7 @@ class CStackWindow : public CWindowObject
 		std::shared_ptr<LRClickableAreaWText> leadershipEfficiencyArea;
 		std::shared_ptr<LRClickableAreaWText> defenseArea;
 		std::shared_ptr<LRClickableAreaWText> damageArea;
+		std::shared_ptr<LRClickableAreaWText> rangeArea;
 		std::array<std::shared_ptr<LRClickableAreaWText>, 4> supplementalAreas;
 		std::array<std::shared_ptr<LRClickableAreaWText>, 2> attackAreas;
 		std::optional<int> leadershipEfficiencyPercent;
@@ -191,6 +193,7 @@ class CStackWindow : public CWindowObject
 		/// The row's name and this value fit side by side with a clear gap.
 		bool statValueFits(EStat index, const std::string & value) const;
 		void addDamageReadout(int64_t minimum, int64_t maximum, const CStack & battleStack);
+		void addRangeReadout(const battle::ShootingRange & range);
 		void addDefenseReadout(const AFactionMember & creature, const AFactionMember & subject, bool ranged);
 		void addLeadershipReadout(int rowY, const CGHeroInstance * hero,
 			const CStack * stack, CreatureID creature, int64_t count);

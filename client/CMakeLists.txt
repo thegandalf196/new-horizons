@@ -729,6 +729,7 @@ set(vcmiclientcommon_HEADERS
 	windows/CreatureBonusStatusPresentation.h
 	windows/TentStatusPresentation.h
 	windows/CreatureDefensePresentation.h
+	windows/CreatureRangeText.h
 	windows/CreatureStatLayout.h
 	windows/CreatureElementalResistancePanel.h
 	windows/CreatureSupplementalStats.h
