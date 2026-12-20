@@ -880,6 +880,11 @@ bool EffectAnimation::init()
 
 		animation->duplicateImage(size_t(BattleEffect::AnimType::DEFAULT), current, size_t(BattleEffect::AnimType::REVERSE));
 	}
+	if(tint)
+		for(const auto group : {BattleEffect::AnimType::DEFAULT, BattleEffect::AnimType::REVERSE})
+			for(size_t frame = 0; frame < animation->size(size_t(group)); ++frame)
+				if(auto image = animation->getImage(frame, size_t(group), false))
+					image->adjustPalette(*tint, 0);
 
 	if (screenFill())
 	{

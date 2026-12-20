@@ -13,6 +13,7 @@
 #include "../../bonuses/BonusSerializationContext.h"
 #include "../../battle/NewHorizonsAttackControllers.h"
 #include "../../battle/Unit.h"
+#include "../../battle/BeastAbility.h"
 #include "../../mapObjects/CGHeroInstance.h"
 #include "../../nativeRules/CompiledDevelopmentRules.h"
 namespace newHorizonsHeroes
@@ -142,6 +143,24 @@ std::vector<std::shared_ptr<Bonus>> stoneGazeBaseCreatureBonuses(const CGHeroIns
 	parameters["situation"].String() = "melee";
 	bonus.parameters = std::make_shared<BonusParameters>(parameters);
 	return {nativeRules::prepareFamilySpecialtyBonus(bonus)};
+}
+void installFortressSpecialtyBonuses(CGHeroInstance & hero)
+{
+	static const std::string marker = "new-horizons:fortress-specialty:hydra-keeper-immortal-flesh";
+	hero.removeBonuses(CSelector([](const Bonus * existing) { return existing && existing->stacking == marker; }));
+	const auto * rules = fortressRules(&hero, "core:merist");
+	if(!rules || !rules->hydraKeeper)
+		return;
+	auto flesh = std::make_shared<Bonus>(BonusDuration::PERMANENT, BonusType::BEAST_ABILITY, BonusSource::HERO_SPECIAL,
+		100, BonusSourceID(hero.getHeroTypeID()), beastAbility::subtypeFor(beastAbility::Ability::IMMORTAL_FLESH));
+	flesh->stacking = marker;
+	auto rank = std::make_shared<HasAnotherBonusLimiter>(BonusType::BEAST_ABILITY,
+		beastAbility::subtypeFor(beastAbility::Ability::SKILL_RANK));
+	rank->minValue = HYDRA_KEEPER_IMMORTAL_FLESH_RANK;
+	const auto hydra = CreatureID(CreatureID::decode("core:hydra"));
+	flesh->limiter = std::make_shared<AllOfLimiter>(std::vector<TLimiterPtr>{
+		std::make_shared<CCreatureTypeLimiter>(*hydra.toCreature(), true), rank});
+	hero.addNewBonus(flesh);
 }
 int stoneGazeBonusBasisPoints(const CGHeroInstance * hero)
 {

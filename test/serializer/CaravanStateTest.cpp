@@ -198,6 +198,7 @@ TEST_F(CaravanStateTest, IssuedIdentifierRemainsProtectedAfterCargoIsGone)
 	historicalRules = true;
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	useHistoricalTavernPrices();
+	testReleasedCaptures::dropHazardousBeastsBonuses(gameState()->getMap());
 	CMemorySerializer initial;
 	initial.oser.version = ESerializationVersion::NEW_HORIZONS_BATTLE_STALEMATE;
 	ASSERT_NO_THROW(initial.oser & *gameState());

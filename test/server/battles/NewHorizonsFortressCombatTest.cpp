@@ -20,6 +20,7 @@
 #include "../../../lib/spells/CSpell.h"
 #include "../../../lib/spells/NewHorizonsTimedMagnitudes.h"
 #include "../../../server/battles/BattleFortressSpecialties.h"
+#include "../../../lib/battle/BeastAbility.h"
 
 namespace
 {
@@ -90,6 +91,52 @@ TEST_F(FortressCombatTest, HydraKeeperRestoresHeadsWithinOriginalCapacity)
 		battleFortressSpecialties::healHydras(*gameHandler, *battle());
 	EXPECT_EQ(hydra->getAvailableHealth(), hydra->getTotalHealth());
 	EXPECT_EQ(hydra->getCount(), 10);
+}
+TEST_F(FortressCombatTest, MeristsHydrasHaveImmortalFleshAtAdvancedAndHydraKeeperHealsOnlyTheFallen)
+{
+	ASSERT_NO_FATAL_FAILURE(arena("core:merist", 1));
+	// The fixture swaps the hero type in place; hero initialisation installs this in a game.
+	newHorizonsHeroes::installFortressSpecialtyBonuses(*attackerSideHero);
+	newHorizonsHeroes::installFortressSpecialtyBonuses(*defenderSideHero);
+	const SecondarySkill beasts(SecondarySkill::decode("new-horizons:bulwarkOfTheMire"));
+	attackerSideHero->setSecSkillLevel(beasts, 2, ChangeValueMode::ABSOLUTE);
+	defenderSideHero->setSecSkillLevel(beasts, 2, ChangeValueMode::ABSOLUTE);
+	auto * hydra = place(BattleSide::ATTACKER, "core:hydra", BattleHex(1, 5), 10, 100);
+	auto * otherHydra = place(BattleSide::DEFENDER, "core:hydra", BattleHex(14, 5), 10, 100);
+	auto * wyverns = place(BattleSide::ATTACKER, "core:wyvern", BattleHex(1, 7), 10, 100);
+	ASSERT_TRUE(hydra && otherHydra && wyverns);
+	EXPECT_TRUE(beastAbility::has(*hydra, beastAbility::Ability::IMMORTAL_FLESH));
+	EXPECT_FALSE(beastAbility::has(*otherHydra, beastAbility::Ability::IMMORTAL_FLESH));
+	EXPECT_FALSE(beastAbility::has(*wyverns, beastAbility::Ability::IMMORTAL_FLESH));
+	attackerSideHero->setSecSkillLevel(beasts, 1, ChangeValueMode::ABSOLUTE);
+	EXPECT_FALSE(beastAbility::has(*hydra, beastAbility::Ability::IMMORTAL_FLESH));
+	attackerSideHero->setSecSkillLevel(beasts, 2, ChangeValueMode::ABSOLUTE);
+	ASSERT_TRUE(beastAbility::has(*hydra, beastAbility::Ability::IMMORTAL_FLESH));
+
+	// 400 damage on 10 Hydras of 175: two fall, the third is whole again.
+	ASSERT_EQ(hydra->getMaxHealth(), 175u);
+	auto state = hydra->acquire();
+	int64_t damage = 400;
+	state->damage(damage);
+	BattleUnitsChanged changes;
+	changes.battleID = battle()->getBattle()->getBattleID();
+	UnitChanges change(hydra->unitId(), UnitChanges::EOperation::UPDATE);
+	change.data = state->save();
+	changes.changedStacks.push_back(std::move(change));
+	gameHandler->sendAndApply(changes);
+	ASSERT_EQ(hydra->getCount(), 8);
+	ASSERT_EQ(hydra->getAvailableHealth(), 1400);
+	// Hydra Keeper at level 1: 5% of 1750 = 87 Health, all of it into a fallen Hydra.
+	battleFortressSpecialties::healHydras(*gameHandler, *battle());
+	EXPECT_EQ(hydra->getAvailableHealth(), 1487);
+	EXPECT_EQ(hydra->getCount(), 9);
+	EXPECT_EQ(hydra->getFirstHPleft(), 87);
+	// The next hit that kills none makes that Hydra whole: the heal was worth a full Hydra.
+	auto hit = hydra->acquire();
+	int64_t scratch = 10;
+	hit->damage(scratch);
+	EXPECT_EQ(hit->getCount(), 9);
+	EXPECT_EQ(hit->getAvailableHealth(), 9 * 175);
 }
 TEST_F(FortressCombatTest, WitheringHexExpandsOnceAndHalvesAdjacentMagnitude)
 {

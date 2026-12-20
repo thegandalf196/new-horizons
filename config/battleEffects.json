@@ -98,5 +98,17 @@
 				"alpha" : 1.0
 			},
 		],
+	},
+
+	// Effects the server names that replay a stock animation recoloured when drawn. Each output
+	// channel takes the frame's luminance times its factor, so the stock frames stay external.
+	// "blocking" : false lets combat go on while it plays, so a run of hits never queues a chain.
+	"animationTints" : {
+		// Immortal Flesh: the Vampire Lord's drain, in a much darker green than poison or Regeneration.
+		"NH_IMMORTAL_FLESH" : {
+			"source" : "SP06_",
+			"luminance" : [ 0.06, 0.42, 0.10 ],
+			"blocking" : false
+		}
 	}
 }

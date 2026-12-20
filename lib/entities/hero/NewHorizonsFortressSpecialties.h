@@ -44,6 +44,11 @@ DLL_LINKAGE void validateFortressSpecialtyRows(const JsonNode &);
 DLL_LINKAGE FortressSpecialtyRules fortressSpecialtyRules(const JsonNode &);
 DLL_LINKAGE const FortressSpecialtyRules * fortressRules(const CGHeroInstance *, const char *);
 DLL_LINKAGE bool fortressSpecialtyRetiresHistorical(const CGHeroInstance &);
+/// Merist's Hydra Keeper: her Hydras have Immortal Flesh from Advanced Handling of Hazardous
+/// Beasts, one rank early. One hero bonus whose limiters read the Hydra line and the Skill's
+/// rank marker, so it follows the rank without being refreshed. Idempotent.
+constexpr int HYDRA_KEEPER_IMMORTAL_FLESH_RANK = 2;
+DLL_LINKAGE void installFortressSpecialtyBonuses(CGHeroInstance & hero);
 /// Tazar's Holdout: Melee and Ranged Resistance of his Holding stacks, 5% plus 1% per 4 hero
 /// levels, at most 10%; 0 for any other hero.
 constexpr int HOLDOUT_MAX_BASIS_POINTS = 1000;

@@ -31,6 +31,7 @@
 #include "../bonuses/BonusParameters.h"
 #include "../spells/NewHorizonsMagic.h"
 #include "../spells/NewHorizonsSorcery.h"
+#include "UnitImmortalFlesh.h"
 #include "../json/JsonNode.h"
 #include "../serializer/JsonDeserializer.h"
 #include "../serializer/JsonSerializer.h"
@@ -648,6 +649,11 @@ int32_t CHealth::getCount() const
 int32_t CHealth::getFirstHPleft() const
 {
 	return firstHPleft;
+}
+
+int32_t CHealth::topCreatureMissingHealth() const
+{
+	return firstHPleft > 0 ? std::max(0, maximumPerCreature() - firstHPleft) : 0;
 }
 
 int32_t CHealth::getResurrected() const
@@ -1927,7 +1933,8 @@ void CUnitState::damage(int64_t & amount, bool destroyRemains, DamageProvenance 
 
 void CUnitState::damageShadowGiftSacrifice(int64_t & amount)
 {
-	damageInternal(amount, false, true, DamageProvenance::OTHER);
+	const DamageContext healthCost{.damageClass = DamageClass::HEALTH_COST};
+	damageInternal(amount, false, true, DamageProvenance::OTHER, nullptr, &healthCost);
 }
 
 void CUnitState::damageInternal(int64_t & amount, bool destroyRemains, bool bypassTemporaryHitPoints,
@@ -1997,6 +2004,9 @@ void CUnitState::damageInternal(int64_t & amount, bool destroyRemains, bool bypa
 		const bool activeBattleForm = battleFormOriginalHealth.isBattleFormProvenance();
 		editHealth()->damage(amount, activeBattleForm ? false : destroyRemains, bypassTemporaryHitPoints,
 			provenance, !activeBattleForm);
+		if(int64_t restored = immortalFlesh::restoration(*this, creatureHealthBefore - health.getCreatureHealthAvailable(),
+			health.topCreatureMissingHealth(), context); restored > 0)
+			editHealth()->heal(restored, EHealLevel::HEAL, EHealPower::PERMANENT);
 		normalizeCapacityHealth();
 		if(context && context->vow && context->damageClass != DamageClass::HEALTH_COST)
 			context->vow->consume(countBefore, health.getCount());

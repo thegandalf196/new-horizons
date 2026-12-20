@@ -175,6 +175,19 @@ void BattleEffectsController::battleAnimationPlayed(const BattleAnimationPlayed 
 	if(tiles.empty())
 		return;
 
+	if(const auto tint = animationTints.find(boost::algorithm::to_upper_copy(pack.animation.getName())); tint != animationTints.end())
+	{
+		ENGINE->sound().playSound(pack.sound);
+		auto * effect = new EffectAnimation(owner, tint->second.source, tiles, 0, pack.transparency);
+		effect->setTint(tint->second.filter);
+		if(tint->second.blocking)
+			owner.checkForAnimations();
+		owner.stacksController->addNewAnim(effect);
+		if(tint->second.blocking)
+			owner.waitForAnimations();
+		return;
+	}
+
 	// queued into the same stage as the hit animations of the pack that follows, so that both start
 	// on the same frame instead of one after the other
 	if(pack.deferred)
@@ -296,6 +309,25 @@ void BattleEffectsController::collectRenderableObjects(BattleRenderer & renderer
 void BattleEffectsController::loadColorMuxers()
 {
 	const JsonNode config = JsonUtils::assembleFromFiles("config/battleEffects.json");
+
+	for(const auto & [name, tint] : config["animationTints"].Struct())
+	{
+		const auto & luminance = tint["luminance"].Vector();
+		if(luminance.size() != 3)
+			throw std::runtime_error("Battle animation tint '" + name + "' needs three luminance factors");
+		const auto channel = [&luminance](size_t index)
+		{
+			const auto factor = static_cast<float>(luminance[index].Float());
+			return std::array<float, 4>{0.299f * factor, 0.587f * factor, 0.114f * factor, 0.f};
+		};
+		const auto r = channel(0);
+		const auto g = channel(1);
+		const auto b = channel(2);
+		animationTints.emplace(boost::algorithm::to_upper_copy(name), AnimationTint{
+			AnimationPath::builtin(tint["source"].String()),
+			ColorFilter::genMuxerShifter({r[0], r[1], r[2], r[3]}, {g[0], g[1], g[2], g[3]}, {b[0], b[1], b[2], b[3]}, 1.f),
+			tint["blocking"].isNull() || tint["blocking"].Bool()});
+	}
 
 	for(auto & muxer : config["colorMuxers"].Struct())
 	{

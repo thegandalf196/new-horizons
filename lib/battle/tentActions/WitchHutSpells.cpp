@@ -3,6 +3,7 @@
 #include "WitchHutSpells.h"
 #include "../CBattleInfoCallback.h"
 #include "../Unit.h"
+#include "../BeastAbility.h"
 #include "TentActionPlan.h"
 #include "../../bonuses/BonusSelector.h"
 #include "../../spells/AbilityCaster.h"
@@ -41,6 +42,10 @@ std::vector<SpellID> witchHutBuffs(const CBattleInfoCallback & battle,
 	{
 		const auto * definition = spell.toSpell();
 		if(!definition || patient.hasBonus(Selector::source(BonusSource::SPELL_EFFECT, BonusSourceID(spell))))
+			continue;
+		// Immortal Flesh already keeps the top creature whole: it counts as having Regeneration.
+		if(definition->getJsonKey() == "new-horizons:regeneration"
+			&& beastAbility::has(patient, beastAbility::Ability::IMMORTAL_FLESH))
 			continue;
 		spells::BattleCast cast(&battle, &caster, spells::Mode::PASSIVE, definition);
 		configureWitchHutCast(cast, spellPower);

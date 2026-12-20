@@ -66,6 +66,7 @@ set(vcmiservercommon_SRCS
 	battles/BattleInfernoSpecialtyCasts.cpp
 	battles/BattleDungeonRewards.cpp
 	battles/BattleFortressSpecialties.cpp
+	battles/BattleImmortalFleshPresentation.cpp
 	battles/BattleCasualties.cpp
 	battles/BattleAcademySpecialties.cpp
 	battles/BattleInfernoRewards.cpp
@@ -78,6 +79,7 @@ set(vcmiservercommon_SRCS
 	battles/BattleInfernoSpecialtyCasts.h
 	battles/BattleDungeonRewards.h
 	battles/BattleFortressSpecialties.h
+	battles/BattleImmortalFleshPresentation.h
 	battles/BattleResultCreatureState.h
 	battles/BattleAcademySpecialties.h
 	battles/BattlePrimaryAttackCasting.cpp

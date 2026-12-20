@@ -62,7 +62,9 @@ bool fortressCombatPresentation(const std::string & key, const FortressSpecialty
 		result.description = "At the start of each round, Merist's Hydra and Chaos Hydra stacks recover "
 			+ fortressBasisPointText(row.at(level)) + " of their starting total HP. This can restore creatures up to their battle-start count. "
 			"Starts at " + fortressBasisPointText(row.base) + ", plus " + fortressBasisPointText(row.perLevel)
-			+ " per further hero level, capped at " + fortressBasisPointText(row.maximum) + ".";
+			+ " per further hero level, capped at " + fortressBasisPointText(row.maximum) + ". "
+			"With Advanced Handling of Hazardous Beasts her Hydras already have Immortal Flesh, so every heal "
+			"goes to restoring fallen Hydras.";
 	}
 	else
 		return false;

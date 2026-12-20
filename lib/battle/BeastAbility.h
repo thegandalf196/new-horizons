@@ -33,6 +33,8 @@ enum class Ability : int32_t
 	NATURAL_VENOM,
 	DOMESTICATION,
 	SURVIVAL_OF_THE_FITTEST,
+	/// Hidden marker on the hero: the Skill's rank, 1 to 3. Not an ability; limiters read it.
+	SKILL_RANK,
 	COUNT
 };
 
