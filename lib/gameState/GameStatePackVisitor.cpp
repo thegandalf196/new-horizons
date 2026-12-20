@@ -9,6 +9,7 @@
  */
 #include "StdInc.h"
 #include "../ScopeGuard.h"
+#include "../battle/HoldingStance.h"
 #include "AcceptedHeroSpellHistory.h"
 #include "../entities/hero/NewHorizonsInfernoSpecialties.h"
 #include "../entities/hero/NewHorizonsHoardedPower.h"
@@ -2594,7 +2595,7 @@ void GameStatePackVisitor::visitStartAction(StartAction & pack)
 			case EActionType::DEFEND:
 			{
 				st->defending = true;
-				st->movedDefendStance = st->movedThisActivation;
+				st->movedDefendStance = !holdingStance::holdsOnDefend(*st, st->movedThisActivation);
 				st->movedThisActivation = false;
 				st->waiting = false;
 				break;

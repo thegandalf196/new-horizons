@@ -12411,10 +12411,25 @@
 								"requires": "expert",
 								"description": "Fortress creatures Hold even after moving.",
 								"effect": {
-									"status": "planned",
+									"status": "active",
 									"description": "Fortress creatures Hold even after moving."
 								},
-								"details": "When a Fortress creature Defends after moving, it Holds instead: hold-your-ground effects, such as Oviposition, apply as if it had not moved."
+								"details": "When a Fortress creature Defends after moving, it Holds instead: hold-your-ground effects, such as Oviposition, apply as if it had not moved.",
+								"effects": {
+									"patientStalkers": {
+										"type": "BEAST_ABILITY",
+										"subtype": "patientStalkers",
+										"val": 100,
+										"valueType": "BASE_NUMBER",
+										"limiters": [
+											{
+												"type": "FACTION_LIMITER",
+												"faction": "fortress"
+											}
+										],
+										"hidden": true
+									}
+								}
 							},
 							{
 								"id": "new-horizons:bulwarkOfTheMire.survivalOfTheFittest",

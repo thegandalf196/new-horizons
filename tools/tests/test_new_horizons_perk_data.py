@@ -214,6 +214,7 @@ ACTIVE_PERKS = {
     "new-horizons:natureMagic.herbalist",
     "new-horizons:bulwarkOfTheMire.healthySpecimens",
     "new-horizons:bulwarkOfTheMire.animalInstinct",
+    "new-horizons:bulwarkOfTheMire.patientStalkers",
     "new-horizons:logistics.pathfinding",
     "new-horizons:logistics.forcedMarch",
     "new-horizons:logistics.navigation",

@@ -807,6 +807,7 @@ set(test_SRCS
 		server/battles/NewHorizonsHazardousBeastsTest.cpp
 		server/battles/NewHorizonsImmortalFleshTest.cpp
 		server/battles/NewHorizonsCaudalAutotomyTest.cpp
+		server/battles/NewHorizonsPatientStalkersTest.cpp
 		server/battles/NewHorizonsUnifiedActivationTest.cpp
 		server/battles/NewHorizonsRangeAndFocusMagicTest.cpp
 		server/battles/NewHorizonsRangedShotPreviewTest.cpp
