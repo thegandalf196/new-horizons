@@ -18,7 +18,8 @@ const std::array<const char *, static_cast<size_t>(Ability::COUNT)> & identifier
 		"cannibalism", "caudalAutotomy", "parasitism", "livingStone", "deathIncarnate", "oviposition",
 		"immortalFlesh", "patientStalkers", "leechingParasites", "naturalVenom", "domestication",
 		"survivalOfTheFittest", "hazardousBeastsRank", "cannibalismFeast",
-		"ovipositionClutch", "ovipositionHatched", "ovipositionBrood"};
+		"ovipositionClutch", "ovipositionHatched", "ovipositionBrood", "parasitismInfestation", "parasitismLeech",
+		"parasitismPool", "parasitismBrood"};
 	return names;
 }
 

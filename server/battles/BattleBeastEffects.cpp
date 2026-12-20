@@ -7,6 +7,10 @@
 #include "../../lib/battle/CBattleInfoCallback.h"
 #include "../../lib/battle/IBattleState.h"
 #include "../../lib/battle/NewHorizonsBeasts.h"
+#include "../../lib/battle/RedemptionEvent.h"
+#include "../../lib/battle/UnitShieldState.h"
+#include "../../lib/battle/resistance/DamageClassification.h"
+#include "../../lib/CCreatureHandler.h"
 #include "../../lib/networkPacks/PacksForClientBattle.h"
 #include "../../lib/networkPacks/SetStackEffect.h"
 
@@ -99,6 +103,68 @@ void hatch(CGameHandler & handler, const CBattleInfoCallback & battle, const CSt
 	message.lines.push_back(std::move(line));
 	handler.sendAndApply(message);
 }
+
+void hatchParasites(CGameHandler & handler, const CBattleInfoCallback & battle)
+{
+	const auto battleID = battle.getBattle()->getBattleID();
+	for(const auto * victim : battle.battleGetUnitsIf([](const battle::Unit * unit) { return hazardousBeasts::parasitePool(*unit) > 0; }))
+	{
+		const auto records = hazardousBeasts::parasitePoolRecords(*victim);
+		if(records.empty())
+			continue;
+		const auto flies = records.front().sid.as<CreatureID>();
+		const auto * creature = flies.toCreature();
+		const int64_t pool = hazardousBeasts::parasitePool(*victim);
+		const int64_t count = creature && creature->getMaxHealth() > 0 ? pool / 1000 / creature->getMaxHealth() : 0;
+		if(count <= 0)
+			continue; // not one whole fly yet: the pool keeps growing
+		const auto side = victim->unitSide() == BattleSide::ATTACKER ? BattleSide::DEFENDER : BattleSide::ATTACKER;
+		const battleBroodArrival::Brood brood{beastAbility::Ability::PARASITISM_BROOD, static_cast<uint32_t>(side), flies, side};
+		if(!battleBroodArrival::arrive(handler, battle, brood, *victim, count))
+			continue; // no room beside the victim: the flies wait
+		send(handler, battleID, victim->unitId(), {}, records);
+		BattleLogMessage message;
+		message.battleID = battleID;
+		MetaString line;
+		line.appendRawString("Parasitism: ");
+		line.appendNumber(count);
+		line.appendRawString(" %s burst from the infested dead.");
+		line.replaceName(flies, count);
+		message.lines.push_back(std::move(line));
+		handler.sendAndApply(message);
+	}
+}
+
+void bleed(CGameHandler & handler, const CBattleInfoCallback & battle, const CStack & victim)
+{
+	const int64_t damage = hazardousBeasts::leechingDamage(victim);
+	if(damage <= 0)
+		return;
+	BattleStackAttacked hit;
+	hit.attackerID = victim.unitId();
+	hit.stackAttacked = victim.unitId();
+	hit.damageAmount = damage;
+	// Bleeding is a physical condition, neither a blow nor a shot, like physical poison.
+	const battle::DamageContext context{battle::DamageClass::UNCLASSIFIED, battle::DamageOrigin::PERIODIC};
+	CStack::prepareAttacked(hit, handler.getRandomGenerator(), victim.acquireState(), battle::DamageKind::UNCLASSIFIED,
+		false, false, battle::DamageProvenance::OTHER, nullptr, &context);
+	StacksInjured injury;
+	injury.battleID = battle.getBattle()->getBattleID();
+	injury.stacks.push_back(hit);
+	battle::RedemptionEvent redemption;
+	redemption.record(battle, injury.stacks);
+	handler.sendAndApply(injury);
+	redemption.complete(battle, *handler.spellcastEnvironment());
+	BattleLogMessage message;
+	message.battleID = battle.getBattle()->getBattleID();
+	MetaString line;
+	line.appendRawString("Leeching Parasites: %s bleed ");
+	victim.addNameReplacement(line, victim.getCount());
+	line.appendNumber(hit.damageAmount);
+	line.appendRawString(" Health.");
+	message.lines.push_back(std::move(line));
+	handler.sendAndApply(message);
+}
 }
 
 void onHold(CGameHandler & handler, const CBattleInfoCallback & battle, const CStack & stack)
@@ -122,9 +188,11 @@ void onActivation(CGameHandler & handler, const CBattleInfoCallback & battle, co
 	if(reason != BattleUnitTurnReason::TURN_QUEUE && reason != BattleUnitTurnReason::MORALE
 		&& reason != BattleUnitTurnReason::AUTOMATIC_ACTION)
 		return;
+	hatchParasites(handler, battle);
 	if(!stack.alive())
 		return;
 	digest(handler, battle, stack);
 	hatch(handler, battle, stack);
+	bleed(handler, battle, stack);
 }
 }

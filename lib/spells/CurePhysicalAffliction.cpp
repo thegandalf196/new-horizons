@@ -1,6 +1,7 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "CurePhysicalAffliction.h"
+#include "../battle/NewHorizonsBeasts.h"
 #include "NewHorizonsMagic.h"
 #include "../battle/CBattleInfoCallback.h"
 #include "../battle/IBattleState.h"
@@ -32,7 +33,7 @@ bool livingTarget(const battle::Unit * unit)
 
 bool validKind(const std::string_view kind)
 {
-	return kind == "frozen" || kind == "graveDust" || kind == "stun" || kind == "cripple";
+	return kind == "frozen" || kind == "graveDust" || kind == "stun" || kind == "cripple" || kind == "parasites";
 }
 std::vector<Bonus> graveDustRemoval(const battle::Unit & unit)
 {
@@ -55,6 +56,7 @@ bool present(const JsonNode & rules, const battle::Unit & unit, const std::strin
 	if(kind == "graveDust") return !graveDustRemoval(unit).empty();
 	if(kind == "cripple") return !newHorizonsAttackControllers::crippleRemoval(unit).empty();
 	if(kind == "stun") return newHorizonsStun::isStunned(unit);
+	if(kind == "parasites") return !hazardousBeasts::infestationRecords(unit).empty();
 	return false;
 }
 
@@ -65,7 +67,7 @@ std::vector<std::string> eligibleKinds(const JsonNode & rules, const battle::Uni
 		return result;
 	for(const auto spell : newHorizonsMagic::cureAfflictions(rules, unit))
 		result.emplace_back(spell == SpellID::POISON ? "poison" : "disease");
-	for(const auto kind : {"frozen", "graveDust", "stun", "cripple"})
+	for(const auto kind : {"frozen", "graveDust", "stun", "cripple", "parasites"})
 		if(present(rules, *unit, kind))
 			result.emplace_back(kind);
 	std::sort(result.begin(), result.end());
@@ -81,6 +83,7 @@ std::string displayName(const std::string_view kind)
 	if(kind == "graveDust") return "Grave Dust";
 	if(kind == "stun") return "Stun";
 	if(kind == "cripple") return "Cripple";
+	if(kind == "parasites") return "Parasites";
 	throw std::invalid_argument("Unsupported Cure physical affliction");
 }
 
@@ -94,6 +97,8 @@ void applyRemoval(ServerCallback & server, const CBattleInfoCallback & battle,
 	removed.battleID = battle.getBattle()->getBattleID();
 	std::vector<Bonus> bonuses;
 	bool clearStoredPoison = false;
+	if(kind == "parasites") // Parasitism's infestation is the flies' hidden records, not a marked affliction
+		bonuses = hazardousBeasts::infestationRecords(unit);
 	for(const auto & affliction : physicalAfflictions::enumerate(unit))
 		if(affliction.kind == kind)
 		{

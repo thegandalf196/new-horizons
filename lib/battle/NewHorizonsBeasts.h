@@ -2,6 +2,8 @@
 #pragma once
 
 #include "BeastAbility.h"
+#include "NewHorizonsOrdinaryStrike.h"
+#include "../constants/EntityIdentifiers.h"
 
 #include <cstdint>
 #include <optional>
@@ -66,6 +68,32 @@ DLL_LINKAGE std::optional<uint32_t> broodKey(const battle::Unit & unit, beastAbi
 DLL_LINKAGE Bonus clutchRecord(const battle::Unit & wyverns);
 DLL_LINKAGE Bonus hatchedRecord(const battle::Unit & wyverns, int64_t total);
 DLL_LINKAGE Bonus broodRecord(const battle::Unit & brood, beastAbility::Ability marker, uint32_t key);
+
+/// Parasitism: a damaging melee hit by flies with the ability infests an organic enemy for the
+/// battle (Cure removes it). Each fly stack counts once, at most three. When infested creatures
+/// die, 10% of their maximum Health per infesting stack goes to a pool, and at the next activation
+/// floor(pool / fly Health) flies of the best infesting type hatch into their side's brood beside
+/// the victim. Brood flies do not infest. Leeching Parasites: at each of its activations an infested
+/// stack takes 1 damage per infesting fly (as counted at their latest hit), at most 10% of its Health.
+inline constexpr int32_t PARASITISM_MAX_STACKS = 3;
+inline constexpr int32_t PARASITISM_POOL_PERMILLE = 100;
+inline constexpr int32_t LEECHING_CAP_PERCENT = 10;
+/// The records a hit of `attack` leaves on its target: a new or refreshed infestation, nothing
+/// when the hit does not infest. `damage` is what the hit dealt.
+DLL_LINKAGE newHorizonsOrdinaryStrike::EffectPlan infestation(const BattleAttackInfo & attack, int64_t damage);
+/// The infestation records `unit` carries, one per infesting fly stack, with their Leeching marks.
+DLL_LINKAGE std::vector<Bonus> infestationRecords(const battle::Unit & unit);
+DLL_LINKAGE int infestingStacks(const battle::Unit & unit);
+/// Thousandths of Health of flies that `deaths` creatures of `creatureHealth` add to the pool
+/// while `stacks` fly stacks infest them.
+DLL_LINKAGE int64_t parasitePoolShare(int64_t creatureHealth, int64_t deaths, int stacks);
+DLL_LINKAGE int64_t parasitePool(const battle::Unit & unit);
+DLL_LINKAGE std::vector<Bonus> parasitePoolRecords(const battle::Unit & unit);
+/// The best fly type infesting `unit`: the highest level, then the higher type id.
+DLL_LINKAGE CreatureID broodType(const battle::Unit & unit);
+DLL_LINKAGE Bonus parasitePoolRecord(const battle::Unit & unit, int64_t total, CreatureID flies);
+/// Leeching Parasites' damage at the victim's activation.
+DLL_LINKAGE int64_t leechingDamage(const battle::Unit & unit);
 
 /// Living Stone: creatures of the petrified target that die at once,
 /// min(floor(Basilisks x 8 x potency / 100 / target Health), ceil(20% of the target)), and one

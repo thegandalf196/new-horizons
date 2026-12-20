@@ -43,6 +43,15 @@ enum class Ability : int32_t
 	OVIPOSITION_HATCHED,
 	/// Hidden battle record on a hatched brood: the unit id of the Wyverns it hatched from.
 	OVIPOSITION_BROOD,
+	/// Hidden battle record on an infested stack, one per infesting fly stack (its stacking tag
+	/// names that stack): the flies of its latest hit; their type is the record's source.
+	PARASITISM_INFESTATION,
+	/// The same, when the infesting flies' hero has Leeching Parasites: the flies that bleed it.
+	PARASITISM_LEECH,
+	/// Hidden battle record on a dead or dying infested stack: thousandths of Health of flies to hatch.
+	PARASITISM_POOL,
+	/// Hidden battle record on a side's fly brood: the side.
+	PARASITISM_BROOD,
 	COUNT
 };
 
