@@ -88,6 +88,7 @@ WRITERS = {
         "BattleActionProcessor::commitWalkSegmentWithOpportunityAttacks": (2, MOVEMENT, "walk segment movement and Night Prowler (Shroud path refused)", []),
         "BattleActionProcessor::resolveForcedDisplacementSteps": (1, MOVEMENT, "step-by-step forced displacement movement", []),
         "BattleActionProcessor::resolveOpportunityAttacksOnLeave": (1, MOVEMENT, "per-round opportunityAttacksUsed update before strike", []),
+        "shedTail": (1, MOVEMENT, "Caudal Autotomy records the shed tail before the step it frees", []),
     },
     "BattleActivationEffects.cpp": {
         "applyExistingRecovery": (2, OUTSIDE, "activation", []),
