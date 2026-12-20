@@ -32,6 +32,18 @@ DLL_LINKAGE int32_t deathIncarnatePermille(const battle::Unit & unit);
 /// stare killing `killed` creatures adds to `actor`; none without the ability, kills or room.
 DLL_LINKAGE std::optional<Bonus> deathIncarnateGain(const battle::Unit & actor, int64_t killed);
 
+/// Cannibalism: Gnolls eat 15% of the maximum Health of each organic creature that dies in a
+/// stack next to them, friend or foe, and digest it at their next activation, restoring fallen
+/// Gnolls up to the battle-start count. Frenzied Appetite raises the share through potency.
+inline constexpr int32_t CANNIBALISM_FEAST_PERMILLE = 150;
+/// Thousandths of Health `gnolls` have eaten and not yet digested.
+DLL_LINKAGE int64_t feast(const battle::Unit & gnolls);
+/// Thousandths of Health `gnolls` eat from `deaths` creatures of `dead`; 0 unless the Gnolls are
+/// alive, have Cannibalism, are another stack and stand next to it, and `dead` is organic.
+DLL_LINKAGE int64_t feastShare(const battle::Unit & gnolls, const battle::Unit & dead, int64_t deaths);
+/// The hidden battle-long record holding a feast of `total` thousandths of Health.
+DLL_LINKAGE Bonus feastRecord(const battle::Unit & gnolls, int64_t total);
+
 /// Living Stone: creatures of the petrified target that die at once,
 /// min(floor(Basilisks x 8 x potency / 100 / target Health), ceil(20% of the target)), and one
 /// creature always stays, petrified.

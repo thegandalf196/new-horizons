@@ -115,6 +115,13 @@ WRITERS = {
     "BattleLivingStone.cpp": {
         "afterPetrify": (1, WALKED, "Living Stone's kills after a Basilisk's petrify lands", ["hazardousBeasts::livingStoneKills"]),
     },
+    "BattleBeastCasualties.cpp": {
+        "record": (1, REMAINING, "Cannibalism's feast after a damage packet; the Gnolls digest it only at their "
+                   "next activation, so nothing an attack's forecast shows changes", []),
+    },
+    "BattleBeastEffects.cpp": {
+        "digest": (2, OUTSIDE, "activation", []),
+    },
     "BattleCreatureBurn.cpp": {
         "onActivation": (2, OUTSIDE, "activation", []),
     },

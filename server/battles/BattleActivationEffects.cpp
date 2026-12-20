@@ -5,6 +5,7 @@
 #include "../../lib/spells/ArcaneInspirationCompletion.h"
 #include "../../lib/spells/ISpellMechanics.h"
 #include "BattleMaintenanceRecovery.h"
+#include "BattleBeastEffects.h"
 #include "BattleCreatureBurn.h"
 #include "BattleElementalTides.h"
 #include "../CGameHandler.h"
@@ -214,5 +215,6 @@ void apply(CGameHandler * gameHandler, const CBattleInfoCallback & battle, const
 	if(battleCreatureBurn::onActivation(*gameHandler, battle, *creatureStack, reason))
 		state = creatureStack->acquireState();
 	battleElementalTides::onActivation(*gameHandler, battle, *creatureStack);
+	battleBeastEffects::onActivation(*gameHandler, battle, *creatureStack, reason);
 }
 }

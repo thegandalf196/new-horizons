@@ -67,6 +67,8 @@ set(vcmiservercommon_SRCS
 	battles/BattleDungeonRewards.cpp
 	battles/BattleFortressSpecialties.cpp
 	battles/BattleImmortalFleshPresentation.cpp
+	battles/BattleBeastCasualties.cpp
+	battles/BattleBeastEffects.cpp
 	battles/BattleLivingStone.cpp
 	battles/BattleCasualties.cpp
 	battles/BattleAcademySpecialties.cpp
@@ -81,6 +83,8 @@ set(vcmiservercommon_SRCS
 	battles/BattleDungeonRewards.h
 	battles/BattleFortressSpecialties.h
 	battles/BattleImmortalFleshPresentation.h
+	battles/BattleBeastCasualties.h
+	battles/BattleBeastEffects.h
 	battles/BattleLivingStone.h
 	battles/BattleResultCreatureState.h
 	battles/BattleAcademySpecialties.h
