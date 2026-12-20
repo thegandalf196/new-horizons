@@ -52,6 +52,9 @@ add_test(NAME nhFrozenApplicationFeedbackTest COMMAND nhFrozenApplicationFeedbac
 add_executable(nhBattleStackColorPresentationTest ../client/tests/BattleStackColorPresentationTest.cpp)
 target_link_libraries(nhBattleStackColorPresentationTest PRIVATE vcmi)
 add_test(NAME nhBattleStackColorPresentationTest COMMAND nhBattleStackColorPresentationTest)
+add_executable(nhBattleTacticalIndicatorsTest ../client/tests/BattleTacticalIndicatorsTest.cpp)
+target_link_libraries(nhBattleTacticalIndicatorsTest PRIVATE vcmi)
+add_test(NAME nhBattleTacticalIndicatorsTest COMMAND nhBattleTacticalIndicatorsTest)
 
 add_executable(nhAerialSupremacyPresentationTest ../client/tests/AerialSupremacyPresentationTest.cpp)
 add_test(NAME nhAerialSupremacyPresentationTest COMMAND nhAerialSupremacyPresentationTest)
@@ -1375,6 +1378,7 @@ list(APPEND test_SRCS
 	server/battles/NewHorizonsOpportunistTest.cpp
 	server/battles/NewHorizonsTeleportFreedomTest.cpp
 	battle/NewHorizonsBalanceDataExportTest.cpp
+	hero/NewHorizonsBiographyTextTest.cpp
 )
 
 if(ENABLE_NULLKILLER2_AI)
@@ -1689,7 +1693,7 @@ add_test(NAME nhSupportTentArtTest COMMAND nhSupportTentArtTest "${CMAKE_SOURCE_
 set_tests_properties(
 	nhHeroDevelopmentNavigationTest nhHeroMasteryDialogStateTest
 	nhExchangeSecondarySkillSlotsTest nhStackInfoPanelHoverStateTest nhFrozenApplicationFeedbackTest
-	nhBattleStackColorPresentationTest
+	nhBattleStackColorPresentationTest nhBattleTacticalIndicatorsTest
 	nhProjectileFlightLifecycleTest nhWindowSceneRedrawTest nhMapTransitionSnapshotTest
 	nhBattleEndDispatchTest nhBattleCallbackRegistryTest nhBattleActivationInputDispatchTest
 	nhHeroPositiveProcPresentationTest nhAnimationPhaseStartTest nhTideOrbTimelineTest

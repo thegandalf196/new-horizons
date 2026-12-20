@@ -22,6 +22,7 @@
 #include "../../lib/CStack.h"
 #include "../../lib/GameLibrary.h"
 #include "../../lib/battle/BattleAction.h"
+#include "../../lib/battle/BattleMovementQuery.h"
 #include "../../lib/battle/CPlayerBattleCallback.h"
 #include "../../lib/battle/PossiblePlayerBattleAction.h"
 #include "../../lib/callback/CCallback.h"
@@ -460,7 +461,8 @@ bool BattleActionsController::actionIsLegal(PossiblePlayerBattleAction action, c
 			if (!(targetStack && targetStack->alive())) //we can walk on dead stacks
 			{
 				const CStack * currentStack = owner.stacksController->getActiveStack();
-				return currentStack && owner.getBattle()->toWhichHexMove(currentStack, targetHex).isValid();
+				return currentStack && owner.getBattle()->toWhichHexMove(
+					battle::availableMovementActionHexes(*owner.getBattle(), *currentStack), currentStack, targetHex).isValid();
 			}
 			return false;
 
@@ -483,10 +485,15 @@ bool BattleActionsController::actionIsLegal(PossiblePlayerBattleAction action, c
 		case PossiblePlayerBattleAction::ATTACK_AND_RETURN:
 			{
 				const CStack * currentStack = owner.stacksController->getActiveStack();
-				return currentStack &&
-					owner.getBattle()->battleCanAttackUnitAction(currentStack, targetStack) &&
-					owner.getBattle()->battleCanAttackHex(owner.fieldController->getMeleeSourceHexes(), currentStack, targetHex) &&
-					owner.fieldController->findAttackFromHex(currentStack, targetHex, action.get() == PossiblePlayerBattleAction::LONG_WEAPON_ATTACK).isValid();
+				if(!currentStack
+					|| !owner.getBattle()->battleCanAttackUnitAction(currentStack, targetStack)
+					|| !owner.getBattle()->battleCanAttackHex(owner.fieldController->getMeleeSourceHexes(), currentStack, targetHex))
+					return false;
+				const auto source = owner.fieldController->findAttackFromHex(currentStack, targetHex,
+					action.get() == PossiblePlayerBattleAction::LONG_WEAPON_ATTACK);
+				if(currentStack->hasMovedThisActivation() && source != currentStack->getPosition())
+					return false;
+				return source.isValid();
 			}
 		case PossiblePlayerBattleAction::WALK_AND_SPELLCAST:
 			{
@@ -497,7 +504,9 @@ bool BattleActionsController::actionIsLegal(PossiblePlayerBattleAction action, c
 				if (targetStack == currentStack)
 					return false;
 
-				return owner.getBattle()->battleCanAttackHex(currentStack, targetHex) && isCastingPossibleHere(action.spell().toSpell(), nullptr, targetHex);
+				const auto available = battle::availableMovementActionHexes(*owner.getBattle(), *currentStack);
+				return owner.getBattle()->battleCanAttackHex(available, currentStack, targetHex)
+					&& isCastingPossibleHere(action.spell().toSpell(), nullptr, targetHex);
 			}
 		case PossiblePlayerBattleAction::SHOOT:
 			return shotIsLegal(targetHex, targetStack);
@@ -585,8 +594,12 @@ void BattleActionsController::actionRealize(PossiblePlayerBattleAction action, c
 		case PossiblePlayerBattleAction::MOVE_STACK:
 		{
 			const auto * activeStack = owner.stacksController->getActiveStack();
-			auto toHex = owner.getBattle()->toWhichHexMove(activeStack, targetHex);
-			assert(toHex.isValid());
+			if(!activeStack)
+				return;
+			auto toHex = owner.getBattle()->toWhichHexMove(
+				battle::availableMovementActionHexes(*owner.getBattle(), *activeStack), activeStack, targetHex);
+			if(!toHex.isValid())
+				return;
 			owner.giveCommand(EActionType::WALK, toHex);
 			return;
 		}
@@ -600,8 +613,7 @@ void BattleActionsController::actionRealize(PossiblePlayerBattleAction action, c
 			bool allowLongWeapon = action.get() == PossiblePlayerBattleAction::LONG_WEAPON_ATTACK;
 			auto attacker = owner.stacksController->getActiveStack();
 			BattleHex attackFromHex = owner.fieldController->findAttackFromHex(attacker, targetHex, allowLongWeapon);
-			assert(attackFromHex.isValid());
-			if(!attackFromHex.isValid())
+			if(!attackFromHex.isValid() || (attacker->hasMovedThisActivation() && attackFromHex != attacker->getPosition()))
 				return;
 			BattleAction command = BattleAction::makeMeleeAttack(attacker, targetHex, attackFromHex, returnAfterAttack);
 			owner.sendCommand(command, attacker);
@@ -621,8 +633,13 @@ void BattleActionsController::actionRealize(PossiblePlayerBattleAction action, c
 		case PossiblePlayerBattleAction::WALK_AND_SPELLCAST:
 		{
 			auto stack = owner.stacksController->getActiveStack();
+			if(!stack || !targetStack)
+				return;
+			const auto available = battle::availableMovementActionHexes(*owner.getBattle(), *stack);
+			if(!owner.getBattle()->battleCanAttackHex(available, stack, targetHex))
+				return;
 			BattleHex attackFromHex = owner.getBattle()->fromWhichHexAttack(stack, targetHex, owner.fieldController->selectAttackDirection(targetHex, false));
-			if (attackFromHex.isValid())
+			if (attackFromHex.isValid() && available.contains(attackFromHex))
 			{
 				BattleAction command = BattleAction::makeWalkAndCast(stack, attackFromHex, targetStack, getStackSpellToCast(targetHex)->id);
 				owner.sendCommand(command, stack);

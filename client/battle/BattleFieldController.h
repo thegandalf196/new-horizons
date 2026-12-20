@@ -21,6 +21,7 @@ namespace spells { class Caster; }
 class BattleHero;
 class CAnimation;
 class Canvas;
+class ColorRGBA;
 class IImage;
 class BattleInterface;
 class BattleTideOrb;
@@ -129,6 +130,12 @@ class BattleFieldController : public CIntObject
 	void showDemonicGateReservations(Canvas & canvas);
 	void showChainLightningPreviewNumbers(Canvas & canvas);
 	void showHighlightedHexes(Canvas & canvas);
+	void updateTacticalIndicators();
+	void showTacticalIndicators(Canvas & canvas);
+	void showHexOutline(Canvas & canvas, const BattleHexArray & region, BattleHex hex, const ColorRGBA & color, bool dashed);
+	BattleHexArray fullDamageHexes;
+	BattleHexArray halfDamageHexes;
+	BattleHexArray opportunityThreatHexes;
 	void updateAccessibleHexes();
 
 	BattleHex getHexAtPosition(Point hoverPosition);

@@ -515,6 +515,7 @@ set(vcmiclientcommon_HEADERS
 	battle/ShieldPresentation.h
 	battle/AerialSupremacyReturnPresentation.h
 	battle/BattleStackColorPresentation.h
+	battle/BattleTacticalIndicators.h
 	battle/SummonLifetimePresentation.h
 	battle/BattleTargetSelectionPanel.h
 	battle/BattleWindow.h

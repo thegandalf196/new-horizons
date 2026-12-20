@@ -9,6 +9,7 @@
 #include "HeroCommandFixture.h"
 #include "../../../lib/CStack.h"
 #include "../../../lib/battle/BattleAction.h"
+#include "../../../lib/battle/BattleMovementQuery.h"
 #include "../../../lib/battle/CPlayerBattleCallback.h"
 #include "../../../lib/battle/NewHorizonsBattlecraft.h"
 #include "../../../lib/battle/NewHorizonsBulwark.h"
@@ -130,6 +131,17 @@ TEST_F(NewHorizonsUnifiedActivationTest, ShooterMoveStaysOpenForShootOrBasicDefe
 	EXPECT_TRUE(archer->hasMovedThisActivation());
 	EXPECT_FALSE(archer->defended());
 	EXPECT_EQ(battle()->battleActiveUnit(), archer);
+	// The command surface keeps stationary melee while retiring the movement
+	// allowance. Physical reach stays available to hypothetical future turns.
+	const auto actionHexes = battle::availableMovementActionHexes(*battle(), *archer);
+	ASSERT_EQ(actionHexes.size(), 1u);
+	EXPECT_TRUE(actionHexes.contains(step));
+	EXPECT_GT(battle()->battleGetAvailableHexes(archer, false).size(), actionHexes.size());
+	const BattleHex adjacent(step.getX() + 1, step.getY());
+	const BattleHex distant(step.getX() + 3, step.getY());
+	EXPECT_TRUE(battle()->battleCanAttackHex(actionHexes, archer, adjacent));
+	EXPECT_FALSE(battle()->battleCanAttackHex(actionHexes, archer, distant));
+	EXPECT_FALSE(battle()->toWhichHexMove(actionHexes, archer, adjacent).isValid());
 
 	// Wait and second Walk are forbidden after moving.
 	EXPECT_FALSE(act(PlayerColor(0), BattleAction::makeWait(archer)));
@@ -154,6 +166,56 @@ TEST_F(NewHorizonsUnifiedActivationTest, ShooterMoveStaysOpenForShootOrBasicDefe
 	EXPECT_FALSE(archer->hasMovedThisActivation());
 	EXPECT_TRUE(archer->defended());
 	EXPECT_FALSE(archer->holding());
+}
+
+TEST_F(NewHorizonsUnifiedActivationTest, PlasmaMoveKeepsCastingWithoutAnotherMovementAllowance)
+{
+	startGame();
+	attackerSideHero->clearSlots();
+	defenderSideHero->clearSlots();
+	const auto plasmaType = creatureByName("core:energyElemental");
+	ASSERT_TRUE(attackerSideHero->setCreature(SlotID(0), plasmaType, 25));
+	// Protection from Fire needs an ally to target; alone, the move would close the activation.
+	ASSERT_TRUE(attackerSideHero->setCreature(SlotID(1), creatureByName("core:pikeman"), 10));
+	ASSERT_TRUE(defenderSideHero->setCreature(SlotID(0), creatureByName("core:pikeman"), 100));
+	startBattle();
+	beginCombat();
+	const auto * plasma = battle()->battleGetUnitsIf([plasmaType](const battle::Unit * unit)
+	{
+		return unit && unit->unitSide() == BattleSide::ATTACKER && unit->creatureId() == plasmaType;
+	}).front();
+	activate(plasma);
+	const auto physicalDestinations = battle()->battleGetAvailableHexes(plasma, false);
+	BattleHex destination = plasma->getPosition();
+	for(const auto candidate : physicalDestinations)
+		if(BattleHex::getDistance(plasma->getPosition(), candidate) > BattleHex::getDistance(plasma->getPosition(), destination))
+			destination = candidate;
+	ASSERT_EQ(BattleHex::getDistance(plasma->getPosition(), destination), plasma->getMovementRange(0));
+	ASSERT_TRUE(act(PlayerColor(0), BattleAction::makeMove(plasma, destination)));
+	ASSERT_TRUE(plasma->hasMovedThisActivation());
+	EXPECT_EQ(battle()->battleActiveUnit(), plasma);
+	EXPECT_TRUE(plasma->canCast());
+	const auto available = battle::availableMovementActionHexes(*battle(), *plasma);
+	ASSERT_EQ(available.size(), 1u);
+	EXPECT_TRUE(available.contains(destination));
+	BattleHex secondMove;
+	for(const auto candidate : battle()->battleGetAvailableHexes(plasma, false))
+		if(candidate != destination)
+		{
+			secondMove = candidate;
+			break;
+		}
+	ASSERT_TRUE(secondMove.isAvailable());
+	EXPECT_FALSE(battle()->toWhichHexMove(available, plasma, secondMove).isValid());
+	EXPECT_FALSE(act(PlayerColor(0), BattleAction::makeMove(plasma, secondMove)));
+	const auto * enemy = battle()->battleGetUnitsIf([](const battle::Unit * unit)
+	{
+		return unit && unit->unitSide() == BattleSide::DEFENDER;
+	}).front();
+	EXPECT_FALSE(act(PlayerColor(0), BattleAction::makeMeleeAttack(plasma, enemy->getPosition(), secondMove)));
+	ASSERT_TRUE(act(PlayerColor(0), BattleAction::makeDefend(plasma)));
+	EXPECT_TRUE(plasma->defended());
+	EXPECT_FALSE(plasma->holding());
 }
 
 TEST_F(NewHorizonsUnifiedActivationTest, BrittleUnitMovesWithNoStanceAndStripsHolding)
@@ -279,6 +341,7 @@ TEST_F(NewHorizonsUnifiedActivationTest, MoveThenAdjacentKillGrantsPursuitWithou
 	EXPECT_FALSE(fragile->alive());
 	EXPECT_FALSE(crusader->hasMovedThisActivation());
 	EXPECT_GT(crusader->pursuitMovementRemaining, 0);
+	EXPECT_GT(battle::availableMovementActionHexes(*battle(), *crusader).size(), 1u);
 	// Pursuit walk must succeed (not rejected as a second move!) and must not grant Defend.
 	const BattleHex pursuitHex(adj.getX() - 1, adj.getY());
 	ASSERT_TRUE(act(PlayerColor(0), BattleAction::makeMove(crusader, pursuitHex)));

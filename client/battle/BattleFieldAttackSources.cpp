@@ -19,6 +19,8 @@ const BattleHexArray & BattleFieldController::getMeleeSourceHexes() const
 	const auto * activeStack = owner.stacksController->getActiveStack();
 	return meleeReachability.get(activeStack, [this, activeStack]
 	{
+		if(activeStack->hasMovedThisActivation())
+			return getAvailableHexes();
 		return newHorizonsSecretTunnel::meleeSources(*owner.getBattle(), *activeStack, getAvailableHexes());
 	});
 }

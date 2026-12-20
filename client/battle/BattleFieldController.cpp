@@ -10,6 +10,7 @@
 #include "StdInc.h"
 #include "BattleFieldController.h"
 #include "BattleForecastBadgesView.h"
+#include "BattleTacticalIndicators.h"
 
 #include "BattleActionsController.h"
 #include "BattleEffectsController.h"
@@ -26,6 +27,9 @@
 #include "NewHorizonsProtectLink.h"
 #include "NewHorizonsHoldAnchor.h"
 #include "../../lib/battle/NewHorizonsBattlecraft.h"
+#include "../../lib/battle/NewHorizonsArchery.h"
+#include "../../lib/battle/NewHorizonsOpportunityAttack.h"
+#include "../../lib/battle/BattleMovementQuery.h"
 
 #include "../CPlayerInterface.h"
 #include "../GameEngine.h"
@@ -550,7 +554,7 @@ const BattleHexArray & BattleFieldController::getAvailableHexes() const
 	const auto * activeStack = owner.stacksController->getActiveStack();
 	return reachability.get(activeStack, [this, activeStack]
 	{
-		return owner.getBattle()->battleGetAvailableHexes(activeStack, false);
+		return battle::availableMovementActionHexes(*owner.getBattle(), *activeStack);
 	});
 }
 
@@ -561,6 +565,7 @@ void BattleFieldController::rebuildBackgroundWithHexes()
 
 	const CStack *activeStack = owner.stacksController->getActiveStack();
 	const auto & availableHexes = getAvailableHexes();
+	updateTacticalIndicators();
 
 	// prepare background graphic with hexes and shaded hexes
 	backgroundWithHexes->draw(background, Point(0,0));
@@ -630,6 +635,10 @@ BattleHexArray BattleFieldController::getMovementRangeForHoveredStack()
 		return BattleHexArray();
 
 	auto hoveredStack = getHoveredStack();
+	if(hoveredStack == owner.stacksController->getActiveStack()
+		&& hoveredStack && hoveredStack->hasMovedThisActivation()
+		&& hoveredStack->pursuitMovementRemaining <= 0 && !hoveredStack->dreadCavalryState.pending)
+		return {};
 	return hoveredStack ? owner.getBattle()->battleGetOccupiableHexes(hoveredStack, true) : BattleHexArray();
 }
 
@@ -868,6 +877,110 @@ void BattleFieldController::calculateRangeLimitAndHighlightImages(uint8_t distan
 		rangeLimitHexesHighlights = calculateRangeLimitHighlightImages(rangeLimitNeighbourDirections, rangeLimitImages);
 }
 
+void BattleFieldController::updateTacticalIndicators()
+{
+	fullDamageHexes.clear();
+	halfDamageHexes.clear();
+	opportunityThreatHexes.clear();
+	const auto * active = owner.stacksController->getActiveStack();
+	const auto battle = owner.getBattle();
+	if(!active || !active->alive() || !active->getPosition().isAvailable() || battle->battleTacticDist())
+		return;
+
+	const bool canShoot = active->canShoot();
+	const bool canShootEmptyRange = battle->battleCanShoot(active);
+	const auto * hero = battle->battleGetOwnerHero(active);
+	const bool highArc = newHorizonsArchery::isOrdinaryPhysicalShooter(active)
+		&& newHorizonsArchery::hasHighArc(hero);
+	const bool canMove = active->canMove()
+		&& (!active->hasMovedThisActivation() || active->pursuitMovementRemaining > 0 || active->dreadCavalryState.pending)
+		&& !newHorizonsOpportunityAttack::moverExempt(*battle, *active, false);
+	const auto threats = battle->battleAliveUnits();
+	for(int index = 0; index < GameConstants::BFIELD_SIZE; ++index)
+	{
+		const BattleHex hex(index);
+		if(!hex.isAvailable())
+			continue;
+		const auto * target = battle->battleGetUnitByPos(hex, true);
+		const bool inRange = BattleHex::getDistance(active->getPosition(), hex) <= active->getShootingRangeDistance();
+		if(canShoot && (target ? battle->battleCanShootAction(active, hex) : (canShootEmptyRange && inRange)))
+		{
+			const bool adjacent = target && battle->isMeleeAttackPossible(active, target);
+			const bool targetCaller = target && newHorizonsArchery::hasTargetCaller(hero)
+				&& battle->battleIsTargetedRangedCommand(active, target, true, false);
+			const bool penalty = (adjacent && !newHorizonsArchery::hasPointBlankShot(hero))
+				|| (!adjacent && battle->battleHasDistancePenalty(active, active->getPosition(), hex))
+				|| (!highArc && !targetCaller && battle->battleHasWallPenalty(active, active->getPosition(), hex));
+			(penalty ? halfDamageHexes : fullDamageHexes).insert(hex);
+		}
+		if(canMove)
+		{
+			for(const auto * threat : threats)
+			{
+				if(threat && newHorizonsOpportunityAttack::threatensFrom(*battle, *threat, *active, hex))
+				{
+					opportunityThreatHexes.insert(hex);
+					break;
+				}
+			}
+		}
+	}
+}
+
+void BattleFieldController::showHexOutline(Canvas & canvas, const BattleHexArray & region, BattleHex hex, const ColorRGBA & color, bool dashed)
+{
+	const auto bounds = hexPositionLocal(hex);
+	const int width = bounds.w - 1;
+	const int height = bounds.h - 1;
+	const int inset = dashed ? 5 : 2;
+	const std::array<Point, 6> corners{{
+		{width / 2, inset}, {width - inset, height / 4},
+		{width - inset, height * 3 / 4}, {width / 2, height - inset},
+		{inset, height * 3 / 4}, {inset, height / 4}
+	}};
+	for(size_t edge = 0; edge < corners.size(); ++edge)
+	{
+		if(!battleTacticalIndicators::boundaryEdge(region, hex, edge))
+			continue;
+		const Point from = bounds.topLeft() + corners[edge];
+		const Point to = bounds.topLeft() + corners[(edge + 1) % corners.size()];
+		const Point delta = to - from;
+		const ColorRGBA backing(28, 20, 12, 220);
+		if(dashed)
+		{
+			for(int part : {0, 2})
+			{
+				const Point start = from + Point(delta.x * part / 3, delta.y * part / 3);
+				const Point end = from + Point(delta.x * (part + 1) / 3, delta.y * (part + 1) / 3);
+				canvas.drawLine(start + Point(0, 1), end + Point(0, 1), backing, backing);
+				canvas.drawLine(start, end, color, color);
+			}
+		}
+		else
+		{
+			canvas.drawLine(from + Point(0, 1), to + Point(0, 1), backing, backing);
+			canvas.drawLine(from, to, color, color);
+		}
+	}
+}
+
+void BattleFieldController::showTacticalIndicators(Canvas & canvas)
+{
+	if(!owner.stacksController->getActiveStack())
+		return;
+	if(!battleTacticalIndicators::showOrdinaryIndicators(
+		owner.actionsController->heroSpellcastingModeActive(),
+		owner.actionsController->creatureSpellcastingModeActive(),
+		owner.actionsController->heroOrderTargetingModeActive(), owner.getBattle()->battleTacticDist() != 0))
+		return;
+	for(const auto hex : fullDamageHexes)
+		showHexOutline(canvas, fullDamageHexes, hex, ColorRGBA(88, 184, 88, 205), false);
+	for(const auto hex : halfDamageHexes)
+		showHexOutline(canvas, halfDamageHexes, hex, ColorRGBA(222, 184, 70, 205), false);
+	for(const auto hex : opportunityThreatHexes)
+		showHexOutline(canvas, opportunityThreatHexes, hex, ColorRGBA(174, 79, 57, 220), true);
+}
+
 void BattleFieldController::showHighlightedHexes(Canvas & canvas)
 {
 	// A selected Teleport unit exposes every legal destination even while the
@@ -997,6 +1110,8 @@ void BattleFieldController::showHighlightedHexes(Canvas & canvas)
 		return;
 	}
 
+	showTacticalIndicators(canvas);
+
 	BattleHexArray rangedFullDamageLimitHexes;
 	BattleHexArray shootingRangeLimitHexes;
 
@@ -1015,7 +1130,7 @@ void BattleFieldController::showHighlightedHexes(Canvas & canvas)
 		return;
 
 	// skip range limit calculations if unit hovered is not a shooter
-	if(hoveredStack && hoveredStack->isShooter())
+	if(hoveredStack && hoveredStack->isShooter() && hoveredStack != owner.stacksController->getActiveStack())
 	{
 		// calculate array with highlight images for ranged full damage limit
 		auto rangedFullDamageDistance = hoveredStack->getRangedFullDamageDistance();

@@ -1992,6 +1992,7 @@ set(lib_MAIN_HEADERS
 	entities/hero/LeadershipModeContent.h
 	entities/hero/LeadershipComposition.h
 	entities/hero/NewHorizonsDefaultHeroRoster.h
+	entities/hero/NewHorizonsBiographyText.h
 	entities/hero/NewHorizonsFactionEquipmentShop.h
 	entities/hero/NewHorizonsCapabilityRules.h
 	entities/hero/SiegeCapabilityRead.h

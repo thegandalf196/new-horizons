@@ -10,6 +10,8 @@
 #include "StdInc.h"
 #include "CHeroHandler.h"
 #include "NewHorizonsDefaultHeroRoster.h"
+#include "NewHorizonsBiographyText.h"
+#include "NewHorizonsHeroRules.h"
 
 #include "CHero.h"
 
@@ -602,13 +604,17 @@ std::vector<JsonNode> CHeroHandler::loadLegacyData()
 
 	specParser.endLine(); //ignore header
 	specParser.endLine();
+	const bool revisedBiographies = newHorizonsHeroes::usesRules(
+		LIBRARY->engineSettings()->getValue(EGameSettings::HEROES_NEW_HORIZONS));
+	const std::string biographyLanguage = CGeneralTextHandler::getInstalledLanguage();
 
 	for (int i=0; i<GameConstants::HEROES_QUANTITY; i++)
 	{
 		JsonNode heroData;
 
 		heroData["texts"]["name"].String() = parser.readString();
-		heroData["texts"]["biography"].String() = bioParser.readString();
+		heroData["texts"]["biography"].String() = newHorizonsHeroes::inheritedBiographyText(
+			bioParser.readString(), revisedBiographies, biographyLanguage);
 		heroData["texts"]["specialty"]["name"].String() = specParser.readString();
 		heroData["texts"]["specialty"]["tooltip"].String() = specParser.readString();
 		heroData["texts"]["specialty"]["description"].String() = specParser.readString();
