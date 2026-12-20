@@ -43,6 +43,10 @@ REQUEST_TIMEOUT = 20
 # Phases the check child reports, and how a timeout names the step still running.
 CHECK_PHASES = {'launch': 'starting the update check', 'request': 'contacting GitHub',
                 'release': 'checking the published release', 'notes': 'reading release notes'}
+# The track the player last started the game on, beside the launcher log: shared by
+# both tracks and outside the package, which an update replaces and may be read-only.
+TRACK_MEMORY = 'launcher-track.json'
+MAX_TRACK_MEMORY = 256
 
 
 def plain(path, directory=False):
@@ -380,6 +384,56 @@ def setup_command(package, forward=(), channel='stable'):
         if stable:
             command += ['--assets', stable]
     return [*command, *forward]
+
+
+def remembered_track():
+    """The track the player last pressed Play on, or None. The file's contents are never trusted."""
+    try:
+        with plain(launcher_log.log_directory() / TRACK_MEMORY).open('rb') as source:
+            data = source.read(MAX_TRACK_MEMORY + 1)
+        value = json.loads(data) if len(data) <= MAX_TRACK_MEMORY else None
+    except (OSError, ValueError, RecursionError):
+        return None
+    if not isinstance(value, dict) or set(value) != {'format', 'track'} or type(value['format']) is not int:
+        return None
+    track = value['track']
+    return track if value['format'] == 1 and isinstance(track, str) and track in SELECTIONS else None
+
+
+def remember_track(channel):
+    """Record the track the game starts on. A failure only loses the memory, never the start."""
+    try:
+        if channel not in SELECTIONS:
+            raise ValueError('Unknown release track')
+        directory = launcher_log.log_directory()
+        directory.mkdir(mode=0o700, parents=True, exist_ok=True)
+        plain(directory, directory=True)
+        descriptor, filename = tempfile.mkstemp(prefix='.launcher-track-', dir=directory)
+        staging = Path(filename)
+        try:
+            with os.fdopen(descriptor, 'w', encoding='utf-8') as stream:
+                json.dump({'format': 1, 'track': channel}, stream)
+                stream.flush()
+                os.fsync(stream.fileno())
+            os.replace(staging, directory / TRACK_MEMORY)
+        finally:
+            staging.unlink(missing_ok=True)
+    except Exception as error:
+        launcher_log.write(f'Could not remember the {channel} track: {launcher_log.describe_error(error)}')
+        return False
+    return True
+
+
+def opening_track(original, packages):
+    """The window opens on the track last played when this installation has it; else the package's own."""
+    own, remembered = package_channel(original), remembered_track()
+    if remembered is None or remembered == own:
+        return own
+    if packages.get(remembered) is None:
+        launcher_log.write(f'The remembered {remembered} track is not installed here; opening on {own}')
+        return own
+    launcher_log.write(f'Opening on the remembered {remembered} track')
+    return remembered
 
 
 def automatic_checks(channel='stable'):

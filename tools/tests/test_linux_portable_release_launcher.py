@@ -4,6 +4,7 @@
 import contextlib
 import io
 import json
+import os
 from pathlib import Path
 import tempfile
 import subprocess
@@ -501,6 +502,132 @@ class LinuxPortableReleaseLauncherTest(unittest.TestCase):
         status.set_text.assert_called_with('No stable release is available right now.')
         desktop.LauncherWindow.checked(state, 'stable', {'version': '0.92.8'}, {})
         status.set_text.assert_called_with('Version 0.92.8 is available.')
+
+    def track_memory(self):
+        return self.root / 'state/new-horizons' / launcher.TRACK_MEMORY
+
+    def play(self, desktop, channel, package):
+        """Press Play on a window double; returns the setup command the game started with."""
+        commands = []
+        state = SimpleNamespace(package=package, channel=channel, ready=threading.Event(), cancel=threading.Event(),
+                                busy=False, cancel_button=unittest.mock.Mock(), status=unittest.mock.Mock(),
+                                status_changed=lambda text: None)
+        state.begin = lambda kind, operation, finished: finished(operation())
+        def process(command, env, on_stdout, cancel):
+            commands.append(command)
+            return subprocess.CompletedProcess(command, 0, '', '')
+        with patch.object(desktop, 'run_process', side_effect=process):
+            desktop.LauncherWindow.play_clicked(state, None)
+        return commands
+
+    def opened(self, desktop):
+        """The track, package and version line a new window opens with, and the automatic-check source."""
+        label = unittest.mock.Mock()
+        state = SimpleNamespace(version_label=label)
+        desktop.LauncherWindow.open_track(state, self.original)
+        desktop.LauncherWindow.refresh_version(state)
+        return state, label
+
+    def test_window_reopens_on_the_track_last_played_and_not_on_a_track_only_selected(self):
+        desktop = launcher_window()
+        self.accept('0.94.0-beta.2')
+        self.make_package(self.updated, '0.94.0-beta.2')
+        launcher.atomic_selection(self.store, {'format': 1, 'version': '0.94.0-beta.2', 'sha256': self.SHA256},
+                                  'beta.json')
+        players = self.root / 'players'
+        data = patch.dict('os.environ', {'XDG_DATA_HOME': str(players)})
+        data.start()
+        self.addCleanup(data.stop)
+        # Nothing remembered: the stable package opens on Stable, as before.
+        self.assertIsNone(launcher.remembered_track())
+        state, label = self.opened(desktop)
+        self.assertEqual((state.channel, state.package), ('stable', self.original))
+        label.set_text.assert_called_with('Installed version 0.92.3')
+        # Selecting Beta without playing is not remembered.
+        vars(state).update(offer=None, busy=False, status=unittest.mock.Mock(), set_busy=unittest.mock.Mock(),
+                     check_clicked=unittest.mock.Mock(),
+                     refresh_version=lambda: desktop.LauncherWindow.refresh_version(state))
+        desktop.LauncherWindow.track_changed(state, SimpleNamespace(get_selected=lambda: 1), None)
+        self.assertEqual(state.channel, 'beta')
+        self.assertFalse(self.track_memory().exists())
+        # Playing it is; the next window opens on Beta with its runtime, label and colour.
+        commands = self.play(desktop, 'beta', self.updated)
+        self.assertEqual(commands[0][commands[0].index('--profile') + 1], str(players / 'new-horizons-play-beta'))
+        self.assertEqual(json.loads(self.track_memory().read_text()), {'format': 1, 'track': 'beta'})
+        self.assertEqual(self.track_memory().stat().st_mode & 0o777, 0o600)
+        self.assertEqual(list(self.track_memory().parent.glob('.launcher-track-*')), [])
+        self.assertEqual(launcher.remembered_track(), 'beta')
+        state, label = self.opened(desktop)
+        self.assertEqual((state.channel, state.package), ('beta', self.updated))
+        label.set_text.assert_called_with('0.94.0 Beta 2 · separate saves')
+        label.add_css_class.assert_called_with('beta')
+        # The automatic check follows the opening track's own preference.
+        settings = players / 'new-horizons-play-beta/config/vcmi/settings.json'
+        settings.parent.mkdir(parents=True)
+        settings.write_text('{"general": {"updateChecks": false}}')
+        self.assertFalse(launcher.automatic_checks(state.channel))
+        self.assertTrue(launcher.automatic_checks('stable'))
+        # Playing Stable again moves the memory back.
+        self.play(desktop, 'stable', self.original)
+        self.assertEqual(launcher.remembered_track(), 'stable')
+        self.assertEqual(self.opened(desktop)[0].channel, 'stable')
+
+    def test_remembered_track_missing_from_this_installation_opens_on_the_package_track(self):
+        desktop = launcher_window()
+        self.make_beta_package()
+        self.assertTrue(launcher.remember_track('stable'))
+        # This beta package has no stable installed: it opens on Beta, never on an empty track.
+        state, label = self.opened(desktop)
+        self.assertEqual((state.channel, state.package), ('beta', self.original))
+        self.assertEqual(launcher.remembered_track(), 'stable')
+
+    def test_corrupt_or_unknown_track_memory_opens_on_the_package_track(self):
+        desktop = launcher_window()
+        self.make_beta_package()
+        memory = self.track_memory()
+        memory.parent.mkdir(parents=True)
+        packages = {'stable': self.updated, 'beta': self.original}
+        for content in (b'', b'beta', b'"stable"', b'null', b'[1, 2]', b'{"format": 1, "track": "Stable"}',
+                        b'{"format": 1, "track": "nightly"}', b'{"format": 1, "track": ["stable"]}',
+                        b'{"format": 1, "Track": "stable"}', b'{"format": 2, "track": "stable"}',
+                        b'{"format": "1", "track": "stable"}', b'{"format": true, "track": "stable"}',
+                        b'{"format": 1.0, "track": "stable"}', b'{"format": 1, "track": "stable", "extra": 0}',
+                        b'{"format": 1, "track": "stable"' + b' ' * launcher.MAX_TRACK_MEMORY + b'}',
+                        b'\xff\xfe{"format": 1}', b'[' * 120 + b']' * 120):
+            with self.subTest(content=content[:40]):
+                memory.write_bytes(content)
+                self.assertIsNone(launcher.remembered_track())
+                self.assertEqual(launcher.opening_track(self.original, packages), 'beta')
+        # A link or a folder in its place is not followed.
+        target = self.root / 'elsewhere.json'
+        target.write_text('{"format": 1, "track": "stable"}')
+        memory.unlink()
+        memory.symlink_to(target)
+        self.assertIsNone(launcher.remembered_track())
+        memory.unlink()
+        memory.mkdir()
+        self.assertIsNone(launcher.remembered_track())
+        self.assertEqual(self.opened(desktop)[0].channel, 'beta')
+
+    def test_unwritable_track_memory_never_stops_the_game(self):
+        desktop = launcher_window()
+        self.assertFalse(launcher.remember_track('nightly'))
+        self.assertFalse((self.root / 'state').exists())
+        # The state folder cannot be created: a file is in its place.
+        (self.root / 'state').write_text('not a folder')
+        self.assertFalse(launcher.remember_track('beta'))
+        self.assertEqual(len(self.play(desktop, 'stable', self.original)), 1)
+        self.assertIsNone(launcher.remembered_track())
+        # A read-only state folder keeps the previous memory and still plays.
+        (self.root / 'state').unlink()
+        self.assertTrue(launcher.remember_track('stable'))
+        folder = self.track_memory().parent
+        folder.chmod(0o500)
+        self.addCleanup(folder.chmod, 0o700)
+        if not os.access(folder, os.W_OK):  # root ignores the mode
+            self.assertFalse(launcher.remember_track('beta'))
+            self.assertEqual(len(self.play(desktop, 'beta', self.original)), 1)
+            self.assertEqual(launcher.remembered_track(), 'stable')
 
     def test_launcher_hands_over_to_the_selected_stable_launcher_after_its_self_test(self):
         self.assertIsNone(launcher.newer_launcher(self.original))

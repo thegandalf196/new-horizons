@@ -45,9 +45,7 @@ textview, textview text { background: #2b231b; color: #e9dfcc; }
 class LauncherWindow(Gtk.ApplicationWindow):
     def __init__(self, application, original, package):
         super().__init__(application=application, title='New Horizons')
-        # The window opens on the track the installation was published on.
-        self.original, self.package, self.channel = original, package, release.package_channel(original)
-        self.packages = {track: release.choose_runtime(original, track) for track in ('stable', 'beta')}
+        self.open_track(original)
         self.offer, self.busy, self.closed = None, False, False
         # Play selected during an update check stops the check, then starts the game.
         self.play_after, self.started = False, time.monotonic()
@@ -104,6 +102,14 @@ class LauncherWindow(Gtk.ApplicationWindow):
         self.set_busy(False)
         if release.automatic_checks(self.channel):
             GLib.idle_add(self.check_clicked, None)
+
+    def open_track(self, original):
+        """Open on the track the player last started the game on, when this installation
+        has it, else on the track the installation was published on."""
+        self.original = original
+        self.packages = {track: release.choose_runtime(original, track) for track in ('stable', 'beta')}
+        self.channel = release.opening_track(original, self.packages)
+        self.package = self.packages[self.channel]
 
     def button(self, grid, label, callback, column, row):
         button = Gtk.Button(label=label, hexpand=True)
@@ -308,6 +314,8 @@ class LauncherWindow(Gtk.ApplicationWindow):
                 self.cancel.set()
             return
         package, channel = self.package, self.channel
+        # Only starting the game is remembered; choosing a track without playing is not.
+        release.remember_track(channel)
         self.game_cancel = StartupCancellation()
         self.ready = self.game_cancel.ready
         launcher_log.write(f'Game starts from {package} on the {channel} track')
