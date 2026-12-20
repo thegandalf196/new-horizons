@@ -26,6 +26,19 @@ inline bool showOrdinaryIndicators(bool spell, bool creatureAbility, bool order,
 	return !spell && !creatureAbility && !order && !tactics;
 }
 
+/// The battle options can hide the firing overlay and the attack of opportunity
+/// outlines separately; both also give way to spell, ability, Order and tactics targeting.
+struct OverlayVisibility
+{
+	bool firing = false;
+	bool opportunity = false;
+};
+
+inline OverlayVisibility overlayVisibility(bool ordinaryIndicators, bool firingOption, bool opportunityOption)
+{
+	return {ordinaryIndicators && firingOption, ordinaryIndicators && opportunityOption};
+}
+
 /// The firing mark of one hex: a green, yellow or grey hex.
 enum class FiringMark : uint8_t
 {

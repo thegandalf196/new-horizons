@@ -877,12 +877,15 @@ void BattleFieldController::showTacticalIndicators(Canvas & canvas)
 {
 	if(!owner.stacksController->getActiveStack())
 		return;
-	if(!battleTacticalIndicators::showOrdinaryIndicators(
+	const auto visible = battleTacticalIndicators::overlayVisibility(battleTacticalIndicators::showOrdinaryIndicators(
 		owner.actionsController->heroSpellcastingModeActive(),
 		owner.actionsController->creatureSpellcastingModeActive(),
-		owner.actionsController->heroOrderTargetingModeActive(), owner.getBattle()->battleTacticDist() != 0))
+		owner.actionsController->heroOrderTargetingModeActive(), owner.getBattle()->battleTacticDist() != 0),
+		settings["battle"]["rangeLimitHighlightOnHover"].Bool(), settings["battle"]["opportunityAttackOutlines"].Bool());
+	if(visible.firing)
+		showFiringOverlay(canvas);
+	if(!visible.opportunity)
 		return;
-	showFiringOverlay(canvas);
 	for(const auto hex : opportunityThreatHexes)
 		showHexOutline(canvas, opportunityThreatHexes, hex, ColorRGBA(224, 72, 48, 240), true);
 }

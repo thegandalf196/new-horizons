@@ -111,7 +111,10 @@
 /////////////////////////////////////// Left section - checkboxes
 		{
 			"name": "generalOptionsLabels",
-			"type" : "verticalLayout",
+			"type" : "layout",
+			"vertical" : true,
+			"dynamic" : false,
+			"distance" : 27, // eleven rows in the height of ten
 			"customType" : "labelDescription",
 			"position": {"x": 45, "y": 55},
 			"items":
@@ -126,7 +129,10 @@
 					"text": "vcmi.battleOptions.movementHighlightOnHover.hover",
 				},
 				{
-					"text": "vcmi.battleOptions.rangeLimitHighlightOnHover.hover",
+					"text": "new-horizons.battleOptions.firingRangeOverlay.hover",
+				},
+				{
+					"text": "new-horizons.battleOptions.opportunityAttackOutlines.hover",
 				},
 				{
 					"text": "vcmi.battleOptions.showHealthBar.hover",
@@ -149,7 +155,10 @@
 			]
 		},
 		{
-			"type" : "verticalLayout",
+			"type" : "layout",
+			"vertical" : true,
+			"dynamic" : false,
+			"distance" : 27,
 			"customType" : "checkbox",
 			"position": {"x": 10, "y": 53},
 			"items":
@@ -171,8 +180,13 @@
 				},
 				{
 					"name": "rangeLimitHighlightOnHoverCheckbox",
-					"help": "vcmi.battleOptions.rangeLimitHighlightOnHover",
+					"help": "new-horizons.battleOptions.firingRangeOverlay",
 					"callback": "rangeLimitHighlightOnHoverChanged"
+				},
+				{
+					"name": "opportunityAttackOutlinesCheckbox",
+					"help": "new-horizons.battleOptions.opportunityAttackOutlines",
+					"callback": "opportunityAttackOutlinesChanged"
 				},
 				{
 					"name": "showHealthBarCheckbox",
