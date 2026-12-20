@@ -1,7 +1,6 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "HeroCommandFixture.h"
-#include "../../../AI/BattleAI/HypotheticBattle.h"
 #include "../../../lib/battle/CPlayerBattleCallback.h"
 #include "../../../lib/spells/BattleSpellMechanics.h"
 #include "../../../lib/spells/CSpell.h"
@@ -128,37 +127,6 @@ protected:
 };
 }
 
-TEST_F(NewHorizonsMagicArrowChargeMechanics, FullPriceDamageAndDetachedPredictionAgree)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare());
-	spells::Target destination{spells::Destination(target)};
-	spells::BattleCast cast(battle(), attackerSideHero, spells::Mode::HERO, spell);
-	cast.setOvercharge(2);
-	const auto mechanics = spell->battleMechanics(&cast);
-	spells::detail::ProblemImpl problem;
-	ASSERT_TRUE(mechanics->canBeCast(problem));
-	ASSERT_TRUE(mechanics->canBeCastAt(destination, problem));
-	EXPECT_EQ(mechanics->getEffectValue(), 620);
-	EXPECT_EQ(mechanics->getTargetAwareManaCost(destination), 30);
-
-	const auto mana = attackerSideHero->getManaAvailable();
-	const auto health = target->getAvailableHealth();
-	ArrowEnvironment environment(gameState());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	HypotheticBattle predicted(&environment, callback);
-	spells::BattleCast forecast(&predicted, attackerSideHero, spells::Mode::HERO, spell);
-	forecast.setOvercharge(2);
-	forecast.castEval(predicted.getServerCallback(), destination);
-	EXPECT_EQ(health - predicted.battleGetUnitByID(target->unitId())->getAvailableHealth(), 620);
-	EXPECT_EQ(target->getAvailableHealth(), health);
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana);
-	EXPECT_EQ(battle()->battleCastSpells(BattleSide::ATTACKER), 0);
-
-	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), action(2)));
-	EXPECT_EQ(health - target->getAvailableHealth(), 620);
-	EXPECT_EQ(mana - attackerSideHero->getManaAvailable(), 30);
-	EXPECT_EQ(battle()->battleCastSpells(BattleSide::ATTACKER), 1);
-}
 
 TEST_F(NewHorizonsMagicArrowChargeMechanics, WisdomDiscountsOnlyTheOrdinaryFourMana)
 {
@@ -383,47 +351,6 @@ TEST_F(NewHorizonsMagicArrowChargeMechanics, CreatureActionEnvelopeRejectsCharge
 	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana);
 }
 
-TEST_F(NewHorizonsMagicArrowChargeMechanics, OrdinaryAiHeroProjectionAcceptsPaidChargeAndCommitsOnlyItsOwnReceipt)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare());
-	const auto mana = attackerSideHero->getManaAvailable();
-	const auto health = target->getAvailableHealth();
-	ArrowEnvironment environment(gameState());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	auto parent = std::make_shared<HypotheticBattle>(&environment, callback);
-	HypotheticBattle projected(&environment, parent);
-	HypotheticBattle sibling(&environment, parent);
-	const auto allowance = projected.prepareHeroSpellAllowance(BattleSide::ATTACKER, ARROW);
-	ASSERT_TRUE(allowance);
-	const auto * canonicalHero = projected.getSideHero(BattleSide::ATTACKER);
-	ASSERT_NE(canonicalHero, nullptr);
-	ASSERT_EQ(canonicalHero->id, attackerSideHero->id);
-	spells::BattleCast forecast(&projected, canonicalHero, spells::Mode::HERO, spell);
-	forecast.setOvercharge(2);
-	const auto mechanics = spell->battleMechanics(&forecast);
-	spells::detail::ProblemImpl problem;
-	const spells::Target destination{spells::Destination(projected.battleGetUnitByID(target->unitId()))};
-	ASSERT_TRUE(mechanics->canBeCast(problem));
-	ASSERT_TRUE(mechanics->canBeCastAt(destination, problem));
-	EXPECT_EQ(mechanics->getTargetAwareManaCost(destination), 30);
-	// The prepared plan is not an accepted cast until its ordinary action begins.
-	EXPECT_FALSE(projected.projectAcceptedHeroSpell(BattleSide::ATTACKER, ARROW,
-		target->unitId(), *allowance, {target->unitId()}));
-	ASSERT_TRUE(projected.beginProjectedHeroAction(BattleSide::ATTACKER, *allowance));
-	mechanics->castEval(projected.getServerCallback(), destination);
-	ASSERT_TRUE(projected.projectAcceptedHeroSpell(BattleSide::ATTACKER, ARROW, target->unitId(),
-		*allowance, {target->unitId()}));
-	EXPECT_FALSE(projected.projectAcceptedHeroSpell(BattleSide::ATTACKER, ARROW,
-		target->unitId(), *allowance, {target->unitId()}));
-	EXPECT_EQ(health - projected.battleGetUnitByID(target->unitId())->getAvailableHealth(), 620);
-	EXPECT_FALSE(projected.battleGetSpellActionAllowance(BattleSide::ATTACKER, ARROW));
-	EXPECT_TRUE(sibling.battleGetSpellActionAllowance(BattleSide::ATTACKER, ARROW));
-	EXPECT_EQ(sibling.battleGetUnitByID(target->unitId())->getAvailableHealth(), health);
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana);
-	EXPECT_EQ(target->getAvailableHealth(), health);
-	EXPECT_EQ(battle()->battleCastSpells(BattleSide::ATTACKER), 0);
-	EXPECT_TRUE(battle()->battleGetSpellActionAllowance(BattleSide::ATTACKER, ARROW));
-}
 
 TEST_F(NewHorizonsMagicArrowChargeMechanics, AcceptedChargedSpellCanReflectWithoutBuyingASecondCharge)
 {
@@ -449,6 +376,29 @@ TEST_F(NewHorizonsMagicArrowChargeMechanics, AcceptedChargedSpellCanReflectWitho
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), action(2)));
 	EXPECT_EQ(target->getAvailableHealth(), protectedHealth);
 	EXPECT_EQ(reflectedHealth - recipient->getAvailableHealth(), 620);
+	EXPECT_EQ(mana - attackerSideHero->getManaAvailable(), 30);
+	EXPECT_EQ(battle()->battleCastSpells(BattleSide::ATTACKER), 1);
+}
+
+TEST_F(NewHorizonsMagicArrowChargeMechanics, FullPriceDamageAndDetachedPredictionAgree)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare());
+	spells::Target destination{spells::Destination(target)};
+	spells::BattleCast cast(battle(), attackerSideHero, spells::Mode::HERO, spell);
+	cast.setOvercharge(2);
+	const auto mechanics = spell->battleMechanics(&cast);
+	spells::detail::ProblemImpl problem;
+	ASSERT_TRUE(mechanics->canBeCast(problem));
+	ASSERT_TRUE(mechanics->canBeCastAt(destination, problem));
+	EXPECT_EQ(mechanics->getEffectValue(), 620);
+	EXPECT_EQ(mechanics->getTargetAwareManaCost(destination), 30);
+
+	const auto mana = attackerSideHero->getManaAvailable();
+	const auto health = target->getAvailableHealth();
+	EXPECT_EQ(battle()->battleCastSpells(BattleSide::ATTACKER), 0);
+
+	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), action(2)));
+	EXPECT_EQ(health - target->getAvailableHealth(), 620);
 	EXPECT_EQ(mana - attackerSideHero->getManaAvailable(), 30);
 	EXPECT_EQ(battle()->battleCastSpells(BattleSide::ATTACKER), 1);
 }

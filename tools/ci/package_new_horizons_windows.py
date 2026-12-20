@@ -168,10 +168,9 @@ def collect_microsoft_notices(package):
     ]
     provenance = []
     for filename, landing, expected in terms:
-        url = "https://visualstudio.microsoft.com/wp-content/uploads/2025/10/" + filename + "?download=1"
+        url = "https://visualstudio.microsoft.com/wp-content/uploads/2026/07/" + filename.removesuffix(".docx") + "-2-1.docx?download=1"
         page = "https://visualstudio.microsoft.com/license-terms/" + landing + "/"
-        request = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0", "Referer": page})
-        with urllib.request.urlopen(request, timeout=60) as response:
+        with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0", "Referer": page}), timeout=60) as response:
             data = response.read(256 * 1024 + 1)
             resolved = response.url
         if len(data) > 256 * 1024 or hashlib.sha256(data).hexdigest() != expected:
@@ -610,7 +609,7 @@ def main():
         # Explicit allowlist: never copy a user profile, Data, Maps, Saves, demo or optional mods.
         stage_windows_binaries(install, package)
         stage_engine_resources(install, package)
-        from windows_portable_layout import stage_frontend
+        from windows_portable_layout import release_identity, stage_frontend
         stage_frontend(root, helpers, package)
         runtime_roots, media_provenance = media_runtime_roots(args.conan_graph)
         write_json(package / "MEDIA-RUNTIME.json", {
@@ -645,8 +644,7 @@ def main():
             "dependency_source_archive": dependency_source_name,
             "dependency_source_sha256": sha256(args.output_dir / dependency_source_name),
             "submodules": run("git", "submodule", "status", "--recursive").splitlines(),
-            "platform": "Windows x64", "configuration": "RelWithDebInfo",
-            "run_id": os.environ.get("GITHUB_RUN_ID"), "run_attempt": os.environ.get("GITHUB_RUN_ATTEMPT"),
+            "platform": "Windows x64", "configuration": "RelWithDebInfo", **release_identity(os.environ),
             "compiler": "MSVC v142; Conan msvc-x64", "transport": "authoritative in-process simulation",
             "preset": "new-horizons-windows-x64", "render_backend": "SDL3",
             "engine_resource_scope": list(CURATED_RESOURCE_TREES),

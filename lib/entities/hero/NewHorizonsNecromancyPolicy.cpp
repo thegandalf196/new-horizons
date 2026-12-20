@@ -10,10 +10,12 @@
 #include "NewHorizonsRuleValidation.h"
 #include "../../CCreatureHandler.h"
 #include "../../mapObjects/CGHeroInstance.h"
+#include "../../callback/IGameInfoCallback.h"
 
 #include <algorithm>
 #include <cstdint>
 #include <stdexcept>
+#include "LeadershipModeContent.h"
 
 namespace newHorizonsNecromancy
 {
@@ -119,27 +121,6 @@ void validatePolicy(const JsonNode & capturedPerkRules)
 	(void)policy(capturedPerkRules);
 }
 
-void validatePolicySerialization(const JsonNode & capturedPerkRules, bool supportsV1, bool supportsV2)
-{
-	const auto captured = policy(capturedPerkRules);
-	if(captured && (!supportsV1 || (captured->version >= 2 && !supportsV2)))
-		throw std::runtime_error("Cannot discard captured Necromancy policy");
-}
-
-void validateCommandPolicySerialization(const JsonNode & capturedPerkRules, bool supported)
-{
-	const auto captured = policy(capturedPerkRules);
-	if(captured && captured->version >= 3 && !supported)
-		throw std::runtime_error("Necromancy policy3 requires the Command/Authority format");
-}
-
-void validateLeadershipPolicySerialization(const JsonNode & capturedPerkRules, bool supported)
-{
-	const auto captured = policy(capturedPerkRules);
-	if(captured && captured->version >= 4 && !supported)
-		throw std::runtime_error("Necromancy policy4 requires Leadership Efficiency format1159");
-}
-
 int discountedLeadershipRequirement(int baseRequirement, int reductionPercent)
 {
 	if(baseRequirement < 1 || reductionPercent < 0 || reductionPercent >= 100)
@@ -158,6 +139,11 @@ std::optional<Policy> activePolicy(const CGHeroInstance * hero, CreatureID creat
 	return owner ? owner->leadershipDiscounts().necromancyPolicy() : std::nullopt;
 }
 
+LeadershipMode matchMode(const CGHeroInstance & hero)
+{
+	return hero.cb ? hero.cb->getLeadershipMode() : leadershipModes::DEFAULT;
+}
+
 int leadershipReduction(const CGHeroInstance & hero, const Policy & captured)
 {
 	return hero.hasActivePerk(SKILL_ID, LORD_OF_THE_DEAD_ID)
@@ -169,7 +155,7 @@ int leadershipReduction(const CGHeroInstance & hero, const Policy & captured)
 int skeletonLeadershipReductionPercent(const CGHeroInstance * hero, CreatureID creature)
 {
 	const auto captured = activePolicy(hero, creature);
-	if(!captured || captured->version == 3)
+	if(!captured || captured->version == 3 || !leadershipModes::discountsSkeletonRequirement(matchMode(*hero)))
 		return 0;
 	return leadershipReduction(*hero, *captured);
 }
@@ -177,8 +163,14 @@ int skeletonLeadershipReductionPercent(const CGHeroInstance * hero, CreatureID c
 int lordOfTheDeadMaximumHealthPercent(const CGHeroInstance * hero, CreatureID creature)
 {
 	const auto captured = activePolicy(hero, creature);
-	return captured && captured->version == 3 && hero->hasActivePerk(SKILL_ID, LORD_OF_THE_DEAD_ID)
-		? captured->lordOfTheDeadMaximumHealthPercent : 0;
+	if(!captured || !hero->hasActivePerk(SKILL_ID, LORD_OF_THE_DEAD_ID))
+		return 0;
+	if(captured->version == 3)
+		return captured->lordOfTheDeadMaximumHealthPercent;
+	// No Leadership: the Requirement discount has no meaning, so Lord of the Dead
+	// grants Skeleton-family maximum Health instead.
+	return leadershipModes::discountsSkeletonRequirement(matchMode(*hero))
+		? 0 : leadershipModeContent::NO_MODE_LORD_OF_THE_DEAD_HEALTH_PERCENT;
 }
 
 int deathMarchSpeed(const CGHeroInstance * hero, CreatureID creature)

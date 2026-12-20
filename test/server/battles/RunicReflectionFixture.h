@@ -1,5 +1,6 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #pragma once
+#include "../../ElementalAttunementHistoricalRules.h"
 #include "StdInc.h"
 #include "HeroCommandFixture.h"
 #include "../../../lib/GameConstants.h"
@@ -30,6 +31,7 @@ class NewHorizonsRunicReflectionCombatTest : public HeroCommandFixture
 protected:
 	CStack * casterArmy = nullptr;
 	CStack * dwarf = nullptr;
+	bool useUncappedMagic = false;
 	std::string attackerHeroIdentity = "core:orrin";
 	void SetUp() override
 	{
@@ -45,6 +47,18 @@ protected:
 			{EGameSettings::HEROES_NEW_HORIZONS_PERKS, "config/newHorizonsPerks"},
 			{EGameSettings::MAGIC_NEW_HORIZONS, "config/newHorizonsMagic"}})
 			map->overrideGameSetting(setting, JsonNode(JsonPath::builtin(path)));
+		// Elemental Conduit belongs to the policy-1 Attunement roster.
+		map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, elementalAttunementHistoricalHeroes());
+		map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS, elementalAttunementHistoricalRules());
+		if(useUncappedMagic)
+		{
+			// An uncapped battle predates the starting books tied to the current magic roster.
+			auto heroes = elementalAttunementHistoricalHeroes();
+			heroes["startingSkills"].Struct().erase("startingBookReplacements");
+			heroes.setOverrideFlag(true);
+			map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, heroes);
+			map->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, JsonNode());
+		}
 		auto * attacker = findHeroByOwner(PlayerColor(0));
 		auto * defender = findHeroByOwner(PlayerColor(1));
 		ASSERT_NE(attacker, nullptr);
@@ -99,11 +113,22 @@ protected:
 	{
 		CMemorySerializer bytes; bytes.oser & value; return bytes.extractBuffer();
 	}
+
+	void seedProbe(GameRandomizer & probe, int seed) const
+	{
+		// Battle setup may have populated per-actor streams. setSeed only changes the global stream.
+		CMemorySerializer copy;
+		copy.oser & *gameHandler->randomizer;
+		copy.iser & probe;
+		probe.setSeed(seed);
+	}
+
 	std::vector<std::byte> chooseSample(int low, int high, bool reflected, int redirectedLow = 0, int redirectedHigh = 100)
 	{
 		for(int seed = 0; seed != 4096; ++seed)
 		{
-			GameRandomizer expected(*gameState()); expected.setSeed(seed);
+			GameRandomizer expected(*gameState());
+			seedProbe(expected, seed);
 			int sample = -1;
 			for(const auto * unit : battle()->battleGetAllUnits(false))
 			{
@@ -129,7 +154,8 @@ protected:
 			throw std::logic_error("Hostile-only RNG fixture requires exactly two stacks");
 		for(int seed = 0; seed != 4096; ++seed)
 		{
-			GameRandomizer expected(*gameState()); expected.setSeed(seed);
+			GameRandomizer expected(*gameState());
+			seedProbe(expected, seed);
 			if(expected.getDefault().nextInt(0, 99) >= 40) continue;
 			const std::vector<const battle::Unit *> candidates{casterArmy};
 			(void)RandomGeneratorUtil::nextItem(candidates, expected.getDefault());

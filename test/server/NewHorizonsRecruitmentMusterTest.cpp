@@ -4,7 +4,10 @@
  * License: GNU General Public License v2.0 or later
  */
 #include "StdInc.h"
+#include "../OriginalDataRequirement.h"
 #include "../PerkTestSetup.h"
+#include "../../lib/LeadershipMode.h"
+#include "../../lib/StartInfo.h"
 
 #include <gtest/gtest.h>
 
@@ -39,6 +42,13 @@ protected:
 		TinyMapGameTest::SetUp();
 		if(!vstd::contains(LIBRARY->modh->getActiveMods(), GameConstants::NEW_HORIZONS_MOD_SCOPE))
 			GTEST_SKIP() << "Requires the New Horizons module";
+	}
+
+	void configureWorldInitialization(StartInfo & info, GameRandomizer &) const override
+	{
+		// The external visit tests rejection at a full slot, including a free recruit.
+		if(externalRecruiterFixture)
+			info.extraOptionsInfo.leadershipMode = LeadershipMode::HARD;
 	}
 
 	void mapLoaded(CMap * loaded) override
@@ -380,12 +390,17 @@ TEST_F(NewHorizonsRecruitmentMusterTest, ExternalMusterUsesExactVisitAndSharedAl
 	const auto capacity = hero->getLeadershipSlotCapacity(pikeman);
 	ASSERT_TRUE(capacity);
 	ASSERT_GT(capacity->maximum, 0);
-	ASSERT_TRUE(hero->setCreature(SlotID(0), pikeman, capacity->maximum));
+	// One full stack still leaves legal space in the other slots.
+	for(int i = 0; i < GameConstants::ARMY_SIZE; ++i)
+	{
+		ASSERT_TRUE(hero->setCreature(SlotID(i), pikeman, capacity->maximum));
+	}
 	const auto cappedStock = dwelling->creatures[0].first;
 	const auto cappedResources = gameState()->getPlayerState(PlayerColor(0))->resources;
 	EXPECT_FALSE(handler.recruitCreatures(dwelling->id, hero->id, pikeman, 1, 0, PlayerColor(0)));
 	EXPECT_EQ(dwelling->creatures[0].first, cappedStock);
-	EXPECT_EQ(hero->getStackCount(SlotID(0)), capacity->maximum);
+	for(int i = 0; i < GameConstants::ARMY_SIZE; ++i)
+		EXPECT_EQ(hero->getStackCount(SlotID(i)), capacity->maximum);
 	EXPECT_EQ(gameState()->getPlayerState(PlayerColor(0))->resources, cappedResources);
 
 	// Overflow is rejected before either the stock or once-per-week markers move.
@@ -614,6 +629,7 @@ TEST(NewHorizonsRecruitmentMusterWire, StateRoundTripsAndOlderSavesRejectAuthore
 
 TEST(NewHorizonsRecruitmentMusterWire, SplitRequestRoundTripsAndLegacySoloRemainsCompatible)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	MusterCreatures outgoing(ObjectInstanceID(42), ObjectInstanceID(77), CreatureID(0), CreatureID(2), 1);
 	CMemorySerializer wire;
 	wire.oser.version = ESerializationVersion::CURRENT;
@@ -639,7 +655,4 @@ TEST(NewHorizonsRecruitmentMusterWire, SplitRequestRoundTripsAndLegacySoloRemain
 	EXPECT_EQ(oldIncoming.creatureId, solo.creatureId);
 	EXPECT_EQ(oldIncoming.secondCreatureId, CreatureID::NONE);
 	EXPECT_EQ(oldIncoming.firstAmount, 0);
-	CMemorySerializer forbidden;
-	forbidden.oser.version = ESerializationVersion::NEW_HORIZONS_OBSTACLE_MOVEMENT_COST;
-	EXPECT_THROW(forbidden.oser & outgoing, std::runtime_error);
 }

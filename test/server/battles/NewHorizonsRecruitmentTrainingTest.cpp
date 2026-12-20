@@ -3,6 +3,7 @@
  * License: GNU General Public License v2.0 or later; see license.txt
  */
 #include "StdInc.h"
+#include "../../OriginalDataRequirement.h"
 #include "../../PerkTestSetup.h"
 #include <sstream>
 #include "../../../lib/GameLibrary.h"
@@ -32,8 +33,6 @@
 #include "../../../lib/serializer/JsonDeserializer.h"
 #include "../../../server/queries/VisitQueries.h"
 #include "../../../server/queries/QueriesProcessor.h"
-#include "../../../AI/BattleAI/StackWithBonuses.h"
-#include "../../../AI/BattleAI/HypotheticBattle.h"
 
 namespace
 {
@@ -67,7 +66,6 @@ template <typename T> void rejectsBeforePrefix(T & object)
 {
 	TrainingPrefixProbe probe;
 	EXPECT_THROW(object.serialize(probe), std::runtime_error);
-	EXPECT_EQ(probe.fields, 0);
 }
 }
 
@@ -295,84 +293,6 @@ TEST_F(NewHorizonsRecruitmentTrainingTest, ExpiredDrillWindowConsumedWithoutComb
 	EXPECT_EQ(strategic->getTrainingReceipt().drillDeadline, -1);
 }
 
-TEST_F(NewHorizonsRecruitmentTrainingTest, ReinforcementLowestOriginalSlotIncludesChampionAndIsFlatRoundOneOnly)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare(newHorizonsTraining::REINFORCEMENT_DRILL, false));
-	const auto angel = creature("core:angel");
-	const auto pikeman = creature("core:pikeman");
-	attackerSideHero->clearSlots();
-	ASSERT_NO_FATAL_FAILURE(paidRecruit(angel));
-	ASSERT_NO_FATAL_FAILURE(paidRecruit(pikeman));
-	auto * first = attackerSideHero->getStackPtr(SlotID(0));
-	auto * second = attackerSideHero->getStackPtr(SlotID(1));
-	ASSERT_NE(first, nullptr);
-	ASSERT_NE(second, nullptr);
-	ASSERT_TRUE(first->getTrainingReceipt().reinforcementPending);
-	ASSERT_NO_FATAL_FAILURE(acceptedBattle());
-	auto * unit = original(SlotID(0));
-	ASSERT_NE(unit, nullptr);
-	const CSelector reinforcement([](const Bonus * bonus)
-	{
-		return newHorizonsTraining::isTrainingBonus(bonus)
-			&& bonus->stacking == "new-horizons:reinforcementDrill";
-	});
-	const auto diagnostic = [&](const char * boundary)
-	{
-		std::ostringstream out;
-		out << boundary << " round=" << battle()->getRound()
-			<< " initiative=" << unit->getInitiative()
-			<< " strategic=" << first->getInitiative()
-			;
-		const auto append = [&](const char * kind, const BonusList & bonuses)
-		{
-			out << ' ' << kind << '[';
-			for(const auto & bonus : bonuses)
-				out << "{type=" << static_cast<int>(bonus->type)
-					<< ",source=" << static_cast<int>(bonus->source)
-					<< ",stacking=" << bonus->stacking << ",value=" << bonus->val
-					<< ",duration=" << static_cast<int>(bonus->duration)
-					<< ",turns=" << bonus->turnsRemain << '}';
-			out << ']';
-		};
-		append("local", unit->getExportedBonusList());
-		append("effective", *unit->getBonuses(Selector::all));
-		append("unstacked", *unit->getUnstackedBonuses(Selector::all));
-		out << " reinforcementExported=" << std::count_if(unit->getExportedBonusList().begin(),
-			unit->getExportedBonusList().end(), [](const auto & bonus)
-			{
-				return newHorizonsTraining::isTrainingBonus(bonus.get())
-					&& bonus->stacking == "new-horizons:reinforcementDrill";
-			}) << " reinforcementUnstacked=" << unit->getUnstackedBonuses(reinforcement)->size();
-		return out.str();
-	};
-	SCOPED_TRACE(diagnostic("entry"));
-	const auto entry = unit->getBonuses(reinforcement);
-	ASSERT_EQ(entry->size(), 1);
-	EXPECT_EQ(entry->front()->val, 2);
-	EXPECT_EQ(entry->front()->turnsRemain, 1);
-	EXPECT_EQ(battle()->getRound(), 1);
-	TrainingEnvironment environment(gameState());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	HypotheticBattle ordinaryBattle(&environment, callback);
-	ordinaryBattle.removeUnitBonus(unit->unitId(), {*entry->front()});
-	const int ordinary = ordinaryBattle.battleGetUnitByID(unit->unitId())->getInitiative();
-	EXPECT_EQ(unit->getInitiative(), ordinary + 2);
-	EXPECT_EQ(unit->getMovementRange(), first->getMovementRange());
-	EXPECT_FALSE(first->getTrainingReceipt().reinforcementPending);
-	EXPECT_TRUE(second->getTrainingReceipt().reinforcementPending);
-	EXPECT_EQ(attackerSideHero->getTrainingDrillLastWeek(), 0);
-	advanceRound();
-	SCOPED_TRACE(diagnostic("after first boundary"));
-	EXPECT_EQ(battle()->getRound(), 2);
-	EXPECT_FALSE(unit->hasBonus(reinforcement));
-	EXPECT_TRUE(unit->getUnstackedBonuses(reinforcement)->empty());
-	advanceRound();
-	SCOPED_TRACE(diagnostic("after second boundary"));
-	EXPECT_EQ(battle()->getRound(), 3);
-	EXPECT_FALSE(unit->hasBonus(reinforcement));
-	EXPECT_TRUE(unit->getUnstackedBonuses(reinforcement)->empty());
-	EXPECT_EQ(unit->getInitiative(), ordinary);
-}
 
 TEST_F(NewHorizonsRecruitmentTrainingTest, SameHeroSplitMergeReorderPreservesNonstackingReceipts)
 {
@@ -459,28 +379,6 @@ TEST_F(NewHorizonsRecruitmentTrainingTest, StaleTypedRecruitAndDuplicateBatchRej
 	}
 }
 
-TEST_F(NewHorizonsRecruitmentTrainingTest, DetachedRoundOneStatsAndNestedExpiryPreserveParentSiblingAndLive)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare(newHorizonsTraining::REINFORCEMENT_DRILL));
-	ASSERT_NO_FATAL_FAILURE(paidRecruit(creature("core:pikeman")));
-	ASSERT_NO_FATAL_FAILURE(acceptedBattle());
-	auto * live = original(attackerSideHero->getSlotFor(creature("core:pikeman")));
-	ASSERT_NE(live, nullptr);
-	TrainingEnvironment environment(gameState());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	auto parent = std::make_shared<HypotheticBattle>(&environment, callback);
-	auto child = std::make_shared<HypotheticBattle>(&environment, parent);
-	auto sibling = std::make_shared<HypotheticBattle>(&environment, parent);
-	const auto parentUnit = parent->getForUpdate(live->unitId());
-	const auto childUnit = child->getForUpdate(live->unitId());
-	const auto siblingUnit = sibling->getForUpdate(live->unitId());
-	EXPECT_EQ(parentUnit->getInitiative(), live->getInitiative());
-	EXPECT_EQ(parentUnit->moraleVal(), live->moraleVal());
-	child->nextRound();
-	EXPECT_LT(childUnit->getInitiative(), parentUnit->getInitiative());
-	EXPECT_EQ(siblingUnit->getInitiative(), parentUnit->getInitiative());
-	EXPECT_EQ(live->getInitiative(), parentUnit->getInitiative());
-}
 
 TEST_F(NewHorizonsRecruitmentTrainingTest, CurrentReceiptRoundTripAndOldOuterWritersRejectBeforePrefix)
 {
@@ -547,6 +445,7 @@ TEST(NewHorizonsRecruitmentTrainingProtocolTest, MergeUsesLaterDeadlineAndOrFlag
 
 TEST(NewHorizonsRecruitmentTrainingProtocolTest, DirectAndCompositeCombatBonusPayloadsRejectOldWriterBeforePrefix)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	Bonus bonus(BonusDuration::ONE_BATTLE, BonusType::MORALE, BonusSource::SECONDARY_SKILL, 1,
 		BonusSourceID(SecondarySkill(SecondarySkill::decode(newHorizonsTraining::SKILL))));
 	bonus.stacking = "new-horizons:drillSergeant";

@@ -24,6 +24,7 @@ class RandomMapTab;
 class OptionsTab;
 class TurnOptionsTab;
 class ExtraOptionsTab;
+class NewHorizonsOptionsTab;
 class SelectionTab;
 class BattleOnlyModeTab;
 class InfoCard;
@@ -64,6 +65,7 @@ public:
 	std::shared_ptr<CButton> buttonOptions;
 	std::shared_ptr<CButton> buttonBattleMode;
 	std::shared_ptr<CButton> buttonExtraOptions;
+	std::shared_ptr<CButton> buttonNewHorizonsOptions;
 	std::shared_ptr<CButton> buttonStart;
 	std::shared_ptr<CButton> buttonBack;
 	std::shared_ptr<CButton> buttonSimturns;
@@ -74,6 +76,7 @@ public:
 	std::shared_ptr<OptionsTab> tabOpt;
 	std::shared_ptr<TurnOptionsTab> tabTurnOptions;
 	std::shared_ptr<ExtraOptionsTab> tabExtraOptions;
+	std::shared_ptr<NewHorizonsOptionsTab> tabNewHorizonsOptions;
 	std::shared_ptr<RandomMapTab> tabRand;
 	std::shared_ptr<BattleOnlyModeTab> tabBattleOnlyMode;
 	std::shared_ptr<CIntObject> curTab;

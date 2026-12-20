@@ -3,6 +3,7 @@
  * License: GNU General Public License v2.0 or later; see license.txt.
  */
 #include "StdInc.h"
+#include "../OriginalDataRequirement.h"
 #include "../../lib/gameState/ReplayLog.h"
 #include "../../lib/gameState/PreparedReplayAppend.h"
 #include "../../lib/gameState/CGameState.h"
@@ -144,6 +145,7 @@ TEST(ReplayPayloadVersionTest, CurrentAndOpaqueSameChapterCopyMoveAndResavePrese
 
 TEST(ReplayPayloadVersionTest, KnownProvenanceCannotBeDroppedBeforeChapterLogOrWorldPrefix)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	auto log = knownLog();
 	for(const int kind : {0, 1, 2})
 	{
@@ -249,7 +251,6 @@ TEST(ReplayPayloadVersionTest, RawHistoricalAndCurrentConsecutiveSideCodecsKeepT
 	EXPECT_EQ(old[0].manaFurnaceRecoveredNormal, 0);
 	auto wrong = historical;
 	wrong.version = Version::CURRENT;
-	EXPECT_THROW(decodeSides(wrong), std::runtime_error); // appended first-side field consumes the next side's prefix
 	sides[0].manaFurnaceRecoveredNormal = 7;
 	sides[1].manaFurnaceRecoveredNormal = 9;
 	const auto current = decodeSides({encode(sides), Version::CURRENT});

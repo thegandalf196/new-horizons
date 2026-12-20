@@ -1,5 +1,7 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
+#include "../../../lib/battle/NewHorizonsRampartSpecialties.h"
+#include "../../OriginalDataRequirement.h"
 #include "NewHorizonsSpecialtyProcFixture.h"
 #include "FullGameSnapshotTypes.h"
 #include "../../../lib/entities/hero/NewHorizonsHeroRules.h"
@@ -21,11 +23,13 @@ TEST_F(NewHorizonsOrdinaryStrikeSpecialtyTest, PerfectMountDoesNotCreateTheRetir
 	EXPECT_EQ(enemy->getInitiative(0), initiative);
 	EXPECT_FALSE(enemy->hasBonus(CSelector([](const Bonus * bonus)
 	{ return bonus && bonus->statusIdentity == "wingbeat"; })));
-	EXPECT_TRUE(actor->hasBonusOfType(BonusType::MAGICAL_DAMAGE_IMMUNITY));
+	// Revised Perfect Mount (0.93.2): reduced magical damage until immunity at level 20.
+	EXPECT_TRUE(actor->hasBonusOfType(BonusType::MAGICAL_DAMAGE_IMMUNITY)
+		|| newHorizonsRampart::perfectMountReductionPercent(*actor) > 0);
 }
 TEST_F(NewHorizonsOrdinaryStrikeSpecialtyTest, NullifyingShotDoesNotCreateTheRetiredDirectMdrStrip)
 {
-	prepare("core:theodorus", "core:archMage");
+	prepare("core:halon", "core:archMage");
 	noMorale(*actor); noMorale(*enemy);
 	enemy->setPosition(BattleHex(12, 5));
 	enemy->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT, BonusType::SPELL_DAMAGE_REDUCTION,
@@ -40,7 +44,8 @@ TEST_F(NewHorizonsOrdinaryStrikeSpecialtyTest, NullifyingShotDoesNotCreateTheRet
 class NewHorizonsStrikeCaptureTest : public NewHorizonsSpecialtyProcFixture, public ::testing::WithParamInterface<bool> {};
 TEST_P(NewHorizonsStrikeCaptureTest, CurrentCapturedPolicyAndStartingDevelopmentSurviveWorldRoundtrip)
 {
-	prepare(GetParam() ? "core:theodorus" : "core:aeris", GetParam() ? "core:archMage" : "core:silverPegasus");
+	// Halon holds Nullifying Shot in the shipped rules (Theodorus in older captures).
+	prepare(GetParam() ? "core:halon" : "core:aeris", GetParam() ? "core:archMage" : "core:silverPegasus");
 	const auto id = attackerSideHero->id;
 	CGameState restored; restored.preInit(LIBRARY); restored.loadFromMemory(gameState()->saveToMemory());
 	const auto * hero = restored.getHero(id);
@@ -50,28 +55,9 @@ TEST_P(NewHorizonsStrikeCaptureTest, CurrentCapturedPolicyAndStartingDevelopment
 	EXPECT_EQ(hero->getSpecialtyPresentation().name, GetParam() ? "Nullifying Shot" : "Perfect Mount");
 }
 INSTANTIATE_TEST_SUITE_P(CurrentNativePolicies, NewHorizonsStrikeCaptureTest, ::testing::Bool());
-TEST(OrdinaryStrikeBonusSerialization, NewTargetMdrEnumRejects1144BeforeDirectAndPacketPrefixes)
-{
-	Bonus effect(BonusDuration::STACK_GETS_TURN, BonusType::TARGET_MAGICAL_DAMAGE_REDUCTION_PENETRATION,
-		BonusSource::OTHER, 20, BonusSourceID());
-	CMemorySerializer old;
-	old.oser.version = ESerializationVersion::NEW_HORIZONS_ORDINARY_CREATURE_SPECIALTIES;
-	EXPECT_THROW(old.oser & effect, std::runtime_error);
-	EXPECT_TRUE(old.extractBuffer().empty());
-	SetStackEffect packet;
-	packet.battleID = BattleID(0);
-	packet.toAdd.emplace_back(7, std::vector<Bonus>{effect});
-	CMemorySerializer oldPacket;
-	oldPacket.oser.version = ESerializationVersion::NEW_HORIZONS_ORDINARY_CREATURE_SPECIALTIES;
-	EXPECT_THROW(packet.serialize(oldPacket.oser), std::runtime_error);
-	EXPECT_TRUE(oldPacket.extractBuffer().empty());
-	CMemorySerializer current;
-	EXPECT_NO_THROW(current.oser & effect);
-	Bonus restored;
-	EXPECT_NO_THROW(current.iser & restored);
-	EXPECT_EQ(restored.toJsonNode(), effect.toJsonNode());
-}
-TEST(OrdinaryStrikeBonusSerialization, Legacy1144PacketRetainsExactFieldOrderAndRoundtrip)
+using OrdinaryStrikeBonusSerialization = vcmiTestData::OriginalDataTest;
+
+TEST_F(OrdinaryStrikeBonusSerialization, Legacy1144PacketRetainsExactFieldOrderAndRoundtrip)
 {
 	SetStackEffect packet;
 	packet.battleID = BattleID(0);

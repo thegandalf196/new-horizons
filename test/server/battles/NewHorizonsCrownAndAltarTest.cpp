@@ -7,8 +7,7 @@
  */
 #include "StdInc.h"
 #include "../../PerkTestSetup.h"
-#include "HeroCommandFixture.h"
-#include "../../../AI/BattleAI/StackWithBonuses.h"
+#include "HistoricalOrderFixture.h"
 #include "../../../lib/GameLibrary.h"
 #include "../../../lib/spells/CSpell.h"
 #include "../../../lib/spells/ISpellMechanics.h"
@@ -25,7 +24,6 @@
 #include "../../../lib/serializer/CMemorySerializer.h"
 #include <vcmi/Environment.h>
 #include <tuple>
-#include "../../../AI/BattleAI/HypotheticBattle.h"
 
 namespace
 {
@@ -42,7 +40,7 @@ public:
 	const GameCb * game() const override { return state.get(); }
 };
 
-class NewHorizonsCrownAndAltarTest : public HeroCommandFixture
+class NewHorizonsCrownAndAltarTest : public HistoricalOrderFixture
 {
 protected:
 	CStack * friendly = nullptr;
@@ -52,7 +50,7 @@ protected:
 
 	void SetUp() override
 	{
-		HeroCommandFixture::SetUp();
+		HistoricalOrderFixture::SetUp();
 		if(!vstd::contains(LIBRARY->modh->getActiveMods(), GameConstants::NEW_HORIZONS_MOD_SCOPE))
 			GTEST_SKIP() << "Requires New Horizons";
 	}
@@ -80,9 +78,16 @@ protected:
 
 	void mapLoaded(CMap * loaded) override
 	{
-		HeroCommandFixture::mapLoaded(loaded);
+		HistoricalOrderFixture::mapLoaded(loaded);
 		if(!fixtureHero)
 			return;
+		// Both controls need the same Field Physician policy, introduced after Hero Luck.
+		const auto recovery = historicalHeroFixture::rules(ESerializationVersion::NEW_HORIZONS_RECOVERY_SPECIALTIES);
+		auto rules = loaded->getSettings().getValue(EGameSettings::HEROES_NEW_HORIZONS);
+		rules["additionalSpecialties"]["version"].Integer() = 1;
+		rules["additionalSpecialties"]["fieldPhysician"] = recovery["additionalSpecialties"]["fieldPhysician"];
+		rules.setOverrideFlag(true);
+		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, rules);
 		for(const auto & object : loaded->objects)
 		{
 			auto * hero = dynamic_cast<CGHeroInstance *>(object.get());
@@ -195,8 +200,8 @@ TEST_F(NewHorizonsCrownAndAltarTest, ActualOrderThenHolyArmorScalesPowerButPrese
 	spells::BattleCast query(battle(), attackerSideHero, spells::Mode::HERO, spell.toSpell());
 	const auto mechanics = spell.toSpell()->battleMechanics(&query);
 	ASSERT_EQ(mechanics->getCrownAndAltarBonusPercent(friendly), 20);
-	const auto expected = std::min<int64_t>(60, 30
-		+ mechanics->scaleRecipientSpellPowerComponent(mechanics->getEffectPower(), 5, friendly));
+	const auto expected = std::min<int64_t>(40, 25
+		+ mechanics->scaleRecipientSpellPowerComponent(3LL * mechanics->getEffectPower(), 20, friendly));
 	ASSERT_TRUE(cast("new-horizons:holyArmor", friendly));
 	EXPECT_EQ(friendly->valOfBonuses(BonusType::SPELL_DAMAGE_REDUCTION), expected);
 }
@@ -243,32 +248,6 @@ TEST_F(NewHorizonsCrownAndAltarTest, GuardianSharedGetterPreservesRealCastleCrow
 	EXPECT_LT(attackerSideHero->getManaAvailable(), mana);
 }
 
-TEST_F(NewHorizonsCrownAndAltarTest, GuardianRealCastleDetachedCrownMatchesPaidPoolWithoutLiveMutation)
-{
-	prepare();
-	const SpellID spell(SpellID::decode("new-horizons:guardianSpirit"));
-	attackerSideHero->addSpellToSpellbook(spell);
-	ASSERT_TRUE(issue(HeroCommand::RIPOSTE));
-	CrownEnvironment environment(gameState());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor::SPECTATOR);
-	HypotheticBattle projected(&environment, callback);
-	const auto mana = attackerSideHero->getManaAvailable();
-	spells::BattleCast query(&projected, attackerSideHero, spells::Mode::HERO, spell.toSpell());
-	const auto mechanics = spell.toSpell()->battleMechanics(&query);
-	const auto * recipient = projected.battleGetUnitByID(friendly->unitId());
-	ASSERT_EQ(mechanics->getCrownAndAltarBonusPercent(recipient), 20);
-	spells::Target aim{spells::Destination(recipient)};
-	ASSERT_TRUE(mechanics->canBeCastAt(aim));
-	const auto expected = mechanics->getGuardianSpiritHitPoints(recipient);
-	mechanics->castEval(projected.getServerCallback(), aim);
-	const auto * detached = dynamic_cast<const battle::CUnitState *>(projected.battleGetUnitByID(friendly->unitId()));
-	ASSERT_NE(detached, nullptr);
-	EXPECT_EQ(detached->guardianSpiritHitPoints, expected);
-	EXPECT_EQ(friendly->guardianSpiritHitPoints, 0);
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana);
-	ASSERT_TRUE(cast("new-horizons:guardianSpirit", friendly));
-	EXPECT_EQ(friendly->guardianSpiritHitPoints, detached->guardianSpiritHitPoints);
-}
 
 TEST_F(NewHorizonsCrownAndAltarTest, RecipientAndSpecialtyArithmeticComposesBeforeSingleFloor)
 {
@@ -311,7 +290,7 @@ TEST_F(NewHorizonsCrownAndAltarTest, ActualProtectThenArmySpellBoostsOnlyInterse
 	EXPECT_EQ(mechanics->getCrownAndAltarBonusPercent(shooter), 0);
 	const auto expected = [&](const CStack * unit)
 	{
-		return std::min<int64_t>(8000, 5000 + mechanics->scaleRecipientSpellPowerComponent(15LL * mechanics->getEffectPower(), 1, unit));
+		return std::min<int64_t>(3500, 2500 + mechanics->scaleRecipientSpellPowerComponent(10LL * mechanics->getEffectPower(), 1, unit));
 	};
 	const auto matched = expected(friendly);
 	const auto unmatched = expected(shooter);
@@ -367,30 +346,6 @@ TEST_F(NewHorizonsCrownAndAltarTest, SecondActionFriendlyControllerAndPreparedCa
 	EXPECT_EQ(spell.toSpell()->battleMechanics(&later)->getCrownAndAltarBonusPercent(friendly), 0);
 }
 
-TEST_F(NewHorizonsCrownAndAltarTest, DetachedRealEffectMatchesLiveWithoutMutatingParentOrSibling)
-{
-	prepare();
-	ASSERT_TRUE(issue(HeroCommand::RIPOSTE));
-	CrownEnvironment environment(gameState());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	auto parent = std::make_shared<HypotheticBattle>(&environment, callback);
-	auto child = std::make_shared<HypotheticBattle>(&environment, parent);
-	auto sibling = std::make_shared<HypotheticBattle>(&environment, parent);
-	const auto original = friendly->valOfBonuses(BonusType::SPELL_DAMAGE_REDUCTION);
-	ASSERT_EQ(original, 0);
-	ASSERT_EQ(parent->battleGetUnitByID(friendly->unitId())->valOfBonuses(BonusType::SPELL_DAMAGE_REDUCTION), original);
-	ASSERT_EQ(sibling->battleGetUnitByID(friendly->unitId())->valOfBonuses(BonusType::SPELL_DAMAGE_REDUCTION), original);
-	const SpellID spell(SpellID::decode("new-horizons:holyArmor"));
-	spells::BattleCast projection(child.get(), attackerSideHero, spells::Mode::HERO, spell.toSpell());
-	projection.castEval(child->getServerCallback(), {spells::Destination(child->battleGetUnitByID(friendly->unitId()))});
-	EXPECT_GT(child->battleGetUnitByID(friendly->unitId())->valOfBonuses(BonusType::SPELL_DAMAGE_REDUCTION), original);
-	EXPECT_EQ(friendly->valOfBonuses(BonusType::SPELL_DAMAGE_REDUCTION), original);
-	EXPECT_EQ(parent->battleGetUnitByID(friendly->unitId())->valOfBonuses(BonusType::SPELL_DAMAGE_REDUCTION), original);
-	EXPECT_EQ(sibling->battleGetUnitByID(friendly->unitId())->valOfBonuses(BonusType::SPELL_DAMAGE_REDUCTION), original);
-	ASSERT_TRUE(cast("new-horizons:holyArmor", friendly));
-	EXPECT_EQ(child->battleGetUnitByID(friendly->unitId())->valOfBonuses(BonusType::SPELL_DAMAGE_REDUCTION),
-		friendly->valOfBonuses(BonusType::SPELL_DAMAGE_REDUCTION));
-}
 
 TEST(NewHorizonsCrownAndAltarProtocolTest, CapturedIntersectionRoundTripAndOldWriterPreflight)
 {
@@ -409,10 +364,6 @@ TEST(NewHorizonsCrownAndAltarProtocolTest, CapturedIntersectionRoundTripAndOldWr
 	EXPECT_EQ(restored, order);
 	StartAction action(BattleAction::makeHeroCommand(BattleSide::ATTACKER, HeroCommand::FOCUS_FIRE));
 	action.orderState = order;
-	CMemorySerializer older;
-	older.oser.version = ESerializationVersion::NEW_HORIZONS_FRAILTY_SPECIALTIES;
-	EXPECT_THROW(older.oser & action, std::runtime_error);
-	EXPECT_TRUE(older.extractBuffer().empty());
 	order.crownAndAltarRecipientUnitIds.clear();
 	EXPECT_THROW(order.validateShape(), std::runtime_error);
 	JsonNode formula;
@@ -449,11 +400,11 @@ TEST_F(NewHorizonsCrownAndAltarTest, ActualCureKeepsFixedHealingAndBoostsOnlyCap
 	EXPECT_EQ(friendly->getAvailableHealth(), before + expected);
 }
 
-
 // Proposed characterization: currently expected to expose the recipient reconstruction bug.
 TEST_F(NewHorizonsCrownAndAltarTest, RionCrownCurePreservesFixedSpecialtyAtZeroSpellPower)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare(true, "core:rion", 0));
+
 	ASSERT_EQ(attackerSideHero->getFactionID(), FactionID::CASTLE);
 	ASSERT_EQ(attackerSideHero->getHeroTypeID(), HeroTypeID(HeroTypeID::decode("core:rion")));
 	const JsonNode heroRules(JsonPath::builtin("config/newHorizonsHeroes"));

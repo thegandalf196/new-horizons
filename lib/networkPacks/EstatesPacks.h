@@ -17,8 +17,6 @@ struct DLL_LINKAGE EstatesKingdomChanged : CPackForClient
 
 	template<typename Handler> void serialize(Handler & h)
 	{
-		if(!h.hasFeature(Handler::Version::NEW_HORIZONS_ESTATES))
-			throw std::runtime_error("Estates kingdom update requires revised Estates format");
 		h & owner;
 		h & before;
 		h & after;
@@ -34,8 +32,6 @@ struct DLL_LINKAGE AssignTownSteward : CPackForServer
 
 	template<typename Handler> void serialize(Handler & h)
 	{
-		if(!h.hasFeature(Handler::Version::NEW_HORIZONS_ESTATES))
-			throw std::runtime_error("Steward appointment requires revised Estates format");
 		h & static_cast<CPackForServer &>(*this);
 		h & town;
 		h & hero;

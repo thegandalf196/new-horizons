@@ -19,6 +19,7 @@
 #include "../../lib/mapObjects/TownBuildingInstance.h"
 #include "../CGameHandler.h"
 #include "QueriesProcessor.h"
+#include "../processors/PatronessVisit.h"
 
 VisitQuery::VisitQuery(CGameHandler * owner, const CGObjectInstance * Obj, const CGHeroInstance * Hero, QueryType type)
 	: CQuery(owner, type)
@@ -48,8 +49,17 @@ void MapObjectVisitQuery::onExposure(QueryPtr topQuery)
 
 	if(auto battleQuery = std::dynamic_pointer_cast<CBattleQuery>(topQuery))
 	{
-		auto levelUps = battleQuery->takeDeferredLevelUps();
-		deferredBattleLevelUps.insert(deferredBattleLevelUps.end(), levelUps.begin(), levelUps.end());
+		// `object` and `hero` may be dangling now: battleFinished can remove either.
+		if(!processingDeferredBattleLevelUps)
+			newHorizonsPatroness::collectAfterBattle(*gh, visitedObject, visitingHero);
+		// A battle between two players applies its results only after its query has
+		// left both stacks. While another participant still holds it, the level-ups
+		// stay with the battle query, which offers them after BattleResultsApplied.
+		if(owner->countQuery(topQuery) == 0)
+		{
+			auto levelUps = battleQuery->takeDeferredLevelUps();
+			deferredBattleLevelUps.insert(deferredBattleLevelUps.end(), levelUps.begin(), levelUps.end());
+		}
 	}
 
 	if(owner->topQuery(players.front()).get() == this)

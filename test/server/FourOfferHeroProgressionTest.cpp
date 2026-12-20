@@ -53,8 +53,17 @@ protected:
 	void mapLoaded(CMap * loaded) override
 	{
 		TinyMapGameTest::mapLoaded(loaded);
-		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS,
-			JsonNode(JsonPath::builtin("config/newHorizonsHeroes")));
+		// Four-offer progression used skills-only starts, before Cuthbert's third Skill.
+		auto development = JsonNode(JsonPath::builtin("config/newHorizonsHeroes"));
+		auto & starts = development["startingSkills"];
+		starts["startingPerksPolicyVersion"].Integer() = 3;
+		starts.Struct().erase("startingPerkProfiles");
+		auto & cuthbert = starts["startingDevelopmentProfiles"]["core:cuthbert"]["skills"].Vector();
+		ASSERT_EQ(cuthbert.size(), 3u);
+		cuthbert.pop_back();
+		cuthbert.back()["skill"].String() = "new-horizons:spellcraft";
+		development.setOverrideFlag(true);
+		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, development);
 		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_CAPABILITIES,
 			JsonNode(JsonPath::builtin("config/newHorizonsCapabilities")));
 		auto perks = JsonNode(JsonPath::builtin("config/newHorizonsPerks"));

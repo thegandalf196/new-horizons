@@ -65,15 +65,8 @@ struct DLL_LINKAGE SpellResponseState
 	{
 		if(h.saving)
 			validate();
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_SPELL_RESPONSE))
-		{
-			h & armedInRound;
-			if(!h.saving)
-				validate();
-		}
-		else if(h.saving && hasState())
-			throw std::runtime_error("Cannot discard New Horizons Spell Response state in an older format");
-		else if(!h.saving)
-			armedInRound = -1;
+		h & armedInRound;
+		if(!h.saving)
+			validate();
 	}
 };

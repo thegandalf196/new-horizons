@@ -2,6 +2,7 @@ set(vcmiclientcommon_SRCS
 	CPlayerInterfaceProgressionDialogs.cpp
 	HeroProgressionNetPacks.cpp
 	widgets/CommandArmySlotPresentation.cpp
+	widgets/HardLeadershipPresentation.cpp
 	widgets/LeadershipEfficiencyPresentation.cpp
 	battle/BattleLeadershipPresentation.cpp
 	windows/CommandPresentation.cpp
@@ -10,30 +11,45 @@ set(vcmiclientcommon_SRCS
 
 	adventureMap/AdventureMapInterface.cpp
 	adventureMap/AdventureMapShortcuts.cpp
+	adventureMap/StewardReminder.cpp
 	adventureMap/AdventureMapWidget.cpp
 	adventureMap/AdventureMapButtons.cpp
 	adventureMap/AdventureOptions.cpp
 	adventureMap/CInGameConsole.cpp
 	adventureMap/CInfoBar.cpp
 	adventureMap/CList.cpp
+	adventureMap/TownList.cpp
 	adventureMap/CMinimap.cpp
 	adventureMap/CResDataBar.cpp
 	adventureMap/MapAudioPlayer.cpp
 	adventureMap/TurnTimerWidget.cpp
 
+	battle/BattleSoulChainTargeting.cpp
+	battle/BattleStackAttacks.cpp
+	battle/BattleStackProjectiles.cpp
 	battle/BattleActionsController.cpp
 	battle/BattleActionCursor.cpp
 	battle/BattlePointBlankPresentation.cpp
 	battle/BattleDemonicGateUI.cpp
 	battle/BattleMagicArrowUI.cpp
+	battle/BattleTentTargeting.cpp
+	battle/TentRiderPresentation.cpp
+	battle/LifeDrainPresentation.cpp
 	battle/BattleSpellManaPreview.cpp
 	battle/BattleMovementPreview.cpp
+	battle/BattleSpellHitPreview.cpp
+	battle/BattleChainLightningPreview.cpp
+	battle/BattleForecastBadgesView.cpp
+	battle/BattleForecastCache.cpp
 	battle/BattleAnimationClasses.cpp
 	battle/BattleConsole.cpp
 	battle/BattleEffectsController.cpp
 	battle/ForceLancePresentation.cpp
 	battle/ForceLancePresentation.h
+	battle/BattleCartEffectsPresentation.cpp
+	battle/BattleCartEffectsPresentation.h
 	battle/BattleFieldController.cpp
+	battle/BattleFieldAttackSources.cpp
 	battle/BattleHero.cpp
 	battle/BattleHeroActionWindow.cpp
 	battle/BattleHeroStatus.cpp
@@ -42,10 +58,16 @@ set(vcmiclientcommon_SRCS
 	battle/LivingArmorSpawnPresentation.cpp
 	battle/BattleFocusMagicProjectile.cpp
 	battle/BattleRangedAnimation.cpp
+	battle/BattleRangedChainPresentation.cpp
 	battle/ThunarRangedPresentation.cpp
+	battle/StormHeraldRangedPresentation.cpp
 	battle/BattleHeroActionAvailability.cpp
 	battle/MagicArrowOverchargeWindow.cpp
 	battle/PurifyWindow.cpp
+	battle/ConsecratedArmsPrayerFlow.cpp
+	battle/ConsecratedArmsPrayerTargeting.cpp
+	battle/BattleHeroOrderTargeting.cpp
+	battle/DoubleCastCue.cpp
 	battle/ShadowGiftWindow.cpp
 	battle/SelectiveDispelWindow.cpp
 	battle/TemporalFieldWindow.cpp
@@ -53,20 +75,24 @@ set(vcmiclientcommon_SRCS
 	battle/BattleOrderPresentation.cpp
 	battle/BattleOrderHelp.cpp
 	battle/BattleInterface.cpp
+	battle/BattleActivationPresentation.cpp
 	battle/CreatureContinuationUI.cpp
-	battle/BattleCureAfflictionUI.cpp
 	battle/BattleObstacleController.cpp
 	battle/BattleOverlayLogVisualizer.cpp
 	battle/BattleProjectileController.cpp
+	battle/BattleProjectileResources.cpp
 	battle/BattleRenderer.cpp
 	battle/BattleResultWindow.cpp
 	battle/BattleSiegeController.cpp
 	battle/AerialSupremacyPresentation.cpp
 	battle/BattleStacksController.cpp
+	battle/SupportMachineArt.cpp
+	battle/CreatureAnimationRegistration.cpp
 	battle/BattleStackAmountPresentation.cpp
 	battle/StackInfoVitalStatus.cpp
 	battle/BattleTargetSelectionPanel.cpp
 	battle/BattleWindow.cpp
+	battle/SylvanAmbushWaitButton.cpp
 	battle/PassiveFactionSkillPresentation.cpp
 	battle/CreatureAnimation.cpp
 	battle/HeroInfoWindow.cpp
@@ -77,6 +103,8 @@ set(vcmiclientcommon_SRCS
 	battle/StackInfoActionStatus.cpp
 	battle/StackSpellStatusPresentation.cpp
 	battle/StackQueue.cpp
+	battle/BattleTideOrb.cpp
+	battle/ElementalTidePresentation.cpp
 	battle/UnitActionPanel.cpp
 
 	gui/CIntObject.cpp
@@ -98,6 +126,9 @@ set(vcmiclientcommon_SRCS
 	lobby/CSelectionBase.cpp
 	lobby/TurnOptionsTab.cpp
 	lobby/ExtraOptionsTab.cpp
+	lobby/NewHorizonsLobbyDefaults.cpp
+	lobby/NewHorizonsOptionsRows.cpp
+	lobby/NewHorizonsOptionsTab.cpp
 	lobby/OptionsTab.cpp
 	lobby/OptionsTabTooltip.cpp
 	lobby/OptionsTabBase.cpp
@@ -149,7 +180,13 @@ set(vcmiclientcommon_SRCS
 	replay/ReplaySelectionWindow.cpp
 
 	render/AssetGenerator.cpp
+	render/AssetGeneratorAdventureMap.cpp
 	render/AssetGeneratorCreaturePanel.cpp
+	render/AssetGeneratorSupportTents.cpp
+	render/SupportTentArt.cpp
+	render/SupportTentFrameLayers.cpp
+	render/AssetGeneratorSupportTentIcons.cpp
+	render/SupportTentIconArt.cpp
 	render/PointBlankCursor.cpp
 	render/ReachCursorBody.cpp
 	render/ReachCursorCache.cpp
@@ -197,6 +234,7 @@ set(vcmiclientcommon_SRCS
 	widgets/Scrollable.cpp
 	widgets/Slider.cpp
 	widgets/CArtifactsOfHeroBase.cpp
+	widgets/SupportEquipmentPresentation.cpp
 	widgets/CArtifactsOfHeroMain.cpp
 	widgets/CArtifactsOfHeroKingdom.cpp
 	widgets/CArtifactsOfHeroAltar.cpp
@@ -218,7 +256,9 @@ set(vcmiclientcommon_SRCS
 	windows/FortRecruitArea.cpp
 	windows/FortRecruitmentPresentation.cpp
 	windows/TownGrowthPresentation.cpp
+	windows/TownStructureStateFrames.cpp
 	windows/CCreatureWindow.cpp
+	windows/CreatureWindowLifecycle.cpp
 	windows/StackAbilityCards.cpp
 	windows/CreatureUpgradeConfirmation.cpp
 	windows/CStackExperienceDetailsWindow.cpp
@@ -227,8 +267,12 @@ set(vcmiclientcommon_SRCS
 	windows/HeroStartingPreview.cpp
 	windows/CHeroWindow.cpp
 	windows/CHeroWindowLayout.cpp
+	windows/HeroCapabilityText.cpp
+	windows/HeroClassLeanIndicator.cpp
 	windows/HeroExperienceBar.cpp
 	windows/HeroWindowCommandReadout.cpp
+	windows/HeroWindowStatRow.cpp
+	windows/SpellSchoolBadge.cpp
 	windows/CHeroDemonicReserve.cpp
 	windows/HeroGrowthWindow.cpp
 	windows/HeroSkillOddsWindow.cpp
@@ -236,6 +280,7 @@ set(vcmiclientcommon_SRCS
 	windows/NewHorizonsPerkBrowser.cpp
 	windows/HeroMasteryWindow.cpp
 	windows/CKingdomInterface.cpp
+	windows/KingdomHeroInfo.cpp
 	windows/CMapOverview.cpp
 	windows/CMarketWindow.cpp
 	windows/CMessage.cpp
@@ -272,8 +317,10 @@ set(vcmiclientcommon_SRCS
 	windows/CreaturePurchaseCard.cpp
 	windows/NewHorizonsCreatureAbilityHelp.cpp
 	windows/CreatureBonusStatusPresentation.cpp
+	windows/TentStatusPresentation.cpp
 	windows/CreatureOrderStatusPresentation.cpp
 	windows/GUIClasses.cpp
+	windows/CTavernWindow.cpp
 	windows/CRecruitmentWindow.cpp
 	windows/CLevelWindow.cpp
 	windows/CFourOfferLevelWindow.cpp
@@ -282,6 +329,7 @@ set(vcmiclientcommon_SRCS
 	windows/CLevelWindowChoices.cpp
 	windows/LevelUpChoiceCards.cpp
 	windows/CreatureLeadershipPresentation.cpp
+	windows/CreatureElementalResistancePanel.cpp
 	windows/CreatureStatPresentation.cpp
 	windows/CreatureActiveEffectsSection.cpp
 	windows/CreatureSupplementalStats.cpp
@@ -290,6 +338,10 @@ set(vcmiclientcommon_SRCS
 	windows/InfoWindows.cpp
 	windows/InfoWindowDetails.cpp
 	windows/KingdomHeroHelp.cpp
+	windows/CaravanTownButton.cpp
+	windows/TownSpecialBuildingsUI.cpp
+	windows/CaravanWindow.cpp
+	windows/CaravanWindowPages.cpp
 	windows/QuickRecruitmentWindow.cpp
 	windows/QuickRecruitmentPricing.cpp
 	windows/CHeroBackpackWindow.cpp
@@ -308,6 +360,8 @@ set(vcmiclientcommon_SRCS
 	GameInstance.cpp
 	Translator.cpp
 	CPlayerInterface.cpp
+	CPlayerInterfaceBattleActivation.cpp
+	CPlayerInterfaceObjectRemoval.cpp
 	CPlayerInterfaceAutofight.cpp
 	ClientInitialAutofight.cpp
 	ClientRequestSubmission.cpp
@@ -316,10 +370,46 @@ set(vcmiclientcommon_SRCS
 	CPlayerInterfaceLevelUp.cpp
 	EstatesNetPacks.cpp
 	widgets/GarrisonBulkTransfer.cpp
+	widgets/MarchLeftIndicator.cpp
+	widgets/MarchLeftWarning.cpp
 	windows/CBlacksmithDialog.cpp
+	windows/TownConstructionUI.cpp
+	windows/TownSpecializationUI.cpp
+	windows/ElementalNexusWindow.cpp
+	windows/TownDevelopmentUI.cpp
+	windows/TownDevelopmentUI.h
 	windows/TownEstateUI.cpp
 	windows/TownEstateUI.h
+	windows/GovernorResearchUI.cpp
+	windows/GovernorResearchUI.h
+	windows/GovernorProjectUI.cpp
+	windows/GovernorProjectPanels.cpp
+	windows/GovernorProjectPanels.h
+	windows/GovernorProjectCommissions.cpp
+	windows/GovernorProjectPicker.cpp
+	windows/GovernorProjectPicker.h
+	windows/GovernorProjectWidgets.cpp
+	windows/GovernorProjectWidgets.h
+	windows/GovernorProjectCatalog.cpp
+	windows/GovernorProjectEffects.cpp
+	windows/GovernorProjectEffects.h
+	windows/GovernorExpansionEffects.cpp
+	windows/GovernorExpansionEffects.h
+	windows/OssuaryRitesPreview.cpp
+	windows/OssuaryRitesPreview.h
+	windows/GovernorProjectFocusUI.cpp
+	windows/TownBuildingPresentation.cpp
+	windows/TownBuildingPresentation.h
+	windows/GovernorDwellingRecruitmentUI.cpp
+	windows/GovernorMineGuardsUI.cpp
+	windows/GovernorProjectUI.h
+	windows/MageGuildHotspots.cpp
+	windows/MageGuildHotspots.h
+	mapView/GovernorBorderOverlay.cpp
+	mapView/GovernorBorderOverlay.h
+	mapView/MapRendererOverlay.cpp
 	CPlayerInterfaceFourOfferLevel.cpp
+	CPlayerInterfaceDialogGate.cpp
 	CPlayerInterfaceLevelDialogs.cpp
 	PlayerLocalState.cpp
 	CServerHandler.cpp
@@ -336,19 +426,22 @@ set(vcmiclientcommon_SRCS
 	GameChatHandler.cpp
 	HeroMovementController.cpp
 	NetPacksClient.cpp
+	ClientGarrisonPackets.cpp
 	NetPacksLobbyClient.cpp
 	ServerRunner.cpp
 	UIHelper.cpp
 	NewHorizonsNecromancyText.cpp
-	Discord.cpp
+	battle/BattleActionDispatch.cpp
 )
 
 set(vcmiclientcommon_HEADERS
 	StdInc.h
+	BattleActivationInputDispatch.h
 	BattleEndDispatch.h
 
 	adventureMap/AdventureMapInterface.h
 	adventureMap/AdventureMapShortcuts.h
+	adventureMap/StewardReminder.h
 	adventureMap/AdventureMapWidget.h
 	adventureMap/AdventureState.h
 	adventureMap/AdventureOptions.h
@@ -360,9 +453,17 @@ set(vcmiclientcommon_HEADERS
 	adventureMap/MapAudioPlayer.h
 	adventureMap/TurnTimerWidget.h
 
+	battle/BattleTentTargeting.h
+	battle/TentRiderPresentation.h
+	battle/LifeDrainPresentation.h
 	battle/BattleActionsController.h
+	battle/BattleActionPreviews.h
 	battle/BattlePointBlankPresentation.h
 	battle/BattleMovementPreview.h
+	battle/BattleSpellHitPreview.h
+	battle/BattleForecastBadges.h
+	battle/BattleForecastBadgesView.h
+	battle/BattleForecastCache.h
 	battle/BattleAnimationClasses.h
 	battle/BattleConsole.h
 	battle/BattleEffectsController.h
@@ -372,10 +473,16 @@ set(vcmiclientcommon_HEADERS
 	battle/HeroPositiveProcPresentation.h
 	battle/BattleHeroActionWindow.h
 	battle/ElementalAttunementPresentation.h
+	battle/ElementalTidePresentation.h
 	battle/PoisonPresentation.h
 	battle/ThunarRangedPresentation.h
+	battle/StormHeraldRangedPresentation.h
 	battle/MagicArrowOverchargeWindow.h
 	battle/PurifyWindow.h
+	battle/ConsecratedArmsPrayerChoice.h
+	battle/ConsecratedArmsPrayerFlow.h
+	battle/ConsecratedArmsPrayerTargeting.h
+	battle/DoubleCastCue.h
 	battle/SelectiveDispelWindow.h
 	battle/TemporalFieldWindow.h
 	battle/FocusFireTargetWindow.h
@@ -392,8 +499,6 @@ set(vcmiclientcommon_HEADERS
 	battle/StackInfoStatusPresentation.h
 	battle/BattleInterface.h
 	battle/CreatureContinuationUI.h
-	battle/CureAfflictionSession.h
-	battle/CureAfflictionPresenter.h
 	battle/BattleObstacleController.h
 	battle/BattleOverlayLogVisualizer.h
 	battle/BattleProjectileController.h
@@ -406,22 +511,29 @@ set(vcmiclientcommon_HEADERS
 	battle/BattleSidePanel.h
 	battle/BattleSiegeController.h
 	battle/BattleStacksController.h
+	battle/SupportMachineArt.h
 	battle/ShieldPresentation.h
 	battle/AerialSupremacyReturnPresentation.h
 	battle/BattleStackColorPresentation.h
+	battle/BattleTacticalIndicators.h
 	battle/SummonLifetimePresentation.h
 	battle/BattleTargetSelectionPanel.h
 	battle/BattleWindow.h
+	battle/SylvanAmbushWaitButton.h
+	battle/SylvanAmbushPresentation.h
 	battle/PassiveFactionSkillPresentation.h
 	battle/CurrentFactionSkillPresentation.h
 	battle/NewHorizonsRealityWarpPreview.h
 	battle/CreatureAnimation.h
+	battle/CreatureAnimationGroups.h
 	battle/HeroInfoWindow.h
 	battle/QuickSpellPanel.h
 	battle/StackInfoBasicPanel.h
 	battle/StackTemporaryStatusPresenter.h
 	battle/ArcaneInspirationPresentation.h
 	battle/StackQueue.h
+	battle/BattleTideOrb.h
+	battle/TideOrbTimeline.h
 	battle/UnitActionPanel.h
 
 	gui/CIntObject.h
@@ -446,6 +558,9 @@ set(vcmiclientcommon_HEADERS
 	lobby/CSelectionBase.h
 	lobby/TurnOptionsTab.h
 	lobby/ExtraOptionsTab.h
+	lobby/NewHorizonsLobbyDefaults.h
+	lobby/NewHorizonsOptionsRows.h
+	lobby/NewHorizonsOptionsTab.h
 	lobby/OptionsTab.h
 	lobby/OptionsTabBase.h
 	lobby/RandomMapTab.h
@@ -497,6 +612,9 @@ set(vcmiclientcommon_HEADERS
 	replay/ReplaySelectionWindow.h
 
 	render/AssetGenerator.h
+	render/SupportTentArt.h
+	render/SupportTentFrameLayers.h
+	render/SupportTentIconArt.h
 	render/CAnimation.h
 	render/CBitmapHandler.h
 	render/CDefFile.h
@@ -532,8 +650,11 @@ set(vcmiclientcommon_HEADERS
 	widgets/CComponentHolder.h
 	widgets/CExchangeController.h
 	widgets/CGarrisonInt.h
+	widgets/MarchLeftIndicator.h
+	widgets/MarchLeftWarning.h
 	widgets/NewHorizonsLeadershipReadback.h
 	widgets/LeadershipEfficiencyBadge.h
+	widgets/HardLeadershipPresentation.h
 	widgets/LeadershipEfficiencyPresentation.h
 	widgets/CreatureCostBox.h
 	widgets/ComboBox.h
@@ -550,6 +671,7 @@ set(vcmiclientcommon_HEADERS
 	widgets/Scrollable.h
 	widgets/Slider.h
 	widgets/CArtifactsOfHeroBase.h
+	widgets/SupportEquipmentPresentation.h
 	widgets/CArtifactsOfHeroMain.h
 	widgets/CArtifactsOfHeroKingdom.h
 	widgets/CArtifactsOfHeroAltar.h
@@ -572,6 +694,8 @@ set(vcmiclientcommon_HEADERS
 	windows/FortRecruitmentPresentation.h
 	windows/FortCompactCreatureLayout.h
 	windows/TownGrowthPresentation.h
+	windows/TownStructureStateFrames.h
+	windows/ElementalNexusWindow.h
 	windows/CCreatureWindow.h
 	windows/CreatureUpgradeConfirmation.h
 	windows/CStackExperienceDetailsWindow.h
@@ -581,6 +705,11 @@ set(vcmiclientcommon_HEADERS
 	windows/HeroStartingPreview.h
 	windows/HeroSpecialtyPresentation.h
 	windows/HeroWindowLabelText.h
+	windows/HeroClassLean.h
+	windows/HeroStatRowLayout.h
+	windows/HeroCapabilityText.h
+	windows/SpellSchoolBadge.h
+	windows/HeroClassLeanIndicator.h
 	windows/HeroExperienceBar.h
 	windows/CHeroWindow.h
 	windows/HeroGrowthWindow.h
@@ -598,8 +727,10 @@ set(vcmiclientcommon_HEADERS
 	windows/NewHorizonsCurrentSkillPresentation.h
 	windows/SylvanFactionStatusPresentation.h
 	windows/CreatureBonusStatusPresentation.h
+	windows/TentStatusPresentation.h
 	windows/CreatureDefensePresentation.h
 	windows/CreatureStatLayout.h
+	windows/CreatureElementalResistancePanel.h
 	windows/CreatureSupplementalStats.h
 	windows/NewHorizonsPerkAvailability.h
 	windows/NewHorizonsBuildingVisitHelp.h
@@ -646,6 +777,9 @@ set(vcmiclientcommon_HEADERS
 	windows/LevelUpChoiceCards.h
 	windows/NewHorizonsMusterUI.h
 	windows/InfoWindows.h
+	windows/CaravanTownButton.h
+	windows/TownSpecialBuildingsUI.h
+	windows/CaravanWindow.h
 	windows/QuickRecruitmentWindow.h
 	windows/CHeroBackpackWindow.h
 	windows/CWindowWithArtifacts.h
@@ -662,6 +796,7 @@ set(vcmiclientcommon_HEADERS
 	ArtifactsUIController.h
 	CMT.h
 	CPlayerInterface.h
+	DialogGateWait.h
 	GameEngine.h
 	GameEngineUser.h
 	GameInstance.h
@@ -674,6 +809,7 @@ set(vcmiclientcommon_HEADERS
 	PerfTrace.h
 	ClientCommandManager.h
 	ClientNetPackVisitors.h
+	ClientInterfaceEvents.h
 	HeroMovementController.h
 	GameChatHandler.h
 	LobbyClientNetPackVisitors.h
@@ -681,7 +817,6 @@ set(vcmiclientcommon_HEADERS
 	resource.h
 	UIHelper.h
 	NewHorizonsNecromancyText.h
-	Discord.h
 )
 
 if(IOS)
@@ -740,19 +875,6 @@ target_include_directories(vcmiclientcommon PUBLIC
 
 if(VCMI_PORTMASTER)
 	target_compile_definitions(vcmiclientcommon PRIVATE VCMI_PORTMASTER)
-endif()
-
-if (ENABLE_DISCORD)
-	if(USING_CONAN)
-		# don't search for libs in system locations
-		set(findOptions NO_CMAKE_SYSTEM_PATH NO_SYSTEM_ENVIRONMENT_PATH)
-	endif()
-	find_package(fmt ${findOptions})
-	find_package(glaze ${findOptions})
-
-	add_subdirectory(lib/discord-presence)
-	target_link_libraries(vcmiclientcommon PRIVATE discord-rpc)
-	target_compile_definitions(vcmiclientcommon PRIVATE ENABLE_DISCORD)
 endif()
 
 vcmi_set_output_dir(vcmiclientcommon "")

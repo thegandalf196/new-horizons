@@ -11,14 +11,22 @@
 
 #include "CPlayerState.h"
 #include "mapObjects/NewHorizonsEstatesPolicy.h"
+#include "mapObjects/EstatesStewardship.h"
+#include "mapObjects/GovernorAppointments.h"
 #include "GameLibrary.h"
+#include "IGameSettings.h"
+#include "StartInfo.h"
+#include "entities/ResourceTypeHandler.h"
 #include "callback/IGameInfoCallback.h"
 #include "mapObjects/CGHeroInstance.h"
 #include "mapObjects/CGTownInstance.h"
+#include "mapObjects/TownSpecialization.h"
 #include "gameState/CGameState.h"
 #include "gameState/QuestInfo.h"
 #include "texts/CGeneralTextHandler.h"
 #include "json/JsonNode.h"
+
+#include <stdexcept>
 
 PlayerState::PlayerState(IGameInfoCallback *cb)
 	: CBonusSystemNode(BonusNodeType::PLAYER)
@@ -34,6 +42,38 @@ PlayerState::PlayerState(IGameInfoCallback *cb)
 }
 
 PlayerState::~PlayerState() = default;
+
+int IGameInfoCallback::getHeroRecruitmentGoldCost(PlayerColor player) const
+{
+	return getHeroRecruitmentGoldCost(player, nullptr);
+}
+
+int IGameInfoCallback::getHeroRecruitmentGoldCost(PlayerColor player, const CGTownInstance * town) const
+{
+	const auto * state = getPlayerState(player, false);
+	int cost = state && state->firstTavernHireAvailable
+		? GameConstants::FIRST_HERO_GOLD_COST : GameConstants::HERO_GOLD_COST;
+	if(town)
+		if(const auto specialty = newHorizonsTowns::specialization(*town);
+			specialty && specialty->heroHireDiscountPercent > 0)
+		{
+			const int remaining = std::max(0, 100 - specialty->heroHireDiscountPercent);
+			cost = (cost / 100) * remaining + ((cost % 100) * remaining + 99) / 100;
+		}
+	return cost;
+}
+
+void PlayerState::validateFirstTavernHireSerialization(bool supported) const
+{
+	if(!supported && firstTavernHireAvailable)
+		throw std::runtime_error("First Tavern hire availability requires save format 1185");
+}
+
+void CGameState::validateFirstTavernHireSerialization(bool supported) const
+{
+	for(const auto & [color, player] : players)
+		player.validateFirstTavernHireSerialization(supported);
+}
 
 std::string PlayerState::nodeName() const
 {
@@ -152,6 +192,49 @@ std::vector<const CGObjectInstance *> PlayerState::getOwnedObjects() const
 	return getObjectsOfType<const CGObjectInstance *>();
 }
 
+ResourceSet PlayerState::dailyResourceIncome(const ResourceSet & extraIncome) const
+{
+	ResourceSet income = extraIncome;
+	const auto townCount = getTowns().size();
+	for(auto & k : LIBRARY->resourceTypeHandler->getAllObjects())
+	{
+		income += valOfBonuses(BonusType::RESOURCES_CONSTANT_BOOST, BonusSubtypeID(k));
+		income += valOfBonuses(BonusType::RESOURCES_TOWN_MULTIPLYING_BOOST, BonusSubtypeID(k)) * townCount;
+	}
+
+	ResourceSet incomeHandicapped = income;
+	incomeHandicapped.applyHandicap(cb->getPlayerSettings(color)->handicap.percentIncome);
+
+	for(const auto * object : getOwnedObjects())
+		incomeHandicapped += object->asOwnable()->dailyIncome();
+
+	if (!isHuman())
+	{
+		// Initialize bonuses for different resources
+		int difficultyIndex = cb->getStartInfo()->difficulty;
+		const std::string & difficultyName = GameConstants::DIFFICULTY_NAMES[difficultyIndex];
+		const JsonNode & weeklyBonusesConfig = cb->getSettings().getValue(EGameSettings::RESOURCES_WEEKLY_BONUSES_AI);
+		const JsonNode & difficultyConfig = weeklyBonusesConfig[difficultyName];
+
+		// Distribute weekly bonuses over 7 days, depending on the current day of the week
+		auto calendar = cb->getCalendar();
+		for (GameResID i : LIBRARY->resourceTypeHandler->getAllObjects())
+		{
+			const std::string & name = i.toResource()->getJsonKey();
+			int64_t weeklyBonus = difficultyConfig[name].Integer();
+			int64_t dayOfWeek = calendar.getDayOfWeek();
+			int64_t dailyIncome = incomeHandicapped[i];
+			int64_t amountTillToday = dailyIncome * weeklyBonus * (dayOfWeek-1) / calendar.getDaysInWeek() / 100;
+			int64_t amountAfterToday = dailyIncome * weeklyBonus * dayOfWeek / calendar.getDaysInWeek() / 100;
+			int64_t dailyBonusToday = amountAfterToday - amountTillToday;
+			int64_t totalIncomeToday = std::min(GameConstants::PLAYER_RESOURCES_CAP, incomeHandicapped[i] + dailyBonusToday);
+			incomeHandicapped[i] = totalIncomeToday;
+		}
+	}
+
+	return incomeHandicapped;
+}
+
 void PlayerState::addOwnedObject(CGObjectInstance * object)
 {
 	assert(object->asOwnable() != nullptr);
@@ -161,6 +244,7 @@ void PlayerState::addOwnedObject(CGObjectInstance * object)
 
 void PlayerState::removeOwnedObject(CGObjectInstance * object)
 {
+	newHorizonsGovernors::recordRemovedGovernorObject(*this, *object);
 	vstd::erase(ownedObjects, object->id);
 	// Ownership/removal packets apply this on both replicas. An old appointment
 	// cannot reactivate if its former steward or town is acquired again later.
@@ -179,7 +263,7 @@ bool PlayerState::validStewardAssignments(const newHorizonsEstates::KingdomState
 		const auto town = std::find_if(towns.begin(), towns.end(), [townID](const auto * value) { return value->id == townID; });
 		const auto hero = std::find_if(heroes.begin(), heroes.end(), [heroID](const auto * value) { return value->id == heroID; });
 		if(town == towns.end() || hero == heroes.end() || (*town)->getOwner() != color || (*hero)->getOwner() != color
-			|| !newHorizonsEstates::hasRevisedPerk(*hero, "new-horizons:estates.stewardship"))
+			|| !newHorizonsEstates::eligibleSteward(*hero))
 			return false;
 	}
 	return true;
@@ -191,7 +275,10 @@ void PlayerState::clearInvalidStewards()
 	{
 		newHorizonsEstates::KingdomState single;
 		single.stewards.insert(entry);
-		return !validStewardAssignments(single);
+		const bool invalid = !validStewardAssignments(single);
+		if(invalid)
+			newHorizonsGovernors::recordEndedAppointment(cb->gameState(), entry.first, entry.second);
+		return invalid;
 	});
 }
 

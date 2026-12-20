@@ -26,6 +26,16 @@
 #include "NewHorizonsRetainedSpecialtyArtwork.h"
 #include "HeroStartingProjection.h"
 #include "NewHorizonsChosenSpecialties.h"
+#include "NewHorizonsRevisedSpecialties.h"
+#include "NewHorizonsCastleSpecialties.h"
+#include "NewHorizonsRampartSpecialties.h"
+#include "NewHorizonsAcademySpecialties.h"
+#include "NewHorizonsInfernoSpecialtyPresentation.h"
+#include "NewHorizonsNecropolisSpecialtyPresentation.h"
+#include "NewHorizonsDungeonSpecialtyPresentation.h"
+#include "NewHorizonsStrongholdExtendedPresentation.h"
+#include "NewHorizonsFortressSpecialtyPresentation.h"
+#include "NewHorizonsConfluxSpecialtyPresentation.h"
 #include "CHero.h"
 #include "../../mapObjects/CGHeroInstance.h"
 #include "../../CSkillHandler.h"
@@ -100,7 +110,7 @@ bool resolveDruidPresentation(const CHero & hero, const JsonNode & development, 
 		{
 			result.name = "Restorative Sorceress";
 			result.summary = "Strengthen Cure's Spell Power healing and First Aid Tent creature healing as the hero gains levels.";
-			result.artwork = "newHorizons/heroSpecialties/GemRestorativeSorceress";
+			result.artwork = detail::identitySpecialtyArtwork(identity, "restorativeSorceress");
 			result.spell = SpellID::CURE;
 			scaling = &druids->restorativeSorceress;
 			description.appendRawString("The Spell Power healing component of Cure and creature healing by the First Aid Tent increase by ");
@@ -139,10 +149,13 @@ bool resolveManaLeechesPresentation(const CHero & hero, const JsonNode & develop
 		if(const auto amount = manaLeechesAmount(development))
 		{
 			result.name = "Mana Leeches";
+			result.artwork = detail::identitySpecialtyArtwork(hero.getJsonKey(), "manaLeeches");
 			result.summary = "Imps and Familiars steal enemy hero Mana with damaging melee attacks and retaliations; Familiars also restore the stolen Mana to their hero.";
 			result.creature = CreatureID(CreatureID::IMP);
 			result.description = "Imp and Familiar damaging primary melee attack sequences steal up to "
 				+ std::to_string(*amount) + " enemy hero Mana, including retaliation. Familiars also restore the actual stolen amount to their hero's Normal Mana, up to capacity. Familiar spell channeling is unchanged.";
+			if(specialtyLevelScaling(development))
+				result.description += " Each hit steals 1 more Mana for every 10 hero levels.";
 			return true;
 		}
 	return false;
@@ -152,7 +165,12 @@ bool resolveIndividualPresentation(const CHero & hero,
 	const JsonNode & development, const JsonNode & magic, const CGHeroInstance * capturedHero,
 	SpecialtyPresentation & result)
 {
-	if(resolveParalyzingGazePresentation(hero, development, result))
+	if(resolveInfernoSpecialtyPresentation(hero, development, capturedHero, result)
+		|| resolveNecropolisSpecialtyPresentation(hero, development, capturedHero, result)
+		|| resolveDungeonSpecialtyPresentation(hero, development, capturedHero, result)
+		|| resolveFortressSpecialtyPresentation(hero, development, capturedHero, result)
+		|| resolveRevisedSpecialtyPresentation(hero, development, capturedHero, result)
+		|| resolveParalyzingGazePresentation(hero, development, result))
 		return true;
 	if(hero.getJsonKey() == "core:fafner")
 		if(const auto enabled = serpentsEmbracePolicy(development))
@@ -186,14 +204,11 @@ bool resolveIndividualPresentation(const CHero & hero,
 		&& magic["spells"].Struct().contains("new-horizons:holyArmor"))
 	{
 		result.name = "Master Spellward";
-		result.summary = "Strengthen active Spellward's protection against magical damage as the hero gains levels.";
+		result.summary = "Spellward grants +15% Magic Resistance instead of +10%.";
 		result.artwork = "newHorizons/heroSpecialties/ThorgrimMasterSpellward";
 		result.skill = SecondarySkill(SecondarySkill::decode("new-horizons:warcasting"));
-		result.description = "While Spellward is active, its magical-damage reduction contribution increases by "
-			+ std::to_string(ward->percentPerLevel) + "% per hero level, up to +"
-			+ std::to_string(ward->maximumExtraPercent)
-			+ "% of its ordinary value. This strengthens one Spellward source, not spell resistance."
-			+ " Other magical defenses and the ordinary total reduction cap still apply.";
+		result.description = "While Spellward is active, it grants this hero's stacks +15% Magic Resistance instead of +10%."
+			" Each Resistance is still capped at 50%.";
 		return true;
 	}
 	if(const auto bottomless = bottomlessMindSpecialtyRules(development);
@@ -331,8 +346,13 @@ SpecialtyPresentation resolveSpecialtyPresentation(const CHero & hero,
 
 	if(resolveManaLeechesPresentation(hero, development, result))
 		return result;
-	if(resolveAerialSupremacyPresentation(hero, development, result)
+	if(resolveCastleSpecialtyPresentation(hero, development, capturedHero, result)
+		|| resolveRampartSpecialtyPresentation(hero, development, capturedHero, result)
+		|| resolveAcademySpecialtyPresentation(hero, development, capturedHero, result)
+		|| resolveConfluxSpecialtyPresentation(hero, development, capturedHero, result)
+		|| resolveAerialSupremacyPresentation(hero, development, result)
 		|| resolveChosenSpecialtyPresentation(hero, development, magic, result)
+		|| resolveStrongholdExtendedPresentation(hero, development, capturedHero, result)
 		|| resolveFocusPresentation(hero, magic, capturedHero, result)
 		|| resolveIndividualPresentation(hero, development, magic, capturedHero, result))
 		return result;
@@ -412,7 +432,7 @@ SpecialtyPresentation resolveSpecialtyPresentation(const CHero & hero,
 				else if(target.toSpell()->getJsonKey() == "new-horizons:guardianSpirit")
 					description.appendRawString("% to its Spell Power-derived protective HP component. Its fixed term and duration are unchanged.");
 				else if(target.toSpell()->getJsonKey() == "new-horizons:crusade")
-					description.appendRawString("% to its Spell Power-derived Attack, Defense, Initiative and Magical Damage Reduction components. Its fixed terms, caps and duration are unchanged.");
+					description.appendRawString("% to its Spell Power-derived Attack, Defense, Initiative and Magic Resistance components. Its fixed terms, caps and duration are unchanged.");
 				else
 					description.appendRawString("% to its Spell Power-derived healing component.");
 				result.spell = target;

@@ -12,6 +12,7 @@
 #include "../../Global.h"
 
 #include <cstdint>
+#include <optional>
 
 class CBattleInfoCallback;
 
@@ -33,6 +34,9 @@ public:
 	virtual bool usesMultiplicativeMDR() const = 0;
 	virtual int holdTheLineReductionBasisPoints(const battle::Unit & target) const = 0;
 	virtual int perkReductionBasisPoints(const battle::Unit & target) const = 0;
+	/// The Magic Resistance the Fire meets under the Resistance rules, which then
+	/// replaces the reductions above; empty in a battle without those rules.
+	virtual std::optional<int32_t> magicResistanceBasisPoints(const battle::Unit & target) const = 0;
 };
 /// Same canonical Fire pipeline; neither unit nor context is retained by this call.
 DLL_LINKAGE int64_t adjustFireDamage(const FireDamageContext & context,
@@ -45,4 +49,7 @@ DLL_LINKAGE bool fireImmune(const battle::Unit & target);
 /// One union of Fire/ANY reductions, no cast or caster bonus. Owner admission must validate dependency.
 DLL_LINKAGE int64_t adjustFireDamage(const CBattleInfoCallback & battle, const battle::Unit & target, int64_t rawDamage);
 DLL_LINKAGE int64_t adjustDamage(const CBattleInfoCallback & battle, const battle::Unit & target, int64_t rawDamage);
+/// Ability damage that only the target's own reduction answers, in every older
+/// battle. Under the Resistance rules there is one Magic Resistance and it applies.
+DLL_LINKAGE int64_t adjustIntrinsicOnlyDamage(const CBattleInfoCallback & battle, const battle::Unit & target, int64_t rawDamage);
 }

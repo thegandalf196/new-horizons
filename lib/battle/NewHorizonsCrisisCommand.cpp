@@ -29,11 +29,6 @@ bool activeProfile(const JsonNode & rules)
 	return newHorizonsHeroes::crisisCommandProfileActive(rules);
 }
 
-void validateProfileSerialization(const JsonNode & rules, bool supported)
-{
-	newHorizonsHeroes::validateCrisisCommandProfileSerialization(rules, supported);
-}
-
 bool eligible(const CGHeroInstance *)
 {
 	return false;

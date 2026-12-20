@@ -9,11 +9,11 @@
  */
 
 #include "StdInc.h"
-#include "NewHorizonsRecruitmentGrowth.h"
 #include "../callback/Calendar.h"
 #include "CGTownInstance.h"
 
 #include "TownBuildingInstance.h"
+#include "TownSpecialization.h"
 
 #include "../IGameSettings.h"
 #include "../bonuses/Bonus.h"
@@ -40,50 +40,18 @@
 #include "../mapObjectConstructors/AObjectTypeHandler.h"
 #include "../mapObjectConstructors/CObjectClassesHandler.h"
 #include "CGHeroInstance.h"
-#include "../modding/ModScope.h"
 #include "../networkPacks/StackLocation.h"
 #include "../networkPacks/PacksForClient.h"
 #include "../networkPacks/PacksForClientBattle.h"
-#include "../serializer/JsonSerializeFormat.h"
 #include "../spells/NewHorizonsMagic.h"
 #include "../spells/NewHorizonsSpellAvailability.h"
 #include "../spells/CSpell.h"
 #include "../spells/CSpellHandler.h"
 #include "CGMarket.h"
+#include "HouseOfWisdomStock.h"
 
 #include <vstd/RNG.h>
 
-namespace
-{
-constexpr size_t HOUSE_OF_WISDOM_STOCK_SIZE = 6;
-
-bool isHouseOfWisdomCandidate(const JsonNode & magicRules, SpellID spellId, const IGameInfoCallback & callback)
-{
-	if(!newHorizonsMagic::rulesActive(magicRules)
-		|| !newHorizonsMagic::spellAllowedBySavedRoster(magicRules, spellId)
-		|| !newHorizonsMagic::spellAvailableForOrdinaryAcquisition(magicRules, spellId)
-		|| !callback.isAllowed(spellId))
-		return false;
-
-	const auto * spell = spellId.toSpell();
-	return spell && spell->isCommonHeroSpell() && !spell->isAdventure() && spell->getLevel() > 0;
-}
-
-std::vector<SpellID> houseOfWisdomCandidates(const JsonNode & magicRules, const IGameInfoCallback & callback)
-{
-	std::vector<SpellID> result;
-	if(!newHorizonsMagic::rulesActive(magicRules))
-		return result;
-
-	for(const auto & spell : LIBRARY->spellh->objects)
-	{
-		if(!spell || !isHouseOfWisdomCandidate(magicRules, spell->getId(), callback))
-			continue;
-		result.push_back(spell->getId());
-	}
-	return result;
-}
-}
 
 int CGTownInstance::getSightRadius() const
 {
@@ -110,6 +78,9 @@ void CGTownInstance::setPropertyDer(ObjProperty what, ObjPropertyID identifier)
 			break;
 		case ObjProperty::BONUS_VALUE_SECOND:
 			bonusValue.second = identifier.getNum();
+			break;
+		case ObjProperty::NEW_HORIZONS_TOWN_SPEC_VISIT_WEEK:
+			specializationVisitLastWeek = identifier.getNum();
 			break;
 	}
 }
@@ -169,129 +140,6 @@ int CGTownInstance::getHordeLevel(const int & HID)  const//HID - 0 or 1; returns
 	return getTown()->hordeLvl.at(HID);
 }
 
-int CGTownInstance::creatureGrowth(const int & level) const
-{
-	return getGrowthInfo(level).totalGrowth();
-}
-
-int CGTownInstance::creatureBaseGrowth(CreatureID creature) const
-{
-	return cb->getCreatureBaseGrowth(creature);
-}
-
-int CGTownInstance::creatureHordeGrowth(CreatureID creature) const
-{
-	const auto * entity = creature.toCreature();
-	if(!entity)
-		return 0;
-	return cb->getCreatureHordeGrowthOverride(creature).value_or(entity->getHorde());
-}
-
-int CGTownInstance::creatureBuildingGrowth(BuildingID building, CreatureID creature) const
-{
-	if(building != BuildingID::SPECIAL_3
-		|| !newHorizonsMagic::rulesActive(cb->getMagicRules())
-		|| getFactionID() != FactionID::TOWER)
-		return 0;
-
-	const auto mage = CreatureID(CreatureID::decode("core:mage"));
-	const auto archMage = CreatureID(CreatureID::decode("core:archMage"));
-	return creature == mage || creature == archMage ? 1 : 0;
-}
-
-GrowthInfo CGTownInstance::getGrowthInfo(int level) const
-{
-	GrowthInfo ret;
-
-	if (level<0 || level >=getTown()->creatures.size())
-		return ret;
-	if (creatures[level].second.empty())
-		return ret; //no dwelling
-
-	const Creature *creature = creatures[level].second.back().toEntity(LIBRARY);
-	const int base = creatureBaseGrowth(creature->getId());
-	int castleBonus = 0;
-
-	if(tempOwner.isValidPlayer())
-	{
-		auto * playerSettings = cb->getPlayerSettings(tempOwner);
-		ret.handicapPercentage = playerSettings->handicap.percentGrowth;
-	}
-	else
-		ret.handicapPercentage = 100;
-
-	ret.entries.emplace_back(LIBRARY->generaltexth->allTexts[590], base); // \n\nBasic growth %d"
-
-	if (hasBuilt(BuildingID::CASTLE))
-		ret.entries.emplace_back(subID, BuildingID::CASTLE, castleBonus = base);
-	else if (hasBuilt(BuildingID::CITADEL))
-		ret.entries.emplace_back(subID, BuildingID::CITADEL, castleBonus = base / 2);
-
-	if(getTown()->hordeLvl.at(0) == level)//horde 1
-		if(hasBuilt(BuildingID::HORDE_1))
-			ret.entries.emplace_back(subID, BuildingID::HORDE_1, creatureHordeGrowth(creature->getId()));
-
-	if(getTown()->hordeLvl.at(1) == level)//horde 2
-		if(hasBuilt(BuildingID::HORDE_2))
-			ret.entries.emplace_back(subID, BuildingID::HORDE_2, creatureHordeGrowth(creature->getId()));
-
-	//statue-of-legion-like bonus: % to base+castle
-	TConstBonusListPtr bonuses2 = getBonusesOfType(BonusType::CREATURE_GROWTH_PERCENT);
-	for(const auto & b : *bonuses2)
-	{
-		const auto growth = b->val * (base + castleBonus) / 100;
-		if (growth)
-		{
-			ret.entries.emplace_back(growth, b->Description(cb, growth));
-		}
-	}
-
-	//other *-of-legion-like bonuses (%d to growth cumulative with grail)
-	// Note: bonus uses 1-based levels (Pikeman is level 1), town list uses 0-based (Pikeman in 0-th creatures entry)
-	TConstBonusListPtr bonuses = getBonusesOfType(BonusType::CREATURE_GROWTH, BonusCustomSubtype::creatureLevel(level+1));
-	for(const auto & b : *bonuses)
-		ret.entries.emplace_back(b->val, b->Description(cb));
-
-	// New Horizons' Tower Library contribution is intentionally narrower than
-	// the legacy library bonus and is shared with prospective AI valuation.
-	if(hasBuilt(BuildingID::SPECIAL_3))
-	{
-		const auto libraryGrowth = creatureBuildingGrowth(BuildingID::SPECIAL_3, creature->getId());
-		if(libraryGrowth > 0)
-			ret.entries.emplace_back(subID, BuildingID::SPECIAL_3, libraryGrowth);
-	}
-
-	int dwellingBonus = 0;
-	if(const PlayerState *p = cb->getPlayerState(tempOwner, false))
-	{
-		dwellingBonus = getDwellingBonus(creatures[level].second, p->getOwnedObjects());
-	}
-	if(dwellingBonus)
-		ret.entries.emplace_back(LIBRARY->generaltexth->allTexts[591], dwellingBonus); // \nExternal dwellings %+d
-
-	if(hasBuilt(BuildingID::GRAIL)) //grail - +50% to ALL (so far added) growth
-		ret.entries.emplace_back(subID, BuildingID::GRAIL, ret.totalGrowth() / 2);
-
-	ret.recruitmentGrowthPercentage = newHorizonsRecruitmentGrowth::percentage(cb->getSettings());
-	return ret;
-}
-
-int CGTownInstance::getDwellingBonus(const std::vector<CreatureID>& creatureIds, const std::vector<const CGObjectInstance * >& dwellings) const
-{
-	int totalBonus = 0;
-	for (const auto& dwelling : dwellings)
-	{
-		const auto & dwellingCreatures = dwelling->asOwnable()->providedCreatures();
-		bool hasMatch = false;
-		for (const auto& creature : dwellingCreatures)
-			hasMatch |= vstd::contains(creatureIds, creature);
-
-		if (hasMatch)
-			totalBonus += 1;
-	}
-	return totalBonus;
-}
-
 std::vector<CreatureID> CGTownInstance::providedCreatures() const
 {
 	return {};
@@ -338,41 +186,12 @@ CGTownInstance::CGTownInstance(IGameInfoCallback *cb):
 
 CGTownInstance::~CGTownInstance() = default;
 
-const std::vector<SpellID> & CGTownInstance::getHouseOfWisdomScrolls() const
-{
-	return newHorizonsHouseOfWisdomScrolls;
-}
-
-void CGTownInstance::initializeHouseOfWisdomScrolls(IGameRandomizer & gameRandomizer)
-{
-	if(newHorizonsHouseOfWisdomInitialized
-		|| !newHorizonsHouseOfWisdom::eligible(this, cb->getMagicRules()))
-		return;
-
-	std::vector<SpellID> remaining = houseOfWisdomCandidates(cb->getMagicRules(), *cb);
-	while(!remaining.empty() && newHorizonsHouseOfWisdomScrolls.size() < HOUSE_OF_WISDOM_STOCK_SIZE)
-	{
-		const auto selected = gameRandomizer.getDefault().nextInt(0, static_cast<int>(remaining.size()) - 1);
-		newHorizonsHouseOfWisdomScrolls.push_back(remaining[selected]);
-		remaining.erase(remaining.begin() + selected);
-	}
-	newHorizonsHouseOfWisdomInitialized = true;
-}
-
-void CGTownInstance::setHouseOfWisdomScrolls(std::vector<SpellID> scrolls)
-{
-	newHorizonsHouseOfWisdomScrolls = std::move(scrolls);
-	newHorizonsHouseOfWisdomInitialized = true;
-}
-
-void CGTownInstance::validateNewHorizonsSageSerialization(bool supported) const
+void CGTownInstance::validateNewHorizonsSageSerialization() const
 {
 	std::set<SpellID> seen;
 	for(size_t row = 0; row < newHorizonsSageRevealedSpells.size(); ++row)
 	{
 		const auto & extra = newHorizonsSageRevealedSpells[row];
-		if(!supported && !extra.empty())
-			throw std::runtime_error("Cannot discard New Horizons Sage Guild reveals");
 		if(extra.empty())
 			continue;
 		if(!id.hasValue() || newHorizonsMageGuildVisibleSpells.size() != GameConstants::SPELL_LEVELS
@@ -393,7 +212,7 @@ void CGTownInstance::validateNewHorizonsSageSerialization(bool supported) const
 
 void CGTownInstance::revealNewHorizonsSageSpell(int level, SpellID spell)
 {
-	validateNewHorizonsSageSerialization(true);
+	validateNewHorizonsSageSerialization();
 	if(level < 1 || level > mageGuildLevel() || !spell.hasValue()
 		|| newHorizonsMageGuildVisibleSpells.size() != GameConstants::SPELL_LEVELS)
 		throw std::runtime_error("Invalid New Horizons Sage Guild reveal");
@@ -618,6 +437,7 @@ void CGTownInstance::pickRandomObject(IGameRandomizer & gameRandomizer)
 void CGTownInstance::initObj(IGameRandomizer & gameRandomizer) ///initialize town structures
 {
 	blockVisit = true;
+	newHorizonsTowns::specialization(*this); // Validate the authored choice after random faction selection.
 
 	if(townEnvisagesBuilding(BuildingSubID::PORTAL_OF_SUMMONING)) //Dungeon for example
 		creatures.resize(getTown()->creatures.size() + 1);
@@ -682,7 +502,7 @@ void CGTownInstance::newTurn(IGameEventCallback & gameEvents, IGameRandomizer & 
 {
 	for(const auto & building : rewardableBuildings)
 		building.second->newTurn(gameEvents, gameRandomizer);
-		
+	refreshHouseOfWisdomScrolls(gameEvents, gameRandomizer);
 	if(hasBuilt(BuildingSubID::BANK) && bonusValue.second > 0)
 	{
 		TResources res;
@@ -758,7 +578,7 @@ std::vector<TradeItemBuy> CGTownInstance::availableItemsIds(EMarketMode mode) co
 				// Stored stock is authoritative and is never rerolled, but an old
 				// or edited save must not expose spells no longer admitted by the
 				// current persisted magic profile.
-				if(isHouseOfWisdomCandidate(cb->getMagicRules(), spell, *cb))
+				if(newHorizonsHouseOfWisdom::candidate(cb->getMagicRules(), spell, *cb))
 					result.emplace_back(spell);
 			}
 			return result;
@@ -969,6 +789,7 @@ void CGTownInstance::setNameTextId( const std::string & newName )
 
 void CGTownInstance::setCustomName(CMap & map, const std::string & newName)
 {
+	newHorizonsTowns::retainLoreBeforeRename(map, *this);
 	// "map" prefix keeps repeated renames out of the duplicate-registration assert
 	nameTextId = mapRegisterLocalizedString("map", map, TextIdentifier("map", "town", instanceName, "name"), newName);
 }
@@ -1113,7 +934,6 @@ void CGTownInstance::battleFinished(IGameEventCallback & gameEvents, const CGHer
 	{
 		clearArmy(gameEvents);
 		onTownCaptured(gameEvents, hero->getOwner());
-		grantBallistaYardSiegeBonus(gameEvents, hero);
 	}
 }
 
@@ -1131,123 +951,6 @@ void CGTownInstance::afterAddToMap(CMap * map)
 void CGTownInstance::afterRemoveFromMap(CMap * map)
 {
 	map->townRemovedFromMap(this);
-}
-
-void CGTownInstance::serializeJsonOptions(JsonSerializeFormat & handler)
-{
-	CGObjectInstance::serializeJsonOwner(handler);
-	if(!handler.saving)
-		handler.serializeEnum("tightFormation", formation, NArmyFormation::names); //for old format
-	CArmedInstance::serializeJsonOptions(handler);
-	handler.serializeBool("customInitialGarrison", customInitialGarrison, false);
-	handler.serializeString("name", nameTextId);
-
-	{
-		auto decodeBuilding = [this](const std::string & identifier) -> si32
-		{
-			auto rawId = LIBRARY->identifiers()->getIdentifier(ModScope::scopeMap(), getTown()->getBuildingScope(), identifier);
-
-			if(rawId)
-				return rawId.value();
-			else
-				return -1;
-		};
-
-		auto encodeBuilding = [this](si32 index) -> std::string
-		{
-			return getTown()->buildings.at(BuildingID(index))->getJsonKey();
-		};
-
-		const std::set<si32> standard = getTown()->getAllBuildings();//by default all buildings are allowed
-		JsonSerializeFormat::LICSet buildingsLIC(standard, decodeBuilding, encodeBuilding);
-
-		if(handler.saving)
-		{
-			bool customBuildings = false;
-
-			bool hasFort = false;
-
-			for(const BuildingID & id : forbiddenBuildings)
-			{
-				buildingsLIC.none.insert(id.getNum());
-				customBuildings = true;
-			}
-
-			for(const BuildingID & id : builtBuildings)
-			{
-				if(id == BuildingID::DEFAULT)
-					continue;
-
-				const auto & building = getTown()->buildings.at(id);
-
-				if(building->mode == CBuilding::BUILD_AUTO)
-					continue;
-
-				if(id == BuildingID::FORT)
-				{
-					hasFort = true;
-					continue;
-				}
-
-				buildingsLIC.all.insert(id.getNum());
-				customBuildings = true;
-			}
-
-			// The default marker and a Fort are the ordinary RMG starting layout.
-			// An authored Fort without that marker remains an explicit custom set.
-			customBuildings = customBuildings || (hasFort && !hasBuilt(BuildingID::DEFAULT));
-			if(customBuildings)
-			{
-				if(hasFort)
-					buildingsLIC.all.insert(static_cast<si32>(BuildingID::FORT));
-				handler.serializeLIC("buildings", buildingsLIC);
-			}
-			else
-				handler.serializeBool("hasFort",hasFort);
-		}
-		else
-		{
-			handler.serializeLIC("buildings", buildingsLIC);
-
-			addBuilding(BuildingID::VILLAGE_HALL);
-
-			if(buildingsLIC.none.empty() && buildingsLIC.all.empty())
-			{
-				addBuilding(BuildingID::DEFAULT);
-
-				bool hasFort = false;
-				handler.serializeBool("hasFort",hasFort);
-				if(hasFort)
-					addBuilding(BuildingID::FORT);
-			}
-			else
-			{
-				for(const si32 item : buildingsLIC.none)
-					forbiddenBuildings.insert(BuildingID(item));
-				for(const si32 item : buildingsLIC.all)
-					addBuilding(BuildingID(item));
-			}
-		}
-	}
-
-	{
-		handler.serializeIdArray( "possibleSpells", possibleSpells);
-		handler.serializeIdArray( "obligatorySpells", obligatorySpells);
-
-		if (!handler.saving)
-		{
-			// Workaround for invalid spells in	loaded map
-			vstd::erase(possibleSpells, SpellID());
-			vstd::erase(obligatorySpells, SpellID());
-		}
-	}
-
-	{
-		auto eventsHandler = handler.enterArray("events");
-		eventsHandler.syncSize(events, JsonNode::JsonType::DATA_VECTOR);
-		eventsHandler.serializeStruct(events);
-	}
-	handler.serializeId("alignmentToPlayer", alignmentToPlayer, PlayerColor::NEUTRAL);
 }
 
 const CFaction * CGTownInstance::getFaction() const
@@ -1308,34 +1011,6 @@ bool CGTownInstance::isWarMachineAvailable(ArtifactID warMachine) const
 	return false;
 }
 
-void CGTownInstance::grantBallistaYardSiegeBonus(IGameEventCallback & gameEvents, const CGHeroInstance * hero) const
-{
-	if(!hero || hero->getOwner() != getOwner() || getFactionID() != FactionID::STRONGHOLD
-		|| !hasBuilt(BuildingID::SPECIAL_3))
-		return;
-
-	const auto & capabilityRules = cb->getHeroCapabilityRules();
-	if(!newHorizonsHeroes::usesRules(capabilityRules) || capabilityRules["rulesetVersion"].Integer() < 4)
-		return;
-
-	const auto * building = getTown()->buildings.at(BuildingID::SPECIAL_3).get();
-	if(!building)
-		return;
-	const BonusSourceID source(building->getUniqueTypeID());
-
-	RemoveBonus remove;
-	remove.whoID = hero->id;
-	remove.source = BonusSource::TOWN_STRUCTURE;
-	remove.id = source;
-	gameEvents.sendAndApply(remove);
-
-	GiveBonus grant;
-	grant.id = hero->id;
-	grant.bonus = Bonus(BonusDuration::ONE_WEEK, BonusType::SIEGE_RATING,
-		BonusSource::TOWN_STRUCTURE, 20, source);
-	gameEvents.giveHeroBonus(&grant);
-}
-
 void CGTownInstance::postDeserialize()
 {
 	// The independent Sprite dwelling changes Conflux's recruitment layout.
@@ -1348,6 +1023,11 @@ void CGTownInstance::postDeserialize()
 		&& creatures.size() == legacyConfluxRecruitmentRows)
 		throw std::runtime_error("This Conflux save uses the old Pixie/Sprite upgrade layout. "
 			"Start a new game to use the separate New Horizons Core recruitment lines.");
+	// New Horizons' Portal of Summoning teleports instead of recruiting. Drop an
+	// older save's extra Portal row so no caller indexes past the town's lines.
+	if(getFactionID().hasValue() && !townEnvisagesBuilding(BuildingSubID::PORTAL_OF_SUMMONING)
+		&& creatures.size() > getTown()->creatures.size())
+		creatures.resize(getTown()->creatures.size());
 
 	for(auto & building : rewardableBuildings)
 		building.second->town = this;

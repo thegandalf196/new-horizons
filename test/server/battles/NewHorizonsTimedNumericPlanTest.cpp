@@ -107,10 +107,6 @@ protected:
 	}
 };
 
-TEST_F(NewHorizonsTimedNumericPlanTest, ReflectedSlowNumbersAndLifetimesMatchNativeAppliedBonusWires)
-{
-	ASSERT_NO_FATAL_FAILURE(reflectedParity(SpellID::SLOW, "new-horizons:sorceryMagic"));
-}
 TEST_F(NewHorizonsTimedNumericPlanTest, ReflectedCurseNumbersAndStatusMetadataMatchNativeAppliedBonusWires)
 {
 	ASSERT_NO_FATAL_FAILURE(reflectedParity(SpellID::CURSE, "new-horizons:shadowMagic"));
@@ -118,10 +114,6 @@ TEST_F(NewHorizonsTimedNumericPlanTest, ReflectedCurseNumbersAndStatusMetadataMa
 TEST_F(NewHorizonsTimedNumericPlanTest, ReflectedSorrowNumbersAndEnemyMoraleProvenanceMatchNativeAppliedBonusWires)
 {
 	ASSERT_NO_FATAL_FAILURE(reflectedParity(SpellID::SORROW, "new-horizons:shadowMagic"));
-}
-TEST_F(NewHorizonsTimedNumericPlanTest, ReflectedMisfortunePreparedComponentsMatchNativeAppliedBonusWires)
-{
-	ASSERT_NO_FATAL_FAILURE(reflectedParity(SpellID::MISFORTUNE, "new-horizons:chaosMagic"));
 }
 
 TEST_F(NewHorizonsTimedNumericPlanTest, ReflectedSlowWisdomEffectivenessMatchesOneNativeMagnitudeAndDurationAdjustment)

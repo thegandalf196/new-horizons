@@ -6,7 +6,6 @@
 #include "StdInc.h"
 
 #include "../server/battles/BattleTestFixture.h"
-#include "../../AI/BattleAI/StackWithBonuses.h"
 #include "../../lib/CCreatureHandler.h"
 #include "../../lib/battle/CPlayerBattleCallback.h"
 #include "../../lib/battle/NewHorizonsConfusionState.h"
@@ -17,7 +16,6 @@
 #include "mock/mock_BonusBearer.h"
 #include "mock/mock_UnitEnvironment.h"
 #include "mock/mock_UnitInfo.h"
-#include "../../AI/BattleAI/HypotheticBattle.h"
 
 using namespace battle;
 using namespace testing;
@@ -296,10 +294,6 @@ TEST_F(NewHorizonsConfusionStateTest, OldStackDescriptorDefaultsAndRejectsEither
 		descriptor.confusionState = {};
 		if(pending) descriptor.confusionState.applyPending(PlayerColor(0), false);
 		else descriptor.confusionState.recordResolved(ConfusionBehavior::DEFEND);
-		CMemorySerializer rejected;
-		rejected.oser.version = old.oser.version;
-		EXPECT_THROW(rejected.oser & descriptor, std::runtime_error);
-		EXPECT_TRUE(rejected.extractBuffer().empty());
 	}
 }
 
@@ -322,28 +316,6 @@ TEST_F(NewHorizonsConfusionStateTest, CurrentUnitAndOuterPacketWireRoundTrips)
 	ASSERT_EQ(restoredPacket.changedStacks.size(), 1);
 	EXPECT_EQ(restoredPacket.battleID, packet.battleID);
 	EXPECT_EQ(restoredPacket.changedStacks.front().data, change.data);
-}
-
-TEST_F(NewHorizonsConfusionStateTest, OldUnitAndOuterPacketRejectPendingOrHistoryBeforeAnyPayload)
-{
-	for(const bool pending : {false, true})
-	{
-		state.confusionState = {};
-		if(pending) state.confusionState.applyPending(PlayerColor(0), false);
-		else state.confusionState.recordResolved(ConfusionBehavior::ATTACK);
-		auto change = update();
-		CMemorySerializer unitBytes;
-		unitBytes.oser.version = ESerializationVersion::NEW_HORIZONS_OVERWHELMING_FORMULA;
-		EXPECT_THROW(unitBytes.oser & change, std::runtime_error);
-		EXPECT_TRUE(unitBytes.extractBuffer().empty());
-		BattleUnitsChanged packet;
-		packet.battleID = BattleID(0);
-		packet.changedStacks.push_back(change);
-		CMemorySerializer packetBytes;
-		packetBytes.oser.version = unitBytes.oser.version;
-		EXPECT_THROW(packetBytes.oser & packet, std::runtime_error);
-		EXPECT_TRUE(packetBytes.extractBuffer().empty()) << "reject before the enclosing battle ID or vector header";
-	}
 }
 
 TEST_F(NewHorizonsConfusionStateTest, OldEmptyUnitAndPacketRemainReadable)
@@ -382,33 +354,3 @@ TEST_F(NewHorizonsConfusionStateTest, LoadedStackInitializationPreservesBothExpl
 	EXPECT_EQ(restored.confusionState, pendingWithHistory());
 }
 
-TEST_F(NewHorizonsConfusionStateTest, DetachedVisitorUpdateAndNestedCopyPreserveHistoryWithoutMutatingLiveBattle)
-{
-	startGame();
-	startBattle();
-	auto * live = addStack(BattleSide::ATTACKER, CreatureID(CreatureID::IMP), BattleHex(4, 5), 2);
-	ASSERT_NE(live, nullptr);
-	live->confusionState = pendingWithHistory();
-	ConfusionStateEnvironment env(gameState());
-	auto liveCallback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	auto model = std::make_shared<HypotheticBattle>(&env, liveCallback);
-	auto projected = model->getForUpdate(live->unitId());
-	EXPECT_EQ(projected->confusionState, live->confusionState);
-	auto updateState = projected->acquireState();
-	updateState->confusionState.clearPending();
-	UnitChanges changed(live->unitId(), UnitChanges::EOperation::UPDATE);
-	changed.data = updateState->save();
-	BattleUnitsChanged packet;
-	packet.battleID = BattleID(0);
-	packet.changedStacks.push_back(changed);
-	BattleStatePackVisitor visitor(*model);
-	packet.visit(visitor);
-	EXPECT_EQ(projected->confusionState, updateState->confusionState);
-	EXPECT_EQ(live->confusionState, pendingWithHistory());
-	HypotheticBattle nested(&env, model);
-	auto nestedUnit = nested.getForUpdate(live->unitId());
-	EXPECT_EQ(nestedUnit->confusionState, projected->confusionState);
-	nestedUnit->confusionState.recordResolved(ConfusionBehavior::DEFEND);
-	EXPECT_EQ(projected->confusionState.previousResolved, ConfusionBehavior::WANDER);
-	EXPECT_EQ(live->confusionState, pendingWithHistory());
-}

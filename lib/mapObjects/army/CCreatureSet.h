@@ -152,18 +152,18 @@ public:
 			if(stack) stack->validateExportedBonusSerialization(context);
 	}
 
-	void validateTrainingSerialization(bool supported, bool cohortsSupported = true) const
+	void validateTrainingSerialization() const
 	{
 		for(const auto & [slot, stack] : stacks)
 			if(stack)
-				stack->validateTrainingSerialization(supported, cohortsSupported);
+				stack->validateTrainingSerialization();
 	}
 
 	template<typename Handler>
 	void serialize(Handler & h)
 	{
 		if(h.saving)
-			validateTrainingSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_RECRUITMENT_TRAINING), h.hasFeature(Handler::Version::NEW_HORIZONS_DIPLOMACY_COHORTS));
+			validateTrainingSerialization();
 		if(h.saving)
 			validateStackBonusSerialization(BonusSerializationContext::fromHandler(h));
 		h & stacks;

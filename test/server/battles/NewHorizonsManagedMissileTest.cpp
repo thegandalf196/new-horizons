@@ -10,7 +10,6 @@
 #include "StdInc.h"
 #include "HeroCommandFixture.h"
 #include "../../hero/NewHorizonsHeroRulesFixture.h"
-#include "../../../AI/BattleAI/StackWithBonuses.h"
 #include "../../../lib/battle/CPlayerBattleCallback.h"
 #include "../../../lib/battle/CObstacleInstance.h"
 #include "../../../lib/battle/Destination.h"
@@ -46,7 +45,6 @@
 #include "../../../lib/bonuses/Updaters.h"
 #include <vcmi/Environment.h>
 #include <cstdlib>
-#include "../../../AI/BattleAI/HypotheticBattle.h"
 
 namespace
 {
@@ -496,17 +494,6 @@ TEST_F(NewHorizonsManagedMissileTest, RealManagedSpellAiPredictionAndAuthoritati
 	ASSERT_TRUE(mechanics->canBeCast(problem));
 	ASSERT_TRUE(mechanics->canBeCastAt(destination, problem));
 	const auto health = target->getAvailableHealth();
-	const auto mana = attackerSideHero->getManaAvailable();
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	MissileEnvironment environment(gameState());
-	HypotheticBattle prediction(&environment, callback);
-	spells::BattleCast evaluation(&prediction, attackerSideHero, spells::Mode::HERO, definition);
-	evaluation.castEval(prediction.getServerCallback(), destination);
-	EXPECT_EQ(health - prediction.battleGetUnitByID(target->unitId())->getAvailableHealth(), 68);
-	EXPECT_EQ(target->getAvailableHealth(), health);
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana);
-	BattleAction action;
-	action.actionType = EActionType::HERO_SPELL;
 	action.side = BattleSide::ATTACKER;
 	action.spell = missile;
 	action.aimToUnit(target);

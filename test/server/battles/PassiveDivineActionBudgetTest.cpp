@@ -3,6 +3,7 @@
 #include "../../../lib/spells/NewHorizonsWisdom.h"
 #include "HeroCommandFixture.h"
 #include "HistoricalPassiveDivineRules.h"
+#include "../../hero/PinnedStartingPerks.h"
 #include "../../../lib/battle/PassiveDivineMandate.h"
 #include "../../../lib/battle/SideInBattle.h"
 #include "../../../lib/battle/PassiveDivineMandateSpellPool.h"
@@ -43,6 +44,7 @@ protected:
 			perks["metamagicPolicy"]["version"].Integer() = 2;
 			perks.setOverrideFlag(true);
 		}
+		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, heroesForPinnedPerks(perks));
 		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS, perks);
 		JsonNode magic(JsonPath::builtin("config/newHorizonsMagic"));
 		if(enableRetiredCrusade)

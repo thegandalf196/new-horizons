@@ -6,7 +6,7 @@
  * License: GNU General Public License v2.0 or later; see license.txt file in main folder
  */
 #include "StdInc.h"
-#include "HeroCommandFixture.h"
+#include "HistoricalOrderFixture.h"
 
 #include "../../../client/battle/NewHorizonsProtectLink.h"
 #include "../../../lib/networkPacks/PacksForClientBattle.h"
@@ -23,7 +23,7 @@ bool footprintsTouch(const BattleHexArray & first, const BattleHexArray & second
 }
 }
 
-class NewHorizonsProtectLinkTest : public HeroCommandFixture
+class NewHorizonsProtectLinkTest : public HistoricalOrderFixture
 {
 protected:
 	CStack * protector = nullptr;

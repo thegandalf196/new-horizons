@@ -20,6 +20,8 @@ struct SpecialtySerializationContext
 	bool remainingRiders = false;
 	bool chosenSpecialties = false;
 	bool manaLeeches = false;
+	bool necropolisSpecialties = false;
+	bool confluxSpecialties = false;
 	bool serpentsEmbrace = false;
 	bool ghostSpecialty = false;
 	bool paralyzingGaze = false;
@@ -29,6 +31,8 @@ struct SpecialtySerializationContext
 	bool aerialSupremacy = false;
 	bool dreadCavalry = false;
 	bool genieSage = false;
+	bool dungeonSpecialties = false;
+	bool fortressSpecialties = false;
 	bool ordinaryCreatureSpecialties = false;
 	bool adjacencyFilters = false;
 	bool ordinaryCreaturePolicyExtensions = false;
@@ -44,6 +48,12 @@ struct SpecialtySerializationContext
 	bool commandAuthority = false;
 	bool leadershipEfficiency = false;
 	bool creatureAbilityProvenance = false;
+	bool preciseDamagePremium = false;
+	bool spellGroupChronology = false;
+	/// Owned copies may carry the RESISTANCE and RESISTANCE_PENETRATION bonus types.
+	bool resistanceBonuses = false;
+	/// Owned copies may carry the MAGIC_SHOT and SPELL_GROUNDING bonus types.
+	bool magicShotAndGrounding = false;
 
 	bool operator==(const SpecialtySerializationContext &) const = default;
 
@@ -51,6 +61,10 @@ struct SpecialtySerializationContext
 	static SpecialtySerializationContext fromHandler(const Handler & h)
 	{
 		SpecialtySerializationContext result;
+		result.magicShotAndGrounding = h.hasFeature(Handler::Version::NEW_HORIZONS_MAGIC_SHOT_AND_GROUNDING);
+		result.resistanceBonuses = h.hasFeature(Handler::Version::NEW_HORIZONS_RESISTANCE);
+		result.spellGroupChronology = h.hasFeature(Handler::Version::NEW_HORIZONS_FACTION_SUPPORT_EQUIPMENT);
+		result.preciseDamagePremium = h.hasFeature(Handler::Version::NEW_HORIZONS_STRONGHOLD_SPECIALTIES);
 		result.fortuneAndArcane = h.hasFeature(Handler::Version::NEW_HORIZONS_FORTUNE_CHILD_AND_ARCANE_PREPARATION);
 		result.individualRiders = h.hasFeature(Handler::Version::NEW_HORIZONS_INDIVIDUAL_SPECIALTY_RIDERS);
 		result.schoolSpellcraft = h.hasFeature(Handler::Version::NEW_HORIZONS_SCHOOL_SPELLCRAFT_SPECIALTIES);
@@ -59,6 +73,8 @@ struct SpecialtySerializationContext
 		result.remainingRiders = h.hasFeature(Handler::Version::NEW_HORIZONS_REMAINING_SPECIALTY_RIDERS);
 		result.chosenSpecialties = h.hasFeature(Handler::Version::NEW_HORIZONS_REVISED_ORDERS);
 		result.manaLeeches = h.hasFeature(Handler::Version::NEW_HORIZONS_MANA_LEECHES);
+		result.necropolisSpecialties = h.hasFeature(Handler::Version::NEW_HORIZONS_NECROPOLIS_SPECIALTIES);
+		result.confluxSpecialties = h.hasFeature(Handler::Version::NEW_HORIZONS_CONFLUX_SPECIALTIES);
 		result.serpentsEmbrace = h.hasFeature(Handler::Version::NEW_HORIZONS_SERPENTS_EMBRACE);
 		result.ghostSpecialty = h.hasFeature(Handler::Version::NEW_HORIZONS_GHOST_UPGRADE);
 		result.paralyzingGaze = h.hasFeature(Handler::Version::NEW_HORIZONS_PARALYZING_GAZE);
@@ -68,6 +84,8 @@ struct SpecialtySerializationContext
 		result.aerialSupremacy = h.hasFeature(Handler::Version::NEW_HORIZONS_AERIAL_SUPREMACY);
 		result.dreadCavalry = h.hasFeature(Handler::Version::NEW_HORIZONS_DREAD_CAVALRY);
 		result.genieSage = h.hasFeature(Handler::Version::NEW_HORIZONS_GENIE_SAGE);
+		result.dungeonSpecialties = h.hasFeature(Handler::Version::NEW_HORIZONS_DUNGEON_SPECIALTIES);
+		result.fortressSpecialties = h.hasFeature(Handler::Version::NEW_HORIZONS_FORTRESS_SPECIALTIES);
 		result.ordinaryCreatureSpecialties = h.hasFeature(Handler::Version::NEW_HORIZONS_ORDINARY_CREATURE_SPECIALTIES);
 		result.adjacencyFilters = h.hasFeature(Handler::Version::NEW_HORIZONS_ADJACENCY_FILTERS);
 		result.ordinaryCreaturePolicyExtensions = h.hasFeature(Handler::Version::NEW_HORIZONS_ORDINARY_CREATURE_POLICY_EXTENSIONS);

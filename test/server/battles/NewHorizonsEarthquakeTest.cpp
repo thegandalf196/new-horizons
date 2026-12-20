@@ -7,8 +7,8 @@
 
 #include "HeroCommandFixture.h"
 #include "../../hero/NewHorizonsHeroRulesFixture.h"
+#include "../../spells/HistoricalCrusadeRules.h"
 
-#include "../../../AI/BattleAI/StackWithBonuses.h"
 #include "../../../lib/GameConstants.h"
 #include "../../../lib/GameLibrary.h"
 #include "../../../lib/bonuses/Bonus.h"
@@ -37,7 +37,6 @@
 #include <string_view>
 #include <utility>
 #include <vector>
-#include "../../../AI/BattleAI/HypotheticBattle.h"
 
 namespace
 {
@@ -50,22 +49,8 @@ JsonNode magicRulesForFixture(const bool savedV2, const bool removeEarthquakeRow
 	JsonNode rules(JsonPath::builtin("config/newHorizonsMagic"));
 	if(savedV2)
 	{
-		rules["rulesetVersion"].Integer() = newHorizonsMagic::DIRECT_DAMAGE_RULESET_VERSION;
-		rules.Struct().erase("schoolRankPowerCoefficientPercent");
-		rules.Struct().erase("spellcraftEfficiencyPercent");
-		for(auto & [name, spell] : rules["spells"].Struct())
-		{
-			(void)name;
-			spell.Struct().erase("earthquake");
-			spell.Struct().erase("structures");
-			spell.Struct().erase("selectedPlacement");
-			spell.Struct().erase("rawSpellPowerPerPatch");
-			if(spell.Struct().contains("variant"))
-			{
-				spell.Struct().erase("variant");
-				spell["active"].Bool() = false;
-			}
-		}
+		rules = historicalCrusadeRules(std::move(rules), newHorizonsMagic::DIRECT_DAMAGE_RULESET_VERSION);
+		rules.setOverrideFlag(true);
 		newHorizonsMagic::validateRules(rules);
 	}
 	else if(removeEarthquakeRow)
@@ -369,37 +354,6 @@ TEST_F(NewHorizonsEarthquakeTest, ActualFieldCastHitsGroundUnitsCreatesTerrainAn
 		<< "Entering a newly created Fractured Ground hex costs one extra movement point";
 }
 
-TEST_F(NewHorizonsEarthquakeTest, DetachedCastEvalMatchesDamageAndTerrainWithoutTouchingTheLiveBattle)
-{
-	prepareField();
-	const auto liveHealth = friendlyGround->getAvailableHealth();
-	const auto liveMana = attackerSideHero->getManaAvailable();
-	const auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	EarthquakePredictionEnvironment environment(gameState());
-	HypotheticBattle projected(&environment, callback);
-
-	const Bonus materialization(BonusDuration::ONE_BATTLE, BonusType::MORALE,
-		BonusSource::OTHER, 0, BonusSourceID());
-	projected.addUnitBonus(friendlyGround->unitId(), {materialization});
-	const auto * projectedTarget = projected.battleGetUnitByID(friendlyGround->unitId());
-	ASSERT_NE(projectedTarget, nullptr);
-	const auto projectedHealth = projectedTarget->getAvailableHealth();
-
-	const auto * spell = SpellID(SpellID::EARTHQUAKE).toSpell();
-	ASSERT_NE(spell, nullptr);
-	spells::BattleCast castEvent(&projected, attackerSideHero, spells::Mode::HERO, spell);
-	const auto mechanics = spell->battleMechanics(&castEvent);
-	const spells::Target aim{spells::Destination(fieldCenter)};
-	mechanics->castEval(projected.getServerCallback(), aim);
-
-	const auto * projectedAfter = projected.battleGetUnitByID(friendlyGround->unitId());
-	ASSERT_NE(projectedAfter, nullptr);
-	EXPECT_EQ(projectedAfter->getAvailableHealth(), projectedHealth - 39); // Basic Nature's 115% applies only to 0.8 * SP
-	EXPECT_EQ(friendlyGround->getAvailableHealth(), liveHealth);
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), liveMana);
-	EXPECT_TRUE(earthquakeTerrain().empty());
-	EXPECT_EQ(projected.battleGetAllObstacles().size(), 19u);
-}
 
 TEST_F(NewHorizonsEarthquakeTest, AdvancedGeomancerExtendsFracturedGroundByOneRound)
 {

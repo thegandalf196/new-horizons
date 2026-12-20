@@ -4,51 +4,52 @@
 	"commandAuthorityPolicy": {
 		"version": 1
 	},
+	"warcastPolicy": {
+		"version": 1
+	},
+	"quartermasterPolicy": {
+		"version": 1
+	},
 	"warfarePolicyVersion": 1,
 	"offerWeightPolicyVersion": 2,
 	"perkProgressionPolicyVersion": 2,
 	"fourOfferProgressionVersion": 1,
-	"estatesPolicyVersion": 1,
-	"sylvanTacticsPolicy": 3,
+	"estatesPolicyVersion": 3,
+	"spellcraftPolicyVersion": 2,
+	"sylvanTacticsPolicy": 6,
+	"supportMachinePolicy": 2,
 	"metamagicPolicy": {
-		"version": 6,
-		"removalChancePercent": [
+		"version": 7,
+		"usesPerCombatByRank": [
 			0,
-			20,
-			30,
-			40
+			1,
+			2,
+			3
 		],
-		"damagePerMana": 10,
-		"restorationPerMana": 15,
-		"halonRemovalChanceBonusPercent": 5,
-		"arcaneOverflowPercentByRank": [
-			0,
-			30,
-			45,
-			60
-		],
-		"friendlyDamageReductionPercentByRank": [
-			0,
-			30,
-			45,
-			60
-		],
-		"debuffRetryChancePercentByRank": [
-			0,
-			30,
-			45,
-			60
-		]
+		"followUpMustDiffer": true,
+		"halonAdditionalUses": 1,
+		"arcaneWardSpellPowerMultiplier": 5,
+		"manaSiphonMana": 4,
+		"deepReservesAdditionalUses": 1,
+		"formulaReserveMana": 3,
+		"arcaneCycleRoundInterval": 3,
+		"afterglowAdditionalRounds": 1,
+		"crescendoSpellPowerPerSpentUse": 5,
+		"cleansingWeaveEffects": 1,
+		"grandWeavingAdditionalUses": 2,
+		"spellstormManaReductionPercent": 25,
+		"spellstormDoubleCastThreshold": 3
 	},
 	"divineMandatePolicy": {
-		"version": 3,
+		"version": 4,
 		"potencyFaithBonusByRank": [
 			0,
 			0,
 			50,
 			100
 		],
-		"ferventInvocationAdditionalFaith": 100
+		"ferventInvocationAdditionalFaith": 100,
+		"chosen": true
 	},
 	"demonicGatingPolicy": {
 		"version": 2
@@ -174,10 +175,10 @@
 					"id": "new-horizons:offense.breakthrough",
 					"name": "Breakthrough",
 					"requires": "advanced",
-					"description": "Melee attacks ignore 50% of damage reduction granted by Defend and other explicitly mundane defensive states.",
+					"description": "Melee attacks against a Defending stack ignore 15 percentage points of its Melee Resistance.",
 					"effect": {
 						"status": "active",
-						"description": "Melee attacks ignore 50% of damage reduction granted by Defend and other explicitly mundane defensive states."
+						"description": "Melee attacks against a Defending stack ignore 15 percentage points of its Melee Resistance."
 					}
 				},
 				{
@@ -232,24 +233,24 @@
 			"description": "Reduce physical damage from creature attacks.",
 			"ranks": {
 				"basic": {
-					"description": "Physical creature attacks and retaliations against the hero's army deal 5% less damage.",
+					"description": "Your creatures gain +5% Melee and Ranged Resistance.",
 					"effect": {
 						"status": "active",
-						"description": "Physical creature attacks and retaliations against the hero's army deal 5% less damage."
+						"description": "Your creatures gain +5% Melee and Ranged Resistance."
 					}
 				},
 				"advanced": {
-					"description": "Physical creature-attack reduction increases to 10%.",
+					"description": "Your creatures gain +10% Melee and Ranged Resistance.",
 					"effect": {
 						"status": "active",
-						"description": "Physical creature-attack reduction increases to 10%."
+						"description": "Your creatures gain +10% Melee and Ranged Resistance."
 					}
 				},
 				"expert": {
-					"description": "Physical creature-attack reduction increases to 15%.",
+					"description": "Your creatures gain +15% Melee and Ranged Resistance.",
 					"effect": {
 						"status": "active",
-						"description": "Physical creature-attack reduction increases to 15%."
+						"description": "Your creatures gain +15% Melee and Ranged Resistance."
 					}
 				}
 			},
@@ -258,20 +259,20 @@
 					"id": "new-horizons:armorer.shieldMaster",
 					"name": "Shield Master",
 					"requires": "basic",
-					"description": "Hold the Line! grants an additional +5 percentage points of physical damage reduction.",
+					"description": "Hold the Line! grants an additional +5% Melee and Ranged Resistance, and its ceiling rises to 20%.",
 					"effect": {
 						"status": "active",
-						"description": "Hold the Line! grants an additional +5 percentage points of physical damage reduction."
+						"description": "Hold the Line! grants an additional +5% Melee and Ranged Resistance, and its ceiling rises to 20%."
 					}
 				},
 				{
 					"id": "new-horizons:armorer.ironDiscipline",
 					"name": "Iron Discipline",
 					"requires": "basic",
-					"description": "Hold the Line! also reduces magical damage by half of its current physical damage-reduction value.",
+					"description": "Hold the Line! also grants Magic Resistance equal to half of its Melee and Ranged Resistance, up to 10%.",
 					"effect": {
 						"status": "active",
-						"description": "Hold the Line! also reduces magical damage by half of its current physical damage-reduction value."
+						"description": "Hold the Line! also grants Magic Resistance equal to half of its Melee and Ranged Resistance, up to 10%."
 					}
 				},
 				{
@@ -288,20 +289,20 @@
 					"id": "new-horizons:armorer.pavise",
 					"name": "Pavise",
 					"requires": "basic",
-					"description": "When a friendly stack Defends, ranged physical creature damage against it is reduced by an additional 25%.",
+					"description": "A friendly stack that Defends gains +15% Ranged Resistance.",
 					"effect": {
 						"status": "active",
-						"description": "When a friendly stack Defends, ranged physical creature damage against it is reduced by an additional 25%."
+						"description": "A friendly stack that Defends gains +15% Ranged Resistance."
 					}
 				},
 				{
 					"id": "new-horizons:armorer.formationFighting",
 					"name": "Formation Fighting",
 					"requires": "advanced",
-					"description": "A stack adjacent to at least one friendly stack cannot be flanked and receives an additional 10% physical damage reduction.",
+					"description": "A stack adjacent to at least one friendly stack cannot be flanked and gains +5% Melee and Ranged Resistance.",
 					"effect": {
 						"status": "active",
-						"description": "A stack adjacent to at least one friendly stack cannot be flanked and receives an additional 10% physical damage reduction."
+						"description": "A stack adjacent to at least one friendly stack cannot be flanked and gains +5% Melee and Ranged Resistance."
 					}
 				},
 				{
@@ -349,10 +350,10 @@
 					"id": "new-horizons:armorer.bastion",
 					"name": "Bastion",
 					"requires": "expert",
-					"description": "While Defending or under Hold the Line!, the first physical creature attack received each round deals 30% less final damage.",
+					"description": "While Defending or under Hold the Line!, a stack gains +15% Melee and Ranged Resistance against the first creature attack it receives each round.",
 					"effect": {
 						"status": "active",
-						"description": "While Defending or under Hold the Line!, the first physical creature attack received each round deals 30% less final damage."
+						"description": "While Defending or under Hold the Line!, a stack gains +15% Melee and Ranged Resistance against the first creature attack it receives each round."
 					}
 				}
 			]
@@ -401,10 +402,10 @@
 					"id": "new-horizons:archery.skirmisher",
 					"name": "Skirmisher",
 					"requires": "basic",
-					"description": "A shooter may move up to half its Speed and then make a ranged attack at 75% normal damage during the same activation.",
+					"description": "Your shooters do not provoke attacks of opportunity when moving away from enemies.",
 					"effect": {
 						"status": "active",
-						"description": "A shooter may move up to half its Speed and then make a ranged attack at 75% normal damage during the same activation."
+						"description": "Your shooters do not provoke attacks of opportunity when moving away from enemies."
 					}
 				},
 				{
@@ -499,28 +500,28 @@
 			"description": "Improve Waiting, Defending, deployment and movement through friendly formations.",
 			"ranks": {
 				"basic": {
-					"description": "Waiting grants +5% physical damage on your next attack this round; Defending grants 5% extra physical protection until your next activation.",
+					"description": "Waiting grants +5% physical damage on your next attack this round; a Defending stack gains +5% Melee and Ranged Resistance until your next activation.",
 					"effect": {
 						"status": "active",
-						"description": "Waiting grants +5% physical damage on your next attack this round; Defending grants 5% extra physical protection until your next activation."
+						"description": "Waiting grants +5% physical damage on your next attack this round; a Defending stack gains +5% Melee and Ranged Resistance until your next activation."
 					},
-					"details": "After a friendly stack Waits, its next attack or retaliation before the end of the round deals +5% physical damage. A stack that Defends gains an additional 5% physical creature-damage reduction until its next activation."
+					"details": "After a friendly stack Waits, its next attack or retaliation before the end of the round deals +5% physical damage. A stack that Defends gains +5% Melee and Ranged Resistance until its next activation."
 				},
 				"advanced": {
-					"description": "Waiting grants +10% physical damage on your next attack this round; Defending grants 10% extra physical protection until your next activation.",
+					"description": "Waiting grants +10% physical damage on your next attack this round; a Defending stack gains +10% Melee and Ranged Resistance until your next activation.",
 					"effect": {
 						"status": "active",
-						"description": "Waiting grants +10% physical damage on your next attack this round; Defending grants 10% extra physical protection until your next activation."
+						"description": "Waiting grants +10% physical damage on your next attack this round; a Defending stack gains +10% Melee and Ranged Resistance until your next activation."
 					},
-					"details": "The conditional Wait damage bonus and Defend reduction become 10%."
+					"details": "The conditional Wait damage bonus and Defend Resistance become 10%."
 				},
 				"expert": {
-					"description": "Waiting grants +15% physical damage on your next attack this round; Defending grants 15% extra physical protection until your next activation.",
+					"description": "Waiting grants +15% physical damage on your next attack this round; a Defending stack gains +15% Melee and Ranged Resistance until your next activation.",
 					"effect": {
 						"status": "active",
-						"description": "Waiting grants +15% physical damage on your next attack this round; Defending grants 15% extra physical protection until your next activation."
+						"description": "Waiting grants +15% physical damage on your next attack this round; a Defending stack gains +15% Melee and Ranged Resistance until your next activation."
 					},
-					"details": "The conditional Wait damage bonus and Defend reduction become 15%."
+					"details": "The conditional Wait damage bonus and Defend Resistance become 15%."
 				}
 			},
 			"perks": [
@@ -548,10 +549,10 @@
 					"id": "new-horizons:battlecraft.entrench",
 					"name": "Entrench",
 					"requires": "basic",
-					"description": "The additional physical damage reduction granted by Battlecraft when Defending increases by +5 percentage points.",
+					"description": "The Melee and Ranged Resistance that Battlecraft grants to Defending stacks increases by 5%.",
 					"effect": {
 						"status": "active",
-						"description": "The additional physical damage reduction granted by Battlecraft when Defending increases by +5 percentage points."
+						"description": "The Melee and Ranged Resistance that Battlecraft grants to Defending stacks increases by 5%."
 					}
 				},
 				{
@@ -622,12 +623,12 @@
 					"id": "new-horizons:battlecraft.battlefieldMastery",
 					"name": "Battlefield Mastery",
 					"requires": "expert",
-					"description": "Each round, the first eligible friendly stack to Wait or Defend doubles its Battlecraft rank bonus; War Machines and other perk bonuses are excluded.",
+					"description": "Each round, the first eligible friendly stack to Wait or Defend gains +4 Defense until its next activation; War Machines are excluded.",
 					"effect": {
 						"status": "active",
-						"description": "Each round, the first eligible friendly stack to Wait or Defend doubles its Battlecraft rank bonus; War Machines and other perk bonuses are excluded."
+						"description": "Each round, the first eligible friendly stack to Wait or Defend gains +4 Defense until its next activation; War Machines are excluded."
 					},
-					"details": "The first eligible ordinary friendly stack each round to Wait or Defend receives double the normal Battlecraft rank bonus for that action. An ineligible War Machine neither receives nor consumes this opportunity. Other perk contributions are not doubled."
+					"details": "The first eligible ordinary friendly stack each round to Wait or Defend gains +4 Defense until its next activation. The bonus counts in damage but is not added to the Defense shown on the stack. An ineligible War Machine neither receives nor consumes this opportunity."
 				}
 			]
 		},
@@ -636,27 +637,27 @@
 			"name": "War Machines",
 			"domain": "Martial",
 			"availability": "All heroes",
-			"description": "Increase Siege and improve your Catapult, Ballista and First Aid Tent.",
+			"description": "Increase Siege and improve your Ballista, Catapult and town towers.",
 			"ranks": {
 				"basic": {
-					"description": "+20 Siege. Grants direct control over the hero's war machines.",
+					"description": "+20 Siege. Grants direct control over the hero's Ballista and Catapult.\n\n{yellowBold|Governor:} {white|Adds 15% of base work to fortification projects at each eligible dawn.}",
 					"effect": {
 						"status": "active",
-						"description": "+20 Siege. Grants direct control over the hero's war machines."
+						"description": "+20 Siege. Grants direct control over the hero's Ballista and Catapult.\n\n{yellowBold|Governor:} {white|Adds 15% of base work to fortification projects at each eligible dawn.}"
 					}
 				},
 				"advanced": {
-					"description": "+40 Siege total.",
+					"description": "+40 Siege total.\n\n{yellowBold|Governor:} {white|Adds 30% of base work to fortification projects at each eligible dawn.}",
 					"effect": {
 						"status": "active",
-						"description": "+40 Siege total."
+						"description": "+40 Siege total.\n\n{yellowBold|Governor:} {white|Adds 30% of base work to fortification projects at each eligible dawn.}"
 					}
 				},
 				"expert": {
-					"description": "+60 Siege total.",
+					"description": "+60 Siege total.\n\n{yellowBold|Governor:} {white|Adds 45% of base work to fortification projects at each eligible dawn.}",
 					"effect": {
 						"status": "active",
-						"description": "+60 Siege total."
+						"description": "+60 Siege total.\n\n{yellowBold|Governor:} {white|Adds 45% of base work to fortification projects at each eligible dawn.}"
 					}
 				}
 			},
@@ -683,26 +684,25 @@
 					"details": "The Catapult may target a specific wall section, gate, or defensive tower. An accuracy miss deals no damage instead of redirecting to another part; remaining shots stop once the selected part is destroyed. Accuracy and damage-quality rolls are unchanged."
 				},
 				{
-					"id": "new-horizons:warMachines.surgeon",
-					"name": "Surgeon",
+					"id": "new-horizons:warMachines.spellMarkedQuarry",
+					"name": "Spell-Marked Quarry",
 					"requires": "basic",
-					"description": "First Aid Tent healing also removes one physical affliction, prioritizing Poison, Disease and Bleeding.",
+					"description": "Ballista shots deal +25% damage to an enemy stack affected by one of your harmful spells.",
 					"effect": {
 						"status": "active",
-						"description": "First Aid Tent healing also removes one physical affliction, prioritizing Poison, Disease and Bleeding."
-					},
-					"details": "First Aid Tent healing also removes one physical affliction. Removal priority is Poison, then Disease, then Bleeding, then other eligible physical afflictions in order of application."
+						"description": "Ballista shots deal +25% damage to an enemy stack affected by one of your harmful spells."
+					}
 				},
 				{
-					"id": "new-horizons:warMachines.quartermaster",
-					"name": "Quartermaster",
+					"id": "new-horizons:warMachines.spellConduit",
+					"name": "Spell Conduit",
 					"requires": "basic",
-					"description": "Once per combat, your surviving Ammo Cart grants the first other allied War Machine completing an activation another activation at 50% effectiveness.",
+					"description": "Each round, your Ballista's first hit makes your next spell that round cost 2 less Mana, to a minimum of 1.",
 					"effect": {
 						"status": "active",
-						"description": "Once per combat, your surviving Ammo Cart grants the first other allied War Machine completing an activation another activation at 50% effectiveness."
+						"description": "Each round, your Ballista's first hit makes your next spell that round cost 2 less Mana, to a minimum of 1."
 					},
-					"details": "Once per combat, while the Ammo Cart survives, the first allied war machine other than the Ammo Cart to complete an activation immediately receives one additional activation at 50% effectiveness."
+					"details": "The first hit of your Ballista in a round lowers the Mana cost of your next spell in that round by 2, to a minimum of 1. This is a cost reduction, not a refund. An unused reduction expires at the end of the round."
 				},
 				{
 					"id": "new-horizons:warMachines.piercingBolts",
@@ -726,36 +726,26 @@
 					"details": "When a hero-controlled Catapult strike destroys a wall or gate section, half of excess final structural damage, rounded down, carries once into the surviving adjacent outer-line fortification section with the lowest positive current structural HP. Ties use fixed fortification order. No recursive overflow or second Siege scaling occurs."
 				},
 				{
-					"id": "new-horizons:warMachines.battlefieldMedic",
-					"name": "Battlefield Medic",
+					"id": "new-horizons:warMachines.manaBolts",
+					"name": "Mana Bolts",
 					"requires": "advanced",
-					"description": "After healing survivors, your First Aid Tent restores casualties using up to half its healing, without exceeding the stack’s starting count.",
+					"description": "Your Ballista's first hit each round restores 2 Mana, plus 1 per 20 Siege.",
 					"effect": {
 						"status": "active",
-						"description": "After healing survivors, your First Aid Tent restores casualties using up to half its healing, without exceeding the stack’s starting count."
+						"description": "Your Ballista's first hit each round restores 2 Mana, plus 1 per 20 Siege."
 					},
-					"details": "After the First Aid Tent heals surviving creatures in its target stack, up to 50% of the Tent's calculated healing is automatically applied to restore casualties. The stack may not exceed its battle-start count."
+					"details": "The first hit of your Ballista in each round restores 2 + Siege / 20 Mana (rounded down) to you, never above your maximum Mana. It is recovery, not a refund."
 				},
 				{
-					"id": "new-horizons:warMachines.fieldWorkshop",
-					"name": "Field Workshop",
+					"id": "new-horizons:warMachines.runicBolts",
+					"name": "Runic Bolts",
 					"requires": "advanced",
-					"description": "Your First Aid Tent can repair surviving friendly War Machines and town fortifications with its normal healing; destroyed machines and structures remain destroyed.",
+					"description": "Half of each Ballista shot's damage becomes Magic damage that ignores Creature Defense.",
 					"effect": {
 						"status": "active",
-						"description": "Your First Aid Tent can repair surviving friendly War Machines and town fortifications with its normal healing; destroyed machines and structures remain destroyed."
+						"description": "Half of each Ballista shot's damage becomes Magic damage that ignores Creature Defense."
 					},
-					"details": "The First Aid Tent may repair surviving damaged allied war machines or friendly defended-town fortifications using its full normal Siege-scaled healing value, capped by missing HP. It does not restore fallen machines or rebuild destroyed structures. Normal troop healing remains unchanged."
-				},
-				{
-					"id": "new-horizons:warMachines.fortificationEngineer",
-					"name": "Fortification Engineer",
-					"requires": "expert",
-					"description": "When defending a fortified town, defensive towers use 125% of the hero's Siege rating and may be manually targeted.",
-					"effect": {
-						"status": "active",
-						"description": "When defending a fortified town, defensive towers use 125% of the hero's Siege rating and may be manually targeted."
-					}
+					"details": "Half of each Ballista shot's damage is dealt as a separate Magic damage packet. That packet ignores Creature Defense and is reduced by Magic Resistance; the other half stays physical."
 				},
 				{
 					"id": "new-horizons:warMachines.counterBattery",
@@ -766,6 +756,17 @@
 						"status": "active",
 						"description": "Ballistae and defensive towers may deliberately target enemy war machines and deal increased damage against them."
 					}
+				},
+				{
+					"id": "new-horizons:warMachines.arcaneVolley",
+					"name": "Arcane Volley",
+					"requires": "expert",
+					"description": "Once per round, after you cast a single-target damage spell on an enemy stack, your Ballista fires a free bolt at it at 50% damage.",
+					"effect": {
+						"status": "active",
+						"description": "Once per round, after you cast a single-target damage spell on an enemy stack, your Ballista fires a free bolt at it at 50% damage."
+					},
+					"details": "Once per round, after you cast a single-target damage spell on an enemy stack that survives it, your surviving Ballista immediately fires one bolt at that stack at 50% effectiveness. This does not spend the Ballista's activation and Master Gunner does not repeat it."
 				}
 			]
 		},
@@ -959,24 +960,24 @@
 			"description": "Improve troop recruitment, training and replenishment.",
 			"ranks": {
 				"basic": {
-					"description": "Muster once per week in a friendly town: add 2 Core creatures to one Core dwelling's recruitment pool.",
+					"description": "Muster once per week in a friendly town: add 2 Core creatures to one Core dwelling's recruitment pool.\n\n{yellowBold|Governor:} {white|Adds 15% of base work to dwelling development at each eligible dawn.}",
 					"effect": {
 						"status": "active",
-						"description": "Muster once per week in a friendly town: add 2 Core creatures to one Core dwelling's recruitment pool."
+						"description": "Muster once per week in a friendly town: add 2 Core creatures to one Core dwelling's recruitment pool.\n\n{yellowBold|Governor:} {white|Adds 15% of base work to dwelling development at each eligible dawn.}"
 					}
 				},
 				"advanced": {
-					"description": "Muster once per week: add either 4 Core creatures to one Core dwelling or 1 Elite creature to one Elite dwelling.",
+					"description": "Muster once per week: add either 4 Core creatures to one Core dwelling or 1 Elite creature to one Elite dwelling.\n\n{yellowBold|Governor:} {white|Adds 30% of base work to dwelling development at each eligible dawn.}",
 					"effect": {
 						"status": "active",
-						"description": "Muster once per week: add either 4 Core creatures to one Core dwelling or 1 Elite creature to one Elite dwelling."
+						"description": "Muster once per week: add either 4 Core creatures to one Core dwelling or 1 Elite creature to one Elite dwelling.\n\n{yellowBold|Governor:} {white|Adds 30% of base work to dwelling development at each eligible dawn.}"
 					}
 				},
 				"expert": {
-					"description": "Muster once per week: add either 6 Core creatures, 2 Elite creatures, or 1 Champion creature to one corresponding dwelling pool.",
+					"description": "Muster once per week: add either 6 Core creatures, 2 Elite creatures, or 1 Champion creature to one corresponding dwelling pool.\n\n{yellowBold|Governor:} {white|Adds 45% of base work to dwelling development at each eligible dawn.}",
 					"effect": {
 						"status": "active",
-						"description": "Muster once per week: add either 6 Core creatures, 2 Elite creatures, or 1 Champion creature to one corresponding dwelling pool."
+						"description": "Muster once per week: add either 6 Core creatures, 2 Elite creatures, or 1 Champion creature to one corresponding dwelling pool.\n\n{yellowBold|Governor:} {white|Adds 45% of base work to dwelling development at each eligible dawn.}"
 					}
 				}
 			},
@@ -995,10 +996,10 @@
 					"id": "new-horizons:recruitment.externalRecruiter",
 					"name": "External Recruiter",
 					"requires": "basic",
-					"description": "The hero may spend the weekly Muster use at an owned external Core dwelling instead of a town, adding 2 Core recruits there.",
+					"description": "The hero may spend the weekly Muster use at an owned external Core dwelling instead of a town, adding 2 Core recruits there.\n\n{yellowBold|Governor:} {white|Adds 15% of base work to dwelling development at each eligible dawn.}",
 					"effect": {
 						"status": "active",
-						"description": "The hero may spend the weekly Muster use at an owned external Core dwelling instead of a town, adding 2 Core recruits there."
+						"description": "The hero may spend the weekly Muster use at an owned external Core dwelling instead of a town, adding 2 Core recruits there.\n\n{yellowBold|Governor:} {white|Adds 15% of base work to dwelling development at each eligible dawn.}"
 					}
 				},
 				{
@@ -1199,17 +1200,17 @@
 					"id": "new-horizons:command.combinedArms",
 					"name": "Combined Arms",
 					"requires": "advanced",
-					"description": "Focus Fire grants melee attacks half its damage bonus; Feint reduces retaliation damage by 5 additional percentage points, capped at 60%.",
+					"description": "Focus Fire grants melee attacks half its damage bonus; Feint reduces retaliation damage by 5 additional percentage points, up to 50%.",
 					"effect": {
 						"status": "active",
-						"description": "Focus Fire grants melee attacks half its damage bonus; Feint reduces retaliation damage by 5 additional percentage points, capped at 60%.",
+						"description": "Focus Fire grants melee attacks half its damage bonus; Feint reduces retaliation damage by 5 additional percentage points, up to 50%.",
 						"parameters": {
 							"focusFireMeleeBonusPercent": 50,
 							"feintReductionBonusPP": 5,
 							"feintReductionCapPercent": 60
 						}
 					},
-					"details": "Focus Fire! grants friendly melee attacks 50% of its damage bonus against the designated target. Feint! grants an additional +5 percentage points of retaliation damage reduction, up to its final 60% cap."
+					"details": "Focus Fire! grants friendly melee attacks 50% of its damage bonus against the designated target. Feint! grants an additional +5 percentage points of retaliation damage reduction, up to 50%."
 				},
 				{
 					"id": "new-horizons:command.commandingPresence",
@@ -1226,16 +1227,16 @@
 					"id": "new-horizons:command.crisisCommand",
 					"name": "Unbroken Ranks",
 					"requires": "advanced",
-					"description": "Friendly stacks currently benefiting from your Orders take 20% less damage from attacks and spells.",
+					"description": "Friendly stacks currently benefiting from your Orders gain +10% to all three Resistances.",
 					"effect": {
 						"status": "active",
-						"description": "Friendly stacks currently benefiting from your Orders take 20% less damage from attacks and spells.",
+						"description": "Friendly stacks currently benefiting from your Orders gain +10% to all three Resistances.",
 						"parameters": {
 							"attackAndSpellReductionPercent": 20,
 							"requiresActiveOrder": true
 						}
 					},
-					"details": "Applies once while at least one actual Order benefit remains active on the recipient. It ends when the last benefit expires, is consumed or is broken. Independent mitigation combines multiplicatively; an Order record alone is insufficient."
+					"details": "Applies once while at least one actual Order benefit remains active on the recipient. It ends when the last benefit expires, is consumed or is broken. The Resistance adds to the stack's other sources; an Order record alone is insufficient."
 				},
 				{
 					"id": "new-horizons:command.doubleCommand",
@@ -1277,7 +1278,7 @@
 			"domain": "Martial",
 			"availability": "All heroes",
 			"description": "Universal Martial Skill specializing effective Leadership.",
-			"details": "Available to Might and Magic heroes. Rank and applicable perk bonuses add before one final Leadership rounding. Authority raises the full-efficiency threshold; stacks already at 100% gain no independent damage bonus. Army-composition eligibility is captured at battle start and excludes temporary summons.",
+			"details": "Available to Might and Magic heroes. Rank and applicable perk bonuses add before one final Leadership rounding. Authority only raises effective Leadership; it grants no damage bonus of its own. Army-composition eligibility is captured at battle start and excludes temporary summons.",
 			"ranks": {
 				"basic": {
 					"description": "Increases effective Leadership by +15%.",
@@ -1451,26 +1452,26 @@
 			"description": "Strengthen Light spells and unlock higher-level healing, blessings, protection and purification.",
 			"ranks": {
 				"basic": {
-					"description": "Learn Light spells up to Level 3 and increase their Spell Power contribution by 15%; inscribed combat spells remain castable at any rank.",
+					"description": "Learn Light spells up to Level 3 and increase their Spell Power contribution by 15%; inscribed combat spells remain castable at any rank.\n\n{yellowBold|Governor:} {white|Adds 15% of base work to research of Light spells at each eligible dawn. For spells in several schools, use the highest matching school rank.}",
 					"effect": {
 						"status": "active",
-						"description": "Learn Light spells up to Level 3 and increase their Spell Power contribution by 15%; inscribed combat spells remain castable at any rank."
+						"description": "Learn Light spells up to Level 3 and increase their Spell Power contribution by 15%; inscribed combat spells remain castable at any rank.\n\n{yellowBold|Governor:} {white|Adds 15% of base work to research of Light spells at each eligible dawn. For spells in several schools, use the highest matching school rank.}"
 					},
 					"details": "Learn Light spells up to Level 3 through ordinary learning. Where a spell uses School rank, strengthen the part of its effect determined by Spell Power by 15%; fixed values are unchanged.\n\nA combat spell already inscribed in your spellbook can still be cast at any School rank."
 				},
 				"advanced": {
-					"description": "Learn Light spells up to Level 4 and increase their Spell Power contribution by 30%; inscribed combat spells remain castable at any rank.",
+					"description": "Learn Light spells up to Level 4 and increase their Spell Power contribution by 30%; inscribed combat spells remain castable at any rank.\n\n{yellowBold|Governor:} {white|Adds 30% of base work to research of Light spells at each eligible dawn. For spells in several schools, use the highest matching school rank.}",
 					"effect": {
 						"status": "active",
-						"description": "Learn Light spells up to Level 4 and increase their Spell Power contribution by 30%; inscribed combat spells remain castable at any rank."
+						"description": "Learn Light spells up to Level 4 and increase their Spell Power contribution by 30%; inscribed combat spells remain castable at any rank.\n\n{yellowBold|Governor:} {white|Adds 30% of base work to research of Light spells at each eligible dawn. For spells in several schools, use the highest matching school rank.}"
 					},
 					"details": "Learn Light spells up to Level 4 through ordinary learning. Where a spell uses School rank, strengthen the part of its effect determined by Spell Power by 30%; fixed values are unchanged.\n\nA combat spell already inscribed in your spellbook can still be cast at any School rank."
 				},
 				"expert": {
-					"description": "Learn Light spells up to Level 5 and increase their Spell Power contribution by 45%; inscribed combat spells remain castable at any rank.",
+					"description": "Learn Light spells up to Level 5 and increase their Spell Power contribution by 45%; inscribed combat spells remain castable at any rank.\n\n{yellowBold|Governor:} {white|Adds 45% of base work to research of Light spells at each eligible dawn. For spells in several schools, use the highest matching school rank.}",
 					"effect": {
 						"status": "active",
-						"description": "Learn Light spells up to Level 5 and increase their Spell Power contribution by 45%; inscribed combat spells remain castable at any rank."
+						"description": "Learn Light spells up to Level 5 and increase their Spell Power contribution by 45%; inscribed combat spells remain castable at any rank.\n\n{yellowBold|Governor:} {white|Adds 45% of base work to research of Light spells at each eligible dawn. For spells in several schools, use the highest matching school rank.}"
 					},
 					"details": "Learn Light spells up to Level 5 through ordinary learning. Where a spell uses School rank, strengthen the part of its effect determined by Spell Power by 45%; fixed values are unchanged.\n\nA combat spell already inscribed in your spellbook can still be cast at any School rank."
 				}
@@ -1532,10 +1533,10 @@
 					"id": "new-horizons:lightMagic.aegis",
 					"name": "Aegis",
 					"requires": "advanced",
-					"description": "Holy Armor and Heavenly Gale receive +20% to their Spell Power-derived protection component.",
+					"description": "Holy Armor and Heavenly Gale receive +20% to the Spell Power part of the Resistance they grant.",
 					"effect": {
 						"status": "active",
-						"description": "Holy Armor and Heavenly Gale receive +20% to their Spell Power-derived protection component."
+						"description": "Holy Armor and Heavenly Gale receive +20% to the Spell Power part of the Resistance they grant."
 					}
 				},
 				{
@@ -1598,26 +1599,26 @@
 			"description": "Strengthen Shadow spells and unlock higher-level curses, life stealing and reanimation.",
 			"ranks": {
 				"basic": {
-					"description": "Learn Shadow spells up to Level 3 and increase their Spell Power contribution by 15%; inscribed combat spells remain castable at any rank.",
+					"description": "Learn Shadow spells up to Level 3 and increase their Spell Power contribution by 15%; inscribed combat spells remain castable at any rank.\n\n{yellowBold|Governor:} {white|Adds 15% of base work to research of Shadow spells at each eligible dawn. For spells in several schools, use the highest matching school rank.}",
 					"effect": {
 						"status": "active",
-						"description": "Learn Shadow spells up to Level 3 and increase their Spell Power contribution by 15%; inscribed combat spells remain castable at any rank."
+						"description": "Learn Shadow spells up to Level 3 and increase their Spell Power contribution by 15%; inscribed combat spells remain castable at any rank.\n\n{yellowBold|Governor:} {white|Adds 15% of base work to research of Shadow spells at each eligible dawn. For spells in several schools, use the highest matching school rank.}"
 					},
 					"details": "Learn Shadow spells up to Level 3 through ordinary learning. Where a spell uses School rank, strengthen the part of its effect determined by Spell Power by 15%; fixed values are unchanged.\n\nA combat spell already inscribed in your spellbook can still be cast at any School rank."
 				},
 				"advanced": {
-					"description": "Learn Shadow spells up to Level 4 and increase their Spell Power contribution by 30%; inscribed combat spells remain castable at any rank.",
+					"description": "Learn Shadow spells up to Level 4 and increase their Spell Power contribution by 30%; inscribed combat spells remain castable at any rank.\n\n{yellowBold|Governor:} {white|Adds 30% of base work to research of Shadow spells at each eligible dawn. For spells in several schools, use the highest matching school rank.}",
 					"effect": {
 						"status": "active",
-						"description": "Learn Shadow spells up to Level 4 and increase their Spell Power contribution by 30%; inscribed combat spells remain castable at any rank."
+						"description": "Learn Shadow spells up to Level 4 and increase their Spell Power contribution by 30%; inscribed combat spells remain castable at any rank.\n\n{yellowBold|Governor:} {white|Adds 30% of base work to research of Shadow spells at each eligible dawn. For spells in several schools, use the highest matching school rank.}"
 					},
 					"details": "Learn Shadow spells up to Level 4 through ordinary learning. Where a spell uses School rank, strengthen the part of its effect determined by Spell Power by 30%; fixed values are unchanged.\n\nA combat spell already inscribed in your spellbook can still be cast at any School rank."
 				},
 				"expert": {
-					"description": "Learn Shadow spells up to Level 5 and increase their Spell Power contribution by 45%; inscribed combat spells remain castable at any rank.",
+					"description": "Learn Shadow spells up to Level 5 and increase their Spell Power contribution by 45%; inscribed combat spells remain castable at any rank.\n\n{yellowBold|Governor:} {white|Adds 45% of base work to research of Shadow spells at each eligible dawn. For spells in several schools, use the highest matching school rank.}",
 					"effect": {
 						"status": "active",
-						"description": "Learn Shadow spells up to Level 5 and increase their Spell Power contribution by 45%; inscribed combat spells remain castable at any rank."
+						"description": "Learn Shadow spells up to Level 5 and increase their Spell Power contribution by 45%; inscribed combat spells remain castable at any rank.\n\n{yellowBold|Governor:} {white|Adds 45% of base work to research of Shadow spells at each eligible dawn. For spells in several schools, use the highest matching school rank.}"
 					},
 					"details": "Learn Shadow spells up to Level 5 through ordinary learning. Where a spell uses School rank, strengthen the part of its effect determined by Spell Power by 45%; fixed values are unchanged.\n\nA combat spell already inscribed in your spellbook can still be cast at any School rank."
 				}
@@ -1733,26 +1734,26 @@
 			"description": "Strengthen Nature spells and unlock higher-level regeneration, plants, poison and elemental magic.",
 			"ranks": {
 				"basic": {
-					"description": "Learn Nature spells up to Level 3 and increase their Spell Power contribution by 15%; inscribed combat spells remain castable at any rank.",
+					"description": "Learn Nature spells up to Level 3 and increase their Spell Power contribution by 15%; inscribed combat spells remain castable at any rank.\n\n{yellowBold|Governor:} {white|Adds 15% of base work to research of Nature spells at each eligible dawn. For spells in several schools, use the highest matching school rank.}",
 					"effect": {
 						"status": "active",
-						"description": "Learn Nature spells up to Level 3 and increase their Spell Power contribution by 15%; inscribed combat spells remain castable at any rank."
+						"description": "Learn Nature spells up to Level 3 and increase their Spell Power contribution by 15%; inscribed combat spells remain castable at any rank.\n\n{yellowBold|Governor:} {white|Adds 15% of base work to research of Nature spells at each eligible dawn. For spells in several schools, use the highest matching school rank.}"
 					},
 					"details": "Learn Nature spells up to Level 3 through ordinary learning. Where a spell uses School rank, strengthen the part of its effect determined by Spell Power by 15%; fixed values are unchanged.\n\nA combat spell already inscribed in your spellbook can still be cast at any School rank."
 				},
 				"advanced": {
-					"description": "Learn Nature spells up to Level 4 and increase their Spell Power contribution by 30%; inscribed combat spells remain castable at any rank.",
+					"description": "Learn Nature spells up to Level 4 and increase their Spell Power contribution by 30%; inscribed combat spells remain castable at any rank.\n\n{yellowBold|Governor:} {white|Adds 30% of base work to research of Nature spells at each eligible dawn. For spells in several schools, use the highest matching school rank.}",
 					"effect": {
 						"status": "active",
-						"description": "Learn Nature spells up to Level 4 and increase their Spell Power contribution by 30%; inscribed combat spells remain castable at any rank."
+						"description": "Learn Nature spells up to Level 4 and increase their Spell Power contribution by 30%; inscribed combat spells remain castable at any rank.\n\n{yellowBold|Governor:} {white|Adds 30% of base work to research of Nature spells at each eligible dawn. For spells in several schools, use the highest matching school rank.}"
 					},
 					"details": "Learn Nature spells up to Level 4 through ordinary learning. Where a spell uses School rank, strengthen the part of its effect determined by Spell Power by 30%; fixed values are unchanged.\n\nA combat spell already inscribed in your spellbook can still be cast at any School rank."
 				},
 				"expert": {
-					"description": "Learn Nature spells up to Level 5 and increase their Spell Power contribution by 45%; inscribed combat spells remain castable at any rank.",
+					"description": "Learn Nature spells up to Level 5 and increase their Spell Power contribution by 45%; inscribed combat spells remain castable at any rank.\n\n{yellowBold|Governor:} {white|Adds 45% of base work to research of Nature spells at each eligible dawn. For spells in several schools, use the highest matching school rank.}",
 					"effect": {
 						"status": "active",
-						"description": "Learn Nature spells up to Level 5 and increase their Spell Power contribution by 45%; inscribed combat spells remain castable at any rank."
+						"description": "Learn Nature spells up to Level 5 and increase their Spell Power contribution by 45%; inscribed combat spells remain castable at any rank.\n\n{yellowBold|Governor:} {white|Adds 45% of base work to research of Nature spells at each eligible dawn. For spells in several schools, use the highest matching school rank.}"
 					},
 					"details": "Learn Nature spells up to Level 5 through ordinary learning. Where a spell uses School rank, strengthen the part of its effect determined by Spell Power by 45%; fixed values are unchanged.\n\nA combat spell already inscribed in your spellbook can still be cast at any School rank."
 				}
@@ -1868,26 +1869,26 @@
 			"description": "Strengthen Havoc spells and unlock higher-level fire, frost, lightning and destructive magic.",
 			"ranks": {
 				"basic": {
-					"description": "Learn Havoc spells up to Level 3 and increase their Spell Power contribution by 15%; inscribed combat spells remain castable at any rank.",
+					"description": "Learn Havoc spells up to Level 3 and increase their Spell Power contribution by 15%; inscribed combat spells remain castable at any rank.\n\n{yellowBold|Governor:} {white|Adds 15% of base work to research of Havoc spells at each eligible dawn. For spells in several schools, use the highest matching school rank.}",
 					"effect": {
 						"status": "active",
-						"description": "Learn Havoc spells up to Level 3 and increase their Spell Power contribution by 15%; inscribed combat spells remain castable at any rank."
+						"description": "Learn Havoc spells up to Level 3 and increase their Spell Power contribution by 15%; inscribed combat spells remain castable at any rank.\n\n{yellowBold|Governor:} {white|Adds 15% of base work to research of Havoc spells at each eligible dawn. For spells in several schools, use the highest matching school rank.}"
 					},
 					"details": "Learn Havoc spells up to Level 3 through ordinary learning. Where a spell uses School rank, strengthen the part of its effect determined by Spell Power by 15%; fixed values are unchanged.\n\nA combat spell already inscribed in your spellbook can still be cast at any School rank."
 				},
 				"advanced": {
-					"description": "Learn Havoc spells up to Level 4 and increase their Spell Power contribution by 30%; inscribed combat spells remain castable at any rank.",
+					"description": "Learn Havoc spells up to Level 4 and increase their Spell Power contribution by 30%; inscribed combat spells remain castable at any rank.\n\n{yellowBold|Governor:} {white|Adds 30% of base work to research of Havoc spells at each eligible dawn. For spells in several schools, use the highest matching school rank.}",
 					"effect": {
 						"status": "active",
-						"description": "Learn Havoc spells up to Level 4 and increase their Spell Power contribution by 30%; inscribed combat spells remain castable at any rank."
+						"description": "Learn Havoc spells up to Level 4 and increase their Spell Power contribution by 30%; inscribed combat spells remain castable at any rank.\n\n{yellowBold|Governor:} {white|Adds 30% of base work to research of Havoc spells at each eligible dawn. For spells in several schools, use the highest matching school rank.}"
 					},
 					"details": "Learn Havoc spells up to Level 4 through ordinary learning. Where a spell uses School rank, strengthen the part of its effect determined by Spell Power by 30%; fixed values are unchanged.\n\nA combat spell already inscribed in your spellbook can still be cast at any School rank."
 				},
 				"expert": {
-					"description": "Learn Havoc spells up to Level 5 and increase their Spell Power contribution by 45%; inscribed combat spells remain castable at any rank.",
+					"description": "Learn Havoc spells up to Level 5 and increase their Spell Power contribution by 45%; inscribed combat spells remain castable at any rank.\n\n{yellowBold|Governor:} {white|Adds 45% of base work to research of Havoc spells at each eligible dawn. For spells in several schools, use the highest matching school rank.}",
 					"effect": {
 						"status": "active",
-						"description": "Learn Havoc spells up to Level 5 and increase their Spell Power contribution by 45%; inscribed combat spells remain castable at any rank."
+						"description": "Learn Havoc spells up to Level 5 and increase their Spell Power contribution by 45%; inscribed combat spells remain castable at any rank.\n\n{yellowBold|Governor:} {white|Adds 45% of base work to research of Havoc spells at each eligible dawn. For spells in several schools, use the highest matching school rank.}"
 					},
 					"details": "Learn Havoc spells up to Level 5 through ordinary learning. Where a spell uses School rank, strengthen the part of its effect determined by Spell Power by 45%; fixed values are unchanged.\n\nA combat spell already inscribed in your spellbook can still be cast at any School rank."
 				}
@@ -1988,10 +1989,10 @@
 					"id": "new-horizons:havocMagic.annihilator",
 					"name": "Annihilator",
 					"requires": "expert",
-					"description": "Disintegrate ignores 20% of the target's Magical Damage Reduction; casualties it destroys remain unusable remains as normal.",
+					"description": "Disintegrate ignores 10 percentage points of the target's Magic Resistance; casualties it destroys remain unusable remains as normal.",
 					"effect": {
 						"status": "active",
-						"description": "Disintegrate ignores 20% of the target's Magical Damage Reduction; casualties it destroys remain unusable remains as normal."
+						"description": "Disintegrate ignores 10 percentage points of the target's Magic Resistance; casualties it destroys remain unusable remains as normal."
 					}
 				}
 			]
@@ -2004,26 +2005,26 @@
 			"description": "Strengthen Sorcery spells and unlock higher-level dispelling, teleportation, illusions and control of time.",
 			"ranks": {
 				"basic": {
-					"description": "Learn Sorcery spells up to Level 3 and increase their Spell Power contribution by 15%; inscribed combat spells remain castable at any rank.",
+					"description": "Learn Sorcery spells up to Level 3 and increase their Spell Power contribution by 15%; inscribed combat spells remain castable at any rank.\n\n{yellowBold|Governor:} {white|Adds 15% of base work to research of Sorcery spells at each eligible dawn. For spells in several schools, use the highest matching school rank.}",
 					"effect": {
 						"status": "active",
-						"description": "Learn Sorcery spells up to Level 3 and increase their Spell Power contribution by 15%; inscribed combat spells remain castable at any rank."
+						"description": "Learn Sorcery spells up to Level 3 and increase their Spell Power contribution by 15%; inscribed combat spells remain castable at any rank.\n\n{yellowBold|Governor:} {white|Adds 15% of base work to research of Sorcery spells at each eligible dawn. For spells in several schools, use the highest matching school rank.}"
 					},
 					"details": "Learn Sorcery spells up to Level 3 through ordinary learning. Where a spell uses School rank, strengthen the part of its effect determined by Spell Power by 15%; fixed values are unchanged.\n\nA combat spell already inscribed in your spellbook can still be cast at any School rank."
 				},
 				"advanced": {
-					"description": "Learn Sorcery spells up to Level 4 and increase their Spell Power contribution by 30%; inscribed combat spells remain castable at any rank.",
+					"description": "Learn Sorcery spells up to Level 4 and increase their Spell Power contribution by 30%; inscribed combat spells remain castable at any rank.\n\n{yellowBold|Governor:} {white|Adds 30% of base work to research of Sorcery spells at each eligible dawn. For spells in several schools, use the highest matching school rank.}",
 					"effect": {
 						"status": "active",
-						"description": "Learn Sorcery spells up to Level 4 and increase their Spell Power contribution by 30%; inscribed combat spells remain castable at any rank."
+						"description": "Learn Sorcery spells up to Level 4 and increase their Spell Power contribution by 30%; inscribed combat spells remain castable at any rank.\n\n{yellowBold|Governor:} {white|Adds 30% of base work to research of Sorcery spells at each eligible dawn. For spells in several schools, use the highest matching school rank.}"
 					},
 					"details": "Learn Sorcery spells up to Level 4 through ordinary learning. Where a spell uses School rank, strengthen the part of its effect determined by Spell Power by 30%; fixed values are unchanged.\n\nA combat spell already inscribed in your spellbook can still be cast at any School rank."
 				},
 				"expert": {
-					"description": "Learn Sorcery spells up to Level 5 and increase their Spell Power contribution by 45%; inscribed combat spells remain castable at any rank.",
+					"description": "Learn Sorcery spells up to Level 5 and increase their Spell Power contribution by 45%; inscribed combat spells remain castable at any rank.\n\n{yellowBold|Governor:} {white|Adds 45% of base work to research of Sorcery spells at each eligible dawn. For spells in several schools, use the highest matching school rank.}",
 					"effect": {
 						"status": "active",
-						"description": "Learn Sorcery spells up to Level 5 and increase their Spell Power contribution by 45%; inscribed combat spells remain castable at any rank."
+						"description": "Learn Sorcery spells up to Level 5 and increase their Spell Power contribution by 45%; inscribed combat spells remain castable at any rank.\n\n{yellowBold|Governor:} {white|Adds 45% of base work to research of Sorcery spells at each eligible dawn. For spells in several schools, use the highest matching school rank.}"
 					},
 					"details": "Learn Sorcery spells up to Level 5 through ordinary learning. Where a spell uses School rank, strengthen the part of its effect determined by Spell Power by 45%; fixed values are unchanged.\n\nA combat spell already inscribed in your spellbook can still be cast at any School rank."
 				}
@@ -2139,26 +2140,26 @@
 			"description": "Strengthen Chaos spells and unlock higher-level spells that alter luck, minds, forms and magical effects.",
 			"ranks": {
 				"basic": {
-					"description": "Learn Chaos spells up to Level 3 and increase their Spell Power contribution by 15%; inscribed combat spells remain castable at any rank.",
+					"description": "Learn Chaos spells up to Level 3 and increase their Spell Power contribution by 15%; inscribed combat spells remain castable at any rank.\n\n{yellowBold|Governor:} {white|Adds 15% of base work to research of Chaos spells at each eligible dawn. For spells in several schools, use the highest matching school rank.}",
 					"effect": {
 						"status": "active",
-						"description": "Learn Chaos spells up to Level 3 and increase their Spell Power contribution by 15%; inscribed combat spells remain castable at any rank."
+						"description": "Learn Chaos spells up to Level 3 and increase their Spell Power contribution by 15%; inscribed combat spells remain castable at any rank.\n\n{yellowBold|Governor:} {white|Adds 15% of base work to research of Chaos spells at each eligible dawn. For spells in several schools, use the highest matching school rank.}"
 					},
 					"details": "Learn Chaos spells up to Level 3 through ordinary learning. Where a spell uses School rank, strengthen the part of its effect determined by Spell Power by 15%; fixed values are unchanged.\n\nA combat spell already inscribed in your spellbook can still be cast at any School rank."
 				},
 				"advanced": {
-					"description": "Learn Chaos spells up to Level 4 and increase their Spell Power contribution by 30%; inscribed combat spells remain castable at any rank.",
+					"description": "Learn Chaos spells up to Level 4 and increase their Spell Power contribution by 30%; inscribed combat spells remain castable at any rank.\n\n{yellowBold|Governor:} {white|Adds 30% of base work to research of Chaos spells at each eligible dawn. For spells in several schools, use the highest matching school rank.}",
 					"effect": {
 						"status": "active",
-						"description": "Learn Chaos spells up to Level 4 and increase their Spell Power contribution by 30%; inscribed combat spells remain castable at any rank."
+						"description": "Learn Chaos spells up to Level 4 and increase their Spell Power contribution by 30%; inscribed combat spells remain castable at any rank.\n\n{yellowBold|Governor:} {white|Adds 30% of base work to research of Chaos spells at each eligible dawn. For spells in several schools, use the highest matching school rank.}"
 					},
 					"details": "Learn Chaos spells up to Level 4 through ordinary learning. Where a spell uses School rank, strengthen the part of its effect determined by Spell Power by 30%; fixed values are unchanged.\n\nA combat spell already inscribed in your spellbook can still be cast at any School rank."
 				},
 				"expert": {
-					"description": "Learn Chaos spells up to Level 5 and increase their Spell Power contribution by 45%; inscribed combat spells remain castable at any rank.",
+					"description": "Learn Chaos spells up to Level 5 and increase their Spell Power contribution by 45%; inscribed combat spells remain castable at any rank.\n\n{yellowBold|Governor:} {white|Adds 45% of base work to research of Chaos spells at each eligible dawn. For spells in several schools, use the highest matching school rank.}",
 					"effect": {
 						"status": "active",
-						"description": "Learn Chaos spells up to Level 5 and increase their Spell Power contribution by 45%; inscribed combat spells remain castable at any rank."
+						"description": "Learn Chaos spells up to Level 5 and increase their Spell Power contribution by 45%; inscribed combat spells remain castable at any rank.\n\n{yellowBold|Governor:} {white|Adds 45% of base work to research of Chaos spells at each eligible dawn. For spells in several schools, use the highest matching school rank.}"
 					},
 					"details": "Learn Chaos spells up to Level 5 through ordinary learning. Where a spell uses School rank, strengthen the part of its effect determined by Spell Power by 45%; fixed values are unchanged.\n\nA combat spell already inscribed in your spellbook can still be cast at any School rank."
 				}
@@ -2273,10 +2274,10 @@
 					"id": "new-horizons:chaosMagic.paradoxShield",
 					"name": "Paradox Shield",
 					"requires": "expert",
-					"description": "Shield of Chaos gains +10 percentage points to both damage resistances, without changing the -10 Morale and -10 Luck penalties.",
+					"description": "A stack under your Shield of Chaos ignores Resistance penetration: its Resistances cannot be lowered by enemy perks or abilities.",
 					"effect": {
 						"status": "active",
-						"description": "Shield of Chaos gains +10 percentage points to both damage resistances, without changing the -10 Morale and -10 Luck penalties."
+						"description": "A stack under your Shield of Chaos ignores Resistance penetration: its Resistances cannot be lowered by enemy perks or abilities."
 					}
 				}
 			]
@@ -2323,16 +2324,16 @@
 						"status": "active",
 						"description": "After casting a spell, your next spell this round or next gains +10% Spell Power contribution if both have schools and share none."
 					},
-					"details": "After your hero casts a combat spell, their next combat spell this round or next gains +10% to the part of its effect determined by Spell Power. Both spells must belong to at least one magic school and have no school in common. The comparison always uses your hero's last combat spell, even if it was countered or resisted."
+					"details": "After your hero casts a combat spell, their next combat spell this round or next gains +10% to the part of its effect determined by Spell Power. Both spells must belong to at least one magic school and have no school in common. The comparison always uses your hero's last combat spell, even if it was countered."
 				},
 				{
 					"id": "new-horizons:spellcraft.spellPenetration",
 					"name": "Spell Penetration",
 					"requires": "basic",
-					"description": "Hostile spells ignore 20% of the target's Magical Damage Reduction.",
+					"description": "Your hostile damaging spells ignore 10 percentage points of the target's Magic Resistance.",
 					"effect": {
 						"status": "active",
-						"description": "Hostile spells ignore 20% of the target's Magical Damage Reduction."
+						"description": "Your hostile damaging spells ignore 10 percentage points of the target's Magic Resistance."
 					}
 				},
 				{
@@ -2344,7 +2345,7 @@
 						"status": "active",
 						"description": "Single-target spells gain +15% to the part of their effect determined by Spell Power."
 					},
-					"details": "Strengthen combat spells that target just one creature stack.\n\nThe part of the effect that scales with Spell Power gains +15%. Targets still count if they resist or would be chosen at random."
+					"details": "Strengthen combat spells that target just one creature stack.\n\nThe part of the effect that scales with Spell Power gains +15%. Targets still count if they would be chosen at random."
 				},
 				{
 					"id": "new-horizons:spellcraft.arcaneFocus",
@@ -2371,12 +2372,12 @@
 					"id": "new-horizons:spellcraft.preciseCasting",
 					"name": "Precise Casting",
 					"requires": "advanced",
-					"description": "Friendly stacks at the center of your conventional area spells are unaffected; indiscriminate spells such as Armageddon are excluded.",
+					"description": "Your hostile spells ignore 20 percentage points of the target's Magic Resistance when it would weaken or shorten their effects. Damage is not affected.",
 					"effect": {
 						"status": "active",
-						"description": "Friendly stacks at the center of your conventional area spells are unaffected; indiscriminate spells such as Armageddon are excluded."
+						"description": "Your hostile spells ignore 20 percentage points of the target's Magic Resistance when it would weaken or shorten their effects. Damage is not affected."
 					},
-					"details": "When a conventional area spell with a selected central hex is centered on a hex occupied by a friendly stack, that stack is excluded from the spell's effect. Spells explicitly defined as indiscriminate, such as Armageddon, cannot benefit."
+					"details": "Applies to the magnitude of numeric effects and to the duration of on/off effects. Immunities are unaffected."
 				},
 				{
 					"id": "new-horizons:spellcraft.empowerSpell",
@@ -2413,12 +2414,12 @@
 					"id": "new-horizons:spellcraft.overwhelmingFormula",
 					"name": "Overwhelming Formula",
 					"requires": "expert",
-					"description": "Your first hostile damaging spell each combat ignores 50% of affected targets’ Magical Damage Reduction.",
+					"description": "Your first hostile damaging spell each combat ignores 15 additional percentage points of each target's Magic Resistance.",
 					"effect": {
 						"status": "active",
-						"description": "Your first hostile damaging spell each combat ignores 50% of affected targets’ Magical Damage Reduction."
+						"description": "Your first hostile damaging spell each combat ignores 15 additional percentage points of each target's Magic Resistance."
 					},
-					"details": "The first hostile spell each combat that deals magical damage to one or more stacks with Magical Damage Reduction ignores 50% of each affected target's current Magical Damage Reduction."
+					"details": "The first hostile spell each combat that deals magical damage to one or more stacks with Magic Resistance ignores 15 additional percentage points of each affected target's Magic Resistance. Penetration from all sources is capped at 25 points per hit."
 				}
 			]
 		},
@@ -2544,12 +2545,12 @@
 					"id": "new-horizons:wisdom.archmage",
 					"name": "Archmage",
 					"requires": "expert",
-					"description": "Level 4 and 5 spells gain 20% effectiveness and 10% Spell Penetration.",
+					"description": "Level 4 and 5 spells gain 20% effectiveness and ignore 5 percentage points of the target's Magic Resistance.",
 					"effect": {
 						"status": "active",
-						"description": "Level 4 and 5 spells gain 20% effectiveness and 10% Spell Penetration."
+						"description": "Level 4 and 5 spells gain 20% effectiveness and ignore 5 percentage points of the target's Magic Resistance."
 					},
-					"details": "Every Level 4 or Level 5 spell cast gains 20% spell effectiveness and 10 percentage points of Spell Penetration. This perk does not reduce Mana costs."
+					"details": "Every Level 4 or Level 5 spell cast gains 20% spell effectiveness and ignores 5 percentage points of the target's Magic Resistance. This perk does not reduce Mana costs."
 				},
 				{
 					"id": "new-horizons:wisdom.sage",
@@ -2566,7 +2567,7 @@
 		},
 		"new-horizons:warcasting": {
 			"id": "new-horizons:warcasting",
-			"name": "Warcasting",
+			"name": "Spell-Forge",
 			"domain": "Hybrid",
 			"availability": "All heroes",
 			"description": "Hero combat spells inspire friendly attacks and retaliations.",
@@ -2601,12 +2602,12 @@
 					"id": "new-horizons:warcasting.spellward",
 					"name": "Spellward",
 					"requires": "basic",
-					"description": "Friendly stacks take 10% less magical damage.",
+					"description": "Friendly stacks gain +10% Magic Resistance.",
 					"effect": {
 						"status": "active",
-						"description": "Friendly stacks take 10% less magical damage."
+						"description": "Friendly stacks gain +10% Magic Resistance."
 					},
-					"details": "This passive 10% magical damage reduction applies whether or not Arcane Inspiration is active. Preserve the existing magical damage reduction and immunity rules."
+					"details": "This passive +10% Magic Resistance applies whether or not Arcane Inspiration is active. Immunities are unchanged."
 				},
 				{
 					"id": "new-horizons:warcasting.arcaneValor",
@@ -2628,7 +2629,7 @@
 						"status": "active",
 						"description": "Enemies damaged by hero combat spells deal 10% less damage until the next round."
 					},
-					"details": "Enemy stacks actually damaged by a successful hero combat spell deal 10% less outgoing attack and retaliation damage until the start of the next combat round. A resisted or negated spell that deals no damage does not apply Spellshock; refresh without stacking. Creature abilities and damage over time are not weakened."
+					"details": "Enemy stacks actually damaged by a successful hero combat spell deal 10% less outgoing attack and retaliation damage until the start of the next combat round. A spell that deals no damage (for example to a stack with Spell Grounding) does not apply Spellshock; refresh without stacking. The target's Magic Resistance weakens Spellshock like any other numeric effect. Creature abilities and damage over time are not weakened."
 				},
 				{
 					"id": "new-horizons:warcasting.battleFocus",
@@ -2639,18 +2640,18 @@
 						"status": "active",
 						"description": "Inspired friendly retaliations deal an additional 15% damage."
 					},
-					"details": "While Arcane Inspiration is active, add 15 percentage points to its core damage bonus for friendly retaliations only. At Basic, Advanced and Expert Warcasting this totals +20%, +25% and +30%, before Grand Inspiration. Lingering Inspiration retains only the core bonus, not Battle Focus."
+					"details": "While Arcane Inspiration is active, add 15 percentage points to its core damage bonus for friendly retaliations only. At Basic, Advanced and Expert Spell-Forge this totals +20%, +25% and +30%, before Grand Inspiration. Lingering Inspiration retains only the core bonus, not Battle Focus."
 				},
 				{
 					"id": "new-horizons:warcasting.arcaneBulwark",
 					"name": "Arcane Bulwark",
 					"requires": "advanced",
-					"description": "Inspired friendly stacks take 10% less physical damage.",
+					"description": "Inspired friendly stacks gain +10% Melee and Ranged Resistance.",
 					"effect": {
 						"status": "active",
-						"description": "Inspired friendly stacks take 10% less physical damage."
+						"description": "Inspired friendly stacks gain +10% Melee and Ranged Resistance."
 					},
-					"details": "While Arcane Inspiration is active, friendly stacks receive 10% less physical damage through the existing physical damage reduction rules. Lingering Inspiration does not retain this protection."
+					"details": "While Arcane Inspiration is active, friendly stacks gain +10% Melee and Ranged Resistance. Lingering Inspiration does not retain this protection."
 				},
 				{
 					"id": "new-horizons:warcasting.enchantedWeapons",
@@ -2700,12 +2701,12 @@
 					"id": "new-horizons:warcasting.arcaneSupremacy",
 					"name": "Arcane Supremacy",
 					"requires": "expert",
-					"description": "Inspired friendly attacks ignore 20% of applicable physical and magical damage reduction.",
+					"description": "Attacks of Inspired friendly stacks ignore 10 percentage points of the target's Resistance.",
 					"effect": {
 						"status": "active",
-						"description": "Inspired friendly attacks ignore 20% of applicable physical and magical damage reduction."
+						"description": "Attacks of Inspired friendly stacks ignore 10 percentage points of the target's Resistance."
 					},
-					"details": "While Arcane Inspiration is active, friendly attacks and retaliations ignore 20% of applicable Physical Damage Reduction and Magical Damage Reduction through their existing independent mitigation stages. This does not ignore Defense or improve hero spells. Lingering Inspiration does not retain this perk."
+					"details": "While Arcane Inspiration is active, friendly attacks and retaliations ignore 10 percentage points of whichever Resistance the target meets them with, Magic Shots included. This does not ignore Defense or improve hero spells. Lingering Inspiration does not retain this perk."
 				}
 			],
 			"details": "After a successful hero combat spell, friendly stacks gain Arcane Inspiration until the start of the next combat round. Refresh the effect without stacking. It improves attacks and retaliations, not creature abilities or damage over time. Arcane Inspiration is not a hero spell buff and grants no additional Hero Action. The ordinary shared Spell-or-Order action limit and explicit faction exceptions remain unchanged. Successful automatic hero spells also trigger it; Echo repetitions are not spell casts. Capture friendly stacks after the triggering spell’s effects, including friendly stacks summoned by that spell; later arrivals receive inspiration only after another successful hero spell refreshes it. Rejected, canceled or explicitly negated casts do not trigger inspiration."
@@ -2988,24 +2989,24 @@
 			"description": "Develop your kingdom through income, resource rewards, mines, markets and town management.",
 			"ranks": {
 				"basic": {
-					"description": "The kingdom receives +125 Gold per day while the hero is active.",
+					"description": "The kingdom receives +125 Gold per day while the hero is active.\n\n{yellowBold|Governor:} {white|Adds 15% of base work to mine development, hiring mine guards, and jurisdiction expansion at each eligible dawn.}",
 					"effect": {
 						"status": "active",
-						"description": "The kingdom receives +125 Gold per day while the hero is active."
+						"description": "The kingdom receives +125 Gold per day while the hero is active.\n\n{yellowBold|Governor:} {white|Adds 15% of base work to mine development, hiring mine guards, and jurisdiction expansion at each eligible dawn.}"
 					}
 				},
 				"advanced": {
-					"description": "Daily income from Estates increases to +250 Gold.",
+					"description": "Daily income from Estates increases to +250 Gold.\n\n{yellowBold|Governor:} {white|Adds 30% of base work to mine development, hiring mine guards, and jurisdiction expansion at each eligible dawn.}",
 					"effect": {
 						"status": "active",
-						"description": "Daily income from Estates increases to +250 Gold."
+						"description": "Daily income from Estates increases to +250 Gold.\n\n{yellowBold|Governor:} {white|Adds 30% of base work to mine development, hiring mine guards, and jurisdiction expansion at each eligible dawn.}"
 					}
 				},
 				"expert": {
-					"description": "Daily income from Estates increases to +500 Gold.",
+					"description": "Daily income from Estates increases to +500 Gold.\n\n{yellowBold|Governor:} {white|Adds 45% of base work to mine development, hiring mine guards, and jurisdiction expansion at each eligible dawn.}",
 					"effect": {
 						"status": "active",
-						"description": "Daily income from Estates increases to +500 Gold."
+						"description": "Daily income from Estates increases to +500 Gold.\n\n{yellowBold|Governor:} {white|Adds 45% of base work to mine development, hiring mine guards, and jurisdiction expansion at each eligible dawn.}"
 					}
 				}
 			},
@@ -3058,12 +3059,12 @@
 					"id": "new-horizons:estates.stewardship",
 					"name": "Stewardship",
 					"requires": "advanced",
-					"description": "Remotely administer one owned town, granting it 1,000 additional Gold daily.",
+					"description": "Your kingdom's Halls produce 20% more Gold.\n\n{yellowBold|Governor:} {white|During active governor service, contributes 1,000 Gold per day instead of 500, before income modifiers.}",
 					"effect": {
 						"status": "active",
-						"description": "Remotely administer one owned town, granting it 1,000 additional Gold daily."
+						"description": "Your kingdom's Halls produce 20% more Gold.\n\n{yellowBold|Governor:} {white|During active governor service, contributes 1,000 Gold per day instead of 500, before income modifiers.}"
 					},
-					"details": "Appoint this hero remotely to one owned town for 1,000 additional Gold through normal daily production. One hero may administer one town, and each town may have one steward. The hero may continue adventuring. Reassignment grants no immediate income. Capture, hero loss or lost qualification ends the assignment."
+					"details": "While any active owned hero has Stewardship, every Village Hall, Town Hall, City Hall and Capitol in your kingdom produces 20% more Gold, rounded down. Multiple holders do not stack. The bonus applies to the Hall income of the match before the income handicap and appears as its own line in the town income."
 				},
 				{
 					"id": "new-horizons:estates.conscription",
@@ -3085,7 +3086,7 @@
 						"status": "active",
 						"description": "Buildings in an owned town with this hero physically present cost 20% less Gold, Wood and Ore."
 					},
-					"details": "This hero must be physically visiting or garrisoned in the owned town when construction is purchased. Reduce its normal Gold, Wood and Ore costs by 20%, rounding each resulting component up. Precious resources and zero costs remain unchanged. Multiple holders do not stack. A remote Steward appointment alone grants no Architect discount. Ordinary prerequisites and daily construction limits still apply."
+					"details": "This hero must be physically visiting or garrisoned in the owned town when construction is purchased. Reduce its normal Gold, Wood and Ore costs by 20%, rounding each resulting component up. Precious resources and zero costs remain unchanged. Multiple holders do not stack. Ordinary prerequisites and daily construction limits still apply."
 				},
 				{
 					"id": "new-horizons:estates.hoarder",
@@ -3131,24 +3132,24 @@
 			"description": "Increase experience gains and improve learning and teaching.",
 			"ranks": {
 				"basic": {
-					"description": "Experience gained by the hero increases by 10%.",
+					"description": "Experience gained by the hero increases by 10%.\n\n{yellowBold|Governor:} {white|Learning's experience bonus also increases administrative XP earned on eligible dawns.}",
 					"effect": {
 						"status": "active",
-						"description": "Experience gained by the hero increases by 10%."
+						"description": "Experience gained by the hero increases by 10%.\n\n{yellowBold|Governor:} {white|Learning's experience bonus also increases administrative XP earned on eligible dawns.}"
 					}
 				},
 				"advanced": {
-					"description": "Experience gained increases by 20%.",
+					"description": "Experience gained increases by 20%.\n\n{yellowBold|Governor:} {white|Learning's experience bonus also increases administrative XP earned on eligible dawns.}",
 					"effect": {
 						"status": "active",
-						"description": "Experience gained increases by 20%."
+						"description": "Experience gained increases by 20%.\n\n{yellowBold|Governor:} {white|Learning's experience bonus also increases administrative XP earned on eligible dawns.}"
 					}
 				},
 				"expert": {
-					"description": "Experience gained increases by 30%.",
+					"description": "Experience gained increases by 30%.\n\n{yellowBold|Governor:} {white|Learning's experience bonus also increases administrative XP earned on eligible dawns.}",
 					"effect": {
 						"status": "active",
-						"description": "Experience gained increases by 30%."
+						"description": "Experience gained increases by 30%.\n\n{yellowBold|Governor:} {white|Learning's experience bonus also increases administrative XP earned on eligible dawns.}"
 					}
 				}
 			},
@@ -3157,10 +3158,10 @@
 					"id": "new-horizons:learning.scholar",
 					"name": "Scholar",
 					"requires": "basic",
-					"description": "Meeting allied heroes teach each other all eligible unknown spells.",
+					"description": "Meeting allied heroes teach each other all eligible unknown spells.\n\n{yellowBold|Governor:} {white|Adds 20% of base work to spell research at each eligible dawn.}",
 					"effect": {
 						"status": "active",
-						"description": "Meeting allied heroes teach each other all eligible unknown spells."
+						"description": "Meeting allied heroes teach each other all eligible unknown spells.\n\n{yellowBold|Governor:} {white|Adds 20% of base work to spell research at each eligible dawn.}"
 					},
 					"details": "When two allied heroes meet and either has Scholar, each teaches the other every permanently known spell the recipient does not know and can legally learn. Apply ordinary School, map and spell-learning restrictions. There is no one-spell limit or weekly hero-pair limit."
 				},
@@ -3343,7 +3344,7 @@
 			"perks": [
 				{
 					"id": "new-horizons:luck.opportunist",
-					"name": "Opportunist",
+					"name": "Lucky Break",
 					"requires": "basic",
 					"description": "After a lucky attack, move up to 2 hexes using remaining movement, without another attack.",
 					"effect": {
@@ -3380,6 +3381,13 @@
 					"effect": {
 						"status": "active",
 						"description": "Positive Lucky Strike damage multipliers increase by +0.25x."
+					},
+					"effects": {
+						"fortuneSFavor": {
+							"type": "LUCKY_STRIKE_DAMAGE_PERCENTAGE",
+							"val": 25,
+							"valueType": "ADDITIVE_VALUE"
+						}
 					}
 				},
 				{
@@ -3451,31 +3459,31 @@
 			"name": "Consecrated Arms",
 			"domain": "Faction",
 			"availability": "Castle heroes only",
-			"description": "Each committed Order grants one uniformly random prayer to its recipients. Faith is Spell Power plus Knowledge; rank adds potency Faith only. Different prayers coexist; repeat prayers refresh without stacking or refilling shields.",
+			"description": "Each committed Order grants one chosen prayer to one chosen recipient stack. Faith is Spell Power plus Knowledge; rank adds potency Faith only. Different prayers coexist; repeat prayers refresh without stacking or refilling shields.",
 			"ranks": {
 				"basic": {
-					"description": "Each committed Order grants one uniformly random prayer. Prayer potency uses Spell Power + Knowledge + 0 Faith; duration uses actual Spell Power + Knowledge: min(4, 2 + floor(Faith / 150)) rounds.",
+					"description": "Each committed Order grants one chosen prayer to one chosen recipient. Prayer potency uses Spell Power + Knowledge + 0 Faith; duration uses actual Spell Power + Knowledge: min(4, 2 + floor(Faith / 150)) rounds.",
 					"effect": {
 						"status": "active",
-						"description": "Each committed Order grants one uniformly random prayer. Prayer potency uses Spell Power + Knowledge + 0 Faith; duration uses actual Spell Power + Knowledge: min(4, 2 + floor(Faith / 150)) rounds."
+						"description": "Each committed Order grants one chosen prayer to one chosen recipient. Prayer potency uses Spell Power + Knowledge + 0 Faith; duration uses actual Spell Power + Knowledge: min(4, 2 + floor(Faith / 150)) rounds."
 					},
-					"details": "Six prayers: Divine Purpose grants Morale/Luck/Speed; Dauntless Assault reduces provoked retaliation damage; Steadfast Soul resists non-damaging hostile spells; Vicarious Redemption converts actual casualties into a finite physical-and-magical shield; Unbroken Vow caps casualties per attack or damaging spell; Heaven's Judgment adds magical attack and retaliation damage. No Light spell, charge pool or additional Order attribute scaling. Reapplication refreshes without duplicate strength or shield refill."
+					"details": "Six prayers: Divine Purpose grants Morale/Luck/Speed; Dauntless Assault reduces provoked retaliation damage; Steadfast Soul grants Magic Resistance equal to min(25%, 10% + 0.05% x Faith); Vicarious Redemption converts actual casualties into a finite physical-and-magical shield; Unbroken Vow caps casualties per attack or damaging spell; Heaven's Judgment adds magical attack and retaliation damage. No Light spell, charge pool or additional Order attribute scaling. Reapplication refreshes without duplicate strength or shield refill."
 				},
 				"advanced": {
-					"description": "Each committed Order grants one uniformly random prayer. Prayer potency uses Spell Power + Knowledge + 50 Faith; duration uses actual Spell Power + Knowledge: min(4, 2 + floor(Faith / 150)) rounds.",
+					"description": "Each committed Order grants one chosen prayer to one chosen recipient. Prayer potency uses Spell Power + Knowledge + 50 Faith; duration uses actual Spell Power + Knowledge: min(4, 2 + floor(Faith / 150)) rounds.",
 					"effect": {
 						"status": "active",
-						"description": "Each committed Order grants one uniformly random prayer. Prayer potency uses Spell Power + Knowledge + 50 Faith; duration uses actual Spell Power + Knowledge: min(4, 2 + floor(Faith / 150)) rounds."
+						"description": "Each committed Order grants one chosen prayer to one chosen recipient. Prayer potency uses Spell Power + Knowledge + 50 Faith; duration uses actual Spell Power + Knowledge: min(4, 2 + floor(Faith / 150)) rounds."
 					},
-					"details": "Six prayers: Divine Purpose grants Morale/Luck/Speed; Dauntless Assault reduces provoked retaliation damage; Steadfast Soul resists non-damaging hostile spells; Vicarious Redemption converts actual casualties into a finite physical-and-magical shield; Unbroken Vow caps casualties per attack or damaging spell; Heaven's Judgment adds magical attack and retaliation damage. No Light spell, charge pool or additional Order attribute scaling. Reapplication refreshes without duplicate strength or shield refill."
+					"details": "Six prayers: Divine Purpose grants Morale/Luck/Speed; Dauntless Assault reduces provoked retaliation damage; Steadfast Soul grants Magic Resistance equal to min(25%, 10% + 0.05% x Faith); Vicarious Redemption converts actual casualties into a finite physical-and-magical shield; Unbroken Vow caps casualties per attack or damaging spell; Heaven's Judgment adds magical attack and retaliation damage. No Light spell, charge pool or additional Order attribute scaling. Reapplication refreshes without duplicate strength or shield refill."
 				},
 				"expert": {
-					"description": "Each committed Order grants one uniformly random prayer. Prayer potency uses Spell Power + Knowledge + 100 Faith; duration uses actual Spell Power + Knowledge: min(4, 2 + floor(Faith / 150)) rounds.",
+					"description": "Each committed Order grants one chosen prayer to one chosen recipient. Prayer potency uses Spell Power + Knowledge + 100 Faith; duration uses actual Spell Power + Knowledge: min(4, 2 + floor(Faith / 150)) rounds.",
 					"effect": {
 						"status": "active",
-						"description": "Each committed Order grants one uniformly random prayer. Prayer potency uses Spell Power + Knowledge + 100 Faith; duration uses actual Spell Power + Knowledge: min(4, 2 + floor(Faith / 150)) rounds."
+						"description": "Each committed Order grants one chosen prayer to one chosen recipient. Prayer potency uses Spell Power + Knowledge + 100 Faith; duration uses actual Spell Power + Knowledge: min(4, 2 + floor(Faith / 150)) rounds."
 					},
-					"details": "Six prayers: Divine Purpose grants Morale/Luck/Speed; Dauntless Assault reduces provoked retaliation damage; Steadfast Soul resists non-damaging hostile spells; Vicarious Redemption converts actual casualties into a finite physical-and-magical shield; Unbroken Vow caps casualties per attack or damaging spell; Heaven's Judgment adds magical attack and retaliation damage. No Light spell, charge pool or additional Order attribute scaling. Reapplication refreshes without duplicate strength or shield refill."
+					"details": "Six prayers: Divine Purpose grants Morale/Luck/Speed; Dauntless Assault reduces provoked retaliation damage; Steadfast Soul grants Magic Resistance equal to min(25%, 10% + 0.05% x Faith); Vicarious Redemption converts actual casualties into a finite physical-and-magical shield; Unbroken Vow caps casualties per attack or damaging spell; Heaven's Judgment adds magical attack and retaliation damage. No Light spell, charge pool or additional Order attribute scaling. Reapplication refreshes without duplicate strength or shield refill."
 				}
 			},
 			"perks": [
@@ -3516,12 +3524,12 @@
 					"id": "new-horizons:divineMandate.unshakableFaith",
 					"name": "Unshakable Faith",
 					"requires": "basic",
-					"description": "Steadfast Soul resistance also protects against hostile Creature Ability afflictions, including Poison, Stun, Petrification and Treant Bind.",
+					"description": "Each Steadfast Soul prayer wards off the first hostile Creature Ability affliction on the stack, such as Poison, Stun, Petrification or Treant Bind.",
 					"effect": {
 						"status": "active",
-						"description": "Steadfast Soul resistance also protects against hostile Creature Ability afflictions, including Poison, Stun, Petrification and Treant Bind."
+						"description": "Each Steadfast Soul prayer wards off the first hostile Creature Ability affliction on the stack, such as Poison, Stun, Petrification or Treant Bind."
 					},
-					"details": "Check each logical affliction once, not each component. Explicitly irresistible effects remain irresistible; Force Lance's hero-spell pin is unchanged."
+					"details": "The ward negates one logical affliction, not one component, and is spent by it; a new Steadfast Soul prayer restores it. Nothing is rolled. Explicitly irresistible effects remain irresistible; Force Lance's hero-spell pin is unchanged."
 				},
 				{
 					"id": "new-horizons:divineMandate.communionOfSaints",
@@ -3571,12 +3579,12 @@
 					"id": "new-horizons:divineMandate.antiphonalPrayer",
 					"name": "Antiphonal Prayer",
 					"requires": "expert",
-					"description": "Each Order grants two different uniformly random prayers instead of one.",
+					"description": "Each Order grants two different chosen prayers to the chosen stack instead of one.",
 					"effect": {
 						"status": "active",
-						"description": "Each Order grants two different uniformly random prayers instead of one."
+						"description": "Each Order grants two different chosen prayers to the chosen stack instead of one."
 					},
-					"details": "Sample without replacement; no usefulness filtering, reroll loop or dependency on Common Devotion."
+					"details": "Both prayers go to the same chosen recipient; repeating one prayer is not allowed."
 				},
 				{
 					"id": "new-horizons:divineMandate.livingLiturgy",
@@ -3596,27 +3604,28 @@
 			"name": "Sylvan Tactics",
 			"domain": "Faction",
 			"availability": "Rampart heroes only",
-			"description": "Friendly creatures gain Initiative and passive benefits from patient, coordinated tactics.",
+			"description": "Friendly creatures gain Initiative and lie in ambush: a Waiting stack can hide from shots and spells, then strike an enemy that walked in.",
+			"details": "A Concealed stack cannot be targeted by ranged attacks, Overwatch or hostile single-target spells. Melee attacks can still reach it, and area effects still hit it. Concealment ends when the stack starts its delayed activation, attacks, is attacked or damaged, or is moved, and at the end of the round. A stack cannot be Concealed in two rounds in a row, nor after it was attacked or damaged this round. An enemy is prey if its own movement this round ended closer to the hidden stack. The first attack of the delayed activation is an Ambush strike if its target is prey.",
 			"ranks": {
 				"basic": {
-					"description": "Friendly creatures gain +1 Initiative.",
+					"description": "Friendly creatures gain +1 Initiative. One friendly stack per round becomes Concealed when it Waits.",
 					"effect": {
 						"status": "active",
-						"description": "Friendly creatures gain +1 Initiative."
+						"description": "Friendly creatures gain +1 Initiative. One friendly stack per round becomes Concealed when it Waits."
 					}
 				},
 				"advanced": {
-					"description": "Friendly creatures gain +2 Initiative.",
+					"description": "Friendly creatures gain +2 Initiative. Two friendly stacks per round become Concealed when they Wait.",
 					"effect": {
 						"status": "active",
-						"description": "Friendly creatures gain +2 Initiative."
+						"description": "Friendly creatures gain +2 Initiative. Two friendly stacks per round become Concealed when they Wait."
 					}
 				},
 				"expert": {
-					"description": "Friendly creatures gain +3 Initiative.",
+					"description": "Friendly creatures gain +3 Initiative. Three friendly stacks per round become Concealed when they Wait.",
 					"effect": {
 						"status": "active",
-						"description": "Friendly creatures gain +3 Initiative."
+						"description": "Friendly creatures gain +3 Initiative. Three friendly stacks per round become Concealed when they Wait."
 					}
 				}
 			},
@@ -3625,48 +3634,48 @@
 					"id": "new-horizons:sylvanLuck.elvenPrecision",
 					"name": "Hunting Pack",
 					"requires": "basic",
-					"description": "Centaurs and Centaur Captains deal +25% attack damage against targets adjacent to another friendly Rampart creature.",
+					"description": "Friendly Rampart creatures deal +15% damage to an enemy marked by a friendly Ambush strike for the rest of this round and the next round.",
 					"effect": {
 						"status": "active",
-						"description": "Centaurs and Centaur Captains deal +25% attack damage against targets adjacent to another friendly Rampart creature.",
+						"description": "Friendly Rampart creatures deal +15% damage to an enemy marked by a friendly Ambush strike for the rest of this round and the next round.",
 						"parameters": {
-							"attackDamagePercent": 25
+							"attackDamagePercent": 15
 						}
 					},
-					"details": "The attacker does not count as the adjacent supporting creature. The bonus applies to normal attacks and retaliations without granting another action."
+					"details": "An Ambush strike marks the enemy through the end of the following round. The bonus applies to friendly Rampart creatures' melee and ranged attacks and retaliations. Its duration follows rounds, regardless of how many actions the enemy takes. It grants no extra action."
 				},
 				{
 					"id": "new-horizons:sylvanLuck.forestSFavor",
 					"name": "Fleetfoot",
 					"requires": "basic",
-					"description": "Friendly creatures gain +1 Speed during their first activation of combat.",
+					"description": "Friendly creatures gain +1 Speed after each Wait.",
 					"effect": {
 						"status": "active",
-						"description": "Friendly creatures gain +1 Speed during their first activation of combat."
+						"description": "Friendly creatures gain +1 Speed after each Wait."
 					},
-					"details": "Only the first creature activation receives this Speed bonus. Waiting, Defending and subsequent activations do not renew it."
+					"details": "The bonus starts when a creature Waits and lasts through the end of the activation it resumes in that round. If the round ends first, the bonus ends with it. Every Wait renews the bonus; it does not stack."
 				},
 				{
 					"id": "new-horizons:sylvanLuck.serendipity",
 					"name": "Patient Hunter",
 					"requires": "basic",
-					"description": "The first attack after Waiting deals +15% damage.",
+					"description": "The first physical attack after Waiting deals +15% damage. An Ambush strike deals +30% instead.",
 					"effect": {
 						"status": "active",
-						"description": "The first attack after Waiting deals +15% damage."
+						"description": "The first physical attack after Waiting deals +15% damage. An Ambush strike deals +30% instead."
 					},
-					"details": "Waiting prepares one attack bonus, consumed by the first qualifying attack. It grants no extra attack or activation."
+					"details": "Each Wait prepares one bonus for the first physical attack afterward. Only the first shot of a multi-shot attack receives it, including Grand Elves. It grants no extra attack or activation."
 				},
 				{
 					"id": "new-horizons:sylvanLuck.luckyRecovery",
 					"name": "Dappled Cover",
 					"requires": "basic",
-					"description": "Waiting creatures take 20% less ranged attack damage.",
+					"description": "A Waiting creature that is not Concealed gains +20% Ranged Resistance until its delayed activation.",
 					"effect": {
 						"status": "active",
-						"description": "Waiting creatures take 20% less ranged attack damage."
+						"description": "A Waiting creature that is not Concealed gains +20% Ranged Resistance until its delayed activation."
 					},
-					"details": "The protection applies while the creature is Waiting and ends when it leaves that state. It does not reduce melee attacks or spell damage."
+					"details": "It covers the rounds in which a stack cannot hide or finds no free Concealment. It does not protect against melee attacks or spell damage."
 				},
 				{
 					"id": "new-horizons:sylvanLuck.sharedFortune",
@@ -3683,15 +3692,15 @@
 					"details": "Only beneficial hero spell effects with a temporary combat-round duration qualify. Instantaneous, permanent and other duration types are unchanged."
 				},
 				{
-					"id": "new-horizons:sylvanLuck.natureSProvidence",
-					"name": "Quick Redeployment",
+					"id": "new-horizons:sylvanLuck.forestCover",
+					"name": "Forest Cover",
 					"requires": "advanced",
-					"description": "Defending grants +2 Speed during the creature’s next activation.",
+					"description": "One extra Concealment per round, usable only by a stack that Waits next to a battlefield obstacle or wall.",
 					"effect": {
 						"status": "active",
-						"description": "Defending grants +2 Speed during the creature’s next activation."
+						"description": "One extra Concealment per round, usable only by a stack that Waits next to a battlefield obstacle or wall."
 					},
-					"details": "The bonus is consumed by the next creature activation. Repeated Defending does not stack the Speed bonus."
+					"details": "The extra Concealment is used only when no rank Concealment is free. A stack still cannot be Concealed in two rounds in a row."
 				},
 				{
 					"id": "new-horizons:sylvanLuck.fortunateAim",
@@ -3705,15 +3714,15 @@
 					"details": "Damaging direct melee attacks and retaliations qualify. Repeated hits refresh the effect without stacking; it ends at the target’s next activation."
 				},
 				{
-					"id": "new-horizons:sylvanLuck.wildChance",
-					"name": "Kindred Flame",
+					"id": "new-horizons:sylvanLuck.startle",
+					"name": "Startle",
 					"requires": "advanced",
-					"description": "Breath attacks by your Green and Gold Dragons do not damage friendly creatures.",
+					"description": "The victim of an Ambush strike deals 50% damage when it retaliates against that strike.",
 					"effect": {
 						"status": "active",
-						"description": "Breath attacks by your Green and Gold Dragons do not damage friendly creatures."
+						"description": "The victim of an Ambush strike deals 50% damage when it retaliates against that strike."
 					},
-					"details": "The attack keeps its normal breath geometry and damage against enemies; it creates neither extra targets nor additional attacks."
+					"details": "Only the retaliation to that Ambush strike is reduced. Later retaliations deal full damage."
 				},
 				{
 					"id": "new-horizons:sylvanLuck.perfectMoment",
@@ -3726,15 +3735,15 @@
 					}
 				},
 				{
-					"id": "new-horizons:sylvanLuck.cascadingFortune",
-					"name": "Ancient Accord",
+					"id": "new-horizons:sylvanLuck.apexPredator",
+					"name": "Apex Predator",
 					"requires": "expert",
-					"description": "Your beneficial hero spells bypass the native spell-level immunity of friendly Rampart creatures.",
+					"description": "Ambush strikes deal +25% damage.",
 					"effect": {
 						"status": "active",
-						"description": "Your beneficial hero spells bypass the native spell-level immunity of friendly Rampart creatures."
+						"description": "Ambush strikes deal +25% damage."
 					},
-					"details": "Bypasses only the creature’s intrinsic spell-level immunity for your beneficial hero spells. Artifact immunities, blanket immunities and protection against hostile spells remain unchanged."
+					"details": "Adds to Patient Hunter in the same damage stage. It changes no Concealment and grants no extra attack."
 				}
 			]
 		},
@@ -3743,143 +3752,139 @@
 			"name": "Metamagic",
 			"domain": "Faction",
 			"availability": "Tower heroes only",
-			"description": "Single-target spell overkill spills to the nearest enemy. Own area, chain and global friendly damage is reduced; resisted single-target debuffs can retry once. Optional perks unravel or reconstitute magic.",
+			"description": "After casting a spell with the Hero Action, the hero may immediately cast one more combat spell at its normal Mana cost: a double cast. Declining forfeits the offer without spending a use.",
 			"ranks": {
 				"basic": {
-					"description": "Arcane Overflow transfers 30% of primary single-target spell overkill to the nearest other enemy. Own area, chain and global spells deal 70% friendly damage. Resisted single-target debuffs have a 30% chance to retry once with normal resistance.",
+					"description": "After casting a spell with the Hero Action, immediately cast one more combat spell at its normal Mana cost. 1 double-cast use per combat.",
 					"effect": {
 						"status": "active",
-						"description": "Arcane Overflow transfers 30% of primary single-target spell overkill to the nearest other enemy. Own area, chain and global spells deal 70% friendly damage. Resisted single-target debuffs have a 30% chance to retry once with normal resistance."
+						"description": "After casting a spell with the Hero Action, immediately cast one more combat spell at its normal Mana cost. 1 double-cast use per combat."
 					},
-					"details": "Overflow is damage only and cannot recurse. Each secondary keeps normal magical defenses; immunity is not a resisted debuff. No extra Mana, Hero Action or manual secondary target. Unraveling and reconstitution require their respective perks."
+					"details": "The offer exists only right after the first spell resolves; declining or taking any other action forfeits it without spending a use. The follow-up uses ordinary targeting and legality, cannot issue an Order and cannot trigger another double cast. A double cast is complete once the follow-up spell resolves."
 				},
 				"advanced": {
-					"description": "Arcane Overflow transfers 45% of primary single-target spell overkill to the nearest other enemy. Own area, chain and global spells deal 55% friendly damage. Resisted single-target debuffs have a 45% chance to retry once with normal resistance.",
+					"description": "After casting a spell with the Hero Action, immediately cast one more combat spell at its normal Mana cost. 2 double-cast uses per combat.",
 					"effect": {
 						"status": "active",
-						"description": "Arcane Overflow transfers 45% of primary single-target spell overkill to the nearest other enemy. Own area, chain and global spells deal 55% friendly damage. Resisted single-target debuffs have a 45% chance to retry once with normal resistance."
+						"description": "After casting a spell with the Hero Action, immediately cast one more combat spell at its normal Mana cost. 2 double-cast uses per combat."
 					},
-					"details": "Overflow is damage only and cannot recurse. Each secondary keeps normal magical defenses; immunity is not a resisted debuff. No extra Mana, Hero Action or manual secondary target. Unraveling and reconstitution require their respective perks."
+					"details": "The offer exists only right after the first spell resolves; declining or taking any other action forfeits it without spending a use. The follow-up uses ordinary targeting and legality, cannot issue an Order and cannot trigger another double cast. A double cast is complete once the follow-up spell resolves."
 				},
 				"expert": {
-					"description": "Arcane Overflow transfers 60% of primary single-target spell overkill to the nearest other enemy. Own area, chain and global spells deal 40% friendly damage. Resisted single-target debuffs have a 60% chance to retry once with normal resistance.",
+					"description": "After casting a spell with the Hero Action, immediately cast one more combat spell at its normal Mana cost. 3 double-cast uses per combat.",
 					"effect": {
 						"status": "active",
-						"description": "Arcane Overflow transfers 60% of primary single-target spell overkill to the nearest other enemy. Own area, chain and global spells deal 40% friendly damage. Resisted single-target debuffs have a 60% chance to retry once with normal resistance."
+						"description": "After casting a spell with the Hero Action, immediately cast one more combat spell at its normal Mana cost. 3 double-cast uses per combat."
 					},
-					"details": "Overflow is damage only and cannot recurse. Each secondary keeps normal magical defenses; immunity is not a resisted debuff. No extra Mana, Hero Action or manual secondary target. Unraveling and reconstitution require their respective perks."
+					"details": "The offer exists only right after the first spell resolves; declining or taking any other action forfeits it without spending a use. The follow-up uses ordinary targeting and legality, cannot issue an Order and cannot trigger another double cast. A double cast is complete once the follow-up spell resolves."
 				}
 			},
 			"perks": [
 				{
-					"id": "new-horizons:metamagic.conservedFormula",
-					"name": "Conserved Formula",
+					"id": "new-horizons:metamagic.arcaneWard",
+					"name": "Arcane Ward",
 					"requires": "basic",
-					"description": "Refund 100% of actual Mana paid when a valid single-target spell ultimately fails through full resistance, after any debuff retry. The Hero Action remains spent.",
+					"description": "After each double cast, every friendly stack gains a shield absorbing Spell Power × 5 damage until this hero's next round.",
 					"effect": {
 						"status": "active",
-						"description": "Refund 100% of actual Mana paid when a valid single-target spell ultimately fails through full resistance, after any debuff retry. The Hero Action remains spent."
+						"description": "After each double cast, every friendly stack gains a shield absorbing Spell Power × 5 damage until this hero's next round."
 					},
-					"details": "No refund for cancellation, invalid targets, immunity rejection, absorption or ordinary damage reduced to zero."
+					"details": "Does not stack: a later double cast refreshes the shield instead of adding to it."
 				},
 				{
-					"id": "new-horizons:metamagic.disruptiveCasting",
-					"name": "Disruptive Casting",
+					"id": "new-horizons:metamagic.manaSiphon",
+					"name": "Mana Siphon",
 					"requires": "basic",
-					"description": "Destroy three shots from each enemy stack actually damaged by the original hero spell, once per stack per cast.",
+					"description": "Each double cast drains 4 Mana from the enemy hero to this hero.",
 					"effect": {
 						"status": "active",
-						"description": "Destroy three shots from each enemy stack actually damaged by the original hero spell, once per stack per cast."
+						"description": "Each double cast drains 4 Mana from the enemy hero to this hero."
 					},
-					"details": "Does not remove Defend, retaliation or Creature Activations. Multiple damage packets do not repeat the ammunition loss."
+					"details": "Limited to the enemy hero's available Mana. No enemy hero means no drain."
 				},
 				{
-					"id": "new-horizons:metamagic.unravelingMagic",
-					"name": "Unraveling Magic",
+					"id": "new-horizons:metamagic.deepReserves",
+					"name": "Deep Reserves",
 					"requires": "basic",
-					"description": "Damaging hero spells attempt to remove enemy enchantments at 20/30/40%. Each normalized removed Mana deals 10 magical damage.",
+					"description": "+1 Metamagic use per combat.",
 					"effect": {
 						"status": "active",
-						"description": "Damaging hero spells attempt to remove enemy enchantments at 20/30/40%. Each normalized removed Mana deals 10 magical damage."
-					},
-					"details": "Damaging hero spells have a 20/30/40% chance per eligible temporary enemy enchantment to remove it after original damage. Each normalized removed Mana deals 10 magical damage. One attempt per original cast, recipient and logical effect; no attempts from rejected or fully resisted casts, overflow, ongoing damage or triggered damage. Normalize mass costs to their single-target family; Orders, traits, equipment and physical afflictions provide no energy."
+						"description": "+1 Metamagic use per combat."
+					}
 				},
 				{
-					"id": "new-horizons:metamagic.reconstitutingMagic",
-					"name": "Reconstituting Magic",
+					"id": "new-horizons:metamagic.formulaRecovery",
+					"name": "Formula Reserve",
 					"requires": "basic",
-					"description": "Successful buffs attempt to remove hostile magical debuffs at 20/30/40%. Each normalized removed Mana provides 15 shared healing and resurrection HP.",
+					"description": "Restore 3 Mana after each double cast.",
 					"effect": {
 						"status": "active",
-						"description": "Successful buffs attempt to remove hostile magical debuffs at 20/30/40%. Each normalized removed Mana provides 15 shared healing and resurrection HP."
+						"description": "Restore 3 Mana after each double cast."
 					},
-					"details": "Successful buffs have a 20/30/40% chance per hostile magical debuff to remove it from surviving friendly recipients. Each normalized removed Mana provides 15 shared healing and resurrection HP. Works on creature bodies including Golems and Gargoyles, up to original strength. No destroyed remains, corpse retargeting, permanent summoned recruits or energy from friendly-origin curses. Count logical effects once and normalize mass costs."
+					"details": "Never above the hero's maximum Mana."
 				},
 				{
-					"id": "new-horizons:metamagic.spellSculpting",
-					"name": "Spell Sculpting",
+					"id": "new-horizons:metamagic.arcaneCycle",
+					"name": "Arcane Cycle",
 					"requires": "advanced",
-					"description": "Your damaging hero spells deal no damage to friendly creatures, replacing the core friendly-fire reduction.",
+					"description": "At the start of every third round, regain one spent Metamagic use.",
 					"effect": {
 						"status": "active",
-						"description": "Your damaging hero spells deal no damage to friendly creatures, replacing the core friendly-fire reduction."
+						"description": "At the start of every third round, regain one spent Metamagic use."
 					},
-					"details": "Applies regardless of spell geometry, including owned spell-created hazards. Enemy spells, ordinary creature attacks and unrelated terrain are unchanged."
+					"details": "Never above the combat maximum."
 				},
 				{
-					"id": "new-horizons:metamagic.widenSpells",
-					"name": "Widen Spells",
+					"id": "new-horizons:metamagic.afterglow",
+					"name": "Afterglow",
 					"requires": "advanced",
-					"description": "Eligible conventional aimed area spells gain one extra hex ring, without additional Mana cost.",
+					"description": "Spells cast as part of a double cast last one additional round.",
 					"effect": {
 						"status": "active",
-						"description": "Eligible conventional aimed area spells gain one extra hex ring, without additional Mana cost."
+						"description": "Spells cast as part of a double cast last one additional round."
 					},
-					"details": "Single-target, chain, global, mass, line, cone and persistent-field spells keep their geometry. Force Lance remains single-target."
+					"details": "Affects only spells with a duration."
 				},
 				{
-					"id": "new-horizons:metamagic.levitation",
-					"name": "Levitation",
+					"id": "new-horizons:metamagic.crescendo",
+					"name": "Crescendo",
 					"requires": "advanced",
-					"description": "Your beneficial enchantments also grant Flying for their own duration.",
+					"description": "Each spent Metamagic use grants +5 Spell Power for the rest of the combat.",
 					"effect": {
 						"status": "active",
-						"description": "Your beneficial enchantments also grant Flying for their own duration."
-					},
-					"details": "Instant healing and spells without an enchantment lifetime grant no flight. Original spell-specific target restrictions remain."
+						"description": "Each spent Metamagic use grants +5 Spell Power for the rest of the combat."
+					}
 				},
 				{
-					"id": "new-horizons:metamagic.arcaneBallistics",
-					"name": "Arcane Ballistics",
+					"id": "new-horizons:metamagic.cleansingWeave",
+					"name": "Cleansing Weave",
 					"requires": "advanced",
-					"description": "Creatures carrying your enchantments can shoot while engaged by adjacent enemies.",
+					"description": "Each double cast removes one negative magical effect from every friendly stack.",
 					"effect": {
 						"status": "active",
-						"description": "Creatures carrying your enchantments can shoot while engaged by adjacent enemies."
-					},
-					"details": "Normal ammunition and other shooting penalties remain. Includes Focus Magic converted shooters; does not grant shooting to otherwise unenchanted nonshooters, extra attacks or creature spellcasting."
+						"description": "Each double cast removes one negative magical effect from every friendly stack."
+					}
 				},
 				{
-					"id": "new-horizons:metamagic.arcaneCascade",
-					"name": "Arcane Cascade",
+					"id": "new-horizons:metamagic.grandWeaving",
+					"name": "Grand Weaving",
 					"requires": "expert",
-					"description": "Arcane Overflow strikes the two nearest distinct other enemies simultaneously. Each receives the full spill amount before its normal magical defenses.",
+					"description": "+2 Metamagic uses per combat.",
 					"effect": {
 						"status": "active",
-						"description": "Arcane Overflow strikes the two nearest distinct other enemies simultaneously. Each receives the full spill amount before its normal magical defenses."
-					},
-					"details": "One remaining secondary receives the spill once. Damage only: no division, revisits, further jumps, pin, debuffs, destroyed-remains propagation or secondary unraveling attempts."
+						"description": "+2 Metamagic uses per combat."
+					}
 				},
 				{
-					"id": "new-horizons:metamagic.empoweredSpells",
-					"name": "Empowered Spells",
+					"id": "new-horizons:metamagic.spellstorm",
+					"name": "Spellstorm",
 					"requires": "expert",
-					"description": "Your single-target damaging hero spells cannot be resisted. Magical immunity, protection and damage reduction still apply.",
+					"description": "After the third double cast in a combat, this hero's spells cost 25% less Mana for the rest of that combat.",
 					"effect": {
 						"status": "active",
-						"description": "Your single-target damaging hero spells cannot be resisted. Magical immunity, protection and damage reduction still apply."
+						"description": "After the third double cast in a combat, this hero's spells cost 25% less Mana for the rest of that combat."
 					},
-					"details": "Debuffs, Forced Recall, area, chain and global spells retain normal resistance and applicable retry rules. Force Lance retains its separate stronger bypass and exactly one-round pin."
+					"details": "Ordinary Mana rounding applies."
 				}
 			]
 		},
@@ -3920,10 +3925,10 @@
 					"id": "new-horizons:shroudOfMalassa.veiledMovement",
 					"name": "Veiled Movement",
 					"requires": "basic",
-					"description": "Ghost Walk movement does not trigger explicitly movement-based reaction attacks.",
+					"description": "Moves that pass through an occupied hex do not provoke attacks of opportunity or Overwatch.",
 					"effect": {
 						"status": "active",
-						"description": "Ghost Walk movement does not trigger explicitly movement-based reaction attacks."
+						"description": "Moves that pass through an occupied hex do not provoke attacks of opportunity or Overwatch."
 					}
 				},
 				{
@@ -3945,7 +3950,7 @@
 						"status": "active",
 						"description": "Your hero deals +15% spell damage to flanked enemies."
 					},
-					"details": "Your hero gains +15% spell damage against each enemy that is currently flanked. Count the condition once, regardless of how many friendly stacks flank the target."
+					"details": "Your hero gains +15% spell damage against each enemy that is currently flanked. Count the condition once, regardless of how many friendly stacks flank the target. The target's Magic Resistance weakens the mark."
 				},
 				{
 					"id": "new-horizons:shroudOfMalassa.shadowAssault",
@@ -3971,10 +3976,10 @@
 					"id": "new-horizons:shroudOfMalassa.evasiveShroud",
 					"name": "Evasive Shroud",
 					"requires": "advanced",
-					"description": "After making a flanking attack, the attacker receives 15% physical damage reduction until its next activation.",
+					"description": "After making a flanking attack, the attacker gains +15% Melee and Ranged Resistance until its next activation.",
 					"effect": {
 						"status": "active",
-						"description": "After making a flanking attack, the attacker receives 15% physical damage reduction until its next activation."
+						"description": "After making a flanking attack, the attacker gains +15% Melee and Ranged Resistance until its next activation."
 					}
 				},
 				{
@@ -3996,7 +4001,7 @@
 						"status": "active",
 						"description": "Flanking melee hits make enemies take +20% damage from your hero’s spells until their next activation; this adds to Shadow Hex."
 					},
-					"details": "A flanking melee hit makes its target take 20 additional percentage points of damage from this hero’s spells until the target’s next activation. Reapplication refreshes the duration rather than stacking. Add this bonus to Shadow Hex when both apply."
+					"details": "A flanking melee hit makes its target take 20 additional percentage points of damage from this hero’s spells until the target’s next activation. Reapplication refreshes the duration rather than stacking. Add this bonus to Shadow Hex when both apply. The target's Magic Resistance weakens the mark."
 				},
 				{
 					"id": "new-horizons:shroudOfMalassa.encircledDoom",
@@ -4204,12 +4209,27 @@
 					"id": "new-horizons:necromancy.darkConversion",
 					"name": "Boneward",
 					"requires": "basic",
-					"description": "Your Skeletons and Skeleton Warriors gain a 50% chance to resist eligible hostile spells.",
+					"description": "Your Skeletons and Skeleton Warriors gain +30% Magic Resistance.",
 					"effect": {
 						"status": "active",
-						"description": "Your Skeletons and Skeleton Warriors gain a 50% chance to resist eligible hostile spells."
+						"description": "Your Skeletons and Skeleton Warriors gain +30% Magic Resistance."
 					},
-					"details": "Skeletons and Skeleton Warriors commanded by this hero gain 50% Magic Resistance against eligible hostile spells. This is a chance to resist the spell, not damage reduction."
+					"effects": {
+						"bonewardMagicResistance": {
+							"type": "RESISTANCE",
+							"subtype": "resistanceMagic",
+							"val": 3000,
+							"valueType": "ADDITIVE_VALUE",
+							"limiters": [
+								{
+									"type": "CREATURE_TYPE_LIMITER",
+									"creature": "core:skeleton",
+									"includeUpgrades": true
+								}
+							]
+						}
+					},
+					"details": "Skeletons and Skeleton Warriors commanded by this hero gain +30% Magic Resistance. It reduces magical damage and weakens or shortens hostile effects; it never rejects a spell."
 				},
 				{
 					"id": "new-horizons:necromancy.blackHarvest",
@@ -4230,6 +4250,20 @@
 					"effect": {
 						"status": "active",
 						"description": "Skeletons and Skeleton Warriors commanded by this hero gain +2 Speed. Initiative is unchanged."
+					},
+					"effects": {
+						"deathMarchSpeed": {
+							"type": "STACKS_MOVEMENT_RANGE",
+							"val": 2,
+							"valueType": "ADDITIVE_VALUE",
+							"limiters": [
+								{
+									"type": "CREATURE_TYPE_LIMITER",
+									"creature": "core:skeleton",
+									"includeUpgrades": true
+								}
+							]
+						}
 					}
 				},
 				{
@@ -4256,10 +4290,38 @@
 					"id": "new-horizons:necromancy.deathLord",
 					"name": "Graveplate",
 					"requires": "advanced",
-					"description": "Skeletons and Skeleton Warriors commanded by this hero take 20% less physical damage.",
+					"description": "Skeletons and Skeleton Warriors commanded by this hero gain +20% Melee and Ranged Resistance.",
 					"effect": {
 						"status": "active",
-						"description": "Skeletons and Skeleton Warriors commanded by this hero take 20% less physical damage."
+						"description": "Skeletons and Skeleton Warriors commanded by this hero gain +20% Melee and Ranged Resistance."
+					},
+					"effects": {
+						"graveplateMeleeResistance": {
+							"type": "RESISTANCE",
+							"subtype": "resistanceMelee",
+							"val": 2000,
+							"valueType": "ADDITIVE_VALUE",
+							"limiters": [
+								{
+									"type": "CREATURE_TYPE_LIMITER",
+									"creature": "core:skeleton",
+									"includeUpgrades": true
+								}
+							]
+						},
+						"graveplateRangedResistance": {
+							"type": "RESISTANCE",
+							"subtype": "resistanceRanged",
+							"val": 2000,
+							"valueType": "ADDITIVE_VALUE",
+							"limiters": [
+								{
+									"type": "CREATURE_TYPE_LIMITER",
+									"creature": "core:skeleton",
+									"includeUpgrades": true
+								}
+							]
+						}
 					}
 				},
 				{
@@ -4270,6 +4332,20 @@
 					"effect": {
 						"status": "active",
 						"description": "Skeletons and Skeleton Warriors commanded by this hero gain +3 Luck, subject to the normal Luck limit."
+					},
+					"effects": {
+						"deadMansLuck": {
+							"type": "LUCK",
+							"val": 3,
+							"valueType": "ADDITIVE_VALUE",
+							"limiters": [
+								{
+									"type": "CREATURE_TYPE_LIMITER",
+									"creature": "core:skeleton",
+									"includeUpgrades": true
+								}
+							]
+						}
 					}
 				},
 				{
@@ -4280,6 +4356,21 @@
 					"effect": {
 						"status": "active",
 						"description": "Your Skeletons and Skeleton Warriors strike twice on normal melee attacks; retaliations remain unchanged."
+					},
+					"effects": {
+						"tombGuardDoubleStrike": {
+							"type": "ADDITIONAL_ATTACK",
+							"val": 1,
+							"valueType": "INDEPENDENT_MAX",
+							"effectRange": "ONLY_MELEE_FIGHT",
+							"limiters": [
+								{
+									"type": "CREATURE_TYPE_LIMITER",
+									"creature": "core:skeleton",
+									"includeUpgrades": true
+								}
+							]
+						}
 					},
 					"details": "Skeletons and Skeleton Warriors commanded by this hero strike twice when making a normal melee attack. Retaliations are unchanged. Multiple Double Strike effects do not add more strikes."
 				},
@@ -4439,28 +4530,28 @@
 			"description": "Defending stacks use your hero’s Defense to gain protection, pre-emptive retaliation and damage reflection.",
 			"ranks": {
 				"basic": {
-					"description": "Defending stacks gain physical protection based on your hero’s Defense and strike the first melee attacker for 50% damage.",
+					"description": "Defending stacks gain Melee and Ranged Resistance based on your hero’s Defense, up to 10%, and strike the first melee attacker for 50% damage.",
 					"effect": {
 						"status": "active",
-						"description": "Defending stacks gain physical protection based on your hero’s Defense and strike the first melee attacker for 50% damage."
+						"description": "Defending stacks gain Melee and Ranged Resistance based on your hero’s Defense, up to 10%, and strike the first melee attacker for 50% damage."
 					},
-					"details": "While a friendly stack Defends, it gains additional physical damage reduction equal to 5% + 0.10% × Hero Defense until its next activation. The first melee attacker is struck pre-emptively for 50% normal damage."
+					"details": "While a friendly stack Defends, it gains Melee and Ranged Resistance equal to 5% + 0.10% × Hero Defense, at most 10%, until its next activation. The first melee attacker is struck pre-emptively for 50% normal damage."
 				},
 				"advanced": {
-					"description": "Defending stacks gain physical protection based on your hero’s Defense and strike the first melee attacker for 75% damage while reflecting 25% of melee damage received.",
+					"description": "Defending stacks gain Melee and Ranged Resistance based on your hero’s Defense, up to 15%, and strike the first melee attacker for 75% damage while reflecting 25% of melee damage received.",
 					"effect": {
 						"status": "active",
-						"description": "Defending stacks gain physical protection based on your hero’s Defense and strike the first melee attacker for 75% damage while reflecting 25% of melee damage received."
+						"description": "Defending stacks gain Melee and Ranged Resistance based on your hero’s Defense, up to 15%, and strike the first melee attacker for 75% damage while reflecting 25% of melee damage received."
 					},
-					"details": "Bulwark reduction becomes 7.5% + 0.15% × Hero Defense; pre-emptive damage becomes 75%; the stack reflects 25% of actual melee physical damage received after reductions."
+					"details": "Bulwark Resistance becomes 7.5% + 0.15% × Hero Defense, at most 15%; pre-emptive damage becomes 75%; the stack reflects 25% of actual melee physical damage received after reductions."
 				},
 				"expert": {
-					"description": "Defending stacks gain physical protection based on your hero’s Defense and strike the first melee attacker for 100% damage while reflecting 50% of melee damage received.",
+					"description": "Defending stacks gain Melee and Ranged Resistance based on your hero’s Defense, up to 20%, and strike the first melee attacker for 100% damage while reflecting 50% of melee damage received.",
 					"effect": {
 						"status": "active",
-						"description": "Defending stacks gain physical protection based on your hero’s Defense and strike the first melee attacker for 100% damage while reflecting 50% of melee damage received."
+						"description": "Defending stacks gain Melee and Ranged Resistance based on your hero’s Defense, up to 20%, and strike the first melee attacker for 100% damage while reflecting 50% of melee damage received."
 					},
-					"details": "Bulwark reduction becomes 10% + 0.20% × Hero Defense; pre-emptive damage becomes 100%; melee reflection becomes 50%."
+					"details": "Bulwark Resistance becomes 10% + 0.20% × Hero Defense, at most 20%; pre-emptive damage becomes 100%; melee reflection becomes 50%."
 				}
 			},
 			"perks": [
@@ -4468,10 +4559,10 @@
 					"id": "new-horizons:bulwarkOfTheMire.mireborn",
 					"name": "Mireborn",
 					"requires": "basic",
-					"description": "On swamp or rough terrain, Bulwark grants an additional 5 percentage points of physical damage reduction.",
+					"description": "On swamp or rough terrain, Bulwark grants an additional +5% Melee and Ranged Resistance.",
 					"effect": {
 						"status": "active",
-						"description": "On swamp or rough terrain, Bulwark grants an additional 5 percentage points of physical damage reduction."
+						"description": "On swamp or rough terrain, Bulwark grants an additional +5% Melee and Ranged Resistance."
 					}
 				},
 				{
@@ -4540,20 +4631,20 @@
 					"id": "new-horizons:bulwarkOfTheMire.sharedCover",
 					"name": "Shared Cover",
 					"requires": "advanced",
-					"description": "Adjacent friendly stacks that are also Defending receive half of this hero's Bulwark damage-reduction bonus.",
+					"description": "Adjacent friendly stacks that are also Defending gain half of this hero's Bulwark Resistance, up to 10%.",
 					"effect": {
 						"status": "active",
-						"description": "Adjacent friendly stacks that are also Defending receive half of this hero's Bulwark damage-reduction bonus."
+						"description": "Adjacent friendly stacks that are also Defending gain half of this hero's Bulwark Resistance, up to 10%."
 					}
 				},
 				{
 					"id": "new-horizons:bulwarkOfTheMire.immovable",
 					"name": "Immovable",
 					"requires": "expert",
-					"description": "While Defending, the first physical creature attack against each Bulwark stack each round deals an additional 25% less final damage.",
+					"description": "While Defending, each Bulwark stack gains +10% Melee and Ranged Resistance against the first creature attack it receives each round.",
 					"effect": {
 						"status": "active",
-						"description": "While Defending, the first physical creature attack against each Bulwark stack each round deals an additional 25% less final damage."
+						"description": "While Defending, each Bulwark stack gains +10% Melee and Ranged Resistance against the first creature attack it receives each round."
 					}
 				},
 				{
@@ -4570,148 +4661,429 @@
 		},
 		"new-horizons:elementalRebirth": {
 			"id": "new-horizons:elementalRebirth",
-			"name": "Elemental Attunement",
+			"name": "Elemental Tides",
 			"domain": "Faction",
 			"availability": "Conflux heroes only",
-			"description": "Casting an elemental hero spell Attunes matching Elementals, Firebirds and Phoenixes for the remainder of combat.",
+			"description": "Each combat round brings one tide, cycling Fire, Air, Water and Earth. Your matching Elementals gain that tide's bonuses for the round.",
 			"ranks": {
 				"basic": {
-					"description": "Attuned creatures deal +20% attack damage for the remainder of combat.",
+					"description": "Tide bonuses: Fire +25% damage; Air +25% Initiative, +3 Attack, +1 Speed; Water +3 Defense and 15% slowing attacks; Earth +10% Melee and Ranged Resistance and +2 Defense, +1 retaliation.",
 					"effect": {
 						"status": "active",
-						"description": "Attuned creatures deal +20% attack damage for the remainder of combat."
+						"description": "Tide bonuses: Fire +25% damage; Air +25% Initiative, +3 Attack, +1 Speed; Water +3 Defense and 15% slowing attacks; Earth +10% Melee and Ranged Resistance and +2 Defense, +1 retaliation."
 					},
-					"details": "Successfully casting a Fire, Water, Air or Earth hero spell Attunes the corresponding Elemental family. Firebirds and Phoenixes qualify for any element. Attunement applies to melee attacks, ranged attacks and retaliations, and never stacks."
+					"details": "Tides cycle Fire, Air, Water, Earth from the first round and cannot be changed. Fire and Plasma Elementals ride the Fire tide, Air and Storm the Air tide, Water and Ice the Water tide, Earth and Magma the Earth tide. No hero action, spell or Mana is used. A Water-tide attack lowers its target's Speed and Initiative by 15% until the target's next activation."
 				},
 				"advanced": {
-					"description": "Attuned creatures deal +30% attack damage for the remainder of combat.",
+					"description": "Tide bonuses: Fire +35% damage; Air +35% Initiative, +5 Attack, +2 Speed; Water +5 Defense and 20% slowing attacks; Earth +15% Melee and Ranged Resistance and +4 Defense, +1 retaliation.",
 					"effect": {
 						"status": "active",
-						"description": "Attuned creatures deal +30% attack damage for the remainder of combat."
+						"description": "Tide bonuses: Fire +35% damage; Air +35% Initiative, +5 Attack, +2 Speed; Water +5 Defense and 20% slowing attacks; Earth +15% Melee and Ranged Resistance and +4 Defense, +1 retaliation."
 					},
-					"details": "Successfully casting a Fire, Water, Air or Earth hero spell Attunes the corresponding Elemental family. Firebirds and Phoenixes qualify for any element. Attunement applies to melee attacks, ranged attacks and retaliations, and never stacks."
+					"details": "Tides cycle Fire, Air, Water, Earth from the first round and cannot be changed. Fire and Plasma Elementals ride the Fire tide, Air and Storm the Air tide, Water and Ice the Water tide, Earth and Magma the Earth tide. No hero action, spell or Mana is used. A Water-tide attack lowers its target's Speed and Initiative by 20% until the target's next activation."
 				},
 				"expert": {
-					"description": "Attuned creatures deal +40% attack damage for the remainder of combat.",
+					"description": "Tide bonuses: Fire +50% damage; Air +50% Initiative, +7 Attack, +3 Speed; Water +7 Defense and 25% slowing attacks; Earth +20% Melee and Ranged Resistance and +6 Defense, +1 retaliation.",
 					"effect": {
 						"status": "active",
-						"description": "Attuned creatures deal +40% attack damage for the remainder of combat."
+						"description": "Tide bonuses: Fire +50% damage; Air +50% Initiative, +7 Attack, +3 Speed; Water +7 Defense and 25% slowing attacks; Earth +20% Melee and Ranged Resistance and +6 Defense, +1 retaliation."
 					},
-					"details": "Successfully casting a Fire, Water, Air or Earth hero spell Attunes the corresponding Elemental family. Firebirds and Phoenixes qualify for any element. Attunement applies to melee attacks, ranged attacks and retaliations, and never stacks."
+					"details": "Tides cycle Fire, Air, Water, Earth from the first round and cannot be changed. Fire and Plasma Elementals ride the Fire tide, Air and Storm the Air tide, Water and Ice the Water tide, Earth and Magma the Earth tide. No hero action, spell or Mana is used. A Water-tide attack lowers its target's Speed and Initiative by 25% until the target's next activation."
 				}
 			},
 			"perks": [
 				{
-					"id": "new-horizons:elementalRebirth.elementalAttunement",
-					"name": "Magma Weapons",
+					"id": "new-horizons:elementalRebirth.emberWake",
+					"name": "Ember Wake",
 					"requires": "basic",
-					"description": "Attuned creatures deal an additional +20 percentage points of melee attack and retaliation damage.",
+					"description": "During the Fire tide, matching Elementals' attacks lower the target's Defense by 20% until its next activation.",
 					"effect": {
 						"status": "active",
-						"description": "Attuned creatures deal an additional +20 percentage points of melee attack and retaliation damage."
+						"description": "During the Fire tide, matching Elementals' attacks lower the target's Defense by 20% until its next activation."
 					}
 				},
 				{
-					"id": "new-horizons:elementalRebirth.swiftRebirth",
-					"name": "Storm Bolts",
+					"id": "new-horizons:elementalRebirth.galeStrike",
+					"name": "Gale Strike",
 					"requires": "basic",
-					"description": "Attuned creatures deal an additional +20 percentage points of ranged attack damage.",
+					"description": "During the Air tide, Air and Storm Elementals shoot without any distance or range penalty.",
 					"effect": {
 						"status": "active",
-						"description": "Attuned creatures deal an additional +20 percentage points of ranged attack damage."
+						"description": "During the Air tide, Air and Storm Elementals shoot without any distance or range penalty."
 					}
 				},
 				{
-					"id": "new-horizons:elementalRebirth.elementalConduit",
-					"name": "Elemental Conduit",
+					"id": "new-horizons:elementalRebirth.riptide",
+					"name": "Riptide",
 					"requires": "basic",
-					"description": "Your hero's damaging spells deal 15% more damage.",
+					"description": "During the Water tide, an enemy that melee-attacks a matching Elemental is slowed by the tide's Water percentage.",
 					"effect": {
 						"status": "active",
-						"description": "Your hero's damaging spells deal 15% more damage."
-					}
-				},
-				{
-					"id": "new-horizons:elementalRebirth.primalBurst",
-					"name": "Water Veil",
-					"requires": "basic",
-					"description": "Attuned creatures take 20% less magical damage from spells.",
-					"effect": {
-						"status": "active",
-						"description": "Attuned creatures take 20% less magical damage from spells."
-					}
-				},
-				{
-					"id": "new-horizons:elementalRebirth.greaterEssence",
-					"name": "Greater Essence",
-					"requires": "advanced",
-					"description": "Your Elementals, Firebirds and Phoenixes gain 25% maximum HP.",
-					"effect": {
-						"status": "active",
-						"description": "Your Elementals, Firebirds and Phoenixes gain 25% maximum HP."
-					}
-				},
-				{
-					"id": "new-horizons:elementalRebirth.adaptiveElement",
-					"name": "Stonebound Magic",
-					"requires": "advanced",
-					"description": "All friendly creatures take 0.25% less physical damage per point of your hero's final Spell Power, capped at 15%.",
-					"effect": {
-						"status": "active",
-						"description": "All friendly creatures take 0.25% less physical damage per point of your hero's final Spell Power, capped at 15%."
+						"description": "During the Water tide, an enemy that melee-attacks a matching Elemental is slowed by the tide's Water percentage."
 					},
-					"details": "Physical reduction is min(1500, 25 × final hero Spell Power) basis points, independent of Skill rank and Attunement. Apply only to physical damage components and multiply with independent protection. Perfect Convergence contributes through actual Spell Power."
+					"details": "The attacker loses the Water tide's Speed and Initiative percentage until its next activation. Retaliations do not trigger Riptide."
 				},
 				{
-					"id": "new-horizons:elementalRebirth.rebirthChain",
-					"name": "Primal Vigilance",
-					"requires": "advanced",
-					"description": "Attuned creatures gain one additional retaliation per round.",
+					"id": "new-horizons:elementalRebirth.bedrock",
+					"name": "Bedrock",
+					"requires": "basic",
+					"description": "During the Earth tide, friendly stacks next to a matching Elemental gain +10% Melee and Ranged Resistance.",
 					"effect": {
 						"status": "active",
-						"description": "Attuned creatures gain one additional retaliation per round."
-					},
-					"details": "Increase the normal retaliation allowance by one while Attuned, preserving retaliations already spent. Repeated elemental casts do not replenish the allowance; normal round resets and retaliation restrictions still apply."
+						"description": "During the Earth tide, friendly stacks next to a matching Elemental gain +10% Melee and Ranged Resistance."
+					}
 				},
 				{
-					"id": "new-horizons:elementalRebirth.elementalCataclysm",
-					"name": "Elemental Cataclysm",
+					"id": "new-horizons:elementalRebirth.spiritCurrent",
+					"name": "Spirit Current",
 					"requires": "advanced",
-					"description": "Your hero's elemental area-damage spells deal 25% more damage.",
+					"description": "Pixies, Sprites, Faeries and Wisps gain half of the current tide's bonuses.",
 					"effect": {
 						"status": "active",
-						"description": "Your hero's elemental area-damage spells deal 25% more damage."
-					},
-					"details": "Requires both an elemental spell tag and explicit area-damage eligibility. Chain and other multi-target spells do not automatically qualify. Adds to Elemental Conduit for +40% spell damage when both apply."
+						"description": "Pixies, Sprites, Faeries and Wisps gain half of the current tide's bonuses."
+					}
 				},
 				{
-					"id": "new-horizons:elementalRebirth.phoenixSpark",
-					"name": "Primordial Host",
+					"id": "new-horizons:elementalRebirth.confluence",
+					"name": "Confluence",
+					"requires": "advanced",
+					"description": "When a tide ends, its Elementals gain +3% damage for the rest of the combat, up to +12%.",
+					"effect": {
+						"status": "active",
+						"description": "When a tide ends, its Elementals gain +3% damage for the rest of the combat, up to +12%."
+					}
+				},
+				{
+					"id": "new-horizons:elementalRebirth.ebb",
+					"name": "Ebb",
+					"requires": "advanced",
+					"description": "Elementals outside the current tide gain +10% to all three Resistances.",
+					"effect": {
+						"status": "active",
+						"description": "Elementals outside the current tide gain +10% to all three Resistances."
+					},
+					"details": "Melee, Ranged and Magic Resistance."
+				},
+				{
+					"id": "new-horizons:elementalRebirth.swell",
+					"name": "Swell",
+					"requires": "advanced",
+					"description": "When a tide begins, its matching Elementals gain a shield of 10% of the stack's total HP for that round.",
+					"effect": {
+						"status": "active",
+						"description": "When a tide begins, its matching Elementals gain a shield of 10% of the stack's total HP for that round."
+					},
+					"details": "The shield absorbs damage before hit points, is not healing and expires at the end of the round."
+				},
+				{
+					"id": "new-horizons:elementalRebirth.phoenixTide",
+					"name": "Phoenix Tide",
 					"requires": "expert",
-					"description": "Your Elementals, Firebirds and Phoenixes deal +15% direct creature-attack and retaliation damage.",
+					"description": "Firebirds and Phoenixes ride every tide.",
 					"effect": {
 						"status": "active",
-						"description": "Your Elementals, Firebirds and Phoenixes deal +15% direct creature-attack and retaliation damage.",
-						"parameters": {
-							"directAttackDamagePercent": 15
-						}
-					},
-					"details": "A standing damage bonus independent of Elemental Attunement. Includes melee, ranged and retaliation attacks, including magical creature attacks. Excludes hero spells, healing, reflection, damage-over-time and unrelated triggered damage; this does not create a slot permission or change creature tiers."
+						"description": "Firebirds and Phoenixes ride every tide."
+					}
 				},
 				{
-					"id": "new-horizons:elementalRebirth.perfectConvergence",
-					"name": "Perfect Convergence",
+					"id": "new-horizons:elementalRebirth.lingeringTide",
+					"name": "Lingering Tide",
 					"requires": "expert",
-					"description": "Increase your hero's actual Spell Power by 25%.",
+					"description": "The previous tide's bonuses last one more round at half strength.",
 					"effect": {
 						"status": "active",
-						"description": "Increase your hero's actual Spell Power by 25%."
+						"description": "The previous tide's bonuses last one more round at half strength."
+					},
+					"details": "Half strength rounds down. The extra retaliation and shooting without a range penalty do not linger."
+				}
+			]
+		},
+		"new-horizons:warcast": {
+			"id": "new-horizons:warcast",
+			"name": "Warcasting",
+			"domain": "Hybrid",
+			"availability": "All heroes",
+			"description": "Your Orders are stronger on friendly stacks that carry your spells.",
+			"ranks": {
+				"basic": {
+					"description": "Orders are 20% stronger on friendly stacks that carry your beneficial spells.",
+					"effect": {
+						"status": "active",
+						"description": "Orders are 20% stronger on friendly stacks that carry your beneficial spells."
+					},
+					"details": "When you issue an Order, each friendly stack it affects that carries at least one beneficial spell you cast is warcast for that Order: the Order's numbers on that stack rise by 20% of their value, rounded down. This is checked once, when the Order is issued: a later Dispel or a new spell does not change it. Durations, targets and Morale do not change, and the usual caps still apply. Focus Fire! also warcasts all its shooters when the chosen enemy carries one of your hostile spells. Prayers, specialty marks and spells cast by creatures do not count."
+				},
+				"advanced": {
+					"description": "Orders are 35% stronger on friendly stacks that carry your beneficial spells.",
+					"effect": {
+						"status": "active",
+						"description": "Orders are 35% stronger on friendly stacks that carry your beneficial spells."
+					},
+					"details": "When you issue an Order, each friendly stack it affects that carries at least one beneficial spell you cast is warcast for that Order: the Order's numbers on that stack rise by 35% of their value, rounded down. This is checked once, when the Order is issued: a later Dispel or a new spell does not change it. Durations, targets and Morale do not change, and the usual caps still apply. Focus Fire! also warcasts all its shooters when the chosen enemy carries one of your hostile spells. Prayers, specialty marks and spells cast by creatures do not count."
+				},
+				"expert": {
+					"description": "Orders are 50% stronger on friendly stacks that carry your beneficial spells.",
+					"effect": {
+						"status": "active",
+						"description": "Orders are 50% stronger on friendly stacks that carry your beneficial spells."
+					},
+					"details": "When you issue an Order, each friendly stack it affects that carries at least one beneficial spell you cast is warcast for that Order: the Order's numbers on that stack rise by 50% of their value, rounded down. This is checked once, when the Order is issued: a later Dispel or a new spell does not change it. Durations, targets and Morale do not change, and the usual caps still apply. Focus Fire! also warcasts all its shooters when the chosen enemy carries one of your hostile spells. Prayers, specialty marks and spells cast by creatures do not count."
+				}
+			},
+			"perks": [
+				{
+					"id": "new-horizons:warcast.fieldEnchanter",
+					"name": "Field Enchanter",
+					"requires": "basic",
+					"description": "Your beneficial spells cost 2 less Mana (minimum 1) on a stack under one of your Orders.",
+					"effect": {
+						"status": "active",
+						"description": "Your beneficial spells cost 2 less Mana (minimum 1) on a stack under one of your Orders."
+					},
+					"details": "A beneficial hero spell aimed at a friendly stack that is under one of your active Orders costs 2 less Mana, never less than 1. Spells without a target stack keep their cost."
+				},
+				{
+					"id": "new-horizons:warcast.kindledEdge",
+					"name": "Kindled Edge",
+					"requires": "basic",
+					"description": "Warcast stacks deal 5% more damage while their Order lasts.",
+					"effect": {
+						"status": "active",
+						"description": "Warcast stacks deal 5% more damage while their Order lasts."
+					},
+					"details": "While an Order lasts on a stack it warcast, that stack's attacks and retaliations deal 5% more damage. A stack warcast by two Orders still gains 5% once."
+				},
+				{
+					"id": "new-horizons:warcast.commandersMeditation",
+					"name": "Commander's Meditation",
+					"requires": "basic",
+					"description": "Issuing an Order that warcasts a stack restores 3 Mana, once per round.",
+					"effect": {
+						"status": "active",
+						"description": "Issuing an Order that warcasts a stack restores 3 Mana, once per round."
+					},
+					"details": "When you issue an Order that warcasts at least one friendly stack, you regain 3 Mana, at most once per round and never above your maximum."
+				},
+				{
+					"id": "new-horizons:warcast.layeredEnchantment",
+					"name": "Layered Enchantment",
+					"requires": "basic",
+					"description": "Stacks carrying two or more different spells of yours get 10 more points of warcast bonus.",
+					"effect": {
+						"status": "active",
+						"description": "Stacks carrying two or more different spells of yours get 10 more points of warcast bonus."
+					},
+					"details": "A warcast stack carrying two or more different beneficial spells you cast gets 10 more percentage points of warcast bonus for that Order."
+				},
+				{
+					"id": "new-horizons:warcast.sustainingCommand",
+					"name": "Sustaining Command",
+					"requires": "advanced",
+					"description": "Your spells on warcast stacks that would end this round last one more round.",
+					"effect": {
+						"status": "active",
+						"description": "Your spells on warcast stacks that would end this round last one more round."
+					},
+					"details": "When you issue an Order, your beneficial spells on the stacks it warcasts that would end this round last one more round. Each spell on a stack can be extended this way once."
+				},
+				{
+					"id": "new-horizons:warcast.opening",
+					"name": "Opening",
+					"requires": "advanced",
+					"description": "Enemies damaged by warcast stacks are Exposed: your damaging spells deal 20% more to them.",
+					"effect": {
+						"status": "active",
+						"description": "Enemies damaged by warcast stacks are Exposed: your damaging spells deal 20% more to them."
+					},
+					"details": "An enemy stack damaged by the attack or retaliation of a stack warcast with this perk is Exposed until the end of the next round. Your hero's damaging spells deal 20% more damage to Exposed enemies."
+				},
+				{
+					"id": "new-horizons:warcast.wardedRanks",
+					"name": "Warded Ranks",
+					"requires": "advanced",
+					"description": "Warcast stacks gain +10% Magic Resistance while their Order lasts.",
+					"effect": {
+						"status": "active",
+						"description": "Warcast stacks gain +10% Magic Resistance while their Order lasts."
+					},
+					"details": "While an Order lasts on a stack it warcast, that stack gains +10% Magic Resistance. This adds to Spellward."
+				},
+				{
+					"id": "new-horizons:warcast.enchantedSteel",
+					"name": "Enchanted Steel",
+					"requires": "advanced",
+					"description": "Warcast stacks' attacks and retaliations ignore 15% of the target's Defense while their Order lasts.",
+					"effect": {
+						"status": "active",
+						"description": "Warcast stacks' attacks and retaliations ignore 15% of the target's Defense while their Order lasts."
+					},
+					"details": "While an Order lasts on a stack it warcast, that stack's attacks and retaliations ignore 15% of the target's Defense. It adds to other effects that ignore Defense."
+				},
+				{
+					"id": "new-horizons:warcast.grandConvergence",
+					"name": "Grand Convergence",
+					"requires": "expert",
+					"description": "The warcast bonus rises by 15 points: 35%, 50% or 65%.",
+					"effect": {
+						"status": "active",
+						"description": "The warcast bonus rises by 15 points: 35%, 50% or 65%."
+					},
+					"details": "Add 15 percentage points to the warcast bonus at every rank: 35% at Basic, 50% at Advanced and 65% at Expert, before Layered Enchantment."
+				},
+				{
+					"id": "new-horizons:warcast.unbrokenCommand",
+					"name": "Unbroken Command",
+					"requires": "expert",
+					"description": "An Order that would end at round end stays on its warcast stacks through their next activation.",
+					"effect": {
+						"status": "active",
+						"description": "An Order that would end at round end stays on its warcast stacks through their next activation."
+					},
+					"details": "An Order that would end at the end of the round stays on the stacks it warcast until each of them finishes its next Creature Activation. Vanguard! and Second Wind! keep their own durations."
+				}
+			],
+			"details": "Warcasting links your spells to your Orders without any extra action: the spells already on your stacks make the Orders you issue to them stronger. Spell rounds and Order rounds follow from the board rather than from a required sequence."
+		},
+		"new-horizons:quartermaster": {
+			"id": "new-horizons:quartermaster",
+			"name": "Quartermaster",
+			"domain": "Martial",
+			"availability": "All heroes",
+			"description": "Increase Supply and improve your First Aid Tent and Ammo Cart.",
+			"ranks": {
+				"basic": {
+					"description": "+20 Supply. Grants direct control over the hero's First Aid Tent.",
+					"effect": {
+						"status": "active",
+						"description": "+20 Supply. Grants direct control over the hero's First Aid Tent."
 					}
+				},
+				"advanced": {
+					"description": "+40 Supply total.",
+					"effect": {
+						"status": "active",
+						"description": "+40 Supply total."
+					}
+				},
+				"expert": {
+					"description": "+60 Supply total.",
+					"effect": {
+						"status": "active",
+						"description": "+60 Supply total."
+					}
+				}
+			},
+			"perks": [
+				{
+					"id": "new-horizons:quartermaster.surgeon",
+					"name": "Quartermaster's Contacts",
+					"requires": "basic",
+					"description": "The Blacksmith sells your Ammo Carts and First Aid Tents for 25% less.",
+					"effect": {
+						"status": "active",
+						"description": "The Blacksmith sells your Ammo Carts and First Aid Tents for 25% less."
+					}
+				},
+				{
+					"id": "new-horizons:quartermaster.swiftOrderlies",
+					"name": "Swift Orderlies",
+					"requires": "basic",
+					"description": "Your First Aid Tent's Initiative rises from 5 to 8.",
+					"effect": {
+						"status": "active",
+						"description": "Your First Aid Tent's Initiative rises from 5 to 8."
+					}
+				},
+				{
+					"id": "new-horizons:quartermaster.reinforcedPavilion",
+					"name": "Reinforced Pavilion",
+					"requires": "basic",
+					"description": "Your First Aid Tent has 2 more hit markers.",
+					"effect": {
+						"status": "active",
+						"description": "Your First Aid Tent has 2 more hit markers."
+					},
+					"details": "A First Aid Tent starts each battle with 4 hit markers plus 2 per 20 Supply. Reinforced Pavilion adds 2 more. Each landed melee strike removes 2 markers, a ranged strike or direct damaging spell removes 1, and Counter-Battery removes 2. Periodic damage removes none."
+				},
+				{
+					"id": "new-horizons:quartermaster.wellStocked",
+					"name": "Well-Stocked",
+					"requires": "basic",
+					"description": "Your Ammo Cart has 2 more hit markers.",
+					"effect": {
+						"status": "active",
+						"description": "Your Ammo Cart has 2 more hit markers."
+					},
+					"details": "An Ammo Cart starts each battle with 4 hit markers plus 2 per 20 Supply. Well-Stocked adds 2 more. Each landed melee strike removes 2 markers, a ranged strike or direct damaging spell removes 1, and Counter-Battery removes 2. Periodic damage removes none."
+				},
+				{
+					"id": "new-horizons:quartermaster.battlefieldMedic",
+					"name": "Medical Supplies",
+					"requires": "advanced",
+					"description": "Your First Aid Tent acts as if your Supply were 20 higher.",
+					"effect": {
+						"status": "active",
+						"description": "Your First Aid Tent acts as if your Supply were 20 higher."
+					},
+					"details": "The First Aid Tent's treatment and its faction effect use your Supply plus 20. Hit markers and other Supply uses are unchanged."
+				},
+				{
+					"id": "new-horizons:quartermaster.fieldWorkshop",
+					"name": "Salvage Crew",
+					"requires": "advanced",
+					"description": "Once per combat, when your Ammo Cart or First Aid Tent is destroyed, the surviving other gains 4 current and maximum hit markers.",
+					"effect": {
+						"status": "active",
+						"description": "Once per combat, when your Ammo Cart or First Aid Tent is destroyed, the surviving other gains 4 current and maximum hit markers."
+					}
+				},
+				{
+					"id": "new-horizons:quartermaster.readyReserves",
+					"name": "Spare Parts",
+					"requires": "advanced",
+					"description": "The first damaging hit each combat on your Ammo Cart, and the first on your First Aid Tent, removes no hit markers.",
+					"effect": {
+						"status": "active",
+						"description": "The first damaging hit each combat on your Ammo Cart, and the first on your First Aid Tent, removes no hit markers."
+					}
+				},
+				{
+					"id": "new-horizons:quartermaster.forager",
+					"name": "Ordnance Supplies",
+					"requires": "advanced",
+					"description": "Your Ammo Cart's faction effect acts as if your Supply were 20 higher.",
+					"effect": {
+						"status": "active",
+						"description": "Your Ammo Cart's faction effect acts as if your Supply were 20 higher."
+					},
+					"details": "The Ammo Cart's faction effect uses your Supply plus 20. Hit markers and other Supply uses are unchanged."
+				},
+				{
+					"id": "new-horizons:quartermaster.triage",
+					"name": "Recovery Teams",
+					"requires": "expert",
+					"description": "After any combat your hero survives, a destroyed Ammo Cart or First Aid Tent is restored.",
+					"effect": {
+						"status": "active",
+						"description": "After any combat your hero survives, a destroyed Ammo Cart or First Aid Tent is restored."
+					},
+					"details": "A destroyed Ammo Cart or First Aid Tent stays with the hero after a combat the hero wins, retreats from or surrenders. Without Recovery Teams a destroyed Cart or Tent is lost whatever the outcome."
+				},
+				{
+					"id": "new-horizons:quartermaster.supplyLine",
+					"name": "Master Quartermaster",
+					"requires": "expert",
+					"description": "+20 Supply.",
+					"effect": {
+						"status": "active",
+						"description": "+20 Supply."
+					},
+					"details": "Adds 20 to your Supply, which raises your Cart's and Tent's hit markers and every Supply-scaled effect."
 				}
 			]
 		}
 	},
 	"elementalAttunementPolicy": {
-		"version": 1
+		"version": 2
 	}
 }

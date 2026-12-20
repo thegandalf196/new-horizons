@@ -35,6 +35,9 @@ public:
 	void visitGamePause(GamePause & pack) override;
 	void visitEndTurn(EndTurn & pack) override;
 	void visitAssignTownSteward(AssignTownSteward & pack) override;
+	void visitCommissionGovernorResearch(CommissionGovernorResearch & pack) override;
+	void visitCommissionGovernorProject(CommissionGovernorProject & pack) override;
+	void visitChangeElementalNexusMode(ChangeElementalNexusMode & pack) override;
 	void visitDismissHero(DismissHero & pack) override;
 	void visitMoveHero(MoveHero & pack) override;
 	void visitCastleTeleportHero(CastleTeleportHero & pack) override;
@@ -49,6 +52,7 @@ public:
 	void visitUnlockNewHorizonsAdventureSpell(UnlockNewHorizonsAdventureSpell & pack) override;
 	void visitVisitTownBuilding(VisitTownBuilding & pack) override;
 	void visitRecruitCreatures(RecruitCreatures & pack) override;
+	void visitCaravanCommand(CaravanCommand & pack) override;
 	void visitSelectPortalDwelling(SelectPortalDwelling & pack) override;
 	void visitMusterCreatures(MusterCreatures & pack) override;
 	void visitArrangeDemonicReserve(ArrangeDemonicReserve & pack) override;

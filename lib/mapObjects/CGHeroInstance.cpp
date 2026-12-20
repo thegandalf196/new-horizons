@@ -9,15 +9,27 @@
  */
 
 #include "StdInc.h"
+#include "../entities/hero/NewHorizonsQuartermaster.h"
+#include "GovernorFactionPrograms.h"
+#include "../entities/hero/NewHorizonsDungeonSpecialties.h"
+#include "../entities/hero/NewHorizonsFortressAdventureSpecialties.h"
 #include "../battle/NewHorizonsSylvanTactics.h"
 #include "../entities/hero/NewHorizonsGenieSage.h"
 #include "../entities/hero/NewHorizonsPetrifyingBlood.h"
 #include "../entities/hero/NewHorizonsDreadCavalry.h"
 #include "../entities/hero/NewHorizonsChosenSpecialties.h"
+#include "../entities/hero/NewHorizonsRevisedSpecialties.h"
+#include "../battle/NewHorizonsConfluxCombatSpecialties.h"
+#include "../entities/hero/NewHorizonsCastleSpecialties.h"
+#include "../entities/hero/NewHorizonsRampartSpecialties.h"
+#include "../entities/hero/NewHorizonsAcademySpecialties.h"
+#include "../entities/hero/NewHorizonsPariahLearning.h"
+#include "../entities/hero/NewHorizonsCastleAdventureSpecialties.h"
 #include "../pathfinder/NewHorizonsProtectedMobility.h"
 #include "../pathfinder/NewHorizonsMovement.h"
 #include "../battle/HeroCommand.h"
 #include "CGHeroInstance.h"
+#include "../entities/hero/NewHorizonsHoardedPower.h"
 #include "../entities/hero/NewHorizonsGhostSpecialty.h"
 #include "../entities/hero/NewHorizonsLivingInferno.h"
 #include "../entities/hero/NewHorizonsAerialSupremacy.h"
@@ -85,6 +97,7 @@
 #include "../networkPacks/PacksForClientBattle.h"
 #include "../constants/StringConstants.h"
 #include "../battle/Unit.h"
+#include "../entities/hero/LeadershipModeContent.h"
 #include "CConfigHandler.h"
 
 namespace
@@ -711,6 +724,14 @@ void CGHeroInstance::initHero(IGameRandomizer & gameRandomizer, bool isFake)
 	}
 	else //remove placeholder
 		spells -= SpellID::PRESET;
+	if(creationInitialization) // Cuthbert's Pariah mirrors his starting Light spells.
+		for(const auto & mirror : newHorizonsHeroes::pariahMirrorSpells(*this, spells, gameRandomizer.getDefault(), true))
+			spells.insert(mirror);
+	if(creationInitialization) // Specialists created at a spell-grant level begin with that spell.
+	{
+		newHorizonsHeroes::learnStormLordSpells(*this);
+		newHorizonsHeroes::learnStonefallSpells(*this);
+	}
 
 	initializeBasicStartingEquipment(isFake);
 
@@ -736,7 +757,8 @@ void CGHeroInstance::initHero(IGameRandomizer & gameRandomizer, bool isFake)
 			getHeroTypeID(), getHeroClass()->getId())
 		: std::nullopt;
 	if(defaultSecondarySkills) //set secondary skills to default
-		secSkills = startingDevelopment ? startingDevelopment->skills : getHeroType()->secSkillsInit;
+		secSkills = startingDevelopment ? startingDevelopment->skills
+			: newHorizonsQuartermaster::prototypeSkillsForRoster(*this, getHeroType()->secSkillsInit);
 	// New Horizons starting migration is a creation rule. A binary/crossover
 	// snapshot marks its resolved rules as captured (or leaves them empty for a
 	// legacy hero); never reinterpret that saved roster against newly-installed
@@ -750,7 +772,9 @@ void CGHeroInstance::initHero(IGameRandomizer & gameRandomizer, bool isFake)
 			getHeroClass()->isMagicHero(), getFactionID(), secSkills);
 	}
 	const CHero * heroType = getHeroType();
-	const auto skillSpecialties = compiledDevelopment()->skillSpecialty;
+	// A revised Castle or Rampart specialty replaces the converted skill specialty.
+	const auto skillSpecialties = newHorizonsHeroes::revisedSpecialtyRetiresHistorical(*this)
+		? std::nullopt : compiledDevelopment()->skillSpecialty;
 	const bool hasNavigationSpecialty = skillSpecialties && heroType->navigationSpecialtyProducer
 		&& compiledDevelopment()->usesNavigationStartReplacement()
 		&& std::ranges::find(skillSpecialties->skills, SecondarySkill(SecondarySkill::LOGISTICS)) != skillSpecialties->skills.end();
@@ -793,6 +817,9 @@ void CGHeroInstance::initHero(IGameRandomizer & gameRandomizer, bool isFake)
 		secSkills = std::move(convertedSkills);
 	}
 
+	if(cb)
+		leadershipModeContent::resolveStartingSkills(cb->getLeadershipMode(), secSkills);
+
 	// Authored New Horizons hero prototypes may select active perks at
 	// creation. The selection is stored in the hero state, so it is not
 	// repeated when loading a saved hero or when legacy rules are active.
@@ -800,7 +827,8 @@ void CGHeroInstance::initHero(IGameRandomizer & gameRandomizer, bool isFake)
 	{
 		newHorizonsHeroes::initializeStartingHeroPerks(perkState, primaryGrowthRules, getHeroTypeID(),
 			startingDevelopment ? startingDevelopment->perks : std::vector<newHorizonsHeroes::PerkSelection>{},
-			getHeroType()->startingPerks, [this](const std::string & skill){ return getPerkSkillRank(skill); });
+			newHorizonsQuartermaster::prototypePerksForRoster(*this, getHeroType()->startingPerks),
+			[this](const std::string & skill){ return getPerkSkillRank(skill); });
 	}
 
 	if(creationInitialization)
@@ -873,6 +901,8 @@ void CGHeroInstance::initHero(IGameRandomizer & gameRandomizer, bool isFake)
 		&& getSkillSpecialtyCoreBonusPercent(heroType->secondarySkillSpecialtyAlias->skill) > 0;
 	for(const std::shared_ptr<Bonus> & b : heroType->specialty)
 	{
+		if(newHorizonsHeroes::retiresSpecialtyBonus(*this, *b))
+			continue;
 		if(hasNavigationSpecialty && b == heroType->navigationSpecialtyProducer
 			&& getSkillSpecialtyCoreBonusPercent(SecondarySkill(SecondarySkill::LOGISTICS)) > 0)
 		{
@@ -1011,9 +1041,10 @@ void CGHeroInstance::initHero(IGameRandomizer & gameRandomizer, bool isFake)
 			continue;
 		addNewBonus(b);
 	}
-	if(convertsCreatureLineSpecialty || preparedCreatureMechanics)
+	if(convertsCreatureLineSpecialty || preparedCreatureMechanics || newHorizonsConfluxCombat::replacesGeneric(this))
 		refreshCreatureLineSpecialtyBonuses(true);
 	newHorizonsHeroes::refreshWheelOfFortune(*this);
+	newHorizonsHeroes::installCastleSpecialtyBonuses(*this);
 
 	//initialize bonuses
 	recreateSecondarySkillsBonuses();
@@ -1151,14 +1182,20 @@ void CGHeroInstance::pickRandomObject(IGameRandomizer & gameRandomizer)
 
 void CGHeroInstance::setPropertyDer(ObjProperty what, ObjPropertyID identifier)
 {
-	if(what == ObjProperty::PRIMARY_STACK_COUNT)
+	if(what == ObjProperty::NEW_HORIZONS_BATTLE_TESTED_POWER)
+	{
+		if(identifier != ObjPropertyID(NumericID(identifier.getNum())))
+			throw std::runtime_error("Invalid Battle-Tested property identifier");
+		applyBattleTestedSpellPower(identifier.as<NumericID>().getNum());
+	}
+	else if(what == ObjProperty::PRIMARY_STACK_COUNT)
 		setStackCount(SlotID(0), identifier.getNum());
 	else if(what == ObjProperty::NEW_HORIZONS_LAND_SURVEYOR_LAST_WEEK)
 		newHorizonsLandSurveyorLastWeek = std::max<int32_t>(-1, identifier.as<NumericID>().getNum());
 	else if(what == ObjProperty::NEW_HORIZONS_HOARDER_LAST_WEEK)
 	{
 		const auto week = identifier.as<NumericID>().getNum();
-		newHorizonsEstates::validateHoarderReceipt(week, true);
+		newHorizonsEstates::validateHoarderReceipt(week);
 		if(week < newHorizonsHoarderLastWeek)
 			throw std::runtime_error("Hoarder weekly receipt cannot move backward");
 		newHorizonsHoarderLastWeek = week;
@@ -1186,6 +1223,7 @@ std::optional<newHorizonsHeroes::PrimaryGrowthView> CGHeroInstance::getPrimaryGr
 	newHorizonsHeroes::PrimaryGrowthView result;
 	result.profile = *compiledDevelopment()->profile();
 	result.fixedSpecialtyGrowth = newHorizonsHeroes::sageGrowth(*this);
+	result.fixedSpecialtyGrowth[PrimarySkill::KNOWLEDGE] += newHorizonsHeroes::diligentStudentKnowledge(this, static_cast<int>(level) + 1);
 	for(int i = 0; i < GameConstants::PRIMARY_SKILLS; ++i)
 	{
 		result.base[i] = getBasePrimarySkillValue(PrimarySkill(i));
@@ -1506,20 +1544,18 @@ bool CGHeroInstance::canLearnSpell(const spells::Spell * spell, bool allowBanned
 	return canLearnSpellImpl(spell, allowBanned, false, true, false);
 }
 
-void CGHeroInstance::validateNewHorizonsSageSerialization(bool supported) const
+void CGHeroInstance::validateNewHorizonsSageSerialization() const
 {
 	if(!id.hasValue() && !newHorizonsSageGuildVisits.empty())
 		throw std::runtime_error("New Horizons Sage visits require a valid hero identity");
 	for(const auto town : newHorizonsSageGuildVisits)
 		if(!town.hasValue() || town == id)
 			throw std::runtime_error("Invalid New Horizons Sage Guild visit state");
-	if(!supported && !newHorizonsSageGuildVisits.empty())
-		throw std::runtime_error("Cannot discard New Horizons Sage Guild visits");
 }
 
 void CGHeroInstance::markNewHorizonsSageGuildVisit(ObjectInstanceID town)
 {
-	validateNewHorizonsSageSerialization(true);
+	validateNewHorizonsSageSerialization();
 	if(!town.hasValue() || town == id || newHorizonsSageGuildVisits.contains(town))
 		throw std::runtime_error("Invalid or repeated New Horizons Sage Guild visit");
 	newHorizonsSageGuildVisits.insert(town);
@@ -1531,36 +1567,32 @@ bool CGHeroInstance::canUseNewHorizonsLegendaryReputation(int32_t month) const
 		&& hasActivePerk(newHorizonsDiplomacy::SKILL_ID, newHorizonsDiplomacy::LEGENDARY_REPUTATION_ID);
 }
 
-void CGHeroInstance::validateNewHorizonsLegendaryReputationSerialization(bool supported, int32_t currentMonth) const
+void CGHeroInstance::validateNewHorizonsLegendaryReputationSerialization(int32_t currentMonth) const
 {
 	if(newHorizonsLegendaryReputationLastMonth < -1 || newHorizonsLegendaryReputationLastMonth == 0
 		|| (newHorizonsLegendaryReputationLastMonth > 0 && !id.hasValue()))
 		throw std::runtime_error("Invalid New Horizons Legendary Reputation month");
 	if(currentMonth >= 1 && newHorizonsLegendaryReputationLastMonth > currentMonth)
 		throw std::runtime_error("New Horizons Legendary Reputation month is in the future");
-	if(!supported && newHorizonsLegendaryReputationLastMonth != -1)
-		throw std::runtime_error("Cannot discard New Horizons Legendary Reputation use");
 }
 
 void CGHeroInstance::markNewHorizonsLegendaryReputationUsed(int32_t month)
 {
-	validateNewHorizonsLegendaryReputationSerialization(true);
+	validateNewHorizonsLegendaryReputationSerialization();
 	if(!canUseNewHorizonsLegendaryReputation(month))
 		throw std::runtime_error("Invalid or repeated New Horizons Legendary Reputation use");
 	newHorizonsLegendaryReputationLastMonth = month;
 }
 
-void CGHeroInstance::validateNewHorizonsRecruitersContactsSerialization(bool supported) const
+void CGHeroInstance::validateNewHorizonsRecruitersContactsSerialization() const
 {
 	if(newHorizonsRecruitersContactsLastWeek < -1 || (newHorizonsRecruitersContactsLastWeek >= 0 && !id.hasValue()))
 		throw std::runtime_error("Invalid New Horizons Recruiter's Contacts week");
-	if(!supported && newHorizonsRecruitersContactsLastWeek != -1)
-		throw std::runtime_error("Cannot discard New Horizons Recruiter's Contacts use");
 }
 
 void CGHeroInstance::markNewHorizonsRecruitersContactsUsed(int32_t week)
 {
-	validateNewHorizonsRecruitersContactsSerialization(true);
+	validateNewHorizonsRecruitersContactsSerialization();
 	if(week < 0 || week <= newHorizonsRecruitersContactsLastWeek)
 		throw std::runtime_error("Invalid or repeated New Horizons Recruiter's Contacts use");
 	newHorizonsRecruitersContactsLastWeek = week;
@@ -1678,7 +1710,7 @@ CStackBasicDescriptor CGHeroInstance::calculateNecromancy (const BattleResult &b
 	for(const std::shared_ptr<Bonus> & newPick : *improvedNecromancy)
 	{
 		// addInfo[0] = required necromancy skill
-		// MOD COMPATIBILITY: Bonus::convertAddInfo stored multi-element legacy addInfo
+		// MOD COMPATIBILITY: older saves stored multi-element legacy addInfo
 		// as std::vector<int32_t> regardless of bonus type; saves taken with that bug
 		// keep the wrong variant after re-save. Fall back to the first vector element.
 		int requiredSkill = 0;
@@ -1814,14 +1846,12 @@ void CGHeroInstance::setProtectedAdventureFlightLayer(EPathfindingLayer layer)
 	protectedAdventureFlightLayer = layer;
 }
 
-void CGHeroInstance::validateProtectedAdventureMobilitySerialization(bool supported) const
+void CGHeroInstance::validateProtectedAdventureMobilitySerialization() const
 {
 	if(protectedAdventureFlightLayer != EPathfindingLayer::LAND && protectedAdventureFlightLayer != EPathfindingLayer::AIR)
 		throw std::runtime_error("Invalid protected adventure flight layer");
 	if(protectedAdventureFlightLayer == EPathfindingLayer::AIR && inBoat())
 		throw std::runtime_error("A boat cannot carry an on-foot flight receipt");
-	if(!supported && protectedAdventureFlightLayer != EPathfindingLayer::LAND)
-		throw std::runtime_error("Protected adventure flight state requires a new save format");
 }
 
 std::pair<int32_t, int32_t> CGHeroInstance::getMoraleLimits() const
@@ -1918,19 +1948,24 @@ std::optional<newHorizonsHeroes::DruidSpecialtyRules> CGHeroInstance::getDruidSp
 	case newHorizonsHeroes::DruidSpecialtyKind::RESTORATIVE_SORCERESS: identity = "core:gem"; break;
 	case newHorizonsHeroes::DruidSpecialtyKind::NATURAL_PHILOSOPHER: identity = "core:malcom"; break;
 	}
-	if(!identity || heroType->getJsonKey() != identity)
+	if(!identity || heroType->getJsonKey() != identity || newHorizonsHeroes::rampartSpecialtyRetiresHistorical(*this))
 		return std::nullopt;
 	return rules;
 }
 
 int64_t CGHeroInstance::getHighLoreManaBonus() const
 {
+	return getHighLoreManaBonus(getPrimSkillLevel(PrimarySkill::KNOWLEDGE));
+}
+
+int64_t CGHeroInstance::getHighLoreManaBonus(int projectedKnowledge) const
+{
 	const auto rules = getDruidSpecialtyRules(newHorizonsHeroes::DruidSpecialtyKind::HIGH_LORE);
 	if(!rules || !newHorizonsMagic::spellPointRulesActive(getMagicRules())
 		|| !perkState.hasSelection("new-horizons:wisdom", "new-horizons:wisdom.intelligence")
 		|| !hasActivePerk("new-horizons:wisdom", "new-horizons:wisdom.intelligence"))
 		return 0;
-	const int64_t knowledge = std::max<int64_t>(0, getPrimSkillLevel(PrimarySkill::KNOWLEDGE));
+	const int64_t knowledge = std::max<int64_t>(0, projectedKnowledge);
 	const auto ordinaryIntelligenceGain = std::max<int64_t>(0,
 		knowledge * newHorizonsMagic::spellPointsIntelligenceMaximumPercent(getMagicRules()) / 100 - knowledge);
 	return newHorizonsHeroes::druidSpecialtyExtra(ordinaryIntelligenceGain,
@@ -2001,9 +2036,15 @@ int CGHeroInstance::getMasterSpellwardExtraBasisPoints(int ordinaryBasisPoints) 
 
 si32 CGHeroInstance::manaLimit() const
 {
+	return manaLimitForKnowledge(getPrimSkillLevel(PrimarySkill::KNOWLEDGE),
+		newHorizonsMagic::spellPointRulesActive(getMagicRules()) ? 0 : manaPerKnowledgeCached.getValue());
+}
+
+si32 CGHeroInstance::manaLimitForKnowledge(int projectedKnowledge, int legacyPercentage) const
+{
 	if(newHorizonsMagic::spellPointRulesActive(getMagicRules()))
 	{
-		const int64_t knowledge = std::max<int64_t>(0, getPrimSkillLevel(PrimarySkill::KNOWLEDGE));
+		const int64_t knowledge = std::max<int64_t>(0, projectedKnowledge);
 		const bool intelligence = perkState.hasSelection("new-horizons:wisdom", "new-horizons:wisdom.intelligence")
 			&& hasActivePerk("new-horizons:wisdom", "new-horizons:wisdom.intelligence");
 		const int32_t percent = intelligence
@@ -2011,13 +2052,13 @@ si32 CGHeroInstance::manaLimit() const
 			: 100;
 		const int64_t knowledgeCapacity = knowledge * percent / 100;
 		return static_cast<si32>(std::min<int64_t>(
-			knowledgeCapacity + getHighLoreManaBonus() + getBottomlessMindManaBonus(), std::numeric_limits<si32>::max()));
+			knowledgeCapacity + getHighLoreManaBonus(projectedKnowledge) + getBottomlessMindManaBonus(), std::numeric_limits<si32>::max()));
 	}
 
 	// Existing cache has a 1000% (ten mana/Knowledge) base. Normalize that
 	// base to one in the new scale, preserving Intelligence/artifact modifiers.
 	const int percentageBase = usesPrimaryGrowth() ? 1000 : 100;
-	const auto value = static_cast<int64_t>(getPrimSkillLevel(PrimarySkill::KNOWLEDGE)) * manaPerKnowledgeCached.getValue() / percentageBase;
+	const auto value = static_cast<int64_t>(projectedKnowledge) * legacyPercentage / percentageBase;
 	return std::clamp<int64_t>(value, 0, std::numeric_limits<int32_t>::max());
 }
 
@@ -2080,6 +2121,10 @@ bool CGHeroInstance::grantBufferSpellPoints(int32_t amount)
 {
 	if(!newHorizonsMagic::spellPointRulesActive(getMagicRules()))
 		return false;
+	if(amount < 0)
+		return false;
+	if(const auto cap = newHorizonsHeroes::hoardedPowerCap(*this))
+		amount = static_cast<int32_t>(std::min<int64_t>(amount, std::max<int64_t>(0, int64_t{*cap} - spellPointState.getBuffer())));
 	const bool granted = spellPointState.grantBuffer(amount);
 	if(granted)
 		spellPointsInitialized = true;
@@ -2364,7 +2409,8 @@ bool CGHeroInstance::isNewHorizonsSpellExcluded(const SpellID & spell) const
 {
 	if(!newHorizonsMagic::rulesActive(getMagicRules()) || !getHeroType())
 		return false;
-	return vstd::contains(getHeroType()->excludedSpells, spell);
+	return vstd::contains(getHeroType()->excludedSpells, spell) && !newHorizonsHeroes::stormLordAllowsSpell(*this, spell)
+		&& !newHorizonsHeroes::stonefallAllowsSpell(*this, spell);
 }
 
 void CGHeroInstance::removeSpellbook()
@@ -2580,17 +2626,18 @@ int32_t CGHeroInstance::getNewHorizonsNecromancyAmplifierBonusPercent() const
 
 		result = std::max(result, bonus->val);
 	}
-	return result;
+	return result > 0 && cb ? result + newHorizonsGovernors::amplifierAttunementPoints(*cb, getOwner()) : result;
 }
 
 void CGHeroInstance::applyPerkSelection(const newHorizonsHeroes::PerkSelection & selection)
 {
 	perkState.select(selection.skillId, selection.perkId, getPerkSkillRank(selection.skillId));
-	if(selection.skillId == "new-horizons:luck")
+	const bool dataPerkEffects = preparedPilotPerks && preparedPilotPerks->hasPerkEffects(selection.perkId);
+	if(selection.skillId == "new-horizons:luck" || dataPerkEffects)
 	{
-		const int luckSkillIndex = SecondarySkill::decode(selection.skillId);
-		if(luckSkillIndex >= 0)
-			updateSkillBonus(SecondarySkill(luckSkillIndex), getPerkSkillRank(selection.skillId));
+		const int skillIndex = SecondarySkill::decode(selection.skillId);
+		if(skillIndex >= 0)
+			updateSkillBonus(SecondarySkill(skillIndex), getPerkSkillRank(selection.skillId));
 	}
 	if(selection.perkId == newHorizonsTraining::LOYAL_MERCENARIES)
 		armyChanged();
@@ -2668,7 +2715,10 @@ void CGHeroInstance::levelUp(const std::array<int, GameConstants::PRIMARY_SKILLS
 {
 	lastPrimaryGains = gains;
 	++level;
-	refreshCreatureLineSpecialtyBonuses(false);
+	refreshCreatureLineSpecialtyBonuses(newHorizonsConfluxCombat::passiveBonusesScale(*this));
+	newHorizonsHeroes::refreshLevelScaledSpecialtyBonus(*this);
+	newHorizonsHeroes::learnStormLordSpells(*this);
+	newHorizonsHeroes::learnStonefallSpells(*this);
 	refreshFortuneChildSpecialtyBonus();
 	//update specialty and other bonuses that scale with level
 	nodeHasChanged();

@@ -16,7 +16,7 @@
 	},
 	"core:cuthbert": {
 		"texts": {
-			"biography": "Cuthbert once toyed with darker magics as a young man. When a spell he cast went awry and killed his wife, he turned to good and never looked back. His past did not erase what he learned: Cuthbert's insight into the workings of dark magic gives him an edge possessed by no other."
+			"biography": "Cuthbert served the Church of Erathia faithfully until he opened a forbidden codex in the abbey vaults and read of the world's end. Cast out as a heretic, he now wanders from village to village preaching the coming darkness, and wielding it himself. For every prayer he learns, the shadows teach him its mirror. His soldiers follow him, but none of them sleep easily."
 		}
 	},
 	"core:adelaide": {
@@ -31,7 +31,7 @@
 	},
 	"core:ryland": {
 		"texts": {
-			"biography": "Ryland was the first human—and to date the only one—fully accepted by AvLee's Circle of Elder Dendroids as a Ranger. Some joke that he was once an Elf, killed and accidentally reincarnated into a human body."
+			"biography": "Ryland was the first human—and to date the only one—fully accepted by AvLee's Circle of Elder Dendroids as a Warden. Some joke that he was once an Elf, killed and accidentally reincarnated into a human body."
 		}
 	},
 	"core:gem": {
@@ -57,6 +57,11 @@
 	"core:serena": {
 		"texts": {
 			"biography": "The first time Serena cast a spell, she nearly killed herself by channeling too much magical energy into it. A Wizard in a neighboring town felt the force, sought her out and brought her to the Wizards' Guild to learn control. Her remarkable power came before she knew how to contain it."
+		}
+	},
+	"core:theodorus": {
+		"texts": {
+			"biography": "Theodorus is easily one of the best spellcasters around. Some say it is time for him to retire, but his mind is still as calculating as ever. A veritable walking library, Theodorus has read virtually every magical tome known to scholars, and few can rival his encyclopedic knowledge of the arcane arts."
 		}
 	},
 	"core:solmyr": {
@@ -181,12 +186,12 @@
 	},
 	"core:dessa": {
 		"texts": {
-			"biography": "Nearly fifteen years ago, human marauders massacred Dessa's village. He was one of only six children to survive. Since then, he has dreamed of repaying the humans for their crime; the memory of that loss still shapes his purpose."
+			"biography": "Nearly fifteen years ago, human marauders massacred Dessa's village. She was one of only six children to survive. Since then, she has dreamed of repaying the humans for their crime. The memory of that loss still shapes her purpose."
 		}
 	},
 	"core:terek": {
 		"texts": {
-			"biography": "Terek spent several years as a strongman at the Circus of the Sun, challenging spectators to throw large rocks farther than he could. One day he lost and was run out of the circus. The man who beat him then recruited him into the Krewlod Army."
+			"biography": "Terek spent several years as a strong-man in the Circus of the Sun, challenging spectators to see who could throw large rocks the furthest. One day he lost, and was run out of the Circus, but the man who had beaten him recruited him for the Krewlod Army. It was there that Terek discovered that the same discipline which strengthened his body could also strengthen his magic."
 		}
 	},
 	"core:gundula": {
@@ -242,6 +247,11 @@
 	"core:ciele": {
 		"texts": {
 			"biography": "Ciele grew up beside the ocean bordering Avlee and always felt a bond with its ancient waters. She wandered the lands seeking her calling; at last, her search brought her into the service of the Conflux."
+		}
+	},
+	"core:gelare": {
+		"texts": {
+			"biography": "For centuries, Elandris wandered Enroth in search of forgotten manuscripts, amassing a collection said to rival the libraries of Bracada. When the Elemental Lords summoned the Conflux, he pledged his knowledge to their cause. His discerning eye and longstanding dealings with scholars and merchants allow him to acquire rare magical writings for a fraction of their customary price."
 		}
 	},
 	"core:inteus": {

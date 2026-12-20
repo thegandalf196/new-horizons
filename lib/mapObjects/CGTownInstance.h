@@ -14,6 +14,8 @@
 #include "IMarket.h"
 #include "CGDwelling.h"
 #include "NewHorizonsMagnateIncome.h"
+#include "GovernorResearchState.h"
+#include "ElementalNexus.h"
 #include "../GameConstants.h"
 #include <array>
 #include "../entities/faction/CFaction.h" // TODO: remove
@@ -39,7 +41,7 @@ struct DLL_LINKAGE GrowthInfo
 		std::string description;
 		Entry(const std::string &format, int _count);
 		Entry(int subID, const BuildingID & building, int _count);
-		Entry(int _count, std::string fullDescription);
+		DLL_LINKAGE Entry(int _count, std::string fullDescription);
 	};
 
 	std::vector<Entry> entries;
@@ -58,6 +60,8 @@ public:
 private:
 	friend class CTownInstanceConstructor;
 	std::string nameTextId; // identifier of town name, registered in the map text container
+	std::string specializationId; // Stable definition ID, independent of the town owner.
+	int32_t specializationVisitLastWeek = -1; // Weekly visit specialization (Veterans' Hall) week index.
 
 	std::map<BuildingID, TownRewardableBuildingInstance*> convertOldBuildings(std::vector<TownRewardableBuildingInstance*> oldVector);
 	std::set<BuildingID> builtBuildings;
@@ -89,7 +93,8 @@ public:
 	std::vector<std::vector<SpellSchool>> newHorizonsMageGuildVisibleSpellSchools;
 	/// Additional publicly visible spells, appended after the ordinary prefix.
 	std::array<std::vector<SpellID>, GameConstants::SPELL_LEVELS> newHorizonsSageRevealedSpells;
-	void validateNewHorizonsSageSerialization(bool supported) const;
+	newHorizonsGovernors::ResearchState governorResearch;
+	void validateNewHorizonsSageSerialization() const;
 	void revealNewHorizonsSageSpell(int level, SpellID spell);
 	std::vector<CCastleEvent> events;
 	std::pair<si32, si32> bonusValue;//var to store town bonuses (rampart = resources from mystic pond, factory = save debts);
@@ -106,14 +111,19 @@ public:
 	/// authoritative and deterministic.
 	std::vector<SpellID> newHorizonsHouseOfWisdomScrolls;
 	bool newHorizonsHouseOfWisdomInitialized = false;
+	/// Calendar month whose start produced the current stock (1 for the initial stock);
+	/// 0 in an older save, whose first refresh is at the next month start.
+	int32_t newHorizonsHouseOfWisdomRefreshMonth = 0;
 	/// Guild tiers whose canonical New Horizons Adventure Spell has been
 	/// permanently unlocked for this town.
 	std::set<si32> newHorizonsAdventureSpellGuildLevelsUnlocked;
-	/// Selected owned external dwelling for this town's New Horizons Portal of Summoning.
-	/// Recruitment stock remains on the source dwelling; this is only a persistent link.
+	/// Retired Portal of Summoning source link and its weekly selection counters.
+	/// Still serialized so older saves load; the Portal now teleports and these have no effect.
 	ObjectInstanceID portalSourceDwellingId = ObjectInstanceID::NONE;
-	/// Absolute week in which this town last replaced its Portal source.
 	int32_t portalLastSelectionWeek = -1;
+	int32_t portalSelectionsThisWeek = 0;
+	/// Conflux Elemental Nexus growth mode and the week it last changed.
+	newHorizonsElementalNexus::State elementalNexus;
 	void validateTownBonusSerialization(BonusSerializationContext context) const;
 
 	/// Map author supplied the initial army, including an explicitly empty army.
@@ -125,15 +135,24 @@ public:
 		if(h.saving)
 			validateTownBonusSerialization(BonusSerializationContext::fromHandler(h));
 		if(h.saving)
-			newHorizonsMagnateIncome.validateSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_MAGNATE));
+			newHorizonsMagnateIncome.validate();
 		if(h.saving)
-			validateNewHorizonsSageSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_SAGE_GUILD_VISITS));
+			validateNewHorizonsSageSerialization();
+		if(h.saving)
+			governorResearch.validateSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNOR_RESEARCH));
 		if(h.saving && ((portalSourceDwellingId == ObjectInstanceID::NONE && portalLastSelectionWeek != -1)
 			|| (portalSourceDwellingId != ObjectInstanceID::NONE && portalLastSelectionWeek < 0)))
 			throw std::runtime_error("Invalid New Horizons Portal source state");
 		if(h.saving && !h.hasFeature(Handler::Version::NEW_HORIZONS_PORTAL_SOURCE)
 			&& (portalSourceDwellingId != ObjectInstanceID::NONE || portalLastSelectionWeek != -1))
 			throw std::runtime_error("New Horizons Portal source requires the new save format");
+		if(h.saving && !h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNOR_PROJECT_TRACKS)
+			&& portalSelectionsThisWeek > 1)
+			throw std::runtime_error("Multiple Portal selections require Governor project tracks");
+		if(h.saving && (portalSelectionsThisWeek < 0 || portalSelectionsThisWeek > 6
+			|| (portalLastSelectionWeek < 0 && portalSelectionsThisWeek != 0)
+			|| (portalLastSelectionWeek >= 0 && portalSelectionsThisWeek == 0)))
+			throw std::runtime_error("Invalid New Horizons Portal weekly selection count");
 
 		h & static_cast<CGDwelling&>(*this);
 		h & nameTextId;
@@ -163,6 +182,10 @@ public:
 		h & spellResearchAllowed;
 		h & rewardableBuildings;
 		h & townAndVis;
+		if(h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNOR_RESEARCH))
+			h & governorResearch;
+		else if(!h.saving)
+			governorResearch = {};
 
 		if(h.hasFeature(Handler::Version::SPELL_RESEARCH_IMPROVEMENTS))
 			h & spellResearchPendingRerollsCounters;
@@ -179,6 +202,14 @@ public:
 		if((portalSourceDwellingId == ObjectInstanceID::NONE && portalLastSelectionWeek != -1)
 			|| (portalSourceDwellingId != ObjectInstanceID::NONE && portalLastSelectionWeek < 0))
 			throw std::runtime_error("Invalid New Horizons Portal source state");
+		if(h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNOR_PROJECT_TRACKS))
+			h & portalSelectionsThisWeek;
+		else if(!h.saving)
+			portalSelectionsThisWeek = portalLastSelectionWeek < 0 ? 0 : 1;
+		if(portalSelectionsThisWeek < 0 || portalSelectionsThisWeek > 6
+			|| (portalLastSelectionWeek < 0 && portalSelectionsThisWeek != 0)
+			|| (portalLastSelectionWeek >= 0 && portalSelectionsThisWeek == 0))
+			throw std::runtime_error("Invalid New Horizons Portal weekly selection count");
 
 		if(h.hasFeature(Handler::Version::NEW_HORIZONS_MAGE_GUILD_SLOTS))
 		{
@@ -199,7 +230,7 @@ public:
 		else if(!h.saving)
 			newHorizonsSageRevealedSpells = {};
 		if(!h.saving)
-			validateNewHorizonsSageSerialization(true);
+			validateNewHorizonsSageSerialization();
 
 		if(h.hasFeature(Handler::Version::TOWN_CUSTOM_INITIAL_GARRISON))
 			h & customInitialGarrison;
@@ -238,6 +269,34 @@ public:
 		else if(!h.saving)
 			newHorizonsMagnateIncome = {};
 
+		if(h.hasFeature(Handler::Version::NEW_HORIZONS_TOWN_SPECIALIZATIONS))
+			h & specializationId;
+		else if(h.saving && !specializationId.empty())
+			throw std::runtime_error("Town specializations require save format 1186");
+		else if(!h.saving)
+			specializationId.clear();
+
+		if(h.hasFeature(Handler::Version::NEW_HORIZONS_ELEMENTAL_NEXUS))
+			h & elementalNexus;
+		else if(h.saving && !elementalNexus.isDefault())
+			throw std::runtime_error("The Elemental Nexus mode requires the Elemental Nexus save format");
+		else if(!h.saving)
+			elementalNexus = {};
+
+		// Dropping the month for an older format loses nothing: refreshes only happen on a
+		// month's first day, so an unknown month still refreshes at the next month start.
+		if(h.hasFeature(Handler::Version::NEW_HORIZONS_HOUSE_OF_WISDOM_REFRESH))
+			h & newHorizonsHouseOfWisdomRefreshMonth;
+		else if(!h.saving)
+			newHorizonsHouseOfWisdomRefreshMonth = 0;
+
+		if(h.hasFeature(Handler::Version::NEW_HORIZONS_TOWN_NAME_SPECIALIZATIONS))
+			h & specializationVisitLastWeek;
+		else if(h.saving && specializationVisitLastWeek != -1)
+			throw std::runtime_error("Town specialization weekly visit state requires save format 1204");
+		else if(!h.saving)
+			specializationVisitLastWeek = -1;
+
 		if(!h.saving)
 			for(const auto guildLevel : newHorizonsAdventureSpellGuildLevelsUnlocked)
 				if(guildLevel < 1 || guildLevel > 5)
@@ -247,8 +306,8 @@ public:
 		{
 			postDeserialize();
 
-			//buildings of towns saved before this version did not provide any retreat permission bonuses
-			if(!h.hasFeature(Handler::Version::RETREAT_PERMISSION_BONUSES) && getFactionID().hasValue())
+			//older towns lack retreat permission bonuses or still carry the Escape Tunnel's retreat instead of sorties
+			if(!h.hasFeature(Handler::Version::NEW_HORIZONS_SECRET_TUNNEL) && getFactionID().hasValue())
 				recreateBuildingsBonuses();
 		}
 	}
@@ -270,6 +329,11 @@ public:
 	/// Only set when loading a pre-TOWN_NAME_TEXT_ID save, consumed by CGameState::updateOnLoad
 	std::string legacyCustomName;
 	void setNameTextId(const std::string & newName);
+	const std::string & getSpecializationId() const { return specializationId; }
+	/// Used by authored map setup and the random map generator.
+	void setSpecializationId(std::string id) { specializationId = std::move(id); }
+	int32_t getSpecializationVisitLastWeek() const { return specializationVisitLastWeek; }
+	void setSpecializationVisitLastWeek(int32_t week) { specializationVisitLastWeek = week; }
 	/// Registers the player-chosen name in the map text container and points this town at it
 	void setCustomName(CMap & map, const std::string & newName);
 
@@ -289,7 +353,11 @@ public:
 	std::vector<TradeItemBuy> availableItemsIds(EMarketMode mode) const override;
 	const std::vector<SpellID> & getHouseOfWisdomScrolls() const;
 	void initializeHouseOfWisdomScrolls(IGameRandomizer & gameRandomizer);
-	void setHouseOfWisdomScrolls(std::vector<SpellID> scrolls);
+	/// A refresh passes its calendar month; other stock changes keep the recorded month.
+	void setHouseOfWisdomScrolls(std::vector<SpellID> scrolls, std::optional<int32_t> refreshMonth = std::nullopt);
+	int32_t getHouseOfWisdomRefreshMonth() const { return newHorizonsHouseOfWisdomRefreshMonth; }
+	/// Server only: on a month's first day, six new distinct eligible scrolls replace the stock.
+	void refreshHouseOfWisdomScrolls(IGameEventCallback & gameEvents, IGameRandomizer & gameRandomizer) const;
 	ObjectInstanceID getObjInstanceID() const override;
 	void updateAppearance();
 
@@ -324,7 +392,8 @@ public:
 	ResourceSet getBuildingCost(const BuildingID & buildingID) const;
 	/// Current resident projection, sampled by NewTurn at the day boundary.
 	/// Included in dailyIncome; this subtotal precedes the ordinary handicap.
-	int32_t getStewardGoldBeforeHandicap() const;
+	/// `excluded` leaves out that hero's own steward Gold (Jenova's Patroness).
+	int32_t getStewardGoldBeforeHandicap(const CGHeroInstance * excluded = nullptr) const;
 	ResourceSet dailyIncome() const override;
 	const newHorizonsEconomy::MagnateIncome & getNewHorizonsMagnateIncome() const { return newHorizonsMagnateIncome; }
 	void setNewHorizonsMagnateIncome(const newHorizonsEconomy::MagnateIncome & snapshot)
@@ -366,8 +435,6 @@ public:
 	std::vector<WarMachineShopOffer> getWarMachineShopOffers() const;
 	/// Returns the New Horizons v3 base output for a town's defensive towers, or empty for legacy rules.
 	std::optional<int> getNewHorizonsDefensiveTowerBaseDamage() const;
-	/// Applies the saved Stronghold Ballista Yard visit effect to the visiting hero, refreshing rather than stacking.
-	void grantBallistaYardSiegeBonus(IGameEventCallback & gameEvents, const CGHeroInstance * hero) const;
 
 	CGTownInstance(IGameInfoCallback *cb);
 	virtual ~CGTownInstance();
@@ -401,6 +468,14 @@ private:
 	void onTownCaptured(IGameEventCallback & gameEvents, const PlayerColor & winner) const;
 	int getDwellingBonus(const std::vector<CreatureID>& creatureIds, const std::vector<const CGObjectInstance* >& dwellings) const;
 	bool townEnvisagesBuilding(BuildingSubID::EBuildingSubID bid) const;
+	void serializeJsonBuildings(JsonSerializeFormat & handler);
 	void initializeConfigurableBuildings(IGameRandomizer & gameRandomizer);
 	void initializeNeutralTownGarrison(vstd::RNG & rand);
 };
+
+namespace newHorizonsTownGate
+{
+/// New Horizons: the Castle Gate teleport is Dungeon's Portal of Summoning and connects only Dungeon towns.
+inline bool connects(const CGTownInstance & town)
+{ return town.getFactionID() == FactionID::DUNGEON && town.hasBuilt(BuildingSubID::CASTLE_GATE); }
+}

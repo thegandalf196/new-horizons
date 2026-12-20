@@ -1,5 +1,6 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
+#include "../OriginalDataRequirement.h"
 #include "../../lib/battle/BattleAction.h"
 #include "../../lib/battle/NewHorizonsCrisisCommand.h"
 #include "../../lib/networkPacks/PacksForServer.h"
@@ -9,12 +10,12 @@
 #include <algorithm>
 #include <array>
 #include <string_view>
+#include <type_traits>
 namespace
 {
 using Version = ESerializationVersion;
 constexpr auto successor = Version::NEW_HORIZONS_EXTENDED_ORDINARY_SPECIALTIES;
 constexpr auto oldCurrent = Version::NEW_HORIZONS_ORDINARY_COMBAT_SPECIALTIES;
-Version beforeFrozen() { return static_cast<Version>(static_cast<int>(Version::NEW_HORIZONS_FROZEN) - 1); }
 BattleAction action(std::string kind)
 {
 	BattleAction result;
@@ -88,6 +89,49 @@ template<class T> T decode(std::vector<std::byte> bytes, Version version)
 	result.serialize(wire.iser);
 	return result;
 }
+template<class Operation> void expectRefusal(Operation operation, const char * reason)
+{
+	try
+	{
+		operation();
+		FAIL() << "Expected the precise selector or retired-state refusal";
+	}
+	catch(const std::runtime_error & error)
+	{
+		EXPECT_STREQ(error.what(), reason);
+	}
+}
+constexpr auto retired = "Crisis Command is retired in the current rules";
+
+// Build reader inputs in the historical field order. The live State writer
+// rejects a meaningful suspension before visiting its nested return frame.
+template<class T> std::vector<std::byte> historicalCrisisBytes(T & source, Version version)
+{
+	CMemorySerializer wire;
+	wire.oser.version = version;
+	const auto fields = [&](newHorizonsCrisisCommand::State & state)
+	{
+		wire.oser & state.used & state.pending & state.returns;
+	};
+	if constexpr(std::is_same_v<T, BattleCrisisCommandChanged>)
+	{
+		wire.oser & source.battleID;
+		fields(source.state);
+		wire.oser & source.allowanceSide & source.allowances;
+	}
+	else
+		fields(source);
+	return wire.extractBuffer();
+}
+template<class T> void expectRetiredOwner(T & source, Version version)
+{
+	CMemorySerializer wire;
+	wire.oser.version = version;
+	expectRefusal([&] { source.serialize(wire.oser); }, retired);
+	EXPECT_TRUE(wire.extractBuffer().empty());
+	const auto bytes = historicalCrisisBytes(source, version);
+	expectRefusal([&] { (void)decode<T>(bytes, version); }, retired);
+}
 template<class T> void rejectedHistoricalRead(T & owner)
 {
 	const auto bytes = encode(owner, successor);
@@ -99,30 +143,9 @@ template<class T> void rejectedHistoricalRead(T & owner)
 	}
 }
 }
-TEST(CurePhysicalSelectorSerialization, GraveDustRejectsDirectAndEverySupportedActionOwnerBeforePrefix)
-{
-	auto direct = action("graveDust");
-	auto server = request("graveDust");
-	auto client = announcement("graveDust");
-	auto returned = frame("graveDust");
-	auto state = suspension("graveDust");
-	auto update = transition("graveDust");
-	ASSERT_NO_THROW(state.validateShape());
-	ASSERT_NO_THROW(update.validateShape());
-	for(const auto version : {beforeFrozen(), Version::NEW_HORIZONS_FROZEN,
-		Version::NEW_HORIZONS_ORDINARY_MAINTENANCE_SPECIALTIES,
-		Version::NEW_HORIZONS_ORDINARY_MACHINE_SPECIALTIES, oldCurrent})
-	{
-		SCOPED_TRACE(static_cast<int>(version));
-		rejectPrefix(direct, version); rejectPrefix(server, version); rejectPrefix(client, version);
-		rejectPrefix(returned, version); rejectPrefix(state, version); rejectPrefix(update, version);
-	}
-	EXPECT_EQ(direct.spellCurePhysicalAffliction, "graveDust");
-	EXPECT_EQ(server.ba, direct);
-	EXPECT_EQ(client.ba, direct);
-}
 TEST(CurePhysicalSelectorSerialization, Exact1152DirectRequestAndAnnouncementRoundtripAndResaveKeepBytes)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	auto source = action("graveDust");
 	const auto bytes = encode(source, successor);
 	auto restored = decode<BattleAction>(bytes, successor);
@@ -145,15 +168,9 @@ TEST(CurePhysicalSelectorSerialization, Exact1152DirectRequestAndAnnouncementRou
 	EXPECT_FALSE(restoredClient.orderState);
 	EXPECT_EQ(encode(restoredClient, successor), clientBytes);
 }
-TEST(CurePhysicalSelectorSerialization, HistoricalFieldBearingReadersRefuseGraveDustAcrossAllActionOwners)
-{
-	auto direct = action("graveDust"); auto server = request("graveDust"); auto client = announcement("graveDust");
-	auto returned = frame("graveDust"); auto state = suspension("graveDust"); auto update = transition("graveDust");
-	rejectedHistoricalRead(direct); rejectedHistoricalRead(server); rejectedHistoricalRead(client);
-	rejectedHistoricalRead(returned); rejectedHistoricalRead(state); rejectedHistoricalRead(update);
-}
 TEST(CurePhysicalSelectorSerialization, OnlyExactFrozenAndGraveDustNamesAreAdmitted)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	for(const std::string kind : {"poison", "disease", "stoneGaze", "GraveDust", "graveDust "})
 	{
 		auto direct = action(kind); auto server = request(kind); auto client = announcement(kind);
@@ -167,6 +184,7 @@ TEST(CurePhysicalSelectorSerialization, OnlyExactFrozenAndGraveDustNamesAreAdmit
 }
 TEST(CurePhysicalSelectorSerialization, MalformedDecodedNameFailsClosedWithoutInventingGenericAfflictionAdmission)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	auto source = action("graveDust");
 	auto bytes = encode(source, successor);
 	const std::string original = "graveDust", invalid = "stoneGaze";
@@ -180,30 +198,9 @@ TEST(CurePhysicalSelectorSerialization, MalformedDecodedNameFailsClosedWithoutIn
 	EXPECT_THROW((void)decode<BattleAction>(bytes, successor), std::runtime_error);
 	EXPECT_THROW((void)decode<BattleAction>(bytes, oldCurrent), std::runtime_error);
 }
-TEST(CurePhysicalSelectorSerialization, PreFrozenReadsClearReusedSelectorsAndFrozenBoundaryRemainsHistorical)
-{
-	auto empty = action("");
-	const auto bytes = encode(empty, beforeFrozen());
-	CMemorySerializer wire(bytes);
-	wire.iser.version = beforeFrozen();
-	auto reused = action("graveDust");
-	ASSERT_NO_THROW(reused.serialize(wire.iser));
-	EXPECT_TRUE(reused.spellCurePhysicalAffliction.empty());
-	EXPECT_EQ(reused, empty);
-	EXPECT_EQ(encode(reused, beforeFrozen()), bytes);
-	auto server = request("");
-	CMemorySerializer serverWire(encode(server, beforeFrozen()));
-	serverWire.iser.version = beforeFrozen();
-	auto reusedServer = request("graveDust");
-	ASSERT_NO_THROW(reusedServer.serialize(serverWire.iser));
-	EXPECT_TRUE(reusedServer.ba.spellCurePhysicalAffliction.empty());
-	auto frozen = action("frozen");
-	rejectPrefix(frozen, beforeFrozen());
-	const auto frozenBytes = encode(frozen, Version::NEW_HORIZONS_FROZEN);
-	EXPECT_EQ(decode<BattleAction>(frozenBytes, Version::NEW_HORIZONS_FROZEN), frozen);
-}
 TEST(CurePhysicalSelectorSerialization, EmptyAndFrozen1151BytesStayIdenticalAt1152ForDirectAndOwnedForms)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	for(const std::string kind : {"", "frozen"})
 	{
 		auto direct = action(kind); auto server = request(kind); auto client = announcement(kind);
@@ -212,33 +209,63 @@ TEST(CurePhysicalSelectorSerialization, EmptyAndFrozen1151BytesStayIdenticalAt11
 		EXPECT_EQ(encode(server, oldCurrent), encode(server, successor));
 		EXPECT_EQ(encode(client, oldCurrent), encode(client, successor));
 		EXPECT_EQ(encode(returned, oldCurrent), encode(returned, successor));
+		EXPECT_EQ(historicalCrisisBytes(state, oldCurrent), historicalCrisisBytes(state, successor));
+		EXPECT_EQ(historicalCrisisBytes(update, oldCurrent), historicalCrisisBytes(update, successor));
+		for(const auto version : {oldCurrent, successor})
+		{
+			expectRetiredOwner(state, version);
+			expectRetiredOwner(update, version);
+		}
+		state = {};
+		update.state = {};
 		EXPECT_EQ(encode(state, oldCurrent), encode(state, successor));
 		EXPECT_EQ(encode(update, oldCurrent), encode(update, successor));
 	}
 }
 TEST(CurePhysicalSelectorSerialization, CrisisOwnedActionShapeIsRetainedAndCurrentResaveIsExact)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
+	for(const std::string kind : {"", "frozen", "graveDust"})
+	{
+		SCOPED_TRACE(kind);
+		auto state = suspension(kind);
+		auto update = transition(kind);
+		for(const auto version : {successor, Version::CURRENT})
+		{
+			CMemorySerializer selector;
+			selector.oser.version = version;
+			ASSERT_NO_THROW(state.validatePhysicalCureSerialization(selector.oser));
+			ASSERT_NO_THROW(update.state.validatePhysicalCureSerialization(selector.oser));
+			auto & actionFrame = state.returns.front();
+			const auto bytes = encode(actionFrame, version);
+			auto restoredFrame = decode<newHorizonsCrisisCommand::ReturnFrame>(bytes, version);
+			EXPECT_EQ(restoredFrame, actionFrame);
+			EXPECT_EQ(encode(restoredFrame, version), bytes);
+			expectRetiredOwner(state, version);
+			expectRetiredOwner(update, version);
+
+			newHorizonsCrisisCommand::State empty;
+			const auto emptyBytes = encode(empty, version);
+			auto restored = decode<newHorizonsCrisisCommand::State>(emptyBytes, version);
+			EXPECT_EQ(restored.returns, empty.returns);
+			EXPECT_EQ(restored.used, empty.used);
+			EXPECT_EQ(encode(restored, version), emptyBytes);
+			BattleCrisisCommandChanged clear;
+			clear.battleID = BattleID(0);
+			const auto packetBytes = encode(clear, version);
+			auto reread = decode<BattleCrisisCommandChanged>(packetBytes, version);
+			EXPECT_FALSE(reread.state.meaningful());
+			EXPECT_EQ(encode(reread, version), packetBytes);
+		}
+	}
 	auto source = suspension("graveDust");
-	ASSERT_NO_THROW(source.validateShape()); // Existing shape already permits completed HERO_SPELL actions.
-	const auto bytes = encode(source, successor);
-	auto restored = decode<newHorizonsCrisisCommand::State>(bytes, successor);
-	EXPECT_EQ(restored.returns, source.returns);
-	EXPECT_EQ(restored.used, source.used);
-	EXPECT_EQ(encode(restored, successor), bytes);
 	source.returns.front().action.actionType = EActionType::RETREAT;
 	EXPECT_THROW(source.validateShape(), std::runtime_error); // No new gameplay or shape legality.
 }
-TEST(CurePhysicalSelectorSerialization, ExistingUnrelatedWritePreflightStillRejectsBeforeDirectPayload)
-{
-	auto source = action("");
-	source.spellOvercharge = 1;
-	const auto before = source;
-	const auto old = static_cast<Version>(static_cast<int>(Version::NEW_HORIZONS_MAGIC_ARROW_OVERCHARGE) - 1);
-	rejectPrefix(source, old);
-	EXPECT_EQ(source, before);
-}
+
 TEST(CurePhysicalSelectorSerialization, ReplayAnnouncementUsesDeclaredCodecWithoutApplyingAction)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	auto source = announcement("graveDust");
 	const auto bytes = encode(source, successor);
 	auto restored = decode<StartAction>(bytes, successor);
@@ -246,11 +273,6 @@ TEST(CurePhysicalSelectorSerialization, ReplayAnnouncementUsesDeclaredCodecWitho
 	EXPECT_EQ(restored.ba, source.ba);
 	EXPECT_EQ(encode(restored, successor), bytes);
 
-	// Explicit historical writing still refuses the selector; actual default writing admits it.
-	CMemorySerializer historicalWriter;
-	historicalWriter.oser.version = Version::NEW_HORIZONS_LEADERSHIP_NEUTRAL_CALIBRATION;
-	EXPECT_THROW(source.serialize(historicalWriter.oser), std::runtime_error);
-	EXPECT_TRUE(historicalWriter.extractBuffer().empty());
 	ASSERT_GE(Version::CURRENT, Version::NEW_HORIZONS_OPTIONAL_QUICK_STUDY);
 	const auto current = ReplayPackSerializer::write(source);
 	EXPECT_EQ(current.version, Version::CURRENT);

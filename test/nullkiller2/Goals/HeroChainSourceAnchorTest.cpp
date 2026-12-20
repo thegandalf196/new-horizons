@@ -1,6 +1,7 @@
 /* HeroChainSourceAnchorTest.cpp, part of VCMI engine; GPL v2.0 or later. */
 #include "StdInc.h"
 #include "nullkiller2/NullkillerTest.h"
+#include "hero/HistoricalCapabilityRules.h"
 #include "mock/GameHandlerTestServer.h"
 #include "server/battles/FullGameSnapshotTypes.h"
 #include "AI/Nullkiller2/Engine/Nullkiller.h"
@@ -10,6 +11,7 @@
 #include "AI/Nullkiller2/Pathfinding/Actors.h"
 #include "lib/callback/CCallback.h"
 #include "lib/CPlayerState.h"
+#include "lib/StartInfo.h"
 #include "lib/callback/IClient.h"
 #include "lib/logging/CLogger.h"
 #include "lib/mapObjects/CGHeroInstance.h"
@@ -218,6 +220,28 @@ protected:
 	std::unique_ptr<NK2AI::AIGateway> gateway;
 	std::shared_ptr<std::atomic_size_t> warnings;
 	std::shared_ptr<SourceDiagnostics> diagnostics;
+	bool donorExchange = false;
+	bool preMarchExchange = false;
+	void configureWorldInitialization(StartInfo & info, GameRandomizer &) const override
+	{
+		// The original route priced the waiting carrier before donor movement
+		// could consume the carrier's remaining march.
+		if(preMarchExchange)
+			info.extraOptionsInfo.daysMarch = false;
+	}
+	void prepareWaitingReceiver()
+	{
+		preMarchExchange = true;
+		ASSERT_NO_FATAL_FAILURE(prepare(false, true));
+		ASSERT_FALSE(gameState()->daysMarchEnabled);
+	}
+	void mapLoaded(CMap * loaded) override
+	{
+		TinyMapGameTest::mapLoaded(loaded);
+		// Donor controls require actual per-slot capacity, before soft Leadership.
+		if(donorExchange)
+			loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_CAPABILITIES, historicalCapabilityRulesV4());
+	}
 	void configurePlayer(PlayerSettings & settings) const override
 	{
 		// Keep army-exchange controls free of random starting equipment.
@@ -251,6 +275,7 @@ protected:
 		}
 		if(onMine)
 			builder.mine({15, 15, 0}, MapObjectSubID(0), PlayerColor::NEUTRAL);
+		donorExchange = withDonor;
 		startWithMap(std::move(builder));
 		hero = findHeroByOwner(PLAYER);
 		ASSERT_NE(hero, nullptr);
@@ -267,6 +292,9 @@ protected:
 			{
 				ASSERT_TRUE(current->usesNewHorizonsMovement());
 				ASSERT_TRUE(current->getSpellsInSpellbook().empty());
+				// Empty authored equipment still allows a physical starting book.
+				current->removeSpellbook();
+				ASSERT_FALSE(current->hasSpellbook());
 				ASSERT_TRUE(current->artifactsInBackpack.empty());
 				for(const auto & artifact : current->artifactsWorn)
 				{
@@ -494,7 +522,7 @@ TEST_F(HeroChainSourceAnchorTest, CurrentTileSpecialActionExecutesExactlyOnce)
 
 TEST_F(HeroChainSourceAnchorTest, GeneratedWaitingReceiverCompletesDonorExchangeWithoutRedundantReadinessWarning)
 {
-	ASSERT_NO_FATAL_FAILURE(prepare(false, true));
+	ASSERT_NO_FATAL_FAILURE(prepareWaitingReceiver());
 	ASSERT_TRUE(gameState()->actingPlayers.contains(PLAYER));
 	ASSERT_EQ(gameState()->getPlayerState(PLAYER)->status, EPlayerStatus::INGAME);
 	ASSERT_NE(gameState()->getPlayerState(PLAYER)->team, gameState()->getPlayerState(PlayerColor(1))->team);
@@ -619,7 +647,7 @@ TEST_F(HeroChainSourceAnchorTest, GeneratedWaitingReceiverCompletesDonorExchange
 
 TEST_F(HeroChainSourceAnchorTest, CopiedWaitingReceiverRetainsActorAndCurrentDependencyChecks)
 {
-	ASSERT_NO_FATAL_FAILURE(prepare(false, true));
+	ASSERT_NO_FATAL_FAILURE(prepareWaitingReceiver());
 	const auto generated = waitingReceiverPath(hero->visitablePos() + int3(-2, 0, 0));
 	ASSERT_TRUE(generated);
 	const auto & path = generated->first;
@@ -656,7 +684,7 @@ TEST_F(HeroChainSourceAnchorTest, CopiedWaitingReceiverRetainsActorAndCurrentDep
 
 TEST_F(HeroChainSourceAnchorTest, SlicedStandaloneReadinessRetainsDiagnosticAndNoPacket)
 {
-	ASSERT_NO_FATAL_FAILURE(prepare(false, true));
+	ASSERT_NO_FATAL_FAILURE(prepareWaitingReceiver());
 	const auto generated = waitingReceiverPath(hero->visitablePos() + int3(-2, 0, 0));
 	ASSERT_TRUE(generated);
 	const auto found = std::ranges::find_if(generated->first.nodes, [](const auto & node)
@@ -677,7 +705,7 @@ TEST_F(HeroChainSourceAnchorTest, SlicedStandaloneReadinessRetainsDiagnosticAndN
 
 TEST_F(HeroChainSourceAnchorTest, NativeVisitBattleTransportAndSpecialEntriesRemainActions)
 {
-	ASSERT_NO_FATAL_FAILURE(prepare(false, true));
+	ASSERT_NO_FATAL_FAILURE(prepareWaitingReceiver());
 	const auto generated = waitingReceiverPath(hero->visitablePos() + int3(-2, 0, 0));
 	ASSERT_TRUE(generated);
 	auto original = *generated->second;

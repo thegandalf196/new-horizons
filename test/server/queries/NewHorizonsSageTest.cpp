@@ -350,7 +350,7 @@ TEST_F(NewHorizonsSageTest, CurrentMalformedVisitAndOffMapStateRejectBeforeOwnin
 	ASSERT_NE(pooled, nullptr);
 	map()->addToHeroPool(pooled);
 	ASSERT_EQ(map()->tryGetFromHeroPool(pooled->getHeroTypeID()), hero);
-	EXPECT_NO_THROW(gameState()->validateNewHorizonsSageSerialization(true));
+	EXPECT_NO_THROW(gameState()->validateNewHorizonsSageSerialization());
 	auto & visits = const_cast<std::set<ObjectInstanceID> &>(hero->getNewHorizonsSageGuildVisits());
 	visits.insert(ObjectInstanceID::NONE);
 	CMemorySerializer malformed;

@@ -36,20 +36,13 @@ struct DLL_LINKAGE DreadCavalryState
 	template<typename Handler> void validateSerialization(Handler & h) const
 	{
 		validateShape();
-		if(hasState() && !h.hasFeature(Handler::Version::NEW_HORIZONS_DREAD_CAVALRY))
-			throw std::runtime_error("Cannot discard Dread Cavalry activation state");
 	}
 	template<typename Handler> void serialize(Handler & h)
 	{
 		if(h.saving)
 			validateSerialization(h);
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_DREAD_CAVALRY))
-		{
-			h & usedThisActivation; h & pending; h & victimId; h & controller;
-			h & remainingMovement; h & damagePercent; h & sharedTailCap; h & independentVanish;
-		}
-		else if(!h.saving)
-			*this = {};
+		h & usedThisActivation; h & pending; h & victimId; h & controller;
+		h & remainingMovement; h & damagePercent; h & sharedTailCap; h & independentVanish;
 		if(!h.saving)
 			validateShape();
 	}

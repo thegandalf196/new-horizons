@@ -142,7 +142,8 @@ public:
 	int32_t getGrowth() const override;
 	int32_t getHorde() const override;
 
-	int32_t getBaseAttack() const override;
+	int32_t getBaseMeleeAttack() const override;
+	int32_t getBaseRangedAttack() const override;
 	int32_t getBaseDefense() const override;
 	int32_t getBaseDamageMin() const override;
 	int32_t getBaseDamageMax() const override;

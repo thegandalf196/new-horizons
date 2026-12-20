@@ -121,7 +121,8 @@ void CStupidAI::yourTacticPhase(const BattleID & battleID, int distance)
 void CStupidAI::activeStack(const BattleID & battleID, const CStack * stack)
 {
 	print("activeStack called for " + stack->nodeName());
-	ReachabilityInfo dists = cb->getBattle(battleID)->getReachability(stack);
+	const bool movedThisAct = stack->hasMovedThisActivation();
+	ReachabilityInfo dists = movedThisAct ? ReachabilityInfo{} : cb->getBattle(battleID)->getReachability(stack);
 	std::vector<EnemyInfo> enemiesShootable;
 	std::vector<EnemyInfo> enemiesReachable;
 	std::vector<EnemyInfo> enemiesUnreachable;
@@ -158,7 +159,9 @@ void CStupidAI::activeStack(const BattleID & battleID, const CStack * stack)
 		}
 		else
 		{
-			BattleHexArray avHexes = cb->getBattle(battleID)->battleGetAvailableHexes(stack, false);
+			BattleHexArray avHexes = movedThisAct ? BattleHexArray{} : cb->getBattle(battleID)->battleGetAvailableHexes(stack, false);
+			if(movedThisAct && stack->getPosition().isValid())
+				avHexes.insert(stack->getPosition());
 
 			for (const BattleHex & hex : avHexes)
 			{
@@ -200,12 +203,12 @@ void CStupidAI::activeStack(const BattleID & battleID, const CStack * stack)
 		cb->battleMakeUnitAction(battleID, BattleAction::makeMeleeAttack(stack, ei.s->getPosition(), targetHex));
 		return;
 	}
-	else if(enemiesUnreachable.size()) //due to #955 - a buggy battle may occur when there are no enemies
+	else if(!movedThisAct && enemiesUnreachable.size()) //due to #955 - a buggy battle may occur when there are no enemies
 	{
 		if(moveStackToClosestEnemy(battleID, stack, dists, enemiesUnreachable))
 			return;
 	}
-	else if(enemiesInvincible.size())
+	else if(!movedThisAct && enemiesInvincible.size())
 	{
 		if(moveStackToClosestEnemy(battleID, stack, dists, enemiesInvincible))
 			return;
@@ -311,7 +314,7 @@ BattleAction CStupidAI::goTowards(const BattleID & battleID, const CStack * stac
 	{
 		if(avHexes.contains(hex))
 		{
-			if(stack->position == hex)
+			if(stack->getPosition() == hex)
 				return BattleAction::makeDefend(stack);
 			return BattleAction::makeMove(stack, hex);
 		}
@@ -355,7 +358,7 @@ BattleAction CStupidAI::goTowards(const BattleID & battleID, const CStack * stac
 
 			if(avHexes.contains(currentDest))
 			{
-				if(stack->position == currentDest)
+				if(stack->getPosition() == currentDest)
 					return BattleAction::makeDefend(stack);
 				return BattleAction::makeMove(stack, currentDest);
 			}

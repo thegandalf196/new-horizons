@@ -11,6 +11,7 @@
 #include "../../../networkPacks/PacksForClientBattle.h"
 #include "../../../networkPacks/SetStackEffect.h"
 #include "../../NewHorizonsMetamagicOverflow.h"
+#include "../../../battle/resistance/DamageClassification.h"
 #include <typeinfo>
 
 namespace spells::effects::native
@@ -44,7 +45,7 @@ public:
 		auto copy = unit.acquireState();
 		const auto before = copy->getAvailableHealth();
 		const auto count = copy->getCount();
-		auto damage = newHorizonsSorcerySpells::forceLanceDamage(*mechanics);
+		auto damage = newHorizonsSorcerySpells::forceLanceDamage(*mechanics, &unit);
 		std::optional<battle::VowCasualtyQuota> quota;
 		auto damageContext = previewSpellDamageContext(*mechanics, unit, quota);
 		damageContext.bypassMagicalAbsorption = true;
@@ -59,7 +60,7 @@ public:
 		const auto & unit = *target.front().unitValue;
 		const auto id = unit.unitId();
 		BattleStackAttacked hit;
-		hit.damageAmount = newHorizonsSorcerySpells::forceLanceDamage(*mechanics);
+		hit.damageAmount = newHorizonsSorcerySpells::forceLanceDamage(*mechanics, &unit);
 		int64_t postShield = hit.damageAmount;
 		const auto healthBefore = unit.getShadowGiftCurrentHealth();
 		hit.stackAttacked = unit.unitId();
@@ -71,7 +72,7 @@ public:
 		// typed shared shield stage owns any explicit current defensive eligibility.
 		auto damageContext = mechanics->spellDamageContext(unit);
 		damageContext.bypassMagicalAbsorption = true;
-		CStack::prepareAttacked(hit, *server->getRNG(), state, false, true, battle::DamageProvenance::SPELL, &postShield, &damageContext);
+		CStack::prepareAttacked(hit, *server->getRNG(), state, battle::damageKind(damageContext), false, true, battle::DamageProvenance::SPELL, &postShield, &damageContext);
 		StacksInjured injury;
 		injury.battleID = mechanics->getBattleID();
 		injury.stacks.push_back(hit);

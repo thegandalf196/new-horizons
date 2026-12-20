@@ -8,6 +8,9 @@
  *
  */
 #include "StdInc.h"
+#include "EstatesAdministration.h"
+#include "GovernorAdministrationAI.h"
+#include "GovernorProjectAI.h"
 #include "../../lib/battle/NewHorizonsDemonicGating.h"
 #include "../../lib/entities/hero/NewHorizonsDiplomacy.h"
 #include "../../lib/entities/hero/NewHorizonsHeroRules.h"
@@ -25,6 +28,8 @@
 #include "../../lib/mapObjects/MapObjects.h"
 #include "../../lib/mapObjects/ObjectTemplate.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
+#include "../../lib/mapObjects/GovernorResearch.h"
+#include "../../lib/mapObjects/GovernorProjects.h"
 #include "../../lib/mapObjects/CGCreature.h"
 #include "../../lib/mapObjects/TownBuildingInstance.h"
 #include "../../lib/mapObjects/CGMarket.h"
@@ -46,14 +51,17 @@
 #include "../../lib/battle/BattleInfo.h"
 #include "../../lib/CPlayerState.h"
 #include "../../lib/spells/CSpell.h"
+#include "../../lib/entities/hero/NewHorizonsCastleAdventureSpecialties.h"
 
 #include "AIGateway.h"
+#include "Helpers/MarchLeftTransfer.h"
 #include "Goals/Goals.h"
 #include "Helpers/ArmyFormation.h"
 #include "Helpers/RouteMovement.h"
 #include "Helpers/ArmyExchangeExecution.h"
 #include "Helpers/NewHorizonsMuster.h"
 #include "Helpers/NewHorizonsTravelLanding.h"
+#include "Helpers/TreasureChestChoice.h"
 
 #include <algorithm>
 #include <array>
@@ -535,11 +543,12 @@ void AIGateway::requestRealized(PackageApplied * pa)
 		}
 	}
 
+	// Every reply pack that answers a registered query must release it here, or waitTillFree never returns.
 	if(pa->packType == CTypeList::getInstance().getTypeID<QueryReply>(nullptr)
-		|| pa->packType == CTypeList::getInstance().getTypeID<HeroMasteryReply>(nullptr))
-	{
+		|| pa->packType == CTypeList::getInstance().getTypeID<HeroMasteryReply>(nullptr)
+		|| pa->packType == CTypeList::getInstance().getTypeID<HeroCommandEnhancementReply>(nullptr))
 		status.receivedAnswerConfirmation(pa->requestID, pa->result);
-	}
+	routeActorObservation.requestRealized(*pa, status.getQueriesCount() > 0);
 }
 
 void AIGateway::receivedResource()
@@ -891,14 +900,10 @@ void AIGateway::showBlockingDialog(const std::string & text, const std::vector<C
 				std::unique_lock mxLock(nullkiller->aiStateMutex);
 
 				// TODO: Find better way to understand it is Chest of Treasures
-				if(heroPtr.isVerified()
-					&& components.size() == 2
-					&& components.front().type == ComponentType::RESOURCE
-					&& (nullkiller->heroManager->getHeroRoleOrDefault(heroPtr) != HeroRole::MAIN
-						|| nullkiller->buildAnalyzer->isGoldPressureOverMax()))
-				{
+				if(heroPtr.isVerified() && components.size() == 2 && components.front().type == ComponentType::RESOURCE
+					&& prefersChestGold(nullkiller->heroManager->getHeroRoleOrDefault(heroPtr) == HeroRole::MAIN,
+						nullkiller->buildAnalyzer->isGoldPressureOverMax(), newHorizonsHeroes::almsOfTheFaithfulPercent(*heroPtr.get())))
 					sel = 1;
-				}
 		}
 
 		answerQuery(askID, sel);
@@ -994,6 +999,7 @@ void AIGateway::makeTurn()
 
 		const auto start = std::chrono::high_resolution_clock::now();
 		upgradeGhosts();
+		administerTownsBeforePlanning(*cc, playerID);
 		nullkiller->makeTurn();
 		const auto timeElapsedMs = timeElapsed(start);
 		if(timeElapsedMs > 5000)
@@ -1008,6 +1014,20 @@ void AIGateway::makeTurn()
 		}
 
 		purchaseUsefulWarMachines();
+		const auto administrationStart = std::chrono::steady_clock::now();
+		appointResidentGovernors(*nullkiller);
+		GovernorAdministrationStats administration;
+		if(newHorizonsGovernors::projectsEnabled(*cc))
+			administration = commissionAffordableGovernorProjects(*nullkiller);
+		else
+			commissionAffordableGovernorResearch(*cc, *nullkiller);
+		const auto administrationUs = nullkiller->governorAdministrationMicroseconds
+			+ std::chrono::duration_cast<std::chrono::microseconds>(
+				std::chrono::steady_clock::now() - administrationStart).count();
+		logAi->info("PERFORMANCE: Governor administration player %d day %d took %lld us, towns %zu, holdings %zu, quoted %zu, commissioned %zu",
+			playerID, day, static_cast<long long>(administrationUs), administration.towns,
+			administration.holdings, administration.quoted, administration.commissioned);
+		logAi->info("PERFORMANCE: NK2 complete turn took %ld ms", timeElapsed(start));
 		endTurn();
 	}
 	catch (const InterruptionRequestedException &)
@@ -1055,28 +1075,25 @@ void AIGateway::performObjectInteraction(const CGObjectInstance * obj, HeroPtr h
 			if(townMusterArmyReward(nullkiller.get(), heroPtr.get(), visitedTown) > 0)
 				tryMusterCreatures(heroPtr.get(), visitedTown);
 
-			static constexpr BuildingID arcaneReservoir = BuildingID::SPECIAL_4;
+			// Manual weekly town rewards (Arcane Reservoir, Gates of Hell) are not
+			// claimed by town-entry processing; the AI claims each available one.
+			std::vector<BuildingID> manualRewards;
 			if(newHorizonsMagic::rulesActive(cc->getMagicRules())
-				&& heroPtr->tempOwner == playerID
-				&& visitedTown->tempOwner == playerID
-				&& visitedTown->getFactionID() == FactionID::TOWER
-				&& visitedTown->hasBuilt(arcaneReservoir))
+				&& heroPtr->tempOwner == playerID && visitedTown->tempOwner == playerID)
 			{
-				const auto building = visitedTown->getTown()->buildings.find(arcaneReservoir);
-				const auto reward = visitedTown->rewardableBuildings.find(arcaneReservoir);
-				if(building != visitedTown->getTown()->buildings.end()
-					&& building->second->manualHeroVisit
-					&& reward != visitedTown->rewardableBuildings.end()
-					&& reward->second->configuration.visitMode == Rewardable::VISIT_ONCE
-					&& !reward->second->wasVisited(heroPtr.get())
-					&& !reward->second->getAvailableRewards(
-						heroPtr.get(), Rewardable::EEventType::EVENT_FIRST_VISIT).empty())
+				for(const auto & [buildingID, reward] : visitedTown->rewardableBuildings)
 				{
-					// The Reservoir is an explicitly manual town reward; town-entry
-					// processing does not claim it for the AI as it does auto-visits.
-					cc->visitTownBuilding(visitedTown, arcaneReservoir);
+					const auto building = visitedTown->getTown()->buildings.find(buildingID);
+					if(visitedTown->hasBuilt(buildingID) && building != visitedTown->getTown()->buildings.end()
+						&& building->second->manualHeroVisit
+						&& reward->configuration.visitMode == Rewardable::VISIT_ONCE
+						&& !reward->wasVisited(heroPtr.get())
+						&& !reward->getAvailableRewards(heroPtr.get(), Rewardable::EEventType::EVENT_FIRST_VISIT).empty())
+						manualRewards.push_back(buildingID);
 				}
 			}
+			for(const auto buildingID : manualRewards)
+				cc->visitTownBuilding(visitedTown, buildingID);
 
 			makePossibleUpgrades(heroPtr.get());
 
@@ -1580,6 +1597,13 @@ void AIGateway::pickBestCreatures(const CArmedInstance * destinationArmy, const 
 
 	const auto * receiverHero = dynamic_cast<const CGHeroInstance *>(destinationArmy);
 	const auto * sourceHero = dynamic_cast<const CGHeroInstance *>(source);
+	if(receiverHero && nullkiller->heroManager->getHeroRoleOrDefaultInefficient(receiverHero) == HeroRole::MAIN
+		&& marchLeftTransfer::strandsReceiver(*receiverHero, *source, cc->getCalendar().getCurrentDay()))
+	{
+		logAi->debug("Day's March: keeping troops of %d out of main hero %s today",
+			source->id.getNum(), receiverHero->getNameTextID());
+		return;
+	}
 	if(armyFormation::hasLeadershipCapacityRules(receiverHero, destinationArmy)
 		|| armyFormation::hasLeadershipCapacityRules(receiverHero, source)
 		|| armyFormation::hasLeadershipCapacityRules(sourceHero, destinationArmy)
@@ -1680,104 +1704,6 @@ void AIGateway::pickBestCreatures(const CArmedInstance * destinationArmy, const 
 	}
 
 	//TODO - having now strongest possible army, we may want to think about arranging stacks
-}
-
-const CGDwelling * AIGateway::getBestPortalRecruitmentDwelling(
-	const CGTownInstance * town, const CCreatureSet * destination) const
-{
-	if(!newHorizonsMagic::rulesActive(cc->getMagicRules())
-		|| !town || !destination || town->tempOwner != playerID
-		|| !town->hasBuilt(BuildingSubID::PORTAL_OF_SUMMONING))
-		return nullptr;
-	const auto * destinationArmy = dynamic_cast<const CArmedInstance *>(destination);
-	if(destinationArmy != town && destinationArmy != town->getVisitingHero()
-		&& destinationArmy != town->getGarrisonHero())
-		return nullptr;
-
-	const auto & calendar = cc->getCalendar();
-	const int currentWeek = ::newHorizonsMuster::absoluteWeek(calendar.getCurrentDay(), calendar.getDaysInWeek());
-	const bool selectionAlreadyUsed = town->portalLastSelectionWeek >= currentWeek;
-
-	auto isEligibleSource = [&](const CGDwelling * dwelling)
-	{
-		if(!dwelling || dwelling->tempOwner != town->tempOwner
-			|| (dwelling->ID != Obj::CREATURE_GENERATOR1 && dwelling->ID != Obj::CREATURE_GENERATOR4))
-			return false;
-
-		return std::ranges::any_of(dwelling->creatures, [](const auto & row)
-		{
-			return row.first > 0 && !row.second.empty();
-		});
-	};
-
-	auto scoreSource = [&](const CGDwelling * dwelling) -> ui64
-	{
-		if(!isEligibleSource(dwelling) || hasPendingMuster(dwelling))
-			return 0;
-
-		const auto * carrier = dynamic_cast<const CGHeroInstance *>(destination);
-		const auto candidates = nullkiller->armyManager->getArmyAvailableToBuy(
-			destination, dwelling, cc->getResourceAmount(), 0, carrier);
-		ui64 score = 0;
-		for(const auto & candidate : candidates)
-		{
-			if(candidate.count > 0 && candidate.creID.toCreature())
-				score += nullkiller->armyManager->evaluateStackPower(candidate.creID.toCreature(), candidate.count);
-		}
-		return score;
-	};
-
-	if(selectionAlreadyUsed)
-	{
-		if(town->portalSourceDwellingId == ObjectInstanceID::NONE)
-			return nullptr;
-		const auto * source = dynamic_cast<const CGDwelling *>(cc->getObj(town->portalSourceDwellingId, false));
-		return scoreSource(source) > 0 ? source : nullptr;
-	}
-
-	const CGDwelling * bestSource = nullptr;
-	ui64 bestScore = 0;
-	for(const auto * object : cc->getMyObjects())
-	{
-		const auto * source = dynamic_cast<const CGDwelling *>(object);
-		const ui64 score = scoreSource(source);
-		if(score > bestScore || (score == bestScore && score > 0 && bestSource && source->id < bestSource->id))
-		{
-			bestSource = source;
-			bestScore = score;
-		}
-	}
-	return bestSource;
-}
-
-void AIGateway::selectPortalRecruitmentDwelling(const CGTownInstance * town, const CGDwelling * source)
-{
-	if(!newHorizonsMagic::rulesActive(cc->getMagicRules())
-		|| !town || !source || town->tempOwner != playerID || source->tempOwner != town->tempOwner
-		|| !town->hasBuilt(BuildingSubID::PORTAL_OF_SUMMONING)
-		|| (source->ID != Obj::CREATURE_GENERATOR1 && source->ID != Obj::CREATURE_GENERATOR4)
-		|| town->portalSourceDwellingId == source->id)
-		return;
-
-	const auto & calendar = cc->getCalendar();
-	const int currentWeek = ::newHorizonsMuster::absoluteWeek(calendar.getCurrentDay(), calendar.getDaysInWeek());
-	if(town->portalLastSelectionWeek >= currentWeek)
-		return;
-
-	cc->selectPortalDwelling(town, source->id);
-}
-
-void AIGateway::recruitPortalCreatures(const CGTownInstance * town, const CArmedInstance * recruiter)
-{
-	if(!newHorizonsMagic::rulesActive(cc->getMagicRules()) || !town || !recruiter)
-		return;
-
-	const auto * source = getBestPortalRecruitmentDwelling(town, recruiter);
-	if(!source)
-		return;
-
-	selectPortalRecruitmentDwelling(town, source);
-	recruitCreatures(source, recruiter, town->id);
 }
 
 void AIGateway::battleStart(const BattleID & battleID, const CCreatureSet * army1, const CCreatureSet * army2, int3 tile, const CGHeroInstance * hero1, const CGHeroInstance * hero2, BattleSide side, bool replayAllowed)
@@ -1909,6 +1835,9 @@ void AIGateway::endTurn()
 	}
 
 	logAi->debug("Resources at the end of turn: %s", cc->getResourceAmount().toString());
+	for(const auto * hero : cc->getHeroesInfo())
+		logAi->info("Hero %s ends the day with %d of %d movement", hero->getNameTextID(),
+			hero->movementPointsRemaining(), hero->movementPointsLimit());
 
 	if(cc->getPlayerStatus(playerID) != EPlayerStatus::INGAME)
 	{
@@ -1995,14 +1924,14 @@ void AIGateway::requestSent(const CPackForServer * pack, int requestID)
 	}
 	if(auto reply = dynamic_cast<const HeroMasteryReply *>(pack))
 		status.attemptedAnsweringQuery(reply->qid, requestID);
+	if(auto reply = dynamic_cast<const HeroCommandEnhancementReply *>(pack))
+		status.attemptedAnsweringQuery(reply->qid, requestID);
 }
 
 std::string AIGateway::getBattleAIName() const
 {
-	if(settings["ai"]["combatEnemyAI"].getType() == JsonNode::JsonType::DATA_STRING)
-		return settings["ai"]["combatEnemyAI"].String();
-	else
-		return "BattleAI";
+	// The client prepares the resolved controller for every battle; stored ai.* settings are not read.
+	return "HorizonsBattleAI";
 }
 
 void AIGateway::validateObject(const CGObjectInstance * obj)
@@ -2016,165 +1945,6 @@ void AIGateway::validateObject(ObjectIdRef obj)
 	{
 		nullkiller->memory->removeFromMemory(obj);
 	}
-}
-
-AIStatus::AIStatus(AIGateway * aiGw)
-	: aiGw(aiGw)
-{
-	battle = NO_BATTLE;
-	havingTurn = false;
-	ongoingHeroMovement = false;
-	ongoingChannelProbing = false;
-}
-
-AIStatus::~AIStatus()
-{
-
-}
-
-void AIStatus::setBattle(BattleState BS)
-{
-	std::unique_lock<std::mutex> lock(mx);
-	LOG_TRACE_PARAMS(logAi, "battle state=%d", (int)BS);
-	battle = BS;
-	cv.notify_all();
-}
-
-BattleState AIStatus::getBattle()
-{
-	std::unique_lock<std::mutex> lock(mx);
-	return battle;
-}
-
-void AIStatus::addQuery(QueryID ID, std::string description)
-{
-	if(ID == QueryID(-1))
-	{
-		logAi->debug("The \"query\" has an id %d, it'll be ignored as non-query. Description: %s", ID, description);
-		return;
-	}
-
-	assert(ID.getNum() >= 0);
-	std::unique_lock<std::mutex> lock(mx);
-
-	assert(!vstd::contains(remainingQueries, ID));
-
-	remainingQueries[ID] = description;
-
-	cv.notify_all();
-	logAi->debug("Adding query %d - %s. Total queries count: %d", ID, description, remainingQueries.size());
-}
-
-void AIStatus::removeQuery(QueryID ID)
-{
-	assert(vstd::contains(remainingQueries, ID));
-
-	std::string description = remainingQueries[ID];
-	remainingQueries.erase(ID);
-
-	cv.notify_all();
-	logAi->debug("Removing query %d - %s. Total queries count: %d", ID, description, remainingQueries.size());
-}
-
-int AIStatus::getQueriesCount()
-{
-	std::unique_lock<std::mutex> lock(mx);
-	return static_cast<int>(remainingQueries.size());
-}
-
-void AIStatus::startedTurn()
-{
-	std::unique_lock<std::mutex> lock(mx);
-	havingTurn = true;
-	cv.notify_all();
-}
-
-void AIStatus::madeTurn()
-{
-	std::unique_lock<std::mutex> lock(mx);
-	havingTurn = false;
-	cv.notify_all();
-}
-
-void AIStatus::waitTillFree()
-{
-	std::unique_lock<std::mutex> lock(mx);
-	while(battle != NO_BATTLE || !remainingQueries.empty() || !objectsBeingVisited.empty() || ongoingHeroMovement)
-	{
-		cv.wait_for(lock, std::chrono::milliseconds(10));
-		aiGw->nullkiller->makingTurnInterruption.interruptionPoint();
-	}
-}
-
-bool AIStatus::haveTurn()
-{
-	std::unique_lock<std::mutex> lock(mx);
-	return havingTurn;
-}
-
-void AIStatus::attemptedAnsweringQuery(QueryID queryID, int answerRequestID)
-{
-	std::unique_lock<std::mutex> lock(mx);
-	assert(vstd::contains(remainingQueries, queryID));
-	std::string description = remainingQueries[queryID];
-	logAi->debug("Attempted answering query %d - %s. Request id=%d. Waiting for results...", queryID, description, answerRequestID);
-	requestToQueryID[answerRequestID] = queryID;
-}
-
-void AIStatus::receivedAnswerConfirmation(int answerRequestID, int result)
-{
-	std::unique_lock<std::mutex> lock(mx);
-	assert(vstd::contains(requestToQueryID, answerRequestID));
-	QueryID query = requestToQueryID[answerRequestID];
-	assert(vstd::contains(remainingQueries, query));
-	requestToQueryID.erase(answerRequestID);
-
-	if(result)
-	{
-		removeQuery(query);
-	}
-	else
-	{
-		logAi->error("Something went really wrong, failed to answer query %d : %s", query.getNum(), remainingQueries[query]);
-		//TODO safely retry
-	}
-}
-
-void AIStatus::heroVisit(const CGObjectInstance * obj, bool started)
-{
-	std::unique_lock<std::mutex> lock(mx);
-	if(started)
-	{
-		objectsBeingVisited.push_back(obj);
-	}
-	else
-	{
-		// There can be more than one object visited at the time (eg. hero visits Subterranean Gate
-		// causing visit to hero on the other side.
-		// However, we are guaranteed that start/end visit notification maintain stack order.
-		assert(!objectsBeingVisited.empty());
-		objectsBeingVisited.pop_back();
-	}
-	cv.notify_all();
-}
-
-void AIStatus::setMove(bool ongoing)
-{
-	std::unique_lock<std::mutex> lock(mx);
-	ongoingHeroMovement = ongoing;
-	cv.notify_all();
-}
-
-void AIStatus::setChannelProbing(bool ongoing)
-{
-	std::unique_lock<std::mutex> lock(mx);
-	ongoingChannelProbing = ongoing;
-	cv.notify_all();
-}
-
-bool AIStatus::channelProbing()
-{
-	return ongoingChannelProbing;
 }
 
 void AIGateway::invalidatePaths()

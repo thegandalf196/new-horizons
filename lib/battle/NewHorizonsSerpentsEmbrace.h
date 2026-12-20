@@ -37,6 +37,10 @@ DLL_LINKAGE Bonus marker(uint32_t sourceUnitId, CreatureID sourceCreature);
 DLL_LINKAGE bool blocksVoluntaryMovement(const battle::Unit & target);
 /// Only this source's restraint, preserving other Naga/Entangle/classic Bind.
 DLL_LINKAGE std::vector<Bonus> releasePlan(const battle::Unit & target, uint32_t sourceUnitId);
+/// The restraint a landed primary hit of `source` leaves on `target` once the hit is over, with
+/// its affliction descriptor; none when the pair no longer qualifies or the source already binds it.
+DLL_LINKAGE std::optional<Bonus> bindingAfterHit(const CBattleInfoCallback & battle, const battle::Unit * source,
+	const battle::Unit * target, Bonus restraint);
 /// Bounded existing-unit pass; no current species/owner gate or persistent ledger.
 DLL_LINKAGE void releaseBindings(IBattleState & battle, uint32_t sourceUnitId);
 /// Original death also retires its linked clone; this changes restraints only.

@@ -5,6 +5,7 @@
  * Full text of license available in license.txt file, in main folder
  */
 #include "StdInc.h"
+#include "AttackForecastScope.h"
 #include "LiveUnitEnvironmentContext.h"
 #include "CBattleInfoCallback.h"
 #include "BattleInfo.h"
@@ -18,11 +19,12 @@
 
 bool battle::heroHasAmmoCartArtifact(const CGHeroInstance * hero)
 {
-	if(!hero)
+	if(!hero || hero->getCapabilityRules()["rulesetVersion"].Integer() >= 4)
 		return false;
 	const auto artifact = hero->artifactsWorn.find(ArtifactPosition::MACH2);
 	return artifact != hero->artifactsWorn.end()
-		&& artifact->second.getArt()->getTypeId() == ArtifactID::AMMO_CART;
+		&& artifact->second.getArt()->getType()->getWarMachine() == CreatureID::AMMO_CART
+		&& !artifact->second.getArt()->getType()->manufacturingFaction().hasValue();
 }
 
 battle::LiveUnitEnvironmentContext::LiveUnitEnvironmentContext(const CBattleInfoCallback & callback)
@@ -113,9 +115,8 @@ std::optional<std::pair<int32_t, int32_t>> CStack::unitMoraleLimits(const battle
 
 newHorizonsNecromancy::CombatPassives battle::LiveUnitEnvironmentContext::necromancyPassives(BattleSide side) const
 {
-	const auto observer = callback.battleGetMySide();
-	const bool known = observer == BattleSide::ALL_KNOWING || observer == side;
-	return newHorizonsNecromancy::captureCombatPassives(known ? callback.battleGetFightingHero(side) : nullptr);
+	return newHorizonsNecromancy::captureCombatPassives(knowsElementalAttunementProfile(side)
+		? callback.battleGetFightingHero(side) : nullptr);
 }
 
 newHorizonsElementalAttunement::Profile battle::LiveUnitEnvironmentContext::elementalAttunementProfile(BattleSide side) const
@@ -136,8 +137,9 @@ uint8_t battle::LiveUnitEnvironmentContext::elementalAttunementMask(BattleSide s
 
 bool battle::LiveUnitEnvironmentContext::knowsElementalAttunementProfile(BattleSide side) const
 {
+	// An attack forecast reads either side's hero as the battle does.
 	const auto observer = callback.battleGetMySide();
-	return observer == BattleSide::ALL_KNOWING || observer == side;
+	return observer == BattleSide::ALL_KNOWING || observer == side || AttackForecastScope::active();
 }
 
 std::optional<newHorizonsElementalAttunement::UnitPassives>

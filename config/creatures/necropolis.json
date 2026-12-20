@@ -297,6 +297,10 @@
 			{
 				"type" : "SPELL_LIKE_ATTACK",
 				"subtype" : "deathCloud"
+			},
+			"magicShot" :
+			{
+				"type" : "MAGIC_SHOT"
 			}
 		},
 		"upgrades": ["powerLich"],
@@ -340,6 +344,10 @@
 			{
 				"type" : "SPELL_LIKE_ATTACK",
 				"subtype" : "deathCloud"
+			},
+			"magicShot" :
+			{
+				"type" : "MAGIC_SHOT"
 			}
 		},
 		"graphics" :

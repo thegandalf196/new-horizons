@@ -352,6 +352,9 @@ TEST_F(NewHorizonsVampirismTest, MultiTargetAttackUsesActualDamageFromEveryVicti
 TEST_F(NewHorizonsVampirismTest, LivingUndeadCanReceiveTheEnchantment)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare("core:skeleton", 100));
+	// The opposing Pikeman may own the first activation.
+	ASSERT_TRUE(advanceTo(bearer));
+	ASSERT_EQ(battle()->battleGetActionController(bearer), PlayerColor(0));
 	ASSERT_TRUE(cast(bearer));
 	EXPECT_NE(status(bearer), nullptr);
 }

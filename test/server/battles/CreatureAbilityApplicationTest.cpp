@@ -1,12 +1,20 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "HeroCommandFixture.h"
+#include "../../battle/ResistanceTestRules.h"
+#include "../../../lib/IGameSettings.h"
+#include "../../../lib/mapping/CMap.h"
 #include "../../../lib/CRandomGenerator.h"
 #include "../../../lib/battle/CreatureAbility.h"
+#include "../../../lib/battle/UnshakableFaithWard.h"
 #include "../../../lib/battle/ConsecratedArmsOrder.h"
+#include "../../../lib/battle/CUnitAmmo.h"
+#include "../../../lib/spells/MirrorScales.h"
+#include "../../../lib/spells/NewHorizonsMetamagicAmmunition.h"
 #include "../../../lib/bonuses/BonusList.h"
 #include "../../../lib/networkPacks/SetStackEffect.h"
 #include "../../../lib/serializer/CMemorySerializer.h"
+#include "../../mock/mock_ServerCallback.h"
 
 namespace
 {
@@ -49,23 +57,18 @@ protected:
 		return memory.extractBuffer();
 	}
 };
-}
 
-TEST_F(CreatureAbilityApplicationTest, DirectThreeComponentAfflictionConsumesExactlyOneResistanceDraw)
+class CreatureAbilityRejectionRollsRetiredTest : public CreatureAbilityApplicationTest
 {
-	ASSERT_NO_FATAL_FAILURE(prepare());
-	CRandomGenerator expected(400);
-	const bool resisted = expected.nextInt(9999) < 4000;
-	auto & actual = dynamic_cast<CRandomGenerator &>(gameHandler->getRandomGenerator());
-	actual.setSeed(400);
-	auto packet = group(nativeAffliction(Native::CONCUSSIVE_STUN, Family::CREATURE_ABILITY, PlayerColor(0)));
-	gameHandler->sendAndApply(packet);
-	EXPECT_EQ(rngBytes(actual), rngBytes(expected));
-	const auto applied = recipient->getBonuses(CSelector([](const Bonus * bonus)
+protected:
+	void mapLoaded(CMap * loaded) override
 	{
-		return bonus->statusIdentity == "creatureAbilityApplicationTest";
-	}));
-	EXPECT_EQ(applied->size(), resisted ? 0 : 3);
+		CreatureAbilityApplicationTest::mapLoaded(loaded);
+		JsonNode rules(JsonPath::builtin("config/newHorizonsMagic"));
+		resistanceRulesForTests::optIn(rules);
+		loaded->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, rules);
+	}
+};
 }
 
 TEST_F(CreatureAbilityApplicationTest, SpellResolvedAndUnknownHistoricalOriginsDoNotReceiveAnotherRoll)
@@ -97,13 +100,82 @@ TEST_F(CreatureAbilityApplicationTest, PrayerWithoutUnshakableDoesNotChangePhysi
 	EXPECT_FALSE(packet.toAdd.empty());
 }
 
+TEST_F(CreatureAbilityRejectionRollsRetiredTest, TheWardNegatesExactlyOneAfflictionAndDrawsNothing)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare());
+	const auto creature = nativeAffliction(Native::CONCUSSIVE_STUN, Family::CREATURE_ABILITY, PlayerColor(0));
+	ASSERT_TRUE(unshakableFaithWard::ready(*battle(), *creature, *recipient));
+	auto & actual = dynamic_cast<CRandomGenerator &>(gameHandler->getRandomGenerator());
+	actual.setSeed(400);
+	const auto before = rngBytes(actual);
+	const auto applied = [this]()
+	{
+		return recipient->getBonuses(CSelector([](const Bonus * bonus)
+		{
+			return bonus->statusIdentity == "creatureAbilityApplicationTest";
+		}))->size();
+	};
+	// The prayer's one ward negates the first affliction without a draw.
+	auto first = group(creature);
+	gameHandler->sendAndApply(first);
+	EXPECT_EQ(rngBytes(actual), before);
+	EXPECT_EQ(applied(), 0);
+	EXPECT_FALSE(unshakableFaithWard::ready(*battle(), *creature, *recipient));
+	// The ward is spent: the next affliction lands whole.
+	auto second = group(creature);
+	gameHandler->sendAndApply(second);
+	EXPECT_EQ(rngBytes(actual), before);
+	EXPECT_EQ(applied(), 3);
+}
+
+TEST_F(CreatureAbilityRejectionRollsRetiredTest, AFreshPrayerReturnsTheWardButLeavesOtherBattleLongMarkersSpent)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare());
+	const auto creature = nativeAffliction(Native::CONCUSSIVE_STUN, Family::CREATURE_ABILITY, PlayerColor(0));
+	auto affliction = group(creature);
+	gameHandler->sendAndApply(affliction);
+	ASSERT_FALSE(unshakableFaithWard::ready(*battle(), *creature, *recipient));
+	recipient->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT, BonusType::MAGIC_MIRROR,
+		BonusSource::OTHER, 1, BonusSourceID()));
+	ASSERT_TRUE(newHorizonsMirrorScales::ready(*recipient));
+	// The Mirror Scales and Disrupted Supply markers come from their own producers.
+	testing::NiceMock<ServerCallbackMock> server;
+	std::vector<SetStackEffect> written;
+	ON_CALL(server, apply(testing::An<SetStackEffect &>())).WillByDefault([&written](SetStackEffect & pack)
+	{
+		written.push_back(pack);
+	});
+	newHorizonsMirrorScales::spend(server, *battle(), *recipient);
+	newHorizonsMetamagic::destroyShots(server, *battle(), *recipient);
+	ASSERT_EQ(written.size(), 2);
+	for(auto & pack : written)
+		gameHandler->sendAndApply(pack);
+	const auto disrupted = [this]()
+	{
+		return recipient->hasBonus(CSelector([](const Bonus * bonus)
+		{
+			return bonus->stacking == battle::CShots::DISRUPTED_SUPPLY;
+		}));
+	};
+	ASSERT_FALSE(newHorizonsMirrorScales::ready(*recipient));
+	ASSERT_TRUE(disrupted());
+	// A fresh Steadfast Soul prayer clears only the spent ward.
+	consecratedArms::Policy policy{1, static_cast<uint16_t>(consecratedArms::Perk::UNSHAKABLE_FAITH)};
+	auto prayer = consecratedArms::orderEffects(*battle(), BattleSide::DEFENDER,
+		{recipient->unitId()}, {consecratedArms::Prayer::STEADFAST_SOUL}, policy, 600);
+	gameHandler->sendAndApply(prayer);
+	EXPECT_TRUE(unshakableFaithWard::ready(*battle(), *creature, *recipient));
+	EXPECT_FALSE(newHorizonsMirrorScales::ready(*recipient));
+	EXPECT_TRUE(disrupted());
+}
+
 TEST_F(CreatureAbilityApplicationTest, FamilyIrresistibilityAndWholeCastDamageClassificationWinOverProtection)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	const auto creature = nativeAffliction(Native::PHYSICAL_POISON, Family::CREATURE_ABILITY, PlayerColor(0));
 	const auto hero = nativeAffliction(Native::PHYSICAL_POISON, Family::HERO_SPELL, PlayerColor(0));
 	const auto skill = nativeAffliction(Native::PHYSICAL_POISON, Family::SKILL, PlayerColor(0));
-	EXPECT_EQ(unshakableResistanceBP(*creature, *recipient), 4000);
+	EXPECT_EQ(unshakableResistanceBP(*creature, *recipient), 2500);
 	EXPECT_EQ(unshakableResistanceBP(*hero, *recipient), 0);
 	EXPECT_EQ(unshakableResistanceBP(*skill, *recipient), 0);
 	auto irresistible = *creature;
@@ -111,7 +183,7 @@ TEST_F(CreatureAbilityApplicationTest, FamilyIrresistibilityAndWholeCastDamageCl
 	EXPECT_EQ(unshakableResistanceBP(irresistible, *recipient), 0);
 	auto damage = *creature;
 	damage.categories |= DAMAGE;
-	EXPECT_EQ(unshakableResistanceBP(damage, *recipient), 4000);
+	EXPECT_EQ(unshakableResistanceBP(damage, *recipient), 2500);
 	damage.resolution = Resolution::SPELL_CAST;
 	EXPECT_EQ(unshakableResistanceBP(damage, *recipient), 0);
 }

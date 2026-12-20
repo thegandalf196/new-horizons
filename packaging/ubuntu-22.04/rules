@@ -6,8 +6,6 @@
 override_dh_auto_configure:
 	dh_auto_configure -- \
 		-DCMAKE_BUILD_TYPE=Release \
-		-DENABLE_DISCORD=OFF \
-		-DENABLE_MMAI=OFF \
 		-DENABLE_GOLDMASTER=ON \
 		-DBIN_DIR=games \
 		-DENABLE_TEST=0

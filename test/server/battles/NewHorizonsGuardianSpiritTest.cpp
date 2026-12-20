@@ -63,7 +63,7 @@ protected:
 		hit.stackAttacked = stack->unitId();
 		hit.damageAmount = damage;
 		auto state = stack->acquireState();
-		CStack::prepareAttacked(hit, gameHandler->getRandomGenerator(), state,
+		CStack::prepareAttacked(hit, gameHandler->getRandomGenerator(), state, battle::DamageKind::UNCLASSIFIED,
 			false, false, provenance);
 		StacksInjured injury;
 		injury.battleID = BattleID(0);

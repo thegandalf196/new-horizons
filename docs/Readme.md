@@ -35,17 +35,10 @@ VCMI translations are powered by Weblate
 
 Latest release can be found [in Github Releases page](https://github.com/vcmi/vcmi/releases/latest). As of right now we plan to have major releases around 3 times per year. Daily builds are still available at [builds.vcmi.download](https://builds.vcmi.download/branch/develop/) but they are not guaranteed to be stable. So we encourage everybody to use them and report found bugs so that we can fix them.
 Loading saves made with different major version of VCMI is usually **not** supported, so you may want to finish your ongoing games before updating.
-Please see corresponding installation guide articles for details for your platform.  
 
-## Installation guides
+## Installation guide
 
 - [Windows](players/Installation_Windows.md)
-- [macOS](players/Installation_macOS.md)
-- [Linux](players/Installation_Linux.md)
-- [Android](players/Installation_Android.md)
-- [iOS](players/Installation_iOS.md)
-
-See also installation guide for [Heroes Chronicles](players/Heroes_Chronicles.md).
 
 <p>
   <img src="https://github.com/vcmi/VCMI.eu/blob/master/static/img/screenshots/1.4.0/Antagarich%20Burning%20Battle.jpg?raw=true" alt="Forge Town in battle" style="height:120px;"/>
@@ -57,7 +50,6 @@ See also installation guide for [Heroes Chronicles](players/Heroes_Chronicles.md
 ## Documentation and guidelines for players
 
 - [Frequently asked questions](https://vcmi.eu/faq/) (external link)
-- [Game mechanics](players/Game_Mechanics.md)
 - [Bug reporting guidelines](players/Bug_Reporting_Guidelines.md)
 - [Cheat codes](players/Cheat_Codes.md)
 - [Privacy Policy](players/Privacy_Policy.md)
@@ -97,7 +89,8 @@ Engine documentation: (NOTE: may be outdated)
 - [Bonus System](developers/Bonus_System.md)
 - [Code Structure](developers/Code_Structure.md)
 - [Logging API](developers/Logging_API.md)
-- [Lua Scripting System](developers/Lua_Scripting_System.md)
+- [Fixed native rules](developers/Native_Rules.md)
+- [Resistance rules](developers/Resistance.md)
 - [Serialization](developers/Serialization.md)
 
 ## Documentation and guidelines for maintainers

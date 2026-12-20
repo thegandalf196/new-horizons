@@ -7,6 +7,7 @@
 #include "../../lib/GameLibrary.h"
 #include "../../lib/spells/CSpell.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
+#include "../../lib/filesystem/Filesystem.h"
 
 struct HeroSpecialtyPresentation
 {
@@ -17,6 +18,7 @@ struct HeroSpecialtyPresentation
 	size_t prototypeFrame = 0;
 	std::optional<SpellID> spell;
 	std::optional<SecondarySkill> skill;
+	std::optional<PrimarySkill> primarySkill;
 	std::optional<std::string> artwork;
 	AnimationPath animation(bool small = false) const
 	{
@@ -24,6 +26,8 @@ struct HeroSpecialtyPresentation
 			return AnimationPath::builtin(*artwork + (small ? "/32" : "/44"));
 		if(creature)
 			return AnimationPath::builtin("CPRSMALL");
+		if(primarySkill)
+			return AnimationPath::builtin(small ? "PSKIL32" : "PSKIL42");
 		// SPELLSCR uses the same registered index at both sizes. SPELLINT
 		// would require index+1, which these existing callers do not request.
 		if(spell)
@@ -38,6 +42,8 @@ struct HeroSpecialtyPresentation
 			return 0;
 		if(creature)
 			return creature->toCreature()->getIconIndex();
+		if(primarySkill)
+			return static_cast<size_t>(primarySkill->getNum());
 		if(spell)
 			return spell->toSpell()->getIconIndex();
 		if(skill)
@@ -56,11 +62,16 @@ inline HeroSpecialtyPresentation heroSpecialtyPresentation(const CHero & hero,
 	result.prototypeFrame = static_cast<size_t>(hero.imageIndex);
 	result.spell = metadata.spell;
 	result.skill = metadata.skill;
-	result.artwork = metadata.artwork;
+	result.primarySkill = metadata.primarySkill;
+	// A stem whose icon is not packed yet (art still in production) shows the stock frame
+	// instead of a missing image.
+	if(metadata.artwork && CResourceHandler::get()->existsResource(AnimationPath::builtin(*metadata.artwork + "/44")
+		.addPrefix("SPRITES/").toType<EResType::JSON>()))
+		result.artwork = metadata.artwork;
 	// The unchanged creature alias already has its native specialty art.
-	// Only a changed target (Wisp) needs the replacement creature portrait.
-	if(metadata.creature && hero.creatureLineSpecialtyAlias
-		&& *metadata.creature != hero.creatureLineSpecialtyAlias->creature)
+	// New creature targets and changed aliases use the replacement portrait.
+	if(metadata.creature && (!hero.creatureLineSpecialtyAlias
+		|| *metadata.creature != hero.creatureLineSpecialtyAlias->creature))
 		result.creature = metadata.creature;
 	return result;
 }

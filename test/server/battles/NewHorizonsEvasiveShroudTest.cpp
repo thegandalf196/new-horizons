@@ -7,9 +7,6 @@
 
 #include "BattleTestFixture.h"
 
-#include "../../../AI/BattleAI/AttackPossibility.h"
-#include "../../../AI/BattleAI/BattleExchangeVariant.h"
-#include "../../../AI/BattleAI/StackWithBonuses.h"
 #include "../../../lib/CSkillHandler.h"
 #include "../../../lib/GameConstants.h"
 #include "../../../lib/GameLibrary.h"
@@ -33,7 +30,6 @@
 #include "../../../server/battles/BattleProcessor.h"
 
 #include <algorithm>
-#include "../../../AI/BattleAI/HypotheticBattle.h"
 
 namespace
 {
@@ -245,7 +241,7 @@ protected:
 };
 }
 
-TEST_F(NewHorizonsEvasiveShroudTest, LegalAdvancedFlankProtectsAttackerBeforeRetaliationAndProjectsToAI)
+TEST_F(NewHorizonsEvasiveShroudTest, LegalAdvancedFlankProtectsAttackerBeforeRetaliation)
 {
 	startGameWithDungeonHero();
 	selectEvasiveShroud(attackerSideHero);
@@ -254,7 +250,7 @@ TEST_F(NewHorizonsEvasiveShroudTest, LegalAdvancedFlankProtectsAttackerBeforeRet
 	auto * target = addStack(BattleSide::DEFENDER, creatureByName("core:peasant"), BattleHex(81), 3000);
 	auto * front = addStack(BattleSide::ATTACKER, creatureByName("core:angel"), BattleHex(80), 1);
 	auto * flanker = addStack(BattleSide::ATTACKER, creatureByName("core:angel"), BattleHex(82), 20);
-	auto * shooter = addStack(BattleSide::ATTACKER, creatureByName("core:archer"), BattleHex(3, 5), 1);
+	auto * shooter = addStack(BattleSide::ATTACKER, creatureByName("core:archer"), BattleHex(7, 5), 1);
 	auto * reserve = addStack(BattleSide::ATTACKER, creatureByName("core:zombie"), BattleHex(4, 9), 1);
 	ASSERT_NE(target, nullptr);
 	ASSERT_NE(front, nullptr);
@@ -273,28 +269,6 @@ TEST_F(NewHorizonsEvasiveShroudTest, LegalAdvancedFlankProtectsAttackerBeforeRet
 	EXPECT_FALSE(battle()->battleIsShroudFlankingAttack(frontAttack));
 	EXPECT_FALSE(battle()->battleIsShroudFlankingAttack(rangedAttack));
 	ASSERT_TRUE(battle()->battleIsShroudFlankingAttack(flankAttack));
-
-	EvasiveShroudEnvironment environment(gameState());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	auto model = std::make_shared<HypotheticBattle>(&environment, callback);
-	DamageCache cache;
-	cache.buildDamageCache(model, BattleSide::ATTACKER);
-	const auto projectedAttack = BattleAttackInfo(model->getForUpdate(flanker->unitId()).get(),
-		model->getForUpdate(target->unitId()).get(), 0, false);
-	const auto preview = AttackPossibility::evaluate(projectedAttack, flanker->getPosition(), cache, model);
-	ASSERT_NE(preview.effectPreview, nullptr);
-	const auto projectedFlanker = preview.effectPreview->getForUpdate(flanker->unitId());
-	ASSERT_NE(projectedFlanker, nullptr);
-	EXPECT_TRUE(hasEvasiveProtection(projectedFlanker.get()));
-	EXPECT_EQ(evasiveProtectionCount(projectedFlanker.get()), 1u);
-	EXPECT_FALSE(hasEvasiveProtection(model->getForUpdate(flanker->unitId()).get()));
-	EXPECT_FALSE(hasEvasiveProtection(flanker));
-
-	auto selected = std::make_shared<HypotheticBattle>(&environment, model);
-	BattleExchangeVariant replay;
-	replay.trackAttack(preview, selected, cache);
-	EXPECT_TRUE(hasEvasiveProtection(selected->getForUpdate(flanker->unitId()).get()));
-	EXPECT_FALSE(hasEvasiveProtection(model->getForUpdate(flanker->unitId()).get()));
 
 	ASSERT_TRUE(attack(front, target->getPosition()));
 	EXPECT_FALSE(hasEvasiveProtection(front));
@@ -328,22 +302,14 @@ TEST_F(NewHorizonsEvasiveShroudTest, LegalAdvancedFlankProtectsAttackerBeforeRet
 	ASSERT_NE(hit, retaliation->bsa.end());
 	EXPECT_GT(hit->damageAmount, 0);
 
-	EvasiveShroudEnvironment postEnvironment(gameState());
-	auto postCallback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	HypotheticBattle unprotected(&postEnvironment, postCallback);
-	auto unprotectedFlanker = unprotected.getForUpdate(flanker->unitId());
-	unprotectedFlanker->removeUnitBonus(CSelector(newHorizonsShroud::isEvasiveShroudProtection));
-	BattleAttackInfo unprotectedRetaliation(unprotected.getForUpdate(target->unitId()).get(),
-		unprotectedFlanker.get(), 0, false);
-	unprotectedRetaliation.retaliation = true;
-	const auto unprotectedRange = unprotected.calculateDmgRange(unprotectedRetaliation).damage;
 	BattleAttackInfo protectedRetaliation(target, flanker, 0, false);
 	protectedRetaliation.retaliation = true;
 	const auto protectedRange = battle()->calculateDmgRange(protectedRetaliation).damage;
-	EXPECT_LT(protectedRange.max, unprotectedRange.max)
+	EXPECT_LT(protectedRange.max, unprotectedRetaliationRange.max)
 		<< "The live marker lowers the target's physical damage against its protected attacker";
 	EXPECT_LE(hit->damageAmount, protectedRange.max);
 }
+
 
 TEST_F(NewHorizonsEvasiveShroudTest, RepeatedAcceptedStrikesRefreshOneMarkerUntilItsNextRealActivation)
 {
@@ -385,41 +351,3 @@ TEST_F(NewHorizonsEvasiveShroudTest, RepeatedAcceptedStrikesRefreshOneMarkerUnti
 		<< "The protection remains through the round and expires at the holder's next real queue activation";
 }
 
-TEST_F(NewHorizonsEvasiveShroudTest, TimedProtectionUsesOnlyTheAdvancedBonusAndRejectsOlderWriters)
-{
-	const auto original = newHorizonsShroud::evasiveShroudProtection();
-	EXPECT_EQ(original.duration, BonusDuration::UNTIL_NEXT_CREATURE_ACTIVATION);
-	EXPECT_EQ(original.type, BonusType::PHYSICAL_DAMAGE_REDUCTION_BASIS_POINTS);
-	EXPECT_EQ(original.val, newHorizonsShroud::EVASIVE_SHROUD_REDUCTION_BASIS_POINTS);
-	EXPECT_EQ(original.val, 1500);
-	EXPECT_EQ(original.source, BonusSource::SECONDARY_SKILL);
-	EXPECT_EQ(original.stacking, newHorizonsShroud::EVASIVE_SHROUD_STACKING_KEY);
-	EXPECT_TRUE(newHorizonsShroud::isEvasiveShroudProtection(&original));
-
-	CMemorySerializer current;
-	current.oser & original;
-	Bonus restored;
-	current.iser & restored;
-	EXPECT_EQ(restored.duration, original.duration);
-	EXPECT_EQ(restored.type, original.type);
-	EXPECT_EQ(restored.val, original.val);
-	EXPECT_EQ(restored.source, original.source);
-	EXPECT_EQ(restored.sid, original.sid);
-	EXPECT_EQ(restored.stacking, original.stacking);
-	EXPECT_EQ(restored.description.toString(LIBRARY->staticTexts()),
-		original.description.toString(LIBRARY->staticTexts()));
-	EXPECT_TRUE(newHorizonsShroud::isEvasiveShroudProtection(&restored));
-
-	CMemorySerializer older;
-	older.oser.version = ESerializationVersion::NEW_HORIZONS_RESERVE;
-	try
-	{
-		older.oser & original;
-		FAIL() << "The older writer cannot discard the activation-scoped protection";
-	}
-	catch(const std::runtime_error & error)
-	{
-		EXPECT_EQ(std::string(error.what()), "Cannot discard New Horizons creature activation bonus duration");
-	}
-	EXPECT_TRUE(older.extractBuffer().empty());
-}

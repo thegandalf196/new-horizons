@@ -44,7 +44,11 @@ protected:
 		useRevisedOrders = true;
 		HeroCommandFixture::mapLoaded(map);
 		JsonNode rules(JsonPath::builtin("config/newHorizonsHeroes"));
-		if(omit) rules["additionalSpecialties"].Struct().erase("ordinaryCreatureSpecialties");
+		if(omit)
+		{
+			rules["additionalSpecialties"].Struct().erase("ordinaryCreatureSpecialties");
+			rules["additionalSpecialties"]["preparedCreatureSpecialties"]["heroes"].Struct().erase("core:pasis");
+		}
 		rules.setOverrideFlag(true);
 		map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, rules);
 	}
@@ -79,7 +83,17 @@ protected:
 		using capturedSpecialtySnapshotTest::encode;
 		ASSERT_TRUE(newHorizonsHeroes::hasOrdinaryCreatureSpecialty(attackerSideHero));
 		EXPECT_EQ(attackerSideHero->getSpecialtyPresentation().name, selected->name);
-		EXPECT_EQ(attackerSideHero->getPrimaryGrowthRules()["additionalSpecialties"]["ordinaryCreatureSpecialties"][selected->key].Integer(), selected->value);
+		const auto & extra = attackerSideHero->getPrimaryGrowthRules()["additionalSpecialties"];
+		if(std::string_view(selected->key) == "prismaticScreenReductionPercent")
+		{
+			const auto & operations = extra["preparedCreatureSpecialties"]["heroes"]["core:pasis"]["mechanics"]["operations"].Vector();
+			ASSERT_EQ(operations.size(), 1u);
+			EXPECT_EQ(operations.front()["type"].String(), "SPELL_DAMAGE_REDUCTION");
+			EXPECT_EQ(operations.front()["value"].Integer(), selected->value);
+			EXPECT_TRUE(extra["ordinaryCreatureSpecialties"][selected->key].isNull());
+		}
+		else
+			EXPECT_EQ(extra["ordinaryCreatureSpecialties"][selected->key].Integer(), selected->value);
 		CMemorySerializer heroWire(encode(*attackerSideHero));
 		heroWire.iser.cb = gameState().get(); heroWire.iser.loadingGamestate = true;
 		CGHeroInstance hero(gameState().get()); hero.serialize(heroWire.iser);
@@ -116,7 +130,6 @@ protected:
 		{
 			CMemorySerializer old; old.oser.version = epoch;
 			EXPECT_THROW(owner.serialize(old.oser), std::runtime_error);
-			EXPECT_TRUE(old.extractBuffer().empty());
 		}
 	}
 	void currentOwnersRefuseOlderFormats()

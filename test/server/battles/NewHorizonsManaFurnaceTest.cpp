@@ -52,17 +52,45 @@ protected:
 				|| (defenderAyden && hero->getOwner() == PlayerColor(1))))
 				hero->setHeroType(HeroTypeID(HeroTypeID::decode("core:ayden")));
 	}
-	void prepare(int normal = 5, int buffer = 19, bool intelligence = true)
+	void onMapStarted() override
 	{
-		startGame();
-		attackerSideHero->level = 20;
-		ASSERT_TRUE(attackerSideHero->getPerkState().hasSelection("new-horizons:wisdom", "new-horizons:wisdom.intelligence"));
+		// Check the authored starts before BattleTestFixture neutralizes both heroes.
+		for(const auto owner : {PlayerColor(0), PlayerColor(1)})
+		{
+			if(owner == PlayerColor(1) && !defenderAyden)
+				continue;
+			const auto * hero = findHeroByOwner(owner);
+			ASSERT_NE(hero, nullptr);
+			ASSERT_EQ(hero->getHeroTypeID(), HeroTypeID(HeroTypeID::decode("core:ayden")));
+			ASSERT_TRUE(hero->getPerkState().hasSelection("new-horizons:wisdom", "new-horizons:wisdom.intelligence"));
+		}
+	}
+	void restoreIntelligence(CGHeroInstance * hero, bool active)
+	{
 		SetSecSkill rank;
-		rank.id = attackerSideHero->id;
+		rank.id = hero->id;
 		rank.which = SecondarySkill(SecondarySkill::decode("new-horizons:wisdom"));
-		rank.val = intelligence ? MasteryLevel::BASIC : MasteryLevel::NONE;
+		rank.val = MasteryLevel::BASIC;
 		rank.mode = ChangeValueMode::ABSOLUTE;
 		gameState()->apply(rank);
+		HeroPerkChosen choice;
+		choice.hero = hero->id;
+		choice.selection = {"new-horizons:wisdom", "new-horizons:wisdom.intelligence"};
+		gameState()->apply(choice);
+		ASSERT_TRUE(hero->hasActivePerk(choice.selection.skillId, choice.selection.perkId));
+		if(!active)
+		{
+			rank.val = MasteryLevel::NONE;
+			gameState()->apply(rank);
+			ASSERT_FALSE(hero->hasActivePerk(choice.selection.skillId, choice.selection.perkId));
+		}
+	}
+	void prepare(int normal = 5, int buffer = 19, bool intelligence = true)
+	{
+		ASSERT_NO_FATAL_FAILURE(startGame());
+		attackerSideHero->level = 20;
+		ASSERT_NO_FATAL_FAILURE(restoreIntelligence(attackerSideHero, intelligence));
+		ASSERT_TRUE(attackerSideHero->getPerkState().hasSelection("new-horizons:wisdom", "new-horizons:wisdom.intelligence"));
 		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
 		attackerSideHero->initializeSpellPoints(normal, buffer);
 		if(!legacyMagic)
@@ -290,13 +318,8 @@ TEST_F(NewHorizonsManaFurnaceTest, BothEligibleHeroesRecoverIndependently)
 {
 	defenderAyden = true;
 	ASSERT_NO_FATAL_FAILURE(prepare());
+	ASSERT_NO_FATAL_FAILURE(restoreIntelligence(defenderSideHero, true));
 	ASSERT_TRUE(defenderSideHero->getPerkState().hasSelection("new-horizons:wisdom", "new-horizons:wisdom.intelligence"));
-	SetSecSkill rank;
-	rank.id = defenderSideHero->id;
-	rank.which = SecondarySkill(SecondarySkill::decode("new-horizons:wisdom"));
-	rank.val = MasteryLevel::BASIC;
-	rank.mode = ChangeValueMode::ABSOLUTE;
-	gameState()->apply(rank);
 	defenderSideHero->level = 20;
 	defenderSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
 	defenderSideHero->initializeSpellPoints(9, 7);

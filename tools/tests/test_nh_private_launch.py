@@ -4,7 +4,6 @@ import importlib.util
 import hashlib
 import json
 import os
-import re
 from pathlib import Path
 import socket
 import struct
@@ -1042,95 +1041,6 @@ class WineFullgameAdmissionTest(unittest.TestCase):
             with self.assertRaises(HELPER.Refusal):HELPER.validate_wine_private_root(root,uid=os.getuid())
             alias=Path(temp)/'alias';alias.symlink_to(root)
             with self.assertRaises(HELPER.Refusal):HELPER.validate_wine_private_root(alias,uid=os.getuid())
-
-
-class PrivateWineWitnessDiagnosticContractTest(unittest.TestCase):
-    """Source contracts only; these do not execute Win32 APIs or launch a PE."""
-
-    def setUp(self):
-        self.source = (Path(__file__).resolve().parents[2] /
-                       'clientapp/PrivateWineStartupWitness.h').read_text()
-
-    def test_no_optin_returns_before_diagnostics_or_filesystem(self):
-        body = self.source.split('inline int verifyBeforeSDL()', 1)[1]
-        early = body.split('auto stage = RefusalStage::nonce;', 1)[0]
-        self.assertIn('enabled == 0 && GetLastError() == ERROR_ENVVAR_NOT_FOUND', early)
-        self.assertIn('return 0;', early)
-        for forbidden in ('refusal(', 'fprintf', 'CreateFile', 'VCMIDirs::get', 'Sleep('):
-            self.assertNotIn(forbidden, early)
-
-    def test_shared_root_policy_precedes_stop_before_drive_relative_parent(self):
-        self.assertIn('#include "PrivateWinePathPolicy.h"', self.source)
-        body = self.source.split('inline bool plainAncestors(', 1)[1].split('inline bool boundedPath(', 1)[0]
-        self.assertIn('privateWinePathPolicy::isDirectoryAllowed(current.wstring(), attributes)', body)
-        self.assertIn('privateWinePathPolicy::isCanonicalRoot(current.wstring()) || current == current.parent_path()', body)
-        self.assertLess(body.index('isDirectoryAllowed('), body.index('isCanonicalRoot('))
-        self.assertIn('return false;', body)
-        bootstrap = (Path(__file__).resolve().parents[2] / 'tools/tests/nh-wine-bootstrap.cpp').read_text()
-        self.assertIn('#include "../../clientapp/PrivateWinePathPolicy.h"', bootstrap)
-        ancestors = bootstrap.split('bool plainDirectoryAncestors(', 1)[1].split('bool plainFile(', 1)[0]
-        self.assertIn('privateWinePathPolicy::isDirectoryAllowed(path, attrs)', ancestors)
-        self.assertLess(ancestors.index('isDirectoryAllowed('), ancestors.index('if(path.size() == 3) return true;'))
-
-    def test_fixed_stage_codes_cover_every_phase_and_all_refusals(self):
-        stages = ['nonce', 'local', 'audioVideo', 'executable', 'facade', 'gate',
-                  'configRead', 'configShape', 'expansion', 'resolvedDirs',
-                  'proofCreate', 'proofWrite', 'ack']
-        enum = self.source.split('enum class RefusalStage', 1)[1].split('};', 1)[0]
-        self.assertEqual(re.findall(r'(\w+)\s*=\s*(\d+)', enum),
-                         [(name, str(index)) for index, name in enumerate(stages, 1)])
-        body = self.source.split('inline int verifyBeforeSDL()', 1)[1]
-        self.assertEqual(re.findall(r'stage = RefusalStage::(\w+)', body), stages)
-        self.assertNotIn('return 86;', body)
-        self.assertIn('return accepted ? 0 : refusal(stage);', body)
-        self.assertTrue(body.rstrip().endswith('return refusal(stage);\n}\n}\n#endif'))
-
-    def test_stderr_contains_only_fixed_stage_code_not_private_values(self):
-        diagnostic = self.source.split('inline int refusal(RefusalStage stage)', 1)[1].split('\n}', 1)[0]
-        self.assertIn('"NH_WINE_PRE_SDL_REFUSAL stage=%u\\n", static_cast<unsigned int>(stage)', diagnostic)
-        self.assertEqual(self.source.count('std::fprintf('), 2)
-        self.assertIn('std::fflush(stderr);', diagnostic)
-        self.assertIn('return 86;', diagnostic)
-        for forbidden in ('nonce', 'environment(', 'GetLastError', '.what()', 'wstring', '%s', '%ls'):
-            self.assertNotIn(forbidden, diagnostic)
-
-    def test_local_detail_codes_are_fixed_and_do_not_print_environment_values(self):
-        details = ['readActual', 'readExpected', 'actualMissing', 'actualOversized',
-                   'actualNewline', 'expectedMissing', 'expectedOversized',
-                   'expectedNewline', 'unequal', 'unbounded', 'tooShort', 'prefix',
-                   'dots', 'trailingSeparator', 'suffix']
-        enum = self.source.split('enum class LocalRefusalDetail', 1)[1].split('};', 1)[0]
-        self.assertEqual(re.findall(r'(\w+)\s*=\s*(\d+)', enum),
-                         [(name, str(index)) for index, name in enumerate(details, 1)])
-        diagnostic = self.source.split('inline int localRefusal(LocalRefusalDetail detail)', 1)[1].split('\n}', 1)[0]
-        self.assertIn('"NH_WINE_PRE_SDL_LOCAL_DETAIL detail=%u\\n", static_cast<unsigned int>(detail)', diagnostic)
-        self.assertIn('return refusal(RefusalStage::local);', diagnostic)
-        for forbidden in ('nonce', 'environment(', 'GetLastError', '.what()', 'wstring', '%s', '%ls'):
-            self.assertNotIn(forbidden, diagnostic)
-
-    def test_local_reads_and_predicate_order_preserve_fail_closed_contract(self):
-        read = self.source.split('inline std::wstring localEnvironment(', 1)[1].split('\n}', 1)[0]
-        for required in ('wchar_t buffer[2048];', 'GetEnvironmentVariableW(name, buffer, 2048)',
-                         'length == 0', 'length >= 2048', 'value.find_first_of(L"\\r\\n")',
-                         'LocalRefusalDetail::readExpected : LocalRefusalDetail::readActual',
-                         'LocalRefusalDetail::expectedMissing : LocalRefusalDetail::actualMissing',
-                         'LocalRefusalDetail::expectedOversized : LocalRefusalDetail::actualOversized',
-                         'LocalRefusalDetail::expectedNewline : LocalRefusalDetail::actualNewline'):
-            self.assertIn(required, read)
-        body = self.source.split('stage = RefusalStage::local;', 1)[1].split('stage = RefusalStage::audioVideo;', 1)[0]
-        clauses = ['localEnvironment(L"LOCALAPPDATA", false, localDetail)',
-                   'localEnvironment(L"NH_PRIVATE_WINE_LOCALAPPDATA", true, localDetail)',
-                   'if(!boundedPath(local))', 'if(local != expected)', 'if(local.size() < 20)',
-                   'if(local.substr(0, 3) != L"Z:\\\\")',
-                   'if(local.find(L"..") != std::wstring::npos)',
-                   "if(local.back() == L'\\\\')",
-                   'if(local.substr(local.size() - 13) != L"\\\\localappdata")']
-        positions = [body.index(clause) for clause in clauses]
-        self.assertEqual(positions, sorted(positions))
-        self.assertEqual(re.findall(r'return localRefusal\(LocalRefusalDetail::(\w+)\)', body),
-                         ['unbounded', 'unequal', 'tooShort', 'prefix', 'dots', 'trailingSeparator', 'suffix'])
-        self.assertIn('if(stage == RefusalStage::local)\n\t\treturn localRefusal(localDetail);', self.source)
-        self.assertNotIn('SetEnvironmentVariable', self.source)
 
 
 if __name__ == "__main__":

@@ -3,6 +3,7 @@
  * License: GNU General Public License v2.0 or later; see license.txt
  */
 #include "StdInc.h"
+#include "NewHorizonsSpecialtyArtwork.h"
 #include "NewHorizonsLearningExchangeSpecialties.h"
 #include "NewHorizonsHeroRules.h"
 #include "CHero.h"
@@ -22,7 +23,7 @@ bool resolveLearningExchangePresentation(const CHero & hero, const JsonNode & de
 		return false;
 	result.name = outgoing ? "Ecumenical Scholar" : "Occult Scholar";
 	result.summary = "Gain more experience through Learning.";
-	result.artwork = "newHorizons/heroSpecialties/" + std::string(outgoing ? "SanyaEcumenicalScholar" : "GeonOccultScholar");
+	result.artwork = detail::identitySpecialtyArtwork(hero.getJsonKey(), outgoing ? "ecumenicalScholar" : "occultScholar");
 	result.skill = SecondarySkill(SecondarySkill::decode("new-horizons:learning"));
 	result.description = "Learning's core experience bonus increases by " + std::to_string(rule->learningPercentPerLevel)
 		+ "% per hero level, up to +" + std::to_string(rule->learningMaximumPercent)

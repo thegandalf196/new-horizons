@@ -18,6 +18,13 @@
 #include "SetScriptVariable.h"
 #include "SetStackEffect.h"
 #include "EstatesPacks.h"
+#include "AcademySpecialtyPacks.h"
+#include "NecropolisSpecialtyPacks.h"
+#include "CartStoresPacks.h"
+#include "CaravanPacks.h"
+#include "GovernorResearchPacks.h"
+#include "GovernorProjectPacks.h"
+#include "ElementalNexusPacks.h"
 
 class ICPackVisitor
 {
@@ -27,6 +34,8 @@ public:
 	virtual void visitForLobby(CPackForLobby & pack) {}
 	virtual void visitForServer(CPackForServer & pack) {}
 	virtual void visitForClient(CPackForClient & pack) {}
+	virtual void visitCaravanCommand(CaravanCommand & pack) {}
+	virtual void visitCaravanUpdate(CaravanUpdate & pack) {}
 	virtual void visitPackageApplied(PackageApplied & pack) {}
 	virtual void visitQueryResolved(QueryResolved & pack) {}
 	virtual void visitPackageReceived(PackageReceived & pack) {}
@@ -42,6 +51,16 @@ public:
 	virtual void visitSetResources(SetResources & pack) {}
 	virtual void visitEstatesKingdomChanged(EstatesKingdomChanged & pack) {}
 	virtual void visitAssignTownSteward(AssignTownSteward & pack) {}
+	virtual void visitRecordResidualLife(RecordResidualLife & pack) {}
+	virtual void visitSetCartStores(SetCartStores & pack) {}
+	virtual void visitSetNewHorizonsSpellPractice(SetNewHorizonsSpellPractice & pack) {}
+	virtual void visitGovernorResearchChanged(GovernorResearchChanged & pack) {}
+	virtual void visitCommissionGovernorResearch(CommissionGovernorResearch & pack) {}
+	virtual void visitGovernorProjectChanged(GovernorProjectChanged & pack) {}
+	virtual void visitGovernorAllowanceSpent(GovernorAllowanceSpent & pack) {}
+	virtual void visitCommissionGovernorProject(CommissionGovernorProject & pack) {}
+	virtual void visitSetElementalNexusMode(SetElementalNexusMode & pack) {}
+	virtual void visitChangeElementalNexusMode(ChangeElementalNexusMode & pack) {}
 	virtual void visitSetPrimarySkill(SetPrimarySkill & pack) {}
 	virtual void visitSetHeroExperience(SetHeroExperience & pack) {}
 	virtual void visitGiveStackExperience(GiveStackExperience & pack) {}
@@ -133,6 +152,8 @@ public:
 	virtual void visitBattleAdverseRerollStateChanged(BattleAdverseRerollStateChanged & pack) {}
 	virtual void visitBattleMoraleSuppressionStateChanged(BattleMoraleSuppressionStateChanged & pack) {}
 	virtual void visitBattleRapidResponseStateChanged(BattleRapidResponseStateChanged & pack) {}
+	virtual void visitBattleCartEffectStateChanged(BattleCartEffectStateChanged & pack) {}
+	virtual void visitBattleStalemateStateChanged(BattleStalemateStateChanged & pack) {}
 	virtual void visitBattleReducedExtraActivationStateChanged(BattleReducedExtraActivationStateChanged & pack) {}
 	virtual void visitSetElementalAttunementState(SetElementalAttunementState & pack) {}
 	virtual void visitSetSpellResponseState(SetSpellResponseState & pack) {}
@@ -161,6 +182,7 @@ public:
 	virtual void visitSetNewHorizonsSageGuildVisit(SetNewHorizonsSageGuildVisit & pack) {}
 	virtual void visitSetNewHorizonsDiplomacyState(SetNewHorizonsDiplomacyState & pack) {}
 	virtual void visitSetNewHorizonsDemonicReserve(SetNewHorizonsDemonicReserve & pack) {}
+	virtual void visitLowerStackMarchLeft(LowerStackMarchLeft & pack) {}
 	virtual void visitSetPortalDwellingSource(SetPortalDwellingSource & pack) {}
 	virtual void visitShowWorldViewEx(ShowWorldViewEx & pack) {}
 	virtual void visitEndTurn(EndTurn & pack) {}

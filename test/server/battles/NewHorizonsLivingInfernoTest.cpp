@@ -11,7 +11,6 @@
 #include "../../../server/CGameHandler.h"
 #include "../../../server/battles/BattleProcessor.h"
 #include "../../../server/battles/NewHorizonsLivingInferno.h"
-#include "../../../AI/BattleAI/HypotheticBattle.h"
 #include "../../../lib/battle/CPlayerBattleCallback.h"
 class NewHorizonsLivingInfernoBattleTest : public BattleTestFixture
 {
@@ -162,30 +161,6 @@ public:
 	const GameCb * game() const override { return state.get(); }
 };
 }
-TEST_F(NewHorizonsLivingInfernoBattleTest, HypotheticalEnergyTrailMatchesServerWithoutLiveMutation)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare(true));
-	FiurEnvironment environment(gameState());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	HypotheticBattle model(&environment, callback);
-	const auto start = source->getPosition();
-	const BattleHex destination(8, 7);
-	model.projectVoluntaryMovement(source->unitId(), destination);
-	ASSERT_TRUE(battle()->battleGetAllObstacles().empty());
-	EXPECT_EQ(source->getPosition(), start);
-	const auto projected = model.battleGetAllObstacles();
-	ASSERT_EQ(projected.size(), 1);
-	const auto * expected = dynamic_cast<const SpellCreatedObstacle *>(projected.front().get());
-	ASSERT_NE(expected, nullptr);
-	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0),
-		BattleAction::makeMove(source, destination)));
-	const auto * actual = onlyWall();
-	ASSERT_NE(actual, nullptr);
-	EXPECT_EQ(actual->customSize, expected->customSize);
-	EXPECT_EQ(actual->minimalDamage, expected->minimalDamage);
-	EXPECT_EQ(actual->turnsRemaining, expected->turnsRemaining);
-	EXPECT_EQ(actual->renderAtEachHex, expected->renderAtEachHex);
-}
 TEST_F(NewHorizonsLivingInfernoBattleTest, FireWallDamageReductionAppliesToCountSnapshot)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare());
@@ -233,7 +208,7 @@ TEST_F(NewHorizonsLivingInfernoBattleTest, LethalOverwatchKeepsOnlyCommittedTrai
 	const SecondarySkill skill(SecondarySkill::decode("new-horizons:battlecraft"));
 	defenderSideHero->setSecSkillLevel(skill, MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
 	defenderSideHero->applyPerkSelection({"new-horizons:battlecraft", "new-horizons:battlecraft.overwatch"});
-	auto * shooter = addStack(BattleSide::DEFENDER, creatureByName("core:archer"), BattleHex(14, 5), 10000);
+	auto * shooter = addStack(BattleSide::DEFENDER, creatureByName("core:grandElf"), BattleHex(14, 5), 10000);
 	forceMaximumDamage(shooter);
 	battle()->moveUnit(source->unitId(), BattleHex(2, 5));
 	battle()->activeStack = shooter->unitId();

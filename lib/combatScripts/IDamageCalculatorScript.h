@@ -12,6 +12,8 @@
 
 #include "../battle/BattleHex.h"
 #include "../battle/IBattleInfoCallback.h"
+#include "../battle/resistance/DamageKind.h"
+#include "../battle/resistance/ResistanceAttackFacts.h"
 
 #include <vcmi/scripting/ApiTags.h>
 
@@ -34,6 +36,8 @@ struct DLL_LINKAGE DamageAttackInfo final : public scripting::ApiSerializable<Da
 	BattleHex attackerHex;
 	BattleHex defenderHex;
 
+	/// Internal committed-shot base, folded before target modifiers; never persisted.
+	int64_t sampledBaseDamage = -1;
 	int chargeDistance = 0;
 	bool shooting = false;
 	/// Whether this attack deals physical creature damage. Spell-like shots and other
@@ -41,6 +45,15 @@ struct DLL_LINKAGE DamageAttackInfo final : public scripting::ApiSerializable<Da
 	bool physicalDamage = true;
 	/// -1 retains legacy reduction factors; nonnegative opts into independent capped PDR.
 	int physicalDamageReductionCapPercent = -1;
+	/// Resistance this physical attack meets, in basis points, resolved once for
+	/// the calculation; -1 when the battle keeps the older physical protection.
+	int resistanceUsedBasisPoints = -1;
+	/// Which Resistance the strike answers to, named once when the payload is
+	/// prepared from the attack (battle::damageKind).
+	battle::DamageKind damageKind = battle::DamageKind::UNCLASSIFIED;
+	/// Which Order, perk or specialty stands behind the protection totals below;
+	/// filled only in a battle that uses Resistance.
+	resistance::AttackFacts resistanceFacts;
 	/// Percentage of the already-combined and capped physical damage reduction ignored by this attack.
 	int physicalDamageReductionIgnorePercent = 0;
 	int arcaneInspirationDamageBonusPercent = 0;
@@ -52,13 +65,17 @@ struct DLL_LINKAGE DamageAttackInfo final : public scripting::ApiSerializable<Da
 	/// Existing historical supplement penetration, captured before capped Lorelei addition.
 	int legacyPhysicalDamageReductionIgnorePercent = 0;
 	/// Independent captured unit passive, separate from Armorer, Orders and bonus-source groups.
-	int intrinsicPhysicalDamageReductionPercent = 0;
+	double intrinsicPhysicalDamageReductionPercent = 0;
 	int elementalAttunementDamagePercent = 0;
 	int stoneboundPhysicalReductionBasisPoints = 0;
 	int coordinatedMeleeDefenseIgnorePercent = 0; // One consumed ordinary allied melee mark.
 	int stormWingsDefenseIgnorePercent = 0; // Exact first-primary voluntary-flight contribution.
 	int runicEnduranceReductionPercent = 0; // Independent attack-sequence protection source.
 	int ironHideReductionPercent = 0; // Independent first-primary-melee-hit protection this round.
+	/// Mephala's Use the Ground: independent physical protection beside an obstacle or wall, in basis points.
+	int useTheGroundReductionBasisPoints = 0;
+	/// Rampart specialty final factor: Giant-Slayer, Brittle and Ivor's Forest Ambush shot.
+	double rampartSpecialtyDamageMultiplier = 1.0;
 	double leadershipEfficiency = 1.0; // Square-root Leadership stack damage efficiency (0.0 to 1.0).
 	/// Heavenly Gale's independent ranged physical reduction in basis points (10000 = 100%).
 	int heavenlyGaleDamageReductionBasisPoints = 0;
@@ -74,6 +91,8 @@ struct DLL_LINKAGE DamageAttackInfo final : public scripting::ApiSerializable<Da
 	/// Positive values replace ordinary creature base damage with the canonical
 	/// absolute Siege output for this Ballista or defensive tower attack.
 	int machineBaseDamage = 0;
+	/// Ephemeral additive equipment output, before defenses and final HP rounding.
+	double machineEquipmentDamage = 0.0;
 	/// Additive ranged premium for this exact primary target; zero is legacy/no mark.
 	int targetedRangedCommandPercent = 0;
 	/// Focus Fire's reduced range/obstacle penalty for this exact primary shot.
@@ -95,10 +114,14 @@ struct DLL_LINKAGE DamageAttackInfo final : public scripting::ApiSerializable<Da
 	int warMachinesPiercingBoltsDefenseIgnorePercent = 0;
 	/// Independent final ranged physical multiplier against enemy war machines.
 	int counterBatteryFinalDamageMultiplier = 100;
+	/// Independent final Ballista multiplier from Spell-Marked Quarry.
+	int warMachinesSpellMarkedQuarryPercent = 100;
+	/// Runic Bolts half of a split Ballista shot: 1 physical, 2 magical (Defense ignored); 0 unsplit.
+	int warMachinesRunicBoltsPart = 0;
 	/// Independent final physical creature-hit multiplier against Frozen.
 	int frozenShatterFinalDamageMultiplier = 100;
 	/// Captured ordinary creature specialty; separate from Orders and native effects.
-	int ordinaryCreatureSpecialtyDamagePercent = 100;
+	double ordinaryCreatureSpecialtyDamagePercent = 100;
 	int commandBeneficiaryDamageMultiplierPercent = 100;
 	/// Crossfire's additive ranged premium for this shot only.
 	int archeryCrossfireDamagePercent = 0;
@@ -115,6 +138,7 @@ struct DLL_LINKAGE DamageAttackInfo final : public scripting::ApiSerializable<Da
 	/// Ranged Creature Defense ignored by marks for the attacker's current controlling side,
 	/// in basis points (10000 = 100%).
 	int rangedDefenseIgnoreBasisPoints = 0;
+	int equipmentDefenseIgnoreBasisPoints = 0;
 	/// Additive melee damage premium against a target below the Executioner threshold.
 	int executionerDamagePercent = 0;
 	/// Additive direct damage component from a canonical New Horizons Order.
@@ -131,6 +155,8 @@ struct DLL_LINKAGE DamageAttackInfo final : public scripting::ApiSerializable<Da
 	int newHorizonsArcheryDamagePercent = 0;
 	/// Canonical New Horizons Armorer reduction for this physical creature blow.
 	int newHorizonsArmorerReductionPercent = 0;
+	/// Captured Xsi specialty, independent of Armorer and expressed in basis points.
+	int unyieldingBonesReductionBasisPoints = 0;
 	/// Independent Formation Fighting reduction while the defender is in formation.
 	int formationFightingReductionPercent = 0;
 	/// Independent Pavise reduction for a ranged physical hit against a Defending stack.
@@ -192,20 +218,17 @@ struct DLL_LINKAGE DamageAttackInfo final : public scripting::ApiSerializable<Da
 	double defenseFactorPerPoint = 0.0;
 	double defenseFactorCap = 0.0;
 
+	/// The rows between `shooting` and `runicEnduranceReductionPercent`, in their place.
 	template<typename Serializer>
-	void serializeScript(Serializer & s)
+	void serializeProtectionScript(Serializer & s)
 	{
-		s("attacker", attacker, "Unit dealing the blow.");
-		s("defender", defender, "Unit receiving it.");
-		s("attackerHex", attackerHex, "Hex the blow is dealt from.");
-		s("defenderHex", defenderHex, "Hex the blow lands on.");
-		s("attackerBonuses", attackerBonuses, "Bonus types the attacker carries.");
-		s("defenderBonuses", defenderBonuses, "Bonus types the defender carries.");
-		s("chargeDistance", chargeDistance, "Hexes crossed to reach the target, which is what jousting scales with.");
-		s("shooting", shooting, "Whether the blow is a shot.");
 		s("physicalDamage", physicalDamage, "Whether this attack deals physical creature damage.");
 		s("physicalDamageReductionCapPercent", physicalDamageReductionCapPercent,
 			"Combined independent physical reduction cap; -1 preserves legacy calculations.");
+		s("resistanceUsedBasisPoints", resistanceUsedBasisPoints,
+			"Resistance the attack meets in basis points; -1 keeps the older physical protection.");
+		int damageKindNumber = static_cast<int>(damageKind); // read-only row: the table is a description, not a codec
+		s("damageKind", damageKindNumber, "Which Resistance the strike answers to (battle::DamageKind).");
 		s("legacyPhysicalDamageReductionIgnorePercent", legacyPhysicalDamageReductionIgnorePercent, "Existing ignore scope retained for historical intrinsic/runic/Iron Hide supplements.");
 		s("coordinatedPhysicalProtectionIgnorePercent", coordinatedPhysicalProtectionIgnorePercent, "One-use Feathered Feint entitlement, including historical uncapped physical protection.");
 		s("coordinatedMeleeDefenseIgnorePercent", coordinatedMeleeDefenseIgnorePercent, "One-use allied melee mark penetration of target Creature Defense.");
@@ -216,8 +239,27 @@ struct DLL_LINKAGE DamageAttackInfo final : public scripting::ApiSerializable<Da
 		s("arcaneBulwarkReductionPercent", arcaneBulwarkReductionPercent, "Independent active physical protection.");
 		s("physicalDamageReductionIgnorePercent", physicalDamageReductionIgnorePercent,
 			"Attack-local percentage of combined capped physical damage reduction ignored.");
+	}
+
+	template<typename Serializer>
+	void serializeScript(Serializer & s)
+	{
+		s("attacker", attacker, "Unit dealing the blow.");
+		s("defender", defender, "Unit receiving it.");
+		s("attackerHex", attackerHex, "Hex the blow is dealt from.");
+		s("defenderHex", defenderHex, "Hex the blow lands on.");
+		s("attackerBonuses", attackerBonuses, "Bonus types the attacker carries.");
+		s("defenderBonuses", defenderBonuses, "Bonus types the defender carries.");
+		s("sampledBaseDamage", sampledBaseDamage, "Already sampled attacker-side base, or -1 for ordinary sampling.");
+		s("chargeDistance", chargeDistance, "Hexes crossed to reach the target, which is what jousting scales with.");
+		s("shooting", shooting, "Whether the blow is a shot.");
+		serializeProtectionScript(s);
 		s("runicEnduranceReductionPercent", runicEnduranceReductionPercent, "Captured independent physical protection against additional blows in one ordinary action.");
 		s("ironHideReductionPercent", ironHideReductionPercent, "Captured independent physical protection against the first primary melee hit this round.");
+		s("useTheGroundReductionBasisPoints", useTheGroundReductionBasisPoints,
+			"Use the Ground's independent physical protection beside an obstacle or wall, in basis points.");
+		s("rampartSpecialtyDamageMultiplier", rampartSpecialtyDamageMultiplier,
+			"Final Rampart specialty factor: Giant-Slayer, Brittle and the Forest Ambush shot.");
 		s("leadershipEfficiency", leadershipEfficiency, "Leadership stack damage efficiency (0.0 to 1.0).");
 		s("intrinsicPhysicalDamageReductionPercent", intrinsicPhysicalDamageReductionPercent,
 			"Independent intrinsic physical reduction before the shared cap and final floor.");
@@ -243,10 +285,14 @@ struct DLL_LINKAGE DamageAttackInfo final : public scripting::ApiSerializable<Da
 			"Percentage of target Creature Defense ignored by a Ballista shot under Piercing Bolts.");
 		s("counterBatteryFinalDamageMultiplier", counterBatteryFinalDamageMultiplier,
 			"Independent final physical shot multiplier from Counter-Battery against an enemy war machine.");
+		s("warMachinesSpellMarkedQuarryPercent", warMachinesSpellMarkedQuarryPercent,
+			"Independent final Ballista shot multiplier from Spell-Marked Quarry against a stack carrying the hero's harmful spell.");
+		s("warMachinesRunicBoltsPart", warMachinesRunicBoltsPart,
+			"Runic Bolts half of a split Ballista shot: 1 physical, 2 magical with Creature Defense ignored, 0 unsplit.");
 		s("frozenShatterFinalDamageMultiplier", frozenShatterFinalDamageMultiplier,
 			"Final physical creature damage multiplier for a Frozen target.");
 		s("ordinaryCreatureSpecialtyDamagePercent", ordinaryCreatureSpecialtyDamagePercent,
-			"Final ordinary physical retaliation multiplier from captured creature specialty rules.");
+			"Final ordinary physical damage multiplier from captured creature specialty rules, including fractional casualty caps.");
 		s("archeryCrossfireDamagePercent", archeryCrossfireDamagePercent,
 			"Crossfire's additive damage premium for this ranged attack.");
 		s("archeryHighArc", archeryHighArc, "Whether High Arc halves distance penalties and ignores obstacle penalties.");
@@ -256,6 +302,7 @@ struct DLL_LINKAGE DamageAttackInfo final : public scripting::ApiSerializable<Da
 			"Percentage of target Creature Defense ignored by this Shock Assault Charge attack.");
 		s("meleeDefenseIgnorePercent", meleeDefenseIgnorePercent,
 			"Percentage of target Creature Defense ignored by this Armor Piercer melee attack.");
+		s("equipmentDefenseIgnoreBasisPoints", equipmentDefenseIgnoreBasisPoints, "Equipment penetration of remaining positive Creature Defense.");
 		s("rangedDefenseIgnoreBasisPoints", rangedDefenseIgnoreBasisPoints,
 			"Target Creature Defense ignored by current-side ranged marks, in basis points.");
 		s("executionerDamagePercent", executionerDamagePercent,
@@ -273,6 +320,8 @@ struct DLL_LINKAGE DamageAttackInfo final : public scripting::ApiSerializable<Da
 			"Canonical New Horizons Archery ranged damage premium.");
 		s("newHorizonsArmorerReductionPercent", newHorizonsArmorerReductionPercent,
 			"Canonical New Horizons Armorer physical creature damage reduction.");
+		s("unyieldingBonesReductionBasisPoints", unyieldingBonesReductionBasisPoints,
+			"Independent physical reduction from Iron Marrow.");
 		s("formationFightingReductionPercent", formationFightingReductionPercent,
 			"Independent physical reduction supplied by Formation Fighting while the defender is adjacent to a friendly stack.");
 		s("paviseDamageReductionPercent", paviseDamageReductionPercent,
@@ -323,6 +372,7 @@ struct DLL_LINKAGE DamageAttackInfo final : public scripting::ApiSerializable<Da
 		s("siegeSkillMultiplier", siegeSkillMultiplier, "Saved skill-only siege range multiplier; zero means legacy formula.");
 		s("machineBaseDamage", machineBaseDamage,
 			"Saved ruleset-v3 absolute Siege output for this machine attack; zero means legacy formula.");
+		s("machineEquipmentDamage", machineEquipmentDamage, "Additive equipment output after ordinary machine output; zero is neutral.");
 		s("attackFactorPerPoint", attackFactorPerPoint, "Damage added per point of attack over the target's defense.");
 		s("attackFactorCap", attackFactorCap, "Most that attack points alone may add.");
 		s("defenseFactorPerPoint", defenseFactorPerPoint, "Damage removed per point of defense over the attacker's attack.");

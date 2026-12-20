@@ -1,5 +1,6 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
+#include "../entities/hero/HardLeadershipAdmission.h"
 #include "CGDwelling.h"
 #include "CGHeroInstance.h"
 #include "../CCreatureHandler.h"
@@ -50,6 +51,25 @@ void collectFree(IGameEventCallback & events, const CGDwelling & dwelling, const
 	{
 		plan = newHorizonsHeroes::planCommandRecruitment(hero, newHorizonsHeroes::commandArmySlots(hero), creature, count);
 		if(plan) slot = newHorizonsHeroes::commandRecruitmentDestination(*plan);
+	}
+	else if(newHorizonsHeroes::hardLeadership::active(hero))
+	{
+		// Hard Leadership collects what one stack can legally take; the rest
+		// stays in the dwelling's stock for a later visit.
+		namespace hard = newHorizonsHeroes::hardLeadership;
+		const std::array<hard::IntakeRow, 1> row{hard::IntakeRow{creature, count}};
+		const auto intake = hard::planIntake(hero, hard::slotsOf(hero), row,
+			hard::IntakeMode::PARTIAL, hard::Distribution::SINGLE_SLOT);
+		if(intake.placements.empty())
+		{
+			InfoWindow notice;
+			notice.player = hero.getOwner();
+			notice.text = hard::rejectionMessage(hero, intake.verdict);
+			events.sendAndApply(notice);
+			return;
+		}
+		slot = intake.placements.front().slot;
+		count = static_cast<int>(intake.placements.front().count);
 	}
 	else
 	{

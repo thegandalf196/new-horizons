@@ -548,15 +548,6 @@ EWallState CBattleInfoEssentials::battleGetWallState(EWallPart partOfWall) const
 	return getBattle()->getWallState(partOfWall);
 }
 
-int32_t CBattleInfoEssentials::getWallStructuralHP(EWallPart partOfWall) const
-{
-	RETURN_IF_NOT_BATTLE(0);
-	if(battleGetFortifications().wallsHealth == 0)
-		return 0;
-
-	return getBattle()->getWallStructuralHP(partOfWall);
-}
-
 EGateState CBattleInfoEssentials::battleGetGateState() const
 {
 	RETURN_IF_NOT_BATTLE(EGateState::NONE);

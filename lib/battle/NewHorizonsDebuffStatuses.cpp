@@ -101,6 +101,26 @@ constexpr std::array PRODUCER_COMPONENTS{
 	ProducerComponent{"core:slow", BonusType::STACKS_INITIATIVE}
 };
 
+/// True when spell data holds a timed effect: a bonus lasting N_TURNS or a timed battle effect.
+bool declaresTimedEffect(const JsonNode & node)
+{
+	if(node.isStruct())
+	{
+		const auto & type = node["type"];
+		if(type.isString() && (type.String() == "timed" || type.String() == "core:timed"))
+			return true;
+		const auto & duration = node["duration"];
+		if(duration.isString() && duration.String() == "N_TURNS")
+			return true;
+		if(duration.isVector() && std::ranges::any_of(duration.Vector(), [](const JsonNode & entry) { return entry.isString() && entry.String() == "N_TURNS"; }))
+			return true;
+		return std::ranges::any_of(node.Struct(), [](const auto & entry) { return declaresTimedEffect(entry.second); });
+	}
+	if(node.isVector())
+		return std::ranges::any_of(node.Vector(), [](const JsonNode & entry) { return declaresTimedEffect(entry); });
+	return false;
+}
+
 std::string runtimeIdentity(const Bonus & bonus, const CSpell * spell)
 {
 	if(!spell || bonus.source != BonusSource::SPELL_EFFECT || bonus.sid.as<SpellID>() != spell->getId())
@@ -189,5 +209,33 @@ StatusSnapshot snapshot(const battle::Unit & unit)
 		distinct.insert(POISON_IDENTITY);
 
 	return {{distinct.begin(), distinct.end()}};
+}
+
+std::vector<std::string> hostileTimedSpellKeys()
+{
+	std::set<std::string> keys;
+	if(!LIBRARY || !LIBRARY->spells())
+		return {};
+	LIBRARY->spells()->forEach([&keys](const spells::Spell * entity, bool &)
+	{
+		const auto * spell = dynamic_cast<const CSpell *>(entity);
+		if(!spell || !spell->isNegative() || !spell->isMagical())
+			return;
+		const auto & key = spell->getJsonKey();
+		if(!key.starts_with("core:") && !key.starts_with("new-horizons:"))
+			return;
+		for(int rank = 0; rank < GameConstants::SPELL_SCHOOL_LEVELS; ++rank)
+		{
+			const auto & level = spell->getLevelInfo(rank);
+			if(declaresTimedEffect(level.effects) || declaresTimedEffect(level.cumulativeEffects) || declaresTimedEffect(level.battleEffects))
+			{
+				keys.insert(spell->getJsonKey());
+				return;
+			}
+		}
+	});
+	for(const auto & component : PRODUCER_COMPONENTS)
+		keys.insert(component.spell);
+	return {keys.begin(), keys.end()};
 }
 }

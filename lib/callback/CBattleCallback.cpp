@@ -106,3 +106,13 @@ int CBattleCallback::sendRequest(const CPackForServer & request)
 {
 	return cl->sendRequest(request, *getPlayerID(), waitTillRealize);
 }
+
+int CBattleCallback::requestMark()
+{
+	return cl ? cl->nextRequestID() : 0;
+}
+
+bool CBattleCallback::requestsPendingBefore(int mark)
+{
+	return cl && cl->awaitsRequestsBefore(mark);
+}

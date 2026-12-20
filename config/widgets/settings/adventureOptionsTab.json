@@ -400,12 +400,19 @@
 		{
 			"type": "verticalLayout",
 			"customType": "labelDescription",
-			"position": {"x": 225, "y": 415},
+			"position": {"x": 236, "y": 415},
 			"items":
 			[
 				{
 					"text": "vcmi.adventureOptions.rightButtonDrag.hover",
 					"created" : "keyboardMouse"
+				},
+				{
+					"text": "new-horizons.economy.stewardship.reminderOption.hover",
+					"created" : "stewards"
+				},
+				{
+					"text": "new-horizons.governors.jurisdictionOption.hover"
 				}
 			]
 		},
@@ -461,7 +468,7 @@
 		{
 			"type": "verticalLayout",
 			"customType": "checkbox",
-			"position": {"x": 190, "y": 413},
+			"position": {"x": 202, "y": 413},
 			"items":
 			[
 				{
@@ -469,6 +476,17 @@
 					"help": "vcmi.adventureOptions.rightButtonDrag",
 					"callback": "rightButtonDragChanged",
 					"created" : "keyboardMouse"
+				},
+				{
+					"name": "stewardReminderCheckbox",
+					"help": "new-horizons.economy.stewardship.reminderOption",
+					"callback": "stewardReminderChanged",
+					"created" : "stewards"
+				},
+				{
+					"name": "showTownJurisdictionCheckbox",
+					"help": "new-horizons.governors.jurisdictionOption",
+					"callback": "showTownJurisdictionChanged"
 				}
 			]
 		}

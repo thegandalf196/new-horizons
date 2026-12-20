@@ -8,6 +8,7 @@
  *
  */
 #include "StdInc.h"
+#include "../../OriginalDataRequirement.h"
 
 #include "EffectFixture.h"
 
@@ -29,6 +30,7 @@ using namespace ::testing;
 class DamageTest : public Test, public EffectFixture
 {
 public:
+	static void SetUpTestSuite() { VCMI_TEST_REQUIRE_ORIGINAL_DATA(); }
 	DamageTest()
 		: EffectFixture("core:damage")
 	{
@@ -39,6 +41,8 @@ protected:
 	{
 		EffectFixture::setUp();
 		EffectFixture::setupEffect(JsonNode());
+		// Identityless damage mechanics never enter hero-only Fireball riders.
+		EXPECT_CALL(mechanicsMock, getSpellId()).Times(0);
 	}
 };
 
@@ -160,6 +164,7 @@ TEST_F(DamageTest, NonMagicalSpellIgnoresDamageReduction)
 class DamageApplyTest : public Test, public EffectFixture
 {
 public:
+	static void SetUpTestSuite() { VCMI_TEST_REQUIRE_ORIGINAL_DATA(); }
 	UnitEnvironmentMock unitEnvironmentMock;
 
 	DamageApplyTest()
@@ -187,6 +192,8 @@ protected:
 		EXPECT_CALL(mechanicsMock, getSpell()).WillRepeatedly(Return(spell.toSpell()));
 		EXPECT_CALL(mechanicsMock, getSpellId()).WillRepeatedly(Return(spell));
 		EXPECT_CALL(mechanicsMock, getUnitCaster()).WillRepeatedly(Return(nullptr));
+		// These controls supply the adjusted damage directly and have no magic hit record.
+		EXPECT_CALL(mechanicsMock, isMagicalEffect()).WillRepeatedly(Return(false));
 	}
 };
 
@@ -205,6 +212,7 @@ TEST_F(DamageApplyTest, DoesDamageToAliveUnit)
 	EXPECT_CALL(targetUnit, unitId()).WillRepeatedly(Return(unitId));
 	EXPECT_CALL(targetUnit, unitBaseAmount()).WillRepeatedly(Return(unitAmount));
 	EXPECT_CALL(targetUnit, alive()).WillRepeatedly(Return(true));
+	EXPECT_CALL(mechanicsMock, ownerMatches(Eq(&targetUnit), true)).WillOnce(Return(false));
 
 	EXPECT_CALL(mechanicsMock, adjustEffectValue(Eq(&targetUnit))).WillOnce(Return(effectValue));
 
@@ -268,6 +276,7 @@ TEST_F(DamageApplyTest, DoesDamageByPercent)
 	EXPECT_CALL(targetUnit, unitBaseAmount()).WillRepeatedly(Return(unitAmount));
 	EXPECT_CALL(targetUnit, getCount()).WillOnce(Return(unitAmount));
 	EXPECT_CALL(targetUnit, alive()).WillRepeatedly(Return(true));
+	EXPECT_CALL(mechanicsMock, ownerMatches(Eq(&targetUnit), true)).WillOnce(Return(false));
 
 	EXPECT_CALL(mechanicsMock, adjustEffectValue(Eq(&targetUnit))).Times(0);
 	EXPECT_CALL(mechanicsMock, getEffectValue()).WillOnce(Return(effectValue));
@@ -312,6 +321,7 @@ TEST_F(DamageApplyTest, DoesDamageByCount)
 	EXPECT_CALL(targetUnit, unitId()).WillRepeatedly(Return(unitId));
 	EXPECT_CALL(targetUnit, unitBaseAmount()).WillRepeatedly(Return(unitAmount));
 	EXPECT_CALL(targetUnit, alive()).WillRepeatedly(Return(true));
+	EXPECT_CALL(mechanicsMock, ownerMatches(Eq(&targetUnit), true)).WillOnce(Return(false));
 
 	EXPECT_CALL(mechanicsMock, adjustEffectValue(Eq(&targetUnit))).Times(0);
 	EXPECT_CALL(mechanicsMock, getEffectValue()).WillOnce(Return(effectValue));
@@ -351,6 +361,7 @@ TEST_F(DamageApplyTest, GetHealthChangeAliveUnit)
 	EXPECT_CALL(targetUnit, unitId()).WillRepeatedly(Return(unitId));
 	EXPECT_CALL(targetUnit, unitBaseAmount()).WillRepeatedly(Return(unitAmount));
 	EXPECT_CALL(targetUnit, alive()).WillRepeatedly(Return(true));
+	EXPECT_CALL(mechanicsMock, ownerMatches(Eq(&targetUnit), true)).WillOnce(Return(false));
 
 	EXPECT_CALL(mechanicsMock, adjustEffectValue(Eq(&targetUnit))).WillOnce(Return(effectValue));
 
@@ -384,6 +395,7 @@ TEST_F(DamageApplyTest, GetHealthChangeUsesInjuredUnitCopyForCasualties)
 	EXPECT_CALL(targetUnit, unitId()).WillRepeatedly(Return(unitId));
 	EXPECT_CALL(targetUnit, unitBaseAmount()).WillRepeatedly(Return(unitAmount));
 	EXPECT_CALL(targetUnit, alive()).WillRepeatedly(Return(true));
+	EXPECT_CALL(mechanicsMock, ownerMatches(Eq(&targetUnit), true)).WillOnce(Return(false));
 	EXPECT_CALL(mechanicsMock, adjustEffectValue(Eq(&targetUnit))).WillOnce(Return(effectValue));
 
 	unitsFake.setDefaultBonusExpectations();
@@ -433,12 +445,13 @@ TEST_F(DamageApplyTest, GetHealthChangeConsumesTemporaryHealthOnCopyBeforeCreatu
 	EXPECT_CALL(targetUnit, unitId()).WillRepeatedly(Return(unitId));
 	EXPECT_CALL(targetUnit, unitBaseAmount()).WillRepeatedly(Return(unitAmount));
 	EXPECT_CALL(targetUnit, alive()).WillRepeatedly(Return(true));
+	EXPECT_CALL(mechanicsMock, ownerMatches(Eq(&targetUnit), true)).WillOnce(Return(false));
 	EXPECT_CALL(mechanicsMock, adjustEffectValue(Eq(&targetUnit))).WillOnce(Return(effectValue));
 
 	unitsFake.setDefaultBonusExpectations();
 	auto targetUnitState = std::make_shared<CUnitStateDetached>(&targetUnit, &targetUnit);
 	targetUnitState->localInit(&unitEnvironmentMock);
-	targetUnitState->health.addTemporaryHitPoints(40);
+	targetUnitState->editHealth()->addTemporaryHitPoints(40);
 	const auto healthBefore = targetUnitState->getAvailableHealth();
 	const auto countBefore = targetUnitState->getCount();
 	ASSERT_EQ(healthBefore, unitAmount * unitHP + 40);
@@ -460,11 +473,11 @@ TEST_F(DamageApplyTest, GetHealthChangeConsumesTemporaryHealthOnCopyBeforeCreatu
 	EXPECT_EQ(forecastState->getAvailableHealth(), healthBefore - effectValue);
 	EXPECT_EQ(forecastState->getCount(), countBefore);
 	EXPECT_EQ(forecastState->getFirstHPleft(), 20);
-	EXPECT_EQ(forecastState->health.getTemporaryHitPoints(), 0);
+	EXPECT_EQ(forecastState->getHealth().getTemporaryHitPoints(), 0);
 	EXPECT_EQ(targetUnitState->getAvailableHealth(), healthBefore);
 	EXPECT_EQ(targetUnitState->getCount(), countBefore);
 	EXPECT_EQ(targetUnitState->getFirstHPleft(), unitHP);
-	EXPECT_EQ(targetUnitState->health.getTemporaryHitPoints(), 40);
+	EXPECT_EQ(targetUnitState->getHealth().getTemporaryHitPoints(), 40);
 }
 
 TEST_F(DamageApplyTest, AppliesChainFactorToSubsequentTargets)
@@ -487,6 +500,7 @@ TEST_F(DamageApplyTest, AppliesChainFactorToSubsequentTargets)
 	EXPECT_CALL(firstUnit, unitId()).WillRepeatedly(Return(firstId));
 	EXPECT_CALL(firstUnit, unitBaseAmount()).WillRepeatedly(Return(unitAmount));
 	EXPECT_CALL(firstUnit, alive()).WillRepeatedly(Return(true));
+	EXPECT_CALL(mechanicsMock, ownerMatches(Eq(&firstUnit), true)).WillOnce(Return(false));
 	EXPECT_CALL(mechanicsMock, adjustEffectValue(Eq(&firstUnit))).WillOnce(Return(effectValue));
 	auto firstState = std::make_shared<CUnitStateDetached>(&firstUnit, &firstUnit);
 	firstState->localInit(&unitEnvironmentMock);
@@ -499,6 +513,7 @@ TEST_F(DamageApplyTest, AppliesChainFactorToSubsequentTargets)
 	EXPECT_CALL(secondUnit, unitId()).WillRepeatedly(Return(secondId));
 	EXPECT_CALL(secondUnit, unitBaseAmount()).WillRepeatedly(Return(unitAmount));
 	EXPECT_CALL(secondUnit, alive()).WillRepeatedly(Return(true));
+	EXPECT_CALL(mechanicsMock, ownerMatches(Eq(&secondUnit), true)).WillOnce(Return(false));
 	EXPECT_CALL(mechanicsMock, adjustEffectValue(Eq(&secondUnit))).WillOnce(Return(effectValue));
 	auto secondState = std::make_shared<CUnitStateDetached>(&secondUnit, &secondUnit);
 	secondState->localInit(&unitEnvironmentMock);

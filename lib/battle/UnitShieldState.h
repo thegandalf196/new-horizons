@@ -13,8 +13,10 @@ namespace battle
 {
 class Unit;
 class RedemptionEvent;
-enum class ShieldSource : uint8_t { GUARDIAN_SPIRIT, VICARIOUS_REDEMPTION };
-enum class DamageClass : uint8_t { UNCLASSIFIED, PHYSICAL, MAGICAL, HEALTH_COST };
+enum class ShieldSource : uint8_t { GUARDIAN_SPIRIT, VICARIOUS_REDEMPTION, ARCANE_WARD };
+/// MELEE and RANGED are a creature's blow and shot. PHYSICAL is physical harm that is neither (poison, a moat, a
+/// physical ability effect): shields treat all three alike, and only the first two answer to a Resistance.
+enum class DamageClass : uint8_t { UNCLASSIFIED, PHYSICAL, MAGICAL, HEALTH_COST, MELEE, RANGED };
 enum class DamageOrigin : uint8_t { OTHER, CREATURE_STRIKE, HERO_SPELL, CREATURE_ABILITY, PERIODIC, CREATURE_SPELL };
 /// Owned once per logical attack/spell and recipient, shared by every damage rider.
 struct DLL_LINKAGE VowCasualtyQuota
@@ -34,6 +36,10 @@ struct DamageContext
 	VowCasualtyQuota * vow = nullptr;
 	RedemptionEvent * redemption = nullptr;
 	bool bypassMagicalAbsorption = false;
+	/// Recipient-aware spell origin; equipment Ward never absorbs allied or triggered damage.
+	bool hostileSpell = false;
+	/// Hit markers removed from a Cart or Tent by this hit (reinforced melee and Counter-Battery: 2).
+	int8_t machineMarkers = 1;
 };
 struct ShieldPoolView
 {
@@ -44,7 +50,7 @@ struct ShieldPoolView
 };
 struct ShieldSnapshot
 {
-	std::array<ShieldPoolView, 2> pools;
+	std::array<ShieldPoolView, 3> pools;
 };
 /// Redemption has no clock: its prayer marker owns expiry and refresh.
 struct DLL_LINKAGE RedemptionShieldState
@@ -59,6 +65,21 @@ struct DLL_LINKAGE RedemptionShieldState
 	int64_t gain(int64_t lostMaximumHP, int conversionBasisPoints, bool alliedHalfRate);
 	int64_t absorb(int64_t & damage);
 	bool empty() const noexcept;
+	void validate() const;
+	void serializeJson(JsonSerializeFormat & handler);
+};
+/// Metamagic 6 Arcane Ward: a non-stacking pool that a later double cast may
+/// raise, never lower. It covers the same damage classes as Redemption and
+/// expires at the start of the next round.
+struct DLL_LINKAGE ArcaneWardShieldState
+{
+	int64_t remaining = 0;
+	int64_t capacity = 0;
+	void clear() noexcept { *this = {}; }
+	bool empty() const noexcept { return remaining == 0 && capacity == 0; }
+	/// Keeps the larger of the remaining pool and the new value; returns true if it changed.
+	bool refresh(int64_t value);
+	int64_t absorb(int64_t & damage);
 	void validate() const;
 	void serializeJson(JsonSerializeFormat & handler);
 };

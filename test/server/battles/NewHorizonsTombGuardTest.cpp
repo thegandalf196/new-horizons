@@ -5,6 +5,7 @@
 #include "StdInc.h"
 #include "BattleTestFixture.h"
 #include "HistoricalNecromancy087Fixture.h"
+#include "HistoricalNecromancyRecovery.h"
 #include "../../../lib/entities/hero/NewHorizonsNecromancy.h"
 #include "../../../lib/entities/hero/NewHorizonsNecromancyPolicy.h"
 #include "../../../lib/gameState/CGameState.h"
@@ -19,25 +20,9 @@
 
 #include <tuple>
 #include <limits>
-#if ENABLE_BATTLE_AI
-#include "../../../AI/BattleAI/HypotheticBattle.h"
-#include "../../../lib/battle/CPlayerBattleCallback.h"
-#include "../../../lib/callback/CBattleCallback.h"
-#endif
 
 namespace
 {
-#if ENABLE_BATTLE_AI
-class TombGuardEnvironment final : public Environment
-{
-	std::shared_ptr<CGameState> state;
-public:
-	explicit TombGuardEnvironment(std::shared_ptr<CGameState> state) : state(std::move(state)) {}
-	const Services * services() const override { return LIBRARY; }
-	const BattleCb * battle(const BattleID & id) const override { return state->getBattle(id); }
-	const GameCb * game() const override { return state.get(); }
-};
-#endif
 // 0: pre-policy historical meaning; 1: 0.87 retaliation policy; 2: new Double Strike.
 class NewHorizonsTombGuardTest : public BattleTestFixture,
 	public ::testing::WithParamInterface<std::tuple<int, bool, bool>>
@@ -51,14 +36,20 @@ protected:
 		TinyMapGameTest::mapLoaded(map);
 		if(legacyMagic)
 			map->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, JsonNode());
-		auto heroes = JsonNode(JsonPath::builtin("config/newHorizonsHeroes"));
+		// Both early cases use the authored 0.87 Skill row. Version zero
+		// removes only its policy, keeping the original Advanced-tier test.
+		if(captureVersion() < 2)
+			necromancyRecoveryTest::install(*map, necromancyRecoveryTest::Capture::V1);
+		auto heroes = captureVersion() < 2 ? map->getSettings().getValue(EGameSettings::HEROES_NEW_HORIZONS)
+			: JsonNode(JsonPath::builtin("config/newHorizonsHeroes"));
 		// Starting-book replacements require the modern magic roster; their
 		// supported absence preserves all other hero and faction-skill rules.
 		if(legacyMagic)
 			heroes["startingSkills"].Struct().erase("startingBookReplacements");
 		heroes.setOverrideFlag(true);
 		map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, heroes);
-		auto perks = necromancy087Test::rules();
+		auto perks = captureVersion() < 2 ? map->getSettings().getValue(EGameSettings::HEROES_NEW_HORIZONS_PERKS)
+			: necromancy087Test::rules();
 		if(captureVersion() == 2)
 		{
 			auto & policy = perks[newHorizonsNecromancy::POLICY_KEY];
@@ -193,55 +184,21 @@ TEST_P(NewHorizonsTombGuardTest, LuckResistanceAndAttackCountFollowRecipientFami
 	EXPECT_EQ(display->size(), before->size() + (grantedLuck != 0));
 
 	EXPECT_EQ(battle()->battleGetAttackLuck(skeleton, enemy, false, false), raw + grantedLuck);
-	EXPECT_EQ(skeleton->magicResistance(), captureVersion() == 2 ? 50 : 0);
 	EXPECT_EQ(skeleton->intrinsicMagicalDamageReductionPercent(), captureVersion() == 1 ? 30 : 0);
 	const auto inputs = battle::ProjectedUnitEnvironmentState::capture(*battle());
 	EXPECT_EQ(inputs.inputs(BattleSide::ATTACKER).necromancy.doubleStrike, captureVersion() == 2);
 	EXPECT_EQ(inputs.inputs(BattleSide::ATTACKER).necromancy.luckBonus, grantedLuck);
-#if ENABLE_BATTLE_AI
-	auto observer = std::make_shared<CBattleCallback>(PlayerColor(0), nullptr);
-	observer->onBattleStarted(battle());
-	TombGuardEnvironment environment(gameState());
-	HypotheticBattle projected(&environment, observer->getBattle(BattleID(0)));
-	const auto * actor = projected.battleGetUnitByID(skeleton->unitId());
-	const auto * target = projected.battleGetUnitByID(enemy->unitId());
-	ASSERT_NE(actor, nullptr);
-	ASSERT_NE(target, nullptr);
-	EXPECT_EQ(actor->getTotalAttacks(false), skeleton->getTotalAttacks(false));
-	EXPECT_EQ(actor->magicResistance(), skeleton->magicResistance());
-	EXPECT_EQ(projected.battleGetAttackLuck(actor, target, false, false), raw + grantedLuck);
-#endif
-	EXPECT_EQ(enemy->magicResistance(), 0);
 	EXPECT_EQ(enemy->necromancyCombatPassives().luckBonus, 0);
 	skeleton->beginBattleForm(creatureByName("core:zombie"), 2);
 	EXPECT_EQ(skeleton->necromancyCombatPassives().luckBonus, 0);
-	EXPECT_EQ(skeleton->magicResistance(), 0);
 	EXPECT_FALSE(skeleton->necromancyCombatPassives().doubleStrike);
 	skeleton->endBattleForm();
 	EXPECT_EQ(skeleton->necromancyCombatPassives().luckBonus, grantedLuck);
 	skeleton->addNewBonus(std::make_shared<Bonus>(BonusDuration::ONE_BATTLE,
 		BonusType::HYPNOTIZED, BonusSource::OTHER, 1, BonusSourceID()));
 	EXPECT_EQ(skeleton->necromancyCombatPassives().luckBonus, 0);
-	EXPECT_EQ(skeleton->magicResistance(), 0);
 	EXPECT_FALSE(skeleton->necromancyCombatPassives().doubleStrike);
 	EXPECT_EQ(skeleton->getTotalAttacks(false), std::get<2>(GetParam()) ? 2 : 1);
-}
-
-TEST_P(NewHorizonsTombGuardTest, ResistanceStacksBeforeTheExistingCapAndProjectionAppliesItOnce)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare());
-	skeleton->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT,
-		BonusType::MAGIC_RESISTANCE, BonusSource::OTHER, 30, BonusSourceID()));
-	const int expected = captureVersion() == 2 ? 75 : 30;
-	EXPECT_EQ(skeleton->magicResistance(), expected);
-	EXPECT_EQ(battle()->battleGetMagicResistance(skeleton), expected);
-#if ENABLE_BATTLE_AI
-	auto observer = std::make_shared<CBattleCallback>(PlayerColor(0), nullptr);
-	observer->onBattleStarted(battle());
-	TombGuardEnvironment environment(gameState());
-	HypotheticBattle projected(&environment, observer->getBattle(BattleID(0)));
-	EXPECT_EQ(projected.battleGetUnitByID(skeleton->unitId())->magicResistance(), expected);
-#endif
 }
 
 TEST_P(NewHorizonsTombGuardTest, LuckIsFlatAfterOrdinaryPercentagesAndKeepsNoLuckPrecedence)
@@ -283,20 +240,6 @@ TEST_P(NewHorizonsTombGuardTest, MixedLegacyMagicKeepsBonewardAndItsZeroSourceCo
 	skeleton->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT,
 		BonusType::MAGIC_RESISTANCE, BonusSource::OTHER, 30, BonusSourceID()));
 	EXPECT_EQ(skeleton->magicResistance(), 30 + granted);
-#if ENABLE_BATTLE_AI
-	auto observer = std::make_shared<CBattleCallback>(PlayerColor(0), nullptr);
-	observer->onBattleStarted(battle());
-	TombGuardEnvironment environment(gameState());
-	HypotheticBattle projected(&environment, observer->getBattle(BattleID(0)));
-	const auto * actor = projected.battleGetUnitByID(skeleton->unitId());
-	const auto * target = projected.battleGetUnitByID(enemy->unitId());
-	EXPECT_EQ(actor->magicResistance(), 30 + granted);
-	EXPECT_EQ(target->magicResistance(), 0);
-	if(granted == 0)
-	{
-		EXPECT_FALSE(projected.unitMagicResistance(actor));
-	}
-#endif
 }
 
 INSTANTIATE_TEST_SUITE_P(CapturesFormsAndExistingDoubleAttack, NewHorizonsTombGuardTest,

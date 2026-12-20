@@ -14,7 +14,7 @@ struct DLL_LINKAGE ArtifactPurchaseQuote
 	bool usesHoarder = false;
 };
 
-DLL_LINKAGE void validateHoarderReceipt(int32_t lastWeek, bool supported);
+DLL_LINKAGE void validateHoarderReceipt(int32_t lastWeek);
 DLL_LINKAGE TResource hoarderGoldCost(TResource baseGold, bool eligible, int32_t lastWeek, int32_t currentWeek);
 /// A prospective reservation suppresses Hoarder without changing the live weekly receipt.
 DLL_LINKAGE ArtifactPurchaseQuote artifactPurchaseQuote(const ResourceSet & baseCost, const CGHeroInstance * hero, bool hoarderReserved = false);

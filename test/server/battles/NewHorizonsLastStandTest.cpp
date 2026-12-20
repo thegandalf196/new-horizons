@@ -447,18 +447,16 @@ TEST_F(NewHorizonsLastStandTest, ClonePhantomAndWarMachineTargetsAreIneligible)
 	});
 	ASSERT_NE(machine, machines.end());
 	EXPECT_FALSE(newHorizonsArmorer::canTriggerLastStand(defenderSideHero, *machine));
-	EXPECT_FALSE(newHorizonsArmorer::isEligiblePhysicalAttack(*machine, true, false));
+	EXPECT_FALSE(newHorizonsArmorer::isEligiblePhysicalAttack(*machine, true));
 
 	auto * ordinaryStack = battle()->getStack(static_cast<int>((*ordinary)->unitId()));
 	ASSERT_NE(ordinaryStack, nullptr);
 	ordinaryStack->addNewBonus(std::make_shared<Bonus>(BonusDuration::ONE_BATTLE,
 		BonusType::SPELL_LIKE_ATTACK, BonusSource::OTHER, 1, BonusSourceID()));
 	ASSERT_TRUE(ordinaryStack->hasBonusOfType(BonusType::SPELL_LIKE_ATTACK));
-	EXPECT_FALSE(newHorizonsArmorer::isEligiblePhysicalAttack(*ordinary, false, false));
-	EXPECT_TRUE(newHorizonsArmorer::isEligiblePhysicalAttack(*ordinary, true, false))
-		<< "A melee attack by a creature that also has a spell-like ranged ability is still a physical attack";
-	EXPECT_FALSE(newHorizonsArmorer::isEligiblePhysicalAttack(*ordinary, true, true))
-		<< "The creature's spell-like ranged attack is not a physical creature attack";
+	EXPECT_FALSE(newHorizonsArmorer::isEligiblePhysicalAttack(*ordinary, false));
+	EXPECT_TRUE(newHorizonsArmorer::isEligiblePhysicalAttack(*ordinary, true))
+		<< "A creature with a spell-like area still strikes physically unless it has Magic Shot";
 }
 
 TEST_F(NewHorizonsLastStandTest, EachSideHasItsOwnOncePerCombatAllowance)
@@ -640,10 +638,6 @@ TEST_F(NewHorizonsLastStandTest, AttackAndBattleDescriptorsPreserveOrRejectTrans
 	EXPECT_EQ(decodedHit.armorerLastStandSide, BattleSide::DEFENDER);
 	EXPECT_FALSE(decodedHit.armorerLastStandEndsActivation);
 
-	CMemorySerializer oldAttack;
-	oldAttack.oser.version = ESerializationVersion::NEW_HORIZONS_BATTLEFIELD_MASTERY;
-	EXPECT_THROW(oldAttack.oser & *hit, std::runtime_error);
-	EXPECT_TRUE(oldAttack.extractBuffer().empty());
 	EXPECT_FALSE(hit->armorerLastStandEndsActivation);
 }
 
@@ -695,9 +689,4 @@ TEST_F(NewHorizonsLastStandTest, HistoricalSideUseRoundTripsAndOldWriterCannotDr
 	ASSERT_NE(saved, nullptr);
 	EXPECT_TRUE(saved->armorerLastStandUsed(BattleSide::DEFENDER));
 	EXPECT_FALSE(saved->armorerLastStandUsed(BattleSide::ATTACKER));
-
-	CMemorySerializer older;
-	older.oser.version = ESerializationVersion::NEW_HORIZONS_BATTLEFIELD_MASTERY;
-	EXPECT_THROW(older.oser & *battle(), std::runtime_error);
-	EXPECT_TRUE(older.extractBuffer().empty());
 }

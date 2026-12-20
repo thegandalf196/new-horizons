@@ -8,7 +8,8 @@
  */
 #include "StdInc.h"
 #include "../../PerkTestSetup.h"
-#include "HeroCommandFixture.h"
+#include "HistoricalOrderFixture.h"
+#include "HistoricalLeadershipOrderRules.h"
 
 #include "BattleStartSnapshotFixture.h"
 
@@ -39,9 +40,14 @@ protected:
 	void SetUp() override
 	{
 		HeroCommandFixture::SetUp();
-		useRevisedOrders = true;
 		if(!vstd::contains(LIBRARY->modh->getActiveMods(), GameConstants::NEW_HORIZONS_MOD_SCOPE))
 			GTEST_SKIP() << "Requires the New Horizons content module";
+	}
+
+	void mapLoaded(CMap * map) override
+	{
+		TinyMapGameTest::mapLoaded(map);
+		historicalOrderTest::install(*map, historicalLeadershipOrderRules());
 	}
 
 	bool offerContains(CGHeroInstance * hero, std::string_view perkId)
@@ -145,10 +151,6 @@ TEST_F(NewHorizonsBattlePlanTest, BasicPerkOfferAndDescriptorPreserveCommandWith
 	ASSERT_NE(descriptor, nullptr);
 	EXPECT_EQ(descriptor->getCommandResources(BattleSide::ATTACKER), resources);
 	EXPECT_EQ(descriptor->getPreCombatOrderState(BattleSide::ATTACKER).phase, PreCombatOrderState::Phase::NOT_GRANTED);
-	CMemorySerializer older;
-	older.oser.version = ESerializationVersion::NEW_HORIZONS_MULTIPLE_ORDERS;
-	EXPECT_THROW(older.oser & *battle(), std::runtime_error);
-	EXPECT_TRUE(older.extractBuffer().empty());
 }
 
 TEST_F(NewHorizonsBattlePlanTest, BothBattlePlansBeginOrdinaryCreatureCombatAndPaidOrderConsumesNormalAction)

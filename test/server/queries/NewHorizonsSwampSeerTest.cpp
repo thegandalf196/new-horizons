@@ -7,6 +7,7 @@
 #include "../../mock/TinyH3MBuilder.h"
 #include "../../mock/TinyMapGameTest.h"
 #include "../../mock/GameHandlerTestServer.h"
+#include "../../HeroLevelUpTestReplies.h"
 #include "../../../AI/Nullkiller2/Engine/PriorityEvaluator.h"
 #include "../../../lib/entities/hero/NewHorizonsSwampSeer.h"
 #include "../../../lib/entities/hero/NewHorizonsHeroRules.h"
@@ -75,6 +76,8 @@ protected:
 		TinyMapGameTest::mapLoaded(map);
 		JsonNode rules(JsonPath::builtin("config/newHorizonsHeroes"));
 		rules.setOverrideFlag(true);
+		// Both controls precede Tiva's Diligent Student replacement.
+		rules["revisedSpecialties"].Struct().erase("diligentStudent");
 		rules.Struct().erase("swampSeerSpecialty");
 		if(captured)
 		{
@@ -84,12 +87,17 @@ protected:
 			row["learningMaximumPercent"].Integer() = 100;
 			row["studyExperiencePerMagicPrimaryPoint"].Integer() = coefficient;
 		}
-		if(historianFixture)
-		{
-			// Explicit authored-map fixture, not an ordinary start/profile change.
-			auto & perk = rules["startingSkills"]["startingDevelopmentProfiles"]["core:tiva"]["startingPerks"].Vector().front();
-			perk["perk"].String() = HISTORIAN;
-		}
+		// Author both sides of the study comparison independently of the default.
+		auto & perks = rules["startingSkills"]["startingPerkProfiles"]["core:tiva"].Vector();
+		ASSERT_EQ(perks.size(), 1u);
+		ASSERT_EQ(perks.front()["skill"].String(), LEARNING);
+		perks.front()["perk"].String() = historianFixture ? HISTORIAN : EAGLE;
+		// The Learning Stone control measures Natural Philosopher without Historian.
+		auto & controls = rules["startingSkills"]["startingPerkProfiles"]["core:malcom"].Vector();
+		ASSERT_EQ(controls.size(), 1u);
+		ASSERT_EQ(controls.front()["skill"].String(), LEARNING);
+		ASSERT_EQ(controls.front()["perk"].String(), HISTORIAN);
+		controls.front()["perk"].String() = EAGLE;
 		map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, rules);
 		map->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, JsonNode(JsonPath::builtin("config/newHorizonsMagic")));
 		map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS, JsonNode(JsonPath::builtin("config/newHorizonsPerks")));
@@ -105,6 +113,8 @@ protected:
 		malcom = findHeroAt({7, 5, 0});
 		ASSERT_NE(tiva, nullptr);
 		ASSERT_NE(malcom, nullptr);
+		ASSERT_TRUE(malcom->hasActivePerk(LEARNING, EAGLE));
+		ASSERT_FALSE(malcom->hasActivePerk(LEARNING, HISTORIAN));
 		ASSERT_TRUE(tiva->hasActivePerk(LEARNING, historianFixture ? HISTORIAN : EAGLE));
 		ASSERT_EQ(tiva->hasActivePerk(LEARNING, HISTORIAN), historianFixture);
 		ASSERT_TRUE(tiva->spellbookContainsSpell(SpellID(SpellID::decode("new-horizons:regeneration"))));
@@ -128,6 +138,20 @@ protected:
 		handler->newObject(object, PLAYER);
 		return dynamic_cast<CRewardableObject *>(gameState()->getObjInstance(object->id));
 	}
+	// The generated primary rewards multiply the original site units by five.
+	// Check that input, then author the historical points on this local object.
+	void captureStudySite(CRewardableObject & object)
+	{
+		const int expected = object.ID == Obj::LIBRARY_OF_ENLIGHTENMENT ? 10 : 5;
+		for(auto & entry : object.configuration.info)
+			for(auto & value : entry.reward.primary)
+				if(value != 0)
+				{
+					ASSERT_EQ(value, expected);
+					value /= 5;
+				}
+	}
+
 	const Rewardable::Reward & firstReward(const CRewardableObject & object) const
 	{
 		return object.configuration.info.at(object.getAvailableRewards(tiva, Rewardable::EEventType::EVENT_FIRST_VISIT).front()).reward;
@@ -148,7 +172,7 @@ protected:
 			const auto query = handler->queries->topQuery(PLAYER);
 			if(!query)
 				return true;
-			if(query->getType() != QueryType::HeroLevelUpDialog || !handler->queryReply(query->queryID, 0, PLAYER))
+			if(!answerOrdinaryLevelUp(*handler, query, *gameState(), PLAYER))
 				return false;
 		}
 		return false;
@@ -162,6 +186,10 @@ TEST_F(NewHorizonsSwampSeerTest, GardenAndStarAcceptedVisitsMatchProjectionAndEa
 	{
 		auto * object = site(type);
 		ASSERT_NE(object, nullptr);
+		const auto & installed = firstReward(*object);
+		EXPECT_EQ(newHorizonsHeroes::projectedStudyPrimaryPoints(*tiva, installed, type), 5);
+		EXPECT_EQ(installed.calculateHeroExperience(tiva, true, type), 1500);
+		ASSERT_NO_FATAL_FAILURE(captureStudySite(*object));
 		const auto & reward = firstReward(*object);
 		EXPECT_EQ(newHorizonsHeroes::projectedStudyPrimaryPoints(*tiva, reward, type), 1);
 		EXPECT_EQ(reward.calculateHeroExperience(tiva, true, type), 300);
@@ -183,6 +211,7 @@ TEST_F(NewHorizonsSwampSeerTest, LibraryCountsOnlyFourMagicalPointsAndRespectsOr
 	ASSERT_NO_FATAL_FAILURE(prepare(1));
 	auto * library = site(Obj::LIBRARY_OF_ENLIGHTENMENT);
 	ASSERT_NE(library, nullptr);
+	ASSERT_NO_FATAL_FAILURE(captureStudySite(*library));
 	EXPECT_TRUE(library->getAvailableRewards(tiva, Rewardable::EEventType::EVENT_FIRST_VISIT).empty());
 	NK2AI::RewardEvaluator evaluator(nullptr);
 	EXPECT_FLOAT_EQ(evaluator.getSkillReward(library, tiva, NK2AI::HeroRole::MAIN), 8.0f);
@@ -247,6 +276,7 @@ TEST_F(NewHorizonsSwampSeerTest, SchoolChoiceValuesActualLastKnowledgeOptionWith
 	tiva->setPrimarySkill(PrimarySkill::KNOWLEDGE, maximum, ChangeValueMode::ABSOLUTE);
 	auto * school = site(Obj::SCHOOL_OF_MAGIC);
 	ASSERT_NE(school, nullptr);
+	ASSERT_NO_FATAL_FAILURE(captureStudySite(*school));
 	const auto available = school->getAvailableRewards(tiva, Rewardable::EEventType::EVENT_FIRST_VISIT);
 	ASSERT_EQ(available.size(), 2);
 	const auto & power = school->configuration.info.at(available.front()).reward;
@@ -270,6 +300,7 @@ TEST_F(NewHorizonsSwampSeerTest, PaidSchoolChoiceAndRefusalPreservePaymentAndVis
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	auto * school = site(Obj::SCHOOL_OF_MAGIC);
 	ASSERT_NE(school, nullptr);
+	ASSERT_NO_FATAL_FAILURE(captureStudySite(*school));
 	const auto before = tiva->exp;
 	const auto gold = gameState()->getPlayerState(PLAYER)->resources[GameResID(GameResID::GOLD)];
 	handler->objectVisited(school, tiva);
@@ -312,6 +343,7 @@ TEST_F(NewHorizonsSwampSeerTest, StudyAIPriorityUsesSameAvailableSingleRewardAnd
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	auto * garden = site(Obj::GARDEN_OF_REVELATION);
 	ASSERT_NE(garden, nullptr);
+	ASSERT_NO_FATAL_FAILURE(captureStudySite(*garden));
 	NK2AI::RewardEvaluator evaluator(nullptr);
 	const auto before = tiva->exp;
 	const auto knowledge = tiva->getBasePrimarySkillValue(PrimarySkill::KNOWLEDGE);
@@ -328,6 +360,7 @@ TEST_F(NewHorizonsSwampSeerTest, HistorianCustomStudyComponentStaysSeparateFromO
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	auto * garden = site(Obj::GARDEN_OF_REVELATION);
 	ASSERT_NE(garden, nullptr);
+	ASSERT_NO_FATAL_FAILURE(captureStudySite(*garden));
 	auto & reward = garden->configuration.info.front().reward;
 	reward.heroExperience = 1000;
 	reward.primaryExperienceReward = true;

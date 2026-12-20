@@ -5,6 +5,9 @@
 #include "../../lib/entities/hero/NewHorizonsCapabilityRules.h"
 #include "../../lib/mapObjects/army/CStackBasicDescriptor.h"
 #include "../../lib/battle/BattleHexArray.h"
+#include "../../lib/entities/hero/NewHorizonsDungeonAdventureSpecialties.h"
+#include "../../lib/battle/BattleAttackInfo.h"
+#include "../../lib/battle/ReducedExtraActivationState.h"
 #include <stdexcept>
 
 class NewHorizonsMachineSpecialtyTest : public NewHorizonsMachineSpecialtyFixture
@@ -90,7 +93,11 @@ TEST_F(NewHorizonsMachineSpecialtyTest, ActualLethalRearHexShotCentersFireballOn
 	const auto primaryId = primary->unitId(), insideId = inside->unitId(), outsideId = outside->unitId();
 	forceActorFirst(); forceMaximumDamage(actor); beginCombat();
 	ASSERT_EQ(battle()->battleActiveUnit(), actor);
-	auto shot = BattleAction::makeShotAttack(actor, primary); shot.aimToHex(impact);
+	auto shot = BattleAction::makeShotAttack(actor, primary);
+	shot.setTarget({battle::Destination(impact)});
+	const auto aim = shot.getTarget(battle());
+	ASSERT_EQ(aim.size(), 1u);
+	ASSERT_EQ(aim.front().hexValue, impact);
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), shot));
 	const auto casts = server.castsOf(SpellID(SpellID::FIREBALL)); ASSERT_EQ(casts.size(), 1);
 	EXPECT_EQ(casts.front().announcement.tile, impact);
@@ -129,7 +136,8 @@ TEST_F(NewHorizonsMachineSpecialtyTest, HeavyBatteryBoostsOnlyExistingSiegeDeriv
 	const int rating = siege->siegeRating;
 	EXPECT_EQ(siege->ballistaDamage, 50 + 2 * rating + (2 * rating) * 25 / 100);
 	EXPECT_EQ(siege->catapultStructuralDamage, 100 + 3 * rating + (3 * rating) * 25 / 100);
-	EXPECT_EQ(siege->firstAidHealing, 75 + 3 * rating);
+	// The First Aid Tent reads Supply, which Heavy Battery does not touch.
+	EXPECT_EQ(siege->firstAidHealing, 75 + 3 * siege->supplyRating);
 	EXPECT_EQ(siege->defensiveTowerDamage, 60 + 3 * rating / 2);
 }
 TEST_F(NewHorizonsMachineSpecialtyTest, HeavyBatteryRoundsTheExistingTermBeforeItsBonus)
@@ -174,4 +182,60 @@ TEST_F(NewHorizonsMachineSpecialtyTest, HeavyBatteryRecognizesActualCatapultIden
 	CStackBasicDescriptor descriptor(CreatureID::CATAPULT, 1);
 	CStack catapult(&descriptor, PlayerColor(0), 70, BattleSide::ATTACKER);
 	EXPECT_EQ(newHorizonsMachineSpecialties::catapultStructuralOutput(*attackerSideHero, catapult, siege->siegeRating, siege->catapultStructuralDamage), siege->catapultStructuralDamage);
+}
+
+TEST_F(NewHorizonsMachineSpecialtyTest, RoyalWagonAddsNoCatapultOutputAfterSapperAndHitQuality)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare("core:arlach"));
+	attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode("new-horizons:warMachines")),
+		MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);
+	// The Wagon's rate reads Supply (Quartermaster), the Catapult's damage Siege.
+	attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode("new-horizons:quartermaster")),
+		MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);
+	ASSERT_EQ(attackerSideHero->getSiegeCapabilities()->siegeRating, 60);
+	ASSERT_EQ(attackerSideHero->getSiegeCapabilities()->supplyRating, 60);
+	ASSERT_EQ(newHorizonsHeroes::siegeSapperStructuralDamagePercent(attackerSideHero), 25);
+	auto * catapult = addStack(BattleSide::ATTACKER, CreatureID::CATAPULT, BattleHex(3, 4), 1);
+	ASSERT_NE(catapult, nullptr);
+	EXPECT_EQ(battle()->battleGetCatapultStructuralDamage(catapult, 1), 350);
+	// Since B1 the Royal Supply Wagon gives Speed and Initiative, no machine output.
+	giveArtifact(attackerSideHero, ArtifactID(ArtifactID::decode("new-horizons:royalSupplyWagon")), ArtifactPosition::MACH2);
+	EXPECT_EQ(battle()->battleGetCatapultStructuralDamage(catapult, 1), 350);
+	EXPECT_EQ(battle()->battleGetCatapultStructuralDamage(catapult, 2), 700);
+	EXPECT_EQ(battle()->battleGetCatapultStructuralDamage(catapult, 0), 0);
+	ReducedExtraActivationState reduced;
+	reduced.enabled = true; reduced.used = true;
+	reduced.activeUnitId = catapult->unitId(); reduced.outputPercent = 50;
+	battle()->setReducedExtraActivationState(BattleSide::ATTACKER, reduced);
+	EXPECT_EQ(battle()->battleGetCatapultStructuralDamage(catapult, 1), 175);
+	EXPECT_EQ(battle()->battleGetCatapultStructuralDamage(catapult, 2), 350);
+	// A Siege bonus raises the Catapult: 283*1.25 = 353.75, kept whole at final HP.
+	attackerSideHero->addNewBonus(std::make_shared<Bonus>(BonusDuration::ONE_BATTLE,
+		BonusType::SIEGE_RATING, BonusSource::OTHER, 1, BonusSourceID()));
+	EXPECT_EQ(battle()->battleGetCatapultStructuralDamage(catapult, 2), 353);
+	// Imported supplies never add structural output to the creature adapter.
+	EXPECT_EQ(battle()->battleGetCatapultStructuralDamage(upgraded, 1), 283);
+}
+
+TEST_F(NewHorizonsMachineSpecialtyTest, RoyalWagonAddsNothingAfterHeavyBatteryForBothMachines)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare("core:gurnisson"));
+	attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode("new-horizons:warMachines")),
+		MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);
+	// Expert Quartermaster (Supply 60): the Wagon still adds no machine output.
+	attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode("new-horizons:quartermaster")),
+		MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);
+	giveArtifact(attackerSideHero, ArtifactID(ArtifactID::decode("new-horizons:royalSupplyWagon")), ArtifactPosition::MACH2);
+	auto * catapult = addStack(BattleSide::ATTACKER, CreatureID::CATAPULT, BattleHex(3, 4), 1);
+	ASSERT_NE(catapult, nullptr);
+	EXPECT_EQ(battle()->battleGetCatapultStructuralDamage(catapult, 1), 325);
+	const BattleAttackInfo attack(actor, victim, 0, true);
+	EXPECT_EQ(battle()->battleAttackBaseDamageRange(attack).min, 200);
+	// Actual sampled and forecast paths must keep the same deterministic addition.
+	auto sampled = attack;
+	sampled.sampledBaseDamage = 200;
+	const auto forecast = battle()->calculateDmgRange(attack);
+	const auto actual = battle()->calculateDmgRange(sampled);
+	EXPECT_EQ(forecast.damage.min, actual.damage.min);
+	EXPECT_EQ(forecast.damage.max, actual.damage.max);
 }

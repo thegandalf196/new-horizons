@@ -10,6 +10,9 @@
 #pragma once
 
 #include "BattleHex.h"
+#include "resistance/DamageKind.h"
+#include <cstdint>
+#include <optional>
 
 namespace battle
 {
@@ -25,6 +28,8 @@ struct DLL_LINKAGE BattleAttackInfo
 	BattleHex attackerPos;
 	BattleHex defenderPos;
 
+	/// Already sampled attacker base, including count and Leadership. -1 keeps ordinary sampling.
+	int64_t sampledBaseDamage = -1;
 	int chargeDistance = 0;
 	/// Actual voluntary flight for this exact first blow; unknown, forced or teleported travel is zero.
 	/// Simulation and detached callers must supply validated movement facts, never infer this from distance.
@@ -36,8 +41,19 @@ struct DLL_LINKAGE BattleAttackInfo
 	/// false by the authoritative attack path so physical-only Orders do not
 	/// reduce magical effects.
 	bool physicalDamage = true;
+	/// Damage kind named by the attack itself; unset derives it from shooting
+	/// and physicalDamage (battle::damageKind in resistance/DamageClassification.h).
+	/// Nothing sets it yet. Ephemeral; not serialized or carried by reverse().
+	std::optional<battle::DamageKind> damageKind;
+	/// The shot of a MAGIC_SHOT bearer: magical, and under the Resistance rules
+	/// struck against the reference Defense. Set with physicalDamage; ephemeral.
+	bool magicShot = false;
 	/// Zero-based blow in this accepted ordinary action; new actions/reactions start at zero.
-	int ordinaryAttackIndex = 0; // Ephemeral; never serialized or inferred from activation history.
+	int ordinaryAttackIndex = 0;
+	bool equipmentChosenAttack = true;
+	int equipmentAttackIndex = 0; // Exact chosen action index used only by equipment.
+	uint8_t runicBoltsPart = 0; // Runic Bolts half of a split Ballista shot; zero for every other attack. // Ephemeral.
+	bool equipmentPoisonAvailable = true; // One first qualifying hit of the chosen attack. // Ephemeral; never serialized or inferred from activation history.
 	bool secondaryAttack = false; // Collateral cannot inherit a targeted primary-shot Order.
 	bool protectIntercepted = false; // This exact blow was redirected by Protect.
 	bool retaliation = false; // The blow is a normal creature retaliation/counterattack.
@@ -50,6 +66,8 @@ struct DLL_LINKAGE BattleAttackInfo
 	/// Separate damage coefficient for an explicitly reduced-strength ranged
 	/// attack (Skirmisher, Counterfire or Battlecraft Overwatch).
 	int archeryRangedDamageMultiplierPercent = 100;
+	/// Revised Aerial Supremacy counter damage bonus (Edric); ephemeral, not serialized.
+	int aerialCounterDamagePercent = 0;
 	bool luckyStrike   = false;
 	bool unluckyStrike = false;
 	bool deathBlow     = false;

@@ -21,5 +21,4 @@ DLL_LINKAGE uint32_t stockAfterWeek(uint32_t previous, int64_t growth, int perce
 	bool doubleGrowth, bool plague);
 DLL_LINKAGE void initializeWorld(CMap & map);
 DLL_LINKAGE void validateOverrides(const JsonNode & settings, bool supported);
-DLL_LINKAGE void validateSerialization(const IGameSettings & settings, bool supported);
 }

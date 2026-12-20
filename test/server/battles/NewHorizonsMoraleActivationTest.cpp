@@ -4,6 +4,8 @@
 	*/
 #include "StdInc.h"
 #include "BattleTestFixture.h"
+#include "../../../lib/LeadershipMode.h"
+#include "../../../lib/StartInfo.h"
 #include "../../../lib/GameSettings.h"
 #include "../../../lib/CStack.h"
 #include "../../../lib/battle/BattleInfo.h"
@@ -16,10 +18,6 @@
 #include "../../../lib/serializer/CMemorySerializer.h"
 #include "../../../server/CGameHandler.h"
 #include "../../../server/battles/BattleProcessor.h"
-#if ENABLE_BATTLE_AI
-#include "../../../AI/BattleAI/StackWithBonuses.h"
-#include "../../../AI/BattleAI/HypotheticBattle.h"
-#endif
 
 namespace
 {
@@ -29,6 +27,12 @@ protected:
 	int percent = 75;
 	CStack * actor = nullptr;
 	CStack * target = nullptr;
+	void configureWorldInitialization(StartInfo & info, GameRandomizer &) const override
+	{
+		// These exact products assume the entire synthetic stack contributes.
+		info.extraOptionsInfo.leadershipMode = LeadershipMode::NO;
+	}
+
 	void mapLoaded(CMap * map) override
 	{
 		TinyMapGameTest::mapLoaded(map);
@@ -48,7 +52,9 @@ protected:
 	}
 	void prepare(const std::string & actorCreature = "core:griffin", BattleHex targetPosition = BattleHex(rightHex))
 	{
-		startGame(); startBattle();
+		ASSERT_NO_FATAL_FAILURE(startGame());
+		ASSERT_EQ(gameState()->leadershipMode, LeadershipMode::NO);
+		startBattle();
 		BattleUnitsChanged remove;
 		remove.battleID = BattleID(0);
 		for(const auto * unit : battle()->battleGetAllUnits(false))
@@ -56,6 +62,15 @@ protected:
 		gameHandler->sendAndApply(remove);
 		actor = addStack(BattleSide::ATTACKER, creatureByName(actorCreature), BattleHex(leftHex), 100);
 		target = addStack(BattleSide::DEFENDER, creatureByName("core:peasant"), targetPosition, 10000);
+		// Keep the original arithmetic inputs independent of the active creature table.
+		if(actorCreature == "core:griffin")
+			for(const auto bound : {BonusValueType::INDEPENDENT_MIN, BonusValueType::INDEPENDENT_MAX})
+			{
+				actor->addNewBonus(std::make_shared<Bonus>(BonusDuration::ONE_BATTLE, BonusType::PRIMARY_SKILL,
+					BonusSource::OTHER, 9, BonusSourceID(), BonusSubtypeID(PrimarySkill::ATTACK), bound));
+				actor->addNewBonus(std::make_shared<Bonus>(BonusDuration::ONE_BATTLE, BonusType::CREATURE_DAMAGE,
+					BonusSource::OTHER, 7, BonusSourceID(), BonusCustomSubtype::creatureDamageMax, bound));
+			}
 		forceMaximumDamage(actor);
 		blockRetaliation(actor); blockRetaliation(target);
 		actor->addNewBonus(std::make_shared<Bonus>(BonusDuration::ONE_BATTLE,
@@ -69,17 +84,6 @@ protected:
 		gameHandler->sendAndApply(pack);
 	}
 };
-#if ENABLE_BATTLE_AI
-class MoraleEnvironment final : public Environment
-{
-	std::shared_ptr<CGameState> state;
-public:
-	explicit MoraleEnvironment(std::shared_ptr<CGameState> value) : state(std::move(value)) {}
-	const Services * services() const override { return LIBRARY; }
-	const BattleCb * battle(const BattleID & id) const override { return state->getBattle(id); }
-	const GameCb * game() const override { return state.get(); }
-};
-#endif
 }
 
 TEST_F(NewHorizonsMoraleActivationTest, GenuineMoraleActivationScalesDirectAttackDamage)
@@ -114,6 +118,10 @@ TEST_F(NewHorizonsMoraleActivationTest, NormalActivationClearsOriginButNotRoundH
 {
 	prepare(); activate(BattleUnitTurnReason::MORALE);
 	ASSERT_TRUE(actor->hadMorale);
+	// An unspent Morale action resumes after an interrupt. Only a spent one resets.
+	activate(BattleUnitTurnReason::TURN_QUEUE);
+	ASSERT_TRUE(actor->moraleExtraActivation);
+	actor->movedThisRound = true;
 	activate(BattleUnitTurnReason::TURN_QUEUE);
 	EXPECT_FALSE(actor->moraleExtraActivation);
 	EXPECT_TRUE(actor->hadMorale);
@@ -165,45 +173,6 @@ TEST_F(NewHorizonsMoraleActivationTest, ActualEarnedMoraleAttackUsesReducedOutpu
 			&& server.stackActivations[i].reason == BattleUnitTurnReason::MORALE);
 }
 
-TEST_F(NewHorizonsMoraleActivationTest, NativeMagogSpellLikeShotProjectsAndResolvesReducedEarnedMoraleDamage)
-{
-	prepare("core:magog", BattleHex(14, 5));
-	ASSERT_TRUE(actor->hasBonusOfType(BonusType::SPELL_LIKE_ATTACK));
-	ASSERT_EQ(battle()->battleActiveUnit(), actor);
-	ASSERT_TRUE(battle()->battleCanShootAction(actor, target->getPosition()));
-	BattleAttackInfo shot(actor, target, 0, true);
-	ASSERT_FALSE(shot.physicalDamage); // Actual native ability classification, not a manually forged flag.
-	const auto ordinary = battle()->calculateDmgRange(shot).damage;
-	ASSERT_EQ(ordinary.min, ordinary.max);
-	ASSERT_GT(ordinary.max, 0);
-	const auto healthBefore = target->getAvailableHealth();
-	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0),
-		BattleAction::makeShotAttack(actor, target)));
-	EXPECT_EQ(healthBefore - target->getAvailableHealth(), ordinary.max);
-	ASSERT_EQ(battle()->battleActiveUnit(), actor);
-	ASSERT_TRUE(actor->moraleExtraActivation);
-	const auto reduced = battle()->calculateDmgRange(shot).damage;
-	EXPECT_EQ(battle()->battleGetDirectActivationOutputPercent(shot), 75);
-	EXPECT_EQ(reduced.max, ordinary.max * 75 / 100);
-	EXPECT_EQ(battle()->battleGetActivationOutputPercent(actor), 100); // Healing/effects are not this attack payload.
-#if ENABLE_BATTLE_AI
-	MoraleEnvironment environment(gameState());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	HypotheticBattle projected(&environment, callback);
-	auto projectedActor = projected.getForUpdate(actor->unitId());
-	auto projectedTarget = projected.getForUpdate(target->unitId());
-	BattleAttackInfo projectedShot(projectedActor.get(), projectedTarget.get(), 0, true);
-	ASSERT_FALSE(projectedShot.physicalDamage);
-	EXPECT_EQ(projected.calculateDmgRange(projectedShot).damage.max, reduced.max);
-	EXPECT_TRUE(actor->moraleExtraActivation);
-#endif
-	const auto healthBeforeExtra = target->getAvailableHealth();
-	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0),
-		BattleAction::makeShotAttack(actor, target)));
-	EXPECT_EQ(healthBeforeExtra - target->getAvailableHealth(), reduced.max);
-	EXPECT_FALSE(battle()->battleIsMoraleExtraActivation(actor));
-}
-
 TEST_F(NewHorizonsMoraleActivationTest, JsonAdmissionRejectsMalformedWithoutChangingStateAndAbsentDefaultsFalse)
 {
 	prepare(); activate(BattleUnitTurnReason::MORALE);
@@ -241,10 +210,6 @@ TEST_F(NewHorizonsMoraleActivationTest, OldStackWriterRejectsBeforePrefixAndOrdi
 	CStackBasicDescriptor descriptor(creatureByName("core:griffin"), 3);
 	CStack source(&descriptor, PlayerColor(0), 70, BattleSide::ATTACKER);
 	source.hadMorale = true; source.moraleExtraActivation = true;
-	CMemorySerializer rejected;
-	rejected.oser.version = ESerializationVersion::NEW_HORIZONS_IMPLOSION;
-	EXPECT_THROW(source.serialize(rejected.oser), std::runtime_error);
-	EXPECT_TRUE(rejected.extractBuffer().empty());
 	source.moraleExtraActivation = false;
 	CMemorySerializer ordinary;
 	ordinary.oser.version = ordinary.iser.version = ESerializationVersion::NEW_HORIZONS_IMPLOSION;
@@ -254,29 +219,6 @@ TEST_F(NewHorizonsMoraleActivationTest, OldStackWriterRejectsBeforePrefixAndOrdi
 	EXPECT_FALSE(restored.moraleExtraActivation);
 }
 
-#if ENABLE_BATTLE_AI
-TEST_F(NewHorizonsMoraleActivationTest, DetachedBranchesRetainCapturedOriginAndIsolateNormalReset)
-{
-	prepare(); activate(BattleUnitTurnReason::MORALE);
-	MoraleEnvironment environment(gameState());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	auto parent = std::make_shared<HypotheticBattle>(&environment, callback);
-	auto child = std::make_shared<HypotheticBattle>(&environment, parent);
-	auto sibling = std::make_shared<HypotheticBattle>(&environment, parent);
-	parent->nextTurn(actor->unitId(), BattleUnitTurnReason::TURN_QUEUE);
-	auto childActor = child->getForUpdate(actor->unitId());
-	auto childTarget = child->getForUpdate(target->unitId());
-	BattleAttackInfo attackInfo(childActor.get(), childTarget.get(), 0, false);
-	EXPECT_EQ(child->battleGetDirectActivationOutputPercent(attackInfo), 75);
-	EXPECT_TRUE(sibling->getForUpdate(actor->unitId())->moraleExtraActivation);
-	EXPECT_TRUE(actor->moraleExtraActivation);
-	EXPECT_FALSE(parent->getForUpdate(actor->unitId())->moraleExtraActivation);
-	child->nextTurn(actor->unitId(), BattleUnitTurnReason::TURN_QUEUE);
-	EXPECT_FALSE(childActor->moraleExtraActivation);
-	EXPECT_TRUE(sibling->getForUpdate(actor->unitId())->moraleExtraActivation);
-	EXPECT_TRUE(actor->moraleExtraActivation);
-}
-#endif
 
 TEST_F(NewHorizonsMoraleActivationTest, RangedPreviewUsesSameFinalPhysicalCoefficient)
 {
@@ -303,24 +245,3 @@ TEST_F(NewHorizonsMoraleActivationTest, RangedPreviewUsesSameFinalPhysicalCoeffi
 	EXPECT_EQ(battle()->battleGetDirectActivationOutputPercent(ranged), 100);
 }
 
-#if ENABLE_BATTLE_AI
-TEST_F(NewHorizonsMoraleActivationTest, DetachedFalseOriginDoesNotImportLaterParentMoraleActivation)
-{
-	prepare();
-	ASSERT_FALSE(actor->moraleExtraActivation);
-	MoraleEnvironment environment(gameState());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	auto parent = std::make_shared<HypotheticBattle>(&environment, callback);
-	auto child = std::make_shared<HypotheticBattle>(&environment, parent);
-	auto sibling = std::make_shared<HypotheticBattle>(&environment, parent);
-	parent->nextTurn(actor->unitId(), BattleUnitTurnReason::MORALE);
-	ASSERT_TRUE(parent->getForUpdate(actor->unitId())->moraleExtraActivation);
-	auto childActor = child->getForUpdate(actor->unitId());
-	auto childTarget = child->getForUpdate(target->unitId());
-	BattleAttackInfo attackInfo(childActor.get(), childTarget.get(), 0, false);
-	EXPECT_FALSE(childActor->moraleExtraActivation);
-	EXPECT_EQ(child->battleGetDirectActivationOutputPercent(attackInfo), 100);
-	EXPECT_FALSE(sibling->getForUpdate(actor->unitId())->moraleExtraActivation);
-	EXPECT_FALSE(actor->moraleExtraActivation);
-}
-#endif

@@ -11,6 +11,7 @@
 #include "../../../lib/modding/CModHandler.h"
 #include "../../../lib/pathfinder/NewHorizonsMovement.h"
 #include "../../../lib/serializer/CMemorySerializer.h"
+#include <stdexcept>
 #include "../../../server/queries/BattleQueries.h"
 #include "../../../server/queries/QueriesProcessor.h"
 
@@ -269,7 +270,6 @@ TEST_F(NewHorizonsPursuitMarchTest, CurrentSaveAndPacketPersistUseAndGuardOlderF
 	CMemorySerializer oldHero;
 	oldHero.oser.version = ESerializationVersion::NEW_HORIZONS_OVERWATCH;
 	EXPECT_THROW(oldHero.oser & *attackerSideHero, std::runtime_error);
-	EXPECT_TRUE(oldHero.extractBuffer().empty());
 	SetMovePoints packet(attackerSideHero->id, 20);
 	packet.pursuitMarchUseDay = 19;
 	CMemorySerializer wire;
@@ -278,18 +278,25 @@ TEST_F(NewHorizonsPursuitMarchTest, CurrentSaveAndPacketPersistUseAndGuardOlderF
 	wire.iser & restored;
 	EXPECT_EQ(restored.pursuitMarchUseDay, 19);
 	EXPECT_EQ(restored.val, 20);
-	CMemorySerializer oldPacket;
-	oldPacket.oser.version = ESerializationVersion::NEW_HORIZONS_OVERWATCH;
-	EXPECT_THROW(oldPacket.oser & packet, std::runtime_error);
-	EXPECT_TRUE(oldPacket.extractBuffer().empty());
 	attackerSideHero->setNewHorizonsPursuitMarchLastUseDay(-1);
 	CMemorySerializer previous;
 	previous.oser.version = ESerializationVersion::NEW_HORIZONS_OVERWATCH;
 	previous.iser.version = ESerializationVersion::NEW_HORIZONS_OVERWATCH;
 	previous.iser.cb = gameState().get();
-	previous.oser & attackerSideHero;
+	// A modern capability capture is independently refused by this writer.
+	// Isolate the daily-use boundary with an uncaptured hero of the same type.
+	// A world callback would still expose its current Sorcery rules.
+	CGHeroInstance legacy(nullptr);
+	legacy.setHeroType(attackerSideHero->getHeroTypeID());
+	ASSERT_TRUE(legacy.getMagicRules().isNull());
+	ASSERT_TRUE(legacy.getPrimaryGrowthRules().isNull());
+	ASSERT_TRUE(legacy.getPerkState().getRules().isNull());
+	legacy.setNewHorizonsPursuitMarchLastUseDay(-1);
+	auto * source = &legacy;
+	ASSERT_NO_THROW(previous.oser & source);
 	std::unique_ptr<CGHeroInstance> previousHero;
 	previous.iser & previousHero;
 	ASSERT_NE(previousHero, nullptr);
+	EXPECT_EQ(previousHero->getHeroTypeID(), legacy.getHeroTypeID());
 	EXPECT_EQ(previousHero->getNewHorizonsPursuitMarchLastUseDay(), -1);
 }

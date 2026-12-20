@@ -8,6 +8,16 @@
  *
  */
 #include "StdInc.h"
+#include "../ScopeGuard.h"
+#include "AcceptedHeroSpellHistory.h"
+#include "../entities/hero/NewHorizonsInfernoSpecialties.h"
+#include "../entities/hero/NewHorizonsHoardedPower.h"
+#include "../entities/hero/NewHorizonsDungeonSpecialties.h"
+#include "../battle/StrikeAftermath.h"
+#include "../battle/NewHorizonsStrongholdCombatSpecialties.h"
+#include "../battle/StrongholdArmyCasualties.h"
+#include "SpellLearningState.h"
+#include "../battle/NewHorizonsEarthsinger.h"
 #include "../battle/SpellPointBattleTransitions.h"
 #include "../battle/NewHorizonsFocusMagic.h"
 #include "../battle/BattleRecallAnchors.h"
@@ -28,6 +38,7 @@
 #include "../pathfinder/NewHorizonsProtectedMobility.h"
 #include "../TerrainHandler.h"
 #include "../pathfinder/NewHorizonsLighthouse.h"
+#include "../pathfinder/NewHorizonsMarchLeft.h"
 #include "../pathfinder/CPathfinder.h"
 #include "../pathfinder/PathfinderOptions.h"
 #include "../pathfinder/TurnInfo.h"
@@ -35,15 +46,21 @@
 #include "../entities/creature/NewHorizonsMusterRules.h"
 #include "../entities/hero/NewHorizonsLegendaryReputation.h"
 #include "GameStatePackVisitor.h"
+#include "../mapObjects/GovernorFactionProjects.h"
+#include "../mapObjects/GovernorFactionVisits.h"
+#include "NewHorizonsDailySpellPoints.h"
 #include "CombatDestructionAftermath.h"
 #include "AcceptedHeroSpellAllowance.h"
+#include "AcceptedHeroSpellRecord.h"
+#include "AcceptedOrderStates.h"
+#include "../battle/MetamagicDoubleCast.h"
+#include "../battle/SupportMachineMarkers.h"
 #include "../battle/GraveDustBodyCleanup.h"
 #include "../mapObjects/NewHorizonsRecruitersContacts.h"
 #include "../spells/NewHorizonsCrossSchoolFormula.h"
 #include "../spells/NewHorizonsSpellcraft.h"
 #include "../mapObjects/NewHorizonsSage.h"
 #include "../battle/NewHorizonsCombatSkills.h"
-
 #include "CGameState.h"
 #include "NewHorizonsBattleSpellPoints.h"
 #include "../battle/CBattleInfoCallback.h"
@@ -56,7 +73,6 @@
 #include "../spells/NewHorizonsPurify.h"
 #include "../pathfinder/NewHorizonsMovement.h"
 #include "TavernHeroesPool.h"
-
 #include "../CPlayerState.h"
 #include "../CStack.h"
 #include "../IGameSettings.h"
@@ -294,7 +310,7 @@ void applySpellPointMutation(CGameState & gs, CGHeroInstance & hero, const SetMa
 			newHorizonsHeroes::applyManaLeechRecovery(hero, findBattleSide(gs, hero.id), static_cast<int32_t>(amount));
 			break;
 		case Operation::RESTORE_NORMAL:
-			if(!hero.restoreNormalSpellPoints(static_cast<int32_t>(amount)))
+			if(!newHorizonsHeroes::restoreFixedSpellPoints(hero, static_cast<int32_t>(amount)))
 				throw std::runtime_error("Invalid Normal Spell Point restoration");
 			break;
 		case Operation::SPEND:
@@ -329,9 +345,17 @@ void applySpellPointMutation(CGameState & gs, CGHeroInstance & hero, const SetMa
 			const int64_t restoredBuffer = static_cast<int64_t>(pack.bufferAmount) + pack.temporaryBufferAmount;
 			if(!hero.restoreNormalSpellPoints(static_cast<int32_t>(amount)))
 				throw std::runtime_error("Invalid Hero Luck Normal refund");
+			const auto beforeBuffer = hero.getBufferSpellPoints();
 			if(restoredBuffer != 0 && !hero.grantBufferSpellPoints(static_cast<int32_t>(restoredBuffer)))
 				throw std::runtime_error("Invalid Hero Luck Buffer refund");
-			side->temporaryBufferRemaining = staged.temporaryBufferRemaining;
+			const auto actualBuffer = hero.getBufferSpellPoints() - beforeBuffer;
+			const auto temporaryRefund = std::min<int32_t>(pack.temporaryBufferAmount,
+				std::max<int32_t>(0, actualBuffer - pack.bufferAmount));
+			side->temporaryBufferRemaining += temporaryRefund;
+			const auto * rules = newHorizonsHeroes::dungeonRules(&hero, "core:sephinroth");
+			if(rules && rules->crystallizedMana)
+				side->acceptedHeroManaRefunded += std::min<int64_t>(amount + actualBuffer,
+					side->acceptedHeroManaSpent - side->acceptedHeroManaRefunded);
 			break;
 		}
 		case Operation::LEGACY:
@@ -455,10 +479,13 @@ void GameStatePackVisitor::reconcileSpellPointCapacity()
 	if(!needsSpellPointReconciliation()
 		|| !newHorizonsMagic::spellPointRulesActive(gs.getMagicRules()))
 		return;
-	const auto reconcile = [](CGHeroInstance * hero)
+	const auto reconcile = [this](CGHeroInstance * hero)
 	{
 		if(hero && hero->areSpellPointsInitialized())
+		{
 			hero->clampSpellPointsToCapacity();
+			newHorizonsHeroes::reconcileHoardedPowerBuffer(*hero, findBattleSide(gs, hero->id));
+		}
 	};
 	if(spellPointBonusGraphChanged)
 	{
@@ -589,14 +616,7 @@ void GameStatePackVisitor::visitHeroVisitCastle(HeroVisitCastle & pack)
 
 void GameStatePackVisitor::visitChangeSpells(ChangeSpells & pack)
 {
-	CGHeroInstance *hero = gs.getHero(pack.hid);
-
-	if(pack.learn)
-		for(const auto & sid : pack.spells)
-			hero->addSpellToSpellbook(sid);
-	else
-		for(const auto & sid : pack.spells)
-			hero->removeSpellFromSpellbook(sid);
+	applySpellLearning(gs, pack);
 }
 
 void GameStatePackVisitor::visitSetResearchedSpells(SetResearchedSpells & pack)
@@ -671,8 +691,8 @@ void GameStatePackVisitor::visitSetNewHorizonsSageGuildVisit(SetNewHorizonsSageG
 	if(!pack.hasValidState() || !hero || !town || hero->getVisitedTown() != town
 		|| !newHorizonsSage::firstGuildVisit(*hero, *town))
 		throw std::runtime_error("Invalid or stale New Horizons Sage Guild visit");
-	hero->validateNewHorizonsSageSerialization(true);
-	town->validateNewHorizonsSageSerialization(true);
+	hero->validateNewHorizonsSageSerialization();
+	town->validateNewHorizonsSageSerialization();
 	const auto expected = newHorizonsSage::wisdomReveal(*hero, *town).value_or(SpellID::NONE);
 	if(pack.revealedSpell != expected)
 		throw std::runtime_error("Invalid New Horizons Sage Guild reveal selection");
@@ -712,7 +732,20 @@ void GameStatePackVisitor::visitSetNewHorizonsDiplomacyState(SetNewHorizonsDiplo
 void GameStatePackVisitor::visitSetNewHorizonsDemonicReserve(SetNewHorizonsDemonicReserve & pack)
 {
 	if(auto * hero = gs.getHero(pack.heroId))
+	{
+		// Withdrawn creatures marched with the hero; the reserve must not refresh them.
+		newHorizonsMarchLeft::recordReserveWithdrawal(*hero, pack.reserve, gs.getCalendar().getCurrentDay());
 		hero->setDemonicReserve(std::move(pack.reserve));
+	}
+}
+
+void GameStatePackVisitor::visitLowerStackMarchLeft(LowerStackMarchLeft & pack)
+{
+	auto * army = gs.getArmyInstance(pack.army);
+	if(!army || !army->hasStackAtSlot(pack.slot) || pack.day != gs.getCalendar().getCurrentDay()
+		|| pack.marchLeft < 0 || pack.marchLeft >= newHorizonsMarchLeft::FULL)
+		throw std::runtime_error("Invalid march left stack packet");
+	army->getStackPtr(pack.slot)->lowerMarchLeft(pack.day, pack.marchLeft);
 }
 
 void GameStatePackVisitor::visitSetPortalDwellingSource(SetPortalDwellingSource & pack)
@@ -721,11 +754,15 @@ void GameStatePackVisitor::visitSetPortalDwellingSource(SetPortalDwellingSource 
 	const auto * source = dynamic_cast<const CGDwelling *>(gs.getObjInstance(pack.sourceDwellingId));
 	if(!town || !source
 		|| (source->ID != Obj::CREATURE_GENERATOR1 && source->ID != Obj::CREATURE_GENERATOR4)
-		|| pack.lastSelectionWeek < 0)
+		|| pack.lastSelectionWeek < 0 || pack.lastSelectionWeek < town->portalLastSelectionWeek
+		|| pack.selectionsThisWeek != (pack.lastSelectionWeek == town->portalLastSelectionWeek
+			? town->portalSelectionsThisWeek + 1 : 1)
+		|| pack.selectionsThisWeek > newHorizonsGovernors::factionPortalWeeklyChoices(*town))
 		throw std::runtime_error("Invalid New Horizons Portal source state packet");
 
 	town->portalSourceDwellingId = pack.sourceDwellingId;
 	town->portalLastSelectionWeek = pack.lastSelectionWeek;
+	town->portalSelectionsThisWeek = pack.selectionsThisWeek;
 }
 
 void GameStatePackVisitor::visitSetMovePoints(SetMovePoints & pack)
@@ -749,7 +786,15 @@ void GameStatePackVisitor::visitSetMovePoints(SetMovePoints & pack)
 		return;
 	}
 	assert(hero);
+	if(pack.marchLeftLimit)
+	{
+		if(!hero || pack.val > hero->movementPointsRemaining())
+			throw std::runtime_error("A march left limit can only lower Movement");
+		hero->setMovementPoints(pack.val);
+		return;
+	}
 	hero->setMovementPoints(pack.val);
+	newHorizonsMarchLeft::recordMarch(*hero, gs.getCalendar().getCurrentDay());
 }
 
 void GameStatePackVisitor::visitFoWChange(FoWChange & pack)
@@ -947,107 +992,6 @@ void GameStatePackVisitor::visitRemoveBonus(RemoveBonus & pack)
 		updateMoraleOnTroopMixingBonusChange(node, *removedBonus);
 }
 
-void GameStatePackVisitor::visitRemoveObject(RemoveObject & pack)
-{
-	spellPointBonusGraphChanged = true;
-	CGObjectInstance *obj = gs.getObjInstance(pack.objectID);
-	logGlobal->debug("removing object id=%d; address=%x; name=%s", pack.objectID, (intptr_t)obj, obj->getObjectNameTextID());
-
-	if (pack.initiator.isValidPlayer())
-		gs.getPlayerState(pack.initiator)->destroyedObjects.insert(pack.objectID);
-
-	if(obj->getOwner().isValidPlayer())
-		gs.getPlayerState(obj->getOwner())->removeOwnedObject(obj); //object removed via map event or hero got beaten
-
-	if(obj->ID == Obj::HERO) //remove beaten hero
-	{
-		// Diagnostic: heroes engaged in active battles should only be removed
-		// via BattleResultProcessor::battleFinalize, which clears heroID inside
-		// visitBattleResultsApplied before sending RemoveObject. If a side
-		// still references this hero, something else is removing the hero
-		// mid-battle - cause of A19 (iOS #7503) which we haven't pinned down.
-		// Surface the call stack via the thrown exception's .what() so the
-		// next Google Play / TestFlight report points at the culprit.
-		for (const auto & battle : gs.currentBattles)
-			for (auto side : {BattleSide::ATTACKER, BattleSide::DEFENDER})
-				if (battle->getSide(side).heroID == pack.objectID)
-					throw std::runtime_error("Hero " + std::to_string(pack.objectID.getNum())
-						+ " is being removed while still engaged in battle "
-						+ std::to_string(battle->battleID.getNum()));
-
-		auto beatenHero = dynamic_cast<CGHeroInstance*>(obj);
-		assert(beatenHero);
-		beatenHero->setProtectedAdventureFlightLayer(EPathfindingLayer::LAND);
-
-		vstd::erase_if(beatenHero->artifactsInBackpack, [](const ArtSlotInfo& asi)
-		{
-			return asi.getArt()->getTypeId() == ArtifactID::GRAIL;
-		});
-
-		if(beatenHero->getVisitedTown())
-		{
-			if(beatenHero->getVisitedTown()->getGarrisonHero() == beatenHero)
-				beatenHero->getVisitedTown()->setGarrisonedHero(nullptr);
-			else
-				beatenHero->getVisitedTown()->setVisitingHero(nullptr);
-
-			beatenHero->setVisitedTown(nullptr, false);
-		}
-
-		//If hero on Boat is removed, the Boat disappears
-		if(beatenHero->inBoat())
-		{
-			auto boat = beatenHero->getBoat();
-			beatenHero->setBoat(nullptr);
-			gs.getMap().eraseObject(boat->id);
-		}
-
-		beatenHero->detachFromBonusSystem(gs);
-		// The hero is about to leave the map and become pool-owned. BattleInfo
-		// clears this borrowed link from its destructor by looking the army up on
-		// the map; that lookup cannot find a hero once eraseObject has moved it
-		// into the hero pool. BattleResultsApplied has already released the hero
-		// from the active battle above, so it no longer needs battle-scoped rules.
-		beatenHero->battle = nullptr;
-		beatenHero->tempOwner = PlayerColor::NEUTRAL; //no one owns beaten hero
-		auto beatenObject = gs.getMap().eraseObject(obj->id);
-
-		//return hero to the pool, so he may reappear in tavern
-		gs.heroesPool->addHeroToPool(beatenHero->getHeroTypeID());
-		gs.getMap().addToHeroPool(std::dynamic_pointer_cast<CGHeroInstance>(beatenObject));
-		return;
-	}
-
-	if(obj->ID == Obj::TOWN)
-	{
-		auto * town = dynamic_cast<CGTownInstance *>(obj);
-		town->setVisitingHero(nullptr);
-
-		if (town->getGarrisonHero())
-		{
-			gs.getMap().showObject(gs.getHero(town->getGarrisonHero()->id));
-			town->setGarrisonedHero(nullptr);
-		}
-	}
-
-	if (obj->asQuestSource())
-	{
-		// Drop this object's own quest-log entry. Border guards/gates are tracked by
-		// keymaster colour, not by instance, so their shared entry is not matched here
-		// and correctly survives while other borders (or none) of the colour remain.
-		const QuestInfo removed(obj->id);
-		for (auto &player : gs.players)
-			vstd::erase_if(player.second.quests, [&removed](const QuestInfo & q){ return q == removed; });
-	}
-
-	int3 objPosition = obj->anchorPos();
-	int3 objDimensions(obj->getWidth(), obj->getHeight(), 1);
-
-	obj->detachFromBonusSystem(gs);
-	gs.getMap().eraseObject(pack.objectID);
-	gs.getMap().calculateGuardingGreaturePositions(objPosition - objDimensions - int3(1,1,0), objPosition + int3(1,1,0));
-}
-
 static int getDir(const int3 & src, const int3 & dst)
 {
 	int ret = -1;
@@ -1095,7 +1039,7 @@ void GameStatePackVisitor::visitTryMoveHero(TryMoveHero & pack)
 		return;
 	}
 
-	pack.validateProtectedFlightSerialization(true);
+	pack.validateProtectedFlightSerialization();
 	if(pack.protectedFlight)
 	{
 		const auto & receipt = *pack.protectedFlight;
@@ -1200,37 +1144,7 @@ void GameStatePackVisitor::visitTryMoveHero(TryMoveHero & pack)
 
 	if (fromTile.getTerrainID() != destTile.getTerrainID())
 		h->nodeHasChanged(); // update bonuses with terrain limiter
-}
-
-void GameStatePackVisitor::visitNewStructures(NewStructures & pack)
-{
-	spellPointBonusGraphChanged = true;
-	CGTownInstance *t = gs.getTown(pack.tid);
-
-	for(const auto & id : pack.bid)
-	{
-		assert(t->getTown()->buildings.at(id) != nullptr);
-		t->addBuilding(id);
-	}
-	t->updateAppearance();
-	t->built = pack.built;
-	t->recreateBuildingsBonuses();
-	if(pack.nextAstrologyWeek)
-		gs.nextAstrologyWeek = *pack.nextAstrologyWeek;
-}
-
-void GameStatePackVisitor::visitRazeStructures(RazeStructures & pack)
-{
-	spellPointBonusGraphChanged = true;
-	CGTownInstance *t = gs.getTown(pack.tid);
-	for(const auto & id : pack.bid)
-	{
-		t->removeBuilding(id);
-
-		t->updateAppearance();
-	}
-	t->destroyed = pack.destroyed; //yeaha
-	t->recreateBuildingsBonuses();
+	newHorizonsMarchLeft::recordMarch(*h, gs.getCalendar().getCurrentDay());
 }
 
 void GameStatePackVisitor::visitSetAvailableCreatures(SetAvailableCreatures & pack)
@@ -1238,7 +1152,7 @@ void GameStatePackVisitor::visitSetAvailableCreatures(SetAvailableCreatures & pa
 	auto * dw = dynamic_cast<CGDwelling *>(gs.getObjInstance(pack.tid));
 	if(pack.recruitersContacts)
 	{
-		pack.validateRecruitersContactsSerialization(true);
+		pack.validateRecruitersContactsSerialization();
 		const auto & receipt = *pack.recruitersContacts;
 		auto * hero = gs.getHero(receipt.hero);
 		const auto calendar = gs.getCalendar();
@@ -1325,6 +1239,7 @@ void GameStatePackVisitor::visitHeroRecruited(HeroRecruited & pack)
 
 	if(t)
 		t->setVisitingHero(h.get());
+	p->firstTavernHireAvailable = false;
 }
 
 void GameStatePackVisitor::visitGiveHero(GiveHero & pack)
@@ -1849,7 +1764,8 @@ void GameStatePackVisitor::visitSetAvailableArtifacts(SetAvailableArtifacts & pa
 void GameStatePackVisitor::visitSetHouseOfWisdomScrolls(SetHouseOfWisdomScrolls & pack)
 {
 	if(auto * town = gs.getTown(pack.townId))
-		town->setHouseOfWisdomScrolls(pack.scrolls);
+		town->setHouseOfWisdomScrolls(pack.scrolls,
+			pack.refreshMonth >= 0 ? std::optional<int32_t>(pack.refreshMonth) : std::nullopt);
 	else
 		logNetwork->error("Wrong House of Wisdom town id!");
 }
@@ -1926,8 +1842,7 @@ void GameStatePackVisitor::visitNewTurn(NewTurn & pack)
 	for(auto * army : troopMixingArmies)
 		army->updateMoraleBonusFromArmy();
 
-	for(auto & manaPack : pack.heroesMana)
-		manaPack.visit(*this);
+	newHorizonsDailySpellPoints::apply(gs, pack, *this);
 
 	for(auto & movePack : pack.heroesMovement)
 		movePack.visit(*this);
@@ -1981,69 +1896,6 @@ void GameStatePackVisitor::visitSetQuestHint(SetQuestHint & pack)
 		throw std::runtime_error("SetQuestHint: object is not a quest source!");
 
 	questSource->getQuest().scriptHintText = pack.hint;
-}
-
-void GameStatePackVisitor::visitSetObjectProperty(SetObjectProperty & pack)
-{
-	// A weekly use marker does not alter the bonus graph or Mana capacity.
-	if(pack.what != ObjProperty::NEW_HORIZONS_LAND_SURVEYOR_LAST_WEEK
-		&& pack.what != ObjProperty::NEW_HORIZONS_PROSPECTOR_LAST_WEEK
-        && pack.what != ObjProperty::NEW_HORIZONS_HOARDER_LAST_WEEK
-        && pack.what != ObjProperty::NEW_HORIZONS_COMPANY_DEFENSE_WEEK
-        && pack.what != ObjProperty::NEW_HORIZONS_COMPANY_DEFENSE_OWNER
-        && pack.what != ObjProperty::NEW_HORIZONS_COMPANY_DEFENSE_SLOT
-        && pack.what != ObjProperty::NEW_HORIZONS_MINE_MERCENARY_WEEK
-        && pack.what != ObjProperty::NEW_HORIZONS_MINE_MERCENARY_PENDING)
-		spellPointBonusGraphChanged = true;
-	CGObjectInstance *obj = gs.getObjInstance(pack.id);
-	if(!obj)
-	{
-		logNetwork->error("Wrong object ID - property cannot be set!");
-		return;
-	}
-
-	if(pack.what == ObjProperty::OWNER && obj->asOwnable())
-	{
-		PlayerColor oldOwner = obj->getOwner();
-		PlayerColor newOwner = pack.identifier.as<PlayerColor>();
-		if(oldOwner.isValidPlayer())
-			gs.getPlayerState(oldOwner)->removeOwnedObject(obj);
-
-		if(newOwner.isValidPlayer())
-			gs.getPlayerState(newOwner)->addOwnedObject(obj);
-	}
-
-	if(pack.what == ObjProperty::OWNER)
-	{
-		if(obj->ID == Obj::TOWN)
-		{
-			auto * t = dynamic_cast<CGTownInstance *>(obj);
-			assert(t);
-
-			PlayerColor oldOwner = t->tempOwner;
-			if(oldOwner.isValidPlayer())
-			{
-				auto * state = gs.getPlayerState(oldOwner);
-				if(state->getTowns().empty())
-					state->daysWithoutCastle = 0;
-			}
-			if(pack.identifier.as<PlayerColor>().isValidPlayer())
-			{
-				//reset counter before NewTurn to avoid no town message if game loaded at turn when one already captured
-				PlayerState * p = gs.getPlayerState(pack.identifier.as<PlayerColor>());
-				if(p->daysWithoutCastle)
-					p->daysWithoutCastle = std::nullopt;
-			}
-		}
-
-		obj->detachFromBonusSystem(gs);
-		obj->setProperty(pack.what, pack.identifier);
-		obj->attachToBonusSystem(gs);
-	}
-	else //not an armed instance
-	{
-		obj->setProperty(pack.what, pack.identifier);
-	}
 }
 
 void GameStatePackVisitor::visitCommanderLevelUp(CommanderLevelUp & pack)
@@ -2201,7 +2053,7 @@ void GameStatePackVisitor::visitBattleTriggerEffect(BattleTriggerEffect & pack)
 	auto * battle = gs.getBattle(pack.battleID);
 	CStack * st = battle ? battle->getStack(pack.stackID) : nullptr;
 	if(pack.heroicSpiritGrant && (!battle || !st || pack.effect != BonusType::MORALE
-		|| pack.val <= 0 || st->defending || st->waited() || st->fear || !st->canMove()
+		|| pack.val <= 0 || st->holding() || st->waited() || st->fear || !st->canMove()
 		|| battle->battleGetMorale(st) <= 0
 		|| !newHorizonsHeroicSpirit::canGrantEarnedMorale(*st, battle->battleGetOwnerHero(st))))
 		throw std::runtime_error("Invalid authoritative Heroic Spirit grant");
@@ -2262,9 +2114,9 @@ void GameStatePackVisitor::visitBattleResultAccepted(BattleResultAccepted & pack
 	spellPointBonusGraphChanged = true;
 	// Remove any "until next battle" bonuses
 	if(const auto attackerHero = gs.getHero(pack.heroResult[BattleSide::ATTACKER].heroID))
-		attackerHero->removeBonusesRecursive(Bonus::OneBattle);
+		newHorizonsGovernors::carryPilgrimageBlessing(*attackerHero);
 	if(const auto defenderHero = gs.getHero(pack.heroResult[BattleSide::DEFENDER].heroID))
-		defenderHero->removeBonusesRecursive(Bonus::OneBattle);
+		newHorizonsGovernors::carryPilgrimageBlessing(*defenderHero);
 }
 
 void GameStatePackVisitor::visitBattleStackMoved(BattleStackMoved & pack)
@@ -2298,8 +2150,7 @@ void GameStatePackVisitor::visitBattleAttack(BattleAttack & pack)
 		if(!source || battle->playerToSide(battle->battleGetActionController(source)) != pack.luckSerendipitySide)
 			throw std::runtime_error("Invalid Luck Serendipity strike controller");
 		auto expected = battle->getLuckSerendipityState(pack.luckSerendipitySide);
-		const bool physical = !pack.spellLike()
-			&& !(pack.shot() && source->hasBonusOfType(BonusType::SPELL_LIKE_ATTACK));
+		const bool physical = newHorizonsCombatSkills::isPhysicalAttackDamage(source, pack.shot());
 		expected.recordStrike(newHorizonsCombatSkills::isPhysicalCreatureLuckAttack(source, physical), pack.lucky());
 		if(expected != *pack.luckSerendipityState)
 			throw std::runtime_error("Invalid Luck Serendipity accepted-strike history");
@@ -2317,6 +2168,7 @@ void GameStatePackVisitor::visitBattleAttack(BattleAttack & pack)
 	if(pack.chainGateTriggered && !chainGateKillQualifies(*battle, pack.stackAttacking, pack.bsa))
 		throw std::runtime_error("Invalid Chain Gate attack trigger");
 	const auto bloodrageCandidates = bloodrageDeathCandidates(*battle, pack.bsa);
+	const auto strongholdCasualties = newHorizonsStrongholdCombat::prepareArmyCasualties(*battle, pack.bsa);
 	const auto crisisCandidates = crisisDeathCandidates(*battle, pack.bsa);
 	const auto solidarityCandidates = battleDestructionAftermath::solidarityDeathCandidates(*battle, pack.bsa);
 	CStack * attacker = battle->getStack(pack.stackAttacking);
@@ -2340,13 +2192,13 @@ void GameStatePackVisitor::visitBattleAttack(BattleAttack & pack)
 		const auto * target = battle->getStack(hit.stackAttacked, false);
 		const auto * strikeSource = battle->getStack(hit.attackerID, false);
 		const auto * hero = battle->battleGetFightingHero(hit.armorerLastStandSide);
-		const bool physicalDamage = strikeSource && !pack.spellLike()
-			&& !(pack.shot() && strikeSource->hasBonusOfType(BonusType::SPELL_LIKE_ATTACK));
+		const bool physicalDamage = strikeSource
+			&& newHorizonsCombatSkills::isPhysicalAttackDamage(strikeSource, pack.shot());
 		if(lastStandSidesToConsume[sideIndex] || battle->armorerLastStandUsed(hit.armorerLastStandSide)
 			|| !target || !target->alive() || hit.damageAmount < 0 || hit.killed() || hit.willRebirth()
 			|| hit.cloneKilled() || !passiveDefend
 			|| hit.attackerID != pack.stackAttacking || !strikeSource
-			|| !newHorizonsArmorer::isEligiblePhysicalAttack(strikeSource, physicalDamage, pack.spellLike())
+			|| !newHorizonsArmorer::isEligiblePhysicalAttack(strikeSource, physicalDamage)
 			|| battle->playerToSide(battle->battleGetOwner(target)) != hit.armorerLastStandSide
 			|| !newHorizonsArmorer::canTriggerLastStand(hero, target))
 			throw std::runtime_error("Invalid Last Stand attack trigger");
@@ -2418,6 +2270,8 @@ void GameStatePackVisitor::visitBattleAttack(BattleAttack & pack)
 	if(pack.relentlessAssaultState)
 		battle->setRelentlessAssaultState(pack.relentlessAssaultSide, *pack.relentlessAssaultState);
 	recordBloodrageDeaths(*battle, bloodrageCandidates);
+	newHorizonsStrongholdCombat::recordSpoilsOfRage(*battle, strongholdCasualties);
+	newHorizonsStrongholdCombat::applyVendettaCasualties(*battle, strongholdCasualties);
 	recordCrisisDeaths(*battle, crisisCandidates);
 	battleDestructionAftermath::recordSolidarityDeaths(*battle, solidarityCandidates);
 	refreshBloodrageLivingUnits(*battle, pack.bsa);
@@ -2617,11 +2471,8 @@ void GameStatePackVisitor::visitStartAction(StartAction & pack)
 		if(!expected || expected != pack.focusFire)
 			throw std::runtime_error("Invalid targeted StartAction snapshot");
 	}
-	if(pack.ba.side == BattleSide::ATTACKER || pack.ba.side == BattleSide::DEFENDER)
-	{
-		auto * battle = gs.getBattle(pack.battleID);
-
-	}
+	metamagicDoubleCast::forfeitOnStartAction(*gs.getBattle(pack.battleID), pack.ba); // Validated above.
+	supportMachineMarkers::startAction(*gs.getBattle(pack.battleID), pack.ba.stackNumber);
 	if(pack.ba.actionType == EActionType::HERO_COMMAND)
 	{
 		if(heroCommands::isDoctrine(pack.ba.command)
@@ -2705,21 +2556,7 @@ void GameStatePackVisitor::visitStartAction(StartAction & pack)
 		side.heroCommandUsed = true;
 		if(targeted)
 			side.focusFire = pack.focusFire;
-		if(canonicalOrder)
-		{
-			if(pack.preserveOtherOrders)
-				commandBattle->setHeroOrderState(pack.ba.side, pack.orderState);
-			else
-				commandBattle->setHeroOrderStates(pack.ba.side,
-					pack.orderState ? std::vector<HeroOrderState>{*pack.orderState} : std::vector<HeroOrderState>{});
-			if(acceptedPreCombatOrderState)
-				commandBattle->setPreCombatOrderState(pack.ba.side, *acceptedPreCombatOrderState);
-		}
-		else
-		{
-			commandBattle->setHeroOrderStates(pack.ba.side, {});
-			side.activeOrder = pack.ba.command;
-		}
+		commitAcceptedOrderStates(*commandBattle, pack, canonicalOrder, acceptedPreCombatOrderState);
 		newHorizonsDivineMandate::applySharedPurpose(*commandBattle, *commandBattle, pack.ba.side,
 			sharedPurposeRecipients);
 		return;
@@ -2755,10 +2592,14 @@ void GameStatePackVisitor::visitStartAction(StartAction & pack)
 		switch(pack.ba.actionType)
 		{
 			case EActionType::DEFEND:
+			{
 				st->defending = true;
+				st->movedDefendStance = st->movedThisActivation;
+				st->movedThisActivation = false;
 				st->bulwarkPreemptiveUsed = false;
 				st->waiting = false;
 				break;
+			}
 			case EActionType::WAIT:
 				st->afterWait();
 				break;
@@ -2773,6 +2614,7 @@ void GameStatePackVisitor::visitStartAction(StartAction & pack)
 				{
 					st->waiting = false;
 					st->movedThisRound = true;
+					st->movedThisActivation = false;
 				}
 				st->castSpellThisTurn = true;
 				break;
@@ -2781,8 +2623,7 @@ void GameStatePackVisitor::visitStartAction(StartAction & pack)
 				break;
 			case EActionType::NO_ACTION:
 			default: //any active stack action - attack, catapult, heal, spell...
-				st->waiting = false;
-				st->movedThisRound = true;
+				strikeAftermath::startAction(*st);
 				break;
 		}
 		if(masterGateContinuation)
@@ -2790,7 +2631,8 @@ void GameStatePackVisitor::visitStartAction(StartAction & pack)
 	}
 	else
 	{
-		if(pack.ba.actionType == EActionType::HERO_SPELL)
+		if(pack.ba.actionType == EActionType::HERO_SPELL
+			&& !newHorizonsHeroes::usesKindlingHistory(battleContext->getSideHero(pack.ba.side)))
 			gs.getBattle(pack.battleID)->getSide(pack.ba.side).usedSpellsHistory.push_back(pack.ba.spell);
 	}
 }
@@ -3058,40 +2900,13 @@ void GameStatePackVisitor::visitBattleSpellCast(BattleSpellCast & pack)
 		auto * battle = gs.getBattle(pack.battleID);
 		if(!battle)
 			throw std::runtime_error("Accepted hero Mana expenditure references a missing battle");
-		auto & casterSide = battle->getSide(pack.side);
 		const auto * hero = battle->battleGetFightingHero(pack.side);
 		if(pack.paidHeroManaCost > 0 && !hero)
 			throw std::runtime_error("Accepted hero Mana expenditure has no fighting hero");
 		const auto [automaticHeroCast, sharedActionBudget, spendsHeroAllowance, spellTransition] =
 			prepareAndCommitAcceptedHeroSpellAllowance(*battle, hero, pack);
-
-		casterSide.castSpellsCount++;
-		if(pack.temporalFieldCast)
-			casterSide.temporalFieldUsed = true;
-		if(pack.extendedSpell)
-			battle->consumeExtendSpell(pack.side);
-
-		if(spendsHeroAllowance)
-			casterSide.heroCommandUsed = true;
-
-		const auto addManaSpent = [](SideInBattle & side, int32_t amount)
-		{
-			if(amount <= 0)
-				return;
-			if(side.acceptedHeroManaSpent > std::numeric_limits<int64_t>::max() - amount)
-				side.acceptedHeroManaSpent = std::numeric_limits<int64_t>::max();
-			else
-				side.acceptedHeroManaSpent += amount;
-		};
-		addManaSpent(casterSide, pack.paidHeroManaCost);
-		if(pack.crossSchoolFormula)
-			battle->setCrossSchoolFormulaState(pack.side, pack.crossSchoolFormula->after);
-		// This marker is set only after every accepted-cast validation above has
-		// succeeded; creature casts and rejected hero requests never consume it.
-		if(battle->getRound() >= 0)
-			casterSide.wisdomCombatState.recordCompletedCast(pack.spellID, battle->getRound());
-		casterSide.heroSpellCastCompleted = true;
-		casterSide.recordCompletedHeroSpellLevel(battle->battleGetSpellLevel(pack.spellID));
+		// Only after every accepted-cast validation above has succeeded.
+		recordAcceptedHeroSpell(*battle, pack, spendsHeroAllowance);
 	}
 }
 
@@ -3110,6 +2925,7 @@ void GameStatePackVisitor::visitStacksInjured(StacksInjured & pack)
 		if(chainGateKillQualifies(*battle, hit.attackerID, pack.stacks))
 			chainGateSides.insert(battle->gatedDemonicStackSide(hit.attackerID));
 	const auto bloodrageCandidates = bloodrageDeathCandidates(*battle, pack.stacks);
+	const auto strongholdCasualties = newHorizonsStrongholdCombat::prepareArmyCasualties(*battle, pack.stacks);
 	const auto crisisCandidates = crisisDeathCandidates(*battle, pack.stacks);
 	const auto solidarityCandidates = battleDestructionAftermath::solidarityDeathCandidates(*battle, pack.stacks);
 	BattleStatePackVisitor battleVisitor(*battle);
@@ -3123,6 +2939,8 @@ void GameStatePackVisitor::visitStacksInjured(StacksInjured & pack)
 	for(const auto & hit : pack.stacks)
 		removeExhaustedGuardianSpirit(*battle, hit);
 	recordBloodrageDeaths(*battle, bloodrageCandidates);
+	newHorizonsStrongholdCombat::recordSpoilsOfRage(*battle, strongholdCasualties);
+	newHorizonsStrongholdCombat::applyVendettaCasualties(*battle, strongholdCasualties);
 	refreshBloodrageLivingUnits(*battle, pack.stacks);
 	recordCrisisDeaths(*battle, crisisCandidates);
 	battleDestructionAftermath::recordSolidarityDeaths(*battle, solidarityCandidates);
@@ -3282,7 +3100,7 @@ void GameStatePackVisitor::visitBattleResultsApplied(BattleResultsApplied & pack
 				if(pack.necromancy.active && pack.necromancy.applied
 					&& pack.necromancy.manaRecovered > 0
 					&& hero->getOwner() == pack.victor
-					&& !hero->restoreNormalSpellPoints(pack.necromancy.manaRecovered))
+					&& !newHorizonsHeroes::restoreFixedSpellPoints(*hero, pack.necromancy.manaRecovered))
 					throw std::runtime_error("Invalid Black Harvest Normal Spell Point recovery");
 			}
 			else
@@ -3370,7 +3188,7 @@ void GameStatePackVisitor::visitBattleSetStackProperty(BattleSetStackProperty & 
 		{
 			stack->removeBonusesRecursive(Selector::type()(BonusType::BIND_EFFECT).And(CSelector([](const Bonus * bonus)
 			{
-				return bonus && !newHorizonsSerpentsEmbrace::isMarker(*bonus);
+				return bonus && !newHorizonsSerpentsEmbrace::isMarker(*bonus) && !newHorizonsEarthsinger::isQuicksandHold(bonus);
 			})));
 			break;
 		}
@@ -3394,6 +3212,8 @@ void GameStatePackVisitor::visitPlayerCheated(PlayerCheated & pack)
 	gs.getPlayerState(pack.player)->enteredLosingCheatCode = pack.losingCheatCode;
 	gs.getPlayerState(pack.player)->enteredWinningCheatCode = pack.winningCheatCode;
 	gs.getPlayerState(pack.player)->cheated = !pack.localOnlyCheat;
+	if(pack.leadershipBypass)
+		gs.leadershipBypass = *pack.leadershipBypass;
 }
 
 void GameStatePackVisitor::visitPlayerStartsTurn(PlayerStartsTurn & pack)
@@ -3685,7 +3505,8 @@ void BattleStatePackVisitor::visitBattleStructureRepaired(BattleStructureRepaire
 	const auto * healer = callback->battleGetUnitByID(pack.healerID);
 	const auto preview = callback->battleGetFirstAidStructureRepairPreview(healer, pack.part);
 	if(preview.part != pack.part || preview.expectedHP != pack.expectedHP
-		|| preview.replacementHP != pack.replacementHP)
+		|| preview.replacementHP != pack.replacementHP
+		|| pack.replacementHP > battleState.getWallStructuralMaximumHP(pack.part))
 		throw std::runtime_error("Stale or unauthorized fortification repair");
 	battleState.setWallStructuralHP(pack.part, pack.replacementHP);
 }
@@ -3708,65 +3529,17 @@ void BattleStatePackVisitor::visitBattleObstaclesChanged(BattleObstaclesChanged 
 	}
 }
 
-void BattleStatePackVisitor::visitStacksInjured(StacksInjured & pack)
+void GameStatePackVisitor::visitBattleStalemateStateChanged(BattleStalemateStateChanged & pack)
 {
-	newHorizonsGraveDust::cleanupBodyChanges(battleState, pack.stacks);
-	for(const BattleStackAttacked & stack : pack.stacks)
-	{
-		battleState.updateUnit(stack.newState.id, stack.newState.data, stack.newState.healthDelta);
-	}
+	auto * battle = gs.getBattle(pack.battleID);
+	if(!battle) throw std::runtime_error("Missing stalemate battle");
+	battle->setStalemateState(pack.state);
 }
 
-void BattleStatePackVisitor::visitBattleUnitsChanged(BattleUnitsChanged & pack)
+void GameStatePackVisitor::visitBattleCartEffectStateChanged(BattleCartEffectStateChanged & pack)
 {
-	pack.validateRebirthChainShape();
-	pack.validatePhoenixSparkShape();
-	if(pack.phoenixSparkConsumption)
-	{
-		newHorizonsElementalRebirth::validatePhoenixSparkConsumption(battleState, *pack.phoenixSparkConsumption);
-		battleState.setPhoenixSparkUsed(pack.phoenixSparkConsumption->side, true);
-		return;
-	}
-	if(pack.rebirthChainConsumption)
-	{
-		if(pack.rebirthChainConsumption->rollback)
-		{
-			newHorizonsElementalRebirth::validateChainRollback(battleState, *pack.rebirthChainConsumption);
-			battleState.removeUnit(pack.rebirthChainConsumption->spawnUnitId);
-			battleState.setRebirthChainUsed(pack.rebirthChainConsumption->side, false);
-			return;
-		}
-		battle::UnitInfo output;
-		output.load(pack.changedStacks.front().id, pack.changedStacks.front().data);
-		newHorizonsElementalRebirth::validateChainConsumption(battleState, *pack.rebirthChainConsumption, output);
-		battleState.setRebirthChainUsed(pack.rebirthChainConsumption->side, true);
-		try
-		{
-			battleState.addUnit(output.id, pack.changedStacks.front().data);
-		}
-		catch(...)
-		{
-			battleState.setRebirthChainUsed(pack.rebirthChainConsumption->side, false);
-			throw;
-		}
-		return;
-	}
-	for(auto & elem : pack.changedStacks)
-	{
-		switch(elem.operation)
-		{
-			case BattleChanges::EOperation::UPDATE:
-				battleState.updateUnit(elem.id, elem.data, elem.healthDelta);
-				break;
-			case BattleChanges::EOperation::REMOVE:
-				battleState.removeUnit(elem.id);
-				break;
-			case BattleChanges::EOperation::ADD:
-				battleState.addUnit(elem.id, elem.data);
-				break;
-			default:
-				throw std::runtime_error("Unknown unit operation");
-				break;
-		}
-	}
+	auto * battle = gs.getBattle(pack.battleID);
+	if(!battle) throw std::runtime_error("Missing supply equipment battle");
+	pack.validateAgainst(*battle);
+	battle->setCartEffectState(pack.side, pack.state);
 }

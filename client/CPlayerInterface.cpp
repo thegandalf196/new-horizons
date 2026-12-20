@@ -297,7 +297,7 @@ void CPlayerInterface::yourTurn(QueryID queryID)
 		GAME->setInterfaceInstance(this);
 
 		NotificationHandler::notify("Your turn");
-		if(settings["general"]["startTurnAutosave"].Bool())
+		if(!queryID.hasValue() && settings["general"]["startTurnAutosave"].Bool())
 		{
 			performAutosave();
 		}
@@ -370,8 +370,14 @@ void CPlayerInterface::acceptTurn(QueryID queryID, bool hotseatWait)
 			logGlobal->warn("Player has no towns, but daysWithoutCastle is not set");
 	}
 
-	if (queryID.hasValue())
+	if(queryID.hasValue())
+	{
+		// Queue the timer reply first. Town visits blocked by that pause can
+		// resolve before the server handles this client's autosave request.
 		cb->selectionMade(0, queryID);
+		if(settings["general"]["startTurnAutosave"].Bool())
+			performAutosave();
+	}
 	movementController->onPlayerTurnStarted();
 }
 
@@ -733,17 +739,6 @@ void CPlayerInterface::battleNewRound(const BattleID & battleID) //called at the
 	battleInt->newRound();
 }
 
-void CPlayerInterface::battleActiveStackReasonChanged(const BattleID & battleID, uint32_t stackID, BattleUnitTurnReason reason)
-{
-	EVENT_HANDLER_CALLED_BY_CLIENT;
-	BATTLE_EVENT_POSSIBLE_RETURN;
-
-	if(!battleInt || battleInt->getBattleID() != battleID)
-		return;
-
-	battleInt->activeStackReasonChanged(stackID, reason);
-}
-
 void CPlayerInterface::actionStarted(const BattleID & battleID, const BattleAction &action)
 {
 	EVENT_HANDLER_CALLED_BY_CLIENT;
@@ -856,7 +851,7 @@ void CPlayerInterface::battleLogMessage(const BattleID & battleID, const std::ve
 	EVENT_HANDLER_CALLED_BY_CLIENT;
 	BATTLE_EVENT_POSSIBLE_RETURN;
 
-	battleInt->displayBattleLog(lines);
+	displayLiveBattleLog(battleInt, battleID, lines);
 }
 
 void CPlayerInterface::battleStackMoved(const BattleID & battleID, const CStack * stack, const BattleHexArray & dest, int distance, bool teleport)
@@ -938,6 +933,7 @@ void CPlayerInterface::battleAttack(const BattleID & battleID, const BattleAttac
 {
 	EVENT_HANDLER_CALLED_BY_CLIENT;
 	BATTLE_EVENT_POSSIBLE_RETURN;
+	ba->validateRangedChainOrigin();
 
 	StackAttackInfo info;
 	info.attacker = cb->getBattle(battleID)->battleGetStackByID(ba->stackAttacking);
@@ -946,6 +942,7 @@ void CPlayerInterface::battleAttack(const BattleID & battleID, const BattleAttac
 	info.focusMagicRanged = ba->focusMagicRanged;
 	info.focusMagicConverted = ba->focusMagicConverted;
 	info.aerialExcursion = ba->aerialExcursion;
+	info.rangedChainOrigin = ba->rangedChainOrigin;
 	info.lucky = ba->lucky();
 	info.unlucky = ba->unlucky();
 	info.deathBlow = ba->deathBlow();
@@ -1340,8 +1337,24 @@ void CPlayerInterface::showGarrisonDialog(const CArmedInstance * up, const CGHer
 	ENGINE->windows().pushWindow(cgw);
 }
 
+void CPlayerInterface::requestSent(const CPackForServer * pack, int requestID)
+{
+	if(const auto * save = dynamic_cast<const SaveGame *>(pack); save && save->fname == getQuickSavePath())
+		pendingQuickSaves.insert(requestID);
+}
+
 void CPlayerInterface::requestRealized( PackageApplied *pa )
 {
+	if(pa->packType == CTypeList::getInstance().getTypeID<SaveGame>(nullptr)
+		&& pendingQuickSaves.erase(pa->requestID) && pa->result && !hasQuickSave)
+	{
+		auto * local = CResourceHandler::get("local");
+		if(!local->existsResource(ResourcePath(getQuickSavePath(), EResType::SAVEGAME)))
+			local->updateFilteredFiles([](const std::string & mount){ return mount == "SAVES/"; });
+		hasQuickSave = checkQuickLoadingGame();
+		if(hasQuickSave && adventureInt)
+			adventureInt->updateActiveState();
+	}
 	// Request identities are connection-wide; each window accepts only its own
 	// in-flight failure. A successful ACK never closes an enhancement query.
 	for(const auto & window : ENGINE->windows().findWindows<CommandEnhancementWindow>())
@@ -1352,9 +1365,6 @@ void CPlayerInterface::requestRealized( PackageApplied *pa )
 	if(pa->packType == CTypeList::getInstance().getTypeID<HeroMasteryReply>(nullptr))
 		for(const auto & window : ENGINE->windows().findWindows<HeroMasteryWindow>())
 			window->requestApplied(pa->requestID, pa->result);
-
-	if(pa->packType == CTypeList::getInstance().getTypeID<SelectPortalDwelling>(nullptr) && castleInt)
-		castleInt->portalDwellingSelectionRealized(pa->requestID, pa->result);
 
 	if(pa->packType == CTypeList::getInstance().getTypeID<MoveHero>(nullptr))
 		movementController->onMoveHeroApplied();
@@ -1517,21 +1527,6 @@ void CPlayerInterface::showRecruitmentDialog(const CGDwelling *dwelling, const C
 	ENGINE->windows().createAndPushWindow<CRecruitmentWindow>(dwelling, level, dst, recruitCb, closeCb);
 }
 
-void CPlayerInterface::waitWhileDialog()
-{
-	if (ENGINE->amIGuiThread())
-	{
-		// Network/event callbacks can arrive while the GUI owns the interface
-		// mutex.  Blocking here would deadlock the frame that is responsible for
-		// closing the current dialog; the normal dialog pump will make progress
-		// after this callback returns.
-		return;
-	}
-
-	auto unlockInterface = vstd::makeUnlockGuard(ENGINE->interfaceMutex);
-	showingDialog->waitWhileBusy();
-}
-
 void CPlayerInterface::showShipyardDialog(const IShipyard *obj)
 {
 	EVENT_HANDLER_CALLED_BY_CLIENT;
@@ -1574,34 +1569,6 @@ void CPlayerInterface::centerView (int3 pos, int focusTime)
 		}
 	}
 	ENGINE->cursor().show();
-}
-
-void CPlayerInterface::objectRemoved(const CGObjectInstance * obj, const PlayerColor & initiator)
-{
-	EVENT_HANDLER_CALLED_BY_CLIENT;
-	if(playerID == initiator)
-	{
-		auto removalSound = obj->getRemovalSound(CRandomGenerator::getDefault());
-		if (removalSound)
-		{
-			waitWhileDialog();
-			ENGINE->sound().playSound(removalSound.value());
-		}
-	}
-	GAME->map().waitForOngoingAnimations();
-
-	if(obj->ID == Obj::HERO && obj->tempOwner == playerID)
-	{
-		const CGHeroInstance * h = static_cast<const CGHeroInstance *>(obj);
-		heroKilled(h);
-	}
-
-	if(obj->ID == Obj::TOWN && obj->tempOwner == playerID)
-	{
-		const CGTownInstance * t = static_cast<const CGTownInstance *>(obj);
-		townRemoved(t);
-	}
-	ENGINE->fakeMouseMove();
 }
 
 void CPlayerInterface::objectRemovedAfter()
@@ -1955,21 +1922,6 @@ void CPlayerInterface::artifactDisassembled(const ArtifactLocation &al)
 	artifactController->artifactDisassembled();
 }
 
-void CPlayerInterface::waitForAllDialogs()
-{
-	if (!makingTurn)
-		return;
-	if (ENGINE->amIGuiThread())
-		return; // The GUI event loop must remain free to drain the dialog queue.
-
-	while(!dialogs.empty())
-	{
-		auto unlockInterface = vstd::makeUnlockGuard(ENGINE->interfaceMutex);
-		std::this_thread::sleep_for(std::chrono::milliseconds(5));
-	}
-	waitWhileDialog();
-}
-
 void CPlayerInterface::createAndQueueDialog(PendingDialog::Type blockingPolicy, std::function<void()> showCallback, QueryID queryID)
 {
 	PendingDialog dialog;
@@ -2055,9 +2007,10 @@ void CPlayerInterface::tryShowNextPendingDialog()
 			return;
 		}
 
+		const auto blockingPolicy = dialog.blockingPolicy;
 		dialogs.pop_front();
 
-		if(dialog.blockingPolicy == PendingDialog::Type::Blocking || showingDialog->isBusy())
+		if(blockingPolicy == PendingDialog::Type::Blocking || showingDialog->isBusy())
 			return;
 	}
 }
@@ -2093,9 +2046,6 @@ void CPlayerInterface::quickSaveGame()
 	txt.replaceRawString(quickSavePath);
 	GAME->server().getGameChat().sendMessageGameplay(txt.toString(&GAME->translator()));
 	GAME->interface()->cb->save(quickSavePath, false);
-	hasQuickSave = true;
-	if(adventureInt)
-		adventureInt->updateActiveState();
 }
 
 bool CPlayerInterface::checkQuickLoadingGame(bool verbose)

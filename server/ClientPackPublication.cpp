@@ -10,6 +10,7 @@
 #include "../lib/bonuses/NativeBonusGraphAdmission.h"
 #include "../lib/gameState/CGameState.h"
 #include "../lib/networkPacks/PacksForClientBattle.h"
+#include "../lib/networkPacks/CaravanPacks.h"
 #include "../lib/serializer/GameConnection.h"
 #include <shared_mutex>
 #include <stdexcept>
@@ -34,6 +35,11 @@ void CVCMIServer::applyPack(CPackForClient & pack)
 	// Refuse same-thread prepared reentry BEFORE sending. This short check
 	// is not a publication lease; release graph access BEFORE transport.
 	{ NativeBonusGraphMutation publicationAdmission; }
+	if(auto * caravan = dynamic_cast<CaravanUpdate *>(&pack))
+	{
+		publishCaravanUpdate(*caravan);
+		return;
+	}
 	const auto * changes = dynamic_cast<const BattleUnitsChanged *>(&pack);
 	if(changes)
 		NativeBonusGraphPreparation::checkEntry(); // refuse nested ownership before state relock

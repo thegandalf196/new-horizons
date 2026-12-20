@@ -194,7 +194,7 @@ protected:
 
 	void addBerserkSpellEffectBundle(CStack * target)
 	{
-		const BonusSourceID berserkSource(SpellID(SpellID::BERSERK));
+		const BonusSourceID berserkSource{SpellID(SpellID::BERSERK)};
 		target->addNewBonus(std::make_shared<Bonus>(BonusDuration::UNTIL_OWN_ATTACK,
 			BonusType::ATTACKS_NEAREST_CREATURE, BonusSource::SPELL_EFFECT, 0, berserkSource));
 		// A second component with the same spell source proves Puppet Master removes the
@@ -421,38 +421,6 @@ TEST_F(NewHorizonsPuppetMasterTest, SuccessfulControlRemovesOnlyTheBerserkSpellE
 	EXPECT_TRUE(controlled->hasBonusOfType(BonusType::ATTACKS_NEAREST_CREATURE));
 }
 
-TEST_F(NewHorizonsPuppetMasterTest, ResistedControlLeavesTheExistingBerserkSpellEffectBundle)
-{
-	prepare();
-	ASSERT_TRUE(activate(controllerAlly));
-	addBerserkSpellEffectBundle(controlled);
-	controlled->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT,
-		BonusType::MAGIC_RESISTANCE, BonusSource::OTHER, 100, BonusSourceID()));
-	ASSERT_EQ(spellEffects(controlled, SpellID(SpellID::BERSERK))->size(), 2u);
-
-	const auto * spell = puppetMasterSpell().toSpell();
-	ASSERT_NE(spell, nullptr);
-	spells::BattleCast cast(battle(), attackerSideHero, spells::Mode::HERO, spell);
-	const auto mechanics = spell->battleMechanics(&cast);
-	ASSERT_NE(mechanics, nullptr);
-	ASSERT_EQ(controlled->magicResistance(), 75)
-		<< "The New Horizons resistance cap clips the fixture's 100% source to 75%";
-	EXPECT_TRUE(mechanics->isReceptive(controlled))
-		<< "Magic Resistance is rolled during accepted cast resolution, not target receptivity";
-	spells::detail::ProblemImpl problem;
-	spells::Target aim{battle::Destination(controlled->getPosition())};
-	EXPECT_TRUE(mechanics->canBeCastAt(aim, problem));
-
-	ASSERT_TRUE(castPuppetMaster()) << "The legal cast must reach its authoritative resistance roll";
-	const auto casts = server.castsOf(puppetMasterSpell());
-	ASSERT_EQ(casts.size(), 1u);
-	EXPECT_TRUE(casts.front().announcement.resistedCres.contains(controlled->unitId()))
-		<< "The seeded 75% resistance roll must actually reject Puppet Master's effect";
-	EXPECT_FALSE(newHorizonsPuppetMaster::hasControlMarker(controlled));
-	EXPECT_EQ(spellEffects(controlled, SpellID(SpellID::BERSERK))->size(), 2u)
-		<< "A resisted Puppet Master cast must not clean up the prior spell source";
-}
-
 TEST_F(NewHorizonsPuppetMasterTest, ControlledCreatureActiveSpellUsesControllerTargetingAndProvenance)
 {
 	prepare();
@@ -486,39 +454,3 @@ TEST_F(NewHorizonsPuppetMasterTest, ControlledCreatureActiveSpellUsesControllerT
 	EXPECT_FALSE(newHorizonsPuppetMaster::hasControlMarker(controlled));
 }
 
-TEST_F(NewHorizonsPuppetMasterTest, ControlMarkerRoundTripsJsonAndWireAndRejectsOldWriter)
-{
-	auto marker = newHorizonsPuppetMaster::controlMarker(puppetMasterSpell(), PlayerColor(0));
-	EXPECT_EQ(marker.type, BonusType::PUPPET_MASTER_CONTROL);
-	EXPECT_EQ(marker.source, BonusSource::SPELL_EFFECT);
-	EXPECT_EQ(marker.duration, BonusDuration::ONE_BATTLE);
-	EXPECT_EQ(marker.sid.as<SpellID>(), puppetMasterSpell());
-	EXPECT_EQ(marker.spellCasterOwner, PlayerColor(0));
-
-	auto json = marker.toJsonNode();
-	json.setModScope(GameConstants::NEW_HORIZONS_MOD_SCOPE);
-	const auto fromJson = JsonUtils::parseBonus(json);
-	ASSERT_NE(fromJson, nullptr);
-	EXPECT_EQ(fromJson->type, marker.type);
-	EXPECT_EQ(fromJson->source, marker.source);
-	EXPECT_EQ(fromJson->duration, marker.duration);
-	EXPECT_EQ(fromJson->sid.as<SpellID>(), puppetMasterSpell());
-	EXPECT_EQ(fromJson->spellCasterOwner, PlayerColor(0));
-
-	CMemorySerializer wire;
-	wire.oser.version = ESerializationVersion::CURRENT;
-	wire.iser.version = ESerializationVersion::CURRENT;
-	wire.oser & marker;
-	Bonus restored;
-	wire.iser & restored;
-	EXPECT_EQ(restored.type, marker.type);
-	EXPECT_EQ(restored.source, marker.source);
-	EXPECT_EQ(restored.duration, marker.duration);
-	EXPECT_EQ(restored.sid.as<SpellID>(), puppetMasterSpell());
-	EXPECT_EQ(restored.spellCasterOwner, PlayerColor(0));
-
-	CMemorySerializer oldWriter;
-	oldWriter.oser.version = ESerializationVersion::BONUS_SPELL_CASTER_OWNER;
-	EXPECT_THROW(oldWriter.oser & marker, std::runtime_error);
-	EXPECT_TRUE(oldWriter.extractBuffer().empty()) << "Refuse lossy old-protocol writes before emitting Bonus fields";
-}

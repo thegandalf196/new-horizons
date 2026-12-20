@@ -273,6 +273,12 @@ existing four-job limits. Ninja response files are
 retained with `-d keeprsp`. Dependency preparation, installation, packaging and
 runtime checks remain separate steps.
 
+For a release tag, set the dispatch input `release_channel` to `beta` for a
+GitHub prerelease or `stable` for an ordinary release; a tag build without it
+fails before compiling. The package records it as `release_channel` in
+`BUILD-IDENTITY.json`, and the launcher opens a beta package on the Beta track
+with separate saves.
+
 The workflow dispatch input `use_precompiled_headers` defaults to `true`. Set it to
 `false` to configure the normal build with `ENABLE_PCH=OFF`: sccache 0.10 can cache
 ordinary MSVC object compilations without PCH. A cold build may be slower; this
@@ -310,6 +316,73 @@ executable with `--cmake`. The helper inherits that
 environment unchanged. Keep proprietary tools and SDK files outside distribution
 artifacts. This helper uses Ninja options; Visual Studio solution builds above
 continue to use their own command.
+
+#### Windows test workflow
+
+The [Windows test workflow](../../.github/workflows/new-horizons-windows-tests.yml)
+compiles and runs tests with MSVC. Some undefined behaviour passes on Linux but
+fails with MSVC, for example reading a destroyed `std::string` through a
+`std::string_view`. It runs on pushes to `beta` that change code, tests, CMake
+or configuration, and it can also be dispatched manually. It has its own
+concurrency group: a running build finishes, and a newer push replaces the run
+still waiting behind it. It never waits for or blocks the release build.
+
+The build is Debug with the v142 toolset, the debug CRT and checked iterators
+(`_ITERATOR_DEBUG_LEVEL=2`), plus `/RTC1`. Checked iterators change the layout
+of standard containers. For this reason, Boost and oneTBB are rebuilt as Debug
+from the restored Conan recipes, and the C libraries keep their prebuilt Release
+binaries. `tools/ci/conan_stable_deploy.py` deploys these rebuilt packages to
+fixed folders. Otherwise every rebuild or archive restore moves their headers
+to a new Conan folder, every preprocessed path changes, and sccache misses
+every translation unit.
+
+The build turns off PCH, which sccache cannot cache. Instead,
+`ENABLE_NH_TEST_UNITY_BUILD` batches `vcmitest`, the server archive and
+Nullkiller2 into Unity objects. Only this workflow sets that option. Release
+builds do not use it. Each source joins one of a fixed number of groups, chosen
+by a hash of its path. Adding or removing a test therefore changes only its own
+group's object, and the cache keeps every other object. Some sources cannot share
+an object with others: they define the same file-private name twice, or a
+namespace-scope `using namespace` makes a later name ambiguous. These sources are
+listed in `cmake_modules/NewHorizonsTestUnityStandalone.cmake`.
+`tools/ci/unity_private_names.py` reports the first kind from a build directory
+configured with the option, and the second when a project header the source
+includes declares the namespace. This workflow runs it after its tests; MSVC
+reports the rest, such as directives for `std` or Boost.
+
+The compiler cache and the rebuilt Debug packages pass from run to run as the
+`nh-windows-test-cache-v1` artifact, not as Actions caches. Actions caches are
+scoped to a branch, so the short-lived `ci/` check branches could never read
+beta's cache. `tools/ci/windows_test_cache.py` chooses which earlier runs to
+restore. It prefers a run of the same commit. Otherwise it restores the newest
+beta run and, on `ci/<name>-<sha>`, the newest earlier `ci/<name>-` run. If
+neither exists, it restores the newest run of any branch.
+After the build it removes the entries that this run did not use, so each
+artifact holds one current object set of about 2 GB. The artifact is uploaded
+even when a test fails.
+
+The job runs `ctest -L nh-pure` and a short list of other standalone checks
+that need no game data. It then compiles `vcmitest`, lists its cases and runs
+them. The original Heroes III files are not available in CI, so cases that need
+the game library skip themselves, as described in
+[Building on Linux](Building_Linux.md). `tools/ci/run_gtest_batches.py` runs
+the cases in suite batches. A debug-CRT assertion or a crash ends the process,
+so the case that was running is reported as crashed and its batch resumes after
+it. The job summary counts the passed, failed, skipped and crashed cases and
+lists every case that did not pass. The `Windows-test-logs` artifact keeps the
+CTest logs, JUnit files, the `vcmitest` log, the case list and `.ninja_log`.
+
+The same build and tests can also run on Linux before a push, using Microsoft's
+compiler under Wine through [msvc-wine](https://github.com/mstorsjo/msvc-wine).
+Install the v142 toolset (`--msvc-version 14.29`, which accepts the Build Tools
+license) and a Windows SDK under `$HOME`, with a dedicated Wine prefix. Run this
+workflow's Conan and CMake commands on Linux. Add a host-profile overlay that
+points `tools.build:compiler_executables` at the msvc-wine `cl`. Set
+`CMAKE_CROSSCOMPILING_EMULATOR` to a headless `wine` script that sets both SDL
+drivers to `dummy` and puts the dependency DLLs and the MSVC debug runtime in
+`WINEPATH`. Without `winbind`, dependency builds need `/Z7` instead of `/Zi`.
+Compile errors match CI, but a test pass under Wine does not replace the Windows
+run.
 
 ## Updating an existing checkout
 
@@ -391,10 +464,7 @@ Use this setup only if you specifically need a MinGW build. It does not use Cona
      mingw-w64-ucrt-x86_64-xz \
      mingw-w64-ucrt-x86_64-sqlite3 \
      mingw-w64-ucrt-x86_64-libsquish \
-     mingw-w64-ucrt-x86_64-fmt \
-     mingw-w64-ucrt-x86_64-libiconv \
-     mingw-w64-ucrt-x86_64-onnx \
-     mingw-w64-ucrt-x86_64-onnxruntime
+     mingw-w64-ucrt-x86_64-libiconv
    ```
 
 5. Clone and build VCMI from the UCRT64 shell:

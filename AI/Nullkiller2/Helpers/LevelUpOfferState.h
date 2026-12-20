@@ -10,7 +10,7 @@ namespace NK2AI
 class DLL_EXPORT LevelUpOfferState
 {
 public:
-	enum class Event { IGNORE, INITIAL, REPLACEMENT, CONFIRMED_REJECTION };
+	enum class Event { IGNORED, INITIAL, REPLACEMENT, CONFIRMED_REJECTION };
 	Event observe(ObjectInstanceID hero, QueryID query, QueryID replaces, bool available);
 	bool reroll(ObjectInstanceID hero, QueryID query);
 	bool select(ObjectInstanceID hero, QueryID query);

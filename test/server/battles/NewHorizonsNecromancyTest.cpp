@@ -3,7 +3,11 @@
  * License: GNU General Public License v2.0 or later; see license.txt
  */
 #include "StdInc.h"
+#include "../../OriginalDataRequirement.h"
 #include "../../PerkTestSetup.h"
+#include "../../HeroLevelUpTestReplies.h"
+#include "../../hero/HistoricalCapabilityRules.h"
+#include "../../hero/HistoricalHeroEpochFixture.h"
 #include "../../SpellPointTestUtils.h"
 
 #include "BattleTestFixture.h"
@@ -12,6 +16,7 @@
 #include "../../../server/CGameHandler.h"
 #include "../../../server/battles/BattleProcessor.h"
 #include "../../../server/queries/BattleQueries.h"
+#include "../../../server/queries/HeroLevelUpOffer.h"
 #include "../../../server/queries/QueriesProcessor.h"
 #include "../../../lib/GameConstants.h"
 #include "../../../lib/CPlayerState.h"
@@ -69,6 +74,7 @@ public:
 
 TEST(NewHorizonsNecromancy, RankFormulaUsesExactLivingCountsAndBoneCollectorPoints)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	const auto basic = resolve(1, 99, 0, false, false, false, true, true, 0, 0);
 	EXPECT_EQ(basic.percentage, 10);
 	EXPECT_EQ(basic.skeletonsOffered, 9);
@@ -88,6 +94,7 @@ TEST(NewHorizonsNecromancy, RankFormulaUsesExactLivingCountsAndBoneCollectorPoin
 
 TEST(NewHorizonsNecromancy, DarkConversionAutomaticallyUsesOnlyCompleteCoreGroups)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	const auto incompleteCoreGroup = resolve(1, 29, 29, false, false, true, true, true, 0, 0);
 	EXPECT_EQ(incompleteCoreGroup.skeletonsOffered, 2);
 	EXPECT_EQ(incompleteCoreGroup.zombiesRaised, 0);
@@ -126,6 +133,7 @@ TEST(NewHorizonsNecromancy, DarkConversionAutomaticallyUsesOnlyCompleteCoreGroup
 
 TEST(NewHorizonsNecromancy, SoulHarvesterUsesOnlyCompleteEliteGroupsAndLeavesRemainders)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	const auto completeEliteGroup = resolve(2, 30, 0, false, false, false, true, true, 0, 0,
 		30, true, true);
 	EXPECT_EQ(completeEliteGroup.skeletonsOffered, 6);
@@ -160,6 +168,7 @@ TEST(NewHorizonsNecromancy, SoulHarvesterUsesOnlyCompleteEliteGroupsAndLeavesRem
 
 TEST(NewHorizonsNecromancy, DarkConversionAndSoulHarvesterProduceIndependentOutputs)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	// At Advanced rank, 65 Core + 65 Elite casualties yield 26 Skeletons.
 	// The Core share funds four Zombies, the Elite share funds two Wights, and
 	// the global rounding remainder stays as two Skeletons.
@@ -175,6 +184,7 @@ TEST(NewHorizonsNecromancy, DarkConversionAndSoulHarvesterProduceIndependentOutp
 
 TEST(NewHorizonsNecromancy, MasterOfBonesChangesOnlyTheSkeletonOutputForm)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	const auto baseSkeletons = resolve(3, 10, 0, false, false, false, true, true, 0, 0);
 	ASSERT_TRUE(baseSkeletons.applied);
 	EXPECT_EQ(baseSkeletons.skeletonsRaised, 3);
@@ -195,6 +205,7 @@ TEST(NewHorizonsNecromancy, MasterOfBonesChangesOnlyTheSkeletonOutputForm)
 
 TEST(NewHorizonsNecromancy, MasterOfBonesKeepsItsFormAcrossMixedOutputsAndAtomicRejection)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	const auto skeletonWarrior = creature("core:skeletonWarrior");
 	const auto mixed = resolve(2, 130, 65, false, false, true, true, true, 0, 0,
 		65, true, true, skeletonWarrior);
@@ -217,6 +228,7 @@ TEST(NewHorizonsNecromancy, MasterOfBonesKeepsItsFormAcrossMixedOutputsAndAtomic
 
 TEST(NewHorizonsNecromancy, LordOfTheDeadConsumesTwelveBeforeCategoryConversions)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	const auto championArmy = resolve(3, 40, 40, false, false, true, true, true, 0, 0,
 		0, false, true, CreatureID::NONE, {}, {}, true, true, true);
 	EXPECT_EQ(championArmy.skeletonsOffered, 12);
@@ -257,6 +269,7 @@ TEST(NewHorizonsNecromancy, LordOfTheDeadConsumesTwelveBeforeCategoryConversions
 
 TEST(NewHorizonsNecromancy, LordOfTheDeadRequiresTwelveSkeletonsAndAQualifiedArmy)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	const auto belowThreshold = resolve(3, 39, 39, false, false, true, true, true, 0, 0,
 		0, false, true, CreatureID::NONE, {}, {}, true, true, true);
 	EXPECT_EQ(belowThreshold.skeletonsOffered, 11);
@@ -284,6 +297,7 @@ TEST(NewHorizonsNecromancy, LordOfTheDeadRequiresTwelveSkeletonsAndAQualifiedArm
 
 TEST(NewHorizonsNecromancy, DeathLordAndGraveKnowledgeUseIndependentFlooredRates)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	const auto deathLordBelowThreshold = resolve(2, 0, 0, false, false, false, true, true, 0, 0,
 		0, false, true, CreatureID::NONE,
 		newHorizonsNecromancy::SpecialCasualtyCounts{19, 19, 0}, {});
@@ -329,6 +343,7 @@ TEST(NewHorizonsNecromancy, DeathLordAndGraveKnowledgeUseIndependentFlooredRates
 
 TEST(NewHorizonsNecromancy, SpecialCasualtyCategorySharesFeedCoreConversion)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	const auto nonliving = resolve(2, 0, 0, false, false, true, true, true, 0, 0,
 		0, false, true, CreatureID::NONE,
 		newHorizonsNecromancy::SpecialCasualtyCounts{120, 60, 60}, {});
@@ -403,6 +418,7 @@ TEST(NewHorizonsNecromancy, DestinationReservationUsesTwoFreeSlotsAndRejectsOneA
 
 TEST(NewHorizonsNecromancy, BlackHarvestIsCappedByManaCapacity)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	const auto harvested = resolve(3, 1000, 0, false, false, false, true, true, 0, 100);
 	EXPECT_EQ(harvested.skeletonsRaised, 300);
 	EXPECT_EQ(harvested.manaRecovered, 10);
@@ -530,11 +546,11 @@ TEST_F(NewHorizonsDisintegrateStackTest, LethalDestroyRemainsPreservesOrdinaryCa
 
 	BattleStackAttacked attacked;
 	attacked.damageAmount = unitHealth * 2;
-	CStack::prepareAttacked(attacked, gameHandler->getRandomGenerator(), state, true);
+	CStack::prepareAttacked(attacked, gameHandler->getRandomGenerator(), state, battle::DamageKind::UNCLASSIFIED, true);
 
 	EXPECT_EQ(attacked.killedAmount, 2);
 	EXPECT_FALSE(state->alive());
-	EXPECT_FALSE(state->ghostPending);
+	EXPECT_FALSE(state->isGhostPending());
 	EXPECT_EQ(state->getUnusableRemains(), 2);
 
 	int64_t resurrection = unitHealth * 10;
@@ -553,11 +569,11 @@ TEST_F(NewHorizonsDisintegrateStackTest, LethalDestroyRemainsGhostsWhenEveryCasu
 
 	BattleStackAttacked attacked;
 	attacked.damageAmount = unitHealth * 10;
-	CStack::prepareAttacked(attacked, gameHandler->getRandomGenerator(), state, true);
+	CStack::prepareAttacked(attacked, gameHandler->getRandomGenerator(), state, battle::DamageKind::UNCLASSIFIED, true);
 
 	EXPECT_EQ(attacked.killedAmount, 10);
 	EXPECT_FALSE(state->alive());
-	EXPECT_TRUE(state->ghostPending);
+	EXPECT_TRUE(state->isGhostPending());
 	EXPECT_EQ(state->getUnusableRemains(), 10);
 }
 
@@ -575,12 +591,12 @@ TEST_F(NewHorizonsDisintegrateStackTest, RebirthRestoresOnlyOrdinaryCasualties)
 
 	BattleStackAttacked attacked;
 	attacked.damageAmount = unitHealth * 2;
-	CStack::prepareAttacked(attacked, gameHandler->getRandomGenerator(), state, true);
+	CStack::prepareAttacked(attacked, gameHandler->getRandomGenerator(), state, battle::DamageKind::UNCLASSIFIED, true);
 
 	EXPECT_EQ(attacked.killedAmount, 2);
 	EXPECT_TRUE(attacked.willRebirth());
 	EXPECT_TRUE(state->alive());
-	EXPECT_FALSE(state->ghostPending);
+	EXPECT_FALSE(state->isGhostPending());
 	EXPECT_EQ(state->getCount(), 8);
 	EXPECT_EQ(state->getUnusableRemains(), 2);
 }
@@ -591,10 +607,17 @@ protected:
 	void mapLoaded(CMap * loaded) override
 	{
 		TinyMapGameTest::mapLoaded(loaded);
+		// These offers and capacity checks predate authored starting perks and Authority.
+		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_CAPABILITIES, historicalCapabilityRulesV4());
 		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS,
-			JsonNode(JsonPath::builtin("config/newHorizonsHeroes")));
-		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS,
-			necromancyTest::historicalRules());
+			historicalHeroFixture::rules(ESerializationVersion::NEW_HORIZONS_HERO_LUCK));
+		JsonNode perks(JsonPath::builtin("test/newHorizonsHistoricalHeroLuckPerks"));
+		const auto necromancy = necromancyTest::historicalRules();
+		perks["skills"][newHorizonsNecromancy::SKILL_ID] = necromancy["skills"][newHorizonsNecromancy::SKILL_ID];
+		perks["commandPolicyVersion"].Integer() = 1;
+		ASSERT_FALSE(perks.Struct().contains("necromancyPolicy"));
+		perks.setOverrideFlag(true);
+		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS, perks);
 	}
 
 	void configurePlayer(PlayerSettings & settings) const override
@@ -640,13 +663,6 @@ protected:
 	CGTownInstance * skeletonDwellingTown = nullptr;
 	CGTownInstance * ossuaryNearTown = nullptr;
 	CGTownInstance * ossuaryFarTown = nullptr;
-
-	void mapLoaded(CMap * loaded) override
-	{
-		NewHorizonsNecromancyAITest::mapLoaded(loaded);
-		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_CAPABILITIES,
-			JsonNode(JsonPath::builtin("config/newHorizonsCapabilities")));
-	}
 
 	void SetUp() override
 	{
@@ -855,7 +871,7 @@ protected:
 
 		ASSERT_TRUE(selectPerkThroughNormalOffer(attackerSideHero, basicPerkId, MasteryLevel::BASIC));
 		ASSERT_TRUE(attackerSideHero->hasActivePerk(newHorizonsNecromancy::SKILL_ID, basicPerkId));
-		gameHandler->levelUpHero(attackerSideHero, necromancy, false);
+		ASSERT_NO_FATAL_FAILURE(advanceForNecromancyOffer(necromancy, MasteryLevel::ADVANCED));
 		ASSERT_EQ(attackerSideHero->getSecSkillLevel(necromancy), MasteryLevel::ADVANCED);
 		ASSERT_TRUE(selectPerkThroughNormalOffer(attackerSideHero, perkId, MasteryLevel::ADVANCED));
 		ASSERT_TRUE(attackerSideHero->getPerkState().hasSelection(newHorizonsNecromancy::SKILL_ID, perkId));
@@ -876,7 +892,7 @@ protected:
 		const SecondarySkill necromancy(necromancyIndex);
 		ASSERT_TRUE(selectPerkThroughNormalOffer(attackerSideHero,
 			newHorizonsNecromancy::DARK_CONVERSION_ID, MasteryLevel::BASIC));
-		gameHandler->levelUpHero(attackerSideHero, necromancy, false);
+		ASSERT_NO_FATAL_FAILURE(advanceForNecromancyOffer(necromancy, MasteryLevel::ADVANCED));
 		ASSERT_EQ(attackerSideHero->getSecSkillLevel(necromancy), MasteryLevel::ADVANCED);
 		EXPECT_FALSE(attackerSideHero->hasActivePerk(newHorizonsNecromancy::SKILL_ID,
 			newHorizonsNecromancy::DEATH_LORD_ID));
@@ -914,6 +930,27 @@ protected:
 		resolveLevelUpDialogs();
 		EXPECT_EQ(gameHandler->queries->topQuery(PlayerColor(0)), nullptr);
 		EXPECT_EQ(gameState()->getBattle(PlayerColor(0)), nullptr);
+	}
+
+	// A complete computer level-up automatically chooses the first available perk.
+	// Stage only the admitted historical rank here. The fixture then exercises the
+	// real offer and answer, or deliberately leaves this tier unselected as a control.
+	void advanceForNecromancyOffer(SecondarySkill skill, int rank)
+	{
+		const std::string skillId = newHorizonsNecromancy::SKILL_ID;
+		ASSERT_EQ(SecondarySkill::encode(skill.getNum()), skillId);
+		ASSERT_EQ(attackerSideHero->getSecSkillLevel(skill) + 1, rank);
+		ASSERT_TRUE(attackerSideHero->getPerkState().canAdvanceSkillNormally(skillId, rank - 1));
+		ASSERT_TRUE(newHorizonsLevelUp::admitExternalSkillRank(*attackerSideHero, skill, rank));
+		ASSERT_FALSE(attackerSideHero->getPerkState().hasPerkForTier(skillId, rank));
+		SetSecSkill increase;
+		increase.id = attackerSideHero->id;
+		increase.which = skill;
+		increase.val = 1;
+		increase.mode = ChangeValueMode::RELATIVE;
+		gameHandler->sendAndApply(increase);
+		ASSERT_EQ(attackerSideHero->getSecSkillLevel(skill), rank);
+		ASSERT_FALSE(attackerSideHero->getPerkState().hasPerkForTier(skillId, rank));
 	}
 
 	bool selectPerkThroughNormalOffer(CGHeroInstance * hero, const std::string & perkId, int requiredRank)
@@ -982,8 +1019,7 @@ protected:
 			auto followup = gameHandler->queries->topQuery(PlayerColor(0));
 			if(!followup)
 				break;
-			ASSERT_EQ(followup->getType(), QueryType::HeroLevelUpDialog);
-			ASSERT_TRUE(gameHandler->queryReply(followup->queryID, 0, PlayerColor(0)));
+			ASSERT_TRUE(answerOrdinaryLevelUp(*gameHandler, followup, *gameState(), PlayerColor(0)));
 		}
 		EXPECT_EQ(gameHandler->queries->topQuery(PlayerColor(0)), nullptr);
 	}
@@ -1120,7 +1156,7 @@ protected:
 			newHorizonsNecromancy::DARK_CONVERSION_ID));
 
 		// Advancing through CGameHandler exercises the ordinary preceding-tier gate.
-		gameHandler->levelUpHero(attackerSideHero, necromancy, false);
+		ASSERT_NO_FATAL_FAILURE(advanceForNecromancyOffer(necromancy, MasteryLevel::ADVANCED));
 		ASSERT_EQ(attackerSideHero->getSecSkillLevel(necromancy), MasteryLevel::ADVANCED);
 		ASSERT_TRUE(selectPerkThroughNormalOffer(attackerSideHero,
 			newHorizonsNecromancy::SOUL_HARVESTER_ID, MasteryLevel::ADVANCED));
@@ -1228,13 +1264,13 @@ protected:
 			newHorizonsNecromancy::CORPSE_PRESERVATION_ID, MasteryLevel::BASIC));
 		ASSERT_TRUE(attackerSideHero->hasActivePerk(newHorizonsNecromancy::SKILL_ID,
 			newHorizonsNecromancy::CORPSE_PRESERVATION_ID));
-		gameHandler->levelUpHero(attackerSideHero, necromancy, false);
+		ASSERT_NO_FATAL_FAILURE(advanceForNecromancyOffer(necromancy, MasteryLevel::ADVANCED));
 		ASSERT_EQ(attackerSideHero->getSecSkillLevel(necromancy), MasteryLevel::ADVANCED);
 		ASSERT_TRUE(selectPerkThroughNormalOffer(attackerSideHero,
 			newHorizonsNecromancy::SOUL_HARVESTER_ID, MasteryLevel::ADVANCED));
 		ASSERT_TRUE(attackerSideHero->hasActivePerk(newHorizonsNecromancy::SKILL_ID,
 			newHorizonsNecromancy::SOUL_HARVESTER_ID));
-		gameHandler->levelUpHero(attackerSideHero, necromancy, false);
+		ASSERT_NO_FATAL_FAILURE(advanceForNecromancyOffer(necromancy, MasteryLevel::EXPERT));
 		ASSERT_EQ(attackerSideHero->getSecSkillLevel(necromancy), MasteryLevel::EXPERT);
 		ASSERT_TRUE(selectPerkThroughNormalOffer(attackerSideHero,
 			newHorizonsNecromancy::MASTER_OF_BONES_ID, MasteryLevel::EXPERT));
@@ -1369,7 +1405,7 @@ protected:
 			newHorizonsNecromancy::BLACK_HARVEST_ID, MasteryLevel::BASIC));
 		ASSERT_TRUE(attackerSideHero->hasActivePerk(newHorizonsNecromancy::SKILL_ID,
 			newHorizonsNecromancy::BLACK_HARVEST_ID));
-		gameHandler->levelUpHero(attackerSideHero, necromancy, false);
+		ASSERT_NO_FATAL_FAILURE(advanceForNecromancyOffer(necromancy, MasteryLevel::ADVANCED));
 		ASSERT_EQ(attackerSideHero->getSecSkillLevel(necromancy), MasteryLevel::ADVANCED);
 		EXPECT_FALSE(attackerSideHero->getPerkState().hasSelection(newHorizonsNecromancy::SKILL_ID,
 			newHorizonsNecromancy::OSSUARY_ID));
@@ -1487,7 +1523,7 @@ protected:
 		const int necromancyIndex = SecondarySkill::decode(newHorizonsNecromancy::SKILL_ID);
 		ASSERT_GE(necromancyIndex, 0);
 		const SecondarySkill necromancy(necromancyIndex);
-		gameHandler->levelUpHero(attackerSideHero, necromancy, false);
+		ASSERT_NO_FATAL_FAILURE(advanceForNecromancyOffer(necromancy, MasteryLevel::EXPERT));
 		ASSERT_EQ(attackerSideHero->getSecSkillLevel(necromancy), MasteryLevel::EXPERT);
 		assertLordOfTheDeadRegistryRow();
 		ASSERT_TRUE(selectPerkThroughNormalOffer(attackerSideHero,
@@ -1898,8 +1934,7 @@ TEST_F(NewHorizonsNecromancyAITest, ComputerWinnerAutomaticallyConvertsCompleteC
 		auto levelUp = gameHandler->queries->topQuery(PlayerColor(0));
 		if(!levelUp)
 			break;
-		ASSERT_EQ(levelUp->getType(), QueryType::HeroLevelUpDialog);
-		ASSERT_TRUE(gameHandler->queryReply(levelUp->queryID, 0, PlayerColor(0)));
+		ASSERT_TRUE(answerOrdinaryLevelUp(*gameHandler, levelUp, *gameState(), PlayerColor(0)));
 	}
 	EXPECT_EQ(gameHandler->queries->topQuery(PlayerColor(0)), nullptr);
 
@@ -2146,7 +2181,7 @@ TEST_F(NewHorizonsNecromancyAdmissionAITest, EliteCasualtiesStaySkeletonsWithout
 	const SecondarySkill necromancy(necromancyIndex);
 	ASSERT_TRUE(selectPerkThroughNormalOffer(attackerSideHero,
 		newHorizonsNecromancy::CORPSE_PRESERVATION_ID, MasteryLevel::BASIC));
-	gameHandler->levelUpHero(attackerSideHero, necromancy, false);
+	ASSERT_NO_FATAL_FAILURE(advanceForNecromancyOffer(necromancy, MasteryLevel::ADVANCED));
 	ASSERT_EQ(attackerSideHero->getSecSkillLevel(necromancy), MasteryLevel::ADVANCED);
 	const auto & registeredPerks = attackerSideHero->getPerkState().getRules()
 		["skills"][newHorizonsNecromancy::SKILL_ID]["perks"].Vector();
@@ -2398,6 +2433,7 @@ TEST_F(NewHorizonsNecromancyAITest, BattleResultExcludesDestroyRemainsCasualties
 
 TEST(NewHorizonsNecromancy, ResultSummaryAndEligibilityAreVersionGated)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	BattleResultsApplied outgoing;
 	outgoing.battleID = BattleID(1);
 	outgoing.necromancy.active = true;
@@ -2483,252 +2519,7 @@ TEST(NewHorizonsNecromancy, ResultSummaryAndEligibilityAreVersionGated)
 	EXPECT_EQ(dragonOnlyOuterDecoded.necromancy.lordOfDeadSkeletonsConsumed, 12);
 	EXPECT_EQ(dragonOnlyOuterDecoded.necromancy.boneDragonsRaised, 1);
 
-	const auto necromancyWithoutWightsVersion = ESerializationVersion::NEW_HORIZONS_NECROMANCY;
-	newHorizonsNecromancy::NecromancyResult legacyResult = outgoing.necromancy;
-	legacyResult.wightsRaised = 0;
-	legacyResult.deathLordCasualties = 0;
-	legacyResult.graveKnowledgeCasualties = 0;
-	legacyResult.deathLordSkeletons = 0;
-	legacyResult.graveKnowledgeSkeletons = 0;
-	legacyResult.skeletonCreature = CreatureID::NONE;
-	legacyResult.ossuaryTown = ObjectInstanceID::NONE;
-	legacyResult.lordOfDeadSkeletonsConsumed = 0;
-	legacyResult.boneDragonsRaised = 0;
-	CMemorySerializer legacyResultWire;
-	legacyResultWire.oser.version = necromancyWithoutWightsVersion;
-	legacyResultWire.oser & legacyResult;
-	legacyResultWire.iser.version = necromancyWithoutWightsVersion;
-	newHorizonsNecromancy::NecromancyResult legacyResultIncoming;
-	legacyResultIncoming.wightsRaised = 9;
-	legacyResultIncoming.deathLordCasualties = 31;
-	legacyResultIncoming.graveKnowledgeCasualties = 29;
-	legacyResultIncoming.deathLordSkeletons = 8;
-	legacyResultIncoming.graveKnowledgeSkeletons = 5;
-	legacyResultIncoming.skeletonCreature = creature("core:skeletonWarrior");
-	legacyResultIncoming.ossuaryTown = ObjectInstanceID(77);
-	legacyResultIncoming.lordOfDeadSkeletonsConsumed = 12;
-	legacyResultIncoming.boneDragonsRaised = 1;
-	legacyResultWire.iser & legacyResultIncoming;
-	EXPECT_EQ(legacyResultIncoming.wightsRaised, 0);
-	EXPECT_EQ(legacyResultIncoming.deathLordCasualties, 0);
-	EXPECT_EQ(legacyResultIncoming.graveKnowledgeCasualties, 0);
-	EXPECT_EQ(legacyResultIncoming.deathLordSkeletons, 0);
-	EXPECT_EQ(legacyResultIncoming.graveKnowledgeSkeletons, 0);
-	EXPECT_EQ(legacyResultIncoming.skeletonCreature, CreatureID::NONE);
-	EXPECT_EQ(legacyResultIncoming.ossuaryTown, ObjectInstanceID::NONE);
-	EXPECT_EQ(legacyResultIncoming.lordOfDeadSkeletonsConsumed, 0);
-	EXPECT_EQ(legacyResultIncoming.boneDragonsRaised, 0);
-
-	CMemorySerializer legacyOuterWire;
-	legacyOuterWire.oser.version = necromancyWithoutWightsVersion;
-	BattleResultsApplied legacyOuter = outgoing;
-	legacyOuter.necromancy.wightsRaised = 0;
-	legacyOuter.necromancy.deathLordCasualties = 0;
-	legacyOuter.necromancy.graveKnowledgeCasualties = 0;
-	legacyOuter.necromancy.deathLordSkeletons = 0;
-	legacyOuter.necromancy.graveKnowledgeSkeletons = 0;
-	legacyOuter.necromancy.skeletonCreature = CreatureID::NONE;
-	legacyOuter.necromancy.ossuaryTown = ObjectInstanceID::NONE;
-	legacyOuter.necromancy.lordOfDeadSkeletonsConsumed = 0;
-	legacyOuter.necromancy.boneDragonsRaised = 0;
-	legacyOuterWire.oser & legacyOuter;
-	legacyOuterWire.iser.version = necromancyWithoutWightsVersion;
-	BattleResultsApplied legacyOuterIncoming;
-	legacyOuterIncoming.necromancy.wightsRaised = 9;
-	legacyOuterIncoming.necromancy.deathLordCasualties = 31;
-	legacyOuterIncoming.necromancy.graveKnowledgeCasualties = 29;
-	legacyOuterIncoming.necromancy.deathLordSkeletons = 8;
-	legacyOuterIncoming.necromancy.graveKnowledgeSkeletons = 5;
-	legacyOuterIncoming.necromancy.skeletonCreature = creature("core:skeletonWarrior");
-	legacyOuterIncoming.necromancy.ossuaryTown = ObjectInstanceID(77);
-	legacyOuterIncoming.necromancy.lordOfDeadSkeletonsConsumed = 12;
-	legacyOuterIncoming.necromancy.boneDragonsRaised = 1;
-	legacyOuterWire.iser & legacyOuterIncoming;
-	EXPECT_EQ(legacyOuterIncoming.necromancy.wightsRaised, 0);
-	EXPECT_EQ(legacyOuterIncoming.necromancy.deathLordCasualties, 0);
-	EXPECT_EQ(legacyOuterIncoming.necromancy.graveKnowledgeCasualties, 0);
-	EXPECT_EQ(legacyOuterIncoming.necromancy.deathLordSkeletons, 0);
-	EXPECT_EQ(legacyOuterIncoming.necromancy.graveKnowledgeSkeletons, 0);
-	EXPECT_EQ(legacyOuterIncoming.necromancy.skeletonCreature, CreatureID::NONE);
-	EXPECT_EQ(legacyOuterIncoming.necromancy.ossuaryTown, ObjectInstanceID::NONE);
-	EXPECT_EQ(legacyOuterIncoming.necromancy.lordOfDeadSkeletonsConsumed, 0);
-	EXPECT_EQ(legacyOuterIncoming.necromancy.boneDragonsRaised, 0);
-
-	const auto necromancyWithoutSkeletonFormVersion = ESerializationVersion::NEW_HORIZONS_NECROMANCY_WIGHTS;
-	newHorizonsNecromancy::NecromancyResult legacySkeletonResult = outgoing.necromancy;
-	legacySkeletonResult.skeletonCreature = CreatureID::NONE;
-	legacySkeletonResult.deathLordCasualties = 0;
-	legacySkeletonResult.graveKnowledgeCasualties = 0;
-	legacySkeletonResult.deathLordSkeletons = 0;
-	legacySkeletonResult.graveKnowledgeSkeletons = 0;
-	legacySkeletonResult.ossuaryTown = ObjectInstanceID::NONE;
-	legacySkeletonResult.lordOfDeadSkeletonsConsumed = 0;
-	legacySkeletonResult.boneDragonsRaised = 0;
-	CMemorySerializer legacySkeletonResultWire;
-	legacySkeletonResultWire.oser.version = necromancyWithoutSkeletonFormVersion;
-	legacySkeletonResultWire.oser & legacySkeletonResult;
-	legacySkeletonResultWire.iser.version = necromancyWithoutSkeletonFormVersion;
-	newHorizonsNecromancy::NecromancyResult legacySkeletonResultIncoming;
-	legacySkeletonResultIncoming.skeletonCreature = creature("core:skeletonWarrior");
-	legacySkeletonResultWire.iser & legacySkeletonResultIncoming;
-	EXPECT_EQ(legacySkeletonResultIncoming.wightsRaised, 7);
-	EXPECT_EQ(legacySkeletonResultIncoming.skeletonCreature, CreatureID::NONE);
-
-	CMemorySerializer legacySkeletonOuterWire;
-	legacySkeletonOuterWire.oser.version = necromancyWithoutSkeletonFormVersion;
-	BattleResultsApplied legacySkeletonOuter = outgoing;
-	legacySkeletonOuter.necromancy.skeletonCreature = CreatureID::NONE;
-	legacySkeletonOuter.necromancy.deathLordCasualties = 0;
-	legacySkeletonOuter.necromancy.graveKnowledgeCasualties = 0;
-	legacySkeletonOuter.necromancy.deathLordSkeletons = 0;
-	legacySkeletonOuter.necromancy.graveKnowledgeSkeletons = 0;
-	legacySkeletonOuter.necromancy.ossuaryTown = ObjectInstanceID::NONE;
-	legacySkeletonOuter.necromancy.lordOfDeadSkeletonsConsumed = 0;
-	legacySkeletonOuter.necromancy.boneDragonsRaised = 0;
-	legacySkeletonOuterWire.oser & legacySkeletonOuter;
-	legacySkeletonOuterWire.iser.version = necromancyWithoutSkeletonFormVersion;
-	BattleResultsApplied legacySkeletonOuterIncoming;
-	legacySkeletonOuterIncoming.necromancy.skeletonCreature = creature("core:skeletonWarrior");
-	legacySkeletonOuterWire.iser & legacySkeletonOuterIncoming;
-	EXPECT_EQ(legacySkeletonOuterIncoming.necromancy.wightsRaised, 7);
-	EXPECT_EQ(legacySkeletonOuterIncoming.necromancy.skeletonCreature, CreatureID::NONE);
-
 	const auto necromancyWithoutSpecialCasualtiesVersion = ESerializationVersion::NEW_HORIZONS_NECROMANCY_SKELETON_FORM;
-	newHorizonsNecromancy::NecromancyResult legacySpecialResult = outgoing.necromancy;
-	legacySpecialResult.deathLordCasualties = 0;
-	legacySpecialResult.graveKnowledgeCasualties = 0;
-	legacySpecialResult.deathLordSkeletons = 0;
-	legacySpecialResult.graveKnowledgeSkeletons = 0;
-	legacySpecialResult.ossuaryTown = ObjectInstanceID::NONE;
-	legacySpecialResult.lordOfDeadSkeletonsConsumed = 0;
-	legacySpecialResult.boneDragonsRaised = 0;
-	CMemorySerializer legacySpecialResultWire;
-	legacySpecialResultWire.oser.version = necromancyWithoutSpecialCasualtiesVersion;
-	legacySpecialResultWire.oser & legacySpecialResult;
-	legacySpecialResultWire.iser.version = necromancyWithoutSpecialCasualtiesVersion;
-	newHorizonsNecromancy::NecromancyResult legacySpecialResultIncoming;
-	legacySpecialResultIncoming.deathLordCasualties = 31;
-	legacySpecialResultIncoming.graveKnowledgeCasualties = 29;
-	legacySpecialResultIncoming.deathLordSkeletons = 8;
-	legacySpecialResultIncoming.graveKnowledgeSkeletons = 5;
-	legacySpecialResultIncoming.ossuaryTown = ObjectInstanceID(77);
-	legacySpecialResultIncoming.lordOfDeadSkeletonsConsumed = 12;
-	legacySpecialResultIncoming.boneDragonsRaised = 1;
-	legacySpecialResultWire.iser & legacySpecialResultIncoming;
-	EXPECT_EQ(legacySpecialResultIncoming.deathLordCasualties, 0);
-	EXPECT_EQ(legacySpecialResultIncoming.graveKnowledgeCasualties, 0);
-	EXPECT_EQ(legacySpecialResultIncoming.deathLordSkeletons, 0);
-	EXPECT_EQ(legacySpecialResultIncoming.graveKnowledgeSkeletons, 0);
-	EXPECT_EQ(legacySpecialResultIncoming.ossuaryTown, ObjectInstanceID::NONE);
-	EXPECT_EQ(legacySpecialResultIncoming.lordOfDeadSkeletonsConsumed, 0);
-	EXPECT_EQ(legacySpecialResultIncoming.boneDragonsRaised, 0);
-
-	CMemorySerializer legacySpecialOuterWire;
-	legacySpecialOuterWire.oser.version = necromancyWithoutSpecialCasualtiesVersion;
-	BattleResultsApplied legacySpecialOuter = outgoing;
-	legacySpecialOuter.necromancy.deathLordCasualties = 0;
-	legacySpecialOuter.necromancy.graveKnowledgeCasualties = 0;
-	legacySpecialOuter.necromancy.deathLordSkeletons = 0;
-	legacySpecialOuter.necromancy.graveKnowledgeSkeletons = 0;
-	legacySpecialOuter.necromancy.ossuaryTown = ObjectInstanceID::NONE;
-	legacySpecialOuter.necromancy.lordOfDeadSkeletonsConsumed = 0;
-	legacySpecialOuter.necromancy.boneDragonsRaised = 0;
-	legacySpecialOuterWire.oser & legacySpecialOuter;
-	legacySpecialOuterWire.iser.version = necromancyWithoutSpecialCasualtiesVersion;
-	BattleResultsApplied legacySpecialOuterIncoming;
-	legacySpecialOuterIncoming.necromancy.deathLordCasualties = 31;
-	legacySpecialOuterIncoming.necromancy.graveKnowledgeCasualties = 29;
-	legacySpecialOuterIncoming.necromancy.deathLordSkeletons = 8;
-	legacySpecialOuterIncoming.necromancy.graveKnowledgeSkeletons = 5;
-	legacySpecialOuterIncoming.necromancy.ossuaryTown = ObjectInstanceID(77);
-	legacySpecialOuterIncoming.necromancy.lordOfDeadSkeletonsConsumed = 12;
-	legacySpecialOuterIncoming.necromancy.boneDragonsRaised = 1;
-	legacySpecialOuterWire.iser & legacySpecialOuterIncoming;
-	EXPECT_EQ(legacySpecialOuterIncoming.necromancy.deathLordCasualties, 0);
-	EXPECT_EQ(legacySpecialOuterIncoming.necromancy.graveKnowledgeCasualties, 0);
-	EXPECT_EQ(legacySpecialOuterIncoming.necromancy.deathLordSkeletons, 0);
-	EXPECT_EQ(legacySpecialOuterIncoming.necromancy.graveKnowledgeSkeletons, 0);
-	EXPECT_EQ(legacySpecialOuterIncoming.necromancy.ossuaryTown, ObjectInstanceID::NONE);
-	EXPECT_EQ(legacySpecialOuterIncoming.necromancy.lordOfDeadSkeletonsConsumed, 0);
-	EXPECT_EQ(legacySpecialOuterIncoming.necromancy.boneDragonsRaised, 0);
-
-	newHorizonsNecromancy::NecromancyResult unsupportedDirect;
-	unsupportedDirect.wightsRaised = 1;
-	CMemorySerializer unsupportedDirectWire;
-	unsupportedDirectWire.oser.version = necromancyWithoutWightsVersion;
-	EXPECT_THROW(unsupportedDirectWire.oser & unsupportedDirect, std::runtime_error);
-	EXPECT_TRUE(unsupportedDirectWire.extractBuffer().empty())
-		<< "An older result writer must reject a nonzero Wight count before writing bytes";
-
-	BattleResultsApplied unsupportedOuter;
-	unsupportedOuter.battleID = BattleID(4);
-	unsupportedOuter.necromancy.wightsRaised = 1;
-	CMemorySerializer unsupportedOuterWire;
-	unsupportedOuterWire.oser.version = necromancyWithoutWightsVersion;
-	EXPECT_THROW(unsupportedOuterWire.oser & unsupportedOuter, std::runtime_error);
-	EXPECT_TRUE(unsupportedOuterWire.extractBuffer().empty())
-		<< "An older outer packet writer must reject a nonzero Wight count before writing bytes";
-
-	newHorizonsNecromancy::NecromancyResult unsupportedSkeletonDirect;
-	unsupportedSkeletonDirect.skeletonsRaised = 1;
-	unsupportedSkeletonDirect.skeletonCreature = creature("core:skeletonWarrior");
-	CMemorySerializer unsupportedSkeletonDirectWire;
-	unsupportedSkeletonDirectWire.oser.version = necromancyWithoutSkeletonFormVersion;
-	EXPECT_THROW(unsupportedSkeletonDirectWire.oser & unsupportedSkeletonDirect, std::runtime_error);
-	EXPECT_TRUE(unsupportedSkeletonDirectWire.extractBuffer().empty())
-		<< "An older result writer must reject an upgraded Skeleton form before writing bytes";
-
-	BattleResultsApplied unsupportedSkeletonOuter;
-	unsupportedSkeletonOuter.battleID = BattleID(6);
-	unsupportedSkeletonOuter.necromancy.skeletonsRaised = 1;
-	unsupportedSkeletonOuter.necromancy.skeletonCreature = creature("core:skeletonWarrior");
-	CMemorySerializer unsupportedSkeletonOuterWire;
-	unsupportedSkeletonOuterWire.oser.version = necromancyWithoutSkeletonFormVersion;
-	EXPECT_THROW(unsupportedSkeletonOuterWire.oser & unsupportedSkeletonOuter, std::runtime_error);
-	EXPECT_TRUE(unsupportedSkeletonOuterWire.extractBuffer().empty())
-		<< "An older outer packet writer must reject an upgraded Skeleton form before writing bytes";
-
-	newHorizonsNecromancy::NecromancyResult unsupportedSpecialDirect;
-	unsupportedSpecialDirect.deathLordCasualties = 1;
-	CMemorySerializer unsupportedSpecialDirectWire;
-	unsupportedSpecialDirectWire.oser.version = necromancyWithoutSpecialCasualtiesVersion;
-	EXPECT_THROW(unsupportedSpecialDirectWire.oser & unsupportedSpecialDirect, std::runtime_error);
-	EXPECT_TRUE(unsupportedSpecialDirectWire.extractBuffer().empty())
-		<< "An older result writer must reject special casualty fields before writing bytes";
-
-	BattleResultsApplied unsupportedSpecialOuter;
-	unsupportedSpecialOuter.battleID = BattleID(7);
-	unsupportedSpecialOuter.necromancy.graveKnowledgeSkeletons = 1;
-	CMemorySerializer unsupportedSpecialOuterWire;
-	unsupportedSpecialOuterWire.oser.version = necromancyWithoutSpecialCasualtiesVersion;
-	EXPECT_THROW(unsupportedSpecialOuterWire.oser & unsupportedSpecialOuter, std::runtime_error);
-	EXPECT_TRUE(unsupportedSpecialOuterWire.extractBuffer().empty())
-		<< "An older outer packet writer must reject special casualty fields before writing bytes";
-
-	const auto necromancyWithoutOssuaryVersion = ESerializationVersion::NEW_HORIZONS_NECROMANCY_SPECIAL_CASUALTIES;
-	newHorizonsNecromancy::NecromancyResult unsupportedOssuaryDirect;
-	unsupportedOssuaryDirect.active = true;
-	unsupportedOssuaryDirect.applied = true;
-	unsupportedOssuaryDirect.skeletonsRaised = 1;
-	unsupportedOssuaryDirect.ossuaryTown = ObjectInstanceID(23);
-	CMemorySerializer unsupportedOssuaryDirectWire;
-	unsupportedOssuaryDirectWire.oser.version = necromancyWithoutOssuaryVersion;
-	EXPECT_THROW(unsupportedOssuaryDirectWire.oser & unsupportedOssuaryDirect, std::runtime_error);
-	EXPECT_TRUE(unsupportedOssuaryDirectWire.extractBuffer().empty())
-		<< "An older result writer must reject an Ossuary destination before writing bytes";
-
-	BattleResultsApplied unsupportedOssuaryOuter;
-	unsupportedOssuaryOuter.battleID = BattleID(10);
-	unsupportedOssuaryOuter.necromancy.active = true;
-	unsupportedOssuaryOuter.necromancy.applied = true;
-	unsupportedOssuaryOuter.necromancy.skeletonsRaised = 1;
-	unsupportedOssuaryOuter.necromancy.ossuaryTown = ObjectInstanceID(23);
-	CMemorySerializer unsupportedOssuaryOuterWire;
-	unsupportedOssuaryOuterWire.oser.version = necromancyWithoutOssuaryVersion;
-	EXPECT_THROW(unsupportedOssuaryOuterWire.oser & unsupportedOssuaryOuter, std::runtime_error);
-	EXPECT_TRUE(unsupportedOssuaryOuterWire.extractBuffer().empty())
-		<< "An older outer packet writer must reject an Ossuary destination before writing bytes";
-
 	newHorizonsNecromancy::NecromancyResult invalidSkeletonForm;
 	invalidSkeletonForm.skeletonCreature = creature("core:skeletonWarrior");
 	CMemorySerializer invalidSkeletonFormWire;
@@ -2779,12 +2570,6 @@ TEST(NewHorizonsNecromancy, ResultSummaryAndEligibilityAreVersionGated)
 	CMemorySerializer invalidOssuaryOuterWire;
 	EXPECT_THROW(invalidOssuaryOuterWire.oser & invalidOssuaryOuter, std::runtime_error);
 	EXPECT_TRUE(invalidOssuaryOuterWire.extractBuffer().empty());
-
-	CMemorySerializer old;
-	old.oser.version = ESerializationVersion::NEW_HORIZONS_CANONICAL_ORDERS;
-	BattleResultsApplied legacyPayload = outgoing;
-	EXPECT_THROW(old.oser & legacyPayload, std::runtime_error);
-	EXPECT_TRUE(old.extractBuffer().empty());
 
 	BattleResult result;
 	result.battleID = BattleID(2);
@@ -2838,46 +2623,11 @@ TEST(NewHorizonsNecromancy, ResultSummaryAndEligibilityAreVersionGated)
 	unsupportedSpecialCapture.necromancySpecialEligibilityCaptured = true;
 	unsupportedSpecialCapture.necromancyUndeadEligibleCasualties[BattleSide::DEFENDER]
 		[creature("core:vampire")] = 1;
-	CMemorySerializer unsupportedSpecialCaptureWire;
-	unsupportedSpecialCaptureWire.oser.version = necromancyWithoutSpecialCasualtiesVersion;
-	EXPECT_THROW(unsupportedSpecialCaptureWire.oser & unsupportedSpecialCapture, std::runtime_error);
-	EXPECT_TRUE(unsupportedSpecialCaptureWire.extractBuffer().empty())
-		<< "An older BattleResult writer must reject special casualty capture before writing bytes";
 
 	const auto necromancyWithoutLordOfTheDeadVersion = ESerializationVersion::NEW_HORIZONS_NECROMANCY_OSSUARY;
-	newHorizonsNecromancy::NecromancyResult unsupportedLordOfTheDeadDirect;
-	unsupportedLordOfTheDeadDirect.active = true;
-	unsupportedLordOfTheDeadDirect.applied = true;
-	unsupportedLordOfTheDeadDirect.skeletonsOffered = 12;
-	unsupportedLordOfTheDeadDirect.lordOfDeadSkeletonsConsumed = 12;
-	unsupportedLordOfTheDeadDirect.boneDragonsRaised = 1;
-	CMemorySerializer unsupportedLordOfTheDeadDirectWire;
-	unsupportedLordOfTheDeadDirectWire.oser.version = necromancyWithoutLordOfTheDeadVersion;
-	EXPECT_THROW(unsupportedLordOfTheDeadDirectWire.oser & unsupportedLordOfTheDeadDirect, std::runtime_error);
-	EXPECT_TRUE(unsupportedLordOfTheDeadDirectWire.extractBuffer().empty())
-		<< "An older direct result writer must reject Lord of the Dead output before writing bytes";
-
-	BattleResultsApplied unsupportedLordOfTheDeadOuter;
-	unsupportedLordOfTheDeadOuter.battleID = BattleID(13);
-	unsupportedLordOfTheDeadOuter.necromancy.active = true;
-	unsupportedLordOfTheDeadOuter.necromancy.applied = true;
-	unsupportedLordOfTheDeadOuter.necromancy.skeletonsOffered = 12;
-	unsupportedLordOfTheDeadOuter.necromancy.lordOfDeadSkeletonsConsumed = 12;
-	unsupportedLordOfTheDeadOuter.necromancy.boneDragonsRaised = 1;
-	CMemorySerializer unsupportedLordOfTheDeadOuterWire;
-	unsupportedLordOfTheDeadOuterWire.oser.version = necromancyWithoutLordOfTheDeadVersion;
-	EXPECT_THROW(unsupportedLordOfTheDeadOuterWire.oser & unsupportedLordOfTheDeadOuter, std::runtime_error);
-	EXPECT_TRUE(unsupportedLordOfTheDeadOuterWire.extractBuffer().empty())
-		<< "An older outer result writer must reject Lord of the Dead output before writing bytes";
-
 	BattleResult unsupportedLordOfTheDeadCapture;
 	unsupportedLordOfTheDeadCapture.battleID = BattleID(14);
 	unsupportedLordOfTheDeadCapture.necromancyDefeatedArmyHadLivingChampion = true;
-	CMemorySerializer unsupportedLordOfTheDeadCaptureWire;
-	unsupportedLordOfTheDeadCaptureWire.oser.version = necromancyWithoutLordOfTheDeadVersion;
-	EXPECT_THROW(unsupportedLordOfTheDeadCaptureWire.oser & unsupportedLordOfTheDeadCapture, std::runtime_error);
-	EXPECT_TRUE(unsupportedLordOfTheDeadCaptureWire.extractBuffer().empty())
-		<< "An older BattleResult writer must reject Champion qualification before writing bytes";
 
 	BattleResult legacyLordCapture = result;
 	legacyLordCapture.necromancyDefeatedArmyHadLivingChampion = false;

@@ -6,6 +6,8 @@
 #include "StdInc.h"
 #include "CGarrisonInt.h"
 #include "LeadershipEfficiencyPresentation.h"
+#include "HardLeadershipPresentation.h"
+#include "../../lib/entities/hero/HardLeadershipAdmission.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
 
 bool CGarrisonSlot::commandLocked() const
@@ -21,10 +23,17 @@ int CGarrisonSlot::leadershipPercent()
 		return -1;
 	const auto creature = myStack->getType()->getId();
 	const auto count = myStack->getCount();
+	const bool hard = newHorizonsHeroes::hardLeadership::active(*hero);
 	const auto & readout = leadershipReadout.get(hero, creature, count, hero, hero, [&]()
 	{
-		return newHorizonsHeroes::leadershipStackReadout(hero, creature, count, nullptr, hero);
+		auto value = newHorizonsHeroes::leadershipStackReadout(hero, creature, count, nullptr, hero);
+		if(hard) // the capacity field carries the Hard maximum for this army
+			value.capacity = newHorizonsHeroes::hardLeadership::maximum(*hero, creature,
+				newHorizonsHeroes::hardLeadership::slotsOf(*hero));
+		return value;
 	});
+	if(hard)
+		return count > readout.capacity ? hardLeadershipPresentation::OVER_LIMIT_BADGE : -1;
 	return readout.active && leadershipPresentation::reducedEfficiency(readout.efficiency)
 		? leadershipPresentation::compactPercent(readout.efficiency) : -1;
 }
@@ -32,10 +41,16 @@ int CGarrisonSlot::leadershipPercent()
 void CGarrisonSlot::drawLeadershipBadge(Canvas & canvas)
 {
 	const int percent = leadershipPercent();
-	if(percent < 0)
-		return;
 	const auto role = owner->smallIcons ? leadershipPresentation::BadgeRole::MINIATURE
 		: leadershipPresentation::BadgeRole::PORTRAIT;
+	if(percent == hardLeadershipPresentation::OVER_LIMIT_BADGE)
+	{
+		const auto size = hardLeadershipPresentation::overLimitBadgeSize(role);
+		hardLeadershipPresentation::drawOverLimitBadge(canvas, Point(pos.x + pos.w - size.width - 1, pos.y + 1), role);
+		return;
+	}
+	if(percent < 0)
+		return;
 	const auto size = leadershipPresentation::badgeSize(role);
 	leadershipPresentation::drawBadge(canvas, Point(pos.x + pos.w - size.width - 1, pos.y + 1), percent, role);
 }

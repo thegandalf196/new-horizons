@@ -9,8 +9,8 @@
 # first; Portable-Release-Launcher.ps1 carries the hand-over token and the
 # Start-New-Horizons.ps1 entry point is replaced last. Identical files are skipped.
 $script:NHOriginalLauncherFiles = @('Release-Metadata.ps1', 'Launch-Process.ps1', 'Setup-Progress.ps1',
-    'Complete-Assets.ps1', 'Prepare-NHReleaseUpdate.ps1', 'Player-Launcher.ps1',
-    'Player-Launcher-Operation.ps1', 'Update-NHOriginalLauncher.ps1',
+    'Complete-Assets.ps1', 'Track-Data.ps1', 'Prepare-NHReleaseUpdate.ps1', 'Player-Launcher-Notes.ps1', 'Player-Launcher-Log.ps1',
+    'Player-Launcher.ps1', 'Player-Launcher-Operation.ps1', 'Update-NHOriginalLauncher.ps1',
     'Portable-Release-Launcher.ps1', 'Start-New-Horizons.ps1')
 
 function Resolve-NHExistingPathCase([string]$Path) {
@@ -29,9 +29,9 @@ function Resolve-NHExistingPathCase([string]$Path) {
 function Get-NHUpdateChildOriginal([string]$Runtime) {
     # A selected update lives at <store>\r\<digest prefix>\runtime; the store's
     # installation.json names the folder holding the original runtime.
-    $runtime = [IO.Path]::GetFullPath($Runtime).TrimEnd([IO.Path]::DirectorySeparatorChar)
-    if ([IO.Path]::GetFileName($runtime) -ine 'runtime') { return $null }
-    $digest = [IO.Path]::GetDirectoryName($runtime)
+    $fullRuntime = [IO.Path]::GetFullPath($Runtime).TrimEnd([IO.Path]::DirectorySeparatorChar)
+    if ([IO.Path]::GetFileName($fullRuntime) -ine 'runtime') { return $null }
+    $digest = [IO.Path]::GetDirectoryName($fullRuntime)
     if ([IO.Path]::GetFileName($digest) -cnotmatch '^[0-9a-f]{24}$') { return $null }
     $packages = [IO.Path]::GetDirectoryName($digest)
     if ([IO.Path]::GetFileName($packages) -cne 'r') { return $null }
@@ -45,8 +45,8 @@ function Get-NHUpdateChildOriginal([string]$Runtime) {
     $installation = Resolve-NHExistingPathCase ([IO.Path]::GetFullPath($record.installation))
     if (-not $installation) { return $null }
     $original = Resolve-NHExistingPathCase (Join-Path $installation 'runtime')
-    if (-not $original -or $original -ieq $runtime) { return $null }
-    return [PSCustomObject]@{ original = $original; store = $store; runtime = $runtime }
+    if (-not $original -or $original -ieq $fullRuntime) { return $null }
+    return [PSCustomObject]@{ original = $original; store = $store; runtime = $fullRuntime }
 }
 
 function Test-NHOriginalLauncherCurrent([string]$Original) {
@@ -156,7 +156,7 @@ function Update-NHOriginalLauncher([string]$Runtime) {
             . (Join-Path $child.runtime 'Portable-Release-Launcher.ps1')
         }
         Assert-NHUpdateChildSelected $child
-        $backup = Join-Path $child.store ('launcher-backup-' + (Get-NHProductVersion $child.original).ToString())
+        $backup = Join-Path $child.store ('launcher-backup-' + (Get-NHProductVersionText $child.original))
         Assert-PlainPath $backup
         if ([IO.Directory]::Exists($backup)) { return }
         $lockPath = Join-Path $child.store 'lock'

@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 import unittest
 
-from jsonschema import Draft4Validator, RefResolver
+from jsonschema import Draft4Validator, Draft7Validator, RefResolver
 if __package__:
     from .nh_estates_captures import legacy_estates_perks
 else:
@@ -28,6 +28,10 @@ def load(relative):
 
 def validator(name):
     schema = load("config/schemas/" + name + ".json")
+    # The native Orders validator uses numeric exclusiveMinimum bounds.
+    if name == "newHorizonsCombatV4":
+        Draft7Validator.check_schema(schema)
+        return Draft7Validator(schema)
     Draft4Validator.check_schema(schema)
     bonus_path = ROOT / "config/schemas/bonusInstance.json"
     store = {bonus_path.as_uri(): parse_jsonc(bonus_path.read_text(encoding="utf-8"))} if name == "skill" else {}
@@ -46,7 +50,7 @@ class CommandAuthorityContentTest(unittest.TestCase):
     def test_current_registries_and_entity_registration(self):
         self.perk_validator.validate(self.perks)
         self.hero_validator.validate(self.heroes)
-        self.assertEqual(len(self.perks["skills"]), 32)
+        self.assertEqual(len(self.perks["skills"]), 34)
         self.assertEqual(set(self.perks["skills"]), {"new-horizons:" + key for key in self.skills})
         entity_validator = validator("skill")
         for entity in self.skills.values():
@@ -66,6 +70,11 @@ class CommandAuthorityContentTest(unittest.TestCase):
                     candidate["commandAuthorityPolicy"] = invalid
                     self.assertFalse(check.is_valid(candidate))
         historical = legacy_estates_perks(self.perks)
+        historical.pop("quartermasterPolicy")
+        historical["skills"].pop("new-horizons:quartermaster")
+        historical.pop("warcastPolicy")
+        historical["skills"].pop("new-horizons:warcast")
+        self.perk_validator.validate(historical)  # 0.94.0-beta.1: 32 Skills, no Warcasting marker
         historical.pop("commandAuthorityPolicy")
         historical.pop("warfarePolicyVersion")
         historical["commandPolicyVersion"] = 1
@@ -76,6 +85,12 @@ class CommandAuthorityContentTest(unittest.TestCase):
         historical["commandAuthorityPolicy"] = {"version": 1}
         self.assertFalse(self.perk_validator.is_valid(historical))
         historical_heroes = copy.deepcopy(self.heroes)
+        historical_heroes.pop("quartermasterPolicy")
+        historical_heroes.pop("warcastPolicy")
+        for row in historical_heroes["skillOfferWeights"].values():
+            row.pop("new-horizons:quartermaster")
+            row.pop("new-horizons:warcast")
+        self.hero_validator.validate(historical_heroes)
         historical_heroes.pop("commandAuthorityPolicy")
         for row in historical_heroes["skillOfferWeights"].values():
             row.pop(AUTHORITY)
@@ -264,6 +279,18 @@ class CommandAuthorityContentTest(unittest.TestCase):
                     parent[path[-1]] = value
                     self.assertEqual(check.is_valid(candidate), accepted)
 
+    def test_vanguard_rate_and_step_have_strictly_positive_lower_bounds(self):
+        check = validator("newHorizonsCombatV4")
+        for field in ("formationRatingPerRound", "ratingStep"):
+            rules = load("config/newHorizonsCombat.json")["combat"]["heroCommands"]
+            vanguard = rules["commands"]["vanguard"]
+            owner = vanguard["duration"] if field == "formationRatingPerRound" else vanguard["effects"]["primaryAndMorale"]
+            with self.subTest(field=field):
+                owner[field] = 0
+                self.assertFalse(check.is_valid(rules))
+                owner[field] = 1
+                check.validate(rules)
+
     def test_formation_replacement_preserves_other_attribute_components(self):
         commands = load("config/newHorizonsCombat.json")["combat"]["heroCommands"]["commands"]
         expected = {
@@ -280,7 +307,7 @@ class CommandAuthorityContentTest(unittest.TestCase):
             with self.subTest(order=order):
                 self.assertEqual(commands[order]["effects"], effects)
 
-    def test_necromancy_discount_and_independent_primordial_host_are_captured(self):
+    def test_necromancy_discount_and_phoenix_tide_are_captured(self):
         necromancy = self.perks["skills"]["new-horizons:necromancy"]
         lord = necromancy["perks"][-1]
         self.assertEqual(lord["effect"]["parameters"], {"skeletonRequirementDiscountPercent": 90})
@@ -288,11 +315,14 @@ class CommandAuthorityContentTest(unittest.TestCase):
         self.assertEqual(policy["version"], 4)
         self.assertEqual(policy["lordOfTheDeadLeadershipReductionPercent"], 90)
         self.assertEqual(policy["skeletonLeadershipReductionPercent"], [0, 50, 60, 70])
-        primordial = next(row for row in self.perks["skills"]["new-horizons:elementalRebirth"]["perks"]
-                          if row["name"] == "Primordial Host")
-        self.assertEqual(primordial["id"], "new-horizons:elementalRebirth.phoenixSpark")
-        self.assertEqual(primordial["effect"]["parameters"], {"directAttackDamagePercent": 15})
-        self.assertIn("independent of Elemental Attunement", primordial["details"])
+        perks = self.perks["skills"]["new-horizons:elementalRebirth"]["perks"]
+        self.assertEqual(self.perks["elementalAttunementPolicy"], {"version": 2})
+        self.assertNotIn("new-horizons:elementalRebirth.phoenixSpark", [p["id"] for p in perks])
+        phoenix, = [row for row in perks if row["name"] == "Phoenix Tide"]
+        self.assertEqual(phoenix["id"], "new-horizons:elementalRebirth.phoenixTide")
+        self.assertEqual(phoenix["requires"], "expert")
+        self.assertEqual(phoenix["effect"], {"status": "active",
+                                           "description": "Firebirds and Phoenixes ride every tide."})
 
 
 if __name__ == "__main__":

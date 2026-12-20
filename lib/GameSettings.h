@@ -9,6 +9,9 @@
  */
 #pragma once
 
+#include "mapObjects/TownDevelopment.h"
+#include "mapObjects/TownSpecialization.h"
+
 #include "IGameSettings.h"
 #include "mapObjects/NewHorizonsNeutralArmies.h"
 #include "mapObjects/NewHorizonsNeutralCalibration.h"
@@ -55,17 +58,19 @@ class DLL_LINKAGE GameSettings final : public IGameSettings, boost::noncopyable
 		const newHorizonsHeroes::SpecialtySerializationContext & context) const;
 
 public:
-	void validateCommandSerialization(bool supported, bool leadershipSupported = false, bool fourOfferSupported = false, bool estatesSupported = false) const
+	void validateCommandSerialization() const
 	{
-		auto overrides = getAllOverrides();
-		overrides["heroes"]["newHorizonsPerks"] = perkSerializationContext(overrides);
-		newHorizonsHeroes::validateCommandOverrides(overrides, supported, leadershipSupported, fourOfferSupported, estatesSupported);
+		newHorizonsHeroes::validateCommandOverrides(getAllOverrides());
 	}
 	static void validateCombatScalarOverrides(const JsonNode & input, bool finalLuckSupported, bool moraleSupported);
+	static void validateGovernorOverrides(const JsonNode & input, bool supported, bool tracksSupported = true,
+		bool developmentExperienceSupported = true, bool terrainProvisioningSupported = true, int expansionLevel = 2);
+	static void validateGovernorResearchOverrides(const JsonNode & input, bool supported);
 	void validateCombatScalarSerialization(bool finalLuckSupported, bool moraleSupported) const;
-	void validateProtectedAdventureMobilitySerialization(bool supported) const
+	void validateLegacyTownDevelopmentSerialization() const;
+	void validateProtectedAdventureMobilitySerialization() const
 	{
-		newHorizonsProtectedMobility::validateRulesSerialization(getAllOverrides()["magic"]["newHorizons"], supported);
+		newHorizonsProtectedMobility::validateRulesSerialization(getAllOverrides()["magic"]["newHorizons"]);
 	}
 	GameSettings();
 	~GameSettings();
@@ -142,10 +147,10 @@ public:
 			getAllOverrides()["heroes"]["newHorizons"], supported);
 	}
 
-	void validateNewHorizonsNecromancyPolicySerialization(bool supportsV1, bool supportsV2) const
+	void validateNewHorizonsNecromancyPolicySerialization() const
 	{
-		newHorizonsNecromancy::validatePolicySerialization(
-			perkSerializationContext(getAllOverrides()), supportsV1, supportsV2);
+		newHorizonsNecromancy::validatePolicy(
+			perkSerializationContext(getAllOverrides()));
 	}
 
 	void validateNewHorizonsWeightedPerkSerialization(bool supported, bool r2Supported = false, bool strictSupported = false, bool optionalRerollSupported = false, bool passiveFactionSupported = false) const
@@ -195,9 +200,9 @@ public:
 		newHorizonsHeroes::validateNavigationStartSerialization(getAllOverrides()["heroes"]["newHorizons"], supported);
 	}
 
-	void validateDefaultCreatureLineSerialization(bool supported) const
+	void validateDefaultCreatureLineSerialization() const
 	{
-		newHorizonsHeroes::validateDefaultCreatureLineSerialization(getAllOverrides()["heroes"]["newHorizons"], supported);
+		newHorizonsHeroes::validateDefaultCreatureLineSerialization(getAllOverrides()["heroes"]["newHorizons"]);
 	}
 
 	void validateNewHorizonsRemainingStartSerialization(bool supported) const
@@ -233,12 +238,6 @@ public:
 			perkSerializationContext(getAllOverrides()), supported);
 	}
 
-	void validateCrisisCommandSerialization(bool supported) const
-	{
-		newHorizonsHeroes::validateCrisisCommandProfileSerialization(
-			perkSerializationContext(getAllOverrides()), supported);
-	}
-
 	void validateNewHorizonsStartingBookSerialization(bool supported) const
 	{
 		newHorizonsHeroes::validateStartingBookSerialization(
@@ -256,9 +255,7 @@ private:
 		const auto perkContext = perkSerializationContext(overrides);
 		auto commandContext = overrides;
 		commandContext["heroes"]["newHorizonsPerks"] = perkContext;
-		newHorizonsHeroes::validateCommandOverrides(commandContext, h.hasFeature(Handler::Version::NEW_HORIZONS_COMMAND_AUTHORITY),
-			h.hasFeature(Handler::Version::NEW_HORIZONS_LEADERSHIP_EFFICIENCY),
-			h.hasFeature(Handler::Version::NEW_HORIZONS_FOUR_OFFER_PROGRESSION), h.hasFeature(Handler::Version::NEW_HORIZONS_ESTATES));
+		newHorizonsHeroes::validateCommandOverrides(commandContext);
 		newHorizonsNeutralArmies::validateOverrides(overrides, h.hasFeature(Handler::Version::NEW_HORIZONS_NEUTRAL_ARMY_SIZE));
 		newHorizonsNeutralArmies::calibration::validateOverrides(overrides, h.hasFeature(Handler::Version::NEW_HORIZONS_LEADERSHIP_NEUTRAL_CALIBRATION));
 		newHorizonsRecruitmentGrowth::validateOverrides(overrides, h.hasFeature(Handler::Version::NEW_HORIZONS_RECRUITMENT_GROWTH));
@@ -270,10 +267,8 @@ private:
 			h.hasFeature(Handler::Version::NEW_HORIZONS_SORCERY_REVISION));
 		newHorizonsHeroes::validateNavigationStartSerialization(overrides["heroes"]["newHorizons"],
 			h.hasFeature(Handler::Version::NEW_HORIZONS_NAVIGATION_START_REPLACEMENTS));
-		newHorizonsHeroes::validateDefaultCreatureLineSerialization(overrides["heroes"]["newHorizons"],
-			h.hasFeature(Handler::Version::NEW_HORIZONS_DEFAULT_CREATURE_LINE_SUCCESSORS));
-		newHorizonsProtectedMobility::validateRulesSerialization(overrides["magic"]["newHorizons"],
-			h.hasFeature(Handler::Version::NEW_HORIZONS_PROTECTED_ADVENTURE_BARRIERS));
+		newHorizonsHeroes::validateDefaultCreatureLineSerialization(overrides["heroes"]["newHorizons"]);
+		newHorizonsProtectedMobility::validateRulesSerialization(overrides["magic"]["newHorizons"]);
 		newHorizonsMagic::validateTravelDayEndSerialization(overrides["magic"]["newHorizons"],
 			h.hasFeature(Handler::Version::NEW_HORIZONS_WATER_WALK_DAY_END),
 			h.hasFeature(Handler::Version::NEW_HORIZONS_FLY_DAY_END));
@@ -285,8 +280,7 @@ private:
 			h.hasFeature(Handler::Version::NEW_HORIZONS_PLAGUEBEARER));
 		newHorizonsHeroes::validateSylvanTacticsSerialization(perkContext,
 			h.hasFeature(Handler::Version::NEW_HORIZONS_SYLVAN_TACTICS));
-		newHorizonsHeroes::validateCrisisCommandProfileSerialization(perkContext,
-			h.hasFeature(Handler::Version::NEW_HORIZONS_CRISIS_COMMAND));
+		newHorizonsHeroes::validateRosterPolicyFormats(perkContext, overrides["heroes"]["newHorizons"], newHorizonsHeroes::RosterFormatSupport::of(h), true);
 		newHorizonsHeroes::validateStartingDevelopmentSerialization(overrides["heroes"]["newHorizons"],
 			h.hasFeature(Handler::Version::NEW_HORIZONS_STARTING_DEVELOPMENT_PROFILES));
 		newHorizonsHeroes::validateStartingBookSerialization(overrides["heroes"]["newHorizons"],
@@ -309,9 +303,7 @@ private:
 			h.hasFeature(Handler::Version::NEW_HORIZONS_REMAINING_SPELL_SPECIALTIES));
 		newHorizonsLighthouse::validateRulesSerialization(overrides["heroes"]["newHorizons"],
 			h.hasFeature(Handler::Version::NEW_HORIZONS_LIGHTHOUSE_DEPARTURE));
-		newHorizonsNecromancy::validatePolicySerialization(perkContext,
-			h.hasFeature(Handler::Version::NEW_HORIZONS_SKELETON_NECROMANCY),
-			h.hasFeature(Handler::Version::NEW_HORIZONS_NECROMANCY_POLICY_V2));
+		newHorizonsNecromancy::validatePolicy(perkContext);
 		newHorizonsHeroes::validateWeightedPerkSerialization(perkContext,
 			h.hasFeature(Handler::Version::NEW_HORIZONS_WEIGHTED_PERKS_AND_DRUID_SPECIALTIES), h.hasFeature(Handler::Version::NEW_HORIZONS_R2_PERK_OFFERS),
 			h.hasFeature(Handler::Version::NEW_HORIZONS_STRICT_PERK_PROGRESSION),
@@ -339,25 +331,20 @@ private:
 		const auto perkContext = perkSerializationContext(overrides);
 		auto commandContext = overrides;
 		commandContext["heroes"]["newHorizonsPerks"] = perkContext;
-		newHorizonsHeroes::validateCommandOverrides(commandContext, h.hasFeature(Handler::Version::NEW_HORIZONS_COMMAND_AUTHORITY),
-			h.hasFeature(Handler::Version::NEW_HORIZONS_LEADERSHIP_EFFICIENCY),
-			h.hasFeature(Handler::Version::NEW_HORIZONS_FOUR_OFFER_PROGRESSION), h.hasFeature(Handler::Version::NEW_HORIZONS_ESTATES));
+		newHorizonsHeroes::validateCommandOverrides(commandContext);
 		validateCombatScalarOverrides(overrides,
 			h.hasFeature(Handler::Version::NEW_HORIZONS_FINAL_LUCK),
 			h.hasFeature(Handler::Version::NEW_HORIZONS_MORALE_EXTRA_DAMAGE));
 		newHorizonsMagic::validateCanonicalSpellClausesSerialization(overrides["magic"]["newHorizons"],
 			h.hasFeature(Handler::Version::NEW_HORIZONS_IMPLOSION),
 			h.hasFeature(Handler::Version::NEW_HORIZONS_SORCERY_REVISION));
-		newHorizonsHeroes::validateDefaultCreatureLineSerialization(overrides["heroes"]["newHorizons"],
-			h.hasFeature(Handler::Version::NEW_HORIZONS_DEFAULT_CREATURE_LINE_SUCCESSORS));
+		newHorizonsHeroes::validateDefaultCreatureLineSerialization(overrides["heroes"]["newHorizons"]);
 		newHorizonsHeroes::validateSylvanTacticsSerialization(perkContext,
 			h.hasFeature(Handler::Version::NEW_HORIZONS_SYLVAN_TACTICS));
-		newHorizonsHeroes::validateCrisisCommandProfileSerialization(perkContext,
-			h.hasFeature(Handler::Version::NEW_HORIZONS_CRISIS_COMMAND));
+		newHorizonsHeroes::validateRosterPolicyFormats(perkContext, overrides["heroes"]["newHorizons"], newHorizonsHeroes::RosterFormatSupport::of(h), false);
 		newHorizonsHeroes::validateNavigationStartSerialization(overrides["heroes"]["newHorizons"],
 			h.hasFeature(Handler::Version::NEW_HORIZONS_NAVIGATION_START_REPLACEMENTS));
-		newHorizonsProtectedMobility::validateRulesSerialization(overrides["magic"]["newHorizons"],
-			h.hasFeature(Handler::Version::NEW_HORIZONS_PROTECTED_ADVENTURE_BARRIERS));
+		newHorizonsProtectedMobility::validateRulesSerialization(overrides["magic"]["newHorizons"]);
 		newHorizonsMagic::validateTravelDayEndSerialization(overrides["magic"]["newHorizons"],
 			h.hasFeature(Handler::Version::NEW_HORIZONS_WATER_WALK_DAY_END),
 			h.hasFeature(Handler::Version::NEW_HORIZONS_FLY_DAY_END));
@@ -389,9 +376,7 @@ private:
 			h.hasFeature(Handler::Version::NEW_HORIZONS_REMAINING_SPELL_SPECIALTIES));
 		newHorizonsLighthouse::validateRulesSerialization(overrides["heroes"]["newHorizons"],
 			h.hasFeature(Handler::Version::NEW_HORIZONS_LIGHTHOUSE_DEPARTURE));
-		newHorizonsNecromancy::validatePolicySerialization(perkContext,
-			h.hasFeature(Handler::Version::NEW_HORIZONS_SKELETON_NECROMANCY),
-			h.hasFeature(Handler::Version::NEW_HORIZONS_NECROMANCY_POLICY_V2));
+		newHorizonsNecromancy::validatePolicy(perkContext);
 		newHorizonsHeroes::validateWeightedPerkSerialization(perkContext,
 			h.hasFeature(Handler::Version::NEW_HORIZONS_WEIGHTED_PERKS_AND_DRUID_SPECIALTIES), h.hasFeature(Handler::Version::NEW_HORIZONS_R2_PERK_OFFERS),
 			h.hasFeature(Handler::Version::NEW_HORIZONS_STRICT_PERK_PROGRESSION),
@@ -418,6 +403,27 @@ public:
 		if (h.saving)
 		{
 			JsonNode overrides = getAllOverrides();
+			// Loading gives an uncaptured town specialization setting its empty entry
+			// (loadSavedOverrides); write that entry as absent again, so a reloaded world
+			// saves the bytes it was loaded from and every format writes the same absence.
+			if(overrides.Struct().contains("towns") && overrides["towns"].Struct().contains(newHorizonsTowns::SPECIALIZATION_SETTING)
+				&& overrides["towns"][newHorizonsTowns::SPECIALIZATION_SETTING].isStruct()
+				&& overrides["towns"][newHorizonsTowns::SPECIALIZATION_SETTING].Struct().empty())
+			{
+				overrides["towns"].Struct().erase(newHorizonsTowns::SPECIALIZATION_SETTING);
+				if(overrides["towns"].Struct().empty())
+					overrides.Struct().erase("towns");
+			}
+			validateGovernorOverrides(overrides, h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNORS),
+				h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNOR_PROJECT_TRACKS),
+				h.hasFeature(Handler::Version::NEW_HORIZONS_TOWN_SPECIALIZATIONS),
+				h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNOR_TERRAIN_PROTOTYPES),
+				h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNOR_PROJECT_EXPANSION) + h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNOR_FACTION_PROGRAMS));
+			newHorizonsTowns::validateSpecializationOverrides(overrides,
+				h.hasFeature(Handler::Version::NEW_HORIZONS_TOWN_SPECIALIZATIONS),
+				h.hasFeature(Handler::Version::NEW_HORIZONS_TOWN_NAME_SPECIALIZATIONS));
+			newHorizonsTowns::validateTownConstructionOverrides(overrides, h.hasFeature(Handler::Version::NEW_HORIZONS_TOWN_SPECIALIZATIONS));
+			validateGovernorResearchOverrides(overrides, h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNOR_RESEARCH));
 			validateWrite(h, overrides);
 			h & overrides;
 		}
@@ -425,6 +431,16 @@ public:
 		{
 			JsonNode overrides;
 			h & overrides;
+			validateGovernorOverrides(overrides, h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNORS),
+				h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNOR_PROJECT_TRACKS),
+				h.hasFeature(Handler::Version::NEW_HORIZONS_TOWN_SPECIALIZATIONS),
+				h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNOR_TERRAIN_PROTOTYPES),
+				h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNOR_PROJECT_EXPANSION) + h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNOR_FACTION_PROGRAMS));
+			newHorizonsTowns::validateSpecializationOverrides(overrides,
+				h.hasFeature(Handler::Version::NEW_HORIZONS_TOWN_SPECIALIZATIONS),
+				h.hasFeature(Handler::Version::NEW_HORIZONS_TOWN_NAME_SPECIALIZATIONS));
+			newHorizonsTowns::validateTownConstructionOverrides(overrides, h.hasFeature(Handler::Version::NEW_HORIZONS_TOWN_SPECIALIZATIONS));
+			validateGovernorResearchOverrides(overrides, h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNOR_RESEARCH));
 			validateRead(h, overrides);
 			loadSavedOverrides(overrides);
 		}

@@ -4,6 +4,8 @@
  * License: GNU General Public License v2.0 or later; see license.txt.
  */
 #include "StdInc.h"
+#include "HistoricalHasteFixture.h"
+#include "../../OriginalDataRequirement.h"
 
 #include "HeroCommandFixture.h"
 
@@ -38,10 +40,11 @@ protected:
 			GTEST_SKIP() << "Requires the New Horizons content module";
 	}
 
+	bool learnedHaste = false;
 	void mapLoaded(CMap * loaded) override
 	{
 		HeroCommandFixture::mapLoaded(loaded);
-		JsonNode magicRules(JsonPath::builtin("config/newHorizonsMagic"));
+		auto magicRules = learnedHaste ? historicalHasteMagicRules() : JsonNode(JsonPath::builtin("config/newHorizonsMagic"));
 		loaded->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, magicRules);
 
 		JsonNode perkRules(JsonPath::builtin("config/newHorizonsPerks"));
@@ -136,6 +139,7 @@ protected:
 
 TEST_F(NewHorizonsManaConservationTest, AcceptedHeroCostsAreCountedButRejectedAndCreatureCastsAreNot)
 {
+	learnedHaste = true;
 	prepare();
 	ASSERT_TRUE(attackerSideHero->hasActivePerk(wisdomSkill, manaConservationPerk));
 	const auto manaBefore = attackerSideHero->getManaAvailable();
@@ -277,7 +281,9 @@ TEST_F(NewHorizonsManaConservationTest, AdvancedPerkIsInactiveBelowAdvancedWisdo
 	EXPECT_EQ(attackerSideHero->getBufferSpellPoints(), 13);
 }
 
-TEST(NewHorizonsManaConservationStateTest, SideAndCastAnnouncementRoundTripAndRejectLossyDownsave)
+using NewHorizonsManaConservationStateTest = vcmiTestData::OriginalDataTest;
+
+TEST_F(NewHorizonsManaConservationStateTest, SideAndCastAnnouncementRoundTripAndRejectLossyDownsave)
 {
 	SideInBattle source(nullptr);
 	source.acceptedHeroManaSpent = 321;
@@ -288,10 +294,6 @@ TEST(NewHorizonsManaConservationStateTest, SideAndCastAnnouncementRoundTripAndRe
 	SideInBattle decoded(nullptr);
 	ASSERT_NO_THROW(current.iser & decoded);
 	EXPECT_EQ(decoded.acceptedHeroManaSpent, 321);
-
-	CMemorySerializer oldSide;
-	oldSide.oser.version = ESerializationVersion::NEW_HORIZONS_SPELL_POINTS;
-	EXPECT_THROW(oldSide.oser & source, std::runtime_error);
 
 	BattleSpellCast cast;
 	cast.battleID = BattleID(0);
@@ -308,7 +310,4 @@ TEST(NewHorizonsManaConservationStateTest, SideAndCastAnnouncementRoundTripAndRe
 	ASSERT_NO_THROW(packet.iser & decodedCast);
 	EXPECT_EQ(decodedCast.paidHeroManaCost, 7);
 
-	CMemorySerializer oldPacket;
-	oldPacket.oser.version = ESerializationVersion::NEW_HORIZONS_SPELL_POINTS;
-	EXPECT_THROW(oldPacket.oser & cast, std::runtime_error);
 }

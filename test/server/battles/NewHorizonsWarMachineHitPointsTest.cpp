@@ -62,8 +62,8 @@ TEST_F(NewHorizonsWarMachineHitPointsTest, LoadedMachineDefinitionsUseCanonicalH
 	const std::array<ExpectedWarMachine, 4> expected = {{
 		{"core:ballista", creature("core:ballista"), 300},
 		{"core:catapult", creature("core:catapult"), 500},
-		{"core:firstAidTent", creature("core:firstAidTent"), 250},
-		{"core:ammoCart", creature("core:ammoCart"), 250}
+		{"core:firstAidTent", creature("core:firstAidTent"), 4}, // hit markers, support-machine policy 2
+		{"core:ammoCart", creature("core:ammoCart"), 4}
 	}};
 
 	for(const auto & row : expected)

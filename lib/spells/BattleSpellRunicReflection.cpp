@@ -4,6 +4,7 @@
 #include "CSpell.h"
 #include "NewHorizonsRunicReflection.h"
 #include "NewHorizonsMetamagicEffects.h"
+#include "NewHorizonsMetamagicCore.h"
 #include "NewHorizonsNaturesWrath.h"
 #include "NewHorizonsPandemonium.h"
 #include "../combatScripts/nativeEvents/NativeEventCommon.h"
@@ -82,9 +83,9 @@ bool BattleSpellMechanics::isRunicReflection(const battle::Unit * unit) const
 		|| battle()->battleGetOwner(unit) == battle()->sideToPlayer(effectiveCasterSide()))
 		return false;
 	const auto sample = std::ranges::find(resistanceRolls, unit->unitId(), &ResistanceRoll::unitId);
-	return sample != resistanceRolls.end() && sample->probability < 100 && sample->resisted
-		&& newHorizonsRunicReflection::outcome(sample->probability,
-			newHorizonsRunicReflection::nativeChance(*unit), sample->sample, true)
+	return sample != resistanceRolls.end() && sample->probabilityBasisPoints < 10000 && sample->resisted
+		&& newHorizonsRunicReflection::outcomeBasisPoints(sample->probabilityBasisPoints,
+			newHorizonsRunicReflection::nativeChance(*unit), sample->sample.basisPoints(), true)
 			== newHorizonsRunicReflection::Outcome::Reflect;
 }
 
@@ -171,9 +172,16 @@ void BattleSpellMechanics::prepareRunicReflections(BattleSpellCast & cast, vstd:
 			MetaString text; text.appendTextID("new-horizons.combat.runicEndurance.reflected");
 			feedback.lines.push_back(std::move(text)); activeResistanceServer->apply(feedback);
 		}
-		const int probability = std::min(recipient->magicResistance(), 100);
-		const auto draw = [&] { return rng.nextInt(0, 99) < probability; };
-		const bool resisted = probability > 0 && probability < 100
+		const int probability = recipient->magicResistance() >= 100 ? 10000
+			: newHorizonsMetamagic::normalResistanceBasisPoints(*this, recipient);
+		const bool precise = probability % 100 != 0;
+		const auto draw = [&]
+		{
+			const ResistanceSample sample{rng.nextInt(0, precise ? 9999 : 99),
+				precise ? ResistanceSample::Scale::BasisPoints : ResistanceSample::Scale::Percent};
+			return sample.resists(probability);
+		};
+		const bool resisted = probability > 0 && probability < 10000
 			? activeResistanceServer->resolveAdverseCombatRoll(battle()->getBattle()->getBattleID(),
 				casterSide, true, false, draw) : draw();
 		if(resisted)

@@ -6,6 +6,7 @@
  */
 #include "StdInc.h"
 #include "ProjectedUnitMagicResistance.h"
+#include "resistance/ResistanceAttack.h"
 #include "../bonuses/ProjectedBonusRoster.h"
 #include "../spells/NewHorizonsMagic.h"
 #include <stdexcept>
@@ -31,4 +32,9 @@ battle::Units battle::ProjectedUnitMagicResistance::adjacentUnits(const Unit & u
 bool battle::ProjectedUnitMagicResistance::newHorizonsRulesActive() const
 {
 	return newHorizonsMagic::rulesActive(magicRules);
+}
+
+bool battle::ProjectedUnitMagicResistance::resistanceRulesActive() const
+{
+	return resistance::rulesActive(magicRules);
 }

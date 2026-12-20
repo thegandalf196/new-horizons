@@ -12,6 +12,8 @@
 #include "TownBuildingInstance.h"
 
 #include "CGTownInstance.h"
+#include "GovernorFactionProjects.h"
+#include "GovernorFactionVisits.h"
 #include "../callback/IGameInfoCallback.h"
 #include "../callback/IGameEventCallback.h"
 #include "CGHeroInstance.h"
@@ -142,7 +144,18 @@ void TownRewardableBuildingInstance::setProperty(ObjProperty what, ObjPropertyID
 
 void TownRewardableBuildingInstance::heroLevelUpDone(IGameEventCallback & gameEvents, const CGHeroInstance *hero) const
 {
-	grantRewardAfterLevelup(gameEvents, configuration.info.at(selectedReward), town, hero);
+	grantBonusesKeepingVisitDayMovement(gameEvents, configuration.info.at(selectedReward), hero);
+}
+
+void TownRewardableBuildingInstance::grantBonusesKeepingVisitDayMovement(IGameEventCallback & gameEvents,
+	const Rewardable::VisitInfo & info, const CGHeroInstance * hero) const
+{
+	// A building that raises maximum Movement (the Stables) also raises the
+	// visit day's remaining Movement by the same amount.
+	const int movementLimitBefore = hero->movementPointsLimit();
+	grantRewardAfterLevelup(gameEvents, info, town, hero);
+	if(const int raised = hero->movementPointsLimit() - movementLimitBefore; raised > 0)
+		gameEvents.setMovePoints(hero->id, hero->movementPointsRemaining() + raised);
 }
 
 void TownRewardableBuildingInstance::blockingDialogAnswered(IGameEventCallback & gameEvents, const CGHeroInstance *hero, int32_t answer) const
@@ -152,13 +165,13 @@ void TownRewardableBuildingInstance::blockingDialogAnswered(IGameEventCallback &
 
 void TownRewardableBuildingInstance::grantReward(IGameEventCallback & gameEvents, ui32 rewardID, const CGHeroInstance * hero) const
 {
-	grantRewardBeforeLevelup(gameEvents, configuration.info.at(rewardID), hero);
+	auto rewardInfo = configuration.info.at(rewardID);
+	rewardInfo.reward.manaBuffer = newHorizonsGovernors::factionBufferReward(this, rewardInfo.reward.manaBuffer);
+	grantRewardBeforeLevelup(gameEvents, rewardInfo, hero);
 	
 	// hero is not blocked by levelup dialog - grant remainder immediately
 	if(!gameEvents.isVisitCoveredByAnotherQuery(town, hero))
-	{
-		grantRewardAfterLevelup(gameEvents, configuration.info.at(rewardID), town, hero);
-	}
+		grantBonusesKeepingVisitDayMovement(gameEvents, configuration.info.at(rewardID), hero);
 }
 
 bool TownRewardableBuildingInstance::wasVisited(const CGHeroInstance * contextHero) const
@@ -199,7 +212,12 @@ void TownRewardableBuildingInstance::onHeroVisit(IGameEventCallback & gameEvents
 	assert(town->hasBuilt(getBuildingType()));
 
 	if(town->hasBuilt(getBuildingType()))
+	{
+		// Governor programs scale the authored reward before the visit; see GovernorFactionVisits.
+		if(const auto updated = newHorizonsGovernors::factionVisitConfiguration(*this, configuration))
+			gameEvents.setRewardableObjectConfiguration(town->id, getBuildingType(), *updated);
 		doHeroVisit(gameEvents, h);
+	}
 }
 
 const IObjectInterface * TownRewardableBuildingInstance::getObject() const

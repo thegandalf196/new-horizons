@@ -22,6 +22,7 @@
 #include <string>
 
 class CGHeroInstance;
+class CArtifact;
 
 class CAnimation;
 class BattleInterface;
@@ -40,6 +41,11 @@ class BattleHero : public CIntObject
 
 	std::shared_ptr<CAnimation> animation;
 	std::shared_ptr<CAnimation> flagAnimation;
+	const CArtifact * displayedCart = nullptr;
+	std::shared_ptr<IImage> cartFrame;
+	void renderSupplyCart(Canvas & canvas);
+	/// Screen area of the displayed Cart prop; empty without one.
+	Rect cartArea() const;
 	std::map<CastingGlowKey, std::shared_ptr<const CastingGlowFrames>> castingGlowCache;
 	std::set<CastingGlowKey> unavailableCastingGlows;
 	std::shared_ptr<const CastingGlowFrames> activeCastingGlow;
@@ -77,6 +83,8 @@ public:
 
 	void heroLeftClicked();
 	void heroRightClicked() const;
+	/// Right-click inspection of the decorative Cart prop. Returns false outside it.
+	bool showCartPopup(const Point & cursorPosition) const;
 
 	BattleHero(const BattleInterface & owner, const CGHeroInstance * hero, bool defender);
 };

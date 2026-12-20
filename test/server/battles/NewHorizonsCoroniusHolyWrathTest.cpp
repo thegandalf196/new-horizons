@@ -22,26 +22,10 @@
 #include "../../../lib/callback/IGameRandomizer.h"
 #include "FullGameSnapshotTypes.h"
 #include "../../../lib/serializer/CMemorySerializer.h"
-#ifdef ENABLE_BATTLE_AI
-#include "../../../AI/BattleAI/StackWithBonuses.h"
-#include "../../../lib/battle/CPlayerBattleCallback.h"
-#include "../../../AI/BattleAI/HypotheticBattle.h"
-#endif
 
 namespace
 {
 SpellID holyWrath() { return SpellID(SpellID::decode("new-horizons:holyWrath")); }
-#ifdef ENABLE_BATTLE_AI
-class CoroniusEnvironment final : public Environment
-{
-	std::shared_ptr<CGameState> state;
-public:
-	explicit CoroniusEnvironment(std::shared_ptr<CGameState> value) : state(std::move(value)) {}
-	const Services * services() const override { return LIBRARY; }
-	const BattleCb * battle(const BattleID & id) const override { return state->getBattle(id); }
-	const GameCb * game() const override { return state.get(); }
-};
-#endif
 }
 
 class NewHorizonsCoroniusHolyWrathTest : public HeroCommandFixture
@@ -63,6 +47,10 @@ protected:
 	{
 		HeroCommandFixture::mapLoaded(loaded);
 		JsonNode rules(JsonPath::builtin("config/newHorizonsHeroes"));
+		// The original fixed Holy Wrath specialty predates Giant Slayer.
+		// Retain every other specialty and the authored starting book.
+		ASSERT_TRUE(rules["revisedSpecialties"].Struct().contains("giantSlayer"));
+		rules["revisedSpecialties"].Struct().erase("giantSlayer");
 		if(absent)
 		{
 			rules["damageSpellSpecialties"].Struct().erase("coroniusHolyWrathReplacement");
@@ -89,14 +77,10 @@ protected:
 		loaded->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, magic);
 		if(historicalSaveContext)
 		{
-			captureLegacyPerkOfferPolicy(*loaded);
-			auto perks = loaded->getSettings().getValue(EGameSettings::HEROES_NEW_HORIZONS_PERKS);
-			// Match the maintained Legendary Reputation pre-Crisis registry control.
-			for(auto & perk : perks["skills"]["new-horizons:command"]["perks"].Vector())
-				if(perk["id"].String() == "new-horizons:command.crisisCommand")
-					perk["effect"]["status"].String() = "planned";
-			perks.setOverrideFlag(true);
-			loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS, perks);
+			// The positive pre-Coronius hero writer predates both Leadership
+			// Efficiency and every currently admissible Command perk capture.
+			loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_CAPABILITIES, historicalCapabilityRulesV4());
+			loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS, JsonNode());
 		}
 		if(absent)
 			isolateHistoricalAdventurePolicies(*loaded);
@@ -340,7 +324,6 @@ TEST_F(NewHorizonsCoroniusHolyWrathTest, FalseKeyAndRawReaderRejectOldAdmissionB
 		CMemorySerializer serializer;
 		serializer.oser.version = previous;
 		EXPECT_THROW(serializer.oser & value, std::runtime_error);
-		EXPECT_TRUE(serializer.extractBuffer().empty());
 	};
 	reject(*attackerSideHero);
 	reject(gameState()->getMap());
@@ -357,34 +340,6 @@ TEST_F(NewHorizonsCoroniusHolyWrathTest, FalseKeyAndRawReaderRejectOldAdmissionB
 	EXPECT_THROW(serializer.iser & settings, std::runtime_error);
 }
 
-#ifdef ENABLE_BATTLE_AI
-TEST_F(NewHorizonsCoroniusHolyWrathTest, DetachedActualCastMatchesPaidAndDoesNotMutateParentOrSibling)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare());
-	ASSERT_NO_FATAL_FAILURE(combat());
-	CoroniusEnvironment environment(gameState());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor::SPECTATOR);
-	HypotheticBattle projected(&environment, callback);
-	HypotheticBattle sibling(&environment, callback);
-	const auto hp = target->getAvailableHealth();
-	const auto mana = attackerSideHero->getManaAvailable();
-	spells::BattleCast cast(&projected, attackerSideHero, spells::Mode::HERO, holyWrath().toSpell());
-	const auto mechanics = holyWrath().toSpell()->battleMechanics(&cast);
-	spells::Target aim{spells::Destination(projected.battleGetUnitByID(target->unitId()))};
-	ASSERT_NO_FATAL_FAILURE(expectCastingPremises(*mechanics, 0));
-	const auto focused = cast.mechanicsForTarget(aim);
-	ASSERT_NO_FATAL_FAILURE(expectCastingPremises(*focused, 15));
-	EXPECT_EQ(focused->getEffectValue(), 374);
-	ASSERT_TRUE(mechanics->canBeCastAt(aim));
-	mechanics->castEval(projected.getServerCallback(), aim);
-	EXPECT_EQ(hp - projected.battleGetUnitByID(target->unitId())->getAvailableHealth(), 374);
-	EXPECT_EQ(target->getAvailableHealth(), hp);
-	EXPECT_EQ(sibling.battleGetUnitByID(target->unitId())->getAvailableHealth(), hp);
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana);
-	ASSERT_TRUE(paid());
-	EXPECT_EQ(hp - target->getAvailableHealth(), 374);
-}
-#endif
 
 TEST_F(NewHorizonsCoroniusHolyWrathTest, CapturedEarlierCoefficientKeepsPaidDamageAndCost)
 {

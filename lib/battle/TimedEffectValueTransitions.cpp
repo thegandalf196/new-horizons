@@ -22,6 +22,7 @@ bool activationContinuation(BattleUnitTurnReason reason)
 	return reason == BattleUnitTurnReason::CRISIS_ORDER || reason == BattleUnitTurnReason::CRISIS_RESUME
 		|| reason == BattleUnitTurnReason::ACTION_REJECTED || reason == BattleUnitTurnReason::MASTER_GATE_CONTINUATION
 		|| reason == BattleUnitTurnReason::PURSUIT_CONTINUATION || reason == BattleUnitTurnReason::DREAD_CAVALRY_CONTINUATION
+		|| reason == BattleUnitTurnReason::POST_MOVE_CONTINUATION
 		|| reason == BattleUnitTurnReason::RANGED_ATTACK_CONTINUATION;
 }
 bool activationExpires(const Bonus & bonus, BattleUnitTurnReason reason,

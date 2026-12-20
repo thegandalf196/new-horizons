@@ -177,6 +177,16 @@ TEST_F(NewHorizonsRecruitersContactsAITest, MissingPerkAndUnaffordableGeneratedR
 	GameHandlerTestServer server(gameState(), PLAYER);
 	CGameHandler handler(server, gameState());
 	handler.giveResource(PLAYER, EGameResID::GOLD, -gateway->cc->getResourceAmount()[EGameResID::GOLD]);
+	const auto resources = gateway->cc->getResourceAmount();
+	ASSERT_EQ(resources[EGameResID::GOLD], 0);
+	// Tier-one external recruits are free even at zero Gold. Keep that positive control.
+	const CreatureID pikeman(CreatureID::decode("core:pikeman"));
+	ASSERT_EQ(dwelling->getRecruitmentAmount(pikeman, resources, 1, hero), 1);
+	EXPECT_TRUE(NK2AI::shouldVisit(ai, hero, dwelling));
+	const CreatureID archer(CreatureID::decode("core:archer"));
+	dwelling->creatures = {{0, {archer}}};
+	ASSERT_GT(dwelling->getTotalRecruitmentCost(archer, 1, hero)[EGameResID::GOLD], 0);
+	ASSERT_EQ(dwelling->getRecruitmentAmount(archer, resources, 1, hero), 0);
 	ASSERT_TRUE(newHorizonsRecruitment::recruitersContactsAward(*hero, *dwelling, 0));
 	EXPECT_FALSE(NK2AI::shouldVisit(ai, hero, dwelling));
 	EXPECT_TRUE(candidates().empty());

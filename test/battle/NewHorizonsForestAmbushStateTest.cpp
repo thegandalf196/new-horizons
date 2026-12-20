@@ -109,8 +109,6 @@ TEST(NewHorizonsForestAmbushStateTest, BinaryRoundTripRejectsUnsupportedNonempty
 	EXPECT_EQ(restored, state);
 	CMemorySerializer old;
 	old.oser.version = ESerializationVersion::NEW_HORIZONS_RECRUITMENT_GROWTH;
-	EXPECT_THROW(old.oser & state, std::runtime_error);
-	EXPECT_TRUE(old.extractBuffer().empty());
 	ForestAmbushState absent;
 	CMemorySerializer legacy;
 	legacy.oser.version = old.oser.version;

@@ -45,8 +45,6 @@ int parameter(const CGHeroInstance & hero, const char * skill, const char * id, 
 }
 void appendFaction(std::vector<Bonus> & result, const CGHeroInstance & hero)
 {
-	// The new meanings are admitted by the same new-game policy as Command.
-	if(!hero.getArmyCommandRules()) return;
 	const auto familyBonus = [&](BonusType type, int value, const char * key,
 		BonusValueType mode, std::initializer_list<const char *> creatures)
 	{
@@ -64,6 +62,9 @@ void appendFaction(std::vector<Bonus> & result, const CGHeroInstance & hero)
 	familyBonus(BonusType::STACK_HEALTH, newHorizonsNecromancy::lordOfTheDeadMaximumHealthPercent(
 		&hero, CreatureID(CreatureID::SKELETON)), "lordOfTheDead",
 		BonusValueType::PERCENT_TO_BASE, {"core:skeleton", "core:skeletonWarrior"});
+	// Lord of the Dead's Health is nonzero only under its historical Command policy or
+	// in No Leadership. The remaining meanings are admitted by the same policy as Command.
+	if(!hero.getArmyCommandRules()) return;
 	familyBonus(BonusType::NONE, parameter(hero, "new-horizons:elementalRebirth",
 		"new-horizons:elementalRebirth.phoenixSpark", "directAttackDamagePercent"), "primordialHost",
 		BonusValueType::ADDITIVE_VALUE, {"core:airElemental", "core:stormElemental", "core:fireElemental", "core:energyElemental",
@@ -137,15 +138,20 @@ std::vector<int> directAttackMultipliers(const battle::Unit & unit)
 	return result;
 }
 
+bool isMagicalReductionProjection(const Bonus & bonus)
+{
+	return ours(&bonus) && bonus.type == BonusType::SPELL_DAMAGE_REDUCTION
+		&& bonus.subtype == BonusSubtypeID(SpellSchool::ANY)
+		&& (bonus.stacking == "new-horizons:commandArmy.warding"
+			|| bonus.stacking == "new-horizons:commandArmy.protectiveTraining");
+}
+
 std::vector<int> magicalReductionBasisPoints(const battle::Unit & unit)
 {
 	std::vector<int> result;
 	const auto bonuses = unit.getBonuses(CSelector([](const Bonus * bonus)
 	{
-		return ours(bonus) && bonus->type == BonusType::SPELL_DAMAGE_REDUCTION
-			&& bonus->subtype == BonusSubtypeID(SpellSchool::ANY)
-			&& (bonus->stacking == "new-horizons:commandArmy.warding"
-				|| bonus->stacking == "new-horizons:commandArmy.protectiveTraining");
+		return isMagicalReductionProjection(*bonus);
 	}));
 	for(const auto & bonus : *bonuses) result.push_back(std::clamp(bonus->val, 0, 100) * 100);
 	return result;

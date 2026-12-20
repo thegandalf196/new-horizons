@@ -12,6 +12,7 @@
 #include "../../lib/entities/hero/NewHorizonsGenieSage.h"
 #include "../windows/SylvanFactionStatusPresentation.h"
 #include "StackInfoBasicPanel.h"
+#include "../../lib/battle/NewHorizonsSylvanAmbush.h"
 #include "ShieldPresentation.h"
 #include "StackTemporaryStatusPresenter.h"
 #include "SummonLifetimePresentation.h"
@@ -34,6 +35,7 @@
 #include "../../lib/battle/NewHorizonsBattlecraft.h"
 #include "../../lib/battle/NewHorizonsFrozen.h"
 #include "../../lib/battle/CPlayerBattleCallback.h"
+#include "../widgets/SupportEquipmentPresentation.h"
 #include "../../lib/battle/IBattleState.h"
 #include "../../lib/battle/BattleInfo.h"
 #include "../../lib/battle/NewHorizonsSoulChain.h"
@@ -136,7 +138,8 @@ newHorizonsBattleStatus::DefendStatus currentDefendStatus(
 		return result;
 
 	result.defending = true;
-	if(!battleCallback || !newHorizonsCombatSkills::isOrdinaryCreatureAttacker(stack))
+	result.holding = stack->holding();
+	if(!result.holding || !battleCallback || !newHorizonsCombatSkills::isOrdinaryCreatureAttacker(stack))
 		return result;
 
 	const auto ownerSide = battleCallback->playerToSide(battleCallback->battleGetOwner(stack));
@@ -164,7 +167,7 @@ newHorizonsBattleStatus::DefendStatus currentDefendStatus(
 		const auto stackSide = stack->unitSide();
 		sharedCoverApplies = std::any_of(adjacentUnits.begin(), adjacentUnits.end(), [stackSide](const auto * adjacent)
 		{
-			return adjacent->unitSide() == stackSide && adjacent->defended()
+			return adjacent->unitSide() == stackSide && adjacent->holding()
 				&& newHorizonsCombatSkills::isOrdinaryCreatureAttacker(adjacent);
 		});
 	}
@@ -348,6 +351,10 @@ newHorizonsBattleStatus::StackInfoStatusSnapshot currentStackInfoStatus(
 	if(stack)
 	{
 		result.forestAmbush = stack->forestAmbush;
+		result.sylvanConcealed = newHorizonsSylvanAmbush::concealed(stack);
+		result.sylvanStrikeReady = newHorizonsSylvanAmbush::strikeReady(stack);
+		if(battleCallback)
+			result.sylvanHuntingPackRounds = newHorizonsSylvanAmbush::huntingPackRoundsRemaining(*battleCallback, stack);
 		result.frozen = stack->alive() && newHorizonsFrozen::isFrozen(*stack);
 		if(result.frozen && battleCallback && battleCallback->getBattle())
 			result.frozenShatterBonusPercent = newHorizonsFrozen::shatterBonusPercent(battleCallback->getBattle()->getMagicRules());
@@ -355,7 +362,7 @@ newHorizonsBattleStatus::StackInfoStatusSnapshot currentStackInfoStatus(
 		result.confusion = newHorizonsBattleStatus::confusionStatus(*confusionMarkers, stack->confusionState);
 		result.battleForm = newHorizonsStackSpellPresentation::battleFormStatus(*stack);
 		result.temporaryCreatures = newHorizonsBattleStatus::makeTemporaryCreatureStatus(
-			stack->health.getResurrected());
+			stack->getHealth().getResurrected());
 		const auto retributionProtectionBonuses = stack->getBonuses(
 			Selector::type()(BonusType::DIVINE_RETRIBUTION));
 		if(retributionProtectionBonuses)
@@ -407,10 +414,9 @@ newHorizonsBattleStatus::StackInfoStatusSnapshot currentStackInfoStatus(
 
 			const auto remainingRounds = spellBonuses->empty()
 				? 0 : std::max<int>(0, spellBonuses->front()->turnsRemain);
-			result.regeneration = {
-				stack->regenerationRateMillionths,
-				stack->regenerationProjectedHeal(),
-				remainingRounds};
+			const auto projected = stack->acquireState()->spendRegenerationMarks();
+			result.regeneration = {stack->regenerationRateMillionths, projected.healedHealthPoints,
+				remainingRounds, projected.resurrectedCount};
 			break;
 		}
 	}
@@ -604,7 +610,8 @@ void StackInfoBasicPanel::initializeData(const CStack * stack)
 		statusTooltips.push_back(std::make_shared<LRClickableAreaWText>(Rect(10, 6, 58, 64), help, help));
 	}
 
-	icons.push_back(std::make_shared<CAnimImage>(AnimationPath::builtin("TWCRPORT"), stack->creatureId().getNum() + 2, 0, 10, 6));
+	icons.push_back(std::make_shared<CAnimImage>(AnimationPath::builtin("TWCRPORT"),
+		battleCallback ? supportEquipmentPresentation::unitIconIndex(*battleCallback, *stack) : stack->creatureId().getNum() + 2, 0, 10, 6));
 	labels.push_back(std::make_shared<CLabel>(10 + 58, 6 + 64, FONT_MEDIUM, ETextAlignment::BOTTOMRIGHT, Colors::WHITE, TextOperations::formatMetric(stack->getCount(), 4)));
 
 	int damageMultiplier = 1;
@@ -768,7 +775,8 @@ void StackInfoBasicPanel::initializeData(const CStack * stack)
 		icons.push_back(std::make_shared<CAnimImage>(AnimationPath::builtin("SpellInt"), (wheelSpell.hasValue() ? wheelSpell : effect).getNum() + 1, 0, slotX, slotY));
 		if(settings["general"]["enableUiEnhancements"].Bool() || confusion || focusMagic || (entangle && displayedStatus.entangle.active()) || frailty || plague || soulChain || shadowGift || divineRetribution || vampirism || doom || guardianSpirit || heavenlyGale || crusade || chosen || wheelSpell.hasValue())
 		{
-			const std::string badge = confusion ? std::string(newHorizonsBattleStatus::CONFUSION_BADGE) : focusMagic ? std::to_string(newHorizonsFocusMagic::charges(*stack))
+			const std::string badge = confusion ? std::string(newHorizonsBattleStatus::CONFUSION_BADGE)
+				: focusMagic ? (newHorizonsFocusMagic::charges(*stack) > 0 ? std::to_string(newHorizonsFocusMagic::charges(*stack)) : std::string())
 				: entangle && displayedStatus.entangle.active()
 					? std::to_string(displayedStatus.entangle.remainingRounds)
 				: divineRetribution && displayedStatus.divineRetribution.active()
@@ -782,7 +790,7 @@ void StackInfoBasicPanel::initializeData(const CStack * stack)
 				: guardianSpirit
 					? TextOperations::formatMetric(displayedStatus.guardianSpirit.remainingHitPoints, 4)
 				: heavenlyGale && galeStatus.active()
-					? newHorizonsBattleStatus::formatBasisPoints(galeStatus.reductionBasisPoints)
+					? std::to_string((galeStatus.reductionBasisPoints + 50) / 100) + "%"
 				: chosen ? std::to_string(chosenEffect.remainingRounds)
 				: crusade && crusadeEffect.active()
 					? std::to_string(crusadeEffect.remainingRounds)
@@ -855,8 +863,9 @@ void StackInfoBasicPanel::initializeData(const CStack * stack)
 		}
 		else if(focusMagic)
 		{
+			const int legacyCharges = newHorizonsFocusMagic::charges(*stack);
 			const auto tooltip = effect.toSpell()->getDescriptionTranslated(0)
-				+ "\n\nEnergy shots remaining: " + std::to_string(newHorizonsFocusMagic::charges(*stack)) + ".";
+				+ (legacyCharges > 0 ? ("\n\nEnergy shots remaining: " + std::to_string(legacyCharges) + ".") : std::string());
 			statusTooltips.push_back(std::make_shared<LRClickableAreaWText>(Rect(slotX, slotY, 48, 36), tooltip, tooltip));
 		}
 		else if(spellKey == FRAILTY_SPELL_KEY)

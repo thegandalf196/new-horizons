@@ -22,6 +22,7 @@
 #include "mapObjects/army/CStackBasicDescriptor.h"
 #include "ResourceSet.h"
 
+class CMap;
 class CMapGenOptions;
 class ITranslator;
 class CampaignState;
@@ -131,9 +132,9 @@ enum class EStartMode : int32_t
 struct DLL_LINKAGE StartInfo : public Serializeable
 {
 	EStartMode mode;
-	void validateNecromancyPolicySerialization(bool supportsV1, bool supportsV2) const;
-	void validateDefaultCreatureLineSerialization(bool supported) const;
-	void validateCommandSerialization(bool supported, bool leadershipSupported = false, bool fourOfferSupported = false, bool estatesSupported = false) const;
+	void validateNecromancyPolicySerialization() const;
+	void validateDefaultCreatureLineSerialization() const;
+	void validateCommandSerialization() const;
 	ui8 difficulty; //0=easy; 4=impossible
 
 	using TPlayerInfos = std::map<PlayerColor, PlayerSettings>;
@@ -151,6 +152,11 @@ struct DLL_LINKAGE StartInfo : public Serializeable
 
 	std::shared_ptr<CampaignState> campState;
 
+	/// Keep lobby-only options in both fresh-world copies, including the one used for Restart.
+	std::unique_ptr<StartInfo> copyForInitialization() const;
+	/// Apply admitted map settings before any creature stocks are generated.
+	void applyMapStartOptions(CMap & map) const;
+
 	PlayerSettings & getIthPlayersSettings(const PlayerColor & no);
 	const PlayerSettings & getIthPlayersSettings(const PlayerColor & no) const;
 	PlayerSettings * getPlayersSettings(PlayerConnectionID connectedPlayerId);
@@ -167,16 +173,11 @@ struct DLL_LINKAGE StartInfo : public Serializeable
 	void serialize(Handler &h)
 	{
 		if(h.saving)
-			validateCommandSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_COMMAND_AUTHORITY),
-				h.hasFeature(Handler::Version::NEW_HORIZONS_LEADERSHIP_EFFICIENCY),
-				h.hasFeature(Handler::Version::NEW_HORIZONS_FOUR_OFFER_PROGRESSION), h.hasFeature(Handler::Version::NEW_HORIZONS_ESTATES));
+			validateCommandSerialization();
 		if(h.saving)
-			extraOptionsInfo.validateNeutralArmySizeSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_NEUTRAL_ARMY_START_OPTION));
+			validateNecromancyPolicySerialization();
 		if(h.saving)
-			validateNecromancyPolicySerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_SKELETON_NECROMANCY),
-				h.hasFeature(Handler::Version::NEW_HORIZONS_NECROMANCY_POLICY_V2));
-		if(h.saving)
-			validateDefaultCreatureLineSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_DEFAULT_CREATURE_LINE_SUCCESSORS));
+			validateDefaultCreatureLineSerialization();
 		h & mode;
 		h & difficulty;
 		h & playerInfos;
@@ -189,14 +190,11 @@ struct DLL_LINKAGE StartInfo : public Serializeable
 		h & mapGenOptions;
 		h & campState;
 		if(!h.saving)
-			validateCommandSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_COMMAND_AUTHORITY),
-				h.hasFeature(Handler::Version::NEW_HORIZONS_LEADERSHIP_EFFICIENCY),
-				h.hasFeature(Handler::Version::NEW_HORIZONS_FOUR_OFFER_PROGRESSION), h.hasFeature(Handler::Version::NEW_HORIZONS_ESTATES));
+			validateCommandSerialization();
 		if(!h.saving)
-			validateNecromancyPolicySerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_SKELETON_NECROMANCY),
-				h.hasFeature(Handler::Version::NEW_HORIZONS_NECROMANCY_POLICY_V2));
+			validateNecromancyPolicySerialization();
 		if(!h.saving)
-			validateDefaultCreatureLineSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_DEFAULT_CREATURE_LINE_SUCCESSORS));
+			validateDefaultCreatureLineSerialization();
 		if(h.hasFeature(Handler::Version::GAME_SESSION_DIRECTORY))
 			h & saveDirectory;
 		else if(!h.saving)
@@ -235,21 +233,15 @@ struct DLL_LINKAGE LobbyState
 	CampaignScenarioID campaignMap;
 	int campaignBonus;
 	LobbyState() : si(new StartInfo()), campaignMap(CampaignScenarioID::NONE), campaignBonus(-1) {}
-	void validateNeutralArmyStartOptionSerialization(bool supported) const;
 
 	template <typename Handler> void serialize(Handler &h)
 	{
-		if(h.saving)
-			validateNeutralArmyStartOptionSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_NEUTRAL_ARMY_START_OPTION));
 		if(h.saving && si)
-			si->validateNecromancyPolicySerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_SKELETON_NECROMANCY),
-				h.hasFeature(Handler::Version::NEW_HORIZONS_NECROMANCY_POLICY_V2));
+			si->validateNecromancyPolicySerialization();
 		if(h.saving && si)
-			si->validateDefaultCreatureLineSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_DEFAULT_CREATURE_LINE_SUCCESSORS));
+			si->validateDefaultCreatureLineSerialization();
 		if(h.saving && si)
-			si->validateCommandSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_COMMAND_AUTHORITY),
-				h.hasFeature(Handler::Version::NEW_HORIZONS_LEADERSHIP_EFFICIENCY),
-				h.hasFeature(Handler::Version::NEW_HORIZONS_FOUR_OFFER_PROGRESSION), h.hasFeature(Handler::Version::NEW_HORIZONS_ESTATES));
+			si->validateCommandSerialization();
 		h & si;
 		h & mi;
 		h & playerNames;

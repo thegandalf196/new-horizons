@@ -27,7 +27,7 @@ def main():
 
     perks = json.loads((ROOT / "config/newHorizonsPerks.json").read_text())
     registry = perks["skills"]["new-horizons:sylvanLuck"]
-    assert perks["sylvanTacticsPolicy"] == 3
+    assert perks["sylvanTacticsPolicy"] == 6
     for rank in expected:
         assert registry["ranks"][rank]["effect"]["status"] == "active"
 
@@ -45,8 +45,8 @@ def main():
 
     bonus_enum = (ROOT / "lib/bonuses/BonusEnum.h").read_text()
     assert "BONUS_NAME(LUCKY_STRIKE_DAMAGE_PERCENTAGE)" in bonus_enum
-    damage = (ROOT / "scripts/damage/damageCalculator.lua").read_text()
-    assert 'getBonusValueOfType(info.attacker, info.attackerBonuses, "LUCKY_STRIKE_DAMAGE_PERCENTAGE") / 100' in damage
+    damage = (ROOT / "lib/combatScripts/NativeDamageFactors.cpp").read_text()
+    assert "facts.attacker.value(BonusType::LUCKY_STRIKE_DAMAGE_PERCENTAGE) / 100" in damage
     print("PASS: Current Sylvan Tactics grants Initiative; historical absent-policy Sylvan Luck retains its captured multipliers")
 
 

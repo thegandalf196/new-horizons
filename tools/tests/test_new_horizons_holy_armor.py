@@ -54,7 +54,7 @@ class HolyArmorContentTest(unittest.TestCase):
                 self.assertEqual(level["range"], "0")
                 self.assertEqual(level["cost"], 8)
                 self.assertEqual(level["targetModifier"], {"smart": True})
-                self.assertIn("min(60%, 30% + 0.20% x Spell Power)", level["description"])
+                self.assertIn("Magic Resistance equal to min(40%, 25% + 0.15% x Spell Power)", level["description"])
                 self.assertIn("for 2 rounds", level["description"])
                 self.assertIn("magical damage", level["description"])
 
@@ -63,7 +63,7 @@ class HolyArmorContentTest(unittest.TestCase):
                 self.assertEqual(effects["holyArmor"]["type"], "timed")
                 reduction = effects["holyArmor"]["bonus"]["magicalDamageReduction"]
                 self.assertEqual(reduction, {
-                    "val": 30,
+                    "val": 25,
                     "type": "SPELL_DAMAGE_REDUCTION",
                     "subtype": "any",
                     "duration": "N_TURNS",
@@ -83,28 +83,6 @@ class HolyArmorContentTest(unittest.TestCase):
             with self.subTest(role=role):
                 self.assertEqual(definition["graphics"][role], filename)
                 self.assertEqual(png_size(ArtPath() / filename), size)
-
-    def test_timed_script_uses_shared_holy_armor_formula_and_loader_owned_base(self):
-        script = (ROOT / "scripts/spells/timed.lua").read_text(encoding="utf-8")
-        self.assertIn('local HOLY_ARMOR_SPELL = "new-horizons:holyArmor"', script)
-        self.assertIn("nb.val = mechanics:getHolyArmorReduction(nb.val or 0, unit)", script)
-        binding = (ROOT / "luascript/api/spells/TimedUtility.cpp").read_text(encoding="utf-8")
-        self.assertIn("newHorizonsMagic::holyArmorReduction(configuredBase", binding)
-        self.assertIn("m.getCrownAndAltarBonusPercent(&unit)", binding)
-        helper = (ROOT / "lib/spells/NewHorizonsTimedUtility.cpp").read_text(encoding="utf-8")
-        self.assertIn("BonusTypeID::decode", helper)
-        self.assertIn("decodeBonusSubtype", helper)
-        self.assertNotIn("JsonUtils::parseBonus", helper)
-        self.assertIn("numerator *= 120", helper)
-        self.assertIn("divisor *= 100", helper)
-        self.assertNotIn("HOLY_ARMOR_MAX_REDUCTION_PERCENT", script)
-
-    def test_damage_script_keeps_legacy_immunity_but_defers_new_horizons_reduction(self):
-        script = (ROOT / "scripts/spells/damage.lua").read_text(encoding="utf-8")
-        self.assertIn("mechanics:usesNewHorizonsMultiplicativeMDR()", script)
-        self.assertIn('subtype = "any"}) >= 100', script)
-        self.assertIn("total >= 100 and not useIndependentMagicalDamageReduction", script)
-        self.assertIn("return Base.isReceptive(self, mechanics, unit)", script)
 
 
 if __name__ == "__main__":

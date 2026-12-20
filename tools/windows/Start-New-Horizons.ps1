@@ -17,6 +17,7 @@ $launchExitCode = 0
 . (Join-Path $PSScriptRoot 'Launch-Process.ps1')
 . (Join-Path $PSScriptRoot 'Setup-Progress.ps1')
 . (Join-Path $PSScriptRoot 'Complete-Assets.ps1')
+. (Join-Path $PSScriptRoot 'Track-Data.ps1')
 $importProgress = $null
 
 function Test-ReportableGameExit {
@@ -162,7 +163,7 @@ function Set-ManagedPreset([string]$PackageRoot, [string]$ProfileRoot) {
 }
 
 function Select-CompleteFolder {
-    Add-Type -AssemblyName System.Windows.Forms
+    Initialize-NHWindowsLook
     $dialog = New-Object System.Windows.Forms.FolderBrowserDialog
     $dialog.Description = 'Select your installed, legitimate Heroes III Complete folder (containing Data, Maps and Mp3), or its Data folder. Files will be copied, not modified.'
     $dialog.ShowNewFolderButton = $false
@@ -202,6 +203,9 @@ try {
             . $updateLauncher
             if ($env:NH_WINDOWS_BOOTSTRAP_UI -eq '1' -and $gameArguments.Count -eq 0 -and
                 -not $SetupOnly -and -not $SelectAssets -and -not $AssetsPath) {
+                # The session log starts before a hand-over and records its self-test.
+                . (Join-Path $packageRoot 'Player-Launcher-Log.ps1')
+                Start-NHLauncherSession $packageRoot
                 $launcherOriginal = Resolve-NHLauncherOriginal $packageRoot $delegatedOriginal
                 if ($launcherOriginal -ceq $packageRoot) {
                     # Run the self-tested launcher of the selected stable update in
@@ -219,6 +223,8 @@ try {
                 exit (Show-NHPlayerLauncher $launcherOriginal $packageRoot)
             }
             $selectedRelease = Select-NHPortableRelease $packageRoot $false
+            # A beta package plays its own track with the beta saves and settings.
+            if ((Get-NHPackageChannel $packageRoot) -ceq 'beta') { $env:LOCALAPPDATA = Get-NHTrackLocalData 'beta' }
             if ($selectedRelease.runtime -cne $packageRoot) {
                 $env:NH_WINDOWS_PORTABLE_UPDATE_CHILD = $selectedRelease.runtime
                 $env:NH_WINDOWS_BOOTSTRAP_ARGUMENTS_V1 = $argumentEnvelope
@@ -254,6 +260,7 @@ try {
     if ([string]::IsNullOrWhiteSpace($localData) -or -not [IO.Path]::IsPathRooted($localData)) {
         throw 'LOCALAPPDATA is unavailable. Run as your normal Windows user; do not run as administrator.'
     }
+    Copy-NHStableSavesToBeta $localData
     $profileRoot = [IO.Path]::GetFullPath((Join-Path $localData 'HeroesIII-NewHorizons'))
     $content = Join-Path $profileRoot 'content'
     # Refuse mismatched profiles rather than silently writing one and launching another.
@@ -437,7 +444,7 @@ try {
     [Console]::Error.WriteLine('New Horizons: ' + $_.Exception.Message)
     [Console]::Error.WriteLine('Setup failures prevent launch. Check free space/permissions and README-New-Horizons.txt. Do not use administrator mode.')
     if ($env:NH_WINDOWS_BOOTSTRAP_UI -eq '1') {
-        Add-Type -AssemblyName System.Windows.Forms
+        Initialize-NHWindowsLook
         $null = [Windows.Forms.MessageBox]::Show($_.Exception.Message, 'New Horizons setup')
     }
     $launchExitCode = 1

@@ -40,7 +40,6 @@ class CComponent;
 class CComponentBox;
 class LRClickableArea;
 class LRClickableAreaWText;
-class CTextInputWithConfirm;
 class CSpellScrollPresentation;
 
 /// Building "button"
@@ -150,10 +149,6 @@ class CCastleBuildings : public CIntObject
 	std::map<BuildingID, std::vector<const CStructure *> > groups;
 	// actual IntObject's visible on screen
 	std::vector<std::shared_ptr<CBuildingRect>> buildings;
-	ObjectInstanceID pendingPortalTown = ObjectInstanceID::NONE;
-	ObjectInstanceID pendingPortalSource = ObjectInstanceID::NONE;
-	std::optional<uint32_t> pendingPortalRequestID;
-	int32_t pendingPortalWeek = -1;
 
 	const CGTownInstance * town;
 
@@ -162,8 +157,6 @@ class CCastleBuildings : public CIntObject
 	void enterBlacksmith(BuildingID building, ArtifactID artifactID);//support for blacksmith + ballista yard
 	void enterBuilding(BuildingID building);//for buildings with simple description + pic left-click messages
 	void enterCastleGate(BuildingID building);
-	void enterPortalOfSummoning(BuildingID building);
-	void enterPortalDwelling(ObjectInstanceID sourceDwelling);
 	void enterFountain(const BuildingID & building, BuildingSubID::EBuildingSubID subID, BuildingID upgrades);//Rampart's fountains
 	
 	void openMagesGuild();
@@ -180,9 +173,6 @@ public:
 	~CCastleBuildings();
 
 	void enterDwelling(int level);
-	void openPortalDwelling(ObjectInstanceID sourceDwelling);
-	void portalDwellingSelectionRequested(ObjectInstanceID townID, ObjectInstanceID sourceID, int32_t week, uint32_t requestID);
-	void portalDwellingSelectionRealized(uint32_t requestID, bool result);
 	void enterTownHall();
 	void enterRewardable(BuildingID building);
 	void enterMagesGuild();
@@ -237,7 +227,7 @@ public:
 /// Class which manages the castle window
 class CCastleInterface final : public CStatusbarWindow, public IGarrisonHolder, public IArtifactsHolder
 {
-	std::shared_ptr<CTextInputWithConfirm> title;
+	std::shared_ptr<CIntObject> title;
 	std::shared_ptr<CLabel> income;
 	std::shared_ptr<CAnimImage> icon;
 
@@ -248,10 +238,13 @@ class CCastleInterface final : public CStatusbarWindow, public IGarrisonHolder, 
 	std::shared_ptr<CTownInfo> fort;
 
 	std::shared_ptr<CButton> exit;
+	std::shared_ptr<CButton> garrisonAction;
+	std::shared_ptr<CButton> specialBuildingsAction;
+	std::shared_ptr<CPicture> specialBuildingsDivider;
 	std::shared_ptr<CButton> fastTownHall;
 	std::shared_ptr<CButton> fastArmyPurchase;
 	std::shared_ptr<LRClickableArea> fastMarket;
-	std::shared_ptr<LRClickableArea> fastWiki;
+	std::shared_ptr<CIntObject> fastAdministration;
 	std::shared_ptr<CIntObject> townRadialArea;
 
 	std::vector<std::shared_ptr<CCreaInfo>> creainfo;//small icons of creatures (bottom-left corner);
@@ -276,9 +269,6 @@ public:
 	bool holdsGarrison(const CArmedInstance * army) override;
 
 	void castleTeleport(int where);
-	void openPortalDwelling(ObjectInstanceID sourceDwelling);
-	void portalDwellingSelectionRequested(ObjectInstanceID townID, ObjectInstanceID sourceID, int32_t week, uint32_t requestID);
-	void portalDwellingSelectionRealized(uint32_t requestID, bool result);
 	void townChange();
 	void keyPressed(EShortcut key) override;
 
@@ -474,6 +464,7 @@ class CMageGuildScreen : public CStatusbarWindow
 
 	std::shared_ptr<CPicture> window;
 	std::shared_ptr<CPicture> guildBookOverlay;
+	std::shared_ptr<CIntObject> researchWorkbench;
 	std::shared_ptr<CButton> exit;
 	std::vector<std::shared_ptr<Scroll>> spells;
 	std::vector<std::shared_ptr<CAnimImage>> emptyScrolls;

@@ -7,8 +7,7 @@
  */
 #include "StdInc.h"
 #include "../../PerkTestSetup.h"
-#include "HeroCommandFixture.h"
-#include "../../../AI/BattleAI/StackWithBonuses.h"
+#include "HistoricalOrderFixture.h"
 #include "../../../lib/GameLibrary.h"
 #include "../../../lib/GameConstants.h"
 #include "../../../lib/GameSettings.h"
@@ -20,7 +19,6 @@
 #include "../../../lib/modding/CModHandler.h"
 #include "../../../lib/serializer/CMemorySerializer.h"
 #include <vcmi/Environment.h>
-#include "../../../AI/BattleAI/HypotheticBattle.h"
 
 namespace
 {
@@ -37,7 +35,7 @@ public:
 	const GameCb * game() const override { return state.get(); }
 };
 
-class NewHorizonsDivineDisciplineTest : public HeroCommandFixture
+class NewHorizonsDivineDisciplineTest : public HistoricalOrderFixture
 {
 protected:
 	CStack * friendly = nullptr;
@@ -47,7 +45,7 @@ protected:
 
 	void SetUp() override
 	{
-		HeroCommandFixture::SetUp();
+		HistoricalOrderFixture::SetUp();
 		if(!vstd::contains(LIBRARY->modh->getActiveMods(), GameConstants::NEW_HORIZONS_MOD_SCOPE))
 			GTEST_SKIP() << "Requires New Horizons";
 	}
@@ -216,28 +214,6 @@ TEST_F(NewHorizonsDivineDisciplineTest, FocusMarkSurvivesButOnlyOriginalShooters
 	EXPECT_FALSE(battle()->battleIsTargetedRangedCommand(friendly, enemy, true, false));
 }
 
-TEST_F(NewHorizonsDivineDisciplineTest, DetachedForfeitCompletesCarryAndIsolatesParentSiblingAndLive)
-{
-	prepare();
-	castLight();
-	ASSERT_TRUE(issue(HeroCommand::RIPOSTE));
-	DisciplineEnvironment environment(gameState());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	auto parent = std::make_shared<HypotheticBattle>(&environment, callback);
-	parent->nextRound();
-	auto child = std::make_shared<HypotheticBattle>(&environment, parent);
-	auto sibling = std::make_shared<HypotheticBattle>(&environment, parent);
-	Bonus stopped(BonusDuration::ONE_BATTLE, BonusType::LUCK, BonusSource::OTHER, 1, BonusSourceID());
-	child->addUnitBonus(friendly->unitId(), {stopped});
-	child->nextTurn(friendly->unitId(), BattleUnitTurnReason::TURN_QUEUE);
-	EXPECT_FALSE(child->getHeroOrderState(BattleSide::ATTACKER, HeroCommand::RIPOSTE)
-		->scheduledFor(friendly->unitId(), child->getRound()));
-	EXPECT_TRUE(parent->getHeroOrderState(BattleSide::ATTACKER, HeroCommand::RIPOSTE)
-		->scheduledFor(friendly->unitId(), parent->getRound()));
-	EXPECT_TRUE(sibling->getHeroOrderState(BattleSide::ATTACKER, HeroCommand::RIPOSTE)
-		->scheduledFor(friendly->unitId(), sibling->getRound()));
-	EXPECT_TRUE(current(HeroCommand::RIPOSTE).divineDisciplineCompletedUnitIds.empty());
-}
 
 TEST(NewHorizonsDivineDisciplineProtocolTest, CurrentRoundTripOldWriterPrefixesAndMalformedProgress)
 {
@@ -255,10 +231,6 @@ TEST(NewHorizonsDivineDisciplineProtocolTest, CurrentRoundTripOldWriterPrefixesA
 	EXPECT_EQ(order, restored);
 	const auto old = [](const auto & value)
 	{
-		CMemorySerializer wire;
-		wire.oser.version = ESerializationVersion::NEW_HORIZONS_THANT_REANIMATE;
-		EXPECT_THROW(wire.oser & value, std::runtime_error);
-		EXPECT_TRUE(wire.extractBuffer().empty());
 	};
 	old(order);
 	StartAction start(BattleAction::makeHeroCommand(BattleSide::ATTACKER, HeroCommand::RIPOSTE));

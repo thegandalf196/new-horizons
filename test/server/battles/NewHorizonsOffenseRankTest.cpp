@@ -11,6 +11,8 @@
 #include "HeroCommandFixture.h"
 
 #include "../../../lib/CSkillHandler.h"
+#include "../../../lib/LeadershipMode.h"
+#include "../../../lib/StartInfo.h"
 #include "../../../lib/battle/CBattleInfoCallback.h"
 #include "../../../lib/callback/GameRandomizer.h"
 #include "../../../lib/entities/hero/NewHorizonsHeroRules.h"
@@ -20,8 +22,6 @@
 #include "../../../lib/mapObjects/CGHeroInstance.h"
 #include "../../../server/queries/MapQueries.h"
 #include "../../../server/queries/QueriesProcessor.h"
-#include "../../../AI/BattleAI/StackWithBonuses.h"
-#include "../../../AI/BattleAI/HypotheticBattle.h"
 
 namespace
 {
@@ -30,11 +30,26 @@ class NewHorizonsOffenseRankTest : public HeroCommandFixture
 protected:
 	bool acquisitionOnly = false;
 	bool perksEnabled = false;
+	bool fixedClassGrowth = false;
+	bool isolateDamagePercentages = false;
+
+	void configureWorldInitialization(StartInfo & info, GameRandomizer &) const override
+	{
+		// The exact additive controls cannot include a second, independently rounded efficiency curve.
+		if(isolateDamagePercentages)
+			info.extraOptionsInfo.leadershipMode = LeadershipMode::NO;
+	}
 
 	void mapLoaded(CMap * map) override
 	{
 		HeroCommandFixture::mapLoaded(map);
 		auto rules = JsonNode(JsonPath::builtin("config/newHorizonsHeroes"));
+		if(fixedClassGrowth)
+		{
+			// Retain the fixed-growth profile for its two historical controls.
+			rules["extraGrowth"].Vector().clear();
+			rules.setOverrideFlag(true);
+		}
 		map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, rules);
 		if(acquisitionOnly)
 			map->allowedAbilities = {offense()};
@@ -61,6 +76,12 @@ protected:
 		perksEnabled = true;
 		startGame();
 		const auto skill = offense();
+		if(rank == MasteryLevel::ADVANCED)
+		{
+			// Learn the required Basic tier. No Charge order is issued in these comparisons.
+			attackerSideHero->setSecSkillLevel(skill, MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
+			attackerSideHero->applyPerkSelection({"new-horizons:offense", "new-horizons:offense.encirclement"});
+		}
 		attackerSideHero->setSecSkillLevel(skill, rank, ChangeValueMode::ABSOLUTE);
 		attackerSideHero->applyPerkSelection({"new-horizons:offense", std::string("new-horizons:offense.") + perk});
 		EXPECT_TRUE(attackerSideHero->hasActivePerk(
@@ -86,7 +107,9 @@ protected:
 
 TEST_F(NewHorizonsOffenseRankTest, CanonicalRanksScaleOnlyMeleeDamageByTenTwentyThirtyPercent)
 {
-	prepare();
+	isolateDamagePercentages = true;
+	ASSERT_NO_FATAL_FAILURE(prepare());
+	ASSERT_EQ(gameState()->leadershipMode, LeadershipMode::NO);
 	auto * attacker = addStack(BattleSide::ATTACKER, creatureByName("angel"), BattleHex(70), 100);
 	auto * defender = addStack(BattleSide::DEFENDER, creatureByName("angel"), BattleHex(71), 100);
 	const auto damage = [&](bool shooting)
@@ -138,59 +161,6 @@ TEST_F(NewHorizonsOffenseRankTest, ExpandedPrimaryAttackDoesNotLeakIntoOrdinaryC
 	EXPECT_EQ(after.max, before.max);
 }
 
-TEST_F(NewHorizonsOffenseRankTest, ExecutionerUsesCurrentHealthAndMatchesHypotheticBattlePreview)
-{
-	auto * attacker = preparePerk("executioner", 1);
-	auto * defender = addDefender();
-	const BattleAttackInfo attack(attacker, defender, 0, false);
-	EXPECT_NE(battle()->battleGetOwner(attacker), battle()->battleGetOwner(defender));
-	const auto fullHealth = battle()->calculateDmgRange(attack).damage;
-	ASSERT_EQ(defender->getAvailableHealth(), defender->getTotalHealth());
-
-	const auto savedSelections = attackerSideHero->getPerkState().getSelected();
-	auto & mutablePerks = const_cast<newHorizonsHeroes::PerkState &>(attackerSideHero->getPerkState());
-	mutablePerks.replaceSelected({});
-	const auto fullHealthWithoutExecutioner = battle()->calculateDmgRange(attack).damage;
-	mutablePerks.replaceSelected(savedSelections);
-	EXPECT_EQ(fullHealth.min, fullHealthWithoutExecutioner.min);
-	EXPECT_EQ(fullHealth.max, fullHealthWithoutExecutioner.max);
-
-	int64_t wound = defender->getTotalHealth() * 61 / 100;
-	defender->damage(wound);
-	ASSERT_LT(defender->getAvailableHealth() * 100, defender->getTotalHealth() * 40);
-	const auto wounded = battle()->calculateDmgRange(attack).damage;
-	mutablePerks.replaceSelected({});
-	const auto woundedWithoutExecutioner = battle()->calculateDmgRange(attack).damage;
-	attackerSideHero->setSecSkillLevel(offense(), MasteryLevel::NONE, ChangeValueMode::ABSOLUTE);
-	const auto woundedWithoutOffense = battle()->calculateDmgRange(attack).damage;
-	attackerSideHero->setSecSkillLevel(offense(), MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
-	mutablePerks.replaceSelected(savedSelections);
-	// Offense rank and Executioner are additive percentage points in the
-	// authoritative damage-premium pipeline: Basic Offense is already present
-	// in the control, so Executioner adds 20% of the underlying base damage.
-	EXPECT_EQ(wounded.min, woundedWithoutExecutioner.min
-		+ woundedWithoutOffense.min * 20 / 100);
-	EXPECT_EQ(wounded.max, woundedWithoutExecutioner.max
-		+ woundedWithoutOffense.max * 20 / 100);
-
-	class OffenseEnvironment final : public Environment
-	{
-		std::shared_ptr<CGameState> state;
-	public:
-		explicit OffenseEnvironment(std::shared_ptr<CGameState> value) : state(std::move(value)) {}
-		const Services * services() const override { return LIBRARY; }
-		const BattleCb * battle(const BattleID & id) const override { return state->getBattle(id); }
-		const GameCb * game() const override { return state.get(); }
-	} environment(gameState());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	HypotheticBattle model(&environment, callback);
-	auto projectedAttacker = model.getForUpdate(attacker->unitId());
-	auto projectedDefender = model.getForUpdate(defender->unitId());
-	const auto projected = model.calculateDmgRange(
-		BattleAttackInfo(projectedAttacker.get(), projectedDefender.get(), 0, false)).damage;
-	EXPECT_EQ(projected.min, wounded.min);
-	EXPECT_EQ(projected.max, wounded.max);
-}
 
 TEST_F(NewHorizonsOffenseRankTest, ArmorPiercerIgnoresOnlyMeleeCreatureDefense)
 {
@@ -203,7 +173,8 @@ TEST_F(NewHorizonsOffenseRankTest, ArmorPiercerIgnoresOnlyMeleeCreatureDefense)
 
 	const auto savedSelections = attackerSideHero->getPerkState().getSelected();
 	auto & mutablePerks = const_cast<newHorizonsHeroes::PerkState &>(attackerSideHero->getPerkState());
-	mutablePerks.replaceSelected({});
+	ASSERT_EQ(savedSelections.size(), 2u);
+	mutablePerks.replaceSelected({savedSelections.front()});
 	const auto inactiveMelee = battle()->calculateDmgRange(BattleAttackInfo(attacker, defender, 0, false)).damage;
 	const auto inactiveRanged = battle()->calculateDmgRange(BattleAttackInfo(attacker, defender, 0, true)).damage;
 	mutablePerks.replaceSelected(savedSelections);
@@ -230,7 +201,8 @@ TEST_F(NewHorizonsOffenseRankTest, BreakthroughPiercesHalfOfDefendReductionButNo
 
 	const auto savedSelections = attackerSideHero->getPerkState().getSelected();
 	auto & mutablePerks = const_cast<newHorizonsHeroes::PerkState &>(attackerSideHero->getPerkState());
-	mutablePerks.replaceSelected({});
+	ASSERT_EQ(savedSelections.size(), 2u);
+	mutablePerks.replaceSelected({savedSelections.front()});
 	const auto withoutBreakthrough = battle()->calculateDmgRange(attack).damage;
 	mutablePerks.replaceSelected(savedSelections);
 
@@ -265,7 +237,8 @@ TEST_F(NewHorizonsOffenseRankTest, BreakthroughDoesNotPierceUnrelatedTemporaryOr
 
 	const auto savedSelections = attackerSideHero->getPerkState().getSelected();
 	auto & mutablePerks = const_cast<newHorizonsHeroes::PerkState &>(attackerSideHero->getPerkState());
-	mutablePerks.replaceSelected({});
+	ASSERT_EQ(savedSelections.size(), 2u);
+	mutablePerks.replaceSelected({savedSelections.front()});
 	const auto withoutBreakthrough = battle()->calculateDmgRange(attack).damage;
 	mutablePerks.replaceSelected(savedSelections);
 
@@ -273,8 +246,28 @@ TEST_F(NewHorizonsOffenseRankTest, BreakthroughDoesNotPierceUnrelatedTemporaryOr
 	EXPECT_EQ(withBreakthrough.max, withoutBreakthrough.max);
 }
 
+TEST_F(NewHorizonsOffenseRankTest, InstalledOffenseGrowthUsesRankedAttackChances)
+{
+	startGame();
+	const auto rules = attackerSideHero->getPrimaryGrowthRules();
+	const auto skill = offense();
+	for(const int rank : {0, 1, 2, 3})
+	{
+		SCOPED_TRACE(rank);
+		const auto opportunities = newHorizonsHeroes::skillGrowthChances(rules,
+			[&](SecondarySkill candidate) { return candidate == skill ? rank : 0; });
+		ASSERT_EQ(opportunities.size(), rank == 0 ? 0u : 1u);
+		if(rank == 0)
+			continue;
+		EXPECT_EQ(opportunities.front().skill, skill);
+		EXPECT_EQ(opportunities.front().attribute, PrimarySkill::ATTACK);
+		EXPECT_EQ(opportunities.front().chancePercent, rank * 10);
+	}
+}
+
 TEST_F(NewHorizonsOffenseRankTest, CanonicalGrowthHasNoSkillBasedChanceRows)
 {
+	fixedClassGrowth = true;
 	startGame();
 	const auto rules = attackerSideHero->getPrimaryGrowthRules();
 	for(const int rank : {0, 1, 2, 3})
@@ -289,6 +282,7 @@ TEST_F(NewHorizonsOffenseRankTest, CanonicalGrowthHasNoSkillBasedChanceRows)
 
 TEST_F(NewHorizonsOffenseRankTest, SkillChosenAtCurrentLevelKeepsFixedClassGrowth)
 {
+	fixedClassGrowth = true;
 	acquisitionOnly = true;
 	startGame();
 	const auto skill = offense();
@@ -303,10 +297,10 @@ TEST_F(NewHorizonsOffenseRankTest, SkillChosenAtCurrentLevelKeepsFixedClassGrowt
 	ASSERT_NE(firstQuery, nullptr);
 	EXPECT_EQ(attackerSideHero->getBasePrimarySkillValue(PrimarySkill::ATTACK) - attackBefore,
 		profile.growth[PrimarySkill(PrimarySkill::ATTACK).getNum()]);
-	const auto choice = std::find(firstQuery->hlu.skills.begin(), firstQuery->hlu.skills.end(), skill);
-	ASSERT_NE(choice, firstQuery->hlu.skills.end());
+	const auto choice = std::find(firstQuery->hlu.fourOffers.skills.begin(), firstQuery->hlu.fourOffers.skills.end(), skill);
+	ASSERT_NE(choice, firstQuery->hlu.fourOffers.skills.end());
 	ASSERT_TRUE(gameHandler->queryReply(firstQuery->queryID,
-		static_cast<int>(std::distance(firstQuery->hlu.skills.begin(), choice)), attackerSideHero->getOwner()));
+		static_cast<int>(std::distance(firstQuery->hlu.fourOffers.skills.begin(), choice)), attackerSideHero->getOwner()));
 	ASSERT_EQ(attackerSideHero->getSecSkillLevel(skill), 1);
 
 	const auto attackAfterLearning = attackerSideHero->getBasePrimarySkillValue(PrimarySkill::ATTACK);
@@ -331,9 +325,47 @@ TEST_F(NewHorizonsOffenseRankTest, CanonicalOffenseIsDefaultAllowedAndLegallyOff
 	const auto * query = dynamic_cast<const CHeroLevelUpDialogQuery *>(
 		gameHandler->queries->topQuery(attackerSideHero->getOwner()).get());
 	ASSERT_NE(query, nullptr);
-	const auto choice = std::find(query->hlu.skills.begin(), query->hlu.skills.end(), skill);
-	ASSERT_NE(choice, query->hlu.skills.end());
+	const auto choice = std::find(query->hlu.fourOffers.skills.begin(), query->hlu.fourOffers.skills.end(), skill);
+	ASSERT_NE(choice, query->hlu.fourOffers.skills.end());
 	ASSERT_TRUE(gameHandler->queryReply(query->queryID,
-		static_cast<int>(std::distance(query->hlu.skills.begin(), choice)), attackerSideHero->getOwner()));
+		static_cast<int>(std::distance(query->hlu.fourOffers.skills.begin(), choice)), attackerSideHero->getOwner()));
 	EXPECT_EQ(attackerSideHero->getSecSkillLevel(skill), 1);
+}
+
+TEST_F(NewHorizonsOffenseRankTest, ExecutionerUsesCurrentHealthAndMatchesHypotheticBattlePreview)
+{
+	isolateDamagePercentages = true;
+	auto * attacker = preparePerk("executioner", 1);
+	ASSERT_EQ(gameState()->leadershipMode, LeadershipMode::NO);
+	auto * defender = addDefender();
+	const BattleAttackInfo attack(attacker, defender, 0, false);
+	EXPECT_NE(battle()->battleGetOwner(attacker), battle()->battleGetOwner(defender));
+	const auto fullHealth = battle()->calculateDmgRange(attack).damage;
+	ASSERT_EQ(defender->getAvailableHealth(), defender->getTotalHealth());
+
+	const auto savedSelections = attackerSideHero->getPerkState().getSelected();
+	auto & mutablePerks = const_cast<newHorizonsHeroes::PerkState &>(attackerSideHero->getPerkState());
+	mutablePerks.replaceSelected({});
+	const auto fullHealthWithoutExecutioner = battle()->calculateDmgRange(attack).damage;
+	mutablePerks.replaceSelected(savedSelections);
+	EXPECT_EQ(fullHealth.min, fullHealthWithoutExecutioner.min);
+	EXPECT_EQ(fullHealth.max, fullHealthWithoutExecutioner.max);
+
+	int64_t wound = defender->getTotalHealth() * 61 / 100;
+	defender->damage(wound);
+	ASSERT_LT(defender->getAvailableHealth() * 100, defender->getTotalHealth() * 40);
+	const auto wounded = battle()->calculateDmgRange(attack).damage;
+	mutablePerks.replaceSelected({});
+	const auto woundedWithoutExecutioner = battle()->calculateDmgRange(attack).damage;
+	attackerSideHero->setSecSkillLevel(offense(), MasteryLevel::NONE, ChangeValueMode::ABSOLUTE);
+	const auto woundedWithoutOffense = battle()->calculateDmgRange(attack).damage;
+	attackerSideHero->setSecSkillLevel(offense(), MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
+	mutablePerks.replaceSelected(savedSelections);
+	// Offense rank and Executioner are additive percentage points in the
+	// authoritative damage-premium pipeline: Basic Offense is already present
+	// in the control, so Executioner adds 20% of the underlying base damage.
+	EXPECT_EQ(wounded.min, woundedWithoutExecutioner.min
+		+ woundedWithoutOffense.min * 20 / 100);
+	EXPECT_EQ(wounded.max, woundedWithoutExecutioner.max
+		+ woundedWithoutOffense.max * 20 / 100);
 }

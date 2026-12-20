@@ -80,9 +80,24 @@ void SettingsStorage::init(const std::string & dataFilename, const std::string &
 
 	if(!schema.empty())
 	{
-		JsonUtils::maximize(config, schema);
+		normalize(config, schema);
 		JsonUtils::validate(config, schema, "settings");
 	}
+}
+
+void SettingsStorage::normalize(JsonNode & data, const std::string & schemaName)
+{
+	if(schemaName == "vcmi:settings" && data.isStruct() && data["ai"].isStruct())
+	{
+		// Let the settings schema supply the current defaults for obsolete choices.
+		for(const auto * key : {"combatEnemyAI", "combatAlliedAI", "combatNeutralAI", "quickCombatAI"})
+		{
+			auto & choice = data["ai"][key];
+			if(choice.isString() && choice.String() == "MMAI")
+				choice.clear();
+		}
+	}
+	JsonUtils::maximize(data, schemaName);
 }
 
 void SettingsStorage::invalidateNode(const std::vector<std::string> &changedPath)

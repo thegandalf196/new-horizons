@@ -3,6 +3,8 @@
  * License: GNU General Public License v2.0 or later; see license.txt
  */
 #include "StdInc.h"
+#include "../../battle/NewHorizonsStrongholdCombatSpecialties.h"
+#include "../../battle/NewHorizonsConfluxCombatSpecialties.h"
 #include "NewHorizonsGenieSage.h"
 #include "NewHorizonsAdditionalSpecialties.h"
 #include "NewHorizonsOrdinaryCreatureSpecialties.h"
@@ -11,6 +13,7 @@
 #include "NewHorizonsDreadCavalry.h"
 #include "NewHorizonsPetrifyingBlood.h"
 #include "NewHorizonsLivingInferno.h"
+#include "NewHorizonsInfernoSpecialties.h"
 #include "NewHorizonsParalyzingGaze.h"
 #include "NewHorizonsSerpentsEmbrace.h"
 #include "NewHorizonsManaLeeches.h"
@@ -40,9 +43,11 @@ bool usesConvertedCreatureSpecialty(const CGHeroInstance * hero)
 
 bool replacesGenericCreatureSpecialty(const CGHeroInstance * hero)
 {
-	return hasOrdinaryCreatureSpecialty(hero) || hasSageOfTheAges(hero) || hasWheelOfFortune(hero)
+	const auto * inferno = infernoRules(hero, "core:pyre");
+	return newHorizonsConfluxCombat::replacesGeneric(hero) || newHorizonsStrongholdCombat::hasStrongman(hero) || hasOrdinaryCreatureSpecialty(hero) || hasSageOfTheAges(hero) || hasWheelOfFortune(hero)
 		|| hasManaLeeches(hero) || hasSerpentsEmbrace(hero)
-		|| hasParalyzingGaze(hero) || hasForestAmbush(hero) || hasPetrifyingBlood(hero) || hasLivingInferno(hero) || hasAerialSupremacy(hero) || hasDreadCavalry(hero);
+		|| hasParalyzingGaze(hero) || hasForestAmbush(hero) || hasPetrifyingBlood(hero) || hasLivingInferno(hero) || hasAerialSupremacy(hero) || hasDreadCavalry(hero)
+		|| (inferno && inferno->hellfireBattery.has_value());
 }
 
 void validateAdditionalSpecialtiesSerialization(const JsonNode & development, bool supported)

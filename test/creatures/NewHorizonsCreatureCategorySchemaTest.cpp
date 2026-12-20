@@ -8,6 +8,7 @@
  *
  */
 #include "StdInc.h"
+#include "../OriginalDataRequirement.h"
 #include "../../lib/json/JsonNode.h"
 #include "../../lib/json/JsonUtils.h"
 #include "../../lib/constants/StringConstants.h"
@@ -90,6 +91,10 @@ std::map<std::string, std::string> canonicalAssignments()
 	addCanonicalLines(assignments, "elite", {"airElemental", "stormElemental", "waterElemental", "iceElemental", "fireElemental", "energyElemental",
 		"earthElemental", "magmaElemental", "psychicElemental", "magicElemental"});
 	addCanonicalLines(assignments, "champion", {"firebird", "phoenix"});
+
+	addCanonicalLines(assignments, "core", {"mummy"});
+	for(const auto * name : {"livingArmor", "royalMummy", "ghost", "faerie", "wisp", "wispUpgrade"})
+		assignments.emplace("new-horizons:" + std::string(name), "core");
 	return assignments;
 }
 }
@@ -108,6 +113,7 @@ TEST(NewHorizonsCreatureCategorySchemaTest, ActualNamedConfigAndRealSettingsWrap
 
 TEST(NewHorizonsCreatureCategorySchemaTest, CanonicalRosterCoversEveryFactionLineAndUpgrade)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	const auto rules = configuredCategories();
 	const auto expected = canonicalAssignments();
 	const auto & rows = rules["creatures"].Struct();
@@ -125,7 +131,7 @@ TEST(NewHorizonsCreatureCategorySchemaTest, CanonicalRosterCoversEveryFactionLin
 
 	for(const auto & [key, value] : rows)
 		EXPECT_TRUE(expected.contains(key)) << "Unexpected creature assignment: " << key;
-	EXPECT_EQ(categoryCounts["core"], 50u);
+	EXPECT_EQ(categoryCounts["core"], 57u);
 	EXPECT_EQ(categoryCounts["elite"], 58u);
 	EXPECT_EQ(categoryCounts["champion"], 18u);
 }

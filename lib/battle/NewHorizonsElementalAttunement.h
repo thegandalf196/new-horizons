@@ -59,7 +59,10 @@ struct UnitPassives
 DLL_LINKAGE bool usesRules(const JsonNode & capturedPerkRules);
 DLL_LINKAGE bool usesRules(const CGHeroInstance * hero);
 DLL_LINKAGE void validatePolicy(const JsonNode & capturedPerkRules);
-DLL_LINKAGE void validatePolicySerialization(const JsonNode & capturedPerkRules, bool supported);
+/// Policy 1 needs the native-rules format; policy 2 (Elemental Tides) also its own format.
+DLL_LINKAGE void validatePolicySerialization(const JsonNode & capturedPerkRules, bool supported, bool tidesSupported);
+/// Policy-2 captures need NEW_HORIZONS_ELEMENTAL_TIDES; older formats cannot hold them.
+DLL_LINKAGE bool requiresElementalTidesFormat(const JsonNode & capturedPerkRules);
 DLL_LINKAGE void validateSpellMetadata(const JsonNode & capturedMagicRules);
 DLL_LINKAGE bool hasSpellMetadata(const JsonNode & capturedMagicRules);
 DLL_LINKAGE void validateSpellMetadataSerialization(const JsonNode & capturedMagicRules, bool supported);

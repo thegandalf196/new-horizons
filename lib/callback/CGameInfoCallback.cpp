@@ -20,6 +20,7 @@
 #include "../gameState/TavernHeroesPool.h"
 #include "../mapObjects/CGHeroInstance.h"
 #include "../mapObjects/CGTownInstance.h"
+#include "../mapObjects/TownSpecialization.h"
 #include "../mapObjects/MiscObjects.h"
 #include "../spells/CSpell.h"
 #include "../spells/NewHorizonsMagic.h"
@@ -28,6 +29,7 @@
 #include "../IGameSettings.h"
 #include "../mapping/CMap.h"
 #include "../CPlayerState.h"
+#include "../pathfinder/NewHorizonsElusive.h"
 
 #define ASSERT_IF_CALLED_WITH_PLAYER if(!getPlayerID()) {logGlobal->error(BOOST_CURRENT_FUNCTION); assert(0);}
 
@@ -35,31 +37,6 @@
 #define ERROR_VERBOSE_OR_NOT_RET_VAL_IF(cond, verbose, txt, retVal) do {if(cond){if(verbose)logGlobal->error("%s: %s",BOOST_CURRENT_FUNCTION, txt); return retVal;}} while(0)
 #define ERROR_RET_IF(cond, txt) do {if(cond){logGlobal->error("%s: %s", BOOST_CURRENT_FUNCTION, txt); return;}} while(0)
 #define ERROR_RET_VAL_IF(cond, txt, retVal) do {if(cond){logGlobal->error("%s: %s", BOOST_CURRENT_FUNCTION, txt); return retVal;}} while(0)
-
-const JsonNode & CGameInfoCallback::getMagicRules() const
-{
-	return gameState().getMagicRules();
-}
-
-std::shared_ptr<const nativeRules::CapturedRuleDocument> CGameInfoCallback::getCapturedMagicRules() const
-{
-	return gameState().getCapturedMagicRules();
-}
-
-const JsonNode & CGameInfoCallback::getHeroDevelopmentRules() const
-{
-	return gameState().getHeroDevelopmentRules();
-}
-
-const JsonNode & CGameInfoCallback::getHeroCapabilityRules() const
-{
-	return gameState().getHeroCapabilityRules();
-}
-
-const JsonNode & CGameInfoCallback::getHeroMasteryRules() const
-{
-	return gameState().getHeroMasteryRules();
-}
 
 const JsonNode & IGameInfoCallback::getHeroPerkRules() const
 {
@@ -81,31 +58,11 @@ std::vector<const CGObjectInstance *> IGameInfoCallback::getGuardingCreatures(in
 		return {};
 
 	auto guardians = getGuardingCreatures(pos);
-	std::erase_if(guardians, [hero](const CGObjectInstance * guardian)
+	std::erase_if(guardians, [this, hero, &pos](const CGObjectInstance * guardian)
 	{
-		return guardian->passableFor(hero);
+		return newHorizonsElusive::ignoresGuard(*this, *hero, *guardian, pos);
 	});
 	return guardians;
-}
-
-const nativeRules::CompiledCapabilityRules * CGameInfoCallback::getCompiledHeroCapabilityRules() const
-{
-	return gameState().getCompiledHeroCapabilityRules();
-}
-
-const JsonNode & CGameInfoCallback::getHeroPerkRules() const
-{
-	return gameState().getHeroPerkRules();
-}
-
-const newHorizonsCreatures::CreatureCategoryRules & CGameInfoCallback::getCreatureCategoryRules() const
-{
-	return gameState().getCreatureCategoryRules();
-}
-
-const std::set<ArtifactID> & CGameInfoCallback::getRandomArtifactPoolExclusions() const
-{
-	return gameState().getRandomArtifactPoolExclusions();
 }
 
 const IMarket * CGameInfoCallback::getMarket(ObjectInstanceID objid) const
@@ -307,7 +264,13 @@ void CGameInfoCallback::getThievesGuildInfo(SThievesGuildInfo & thi, const CGObj
 
 	if(obj->ID == Obj::TOWN || obj->ID == Obj::TAVERN)
 	{
-		int taverns = gameState().players.at(*getPlayerID()).valOfBonuses(BonusType::THIEVES_GUILD_ACCESS);
+		const auto & playerState = gameState().players.at(*getPlayerID());
+		int taverns = playerState.valOfBonuses(BonusType::THIEVES_GUILD_ACCESS);
+		for(const auto * ownedTown : playerState.getTowns())
+			if(ownedTown && ownedTown->hasBuilt(BuildingID::TAVERN))
+				if(const auto specialty = newHorizonsTowns::specialization(*ownedTown);
+					specialty && specialty->thievesGuildCount > 0)
+					taverns += specialty->thievesGuildCount;
 		gameState().obtainPlayersStats(thi, taverns);
 	}
 	else if(obj->ID == Obj::DEN_OF_THIEVES)

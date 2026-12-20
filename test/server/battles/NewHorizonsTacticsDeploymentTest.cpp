@@ -12,7 +12,6 @@
 #include "BattleTestFixture.h"
 #include "BattleStartSnapshotFixture.h"
 
-#include "../../../AI/BattleAI/StackWithBonuses.h"
 #include "../../../lib/GameConstants.h"
 #include "../../../lib/GameLibrary.h"
 #include "../../../lib/battle/BattleAction.h"
@@ -43,7 +42,6 @@
 
 #include <vstd/ContainerUtils.h>
 #include <vcmi/Environment.h>
-#include "../../../AI/BattleAI/HypotheticBattle.h"
 
 namespace
 {
@@ -474,74 +472,3 @@ TEST_F(NewHorizonsTacticsDeploymentTest, DeploymentRejectsWrongSideOutOfZoneOccu
 		<< "An accepted Tactics move must still finish through the authoritative END request";
 }
 
-TEST_F(NewHorizonsTacticsDeploymentTest, StateAndTypedPhasePacketRoundTripWithLegacyFallbackAndDetachedIsolation)
-{
-	startGame();
-	selectTacticsPerk(attackerSideHero);
-	selectTacticsPerk(defenderSideHero);
-	startBattle();
-	const auto initial = battle()->getDeploymentState();
-	ASSERT_TRUE(initial.independent);
-
-	BattleStart outgoingStart;
-	outgoingStart.battleID = BattleID(0);
-	outgoingStart.info = battleStartFixture::snapshot(*battle(), gameState().get());
-	ASSERT_NE(outgoingStart.info, nullptr);
-	CMemorySerializer startWire;
-	startWire.oser.version = ESerializationVersion::CURRENT;
-	startWire.iser.version = ESerializationVersion::CURRENT;
-	startWire.iser.cb = gameState().get();
-	startWire.oser & outgoingStart;
-	BattleStart restoredStart;
-	startWire.iser & restoredStart;
-	ASSERT_NE(restoredStart.info, nullptr);
-	EXPECT_EQ(restoredStart.info->getDeploymentState(), initial);
-	EXPECT_EQ(restoredStart.info->tacticsSide, BattleSide::ATTACKER);
-	EXPECT_EQ(restoredStart.info->tacticDistance, 3);
-
-	CMemorySerializer oldStartWriter;
-	oldStartWriter.oser.version = ESerializationVersion::NEW_HORIZONS_BATTLE_PLAN;
-	EXPECT_THROW(oldStartWriter.oser & outgoingStart, std::runtime_error);
-	EXPECT_TRUE(oldStartWriter.extractBuffer().empty())
-		<< "An older save/protocol must not silently erase independent deployment";
-
-	auto afterAttacker = initial;
-	afterAttacker.complete(BattleSide::ATTACKER);
-	BattleDeploymentPhaseChanged update;
-	update.battleID = BattleID(0);
-	update.state = afterAttacker;
-	CMemorySerializer phaseWire;
-	phaseWire.oser.version = ESerializationVersion::CURRENT;
-	phaseWire.iser.version = ESerializationVersion::CURRENT;
-	phaseWire.oser & update;
-	BattleDeploymentPhaseChanged restoredUpdate;
-	phaseWire.iser & restoredUpdate;
-	EXPECT_EQ(restoredUpdate.state, afterAttacker);
-	EXPECT_EQ(restoredUpdate.battleID, BattleID(0));
-
-	CMemorySerializer oldPhaseWriter;
-	oldPhaseWriter.oser.version = ESerializationVersion::NEW_HORIZONS_BATTLE_PLAN;
-	EXPECT_THROW(oldPhaseWriter.oser & update, std::runtime_error);
-	EXPECT_TRUE(oldPhaseWriter.extractBuffer().empty());
-
-	CMemorySerializer legacyStateWire;
-	legacyStateWire.oser.version = ESerializationVersion::NEW_HORIZONS_BATTLE_PLAN;
-	BattleDeploymentState emptyLegacyState;
-	legacyStateWire.oser & emptyLegacyState;
-	CMemorySerializer legacyStateReader(legacyStateWire.extractBuffer());
-	legacyStateReader.iser.version = ESerializationVersion::NEW_HORIZONS_BATTLE_PLAN;
-	BattleDeploymentState migratedState = initial;
-	legacyStateReader.iser & migratedState;
-	EXPECT_EQ(migratedState, BattleDeploymentState{})
-		<< "A legacy reader must default the absent deployment extension to the original single-phase state";
-
-	TacticsDeploymentEnvironment environment(gameState());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	HypotheticBattle projected(&environment, callback);
-	EXPECT_EQ(projected.getDeploymentState(), initial);
-	BattleStatePackVisitor projectedVisitor(projected);
-	restoredUpdate.visitTyped(projectedVisitor);
-	EXPECT_EQ(projected.getDeploymentState(), afterAttacker);
-	EXPECT_EQ(battle()->getDeploymentState(), initial)
-		<< "Applying a deployment phase packet to a detached AI branch must not mutate the live battle";
-}

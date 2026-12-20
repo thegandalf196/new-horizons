@@ -10,9 +10,12 @@
 #include "StdInc.h"
 #include "../../lib/battle/NewHorizonsFocusMagic.h"
 #include "BattleActionsController.h"
+#include "BattleTentTargeting.h"
+#include "BattleConsole.h"
+#include "LifeDrainPresentation.h"
+#include "BattleForecastCache.h"
 #include "BattleMovementPreview.h"
 #include "BattlePointBlankPresentation.h"
-#include "CureAfflictionPresenter.h"
 
 #include "BattleFieldController.h"
 #include "BattleHero.h"
@@ -26,6 +29,8 @@
 #include "BattleWindow.h"
 #include "TemporalFieldWindow.h"
 #include "PurifyWindow.h"
+#include "ConsecratedArmsPrayerFlow.h"
+#include "ConsecratedArmsPrayerTargeting.h"
 
 #include "../CPlayerInterface.h"
 #include "../GameEngine.h"
@@ -41,9 +46,11 @@
 #include "../../lib/CStack.h"
 #include "../../lib/battle/CObstacleInstance.h"
 #include "../../lib/battle/NewHorizonsArchery.h"
+#include "../../lib/battle/NewHorizonsSecretTunnel.h"
 #include "../../lib/battle/NewHorizonsCombatSkills.h"
 #include "../../lib/battle/NewHorizonsFrozen.h"
 #include "../../lib/battle/CUnitState.h"
+#include "../../lib/battle/engagement/EngagementCache.h"
 #include "../../lib/battle/IBattleState.h"
 #include "../../lib/GameLibrary.h"
 #include "../../lib/battle/BattleAction.h"
@@ -62,6 +69,8 @@
 #include "../../lib/spells/Problem.h"
 #include "../../lib/spells/CSpell.h"
 #include "../../lib/spells/NewHorizonsFriendlyFire.h"
+#include "../../lib/spells/MirrorScales.h"
+#include "BattleSpellHitPreview.h"
 #include "../../lib/spells/NewHorizonsSpellAvailability.h"
 #include "../../lib/texts/CGeneralTextHandler.h"
 
@@ -83,8 +92,6 @@ constexpr std::string_view verdantPrisonJsonKey = "new-horizons:verdantPrison";
 constexpr std::string_view hydrasVitalityJsonKey = "new-horizons:hydrasVitality";
 constexpr std::string_view stormOfDaggersJsonKey = "new-horizons:stormOfDaggers";
 constexpr std::string_view shadowGiftJsonKey = "new-horizons:shadowGift";
-constexpr std::string_view chainLightningJsonKey = "core:chainLightning";
-constexpr std::string_view masterChainLightningJsonKey = "new-horizons:masterChainLightning";
 constexpr int32_t stormOfDaggersMaximumTargets = 5;
 constexpr int32_t vengefulVinesFootprintHexCount = 3;
 
@@ -95,6 +102,8 @@ struct FriendlyFirePreview
 	std::vector<const CStack *> recipients;
 	std::string pandemoniumText;
 	std::vector<std::tuple<uint32_t, int64_t, size_t, int64_t>> pandemoniumState;
+	/// The stack Mirror Scales turn the cast onto, when they do.
+	const CStack * mirrored = nullptr;
 };
 
 std::optional<FriendlyFirePreview> buildFriendlyFirePreview(BattleInterface & owner,
@@ -144,6 +153,10 @@ std::optional<FriendlyFirePreview> buildFriendlyFirePreview(BattleInterface & ow
 	result.snapshot.round = battleState->getRound();
 	result.snapshot.castingSession = castingSession;
 	result.recipients = newHorizonsFriendlyFire::potentialFriendlyDamageTargets(*mechanics, target);
+	if(!target.empty() && target.front().unitValue)
+		if(const auto * turned = newHorizonsMirrorScales::turnedTo(*mechanics, *target.front().unitValue))
+			if((result.mirrored = battle->battleGetStackByID(turned->unitId())))
+				result.recipients = {result.mirrored};
 	result.snapshot.friendlyUnitIDs.reserve(result.recipients.size());
 	for(const auto * stack : result.recipients)
 		if(stack)
@@ -221,13 +234,6 @@ bool isShadowGiftSpell(const CSpell * spell)
 	return spell && spell->getJsonKey() == shadowGiftJsonKey;
 }
 
-bool isChainLightningPreviewSpell(const CSpell * spell)
-{
-	return spell && (spell->getJsonKey() == chainLightningJsonKey
-		|| spell->getJsonKey() == masterChainLightningJsonKey
-		|| spell->getJsonKey() == newHorizonsNaturesWrath::SPELL_KEY);
-}
-
 bool isCanonicalLandMine(const CBattleInfoCallback & battle, const CSpell * spell)
 {
 	return spell && newHorizonsMagic::rulesActive(battle.getBattle()->getMagicRules())
@@ -297,13 +303,6 @@ static std::string replacePlaceholders(const std::string & input, const TextRepl
 	return result.toString(&GAME->translator());
 }
 
-static std::string formatWithStackName(const std::string & textID, const CStack * stack)
-{
-	MetaString result = MetaString::createFromTextID(textID);
-	result.replaceName(stack->unitType()->getId(), stack->getCount());
-	return result.toString(&GAME->translator());
-}
-
 static std::string translatePlural(int amount, const std::string& baseTextID)
 {
 	if(amount == 1)
@@ -336,11 +335,11 @@ static std::string formatPlural(DamageRange range, const std::string & baseTextI
 	return formatPluralImpl(range.max, rangeString, baseTextID);
 }
 
-static std::string formatAttack(const DamageEstimation & estimation, const std::string & creatureName, const std::string & baseTextID, int shotsLeft)
+static std::string formatAttack(const DamageEstimation & estimation, const std::string & creatureName, const std::string & baseTextID, int shotsLeft, const std::string & note = {})
 {
 	TextReplacementList replacements = {
 		{ "%CREATURE", creatureName },
-		{ "%DAMAGE", formatPlural(estimation.damage, "vcmi.battleWindow.damageEstimation.damage") },
+		{ "%DAMAGE", formatPlural(estimation.damage, "vcmi.battleWindow.damageEstimation.damage") + note },
 		{ "%SHOTS", formatPlural(shotsLeft, "vcmi.battleWindow.damageEstimation.shots") },
 		{ "%KILLS", formatPlural(estimation.kills, "vcmi.battleWindow.damageEstimation.kills") },
 	};
@@ -348,25 +347,25 @@ static std::string formatAttack(const DamageEstimation & estimation, const std::
 	return replacePlaceholders(LIBRARY->generaltexth->translate(baseTextID), replacements);
 }
 
-static std::string formatMeleeAttack(const DamageEstimation & estimation, const std::string & creatureName)
+static std::string formatMeleeAttack(const DamageEstimation & estimation, const std::string & creatureName, const std::string & note)
 {
 	std::string baseTextID = estimation.kills.max == 0 ?
 		"vcmi.battleWindow.damageEstimation.melee" :
 		"vcmi.battleWindow.damageEstimation.meleeKills";
 
-	return formatAttack(estimation, creatureName, baseTextID, 0);
+	return formatAttack(estimation, creatureName, baseTextID, 0, note);
 }
 
-static std::string formatRangedAttack(const DamageEstimation & estimation, const std::string & creatureName, int shotsLeft)
+static std::string formatRangedAttack(const DamageEstimation & estimation, const std::string & creatureName, int shotsLeft, const std::string & note = {})
 {
 	std::string baseTextID = estimation.kills.max == 0 ?
 		"vcmi.battleWindow.damageEstimation.ranged" :
 		"vcmi.battleWindow.damageEstimation.rangedKills";
 
-	return formatAttack(estimation, creatureName, baseTextID, shotsLeft);
+	return formatAttack(estimation, creatureName, baseTextID, shotsLeft, note);
 }
 
-static std::string formatRetaliation(const DamageEstimation & estimation, bool mayBeKilled)
+static std::string formatRetaliation(const DamageEstimation & estimation, bool mayBeKilled, const std::string & note)
 {
 	if (estimation.damage.max == 0)
 		return LIBRARY->generaltexth->translate("vcmi.battleWindow.damageRetaliation.never");
@@ -379,10 +378,10 @@ static std::string formatRetaliation(const DamageEstimation & estimation, bool m
 		"vcmi.battleWindow.damageRetaliation.may" :
 		"vcmi.battleWindow.damageRetaliation.will";
 
-	return LIBRARY->generaltexth->translate(prefixTextID) + formatAttack(estimation, "", baseTextID, 0);
+	return LIBRARY->generaltexth->translate(prefixTextID) + formatAttack(estimation, "", baseTextID, 0, note);
 }
 
-static std::string prepareSpellEffectText(int gnrlTextID, const spells::effects::SpellEffectValue & value,
+std::string BattleActionsController::prepareSpellEffectText(int gnrlTextID, const spells::effects::SpellEffectValue & value,
 										  const std::string & spellName, const std::string & targetName)
 {
 	auto templateText = MetaString::createFromTextID("core.genrltxt", gnrlTextID);
@@ -427,7 +426,7 @@ static std::string prepareSpellEffectText(int gnrlTextID, const spells::effects:
 	return baseText +" ("+ outputString +")";
 }
 
-static std::string prepareTransfigureMatterText(const CSpell * spell, const spells::effects::SpellEffectValue & value)
+std::string BattleActionsController::prepareTransfigureMatterText(const CSpell * spell, const spells::effects::SpellEffectValue & value)
 {
 	if(!spell)
 		return {};
@@ -463,7 +462,7 @@ static std::string prepareTransfigureMatterText(const CSpell * spell, const spel
 	return result;
 }
 
-static std::string prepareSummonTrollsText(const CSpell * spell, const spells::effects::SpellEffectValue & value)
+std::string BattleActionsController::prepareSummonTrollsText(const CSpell * spell, const spells::effects::SpellEffectValue & value)
 {
 	if(!spell)
 		return {};
@@ -621,29 +620,9 @@ static std::string prepareHydrasVitalityText(
 	return result;
 }
 
-static BattleHex findAttackFromHex(const BattleInterface & owner, const CStack * attacker, const BattleHex & targetHex, bool allowLongWeapon)
-{
-	if(!attacker || !targetHex.isValid())
-		return BattleHex::INVALID;
-
-	const auto preferredDirection = owner.fieldController->selectAttackDirection(targetHex);
-	BattleHex attackFromHex = owner.getBattle()->fromWhichHexAttack(attacker, targetHex, preferredDirection, allowLongWeapon);
-
-	if(attackFromHex.isValid())
-		return attackFromHex;
-
-	for(int direction = 0; direction < 8; ++direction)
-	{
-		attackFromHex = owner.getBattle()->fromWhichHexAttack(attacker, targetHex, static_cast<BattleHex::EDir>(direction), allowLongWeapon);
-		if(attackFromHex.isValid())
-			return attackFromHex;
-	}
-
-	return BattleHex::INVALID;
-}
-
 BattleActionsController::BattleActionsController(BattleInterface & owner):
 	owner(owner),
+	tentTargeting(std::make_unique<BattleTentTargeting>(owner)),
 	selectedStack(nullptr),
 	heroSpellToCast(nullptr)
 {
@@ -662,12 +641,20 @@ bool BattleActionsController::submitHeroSpellAction(const BattleAction & action)
 	const auto preview = buildFriendlyFirePreview(owner, action, castingSession);
 	if(!preview || (preview->recipients.empty() && preview->pandemoniumText.empty()))
 	{
-		owner.curInt->cb->battleMakeSpellAction(owner.getBattleID(), action);
+		// Loynis's Sermon Light spell picks its prayer first; any other spell is sent at once.
+		consecratedArmsPrayerUI::submitHeroSpell(CPlayerInterface::battleInt, action, [this](const BattleAction & action)
+		{
+			if(owner.curInt && owner.curInt->cb)
+				owner.curInt->cb->battleMakeSpellAction(owner.getBattleID(), action);
+		});
 		return true;
 	}
 
 	const auto snapshot = preview->snapshot;
-	const auto message = preview->pandemoniumText.empty()
+	const auto aim = action.getTarget(owner.getBattle().get());
+	const auto * aimed = preview->mirrored && !aim.empty() ? dynamic_cast<const CStack *>(aim.front().unitValue) : nullptr;
+	const auto message = preview->mirrored && aimed ? mirrorScalesStatusText(action.spell.toSpell(), *aimed, *preview->mirrored, false)
+		+ "\n\nCast anyway?" : preview->pandemoniumText.empty()
 		? friendlyFireConfirmationText(action.spell.toSpell(), preview->recipients) : preview->pandemoniumText;
 	auto gate = std::make_shared<newHorizonsFriendlyFire::ConfirmationGate>(snapshot);
 	std::weak_ptr<int> weakLifetime = friendlyFireCallbackLifetime;
@@ -724,340 +711,6 @@ bool BattleActionsController::submitHeroSpellAction(const BattleAction & action)
 			closeCapturedSession();
 		});
 	return false;
-}
-
-namespace
-{
-const char * heroOrderTargetName(HeroCommand command)
-{
-	switch(command)
-	{
-	case HeroCommand::FOCUS_FIRE: return "Focus Fire";
-	case HeroCommand::PROTECT: return "Protect";
-	case HeroCommand::FLANK: return "Flank";
-	case HeroCommand::SECOND_WIND: return "Second Wind";
-	default: return "Order";
-	}
-}
-
-bool isHeroOrderPair(HeroCommand command)
-{
-	return command == HeroCommand::PROTECT;
-}
-}
-
-bool BattleActionsController::heroOrderTargetingContextIsCurrent() const
-{
-	if(!selectedHeroOrderCommand || !owner.curInt || !owner.curInt->cb || !owner.getBattle()
-		|| !owner.currentHero() || !owner.makingTurn() || owner.curInt->isAutoFightOn
-		|| owner.isInTacticsMode() || heroSpellcastingModeActive())
-		return false;
-
-	const auto side = owner.getBattle()->battleGetMySide();
-	return (side == BattleSide::ATTACKER || side == BattleSide::DEFENDER)
-		&& owner.getBattleID() == heroOrderTargetingBattleID
-		&& side == heroOrderTargetingSide
-		&& owner.getBattle()->battleGetRound() == heroOrderTargetingRound
-		&& owner.currentHero()->id == heroOrderTargetingHeroID
-		&& owner.curInt->playerID == heroOrderTargetingPlayer;
-}
-
-std::vector<uint32_t> BattleActionsController::heroOrderTargetIds() const
-{
-	if(!heroOrderTargetingContextIsCurrent())
-		return {};
-
-	const auto side = owner.getBattle()->battleGetMySide();
-	const auto command = *selectedHeroOrderCommand;
-	const auto candidates = owner.getBattle()->battleGetHeroCommandTargets(side, command);
-	if(!isHeroOrderPair(command))
-		return candidates;
-
-	std::vector<uint32_t> result;
-	if(!heroOrderTargetingFirst)
-	{
-		for(const auto firstId : candidates)
-		{
-			const auto hasWard = std::ranges::any_of(candidates, [this, side, command, firstId](const auto secondId)
-			{
-				return firstId != secondId && owner.getBattle()->battlePrepareHeroOrderState(
-					side, command, {firstId, secondId}).has_value();
-			});
-			if(hasWard)
-				result.push_back(firstId);
-		}
-		return result;
-	}
-
-	for(const auto id : candidates)
-	{
-		if(id != *heroOrderTargetingFirst && heroOrderTargetIdIsLegal(id))
-			result.push_back(id);
-	}
-	return result;
-}
-
-bool BattleActionsController::heroOrderTargetIdIsLegal(uint32_t unitId) const
-{
-	if(!heroOrderTargetingContextIsCurrent())
-		return false;
-
-	const auto side = owner.getBattle()->battleGetMySide();
-	const auto command = *selectedHeroOrderCommand;
-	const auto * target = owner.getBattle()->battleGetUnitByID(unitId);
-	if(!target || !target->alive() || target->isGhost())
-		return false;
-
-	if(isHeroOrderPair(command))
-	{
-		if(!heroOrderTargetingFirst || *heroOrderTargetingFirst == unitId)
-		{
-			const auto candidates = heroOrderTargetIds();
-			return !heroOrderTargetingFirst && std::ranges::find(candidates, unitId) != candidates.end();
-		}
-		return owner.getBattle()->battlePrepareHeroOrderState(side, command,
-			{*heroOrderTargetingFirst, unitId}).has_value();
-	}
-
-	if(command == HeroCommand::FOCUS_FIRE
-		&& !heroCommands::isCanonicalRules(owner.getBattle()->getBattle()->getHeroCommandRules()))
-		return owner.getBattle()->battlePrepareFocusFireState(side, unitId).has_value();
-
-	return owner.getBattle()->battlePrepareHeroOrderState(side, command, {unitId}).has_value();
-}
-
-bool BattleActionsController::heroOrderTargetingHexIsLegal(const BattleHex & hex) const
-{
-	if(!hex.isValid())
-		return false;
-	const auto * stack = owner.getBattle()->battleGetStackByPos(hex, true);
-	const auto targetIds = heroOrderTargetIds();
-	return stack && std::ranges::find(targetIds, stack->unitId()) != targetIds.end();
-}
-
-BattleHexArray BattleActionsController::getHeroOrderTargetingLegalHexes() const
-{
-	BattleHexArray result;
-	for(const auto id : heroOrderTargetIds())
-	{
-		const auto * stack = owner.getBattle()->battleGetStackByID(id, true);
-		if(!stack)
-			continue;
-		result.insert(stack->getPosition());
-		if(stack->doubleWide())
-			result.insert(stack->occupiedHex());
-	}
-	return result;
-}
-
-BattleHexArray BattleActionsController::getHeroOrderTargetingSelectedHexes() const
-{
-	BattleHexArray result;
-	if(!heroOrderTargetingFirst || !heroOrderTargetingContextIsCurrent())
-		return result;
-
-	const auto * stack = owner.getBattle()->battleGetStackByID(*heroOrderTargetingFirst, true);
-	if(!stack)
-		return result;
-	result.insert(stack->getPosition());
-	if(stack->doubleWide())
-		result.insert(stack->occupiedHex());
-	return result;
-}
-
-std::string BattleActionsController::heroOrderTargetRejectionText(heroCommands::TargetRejection reason) const
-{
-	using Reason = heroCommands::TargetRejection;
-	const char * key = "generic";
-	switch(reason)
-	{
-		case Reason::UNAVAILABLE: key = "unavailable"; break;
-		case Reason::TARGET_COUNT: key = "targetCount"; break;
-		case Reason::NO_STACK: key = "noStack"; break;
-		case Reason::NOT_LIVING: key = "notLiving"; break;
-		case Reason::TARGET_UNAVAILABLE: key = "targetUnavailable"; break;
-		case Reason::FRIENDLY_REQUIRED: key = "friendlyRequired"; break;
-		case Reason::ENEMY_REQUIRED: key = "enemyRequired"; break;
-		case Reason::ORDINARY_REQUIRED: key = "ordinaryRequired"; break;
-		case Reason::INVULNERABLE: key = "invulnerable"; break;
-		case Reason::NO_FOCUS_RECIPIENT: key = "noFocusRecipient"; break;
-		case Reason::NO_MELEE_RECIPIENT: key = "noMeleeRecipient"; break;
-		case Reason::SAME_STACK: key = "sameStack"; break;
-		case Reason::NOT_ADJACENT: key = "notAdjacent"; break;
-		case Reason::NO_ADJACENT_WARD: key = "noAdjacentWard"; break;
-		case Reason::ACTIVATION_UNSPENT: key = "activationUnspent"; break;
-		case Reason::NO_RECIPIENT: key = "noRecipient"; break;
-		case Reason::NONE: break;
-	}
-	return LIBRARY->generaltexth->translate(std::string("new-horizons.combat.orders.targetRejection.") + key);
-}
-
-void BattleActionsController::updateHeroOrderTargetingStatus(const BattleHex & hoveredHex)
-{
-	if(!selectedHeroOrderCommand)
-		return;
-
-	if(!heroOrderTargetingContextIsCurrent())
-	{
-		cancelHeroOrderTargeting();
-		return;
-	}
-
-	std::string message = std::string(heroOrderTargetName(*selectedHeroOrderCommand)) + ": ";
-	if(isHeroOrderPair(*selectedHeroOrderCommand) && heroOrderTargetingFirst)
-		message += "select an adjacent Ward on the battlefield.";
-	else
-		message += "select a legal stack on the battlefield.";
-
-	if(hoveredHex.isValid())
-	{
-		const auto * stack = owner.getBattle()->battleGetStackByPos(hoveredHex, true);
-		if(stack && heroOrderTargetIdIsLegal(stack->unitId()))
-			message += " Click to confirm.";
-		else
-		{
-			auto reason = heroCommands::TargetRejection::NO_STACK;
-			if(stack)
-			{
-				std::vector<uint32_t> targets;
-				if(heroOrderTargetingFirst)
-					targets.push_back(*heroOrderTargetingFirst);
-				targets.push_back(stack->unitId());
-				reason = owner.getBattle()->battleGetHeroOrderTargetRejection(heroOrderTargetingSide,
-					*selectedHeroOrderCommand, targets,
-					isHeroOrderPair(*selectedHeroOrderCommand) && !heroOrderTargetingFirst);
-			}
-			message += " " + heroOrderTargetRejectionText(reason);
-		}
-	}
-
-	if(!currentConsoleMsg.empty())
-		ENGINE->statusbar()->clearIfMatching(currentConsoleMsg);
-	ENGINE->statusbar()->write(message);
-	currentConsoleMsg = std::move(message);
-}
-
-bool BattleActionsController::beginHeroOrderTargeting(HeroCommand command)
-{
-	invalidateChainLightningPreview();
-	cancelHeroOrderTargeting();
-	if(command != HeroCommand::FOCUS_FIRE && command != HeroCommand::PROTECT
-		&& command != HeroCommand::FLANK && command != HeroCommand::SECOND_WIND)
-		return false;
-
-	if(!owner.curInt || !owner.curInt->cb || !owner.getBattle() || !owner.currentHero())
-		return false;
-	selectedHeroOrderCommand = command;
-	heroOrderTargetingBattleID = owner.getBattleID();
-	heroOrderTargetingSide = owner.getBattle()->battleGetMySide();
-	heroOrderTargetingRound = owner.getBattle()->battleGetRound();
-	heroOrderTargetingHeroID = owner.currentHero()->id;
-	heroOrderTargetingPlayer = owner.curInt->playerID;
-	if(!heroOrderTargetingContextIsCurrent()
-		|| !owner.getBattle()->battleCanBeginHeroCommand(owner.getBattle()->battleGetMySide(), command))
-	{
-		cancelHeroOrderTargeting();
-		return false;
-	}
-
-	ENGINE->fakeMouseMove();
-	updateHeroOrderTargetingStatus(BattleHex::INVALID);
-	ENGINE->windows().totalRedraw();
-	return true;
-}
-
-bool BattleActionsController::heroOrderTargetingModeActive() const
-{
-	return selectedHeroOrderCommand.has_value();
-}
-
-HeroCommand BattleActionsController::heroOrderTargetingCommand() const
-{
-	return selectedHeroOrderCommand.value_or(HeroCommand::NONE);
-}
-
-bool BattleActionsController::heroOrderTargetingFirstSelected() const
-{
-	return heroOrderTargetingFirst.has_value();
-}
-
-std::optional<newHorizonsProtectLink::Link> BattleActionsController::getProposedProtectLink(const BattleHex & hoveredHex) const
-{
-	if(!heroOrderTargetingContextIsCurrent() || *selectedHeroOrderCommand != HeroCommand::PROTECT
-		|| !heroOrderTargetingFirst || !hoveredHex.isValid())
-		return std::nullopt;
-	const auto * ward = owner.getBattle()->battleGetStackByPos(hoveredHex, true);
-	if(!ward)
-		return std::nullopt;
-	return newHorizonsProtectLink::proposedLink(*owner.getBattle(), heroOrderTargetingSide,
-		*heroOrderTargetingFirst, ward->unitId());
-}
-
-void BattleActionsController::cancelHeroOrderTargeting()
-{
-	heroOrderTargetingSide = BattleSide::NONE;
-	heroOrderTargetingRound = -1;
-	heroOrderTargetingHeroID = ObjectInstanceID::NONE;
-	heroOrderTargetingPlayer.reset();
-	if(!selectedHeroOrderCommand)
-		return;
-	selectedHeroOrderCommand.reset();
-	heroOrderTargetingFirst.reset();
-	if(!currentConsoleMsg.empty())
-		ENGINE->statusbar()->clearIfMatching(currentConsoleMsg);
-	currentConsoleMsg.clear();
-	ENGINE->cursor().set(Cursor::Combat::POINTER);
-	ENGINE->windows().totalRedraw();
-}
-
-void BattleActionsController::selectHeroOrderTarget(const BattleHex & clickedHex)
-{
-	if(!heroOrderTargetingModeActive())
-		return;
-
-	if(!heroOrderTargetingContextIsCurrent())
-	{
-		cancelHeroOrderTargeting();
-		return;
-	}
-
-	const auto * target = owner.getBattle()->battleGetStackByPos(clickedHex, true);
-	if(!target || !heroOrderTargetIdIsLegal(target->unitId()))
-	{
-		updateHeroOrderTargetingStatus(clickedHex);
-		return;
-	}
-
-	if(isHeroOrderPair(*selectedHeroOrderCommand) && !heroOrderTargetingFirst)
-	{
-		heroOrderTargetingFirst = target->unitId();
-		updateHeroOrderTargetingStatus(clickedHex);
-		ENGINE->windows().totalRedraw();
-		return;
-	}
-
-	const auto side = owner.getBattle()->battleGetMySide();
-	const auto command = *selectedHeroOrderCommand;
-	const auto first = heroOrderTargetingFirst;
-	const auto prepared = command == HeroCommand::FOCUS_FIRE
-		&& !heroCommands::isCanonicalRules(owner.getBattle()->getBattle()->getHeroCommandRules())
-		? owner.getBattle()->battlePrepareFocusFireState(side, target->unitId()).has_value()
-		: owner.getBattle()->battlePrepareHeroOrderState(side, command,
-			isHeroOrderPair(command) ? std::vector<uint32_t>{*first, target->unitId()}
-				: std::vector<uint32_t>{target->unitId()}).has_value();
-	if(!prepared || (isHeroOrderPair(command) && !first))
-	{
-		updateHeroOrderTargetingStatus(clickedHex);
-		return;
-	}
-
-	const auto battleID = owner.getBattleID();
-	auto playerCallback = owner.curInt->cb;
-	const auto action = isHeroOrderPair(command)
-		? BattleAction::makePairedHeroCommand(side, command, *first, target->unitId())
-		: BattleAction::makeTargetedHeroCommand(side, command, target->unitId());
-	cancelHeroOrderTargeting();
-	playerCallback->battleMakeSpellAction(battleID, action);
 }
 
 bool BattleActionsController::landMinePlacementModeActive() const
@@ -1362,7 +1015,7 @@ void BattleActionsController::updateStormOfDaggersSelectionStatus(const BattleHe
 		+ "/" + std::to_string(preview.maximumTargetCount) + " targets";
 	if(preview.poolAvailable)
 		message += ", pool " + std::to_string(preview.totalDamagePool)
-			+ " (" + std::to_string(preview.rawDamagePerTarget) + " each before resistance)";
+			+ " (" + std::to_string(preview.rawDamagePerTarget) + " each before Magic Resistance)";
 
 	if(!preview.status.empty())
 		message += ". " + preview.status;
@@ -1450,235 +1103,6 @@ void BattleActionsController::undoStormOfDaggersTarget()
 	if(owner.windowObject)
 		owner.windowObject->updateBattleTargetSelectionControls();
 	updateStormOfDaggersSelectionStatus(BattleHex::INVALID);
-	ENGINE->fakeMouseMove();
-	ENGINE->windows().totalRedraw();
-}
-
-bool BattleActionsController::soulChainTargetSelectionModeActive() const
-{
-	return heroSpellToCast && isSoulChainSpell(heroSpellToCast->spell.toSpell());
-}
-
-const std::vector<uint32_t> & BattleActionsController::soulChainSelectedTargetIds() const
-{
-	return soulChainSelectedUnitIds;
-}
-
-int BattleActionsController::soulChainSelectionOrder(uint32_t unitId) const
-{
-	const auto found = std::ranges::find(soulChainSelectedUnitIds, unitId);
-	return found == soulChainSelectedUnitIds.end()
-		? 0 : static_cast<int>(std::distance(soulChainSelectedUnitIds.begin(), found)) + 1;
-}
-
-bool BattleActionsController::soulChainSelectionContextIsCurrent() const
-{
-	if(!soulChainTargetSelectionModeActive() || !owner.curInt || !owner.curInt->cb
-		|| CPlayerInterface::battleInt.get() != &owner || owner.getBattleID() != soulChainBattleID
-		|| !soulChainPlayer || owner.curInt->cb->getPlayerID() != *soulChainPlayer
-		|| !owner.getBattle() || !owner.getBattle()->getBattle()
-		|| owner.getBattle()->battleGetMySide() != soulChainSide
-		|| owner.getBattle()->battleGetRound() != soulChainRound
-		|| !owner.makingTurn() || owner.curInt->isAutoFightOn || owner.isInTacticsMode())
-		return false;
-
-	const auto * hero = owner.currentHero();
-	return hero && hero->id == soulChainHeroID;
-}
-
-bool BattleActionsController::soulChainTargetsAreLegal(const std::vector<uint32_t> & unitIds) const
-{
-	if(unitIds.empty() || unitIds.size() > newHorizonsSoulChain::MAX_TARGETS || !soulChainSelectionContextIsCurrent())
-		return false;
-
-	const auto battle = owner.getBattle();
-	const auto * hero = owner.currentHero();
-	const auto * spell = heroSpellToCast->spell.toSpell();
-	if(!battle || !battle->getBattle() || !hero || !isSoulChainSpell(spell) || soulChainSide == BattleSide::NONE)
-		return false;
-
-	std::set<uint32_t> distinct;
-	spells::Target target;
-	for(const auto unitId : unitIds)
-	{
-		if(!distinct.insert(unitId).second)
-			return false;
-
-		const auto * unit = battle->battleGetUnitByID(unitId);
-		if(!unit)
-			return false;
-		target.emplace_back(unit, unit->getPosition());
-	}
-	if(!newHorizonsSoulChain::validEnemyTargetSet(*battle, soulChainSide, target))
-		return false;
-
-	spells::BattleCast cast(battle.get(), hero, spells::Mode::HERO, spell);
-	auto mechanics = spell->battleMechanics(&cast);
-	if(!mechanics)
-		return false;
-
-	spells::detail::ProblemImpl problem;
-	return mechanics->canBeCast(problem) && mechanics->canBeCastAt(target, problem);
-}
-
-bool BattleActionsController::soulChainTargetIsLegal(uint32_t unitId) const
-{
-	if(soulChainSelectedUnitIds.size() >= newHorizonsSoulChain::MAX_TARGETS
-		|| std::ranges::find(soulChainSelectedUnitIds, unitId) != soulChainSelectedUnitIds.end())
-		return false;
-
-	auto candidate = soulChainSelectedUnitIds;
-	candidate.push_back(unitId);
-	return soulChainTargetsAreLegal(candidate);
-}
-
-bool BattleActionsController::soulChainTargetHexIsLegal(const BattleHex & hex) const
-{
-	if(!hex.isValid() || !soulChainSelectionContextIsCurrent())
-		return false;
-
-	const auto battle = owner.getBattle();
-	const CStack * target = battle ? battle->battleGetStackByPos(hex, true) : nullptr;
-	if(!target && battle)
-		target = battle->battleGetStackByPos(hex, false);
-	return target && soulChainTargetIsLegal(target->unitId());
-}
-
-SoulChainSelectionPreview BattleActionsController::getSoulChainSelectionPreview() const
-{
-	SoulChainSelectionPreview result;
-	result.selectedTargetCount = static_cast<int32_t>(soulChainSelectedUnitIds.size());
-	result.maximumTargetCount = newHorizonsSoulChain::MAX_TARGETS;
-	if(!soulChainTargetSelectionModeActive())
-		return result;
-
-	if(!soulChainSelectionContextIsCurrent())
-	{
-		result.status = "Battle context changed. Cancel this spell and reopen it.";
-		return result;
-	}
-
-	const auto battle = owner.getBattle();
-	for(const auto unitId : soulChainSelectedUnitIds)
-	{
-		const auto * unit = battle ? battle->battleGetUnitByID(unitId) : nullptr;
-		if(!unit)
-			continue;
-		result.targets.push_back({unitId, unit->unitType()->getNamePluralTranslated()});
-	}
-
-	result.canConfirm = soulChainTargetsAreLegal(soulChainSelectedUnitIds);
-	if(soulChainSelectedUnitIds.empty())
-		result.status = "Select one primary enemy. You may add up to two secondary enemies; Confirm after the primary to cast. Backspace undoes; Esc cancels.";
-	else if(result.canConfirm && result.selectedTargetCount == 1)
-		result.status = "Primary selected. Add up to two distinct secondary enemies, or Confirm to cast now. Backspace undoes; Esc cancels.";
-	else if(result.canConfirm && result.selectedTargetCount < result.maximumTargetCount)
-		result.status = "Primary and secondary targets are ready. Add another enemy, or Confirm. Backspace undoes; Esc cancels.";
-	else if(result.canConfirm)
-		result.status = "Primary and two secondary targets selected. Confirm to cast, or Undo to revise.";
-	else
-		result.status = "A selected stack is no longer legal. Undo or cancel.";
-	return result;
-}
-
-void BattleActionsController::updateSoulChainSelectionStatus(const BattleHex & hoveredHex)
-{
-	if(!soulChainTargetSelectionModeActive())
-		return;
-
-	const auto preview = getSoulChainSelectionPreview();
-	std::string message = "Soul Chain: ";
-	if(preview.selectedTargetCount == 0)
-		message += "select one primary enemy";
-	else
-		message += std::to_string(preview.selectedTargetCount) + "/" + std::to_string(preview.maximumTargetCount)
-			+ " selected; #1 is the primary, later targets are secondary";
-	if(!preview.status.empty())
-		message += ". " + preview.status;
-
-	if(hoveredHex.isValid())
-	{
-		const auto * target = getStackForHex(hoveredHex);
-		if(target && soulChainSelectionOrder(target->unitId()) != 0)
-			message += " Already selected as #" + std::to_string(soulChainSelectionOrder(target->unitId()))
-				+ "; use Undo to remove the last target.";
-		else if(soulChainTargetHexIsLegal(hoveredHex))
-			message += preview.selectedTargetCount == 0
-				? " Click to select this primary enemy."
-				: " Click to add this secondary enemy.";
-		else if(target && owner.getBattle() && target->unitSide() == owner.getBattle()->battleGetMySide())
-			message += " Friendly stacks cannot be selected.";
-		else if(preview.selectedTargetCount >= preview.maximumTargetCount)
-			message += " Maximum target count reached.";
-		else
-			message += " Select a living enemy stack.";
-	}
-
-	if(!currentConsoleMsg.empty())
-		ENGINE->statusbar()->clearIfMatching(currentConsoleMsg);
-	ENGINE->statusbar()->write(message);
-	currentConsoleMsg = std::move(message);
-}
-
-void BattleActionsController::selectSoulChainTarget(const BattleHex & clickedHex)
-{
-	if(!soulChainTargetSelectionModeActive())
-		return;
-	if(!soulChainSelectionContextIsCurrent())
-	{
-		updateSoulChainSelectionStatus(clickedHex);
-		return;
-	}
-
-	const auto * target = getStackForHex(clickedHex);
-	if(target && soulChainTargetIsLegal(target->unitId()))
-		soulChainSelectedUnitIds.push_back(target->unitId());
-
-	if(owner.windowObject)
-		owner.windowObject->updateBattleTargetSelectionControls();
-	updateSoulChainSelectionStatus(clickedHex);
-	ENGINE->windows().totalRedraw();
-}
-
-void BattleActionsController::confirmSoulChainTargets()
-{
-	if(!soulChainTargetSelectionModeActive())
-		return;
-
-	if(!soulChainTargetsAreLegal(soulChainSelectedUnitIds))
-	{
-		if(owner.windowObject)
-			owner.windowObject->updateBattleTargetSelectionControls();
-		updateSoulChainSelectionStatus(BattleHex::INVALID);
-		return;
-	}
-
-	BattleAction action = *heroSpellToCast;
-	action.target.clear();
-	for(const auto unitId : soulChainSelectedUnitIds)
-	{
-		const auto * target = owner.getBattle()->battleGetUnitByID(unitId);
-		if(!target)
-		{
-			updateSoulChainSelectionStatus(BattleHex::INVALID);
-			return;
-		}
-		action.aimToUnit(target);
-	}
-
-	if(submitHeroSpellAction(action))
-		endCastingSpell();
-}
-
-void BattleActionsController::undoSoulChainTarget()
-{
-	if(!soulChainTargetSelectionModeActive() || soulChainSelectedUnitIds.empty())
-		return;
-
-	soulChainSelectedUnitIds.pop_back();
-	if(owner.windowObject)
-		owner.windowObject->updateBattleTargetSelectionControls();
-	updateSoulChainSelectionStatus(BattleHex::INVALID);
 	ENGINE->fakeMouseMove();
 	ENGINE->windows().totalRedraw();
 }
@@ -1968,7 +1392,7 @@ void BattleActionsController::updateLifeDrainSelectionStatus(const BattleHex & h
 		if(!enemy || !enemy->alive())
 			message += "the selected enemy is no longer available. Esc cancels.";
 		else
-			message += "enemy selected. Choose a living friendly stack; any creature type can receive healing. Esc cancels.";
+			message += "choose a living ally. Esc cancels.";
 	}
 
 	if(hoveredHex.isValid() && lifeDrainSelectionContextIsCurrent())
@@ -1979,9 +1403,14 @@ void BattleActionsController::updateLifeDrainSelectionStatus(const BattleHex & h
 		else if(std::ranges::find(lifeDrainSelectedUnitIds, target->unitId()) != lifeDrainSelectedUnitIds.end())
 			message += " Enemy already selected; choose a friendly stack.";
 		else if(lifeDrainTargetHexIsLegal(hoveredHex))
+		{
 			message += lifeDrainSelectedUnitIds.empty()
 				? " Click to select this enemy stack."
-				: " Click to complete the enemy/friendly pair and cast.";
+				: " Click to cast.";
+			if(lifeDrainSelectedUnitIds.size() == 1)
+				message += lifeDrainPresentation::pairPreview(*owner.getBattle(), owner.currentHero(),
+					heroSpellToCast->spell.toSpell(), owner.getBattle()->battleGetUnitByID(lifeDrainSelectedUnitIds.front()), target);
+		}
 		else if(!target->alive() || !target->isValidTarget(false))
 			message += " Dead or invalid stacks cannot be selected.";
 		else
@@ -2660,7 +2089,7 @@ std::optional<PhantomArmyPlacementPreview> BattleActionsController::getPhantomAr
 	if(side != BattleSide::ATTACKER && side != BattleSide::DEFENDER)
 		return std::nullopt;
 
-	// This is the same read-only landing query used by phantomArmy.lua during
+	// This is the same read-only landing query used by native Phantom Army during
 	// validity checks and creation. Do not choose or mutate a destination here.
 	const BattleHex landingHex = battle->getAvailableHex(creature, side, source->getPosition());
 	if(!landingHex.isAvailable())
@@ -2818,11 +2247,6 @@ void BattleActionsController::setSelectiveDispelFactory(SelectiveDispelFactory f
 void BattleActionsController::setPurifyPicker(PurifyPicker picker)
 {
 	purifyPicker = std::move(picker);
-}
-
-void BattleActionsController::setCureAfflictionPicker(std::function<bool(const BattleAction &, const CStack *)> picker)
-{
-	cureAfflictionPicker = std::move(picker);
 }
 
 void BattleActionsController::setShadowGiftFactory(ShadowGiftFactory factory)
@@ -3008,97 +2432,6 @@ std::vector<PossiblePlayerBattleAction> BattleActionsController::getPossibleActi
 		});
 
 	return std::vector<PossiblePlayerBattleAction>(allActions);
-}
-
-void BattleActionsController::reorderPossibleActionsPriority(const CStack * stack, const CStack * targetStack)
-{
-	if(owner.getBattle()->battleTacticDist() > 0 || possibleActions.empty()) return; //this function is not supposed to be called in tactics mode or before getPossibleActionsForStack
-
-	auto assignPriority = [&](const PossiblePlayerBattleAction & item
-						  ) -> uint8_t //large lambda assigning priority which would have to be part of possibleActions without it
-	{
-		switch(item.get())
-		{
-			case PossiblePlayerBattleAction::AIMED_SPELL_CREATURE:
-			case PossiblePlayerBattleAction::ANY_LOCATION:
-			case PossiblePlayerBattleAction::NO_LOCATION:
-			case PossiblePlayerBattleAction::FREE_LOCATION:
-			case PossiblePlayerBattleAction::OBSTACLE:
-			case PossiblePlayerBattleAction::SACRIFICE:
-			case PossiblePlayerBattleAction::LIFE_DRAIN:
-				if(!stack->hasBonusOfType(BonusType::NO_SPELLCAST_BY_DEFAULT) && targetStack != nullptr)
-				{
-					PlayerColor stackOwner = owner.getBattle()->battleGetOwner(targetStack);
-					bool enemyTargetingPositiveSpellcast = item.spell().toSpell()->isPositive() && stackOwner != owner.curInt->playerID;
-					bool friendTargetingNegativeSpellcast = item.spell().toSpell()->isNegative() && stackOwner == owner.curInt->playerID;
-
-					if(!enemyTargetingPositiveSpellcast && !friendTargetingNegativeSpellcast)
-						return 1;
-				}
-				return 100; //bottom priority
-
-				break;
-			case PossiblePlayerBattleAction::RANDOM_GENIE_SPELL:
-				return 2;
-				break;
-			case PossiblePlayerBattleAction::SHOOT:
-				if(targetStack == nullptr || !targetStack->alive()
-					|| owner.getBattle()->battleMatchActionController(stack, targetStack, true))
-					return 100; //bottom priority
-
-				return 4;
-				break;
-			case PossiblePlayerBattleAction::ATTACK_AND_RETURN:
-				return 5;
-				break;
-			case PossiblePlayerBattleAction::LONG_WEAPON_ATTACK:
-				return 6;
-				break;
-			case PossiblePlayerBattleAction::ATTACK:
-				return 7;
-				break;
-			case PossiblePlayerBattleAction::WALK_AND_ATTACK:
-				return 8;
-			case PossiblePlayerBattleAction::SKIRMISHER_ATTACK:
-				return 0;
-				break;
-			case PossiblePlayerBattleAction::WALK_AND_SPELLCAST:
-				return 9;
-				break;
-			case PossiblePlayerBattleAction::MOVE_STACK:
-				return 10;
-				break;
-			case PossiblePlayerBattleAction::DEMONIC_GATE:
-				return 10;
-				break;
-			case PossiblePlayerBattleAction::CATAPULT:
-				return 11;
-				break;
-			case PossiblePlayerBattleAction::HEAL:
-				return 12;
-				break;
-			case PossiblePlayerBattleAction::CREATURE_INFO:
-				return 13;
-				break;
-			case PossiblePlayerBattleAction::HERO_INFO:
-				return 14;
-				break;
-			case PossiblePlayerBattleAction::TELEPORT:
-				return 15;
-				break;
-			default:
-				assert(0);
-				return 200;
-				break;
-		}
-	};
-
-	auto comparer = [&](const PossiblePlayerBattleAction & lhs, const PossiblePlayerBattleAction & rhs)
-	{
-		return assignPriority(lhs) < assignPriority(rhs);
-	};
-
-	std::sort(possibleActions.begin(), possibleActions.end(), comparer);
 }
 
 void BattleActionsController::castThisSpell(SpellID spellID)
@@ -3445,217 +2778,6 @@ BattleHexArray BattleActionsController::getTeleportDestinationHexes(const CSpell
 	return result;
 }
 
-const ChainLightningPreview & BattleActionsController::getChainLightningPreview() const
-{
-	return chainLightningPreview;
-}
-
-void BattleActionsController::invalidateChainLightningPreview()
-{
-	chainLightningPreview = {};
-	chainLightningPreviewCacheKey.reset();
-}
-
-void BattleActionsController::updateChainLightningPreview(PossiblePlayerBattleAction action, const BattleHex & hoveredHex)
-{
-	if(action.get() != PossiblePlayerBattleAction::AIMED_SPELL_CREATURE || !hoveredHex.isValid())
-	{
-		invalidateChainLightningPreview();
-		return;
-	}
-
-	const auto battle = owner.getBattle();
-	const auto * battleState = battle ? battle->getBattle() : nullptr;
-	const auto * spell = action.spell().toSpell();
-	if(!battle || !battleState || !spell || !isChainLightningPreviewSpell(spell))
-	{
-		invalidateChainLightningPreview();
-		return;
-	}
-
-	const auto & savedRules = battleState->getMagicRules();
-	if(!newHorizonsMagic::rulesActive(savedRules)
-		|| savedRules["rulesetVersion"].Integer() != newHorizonsMagic::SCHOOL_RANK_POWER_COEFFICIENT_RULESET_VERSION
-		|| !newHorizonsMagic::spellAllowedBySavedRoster(savedRules, action.spell()))
-	{
-		invalidateChainLightningPreview();
-		return;
-	}
-
-	const auto mode = getCurrentCastMode();
-	const auto * caster = getCurrentSpellcaster();
-	const auto * heroCaster = mode == spells::Mode::HERO ? owner.currentHero() : nullptr;
-	const CStack * creatureCaster = mode == spells::Mode::CREATURE_ACTIVE
-		? (monsterCaster ? monsterCaster : owner.stacksController->getActiveStack()) : nullptr;
-	if(!caster || (mode == spells::Mode::HERO && !heroCaster)
-		|| (mode == spells::Mode::CREATURE_ACTIVE && !creatureCaster))
-	{
-		invalidateChainLightningPreview();
-		return;
-	}
-
-	const auto * targetUnit = battle->battleGetUnitByPos(hoveredHex, false);
-	if(!targetUnit)
-	{
-		invalidateChainLightningPreview();
-		return;
-	}
-
-	ChainLightningPreviewCacheKey cacheKey;
-	cacheKey.aimedHex = hoveredHex;
-	cacheKey.spell = action.spell();
-	cacheKey.session = castingSession;
-	cacheKey.casterUnitId = creatureCaster ? creatureCaster->unitId() : 0;
-	cacheKey.casterHeroId = heroCaster ? heroCaster->id : ObjectInstanceID::NONE;
-	cacheKey.side = heroCaster ? battle->battleGetMySide() : creatureCaster->unitSide();
-	cacheKey.round = battleState->getRound();
-	cacheKey.mode = static_cast<int32_t>(mode);
-	if(heroSpellToCast)
-	{
-		cacheKey.spellOvercharge = heroSpellToCast->spellOvercharge;
-		cacheKey.spellSelectiveDispel = heroSpellToCast->spellSelectiveDispel;
-		cacheKey.spellCureAffliction = heroSpellToCast->spellCureAffliction;
-		cacheKey.spellCurePhysicalAffliction = heroSpellToCast->spellCurePhysicalAffliction;
-		cacheKey.spellMassSlow = heroSpellToCast->spellMassSlow;
-		cacheKey.spellShadowGiftSacrificePercent = heroSpellToCast->spellShadowGiftSacrificePercent;
-	}
-
-	if(chainLightningPreview.active && chainLightningPreviewCacheKey
-		&& *chainLightningPreviewCacheKey == cacheKey)
-		return;
-
-	spells::Target aim;
-	aim.emplace_back(hoveredHex);
-	aim.emplace_back(targetUnit);
-
-	spells::BattleCast cast(battle.get(), caster, mode, spell);
-	if(heroSpellToCast && mode == spells::Mode::HERO)
-	{
-		cast.setOvercharge(heroSpellToCast->spellOvercharge);
-		cast.setSelectiveDispel(heroSpellToCast->spellSelectiveDispel);
-		cast.setCureAffliction(heroSpellToCast->spellCureAffliction);
-		cast.setCurePhysicalAffliction(heroSpellToCast->spellCurePhysicalAffliction);
-		cast.setMassSlow(heroSpellToCast->spellMassSlow);
-		cast.setShadowGiftSacrificePercent(heroSpellToCast->spellShadowGiftSacrificePercent);
-	}
-
-	auto mechanics = spell->battleMechanics(&cast);
-	if(!mechanics)
-	{
-		invalidateChainLightningPreview();
-		return;
-	}
-
-	const auto canonicalTarget = mechanics->canonicalizeTarget(aim);
-	ChainLightningPreview preview;
-	preview.aimedHex = hoveredHex;
-	preview.spell = action.spell();
-	preview.castingSession = castingSession;
-	preview.assumesNoResistance = true;
-	bool foundDirectDamage = false;
-	const bool naturesWrath = newHorizonsNaturesWrath::enabled(*mechanics);
-	if(naturesWrath)
-	{
-		const auto recipients = newHorizonsNaturesWrath::route(*mechanics, targetUnit);
-		for(size_t index = 0; index < recipients.size(); ++index)
-		{
-			const auto * unit = recipients[index].unitValue;
-			ChainLightningRecipientPreview recipient;
-			recipient.hopNumber = static_cast<int32_t>(index + 1);
-			recipient.unitId = unit->unitId();
-			recipient.position = unit->getPosition();
-			recipient.occupiedHex = unit->doubleWide() ? unit->occupiedHex() : BattleHex::INVALID;
-			recipient.friendly = mechanics->ownerMatches(unit, true);
-			if(recipient.friendly)
-			{
-				if(mechanics->isReceptive(unit) && !unit->isInvincible())
-				{
-					const auto projected = unit->acquireState();
-					auto healing = mechanics->applySpellBonus(
-						newHorizonsNaturesWrath::hopPower(*mechanics, static_cast<int32_t>(index)), unit);
-					projected->heal(healing, EHealLevel::HEAL, EHealPower::PERMANENT);
-					recipient.projectedHealing = std::max<int64_t>(0,
-						projected->getAvailableHealth() - unit->getAvailableHealth());
-				}
-			}
-			else
-			{
-				recipient.projectedDamage = std::min(unit->getAvailableHealth(),
-					newHorizonsNaturesWrath::damage(*mechanics, unit, static_cast<int32_t>(index)));
-				const auto remaining = unit->getAvailableHealth() - recipient.projectedDamage;
-				recipient.estimatedKills = unit->getCount()
-					- (remaining + unit->getMaxHealth() - 1) / unit->getMaxHealth();
-			}
-			preview.recipients.push_back(std::move(recipient));
-		}
-		foundDirectDamage = true;
-	}
-	else mechanics->forEachEffect([&](const spells::effects::Effect & effect)
-	{
-		if(effect.name != "directDamage" || effect.indirect)
-			return false;
-
-		foundDirectDamage = true;
-		const auto effectTarget = effect.transformTarget(mechanics.get(), aim, canonicalTarget);
-		spells::Target prefix;
-		prefix.reserve(effectTarget.size());
-		int64_t previousCumulativeDamage = 0;
-		int64_t previousCumulativeKills = 0;
-		for(size_t index = 0; index < effectTarget.size(); ++index)
-		{
-			const auto & destination = effectTarget[index];
-			prefix.push_back(destination);
-			const auto value = effect.getHealthChange(mechanics.get(), prefix);
-			const int64_t cumulativeDamage = std::max<int64_t>(0, -value.hpDelta);
-			const int64_t cumulativeKills = std::max<int64_t>(0, -value.unitsDelta);
-			if(destination.unitValue && destination.unitValue->alive())
-			{
-				ChainLightningRecipientPreview recipient;
-				recipient.hopNumber = static_cast<int32_t>(index + 1);
-				recipient.unitId = destination.unitValue->unitId();
-				recipient.position = destination.unitValue->getPosition();
-				recipient.occupiedHex = destination.unitValue->doubleWide()
-					? destination.unitValue->occupiedHex() : BattleHex::INVALID;
-				recipient.cumulativeDamage = cumulativeDamage;
-				recipient.projectedDamage = std::max<int64_t>(0, cumulativeDamage - previousCumulativeDamage);
-				recipient.estimatedKills = std::max<int64_t>(0, cumulativeKills - previousCumulativeKills);
-				preview.recipients.push_back(std::move(recipient));
-			}
-			previousCumulativeDamage = cumulativeDamage;
-			previousCumulativeKills = cumulativeKills;
-		}
-		return true;
-	});
-
-	if(!foundDirectDamage || preview.recipients.empty())
-	{
-		invalidateChainLightningPreview();
-		return;
-	}
-
-	const auto headerTemplate = LIBRARY->generaltexth->translate(
-		naturesWrath ? "new-horizons.combat.naturesWrath.previewHeader"
-			: "new-horizons.combat.chainLightning.previewHeader");
-	preview.consoleText = replacePlaceholders(headerTemplate,
-		{{"%SPELL", spell->getNameTranslated()}});
-	preview.consoleText += "\n";
-	for(size_t index = 0; index < preview.recipients.size(); ++index)
-	{
-		if(index > 0)
-			preview.consoleText += " ";
-		const auto & recipient = preview.recipients[index];
-		preview.consoleText += std::to_string(recipient.hopNumber) + ":";
-		if(naturesWrath && recipient.friendly)
-			preview.consoleText += "+" + std::to_string(recipient.projectedHealing) + "HP";
-		else
-			preview.consoleText += std::to_string(recipient.projectedDamage) + "/"
-				+ std::to_string(recipient.estimatedKills);
-	}
-	preview.active = true;
-	chainLightningPreview = std::move(preview);
-	chainLightningPreviewCacheKey = cacheKey;
-}
-
 const CStack * BattleActionsController::getStackForHex(const BattleHex & hoveredHex)
 {
 	const CStack * shere = owner.getBattle()->battleGetStackByPos(hoveredHex, true);
@@ -3664,58 +2786,30 @@ const CStack * BattleActionsController::getStackForHex(const BattleHex & hovered
 	return owner.getBattle()->battleGetStackByPos(hoveredHex, false);
 }
 
-void BattleActionsController::actionSetCursorBlocked(PossiblePlayerBattleAction action, const BattleHex & targetHex)
-{
-	switch (action.get())
-	{
-		case PossiblePlayerBattleAction::AIMED_SPELL_CREATURE:
-		case PossiblePlayerBattleAction::RANDOM_GENIE_SPELL:
-		case PossiblePlayerBattleAction::TELEPORT:
-		case PossiblePlayerBattleAction::SACRIFICE:
-		case PossiblePlayerBattleAction::LIFE_DRAIN:
-		case PossiblePlayerBattleAction::FREE_LOCATION:
-			ENGINE->cursor().set(Cursor::Combat::BLOCKED);
-			return;
-		default:
-			if (targetHex == -1)
-				ENGINE->cursor().set(Cursor::Combat::POINTER);
-			else
-				ENGINE->cursor().set(Cursor::Combat::BLOCKED);
-			return;
-	}
-	assert(0);
-}
-
-static std::string meleeAttackStatusMessage(BattleInterface & owner, PossiblePlayerBattleAction action,
+std::string BattleActionsController::meleeAttackStatusMessage(BattleInterface & owner, PossiblePlayerBattleAction action,
 	const BattleHex & targetHex, const CStack * targetStack)
 {
 	const auto * attacker = owner.stacksController->getActiveStack();
 	bool allowLongWeapon = action.get() == PossiblePlayerBattleAction::LONG_WEAPON_ATTACK;
-	BattleHex attackFromHex = findAttackFromHex(owner, attacker, targetHex, allowLongWeapon);
+	BattleHex attackFromHex = owner.fieldController->findAttackFromHex(attacker, targetHex, allowLongWeapon);
 	assert(attackFromHex.isValid());
 	if(!attackFromHex.isValid())
 		return "";
-	int distance = attacker->position.isValid() ? owner.getBattle()->battleGetDistances(attacker, attacker->getPosition())[attackFromHex.toInt()] : 0;
-	DamageEstimation retaliation;
+	const auto sortie = newHorizonsSecretTunnel::sortieDistance(*owner.getBattle(), *attacker, attackFromHex);
+	int distance = sortie ? *sortie : attacker->getPosition().isValid() ? owner.getBattle()->battleGetDistances(attacker, attacker->getPosition())[attackFromHex.toInt()] : 0;
 	BattleAttackInfo attackInfo(attacker, targetStack, distance, false);
 	attackInfo.attackerPos = attackFromHex;
-	DamageEstimation estimation = owner.getBattle()->battleEstimateDamage(attackInfo, &retaliation);
-	estimation.kills.max = std::min<int64_t>(estimation.kills.max, targetStack->getCount());
-	estimation.kills.min = std::min<int64_t>(estimation.kills.min, targetStack->getCount());
+	attackInfo.voluntaryFlightDistance = !sortie && attacker->hasBonusOfType(BonusType::FLYING) ? distance : 0;
+	const auto shown = battleForecastCache::melee(*owner.getBattle(), attackInfo, targetHex);
+	DamageEstimation estimation = shown.dealt, retaliation = shown.taken;
 	bool enemyMayBeKilled = estimation.kills.max == targetStack->getCount();
-
-	// breath and other multi-hex attacks also strike extra units - add their kills to the prediction
-	// (getAttackedBattleUnits excludes the directly-attacked hex, so the main target is handled above)
-	for(const auto * splashTarget : owner.getBattle()->getAttackedCreatures(attacker, targetHex, false, attackFromHex).first)
-	{
-		if(splashTarget == targetStack || splashTarget == attacker)
-			continue;
-		BattleAttackInfo splashInfo(attacker, splashTarget, distance, false);
-		splashInfo.attackerPos = attackFromHex;
-		DamageEstimation splash = owner.getBattle()->battleEstimateDamage(splashInfo, nullptr);
-		estimation.kills.min += std::min<int64_t>(splash.kills.min, splashTarget->getCount());
-		estimation.kills.max += std::min<int64_t>(splash.kills.max, splashTarget->getCount());
-	}
+	// A breath, a multi-hex attack or Cleave also kills further units: add them to the prediction.
+	for(const auto & shared : shown.shared)
+		if(shared.attackers)
+		{
+			estimation.kills.min += shared.range.kills.min;
+			estimation.kills.max += shared.range.kills.max;
+		}
 
 	std::string flankPrefix;
 	const auto battle = owner.getBattle();
@@ -3731,777 +2825,302 @@ static std::string meleeAttackStatusMessage(BattleInterface & owner, PossiblePla
 		const int flankPercent = owner.getBattle()->battleHeroOrderFlankMeleeDamagePercent(attackInfo);
 		flankPrefix = "Flank +" + std::to_string(flankPercent) + "% here (included): ";
 	}
-	return flankPrefix + formatMeleeAttack(estimation, targetStack->getName())
-		+ "\n" + formatRetaliation(retaliation, enemyMayBeKilled)
+	auto & badges = owner.actionsController->forecastBadges;
+	if(const auto skipped = battleSpellHitPreview::notForecastText(shown); !skipped.empty())
+		return badges.attack = {}, flankPrefix + skipped;
+	badges.attack = battleForecastBadges::attack({estimation.kills.min, estimation.kills.max},
+		retaliation.damage.max > 0, {retaliation.kills.min, retaliation.kills.max});
+	badges.attackTarget = targetStack->unitId();
+	return flankPrefix + formatMeleeAttack(estimation, targetStack->getName(), battleSpellHitPreview::chanceNote(shown.dealtTop, shown.dealtEffect))
+		+ "\n" + formatRetaliation(retaliation, enemyMayBeKilled, battleSpellHitPreview::chanceNote(shown.takenTop, shown.takenEffect))
 		+ creatureContinuationUI::attackPreview(creatureContinuationUI::read(*owner.getBattle(), attacker), &GAME->translator())
-		+ battleMovementPreview::overwatchWarning(*owner.getBattle(), attacker, attackFromHex);
+		+ (sortie ? "\nSortie: through the Secret Tunnel and back to its starting hex." : battleMovementPreview::overwatchWarning(*owner.getBattle(), attacker, attackFromHex));
 }
 
-std::string BattleActionsController::actionGetStatusMessage(PossiblePlayerBattleAction action, const BattleHex & targetHex)
+std::string BattleActionsController::shotStatusMessage(const BattleHex & targetHex, const CStack * targetStack)
 {
-	const CStack * targetStack = getStackForHex(targetHex);
-	if(action.get() == PossiblePlayerBattleAction::SKIRMISHER_ATTACK)
-		return skirmisherStatusMessage(targetHex);
+	const auto * shooter = owner.stacksController->getActiveStack();
 
-	switch (action.get()) //display console message, realize selected action
+	if(targetStack == nullptr) //should be true only for spell-like attack
 	{
-		case PossiblePlayerBattleAction::CHOOSE_TACTICS_STACK:
-			return formatWithStackName("core.genrltxt.481", targetStack); //Select %s
+		auto spellLikeAttackBonus = shooter->getBonus(Selector::type()(BonusType::SPELL_LIKE_ATTACK));
+		assert(spellLikeAttackBonus != nullptr);
+		const CSpell * spell = spellLikeAttackBonus->subtype.as<SpellID>().toSpell();
 
-		case PossiblePlayerBattleAction::MOVE_TACTICS:
-		case PossiblePlayerBattleAction::MOVE_STACK:
-		{
-			const CStack * activeStack = owner.stacksController->getActiveStack();
-			const auto text = formatWithStackName(activeStack->hasBonusOfType(BonusType::FLYING)
-				? "core.genrltxt.295" : "core.genrltxt.294", activeStack);
-			return text + (action.get() == PossiblePlayerBattleAction::MOVE_STACK
-				? battleMovementPreview::overwatchWarning(*owner.getBattle(), activeStack, targetHex) : std::string());
-		}
-
-		case PossiblePlayerBattleAction::ATTACK:
-		case PossiblePlayerBattleAction::LONG_WEAPON_ATTACK:
-		case PossiblePlayerBattleAction::WALK_AND_ATTACK:
-		case PossiblePlayerBattleAction::ATTACK_AND_RETURN: //TODO: allow to disable return
-			return meleeAttackStatusMessage(owner, action, targetHex, targetStack);
-
-		case PossiblePlayerBattleAction::SHOOT:
-		{
-			const auto * shooter = owner.stacksController->getActiveStack();
-
-			if(targetStack == nullptr) //should be true only for spell-like attack
-			{
-				auto spellLikeAttackBonus = shooter->getBonus(Selector::type()(BonusType::SPELL_LIKE_ATTACK));
-				assert(spellLikeAttackBonus != nullptr);
-				const CSpell * spell = spellLikeAttackBonus->subtype.as<SpellID>().toSpell();
-
-				DamageEstimation est = owner.getBattle()->estimateSpellLikeAttackDamage(shooter, spell, targetHex);
-				return formatRangedAttack(est, spell->getNameTranslated(), shooter->shots.available());
-			}
-
-			DamageEstimation retaliation;
-			BattleAttackInfo attackInfo(shooter, targetStack, 0, true );
-			DamageEstimation estimation = owner.getBattle()->battleEstimateDamage(attackInfo, &retaliation);
-			estimation.kills.max = std::min<int64_t>(estimation.kills.max, targetStack->getCount());
-			estimation.kills.min = std::min<int64_t>(estimation.kills.min, targetStack->getCount());
-			auto result = formatRangedAttack(estimation, targetStack->getName(),
-				newHorizonsFocusMagic::active(*shooter) ? newHorizonsFocusMagic::charges(*shooter) : shooter->shots.available());
-			const auto & battle = *owner.getBattle();
-			result += pointBlankPresentation::status(battle, *shooter, targetHex);
-			if(battle.battleHasPendingRangedFollowUp(shooter))
-				result += "\nMaster Gunner follow-up: "
-					+ std::to_string(battle.battleGetRangedFollowUpDamagePercent(shooter))
-					+ "% damage (the estimate above includes this reduction).";
-			if(newHorizonsMagic::rulesActive(battle.getBattle()->getMagicRules())
-				&& battle.battleGetOwner(shooter) != battle.battleGetOwner(targetStack))
-			{
-				if(targetStack->defended() && !shooter->isTurret()
-					&& !shooter->hasBonusOfType(BonusType::SIEGE_WEAPON)
-					&& shooter->unitSlot() != SlotID::COMMANDER_SLOT_PLACEHOLDER
-					&& !shooter->hasBonusOfType(BonusType::SPELL_LIKE_ATTACK)
-					&& newHorizonsCombatSkills::paviseReductionPercent(battle.battleGetOwnerHero(targetStack)) > 0)
-					result += "\nPavise: 25% independent ranged physical reduction (included above; combined cap applies).";
-
-			}
-			return result;
-		}
-
-		case PossiblePlayerBattleAction::AIMED_SPELL_CREATURE:
-		{
-			const CSpell * spell = action.spell().toSpell();
-			const auto & chainPreview = getChainLightningPreview();
-			if(chainPreview.active && chainPreview.aimedHex == targetHex && chainPreview.spell == action.spell())
-				return chainPreview.consoleText;
-
-			if(isForcedRecallSpell(spell))
-				return spell->getNameTranslated() + ": " + targetStack->getName()
-					+ (getForcedRecallTargetHexes(spell, targetHex).empty()
-						? ". No legal return destination." : ". Highlighted hexes show the return destination.");
-
-			if(isBlinkSpell(spell))
-			{
-				const auto preview = getBlinkDestinationPreview(spell, targetHex);
-				if(preview)
-				{
-					const auto destinationCount = preview->legalDestinations.size();
-					std::string message = spell->getNameTranslated() + ": " + targetStack->getName()
-						+ " is randomly relocated within radius " + std::to_string(preview->radius)
-						+ " (" + std::to_string(destinationCount) + " legal destination"
-						+ (destinationCount == 1 ? ")" : "s)");
-					if(destinationCount == 0)
-						message += ". No legal destination; the cast is rejected before Mana or Hero Action is spent.";
-					else
-						message += ". Highlighted hexes show possible landings; the actual landing remains random.";
-
-					if(preview->blinkmaster)
-						message += " Blinkmaster automatically uses the farther of two random legal destinations; ties use hex order.";
-					return message;
-				}
-			}
-
-			auto spellEffectValue =
-				owner.getBattle()->getSpellEffectValue(spell, getCurrentSpellcaster(), getCurrentCastMode(), targetHex);
-			if(isPhantomArmySpell(spell))
-				return preparePhantomArmyText(spell, targetStack, spellEffectValue.get(),
-					getPhantomArmyPlacementPreview(targetStack));
-
-			if(isHydrasVitalitySpell(spell))
-			{
-				spells::BattleCast cast(owner.getBattle().get(), getCurrentSpellcaster(), getCurrentCastMode(), spell);
-				const auto * battle = owner.getBattle().get();
-				const auto side = battle->battleGetMySide();
-				const auto mechanics = spell->battleMechanics(&cast);
-				const auto capacityIncreasePercentMillionths = mechanics ? mechanics->getEffectValue() : 0;
-				return prepareHydrasVitalityText(spell,
-					targetStack ? targetStack->getName() : "", capacityIncreasePercentMillionths,
-					mechanics ? mechanics->adjustEffectDuration(3) : 3);
-			}
-			if(isVerdantPrisonSpell(spell))
-				return prepareVerdantPrisonText(spell, *spellEffectValue,
-					targetStack ? targetStack->getName() : "", getVerdantPrisonTargetHexes(spell, targetHex).size());
-
-			// "Cast %s on %s" plus dmg and kills info or how many units are risen/summoned
-			return prepareSpellEffectText(27, *spellEffectValue, spell->getNameTranslated(), targetStack->getName());
-		}
-
-		case PossiblePlayerBattleAction::LIFE_DRAIN:
-			return lifeDrainSelectedUnitIds.empty()
-				? "Life Drain: choose a living enemy stack."
-				: "Life Drain: choose a living friendly stack to receive healing.";
-
-		case PossiblePlayerBattleAction::ANY_LOCATION:
-		{
-			const CSpell * spell = action.spell().toSpell();
-			if(!spell)
-				return {};
-
-			auto spellEffectValue =
-					owner.getBattle()->getSpellEffectValue(spell, getCurrentSpellcaster(), getCurrentCastMode(), targetHex);
-
-			// "Cast %s" plus dmg and kills info
-			if(isTransfigureMatterSpell(spell))
-				return prepareTransfigureMatterText(spell, *spellEffectValue);
-			if(isSummonTrollsSpell(spell))
-				return prepareSummonTrollsText(spell, *spellEffectValue);
-			return prepareSpellEffectText(26, *spellEffectValue, spell->getNameTranslated(), "");
-		}
-
-		case PossiblePlayerBattleAction::WALK_AND_SPELLCAST:
-		{
-			const CSpell * spell = getStackSpellToCast(targetHex);
-			assert(spell);
-
-			auto spellEffectValue =
-					owner.getBattle()->getSpellEffectValue(spell, getCurrentSpellcaster(), getCurrentCastMode(), targetHex);
-
-			// "Cast %s on %s" plus dmg and kills info
-			return prepareSpellEffectText(27, *spellEffectValue, spell->getNameTranslated(), targetStack->getName());
-		}
-
-		case PossiblePlayerBattleAction::RANDOM_GENIE_SPELL: //we assume that teleport / sacrifice will never be available as random spell
-			return formatWithStackName("core.genrltxt.301", targetStack); //Cast a spell on %s
-
-		case PossiblePlayerBattleAction::TELEPORT:
-		{
-			if(!selectedStack) // Phase 1: hovering over unit to teleport
-			{
-				const CSpell * spell = action.spell().toSpell();
-				if(!spell || !targetStack)
-					return {};
-				auto spellEffectValue = owner.getBattle()->getSpellEffectValue(spell, getCurrentSpellcaster(), getCurrentCastMode(), targetHex);
-				return prepareSpellEffectText(27, *spellEffectValue, spell->getNameTranslated(), targetStack->getName());
-			}
-			return LIBRARY->generaltexth->allTexts[25]; //Teleport Here
-		}
-
-		case PossiblePlayerBattleAction::OBSTACLE:
-		{
-			const CSpell * spell = action.spell().toSpell();
-			if(isTransfigureMatterSpell(spell))
-			{
-				auto spellEffectValue = owner.getBattle()->getSpellEffectValue(spell, getCurrentSpellcaster(), getCurrentCastMode(), targetHex);
-				return prepareTransfigureMatterText(spell, *spellEffectValue);
-			}
-			return LIBRARY->generaltexth->allTexts[550];
-		}
-
-		case PossiblePlayerBattleAction::SACRIFICE:
-		{
-			const CSpell * spell = action.spell().toSpell();
-			if(!spell)
-				return {};
-
-			auto spellEffectValue =
-					owner.getBattle()->getSpellEffectValue(spell, getCurrentSpellcaster(), getCurrentCastMode(), targetHex);
-
-			if(!selectedStack) // Phase 1: hovering over dead unit to resurrect
-				return prepareSpellEffectText(27, *spellEffectValue, spell->getNameTranslated(), targetStack ? targetStack->getName() : "");
-
-			//sacrifice the %s
-			return prepareSpellEffectText(549, *spellEffectValue, "", targetStack->getName());
-		}
-
-		case PossiblePlayerBattleAction::FREE_LOCATION:
-		{
-			const CSpell * spell = action.spell().toSpell();
-			if(isSummonTrollsSpell(spell))
-			{
-				auto spellEffectValue = owner.getBattle()->getSpellEffectValue(
-					spell, getCurrentSpellcaster(), getCurrentCastMode(), targetHex);
-				return prepareSummonTrollsText(spell, *spellEffectValue);
-			}
-
-			MetaString text = MetaString::createFromTextID("core.genrltxt.26"); //Cast %s
-			text.replaceName(action.spell());
-			return text.toString(&GAME->translator());
-		}
-
-		case PossiblePlayerBattleAction::HEAL:
-		{
-			const auto * healer = owner.stacksController->getActiveStack();
-			const auto repair = owner.getBattle()->battleGetFirstAidStructureRepairPreview(
-				healer, owner.getBattle()->battleHexToWallPart(targetHex));
-			if(repair.repairedHP() > 0)
-			{
-				auto text = MetaString::createFromTextID("new-horizons.combat.firstAid.structureRepair");
-				text.replaceRawString(std::to_string(repair.repairedHP()));
-				text.replaceRawString(std::to_string(repair.replacementHP));
-				text.replaceRawString(std::to_string(SiegeInfo::maximumStructuralHP(repair.part)));
-				return text.toString(&GAME->translator());
-			}
-			spells::effects::SpellEffectValue value = {};
-			// HEAL is also offered to ordinary HEALER creatures, whose existing
-			// targeting and prediction must not inherit Tent-only perk rules.
-			if(!healer || !healer->isFirstAidTent())
-			{
-				value.hpDelta = owner.getBattle()->getFirstAidHealValue(owner.currentHero(), targetStack);
-				return prepareSpellEffectText(419, value, "", targetStack->getName());
-			}
-			const auto preview = owner.getBattle()->battleGetFirstAidHealingPreview(healer, targetStack);
-			value.hpDelta = preview.survivorHealedHP;
-			//Apply first aid to the %s plus heal value
-			auto text = prepareSpellEffectText(419, value, "", targetStack->getName());
-			if(preview.restoredHP > 0)
-			{
-				auto restoration = MetaString::createFromTextID("new-horizons.combat.firstAid.permanentRestoration");
-				restoration.replaceRawString(std::to_string(preview.restoredHP));
-				restoration.replaceRawString(std::to_string(preview.restoredCount));
-				text += " " + restoration.toString(&GAME->translator());
-			}
-			return text;
-		}
-
-		case PossiblePlayerBattleAction::CATAPULT:
-		{
-			const auto * catapult = owner.stacksController->getActiveStack();
-			const auto battle = owner.getBattle();
-			if(!catapult || !catapult->isCatapult() || !battle)
-				return {};
-
-			const auto wallPart = battle->battleHexToWallPart(targetHex);
-			if(!battle->isWallPartAttackable(wallPart))
-				return {};
-
-			const auto wallHp = std::max<int32_t>(0, battle->getWallStructuralHP(wallPart));
-			if(wallHp <= 0)
-				return {};
-
-			const auto rawDamage = std::max<int32_t>(0,
-				battle->battleGetCatapultStructuralDamage(catapult, 1));
-			const auto predictedDamage = std::min(wallHp, rawDamage);
-			auto text = "Catapult on a normal hit: " + formatPlural(predictedDamage,
-				"vcmi.battleWindow.damageEstimation.damage")
-				+ " structural HP damage; wall currently has " + std::to_string(wallHp) + " HP.";
-			const auto overflow = battle->battleGetBreachmakerPreview(catapult, wallPart, rawDamage);
-			if(overflow.damage > 0)
-			{
-				auto carryText = MetaString::createFromTextID("new-horizons.combat.catapult.breachmaker");
-				carryText.replaceRawString(std::to_string(std::min(overflow.damage, battle->getWallStructuralHP(overflow.part))));
-				text += " " + carryText.toString(&GAME->translator());
-			}
-			if(battle->battleHasWarMachinesPerk(catapult, "new-horizons:warMachines.precisionBombardment"))
-				text += " " + LIBRARY->generaltexth->translate("new-horizons.combat.catapult.precisionBombardment");
-			return text;
-		}
-
-		case PossiblePlayerBattleAction::CREATURE_INFO:
-			return formatWithStackName("core.genrltxt.297", targetStack); //View %s info.
-
-		case PossiblePlayerBattleAction::HERO_INFO:
-			return  LIBRARY->generaltexth->translate("core.genrltxt.417"); // "View Hero Stats"
-
-		case PossiblePlayerBattleAction::DEMONIC_GATE:
-			return demonicGateStatus(targetHex);
+		DamageEstimation est = owner.getBattle()->estimateSpellLikeAttackDamage(shooter, spell, targetHex);
+		return formatRangedAttack(est, spell->getNameTranslated(), shooter->shots.available());
 	}
-	assert(0);
-	return "";
-}
 
-std::string BattleActionsController::actionGetStatusMessageBlocked(PossiblePlayerBattleAction action, const BattleHex & targetHex)
-{
-	invalidateChainLightningPreview();
-	switch (action.get())
+	const int shots = battle::engagement::volleyShots(*owner.getBattle(), *shooter);
+	const auto shown = battleForecastCache::volley(*owner.getBattle(), *shooter, *targetStack);
+	if(const auto skipped = battleSpellHitPreview::notForecastText(shown); !skipped.empty())
+		return forecastBadges.attack = {}, skipped;
+	const auto & estimation = shown.dealt, & retaliation = shown.taken;
+	forecastBadges.attack = battleForecastBadges::attack({estimation.kills.min, estimation.kills.max},
+		retaliation.damage.max > 0, {retaliation.kills.min, retaliation.kills.max});
+	forecastBadges.attackTarget = targetStack->unitId();
+	auto result = formatRangedAttack(estimation, targetStack->getName(),
+		newHorizonsFocusMagic::active(*shooter) ? newHorizonsFocusMagic::charges(*shooter) : shooter->shots.available(), battleSpellHitPreview::chanceNote(shown.dealtTop, shown.dealtEffect));
+	if(retaliation.damage.max > 0)
+		result += "\n" + formatRetaliation(retaliation, estimation.kills.max == targetStack->getCount(), battleSpellHitPreview::chanceNote(shown.takenTop, shown.takenEffect));
+	const auto & battle = *owner.getBattle();
+	result += pointBlankPresentation::status(battle, *shooter, targetHex);
+	result += battleSpellHitPreview::volleyNote(battle.battleEstimateDamage(BattleAttackInfo(shooter, targetStack, 0, true)), retaliation.damage.max > 0 ? 1 : shots);
+	if(battle.battleHasPendingRangedFollowUp(shooter))
+		result += "\nMaster Gunner follow-up: "
+			+ std::to_string(battle.battleGetRangedFollowUpDamagePercent(shooter))
+			+ "% damage (the estimate above includes this reduction).";
+	if(newHorizonsMagic::rulesActive(battle.getBattle()->getMagicRules())
+		&& battle.battleGetOwner(shooter) != battle.battleGetOwner(targetStack))
 	{
-		case PossiblePlayerBattleAction::AIMED_SPELL_CREATURE:
-		case PossiblePlayerBattleAction::RANDOM_GENIE_SPELL:
-		case PossiblePlayerBattleAction::LIFE_DRAIN:
-			if(action.get() == PossiblePlayerBattleAction::AIMED_SPELL_CREATURE
-				&& isPhantomArmySpell(action.spell().toSpell()) && targetHex.isValid())
-			{
-				const auto battle = owner.getBattle();
-				const auto * caster = getCurrentSpellcaster();
-				const auto * source = getStackForHex(targetHex);
-				if(battle && caster && source)
-				{
-					const auto effectValue = battle->getSpellEffectValue(
-						action.spell().toSpell(), caster, getCurrentCastMode(), targetHex);
-					if(effectValue && effectValue->unitsDelta > 0 && effectValue->hpDelta > 0
-						&& effectValue->unitType && !getPhantomArmyPlacementPreview(source))
-						return LIBRARY->generaltexth->translate(
-							"new-horizons.combat.phantomArmy.noLegalPlacement");
-				}
-			}
-			return LIBRARY->generaltexth->allTexts[23];
-			break;
-		case PossiblePlayerBattleAction::TELEPORT:
-			if(!selectedStack)
-				return LIBRARY->generaltexth->allTexts[23];
-			return LIBRARY->generaltexth->allTexts[24]; //Invalid Teleport Destination
-			break;
-		case PossiblePlayerBattleAction::SACRIFICE:
-			if(!selectedStack)
-				return LIBRARY->generaltexth->allTexts[23];
-			return LIBRARY->generaltexth->allTexts[543]; //choose army to sacrifice
-			break;
-		case PossiblePlayerBattleAction::FREE_LOCATION:
-		{
-			MetaString text = MetaString::createFromTextID("core.genrltxt.181"); //No room to place %s here
-			text.replaceName(action.spell());
-			return text.toString(&GAME->translator());
-		}
-		case PossiblePlayerBattleAction::DEMONIC_GATE:
-			return demonicGateBlockedStatus();
-		default:
-			return "";
+		if(targetStack->holding() && !shooter->isTurret()
+			&& !shooter->hasBonusOfType(BonusType::SIEGE_WEAPON)
+			&& shooter->unitSlot() != SlotID::COMMANDER_SLOT_PLACEHOLDER
+			&& !newHorizonsCombatSkills::bearsMagicShot(shooter)
+			&& newHorizonsCombatSkills::paviseReductionPercent(battle.battleGetOwnerHero(targetStack)) > 0)
+			result += "\nPavise: 15% ranged Physical Resistance (included above; the Resistance cap applies).";
+
 	}
+	return result;
 }
 
-bool BattleActionsController::actionIsLegal(PossiblePlayerBattleAction action, const BattleHex & targetHex)
+std::string BattleActionsController::aimedSpellStatusMessage(const PossiblePlayerBattleAction & action,
+	const BattleHex & targetHex, const CStack * targetStack)
 {
-	const CStack * targetStack = getStackForHex(targetHex);
-	bool targetStackOwned = targetStack && targetStack->unitOwner() == owner.curInt->playerID;
+	const CSpell * spell = action.spell().toSpell();
+	const auto & chainPreview = getChainLightningPreview();
+	if(chainPreview.active && chainPreview.aimedHex == targetHex && chainPreview.spell == action.spell())
+		return chainPreview.consoleText;
 
-	switch (action.get())
+	if(isForcedRecallSpell(spell))
+		return spell->getNameTranslated() + ": " + targetStack->getName()
+			+ (getForcedRecallTargetHexes(spell, targetHex).empty()
+				? ". No legal return destination." : ". Highlighted hexes show the return destination.");
+
+	if(isBlinkSpell(spell))
 	{
-		case PossiblePlayerBattleAction::CHOOSE_TACTICS_STACK:
-			return (targetStack && targetStackOwned && targetStack->getMovementRange() > 0);
-
-		case PossiblePlayerBattleAction::CREATURE_INFO:
-			return (targetStack && targetStack->alive());
-
-		case PossiblePlayerBattleAction::HERO_INFO:
-			if (targetHex == BattleHex::HERO_ATTACKER)
-				return owner.attackingHero != nullptr;
-
-			if (targetHex == BattleHex::HERO_DEFENDER)
-				return owner.defendingHero != nullptr;
-
-			return false;
-
-		case PossiblePlayerBattleAction::MOVE_TACTICS:
-		case PossiblePlayerBattleAction::MOVE_STACK:
-			if (!(targetStack && targetStack->alive())) //we can walk on dead stacks
-			{
-				const CStack * currentStack = owner.stacksController->getActiveStack();
-				return currentStack && owner.getBattle()->toWhichHexMove(currentStack, targetHex).isValid();
-			}
-			return false;
-
-		case PossiblePlayerBattleAction::DEMONIC_GATE:
-			return demonicGateIsLegal(targetHex);
-
-		case PossiblePlayerBattleAction::SKIRMISHER_ATTACK:
+		const auto preview = getBlinkDestinationPreview(spell, targetHex);
+		if(preview)
 		{
-			const auto * active = owner.stacksController->getActiveStack();
-			if(!active || !owner.getBattle())
-				return false;
-			if(!skirmisherTargetHex.isValid())
-				return vstd::contains(getSkirmisherLegalTargetHexes(), targetHex);
-			return vstd::contains(getSkirmisherLegalFiringHexes(), targetHex);
-		}
+			const auto destinationCount = preview->legalDestinations.size();
+			std::string message = spell->getNameTranslated() + ": " + targetStack->getName()
+				+ " is randomly relocated within radius " + std::to_string(preview->radius)
+				+ " (" + std::to_string(destinationCount) + " legal destination"
+				+ (destinationCount == 1 ? ")" : "s)");
+			if(destinationCount == 0)
+				message += ". No legal destination; the cast is rejected before Mana or Hero Action is spent.";
+			else
+				message += ". Highlighted hexes show possible landings; the actual landing remains random.";
 
-		case PossiblePlayerBattleAction::ATTACK:
-		case PossiblePlayerBattleAction::LONG_WEAPON_ATTACK:
-		case PossiblePlayerBattleAction::WALK_AND_ATTACK:
-		case PossiblePlayerBattleAction::ATTACK_AND_RETURN:
-			{
-				const CStack * currentStack = owner.stacksController->getActiveStack();
-				bool allowLongWeapon = action.get() == PossiblePlayerBattleAction::LONG_WEAPON_ATTACK;
-				return currentStack &&
-					owner.getBattle()->battleCanAttackUnitAction(currentStack, targetStack) &&
-					owner.getBattle()->battleCanAttackHex(currentStack, targetHex) &&
-					findAttackFromHex(owner, currentStack, targetHex, allowLongWeapon).isValid();
-			}
-		case PossiblePlayerBattleAction::WALK_AND_SPELLCAST:
-			{
-				const CStack * currentStack = owner.stacksController->getActiveStack();
-				if (!currentStack || !targetStack)
-					return false;
-
-				if (targetStack == currentStack)
-					return false;
-
-				return owner.getBattle()->battleCanAttackHex(currentStack, targetHex) && isCastingPossibleHere(action.spell().toSpell(), nullptr, targetHex);
-			}
-		case PossiblePlayerBattleAction::SHOOT:
-			{
-				auto currentStack = owner.stacksController->getActiveStack();
-				if(!owner.getBattle()->battleCanShootAction(currentStack, targetHex))
-					return false;
-
-				if((targetStack == nullptr || targetStack->isInvincible()) && owner.getBattle()->battleCanTargetEmptyHex(currentStack))
-				{
-					auto spellLikeAttackBonus = currentStack->getBonus(Selector::type()(BonusType::SPELL_LIKE_ATTACK));
-					const CSpell * spellDataToCheck = spellLikeAttackBonus->subtype.as<SpellID>().toSpell();
-					return isCastingPossibleHere(spellDataToCheck, nullptr, targetHex);
-				}
-
-				return true;
-			}
-
-		case PossiblePlayerBattleAction::NO_LOCATION:
-			return false;
-
-		case PossiblePlayerBattleAction::ANY_LOCATION:
-			if(isTransfigureMatterSpell(action.spell().toSpell()) && !isValidTransfigureMatterTarget(targetHex))
-				return false;
-			return isCastingPossibleHere(action.spell().toSpell(), nullptr, targetHex);
-
-		case PossiblePlayerBattleAction::AIMED_SPELL_CREATURE:
-			return !selectedStack && targetStack && isCastingPossibleHere(action.spell().toSpell(), nullptr, targetHex);
-
-		case PossiblePlayerBattleAction::LIFE_DRAIN:
-			return lifeDrainTargetHexIsLegal(targetHex);
-
-		case PossiblePlayerBattleAction::RANDOM_GENIE_SPELL:
-			if(targetStack && targetStack != owner.stacksController->getActiveStack() && targetStack->alive())
-			{
-				return !owner.getBattle()->getAvailableRandomCreatureSpells(
-					owner.stacksController->getActiveStack(), targetStack).empty();
-			}
-			return false;
-
-		case PossiblePlayerBattleAction::TELEPORT:
-			if(!selectedStack)
-				return targetStack && isCastingPossibleHere(action.spell().toSpell(), nullptr, targetHex);
-			return isCastingPossibleHere(action.spell().toSpell(), selectedStack, targetHex);
-
-		case PossiblePlayerBattleAction::SACRIFICE: //choose our living stack to sacrifice
-		{
-			if(!selectedStack)
-				return targetStack && isCastingPossibleHere(action.spell().toSpell(), nullptr, targetHex);
-
-			if(!targetStack)
-				return false;
-
-			auto unit = targetStack->acquire();
-			return targetStack != selectedStack && targetStackOwned && targetStack->alive()
-					&& unit->isLiving() && !unit->hasBonusOfType(BonusType::MECHANICAL);
-		}
-
-		case PossiblePlayerBattleAction::OBSTACLE:
-		case PossiblePlayerBattleAction::FREE_LOCATION:
-			if(isTransfigureMatterSpell(action.spell().toSpell()) && !isValidTransfigureMatterTarget(targetHex))
-				return false;
-			return isCastingPossibleHere(action.spell().toSpell(), nullptr, targetHex);
-
-		case PossiblePlayerBattleAction::CATAPULT:
-			return owner.siegeController && owner.siegeController->isAttackableByCatapult(targetHex);
-
-		case PossiblePlayerBattleAction::HEAL:
-		{
-			const auto * healer = owner.stacksController->getActiveStack();
-			if(owner.getBattle()->battleGetFirstAidStructureRepairPreview(
-				healer, owner.getBattle()->battleHexToWallPart(targetHex)).repairedHP() > 0)
-				return true;
-			if(!targetStack || !targetStackOwned)
-				return false;
-			if(healer && healer->isFirstAidTent())
-				return owner.getBattle()->battleCanHealWithFirstAidTent(healer, targetStack);
-			return targetStack->canBeHealed();
+			if(preview->blinkmaster)
+				message += " Blinkmaster automatically uses the farther of two random legal destinations; ties use hex order.";
+			return message;
 		}
 	}
 
-	assert(0);
-	return false;
+	if(const auto * receiver = battleSpellHitPreview::mirrorScalesReceiver(*owner.getBattle(), *spell,
+		getCurrentSpellcaster(), getCurrentCastMode(), *targetStack))
+		return mirrorScalesStatusText(spell, *targetStack, *receiver, true);
+	auto spellEffectValue =
+		owner.getBattle()->getSpellEffectValue(spell, getCurrentSpellcaster(), getCurrentCastMode(), targetHex);
+	if(isPhantomArmySpell(spell))
+		return preparePhantomArmyText(spell, targetStack, spellEffectValue.get(),
+			getPhantomArmyPlacementPreview(targetStack));
+
+	if(isHydrasVitalitySpell(spell))
+	{
+		spells::BattleCast cast(owner.getBattle().get(), getCurrentSpellcaster(), getCurrentCastMode(), spell);
+		const auto * battle = owner.getBattle().get();
+		const auto side = battle->battleGetMySide();
+		const auto mechanics = spell->battleMechanics(&cast);
+		const auto capacityIncreasePercentMillionths = mechanics ? mechanics->getEffectValue() : 0;
+		return prepareHydrasVitalityText(spell,
+			targetStack ? targetStack->getName() : "", capacityIncreasePercentMillionths,
+			mechanics ? mechanics->adjustEffectDuration(3) : 3);
+	}
+	if(isVerdantPrisonSpell(spell))
+		return prepareVerdantPrisonText(spell, *spellEffectValue,
+			targetStack ? targetStack->getName() : "", getVerdantPrisonTargetHexes(spell, targetHex).size());
+
+	// "Cast %s on %s" plus dmg and kills info or how many units are risen/summoned
+	const auto note = spellEffectValue->hpDelta == 0 ? battleSpellHitPreview::zeroDamageNote(*owner.getBattle(),
+		*spell, getCurrentSpellcaster(), getCurrentCastMode(), *targetStack) : std::string();
+	return prepareSpellEffectText(27, *spellEffectValue, spell->getNameTranslated(), targetStack->getName())
+		+ (note.empty() ? note : " (" + note + ")");
 }
 
-void BattleActionsController::actionRealize(PossiblePlayerBattleAction action, const BattleHex & targetHex)
+std::string BattleActionsController::mirrorScalesStatusText(const CSpell * spell, const CStack & bearer, const CStack & receiver,
+	bool brief)
 {
-	const CStack * targetStack = getStackForHex(targetHex);
-	if(action.get() == PossiblePlayerBattleAction::SKIRMISHER_ATTACK)
+	// The forecast is the turned cast on the stack it lands on.
+	const auto turned = owner.getBattle()->getSpellEffectValue(spell, getCurrentSpellcaster(),
+		spells::Mode::MAGIC_MIRROR, receiver.getPosition());
+	const auto aimed = prepareSpellEffectText(27, {}, spell->getNameTranslated(), bearer.getName());
+	const auto landing = prepareSpellEffectText(27, *turned, spell->getNameTranslated(), receiver.getName());
+	const auto marker = landing.find(" (");
+	const auto forecast = marker == std::string::npos ? std::string() : landing.substr(marker);
+	// The status bar holds two lines: name the spell and the receiver only.
+	if(brief)
+		return "Cast " + spell->getNameTranslated() + ": " + battleSpellHitPreview::mirrorScalesShortNote(receiver) + forecast;
+	return aimed + ". " + battleSpellHitPreview::mirrorScalesNote(bearer, receiver) + forecast;
+}
+
+std::string BattleActionsController::catapultStatusMessage(const BattleHex & targetHex)
+{
+	const auto * catapult = owner.stacksController->getActiveStack();
+	const auto battle = owner.getBattle();
+	if(!catapult || !catapult->isCatapult() || !battle)
+		return {};
+
+	const auto wallPart = battle->battleHexToWallPart(targetHex);
+	if(!battle->isWallPartAttackable(wallPart))
+		return {};
+
+	const auto wallHp = std::max<int32_t>(0, battle->getWallStructuralHP(wallPart));
+	if(wallHp <= 0)
+		return {};
+
+	const auto rawDamage = std::max<int32_t>(0,
+		battle->battleGetCatapultStructuralDamage(catapult, 1));
+	const auto predictedDamage = std::min(wallHp, rawDamage);
+	auto text = "Catapult on a normal hit: " + formatPlural(predictedDamage,
+		"vcmi.battleWindow.damageEstimation.damage")
+		+ " structural HP damage; wall currently has " + std::to_string(wallHp) + " HP.";
+	const auto overflow = battle->battleGetBreachmakerPreview(catapult, wallPart, rawDamage);
+	if(overflow.damage > 0)
 	{
-		const auto * attacker = owner.stacksController->getActiveStack();
-		if(!attacker || !owner.getBattle())
-			return;
-		if(!skirmisherTargetHex.isValid())
+		auto carryText = MetaString::createFromTextID("new-horizons.combat.catapult.breachmaker");
+		carryText.replaceRawString(std::to_string(std::min(overflow.damage, battle->getWallStructuralHP(overflow.part))));
+		text += " " + carryText.toString(&GAME->translator());
+	}
+	if(battle->battleHasWarMachinesPerk(catapult, "new-horizons:warMachines.precisionBombardment"))
+		text += " " + LIBRARY->generaltexth->translate("new-horizons.combat.catapult.precisionBombardment");
+	return text;
+}
+
+void BattleActionsController::realizeSkirmisher(const BattleHex & targetHex)
+{
+	const auto * attacker = owner.stacksController->getActiveStack();
+	if(!attacker || !owner.getBattle())
+		return;
+	if(!skirmisherTargetHex.isValid())
+	{
+		if(vstd::contains(getSkirmisherLegalTargetHexes(), targetHex))
 		{
-			if(vstd::contains(getSkirmisherLegalTargetHexes(), targetHex))
-			{
-				skirmisherTargetHex = targetHex;
-				invalidateSkirmisherFiringCache();
-			}
-			ENGINE->fakeMouseMove();
-			return;
+			skirmisherTargetHex = targetHex;
+			invalidateSkirmisherFiringCache();
 		}
-		const auto * selectedTarget = owner.getBattle()->battleGetStackByPos(skirmisherTargetHex);
-		if(!selectedTarget || !vstd::contains(getSkirmisherLegalFiringHexes(), targetHex))
-			return;
-		BattleAction command = BattleAction::makeMeleeAttack(attacker, skirmisherTargetHex, targetHex, false);
-		command.archerySkirmisherAttack = true;
-		skirmisherTargetHex = BattleHex::INVALID;
-		invalidateSkirmisherTargetCache();
-		owner.sendCommand(command, attacker);
+		ENGINE->fakeMouseMove();
 		return;
 	}
+	const auto * selectedTarget = owner.getBattle()->battleGetStackByPos(skirmisherTargetHex);
+	if(!selectedTarget || !vstd::contains(getSkirmisherLegalFiringHexes(), targetHex))
+		return;
+	BattleAction command = BattleAction::makeMeleeAttack(attacker, skirmisherTargetHex, targetHex, false);
+	command.archerySkirmisherAttack = true;
+	skirmisherTargetHex = BattleHex::INVALID;
+	invalidateSkirmisherTargetCache();
+	owner.sendCommand(command, attacker);
+	return;
+}
 
-	switch (action.get()) //display console message, realize selected action
+void BattleActionsController::realizeTargetedSpell(const PossiblePlayerBattleAction & action,
+	const BattleHex & targetHex, const CStack * targetStack)
+{
+	if(action.get() == PossiblePlayerBattleAction::ANY_LOCATION
+		&& heroSpellToCast
+		&& heroSpellToCast->spell == newHorizonsPurify::spellID()
+		&& purifyPicker)
 	{
-		case PossiblePlayerBattleAction::CHOOSE_TACTICS_STACK:
-		{
-			owner.stackActivated(targetStack);
+		BattleAction pending = *heroSpellToCast;
+		pending.target.clear();
+		pending.aimToHex(targetHex);
+		if(purifyPicker(pending, targetHex))
 			return;
-		}
+	}
 
-		case PossiblePlayerBattleAction::DEMONIC_GATE:
-			demonicGateClicked(targetHex);
-			return;
-
-		case PossiblePlayerBattleAction::MOVE_TACTICS:
-		case PossiblePlayerBattleAction::MOVE_STACK:
+	if(action.get() == PossiblePlayerBattleAction::AIMED_SPELL_CREATURE
+		&& heroSpellToCast
+		&& heroSpellToCast->spell == SpellID(SpellID::DISPEL)
+		&& targetStack
+		&& selectiveDispelFactory)
+	{
+		BattleAction pending = *heroSpellToCast;
+		pending.target.clear();
+		pending.aimToUnit(targetStack);
+		if(const auto context = selectiveDispelFactory(pending, targetStack))
 		{
-			const auto * activeStack = owner.stacksController->getActiveStack();
-			auto toHex = owner.getBattle()->toWhichHexMove(activeStack, targetHex);
-			assert(toHex.isValid());
-			owner.giveCommand(EActionType::WALK, toHex);
-			return;
-		}
-
-		case PossiblePlayerBattleAction::ATTACK:
-		case PossiblePlayerBattleAction::LONG_WEAPON_ATTACK:
-		case PossiblePlayerBattleAction::WALK_AND_ATTACK:
-		case PossiblePlayerBattleAction::ATTACK_AND_RETURN: //TODO: allow to disable return
-		{
-			bool returnAfterAttack = action.get() == PossiblePlayerBattleAction::ATTACK_AND_RETURN;
-			bool allowLongWeapon = action.get() == PossiblePlayerBattleAction::LONG_WEAPON_ATTACK;
-			auto attacker = owner.stacksController->getActiveStack();
-			BattleHex attackFromHex = findAttackFromHex(owner, attacker, targetHex, allowLongWeapon);
-			assert(attackFromHex.isValid());
-			if(!attackFromHex.isValid())
-				return;
-			BattleAction command = BattleAction::makeMeleeAttack(attacker, targetHex, attackFromHex, returnAfterAttack);
-			owner.sendCommand(command, attacker);
-			return;
-		}
-
-		case PossiblePlayerBattleAction::SHOOT:
-		{
-			owner.giveCommand(EActionType::SHOOT, targetHex);
-			return;
-		}
-
-		case PossiblePlayerBattleAction::HEAL:
-		{
-			owner.giveCommand(EActionType::STACK_HEAL, targetHex);
-			return;
-		};
-
-		case PossiblePlayerBattleAction::WALK_AND_SPELLCAST:
-		{
-			auto stack = owner.stacksController->getActiveStack();
-			BattleHex attackFromHex = owner.getBattle()->fromWhichHexAttack(stack, targetHex, owner.fieldController->selectAttackDirection(targetHex));
-			if (attackFromHex.isValid())
-			{
-				BattleAction command = BattleAction::makeWalkAndCast(stack, attackFromHex, targetStack, getStackSpellToCast(targetHex)->id);
-				owner.sendCommand(command, stack);
-			}
-			return;
-		}
-
-		case PossiblePlayerBattleAction::CATAPULT:
-		{
-			owner.giveCommand(EActionType::CATAPULT, targetHex);
-			return;
-		}
-
-		case PossiblePlayerBattleAction::CREATURE_INFO:
-		{
-			ENGINE->windows().createAndPushWindow<CStackWindow>(targetStack, false);
-			return;
-		}
-
-		case PossiblePlayerBattleAction::HERO_INFO:
-		{
-			if (targetHex == BattleHex::HERO_ATTACKER)
-				owner.attackingHero->heroLeftClicked();
-
-			if (targetHex == BattleHex::HERO_DEFENDER)
-				owner.defendingHero->heroLeftClicked();
-
-			return;
-		}
-
-		case PossiblePlayerBattleAction::LIFE_DRAIN:
-			selectLifeDrainTarget(targetHex);
-			return;
-
-		case PossiblePlayerBattleAction::SACRIFICE:
-		{
-			if(!selectedStack)
-			{
-				// Phase 1: select dead unit to resurrect
-				monsterCaster = owner.stacksController->getActiveStack();
-				owner.windowObject->blockUI(true);
-				owner.stacksController->deactivateStack();
-				if(heroSpellToCast)
-					heroSpellToCast->aimToHex(targetHex);
-				else
-					monsterSpellTargets.push_back(targetHex);
-				selectedStack = targetStack;
-				return;
-			}
-			[[fallthrough]];
-		}
-		case PossiblePlayerBattleAction::TELEPORT:
-		{
-			if(!selectedStack)
-			{
-				// Phase 1: select unit to teleport
-				monsterCaster = owner.stacksController->getActiveStack();
-				owner.windowObject->blockUI(true);
-				owner.stacksController->deactivateStack();
-				if(heroSpellToCast)
-					heroSpellToCast->aimToUnit(targetStack);
-				else
-					monsterSpellTargets.push_back(targetHex);
-				selectedStack = targetStack;
-				return;
-			}
-			[[fallthrough]];
-		}
-		case PossiblePlayerBattleAction::AIMED_SPELL_CREATURE:
-		case PossiblePlayerBattleAction::ANY_LOCATION:
-		case PossiblePlayerBattleAction::RANDOM_GENIE_SPELL: //we assume that teleport / sacrifice will never be available as random spell
-		case PossiblePlayerBattleAction::OBSTACLE:
-		case PossiblePlayerBattleAction::FREE_LOCATION:
-		{
-			if(action.get() == PossiblePlayerBattleAction::ANY_LOCATION
-				&& heroSpellToCast
-				&& heroSpellToCast->spell == newHorizonsPurify::spellID()
-				&& purifyPicker)
-			{
-				BattleAction pending = *heroSpellToCast;
-				pending.target.clear();
-				pending.aimToHex(targetHex);
-				if(purifyPicker(pending, targetHex))
-					return;
-			}
-
-			if(action.get() == PossiblePlayerBattleAction::AIMED_SPELL_CREATURE
-				&& heroSpellToCast && targetStack && cureAfflictionPicker)
-			{
-				BattleAction pending = *heroSpellToCast;
-				pending.target.clear();
-				pending.aimToUnit(targetStack);
-				if(cureAfflictionPicker(pending, targetStack))
-					return;
-			}
-
-			if(action.get() == PossiblePlayerBattleAction::AIMED_SPELL_CREATURE
-				&& heroSpellToCast
-				&& heroSpellToCast->spell == SpellID(SpellID::DISPEL)
-				&& targetStack
-				&& selectiveDispelFactory)
-			{
-				BattleAction pending = *heroSpellToCast;
-				pending.target.clear();
-				pending.aimToUnit(targetStack);
-				if(const auto context = selectiveDispelFactory(pending, targetStack))
-				{
-					ENGINE->windows().createAndPushWindow<SelectiveDispelWindow>(*context);
-					return;
-				}
-			}
-
-			// Shadow Gift's sacrifice is chosen only after the generic selector
-			// accepts a friendly stack. Runtime installs this adapter only for
-			// the saved v3 spell roster.
-			if(action.get() == PossiblePlayerBattleAction::AIMED_SPELL_CREATURE
-				&& heroSpellToCast
-				&& isShadowGiftSpell(heroSpellToCast->spell.toSpell())
-				&& shadowGiftFactory)
-			{
-				const BattleAction pending = *heroSpellToCast;
-				if(const auto context = shadowGiftFactory(pending, targetHex, targetStack))
-				{
-					ENGINE->windows().createAndPushWindow<ShadowGiftWindow>(*context);
-					return;
-				}
-			}
-
-			// Magic Arrow's optional Overcharge is chosen only after its generic
-			// target selector accepts a legal enemy stack.
-			if(action.get() == PossiblePlayerBattleAction::AIMED_SPELL_CREATURE
-				&& heroSpellToCast
-				&& heroSpellToCast->spell == SpellID(SpellID::MAGIC_ARROW)
-				&& magicArrowOverchargeFactory)
-			{
-				const BattleAction pending = *heroSpellToCast;
-				if(const auto context = magicArrowOverchargeFactory(pending, targetHex, targetStack))
-				{
-					ENGINE->windows().createAndPushWindow<MagicArrowOverchargeWindow>(*context);
-					return;
-				}
-			}
-
-			if(action.get() == PossiblePlayerBattleAction::AIMED_SPELL_CREATURE)
-			{
-				monsterCaster = owner.stacksController->getActiveStack();
-				owner.windowObject->blockUI(true);
-				owner.stacksController->deactivateStack();
-			}
-
-			if (!heroSpellcastingModeActive())
-			{
-				if(monsterCaster)
-					owner.stacksController->activateStack();
-
-				if (action.spell().hasValue())
-				{
-					monsterSpellTargets.push_back(targetHex);
-					owner.giveCommand(EActionType::MONSTER_SPELL, monsterSpellTargets, action.spell());
-				}
-				else //unknown random spell
-				{
-					monsterSpellTargets.push_back(targetHex);
-					owner.giveCommand(EActionType::MONSTER_SPELL, monsterSpellTargets);
-				}
-				endCastingSpell();
-			}
-			else
-			{
-				assert(getHeroSpellToCast());
-				if(action.get() == PossiblePlayerBattleAction::SACRIFICE)
-					heroSpellToCast->aimToUnit(targetStack); //victim
-				else
-					heroSpellToCast->aimToHex(targetHex);
-				if(submitHeroSpellAction(*heroSpellToCast))
-					endCastingSpell();
-			}
-			selectedStack = nullptr;
+			ENGINE->windows().createAndPushWindow<SelectiveDispelWindow>(*context);
 			return;
 		}
 	}
-	assert(0);
+
+	// Shadow Gift's sacrifice is chosen only after the generic selector
+	// accepts a friendly stack. Runtime installs this adapter only for
+	// the saved v3 spell roster.
+	if(action.get() == PossiblePlayerBattleAction::AIMED_SPELL_CREATURE
+		&& heroSpellToCast
+		&& isShadowGiftSpell(heroSpellToCast->spell.toSpell())
+		&& shadowGiftFactory)
+	{
+		const BattleAction pending = *heroSpellToCast;
+		if(const auto context = shadowGiftFactory(pending, targetHex, targetStack))
+		{
+			ENGINE->windows().createAndPushWindow<ShadowGiftWindow>(*context);
+			return;
+		}
+	}
+
+	// Magic Arrow's optional Overcharge is chosen only after its generic
+	// target selector accepts a legal enemy stack.
+	if(action.get() == PossiblePlayerBattleAction::AIMED_SPELL_CREATURE
+		&& heroSpellToCast
+		&& heroSpellToCast->spell == SpellID(SpellID::MAGIC_ARROW)
+		&& magicArrowOverchargeFactory)
+	{
+		const BattleAction pending = *heroSpellToCast;
+		if(const auto context = magicArrowOverchargeFactory(pending, targetHex, targetStack))
+		{
+			ENGINE->windows().createAndPushWindow<MagicArrowOverchargeWindow>(*context);
+			return;
+		}
+	}
+
+	if(action.get() == PossiblePlayerBattleAction::AIMED_SPELL_CREATURE)
+	{
+		monsterCaster = owner.stacksController->getActiveStack();
+		owner.windowObject->blockUI(true);
+		owner.stacksController->deactivateStack();
+	}
+
+	if (!heroSpellcastingModeActive())
+	{
+		if(monsterCaster)
+			owner.stacksController->activateStack();
+
+		if (action.spell().hasValue())
+		{
+			monsterSpellTargets.push_back(targetHex);
+			owner.giveCommand(EActionType::MONSTER_SPELL, monsterSpellTargets, action.spell());
+		}
+		else //unknown random spell
+		{
+			monsterSpellTargets.push_back(targetHex);
+			owner.giveCommand(EActionType::MONSTER_SPELL, monsterSpellTargets);
+		}
+		endCastingSpell();
+	}
+	else
+	{
+		assert(getHeroSpellToCast());
+		if(action.get() == PossiblePlayerBattleAction::SACRIFICE)
+			heroSpellToCast->aimToUnit(targetStack); //victim
+		else
+			heroSpellToCast->aimToHex(targetHex);
+		if(submitHeroSpellAction(*heroSpellToCast))
+			endCastingSpell();
+	}
+	selectedStack = nullptr;
 	return;
 }
 
@@ -4532,6 +3151,11 @@ PossiblePlayerBattleAction BattleActionsController::selectAction(const BattleHex
 
 void BattleActionsController::onHexHovered(const BattleHex & hoveredHex)
 {
+	const battle::engagement::DescriptionScope described; // the status text and the badges describe the same attack
+	const auto * badgeActor = owner.stacksController->getActiveStack();
+	forecastBadges = {};
+	forecastBadges.hex = hoveredHex.toInt();
+	forecastBadges.actor = badgeActor ? badgeActor->unitId() : UINT32_MAX;
 	if(realityWarpTargetSelectionModeActive())
 	{
 		if(!realityWarpSelectionContextIsCurrent())
@@ -4678,6 +3302,7 @@ void BattleActionsController::onHexHovered(const BattleHex & hoveredHex)
 		updateChainLightningPreview(action, hoveredHex);
 		newConsoleMsg = actionGetStatusMessage(action, hoveredHex);
 		newConsoleMsg += spellTargetManaStatus(action, hoveredHex);
+		refreshSpellForecastBadges(action, hoveredHex);
 	}
 	else
 	{
@@ -4706,6 +3331,7 @@ void BattleActionsController::onHexHovered(const BattleHex & hoveredHex)
 
 void BattleActionsController::onHoverEnded()
 {
+	forecastBadges = {};
 	invalidateChainLightningPreview();
 	if(repeatedPlacementModeActive())
 	{
@@ -4911,32 +3537,6 @@ bool BattleActionsController::isCastingPossibleHere(const CSpell * currentSpell,
 	if(m->canBeCastAt(target, problem))
 		return true;
 
-	// A physical affliction is selected after the stack, not before hovering it.
-	// Try legal choices without mutating the pending action or battle state.
-	const auto & rules = owner.getBattle()->getBattle()->getMagicRules();
-	if(mode == spells::Mode::HERO && newHorizonsMagic::cureEnabled(rules, currentSpell->getId()))
-	{
-		const auto * cureTarget = targetStack ? targetStack : getStackForHex(targetHex);
-		for(const auto affliction : newHorizonsMagic::cureAfflictions(rules, cureTarget))
-		{
-			cast.setCureAffliction(affliction);
-			auto cureMechanics = currentSpell->battleMechanics(&cast);
-			spells::detail::ProblemImpl cureProblem;
-			if(cureMechanics->canBeCastAt(target, cureProblem))
-				return true;
-		}
-		for(const auto & kind : curePhysicalAfflictionChoices(rules, cureTarget))
-		{
-			cast.setCureAffliction(SpellID::NONE);
-			cast.setCurePhysicalAffliction(kind);
-			auto cureMechanics = currentSpell->battleMechanics(&cast);
-			spells::detail::ProblemImpl cureProblem;
-			if(cureMechanics->canBeCastAt(target, cureProblem))
-				return true;
-		}
-		return false;
-	}
-
 	// The Selective Dispel perk expands the legal target set: basic ordinary
 	// Dispel is smart-targeted, while selective mode explicitly supports both
 	// friendly and enemy stacks. Accept either mode here so the post-target
@@ -4960,6 +3560,7 @@ void BattleActionsController::activateStack()
 	if(vengefulVinesTargetSelectionModeActive() && !vengefulVinesSelectionContextIsCurrent())
 		endCastingSpell();
 	cancelHeroOrderTargeting();
+	tentTargeting->reset();
 	skirmisherTargetHex = BattleHex::INVALID;
 	invalidateSkirmisherTargetCache();
 	demonicGatingCreature = CreatureID();
@@ -4976,6 +3577,8 @@ void BattleActionsController::activateStack()
 
 void BattleActionsController::onHexRightClicked(const BattleHex & clickedHex)
 {
+	if(tentTargeting->cancelSelection())
+		return;
 	if(skirmisherActionModeActive())
 	{
 		if(skirmisherTargetHex.isValid())
@@ -4990,8 +3593,13 @@ void BattleActionsController::onHexRightClicked(const BattleHex & clickedHex)
 	}
 	if(heroOrderTargetingModeActive())
 	{
+		// Right-click skips a Chosen Prayers prayer; its Order is still issued.
+		const bool prayer = prayerRecipientTargeting != nullptr;
+		const bool issued = !prayer || prayerRecipientTargeting->contextIsCurrent();
+		const auto text = prayer ? prayerRecipientTargeting->cancelText() : std::string("Order target selection cancelled.");
 		cancelHeroOrderTargeting();
-		CRClickPopup::createAndPush("Order target selection cancelled.");
+		if(issued)
+			CRClickPopup::createAndPush(text);
 		return;
 	}
 	if(repeatedPlacementModeActive())

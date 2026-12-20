@@ -53,6 +53,11 @@ protected:
 			map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS, perkRules);
 		}
 		JsonNode rules(JsonPath::builtin("config/newHorizonsHeroes"));
+		// Modes 0/1/2 characterize the B7 coefficient policy (present/absent/zero),
+		// not B8's independently captured retaliation-denial charges. The authored
+		// fixture matches final B7 79770173053a2f7487224a7f9e2554866d868e9a;
+		// prevent the newer row from silently changing those damage/action tests.
+		rules["revisedSpecialties"].Struct().erase("featheredFeint");
 		if(preOptionalCapture)
 			historicalHeroRulesTest::omitPost1152OrdinarySpecialties(rules);
 		auto & policy = rules["additionalSpecialties"]["ordinaryCreatureSpecialties"];
@@ -90,6 +95,7 @@ protected:
 		startWithMap(std::move(builder)); server.gameState = gameState(); observed.gameState = gameState();
 		gameHandler = std::make_shared<CGameHandler>(observed, gameState());
 		attackerSideHero = findHeroByOwner(PlayerColor(0)); defenderSideHero = findHeroByOwner(PlayerColor(1));
+		ASSERT_FALSE(attackerSideHero->getPrimaryGrowthRules()["revisedSpecialties"].Struct().contains("featheredFeint"));
 		if(defendingSiege)
 		{
 			const auto towns = gameState()->getPlayerState(PlayerColor(1))->getTowns(); ASSERT_EQ(towns.size(), 1u);

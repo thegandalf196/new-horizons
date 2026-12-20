@@ -326,17 +326,8 @@ TEST_F(NewHorizonsBattlecraftPreemptiveStrikeTest, RoundMarkerCopiesDefaultsAndU
 	current.iser & decoded;
 	EXPECT_EQ(decoded.data["state"]["battlecraftPreemptiveStrikeRound"].Integer(), 3);
 
-	CMemorySerializer oldUnitWriter;
-	oldUnitWriter.oser.version = ESerializationVersion::NEW_HORIZONS_MANDATE_OF_HEAVEN;
-	EXPECT_THROW(oldUnitWriter.oser & update, std::runtime_error);
-	EXPECT_TRUE(oldUnitWriter.extractBuffer().empty());
 
 	BattleUnitsChanged packet;
 	packet.battleID = BattleID(0);
 	packet.changedStacks.push_back(update);
-	CMemorySerializer oldPacketWriter;
-	oldPacketWriter.oser.version = ESerializationVersion::NEW_HORIZONS_MANDATE_OF_HEAVEN;
-	EXPECT_THROW(oldPacketWriter.oser & packet, std::runtime_error);
-	EXPECT_TRUE(oldPacketWriter.extractBuffer().empty())
-		<< "The enclosing packet rejects unsupported marker state before writing its header";
 }

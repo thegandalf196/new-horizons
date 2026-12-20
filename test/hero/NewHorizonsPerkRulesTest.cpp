@@ -3,6 +3,7 @@
  * License: GNU General Public License v2.0 or later
  */
 #include "StdInc.h"
+#include "../OriginalDataRequirement.h"
 #include "../HistoricalFactionPerkRules.h"
 #include "../../lib/entities/hero/NewHorizonsPerkRules.h"
 #include "../../lib/CSkillHandler.h"
@@ -67,7 +68,7 @@ TEST(NewHorizonsPerkRules, MixedSylvanCatalogKeepsTenStableTierSlotsAndExplicitP
 {
 	using namespace newHorizonsHeroes;
 	JsonNode rules(JsonPath::builtin("config/newHorizonsPerks"));
-	EXPECT_EQ(rules["sylvanTacticsPolicy"].Integer(), 3);
+	EXPECT_EQ(rules["sylvanTacticsPolicy"].Integer(), 6);
 	const auto skill = perkSkill(rules, "new-horizons:sylvanLuck");
 	ASSERT_TRUE(skill);
 	EXPECT_EQ(skill->name, "Sylvan Tactics");
@@ -75,9 +76,9 @@ TEST(NewHorizonsPerkRules, MixedSylvanCatalogKeepsTenStableTierSlotsAndExplicitP
 	const std::array<std::pair<const char *, const char *>, 10> expected = {{
 		{"elvenPrecision", "Hunting Pack"}, {"forestSFavor", "Fleetfoot"},
 		{"serendipity", "Patient Hunter"}, {"luckyRecovery", "Dappled Cover"},
-		{"sharedFortune", "Evergreen Blessings"}, {"natureSProvidence", "Quick Redeployment"},
-		{"fortunateAim", "Disruptive Strike"}, {"wildChance", "Kindred Flame"},
-		{"perfectMoment", "Perfect Moment"}, {"cascadingFortune", "Ancient Accord"}
+		{"sharedFortune", "Evergreen Blessings"}, {"forestCover", "Forest Cover"},
+		{"fortunateAim", "Disruptive Strike"}, {"startle", "Startle"},
+		{"perfectMoment", "Perfect Moment"}, {"apexPredator", "Apex Predator"}
 	}};
 	for(size_t index = 0; index < expected.size(); ++index)
 	{
@@ -86,13 +87,13 @@ TEST(NewHorizonsPerkRules, MixedSylvanCatalogKeepsTenStableTierSlotsAndExplicitP
 		EXPECT_EQ(perk.name, expected[index].second);
 		EXPECT_EQ(perk.requiredRank, index < 4 ? "basic" : index < 8 ? "advanced" : "expert");
 	}
-	for(const int policy : {1, 2, 3})
+	for(const int policy : {1, 2, 3, 4, 5, 6})
 	{
 		rules["sylvanTacticsPolicy"] = JsonNode(policy);
 		EXPECT_TRUE(JsonUtils::validate(rules, "vcmi:newHorizonsPerks", "supported Sylvan policy"));
 		EXPECT_NO_THROW(validatePerkRules(rules));
 	}
-	for(const int policy : {0, 4})
+	for(const int policy : {0, 7})
 	{
 		rules["sylvanTacticsPolicy"] = JsonNode(policy);
 		EXPECT_FALSE(JsonUtils::validate(rules, "vcmi:newHorizonsPerks", "unknown Sylvan policy"));
@@ -195,7 +196,6 @@ TEST(NewHorizonsPerkRules, RuntimeRejectsIdentityCardinalityRankAndEffectForgery
 	const auto & unrelatedCorruption = invalid[1];
 	const auto before = unrelatedCorruption;
 	EXPECT_FALSE(crisisCommandProfileActive(unrelatedCorruption));
-	EXPECT_NO_THROW(validateCrisisCommandProfileSerialization(unrelatedCorruption, true));
 	EXPECT_THROW(validateWeightedPerkSerialization(unrelatedCorruption, true, true, true, true, true), std::runtime_error);
 	EXPECT_EQ(unrelatedCorruption, before);
 }
@@ -209,6 +209,7 @@ TEST(NewHorizonsPerkRules, SettingsSchemaAcceptsTheActualRegistry)
 
 TEST(NewHorizonsPerkRules, EveryCanonicalSkillResolvesToItsExactRegisteredEntity)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	const JsonNode rules(JsonPath::builtin("config/newHorizonsPerks"));
 	for(const auto & [skillId, definition] : rules["skills"].Struct())
 	{
@@ -381,6 +382,7 @@ TEST(NewHorizonsPerkRules, GlobalSettingsRefusesPriorCodecAndCurrentCodecPreserv
 
 TEST(NewHorizonsPerkRules, EmptyMapRefusesPriorCodecAndCurrentCodecPreservesGlobalWeightedPolicy)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	auto current = historicalOfferCodecRules();
 	// Retain this exact historical policy1/1113 boundary control.
 	current["offerWeightPolicyVersion"].Integer() = 1;
@@ -533,6 +535,11 @@ TEST(NewHorizonsPerkRules, R2RawPreviousSettingsReaderRejectsBeforeReplacingPoli
 	target.addOverride(EGameSettings::CREATURES_RECRUITMENT_GROWTH_PERCENT, JsonNode(100));
 	target.addOverride(EGameSettings::CREATURES_NEUTRAL_LEADERSHIP_CALIBRATION,
 		newHorizonsNeutralArmies::calibration::disabledSnapshot());
+	target.addOverride(EGameSettings::TOWNS_GOVERNOR_RESEARCH_POC, JsonNode(false));
+	target.addOverride(EGameSettings::TOWNS_GOVERNORS, JsonNode(false));
+	target.addOverride(EGameSettings::TOWNS_GOVERNOR_RULES, JsonNode(JsonMap{}));
+	target.addOverride(EGameSettings::TOWNS_DEVELOPMENT_PREREQUISITES, JsonNode(false));
+	target.addOverride(EGameSettings::TOWNS_SPECIALIZATIONS, JsonNode(JsonMap{}));
 	const auto snapshot = [](GameSettings & settings)
 	{
 		CMemorySerializer memory;
@@ -567,6 +574,7 @@ TEST(NewHorizonsPerkRules, R2RawPreviousSettingsReaderRejectsBeforeReplacingPoli
 
 TEST(NewHorizonsPerkRules, R2EmptyMapCodecGuardsPreviousEpochAndCurrentCodecRetainsPolicyOne)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	auto current = historicalOfferCodecRules();
 	current.Struct().erase("perkProgressionPolicyVersion"); // Explicit historical R2 codec.
 	ASSERT_EQ(current["offerWeightPolicyVersion"].Integer(), 2);
@@ -706,6 +714,7 @@ TEST(NewHorizonsPerkRules, StrictSettings1117FenceRejectsBeforeWriteAndBeforeOve
 
 TEST(NewHorizonsPerkRules, StrictEmptyMap1117WriterRefusesBeforeHeaderAndCurrentCodecPreservesMarker)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	auto current = historicalOfferCodecRules();
 	current.setOverrideFlag(true);
 	CMap source(nullptr);

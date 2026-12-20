@@ -17,6 +17,7 @@ bool beginsActivation(const ActivationContext & context, const Unit * unit, Batt
 	if(!unit || reason == BattleUnitTurnReason::ACTION_REJECTED
 		|| reason == BattleUnitTurnReason::MASTER_GATE_CONTINUATION
 		|| reason == BattleUnitTurnReason::PURSUIT_CONTINUATION
+		|| reason == BattleUnitTurnReason::POST_MOVE_CONTINUATION
 		|| reason == BattleUnitTurnReason::DREAD_CAVALRY_CONTINUATION
 		|| reason == BattleUnitTurnReason::RANGED_ATTACK_CONTINUATION
 		|| reason == BattleUnitTurnReason::HERO_SPELLCAST || reason == BattleUnitTurnReason::UNIT_SPELLCAST)

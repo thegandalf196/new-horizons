@@ -8,12 +8,24 @@
  *
  */
 #include "StdInc.h"
+#include "../../lib/entities/hero/NewHorizonsQuartermaster.h"
+#include "../../lib/battle/FirstAidTargeting.h"
+#include "../../lib/battle/FirstAidTreatment.h"
+#include "../../lib/battle/tentActions/TentMultiTargetPlan.h"
+#include "../../lib/battle/UnitEnvironmentQueries.h"
+#include "BattleFortressSpecialties.h"
+#include "../../lib/battle/NewHorizonsEarthsinger.h"
 #include "../../lib/battle/TimedEffectValueTransitions.h"
 #include "../../lib/battle/NewHorizonsDreadCavalry.h"
 #include "BattleFlowProcessor.h"
+#include "BattleInfernoSpecialtyCasts.h"
 #include "../../lib/battle/NewHorizonsStun.h"
 #include "../../lib/battle/NewHorizonsSpecialtyProcs.h"
 #include "BattleActivationEffects.h"
+#include "BattleElementalTides.h"
+#include "BattleTentRiders.h"
+#include "BattleCartIgnition.h"
+#include "BattleStunActivation.h"
 #include "BattleRoundHealing.h"
 #include "../../lib/battle/NewHorizonsSerpentsEmbrace.h"
 #include "../../lib/spells/IncomingMagicalDamage.h"
@@ -66,6 +78,10 @@
 
 #include <vstd/RNG.h>
 #include "../../lib/spells/NewHorizonsTimedMagnitudes.h"
+#include "BattleRampartSpecialtyCasts.h"
+#include "BattleAcademySpecialties.h"
+#include "BattleStalemateRule.h"
+#include "../../lib/battle/engagement/Engagement.h"
 
 namespace
 {
@@ -230,52 +246,6 @@ namespace
 				clearQuartermasterActivation(gameHandler, battle, state.activeUnitId);
 		}
 	}
-
-	bool spendQuartermasterAllowance(CGameHandler * gameHandler,
-		const CBattleInfoCallback & battle, const battle::Unit * unit)
-	{
-		if(!unit || !unit->alive() || unit->isGhost()
-			|| !(unit->isBallista() || unit->isCatapult() || unit->isFirstAidTent()))
-			return false;
-
-		const auto controllerSide = battle.playerToSide(battle.battleGetOwner(unit));
-		if(controllerSide != BattleSide::ATTACKER && controllerSide != BattleSide::DEFENDER)
-			return false;
-		const auto * hero = battle.battleGetOwnerHero(unit);
-		if(!hero || !hero->hasActivePerk("new-horizons:warMachines", "new-horizons:warMachines.quartermaster"))
-			return false;
-
-		auto state = battle.battleGetReducedExtraActivationState(controllerSide);
-		if(!state.enabled || state.used || state.hasActiveUnit())
-			return false;
-
-		const auto ammoCarts = battle.battleGetUnitsIf([&battle, unit](const battle::Unit * candidate)
-		{
-			return candidate && candidate->isAmmoCart() && candidate->alive()
-				&& battle.battleMatchOwner(unit, candidate, true);
-		});
-		if(ammoCarts.empty())
-			return false;
-
-		state.used = true;
-		state.activeUnitId = unit->unitId();
-		state.outputPercent = 50;
-		BattleReducedExtraActivationStateChanged update;
-		update.battleID = battle.getBattle()->getBattleID();
-		update.side = controllerSide;
-		update.state = state;
-		gameHandler->sendAndApply(update);
-
-		BattleLogMessage feedback;
-		feedback.battleID = update.battleID;
-		MetaString line;
-		line.appendTextID(hero->getNameTextID());
-		line.appendRawString(" uses Quartermaster: %s receives an additional activation at 50% effectiveness.");
-		unit->addNameReplacement(line, unit->getCount());
-		feedback.lines.push_back(std::move(line));
-		gameHandler->sendAndApply(feedback);
-		return true;
-	}
 }
 
 BattleFlowProcessor::BattleFlowProcessor(BattleProcessor * owner, CGameHandler * newGameHandler)
@@ -337,40 +307,11 @@ void BattleFlowProcessor::onBattleStarted(const CBattleInfoCallback & battle)
 		onTacticsEnded(battle);
 }
 
-void BattleFlowProcessor::castOpeningSpells(const CBattleInfoCallback & battle)
-{
-	for(auto i : {BattleSide::ATTACKER, BattleSide::DEFENDER})
-	{
-		const auto * h = battle.battleGetFightingHero(i);
-		if (!h)
-			continue;
-
-		TConstBonusListPtr bl = h->getBonusesOfType(BonusType::OPENING_BATTLE_SPELL);
-
-		for (const auto & b : *bl)
-		{
-			spells::BonusCaster caster(h, b);
-
-			SpellID spellID = b->subtype.as<SpellID>();
-			if (!spellID.hasValue())
-			{
-				logGlobal->error("unable to cast spell - OPENING_BATTLE_SPELL has invalid spell set!");
-				continue;
-			}
-			const CSpell * spell = spellID.toSpell();
-
-			spells::BattleCast parameters(&battle, &caster, spells::Mode::PASSIVE, spell);
-			int32_t spellLevel = b->parameters ? b->parameters->toNumber() : 3;
-			parameters.setSpellLevel(spellLevel);
-			parameters.setEffectDuration(b->val);
-			parameters.forceMassive = true;
-			parameters.castIfPossible(gameHandler->spellcastEnvironment(), spells::Target());
-		}
-	}
-}
 
 void BattleFlowProcessor::onTacticsEnded(const CBattleInfoCallback & battle)
 {
+	// Melodia's Against the Odds compares the armies that start the combat.
+	battleRampartSpecialties::grantAgainstTheOdds(*gameHandler, battle);
 	//initial stacks appearance triggers, e.g. built-in bonus spells
 	auto initialStacks = battle.battleGetAllStacks(true);
 
@@ -380,11 +321,13 @@ void BattleFlowProcessor::onTacticsEnded(const CBattleInfoCallback & battle)
 	}
 
 	castOpeningSpells(battle);
+	battleInfernoSpecialties::castMarkedForTheKill(*gameHandler, battle);
 
 	// it is possible that due to opening spells one side was eliminated -> check for end of battle
 	if (owner->checkBattleStateChanges(battle))
 		return;
 
+	battleStalemateRule::begin(*gameHandler, battle);
 	startNextRound(battle, true);
 	if(tryStartPreCombatOrder(battle))
 		return;
@@ -476,6 +419,7 @@ bool BattleFlowProcessor::tryStartPreCombatOrder(const CBattleInfoCallback & bat
 
 void BattleFlowProcessor::startNextRound(const CBattleInfoCallback & battle, bool isFirstRound)
 {
+	if(!isFirstRound) { newHorizonsEquipment::expireTentOutgoingAtRoundEnd(*gameHandler, battle); newHorizonsCartEffects::expireIgnitionAtRoundEnd(*gameHandler, battle); }
 	// Swift Gate resolves while the current round still exists. Ordinary Gates
 	// resolve only after BattleNextRound advances the authoritative round.
 	resolveDemonicGates(battle, true);
@@ -498,6 +442,8 @@ void BattleFlowProcessor::startNextRound(const CBattleInfoCallback & battle, boo
 			}))
 			expiringHydrasVitalityStacks.push_back(unit->unitId());
 	}
+	if(!isFirstRound)
+		battleElementalTides::endRound(*gameHandler, battle);
 	BattleNextRound bnr;
 	bnr.battleID = battle.getBattle()->getBattleID();
 	logGlobal->debug("Next round starts");
@@ -509,7 +455,7 @@ void BattleFlowProcessor::startNextRound(const CBattleInfoCallback & battle, boo
 		if(!stack)
 			continue;
 		auto state = stack->acquireState();
-		if(!state->health.isCapacityHealthTracking())
+		if(!state->getHealth().isCapacityHealthTracking())
 			continue;
 		state->normalizeCapacityHealth();
 		const bool capacityRemains = stack->hasBonus(hydrasCapacitySelector);
@@ -526,7 +472,11 @@ void BattleFlowProcessor::startNextRound(const CBattleInfoCallback & battle, boo
 	}
 	// Expiry, form restoration and capacity normalization precede passive round healing.
 	battleRoundHealing::afterRound(*gameHandler, battle);
+	if(!isFirstRound)
+		battleAcademySpecialties::regenerateMana(*gameHandler, battle);
+	battleFortressSpecialties::healHydras(*gameHandler, battle);
 	resolveDemonicGates(battle, false);
+	battleElementalTides::beginRound(*gameHandler, battle);
 
 	// operate on copy - removing obstacles will invalidate iterator on 'battle' container
 	auto obstacles = battle.battleGetAllObstacles();
@@ -621,7 +571,7 @@ void BattleFlowProcessor::resolveDivineRetribution(const CBattleInfoCallback & b
 			hit.flags = BattleStackAttacked::SPELL_EFFECT;
 			hit.spellID = spell;
 			CStack::prepareAttacked(hit, gameHandler->getRandomGenerator(), stack->acquireState(),
-				false, false, battle::DamageProvenance::SPELL);
+				battle::DamageKind::MAGIC, false, false, battle::DamageProvenance::SPELL);
 			if(hit.damageAmount <= 0)
 				continue;
 
@@ -708,6 +658,8 @@ void BattleFlowProcessor::activateNextStack(const CBattleInfoCallback & battle)
 
 		if (!next)
 		{
+			if(const auto forcedEnd = battleStalemateRule::afterFullRound(*gameHandler, battle))
+				return owner->setBattleResult(battle, *forcedEnd, BattleSide::DEFENDER);
 			startNextRound(battle, false);
 			if(owner->checkBattleStateChanges(battle))
 				return;
@@ -720,7 +672,7 @@ void BattleFlowProcessor::activateNextStack(const CBattleInfoCallback & battle)
 		removeGhosts.battleID = battle.getBattle()->getBattleID();
 
 		auto pendingGhosts = battle.battleGetStacksIf([](const CStack * stack){
-			return stack->ghostPending;
+			return stack->isGhostPending();
 		});
 
 		for(const auto * stack : pendingGhosts)
@@ -742,8 +694,14 @@ void BattleFlowProcessor::activateNextStack(const CBattleInfoCallback & battle)
 #ifdef NH_CURE_SIMULATION_FIXTURE
 				next = cureFixture::beforeHumanActivation(*gameHandler, battle, *next);
 #endif
-				setActiveStack(battle, next, BattleUnitTurnReason::TURN_QUEUE);
-				if(next->alive())
+				const auto nextId = next->unitId();
+				if(setActiveStack(battle, next, BattleUnitTurnReason::TURN_QUEUE))
+					return;
+				const auto * current = gameHandler->gameState().getBattle(battleID);
+				if(!current || current != originalBattle)
+					return;
+				next = current->battleGetStackByID(nextId, false);
+				if(next && next->alive())
 					break;
 			}
 		}
@@ -760,12 +718,15 @@ bool BattleFlowProcessor::tryMakeAutomaticAction(const CBattleInfoCallback & bat
 		auto forfeitedStatuses = newHorizonsFrozen::removalPlan(*next);
 		const auto stun = newHorizonsStun::removalPlan(*next);
 		forfeitedStatuses.insert(forfeitedStatuses.end(), stun.begin(), stun.end());
+		auto feedback = battleStunFeedback::forfeitureMessage(battleID, *next);
 		const bool accepted = makeStackDoNothing(battle, next);
 		// Automatic actions return to activateNextStack's loop, not onActionMade.
 		// Finish this normal forfeiture here without recursively advancing the
 		// queue or granting any morale/Order/extra activation after the thaw.
 		const auto * currentBattle = gameHandler->gameState().getBattle(battleID);
 		const auto * current = currentBattle ? currentBattle->battleGetStackByID(unitID, false) : nullptr;
+		if(accepted && !stun.empty() && current && current->alive())
+			gameHandler->sendAndApply(feedback);
 		if(accepted && current && !current->alive() && newHorizonsStun::isStunned(*current))
 		{
 			SetStackEffect consumed;
@@ -1019,7 +980,8 @@ bool BattleFlowProcessor::tryActivateBerserkPenalty(const CBattleInfoCallback & 
 	{
 		const auto battleID = battle.getBattle()->getBattleID();
 		const auto unitID = next->unitId();
-		const auto unitSide = next->unitSide();
+		// The forced attack is the stack's own side's action, as its forecast counts it.
+		const auto unitSide = battle::engagement::blowSide(battle, *next);
 		const auto forcedActivationSpeed = newHorizonsBerserk::forcedActivationSpeedBonus(battle, next);
 		const auto removeCompletedBerserkActivation = [this, battleID, unitID]()
 		{
@@ -1324,8 +1286,8 @@ bool BattleFlowProcessor::tryMakeAutomaticActionOfMeleeUnit(const CBattleInfoCal
 	const TStacks possibleTargets = battle.battleGetStacksIf([&actingStack, &battle](const CStack * s)
 	{
 		return s->unitOwner() != actingStack->unitOwner() && s->isValidTarget()
-		&& (!battle.isEnemyUnitWithinSpecifiedRange(actingStack->position, s, actingStack->getMovementRange())
-		|| (battle.isEnemyUnitWithinSpecifiedRange(actingStack->position, s, actingStack->getMovementRange()) && !s->getAttackableHexes(actingStack).empty()));
+		&& (!battle.isEnemyUnitWithinSpecifiedRange(actingStack->getPosition(), s, actingStack->getMovementRange())
+		|| (battle.isEnemyUnitWithinSpecifiedRange(actingStack->getPosition(), s, actingStack->getMovementRange()) && !s->getAttackableHexes(actingStack).empty()));
 	});
 
 	TargetInfo bestTarget;
@@ -1443,11 +1405,9 @@ bool BattleFlowProcessor::tryMakeAutomaticActionOfFirstAidTent(const CBattleInfo
 	const CGHeroInstance * curOwner = battle.battleGetOwnerHero(next);
 	if (next->isFirstAidTent())
 	{
-		TStacks possibleStacks = battle.battleGetStacksIf([&battle, &next](const CStack * s)
-		{
-			return battle.battleCanHealWithFirstAidTent(next, s);
-		});
-
+		const bool sharedTent = newHorizonsEquipment::usesSharedTentTreatment(curOwner);
+		TStacks possibleStacks = sharedTent ? TStacks{}
+			: battle.battleGetStacksIf([&](const CStack * s) { return battle.battleCanHealWithFirstAidTent(next, s); });
 		std::vector<EWallPart> repairableParts;
 		for(int i = 0; i < static_cast<int>(EWallPart::PARTS_COUNT); ++i)
 		{
@@ -1455,7 +1415,7 @@ bool BattleFlowProcessor::tryMakeAutomaticActionOfFirstAidTent(const CBattleInfo
 			if(battle.battleGetFirstAidStructureRepairPreview(next, part).repairedHP() > 0)
 				repairableParts.push_back(part);
 		}
-		if (possibleStacks.empty() && repairableParts.empty())
+		if((sharedTent ? !tentActions::hasAnyLegalAction(battle, next) : possibleStacks.empty()) && repairableParts.empty())
 		{
 			makeStackDoNothing(battle, next);
 			return true;
@@ -1468,6 +1428,14 @@ bool BattleFlowProcessor::tryMakeAutomaticActionOfFirstAidTent(const CBattleInfo
 				curOwner->valOfBonuses(BonusType::MANUAL_CONTROL, BonusSubtypeID(CreatureID(CreatureID::FIRST_AID_TENT)))));
 		if (!manualControl)
 		{
+			if(newHorizonsEquipment::usesSharedTentTreatment(curOwner))
+			{
+				if(const auto chosen = newHorizonsEquipment::chooseTentTreatment(battle, next))
+					makeAutomaticAction(battle, next, *chosen);
+				else
+					makeStackDoNothing(battle, next);
+				return true;
+			}
 			if(possibleStacks.empty())
 			{
 				BattleAction repair;
@@ -1499,7 +1467,7 @@ bool BattleFlowProcessor::rollGoodMorale(const CBattleInfoCallback & battle, con
 	//check for good morale
 	auto nextStackMorale = battle.battleGetMorale(next);
 	if(    !next->hadMorale
-		&& !next->defending
+		&& !next->holding()
 		&& !next->waited()
 		&& !next->fear
 		&& next->alive()
@@ -1571,12 +1539,14 @@ void BattleFlowProcessor::onAutomaticUnitActionCompleted(const BattleID & battle
 	const auto * stack = battle->battleGetStackByID(action.stackNumber, false);
 	if(!stack)
 		return;
+	newHorizonsEquipment::completeTentRecipientActivation(*gameHandler, *battle, *stack, false);
+	newHorizonsCartEffects::completeIgnitionActivation(*gameHandler, *battle, *stack, false);
 	// Frozen's normal-slot no-op already has an explicit tick-before-thaw
 	// consumer. A real attack that freezes its actor is still a completion.
 	if(action.actionType == EActionType::NO_ACTION
 		&& (newHorizonsFrozen::isFrozen(*stack) || newHorizonsStun::isStunned(*stack)))
 		return;
-	if(stack->pursuitMovementRemaining > 0 || stack->dreadCavalryState.pending || battle->battleHasPendingRangedFollowUp(stack))
+	if(stack->pursuitMovementRemaining > 0 || stack->dreadCavalryState.pending || stack->hasMovedThisActivation() || battle->battleHasPendingRangedFollowUp(stack))
 		return;
 	if(action.actionType == EActionType::MONSTER_SPELL
 		&& (!action.spell.hasValue() || action.spell.toSpell()->canCastWithoutSkip()))
@@ -1715,21 +1685,6 @@ void BattleFlowProcessor::onActionMade(const CBattleInfoCallback & battle, const
 			gameHandler->sendAndApply(update);
 		}
 	};
-	const auto startReducedExtraActivation = [this, &battle](const battle::Unit * unit)
-	{
-		if(!spendQuartermasterAllowance(gameHandler, battle, unit))
-			return false;
-
-		if(setActiveStack(battle, unit, BattleUnitTurnReason::REDUCED_EXTRA_ACTIVATION)) return true;
-		const bool terminalActivation = !unit->alive();
-		if(terminalActivation)
-			clearQuartermasterActivation(gameHandler, battle, unit->unitId());
-		if(owner->checkBattleStateChanges(battle))
-			return true;
-		if(terminalActivation)
-			activateNextStack(battle);
-		return true;
-	};
 	const auto captureRapidResponse = [this, &battle, &ba](const battle::Unit * unit)
 	{
 		if(!unit || ba.actionType == EActionType::WAIT)
@@ -1740,19 +1695,17 @@ void BattleFlowProcessor::onActionMade(const CBattleInfoCallback & battle, const
 				? BattleSide::DEFENDER : BattleSide::ATTACKER,
 				BattleRapidResponseStateChanged::Transition::CAPTURE);
 	};
-	const auto completeAcceptedActivation = [this, &battle, &ba, &startReducedExtraActivation, &completeDiscipline, &captureRapidResponse, &completeSeize](const battle::Unit * unit)
+	const auto completeAcceptedActivation = [this, &battle, &ba, &completeDiscipline, &captureRapidResponse, &completeSeize](const battle::Unit * unit)
 	{
 		if(!unit || ba.actionType == EActionType::WAIT)
 			return false;
+		newHorizonsEquipment::completeTentRecipientActivation(*gameHandler, battle, *unit, false);
+		newHorizonsCartEffects::completeIgnitionActivation(*gameHandler, battle, *unit, false);
 		captureRapidResponse(unit);
 		completeSeize(unit);
 		completeDiscipline(unit);
-		if(quartermasterActiveSide(battle, unit->unitId()))
-		{
-			clearQuartermasterActivation(gameHandler, battle, unit->unitId());
-			return false;
-		}
-		return startReducedExtraActivation(unit);
+		if(quartermasterActiveSide(battle, unit->unitId())) { clearQuartermasterActivation(gameHandler, battle, unit->unitId()); return false; }
+		return false; // Ready Reserves, the only grant of a reduced extra activation, is retired.
 	};
 	if (ba.actionType == EActionType::END_TACTIC_PHASE)
 	{
@@ -1999,6 +1952,8 @@ void BattleFlowProcessor::onActionMade(const CBattleInfoCallback & battle, const
 	{
 		if(actedStack && activeStack == actedStack && actedStack->alive() && (actedStack->pursuitMovementRemaining > 0 || actedStack->dreadCavalryState.pending))
 			setActiveStack(battle, actedStack, newHorizonsDreadCavalry::continuationReason(actedStack));
+		else if(actedStack && activeStack == actedStack && actedStack->alive() && actedStack->hasMovedThisActivation())
+			setActiveStack(battle, actedStack, BattleUnitTurnReason::POST_MOVE_CONTINUATION);
 		else
 		{
 			if(!(ba.isUnitAction() && completeAcceptedActivation(actedStack)))
@@ -2092,6 +2047,9 @@ void BattleFlowProcessor::onActionMade(const CBattleInfoCallback & battle, const
 		if(ba.actionType != EActionType::WAIT)
 		{
 			applyPlagueEndOfActivation(gameHandler, battle, actedStack);
+			// A Morale bonus starts a different activation. Resolve its predecessor's burn first.
+			if(actedStack->alive())
+				newHorizonsCartEffects::completeIgnitionActivation(*gameHandler, battle, *actedStack, false);
 			if(owner->checkBattleStateChanges(battle))
 				return;
 			if(!actedStack->alive())
@@ -2169,7 +2127,7 @@ bool BattleFlowProcessor::beginAutomaticActivation(const CBattleInfoCallback & b
 	// their activation serial is current and movement callbacks cannot repeat
 	// the same damage.
 	if(canonicalFireWallCoversUnit(battle, *stack))
-		battle.handleObstacleTriggersForUnit(*gameHandler->spellEnv, *stack);
+		battle.handleStationaryObstacleTriggersForUnit(*gameHandler->spellEnv, *stack);
 	if(!stack->alive())
 		return false;
 	return true;
@@ -2201,7 +2159,7 @@ void BattleFlowProcessor::stackTurnTrigger(const CBattleInfoCallback & battle, c
 			const auto adjacent = battle.battleAdjacentUnits(st);
 			for(const auto & bonus : *bl)
 			{
-				if(bonus && newHorizonsSerpentsEmbrace::isMarker(*bonus)) continue;
+				if(bonus && (newHorizonsSerpentsEmbrace::isMarker(*bonus) || newHorizonsEarthsinger::isQuicksandHold(bonus.get()))) continue;
 				const auto * source = bonus->parameters
 					? battle.battleGetStackByID(bonus->parameters->toNumber()) : nullptr;
 				anchors.push_back({bonus->parameters != nullptr, source && vstd::contains(adjacent, source)});

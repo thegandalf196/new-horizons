@@ -3,6 +3,7 @@
  * License: GNU General Public License v2.0 or later; see license.txt.
  */
 #include "StdInc.h"
+#include "../../lib/entities/hero/NewHorizonsQuartermaster.h"
 #include "SpellPointPresentation.h"
 #include "HeroGrowthWindow.h"
 #include "HeroGrowthPerkPresentation.h"
@@ -58,6 +59,9 @@ size_t selectedPerksForSkill(const newHorizonsHeroes::PerkState & state, const s
 
 std::optional<std::string> leadershipSection(const CGHeroInstance & hero)
 {
+	// A match without Leadership has no Leadership or Authority to explain.
+	if(!leadershipModes::hasLeadership(newHorizonsHeroes::matchLeadershipMode(&hero)))
+		return std::nullopt;
 	const bool efficiency = newHorizonsHeroes::usesLeadershipEfficiency(hero.getCapabilityRules());
 	if(!efficiency && !hero.getArmyCommand())
 		return std::nullopt;
@@ -177,7 +181,6 @@ void HeroGrowthWindow::refresh(const CGHeroInstance & hero)
 	constexpr int perkCardHeight = 26;
 	constexpr int perkCardGap = 1;
 	constexpr int perkCardRows = 5;
-	constexpr int perkCloseTop = perkCardTop + perkCardRows * (perkCardHeight + perkCardGap) + 10;
 	pos = Rect(0, 0, 700, showPerkPool ? 600 : 560);
 	const ColorRGBA panelColor(52, 46, 43);
 	const ColorRGBA rimColor(180, 154, 98);
@@ -277,6 +280,9 @@ void HeroGrowthWindow::refresh(const CGHeroInstance & hero)
 		{
 			siegeText = "War Machines: " + rankName(siege->warMachinesRank)
 				+ "; Siege rating: " + std::to_string(siege->siegeRating) + ".\n";
+			if(newHorizonsQuartermaster::usesSupply(&hero))
+				siegeText += "Quartermaster: " + rankName(siege->quartermasterRank)
+					+ "; Supply rating (First Aid Tent and Ammo Cart): " + std::to_string(siege->supplyRating) + ".\n";
 			siegeText += "Ballista base damage: " + std::to_string(siege->ballistaDamage)
 				+ "; Catapult structural damage: " + std::to_string(siege->catapultStructuralDamage) + ".\n";
 			siegeText += "First Aid healing: " + std::to_string(siege->firstAidHealing)
@@ -508,9 +514,9 @@ void HeroGrowthWindow::refresh(const CGHeroInstance & hero)
 			: "Totals are current hero attributes; no saved primary growth profile.\nDevelopment details are read-only values from this hero's saved rules.\nSelect a section above for its scope and limitations.";
 		elements.push_back(std::make_shared<CTextBox>(footer, Rect(22, 484, 560, 58), 0, FONT_SMALL, ETextAlignment::TOPLEFT, Colors::WHITE));
 	}
-	closeButton = std::make_shared<CButton>(Point(614, showPerkPool ? perkCloseTop : 485), AnimationPath::builtin("NH_cancel_button"),
-		CButton::tooltip("Close", "Return to the hero screen without changing anything."), [this] { close(); }, EShortcut::GLOBAL_CANCEL);
-	closeButton->setHoverable(true);
+	// Read-only information window: the original checkmark closes it (Enter or Escape).
+	closeButton = std::make_shared<CButton>(Point(pos.w - 72, pos.h - 38), AnimationPath::builtin("IOKAY"),
+		CButton::tooltip("Close", "Return to the hero screen without changing anything."), [this] { close(); }, EShortcut::GLOBAL_RETURN);
 	updateShadow();
 	center();
 }

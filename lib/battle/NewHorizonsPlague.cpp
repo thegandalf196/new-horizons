@@ -4,6 +4,8 @@
  * License: GNU General Public License v2.0 or later; see license.txt
  */
 #include "StdInc.h"
+#include "../entities/hero/NewHorizonsDungeonSpecialties.h"
+#include "../mapObjects/CGHeroInstance.h"
 #include "../spells/NewHorizonsMetamagicEffects.h"
 
 #include "NewHorizonsPlague.h"
@@ -20,6 +22,7 @@
 #include "../modding/ModScope.h"
 #include "../spells/BattleSpellMechanics.h"
 #include "../spells/CSpell.h"
+#include "../spells/MagicHitForCast.h"
 #include "../spells/ISpellMechanics.h"
 #include "../spells/NewHorizonsMagic.h"
 #include "../spells/NewHorizonsSorcery.h"
@@ -30,6 +33,7 @@
 #include <cmath>
 #include <limits>
 #include "../spells/MagicalDamageReduction.h"
+#include "SupportMachineMarkers.h"
 
 namespace
 {
@@ -201,6 +205,9 @@ bool isSpreadRecipientReceptive(const CBattleInfoCallback & battle, BattleSide c
 	const auto * caster = battleInfo->getSideHero(casterSide);
 	if(!spell || !caster)
 		return false;
+	if(newHorizonsHeroes::plaguebearerDamagePercent(caster) > 0
+		&& battle.battleGetOwner(recipient) == caster->getOwner())
+		return false;
 
 	spells::BattleCast cast(&battle, caster, spells::Mode::HERO, spell);
 	const auto mechanics = spell->battleMechanics(&cast);
@@ -281,8 +288,9 @@ void completeActivation(const CBattleInfoCallback & battle, ServerCallback & ser
 		hit.damageAmount = adjustedDamage;
 		hit.flags = BattleStackAttacked::SPELL_EFFECT;
 		hit.spellID = plagueSpellId();
-		CStack::prepareAttacked(hit, *server.getRNG(), state,
-			false, false, battle::DamageProvenance::SPELL);
+		const battle::DamageContext tick{battle::DamageClass::MAGICAL, battle::DamageOrigin::PERIODIC};
+		CStack::prepareAttacked(hit, *server.getRNG(), state, battle::DamageKind::MAGIC, false, false, battle::DamageProvenance::SPELL,
+			nullptr, supportMachineMarkers::isMarkerMachine(*stack) ? &tick : nullptr); // never a hit marker
 		actualDamage = hit.damageAmount;
 		StacksInjured injury;
 		injury.battleID = battle.getBattle()->getBattleID();
@@ -423,12 +431,13 @@ int64_t adjustedTickDamage(const CBattleInfoCallback & battle, BattleSide caster
 	const auto penetrations = capturedPenetration
 		&& battle.battleGetOwner(target) != caster->getCasterOwner()
 		? spells::capturedMdrPenetrations(*capturedPenetration, target->unitId(), battle.getBattle()) : std::vector<int>{};
+	auto hit = resistance::magicHitForDelayed(battle, *spell, capturedPenetration, *target);
 	const auto ordinary = spell->adjustRawDamage(caster, target, rawDamage, 0,
 		battle.battleGetHoldTheLineMagicalReductionBasisPoints(target), 100, true,
 		newHorizonsMagic::rulesActive(battle.getBattle()->getMagicRules())
 			&& battle.getBattle()->getMagicRules()["rulesetVersion"].Integer()
 				== newHorizonsMagic::SCHOOL_RANK_POWER_COEFFICIENT_RULESET_VERSION,
-		true, battle.battleGetPerkMagicalReductionBasisPoints(target), penetrations);
-	return newHorizonsMetamagic::deferredSpellDamage(ordinary, capturedPenetration, battle, target, caster->getCasterOwner());
+		true, battle.battleGetPerkMagicalReductionBasisPoints(target), penetrations, hit ? &*hit : nullptr);
+	return newHorizonsMetamagic::deferredSpellDamage(ordinary, capturedPenetration, battle, target, caster->getCasterOwner(), hit.has_value());
 }
 }

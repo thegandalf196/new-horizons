@@ -78,12 +78,12 @@ protected:
 	{
 		TinyH3M::TinyH3MBuilder builder(EMapFormat::SOD);
 		builder.size(36, false).playerActive(PlayerColor(0)).playerActive(PlayerColor(1))
-			.town({4, 4, 0}, FactionID::INFERNO, PlayerColor(0))
-			.town({14, 4, 0}, FactionID::INFERNO, PlayerColor(0))
-			.town({24, 4, 0}, FactionID::INFERNO, PlayerColor(0))
-			.town({4, 14, 0}, FactionID::INFERNO, PlayerColor(1))
+			.town({4, 4, 0}, FactionID::DUNGEON, PlayerColor(0))
+			.town({14, 4, 0}, FactionID::DUNGEON, PlayerColor(0))
+			.town({24, 4, 0}, FactionID::DUNGEON, PlayerColor(0))
+			.town({4, 14, 0}, FactionID::DUNGEON, PlayerColor(1))
 			.town({14, 14, 0}, FactionID::CASTLE, PlayerColor(0))
-			.town({24, 14, 0}, FactionID::INFERNO, PlayerColor(0))
+			.town({24, 14, 0}, FactionID::DUNGEON, PlayerColor(0))
 			.hero({8, 8, 0}, HeroTypeID(0), PlayerColor(0))
 			.hero({19, 19, 0}, HeroTypeID(1), PlayerColor(0));
 		startWithMap(std::move(builder));
@@ -101,23 +101,23 @@ BuildingID castleGateBuilding(const CGTownInstance & town)
 
 } // namespace
 
-TEST_F(NewHorizonsCastleGateTest, OwnedInfernoGatesTeleportOncePerDayAndSpendAllMovement)
+TEST_F(NewHorizonsCastleGateTest, OwnedDungeonPortalsTeleportOncePerDayAndSpendAllMovement)
 {
 	startGateMap();
 	auto * source = expectAt<CGTownInstance>({4, 4, 0});
 	auto * destination = expectAt<CGTownInstance>({14, 4, 0});
 	auto * occupiedDestination = expectAt<CGTownInstance>({24, 4, 0});
-	auto * rivalInferno = expectAt<CGTownInstance>({4, 14, 0});
-	auto * nonInferno = expectAt<CGTownInstance>({14, 14, 0});
-	auto * ungatedInferno = expectAt<CGTownInstance>({24, 14, 0});
+	auto * rivalDungeon = expectAt<CGTownInstance>({4, 14, 0});
+	auto * nonDungeon = expectAt<CGTownInstance>({14, 14, 0});
+	auto * ungatedDungeon = expectAt<CGTownInstance>({24, 14, 0});
 	auto * hero = findHeroAt({8, 8, 0});
 	auto * occupant = findHeroAt({19, 19, 0});
 	ASSERT_NE(source, nullptr);
 	ASSERT_NE(destination, nullptr);
 	ASSERT_NE(occupiedDestination, nullptr);
-	ASSERT_NE(rivalInferno, nullptr);
-	ASSERT_NE(nonInferno, nullptr);
-	ASSERT_NE(ungatedInferno, nullptr);
+	ASSERT_NE(rivalDungeon, nullptr);
+	ASSERT_NE(nonDungeon, nullptr);
+	ASSERT_NE(ungatedDungeon, nullptr);
 	ASSERT_NE(hero, nullptr);
 	ASSERT_NE(occupant, nullptr);
 
@@ -133,9 +133,9 @@ TEST_F(NewHorizonsCastleGateTest, OwnedInfernoGatesTeleportOncePerDayAndSpendAll
 	ASSERT_TRUE(buildGate(source));
 	ASSERT_TRUE(buildGate(destination));
 	ASSERT_TRUE(buildGate(occupiedDestination));
-	ASSERT_TRUE(buildGate(rivalInferno));
-	EXPECT_FALSE(ungatedInferno->hasBuilt(BuildingSubID::CASTLE_GATE));
-	EXPECT_FALSE(nonInferno->hasBuilt(BuildingSubID::CASTLE_GATE));
+	ASSERT_TRUE(buildGate(rivalDungeon));
+	EXPECT_FALSE(ungatedDungeon->hasBuilt(BuildingSubID::CASTLE_GATE));
+	EXPECT_FALSE(nonDungeon->hasBuilt(BuildingSubID::CASTLE_GATE));
 
 	const int3 sourceHeroPosition = hero->convertFromVisitablePos(source->visitablePos());
 	ASSERT_TRUE(handler.moveHero(hero->id, sourceHeroPosition, EMovementMode::TOWN_PORTAL));
@@ -147,9 +147,9 @@ TEST_F(NewHorizonsCastleGateTest, OwnedInfernoGatesTeleportOncePerDayAndSpendAll
 
 	// Destination ownership, town faction, gate presence, and occupancy all fail
 	// before an accepted-use marker is recorded.
-	EXPECT_FALSE(handler.teleportHero(hero->id, rivalInferno->id, 1));
-	EXPECT_FALSE(handler.teleportHero(hero->id, nonInferno->id, 1));
-	EXPECT_FALSE(handler.teleportHero(hero->id, ungatedInferno->id, 1));
+	EXPECT_FALSE(handler.teleportHero(hero->id, rivalDungeon->id, 1));
+	EXPECT_FALSE(handler.teleportHero(hero->id, nonDungeon->id, 1));
+	EXPECT_FALSE(handler.teleportHero(hero->id, ungatedDungeon->id, 1));
 	occupiedDestination->setVisitingHero(occupant);
 	EXPECT_FALSE(handler.teleportHero(hero->id, occupiedDestination->id, 1));
 	EXPECT_EQ(hero->getVisitedTown(), source);
@@ -165,30 +165,30 @@ TEST_F(NewHorizonsCastleGateTest, OwnedInfernoGatesTeleportOncePerDayAndSpendAll
 	// A source outside the hero's owned pair is not controlled, even when a
 	// fixture or ally state places the hero there.
 	source->setVisitingHero(nullptr);
-	rivalInferno->setVisitingHero(hero);
+	rivalDungeon->setVisitingHero(hero);
 	EXPECT_FALSE(handler.teleportHero(hero->id, destination->id, 1));
-	EXPECT_EQ(hero->getVisitedTown(), rivalInferno);
+	EXPECT_EQ(hero->getVisitedTown(), rivalDungeon);
 	EXPECT_EQ(hero->movementPointsRemaining(), 700);
 	EXPECT_FALSE(hero->hasUsedNewHorizonsCastleGateToday(initialDay));
 	EXPECT_EQ(server.gateStatePackCount, 0);
 
-	rivalInferno->setVisitingHero(nullptr);
-	nonInferno->setVisitingHero(hero);
+	rivalDungeon->setVisitingHero(nullptr);
+	nonDungeon->setVisitingHero(hero);
 	EXPECT_FALSE(handler.teleportHero(hero->id, destination->id, 1));
-	EXPECT_EQ(hero->getVisitedTown(), nonInferno);
+	EXPECT_EQ(hero->getVisitedTown(), nonDungeon);
 	EXPECT_EQ(hero->movementPointsRemaining(), 700);
 	EXPECT_FALSE(hero->hasUsedNewHorizonsCastleGateToday(initialDay));
 	EXPECT_EQ(server.gateStatePackCount, 0);
 
-	nonInferno->setVisitingHero(nullptr);
-	ungatedInferno->setVisitingHero(hero);
+	nonDungeon->setVisitingHero(nullptr);
+	ungatedDungeon->setVisitingHero(hero);
 	EXPECT_FALSE(handler.teleportHero(hero->id, destination->id, 1));
-	EXPECT_EQ(hero->getVisitedTown(), ungatedInferno);
+	EXPECT_EQ(hero->getVisitedTown(), ungatedDungeon);
 	EXPECT_EQ(hero->movementPointsRemaining(), 700);
 	EXPECT_FALSE(hero->hasUsedNewHorizonsCastleGateToday(initialDay));
 	EXPECT_EQ(server.gateStatePackCount, 0);
 
-	ungatedInferno->setVisitingHero(nullptr);
+	ungatedDungeon->setVisitingHero(nullptr);
 	// The negative source cases only rearranged visitor ownership; the hero
 	// stayed physically at the source town's visitable position.
 	ASSERT_EQ(hero->pos, sourceHeroPosition);
@@ -228,4 +228,31 @@ TEST_F(NewHorizonsCastleGateTest, OwnedInfernoGatesTeleportOncePerDayAndSpendAll
 	ASSERT_TRUE(server.lastGateState.has_value());
 	EXPECT_EQ(server.lastGateState->lastUseDay, nextDay);
 	EXPECT_EQ(server.gateStatePackCount, 2);
+}
+
+TEST_F(NewHorizonsCastleGateTest, InfernoGatesOfHellNoLongerTeleport)
+{
+	TinyH3M::TinyH3MBuilder builder(EMapFormat::SOD);
+	builder.size(36, false).playerActive(PlayerColor(0))
+		.town({4, 4, 0}, FactionID::INFERNO, PlayerColor(0))
+		.town({14, 4, 0}, FactionID::INFERNO, PlayerColor(0))
+		.hero({8, 8, 0}, HeroTypeID(0), PlayerColor(0));
+	startWithMap(std::move(builder));
+	auto * source = expectAt<CGTownInstance>({4, 4, 0});
+	auto * destination = expectAt<CGTownInstance>({14, 4, 0});
+	auto * hero = findHeroAt({8, 8, 0});
+	ASSERT_TRUE(source && destination && hero);
+	EXPECT_EQ(castleGateBuilding(*source), BuildingID::NONE);
+
+	CastleGateRecordingServer server(gameState());
+	CGameHandler handler(server, gameState());
+	ASSERT_TRUE(handler.buildStructure(source->id, BuildingID::SPECIAL_3, true));
+	ASSERT_TRUE(handler.buildStructure(destination->id, BuildingID::SPECIAL_3, true));
+	EXPECT_FALSE(source->hasBuilt(BuildingSubID::CASTLE_GATE));
+	ASSERT_TRUE(handler.moveHero(hero->id, hero->convertFromVisitablePos(source->visitablePos()), EMovementMode::TOWN_PORTAL));
+	handler.setMovePoints(hero->id, 700);
+	EXPECT_FALSE(handler.teleportHero(hero->id, destination->id, 1));
+	EXPECT_EQ(hero->getVisitedTown(), source);
+	EXPECT_EQ(hero->movementPointsRemaining(), 700);
+	EXPECT_EQ(server.gateStatePackCount, 0);
 }

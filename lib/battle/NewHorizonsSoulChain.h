@@ -26,6 +26,7 @@ namespace newHorizonsSoulChain
 {
 constexpr std::string_view SPELL_ID = "new-horizons:soulChain";
 constexpr int32_t MAX_TARGETS = 3;
+DLL_LINKAGE int32_t maximumTargets(const CBattleInfoCallback &, BattleSide);
 constexpr int32_t BASIS_POINTS_PER_WHOLE = 10'000;
 constexpr int32_t BASE_ECHO_CAP_BASIS_POINTS = 4'000;
 constexpr int32_t SOUL_BINDER_BONUS_BASIS_POINTS = 1'500;
@@ -49,9 +50,11 @@ DLL_LINKAGE bool validEnemyTargetSet(
 	BattleSide casterSide,
 	const battle::Target & target);
 
-/// The first ordered target is the primary; the next zero to two are secondaries.
+/// The first ordered target is the primary; later distinct enemies are secondaries.
+/// Ordinary casts allow three total targets; captured specialties may raise the
+/// limit through maximumTargets, shared by UI, native effects and forecasts.
 /// The fixed 20% is unscaled; the raw Spell Power term uses the saved School ×
-/// Spellcraft coefficient. Soul Binder's 15 percentage points are added after
+/// Spellcraft coefficient. Chain of Souls' 15 percentage points are added after
 /// the ordinary 40% cap.
 DLL_LINKAGE int32_t echoPercentBasisPoints(int32_t rawSpellPower,
 	int32_t spellPowerCoefficientBasisPoints, bool soulBinderActive);

@@ -11,7 +11,6 @@
 #include "../../PerkTestSetup.h"
 #include "BattleTestFixture.h"
 
-#include "../../../AI/BattleAI/StackWithBonuses.h"
 #include "../../../lib/GameConstants.h"
 #include "../../../lib/GameSettings.h"
 #include "../../../lib/CSkillHandler.h"
@@ -39,12 +38,11 @@
 #include <string>
 #include <string_view>
 #include <utility>
-#include "../../../AI/BattleAI/HypotheticBattle.h"
 
 namespace
 {
 constexpr auto warMachinesSkillId = "new-horizons:warMachines";
-constexpr auto surgeonPerkId = "new-horizons:warMachines.surgeon";
+constexpr auto basicPerkId = "new-horizons:warMachines.spellMarkedQuarry";
 constexpr auto piercingBoltsPerkId = "new-horizons:warMachines.piercingBolts";
 
 bool setPerkActive(JsonNode & rules, std::string_view perkId)
@@ -90,7 +88,7 @@ protected:
 		TinyMapGameTest::mapLoaded(loaded);
 
 		JsonNode perkRules(JsonPath::builtin("config/newHorizonsPerks"));
-		if(!setPerkActive(perkRules, surgeonPerkId) || !setPerkActive(perkRules, piercingBoltsPerkId))
+		if(!setPerkActive(perkRules, basicPerkId) || !setPerkActive(perkRules, piercingBoltsPerkId))
 			throw std::runtime_error("Missing Surgeon or Piercing Bolts from the New Horizons perk registry");
 		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS, std::move(perkRules));
 
@@ -141,7 +139,7 @@ protected:
 			hero->getSecSkillLevel(skill)));
 		gameHandler->levelUpHero(hero, skill, false);
 		ASSERT_EQ(hero->getPerkSkillRank(warMachinesSkillId), MasteryLevel::BASIC);
-		acceptPerkThroughOffer(hero, surgeonPerkId);
+		acceptPerkThroughOffer(hero, basicPerkId);
 
 		const int currentRank = hero->getPerkSkillRank(warMachinesSkillId);
 		ASSERT_EQ(currentRank, MasteryLevel::BASIC);
@@ -221,8 +219,8 @@ TEST_F(NewHorizonsPiercingBoltsTest, LegalAdvancedPerkImprovesBallistaForecastAn
 	ASSERT_TRUE(attackerSideHero->hasActivePerk(warMachinesSkillId, piercingBoltsPerkId));
 	ASSERT_FALSE(defenderSideHero->hasActivePerk(warMachinesSkillId, piercingBoltsPerkId));
 
-	auto * target = addHighDefenseTarget(BattleSide::DEFENDER, BattleHex(rightHex), ballista);
-	auto * noPerkTarget = addHighDefenseTarget(BattleSide::ATTACKER, BattleHex(leftHex), noPerkBallista);
+	auto * target = addHighDefenseTarget(BattleSide::DEFENDER, BattleHex(7, 3), ballista);
+	auto * noPerkTarget = addHighDefenseTarget(BattleSide::ATTACKER, BattleHex(9, 3), noPerkBallista);
 	ASSERT_NE(target, nullptr);
 	ASSERT_NE(noPerkTarget, nullptr);
 	ASSERT_EQ(ballista->getAttack(true), noPerkBallista->getAttack(true));
@@ -259,34 +257,6 @@ TEST_F(NewHorizonsPiercingBoltsTest, LegalAdvancedPerkImprovesBallistaForecastAn
 	EXPECT_LE(actualDamage, acceptedShotPreview.max);
 }
 
-TEST_F(NewHorizonsPiercingBoltsTest, DetachedForecastUsesTheCurrentBallistaController)
-{
-	prepareMirrorBallistaBattle();
-	const auto * ballista = ballistaFor(BattleSide::ATTACKER);
-	ASSERT_NE(ballista, nullptr);
-	ASSERT_EQ(battle()->battleGetOwner(ballista), battle()->sideToPlayer(ballista->unitSide()));
-	ASSERT_EQ(battle()->battleGetOwnerHero(ballista), attackerSideHero);
-
-	auto * target = addHighDefenseTarget(BattleSide::DEFENDER, BattleHex(rightHex), ballista);
-	ASSERT_NE(target, nullptr);
-	const auto liveInfo = BattleAttackInfo(ballista, target, 0, true);
-	const auto live = battle()->calculateDmgRange(liveInfo);
-
-	const auto controller = battle()->sideToPlayer(ballista->unitSide());
-	const auto callback = std::make_shared<CPlayerBattleCallback>(battle(), controller);
-	PiercingBoltsEnvironment environment(gameState());
-	HypotheticBattle projected(&environment, callback);
-	const auto projectedBallista = projected.getForUpdate(ballista->unitId());
-	const auto projectedTarget = projected.getForUpdate(target->unitId());
-	ASSERT_NE(projectedBallista, nullptr);
-	ASSERT_NE(projectedTarget, nullptr);
-	EXPECT_EQ(projected.battleGetOwnerHero(projectedBallista.get()), attackerSideHero);
-
-	const auto projectedInfo = BattleAttackInfo(projectedBallista.get(), projectedTarget.get(), 0, true);
-	const auto detached = projected.calculateDmgRange(projectedInfo);
-	expectSameDamage(detached.damage, live.damage);
-	expectSameDamage(detached.damageBeforeDefense, live.damageBeforeDefense);
-}
 
 TEST_F(NewHorizonsPiercingBoltsTest, OrdinaryPhysicalRangedCreaturesDoNotReceiveBallistaPenetration)
 {
@@ -317,8 +287,8 @@ TEST_F(NewHorizonsPiercingBoltsTest, BallistaPerkDoesNotAffectNonPhysicalOrMelee
 	const auto * noPerkBallista = ballistaFor(BattleSide::DEFENDER);
 	ASSERT_NE(ballista, nullptr);
 	ASSERT_NE(noPerkBallista, nullptr);
-	auto * target = addHighDefenseTarget(BattleSide::DEFENDER, BattleHex(rightHex), ballista);
-	auto * noPerkTarget = addHighDefenseTarget(BattleSide::ATTACKER, BattleHex(leftHex), noPerkBallista);
+	auto * target = addHighDefenseTarget(BattleSide::DEFENDER, BattleHex(7, 3), ballista);
+	auto * noPerkTarget = addHighDefenseTarget(BattleSide::ATTACKER, BattleHex(9, 3), noPerkBallista);
 	ASSERT_NE(target, nullptr);
 	ASSERT_NE(noPerkTarget, nullptr);
 	ASSERT_EQ(target->getDefense(true), noPerkTarget->getDefense(true));

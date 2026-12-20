@@ -9,10 +9,12 @@
  */
 #include "StdInc.h"
 #include "CLobbyScreen.h"
+#include "LobbyScreenLayout.h"
 
 #include "CBonusSelection.h"
 #include "TurnOptionsTab.h"
 #include "ExtraOptionsTab.h"
+#include "NewHorizonsOptionsTab.h"
 #include "OptionsTab.h"
 #include "RandomMapTab.h"
 #include "SelectionTab.h"
@@ -45,82 +47,13 @@ CLobbyScreen::CLobbyScreen(ESelectionScreen screenType, bool hideScreen)
 	tabSel = std::make_shared<SelectionTab>(screenType);
 	curTab = tabSel;
 
-	auto initLobby = [&]()
-	{
-		tabSel->callOnSelect = [this](std::shared_ptr<CMapInfo> mapInfo)
-		{
-			GAME->server().setMapInfo(mapInfo, nullptr);
-			if(curTab != tabBattleOnlyMode)
-				updateStartButtonState();
-		};
-
-		buttonSelect = std::make_shared<CButton>(Point(411, 80), AnimationPath::builtin("GSPBUTT.DEF"), LIBRARY->generaltexth->zelp[45], 0, EShortcut::LOBBY_SELECT_SCENARIO);
-		buttonSelect->addCallback([this]()
-		{
-			toggleTab(tabSel);
-			if (getMapInfo() && getMapInfo()->isRandomMap)
-				GAME->server().setMapInfo(tabSel->getSelectedMapInfo());
-		});
-
-		buttonOptions = std::make_shared<CButton>(Point(411, 510), AnimationPath::builtin("GSPBUTT.DEF"), LIBRARY->generaltexth->zelp[46], std::bind(&CLobbyScreen::toggleTab, this, tabOpt), EShortcut::LOBBY_ADDITIONAL_OPTIONS);
-		if(settings["general"]["enableUiEnhancements"].Bool())
-		{
-			if(screenType == ESelectionScreen::newGame && !ENGINE->isDemoData())
-				buttonBattleMode = std::make_shared<CButton>(Point(619, 80), AnimationPath::builtin("GSPButton2Arrow"), CButton::tooltip("", LIBRARY->generaltexth->translate("vcmi.lobby.battleOnlyMode.help")), [this](){
-					updateAfterStateChange(); // creates tabBattleOnlyMode -> cannot created by init of object because GAME->server().isGuest() isn't valid at that point
-					toggleTab(tabBattleOnlyMode);
-				}, EShortcut::LOBBY_BATTLE_MODE);
-			buttonExtraOptions = std::make_shared<CButton>(Point(619, 510), AnimationPath::builtin("GSPButton2Arrow"), LIBRARY->generaltexth->zelp[46], std::bind(&CLobbyScreen::toggleTab, this, tabExtraOptions), EShortcut::LOBBY_EXTRA_OPTIONS);
-		}
-	};
 	if(screenType != ESelectionScreen::campaignList && isMultiplayerNetworkLobby() && !ENGINE->isRoeData())
 	{
 		buttonChat = std::make_shared<CButton>(Point(619, 105), AnimationPath::builtin("GSPBUT2.DEF"), LIBRARY->generaltexth->zelp[48], std::bind(&CLobbyScreen::toggleChat, this), EShortcut::LOBBY_TOGGLE_CHAT);
 		buttonChat->setTextOverlay(card->showChat ? LIBRARY->generaltexth->allTexts[531] : LIBRARY->generaltexth->allTexts[532], FONT_SMALL, Colors::WHITE);
 	}
 
-	switch(screenType)
-	{
-	case ESelectionScreen::newGame:
-	{
-		tabOpt = std::make_shared<OptionsTab>();
-		if(!ENGINE->isRoeData())
-			tabTurnOptions = std::make_shared<TurnOptionsTab>();
-		tabExtraOptions = std::make_shared<ExtraOptionsTab>();
-		tabRand = std::make_shared<RandomMapTab>();
-		tabRand->mapInfoChanged += std::bind(&IServerAPI::setMapInfo, &GAME->server(), _1, _2);
-		if(!ENGINE->isRoeData())
-		{
-			buttonRMG = std::make_shared<CButton>(Point(411, 105), AnimationPath::builtin("GSPBUTT.DEF"), LIBRARY->generaltexth->zelp[47], 0, EShortcut::LOBBY_RANDOM_MAP);
-			buttonRMG->addCallback([this]()
-			{
-				toggleTab(tabRand);
-				if (getMapInfo() && !getMapInfo()->isRandomMap)
-					tabRand->updateMapInfoByHost();
-			});
-		}
-
-		card->iconDifficulty->addCallback(std::bind(&IServerAPI::setDifficulty, &GAME->server(), _1));
-
-		buttonStart = std::make_shared<CButton>(Point(411, 535), AnimationPath::builtin("SCNRBEG.DEF"), LIBRARY->generaltexth->zelp[103], std::bind(&CLobbyScreen::start, this, false), EShortcut::LOBBY_BEGIN_STANDARD_GAME);
-		initLobby();
-		break;
-	}
-	case ESelectionScreen::loadGame:
-	{
-		tabOpt = std::make_shared<OptionsTab>();
-		if(!ENGINE->isRoeData())
-			tabTurnOptions = std::make_shared<TurnOptionsTab>();
-		tabExtraOptions = std::make_shared<ExtraOptionsTab>();
-		buttonStart = std::make_shared<CButton>(Point(411, 535), AnimationPath::builtin("SCNRLOD.DEF"), LIBRARY->generaltexth->zelp[103], std::bind(&CLobbyScreen::start, this, false), EShortcut::LOBBY_LOAD_GAME);
-		initLobby();
-		break;
-	}
-	case ESelectionScreen::campaignList:
-		tabSel->callOnSelect = std::bind(&IServerAPI::setMapInfo, &GAME->server(), _1, nullptr);
-		buttonStart = std::make_shared<CButton>(Point(411, 535), AnimationPath::builtin("SCNRLOD.DEF"), CButton::tooltip(), std::bind(&CLobbyScreen::start, this, true), EShortcut::LOBBY_BEGIN_CAMPAIGN);
-		break;
-	}
+	createModeControls(screenType);
 
 	buttonStart->block(true); // to be unblocked after map list is ready
 
@@ -139,14 +72,7 @@ CLobbyScreen::CLobbyScreen(ESelectionScreen screenType, bool hideScreen)
 	{
 		if((screenType == ESelectionScreen::newGame || screenType == ESelectionScreen::loadGame) && !ENGINE->isDemoData())
 		{
-			const Point contentOffset(19, 0);
-			for(CIntObject * child : children)
-			{
-				if(!child || child == background.get())
-					continue;
-	
-				child->moveBy(contentOffset);
-			}
+			lobbyScreenLayout::centerScenarioSelection(children, background);
 		}
 	}
 
@@ -157,6 +83,90 @@ CLobbyScreen::CLobbyScreen(ESelectionScreen screenType, bool hideScreen)
 	}
 
 	onRemoteClientLobbyStateChanged();
+}
+
+void CLobbyScreen::createScenarioTabs()
+{
+	tabOpt = std::make_shared<OptionsTab>();
+	if(!ENGINE->isRoeData())
+		tabTurnOptions = std::make_shared<TurnOptionsTab>();
+	tabExtraOptions = std::make_shared<ExtraOptionsTab>();
+	tabNewHorizonsOptions = std::make_shared<NewHorizonsOptionsTab>();
+}
+
+void CLobbyScreen::createScenarioButtons(ESelectionScreen screenType)
+{
+	using lobbyScreenLayout::NEW_HORIZONS_OPTIONS_BUTTON;
+	using lobbyScreenLayout::EXTRA_OPTIONS_BUTTON;
+	using lobbyScreenLayout::EXTRA_OPTIONS_BUTTON_WITH_CHAT;
+
+	tabSel->callOnSelect = [this](std::shared_ptr<CMapInfo> mapInfo)
+	{
+		GAME->server().setMapInfo(mapInfo, nullptr);
+		if(curTab != tabBattleOnlyMode)
+			updateStartButtonState();
+	};
+
+	buttonSelect = std::make_shared<CButton>(Point(411, 80), AnimationPath::builtin("GSPBUTT.DEF"), LIBRARY->generaltexth->zelp[45], 0, EShortcut::LOBBY_SELECT_SCENARIO);
+	buttonSelect->addCallback([this]()
+	{
+		toggleTab(tabSel);
+		if (getMapInfo() && getMapInfo()->isRandomMap)
+			GAME->server().setMapInfo(tabSel->getSelectedMapInfo());
+	});
+
+	buttonOptions = std::make_shared<CButton>(Point(411, 510), AnimationPath::builtin("GSPBUTT.DEF"), LIBRARY->generaltexth->zelp[46], std::bind(&CLobbyScreen::toggleTab, this, tabOpt), EShortcut::LOBBY_ADDITIONAL_OPTIONS);
+	if(settings["general"]["enableUiEnhancements"].Bool())
+	{
+		if(screenType == ESelectionScreen::newGame && !ENGINE->isDemoData())
+			buttonBattleMode = std::make_shared<CButton>(Point(619, 80), AnimationPath::builtin("GSPButton2Arrow"), CButton::tooltip("", LIBRARY->generaltexth->translate("vcmi.lobby.battleOnlyMode.help")), [this](){
+				updateAfterStateChange(); // creates tabBattleOnlyMode -> cannot created by init of object because GAME->server().isGuest() isn't valid at that point
+				toggleTab(tabBattleOnlyMode);
+			}, EShortcut::LOBBY_BATTLE_MODE);
+		buttonExtraOptions = std::make_shared<CButton>(buttonChat ? EXTRA_OPTIONS_BUTTON_WITH_CHAT : EXTRA_OPTIONS_BUTTON, AnimationPath::builtin("GSPButton2Arrow"), LIBRARY->generaltexth->zelp[46], std::bind(&CLobbyScreen::toggleTab, this, tabExtraOptions), EShortcut::LOBBY_EXTRA_OPTIONS);
+	}
+	buttonNewHorizonsOptions = std::make_shared<CButton>(NEW_HORIZONS_OPTIONS_BUTTON, AnimationPath::builtin("GSPButton2Arrow"),
+		CButton::tooltipLocalized("vcmi.optionsTab.newHorizonsOptions"), std::bind(&CLobbyScreen::toggleTab, this, tabNewHorizonsOptions));
+}
+
+void CLobbyScreen::createModeControls(ESelectionScreen screenType)
+{
+	switch(screenType)
+	{
+	case ESelectionScreen::newGame:
+	{
+		createScenarioTabs();
+		tabRand = std::make_shared<RandomMapTab>();
+		tabRand->mapInfoChanged += std::bind(&IServerAPI::setMapInfo, &GAME->server(), _1, _2);
+		if(!ENGINE->isRoeData())
+		{
+			buttonRMG = std::make_shared<CButton>(Point(411, 105), AnimationPath::builtin("GSPBUTT.DEF"), LIBRARY->generaltexth->zelp[47], 0, EShortcut::LOBBY_RANDOM_MAP);
+			buttonRMG->addCallback([this]()
+			{
+				toggleTab(tabRand);
+				if (getMapInfo() && !getMapInfo()->isRandomMap)
+					tabRand->updateMapInfoByHost();
+			});
+		}
+
+		card->iconDifficulty->addCallback(std::bind(&IServerAPI::setDifficulty, &GAME->server(), _1));
+
+		buttonStart = std::make_shared<CButton>(Point(411, 535), AnimationPath::builtin("SCNRBEG.DEF"), LIBRARY->generaltexth->zelp[103], std::bind(&CLobbyScreen::start, this, false), EShortcut::LOBBY_BEGIN_STANDARD_GAME);
+		createScenarioButtons(screenType);
+		break;
+	}
+	case ESelectionScreen::loadGame:
+	{
+		createScenarioTabs();
+		buttonStart = std::make_shared<CButton>(Point(411, 535), AnimationPath::builtin("SCNRLOD.DEF"), LIBRARY->generaltexth->zelp[103], std::bind(&CLobbyScreen::start, this, false), EShortcut::LOBBY_LOAD_GAME);
+		createScenarioButtons(screenType);
+		break;
+	}
+	case ESelectionScreen::campaignList:
+		tabSel->callOnSelect = std::bind(&IServerAPI::setMapInfo, &GAME->server(), _1, nullptr);
+		buttonStart = std::make_shared<CButton>(Point(411, 535), AnimationPath::builtin("SCNRLOD.DEF"), CButton::tooltip(), std::bind(&CLobbyScreen::start, this, true), EShortcut::LOBBY_BEGIN_CAMPAIGN);
+		break;
+	}
 }
 
 CLobbyScreen::~CLobbyScreen()
@@ -271,6 +281,8 @@ void CLobbyScreen::toggleTab(std::shared_ptr<CIntObject> tab)
 		GAME->server().sendGuiAction(LobbyGuiAction::OPEN_EXTRA_OPTIONS);
 	else if(tab == tabBattleOnlyMode)
 		GAME->server().sendGuiAction(LobbyGuiAction::BATTLE_MODE);
+	else if(tab == tabNewHorizonsOptions)
+		GAME->server().sendGuiAction(LobbyGuiAction::OPEN_NEW_HORIZONS_OPTIONS);
 
 	if(tab == tabBattleOnlyMode)
 	{
@@ -355,6 +367,9 @@ void CLobbyScreen::toggleMode(bool host)
 	if (buttonExtraOptions)
 		buttonExtraOptions->setTextOverlay(LIBRARY->generaltexth->translate("vcmi.optionsTab.extraOptions.hover"), FONT_SMALL, buttonColor);
 
+	if (buttonNewHorizonsOptions)
+		buttonNewHorizonsOptions->setTextOverlay(LIBRARY->generaltexth->translate("vcmi.optionsTab.newHorizonsOptions.hover"), FONT_SMALL, buttonColor);
+
 	if(buttonRMG)
 	{
 		buttonRMG->setTextOverlay("  " + LIBRARY->generaltexth->allTexts[740], FONT_SMALL, buttonColor);
@@ -369,11 +384,15 @@ void CLobbyScreen::toggleMode(bool host)
 	if (buttonExtraOptions)
 		buttonExtraOptions->block(!host);
 
+	if (buttonNewHorizonsOptions)
+		buttonNewHorizonsOptions->block(!host);
+
 	if(GAME->server().mi)
 	{
 		tabOpt->recreate();
 		tabTurnOptions->recreate();
 		tabExtraOptions->recreate();
+		tabNewHorizonsOptions->recreate();
 	}
 
 	updateStartButtonState();
@@ -442,6 +461,8 @@ void CLobbyScreen::updateAfterStateChange()
 			tabTurnOptions->recreate();
 		if (tabExtraOptions)
 			tabExtraOptions->recreate();
+		if (tabNewHorizonsOptions)
+			tabNewHorizonsOptions->recreate();
 	}
 
 	if(curTab != tabBattleOnlyMode)

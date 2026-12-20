@@ -35,6 +35,7 @@
 #include "../lib/AsyncRunner.h"
 #include "../lib/CConsoleHandler.h"
 #include "../lib/CConfigHandler.h"
+#include "../lib/callback/BattleAISelection.h"
 #include "../lib/CThreadHelper.h"
 #include "../lib/ExceptionsCommon.h"
 #include "../lib/filesystem/Filesystem.h"
@@ -185,6 +186,10 @@ int main(int argc, char * argv[])
 		("version,v", "display version information and exit")
 		("testmap", po::value<std::string>(), "")
 		("testsave", po::value<std::string>(), "")
+		("leadership-mode", po::value<std::string>(), "New Horizons Leadership mode (no, soft or hard) requested for a --testmap game")
+		("governors", po::value<std::string>(), "New Horizons Governors (on or off) requested for a --testmap game")
+		("days-march", po::value<std::string>(), "New Horizons Day's March (on or off) requested for a --testmap game")
+		("caravans", po::value<std::string>(), "New Horizons Caravans (on or off) requested for a --testmap game")
 		("spectate,s", "enable spectator interface for AI-only games")
 		("spectate-ignore-hero", "wont follow heroes on adventure map")
 		("spectate-hero-speed", po::value<int>(), "hero movement speed on adventure map")
@@ -193,7 +198,9 @@ int main(int argc, char * argv[])
 		("spectate-skip-battle-result", "skip battle result window")
 		("onlyAI", "allow one to run without human player, all players will be default AI")
 		("headless", "runs without GUI, implies --onlyAI")
-		("ai", po::value<std::vector<std::string>>(), "AI to be used for the player, can be specified several times for the consecutive players")
+		("ai", po::value<std::vector<std::string>>()->composing(), "Headless adventure controllers in player color order, starting with red. Repeat for additional colors.")
+		("battle-ai", po::value<std::vector<std::string>>()->composing(), "Headless battle controllers in player color order, starting with red. Repeat for additional colors.")
+		("neutral-battle-ai", po::value<std::string>(), "Headless battle controller for the neutral side")
 		("oneGoodAI", "puts one default AI and the rest will be EmptyAI")
 		("autoSkip", "automatically skip turns in GUI")
 		("disable-video", "disable video player")
@@ -246,7 +253,7 @@ int main(int argc, char * argv[])
 	reports.configureDefault();
 	if(reports.isReporter())
 		return reports.runReporter();
-	logGlobal->info("Starting client of '%s'", GameConstants::VCMI_PROJECT_NAME_VERSIONED);
+	logGlobal->info("Starting New Horizons client (VCMI %s engine); the product version is logged once the file system is ready", GameConstants::VCMI_VERSION);
 	logGlobal->info("Creating console and configuring logger: %d ms", pomtime.getDiff());
 	logGlobal->info("The log file will be saved to %s", logPath);
 
@@ -280,6 +287,19 @@ int main(int argc, char * argv[])
 
 	setSettingBool("session/onlyai", "onlyAI");
 	setSettingBool("session/disableVideo", "disable-video");
+	// Controllers other than New Horizons come only from this headless command line.
+	battleAISelection::CommandLineControllers controllers;
+	if(vm.count("headless") && vm.count("ai"))
+		controllers.adventure = vm["ai"].as<std::vector<std::string>>();
+	if(vm.count("headless") && vm.count("battle-ai"))
+		controllers.battle = vm["battle-ai"].as<std::vector<std::string>>();
+	if(vm.count("headless") && vm.count("neutral-battle-ai"))
+		controllers.neutralBattle = vm["neutral-battle-ai"].as<std::string>();
+	if(const auto rejected = battleAISelection::setCommandLineControllers(*session.operator->(), controllers))
+	{
+		std::cerr << *rejected << std::endl;
+		return EXIT_FAILURE;
+	}
 	if(vm.count("headless"))
 	{
 		session["headless"].Bool() = true;
@@ -378,6 +398,11 @@ int main(int argc, char * argv[])
 		session["oneGoodAI"].Bool() = vm.count("oneGoodAI");
 		session["aiSolo"].Bool() = false;
 	
+		const std::pair<const char *, const char *> nhOptionFlags[] = {{"leadership-mode", "leadershipMode"},
+			{"governors", "governors"}, {"days-march", "daysMarch"}, {"caravans", "caravans"}};
+		for(const auto & option : nhOptionFlags)
+			if(vm.count(option.first))
+				session[option.second].String() = vm[option.first].as<std::string>();
 		if(vm.count("testmap"))
 		{
 			session["testmap"].String() = vm["testmap"].as<std::string>();

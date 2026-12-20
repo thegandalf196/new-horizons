@@ -21,7 +21,9 @@ def load(path):
 
 class CreatureExperimentalValuesTest(unittest.TestCase):
     def test_hostile_opt_in_schema_accepts_only_explicit_numeric_policy(self):
-        branch = load_jsonc('config/schemas/bonusInstance.json')['allOf'][0]
+        clauses = load_jsonc('config/schemas/bonusInstance.json')['allOf']
+        branch, = [rule for rule in clauses
+                   if rule.get('if', {}).get('properties', {}).get('type') == {'enum': ['RANDOM_SPELLCASTER']}]
         validator = Draft7Validator(branch)
         for info in (None, 0, 1):
             bonus = {'type': 'RANDOM_SPELLCASTER', 'val': 2}

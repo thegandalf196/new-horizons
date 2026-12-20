@@ -6,10 +6,13 @@
 #include "NewHorizonsRaisedArmy.h"
 #include "../CGameHandler.h"
 #include "../CommandArmyAdmission.h"
+#include "../HardLeadershipGate.h"
 #include "../../lib/CPlayerState.h"
 #include "../../lib/CStack.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
 #include "../../lib/mapObjects/CGTownInstance.h"
+#include "../../lib/entities/hero/NewHorizonsRevisedSpecialties.h"
+#include "../../lib/networkPacks/PacksForClient.h"
 #include "../../lib/networkPacks/StackLocation.h"
 namespace newHorizonsNecromancy
 {
@@ -84,6 +87,11 @@ void applyRaisedArmy(CGameHandler & handler, const CArmedInstance & army, const 
 {
 	if(plan.commandArrangement)
 		commandArmyAdmission::rearrange(handler, army, *plan.commandArrangement);
+	// A Hard plan was judged on the final army; its additions are not judged one by one.
+	std::optional<hardLeadershipGate::PrevalidatedScope> prevalidated;
+	if(const auto * hero = dynamic_cast<const CGHeroInstance *>(&army);
+		hero && newHorizonsHeroes::hardLeadership::active(*hero))
+		prevalidated.emplace();
 	for(const auto & addition : plan)
 	{
 		const StackLocation location(army.id, addition.slot);
@@ -95,5 +103,41 @@ void applyRaisedArmy(CGameHandler & handler, const CArmedInstance & army, const 
 		if(!applied)
 			throw std::runtime_error("Preflighted Necromancy army addition was rejected");
 	}
+}
+
+void grantGraveProfiteer(CGameHandler & handler, const CGHeroInstance & hero, const RaisedArmyPlan & plan)
+{
+	const int percent = newHorizonsHeroes::graveProfiteerPercent(hero);
+	if(percent <= 0 || !hero.getOwner().isValidPlayer())
+		return;
+	int64_t recruitGold = 0;
+	for(const auto & addition : plan)
+		if(addition.count > 0)
+			recruitGold += static_cast<int64_t>(addition.creature.toCreature()->getRecruitCost(EGameResID::GOLD)) * addition.count;
+	const auto gold = newHorizonsHeroes::graveProfiteerGold(percent, recruitGold);
+	if(gold <= 0)
+		return;
+	handler.giveResource(hero.getOwner(), EGameResID::GOLD, gold);
+	InfoWindow notice;
+	notice.player = hero.getOwner();
+	notice.text.appendTextID("new-horizons.necropolis.graveProfiteer.victory");
+	notice.text.replaceTextID(hero.getNameTextID());
+	notice.text.replaceNumber(gold);
+	notice.components.emplace_back(ComponentType::RESOURCE, GameResID(GameResID::GOLD), gold);
+	handler.showInfoDialog(&notice);
+}
+
+void applyRaisedDelivery(CGameHandler & handler, const CGHeroInstance & hero, const RaisedArmyDelivery & delivery)
+{
+	applyRaisedArmy(handler, *delivery.army, delivery.additions);
+	// Grave Profiteer pays only for creatures added to the hero's own army.
+	if(delivery.army == &hero)
+		grantGraveProfiteer(handler, hero, delivery.additions);
+}
+
+void applyRaisedArmyToHero(CGameHandler & handler, const CGHeroInstance & hero, const RaisedArmyPlan & plan)
+{
+	applyRaisedArmy(handler, hero, plan);
+	grantGraveProfiteer(handler, hero, plan);
 }
 }

@@ -8,6 +8,11 @@ import unittest
 
 from jsonschema import Draft4Validator
 
+if __package__:
+    from .perk_help import primary_summary
+else:
+    from perk_help import primary_summary
+
 ROOT = Path(__file__).resolve().parents[2]
 
 
@@ -21,8 +26,10 @@ class PlainHelpTest(unittest.TestCase):
         for skill in self.rules['skills'].values():
             for perk in skill['perks']:
                 with self.subTest(perk=perk['id']):
-                    self.assertLessEqual(len(perk['description'].split()), 25)
-                    self.assertNotIn('\n', perk['description'])
+                    summary = primary_summary(perk)
+                    self.assertTrue(summary.strip())
+                    self.assertLessEqual(len(summary.split()), 25)
+                    self.assertNotIn('\n', summary)
                     self.assertEqual(perk['effect']['description'], perk['description'])
 
     def test_optional_details_reject_empty_or_non_string_values(self):

@@ -12,15 +12,27 @@
 			"oneOf": [
 				{
 					"required": ["commandAuthorityPolicy", "skillOfferWeights"],
-					"properties": {"skillOfferWeights": {"additionalProperties": {"minProperties": 32, "maxProperties": 32, "required": ["new-horizons:authority"], "properties": {"new-horizons:authority": {"type": "integer", "minimum": 1, "maximum": 100}}}}}
+					"not": {"anyOf": [{"required": ["warcastPolicy"]}, {"required": ["quartermasterPolicy"]}]},
+					"properties": {"skillOfferWeights": {"additionalProperties": {"minProperties": 32, "maxProperties": 32, "required": ["new-horizons:authority"], "not": {"required": ["new-horizons:warcast"]}, "properties": {"new-horizons:authority": {"type": "integer", "minimum": 1, "maximum": 100}}}}}
 				},
 				{
-					"not": {"required": ["commandAuthorityPolicy"]},
+					"required": ["commandAuthorityPolicy", "warcastPolicy", "skillOfferWeights"],
+					"not": {"required": ["quartermasterPolicy"]},
+					"properties": {"skillOfferWeights": {"additionalProperties": {"minProperties": 33, "maxProperties": 33, "required": ["new-horizons:authority", "new-horizons:warcast"], "not": {"required": ["new-horizons:quartermaster"]}, "properties": {"new-horizons:authority": {"type": "integer", "minimum": 1, "maximum": 100}}}}}
+				},
+				{
+					"required": ["commandAuthorityPolicy", "warcastPolicy", "quartermasterPolicy", "skillOfferWeights"],
+					"properties": {"skillOfferWeights": {"additionalProperties": {"minProperties": 34, "maxProperties": 34, "required": ["new-horizons:authority", "new-horizons:warcast", "new-horizons:quartermaster"], "properties": {"new-horizons:authority": {"type": "integer", "minimum": 1, "maximum": 100}}}}}
+				},
+				{
+					"not": {"anyOf": [{"required": ["commandAuthorityPolicy"]}, {"required": ["warcastPolicy"]}, {"required": ["quartermasterPolicy"]}]},
 					"properties": {"skillOfferWeights": {"additionalProperties": {"minProperties": 31, "maxProperties": 31, "not": {"required": ["new-horizons:authority"]}}}}
 				}
 			],
 			"properties": {
 				"commandAuthorityPolicy": {"$ref": "newHorizonsPerks.json#/definitions/commandAuthorityPolicy"},
+				"warcastPolicy": {"$ref": "newHorizonsPerks.json#/definitions/warcastPolicy"},
+				"quartermasterPolicy": {"$ref": "newHorizonsPerks.json#/definitions/quartermasterPolicy"},
 				"lighthouseDeparture": {
 					"type": "object", "additionalProperties": false,
 					"required": ["enabled", "seaMovementPercent"],
@@ -74,6 +86,433 @@
 						"version": {"enum": [1]},
 						"inteusDurationBonus": {"type": "integer", "minimum": 0, "maximum": 100},
 						"loynisManaDiscountPercent": {"type": "integer", "minimum": 0, "maximum": 100}
+					}
+				},
+				"revisedSpecialties": {
+					"type": "object", "additionalProperties": false,
+					"required": ["version"],
+					"description": "Hero specialties revised on 2026-11-20; absence keeps every historical specialty.",
+					"properties": {
+						"defaultHeroRosterReplacements": {"type": "object", "additionalProperties": false, "required": ["core:septienna"], "properties": {"core:septienna": {"enum": ["new-horizons:vulnavia"]}}},
+						"embalmer": {"type": "object", "additionalProperties": false, "required": ["basePercent", "percentPerLevel", "maximumPercent"], "properties": {"basePercent": {"type": "integer", "minimum": 1, "maximum": 100}, "percentPerLevel": {"type": "integer", "minimum": 0, "maximum": 100}, "maximumPercent": {"type": "integer", "minimum": 1, "maximum": 100}}},
+						"version": {"enum": [1]},
+						"strongholdLevelScaling": {
+							"type": "object", "additionalProperties": false,
+							"description": "Independent retained Stronghold growth captures. Missing heroes retain their preceding formulas. Requires captured generic levelScaling and the matching ordinary specialty.",
+							"properties": {
+								"core:gurnisson": {"type": "boolean", "enum": [true]}, "core:jabarkas": {"type": "boolean", "enum": [true]},
+								"core:shiva": {"type": "boolean", "enum": [true]}, "core:gretchin": {"type": "boolean", "enum": [true]},
+								"core:krellion": {"type": "boolean", "enum": [true]}, "core:tyraxor": {"type": "boolean", "enum": [true]},
+								"core:vey": {"type": "boolean", "enum": [true]}
+							}
+						},
+						"battleTested": {"type": "object", "additionalProperties": false, "required": ["spellPowerPerVictory", "maximumSpellPowerPerLevel"], "properties": {"spellPowerPerVictory": {"type": "integer", "minimum": 1, "maximum": 10000}, "maximumSpellPowerPerLevel": {"type": "integer", "minimum": 1, "maximum": 10000}}},
+						"wiseBenefactor": {"type": "object", "additionalProperties": false, "description": "RETIRED (2026-12-08, see the wiki Graveyard page): Gelare's Wise Benefactor, Gold for each newly learned spell. Never shipped in new rules; accepted only so a capture that holds it still loads.", "required": ["goldPerSpellLevel", "goldBonusPercentPerLevel"], "properties": {"goldPerSpellLevel": {"type": "integer", "minimum": 1, "maximum": 10000}, "goldBonusPercentPerLevel": {"type": "integer", "minimum": 1, "maximum": 10000}}},
+						"ancientTomes": {"type": "object", "additionalProperties": false, "description": "Elandris (core:gelare), Connoisseur of Ancient Tomes: his House of Wisdom scroll purchases are discounted by min(maximumPercent, basePercent + percentPerLevel x hero level) percent. The discount never exceeds 90%.", "required": ["basePercent", "percentPerLevel", "maximumPercent"], "properties": {"basePercent": {"type": "integer", "minimum": 0, "maximum": 90}, "percentPerLevel": {"type": "integer", "minimum": 0, "maximum": 90}, "maximumPercent": {"type": "integer", "minimum": 1, "maximum": 90}}},
+						"goldNose": {"type": "object", "additionalProperties": false, "required": ["baseGoldBonusPermille", "goldBonusPermillePerLevel", "maximumGoldBonusPermille"], "properties": {"baseGoldBonusPermille": {"type": "integer", "minimum": 0, "maximum": 1000}, "goldBonusPermillePerLevel": {"type": "integer", "minimum": 0, "maximum": 1000}, "maximumGoldBonusPermille": {"type": "integer", "minimum": 0, "maximum": 1000}}},
+						"wallOfFlame": {"type": "object", "additionalProperties": false, "required": ["damagePercentPerLevel", "maximumDamagePercent", "extraRounds"], "properties": {"damagePercentPerLevel": {"type": "integer", "minimum": 1, "maximum": 100}, "maximumDamagePercent": {"type": "integer", "minimum": 1, "maximum": 100}, "extraRounds": {"type": "integer", "minimum": 1, "maximum": 100}}},
+						"earthsinger": {"type": "object", "additionalProperties": false, "required": ["potencyPercentPerLevel", "maximumPotencyPercent", "quicksandHoldRounds", "levelsPerAdditionalHoldRound", "maximumQuicksandHoldRounds"], "properties": {"potencyPercentPerLevel": {"type": "integer", "minimum": 1, "maximum": 100}, "maximumPotencyPercent": {"type": "integer", "minimum": 1, "maximum": 100}, "quicksandHoldRounds": {"type": "integer", "minimum": 1, "maximum": 100}, "levelsPerAdditionalHoldRound": {"type": "integer", "minimum": 1, "maximum": 100}, "maximumQuicksandHoldRounds": {"type": "integer", "minimum": 1, "maximum": 100}}},
+						"stormHerald": {"type": "object", "additionalProperties": false, "required": ["jumps", "levelsPerAdditionalJump", "maximumJumps"], "properties": {"shots": {"type": "integer", "minimum": 1, "maximum": 10000}, "jumps": {"type": "integer", "minimum": 1, "maximum": 10000}, "levelsPerAdditionalJump": {"type": "integer", "minimum": 1, "maximum": 10000}, "maximumJumps": {"type": "integer", "minimum": 1, "maximum": 3}}},
+						"avleesGift": {"type": "object", "additionalProperties": false, "required": ["baseProtectionPercent", "protectionPercentPerLevel", "maximumProtectionPercent", "retaliations", "levelsPerAdditionalRetaliation", "maximumRetaliations", "speed", "damagePercent", "percentOfBasePerLevel"], "properties": {"baseProtectionPercent": {"type": "integer", "minimum": 1, "maximum": 10000}, "protectionPercentPerLevel": {"type": "integer", "minimum": 1, "maximum": 10000}, "maximumProtectionPercent": {"type": "integer", "minimum": 1, "maximum": 75}, "retaliations": {"type": "integer", "minimum": 1, "maximum": 10000}, "levelsPerAdditionalRetaliation": {"type": "integer", "minimum": 1, "maximum": 10000}, "maximumRetaliations": {"type": "integer", "minimum": 1, "maximum": 10000}, "speed": {"type": "integer", "minimum": 1, "maximum": 10000}, "damagePercent": {"type": "integer", "minimum": 1, "maximum": 10000}, "percentOfBasePerLevel": {"type": "integer", "minimum": 1, "maximum": 10000}}},
+						"childOfFlame": {"type": "object", "additionalProperties": false, "required": ["firebirdRebirthPercent", "phoenixBonusPercentPerLevel", "maximumPhoenixBonusPercent"], "properties": {"firebirdRebirthPercent": {"type": "integer", "minimum": 1, "maximum": 100}, "phoenixBonusPercentPerLevel": {"type": "integer", "minimum": 1, "maximum": 10000}, "maximumPhoenixBonusPercent": {"type": "integer", "minimum": 1, "maximum": 80}}},
+						"stonecallerGrowth": {"type": "object", "additionalProperties": false, "required": ["damagePercentPerLevel", "maximumDamagePercent"], "properties": {"damagePercentPerLevel": {"type": "integer", "minimum": 1, "maximum": 10000}, "maximumDamagePercent": {"type": "integer", "minimum": 1, "maximum": 10000}}},
+						"undertowGrowth": {"type": "object", "additionalProperties": false, "required": ["defensePerHit", "increasedDefensePerHit", "increasedLevel"], "properties": {"defensePerHit": {"type": "integer", "minimum": 1, "maximum": 10000}, "increasedDefensePerHit": {"type": "integer", "minimum": 1, "maximum": 10000}, "increasedLevel": {"type": "integer", "minimum": 1, "maximum": 10000}}},
+						"earthshaper": {"type": "object", "additionalProperties": false, "required": ["healthPercent", "defense", "percentOfBasePerLevel"], "properties": {"healthPercent": {"type": "integer", "minimum": 1, "maximum": 10000}, "defense": {"type": "integer", "minimum": 1, "maximum": 10000}, "percentOfBasePerLevel": {"type": "integer", "minimum": 1, "maximum": 10000}}},
+						"livingInfernoGrowth": {"type": "object", "additionalProperties": false, "required": ["percentOfBasePerLevel"], "properties": {"percentOfBasePerLevel": {"type": "integer", "minimum": 1, "maximum": 10000}}},
+						"risingTideGrowth": {"type": "object", "additionalProperties": false, "required": ["creaturesPerRound", "levelsPerAdditionalCreature"], "properties": {"creaturesPerRound": {"type": "integer", "minimum": 1, "maximum": 10000}, "levelsPerAdditionalCreature": {"type": "integer", "minimum": 1, "maximum": 10000}}},
+						"staffbreaker": {
+							"type": "object", "additionalProperties": false,
+							"description": "Yog: each enemy hero spell gives a stack, up to maximumStacks; his next Order consumes them for efficiencyPercent + efficiencyPercentPerLevel x hero level Command Efficiency per stack.",
+							"required": ["efficiencyPercent", "efficiencyPercentPerLevel", "maximumStacks"],
+							"properties": {
+								"efficiencyPercent": {"type": "integer", "minimum": 1, "maximum": 100},
+								"efficiencyPercentPerLevel": {"type": "integer", "minimum": 0, "maximum": 10},
+								"maximumStacks": {"type": "integer", "minimum": 1, "maximum": 10}
+							}
+						},
+						"lordOfTheCrypts": {
+							"type": "object", "additionalProperties": false, "required": ["skeletonGrowthPerLevel"],
+							"properties": {"skeletonGrowthPerLevel": {"type": "integer", "minimum": 1, "maximum": 10}}
+						},
+						"graveProfiteer": {
+							"type": "object", "additionalProperties": false, "description": "Clavius: after each battle, Gold equal to goldPercent plus goldPercentPerLevel per hero level (capped) of the ordinary recruit Gold cost of the creatures his Necromancy added to his army.",
+							"required": ["goldPercent", "goldPercentPerLevel", "maximumGoldPercent"],
+							"properties": {
+								"goldPercent": {"type": "integer", "minimum": 1, "maximum": 100},
+								"goldPercentPerLevel": {"type": "integer", "minimum": 0, "maximum": 10},
+								"maximumGoldPercent": {"type": "integer", "minimum": 1, "maximum": 100}
+							}
+						},
+						"levelScaling": {
+							"type": "object", "additionalProperties": false, "required": ["percentOfBasePerLevel"],
+							"properties": {"percentOfBasePerLevel": {"type": "integer", "minimum": 1, "maximum": 10}}
+						},
+						"volleyCommand": {
+							"type": "object", "additionalProperties": false, "description": "Orrin: volley shot damage at level 1, plus per further level, capped.",
+							"required": ["damagePercent", "damagePercentPerLevel", "maximumDamagePercent"],
+							"properties": {
+								"damagePercent": {"type": "integer", "minimum": 0, "maximum": 100},
+								"damagePercentPerLevel": {"type": "integer", "minimum": 0, "maximum": 10},
+								"maximumDamagePercent": {"type": "integer", "minimum": 0, "maximum": 100}
+							}
+						},
+						"aerialSupremacy": {
+							"type": "object", "additionalProperties": false, "description": "Edric: revised any-range aerial counter and its damage bonus.",
+							"required": ["counterDamagePercentPerLevel", "maximumCounterDamagePercent"],
+							"properties": {
+								"counterDamagePercentPerLevel": {"type": "integer", "minimum": 0, "maximum": 10},
+								"maximumCounterDamagePercent": {"type": "integer", "minimum": 0, "maximum": 200}
+							}
+						},
+						"benedictionOfArms": {"$ref": "#/definitions/specialtyPrayerPotency"},
+						"sermon": {"$ref": "#/definitions/specialtyPrayerPotency"},
+						"pariah": {
+							"type": "object", "additionalProperties": false, "description": "Cuthbert: army Morale and Shadow Spell Power term multiplier.",
+							"required": ["morale", "shadowPowerPercent", "shadowPowerPercentPerLevel", "maximumShadowPowerPercent"],
+							"properties": {
+								"morale": {"type": "integer", "minimum": -3, "maximum": 0},
+								"shadowPowerPercent": {"type": "integer", "minimum": 0, "maximum": 100},
+								"shadowPowerPercentPerLevel": {"type": "integer", "minimum": 0, "maximum": 10},
+								"maximumShadowPowerPercent": {"type": "integer", "minimum": 0, "maximum": 100}
+							}
+						},
+						"frostMantle": {
+							"type": "object", "additionalProperties": false, "description": "Adelaide: Frost Ring cloak around a friendly stack.",
+							"required": ["rounds", "returnedPercent", "returnedPercentPerLevel", "maximumReturnedPercent", "initiativePenaltyPercent", "chillRounds"],
+							"properties": {
+								"rounds": {"type": "integer", "minimum": 1, "maximum": 5},
+								"returnedPercent": {"type": "integer", "minimum": 0, "maximum": 100},
+								"returnedPercentPerLevel": {"type": "integer", "minimum": 0, "maximum": 10},
+								"maximumReturnedPercent": {"type": "integer", "minimum": 0, "maximum": 100},
+								"initiativePenaltyPercent": {"type": "integer", "minimum": 0, "maximum": 90},
+								"chillRounds": {"type": "integer", "minimum": 1, "maximum": 5}
+							}
+						},
+						"quickStudy": {
+							"type": "object", "additionalProperties": false, "description": "Sanya: copy seen combat spells at reduced Spell Power.",
+							"required": ["spellPowerPercent", "spellPowerPermillePerLevel", "maximumSpellPowerPercent", "secondUseLevel"],
+							"properties": {
+								"spellPowerPercent": {"type": "integer", "minimum": 0, "maximum": 100},
+								"spellPowerPermillePerLevel": {"type": "integer", "minimum": 0, "maximum": 100},
+								"maximumSpellPowerPercent": {"type": "integer", "minimum": 0, "maximum": 100},
+								"secondUseLevel": {"type": "integer", "minimum": 1, "maximum": 100}
+							}
+						},
+						"forcedMarch": {
+							"type": "object", "additionalProperties": false,
+							"description": "Sylvia: extra Movement on the first day of each week, then a Morale penalty in her next combat.",
+							"required": ["movementPercent", "movementPercentPerLevel", "maximumMovementPercent", "moralePenalty"],
+							"properties": {
+								"movementPercent": {"type": "integer", "minimum": 1, "maximum": 500},
+								"movementPercentPerLevel": {"type": "integer", "minimum": 0, "maximum": 500},
+								"maximumMovementPercent": {"type": "integer", "minimum": 1, "maximum": 500},
+								"moralePenalty": {"type": "integer", "minimum": 0, "maximum": 3}
+							}
+						},
+						"wellConnected": {
+							"type": "object", "additionalProperties": false,
+							"description": "Lord Haart: creature recruitment discount in permille, added to Conscription within a combined cap.",
+							"required": ["discountPermille", "discountPermillePerLevel", "maximumDiscountPermille", "combinedDiscountCapPercent"],
+							"properties": {
+								"discountPermille": {"type": "integer", "minimum": 1, "maximum": 1000},
+								"discountPermillePerLevel": {"type": "integer", "minimum": 0, "maximum": 1000},
+								"maximumDiscountPermille": {"type": "integer", "minimum": 1, "maximum": 1000},
+								"combinedDiscountCapPercent": {"type": "integer", "minimum": 1, "maximum": 100}
+							}
+						},
+						"almsOfTheFaithful": {
+							"type": "object", "additionalProperties": false,
+							"description": "Caitlin: Gold donated with treasure-chest Experience, in percent of the declined Gold after Tax Collector.",
+							"required": ["donationPercent", "donationPercentPerLevel", "maximumDonationPercent"],
+							"properties": {
+								"donationPercent": {"type": "integer", "minimum": 1, "maximum": 100},
+								"donationPercentPerLevel": {"type": "integer", "minimum": 0, "maximum": 100},
+								"maximumDonationPercent": {"type": "integer", "minimum": 1, "maximum": 100}
+							}
+						},
+						"useTheGround": {
+							"type": "object", "additionalProperties": false,
+							"description": "Mephala: physical damage reduction in permille for her stacks next to an obstacle or a standing castle wall.",
+							"required": ["reductionPermille", "reductionPermillePerLevel", "maximumReductionPermille"],
+							"properties": {
+								"reductionPermille": {"type": "integer", "minimum": 1, "maximum": 750},
+								"reductionPermillePerLevel": {"type": "integer", "minimum": 0, "maximum": 750},
+								"maximumReductionPermille": {"type": "integer", "minimum": 1, "maximum": 750}
+							}
+						},
+						"elusive": {
+							"type": "object", "additionalProperties": false,
+							"description": "Kyrre: hero levels from which she passes beside Elite and Champion neutral guards (Core from level 1).",
+							"required": ["eliteLevel", "championLevel"],
+							"properties": {
+								"eliteLevel": {"type": "integer", "minimum": 1, "maximum": 100},
+								"championLevel": {"type": "integer", "minimum": 1, "maximum": 100}
+							}
+						},
+						"patroness": {
+							"type": "object", "additionalProperties": false,
+							"description": "Jenova: share of a town's daily income, in permille, collected on her first entry each week.",
+							"required": ["incomePermille", "incomePermillePerLevel", "maximumIncomePermille"],
+							"properties": {
+								"incomePermille": {"type": "integer", "minimum": 1, "maximum": 1000},
+								"incomePermillePerLevel": {"type": "integer", "minimum": 0, "maximum": 1000},
+								"maximumIncomePermille": {"type": "integer", "minimum": 1, "maximum": 1000}
+							}
+						},
+						"giantSlayer": {
+							"type": "object", "additionalProperties": false,
+							"description": "Coronius: extra damage in permille per rank step the target is above the attacker; Holy Wrath counts the target's steps above Core.",
+							"required": ["damagePermillePerStep", "damagePermillePerStepPerLevel", "maximumDamagePermillePerStep"],
+							"properties": {
+								"damagePermillePerStep": {"type": "integer", "minimum": 1, "maximum": 1000},
+								"damagePermillePerStepPerLevel": {"type": "integer", "minimum": 0, "maximum": 1000},
+								"maximumDamagePermillePerStep": {"type": "integer", "minimum": 1, "maximum": 1000}
+							}
+						},
+						"livingRemedy": {
+							"type": "object", "additionalProperties": false,
+							"description": "Uland: Regeneration his Cure grants, in basis points of the stack's full Health per round.",
+							"required": ["rounds", "healingBasisPoints", "healingBasisPointsPerLevel", "maximumHealingBasisPoints"],
+							"properties": {
+								"rounds": {"type": "integer", "minimum": 1, "maximum": 5},
+								"healingBasisPoints": {"type": "integer", "minimum": 1, "maximum": 10000},
+								"healingBasisPointsPerLevel": {"type": "integer", "minimum": 0, "maximum": 10000},
+								"maximumHealingBasisPoints": {"type": "integer", "minimum": 1, "maximum": 10000}
+							}
+						},
+						"sorceressOfEnroth": {
+							"type": "object", "additionalProperties": false,
+							"description": "Gem: her first spell each combat is free up to spell level baseSpellLevel + floor(hero level / heroLevelsPerSpellLevel), at most 5.",
+							"required": ["baseSpellLevel", "heroLevelsPerSpellLevel"],
+							"properties": {
+								"baseSpellLevel": {"type": "integer", "minimum": 1, "maximum": 5},
+								"heroLevelsPerSpellLevel": {"type": "integer", "minimum": 1, "maximum": 100}
+							}
+						},
+						"brittle": {
+							"type": "object", "additionalProperties": false,
+							"description": "Alagar: extra physical damage in permille taken by an enemy stack his ice spell hit, until its next activation.",
+							"required": ["damagePermille", "damagePermillePerLevel", "maximumDamagePermille"],
+							"properties": {
+								"damagePermille": {"type": "integer", "minimum": 1, "maximum": 1000},
+								"damagePermillePerLevel": {"type": "integer", "minimum": 0, "maximum": 1000},
+								"maximumDamagePermille": {"type": "integer", "minimum": 1, "maximum": 1000}
+							}
+						},
+						"againstTheOdds": {
+							"type": "object", "additionalProperties": false,
+							"description": "Melodia: Luck for all her stacks when the enemy army is stronger, + 1 per levelsPerLuck hero levels.",
+							"required": ["luck", "levelsPerLuck", "maximumLuck"],
+							"properties": {
+								"luck": {"type": "integer", "minimum": 1, "maximum": 10},
+								"levelsPerLuck": {"type": "integer", "minimum": 1, "maximum": 100},
+								"maximumLuck": {"type": "integer", "minimum": 1, "maximum": 10}
+							}
+						},
+						"perfectMount": {
+							"type": "object", "additionalProperties": false,
+							"description": "Aeris: Pegasus magical damage reduction in percent; 100 is immunity.",
+							"required": ["reductionPercent", "reductionPercentPerLevel", "maximumReductionPercent"],
+							"properties": {
+								"reductionPercent": {"type": "integer", "minimum": 1, "maximum": 100},
+								"reductionPercentPerLevel": {"type": "integer", "minimum": 0, "maximum": 100},
+								"maximumReductionPercent": {"type": "integer", "minimum": 1, "maximum": 100}
+							}
+						},
+						"treantmoot": {
+							"type": "object", "additionalProperties": false,
+							"description": "Ryland: Dendroid physical damage reduction in percent, beside the unchanged Treantmoot protection.",
+							"required": ["dendroidReductionPercent", "dendroidReductionPercentPerLevel", "maximumDendroidReductionPercent"],
+							"properties": {
+								"dendroidReductionPercent": {"type": "integer", "minimum": 1, "maximum": 75},
+								"dendroidReductionPercentPerLevel": {"type": "integer", "minimum": 0, "maximum": 75},
+								"maximumDendroidReductionPercent": {"type": "integer", "minimum": 1, "maximum": 75}
+							}
+						},
+						"forestAmbush": {
+							"type": "object", "additionalProperties": false,
+							"description": "Ivor: extra damage of the Forest Ambush shot from hiding, in percent per hero level.",
+							"required": ["shotDamagePercentPerLevel", "maximumShotDamagePercent"],
+							"properties": {
+								"shotDamagePercentPerLevel": {"type": "integer", "minimum": 1, "maximum": 10},
+								"maximumShotDamagePercent": {"type": "integer", "minimum": 1, "maximum": 500}
+							}
+						},
+						"hardened": {
+							"type": "object", "additionalProperties": false,
+							"description": "Neela: damage reduction in permille each hit adds to one of her stacks until its next activation, up to a level-scaled total.",
+							"required": ["hitPermille", "totalPermille", "totalPermillePerLevel", "maximumTotalPermille"],
+							"properties": {
+								"hitPermille": {"type": "integer", "minimum": 1, "maximum": 750},
+								"totalPermille": {"type": "integer", "minimum": 1, "maximum": 750},
+								"totalPermillePerLevel": {"type": "integer", "minimum": 0, "maximum": 750},
+								"maximumTotalPermille": {"type": "integer", "minimum": 1, "maximum": 750}
+							}
+						},
+						"spoilsOfAlchemy": {
+							"type": "object", "additionalProperties": false,
+							"description": "Rissa: 1 Mercury per max(minimumGoldPerMercury, goldPerMercury - goldPerMercuryPerLevel x level) Gold of enemy creatures destroyed in a won combat, at most maximumMercury.",
+							"required": ["goldPerMercury", "goldPerMercuryPerLevel", "minimumGoldPerMercury", "maximumMercury"],
+							"properties": {
+								"goldPerMercury": {"type": "integer", "minimum": 1, "maximum": 100000},
+								"goldPerMercuryPerLevel": {"type": "integer", "minimum": 0, "maximum": 10000},
+								"minimumGoldPerMercury": {"type": "integer", "minimum": 1, "maximum": 100000},
+								"maximumMercury": {"type": "integer", "minimum": 1, "maximum": 100}
+							}
+						},
+						"practiceMakesPerfect": {
+							"type": "object", "additionalProperties": false,
+							"description": "RETIRED (2026-11-30, see the wiki Graveyard page): Astral's Practice Makes Perfect, each combat cast makes that spell's Spell Power term percentPerCast stronger for him, capped at capPercentPerLevel x level per spell. Never shipped in new rules; accepted only so a capture that holds it still loads.",
+							"required": ["percentPerCast", "capPercentPerLevel"],
+							"properties": {
+								"percentPerCast": {"type": "integer", "minimum": 1, "maximum": 10},
+								"capPercentPerLevel": {"type": "integer", "minimum": 1, "maximum": 10}
+							}
+						},
+						"spellSculptor": {
+							"type": "object", "additionalProperties": false,
+							"description": "Astral's Spell Sculptor: min(maximumPercent, percent + percentPerLevel x (level - 1)) percent of an original single-target damaging hero spell's overkill spills to the nearest other living enemy stack, and his own area, chain and global spells deal that much less damage to his creatures.",
+							"required": ["percent", "percentPerLevel", "maximumPercent"],
+							"properties": {
+								"percent": {"type": "integer", "minimum": 1, "maximum": 100},
+								"percentPerLevel": {"type": "integer", "minimum": 0, "maximum": 100},
+								"maximumPercent": {"type": "integer", "minimum": 1, "maximum": 100}
+							}
+						},
+						"wellspringOfWealth": {
+							"type": "object", "additionalProperties": false,
+							"description": "Aine: daily Gold = Mana x min(maximum, goldPerManaPermille + goldPerManaPermillePerLevel x level) / 1000.",
+							"required": ["goldPerManaPermille", "goldPerManaPermillePerLevel", "maximumGoldPerManaPermille"],
+							"properties": {
+								"goldPerManaPermille": {"type": "integer", "minimum": 1, "maximum": 100000},
+								"goldPerManaPermillePerLevel": {"type": "integer", "minimum": 0, "maximum": 10000},
+								"maximumGoldPerManaPermille": {"type": "integer", "minimum": 1, "maximum": 100000}
+							}
+						},
+						"stormLord": {
+							"type": "object", "additionalProperties": false,
+							"description": "Solmyr: Lightning Bolt and Chain Lightning Spell Power damage bonus in percent at level 1, plus per further level, capped; Chain Lightning is learned at chainLightningLevel.",
+							"required": ["damagePercent", "damagePercentPerLevel", "maximumDamagePercent", "chainLightningLevel"],
+							"properties": {
+								"damagePercent": {"type": "integer", "minimum": 1, "maximum": 200},
+								"damagePercentPerLevel": {"type": "integer", "minimum": 0, "maximum": 200},
+								"maximumDamagePercent": {"type": "integer", "minimum": 1, "maximum": 200},
+								"chainLightningLevel": {"type": "integer", "minimum": 1, "maximum": 100}
+							}
+						},
+						"serpentsEmbraceBound": {
+							"type": "object", "additionalProperties": false,
+							"description": "Fafner: extra damage in percent a Naga stack deals to a target it has bound.",
+							"required": ["damagePercent", "damagePercentPerLevel", "maximumDamagePercent"],
+							"properties": {
+								"damagePercent": {"type": "integer", "minimum": 1, "maximum": 200},
+								"damagePercentPerLevel": {"type": "integer", "minimum": 0, "maximum": 200},
+								"maximumDamagePercent": {"type": "integer", "minimum": 1, "maximum": 200}
+							}
+						},
+						"goldStandardDiscount": {
+							"type": "object", "additionalProperties": false,
+							"description": "Josephine: discount in percent on her Iron-to-Gold Golem upgrade.",
+							"required": ["discountPercent", "discountPercentPerLevel", "maximumDiscountPercent"],
+							"properties": {
+								"discountPercent": {"type": "integer", "minimum": 1, "maximum": 90},
+								"discountPercentPerLevel": {"type": "integer", "minimum": 0, "maximum": 90},
+								"maximumDiscountPercent": {"type": "integer", "minimum": 1, "maximum": 90}
+							}
+						},
+						"inexhaustibleKnowledge": {
+							"type": "object", "additionalProperties": false,
+							"description": "Theodorus: Mana regained at the start of each combat round after the first, in permille of his maximum Mana at level 1, plus per further level, capped; rounded down, at least minimumMana.",
+							"required": ["manaPermille", "manaPermillePerLevel", "maximumManaPermille", "minimumMana"],
+							"properties": {
+								"manaPermille": {"type": "integer", "minimum": 1, "maximum": 1000},
+								"manaPermillePerLevel": {"type": "integer", "minimum": 0, "maximum": 1000},
+								"maximumManaPermille": {"type": "integer", "minimum": 1, "maximum": 1000},
+								"minimumMana": {"type": "integer", "minimum": 0, "maximum": 100}
+							}
+						},
+						"spellweaver": {
+							"type": "object", "additionalProperties": false,
+							"description": "RETIRED (2026-11-25, see the wiki Graveyard page): Halon's additional Double Cast uses per combat, raised from a hero level. Never shipped in new rules; accepted only so a capture that holds it still loads.",
+							"required": ["additionalUses", "increasedAdditionalUses", "increasedFromLevel"],
+							"properties": {
+								"additionalUses": {"type": "integer", "minimum": 1, "maximum": 3},
+								"increasedAdditionalUses": {"type": "integer", "minimum": 1, "maximum": 5},
+								"increasedFromLevel": {"type": "integer", "minimum": 1, "maximum": 100}
+							}
+						},
+						"halonNullifyingShot": {
+							"type": "object", "additionalProperties": false,
+							"description": "Theodorus's Nullifying Shot belongs to Halon, replacing Halon's extra Double Cast use; absence keeps it on Theodorus.",
+							"required": ["enabled"],
+							"properties": {"enabled": {"enum": [true]}}
+						},
+						"focusMagicSpecialty": {
+							"type": "object", "additionalProperties": false,
+							"description": "Cyra: extra Focus Magic ranged damage in permille (rounded down to whole percentage points).",
+							"required": ["rangedPermille", "rangedPermillePerLevel", "maximumRangedPermille"],
+							"properties": {
+								"rangedPermille": {"type": "integer", "minimum": 1, "maximum": 1000},
+								"rangedPermillePerLevel": {"type": "integer", "minimum": 0, "maximum": 1000},
+								"maximumRangedPermille": {"type": "integer", "minimum": 1, "maximum": 1000}
+							}
+						},
+						"cutpurse": {"type": "object", "additionalProperties": false, "required": ["basePercent", "percentPerLevelBasisPoints", "maximumPercent"], "properties": {"basePercent": {"type": "integer", "minimum": 1, "maximum": 100}, "percentPerLevelBasisPoints": {"type": "integer", "minimum": 1, "maximum": 100}, "maximumPercent": {"type": "integer", "minimum": 1, "maximum": 100}}},
+						"sulfurSense": {"type": "object", "additionalProperties": false, "required": ["baseSulfur", "levelsPerAdditionalSulfur"], "properties": {"baseSulfur": {"type": "integer", "minimum": 1, "maximum": 100}, "levelsPerAdditionalSulfur": {"type": "integer", "minimum": 1, "maximum": 100}}},
+						"kindling": {"type": "object", "additionalProperties": false, "required": ["percentPerCast", "capPermillePerLevel", "maximumPercent"], "properties": {"percentPerCast": {"type": "integer", "minimum": 1, "maximum": 100}, "capPermillePerLevel": {"type": "integer", "minimum": 1, "maximum": 100}, "maximumPercent": {"type": "integer", "minimum": 1, "maximum": 100}}},
+						"markedForTheKill": {"type": "object", "additionalProperties": false, "required": ["stacks", "levelsPerStack"], "properties": {"stacks": {"type": "integer", "minimum": 1, "maximum": 100}, "levelsPerStack": {"type": "integer", "minimum": 1, "maximum": 100}}},
+						"bloodfire": {"type": "object", "additionalProperties": false, "required": ["attack", "attackPerFiveLevels", "maximumAttack", "duration"], "properties": {"attack": {"type": "integer", "minimum": 1, "maximum": 100}, "attackPerFiveLevels": {"type": "integer", "minimum": 1, "maximum": 100}, "maximumAttack": {"type": "integer", "minimum": 1, "maximum": 100}, "duration": {"type": "integer", "minimum": 1, "maximum": 100}}},
+						"burnAway": {"type": "object", "additionalProperties": false, "required": ["effects", "levelsPerEffect", "maximumEffects"], "properties": {"effects": {"type": "integer", "minimum": 1, "maximum": 100}, "levelsPerEffect": {"type": "integer", "minimum": 1, "maximum": 100}, "maximumEffects": {"type": "integer", "minimum": 1, "maximum": 100}}},
+						"hellfireBattery": {"type": "object", "additionalProperties": false, "required": ["firePermille", "firePermillePerLevel", "maximumFirePermille"], "properties": {"firePermille": {"type": "integer", "minimum": 0, "maximum": 1000}, "firePermillePerLevel": {"type": "integer", "minimum": 0, "maximum": 1000}, "maximumFirePermille": {"type": "integer", "minimum": 0, "maximum": 1000}}},
+						"hoardedPower": {"type": "object", "additionalProperties": false, "required": ["baseCapPercent", "capPercentPerLevel", "maximumCapPercent"], "properties": {"baseCapPercent": {"type": "integer", "minimum": 0, "maximum": 100}, "capPercentPerLevel": {"type": "integer", "minimum": 0, "maximum": 100}, "maximumCapPercent": {"type": "integer", "minimum": 0, "maximum": 100}}},
+						"residualLife": {"type": "object", "additionalProperties": false, "required": ["damagePerBuffer", "damagePerBufferReductionPerLevel", "minimumDamagePerBuffer", "maximumPerCombat"], "properties": {"damagePerBuffer": {"type": "integer", "minimum": 1, "maximum": 10000}, "damagePerBufferReductionPerLevel": {"type": "integer", "minimum": 1, "maximum": 10000}, "minimumDamagePerBuffer": {"type": "integer", "minimum": 1, "maximum": 10000}, "maximumPerCombat": {"type": "integer", "minimum": 1, "maximum": 10000}}},
+						"earthboundDrain": {"type": "object", "additionalProperties": false, "required": ["percentPerLevel", "maximumPercent"], "properties": {"percentPerLevel": {"type": "integer", "minimum": 1, "maximum": 100}, "maximumPercent": {"type": "integer", "minimum": 1, "maximum": 100}}},
+						"eternalServitude": {"type": "object", "additionalProperties": false, "required": ["basePercent", "percentPerLevel", "maximumPercent"], "properties": {"basePercent": {"type": "integer", "minimum": 1, "maximum": 100}, "percentPerLevel": {"type": "integer", "minimum": 1, "maximum": 100}, "maximumPercent": {"type": "integer", "minimum": 1, "maximum": 100}}},
+						"unyieldingBones": {"type": "object", "additionalProperties": false, "required": ["basePermille", "permillePerLevel", "maximumPermille"], "properties": {"basePermille": {"type": "integer", "minimum": 1, "maximum": 750}, "permillePerLevel": {"type": "integer", "minimum": 1, "maximum": 750}, "maximumPermille": {"type": "integer", "minimum": 1, "maximum": 750}}},
+						"bloodScent": {"type": "object", "additionalProperties": false, "required": ["baseCapPermille", "capPermillePerLevel", "maximumCapPermille"], "properties": {"baseCapPermille": {"type": "integer", "minimum": 1, "maximum": 1000}, "capPermillePerLevel": {"type": "integer", "minimum": 1, "maximum": 1000}, "maximumCapPermille": {"type": "integer", "minimum": 1, "maximum": 1000}}},
+						"soulHarvest": {"type": "object", "additionalProperties": false, "required": ["percentPerLevel"], "properties": {"percentPerLevel": {"type": "integer", "minimum": 1, "maximum": 100}}},
+						"ancientOathsDiscount": {"type": "object", "additionalProperties": false, "required": ["basePercent", "percentPerLevel", "maximumPercent"], "properties": {"basePercent": {"type": "integer", "minimum": 1, "maximum": 100}, "percentPerLevel": {"type": "integer", "minimum": 1, "maximum": 100}, "maximumPercent": {"type": "integer", "minimum": 1, "maximum": 100}}},
+						"plaguebearer": {"type": "object", "additionalProperties": false, "required": ["damagePercentPerLevel", "maximumDamagePercent"], "properties": {"damagePercentPerLevel": {"type": "integer", "minimum": 1, "maximum": 100}, "maximumDamagePercent": {"type": "integer", "minimum": 1, "maximum": 100}}},
+						"soulBinder": {"type": "object", "additionalProperties": false, "required": ["levelsPerVictim", "echoPercentPerLevel", "maximumEchoPercent"], "properties": {"levelsPerVictim": {"type": "integer", "minimum": 1, "maximum": 100}, "echoPercentPerLevel": {"type": "integer", "minimum": 1, "maximum": 100}, "maximumEchoPercent": {"type": "integer", "minimum": 1, "maximum": 100}}},
+						"mindtap": {"type": "object", "additionalProperties": false, "required": ["manaPermille", "manaPermillePerLevel", "maximumManaPermille"], "properties": {"manaPermille": {"type": "integer", "minimum": 1, "maximum": 1000}, "manaPermillePerLevel": {"type": "integer", "minimum": 0, "maximum": 1000}, "maximumManaPermille": {"type": "integer", "minimum": 1, "maximum": 1000}}},
+						"stonefall": {"type": "object", "additionalProperties": false, "required": ["damagePercentPerLevel", "maximumDamagePercent", "meteorShowerLevel"], "properties": {"damagePercentPerLevel": {"type": "integer", "minimum": 1, "maximum": 100}, "maximumDamagePercent": {"type": "integer", "minimum": 1, "maximum": 100}, "meteorShowerLevel": {"type": "integer", "minimum": 1, "maximum": 100}}},
+						"crystallizedMana": {"type": "object", "additionalProperties": false, "required": ["manaPerCrystalPermille", "manaReductionPermillePerLevel", "minimumManaPerCrystalPermille", "maximumCrystal"], "properties": {"manaPerCrystalPermille": {"type": "integer", "minimum": 1, "maximum": 100000}, "manaReductionPermillePerLevel": {"type": "integer", "minimum": 1, "maximum": 100000}, "minimumManaPerCrystalPermille": {"type": "integer", "minimum": 1, "maximum": 100000}, "maximumCrystal": {"type": "integer", "minimum": 1, "maximum": 100000}}},
+						"ironAndShadow": {"type": "object", "additionalProperties": false, "required": ["damagePercent", "damagePercentPerLevel", "maximumDamagePercent"], "properties": {"damagePercent": {"type": "integer", "minimum": 1, "maximum": 100}, "damagePercentPerLevel": {"type": "integer", "minimum": 0, "maximum": 100}, "maximumDamagePercent": {"type": "integer", "minimum": 1, "maximum": 100}}},
+						"goldSniffer": {"type": "object", "additionalProperties": false, "required": ["goldBonusPercent", "goldBonusBasisPointsPerLevel", "maximumGoldBonusPercent", "otherResources", "levelsPerAdditionalResource"], "properties": {"goldBonusPercent": {"type": "integer", "minimum": 1, "maximum": 1000}, "goldBonusBasisPointsPerLevel": {"type": "integer", "minimum": 1, "maximum": 1000}, "maximumGoldBonusPercent": {"type": "integer", "minimum": 1, "maximum": 1000}, "otherResources": {"type": "integer", "minimum": 1, "maximum": 1000}, "levelsPerAdditionalResource": {"type": "integer", "minimum": 1, "maximum": 1000}}},
+						"runningStart": {"type": "object", "additionalProperties": false, "required": ["movementStepPercent", "speedPerStep", "initiativePerStepPercent", "initiativePerStepBasisPointsPerLevel", "maximumInitiativePerStepPercent"], "properties": {"movementStepPercent": {"type": "integer", "minimum": 1, "maximum": 100}, "speedPerStep": {"type": "integer", "minimum": 1, "maximum": 100}, "initiativePerStepPercent": {"type": "integer", "minimum": 1, "maximum": 100}, "initiativePerStepBasisPointsPerLevel": {"type": "integer", "minimum": 1, "maximum": 100}, "maximumInitiativePerStepPercent": {"type": "integer", "minimum": 1, "maximum": 100}}},
+						"siegeSapper": {"type": "object", "additionalProperties": false, "required": ["defenseIgnorePercent", "defenseIgnorePercentPerLevel", "maximumDefenseIgnorePercent", "maximumCombinedDefenseIgnorePercent", "structuralDamagePercent", "structuralDamagePercentPerLevel", "maximumStructuralDamagePercent"], "properties": {"defenseIgnorePercent": {"type": "integer", "minimum": 1, "maximum": 100}, "defenseIgnorePercentPerLevel": {"type": "integer", "minimum": 0, "maximum": 100}, "maximumDefenseIgnorePercent": {"type": "integer", "minimum": 1, "maximum": 100}, "maximumCombinedDefenseIgnorePercent": {"type": "integer", "minimum": 1, "maximum": 100}, "structuralDamagePercent": {"type": "integer", "minimum": 1, "maximum": 100}, "structuralDamagePercentPerLevel": {"type": "integer", "minimum": 0, "maximum": 100}, "maximumStructuralDamagePercent": {"type": "integer", "minimum": 1, "maximum": 100}}},
+						"featheredFeint": {"type": "object", "additionalProperties": false, "required": ["attacks", "levelsPerAdditionalAttack", "maximumAttacks"], "properties": {"attacks": {"type": "integer", "minimum": 1, "maximum": 100}, "levelsPerAdditionalAttack": {"type": "integer", "minimum": 1, "maximum": 100}, "maximumAttacks": {"type": "integer", "minimum": 1, "maximum": 100}}},
+						"mutatedBrood": {"type": "object", "additionalProperties": false, "required": ["attackDefense", "levelsPerAdditionalPoint", "maximumAttackDefense", "reach"], "properties": {"attackDefense": {"type": "integer", "minimum": 1, "maximum": 100}, "levelsPerAdditionalPoint": {"type": "integer", "minimum": 1, "maximum": 100}, "maximumAttackDefense": {"type": "integer", "minimum": 1, "maximum": 100}, "reach": {"type": "integer", "minimum": 1, "maximum": 100}}},
+						"toxicSting": {"type": "object", "additionalProperties": false, "required": ["baseChancePercent", "chancePercentPerLevel", "maximumChancePercent"], "properties": {"baseChancePercent": {"type": "integer", "minimum": 1, "maximum": 100}, "chancePercentPerLevel": {"type": "integer", "minimum": 1, "maximum": 100}, "maximumChancePercent": {"type": "integer", "minimum": 1, "maximum": 100}}},
+						"fireballPower": {"type": "object", "additionalProperties": false, "required": ["powerPermille", "powerPermillePerLevel", "maximumPowerPermille"], "properties": {"powerPermille": {"type": "integer", "minimum": 0, "maximum": 1000}, "powerPermillePerLevel": {"type": "integer", "minimum": 0, "maximum": 1000}, "maximumPowerPermille": {"type": "integer", "minimum": 0, "maximum": 1000}}},
+						"battleHungry": {"type": "object", "additionalProperties": false, "required": ["charges", "levelsPerAdditionalCharge", "maximumCharges"], "properties": {"charges": {"type": "integer", "minimum": 0, "maximum": 100}, "levelsPerAdditionalCharge": {"type": "integer", "minimum": 0, "maximum": 100}, "maximumCharges": {"type": "integer", "minimum": 0, "maximum": 100}}},
+						"vendetta": {"type": "object", "additionalProperties": false, "required": ["basePercent", "percentPerLevel", "maximumPercent"], "properties": {"basePercent": {"type": "integer", "minimum": 0, "maximum": 100}, "percentPerLevel": {"type": "integer", "minimum": 0, "maximum": 100}, "maximumPercent": {"type": "integer", "minimum": 0, "maximum": 100}}},
+						"strongman": {"oneOf": [
+							{"type": "object", "additionalProperties": false, "required": ["primaryPointsPerBonus"], "properties": {"primaryPointsPerBonus": {"type": "integer", "minimum": 1, "maximum": 100}}},
+							{"type": "object", "additionalProperties": false, "required": ["basePercent", "percentOfBasePerLevel"], "properties": {"basePercent": {"type": "integer", "minimum": 0, "maximum": 100}, "percentOfBasePerLevel": {"type": "integer", "minimum": 0, "maximum": 100}}}
+						]},
+						"spiritTeacher": {"type": "object", "additionalProperties": false, "required": ["baseMentorPermille", "mentorPermillePerLevel", "maximumMentorPermille"], "properties": {"baseMentorPermille": {"type": "integer", "minimum": 0, "maximum": 1000}, "mentorPermillePerLevel": {"type": "integer", "minimum": 0, "maximum": 1000}, "maximumMentorPermille": {"type": "integer", "minimum": 0, "maximum": 1000}}},
+						"victorsMomentum": {"type": "object", "additionalProperties": false, "required": ["damagePercent", "damagePermillePerLevel", "maximumDamagePercent"], "properties": {"damagePercent": {"type": "integer", "minimum": 0, "maximum": 100}, "damagePermillePerLevel": {"type": "integer", "minimum": 0, "maximum": 1000}, "maximumDamagePercent": {"type": "integer", "minimum": 0, "maximum": 100}}},
+						"spoilsOfRage": {"type": "object", "additionalProperties": false, "required": ["maximumGems", "levelsPerAdditionalGem"], "properties": {"maximumGems": {"type": "integer", "minimum": 0, "maximum": 100}, "levelsPerAdditionalGem": {"type": "integer", "minimum": 0, "maximum": 100}}},
+						"sageOfTheAges": {
+							"type": "object", "additionalProperties": false,
+							"description": "Thane: raw Spell Power and Knowledge added on each gained level; absence keeps +1/+1.",
+							"required": ["spellPowerPerLevel", "knowledgePerLevel"],
+							"properties": {
+								"spellPowerPerLevel": {"type": "integer", "minimum": 0, "maximum": 10},
+								"knowledgePerLevel": {"type": "integer", "minimum": 0, "maximum": 10}
+							}
+						},
+						"confluxLevelScaling": {"type": "object", "additionalProperties": false, "required": ["enabled"], "properties": {"enabled": {"enum": [true]}}},
+						"fortressLevelScaling": {"type": "object", "additionalProperties": false, "required": ["enabled"], "properties": {"enabled": {"enum": [true]}}},
+						"marshSharpshooter": {"type": "object", "additionalProperties": false, "required": ["damagePercent"], "properties": {"damagePercent": {"type": "integer", "minimum": 0, "maximum": 100}}},
+						"holdout": {"type": "object", "additionalProperties": false, "required": ["protectionBonusPermille"], "properties": {"protectionBonusPermille": {"type": "integer", "minimum": 0, "maximum": 1000}}},
+						"stoneGaze": {"type": "object", "additionalProperties": false, "required": ["chanceBonusBasisPoints", "chanceBonusBasisPointsPerLevel", "maximumChanceBonusBasisPoints"], "properties": {"chanceBonusBasisPoints": {"type": "integer", "minimum": 0, "maximum": 10000}, "chanceBonusBasisPointsPerLevel": {"type": "integer", "minimum": 0, "maximum": 10000}, "maximumChanceBonusBasisPoints": {"type": "integer", "minimum": 0, "maximum": 10000}}},
+						"witheringHex": {"type": "object", "additionalProperties": false, "required": ["damagePercent", "damagePercentPerLevel", "maximumDamagePercent"], "properties": {"damagePercent": {"type": "integer", "minimum": 0, "maximum": 100}, "damagePercentPerLevel": {"type": "integer", "minimum": 0, "maximum": 100}, "maximumDamagePercent": {"type": "integer", "minimum": 0, "maximum": 100}}},
+						"hydraKeeper": {"type": "object", "additionalProperties": false, "required": ["healBasisPoints", "healBasisPointsPerLevel", "maximumHealBasisPoints"], "properties": {"healBasisPoints": {"type": "integer", "minimum": 0, "maximum": 10000}, "healBasisPointsPerLevel": {"type": "integer", "minimum": 0, "maximum": 10000}, "maximumHealBasisPoints": {"type": "integer", "minimum": 0, "maximum": 10000}}},
+						"windWitch": {"type": "object", "additionalProperties": false, "required": ["speed", "increasedSpeed", "increasedFromLevel", "seaMovementPercent"], "properties": {"speed": {"type": "integer", "minimum": 0, "maximum": 100}, "increasedSpeed": {"type": "integer", "minimum": 0, "maximum": 100}, "increasedFromLevel": {"type": "integer", "minimum": 0, "maximum": 100}, "seaMovementPercent": {"type": "integer", "minimum": 0, "maximum": 100}}},
+						"mending": {"type": "object", "additionalProperties": false, "required": ["lossRestorePermille", "lossRestorePermillePerLevel", "maximumLossRestorePermille"], "properties": {"lossRestorePermille": {"type": "integer", "minimum": 0, "maximum": 1000}, "lossRestorePermillePerLevel": {"type": "integer", "minimum": 0, "maximum": 1000}, "maximumLossRestorePermille": {"type": "integer", "minimum": 0, "maximum": 1000}}},
+						"diligentStudent": {"type": "object", "additionalProperties": false, "required": ["knowledgePerLevel", "increasedKnowledgePerLevel", "increasedFromLevel"], "properties": {"knowledgePerLevel": {"type": "integer", "minimum": 0, "maximum": 100}, "increasedKnowledgePerLevel": {"type": "integer", "minimum": 0, "maximum": 100}, "increasedFromLevel": {"type": "integer", "minimum": 0, "maximum": 100}}}
 					}
 				},
 				"skillSpecialties": {"$ref": "#/definitions/skillSpecialties"},
@@ -135,6 +574,15 @@
 		}
 	],
 	"definitions": {
+		"specialtyPrayerPotency": {
+			"description": "Adela's Anointed Ranks or Loynis's Sermon: potency Faith bonus of specialty prayers, per level, capped.",
+			"type": "object", "additionalProperties": false,
+			"required": ["potencyPercentPerLevel", "maximumPotencyPercent"],
+			"properties": {
+				"potencyPercentPerLevel": {"type": "integer", "minimum": 0, "maximum": 10},
+				"maximumPotencyPercent": {"type": "integer", "minimum": 0, "maximum": 200}
+			}
+		},
 		"schoolSpellcraftSpecialties": {
 			"description": "Optional captured school-scoped Spellcraft specialties. Absence preserves the prior context; coefficients are provisional balance values.",
 			"type": "object", "additionalProperties": false, "not": {"type": "null"},
@@ -973,7 +1421,7 @@
 						},
 						"startingDevelopmentProfiles": {
 							"minProperties": 163,
-							"maxProperties": 163,
+							"maxProperties": 164,
 							"additionalProperties": {
 								"not": {
 									"required": [
@@ -997,9 +1445,9 @@
 						},
 						"startingPerkProfiles": {
 							"minProperties": 163,
-							"maxProperties": 163,
+							"maxProperties": 164,
 							"additionalProperties": {
-								"minItems": 1,
+								"minItems": 0,
 								"maxItems": 1
 							}
 						}
@@ -1010,18 +1458,18 @@
 			"additionalProperties": false,
 			"required": ["factionSkills", "legacyAliases", "magic", "might"],
 			"properties": {
-				"startingPerksPolicyVersion": {"type": "integer", "enum": [1, 2, 3, 4], "description": "Versions 1 and 2 retain historical authored perk defaults. Version 3 starts with two Basic Skills and no perks. Version 4 starts with two Basic Skills, one authored Basic perk and a spellbook; existing captured heroes retain their policy."},
+				"startingPerksPolicyVersion": {"type": "integer", "enum": [1, 2, 3, 4], "description": "Versions 1 and 2 retain historical authored perk defaults. Version 3 starts with two Basic Skills and no perks. Version 4 starts with two Basic Skills, one authored Basic perk and a spellbook, or, as a deliberate exception, three Basic Skills and an explicitly empty perk row; existing captured heroes retain their policy."},
 				"startingPerkProfiles": {
 					"description": "Authored initial perks for normalized default hero Skills. Version 4 selects exactly one Basic perk from either starting Skill; versions 1 and 2 retain their historical completion rules. Existing acquired choices are preserved. This table never grants later level-up perks.",
 					"type": "object", "minProperties": 1,
 					"additionalProperties": {
-						"type": "array", "minItems": 1, "maxItems": 24, "uniqueItems": true,
+						"type": "array", "minItems": 0, "maxItems": 24, "uniqueItems": true,
 						"items": {"$ref": "#/definitions/startingDevelopmentProfile/properties/startingPerks/items"}
 					}
 				},
 				"startingBookReplacements": {
-					"description": "Complete authored 22-row default-only book replacement table. Canonical hero/source/target identities and ordinary captured roster admission are checked by the shared runtime validator.",
-					"type": "object", "minProperties": 22, "maxProperties": 22,
+					"description": "Complete authored 38-row default-only book replacement table (the 22 rows captured before the 2026-11-20 Castle starts and the 24 rows captured before the Academy starts remain valid). Canonical hero/source/target identities and ordinary captured roster admission are checked by the shared runtime validator.",
+					"type": "object", "minProperties": 22, "maxProperties": 38,
 					"additionalProperties": {
 						"type": "object", "additionalProperties": false, "required": ["from", "to"],
 						"properties": {"from": {"type": "string", "pattern": "^[^:]+:[^:]+$"}, "to": {"type": "string", "pattern": "^[^:]+:[^:]+$"}}
@@ -1071,7 +1519,7 @@
 			"required": ["skills"],
 			"properties": {
 				"skills": {
-					"type": "array", "minItems": 2, "maxItems": 2, "uniqueItems": true,
+					"type": "array", "minItems": 2, "maxItems": 3, "uniqueItems": true,
 					"items": {
 						"type": "object", "additionalProperties": false, "required": ["skill", "rank"],
 						"properties": {

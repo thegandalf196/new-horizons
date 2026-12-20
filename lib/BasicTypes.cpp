@@ -17,6 +17,7 @@
 #include "battle/NewHorizonsNecromancyCombat.h"
 #include "bonuses/Bonus.h"
 #include "bonuses/IBonusBearer.h"
+#include "entities/creature/CreatureAttackSkill.h"
 
 #include <vcmi/Creature.h>
 #include <vcmi/Faction.h>
@@ -39,7 +40,7 @@ int32_t AFactionMember::magicResistance() const
 
 int AFactionMember::getAttack(bool ranged) const
 {
-	return getBonusBearer()->valOfBonuses(BonusType::PRIMARY_SKILL, BonusSubtypeID(PrimarySkill::ATTACK));
+	return creatureAttackSkill::value(*getBonusBearer(), ranged);
 }
 
 int AFactionMember::getDefense(bool ranged) const

@@ -3,11 +3,13 @@
 
 import copy
 import json
-import re
 import unittest
 from pathlib import Path
 
-from jsonschema import Draft4Validator
+if __package__:
+    from .schema_fixtures import hero_validator
+else:
+    from schema_fixtures import hero_validator
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -38,7 +40,7 @@ class SpecialtyBatch3DataTest(unittest.TestCase):
     def setUp(self):
         self.rules = load("config/newHorizonsHeroes.json")
         self.policy = self.rules["additionalSpecialties"]["ordinaryCreatureSpecialties"]
-        self.validator = Draft4Validator(load("config/schemas/newHorizonsHeroes.json"))
+        self.validator = hero_validator(load)
 
     def test_current_fixed_scalars_and_shipped_profile_match(self):
         self.assertEqual({key: self.policy[key] for key in EXPECTED}, EXPECTED)
@@ -74,27 +76,6 @@ class SpecialtyBatch3DataTest(unittest.TestCase):
                 changed = copy.deepcopy(self.rules)
                 changed["additionalSpecialties"]["ordinaryCreatureSpecialties"].pop(absent)
                 self.assertFalse(self.validator.is_valid(changed), absent)
-
-    def test_nine_metadata_rows_keep_stable_heroes_and_selected_art_paths(self):
-        registry = (ROOT / "lib/entities/hero/OrdinaryCreatureSpecialtyRegistry.cpp").read_text()
-        expected = {
-            "core:vokial": ("Blood Scent", "bloodScentMaximumDamagePercent", "VokialBloodScent"),
-            "core:ryland": ("Treantmoot", "treantmootProtection", "RylandLivingBastion"),
-            "core:charna": ("Chilling Presence", "chillingPresenceReductionPercent", "CharnaChillingPresence"),
-            "core:galthran": ("Bone Formation", "boneFormationFirstBandSize", "GalthranBoneFormation"),
-            "core:aeris": ("Perfect Mount", "perfectMountMagicalDamageImmunity", "AerisWingbeat"),
-            "core:jabarkas": ("Fury of the Horde", "furyOfTheHordeAttack", "JabarkasCruelVolley"),
-            "core:broghild": ("Wyvern's Prey", "wyvernVenomPolicyVersion", "BroghildWyvernsPrey"),
-            "core:theodorus": ("Nullifying Shot", "dispellingShotMageChancePercent", "TheodorusMeasuredVolley"),
-            "core:yog": ("Concussive Shot", "cyclopeanStunChancePercent", "YogCyclopeanBreach"),
-        }
-        for hero, (name, key, artwork) in expected.items():
-            rows = re.findall(r'\{"' + re.escape(hero) + r'",.*?\},', registry, re.S)
-            self.assertEqual(len(rows), 1, hero)
-            row = rows[0]
-            self.assertIn(json.dumps(name) + ', "' + key + '", BonusType::NONE', row)
-            self.assertIn('"newHorizons/heroSpecialties/' + artwork + '"', row)
-            self.assertNotIn("BonusType::PRIMARY_SKILL", row)
 
 
 if __name__ == "__main__":

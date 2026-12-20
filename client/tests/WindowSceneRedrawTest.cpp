@@ -12,7 +12,25 @@
 struct Renderable
 {
 	int paints = 0;
+	bool active = true;
 	void showAll() { ++paints; }
+	bool isActive() const { return active; }
+};
+
+// A widget that draws from an owner it does not own, like a battle queue box reading its
+// battle interface's stacks controller. Painting after the owner is released is the crash.
+struct OwnerBound
+{
+	const bool * ownerAlive;
+	bool active = true;
+	int paints = 0;
+	bool isActive() const { return active; }
+	void showAll()
+	{
+		if(!*ownerAlive)
+			throw std::runtime_error("A parked widget painted from its released owner");
+		++paints;
+	}
 };
 
 static void require(bool condition, const char * message)
@@ -61,6 +79,35 @@ int main()
 		state.clearScene();
 		require(state.takePending().empty() && state.fullRedrawRequested(),
 			"Repeated teardown must remain empty and request full repaint");
+
+		// All-computer battle end: the last death queues the battle queue's repaint from the
+		// network thread, then the battle window is popped (deactivated, parked until the frame
+		// ends) and its interface released. The next frame must not paint the parked box.
+		{
+			SceneRedrawState<OwnerBound> battleScene;
+			bool battleInterfaceAlive = true;
+			OwnerBound queueBox{&battleInterfaceAlive};
+			OwnerBound adventureLabel{&battleInterfaceAlive};
+			battleScene.request(&queueBox);
+			queueBox.active = false; // popWindow deactivates the window and its children
+			battleInterfaceAlive = false; // CPlayerInterface::battleInt.reset()
+			adventureLabel.ownerAlive = &adventureLabel.active; // independent of the battle
+			battleScene.request(&adventureLabel);
+			auto drawable = battleScene.takeDrawable();
+			require(drawable.size() == 1 && drawable.front() == &adventureLabel,
+				"A repaint queued before its window was popped must be dropped; others must stay");
+			for(auto * object : drawable)
+				object->showAll();
+			require(queueBox.paints == 0 && adventureLabel.paints == 1, "Only the active widget paints");
+			require(battleScene.takeDrawable().empty(), "Dropped repaints must not come back");
+
+			queueBox.active = true; // reactivated before the frame: it paints as usual
+			battleInterfaceAlive = true;
+			battleScene.request(&queueBox);
+			drawable = battleScene.takeDrawable();
+			require(drawable.size() == 1 && drawable.front() == &queueBox, "An active widget keeps its repaint");
+		}
+
 		std::cout << "Window scene redraw lifecycle: all checks passed\n";
 		return 0;
 	}

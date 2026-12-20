@@ -5,6 +5,8 @@
  *
  * License: GNU General Public License v2.0 or later; see license.txt
  */
+#include "StdInc.h"
+#include "../../ElementalAttunementHistoricalRules.h"
 #include "HeroCommandFixture.h"
 
 #include "../../../lib/GameConstants.h"
@@ -62,9 +64,9 @@ protected:
 	{
 		HeroCommandFixture::mapLoaded(loaded);
 		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS,
-			JsonNode(JsonPath::builtin("config/newHorizonsHeroes")));
+			elementalAttunementHistoricalHeroes());
 		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS,
-			JsonNode(JsonPath::builtin("config/newHorizonsPerks")));
+			elementalAttunementHistoricalRules());
 		loaded->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS,
 			JsonNode(JsonPath::builtin("config/newHorizonsMagic")));
 	}
@@ -141,7 +143,7 @@ protected:
 		hit.attackerID = attacker->unitId();
 		hit.stackAttacked = target->unitId();
 		hit.damageAmount = damage;
-		CStack::prepareAttacked(hit, gameHandler->getRandomGenerator(), target->acquireState());
+		CStack::prepareAttacked(hit, gameHandler->getRandomGenerator(), target->acquireState(), battle::DamageKind::UNCLASSIFIED);
 		if(expectDeath)
 		{
 			EXPECT_EQ(hit.killed(), *expectDeath);
@@ -356,11 +358,6 @@ TEST_F(NewHorizonsElementalRebirthTest, UnitInfoPreservesRebirthOriginalHPAsExac
 	add.battleID = BattleID(0);
 	add.changedStacks.emplace_back(info.id, UnitChanges::EOperation::ADD);
 	add.changedStacks.back().data = data;
-	CMemorySerializer legacy;
-	legacy.oser.version = ESerializationVersion::NEW_HORIZONS_BATTLECRAFT_PREEMPTIVE_STRIKE;
-	EXPECT_THROW(legacy.oser & add, std::runtime_error);
-	EXPECT_TRUE(legacy.extractBuffer().empty())
-		<< "The ADD pack must reject unsupported metadata before writing its header";
 
 	CMemorySerializer current;
 	current.oser.version = ESerializationVersion::CURRENT;

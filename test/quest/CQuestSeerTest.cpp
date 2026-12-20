@@ -10,6 +10,9 @@
 #include "StdInc.h"
 
 #include "QuestScenarios.h"
+#include "../HeroLevelUpTestReplies.h"
+#include "../mock/GameHandlerTestServer.h"
+#include "../../server/queries/QueriesProcessor.h"
 #include "QuestTest.h"
 
 #include "../../lib/CPlayerState.h"
@@ -34,6 +37,22 @@ TEST_F(QuestSeerTest, Level_passesAtThreshold)
 
 	const auto * hero = findHeroAt(s.heroPos);
 	ASSERT_NE(hero, nullptr);
+	// Owned heroes can defer their starting XP until map readiness.
+	if(hero->gainsLevel())
+	{
+		const auto player = hero->getOwner();
+		GameHandlerTestServer server(gameState(), player);
+		CGameHandler handler(server, gameState());
+		handler.onAdvInterfaceReady(player);
+		for(int answered = 0; answered < 32 && handler.queries->topQuery(player); ++answered)
+		{
+			const auto query = handler.queries->topQuery(player);
+			ASSERT_TRUE(answerOrdinaryLevelUp(handler, query, *gameState(), player));
+		}
+		ASSERT_FALSE(handler.queries->topQuery(player));
+	}
+	ASSERT_FALSE(hero->gainsLevel());
+	ASSERT_LT(hero->level, 10u);
 	EXPECT_GE(hero->level, 3u) << "scenario assumes hero is at least level 3 from its starting XP";
 
 	const auto * easy = expectAt<SeerHut>(s.questPos);

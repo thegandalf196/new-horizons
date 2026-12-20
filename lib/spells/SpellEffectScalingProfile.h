@@ -17,7 +17,6 @@ struct DLL_LINKAGE CastProfile
 	const CGHeroInstance * hero = nullptr;
 	BattleSide heroSide = BattleSide::NONE;
 	int32_t factionSpellDamageBonus = 0;
-	int32_t chaosShieldLimitBasisPoints = 8000;
 };
 /// Ordinary integer floors and saturating effect magnitudes.
 DLL_LINKAGE int64_t scaleMagnitude(int64_t ordinary, const Profile & profile);

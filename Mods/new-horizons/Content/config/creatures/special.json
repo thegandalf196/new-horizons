@@ -1,14 +1,21 @@
 {
 	"core:ballista": {
-		"hitPoints": 300
+		"hitPoints": 300,
+		"abilities": {
+			"shootingRange": {
+				"type": "LIMITED_SHOOTING_RANGE",
+				"val": 16
+			}
+		}
 	},
 	"core:catapult": {
 		"hitPoints": 500
 	},
 	"core:firstAidTent": {
-		"hitPoints": 250
+		"initiative": 5,
+		"hitPoints": 4
 	},
 	"core:ammoCart": {
-		"hitPoints": 250
+		"hitPoints": 4
 	}
 }

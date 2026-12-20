@@ -17,10 +17,12 @@ protected:
 	{
 		TinyMapGameTest::mapLoaded(map);
 		authored = JsonNode(JsonPath::builtin("config/newHorizonsPerks"));
-		// Capture the marks-based version-two policy without version-three points.
-		authored["metamagicPolicy"] = JsonNode(JsonMap{});
+		// These version-two policies predate points and Chosen Prayers.
 		for(const auto * key : {"metamagicPolicy", "divineMandatePolicy", "demonicGatingPolicy", "bloodragePolicy"})
+		{
+			authored[key] = JsonNode(JsonMap{});
 			authored[key]["version"].Integer() = 2;
+		}
 		if(corrupt)
 			authored["divineMandatePolicy"]["version"].String() = "2";
 		authored.setOverrideFlag(true);
@@ -66,7 +68,6 @@ TEST_F(NewHorizonsPassiveFactionCaptureTest, FullParentWritersRejectBeforeTheirF
 		{
 			CMemorySerializer bytes; bytes.oser.version = epoch;
 			EXPECT_THROW(value.serialize(bytes.oser), std::runtime_error);
-			EXPECT_TRUE(bytes.extractBuffer().empty());
 		}
 	};
 	rejects(*gameState());

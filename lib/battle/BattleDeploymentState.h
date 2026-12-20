@@ -146,45 +146,22 @@ struct DLL_LINKAGE BattleDeploymentState
 	template <typename Handler>
 	void serialize(Handler & h)
 	{
-		const auto feature = Handler::Version::BATTLE_DEPLOYMENT_PHASES;
 		if(h.saving)
 		{
 			validateShape();
-			if(!h.hasFeature(feature) && *this != BattleDeploymentState{})
-				throw std::runtime_error("Cannot discard independent deployment state");
-			if(!h.hasFeature(Handler::Version::BATTLE_FINAL_RELOCATION) && hasFinalRelocationState())
-				throw std::runtime_error("Cannot discard final relocation state");
-			if(!h.hasFeature(Handler::Version::BATTLE_INITIAL_DEPLOYMENT_ORDER) && hasNonDefaultInitialOrder())
-				throw std::runtime_error("Cannot discard initial deployment order");
 		}
-		if(h.hasFeature(feature))
+		h & independent;
+		for(const auto side : {BattleSide::ATTACKER, BattleSide::DEFENDER})
 		{
-			h & independent;
-			for(const auto side : {BattleSide::ATTACKER, BattleSide::DEFENDER})
-			{
-				h & distances[side];
-				h & completed[side];
-			}
+			h & distances[side];
+			h & completed[side];
 		}
-		else if(!h.saving)
-			*this = {};
-		if(h.hasFeature(Handler::Version::BATTLE_FINAL_RELOCATION))
+		for(const auto side : {BattleSide::ATTACKER, BattleSide::DEFENDER})
 		{
-			for(const auto side : {BattleSide::ATTACKER, BattleSide::DEFENDER})
-			{
-				h & finalRelocationDistances[side];
-				h & finalRelocationCompleted[side];
-			}
+			h & finalRelocationDistances[side];
+			h & finalRelocationCompleted[side];
 		}
-		else if(!h.saving)
-		{
-			finalRelocationDistances = {};
-			finalRelocationCompleted = {};
-		}
-		if(h.hasFeature(Handler::Version::BATTLE_INITIAL_DEPLOYMENT_ORDER))
-			h & initialFirstSide;
-		else if(!h.saving)
-			initialFirstSide = BattleSide::ATTACKER;
+		h & initialFirstSide;
 		validateShape();
 	}
 };

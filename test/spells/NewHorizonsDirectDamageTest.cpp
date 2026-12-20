@@ -8,6 +8,7 @@
  *
  */
 #include "StdInc.h"
+#include "../OriginalDataRequirement.h"
 #include "effects/EffectFixture.h"
 #include "../../lib/spells/NewHorizonsDirectDamage.h"
 #include "../../lib/spells/NewHorizonsMagic.h"
@@ -204,6 +205,7 @@ namespace test
 class LifeDrainScriptTest : public ::testing::Test, public EffectFixture
 {
 public:
+	static void SetUpTestSuite() { VCMI_TEST_REQUIRE_ORIGINAL_DATA(); }
 	LifeDrainScriptTest() : EffectFixture("core:lifeDrainEffect") {}
 
 protected:
@@ -223,6 +225,7 @@ TEST_F(LifeDrainScriptTest, AddsOrderedEnemyThenFriendlyCreatureTargets)
 
 TEST_F(LifeDrainScriptTest, LegacyMagicDoesNotExposeAnEffectOrPreview)
 {
+	EXPECT_CALL(mechanicsMock, usesNewHorizonsMagicV3()).Times(AtLeast(1)).WillRepeatedly(Return(false));
 	EXPECT_CALL(mechanicsMock, adaptProblem(Eq(ESpellCastProblem::NO_APPROPRIATE_TARGET), Ref(problemMock)))
 		.WillOnce(Return(false));
 	EXPECT_FALSE(subject->applicableGeneral(problemMock, &mechanicsMock));

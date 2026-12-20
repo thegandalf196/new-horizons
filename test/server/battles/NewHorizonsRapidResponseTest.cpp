@@ -22,11 +22,6 @@
 #include "../../../lib/serializer/CMemorySerializer.h"
 #include "../../../server/CGameHandler.h"
 #include "../../../server/battles/BattleProcessor.h"
-#if ENABLE_BATTLE_AI
-#include "../../../AI/BattleAI/StackWithBonuses.h"
-#include <vcmi/Environment.h>
-#include "../../../AI/BattleAI/HypotheticBattle.h"
-#endif
 
 namespace
 {
@@ -104,19 +99,25 @@ protected:
 		{
 			selectJointPerk(attackerSideHero, "new-horizons:command", "new-horizons:command.aggressiveCommander", MasteryLevel::BASIC);
 			selectJointPerk(attackerSideHero, "new-horizons:command", "new-horizons:command.veteranCommander", MasteryLevel::ADVANCED);
-			selectJointPerk(attackerSideHero, "new-horizons:command", "new-horizons:command.seizeInitiative", MasteryLevel::EXPERT);
+			// Current Expert Command no longer offers Seize Initiative.
+			const auto & state = attackerSideHero->getPerkState();
+			ASSERT_FALSE(state.canAcquirePerk("new-horizons:command", "new-horizons:command.seizeInitiative", MasteryLevel::EXPERT));
+			ASSERT_TRUE(state.canAcquirePerk("new-horizons:command", "new-horizons:command.decisiveOrders", MasteryLevel::EXPERT));
+			selectJointPerk(attackerSideHero, "new-horizons:command", "new-horizons:command.decisiveOrders", MasteryLevel::EXPERT);
 			selectJointPerk(defenderSideHero, newHorizonsHeroicSpirit::SKILL, "new-horizons:discipline.steadfast", MasteryLevel::BASIC);
 			selectJointPerk(defenderSideHero, newHorizonsHeroicSpirit::SKILL, "new-horizons:discipline.holdFast", MasteryLevel::ADVANCED);
 			selectJointPerk(defenderSideHero, newHorizonsHeroicSpirit::SKILL, newHorizonsHeroicSpirit::PERK, MasteryLevel::EXPERT);
 		}
 		if(quartermaster)
 		{
-			defenderSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode("new-horizons:warMachines")),
-				MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
-			defenderSideHero->applyPerkSelection({"new-horizons:warMachines",
-				"new-horizons:warMachines.quartermaster"});
-			ASSERT_TRUE(defenderSideHero->hasActivePerk("new-horizons:warMachines",
-				"new-horizons:warMachines.quartermaster"));
+			// Ready Reserves is the Advanced Quartermaster perk that was War Machines "Quartermaster".
+			defenderSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode("new-horizons:quartermaster")),
+				MasteryLevel::ADVANCED, ChangeValueMode::ABSOLUTE);
+			defenderSideHero->applyPerkSelection({"new-horizons:quartermaster", "new-horizons:quartermaster.surgeon"});
+			defenderSideHero->applyPerkSelection({"new-horizons:quartermaster",
+				"new-horizons:quartermaster.readyReserves"});
+			ASSERT_TRUE(defenderSideHero->hasActivePerk("new-horizons:quartermaster",
+				"new-horizons:quartermaster.readyReserves"));
 		}
 		startBattle();
 		BattleUnitsChanged remove;
@@ -173,17 +174,6 @@ protected:
 	}
 };
 
-#if ENABLE_BATTLE_AI
-class RapidEnvironment final : public Environment
-{
-	std::shared_ptr<CGameState> state;
-public:
-	explicit RapidEnvironment(std::shared_ptr<CGameState> value) : state(std::move(value)) {}
-	const Services * services() const override { return LIBRARY; }
-	const BattleCb * battle(const BattleID & id) const override { return state->getBattle(id); }
-	const GameCb * game() const override { return state.get(); }
-};
-#endif
 }
 
 TEST_F(NewHorizonsRapidResponseTest, RealWaitThenEnemyCompletionMovesLatestExistingDelayedSlotOnce)
@@ -237,39 +227,6 @@ TEST_F(NewHorizonsRapidResponseTest, EmptyWaitingPoolRetainsOpportunity)
 	action(enemy, false);
 	EXPECT_EQ(battle()->getRapidResponseState(BattleSide::ATTACKER).lastUsedRound, -1);
 	EXPECT_FALSE(battle()->getRapidResponseState(BattleSide::ATTACKER).pending());
-}
-
-TEST_F(NewHorizonsRapidResponseTest, EarnedQuartermasterActivationFinishesBeforeDelayedSlot)
-{
-	prepare(true, true);
-	waitBoth();
-	auto * ballista = addStack(BattleSide::DEFENDER, CreatureID::BALLISTA, BattleHex(97), 1);
-	auto * cart = addStack(BattleSide::DEFENDER, CreatureID::AMMO_CART, BattleHex(98), 1);
-	ASSERT_NE(ballista, nullptr);
-	ASSERT_NE(cart, nullptr);
-	ASSERT_TRUE(cart->alive());
-	const auto * latest = newHorizonsRapidResponse::latestWaiter(*battle(), BattleSide::ATTACKER);
-	ASSERT_NE(latest, nullptr);
-	const auto latestId = latest->unitId();
-	activate(ballista);
-	ASSERT_TRUE(battle()->battleCanShoot(ballista, first->getPosition()));
-	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(1),
-		BattleAction::makeShotAttack(ballista, first)));
-	EXPECT_EQ(battle()->battleActiveUnit(), ballista);
-	ASSERT_EQ(battle()->getReducedExtraActivationState(BattleSide::DEFENDER).activeUnitId, ballista->unitId());
-	const auto pending = battle()->getRapidResponseState(BattleSide::ATTACKER);
-	EXPECT_EQ(pending.pendingUnitId, latestId);
-	EXPECT_EQ(pending.lastUsedRound, -1);
-	std::vector<battle::Units> queue;
-	battle()->battleGetTurnOrder(queue, 2, 1);
-	ASSERT_FALSE(queue.empty());
-	ASSERT_EQ(queue.front().size(), 2u);
-	EXPECT_EQ(queue.front()[0], ballista);
-	EXPECT_EQ(queue.front()[1]->unitId(), latestId);
-	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(1),
-		BattleAction::makeShotAttack(ballista, first)));
-	EXPECT_EQ(battle()->battleActiveUnit()->unitId(), latestId);
-	EXPECT_EQ(battle()->getRapidResponseState(BattleSide::ATTACKER).lastUsedRound, battle()->getRound());
 }
 
 TEST_F(NewHorizonsRapidResponseTest, InvalidDeferredRecipientDoesNotSpendOrManufactureAnotherWaiter)
@@ -368,33 +325,6 @@ TEST_F(NewHorizonsRapidResponseTest, StackAndBattleBinaryRoundTripsPreserveWaitQ
 	EXPECT_TRUE(restored->waited());
 }
 
-TEST_F(NewHorizonsRapidResponseTest, OldStackBattleAndPacketWritersRejectBeforePrefix)
-{
-	prepare();
-	waitBoth();
-	capture();
-	const auto old = [](const auto & value)
-	{
-		CMemorySerializer wire;
-		wire.oser.version = static_cast<ESerializationVersion>(
-			static_cast<int>(ESerializationVersion::NEW_HORIZONS_RAPID_RESPONSE) - 1);
-		EXPECT_THROW(wire.oser & value, std::runtime_error);
-		EXPECT_TRUE(wire.extractBuffer().empty());
-	};
-	old(*first);
-	old(*battle());
-	BattleRapidResponseStateChanged update;
-	update.battleID = BattleID(0);
-	update.side = BattleSide::ATTACKER;
-	update.expected = battle()->getRapidResponseState(update.side);
-	update.state = update.expected;
-	old(update);
-	BattleStart start;
-	start.battleID = BattleID(0);
-	start.info = CMemorySerializer::deepCopy(*battle(), gameState().get());
-	old(start);
-}
-
 TEST(NewHorizonsRapidResponseProtocolTest, ShapeAndPreviousFormatEmptyState)
 {
 	RapidResponseState malformed;
@@ -413,75 +343,10 @@ TEST(NewHorizonsRapidResponseProtocolTest, ShapeAndPreviousFormatEmptyState)
 	EXPECT_EQ(restored, empty);
 }
 
-#if ENABLE_BATTLE_AI
-TEST_F(NewHorizonsRapidResponseTest, DetachedQueueCaptureConsumptionAndCopyDoNotMutateLiveState)
-{
-	prepare();
-	waitBoth();
-	RapidEnvironment environment(gameState());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	auto projected = std::make_shared<HypotheticBattle>(&environment, callback);
-	projected->completeRapidResponseActivation(enemy->unitId());
-	const auto receipt = projected->getRapidResponseState(BattleSide::ATTACKER);
-	ASSERT_TRUE(receipt.pending());
-	EXPECT_FALSE(battle()->getRapidResponseState(BattleSide::ATTACKER).pending());
-	HypotheticBattle branch(&environment, projected);
-	EXPECT_EQ(branch.getRapidResponseState(BattleSide::ATTACKER), receipt);
-	std::vector<battle::Units> queue;
-	branch.battleGetTurnOrder(queue, 0, 1, -1);
-	ASSERT_FALSE(queue.empty());
-	ASSERT_FALSE(queue.front().empty());
-	EXPECT_EQ(queue.front().front()->unitId(), receipt.pendingUnitId);
-	branch.nextTurn(receipt.pendingUnitId, BattleUnitTurnReason::TURN_QUEUE);
-	EXPECT_EQ(branch.getRapidResponseState(BattleSide::ATTACKER).lastUsedRound, branch.getRound());
-	EXPECT_EQ(projected->getRapidResponseState(BattleSide::ATTACKER), receipt);
-	EXPECT_EQ(battle()->getRapidResponseState(BattleSide::ATTACKER).lastUsedRound, -1);
-}
-
-TEST_F(NewHorizonsRapidResponseTest, ExtraAndContinuationForecastsRetainPendingDelayedSlot)
-{
-	prepare();
-	waitBoth();
-	capture();
-	const auto receipt = battle()->getRapidResponseState(BattleSide::ATTACKER);
-	RapidEnvironment environment(gameState());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	HypotheticBattle projected(&environment, callback);
-	projected.nextTurn(enemy->unitId(), BattleUnitTurnReason::MORALE);
-	EXPECT_EQ(projected.getRapidResponseState(BattleSide::ATTACKER), receipt);
-	projected.nextTurn(enemy->unitId(), BattleUnitTurnReason::PURSUIT_CONTINUATION);
-	EXPECT_EQ(projected.getRapidResponseState(BattleSide::ATTACKER), receipt);
-	std::vector<battle::Units> queue;
-	projected.battleGetTurnOrder(queue, 2, 1);
-	ASSERT_FALSE(queue.empty());
-	ASSERT_EQ(queue.front().size(), 2u);
-	EXPECT_EQ(queue.front()[0]->unitId(), enemy->unitId());
-	EXPECT_EQ(queue.front()[1]->unitId(), receipt.pendingUnitId);
-	EXPECT_EQ(battle()->getRapidResponseState(BattleSide::ATTACKER), receipt);
-}
-
-TEST_F(NewHorizonsRapidResponseTest, CompletedIncapacitatedActorTriggersOnlyItsOwnProjection)
-{
-	prepare();
-	waitBoth();
-	RapidEnvironment environment(gameState());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	HypotheticBattle genuine(&environment, callback), synthetic(&environment, callback);
-	Bonus stopped(BonusDuration::ONE_BATTLE, BonusType::NOT_ACTIVE, BonusSource::OTHER, 1, BonusSourceID());
-	stopped.parameters = std::make_shared<BonusParameters>(static_cast<int32_t>(BattleSide::ATTACKER));
-	genuine.addUnitBonus(enemy->unitId(), {stopped});
-	synthetic.addUnitBonus(enemy->unitId(), {stopped});
-	ASSERT_TRUE(genuine.battleGetUnitByID(enemy->unitId())->hasBonusOfType(BonusType::NOT_ACTIVE));
-	genuine.completeRapidResponseActivation(enemy->unitId());
-	EXPECT_TRUE(genuine.getRapidResponseState(BattleSide::ATTACKER).pending());
-	EXPECT_FALSE(synthetic.getRapidResponseState(BattleSide::ATTACKER).pending());
-	EXPECT_FALSE(battle()->getRapidResponseState(BattleSide::ATTACKER).pending());
-}
-#endif
 
 TEST_F(NewHorizonsRapidResponseTest, JointEarnedHeroicMoralePrecedesRapidWithoutRearmingCompletedNormalSlot)
 {
-	prepare(true, false, true);
+	ASSERT_NO_FATAL_FAILURE(prepare(true, false, true));
 	waitBoth();
 	const auto * latest = newHorizonsRapidResponse::latestWaiter(*battle(), BattleSide::ATTACKER);
 	ASSERT_NE(latest, nullptr);
@@ -498,6 +363,7 @@ TEST_F(NewHorizonsRapidResponseTest, JointEarnedHeroicMoralePrecedesRapidWithout
 				return hex;
 		return BattleHex(BattleHex::INVALID);
 	};
+	const auto serial = battle()->getActivationSerial();
 	const auto firstEndpoint = movementEndpoint();
 	ASSERT_TRUE(firstEndpoint.isAvailable());
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(1),
@@ -513,7 +379,19 @@ TEST_F(NewHorizonsRapidResponseTest, JointEarnedHeroicMoralePrecedesRapidWithout
 	ASSERT_TRUE(pending.pending());
 	EXPECT_EQ(pending.pendingUnitId, latestId);
 	EXPECT_EQ(pending.lastUsedRound, -1);
-	ASSERT_TRUE(battle()->getSeizeInitiativeState().completed(enemy->unitId()));
+	ASSERT_EQ(battle()->getActivationSerial(), serial + 1);
+	// The old receipt can track completion in isolation. It must never be
+	// admitted by a running battle, even with a valid completed normal slot.
+	SeizeInitiativeState historical;
+	historical.sides[0].enabled = true;
+	historical.nextRound(battle()->getRound());
+	historical.begin(enemy->unitId(), true);
+	ASSERT_TRUE(historical.activeNormal);
+	historical.complete(enemy->unitId());
+	ASSERT_TRUE(historical.completed(enemy->unitId()));
+	ASSERT_NO_THROW(historical.validateShape());
+	EXPECT_THROW(battle()->setSeizeInitiativeState(historical), std::runtime_error);
+	ASSERT_EQ(battle()->getSeizeInitiativeState(), SeizeInitiativeState{});
 	EXPECT_FALSE(battle()->getSeizeInitiativeState().activeNormal);
 	std::vector<battle::Units> full, one;
 	battle()->battleGetTurnOrder(full, 0, 1);
@@ -535,7 +413,14 @@ TEST_F(NewHorizonsRapidResponseTest, JointEarnedHeroicMoralePrecedesRapidWithout
 	ASSERT_EQ(battle()->battleActiveUnit()->unitId(), latestId);
 	EXPECT_FALSE(battle()->getRapidResponseState(BattleSide::ATTACKER).pending());
 	EXPECT_EQ(battle()->getRapidResponseState(BattleSide::ATTACKER).lastUsedRound, battle()->getRound());
-	EXPECT_TRUE(battle()->getSeizeInitiativeState().completed(enemy->unitId()));
+	EXPECT_EQ(battle()->getActivationSerial(), serial + 2);
+	EXPECT_TRUE(enemy->moved(0));
+	EXPECT_FALSE(enemy->willMove(0));
+	EXPECT_EQ(battle()->getSeizeInitiativeState(), SeizeInitiativeState{});
+	std::vector<battle::Units> afterMorale;
+	battle()->battleGetTurnOrder(afterMorale, 0, 1);
+	ASSERT_FALSE(afterMorale.empty());
+	EXPECT_EQ(std::count(afterMorale.front().begin(), afterMorale.front().end(), enemy), 0);
 	EXPECT_FALSE(enemy->heroicSpiritRetaliation);
 	// A separate genuine extra start must still leave the completed ordinary
 	// slot and Rapid Response receipt intact, without reviving retired state.
@@ -547,7 +432,17 @@ TEST_F(NewHorizonsRapidResponseTest, JointEarnedHeroicMoralePrecedesRapidWithout
 	EXPECT_FALSE(enemy->heroicSpiritRetaliation);
 	EXPECT_FALSE(enemy->heroicSpiritMoralePending);
 	EXPECT_EQ(enemy->counterAttacks.total(), 1);
-	EXPECT_TRUE(battle()->getSeizeInitiativeState().completed(enemy->unitId()));
+	ASSERT_EQ(battle()->battleActiveUnit(), enemy);
+	EXPECT_EQ(battle()->getActivationSerial(), serial + 3);
+	EXPECT_TRUE(enemy->hadMorale);
+	EXPECT_EQ(battle()->getSeizeInitiativeState(), SeizeInitiativeState{});
 	EXPECT_FALSE(battle()->getSeizeInitiativeState().activeNormal);
+	historical.begin(enemy->unitId(), true);
+	EXPECT_FALSE(historical.activeNormal);
+	EXPECT_TRUE(historical.completed(enemy->unitId()));
+	std::vector<battle::Units> afterExtra;
+	battle()->battleGetTurnOrder(afterExtra, 0, 1);
+	ASSERT_FALSE(afterExtra.empty());
+	EXPECT_EQ(std::count(afterExtra.front().begin(), afterExtra.front().end(), enemy), 1);
 	EXPECT_EQ(battle()->getRapidResponseState(BattleSide::ATTACKER).lastUsedRound, battle()->getRound());
 }

@@ -85,7 +85,7 @@ class SethContentTest(unittest.TestCase):
         self.assertEqual(abilities["castCurse"], {
             "type": "SPELL_AFTER_ATTACK", "subtype": "core:curse", "val": 25})
         self.assertEqual({bonus["type"] for bonus in abilities.values()},
-                         {"UNDEAD", "SPELL_AFTER_ATTACK", "SHOOTER", "NO_MELEE_PENALTY"})
+                         {"UNDEAD", "SPELL_AFTER_ATTACK", "SHOOTER", "LIMITED_SHOOTING_RANGE"})
         self.assertNotIn("abilities", self.creatures["core:mummy"])
 
     def test_category_and_leadership_preserve_existing_requirement(self):

@@ -147,6 +147,9 @@
 
 	"settings":
 	{
+		"caravans": {
+			"rules": { "enabled": true, "dailyMovement": 1500 }
+		},
 		// Number of entries of each type to load from Heroes III text files
 		"textData" :
 		{
@@ -523,7 +526,7 @@
 			// if enabled, hero that wins a battle without any non-summoned troops left will retreat and become available in tavern instead of being lost
 			"retreatOnWinWithoutTroops" : true,
 			// Chances for a hero with default army to receive corresponding stack out of his predefined starting troops
-			"startingStackChances": [ 100, 88, 25],
+			"startingStackChances": [ 100, 100, 100],
 			// number of artifacts that can fit in a backpack. -1 is unlimited.
 			"backpackSize"		: -1,
 			// if heroes are invitable in tavern
@@ -564,10 +567,117 @@
 		{
 			// How many new building can be built in a town per day
 			"buildingsPerTurnCap" : 1,
+			"developmentPrerequisites": true,
 			// Chances for a town with default buildings to receive corresponding dwelling level built in start
 			"startingDwellingChances": [100, 50],
 			// Enable spell research in mage guild
 			"spellResearch": false,
+			"governorResearchPoc": false,
+			"governors": true,
+			"specializations": {
+				"randomNoneWeight": 3,
+				"definitions": {
+					"tradeCharter": { "name": "Trade Charter", "nameTextId": "new-horizons.town.specialization.name.tradeCharter", "effect": "resources", "resource": "core:gold", "amount": 150, "randomWeight": 1 },
+					"civicAcademy": { "name": "Civic Academy", "nameTextId": "new-horizons.town.specialization.name.civicAcademy", "effect": "governorExperience", "amount": 40, "randomWeight": 1 },
+					"archeryRange": { "name": "Archery Range", "nameTextId": "new-horizons.town.specialization.name.archeryRange", "effect": "creatureGrowth", "faction": "core:castle", "creature": "core:archer", "amount": 2, "randomWeight": 1 },
+					"woodlandBowyers": { "name": "Woodland Bowyers", "nameTextId": "new-horizons.town.specialization.name.woodlandBowyers", "effect": "creatureGrowth", "faction": "core:rampart", "creature": "core:woodElf", "amount": 2, "randomWeight": 1 },
+					"gargoyleMasons": { "name": "Gargoyle Masons", "nameTextId": "new-horizons.town.specialization.name.gargoyleMasons", "effect": "creatureGrowth", "faction": "core:tower", "creature": "core:stoneGargoyle", "amount": 2, "randomWeight": 1 },
+					"kennels": { "name": "Infernal Kennels", "nameTextId": "new-horizons.town.specialization.name.kennels", "effect": "creatureGrowth", "faction": "core:inferno", "creature": "core:hellHound", "amount": 2, "randomWeight": 1 },
+					"spiritVaults": { "name": "Spirit Vaults", "nameTextId": "new-horizons.town.specialization.name.spiritVaults", "effect": "creatureGrowth", "faction": "core:necropolis", "creature": "core:wight", "amount": 2, "randomWeight": 1 },
+					"harpyRoosts": { "name": "Harpy Roosts", "nameTextId": "new-horizons.town.specialization.name.harpyRoosts", "effect": "creatureGrowth", "faction": "core:dungeon", "creature": "core:harpy", "amount": 2, "randomWeight": 1 },
+					"wolfPens": { "name": "Wolf Pens", "nameTextId": "new-horizons.town.specialization.name.wolfPens", "effect": "creatureGrowth", "faction": "core:stronghold", "creature": "core:goblinWolfRider", "amount": 2, "randomWeight": 1 },
+					"marshArchers": { "name": "Marsh Archers", "nameTextId": "new-horizons.town.specialization.name.marshArchers", "effect": "creatureGrowth", "faction": "core:fortress", "creature": "core:lizardman", "amount": 2, "randomWeight": 1 },
+					"tidalSanctuary": { "name": "Tidal Sanctuary", "nameTextId": "new-horizons.town.specialization.name.tidalSanctuary", "effect": "creatureGrowth", "faction": "core:conflux", "creature": "core:waterElemental", "amount": 2, "randomWeight": 1 }
+				}
+			},
+			"governorRules": {
+				"aiAdministration": true,
+				"projectTrackVersion": 2,
+				"terrainProvisioningVersion": 1,
+				"terrainProvisioningTilesPerStep": 6,
+				"cisternBufferPerStep": 2,
+				"hallIncomePercent": 50,
+				"hallCostPercent": 50,
+				"interregnumDays": 7,
+				"maximumExpansions": 5,
+				"baseWork": 100,
+				"rankBonusPercent": 15,
+				"rateCapPercent": 200,
+				"attributeCapPercent": 20,
+				"scholarBonusPercent": 20,
+				"externalRecruiterBonusPercent": 15,
+				"dwellingCoreGrowthPerGrade": 2,
+				"dwellingEliteGrowthPerGrade": 1,
+				"fortHpPerGrade": 50,
+				"researchBaseWork": 300,
+				"researchLevelWork": 200,
+				"researchGoldPerLevel": 1000,
+				"researchRarePerLevel": 1,
+				"initialRadii": [5, 7, 9, 11],
+				"hallExperience": [50, 75, 100, 125],
+				"townExperienceBase": 55,
+				"townExperiencePerLevel": 7,
+				"jurisdictionWork": [700, 1000, 1300, 1700, 2200],
+				"jurisdictionGold": [2500, 5000, 10000, 20000, 40000],
+				"mineWork": [700, 1100, 1600, 2200],
+				"mineGold": [2500, 5000, 10000, 20000],
+				"mineWood": [5, 10, 20, 30],
+				"mineOre": [5, 10, 20, 30],
+				"mineCostMultiplierPercent": [100, 200, 100, 200, 200, 200, 200],
+				"mineOutputPerGrade": [1, 1, 1, 1, 1, 1, 250],
+				"dwellingCoreWork": [700, 1100, 1600, 2200],
+				"dwellingEliteWork": [900, 1400, 2000, 2800],
+				"dwellingBaseGold": [2000, 4000, 8000, 16000],
+				"dwellingCreatureGoldMultiplier": [4, 8, 12, 16],
+				"dwellingWood": [5, 10, 20, 30],
+				"dwellingOre": [5, 10, 20, 30],
+				"fortWork": [900, 1400, 2000, 2800],
+				"fortGold": [3500, 7000, 14000, 28000],
+				"fortWood": [5, 10, 20, 30],
+				"fortOre": [10, 20, 30, 40],
+				"guardProgramWork": [400, 700, 1100, 1600, 2200],
+				"guardProgramGold": [1000, 2000, 4000, 8000, 16000],
+				"guardProgramCapacity": [5, 10, 15, 20, 25],
+				"researchProgramWork": [400, 700, 1100, 1600, 2200],
+				"researchProgramGold": [1000, 2000, 4000, 8000, 16000],
+				"researchProgramBonusPercent": [5, 10, 15, 20, 25],
+				// Provisional project expansion (New Horizons, awaiting playtest). Quote rows are
+				// gold, wood and ore per rank, base work, work per rank and the maximum rank.
+				// Version 2 adds the faction programs and retires the caravan-era projects.
+				"projectExpansionVersion": 2,
+				"taxReformGoldPerRank": 100,
+				"publicWorksOrdersPerWeek": 1,
+				"commodityExchangeMarkets": 1,
+				"forestryTilesPerStep": 4,
+				"forestryWoodPerStep": 1,
+				"fisheryTilesPerStep": 6,
+				"fisheryGrowthPerStep": 1,
+				"armoryDrillsSkillPerRank": 1,
+				"armoryDrillsPerWeek": 1,
+				"scriptoriumGoldPerLevel": 500,
+				"scriptoriumBaseWork": 200,
+				"scriptoriumLevelWork": 100,
+				"ossuaryRitesHitPointsPerRank": 120,
+				"taxReformQuote": [1000, 3, 3, 400, 200, 5],
+				"publicWorksQuote": [3000, 5, 5, 800, 0, 1],
+				"commodityExchangeQuote": [2500, 2, 2, 600, 0, 1],
+				"forestryQuote": [1000, 3, 3, 400, 200, 5],
+				"armoryDrillsQuote": [1500, 3, 5, 400, 200, 3],
+				"ossuaryRitesQuote": [1500, 3, 3, 400, 200, 5],
+				"fisheryQuote": [1000, 3, 3, 400, 200, 5],
+				// Faction programs (version 2): 1,500 Gold, 3 Wood and 3 Ore per rank.
+				"postHorsesQuote": [1500, 3, 3, 400, 200, 5],
+				"royalStablesQuote": [1500, 3, 3, 400, 200, 2],
+				"fountainPilgrimageQuote": [1500, 3, 3, 400, 200, 3],
+				"fireAdeptsQuote": [1500, 3, 3, 400, 200, 3],
+				"infernalPactQuote": [1500, 3, 3, 400, 200, 2],
+				"amplifierAttunementQuote": [1500, 3, 3, 400, 200, 5],
+				"portalAttunementQuote": [1500, 3, 3, 400, 200, 5],
+				"warSeminarsQuote": [1500, 3, 3, 400, 200, 5],
+				"ballistaCrewsQuote": [1500, 3, 3, 400, 200, 5],
+				"bloodRitesQuote": [1500, 3, 3, 400, 200, 5],
+				"phoenixRookeryQuote": [1500, 3, 3, 400, 200, 2]
+			},
 			// Cost for an spell research (array index is spell tier)
 			"spellResearchCost": [
 				{ "gold": 1000, "mercury": 2, "sulfur": 2, "crystal": 2, "gems": 2 },

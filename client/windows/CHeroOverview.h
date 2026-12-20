@@ -58,6 +58,7 @@ class CHeroOverview : public CWindowObject
 
     std::shared_ptr<CLabel> labelWarMachineTitle;
     std::vector<std::shared_ptr<CAnimImage>> imageWarMachine;
+    std::vector<std::shared_ptr<LRClickableAreaWText>> startingEquipmentHelp;
 
     std::shared_ptr<CLabel> labelSpellTitle;
     std::vector<std::shared_ptr<CAnimImage>> imageSpells;
@@ -70,6 +71,7 @@ class CHeroOverview : public CWindowObject
 
     void genBackground();
     void genControls();
+    void genStartingWarMachines();
 
 public:
     CHeroOverview(const HeroTypeID & h);

@@ -4,9 +4,9 @@ import json
 from pathlib import Path
 import unittest
 import sys
-from .nhart_release_presentation import (pinned_record, SELECTION, SELECTION_SHA256,
+from tools.tests.nhart_release_presentation import (pinned_record, SELECTION, SELECTION_SHA256,
     before_presentation, presentation_wave, validate_presentation_art)
-from .nhart_test_resources import later_art_waves, read_resource, verified_index
+from tools.tests.nhart_test_resources import later_art_waves, read_resource, verified_index
 
 ROOT = Path(__file__).resolve().parents[2]
 

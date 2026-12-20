@@ -57,7 +57,9 @@ struct DLL_LINKAGE HeroActionAllowanceState
 		BATTLE_PLAN,
 		DIVINE_MANDATE,
 		CRISIS_COMMAND,
-		HEROIC_SPIRIT
+		HEROIC_SPIRIT,
+		/// Metamagic 6 follow-up spell, granted only by an accepted Hero Action spell.
+		METAMAGIC_DOUBLE_CAST
 	};
 
 	struct DLL_LINKAGE Grant
@@ -74,69 +76,19 @@ struct DLL_LINKAGE HeroActionAllowanceState
 
 		template <typename Handler> void serialize(Handler & h)
 		{
-			if(h.saving && source == GrantSource::HEROIC_SPIRIT && !h.hasFeature(Handler::Version::NEW_HORIZONS_HERO_LUCK))
-				throw std::runtime_error("Heroic Spirit allowance requires its save format");
-			if(source == GrantSource::CRISIS_COMMAND && !h.hasFeature(Handler::Version::NEW_HORIZONS_CRISIS_COMMAND))
-				throw std::runtime_error("Crisis Command allowance requires its save format");
-			if(h.saving && !divineMandateRecipients.empty()
-				&& !h.hasFeature(Handler::Version::NEW_HORIZONS_SHARED_PURPOSE))
-				throw std::runtime_error("Cannot discard Divine Mandate recipient receipt");
-			if(h.saving && source == GrantSource::DOUBLE_COMMAND
-				&& !h.hasFeature(Handler::Version::NEW_HORIZONS_DOUBLE_COMMAND))
-				throw std::runtime_error("Cannot discard Double Command allowance grant");
-			if(h.saving && source == GrantSource::BATTLE_PLAN
-				&& !h.hasFeature(Handler::Version::NEW_HORIZONS_BATTLE_PLAN))
-				throw std::runtime_error("Cannot discard Battle Plan allowance grant");
-			if(h.saving && source == GrantSource::DIVINE_MANDATE
-				&& !h.hasFeature(Handler::Version::NEW_HORIZONS_DIVINE_MANDATE))
-				throw std::runtime_error("Cannot discard Divine Mandate allowance grant");
 			if(h.saving)
 				validateShape();
 			h & id;
 			h & allowance;
 			h & source;
-			if(source == GrantSource::HEROIC_SPIRIT && !h.hasFeature(Handler::Version::NEW_HORIZONS_HERO_LUCK))
-				throw std::runtime_error("Old-format raw allowance contains Heroic Spirit");
-			if(source == GrantSource::CRISIS_COMMAND && !h.hasFeature(Handler::Version::NEW_HORIZONS_CRISIS_COMMAND))
-				throw std::runtime_error("Old-format raw allowance contains Crisis Command");
 			h & grantedRound;
 			h & expiryRound;
-			if(h.hasFeature(Handler::Version::NEW_HORIZONS_SHARED_PURPOSE))
-				h & divineMandateRecipients;
-			else if(!h.saving)
-				divineMandateRecipients.clear();
+			h & divineMandateRecipients;
 			if(!h.saving)
 				validateShape();
 		}
 
-		void validateShape() const
-		{
-			if((!divineMandateRecipients.empty() && source != GrantSource::DIVINE_MANDATE)
-				|| !std::is_sorted(divineMandateRecipients.begin(), divineMandateRecipients.end())
-				|| std::adjacent_find(divineMandateRecipients.begin(), divineMandateRecipients.end()) != divineMandateRecipients.end()
-				|| std::find(divineMandateRecipients.begin(), divineMandateRecipients.end(),
-					HeroOrderState::INVALID_UNIT_ID) != divineMandateRecipients.end())
-				throw std::runtime_error("Invalid Divine Mandate recipient receipt");
-			if(source == GrantSource::DOUBLE_COMMAND || source == GrantSource::BATTLE_PLAN
-				|| source == GrantSource::CRISIS_COMMAND || source == GrantSource::HEROIC_SPIRIT)
-				throw std::runtime_error("Retired extra Order allowance in current rules");
-			if(id == 0 || !isValid(allowance) || !isValid(source)
-				|| grantedRound < 0 || expiryRound < grantedRound
-				|| (source == GrantSource::ROUND
-					&& (allowance != AllowanceKind::HERO || expiryRound != grantedRound))
-				|| (source == GrantSource::DOUBLE_COMMAND
-					&& (allowance != AllowanceKind::ORDER || expiryRound != grantedRound))
-				|| (source == GrantSource::CRISIS_COMMAND
-					&& (allowance != AllowanceKind::ORDER || expiryRound != grantedRound))
-				|| (source == GrantSource::HEROIC_SPIRIT
-					&& (allowance != AllowanceKind::ORDER || expiryRound != grantedRound))
-				|| (source == GrantSource::BATTLE_PLAN
-					&& (allowance != AllowanceKind::ORDER || grantedRound != 1 || expiryRound != 1))
-				|| (source == GrantSource::DIVINE_MANDATE
-					&& ((allowance != AllowanceKind::SPELL && allowance != AllowanceKind::ORDER)
-						|| expiryRound != grantedRound)))
-				throw std::runtime_error("Invalid Hero Action allowance grant shape");
-		}
+		void validateShape() const;
 	};
 
 	struct DLL_LINKAGE Selection
@@ -336,90 +288,23 @@ struct DLL_LINKAGE HeroActionAllowanceState
 
 	template <typename Handler> void serialize(Handler & h)
 	{
-		validateHeroicSpiritSerialization(h);
-		if(h.saving && !h.hasFeature(Handler::Version::NEW_HORIZONS_CRISIS_COMMAND)
-			&& std::any_of(grants.begin(), grants.end(), [](const Grant & grant)
-			{ return grant.source == GrantSource::CRISIS_COMMAND; }))
-			throw std::runtime_error("Cannot discard Crisis Command allowance ledger");
 		validateSharedPurposeSerialization(h);
-		if(h.saving && !h.hasFeature(Handler::Version::NEW_HORIZONS_DOUBLE_COMMAND)
-			&& std::any_of(grants.begin(), grants.end(), [](const Grant & grant)
-			{
-				return grant.source == GrantSource::DOUBLE_COMMAND;
-			}))
-			throw std::runtime_error("Cannot discard Double Command allowance grant");
-		if(h.saving && !h.hasFeature(Handler::Version::NEW_HORIZONS_BATTLE_PLAN)
-			&& std::any_of(grants.begin(), grants.end(), [](const Grant & grant)
-			{
-				return grant.source == GrantSource::BATTLE_PLAN;
-			}))
-			throw std::runtime_error("Cannot discard Battle Plan allowance grant");
-		if(h.saving && !h.hasFeature(Handler::Version::NEW_HORIZONS_DIVINE_MANDATE)
-			&& (divineMandateCompletedPairs != 0 || std::any_of(grants.begin(), grants.end(), [](const Grant & grant)
-			{
-				return grant.source == GrantSource::DIVINE_MANDATE;
-			})))
-			throw std::runtime_error("Cannot discard Divine Mandate battle state");
-		if(h.saving
-			&& divineMandateCompletedPairs > MAX_DIVINE_MANDATE_COMPLETED_PAIRS_WITHOUT_MANDATE_OF_HEAVEN
-			&& !h.hasFeature(Handler::Version::NEW_HORIZONS_MANDATE_OF_HEAVEN))
-			throw std::runtime_error("Cannot discard the Mandate of Heaven extended pair count");
 		if(h.saving)
 			validateShape();
 		h & currentRound;
 		h & nextGrantId;
 		h & grants;
-		if(!h.saving && !h.hasFeature(Handler::Version::NEW_HORIZONS_DIVINE_MANDATE)
-			&& std::any_of(grants.begin(), grants.end(), [](const Grant & grant)
-			{
-				return grant.source == GrantSource::DIVINE_MANDATE;
-			}))
-			throw std::runtime_error("Pre-Divine Mandate save contains a Divine Mandate allowance grant");
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_DIVINE_MANDATE))
-			h & divineMandateCompletedPairs;
-		else if(!h.saving)
-			divineMandateCompletedPairs = 0;
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_HERO_LUCK))
-			h & heroicSpiritProcessedReceipts;
-		else if(!h.saving)
-		{
-			heroicSpiritProcessedReceipts.clear();
-			if(std::any_of(grants.begin(), grants.end(), [](const Grant & grant)
-			{ return grant.source == GrantSource::HEROIC_SPIRIT; }))
-				throw std::runtime_error("Old-format ledger contains Heroic Spirit");
-		}
-		if(!h.saving
-			&& !h.hasFeature(Handler::Version::NEW_HORIZONS_MANDATE_OF_HEAVEN)
-			&& divineMandateCompletedPairs > MAX_DIVINE_MANDATE_COMPLETED_PAIRS_WITHOUT_MANDATE_OF_HEAVEN)
-			throw std::runtime_error("Pre-Mandate of Heaven save contains an extended Divine Mandate pair count");
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_COMMAND_AUTHORITY))
-			h & orderIssuedThisCombat;
-		else if(!h.saving)
-			orderIssuedThisCombat = false;
+		h & divineMandateCompletedPairs;
+		h & heroicSpiritProcessedReceipts;
+		h & orderIssuedThisCombat;
 		if(!h.saving)
 			validateShape();
-	}
-
-	template <typename Handler> void validateHeroicSpiritSerialization(Handler & h) const
-	{
-		if(h.saving && orderIssuedThisCombat && !h.hasFeature(Handler::Version::NEW_HORIZONS_COMMAND_AUTHORITY))
-			throw std::runtime_error("Cannot discard Warfare first accepted Order history");
-		if(h.saving && !h.hasFeature(Handler::Version::NEW_HORIZONS_HERO_LUCK)
-			&& (!heroicSpiritProcessedReceipts.empty() || std::any_of(grants.begin(), grants.end(), [](const Grant & grant)
-			{ return grant.source == GrantSource::HEROIC_SPIRIT; })))
-			throw std::runtime_error("Cannot discard Heroic Spirit Order state");
 	}
 
 	template <typename Handler> void validateSharedPurposeSerialization(Handler & h) const
 	{
 		if(h.saving)
 			validateShape();
-		if(h.saving && !h.hasFeature(Handler::Version::NEW_HORIZONS_SHARED_PURPOSE)
-			&& std::any_of(grants.begin(), grants.end(), [](const Grant & grant)
-			{
-				return !grant.divineMandateRecipients.empty();
-			}))
-			throw std::runtime_error("Cannot discard Divine Mandate recipient receipt");
 	}
 
 	uint32_t countDoubleCommandOrderGrants(int32_t round) const
@@ -472,7 +357,7 @@ private:
 			|| value == GrantSource::ARTIFACT || value == GrantSource::OTHER
 			|| value == GrantSource::DOUBLE_COMMAND || value == GrantSource::BATTLE_PLAN
 			|| value == GrantSource::DIVINE_MANDATE || value == GrantSource::CRISIS_COMMAND
-			|| value == GrantSource::HEROIC_SPIRIT;
+			|| value == GrantSource::HEROIC_SPIRIT || value == GrantSource::METAMAGIC_DOUBLE_CAST;
 	}
 
 	static bool canPay(AllowanceKind allowance, ActionKind action)
@@ -726,24 +611,16 @@ struct DLL_LINKAGE DoubleCommandState
 
 	template <typename Handler> void serialize(Handler & h)
 	{
-		if(h.saving && *this != DoubleCommandState{}
-			&& !h.hasFeature(Handler::Version::NEW_HORIZONS_DOUBLE_COMMAND))
-			throw std::runtime_error("Cannot discard Double Command state");
 		if(h.saving)
 			validateShape();
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_DOUBLE_COMMAND))
-		{
-			h & used;
-			h & phase;
-			h & firstOrder;
-			h & issuedRound;
-			h & anchorStackId;
-			h & deferredSecondWindTargetUnitId;
-			if(!h.saving)
-				validateShape();
-		}
-		else if(!h.saving)
-			*this = {};
+		h & used;
+		h & phase;
+		h & firstOrder;
+		h & issuedRound;
+		h & anchorStackId;
+		h & deferredSecondWindTargetUnitId;
+		if(!h.saving)
+			validateShape();
 	}
 
 private:
@@ -848,20 +725,12 @@ struct DLL_LINKAGE PreCombatOrderState
 
 	template <typename Handler> void serialize(Handler & h)
 	{
-		if(h.saving && *this != PreCombatOrderState{}
-			&& !h.hasFeature(Handler::Version::NEW_HORIZONS_BATTLE_PLAN))
-			throw std::runtime_error("Cannot discard Battle Plan state");
 		if(h.saving)
 			validateShape();
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_BATTLE_PLAN))
-		{
-			h & phase;
-			h & issuedRound;
-			h & anchorStackId;
-			if(!h.saving)
-				validateShape();
-		}
-		else if(!h.saving)
-			*this = {};
+		h & phase;
+		h & issuedRound;
+		h & anchorStackId;
+		if(!h.saving)
+			validateShape();
 	}
 };

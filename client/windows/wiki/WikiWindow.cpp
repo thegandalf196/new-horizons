@@ -40,6 +40,7 @@
 #include "../../../lib/GameLibrary.h"
 #include "../../../lib/IGameSettings.h"
 #include "../../../lib/callback/CCallback.h"
+#include "../../../lib/entities/hero/LeadershipModeContent.h"
 #include "../../../lib/entities/faction/CFaction.h"
 #include "../../../lib/entities/faction/CTownHandler.h"
 #include "../../../lib/entities/faction/CTown.h"
@@ -631,8 +632,11 @@ WikiWindow::WikiWindow(WikiWindow::Style style_, std::optional<WikiEntryKey> ini
 		const auto & rules = GAME->interface() && GAME->interface()->cb
 			? GAME->interface()->cb->getHeroPerkRules()
 			: LIBRARY->engineSettings()->getValue(EGameSettings::HEROES_NEW_HORIZONS_PERKS);
+		// In a match, a Skill its Leadership mode hides is not part of the game being played.
+		const auto mode = GAME->interface() && GAME->interface()->cb
+			? GAME->interface()->cb->getLeadershipMode() : leadershipModes::DEFAULT;
 		for(const auto & skill : LIBRARY->skillh->objects)
-			if(skill)
+			if(skill && !leadershipModeContent::hidesSkill(mode, skill->getId()))
 			{
 				const auto desc = newHorizonsSkillPresentation::allRankDescriptions(rules, skill->getJsonKey(),
 					{skill->getDescriptionTranslated(1), skill->getDescriptionTranslated(2), skill->getDescriptionTranslated(3)});

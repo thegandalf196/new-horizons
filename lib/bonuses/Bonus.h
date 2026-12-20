@@ -99,6 +99,9 @@ struct DLL_LINKAGE Bonus : public std::enable_shared_from_this<Bonus>, public Se
 	// appliedByEnemy, this can be compared with a new recipient after an effect
 	// moves between units. Unknown legacy and non-spell bonuses use the sentinel.
 	PlayerColor spellCasterOwner = PlayerColor::CANNOT_DETERMINE;
+	// Continuous local spell-group age. Zero is historical/unknown; replacement
+	// restarts age, whereas a duration-only refresh retains the original age.
+	int64_t spellApplicationOrder = 0;
 	// Optional status-level metadata. Several component bonuses may represent one
 	// status; callers must use statusIdentity to group components when provided.
 	std::vector<BonusStatusTag> statusTags;
@@ -151,28 +154,23 @@ struct DLL_LINKAGE Bonus : public std::enable_shared_from_this<Bonus>, public Se
 	Bonus(const Bonus & inst, const BonusSourceID & sourceId);
 	Bonus() = default;
 
-	template <typename Handler> void validateParalyzingGazeSerialization(Handler & h) const
+	// Each marker parser below refuses a malformed marker of its kind.
+	template <typename Handler> void validateParalyzingGazeSerialization(Handler &) const
 	{
-		if(newHorizonsParalyzingGaze::validateMarker(*this)
-			&& !h.hasFeature(Handler::Version::NEW_HORIZONS_PARALYZING_GAZE))
-			throw std::runtime_error("Cannot discard pending Gaze in an older bonus format");
+		(void)newHorizonsParalyzingGaze::validateMarker(*this);
 	}
 
-	template <typename Handler> void validateSerpentsEmbraceSerialization(Handler & h) const
+	template <typename Handler> void validateSerpentsEmbraceSerialization(Handler &) const
 	{
-		if(newHorizonsSerpentsEmbrace::sourceId(*this)
-			&& !h.hasFeature(Handler::Version::NEW_HORIZONS_SERPENTS_EMBRACE))
-			throw std::runtime_error("Cannot discard source-activation restraint in an older bonus format");
+		(void)newHorizonsSerpentsEmbrace::sourceId(*this);
 	}
 
-	template <typename Handler> void validateFrozenSerialization(Handler & h) const
+	template <typename Handler> void validateFrozenSerialization(Handler &) const
 	{
-		if(newHorizonsFrozen::markerApplicationRound(*this)
-			&& !h.hasFeature(Handler::Version::NEW_HORIZONS_FROZEN))
-			throw std::runtime_error("Cannot discard Frozen marker in an older bonus format");
+		(void)newHorizonsFrozen::markerApplicationRound(*this);
 	}
 
-	template <typename Handler> void validateTrainingSerialization(Handler & h) const
+	template <typename Handler> void validateTrainingSerialization(Handler &) const
 	{
 		if(stacking == "new-horizons:mercenaryCaptain")
 		{
@@ -180,8 +178,6 @@ struct DLL_LINKAGE Bonus : public std::enable_shared_from_this<Bonus>, public Se
 				|| type != BonusType::MORALE || val != 1 || valType != BonusValueType::ADDITIVE_VALUE
 				|| duration != BonusDuration::ONE_BATTLE)
 				throw std::runtime_error("Invalid typed Mercenary Captain bonus");
-			if(!h.hasFeature(Handler::Version::NEW_HORIZONS_DIPLOMACY_COHORTS))
-				throw std::runtime_error("Cannot discard Mercenary Captain bonus");
 			return;
 		}
 		const bool field = stacking == "new-horizons:fieldInstructor";
@@ -197,29 +193,16 @@ struct DLL_LINKAGE Bonus : public std::enable_shared_from_this<Bonus>, public Se
 			|| (reinforcement && (type != BonusType::STACKS_INITIATIVE_FLAT
 				|| duration != BonusDuration::N_TURNS || turnsRemain < 0 || turnsRemain > 1)))
 			throw std::runtime_error("Invalid typed recruitment training bonus");
-		if(!h.hasFeature(Handler::Version::NEW_HORIZONS_RECRUITMENT_TRAINING))
-			throw std::runtime_error("Cannot discard recruitment training bonus");
 	}
 
-	template <typename Handler> void validatePlagueSerialization(Handler & h) const
+	template <typename Handler> void validatePlagueSerialization(Handler &) const
 	{
-		const auto limit = newHorizonsPlague::capturedPropagationLimit(*this);
-		if(limit > 1 && !h.hasFeature(Handler::Version::NEW_HORIZONS_PLAGUEBEARER))
-			throw std::runtime_error("Cannot discard captured Plague propagation limit");
+		(void)newHorizonsPlague::capturedPropagationLimit(*this);
 	}
 
-	template <typename Handler> void validateSwiftRebirthSerialization(Handler & h) const
+	template <typename Handler> void validateSwiftRebirthSerialization(Handler &) const
 	{
-		if(newHorizonsSwiftRebirth::isLifecycleMarker(*this)
-			&& !h.hasFeature(Handler::Version::NEW_HORIZONS_SWIFT_REBIRTH))
-			throw std::runtime_error("Cannot discard Swift Rebirth lifecycle in an older bonus format");
-	}
-
-	template <typename Handler> void validateAllMagicVulnerabilitySerialization(Handler & h) const
-	{
-		if(type == BonusType::MORE_DAMAGE_FROM_SPELL && subtype == BonusSubtypeID()
-			&& !h.hasFeature(Handler::Version::NEW_HORIZONS_SORCERY_REVISION))
-			throw std::runtime_error("Cannot discard all-magical damage vulnerability in an older format");
+		(void)newHorizonsSwiftRebirth::isLifecycleMarker(*this);
 	}
 
 	/// Non-writing admission for the two capabilities introduced in format1145.
@@ -227,13 +210,23 @@ struct DLL_LINKAGE Bonus : public std::enable_shared_from_this<Bonus>, public Se
 	bool isExtendedOrdinarySpecialtyEffect() const;
 	void validateAdjacencyCapabilitySerialization(BonusSerializationContext context) const;
 
+	template <typename Handler> void validateStatusMetadataSerialization(Handler & h) const
+	{
+		if(h.saving && (spellApplicationOrder < 0
+			|| (spellApplicationOrder != 0 && source != BonusSource::SPELL_EFFECT)))
+			throw std::runtime_error("Cannot serialize spell-group application chronology");
+		if(h.saving && !isValidSpellCasterOwner(spellCasterOwner))
+			throw std::runtime_error("Invalid bonus spell caster owner provenance");
+		if(h.saving && !hasValidStatusMetadata())
+			throw std::runtime_error("Invalid bonus status metadata");
+	}
+
 	template <typename Handler> void validateWriteSerialization(Handler & h) const
 	{
 		if(h.saving) validateParalyzingGazeSerialization(h);
 		if(h.saving) validateSerpentsEmbraceSerialization(h);
 		if(h.saving)
 		{
-			validateAllMagicVulnerabilitySerialization(h);
 			validateTrainingSerialization(h);
 			validatePlagueSerialization(h);
 		}
@@ -244,62 +237,10 @@ struct DLL_LINKAGE Bonus : public std::enable_shared_from_this<Bonus>, public Se
 		if(h.saving)
 		{
 			validateConfusionPendingMarker();
-			if(type == BonusType::CONFUSION_PENDING
-				&& !h.hasFeature(Handler::Version::NEW_HORIZONS_CONFUSION_MARKER))
-				throw std::runtime_error("Cannot discard Confusion pending marker");
 		}
-		if(h.saving && !isValidSpellCasterOwner(spellCasterOwner))
-			throw std::runtime_error("Invalid bonus spell caster owner provenance");
-		if(h.saving && appliedByEnemy
-			&& !h.hasFeature(Handler::Version::BONUS_EFFECT_HOSTILITY))
-			throw std::runtime_error("Cannot discard bonus effect hostility provenance");
-		if(h.saving && spellCasterOwner != PlayerColor::CANNOT_DETERMINE
-			&& !h.hasFeature(Handler::Version::BONUS_SPELL_CASTER_OWNER))
-			throw std::runtime_error("Cannot discard bonus spell caster owner provenance");
-		if(h.saving && !hasValidStatusMetadata())
-			throw std::runtime_error("Invalid bonus status metadata");
-		if(h.saving && hasStatusMetadata()
-			&& !h.hasFeature(Handler::Version::BONUS_STATUS_TAGS))
-			throw std::runtime_error("Cannot discard bonus status metadata");
-		if(h.saving && std::find(statusTags.begin(), statusTags.end(), BonusStatusTag::NON_TRANSFERABLE) != statusTags.end()
-			&& !h.hasFeature(Handler::Version::NEW_HORIZONS_REALITY_WARP_EXCHANGE))
-			throw std::runtime_error("Cannot write non-transferable status tag in an older bonus format");
+		validateStatusMetadataSerialization(h);
 		if((type == BonusType::RESERVED_TIME_STOP || type == BonusType::RESERVED_METAMAGIC_USES_PER_COMBAT))
 			throw std::runtime_error("Retired bonus type is unsupported");
-		if(h.saving && type == BonusType::SIEGE_RATING
-			&& !h.hasFeature(Handler::Version::NEW_HORIZONS_SIEGE_RATING))
-			throw std::runtime_error("Cannot discard New Horizons Siege rating state");
-		if(h.saving && type == BonusType::SPELL_DAMAGE_REDUCTION_BASIS_POINTS
-			&& !h.hasFeature(Handler::Version::NEW_HORIZONS_CRUSADE_MAGIC_REDUCTION))
-			throw std::runtime_error("Cannot discard New Horizons Crusade magical reduction state");
-		if(h.saving && (type == BonusType::MAXIMUM_LUCK
-			|| type == BonusType::FAVORABLE_CREATURE_CHANCE_MULTIPLIER_BASIS_POINTS)
-			&& !h.hasFeature(Handler::Version::NEW_HORIZONS_CREATURE_PROBABILITY_MODIFIERS))
-			throw std::runtime_error("Cannot discard New Horizons creature probability modifier state");
-		if(h.saving && type == BonusType::PHYSICAL_DAMAGE_REDUCTION_BASIS_POINTS
-			&& !h.hasFeature(Handler::Version::NEW_HORIZONS_SHIELD_OF_CHAOS_PHYSICAL_REDUCTION))
-			throw std::runtime_error("Cannot discard New Horizons Shield of Chaos physical reduction state");
-		if(h.saving && type == BonusType::PHYSICAL_AFFLICTION
-			&& !h.hasFeature(Handler::Version::NEW_HORIZONS_PHYSICAL_AFFLICTIONS))
-			throw std::runtime_error("Cannot discard New Horizons physical-affliction marker state");
-		if(h.saving && (type == BonusType::PUPPET_MASTER_CONTROL || type == BonusType::LUCIDITY)
-			&& !h.hasFeature(Handler::Version::NEW_HORIZONS_PUPPET_MASTER_CONTROL))
-			throw std::runtime_error("Cannot discard New Horizons Puppet Master control or Lucidity state");
-		if(h.saving && type == BonusType::CREATURE_ABILITY_SUPPRESSION
-			&& !h.hasFeature(Handler::Version::NEW_HORIZONS_CREATURE_ABILITY_SUPPRESSION))
-			throw std::runtime_error("Cannot discard creature ability suppression state");
-		if(h.saving && type == BonusType::ELEMENTAL_SPELL_DAMAGE
-			&& !h.hasFeature(Handler::Version::NEW_HORIZONS_ELEMENTAL_SPELL_DAMAGE))
-			throw std::runtime_error("Cannot discard elemental spell damage state");
-		if(h.saving && type == BonusType::ELEMENTAL_SPELL_DAMAGE_RECEIVED
-			&& !h.hasFeature(Handler::Version::NEW_HORIZONS_INCOMING_ELEMENTAL_SPELL_DAMAGE))
-			throw std::runtime_error("Cannot discard incoming elemental spell damage state");
-		if(h.saving && (type == BonusType::PASS_THROUGH || type == BonusType::LONG_REACH)
-			&& !h.hasFeature(Handler::Version::NEW_HORIZONS_CREATURE_TRANSIT_REACH))
-			throw std::runtime_error("Cannot discard creature traversal or reach capability");
-		if(h.saving && (duration & BonusDuration::UNTIL_NEXT_CREATURE_ACTIVATION) != 0
-			&& !h.hasFeature(Handler::Version::NEW_HORIZONS_CREATURE_ACTIVATION_DURATION))
-			throw std::runtime_error("Cannot discard New Horizons creature activation bonus duration");
 		if(h.saving)
 			validateAdjacencyCapabilitySerialization(BonusSerializationContext::fromHandler(h));
 	}
@@ -319,16 +260,7 @@ struct DLL_LINKAGE Bonus : public std::enable_shared_from_this<Bonus>, public Se
 
 		h & customIconPath;
 		h & hidden;
-		if (h.hasFeature(Handler::Version::BONUS_TRIGGER))
-		{
-			h & parameters;
-		}
-		else
-		{
-			std::vector<int> oldAddInfo;
-			h & oldAddInfo;
-			convertAddInfo(oldAddInfo);
-		}
+		h & parameters;
 		h & turnsRemain;
 		h & valType;
 		h & stacking;
@@ -338,64 +270,32 @@ struct DLL_LINKAGE Bonus : public std::enable_shared_from_this<Bonus>, public Se
 		h & updater;
 		h & propagationUpdater;
 		h & targetSourceType;
-		if(h.hasFeature(Handler::Version::BONUS_EFFECT_HOSTILITY))
-			h & appliedByEnemy;
-		else if(!h.saving)
-			appliedByEnemy = false;
-		if(h.hasFeature(Handler::Version::BONUS_SPELL_CASTER_OWNER))
-		{
-			h & spellCasterOwner;
-			if(!h.saving && !isValidSpellCasterOwner(spellCasterOwner))
-				throw std::runtime_error("Invalid bonus spell caster owner provenance");
-		}
-		else if(!h.saving)
-			spellCasterOwner = PlayerColor::CANNOT_DETERMINE;
-		if(h.hasFeature(Handler::Version::BONUS_STATUS_TAGS))
-		{
-			h & statusTags;
-			h & statusIdentity;
-			if(!h.saving && !hasValidStatusMetadata())
-				throw std::runtime_error("Invalid bonus status metadata");
-			if(!h.saving && std::find(statusTags.begin(), statusTags.end(), BonusStatusTag::NON_TRANSFERABLE) != statusTags.end()
-				&& !h.hasFeature(Handler::Version::NEW_HORIZONS_REALITY_WARP_EXCHANGE))
-				throw std::runtime_error("Unsupported non-transferable status tag in older bonus format");
-		}
-		else if(!h.saving)
-		{
-			statusTags.clear();
-			statusIdentity.clear();
-		}
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_CONSECRATED_ARMS))
-		{
-			h & abilityDescriptor;
-			if(!h.saving && abilityDescriptor) abilityDescriptor->validate();
-		}
-		else if(!h.saving) abilityDescriptor.reset();
-
-		//old saves stored BATTLE_NO_FLEEING in the slot now used by BATTLE_CAN_FLEE, it blocked retreating unconditionally
-		if(!h.saving && !h.hasFeature(Handler::Version::RETREAT_PERMISSION_BONUSES) && type == BonusType::BATTLE_CAN_FLEE)
-			val = -GameConstants::BATTLE_RETREAT_BLOCK;
-
-		if (!h.saving && !h.hasFeature(Handler::Version::COMBAT_ABILITY_SCRIPTS))
-			BonusMigration::migrateCombatAbility(*this);
+		h & appliedByEnemy;
+		h & spellCasterOwner;
+		if(!h.saving && !isValidSpellCasterOwner(spellCasterOwner))
+			throw std::runtime_error("Invalid bonus spell caster owner provenance");
+		h & statusTags;
+		h & statusIdentity;
+		if(!h.saving && !hasValidStatusMetadata())
+			throw std::runtime_error("Invalid bonus status metadata");
+		h & abilityDescriptor;
+		if(!h.saving && abilityDescriptor) abilityDescriptor->validate();
+		h & spellApplicationOrder;
+		if(spellApplicationOrder < 0 || (spellApplicationOrder != 0 && source != BonusSource::SPELL_EFFECT))
+			throw std::runtime_error("Invalid spell-group application chronology");
 		if(!h.saving)
 		{
 			validateAdjacencyCapabilitySerialization(BonusSerializationContext::fromHandler(h));
 			validateSerpentsEmbraceSerialization(h);
 			validateParalyzingGazeSerialization(h);
-			validateAllMagicVulnerabilitySerialization(h);
 			validateFrozenSerialization(h);
 			validateSwiftRebirthSerialization(h);
 			validateTrainingSerialization(h);
 			validatePlagueSerialization(h);
 			validateConfusionPendingMarker();
-			if(type == BonusType::CONFUSION_PENDING
-				&& !h.hasFeature(Handler::Version::NEW_HORIZONS_CONFUSION_MARKER))
-				throw std::runtime_error("Unsupported Confusion pending marker");
 		}
 	}
 
-	void convertAddInfo(const std::vector<int> & oldAddInfo);
 
 	static bool NDays(const Bonus *hb)
 	{

@@ -6,6 +6,7 @@
 #include "../../lib/spells/ISpellMechanics.h"
 #include "BattleMaintenanceRecovery.h"
 #include "BattleCreatureBurn.h"
+#include "BattleElementalTides.h"
 #include "../CGameHandler.h"
 #include "../../lib/CStack.h"
 #include "../../lib/battle/CBattleInfoCallback.h"
@@ -20,10 +21,48 @@
 #include "../../lib/callback/GameRandomizer.h"
 #include "../../lib/networkPacks/PacksForClientBattle.h"
 #include "../../lib/networkPacks/SetStackEffect.h"
+#include "../../lib/battle/SupportMachineMarkers.h"
+#include "../../lib/battle/resistance/DamageClassification.h"
 namespace battleActivationEffects
 {
 namespace
 {
+/// Spend Regeneration marks at activation start: wounds, then eligible casualties.
+void applyRegeneration(CGameHandler * gameHandler, const CBattleInfoCallback & battle, const CStack * creatureStack,
+	std::shared_ptr<battle::CUnitState> & state)
+{
+	if(!creatureStack->alive() || !state || state->regenerationPendingMicroHealth <= 0)
+		return;
+	const auto restored = state->spendRegenerationMarks();
+	const int64_t healing = restored.healedHealthPoints;
+
+	UnitChanges update(state->unitId(), UnitChanges::EOperation::UPDATE);
+	update.data = state->save();
+	update.healthDelta = healing;
+	BattleUnitsChanged changed;
+	changed.battleID = battle.getBattle()->getBattleID();
+	changed.changedStacks.push_back(std::move(update));
+	gameHandler->sendAndApply(changed);
+
+	if(healing > 0)
+	{
+		BattleLogMessage message;
+		message.battleID = battle.getBattle()->getBattleID();
+		MetaString line;
+		line.appendRawString("Regeneration restores %s ");
+		creatureStack->addNameReplacement(line, creatureStack->getCount());
+		line.appendNumber(healing);
+		line.appendRawString(" Health.");
+		if(restored.resurrectedCount > 0)
+		{
+			line.appendRawString(" Creatures restored: ");
+			line.appendNumber(restored.resurrectedCount);
+			line.appendRawString(".");
+		}
+		message.lines.push_back(std::move(line));
+		gameHandler->sendAndApply(message);
+	}
+}
 void applyExistingRecovery(CGameHandler * gameHandler, const CBattleInfoCallback & battle, const CStack * creatureStack,
 	const CGHeroInstance * hero, std::shared_ptr<battle::CUnitState> & state)
 {
@@ -55,38 +94,11 @@ void applyExistingRecovery(CGameHandler * gameHandler, const CBattleInfoCallback
 			}
 		}
 	}
-	if(creatureStack->alive() && state
-		&& state->regenerationPendingMicroHealth > 0)
-	{
-		int64_t healing = state->consumeRegenerationMarks();
-		if(healing > 0)
-			healing = state->heal(healing, EHealLevel::HEAL, EHealPower::PERMANENT).healedHealthPoints;
-
-		UnitChanges update(state->unitId(), UnitChanges::EOperation::UPDATE);
-		update.data = state->save();
-		update.healthDelta = healing;
-		BattleUnitsChanged changed;
-		changed.battleID = battle.getBattle()->getBattleID();
-		changed.changedStacks.push_back(std::move(update));
-		gameHandler->sendAndApply(changed);
-
-		if(healing > 0)
-		{
-			BattleLogMessage message;
-			message.battleID = battle.getBattle()->getBattleID();
-			MetaString line;
-			line.appendRawString("Regeneration restores %s ");
-			creatureStack->addNameReplacement(line, creatureStack->getCount());
-			line.appendNumber(healing);
-			line.appendRawString(" Health.");
-			message.lines.push_back(std::move(line));
-			gameHandler->sendAndApply(message);
-		}
-	}
+	applyRegeneration(gameHandler, battle, creatureStack, state);
 	const auto hydrasVitalityMarker = newHorizonsMagic::hydrasVitalitySource(battle.getBattle()->getMagicRules())
 		.And(Selector::type()(BonusType::HP_REGENERATION));
 	if(creatureStack->alive() && state
-		&& state->health.isCapacityHealthTracking()
+		&& state->getHealth().isCapacityHealthTracking()
 		&& creatureStack->hasBonus(hydrasVitalityMarker))
 	{
 		const int64_t healing = state->consumeCapacityRegeneration();
@@ -135,8 +147,10 @@ void applyPhysicalPoison(CGameHandler * gameHandler, const CBattleInfoCallback &
 			? static_cast<ui32>(poisonSourceStackId) : creatureStack->unitId();
 		hit.stackAttacked = creatureStack->unitId();
 		hit.damageAmount = poisonTick;
-		CStack::prepareAttacked(hit, gameHandler->getRandomGenerator(), state,
-			false, false, battle::DamageProvenance::PHYSICAL_CREATURE);
+		// A Cart or Tent never loses a hit marker to damage over time.
+		const battle::DamageContext tick{battle::DamageClass::PHYSICAL, battle::DamageOrigin::PERIODIC};
+		CStack::prepareAttacked(hit, gameHandler->getRandomGenerator(), state, battle::damageKind(tick), false, false, battle::DamageProvenance::PHYSICAL_CREATURE,
+			nullptr, supportMachineMarkers::isMarkerMachine(*creatureStack) ? &tick : nullptr);
 		const int64_t guardianSpiritAbsorbed = std::max<int64_t>(
 			0, guardianSpiritBefore - state->guardianSpiritHitPoints);
 		const int64_t guardianSpiritOverflow = guardianSpiritAbsorbed > 0
@@ -254,5 +268,6 @@ void apply(CGameHandler * gameHandler, const CBattleInfoCallback & battle, const
 	if(battleCreatureBurn::onActivation(*gameHandler, battle, *creatureStack, reason))
 		state = creatureStack->acquireState();
 	applyBulwarkCleanup(gameHandler, battle, creatureStack, hero, state);
+	battleElementalTides::onActivation(*gameHandler, battle, *creatureStack);
 }
 }

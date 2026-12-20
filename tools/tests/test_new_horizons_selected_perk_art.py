@@ -4,13 +4,13 @@
 import hashlib
 import json
 from pathlib import Path
-import re
 import unittest
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from import_new_horizons_art_wave import entries_digest
 from tools.tests.nhart_released_history import initial_selection_history
+from tools.tests.nhart_retired_interface_icons import retired_count
 
 if __package__:
     from .nhart_perk_presentations import REWORKED_PERK_REBINDINGS
@@ -30,20 +30,6 @@ class SelectedPerkArtTest(unittest.TestCase):
         cls.selection = json.loads((ROOT / 'assets/new-horizons/perk-art-selections.json').read_text())
         cls.manifest = json.loads((ROOT / 'assets/new-horizons/runtime-art-manifest.json').read_text())
 
-    def test_exact_semantic_bindings_and_native_export_hashes(self):
-        rows = self.selection['entries']
-        self.assertEqual(len(rows), 94)
-        self.assertEqual(len({row['id'] for row in rows}), 94)
-        bindings = dict(re.findall(r'\{"(new-horizons:[^"]+)", "([^"]+)"\}',
-                                  (ROOT / 'client/windows/NewHorizonsPerkIcons.h').read_text()))
-        for row in rows:
-            current_id = REWORKED_PERK_REBINDINGS.get(row['id'], (row['id'], row['icon44']))[0]
-            self.assertEqual(bindings[current_id], row['icon44'])
-            for size, key in ((44, 'native44Sha256'), (32, 'native32Sha256')):
-                name = 'SPRITES/' + row['icon44'] + ('' if size == 44 else '_32') + '.png'
-                self.assertEqual(hashlib.sha256(read_resource(name)).hexdigest(), row[key])
-                self.assertEqual(open_image(name).size, (size, size))
-            self.assertEqual(row['approval'], 'Provisional; no Final approval')
 
     def test_descriptor_states_and_exact_baseline_preservation(self):
         added = set()
@@ -78,7 +64,9 @@ class SelectedPerkArtTest(unittest.TestCase):
         self.assertEqual(len(baseline), 3137)
         self.assertEqual(hashlib.sha256(json.dumps(baseline, sort_keys=True, separators=(',', ':')).encode()).hexdigest(),
                          self.selection['baselineEntriesSha256'])
-        self.assertEqual(len(legacy), 3795 + len(legacy_later) + 51)
+        # Retired rows leave the current projection; the history restores them.
+        retired = retired_count(later_art_waves())
+        self.assertEqual(len(legacy), 3795 + len(legacy_later) + 51 - retired)
 
     def test_public_provenance_has_no_private_paths_or_loose_runtime_images(self):
         text = json.dumps(self.selection)

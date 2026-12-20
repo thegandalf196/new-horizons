@@ -41,9 +41,10 @@ class ElementalOrbDataTest(unittest.TestCase):
             "core:lightningBolt": "air", "core:chainLightning": "air",
             "masterChainLightning": "air", "core:meteorShower": "earth",
             "core:landMineTrigger": "fire", "core:fireWallTrigger": "fire",
+            "core:armageddon": "fire",
         }
         self.assertEqual(data, {key: {"damageElement": value} for key, value in expected.items()})
-        for untagged in ("core:magicArrow", "core:armageddon", "core:implosion",
+        for untagged in ("core:magicArrow", "core:implosion",
                          "core:earthquake", "new-horizons:lifeDrain",
                          "new-horizons:soulReaper", "core:fireShield"):
             self.assertNotIn(untagged, data)

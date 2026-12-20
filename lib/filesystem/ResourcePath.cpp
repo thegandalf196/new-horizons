@@ -129,8 +129,7 @@ EResType EResTypeHelper::getTypeFromExtension(std::string extension)
 		{".VSGM1", EResType::SAVEGAME},
 		{".VMAP",  EResType::MAP},
 		{".VCMP",  EResType::CAMPAIGN},
-		{".LUA",   EResType::LUA_SCRIPT},
-		{".ONNX",  EResType::AI_MODEL}
+		{".LUA",   EResType::LUA_SCRIPT}
 	};
 
 	auto iter = stringToRes.find(extension);

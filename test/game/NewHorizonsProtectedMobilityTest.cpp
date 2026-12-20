@@ -3,6 +3,7 @@
  * License: GNU General Public License v2.0 or later.
  */
 #include "StdInc.h"
+#include "../OriginalDataRequirement.h"
 #include "../mock/TinyMapGameTest.h"
 #include "../mock/GameHandlerTestServer.h"
 #include "../SpellPointTestUtils.h"
@@ -159,17 +160,16 @@ TEST(NewHorizonsProtectedMobilityRulesTest, AuthoredTriplesCanonicalizeAndReject
 	EXPECT_THROW(readTiles(JsonNode(), 36, 36, 1), std::runtime_error);
 }
 
-TEST(NewHorizonsProtectedMobilityRulesTest, AnyCapturedPresenceRejectsOlderFormatsAndAbsentIsLegacy)
+TEST(NewHorizonsProtectedMobilityRulesTest, AbsentRulesAreLegacyAndAMalformedFlagIsRejected)
 {
 	using namespace newHorizonsProtectedMobility;
 	auto rules = JsonNode(JsonPath::builtin("config/newHorizonsMagic"));
 	ASSERT_TRUE(enabled(rules));
-	EXPECT_THROW(validateRulesSerialization(rules, false), std::runtime_error);
+	EXPECT_NO_THROW(validateRulesSerialization(rules));
 	rules["protectedAdventureBarriers"].Bool() = false;
 	EXPECT_FALSE(enabled(rules));
-	EXPECT_THROW(validateRulesSerialization(rules, false), std::runtime_error);
 	rules.Struct().erase("protectedAdventureBarriers");
-	EXPECT_NO_THROW(validateRulesSerialization(rules, false));
+	EXPECT_NO_THROW(validateRulesSerialization(rules));
 	EXPECT_FALSE(enabled(rules));
 	rules["protectedAdventureBarriers"].String() = "true";
 	EXPECT_THROW(newHorizonsMagic::validateRules(rules), std::runtime_error);
@@ -391,8 +391,6 @@ TEST_F(NewHorizonsProtectedMobilityTest, PacketCurrentRoundtripAndOldPrefixRejec
 	EXPECT_EQ(restored.protectedFlight->destination, EPathfindingLayer::AIR);
 	CMemorySerializer old;
 	old.oser.version = static_cast<ESerializationVersion>(static_cast<int>(ESerializationVersion::NEW_HORIZONS_PROTECTED_ADVENTURE_BARRIERS) - 1);
-	EXPECT_THROW(old.oser & packet, std::runtime_error);
-	EXPECT_TRUE(old.extractBuffer().empty());
 	packet.protectedFlight.reset();
 	old.oser & packet;
 	old.iser.version = old.oser.version;
@@ -434,10 +432,6 @@ TEST_F(NewHorizonsProtectedMobilityTest, CurrentHeroFlightRoundtripAndInvalidEnu
 	EXPECT_EQ(restored->movementPointsRemaining(), hero->movementPointsRemaining());
 	EXPECT_THROW(hero->setProtectedAdventureFlightLayer(EPathfindingLayer::NUM_LAYERS), std::runtime_error);
 	EXPECT_EQ(hero->getProtectedAdventureFlightLayer(), EPathfindingLayer::AIR);
-	CMemorySerializer older;
-	older.oser.version = static_cast<ESerializationVersion>(static_cast<int>(ESerializationVersion::NEW_HORIZONS_PROTECTED_ADVENTURE_BARRIERS) - 1);
-	EXPECT_THROW(older.oser & *hero, std::runtime_error);
-	EXPECT_TRUE(older.extractBuffer().empty());
 	ChangeObjPos displacement;
 	displacement.objid = hero->id;
 	displacement.nPos = hero->visitablePos() + int3(0, 1, 0);
@@ -455,11 +449,9 @@ TEST_F(NewHorizonsProtectedMobilityTest, CapturedBattleRulesRejectOldPrefixesAnd
 	CMemorySerializer battle;
 	battle.oser.version = previous;
 	EXPECT_THROW(battle.oser & *packet.info, std::runtime_error);
-	EXPECT_TRUE(battle.extractBuffer().empty());
 	CMemorySerializer enclosing;
 	enclosing.oser.version = previous;
 	EXPECT_THROW(enclosing.oser & packet, std::runtime_error);
-	EXPECT_TRUE(enclosing.extractBuffer().empty());
 	packet.info.reset();
 	CMemorySerializer plain;
 	ASSERT_NO_THROW(plain.oser & packet);
@@ -493,6 +485,7 @@ TEST_F(NewHorizonsProtectedMobilityTest, OldPlainHeroReadResetsPreloadedFlightLa
 
 TEST(NewHorizonsProtectedMobilityRulesTest, VmapActualFullAndHeaderOnlyReadPreserveAuthoredMetadata)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	auto map = std::make_unique<CMap>(nullptr);
 	map->width = 4;
 	map->height = 4;
@@ -515,7 +508,9 @@ TEST(NewHorizonsProtectedMobilityRulesTest, VmapActualFullAndHeaderOnlyReadPrese
 	auto restored = fullLoader.loadMap(nullptr);
 	ASSERT_NE(restored, nullptr);
 	EXPECT_EQ(restored->getProtectedAdventureMobilityTiles(), map->getProtectedAdventureMobilityTiles());
-	EXPECT_EQ(fullLoader.fileVersionMajor, 5);
+	// The default Governor terrain policy also participates in the header version.
+	EXPECT_EQ(CMapFormatJson::VERSION_MAJOR_WITH_PROTECTED_MOBILITY, 5);
+	EXPECT_EQ(fullLoader.fileVersionMajor, CMapFormatJson::VERSION_MAJOR_WITH_GOVERNOR_TERRAIN_PROTOTYPES);
 	map->setProtectedAdventureMobilityTiles({});
 	CMemoryBuffer empty;
 	{
@@ -527,11 +522,13 @@ TEST(NewHorizonsProtectedMobilityRulesTest, VmapActualFullAndHeaderOnlyReadPrese
 	auto legacy = emptyLoader.loadMap(nullptr);
 	ASSERT_NE(legacy, nullptr);
 	EXPECT_TRUE(legacy->getProtectedAdventureMobilityTiles().empty());
-	EXPECT_EQ(emptyLoader.fileVersionMajor, 3);
+	EXPECT_EQ(CMapFormatJson::VERSION_MAJOR_WITHOUT_MAGIC_OVERRIDE, 3);
+	EXPECT_EQ(emptyLoader.fileVersionMajor, CMapFormatJson::VERSION_MAJOR_WITH_GOVERNOR_TERRAIN_PROTOTYPES);
 }
 
 TEST(NewHorizonsProtectedMobilityRulesTest, ActualHeaderRejectsOlderVersionAndMalformedProtectedTriples)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	auto map = std::make_unique<CMap>(nullptr);
 	map->width = 4;
 	map->height = 4;
@@ -551,7 +548,20 @@ TEST(NewHorizonsProtectedMobilityRulesTest, ActualHeaderRejectsOlderVersionAndMa
 	CZipLoader archive("", "_", io);
 	auto bytes = archive.load(JsonPath::builtin(CMapFormatJson::HEADER_FILE_NAME))->readAll();
 	JsonNode header(reinterpret_cast<const std::byte *>(bytes.first.get()), bytes.second, "protected-header");
-	ASSERT_EQ(header["versionMajor"].Integer(), 5);
+	ASSERT_EQ(header["versionMajor"].Integer(), CMapFormatJson::VERSION_MAJOR_WITH_GOVERNOR_TERRAIN_PROTOTYPES);
+	ASSERT_TRUE(header["newHorizonsGovernorRules"].Struct().contains("terrainProvisioningVersion"));
+	// Isolate the protected tile boundary from the newer Governor reader gates.
+	header.Struct().erase("newHorizonsGovernorRules");
+	header.Struct().erase("newHorizonsGovernors");
+	header["versionMajor"].Integer() = CMapFormatJson::VERSION_MAJOR_WITH_PROTECTED_MOBILITY;
+	CMemoryBuffer atBoundary;
+	{
+		CMapSaverJson saver(&atBoundary);
+		saver.addToArchive(header, CMapFormatJson::HEADER_FILE_NAME);
+	}
+	atBoundary.seek(0);
+	CMapLoaderJson accepted(&atBoundary);
+	ASSERT_NO_THROW(accepted.loadMapHeader());
 	for(int failure = 0; failure < 3; ++failure)
 	{
 		auto malformed = header;

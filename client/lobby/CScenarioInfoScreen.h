@@ -20,6 +20,8 @@ public:
 	std::shared_ptr<CButton> buttonBack;
 	std::shared_ptr<InfoCard> card;
 	std::shared_ptr<OptionsTab> opt;
+	std::shared_ptr<NewHorizonsOptionsTab> newHorizonsOptions;
+	std::shared_ptr<CButton> buttonNewHorizonsOptions;
 
 	CScenarioInfoScreen();
 	~CScenarioInfoScreen();

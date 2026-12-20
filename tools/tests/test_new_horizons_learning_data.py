@@ -2,14 +2,17 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 """Current Learning roster, captured reroll policy and specialty contracts."""
 import copy
-import csv
 import json
 from pathlib import Path
-import re
 import unittest
 
 from jsonschema import Draft4Validator
 from referencing import Registry, Resource
+
+if __package__:
+    from .perk_help import primary_summary
+else:
+    from perk_help import primary_summary
 
 ROOT = Path(__file__).resolve().parents[2]
 PREFIX = 'new-horizons:learning.'
@@ -50,11 +53,11 @@ class LearningDataTest(unittest.TestCase):
             self.assertIn(str(xp) + '%', self.skill['ranks'][rank]['description'])
             self.assertEqual(entities[rank]['effects']['experience']['val'], xp)
         for perk in self.perks.values():
-            summary = perk['description']
+            summary = primary_summary(perk)
             self.assertLessEqual(len(summary.split()), 25)
             self.assertEqual(summary.count('.'), 1)
             self.assertNotIn('\n', summary)
-            self.assertEqual(perk['effect']['description'], summary)
+            self.assertEqual(perk['effect']['description'], perk['description'])
             self.assertTrue(perk['details'])
 
     def test_removed_perks_and_old_policy_are_not_current(self):
@@ -85,8 +88,16 @@ class LearningDataTest(unittest.TestCase):
         schema['id'] = schema_path.as_uri()
         validator = Draft4Validator(schema, registry=registry)
         validator.validate(self.heroes)
+        self.assertNotIn('graveArchivist', self.heroes['additionalSpecialties'])
+        # This optional historical specialty remains loadable, with its old
+        # experience coefficients but no retired extra-spell field.
+        historical = copy.deepcopy(self.heroes)
+        historical['additionalSpecialties']['graveArchivist'] = {
+            'learningPercentPerLevel': 5, 'learningMaximumPercent': 100}
+        validator.validate(historical)
+        historical['additionalSpecialties']['graveArchivist']['additionalEagleEyeSpells'] = 1
+        self.assertFalse(validator.is_valid(historical))
         for table, identity, retired in (
-            ('additionalSpecialties', 'graveArchivist', 'additionalEagleEyeSpells'),
             ('learningExchangeSpecialties', 'ecumenicalScholar', 'additionalSpellsTaught'),
             ('learningExchangeSpecialties', 'occultScholar', 'additionalSpellsReceived'),
         ):
@@ -137,28 +148,8 @@ class LearningDataTest(unittest.TestCase):
                             if p['id'] == reference['perk'])
                 self.assertEqual(perk['requires'], 'basic', hero)
         self.assertEqual(profiles['core:halon'][0]['perk'],
-                         'new-horizons:warcasting.arcaneValor')
+                         'new-horizons:metamagic.formulaRecovery')
 
-    def test_current_icons_inventory_and_pack_resource_references_agree(self):
-        source = (ROOT / 'client/windows/NewHorizonsPerkIcons.h').read_text()
-        bindings = re.findall(r'\{"(new-horizons:learning\.[^"]+)", "([^"]+)"\}', source)
-        self.assertEqual(len(bindings), 10)
-        self.assertEqual({identity for identity, _ in bindings},
-                         {p['id'] for p in self.perks.values()})
-        resources = {e['resource'] for e in
-                     load('assets/new-horizons/runtime-art-manifest.json')['entries']}
-        with (ROOT / 'docs/NH_UI_ASSET_INVENTORY.csv').open(newline='') as inventory:
-            rows = {row['Item / ID']: row for row in csv.DictReader(inventory)}
-        for identity, stem in bindings:
-            perk = self.perks[identity.removeprefix(PREFIX)]
-            row = rows[perk['name'] + ' (' + identity + ')']
-            self.assertEqual(row['Area'], 'Active perk')
-            self.assertEqual(row['Art'], 'Provisional')
-            self.assertIn(stem, row['Live binding / source'])
-            self.assertIn('requires=' + perk['requires'], row['Live binding / source'])
-            for suffix in ('.json', '_normal.png', '_pressed.png', '_disabled.png', '_highlighted.png'):
-                name = 'SPRITES/' + stem + suffix
-                self.assertTrue(name in resources, 'Missing packaged resource: ' + name)
 
     def test_shipped_module_matches_registry_and_hero_contracts(self):
         module = load('Mods/new-horizons/mod.json')

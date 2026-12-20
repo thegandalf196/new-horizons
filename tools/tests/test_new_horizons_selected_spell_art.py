@@ -10,12 +10,13 @@ import unittest
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'tools'))
 import import_new_horizons_spell_art as importer
-from .nhart_test_resources import (open_image, read_resource, verified_index,
+from tools.tests.nhart_test_resources import (open_image, read_resource, verified_index,
                                   later_art_resources, later_art_waves,
                                   entries_before_wave, resource_before_wave)
-from .nhart_config_revisions import config_at_revision
-from .nhart_sorcery_config_transition import before_sorcery
-from .nhart_released_history import initial_selection_history, baseline_payload_proof
+from tools.tests.nhart_config_revisions import config_at_revision
+from tools.tests.nhart_sorcery_config_transition import before_sorcery
+from tools.tests.nhart_released_history import initial_selection_history, baseline_payload_proof
+from tools.tests.nhart_retired_interface_icons import retired_count
 from import_new_horizons_art_wave import entries_digest
 
 
@@ -58,12 +59,15 @@ class SelectedSpellArtTest(unittest.TestCase):
         baseline = sorted((row for row in historical if row['resource'] not in new | later),
                           key=lambda row: row['resource'].encode())
         self.assertEqual(len(baseline), 3795)
-        self.assertEqual(len(legacy), self.selection['entryCount'] + len(legacy_later))
+        # Retired rows leave the current projection; the history restores them.
+        retired = retired_count(waves)
+        self.assertEqual(len(legacy), self.selection['entryCount'] + len(legacy_later) - retired)
         digest = hashlib.sha256(json.dumps(baseline, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
         self.assertEqual(digest, self.selection['baselineEntriesSha256'])
         for row in baseline:
             self.assertIn(baseline_payload_proof(row, resource_before_wave(row['resource'], waves, 0)),
-                          ('verified-matching-payload', 'verified-released-replacement'))
+                          ('verified-matching-payload', 'verified-released-replacement',
+                           'verified-selected-replacement', 'verified-retired-entry'))
         if waves:
             self.assertEqual(waves[0]['baselineArchiveSha256'], self.selection['newArchiveSha256'])
         else:

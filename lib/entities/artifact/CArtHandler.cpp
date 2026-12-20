@@ -150,6 +150,29 @@ const std::vector<std::string> & CArtHandler::getTypeNames() const
 	return typeNames;
 }
 
+void CArtHandler::loadWarMachine(const std::shared_ptr<CArtifact> & art, const JsonNode & node) const
+{
+	const JsonNode & warMachine = node["warMachine"];
+	if(!warMachine.isNull())
+	{
+		const auto & manufacturer = node["manufacturedBy"];
+		const bool variant = !manufacturer.isNull();
+		if(variant)
+			LIBRARY->identifiers()->requestIdentifier("faction", manufacturer, [art](si32 id)
+			{
+				art->manufacturer = FactionID(id);
+			});
+		LIBRARY->identifiers()->requestIdentifier("creature", warMachine, [art, variant](si32 id)
+		{
+			art->warMachine = CreatureID(id);
+
+			// Variants deploy the same machine; the reverse lookup denotes its original artifact.
+			if(!variant)
+				LIBRARY->creh->objects.at(id)->warMachine = art->id;
+		});
+	}
+}
+
 std::shared_ptr<CArtifact> CArtHandler::loadFromJson(const std::string & scope, const JsonNode & node, const std::string & identifier, size_t index)
 {
 	assert(identifier.find(':') == std::string::npos);
@@ -177,6 +200,10 @@ std::shared_ptr<CArtifact> CArtHandler::loadFromJson(const std::string & scope, 
 
 	const JsonNode & graphics = node["graphics"];
 	art->image = graphics["image"].String();
+	if(!graphics["battleAnimation"].isNull())
+		art->battleAnimation = AnimationPath::fromJson(graphics["battleAnimation"]);
+	art->creatureIconSmall = graphics["creatureIconSmall"].String();
+	art->creatureIconLarge = graphics["creatureIconLarge"].String();
 
 	if(!graphics["scenarioBonus"].isNull())
 		art->scenarioBonus = graphics["scenarioBonus"].String();
@@ -227,17 +254,7 @@ std::shared_ptr<CArtifact> CArtHandler::loadFromJson(const std::string & scope, 
 		art->instanceBonuses.push_back(bonus);
 	}
 
-	const JsonNode & warMachine = node["warMachine"];
-	if(!warMachine.isNull())
-	{
-		LIBRARY->identifiers()->requestIdentifier("creature", warMachine, [art](si32 id)
-		{
-			art->warMachine = CreatureID(id);
-
-			//this assumes that creature object is stored before registration
-			LIBRARY->creh->objects.at(id)->warMachine = art->id;
-		});
-	}
+	loadWarMachine(art, node);
 
 	LIBRARY->identifiers()->requestIdentifier(scope, "object", "artifact", [scope, art](si32 index)
 	{
@@ -276,18 +293,20 @@ std::shared_ptr<CArtifact> CArtHandler::loadFromJson(const std::string & scope, 
 		}
 	}
 
-	// Some bonuses must be located in the instance.
+	// Some bonuses must be located in the instance. Collect them first: removeBonus erases
+	// from the exported list, which must not happen while iterating it.
+	std::vector<std::shared_ptr<Bonus>> instanceOnly;
 	for(const auto & b : art->getExportedBonusList())
-	{
 		if(std::dynamic_pointer_cast<const HasChargesLimiter>(b->limiter))
-		{
-			b->source = BonusSource::ARTIFACT;
-			b->duration = BonusDuration::PERMANENT;
-			b->description.appendTextID(art->getNameTextID());
-			b->description.appendRawString(" %+d");
-			art->instanceBonuses.push_back(b);
-			art->removeBonus(b);
-		}
+			instanceOnly.push_back(b);
+	for(const auto & b : instanceOnly)
+	{
+		b->source = BonusSource::ARTIFACT;
+		b->duration = BonusDuration::PERMANENT;
+		b->description.appendTextID(art->getNameTextID());
+		b->description.appendRawString(" %+d");
+		art->instanceBonuses.push_back(b);
+		art->removeBonus(b);
 	}
 
 	return art;

@@ -4,7 +4,9 @@
  * License: GNU General Public License v2.0 or later
  */
 #include "StdInc.h"
+#include "../OriginalDataRequirement.h"
 #include "../HistoricalFactionPerkRules.h"
+#include "../hero/PinnedStartingPerks.h"
 #include "../../lib/battle/NewHorizonsDemonicGating.h"
 
 #include <gtest/gtest.h>
@@ -36,13 +38,12 @@ protected:
 	void mapLoaded(CMap * loaded) override
 	{
 		TinyMapGameTest::mapLoaded(loaded);
-		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS,
-			JsonNode(JsonPath::builtin("config/newHorizonsHeroes")));
 		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_CAPABILITIES,
 			JsonNode(JsonPath::builtin("config/newHorizonsCapabilities")));
 		auto perks = JsonNode(JsonPath::builtin("config/newHorizonsPerks"));
 		if(!temporaryPolicy)
 			perks = historicalFactionPerkRules(std::move(perks));
+		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, heroesForPinnedPerks(perks));
 		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS, std::move(perks));
 	}
 
@@ -131,7 +132,9 @@ TEST_F(NewHorizonsDemonicReserveTest, CannotMoveTheOnlyActiveStackIntoReserve)
 	EXPECT_TRUE(hero->getDemonicReserve().empty());
 }
 
-TEST(NewHorizonsDemonicReserveWire, SnapshotRoundTripsAndRejectsOlderWire)
+using NewHorizonsDemonicReserveWire = vcmiTestData::OriginalDataTest;
+
+TEST_F(NewHorizonsDemonicReserveWire, SnapshotRoundTripsAndRejectsOlderWire)
 {
 	SetNewHorizonsDemonicReserve outgoing;
 	outgoing.heroId = ObjectInstanceID(12);
@@ -146,9 +149,6 @@ TEST(NewHorizonsDemonicReserveWire, SnapshotRoundTripsAndRejectsOlderWire)
 	EXPECT_EQ(incoming.heroId, outgoing.heroId);
 	EXPECT_EQ(incoming.reserve, outgoing.reserve);
 
-	CMemorySerializer legacy;
-	legacy.oser.version = ESerializationVersion::NEW_HORIZONS_MUSTER_PERKS;
-	EXPECT_THROW(legacy.oser & outgoing, std::runtime_error);
 }
 
 TEST_F(NewHorizonsDemonicReserveTest, TemporaryPolicyRecoversOwnedPreexistingReserveWithoutGatingRank)

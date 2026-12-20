@@ -121,13 +121,17 @@ std::string detailText(const newHorizonsHeroes::LeadershipStackReadout & readout
 	boost::replace_all(text, "%EFFECTIVE_LEADERSHIP%", std::to_string(readout.effectiveLeadership));
 	boost::replace_all(text, "%REQUIREMENT%", std::to_string(readout.requirement));
 	boost::replace_all(text, "%EFFECTIVE_COUNT%", decimal(readout.effectiveCount()));
+	if(readout.bypassed)
+		text += "\n\nLeadership bypass is enabled. All creatures contribute their full damage.";
 	return text;
 }
 
 std::string heroDetailText(const CGHeroInstance & hero)
 {
 	const auto readout = newHorizonsHeroes::leadershipHeroReadout(hero);
-	auto text = LIBRARY->generaltexth->translate("new-horizons.leadership.heroHelp");
+	// Soft explains reduced damage beyond capacity; Hard explains the stack maximum.
+	auto text = LIBRARY->generaltexth->translate(leadershipModes::capsStackAdmission(newHorizonsHeroes::matchLeadershipMode(&hero))
+		? "new-horizons.leadership.hard.heroHelp" : "new-horizons.leadership.heroHelp");
 	boost::replace_all(text, "%BASE%", std::to_string(readout.baseLeadership));
 	boost::replace_all(text, "%AUTHORITY%", std::to_string(readout.authorityBonusPercent));
 	boost::replace_all(text, "%RANK_EFFECTIVE%", std::to_string(readout.effectiveLeadership));
@@ -139,6 +143,8 @@ bool ReadoutCache::matches(const CGHeroInstance * owner, CreatureID type, int64_
 {
 	return valid && hero == owner && context == capture && creature == type && count == amount
 		&& policyVersion == capturedPolicy(owner)
+		&& bypassed == newHorizonsHeroes::leadershipBypassed(owner)
+		&& mode == newHorizonsHeroes::matchLeadershipMode(owner)
 		&& (!owner || (bonusVersion == owner->getTreeVersion() && level == owner->level
 			&& skills == owner->secSkills && perks == owner->getPerkState().getSelected()))
 		&& composition == armyComposition(army);
@@ -154,6 +160,8 @@ void ReadoutCache::capture(const CGHeroInstance * owner, CreatureID type, int64_
 	bonusVersion = owner ? owner->getTreeVersion() : -1;
 	level = owner ? owner->level : 0;
 	policyVersion = capturedPolicy(owner);
+	bypassed = newHorizonsHeroes::leadershipBypassed(owner);
+	mode = newHorizonsHeroes::matchLeadershipMode(owner);
 	if(owner)
 	{
 		skills = owner->secSkills;

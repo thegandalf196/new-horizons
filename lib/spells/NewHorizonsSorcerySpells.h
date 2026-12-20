@@ -16,8 +16,10 @@ DLL_LINKAGE std::optional<BattleHex> forcedRecallDestination(const CBattleInfoCa
 	const battle::Unit & unit, BattleHex anchor);
 DLL_LINKAGE std::optional<BattleHex> forcedRecallDestination(const CBattleInfoCallback & battle,
 	const battle::Unit & unit);
-/// Caster scaling only: intentionally excludes every recipient magical defense.
-DLL_LINKAGE int64_t forceLanceDamage(const spells::Mechanics & mechanics);
+/// Caster scaling only: intentionally excludes every older recipient magical
+/// defense. Under the Resistance rules the target's Magic Resistance and Spell
+/// Grounding apply; without a target the number is the one before them.
+DLL_LINKAGE int64_t forceLanceDamage(const spells::Mechanics & mechanics, const battle::Unit * target = nullptr);
 DLL_LINKAGE Bonus forceLancePin(SpellID spell);
 }
 namespace nativeSpells

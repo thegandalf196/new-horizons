@@ -6,6 +6,7 @@
 #include "BattleCreatureKillRewards.h"
 #include "../CGameHandler.h"
 #include <set>
+#include "../../lib/battle/SupportMachineMarkers.h"
 #include "../../lib/battle/BattleInfo.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
 #include "../../lib/battle/NewHorizonsSoulHarvest.h"
@@ -29,8 +30,10 @@ void recordHostileKills(const CBattleInfoCallback & battle, const battle::Unit &
 void publishStrike(CGameHandler & handler, const CBattleInfoCallback & battle, BattleAttack & attack, bool harvested)
 {
 	handler.sendAndApply(attack);
-	if(!harvested)
-		return;
+	if(harvested) publishHarvest(handler, battle, attack);
+}
+void publishHarvest(CGameHandler & handler, const CBattleInfoCallback & battle, const BattleAttack & attack)
+{
 	const auto * actor = battle.battleGetUnitByID(attack.stackAttacking);
 	const auto * resurrection = SpellID(SpellID::RESURRECTION).toSpell();
 	if(!actor || !resurrection)
@@ -59,7 +62,9 @@ void recordPredictedEnemyDestruction(const CBattleInfoCallback & battle, const b
 	for(const auto & hit : hits)
 	{
 		const auto * victim = battle.battleGetUnitByID(hit.stackAttacked);
-		if(victim && hit.killed() && !hit.willRebirth() && battle.battleMatchOwner(actor, victim))
+		// A destroyed Cart or Tent (a few hit markers) is no Pursuit-worthy kill.
+		if(victim && hit.killed() && !hit.willRebirth() && battle.battleMatchOwner(actor, victim)
+			&& !supportMachineMarkers::isMarkerMachine(*victim))
 		{
 			*destroyedEnemyOut = true;
 			return;
@@ -89,7 +94,7 @@ bool finishStrike(const CBattleInfoCallback & battle, battle::CUnitState & actor
 		killedCreatures += std::min<int64_t>(hit.killedAmount,
 			newHorizonsSoulHarvest::casualtiesAfterHit(*state, victim->getCount(), false));
 	}
-	const bool harvested = newHorizonsSoulHarvest::grant(actor, killedCreatures);
+	const bool harvested = newHorizonsSoulHarvest::grant(battle, actor, killedCreatures);
 	actor.afterAttack(ranged, counter, physical);
 	return harvested;
 }

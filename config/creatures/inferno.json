@@ -288,10 +288,20 @@
 			{
 				"type" : "FLYING"
 			},
-			"immuneToFire" :
+			"fireDamageImmunity" :
 			{
-				"type" : "SPELL_SCHOOL_IMMUNITY",
-				"subtype" : "fire"
+				"type" : "ELEMENTAL_SPELL_DAMAGE_RECEIVED",
+				"subtype" : "spellElementFire",
+				"val" : -100,
+				"description" : "{Fire Immunity}\nImmune to Fire damage."
+			},
+			"flameBody" :
+			{
+				"type" : "RESISTANCE",
+				"subtype" : "resistanceMagic",
+				"val" : 1500,
+				"valueType" : "ADDITIVE_VALUE",
+				"description" : "{Flame Body}\n+15% Magic Resistance."
 			},
 			"hateGenies" :
 			{
@@ -341,10 +351,20 @@
 				// only the strongest fire shield is active, so the spell does not add to this one
 				"stacking" : "fireShield"
 			},
-			"immuneToFire" :
+			"fireDamageImmunity" :
 			{
-				"type" : "SPELL_SCHOOL_IMMUNITY",
-				"subtype" : "fire"
+				"type" : "ELEMENTAL_SPELL_DAMAGE_RECEIVED",
+				"subtype" : "spellElementFire",
+				"val" : -100,
+				"description" : "{Fire Immunity}\nImmune to Fire damage."
+			},
+			"flameBody" :
+			{
+				"type" : "RESISTANCE",
+				"subtype" : "resistanceMagic",
+				"val" : 1500,
+				"valueType" : "ADDITIVE_VALUE",
+				"description" : "{Flame Body}\n+15% Magic Resistance."
 			},
 			"hateGenies" :
 			{

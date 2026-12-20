@@ -4,7 +4,8 @@
  */
 #include "StdInc.h"
 
-#include "HeroCommandFixture.h"
+#include "HistoricalOrderFixture.h"
+#include "HistoricalLeadershipOrderRules.h"
 
 #include "../../../lib/GameConstants.h"
 #include "../../../lib/IGameSettings.h"
@@ -42,6 +43,8 @@ JsonNode legacyCommandRules()
 class NewHorizonsCommandEfficiencyTest : public HeroCommandFixture
 {
 protected:
+	bool useLeadershipFormula = false;
+
 	void SetUp() override
 	{
 		HeroCommandFixture::SetUp();
@@ -52,6 +55,11 @@ protected:
 	void mapLoaded(CMap * loaded) override
 	{
 		HeroCommandFixture::mapLoaded(loaded);
+		if(useLeadershipFormula)
+		{
+			historicalOrderTest::install(*loaded, historicalLeadershipOrderRules());
+			return;
+		}
 		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS,
 			JsonNode(JsonPath::builtin("config/newHorizonsPerks")));
 	}
@@ -160,6 +168,7 @@ TEST_F(NewHorizonsCommandEfficiencyTest, AttributeTermsUseOneFinalRoundingStep)
 
 TEST_F(NewHorizonsCommandEfficiencyTest, VeteranCommanderOnlyScalesSecondWindLeadershipAndUsesOrderSnapshot)
 {
+	useLeadershipFormula = true;
 	prepareCommand(MasteryLevel::BASIC);
 	const auto capacityBefore = attackerSideHero->getLeadershipCapacity();
 	ASSERT_TRUE(capacityBefore);
@@ -201,8 +210,11 @@ TEST_F(NewHorizonsCommandEfficiencyTest, LegacyRulesDoNotGainCanonicalCommanderP
 {
 	prepareCommand(MasteryLevel::BASIC);
 	selectCommandPerk(AGGRESSIVE_COMMANDER);
-	const auto rules = legacyCommandRules();
+	auto rules = legacyCommandRules();
+	ASSERT_THROW(heroCommands::validateRules(rules), std::runtime_error);
+	rules["commandResourcePolicyVersion"].Integer() = 1;
 	ASSERT_NO_THROW(heroCommands::validateRules(rules));
+	ASSERT_TRUE(heroCommands::supportedByRules(rules, HeroCommand::CHARGE));
 	EXPECT_FALSE(heroCommands::supportedByRules(rules, HeroCommand::AGGRESSIVE));
 
 	const auto effects = heroCommands::bonuses(rules, HeroCommand::CHARGE, *attackerSideHero);

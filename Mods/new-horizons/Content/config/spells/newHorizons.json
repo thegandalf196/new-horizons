@@ -390,7 +390,7 @@
 		"levels": {
 			"none": {
 				"range": "0",
-				"description": "Protect one friendly or enemy stack for 2 rounds, but reduce its Morale and Luck by 10. Physical and magical damage reduction = min(80%, 50% + 0.15% x Spell Power); Chaos rank and Spellcraft scale only the Spell Power term. Paradox Shield adds 10 percentage points; total physical reduction remains capped at 80%, while this spell's magical reduction can reach 90%. Protection does not block non-damaging magic.",
+				"description": "Protect one friendly or enemy stack for 2 rounds, but reduce its Morale and Luck by 10. Its Melee, Ranged and Magic Resistance rise by min(50%, 35% + 0.15% x Spell Power); Chaos rank and Spellcraft scale only the Spell Power term. A recast refreshes the shield. With Paradox Shield the stack also ignores Resistance penetration.",
 				"cost": 23,
 				"power": 0,
 				"battleEffects": {
@@ -399,14 +399,14 @@
 						"bonus": {
 							"physicalDamageReduction": {
 								"type": "PHYSICAL_DAMAGE_REDUCTION_BASIS_POINTS",
-								"val": 5000,
+								"val": 3500,
 								"valueType": "INDEPENDENT_MAX",
 								"duration": "N_TURNS"
 							},
 							"magicalDamageReduction": {
 								"type": "SPELL_DAMAGE_REDUCTION_BASIS_POINTS",
 								"subtype": "any",
-								"val": 5000,
+								"val": 3500,
 								"valueType": "INDEPENDENT_MAX",
 								"duration": "N_TURNS"
 							},
@@ -433,7 +433,7 @@
 			},
 			"basic": {
 				"range": "0",
-				"description": "Protect one friendly or enemy stack for 2 rounds, but reduce its Morale and Luck by 10. Physical and magical damage reduction = min(80%, 50% + 0.15% x Spell Power); Chaos rank and Spellcraft scale only the Spell Power term. Paradox Shield adds 10 percentage points; total physical reduction remains capped at 80%, while this spell's magical reduction can reach 90%. Protection does not block non-damaging magic.",
+				"description": "Protect one friendly or enemy stack for 2 rounds, but reduce its Morale and Luck by 10. Its Melee, Ranged and Magic Resistance rise by min(50%, 35% + 0.15% x Spell Power); Chaos rank and Spellcraft scale only the Spell Power term. A recast refreshes the shield. With Paradox Shield the stack also ignores Resistance penetration.",
 				"cost": 23,
 				"power": 0,
 				"battleEffects": {
@@ -442,14 +442,14 @@
 						"bonus": {
 							"physicalDamageReduction": {
 								"type": "PHYSICAL_DAMAGE_REDUCTION_BASIS_POINTS",
-								"val": 5000,
+								"val": 3500,
 								"valueType": "INDEPENDENT_MAX",
 								"duration": "N_TURNS"
 							},
 							"magicalDamageReduction": {
 								"type": "SPELL_DAMAGE_REDUCTION_BASIS_POINTS",
 								"subtype": "any",
-								"val": 5000,
+								"val": 3500,
 								"valueType": "INDEPENDENT_MAX",
 								"duration": "N_TURNS"
 							},
@@ -476,7 +476,7 @@
 			},
 			"advanced": {
 				"range": "0",
-				"description": "Protect one friendly or enemy stack for 2 rounds, but reduce its Morale and Luck by 10. Physical and magical damage reduction = min(80%, 50% + 0.15% x Spell Power); Chaos rank and Spellcraft scale only the Spell Power term. Paradox Shield adds 10 percentage points; total physical reduction remains capped at 80%, while this spell's magical reduction can reach 90%. Protection does not block non-damaging magic.",
+				"description": "Protect one friendly or enemy stack for 2 rounds, but reduce its Morale and Luck by 10. Its Melee, Ranged and Magic Resistance rise by min(50%, 35% + 0.15% x Spell Power); Chaos rank and Spellcraft scale only the Spell Power term. A recast refreshes the shield. With Paradox Shield the stack also ignores Resistance penetration.",
 				"cost": 23,
 				"power": 0,
 				"battleEffects": {
@@ -485,14 +485,14 @@
 						"bonus": {
 							"physicalDamageReduction": {
 								"type": "PHYSICAL_DAMAGE_REDUCTION_BASIS_POINTS",
-								"val": 5000,
+								"val": 3500,
 								"valueType": "INDEPENDENT_MAX",
 								"duration": "N_TURNS"
 							},
 							"magicalDamageReduction": {
 								"type": "SPELL_DAMAGE_REDUCTION_BASIS_POINTS",
 								"subtype": "any",
-								"val": 5000,
+								"val": 3500,
 								"valueType": "INDEPENDENT_MAX",
 								"duration": "N_TURNS"
 							},
@@ -519,7 +519,7 @@
 			},
 			"expert": {
 				"range": "0",
-				"description": "Protect one friendly or enemy stack for 2 rounds, but reduce its Morale and Luck by 10. Physical and magical damage reduction = min(80%, 50% + 0.15% x Spell Power); Chaos rank and Spellcraft scale only the Spell Power term. Paradox Shield adds 10 percentage points; total physical reduction remains capped at 80%, while this spell's magical reduction can reach 90%. Protection does not block non-damaging magic.",
+				"description": "Protect one friendly or enemy stack for 2 rounds, but reduce its Morale and Luck by 10. Its Melee, Ranged and Magic Resistance rise by min(50%, 35% + 0.15% x Spell Power); Chaos rank and Spellcraft scale only the Spell Power term. A recast refreshes the shield. With Paradox Shield the stack also ignores Resistance penetration.",
 				"cost": 23,
 				"power": 0,
 				"battleEffects": {
@@ -528,14 +528,14 @@
 						"bonus": {
 							"physicalDamageReduction": {
 								"type": "PHYSICAL_DAMAGE_REDUCTION_BASIS_POINTS",
-								"val": 5000,
+								"val": 3500,
 								"valueType": "INDEPENDENT_MAX",
 								"duration": "N_TURNS"
 							},
 							"magicalDamageReduction": {
 								"type": "SPELL_DAMAGE_REDUCTION_BASIS_POINTS",
 								"subtype": "any",
-								"val": 5000,
+								"val": 3500,
 								"valueType": "INDEPENDENT_MAX",
 								"duration": "N_TURNS"
 							},
@@ -840,7 +840,7 @@
 		"levels" : {
 			"none" : {
 				"range" : "X",
-				"description" : "Shield the entire friendly army for 2 rounds against physical ranged projectiles, including siege shots. Reduce their damage by min(80%, 50% + 0.15% x Spell Power). Light rank strengthens only the Spell Power term; Aegis increases that term by 20%. Melee, spells, magical beams and explosions are unaffected.",
+				"description" : "Friendly stacks gain Ranged Resistance equal to min(35%, 25% + 0.10% x Spell Power) for 2 rounds, against physical ranged attacks including siege shots. Light rank strengthens only the Spell Power term; Aegis increases that term by 20%. Melee, spells, magical shots and explosions are unaffected.",
 				"cost" : 13,
 				"power" : 0,
 				"battleEffects" : {"heavenlyGale" : {"type" : "timed", "bonus" : {"rangedProjectileReduction" : {"val" : 5000, "type" : "HEAVENLY_GALE", "duration" : "N_TURNS", "turns" : 2}}}},
@@ -848,7 +848,7 @@
 			},
 			"basic" : {
 				"range" : "X",
-				"description" : "Shield the entire friendly army for 2 rounds against physical ranged projectiles, including siege shots. Reduce their damage by min(80%, 50% + 0.15% x Spell Power). Light rank strengthens only the Spell Power term; Aegis increases that term by 20%. Melee, spells, magical beams and explosions are unaffected.",
+				"description" : "Friendly stacks gain Ranged Resistance equal to min(35%, 25% + 0.10% x Spell Power) for 2 rounds, against physical ranged attacks including siege shots. Light rank strengthens only the Spell Power term; Aegis increases that term by 20%. Melee, spells, magical shots and explosions are unaffected.",
 				"cost" : 13,
 				"power" : 0,
 				"battleEffects" : {"heavenlyGale" : {"type" : "timed", "bonus" : {"rangedProjectileReduction" : {"val" : 5000, "type" : "HEAVENLY_GALE", "duration" : "N_TURNS", "turns" : 2}}}},
@@ -856,7 +856,7 @@
 			},
 			"advanced" : {
 				"range" : "X",
-				"description" : "Shield the entire friendly army for 2 rounds against physical ranged projectiles, including siege shots. Reduce their damage by min(80%, 50% + 0.15% x Spell Power). Light rank strengthens only the Spell Power term; Aegis increases that term by 20%. Melee, spells, magical beams and explosions are unaffected.",
+				"description" : "Friendly stacks gain Ranged Resistance equal to min(35%, 25% + 0.10% x Spell Power) for 2 rounds, against physical ranged attacks including siege shots. Light rank strengthens only the Spell Power term; Aegis increases that term by 20%. Melee, spells, magical shots and explosions are unaffected.",
 				"cost" : 13,
 				"power" : 0,
 				"battleEffects" : {"heavenlyGale" : {"type" : "timed", "bonus" : {"rangedProjectileReduction" : {"val" : 5000, "type" : "HEAVENLY_GALE", "duration" : "N_TURNS", "turns" : 2}}}},
@@ -864,7 +864,7 @@
 			},
 			"expert" : {
 				"range" : "X",
-				"description" : "Shield the entire friendly army for 2 rounds against physical ranged projectiles, including siege shots. Reduce their damage by min(80%, 50% + 0.15% x Spell Power). Light rank strengthens only the Spell Power term; Aegis increases that term by 20%. Melee, spells, magical beams and explosions are unaffected.",
+				"description" : "Friendly stacks gain Ranged Resistance equal to min(35%, 25% + 0.10% x Spell Power) for 2 rounds, against physical ranged attacks including siege shots. Light rank strengthens only the Spell Power term; Aegis increases that term by 20%. Melee, spells, magical shots and explosions are unaffected.",
 				"cost" : 13,
 				"power" : 0,
 				"battleEffects" : {"heavenlyGale" : {"type" : "timed", "bonus" : {"rangedProjectileReduction" : {"val" : 5000, "type" : "HEAVENLY_GALE", "duration" : "N_TURNS", "turns" : 2}}}},
@@ -1141,7 +1141,7 @@
 		"levels": {
 			"base": {
 				"range": "0",
-				"description": "Select one friendly and one enemy stack. Exchange all transferable temporary magical buffs and debuffs, preserving captured strength and remaining duration. Effects illegal for their recipient stay where they are. Orders, intrinsic or permanent effects, equipment, terrain, summoned identity, transformations and explicitly non-transferable effects do not move. Reality Breaker permits any two legal stacks. If a hostile endpoint resists, neither stack exchanges effects.",
+				"description": "Select one friendly and one enemy stack. Exchange all transferable temporary magical buffs and debuffs, preserving captured strength and remaining duration. Effects illegal for their recipient stay where they are. Orders, intrinsic or permanent effects, equipment, terrain, summoned identity, transformations and explicitly non-transferable effects do not move. Reality Breaker permits any two legal stacks. If the hostile endpoint is immune to the spell, neither stack exchanges effects.",
 				"cost": 15,
 				"power": 0,
 				"targetModifier": {"smart": false},
@@ -1419,7 +1419,7 @@
 		"levels": {
 			"none": {
 				"range": "0",
-				"description": "Choose one friendly living, non-mechanical stack. It gains at least double offensive attacks, unlimited retaliations, Flying and native Jousting (+5% damage per charged hex). Existing stronger abilities are retained. Only one stack per original army may be Chosen; a successful recast replaces the previous effect. Nominal duration is min(4, 2 + floor(School coefficient x raw Spell Power / 150)); Expert Light coefficient is 1.45. Spellcraft does not strengthen this duration.",
+				"description": "Choose one friendly living, non-mechanical stack. It gains at least double offensive attacks, unlimited retaliations, Flying and intrinsic creature Charge (+5% damage per charged hex). Existing stronger abilities are retained. Only one stack per original army may be Chosen; a successful recast replaces the previous effect. Nominal duration is min(4, 2 + floor(School coefficient x raw Spell Power / 150)); Expert Light coefficient is 1.45. Spellcraft does not strengthen this duration.",
 				"cost": 25,
 				"power": 0,
 				"battleEffects": {
@@ -1433,7 +1433,7 @@
 			},
 			"basic": {
 				"range": "0",
-				"description": "Choose one friendly living, non-mechanical stack. It gains at least double offensive attacks, unlimited retaliations, Flying and native Jousting (+5% damage per charged hex). Existing stronger abilities are retained. Only one stack per original army may be Chosen; a successful recast replaces the previous effect. Nominal duration is min(4, 2 + floor(School coefficient x raw Spell Power / 150)); Expert Light coefficient is 1.45. Spellcraft does not strengthen this duration.",
+				"description": "Choose one friendly living, non-mechanical stack. It gains at least double offensive attacks, unlimited retaliations, Flying and intrinsic creature Charge (+5% damage per charged hex). Existing stronger abilities are retained. Only one stack per original army may be Chosen; a successful recast replaces the previous effect. Nominal duration is min(4, 2 + floor(School coefficient x raw Spell Power / 150)); Expert Light coefficient is 1.45. Spellcraft does not strengthen this duration.",
 				"cost": 25,
 				"power": 0,
 				"battleEffects": {
@@ -1447,7 +1447,7 @@
 			},
 			"advanced": {
 				"range": "0",
-				"description": "Choose one friendly living, non-mechanical stack. It gains at least double offensive attacks, unlimited retaliations, Flying and native Jousting (+5% damage per charged hex). Existing stronger abilities are retained. Only one stack per original army may be Chosen; a successful recast replaces the previous effect. Nominal duration is min(4, 2 + floor(School coefficient x raw Spell Power / 150)); Expert Light coefficient is 1.45. Spellcraft does not strengthen this duration.",
+				"description": "Choose one friendly living, non-mechanical stack. It gains at least double offensive attacks, unlimited retaliations, Flying and intrinsic creature Charge (+5% damage per charged hex). Existing stronger abilities are retained. Only one stack per original army may be Chosen; a successful recast replaces the previous effect. Nominal duration is min(4, 2 + floor(School coefficient x raw Spell Power / 150)); Expert Light coefficient is 1.45. Spellcraft does not strengthen this duration.",
 				"cost": 25,
 				"power": 0,
 				"battleEffects": {
@@ -1461,7 +1461,7 @@
 			},
 			"expert": {
 				"range": "0",
-				"description": "Choose one friendly living, non-mechanical stack. It gains at least double offensive attacks, unlimited retaliations, Flying and native Jousting (+5% damage per charged hex). Existing stronger abilities are retained. Only one stack per original army may be Chosen; a successful recast replaces the previous effect. Nominal duration is min(4, 2 + floor(School coefficient x raw Spell Power / 150)); Expert Light coefficient is 1.45. Spellcraft does not strengthen this duration.",
+				"description": "Choose one friendly living, non-mechanical stack. It gains at least double offensive attacks, unlimited retaliations, Flying and intrinsic creature Charge (+5% damage per charged hex). Existing stronger abilities are retained. Only one stack per original army may be Chosen; a successful recast replaces the previous effect. Nominal duration is min(4, 2 + floor(School coefficient x raw Spell Power / 150)); Expert Light coefficient is 1.45. Spellcraft does not strengthen this duration.",
 				"cost": 25,
 				"power": 0,
 				"battleEffects": {
@@ -1518,7 +1518,7 @@
 		"levels": {
 			"none": {
 				"range": "X",
-				"description": "Empower the friendly army for 3 rounds: Attack and Defense min(6, 3 + floor(Spell Power / 75)); flat Initiative min(3, 1 + floor(Spell Power / 100)); Magical Damage Reduction min(25%, 12% + 0.065% x Spell Power), combining multiplicatively with other sources. Negative Morale is treated as 0. Light rank strengthens only the Spell Power terms. Crusader adds 1 round.",
+				"description": "Empower the friendly army for 3 rounds: Attack and Defense min(6, 3 + floor(Spell Power / 75)); flat Initiative min(3, 1 + floor(Spell Power / 100)); Magic Resistance min(20%, 10% + 0.05% x Spell Power). Negative Morale is treated as 0. Light rank strengthens only the Spell Power terms. Crusader adds 1 round.",
 				"cost": 24,
 				"power": 0,
 				"battleEffects": {
@@ -1546,7 +1546,7 @@
 								"turns": 3
 							},
 							"magicalDamageReduction": {
-								"val": 1200,
+								"val": 1000,
 								"type": "SPELL_DAMAGE_REDUCTION_BASIS_POINTS",
 								"subtype": "any",
 								"duration": "N_TURNS",
@@ -1567,7 +1567,7 @@
 			},
 			"basic": {
 				"range": "X",
-				"description": "Empower the friendly army for 3 rounds: Attack and Defense min(6, 3 + floor(Spell Power / 75)); flat Initiative min(3, 1 + floor(Spell Power / 100)); Magical Damage Reduction min(25%, 12% + 0.065% x Spell Power), combining multiplicatively with other sources. Negative Morale is treated as 0. Light rank strengthens only the Spell Power terms. Crusader adds 1 round.",
+				"description": "Empower the friendly army for 3 rounds: Attack and Defense min(6, 3 + floor(Spell Power / 75)); flat Initiative min(3, 1 + floor(Spell Power / 100)); Magic Resistance min(20%, 10% + 0.05% x Spell Power). Negative Morale is treated as 0. Light rank strengthens only the Spell Power terms. Crusader adds 1 round.",
 				"cost": 24,
 				"power": 0,
 				"battleEffects": {
@@ -1595,7 +1595,7 @@
 								"turns": 3
 							},
 							"magicalDamageReduction": {
-								"val": 1200,
+								"val": 1000,
 								"type": "SPELL_DAMAGE_REDUCTION_BASIS_POINTS",
 								"subtype": "any",
 								"duration": "N_TURNS",
@@ -1616,7 +1616,7 @@
 			},
 			"advanced": {
 				"range": "X",
-				"description": "Empower the friendly army for 3 rounds: Attack and Defense min(6, 3 + floor(Spell Power / 75)); flat Initiative min(3, 1 + floor(Spell Power / 100)); Magical Damage Reduction min(25%, 12% + 0.065% x Spell Power), combining multiplicatively with other sources. Negative Morale is treated as 0. Light rank strengthens only the Spell Power terms. Crusader adds 1 round.",
+				"description": "Empower the friendly army for 3 rounds: Attack and Defense min(6, 3 + floor(Spell Power / 75)); flat Initiative min(3, 1 + floor(Spell Power / 100)); Magic Resistance min(20%, 10% + 0.05% x Spell Power). Negative Morale is treated as 0. Light rank strengthens only the Spell Power terms. Crusader adds 1 round.",
 				"cost": 24,
 				"power": 0,
 				"battleEffects": {
@@ -1644,7 +1644,7 @@
 								"turns": 3
 							},
 							"magicalDamageReduction": {
-								"val": 1200,
+								"val": 1000,
 								"type": "SPELL_DAMAGE_REDUCTION_BASIS_POINTS",
 								"subtype": "any",
 								"duration": "N_TURNS",
@@ -1665,7 +1665,7 @@
 			},
 			"expert": {
 				"range": "X",
-				"description": "Empower the friendly army for 3 rounds: Attack and Defense min(6, 3 + floor(Spell Power / 75)); flat Initiative min(3, 1 + floor(Spell Power / 100)); Magical Damage Reduction min(25%, 12% + 0.065% x Spell Power), combining multiplicatively with other sources. Negative Morale is treated as 0. Light rank strengthens only the Spell Power terms. Crusader adds 1 round.",
+				"description": "Empower the friendly army for 3 rounds: Attack and Defense min(6, 3 + floor(Spell Power / 75)); flat Initiative min(3, 1 + floor(Spell Power / 100)); Magic Resistance min(20%, 10% + 0.05% x Spell Power). Negative Morale is treated as 0. Light rank strengthens only the Spell Power terms. Crusader adds 1 round.",
 				"cost": 24,
 				"power": 0,
 				"battleEffects": {
@@ -1693,7 +1693,7 @@
 								"turns": 3
 							},
 							"magicalDamageReduction": {
-								"val": 1200,
+								"val": 1000,
 								"type": "SPELL_DAMAGE_REDUCTION_BASIS_POINTS",
 								"subtype": "any",
 								"duration": "N_TURNS",
@@ -1745,7 +1745,7 @@
 		"levels" : {
 			"none" : {
 				"range" : "0",
-				"description" : "Grant one friendly stack Magical Damage Reduction equal to min(60%, 30% + 0.20% x Spell Power) for 2 rounds. Light rank strengthens only the Spell Power term. This protects against magical damage, not non-damaging spell effects.",
+				"description" : "Grant one friendly stack Magic Resistance equal to min(40%, 25% + 0.15% x Spell Power) for 2 rounds. Light rank strengthens only the Spell Power term. Magic Resistance reduces magical damage and weakens hostile spell effects.",
 				"cost" : 8,
 				"power" : 0,
 				"battleEffects" : {
@@ -1753,7 +1753,7 @@
 						"type" : "timed",
 						"bonus" : {
 							"magicalDamageReduction" : {
-								"val" : 30,
+								"val" : 25,
 								"type" : "SPELL_DAMAGE_REDUCTION",
 								"subtype" : "any",
 								"duration" : "N_TURNS",
@@ -1766,7 +1766,7 @@
 			},
 			"basic" : {
 				"range" : "0",
-				"description" : "Grant one friendly stack Magical Damage Reduction equal to min(60%, 30% + 0.20% x Spell Power) for 2 rounds. Light rank strengthens only the Spell Power term. This protects against magical damage, not non-damaging spell effects.",
+				"description" : "Grant one friendly stack Magic Resistance equal to min(40%, 25% + 0.15% x Spell Power) for 2 rounds. Light rank strengthens only the Spell Power term. Magic Resistance reduces magical damage and weakens hostile spell effects.",
 				"cost" : 8,
 				"power" : 0,
 				"battleEffects" : {
@@ -1774,7 +1774,7 @@
 						"type" : "timed",
 						"bonus" : {
 							"magicalDamageReduction" : {
-								"val" : 30,
+								"val" : 25,
 								"type" : "SPELL_DAMAGE_REDUCTION",
 								"subtype" : "any",
 								"duration" : "N_TURNS",
@@ -1787,7 +1787,7 @@
 			},
 			"advanced" : {
 				"range" : "0",
-				"description" : "Grant one friendly stack Magical Damage Reduction equal to min(60%, 30% + 0.20% x Spell Power) for 2 rounds. Light rank strengthens only the Spell Power term. This protects against magical damage, not non-damaging spell effects.",
+				"description" : "Grant one friendly stack Magic Resistance equal to min(40%, 25% + 0.15% x Spell Power) for 2 rounds. Light rank strengthens only the Spell Power term. Magic Resistance reduces magical damage and weakens hostile spell effects.",
 				"cost" : 8,
 				"power" : 0,
 				"battleEffects" : {
@@ -1795,7 +1795,7 @@
 						"type" : "timed",
 						"bonus" : {
 							"magicalDamageReduction" : {
-								"val" : 30,
+								"val" : 25,
 								"type" : "SPELL_DAMAGE_REDUCTION",
 								"subtype" : "any",
 								"duration" : "N_TURNS",
@@ -1808,7 +1808,7 @@
 			},
 			"expert" : {
 				"range" : "0",
-				"description" : "Grant one friendly stack Magical Damage Reduction equal to min(60%, 30% + 0.20% x Spell Power) for 2 rounds. Light rank strengthens only the Spell Power term. This protects against magical damage, not non-damaging spell effects.",
+				"description" : "Grant one friendly stack Magic Resistance equal to min(40%, 25% + 0.15% x Spell Power) for 2 rounds. Light rank strengthens only the Spell Power term. Magic Resistance reduces magical damage and weakens hostile spell effects.",
 				"cost" : 8,
 				"power" : 0,
 				"battleEffects" : {
@@ -1816,7 +1816,7 @@
 						"type" : "timed",
 						"bonus" : {
 							"magicalDamageReduction" : {
-								"val" : 30,
+								"val" : 25,
 								"type" : "SPELL_DAMAGE_REDUCTION",
 								"subtype" : "any",
 								"duration" : "N_TURNS",
@@ -1860,7 +1860,7 @@
 		"levels" : {
 			"none" : {
 				"range" : "0",
-				"description" : "Deal 25 + 1.8 x Spell Power Shadow damage to one enemy stack, then heal one friendly stack for 60% of actual damage dealt. Healing affects surviving creatures only; all creature types are valid. Blood Drinker raises the healing to 75%.",
+				"description" : "Deal 25 + 1.8 x Spell Power Shadow damage to one enemy stack, then heal one friendly stack for 60% of actual damage dealt. Choose a surviving ally of any creature type. Heal wounds first, then permanently restore eligible original casualties. Blood Drinker raises the transfer to 75%.",
 				"cost" : 5,
 				"power" : 0,
 				"battleEffects" : {
@@ -1870,7 +1870,7 @@
 			},
 			"basic" : {
 				"range" : "0",
-				"description" : "Deal 25 + 1.8 x Spell Power Shadow damage to one enemy stack, then heal one friendly stack for 60% of actual damage dealt. Healing affects surviving creatures only; all creature types are valid. Blood Drinker raises the healing to 75%.",
+				"description" : "Deal 25 + 1.8 x Spell Power Shadow damage to one enemy stack, then heal one friendly stack for 60% of actual damage dealt. Choose a surviving ally of any creature type. Heal wounds first, then permanently restore eligible original casualties. Blood Drinker raises the transfer to 75%.",
 				"cost" : 5,
 				"power" : 0,
 				"battleEffects" : {
@@ -1880,7 +1880,7 @@
 			},
 			"advanced" : {
 				"range" : "0",
-				"description" : "Deal 25 + 1.8 x Spell Power Shadow damage to one enemy stack, then heal one friendly stack for 60% of actual damage dealt. Healing affects surviving creatures only; all creature types are valid. Blood Drinker raises the healing to 75%.",
+				"description" : "Deal 25 + 1.8 x Spell Power Shadow damage to one enemy stack, then heal one friendly stack for 60% of actual damage dealt. Choose a surviving ally of any creature type. Heal wounds first, then permanently restore eligible original casualties. Blood Drinker raises the transfer to 75%.",
 				"cost" : 5,
 				"power" : 0,
 				"battleEffects" : {
@@ -1890,7 +1890,7 @@
 			},
 			"expert" : {
 				"range" : "0",
-				"description" : "Deal 25 + 1.8 x Spell Power Shadow damage to one enemy stack, then heal one friendly stack for 60% of actual damage dealt. Healing affects surviving creatures only; all creature types are valid. Blood Drinker raises the healing to 75%.",
+				"description" : "Deal 25 + 1.8 x Spell Power Shadow damage to one enemy stack, then heal one friendly stack for 60% of actual damage dealt. Choose a surviving ally of any creature type. Heal wounds first, then permanently restore eligible original casualties. Blood Drinker raises the transfer to 75%.",
 				"cost" : 5,
 				"power" : 0,
 				"battleEffects" : {
@@ -2098,7 +2098,7 @@
 		"levels" : {
 			"none" : {
 				"range" : "0",
-				"description" : "Copy the entire current creature count of one friendly stack for two rounds. The phantom deals normal copied damage, has Phantom Integrity equal to current source health x min(40%, 20% + 0.15% x Spell Power), takes 25% physical damage and 200% magical damage, and leaves no remains or strategic resources. In newer rulesets, Sorcery rank strengthens only the Spell Power-derived Integrity term.",
+				"description" : "Copy the entire current creature count of one friendly stack for two rounds. The phantom deals normal copied damage, has Phantom Integrity equal to twice the current source health x min(40%, 20% + 0.15% x Spell Power), gains +50% Melee and Ranged Resistance, takes 200% magical damage, and leaves no remains or strategic resources. In newer rulesets, Sorcery rank strengthens only the Spell Power-derived Integrity term.",
 				"cost" : 15,
 				"power" : 0,
 				"battleEffects" : {
@@ -2110,7 +2110,7 @@
 			},
 			"basic" : {
 				"range" : "0",
-				"description" : "Copy the entire current creature count of one friendly stack for two rounds. The phantom deals normal copied damage, has Phantom Integrity equal to current source health x min(40%, 20% + 0.15% x Spell Power), takes 25% physical damage and 200% magical damage, and leaves no remains or strategic resources. In newer rulesets, Sorcery rank strengthens only the Spell Power-derived Integrity term.",
+				"description" : "Copy the entire current creature count of one friendly stack for two rounds. The phantom deals normal copied damage, has Phantom Integrity equal to twice the current source health x min(40%, 20% + 0.15% x Spell Power), gains +50% Melee and Ranged Resistance, takes 200% magical damage, and leaves no remains or strategic resources. In newer rulesets, Sorcery rank strengthens only the Spell Power-derived Integrity term.",
 				"cost" : 15,
 				"power" : 0,
 				"battleEffects" : {
@@ -2122,7 +2122,7 @@
 			},
 			"advanced" : {
 				"range" : "0",
-				"description" : "Copy the entire current creature count of one friendly stack for two rounds. The phantom deals normal copied damage, has Phantom Integrity equal to current source health x min(40%, 20% + 0.15% x Spell Power), takes 25% physical damage and 200% magical damage, and leaves no remains or strategic resources. In newer rulesets, Sorcery rank strengthens only the Spell Power-derived Integrity term.",
+				"description" : "Copy the entire current creature count of one friendly stack for two rounds. The phantom deals normal copied damage, has Phantom Integrity equal to twice the current source health x min(40%, 20% + 0.15% x Spell Power), gains +50% Melee and Ranged Resistance, takes 200% magical damage, and leaves no remains or strategic resources. In newer rulesets, Sorcery rank strengthens only the Spell Power-derived Integrity term.",
 				"cost" : 15,
 				"power" : 0,
 				"battleEffects" : {
@@ -2134,7 +2134,7 @@
 			},
 			"expert" : {
 				"range" : "0",
-				"description" : "Copy the entire current creature count of one friendly stack for two rounds. The phantom deals normal copied damage, has Phantom Integrity equal to current source health x min(40%, 20% + 0.15% x Spell Power), takes 25% physical damage and 200% magical damage, and leaves no remains or strategic resources. In newer rulesets, Sorcery rank strengthens only the Spell Power-derived Integrity term.",
+				"description" : "Copy the entire current creature count of one friendly stack for two rounds. The phantom deals normal copied damage, has Phantom Integrity equal to twice the current source health x min(40%, 20% + 0.15% x Spell Power), gains +50% Melee and Ranged Resistance, takes 200% magical damage, and leaves no remains or strategic resources. In newer rulesets, Sorcery rank strengthens only the Spell Power-derived Integrity term.",
 				"cost" : 15,
 				"power" : 0,
 				"battleEffects" : {
@@ -2178,7 +2178,7 @@
 		"levels" : {
 			"none" : {
 				"range" : "0",
-				"description" : "For 3 rounds, mark 25% + 0.15% x Spell Power of damage suffered by surviving creatures as Regenerable, up to 50%. In saved v3 battles, Nature School rank scales only the Spell Power term; Herbalist adds 10 percentage points before the cap. Restore marked health at the start of the stack's next activation; casualties cannot be restored.",
+				"description" : "For 3 rounds, mark 25% + 0.15% x Spell Power of the creature health the stack loses, including health lost with casualties, as Regenerable, up to 50%. In saved v3 battles, Nature School rank scales only the Spell Power term; Herbalist adds 10 percentage points before the cap. At the start of the stack's next activation, the marked health heals wounds first, then permanently restores fallen creatures, up to the stack's size at the start of combat. Summoned stacks only heal wounds; a destroyed stack keeps nothing.",
 				"cost" : 4,
 				"power" : 0,
 				"battleEffects" : {
@@ -2198,7 +2198,7 @@
 			},
 			"basic" : {
 				"range" : "0",
-				"description" : "For 3 rounds, mark 25% + 0.15% x Spell Power of damage suffered by surviving creatures as Regenerable, up to 50%. In saved v3 battles, Nature School rank scales only the Spell Power term; Herbalist adds 10 percentage points before the cap. Restore marked health at the start of the stack's next activation; casualties cannot be restored.",
+				"description" : "For 3 rounds, mark 25% + 0.15% x Spell Power of the creature health the stack loses, including health lost with casualties, as Regenerable, up to 50%. In saved v3 battles, Nature School rank scales only the Spell Power term; Herbalist adds 10 percentage points before the cap. At the start of the stack's next activation, the marked health heals wounds first, then permanently restores fallen creatures, up to the stack's size at the start of combat. Summoned stacks only heal wounds; a destroyed stack keeps nothing.",
 				"cost" : 4,
 				"power" : 0,
 				"battleEffects" : {
@@ -2218,7 +2218,7 @@
 			},
 			"advanced" : {
 				"range" : "0",
-				"description" : "For 3 rounds, mark 25% + 0.15% x Spell Power of damage suffered by surviving creatures as Regenerable, up to 50%. In saved v3 battles, Nature School rank scales only the Spell Power term; Herbalist adds 10 percentage points before the cap. Restore marked health at the start of the stack's next activation; casualties cannot be restored.",
+				"description" : "For 3 rounds, mark 25% + 0.15% x Spell Power of the creature health the stack loses, including health lost with casualties, as Regenerable, up to 50%. In saved v3 battles, Nature School rank scales only the Spell Power term; Herbalist adds 10 percentage points before the cap. At the start of the stack's next activation, the marked health heals wounds first, then permanently restores fallen creatures, up to the stack's size at the start of combat. Summoned stacks only heal wounds; a destroyed stack keeps nothing.",
 				"cost" : 4,
 				"power" : 0,
 				"battleEffects" : {
@@ -2238,7 +2238,7 @@
 			},
 			"expert" : {
 				"range" : "0",
-				"description" : "For 3 rounds, mark 25% + 0.15% x Spell Power of damage suffered by surviving creatures as Regenerable, up to 50%. In saved v3 battles, Nature School rank scales only the Spell Power term; Herbalist adds 10 percentage points before the cap. Restore marked health at the start of the stack's next activation; casualties cannot be restored.",
+				"description" : "For 3 rounds, mark 25% + 0.15% x Spell Power of the creature health the stack loses, including health lost with casualties, as Regenerable, up to 50%. In saved v3 battles, Nature School rank scales only the Spell Power term; Herbalist adds 10 percentage points before the cap. At the start of the stack's next activation, the marked health heals wounds first, then permanently restores fallen creatures, up to the stack's size at the start of combat. Summoned stacks only heal wounds; a destroyed stack keeps nothing.",
 				"cost" : 4,
 				"power" : 0,
 				"battleEffects" : {
@@ -2393,7 +2393,7 @@
 		"levels": {
 			"none": {
 				"range": "0",
-				"description": "Enchant one friendly stack for the rest of combat. Nonshooters gain ranged attacks with 3 hard charges; native shooters deal +20% ranged damage. These are physical attacks with normal ranged penalties. Each projectile consumes a charge; Ammo Cart does not replenish charges. Recasting resets charges to 3. Melee attacks are unchanged.",
+				"description": "Enchant one friendly stack for the rest of combat. Grants +6 Ranged Attack, +3 ordinary ammo (Ammo Cart refills), Range 6 if the unit has none, and Magic Shot. If the unit already has Magic Shot, upgrades it to Superior Magic Shot (+15% Magic Penetration).",
 				"cost": 6,
 				"power": 0,
 				"battleEffects": {
@@ -2407,7 +2407,7 @@
 			},
 			"basic": {
 				"range": "0",
-				"description": "Enchant one friendly stack for the rest of combat. Nonshooters gain ranged attacks with 3 hard charges; native shooters deal +20% ranged damage. These are physical attacks with normal ranged penalties. Each projectile consumes a charge; Ammo Cart does not replenish charges. Recasting resets charges to 3. Melee attacks are unchanged.",
+				"description": "Enchant one friendly stack for the rest of combat. Grants +6 Ranged Attack, +3 ordinary ammo (Ammo Cart refills), Range 6 if the unit has none, and Magic Shot. If the unit already has Magic Shot, upgrades it to Superior Magic Shot (+15% Magic Penetration).",
 				"cost": 6,
 				"power": 0,
 				"battleEffects": {
@@ -2421,7 +2421,7 @@
 			},
 			"advanced": {
 				"range": "0",
-				"description": "Enchant one friendly stack for the rest of combat. Nonshooters gain ranged attacks with 3 hard charges; native shooters deal +20% ranged damage. These are physical attacks with normal ranged penalties. Each projectile consumes a charge; Ammo Cart does not replenish charges. Recasting resets charges to 3. Melee attacks are unchanged.",
+				"description": "Enchant one friendly stack for the rest of combat. Grants +8 Ranged Attack, +4 ordinary ammo (Ammo Cart refills), Range 6 if the unit has none, and Magic Shot. If the unit already has Magic Shot, upgrades it to Superior Magic Shot (+15% Magic Penetration).",
 				"cost": 6,
 				"power": 0,
 				"battleEffects": {
@@ -2435,7 +2435,7 @@
 			},
 			"expert": {
 				"range": "0",
-				"description": "Enchant one friendly stack for the rest of combat. Nonshooters gain ranged attacks with 3 hard charges; native shooters deal +20% ranged damage. These are physical attacks with normal ranged penalties. Each projectile consumes a charge; Ammo Cart does not replenish charges. Recasting resets charges to 3. Melee attacks are unchanged.",
+				"description": "Enchant one friendly stack for the rest of combat. Grants +10 Ranged Attack, +5 ordinary ammo (Ammo Cart refills), Range 6 if the unit has none, and Magic Shot. If the unit already has Magic Shot, upgrades it to Superior Magic Shot (+15% Magic Penetration).",
 				"cost": 6,
 				"power": 0,
 				"battleEffects": {
@@ -2546,7 +2546,7 @@
 			"iconScenarioBonus" : "NH_plague_32.png"
 		},
 		"animation" : {
-			"hit" : ["C18SPW0"]
+			"hit" : ["SP05_"]
 		},
 		"sounds" : {
 			"cast" : "MAGICBLT"
@@ -2627,7 +2627,7 @@
 		"levels" : {
 			"none" : {
 				"range" : "0",
-				"description" : "Select one primary enemy stack and up to two distinct secondary enemy stacks. For 2 rounds, whenever a secondary suffers damage, the primary suffers Shadow damage equal to min(40%, 20% + 0.10% x raw Spell Power), with the Spell Power term scaled by saved Shadow School and Spellcraft coefficients. Soul Binder adds 15 percentage points after the 40% cap. At unmodified raw Spell Power 100, each secondary hit echoes 30% of its actual damage. Soul Chain damage cannot trigger Soul Chain.",
+				"description" : "Select one primary enemy stack and up to two distinct secondary enemy stacks. For 2 rounds, whenever a secondary suffers damage, the primary suffers Shadow damage equal to min(40%, 20% + 0.10% x raw Spell Power), with the Spell Power term scaled by saved Shadow School and Spellcraft coefficients. Chain of Souls adds 15 percentage points after the 40% cap. At unmodified raw Spell Power 100, each secondary hit echoes 30% of its actual damage. Soul Chain damage cannot trigger Soul Chain.",
 				"cost" : 12,
 				"power" : 0,
 				"battleEffects" : {
@@ -2637,7 +2637,7 @@
 			},
 			"basic" : {
 				"range" : "0",
-				"description" : "Select one primary enemy stack and up to two distinct secondary enemy stacks. For 2 rounds, whenever a secondary suffers damage, the primary suffers Shadow damage equal to min(40%, 20% + 0.10% x raw Spell Power), with the Spell Power term scaled by saved Shadow School and Spellcraft coefficients. Soul Binder adds 15 percentage points after the 40% cap. At unmodified raw Spell Power 100, each secondary hit echoes 30% of its actual damage. Soul Chain damage cannot trigger Soul Chain.",
+				"description" : "Select one primary enemy stack and up to two distinct secondary enemy stacks. For 2 rounds, whenever a secondary suffers damage, the primary suffers Shadow damage equal to min(40%, 20% + 0.10% x raw Spell Power), with the Spell Power term scaled by saved Shadow School and Spellcraft coefficients. Chain of Souls adds 15 percentage points after the 40% cap. At unmodified raw Spell Power 100, each secondary hit echoes 30% of its actual damage. Soul Chain damage cannot trigger Soul Chain.",
 				"cost" : 12,
 				"power" : 0,
 				"battleEffects" : {
@@ -2647,7 +2647,7 @@
 			},
 			"advanced" : {
 				"range" : "0",
-				"description" : "Select one primary enemy stack and up to two distinct secondary enemy stacks. For 2 rounds, whenever a secondary suffers damage, the primary suffers Shadow damage equal to min(40%, 20% + 0.10% x raw Spell Power), with the Spell Power term scaled by saved Shadow School and Spellcraft coefficients. Soul Binder adds 15 percentage points after the 40% cap. At unmodified raw Spell Power 100, each secondary hit echoes 30% of its actual damage. Soul Chain damage cannot trigger Soul Chain.",
+				"description" : "Select one primary enemy stack and up to two distinct secondary enemy stacks. For 2 rounds, whenever a secondary suffers damage, the primary suffers Shadow damage equal to min(40%, 20% + 0.10% x raw Spell Power), with the Spell Power term scaled by saved Shadow School and Spellcraft coefficients. Chain of Souls adds 15 percentage points after the 40% cap. At unmodified raw Spell Power 100, each secondary hit echoes 30% of its actual damage. Soul Chain damage cannot trigger Soul Chain.",
 				"cost" : 12,
 				"power" : 0,
 				"battleEffects" : {
@@ -2657,7 +2657,7 @@
 			},
 			"expert" : {
 				"range" : "0",
-				"description" : "Select one primary enemy stack and up to two distinct secondary enemy stacks. For 2 rounds, whenever a secondary suffers damage, the primary suffers Shadow damage equal to min(40%, 20% + 0.10% x raw Spell Power), with the Spell Power term scaled by saved Shadow School and Spellcraft coefficients. Soul Binder adds 15 percentage points after the 40% cap. At unmodified raw Spell Power 100, each secondary hit echoes 30% of its actual damage. Soul Chain damage cannot trigger Soul Chain.",
+				"description" : "Select one primary enemy stack and up to two distinct secondary enemy stacks. For 2 rounds, whenever a secondary suffers damage, the primary suffers Shadow damage equal to min(40%, 20% + 0.10% x raw Spell Power), with the Spell Power term scaled by saved Shadow School and Spellcraft coefficients. Chain of Souls adds 15 percentage points after the 40% cap. At unmodified raw Spell Power 100, each secondary hit echoes 30% of its actual damage. Soul Chain damage cannot trigger Soul Chain.",
 				"cost" : 12,
 				"power" : 0,
 				"battleEffects" : {
@@ -3210,7 +3210,7 @@
 		"levels": {
 			"none": {
 				"range": "0",
-				"description": "Deal 100 + 20 x scaled Spell Power magical damage to one enemy stack, bypassing magical protection, resistance, immunity and absorption. Pin its movement for exactly 1 round. Attacks, shooting and retaliation remain available. Normal casualties leave normal remains.",
+				"description": "Deal 100 + 20 x scaled Spell Power magical damage to one enemy stack. It ignores Magic Resistance and Spell Grounding, as well as immunity and absorption. Pin its movement for exactly 1 round. Attacks, shooting and retaliation remain available. Normal casualties leave normal remains.",
 				"cost": 30,
 				"power": 0,
 				"targetModifier": {
@@ -3224,7 +3224,7 @@
 			},
 			"basic": {
 				"range": "0",
-				"description": "Deal 100 + 20 x scaled Spell Power magical damage to one enemy stack, bypassing magical protection, resistance, immunity and absorption. Pin its movement for exactly 1 round. Attacks, shooting and retaliation remain available. Normal casualties leave normal remains.",
+				"description": "Deal 100 + 20 x scaled Spell Power magical damage to one enemy stack. It ignores Magic Resistance and Spell Grounding, as well as immunity and absorption. Pin its movement for exactly 1 round. Attacks, shooting and retaliation remain available. Normal casualties leave normal remains.",
 				"cost": 30,
 				"power": 0,
 				"targetModifier": {
@@ -3238,7 +3238,7 @@
 			},
 			"advanced": {
 				"range": "0",
-				"description": "Deal 100 + 20 x scaled Spell Power magical damage to one enemy stack, bypassing magical protection, resistance, immunity and absorption. Pin its movement for exactly 1 round. Attacks, shooting and retaliation remain available. Normal casualties leave normal remains.",
+				"description": "Deal 100 + 20 x scaled Spell Power magical damage to one enemy stack. It ignores Magic Resistance and Spell Grounding, as well as immunity and absorption. Pin its movement for exactly 1 round. Attacks, shooting and retaliation remain available. Normal casualties leave normal remains.",
 				"cost": 30,
 				"power": 0,
 				"targetModifier": {
@@ -3252,7 +3252,7 @@
 			},
 			"expert": {
 				"range": "0",
-				"description": "Deal 100 + 20 x scaled Spell Power magical damage to one enemy stack, bypassing magical protection, resistance, immunity and absorption. Pin its movement for exactly 1 round. Attacks, shooting and retaliation remain available. Normal casualties leave normal remains.",
+				"description": "Deal 100 + 20 x scaled Spell Power magical damage to one enemy stack. It ignores Magic Resistance and Spell Grounding, as well as immunity and absorption. Pin its movement for exactly 1 round. Attacks, shooting and retaliation remain available. Normal casualties leave normal remains.",
 				"cost": 30,
 				"power": 0,
 				"targetModifier": {

@@ -6,6 +6,9 @@
 #include "BattleMovementQuery.h"
 #include "BattleHexArray.h"
 #include "Unit.h"
+#include "CBattleInfoCallback.h"
+#include "CUnitState.h"
+#include "NewHorizonsDreadCavalry.h"
 #include <ranges>
 
 namespace
@@ -35,4 +38,20 @@ struct BattleGeometry
 battle::MovementPaths battle::solveMovementQuery(const MovementQuery & query)
 {
 	return movement::solve(query, BattleGeometry{});
+}
+
+BattleHexArray battle::availableMovementActionHexes(const CBattleInfoCallback & battle, const Unit & unit)
+{
+	const auto * state = dynamic_cast<const CUnitState *>(&unit);
+	const bool detachedMovement = newHorizonsDreadCavalry::hasRawPending(&unit)
+		|| (state && state->pursuitMovementRemaining > 0);
+	if(!battle.battleTacticDist() && (battle.battleHasPendingRangedFollowUp(&unit)
+		|| (unit.hasMovedThisActivation() && !detachedMovement)))
+	{
+		BattleHexArray result;
+		if(unit.getPosition().isAvailable())
+			result.insert(unit.getPosition());
+		return result;
+	}
+	return battle.battleGetAvailableHexes(&unit, false);
 }

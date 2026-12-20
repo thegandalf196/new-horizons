@@ -6,6 +6,7 @@
 #include "BattleTestFixture.h"
 #include "../../SpellPointTestUtils.h"
 #include "HistoricalNecromancy087Fixture.h"
+#include "HistoricalNecromancyRecovery.h"
 #include "HistoricalNecromancyFixture.h"
 #include "NewHorizonsReclaimerFixture.h"
 #include "../../../client/NewHorizonsNecromancyText.h"
@@ -44,8 +45,10 @@ protected:
 	void mapLoaded(CMap * map) override
 	{
 		TinyMapGameTest::mapLoaded(map);
-		auto perks = useVersionTwo() ? JsonNode(JsonPath::builtin("config/newHorizonsPerks"))
-			: GetParam() ? necromancy087Test::rules() : necromancyTest::historicalRules();
+		using namespace necromancyRecoveryTest;
+		const auto variant = useVersionTwo() ? Capture::V2 : GetParam() ? Capture::V1 : Capture::UNVERSIONED;
+		ASSERT_NO_FATAL_FAILURE(install(*map, variant));
+		const auto perks = map->getSettings().getValue(EGameSettings::HEROES_NEW_HORIZONS_PERKS);
 		const auto captured = newHorizonsNecromancy::policy(perks);
 		ASSERT_EQ(captured.has_value(), useVersionTwo() || GetParam());
 		if(captured)
@@ -57,10 +60,6 @@ protected:
 		});
 		ASSERT_NE(knowledge, pool.end());
 		ASSERT_EQ((*knowledge)["requires"].String(), useVersionTwo() ? "basic" : "advanced");
-		perks.setOverrideFlag(true);
-		map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS, perks);
-		map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS,
-			JsonNode(JsonPath::builtin("config/newHorizonsHeroes")));
 	}
 	void SetUp() override
 	{
@@ -263,9 +262,13 @@ protected:
 	void mapLoaded(CMap * map) override
 	{
 		NewHorizonsReclaimerFixture::mapLoaded(map);
-		// These admission/reclamation oracles describe published 0.87 v1.
-		// Keep Vidomina's independent hero policy, but capture the complete old perk registry.
-		map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS, necromancy087Test::rules());
+		// The v1 admission tests need finite Orders and Vidomina's independent reclamation policy.
+		const auto reclamation = map->getSettings().getValue(EGameSettings::HEROES_NEW_HORIZONS)["reclamationSpecialty"];
+		ASSERT_NO_FATAL_FAILURE(necromancyRecoveryTest::install(*map, necromancyRecoveryTest::Capture::V1));
+		auto heroes = map->getSettings().getValue(EGameSettings::HEROES_NEW_HORIZONS);
+		heroes["reclamationSpecialty"] = reclamation;
+		heroes.setOverrideFlag(true);
+		map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, heroes);
 	}
 	void SetUp() override
 	{
@@ -296,7 +299,7 @@ protected:
 
 TEST_F(NewHorizonsGraveKnowledgeAdmissionTest, RecoveryGetsCapacityBeforeFreshRaisingAndNeverFundsManaOrOssuary)
 {
-	fullArmy(*attackerSideHero, false);
+	ASSERT_NO_FATAL_FAILURE(fullArmy(*attackerSideHero, false));
 	const auto skeleton = id("core:skeleton");
 	const auto capacity = attackerSideHero->getLeadershipSlotCapacity(skeleton)->maximum;
 	ASSERT_GE(capacity, 11);
@@ -329,7 +332,7 @@ TEST_F(NewHorizonsGraveKnowledgeAdmissionTest, RecoveryGetsCapacityBeforeFreshRa
 
 TEST_F(NewHorizonsGraveKnowledgeAdmissionTest, RecoveryIsBoundedByRemainingLossAndAvailableLeadershipRoom)
 {
-	fullArmy(*attackerSideHero, false);
+	ASSERT_NO_FATAL_FAILURE(fullArmy(*attackerSideHero, false));
 	const auto skeleton = id("core:skeleton");
 	const auto warrior = id("core:skeletonWarrior");
 	const auto capacity = attackerSideHero->getLeadershipSlotCapacity(skeleton)->maximum;
@@ -390,7 +393,7 @@ TEST_F(NewHorizonsGraveKnowledgeAdmissionTest, CloneSummonedAndUnboundCandidates
 	// Every exclusion uses the same real original-roster deficit. A full-health
 	// candidate would capture zero even if all exclusion guards were removed.
 	int64_t injury = static_cast<int64_t>(candidate.getMaxHealth()) * 10;
-	candidate.health.damage(injury, false);
+	candidate.editHealth()->damage(injury, false);
 	ASSERT_EQ(candidate.getCount(), 10);
 	ASSERT_EQ(candidate.getKilled(), 10);
 	BattleResult result;

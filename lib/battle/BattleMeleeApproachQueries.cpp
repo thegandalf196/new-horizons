@@ -1,6 +1,7 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "CBattleInfoCallback.h"
+#include "BattleMeleeApproachQueries.h"
 #include "BattleReach.h"
 #include "BattleInfo.h"
 #include "CObstacleInstance.h"
@@ -256,7 +257,18 @@ bool CBattleInfoCallback::isLongWeaponAttack(const battle::Unit * attacker, cons
 bool CBattleInfoCallback::isLongWeaponAttack(const battle::Unit * attacker, const battle::Unit * defender,
 	const BattleHex & attackerPosition) const
 {
-	RETURN_IF_NOT_BATTLE(false);
+	return battleMeleeApproach::isLongWeaponAttack(*this, attacker, defender, attackerPosition, BattleHex::INVALID);
+}
+
+bool battleMeleeApproach::isLongWeaponAttack(const CBattleInfoCallback & callback,
+	const battle::Unit * attacker, const battle::Unit * defender,
+	const BattleHex & attackerPosition, const BattleHex & defenderPosition)
+{
+	if(!callback.duringBattle())
+	{
+		logGlobal->error("%s called when no battle!", __FUNCTION__);
+		return false;
+	}
 
 	if(!attacker)
 		throw std::runtime_error("Undefined attacker in isLongWeaponAttack!");
@@ -266,31 +278,41 @@ bool CBattleInfoCallback::isLongWeaponAttack(const battle::Unit * attacker, cons
 	if(!attacker->hasBonusOfType(BonusType::LONG_WEAPON))
 		return false;
 
-	if(isMeleeAttackPossible(attacker, defender, attackerPosition))
+	if(callback.isMeleeAttackPossible(attacker, defender, attackerPosition, defenderPosition))
 		return false;
 
 	const auto projectedHexes = attackerPosition.isValid()
 		? attacker->getHexes(attackerPosition) : attacker->getHexes();
-	auto accessibility = getAccessibility();
-	if(attackerPosition.isValid() && attackerPosition != attacker->getPosition())
+	const auto projectedDefenderHexes = defenderPosition.isValid()
+		? defender->getHexes(defenderPosition) : defender->getHexes();
+	BattleHexArray occupiedEndpoints = projectedHexes;
+	occupiedEndpoints.insert(projectedDefenderHexes);
+	auto accessibility = callback.getAccessibility();
+	const auto vacateOriginal = [&](const battle::Unit & unit, const BattleHex & proposed)
 	{
-		for(const auto & originalHex : attacker->getHexes())
+		if(!proposed.isValid() || proposed == unit.getPosition())
+			return;
+		for(const auto & originalHex : unit.getHexes())
 		{
-			if(!originalHex.isAvailable() || projectedHexes.contains(originalHex)
+			if(!originalHex.isAvailable() || occupiedEndpoints.contains(originalHex))
+				continue;
+			const auto * occupant = callback.battleGetUnitByPos(originalHex, true);
+			if(!occupant || occupant->unitId() != unit.unitId()
 				|| accessibility[originalHex.toInt()] != EAccessibility::ALIVE_STACK
 				|| accessibility.isDemonicGateReserved(originalHex))
 				continue;
-			// Stacks overwrite the gate's base accessibility. Moving the actor
-			// must not turn a closed or blocked gate into an open attack corridor.
+			// Vacating a unit must not open a closed or blocked siege gate.
 			if((originalHex == BattleHex::GATE_OUTER || originalHex == BattleHex::GATE_INNER)
-				&& battleGetFortifications().wallsHealth > 0
-				&& (battleGetGateState() == EGateState::CLOSED || battleGetGateState() == EGateState::BLOCKED))
+				&& callback.battleGetFortifications().wallsHealth > 0
+				&& (callback.battleGetGateState() == EGateState::CLOSED || callback.battleGetGateState() == EGateState::BLOCKED))
 				continue;
 			accessibility[originalHex.toInt()] = EAccessibility::ACCESSIBLE;
 		}
-	}
+	};
+	vacateOriginal(*attacker, attackerPosition);
+	vacateOriginal(*defender, defenderPosition);
 
-	for(const BattleHex & defenderHex : defender->getHexes())
+	for(const BattleHex & defenderHex : projectedDefenderHexes)
 	{
 		for(int direction = 0; direction < 6; ++direction)
 		{

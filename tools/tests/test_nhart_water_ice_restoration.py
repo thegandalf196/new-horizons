@@ -3,8 +3,8 @@ import copy
 import json
 from pathlib import Path
 import unittest
-from .nhart_test_resources import later_art_waves, read_resource, open_image
-from .nhart_water_ice_restoration import (restoration_wave, validate_restoration,
+from tools.tests.nhart_test_resources import later_art_waves, read_resource, open_image
+from tools.tests.nhart_water_ice_restoration import (restoration_wave, validate_restoration,
     validate_wave, historical_payload, portrait_replacement_proof)
 
 ROOT = Path(__file__).resolve().parents[2]

@@ -21,6 +21,7 @@
 
 #include "IUnitInfo.h"
 #include "BattleHexArray.h"
+#include "UnitHotStats.h"
 
 enum class EMetaText : uint8_t;
 class MetaString;
@@ -112,6 +113,9 @@ public:
 
 	virtual bool isHypnotized() const = 0;
 	virtual bool isInvincible() const = 0;
+	/// Slots and current validity key for answers memoised by battle::hotStat.
+	/// Unit kinds without a complete validity key memoise nothing.
+	virtual UnitHotStatsAccess hotStatsAccess() const { return {}; }
 
 	virtual bool isClone() const = 0;
 	virtual bool hasClone() const = 0;
@@ -143,6 +147,12 @@ public:
 
 	/// returns remaining health of first unit
 	virtual int32_t getFirstHPleft() const = 0;
+	/// Quartermaster Spare Parts: the next hit on this Cart or Tent removes no hit marker.
+	virtual bool hasSparePart() const { return false; }
+	/// Arcane Capacitor: Magical Damage Reduction removed from this unit, in basis points (0-10000).
+	virtual int32_t magicalProtectionShredBasisPoints() const { return 0; }
+	/// Hellforge: burning hex awaiting this stack's next activation end, or BattleHex::INVALID.
+	virtual BattleHex burningIgnitionHex() const { return BattleHex::INVALID; }
 	virtual std::optional<int64_t> maximumBodyDamageForCasualties(int32_t) const { return std::nullopt; }
 
 	/// returns total amount of killed in this unit
@@ -151,6 +161,7 @@ public:
 	/// returns casualties whose remains cannot be restored or harvested
 	virtual int32_t getUnusableRemains() const { return 0; }
 	/// Independent, non-resistance magical mitigation supplied by the captured unit environment.
+	virtual newHorizonsCartEffects::UnitPassives cartPassives() const { return {}; }
 	virtual int32_t intrinsicMagicalDamageReductionPercent() const { return 0; }
 	virtual int32_t intrinsicPhysicalDamageReductionPercent() const { return 0; }
 	virtual newHorizonsNecromancy::CombatPassives necromancyCombatPassives() const { return {}; }
@@ -182,6 +193,9 @@ public:
 	virtual int64_t getGuardianSpiritHitPoints() const { return 0; }
 	virtual int64_t getRedemptionShieldHitPoints() const { return 0; }
 	virtual int64_t getRedemptionShieldCapacity() const { return 0; }
+	/// Metamagic 6 Arcane Ward pool; it expires at the start of the next round.
+	virtual int64_t getArcaneWardHitPoints() const { return 0; }
+	virtual int64_t getArcaneWardCapacity() const { return 0; }
 	virtual bool hasCompletedActionThisRound() const { return false; }
 	/// Remaining rounds on the active Guardian Spirit marker, or zero when inactive.
 	virtual int32_t getGuardianSpiritRoundsRemaining() const { return 0; }
@@ -203,6 +217,10 @@ public:
 
 	virtual bool canMove(int turn = 0) const = 0; //if stack can move
 	virtual bool defended(int turn = 0) const = 0;
+	/// True while this unit is Holding (Defended without moving in that activation, or Last Stand).
+	virtual bool holding(int turn = 0) const { return defended(turn); }
+	/// True during a two-step activation after moving when a closing action is still pending.
+	virtual bool hasMovedThisActivation() const { return false; }
 	virtual bool moved(int turn = 0) const = 0; //if stack was already moved this turn
 	/// True after the synthetic queue activation used to advance a stopped unit.
 	/// This is scheduling state, not permission to move or act.

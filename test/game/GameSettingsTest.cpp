@@ -8,6 +8,7 @@
  *
  */
 #include "StdInc.h"
+#include "../OriginalDataRequirement.h"
 #include "../../lib/GameSettings.h"
 #include "../../lib/mapObjects/NewHorizonsNeutralCalibration.h"
 #include "../../lib/battle/HeroCommand.h"
@@ -69,6 +70,7 @@ JsonNode targetedCommandRules()
 
 TEST(GameSettings, VersionedHeroCommandOverrideReplacesCanonicalRulesAndRoundTrips)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	const auto base = baseSettings();
 	const auto canonicalRules = base["combat"]["heroCommands"];
 	const auto authoredRules = targetedCommandRules();
@@ -157,6 +159,7 @@ TEST(GameSettings, NonVersionedSettingsOverridesStillDeepMerge)
 
 TEST(GameSettings, AbsentOptionalCapturesReachLegacyConsumers)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	auto base = baseSettings();
 	base["heroes"].Struct().erase("newHorizons");
 	GameSettings settings;
@@ -166,6 +169,7 @@ TEST(GameSettings, AbsentOptionalCapturesReachLegacyConsumers)
 
 TEST(GameSettings, WholeNullOverridesDisableLoadedOptionalCaptures)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	const auto base = optionalCaptureSettings();
 	GameSettings settings;
 	settings.loadBase(base);
@@ -183,6 +187,7 @@ TEST(GameSettings, WholeNullOverridesDisableLoadedOptionalCaptures)
 
 TEST(GameSettings, ExplicitEmptyCapturesKeepObjectIdentityAndLegacyConsumers)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	GameSettings settings;
 	settings.loadBase(optionalCaptureSettings());
 	JsonNode empty;
@@ -308,4 +313,51 @@ TEST(GameSettings, MalformedCalibrationAdmissionAndUnsupportedReadLeaveEffective
 	old.oser & oldRow;
 	EXPECT_THROW(old.iser & settings, std::runtime_error);
 	EXPECT_EQ(settings.getValue(calibrationOption), before); EXPECT_EQ(serializedCalibrationOverrides(settings), overridesBefore);
+}
+
+TEST(GameSettings, UncapturedTownSpecializationsSaveTheSameEntryAfterReload)
+{
+	// Loading gives an uncaptured specialization setting its empty entry; the
+	// writer writes that entry as absent again, so a reloaded world saves what it
+	// was loaded from and the absence stays the same in every format.
+	const auto base = baseSettings();
+	const auto writtenOverrides = [](const std::vector<std::byte> & bytes)
+	{
+		CMemorySerializer wire(bytes);
+		JsonNode overrides;
+		wire.iser & overrides;
+		return overrides;
+	};
+	const auto holdsEntry = [](const JsonNode & overrides)
+	{
+		return overrides.Struct().contains("towns")
+			&& overrides["towns"].Struct().contains(newHorizonsTowns::SPECIALIZATION_SETTING);
+	};
+	GameSettings fresh;
+	fresh.loadBase(base);
+	CMemorySerializer first;
+	first.oser & fresh;
+	const auto firstBytes = first.extractBuffer();
+	EXPECT_FALSE(holdsEntry(writtenOverrides(firstBytes)));
+	GameSettings explicitlyEmpty;
+	explicitlyEmpty.loadBase(base);
+	JsonNode emptyEntry;
+	emptyEntry["towns"][newHorizonsTowns::SPECIALIZATION_SETTING].Struct();
+	explicitlyEmpty.loadOverrides(emptyEntry);
+	CMemorySerializer emptyWire;
+	emptyWire.oser & explicitlyEmpty;
+	EXPECT_EQ(emptyWire.extractBuffer(), firstBytes);
+
+	CMemorySerializer load(firstBytes);
+	GameSettings reloaded;
+	reloaded.loadBase(base);
+	load.iser & reloaded;
+	const auto & loadedRules = reloaded.getValue(EGameSettings::TOWNS_SPECIALIZATIONS);
+	ASSERT_TRUE(loadedRules.isStruct());
+	EXPECT_TRUE(loadedRules.Struct().empty());
+	CMemorySerializer second;
+	second.oser & reloaded;
+	// Other absent captures are normalized on load too, because this world never
+	// ran world initialization; SaveParityTest compares a real world's bytes.
+	EXPECT_FALSE(holdsEntry(writtenOverrides(second.extractBuffer())));
 }

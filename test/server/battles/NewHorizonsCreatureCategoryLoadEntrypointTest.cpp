@@ -70,7 +70,7 @@ class NewHorizonsCreatureCategoryLoadEntrypointTest : public HeroCommandFixture
 protected:
 	void mapLoaded(CMap * map) override
 	{
-		useCommands = false;
+		// Category payloads are independent of Orders. Keep a coherent current hero/perk capture for this save.
 		HeroCommandFixture::mapLoaded(map);
 		map->overrideGameSetting(EGameSettings::CREATURES_NEW_HORIZONS_CATEGORIES,
 			JsonNode(JsonPath::builtin("config/newHorizonsCreatureCategories")));

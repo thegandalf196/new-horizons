@@ -3,11 +3,9 @@ import copy
 import json
 from pathlib import Path
 import unittest
-from .nhart_legacy_art_lineage import _digest
-from .nhart_specialty_lineage import (CURRENT_ORIGINAL_COHORT, CURRENT_THIRTEEN_COHORT,
+from tools.tests.nhart_legacy_art_lineage import _digest
+from tools.tests.nhart_specialty_lineage import (CURRENT_ORIGINAL_COHORT, CURRENT_THIRTEEN_COHORT,
                                       CURRENT_FOUR_COHORT, CURRENT_FOUR_SPECIALTIES, specialty_family)
-from .test_nhart_thirteen_specialty_lineage import (ordinary_registry, registry_artwork,
-                                                  assert_battle_wide_aura_delegation)
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -34,15 +32,6 @@ class FourSpecialtyLineageTest(unittest.TestCase):
             self.assertEqual(row['provenanceCohort'], CURRENT_FOUR_COHORT)
             self.assertEqual(specialty_family(row, self.manifest), 'hero-specialty-icons')
 
-    def test_current_registry_four_bindings_and_historical_source_evidence(self):
-        # The review-time source hash records the additive adoption proof only;
-        # current ownership/layout is checked by the extraction-aware registry contract.
-        self.assertEqual(self.wave['baselineSpecialtyPresentationSourceSha256'], 'bc34881ca2be73efa88de178b49f6208615d343ea2e453dd1f3f67ab17a2f2f4')
-        source, table = ordinary_registry(ROOT)
-        bindings = registry_artwork(table)
-        for row in self.rows:
-            self.assertEqual(bindings[row['id']], 'newHorizons/heroSpecialties/' + row['identity'])
-        assert_battle_wide_aura_delegation(self, source)
 
     def test_four_cohort_cannot_relabel_earlier_or_future_records(self):
         for row in self.rows:

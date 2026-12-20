@@ -29,6 +29,7 @@
 #include "../networkPacks/PacksForClient.h"
 
 #include <vstd/RNG.h>
+#include "../entities/hero/LeadershipModeContent.h"
 
 namespace
 {
@@ -49,7 +50,7 @@ bool Rewardable::Interface::rewardTeachesSecondarySkill(const Rewardable::VisitI
 		if(levels <= 0)
 			continue;
 
-		const auto replaced = newHorizonsMagic::replacementSkill(contextHero->getMagicRules(), authoredSkill);
+		const auto replaced = leadershipModeContent::grantedSkill(contextHero->cb, newHorizonsMagic::replacementSkill(contextHero->getMagicRules(), authoredSkill));
 		if(contextHero->compiledDevelopment()->normalizeRewardSkill(replaced))
 			return true;
 	}
@@ -145,7 +146,7 @@ bool canReceiveAnyRewardedSkill(const Rewardable::VisitInfo & info, const CGHero
 		if(levels <= 0)
 			continue;
 
-		const auto replaced = newHorizonsMagic::replacementSkill(hero->getMagicRules(), authoredSkill);
+		const auto replaced = leadershipModeContent::grantedSkill(hero->cb, newHorizonsMagic::replacementSkill(hero->getMagicRules(), authoredSkill));
 		const auto skill = hero->compiledDevelopment()->normalizeRewardSkill(replaced);
 		if(!skill)
 			continue;
@@ -184,7 +185,7 @@ void Rewardable::Interface::grantRewardBeforeLevelup(IGameEventCallback & gameEv
 
 	for(const auto & entry : info.reward.secondary)
 	{
-		const auto replaced = newHorizonsMagic::replacementSkill(hero->getMagicRules(), entry.first);
+		const auto replaced = leadershipModeContent::grantedSkill(hero->cb, newHorizonsMagic::replacementSkill(hero->getMagicRules(), entry.first));
 		const auto skill = hero->compiledDevelopment()->normalizeRewardSkill(replaced);
 		if(!skill)
 		{
@@ -239,6 +240,15 @@ void Rewardable::Interface::grantRewardAfterLevelup(IGameEventCallback & gameEve
 		const int64_t requestedCost = -static_cast<int64_t>(info.reward.manaDiff);
 		const int64_t affordableCost = std::min(requestedCost, hero->getManaAvailable());
 		gameEvents.spendSpellPoints(hero->id, affordableCost);
+	}
+	else if(spellPointRules && info.reward.manaDiff > 0)
+	{
+		if(info.reward.manaPercentage >= 0)
+		{
+			const int64_t baseline = int64_t{hero->manaLimit()} * info.reward.manaPercentage / 100;
+			gameEvents.setManaPoints(hero->id, static_cast<int32_t>(std::clamp<int64_t>(baseline, 0, hero->manaLimit())));
+		}
+		gameEvents.restoreSpellPoints(hero->id, info.reward.manaDiff);
 	}
 	else if(info.reward.manaDiff || info.reward.manaPercentage >= 0)
 		gameEvents.setManaPoints(hero->id, info.reward.calculateManaPoints(hero));

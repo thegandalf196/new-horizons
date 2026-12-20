@@ -1,6 +1,7 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "CBattleInfoCallback.h"
+#include "MeleeContactFootprint.h"
 #include "NewHorizonsSylvanTacticsV2.h"
 #include "../CStack.h"
 
@@ -49,27 +50,14 @@ battle::Units CBattleInfoCallback::getAttackedBattleUnits(
 	return units;
 }
 
-std::pair<battle::Units, bool> CBattleInfoCallback::getAttackedCreatures(const CStack* attacker, const BattleHex & destinationTile, bool rangedAttack, BattleHex attackerPos) const
+namespace
+{
+/// getAttackedCreatures' victims on the tiles an attack reaches: hostile tiles first, then
+/// friendly ones, each unit once, and whether a custom hit animation is played.
+std::pair<battle::Units, bool> attackVictimsOnTiles(const CBattleInfoCallback & battle, const AttackableTiles & at,
+	const CStack * attacker, bool rangedAttack)
 {
 	std::pair<battle::Units, bool> attackedCres;
-	RETURN_IF_NOT_BATTLE(attackedCres);
-
-	AttackableTiles at;
-
-	if(rangedAttack)
-		at = getPotentiallyShootableHexes(attacker, destinationTile, attackerPos);
-	else
-	{
-		try
-		{
-			at = getPotentiallyAttackableHexes(attacker, destinationTile, attackerPos);
-		}
-		catch(const std::runtime_error &)
-		{
-			return attackedCres;
-		}
-	}
-
 	// a double-wide unit is found through both of its hexes, so the same unit shows up twice
 	const auto & addOnce = [&attackedCres](const battle::Unit * unit)
 	{
@@ -79,15 +67,15 @@ std::pair<battle::Units, bool> CBattleInfoCallback::getAttackedCreatures(const C
 
 	for (const BattleHex & tile : at.hostileCreaturePositions) //all around & three-headed attack
 	{
-		const CStack * st = battleGetStackByPos(tile, true);
-		if(st && battleGetOwner(st) != battleGetOwner(attacker) && !st->isInvincible()) //only hostile stacks - does it work well with Berserk?
+		const CStack * st = battle.battleGetStackByPos(tile, true);
+		if(st && battle.battleGetOwner(st) != battle.battleGetOwner(attacker) && !st->isInvincible()) //only hostile stacks - does it work well with Berserk?
 			addOnce(st);
 	}
 	for (const BattleHex & tile : at.friendlyCreaturePositions)
 	{
-		const CStack * st = battleGetStackByPos(tile, true);
+		const CStack * st = battle.battleGetStackByPos(tile, true);
 		if(st && !st->isInvincible() && (rangedAttack
-			|| !newHorizonsSylvanTacticsV2::spareFriendlyBreath(*this, attacker, st)))
+			|| !newHorizonsSylvanTacticsV2::spareFriendlyBreath(battle, attacker, st)))
 			addOnce(st);
 	}
 
@@ -104,4 +92,54 @@ std::pair<battle::Units, bool> CBattleInfoCallback::getAttackedCreatures(const C
 	}
 
 	return attackedCres;
+}
+}
+
+std::pair<battle::Units, bool> CBattleInfoCallback::getAttackedCreatures(const CStack* attacker, const BattleHex & destinationTile, bool rangedAttack, BattleHex attackerPos) const
+{
+	RETURN_IF_NOT_BATTLE((std::pair<battle::Units, bool>()));
+
+	AttackableTiles at;
+
+	if(rangedAttack)
+		at = getPotentiallyShootableHexes(attacker, destinationTile, attackerPos);
+	else
+	{
+		try
+		{
+			at = getPotentiallyAttackableHexes(attacker, destinationTile, attackerPos);
+		}
+		catch(const std::runtime_error &)
+		{
+			return {};
+		}
+	}
+	return attackVictimsOnTiles(*this, at, attacker, rangedAttack);
+}
+
+std::pair<battle::Units, bool> CBattleInfoCallback::getAttackedCreatures(const CStack * attacker, const battle::Unit & defender,
+	const BattleHex & destinationTile, bool rangedAttack, BattleHex attackerPos, BattleHex defenderPos) const
+{
+	RETURN_IF_NOT_BATTLE((std::pair<battle::Units, bool>()));
+
+	AttackableTiles at;
+
+	if(rangedAttack)
+		at = getPotentiallyShootableHexes(attacker, destinationTile, attackerPos);
+	else
+	{
+		// The attacker's body stands at attackerPos, not where the battle has it yet.
+		const bool moved = attackerPos.isValid() && attackerPos != attacker->getPosition();
+		const battle::MeleeContactFootprint body{moved ? attacker->getHexes(attackerPos) : attacker->getHexes()};
+		try
+		{
+			at = getPotentiallyAttackableHexes(attacker, &defender, destinationTile, attackerPos, defenderPos,
+				moved ? &body : nullptr);
+		}
+		catch(const std::runtime_error &)
+		{
+			return {};
+		}
+	}
+	return attackVictimsOnTiles(*this, at, attacker, rangedAttack);
 }

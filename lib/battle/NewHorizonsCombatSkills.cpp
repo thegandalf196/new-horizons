@@ -9,7 +9,7 @@
 
 #include "../mapObjects/CGHeroInstance.h"
 #include "CUnitState.h"
-#include "Unit.h"
+#include "UnitHotStatsQuery.h"
 #include "../bonuses/Bonus.h"
 
 namespace
@@ -92,16 +92,30 @@ int formationFightingReductionPercent(const CGHeroInstance * hero)
 
 bool isOrdinaryCreatureAttacker(const battle::Unit * attacker)
 {
-	return attacker && !attacker->isTurret()
-		&& !attacker->hasBonusOfType(BonusType::SIEGE_WEAPON)
+	if(!attacker || attacker->isTurret())
+		return false;
+	const auto siegeWeapon = [attacker]()
+	{
+		return attacker->hasBonusOfType(BonusType::SIEGE_WEAPON);
+	};
+	return !battle::hotStat(*attacker, battle::HotStat::SIEGE_WEAPON, siegeWeapon)
 		&& attacker->unitSlot() != SlotID::COMMANDER_SLOT_PLACEHOLDER;
 }
 
-bool isPhysicalAttackDamage(const battle::Unit * attacker, bool shooting, bool spellLike)
+bool isMagicShot(const battle::Unit * attacker, bool shooting)
 {
-	if(shooting && attacker && newHorizonsFocusMagic::converted(*attacker))
-		return true;
-	return !spellLike && !(shooting && attacker && attacker->hasBonusOfType(BonusType::SPELL_LIKE_ATTACK));
+	return shooting && attacker && attacker->mayHaveBonusType(BonusType::MAGIC_SHOT)
+		&& attacker->hasBonusOfType(BonusType::MAGIC_SHOT);
+}
+
+bool bearsMagicShot(const battle::Unit * unit)
+{
+	return isMagicShot(unit, true);
+}
+
+bool isPhysicalAttackDamage(const battle::Unit * attacker, bool shooting)
+{
+	return !isMagicShot(attacker, shooting);
 }
 
 bool isPhysicalCreatureAttack(const battle::Unit * attacker, bool physicalDamage)
@@ -112,7 +126,8 @@ bool isPhysicalCreatureAttack(const battle::Unit * attacker, bool physicalDamage
 
 bool isPhysicalCreatureLuckAttack(const battle::Unit * attacker, bool physicalDamage)
 {
-	return isPhysicalCreatureAttack(attacker, physicalDamage);
+	return (physicalDamage || bearsMagicShot(attacker)) && isOrdinaryCreatureAttacker(attacker)
+		&& attacker->unitSlot() != SlotID::WAR_MACHINES_SLOT;
 }
 
 int paviseReductionPercent(const CGHeroInstance * hero)

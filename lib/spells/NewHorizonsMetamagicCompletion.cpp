@@ -6,6 +6,9 @@
 #include "NewHorizonsMagicalMemory.h"
 #include "ISpellMechanics.h"
 #include "CSpell.h"
+#include "MagicHitForCast.h"
+#include "ResistanceManaRefund.h"
+#include "../battle/resistance/ResistanceAttack.h"
 #include "CurePhysicalAffliction.h"
 #include "../battle/CBattleInfoCallback.h"
 #include "../battle/IBattleState.h"
@@ -80,13 +83,7 @@ void discharge(ServerCallback & server, const CBattleInfoCallback & battle, cons
 		return;
 	int64_t amount = policy.discharge(mana);
 	if(!perk(mechanics.getHeroCaster(), MetamagicPerk::ArcaneRupture))
-	{
-		if(newHorizonsPassiveSpecialties::magicalDamageImmune(unit))
-			return;
-		// Target defenses only; no Spell Power, Spellcraft or other caster scaling.
-		amount = spell->adjustRawDamage(nullptr, &unit, amount, 0, 0, 100, true, true, false);
-		amount = newHorizonsCommand::mitigateIncomingDamage(battle, &unit, amount);
-	}
+		amount = dischargeDamage(battle, *spell, unit, amount);
 	if(amount > 0)
 	{
 		const auto damageContext = mechanics.spellDamageContext(unit);
@@ -121,11 +118,26 @@ void disrupt(ServerCallback & server, const CBattleInfoCallback & battle, const 
 	remove(server, battle, unit.unitId(), bonuses);
 	state = unit.acquireState();
 	state->defending = false;
+	state->movedDefendStance = false;
 	state->defensiveStanceMeleeBonus = 0;
 	state->defensiveStanceRangedBonus = 0;
 	state->battlecraftDefendMasteryDoubled = false;
 	nativeEvents::changeUnit(context(server, battle), *state);
 }
+}
+
+int64_t dischargeDamage(const CBattleInfoCallback & battle, const CSpell & spell, const battle::Unit & unit, int64_t pool)
+{
+	if(newHorizonsPassiveSpecialties::magicalDamageImmune(unit))
+		return 0;
+	auto record = resistance::magicHitForCastRemainder(battle, spell, unit);
+	const auto damage = spell.adjustRawDamage(nullptr, &unit, pool, 0, 0, 100, true, true, false, 0, {}, record ? &*record : nullptr);
+	return record ? damage : newHorizonsCommand::mitigateIncomingDamage(battle, &unit, damage);
+}
+
+void cancelDefend(ServerCallback & server, const CBattleInfoCallback & battle, const battle::Unit & unit)
+{
+	disrupt(server, battle, unit);
 }
 
 RecipientSnapshots captureRecipients(const CBattleInfoCallback & battle, const spells::Mechanics & mechanics)
@@ -266,7 +278,7 @@ void applyGuaranteedCompletion(ServerCallback & server, const CBattleInfoCallbac
 
 int32_t refundCast(ServerCallback & server, const CBattleInfoCallback & battle, const spells::Mechanics & mechanics,
 	const CompletionReceipt & receipt, const ManaPayment & actualPaid, const ManaPayment & alreadyRefunded,
-	bool validSingleTarget, bool completelyResisted)
+	const battle::Unit * singleTarget, bool completelyResisted)
 {
 	const auto * hero = mechanics.getHeroCaster();
 	if(!mechanics.isGenuineHeroCast() || !hero || !battle.getBattle() || nativeRules::metamagicSkillRank(hero) <= 0
@@ -285,8 +297,13 @@ int32_t refundCast(ServerCallback & server, const CBattleInfoCallback & battle, 
 	const auto paid = static_cast<int32_t>(actualPaid.total());
 	const auto refunded = static_cast<int32_t>(alreadyRefunded.total());
 	const auto & policy = *nativeRules::metamagicRules(hero);
-	int32_t amount = policy.conservedRefund(perk(hero, MetamagicPerk::ConservedFormula),
-		paid, refunded, room, validSingleTarget, completelyResisted);
+	const bool conserved = perk(hero, MetamagicPerk::ConservedFormula);
+	int32_t amount = policy.conservedRefund(conserved, paid, refunded, room, singleTarget != nullptr, completelyResisted);
+	// Under the Resistance rules no cast is resisted whole: the Magic Resistance it met pays back.
+	// Without Conserved Formula the cap below is 0, so the Resistance query is skipped.
+	if(conserved && singleTarget && resistance::rulesActive(battle.getBattle()->getMagicRules()))
+		amount = std::min(policy.conservedRefund(conserved, paid, refunded, room, true, true),
+			resistanceManaRefund::refund(battle, mechanics, *singleTarget, paid));
 	amount += policy.recyclingRefund(perk(hero, MetamagicPerk::ManaRecycling),
 		receipt.removedMana, paid, refunded + amount, room - amount);
 	if(amount > 0)

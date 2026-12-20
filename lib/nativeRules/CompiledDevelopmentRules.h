@@ -1,5 +1,7 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #pragma once
+#include "../entities/hero/NewHorizonsNecropolisCombatSpecialties.h"
+#include "../entities/hero/NewHorizonsConfluxSpecialties.h"
 #include "../entities/hero/NewHorizonsHeroRules.h"
 #include <map>
 #include "../entities/hero/NewHorizonsLearningSpecialties.h"
@@ -10,6 +12,15 @@
 #include "../entities/hero/NewHorizonsSwampSeer.h"
 #include "../entities/hero/NewHorizonsReclaimer.h"
 #include "../entities/hero/NewHorizonsLearningExchangeSpecialties.h"
+#include "../entities/hero/NewHorizonsRevisedSpecialties.h"
+#include "../entities/hero/NewHorizonsCastleSpecialties.h"
+#include "../entities/hero/NewHorizonsCastleAdventureSpecialties.h"
+#include "../entities/hero/NewHorizonsRampartSpecialties.h"
+#include "../entities/hero/NewHorizonsAcademySpecialties.h"
+#include "../entities/hero/NewHorizonsInfernoSpecialties.h"
+#include "../entities/hero/NewHorizonsDungeonSpecialties.h"
+#include "../entities/hero/NewHorizonsStrongholdSpecialties.h"
+#include "../entities/hero/NewHorizonsFortressSpecialties.h"
 
 #include <set>
 #include <string_view>
@@ -111,6 +122,17 @@ public:
 	std::optional<bool> forestAmbush;
 	std::optional<bool> aerialSupremacy;
 	std::optional<int> dreadCavalry;
+	std::optional<newHorizonsHeroes::SpecialtyLevelScaling> levelScaling;
+	newHorizonsHeroes::CastleSpecialtyRules castleSpecialties;
+	std::optional<newHorizonsHeroes::CastleAdventureSpecialties> castleAdventure;
+	newHorizonsHeroes::RampartSpecialtyRules rampartSpecialties;
+	newHorizonsHeroes::AcademySpecialtyRules academySpecialties;
+	newHorizonsHeroes::InfernoSpecialtyRules infernoSpecialties;
+	newHorizonsHeroes::NecropolisCombatSpecialtyRules necropolisCombatSpecialties;
+	newHorizonsHeroes::DungeonSpecialtyRules dungeonSpecialties;
+	newHorizonsHeroes::StrongholdSpecialtyRules strongholdSpecialties;
+	newHorizonsHeroes::FortressSpecialtyRules fortressSpecialties;
+	newHorizonsHeroes::ConfluxSpecialtyRules confluxSpecialties;
 	std::optional<int> manaLeeches;
 	std::optional<newHorizonsHeroes::LivingInfernoRules> livingInferno;
 	std::optional<newHorizonsHeroes::HerbalSurgeonRules> herbalSurgeon;

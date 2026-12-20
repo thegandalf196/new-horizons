@@ -9,6 +9,7 @@
  */
 #include "StdInc.h"
 #include "BattleWindow.h"
+#include "SylvanAmbushWaitButton.h"
 #include "PassiveFactionSkillPresentation.h"
 #include "BattleTargetSelectionPanel.h"
 
@@ -477,10 +478,8 @@ void BattleWindow::useSpellIfPossible(int slot)
 	const auto id = std::get<0>(quickSpells[slot]);
 	const auto * hero = owner.currentHero();
 
-	if(id.hasValue() && hero && id.toSpell()->canBeCast(owner.getBattle().get(), spells::Mode::HERO, hero))
-	{
+	if(QuickSpellPanel::canCastNow(owner.getBattle().get(), hero, id))
 		owner.castThisSpell(id);
-	}
 };
 
 void BattleWindow::toggleQueueVisibility()
@@ -678,6 +677,7 @@ void BattleWindow::updateHeroBattleStatus()
 {
 	refreshHeroBattleStatus(BattleSide::ATTACKER);
 	refreshHeroBattleStatus(BattleSide::DEFENDER);
+	updateDoubleCastCue();
 	setPositionInfoWindow();
 }
 
@@ -765,19 +765,12 @@ void BattleWindow::deactivate()
 	GAME->interface()->cingconsole->deactivate();
 }
 
-bool BattleWindow::captureThisKey(EShortcut key)
-{
-	return owner.openingPlaying();
-}
-
 void BattleWindow::keyPressed(EShortcut key)
 {
 	if (owner.openingPlaying())
-	{
-		owner.openingEnd();
-		return;
-	}
-	InterfaceObjectConfigurable::keyPressed(key);
+		endOpeningWithKey(key);
+	else
+		InterfaceObjectConfigurable::keyPressed(key);
 }
 
 void BattleWindow::clickPressed(const Point & cursorPosition)
@@ -1177,8 +1170,8 @@ void BattleWindow::blockUI(bool on)
 		setShortcutBlocked(EShortcut::BATTLE_OPEN_ORDERS, ordersBlocked);
 	}
 
-	bool canWait = owner.stacksController->getActiveStack() ? !owner.stacksController->getActiveStack()->waitedThisTurn : false;
 	const auto * activeStack = owner.stacksController->getActiveStack();
+	bool canWait = activeStack && !activeStack->waitedThisTurn && !activeStack->hasMovedThisActivation();
 	const auto continuation = creatureContinuationUI::read(*owner.getBattle(), activeStack);
 	const bool continuationPending = continuation.pending();
 	const bool deploymentPhase = owner.isDeploymentPhase();
@@ -1206,6 +1199,7 @@ void BattleWindow::blockUI(bool on)
 
 	quickSpellWindow->setInputEnabled(!on && !deploymentPhase);
 	unitActionWindow->setInputEnabled(!on && !deploymentPhase);
+	updateDoubleCastCue(); // A new activation closes the follow-up offer.
 }
 
 void BattleWindow::updateBattleTargetSelectionControls()
@@ -1235,7 +1229,8 @@ void BattleWindow::updateBattleTargetSelectionControls()
 	setShortcutBlocked(EShortcut::GLOBAL_BACKSPACE,
 		!canUndo && !vengefulVinesCanUndo && !stormCanUndo && !soulChainCanUndo
 			&& !(owner.actionsController && owner.actionsController->realityWarpTargetSelectionModeActive()));
-	widget<CButton>("wait")->setEnabled(!continuationPending
+	const bool movedThisAct = activeStack && activeStack->hasMovedThisActivation();
+	widget<CButton>("wait")->setEnabled(!continuationPending && !movedThisAct
 		&& !active && !vengefulVinesActive && !stormActive && !soulChainActive);
 	const auto * overwatchStack = owner.stacksController->getActiveStack();
 	if(overwatchStack && overwatchStack->isShooter()
@@ -1246,12 +1241,24 @@ void BattleWindow::updateBattleTargetSelectionControls()
 			+ " before the delayed activation. Uses one shot; once per round."));
 	else
 		widget<CButton>("wait")->setHelp(CButton::tooltipLocalized("core.help.386"));
+	sylvanAmbushWaitButton::refresh(*widget<CButton>("wait"), ambushWaitArtShown, *owner.getBattle(), activeStack);
+	auto defendButton = widget<CButton>("defence");
+	const bool showHoldingArt = !continuationPending && activeStack && !movedThisAct;
+	if(showHoldingArt != holdingDefendArtShown)
+	{
+		defendButton->setImage(AnimationPath::builtin(showHoldingArt ? "NH_holding_button" : "icm007"));
+		holdingDefendArtShown = showHoldingArt;
+	}
 	if(continuationPending)
-		widget<CButton>("defence")->setHelp(CButton::tooltip(
+		defendButton->setHelp(CButton::tooltip(
 			creatureContinuationUI::closeTitle(continuation, &GAME->translator()),
 			creatureContinuationUI::closeHelp(continuation, &GAME->translator())));
+	else if(movedThisAct)
+		defendButton->setHelp(CButton::tooltip("Defend",
+			"End this activation in basic Defend (+20% Defense, min +1) until this unit's next activation."));
 	else
-		widget<CButton>("defence")->setHelp(CButton::tooltipLocalized("core.help.387"));
+		defendButton->setHelp(CButton::tooltip("Hold",
+			"Defend without moving: this unit holds its ground (+20% Defense, min +1, and its Holding bonuses) until its next activation."));
 	if(battleTargetSelectionPanel)
 		battleTargetSelectionPanel->update();
 }
@@ -1279,6 +1286,11 @@ void BattleWindow::bOpenHoveredUnit()
 std::optional<uint32_t> BattleWindow::getQueueHoveredUnitId()
 {
 	return queue->getHoveredUnitIdIfAny();
+}
+
+int BattleWindow::embeddedQueueHeight() const
+{
+	return queue && queue->embedded && settings["battle"]["showQueue"].Bool() ? queue->pos.h : 0;
 }
 
 

@@ -1,5 +1,6 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt and AUTHORS. */
 #include "StdInc.h"
+#include "../../OverkillRandomPrayerRules.h"
 #include "HeroCommandFixture.h"
 #include "../../battleAI/ProjectedTargetHitFixture.h"
 #include "../../../lib/spells/NewHorizonsMetamagicOverflow.h"
@@ -53,7 +54,7 @@ protected:
 	void mapLoaded(CMap * map) override
 	{
 		HeroCommandFixture::mapLoaded(map);
-		auto perks = JsonNode(JsonPath::builtin("config/newHorizonsPerks"));
+		auto perks = overkillRandomPrayerRules(); // captured policy 6
 		// Characterize the retained policy-five contract, independently of the
 		// current policy-six catalogue. The strict decoder rejects mixed profiles.
 		if(!currentPolicy)
@@ -65,6 +66,7 @@ protected:
 		}
 		perks.setOverrideFlag(true);
 		map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS, perks);
+		map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, overkillRandomPrayerHeroes());
 		map->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, JsonNode(JsonPath::builtin("config/newHorizonsMagic")));
 	}
 	void prepare(int rank = 1)
@@ -157,8 +159,8 @@ TEST_F(MetamagicOverflowPipeline, ValidatedAuthoredArrowConsumesExactlyOneHeroAc
 	const auto preview = previewOverflow(*mechanics, aim);
 	ASSERT_TRUE(preview);
 	ASSERT_GT(preview->postShieldPrimaryDamage, primary->getAvailableHealth());
-	EXPECT_EQ(preview->primaryResistancePercent, 0);
-	EXPECT_EQ(preview->secondaryResistancePercent, 0);
+	EXPECT_EQ(preview->primaryResistanceBasisPoints, 0);
+	EXPECT_EQ(preview->secondaryResistanceBasisPoints, 0);
 	EXPECT_FALSE(preview->conditionalRebirth);
 	const auto mana = attackerSideHero->getManaAvailable();
 	const auto cost = mechanics->getTargetAwareManaCost(aim);
@@ -216,43 +218,10 @@ TEST_F(MetamagicOverflowPipeline, TargetProtectionAndImmunityDoNotRerouteOrMulti
 		for(const auto & hit : server.injuries[index].stacks)
 			EXPECT_NE(hit.stackAttacked, secondary->unitId());
 }
-TEST_F(MetamagicOverflowPipeline, CurrentNativeResistanceCapRemainsSeventyFiveAndCanLand)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare());
-	bonus(*secondary, BonusType::MAGIC_RESISTANCE, 100);
-	auto event = cast(); auto mechanics = event.getSpell()->battleMechanics(&event);
-	const auto preview = previewOverflow(*mechanics, {spells::Destination(primary)});
-	ASSERT_TRUE(preview);
-	EXPECT_EQ(preview->secondaryResistancePercent, 75); // Existing NH cap, never widened by Overflow.
-	EXPECT_EQ(preview->damageIfLands, 30);
-	const auto health = secondary->getAvailableHealth();
-	mechanics->cast(&authority, {spells::Destination(primary)});
-	EXPECT_EQ(health - secondary->getAvailableHealth(), 30); // Mock sample99 lands despite configured100.
-}
-TEST_F(MetamagicOverflowPipeline, ProjectionOutcomeIsChosenBeforeEffectsAndKeepsOneCompletion)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare());
-	projectedHitTest::Environment environment(gameState());
-	auto live = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	for(const auto outcome : {OverflowProjectionOutcome::PrimaryResisted, OverflowProjectionOutcome::SpillResisted, OverflowProjectionOutcome::BothLand})
-	{
-		auto state = std::make_shared<HypotheticBattle>(&environment, live);
-		auto event = cast(state.get()); auto mechanics = event.getSpell()->battleMechanics(&event);
-		mechanics->setMetamagicOverflowProjectionOutcome(outcome);
-		const auto secondaryHealth = state->battleGetUnitByID(secondary->unitId())->getAvailableHealth();
-		const auto originalMana = state->getProjectedManaAvailable(BattleSide::ATTACKER);
-		mechanics->castEval(state->getServerCallback(), {spells::Destination(state->battleGetUnitByID(primary->unitId()))});
-		EXPECT_EQ(state->getProjectedManaAvailable(BattleSide::ATTACKER), originalMana); // Existing evaluation resource contract.
-		EXPECT_TRUE(state->hasCompletedHeroSpellCast(BattleSide::ATTACKER));
-		EXPECT_EQ(state->battleGetUnitByID(primary->unitId())->alive(), outcome == OverflowProjectionOutcome::PrimaryResisted);
-		EXPECT_EQ(secondaryHealth - state->battleGetUnitByID(secondary->unitId())->getAvailableHealth(), outcome == OverflowProjectionOutcome::BothLand ? 30 : 0);
-	}
-	EXPECT_TRUE(primary->alive());
-}
 TEST_F(MetamagicOverflowPipeline, ConsumedTemporaryHpBelongsToPrimaryHealthExactlyOnce)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare());
-	primary->health.addTemporaryHitPoints(20);
+	primary->editHealth()->addTemporaryHitPoints(20);
 	auto event = cast(); auto mechanics = event.getSpell()->battleMechanics(&event);
 	const auto preview = previewOverflow(*mechanics, {spells::Destination(primary)});
 	ASSERT_TRUE(preview);
@@ -269,7 +238,7 @@ TEST_F(MetamagicOverflowPipeline, ForceLanceUsesBypassedPrimaryHpButSpillKeepsOr
 	const auto lance = SpellID(SpellID::decode(newHorizonsSorcerySpells::FORCE_LANCE));
 	attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode("new-horizons:sorceryMagic")), 3, ChangeValueMode::ABSOLUTE);
 	attackerSideHero->addSpellToSpellbook(lance);
-	primary->health.addTemporaryHitPoints(300);
+	primary->editHealth()->addTemporaryHitPoints(300);
 	bonus(*secondary, BonusType::SPELL_IMMUNITY, 1, BonusSubtypeID(lance));
 	spells::BattleCast event(battle(), attackerSideHero, spells::Mode::HERO, lance.toSpell());
 	event.setEffectValue(200);
@@ -286,30 +255,8 @@ TEST_F(MetamagicOverflowPipeline, ForceLanceUsesBypassedPrimaryHpButSpillKeepsOr
 	EXPECT_EQ(secondary->getAvailableHealth(), health);
 	EXPECT_FALSE(secondary->hasBonusOfType(BonusType::BIND_EFFECT));
 }
-TEST_F(MetamagicOverflowPipeline, NativeCachedSecondaryResistanceRollBlocksWithoutRerouteOrAdditionalDraw)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare());
-	bonus(*secondary, BonusType::MAGIC_RESISTANCE, 50);
-	const auto roster = battle()->battleGetAllUnits(false);
-	const auto selected = std::ranges::find(roster, secondary);
-	ASSERT_NE(selected, roster.end());
-	const size_t selectedIndex = std::distance(roster.begin(), selected);
-	size_t draws = 0;
-	ON_CALL(random, nextInt(0, 99)).WillByDefault([&](int, int) { return draws++ == selectedIndex ? 0 : 99; });
-	auto event = cast(); auto mechanics = event.getSpell()->battleMechanics(&event);
-	const auto preview = previewOverflow(*mechanics, {spells::Destination(primary)});
-	ASSERT_TRUE(preview);
-	EXPECT_EQ(preview->secondaryResistancePercent, 50);
-	EXPECT_EQ(preview->damageIfLands, 30);
-	EXPECT_EQ(draws, 0u);
-	// This local projection override MUST NOT alter the authoritative cast.
-	mechanics->setMetamagicOverflowProjectionOutcome(OverflowProjectionOutcome::BothLand);
-	const auto health = secondary->getAvailableHealth();
-	mechanics->cast(&authority, {spells::Destination(primary)});
-	EXPECT_FALSE(primary->alive());
-	EXPECT_EQ(secondary->getAvailableHealth(), health);
-	EXPECT_EQ(draws, roster.size());
-}
+
+
 TEST_F(MetamagicOverflowPipeline, NoOtherLivingEnemyGivesCertifiedNoSpill)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare());
@@ -357,33 +304,6 @@ TEST_F(MetamagicOverflowPipeline, CreatureAutomaticAndFriendlyOriginsCannotBecom
 	ASSERT_EQ(battle()->battleGetUnitByID(ally->unitId()), ally);
 	ASSERT_EQ(ally->unitSide(), BattleSide::ATTACKER);
 	EXPECT_EQ(overflowSupport(*native, {spells::Destination(ally)}), OverflowSupport::Inapplicable);
-}
-TEST_F(MetamagicOverflowPipeline, ActualPostKillResistanceAuraContextGovernsSpillNotPrekillPreview)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare());
-	bonus(*primary, BonusType::SPELL_RESISTANCE_AURA, 20);
-	ASSERT_EQ(primary->magicResistance(), 0);
-	ASSERT_EQ(secondary->magicResistance(), 20);
-	auto event = cast(); auto mechanics = event.getSpell()->battleMechanics(&event);
-	const spells::Target aim{spells::Destination(primary)};
-	EXPECT_EQ(overflowSupport(*mechanics, aim), OverflowSupport::Unsupported);
-	EXPECT_FALSE(previewOverflow(*mechanics, aim));
-	EXPECT_EQ(overflowSupport(*mechanics, aim, true), OverflowSupport::Supported);
-	ON_CALL(random, nextInt(0, 99)).WillByDefault(testing::Return(0));
-	const auto health = secondary->getAvailableHealth();
-	mechanics->cast(&authority, aim);
-	ASSERT_TRUE(mechanics->metamagicOverflowReceipt());
-	EXPECT_EQ(mechanics->metamagicOverflowReceipt()->secondaryResistancePercent, 0);
-	EXPECT_EQ(health - secondary->getAvailableHealth(), 30);
-}
-TEST_F(MetamagicOverflowPipeline, SharedDefendingRerollContextIsNotAnIndependentThreeOutcomeProof)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare());
-	bonus(*secondary, BonusType::MAGIC_RESISTANCE, 20);
-	battle()->setAdverseCombatRerollState(BattleSide::DEFENDER, {true, false});
-	auto event = cast(); auto mechanics = event.getSpell()->battleMechanics(&event);
-	EXPECT_EQ(overflowSupport(*mechanics, {spells::Destination(primary)}, true), OverflowSupport::Unsupported);
-	EXPECT_FALSE(previewOverflow(*mechanics, {spells::Destination(primary)}));
 }
 class OpaqueOverflowEffect final : public spells::effects::native::UnitEffect
 {

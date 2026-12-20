@@ -4,6 +4,7 @@
  * License: GNU General Public License v2.0 or later; see license.txt
  */
 #include "StdInc.h"
+#include "../entities/hero/NewHorizonsDungeonSpecialties.h"
 #include "../spells/NewHorizonsMetamagicEffects.h"
 
 #include "NewHorizonsSoulChain.h"
@@ -20,6 +21,7 @@
 #include "../bonuses/Bonus.h"
 #include "../bonuses/BonusParameters.h"
 #include "../spells/CSpell.h"
+#include "../spells/MagicHitForCast.h"
 #include "../spells/ISpellMechanics.h"
 #include "../spells/NewHorizonsMagic.h"
 #include "../spells/MagicalDamageReduction.h"
@@ -78,10 +80,16 @@ bool isEnabled(const JsonNode & savedMagicRules)
 		&& newHorizonsMagic::spellAllowedBySavedRoster(savedMagicRules, spell);
 }
 
+int32_t maximumTargets(const CBattleInfoCallback & battle, BattleSide casterSide)
+{
+	const auto * state = battle.getBattle();
+	const auto * hero = state && validBattleSide(casterSide) ? state->getSideHero(casterSide) : nullptr;
+	return MAX_TARGETS + newHorizonsHeroes::soulBinderAdditionalVictims(hero);
+}
 bool validEnemyTargetSet(const CBattleInfoCallback & battle, const BattleSide casterSide,
 	const battle::Target & target)
 {
-	if(!validBattleSide(casterSide) || target.empty() || target.size() > MAX_TARGETS)
+	if(!validBattleSide(casterSide) || target.empty() || target.size() > static_cast<size_t>(maximumTargets(battle, casterSide)))
 		return false;
 
 	std::set<uint32_t> distinctUnitIds;
@@ -221,12 +229,14 @@ int64_t adjustedEchoDamage(const CBattleInfoCallback & battle, const BattleSide 
 	const auto penetrations = capturedPenetration
 		&& battle.battleGetOwner(primary) != caster->getCasterOwner()
 		? spells::capturedMdrPenetrations(*capturedPenetration, primary->unitId(), battle.getBattle()) : std::vector<int>{};
+	// The share of what the other stack actually took; nothing reduces it again.
+	auto hit = resistance::magicHitForShare(battle, *definition, *primary);
 	const auto ordinary = definition->adjustRawDamage(caster, primary, rawDamage, 0,
 		battle.battleGetHoldTheLineMagicalReductionBasisPoints(primary), 100, true,
 		newHorizonsMagic::rulesActive(battle.getBattle()->getMagicRules())
 			&& battle.getBattle()->getMagicRules()["rulesetVersion"].Integer()
 				== newHorizonsMagic::SCHOOL_RANK_POWER_COEFFICIENT_RULESET_VERSION,
-		true, battle.battleGetPerkMagicalReductionBasisPoints(primary), penetrations);
-	return newHorizonsMetamagic::deferredSpellDamage(ordinary, capturedPenetration, battle, primary, caster->getCasterOwner());
+		true, battle.battleGetPerkMagicalReductionBasisPoints(primary), penetrations, hit ? &*hit : nullptr);
+	return newHorizonsMetamagic::deferredSpellDamage(ordinary, capturedPenetration, battle, primary, caster->getCasterOwner(), hit.has_value());
 }
 }

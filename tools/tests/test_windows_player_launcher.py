@@ -36,9 +36,10 @@ function New-FixtureView {
         Status=[PSCustomObject]@{Text=''};Bar=[PSCustomObject]@{Visible=$false};
         Play=[PSCustomObject]@{Enabled=$true};Check=[PSCustomObject]@{Enabled=$true};
         Assets=[PSCustomObject]@{Enabled=$true};Install=[PSCustomObject]@{Enabled=$false};
-        Track=[PSCustomObject]@{Enabled=$true;SelectedIndex=0};
-        State=[PSCustomObject]@{Runtime=$runtime;Offer=$null;Busy=$false;ExitCode=0;Track='stable';
-            Runtimes=@{stable=$runtime;beta=$null};Code=(Join-Path $env:SOURCE 'tools/windows')}}
+        Track=[PSCustomObject]@{Enabled=$true;SelectedIndex=0};Notes=[PSCustomObject]@{Enabled=$true};
+        State=[PSCustomObject]@{Runtime=$runtime;Offer=$null;Busy=$false;ExitCode=0;Track='stable';Own='stable';
+            Runtimes=@{stable=$runtime;beta=$null};Code=(Join-Path $env:SOURCE 'tools/windows');Notes=@{};
+            Checking=$false;PlayRequested=$false;CloseRequested=$false;Launches=0}}
 }
 function New-FixtureRelease([string]$Version,[bool]$Prerelease,[bool]$Draft) {
     $name='New-Horizons-Windows-x64-0123456789ab.zip'
@@ -74,33 +75,103 @@ try{$null=Get-NHLatestPlayerOffer $metadata}catch{$rejected=$true}
 Require $rejected 'Prerelease accepted'
 ''')
 
-    def test_beta_check_offers_newest_published_release_including_prereleases(self):
+    def test_beta_check_offers_only_the_newest_published_prerelease(self):
         self.execute(r'''
 $metadata=Join-Path $env:FIXTURE 'metadata.json'
 $script:Downloads=@()
 function Invoke-UpdateDownload($URL,$Output,$MaximumBytes){$script:Downloads+=$URL;[IO.File]::WriteAllText($Output,$script:ReleaseText)}
-$list=@((New-FixtureRelease '0.92.5' $false $false),(New-FixtureRelease '0.93.1' $false $true),
-    (New-FixtureRelease '0.93.0' $true $false),@{tag_name='nonsense'},'not a release')
+# A beta needs a -beta.N or -rc.N version and the prerelease flag; either alone is ignored.
+$missing=New-FixtureRelease '0.94.0-beta.4' $true $false
+$missing.Remove('prerelease')
+$list=@((New-FixtureRelease '0.94.0' $false $false),(New-FixtureRelease '0.94.0-beta.3' $false $false),
+    (New-FixtureRelease '0.94.0-beta.2' $true $true),$missing,(New-FixtureRelease '0.93.9' $true $false),
+    (New-FixtureRelease '0.94.0-beta.1' $true $false),@{tag_name='nonsense'},'not a release')
 $script:ReleaseText=ConvertTo-Json -InputObject $list -Depth 6
 $offer=Get-NHLatestPlayerOffer $metadata 'beta'
 Require ($script:Downloads[0] -ceq $script:ReleaseListAPI) 'Beta did not list recent releases'
-Require ($offer.version -ceq '0.93.0' -and $offer.channel -ceq 'beta' -and $offer.format -eq 2) 'Wrong beta offer'
+Require ($offer.version -ceq '0.94.0-beta.1' -and $offer.channel -ceq 'beta' -and $offer.format -eq 2) 'Wrong beta offer'
 Require (-not [IO.File]::Exists($metadata+'.offer')) 'Validation scratch survived'
-$script:ReleaseText=(New-FixtureRelease '0.93.0' $true $false)|ConvertTo-Json -Depth 6
-$rejected=$false
-try{$null=Get-NHLatestPlayerOffer $metadata}catch{$rejected=$true}
-Require $rejected 'Stable accepted a prerelease'
-$script:ReleaseText=ConvertTo-Json -InputObject @((New-FixtureRelease '0.92.3' $true $false)) -Depth 6
+foreach ($release in @((New-FixtureRelease '0.94.0-beta.1' $true $false),(New-FixtureRelease '0.94.0-rc.1' $true $false),
+                       (New-FixtureRelease '0.94.0-rc.1' $false $false))) {
+    $script:ReleaseText=$release|ConvertTo-Json -Depth 6
+    $rejected=$false
+    try{$null=Get-NHLatestPlayerOffer $metadata}catch{$rejected=$true}
+    Require $rejected ('Stable accepted ' + $release.tag_name)
+}
+$script:ReleaseText=ConvertTo-Json -InputObject @((New-FixtureRelease '0.92.3-beta.1' $true $false)) -Depth 6
 $view=New-FixtureView
 $view.State.Track='beta'
 $view.State.Runtime=$null
 Complete-NHPlayerCheck $view (Get-NHLatestPlayerOffer $metadata 'beta')
 Require ($null -eq $view.State.Offer) 'A beta not newer than stable was offered'
 Require ($view.Status.Text -ceq 'No beta newer than your installed versions is available right now.') 'Wrong empty beta status'
+$script:ReleaseText=ConvertTo-Json -InputObject @((New-FixtureRelease '0.94.0' $false $false)) -Depth 6
+Require ($null -eq (Get-NHLatestPlayerOffer $metadata 'beta')) 'A stable release was offered as a beta'
 $script:ReleaseText='[]'
 Require ($null -eq (Get-NHLatestPlayerOffer $metadata 'beta')) 'Empty release list produced an offer'
 Complete-NHPlayerCheck $view $offer
-Require ($view.State.Offer.version -ceq '0.93.0' -and $view.Status.Text -ceq 'Beta 0.93.0 is available.') 'Beta offer hidden'
+Require ($view.State.Offer.version -ceq '0.94.0-beta.1' -and $view.Status.Text -ceq '0.94.0 Beta 1 is available.') 'Beta offer hidden'
+# The Beta track also offers a release candidate, named for players.
+$script:ReleaseText=ConvertTo-Json -InputObject @((New-FixtureRelease '0.94.0-rc.1' $true $false),(New-FixtureRelease '0.94.0-beta.10' $true $false)) -Depth 6
+Complete-NHPlayerCheck $view (Get-NHLatestPlayerOffer $metadata 'beta')
+Require ($view.Status.Text -ceq '0.94.0 Release Candidate 1 is available.') ('Wrong rc status: ' + $view.Status.Text)
+''')
+
+    def test_version_labels_name_betas_and_release_candidates(self):
+        self.execute(r'''
+foreach ($case in @(@('0.94.0-beta.3','0.94.0 Beta 3'),@('0.94.0-rc.1','0.94.0 Release Candidate 1'),@('0.94.0','0.94.0'),
+                    @('0.94.0-gamma.1','0.94.0-gamma.1'))) {
+    Require ((Format-NHVersionLabel $case[0]) -ceq $case[1]) ('Wrong label for ' + $case[0])
+}
+Require ((Get-NHBetaName '0.94.0-rc.2') -ceq '0.94.0 Release Candidate 2' -and (Get-NHBetaName '0.93.1') -ceq 'Beta 0.93.1') 'Wrong beta names'
+$view=New-FixtureView
+$view.State.Track='beta'
+[IO.File]::WriteAllText((Join-Path $runtime 'config/newHorizonsVersion.json'),'{"version":"0.94.0-rc.1"}')
+$view.State.Runtimes['beta']=$runtime
+Update-NHPlayerVersion $view
+Require ($view.Version.Text -ceq ('0.94.0 Release Candidate 1 ' + [char]0x00B7 + ' separate saves')) ('Wrong version line: ' + $view.Version.Text)
+''')
+
+    def test_promoted_stable_is_never_offered_to_a_beta_player(self):
+        self.execute(r'''
+# 0.94.0-beta.5 was promoted to Stable 0.94.0; the beta player waits for 0.95.0-beta.1.
+$metadata=Join-Path $env:FIXTURE 'metadata.json'
+function Invoke-UpdateDownload($URL,$Output,$MaximumBytes){[IO.File]::WriteAllText($Output,$script:ReleaseText)}
+function New-FixtureRuntime([string]$Name,[string]$Version) {
+    $path=Join-Path $env:FIXTURE $Name
+    $null=[IO.Directory]::CreateDirectory((Join-Path $path 'config'))
+    [IO.File]::WriteAllText((Join-Path $path 'config/newHorizonsVersion.json'),('{"version":"'+$Version+'"}'))
+    return $path
+}
+$published=@((New-FixtureRelease '0.94.0' $false $false),(New-FixtureRelease '0.94.0-beta.5' $true $false),
+    (New-FixtureRelease '0.94.0-beta.4' $true $false),(New-FixtureRelease '0.92.8' $false $false))
+$script:ReleaseText=ConvertTo-Json -InputObject $published -Depth 6
+$view=New-FixtureView
+$view.State.Track='beta'
+$view.State.Runtimes['beta']=New-FixtureRuntime 'beta-5' '0.94.0-beta.5'
+$view.State.Runtime=$view.State.Runtimes['beta']
+Complete-NHPlayerCheck $view (Get-NHLatestPlayerOffer $metadata 'beta')
+Require ($null -eq $view.State.Offer) 'The promoted stable or an older beta was offered'
+Require ($view.Status.Text -ceq 'No beta newer than your installed versions is available right now.') 'Wrong waiting status'
+$script:ReleaseText=ConvertTo-Json -InputObject (@((New-FixtureRelease '0.95.0-beta.1' $true $false)) + $published) -Depth 6
+Complete-NHPlayerCheck $view (Get-NHLatestPlayerOffer $metadata 'beta')
+Require ($view.State.Offer.version -ceq '0.95.0-beta.1' -and $view.State.Offer.channel -ceq 'beta') 'The next beta was not offered'
+# A 0.93.x beta with this launcher moves to the first suffixed beta: 0.93.2 < 0.94.0-beta.1.
+$view.State.Offer=$null
+$view.State.Runtimes['beta']=New-FixtureRuntime 'beta-0932' '0.93.2'
+$script:ReleaseText=ConvertTo-Json -InputObject @((New-FixtureRelease '0.94.0-beta.1' $true $false),(New-FixtureRelease '0.93.1' $true $false)) -Depth 6
+Complete-NHPlayerCheck $view (Get-NHLatestPlayerOffer $metadata 'beta')
+Require ($view.State.Offer.version -ceq '0.94.0-beta.1') 'No upgrade from 0.93.2 to the first suffixed beta'
+# An empty beta track still needs a beta newer than the installed stable (0.92.3).
+$view.State.Offer=$null
+$view.State.Runtimes['beta']=$null
+$view.State.Runtime=$null
+$script:ReleaseText=ConvertTo-Json -InputObject @((New-FixtureRelease '0.92.3-beta.1' $true $false),(New-FixtureRelease '0.94.0' $false $false)) -Depth 6
+Complete-NHPlayerCheck $view (Get-NHLatestPlayerOffer $metadata 'beta')
+Require ($null -eq $view.State.Offer) 'An empty beta took a stable or an older beta'
+# The Stable track still takes the promoted release.
+$script:ReleaseText=(New-FixtureRelease '0.94.0' $false $false)|ConvertTo-Json -Depth 6
+Require ((Get-NHLatestPlayerOffer $metadata).version -ceq '0.94.0') 'Stable lost the promoted release'
 ''')
 
     def test_beta_plays_with_separate_profile_and_reuses_stable_original_files(self):
@@ -113,7 +184,7 @@ $view.State.Runtime=$beta
 $script:Calls=@()
 function New-NHPlayerProcess($Runtime,$Script,$Arguments,$LocalData){
     $script:Calls+=[PSCustomObject]@{Runtime=$Runtime;Script=$Script;Arguments=(@($Arguments) -join '|');LocalData=$LocalData}
-    $p=[PSCustomObject]@{}
+    $p=[PSCustomObject]@{Id=4242}
     $p|Add-Member ScriptMethod Dispose {}
     return $p
 }
@@ -173,6 +244,112 @@ Require ($script:Checks -eq 1 -and $view.Play.Enabled) 'Installed beta was not p
 Require ($view.Version.Text -ceq ('Beta 0.92.3 ' + [char]0x00B7 + ' separate saves')) 'Wrong installed beta label'
 ''')
 
+    def test_beta_package_opens_on_beta_and_offers_an_older_stable_on_its_empty_stable_track(self):
+        self.execute(r'''
+$view=New-FixtureView
+$view.State.Own='beta'
+$view.State.Track='beta'
+$view.State.Runtimes=@{stable=$null;beta=$runtime}
+Update-NHPlayerVersion $view
+Require ($view.Version.Text -ceq ('Beta 0.92.3 ' + [char]0x00B7 + ' separate saves')) 'Beta package not shown as beta'
+$script:Checks=0
+function Invoke-NHPlayerUpdate($View,$Original,$Install){ $script:Checks++ }
+Complete-NHPlayerCheck $view ([PSCustomObject]@{version='0.92.2'})
+Require ($null -eq $view.State.Offer) 'An older beta was offered'
+Set-NHPlayerTrack $view $runtime 0
+Require ($view.State.Track -ceq 'stable' -and $null -eq $view.State.Runtime -and -not $view.Play.Enabled) 'Empty stable playable'
+Require ($script:Checks -eq 1) 'Empty stable did not check'
+Require ($view.Version.Text -ceq 'No stable version installed yet. Check for updates to find one.') 'Wrong empty stable label'
+Require ((Get-NHTrackBaseline $view) -eq [Version]'0.0.0') 'Empty stable kept a floor'
+Complete-NHPlayerCheck $view $null
+Require ($view.Status.Text -ceq 'No stable release is available right now.') 'Wrong empty stable status'
+Complete-NHPlayerCheck $view ([PSCustomObject]@{version='0.92.1'})
+Require ($view.State.Offer.version -ceq '0.92.1' -and $view.Status.Text.StartsWith('Version 0.92.1 is available.')) 'Older stable not offered'
+$script:Calls=@()
+function New-NHPlayerProcess($Runtime,$Script,$Arguments,$LocalData){
+    $script:Calls+=[PSCustomObject]@{Runtime=$Runtime;Arguments=(@($Arguments) -join '|');LocalData=$LocalData}
+    $p=[PSCustomObject]@{Id=4242}
+    $p|Add-Member ScriptMethod Dispose {}
+    return $p
+}
+function Wait-NHPlayerProcess { return 0 }
+Invoke-NHPlayerGame $view $false
+Require ($view.Status.Text.Contains('No stable version is installed.') -and $script:Calls.Count -eq 0) 'Empty stable played the beta'
+Invoke-NHPlayerGame $view $true
+Require ($script:Calls[0].Runtime -ceq $runtime -and $script:Calls[0].LocalData -ceq '') 'Empty stable chooser'
+$view.State.Track='beta'
+$view.State.Runtime=$runtime
+Invoke-NHPlayerGame $view $false
+Require ($script:Calls[1].LocalData -ceq (Join-Path ([IO.Path]::GetFullPath($env:LOCALAPPDATA)) 'NewHorizons-Beta')) 'Beta package used the stable profile'
+''')
+
+    def test_automatic_check_preference_is_read_from_the_opening_track(self):
+        self.execute(r'''
+$local=[IO.Path]::GetFullPath($env:LOCALAPPDATA)
+$config=Join-Path $local 'NewHorizons-Beta\HeroesIII-NewHorizons\config'
+$null=[IO.Directory]::CreateDirectory($config)
+[IO.File]::WriteAllText((Join-Path $config 'settings.json'),'{"general":{"updateChecks":false}}')
+Require (Test-NHLauncherAutoCheck 'stable') 'Stable read the beta preference'
+Require (-not (Test-NHLauncherAutoCheck 'beta')) 'Beta ignored its own preference'
+''')
+
+    def test_first_beta_start_copies_the_stable_saves_once_and_never_changes_them(self):
+        self.execute(r'''
+$local=[IO.Path]::GetFullPath($env:LOCALAPPDATA)
+$saves=Join-Path $local 'new-horizons\Saves'
+$null=[IO.Directory]::CreateDirectory((Join-Path $saves 'campaign'))
+[IO.File]::WriteAllText((Join-Path $saves 'first.vsgm1'),'save one')
+[IO.File]::WriteAllText((Join-Path $saves 'campaign\second.vsgm1'),'save two')
+$beta=Join-Path $local 'NewHorizons-Beta'
+Copy-NHStableSavesToBeta $local
+Copy-NHStableSavesToBeta (Join-Path $local 'Other')
+Require (-not [IO.Directory]::Exists($beta) -and -not [IO.Directory]::Exists((Join-Path $local 'Other'))) 'A stable root was seeded'
+Copy-NHStableSavesToBeta $beta
+$copied=Join-Path $beta 'new-horizons\Saves'
+Require ([IO.File]::ReadAllText((Join-Path $copied 'first.vsgm1')) -ceq 'save one') 'Save not copied'
+Require ([IO.File]::ReadAllText((Join-Path $copied 'campaign\second.vsgm1')) -ceq 'save two') 'Nested save not copied'
+Require ([IO.File]::ReadAllText((Join-Path $saves 'first.vsgm1')) -ceq 'save one') 'Stable save changed'
+Require (@(Get-ChildItem -LiteralPath $local -Filter 'NewHorizons-Beta.copying-*').Count -eq 0) 'Staging copy left behind'
+[IO.File]::WriteAllText((Join-Path $saves 'first.vsgm1'),'changed in stable')
+Copy-NHStableSavesToBeta $beta
+Require ([IO.File]::ReadAllText((Join-Path $copied 'first.vsgm1')) -ceq 'save one') 'An existing beta root was reseeded'
+$other=Join-Path $env:FIXTURE 'other-local'
+$null=[IO.Directory]::CreateDirectory($other)
+Copy-NHStableSavesToBeta (Join-Path $other 'NewHorizons-Beta')
+Require (@(Get-ChildItem -LiteralPath $other).Count -eq 0) 'Beta root created without stable saves'
+''')
+
+    def test_failed_save_copy_leaves_no_beta_root_and_stops_the_start(self):
+        if os.name == 'nt':
+            self.skipTest('The unreadable fixture uses POSIX permissions')
+        self.execute(r'''
+$local=[IO.Path]::GetFullPath($env:LOCALAPPDATA)
+$saves=Join-Path $local 'new-horizons\Saves'
+$null=[IO.Directory]::CreateDirectory($saves)
+$save=Join-Path $saves 'first.vsgm1'
+[IO.File]::WriteAllText($save,'save one')
+[IO.File]::SetUnixFileMode($save, [IO.UnixFileMode]::None)
+$message=''
+try { Copy-NHStableSavesToBeta (Join-Path $local 'NewHorizons-Beta') } catch { $message=$_.Exception.Message }
+[IO.File]::SetUnixFileMode($save, [IO.UnixFileMode]'UserRead,UserWrite')
+Require ($message.StartsWith('Could not copy your saves to the beta') -and $message.Contains('Your saves are unchanged.')) ('Wrong failure: ' + $message)
+Require (-not [IO.Directory]::Exists((Join-Path $local 'NewHorizons-Beta'))) 'A partial beta root remained'
+Require (@(Get-ChildItem -LiteralPath $local -Filter 'NewHorizons-Beta.copying-*').Count -eq 0) 'Staging copy left behind'
+''')
+
+    def test_game_start_seeds_the_beta_root_before_creating_any_profile(self):
+        source = (ROOT / 'tools/windows/Start-New-Horizons.ps1').read_text()
+        self.assertIn(". (Join-Path $PSScriptRoot 'Track-Data.ps1')", source)
+        seed = source.index('Copy-NHStableSavesToBeta $localData')
+        self.assertLess(source.index("$localData = [Environment]::GetEnvironmentVariable('LOCALAPPDATA', 'Process')"), seed)
+        self.assertLess(seed, source.index('$null = [IO.Directory]::CreateDirectory($profileRoot)'))
+        # A beta package's own command-line and setup starts use the beta root, after the
+        # update store (keyed by the real LOCALAPPDATA) chose the runtime.
+        select = source.index('$selectedRelease = Select-NHPortableRelease $packageRoot $false')
+        route = source.index("if ((Get-NHPackageChannel $packageRoot) -ceq 'beta') { $env:LOCALAPPDATA = Get-NHTrackLocalData 'beta' }")
+        self.assertLess(select, route)
+        self.assertLess(route, source.index("& (Join-Path $selectedRelease.runtime 'Start-New-Horizons.ps1') @PSBoundParameters"))
+
     def test_install_requires_explicit_offer_and_busy_prevents_reentry(self):
         self.execute(r'''
 $view=New-FixtureView
@@ -192,7 +369,7 @@ function New-NHPlayerProcess($Runtime,$Script,$Arguments){
     Require ($Arguments -contains 'Check') 'Not a check'
     Require (-not ($Arguments -contains '-Request')) 'Check accepted an update'
     $script:Output=$Arguments[[Array]::IndexOf($Arguments,'-Output')+1]
-    $p=[PSCustomObject]@{Disposed=$false}
+    $p=[PSCustomObject]@{Disposed=$false;Id=4242}
     $p|Add-Member ScriptMethod Dispose {$this.Disposed=$true}
     return $p
 }
@@ -212,7 +389,7 @@ Require (-not $view.State.Busy -and $view.Play.Enabled -and -not $view.Bar.Visib
 $view=New-FixtureView
 function New-NHPlayerProcess($Runtime,$Script,$Arguments){
     $script:Output=$Arguments[[Array]::IndexOf($Arguments,'-Output')+1]
-    $p=[PSCustomObject]@{}
+    $p=[PSCustomObject]@{Id=4242}
     $p|Add-Member ScriptMethod Dispose {}
     return $p
 }
@@ -233,7 +410,7 @@ function New-NHPlayerProcess($Runtime,$Script,$Arguments){
     $script:Launches++
     if($script:Launches -eq 1){Require ($Arguments.Count -eq 0) 'Play args changed'}
     else{Require ($Arguments -contains '-SetupOnly' -and $Arguments -contains '-SelectAssets') 'Setup changed'}
-    $p=[PSCustomObject]@{}
+    $p=[PSCustomObject]@{Id=4242}
     $p|Add-Member ScriptMethod Dispose {}
     return $p
 }

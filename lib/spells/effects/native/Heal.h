@@ -13,7 +13,7 @@ public:
 protected:
 	bool isValidTarget(const Mechanics *, const battle::Unit *) const override;
 	EHealLevel configuredLevel() const;
-	EHealLevel level(const Mechanics *) const;
+	EHealLevel level(const Mechanics *, const battle::Unit *) const;
 	EHealPower power(const Mechanics *) const;
 	int64_t minimumFullUnits(const Mechanics *) const;
 	int64_t amount(const Mechanics *, const battle::Unit *) const;

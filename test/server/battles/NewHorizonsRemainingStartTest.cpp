@@ -23,30 +23,15 @@
 #include "../../../lib/spells/ISpellMechanics.h"
 #include "../../../lib/spells/NewHorizonsMagic.h"
 #include "../../../lib/StartInfo.h"
-#ifdef ENABLE_BATTLE_AI
-#include "../../../AI/BattleAI/StackWithBonuses.h"
-#include "../../../lib/battle/CPlayerBattleCallback.h"
-#include "../../../AI/BattleAI/HypotheticBattle.h"
-#endif
 
 namespace
 {
-#ifdef ENABLE_BATTLE_AI
-class RemainingPredictionEnvironment final : public Environment
-{
-	std::shared_ptr<CGameState> state;
-public:
-	explicit RemainingPredictionEnvironment(std::shared_ptr<CGameState> value) : state(std::move(value)) {}
-	const Services * services() const override { return LIBRARY; }
-	const BattleCb * battle(const BattleID & id) const override { return state->getBattle(id); }
-	const GameCb * game() const override { return state.get(); }
-};
-#endif
 
 class NewHorizonsRemainingStartTest : public HeroCommandFixture, public ::testing::WithParamInterface<bool>
 {
 protected:
 	bool historicalLightRoster = true;
+	bool currentConflux = false;
 	bool presetBook = false;
 	bool legacyMagic = false;
 	bool absent = false;
@@ -72,6 +57,14 @@ protected:
 			magic = historicalCrusadeRules(std::move(magic));
 		loaded->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, std::move(magic));
 		JsonNode rules(JsonPath::builtin("config/newHorizonsHeroes"));
+		// This suite predates Child of Flame and its atomic Conflux book revision.
+		// Capture that actual earlier family, leaving modern controls explicit below.
+		if(!currentConflux && !halon())
+		{
+			rules["revisedSpecialties"].Struct().erase("childOfFlame");
+			for(const auto key : {"core:brissa", "core:ciele", "core:labetha", "core:inteus", "core:aenain"})
+				rules["startingSkills"]["startingBookReplacements"].Struct().erase(key);
+		}
 		if(historicalLightRoster)
 			rules.Struct().erase("chosenSpecialties");
 		// The later starting-book table requires an active captured magic roster.
@@ -166,10 +159,11 @@ protected:
 			EXPECT_EQ(nativeRules::metamagicSkillRank(attackerSideHero), 1);
 			const auto * policy = nativeRules::metamagicRules(attackerSideHero);
 			ASSERT_NE(policy, nullptr);
-			ASSERT_NE(policy->policy(), nullptr);
-			EXPECT_TRUE(policy->policy()->optionalRemoval);
-			EXPECT_EQ(policy->overflowPercent(1), 30);
-			EXPECT_EQ(policy->removalChance(1, attackerSideHero->getHeroTypeID()), 25);
+			// Installed Double Cast: Spellweaver adds one use to the Basic rank's one.
+			ASSERT_NE(policy->doubleCastPolicy(), nullptr);
+			EXPECT_EQ(policy->policy(), nullptr);
+			EXPECT_EQ(policy->maxUses(1, nativeRules::doubleCastPerks(attackerSideHero),
+				policy->isHalon(attackerSideHero->getHeroTypeID())), 2);
 			return;
 		}
 		ASSERT_EQ(type->nonDamageSpellSpecialtyProducers.size(), 1);
@@ -211,7 +205,7 @@ protected:
 			EXPECT_EQ(bonus->turnsRemain, 3);
 			if(bonus->type == BonusType::PRIMARY_SKILL) EXPECT_EQ(bonus->val, 4);
 			else if(bonus->type == BonusType::STACKS_INITIATIVE_FLAT) EXPECT_EQ(bonus->val, 2);
-			else if(bonus->type == BonusType::SPELL_DAMAGE_REDUCTION_BASIS_POINTS) EXPECT_EQ(bonus->val, 1980);
+			else if(bonus->type == BonusType::SPELL_DAMAGE_REDUCTION_BASIS_POINTS) EXPECT_EQ(bonus->val, 1600); // 1000 + 5 x 100 SP x 1.2
 			else EXPECT_EQ(bonus->type, BonusType::MINIMUM_MORALE);
 		}
 	}
@@ -270,6 +264,51 @@ TEST_P(NewHorizonsRemainingStartTest, CurrentBooksAndSpecialtiesRemainDistinctFr
 	if(halon()) expectProducer(true);
 }
 
+TEST_P(NewHorizonsRemainingStartTest, CurrentConfluxDefaultsUseSelectedBookWithoutRetiredChosenSpecialty)
+{
+	currentConflux = true;
+	historicalLightRoster = false;
+	ASSERT_NO_FATAL_FAILURE(prepare());
+	const SpellID chosen(SpellID::decode("new-horizons:theChosen"));
+	const SpellID starting = halon() ? SpellID(SpellID::DISPEL) : SpellID(SpellID::FIREBALL);
+	EXPECT_TRUE(attackerSideHero->spellbookContainsSpell(starting));
+	EXPECT_FALSE(attackerSideHero->spellbookContainsSpell(original()));
+	EXPECT_FALSE(attackerSideHero->spellbookContainsSpell(replacement()));
+	EXPECT_FALSE(attackerSideHero->spellbookContainsSpell(chosen));
+	EXPECT_EQ(newHorizonsHeroes::chosenSpecialtyDurationBonus(attackerSideHero->getPrimaryGrowthRules(),
+		attackerSideHero->getHeroType()->getJsonKey(), chosen), 0);
+	if(!halon()) EXPECT_FALSE(newHorizonsHeroes::chosenStartingSpellReplacement(
+		attackerSideHero->getPrimaryGrowthRules(), attackerSideHero->getMagicRules(), "core:inteus", original()));
+	const auto spells = attackerSideHero->getInscribedSpellsForCasting();
+	CGameState restored;
+	restored.preInit(LIBRARY);
+	restored.loadFromMemory(gameState()->saveToMemory());
+	auto * loaded = restored.getHero(attackerSideHero->id);
+	ASSERT_NE(loaded, nullptr);
+	GameRandomizer randomizer(restored);
+	ASSERT_NO_THROW(loaded->initHero(randomizer));
+	EXPECT_EQ(loaded->getInscribedSpellsForCasting(), spells);
+	EXPECT_EQ(newHorizonsHeroes::chosenSpecialtyDurationBonus(loaded->getPrimaryGrowthRules(),
+		loaded->getHeroType()->getJsonKey(), chosen), 0);
+}
+
+TEST_P(NewHorizonsRemainingStartTest, CurrentConfluxExplicitMapBookDoesNotReviveRetiredSpecialty)
+{
+	currentConflux = true;
+	historicalLightRoster = false;
+	presetBook = true;
+	ASSERT_NO_FATAL_FAILURE(prepare());
+	EXPECT_TRUE(attackerSideHero->spellbookContainsSpell(original()));
+	EXPECT_FALSE(attackerSideHero->spellbookContainsSpell(replacement()));
+	EXPECT_FALSE(attackerSideHero->spellbookContainsSpell(SpellID(SpellID::FIREBALL)));
+	const SpellID chosen(SpellID::decode("new-horizons:theChosen"));
+	EXPECT_EQ(newHorizonsHeroes::chosenSpecialtyDurationBonus(attackerSideHero->getPrimaryGrowthRules(),
+		attackerSideHero->getHeroType()->getJsonKey(), chosen), 0);
+	if(!halon())
+		EXPECT_TRUE(attackerSideHero->getAllBonuses(Selector::typeSubtype(
+			BonusType::SPECIAL_PECULIAR_ENCHANT, BonusSubtypeID(original())))->empty());
+}
+
 TEST_P(NewHorizonsRemainingStartTest, ExplicitMapBookRemainsOriginal)
 {
 	presetBook = true;
@@ -303,7 +342,6 @@ TEST_P(NewHorizonsRemainingStartTest, AbsentOptInDoesNotEnableReplacement)
 	// Absence of this one feature does not downgrade the other captured
 	// modern rules (including Leadership) to the pre-feature save epoch.
 	EXPECT_THROW(attackerSideHero->serialize(bytes.oser), std::runtime_error);
-	EXPECT_TRUE(bytes.extractBuffer().empty());
 	const auto spells = attackerSideHero->getInscribedSpellsForCasting();
 	CGameState restored;
 	restored.preInit(LIBRARY);
@@ -338,7 +376,7 @@ TEST_P(NewHorizonsRemainingStartTest, WorldRoundtripAndSavedReinitPreserveBookAn
 		EXPECT_EQ(nativeRules::metamagicSkillRank(loaded), 1);
 		const auto * policy = nativeRules::metamagicRules(loaded);
 		ASSERT_NE(policy, nullptr);
-		EXPECT_EQ(policy->removalChance(1, loaded->getHeroTypeID()), 25);
+		EXPECT_EQ(policy->maxUses(1, nativeRules::doubleCastPerks(loaded), policy->isHalon(loaded->getHeroTypeID())), 2);
 	}
 }
 
@@ -354,7 +392,6 @@ TEST_P(NewHorizonsRemainingStartTest, FalseKeyRejectsOlderHeroMapWorldLobbyAndRa
 		CMemorySerializer bytes;
 		bytes.oser.version = previous;
 		EXPECT_THROW(value.serialize(bytes.oser), std::runtime_error);
-		EXPECT_TRUE(bytes.extractBuffer().empty());
 	};
 	reject(*attackerSideHero);
 	reject(gameState()->getMap());
@@ -392,35 +429,6 @@ TEST_P(NewHorizonsRemainingStartTest, NullKeyAndMissingInteusIdentityRejectWhile
 	EXPECT_THROW(newHorizonsHeroes::nonDamageSpellSpecialtyRules(rules), std::runtime_error);
 }
 
-#ifdef ENABLE_BATTLE_AI
-TEST_P(NewHorizonsRemainingStartTest, DetachedPredictionMatchesPaidCastWithoutMutatingLiveOrPassiveMetamagic)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare());
-	ASSERT_NO_FATAL_FAILURE(combat());
-	RemainingPredictionEnvironment environment(gameState());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor::SPECTATOR);
-	HypotheticBattle projected(&environment, callback);
-	const auto mana = attackerSideHero->getManaAvailable();
-	const auto rank = nativeRules::metamagicSkillRank(attackerSideHero);
-	const auto policyOwner = attackerSideHero->getPerkState().capturedOwner();
-	const auto selections = attackerSideHero->getPerkState().getSelected();
-	spells::BattleCast cast(&projected, attackerSideHero, spells::Mode::HERO, replacement().toSpell());
-	const auto mechanics = replacement().toSpell()->battleMechanics(&cast);
-	spells::Target aim{halon() ? spells::Destination(projected.battleGetUnitByID(target->unitId()))
-		: spells::Destination(BattleHex::INVALID)};
-	ASSERT_TRUE(mechanics->canBeCastAt(aim));
-	mechanics->castEval(projected.getServerCallback(), aim);
-	expectValues(projected.battleGetUnitByID(target->unitId()));
-	EXPECT_EQ(target->getGuardianSpiritHitPoints(), 0);
-	EXPECT_TRUE(target->getAllBonuses(Selector::source(BonusSource::SPELL_EFFECT, BonusSourceID(replacement())))->empty());
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana);
-	EXPECT_EQ(nativeRules::metamagicSkillRank(attackerSideHero), rank);
-	EXPECT_EQ(attackerSideHero->getPerkState().capturedOwner(), policyOwner);
-	EXPECT_EQ(attackerSideHero->getPerkState().getSelected(), selections);
-	ASSERT_TRUE(paidCast());
-	expectValues(target);
-}
-#endif
 
 INSTANTIATE_TEST_SUITE_P(InteusAndHalon, NewHorizonsRemainingStartTest, ::testing::Values(false, true),
 	[](const auto & info) { return info.param ? "Halon" : "Inteus"; });

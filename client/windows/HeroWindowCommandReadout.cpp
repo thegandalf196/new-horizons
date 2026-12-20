@@ -3,10 +3,13 @@
 #include "CHeroWindow.h"
 #include "CommandPresentation.h"
 #include "HeroExperienceBar.h"
+#include "HeroStatRowLayout.h"
 #include "SpellPointPresentation.h"
+#include "NewHorizonsPerkHelp.h"
 #include "../GameEngine.h"
 #include "../GameInstance.h"
 #include "../CPlayerInterface.h"
+#include "../gui/TextAlignment.h"
 #include "../render/IRenderHandler.h"
 #include "render/Canvas.h"
 #include "render/CanvasImage.h"
@@ -20,7 +23,10 @@
 #include "../../lib/entities/hero/CHeroClass.h"
 #include "../../lib/entities/hero/CHeroHandler.h"
 #include "../../lib/entities/hero/NewHorizonsLeadership.h"
+#include "../../lib/nativeRules/CompiledLeadershipRules.h"
+#include <limits>
 #include "../../lib/texts/CGeneralTextHandler.h"
+#include "../../lib/texts/MetaString.h"
 #include "../../lib/pathfinder/NewHorizonsMovement.h"
 #include "../../lib/pathfinder/TurnInfo.h"
 #include <boost/algorithm/string/replace.hpp>
@@ -32,9 +38,11 @@ void CHeroWindow::refreshCommandPresentation()
 
 void CHeroWindow::refreshLegacyCommandReadout()
 {
+	if(leadershipGrowthValue)
+		leadershipGrowthValue->disable();
 	const bool efficiency = newHorizonsHeroes::usesLeadershipEfficiency(curHero->getCapabilityRules());
 	const auto command = curHero->getArmyCommand();
-	const bool available = efficiency || command.has_value();
+	const bool available = statRowLeadership && (efficiency || command.has_value());
 	legacyCommandArea->setEnabled(available);
 	legacyLeadershipLabel->setEnabled(available);
 	legacyLeadershipImage->setEnabled(available);
@@ -56,11 +64,26 @@ void CHeroWindow::refreshLegacyCommandReadout()
 
 void CHeroWindow::refreshCommandReadout()
 {
+	if(!statRowLeadership)
+	{
+		hideLeadershipCell();
+		return;
+	}
+	leadershipGrowthValue->setText("");
 	commandArea->text = commandPresentation::commandHelp(*curHero);
 	commandArea->hoverText = commandArea->text;
 	if(newHorizonsHeroes::usesLeadershipEfficiency(curHero->getCapabilityRules()))
 	{
 		commandValue->setText(std::to_string(newHorizonsHeroes::leadershipHeroReadout(*curHero).baseLeadership));
+		if(const auto * rules = curHero->compiledLeadership();
+			rules && curHero->level < static_cast<uint32_t>(std::numeric_limits<int>::max()))
+		{
+			const int level = static_cast<int>(curHero->level);
+			const int growth = rules->rating(level + 1) - rules->rating(level);
+			leadershipGrowthValue->setText("+" + std::to_string(growth));
+			commandArea->text += "\nNext level grants +" + std::to_string(growth) + " Leadership.";
+			commandArea->hoverText = commandArea->text;
+		}
 		return;
 	}
 	const auto capacity = curHero->getLeadershipCapacity();
@@ -101,9 +124,14 @@ void CHeroWindow::alignAttributeReadouts()
 		growth->moveTo(pos.topLeft() + Point(left + baseWidth + gap + growthWidth / 2, y));
 	};
 	for(size_t i = 0; i < primSkillValues.size(); ++i)
-		centerGroup(primSkillValues[i], growthValues[i], 277 + static_cast<int>(i) * 82, 80);
+		centerGroup(primSkillValues[i], growthValues[i], heroHeaderRow::primaryCenter(i), 80);
+	fitStatRow();
+	if(commandValue && leadershipGrowthValue && statRowLeadership)
+		centerGroup(commandValue, leadershipGrowthValue,
+			heroStatRow::textCenter(heroStatRow::LEADERSHIP), heroStatRow::VALUE_Y);
 	if(movementValue && movementGrowthValue)
-		centerGroup(movementValue, movementGrowthValue, 138, 194);
+		centerGroup(movementValue, movementGrowthValue,
+			heroStatRow::textCenter(heroStatRow::MOVEMENT, statRowLeadership), heroStatRow::VALUE_Y);
 }
 
 void CHeroWindow::refreshMiddlePaneReadout()
@@ -241,4 +269,106 @@ void CHeroWindow::refreshMovementReadout()
 
 void CHeroWindow::addCommandIcon()
 {
+}
+
+void CHeroWindow::finishHeroLayout()
+{
+	learnedPerksSummary = std::make_shared<CTextBox>("", Rect(342, 404, 65, 24), 0,
+		FONT_SMALL, ETextAlignment::TOPLEFT, Colors::WHITE);
+	legacyLeadershipLabel = std::make_shared<CLabel>(438, 408, FONT_SMALL, ETextAlignment::TOPLEFT, Colors::WHITE, "", 65);
+	legacySiegeLabel = std::make_shared<CLabel>(534, 408, FONT_SMALL, ETextAlignment::TOPLEFT, Colors::WHITE, "Siege --", 65);
+	legacyLeadershipImage = std::make_shared<CAnimImage>(AnimationPath::builtin("NH_hero_leadership_24"), 0, Rect(410, 404, 24, 24));
+	legacyCommandArea = std::make_shared<LRClickableAreaWText>(Rect(410, 404, 92, 24), LIBRARY->generaltexth->translate("new-horizons.command.description"));
+	legacySiegeImage = std::make_shared<CAnimImage>(AnimationPath::builtin("NH_capability_siege_32"), 0, Rect(506, 404, 24, 24));
+	legacyBoneCollectorImage = std::make_shared<CAnimImage>(AnimationPath::builtin("NH_perk_bone_collector"), 0, Rect(314, 404, 24, 24));
+	if(newHorizonsLayout)
+	{
+		configureNewHorizonsLayout();
+		learnedPerksSummary->disable();
+		legacyLeadershipLabel->disable();
+		legacySiegeLabel->disable();
+		legacyLeadershipImage->disable();
+		legacyCommandArea->disable();
+		legacySiegeImage->disable();
+		legacyBoneCollectorImage->disable();
+	}
+}
+
+void CHeroWindow::refreshLegacyReadouts()
+{
+	// Legacy-sized hero windows do not have the New Horizons ability grid.
+	// Keep learned perks visible there as a compact, read-only fallback so a
+	// perk never appears to vanish merely because the presentation changed.
+	if(learnedPerksSummary)
+	{
+		if(newHorizonsLayout)
+		{
+			learnedPerksSummary->disable();
+		}
+		else
+		{
+			const auto & perkState = curHero->getPerkState();
+			const bool hasPerkRules = newHorizonsHeroes::usesPerkRules(perkState.getRules());
+			std::string summary;
+			bool hasBoneCollector = false;
+			if(hasPerkRules)
+			{
+				for(const auto & selection : perkState.getSelected())
+				{
+					const auto skill = newHorizonsPerkHelp::skillDefinition(curHero, selection.skillId);
+					const auto perk = newHorizonsPerkHelp::perkDefinition(curHero, selection.skillId, selection.perkId);
+					if(skill && perk)
+					{
+						if(!summary.empty())
+							summary += ", ";
+						summary += perk->name;
+						hasBoneCollector = hasBoneCollector || perk->id == "new-horizons:necromancy.boneCollector";
+					}
+				}
+			}
+			refreshLegacyCommandReadout();
+			if(const auto siege = curHero->getSiegeCapabilities())
+			{
+				legacySiegeLabel->setText(curHero->getCapabilityRules()["rulesetVersion"].Integer() >= 3
+					? "Siege " + std::to_string(siege->siegeRating) + " (War Machines " + std::to_string(siege->warMachinesRank) + ")"
+					: "Siege A" + std::to_string(siege->artilleryRank) + " B" + std::to_string(siege->ballisticsRank)
+						+ " F" + std::to_string(siege->firstAidRank));
+				legacySiegeLabel->enable();
+				legacySiegeImage->enable();
+			}
+			else
+			{
+				legacySiegeLabel->disable();
+				legacySiegeImage->disable();
+			}
+			if(summary.empty())
+			{
+				learnedPerksSummary->setText("");
+				learnedPerksSummary->disable();
+				legacyBoneCollectorImage->disable();
+			}
+			else
+			{
+				learnedPerksSummary->setText(summary);
+				learnedPerksSummary->enable();
+				if(hasBoneCollector)
+					legacyBoneCollectorImage->enable();
+				else
+					legacyBoneCollectorImage->disable();
+			}
+		}
+	}
+}
+
+void CHeroWindow::refreshHeroTooltips()
+{
+	MetaString expText;
+	expText.appendTextID("core.genrltxt.2");
+	expText.replaceNumber(curHero->level);
+	expText.replaceNumber(LIBRARY->heroh->reqExp(curHero->level + 1));
+	expText.replaceNumber(curHero->exp);
+	expArea->text = expText.toString(&GAME->translator());
+
+	spellPointsArea->text = spellPointPresentation::tooltip(curHero->getManaAvailable(),
+		curHero->manaLimit(), curHero->getBufferSpellPoints());
 }

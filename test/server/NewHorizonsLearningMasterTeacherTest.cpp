@@ -5,6 +5,9 @@
 #include "StdInc.h"
 #include "../PerkStateFixture.h"
 #include "../PerkTestSetup.h"
+#include "../HeroLevelUpTestReplies.h"
+#include "../hero/HistoricalLevelOfferFixture.h"
+#include "../hero/HistoricalHeroEpochFixture.h"
 
 #include "../../lib/GameConstants.h"
 #include "../../lib/GameLibrary.h"
@@ -52,6 +55,14 @@ protected:
 	bool oris = false;
 	bool customOrisMentor = false;
 	bool specialtyCaptured = true;
+	bool immediateLevelUp = false;
+	bool allowDormantSelection = false;
+
+	bool usesHistoricalOffers() const
+	{
+		return oris || customOrisMentor || immediateLevelUp || allowDormantSelection;
+	}
+
 	std::array<CGHeroInstance *, 3> recipients{};
 	CGHeroInstance * enemy = nullptr;
 	CGTownInstance * town = nullptr;
@@ -66,10 +77,21 @@ protected:
 	void mapLoaded(CMap * loaded) override
 	{
 		TinyMapGameTest::mapLoaded(loaded);
-		auto rules = JsonNode(JsonPath::builtin("config/newHorizonsHeroes"));
+		auto rules = usesHistoricalOffers() ? historicalLevelOffer::heroes()
+			: JsonNode(JsonPath::builtin("config/newHorizonsHeroes"));
 		rules.setOverrideFlag(true);
-		if(!specialtyCaptured)
-			rules["additionalSpecialties"].Struct().erase("spiritTeacher");
+		if(oris || customOrisMentor)
+		{
+			// The Eagle Eye start and fixed Mentor award predate the scaling specialty.
+			rules["revisedSpecialties"].Struct().erase("spiritTeacher");
+			if(specialtyCaptured)
+			{
+				const auto historical = historicalHeroFixture::rules(ESerializationVersion::NEW_HORIZONS_RECOVERY_SPECIALTIES);
+				rules["additionalSpecialties"]["spiritTeacher"] = historical["additionalSpecialties"]["spiritTeacher"];
+			}
+			else
+				rules["additionalSpecialties"].Struct().erase("spiritTeacher");
+		}
 		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, rules);
 		if(oris || customOrisMentor)
 			for(const auto & object : loaded->objects)
@@ -77,7 +99,11 @@ protected:
 					hero->setHeroType(HeroTypeID(HeroTypeID::decode("core:oris")));
 		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_CAPABILITIES,
 			JsonNode(JsonPath::builtin("config/newHorizonsCapabilities")));
-		auto perks = JsonNode(JsonPath::builtin("config/newHorizonsPerks"));
+		auto perks = usesHistoricalOffers() ? historicalLevelOffer::perks()
+			: JsonNode(JsonPath::builtin("config/newHorizonsPerks"));
+		// Only older saves permit a selected perk whose effect later became inactive.
+		if(allowDormantSelection)
+			perks.Struct().erase("perkProgressionPolicyVersion");
 		const auto & catalog = perks["skills"][learningId]["perks"].Vector();
 		const auto registered = std::find_if(catalog.begin(), catalog.end(), [](const auto & perk)
 		{
@@ -115,6 +141,7 @@ protected:
 		{
 			ASSERT_EQ(teacher->getHeroTypeID(), HeroTypeID(HeroTypeID::decode("core:oris")));
 			ASSERT_FALSE(teacher->getPerkState().hasSelection(learningId, "new-horizons:learning.eagleEye"));
+			ASSERT_FALSE(teacher->getPerkState().hasSelection(learningId, mentorId));
 		}
 		for(auto * recipient : recipients)
 		{
@@ -142,16 +169,26 @@ protected:
 		FAIL() << "No legal offer for " << id;
 	}
 
+	void prepareRank(CGameHandler & handler, CGHeroInstance * hero, SecondarySkill skill, int rank)
+	{
+		// Historical external grants enqueue a separate perk dialog. These tests
+		// choose through the legal offer below and inspect only the exchange dialogs.
+		if(usesHistoricalOffers())
+			hero->setSecSkillLevel(skill, rank, ChangeValueMode::ABSOLUTE);
+		else
+			handler.changeSecSkill(hero, skill, rank, ChangeValueMode::ABSOLUTE);
+	}
+
 	void prepareExpert(CGameHandler & handler, bool withMentor = true)
 	{
 		const SecondarySkill learning(SecondarySkill::decode(learningId));
 		ASSERT_GE(learning.getNum(), 0);
-		handler.changeSecSkill(teacher, learning, MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
+		prepareRank(handler, teacher, learning, MasteryLevel::BASIC);
 		if(!oris)
 			ASSERT_NO_FATAL_FAILURE(select(handler, withMentor ? mentorId : historianId));
-		handler.changeSecSkill(teacher, learning, MasteryLevel::ADVANCED, ChangeValueMode::ABSOLUTE);
+		prepareRank(handler, teacher, learning, MasteryLevel::ADVANCED);
 		ASSERT_NO_FATAL_FAILURE(select(handler, fieldStudyId));
-		handler.changeSecSkill(teacher, learning, MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);
+		prepareRank(handler, teacher, learning, MasteryLevel::EXPERT);
 		ASSERT_NO_FATAL_FAILURE(select(handler, teacherId));
 		EXPECT_EQ(teacher->getNewHorizonsLearningMentorExperiencePerLevel(), withMentor && !oris ? 250 : 0);
 	}
@@ -163,9 +200,10 @@ protected:
 		{
 			const auto query = handler.queries->topQuery(PlayerColor(0));
 			if(!query) return;
-			ASSERT_TRUE(std::dynamic_pointer_cast<CHeroLevelUpDialogQuery>(query)
-				|| std::dynamic_pointer_cast<CGarrisonDialogQuery>(query));
-			ASSERT_TRUE(handler.queryReply(query->queryID, 0, PlayerColor(0)));
+			const auto levelUp = std::dynamic_pointer_cast<CHeroLevelUpDialogQuery>(query);
+			ASSERT_TRUE(levelUp || std::dynamic_pointer_cast<CGarrisonDialogQuery>(query));
+			const auto reply = levelUp ? ordinaryLevelUpReply(*levelUp, *gameState()) : std::optional<int32_t>(0);
+			ASSERT_TRUE(reply && handler.queryReply(query->queryID, *reply, PlayerColor(0)));
 		}
 		FAIL() << "Bounded current Mentor query settlement exceeded";
 	}
@@ -175,13 +213,14 @@ protected:
 
 TEST_F(NewHorizonsLearningMasterTeacherTest, ExpertLearningWithMentorAwardsOnlyOneRecipientAndRenewsNextWeek)
 {
+	// Persistent progression waits for exchange closure. This checks the older nested query.
+	immediateLevelUp = true;
 	startGame();
 	GameHandlerTestServer server(gameState(), PlayerColor(0));
 	CGameHandler handler(server, gameState());
 	ASSERT_NO_FATAL_FAILURE(prepareExpert(handler));
 	ASSERT_TRUE(teacher->hasActivePerk(learningId, mentorId));
-	handler.changeSecSkill(recipients[0], SecondarySkill(SecondarySkill::decode(learningId)),
-		MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
+	prepareRank(handler, recipients[0], SecondarySkill(SecondarySkill::decode(learningId)), MasteryLevel::BASIC);
 	const auto firstBefore = recipients[0]->exp;
 	const auto expected = recipients[0]->calculateXp(250 * teacher->level);
 	const auto levelAtMeeting = teacher->level;
@@ -267,6 +306,7 @@ TEST_F(NewHorizonsLearningMasterTeacherTest, TownMeetingAndCurrentSaveRetainTheS
 }
 TEST_F(NewHorizonsLearningMasterTeacherTest, InactiveRankEnemyEqualAndSelfDoNotSpendHistory)
 {
+	allowDormantSelection = true;
 	startGame();
 	GameHandlerTestServer server(gameState(), PlayerColor(0));
 	CGameHandler handler(server, gameState());
@@ -282,6 +322,8 @@ TEST_F(NewHorizonsLearningMasterTeacherTest, InactiveRankEnemyEqualAndSelfDoNotS
 			if(perk["id"].String() == mentorId)
 				perk["effect"]["status"].String() = "planned";
 	});
+	ASSERT_TRUE(perkState.hasSelection(learningId, mentorId));
+	ASSERT_FALSE(teacher->hasActivePerk(learningId, mentorId));
 	handler.heroExchange(teacher->id, recipients[0]->id);
 	EXPECT_EQ(recipients[0]->exp, before);
 	perkState.replaceRules(activeRules);

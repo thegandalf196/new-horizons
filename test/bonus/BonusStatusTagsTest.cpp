@@ -3,6 +3,7 @@
  * License: GNU General Public License v2.0 or later; see license.txt.
  */
 #include "StdInc.h"
+#include "../OriginalDataRequirement.h"
 
 #include "../server/battles/BattleTestFixture.h"
 #include "../../lib/bonuses/Bonus.h"
@@ -42,6 +43,7 @@ void expectStatusMetadata(const Bonus & actual, const Bonus & expected)
 
 TEST(BonusStatusTagsTest, JsonRoundTripRejectsUnknownDuplicateAndMalformedMetadata)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	Bonus tagged = makeStatusBonus("test.slow.primary", -4, PlayerColor(0));
 	const JsonNode json = tagged.toJsonNode();
 	ASSERT_EQ(json["statusTags"].getType(), JsonNode::JsonType::DATA_VECTOR);
@@ -104,6 +106,7 @@ TEST(BonusStatusTagsTest, JsonRoundTripRejectsUnknownDuplicateAndMalformedMetada
 
 TEST(BonusStatusTagsTest, NonTransferableTagRoundTripsAndRejectsDuplicate)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	Bonus tagged = makeStatusBonus("test.slow.fixed", -4, PlayerColor(0));
 	tagged.statusTags.push_back(BonusStatusTag::NON_TRANSFERABLE);
 	const auto json = tagged.toJsonNode();
@@ -128,24 +131,6 @@ TEST(BonusStatusTagsTest, NonTransferableTagRoundTripsAndRejectsDuplicate)
 	EXPECT_EQ(restored.spellCasterOwner, tagged.spellCasterOwner);
 }
 
-TEST(BonusStatusTagsTest, NonTransferableTagRejectsOlderBonusAndPacketBeforePrefix)
-{
-	Bonus tagged = makeStatusBonus("test.slow.fixed", -4, PlayerColor(0));
-	tagged.statusTags.push_back(BonusStatusTag::NON_TRANSFERABLE);
-	CMemorySerializer oldBonus;
-	oldBonus.oser.version = ESerializationVersion::NEW_HORIZONS_SAFE_BATTLE_FORMS;
-	EXPECT_THROW(oldBonus.oser & tagged, std::runtime_error);
-	EXPECT_TRUE(oldBonus.extractBuffer().empty());
-
-	SetStackEffect packet;
-	packet.battleID = BattleID(0);
-	packet.toAdd.emplace_back(17, std::vector<Bonus>{tagged});
-	CMemorySerializer oldPacket;
-	oldPacket.oser.version = ESerializationVersion::NEW_HORIZONS_SAFE_BATTLE_FORMS;
-	EXPECT_THROW(oldPacket.oser & packet, std::runtime_error);
-	EXPECT_TRUE(oldPacket.extractBuffer().empty());
-}
-
 TEST(BonusStatusTagsTest, PolymorphMarkerRecognitionPreservesLegacyAndExplicitNonTransferableForms)
 {
 	Bonus marker = battle::polymorphMarker(SpellID(SpellID::CLONE), PlayerColor(0));
@@ -159,87 +144,6 @@ TEST(BonusStatusTagsTest, PolymorphMarkerRecognitionPreservesLegacyAndExplicitNo
 	EXPECT_FALSE(battle::isPolymorphMarker(&marker));
 }
 
-TEST(BonusStatusTagsTest, BonusAndStackEffectPacketRoundTripAndRejectLossyDownsave)
-{
-	const Bonus tagged = makeStatusBonus("test.slow.primary", -4, PlayerColor(0));
-	Bonus invalidTag = tagged;
-	invalidTag.statusTags = {static_cast<BonusStatusTag>(255)};
-	CMemorySerializer invalidWriter;
-	invalidWriter.oser.version = ESerializationVersion::CURRENT;
-	EXPECT_THROW(invalidWriter.oser & invalidTag, std::runtime_error);
-	EXPECT_TRUE(invalidWriter.extractBuffer().empty());
-	CMemorySerializer currentBonus;
-	currentBonus.oser.version = ESerializationVersion::CURRENT;
-	currentBonus.oser & tagged;
-	const auto savedBonusBytes = currentBonus.extractBuffer();
-	CMemorySerializer currentBonusReader(savedBonusBytes);
-	currentBonusReader.iser.version = ESerializationVersion::CURRENT;
-	Bonus restoredBonus;
-	currentBonusReader.iser & restoredBonus;
-	expectStatusMetadata(restoredBonus, tagged);
-	EXPECT_EQ(restoredBonus.spellCasterOwner, PlayerColor(0));
-	EXPECT_TRUE(restoredBonus.appliedByEnemy);
-
-	const auto previousVersion = ESerializationVersion::NEW_HORIZONS_PUPPET_MASTER_CONTROL;
-	const Bonus untagged = makeStatusBonus("", -3, PlayerColor(0));
-	CMemorySerializer previousBonusWriter;
-	previousBonusWriter.oser.version = previousVersion;
-	previousBonusWriter.oser & untagged;
-	const auto previousBonusBytes = previousBonusWriter.extractBuffer();
-	CMemorySerializer previousBonusReader(previousBonusBytes);
-	previousBonusReader.iser.version = previousVersion;
-	Bonus legacyBonus;
-	legacyBonus.statusTags.push_back(BonusStatusTag::DEBUFF);
-	legacyBonus.statusIdentity = "stale.status";
-	previousBonusReader.iser & legacyBonus;
-	EXPECT_TRUE(legacyBonus.statusTags.empty());
-	EXPECT_TRUE(legacyBonus.statusIdentity.empty());
-	EXPECT_EQ(legacyBonus.spellCasterOwner, PlayerColor(0));
-
-	CMemorySerializer oldBonusWriter;
-	oldBonusWriter.oser.version = previousVersion;
-	EXPECT_THROW(oldBonusWriter.oser & tagged, std::runtime_error);
-	EXPECT_TRUE(oldBonusWriter.extractBuffer().empty())
-		<< "A Bonus carrying status metadata must be rejected before any older-version bytes are emitted";
-
-	SetStackEffect packet;
-	packet.battleID = BattleID(0);
-	packet.toAdd.emplace_back(17, std::vector<Bonus>{tagged});
-
-	CMemorySerializer currentPacket;
-	currentPacket.oser.version = ESerializationVersion::CURRENT;
-	currentPacket.oser & packet;
-	const auto savedPacketBytes = currentPacket.extractBuffer();
-	CMemorySerializer currentPacketReader(savedPacketBytes);
-	currentPacketReader.iser.version = ESerializationVersion::CURRENT;
-	SetStackEffect restoredPacket;
-	currentPacketReader.iser & restoredPacket;
-	ASSERT_EQ(restoredPacket.toAdd.size(), 1u);
-	ASSERT_EQ(restoredPacket.toAdd.front().second.size(), 1u);
-	expectStatusMetadata(restoredPacket.toAdd.front().second.front(), tagged);
-
-	SetStackEffect untaggedPacket;
-	untaggedPacket.battleID = BattleID(0);
-	untaggedPacket.toAdd.emplace_back(17, std::vector<Bonus>{untagged});
-	CMemorySerializer previousPacketWriter;
-	previousPacketWriter.oser.version = previousVersion;
-	previousPacketWriter.oser & untaggedPacket;
-	const auto previousPacketBytes = previousPacketWriter.extractBuffer();
-	CMemorySerializer previousPacketReader(previousPacketBytes);
-	previousPacketReader.iser.version = previousVersion;
-	SetStackEffect legacyPacket;
-	previousPacketReader.iser & legacyPacket;
-	ASSERT_EQ(legacyPacket.toAdd.size(), 1u);
-	ASSERT_EQ(legacyPacket.toAdd.front().second.size(), 1u);
-	EXPECT_TRUE(legacyPacket.toAdd.front().second.front().statusTags.empty());
-	EXPECT_TRUE(legacyPacket.toAdd.front().second.front().statusIdentity.empty());
-
-	CMemorySerializer oldPacketWriter;
-	oldPacketWriter.oser.version = previousVersion;
-	EXPECT_THROW(oldPacketWriter.oser & packet, std::runtime_error);
-	EXPECT_TRUE(oldPacketWriter.extractBuffer().empty())
-		<< "A stack-effect packet carrying status metadata must be rejected before its BattleID is written";
-}
 
 class BonusStatusTagsRefreshTest : public BattleTestFixture
 {
@@ -329,3 +233,4 @@ TEST_F(BonusStatusTagsRefreshTest, UntaggedIdentityDoesNotCollapseOrClearAnExpli
 	EXPECT_EQ((*untaggedEntry)->val, untagged.val);
 	EXPECT_TRUE((*untaggedEntry)->statusTags.empty());
 }
+

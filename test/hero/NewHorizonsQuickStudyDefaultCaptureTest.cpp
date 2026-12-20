@@ -69,10 +69,17 @@ protected:
 	void mapLoaded(CMap * map) override
 	{
 		TinyMapGameTest::mapLoaded(map);
-		if(!preExtendedCapture)
-			return;
 		JsonNode rules(JsonPath::builtin("config/newHorizonsHeroes"));
-		historicalHeroRulesTest::omitPost1152OrdinarySpecialties(rules);
+		if(preExtendedCapture)
+			historicalHeroRulesTest::omitPost1152OrdinarySpecialties(rules);
+		else
+		{
+			// Complete the sixteen original rows. The current roster delegates
+			// these two specialties to their later replacements.
+			auto & policy = rules["additionalSpecialties"]["ordinaryCreatureSpecialties"];
+			policy["featheredFeintPhysicalReductionIgnorePercent"].Integer() = 20;
+			policy["ironHideReductionPercent"].Integer() = 30;
+		}
 		rules.setOverrideFlag(true);
 		map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, rules);
 	}
@@ -90,7 +97,8 @@ protected:
 
 TEST_F(NewHorizonsQuickStudyDefaultCaptureTest, FreshWorldAndEveryMapHeroCaptureQuickStudyWithoutOrdinarySpecialties)
 {
-	ASSERT_EQ(ESerializationVersion::CURRENT, ESerializationVersion::NEW_HORIZONS_OPTIONAL_QUICK_STUDY);
+	ASSERT_EQ(static_cast<int>(ESerializationVersion::NEW_HORIZONS_OPTIONAL_QUICK_STUDY), 1154);
+	ASSERT_GE(ESerializationVersion::CURRENT, ESerializationVersion::NEW_HORIZONS_OPTIONAL_QUICK_STUDY);
 	// Preserve the original absence oracle with an explicitly authored old policy.
 	preExtendedCapture = true;
 	ASSERT_NO_FATAL_FAILURE(startTwoHeroes());
@@ -110,7 +118,8 @@ TEST_F(NewHorizonsQuickStudyDefaultCaptureTest, FreshWorldAndEveryMapHeroCapture
 
 TEST_F(NewHorizonsQuickStudyDefaultCaptureTest, FreshWorldAndEveryMapHeroCaptureQuickStudyAndSixteenOrdinaryCoefficients)
 {
-	ASSERT_EQ(ESerializationVersion::CURRENT, ESerializationVersion::NEW_HORIZONS_OPTIONAL_QUICK_STUDY);
+	ASSERT_EQ(static_cast<int>(ESerializationVersion::NEW_HORIZONS_OPTIONAL_QUICK_STUDY), 1154);
+	ASSERT_GE(ESerializationVersion::CURRENT, ESerializationVersion::NEW_HORIZONS_OPTIONAL_QUICK_STUDY);
 	ASSERT_NO_FATAL_FAILURE(startTwoHeroes());
 	ASSERT_NO_FATAL_FAILURE(expectActivatedOrdinarySpecialties(gameState()->getHeroDevelopmentRules()));
 	ASSERT_NO_FATAL_FAILURE(expectOptionalQuickStudy(gameState()->getHeroPerkRules()));

@@ -139,11 +139,16 @@ class BattleStacksController
 	void applyStackCreatureFormRefresh(const CStack * stack);
 
 	void stageAerialExcursion(const StackAttackInfo & info);
+	bool stageRangedChainHop(const StackAttackInfo & info);
 	void queueInjuryAnimation(const StackAttackedInfo & attackedInfo);
 	void stageAddedStackAppearance(const CStack * stack, bool instant);
 
+	Point stackAmountBoxPosition(const CStack * stack) const;
+
 public:
 	BattleStacksController(BattleInterface & owner);
+	/// Where the stack's count box is drawn on the battlefield, in its own coordinates.
+	Rect stackAmountBoxArea(const CStack * stack);
 
 	bool shouldRotate(const CStack * stack, const BattleHex & oldPos, const BattleHex & nextHex) const;
 	bool facingRight(const CStack * stack) const;
@@ -162,6 +167,9 @@ public:
 
 	void startAction(const BattleAction & action);
 	void endAction(const BattleAction & action);
+
+	void clearActiveStack();
+	void clearPresentationSnapshots();
 
 	void deactivateStack(); //copy activeStack to stackToActivate, then set activeStack to nullptr to temporary disable current stack
 

@@ -21,6 +21,7 @@
 #include "../../lib/serializer/CMemorySerializer.h"
 #include "../../server/CGameHandler.h"
 #include "../mock/GameHandlerTestServer.h"
+#include "../hero/HistoricalCapabilityRules.h"
 #include "../mock/TinyMapGameTest.h"
 
 #include <array>
@@ -89,14 +90,13 @@ protected:
 	void mapLoaded(CMap * loaded) override
 	{
 		TinyMapGameTest::mapLoaded(loaded);
-		rules = JsonNode(JsonPath::builtin("config/newHorizonsCapabilities"));
+		// These projection and request tests require the historical per-stack cap.
+		rules = historicalCapabilityRulesV4();
 		if(enablesTransformer())
 			rules["skeletonTransformer"]["aggregateHealthPercent"].Integer() = 50;
 		else
 		{
-			// A new-map setting override merges into installed defaults. Omission
-			// would inherit today's marker; explicit null removes it from the
-			// captured world. Loading a saved world reads its own snapshot instead.
+			// Pin the pre-pooling policy in the complete captured world.
 			rules["skeletonTransformer"] = JsonNode();
 		}
 		for(auto & [identity, profile] : rules["classProfiles"].Struct())

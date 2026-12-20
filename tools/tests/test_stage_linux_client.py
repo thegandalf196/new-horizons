@@ -41,8 +41,12 @@ class LinuxStageTest(unittest.TestCase):
             fixture.run(main, git_payload=lambda command: command[-1].encode())
             package = fixture.arguments['output'] / 'New-Horizons-Linux-x64'
             for name in ('PortableReleaseLauncher.py', 'PortableReleaseUpdate.py',
-                         'PortableLauncherWindow.py', 'PortableLauncherProcess.py', 'PortableLauncherUpgrade.py'):
+                         'PortableLauncherWindow.py', 'PortableLauncherProcess.py', 'PortableLauncherUpgrade.py',
+                         'PortableReleaseNotes.py', 'PortableLauncherLog.py'):
                 self.assertEqual((package / name).read_bytes(), f'packaging-revision:tools/linux/{name}'.encode())
+            # The launcher's offline What's new text is the player changelog.
+            self.assertEqual((package / 'CHANGELOG-New-Horizons.md').read_bytes(),
+                             b'packaging-revision:docs/NEW_HORIZONS_CHANGELOG.md')
             verify_candidate(package)
 
     def test_legacy_diagnostic_stage_can_explicitly_omit_desktop_modules(self):
@@ -53,15 +57,53 @@ class LinuxStageTest(unittest.TestCase):
             self.assertFalse((package / 'PortableReleaseLauncher.py').exists())
             verify_candidate(package)
 
+    def add_product_version(self, version):
+        path = self.root / 'config/newHorizonsVersion.json'
+        path.parent.mkdir(exist_ok=True)
+        path.write_text(json.dumps({'version': version}))  # The fixture lists it in the candidate manifest.
+
+    def test_release_track_must_match_the_product_version(self):
+        self.add_product_version('0.94.0-rc.1')
+        for channel in ('stable', 'beta'):
+            with self.subTest(channel=channel), tempfile.TemporaryDirectory() as temporary:
+                fixture = StageFixture(Path(temporary), self.root, providers=())
+                if channel == 'stable':
+                    with self.assertRaisesRegex(ValueError, 'does not match the product version 0.94.0-rc.1'):
+                        fixture.run(main, options=('--release-channel', channel))
+                    self.assertFalse(fixture.arguments['output'].exists())
+                else:
+                    fixture.run(main, options=('--release-channel', channel))
+
     def test_official_archive_option_invokes_verified_linux_archive_producer(self):
+        self.add_product_version('0.94.0-beta.1')
         with tempfile.TemporaryDirectory() as temporary:
             fixture = StageFixture(Path(temporary), self.root, providers=())
             destination = Path(temporary) / 'release'
             destination.mkdir()
             archive = destination / 'New-Horizons-Linux-x64-aaaaaaaaaaaa.tar.gz'
             with patch('archive_linux_player_release.archive_stage', return_value=(archive, 'a' * 64)) as make:
-                fixture.run(main, options=('--release-archive-dir', str(destination)))
+                fixture.run(main, options=('--release-archive-dir', str(destination), '--release-channel', 'beta'))
             make.assert_called_once_with(fixture.arguments['output'] / 'New-Horizons-Linux-x64', destination)
+            # The launcher opens a beta package on the beta track with its separate profile.
+            staged = verify_candidate(fixture.arguments['output'] / 'New-Horizons-Linux-x64')
+            self.assertEqual(staged['release_channel'], 'beta')
+
+    def test_official_archive_requires_its_release_track(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            fixture = StageFixture(Path(temporary), self.root, providers=())
+            destination = Path(temporary) / 'release'
+            destination.mkdir()
+            with patch('archive_linux_player_release.archive_stage') as make, self.assertRaises(RuntimeError):
+                fixture.run(main, options=('--release-archive-dir', str(destination)))
+            make.assert_not_called()
+            self.assertFalse(fixture.arguments['output'].exists())
+
+    def test_preview_stage_records_no_release_track(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            fixture = StageFixture(Path(temporary), self.root, providers=())
+            fixture.run(main)
+            staged = verify_candidate(fixture.arguments['output'] / 'New-Horizons-Linux-x64')
+            self.assertNotIn('release_channel', staged)
 
     def test_staging_preserves_exact_binary_bound_optional_feature_marker(self):
         with tempfile.TemporaryDirectory() as temporary:

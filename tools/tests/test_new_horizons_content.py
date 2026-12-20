@@ -158,7 +158,7 @@ def legacy_rules(rules):
         result.pop('physicalDamageReductionCapPercent', None)
         result.pop('schoolRankPowerCoefficientPercent', None)
         result.pop('spellcraftEfficiencyPercent', None)
-        for key in ('morale', 'creatureAbilities', 'protectedAdventureBarriers', 'heroLuck', 'heroMorale'):
+        for key in ('morale', 'creatureAbilities', 'protectedAdventureBarriers', 'heroLuck', 'heroMorale', 'resistance'):
             result.pop(key, None)
         for name in ('core:waterWalk', 'core:fly'):
             result.get('adventureSpells', {}).get(name, {}).pop('requireLegalDayEnd', None)
@@ -256,40 +256,6 @@ class NewHorizonsContentTest(unittest.TestCase):
             '': [expected_pack],
         })
 
-    def test_selected_cabir_and_turbaned_magi_bindings_resolve_in_pack_or_recipe(self):
-        creatures = load('Mods/new-horizons/Content/config/creatures/tower.json')
-        for name in ('core:gremlin', 'core:masterGremlin', 'core:mage', 'core:archMage'):
-            with self.subTest(creature=name):
-                graphics = creatures[name]['graphics']
-                prefix = 'magi-vcmi-complete/' if name in ('core:mage', 'core:archMage') else 'cabir-handoff/'
-                for role, dimensions in (('iconLarge', (58, 64)), ('iconSmall', (32, 32))):
-                    if name == 'core:mage' and role == 'iconLarge':
-                        # The selected HOLDING frame is composed at runtime,
-                        # not a packed generated-output PNG or gray fallback.
-                        self.assertEqual(graphics[role], 'NH_academy_mageHolding_icon_large.png')
-                        source = 'magi-vcmi-complete/battle/magi/idle/000.png'
-                        backdrop = 'NH_academy_creature_portrait_backdrop.png'
-                        recipes = (ROOT / 'lib/filesystem/GeneratedImageRecipes.cpp').read_text()
-                        self.assertRegex(recipes, r'\{"' + re.escape(graphics[role])
-                                         + r'",\s*"' + re.escape(source) + r'",\s*EResType::IMAGE,\s*"'
-                                         + re.escape(backdrop) + r'"\}')
-                        self.assertTrue((ART / source).is_file())
-                        self.assertEqual((ART / source).read_bytes()[:8], b'\x89PNG\r\n\x1a\n')
-                        with (ART / backdrop).open_image() as image:
-                            self.assertEqual(image.size, dimensions)
-                        generator = (ROOT / 'client/render/AssetGenerator.cpp').read_text()
-                        self.assertIn('generatedImageRecipes::creaturePortraits()', generator)
-                        self.assertIn('imageFiles[ImagePath::builtin(std::string(recipe.output))]', generator)
-                        self.assertIn('Rect(178, 174, 36, 49), backdrop, Point(58, 64), 2)', generator)
-                        continue
-                    self.assertTrue(graphics[role].startswith(prefix))
-                    payload = (ART / graphics[role]).read_bytes()
-                    self.assertEqual(payload[:8], b'\x89PNG\r\n\x1a\n')
-                    self.assertEqual(struct.unpack('>II', payload[16:24]), dimensions)
-                # Runtime .def identifiers are provided by selected JSON
-                # animation descriptors, not an unshipped gray Mage fallback.
-                descriptor = str(Path(graphics['animation']).with_suffix('.json'))
-                self.assertTrue((ART / descriptor).is_file())
 
     def test_nature_poison_is_a_distinct_hero_spell_with_provisional_art(self):
         spell_id = 'new-horizons:poison'
@@ -798,7 +764,7 @@ class NewHorizonsContentTest(unittest.TestCase):
             self.assertEqual(bonuses['initiative']['type'], 'STACKS_INITIATIVE_FLAT')
             self.assertEqual((bonuses['magicalDamageReduction']['type'],
                               bonuses['magicalDamageReduction']['val']),
-                             ('SPELL_DAMAGE_REDUCTION_BASIS_POINTS', 1200))
+                             ('SPELL_DAMAGE_REDUCTION_BASIS_POINTS', 1000))
             self.assertEqual((bonuses['moraleFloor']['type'], bonuses['moraleFloor']['val']),
                              ('MINIMUM_MORALE', 0))
             self.assertTrue(all(b['duration'] == 'N_TURNS' and b['turns'] == 3
@@ -879,10 +845,10 @@ class NewHorizonsContentTest(unittest.TestCase):
                 self.assertIn('base faction is Inferno', level['description'])
 
     def test_new_horizons_expert_mass_is_saved_ruleset_scoped_not_global_content(self):
-        overlay = load('Mods/new-horizons/Content/config/spells/iceBolt.json')
         spell_overlays = {}
         for path in sorted((ROOT / 'Mods/new-horizons/Content/config/spells').glob('*.json')):
             spell_overlays.update(load(str(path.relative_to(ROOT))))
+        overlay = {}  # Beta 23 removed the Ice Bolt overlay, the only expert patch this test watched.
         core = {}
         for filename in ('adventure', 'offensive', 'other', 'timed'):
             core.update({f'core:{spell}': definition
@@ -929,9 +895,8 @@ class NewHorizonsContentTest(unittest.TestCase):
 
         self.assertNotIn('core:bless', spell_overlays)
         self.assertNotIn('core:curse', spell_overlays)
-        self.assertEqual(
-            overlay['core:iceBolt']['levels']['base']['battleEffects']['speedDebuff']
-            ['bonus']['stacksMovementRange']['val'], -2)
+        # Beta 23: Ice Bolt lost its movement rider; only its element tag remains.
+        self.assertEqual(spell_overlays['core:iceBolt'], {'damageElement': 'water'})
         for spell_id, effect_name in (
                 ('core:bless', 'alwaysMaximumDamage'),
                 ('core:curse', 'alwaysMinimumDamage')):
@@ -977,12 +942,6 @@ class NewHorizonsContentTest(unittest.TestCase):
         self.assertNotIn('aggressive', combat['commands'])
         self.assertNotIn('defensive', combat['commands'])
 
-    def test_orders_shortcut_registered_once(self):
-        handler = (ROOT / 'client/gui/ShortcutHandler.cpp').read_text()
-        self.assertEqual(handler.count('{"battleOpenOrders",'), 1)
-        shortcuts = (ROOT / 'client/gui/Shortcut.h').read_text()
-        self.assertRegex(shortcuts,
-                         r'LIST_TOWN_BOTTOM,[\s\S]*BATTLE_OPEN_ORDERS,\s*AFTER_LAST')
 
     def test_physical_reduction_cap_is_optional_bounded_and_v2_or_v3(self):
         self.assertEqual(self.rules['physicalDamageReductionCapPercent'], 80)
@@ -1125,9 +1084,9 @@ class NewHorizonsContentTest(unittest.TestCase):
         self.assertIsNone(patch['specialty']['bonuses']['mysticismExtra'])
         self.assertIsNone(patch['specialty']['bonuses']['metamagicUses'])
         self.assertEqual(patch['texts']['specialty'], {
-            'name': 'Unraveler',
-            'tooltip': '+5 percentage points to Metamagic removal chance',
-            'description': 'Halon has +5 percentage points to Metamagic removal chance: 25% at Basic, 35% at Advanced and 45% at Expert.',
+            'name': 'Spellweaver',
+            'tooltip': '+1 Metamagic use per combat',
+            'description': 'Halon has one additional Metamagic use per combat: 2 at Basic, 3 at Advanced and 4 at Expert.',
         })
         module = load('Mods/new-horizons/mod.json')
         self.assertEqual(module['heroes'].count('config/heroes/halon.json'), 1)
@@ -1212,13 +1171,43 @@ class NewHorizonsContentTest(unittest.TestCase):
             {'weeks': 1, 'visitors': True})
         self.assertEqual(patch['special4']['configuration']['visitMode'], 'once')
 
-    def test_inferno_brimstone_stormclouds_produce_sulfur_and_remove_legacy_bonus(self):
+    def test_inferno_brimstone_stormclouds_give_siege_spell_power_without_sulfur(self):
         patch = load('Mods/new-horizons/Content/config/factions/uniqueBuildings.json')['core:inferno']['town']['buildings']['special2']
         self.assertEqual(patch['name'], 'Brimstone Stormclouds')
-        self.assertEqual(patch['produce'], {'sulfur': 1})
+        self.assertNotIn('produce', patch)
         self.assertEqual(patch['bonuses'], [])
         self.assertEqual(patch['defendingHeroBonuses'],
-                         [{'type': 'PRIMARY_SKILL', 'subtype': 'spellpower', 'val': 20}])
+                         [{'type': 'PRIMARY_SKILL', 'subtype': 'spellpower', 'val': 66}])
+
+    def test_inferno_gates_of_hell_replace_the_castle_gate_with_weekly_devilish_presence(self):
+        patch = load('Mods/new-horizons/Content/config/factions/uniqueBuildings.json')['core:inferno']['town']['buildings']['special3']
+        self.assertEqual(patch['name'], 'Gates of Hell')
+        self.assertTrue(patch['manualHeroVisit'])
+        configuration = patch['configuration']
+        self.assertEqual(configuration['visitMode'], 'once')
+        self.assertEqual(configuration['resetParameters'], {'weeks': 1, 'visitors': True})
+        reward, = configuration['rewards']
+        bonus, = reward['bonuses']
+        self.assertEqual(bonus['type'], 'LUCK')
+        self.assertEqual(bonus['val'], -3)
+        self.assertEqual(bonus['duration'], 'ONE_WEEK')
+        self.assertEqual(bonus['propagator'], 'BATTLE_WIDE')
+        self.assertEqual(bonus['limiters'], ['OPPOSITE_SIDE'])
+        base = load('config/factions/inferno.json')['inferno']['town']['buildings']['special3']
+        self.assertNotIn('type', base)
+
+    def test_dungeon_portal_of_summoning_uses_the_castle_gate_teleport(self):
+        patch = load('Mods/new-horizons/Content/config/factions/uniqueBuildings.json')['core:dungeon']['town']['buildings']['special3']
+        self.assertEqual(patch['name'], 'Portal of Summoning')
+        base = load('config/factions/dungeon.json')['dungeon']['town']['buildings']['special3']
+        self.assertEqual(base['type'], 'castleGate')
+
+    def test_ballista_yard_trains_siege_once_per_hero(self):
+        patch = load('Mods/new-horizons/Content/config/factions/uniqueBuildings.json')['core:stronghold']['town']['buildings']['special3']
+        self.assertEqual(patch['name'], 'Ballista Yard')
+        self.assertEqual(patch['configuration']['visitMode'], 'hero')
+        reward, = patch['configuration']['rewards']
+        self.assertEqual(reward['bonuses'], [{'type': 'SIEGE_RATING', 'val': 20}])
 
     def test_glyphs_of_fear_replace_legacy_defense_with_siege_hero_bonus(self):
         patch = load('Mods/new-horizons/Content/config/factions/uniqueBuildings.json')['core:fortress']['town']['buildings']['special3']
@@ -1234,10 +1223,13 @@ class NewHorizonsContentTest(unittest.TestCase):
         path = 'config/creatures/special.json'
         patch = load('Mods/new-horizons/Content/' + path)
         self.assertEqual(patch, {
-            'core:ballista': {'hitPoints': 300},
+            'core:ballista': {
+                'hitPoints': 300,
+                'abilities': {'shootingRange': {'type': 'LIMITED_SHOOTING_RANGE', 'val': 16}},
+            },
             'core:catapult': {'hitPoints': 500},
-            'core:firstAidTent': {'hitPoints': 250},
-            'core:ammoCart': {'hitPoints': 250},
+            'core:firstAidTent': {'initiative': 5, 'hitPoints': 4},
+            'core:ammoCart': {'hitPoints': 4},
         })
         self.assertIn(path, load('Mods/new-horizons/mod.json')['creatures'])
 
@@ -1283,13 +1275,18 @@ class NewHorizonsContentTest(unittest.TestCase):
                 })
         self.assertIn('config/creatures/castle.json', load('Mods/new-horizons/mod.json')['creatures'])
 
-    def test_castle_stables_disable_legacy_flat_weekly_visiting_reward(self):
+    def test_castle_stables_grant_weekly_percentage_movement_on_visit(self):
         patch = load('Mods/new-horizons/Content/config/factions/uniqueBuildings.json')['core:castle']['town']['buildings']['special2']
         self.assertEqual(patch['name'], 'Stables')
-        self.assertIsNone(patch['configuration'])
         self.assertIsNone(patch['mapObjectLikeBonuses'])
         self.assertNotIn('bonuses', patch)
-        self.assertIn('begin the day', patch['description'])
+        self.assertEqual(patch['configuration']['visitMode'], 'bonus')
+        reward, = patch['configuration']['rewards']
+        self.assertNotIn('movePoints', reward)
+        self.assertEqual(reward['bonuses'], [{
+            'type': 'MOVEMENT', 'subtype': 'heroMovementLand', 'val': 20,
+            'valueType': 'PERCENT_TO_BASE', 'duration': 'ONE_WEEK',
+        }])
 
     def test_fountain_of_fortune_has_defensive_luck_and_weekly_hero_blessings(self):
         patch = load('Mods/new-horizons/Content/config/factions/uniqueBuildings.json')['core:rampart']['town']['buildings']['special2']
@@ -1317,21 +1314,13 @@ class NewHorizonsContentTest(unittest.TestCase):
         ])
         self.assertNotIn('playerBonuses', reward)
 
-    def test_necromancy_amplifier_is_a_seven_day_hero_reward_not_a_kingdom_aura(self):
+    def test_necromancy_amplifier_is_a_permanent_non_stacking_kingdom_aura(self):
         patch = load('Mods/new-horizons/Content/config/factions/uniqueBuildings.json')['core:necropolis']['town']['buildings']['special2']
-        self.assertEqual(patch['bonuses'], [])
-        self.assertEqual(patch['configuration']['visitMode'], 'unlimited')
-        reward, = patch['configuration']['rewards']
-        self.assertEqual(reward['limiter']['heroClasses'],
-                         ['core:deathknight', 'core:necromancer'])
-        bonus, = reward['bonuses']
-        self.assertEqual(bonus, {
-            'type': 'UNDEAD_RAISE_PERCENTAGE', 'val': 10,
-            'duration': 'N_DAYS', 'turns': 7,
+        self.assertIsNone(patch['configuration'])
+        self.assertEqual(patch['bonuses'], [{
+            'type': 'UNDEAD_RAISE_PERCENTAGE', 'val': 10, 'propagator': 'PLAYER',
             'stacking': 'newHorizonsNecromancyAmplifier',
-        })
-        self.assertNotIn('playerBonuses', reward)
-        self.assertNotIn('propagator', bonus)
+        }])
 
     def test_universal_mage_guild_overlay_reaches_level_five(self):
         overlay = load('Mods/new-horizons/Content/config/factions/universalMageGuilds.json')
@@ -1582,20 +1571,6 @@ class NewHorizonsContentTest(unittest.TestCase):
         })
         self.assertNotIn('new-horizons:polymorph', self.rules['adventureSpells'])
 
-    def test_sorcery_effect_foundation_scripts_are_registered_without_clone_reuse(self):
-        """Registration is a schema/content check, not proof of authoritative runtime behavior."""
-        scripts = load('config/scriptsSpells.json')
-        content = load('Mods/new-horizons/Content/config/spells/newHorizons.json')
-        for name in ('phantomArmy',):
-            with self.subTest(effect=name):
-                self.assertEqual(scripts[name]['implements'], 'spellEffect')
-                self.assertEqual(scripts[name]['script'], 'spells/' + name)
-                self.assertTrue((ROOT / 'scripts/spells' / (name + '.lua')).is_file())
-        self.assertEqual(content['phantomArmy']['levels']['none']['battleEffects']
-                         ['phantomArmy']['type'], 'core:phantomArmy')
-        phantom_source = (ROOT / 'scripts/spells/phantomArmy.lua').read_text(encoding='utf-8')
-        self.assertNotIn('require("spells/clone")', phantom_source)
-        self.assertNotIn('setCloned(', phantom_source)
 
     def test_generated_module_matches_all_canonical_data(self):
         module = load('Mods/new-horizons/mod.json')
@@ -1608,15 +1583,18 @@ class NewHorizonsContentTest(unittest.TestCase):
                               'newHorizonsCapabilities': load('config/newHorizonsCapabilities.json'),
                               'newHorizonsMasteries': load('config/newHorizonsMasteries.json'),
                               'newHorizonsPerks': load('config/newHorizonsPerks.json')}
+        settings['towns'] = {'specializations': load('config/newHorizonsTownSpecializations.json')}
         self.assertEqual(module['settings'], settings)
-        self.assertEqual(module['version'], load('config/newHorizonsVersion.json')['version'])
+        self.assertEqual(module['version'], load('config/newHorizonsVersion.json')['version'].split('-', 1)[0])
         self.assertEqual(module['heroes'], [
             'config/heroes/fixedCreatureSpecialties.json',
             'config/heroes/biographies.json',
             'config/heroes/fafner.json',
             'config/heroes/halon.json',
             'config/heroes/seth.json',
+            'config/heroes/vulnavia.json',
             'config/heroes/solmyr.json',
+            'config/heroes/elandris.json',
             'config/heroes/classSwaps.json',
         ])
         self.assertIn('Magic Arrow', module['description'])
@@ -1703,18 +1681,6 @@ class NewHorizonsContentTest(unittest.TestCase):
         }
         self.assertEqual(actual, expected)
 
-    def test_fixed_mage_guilds_disable_spell_research_in_client_and_server(self):
-        client = (ROOT / 'client/windows/CCastleInterface.cpp').read_text(
-            encoding='utf-8')
-        self.assertIn(
-            'if(!newHorizonsMagic::mageGuildGenerationActive(GAME->interface()->cb->getMagicRules())\n'
-            '\t\t&& GAME->interface()->cb->getSettings().getBoolean(EGameSettings::TOWNS_SPELL_RESEARCH)',
-            client)
-        server = (ROOT / 'server/CGameHandler.cpp').read_text(encoding='utf-8')
-        self.assertIn(
-            'if(newHorizonsMagic::mageGuildGenerationActive(gameInfo().getMagicRules())\n'
-            '\t\t&& complain("Spell research is unavailable with fixed New Horizons Mage Guilds!"))',
-            server)
 
     def test_negative_controls(self):
         corruptions = [

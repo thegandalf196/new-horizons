@@ -21,7 +21,8 @@ struct DLL_LINKAGE Strike
 inline constexpr int BLOODLUST_LEVEL = 2;
 inline constexpr int BLOODLUST_DURATION = 3;
 /// Loaded native non-cumulative Bloodlust effects, without recipient stamping.
-DLL_LINKAGE std::vector<Bonus> bloodlustBonusPlan();
+DLL_LINKAGE int bloodlustLevel(const CBattleInfoCallback &, const battle::Unit &);
+DLL_LINKAGE std::vector<Bonus> bloodlustBonusPlan(int level = BLOODLUST_LEVEL);
 DLL_LINKAGE bool barrageKillQualifies(const CBattleInfoCallback &, const battle::Unit & source,
 	const battle::Unit & victim, int64_t actualKilledCount);
 /// Same accepted recipient and impact only; requires native CUnitState activation state.

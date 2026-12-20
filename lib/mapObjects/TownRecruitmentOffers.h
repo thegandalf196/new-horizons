@@ -8,9 +8,14 @@
 #include <vector>
 
 class CGDwelling;
+class CGTownInstance;
 
 namespace townRecruitmentOffers
 {
+/// Development III enables town recruitment from the same owned external pool.
+/// The governing town is the persistent jurisdiction affiliation of its entrance.
+DLL_LINKAGE bool canRecruitAtGoverningTown(const CGDwelling & source, const CGTownInstance & town);
+
 /// One source row and ONE stock count, shared by every legal species choice.
 /// A derived view only: never append these alternatives to dwelling stock.
 struct RowOffer

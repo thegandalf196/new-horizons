@@ -50,8 +50,7 @@ struct DLL_LINKAGE ReturnFrame
 	template<typename Handler> void serialize(Handler & h)
 	{
 		if(h.saving && !action.spellCurePhysicalAffliction.empty())
-			action.validatePhysicalCureSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_FROZEN),
-				h.hasFeature(Handler::Version::NEW_HORIZONS_EXTENDED_ORDINARY_SPECIALTIES));
+			action.validatePhysicalCureSerialization();
 		h & responder; h & anchor; h & grant; h & round; h & originalActor;
 		h & phase; h & kind; h & action;
 		h & masterGate; h & pursuit; h & ranged;
@@ -99,8 +98,7 @@ struct DLL_LINKAGE State
 	{
 		for(const auto & frame : returns)
 			if(!frame.action.spellCurePhysicalAffliction.empty())
-				frame.action.validatePhysicalCureSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_FROZEN),
-					h.hasFeature(Handler::Version::NEW_HORIZONS_EXTENDED_ORDINARY_SPECIALTIES));
+				frame.action.validatePhysicalCureSerialization();
 	}
 
 	template<typename Handler> void serialize(Handler & h)
@@ -108,23 +106,15 @@ struct DLL_LINKAGE State
 		if(h.saving)
 		{
 			validateShape();
-			if(meaningful() && !h.hasFeature(Handler::Version::NEW_HORIZONS_CRISIS_COMMAND))
-				throw std::runtime_error("Cannot discard Crisis Command suspension");
 			validatePhysicalCureSerialization(h);
 		}
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_CRISIS_COMMAND))
-		{
-			h & used; h & pending; h & returns;
-			if(!h.saving) validateShape();
-		}
-		else if(!h.saving)
-			*this = State{};
+		h & used; h & pending; h & returns;
+		if(!h.saving) validateShape();
 	}
 };
 
 /// Reads the validated captured registry, not a second feature toggle.
 DLL_LINKAGE bool activeProfile(const JsonNode & rules);
-DLL_LINKAGE void validateProfileSerialization(const JsonNode & rules, bool supported);
 DLL_LINKAGE bool eligible(const CGHeroInstance * hero);
 DLL_LINKAGE const battle::Unit * anchor(const CBattleInfoCallback & battle, BattleSide side);
 }

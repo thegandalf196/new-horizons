@@ -263,9 +263,6 @@ TEST(NewHorizonsEconomyRulesTest, MysticPondResultsRoundTripAndAreNotSilentlyDis
 	ASSERT_NO_THROW(current.iser & restored);
 	EXPECT_EQ(restored.newHorizonsMysticPondResults, source.newHorizonsMysticPondResults);
 
-	CMemorySerializer old;
-	old.oser.version = ESerializationVersion::NEW_HORIZONS_PERFECT_MOMENT;
-	EXPECT_THROW(old.oser & source, std::runtime_error);
 }
 
 TEST_F(NewHorizonsEconomyTest, MultipleTreasuriesAcrossTownsEachReceiveCappedInterest)

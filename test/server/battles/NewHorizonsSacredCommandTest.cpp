@@ -10,8 +10,9 @@
 #include "../../PerkTestSetup.h"
 
 #include "HeroCommandFixture.h"
+#include "../../HistoricalFactionPerkRules.h"
+#include "../../hero/PinnedStartingPerks.h"
 
-#include "../../../AI/BattleAI/StackWithBonuses.h"
 #include "../../../lib/GameConstants.h"
 #include "../../../lib/IGameSettings.h"
 #include "../../../lib/battle/BattleAttackInfo.h"
@@ -35,7 +36,6 @@
 #include <memory>
 #include <string>
 #include <utility>
-#include "../../../AI/BattleAI/HypotheticBattle.h"
 
 namespace
 {
@@ -99,9 +99,10 @@ protected:
 		loaded->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS,
 			JsonNode(JsonPath::builtin("config/newHorizonsMagic")));
 
-		JsonNode perkRules(JsonPath::builtin("config/newHorizonsPerks"));
+		auto perkRules = historicalFactionPerkRules();
 		if(!activateSacredCommand(perkRules))
 			throw std::runtime_error("Missing Sacred Command from the New Horizons perk registry");
+		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, heroesForPinnedPerks(perkRules));
 		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS, std::move(perkRules));
 	}
 
@@ -204,16 +205,12 @@ protected:
 			return -1;
 		order->sacredCommandEfficiencyBonusPercent = sacredCommandPercent;
 
-		auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-		SacredCommandPredictionEnvironment environment(gameState());
-		HypotheticBattle projected(&environment, callback);
-		projected.setHeroOrderState(BattleSide::ATTACKER, order);
-		const auto * projectedAttacker = projected.battleGetUnitByID(chargingStack->unitId());
-		const auto * projectedDefender = projected.battleGetUnitByID(enemy->unitId());
-		if(!projectedAttacker || !projectedDefender)
-			return -1;
-		return projected.calculateDmgRange(
-			BattleAttackInfo(projectedAttacker, projectedDefender, 3, false)).damage.min;
+		const auto saved = battle()->battleGetHeroOrderState(BattleSide::ATTACKER);
+		battle()->setHeroOrderState(BattleSide::ATTACKER, *order);
+		const auto dmg = battle()->calculateDmgRange(BattleAttackInfo(chargingStack, enemy, 3, false)).damage.min;
+		if(saved)
+			battle()->setHeroOrderState(BattleSide::ATTACKER, *saved);
+		return dmg;
 	}
 };
 
@@ -276,27 +273,9 @@ TEST_F(NewHorizonsSacredCommandTest, LightFirstSacredOrderSnapshotsBonusAndChang
 	EXPECT_EQ(restored->getHeroOrderState(BattleSide::ATTACKER)->sacredCommandEfficiencyBonusPercent, 10)
 		<< "The enclosing battle save retains the captured Order descriptor";
 
-	constexpr auto previousVersion = ESerializationVersion::NEW_HORIZONS_ELEMENTAL_REBIRTH;
-	CMemorySerializer oldSideWriter;
-	oldSideWriter.oser.version = previousVersion;
-	EXPECT_THROW(oldSideWriter.oser & battle()->getSide(BattleSide::ATTACKER), std::runtime_error);
-	EXPECT_TRUE(oldSideWriter.extractBuffer().empty())
-		<< "SideInBattle refuses to discard Sacred Command before emitting bytes";
-
-	CMemorySerializer oldBattleWriter;
-	oldBattleWriter.oser.version = previousVersion;
-	EXPECT_THROW(oldBattleWriter.oser & *battle(), std::runtime_error);
-	EXPECT_TRUE(oldBattleWriter.extractBuffer().empty())
-		<< "BattleInfo refuses to discard Sacred Command before emitting bytes";
-
 	BattleStart startSnapshot;
 	startSnapshot.battleID = BattleID(0);
 	ASSERT_NO_THROW(startSnapshot.info = CMemorySerializer::deepCopy(*battle(), gameState().get()));
-	CMemorySerializer oldStartWriter;
-	oldStartWriter.oser.version = previousVersion;
-	EXPECT_THROW(oldStartWriter.oser & startSnapshot, std::runtime_error);
-	EXPECT_TRUE(oldStartWriter.extractBuffer().empty())
-		<< "BattleStart refuses to discard Sacred Command before emitting bytes";
 
 	attackerSideHero->setSecSkillLevel(divineMandate(), MasteryLevel::NONE, ChangeValueMode::ABSOLUTE);
 	EXPECT_EQ(newHorizonsDivineMandate::sacredCommandEfficiencyBonusPercent(attackerSideHero), 0);

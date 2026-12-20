@@ -26,6 +26,43 @@ not proof that the intended design has been implemented correctly.
 Read more specific `AGENTS.md` files for the area being changed. Read additional
 reference documents when relevant to the task, rather than loading every guide.
 
+## Checkouts and cleanup
+
+Keep two permanent New Horizons source checkouts. `main` is for Stable
+maintenance, and `beta` is for development and beta validation. Start work in
+the relevant checkout after checking its branch, revision and local changes.
+A release tag identifies a specific build. Use the tag or exact commit for
+release verification. The private design repository has its own checkout.
+
+Specialists normally use the same checkout with distinct file ownership.
+Coordinate edits to shared files and serialize compilation and graphical tests.
+Use a private patch when a handoff needs separation. Create a temporary linked
+worktree only when isolation is needed, for example to verify an exact
+released revision or to edit overlapping files independently. Use the existing
+repository for temporary worktrees. At creation, record the owner, purpose,
+base revision and removal condition in the private queue.
+
+The creator removes their temporary worktree and temporary local branch after
+integration, supersession or cancellation. The orchestrator owns the final
+audit, including abandoned worktrees and standalone source copies. Check at
+handoff and task close. Check `git worktree list --porcelain`, local branches,
+the private queue and the project storage that holds source checkouts. Before
+removal, inspect tracked, untracked and ignored files. Check whether a running
+task, build or launcher uses the path. Integrate or recover unique work still
+needed for an active task.
+Discard confirmed obsolete prototypes and redundant copies without archiving
+them. Use `git worktree remove` for linked worktrees. Check for relocated
+directories before pruning stale registrations.
+
+At task close, remove obsolete compiler output and disposable test caches.
+Retire duplicate staging and test extractions after verifying the retained
+copy. Keep the active build and at most one inactive warm build unless current
+validation needs another. Keep saves, authoring masters, active handoffs,
+selected playable snapshots and one verified copy of each retained release
+archive outside disposable checkouts and builds. Routine cleanup covers
+local temporary work. Remote branches, release tags and published history
+require a separate owner decision.
+
 ## Current priority and work tracking
 
 An explicit active user goal takes precedence over the default phase priorities
@@ -35,9 +72,9 @@ user directs; do not silently return to its backlog after a task handoff.
 Current phase: **Phase 2 - stabilization and integration**.
 See `docs/NH_PHASE1_EXIT_AUDIT.md` for the Phase 1 exit evidence and
 `docs/NH_DEVELOPMENT_PHASES.md` for detailed phase criteria.
-Current source metadata targets **0.92.1**. The initial 0.92.0 package was
-withdrawn; its replacement is under implementation and validation.
-Phase 2 remains active; the development version is not a Version 1.0 release candidate.
+Use `config/newHorizonsVersion.json` for the checkout's version and the
+release tag for a published build. Version 1.0 readiness is governed by the
+phase criteria.
 
 Prioritize crashes/corruption, save/load, incorrect mechanics, action and
 activation integrity, initiative, targeting, effect lifecycles, interactions,
@@ -123,10 +160,10 @@ tasks can proceed independently. Restore assignments from private handoffs when
 recovering context, and route completed tasks to their next eligible handoff.
 
 Give each assignment a bounded objective, file ownership, constraints, expected
-result, and acceptance criteria. Avoid concurrent edits to the same files;
-use isolated worktrees or private patches where appropriate. Keep frozen test
-candidates unchanged. Inspect and route real follow-up work at task handoffs;
-let specialists wait when no eligible task exists. Do not invent filler work.
+result, and acceptance criteria. Follow the checkout and cleanup rules above
+when assigning file ownership. Keep frozen test candidates unchanged.
+Route real follow-up work at task handoffs. Let specialists wait when no
+eligible task exists.
 Respect the capacity configured in the local Codex settings; never interrupt
 unrelated user work to reclaim slots. Keep allocation and session bookkeeping
 in private coordination records, not in tracked contributor instructions.
@@ -149,7 +186,8 @@ activity or test counts as completion.
 - `client/`: interfaces and rendering; `clientsdl2/` and `clientsdl3/` implement
   the rendering backends.
 - `AI/`: combat and adventure AI. Use callback interfaces for visible game state.
-- `config/`, `Mods/new-horizons/`, and `scripts/`: data, mod content, and Lua logic.
+- `config/` and `Mods/new-horizons/`: data and mod content. Game rules are native C++;
+  see `docs/developers/Native_Rules.md`.
 - `launcher/`, `mapeditor/`: Qt tools; `test/`: regression and mechanic tests.
 
 Use VCMI's internal connection and simulation thread for this single-player
@@ -157,24 +195,27 @@ fork. References to a server mean simulation authority, not a requirement for a
 separate process or socket transport. Frontends submit validated commands;
 never directly mutate gameplay state from UI or bypass command validation.
 
+Code must be correct on both shipped compilers, GCC (Linux) and MSVC (Windows).
+Never rely on undefined behaviour that happens to work: in particular, never bind
+`std::string_view`, `std::span` or a stored reference to a temporary such as a
+by-value `getJsonKey()`. Passing Linux tests do not prove Windows behaviour. See
+"Object lifetimes and undefined behaviour" in the coding guidelines.
+
 Follow `docs/developers/Coding_Guidelines.md` and C++20 conventions. Preserve
 `DLL_LINKAGE` where required across shared-library boundaries. Consumers link
 `vcmi`, the `libFacade/` aggregate, rather than `vcmiMain` directly. AI modules
 are registered through `AIFactory`, not dynamically loaded libraries.
 
 Read `docs/developers/Code_Organization.md` before implementation and review.
-Keeping source files and functions focused is a standing requirement for all
-future changes. Review starts above 500 file lines or 80 function lines; new or
-expanded handwritten production units default to ceilings of 1,000 and 150.
-Existing oversized files require bounded extraction and a shrinking baseline,
-with narrowly justified exceptions under that policy. Every code handoff reports
-before/after size, responsibility changes and verification; a file move alone
-does not satisfy the rule.
+Keep new files and functions focused. Do not add to the largest functions (the
+attack resolution and the AI's attack evaluation) when a rule can be data or a
+small separate unit; the planned consolidation will shrink them.
 
 For bonus changes, read `docs/developers/Bonus_System.md`. Preserve serialization
 and save compatibility for state changes; read `docs/developers/Serialization.md`.
-For combat, inspect `lib/battle/`, `server/battles/`, `client/battle/`, and relevant
-Lua damage logic in `scripts/damage/damageCalculator.lua`. Use schemas and the
+For combat, inspect `lib/battle/` (including the native damage pipeline, e.g.
+`DamagePayloadPreparation` and `DamageFinalization`), `server/battles/` and
+`client/battle/`. Use schemas and the
 existing JSON loader/validator for content changes. Consult the applicable
 code-structure, networking, battlefield, and logging guides as needed.
 
@@ -193,6 +234,25 @@ Allow only one compilation invocation at a time across the team. Use at most ten
 build jobs within that invocation unless the user changes that limit. For Python tools,
 use the environment's verified absolute interpreter path; never bare `python`,
 `python3`, or `pytest`.
+
+On a CPU that is already saturated, a higher job count or parallel compilations
+add no throughput; they only slow concurrent tests. Speed comes from reusing work.
+
+**Compiler cache.** Configure every new build directory with `-DENABLE_CCACHE=ON`.
+Set ccache's `base_dir` to a common parent of all checkouts and worktrees, and set
+`hash_dir = false`, so separate worktrees of the same code share cache hits. Size
+`max_size` to hold several full builds, but keep it within the disk limits below
+(currently 30 GB).
+
+**Cache upkeep.**
+
+- At session start and task close, check `ccache -s`.
+- Many cleanups and a cache at its limit mean it is too small and thrashing. Raise
+  `max_size` if disk allows.
+- ccache trims itself to `max_size`, so it needs no routine deletion; clearing it
+  only costs future rebuilds.
+- Shrink `max_size`, or clear the cache, only as part of the disk-space procedure
+  below.
 
 Run focused checks for the changed behavior, then relevant integration and
 regression suites for Phase 2 changes and checkpoints. Fix material failures;
@@ -227,6 +287,43 @@ incremental builds. Keep unique art, handoffs, saves, development
 worktrees, and selected playable deliveries outside disposable build trees.
 Before removing a build, verify preservation and live process, launcher, and
 worktree references. Never discard unrelated changes or safely running work.
+
+### Disk space during builds and releases
+
+Check the filesystems holding the build, staging area and private project storage
+at session start, before creating a build copy or extracting a package, and after
+each release checkpoint. Use `df -P "$path"` for each location. Include the
+expected size of the next copy or extraction. Most of the disk may hold the
+owner's other data, so judge the project's own share with `du` as well.
+
+- **At 60% or more**, clean up project-owned disposable data at each task close:
+  finished build directories, extracted caches from completed runs, and redundant
+  staging copies.
+- **At 70% or more**, or when usage is projected to reach it, pause
+  space-consuming project jobs at a recoverable checkpoint. Clean up automatically
+  until usage is **about 60%**, verify with `df`, and resume the interrupted work.
+
+Keep the before/after readings and recovery instructions in private project storage.
+
+1. Inventory project-owned directories with `du -x -h -d 1 "$path"`.
+   Check the active build lock, processes and open files, launcher selections,
+   symlinks and `git worktree list --porcelain` before changing a candidate.
+2. Prefer regenerable compiler objects, precompiled headers, stale compiler
+   cache entries and extracted runtime caches from completed disposable
+   profiles. Verify the source revision, build configuration, rebuild command
+   and packed assets first. Apply the build retention rule above.
+3. Keep the verified shipping archive, checksum manifest and any separately
+   selected playable snapshot. Remove duplicate staging or extraction trees
+   after checking file hashes, modes and symlinks against the archive and
+   preserving any required evidence. For disposable source checkouts, apply
+   the checkout and cleanup rules above.
+4. Preserve saves, artwork and authoring masters, active handoffs, needed
+   source changes, release evidence, active test inputs and launcher rollback
+   targets. Compress
+   inactive logs losslessly with a verified readback and a recorded restore path.
+   Recheck usage between batches and stop at the target. If project-owned
+   cleanup cannot reach it, report the remaining space requirement before
+   touching unrelated projects, applications or user data.
 
 ## Repository documentation discipline
 

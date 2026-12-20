@@ -22,6 +22,7 @@
 #include "RelentlessAssaultState.h"
 #include "HeroCommand.h"
 #include "FocusFireState.h"
+#include "LuckStrikesSpent.h"
 #include "BattleUnitTurnReason.h"
 #include "ReducedExtraActivationState.h"
 #include "ArmorerDefiantState.h"
@@ -33,6 +34,7 @@
 #include "../entities/hero/NewHorizonsLeadership.h"
 
 class CGHeroInstance;
+namespace newHorizonsQuartermaster { enum class Perk : uint8_t; }
 class CStack;
 class BattleInfo;
 class ISpellCaster;
@@ -93,6 +95,11 @@ struct DLL_LINKAGE FirstAidHealingPreview
 	int64_t survivorHealedHP = 0;
 	int64_t restoredHP = 0;
 	int32_t restoredCount = 0;
+	/// Arcane Ward Tent: removes a harmful spell effect and returns this much Mana.
+	bool intrinsicCleanse = false;
+	int32_t mana = 0;
+	/// Witch's Hut buff or Shaman's Yurt tonic.
+	bool usefulRider = false;
 
 	int64_t totalHealedHP() const
 	{
@@ -128,7 +135,8 @@ class DLL_LINKAGE CBattleInfoCallback : public virtual CBattleInfoEssentials
 {
 public:
 	/// Shared live/projected Leadership readout; original-army composition is frozen.
-	newHorizonsHeroes::LeadershipStackReadout battleLeadershipReadout(const battle::Unit * unit) const;
+	/// An enemy stack's efficiency is readable: it is part of the damage it deals.
+	virtual newHorizonsHeroes::LeadershipStackReadout battleLeadershipReadout(const battle::Unit * unit) const;
 
 	/// Empty for invalid, absent or hidden sides. Provider dispatch occurs only
 	/// after visibility admission; projected providers must not use native values.
@@ -152,8 +160,10 @@ public:
 	int32_t battleGetDirectActivationOutputPercent(const BattleAttackInfo & info) const;
 	/// First Aid Tent raw healing after activation output modifiers, before target HP caps.
 	int64_t battleGetFirstAidHealingOutput(const battle::Unit * healer) const;
-	int64_t battleGetFirstAidCreatureHealingOutput(const battle::Unit * healer, const battle::Unit * target) const;
+	int64_t battleGetFirstAidCreatureHealingOutput(const battle::Unit * healer, const battle::Unit * target, int treatmentPercent = 100) const;
 	bool battleHasWarMachinesPerk(const battle::Unit * machine, const std::string & perk) const;
+	/// Quartermaster Tent/Cart perk of the machine's commanding hero (or its legacy War Machines identity).
+	bool battleHasQuartermasterPerk(const battle::Unit * machine, newHorizonsQuartermaster::Perk perk) const;
 	bool battleCanRepairWarMachine(const battle::Unit * healer, const battle::Unit * target) const;
 	FirstAidStructureRepairPreview battleGetFirstAidStructureRepairPreview(
 		const battle::Unit * healer, EWallPart part) const;
@@ -161,7 +171,8 @@ public:
 		EWallPart part, int32_t finalDamage) const;
 	bool battleCanHealWithFirstAidTent(const battle::Unit * healer, const battle::Unit * target) const;
 	int64_t battleGetBattlefieldMedicRestorationBudget(const battle::Unit * healer, const battle::Unit * target) const;
-	FirstAidHealingPreview battleGetFirstAidHealingPreview(const battle::Unit * healer, const battle::Unit * target) const;
+	FirstAidHealingPreview battleGetFirstAidHealingPreview(const battle::Unit * healer, const battle::Unit * target, int treatmentPercent = 100) const;
+	const battle::Unit * battleGetFirstAidTriageTarget(const battle::Unit * healer, const battle::Unit * primary) const;
 	/// Raw Catapult structural output after activation modifiers, before wall HP caps.
 	int32_t battleGetCatapultStructuralDamage(const battle::Unit * attacker, int32_t hitQuality = 1) const;
 	/// Whether the earned shot can currently be used against at least one legal enemy.
@@ -180,6 +191,7 @@ public:
 	bool battleUnitHasAmmoCart(const battle::Unit * unit) const;
 	/// Effective spell resistance, including allied aura and the saved New Horizons cap.
 	int battleGetMagicResistance(const battle::Unit * unit) const;
+	int battleGetMagicResistanceBasisPoints(const battle::Unit * unit) const;
 	/// Real and effective Morale, including dynamic bonuses and the applied floor reason.
 	BattleMoraleInfo battleGetMoraleInfo(const battle::Unit * unit) const;
 	/// Effective Morale for the current battle, including dynamic Standard Bearer adjacency.
@@ -201,8 +213,9 @@ public:
 	std::optional<FocusFireState> battleGetFocusFireState(BattleSide side) const;
 	/// Effective Luck for this strike; leaves displayed/static unit bonuses unchanged.
 	/// Threshold checks may exclude Serendipity's trigger-chance-only +1.
+	/// `spent` names what earlier strikes of the same attack used up, for a forecast.
 	int battleGetAttackLuck(const battle::Unit * attacker, const battle::Unit * target, bool shooting,
-		bool includeChanceOnlySerendipity = true) const;
+		bool includeChanceOnlySerendipity = true, const LuckStrikesSpent & spent = {}) const;
 	bool battleCanUsePerfectMoment(const battle::Unit * attacker, const battle::Unit * target = nullptr,
 		bool shooting = false) const;
 	bool battleCanUseCounterBattery(const battle::Unit * attacker) const;
@@ -216,8 +229,9 @@ public:
 	bool battleCanTriggerPerfectFortune(const BattleAttackInfo & attack) const;
 	bool battleCanTriggerCleave(const battle::Unit * attacker) const;
 	bool battleCanTriggerNoQuarter(const BattleAttackInfo & attack) const;
-	const battle::Unit * battleSelectCleaveTarget(const battle::Unit * attacker,
-		const battle::Unit * destroyed) const;
+	/// `current`: a unit as a forecast's walk has it now, when it plays copies of the units.
+	const battle::Unit * battleSelectCleaveTarget(const battle::Unit * attacker, const battle::Unit * destroyed,
+		const std::function<const battle::Unit *(const battle::Unit *)> & current = nullptr) const;
 	int battleSylvanTacticsSpeed(const battle::Unit * unit, int turn = 0) const;
 	int battleSylvanTacticsInitiativePercent(const battle::Unit * unit) const;
 	int battleFortuneSpeed(const battle::Unit * unit) const;
@@ -324,6 +338,8 @@ public:
 	std::vector<std::shared_ptr<const CObstacleInstance>> getAllAffectedObstaclesByStack(const battle::Unit * unit, const BattleHexArray & passed) const override;
 	//Handle obstacle damage here, requires SpellCastEnvironment
 	bool handleObstacleTriggersForUnit(SpellCastEnvironment & spellEnv, const battle::Unit & unit, const BattleHexArray & passed = {}) const;
+	/// Apply standing hazards without treating continued Quicksand occupation as a new entry.
+	bool handleStationaryObstacleTriggersForUnit(SpellCastEnvironment & spellEnv, const battle::Unit & unit) const;
 	/// Existing visible landing hazards, evaluated through the supplied hypothetical callback.
 	bool evaluateLandingObstacleTriggersForUnit(ServerCallback & server, const battle::Unit & unit) const;
 	/// Trigger hazards on crossed footprints while the stack remains at its last
@@ -382,13 +398,15 @@ public:
 	/// Exact legality test for a player-selected Skirmisher firing destination.
 	bool battleCanSkirmisherAttackFromHex(const battle::Unit * attacker, const BattleHex & targetHex, const BattleHex & attackFromHex) const;
 	bool battleCanShoot(const battle::Unit * attacker, const BattleHex & dest) const; //determines if stack with given ID shoot at the selected destination
+	/// battleCanShoot at `dest` with `defender` standing there, such as a unit's state after a move it has not made yet.
+	bool battleCanShootUnit(const battle::Unit * attacker, const battle::Unit * defender, const BattleHex & dest) const;
 	bool battleOverwatchReady(const battle::Unit * shooter) const;
 	/// Strict outside-to-inside entry, evaluated using the mover's proposed
 	/// footprint. Instant relocation and movement cause are handled by callers.
 	bool battleCanOverwatch(const battle::Unit * shooter, const battle::Unit * mover,
-		const BattleHex & from, const BattleHex & to) const;
+		const BattleHex & from, const BattleHex & to, bool crossesOccupiedHex = false) const;
 	std::vector<uint32_t> battleGetOverwatchReactors(const battle::Unit * mover,
-		const BattleHex & from, const BattleHex & to) const;
+		const BattleHex & from, const BattleHex & to, bool crossesOccupiedHex = false) const;
 	/// Direct player shot legality, using the action controller rather than changing damage/effect relationships.
 	bool battleCanShootAction(const battle::Unit * attacker, const BattleHex & dest) const;
 	bool battleCanShoot(const battle::Unit * attacker) const; //determines if stack with given ID shoot in principle
@@ -405,6 +423,8 @@ public:
 	bool battleIsUnitBlocked(const battle::Unit * unit) const; //returns true if there is neighboring enemy stack
 	battle::Units battleAdjacentUnits(const battle::Unit * unit) const;
 
+	/// Attacker-side base range before target defenses, with no RNG or mutations.
+	virtual DamageRange battleAttackBaseDamageRange(const BattleAttackInfo & info) const;
 	virtual DamageEstimation calculateDmgRange(const BattleAttackInfo & info) const;
 	/// Optional immutable AI probe inputs. The default/native world has none;
 	/// caller must discard preparation before any branch mutation.
@@ -509,6 +529,10 @@ public:
 	/// whether a custom hit animation is to be played. Ordered rather than a set, because who is hit
 	/// first decides in which order their abilities react and how the rolls of the attack are drawn.
 	std::pair<battle::Units, bool> getAttackedCreatures(const CStack* attacker, const BattleHex & destinationTile, bool rangedAttack, BattleHex attackerPos = BattleHex::INVALID) const;
+	/// The same for an attack on `defender` standing at `defenderPos`, whoever stands on the hexes
+	/// now, with the attacker's body at `attackerPos`: an attack after a move not made yet.
+	std::pair<battle::Units, bool> getAttackedCreatures(const CStack * attacker, const battle::Unit & defender,
+		const BattleHex & destinationTile, bool rangedAttack, BattleHex attackerPos, BattleHex defenderPos) const;
 	bool isToReverse(const battle::Unit * attacker, const battle::Unit * defender, BattleHex attackerHex = BattleHex::INVALID, BattleHex defenderHex = BattleHex::INVALID) const; //determines if attacker standing at attackerHex should reverse in order to attack defender
 
 	ReachabilityInfo getReachability(const battle::Unit * unit) const;
@@ -568,6 +592,8 @@ protected:
 	heroCommands::TargetRejection battleFocusFireTargetRejection(BattleSide side, HeroCommand command,
 		uint32_t targetUnitId) const;
 	heroCommands::TargetRejection battleOwnOrderUnitRejection(BattleSide side, const battle::Unit * unit) const;
+	/// Warcasting recipients, shares and riders of a committed Order (hero with the Skill only).
+	void battleCaptureWarcastOrder(BattleSide side, HeroOrderState & result) const;
 	void battleCaptureHeroOrderModifiers(BattleSide side, HeroOrderState & result) const;
 	std::optional<heroCommands::RevisedOrderSnapshot> battlePrepareRevisedOrderSnapshot(
 		BattleSide side, const HeroOrderState & order, bool crown = false) const;

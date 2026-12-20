@@ -40,6 +40,8 @@
 
 void RecordingGameServer::applyPack(CPackForClient & pack)
 {
+	if(beforeApply)
+		beforeApply(pack);
 	record(pack);
 	gameState->apply(pack);
 }
@@ -49,7 +51,16 @@ void RecordingGameServer::applyPack(CPackForClient & pack)
 void RecordingGameServer::record(CPackForClient & pack)
 {
 	if(const auto * activation = dynamic_cast<const BattleSetActiveStack *>(&pack))
-		stackActivations.push_back(*activation);
+	{
+		if(activation->reason == BattleUnitTurnReason::ACTIVATION_READY)
+		{
+			inputReadyActivations.push_back(*activation);
+			const auto * actor = gameState->getBattle(activation->battleID)->battleGetUnitByID(activation->stack);
+			inputReadyHealth.push_back(actor ? actor->getAvailableHealth() : -1);
+		}
+		else
+			stackActivations.push_back(*activation);
+	}
 
 	if(const auto * action = dynamic_cast<const StartAction *>(&pack))
 		startedActions.push_back(*action);
@@ -284,6 +295,9 @@ CStack * BattleTestFixture::addStack(BattleSide side, const CreatureID & creatur
 
 void BattleTestFixture::giveArtifact(const CGHeroInstance * hero, ArtifactID artifact, ArtifactPosition position)
 {
+	// Starting heroes may already carry it (a spellbook); an occupied slot cannot take a second one.
+	if(const auto * worn = hero->getArt(position); worn && worn->getTypeId() == artifact)
+		return;
 	NewArtifact na;
 	na.artHolder = hero->id;
 	na.artId = artifact;
@@ -322,8 +336,11 @@ void BattleTestFixture::endRound()
 
 	// every unit defending is the shortest way through a round; the flow processor hands the turn
 	// on by itself, so the loop only has to keep answering whoever it activates
-	while(battle()->getRound() == startingRound)
+	for(int actions = 0; battle()->getRound() == startingRound; ++actions)
 	{
+		// After 30 stalled rounds the round limit (lib/battle/BattleStalemate.h) ends the battle,
+		// and the round never advances again; fail instead of waiting here forever.
+		ASSERT_LT(actions, 1000) << "round " << startingRound << " never ended; the battle may be over";
 		const auto * active = battle()->battleActiveUnit();
 		ASSERT_NE(active, nullptr);
 

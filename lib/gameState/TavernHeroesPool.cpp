@@ -8,7 +8,10 @@
  *
  */
 #include "StdInc.h"
+#include "../entities/hero/NewHorizonsHoardedPower.h"
 #include "TavernHeroesPool.h"
+#include "../spells/NewHorizonsMagic.h"
+#include "../pathfinder/NewHorizonsMarchLeft.h"
 
 #include "CGameState.h"
 
@@ -61,6 +64,11 @@ void TavernHeroesPool::setHeroForPlayer(PlayerColor player, TavernHeroSlot slot,
 
 	auto h = owner->getMap().tryGetFromHeroPool(hero);
 	assert(h != nullptr);
+	// A hero who marched today (or took marched troops) and was dismissed must not
+	// come back from the tavern the same day with his spent movement restored.
+	const auto day = owner->getCalendar().getCurrentDay();
+	const int retainedMarch = newHorizonsMarchLeft::armyMarchLeft(*h, day);
+	const bool replacesArmy = static_cast<bool>(army);
 
 	if(army && h->getArmyCommand())
 	{
@@ -80,7 +88,12 @@ void TavernHeroesPool::setHeroForPlayer(PlayerColor player, TavernHeroSlot slot,
 
 	if (replenishPoints)
 	{
-		h->setMovementPoints(h->movementPointsLimit());
+		if(retainedMarch == newHorizonsMarchLeft::FULL)
+			h->setMovementPoints(h->movementPointsLimit());
+		else if(replacesArmy)
+			// A second offer may replace this one today. Changing the offered army must not erase the first receipt.
+			for(const auto & [slot, stack] : h->Slots())
+				stack->lowerMarchLeft(day, retainedMarch);
 		h->setNormalSpellPoints(h->manaLimit());
 	}
 
@@ -157,12 +170,22 @@ void TavernHeroesPool::onNewDay(bool completedDay)
 		heroPtr->reduceBonusDurations(Bonus::NDays);
 		heroPtr->reduceBonusDurations(Bonus::OneWeek);
 
+		if(newHorizonsMagic::spellPointRulesActive(heroPtr->getMagicRules())
+			&& newHorizonsHeroes::hoardedPowerCap(*heroPtr))
+		{
+			heroPtr->clampSpellPointsToCapacity();
+			newHorizonsHeroes::reconcileHoardedPowerBuffer(*heroPtr, nullptr);
+		}
+
 		// do not access heroes who are not present in tavern of any players
 		if (vstd::contains(unusedHeroes, heroID))
 			continue;
 
 		// Ordinary regeneration observes the expired daily bonuses.
-		heroPtr->setNormalSpellPoints(heroPtr->getManaNewTurn(completedDay));
+		const auto recovery = newHorizonsHeroes::dailySpellPointRecovery(*heroPtr, completedDay);
+		heroPtr->setNormalSpellPoints(recovery.normal);
+		if(recovery.bufferGain > 0)
+			heroPtr->grantBufferSpellPoints(recovery.bufferGain);
 		heroPtr->setMovementPoints(heroPtr->movementPointsLimit());
 	}
 }

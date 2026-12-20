@@ -21,7 +21,7 @@ bool prepare(const CBattleInfoCallback & battle, const BattleAttackInfo & attack
 	const auto index = valid ? static_cast<size_t>(side) : 0;
 	const auto * hero = valid ? battle.battleGetFightingHero(side) : nullptr;
 	const bool eligible = valid
-		&& newHorizonsArmorer::isEligiblePhysicalAttack(attack.attacker, attack.physicalDamage, packet.spellLike())
+		&& newHorizonsArmorer::isEligiblePhysicalAttack(attack.attacker, attack.physicalDamage)
 		&& newHorizonsArmorer::canTriggerLastStand(hero, target);
 	const bool used = valid && (battle.getBattle()->armorerLastStandUsed(side) || usedThisAttack[index]);
 	if(!eligible || used)

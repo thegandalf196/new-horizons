@@ -1,9 +1,14 @@
 /* Part of VCMI engine; GNU General Public License v2.0 or later; see license.txt */
 #include "StdInc.h"
+#include "../OriginalDataRequirement.h"
 #include "NewHorizonsEstatesFixture.h"
 #include "../../lib/entities/building/CBuilding.h"
 #include "../../lib/entities/faction/CTownHandler.h"
 
+// The tests live in the fixture namespace instead of importing it with a using-directive,
+// which would make its PLAYER and creature() ambiguous in a shared Unity batch.
+namespace estatesTest
+{
 namespace
 {
 class NewHorizonsEstatesPricesTest : public estatesTest::Fixture {};
@@ -20,10 +25,11 @@ public:
     }
     ~ScopedRecruitmentCost() { cost = original; }
 };
-using namespace estatesTest;
 }
 
-TEST(NewHorizonsEstatesPrices, AggregateCeilingChargesNineRareResourcesForTenUnits)
+using NewHorizonsEstatesPrices = vcmiTestData::OriginalDataTest;
+
+TEST_F(NewHorizonsEstatesPrices, AggregateCeilingChargesNineRareResourcesForTenUnits)
 {
     ResourceSet unit;
     unit[EGameResID::GOLD] = 13;
@@ -39,7 +45,7 @@ TEST(NewHorizonsEstatesPrices, AggregateCeilingChargesNineRareResourcesForTenUni
     EXPECT_THROW(newHorizonsEstates::recruitmentCost(unit, -1, true), std::runtime_error);
 }
 
-TEST(NewHorizonsEstatesPrices, ArchitectDiscountsOnlyGoldWoodAndOreWithCeiling)
+TEST_F(NewHorizonsEstatesPrices, ArchitectDiscountsOnlyGoldWoodAndOreWithCeiling)
 {
     ResourceSet base;
     for(const auto resource : {EGameResID::GOLD, EGameResID::WOOD, EGameResID::ORE,
@@ -162,3 +168,4 @@ TEST_F(NewHorizonsEstatesPricesTest, ArchitectLeavesRareComponentsAndRejectsInsu
     ASSERT_TRUE(handler.buildStructure(town->id, building));
     EXPECT_TRUE(gameState()->getPlayerState(PLAYER)->resources.empty());
 }
+} // namespace estatesTest

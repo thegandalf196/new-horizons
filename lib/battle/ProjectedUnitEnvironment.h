@@ -31,6 +31,7 @@ public:
 	PlayerColor sidePlayer(BattleSide side) const override;
 	Units unitsIf(const UnitFilter & predicate) const override;
 	bool sideHasAmmoArtifact(BattleSide side) const override;
+	newHorizonsCartEffects::Profile cartProfile(BattleSide side) const override;
 	bool sideHasVeteranCohesion(BattleSide side) const override;
 	SylvanLuckState fortune(BattleSide side) const override;
 	int bloodrageDamage(BattleSide side) const override;
@@ -63,6 +64,7 @@ public:
 	ProjectedUnitEnvironment(ProjectedUnitEnvironment &&) = delete;
 	ProjectedUnitEnvironment & operator=(ProjectedUnitEnvironment &&) = delete;
 	bool unitHasAmmoCart(const Unit * unit) const override;
+	newHorizonsCartEffects::UnitPassives unitCartPassives(const Unit * unit) const override;
 	PlayerColor unitEffectiveOwner(const Unit * unit) const override;
 	std::optional<int> unitMagicResistance(const Unit * unit) const override;
 	int unitSylvanTacticsSpeed(const Unit * unit, int turn = 0) const override;

@@ -1,5 +1,6 @@
 /* Part of VCMI / New Horizons. GPL v2.0 or later; see license.txt. */
 #include "StdInc.h"
+#include "../OriginalDataRequirement.h"
 #include "../server/battles/FullGameSnapshotTypes.h"
 #include "../../lib/GameSettings.h"
 #include "../../lib/CStack.h"
@@ -59,15 +60,6 @@ TEST(NewHorizonsPetrifyingBloodSerialization, StrictVersionAndUnknownFieldsAreRe
 	rules["petrifyingBloodSpecialty"]["chance"].Integer() = 100;
 	EXPECT_THROW(newHorizonsHeroes::validatePetrifyingBloodSerialization(rules, true), std::runtime_error);
 }
-TEST(NewHorizonsPetrifyingBloodSerialization, SpentStackReceiptRejectsOldWriterBeforePrefix)
-{
-	CStack descriptor;
-	descriptor.petrifyingBloodRound = 3;
-	CMemorySerializer wire;
-	wire.oser.version = ESerializationVersion::NEW_HORIZONS_RECRUITMENT_GROWTH;
-	EXPECT_THROW(descriptor.serialize(wire.oser), std::runtime_error);
-	EXPECT_TRUE(wire.extractBuffer().empty());
-}
 TEST(NewHorizonsPetrifyingBloodSerialization, NegativeInvalidReceiptRejectsCurrentWriterBeforePrefix)
 {
 	CStack descriptor;
@@ -77,41 +69,6 @@ TEST(NewHorizonsPetrifyingBloodSerialization, NegativeInvalidReceiptRejectsCurre
 	EXPECT_TRUE(wire.extractBuffer().empty());
 }
 
-TEST(NewHorizonsPetrifyingBloodSerialization, UnitAndAttackEnvelopesRejectOldWriterBeforePrefix)
-{
-	UnitChanges change;
-	change.data["state"]["petrifyingBloodRound"].Integer() = 3;
-	BattleStackAttacked hit;
-	hit.newState = change;
-	BattleAttack attack;
-	attack.bsa.push_back(hit);
-	BattleUnitsChanged update;
-	update.changedStacks.push_back(change);
-	CMemorySerializer unit, nested, outer, envelope;
-	unit.oser.version = nested.oser.version = outer.oser.version = envelope.oser.version
-		= ESerializationVersion::NEW_HORIZONS_RECRUITMENT_GROWTH;
-	EXPECT_THROW(change.serialize(unit.oser), std::runtime_error);
-	EXPECT_TRUE(unit.extractBuffer().empty());
-	EXPECT_THROW(hit.serialize(nested.oser), std::runtime_error);
-	EXPECT_TRUE(nested.extractBuffer().empty());
-	EXPECT_THROW(attack.serialize(outer.oser), std::runtime_error);
-	EXPECT_TRUE(outer.extractBuffer().empty());
-	EXPECT_THROW(update.serialize(envelope.oser), std::runtime_error);
-	EXPECT_TRUE(envelope.extractBuffer().empty());
-}
-TEST(NewHorizonsPetrifyingBloodSerialization, BattleAndEntryRejectSpentReceiptBeforePrefix)
-{
-	BattleStart entry;
-	entry.info = std::make_unique<BattleInfo>(nullptr);
-	entry.info->stacks.push_back(std::make_unique<CStack>());
-	entry.info->stacks.back()->petrifyingBloodRound = 3;
-	CMemorySerializer battle, envelope;
-	battle.oser.version = envelope.oser.version = ESerializationVersion::NEW_HORIZONS_RECRUITMENT_GROWTH;
-	EXPECT_THROW(entry.info->serialize(battle.oser), std::runtime_error);
-	EXPECT_TRUE(battle.extractBuffer().empty());
-	EXPECT_THROW(entry.serialize(envelope.oser), std::runtime_error);
-	EXPECT_TRUE(envelope.extractBuffer().empty());
-}
 TEST(NewHorizonsPetrifyingBloodSerialization, UnitReceiptRoundTripAndMalformedPrefixGuard)
 {
 	UnitChanges source;

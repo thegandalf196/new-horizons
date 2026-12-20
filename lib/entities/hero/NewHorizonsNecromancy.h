@@ -85,42 +85,27 @@ struct DLL_LINKAGE NecromancyResult
 	/// Actual own-loss restoration, separate from fresh output, upgrades and Mana.
 	int32_t recoveredSkeletons = 0;
 	int32_t recoveredSkeletonWarriors = 0;
-	void validateRecoverySerialization(bool supported) const;
+	void validateRecoverySerialization() const;
 	bool isReclaimerSummaryValid() const;
-	void validateReclaimerSerialization(bool supported) const;
+	void validateReclaimerSerialization() const;
 
 	template <typename Handler>
 	void validateSerialization(const Handler & h) const
 	{
-		if(h.saving && !isOssuaryDestinationValid())
+		if(!h.saving)
+			return;
+		if(!isOssuaryDestinationValid())
 			throw std::runtime_error("Invalid Necromancy Ossuary destination");
-		if(h.saving && !isLordOfDeadSummaryValid())
+		if(!isLordOfDeadSummaryValid())
 			throw std::runtime_error("Invalid Necromancy Lord of the Dead summary");
-		if(h.saving && hasLordOfDeadSummary()
-			&& !h.hasFeature(Handler::Version::NEW_HORIZONS_NECROMANCY_LORD_OF_DEAD))
-			throw std::runtime_error("Cannot write Necromancy Lord of the Dead summary to an older format");
-		if(h.saving && ossuaryTown != ObjectInstanceID::NONE
-			&& !h.hasFeature(Handler::Version::NEW_HORIZONS_NECROMANCY_OSSUARY))
-			throw std::runtime_error("Cannot write Necromancy Ossuary destination to an older format");
-		if(h.saving && !isSpecialCasualtySummaryValid())
+		if(!isSpecialCasualtySummaryValid())
 			throw std::runtime_error("Invalid negative Necromancy special casualty summary");
-		if(h.saving && hasSpecialCasualtySummary()
-			&& !h.hasFeature(Handler::Version::NEW_HORIZONS_NECROMANCY_SPECIAL_CASUALTIES))
-			throw std::runtime_error("Cannot write Necromancy special casualties to an older format");
-		if(h.saving && !isSkeletonOutputValid())
+		if(!isSkeletonOutputValid())
 			throw std::runtime_error("Invalid Necromancy Skeleton output form");
-		if(h.saving && skeletonCreature != CreatureID::NONE
-			&& !h.hasFeature(Handler::Version::NEW_HORIZONS_NECROMANCY_SKELETON_FORM))
-			throw std::runtime_error("Cannot write Necromancy Skeleton form to an older format");
-		if(h.saving && wightsRaised < 0)
+		if(wightsRaised < 0)
 			throw std::runtime_error("Invalid negative Necromancy Wight count");
-		if(h.saving && wightsRaised != 0
-			&& !h.hasFeature(Handler::Version::NEW_HORIZONS_NECROMANCY_WIGHTS))
-			throw std::runtime_error("Cannot write Necromancy Wights to an older format");
-		if(h.saving)
-			validateRecoverySerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_SKELETON_NECROMANCY));
-		if(h.saving)
-			validateReclaimerSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_REMAINING_SPECIALTY_RIDERS));
+		validateRecoverySerialization();
+		validateReclaimerSerialization();
 	}
 
 	template <typename Handler>
@@ -143,78 +128,28 @@ struct DLL_LINKAGE NecromancyResult
 		h & zombiesRaised;
 		h & manaRecovered;
 		h & raisedCreature;
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_NECROMANCY_WIGHTS))
-		{
-			h & wightsRaised;
-		}
-		else if(!h.saving)
-		{
-			wightsRaised = 0;
-		}
+		h & wightsRaised;
 		if(wightsRaised < 0)
 			throw std::runtime_error("Invalid negative Necromancy Wight count");
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_NECROMANCY_SKELETON_FORM))
-		{
-			h & skeletonCreature;
-		}
-		else if(!h.saving)
-		{
-			skeletonCreature = CreatureID::NONE;
-		}
+		h & skeletonCreature;
 		if(!isSkeletonOutputValid())
 			throw std::runtime_error("Invalid Necromancy Skeleton output form");
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_NECROMANCY_SPECIAL_CASUALTIES))
-		{
-			h & deathLordCasualties;
-			h & graveKnowledgeCasualties;
-			h & deathLordSkeletons;
-			h & graveKnowledgeSkeletons;
-		}
-		else if(!h.saving)
-		{
-			deathLordCasualties = 0;
-			graveKnowledgeCasualties = 0;
-			deathLordSkeletons = 0;
-			graveKnowledgeSkeletons = 0;
-		}
+		h & deathLordCasualties;
+		h & graveKnowledgeCasualties;
+		h & deathLordSkeletons;
+		h & graveKnowledgeSkeletons;
 		if(!isSpecialCasualtySummaryValid())
 			throw std::runtime_error("Invalid negative Necromancy special casualty summary");
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_NECROMANCY_OSSUARY))
-		{
-			h & ossuaryTown;
-		}
-		else if(!h.saving)
-		{
-			ossuaryTown = ObjectInstanceID::NONE;
-		}
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_NECROMANCY_LORD_OF_DEAD))
-		{
-			h & lordOfDeadSkeletonsConsumed;
-			h & boneDragonsRaised;
-		}
-		else if(!h.saving)
-		{
-			lordOfDeadSkeletonsConsumed = 0;
-			boneDragonsRaised = 0;
-		}
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_REMAINING_SPECIALTY_RIDERS))
-			h & reclaimerZombiesRaised;
-		else if(!h.saving)
-			reclaimerZombiesRaised = 0;
+		h & ossuaryTown;
+		h & lordOfDeadSkeletonsConsumed;
+		h & boneDragonsRaised;
+		h & reclaimerZombiesRaised;
 		if(!h.saving)
-			validateReclaimerSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_REMAINING_SPECIALTY_RIDERS));
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_SKELETON_NECROMANCY))
-		{
-			h & recoveredSkeletons;
-			h & recoveredSkeletonWarriors;
-		}
-		else if(!h.saving)
-		{
-			recoveredSkeletons = 0;
-			recoveredSkeletonWarriors = 0;
-		}
+			validateReclaimerSerialization();
+		h & recoveredSkeletons;
+		h & recoveredSkeletonWarriors;
 		if(!h.saving)
-			validateRecoverySerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_SKELETON_NECROMANCY));
+			validateRecoverySerialization();
 		if(!isLordOfDeadSummaryValid())
 			throw std::runtime_error("Invalid Necromancy Lord of the Dead summary");
 		if(!isOssuaryDestinationValid())

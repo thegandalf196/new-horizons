@@ -1098,6 +1098,14 @@ ExchangeCandidate HeroChainCalculationTask::calculateExchange(
 		candidate.setCost(candidate.getCost() + waitingCost);
 		candidate.moveRemains = moveRemains;
 	}
+	// Day's March: marched troops limit the carrier; the lost movement is spent time, like Castle Gate.
+	const auto beforeLimit = candidate.moveRemains;
+	candidate.moveRemains = marchLeftExchangeMovement(*exchangeActor, candidate.layer, candidate.moveRemains,
+		*otherParentNode->actor, otherParentNode->layer, otherParentNode->moveRemains,
+		otherParentNode->turns == candidate.turns);
+	if(candidate.moveRemains < beforeLimit)
+		candidate.setCost(candidate.getCost() + static_cast<float>(beforeLimit - candidate.moveRemains)
+			/ exchangeActor->marchDailyMovement(candidate.layer));
 
 	return candidate;
 }
@@ -1251,11 +1259,9 @@ void AINodeStorage::calculateObjectTeleportations(
 		&& newHorizonsMagic::rulesActive(gameInfo->getMagicRules())
 		&& sourceTown
 		&& sourceTown->getOwner() == srcNode->actor->hero->getOwner()
-		&& sourceTown->getFactionID() == FactionID::INFERNO
-		&& sourceTown->hasBuilt(BuildingSubID::CASTLE_GATE);
-	const auto ownedTowns = newHorizonsCastleGateSource
-		? aiNk->cc->getPlayerState(srcNode->actor->hero->tempOwner)->getTowns()
-		: std::vector<const CGTownInstance *>{};
+		&& newHorizonsTownGate::connects(*sourceTown);
+	const auto * gateOwner = newHorizonsCastleGateSource ? aiNk->cc->getPlayerState(sourceTown->getOwner(), false) : nullptr;
+	const auto ownedTowns = gateOwner ? gateOwner->getTowns() : std::vector<const CGTownInstance *>{}; // Enemy rosters are private.
 
 	auto accessibleExits = pathfinderHelper->getTeleportExits(source);
 

@@ -10,6 +10,7 @@
 #include "IBattleState.h"
 #include "Unit.h"
 #include "NewHorizonsNecromancyCombat.h"
+#include "resistance/ResistanceAttack.h"
 #include "../spells/NewHorizonsMagic.h"
 #include <algorithm>
 
@@ -32,6 +33,11 @@ protected:
 		const auto * battleState = callback.getBattle();
 		return battleState && newHorizonsMagic::rulesActive(battleState->getMagicRules());
 	}
+	bool resistanceRulesActive() const override
+	{
+		const auto * battleState = callback.getBattle();
+		return battleState && resistance::rulesActive(battleState->getMagicRules());
+	}
 };
 }
 
@@ -48,9 +54,17 @@ int battle::combinedMagicResistance(int ordinary, int intrinsic, int aura, bool 
 
 int battle::UnitMagicResistanceQuery::query(const Unit * unit) const
 {
+	return queryBasisPoints(unit) / 100;
+}
+
+int battle::UnitMagicResistanceQuery::queryBasisPoints(const Unit * unit) const
+{
 	if(!unit)
 		return 0;
 	requireSubject(*unit);
+	// Under the Resistance rules Magic Resistance shrinks what lands; nothing rolls.
+	if(resistanceRulesActive())
+		return 0;
 	const int resistance = unit->valOfBonuses(BonusType::MAGIC_RESISTANCE);
 	const int intrinsic = unit->necromancyCombatPassives().magicResistancePercent;
 	int auraResistance = 0;
@@ -59,10 +73,16 @@ int battle::UnitMagicResistanceQuery::query(const Unit * unit) const
 		if(adjacent->unitOwner() == unit->unitOwner())
 			auraResistance = std::max(auraResistance, adjacent->valOfBonuses(BonusType::SPELL_RESISTANCE_AURA));
 	}
-	return combinedMagicResistance(resistance, intrinsic, auraResistance, newHorizonsRulesActive());
+	return combinedMagicResistance(resistance, intrinsic, auraResistance, newHorizonsRulesActive()) * 100;
 }
 
 int CBattleInfoCallback::battleGetMagicResistance(const battle::Unit * unit) const
 {
 	return LiveMagicResistanceQuery(*this).query(unit);
+}
+
+
+int CBattleInfoCallback::battleGetMagicResistanceBasisPoints(const battle::Unit * unit) const
+{
+	return LiveMagicResistanceQuery(*this).queryBasisPoints(unit);
 }

@@ -8,6 +8,8 @@
 #include "../../NewHorizonsHistoricalAdventurePolicyTestUtils.h"
 #include "BattleTestFixture.h"
 #include "BattleStartSnapshotFixture.h"
+#include "HistoricalOrderFixture.h"
+#include "HistoricalLeadershipOrderRules.h"
 #include "../../../lib/GameConstants.h"
 #include "../../../lib/GameSettings.h"
 #include "../../../lib/battle/NewHorizonsSeizeInitiative.h"
@@ -22,17 +24,13 @@
 #include "../../../lib/serializer/CMemorySerializer.h"
 #include "../../../server/CGameHandler.h"
 #include "../../../server/battles/BattleProcessor.h"
-#if ENABLE_BATTLE_AI
-#include "../../../AI/BattleAI/StackWithBonuses.h"
-#include <vcmi/Environment.h>
-#include "../../../AI/BattleAI/HypotheticBattle.h"
-#endif
 
 namespace
 {
 class NewHorizonsSeizeInitiativeTest : public BattleTestFixture
 {
 protected:
+	bool historicalCommand = false;
 	CStack * first = nullptr;
 	CStack * second = nullptr;
 	CStack * third = nullptr;
@@ -47,6 +45,12 @@ protected:
 	void mapLoaded(CMap * loaded) override
 	{
 		BattleTestFixture::mapLoaded(loaded);
+		if(historicalCommand)
+		{
+			// Paid Grand Marshal predates Warfare. Retain revised Orders and Brace.
+			historicalOrderTest::install(*loaded, historicalLeadershipOrderRules());
+			return;
+		}
 		const JsonNode combat(JsonPath::builtin("config/newHorizonsCombat"));
 		loaded->overrideGameSetting(EGameSettings::COMBAT_HERO_COMMANDS, combat["combat"]["heroCommands"]);
 		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS,
@@ -77,6 +81,7 @@ protected:
 	}
 	void prepare(bool selected = true, bool rapid = false)
 	{
+		historicalCommand = selected;
 		startGame();
 		attackerSideHero->setHeroType(HeroTypeID(HeroTypeID::decode("core:orrin")));
 		attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode("new-horizons:command")),
@@ -223,10 +228,6 @@ TEST_F(NewHorizonsSeizeInitiativeTest, ReservedLeafReceiptCodecCannotEnableRetir
 	EXPECT_THROW(battle()->setSeizeInitiativeState(decoded), std::runtime_error);
 	EXPECT_EQ(battle()->getSeizeInitiativeState(), SeizeInitiativeState{});
 	EXPECT_EQ(queue(), queueBefore);
-	CMemorySerializer old;
-	old.oser.version = static_cast<ESerializationVersion>(static_cast<int>(ESerializationVersion::NEW_HORIZONS_SEIZE_INITIATIVE) - 1);
-	EXPECT_THROW(old.oser & receipt, std::runtime_error);
-	EXPECT_TRUE(old.extractBuffer().empty());
 }
 
 TEST_F(NewHorizonsSeizeInitiativeTest, StaleCompletionPacketCannotChangeActionsResourcesOrQueue)

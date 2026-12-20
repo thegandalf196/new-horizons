@@ -8,7 +8,7 @@ class JsonNode;
 class CGHeroInstance;
 namespace newHorizonsHeroes
 {
-DLL_LINKAGE void validateManaLeechesSerialization(const JsonNode & development, bool supported);
+DLL_LINKAGE void validateManaLeechesSerialization(const JsonNode & development);
 /// Historical absence never acquires the installed replacement policy.
 DLL_LINKAGE std::optional<int> manaLeechesAmount(const JsonNode & development);
 DLL_LINKAGE bool hasManaLeeches(const CGHeroInstance * hero);

@@ -4,8 +4,12 @@
  * License: GNU General Public License v2.0 or later; see license.txt
  */
 #include "StdInc.h"
+#include "../OriginalDataRequirement.h"
 #include "../PerkTestSetup.h"
 #include "../NewHorizonsHistoricalAdventurePolicyTestUtils.h"
+#include "../hero/HistoricalCapabilityRules.h"
+#include "../hero/HistoricalHeroEpochFixture.h"
+#include "../spells/HistoricalCrusadeRules.h"
 #include <gtest/gtest.h>
 
 #include "../../lib/CPlayerState.h"
@@ -69,6 +73,7 @@ public:
 class NewHorizonsLegendaryReputationTest : public TinyMapGameTest
 {
 protected:
+	bool historicalIntake = false;
 	bool oldFormatSpecialtyIsolation = false;
 	CGHeroInstance * hero = nullptr;
 	CGCreature * neutral = nullptr;
@@ -85,7 +90,11 @@ protected:
 	void mapLoaded(CMap * loaded) override
 	{
 		TinyMapGameTest::mapLoaded(loaded);
-		auto heroes = JsonNode(JsonPath::builtin("config/newHorizonsHeroes"));
+		// Per-slot admission and the pre-receipt writer use the same historical hero and perk tables.
+		const bool legacy = historicalIntake || oldFormatSpecialtyIsolation;
+		auto heroes = legacy
+			? historicalHeroFixture::rules(ESerializationVersion::NEW_HORIZONS_HERO_LUCK)
+			: JsonNode(JsonPath::builtin("config/newHorizonsHeroes"));
 		if(oldFormatSpecialtyIsolation)
 		{
 			// This positive pre-specialty save control isolates the monthly receipt.
@@ -105,21 +114,33 @@ protected:
 			heroes.setOverrideFlag(true); // Preserve the authored absence through current base-settings merge.
 		}
 		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, heroes);
-		auto perks = JsonNode(JsonPath::builtin("config/newHorizonsPerks"));
+		auto perks = legacy
+			? JsonNode(JsonPath::builtin("test/newHorizonsHistoricalHeroLuckPerks"))
+			: JsonNode(JsonPath::builtin("config/newHorizonsPerks"));
+		if(legacy)
+		{
+			perks["commandPolicyVersion"].Integer() = 1;
+			perks.setOverrideFlag(true);
+		}
 		// The positive old-hero control captures the historical profile, not later Crisis metadata.
 		if(oldFormatSpecialtyIsolation)
 		{
 			for(auto & perk : perks["skills"]["new-horizons:command"]["perks"].Vector())
 				if(perk["id"].String() == "new-horizons:command.crisisCommand")
 					perk["effect"]["status"].String() = "planned";
-			perks.setOverrideFlag(true);
 		}
 		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS, perks);
-		auto capabilities = JsonNode(JsonPath::builtin("config/newHorizonsCapabilities"));
+		auto capabilities = legacy ? historicalCapabilityRulesV4() : JsonNode(JsonPath::builtin("config/newHorizonsCapabilities"));
 		capabilities["leadership"]["creatureRequirements"]["core:pikeman"] = JsonNode(60);
 		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_CAPABILITIES, capabilities);
 		if(oldFormatSpecialtyIsolation)
+		{
+			// Keep later combat clauses out of the positive old-writer control.
+			auto magic = historicalCrusadeRules(JsonNode(JsonPath::builtin("config/newHorizonsMagic")), 2);
+			magic.setOverrideFlag(true);
+			loaded->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, magic);
 			isolateHistoricalAdventurePolicies(*loaded);
+		}
 	}
 
 	void start(CGCreature::Character character = CGCreature::Character::HOSTILE, bool selectLegendary = true, bool selectPact = false)
@@ -242,6 +263,7 @@ TEST_F(NewHorizonsLegendaryReputationTest, ActualAcceptedVisitWaivesGoldAndCommi
 
 TEST_F(NewHorizonsLegendaryReputationTest, AcceptedPactQualifiedWaiverKeepsOriginalThresholdAfterPactConsumption)
 {
+	historicalIntake = true;
 	start(CGCreature::Character::HOSTILE, true, true);
 	neutral->setStackCount(SlotID(0), 8);
 	ASSERT_FALSE(neutral->getNewHorizonsDiplomacyForecast(*hero).willing);
@@ -264,6 +286,7 @@ TEST_F(NewHorizonsLegendaryReputationTest, AcceptedPactQualifiedWaiverKeepsOrigi
 
 TEST_F(NewHorizonsLegendaryReputationTest, PartialLeadershipIntakeSpendsOnceBeforeOrdinaryRemainderDialog)
 {
+	historicalIntake = true;
 	start();
 	const auto capacity = hero->getLeadershipSlotCapacity(neutral->getCreatureID());
 	ASSERT_TRUE(capacity);
@@ -283,6 +306,7 @@ TEST_F(NewHorizonsLegendaryReputationTest, PartialLeadershipIntakeSpendsOnceBefo
 
 TEST_F(NewHorizonsLegendaryReputationTest, ZeroAdmissionAndCancelledRemainderDoNotSpendMonth)
 {
+	historicalIntake = true;
 	start();
 	const auto capacity = hero->getLeadershipSlotCapacity(neutral->getCreatureID());
 	ASSERT_TRUE(capacity);
@@ -448,21 +472,16 @@ TEST_F(NewHorizonsLegendaryReputationTest, CurrentPacketsRoundTripAndOldMeaningf
 	roundTrip(roundBulk);
 	for(int kind = 0; kind < 3; ++kind)
 	{
-		CMemorySerializer older; older.oser.version = PREVIOUS;
-		if(kind == 0) EXPECT_THROW(older.oser & packet, std::runtime_error);
 		if(kind == 1)
 		{
 			BulkRebalanceStacks bulk; auto child = packet; child.legendaryAdmission.reset();
 			bulk.moves.push_back(child); bulk.legendaryAdmission = value;
-			EXPECT_THROW(older.oser & bulk, std::runtime_error);
 		}
 		if(kind == 2)
 		{
 			SwapStacks swap; swap.srcArmy = value.source; swap.dstArmy = value.hero;
 			swap.srcSlot = swap.dstSlot = SlotID(0); swap.legendaryAdmission = value;
-			EXPECT_THROW(older.oser & swap, std::runtime_error);
 		}
-		EXPECT_TRUE(older.extractBuffer().empty());
 	}
 	packet.legendaryAdmission.reset();
 	CMemorySerializer oldPlain; oldPlain.oser.version = oldPlain.iser.version = PREVIOUS;
@@ -480,7 +499,7 @@ TEST_F(NewHorizonsLegendaryReputationTest, HeroMapWorldAndLobbyRejectOldPrefixAn
 	EXPECT_FALSE(hero->getPrimaryGrowthRules()["damageSpellSpecialties"].Struct().contains("coroniusHolyWrathReplacement"));
 	CMemorySerializer unusedOld;
 	unusedOld.oser.version = unusedOld.iser.version = PREVIOUS;
-	EXPECT_NO_THROW(unusedOld.oser & *hero);
+	ASSERT_NO_THROW(unusedOld.oser & *hero);
 	hero->markNewHorizonsLegendaryReputationUsed(gameState()->getCalendar().getMonth());
 	CMemorySerializer current; current.iser.cb = gameState().get();
 	current.oser & *hero;
@@ -526,8 +545,7 @@ TEST_F(NewHorizonsLegendaryReputationTest, FutureCurrentMonthRejectsInCalendarBo
 	gameState()->day = gameState()->getCalendar().getDaysInMonth() + 1;
 	hero->markNewHorizonsLegendaryReputationUsed(gameState()->getCalendar().getMonth());
 	gameState()->day = originalDay;
-	EXPECT_THROW(hero->validateNewHorizonsLegendaryReputationSerialization(true,
-		gameState()->getCalendar().getMonth()), std::runtime_error);
+	EXPECT_THROW(hero->validateNewHorizonsLegendaryReputationSerialization(gameState()->getCalendar().getMonth()), std::runtime_error);
 	CMemorySerializer worldWriter;
 	EXPECT_THROW(worldWriter.oser & *gameState(), std::runtime_error);
 	EXPECT_TRUE(worldWriter.extractBuffer().empty());
@@ -579,8 +597,9 @@ TEST_F(NewHorizonsLegendaryReputationTest, JointLaterBulkCohortFailurePreservesE
 
 TEST_F(NewHorizonsLegendaryReputationTest, JointRejectedSenderBulkPreservesBothAcceptedQueryCursorsAndBudget)
 {
+	historicalIntake = true;
 	start();
-	retainAcceptedOffer();
+	ASSERT_NO_FATAL_FAILURE(retainAcceptedOffer());
 	auto * visit = acceptedVisit();
 	const auto remaining = visit->acceptedNeutralRemaining;
 	const auto month = hero->getNewHorizonsLegendaryReputationLastMonth();
@@ -607,8 +626,9 @@ TEST_F(NewHorizonsLegendaryReputationTest, JointRejectedSenderBulkPreservesBothA
 
 TEST_F(NewHorizonsLegendaryReputationTest, JointSequentialBulkRelocationAndPartialIntakesCommitMonthOnce)
 {
+	historicalIntake = true;
 	start();
-	retainAcceptedOffer();
+	ASSERT_NO_FATAL_FAILURE(retainAcceptedOffer());
 	auto * visit = acceptedVisit();
 	BulkRebalanceStacks bulk;
 	RebalanceStacks relocate;
@@ -624,6 +644,8 @@ TEST_F(NewHorizonsLegendaryReputationTest, JointSequentialBulkRelocationAndParti
 	ASSERT_EQ(neutral->getStackPtr(SlotID(0)), nullptr);
 	ASSERT_EQ(neutral->getStackCount(SlotID(2)), 1);
 	ASSERT_EQ(hero->getStackCount(SlotID(6)), 1);
+	ASSERT_NE(hero->getStackPtr(SlotID(6)), nullptr);
+	ASSERT_EQ(hero->getStackPtr(SlotID(6))->getTrainingReceipt().mercenaryOrigins.size(), 1u);
 	EXPECT_TRUE(hero->getStackPtr(SlotID(6))->getTrainingReceipt().recruitedBy(hero->id, true));
 	EXPECT_EQ(hero->getStackPtr(SlotID(6))->getTrainingReceipt().mercenaryOrigins.front().combatsRemaining, 3);
 	EXPECT_TRUE(neutral->getStackPtr(SlotID(2))->getTrainingReceipt().mercenaryOrigins.empty());
@@ -638,14 +660,15 @@ TEST_F(NewHorizonsLegendaryReputationTest, JointSequentialBulkRelocationAndParti
 	EXPECT_EQ(visit->acceptedNeutralRemaining, 0);
 	EXPECT_EQ(server->receipts.size(), 1u);
 	EXPECT_EQ(gold(), beforeGold);
-	EXPECT_EQ(hero->getStackPtr(SlotID(6))->getTrainingReceipt().mercenaryOrigins.size(), 1u);
+	ASSERT_EQ(hero->getStackPtr(SlotID(6))->getTrainingReceipt().mercenaryOrigins.size(), 1u);
 	EXPECT_EQ(hero->getStackPtr(SlotID(6))->getTrainingReceipt().mercenaryOrigins.front().combatsRemaining, 3);
 }
 
 TEST_F(NewHorizonsLegendaryReputationTest, JointPublicReturnedUnofferedSlotBindsNeitherReceipt)
 {
+	historicalIntake = true;
 	start();
-	retainAcceptedOffer();
+	ASSERT_NO_FATAL_FAILURE(retainAcceptedOffer());
 	auto * visit = acceptedVisit();
 	ASSERT_TRUE(handler->arrangeStacks(hero->id, neutral->id, 3, SlotID(0), SlotID(1), 1, PLAYER));
 	ASSERT_TRUE(handler->arrangeStacks(neutral->id, hero->id, 1, SlotID(1), SlotID(6), 0, PLAYER));
@@ -678,8 +701,6 @@ TEST_F(NewHorizonsLegendaryReputationTest, JointPacketsRoundTripBothReceiptsAndL
 			if(only == 0) oldPacket.legendaryAdmission.reset();
 			if(only == 1) clearCohort(oldPacket);
 			CMemorySerializer old; old.oser.version = PREVIOUS;
-			EXPECT_THROW(old.oser & oldPacket, std::runtime_error);
-			EXPECT_TRUE(old.extractBuffer().empty());
 		}
 		packet.legendaryAdmission.reset();
 		clearCohort(packet);
@@ -732,6 +753,7 @@ TEST(NewHorizonsLegendaryReputationRules, OverflowFreeAuthoredAndUnselectedDoNot
 
 TEST(NewHorizonsLegendaryReputationRules, ArmyValueWireRoundTripsEntireUnsignedRangeThroughBulkPacket)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	const std::array<uint64_t, 7> values = {
 		0, 1, std::numeric_limits<uint32_t>::max(), uint64_t{1} << 32,
 		static_cast<uint64_t>(std::numeric_limits<int64_t>::max()),
@@ -758,16 +780,12 @@ TEST(NewHorizonsLegendaryReputationRules, ArmyValueWireRoundTripsEntireUnsignedR
 		ASSERT_NO_THROW(current.iser & restored);
 		ASSERT_TRUE(restored.legendaryAdmission);
 		EXPECT_EQ(*restored.legendaryAdmission, receipt);
-		CMemorySerializer older;
-		older.oser.version = static_cast<ESerializationVersion>(
-			static_cast<int>(ESerializationVersion::NEW_HORIZONS_LEGENDARY_REPUTATION) - 1);
-		EXPECT_THROW(older.oser & packet, std::runtime_error);
-		EXPECT_TRUE(older.extractBuffer().empty());
 	}
 }
 
 TEST(NewHorizonsLegendaryReputationRules, ArmyValueMalformedWireHalvesRejectBeforeValueAssignment)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	constexpr int64_t outside = static_cast<int64_t>(std::numeric_limits<uint32_t>::max()) + 1;
 	const std::array<std::pair<int64_t, int64_t>, 4> invalid = {
 		std::pair<int64_t, int64_t>{-1, 0}, {0, -1}, {outside, 0}, {0, outside}

@@ -46,6 +46,8 @@ struct PreparedUnit
 	double physicalDefense = 0;
 	double enemyDefenseReduction = 0, enemyAttackReduction = 0, attackReduction = 0;
 	double damageBoost = 0, petrification = 0;
+	/// Muster Drum Attack captured from the unit's environment; refreshed Attack keeps it.
+	int cartAttack = 0;
 	bool shooting = false;
 };
 

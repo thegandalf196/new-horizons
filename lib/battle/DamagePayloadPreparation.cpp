@@ -4,6 +4,9 @@
  * License: GNU General Public License v2.0 or later; see license.txt.
  */
 #include "StdInc.h"
+#include "NewHorizonsBallistaPerks.h"
+#include "../entities/hero/NewHorizonsDungeonAdventureSpecialties.h"
+#include "../entities/hero/NewHorizonsFortressSpecialties.h"
 #include "CBattleInfoCallback.h"
 #include "DamagePayloadPreparation.h"
 #include "IBattleState.h"
@@ -15,6 +18,7 @@
 #include "NewHorizonsShroud.h"
 #include "NewHorizonsBloodrage.h"
 #include "NewHorizonsBulwark.h"
+#include "../entities/hero/NewHorizonsNecropolisCombatSpecialties.h"
 #include "../spells/NewHorizonsMagic.h"
 
 namespace
@@ -64,6 +68,13 @@ bool DamagePayloadPreparation::defenderDefended(const BattleAttackInfo & info)
 	return *defended;
 }
 
+bool DamagePayloadPreparation::defenderHolding(const BattleAttackInfo & info)
+{
+	if(!holding.has_value())
+		holding = info.defender->holding();
+	return *holding;
+}
+
 void CBattleInfoCallback::prepareAttackDamageContext(const BattleAttackInfo & info,
 	DamagePayloadPreparation & p) const
 {
@@ -73,6 +84,7 @@ void CBattleInfoCallback::prepareAttackDamageContext(const BattleAttackInfo & in
 	// attack being weighed reads the same as one being dealt
 	p.payload.attackerHex = info.attackerPos.isValid() ? info.attackerPos : info.attacker->getPosition();
 	p.payload.defenderHex = info.defenderPos.isValid() ? info.defenderPos : info.defender->getPosition();
+	p.payload.sampledBaseDamage = info.sampledBaseDamage;
 	p.payload.chargeDistance = info.chargeDistance;
 	p.payload.shooting = info.shooting;
 	p.payload.physicalDamage = info.physicalDamage;
@@ -104,7 +116,7 @@ void CBattleInfoCallback::prepareAttackDamageContext(const BattleAttackInfo & in
 		p.causes.attackerOrderCause = HeroCommand::FOCUS_FIRE;
 		p.causes.attackerOrderCauses.push_back(HeroCommand::FOCUS_FIRE);
 	}
-	if(info.shooting && info.physicalDamage && info.attacker && info.defender)
+	if(info.shooting && (info.physicalDamage || info.magicShot) && info.attacker && info.defender)
 	{
 		const auto & adjacentHexes = info.attacker->getSurroundingHexes(p.payload.attackerHex);
 		const auto & targetHexes = info.defender->getHexes(p.payload.defenderHex);
@@ -125,7 +137,7 @@ void CBattleInfoCallback::prepareAttackDamageContext(const BattleAttackInfo & in
 			}
 		}
 	}
-	if(p.payload.targetedRangedCommand && info.physicalDamage
+	if(p.payload.targetedRangedCommand && (info.physicalDamage || info.magicShot)
 		&& newHorizonsCombatSkills::isOrdinaryCreatureAttacker(info.attacker)
 		&& newHorizonsArchery::hasTargetCaller(p.readAttackerHero(*this, info)))
 	{
@@ -136,14 +148,18 @@ void CBattleInfoCallback::prepareAttackDamageContext(const BattleAttackInfo & in
 	if(info.physicalDamage && info.shooting
 		&& battleIsCounterBatteryMachineTarget(info.attacker, info.defender))
 		p.payload.counterBatteryFinalDamageMultiplier = 150;
+	p.payload.warMachinesSpellMarkedQuarryPercent = newHorizonsBallistaPerks::spellMarkedQuarryPercent(*this, info);
+	p.payload.warMachinesRunicBoltsPart = info.runicBoltsPart;
 	if(info.physicalDamage && info.shooting && info.attacker && info.attacker->isBallista() && info.defender)
 	{
 		const auto * controllerHero = p.readAttackerHero(*this, info);
 		if(controllerHero && controllerHero->hasActivePerk(
 			"new-horizons:warMachines", "new-horizons:warMachines.piercingBolts"))
 			p.payload.warMachinesPiercingBoltsDefenseIgnorePercent = PIERCING_BOLTS_DEFENSE_IGNORE_PERCENT;
+		p.payload.warMachinesPiercingBoltsDefenseIgnorePercent = newHorizonsHeroes::siegeSapperDefenseIgnorePercent(
+			controllerHero, p.payload.warMachinesPiercingBoltsDefenseIgnorePercent);
 	}
-	const bool ordinaryArcheryShot = info.physicalDamage && info.shooting
+	const bool ordinaryArcheryShot = (info.physicalDamage || info.magicShot) && info.shooting
 		&& newHorizonsArchery::isOrdinaryPhysicalShooter(info.attacker) && archeryHero;
 	if(ordinaryArcheryShot)
 	{
@@ -201,19 +217,15 @@ void CBattleInfoCallback::preparePhysicalDamageModifiers(const BattleAttackInfo 
 			}
 		}
 	}
-	// Bloodrage scales ordinary primary elemental shots as well as physical
-	// attacks. Actual casts use spell mechanics, never this attack p.payload.
-	// Preserve historical pre-v3/absent contexts and existing physical paths.
-	const auto & bloodrageRules = getBattle()->getMagicRules();
-	const bool elementalBloodrageAttack = !info.secondaryAttack && info.shooting
-		&& newHorizonsCombatSkills::isOrdinaryCreatureAttacker(info.attacker)
-		&& info.attacker->unitSlot() != SlotID::WAR_MACHINES_SLOT
-		&& info.attacker->hasBonusOfType(BonusType::SPELL_LIKE_ATTACK)
-		&& newHorizonsMagic::rulesActive(bloodrageRules)
-		&& bloodrageRules["rulesetVersion"].Integer()
-			== newHorizonsMagic::SCHOOL_RANK_POWER_COEFFICIENT_RULESET_VERSION;
-	if(info.physicalDamage || elementalBloodrageAttack)
+	// Bloodrage scales Magic Shots as well as physical attacks. Actual casts use
+	// spell mechanics, never this attack payload.
+	const bool ordinaryCreatureAttack = (info.physicalDamage || info.magicShot || (info.shooting && !info.secondaryAttack))
+		&& newHorizonsCombatSkills::isOrdinaryCreatureAttacker(info.attacker);
+	if(info.physicalDamage || info.magicShot)
 		p.payload.bloodrageDamagePercent = battleGetBloodrageDamagePercent(info.attacker, info.defender);
+	if(info.shooting && (info.physicalDamage || info.magicShot) && ordinaryCreatureAttack)
+		p.payload.newHorizonsArcheryDamagePercent = newHorizonsCombatSkills::archeryDamagePercent(
+			p.readAttackerHero(*this, info));
 	if(info.physicalDamage)
 	{
 		if(info.defender && newHorizonsCombatSkills::isPhysicalCreatureAttack(info.attacker, info.physicalDamage)
@@ -234,10 +246,9 @@ void CBattleInfoCallback::preparePhysicalDamageModifiers(const BattleAttackInfo 
 					p.payload.meleeDefenseIgnorePercent += ignored;
 			}
 		}
-		const bool ordinaryCreatureAttack = newHorizonsCombatSkills::isOrdinaryCreatureAttacker(info.attacker);
-		if(info.shooting && ordinaryCreatureAttack)
-			p.payload.newHorizonsArcheryDamagePercent = newHorizonsCombatSkills::archeryDamagePercent(
-				p.readAttackerHero(*this, info));
+		if(info.physicalDamage)
+			p.payload.unyieldingBonesReductionBasisPoints = 10 * newHorizonsHeroes::unyieldingBonesPermille(
+				p.readDefenderHero(*this, info));
 		if(ordinaryCreatureAttack && info.attacker->battlecraftWaitBonusAvailable())
 			p.payload.battlecraftWaitDamagePercent = newHorizonsBattlecraft::waitDamagePercent(
 				p.readAttackerHero(*this, info), dynamic_cast<const battle::CUnitState *>(info.attacker));
@@ -247,7 +258,7 @@ void CBattleInfoCallback::preparePhysicalDamageModifiers(const BattleAttackInfo 
 		if(info.defender && battleHasFormationFightingProtection(info.defender, info.defenderPos))
 			p.payload.formationFightingReductionPercent = newHorizonsCombatSkills::formationFightingReductionPercent(
 				p.readDefenderHero(*this, info));
-		if(ordinaryCreatureAttack && info.defender && p.defenderDefended(info))
+		if(ordinaryCreatureAttack && info.defender && p.defenderHolding(info))
 		{
 			p.payload.battlecraftDefendReductionPercent = newHorizonsBattlecraft::defendReductionPercent(
 				p.readDefenderHero(*this, info), dynamic_cast<const battle::CUnitState *>(info.defender));
@@ -269,17 +280,17 @@ void CBattleInfoCallback::preparePhysicalDamageModifiers(const BattleAttackInfo 
 			p.payload.meleeDefenseIgnorePercent += newHorizonsShroud::shadowAssaultDefenseIgnorePercent(
 				attackerHero, info.defender, playerToSide(p.readAttackerOwner(*this, info)));
 		}
-		if(info.defender && p.defenderDefended(info) && ordinaryCreatureAttack
+		if(info.defender && p.defenderHolding(info) && ordinaryCreatureAttack
 			&& newHorizonsCombatSkills::isOrdinaryCreatureAttacker(info.defender)
-			&& (!info.shooting || !info.attacker->hasBonusOfType(BonusType::SPELL_LIKE_ATTACK)))
+			&& !info.magicShot)
 		{
 			const auto reductionForHero = [this](const CGHeroInstance * hero)
 			{
 				const auto terrain = getBattle()->getTerrainType();
 				const bool mireTerrain = newHorizonsBulwark::hasMireborn(hero)
 					&& (terrain == TerrainId::SWAMP || terrain == TerrainId::ROUGH);
-				return newHorizonsBulwark::reductionBasisPoints(
-					newHorizonsBulwark::rank(hero), hero ? hero->getPrimSkillLevel(PrimarySkill::DEFENSE) : 0, mireTerrain);
+				return newHorizonsHeroes::holdoutProtectionBasisPoints(hero, newHorizonsBulwark::reductionBasisPoints(
+					newHorizonsBulwark::rank(hero), hero ? hero->getPrimSkillLevel(PrimarySkill::DEFENSE) : 0, mireTerrain));
 			};
 			const auto * hero = p.readDefenderHero(*this, info);
 			const int baseReduction = reductionForHero(hero);
@@ -293,7 +304,7 @@ void CBattleInfoCallback::preparePhysicalDamageModifiers(const BattleAttackInfo 
 				const auto friends = battleAdjacentUnits(info.defender);
 				for(const auto * friendUnit : friends)
 				{
-					if(friendUnit->unitSide() != info.defender->unitSide() || !friendUnit->defended()
+					if(friendUnit->unitSide() != info.defender->unitSide() || !friendUnit->holding()
 						|| !newHorizonsCombatSkills::isOrdinaryCreatureAttacker(friendUnit))
 						continue;
 					p.payload.bulwarkDamageReductionBasisPoints = std::min(10000,

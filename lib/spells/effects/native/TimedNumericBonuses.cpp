@@ -2,6 +2,7 @@
 #include "StdInc.h"
 #include "../../../battle/NewHorizonsSylvanTacticsV2.h"
 #include "Timed.h"
+#include "../../../combatScripts/NativeJsonParameters.h"
 #include "../../ISpellMechanics.h"
 #include "../../CSpell.h"
 #include "../../../battle/Unit.h"
@@ -45,11 +46,20 @@ std::optional<std::string> untypedIdentifier(std::string name, std::string_view 
 	return name;
 }
 
-bool descriptorShape(const JsonNode & descriptor)
+/// A list of durations, which the loader combines, is read only when `combined` allows it.
+bool durationList(const JsonNode & value, bool combined)
+{
+	if(!combined || !value.isVector() || value.Vector().empty()) return false;
+	for(const auto & item : value.Vector())
+		if(!item.isString() || !bonusDurationMap.contains(item.String())) return false;
+	return true;
+}
+bool descriptorShape(const JsonNode & descriptor, bool combined)
 {
 	if(!descriptor.isStruct()) return false;
 	for(const auto * key : {"type", "subtype", "valueType", "effectRange", "duration", "targetSourceType", "stacking", "statusIdentity"})
-		if(!descriptor[key].isNull() && !descriptor[key].isString()) return false;
+		if(!descriptor[key].isNull() && !descriptor[key].isString()
+			&& !(std::string_view(key) == "duration" && durationList(descriptor[key], combined))) return false;
 	for(const auto * key : {"val", "turns"})
 	{
 		const auto & field = descriptor[key];
@@ -68,9 +78,9 @@ bool descriptorShape(const JsonNode & descriptor)
 	return true;
 }
 
-std::optional<Bonus> numericBonus(const JsonNode & descriptor, SpellID spell)
+std::optional<Bonus> numericBonus(const JsonNode & descriptor, SpellID spell, bool combined)
 {
-	if(!descriptorShape(descriptor)) return std::nullopt;
+	if(!descriptorShape(descriptor, combined)) return std::nullopt;
 	static const std::set<std::string> fields{"type", "val", "turns", "subtype", "valueType", "effectRange",
 		"duration", "sourceType", "sourceID", "targetSourceType", "stacking", "statusTags", "statusIdentity",
 		"hidden", "description", "icon"};
@@ -95,9 +105,15 @@ std::optional<Bonus> numericBonus(const JsonNode & descriptor, SpellID spell)
 	if(!std::isfinite(value) || value < std::numeric_limits<int32_t>::min() || value > std::numeric_limits<int32_t>::max()
 		|| !std::isfinite(turns) || turns < std::numeric_limits<int16_t>::min() || turns > std::numeric_limits<int16_t>::max()) return std::nullopt;
 	result.val = static_cast<int32_t>(value); result.turnsRemain = static_cast<int16_t>(turns);
+	if(descriptor["duration"].isVector())
+	{
+		result.duration = 0;
+		for(const auto & item : descriptor["duration"].Vector())
+			result.duration |= bonusDurationMap.at(item.String());
+	}
 	if(!enumValue(descriptor["valueType"], bonusValueMap, result.valType)
 		|| !enumValue(descriptor["effectRange"], bonusLimitEffect, result.effectRange)
-		|| !enumValue(descriptor["duration"], bonusDurationMap, result.duration)
+		|| (!descriptor["duration"].isVector() && !enumValue(descriptor["duration"], bonusDurationMap, result.duration))
 		|| !enumValue(descriptor["targetSourceType"], bonusSourceMap, result.targetSourceType)) return std::nullopt;
 	const auto & subtype = descriptor["subtype"];
 	if(subtype.isString())
@@ -131,21 +147,41 @@ bool Timed::supportsFiniteForecastPayload() const
 	if(!parameters["cumulative"].isNull() && !parameters["cumulative"].isBool()) return false;
 	if(!parameters["bonus"].isNull() && !parameters["bonus"].isStruct()) return false;
 	for(const auto & [name, descriptor] : parameters["bonus"].Struct())
-		if(!descriptorShape(descriptor)) return false;
+		if(!descriptorShape(descriptor, false)) return false;
 	return true;
 }
 
-std::optional<std::vector<Bonus>> Timed::preparedRecipientBonuses(const Mechanics * mechanics, const battle::Unit * unit) const
+std::optional<std::vector<Bonus>> Timed::preparedRecipientBonuses(const Mechanics * mechanics, const battle::Unit * unit,
+	bool combinedDurations) const
 {
 	if(!mechanics || !unit) return std::nullopt;
 	// Validate scalar shapes before conversion/specialty code reads them.
 	if(!parameters["bonus"].isNull() && !parameters["bonus"].isStruct()) return std::nullopt;
 	for(const auto & [name, descriptor] : parameters["bonus"].Struct())
-		if(!descriptorShape(descriptor)) return std::nullopt;
+		if(!descriptorShape(descriptor, combinedDurations)) return std::nullopt;
+	const auto spell = newHorizonsMagic::effectSpellForCast(*mechanics)->getId();
+	return recipientBonuses(mechanics, unit, true, [spell, combinedDurations](const JsonNode & descriptor)
+	{
+		return numericBonus(descriptor, spell, combinedDurations);
+	});
+}
+
+std::optional<std::vector<Bonus>> Timed::landedBonuses(const Mechanics * mechanics, const battle::Unit * unit) const
+{
+	if(!mechanics || !unit || (!parameters["bonus"].isNull() && !parameters["bonus"].isStruct())) return std::nullopt;
+	return recipientBonuses(mechanics, unit, false, [](const JsonNode & descriptor)
+	{
+		return std::optional(nativeRules::bonusFromDescriptor(descriptor));
+	});
+}
+
+std::optional<std::vector<Bonus>> Timed::recipientBonuses(const Mechanics * mechanics, const battle::Unit * unit,
+	bool numericOnly, const std::function<std::optional<Bonus>(const JsonNode &)> & materialize) const
+{
 	const auto cast = prepareCast(mechanics);
 	if(!cast.allowed) return std::nullopt;
 	auto plan = prepareRecipient(mechanics, unit, cast);
-	if(plan.prepared && (plan.prepared->limiter || plan.prepared->updater || plan.prepared->propagator
+	if(numericOnly && plan.prepared && (plan.prepared->limiter || plan.prepared->updater || plan.prepared->propagator
 		|| plan.prepared->propagationUpdater || plan.prepared->parameters
 		|| plan.prepared->type == BonusType::COMBAT_EVENT_TRIGGER)) return std::nullopt;
 	const auto spell = newHorizonsMagic::effectSpellForCast(*mechanics)->getId();
@@ -156,7 +192,7 @@ std::optional<std::vector<Bonus>> Timed::preparedRecipientBonuses(const Mechanic
 		{ result.push_back(*plan.prepared); plan.prepared.reset(); }
 		if(plan.preparedKey.empty() || std::string_view(name) != plan.preparedKey)
 		{
-			auto bonus = numericBonus(descriptor, spell);
+			auto bonus = materialize(descriptor);
 			if(!bonus) return std::nullopt;
 			result.push_back(std::move(*bonus));
 		}
@@ -171,6 +207,9 @@ std::optional<std::vector<Bonus>> Timed::preparedRecipientBonuses(const Mechanic
 	newHorizonsMetamagic::adjustAppliedBonuses(mechanics->getMetamagicCastProfile(), *mechanics->battle(),
 		mechanics->getSpellId(), spell, {unit->unitId()}, numeric);
 	newHorizonsSylvanTacticsV2::adjustAppliedBonuses(*mechanics, numeric);
+	// The packet recorder shrinks hostile effects with Magic Resistance next; so do the copies.
+	resistAppliedEffects(*mechanics, *mechanics->battle(), mechanics->battle()->sideToPlayer(side),
+		mechanics->getSpellId(), spell, numeric);
 	result = std::move(numeric.toAdd.front().second);
 	for(auto & bonus : result)
 		stampSpellBonusProvenance(bonus, mechanics->getSpellId(), spell,

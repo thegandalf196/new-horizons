@@ -143,7 +143,7 @@ protected:
 	}
 };
 
-TEST_F(NewHorizonsHeavenlyGaleTest, AuthoritativeCastCoversTheFriendlyArmyAtFiftySevenPointFivePercentForTwoRounds)
+TEST_F(NewHorizonsHeavenlyGaleTest, AuthoritativeCastCoversTheFriendlyArmyAtThirtyPercentForTwoRounds)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	const auto spell = heavenlyGaleSpell();
@@ -158,8 +158,8 @@ TEST_F(NewHorizonsHeavenlyGaleTest, AuthoritativeCastCoversTheFriendlyArmyAtFift
 		const auto applied = galeBonuses(unit);
 		ASSERT_NE(applied, nullptr);
 		ASSERT_EQ(applied->size(), 1u);
-		EXPECT_EQ(applied->front()->val, 5750)
-			<< "50% fixed protection plus 0.15% x 50 Spell Power must preserve half-percentage-point precision";
+		EXPECT_EQ(applied->front()->val, 3000)
+			<< "Ranged Resistance 25 plus 0.10 x 50 Spell Power";
 		EXPECT_EQ(applied->front()->turnsRemain, 2);
 	}
 	EXPECT_TRUE(galeBonuses(enemyShooter)->empty());
@@ -182,8 +182,8 @@ TEST_F(NewHorizonsHeavenlyGaleTest, LightRankScalesOnlyTheSpellPowerTerm)
 	attackerSideHero->setSecSkillLevel(skill, MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
 	ASSERT_TRUE(cast(heavenlyGaleSpell(), friendly));
 	ASSERT_EQ(galeBonuses(friendly)->size(), 1u);
-	EXPECT_EQ(galeBonuses(friendly)->front()->val, 5862)
-		<< "Basic Light scales the 750-basis-point Spell Power term by 115%, while the 5000-basis-point base stays fixed";
+	EXPECT_EQ(galeBonuses(friendly)->front()->val, 3075)
+		<< "Basic Light scales the 500-basis-point Spell Power term by 115%, while the 2500-basis-point base stays fixed";
 }
 
 TEST_F(NewHorizonsHeavenlyGaleTest, SchoolAndSpellcraftScaleOnlyTheSpellPowerTerm)
@@ -200,8 +200,8 @@ TEST_F(NewHorizonsHeavenlyGaleTest, SchoolAndSpellcraftScaleOnlyTheSpellPowerTer
 	EXPECT_EQ(coefficient, 12650);
 	ASSERT_TRUE(cast(heavenlyGaleSpell(), friendly));
 	ASSERT_EQ(galeBonuses(friendly)->size(), 1u);
-	EXPECT_EQ(galeBonuses(friendly)->front()->val, 5948)
-		<< "School and Spellcraft scale the 750-basis-point Spell Power term together; the fixed base remains 5000";
+	EXPECT_EQ(galeBonuses(friendly)->front()->val, 3132)
+		<< "School and Spellcraft scale the 500-basis-point Spell Power term together; the fixed base remains 2500";
 }
 
 TEST_F(NewHorizonsHeavenlyGaleTest, AegisScalesOnlyTheHeavenlyGaleSpellPowerTerm)
@@ -210,8 +210,8 @@ TEST_F(NewHorizonsHeavenlyGaleTest, AegisScalesOnlyTheHeavenlyGaleSpellPowerTerm
 	selectAegis();
 	ASSERT_TRUE(cast(heavenlyGaleSpell(), friendly));
 	ASSERT_EQ(galeBonuses(friendly)->size(), 1u);
-	EXPECT_EQ(galeBonuses(friendly)->front()->val, 6170)
-		<< "Advanced Light and Aegis scale only the 750-basis-point Spell Power term, not the fixed 5000-basis-point base";
+	EXPECT_EQ(galeBonuses(friendly)->front()->val, 3280)
+		<< "Advanced Light and Aegis scale only the 500-basis-point Spell Power term, not the fixed 2500-basis-point base";
 }
 
 TEST_F(NewHorizonsHeavenlyGaleTest, AegisCombinesWithTheSchoolCoefficientBeforeFinalFractionalRounding)
@@ -220,8 +220,8 @@ TEST_F(NewHorizonsHeavenlyGaleTest, AegisCombinesWithTheSchoolCoefficientBeforeF
 	selectAegis();
 	ASSERT_TRUE(cast(heavenlyGaleSpell(), friendly));
 	ASSERT_EQ(galeBonuses(friendly)->size(), 1u);
-	EXPECT_EQ(galeBonuses(friendly)->front()->val, 5070)
-		<< "45 basis points x 130% Advanced Light x 120% Aegis floors to 70; separate intermediate floors would produce 69";
+	EXPECT_EQ(galeBonuses(friendly)->front()->val, 2546)
+		<< "30 basis points x 130% Advanced Light x 120% Aegis = 46.8, floored once";
 }
 
 TEST_F(NewHorizonsHeavenlyGaleTest, WarcastingDoesNotScaleTheSpellPowerTerm)
@@ -237,8 +237,8 @@ TEST_F(NewHorizonsHeavenlyGaleTest, WarcastingDoesNotScaleTheSpellPowerTerm)
 	const auto mechanics = heavenlyGaleSpell().toSpell()->battleMechanics(&castEvent);
 	ASSERT_TRUE(cast(heavenlyGaleSpell(), friendly));
 	ASSERT_EQ(galeBonuses(friendly)->size(), 1u);
-	EXPECT_EQ(galeBonuses(friendly)->front()->val, 5750)
-		<< "The 5000-point base and 750-point Spell Power term are independent of Warcasting";
+	EXPECT_EQ(galeBonuses(friendly)->front()->val, 3000)
+		<< "The 2500-point base and 500-point Spell Power term are independent of Warcasting";
 }
 
 TEST_F(NewHorizonsHeavenlyGaleTest, EmpowerScalesOnlyTheSpellPowerTerm)
@@ -258,14 +258,14 @@ TEST_F(NewHorizonsHeavenlyGaleTest, EmpowerScalesOnlyTheSpellPowerTerm)
 		attackerSideHero->getMagicRules(), attackerSideHero, spell);
 	ASSERT_EQ(empower, 25);
 	const auto expectedTerm = spells::scaleSpellPowerComponentWithCoefficientBasisPoints(
-		750, 1, coefficient, empower);
+		500, 1, coefficient, empower);
 	spells::BattleCast castEvent(battle(), attackerSideHero, spells::Mode::HERO, spell.toSpell());
 	ASSERT_EQ(spell.toSpell()->battleMechanics(&castEvent)->getEmpowerSpellBonusPercent(), empower);
 
 	ASSERT_TRUE(cast(spell, friendly));
 	ASSERT_EQ(galeBonuses(friendly)->size(), 1u);
-	EXPECT_EQ(galeBonuses(friendly)->front()->val, 5000 + expectedTerm)
-		<< "Empower scales only the Spell Power term; the fixed base remains 5000";
+	EXPECT_EQ(galeBonuses(friendly)->front()->val, 2500 + expectedTerm)
+		<< "Empower scales only the Spell Power term; the fixed base remains 2500";
 }
 
 TEST_F(NewHorizonsHeavenlyGaleTest, PhysicalShotsAndSiegeProjectilesAreReducedButMeleeSpellLikeAndAreaDamageAreNot)
@@ -297,7 +297,7 @@ TEST_F(NewHorizonsHeavenlyGaleTest, PhysicalShotsAndSiegeProjectilesAreReducedBu
 		std::pair{towerBefore, galeTower}})
 	{
 		ASSERT_GT(before, 0);
-		EXPECT_NEAR(static_cast<double>(after), static_cast<double>(before) * 4250 / 10000, 1.0);
+		EXPECT_NEAR(static_cast<double>(after), static_cast<double>(before) * 7000 / 10000, 1.0);
 	}
 	EXPECT_EQ(galeMelee, meleeBefore);
 	EXPECT_EQ(galeSpellLike, spellLikeBefore);
@@ -305,14 +305,14 @@ TEST_F(NewHorizonsHeavenlyGaleTest, PhysicalShotsAndSiegeProjectilesAreReducedBu
 		<< "The timed projectile marker is not a magical-damage reduction and does not protect against an area spell";
 }
 
-TEST_F(NewHorizonsHeavenlyGaleTest, PhysicalDamageReductionsRemainBoundedByTheEightyPercentCap)
+TEST_F(NewHorizonsHeavenlyGaleTest, RangedResistanceRemainsBoundedByTheFiftyPercentCap)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare(200));
 	const auto unprotected = physicalDamage(enemyShooter, friendly, true).max;
 	ASSERT_GT(unprotected, 0);
 	ASSERT_TRUE(cast(heavenlyGaleSpell(), friendly));
 	ASSERT_EQ(galeBonuses(friendly)->size(), 1u);
-	EXPECT_EQ(galeBonuses(friendly)->front()->val, 8000);
+	EXPECT_EQ(galeBonuses(friendly)->front()->val, 3500);
 
 	const auto galeOnly = physicalDamage(enemyShooter, friendly, true).max;
 	auto otherReduction = std::make_shared<Bonus>(BonusDuration::PERMANENT,
@@ -320,9 +320,9 @@ TEST_F(NewHorizonsHeavenlyGaleTest, PhysicalDamageReductionsRemainBoundedByTheEi
 		BonusSubtypeID(BonusCustomSubtype::damageTypeRanged));
 	friendly->addNewBonus(otherReduction);
 	const auto combinedReduction = physicalDamage(enemyShooter, friendly, true).max;
-	EXPECT_NEAR(static_cast<double>(galeOnly), static_cast<double>(unprotected) * 2000 / 10000, 1.0);
-	EXPECT_NEAR(static_cast<double>(combinedReduction), static_cast<double>(unprotected) * 2000 / 10000, 1.0)
-		<< "The independent 80% cap still governs Gale combined with another ranged reduction";
+	EXPECT_NEAR(static_cast<double>(galeOnly), static_cast<double>(unprotected) * 6500 / 10000, 1.0);
+	EXPECT_NEAR(static_cast<double>(combinedReduction), static_cast<double>(unprotected) * 5000 / 10000, 1.0)
+		<< "Gale and another ranged source add up to the 50% Resistance cap";
 }
 
 TEST_F(NewHorizonsHeavenlyGaleTest, AegisScalesHolyArmorBeforeItsFractionalPowerTermIsRounded)
@@ -334,6 +334,6 @@ TEST_F(NewHorizonsHeavenlyGaleTest, AegisScalesHolyArmorBeforeItsFractionalPower
 		BonusSourceID(holyArmorSpell())).And(Selector::type()(BonusType::SPELL_DAMAGE_REDUCTION)));
 	ASSERT_NE(armor, nullptr);
 	ASSERT_EQ(armor->size(), 1u);
-	EXPECT_EQ(armor->front()->val, 34)
-		<< "Advanced Light and Aegis scale Holy Armor's 13/5 Spell Power term together before flooring; its fixed 30% base is unchanged";
+	EXPECT_EQ(armor->front()->val, 28)
+		<< "Advanced Light and Aegis scale Holy Armor's 39/20 Spell Power term together before flooring; its fixed 25% base is unchanged";
 }

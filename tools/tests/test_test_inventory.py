@@ -72,16 +72,18 @@ class TestInventoryTest(unittest.TestCase):
                 ('', 'Reviewed', [label_error]),
                 ('Reviewed', 'Reviewed Extra', [build_error]),
                 ('Reviewed', '', [build_error])]:
-            with self.subTest(labeled=labeled, built=built):
-                (self.root / 'test/CMakeLists.txt').write_text(
-                    f'set_tests_properties({labeled} PROPERTIES LABELS "nh-pure;state")')
-                presets = dict(
-                    buildPresets=[dict(name='new-horizons-linux-test', targets=built.split())],
-                    testPresets=[dict(name='new-horizons-linux-test',
-                                      filter=dict(include=dict(label='^nh-pure$')),
-                                      execution=dict(noTestsAction='error'))])
-                (self.root / 'CMakePresets.json').write_text(json.dumps(presets))
-                self.assertEqual(INVENTORY.pure_contract(self.root, policy), expected)
+            for properties in ('LABELS "nh-pure;state" TIMEOUT 10',
+                               'TIMEOUT 10 LABELS "nh-pure;state"'):
+                with self.subTest(labeled=labeled, built=built, properties=properties):
+                    (self.root / 'test/CMakeLists.txt').write_text(
+                        f'set_tests_properties({labeled} PROPERTIES {properties})')
+                    presets = dict(
+                        buildPresets=[dict(name='new-horizons-linux-test', targets=built.split())],
+                        testPresets=[dict(name='new-horizons-linux-test',
+                                          filter=dict(include=dict(label='^nh-pure$')),
+                                          execution=dict(noTestsAction='error'))])
+                    (self.root / 'CMakePresets.json').write_text(json.dumps(presets))
+                    self.assertEqual(INVENTORY.pure_contract(self.root, policy), expected)
 
     def test_actual_inventory_and_pure_contract(self):
         policy = json.loads((ROOT / 'tools/ci/test_inventory.json').read_text())
@@ -90,7 +92,7 @@ class TestInventoryTest(unittest.TestCase):
 
     def test_remote_native_checks_require_explicit_manual_opt_in(self):
         workflow = (ROOT / '.github/workflows/instruction-portability.yml').read_text()
-        self.assertIn('  push:\n    branches: [main]\n  pull_request:\n', workflow)
+        self.assertIn('  push:\n    branches: [beta]\n  pull_request:\n', workflow)
         self.assertIn('  workflow_dispatch:\n    inputs:\n      run_native_checks:\n', workflow)
         option = workflow.split('      run_native_checks:\n', 1)[1].split('\npermissions:', 1)[0]
         self.assertIn('        type: boolean\n        default: false\n', option)

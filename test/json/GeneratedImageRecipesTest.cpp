@@ -3,6 +3,7 @@
  * License: GNU General Public License v2.0 or later; see license.txt
  */
 #include "StdInc.h"
+#include "../OriginalDataRequirement.h"
 #include "../../lib/filesystem/GeneratedImageRecipes.h"
 #include "../../lib/filesystem/Filesystem.h"
 #include "../../lib/GameLibrary.h"
@@ -122,6 +123,7 @@ TEST(GeneratedImageRecipesTest, CallerScopePolicyIsAppliedToEveryPhysicalDepende
 
 TEST(GeneratedImageRecipesTest, ActualImageValidatorAcceptsKnownCuratedPhysicalRecipes)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	ASSERT_TRUE(vstd::contains(LIBRARY->modh->getActiveMods(), GameConstants::NEW_HORIZONS_MOD_SCOPE));
 	for(const auto & recipe : generatedImageRecipes::creaturePortraits())
 	{
@@ -135,8 +137,53 @@ TEST(GeneratedImageRecipesTest, ActualImageValidatorAcceptsKnownCuratedPhysicalR
 
 TEST(GeneratedImageRecipesTest, ActualImageValidatorStillRejectsTyposAndUnrelatedScope)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	ASSERT_TRUE(vstd::contains(LIBRARY->modh->getActiveMods(), GameConstants::NEW_HORIZONS_MOD_SCOPE));
 	EXPECT_FALSE(validateImage("NH_academy_mageHolding_icon_lagre.png", GameConstants::NEW_HORIZONS_MOD_SCOPE).empty());
 	EXPECT_FALSE(validateImage("NH_arbitrary_generated.png", GameConstants::NEW_HORIZONS_MOD_SCOPE).empty());
 	EXPECT_FALSE(validateImage(std::string(mage), "not-installed-recipe-test").empty());
+}
+
+TEST(GeneratedImageRecipesTest, FactionTentIconsNeedOnlyTheirInstalledOriginalSprite)
+{
+	ASSERT_EQ(generatedImageRecipes::supportTentFactions().size(), 9u);
+	ASSERT_EQ(generatedImageRecipes::supportTentIcons().size(), 3u);
+	for(const auto faction : generatedImageRecipes::supportTentFactions())
+		for(const auto & icon : generatedImageRecipes::supportTentIcons())
+		{
+			const auto path = generatedImageRecipes::supportTentIconPath(faction, icon.file);
+			EXPECT_EQ(generatedImageRecipes::findSupportTentIcon(path), &icon) << path;
+			const ResourcePath source("Sprites/" + std::string(icon.sourceAnimation), EResType::ANIMATION);
+			EXPECT_TRUE(available(path, {source})) << path;
+			EXPECT_FALSE(available(path, {})) << path;
+			// The generated output itself is never a substitute for its original source.
+			EXPECT_FALSE(available(path, {ResourcePath("Sprites/" + path, EResType::IMAGE)})) << path;
+		}
+	for(const auto * unknown : {"nh/support-review/faction-tents/academy/icons/small-32.png",
+		"nh/support-review/faction-tents/castle/icons/small-23.png", "nh/support-review/faction-carts/castle/icons/small-32.png"})
+		EXPECT_EQ(generatedImageRecipes::findSupportTentIcon(unknown), nullptr) << unknown;
+}
+
+TEST(GeneratedImageRecipesTest, ArtifactMapAcceptsNoObjectButNotAMissingDef)
+{
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
+	ASSERT_TRUE(vstd::contains(LIBRARY->modh->getActiveMods(), GameConstants::NEW_HORIZONS_MOD_SCOPE));
+	const JsonNode schema(JsonPath::builtin("config/schemas/artifact.json"));
+	const auto & map = schema["properties"]["graphics"]["properties"]["map"];
+	ASSERT_FALSE(map.isNull());
+	const auto check = [&](const std::string & value)
+	{
+		JsonNode node(value);
+		node.setModScope(GameConstants::NEW_HORIZONS_MOD_SCOPE);
+		return JsonValidator().check(map, node);
+	};
+	EXPECT_TRUE(check("").empty());
+	EXPECT_TRUE(check("AVA0006").empty());
+	EXPECT_FALSE(check("AVA0006_missing").empty());
+	for(const auto faction : generatedImageRecipes::supportTentFactions())
+		for(const auto & icon : generatedImageRecipes::supportTentIcons())
+		{
+			const auto path = generatedImageRecipes::supportTentIconPath(faction, icon.file);
+			EXPECT_TRUE(validateImage(path, GameConstants::NEW_HORIZONS_MOD_SCOPE).empty()) << path;
+		}
 }

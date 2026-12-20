@@ -13,11 +13,13 @@
 
 #include "../lib/callback/IGameEventCallback.h"
 #include "../lib/LoadProgress.h"
+#include "../lib/mapObjects/GovernorProjectState.h"
 #include "../lib/gameState/GameStatistics.h"
 #include "../lib/networkPacks/PacksForServer.h"
 #include "../lib/networkPacks/PacksForClient.h"
 #include "../lib/serializer/GameConnectionID.h"
 #include "queries/HeroLevelUpOffer.h"
+#include "TurnStartVisitScheduler.h"
 #include "../lib/serializer/PlayerConnectionID.h"
 
 struct SideInBattle;
@@ -39,6 +41,8 @@ struct CGarrisonOperationPack;
 struct SetResources;
 struct NewStructures;
 struct SetStackEffect;
+struct ChangeSpells;
+struct CaravanCommand;
 
 class HeroPoolProcessor;
 class CVCMIServer;
@@ -51,7 +55,6 @@ class QueriesProcessor;
 class CObjectVisitQuery;
 class NewTurnProcessor;
 class IGameServer;
-class TurnStartVisitScheduler;
 
 namespace newHorizonsHeroes
 {
@@ -226,6 +229,7 @@ public:
 	void rememberHeroProgressionOffer(const HeroLevelUp & offer);
 	void validatePendingHeroProgression() const;
 	void detachHeroProgression(const CGHeroInstance * hero, bool removed);
+	void completeHeroOwnerMutation(PlayerColor previousOwner, PlayerColor currentOwner = PlayerColor::NEUTRAL);
 	void resumeTransferredHeroProgression(const CGHeroInstance * hero, PlayerColor previousOwner);
 	bool heroMasteryReply(QueryID qid, ObjectInstanceID hero, uint64_t sequence, int32_t choice, PlayerColor player);
 	/// Set continueProgression=false when the caller must acknowledge a query only after the choice pack.
@@ -270,6 +274,8 @@ public:
 	bool recruitToSlot(const StackLocation & slot, const CCreature * creature, TQuantity count) override;
 	bool recruitCreatures(ObjectInstanceID objid, ObjectInstanceID dst, CreatureID crid, int32_t cram, int32_t level,
 		PlayerColor player, ObjectInstanceID portalTownId = ObjectInstanceID::NONE);
+	bool handleCaravanCommand(const CaravanCommand & command);
+	void advanceCaravans(PlayerColor player);
 	bool selectPortalDwelling(ObjectInstanceID townId, ObjectInstanceID sourceDwellingId, PlayerColor player);
 	bool musterCreatures(ObjectInstanceID heroId, ObjectInstanceID targetId, CreatureID creatureId, PlayerColor player,
 		CreatureID secondCreatureId = CreatureID::NONE, int32_t firstAmount = 0);
@@ -277,6 +283,11 @@ public:
 		TQuantity amount, bool toReserve, PlayerColor player);
 	bool buildStructure(ObjectInstanceID tid, BuildingID bid, bool force=false);//force - for events: no cost, no checkings
 	bool assignTownSteward(ObjectInstanceID town, ObjectInstanceID hero, PlayerColor player);
+	bool commissionGovernorResearch(ObjectInstanceID town, SpellID spell, PlayerColor player);
+	bool commissionGovernorProject(ObjectInstanceID town, newHorizonsGovernors::ProjectType type,
+		ObjectInstanceID target, SpellID spell, PlayerColor player, const std::vector<int3> & targetTiles = {}, newHorizonsGovernors::ProjectFocus focus = newHorizonsGovernors::ProjectFocus::NONE);
+	void advanceGovernorResearch();
+	void giveGovernorResearchSpells(const CGTownInstance * town, const CGHeroInstance * hero);
 	bool visitTownBuilding(ObjectInstanceID tid, BuildingID bid);
 	bool razeStructure(ObjectInstanceID tid, BuildingID bid);
 	bool spellResearch(ObjectInstanceID tid, SpellID spellAtSlot, bool accepted);
@@ -288,7 +299,8 @@ public:
 	bool bulkMergeStacks(SlotID slotSrc, ObjectInstanceID srcOwner);
 	bool bulkSplitAndRebalanceStack(SlotID slotSrc, ObjectInstanceID srcOwner);
 	bool responseStatistic(PlayerColor player);
-	void save(const std::string &fname, PlayerColor playerToNotifyOnSuccess, int autosaveCountLimit = 0);
+	bool save(const std::string &fname, PlayerColor playerToNotifyOnSuccess, int autosaveCountLimit = 0,
+		PlayerColor playerToNotifyOnFailure = PlayerColor::CANNOT_DETERMINE);
 	void load(const StartInfo &info);
 
 	void onPlayerTurnStarted(PlayerColor which);
@@ -323,6 +335,8 @@ public:
 			if(!h.hasFeature(Handler::Version::NEW_HORIZONS_LEADERSHIP_EFFICIENCY) && !pendingHeroLevelUps.empty())
 				throw std::runtime_error("Cannot write pending unified progression to an older format");
 		}
+		if(h.saving && turnStartVisitScheduler->hasPending())
+			throw std::runtime_error("Cannot discard pending town visits in an older save");
 		h & QID;
 		h & pendingProdigyLevels;
 		if(h.hasFeature(Handler::Version::NEW_HORIZONS_LEADERSHIP_EFFICIENCY))
@@ -349,6 +363,8 @@ public:
 	void configureReplayLog(bool gameIsNew);
 
 	void sendAndApply(CPackForClient & pack) override;
+	/// Prepare mirrored spells and the exact resource reward for an accepted teaching packet.
+	void prepareSpellLearning(ChangeSpells & pack);
 	void sendAndApply(CArtifactOperationPack & pack);
 	void sendAndApply(CGarrisonOperationPack & pack);
 	void sendAndApply(SetResources & pack);
@@ -383,7 +399,14 @@ public:
 	friend class CVCMIServer;
 private:
 	class StackArrangement;
+	bool redirectCaravan(const CaravanCommand & command);
 	void notifyCannotMoveLastCreature(PlayerColor player);
+	/// Lowers each hero that received marched troops in this operation (Day's March).
+	void applyMarchLeftLimits(const CGarrisonOperationPack & pack);
+	/// Least march left today among these slots (a whole day when none has marched).
+	int lowestMarchLeft(const CArmedInstance & army, const std::vector<SlotID> & slots);
+	/// Lowers a stack that absorbed other stacks (Skeleton Transformer) to their march left.
+	void carryMarchLeft(const CArmedInstance & army, SlotID slot, int marchLeft);
 	void initializeRecruitmentForBuilding(const CGTownInstance * town, BuildingID buildingID);
 	void stampPhysicalAfflictionEffects(SetStackEffect & effects);
 

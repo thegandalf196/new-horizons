@@ -63,6 +63,7 @@ public:
 	TeamID team;
 	TResources resources;
 	newHorizonsEstates::KingdomState estates;
+	bool firstTavernHireAvailable = false;
 
 	/// list of objects that were "destroyed" by player, either via simple pick-up (e.g. resources) or defeated heroes or wandering monsters
 	std::set<ObjectInstanceID> destroyedObjects;
@@ -105,6 +106,9 @@ public:
 	std::vector<CGTownInstance* > getTowns();
 
 	std::vector<const CGObjectInstance* > getOwnedObjects() const;
+	/// Recurring income at the current snapshot, excluding weekly/event receipts.
+	/// Authoritative dawn may pass weekly receipts into the same handicap/AI rounding subtotal.
+	ResourceSet dailyResourceIncome(const ResourceSet & extraIncome = {}) const;
 
 	void addOwnedObject(CGObjectInstance * object);
 	void removeOwnedObject(CGObjectInstance * object);
@@ -122,13 +126,16 @@ public:
 	}
 
 	void validateOwnedBonusSerialization(BonusSerializationContext context) const;
+	void validateFirstTavernHireSerialization(bool supported) const;
 
 	template <typename Handler> void serialize(Handler &h)
 	{
 		if(h.saving)
-			estates.validateSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_ESTATES));
-		if(h.saving)
+		{
+			estates.validate();
 			validateOwnedBonusSerialization(BonusSerializationContext::fromHandler(h));
+			validateFirstTavernHireSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_FIRST_TAVERN_HIRE));
+		}
 		h & color;
 		h & human;
 		h & team;
@@ -158,6 +165,10 @@ public:
 			h & estates;
 		else if(!h.saving)
 			estates = {};
+		if(h.hasFeature(Handler::Version::NEW_HORIZONS_FIRST_TAVERN_HIRE))
+			h & firstTavernHireAvailable;
+		else if(!h.saving)
+			firstTavernHireAvailable = false;
 	}
 
 	private:

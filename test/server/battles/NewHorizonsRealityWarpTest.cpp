@@ -248,34 +248,6 @@ TEST_F(NewHorizonsRealityWarpTest, PaidRegenerationCarriesFractionalProgressWith
 	EXPECT_EQ(enemy->regenerationPendingMicroHealth, 54321);
 }
 
-TEST_F(NewHorizonsRealityWarpTest, HostileSelectedResistanceRollsOnceAndAbortsBothDirections)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare());
-	friendly->addNewBonus(std::make_shared<Bonus>(effect(SpellID::HASTE, BonusType::STACKS_SPEED, 7, PlayerColor(0))));
-	enemy->addNewBonus(std::make_shared<Bonus>(effect(SpellID::SLOW, BonusType::STACKS_INITIATIVE, -25, PlayerColor(1))));
-	for(auto * unit : {friendly, enemy, other})
-		unit->addNewBonus(std::make_shared<Bonus>(BonusDuration::ONE_BATTLE, BonusType::MAGIC_RESISTANCE,
-			BonusSource::OTHER, 100, BonusSourceID()));
-	const auto before = newHorizonsRealityWarp::prepareExchange(*battle(), friendly->unitId(), enemy->unitId());
-	ASSERT_TRUE(before.exchange);
-	spells::BattleCast event(battle(), attackerSideHero, spells::Mode::HERO, spell().toSpell());
-	const auto mechanics = spell().toSpell()->battleMechanics(&event);
-	ASSERT_TRUE(mechanics->canBeCastAt({spells::Destination(friendly), spells::Destination(enemy)}));
-	testing::StrictMock<vstd::RNGMock> random;
-	testing::NiceMock<ServerCallbackMock> server;
-	ON_CALL(server, getRNG()).WillByDefault(testing::Return(&random));
-	EXPECT_CALL(random, nextInt(0, 99)).Times(1).WillOnce(testing::Return(0));
-	ON_CALL(server, apply(testing::Matcher<CPackForClient &>(testing::_)))
-		.WillByDefault([&](CPackForClient & packet) { gameHandler->sendAndApply(packet); });
-	EXPECT_CALL(server, apply(testing::Matcher<SetStackEffect &>(testing::_))).Times(0);
-	mechanics->cast(&server, {spells::Destination(friendly), spells::Destination(enemy)});
-	const auto after = newHorizonsRealityWarp::prepareExchange(*battle(), friendly->unitId(), enemy->unitId());
-	ASSERT_TRUE(after.exchange);
-	for(size_t index = 0; index < 2; ++index)
-		EXPECT_TRUE(battle::exactBattleEffectSnapshotEqual(before.exchange->endpoints[index].expected,
-			after.exchange->endpoints[index].expected));
-}
-
 TEST_F(NewHorizonsRealityWarpTest, RealityBreakerFriendlyPairNeverRollsResistance)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare(true));

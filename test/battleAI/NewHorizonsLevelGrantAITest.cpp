@@ -40,6 +40,7 @@ protected:
 		loaded->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS,
 			JsonNode(JsonPath::builtin("config/newHorizonsMagic")));
 	}
+	std::vector<SpellID> retiredHatSpells;
 	std::vector<SpellID> eligibleHatGrants()
 	{
 		std::vector<SpellID> result;
@@ -49,7 +50,14 @@ protected:
 			if(attackerSideHero->getSpellLevel(spell) == 5 && spell->isCommonHeroSpell() && spell->isCombat()
 				&& newHorizonsMagic::spellAllowedBySavedRoster(attackerSideHero->getMagicRules(), spellID)
 				&& gameState()->isAllowed(spellID))
-				result.push_back(spellID);
+			{
+				// Saved creature effects can still have a core level of five.
+				const auto & access = attackerSideHero->getMagicRules()["spells"][spell->getJsonKey()]["heroAccess"];
+				if(access.isBool() && !access.Bool())
+					retiredHatSpells.push_back(spellID);
+				else
+					result.push_back(spellID);
+			}
 		}
 		return result;
 	}
@@ -89,6 +97,15 @@ TEST_F(NewHorizonsLevelGrantAITest, SpellbindersHatValuesMissingSpellsAtTheirSav
 	EXPECT_TRUE(attackerSideHero->isSpellInscribedForCasting(granted.front()));
 	EXPECT_TRUE(attackerSideHero->getSpellsInSpellbook().empty());
 	const auto unknownScore = NK2AI::getArtifactScoreForHero(attackerSideHero, hat);
+	ASSERT_FALSE(retiredHatSpells.empty());
+	for(const auto spell : retiredHatSpells)
+	{
+		SCOPED_TRACE(spell.toSpell()->getJsonKey());
+		EXPECT_FALSE(newHorizonsMagic::spellAllowedByHeroRoster(attackerSideHero->getMagicRules(), spell));
+		EXPECT_FALSE(attackerSideHero->isSpellInscribedForCasting(spell));
+		EXPECT_FALSE(attackerSideHero->spellbookContainsSpell(spell));
+		EXPECT_FALSE(attackerSideHero->canCastThisSpell(spell.toSpell()));
+	}
 	for(const auto spell : granted)
 	{
 		EXPECT_TRUE(attackerSideHero->isSpellInscribedForCasting(spell));
@@ -126,7 +143,15 @@ TEST_F(NewHorizonsLevelGrantAITest, SpellbindersHatHasNoValueWhenEveryEligibleGr
 	const auto eligible = eligibleHatGrants();
 	ASSERT_FALSE(eligible.empty());
 	EXPECT_GT(NK2AI::getArtifactScoreForHero(attackerSideHero, hat), 0);
-	for(const auto spell : eligible)
+	// Preserve the full saved level-five ban set, including effects retired
+	// from hero access. The known-spells test isolates the latter separately.
+	auto banned = eligible;
+	banned.insert(banned.end(), retiredHatSpells.begin(), retiredHatSpells.end());
+	for(const auto spell : banned)
+	{
+		ASSERT_TRUE(gameState()->isAllowed(spell));
 		gameState()->getMap().allowedSpells.erase(spell);
+		EXPECT_FALSE(gameState()->isAllowed(spell));
+	}
 	EXPECT_EQ(NK2AI::getArtifactScoreForHero(attackerSideHero, hat), 0);
 }

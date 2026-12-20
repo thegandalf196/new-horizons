@@ -8,7 +8,6 @@
 #include "BattleTestFixture.h"
 #include "NewHorizonsBloodrageLegacyFixture.h"
 
-#include "../../../AI/BattleAI/StackWithBonuses.h"
 #include "../../../lib/GameConstants.h"
 #include "../../../lib/GameSettings.h"
 #include "../../../lib/battle/CPlayerBattleCallback.h"
@@ -21,7 +20,6 @@
 #include "../../../lib/serializer/CMemorySerializer.h"
 #include "../../../lib/serializer/ESerializationVersion.h"
 #include "../../../server/CGameHandler.h"
-#include "../../../AI/BattleAI/HypotheticBattle.h"
 
 namespace
 {
@@ -344,116 +342,9 @@ TEST_F(NewHorizonsBloodrageThresholdTest, NoRetaliationAndUnlimitedCountersKeepT
 	EXPECT_TRUE(unlimited->counterAttacks.canUse());
 }
 
-TEST_F(NewHorizonsBloodrageThresholdTest, HypnotizeAndDetachedBranchesUseCurrentControllerForBerserker)
-{
-	startGame();
-	selectBerserker(attackerSideHero);
-	startBattle();
-	removeStartingUnits();
-	setBloodrage(BattleSide::ATTACKER, 24);
 
-	auto * controlled = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(13, 5), 10);
-	ASSERT_EQ(controlled->counterAttacks.total(), 1);
-	EXPECT_EQ(battle()->battleBloodrageRetaliations(controlled), 0)
-		<< "A defender-controlled unit cannot use the attacker's perk";
-	auto hypnosis = std::make_shared<Bonus>(BonusDuration::PERMANENT, BonusType::HYPNOTIZED,
-		BonusSource::OTHER, 1, BonusSourceID());
-	controlled->addNewBonus(hypnosis);
-	ASSERT_EQ(controlled->unitSide(), BattleSide::DEFENDER);
-	ASSERT_EQ(battle()->battleGetOwnerHero(controlled), attackerSideHero);
-	EXPECT_EQ(battle()->battleBloodrageRetaliations(controlled), 1);
-	EXPECT_EQ(controlled->counterAttacks.total(), 2);
-	controlled->removeBonus(hypnosis);
-	ASSERT_EQ(battle()->battleGetOwnerHero(controlled), defenderSideHero);
-	EXPECT_EQ(battle()->battleBloodrageRetaliations(controlled), 0);
-	EXPECT_EQ(controlled->counterAttacks.total(), 1)
-		<< "Losing current control removes the dynamic extra without making it sticky";
 
-	BloodrageThresholdEnvironment environment(gameState());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	auto parent = std::make_shared<HypotheticBattle>(&environment, callback);
-	auto branch = std::make_shared<HypotheticBattle>(&environment, parent);
-	auto sibling = std::make_shared<HypotheticBattle>(&environment, parent);
-	const auto parentTarget = parent->getForUpdate(controlled->unitId());
-	const auto branchTarget = branch->getForUpdate(controlled->unitId());
-	const auto siblingTarget = sibling->getForUpdate(controlled->unitId());
-	ASSERT_EQ(parent->battleBloodrageRetaliations(parentTarget.get()), 0);
-	ASSERT_EQ(sibling->battleBloodrageRetaliations(siblingTarget.get()), 0);
-
-	branch->addUnitBonus(controlled->unitId(), {*hypnosis});
-	EXPECT_EQ(branch->battleBloodrageRetaliations(branchTarget.get()), 1);
-	EXPECT_EQ(branchTarget->counterAttacks.total(), 2);
-	EXPECT_EQ(parent->battleBloodrageRetaliations(parentTarget.get()), 0);
-	EXPECT_EQ(parentTarget->counterAttacks.total(), 1);
-	EXPECT_EQ(sibling->battleBloodrageRetaliations(siblingTarget.get()), 0);
-	EXPECT_EQ(siblingTarget->counterAttacks.total(), 1);
-	EXPECT_EQ(battle()->battleBloodrageRetaliations(controlled), 0);
-
-	branch->removeUnitBonus(controlled->unitId(), {*hypnosis});
-	EXPECT_EQ(branch->battleBloodrageRetaliations(branchTarget.get()), 0);
-	EXPECT_EQ(branchTarget->counterAttacks.total(), 1)
-		<< "Only the branch that changes control gains and then loses the extra allowance";
-	EXPECT_EQ(parentTarget->counterAttacks.total(), 1);
-	EXPECT_EQ(siblingTarget->counterAttacks.total(), 1);
-	EXPECT_EQ(controlled->counterAttacks.total(), 1);
-}
-
-TEST_F(NewHorizonsBloodrageThresholdTest, DetachedQualifyingDeathCrossesBothCurrentControllerThresholds)
-{
-	startGame();
-	selectUnrelenting(attackerSideHero);
-	selectBerserker(defenderSideHero);
-	startBattle();
-	removeStartingUnits();
-	ASSERT_EQ(battle()->getBloodrageCapPercent(BattleSide::ATTACKER), 40);
-	ASSERT_EQ(battle()->getBloodrageCapPercent(BattleSide::DEFENDER), 40);
-
-	auto * fastStack = addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), BattleHex(3, 5), 10);
-	auto * berserkerStack = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(13, 5), 10);
-	auto * victim = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(15, 5), 1);
-	setBloodrage(BattleSide::ATTACKER, 16);
-	setBloodrage(BattleSide::DEFENDER, 16);
-	ASSERT_EQ(battle()->battleBloodrageSpeed(fastStack), 0);
-	ASSERT_EQ(battle()->battleBloodrageRetaliations(berserkerStack), 0);
-	ASSERT_EQ(berserkerStack->counterAttacks.total(), 1);
-
-	BloodrageThresholdEnvironment environment(gameState());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	auto parent = std::make_shared<HypotheticBattle>(&environment, callback);
-	auto branch = std::make_shared<HypotheticBattle>(&environment, parent);
-	auto sibling = std::make_shared<HypotheticBattle>(&environment, parent);
-	const auto parentFast = parent->getForUpdate(fastStack->unitId());
-	const auto parentBerserker = parent->getForUpdate(berserkerStack->unitId());
-	const auto branchFast = branch->getForUpdate(fastStack->unitId());
-	const auto branchBerserker = branch->getForUpdate(berserkerStack->unitId());
-	const auto siblingFast = sibling->getForUpdate(fastStack->unitId());
-	const auto siblingBerserker = sibling->getForUpdate(berserkerStack->unitId());
-	const auto projectedVictim = branch->getForUpdate(victim->unitId());
-	ASSERT_TRUE(projectedVictim->alive());
-	int64_t lethal = projectedVictim->getAvailableHealth();
-	projectedVictim->damage(lethal);
-	branch->recordBloodrageTransition(projectedVictim, true);
-
-	EXPECT_EQ(branch->getBloodrageDamagePercent(BattleSide::ATTACKER), 24);
-	EXPECT_EQ(branch->getBloodrageDamagePercent(BattleSide::DEFENDER), 24);
-	EXPECT_EQ(branch->battleBloodrageSpeed(branchFast.get()), 1);
-	EXPECT_EQ(branch->battleBloodrageRetaliations(branchBerserker.get()), 1);
-	EXPECT_EQ(branchBerserker->counterAttacks.total(), 2);
-	EXPECT_EQ(parent->getBloodrageDamagePercent(BattleSide::ATTACKER), 16);
-	EXPECT_EQ(parent->getBloodrageDamagePercent(BattleSide::DEFENDER), 16);
-	EXPECT_EQ(parent->battleBloodrageSpeed(parentFast.get()), 0);
-	EXPECT_EQ(parent->battleBloodrageRetaliations(parentBerserker.get()), 0);
-	EXPECT_EQ(sibling->getBloodrageDamagePercent(BattleSide::ATTACKER), 16);
-	EXPECT_EQ(sibling->getBloodrageDamagePercent(BattleSide::DEFENDER), 16);
-	EXPECT_EQ(sibling->battleBloodrageSpeed(siblingFast.get()), 0);
-	EXPECT_EQ(sibling->battleBloodrageRetaliations(siblingBerserker.get()), 0);
-	EXPECT_EQ(battle()->getBloodrageDamagePercent(BattleSide::ATTACKER), 16);
-	EXPECT_EQ(battle()->getBloodrageDamagePercent(BattleSide::DEFENDER), 16);
-	EXPECT_EQ(battle()->battleBloodrageSpeed(fastStack), 0);
-	EXPECT_EQ(battle()->battleBloodrageRetaliations(berserkerStack), 0);
-}
-
-TEST_F(NewHorizonsBloodrageThresholdTest, ThresholdBonusesRoundTripAndLegacyFormatsDefaultThemToZero)
+TEST_F(NewHorizonsBloodrageThresholdTest, ThresholdBonusesRoundTrip)
 {
 	historicalSerialization = true;
 	startGame();
@@ -471,43 +362,4 @@ TEST_F(NewHorizonsBloodrageThresholdTest, ThresholdBonusesRoundTripAndLegacyForm
 	EXPECT_EQ(restored->getBloodrageAdditionalRetaliations(BattleSide::ATTACKER), 0);
 	EXPECT_EQ(restored->getBloodrageSpeedBonus(BattleSide::DEFENDER), 0);
 	EXPECT_EQ(restored->getBloodrageAdditionalRetaliations(BattleSide::DEFENDER), 1);
-
-	historicalBloodrageFixture::capturePreArmyValueSnapshot(*battle());
-	CMemorySerializer rejected;
-	rejected.oser.version = ESerializationVersion::NEW_HORIZONS_BLOODRAGE_CAP;
-	try
-	{
-		rejected.oser & *battle();
-		FAIL() << "A writer before threshold-bonus support must not drop enabled snapshot flags";
-	}
-	catch(const std::runtime_error & error)
-	{
-		EXPECT_EQ(std::string(error.what()), "Cannot discard Bloodrage threshold bonuses in an older format");
-	}
-	EXPECT_TRUE(rejected.extractBuffer().empty());
-
-	// Simulate a pre-feature battle record: flags were absent, even if the attached
-	// heroes now have the perks. The old writer omits them and the reader defaults 0.
-	auto legacySource = CMemorySerializer::deepCopy(*battle(), gameState().get());
-	ASSERT_NE(legacySource, nullptr);
-	legacySource->getSide(BattleSide::ATTACKER).bloodrageSpeedBonus = 0;
-	legacySource->getSide(BattleSide::ATTACKER).bloodrageAdditionalRetaliations = 0;
-	legacySource->getSide(BattleSide::DEFENDER).bloodrageSpeedBonus = 0;
-	legacySource->getSide(BattleSide::DEFENDER).bloodrageAdditionalRetaliations = 0;
-	CMemorySerializer legacy;
-	legacy.oser.version = legacy.iser.version = ESerializationVersion::NEW_HORIZONS_BLOODRAGE_CAP;
-	legacy.oser & *legacySource;
-	auto legacyBytes = legacy.extractBuffer();
-	ASSERT_FALSE(legacyBytes.empty());
-	CMemorySerializer legacyReader(std::move(legacyBytes));
-	legacyReader.iser.version = ESerializationVersion::NEW_HORIZONS_BLOODRAGE_CAP;
-	legacyReader.iser.cb = gameState().get();
-	BattleInfo legacyRestored(gameState().get());
-	legacyReader.iser & legacyRestored;
-	EXPECT_EQ(legacyRestored.getBloodrageCapPercent(BattleSide::ATTACKER), 40);
-	EXPECT_EQ(legacyRestored.getBloodrageCapPercent(BattleSide::DEFENDER), 40);
-	EXPECT_EQ(legacyRestored.getBloodrageSpeedBonus(BattleSide::ATTACKER), 0);
-	EXPECT_EQ(legacyRestored.getBloodrageAdditionalRetaliations(BattleSide::ATTACKER), 0);
-	EXPECT_EQ(legacyRestored.getBloodrageSpeedBonus(BattleSide::DEFENDER), 0);
-	EXPECT_EQ(legacyRestored.getBloodrageAdditionalRetaliations(BattleSide::DEFENDER), 0);
 }

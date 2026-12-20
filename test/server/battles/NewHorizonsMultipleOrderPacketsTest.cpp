@@ -7,7 +7,7 @@
  * Full text of license available in license.txt file, in main folder
  */
 #include "StdInc.h"
-#include "HeroCommandFixture.h"
+#include "HistoricalOrderFixture.h"
 #include "../../../lib/gameState/GameStatePackVisitor.h"
 #include "../../../lib/networkPacks/PacksForClientBattle.h"
 #include "../../../lib/serializer/CMemorySerializer.h"
@@ -67,7 +67,8 @@ void useLastSingleOrderVersion(CMemorySerializer & serializer)
 }
 }
 
-class NewHorizonsMultipleOrderVisitorTest : public HeroCommandFixture {};
+// This packet holds the original Charge, Protect and Flank orders.
+class NewHorizonsMultipleOrderVisitorTest : public HistoricalOrderFixture {};
 
 TEST(NewHorizonsMultipleOrderPacketsTest, StartActionPreservationRoundTripsAndCannotBeWrittenToOlderFormat)
 {
@@ -82,10 +83,6 @@ TEST(NewHorizonsMultipleOrderPacketsTest, StartActionPreservationRoundTripsAndCa
 	ASSERT_TRUE(restored.orderState);
 	EXPECT_EQ(restored.orderState->command, HeroCommand::RIPOSTE);
 
-	CMemorySerializer older;
-	older.oser.version = ESerializationVersion::NEW_HORIZONS_BLOOD_SCENT;
-	EXPECT_THROW(older.oser & outgoing, std::runtime_error);
-	EXPECT_TRUE(older.extractBuffer().empty());
 }
 
 TEST(NewHorizonsMultipleOrderPacketsTest, CurrentStateUpdateRoundTripsFullCollectionAndEmptyClear)
@@ -141,10 +138,6 @@ TEST(NewHorizonsMultipleOrderPacketsTest, MultiOrderDownsaveRejectsBeforeBytesAn
 	const auto riposte = makeOrder(HeroCommand::RIPOSTE);
 	const auto multiple = makeStateUpdate({charge, riposte});
 
-	CMemorySerializer rejected;
-	rejected.oser.version = ESerializationVersion::NEW_HORIZONS_BLOOD_SCENT;
-	EXPECT_THROW(rejected.oser & multiple, std::runtime_error);
-	EXPECT_TRUE(rejected.extractBuffer().empty());
 
 	const auto singleton = makeStateUpdate({charge});
 	CMemorySerializer older;

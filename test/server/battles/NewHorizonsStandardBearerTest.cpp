@@ -11,7 +11,6 @@
 #include "../../PerkTestSetup.h"
 #include "BattleTestFixture.h"
 
-#include "../../../AI/BattleAI/StackWithBonuses.h"
 #include "../../../lib/GameConstants.h"
 #include "../../../lib/GameSettings.h"
 #include "../../../lib/battle/BattleAction.h"
@@ -22,7 +21,6 @@
 #include "../../../lib/modding/CModHandler.h"
 #include "../../../server/CGameHandler.h"
 #include "../../../server/battles/BattleProcessor.h"
-#include "../../../AI/BattleAI/HypotheticBattle.h"
 
 namespace
 {
@@ -263,34 +261,3 @@ TEST_F(NewHorizonsStandardBearerTest, NonstackingCurrentControlAndRawBeforeCapPr
 	EXPECT_EQ(battle()->battleGetMorale(recipient), 0);
 }
 
-TEST_F(NewHorizonsStandardBearerTest, DetachedNeighborMovementRemovalAndControlAreBranchLocal)
-{
-	startGame();
-	selectStandardBearer(attackerSideHero);
-	startBattle();
-	clearStartingUnits();
-	auto * recipient = addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), BattleHex(7, 5), 10);
-	auto * supporter = addStack(BattleSide::ATTACKER, creatureByName("core:skeleton"), BattleHex(6, 5), 10);
-	rawMorale(recipient, 0);
-	StandardBearerEnvironment environment(gameState());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	auto parent = std::make_shared<HypotheticBattle>(&environment, callback);
-	auto branch = std::make_shared<HypotheticBattle>(&environment, parent);
-	auto sibling = std::make_shared<HypotheticBattle>(&environment, parent);
-	auto projected = branch->getForUpdate(recipient->unitId());
-	EXPECT_EQ(branch->battleGetMorale(projected.get()), 1);
-	branch->moveUnit(supporter->unitId(), BattleHex(3, 5));
-	EXPECT_EQ(branch->battleGetMorale(projected.get()), 0);
-	branch->moveUnit(supporter->unitId(), BattleHex(6, 5));
-	EXPECT_EQ(branch->battleGetMorale(projected.get()), 1);
-	Bonus hypnosis(BonusDuration::PERMANENT, BonusType::HYPNOTIZED, BonusSource::OTHER, 1, BonusSourceID());
-	branch->addUnitBonus(supporter->unitId(), {hypnosis});
-	EXPECT_EQ(branch->battleGetMorale(projected.get()), 0);
-	branch->removeUnitBonus(supporter->unitId(), {hypnosis});
-	EXPECT_EQ(branch->battleGetMorale(projected.get()), 1);
-	branch->removeUnit(supporter->unitId());
-	EXPECT_EQ(branch->battleGetMorale(projected.get()), 0);
-	EXPECT_EQ(parent->battleGetMorale(parent->getForUpdate(recipient->unitId()).get()), 1);
-	EXPECT_EQ(sibling->battleGetMorale(sibling->getForUpdate(recipient->unitId()).get()), 1);
-	EXPECT_EQ(battle()->battleGetMorale(recipient), 1);
-}

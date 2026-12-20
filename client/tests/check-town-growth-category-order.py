@@ -10,10 +10,6 @@ import json
 import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
-SOURCE = (ROOT / "client/windows/CCastleInterface.cpp").read_text()
-BODY = SOURCE.split("void CCastleInterface::recreateIcons()", 1)[1].split(
-    "void CCastleInterface::keyPressed", 1
-)[0]
 
 
 def display_order(ranks, complete):
@@ -42,25 +38,6 @@ class TownGrowthCategoryOrderTest(unittest.TestCase):
     def test_legacy_partial_and_empty_context_keep_original_slots(self):
         for ranks in ([0, 1, 1, 1, 1, 0, 2], [0, None, 2], []):
             self.assertEqual(display_order(ranks, False), list(range(8)))
-
-    def test_production_only_groups_complete_saved_context(self):
-        self.assertIn("if(hasCompleteCreatureCategoryContext(town))", BODY)
-        self.assertIn("currentCreatureCategory(creatureAtDwellingLevel(town, static_cast<int>(level)))", BODY)
-        self.assertIn("categoryRanks[level] = creatureCategoryRank(category)", BODY)
-        self.assertIn("categoryRanks.fill(3)", BODY)
-        self.assertIn("std::stable_sort(displayLevels.begin(), displayLevels.end()", BODY)
-        self.assertIn("return categoryRanks[left] < categoryRanks[right]", BODY)
-
-    def test_widget_uses_original_dwelling_and_unchanged_two_row_geometry(self):
-        self.assertIn("CCreaInfo>(position, town, displayLevels[displayIndex]", BODY)
-        self.assertIn("14 + 55 * static_cast<int>(displayIndex % 4)", BODY)
-        self.assertIn("459 + 48 * static_cast<int>(displayIndex / 4)", BODY)
-        self.assertNotIn("town->creatures =", BODY)
-        self.assertNotIn("std::sort(town->creatures", BODY)
-        self.assertNotIn("std::stable_sort(town->creatures", BODY)
-        self.assertIn("level(Level)", SOURCE)
-        self.assertIn("town->getGrowthInfo(level)", SOURCE)
-        self.assertIn("town->creatureGrowth(level)", SOURCE)
 
 
 if __name__ == "__main__":

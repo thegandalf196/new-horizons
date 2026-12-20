@@ -14,16 +14,26 @@
 
 class Canvas;
 
-/// Visual progress bar for hero experience within the current level
+/// Visual progress bar for hero experience and governor project work
 class HeroExperienceBar : public CIntObject
 {
+public:
+	enum class BarTone
+	{
+		BLUE,
+		AMBER,
+		GREY
+	};
+
 private:
 	double progress = 0.0; // Clamped in [0.0, 1.0]
+	BarTone tone = BarTone::BLUE;
 
 public:
-	HeroExperienceBar(Point pos, Point size);
+	HeroExperienceBar(Point pos, Point size, BarTone tone = BarTone::BLUE);
 
 	void setProgress(double ratio);
+	void setTone(BarTone tone);
 	void show(Canvas & to) override;
 	void showAll(Canvas & to) override;
 };

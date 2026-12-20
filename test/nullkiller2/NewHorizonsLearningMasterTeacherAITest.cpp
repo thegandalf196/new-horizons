@@ -6,6 +6,7 @@
 #include "StdInc.h"
 #include "../PerkStateFixture.h"
 #include "../PerkTestSetup.h"
+#include "../server/LegacyEstatesCapture.h"
 
 #include <chrono>
 #include <future>
@@ -161,9 +162,11 @@ protected:
 	void mapLoaded(CMap * loaded) override
 	{
 		TinyMapGameTest::mapLoaded(loaded);
-		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS,
-			JsonNode(JsonPath::builtin("config/newHorizonsHeroes")));
-		auto perks = JsonNode(JsonPath::builtin("config/newHorizonsPerks"));
+		// A separate perk prompt belongs to the unified rank-and-perk capture.
+		// Keep the current Learning definitions and the real AI query transport.
+		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, estatesTest::legacyEstatesHeroes());
+		auto perks = estatesTest::legacyEstatesPerks();
+		ASSERT_TRUE(newHorizonsHeroes::usesUnifiedSkillProgression(perks));
 		const auto & catalog = perks["skills"][LEARNING_SKILL]["perks"].Vector();
 		const auto registered = std::find_if(catalog.begin(), catalog.end(), [](const auto & perk)
 		{
@@ -283,19 +286,22 @@ TEST_F(NewHorizonsLearningMasterTeacherAITest, NullkillerChoosesCurrentPhilosoph
 	gameState()->actingPlayers.insert(AI_PLAYER);
 	const SecondarySkill learning(SecondarySkill::decode(LEARNING_SKILL));
 	ASSERT_GE(learning.getNum(), 0);
-	handler.changeSecSkill(mentor, learning, MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
+	// Stage the two lower ranks without enqueuing their own interactive queries.
+	// The selected offers still go through the server's acceptance and replication.
+	mentor->setSecSkillLevel(learning, MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
 	isolateLearningOffers(mentor);
 	ASSERT_NO_FATAL_FAILURE(acceptLowerPerk(handler, BASIC_MENTOR_PERK));
-	handler.changeSecSkill(mentor, learning, MasteryLevel::ADVANCED, ChangeValueMode::ABSOLUTE);
+	mentor->setSecSkillLevel(learning, MasteryLevel::ADVANCED, ChangeValueMode::ABSOLUTE);
 	isolateLearningOffers(mentor);
 	ASSERT_NO_FATAL_FAILURE(acceptLowerPerk(handler, SEASONED_PERK));
-	handler.changeSecSkill(mentor, learning, MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);
+	mentor->setSecSkillLevel(learning, MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);
 	isolateLearningOffers(mentor);
 	const auto initialLevel = mentor->level;
 	mentor->setExperience(LIBRARY->heroh->reqExp(initialLevel + 1), ChangeValueMode::ABSOLUTE);
 	handler.levelUpHero(mentor);
 	const auto query = std::dynamic_pointer_cast<CHeroLevelUpDialogQuery>(handler.queries->topQuery(AI_PLAYER));
 	ASSERT_NE(query, nullptr);
+	ASSERT_TRUE(query->hlu.perkOnly);
 	ASSERT_TRUE(query->hlu.skills.empty());
 	ASSERT_EQ(query->hlu.perks.size(), 1u);
 	EXPECT_EQ(query->hlu.perks.front().selection,

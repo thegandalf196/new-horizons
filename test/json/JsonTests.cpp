@@ -1,4 +1,8 @@
 #include "StdInc.h"
+#include "../OriginalDataRequirement.h"
+#include "../../lib/ScopeGuard.h"
+#include "../../lib/json/JsonFormatException.h"
+#include "../../lib/logging/CLogger.h"
 #include "../../lib/json/JsonNode.h"
 #include "../../lib/json/JsonUtils.h"
 #include "../../lib/json/JsonValidator.h"
@@ -38,6 +42,7 @@ TEST(JsonSchemaStartupTest, AuthoredBonusIdentityPatternRejectsControlCharacters
 	EXPECT_TRUE(validator.check(schema, JsonNode("")).empty());
 	for(const char control : { '\0', '\n', '\x1f', '\x7f' })
 	{
+		SCOPED_TRACE(static_cast<int>(control));
 		const std::string identity = std::string("core:") + control + "curse";
 		EXPECT_FALSE(validator.check(schema, JsonNode(identity)).empty());
 	}
@@ -66,6 +71,7 @@ TEST(JsonSchemaStartupTest, TaggedBonusValidatesAndStillUsesStrictBonusParser)
 	bonus["turns"].Integer() = 2;
 	bonus["statusTags"].Vector().emplace_back("DEBUFF");
 	bonus["statusIdentity"].String() = "core:slow";
+	bonus.setModScope(ModScope::scopeBuiltin()); // Identifier requests need the owning mod, as loaded content has.
 	JsonValidator validator;
 	EXPECT_TRUE(validator.check("vcmi:bonusInstance", bonus).empty());
 	const auto parsed = JsonUtils::parseBonus(bonus);
@@ -80,6 +86,7 @@ TEST(JsonSchemaStartupTest, TaggedBonusValidatesAndStillUsesStrictBonusParser)
 
 TEST(JsonSchemaStartupTest, RandomCasterPolicyParserRetainsAbsentZeroAndExactScalarOne)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	JsonNode bonus;
 	bonus["type"].String() = "RANDOM_SPELLCASTER";
 	bonus["val"].Integer() = 2;
@@ -100,6 +107,7 @@ TEST(JsonSchemaStartupTest, RandomCasterPolicyParserRetainsAbsentZeroAndExactSca
 
 TEST(JsonSchemaStartupTest, RandomCasterPolicyParserRejectsCoercionAndUnknownValuesWithoutSchema)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	JsonNode bonus;
 	bonus["type"].String() = "RANDOM_SPELLCASTER";
 	bonus["val"].Integer() = 2;
@@ -121,6 +129,76 @@ TEST(JsonSchemaStartupTest, RandomCasterPolicyParserRejectsCoercionAndUnknownVal
 		bonus["addInfo"] = policy;
 		EXPECT_THROW(JsonUtils::parseBonus(bonus), std::runtime_error);
 	}
+}
+
+TEST(JsonTokenTest, Json5MemberFlagsAndEscapesStayWithTheParsedValue)
+{
+	JsonParsingSettings options;
+	options.strict = true;
+	const std::string input = R"json({bare2: {'name#override': "row\n\"two\"", plain: "tail"}, ok: true,})json";
+	const JsonNode root(input.data(), input.size(), options, "Member flags");
+	const auto & members = root["bare2"];
+	ASSERT_TRUE(members.isStruct());
+	EXPECT_EQ(members["name"].String(), "row\n\"two\"");
+	EXPECT_TRUE(members["name"].getOverrideFlag());
+	EXPECT_FALSE(members["plain"].getOverrideFlag());
+	EXPECT_EQ(members["plain"].String(), "tail");
+	EXPECT_TRUE(root["ok"].Bool());
+
+	const std::string unknown = R"({"key#other": 1})";
+	EXPECT_THROW(JsonNode(unknown.data(), unknown.size(), options, "Unknown flag"), JsonFormatException);
+	options.mode = JsonParsingSettings::JsonFormatMode::JSON;
+	EXPECT_THROW(JsonNode(input.data(), input.size(), options, "Strict keys"), JsonFormatException);
+}
+
+TEST(JsonTokenTest, IntegerAndExponentStagesPreserveTypeSignAndRoundingAtEndOfInput)
+{
+	JsonParsingSettings options;
+	options.strict = true;
+	const auto parse = [&](const std::string & text)
+	{
+		return JsonNode(text.data(), text.size(), options, "Numeric token");
+	};
+	const auto integer = parse("-42");
+	EXPECT_EQ(integer.getType(), JsonNode::JsonType::DATA_INTEGER);
+	EXPECT_EQ(integer.Integer(), -42);
+	EXPECT_EQ(parse("-0.7").Float(), -0.7);
+	EXPECT_EQ(parse("-1.25e+2").Float(), -125.0);
+	EXPECT_EQ(parse("125e-2").Float(), 1.25);
+	EXPECT_EQ(parse("9e0").getType(), JsonNode::JsonType::DATA_FLOAT);
+	EXPECT_THROW(parse("12e-"), JsonFormatException);
+	options.mode = JsonParsingSettings::JsonFormatMode::JSON;
+	EXPECT_THROW(parse("12."), JsonFormatException);
+	EXPECT_THROW(parse("-"), JsonFormatException);
+}
+
+TEST(JsonTokenTest, TruncatedTokensReportTheCorrectLineAndPosition)
+{
+	class TokenWarnings final : public ILogTarget
+	{
+		std::weak_ptr<std::vector<std::string>> output;
+	public:
+		explicit TokenWarnings(const std::shared_ptr<std::vector<std::string>> & messages) : output(messages) {}
+		void write(const LogRecord & record) override
+		{
+			if(const auto messages = output.lock(); messages && record.message.starts_with("At line "))
+				messages->push_back(record.message);
+		}
+	};
+
+	auto * logger = CLogger::getLogger(CLoggerDomain("mod"));
+	const auto oldLevel = logger->getLevel();
+	auto restore = vstd::makeScopeGuard([&] { logger->setLevel(oldLevel); });
+	logger->setLevel(ELogLevel::WARN);
+	// Targets have no removal API. The weak capture expires at the end of this test.
+	const auto messages = std::make_shared<std::vector<std::string>>();
+	logger->addTarget(std::make_unique<TokenWarnings>(messages));
+	for(const std::string input : {"\n12e-", "{\n\"a", "{\n\"a\""})
+		JsonNode(input.data(), input.size(), "Truncated token");
+	EXPECT_EQ(*messages, (std::vector<std::string>{
+		"At line 2, position 4 error: Exponential part expected!",
+		"At line 2, position 2 error: Unterminated string!",
+		"At line 2, position 3 error: Unexpected end of file!"}));
 }
 
 TEST(JsonTest, conflictDetectionTestNoConflict)
@@ -352,6 +430,28 @@ TEST(JsonTest, floatsWithMoreDigitsThanADoubleHoldsDoNotOverflow)
 	// gathering them never overflows the mantissa into a number of the wrong magnitude or sign
 	EXPECT_NEAR(json["a"].Float() / 0.12345678901234567890123456789, 1.0, 1e-15);
 	EXPECT_NEAR(json["b"].Float() / 9007199254740993.5, 1.0, 1e-15);
+}
+
+TEST(SettingsNormalizationTest, RetiredPresenceKeyIsDiscardedBeforeProfileValidation)
+{
+	const std::string schema = "vcmi:settings";
+	for(const bool enabled : {false, true})
+	{
+		SCOPED_TRACE(enabled);
+		JsonNode profile;
+		profile["general"]["enableDiscordRichPresence"].Bool() = enabled;
+		profile["general"]["updateChecks"].Bool() = false;
+		const auto text = profile.toCompactString();
+		JsonNode config(text.data(), text.size(), "Legacy settings");
+		JsonUtils::maximize(config, schema);
+		ASSERT_TRUE(JsonUtils::validate(config, schema, "settings"));
+		const JsonNode & loaded = config;
+		EXPECT_FALSE(loaded["general"].Struct().contains("enableDiscordRichPresence"));
+		EXPECT_FALSE(loaded["general"]["updateChecks"].Bool());
+		JsonUtils::minimize(config, schema);
+		EXPECT_FALSE(loaded["general"].Struct().contains("enableDiscordRichPresence"));
+		EXPECT_FALSE(loaded["general"]["updateChecks"].Bool());
+	}
 }
 
 TEST(SettingsNormalizationTest, MaximizePreservesExplicitUpdaterOptOut)

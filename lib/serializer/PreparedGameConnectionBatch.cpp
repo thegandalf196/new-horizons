@@ -10,6 +10,7 @@
 #include "GameConnectionProtocol.h"
 #include "../network/NetworkConnection.h"
 #include "../networkPacks/PacksForClientBattle.h"
+#include "../networkPacks/CaravanPacks.h"
 
 int PreparedGameConnectionBatch::State::Writer::write(const std::byte * data, unsigned size)
 {
@@ -66,9 +67,8 @@ void PreparedGameConnectionBatch::State::lockConnections()
 	}
 }
 
-void PreparedGameConnectionBatch::State::encode(const BattleUnitsChanged & packet)
+void PreparedGameConnectionBatch::State::encode()
 {
-	this->packet = std::make_unique<BattleUnitsChanged>(packet);
 	std::vector<PreparedNetworkBatch::Frame> frames;
 	frames.reserve(occurrences.size());
 	for(const auto & connection : occurrences)
@@ -94,14 +94,29 @@ PreparedGameConnectionBatch::PreparedGameConnectionBatch(NetworkContext & publis
 	: state(std::make_unique<State>(publisher, recipients))
 {
 	state->lockConnections();
-	state->encode(packet);
+	state->packet = std::make_unique<BattleUnitsChanged>(packet);
+	state->encode();
+}
+
+PreparedGameConnectionBatch::PreparedGameConnectionBatch(NetworkContext & publisher,
+	const std::vector<std::shared_ptr<GameConnection>> & recipients, const CaravanUpdate & packet)
+	: state(std::make_unique<State>(publisher, recipients))
+{
+	state->lockConnections();
+	state->packet = std::make_unique<CaravanUpdate>(packet);
+	state->encode();
 }
 
 PreparedGameConnectionBatch::~PreparedGameConnectionBatch() = default;
 
 const BattleUnitsChanged & PreparedGameConnectionBatch::packet() const noexcept
 {
-	return *state->packet;
+	return static_cast<const BattleUnitsChanged &>(*state->packet);
+}
+
+const CaravanUpdate & PreparedGameConnectionBatch::caravanPacket() const noexcept
+{
+	return static_cast<const CaravanUpdate &>(*state->packet);
 }
 
 bool PreparedGameConnectionBatch::ready() const noexcept

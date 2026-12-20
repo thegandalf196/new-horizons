@@ -1,0 +1,193 @@
+{
+  "format": 1,
+  "selection": "Owner-selected Conflux Elementalist portraits, 2026-12-08: Luna A, Inteus A, Aenain A, Grindan C (rougher, with a gold front tooth)",
+  "selectedBy": "owner",
+  "selectedOn": "2026-12-08",
+  "approval": "Owner-selected for shipping 2026-12-08; exact exported hashes, colours kept as exported; rendered check recorded separately",
+  "renderedCheck": "Rendered 2026-12-08 at 1280x720 (scaling 100, private Xvfb, SDL audio dummy) with a client built from beta 347b02f741 and this pack: the Conflux hero picker, each hero's start cell and overview, the adventure hero list and panel, each hero window and the Kingdom Overview show the four new portraits pixel-exact against the exported files (56/56 checks across 18 captures); no outgoing stock portrait was drawn.",
+  "origin": "Codex artist role + Gem treatment recipe; Codex artist role painting from scratch with the Gem treatment recipe (measured against the stock Elementalist portraits), then local processing: grade, independent 58:64 and 48:32 crops (small with a 1-px black border), LANCZOS reduction, adaptive MEDIANCUT palette of at most 245 colours, opaque RGB, no key colours",
+  "binding": "Each hero keeps its imageIndex (PortraitsLarge/PortraitsSmall frames 136, 140, 141, 143: HPL/HPS 000EL, 004EL, 005EL, 007EL); the NHART PNGs take precedence over the external original resources, which stay unchanged",
+  "colourPolicy": "Colours kept exactly as exported; Aenain keeps his painted blue skin",
+  "license": "Original artwork generated for New Horizons at the owner's direction; reference images were used for identity and style only and are not shipped; no blanket license claim",
+  "keyColours": "No pixel uses a Heroes III/VCMI transparency or shadow key colour (tools/check_nhart_key_colours.py)",
+  "heroes": [
+    {
+      "hero": "core:luna",
+      "heroName": "Luna",
+      "heroClass": "core:elementalist",
+      "imageIndex": 136,
+      "candidate": "A",
+      "look": "her Heroes II look",
+      "origin": "Codex artist role painting of Luna from scratch (candidate A) with the Gem treatment recipe and the owner-supplied Heroes II portrait of Luna as identity reference, then local processing: grade, independent 58:64 and 48:32 crops (small with a 1-px black border), LANCZOS reduction, adaptive MEDIANCUT palette of at most 245 colours, opaque RGB, no key colours",
+      "provenance": {
+        "codexRenderSha256": "e5359ed407585ffc4dbf0231cd514a864a6754ce8b7ecff2ec7854985a6c093f",
+        "codexPromptSha256": "e749581e11fbe9e32db707d9a864f13d7f76370c2abed75de26f83d99305937c",
+        "identityReference": "owner-supplied Heroes II portrait of Luna as identity reference (sha256 8379e3bc7c35467a2484a0f04057b910c9c8addb9378ccd8d84e0aafb1f7d3a5)",
+        "gradedMasterSha256": "df72e2ba35544d55beff6659fab7f63633b87f27c6a85ef5c837af2613c1733d"
+      },
+      "entries": [
+        {
+          "resource": "DATA/hpl000el.png",
+          "role": "hero portrait 58x64 large",
+          "stockResource": "HPL000EL",
+          "stockPayloadSha256": "09498f313b95a858534004672b064125116c0607cb6b1c66d3d351a87d4a97e0",
+          "dimensions": [
+            58,
+            64
+          ],
+          "mode": "RGB",
+          "sha256": "db620e1fa7379386b9bf121566699fcfd07e57eebc6d6c379eb751b79c0fd6ae",
+          "distinctColours": 233
+        },
+        {
+          "resource": "DATA/hps000el.png",
+          "role": "hero portrait 48x32 small",
+          "stockResource": "HPS000EL",
+          "stockPayloadSha256": "7c926cb90f29886601b46c6d3501fe646a78ab1c6e4337bd82f3cca8f9c23397",
+          "dimensions": [
+            48,
+            32
+          ],
+          "mode": "RGB",
+          "sha256": "20c0ad005f12c8fe29a45e8d6a25377f3a6f4d8a2587caffadecaa308b90505f",
+          "distinctColours": 228
+        }
+      ]
+    },
+    {
+      "hero": "core:inteus",
+      "heroName": "Inteus",
+      "heroClass": "core:elementalist",
+      "imageIndex": 140,
+      "candidate": "A",
+      "look": "repainted",
+      "origin": "Codex artist role painting of Inteus from scratch (candidate A) with the Gem treatment recipe and the stock Inteus portrait as identity reference, then local processing: grade, independent 58:64 and 48:32 crops (small with a 1-px black border), LANCZOS reduction, adaptive MEDIANCUT palette of at most 245 colours, opaque RGB, no key colours",
+      "provenance": {
+        "codexRenderSha256": "ae83aafb4d333a636cddb0d8005f09b8ff6448171c2425d47353b2bd6f9dfc41",
+        "codexPromptSha256": "a083459600487e7002c1ac8c50a9ddadc66c371628fb9458a98474f8f79f6fd4",
+        "identityReference": "stock Inteus portrait as identity reference",
+        "gradedMasterSha256": "0bc416326f82d9475efe5973968cc86baa193dc77cb13e62881fa4b595b3f736"
+      },
+      "entries": [
+        {
+          "resource": "DATA/hpl004el.png",
+          "role": "hero portrait 58x64 large",
+          "stockResource": "HPL004EL",
+          "stockPayloadSha256": "b60171f41432832cf0ede6a4c9e3189c76604bedf16f1d95069535289792a41f",
+          "dimensions": [
+            58,
+            64
+          ],
+          "mode": "RGB",
+          "sha256": "ffd241baafdbfc1e3fd7f8825c5bd988324bcda4bf673c5f12fb47897f16baa4",
+          "distinctColours": 245
+        },
+        {
+          "resource": "DATA/hps004el.png",
+          "role": "hero portrait 48x32 small",
+          "stockResource": "HPS004EL",
+          "stockPayloadSha256": "c900625a8ad4bd41d36a47a9806a82c34049a2454a62a69e69e15b8cad130bdc",
+          "dimensions": [
+            48,
+            32
+          ],
+          "mode": "RGB",
+          "sha256": "9d6f91ba8f0d54dd1896bf101b2bad359ee2ae7fcf42823193b82e05156d297d",
+          "distinctColours": 236
+        }
+      ]
+    },
+    {
+      "hero": "core:aenain",
+      "heroName": "Aenain",
+      "heroClass": "core:elementalist",
+      "imageIndex": 141,
+      "candidate": "A",
+      "look": "repainted",
+      "origin": "Codex artist role painting of Aenain from scratch (candidate A) with the Gem treatment recipe and the stock Aenain portrait as identity reference, then local processing: grade, independent 58:64 and 48:32 crops (small with a 1-px black border), LANCZOS reduction, adaptive MEDIANCUT palette of at most 245 colours, opaque RGB, no key colours",
+      "provenance": {
+        "codexRenderSha256": "4b1158a7b1b1a87d706cd552b8b2faf6b485606f8de3584d3b5022967be217d3",
+        "codexPromptSha256": "f574df62641f704709eec6a5abd961615c9b3daab2bd77d82aa9f293d55f7874",
+        "identityReference": "stock Aenain portrait as identity reference",
+        "gradedMasterSha256": "00784072538bd2859a998949efc3c6a15b33ab56b54823b2eaa3e846d8636b2a"
+      },
+      "entries": [
+        {
+          "resource": "DATA/hpl005el.png",
+          "role": "hero portrait 58x64 large",
+          "stockResource": "HPL005EL",
+          "stockPayloadSha256": "8086f6bffdf37834de77b56037a83288bb71fc9eb0ee53554a1c75253d79f0e3",
+          "dimensions": [
+            58,
+            64
+          ],
+          "mode": "RGB",
+          "sha256": "367647364e1098a89367230eb9b8047ace86d35a8f9e70757969991079271614",
+          "distinctColours": 244
+        },
+        {
+          "resource": "DATA/hps005el.png",
+          "role": "hero portrait 48x32 small",
+          "stockResource": "HPS005EL",
+          "stockPayloadSha256": "294aeac662a0bca00c9f59b8f23a9935bbf57e0089f2cc508cce748154283981",
+          "dimensions": [
+            48,
+            32
+          ],
+          "mode": "RGB",
+          "sha256": "545709fdf4e880596e2b3f18e538393bcba179d3961fa95730d6acf8c69d4610",
+          "distinctColours": 233
+        }
+      ]
+    },
+    {
+      "hero": "core:grindan",
+      "heroName": "Grindan",
+      "heroClass": "core:elementalist",
+      "imageIndex": 143,
+      "candidate": "C R2 with a gold front tooth",
+      "look": "repainted",
+      "origin": "Codex artist role painting of Grindan from scratch (candidate C) with the Gem treatment recipe and the stock Grindan portrait as identity reference, made rougher by a Codex correction (R2) and given a gold front tooth by a masked Codex edit with local tooth and teeth grades, then local processing: grade, independent 58:64 and 48:32 crops (small with a 1-px black border), LANCZOS reduction, adaptive MEDIANCUT palette of at most 245 colours, opaque RGB, no key colours",
+      "provenance": {
+        "codexRenderSha256": "f6b6697d57e789703f3df2ee24e9b29415e0530b643f32f67512b7419f6b8a75",
+        "codexPromptSha256": "4d55b463ab552d1c56493b86d3e9ea238065e312a88596878fba8d5622569920",
+        "identityReference": "stock Grindan portrait as identity reference",
+        "gradedMasterSha256": "1ff3bf5b5df594cb41c0ecb02c7401645f342b5b060f4f0dd05b49a6122a3247",
+        "rougherCorrectionSha256": "066ef8e135a37d02cf31c461e087ab2a762d46ebe831a53d322824bec43b5412",
+        "rougherCorrectionPromptSha256": "51db7b744301bf976d02a46fe68a15e84f1bc4795369670353f09660978a46c5",
+        "goldToothEditSha256": "be735ae80609a633dd59c52b7d05fdf0e317edd45c6eedb3b4b5a7b232eb7b6c",
+        "goldToothEditPromptSha256": "e1819c7cba5fc0f00722c8ddcf84611546b5252a592357fa51fb5a3a33f0342b",
+        "compositeMasterSha256": "14e31820f2060392fcc0c5acbb46c85cfeb8e0668c7879d84d7ef8c4c0f1a046"
+      },
+      "entries": [
+        {
+          "resource": "DATA/hpl007el.png",
+          "role": "hero portrait 58x64 large",
+          "stockResource": "HPL007EL",
+          "stockPayloadSha256": "4af41c4e778d31c787a413ec524533e5c38d0cf9d4e23f126b2385f585a969ca",
+          "dimensions": [
+            58,
+            64
+          ],
+          "mode": "RGB",
+          "sha256": "4bbe94964c7abcb82245eb2766ddcfeda5b22dd57b60aaef7f44f5c988fcdbec",
+          "distinctColours": 245
+        },
+        {
+          "resource": "DATA/hps007el.png",
+          "role": "hero portrait 48x32 small",
+          "stockResource": "HPS007EL",
+          "stockPayloadSha256": "656f7d526bd4a188461d5257b6442fa0f4b7eded56a9ed64fcec95043fe0b275",
+          "dimensions": [
+            48,
+            32
+          ],
+          "mode": "RGB",
+          "sha256": "6aa2f1a9ea2539ddb4131c0bb32a0ebc9a31b68b307b6acf9ca8cab2139d9f9f",
+          "distinctColours": 243
+        }
+      ],
+      "originNotes": "Owner picked C, then asked for a rougher look: a Codex correction of C gave R2. The final adds a gold front tooth in a row of off-white teeth: the mouth gap of a Codex edit of R2 composited into R2 through feathered ellipses (no pixel outside the mask changed; R2's old corner glint covered), then R2's grade, crops and finish, with local grades on the tooth (master box [405, 724, 462, 762], saturation x1.0, value x1.3, hue from 50) and the teeth (master box [355, 724, 560, 758], saturation x0.35, value x1.3). No hand touches."
+    }
+  ]
+}

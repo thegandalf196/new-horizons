@@ -1,0 +1,8 @@
+{
+	// Armageddon reaches every stack on the field: no army is safe from its
+	// own Armageddon. A stack immune to it meets the Magic Resistance cap
+	// instead; its Fire element still counts for weaknesses.
+	"core:armageddon": {
+		"piercesImmunities": true
+	}
+}

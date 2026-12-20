@@ -3,6 +3,7 @@
  * License: GNU General Public License v2.0 or later; see license.txt
  */
 #include "StdInc.h"
+#include "../OriginalDataRequirement.h"
 #include "../../lib/entities/hero/NewHorizonsNecromancyPolicy.h"
 #include "../../lib/entities/hero/NewHorizonsCommandAdmission.h"
 #include "../../lib/entities/hero/NewHorizonsPerkRules.h"
@@ -53,7 +54,7 @@ TEST(NewHorizonsNecromancyPolicy, AbsentCaptureDoesNotAdoptInstalledDefaults)
 	JsonNode historical;
 	historical["schemaVersion"].Integer() = 1;
 	EXPECT_FALSE(newHorizonsNecromancy::policy(historical));
-	EXPECT_NO_THROW(newHorizonsNecromancy::validatePolicySerialization(historical, false, false));
+	EXPECT_NO_THROW(newHorizonsNecromancy::validatePolicy(historical));
 	const auto authored = capturedPolicy();
 	EXPECT_TRUE(newHorizonsNecromancy::policy(authored));
 	EXPECT_FALSE(newHorizonsNecromancy::policy(historical));
@@ -74,14 +75,6 @@ TEST(NewHorizonsNecromancyPolicy, CapturedCoefficientsOwnTheirValues)
 	rules[newHorizonsNecromancy::POLICY_KEY]["deathMarchSpeed"].Integer() = 5;
 	EXPECT_EQ(captured->deathMarchSpeed, 2);
 	EXPECT_EQ(newHorizonsNecromancy::policy(rules)->deathMarchSpeed, 5);
-}
-
-TEST(NewHorizonsNecromancyPolicy, RejectsUnsupportedSerializationWithoutDiscardingPolicy)
-{
-	const auto rules = capturedPolicy();
-	EXPECT_THROW(newHorizonsNecromancy::validatePolicySerialization(rules, false, false), std::runtime_error);
-	EXPECT_NO_THROW(newHorizonsNecromancy::validatePolicySerialization(rules, true, false));
-	EXPECT_EQ(newHorizonsNecromancy::policy(rules)->deathMarchSpeed, 2);
 }
 
 TEST(NewHorizonsNecromancyPolicy, RejectsMissingUnknownAndUnsupportedFields)
@@ -194,11 +187,9 @@ TEST(NewHorizonsNecromancyPolicy, VersionTwoFieldsAndSerializationRemainDistinct
 	EXPECT_EQ(newHorizonsNecromancy::policy(current)->lordOfTheDeadMaximumHealthPercent, 0);
 	EXPECT_EQ(newHorizonsNecromancy::policy(current)->lordOfTheDeadLeadershipReductionPercent, 90);
 	EXPECT_EQ(newHorizonsNecromancy::policy(current)->skeletonLeadershipReductionPercent, (std::array<int, 4>{0, 50, 60, 70}));
-	EXPECT_NO_THROW(newHorizonsHeroes::validateCommandPerkSerialization(current, false));
 	EXPECT_FALSE(newHorizonsNecromancy::policy(historical)->tombGuardDoubleStrike);
 	EXPECT_EQ(newHorizonsNecromancy::policy(historical)->tombGuardAdditionalRetaliations, 1);
-	EXPECT_THROW(newHorizonsNecromancy::validatePolicySerialization(current, true, false), std::runtime_error);
-	EXPECT_NO_THROW(newHorizonsNecromancy::validatePolicySerialization(current, true, true));
+	EXPECT_NO_THROW(newHorizonsNecromancy::validatePolicy(current));
 	CMemorySerializer memory;
 	memory.oser & current;
 	JsonNode restored;
@@ -224,6 +215,7 @@ TEST(NewHorizonsNecromancyPolicy, VersionTwoFieldsAndSerializationRemainDistinct
 
 TEST(NewHorizonsNecromancyPolicy, ActualShippedRegistryPassesNativeValidationAndPreparationWithPolicyFour)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	const JsonNode rules(JsonPath::builtin("config/newHorizonsPerks"));
 	ASSERT_NO_THROW(newHorizonsHeroes::validatePerkRules(rules));
 	EXPECT_NE(newHorizonsHeroes::preparePilotPerkRules(rules), nullptr);
@@ -277,40 +269,4 @@ TEST(NewHorizonsNecromancyPolicy, VersionThreeRejectsRetiredFieldsAndMalformedHe
 	ASSERT_TRUE(historical);
 	EXPECT_EQ(historical->lordOfTheDeadMaximumHealthPercent, 0);
 	EXPECT_EQ(historical->lordOfTheDeadLeadershipReductionPercent, 90);
-}
-
-TEST(NewHorizonsNecromancyPolicy, VersionThreeRequiresItsEpochEvenWithoutTheCommandMarker)
-{
-	const JsonNode v3Rules = capturedPolicyV3();
-	JsonNode bare;
-	bare["necromancyPolicy"] = v3Rules["necromancyPolicy"];
-	EXPECT_THROW(newHorizonsHeroes::validateCommandPerkSerialization(bare, false), std::runtime_error);
-	EXPECT_NO_THROW(newHorizonsHeroes::validateCommandPerkSerialization(bare, true));
-	EXPECT_NO_THROW(newHorizonsHeroes::validateCommandPerkSerialization(capturedPolicy(), false));
-	const auto previous = ESerializationVersion::NEW_HORIZONS_NATIVE_RULES_REDESIGN;
-	newHorizonsHeroes::PerkState state;
-	state.replaceRules(v3Rules);
-	ASSERT_NO_THROW(state.validate());
-	CMemorySerializer writer;
-	writer.oser.version = previous;
-	EXPECT_THROW(state.serialize(writer.oser), std::runtime_error);
-	EXPECT_TRUE(writer.extractBuffer().empty());
-	// An old-format reader must refuse before installing either rules or choices.
-	newHorizonsHeroes::PerkState destination;
-	const auto before = destination.toJson();
-	CMemorySerializer reader;
-	reader.oser & v3Rules;
-	reader.iser.version = previous;
-	EXPECT_THROW(destination.serialize(reader.iser), std::runtime_error);
-	EXPECT_EQ(destination.toJson(), before);
-	GameSettings settings;
-	JsonNode overrides;
-	overrides["heroes"]["newHorizonsPerks"] = bare;
-	EXPECT_THROW(newHorizonsHeroes::validateCommandOverrides(overrides, false), std::runtime_error);
-	const auto settingsBefore = settings.getFullConfig();
-	CMemorySerializer settingsReader;
-	settingsReader.oser & overrides;
-	settingsReader.iser.version = previous;
-	EXPECT_THROW(settings.serialize(settingsReader.iser), std::runtime_error);
-	EXPECT_EQ(settings.getFullConfig(), settingsBefore);
 }

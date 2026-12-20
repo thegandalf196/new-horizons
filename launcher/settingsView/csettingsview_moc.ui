@@ -409,21 +409,6 @@
          </property>
         </widget>
        </item>
-       <item row="50" column="0">
-        <widget class="QLabel" name="labelArtificialIntelligence">
-         <property name="font">
-          <font>
-           <bold>true</bold>
-          </font>
-         </property>
-         <property name="text">
-          <string>Artificial Intelligence</string>
-         </property>
-         <property name="margin">
-          <number>5</number>
-         </property>
-        </widget>
-       </item>
        <item row="6" column="0">
         <widget class="QLabel" name="labelAutoSave">
          <property name="text">
@@ -469,13 +454,6 @@
        </item>
        <item row="23" column="1" colspan="5">
         <widget class="QComboBox" name="comboBoxRendererType"/>
-       </item>
-       <item row="52" column="0">
-        <widget class="QLabel" name="labelAlliedPlayerAI">
-         <property name="text">
-          <string>Adventure Map Allies</string>
-         </property>
-        </widget>
        </item>
        <item row="59" column="0">
         <widget class="QLabel" name="labelRepositoryDefault">
@@ -584,45 +562,6 @@
          </property>
          <property name="margin">
           <number>5</number>
-         </property>
-        </widget>
-       </item>
-       <item row="64" column="0">
-        <widget class="QLabel" name="labelDiscordRichPresence">
-         <property name="text">
-          <string>Show Status in Discord</string>
-         </property>
-        </widget>
-       </item>
-       <item row="64" column="1" colspan="5">
-        <widget class="QToolButton" name="buttonEnableDiscordRichPresence">
-         <property name="enabled">
-          <bool>true</bool>
-         </property>
-         <property name="sizePolicy">
-          <sizepolicy hsizetype="Minimum" vsizetype="Fixed">
-           <horstretch>0</horstretch>
-           <verstretch>0</verstretch>
-          </sizepolicy>
-         </property>
-         <property name="text">
-          <string/>
-         </property>
-         <property name="checkable">
-          <bool>true</bool>
-         </property>
-         <property name="checked">
-          <bool>false</bool>
-         </property>
-        </widget>
-       </item>
-       <item row="55" column="1" colspan="5">
-        <widget class="QComboBox" name="comboBoxEnemyAI">
-         <property name="editable">
-          <bool>false</bool>
-         </property>
-         <property name="currentText">
-          <string notr="true"/>
          </property>
         </widget>
        </item>
@@ -786,13 +725,6 @@
          </property>
         </widget>
        </item>
-       <item row="51" column="0">
-        <widget class="QLabel" name="labelEnemyPlayerAI">
-         <property name="text">
-          <string>Adventure Map Enemies</string>
-         </property>
-        </widget>
-       </item>
        <item row="15" column="4" colspan="2">
         <widget class="QSpinBox" name="spinBoxInterfaceScaling">
          <property name="suffix">
@@ -866,13 +798,6 @@
          <attribute name="buttonGroup">
           <string notr="true">buttonGroupFonts</string>
          </attribute>
-        </widget>
-       </item>
-       <item row="55" column="0">
-        <widget class="QLabel" name="labelEnemyAI">
-         <property name="text">
-          <string>Enemy AI in battles</string>
-         </property>
         </widget>
        </item>
        <item row="21" column="0">
@@ -1032,13 +957,6 @@
          </property>
         </widget>
        </item>
-       <item row="52" column="1" colspan="5">
-        <widget class="QComboBox" name="comboBoxAlliedPlayerAI">
-         <property name="currentText">
-          <string notr="true"/>
-         </property>
-        </widget>
-       </item>
        <item row="29" column="2" colspan="4">
         <widget class="QSlider" name="sliderScalingFont">
          <property name="minimum">
@@ -1067,13 +985,6 @@
          </property>
          <property name="tickInterval">
           <number>2</number>
-         </property>
-        </widget>
-       </item>
-       <item row="53" column="1" colspan="5">
-        <widget class="QComboBox" name="comboBoxNeutralAI">
-         <property name="currentText">
-          <string notr="true"/>
          </property>
         </widget>
        </item>
@@ -1154,13 +1065,6 @@
         <widget class="QLabel" name="labelFullScreen">
          <property name="text">
           <string>Fullscreen</string>
-         </property>
-        </widget>
-       </item>
-       <item row="54" column="0">
-        <widget class="QLabel" name="labelFriendlyAI">
-         <property name="text">
-          <string>Autocombat AI in battles</string>
          </property>
         </widget>
        </item>
@@ -1282,22 +1186,8 @@
        <item row="13" column="1" colspan="5">
         <widget class="QComboBox" name="comboBoxResolution"/>
        </item>
-       <item row="51" column="1" colspan="5">
-        <widget class="QComboBox" name="comboBoxEnemyPlayerAI">
-         <property name="currentText">
-          <string notr="true"/>
-         </property>
-        </widget>
-       </item>
        <item row="7" column="1" colspan="5">
         <widget class="QSpinBox" name="spinBoxAutoSaveLimit"/>
-       </item>
-       <item row="53" column="0">
-        <widget class="QLabel" name="labelNeutralAI">
-         <property name="text">
-          <string>Neutral AI in battles</string>
-         </property>
-        </widget>
        </item>
        <item row="61" column="0">
         <widget class="QLabel" name="labelGameLobbyHost">
@@ -1491,16 +1381,6 @@ Fullscreen Exclusive Mode - the game will cover the entirety of your screen and 
         <widget class="QPushButton" name="pushButtonTranslation">
          <property name="text">
           <string/>
-         </property>
-        </widget>
-       </item>
-       <item row="54" column="1" colspan="5">
-        <widget class="QComboBox" name="comboBoxFriendlyAI">
-         <property name="editable">
-          <bool>false</bool>
-         </property>
-         <property name="currentText">
-          <string notr="true"/>
          </property>
         </widget>
        </item>

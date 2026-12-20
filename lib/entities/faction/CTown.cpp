@@ -29,7 +29,7 @@ std::string CTown::getRandomNameTextID(size_t index) const
 
 size_t CTown::getRandomNamesCount() const
 {
-	return namesCount;
+	return authoredRandomNames.size();
 }
 
 std::string CTown::getBuildingScope() const

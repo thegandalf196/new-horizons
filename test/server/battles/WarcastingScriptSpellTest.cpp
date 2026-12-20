@@ -17,6 +17,7 @@
 #include "../../../lib/ObstacleHandler.h"
 #include "../../../lib/battle/CObstacleInstance.h"
 #include "../../../lib/battle/Destination.h"
+#include "../../../lib/battle/resistance/ResistanceAttack.h"
 #include "../../../lib/bonuses/Bonus.h"
 #include "../../../lib/mapObjects/CGHeroInstance.h"
 #include "../../../lib/modding/CModHandler.h"
@@ -263,7 +264,8 @@ TEST_F(WarcastingScriptSpellTest, PhantomArmyUsesPowerInItsIntegrityCoefficient)
 	ASSERT_EQ(attackerSideHero->getEffectPower(spell.toSpell()), spellPower);
 	const auto sourceHealth = attacker->getAvailableHealth();
 	const int64_t basisPoints = 2000 + 15LL * spellPower;
-	const auto expectedIntegrity = sourceHealth * basisPoints / 10000;
+	// Under the Resistance rules a Phantom has double Integrity.
+	const auto expectedIntegrity = sourceHealth * basisPoints / 10000 * resistance::summonHealthFactor(battle()->getMagicRules());
 	ASSERT_EQ(sourceHealth, 10000);
 	ASSERT_EQ(basisPoints, 2645);
 	issueOrderThenAdvanceRound();

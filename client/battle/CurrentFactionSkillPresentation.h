@@ -4,6 +4,7 @@
 #include "PassiveFactionSkillPresentation.h"
 #include "../../lib/battle/ConsecratedArms.h"
 #include <algorithm>
+#include <array>
 #include <vector>
 
 namespace passiveFactionSkillPresentation
@@ -24,7 +25,8 @@ struct MetamagicReadout
 	int rank = 0;
 	int overflowPercent = 0;
 	int friendlyReductionPercent = 0;
-	int retryPercent = 0;
+	/// Insistent Formula: Magic Resistance cannot take the hero's hostile spells below this share.
+	int insistentFloorPercent = 0;
 	std::optional<int> unravelChance;
 	std::optional<int> reconstituteChance;
 	bool arcaneCascade = false;
@@ -39,9 +41,10 @@ inline std::optional<SkillStatusText> metamagicText(const MetamagicReadout & inp
 		+ (input.arcaneCascade ? "to each of the two nearest other distinct enemies" : "to the nearest other enemy")
 		+ ", subject to each recipient's magical defenses."
 		"\nOwn area, chain and global spells deal " + std::to_string(100 - input.friendlyReductionPercent)
-		+ "% damage to friendly creatures."
-		"\nA resisted single-target debuff has a " + std::to_string(input.retryPercent)
-		+ "% chance to retry the normal resistance check once. Immunity is not bypassed.";
+		+ "% damage to friendly creatures.";
+	if(input.insistentFloorPercent > 0)
+		details += "\nInsistent Formula: Magic Resistance cannot reduce the magnitude or duration of your hostile spells below "
+			+ std::to_string(input.insistentFloorPercent) + "% of their full value. Immunity is not bypassed.";
 	if(input.unravelChance)
 		details += "\nUnraveling Magic: " + std::to_string(*input.unravelChance)
 			+ "% chance to remove each eligible beneficial magical effect from the enemy recipient.";
@@ -57,14 +60,41 @@ inline std::optional<SkillStatusText> consecratedText(const consecratedArms::Pol
 		return std::nullopt;
 	const auto potency = consecratedArms::potencyFaith(faith, policy);
 	const auto rounds = consecratedArms::duration(faith, policy);
-	std::string details = "Each issued Order grants "
-		+ std::string(policy.has(consecratedArms::Perk::ANTIPHONAL_PRAYER) ? "two different random prayers" : "one random prayer")
-		+ " to its recipients. Reapplying a prayer refreshes it without stacking."
+	const bool two = policy.has(consecratedArms::Perk::ANTIPHONAL_PRAYER);
+	const std::string grant = policy.chosen
+		? std::string("Each issued Order grants ") + (two ? "two different prayers" : "one prayer")
+			+ " of your choice to one Order recipient you choose."
+		: std::string("Each issued Order grants ") + (two ? "two different random prayers" : "one random prayer")
+			+ " to its recipients.";
+	std::string details = grant + " Reapplying a prayer refreshes it without stacking."
 		"\n\nCurrent Faith: " + std::to_string(faith) + ". Potency Faith: " + std::to_string(potency)
 		+ ". New prayer duration: " + std::to_string(rounds) + " rounds."
 		"\n\nPrayer pool: Divine Purpose, Dauntless Assault, Steadfast Soul, Vicarious Redemption, Unbroken Vow, Heaven's Judgment."
 		"\nInspect a recipient's status for its active prayers and remaining duration.";
 	return SkillStatusText{"F " + std::to_string(faith), std::move(details), true};
+}
+
+/// The 40 px prayer emblem shared by the spellbook and the Order prayer choice.
+inline const char * prayerImage(consecratedArms::Prayer prayer)
+{
+	static constexpr std::array<const char *, 6> images = {
+		"NH_prayer_divine_purpose.png", "NH_prayer_dauntless_assault.png",
+		"NH_prayer_steadfast_soul.png", "NH_prayer_vicarious_redemption.png",
+		"NH_prayer_unbroken_vow.png", "NH_prayer_heavens_judgment.png"};
+	return images.at(static_cast<size_t>(prayer));
+}
+
+/// One short plain sentence per prayer, for compact lists and choice cards.
+inline const char * prayerSummary(consecratedArms::Prayer prayer)
+{
+	static constexpr std::array<const char *, 6> summaries = {
+		"Raises Morale, Luck and Speed.",
+		"Reduces damage from provoked retaliation.",
+		"Grants Magic Resistance.",
+		"Turns casualties into a protective shield.",
+		"Limits casualties from a single hit.",
+		"Adds magical damage to attacks and retaliations."};
+	return summaries.at(static_cast<size_t>(prayer));
 }
 
 inline std::string prayerPercent(int basisPoints)
@@ -92,11 +122,11 @@ inline std::string prayerEffect(const consecratedArms::ActivePrayer & prayer, in
 				+ std::to_string(value.attributes) + ". Ordinary eligibility and attribute caps apply.";
 		case Prayer::DAUNTLESS_ASSAULT:
 			return "Damage from retaliation provoked by this stack's melee attack: -"
-				+ prayerPercent(value.retaliationReductionBP) + "."
+				// Weakened retaliation takes its strongest source only, at most 50%.
+				+ prayerPercent(std::min(5000, value.retaliationReductionBP)) + "."
 				+ (prayer.policy.has(Perk::FEARLESS_ADVANCE) ? " Also has a 20% chance to provoke no retaliation." : "");
 		case Prayer::STEADFAST_SOUL:
-			return "Additional resistance against hostile non-damaging spells: " + prayerPercent(value.resistanceBP)
-				+ ". Uses the normal resistance check."
+			return "Magic Resistance: +" + prayerPercent(value.resistanceBP) + "."
 				+ (prayer.policy.has(Perk::UNSHAKABLE_FAITH) ? " Also protects against qualifying creature afflictions." : "");
 		case Prayer::VICARIOUS_REDEMPTION:
 			return "After damage, " + prayerPercent(value.redemptionConversionBP)

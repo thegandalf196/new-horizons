@@ -70,9 +70,12 @@ pixels and require no original-game images or private authoring inputs.
 "$NH_PYTHON" tools/nhart.py pack --manifest assets/new-horizons/runtime-art-manifest.json --input-root "$NH_ART_INPUT_ROOT" --output Mods/new-horizons/NewHorizons.nhart
 "$NH_PYTHON" tools/nhart.py inspect Mods/new-horizons/NewHorizons.nhart
 "$NH_PYTHON" tools/nhart.py verify Mods/new-horizons/NewHorizons.nhart --manifest assets/new-horizons/runtime-art-manifest.json
+"$NH_PYTHON" tools/check_nhart_key_colours.py Mods/new-horizons/NewHorizons.nhart
 "$NH_PYTHON" tools/verify_new_horizons_art_install.py --resources installed-data --manifest assets/new-horizons/runtime-art-manifest.json
 ```
 
+The key-colour check rejects PNG payloads that the renderer would key out by
+accident; see [renderer key colours](NH_ART_ASSET_SPECIFICATIONS.md#renderer-key-colours).
 See [NHART_FORMAT.md](NHART_FORMAT.md) for byte fields and tool contracts.
 Verification of a committed distribution needs no handoffs or authoring inputs.
 The packer stages and verifies its output before replacement.

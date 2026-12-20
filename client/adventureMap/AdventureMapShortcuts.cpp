@@ -31,6 +31,7 @@
 #include "AdventureMapInterface.h"
 #include "AdventureOptions.h"
 #include "AdventureState.h"
+#include "StewardReminder.h"
 
 #include "../replay/GameplayReplayer.h"
 #include "../replay/ReplaySelectionWindow.h"
@@ -42,6 +43,8 @@
 #include "../../lib/texts/CGeneralTextHandler.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
 #include "../../lib/mapObjects/CGTownInstance.h"
+#include "../../lib/mapObjects/GovernorResearch.h"
+#include "../../lib/mapObjects/GovernorProjects.h"
 #include "../../lib/mapObjects/MiscObjects.h"
 #include "../../lib/mapping/CMap.h"
 #include "../../lib/pathfinder/CGPathNode.h"
@@ -84,6 +87,9 @@ std::vector<AdventureMapShortcutState> AdventureMapShortcuts::getShortcuts()
 		{ EShortcut::ADVENTURE_QUEST_LOG,        optionCanViewJournal(), [this]() { this->showQuestlog(); } },
 		{ EShortcut::ADVENTURE_TOGGLE_SLEEP,     optionHeroSelected(),   [this]() { this->toggleSleepWake(); } },
 		{ EShortcut::ADVENTURE_TOGGLE_GRID,      optionInMapView(),      [this]() { this->toggleGrid(); } },
+		{ EShortcut::ADVENTURE_TOGGLE_JURISDICTION, optionInMapView()
+			&& (newHorizonsGovernors::projectsEnabled(*GAME->interface()->cb)
+				|| newHorizonsGovernors::enabled(*GAME->interface()->cb)), [this]() { this->toggleJurisdiction(); } },
 		{ EShortcut::ADVENTURE_TOGGLE_VISITABLE, optionInMapView(),      [this]() { this->toggleVisitable(); } },
 		{ EShortcut::ADVENTURE_TOGGLE_BLOCKED,   optionInMapView(),      [this]() { this->toggleBlocked(); } },
 		{ EShortcut::ADVENTURE_TRACK_HERO,       optionInMapView(),      [this]() { this->toggleTrackHero(); } },
@@ -197,6 +203,12 @@ void AdventureMapShortcuts::toggleGrid()
 	s["showGrid"].Bool() = !settings["gameTweaks"]["showGrid"].Bool();
 }
 
+void AdventureMapShortcuts::toggleJurisdiction()
+{
+	Settings adventure = settings.write["adventure"];
+	adventure["showTownJurisdiction"].Bool() = !settings["adventure"]["showTownJurisdiction"].Bool();
+}
+
 void AdventureMapShortcuts::toggleVisitable()
 {
 	Settings s = settings.write["session"];
@@ -297,11 +309,14 @@ void AdventureMapShortcuts::endTurn()
 	if(!GAME->interface()->makingTurn)
 		return;
 
-	auto showMoveReminderDialog = [this]()
+	// The steward reminder follows any accepted movement reminder.
+	auto endWithStewardReminder = [this]() { stewardReminder::confirmEndTurn([this](){ owner.hotkeyEndingTurn(); }); };
+
+	auto showMoveReminderDialog = [endWithStewardReminder]()
 	{
 		GAME->interface()->showYesNoDialog(
 			LIBRARY->generaltexth->allTexts[55],
-			[this](){ owner.hotkeyEndingTurn(); },
+			endWithStewardReminder,
 			nullptr
 		);
 	};
@@ -332,7 +347,7 @@ void AdventureMapShortcuts::endTurn()
 			}
 		}
 	}
-	owner.hotkeyEndingTurn();
+	endWithStewardReminder();
 }
 
 void AdventureMapShortcuts::showThievesGuild()

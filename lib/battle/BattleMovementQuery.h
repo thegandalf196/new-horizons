@@ -8,8 +8,15 @@
 #include "MovementSolver.h"
 #include "ReachabilityInfo.h"
 
+class CBattleInfoCallback;
+
 namespace battle
 {
+class Unit;
+
+/// Legal destinations in the current activation, including detached movement allowances.
+DLL_LINKAGE BattleHexArray availableMovementActionHexes(const CBattleInfoCallback & battle, const Unit & unit);
+
 using MovementQuery = movement::Query<GameConstants::BFIELD_SIZE>;
 using MovementPaths = movement::Paths<GameConstants::BFIELD_SIZE>;
 

@@ -8,6 +8,7 @@
  *
  */
 #include "StdInc.h"
+#include "../battle/IBattleState.h"
 #include "../pathfinder/NewHorizonsLighthouse.h"
 #include "PacksForClient.h"
 #include "PacksForClientBattle.h"
@@ -721,6 +722,11 @@ void SetNewHorizonsDiplomacyState::visitTyped(ICPackVisitor & visitor)
 	visitor.visitSetNewHorizonsDiplomacyState(*this);
 }
 
+void LowerStackMarchLeft::visitTyped(ICPackVisitor & visitor)
+{
+	visitor.visitLowerStackMarchLeft(*this);
+}
+
 void SetNewHorizonsDemonicReserve::visitTyped(ICPackVisitor & visitor)
 {
 	visitor.visitSetNewHorizonsDemonicReserve(*this);
@@ -986,16 +992,16 @@ void LobbyRestartGame::visitTyped(ICPackVisitor & visitor)
 	visitor.visitLobbyRestartGame(*this);
 }
 
-void LobbyStartGame::validateOpportunistSerialization(bool supported) const
+void LobbyStartGame::validateOpportunistSerialization() const
 {
 	if(initializedGameState)
-		initializedGameState->validateOpportunistSerialization(supported);
+		initializedGameState->validateOpportunistSerialization();
 }
 
-void LobbyStartGame::validateCrossSchoolFormulaSerialization(bool supported) const
+void LobbyStartGame::validateCrossSchoolFormulaSerialization() const
 {
 	if(initializedGameState)
-		initializedGameState->validateCrossSchoolFormulaSerialization(supported);
+		initializedGameState->validateCrossSchoolFormulaSerialization();
 }
 
 void LobbyStartGame::validateNewHorizonsProspectorSerialization(bool supported) const
@@ -1016,46 +1022,46 @@ void LobbyStartGame::validatePlagueRulesSerialization(bool supported) const
 		initializedGameState->validatePlagueRulesSerialization(supported);
 }
 
-void LobbyStartGame::validateRecruitmentTrainingSerialization(bool supported, bool cohortsSupported) const
+void LobbyStartGame::validateRecruitmentTrainingSerialization() const
 {
 	if(initializedGameState)
-		initializedGameState->validateRecruitmentTrainingSerialization(supported, cohortsSupported);
+		initializedGameState->validateRecruitmentTrainingSerialization();
 }
 
-void LobbyStartGame::validateNewHorizonsSageSerialization(bool supported) const
+void LobbyStartGame::validateNewHorizonsSageSerialization() const
 {
 	if(initializedGameState)
-		initializedGameState->validateNewHorizonsSageSerialization(supported);
+		initializedGameState->validateNewHorizonsSageSerialization();
 }
 
-void LobbyStartGame::validateNewHorizonsLegendaryReputationSerialization(bool supported) const
+void LobbyStartGame::validateNewHorizonsLegendaryReputationSerialization() const
 {
 	if(initializedGameState)
-		initializedGameState->validateNewHorizonsLegendaryReputationSerialization(supported);
+		initializedGameState->validateNewHorizonsLegendaryReputationSerialization();
 }
 
-void LobbyStartGame::validateNewHorizonsRecruitersContactsSerialization(bool supported) const
+void LobbyStartGame::validateNewHorizonsRecruitersContactsSerialization() const
 {
 	if(initializedGameState)
-		initializedGameState->validateNewHorizonsRecruitersContactsSerialization(supported);
+		initializedGameState->validateNewHorizonsRecruitersContactsSerialization();
 }
 
-void LobbyStartGame::validateExtendSpellSerialization(bool supported) const
+void LobbyStartGame::validateExtendSpellSerialization() const
 {
 	if(initializedGameState)
-		initializedGameState->validateExtendSpellSerialization(supported);
+		initializedGameState->validateExtendSpellSerialization();
 }
 
-void LobbyStartGame::validateNewHorizonsScholarSerialization(bool supported) const
+void LobbyStartGame::validateNewHorizonsScholarSerialization() const
 {
 	if(initializedGameState)
-		initializedGameState->validateNewHorizonsScholarSerialization(supported);
+		initializedGameState->validateNewHorizonsScholarSerialization();
 }
 
-void LobbyStartGame::validateProtectedAdventureMobilitySerialization(bool supported) const
+void LobbyStartGame::validateProtectedAdventureMobilitySerialization() const
 {
 	if(initializedGameState)
-		initializedGameState->validateProtectedAdventureMobilitySerialization(supported);
+		initializedGameState->validateProtectedAdventureMobilitySerialization();
 }
 
 void LobbyStartGame::validateNewHorizonsThantReanimateSerialization(bool supported) const
@@ -1180,11 +1186,6 @@ void LobbyStartGame::validateNewHorizonsCoroniusHolyWrathSerialization(bool supp
 		initializedGameState->validateNewHorizonsCoroniusHolyWrathSerialization(supported);
 }
 
-void LobbyStartGame::validateCrisisCommandSerialization(bool supported) const
-{
-	if(initializedGameState) initializedGameState->validateCrisisCommandSerialization(supported);
-}
-
 void LobbyStartGame::validateNewHorizonsStartingBookSerialization(bool supported) const
 {
 	if(initializedGameState)
@@ -1196,24 +1197,24 @@ void LobbyStartGame::validateNavigationStartSerialization(bool supported) const
 	if(initializedGameState) initializedGameState->validateNavigationStartSerialization(supported);
 }
 
-void LobbyStartGame::validateNecromancyPolicySerialization(bool supportsV1, bool supportsV2) const
+void LobbyStartGame::validateNecromancyPolicySerialization() const
 {
 	if(initializedStartInfo)
-		initializedStartInfo->validateNecromancyPolicySerialization(supportsV1, supportsV2);
+		initializedStartInfo->validateNecromancyPolicySerialization();
 	if(initializedGameState)
-		initializedGameState->validateNewHorizonsNecromancyPolicySerialization(supportsV1, supportsV2);
+		initializedGameState->validateNewHorizonsNecromancyPolicySerialization();
 }
 
-void LobbyStartGame::validateDefaultCreatureLineSerialization(bool supported) const
+void LobbyStartGame::validateDefaultCreatureLineSerialization() const
 {
-	if(initializedStartInfo) initializedStartInfo->validateDefaultCreatureLineSerialization(supported);
-	if(initializedGameState) initializedGameState->validateDefaultCreatureLineSerialization(supported);
+	if(initializedStartInfo) initializedStartInfo->validateDefaultCreatureLineSerialization();
+	if(initializedGameState) initializedGameState->validateDefaultCreatureLineSerialization();
 }
 
-void LobbyStartGame::validateNewHorizonsMagnateSerialization(bool supported) const
+void LobbyStartGame::validateNewHorizonsMagnateSerialization() const
 {
 	if(initializedGameState)
-		initializedGameState->validateNewHorizonsMagnateSerialization(supported);
+		initializedGameState->validateNewHorizonsMagnateSerialization();
 }
 
 void LobbyStartGame::visitTyped(ICPackVisitor & visitor)
@@ -1369,4 +1370,29 @@ void ResponseStatistic::visitTyped(ICPackVisitor & visitor)
 void AdvInterfaceReady::visitTyped(ICPackVisitor & visitor)
 {
 	visitor.visitAdvInterfaceReady(*this);
+}
+
+
+void BattleCartEffectStateChanged::visitTyped(ICPackVisitor & visitor)
+{
+	visitor.visitBattleCartEffectStateChanged(*this);
+}
+void BattleStalemateStateChanged::visitTyped(ICPackVisitor & visitor)
+{
+	visitor.visitBattleStalemateStateChanged(*this);
+}
+void BattleCartEffectStateChanged::validateAgainst(const IBattleInfo & battle) const
+{
+	if(battleID != battle.getBattleID() || (side != BattleSide::ATTACKER && side != BattleSide::DEFENDER))
+		throw std::runtime_error("Invalid supply equipment side update");
+	state.validate();
+	const auto & old = battle.getCartEffectState(side);
+	// Soul Reliquary state changes only through unit updates, never through this packet.
+	if(state.reliquarySouls != old.reliquarySouls || state.reliquaryBaseSpellPower != old.reliquaryBaseSpellPower
+		|| state.supplyLineQuiverRound < old.supplyLineQuiverRound || state.supplyLineCapacitorRound < old.supplyLineCapacitorRound
+		|| state.ballistaHitRound < old.ballistaHitRound || state.volleyRound < old.volleyRound
+		|| state.supplyLineQuiverRound > battle.getRound() || state.supplyLineCapacitorRound > battle.getRound()
+		|| state.ballistaHitRound > battle.getRound() || state.conduitRound > battle.getRound()
+		|| state.volleyRound > battle.getRound())
+		throw std::runtime_error("Supply equipment receipts cannot move backwards");
 }

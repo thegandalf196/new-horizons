@@ -1,5 +1,6 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
+#include "../entities/hero/NewHorizonsDungeonSpecialties.h"
 #include "RecipientSpellEffectPreview.h"
 #include "CSpell.h"
 #include "ISpellMechanics.h"
@@ -16,6 +17,7 @@
 #include "../battle/Unit.h"
 #include "../battle/NewHorizonsFocusMagic.h"
 #include "NewHorizonsSorceryRevision.h"
+#include "SpellBonusProvenance.h"
 
 namespace newHorizonsMagic
 {
@@ -56,12 +58,15 @@ std::optional<RecipientSpellEffectPreview> recipientSpellEffectPreview(
 	std::optional<RecipientSpellEffectPreview> result;
 	if(key == "new-horizons:focusMagic")
 	{
-		const auto bonuses = newHorizonsFocusMagic::enchantment(*recipient, mechanics.getSpellId(),
-			newHorizonsSorceryRevision::focusAdditionalRangedPercent(mechanics.getHeroCaster(), mechanics.getSpellId()));
-		const bool shooter = bonuses.back().type == BonusType::PERCENTAGE_DAMAGE_BOOST;
-		result = quantity(shooter ? "focusShooter" : "focusConverted", 3);
-		if(shooter) result->effect.secondary = SpellEffectPreview::Quantity{
-			bonuses.back().val, 1, "new-horizons.spellbook.unit.number"};
+		const int level = mechanics.getEffectLevel();
+		const int ammo = newHorizonsFocusMagic::ammoForRank(level);
+		const int attack = newHorizonsFocusMagic::rangedAttackBonusForRank(level);
+		bool alreadyMagicShot = false;
+		for(const auto bonuses = recipient->getBonusesOfType(BonusType::MAGIC_SHOT); const auto & bonus : *bonuses)
+			if(!newHorizonsFocusMagic::isEnchantmentRecord(*bonus)) alreadyMagicShot = true;
+		result = quantity(alreadyMagicShot ? "focusShooter" : "focusConverted", ammo);
+		result->effect.secondary = SpellEffectPreview::Quantity{
+			attack, 1, "new-horizons.spellbook.unit.number"};
 	}
 	else if(key == "new-horizons:hexOfPain")
 	{
@@ -71,7 +76,11 @@ std::optional<RecipientSpellEffectPreview> recipientSpellEffectPreview(
 		result->effect.qualificationKey = "new-horizons.spellbook.hexTrigger";
 	}
 	else if(key == "new-horizons:soulChain")
-		result = quantity("soulChain", mechanics.getRecipientSoulChainEchoBasisPoints(recipient), 100);
+	{
+		const int64_t base = mechanics.getRecipientSoulChainEchoBasisPoints(recipient);
+		const int growth = newHorizonsHeroes::soulBinderEchoPercent(mechanics.getHeroCaster());
+		result = quantity("soulChain", growth == 0 ? base : base * (100 + growth), growth == 0 ? 100 : 10000);
+	}
 	else if(key == "new-horizons:guardianSpirit")
 		result = quantity("restorationPool", mechanics.getGuardianSpiritHitPoints(recipient));
 	else if(key == "new-horizons:frailty")
@@ -100,8 +109,8 @@ std::optional<RecipientSpellEffectPreview> recipientSpellEffectPreview(
 					incoming.valType = BonusValueType::INDEPENDENT_MAX;
 					result->durationRounds = refreshedTimedStatusDuration(mechanics, *recipient, incoming, rounds);
 				}
-				else
-					result->durationRounds = rounds; // Hex and Soul explicitly remove old local status first.
+				else // Hex and Soul explicitly remove old local status first; Soul's rounds meet Magic Resistance.
+					result->durationRounds = spells::resistedCastRounds(mechanics, *mechanics.battle(), *recipient, key, rounds);
 			}
 		}
 	return result ? result : recipientTimedSpellEffectPreview(mechanics, *recipient);

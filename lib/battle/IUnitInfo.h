@@ -17,6 +17,7 @@
 #include "BattleSide.h"
 #include "NewHorizonsNecromancyCombat.h"
 #include "NewHorizonsElementalAttunement.h"
+#include "CartEffectState.h"
 
 class CCreature;
 
@@ -37,6 +38,8 @@ public:
 	/// nullopt retains native spell lookup. An owned environment must either
 	/// classify within its captured identity domain or explicitly refuse.
 	virtual bool unitHasAmmoCart(const Unit * unit) const = 0; //todo: handle ammo cart with bonus system
+	/// This Cart or Tent already lost a hit marker in the current action.
+	virtual bool unitMarkedThisAction(const Unit *) const { return false; }
 
 	virtual PlayerColor unitEffectiveOwner(const Unit * unit) const = 0;
 	virtual std::optional<int> unitMagicResistance(const Unit *) const { return std::nullopt; }
@@ -44,6 +47,7 @@ public:
 	virtual int unitSylvanTacticsInitiativePercent(const Unit *) const { return 0; }
 	virtual int unitFortuneSpeed(const Unit *) const { return 0; }
 	virtual int unitSpeedBonus(const Unit *) const { return 0; }
+	virtual newHorizonsCartEffects::UnitPassives unitCartPassives(const Unit *) const { return {}; }
 	/// Dynamic active-Order contribution; never cache in a unit's bonus-tree cache.
 	virtual int unitWarfareStatBonus(const Unit *) const { return 0; }
 	virtual bool unitSlowAffectsSpeed(const Unit *) const { return false; }

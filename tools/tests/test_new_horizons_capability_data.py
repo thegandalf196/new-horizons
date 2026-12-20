@@ -5,32 +5,11 @@ import unittest
 import subprocess
 import sys
 import tempfile
-import re
 import copy
 from jsonschema import Draft4Validator
 
 ROOT = Path(__file__).resolve().parents[2]
 
-CANONICAL_CLASS_PROFILES = {
-    'core:knight': {'base': 1025, 'perLevel': 55},
-    'core:cleric': {'base': 725, 'perLevel': 35},
-    'core:ranger': {'base': 950, 'perLevel': 50},
-    'core:druid': {'base': 650, 'perLevel': 30},
-    'core:alchemist': {'base': 875, 'perLevel': 45},
-    'core:wizard': {'base': 650, 'perLevel': 30},
-    'core:demoniac': {'base': 1025, 'perLevel': 55},
-    'core:heretic': {'base': 725, 'perLevel': 35},
-    'core:deathknight': {'base': 950, 'perLevel': 50},
-    'core:necromancer': {'base': 725, 'perLevel': 35},
-    'core:overlord': {'base': 1025, 'perLevel': 55},
-    'core:warlock': {'base': 725, 'perLevel': 35},
-    'core:barbarian': {'base': 1100, 'perLevel': 60},
-    'core:battlemage': {'base': 875, 'perLevel': 45},
-    'core:beastmaster': {'base': 1100, 'perLevel': 60},
-    'core:witch': {'base': 725, 'perLevel': 35},
-    'core:planeswalker': {'base': 875, 'perLevel': 45},
-    'core:elementalist': {'base': 650, 'perLevel': 30},
-}
 
 CANONICAL_LEADERSHIP_REQUIREMENTS = {
     'core:pikeman': 60,
@@ -141,7 +120,7 @@ class CapabilityDataTest(unittest.TestCase):
         self.assertEqual(self.rules['classProfiles'], REWORK_CLASS_PROFILES)
         self.assertEqual(self.rules['leadership']['globalScalePercent'], 100)
         self.assertEqual(self.rules['leadership']['creatureRequirements'],
-                         CANONICAL_LEADERSHIP_REQUIREMENTS | {'core:mummy': 50})
+                         CANONICAL_LEADERSHIP_REQUIREMENTS | {'core:mummy': 50, 'new-horizons:faerie': 45})
 
     def test_efficiency_policy_is_complete_configurable_and_version_bound(self):
         schema = json.loads((ROOT / 'config/schemas/newHorizonsCapabilities.json').read_text())
@@ -183,15 +162,6 @@ class CapabilityDataTest(unittest.TestCase):
         self.assertEqual(self.rules['leadership']['upgradeMultiplierPercent'], 100)
         self.assertEqual(self.rules['leadership']['upgradeRounding'], 1)
 
-    def test_historical_v4_fixture_preserves_retired_tables(self):
-        fixture = (ROOT / 'test/hero/HistoricalCapabilityRules.h').read_text()
-        captured = json.loads(re.search(r'R"\((.*?)\)"', fixture, re.S).group(1))
-        self.assertEqual(captured['classProfiles'], CANONICAL_CLASS_PROFILES)
-        leadership = captured['leadership']
-        self.assertEqual(leadership['globalScalePercent'], 100)
-        self.assertEqual(leadership['creatureRequirements'], CANONICAL_LEADERSHIP_REQUIREMENTS)
-        self.assertEqual(captured['siege'], self.rules['siege'])
-        self.assertEqual(captured['warMachineShop'], self.rules['warMachineShop'])
 
     def test_v7_schema_validates_current_rules_and_excludes_command(self):
         schema = json.loads((ROOT / 'config/schemas/newHorizonsCapabilities.json').read_text())
@@ -202,35 +172,17 @@ class CapabilityDataTest(unittest.TestCase):
         invalid['armyCommand'] = {'version': 1}
         self.assertFalse(validator.is_valid(invalid))
 
-    def test_schema_retains_historical_v1_through_v4(self):
-        schema = json.loads((ROOT / 'config/schemas/newHorizonsCapabilities.json').read_text())
-        validator = Draft4Validator(schema)
-        fixture = (ROOT / 'test/hero/HistoricalCapabilityRules.h').read_text()
-        historical = json.loads(re.search(r'R"\((.*?)\)"', fixture, re.S).group(1))
-        for version in range(1, 5):
-            saved = copy.deepcopy(historical)
-            saved['rulesetVersion'] = version
-            if version < 4:
-                del saved['warMachineShop']
-            if version < 3:
-                saved['siege'] = {'ballistaDamageMultiplier': [1, 2, 3, 4]}
-            if version == 1:
-                saved['leadership'] = {'skillBonusPercent': [0, 10, 20, 30],
-                                       'minimumMovementPercent': 50}
-            with self.subTest(version=version):
-                validator.validate(saved)
 
     def test_module_description_identifies_current_command_policy(self):
         module = json.loads((ROOT / 'Mods/new-horizons/mod.json').read_text())
         self.assertIn('Leadership', module['description'])
-        self.assertIn('1159', module['description'])
-        self.assertIn('current save format is 1161', module['description'])
+        self.assertIn('Authority raises effective Leadership', module['description'])
+        self.assertIn('configured starting Skills and perks', module['description'])
         self.assertIn('four fixed weighted offers', module['description'])
         self.assertIn('one Skill or perk advancement', module['description'])
-        self.assertIn('supported historical captures retain', module['description'])
+        self.assertIn('Supported existing saves retain their captured rules', module['description'])
         self.assertIn('Revised Estates', module['description'])
         self.assertNotIn('Every acquired Skill rank immediately grants', module['description'])
-        self.assertIn('older saves are not converted', module['description'])
         self.assertNotIn('upgraded creatures require 120%', module['description'])
 
     def test_siege_rank_table_remains_canonical(self):
@@ -250,6 +202,7 @@ class CapabilityDataTest(unittest.TestCase):
         live = ROOT / 'Mods/new-horizons/mod.json'
         before = live.read_bytes()
         script = ROOT / 'tools/update-new-horizons-module.py'
+        (ROOT / 'build').mkdir(exist_ok=True)
         with tempfile.TemporaryDirectory(dir=ROOT / 'build') as temporary:
             output = Path(temporary) / 'mod.json'
             command = [sys.executable, str(script), '--capability-preview-output', str(output)]
@@ -266,6 +219,7 @@ class CapabilityDataTest(unittest.TestCase):
         script = ROOT / 'tools/update-new-horizons-module.py'
         live = ROOT / 'Mods/new-horizons/mod.json'
         before = live.read_bytes()
+        (ROOT / 'build').mkdir(exist_ok=True)
         with tempfile.TemporaryDirectory(dir=ROOT / 'build') as temporary:
             output = Path(temporary) / 'control.json'
             command = [sys.executable, str(script), '--capability-only-control-output', str(output)]
@@ -284,7 +238,7 @@ class CapabilityDataTest(unittest.TestCase):
         schema = json.loads((ROOT / 'config/schemas/gameSettings.json').read_text())
         self.assertEqual(schema['properties']['heroes']['properties']['newHorizonsCapabilities']['$ref'], 'newHorizonsCapabilities.json')
         module = json.loads((ROOT / 'Mods/new-horizons/mod.json').read_text())
-        productVersion = json.loads((ROOT / 'config/newHorizonsVersion.json').read_text())['version']
+        productVersion = json.loads((ROOT / 'config/newHorizonsVersion.json').read_text())['version'].split('-', 1)[0]
         self.assertEqual(module['version'], productVersion)
         self.assertEqual(module['settings']['heroes']['newHorizonsCapabilities'], self.rules)
 

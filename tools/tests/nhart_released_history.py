@@ -6,12 +6,27 @@ All other historical payloads retain their ordinary byte-for-byte checks.
 import copy
 import hashlib
 
-from .nhart_test_resources import entries_before_wave
+from .nhart_test_resources import ProjectedEntries, entries_before_wave
 from .nhart_force_lance import force_lance_wave
+from .nhart_governor_history import GOVERNOR_ICONS
 from .nhart_skill_rank_art import skill_rank_wave
 from .nhart_release_presentation import presentation_wave
 from .nhart_living_armor_backdrop import backdrop_wave
 from .nhart_creature_ability_art import ability_wave
+from .nhart_interface_status_art import interface_status_wave
+from .nhart_status_icon_repaint import repaint_wave
+from .nhart_flat_interface_repaint import flat_repaint_wave
+from .nhart_retired_interface_icons import retirement_wave
+from .nhart_retired_custom_buttons import custom_button_retirement_wave
+from .nhart_academy_town_animation import town_animation_wave
+from .nhart_academy_town_masks import town_mask_wave
+from .nhart_sylvan_ambush_art import sylvan_ambush_wave
+from .nhart_spell_school_badges import school_badge_wave
+from .nhart_warcasting_art import warcasting_wave
+from .nhart_quartermaster_art import quartermaster_wave
+from .nhart_academy_hall_icons import hall_icon_wave
+from .nhart_hero_portrait_repaint import portrait_repaint_wave
+from .nhart_inexhaustible_knowledge_art import inexhaustible_knowledge_wave
 
 AUTHORITY_CURRENT = (
     ('massedRanks', 'offensive_drills'), ('veteranCadre', 'defensive_drills'),
@@ -71,7 +86,7 @@ def _reverse_bridge_records(entries):
         if (row['sha256'], row['size'], row['approval']) != (new_hash, new_size, NEW_WISP_APPROVAL):
             raise ValueError('Released Wisp replacement record changed')
         row.update(sha256=old_hash, size=old_size, approval=OLD_WISP_APPROVAL)
-    return result
+    return ProjectedEntries(result, families)
 
 
 def released_predecessor_entries(entries, waves, digest):
@@ -83,6 +98,20 @@ def released_predecessor_entries(entries, waves, digest):
     presentation_wave(waves)
     backdrop_wave(waves)
     ability_wave(waves)
+    interface_status_wave(waves)
+    repaint_wave(waves)
+    flat_repaint_wave(waves)
+    retirement_wave(waves)
+    custom_button_retirement_wave(waves)
+    town_animation_wave(waves)
+    town_mask_wave(waves)
+    sylvan_ambush_wave(waves)
+    school_badge_wave(waves)
+    warcasting_wave(waves)
+    quartermaster_wave(waves)
+    hall_icon_wave(waves)
+    portrait_repaint_wave(waves)
+    inexhaustible_knowledge_wave(waves)
     matches = [i for i, wave in enumerate(waves) if wave['baselineArchiveSha256'] == BRIDGE_NEXT_ARCHIVE]
     if len(matches) != 1 or matches[0] == 0:
         raise ValueError('Missing exact released-art bridge boundary')
@@ -106,6 +135,11 @@ def released_predecessor_entries(entries, waves, digest):
 
 def baseline_payload_proof(row, payload):
     """Return an explicit proof kind; never fabricate an unavailable old payload."""
+    if payload is None:
+        from .nhart_retired_interface_icons import retired_row_proof
+        if retired_row_proof(row):
+            return 'verified-retired-entry'
+        raise ValueError('Historical baseline payload missing')
     actual_hash = hashlib.sha256(payload).hexdigest()
     replacement = WISP_REPLACEMENTS.get(row['resource'])
     if replacement and (row['sha256'], row['size'], row['approval']) == (replacement[0], replacement[1], OLD_WISP_APPROVAL):
@@ -116,6 +150,33 @@ def baseline_payload_proof(row, payload):
         from .nhart_water_ice_restoration import portrait_replacement_proof
         if portrait_replacement_proof(row, payload):
             return 'verified-released-replacement'
+        from .nhart_status_icon_repaint import repaint_replacement_proof
+        if repaint_replacement_proof(row, payload):
+            return 'verified-selected-replacement'
+        from .nhart_flat_interface_repaint import flat_replacement_proof
+        if flat_replacement_proof(row, payload):
+            return 'verified-selected-replacement'
+        from .nhart_academy_town_animation import town_animation_replacement_proof
+        if town_animation_replacement_proof(row, payload):
+            return 'verified-selected-replacement'
+        from .nhart_academy_town_masks import town_mask_replacement_proof
+        if town_mask_replacement_proof(row, payload):
+            return 'verified-selected-replacement'
+        from .nhart_academy_hall_icons import hall_icon_replacement_proof
+        if hall_icon_replacement_proof(row, payload):
+            return 'verified-selected-replacement'
+        from .nhart_hero_portrait_repaint import hero_portrait_replacement_proof
+        if hero_portrait_replacement_proof(row, payload):
+            return 'verified-selected-replacement'
+        from .nhart_support_cart_rework import cart_rework_replacement_proof
+        if cart_rework_replacement_proof(row, payload):
+            return 'verified-selected-replacement'
+        from .nhart_hero_portrait_detail import detail_replacement_proof
+        if detail_replacement_proof(row, payload):
+            return 'verified-selected-replacement'
+        from .nhart_hero_portrait_grade import grade_replacement_proof
+        if grade_replacement_proof(row, payload):
+            return 'verified-selected-replacement'
         raise ValueError('Historical baseline payload changed')
     return 'verified-matching-payload'
 
@@ -126,5 +187,5 @@ def initial_selection_history(entries, waves, digest):
     legacy, _ = released_predecessor_entries(entries, waves, digest)
     restoration = restoration_wave(waves)
     history = [wave for wave in waves if wave is not restoration]
-    return entries_before_wave(legacy, history, 0), legacy, {
-        name for wave in history for name in wave['resources']}
+    additions = {name for wave in history for name in wave['resources']}
+    return entries_before_wave(legacy, history, 0), legacy, additions.union(GOVERNOR_ICONS)

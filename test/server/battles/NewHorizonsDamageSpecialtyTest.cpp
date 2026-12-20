@@ -72,6 +72,15 @@ protected:
 			JsonNode(JsonPath::builtin("config/newHorizonsMagic")));
 
 		JsonNode heroRules(JsonPath::builtin("config/newHorizonsHeroes"));
+		// Keep the spell producers in this conversion test. Each later specialty
+		// retires one of them before the conversion marker can be attached.
+		for(const char * key : {"avleesGift", "wallOfFlame", "stonefall", "fireballPower"})
+			heroRules["revisedSpecialties"].Struct().erase(key);
+		// Optional book revisions 4 and 7 are indivisible. Keep all other revisions.
+		for(const char * hero : {"core:alamar", "core:jeddite", "core:deemer", "core:brissa",
+			"core:ciele", "core:labetha", "core:inteus", "core:aenain"})
+			heroRules["startingSkills"]["startingBookReplacements"].Struct().erase(hero);
+		heroRules.setOverrideFlag(true);
 		if(enableDamageSpecialtyRules)
 		{
 			heroRules["damageSpellSpecialties"]["version"].Integer() = 1;
@@ -83,9 +92,6 @@ protected:
 			// The later composite opt-in requires that block. A snapshot without
 			// damage conversion must not retain its dependent activation flag.
 			heroRules.Struct().erase("remainingSpellSpecialtyReplacements");
-			// This is a deliberately old saved snapshot; do not inherit the active
-			// preset's optional field while applying the map override.
-			heroRules.setOverrideFlag(true);
 		}
 		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, std::move(heroRules));
 	}

@@ -19,6 +19,7 @@
 #include "../entities/building/CBuilding.h"
 #include "../entities/hero/CHeroClass.h"
 #include "../entities/hero/CHero.h"
+#include "../entities/hero/LeadershipModeContent.h"
 #include "../entities/hero/NewHorizonsHeroRules.h"
 #include "../mapping/CMapEditManager.h"
 #include "../mapObjects/CGHeroInstance.h"
@@ -385,7 +386,10 @@ void CGameStateCampaign::giveCampaignBonusToHero(CGHeroInstance * hero)
 		case CampaignBonusType::SECONDARY_SKILL:
 		{
 			const auto & bonusValue = curBonus->getValue<CampaignBonusSecondarySkill>();
-			hero->setSecSkillLevel(bonusValue.skill, bonusValue.mastery, ChangeValueMode::ABSOLUTE);
+			// A replaced grant never lowers a rank the hero already holds, like an authored start.
+			const auto granted = leadershipModeContent::grantedSkill(gameState->leadershipMode, bonusValue.skill);
+			hero->setSecSkillLevel(granted, granted == bonusValue.skill ? bonusValue.mastery
+				: std::max<int>(hero->getSecSkillLevel(granted), bonusValue.mastery), ChangeValueMode::ABSOLUTE);
 			break;
 		}
 	}

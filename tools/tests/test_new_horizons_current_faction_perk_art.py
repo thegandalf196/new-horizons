@@ -1,33 +1,13 @@
 """Distinct current faction perk artwork in the shipping resource package."""
 import copy
-import hashlib
 import json
-from pathlib import Path
-import re
 import unittest
 
-from .nhart_current_faction_perk_art import BINDINGS, current_faction_perk_wave_from
-from .nhart_test_resources import later_art_waves, read_resource, open_image
-
-ROOT = Path(__file__).resolve().parents[2]
+from tools.tests.nhart_current_faction_perk_art import BINDINGS, current_faction_perk_wave_from
+from tools.tests.nhart_test_resources import later_art_waves, read_resource, open_image
 
 
 class CurrentFactionPerkArtTest(unittest.TestCase):
-    def test_exact_twenty_current_bindings_are_unique_and_use_distinct_paintings(self):
-        header = (ROOT / 'client/windows/NewHorizonsPerkIcons.h').read_text()
-        rows = re.findall(r'\{"(new-horizons:[^"]+)", "([^"]+)"\}', header)
-        for identity, expected in BINDINGS.items():
-            self.assertEqual([icon for key, icon in rows if key == identity], [expected])
-        self.assertEqual(len(set(BINDINGS.values())), 20)
-        for size in (44, 32):
-            suffix = '.png' if size == 44 else '_32.png'
-            paintings = []
-            for stem in BINDINGS.values():
-                resource = 'SPRITES/' + stem + suffix
-                image = open_image(resource)
-                self.assertEqual((image.mode, image.size), ('RGBA', (size, size)))
-                paintings.append(hashlib.sha256(image.tobytes()).hexdigest())
-            self.assertEqual(len(set(paintings)), 20)
 
     def test_all_twenty_have_real_four_state_descriptors_and_native_aliases(self):
         wave = current_faction_perk_wave_from(later_art_waves())

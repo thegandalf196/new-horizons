@@ -3,6 +3,7 @@
  * License: GNU General Public License v2.0 or later; see license.txt.
  */
 #include "StdInc.h"
+#include "../OriginalDataRequirement.h"
 #include "../mock/TinyMapGameTest.h"
 #include "../map/LegacyMapImportFixtures.h"
 #include "../../tools/native/SaveParityInput.h"
@@ -90,10 +91,13 @@ struct TemporarySave
 	}
 };
 
-TEST(SaveFormatHeaderTest, PriorFormatIsRejectedBeforeReadingPayloadWithoutChangingFile)
+using SaveFormatHeaderTest = vcmiTestData::OriginalDataTest;
+
+TEST_F(SaveFormatHeaderTest, PriorFormatIsRejectedBeforeReadingPayloadWithoutChangingFile)
 {
 	TemporarySave save;
 	const auto unsupported = static_cast<int32_t>(ESerializationVersion::NEW_HORIZONS_PASSIVE_FACTION_SKILLS);
+	ASSERT_LT(unsupported, static_cast<int32_t>(ESerializationVersion::MINIMAL));
 	{
 		std::ofstream output(save.path.string(), std::ios::binary);
 		output.write("VCMI", 4);
@@ -108,7 +112,7 @@ TEST(SaveFormatHeaderTest, PriorFormatIsRejectedBeforeReadingPayloadWithoutChang
 	}
 	catch(const std::runtime_error & error)
 	{
-		EXPECT_NE(std::string(error.what()).find("too old file format"), std::string::npos);
+		EXPECT_NE(std::string(error.what()).find("this save predates the current New Horizons rules"), std::string::npos);
 	}
 	EXPECT_EQ(save.contents(), original);
 }

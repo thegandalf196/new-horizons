@@ -25,5 +25,6 @@ bool finishStrike(const CBattleInfoCallback & battle, battle::CUnitState & actor
 void recordHostileKills(const CBattleInfoCallback & battle, const battle::Unit & actor,
 	const std::vector<BattleStackAttacked> & hits, int64_t * killedCreatures);
 /// Apply the accepted strike before presenting its confirmed Soul Harvest growth.
+void publishHarvest(CGameHandler &, const CBattleInfoCallback &, const BattleAttack &);
 void publishStrike(CGameHandler & handler, const CBattleInfoCallback & battle, BattleAttack & attack, bool harvested);
 }

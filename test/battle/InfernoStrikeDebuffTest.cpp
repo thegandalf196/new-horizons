@@ -5,21 +5,6 @@
 #include "../server/battles/InfernoStrikeDebuffFixture.h"
 #include "../../lib/bonuses/RecipientBonusOverlay.h"
 class InfernoStrikeDebuffTest : public InfernoStrikeDebuffFixture {};
-TEST_F(InfernoStrikeDebuffTest, CalhPhysicalGogAndMagicalMagogPrimaryShareTheSameEffect)
-{
-	prepare(true);
-	BattleAttackInfo shot(actor, victim, 0, true);
-	ASSERT_FALSE(shot.physicalDamage);
-	const auto magical = newHorizonsOrdinaryStrike::plan(*battle(), shot, 100);
-	ASSERT_EQ(magical.add.size(), 1u);
-	EXPECT_EQ(magical.add.front().type, BonusType::GENERAL_ATTACK_REDUCTION);
-	EXPECT_EQ(magical.add.front().val, 20);
-	auto * gog = addStack(BattleSide::ATTACKER, creatureByName("core:gog"), BattleHex(2, 3), 10);
-	shot.attacker = gog; shot.physicalDamage = true;
-	const auto physical = newHorizonsOrdinaryStrike::plan(*battle(), shot, 100);
-	ASSERT_EQ(physical.add.size(), 1u);
-	EXPECT_EQ(physical.add.front().toJsonNode(), magical.add.front().toJsonNode());
-}
 TEST_F(InfernoStrikeDebuffTest, CalhReducesExistingOrdinaryAttackDamageWithoutAffectingDefense)
 {
 	prepare(true, false);

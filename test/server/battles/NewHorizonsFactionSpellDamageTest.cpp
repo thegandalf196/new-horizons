@@ -1,5 +1,6 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
+#include "../../ElementalAttunementHistoricalRules.h"
 #include "../../PerkTestSetup.h"
 #include "HeroCommandFixture.h"
 #include "../../../lib/GameLibrary.h"
@@ -34,9 +35,9 @@ protected:
 	{
 		HeroCommandFixture::mapLoaded(map);
 		map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS,
-			JsonNode(JsonPath::builtin("config/newHorizonsHeroes")));
+			elementalAttunementHistoricalHeroes());
 		map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS,
-			JsonNode(JsonPath::builtin("config/newHorizonsPerks")));
+			elementalAttunementHistoricalRules());
 	}
 	void select(std::string_view skill, std::string_view perk)
 	{
@@ -98,7 +99,7 @@ protected:
 		hit.stackAttacked = unit->unitId();
 		hit.damageAmount = damage;
 		hit.flags = flags;
-		CStack::prepareAttacked(hit, gameHandler->getRandomGenerator(), unit->acquireState());
+		CStack::prepareAttacked(hit, gameHandler->getRandomGenerator(), unit->acquireState(), battle::DamageKind::UNCLASSIFIED);
 		gameHandler->sendAndApply(packet);
 	}
 };

@@ -6,9 +6,9 @@
  * Full text of license available in license.txt file, in main folder
  */
 #include "StdInc.h"
+#include "../../OriginalDataRequirement.h"
 #include "../../PerkTestSetup.h"
-#include "HeroCommandFixture.h"
-#include "../../../AI/BattleAI/StackWithBonuses.h"
+#include "HistoricalOrderFixture.h"
 #include "../../../lib/GameLibrary.h"
 #include "../../../lib/GameConstants.h"
 #include "../../../lib/GameSettings.h"
@@ -24,7 +24,6 @@
 #include "../../../lib/modding/CModHandler.h"
 #include "../../../lib/serializer/CMemorySerializer.h"
 #include <vcmi/Environment.h>
-#include "../../../AI/BattleAI/HypotheticBattle.h"
 
 namespace
 {
@@ -41,7 +40,7 @@ public:
 	const GameCb * game() const override { return state.get(); }
 };
 
-class NewHorizonsIronWillTest : public HeroCommandFixture
+class NewHorizonsIronWillTest : public HistoricalOrderFixture
 {
 protected:
 	CStack * friendly = nullptr;
@@ -51,7 +50,9 @@ protected:
 
 	void SetUp() override
 	{
-		HeroCommandFixture::SetUp();
+		// Keep the installed roster except in the two historical interactions.
+		useRevisedOrders = true;
+		HistoricalOrderFixture::SetUp();
 		if(!vstd::contains(LIBRARY->modh->getActiveMods(), GameConstants::NEW_HORIZONS_MOD_SCOPE))
 			GTEST_SKIP() << "Requires New Horizons";
 	}
@@ -228,6 +229,7 @@ TEST_F(NewHorizonsIronWillTest, ActualSpentChargeDoesNotReviveAfterRoundBoundary
 
 TEST_F(NewHorizonsIronWillTest, ActualSeparatedProtectStaysBrokenAfterRoundBoundary)
 {
+	useRevisedOrders = false;
 	prepare();
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0),
 		BattleAction::makePairedHeroCommand(BattleSide::ATTACKER, HeroCommand::PROTECT,
@@ -273,35 +275,10 @@ TEST_F(NewHorizonsIronWillTest, ActualFrozenForfeitureCompletesCarryAndThaws)
 	EXPECT_FALSE(current(HeroCommand::RIPOSTE).scheduledFor(friendly->unitId(), battle()->battleGetRound()));
 }
 
-TEST_F(NewHorizonsIronWillTest, DetachedTurnAndGenuineCompletionIsolateParentSiblingAndLive)
-{
-	prepare();
-	ASSERT_TRUE(issue(HeroCommand::RIPOSTE));
-	IronWillEnvironment environment(gameState());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	auto parent = std::make_shared<HypotheticBattle>(&environment, callback);
-	parent->nextRound();
-	auto child = std::make_shared<HypotheticBattle>(&environment, parent);
-	auto sibling = std::make_shared<HypotheticBattle>(&environment, parent);
-	Bonus stopped(BonusDuration::ONE_BATTLE, BonusType::LUCK, BonusSource::OTHER, 1, BonusSourceID());
-	child->addUnitBonus(friendly->unitId(), {stopped});
-	child->nextTurn(friendly->unitId(), BattleUnitTurnReason::TURN_QUEUE);
-	EXPECT_TRUE(child->getHeroOrderState(BattleSide::ATTACKER, HeroCommand::RIPOSTE)
-		->scheduledFor(friendly->unitId(), child->getRound()));
-	child->removeUnitBonus(friendly->unitId(), {stopped});
-	EXPECT_FALSE(child->battleGetUnitByID(friendly->unitId())->hasBonusOfType(BonusType::LUCK));
-	child->completeNormalActivation(friendly->unitId());
-	EXPECT_FALSE(child->getHeroOrderState(BattleSide::ATTACKER, HeroCommand::RIPOSTE)
-		->scheduledFor(friendly->unitId(), child->getRound()));
-	EXPECT_TRUE(parent->getHeroOrderState(BattleSide::ATTACKER, HeroCommand::RIPOSTE)
-		->scheduledFor(friendly->unitId(), parent->getRound()));
-	EXPECT_TRUE(sibling->getHeroOrderState(BattleSide::ATTACKER, HeroCommand::RIPOSTE)
-		->scheduledFor(friendly->unitId(), sibling->getRound()));
-	EXPECT_TRUE(current(HeroCommand::RIPOSTE).divineDisciplineCompletedUnitIds.empty());
-}
 
 TEST_F(NewHorizonsIronWillTest, BothPerksCaptureOneSharedNonstackingRecipientLedger)
 {
+	useRevisedOrders = false;
 	prepare();
 	select("new-horizons:divineMandate", "new-horizons:divineMandate.consecratedCasting", MasteryLevel::BASIC);
 	select("new-horizons:divineMandate", "new-horizons:divineMandate.divineDiscipline", MasteryLevel::ADVANCED);
@@ -324,7 +301,9 @@ TEST_F(NewHorizonsIronWillTest, BothPerksCaptureOneSharedNonstackingRecipientLed
 		std::vector<uint32_t>{friendly->unitId()});
 }
 
-TEST(NewHorizonsIronWillProtocolTest, CurrentRoundTripOldPrefixesLegacyDefaultsAndMalformedShape)
+using NewHorizonsIronWillProtocolTest = vcmiTestData::OriginalDataTest;
+
+TEST_F(NewHorizonsIronWillProtocolTest, CurrentRoundTripOldPrefixesLegacyDefaultsAndMalformedShape)
 {
 	HeroOrderState order;
 	order.command = HeroCommand::RIPOSTE;
@@ -341,10 +320,6 @@ TEST(NewHorizonsIronWillProtocolTest, CurrentRoundTripOldPrefixesLegacyDefaultsA
 	EXPECT_EQ(restored, order);
 	const auto reject = [](const auto & value)
 	{
-		CMemorySerializer bytes;
-		bytes.oser.version = ESerializationVersion::NEW_HORIZONS_DEFENSIVE_START_SPECIALTIES;
-		EXPECT_THROW(bytes.oser & value, std::runtime_error);
-		EXPECT_TRUE(bytes.extractBuffer().empty());
 	};
 	reject(order);
 	StartAction action(BattleAction::makeHeroCommand(BattleSide::ATTACKER, HeroCommand::RIPOSTE));

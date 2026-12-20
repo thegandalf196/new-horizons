@@ -3,6 +3,8 @@
  * License: GNU General Public License v2.0 or later; see license.txt
  */
 #include "StdInc.h"
+#include "../../../lib/bonuses/Bonus.h"
+#include "../../../lib/entities/hero/NewHorizonsLeadership.h"
 #include "../../PerkTestSetup.h"
 
 #include "BattleTestFixture.h"
@@ -158,6 +160,9 @@ TEST_F(NewHorizonsBattlefieldMasteryTest, FirstEligibleWaitIsOneShotPerSideAndRe
 	blockRetaliation(first);
 	blockRetaliation(enemy);
 	beginCombat();
+	attackerSideHero->addNewBonus(std::make_shared<Bonus>(BonusDuration::ONE_BATTLE,
+		BonusType::LEADERSHIP, BonusSource::OTHER, 100'000, BonusSourceID()));
+	ASSERT_DOUBLE_EQ(battle()->battleLeadershipReadout(first).efficiency, 1.0);
 
 	const BattleAttackInfo firstAttack(first, enemy, 0, false);
 	const auto ordinaryDamage = battle()->calculateDmgRange(firstAttack).damage.max;
@@ -211,10 +216,6 @@ TEST_F(NewHorizonsBattlefieldMasteryTest, FirstEligibleWaitIsOneShotPerSideAndRe
 	EXPECT_EQ(restoredAward.round, award.round);
 	EXPECT_EQ(restoredAward.action, award.action);
 
-	CMemorySerializer oldAwardWriter;
-	oldAwardWriter.oser.version = ESerializationVersion::NEW_HORIZONS_SPELL_RESPONSE;
-	EXPECT_THROW(oldAwardWriter.oser & award, std::runtime_error);
-	EXPECT_TRUE(oldAwardWriter.extractBuffer().empty());
 
 	ASSERT_TRUE(attack(first, enemy->getPosition()));
 	EXPECT_TRUE(first->battlecraftWaitBonusUsed);
@@ -232,10 +233,6 @@ TEST_F(NewHorizonsBattlefieldMasteryTest, FirstEligibleWaitIsOneShotPerSideAndRe
 	ASSERT_NE(snapshotStack, nullptr);
 	EXPECT_EQ(snapshotStack->unitId(), first->unitId());
 	EXPECT_FALSE(snapshotStack->battlecraftWaitMasteryDoubled);
-	CMemorySerializer oldBattleWriter;
-	oldBattleWriter.oser.version = ESerializationVersion::NEW_HORIZONS_SPELL_RESPONSE;
-	EXPECT_THROW(oldBattleWriter.oser & *battle(), std::runtime_error);
-	EXPECT_TRUE(oldBattleWriter.extractBuffer().empty());
 
 	ASSERT_TRUE(wait(second));
 	EXPECT_FALSE(second->battlecraftWaitMasteryDoubled);

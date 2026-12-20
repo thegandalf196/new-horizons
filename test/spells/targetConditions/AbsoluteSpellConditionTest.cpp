@@ -8,6 +8,7 @@
  *
  */
 #include "StdInc.h"
+#include "../../OriginalDataRequirement.h"
 
 #include "TargetConditionItemFixture.h"
 #include "../../../lib/bonuses/BonusParameters.h"
@@ -20,6 +21,7 @@ using namespace ::testing;
 class AbsoluteSpellConditionTest : public TargetConditionItemTest, public WithParamInterface<tuple<int32_t, int32_t> >
 {
 public:
+	static void SetUpTestSuite() { VCMI_TEST_REQUIRE_ORIGINAL_DATA(); }
 	int32_t immuneSpell;
 	int32_t castSpell;
 
@@ -27,6 +29,7 @@ public:
 	{
 		EXPECT_CALL(unitMock, getAllBonuses(_, _)).Times(AtLeast(1));
 		EXPECT_CALL(unitMock, getTreeVersion()).Times(AtLeast(0));
+		EXPECT_CALL(mechanicsMock, battle()).WillRepeatedly(Return(nullptr));
 		EXPECT_CALL(mechanicsMock, getSpellIndex()).WillRepeatedly(Return(castSpell));
 		EXPECT_CALL(mechanicsMock, getSpellId()).WillRepeatedly(Return(SpellID(castSpell)));
 	}

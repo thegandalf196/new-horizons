@@ -91,7 +91,7 @@ public:
 	void serialize(Handler & h)
 	{
 		if(h.saving)
-			validateTrainingSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_RECRUITMENT_TRAINING), h.hasFeature(Handler::Version::NEW_HORIZONS_DIPLOMACY_COHORTS));
+			validateTrainingSerialization();
 		if(h.saving)
 			validateArmyBonusSerialization(BonusSerializationContext::fromHandler(h));
 		h & static_cast<CGObjectInstance &>(*this);

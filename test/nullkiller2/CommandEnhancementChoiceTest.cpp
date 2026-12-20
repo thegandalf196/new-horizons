@@ -4,6 +4,7 @@
 #include "../../AI/Nullkiller2/Analyzers/CommandSkillValue.h"
 #include "../../AI/Nullkiller2/Analyzers/HeroManager.h"
 #include "../server/battles/BattleTestFixture.h"
+#include "../hero/HistoricalCapabilityRules.h"
 #include "../../lib/entities/hero/NewHorizonsHeroRules.h"
 
 namespace
@@ -82,10 +83,22 @@ TEST(CommandArmyUnlockValueTest, CountsEliteChampionAndRepeatingAwardsWithoutCre
 	EXPECT_FLOAT_EQ(NK2AI::commandArmyUnlockValue(3, 2), 0);
 }
 
-class CommandClassSkillScoreTest : public BattleTestFixture {};
+class CommandClassSkillScoreTest : public BattleTestFixture
+{
+protected:
+	bool captureArmyCommand = false;
+
+	void mapLoaded(CMap * loaded) override
+	{
+		BattleTestFixture::mapLoaded(loaded);
+		if(captureArmyCommand)
+			loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_CAPABILITIES, historicalCapabilityRulesV5());
+	}
+};
 
 TEST_F(CommandClassSkillScoreTest, AuthorityAddsTheSameImmediateRankUnlockValueToCapturedClassPrior)
 {
+	captureArmyCommand = true;
 	startGame();
 	const SecondarySkill skill(SecondarySkill::decode("new-horizons:authority"));
 	const auto rules = attackerSideHero->getArmyCommandRules();

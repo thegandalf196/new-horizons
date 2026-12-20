@@ -10,19 +10,22 @@
 
 #pragma once
 #include "NewHorizonsForestAmbushState.h"
+#include "SylvanAmbushState.h"
 
 #include <typeinfo>
 
 #include "BattleUnitTurnReason.h"
 #include "CUnitAmmo.h"
 #include "CHealth.h"
+#include "UnitStateRevision.h"
 #include "NewHorizonsConfusionState.h"
 #include "DreadCavalryState.h"
 #include "UnitShieldState.h"
+#include "TentRiderState.h"
+#include "CartIgnition.h"
 #include "CreatureAbility.h"
 #include "Unit.h"
 #include "../bonuses/BonusCache.h"
-
 #include <vector>
 
 class CStack;
@@ -30,11 +33,7 @@ class JsonSerializeFormat;
 class JsonNode;
 class UnitChanges;
 class CBattleInfoCallback;
-
-namespace vstd
-{
-	class RNG;
-}
+namespace vstd { class RNG; }
 
 class ProjectedBonusView;
 
@@ -54,17 +53,11 @@ class DLL_LINKAGE CUnitState : public Unit
 	friend class PreparedStackStateTransfer;
 	friend class PreparedBattleUnitRoots;
 public:
-	bool cloned;
-	bool defending;
-	bool drainedMana;
-	bool fear;
-	bool hadMorale;
+	bool cloned, defending, movedDefendStance, movedThisActivation, drainedMana, fear, hadMorale;
 	/// Origin of this unit\'s current genuine activation, not its round-long Morale history.
 	/// Only the captured current combat rule arms this; continuations preserve it.
 	bool moraleExtraActivation = false;
 	bool castSpellThisTurn;
-	bool ghost;
-	bool ghostPending;
 	bool movedThisRound;
 	/// Pending forced activation and battle-long Confusion result history.
 	/// Ordinary round/activation boundaries do not clear this value implicitly.
@@ -79,11 +72,12 @@ public:
 	/// Cleave may create at most one automatic follow-up strike in a genuine
 	/// creature activation. Hero actions and same-activation continuations keep it.
 	bool cleaveUsedThisActivation;
-	/// A ranged follow-up damage multiplier, persisted until used or declined.
-	/// Zero means no pending shot; values from 1 to 100 are valid percentages.
+	/// A ranged follow-up damage multiplier, kept until used or declined: 0 (none) or a 1-100 percentage.
 	int32_t rangedFollowUpDamagePercent = 0;
-	/// Positive Luck earned by this actor's own still-open attack sequence.
-	/// Master Gunner holds it across the separately selected second shot.
+	/// Quartermaster Spare Parts: this Cart's or Tent's first hit of the battle removes no hit marker.
+	bool sparePartReady = false;
+	int32_t capacitorShredBasisPoints = 0; ///< Arcane Capacitor: MDR basis points removed by Mage shots, for the whole combat.
+	/// Positive Luck earned by this actor's own still-open attack sequence (Master Gunner keeps it for the second shot).
 	bool luckyOwnAttackSequence = false;
 	/// Round in which this stack last used Archery's once-per-round Counterfire.
 	int32_t archeryCounterfireRound = -1;
@@ -92,6 +86,7 @@ public:
 	/// Accepted Wait arms Overwatch until the next genuine activation. Usage is
 	/// independent of Counterfire and survives readiness expiry within a round.
 	ForestAmbushState forestAmbush;
+	SylvanAmbushState sylvanAmbush;
 	int32_t battlecraftOverwatchReadyRound = -1;
 	int32_t battlecraftOverwatchUsedRound = -1;
 	/// Nonstacking derived retaliation: excludes the granting Morale activation.
@@ -114,6 +109,7 @@ public:
 	int32_t noQuarterMoraleActivationsRemaining;
 	/// Earned personal Bloodrage percentage: historical one-increment crossing or revised two-increment first damage.
 	int32_t personalBloodrageIncrement = 0;
+	int32_t opportunityAttacksUsed = 0;
 	/// Battle-long one-shot receipt; healing, death and round changes never rearm it.
 	bool veteranCohesionEarned = false;
 	int32_t ordinarySpecialtyLastRound = -1;
@@ -176,34 +172,38 @@ public:
 	/// Round in which this Defending stack first reflected a melee hit for Toxic Spines.
 	int32_t bulwarkToxicSpinesRound;
 	/// Saved physical Poison potency and remaining real-activation ticks (not SPELL_EFFECT bonuses).
+	bool equipmentPoison = false;
 	int64_t physicalPoisonBaseDamage;
 	int32_t physicalPoisonActivationsRemaining;
 	int32_t physicalPoisonSourceStackId;
 	BattleSide physicalPoisonSpellSide = BattleSide::NONE;
 	creatureAbility::Descriptor physicalPoisonDescriptor;
 	BattleSide physicalPoisonSpellOrigin() const override { return physicalPoisonSpellSide; }
-	/// Separate Guardian Spirit buffer; only physical creature damage can consume it.
 	RedemptionShieldState redemptionShield;
+	ArcaneWardShieldState arcaneWard;
+	TentRiderState tentRiders;
+	CartIgnitionState cartIgnition;
 	bool completedActionThisRound = false;
 	int64_t guardianSpiritHitPoints = 0;
 	int32_t guardianSpiritRoundsRemaining = 0;
 
 	CCasts casts;
 	CRetaliations counterAttacks;
-	CHealth health;
 	CShots shots;
-
 	///id of alive clone of this stack clone if any
 	si32 cloneID;
 
-	///position on battlefield; -2 - keep, -3 - lower tower, -4 - upper tower
-	BattleHex position;
-
 	CUnitState();
-
+	/// Plain-state revision; UnitStateRevision.h states exactly what changes it.
+	uint64_t getStateRevision() const noexcept { return stateRevision.value(); }
+	const CHealth & getHealth() const noexcept { return health; }
+	HealthEdit editHealth() noexcept { return {health, stateRevision}; }
+	void setHealth(const CHealth & value);
+	bool isGhostPending() const noexcept { return ghostPending; }
+	void setGhost(bool value) noexcept { ghost = value; stateRevision.bump(); }
+	void setGhostPending(bool value) noexcept { ghostPending = value; stateRevision.bump(); }
 	CUnitState(const CUnitState & other) = delete;
 	CUnitState(CUnitState && other) = delete;
-
 	CUnitState & operator= (const CUnitState & other);
 	CUnitState & operator= (CUnitState && other) = delete;
 
@@ -236,7 +236,7 @@ public:
 
 	bool ableToRetaliate() const override;
 	bool alive() const override;
-	bool isGhost() const override;
+	bool isGhost() const final { return ghost; }
 	bool isFrozen() const override;
 	bool isNewHorizonsFrozen() const;
 	int32_t frozenLastAppliedRound() const;
@@ -268,6 +268,9 @@ public:
 	int32_t getCount() const override;
 	int32_t getCurrentOriginalCreatureCount() const override;
 	int32_t getFirstHPleft() const override;
+	bool hasSparePart() const override { return sparePartReady; }
+	int32_t magicalProtectionShredBasisPoints() const override { return capacitorShredBasisPoints; }
+	BattleHex burningIgnitionHex() const override { return cartIgnition.hex; }
 	std::optional<int64_t> maximumBodyDamageForCasualties(int32_t casualties) const override;
 	int32_t getUnusableRemains() const override;
 	int32_t getPersonalBloodrageIncrement() const override { return personalBloodrageIncrement; }
@@ -283,6 +286,8 @@ public:
 	int64_t getGuardianSpiritHitPoints() const override;
 	int64_t getRedemptionShieldHitPoints() const override;
 	int64_t getRedemptionShieldCapacity() const override;
+	int64_t getArcaneWardHitPoints() const override { return alive() ? arcaneWard.remaining : 0; }
+	int64_t getArcaneWardCapacity() const override { return alive() ? arcaneWard.capacity : 0; }
 	bool hasCompletedActionThisRound() const override { return completedActionThisRound; }
 	void synchronizeRedemptionShield();
 	int64_t gainRedemptionShield(int64_t lostMaximumHP, int conversionBasisPoints, bool alliedHalfRate);
@@ -291,6 +296,7 @@ public:
 		bool bypassTemporaryHitPoints = false);
 	int32_t getGuardianSpiritRoundsRemaining() const override;
 	int32_t magicResistance() const override;
+	newHorizonsCartEffects::UnitPassives cartPassives() const override;
 	int32_t intrinsicMagicalDamageReductionPercent() const override;
 	int32_t intrinsicPhysicalDamageReductionPercent() const override;
 	newHorizonsNecromancy::CombatPassives necromancyCombatPassives() const override;
@@ -319,8 +325,8 @@ public:
 	virtual void onBattleFormChanged();
 	int32_t getBattleFormViewRevision() const;
 
-	BattleHex getPosition() const override;
-	void setPosition(const BattleHex & hex) override;
+	BattleHex getPosition() const final { return position; }
+	void setPosition(const BattleHex & hex) final { position = hex; stateRevision.bump(); }
 	int32_t getInitiative(int turn = 0) const override;
 	uint8_t getRangedFullDamageDistance() const;
 	uint8_t getShootingRangeDistance() const;
@@ -330,6 +336,8 @@ public:
 
 	bool canMove(int turn = 0) const override;
 	bool defended(int turn = 0) const override;
+	bool holding(int turn = 0) const override;
+	bool hasMovedThisActivation() const override { return movedThisActivation; }
 	bool moved(int turn = 0) const override;
 	bool willMove(int turn = 0) const override;
 	bool waited(int turn = 0) const override;
@@ -360,13 +368,19 @@ public:
 	void damageShadowGiftSacrifice(int64_t & amount);
 	void addShadowGiftMaximumHealthLoss(int64_t amount);
 	HealInfo heal(int64_t & amount, EHealLevel level, EHealPower power) override;
+	/// Casualty-only equipment recovery preserves every surviving wound.
+	int64_t casualtyRestorationCapacity(int64_t requested, EHealPower power) const;
+	HealInfo restoreCasualties(int64_t & amount, EHealPower power);
 	int64_t healingCapacity(int64_t requested, EHealLevel level, EHealPower power) const override;
 	/// Native Rebirth recreates a body; never exported as a Lua healing bypass.
 	HealInfo recreateAfterNativeRebirth(int64_t & amount);
+	HealInfo reanimateForEternalServitude(int64_t & amount);
 
 	void localInit(const IUnitEnvironment * env_);
 	/// Bind copied/prepared state to its environment without resetting values.
 	void bindStateEnvironment(const IUnitEnvironment * env_) noexcept;
+	/// Binds this copy to the environment `other` is bound to, without exposing it.
+	void bindStateEnvironmentOf(const CUnitState & other) noexcept { bindStateEnvironment(other.env); }
 	/// Identity only; does not expose, acquire or change the environment.
 	bool usesStateEnvironment(const IUnitEnvironment & expected) const noexcept { return env == &expected; }
 
@@ -387,7 +401,7 @@ public:
 
 	void afterGetsTurn(BattleUnitTurnReason reason);
 
-	/// Non-mutating near-term Regeneration forecast, clamped to surviving wounds.
+	/// Non-mutating near-term Regeneration forecast, clamped to wounds plus restorable casualties.
 	int64_t regenerationProjectedHeal() const;
 	/// Preserve current creature HP when a per-creature health capacity is raised.
 	/// Rear survivors become grouped health cohorts; this never heals or resurrects.
@@ -405,10 +419,10 @@ public:
 	int32_t getCapacityHealthReferenceMax() const;
 	/// Clear the non-compounding max-health baseline after its source effects are gone.
 	void clearCapacityHealthReference();
-	/// Mark actual new wounds on the top surviving creature using the saved rate.
-	void recordRegenerationWounds(int64_t newWoundHealth);
-	/// Consume all marks at activation start, returning only healable surviving wounds.
-	int64_t consumeRegenerationMarks();
+	/// Mark the saved rate of creature HP lost, casualties included, while Regeneration is active.
+	void markRegenerationDamage(int64_t creatureHealthLost);
+	/// Spend all marks at activation start: wounds first, then eligible casualties under Cure's rules.
+	HealInfo spendRegenerationMarks();
 
 	bool archeryCrossfireAvailable(BattleSide side, uint32_t currentShooter, int32_t round) const;
 	void archeryRecordCrossfireDamage(BattleSide side, uint32_t shooter, int32_t round);
@@ -418,9 +432,13 @@ public:
 	void onRemoved();
 
 private:
+	void serializeJsonActivationState(JsonSerializeFormat & handler);
+	void serializeJsonDefenseState(JsonSerializeFormat & handler);
+	void serializeJsonRecoveryState(JsonSerializeFormat & handler);
+	void serializeJsonBodyState(JsonSerializeFormat & handler);
 	void clearDeadUnitTransientState();
-	int64_t rawHealingCapacity(int64_t requested, EHealLevel level, EHealPower power) const;
-	HealInfo applyHealing(int64_t & amount, EHealLevel level, EHealPower power, bool receivedBenefit);
+	int64_t rawHealingCapacity(int64_t requested, EHealLevel level, EHealPower power, bool healSurvivingWounds = true) const;
+	HealInfo applyHealing(int64_t & amount, EHealLevel level, EHealPower power, bool receivedBenefit, bool healSurvivingWounds = true);
 	void constrainVowDamage(int64_t & amount, const DamageContext * context, bool bypassTemporaryHitPoints) const;
 	void absorbShields(int64_t & amount, DamageProvenance provenance, bool bypassTemporaryHitPoints,
 		const DamageContext * context);
@@ -437,19 +455,24 @@ private:
 	bool validStateCreature(CreatureID id) const;
 	void serializeStateCreature(JsonSerializeFormat & handler, const std::string & field, CreatureID & id) const;
 	const IUnitEnvironment * env = nullptr;
+	UnitStateRevision stateRevision; // Runtime only: never copied, exchanged or saved.
+	CHealth health;
+	///position on battlefield; -2 - keep, -3 - lower tower, -4 - upper tower
+	BattleHex position;
+	bool ghost, ghostPending;
 	/// Environment identity only: rebound with env, never copied as gameplay state.
 	const CBattleInfoCallback * warfareContext = nullptr;
 	int warfareStatBonus() const;
 	int32_t activationMovementBonus = 0;
 	int32_t frozenAppliedRound = -1;
-	int64_t phantomInitialIntegrity = 0;
-	int64_t phantomIntegrity = 0;
+	int64_t phantomInitialIntegrity = 0, phantomIntegrity = 0;
+	void setPhantomIntegrity(int64_t value) noexcept { phantomIntegrity = value; stateRevision.bump(); }
 	int32_t phantomRoundsRemaining = 0;
 	int64_t phantomShadowGiftMaximumHealthLost = 0;
 	int32_t capacityHealthReferenceMax = 0;
 	CHealth battleFormOriginalHealth;
-	CreatureID battleFormCreatureId = CreatureID(-1);
-	CreatureID battleFormOriginalCreatureId = CreatureID(-1);
+	HealthEdit editOriginalHealth() noexcept { return {battleFormOriginalHealth, stateRevision}; }
+	CreatureID battleFormCreatureId = CreatureID(-1), battleFormOriginalCreatureId = CreatureID(-1);
 	int32_t battleFormRoundsRemaining = 0;
 	bool battleFormRestorationPending = false;
 	int32_t battleFormOriginalMaxHealth = 0;
@@ -460,14 +483,8 @@ private:
 	int32_t battleFormOriginalCapacityRegenerationRemainderTenths = 0;
 	int32_t battleFormViewRevision = 0;
 
-	BonusCachePerTurn initiativeBasePerTurn;
-	BonusCachePerTurn initiativeBasePresencePerTurn;
-	BonusCachePerTurn initiativePercentPerTurn;
-	BonusCachePerTurn initiativeFlatPerTurn;
-	BonusCachePerTurn stackSpeedPerTurn;
-	BonusCachePerTurn initiativeSpeedWithoutSlowPerTurn;
-	BonusCachePerTurn movementRangePerTurn;
-	BonusCachePerTurn immobilizedPerTurn;
+	BonusCachePerTurn initiativeBasePerTurn, initiativeBasePresencePerTurn, initiativePercentPerTurn, initiativeFlatPerTurn;
+	BonusCachePerTurn stackSpeedPerTurn, initiativeSpeedWithoutSlowPerTurn, movementRangePerTurn, immobilizedPerTurn;
 	UnitBonusValuesProxy bonusCache;
 
 	void reset();
@@ -478,6 +495,7 @@ private:
 DLL_LINKAGE bool hasCasualtyProvenanceState(const JsonNode & unitSnapshot);
 /// Validates raw Overwatch round markers without modifying a unit. Missing
 /// legacy fields mean inactive; noninteger/out-of-range markers are rejected.
+DLL_LINKAGE bool hasEternalServitudeState(const JsonNode & unitSnapshot);
 DLL_LINKAGE bool hasOverwatchState(const JsonNode & unitSnapshot);
 DLL_LINKAGE bool hasMoraleActivationState(const JsonNode & unitSnapshot);
 DLL_LINKAGE bool hasHeroicSpiritState(const JsonNode & unitSnapshot);

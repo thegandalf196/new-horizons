@@ -1,0 +1,2538 @@
+{
+	"note": "Record of CI/check_magic_resistance_sources.py. Every name starts as notYet; a slice of the magical cutover moves the files it resolves to migrated or outside, per name or per file.",
+	"bonuses": {
+		"SPELL_DAMAGE_REDUCTION": {
+			"status": "notYet",
+			"missing": "Magical cutover: this older bonus is read by its own fold; under the Resistance rules it must be bridged into Magic Resistance or replaced by a RESISTANCE grant.",
+			"files": {
+				"Mods/new-horizons/Content/config/spells/newHorizons.json": 4,
+				"Mods/new-horizons/mod.json": 1,
+				"Mods/vcmi/Content/config/translations/chinese.json": {
+					"count": 5,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/czech.json": {
+					"count": 5,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/dutch.json": {
+					"count": 5,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/english.json": {
+					"count": 5,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/filipino.json": {
+					"count": 5,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/french.json": {
+					"count": 5,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/german.json": {
+					"count": 5,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/hungarian.json": {
+					"count": 5,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/italian.json": {
+					"count": 5,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/japanese.json": {
+					"count": 5,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/latvian.json": {
+					"count": 5,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/lithuanian.json": {
+					"count": 5,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/polish.json": {
+					"count": 5,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/portuguese.json": {
+					"count": 5,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/romanian.json": {
+					"count": 5,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/russian.json": {
+					"count": 5,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/serbian.json": {
+					"count": 5,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/spanish.json": {
+					"count": 5,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/swedish.json": {
+					"count": 5,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/tchinese.json": {
+					"count": 5,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/turkish.json": {
+					"count": 5,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/ukrainian.json": {
+					"count": 5,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/vietnamese.json": {
+					"count": 5,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"client/battle/ElementalTidePresentation.cpp": 1,
+				"config/bonuses.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Description of the bonus type; it stays while the type exists."
+				},
+				"config/newHorizonsHeroes.json": 1,
+				"config/schemas/newHorizonsHeroes.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Schema of the bonus names a mod may write; it follows the enum."
+				},
+				"config/schemas/newHorizonsPerks.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Schema of the bonus names a mod may write; it follows the enum."
+				},
+				"config/spells/timed.json": 4,
+				"lib/CCreatureHandler.cpp": 6,
+				"lib/battle/CommandArmyBonuses.cpp": 3,
+				"lib/battle/MagicalCreatureAttackDamage.cpp": 1,
+				"lib/battle/NewHorizonsConfluxCombatSpecialties.cpp": 1,
+				"lib/battle/NewHorizonsElementalTides.cpp": 1,
+				"lib/battle/NewHorizonsMagicalAbilityDamage.cpp": 3,
+				"lib/battle/NewHorizonsRampartSpecialties.cpp": 2,
+				"lib/battle/NewHorizonsRampartSpecialties.h": 1,
+				"lib/battle/resistance/ResistanceMagicBridge.cpp": {
+					"count": 1,
+					"status": "migrated",
+					"note": "The bridge itself: reads the older bonus as Magic Resistance for the resolver. No caller yet."
+				},
+				"lib/battle/resistance/ResistanceMagicBridge.h": {
+					"count": 1,
+					"status": "migrated",
+					"note": "The bridge itself: reads the older bonus as Magic Resistance for the resolver. No caller yet."
+				},
+				"lib/bonuses/BonusCustomTypes.cpp": 1,
+				"lib/bonuses/BonusEnum.h": {
+					"count": 2,
+					"status": "outside",
+					"reason": "The declaration of the bonus type; it stays until the type is deleted with the older rules."
+				},
+				"lib/combatScripts/nativeEvents/NativeAttackEventRules.cpp": 1,
+				"lib/entities/hero/NewHorizonsPassiveSpecialtyBonuses.cpp": 1,
+				"lib/entities/hero/OrdinaryCreatureSpecialtyRegistry.cpp": 1,
+				"lib/nativeRules/MechanicsAuthoring.cpp": 4,
+				"lib/nativeRules/PreparedPilotRules.cpp": 1,
+				"lib/spells/MagicalDamageReduction.cpp": 6,
+				"lib/spells/NewHorizonsMetamagicEffects.cpp": 1,
+				"lib/spells/NewHorizonsMetamagicTimedStatus.cpp": 1,
+				"lib/spells/NewHorizonsTimedUtility.cpp": 3,
+				"lib/spells/RecipientTimedSpellEffectPreview.cpp": 1,
+				"lib/spells/effects/native/Damage.cpp": 2,
+				"lib/spells/effects/native/TimedPower.cpp": 1,
+				"server/CGameHandler.cpp": 1
+			}
+		},
+		"SPELL_DAMAGE_REDUCTION_BASIS_POINTS": {
+			"status": "notYet",
+			"missing": "Magical cutover: this older bonus is read by its own fold; under the Resistance rules it must be bridged into Magic Resistance or replaced by a RESISTANCE grant.",
+			"files": {
+				"lib/battle/NewHorizonsConfluxCombatSpecialties.cpp": {
+					"count": 1,
+					"status": "migrated",
+					"note": "Avlee's Gift gives its final Magic Resistance (10 + 0.5 per hero level, at most 20) in basis points; the bridge reads it at face value"
+				},
+				"Mods/new-horizons/Content/config/spells/newHorizons.json": 8,
+				"client/battle/NewHorizonsBattleStatus.h": 1,
+				"config/bonuses.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Description of the bonus type; it stays while the type exists."
+				},
+				"lib/battle/NewHorizonsElementalRebirth.cpp": 1,
+				"lib/battle/NewHorizonsMagicalAbilityDamage.cpp": 3,
+				"lib/battle/resistance/ResistanceMagicBridge.cpp": {
+					"count": 2,
+					"status": "migrated",
+					"note": "The bridge itself: reads the older bonus as Magic Resistance for the resolver. No caller yet."
+				},
+				"lib/battle/resistance/ResistanceMagicBridge.h": {
+					"count": 1,
+					"status": "migrated",
+					"note": "The bridge itself: reads the older bonus as Magic Resistance for the resolver. No caller yet."
+				},
+				"lib/bonuses/Bonus.h": 1,
+				"lib/bonuses/BonusCustomTypes.cpp": 1,
+				"lib/bonuses/BonusEnum.h": {
+					"count": 1,
+					"status": "outside",
+					"reason": "The declaration of the bonus type; it stays until the type is deleted with the older rules."
+				},
+				"lib/spells/MagicalDamageReduction.cpp": 3,
+				"lib/spells/NewHorizonsMetamagicEffects.cpp": 1,
+				"lib/spells/NewHorizonsMetamagicTimedStatus.cpp": 1,
+				"lib/spells/effects/native/TimedPower.cpp": 3
+			}
+		},
+		"MAGIC_RESISTANCE": {
+			"status": "notYet",
+			"missing": "Magical cutover: this older bonus is read by its own fold; under the Resistance rules it must be bridged into Magic Resistance or replaced by a RESISTANCE grant.",
+			"files": {
+				"AI/Nullkiller2/AIUtility.cpp": 2,
+				"Mods/new-horizons/mod.json": 1,
+				"Mods/vcmi/Content/config/translations/chinese.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/czech.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/dutch.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/english.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/filipino.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/french.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/german.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/hungarian.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/italian.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/japanese.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/latvian.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/lithuanian.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/polish.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/portuguese.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/romanian.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/russian.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/serbian.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/spanish.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/swedish.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/tchinese.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/turkish.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/ukrainian.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/vietnamese.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"client/windows/CStackExperienceDetailsWindow.cpp": 2,
+				"client/windows/CreatureSupplementalStats.cpp": 1,
+				"config/artifacts.json": 1,
+				"config/bonuses.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Description of the bonus type; it stays while the type exists."
+				},
+				"config/newHorizonsConvenienceBonuses.json": 1,
+				"config/skills.json": 1,
+				"lib/BasicTypes.cpp": 1,
+				"lib/CCreatureHandler.cpp": 1,
+				"lib/battle/UnitMagicResistanceQuery.cpp": 1,
+				"lib/battle/resistance/ResistanceMagicBridge.cpp": {
+					"count": 3,
+					"status": "migrated",
+					"note": "The bridge itself: reads the older bonus as Magic Resistance for the resolver. No caller yet."
+				},
+				"lib/battle/resistance/ResistanceMagicBridge.h": {
+					"count": 1,
+					"status": "migrated",
+					"note": "The bridge itself: reads the older bonus as Magic Resistance for the resolver. No caller yet."
+				},
+				"lib/bonuses/BonusEnum.h": {
+					"count": 1,
+					"status": "outside",
+					"reason": "The declaration of the bonus type; it stays until the type is deleted with the older rules."
+				},
+				"lib/spells/NewHorizonsMetamagicEffects.cpp": 1
+			}
+		},
+		"SPELL_RESISTANCE_AURA": {
+			"status": "notYet",
+			"missing": "Magical cutover: this older bonus is read by its own fold; under the Resistance rules it must be bridged into Magic Resistance or replaced by a RESISTANCE grant.",
+			"files": {
+				"AI/Nullkiller2/AIUtility.cpp": 1,
+				"Mods/new-horizons/mod.json": 1,
+				"Mods/vcmi/Content/config/translations/chinese.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/czech.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/dutch.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/english.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/filipino.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/french.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/german.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/hungarian.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/italian.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/japanese.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/latvian.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/lithuanian.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/polish.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/portuguese.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/romanian.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/russian.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/serbian.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/spanish.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/swedish.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/tchinese.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/turkish.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/ukrainian.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/vietnamese.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"config/artifacts.json": 1,
+				"config/bonuses.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Description of the bonus type; it stays while the type exists."
+				},
+				"config/creatures/rampart.json": 2,
+				"config/newHorizonsHeroes.json": 1,
+				"config/schemas/newHorizonsHeroes.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Schema of the bonus names a mod may write; it follows the enum."
+				},
+				"config/schemas/newHorizonsPerks.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Schema of the bonus names a mod may write; it follows the enum."
+				},
+				"lib/CCreatureHandler.cpp": 1,
+				"lib/battle/OwnedRecipientPeer.cpp": 1,
+				"lib/battle/UnitMagicResistanceQuery.cpp": 1,
+				"lib/battle/resistance/ResistanceMagicSources.cpp": {
+					"count": 1,
+					"status": "migrated"
+				},
+				"lib/bonuses/BonusEnum.h": {
+					"count": 1,
+					"status": "outside",
+					"reason": "The declaration of the bonus type; it stays until the type is deleted with the older rules."
+				},
+				"lib/bonuses/PeerBonusDependencyClosure.cpp": 1,
+				"lib/entities/hero/OrdinaryCreatureSpecialtyRegistry.cpp": 1,
+				"lib/nativeRules/MechanicsAuthoring.cpp": 2,
+				"lib/nativeRules/PreparedPilotRules.cpp": 1,
+				"lib/spells/NewHorizonsMetamagicOverflow.cpp": 1,
+				"lib/spells/SylvanTacticsSpellRules.cpp": 1
+			}
+		},
+		"MAGIC_MIRROR": {
+			"status": "notYet",
+			"missing": "Magical cutover: this older bonus is read by its own fold; under the Resistance rules it must be bridged into Magic Resistance or replaced by a RESISTANCE grant.",
+			"files": {
+				"Mods/new-horizons/mod.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/chinese.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/czech.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/dutch.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/english.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/filipino.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/french.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/german.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/hungarian.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/italian.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/japanese.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/latvian.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/lithuanian.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/polish.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/portuguese.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/romanian.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/russian.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/serbian.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/spanish.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/swedish.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/tchinese.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/turkish.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/ukrainian.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/vietnamese.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"client/battle/BattleConstants.h": {
+					"count": 1,
+					"status": "outside",
+					"reason": "The identifier of the reflection animation, not the bonus."
+				},
+				"client/battle/BattleInterface.cpp": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Plays the reflection animation for a spell the server turned."
+				},
+				"config/bonuses.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Description of the bonus type; it stays while the type exists."
+				},
+				"config/creatures/neutral.json": {
+					"count": 1,
+					"status": "notYet",
+					"missing": "Grants the bonus. It turns spells by a roll also under the Resistance rules (rolls.isReflected) until the mirror has its form without a roll."
+				},
+				"config/newHorizonsCombatTexts.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"config/spells/timed.json": {
+					"count": 1,
+					"status": "notYet",
+					"missing": "Grants the bonus. It turns spells by a roll also under the Resistance rules (rolls.isReflected) until the mirror has its form without a roll."
+				},
+				"client/battle/BattleActionsController.cpp": {
+					"count": 1,
+					"status": "outside",
+					"reason": "The cast mode spells::Mode::MAGIC_MIRROR of the forecast for the stack Mirror Scales turn a spell onto, not the bonus."
+				},
+				"client/battle/BattleMagicArrowUI.cpp": {
+					"count": 1,
+					"status": "outside",
+					"reason": "The cast mode spells::Mode::MAGIC_MIRROR of the forecast for the stack Mirror Scales turn a spell onto, not the bonus."
+				},
+				"lib/battle/CBattleInfoCallback.cpp": {
+					"count": 2,
+					"status": "outside",
+					"reason": "The spell identifier SpellID::MAGIC_MIRROR in the list of beneficial spells a creature may cast, not the bonus."
+				},
+				"lib/battle/NewHorizonsCreatureAbilitySuppression.cpp": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Names the bonus among the creature abilities a suppression removes; it reads no chance."
+				},
+				"lib/bonuses/BonusEnum.h": {
+					"count": 1,
+					"status": "outside",
+					"reason": "The declaration of the bonus type; it stays until the type is deleted with the older rules."
+				},
+				"lib/constants/EntityIdentifiers.h": {
+					"count": 1,
+					"status": "outside",
+					"reason": "The spell identifier SpellID::MAGIC_MIRROR, not the bonus."
+				},
+				"lib/spells/BattleSpellMechanics.cpp": {
+					"count": 6,
+					"status": "outside",
+					"reason": "The cast mode spells::Mode::MAGIC_MIRROR of a turned or reflected spell, not the bonus; the roll is recorded under rolls.isReflected."
+				},
+				"lib/spells/BattleSpellMirror.cpp": {
+					"count": 6,
+					"status": "notYet",
+					"missing": "Reads the bonus as the chance to turn a hostile spell and draws it (isReflected, and the Life Drain path), also under the Resistance rules."
+				},
+				"lib/spells/BattleSpellRunicReflection.cpp": {
+					"count": 7,
+					"status": "outside",
+					"reason": "The cast mode spells::Mode::MAGIC_MIRROR of a turned or reflected spell, not the bonus; the roll is recorded under rolls.isReflected."
+				},
+				"lib/spells/ISpellMechanics.cpp": {
+					"count": 1,
+					"status": "outside",
+					"reason": "The cast mode spells::Mode::MAGIC_MIRROR of a turned or reflected spell, not the bonus; the roll is recorded under rolls.isReflected."
+				},
+				"lib/spells/MagicHitForCast.cpp": {
+					"count": 2,
+					"status": "outside",
+					"reason": "The cast mode spells::Mode::MAGIC_MIRROR, not the bonus type."
+				},
+				"lib/spells/MirrorScales.cpp": {
+					"count": 1,
+					"status": "migrated",
+					"note": "Mirror Scales: under the Resistance rules the bonus marks a stack that turns the first hostile single-target hero spell of a battle; nothing is drawn."
+				},
+				"lib/spells/MirrorScales.h": {
+					"count": 1,
+					"status": "migrated",
+					"note": "Mirror Scales: under the Resistance rules the bonus marks a stack that turns the first hostile single-target hero spell of a battle; nothing is drawn."
+				},
+				"lib/spells/NewHorizonsMetamagicEffects.cpp": {
+					"count": 1,
+					"status": "notYet",
+					"missing": "Classes the bonus's value (the chance to turn a spell) as an effect magnitude Metamagic may scale; it follows the mirror's form without a roll."
+				},
+				"lib/spells/NewHorizonsMetamagicOverflow.cpp": {
+					"count": 1,
+					"status": "notYet",
+					"missing": "The overflow is withheld from a primary that bears the bonus because the roll may turn the spell; decided with the mirror's form without a roll."
+				}
+			}
+		},
+		"NATIVE_RESISTANCE_REFLECTION": {
+			"status": "notYet",
+			"missing": "Magical cutover: this older bonus is read by its own fold; under the Resistance rules it must be bridged into Magic Resistance or replaced by a RESISTANCE grant.",
+			"files": {
+				"config/bonuses.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Description of the bonus type; it stays while the type exists."
+				},
+				"lib/bonuses/Bonus.cpp": 2,
+				"lib/bonuses/BonusEnum.h": {
+					"count": 1,
+					"status": "outside",
+					"reason": "The declaration of the bonus type; it stays until the type is deleted with the older rules."
+				},
+				"lib/spells/NewHorizonsRunicReflection.cpp": 2,
+				"lib/spells/RunicReturn.cpp": {
+					"count": 1,
+					"status": "migrated",
+					"note": "The Runic return: under the Resistance rules the bonus marks a stack that returns the damage its Magic Resistance kept out."
+				},
+				"lib/spells/RunicReturn.h": {
+					"count": 1,
+					"status": "migrated",
+					"note": "The Runic return: under the Resistance rules the bonus marks a stack that returns the damage its Magic Resistance kept out."
+				}
+			}
+		},
+		"TARGET_MAGICAL_DAMAGE_REDUCTION_PENETRATION": {
+			"status": "notYet",
+			"missing": "Magical cutover: this older bonus is read by its own fold; under the Resistance rules it must be bridged into Magic Resistance or replaced by a RESISTANCE grant.",
+			"files": {
+				"config/schemas/bonusInstance.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Schema of the bonus names a mod may write; it follows the enum."
+				},
+				"lib/battle/resistance/ResistanceMagicPenetration.cpp": {
+					"count": 2,
+					"status": "migrated"
+				},
+				"lib/bonuses/Bonus.cpp": 2,
+				"lib/bonuses/BonusEnum.h": {
+					"count": 1,
+					"status": "outside",
+					"reason": "The declaration of the bonus type; it stays until the type is deleted with the older rules."
+				},
+				"lib/bonuses/LimiterSerialization.cpp": 2,
+				"lib/spells/MagicalDamageReduction.cpp": 1,
+				"lib/spells/MagicalPenetrationReaders.cpp": 1
+			}
+		}
+	},
+	"folds": {
+		"adjustRawDamage": {
+			"status": "notYet",
+			"missing": "Magical cutover: this fold reduces magical damage on its own; under the Resistance rules its callers go through the one Magic Resistance resolver.",
+			"files": {
+				"lib/battle/NewHorizonsPlague.cpp": 1,
+				"lib/battle/NewHorizonsSoulChain.cpp": 1,
+				"lib/battle/resistance/DamageClassification.h": 1,
+				"lib/combatScripts/nativeEvents/NativeAttackEventRules.cpp": 1,
+				"lib/spells/CSpell.cpp": 1,
+				"lib/spells/CSpell.h": 1,
+				"lib/spells/ConditionalSpellEffectPreview.cpp": 6,
+				"lib/spells/DirectSpellEffectPreview.cpp": 1,
+				"lib/spells/NewHorizonsDivineRetribution.cpp": 1,
+				"lib/spells/NewHorizonsMetamagicCompletion.cpp": 1,
+				"lib/spells/NewHorizonsMetamagicOverflow.cpp": 1,
+				"lib/spells/NewHorizonsNaturesWrath.cpp": 1,
+				"lib/spells/NewHorizonsPandemonium.cpp": 1,
+				"lib/spells/ObstacleCasterProxy.cpp": 1,
+				"lib/spells/PlacementSpellEffectPreview.cpp": 1,
+				"lib/spells/RunicReturn.cpp": {
+					"count": 1,
+					"status": "migrated",
+					"note": "The return passes its resolved REFLECTED record, so the older fold does not run beside it."
+				},
+				"lib/spells/SpellRecipientDamage.cpp": 2,
+				"lib/spells/StormSpellEffectPreview.cpp": 1
+			}
+		},
+		"applyLegacyMagicalDamageReduction": {
+			"status": "notYet",
+			"missing": "Magical cutover: this fold reduces magical damage on its own; under the Resistance rules its callers go through the one Magic Resistance resolver.",
+			"files": {
+				"lib/spells/MagicalDamageReduction.cpp": 2,
+				"lib/spells/MagicalDamageReduction.h": 1
+			}
+		},
+		"newHorizonsMagicalAbilityDamage::adjustDamage": {
+			"status": "migrated",
+			"files": {
+				"lib/battle/ArcaneReprisal.cpp": 1,
+				"lib/battle/tentActions/TentMultiTargetPlan.cpp": 1,
+				"server/battles/BattleConsecratedArms.cpp": 1
+			}
+		},
+		"applyMagicalAttackReduction": {
+			"status": "migrated",
+			"files": {
+				"lib/battle/CBattleInfoCallback.cpp": 1,
+				"lib/battle/MagicalCreatureAttackDamage.cpp": 1,
+				"lib/battle/MagicalCreatureAttackDamage.h": 1
+			}
+		},
+		"adjustUnmitigatedMagicalDamage": {
+			"status": "migrated",
+			"files": {
+				"lib/battle/NewHorizonsMagicalAbilityDamage.cpp": 2,
+				"lib/battle/NewHorizonsNecromancyCombat.cpp": {
+					"count": 1,
+					"status": "outside",
+					"reason": "A second function of this name that nothing in the game calls; only its own test does."
+				},
+				"lib/battle/NewHorizonsNecromancyCombat.h": {
+					"count": 1,
+					"status": "outside",
+					"reason": "A second function of this name that nothing in the game calls; only its own test does."
+				},
+				"lib/spells/IncomingMagicalDamage.h": 1,
+				"lib/spells/IncomingSpellDamage.cpp": 1
+			}
+		},
+		"adjustFireDamage": {
+			"status": "migrated",
+			"files": {
+				"lib/battle/DemonicGateArrival.cpp": 1,
+				"lib/battle/NewHorizonsCartPrimaryEffects.cpp": 1,
+				"lib/battle/NewHorizonsCreatureBurn.cpp": 3,
+				"lib/battle/NewHorizonsMagicalAbilityDamage.cpp": 3,
+				"lib/battle/NewHorizonsMagicalAbilityDamage.h": 2,
+				"lib/combatScripts/NativeHellfireBatteryDamage.cpp": 2
+			}
+		},
+		"applyMagicalProtectionShred": {
+			"status": "notYet",
+			"missing": "Magical cutover: this fold reduces magical damage on its own; under the Resistance rules its callers go through the one Magic Resistance resolver.",
+			"files": {
+				"lib/battle/MagicalCreatureAttackDamage.cpp": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Reached only in a battle without the Resistance rules: under them battle::applyMagicalAttackReduction returns before this line, and the calculator has taken the Magic Resistance that resistance::magicResistanceForAttack resolved."
+				},
+				"lib/battle/NewHorizonsMagicalAbilityDamage.cpp": {
+					"count": 2,
+					"status": "outside",
+					"reason": "Reached only in a battle without the Resistance rules: under them the caller returns through resistance::magicResistanceForAbility before this line."
+				},
+				"lib/battle/NewHorizonsNecromancyCombat.cpp": 1,
+				"lib/spells/IncomingSpellDamage.cpp": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Inside spells::adjustUnmitigatedMagicalDamage, which is reached only in a battle without the Resistance rules: under them the caller returns through resistance::magicResistanceForAbility before it is called."
+				},
+				"lib/spells/MagicalDamageReduction.cpp": 4,
+				"lib/spells/MagicalDamageReduction.h": 1
+			}
+		},
+		"targetMdrPenetrations": {
+			"status": "notYet",
+			"missing": "Magical cutover: this fold reduces magical damage on its own; under the Resistance rules its callers go through the one Magic Resistance resolver.",
+			"files": {
+				"lib/battle/MagicalCreatureAttackDamage.cpp": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Reached only in a battle without the Resistance rules: under them battle::applyMagicalAttackReduction returns before this line, and the calculator has taken the Magic Resistance that resistance::magicResistanceForAttack resolved."
+				},
+				"lib/battle/NewHorizonsMagicalAbilityDamage.cpp": {
+					"count": 2,
+					"status": "outside",
+					"reason": "Reached only in a battle without the Resistance rules: under them the caller returns through resistance::magicResistanceForAbility before this line."
+				},
+				"lib/battle/NewHorizonsNecromancyCombat.cpp": 1,
+				"lib/spells/IncomingSpellDamage.cpp": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Inside spells::adjustUnmitigatedMagicalDamage, which is reached only in a battle without the Resistance rules: under them the caller returns through resistance::magicResistanceForAbility before it is called."
+				},
+				"lib/spells/MagicalDamageReduction.cpp": 3,
+				"lib/spells/MagicalPenetrationReaders.cpp": 1,
+				"lib/spells/MagicalPenetrationReaders.h": 1
+			}
+		},
+		"capturedMdrPenetrations": {
+			"status": "notYet",
+			"missing": "Magical cutover: this fold reduces magical damage on its own; under the Resistance rules its callers go through the one Magic Resistance resolver.",
+			"files": {
+				"lib/battle/NewHorizonsPlague.cpp": 1,
+				"lib/battle/NewHorizonsSoulChain.cpp": 1,
+				"lib/spells/MagicalPenetrationReaders.cpp": 1,
+				"lib/spells/MagicalPenetrationReaders.h": 1,
+				"lib/spells/NewHorizonsNaturesWrath.cpp": 1,
+				"lib/spells/NewHorizonsPandemonium.cpp": 1,
+				"lib/spells/SpellRecipientDamage.cpp": 2
+			}
+		},
+		"mitigateIncomingDamage": {
+			"status": "notYet",
+			"missing": "Magical cutover: this fold reduces magical damage on its own; under the Resistance rules its callers go through the one Magic Resistance resolver.",
+			"files": {
+				"client/windows/CreatureSupplementalStats.cpp": 1,
+				"lib/battle/HeroOrderBenefitQueries.cpp": 1,
+				"lib/battle/NewHorizonsCommandResources.h": 1,
+				"lib/spells/MagicalDamageReduction.cpp": 1,
+				"lib/spells/NewHorizonsMetamagicCompletion.cpp": 1,
+				"lib/spells/NewHorizonsMetamagicEffects.cpp": 1,
+				"lib/spells/NewHorizonsMetamagicOverflow.cpp": 1
+			}
+		}
+	},
+	"rolls": {
+		"wouldResist": {
+			"status": "migrated",
+			"files": {
+				"lib/spells/BattleSpellMechanics.cpp": 3,
+				"lib/spells/BattleSpellMechanics.h": 3,
+				"lib/spells/BattleSpellMirror.cpp": 7,
+				"lib/spells/BattleSpellRunicReflection.cpp": 1,
+				"lib/spells/ISpellMechanics.h": 1,
+				"lib/spells/NewHorizonsMetamagicOverflow.cpp": 1,
+				"lib/spells/effects/native/DamageApplication.cpp": 1,
+				"lib/spells/effects/native/NativeOrderedNature.cpp": 2,
+				"lib/spells/effects/native/UnitEffect.cpp": 1
+			}
+		},
+		"ResistanceSample": {
+			"status": "notYet",
+			"missing": "Under the Resistance rules the chance is none: UnitMagicResistanceQuery::queryBasisPoints answers 0 in the live, projected, owned and forecast environments, no rejection is drawn and nobody resists (see rolls.offSwitch). This reader then says that the spell lands. Remaining until the flip: remove the dead chance arithmetic and show Magic Resistance instead where it is displayed.",
+			"files": {
+				"lib/spells/BattleSpellMechanics.h": 2,
+				"lib/spells/BattleSpellMirror.cpp": 9,
+				"lib/spells/BattleSpellRunicReflection.cpp": 3,
+				"lib/spells/ResistanceSample.h": 1
+			}
+		},
+		"magicResistance": {
+			"status": "notYet",
+			"missing": "Under the Resistance rules the chance is none: UnitMagicResistanceQuery::queryBasisPoints answers 0 in the live, projected, owned and forecast environments, no rejection is drawn and nobody resists (see rolls.offSwitch). This reader then says that the spell lands. Remaining until the flip: remove the dead chance arithmetic and show Magic Resistance instead where it is displayed.",
+			"files": {
+				"client/battle/BattleMagicArrowUI.cpp": 1,
+				"client/windows/CreatureStatPresentation.cpp": {
+					"count": 1,
+					"status": "outside",
+					"reason": "The text identifier of the Magic Resistance row title, not the chance."
+				},
+				"client/windows/CreatureSupplementalStats.cpp": 1,
+				"lib/BasicTypes.cpp": 1,
+				"lib/CStack.cpp": 2,
+				"lib/CStack.h": 1,
+				"lib/battle/CUnitState.cpp": 2,
+				"lib/battle/CUnitState.h": 1,
+				"lib/battle/LiveUnitEnvironmentContext.cpp": 1,
+				"lib/battle/LiveUnitEnvironmentContext.h": 1,
+				"lib/battle/OwnedUnitEnvironment.cpp": 1,
+				"lib/battle/ProjectedUnitEnvironment.cpp": 1,
+				"lib/battle/ProjectedUnitEnvironment.h": 1,
+				"lib/battle/ScopedStackEffectQueryState.cpp": 1,
+				"lib/battle/UnitEnvironmentQueries.cpp": 1,
+				"lib/battle/UnitEnvironmentQueries.h": 1,
+				"lib/spells/BattleSpellRunicReflection.cpp": 2,
+				"lib/spells/TargetCondition.cpp": 2
+			}
+		},
+		"battleGetMagicResistance": {
+			"status": "notYet",
+			"missing": "Under the Resistance rules the chance is none: UnitMagicResistanceQuery::queryBasisPoints answers 0 in the live, projected, owned and forecast environments, no rejection is drawn and nobody resists (see rolls.offSwitch). This reader then says that the spell lands. Remaining until the flip: remove the dead chance arithmetic and show Magic Resistance instead where it is displayed.",
+			"files": {
+				"AI/HorizonsBattleAI/HeroActions.cpp": 1,
+				"lib/battle/CBattleInfoCallback.h": 2,
+				"lib/battle/LiveUnitEnvironmentContext.cpp": 1,
+				"lib/battle/StackUnitEnvironment.cpp": 1,
+				"lib/battle/UnitMagicResistanceQuery.cpp": 2,
+				"lib/spells/BattleSpellMirror.cpp": 1,
+				"lib/spells/NewHorizonsMetamagicCore.cpp": 1,
+				"lib/spells/NewHorizonsMetamagicOverflow.cpp": 4
+			}
+		},
+		"normalResistanceBasisPoints": {
+			"status": "notYet",
+			"missing": "Under the Resistance rules the chance is none: the query answers 0 in every environment and newHorizonsMetamagic::normalResistanceBasisPoints answers 0 before any prayer adds to it, so this reader says that the spell lands. Remaining until the flip: remove the dead chance arithmetic and show Magic Resistance instead where it is displayed.",
+			"files": {
+				"lib/spells/BattleSpellMirror.cpp": 2,
+				"lib/spells/BattleSpellRunicReflection.cpp": 1,
+				"lib/spells/NewHorizonsMetamagicCore.cpp": 3,
+				"lib/spells/NewHorizonsMetamagicCore.h": 1,
+				"lib/spells/NewHorizonsMetamagicOverflow.cpp": 2
+			}
+		},
+		"applicationChance": {
+			"status": "notYet",
+			"missing": "Under the Resistance rules the chance is none: UnitMagicResistanceQuery::queryBasisPoints answers 0 in the live, projected, owned and forecast environments, no rejection is drawn and nobody resists (see rolls.offSwitch). This reader then says that the spell lands. Remaining until the flip: remove the dead chance arithmetic and show Magic Resistance instead where it is displayed.",
+			"files": {}
+		},
+		"prepareResistanceRolls": {
+			"status": "migrated",
+			"files": {
+				"lib/spells/BattleSpellMechanics.cpp": 1,
+				"lib/spells/BattleSpellMechanics.h": 1,
+				"lib/spells/BattleSpellMirror.cpp": 1
+			}
+		},
+		"isReflected": {
+			"status": "notYet",
+			"missing": "The Magic Mirror spell and Mirror Scales (MAGIC_MIRROR) still turn a hostile single-target spell by a roll under the Resistance rules: BattleSpellMechanics::isReflected draws the bonus's chance and may spend the adverse reroll, and the turned spell goes to a randomly drawn unit. The Life Drain path (prepareCompoundMirror) also draws a random recipient and one resistance sample. The mirror needs its form without a roll before the rules ship.",
+			"files": {
+				"lib/spells/BattleSpellMechanics.cpp": 1,
+				"lib/spells/BattleSpellMechanics.h": 1,
+				"lib/spells/BattleSpellMirror.cpp": 2
+			}
+		},
+		"unshakableResistanceBP": {
+			"status": "migrated",
+			"files": {
+				"lib/battle/CreatureAbility.cpp": 1,
+				"lib/battle/CreatureAbility.h": 1,
+				"lib/battle/UnshakableFaithWard.cpp": {
+					"count": 1,
+					"status": "migrated",
+					"note": "The ward is ready only when the prayer's protection covers the affliction; the value is a gate, not a chance."
+				},
+				"lib/spells/NewHorizonsMetamagicCore.cpp": {
+					"count": 1,
+					"status": "migrated"
+				},
+				"server/battles/CreatureAbilityApplication.cpp": {
+					"count": 1,
+					"status": "migrated"
+				}
+			}
+		},
+		"resistanceBP": {
+			"status": "notYet",
+			"missing": "Steadfast Soul's chance to resist (consecratedArms::Values::resistanceBP) and the older chance arithmetic that carries it. Under the Resistance rules no roll reads it; remove it with the older chance or give the prayer its new value.",
+			"files": {
+				"client/battle/CurrentFactionSkillPresentation.h": {
+					"count": 1,
+					"status": "notYet",
+					"missing": "The prayer's text promises additional resistance through the normal resistance check; under the Resistance rules it must say what the prayer gives."
+				},
+				"lib/battle/ConsecratedArms.cpp": 1,
+				"lib/battle/ConsecratedArms.h": 1,
+				"lib/battle/CreatureAbility.cpp": 1,
+				"lib/battle/resistance/ResistanceMagicSources.cpp": {
+					"count": 1,
+					"status": "migrated",
+					"note": "the prayer's new value: Magic Resistance min(25, 10 + 0.05 x Faith) while it lasts"
+				},
+				"lib/spells/NewHorizonsMetamagicCore.cpp": 13,
+				"lib/spells/NewHorizonsMetamagicCore.h": 3
+			}
+		},
+		"debuffRetryChance": {
+			"status": "notYet",
+			"missing": "The Metamagic retry of a resisted hostile spell. Under the Resistance rules nothing is resisted, so nothing is retried or drawn; the readers that value it multiply it by a chance of none. Remove it with the older chance.",
+			"files": {
+				"lib/spells/BattleSpellMirror.cpp": {
+					"count": 1,
+					"status": "migrated"
+				},
+				"lib/spells/NewHorizonsMetamagicCore.cpp": 2,
+				"lib/spells/NewHorizonsMetamagicCore.h": 1
+			}
+		},
+		"effectiveResistanceFailureProbability": {
+			"status": "notYet",
+			"missing": "Under the Resistance rules the chance is none: the query answers 0 in every environment and newHorizonsMetamagic::normalResistanceBasisPoints answers 0 before any prayer adds to it, so this reader says that the spell lands. Remaining until the flip: remove the dead chance arithmetic and show Magic Resistance instead where it is displayed.",
+			"files": {
+				"lib/spells/NewHorizonsMetamagicCore.cpp": 1,
+				"lib/spells/NewHorizonsMetamagicCore.h": 1
+			}
+		},
+		"combinedMagicResistance": {
+			"status": "notYet",
+			"missing": "The older composition of the chance to resist (sources, intrinsic, aura, cap). Under the Resistance rules the live and projected queries answer 0 before it.",
+			"files": {
+				"client/windows/CreatureSupplementalStats.cpp": {
+					"count": 1,
+					"status": "notYet",
+					"missing": "Outside a battle the creature window still shows the older chance from this composition; it must show Magic Resistance."
+				},
+				"lib/battle/UnitMagicResistanceQuery.cpp": 2,
+				"lib/battle/UnitMagicResistanceQuery.h": 1
+			}
+		},
+		"uncertainResistanceReroll": {
+			"status": "notYet",
+			"missing": "The Metamagic overflow is withheld when a recipient could spend the adverse reroll on a rejection. Under the Resistance rules the chance it reads is none, so it withholds nothing; remove it with the older chance.",
+			"files": {
+				"lib/spells/NewHorizonsMetamagicOverflow.cpp": 3
+			}
+		},
+		"ResistanceCondition": {
+			"status": "notYet",
+			"missing": "A raw chance of 100 refused a hostile target. Under the Resistance rules the chance reads 0, so it refuses nothing; whether each such source becomes an immunity is decided with the content.",
+			"files": {
+				"lib/spells/TargetCondition.cpp": 3
+			}
+		}
+	},
+	"resolver": {
+		"magicHitFor": {
+			"status": "migrated",
+			"files": {
+				"lib/battle/resistance/ResistanceMagic.h": 1,
+				"lib/spells/MagicHitForCast.cpp": 3,
+				"lib/spells/MagicHitForCast.h": 2,
+				"lib/spells/NewHorizonsMetamagicOverflow.cpp": 1,
+				"lib/spells/NewHorizonsNaturesWrath.cpp": 1,
+				"lib/spells/NewHorizonsPandemonium.cpp": 1,
+				"lib/spells/ResistanceManaRefund.cpp": 1,
+				"lib/spells/SpellHitNotes.cpp": 1,
+				"lib/spells/SpellRecipientDamage.cpp": 2
+			}
+		},
+		"magicHitForDelayed": {
+			"status": "migrated",
+			"files": {
+				"lib/battle/NewHorizonsPlague.cpp": 1,
+				"lib/combatScripts/nativeEvents/NativeAttackEventRules.cpp": 1,
+				"lib/spells/MagicHitForCast.cpp": 1,
+				"lib/spells/MagicHitForCast.h": 1,
+				"lib/spells/NewHorizonsDivineRetribution.cpp": 1
+			}
+		},
+		"magicHitForCastRemainder": {
+			"status": "migrated",
+			"files": {
+				"lib/spells/MagicHitForCast.cpp": 1,
+				"lib/spells/MagicHitForCast.h": 1,
+				"lib/spells/NewHorizonsMetamagicCompletion.cpp": 1
+			}
+		},
+		"magicHitForShare": {
+			"status": "migrated",
+			"files": {
+				"lib/battle/NewHorizonsSoulChain.cpp": 1,
+				"lib/spells/MagicHitForCast.cpp": 1,
+				"lib/spells/MagicHitForCast.h": 1
+			}
+		},
+		"leftByHeroCast": {
+			"status": "migrated",
+			"files": {
+				"lib/spells/MagicHitForCast.cpp": 2,
+				"lib/spells/MagicHitForCast.h": 2
+			}
+		},
+		"shownMagicResistance": {
+			"status": "migrated",
+			"files": {
+				"AI/HorizonsBattleAI/HeroActions.cpp": 1,
+				"client/battle/BattleMagicArrowUI.cpp": 1,
+				"client/windows/CreatureSupplementalStats.cpp": 2,
+				"lib/spells/MagicHitForCast.cpp": 2,
+				"lib/spells/MagicHitForCast.h": 2,
+				"lib/spells/MagicalDamageReduction.cpp": 2,
+				"lib/spells/NewHorizonsOverwhelmingFormula.cpp": 1,
+				"lib/spells/ResistanceManaRefund.cpp": 1,
+				"lib/spells/SpellBonusProvenance.cpp": 4
+			}
+		},
+		"resolveMagicHit": {
+			"status": "migrated",
+			"files": {
+				"lib/battle/resistance/ResistanceMagic.cpp": 2,
+				"lib/battle/resistance/ResistanceMagic.h": 1,
+				"lib/spells/MagicHitForCast.cpp": 6
+			}
+		},
+		"applyMagicHit": {
+			"status": "migrated",
+			"files": {
+				"lib/battle/resistance/ResistanceMagic.cpp": 1,
+				"lib/battle/resistance/ResistanceMagic.h": 1
+			}
+		},
+		"applyResolvedMagicHit": {
+			"status": "migrated",
+			"files": {
+				"lib/battle/resistance/ResistanceMagic.cpp": 2,
+				"lib/battle/resistance/ResistanceMagic.h": 1,
+				"lib/spells/CSpell.cpp": 1,
+				"lib/spells/NewHorizonsSorcerySpells.cpp": 1
+			}
+		},
+		"usedForMagicHit": {
+			"status": "migrated",
+			"files": {
+				"lib/battle/resistance/ResistanceMagic.cpp": 4,
+				"lib/battle/resistance/ResistanceMagic.h": 2,
+				"lib/spells/MagicHitForCast.cpp": 4
+			}
+		},
+		"forMagicHit": {
+			"status": "migrated",
+			"files": {
+				"lib/battle/resistance/ResistanceMagic.cpp": 1,
+				"lib/battle/resistance/ResistanceMagic.h": 1,
+				"lib/spells/MagicHitForCast.cpp": 1
+			}
+		},
+		"magicSituationalBasisPoints": {
+			"status": "migrated",
+			"files": {
+				"lib/battle/resistance/ResistanceMagicSources.cpp": 1,
+				"lib/battle/resistance/ResistanceMagicSources.h": 1,
+				"lib/spells/MagicHitForCast.cpp": 4
+			}
+		},
+		"storedPenetrationBasisPoints": {
+			"status": "migrated",
+			"files": {
+				"lib/battle/resistance/ResistanceMagicPenetration.cpp": 1,
+				"lib/battle/resistance/ResistanceMagicPenetration.h": 1,
+				"lib/spells/MagicHitForCast.cpp": 3
+			}
+		},
+		"magicResistanceForAbility": {
+			"status": "migrated",
+			"files": {
+				"lib/battle/NewHorizonsMagicalAbilityDamage.cpp": 3,
+				"lib/battle/resistance/ResistanceMagic.h": 1,
+				"lib/spells/MagicHitForCast.cpp": 1,
+				"lib/spells/MagicHitForCast.h": 1
+			}
+		},
+		"magicResistanceForAttack": {
+			"status": "migrated",
+			"files": {
+				"lib/battle/resistance/ResistanceAttackPreparation.cpp": 1,
+				"lib/battle/resistance/ResistanceMagic.h": 1,
+				"lib/spells/MagicHitForCast.cpp": 1,
+				"lib/spells/MagicHitForCast.h": 1
+			}
+		},
+		"magicHitForFullBypass": {
+			"status": "migrated",
+			"files": {
+				"lib/spells/MagicHitForCast.cpp": 1,
+				"lib/spells/MagicHitForCast.h": 1,
+				"lib/spells/NewHorizonsSorcerySpells.cpp": 1
+			}
+		},
+		"magicBreakdownForAttack": {
+			"status": "migrated",
+			"files": {
+				"lib/battle/resistance/ResistanceAttackPreparation.cpp": 1,
+				"lib/spells/MagicHitForCast.cpp": 1,
+				"lib/spells/MagicHitForCast.h": 1
+			}
+		}
+	},
+	"magicShotGates": {
+		"SPELL_LIKE_ATTACK": {
+			"status": "migrated",
+			"files": {
+				"client/battle/BattleActionDispatch.cpp": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Resolve the spell used for an empty target hex. This area-targeting query makes no physical damage decision."
+				},
+				"client/battle/BattleActionsController.cpp": {
+					"count": 5,
+					"status": "migrated",
+					"decision": "The Pavise line excludes both spell-like shots and Magic Shot bearers. Other uses identify the area spell or its attack presentation."
+				},
+				"client/battle/BattleFieldController.cpp": {
+					"count": 1,
+					"status": "outside",
+					"reason": "The highlighting comment documents the area spell's shooting mode."
+				},
+				"client/battle/BattlePointBlankPresentation.cpp": {
+					"count": 2,
+					"status": "outside",
+					"reason": "This cursor and status apply to ballista shots only."
+				},
+				"client/battle/BattleStacksController.cpp": {
+					"count": 1,
+					"status": "outside",
+					"reason": "The hover selection comment describes an area attack in spellcasting mode."
+				},
+				"include/vcmi/spells/Magic.h": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Declares the public spell cast mode used by existing area attacks."
+				},
+				"lib/CBonusTypeHandler.cpp": {
+					"count": 1,
+					"status": "outside",
+					"reason": "The bonus maps to a spell graphic."
+				},
+				"lib/battle/BattleLuckQueries.cpp": {
+					"count": 2,
+					"status": "migrated",
+					"decision": "Luck and Serendipity delegate to the shared creature Luck predicate, which admits active Magic Shot bearers."
+				},
+				"lib/battle/CBattleInfoCallback.cpp": {
+					"count": 9,
+					"status": "migrated",
+					"decision": "Preserve area targeting. Admit bearers for Luck, Relentless Assault, Deep Flank and the Point-Blank exemption."
+				},
+				"lib/battle/CBattleInfoCallback.h": {
+					"count": 1,
+					"status": "outside",
+					"reason": "The declaration comment describes empty-hex targeting for area spells."
+				},
+				"lib/battle/DamageOrderPayload.cpp": {
+					"count": 1,
+					"status": "migrated",
+					"decision": "Combined Arms permits an area-spell bearer in melee. The shot remains magical."
+				},
+				"lib/battle/DamagePayloadPreparation.cpp": {
+					"count": 2,
+					"status": "migrated",
+					"decision": "Admit Magic Shots for Bloodrage alongside the existing elemental exception. Keep defended-target physical reductions separate."
+				},
+				"lib/battle/HeroCommandPreparation.cpp": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Ordinary shooters already qualify through battleIsFocusFireRecipient. The extra clause concerns Combined Arms melee recipients."
+				},
+				"lib/battle/HeroCommandWarcastCapture.cpp": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Focus Fire captures ordinary shooters first. The area exclusion belongs to the extra melee path."
+				},
+				"lib/battle/HeroOrderBenefitQueries.cpp": {
+					"count": 1,
+					"status": "outside",
+					"reason": "The shooter branch covers native bearers before the Combined Arms melee fallback."
+				},
+				"lib/battle/NewHorizonsArchery.cpp": {
+					"count": 1,
+					"status": "migrated",
+					"decision": "Allow ordinary Magic Shot bearers to use Archery and shooter Orders while preserving other area exclusions."
+				},
+				"lib/battle/NewHorizonsCombatSkills.cpp": {
+					"count": 1,
+					"status": "migrated",
+					"decision": "The shared predicate rejects Magic Shots as physical damage and preserves the original area and conversion rules for other attacks."
+				},
+				"lib/battle/NewHorizonsConfluxCombatSpecialties.cpp": {
+					"count": 1,
+					"status": "outside",
+					"reason": "The Storm Herald preview excludes area attacks when preparing its own chained shots."
+				},
+				"lib/battle/NewHorizonsCreatureAbilitySuppression.cpp": {
+					"count": 1,
+					"status": "migrated",
+					"decision": "Suppress both the area bonus and Magic Shot under the existing base-ability suppression policy."
+				},
+				"lib/battle/NewHorizonsForestAmbush.cpp": {
+					"count": 1,
+					"status": "outside",
+					"reason": "The special first-shot Luck bonus concerns the Forest Ambush unit family."
+				},
+				"lib/battle/NewHorizonsIronWill.cpp": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Focus Fire already admits shooters. The additional branch selects Combined Arms melee recipients."
+				},
+				"lib/battle/engagement/EngagementChecks.cpp": {
+					"count": 1,
+					"status": "migrated",
+					"decision": "A forecast refuses Counterfire from the further targets of a physical shot; a spell-like shot draws none."
+				},
+				"lib/battle/engagement/EngagementPath.cpp": {
+					"count": 1,
+					"status": "migrated",
+					"decision": "A forecast refuses an Overwatch shot that strikes further units, as a spell-like shot does."
+				},
+				"lib/battle/engagement/EngagementShares.cpp": {
+					"count": 3,
+					"status": "migrated",
+					"decision": "Read the area of a spell-like shot for the server and the forecast alike, and keep Storm Herald off such shots."
+				},
+				"lib/battle/engagement/EngagementWalk.cpp": {
+					"count": 1,
+					"status": "migrated",
+					"decision": "Cache whether a unit has a ranged area or spell-like attack bonus in UnitFacts to skip area-victim scans for plain shooters."
+				},
+				"lib/battle/engagement/EngagementWalkAftermath.cpp": {
+					"count": 1,
+					"status": "migrated",
+					"decision": "The walk tells the shared attacker fields a spell-like shot as the server does."
+				},
+				"lib/battle/engagement/EngagementWalkShares.cpp": {
+					"count": 1,
+					"status": "migrated",
+					"decision": "The walk tells the shared victim fields a spell-like shot as the server does."
+				},
+				"lib/bonuses/BonusCustomTypes.cpp": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Selects the entity type for a spell-valued bonus subtype."
+				},
+				"lib/bonuses/BonusEnum.h": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Declares the existing area-attack bonus."
+				},
+				"lib/networkPacks/PacksForClientBattle.h": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Documents the existing area-attack packet flag."
+				},
+				"lib/spells/ISpellMechanics.cpp": {
+					"count": 1,
+					"status": "outside",
+					"reason": "The spell cast mode determines whether its primary target always gets hit."
+				},
+				"server/battles/BattleActionProcessor.cpp": {
+					"count": 8,
+					"status": "migrated",
+					"decision": "Keep the area spell and Storm Herald exclusions. Apply Relentless Assault to bearers and use the shared predicate for physical riders."
+				},
+				"server/battles/BattleRangedAttack.cpp": {
+					"count": 2,
+					"status": "outside",
+					"reason": "Restricts ballista targeting and its follow-up. Ballistas are outside the bearer roster."
+				}
+			}
+		},
+		"magicShot": {
+			"status": "migrated",
+			"files": {
+				"client/battle/BattleForecastCache.cpp": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Copies the scalar flag into the hover forecast cache key; makes no damage or resistance decision."
+				},
+				"lib/battle/BattleAttackInfo.cpp": {
+					"count": 2,
+					"status": "migrated",
+					"decision": "Classify the shot once and pass that same result to the physical-damage predicate."
+				},
+				"lib/battle/BattleAttackInfo.h": {
+					"count": 1,
+					"status": "migrated",
+					"decision": "Carry the shot classification independently of the packet's area-spell flag."
+				},
+				"lib/battle/CBattleInfoCallback.cpp": {
+					"count": 3,
+					"status": "migrated",
+					"decision": "Include ordinary Magic Shots in Deep Flank without extending the benefit to other magical attacks."
+				},
+				"lib/battle/DamageOrderPayload.cpp": {
+					"count": 1,
+					"status": "migrated",
+					"decision": "Admit Magic Shots to the ranged Flank benefit with Combined Arms."
+				},
+				"lib/battle/DamagePayloadPreparation.cpp": {
+					"count": 6,
+					"status": "migrated",
+					"decision": "Admit shooting geometry, Target Caller, Archery and Bloodrage. Leave physical-only modifiers outside that path."
+				},
+				"lib/battle/NewHorizonsCombatSkills.cpp": {
+					"count": 2,
+					"status": "migrated",
+					"decision": "Use the precomputed shot result to exclude a magical shot from physical attack damage."
+				},
+				"lib/battle/NewHorizonsCombatSkills.h": {
+					"count": 1,
+					"status": "migrated",
+					"decision": "Expose the precomputed form so callers can avoid repeating a bonus query."
+				},
+				"lib/battle/NewHorizonsCoordinatedMarks.cpp": {
+					"count": 1,
+					"status": "migrated",
+					"decision": "Admit Magic Shots for the primary strike that places the Consecrated Target mark."
+				},
+				"lib/battle/NewHorizonsSylvanAmbush.cpp": {
+					"count": 1,
+					"status": "migrated",
+					"decision": "Apply Startle to a bearer's Counterfire retaliation."
+				},
+				"lib/battle/NewHorizonsSylvanTactics.cpp": {
+					"count": 1,
+					"status": "migrated",
+					"decision": "Admit Perfect Moment and leave other physical Sylvan adjustments off for magical shots."
+				},
+				"lib/battle/resistance/ResistanceAttackFacts.h": {
+					"count": 1,
+					"status": "migrated",
+					"decision": "Carry the shot marker into the captured Resistance inputs."
+				},
+				"lib/battle/resistance/ResistanceAttackPreparation.cpp": {
+					"count": 5,
+					"status": "migrated",
+					"decision": "Propagate the shot origin and capture reference Defense and immunity negation for the magical hit."
+				},
+				"lib/combatScripts/NativeDamageFactors.cpp": {
+					"count": 2,
+					"status": "migrated",
+					"decision": "Use reference Defense and honor negated natural immunity when computing the shot multiplier."
+				},
+				"lib/spells/MagicHitForCast.cpp": {
+					"count": 6,
+					"status": "migrated",
+					"decision": "Resolve the attack with Magic Shot origin for both Resistance and its breakdown."
+				},
+				"lib/spells/MagicHitForCast.h": {
+					"count": 2,
+					"status": "migrated",
+					"decision": "Accept the same shot flag at both attack Resistance entry points."
+				},
+				"server/battles/BattleActionProcessor.cpp": {
+					"count": 5,
+					"status": "migrated",
+					"decision": "Distinguish a magical creature shot from the ordinary physical shot for the Rain of Arrows secondary hit."
+				}
+			}
+		},
+		"spellLike()": {
+			"status": "migrated",
+			"files": {
+				"lib/gameState/GameStatePackVisitor.cpp": {
+					"count": 3,
+					"status": "migrated",
+					"decision": "Pass the packet flag into the shared damage classification for Serendipity and Last Stand. Last Stand also retains its physical-only eligibility check."
+				},
+				"lib/networkPacks/PacksForClientBattle.h": {
+					"count": 3,
+					"status": "migrated",
+					"decision": "Admit a lucky bearer packet for Perfect Fortune. Retain the accessor and the ranged-chain and aerial-counter shape guards."
+				},
+				"server/battles/BattleActionProcessor.cpp": {
+					"count": 16,
+					"status": "migrated",
+					"decision": "Distinguish creature-shot benefits from physical riders. Preserve cloud targeting, Counterfire's area exclusion and melee-only follow-ups."
+				},
+				"server/battles/BattleLastStandDamage.cpp": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Last Stand requires a physical attack and separately excludes an area spell."
+				},
+				"server/battles/BattlePetrifyingBlood.cpp": {
+					"count": 1,
+					"status": "outside",
+					"reason": "This melee-only reaction already rejects every shot."
+				},
+				"server/battles/BattlePrimaryAftermathPublication.cpp": {
+					"count": 1,
+					"status": "outside",
+					"reason": "The Dread Cavalry publication handles an ordinary melee event."
+				},
+				"server/battles/BattlePrimaryStrikeMetadata.cpp": {
+					"count": 1,
+					"status": "migrated",
+					"decision": "Narrow the existing physical classification with the packet flag so a magical shot cannot regain physical riders."
+				},
+				"server/battles/BattleSylvanStrikeAftermath.cpp": {
+					"count": 1,
+					"status": "migrated",
+					"decision": "Preserve physical-only resources and allow ordinary Magic Shot bearers to record Crossfire."
+				},
+				"server/battles/FrozenAttackResolution.cpp": {
+					"count": 1,
+					"status": "migrated",
+					"decision": "The packet flag narrows the existing attack classification for the frozen hit."
+				}
+			}
+		}
+	},
+	"pending": [
+		{
+			"name": "accessors",
+			"missing": "Enumerate the callers of the non-bonus accessors of magical protection (hero perks and battle state read outside the bonus system)."
+		},
+		{
+			"name": "doubleGrant",
+			"missing": "Detect a producer that grants Magic Resistance beside an older magical protection bonus."
+		},
+		{
+			"name": "magicTable",
+			"missing": "ResistanceMagicSources holds eight rows (Hold the Line, Spellward, Warded Ranks, Water Veil, Boneward, Unbroken Ranks and Warfare, Aura of Resistance with Clancy's +10, Steadfast Soul); Hardened is Melee and Ranged only and has none. Still missing: the named rows in the breakdown (forMagicHit shows their sum as one battlefield source). The Command projections arrive through the bridge at their older values (bridge.finalValues)."
+		},
+		{
+			"name": "magicPenetration",
+			"missing": "ResistanceMagicPenetration feeds Spell Penetration, Archmage, Annihilator, the Arcane Capacitor charge and the target mark; MagicHitForCast adds Overwhelming Formula for the cast that holds the side's token. Still missing: the Overwhelming Formula points in the forecast of a cast not yet accepted, Arcane Supremacy on a magical attack, and the captured points of delayed effects (Plague, obstacles, Divine Retribution, Soul Chain), which today carry only what is stored on the target. The target mark (TARGET_MAGICAL_DAMAGE_REDUCTION_PENETRATION) has no producer today and the sheet has no value for it: its older percent is read as points; decide the number before anything grants it."
+		},
+		{
+			"name": "bridge.schoolRows",
+			"missing": "A reduction limited to one school is not bridged. Decide each such row from the migration sheet: Magic Resistance, an immunity, or outside. Until then a reduction limited to Fire below 100% does nothing against a burn, an ignition or the fire of a gate under the Resistance rules, as it does nothing against a Fire spell; at 100% it is still read as Fire immunity."
+		},
+		{
+			"name": "bridge.fullReduction",
+			"missing": "An all-school reduction of 100% bridges to the 50-point cap (pinned by a test). No shipped data has one (largest: Wisps, 95%); under today's rules such a bonus is capped at 95% and is not an immunity. Decide whether it should be one before a caller uses the resolver."
+		},
+		{
+			"name": "resolver.orb",
+			"missing": "The helpers of lib/spells/MagicHitForCast set the bypass from the Orb's battle-wide row for spells, for ability damage and for magical creature attacks. Force Lance is the one named full bypass (magicHitForFullBypass): no Magic Resistance whatever the cap and no Spell Grounding. Its description text changes with the texts."
+		},
+		{
+			"name": "resolver.callers",
+			"missing": "Every spell caller of CSpell::adjustRawDamage that has a target passes a record resolved by a helper of lib/spells/MagicHitForCast: the hero path, the recipient path, Nature's Wrath, Pandemonium and the Metamagic overflow (from the mechanics of the cast, so the overflow carries the points of its cast), the Plague tick, the delayed judgment of Divine Retribution and the damage of stored statuses (Hex of Pain, Shadow Gift, the Fire Shield and Frost Mantle returns), the Metamagic discharge, and the Soul Chain share. Force Lance applies the record of a named full bypass itself (forceLanceDamage with a target, magicHitForFullBypass): nothing is used and nothing grounds it, also in the overflow of its cast. The AI's completion value calls the server's own discharge function, and the AI's Holy Armor value counts the Magic Resistance the cast adds. The ability folds and magical creature attacks ask their own helpers (see the folds group). Open inputs: delayed damage carries only the penetration stored on the target (see magicPenetration); who left it is read from the effect's captured node (see seam.delayedOrigin); a no-caster early return meets no Resistance (see seam.noCasterReturns). The overflow has no test of its own: its damage function is private to the overflow pipeline and is reached only through a lethal real cast."
+		},
+		{
+			"name": "bonus.spellGrounding",
+			"missing": "SPELL_GROUNDING is read only by the resolver (resistance::groundsMagicHit), which the spell helpers of lib/spells/MagicHitForCast call for a hero's spell. Nothing shipped grants it; a test creature does."
+		},
+		{
+			"name": "bridge.finalValues",
+			"missing": "The bridge passes each older bonus at its older number: Perfect Mount 43% + 3% per level capped at 50 (sheet min(40, 20 + level)), Ebb, Command warding, and the hero's Resistance skill (BASE_NUMBER) is counted. It needs the sheet's final value per source, keyed as the physical bridge keys its rules. Holy Armor, Crusade and Shield of Chaos carry their final formulas (Beta 23 F5); the creatures carry RESISTANCE grants (F4)."
+		},
+		{
+			"name": "bridge.tableDoubleCount",
+			"missing": "A row computed from the battle beside the same source's bridged older bonus would count twice (Perfect Mount, Hold the Line, Water Veil). Each such row must take its source out of the bridge."
+		},
+		{
+			"name": "rolls.unshakableFaith",
+			"missing": "creatureAbilityApplication::resisted (the Unshakable Faith ward) is a roll; its chance is enumerated as rolls.unshakableResistanceBP. Under the Resistance rules it draws nothing and rejects nothing (see rolls.offSwitch); it becomes the once-per-prayer ward of the plan."
+		},
+		{
+			"name": "seam.unbrokenRanksElsewhere",
+			"missing": "Unbroken Ranks and the Warfare reduction are a Magic Resistance source only for a hit a helper resolved. Every other caller keeps the older fifth off after its older fold. The magical readouts (spells::commonMagicalProtectionBasisPoints and spellMagicalProtectionBasisPoints, shown by client/windows/CreatureSupplementalStats.cpp) show resistance::shownMagicResistance under the Resistance rules. Outside a battle that number has no rows of the battlefield, so the hero's Spellward and Boneward are missing from it; the old chance-to-resist line of the creature window is unchanged. Both move with the creature window slice, which shows the breakdown."
+		},
+		{
+			"name": "seam.preventedNotFinal",
+			"missing": "MagicHitRecord::prevented is taken at the seam; Giant Slayer, the metamagic output and the Soul Reaper execution multiply the damage afterwards, so it is not the final prevented amount. Settle before the Runic return and the refund read it."
+		},
+		{
+			"name": "seam.delayedOrigin",
+			"missing": "Decided 2026-12-14: delayed damage is a hero spell exactly when a hero's cast created the effect, read by resistance::leftByHeroCast from the effect's captured node (sourceHeroCasterId, written only by a hero's own cast; the Frost Mantle cloak records it when the hero's Frost Ring installs it). Gaps until the captured-penetration step: an effect a Magic Mirror copy of a hero spell created records no hero and is read as a creature cast (a mirrored spell would be a hero spell); an effect saved before its node existed is read as a creature cast."
+		},
+		{
+			"name": "seam.noCasterReturns",
+			"missing": "newHorizonsPlague::adjustedTickDamage and newHorizonsSoulChain::adjustedEchoDamage return the raw damage when the recorded side is invalid or has neither a hero nor a unit: no Magic Resistance and no older fold either. Same as before the cutover; give them the seam without a caster."
+		},
+		{
+			"name": "seam.obstacleNullHero",
+			"missing": "magicHitOriginOf reads every obstacle trigger as a hero spell, also for an obstacle no hero placed (a neutral or map obstacle with a null hero); decision 12 says obstacles created by hero spells. Read the obstacle's captured node as leftByHeroCast does."
+		},
+		{
+			"name": "seam.shareOrigins",
+			"missing": "Decided 2026-12-14 and implemented in MagicHitForCast: every Runic share, the Life Drain share included, is MagicOrigin::REFLECTED (not grounded, no perks, no penetration, the receiver's Magic Resistance only) and a Soul Chain share is MagicOrigin::TRANSFERRED (not reduced or grounded again). The later step that replaces the Runic return itself is still to come."
+		},
+		{
+			"name": "ability.reserveGate",
+			"missing": "The fire of a Reserve gate was answered only by the target's own reduction. Under the Resistance rules there is one Magic Resistance and it applies in full (newHorizonsMagicalAbilityDamage::adjustIntrinsicOnlyDamage); provisional, to be confirmed by the owner."
+		},
+		{
+			"name": "ability.origins",
+			"missing": "Ability damage asks only for the Magic Resistance it meets and keeps no record: nothing reports what was prevented, and a burn is not told apart from a judgment (origin PERIODIC is not used yet). The burn tick, the reprisal and the judgment are pinned through the function they call, not through a whole attack."
+		},
+		{
+			"name": "attack.magicBreakdown",
+			"missing": "resistance::forMagicalAttack gives the Magic Resistance of a magical creature attack with its sources, and the estimate of a magical attack reports the number it met (resistanceUsedBasisPoints). Open: no window or log asks for the breakdown yet, the battlefield rows arrive as one unnamed source, and a payload assembled by hand and not prepared meets none."
+		},
+		{
+			"name": "magicShot.content",
+			"missing": "Nothing grants MAGIC_SHOT in the shipped content; the six creatures get it at the content flip, where a spell-like shooter without it becomes Ranged. A Magic Shot deals half damage against immunity to all magic unless the Orb negates that natural immunity. A bearer under Focus Magic is not converted to physical, with or without the rules."
+		},
+		{
+			"name": "rolls.offSwitch",
+			"missing": "Under the Resistance rules no rejection roll is made. Draws that no longer happen: one per candidate unit of a hostile magical cast (prepareResistanceRolls), the Metamagic retry and the adverse reroll of a rejection (wouldResist, wouldResistOrdinary: nothing is cached for them), one per uncached spill target of an overflow (wouldResistOverflow), the draws of a Runic reflection (it starts from a rejected roll, so it never starts) and the Unshakable Faith draw of a creature affliction (creatureAbilityApplication::resisted). The chance that newHorizonsMetamagic::normalResistanceBasisPoints reports is none, prayers included, so the battle AI, the Runic reflection and the overflow read that a spell lands. Without the rules every draw is made as before. Still rolling under the rules: the Magic Mirror and Mirror Scales (rolls.isReflected, BattleSpellMechanics::isReflected in lib/spells/BattleSpellMirror.cpp, called from lib/spells/BattleSpellMechanics.cpp and from the Life Drain path of BattleSpellMirror.cpp, which also draws a random recipient and one resistance sample whose result is ignored): a turned spell still goes to a randomly drawn unit until the mirror has its form without a roll. Not replaced yet, so under the rules these do nothing: the ward of Unshakable Faith, the refund of a resisted cast and the Runic return of prevented damage. Precise Casting and the Insistent Formula floor now act on how far a hostile effect shrinks (spells::effectCastFor), not on a roll. A raw chance of 100 no longer refuses a target (TargetCondition reads the chance as 0); whether such a stack becomes immune is decided with the content. A hostile effect's magnitude or duration shrinks with the target's Magic Resistance as its effect row says (hostileTimedEffects); the sites recorded notYet there still land whole."
+		},
+		{
+			"name": "rolls.overflowAuraGate",
+			"missing": "lib/spells/NewHorizonsMetamagicOverflow.cpp marks the overflow Unsupported when the primary bears SPELL_RESISTANCE_AURA, also under the Resistance rules, where the aura changes no chance; decide whether the overflow is supported there."
+		},
+		{
+			"name": "rolls.nullEnvironment",
+			"missing": "CUnitState::magicResistance() falls back to the raw bonus when the state has no environment or the environment answers nothing, so under the Resistance rules such a state would still show and use the older chance. No production path with a null environment was found; not pinned by a test."
+		}
+	],
+	"hostileTimedEffects": {
+		"note": "Producers of hostile timed effects. A migrated site names the effect rows its effects meet; spells reach them through resistAppliedEffects in the recorder's stamp, the marks at their producers (resistedMarkPercent), unaffected rows need nothing.",
+		"sites": {
+			"lib/battle/ArcaneInspirationEffects.cpp": {
+				"count": 2,
+				"status": "migrated",
+				"rows": [
+					"status:spellshock"
+				]
+			},
+			"lib/battle/BattleForm.cpp": {
+				"count": 4,
+				"status": "migrated",
+				"rows": [
+					"new-horizons:polymorph"
+				],
+				"note": "the battle-long marker; the form's rounds live in the unit and meet Magic Resistance in lib/spells/effects/BattleForm.cpp (spells::resistedCastRounds)"
+			},
+			"lib/battle/ConsecratedArmsEffects.cpp": {
+				"count": 1,
+				"status": "outside",
+				"reason": "an effect on the caster's own side (a buff, an order, an arrival or a summoned unit); Magic Resistance shrinks only hostile effects"
+			},
+			"lib/battle/DemonicGateArrival.cpp": {
+				"count": 2,
+				"status": "outside",
+				"reason": "an effect on the caster's own side (a buff, an order, an arrival or a summoned unit); Magic Resistance shrinks only hostile effects"
+			},
+			"lib/battle/HeroCommand.cpp": {
+				"count": 1,
+				"status": "outside",
+				"reason": "an effect on the caster's own side (a buff, an order, an arrival or a summoned unit); Magic Resistance shrinks only hostile effects"
+			},
+			"lib/battle/HeroCommandVanguardEffects.cpp": {
+				"count": 1,
+				"status": "outside",
+				"reason": "an effect on the caster's own side (a buff, an order, an arrival or a summoned unit); Magic Resistance shrinks only hostile effects"
+			},
+			"lib/battle/HeroOrderEffects.cpp": {
+				"count": 2,
+				"status": "outside",
+				"reason": "an effect on the caster's own side (a buff, an order, an arrival or a summoned unit); Magic Resistance shrinks only hostile effects"
+			},
+			"lib/battle/NewHorizonsAttackControllers.cpp": {
+				"count": 3,
+				"status": "migrated",
+				"rows": [
+					"status:cripple",
+					"status:cripplingBolt"
+				]
+			},
+			"lib/battle/NewHorizonsConfusionControl.cpp": {
+				"count": 2,
+				"status": "migrated",
+				"rows": [
+					"new-horizons:confusion"
+				]
+			},
+			"lib/battle/NewHorizonsCoordinatedMarks.cpp": {
+				"count": 3,
+				"status": "migrated",
+				"rows": [
+					"status:coordinatedMarks"
+				]
+			},
+			"lib/battle/NewHorizonsCreatureBurn.cpp": {
+				"count": 2,
+				"status": "migrated",
+				"rows": [
+					"status:ordinaryCreatureBurn"
+				],
+				"note": "the burn's ticks meet Magic Resistance in newHorizonsMagicalAbilityDamage::adjustFireDamage (checked in Beta 23 F3)"
+			},
+			"lib/battle/NewHorizonsDebuffStatuses.cpp": {
+				"count": 4,
+				"status": "outside",
+				"reason": "status metadata of the runtime producers and the debuff count; every producer spell must have a row when a game with the rules starts (hostileTimedSpellKeys)"
+			},
+			"lib/battle/NewHorizonsEarthsinger.cpp": {
+				"count": 3,
+				"status": "migrated",
+				"rows": [
+					"status:earthsingerHold"
+				]
+			},
+			"lib/battle/NewHorizonsElementalRebirth.cpp": {
+				"count": 1,
+				"status": "outside",
+				"reason": "an effect on the caster's own side (a buff, an order, an arrival or a summoned unit); Magic Resistance shrinks only hostile effects"
+			},
+			"lib/battle/NewHorizonsElementalTides.cpp": {
+				"count": 1,
+				"status": "migrated",
+				"rows": [
+					"status:waterTideSlow"
+				]
+			},
+			"lib/battle/NewHorizonsFrostMantle.cpp": {
+				"count": 2,
+				"status": "migrated",
+				"rows": [
+					"status:frostMantleChill"
+				],
+				"note": "the chill meets Magic Resistance where it is built for an enemy (newHorizonsFrostMantle::chillFor); the cloak is the hero's own"
+			},
+			"lib/battle/NewHorizonsFrozen.cpp": {
+				"count": 2,
+				"status": "migrated",
+				"rows": [
+					"status:frozen"
+				]
+			},
+			"lib/battle/NewHorizonsGraveDust.cpp": {
+				"count": 2,
+				"status": "migrated",
+				"rows": [
+					"status:graveDust"
+				]
+			},
+			"lib/battle/NewHorizonsInfernoStrikeDebuffs.cpp": {
+				"count": 2,
+				"status": "outside",
+				"reason": "Scorching Impact and Cruel Overseer follow a creature's physical strike; they are not magical and meet no Magic Resistance"
+			},
+			"lib/battle/NewHorizonsIronAndShadow.cpp": {
+				"count": 1,
+				"status": "migrated",
+				"rows": [
+					"status:ironAndShadowMark"
+				]
+			},
+			"lib/battle/NewHorizonsOffense.h": {
+				"count": 3,
+				"status": "outside",
+				"reason": "No Quarter follows a physical strike; it is not magical"
+			},
+			"lib/battle/NewHorizonsParalyzingGaze.cpp": {
+				"count": 2,
+				"status": "outside",
+				"reason": "a marker until the next retaliation, with no duration and no value; until-activation effects are unaffected"
+			},
+			"lib/battle/NewHorizonsPlague.cpp": {
+				"count": 2,
+				"status": "migrated",
+				"rows": [
+					"new-horizons:plague"
+				],
+				"note": "Plague's ticks and spread meet Magic Resistance through resistance::magicHitForDelayed (checked in Beta 23 F3)"
+			},
+			"lib/battle/NewHorizonsPoisonRefresh.cpp": {
+				"count": 1,
+				"status": "outside",
+				"reason": "refresh of an effect already applied: the larger duration is kept, the reduced one was decided when it was applied"
+			},
+			"lib/battle/NewHorizonsPuppetMaster.cpp": {
+				"count": 1,
+				"status": "migrated",
+				"rows": [
+					"new-horizons:puppetMaster"
+				]
+			},
+			"lib/battle/NewHorizonsRampartSpecialties.cpp": {
+				"count": 1,
+				"status": "outside",
+				"reason": "an effect on the caster's own side (a buff, an order, an arrival or a summoned unit); Magic Resistance shrinks only hostile effects"
+			},
+			"lib/battle/NewHorizonsReactiveDefense.cpp": {
+				"count": 1,
+				"status": "outside",
+				"reason": "an effect on the caster's own side (a buff, an order, an arrival or a summoned unit); Magic Resistance shrinks only hostile effects"
+			},
+			"lib/battle/NewHorizonsRunningStart.cpp": {
+				"count": 1,
+				"status": "outside",
+				"reason": "an effect on the caster's own side (a buff, an order, an arrival or a summoned unit); Magic Resistance shrinks only hostile effects"
+			},
+			"lib/battle/NewHorizonsSepulchralGrip.cpp": {
+				"count": 1,
+				"status": "notYet",
+				"missing": "Sepulchral Grip is a hostile hero specialty status without a row; its kind is not decided"
+			},
+			"lib/battle/NewHorizonsSerpentsEmbrace.cpp": {
+				"count": 2,
+				"status": "notYet",
+				"missing": "Serpent's Embrace is a hostile hero specialty status without a row; its kind is not decided"
+			},
+			"lib/battle/NewHorizonsStun.cpp": {
+				"count": 2,
+				"status": "migrated",
+				"rows": [
+					"status:stun"
+				]
+			},
+			"lib/battle/NewHorizonsVendetta.cpp": {
+				"count": 1,
+				"status": "notYet",
+				"missing": "Vendetta is a hostile hero specialty status without a row; its kind is not decided"
+			},
+			"lib/battle/NewHorizonsWarcast.cpp": {
+				"count": 2,
+				"status": "migrated",
+				"rows": [
+					"status:warcastOpening"
+				]
+			},
+			"lib/battle/PassiveDivineMandateInspiration.cpp": {
+				"count": 1,
+				"status": "outside",
+				"reason": "an effect on the caster's own side (a buff, an order, an arrival or a summoned unit); Magic Resistance shrinks only hostile effects"
+			},
+			"lib/battle/PhysicalAffliction.cpp": {
+				"count": 1,
+				"status": "outside",
+				"reason": "refresh of an effect already applied: the larger duration is kept, the reduced one was decided when it was applied"
+			},
+			"lib/battle/StackEffectRecordRules.cpp": {
+				"count": 1,
+				"status": "outside",
+				"reason": "refresh of an effect already applied: the larger duration is kept, the reduced one was decided when it was applied"
+			},
+			"lib/battle/StackEffectRefresh.cpp": {
+				"count": 1,
+				"status": "outside",
+				"reason": "refresh of an effect already applied: the larger duration is kept, the reduced one was decided when it was applied"
+			},
+			"lib/combatScripts/nativeEvents/NativeEventCommon.h": {
+				"count": 1,
+				"status": "outside",
+				"reason": "declares the native event helper that adds a bonus; a cast's packets it sends reach the recorder's stamp"
+			},
+			"lib/combatScripts/nativeEvents/NativeEventPackets.cpp": {
+				"count": 1,
+				"status": "outside",
+				"reason": "the native event helper that sends a bonus packet; during a cast its server is the packet recorder, whose stamp resists the packet"
+			},
+			"lib/combatScripts/nativeEvents/NativeReflectEvents.cpp": {
+				"count": 1,
+				"status": "migrated",
+				"rows": [
+					"status:frostMantleChill"
+				]
+			},
+			"lib/combatScripts/nativeEvents/NativeSetupEvents.cpp": {
+				"count": 2,
+				"status": "outside",
+				"reason": "battle setup values of a town's towers; no effect of a cast"
+			},
+			"lib/spells/CSpell.cpp": {
+				"count": 1,
+				"status": "migrated",
+				"rows": [
+					"core:blind",
+					"core:slow",
+					"core:curse"
+				]
+			},
+			"lib/spells/MetamagicDoubleCastCompletion.cpp": {
+				"count": 1,
+				"status": "notYet",
+				"missing": "a double cast adds rounds to effects already applied; the added rounds of a hostile effect meet no Magic Resistance yet"
+			},
+			"lib/spells/NewHorizonsDivineRetribution.cpp": {
+				"count": 1,
+				"status": "outside",
+				"reason": "a one-round Divine Retribution judgment marker; its damage is delayed damage, not an effect magnitude or duration"
+			},
+			"lib/spells/NewHorizonsInfernoSpecialties.cpp": {
+				"count": 1,
+				"status": "outside",
+				"reason": "an effect on the caster's own side (a buff, an order, an arrival or a summoned unit); Magic Resistance shrinks only hostile effects"
+			},
+			"lib/spells/NewHorizonsMetamagicEffects.cpp": {
+				"count": 1,
+				"status": "outside",
+				"reason": "the caster's Metamagic scaling of a cast's own magnitude and rounds, before Magic Resistance is applied to the result"
+			},
+			"lib/spells/NewHorizonsSorcerySpells.cpp": {
+				"count": 1,
+				"status": "migrated",
+				"rows": [
+					"new-horizons:forceLance"
+				]
+			},
+			"lib/spells/NewHorizonsSpellcraft.cpp": {
+				"count": 1,
+				"status": "outside",
+				"reason": "reads whether a spell's data declares a timed effect; builds nothing"
+			},
+			"lib/spells/NewHorizonsTimedStatusPlan.cpp": {
+				"count": 3,
+				"status": "outside",
+				"reason": "reads the configured value and the refresh of a timed status for a preview; the preview is resisted in RecipientTimedSpellEffectPreview.cpp"
+			},
+			"lib/spells/NewHorizonsTimedUtility.cpp": {
+				"count": 1,
+				"status": "outside",
+				"reason": "prospective beneficial Light protections; routed through resistAppliedEffects, which leaves beneficial spells whole"
+			},
+			"lib/spells/RecipientTimedSpellEffectPreview.cpp": {
+				"count": 1,
+				"status": "migrated",
+				"rows": [
+					"core:forgetfulness",
+					"core:misfortune",
+					"new-horizons:entangle",
+					"new-horizons:shieldOfChaos"
+				]
+			},
+			"lib/spells/SpellBonusProvenance.cpp": {
+				"count": 1,
+				"status": "migrated",
+				"rows": [
+					"core:blind",
+					"core:slow"
+				]
+			},
+			"lib/spells/SylvanTacticsSpellRules.cpp": {
+				"count": 2,
+				"status": "outside",
+				"reason": "the caster's Sylvan Tactics duration rules, applied before Magic Resistance in the recorder and in the previews"
+			},
+			"lib/spells/effects/NewHorizonsShadowEffects.cpp": {
+				"count": 2,
+				"status": "migrated",
+				"rows": [
+					"core:curse",
+					"core:sorrow"
+				]
+			},
+			"lib/spells/effects/native/NativeRelocation.cpp": {
+				"count": 3,
+				"status": "outside",
+				"reason": "an effect on the caster's own side (a buff, an order, an arrival or a summoned unit); Magic Resistance shrinks only hostile effects"
+			},
+			"lib/spells/effects/native/NativeTimedSummons.cpp": {
+				"count": 3,
+				"status": "outside",
+				"reason": "an effect on the caster's own side (a buff, an order, an arrival or a summoned unit); Magic Resistance shrinks only hostile effects"
+			},
+			"lib/spells/effects/native/StatusHelpers.cpp": {
+				"count": 3,
+				"status": "migrated",
+				"rows": [
+					"new-horizons:soulChain",
+					"new-horizons:hexOfPain",
+					"new-horizons:plague",
+					"new-horizons:frailty"
+				]
+			},
+			"lib/spells/effects/native/TimedApplication.cpp": {
+				"count": 4,
+				"status": "migrated",
+				"rows": [
+					"core:slow",
+					"core:blind",
+					"core:curse"
+				]
+			},
+			"lib/spells/effects/native/TimedConversion.cpp": {
+				"count": 3,
+				"status": "migrated",
+				"rows": [
+					"core:slow",
+					"new-horizons:massSlow"
+				]
+			},
+			"lib/spells/effects/native/TimedNumericBonuses.cpp": {
+				"count": 4,
+				"status": "migrated",
+				"rows": [
+					"core:slow"
+				]
+			}
+		},
+		"recorders": {
+			"lib/battle/engagement/EngagementAfterHit.cpp": {
+				"status": "outside",
+				"reason": "a forecast finishes Curse's bonus with stampSpellEffectOrigins, which resists it (SpellBonusProvenance.cpp); nothing is sent"
+			},
+			"lib/spells/BattleSpellMechanics.cpp": {
+				"status": "outside",
+				"reason": "the recorder calls stampSpellEffectOrigins, which resists the packet (SpellBonusProvenance.cpp); the recorder is frozen"
+			}
+		},
+		"packets": {
+			"server/battles/BattleOpportunityAttack.cpp": {
+				"status": "outside",
+				"reason": "applies Night Prowler self-buff on the moving unit (relocated from BattleActionProcessor::moveStack); Magic Resistance shrinks only hostile effects"
+			},
+			"lib/battle/NewHorizonsFrostMantle.cpp": {
+				"status": "migrated",
+				"note": "builds the chill for one enemy and shrinks it with resistAppliedEffects"
+			},
+			"lib/battle/ConsecratedArmsOrder.cpp": {
+				"status": "outside",
+				"reason": "an effect on the producer's own side, a payment or a removal; Magic Resistance shrinks only hostile effects"
+			},
+			"lib/battle/ConsecratedArmsOrder.h": {
+				"status": "outside",
+				"reason": "declares producers classified with their source files"
+			},
+			"lib/battle/GraveDustBodyCleanup.cpp": {
+				"status": "outside",
+				"reason": "physical afflictions (poison, disease, bleeding, Grave Dust): removals or physical ticks"
+			},
+			"lib/battle/GraveDustEffectChanges.cpp": {
+				"status": "outside",
+				"reason": "carries, forwards, registers or checks the packet; builds no effect"
+			},
+			"lib/battle/GraveDustEffectChanges.h": {
+				"status": "outside",
+				"reason": "carries, forwards, registers or checks the packet; builds no effect"
+			},
+			"lib/battle/GraveDustNativePreflight.cpp": {
+				"status": "outside",
+				"reason": "carries, forwards, registers or checks the packet; builds no effect"
+			},
+			"lib/battle/GraveDustNativePreflight.h": {
+				"status": "outside",
+				"reason": "carries, forwards, registers or checks the packet; builds no effect"
+			},
+			"lib/battle/GraveDustOrderedPreflight.h": {
+				"status": "outside",
+				"reason": "carries, forwards, registers or checks the packet; builds no effect"
+			},
+			"lib/battle/NewHorizonsEarthsinger.cpp": {
+				"status": "migrated",
+				"note": "marks bound to unaffected status rows (P04)"
+			},
+			"lib/battle/NewHorizonsIronAndShadow.cpp": {
+				"status": "migrated",
+				"note": "marks bound to unaffected status rows (P04)"
+			},
+			"lib/battle/NewHorizonsParalyzingGaze.cpp": {
+				"status": "outside",
+				"reason": "Paralyzing Gaze is a mark until the next retaliation, with no duration and no value"
+			},
+			"lib/battle/NewHorizonsPlague.cpp": {
+				"status": "notYet",
+				"missing": "the no-caster tick and the captured penetration of Plague ticks (P05)"
+			},
+			"lib/battle/NewHorizonsSwiftRebirth.h": {
+				"status": "outside",
+				"reason": "an own-side marker (classified by its declaration only)"
+			},
+			"lib/battle/NewHorizonsSylvanTacticsV2.h": {
+				"status": "outside",
+				"reason": "declares producers classified with their source files"
+			},
+			"lib/battle/PassiveDivineMandateInspiration.cpp": {
+				"status": "outside",
+				"reason": "an effect on the producer's own side, a payment or a removal; Magic Resistance shrinks only hostile effects"
+			},
+			"lib/battle/PassiveDivineMandateInspiration.h": {
+				"status": "outside",
+				"reason": "declares producers classified with their source files"
+			},
+			"lib/battle/PhysicalAffliction.h": {
+				"status": "outside",
+				"reason": "marker metadata of physical afflictions, which are outside magic"
+			},
+			"lib/battle/SpellGroupChronology.cpp": {
+				"status": "outside",
+				"reason": "carries, forwards, registers or checks the packet; builds no effect"
+			},
+			"lib/battle/SpellGroupChronology.h": {
+				"status": "outside",
+				"reason": "carries, forwards, registers or checks the packet; builds no effect"
+			},
+			"lib/battle/UnitShieldEffects.cpp": {
+				"status": "outside",
+				"reason": "carries, forwards, registers or checks the packet; builds no effect"
+			},
+			"lib/battle/UnitShieldState.h": {
+				"status": "outside",
+				"reason": "carries, forwards, registers or checks the packet; builds no effect"
+			},
+			"lib/callback/CAdventureAI.cpp": {
+				"status": "outside",
+				"reason": "carries, forwards, registers or checks the packet; builds no effect"
+			},
+			"lib/callback/CAdventureAI.h": {
+				"status": "outside",
+				"reason": "carries, forwards, registers or checks the packet; builds no effect"
+			},
+			"lib/callback/IBattleEventsReceiver.h": {
+				"status": "outside",
+				"reason": "carries, forwards, registers or checks the packet; builds no effect"
+			},
+			"lib/combatScripts/nativeEvents/NativeEventPackets.cpp": {
+				"status": "outside",
+				"reason": "the native event helper that sends a bonus packet; during a cast it reaches the stamp, outside a cast its callers are classified as sites"
+			},
+			"lib/combatScripts/nativeEvents/NativeReflectEvents.cpp": {
+				"status": "migrated",
+				"note": "the Frost Mantle chill of a struck cloak meets Magic Resistance where it is built (newHorizonsFrostMantle::chillFor), no perks"
+			},
+			"lib/gameState/BattleEffectPackVisitor.cpp": {
+				"status": "outside",
+				"reason": "carries, forwards, registers or checks the packet; builds no effect"
+			},
+			"lib/gameState/GameStatePackVisitor.cpp": {
+				"status": "outside",
+				"reason": "carries, forwards, registers or checks the packet; builds no effect"
+			},
+			"lib/gameState/GameStatePackVisitor.h": {
+				"status": "outside",
+				"reason": "carries, forwards, registers or checks the packet; builds no effect"
+			},
+			"lib/networkPacks/NetPackVisitor.h": {
+				"status": "outside",
+				"reason": "carries, forwards, registers or checks the packet; builds no effect"
+			},
+			"lib/networkPacks/NetPacksLib.cpp": {
+				"status": "outside",
+				"reason": "carries, forwards, registers or checks the packet; builds no effect"
+			},
+			"lib/networkPacks/SetStackEffect.h": {
+				"status": "outside",
+				"reason": "carries, forwards, registers or checks the packet; builds no effect"
+			},
+			"lib/serializer/RegisterTypes.h": {
+				"status": "outside",
+				"reason": "carries, forwards, registers or checks the packet; builds no effect"
+			},
+			"lib/spells/ArcaneInspirationCompletion.cpp": {
+				"status": "outside",
+				"reason": "an effect on the producer's own side, a payment or a removal; Magic Resistance shrinks only hostile effects"
+			},
+			"lib/spells/ArcaneSpellDamage.cpp": {
+				"status": "migrated",
+				"note": "marks shrink at their producers (resistedMarkPercent, P04)"
+			},
+			"lib/spells/BattleSpellMechanics.cpp": {
+				"status": "migrated",
+				"note": "the recorder: its stamp resists the packet"
+			},
+			"lib/spells/CurePhysicalAffliction.cpp": {
+				"status": "outside",
+				"reason": "physical afflictions (poison, disease, bleeding, Grave Dust): removals or physical ticks"
+			},
+			"lib/spells/MetamagicDoubleCastCompletion.cpp": {
+				"status": "notYet",
+				"missing": "the added rounds of a hostile effect meet Magic Resistance (P05 or P07)"
+			},
+			"lib/spells/MetamagicDoubleCastCompletion.h": {
+				"status": "outside",
+				"reason": "declares producers classified with their source files"
+			},
+			"lib/spells/NewHorizonsInfernoSpecialties.cpp": {
+				"status": "outside",
+				"reason": "an effect on the producer's own side, a payment or a removal; Magic Resistance shrinks only hostile effects"
+			},
+			"lib/spells/NewHorizonsInfernoSpecialties.h": {
+				"status": "outside",
+				"reason": "declares producers classified with their source files"
+			},
+			"lib/spells/NewHorizonsMagicalMemory.cpp": {
+				"status": "outside",
+				"reason": "an effect on the producer's own side, a payment or a removal; Magic Resistance shrinks only hostile effects"
+			},
+			"lib/spells/NewHorizonsMagicalMemory.h": {
+				"status": "outside",
+				"reason": "declares producers classified with their source files"
+			},
+			"lib/spells/NewHorizonsMetamagicAmmunition.cpp": {
+				"status": "outside",
+				"reason": "an effect on the producer's own side, a payment or a removal; Magic Resistance shrinks only hostile effects"
+			},
+			"lib/spells/NewHorizonsMetamagicCompletion.cpp": {
+				"status": "outside",
+				"reason": "an effect on the producer's own side, a payment or a removal; Magic Resistance shrinks only hostile effects"
+			},
+			"lib/spells/NewHorizonsMetamagicEffects.cpp": {
+				"status": "migrated",
+				"note": "a cast packet: its hostile effects meet Magic Resistance in the recorder's stamp (resistAppliedEffects, P04)"
+			},
+			"lib/spells/NewHorizonsMetamagicEffects.h": {
+				"status": "outside",
+				"reason": "declares producers classified with their source files"
+			},
+			"lib/spells/NewHorizonsMetamagicEnchantments.cpp": {
+				"status": "outside",
+				"reason": "an effect on the producer's own side, a payment or a removal; Magic Resistance shrinks only hostile effects"
+			},
+			"lib/spells/NewHorizonsMetamagicEnchantments.h": {
+				"status": "outside",
+				"reason": "declares producers classified with their source files"
+			},
+			"lib/spells/NewHorizonsMetamagicRefresh.cpp": {
+				"status": "migrated",
+				"note": "a cast packet: its hostile effects meet Magic Resistance in the recorder's stamp (resistAppliedEffects, P04)"
+			},
+			"lib/spells/NewHorizonsMetamagicRefresh.h": {
+				"status": "outside",
+				"reason": "declares producers classified with their source files"
+			},
+			"lib/spells/NewHorizonsTimedUtility.cpp": {
+				"status": "migrated",
+				"note": "a cast packet: its hostile effects meet Magic Resistance in the recorder's stamp (resistAppliedEffects, P04)"
+			},
+			"lib/spells/RecipientTimedSpellEffectPreview.cpp": {
+				"status": "migrated",
+				"note": "a cast packet: its hostile effects meet Magic Resistance in the recorder's stamp (resistAppliedEffects, P04)"
+			},
+			"lib/spells/SpellBonusProvenance.cpp": {
+				"status": "migrated",
+				"note": "the walker itself (resistAppliedEffects)"
+			},
+			"lib/spells/SpellBonusProvenance.h": {
+				"status": "outside",
+				"reason": "declares producers classified with their source files"
+			},
+			"lib/spells/SylvanTacticsSpellRules.cpp": {
+				"status": "migrated",
+				"note": "a cast packet: its hostile effects meet Magic Resistance in the recorder's stamp (resistAppliedEffects, P04)"
+			},
+			"lib/spells/effects/BattleForm.cpp": {
+				"status": "migrated",
+				"note": "Polymorph's form rounds meet Magic Resistance at the producer (resistedCastRounds); its AI projection is pending for P08"
+			},
+			"lib/spells/effects/Effects.cpp": {
+				"status": "migrated",
+				"note": "a cast packet: its hostile effects meet Magic Resistance in the recorder's stamp (resistAppliedEffects, P04)"
+			},
+			"lib/spells/effects/NewHorizonsShadowEffects.cpp": {
+				"status": "migrated",
+				"note": "Curse and Sorrow cast packets: their hostile effects meet Magic Resistance in the recorder's stamp (resistAppliedEffects, P04)"
+			},
+			"lib/battle/engagement/EngagementAfterHit.cpp": {
+				"status": "migrated",
+				"note": "a forecast copy of Curse's packet, finished by stampSpellEffectOrigins, which resists it; nothing is sent"
+			},
+			"lib/spells/effects/RealityWarp.cpp": {
+				"status": "outside",
+				"reason": "exchanges the effects a pair already holds; nothing new lands"
+			},
+			"lib/spells/effects/native/NativeFocusEnchantment.cpp": {
+				"status": "outside",
+				"reason": "an enchantment of the caster's own side (Focus Magic)"
+			},
+			"lib/spells/effects/native/NativeForceLance.cpp": {
+				"status": "outside",
+				"reason": "the Force Lance pin is a named full bypass of Magic Resistance"
+			},
+			"lib/spells/effects/native/NativeForcedRecall.cpp": {
+				"status": "outside",
+				"reason": "keeps the Bind roots of a recalled unit; an existing effect, nothing new lands"
+			},
+			"lib/spells/effects/native/TimedNumericBonuses.cpp": {
+				"status": "migrated",
+				"note": "a cast packet: its hostile effects meet Magic Resistance in the recorder's stamp (resistAppliedEffects, P04)"
+			},
+			"lib/spells/effects/native/UtilityEffects.cpp": {
+				"status": "outside",
+				"reason": "a utility spell's removal or beneficial bonuses (classified by its function names)"
+			},
+			"server/CGameHandler.cpp": {
+				"status": "outside",
+				"reason": "carries, forwards, registers or checks the packet; builds no effect"
+			},
+			"server/CGameHandler.h": {
+				"status": "outside",
+				"reason": "carries, forwards, registers or checks the packet; builds no effect"
+			},
+			"server/ServerSpellCastEnvironment.cpp": {
+				"status": "outside",
+				"reason": "carries, forwards, registers or checks the packet; builds no effect"
+			},
+			"server/ServerSpellCastEnvironment.h": {
+				"status": "outside",
+				"reason": "carries, forwards, registers or checks the packet; builds no effect"
+			},
+			"server/battles/BattleAcademySpecialties.cpp": {
+				"status": "outside",
+				"reason": "an effect on the producer's own side, a payment or a removal; Magic Resistance shrinks only hostile effects"
+			},
+			"server/battles/BattleActionProcessor.cpp": {
+				"status": "outside",
+				"reason": "own-side protections, morale and removals; its hostile marks (judgment marker, No Escape, Mire Grip, Suppression, the combat-event bonus on the enemy) follow a physical strike"
+			},
+			"server/battles/BattleActivationEffects.cpp": {
+				"status": "outside",
+				"reason": "physical afflictions (poison, disease, bleeding, Grave Dust): removals or physical ticks"
+			},
+			"server/battles/BattleCartIgnition.cpp": {
+				"status": "notYet",
+				"missing": "burn and ignition ticks return a record with origin PERIODIC (P05); the Force Arrow stun is outside"
+			},
+			"server/battles/BattleCastleSpecialtyCasts.cpp": {
+				"status": "migrated",
+				"note": "the Frost Mantle chill sent at the centre of the hero's Frost Ring meets Magic Resistance where it is built (newHorizonsFrostMantle::chillFor), without that hero's perks (provisional); the rest is own-side"
+			},
+			"server/battles/BattleCreatureBurn.cpp": {
+				"status": "notYet",
+				"missing": "burn and ignition ticks return a record with origin PERIODIC (P05); the Force Arrow stun is outside"
+			},
+			"server/battles/BattleDefendAction.cpp": {
+				"status": "outside",
+				"reason": "an effect on the producer's own side, a payment or a removal; Magic Resistance shrinks only hostile effects"
+			},
+			"server/battles/BattleDemonicGatingArrival.cpp": {
+				"status": "outside",
+				"reason": "an effect on the producer's own side, a payment or a removal; Magic Resistance shrinks only hostile effects"
+			},
+			"server/battles/BattleElementalTides.cpp": {
+				"status": "outside",
+				"reason": "attack-triggered skill effects: the Water Tide slow (row unaffected) and Ember Wake (an unaffected row is due in P05)"
+			},
+			"server/battles/BattleFlowProcessor.cpp": {
+				"status": "outside",
+				"reason": "Stun consumed or thawed, effect expiry and cleanup: removals"
+			},
+			"server/battles/BattleFocusMagic.cpp": {
+				"status": "outside",
+				"reason": "an effect on the producer's own side, a payment or a removal; Magic Resistance shrinks only hostile effects"
+			},
+			"server/battles/BattleOrderIssuance.cpp": {
+				"status": "outside",
+				"reason": "an effect on the producer's own side, a payment or a removal; Magic Resistance shrinks only hostile effects"
+			},
+			"server/battles/BattlePassiveDivineMandate.cpp": {
+				"status": "outside",
+				"reason": "an effect on the producer's own side, a payment or a removal; Magic Resistance shrinks only hostile effects"
+			},
+			"server/battles/BattlePrimaryStrikeAftermath.cpp": {
+				"status": "migrated",
+				"note": "marks shrink at their producers (resistedMarkPercent, P04)"
+			},
+			"server/battles/BattleProcessor.cpp": {
+				"status": "outside",
+				"reason": "an effect on the producer's own side, a payment or a removal; Magic Resistance shrinks only hostile effects"
+			},
+			"server/battles/BattlePurifyAction.cpp": {
+				"status": "outside",
+				"reason": "an effect on the producer's own side, a payment or a removal; Magic Resistance shrinks only hostile effects"
+			},
+			"server/battles/BattleRampartSpecialtyCasts.cpp": {
+				"status": "migrated",
+				"rows": [
+					"status:brittle"
+				],
+				"note": "Alagar's Brittle mark shrinks where it is built (resistedMarkPercent); the AI values the shrunk mark"
+			},
+			"server/battles/BattleSpecialtyProcs.cpp": {
+				"status": "outside",
+				"reason": "Stun is a physical condition (row status:stun unaffected)"
+			},
+			"server/battles/BattleStunActivation.cpp": {
+				"status": "outside",
+				"reason": "Stun is a physical condition (row status:stun unaffected)"
+			},
+			"server/battles/BattleVoluntaryMovementHistory.cpp": {
+				"status": "outside",
+				"reason": "an effect on the producer's own side, a payment or a removal; Magic Resistance shrinks only hostile effects"
+			},
+			"server/battles/CreatureAbilityApplication.cpp": {
+				"status": "outside",
+				"reason": "carries, forwards, registers or checks the packet; builds no effect"
+			},
+			"server/battles/CreatureAbilityApplication.h": {
+				"status": "outside",
+				"reason": "carries, forwards, registers or checks the packet; builds no effect"
+			},
+			"server/battles/FirstAidTentTreatment.cpp": {
+				"status": "outside",
+				"reason": "an effect on the producer's own side, a payment or a removal; Magic Resistance shrinks only hostile effects"
+			},
+			"server/battles/FrozenAttackResolution.cpp": {
+				"status": "outside",
+				"reason": "Frozen follows a melee blow (row status:frozen unaffected)"
+			},
+			"server/battles/FrozenAttackResolution.h": {
+				"status": "outside",
+				"reason": "declares producers classified with their source files"
+			},
+			"server/battles/NewHorizonsParalyzingGaze.cpp": {
+				"status": "outside",
+				"reason": "Paralyzing Gaze is a mark until the next retaliation, with no duration and no value"
+			},
+			"server/battles/NewHorizonsSerpentsEmbrace.cpp": {
+				"status": "outside",
+				"reason": "Serpent's Embrace is a physical restraint (an unaffected row is due in P05)"
+			},
+			"server/battles/NoQuarterAftermath.cpp": {
+				"status": "outside",
+				"reason": "an offense effect of a physical melee hit"
+			},
+			"server/battles/PhysicalAfflictionEffectPreparation.cpp": {
+				"status": "outside",
+				"reason": "carries, forwards, registers or checks the packet; builds no effect"
+			},
+			"server/battles/SupportMachineSalvage.cpp": {
+				"status": "outside",
+				"reason": "an effect on the producer's own side, a payment or a removal; Magic Resistance shrinks only hostile effects"
+			},
+			"server/tests/CureFixture.cpp": {
+				"status": "outside",
+				"reason": "a test fixture"
+			},
+			"lib/spells/MirrorScales.cpp": {
+				"status": "outside",
+				"reason": "a battle-long marker on the bearer's own stack; no hostile effect"
+			}
+		}
+	}
+}

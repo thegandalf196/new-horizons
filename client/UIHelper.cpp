@@ -9,6 +9,8 @@
  */
 
 #include "StdInc.h"
+#include "../lib/entities/hero/HardLeadershipAdmission.h"
+#include "../lib/entities/hero/NewHorizonsLeadership.h"
 #include "UIHelper.h"
 #include "NewHorizonsNecromancyText.h"
 
@@ -299,6 +301,8 @@ SlotID UIHelper::recruitmentPosition(const CArmedInstance * army, CreatureID cre
 	if(!army || count <= 0)
 		return SlotID();
 	const auto * hero = dynamic_cast<const CGHeroInstance *>(army);
+	if(hero && newHorizonsHeroes::hardLeadership::active(*hero))
+		return newHorizonsHeroes::recruitmentSlot(army, creature, count); // the server's own choice
 	if(!hero || !hero->getArmyCommand())
 		return army->getSlotFor(creature.toCreature());
 	const std::array incoming = {newHorizonsHeroes::RecruitmentSlot{SlotID(0), creature, count}};

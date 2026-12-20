@@ -56,8 +56,8 @@ protected:
 				(unit->unitSide() == BattleSide::ATTACKER ? actor : target) = battle()->getStack(unit->unitId());
 		ASSERT_NE(actor, nullptr);
 		ASSERT_NE(target, nullptr);
-		actor->setPosition(BattleHex(3, 5));
-		target->setPosition(BattleHex(siege ? 15 : ranged ? 6 : 4, 5));
+		actor->setPosition(BattleHex(siege ? 9 : 3, 5));
+		target->setPosition(BattleHex(siege ? 14 : ranged ? 6 : 4, 5));
 		for(auto * unit : {actor, target})
 			for(const auto type : {BonusType::NO_LUCK, BonusType::NO_MORALE})
 				unit->addNewBonus(std::make_shared<Bonus>(BonusDuration::ONE_BATTLE,
@@ -132,13 +132,14 @@ TEST_F(SethMummyCombatTest, LoadedUpgradePreservesOrdinaryMummyStatsAndCanonical
 	EXPECT_TRUE(base->upgrades.contains(royal->getId()));
 	EXPECT_EQ(base->getIndex(), 141);
 	EXPECT_EQ(base->getBaseHitPoints(), 30);
-	EXPECT_EQ(base->getBaseAttack(), 7);
+	EXPECT_EQ(base->getBaseMeleeAttack(), 7);
+	EXPECT_EQ(base->getBaseRangedAttack(), 7);
 	EXPECT_EQ(base->getBaseDefense(), 7);
 	EXPECT_EQ(base->getBaseDamageMin(), 3);
 	EXPECT_EQ(base->getBaseDamageMax(), 5);
 	EXPECT_EQ(base->getBaseSpeed(), 5);
 	EXPECT_EQ(base->getBaseInitiative(), 5);
-	for(const auto getter : {&CCreature::getBaseHitPoints, &CCreature::getBaseAttack,
+	for(const auto getter : {&CCreature::getBaseHitPoints, &CCreature::getBaseMeleeAttack, &CCreature::getBaseRangedAttack,
 		&CCreature::getBaseDefense, &CCreature::getBaseDamageMin, &CCreature::getBaseDamageMax,
 		&CCreature::getBaseSpeed, &CCreature::getBaseInitiative, &CCreature::getFightValue,
 		&CCreature::getAIValue, &CCreature::getHorde, &CCreature::getAdvMapAmountMin,
@@ -151,7 +152,7 @@ TEST_F(SethMummyCombatTest, LoadedUpgradePreservesOrdinaryMummyStatsAndCanonical
 	EXPECT_EQ(royal->getBaseShots(), 12);
 	EXPECT_FALSE(base->hasBonusOfType(BonusType::SHOOTER));
 	EXPECT_TRUE(royal->hasBonusOfType(BonusType::SHOOTER));
-	EXPECT_TRUE(royal->hasBonusOfType(BonusType::NO_MELEE_PENALTY));
+	EXPECT_EQ(royal->getAttack(false), royal->getAttack(true));
 	for(const auto * unit : {base, royal})
 	{
 		EXPECT_TRUE(unit->hasBonusOfType(BonusType::UNDEAD));

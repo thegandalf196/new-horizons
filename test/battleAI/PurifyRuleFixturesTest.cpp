@@ -41,7 +41,8 @@ TEST_F(PurifyRuleFixturesTest, SavedV2RecipeValidatesAndPreservesCanonicalPurify
 	EXPECT_FALSE(newHorizonsPurify::enabled(historical, newHorizonsPurify::spellID()));
 	const JsonNode current(JsonPath::builtin("config/newHorizonsMagic"));
 	EXPECT_TRUE(current.Struct().contains("heroLuck"));
-	EXPECT_TRUE(current.Struct().contains("heroMorale"));
+	EXPECT_TRUE(current.Struct().contains("morale"));
+	EXPECT_FALSE(current.Struct().contains("heroMorale"));
 	EXPECT_EQ(historical, historicalCrusadeRules(current, newHorizonsMagic::DIRECT_DAMAGE_RULESET_VERSION));
 	// Existing consumers require these two spell rows to retain their own policies.
 	for(const auto * identity : {"new-horizons:regeneration"})
@@ -51,12 +52,17 @@ TEST_F(PurifyRuleFixturesTest, SavedV2RecipeValidatesAndPreservesCanonicalPurify
 TEST_F(PurifyRuleFixturesTest, HistoricalRecipeDoesNotRelaxTheProductionV3FieldGuard)
 {
 	const JsonNode current(JsonPath::builtin("config/newHorizonsMagic"));
-	for(const auto * key : {"heroLuck", "heroMorale"})
+	for(const auto * key : {"heroLuck", "morale"})
 	{
 		auto invalid = purifyTest::savedV2MagicRules();
 		invalid[key] = current[key];
 		EXPECT_THROW(newHorizonsMagic::validateRules(invalid), std::runtime_error);
 	}
+	// The old field also remains v3-only. Looking it up in the current
+	// document would give null and leave the guard untested.
+	auto legacyMorale = purifyTest::savedV2MagicRules();
+	legacyMorale["heroMorale"] = JsonNode(JsonMap{});
+	EXPECT_THROW(newHorizonsMagic::validateRules(legacyMorale), std::runtime_error);
 	// Returning an old recipe must not admit modern revision rows under its v2 label.
 	for(const auto * identity : {"new-horizons:focusMagic", "core:slow", "new-horizons:summonLivingArmor"})
 	{
@@ -73,7 +79,7 @@ TEST_F(PurifyRuleFixturesTest, NeutralCommandsRetainTheCompleteCurrentProfileExc
 	auto expected = original;
 	for(auto & [name, command] : expected["commands"].Struct())
 	{
-		if(name == "feint" || name == "vanguard") continue;
+		if(name == "feint" || name == "vanguard" || name == "secondWind") continue;
 		for(auto & [kind, effect] : command["effects"].Struct())
 		{
 			(void)kind;
@@ -85,8 +91,12 @@ TEST_F(PurifyRuleFixturesTest, NeutralCommandsRetainTheCompleteCurrentProfileExc
 	// The revised formulas retain their divisors and shape; only potency inputs/caps are neutralized.
 	auto & feint = expected["commands"]["feint"]["effects"]["retaliationDamageReductionPercent"];
 	feint["base"].Float() = 0;
-	feint["leadership"].Float() = 0;
+	ASSERT_TRUE(feint.Struct().contains("formationRating"));
 	feint["cap"].Integer() = 0;
+	auto & second = expected["commands"]["secondWind"]["effects"]["additionalActivationDamagePercent"];
+	ASSERT_TRUE(second.Struct().contains("formationRating"));
+	second["base"].Float() = 0;
+	second["cap"].Integer() = 0;
 	auto & stats = expected["commands"]["vanguard"]["effects"]["primaryAndMorale"];
 	stats["base"].Float() = 0;
 	stats["cap"].Integer() = 0;

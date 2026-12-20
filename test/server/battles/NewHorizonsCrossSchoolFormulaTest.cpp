@@ -1,6 +1,8 @@
 /* NewHorizonsCrossSchoolFormulaTest.cpp, part of VCMI; GPL v2.0 or later. */
 #include "StdInc.h"
+#include "../../OriginalDataRequirement.h"
 #include "NewHorizonsElementalTerrainFixture.h"
+#include "HistoricalHasteFixture.h"
 #include "../../../lib/CSkillHandler.h"
 #include "../../../lib/GameSettings.h"
 #include "../../../lib/spells/CSpellHandler.h"
@@ -9,12 +11,6 @@
 #include "../../../lib/spells/NewHorizonsMagic.h"
 #include "../../../lib/serializer/CMemorySerializer.h"
 #include "../../../lib/networkPacks/PacksForLobby.h"
-#ifdef ENABLE_BATTLE_AI
-#include "../../../AI/BattleAI/StackWithBonuses.h"
-#include "../../../lib/battle/CPlayerBattleCallback.h"
-#include "../../../lib/callback/CBattleCallback.h"
-#include "../../../AI/BattleAI/HypotheticBattle.h"
-#endif
 
 namespace
 {
@@ -22,21 +18,17 @@ namespace cross = newHorizonsCrossSchoolFormula;
 constexpr auto SKILL = "new-horizons:spellcraft";
 SpellID spell(const char * key) { return SpellID(SpellID::decode(key)); }
 
-#ifdef ENABLE_BATTLE_AI
-class CrossSchoolEnvironment final : public Environment
-{
-	std::shared_ptr<CGameState> state;
-public:
-	explicit CrossSchoolEnvironment(std::shared_ptr<CGameState> value) : state(std::move(value)) {}
-	const Services * services() const override { return LIBRARY; }
-	const BattleCb * battle(const BattleID & id) const override { return state->getBattle(id); }
-	const GameCb * game() const override { return state.get(); }
-};
-#endif
 
 class NewHorizonsCrossSchoolFormulaTest : public NewHorizonsElementalTerrainFixture
 {
 protected:
+	bool useHistoricalHaste = false;
+	void mapLoaded(CMap * loaded) override
+	{
+		NewHorizonsElementalTerrainFixture::mapLoaded(loaded);
+		if(useHistoricalHaste)
+			loaded->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, historicalHasteMagicRules());
+	}
 	CStack * ally = nullptr;
 	CStack * enemy = nullptr;
 	void prepare(bool selected = true)
@@ -126,6 +118,7 @@ TEST_F(NewHorizonsCrossSchoolFormulaTest, PaidOwnHeroCastArmsAndDifferentSchoolS
 
 TEST_F(NewHorizonsCrossSchoolFormulaTest, SameSchoolRefreshesAndWindowExpiresAfterNextRound)
 {
+	useHistoricalHaste = true;
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	ASSERT_TRUE(paid(spell("core:haste"), ally));
 	EXPECT_EQ(mechanics(spell("core:magicArrow"))->getCastSpellPowerComponentBonusPercent(), 0);
@@ -141,7 +134,9 @@ TEST_F(NewHorizonsCrossSchoolFormulaTest, SameSchoolRefreshesAndWindowExpiresAft
 	EXPECT_EQ(battle()->getCrossSchoolFormulaState(BattleSide::ATTACKER), refreshed);
 }
 
-TEST(CrossSchoolMembershipTest, DifferentMeansNonemptyDisjointNotMerelyDifferentMembership)
+using CrossSchoolMembershipTest = vcmiTestData::OriginalDataTest;
+
+TEST_F(CrossSchoolMembershipTest, DifferentMeansNonemptyDisjointNotMerelyDifferentMembership)
 {
 	const SpellSchool nature(SpellSchool::decode("new-horizons:nature"));
 	const SpellSchool havoc(SpellSchool::decode("new-horizons:havoc"));
@@ -224,7 +219,6 @@ TEST_F(NewHorizonsCrossSchoolFormulaTest, PacketStateAndWorldLobbyOldWritersReje
 	auto crossOnly = packet;
 	crossOnly.extendedSpell = false;
 	EXPECT_THROW(oldPacket.oser & crossOnly, std::runtime_error);
-	EXPECT_TRUE(oldPacket.extractBuffer().empty());
 	BattleSpellCast plain = packet;
 	plain.crossSchoolFormula.reset();
 	plain.extendedSpell = false;
@@ -307,33 +301,3 @@ TEST_F(NewHorizonsCrossSchoolFormulaTest, PlainCurrentBattleStartReadsAndRoundTr
 	EXPECT_EQ(restored.info->getRound(), populated.info->getRound());
 }
 
-#ifdef ENABLE_BATTLE_AI
-TEST_F(NewHorizonsCrossSchoolFormulaTest, DetachedSuccessCopiesAndRefreshesOnlyItsOwnHistory)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare());
-	ASSERT_TRUE(paid(spell("core:bless"), ally));
-	nextRound();
-	auto callback = std::make_shared<CBattleCallback>(battle()->sideToPlayer(BattleSide::ATTACKER), nullptr);
-	callback->onBattleStarted(battle());
-	CrossSchoolEnvironment environment(gameState());
-	auto projected = std::make_shared<HypotheticBattle>(&environment, callback->getBattle(BattleID(0)));
-	const auto history = battle()->getCrossSchoolFormulaState(BattleSide::ATTACKER);
-	const auto mana = attackerSideHero->getManaAvailable();
-	const auto hp = enemy->getAvailableHealth();
-	const auto id = spell("core:magicArrow");
-	const auto focused = mechanics(id, spells::Mode::HERO, projected.get());
-	EXPECT_EQ(focused->getCastSpellPowerComponentBonusPercent(), 10);
-	const auto expected = focused->adjustEffectValueBeforeExecution(projected->battleGetUnitByID(enemy->unitId()));
-	spells::BattleCast cast(projected.get(), attackerSideHero, spells::Mode::HERO, id.toSpell());
-	const spells::Target target{spells::Destination(projected->battleGetUnitByID(enemy->unitId()))};
-	ASSERT_TRUE(cast.mechanicsForTarget(target)->canBeCastAt(target));
-	cast.castEval(projected->getServerCallback(), target);
-	EXPECT_EQ(hp - projected->battleGetUnitByID(enemy->unitId())->getAvailableHealth(), expected);
-	EXPECT_EQ(projected->getCrossSchoolFormulaState(BattleSide::ATTACKER).spell, id);
-	HypotheticBattle nested(&environment, projected);
-	EXPECT_EQ(nested.getCrossSchoolFormulaState(BattleSide::ATTACKER), projected->getCrossSchoolFormulaState(BattleSide::ATTACKER));
-	EXPECT_EQ(battle()->getCrossSchoolFormulaState(BattleSide::ATTACKER), history);
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana);
-	EXPECT_EQ(enemy->getAvailableHealth(), hp);
-}
-#endif

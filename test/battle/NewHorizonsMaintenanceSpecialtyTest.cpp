@@ -1,5 +1,6 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
+#include "../../lib/entities/hero/NewHorizonsAcademySpecialties.h"
 #include "../server/battles/NewHorizonsMaintenanceFixture.h"
 #include "../../lib/battle/NewHorizonsMaintenanceSpecialties.h"
 #include "../../lib/entities/hero/NewHorizonsOrdinaryCreatureSpecialties.h"
@@ -56,6 +57,8 @@ TEST_P(NewHorizonsMaintenanceSpecialtyTest, GoldStandardUsesActualIronIdAndDoesN
 	{
 		auto expected = gold.toCreature()->getFullRecruitCost() - upgraded->unitType()->getFullRecruitCost();
 		expected.positive();
+		// The revised Gold Standard also discounts her upgrade.
+		expected = expected * (100 - newHorizonsHeroes::goldStandardDiscountPercent(attackerSideHero)) / 100;
 		EXPECT_EQ(iron.getUpgradeCostsFor(gold), expected);
 	}
 	for(auto * unit : {actor, upgraded})
@@ -202,35 +205,6 @@ TEST_P(NewHorizonsMaintenanceSpecialtyTest, OrdinaryRetaliationBonusesKeepTheirE
 	EXPECT_EQ(actor->counterAttacks.total(), ordinary + 2);
 	actor->removeBonuses(Selector::type()(BonusType::ADDITIONAL_RETALIATION).And(Selector::sourceType()(BonusSource::OTHER)));
 	EXPECT_EQ(actor->counterAttacks.total(), ordinary + 2);
-}
-TEST_P(NewHorizonsMaintenanceSpecialtyTest, IndependentLegacyRetaliationLeafCodecRemainsStrictWithoutACurrentProducer)
-{
-	prepare("core:krellion");
-	EXPECT_FALSE(newHorizonsHeroes::ordinaryCreatureSpecialtyBonus(*attackerSideHero));
-	Bonus original(BonusDuration::PERMANENT, BonusType::ADDITIONAL_RETALIATION, BonusSource::HERO_SPECIAL,
-		1, BonusSourceID(HeroTypeID(HeroTypeID::decode("core:krellion"))), BonusSubtypeID(), BonusValueType::BASE_NUMBER);
-	original.stacking = "new-horizons:ordinary-creature-specialty:core:krellion";
-	original.limiter = std::make_shared<CCreatureTypeLimiter>(*CreatureID(CreatureID::decode("core:ogre")).toCreature(), true);
-	ASSERT_TRUE(maintenance::isDefendRetaliationBonus(&original));
-	for(int mutation = 0; mutation < 6; ++mutation)
-	{
-		auto invalid = original;
-		if(mutation == 0) invalid.limiter = std::make_shared<CCreatureTypeLimiter>(*CreatureID(CreatureID::decode("core:ogre")).toCreature(), false);
-		if(mutation == 1) invalid.limiter = std::make_shared<CCreatureTypeLimiter>(*CreatureID(CreatureID::decode("core:orc")).toCreature(), true);
-		if(mutation == 2) invalid.effectRange = BonusLimitEffect::ONLY_DISTANCE_FIGHT;
-		if(mutation == 3) invalid.val = 2;
-		if(mutation == 4) invalid.appliedByEnemy = true;
-		if(mutation == 5) invalid.subtype = BonusSubtypeID(PrimarySkill::ATTACK);
-		EXPECT_THROW(maintenance::isDefendRetaliationBonus(&invalid), std::runtime_error);
-	}
-	CMemorySerializer old; old.oser.version = static_cast<ESerializationVersion>(1148);
-	EXPECT_THROW(old.oser & original, std::runtime_error);
-	EXPECT_TRUE(old.extractBuffer().empty());
-	CMemorySerializer leaf; leaf.oser.version = static_cast<ESerializationVersion>(1149);
-	ASSERT_NO_THROW(leaf.oser & original);
-	leaf.iser.version = static_cast<ESerializationVersion>(1149);
-	Bonus restored; ASSERT_NO_THROW(leaf.iser & restored);
-	EXPECT_EQ(restored.toJsonNode(), original.toJsonNode());
 }
 
 TEST_P(NewHorizonsMaintenanceSpecialtyTest, KrellionWorldRoundtripAndReinitRetainCapturedIdentity)

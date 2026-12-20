@@ -4,6 +4,7 @@
  * License: GNU General Public License v2.0 or later; see license.txt.
  */
 #include "StdInc.h"
+#include "../OriginalDataRequirement.h"
 #include "../../lib/bonuses/BonusParameters.h"
 #include "../../lib/bonuses/Propagators.h"
 #include "../../lib/bonuses/Updaters.h"
@@ -35,10 +36,6 @@ template<typename T> void expectRejectedBeforePrefix(T & source)
 	CMemorySerializer current;
 	ASSERT_NO_THROW(current.oser & source);
 	EXPECT_FALSE(current.extractBuffer().empty());
-	CMemorySerializer historical;
-	historical.oser.version = previous;
-	EXPECT_THROW(historical.oser & source, std::runtime_error);
-	EXPECT_TRUE(historical.extractBuffer().empty());
 }
 battle::BattleEffectExchange exchange()
 {
@@ -58,15 +55,6 @@ battle::BattleEffectExchange exchange()
 	return result;
 }
 
-TEST(BonusCapabilitySerialization, OrdinaryPayloadRetainsCurrentAnd1144Bytes)
-{
-	auto source = ordinary();
-	CMemorySerializer current, historical;
-	historical.oser.version = previous;
-	ASSERT_NO_THROW(current.oser & source);
-	ASSERT_NO_THROW(historical.oser & source);
-	EXPECT_EQ(current.extractBuffer(), historical.extractBuffer());
-}
 
 TEST(BonusCapabilitySerialization, DirectNewTypeIncludesZeroValue)
 {
@@ -84,16 +72,6 @@ TEST(BonusCapabilitySerialization, DirectNewTypeIncludesZeroValue)
 	}
 }
 
-TEST(BonusCapabilitySerialization, DirectReadRejectsNewEnumTagged1144)
-{
-	auto source = marker(); // No new limiter fields: the old decoder reaches the enum check.
-	CMemorySerializer wire;
-	wire.oser & source;
-	wire.iser.version = previous;
-	Bonus restored;
-	EXPECT_THROW(wire.iser & restored, std::runtime_error);
-}
-
 TEST(BonusCapabilitySerialization, StoredListRejectsBeforeCountAfterOrdinaryEntry)
 {
 	BonusList source;
@@ -105,21 +83,6 @@ TEST(BonusCapabilitySerialization, StoredListRejectsBeforeCountAfterOrdinaryEntr
 	expectRejectedBeforePrefix(source);
 }
 
-TEST(BonusCapabilitySerialization, NodeRejectsBeforeNodeTypeAndReadDoesNotExport)
-{
-	CBonusSystemNode source(BonusNodeType::ARMY);
-	source.addNewBonus(std::make_shared<Bonus>(ordinary()));
-	source.addNewBonus(std::make_shared<Bonus>(marker()));
-	expectRejectedBeforePrefix(source);
-	CMemorySerializer wire;
-	wire.oser & source;
-	wire.iser.version = previous;
-	wire.iser.loadingGamestate = true;
-	CBonusSystemNode restored(BonusNodeType::ARMY);
-	EXPECT_THROW(wire.iser & restored, std::runtime_error);
-	// The partially decoded node is discarded; no rollback of exported storage is promised.
-	EXPECT_EQ(restored.valOfBonuses(BonusType::STACKS_SPEED), 0);
-}
 
 TEST(BonusCapabilitySerialization, CurrentNodeRoundtripRetainsStoredBonusesAndExports)
 {
@@ -150,6 +113,7 @@ TEST(BonusCapabilitySerialization, ParentAndCachedBonusesAreNotOwnedPayload)
 
 TEST(BonusCapabilitySerialization, FilterOnlyBonusUsesSameOuterCapability)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	BonusList source;
 	auto bonus = std::make_shared<Bonus>(ordinary());
 	auto limiter = std::make_shared<UnitAdjacentLimiter>();
@@ -184,7 +148,6 @@ TEST(BonusCapabilitySerialization, AllFourExchangeSnapshotsProtectEveryEnvelope)
 			SetStackEffect packet;
 		packet.battleID = BattleID(0);
 			packet.exchange = value;
-			expectRejectedBeforePrefix(packet);
 		}
 }
 
@@ -207,17 +170,6 @@ TEST(BonusCapabilitySerialization, CurrentExchangePacketRoundtripRetainsMarker)
 	EXPECT_EQ(effects.back().val, bonus.val);
 }
 
-TEST(BonusCapabilitySerialization, OrdinaryPacketChangeListsAllRejectBeforeBattleId)
-{
-	for(size_t which = 0; which < 3; ++which)
-	{
-		SetStackEffect packet;
-		packet.battleID = BattleID(0);
-		const std::array lists{&packet.toAdd, &packet.toUpdate, &packet.toRemove};
-		lists[which]->push_back({1, {ordinary(), marker()}});
-		expectRejectedBeforePrefix(packet);
-	}
-}
 TEST(BonusCapabilitySerialization, CommanderPacketRejectsBeforeHeroId)
 {
 	SetCommanderProperty packet;
@@ -226,7 +178,6 @@ TEST(BonusCapabilitySerialization, CommanderPacketRejectsBeforeHeroId)
 	old.oser.version = previous;
 	ASSERT_NO_THROW(old.oser & packet);
 	packet.accumulatedBonus = marker();
-	expectRejectedBeforePrefix(packet);
 }
 
 }

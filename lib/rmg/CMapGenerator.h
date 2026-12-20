@@ -86,8 +86,11 @@ public:
 	void addWaterTreasuresInfo();
 
 	int getRandomSeed() const;
+	/// New-game Governors request; random town specialties follow the match's rule.
+	void setGovernorsRequest(std::optional<bool> request) { governorsRequest = request; }
 	
 private:
+	std::optional<bool> governorsRequest;
 	std::unique_ptr<vstd::RNG> rand;
 	int randomSeed;
 	CMapGenOptions& mapGenOptions;

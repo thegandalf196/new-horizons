@@ -10,11 +10,13 @@
 #pragma once
 #include "spells/AutomaticHeroCast.h"
 #include "battle/NewHorizonsAerialSupremacy.h"
+#include "battle/AttackBaseDamageRoll.h"
 #include <array>
 #include "BattlePetrifyingBlood.h"
 #include "DreadCavalryAction.h"
 #include <optional>
 
+#include "battle/BattleDisplacementCause.h"
 #include "battle/IBattleInfoCallback.h"
 #include "battle/Destination.h"
 #include "battle/NewHorizonsOrdinaryStrike.h"
@@ -30,6 +32,8 @@ class CBattleInfoCallback;
 class BattleHex;
 class CStack;
 class PlayerColor;
+class CSpell;
+class CGHeroInstance;
 enum class BonusType : uint16_t;
 
 namespace battle
@@ -43,6 +47,7 @@ class BattleProcessor;
 class ICombatEventScript;
 namespace newHorizonsLivingInferno { struct Trail; }
 namespace battlePrimaryStrikeAftermath { struct Prepared; }
+namespace battlePrimaryAftermathPublication { struct Prepared; }
 namespace battleConsecratedArms { struct AttackContext; }
 
 /// Processes incoming battle action queries and applies requested action(s)
@@ -82,6 +87,7 @@ class BattleActionProcessor : boost::noncopyable
 		EGateState gateState;
 		bool hasWideMoat;
 		bool voluntary;
+		bool provokesOpportunityAttacks = true;
 	};
 
 	/// Per-action snapshot shared by an attack's multistrikes. It is local to
@@ -162,10 +168,14 @@ class BattleActionProcessor : boost::noncopyable
 		bool protectIntercepted = false;
 		BattleSide perfectMomentSide = BattleSide::NONE;
 		bool * manaLeechSequenceSpent = nullptr;
+		bool * equipmentPoisonSpent = nullptr;
 		std::optional<newHorizonsAerialSupremacy::Excursion> aerialExcursion;
 		int dreadCavalryDamagePercent = 100;
 		int defenderVoluntaryTravelDistance = 0; // Matching ordinary retaliation only.
 		int64_t * hostileCreatureKills = nullptr; // Action-local normal-sequence receipt, never passed to Barrage.
+		bool heroVolley = false; // Orrin's Volley Command shot: never provokes Counterfire.
+		BattleHex rangedChainOrigin = BattleHex::INVALID;
+		std::optional<AttackBaseDamageRoll> * sharedBaseRoll = nullptr;
 	};
 
 	/// Action-local accounting for Rain of Arrows. The original primary footprint
@@ -182,17 +192,57 @@ class BattleActionProcessor : boost::noncopyable
 		const CStack * defender, const AttackDescriptor & attack) const;
 	bool admitAttack(const CBattleInfoCallback & battle, const CStack * attacker,
 		const CStack * defender, const AttackDescriptor & attack);
+	struct StormHeraldJump
+	{
+		uint32_t target = 0;
+		BattleHex origin;
+		BattleHex impact;
+	};
+	std::vector<StormHeraldJump> prepareStormHeraldHits(const CBattleInfoCallback &, BattleAttack &,
+		std::shared_ptr<battle::CUnitState>, CombatEventPayload &, const CStack & primary, int jumps,
+		const AttackDescriptor &, std::array<bool, 2> &, battleConsecratedArms::AttackContext &) const;
+	void publishStormHeraldStrike(const CBattleInfoCallback &, BattleAttack &,
+		const std::vector<StormHeraldJump> &, bool harvested);
 	void performOrdinaryRangedRetaliation(const CBattleInfoCallback & battle,
 		const CStack * retaliator, const CStack * shooter);
 	bool tryAerialRetaliation(const CBattleInfoCallback & battle, const CStack * griffin, const CStack * shooter);
-	MovementResult moveStack(const CBattleInfoCallback & battle, int stack, BattleHex dest, bool voluntary = false);
+	/// How walkVolley makes a volley.
+	struct VolleyPlan
+	{
+		AttackDescriptor shot; ///< the first shot; the others take their index
+		int shots = 0; ///< beyond the opening shot, no more than this many are made
+		BattleSide side = BattleSide::NONE; ///< the side whose action it is
+		bool firstStrike = false; ///< the target answers before the first shot
+		bool answered = false; ///< the target may answer at all
+		bool area = false; ///< a shot that may aim at an empty hex: its shots alone, whatever stands there
+	};
+	/// A volley's shots and its target's answer in the order the volley's engagement describes.
+	/// Before anything after the opening shot, `beyondOpening` runs once.
+	/// False: the battle has gone away and the action ends.
+	bool walkVolley(const CBattleInfoCallback & battle, const CStack *& stack, const CStack *& target, const VolleyPlan & plan,
+		RelentlessAssaultActionContext * relentlessAssault, RainOfArrowsAction & rainOfArrows,
+		const std::function<bool()> & reacquire, const std::function<void()> & beyondOpening);
+	MovementResult moveStack(const CBattleInfoCallback & battle, int stack, BattleHex dest,
+		bool voluntary = false, bool provokesOpportunityAttacks = true);
+	/// Ordinary approach, or a validated Secret Tunnel sortie (lib/battle/NewHorizonsSecretTunnel.h).
+	MovementResult moveToAttackSource(const CBattleInfoCallback & battle, const CStack & stack, BattleHex dest, const CStack * target);
+	bool tunnelStack(const CBattleInfoCallback & battle, const CStack & stack, BattleHex dest, int distance);
+	MeleeReturnResult returnThroughSecretTunnel(const CBattleInfoCallback & battle, const CStack & stack, BattleHex home);
 	bool commitFlyingMovement(const CBattleInfoCallback & battle, const CStack & unit,
 		const FlightMovementInput & input, newHorizonsLivingInferno::Trail & trail, MovementResult & result);
 	void resolveOverwatch(const CBattleInfoCallback & battle, const CStack * mover,
-		const BattleHex & from, const BattleHex & to);
+		const BattleHex & from, const BattleHex & to, bool crossesOccupiedHex = false);
+	bool commitWalkSegmentWithOpportunityAttacks(const CBattleInfoCallback & battle, const CStack * currentUnit,
+		BattleHex dest, const BattleHexArray & tiles, bool voluntary, bool provokesOpportunityAttacks,
+		BattleHex & lastCommittedPosition, std::set<uint32_t> & alreadyStruck,
+		newHorizonsLivingInferno::Trail & livingInferno, bool & nightProwlerGrantedThisMove,
+		MovementResult & result);
 	void breakSanctuary(const CBattleInfoCallback & battle, const battle::Unit * stack);
 	battlePrimaryStrikeAftermath::Prepared preparePrimaryStrikeAftermath(const CBattleInfoCallback & battle,
 		const CStack * attacker, const CStack * defender, const AttackDescriptor & attack, const BattleAttack & packet) const;
+	void publishPrimaryStrikeAftermath(const CBattleInfoCallback & battle, const CStack * attacker,
+		const CStack * defender, const BattleAttack & packet,
+		const battlePrimaryAftermathPublication::Prepared & prepared, dreadCavalryAction::Context * dreadCavalry);
 	void makeAttack(const CBattleInfoCallback & battle, const CStack * attacker, const CStack * defender,
 		const AttackDescriptor & attack, bool * destroyedEnemyOut = nullptr,
 		RelentlessAssaultActionContext * relentlessAssault = nullptr,
@@ -255,7 +305,24 @@ class BattleActionProcessor : boost::noncopyable
 	bool prepareUnitSpellAction(const CBattleInfoCallback & battle, BattleAction & ba);
 	bool doHeroSpellAction(const CBattleInfoCallback & battle, const BattleAction & ba,
 		spells::AutomaticHeroCastReceipt automatic = spells::AutomaticHeroCastReceipt{});
-	void castPassiveDivineMandate(const CBattleInfoCallback & battle, BattleSide side, const HeroOrderState & order);
+	/// Units a hero spell aims at, captured before the cast for the Castle specialties.
+	struct CastleCastContext
+	{
+		std::optional<uint32_t> centre; // Frost Ring centre unit
+		std::optional<uint32_t> unitTarget; // single-unit target (Bless)
+	};
+	CastleCastContext prepareCastleSpecialtyCast(const CBattleInfoCallback & battle, const CSpell & spell,
+		const battle::Target & target) const;
+	/// Anointed Ranks marker, Frost Mantle and Sermon after an accepted hero cast.
+	void completeCastleSpecialtyCast(const CBattleInfoCallback & battle, const BattleAction & ba,
+		const CGHeroInstance & hero, const CSpell & spell, const CastleCastContext & context);
+	/// Adela's next Order also grants its chosen prayer(s) to her Blessed stack, then clears the mark.
+	void grantBenediction(const CBattleInfoCallback & battle, const BattleAction & ba,
+		const std::vector<uint8_t> & prayerChoices);
+	/// Orrin's Volley Command after an accepted Focus Fire!; no-op for every other commander.
+	void performVolleyCommand(const CBattleInfoCallback & battle, BattleSide side);
+	void castPassiveDivineMandate(const CBattleInfoCallback & battle, const BattleAction & issued, const HeroOrderState & order);
+	void grantConsecratedPrayers(const CBattleInfoCallback & battle, const BattleAction & action, const HeroOrderState & order);
 	void castDivineFury(const CBattleInfoCallback & battle, const battle::Unit * source,
 		const battle::Unit * target, BattleSide issuingSide, bool ordinaryPrimaryCreatureAttack, bool underOrderAtStrike);
 	bool doHeroCommandAction(const CBattleInfoCallback & battle, const BattleAction & ba);
@@ -263,7 +330,11 @@ class BattleActionProcessor : boost::noncopyable
 	bool doWalkAction(const CBattleInfoCallback & battle, const BattleAction & ba);
 	bool doWaitAction(const CBattleInfoCallback & battle, const BattleAction & ba);
 	bool doDefendAction(const CBattleInfoCallback & battle, const BattleAction & ba);
-	bool applyDefendStance(const CBattleInfoCallback & battle, const CStack * stack, bool voluntary);
+	bool applyDefendStance(const CBattleInfoCallback & battle, const CStack * stack, bool voluntary, bool holding = true);
+	bool validatePostMoveAction(const CBattleInfoCallback & battle, const BattleAction & ba, const CStack * stack);
+	void finishUnifiedWalkActivation(const CBattleInfoCallback & battle, uint32_t stackNumber,
+		const BattleHex & startingPosition, bool requestedStationary, bool allowContinuation);
+	void clearMovedThisActivation(const CBattleInfoCallback & battle, uint32_t stackNumber);
 	bool doAttackAction(const CBattleInfoCallback & battle, const BattleAction & ba, bool allowPursuitContinuation,
 		dreadCavalryAction::Context & dreadCavalry);
 	bool doMeleeActionWithContinuation(const CBattleInfoCallback & battle, const BattleAction & ba, bool allowPursuitContinuation);
@@ -281,6 +352,7 @@ class BattleActionProcessor : boost::noncopyable
 	bool doCatapultAction(const CBattleInfoCallback & battle, const BattleAction & ba);
 	bool doUnitSpellAction(const CBattleInfoCallback & battle, const BattleAction & ba);
 	bool doHealAction(const CBattleInfoCallback & battle, const BattleAction & ba);
+	bool doFirstAidTentAction(const CBattleInfoCallback & battle, const CStack * tent, const battle::Target & target);
 
 	bool dispatchBattleAction(const CBattleInfoCallback & battle, const BattleAction & ba, bool allowPursuitContinuation);
 	bool makeBattleActionImpl(const CBattleInfoCallback & battle, const BattleAction & ba,
@@ -288,6 +360,10 @@ class BattleActionProcessor : boost::noncopyable
 	void removeBonuses(const CBattleInfoCallback & battle, const battle::Unit * stack, BonusList bonuses);
 
 public:
+	bool resolveOpportunityAttacksOnLeave(const CBattleInfoCallback & battle, const CStack * mover,
+		BattleHex fromPos, BattleHex toPos, std::set<uint32_t> & alreadyStruck, bool crossesOccupiedHex);
+	bool resolveForcedDisplacementSteps(const CBattleInfoCallback & battle, const CStack * mover,
+		BattleHex destination, BattleDisplacementCause cause);
 	explicit BattleActionProcessor(BattleProcessor * owner, CGameHandler * newGameHandler);
 
 	void processBattleEventTriggers(const CBattleInfoCallback & battle, CombatEventType event, const battle::Unit * target, const battle::Unit * secondary, const CombatEventPayload & payload = CombatEventPayload());

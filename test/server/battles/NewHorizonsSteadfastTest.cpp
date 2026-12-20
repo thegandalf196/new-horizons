@@ -6,7 +6,6 @@
 #include "../../PerkTestSetup.h"
 #include "HeroCommandFixture.h"
 
-#include "../../../AI/BattleAI/StackWithBonuses.h"
 #include "../../../lib/GameConstants.h"
 #include "../../../lib/GameSettings.h"
 #include "../../../lib/battle/CPlayerBattleCallback.h"
@@ -27,7 +26,6 @@
 #include <string>
 #include <string_view>
 #include <utility>
-#include "../../../AI/BattleAI/HypotheticBattle.h"
 
 namespace
 {
@@ -443,82 +441,4 @@ TEST_F(NewHorizonsSteadfastTest, FriendlyShieldOfChaosPenaltyIsNotAttenuated)
 	EXPECT_EQ(battle()->battleGetMorale(target), minimumMorale());
 }
 
-TEST_F(NewHorizonsSteadfastTest, DetachedRemovalChangesOnlyItsOwnMoraleProjection)
-{
-	prepareMoraleBattle(BattleSide::ATTACKER);
-	setRawMorale(target, 0);
-	auto hostilePenalty = addMorale(target, -3, BonusSource::SPELL_EFFECT, true);
-	ASSERT_EQ(battle()->battleGetMorale(target), -2);
 
-	SteadfastEnvironment environment(gameState());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	auto parent = std::make_shared<HypotheticBattle>(&environment, callback);
-	auto branch = std::make_shared<HypotheticBattle>(&environment, parent);
-	auto sibling = std::make_shared<HypotheticBattle>(&environment, parent);
-	auto projected = branch->getForUpdate(target->unitId());
-	ASSERT_EQ(branch->battleGetMorale(projected.get()), -2);
-
-	branch->removeUnitBonus(target->unitId(), {*hostilePenalty});
-	EXPECT_EQ(branch->battleGetMorale(projected.get()), 0);
-	EXPECT_EQ(parent->battleGetMorale(parent->getForUpdate(target->unitId()).get()), -2);
-	EXPECT_EQ(sibling->battleGetMorale(sibling->getForUpdate(target->unitId()).get()), -2);
-	EXPECT_EQ(battle()->battleGetMorale(target), -2);
-}
-
-TEST_F(NewHorizonsSteadfastTest, ProvenanceRoundTripsThroughBinaryAndJsonAndCannotBeDownsaved)
-{
-	startGame();
-	Bonus source(BonusDuration::N_TURNS, BonusType::MORALE, BonusSource::OTHER, -3, BonusSourceID());
-	source.turnsRemain = 2;
-	source.appliedByEnemy = true;
-	source.spellCasterOwner = PlayerColor(1);
-
-	Bonus copied = source;
-	EXPECT_EQ(copied.spellCasterOwner, PlayerColor(1))
-		<< "Ordinary Bonus copies retain stable spell-caster provenance";
-
-	CMemorySerializer wire;
-	wire.oser.version = ESerializationVersion::CURRENT;
-	wire.iser.version = ESerializationVersion::CURRENT;
-	wire.oser & source;
-	Bonus restored;
-	wire.iser & restored;
-	EXPECT_TRUE(restored.appliedByEnemy);
-	EXPECT_EQ(restored.spellCasterOwner, PlayerColor(1));
-	EXPECT_EQ(restored.val, -3);
-	EXPECT_EQ(restored.turnsRemain, 2);
-
-	const JsonNode json = source.toJsonNode();
-	ASSERT_TRUE(json["appliedByEnemy"].Bool());
-	ASSERT_EQ(json["spellCasterOwner"].Integer(), 1);
-	const auto parsed = JsonUtils::parseBonus(json);
-	ASSERT_NE(parsed, nullptr);
-	EXPECT_TRUE(parsed->appliedByEnemy);
-	EXPECT_EQ(parsed->spellCasterOwner, PlayerColor(1));
-	EXPECT_EQ(parsed->val, -3);
-
-	Bonus defaultFriendly(BonusDuration::PERMANENT, BonusType::MORALE,
-		BonusSource::OTHER, -1, BonusSourceID());
-	EXPECT_TRUE(defaultFriendly.toJsonNode()["appliedByEnemy"].isNull());
-	EXPECT_FALSE(JsonUtils::parseBonus(defaultFriendly.toJsonNode())->appliedByEnemy);
-	EXPECT_TRUE(defaultFriendly.toJsonNode()["spellCasterOwner"].isNull());
-	EXPECT_EQ(JsonUtils::parseBonus(defaultFriendly.toJsonNode())->spellCasterOwner, PlayerColor::CANNOT_DETERMINE);
-
-	auto invalidString = json;
-	invalidString["appliedByEnemy"] = JsonNode("true");
-	EXPECT_THROW(JsonUtils::parseBonus(invalidString), std::runtime_error);
-	auto invalidInteger = json;
-	invalidInteger["appliedByEnemy"] = JsonNode(1);
-	EXPECT_THROW(JsonUtils::parseBonus(invalidInteger), std::runtime_error);
-	auto invalidOwnerString = json;
-	invalidOwnerString["spellCasterOwner"] = JsonNode("red");
-	EXPECT_THROW(JsonUtils::parseBonus(invalidOwnerString), std::runtime_error);
-	auto invalidOwnerInteger = json;
-	invalidOwnerInteger["spellCasterOwner"] = JsonNode(static_cast<int32_t>(PlayerColor::PLAYER_LIMIT_I));
-	EXPECT_THROW(JsonUtils::parseBonus(invalidOwnerInteger), std::runtime_error);
-
-	CMemorySerializer oldWriter;
-	oldWriter.oser.version = ESerializationVersion::NEW_HORIZONS_UNBREAKABLE;
-	EXPECT_THROW(oldWriter.oser & source, std::runtime_error);
-	EXPECT_TRUE(oldWriter.extractBuffer().empty()) << "Refuse a lossy write before emitting any Bonus fields";
-}

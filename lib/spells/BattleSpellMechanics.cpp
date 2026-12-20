@@ -8,10 +8,17 @@
  *
  */
 #include "StdInc.h"
+#include "../entities/hero/NewHorizonsNecropolisCombatSpecialties.h"
+#include "../networkPacks/NecropolisSpecialtyPacks.h"
+#include "NewHorizonsMindtap.h"
+#include "../battle/NewHorizonsIronAndShadow.h"
+#include "../battle/QuickStudySpecialty.h"
+#include "../battle/NewHorizonsFrostMantle.h"
 #include "../battle/NewHorizonsSylvanTacticsV2.h"
 #include "SpellEffectScalingProfile.h"
 #include "SpellBonusProvenance.h"
 #include "NewHorizonsMetamagicCompletion.h"
+#include "MetamagicDoubleCastCompletion.h"
 #include "NewHorizonsMetamagicCore.h"
 #include "NewHorizonsMetamagicEnchantments.h"
 #include "NewHorizonsMetamagicOverflow.h"
@@ -27,6 +34,8 @@
 #include "ArcaneInspirationCompletion.h"
 #include "../battle/PassiveDivineMandateInspiration.h"
 #include "CurePhysicalAffliction.h"
+#include "../battle/HealingReceipt.h"
+#include "../battle/tentActions/WitchHutSpells.h"
 #include "NewHorizonsRegeneration.h"
 #include "../battle/NewHorizonsSerpentsEmbrace.h"
 #include "NewHorizonsSpellcraft.h"
@@ -37,6 +46,7 @@
 #include "NewHorizonsMagic.h"
 #include "../battle/NewHorizonsElementalAttunement.h"
 #include "NewHorizonsCrossSchoolFormula.h"
+#include "NewHorizonsInfernoSpecialties.h"
 #include "NewHorizonsBlink.h"
 #include "NewHorizonsNaturesWrath.h"
 #include "NewHorizonsPandemonium.h"
@@ -216,7 +226,18 @@ public:
 		if(!acceptedManualCaster && !mechanics.isGenuineHeroCast())
 			publishDelayedHeroDamage();
 		overflowPreview = newHorizonsMetamagic::completeOverflow(delegate, battle, mechanics, overflow, overflowOutcome);
+		if(!residualLifePublished && mechanics.isGenuineHeroCast() && !mechanics.isRunicReflectionShare()
+			&& residualLifeDamage > 0 && newHorizonsHeroes::residualLifeThreshold(mechanics.getHeroCaster()) > 0)
+		{
+			RecordResidualLife receipt;
+			receipt.battleID = battle.getBattle()->getBattleID();
+			receipt.side = mechanics.getCasterSide();
+			receipt.damage = residualLifeDamage;
+			delegate.apply(receipt);
+			residualLifePublished = true;
+		}
 		const auto resolved = resolvedSpellRecipientIds();
+		newHorizonsIronAndShadow::markRecipients(delegate, battle, mechanics, resolved);
 		newHorizonsMetamagic::applyGuaranteedCompletion(delegate, battle, mechanics, resolved, originalHeroInjuries);
 		arcaneInspiration::publishCompletedSpell(delegate, battle, mechanics, originalHeroInjuries, acceptedManualCaster);
 		if(!captureResolvedRecipients)
@@ -390,6 +411,8 @@ private:
 	const CBattleInfoCallback & battle;
 	const Mechanics & mechanics;
 	mutable newHorizonsMetamagic::OverflowState overflow;
+	int64_t residualLifeDamage = 0;
+	mutable bool residualLifePublished = false;
 	newHorizonsMetamagic::OverflowProjectionOutcome overflowOutcome;
 	mutable std::optional<newHorizonsMetamagic::OverflowPreview> overflowPreview;
 	PlayerColor casterOwner;
@@ -404,6 +427,7 @@ private:
 	std::vector<std::pair<uint32_t, std::vector<EffectState>>> initialEffectStates;
 	bool effectChangesFinalized = false;
 	bool stackEffectsTouched = false;
+	std::map<uint32_t, int32_t> resistanceAtCastStart;
 	bool captureArmyChanges;
 	bool captureResolvedRecipients;
 	std::set<uint32_t> preexistingRecipientIds;
@@ -502,11 +526,24 @@ private:
 
 	void applyInjuries(StacksInjured & pack)
 	{
+		std::map<uint32_t, int64_t> bodyBefore;
+		if(mechanics.isGenuineHeroCast() && !mechanics.isRunicReflectionShare()
+			&& newHorizonsHeroes::residualLifeThreshold(mechanics.getHeroCaster()) > 0)
+			for(const auto & injury : pack.stacks)
+				if(const auto * unit = battle.battleGetUnitByID(injury.stackAttacked); unit && unit->getPhantomInitialIntegrity() <= 0)
+					bodyBefore.emplace(unit->unitId(), unit->acquireState()->getHealth().getCreatureHealthAvailable());
 		std::vector<ArmySnapshot> before;
 		for(const auto & injury : pack.stacks)
 			before.push_back(armySnapshot(injury.stackAttacked));
 		record(pack);
 		delegate.apply(pack);
+		for(const auto & [id, health] : bodyBefore)
+		{
+			const auto * unit = battle.battleGetUnitByID(id);
+			const auto remaining = unit ? unit->acquireState()->getHealth().getCreatureHealthAvailable() : 0;
+			const auto loss = std::max<int64_t>(0, health - remaining);
+			residualLifeDamage += std::min<int64_t>(loss, std::numeric_limits<int64_t>::max() - residualLifeDamage);
+		}
 		for(const auto & previous : before)
 			recordArmyChange(previous);
 	}
@@ -701,10 +738,12 @@ private:
 			for(const auto & endpoint : pack.exchange->endpoints)
 				recordResolvedSpellRecipient(endpoint.id);
 		captureHypnotizeCeiling(pack);
-		stampSpellEffectOrigins(mechanics, battle, casterOwner, castSpellId, effectSpellId, pack);
+		noteResistanceAtCastStart(battle, pack, resistanceAtCastStart);
+		stampSpellEffectOrigins(mechanics, battle, casterOwner, castSpellId, effectSpellId, pack, &resistanceAtCastStart);
 		if(mechanics.isGenuineHeroCast())
 			newHorizonsMetamagic::enchantmentCapabilities(mechanics.getHeroCaster(), battle, castSpellId, effectSpellId, pack);
 		newHorizonsMetamagic::filterNewBonuses(battle, pack);
+		infernoSpellSpecialties::preserveRefreshChronology(battle, pack);
 
 		std::vector<uint32_t> touched;
 		const auto collect = [&touched](const auto & changes)
@@ -1038,12 +1077,9 @@ void BattleSpellMechanics::applyEffects(ServerCallback * server, const Target & 
 
 bool BattleSpellMechanics::canBeCast(Problem & problem) const
 {
-	// The source selector belongs only to the explicitly enabled Cure action.
-	// Reject stray client metadata on all other spells and legacy snapshots.
-	if((getCureAffliction() != SpellID::NONE || !getCurePhysicalAffliction().empty()) && !isNewHorizonsCure())
-		return adaptGenericProblem(problem);
-	if(!getCurePhysicalAffliction().empty()
-		&& (!curePhysical::validKind(getCurePhysicalAffliction()) || getCureAffliction() != SpellID::NONE))
+	// Cure chooses its outcome only after an accepted cast. Submitted selections
+	// remain reserved wire fields and cannot influence eligibility or probability.
+	if(getCureAffliction() != SpellID::NONE || !getCurePhysicalAffliction().empty())
 		return adaptGenericProblem(problem);
 
 	// The shared Hero Action ledger is payload-aware: Divine Mandate's typed
@@ -1158,7 +1194,8 @@ bool BattleSpellMechanics::canBeCast(Problem & problem) const
 			}
 			else if(!automatic.automatic() && !castingHero->getArt(ArtifactPosition::SPELLBOOK))
 				genProblem = ESpellCastProblem::NO_SPELLBOOK;
-			else if(!automatic.automatic() && !castingHero->canCastThisSpell(owner))
+			else if(!automatic.automatic() && !castingHero->canCastThisSpell(owner)
+				&& !(battle() && quickStudySpecialty::canCopy(*battle(), *castingHero, owner->getId())))
 				genProblem = ESpellCastProblem::HERO_DOESNT_KNOW_SPELL;
 			else
 			{
@@ -1210,7 +1247,7 @@ bool BattleSpellMechanics::canBeCast(Problem & problem) const
 
 	if(newHorizonsRegeneration)
 	{
-		if(mode != Mode::HERO || !castingHero)
+		if(!tentActions::heroOrWitchHutCast(*battle(), mode, caster, castingHero))
 			return adaptGenericProblem(problem);
 		const bool availableTarget = std::ranges::any_of(battle()->battleGetAllUnits(false), [this](const battle::Unit * unit)
 		{
@@ -1236,7 +1273,7 @@ bool BattleSpellMechanics::canBeCast(Problem & problem) const
 
 	if(newHorizonsHydrasVitality)
 	{
-		if(mode != Mode::HERO || !castingHero)
+		if(!tentActions::heroOrWitchHutCast(*battle(), mode, caster, castingHero))
 			return adaptGenericProblem(problem);
 		const bool availableTarget = std::ranges::any_of(battle()->battleGetAllUnits(false), [this](const battle::Unit * unit)
 		{
@@ -1484,7 +1521,7 @@ bool BattleSpellMechanics::canBeCastAt(const Target & target, Problem & problem)
 	if(newHorizonsSoulChain)
 	{
 		if(mode != Mode::HERO || casterSide == BattleSide::NONE
-			|| target.size() < 1 || target.size() > newHorizonsSoulChain::MAX_TARGETS
+			|| target.size() < 1 || target.size() > static_cast<size_t>(newHorizonsSoulChain::maximumTargets(*battle(), casterSide))
 			|| spellTarget.size() != target.size()
 			|| !newHorizonsSoulChain::validEnemyTargetSet(*battle(), casterSide, target)
 			|| !newHorizonsSoulChain::validEnemyTargetSet(*battle(), casterSide, spellTarget))
@@ -1501,6 +1538,8 @@ bool BattleSpellMechanics::canBeCastAt(const Target & target, Problem & problem)
 	}
 	if(newHorizonsCure)
 	{
+		if(getCureAffliction() != SpellID::NONE || !getCurePhysicalAffliction().empty())
+			return false;
 		if(mode != Mode::HERO || target.size() != 1 || spellTarget.size() != 1)
 			return false;
 
@@ -1513,29 +1552,18 @@ bool BattleSpellMechanics::canBeCastAt(const Target & target, Problem & problem)
 			return false;
 
 		const auto & rules = battle()->getBattle()->getMagicRules();
-		const auto afflictions = newHorizonsMagic::cureAfflictions(rules, cureTarget);
-		const auto selected = getCureAffliction();
-		const auto physical = getCurePhysicalAffliction();
-		if(!physical.empty())
-		{
-			if(!curePhysical::validKind(physical) || selected != SpellID::NONE
-				|| !curePhysical::present(rules, *cureTarget, physical))
-				return false;
-		}
-		else if(selected == SpellID::NONE)
-		{
-			if(!afflictions.empty()
-				|| cureTarget->getSurvivingMissingHealth() <= 0)
-				return false;
-		}
-		else if(!vstd::contains(afflictions, selected))
-		{
+		const auto choices = curePhysical::eligibleKinds(rules, cureTarget);
+		if(!getCureProjectionKind().empty()
+			&& std::ranges::find(choices, getCureProjectionKind()) == choices.end())
 			return false;
-		}
+		if(choices.empty()
+			&& cureTarget->healingCapacity(std::numeric_limits<int64_t>::max(),
+				battle::livingPermanentHealingLevel(*cureTarget), EHealPower::PERMANENT) <= 0)
+			return false;
 	}
 	if(newHorizonsHydrasVitality)
 	{
-		if(mode != Mode::HERO || target.size() != 1)
+		if(!tentActions::heroOrWitchHutCast(*battle(), mode, caster, getHeroCaster()) || target.size() != 1)
 			return false;
 
 		// Human creature targeting can arrive as a hex-only destination. Generic
@@ -1576,7 +1604,7 @@ bool BattleSpellMechanics::canBeCastAt(const Target & target, Problem & problem)
 	}
 	if(newHorizonsRegeneration)
 	{
-		if(mode != Mode::HERO)
+		if(!tentActions::heroOrWitchHutCast(*battle(), mode, caster, getHeroCaster()))
 			return false;
 		if(newHorizonsMassRegeneration)
 			return isMassive() && !target.empty();
@@ -1640,12 +1668,13 @@ bool BattleSpellMechanics::canBeCastAt(const Target & target, Problem & problem)
 		|| naturesWrath)
 		return true;
 
-	return effects->applicable(problem, this, target, spellTarget);
+	return effects->applicable(problem, this, target, spellTarget) || newHorizonsFrostMantle::centredOnStack(*this, target);
 }
-
 
 void BattleSpellMechanics::cast(ServerCallback * server, const Target & target)
 {
+	if(!getCureProjectionKind().empty())
+		throw std::logic_error("A Cure forecast outcome cannot be cast");
 	evaluatedHeroRecipients.clear();
 	evaluatedHeroInjuries.clear();
 	evaluatedOverflow.reset();
@@ -1699,7 +1728,7 @@ void BattleSpellMechanics::cast(ServerCallback * server, const Target & target)
 		&& (!setStormOfDaggersTargetCount(static_cast<int32_t>(target.size()))
 			|| !canBeCastAt(target)))
 		return;
-	if(newHorizonsSoulChain && !canBeCastAt(target))
+	if((newHorizonsSoulChain || isNewHorizonsCure()) && !canBeCastAt(target))
 		return;
 	if((newHorizonsRegeneration || newHorizonsHydrasVitality
 		|| newHorizonsPhysicalPoison || newHorizonsLifeDrain)
@@ -1816,7 +1845,6 @@ void BattleSpellMechanics::cast(ServerCallback * server, const Target & target)
 	}
 	const uint8_t divineMandatePairsBeforeSpell = mode == Mode::HERO && casterHero && validHeroSide
 		? battle()->battleGetDivineMandateStatus(casterSide).completedPairs : 0;
-	bool spendsHeroAllowance = !getAutomaticHeroCast().automatic();
 	std::vector<uint32_t> sharedPurposeFirstRecipients;
 	if(mode == Mode::HERO && !getAutomaticHeroCast().automatic() && validHeroSide && battleRound >= 0
 		&& heroCommands::supportedByRules(battleInfo->getHeroCommandRules(), HeroCommand::CHARGE))
@@ -1825,8 +1853,6 @@ void BattleSpellMechanics::cast(ServerCallback * server, const Target & target)
 		if(allowances.currentRound == battleRound)
 		{
 			const auto selection = battle()->battleGetSpellActionAllowance(casterSide, owner->getId());
-			spendsHeroAllowance = selection
-				&& selection->allowance == HeroActionAllowanceState::AllowanceKind::HERO;
 			if(selection && selection->source == HeroActionAllowanceState::GrantSource::DIVINE_MANDATE
 				&& newHorizonsDivineMandate::hasSharedPurposePerk(casterHero))
 			{
@@ -1836,8 +1862,6 @@ void BattleSpellMechanics::cast(ServerCallback * server, const Target & target)
 					sharedPurposeFirstRecipients = grant->divineMandateRecipients;
 			}
 		}
-		else
-			spendsHeroAllowance = false;
 	}
 
 
@@ -1894,6 +1918,9 @@ void BattleSpellMechanics::cast(ServerCallback * server, const Target & target)
 	if(!castDescription.lines.empty())
 		server->apply(castDescription);
 
+	// BattleSpellCast closes a Double Cast offer; keep its first-spell provenance for completion.
+	const auto doubleCastBefore = originalHeroCast
+		? std::optional(battleInfo->getMetamagicDoubleCastState(originalCasterSide)) : std::nullopt;
 	server->apply(sc);
 	if(consumeSpellResponse)
 	{
@@ -1935,6 +1962,7 @@ void BattleSpellMechanics::cast(ServerCallback * server, const Target & target)
 
 
 	{
+		applyCureCleanse(&effectRecorder, target, false);
 		for(auto & p : effectsToApply)
 			p.first->apply(&effectRecorder, this, p.second);
 		const auto previousMode = mode;
@@ -2098,7 +2126,7 @@ void BattleSpellMechanics::cast(ServerCallback * server, const Target & target)
 				&& sc.resistedCres.contains(target.front().unitValue->unitId())
 				&& effectRecorder.resolvedSpellRecipientIds().empty();
 			newHorizonsMetamagic::refundCast(*server, *battle(), *this, metamagicReceipt,
-				actualPayment, alreadyRefunded, soleTarget, fullyResisted);
+				actualPayment, alreadyRefunded, soleTarget ? target.front().unitValue : nullptr, fullyResisted);
 		}
 		const auto divineMandatePairsAfterSpell = mode == Mode::HERO && casterHero && validHeroSide
 			? battle()->battleGetDivineMandateStatus(casterSide).completedPairs : divineMandatePairsBeforeSpell;
@@ -2132,6 +2160,8 @@ void BattleSpellMechanics::cast(ServerCallback * server, const Target & target)
 			assert(otherHero);
 			otherHero->spendMana(server, -sc.manaGained);
 		}
+		if(originalHeroCast)
+			newHorizonsMindtap::apply(*server, *battle(), originalCasterSide, getSpellId(), sc.paidHeroManaCost);
 	}
 
 	if(originalHeroCast && battleRound >= 0)
@@ -2160,6 +2190,9 @@ void BattleSpellMechanics::cast(ServerCallback * server, const Target & target)
 	if(originalHeroCast && !getAutomaticHeroCast().automatic()
 		&& casterHero == battleInfo->getSideHero(originalCasterSide))
 		newHorizonsElementalAttunement::publishCompletedHeroCast(*server, *battle(), originalCasterSide, sc.spellID);
+	if(doubleCastBefore)
+		metamagicDoubleCast::applyCompletionEffects(*server, *battle(), originalCasterSide, *doubleCastBefore,
+			sc.spellID, sc.affectedCres);
 
 	// send empty event to client
 	// temporary(?) workaround to force animations to trigger
@@ -2402,6 +2435,7 @@ void BattleSpellMechanics::castEval(ServerCallback * server, const Target & targ
 	}
 
 	doRemoveEffects(effectServer, affectedUnits, selector);
+	applyCureCleanse(effectServer, target, true);
 
 	for(auto & p : effectsToApply)
 		p.first->apply(effectServer, this, p.second);
@@ -2423,6 +2457,8 @@ void BattleSpellMechanics::castEval(ServerCallback * server, const Target & targ
 				consumeProjectedResponse, projectedResponseAfterCast}, effectRecorder ? &*effectRecorder : nullptr);
 	else if(effectRecorder)
 		effectRecorder->publishDelayedHeroDamage();
+	if(projectedOriginalHeroCast && !getAutomaticHeroCast().automatic())
+		newHorizonsMindtap::apply(*server, *battle(), projectedCasterSide, getSpellId(), evaluationCost);
 	if(effectRecorder) evaluatedOverflow = effectRecorder->overflowReceipt();
 	if(server) spellRedemption.complete(*battle(), *server);
 	// Application can load additional Lua dependencies: certify again only once
@@ -2457,7 +2493,7 @@ void BattleSpellMechanics::doRemoveEffects(ServerCallback * server, const battle
 
 bool BattleSpellMechanics::counteringSelector(const Bonus * bonus) const
 {
-	// Opt-in Cure's Lua dispel removes only the chosen source group. Do not also
+	// Cure resolves one physical affliction separately. Do not also
 	// apply the old spell-counter table (notably Stone Gaze) before effects run.
 	if(isNewHorizonsCure())
 		return false;
@@ -2498,6 +2534,7 @@ BattleHexArray BattleSpellMechanics::spellRangeInHexes(const BattleHex & central
 
 Target BattleSpellMechanics::transformSpellTarget(const Target & aimPoint) const
 {
+
 	if(usesNewHorizonsEarthquake())
 		return aimPoint.size() == 1 && aimPoint.front().hexValue.isValid() ? aimPoint : Target{};
 	Target spellTarget;
@@ -2532,41 +2569,7 @@ Target BattleSpellMechanics::transformSpellTarget(const Target & aimPoint) const
 		return spellTarget;
 	}
 
-	if(aimPoint.empty())
-	{
-		logGlobal->error("Aimed spell cast with no destination.");
-	}
-	else
-	{
-		const Destination & primary = aimPoint.at(0);
-		BattleHex aimPointHex = primary.hexValue;
-
-		//transform primary spell target with spell range (if it`s valid), leave anything else to effects
-
-		if(aimPointHex.isValid())
-		{
-			auto spellRange = spellRangeInHexes(aimPointHex);
-			const auto targetTypes = getTargetTypes();
-			// A single-hex creature spell must retain an explicitly selected unit.
-			// Resolving it again by hex can redirect resurrection to another corpse.
-			if(primary.unitValue && !targetTypes.empty() && targetTypes.front() == AimType::CREATURE
-				&& spellRange.size() == 1 && spellRange.front() == aimPointHex)
-			{
-				const auto * selected = battle()->battleGetUnitByID(primary.unitValue->unitId());
-				// Resolve through this battle: an AI aim may reference the live unit,
-				// while its projected state has already changed. Never fall back by hex.
-				spellTarget.push_back(selected ? Destination(selected) : Destination(BattleHex::INVALID));
-			}
-			else
-				for(const auto & hex : spellRange)
-					spellTarget.push_back(Destination(hex));
-		}
-	}
-
-	if(spellTarget.empty())
-		spellTarget.push_back(Destination(BattleHex::INVALID));
-
-	return spellTarget;
+	return transformOrdinarySpellTarget(aimPoint);
 }
 
 std::vector<AimType> BattleSpellMechanics::getTargetTypes() const

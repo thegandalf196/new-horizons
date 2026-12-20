@@ -76,7 +76,6 @@ protected:
 			ASSERT_FALSE(newHorizonsHeroes::usesSylvanTactics(perks));
 			ASSERT_NO_THROW(newHorizonsHeroes::validateSylvanTacticsSerialization(perks, false));
 			ASSERT_FALSE(perks.Struct().contains(newHorizonsNecromancy::POLICY_KEY));
-			ASSERT_NO_THROW(newHorizonsNecromancy::validatePolicySerialization(perks, false, false));
 			perks.setOverrideFlag(true);
 			map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS, perks);
 			map->overrideGameSetting(EGameSettings::CREATURES_NEUTRAL_ARMY_SIZE_PERCENT, JsonNode(100));
@@ -97,12 +96,9 @@ protected:
 		recovery.fortuneAndArcane = recovery.individualRiders = recovery.schoolSpellcraft = true;
 		recovery.additional = recovery.recovery = true;
 		EXPECT_NO_THROW(world.validateNewHorizonsSpecialtySerialization(recovery));
-		EXPECT_NO_THROW(world.validateNewHorizonsNecromancyPolicySerialization(false, false));
 		EXPECT_FALSE(newHorizonsHeroes::usesSylvanTactics(world.getHeroPerkRules()));
 		EXPECT_NO_THROW(world.validateSylvanTacticsSerialization(false));
 		EXPECT_NO_THROW(world.validateCanonicalSpellClausesSerialization(true, false));
-		EXPECT_NO_THROW(world.validateNeutralArmySizeSerialization(false));
-		EXPECT_NO_THROW(world.validateRecruitmentGrowthSerialization(false));
 		EXPECT_TRUE(world.currentBattles.empty());
 	}
 	LobbyStartGame packet()

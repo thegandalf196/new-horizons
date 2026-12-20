@@ -41,6 +41,7 @@ struct DLL_LINKAGE StartingHeroOverrides
 	int leadershipBonus = 0;
 	std::optional<bool> defaultEquipment;
 	std::optional<bool> authoredFirstAidTent;
+	std::optional<ArtifactID> authoredFirstAidTentArtifact;
 };
 
 struct DLL_LINKAGE StartingHeroProjection
@@ -52,6 +53,8 @@ struct DLL_LINKAGE StartingHeroProjection
 	std::vector<CHero::InitialArmyStack> army;
 	bool spellBook = false;
 	std::optional<int> firstAidTentChance;
+	/// Exact equipment identity; the army row can represent only its shared creature family.
+	std::optional<ArtifactID> firstAidTentArtifact;
 };
 
 DLL_LINKAGE StartingHeroContext startingHeroContext(const IGameSettings & settings);
@@ -60,8 +63,12 @@ DLL_LINKAGE StartingHeroContext startingHeroContext(const IGameSettings & settin
 DLL_LINKAGE CreatureID defaultStartingArmyCreature(const CHero & hero, const JsonNode & capabilities,
 	CreatureID creature, bool commandSpecialist);
 DLL_LINKAGE bool guaranteesDefaultFirstAidTent(HeroTypeID hero, const JsonNode & development);
+DLL_LINKAGE std::optional<ArtifactID> defaultStartingFirstAidTent(const CHero & hero,
+	const JsonNode & development, const JsonNode & capabilities);
 DLL_LINKAGE std::vector<int> startingArmyChances(const StartingHeroProjection & projection,
 	const StartingHeroOverrides & overrides, std::vector<int> ordinary);
+/// Every listed starting stack and war machine is certain, so a preview has no chance to state.
+DLL_LINKAGE bool startingArmyIsCertain(const StartingHeroProjection & projection, const std::vector<int> & chances);
 /// Only for an uninitialized loader hero, not a saved/current hero's inventory.
 DLL_LINKAGE StartingHeroOverrides authoredStartingHeroOverrides(const CGHeroInstance & hero, const CMap * map = nullptr);
 DLL_LINKAGE StartingHeroProjection projectStartingHero(const CHero & hero,

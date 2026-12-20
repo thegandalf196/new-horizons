@@ -6,10 +6,13 @@
 #include "StdInc.h"
 #include "BattleMovementPreview.h"
 #include "BattleActionsController.h"
+#include "BattleForecastCache.h"
 #include "BattleInterface.h"
+#include "BattleSpellHitPreview.h"
 #include "BattleStacksController.h"
 #include "../GameInstance.h"
 
+#include "../../lib/battle/engagement/Engagement.h"
 #include "../../lib/CStack.h"
 #include "../../lib/battle/BattleAttackInfo.h"
 #include "../../lib/battle/CPlayerBattleCallback.h"
@@ -69,24 +72,29 @@ std::string BattleActionsController::skirmisherStatusMessage(const BattleHex & t
 	const auto & legalFiringHexes = getSkirmisherLegalFiringHexes();
 	if(!vstd::contains(legalFiringHexes, targetHex))
 		return "Skirmisher: choose a highlighted firing destination.";
-	const auto distance = skirmisherFiringDistancesCache[targetHex.toInt()];
-	BattleAttackInfo estimate(attacker, selectedTarget, static_cast<int>(distance), true);
-	estimate.attackerPos = targetHex;
-	estimate.archeryRangedDamageMultiplierPercent = newHorizonsArchery::SKIRMISHER_DAMAGE_PERCENT;
-	int rangedAttacks = attacker->getTotalAttacks(true);
-	if(const auto * hero = owner.getBattle()->battleGetFightingHero(attacker->unitSide()))
-		rangedAttacks += hero->valOfBonuses(BonusType::HERO_GRANTS_ATTACKS, BonusSubtypeID(attacker->creatureId()));
-	if(attacker->shots.isLimited())
-		rangedAttacks = std::min(rangedAttacks, attacker->shots.available());
+	const auto distance = static_cast<int>(skirmisherFiringDistancesCache[targetHex.toInt()]);
+	const auto & battle = *owner.getBattle();
+	const int rangedAttacks = battle::engagement::volleyShots(battle, *attacker);
 	const int shotsAfterAction = std::max(0, attacker->shots.available() - rangedAttacks);
-	const auto estimateResult = owner.getBattle()->battleEstimateDamage(estimate);
-	const auto reactors = overwatchReactorCount(*owner.getBattle(), attacker, targetHex);
+	// The whole volley, with what the move there and the target's answers cost.
+	const auto shown = battleForecastCache::skirmish(battle, *attacker, *selectedTarget, {targetHex, distance});
+	const auto reactors = overwatchReactorCount(battle, attacker, targetHex);
 	const std::string attackCount = std::to_string(rangedAttacks)
 		+ (rangedAttacks == 1 ? " shot" : " shots");
 	const std::string hazard = reactors == 0 ? std::string()
 		: " Overwatch: " + std::to_string(reactors) + " may fire at 50%.";
+	if(const auto skipped = battleSpellHitPreview::notForecastText(shown); !skipped.empty())
+		return "Move " + std::to_string(distance) + "; " + attackCount + " at 75% damage." + hazard + "\n" + skipped;
+	std::string taken;
+	if(shown.taken.damage.max > 0)
+	{
+		const auto & lost = shown.taken.kills;
+		taken = "\nTaken: " + previewQuantity(shown.taken.damage, "vcmi.battleWindow.damageEstimation.damage")
+			+ "; " + (lost.min == lost.max ? std::to_string(lost.min) : std::to_string(lost.min) + "-" + std::to_string(lost.max))
+			+ " lost.";
+	}
 	return "Move " + std::to_string(distance) + "; " + attackCount + " at 75% damage." + hazard
-		+ "\nEst/attack: " + previewQuantity(estimateResult.damage, "vcmi.battleWindow.damageEstimation.damage")
-		+ "; " + previewQuantity(estimateResult.kills, "vcmi.battleWindow.damageEstimation.kills")
-		+ "; " + previewQuantity({shotsAfterAction, shotsAfterAction}, "vcmi.battleWindow.damageEstimation.shots") + ".";
+		+ "\nEst: " + previewQuantity(shown.dealt.damage, "vcmi.battleWindow.damageEstimation.damage")
+		+ "; " + previewQuantity(shown.dealt.kills, "vcmi.battleWindow.damageEstimation.kills")
+		+ "; " + previewQuantity({shotsAfterAction, shotsAfterAction}, "vcmi.battleWindow.damageEstimation.shots") + "." + taken;
 }

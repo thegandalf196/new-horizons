@@ -1,6 +1,8 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "HeroCommandFixture.h"
+#include "../../../lib/LeadershipMode.h"
+#include "../../../lib/StartInfo.h"
 #include "../../../lib/battle/BattleAttackInfo.h"
 #include "../../../lib/battle/CPlayerBattleCallback.h"
 #include "../../../lib/battle/NewHorizonsOrdinaryStrike.h"
@@ -13,11 +15,6 @@
 #include <array>
 #include <tuple>
 #include <string_view>
-#if ENABLE_BATTLE_AI
-#include "../../../AI/BattleAI/HypotheticBattle.h"
-#include "../../../AI/BattleAI/StackWithBonuses.h"
-#include <vcmi/Environment.h>
-#endif
 namespace
 {
 enum class Kind { DAMAGE, PROTECTION, STRIKE, SPEED, POLICY };
@@ -41,6 +38,13 @@ constexpr std::array<SpecialtyCase, 15> cases{{
 class OrdinarySpecialtyVisibilityFixture : public HeroCommandFixture
 {
 protected:
+	bool compareRawDamage = false;
+	void configureWorldInitialization(StartInfo & info, GameRandomizer &) const override
+	{
+		if(compareRawDamage)
+			info.extraOptionsInfo.leadershipMode = LeadershipMode::NO;
+	}
+
 	const SpecialtyCase * selected = nullptr;
 	int mode = 0; // positive captured, explicit zero, historical conversion absent
 	CStack * actor = nullptr;
@@ -50,6 +54,9 @@ protected:
 		useRevisedOrders = true;
 		HeroCommandFixture::mapLoaded(loaded);
 		JsonNode rules(JsonPath::builtin("config/newHorizonsHeroes"));
+		// Fiona's fixed speed and its absence must be tested without a second prepared source.
+		if(selected->kind == Kind::SPEED)
+			rules["additionalSpecialties"]["preparedCreatureSpecialties"]["heroes"].Struct().erase("core:fiona");
 		if(mode == 2) rules["additionalSpecialties"].Struct().erase("ordinaryCreatureSpecialties");
 		else rules["additionalSpecialties"]["ordinaryCreatureSpecialties"][selected->key].Integer() = mode == 1 ? 0 : selected->value;
 		rules.setOverrideFlag(true);
@@ -171,45 +178,6 @@ TEST_P(OrdinarySpecialtyVisibilityTest, RealPlayerKnownHiddenAndAuthorityDoNotRe
 	expectContribution(*battle(), actor, victim, true);
 	EXPECT_EQ(worldAndRng(), before);
 }
-#if ENABLE_BATTLE_AI
-class VisibilityEnvironment final : public Environment
-{
-	std::shared_ptr<CGameState> state;
-public:
-	explicit VisibilityEnvironment(std::shared_ptr<CGameState> value) : state(std::move(value)) {}
-	const Services * services() const override { return LIBRARY; }
-	const BattleCb * battle(const BattleID & id) const override { return state->getBattle(id); }
-	const GameCb * game() const override { return state.get(); }
-};
-TEST_P(OrdinarySpecialtyVisibilityTest, ProjectedKnownHiddenAndAllKnowingKeepTheSamePerspectiveBoundary)
-{
-	const auto & row = cases.at(std::get<0>(GetParam()));
-	const auto variant = std::get<1>(GetParam());
-	if(variant == 1 && (row.kind == Kind::SPEED || row.kind == Kind::POLICY)
-		&& std::string_view(row.hero) != "core:sorsha")
-	{
-		EXPECT_THROW(prepare(row, variant), std::runtime_error);
-		return;
-	}
-	ASSERT_NO_FATAL_FAILURE(prepare(row, variant));
-	const auto before = worldAndRng();
-	VisibilityEnvironment environment(gameState());
-	for(const auto player : {PlayerColor(0), PlayerColor(1), PlayerColor::SPECTATOR})
-	{
-		auto callback = std::make_shared<CPlayerBattleCallback>(battle(), player);
-		auto parent = std::make_shared<HypotheticBattle>(&environment, callback);
-		auto branch = std::make_shared<HypotheticBattle>(&environment, parent);
-		const auto source = branch->getForUpdate(actor->unitId());
-		const auto target = branch->getForUpdate(victim->unitId());
-		ASSERT_NE(source, nullptr);
-		ASSERT_NE(target, nullptr);
-		ASSERT_EQ(branch->battleGetOwnerHero(source.get()), attackerSideHero); // Override is raw on both layers.
-		EXPECT_EQ(newHorizonsHeroes::ordinaryCreatureVisibleOwnerHero(*branch, *source), player == PlayerColor(1) ? nullptr : attackerSideHero);
-		expectContribution(*branch, source.get(), target.get(), player != PlayerColor(1));
-	}
-	EXPECT_EQ(worldAndRng(), before);
-}
-#endif
 INSTANTIATE_TEST_SUITE_P(FifteenFamiliesCurrentStrictZeroAndAbsent, OrdinarySpecialtyVisibilityTest,
 	::testing::Combine(::testing::Range(0, 15), ::testing::Range(0, 3)));
 TEST_F(OrdinarySpecialtyVisibilityFixture, NativeEffectiveOwnerTracksHypnotizeWhilePuppetKeepsOriginalArmy)
@@ -233,29 +201,6 @@ TEST_F(OrdinarySpecialtyVisibilityFixture, NativeEffectiveOwnerTracksHypnotizeWh
 	expectContribution(own, imported, victim, true);
 	expectContribution(*battle(), imported, victim, true);
 }
-#if ENABLE_BATTLE_AI
-TEST_F(OrdinarySpecialtyVisibilityFixture, ProjectedOwnerTransferChangesOnlyTheBranchAndRetainsAuthorityRules)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare(cases.front()));
-	auto * imported = addStack(BattleSide::DEFENDER, creatureByName("core:minotaur"), BattleHex(6, 6), 10);
-	const auto before = worldAndRng();
-	VisibilityEnvironment environment(gameState());
-	auto own = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	auto parent = std::make_shared<HypotheticBattle>(&environment, own);
-	auto branch = std::make_shared<HypotheticBattle>(&environment, parent);
-	const auto source = branch->getForUpdate(actor->unitId());
-	const auto foreign = branch->getForUpdate(imported->unitId());
-	source->addUnitBonus({newHorizonsPuppetMaster::controlMarker(SpellID(SpellID::decode("new-horizons:puppetMaster")), PlayerColor(1))});
-	EXPECT_EQ(newHorizonsHeroes::ordinaryCreatureVisibleOwnerHero(*branch, *source), attackerSideHero);
-	source->removeUnitBonus(Selector::type()(BonusType::PUPPET_MASTER_CONTROL));
-	source->addUnitBonus({hypnotize()});
-	EXPECT_EQ(newHorizonsHeroes::ordinaryCreatureVisibleOwnerHero(*branch, *source), nullptr);
-	foreign->addUnitBonus({hypnotize()});
-	EXPECT_EQ(newHorizonsHeroes::ordinaryCreatureVisibleOwnerHero(*branch, *foreign), attackerSideHero);
-	expectContribution(*branch, foreign.get(), branch->battleGetUnitByID(victim->unitId()), true);
-	EXPECT_EQ(worldAndRng(), before);
-}
-#endif
 TEST_F(OrdinarySpecialtyVisibilityFixture, UnavailableCallbackDoesNotInventEntitlementForItsRealUnit)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare(cases.front()));
@@ -283,7 +228,7 @@ TEST_F(OrdinarySpecialtyVisibilityFixture, HiddenChristianPolicyDoesNotInventAPh
 	ASSERT_EQ(newHorizonsHeroes::ordinaryCreatureVisibleOwnerHero(hidden, *actor), nullptr);
 	EXPECT_EQ(newHorizonsAttackControllers::ballistaPhysicalDamagePercent(*battle(), *actor), 200);
 	EXPECT_EQ(newHorizonsAttackControllers::ballistaPhysicalDamagePercent(hidden, *actor), 100);
-	EXPECT_FALSE(actor->hasBonusOfType(BonusType::LIMITED_SHOOTING_RANGE));
+	EXPECT_EQ(actor->getShootingRangeDistance(), 16);
 }
 TEST_F(OrdinarySpecialtyVisibilityFixture, AlreadyPublishedCrippleStaysObservableWhenItsSourceHeroIsHidden)
 {
@@ -302,6 +247,8 @@ TEST_F(OrdinarySpecialtyVisibilityFixture, AlreadyPublishedCrippleStaysObservabl
 }
 TEST_F(OrdinarySpecialtyVisibilityFixture, ActualNativeDamagePreviewKeepsAuthorityPremiumButDoesNotReadHiddenDacePolicy)
 {
+	// The two views share a damage baseline without a private over-cap factor.
+	compareRawDamage = true;
 	ASSERT_NO_FATAL_FAILURE(prepare(cases.front()));
 	const auto before = worldAndRng();
 	CPlayerBattleCallback known(battle(), PlayerColor(0)), hidden(battle(), PlayerColor(1));

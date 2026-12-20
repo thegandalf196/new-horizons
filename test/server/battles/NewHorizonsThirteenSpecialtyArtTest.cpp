@@ -24,6 +24,16 @@ protected:
 	{
 		return *HeroTypeID(HeroTypeID::decode(std::get<0>(GetParam()))).toHeroType();
 	}
+	JsonNode capturedRules() const
+	{
+		JsonNode rules(JsonPath::builtin("config/newHorizonsHeroes"));
+		rules["revisedSpecialties"].Struct().erase("inexhaustibleKnowledge");
+		auto & additional = rules["additionalSpecialties"];
+		additional["preparedCreatureSpecialties"]["heroes"].Struct().erase("core:fiona");
+		additional["ordinaryCreatureSpecialties"]["packPursuitSpeed"].Integer() = 5;
+		return rules;
+	}
+
 	void expectSelected(const JsonNode & rules)
 	{
 		const auto & hero = prototype();
@@ -35,24 +45,58 @@ protected:
 		EXPECT_EQ(view.animation(true).getOriginalName(), stem + "/32");
 		EXPECT_EQ(view.frame(), 0u);
 		EXPECT_EQ(view.name, metadata.name);
-		EXPECT_EQ(view.description, metadata.description);
+		EXPECT_EQ(view.details.empty() ? view.description : view.details, metadata.description);
+		if(metadata.summary.empty())
+			EXPECT_TRUE(view.details.empty());
+		else
+			EXPECT_EQ(view.description, metadata.summary);
 	}
 };
 TEST_P(NewHorizonsThirteenSpecialtyArtTest, CurrentPolicySelectsExactNativePair)
 {
-	const JsonNode rules(JsonPath::builtin("config/newHorizonsHeroes"));
+	const auto rules = capturedRules();
 	expectSelected(rules);
 }
 TEST_P(NewHorizonsThirteenSpecialtyArtTest, ZeroCapturedCoefficientKeepsSelectedPair)
 {
-	JsonNode rules(JsonPath::builtin("config/newHorizonsHeroes"));
-	rules["additionalSpecialties"]["ordinaryCreatureSpecialties"][std::get<1>(GetParam())].Integer() = 0;
-	expectSelected(rules);
+	auto rules = capturedRules();
+	const std::string_view key = std::get<1>(GetParam());
+	auto zero = rules;
+	zero["additionalSpecialties"]["ordinaryCreatureSpecialties"][std::get<1>(GetParam())].Integer() = 0;
+	if(key == "chillingPresenceReductionPercent" || key == "boneFormationFirstBandSize"
+		|| key == "packPursuitSpeed" || key == "archshamanSpellMastery"
+		|| key == "undertowDefensePerAttack" || key == "wyvernVenomPolicyVersion"
+		|| key == "goblinFrenzyDamagePercent" || key == "dispellingShotMageChancePercent")
+	{
+		// A fixed or positive-only row rejects zero before any artwork is selected.
+		EXPECT_THROW(newHorizonsHeroes::resolveSpecialtyPresentation(prototype(), zero, JsonNode(), std::nullopt),
+			std::runtime_error);
+		expectSelected(rules);
+	}
+	else
+		expectSelected(zero);
 }
 TEST_P(NewHorizonsThirteenSpecialtyArtTest, MissingCapturedCoefficientRetainsHistoricalPresentation)
 {
-	JsonNode rules(JsonPath::builtin("config/newHorizonsHeroes"));
-	rules["additionalSpecialties"]["ordinaryCreatureSpecialties"].Struct().erase(std::get<1>(GetParam()));
+	auto rules = capturedRules();
+	auto & policy = rules["additionalSpecialties"]["ordinaryCreatureSpecialties"].Struct();
+	const std::string_view key = std::get<1>(GetParam());
+	policy.erase(std::get<1>(GetParam()));
+	if(key == "chillingPresenceReductionPercent")
+	{
+		policy.erase("chillingPresenceMoraleReduction");
+		policy.erase("chillingPresenceLuckReduction");
+	}
+	if(key == "dispellingShotMageChancePercent")
+	{
+		EXPECT_THROW(newHorizonsHeroes::resolveSpecialtyPresentation(prototype(), rules, JsonNode(), std::nullopt),
+			std::runtime_error);
+		ASSERT_EQ(policy.erase("dispellingShotArchMageChancePercent"), 1u);
+	}
+	if(key == "boneFormationFirstBandSize")
+		for(const auto * field : {"boneFormationFirstBandLimit", "boneFormationSecondBandSize",
+			"boneFormationSecondBandLimit", "boneFormationRemainingBandSize"})
+			policy.erase(field);
 	const auto metadata = newHorizonsHeroes::resolveSpecialtyPresentation(prototype(), rules, JsonNode(), std::nullopt);
 	rules["additionalSpecialties"].Struct().erase("ordinaryCreatureSpecialties");
 	const auto historical = newHorizonsHeroes::resolveSpecialtyPresentation(prototype(), rules, JsonNode(), std::nullopt);

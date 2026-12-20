@@ -5,6 +5,9 @@
 #include "../../../lib/entities/hero/CHero.h"
 #include "../../../lib/bonuses/Bonus.h"
 #include "../../../lib/GameSettings.h"
+#include "../../../lib/CCreatureHandler.h"
+#include "../../../lib/bonuses/Limiters.h"
+#include "../../../lib/nativeRules/NativeRulePilots.h"
 #include <tuple>
 
 namespace
@@ -21,7 +24,11 @@ protected:
 		HeroCommandFixture::mapLoaded(map);
 		JsonNode rules(JsonPath::builtin("config/newHorizonsHeroes"));
 		if(historical)
-			for(const char * key : {"livingBastionDefense", "chillingPresenceReductionPercent", "boneFormationDefense", "ogreWarcallerDamagePercent"})
+			// A pre-specialty capture omits the complete Chilling Presence and Bone Formation groups.
+			for(const char * key : {"treantmootProtection", "chillingPresenceReductionPercent",
+				"chillingPresenceMoraleReduction", "chillingPresenceLuckReduction", "boneFormationFirstBandSize",
+				"boneFormationFirstBandLimit", "boneFormationSecondBandSize", "boneFormationSecondBandLimit",
+				"boneFormationRemainingBandSize", "archshamanSpellMastery"})
 				rules["additionalSpecialties"]["ordinaryCreatureSpecialties"].Struct().erase(key);
 		rules.setOverrideFlag(true);
 		map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, rules);
@@ -39,6 +46,26 @@ protected:
 		gameHandler = std::make_shared<CGameHandler>(server, gameState());
 		attackerSideHero = findHeroByOwner(PlayerColor(0));
 		defenderSideHero = findHeroByOwner(PlayerColor(1));
+	}
+	// These three adjacency grants predate the current registry. Exercise the
+	// native spatial rule without admitting retired keys into game settings.
+	void installHistoricalAura()
+	{
+		const auto hero = std::string(std::get<0>(GetParam()));
+		if(hero == "core:charna")
+			return; // Chilling Presence is still authored.
+		const bool undead = hero == "core:galthran";
+		const bool melee = hero == "core:vey";
+		const auto family = CreatureID(CreatureID::decode(undead ? "core:skeleton" : melee ? "core:ogre" : "core:dendroidGuard"));
+		Bonus grant(BonusDuration::PERMANENT, melee ? BonusType::PERCENTAGE_DAMAGE_BOOST : BonusType::PRIMARY_SKILL,
+			BonusSource::HERO_SPECIAL, melee ? 10 : 3, BonusSourceID(attackerSideHero->getHeroTypeID()));
+		grant.valType = BonusValueType::ADDITIVE_VALUE;
+		grant.stacking = "new-horizons:ordinary-creature-specialty:" + hero;
+		grant.limiter = std::make_shared<CCreatureTypeLimiter>(*family.toCreature(), true);
+		using Policy = nativeRules::AuraPolicy;
+		nativeRules::configureAdjacentSpecialtyBonus(grant, family, undead ? Policy::NativeUndeadDefense
+			: melee ? Policy::FriendlyMeleeDamage : Policy::FriendlyDefense);
+		attackerSideHero->addNewBonus(nativeRules::prepareAdjacentSpecialtyBonus(grant));
 	}
 	int value(const CStack * unit) const
 	{
@@ -71,6 +98,7 @@ protected:
 TEST_P(NewHorizonsCreatureAuraSpecialtyTest, SameArmyAuraUsesLivingNeighborsAndDoesNotStackOrTransferWithControl)
 {
 	prepare();
+	installHistoricalAura();
 	startBattle();
 	const auto & [hero, recipient, sourceCreature, title, coefficient] = GetParam();
 	const bool hostile = std::string(hero) == "core:charna";
@@ -100,6 +128,7 @@ TEST_P(NewHorizonsCreatureAuraSpecialtyTest, SameArmyAuraUsesLivingNeighborsAndD
 TEST_P(NewHorizonsCreatureAuraSpecialtyTest, WarmRecipientTracksProviderLifeAndRemovalWithoutInvalidatingOnNonlethalDamage)
 {
 	prepare();
+	installHistoricalAura();
 	startBattle();
 	const auto & [hero, recipient, sourceCreature, title, coefficient] = GetParam();
 	const auto side = std::string(hero) == "core:charna" ? BattleSide::DEFENDER : BattleSide::ATTACKER;
@@ -133,6 +162,7 @@ TEST_P(NewHorizonsCreatureAuraSpecialtyTest, WarmRecipientTracksProviderLifeAndR
 TEST_P(NewHorizonsCreatureAuraSpecialtyTest, WarmRecipientTracksProviderFormAndRestoration)
 {
 	prepare();
+	installHistoricalAura();
 	startBattle();
 	const auto & [hero, recipient, sourceCreature, title, coefficient] = GetParam();
 	const auto side = std::string(hero) == "core:charna" ? BattleSide::DEFENDER : BattleSide::ATTACKER;
@@ -152,6 +182,7 @@ TEST_P(NewHorizonsCreatureAuraSpecialtyTest, WarmRecipientTracksProviderFormAndR
 TEST_P(NewHorizonsCreatureAuraSpecialtyTest, LethalOriginalUpdateRetiresLinkedCloneProviderEvenWhenOriginalSurvives)
 {
 	prepare();
+	installHistoricalAura();
 	startBattle();
 	const auto & [hero, recipient, sourceCreature, title, coefficient] = GetParam();
 	const auto side = std::string(hero) == "core:charna" ? BattleSide::DEFENDER : BattleSide::ATTACKER;
@@ -167,7 +198,7 @@ TEST_P(NewHorizonsCreatureAuraSpecialtyTest, LethalOriginalUpdateRetiresLinkedCl
 	auto surviving = original->acquireState();
 	publish(original, *surviving, -original->getAvailableHealth());
 	ASSERT_TRUE(original->alive());
-	EXPECT_TRUE(clone->ghostPending);
+	EXPECT_TRUE(clone->isGhostPending());
 	EXPECT_FALSE(clone->alive());
 	EXPECT_EQ(original->cloneID, -1);
 	EXPECT_EQ(value(subject), baseline);
@@ -191,6 +222,10 @@ TEST_P(NewHorizonsCreatureAuraSpecialtyTest, CurrentIdentityAndStartingDevelopme
 	prepare();
 	ASSERT_TRUE(newHorizonsHeroes::hasOrdinaryCreatureSpecialty(attackerSideHero));
 	EXPECT_EQ(attackerSideHero->getSpecialtyPresentation().name, std::get<3>(GetParam()));
+	const auto & policy = attackerSideHero->getPrimaryGrowthRules()["additionalSpecialties"]["ordinaryCreatureSpecialties"];
+	EXPECT_FALSE(policy.Struct().contains("livingBastionDefense"));
+	EXPECT_FALSE(policy.Struct().contains("boneFormationDefense"));
+	EXPECT_FALSE(policy.Struct().contains("ogreWarcallerDamagePercent"));
 	const auto id = attackerSideHero->id;
 	CGameState restored;
 	restored.preInit(LIBRARY);
@@ -202,8 +237,8 @@ TEST_P(NewHorizonsCreatureAuraSpecialtyTest, CurrentIdentityAndStartingDevelopme
 	EXPECT_EQ(loaded->getSpecialtyPresentation().name, std::get<3>(GetParam()));
 }
 INSTANTIATE_TEST_SUITE_P(ThreePassiveIdentities, NewHorizonsCreatureAuraSpecialtyTest, ::testing::Values(
-	Aura{"core:ryland", "core:pikeman", "core:dendroidSoldier", "Living Bastion", 3},
+	Aura{"core:ryland", "core:pikeman", "core:dendroidSoldier", "Treantmoot", 3},
 	Aura{"core:charna", "core:pikeman", "core:wraith", "Chilling Presence", 10},
 	Aura{"core:galthran", "core:skeletonWarrior", "core:walkingDead", "Bone Formation", 3},
-	Aura{"core:vey", "core:pikeman", "core:ogreMage", "Ogre Warcaller", 10}));
+	Aura{"core:vey", "core:pikeman", "core:ogreMage", "Archshaman", 10}));
 }

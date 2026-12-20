@@ -1,0 +1,45 @@
+{
+  "format": 1,
+  "bonus": "JOUSTING",
+  "abilityName": "Charge",
+  "creatures": [
+    "core:cavalier",
+    "core:champion"
+  ],
+  "selection": "Charge (JOUSTING) creature-ability icon, round 2 candidate B (a lance through a splintering shield), selection delegated by the owner, 2026-12-08",
+  "approval": "Selected for shipping 2026-12-08 under the owner's delegation: round 2 candidate B; exact candidate hash; rendered check recorded separately",
+  "origin": "Codex artist role, round 2 of the Charge creature-ability icon (one render call for three candidates; candidate B, uncorrected), then local reduction: alpha-bbox crop, premultiplied LANCZOS contain to 40 px, centred 44x44 RGBA, no key colours",
+  "binding": "config/bonuses.json JOUSTING graphics.icon = NH_ability_charge.png, the creature-window ability card of Cavaliers, Champions and the matching commander ability. It previously showed SPRITES/NH_charge_icon.png, which is byte-identical to the Charge! Order art; the Order keeps NH_charge_button and its four states, unchanged.",
+  "selectedBy": "Coordinator, under the owner's delegation of the pick, 2026-12-08",
+  "renderedCheck": "Rendered 2026-12-09 from the rebuilt pack with a client built from Beta 0815ab963e plus this change (no C++ change), 1280x720 at 100% scale, on a private display with dummy audio: the Charge card in the Cavalier and Champion creature windows draws the selected icon at the card origin; all 750 fully opaque icon pixels match the PNG exactly except the 8 that the \"Ability\" label overdraws. The Charge! Order art is no longer drawn on the card.",
+  "alternatives": "Round 1 (crops of stock Heroes III Cavalier and Champion sprites) was rejected as too small at native size. Round 2 A2 (a thick couched lance with dust, one correction of A) and C (an armoured warhorse head) were reviewed and not selected; they stay in private art storage.",
+  "provenance": {
+    "codexRenderSha256": "d52eacb8846d2dcf91bbcffd15fca77d7eee7c77f201283a46cd4bf25e0d06af",
+    "codexRenderPromptSha256": "74b31e4551061b19a3e532ae9fc03eccd626ac99be32b8f5149047a42010b183",
+    "codexRenderCount": 1,
+    "codexCorrectionCount": 0,
+    "inputReferenceSha256": {
+      "style-reference.png (existing NH ability icons)": "1e43a3d4c90d42fa79f609fd5ef664973953683c6b2b767dd75f46ed38da3ab0",
+      "avoid.png (Charge! Order icon, 8x nearest)": "fa3309c8207e509d8c49762517bef1f81061f81c9a46a9dac371350de902e434"
+    },
+    "reduction": "alpha<8 to 0 and >=240 to 255, crop to the alpha>=24 box, premultiplied LANCZOS contain to 40 px, centred in 44x44, alpha<4 cleared; no visible key-colour pixel needed a nudge"
+  },
+  "entries": [
+    {
+      "resource": "SPRITES/NH_ability_charge.png",
+      "sha256": "c26384d5fc3c3bbd424a79c2d3efa037c99a5748e4f8e2eb12108927a84a17b5",
+      "size": 4363,
+      "dimensions": [
+        44,
+        44
+      ],
+      "mode": "RGBA",
+      "alphaBox": [
+        2,
+        2,
+        42,
+        42
+      ]
+    }
+  ]
+}

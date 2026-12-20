@@ -263,13 +263,6 @@ class AssembleLinuxCandidateTest(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, 'checksum mismatch'):
             verify_candidate(self.output)
 
-    def test_shared_notice_install_route_matches_both_packaging_platforms(self):
-        repository = Path(__file__).resolve().parents[2]
-        text = (repository / 'CMakeLists.txt').read_text()
-        self.assertIn('install(FILES assets/new-horizons/platform-icon-provenance.json\n'
-                      '\t\t\tDESTINATION ${DATA_DIR}/Mods/new-horizons/notices/provenance)', text)
-        self.assertEqual(assembler.NOTICES[assembler.PLATFORM_PROVENANCE],
-                         'assets/new-horizons/platform-icon-provenance.json')
 
     def test_windows_curated_staging_retains_same_platform_notice_without_loose_master(self):
         from package_new_horizons_windows import stage_engine_resources

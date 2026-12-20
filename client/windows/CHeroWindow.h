@@ -31,6 +31,7 @@ class CGStatusBar;
 class CTextBox;
 class CGarrisonInt;
 class CSlider;
+class HeroClassLeanIndicator;
 
 /// Button which switches hero selection
 class CHeroSwitcher : public CIntObject
@@ -48,6 +49,7 @@ class CHeroWindow : public CStatusbarWindow, public IGarrisonHolder, public CWin
 {
 	std::shared_ptr<CLabel> name;
 	std::shared_ptr<CLabel> title;
+	std::shared_ptr<HeroClassLeanIndicator> classLean;
 
 	std::shared_ptr<CAnimImage> banner;
 
@@ -97,6 +99,8 @@ class CHeroWindow : public CStatusbarWindow, public IGarrisonHolder, public CWin
 
 	std::vector<std::shared_ptr<CLabel>> labels;
 	bool newHorizonsLayout = false;
+	/// False in a No Leadership match: the stat row omits its Leadership cell.
+	bool statRowLeadership = true;
 	std::vector<std::shared_ptr<LRClickableAreaWText>> provisionalAbilityAreas;
 	std::array<std::vector<std::shared_ptr<CLabel>>, 8> provisionalAbilityLabels;
 	std::array<std::vector<std::shared_ptr<CAnimImage>>, 8> provisionalAbilityIcons;
@@ -105,6 +109,7 @@ class CHeroWindow : public CStatusbarWindow, public IGarrisonHolder, public CWin
 	std::shared_ptr<CLabel> movementValue;
 	std::shared_ptr<CLabel> movementGrowthValue;
 	std::shared_ptr<CLabel> commandValue;
+	std::shared_ptr<CLabel> leadershipGrowthValue;
 	std::shared_ptr<LRClickableAreaWText> commandArea;
 	std::shared_ptr<CLabel> leadershipLabel;
 	std::shared_ptr<CLabel> manaRegenLabel;
@@ -123,6 +128,8 @@ class CHeroWindow : public CStatusbarWindow, public IGarrisonHolder, public CWin
 	std::shared_ptr<CLabel> legacySiegeValue;
 	std::shared_ptr<LRClickableAreaWText> movementArea;
 	std::shared_ptr<LRClickableAreaWText> legacySiegeArea;
+	std::shared_ptr<CLabel> supplyValue;
+	std::shared_ptr<LRClickableAreaWText> supplyArea;
 	std::shared_ptr<CTextBox> learnedPerksSummary;
 	std::shared_ptr<CLabel> legacyLeadershipLabel;
 	std::shared_ptr<CLabel> legacySiegeLabel;
@@ -134,12 +141,27 @@ class CHeroWindow : public CStatusbarWindow, public IGarrisonHolder, public CWin
 	void refreshCommandReadout();
 	void refreshMiddlePaneReadout();
 	void refreshMovementReadout();
-	void initializeMovementReadout();
+	void configureStatRow();
+	void hideLeadershipCell();
+	void fitStatRow();
 	void hideMovementReadout();
 	void refreshLegacyCommandReadout();
 	void alignAttributeReadouts();
 	void configureNewHorizonsLayout();
 	void restoreLegacyLayout();
+	void createHeroControls(const CGHeroInstance * hero);
+	void createHeroSkillSlots(const CGHeroInstance * hero);
+	void createHeroAttributes();
+	void createHeroStatLabels();
+	void refreshPrimarySkills();
+	void refreshHeroReadout();
+	void finishHeroLayout();
+	void refreshLegacyReadouts();
+	void refreshHeroTooltips();
+	void refreshGarrisonAndArtifacts();
+	void refreshSecondarySkills();
+	void refreshPerkRow(size_t g, int offset);
+	void refreshActionButtons();
 	void refreshHero(bool refreshArtifactInteraction);
 	void demonicReserveClicked();
 	void refreshDemonicReserveVisibility();

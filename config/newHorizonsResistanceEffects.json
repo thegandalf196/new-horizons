@@ -1,0 +1,94 @@
+{
+	// How Magic Resistance treats each hostile timed effect under the Resistance
+	// rules. A game copies this table into the `resistance` block of the magic
+	// rules it captures when a new game starts.
+	//
+	// kind numeric: the listed bonus values shrink, the duration is kept.
+	// kind onOff: the duration shrinks, the values are kept.
+	// kind damageOverTime: each tick is magical damage and meets Magic Resistance.
+	// kind unaffected: only immunity stops the effect.
+	// An effect has one kind: magnitude and duration are never both reduced.
+	//
+	// A key is a spell identifier, or `status:<name>` for an effect that code
+	// builds without a spell of its own. Each `status:` name is bound to the
+	// runtime identity of its effect in lib/battle/resistance/ResistanceEffects.h;
+	// a game whose table holds an unbound name, or lacks a row for a negative
+	// magical spell with a timed effect, is refused when it starts.
+	//
+	// The four marks (Spellshock, Exposed Weakness, Warcast Opening, Shadow Hex)
+	// are bonuses of type NONE: their value is the percentage, kept whole. The
+	// Brittle mark is one too, its value in permille.
+	"effects": {
+		// Numeric: the penalty shrinks.
+		"core:slow": {"kind": "numeric", "magnitude": ["STACKS_INITIATIVE", "STACKS_SPEED"], "rounding": "nearest"},
+		"new-horizons:massSlow": {"kind": "numeric", "magnitude": ["STACKS_INITIATIVE", "STACKS_SPEED"], "rounding": "nearest"},
+		"core:sorrow": {"kind": "numeric", "magnitude": ["MORALE"], "rounding": "nearestMinimumOne"},
+		"new-horizons:massSorrow": {"kind": "numeric", "magnitude": ["MORALE"], "rounding": "nearestMinimumOne"},
+		"new-horizons:shieldOfChaos": {"kind": "numeric", "magnitude": ["MORALE", "LUCK"], "rounding": "nearestMinimumOne"},
+		"core:weakness": {"kind": "numeric", "magnitude": ["PRIMARY_SKILL"], "rounding": "nearestMinimumOne"},
+		"core:disease": {"kind": "numeric", "magnitude": ["PRIMARY_SKILL"], "rounding": "nearestMinimumOne"},
+		"core:disruptingRay": {"kind": "numeric", "magnitude": ["PRIMARY_SKILL"], "rounding": "nearestMinimumOne"},
+		"new-horizons:frailty": {"kind": "numeric", "magnitude": ["PRIMARY_SKILL"], "rounding": "nearest"},
+		"new-horizons:turnOfFate": {"kind": "numeric", "magnitude": ["LUCK"], "rounding": "nearestMinimumOne"},
+		"core:age": {"kind": "numeric", "magnitude": ["STACK_HEALTH"], "rounding": "nearest"},
+		"new-horizons:doom": {"kind": "numeric", "magnitude": ["GENERAL_ATTACK_REDUCTION", "STACKS_SPEED", "STACKS_INITIATIVE", "MORALE"], "rounding": "nearest"},
+		"new-horizons:vengefulVines": {"kind": "numeric", "magnitude": ["STACKS_MOVEMENT_RANGE"], "rounding": "nearestMinimumOne"},
+		"status:frostMantleChill": {"kind": "numeric", "magnitude": ["STACKS_INITIATIVE"], "rounding": "nearest"},
+		"status:spellshock": {"kind": "numeric", "magnitude": ["NONE"], "rounding": "nearest"},
+		"status:exposedWeakness": {"kind": "numeric", "magnitude": ["NONE"], "rounding": "nearest"},
+		"status:warcastOpening": {"kind": "numeric", "magnitude": ["NONE"], "rounding": "nearest"},
+		"status:shadowHex": {"kind": "numeric", "magnitude": ["NONE"], "rounding": "nearest"},
+		// Brittle's mark holds the extra physical damage in permille.
+		"status:brittle": {"kind": "numeric", "magnitude": ["NONE"], "rounding": "nearest"},
+
+		// On or off: the duration shortens.
+		"core:curse": {"kind": "onOff"},
+		"new-horizons:massCurse": {"kind": "onOff"},
+		"core:misfortune": {"kind": "onOff"},
+		"core:forgetfulness": {"kind": "onOff"},
+		"new-horizons:entangle": {"kind": "onOff"},
+		"new-horizons:polymorph": {"kind": "onOff"},
+		"new-horizons:soulChain": {"kind": "onOff"},
+		"core:blind": {"kind": "onOff"},
+		"core:paralyze": {"kind": "onOff"},
+		"core:stoneGaze": {"kind": "onOff"},
+		"core:hypnotize": {"kind": "onOff"},
+
+		// Damage over time: each tick is magical damage.
+		"new-horizons:plague": {"kind": "damageOverTime"},
+		"new-horizons:hexOfPain": {"kind": "damageOverTime"},
+		"core:fireWall": {"kind": "damageOverTime"},
+		"core:landMine": {"kind": "damageOverTime"},
+		"status:livingInferno": {"kind": "damageOverTime"},
+		"status:hellforgeIgnition": {"kind": "damageOverTime"},
+		"status:ordinaryCreatureBurn": {"kind": "damageOverTime"},
+
+		// Unaffected: instant, until-activation and physical conditions, and
+		// penalties of the battlefield that nobody casts.
+		"core:berserk": {"kind": "unaffected"},
+		"new-horizons:confusion": {"kind": "unaffected"},
+		"new-horizons:puppetMaster": {"kind": "unaffected"},
+		"new-horizons:forceLance": {"kind": "unaffected"},
+		"status:frozen": {"kind": "unaffected"},
+		"core:poison": {"kind": "unaffected"},
+		"new-horizons:poison": {"kind": "unaffected"},
+		"core:bind": {"kind": "unaffected"},
+		"core:acidBreath": {"kind": "unaffected"},
+		"status:cripple": {"kind": "unaffected"},
+		"status:cripplingBolt": {"kind": "unaffected"},
+		"status:stun": {"kind": "unaffected"},
+		"status:graveDust": {"kind": "unaffected"},
+		"status:fortunateAim": {"kind": "unaffected"},
+		"status:earthsingerHold": {"kind": "unaffected"},
+		"status:ironAndShadowMark": {"kind": "unaffected"},
+		"status:coordinatedMarks": {"kind": "unaffected"},
+		"status:waterTideSlow": {"kind": "unaffected"},
+		"core:castleMoat": {"kind": "unaffected"},
+		"core:rampartMoat": {"kind": "unaffected"},
+		"core:infernoMoat": {"kind": "unaffected"},
+		"core:necropolisMoat": {"kind": "unaffected"},
+		"core:dungeonMoat": {"kind": "unaffected"},
+		"core:strongholdMoat": {"kind": "unaffected"},
+		"core:fortressMoat": {"kind": "unaffected"}
+	}
+}

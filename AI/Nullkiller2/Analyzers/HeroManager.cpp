@@ -295,7 +295,7 @@ bool HeroManager::canRecruitHero(const CGTownInstance * town) const
 	if(!town || !townHasFreeTavern(town))
 		return false;
 
-	if(cc->getResourceAmount(EGameResID::GOLD) < GameConstants::HERO_GOLD_COST)
+	if(cc->getResourceAmount(EGameResID::GOLD) < cc->getHeroRecruitmentGoldCost(aiNk->playerID, town))
 		return false;
 
 	if(heroCapReached())
@@ -334,6 +334,7 @@ const CGHeroInstance * HeroManager::findWeakHeroToDismiss(uint64_t armyLimit, co
 	for(auto existingHero : myHeroes)
 	{
 		if(aiNk->getHeroLockedReason(existingHero) == HeroLockedReason::DEFENCE
+			|| aiNk->getHeroLockedReason(existingHero) == HeroLockedReason::GOVERNOR
 			|| existingHero->getArmyStrength() >armyLimit
 			|| getHeroRoleOrDefaultInefficient(existingHero) == HeroRole::MAIN
 			|| existingHero->movementPointsRemaining()

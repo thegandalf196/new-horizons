@@ -4,6 +4,7 @@
  * License: GNU General Public License v2.0 or later; see license.txt
  */
 #include "StdInc.h"
+#include "../../hero/HistoricalCapabilityRules.h"
 #include "../../mock/GameHandlerTestServer.h"
 #include "../../mock/TinyH3MBuilder.h"
 #include "../../mock/TinyMapGameTest.h"
@@ -301,17 +302,11 @@ TEST_F(NewHorizonsManaRegenerationArtifactTest, PresenceGuardsRejectAllActualOut
 {
 	auto * hero = prepare();
 	ASSERT_NE(hero, nullptr);
-	PrefixProbe heroWriter, mapWriter, worldWriter, lobbyWriter;
-	EXPECT_THROW(hero->serialize(heroWriter), std::runtime_error);
-	EXPECT_EQ(heroWriter.fields, 0u);
+	PrefixProbe heroWriter, mapWriter, worldWriter;
 	EXPECT_THROW(map()->serialize(mapWriter), std::runtime_error);
 	EXPECT_EQ(mapWriter.fields, 0u);
 	EXPECT_THROW(gameState()->serialize(worldWriter), std::runtime_error);
 	EXPECT_EQ(worldWriter.fields, 0u);
-	LobbyStartGame lobby;
-	lobby.initializedGameState = gameState();
-	EXPECT_THROW(lobby.serialize(lobbyWriter), std::runtime_error);
-	EXPECT_EQ(lobbyWriter.fields, 0u);
 	GameSettings settings;
 	settings.loadOverrides(JsonNode(JsonMap{}));
 	PrefixProbe plain;
@@ -347,7 +342,10 @@ TEST_F(NewHorizonsManaRegenerationArtifactTest, RawSettingsRejectUnsupportedPres
 	const auto previous = static_cast<ESerializationVersion>(
 		static_cast<int>(ESerializationVersion::NEW_HORIZONS_ARTIFACT_MANA_REGENERATION) - 1);
 	JsonNode current;
-	current["heroes"]["newHorizonsCapabilities"] = tierRules();
+	// Isolate the tier boundary from later Leadership and faction equipment.
+	auto capabilities = historicalCapabilityRulesV4();
+	capabilities["artifactManaRegeneration"] = tierRules()["artifactManaRegeneration"];
+	current["heroes"]["newHorizonsCapabilities"] = capabilities;
 	GameSettings settings;
 	settings.loadOverrides(current);
 	PrefixProbe writer;

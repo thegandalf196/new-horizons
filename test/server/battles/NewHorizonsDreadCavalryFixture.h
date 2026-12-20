@@ -60,7 +60,8 @@ protected:
 				MasteryLevel::ADVANCED, ChangeValueMode::ABSOLUTE);
 			defenderSideHero->applyPerkSelection({newHorizonsCrisisCommand::SKILL, "new-horizons:command.aggressiveCommander"});
 			defenderSideHero->applyPerkSelection({newHorizonsCrisisCommand::SKILL, newHorizonsCrisisCommand::PERK});
-			ASSERT_TRUE(newHorizonsCrisisCommand::eligible(defenderSideHero));
+			ASSERT_TRUE(defenderSideHero->hasActivePerk(newHorizonsCrisisCommand::SKILL, newHorizonsCrisisCommand::PERK));
+			ASSERT_FALSE(newHorizonsCrisisCommand::eligible(defenderSideHero));
 		}
 		startBattle();
 		BattleUnitsChanged remove;

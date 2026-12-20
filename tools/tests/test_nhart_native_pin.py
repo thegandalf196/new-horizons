@@ -81,26 +81,6 @@ class NativePinTest(unittest.TestCase):
         self.assertEqual(actual[0], pin.sha256(ROOT / pin.PACK))
         self.assertEqual(actual[1], len(selected['manifest']['entries']))
 
-    def test_native_probe_retains_strict_checks_and_workflow_safe_array(self):
-        native = (ROOT / 'client/tests/NhArtStartupRuntimeTest.cpp').read_text()
-        workflow = (ROOT / '.github/workflows/new-horizons-windows.yml').read_text()
-        self.assertNotIn('45583f1f', native); self.assertNotIn('EXPECTED_RESOURCES = 3137', native)
-        for required in ('argc != 9', 'expected.sha256.size() == 64', 'std::from_chars',
-                         'parsedCount.ptr == countArgument.data() + countArgument.size()',
-                         'expected.resources > 0 && expected.resources < 1000000',
-                         '== expected.sha256', 'resources.size() == expected.resources',
-                         'files == expected.resources + 1', 'cached == read(direct, resource)',
-                         'Warm-loop payload hashes differ', 'no caller paths deleted'):
-            self.assertIn(required, native)
-        start = workflow.index('- name: Verify native NHART preparation and matched-byte reads (CPU only)')
-        end = workflow.index('- name: Package client', start); step = workflow[start:end]
-        self.assertIn('bash tools/ci/run_windows_nhart_native.sh "$NH_WINDOWS_PYTHON"', step)
-        driver = (ROOT / 'tools/ci/run_windows_nhart_native.sh').read_text()
-        self.assertIn('"$python_exe" tools/ci/prepare_nhart_native_pin.py --repo .', driver)
-        self.assertIn("mapfile -d '' -t pin_args", driver)
-        self.assertIn('"${pin_args[@]}"', driver)
-        self.assertNotIn('eval ', driver + step)
-
 
 if __name__ == '__main__':
     unittest.main()

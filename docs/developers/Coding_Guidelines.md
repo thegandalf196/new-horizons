@@ -1,8 +1,7 @@
 # Coding Guidelines
 
-For source size, responsibility boundaries and incremental decomposition, follow
-[Code Organization](Code_Organization.md). It is a standing requirement for new
-work and changes to existing code, in addition to the style rules below.
+For responsibility boundaries and where new rules go, follow
+[Code Organization](Code_Organization.md), in addition to the style rules below.
 
 ## C++ Standard
 
@@ -840,6 +839,20 @@ Use #pragma once instead of the traditional #ifndef/#define/#endif include guard
 
 The header StdInc.h should be included in every compilation unit. It has to be included before any C macro and before any c++ statements. Pre compiled header should not be changed, except any important thing is missing. The StdInc includes most Boost libraries and nearly all standard STL and C libraries, so you don’t have to include them by yourself.
 
+### File-private names and Unity builds
+
+The Windows tests workflow compiles `vcmiMain` (`lib/`) and BattleAI, and a Windows package build with `use_unity_build` also the client common library, as CMake Unity batches (`ENABLE_NH_UNITY_BUILD=ON`, batch size 8), which merge several `.cpp` files into one translation unit. The same workflow also groups `vcmitest`, the server library and Nullkiller2 (`ENABLE_NH_TEST_UNITY_BUILD=ON`). Names in an anonymous namespace or declared `static`, `inline`, `const` or `constexpr` (including direct-initialized constants such as `const PlayerColor PLAYER(0);`) must therefore not repeat with the same signature in the same enclosing namespace of those targets: such copies become a redefinition only in the Unity build. Share a common helper through one header instead of copying it, or give the helper a file-specific name; overloads with different parameter types are legal.
+
+A namespace-scope `using namespace X;` in a batched source makes X's names visible to the rest of the batch, or, inside a named namespace, lets every earlier file's private names compete with X's. Either way an unqualified name that X and another file both declare becomes ambiguous. A test helper namespace with generic names, such as `estatesTest` with its `PLAYER` and `creature()`, is safest without a directive: put the tests in that namespace, or name the members you use with using-declarations inside a uniquely named namespace.
+
+To check, configure a separate build directory with `-DENABLE_NH_UNITY_BUILD=ON -DNH_UNITY_BUILD_BATCH_SIZE=8 -DENABLE_NH_TEST_UNITY_BUILD=ON -DENABLE_PCH=OFF` (the `new-horizons-linux-unity` preset sets the first two; configuring compiles nothing) and run `/usr/bin/python3 tools/ci/unity_private_names.py <build directory>`. It lists same-scope private definitions, aliases and macros that clash inside one batch, the names a using-directive makes ambiguous, and the generic-lambda captures described in the next section. The Windows tests workflow runs it after its tests, and a finding fails the run even when the batch's current source order still compiles. The scan is lexical; compiling `ninja vcmiMain BattleAI vcmiclientcommon vcmitest` in that directory is the proof.
+
+### Type aliases inside lambdas
+
+The Windows toolset (MSVC v142) can resolve a name used inside a lambda to a namespace-scope declaration instead of a type alias declared in the enclosing function. A header function with `using Source = …;` whose lambda uses `Source::VALUE` then fails to compile in any file that declares its own `Source` at file scope, while GCC accepts it. Avoid short file-scope aliases such as `using Source = …;` in source and test files; give them a specific name (`using AmbushSource = …;`). In new code, spell the type out inside lambdas instead of relying on a function-local alias.
+
+The same toolset parses the body of a generic lambda (one with an `auto` parameter) late. If it calls a capture that has the name of a namespace-scope function in the same translation unit, MSVC binds the call to that function. `[&markerFollowUpPending](const auto & entry) { return markerFollowUpPending(entry.second); }` then failed with C2228 next to a file-private `markerFollowUpPending()`. Give the capture a different name and the lambda an explicit parameter type.
+
 ### Enumeration handling
 
 Do not declare enumerations in global namespace. It is better to use strongly typed enum or to wrap them in class or namespace to avoid polluting global namespace:
@@ -874,7 +887,7 @@ size_t getHeroesCount(); //gets count of heroes (surprise?)
 Group classes by a coherent responsibility and explicit interface, following
 [Code Organization](Code_Organization.md). Related small value types may share a
 file; a central file is not the default home for unrelated new mechanics. Review
-the existing unit's responsibilities and size before expanding it.
+the existing unit's responsibilities before expanding it.
 
 ### Functions and interfaces
 
@@ -891,6 +904,88 @@ Good:
 ```cpp
 std::vector<const CGObjectInstance *> guardingCreatures(int3 pos) const;
 ```
+
+### Object lifetimes and undefined behaviour
+
+New Horizons ships on Linux (GCC) and Windows (MSVC). Undefined behaviour often
+looks correct with one compiler and fails silently with the other, so passing
+Linux tests do not prove such code works. Thunar's Stonecaller specialty was
+missing in every Windows game for this reason, while all Linux tests passed.
+
+- Never bind a non-owning view (`std::string_view`, `std::span`, a raw pointer
+  or a reference held in a member or lambda) to a temporary. Many getters return
+  by value, for example `getJsonKey()`, `getNameTranslated()` and `toString()`.
+  Their result lives only until the end of the full expression.
+
+Bad:
+
+```cpp
+const std::string_view identity = hero.getHeroType()->getJsonKey(); // dangles
+if(identity == "core:thunar") // reads freed memory
+```
+
+Good:
+
+```cpp
+const std::string identity = hero.getHeroType()->getJsonKey();
+```
+
+- `const auto &` extends the lifetime of a temporary it binds directly, but a
+  view, `.c_str()`, `.data()` or a member reference taken from that temporary
+  does not.
+- Do not keep iterators, references or pointers into a container across calls
+  that may modify it (adding or removing bonuses, stacks or objects).
+- Do not rely on evaluation order between function arguments (MSVC and GCC
+  differ), on uninitialized values, on signed overflow, or on the order of
+  static initialization across translation units.
+- Code that only works because freed or stale memory still holds the right
+  value is a defect, even when every test passes. Fix the lifetime; do not add
+  a workaround that hides the symptom.
+- Lifetime and undefined-behaviour bugs are found with the sanitizer and Clang
+  dangling-warning checks, not by reading tests. Run them for changes that store
+  views, references or iterators.
+- Never index a string, `std::string_view`, vector or array at or past its end,
+  and never call `front()` or `back()` on an empty one. A view is not
+  null-terminated. With libstdc++ such a read often returns a harmless byte, but
+  the MSVC debug build in the Windows test workflow aborts. That build also
+  enables every `assert()`, while the Linux Release and RelWithDebInfo builds
+  define `NDEBUG` and skip them. An assert must therefore hold for every input,
+  including malformed saves, packets and JSON. Code that rejects bad input must
+  check it before reaching an assert.
+- To find these on Linux, configure a separate test build with
+  `-DCMAKE_CXX_FLAGS=-D_GLIBCXX_ASSERTIONS -DENABLE_TEST=ON` and with
+  `-DCMAKE_CXX_FLAGS_RELWITHDEBINFO="-O2 -g1"`, which leaves out `-DNDEBUG`. Both
+  settings keep the ABI, so the system libraries still link. Build `vcmitest` and
+  run it once with the original data and once without it, one process per suite
+  so that one abort does not hide the rest. Each violation aborts with
+  `Assertion '__n < this->size()' failed` or the failed `assert()` expression.
+
+The repository source checks run `CI/check_temporary_lifetimes.py` (from the
+bonus-list check step). It rejects a `std::string_view`, `std::span`,
+`.c_str()`/`.data()` pointer or accessor reference bound to a value returned by
+a call, and a range-for through `*` of a smart pointer returned by value. Mark a
+reviewed false positive with `// lifetime-checked: <reason>`. To run the Clang
+lifetime checks, configure a build with `CMAKE_EXPORT_COMPILE_COMMANDS=ON` and
+run clang-tidy with the focused configuration:
+
+```sh
+run-clang-tidy -p "$BUILD_DIR" -j 10 -config-file CI/clang-tidy-lifetimes.yaml \
+  -extra-arg=-Wdangling -extra-arg=-Wdangling-gsl -extra-arg=-Wreturn-stack-address \
+  -extra-arg=-Wuninitialized -extra-arg=-Wsometimes-uninitialized -extra-arg=-Wunsequenced \
+  '/(lib|server|AI|client)/'
+```
+
+A forward declaration, friend declaration or template specialization must use
+the same class-key (`class` or `struct`) as the type's definition. MSVC encodes
+the key in exported symbols, so `class Bonus;` against `struct Bonus` links on
+Linux but fails on Windows with an unresolved external. GCC's
+`-Wmismatched-tags` only sees declarations within one translation unit, so the
+source checks also run `CI/check_class_key_mismatches.py`, which compares each
+declaration with the definition in the same namespace or class.
+
+For a sanitizer build, add `-fsanitize=address,undefined -fno-omit-frame-pointer`
+to the C, C++ and linker flags of a `RelWithDebInfo` build, then run the tests
+with `ASAN_OPTIONS=detect_stack_use_after_return=1`.
 
 ## Sources
 

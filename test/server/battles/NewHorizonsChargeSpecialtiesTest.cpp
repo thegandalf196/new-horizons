@@ -3,6 +3,7 @@
 #include "HeroCommandFixture.h"
 #include "../../../server/battles/BattleActionProcessor.h"
 #include "../../../lib/battle/BattleAttackInfo.h"
+#include "../../../lib/battle/engagement/Engagement.h"
 #include "../../../lib/battle/NewHorizonsChargeSpecialties.h"
 #include "../../../lib/battle/NewHorizonsSpecialtyEvents.h"
 #include "../../../lib/battle/BattleInfo.h"
@@ -13,19 +14,6 @@
 #include "../../../lib/scripting/ScriptService.h"
 #include "../../../lib/combatScripts/IDamageCalculatorScript.h"
 #include "../../../server/battles/BattlePrimaryStrikeAftermath.h"
-#if ENABLE_BATTLE_AI
-#include "../../../AI/BattleAI/HypotheticBattle.h"
-#include "../../../AI/BattleAI/StackWithBonuses.h"
-#include "../../../AI/BattleAI/AttackPossibility.h"
-#include "../../../AI/BattleAI/AttackPreviewHitContext.h"
-#include "../../../AI/BattleAI/BattleExchangeAftermath.h"
-#include "../../../AI/BattleAI/BattleExchangeVariant.h"
-#include "../../../AI/BattleAI/VisibleCandidateWorld.h"
-#include "../../../AI/BattleAI/SpellTargetsEvaluator.h"
-#include "../../../lib/CRandomGenerator.h"
-#include "../../../lib/serializer/CMemorySerializer.h"
-#include <vcmi/Environment.h>
-#endif
 namespace
 {
 namespace charge = newHorizonsChargeSpecialties;
@@ -176,17 +164,6 @@ protected:
 		return damage.min;
 	}
 };
-#if ENABLE_BATTLE_AI
-class ChargeEnvironment final : public Environment
-{
-	std::shared_ptr<CGameState> state;
-public:
-	explicit ChargeEnvironment(std::shared_ptr<CGameState> value) : state(std::move(value)) {}
-	const Services * services() const override { return LIBRARY; }
-	const BattleCb * battle(const BattleID & id) const override { return state->getBattle(id); }
-	const GameCb * game() const override { return state.get(); }
-};
-#endif
 }
 TEST(NewHorizonsChargeMathTest, CommittedHexCountRatherThanTerrainCostControlsCappedDefense)
 {
@@ -216,10 +193,20 @@ TEST_F(NewHorizonsChargeSpecialtiesTest, ChampionCompletedZeroDamagePrimaryPrepa
 {
 	prepare(false, true);
 	BattleAttackInfo attack(actor, victim, 4, false);
-	EXPECT_TRUE(battlePrimaryStrikeAftermath::prepare(*battle(), attack, {}).lanceFormation.add.empty());
+	// The Lance Formation marks among the primary strike's plans.
+	const auto formation = [](const battlePrimaryStrikeAftermath::Prepared & prepared)
+	{
+		std::vector<Bonus> result;
+		for(const auto & plan : prepared.plans)
+			for(const auto & bonus : plan.add)
+				if(charge::isLanceFormation(&bonus))
+					result.push_back(bonus);
+		return result;
+	};
+	EXPECT_TRUE(formation(battlePrimaryStrikeAftermath::prepare(*battle(), attack, {})).empty());
 	BattleStackAttacked hit; hit.attackerID = actor->unitId(); hit.stackAttacked = victim->unitId(); hit.damageAmount = 0;
-	const auto prepared = battlePrimaryStrikeAftermath::prepare(*battle(), attack, {hit});
-	ASSERT_EQ(prepared.lanceFormation.add.size(), 1u); EXPECT_EQ(prepared.lanceFormation.add.front().val, 4);
+	const auto marks = formation(battlePrimaryStrikeAftermath::prepare(*battle(), attack, {hit}));
+	ASSERT_EQ(marks.size(), 1u); EXPECT_EQ(marks.front().val, 4);
 	// This tests accepted-hit planning, not movement execution or retaliation order.
 }
 TEST_F(NewHorizonsChargeSpecialtiesTest, NativeChargeImmunityAndNonordinaryBlowsCannotGrantFormation)
@@ -297,26 +284,6 @@ TEST_F(NewHorizonsChargeSpecialtiesTest, RocRetaliationAndReactionFlagsCannotReu
 		EXPECT_EQ(charge::stormWingsDefenseIgnorePercent(*battle(), other), 0);
 	}
 }
-#if ENABLE_BATTLE_AI
-TEST_F(NewHorizonsChargeSpecialtiesTest, FormationSnapshotsBelongToMaterializedChildrenUntilTheirOwnActivation)
-{
-	prepare(); const auto plan = charge::lanceFormation(*battle(), BattleAttackInfo(actor, victim, 4, false));
-	ASSERT_EQ(plan.add.size(), 1u); actor->addNewBonus(std::make_shared<Bonus>(plan.add.front()));
-	ChargeEnvironment env(gameState());
-	auto parent = std::make_shared<HypotheticBattle>(&env, std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0)));
-	auto original = parent->getForUpdate(actor->unitId());
-	auto child = std::make_shared<HypotheticBattle>(&env, parent);
-	auto sibling = std::make_shared<HypotheticBattle>(&env, parent);
-	auto copied = child->getForUpdate(actor->unitId()); auto untouched = sibling->getForUpdate(actor->unitId());
-	original->removeUnitBonus(CSelector(Bonus::UntilNextCreatureActivation));
-	EXPECT_FALSE(original->hasBonus(CSelector(charge::isLanceFormation)));
-	EXPECT_TRUE(copied->hasBonus(CSelector(charge::isLanceFormation)));
-	copied->removeUnitBonus(CSelector(Bonus::UntilNextCreatureActivation));
-	EXPECT_FALSE(copied->hasBonus(CSelector(charge::isLanceFormation)));
-	EXPECT_TRUE(untouched->hasBonus(CSelector(charge::isLanceFormation)));
-	EXPECT_TRUE(actor->hasBonus(CSelector(charge::isLanceFormation)));
-}
-#endif
 
 TEST_F(NewHorizonsChargeSpecialtiesTest, ActualTyrisChargePublishesDefenseBeforeCounterAndExpiresAtNextActivation)
 {
@@ -395,6 +362,8 @@ TEST_F(NewHorizonsChargeSpecialtiesTest, APreviousMoveActionDoesNotCreateASavedF
 	fixedDefense(actor->getAttack(false) + 20);
 	beginCombat(); ASSERT_EQ(battle()->battleActiveUnit(), actor);
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), BattleAction::makeMove(actor, BattleHex(7, 5))));
+	if(battle()->battleActiveUnit() == actor)
+		ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), BattleAction::makeDefend(actor)));
 	ASSERT_EQ(battle()->battleActiveUnit(), victim);
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(1), BattleAction::makeDefend(victim)));
 	ASSERT_EQ(battle()->battleActiveUnit(), actor);
@@ -448,312 +417,22 @@ TEST_F(NewHorizonsChargeSpecialtiesTest, ActualShivaFlightWithHistoricalPolicyAb
 	const auto damage = primaryDamageReceived(); ASSERT_EQ(damage.size(), 1u); EXPECT_EQ(damage.front(), ordinary.min);
 }
 
-#if ENABLE_BATTLE_AI
-namespace
-{
-template<typename T> auto chargeAIWire(const T & value)
-{
-	CMemorySerializer memory; memory.oser & value; return memory.extractBuffer();
-}
 
-}
-TEST_F(NewHorizonsChargeSpecialtiesTest, PrehitReceiptGrantsFormationAfterLethalPrimaryButNotWithoutAcceptedHit)
+
+
+TEST_F(NewHorizonsChargeSpecialtiesTest, MeleeForecastCountsStormWingsForTheVoluntaryFlight)
 {
-	prepare(); ChargeEnvironment env(gameState());
-	auto known = std::shared_ptr<CBattleInfoCallback>(gameState(), battle());
-	auto branch = std::make_shared<HypotheticBattle>(&env, known);
-	auto source = branch->getForUpdate(actor->unitId()), target = branch->getForUpdate(victim->unitId());
-	BattleAttackInfo attack(source.get(), target.get(), 4, false);
-	FortuneStrikeProjection strike; strike.defenderId = victim->unitId();
-	AttackPreviewHitContext::prepareVictimStrike(attack, *branch, {strike, *target, *target, 0, 100, false});
-	ASSERT_EQ(strike.lanceFormation.add.size(), 1u);
-	battleExchangeAftermath::replayPrimaryStatuses(*branch, attack, strike, {}, false, false, 0);
-	EXPECT_FALSE(source->hasBonus(CSelector(charge::isLanceFormation)));
-	int64_t lethal = target->getAvailableHealth(); target->damage(lethal);
-	ASSERT_FALSE(target->alive());
-	battleExchangeAftermath::replayPrimaryStatuses(*branch, attack, strike,
-		{{target->unitId(), lethal}}, false, false, lethal);
-	EXPECT_TRUE(source->hasBonus(CSelector(charge::isLanceFormation)));
-	EXPECT_FALSE(actor->hasBonus(CSelector(charge::isLanceFormation)));
-}
-TEST_F(NewHorizonsChargeSpecialtiesTest, FullChargePreviewSelectedReplayAndNativeRetaliationAgree)
-{
-	prepare(); deterministicNative(false); victim->setPosition(BattleHex(8, 5)); beginCombat();
-	ASSERT_EQ(battle()->battleActiveUnit(), actor);
-	ChargeEnvironment env(gameState());
-	auto known = std::shared_ptr<CBattleInfoCallback>(gameState(), battle());
-	auto parent = std::make_shared<HypotheticBattle>(&env, known);
-	auto sibling = std::make_shared<HypotheticBattle>(&env, parent);
-	auto selected = std::make_shared<HypotheticBattle>(&env, parent);
-	auto * nativeRng = dynamic_cast<CRandomGenerator *>(&gameHandler->getRandomGenerator());
-	auto * fixtureRng = dynamic_cast<CRandomGenerator *>(getRNG());
-	ASSERT_NE(nativeRng, nullptr); ASSERT_NE(fixtureRng, nullptr);
-	const auto a = chargeAIWire(*nativeRng), b = chargeAIWire(*fixtureRng);
-	const auto liveSource = actor->save(), liveTarget = victim->save();
-	const auto reachable = parent->getReachability(actor);
-	const BattleHex approach(7, 5);
-	const int distance = SpellTargetEvaluator::physicalTravelDistance(reachable, approach);
-	ASSERT_EQ(distance, 4); ASSERT_TRUE(parent->isMeleeAttackPossible(actor, victim, approach));
-	DamageCache cache;
-	const auto preview = AttackPossibility::evaluate(BattleAttackInfo(actor, victim, distance, false), approach, cache, parent);
-	ASSERT_NE(preview.effectPreview, nullptr); ASSERT_FALSE(preview.fortuneStrikes.empty());
-	ASSERT_EQ(preview.fortuneStrikes.front().lanceFormation.add.size(), 1u);
-	EXPECT_EQ(preview.fortuneStrikes.front().lanceFormation.add.front().val, 4);
-	BattleExchangeVariant exchange; exchange.trackAttack(preview, selected, cache);
-	const auto * source = selected->battleGetUnitByID(actor->unitId());
-	EXPECT_TRUE(source->hasBonus(CSelector(charge::isLanceFormation)));
-	EXPECT_EQ(source->getAvailableHealth(), preview.attackerState->getAvailableHealth());
-	EXPECT_EQ(actor->save(), liveSource); EXPECT_EQ(victim->save(), liveTarget);
-	EXPECT_EQ(sibling->battleGetUnitByID(actor->unitId())->acquireState()->save(), liveSource);
-	EXPECT_EQ(chargeAIWire(*nativeRng), a); EXPECT_EQ(chargeAIWire(*fixtureRng), b);
-	BattleSetActiveStack activate; activate.battleID = BattleID(0); activate.stack = actor->unitId();
-	activate.reason = BattleUnitTurnReason::TURN_QUEUE; gameHandler->sendAndApply(activate);
+	prepare(true); deterministicNative(true); victim->setPosition(BattleHex(8, 5));
+	fixedDefense(actor->getAttack(false) + 20);
+	beginCombat(); ASSERT_EQ(battle()->battleActiveUnit(), actor);
+	const auto qualified = expectedAttack(4, 4, BattleHex(7, 5)).damage;
+	ASSERT_GT(qualified.min, expectedAttack(4, 0, BattleHex(7, 5)).damage.min);
+	BattleAttackInfo flight(actor, victim, 4, false);
+	flight.attackerPos = BattleHex(7, 5); flight.voluntaryFlightDistance = 4;
+	const auto shown = battle::engagement::estimateMelee(*battle(), flight).dealt.damage;
+	EXPECT_EQ(shown.min, qualified.min); EXPECT_EQ(shown.max, qualified.max);
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0),
-		BattleAction::makeMeleeAttack(actor, victim, approach, false)));
-	EXPECT_EQ(actor->getAvailableHealth(), source->getAvailableHealth());
-	EXPECT_EQ(victim->getAvailableHealth(), selected->battleGetUnitByID(victim->unitId())->getAvailableHealth());
-	EXPECT_TRUE(actor->hasBonus(CSelector(charge::isLanceFormation)));
+		BattleAction::makeMeleeAttack(actor, victim, BattleHex(7, 5))));
+	const auto damage = primaryDamageReceived(); ASSERT_EQ(damage.size(), 1u);
+	EXPECT_EQ(damage.front(), shown.min);
 }
-TEST_F(NewHorizonsChargeSpecialtiesTest, AlreadyComputedFlyingCandidatesCarryExactFlightButAbsentInputStaysZero)
-{
-	prepare(true); victim->setPosition(BattleHex(8, 5));
-	ChargeEnvironment env(gameState()); auto known = std::shared_ptr<CBattleInfoCallback>(gameState(), battle());
-	auto branch = std::make_shared<HypotheticBattle>(&env, known); DamageCache cache;
-	PotentialTargets targets(branch->battleGetUnitByID(actor->unitId()), cache, branch);
-	bool longFlight = false;
-	for(const auto & candidate : targets.possibleAttacks)
-		if(!candidate.attack.shooting && candidate.attack.chargeDistance >= 4)
-		{
-			longFlight = true;
-			EXPECT_EQ(candidate.attack.voluntaryFlightDistance, candidate.attack.chargeDistance);
-			EXPECT_EQ(charge::stormWingsDefenseIgnorePercent(*branch, candidate.attack), 25);
-		}
-	EXPECT_TRUE(longFlight);
-	BattleAttackInfo missing(actor, victim, 4, false);
-	EXPECT_EQ(missing.voluntaryFlightDistance, 0);
-	EXPECT_EQ(charge::stormWingsDefenseIgnorePercent(*branch, missing), 0);
-}
-TEST_F(NewHorizonsChargeSpecialtiesTest, VictimMetadataClearsFlightForCollateralLaterAndReactionBlows)
-{
-	prepare(true);
-	auto * collateral = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(10, 5), 10);
-	ASSERT_NE(collateral, nullptr);
-	ChargeEnvironment env(gameState()); auto known = std::shared_ptr<CBattleInfoCallback>(gameState(), battle());
-	auto branch = std::make_shared<HypotheticBattle>(&env, known);
-	for(int variant = 0; variant < 5; ++variant)
-	{
-		BattleAttackInfo attack(actor, variant == 1 ? collateral : victim, 4, false); attack.voluntaryFlightDistance = 4;
-		if(variant == 3) attack.retaliation = true;
-		if(variant == 4) attack.bracePreemptive = true;
-		FortuneStrikeProjection strike;
-		AttackPreviewHitContext::prepareVictimStrike(attack, *branch,
-			{strike, *victim, variant == 1 ? *collateral : *victim, variant == 2 ? 1 : 0, 100, false});
-		EXPECT_EQ(attack.voluntaryFlightDistance, variant == 0 ? 4 : 0);
-	}
-}
-TEST_F(NewHorizonsChargeSpecialtiesTest, CacheRemembersFormationAcrossItsActivationExpiry)
-{
-	prepare(); ChargeEnvironment env(gameState()); auto known = std::shared_ptr<CBattleInfoCallback>(gameState(), battle());
-	auto branch = std::make_shared<HypotheticBattle>(&env, known);
-	const auto plan = charge::lanceFormation(*branch, BattleAttackInfo(actor, victim, 4, false));
-	ASSERT_FALSE(plan.add.empty());
-	auto source = branch->getForUpdate(actor->unitId()); source->addUnitBonus(plan.add);
-	DamageCache remembered; remembered.cacheDamage(victim, source.get(), branch);
-	const auto protectedDamage = remembered.getDamage(victim, source.get(), branch);
-	source->removeUnitBonus(CSelector(Bonus::UntilNextCreatureActivation));
-	DamageCache fresh; const auto expected = fresh.getDamage(victim, source.get(), branch);
-	EXPECT_GT(expected, protectedDamage);
-	EXPECT_EQ(remembered.getDamage(victim, source.get(), branch), expected);
-}
-TEST_F(NewHorizonsChargeSpecialtiesTest, HiddenSourceCannotCaptureFormation)
-{
-	prepare(); ChargeEnvironment env(gameState());
-	auto view = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(1));
-	auto branch = std::make_shared<HypotheticBattle>(&env, view);
-	EXPECT_FALSE(charge::requiresChargeMovementPreview(*branch, *actor, *victim));
-	BattleAttackInfo attack(actor, victim, 4, false); FortuneStrikeProjection strike;
-	AttackPreviewHitContext::prepareVictimStrike(attack, *branch, {strike, *victim, *victim, 0, 100, false});
-	EXPECT_TRUE(strike.lanceFormation.add.empty());
-}
-#endif
-
-#if ENABLE_BATTLE_AI
-TEST_F(NewHorizonsChargeSpecialtiesTest, LongFlightUsesSharedShivaDefenseConsumerInFullPrimaryPreview)
-{
-	prepare(true); victim->setPosition(BattleHex(8, 5));
-	victim->addNewBonus(std::make_shared<Bonus>(BonusDuration::ONE_BATTLE,
-		BonusType::PRIMARY_SKILL, BonusSource::OTHER, 20, BonusSourceID(), BonusSubtypeID(PrimarySkill::DEFENSE)));
-	ChargeEnvironment env(gameState()); auto known = std::shared_ptr<CBattleInfoCallback>(gameState(), battle());
-	auto branch = std::make_shared<HypotheticBattle>(&env, known);
-	const BattleHex approach(7, 5);
-	const auto reachability = branch->getReachability(actor);
-	ASSERT_TRUE(reachability.params.flying);
-	const int distance = SpellTargetEvaluator::physicalTravelDistance(reachability, approach);
-	ASSERT_EQ(distance, 4);
-	BattleAttackInfo attack(actor, victim, distance, false);
-	attack.voluntaryFlightDistance = distance;
-	const auto penetrated = branch->calculateDmgRange(attack).damage;
-	DamageCache cache;
-	const auto first = AttackPossibility::evaluate(attack, approach, cache, branch);
-	attack.voluntaryFlightDistance = 0;
-	const auto ordinary = branch->calculateDmgRange(attack).damage;
-	const auto missing = AttackPossibility::evaluate(attack, approach, cache, branch);
-	EXPECT_GT(penetrated.min, ordinary.min);
-	EXPECT_GT(first.defenderDamageReduce, missing.defenderDamageReduce);
-	EXPECT_FALSE(actor->hasBonus(CSelector(charge::isLanceFormation)));
-}
-#endif
-
-#if ENABLE_BATTLE_AI
-TEST_F(NewHorizonsChargeSpecialtiesTest, FutureActorReusesExistingApproachForChargeWithoutOtherReactionTriggers)
-{
-	prepare(true); deterministicNative(false); victim->setPosition(BattleHex(8, 5));
-	fixedDefense(30);
-	ChargeEnvironment env(gameState()); auto known = std::shared_ptr<CBattleInfoCallback>(gameState(), battle());
-	auto branch = std::make_shared<HypotheticBattle>(&env, known);
-	auto source = branch->getForUpdate(actor->unitId()), target = branch->getForUpdate(victim->unitId());
-	ASSERT_TRUE(charge::requiresChargeMovementPreview(*branch, *source, *target));
-	const auto origin = source->getPosition(); const auto healthBefore = target->getAvailableHealth();
-	const auto noFlight = branch->battleExpectedLuckDamage(BattleAttackInfo(source.get(), target.get(), 0, false));
-	DamageCache cache; BattleExchangeVariant exchange;
-	exchange.trackAttack(source, target, false, true, cache, branch);
-	EXPECT_NE(source->getPosition(), origin);
-	EXPECT_TRUE(branch->isMeleeAttackPossible(source.get(), target.get()));
-	EXPECT_GT(healthBefore - target->getAvailableHealth(), noFlight);
-	EXPECT_EQ(actor->getPosition(), origin);
-	EXPECT_EQ(victim->getAvailableHealth(), healthBefore);
-}
-#endif
-
-#if ENABLE_BATTLE_AI
-namespace
-{
-// A foreign provider with ordinary valid native data. Only ownership metadata
-// may be read when no relevant owner exists; family bonus work must stay unused.
-class EligibilityProbe final : public testing::NiceMock<UnitMock>
-{
-public:
-	mutable int siegeQueries = 0;
-	explicit EligibilityProbe(const CStack & source)
-	{
-		using namespace testing;
-		ON_CALL(*this, unitSide()).WillByDefault(Return(source.unitSide()));
-		ON_CALL(*this, isHypnotized()).WillByDefault(Return(false));
-		ON_CALL(*this, alive()).WillByDefault(Return(source.alive()));
-		ON_CALL(*this, isGhost()).WillByDefault(Return(source.isGhost()));
-		ON_CALL(*this, unitSlot()).WillByDefault(Return(source.unitSlot()));
-		ON_CALL(*this, unitType()).WillByDefault(Return(source.unitType()));
-		ON_CALL(*this, creatureId()).WillByDefault(Return(source.creatureId()));
-		ON_CALL(*this, creatureIndex()).WillByDefault(Return(source.creatureIndex()));
-		ON_CALL(*this, unitId()).WillByDefault(Return(source.unitId()));
-		ON_CALL(*this, getPosition()).WillByDefault(Return(source.getPosition()));
-		ON_CALL(*this, getTreeVersion()).WillByDefault(Return(source.getTreeVersion()));
-		ON_CALL(*this, getAllBonuses(_, _)).WillByDefault(Invoke(
-			[this, &source](const CSelector & selector, const std::string & key)
-			{
-				Bonus sentinel; sentinel.type = BonusType::SIEGE_WEAPON;
-				if(selector(&sentinel)) ++siegeQueries;
-				return source.getAllBonuses(selector, key);
-			}));
-		ON_CALL(*this, getUnstackedBonuses(_)).WillByDefault(Invoke(
-			[&source](const CSelector & selector) { return source.getUnstackedBonuses(selector); }));
-	}
-};
-class AbsentHeroEligibilityView final : public BattleInfo
-{
-	const BattleInfo & source;
-public:
-	explicit AbsentHeroEligibilityView(const BattleInfo & source) : BattleInfo(source.cb), source(source) {}
-	PlayerColor getSidePlayer(BattleSide side) const override { return source.getSidePlayer(side); }
-	const CGHeroInstance * getSideHero(BattleSide) const override { return nullptr; }
-};
-static_assert(!std::is_abstract_v<AbsentHeroEligibilityView>);
-void expectUnrelatedFeatures(const CBattleInfoCallback & callback, EligibilityProbe & actor, const battle::Unit & target)
-{
-	BattleAttackInfo attack(&actor, &target, 4, false); attack.voluntaryFlightDistance = 4;
-	EXPECT_EQ(newHorizonsSpecialtyEvents::sorshaReduction(callback, actor), 0);
-	EXPECT_EQ(newHorizonsSpecialtyEvents::firstStrikeFinalMultiplier(callback, attack), 100);
-	EXPECT_FALSE(newHorizonsSpecialtyEvents::requiresTravelReceipt(callback, actor));
-	EXPECT_EQ(charge::stormWingsDefenseIgnorePercent(callback, attack), 0);
-	EXPECT_TRUE(charge::lanceFormation(callback, attack).add.empty());
-	EXPECT_EQ(actor.siegeQueries, 0);
-}
-}
-TEST_F(NewHorizonsChargeSpecialtiesTest, AbsentOwnerForeignProviderSkipsUnrelatedFamilyQueries)
-{
-	prepare(true);
-	EligibilityProbe probe(*actor);
-	AbsentHeroEligibilityView view(*battle());
-	EXPECT_EQ(view.battleGetVisibleHeroPolicy(BattleSide::ATTACKER).kind(), VisibleHeroPolicy::Knowledge::KNOWN_ABSENT);
-	expectUnrelatedFeatures(view, probe, *victim);
-}
-TEST_F(NewHorizonsChargeSpecialtiesTest, WrongCanonicalOwnerSkipsUnrelatedFamilyQueriesAndKeepsStateAndRng)
-{
-	prepare(false, false, "core:aenain", "core:airElemental");
-	EligibilityProbe probe(*actor);
-	const auto sourceState = actor->save(), targetState = victim->save();
-	auto * rng = dynamic_cast<CRandomGenerator *>(&gameHandler->getRandomGenerator());
-	ASSERT_NE(rng, nullptr); const auto before = chargeAIWire(*rng);
-	expectUnrelatedFeatures(*battle(), probe, *victim);
-	EXPECT_EQ(actor->save(), sourceState); EXPECT_EQ(victim->save(), targetState);
-	EXPECT_EQ(chargeAIWire(*rng), before);
-}
-TEST_F(NewHorizonsChargeSpecialtiesTest, HiddenOwnerSkipsUnrelatedFamilyQueriesWithoutRevealingShiva)
-{
-	prepare(true); EligibilityProbe probe(*actor);
-	CPlayerBattleCallback view(battle(), PlayerColor(1));
-	ASSERT_NE(view.battleGetVisibleHeroPolicy(BattleSide::ATTACKER).kind(), VisibleHeroPolicy::Knowledge::VISIBLE_HERO);
-	expectUnrelatedFeatures(view, probe, *victim);
-}
-TEST_F(NewHorizonsChargeSpecialtiesTest, HypnotizedOwnerUsesEffectiveControllerBeforeFamilyAdmission)
-{
-	prepare(true); EligibilityProbe probe(*actor);
-	ON_CALL(probe, isHypnotized()).WillByDefault(testing::Return(true));
-	ASSERT_EQ(battle()->battleGetOwner(&probe), PlayerColor(1));
-	expectUnrelatedFeatures(*battle(), probe, *victim);
-}
-TEST_F(NewHorizonsChargeSpecialtiesTest, ApplicableShivaStillRunsOrdinaryAdmissionAndKeepsEffects)
-{
-	prepare(true); EligibilityProbe probe(*actor);
-	BattleAttackInfo attack(&probe, victim, 4, false); attack.voluntaryFlightDistance = 4;
-	EXPECT_EQ(charge::stormWingsDefenseIgnorePercent(*battle(), attack), 25);
-	EXPECT_GT(probe.siegeQueries, 0);
-	attack.retaliation = true;
-	EXPECT_EQ(charge::stormWingsDefenseIgnorePercent(*battle(), attack), 0);
-}
-TEST_F(NewHorizonsChargeSpecialtiesTest, ApplicableTyrisRetainsCappedDefenseAndForgedMarkerRejection)
-{
-	prepare(); EligibilityProbe probe(*actor); BattleAttackInfo attack(&probe, victim, 7, false);
-	const auto result = charge::lanceFormation(*battle(), attack);
-	ASSERT_EQ(result.add.size(), 1u); EXPECT_EQ(result.add.front().val, 5);
-	EXPECT_GT(probe.siegeQueries, 0);
-	auto forged = result.add.front(); forged.source = BonusSource::OTHER;
-	EXPECT_THROW(charge::isLanceFormation(&forged), std::runtime_error);
-}
-TEST_F(NewHorizonsChargeSpecialtiesTest, ApplicableSorshaRetainsCapturedReductionAndOrdinaryAdmission)
-{
-	prepare(false, false, "core:sorsha", "core:swordsman"); EligibilityProbe probe(*actor);
-	const auto expected = attackerSideHero->getPrimaryGrowthRules()["additionalSpecialties"]
-		["ordinaryCreatureSpecialties"]["shieldAndSwordPhysicalReductionPercent"].Integer();
-	ASSERT_GT(expected, 0);
-	EXPECT_EQ(newHorizonsSpecialtyEvents::sorshaReduction(*battle(), probe), expected);
-	EXPECT_GT(probe.siegeQueries, 0);
-}
-TEST_F(NewHorizonsChargeSpecialtiesTest, ApplicableGretchinRetainsFirstStrikeAndReservedReceiptValidation)
-{
-	prepare(false, false, "core:gretchin", "core:goblin"); EligibilityProbe probe(*actor);
-	const auto expected = attackerSideHero->getPrimaryGrowthRules()["additionalSpecialties"]
-		["ordinaryCreatureSpecialties"]["goblinFrenzyDamagePercent"].Integer();
-	ASSERT_GT(expected, 0); BattleAttackInfo attack(&probe, victim, 0, false);
-	EXPECT_EQ(newHorizonsSpecialtyEvents::firstStrikeFinalMultiplier(*battle(), attack), 100 + expected);
-	EXPECT_GT(probe.siegeQueries, 0);
-	Bonus forged; forged.stacking = "new-horizons:ordinary-creature-specialty:core:gretchin:goblinFrenzySpent";
-	EXPECT_THROW(newHorizonsSpecialtyEvents::isGoblinFrenzySpent(&forged), std::runtime_error);
-}
-TEST_F(NewHorizonsChargeSpecialtiesTest, ApplicableKorbacRetainsTravelRequirementAndOrdinaryAdmission)
-{
-	prepare(false, false, "core:korbac", "core:serpentFly"); EligibilityProbe probe(*actor);
-	EXPECT_TRUE(newHorizonsSpecialtyEvents::requiresTravelReceipt(*battle(), probe));
-	EXPECT_GT(probe.siegeQueries, 0);
-}
-#endif

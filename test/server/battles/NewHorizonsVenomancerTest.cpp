@@ -14,7 +14,6 @@
 #include "../../SpellPointTestUtils.h"
 #include "../../spells/HistoricalCrusadeRules.h"
 
-#include "../../../AI/BattleAI/StackWithBonuses.h"
 #include "../../../lib/GameConstants.h"
 #include "../../../lib/CRandomGenerator.h"
 #include "../../../lib/callback/GameRandomizer.h"
@@ -45,7 +44,6 @@
 #include <string>
 #include <string_view>
 #include <utility>
-#include "../../../AI/BattleAI/HypotheticBattle.h"
 
 namespace
 {
@@ -364,36 +362,6 @@ TEST_F(NewHorizonsVenomancerTest, SavedV2RosterCannotAcquireTheV3PoisonOrVenoman
 	EXPECT_EQ(poisonTarget->physicalPoisonActivationsRemaining, 0);
 }
 
-TEST_F(NewHorizonsVenomancerTest, DetachedCastEvalPoisonsAnAlreadyMaterializedProjectedUnitOnly)
-{
-	prepare(true);
-	ASSERT_EQ(poisonTarget->physicalPoisonBaseDamage, 0);
-	const auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	VenomancerPredictionEnvironment environment(gameState());
-	HypotheticBattle projected(&environment, callback);
-
-	// Ensure the projected unit is materialized before castEval mutates its state.
-	const auto materializationBonus = Bonus(BonusDuration::ONE_BATTLE, BonusType::MORALE,
-		BonusSource::OTHER, 0, BonusSourceID());
-	projected.addUnitBonus(poisonTarget->unitId(), {materializationBonus});
-	const auto * projectedTarget = projected.battleGetUnitByID(poisonTarget->unitId());
-	ASSERT_NE(projectedTarget, nullptr);
-	const auto * spell = poisonSpell().toSpell();
-	ASSERT_NE(spell, nullptr);
-	spells::BattleCast projectedCast(&projected, attackerSideHero, spells::Mode::HERO, spell);
-	const auto mechanics = spell->battleMechanics(&projectedCast);
-	spells::Target projectedAim{spells::Destination(projectedTarget)};
-	mechanics->castEval(projected.getServerCallback(), projectedAim);
-
-	const auto * projectedTargetAfterCast = projected.battleGetUnitByID(poisonTarget->unitId());
-	ASSERT_NE(projectedTargetAfterCast, nullptr);
-	const auto projectedState = projectedTargetAfterCast->acquireState();
-	ASSERT_NE(projectedState, nullptr);
-	EXPECT_EQ(projectedState->physicalPoisonBaseDamage, 92);
-	EXPECT_EQ(projectedState->physicalPoisonActivationsRemaining, 3);
-	EXPECT_EQ(poisonTarget->physicalPoisonBaseDamage, 0);
-	EXPECT_EQ(poisonTarget->physicalPoisonActivationsRemaining, 0);
-}
 
 TEST_F(NewHorizonsVenomancerTest, ToxicSpinesStillUsesActualReflectedDamageWithVenomancerOnTheAttacker)
 {

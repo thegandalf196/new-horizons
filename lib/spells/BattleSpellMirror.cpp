@@ -9,6 +9,7 @@
  */
 #include "StdInc.h"
 #include "BattleSpellMechanics.h"
+#include "NewHorizonsInfernoSpecialties.h"
 #include "NewHorizonsMetamagicEffects.h"
 #include "NewHorizonsMetamagicCore.h"
 #include "CSpell.h"
@@ -17,10 +18,12 @@
 #include "NewHorizonsNaturesWrath.h"
 #include "NewHorizonsSpellAvailability.h"
 #include "NewHorizonsSorcery.h"
+#include "MirrorScales.h"
 #include "../ScopeGuard.h"
 #include "../battle/CBattleInfoCallback.h"
 #include "../battle/IBattleState.h"
 #include "../battle/Unit.h"
+#include "../battle/resistance/ResistanceAttack.h"
 #include "../networkPacks/PacksForClientBattle.h"
 
 #include <algorithm>
@@ -29,9 +32,18 @@
 namespace spells
 {
 
+/// Under the Resistance rules no spell is rejected by chance: nothing is drawn
+/// for a rejection and nobody resists. Magic Resistance shrinks what lands.
+static bool rejectionRollsRetired(const BattleSpellMechanics & mechanics)
+{
+	const auto * state = mechanics.battle() ? mechanics.battle()->getBattle() : nullptr;
+	return state && resistance::rulesActive(state->getMagicRules());
+}
+
 bool BattleSpellMechanics::wouldResist(const battle::Unit * unit) const
 {
 	if(getSpell()->getJsonKey() == "new-horizons:forceLance") return false;
+	if(rejectionRollsRetired(*this)) return false;
 	if(newHorizonsMetamagic::empoweredDamage(*this) || newHorizonsMetamagic::explicitlyIrresistible(*this)) return false;
 	const bool ordinary = wouldResistOrdinary(unit);
 	if(!unit || !activeResistanceRng || !activeResistanceServer) return ordinary;
@@ -42,7 +54,7 @@ bool BattleSpellMechanics::wouldResist(const battle::Unit * unit) const
 	if(!ordinary || chance <= 0 || !isReceptive(unit)
 		|| battle()->battleGetOwner(unit) == getCasterColor()) return ordinary;
 	cached->resisted = newHorizonsMetamagic::retryResistanceBasisPoints(ordinary, chance,
-		cached->probabilityBasisPoints >= 0 ? cached->probabilityBasisPoints : cached->probability * 100,
+		cached->probabilityBasisPoints,
 		[&](int maximum) { return activeResistanceRng->nextInt(0, maximum); });
 	if(cached->resisted) resistantUnitIds.insert(unit->unitId());
 	else resistantUnitIds.erase(unit->unitId());
@@ -52,21 +64,26 @@ bool BattleSpellMechanics::wouldResist(const battle::Unit * unit) const
 bool BattleSpellMechanics::wouldResistOverflow(const battle::Unit * unit) const
 {
 	if(!unit || !activeResistanceServer || !activeResistanceRng) return false; // Projection never rolls.
-	const auto probability = std::clamp(battle()->battleGetMagicResistance(unit), 0, 100);
-	if(probability <= 0) return false;
-	if(probability >= 100) return true;
+	if(rejectionRollsRetired(*this)) return false;
+	const auto probability = std::clamp(battle()->battleGetMagicResistanceBasisPoints(unit), 0, 10000);
 	const auto cached = std::ranges::find(resistanceRolls, unit->unitId(), &ResistanceRoll::unitId);
 	if(cached == resistanceRolls.end())
 	{
-		const auto sample = activeResistanceRng->nextInt(0, 99);
-		resistanceRolls.push_back({unit->unitId(), probability, sample < probability, false, sample});
+		if(probability <= 0) return false;
+		if(probability >= 10000) return true;
+		const bool precise = probability % 100 != 0;
+		ResistanceSample sample{activeResistanceRng->nextInt(0, precise ? 9999 : 99),
+			precise ? ResistanceSample::Scale::BasisPoints : ResistanceSample::Scale::Percent};
+		resistanceRolls.push_back({unit->unitId(), probability, sample.resists(probability), false, sample});
 	}
-	else if(!cached->resolved && cached->probability != probability)
+	else if(!cached->resolved && cached->probabilityBasisPoints != probability)
 	{
 		// The primary may have supplied a resistance aura. Keep the existing
 		// eager sample, but defend the one chosen spill in its CURRENT context.
-		cached->probability = probability;
-		cached->resisted = cached->sample < probability;
+		cached->probabilityBasisPoints = probability;
+		cached->resisted = cached->sample.resists(probability);
+		if(cached->resisted) resistantUnitIds.insert(unit->unitId());
+		else resistantUnitIds.erase(unit->unitId());
 	}
 	return wouldResistOrdinary(unit);
 }
@@ -76,6 +93,7 @@ bool BattleSpellMechanics::wouldResistOrdinary(const battle::Unit * unit) const
 	if(!unit)
 		return false;
 
+	if(infernoSpellSpecialties::bloodfireProtects(*this, *unit)) return false;
 	const auto unitId = unit->unitId();
 	auto resistance = std::ranges::find(resistanceRolls, unitId, &ResistanceRoll::unitId);
 	if(resistance == resistanceRolls.end())
@@ -87,14 +105,13 @@ bool BattleSpellMechanics::wouldResistOrdinary(const battle::Unit * unit) const
 	const BattleSide spellCasterSide = effectiveCasterSide();
 	const bool validSides = (recipientControllerSide == BattleSide::ATTACKER || recipientControllerSide == BattleSide::DEFENDER)
 		&& (spellCasterSide == BattleSide::ATTACKER || spellCasterSide == BattleSide::DEFENDER);
-	const int probability = resistance->probabilityBasisPoints >= 0 ? resistance->probabilityBasisPoints : resistance->probability;
-	const int maximum = resistance->probabilityBasisPoints >= 0 ? 10000 : 100;
+	const int probability = resistance->probabilityBasisPoints;
 	const bool affliction = newHorizonsMetamagic::hasResistibleCreatureAffliction(*this);
 	if(((!isNegativeSpell() && !newHorizonsNaturesWrath::enabled(*this)) || !isMagicalEffect()) && !affliction) return resistance->resisted;
 	if(!validSides
 		|| recipientControllerSide == spellCasterSide
 		|| !unit->isValidTarget(false) || !isReceptive(unit)
-		|| probability <= 0 || probability >= maximum)
+		|| probability <= 0 || probability >= 10000)
 		return resistance->resisted;
 
 	// Chain Lightning and scripted collateral call this method at their actual
@@ -105,15 +122,15 @@ bool BattleSpellMechanics::wouldResistOrdinary(const battle::Unit * unit) const
 	resistance->resolved = true;
 	auto * const server = activeResistanceServer;
 	auto * const rng = activeResistanceRng;
-	const auto draw = [rng, firstResult, probability, maximum, resistance, firstDraw = true]() mutable
+	const auto draw = [rng, firstResult, probability, resistance, firstDraw = true]() mutable
 	{
 		if(firstDraw)
 		{
 			firstDraw = false;
 			return firstResult;
 		}
-		resistance->sample = rng->nextInt(0, maximum - 1);
-		return resistance->sample < probability;
+		resistance->sample.value = rng->nextInt(0, resistance->sample.maximum() - 1);
+		return resistance->sample.resists(probability);
 	};
 	const bool finalResult = server->resolveAdverseCombatRoll(battle()->getBattle()->getBattleID(),
 		recipientControllerSide, true, false, draw);
@@ -130,6 +147,7 @@ void BattleSpellMechanics::prepareResistanceRolls(vstd::RNG & rng, const Target 
 {
 	resistanceRolls.clear();
 	resistantUnitIds.clear();
+	if(rejectionRollsRetired(*this)) return;
 	if(newHorizonsMetamagic::explicitlyIrresistible(*this)) return;
 	const bool ordinaryRolls = (isNegativeSpell() || naturesWrath || realityWarp) && isMagicalEffect();
 	if(ordinaryRolls || newHorizonsMetamagic::hasResistibleCreatureAffliction(*this))
@@ -138,6 +156,7 @@ void BattleSpellMechanics::prepareResistanceRolls(vstd::RNG & rng, const Target 
 		const auto resistanceCandidates = naturesWrath ? wrathConductors : battle()->battleGetAllUnits(false);
 		for(const auto * unit : resistanceCandidates)
 		{
+			if(infernoSpellSpecialties::bloodfireProtects(*this, *unit)) continue;
 			if(!target.empty() && newHorizonsMagic::isProtectedAreaCenter(*battle(), getHeroCaster(),
 				getSpellId(), *unit, target.front().hexValue, getCasterSide(), true))
 				continue;
@@ -164,10 +183,13 @@ void BattleSpellMechanics::prepareResistanceRolls(vstd::RNG & rng, const Target 
 				|| !unit->isValidTarget(false) || !isReceptive(unit))) continue;
 			const int bp = newHorizonsMetamagic::normalResistanceBasisPoints(*this, unit);
 			if(!ordinaryRolls && bp <= 0) continue; // An absent prayer cannot add draws to native nonmagical abilities.
-			const bool fractional = bp % 100 != 0;
-			const int sample = rng.nextInt(0, fractional ? 9999 : 99);
-			const bool didResist = sample < (fractional ? bp : bp / 100);
-			resistanceRolls.push_back({unit->unitId(), bp / 100, didResist, false, sample, false, fractional ? bp : -1});
+			// A fractional basis-point probability needs the fine die; capture it now
+			// so later aura loss can reuse this one exact sample.
+			const bool precise = bp % 100 != 0;
+			const ResistanceSample sample{rng.nextInt(0, precise ? 9999 : 99),
+				precise ? ResistanceSample::Scale::BasisPoints : ResistanceSample::Scale::Percent};
+			const bool didResist = sample.resists(bp);
+			resistanceRolls.push_back({unit->unitId(), bp, didResist, false, sample});
 			if(didResist)
 				resistantUnitIds.insert(unit->unitId());
 		}
@@ -230,12 +252,64 @@ bool BattleSpellMechanics::prepareCompoundMirror(ServerCallback * server, Battle
 		if(!original)
 			continue;
 		Target aim = storm ? Target{Destination(original)} : target;
+		if(!storm && isReflected(server, original, rng))
+		{
+			// Life Drain redirects its entire ordered relationship, once. The
+			// origin still owns potency, payment, Luck and the completion receipt.
+			sc.reflectedCres.insert(original->unitId());
+			const auto * scales = rejectionRollsRetired(*this) ? newHorizonsMirrorScales::turnedTo(*this, *original) : nullptr;
+			const auto * redirected = scales ? scales : getRandomUnitForOwner(rng, getCasterColor());
+			if(!redirected)
+				continue; // A machine-only opposing army leaves this reflection blocked.
+			if(scales)
+			{
+				newHorizonsMirrorScales::spend(*server, *battle(), *original);
+				newHorizonsMirrorScales::announce(*server, *battle(), *original, *scales, *owner);
+			}
+			mode = Mode::MAGIC_MIRROR;
+			aim = {Destination(redirected), Destination(original)};
+			sc.tile = redirected->getPosition();
+
+			// The healing leg never resists. Roll only the newly chosen hostile
+			// damage recipient, with the normal precise resistance sample policy.
+			resistanceRolls.clear();
+			resistantUnitIds.clear();
+			// Mirror Scales draw nothing: the Resistance rules reject no spell.
+			if(!scales)
+			{
+				const int bp = newHorizonsMetamagic::normalResistanceBasisPoints(*this, redirected);
+				const bool precise = bp % 100 != 0;
+				const ResistanceSample sample{rng.nextInt(0, precise ? 9999 : 99),
+					precise ? ResistanceSample::Scale::BasisPoints : ResistanceSample::Scale::Percent};
+				resistanceRolls.push_back({redirected->unitId(), bp, sample.resists(bp), false, sample});
+				if(sample.resists(bp))
+					resistantUnitIds.insert(redirected->unitId());
+			}
+			if(!isReceptive(redirected) || wouldResist(redirected))
+			{
+				sc.resistedCres.insert(redirected->unitId());
+				continue; // No damage means no dependent recovery.
+			}
+		}
 		const auto * damageTarget = aim.front().unitValue;
 		effectsToApply = effects->prepare(this, aim, transformSpellTarget(aim));
+		const bool damageResisted = !storm && wouldResist(damageTarget);
+		if(damageResisted)
+		{
+			sc.resistedCres.insert(damageTarget->unitId());
+			recordResistanceShares(effectsToApply);
+			for(auto & effect : effectsToApply)
+				vstd::erase_if(effect.second, [damageTarget](const Destination & destination)
+				{
+					return destination.unitValue == damageTarget;
+				});
+		}
 		const auto recipients = collectTargets();
 		for(const auto * unit : recipients)
 			if(!vstd::contains(affectedUnits, unit))
 				affectedUnits.push_back(unit);
+		if(damageResisted)
+			effectsToApply.clear(); // Never apply a one-endpoint dependent-healing pair.
 		result.push_back({mode, std::move(effectsToApply)});
 	}
 	effectsToApply.clear();
@@ -255,6 +329,8 @@ bool BattleSpellMechanics::isReflected(ServerCallback * server, const battle::Un
 	const bool friendlyBlink = owner->getJsonKey() == newHorizonsBlink::SPELL_ID && unit->unitSide() == casterSide;
 	if(!targetCanReflectSpell || friendlyBlink)
 		return false;
+	if(rejectionRollsRetired(*this))
+		return server && newHorizonsMirrorScales::turnedTo(*this, *unit);
 
 	const int chance = unit->valOfBonuses(BonusType::MAGIC_MIRROR);
 	const auto draw = [&rng, chance]()
@@ -279,9 +355,16 @@ bool BattleSpellMechanics::isReflected(ServerCallback * server, const battle::Un
 void BattleSpellMechanics::reflect(ServerCallback * server, BattleSpellCast & sc, vstd::RNG & rng, const battle::Unit * unit)
 {
 	auto otherSide = battle()->otherSide(unit->unitSide());
-	auto newTarget = getRandomUnit(rng, otherSide);
+	const auto * scales = rejectionRollsRetired(*this) ? newHorizonsMirrorScales::turnedTo(*this, *unit) : nullptr;
+	auto newTarget = scales ? scales : getRandomUnit(rng, otherSide);
 	if (newTarget == nullptr)
 		throw std::runtime_error("Failed to find random unit to reflect spell!");
+	// Spent before the turned cast resolves, so nothing in it can turn it again.
+	if(scales)
+	{
+		newHorizonsMirrorScales::spend(*server, *battle(), *unit);
+		newHorizonsMirrorScales::announce(*server, *battle(), *unit, *scales, *owner);
+	}
 	auto reflectedTo = newTarget->getPosition();
 
 	mode = Mode::MAGIC_MIRROR;

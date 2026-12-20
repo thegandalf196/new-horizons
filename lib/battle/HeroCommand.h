@@ -13,6 +13,7 @@
 #include "../json/JsonNode.h"
 #include "NewHorizonsHeroLuck.h"
 #include "HeroCommandRevision.h"
+#include "HeroOrderWarcast.h"
 
 #include <algorithm>
 #include <array>
@@ -88,6 +89,7 @@ struct DLL_LINKAGE HeroOrderState
 	static constexpr uint32_t INVALID_UNIT_ID = std::numeric_limits<uint32_t>::max();
 	static constexpr uint16_t MAX_HOLD_MAGICAL_REDUCTION_BASIS_POINTS = 5000;
 	static constexpr uint16_t BASIS_POINTS_PER_PHYSICAL_PERCENT = 50;
+	static constexpr int32_t MAX_STAFFBREAKER_EFFICIENCY_PERCENT = 2000; // the Warfare efficiency-bonus clamp
 
 	std::optional<heroCommands::RevisedOrderSnapshot> revision;
 	/// Frozen new-policy Order potency and conditional recipient riders.
@@ -135,28 +137,20 @@ struct DLL_LINKAGE HeroOrderState
 	uint32_t heroMoraleActionGrantId = 0;
 	int32_t heroicSpiritEfficiencyBonusPercent = 0;
 	int32_t battlePlanEfficiencyBonusPercent = 0;
+	/// Warcasting snapshot captured at commit (HeroOrderWarcast.h); empty without the Skill.
+	heroCommands::WarcastSnapshot warcast;
+	static constexpr uint8_t WARCAST_KINDLED = heroCommands::WarcastSnapshot::KINDLED;
+	static constexpr uint8_t WARCAST_OPENING = heroCommands::WarcastSnapshot::OPENING;
+	static constexpr uint8_t WARCAST_WARDED = heroCommands::WarcastSnapshot::WARDED;
+	static constexpr uint8_t WARCAST_STEEL = heroCommands::WarcastSnapshot::STEEL;
+	int warcastPercentFor(uint32_t unitId) const { return warcast.percentFor(unitId); }
+	void validateWarcastShape() const;
+	/// Yog's Staffbreaker stacks consumed by this Order, captured as percentage points.
+	int32_t staffbreakerEfficiencyBonusPercent = 0;
 	bool luckyDay() const { return heroLuck && heroLuck->has(newHorizonsHeroLuck::Proc::LuckyDay); }
 	template<typename Handler> void validateHeroLuckSerialization(Handler & h) const
 	{
-		if(h.saving && battlePlanEfficiencyBonusPercent != 0
-			&& !h.hasFeature(Handler::Version::NEW_HORIZONS_COMMAND_AUTHORITY))
-			throw std::runtime_error("Cannot discard Battle Plan issuance efficiency");
-		if(h.saving && (heroLuck || heroMorale || heroMoraleActionGrantId != 0)
-			&& !h.hasFeature(Handler::Version::NEW_HORIZONS_HERO_LUCK))
-			throw std::runtime_error("Cannot discard Hero Luck or Morale Order receipt");
-		if(heroLuck)
-		{
-			heroLuck->validate();
-			if((heroLuck->procFlags & ~static_cast<uint8_t>(newHorizonsHeroLuck::Proc::LuckyDay)) != 0)
-				throw std::runtime_error("Invalid Order Luck proc flags");
-		}
-		if(heroMorale)
-		{
-			heroMorale->validate();
-			if(heroMoraleActionGrantId == 0
-				|| (heroMorale->procFlags & ~static_cast<uint8_t>(newHorizonsHeroLuck::Proc::HeroicSpirit)) != 0)
-				throw std::runtime_error("Invalid Order Morale proc flags");
-		}
+		validateHeroLuckReceipts();
 	}
 
 	bool crownAndAltarAppliesTo(uint32_t unitId) const
@@ -187,24 +181,13 @@ struct DLL_LINKAGE HeroOrderState
 	template <typename Handler> void validateRoyalStandardSerialization(Handler & h) const
 	{
 		validateHeroLuckSerialization(h);
-		if(h.saving && ironWillLifetime && !h.hasFeature(Handler::Version::NEW_HORIZONS_IRON_WILL))
-			throw std::runtime_error("Cannot discard Iron Will Order lifetime");
-		if(h.saving && (!crownAndAltarRecipientUnitIds.empty() || crownAndAltarFocusFirePercent != 0
-			|| crownAndAltarHoldReductionBasisPoints != 0)
-			&& !h.hasFeature(Handler::Version::NEW_HORIZONS_CROWN_AND_ALTAR))
-			throw std::runtime_error("Cannot discard Crown and Altar recipient components");
-		if(h.saving && (!divineDisciplineRecipientUnitIds.empty() || !divineDisciplineCompletedUnitIds.empty())
-			&& !h.hasFeature(Handler::Version::NEW_HORIZONS_DIVINE_DISCIPLINE))
-			throw std::runtime_error("Cannot discard Divine Discipline Order lifetime");
-		if(h.saving && !royalStandardRecipientUnitIds.empty()
-			&& !h.hasFeature(Handler::Version::NEW_HORIZONS_ROYAL_STANDARD))
-			throw std::runtime_error("Cannot discard Royal Standard Order recipients");
 	}
 
 	/// Combined Divine Mandate efficiency used by existing Order formulas.
 	int32_t divineMandateEfficiencyBonusPercent() const
 	{
 		return battlePlanEfficiencyBonusPercent + heroicSpiritEfficiencyBonusPercent + sacredCommandEfficiencyBonusPercent + knightlySequenceEfficiencyBonusPercent
+			+ staffbreakerEfficiencyBonusPercent
 			+ (passiveDivineMandate
 				? newHorizonsPassiveDivineMandate::orderEfficiencyPercent(*passiveDivineMandate) : 0);
 	}
@@ -264,56 +247,28 @@ struct DLL_LINKAGE HeroOrderState
 
 	void validateShape() const;
 
-	template <typename Handler> void serialize(Handler & h)
+private:
+	void validateHeroLuckReceipts() const;
+
+	template <typename Handler> void validateSerializationPreflight(Handler & h) const
 	{
 		validateHeroLuckSerialization(h);
 		validateRoyalStandardSerialization(h);
-		if(h.saving && revision && !h.hasFeature(Handler::Version::NEW_HORIZONS_REVISED_ORDERS))
-			throw std::runtime_error("Cannot discard revised Order snapshot");
-		if(h.saving && (protectInterceptionsConsumed > 1 || protectInterceptionLimit > 1)
-			&& !h.hasFeature(Handler::Version::NEW_HORIZONS_SHIELD_MASTER))
-			throw std::runtime_error("Cannot discard Shield Master Protect state");
-		if(h.saving && holdMagicalReductionBasisPoints != 0
-			&& !h.hasFeature(Handler::Version::NEW_HORIZONS_IRON_DISCIPLINE))
-			throw std::runtime_error("Cannot discard Iron Discipline Order snapshot");
-		if(h.saving && passiveDivineMandate
-			&& !h.hasFeature(Handler::Version::NEW_HORIZONS_PASSIVE_FACTION_SKILLS))
-			throw std::runtime_error("Cannot discard passive Divine Mandate Order snapshot");
-		if(h.saving && sacredCommandEfficiencyBonusPercent != 0
-			&& !h.hasFeature(Handler::Version::NEW_HORIZONS_SACRED_COMMAND))
-			throw std::runtime_error("Cannot discard Sacred Command Order snapshot");
-		if(h.saving && knightlySequenceEfficiencyBonusPercent != 0
-			&& !h.hasFeature(Handler::Version::NEW_HORIZONS_KNIGHTLY_SEQUENCE))
-			throw std::runtime_error("Cannot discard Knightly Sequence Order snapshot");
-		if(h.saving && heroicSpiritEfficiencyBonusPercent != 0
-			&& !h.hasFeature(Handler::Version::NEW_HORIZONS_NATIVE_RULES_REDESIGN))
-			throw std::runtime_error("Cannot discard Heroic Spirit issuance efficiency");
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_NATIVE_RULES_REDESIGN))
-			h & heroicSpiritEfficiencyBonusPercent;
-		else if(!h.saving) heroicSpiritEfficiencyBonusPercent = 0;
 		if(h.saving)
 			validateShape();
+	}
+
+public:
+	template <typename Handler> void serialize(Handler & h)
+	{
+		validateSerializationPreflight(h);
+		h & heroicSpiritEfficiencyBonusPercent;
 		h & command;
 		h & issuedRound;
 		h & primaryTargetUnitId;
 		h & secondaryTargetUnitId;
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_SHIELD_MASTER))
-		{
-			h & protectInterceptionsConsumed;
-			h & protectInterceptionLimit;
-		}
-		else if(h.saving)
-		{
-			bool legacyProtectIntercepted = protectInterceptionsConsumed != 0;
-			h & legacyProtectIntercepted;
-		}
-		else
-		{
-			bool legacyProtectIntercepted = false;
-			h & legacyProtectIntercepted;
-			protectInterceptionsConsumed = legacyProtectIntercepted ? 1 : 0;
-			protectInterceptionLimit = 1;
-		}
+		h & protectInterceptionsConsumed;
+		h & protectInterceptionLimit;
 		h & protectBroken;
 		h & secondWindActive;
 		h & consumedUnitIds;
@@ -321,84 +276,34 @@ struct DLL_LINKAGE HeroOrderState
 		h & holdBrokenUnitIds;
 		h & anchors;
 		h & flankTargets;
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_IRON_DISCIPLINE))
-			h & holdMagicalReductionBasisPoints;
-		else if(!h.saving)
-			holdMagicalReductionBasisPoints = 0;
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_SACRED_COMMAND))
-			h & sacredCommandEfficiencyBonusPercent;
-		else if(!h.saving)
-			sacredCommandEfficiencyBonusPercent = 0;
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_KNIGHTLY_SEQUENCE))
-			h & knightlySequenceEfficiencyBonusPercent;
-		else if(!h.saving)
-			knightlySequenceEfficiencyBonusPercent = 0;
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_CROWN_AND_ALTAR))
+		h & holdMagicalReductionBasisPoints;
+		h & sacredCommandEfficiencyBonusPercent;
+		h & knightlySequenceEfficiencyBonusPercent;
+		h & crownAndAltarRecipientUnitIds;
+		h & crownAndAltarFocusFirePercent;
+		h & crownAndAltarHoldReductionBasisPoints;
+		h & divineDisciplineRecipientUnitIds;
+		h & divineDisciplineCompletedUnitIds;
+		h & royalStandardRecipientUnitIds;
+		h & ironWillLifetime;
+		h & heroLuck;
+		h & heroMorale;
+		h & heroMoraleActionGrantId;
+		h & revision;
+		bool present = passiveDivineMandate.has_value();
+		h & present;
+		if(present)
 		{
-			h & crownAndAltarRecipientUnitIds;
-			h & crownAndAltarFocusFirePercent;
-			h & crownAndAltarHoldReductionBasisPoints;
-		}
-		else if(!h.saving)
-		{
-			crownAndAltarRecipientUnitIds.clear();
-			crownAndAltarFocusFirePercent = 0;
-			crownAndAltarHoldReductionBasisPoints = 0;
-		}
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_DIVINE_DISCIPLINE))
-		{
-			h & divineDisciplineRecipientUnitIds;
-			h & divineDisciplineCompletedUnitIds;
-		}
-		else if(!h.saving)
-		{
-			divineDisciplineRecipientUnitIds.clear();
-			divineDisciplineCompletedUnitIds.clear();
-		}
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_ROYAL_STANDARD))
-			h & royalStandardRecipientUnitIds;
-		else if(!h.saving)
-			royalStandardRecipientUnitIds.clear();
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_IRON_WILL))
-			h & ironWillLifetime;
-		else if(!h.saving)
-			ironWillLifetime = false;
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_HERO_LUCK))
-		{
-			h & heroLuck;
-			h & heroMorale;
-			h & heroMoraleActionGrantId;
-		}
-		else if(!h.saving)
-		{
-			heroLuck.reset();
-			heroMorale.reset();
-			heroMoraleActionGrantId = 0;
-		}
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_REVISED_ORDERS))
-			h & revision;
-		else if(!h.saving)
-			revision.reset();
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_PASSIVE_FACTION_SKILLS))
-		{
-			bool present = passiveDivineMandate.has_value();
-			h & present;
-			if(present)
-			{
-				if(!h.saving)
-					passiveDivineMandate.emplace();
-				h & passiveDivineMandate->rank;
-				h & passiveDivineMandate->perks;
-			}
-			else if(!h.saving)
-				passiveDivineMandate.reset();
+			if(!h.saving)
+				passiveDivineMandate.emplace();
+			h & passiveDivineMandate->rank;
+			h & passiveDivineMandate->perks;
 		}
 		else if(!h.saving)
 			passiveDivineMandate.reset();
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_COMMAND_AUTHORITY))
-			h & battlePlanEfficiencyBonusPercent;
-		else if(!h.saving)
-			battlePlanEfficiencyBonusPercent = 0;
+		h & battlePlanEfficiencyBonusPercent;
+		warcast.serializeAppended(h);
+		h & staffbreakerEfficiencyBonusPercent;
 		validateHeroLuckSerialization(h);
 		if(!h.saving)
 			validateShape();

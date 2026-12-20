@@ -7,8 +7,10 @@
 #include "../../lib/GameLibrary.h"
 #include "../../lib/CSkillHandler.h"
 #include "../../lib/constants/EntityIdentifiers.h"
+#include "../../lib/callback/IGameInfoCallback.h"
 #include "../../lib/entities/hero/NewHorizonsPerkRules.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
+#include "../../lib/mapObjects/GovernorProjects.h"
 #include "NewHorizonsSkillPresentation.h"
 
 #include <optional>
@@ -112,6 +114,18 @@ inline std::string skillLabel(const CGHeroInstance * hero, SecondarySkill skill)
 		definition->getJsonKey(), fallback) : fallback;
 }
 
+inline constexpr std::string_view governorParagraph = "\n\n{yellowBold|Governor:}";
+
+/// Removes the trailing Governor paragraph from Skill and perk text in a match
+/// without Governors; the paragraph describes effects that cannot occur there.
+inline std::string governorAwareText(const CGHeroInstance * hero, std::string text)
+{
+	if(hero && hero->cb && !hero->cb->areGovernorsEnabled())
+		if(const auto at = text.find(governorParagraph); at != std::string::npos)
+			text.erase(at);
+	return text;
+}
+
 inline std::string skillDescription(const CGHeroInstance * hero, SecondarySkill skill, int rank)
 {
 	const auto * definition = skill.toSkill();
@@ -120,7 +134,12 @@ inline std::string skillDescription(const CGHeroInstance * hero, SecondarySkill 
 		return fallback;
 	const auto id = definition->getJsonKey() == "core:necromancy" && hero->usesNewHorizonsNecromancy()
 		? "new-horizons:necromancy" : definition->getJsonKey();
-	return newHorizonsSkillPresentation::rankDescription(hero->getPerkState().getRules(), id, rank, fallback);
+	auto description = newHorizonsSkillPresentation::rankDescription(hero->getPerkState().getRules(), id, rank, fallback);
+	const auto installedParagraph = fallback.find(governorParagraph);
+	if(installedParagraph != std::string::npos && description.find(governorParagraph) == std::string::npos
+		&& hero->cb && newHorizonsGovernors::projectsEnabled(*hero->cb))
+		description += fallback.substr(installedParagraph);
+	return governorAwareText(hero, std::move(description));
 }
 
 inline std::string skillDetails(const CGHeroInstance * hero, SecondarySkill skill, int rank)
@@ -176,7 +195,7 @@ inline std::string format(const CGHeroInstance * hero, std::string_view skillId,
 	if(!perkName.empty())
 		result += "\n\n" + std::string(perkName);
 	if(!description.empty())
-		result += "\n" + std::string(description);
+		result += "\n" + governorAwareText(hero, std::string(description));
 	return result;
 }
 }

@@ -20,15 +20,18 @@
 #include "AdverseCombatRerollState.h"
 #include "MoraleSuppressionState.h"
 #include "ReducedExtraActivationState.h"
+#include "CartEffectState.h"
 #include "NewHorizonsRapidResponse.h"
 #include "SylvanLuckState.h"
 #include "HeroActionAllowanceState.h"
+#include "MetamagicDoubleCastState.h"
 #include "RelentlessAssaultState.h"
 #include "SpellResponseState.h"
 #include "NewHorizonsCommandResources.h"
 #include "NewHorizonsElementalAttunement.h"
 #include "WisdomCombatState.h"
 #include "NewHorizonsSeizeInitiative.h"
+#include "BattleStalemate.h"
 #include "../spells/NewHorizonsCrossSchoolFormula.h"
 #include "OverwhelmingFormulaState.h"
 #include "PerfectFortuneState.h"
@@ -84,6 +87,11 @@ public:
 		static const SeizeInitiativeState empty;
 		return empty;
 	}
+	virtual const battleStalemate::State & getStalemateState() const
+	{
+		static const battleStalemate::State empty;
+		return empty;
+	}
 
 	virtual TStacks getStacksIf(const TStackFilter & predicate) const = 0;
 
@@ -102,12 +110,14 @@ public:
 	virtual const CGTownInstance * getDefendedTown() const = 0;
 	virtual EWallState getWallState(EWallPart partOfWall) const = 0;
 	virtual int32_t getWallStructuralHP(EWallPart partOfWall) const { return 0; }
+	virtual int32_t getWallStructuralMaximumHP(EWallPart partOfWall) const { (void)partOfWall; return 0; }
 	virtual EGateState getGateState() const = 0;
 
 	virtual PlayerColor getSidePlayer(BattleSide side) const = 0;
 	virtual const CArmedInstance * getSideArmy(BattleSide side) const = 0;
 	virtual const CGHeroInstance * getSideHero(BattleSide side) const = 0;
 	/// Unspent battle-only Buffer provenance; legacy state has no such pool.
+	virtual int64_t getResidualLifeDamage(BattleSide side) const { (void)side; return 0; }
 	virtual int32_t getTemporaryBufferRemaining(BattleSide side) const
 	{
 		(void)side;
@@ -136,6 +146,13 @@ public:
 	{
 		(void)side;
 		static const HeroActionAllowanceState empty;
+		return empty;
+	}
+	/// Metamagic 6 per-side ledger; empty outside an authoritative or forwarded battle.
+	virtual const MetamagicDoubleCastState & getMetamagicDoubleCastState(BattleSide side) const
+	{
+		(void)side;
+		static const MetamagicDoubleCastState empty;
 		return empty;
 	}
 	virtual const DoubleCommandState & getDoubleCommandState(BattleSide side) const
@@ -201,6 +218,8 @@ public:
 		return empty;
 	}
 	virtual int32_t getExtendSpellLastRound(BattleSide) const { return -1; }
+	/// Yog's Staffbreaker stacks on this side; zero where the state does not exist.
+	virtual uint8_t getStaffbreakerStacks(BattleSide side) const { (void)side; return 0; }
 	virtual bool hasCompletedHeroSpellLevel(BattleSide side, int32_t level) const
 	{
 		(void)side;
@@ -255,6 +274,13 @@ public:
 	{
 		(void)side;
 		static const RapidResponseState empty;
+		return empty;
+	}
+	/// Whether this Cart or Tent already lost a hit marker in the current action.
+	virtual bool machineMarkedThisAction(uint32_t) const { return false; }
+	virtual const newHorizonsCartEffects::State & getCartEffectState(BattleSide) const
+	{
+		static const newHorizonsCartEffects::State empty;
 		return empty;
 	}
 	virtual const ReducedExtraActivationState & getReducedExtraActivationState(BattleSide side) const
@@ -326,6 +352,7 @@ public:
 	virtual void nextRound() = 0;
 	virtual void nextTurn(uint32_t unitId, BattleUnitTurnReason reason) = 0;
 	virtual void setSeizeInitiativeState(const SeizeInitiativeState &) {}
+	virtual void setStalemateState(const battleStalemate::State &) {}
 	virtual void setPreCombatOrderState(BattleSide side, const PreCombatOrderState & state)
 	{
 		(void)side;
@@ -392,6 +419,7 @@ public:
 	virtual void setMoraleSuppressionState(BattleSide, const MoraleSuppressionState &) {}
 	virtual void setRapidResponseState(BattleSide, const RapidResponseState &) {}
 	virtual void setReducedExtraActivationState(BattleSide, const ReducedExtraActivationState &) {}
+	virtual void setCartEffectState(BattleSide, const newHorizonsCartEffects::State &) {}
 	virtual void setCrisisCommandState(const newHorizonsCrisisCommand::State &)
 	{
 		throw std::runtime_error("Battle does not support Crisis Command suspension");

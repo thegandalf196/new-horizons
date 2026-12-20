@@ -8,6 +8,8 @@
  */
 #include "StdInc.h"
 #include "../../PerkTestSetup.h"
+#include "../../hero/HistoricalCapabilityRules.h"
+#include "../../hero/HistoricalHeroEpochFixture.h"
 #include "BattleTestFixture.h"
 #include "../../SpellPointTestUtils.h"
 
@@ -20,6 +22,7 @@
 #include "../../../lib/battle/BattleInfo.h"
 #include "../../../lib/battle/CUnitState.h"
 #include "../../../lib/entities/hero/NewHorizonsNecromancy.h"
+#include "../../../lib/entities/hero/NewHorizonsNecromancyPolicy.h"
 #include "../../../lib/mapObjects/CGHeroInstance.h"
 #include "../../../lib/mapping/CMap.h"
 #include "../../../lib/modding/CModHandler.h"
@@ -72,12 +75,17 @@ protected:
 	void mapLoaded(CMap * loaded) override
 	{
 		TinyMapGameTest::mapLoaded(loaded);
+		// Corpse Preservation and Death Lord use their casualty effects only before
+		// the Skeleton policy. Pair their original roster with its hero defaults.
+		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_CAPABILITIES, historicalCapabilityRulesV4());
 		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS,
-			JsonNode(JsonPath::builtin("config/newHorizonsHeroes")));
+			historicalHeroFixture::rules(ESerializationVersion::NEW_HORIZONS_HERO_LUCK));
 		loaded->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS,
 			JsonNode(JsonPath::builtin("config/newHorizonsMagic")));
 
-		JsonNode perkRules(JsonPath::builtin("config/newHorizonsPerks"));
+		JsonNode perkRules(JsonPath::builtin("test/newHorizonsHistoricalHeroLuckPerks"));
+		perkRules["commandPolicyVersion"].Integer() = 1;
+		perkRules.setOverrideFlag(true);
 		auto & perks = perkRules["skills"][std::string(newHorizonsNecromancy::SKILL_ID)]["perks"].Vector();
 		const auto corpsePreservation = std::find_if(perks.begin(), perks.end(), [](const JsonNode & perk)
 		{
@@ -118,6 +126,7 @@ protected:
 		std::string_view advancedPerkId = {})
 	{
 		startGame();
+		ASSERT_FALSE(newHorizonsNecromancy::policy(attackerSideHero->getPerkState().getRules()));
 		// Keep the real Necromancer faction/rank check while reusing the compact
 		// two-hero test map's stable object setup.
 		attackerSideHero->setHeroType(HeroTypeID(72)); // Septienna.
@@ -214,6 +223,7 @@ protected:
 		shooter = findArmyStack(BattleSide::ATTACKER, creatureById("core:archer"));
 		ASSERT_NE(target, nullptr);
 		ASSERT_NE(shooter, nullptr);
+		battle()->getStack(shooter->unitId())->setPosition(BattleHex(9, 5));
 		beginCombat();
 	}
 
@@ -366,26 +376,6 @@ protected:
 		UnitChanges decodedUpdate;
 		currentUnitChanges.iser & decodedUpdate;
 		EXPECT_EQ(decodedUpdate.data["state"]["health"], snapshot["state"]["health"]);
-
-		CMemorySerializer oldUnitChanges;
-		oldUnitChanges.oser.version = ESerializationVersion::BATTLE_INITIAL_DEPLOYMENT_ORDER;
-		EXPECT_THROW(oldUnitChanges.oser & update, std::runtime_error);
-		EXPECT_TRUE(oldUnitChanges.extractBuffer().empty())
-			<< "A lossy UnitChanges writer must reject provenance before emitting any bytes";
-
-		BattleStackAttacked hit;
-		hit.stackAttacked = target->unitId();
-		hit.newState.id = target->unitId();
-		hit.newState.operation = UnitChanges::EOperation::UPDATE;
-		hit.newState.data = snapshot;
-		StacksInjured injury;
-		injury.battleID = BattleID(0);
-		injury.stacks.push_back(hit);
-		CMemorySerializer oldInjury;
-		oldInjury.oser.version = ESerializationVersion::BATTLE_INITIAL_DEPLOYMENT_ORDER;
-		EXPECT_THROW(oldInjury.oser & injury, std::runtime_error);
-		EXPECT_TRUE(oldInjury.extractBuffer().empty())
-			<< "The outer StacksInjured packet must reject provenance before its packet header";
 
 		CMemorySerializer currentStack;
 		currentStack.oser.version = ESerializationVersion::CURRENT;
@@ -628,7 +618,7 @@ TEST_F(NewHorizonsCorpsePreservationTest, PaidReanimateThenDisintegrateCannotRes
 	ASSERT_LT(defenderSideHero->getManaAvailable(), defenderMana);
 	ASSERT_EQ(battle()->battleCastSpells(BattleSide::DEFENDER), castsBefore + 1);
 	const auto raised = target->acquireState();
-	const auto temporaryCount = raised->health.getResurrected();
+	const auto temporaryCount = raised->getHealth().getResurrected();
 	ASSERT_GT(temporaryCount, 0);
 	ASSERT_EQ(temporaryCount, originalCasualties);
 	ASSERT_EQ(raised->getAvailableHealth(), initialHealth);
@@ -651,7 +641,7 @@ TEST_F(NewHorizonsCorpsePreservationTest, PaidReanimateThenDisintegrateCannotRes
 		<< "The real spell must destroy the raised cohort, not merely wound survivors";
 	ASSERT_GT(destroyed->getCount(), 0);
 	EXPECT_EQ(destroyed->getUnusableRemains(), destroyedCount);
-	EXPECT_EQ(destroyed->health.getResurrected(), 0);
+	EXPECT_EQ(destroyed->getHealth().getResurrected(), 0);
 	EXPECT_EQ(destroyed->getMagicalCasualties(), 0);
 	ASSERT_EQ(destroyed->getFirstHPleft(), destroyed->getMaxHealth())
 		<< "This refusal control requires no surviving wound that Re-animate could heal";

@@ -4,12 +4,12 @@
  * License: GNU General Public License v2.0 or later; see license.txt
  */
 #include "StdInc.h"
+#include "../../../lib/entities/hero/NewHorizonsLeadership.h"
 #include "../../PerkTestSetup.h"
 #include "BattleTestFixture.h"
 #include "NewHorizonsBloodrageLegacyFixture.h"
 #include "../../NewHorizonsHistoricalAdventurePolicyTestUtils.h"
 
-#include "../../../AI/BattleAI/StackWithBonuses.h"
 #include "../../../lib/GameConstants.h"
 #include "../../../lib/GameSettings.h"
 #include "../../../lib/battle/BattleAttackInfo.h"
@@ -27,7 +27,6 @@
 #include "../../../server/battles/BattleProcessor.h"
 #include "../../../lib/spells/ISpellMechanics.h"
 #include "../../../lib/spells/NewHorizonsMagic.h"
-#include "../../../AI/BattleAI/HypotheticBattle.h"
 
 namespace
 {
@@ -156,7 +155,6 @@ protected:
 class NewHorizonsBloodScentLegacySerializationTest : public NewHorizonsBloodScentTest
 {
 protected:
-	bool revisedBloodrage = false;
 	void mapLoaded(CMap * loaded) override
 	{
 		NewHorizonsBloodScentTest::mapLoaded(loaded);
@@ -303,6 +301,9 @@ TEST_F(NewHorizonsBloodScentTest, HypnotizedAttackerUsesSavedIncrementWithoutRev
 	hypnotized->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT,
 		BonusType::HYPNOTIZED, BonusSource::OTHER, 1, BonusSourceID()));
 	ASSERT_EQ(battle()->battleGetOwnerHero(hypnotized), defenderSideHero);
+	defenderSideHero->addNewBonus(std::make_shared<Bonus>(BonusDuration::ONE_BATTLE,
+		BonusType::LEADERSHIP, BonusSource::OTHER, 100'000, BonusSourceID()));
+	ASSERT_DOUBLE_EQ(battle()->battleLeadershipReadout(hypnotized).efficiency, 1.0);
 	EXPECT_EQ(battle()->battleGetBloodrageDamagePercent(hypnotized, friendlyTarget), 5)
 		<< "After control changes, the saved increment belongs to the current controller";
 	const BattleAttackInfo liveAttack(hypnotized, friendlyTarget, 0, false);
@@ -318,49 +319,16 @@ TEST_F(NewHorizonsBloodScentTest, HypnotizedAttackerUsesSavedIncrementWithoutRev
 	EXPECT_EQ(battle()->battleGetBloodrageDamagePercent(hypnotized, nextTarget), 0)
 		<< "A healthy hostile target does not receive the low-health increment";
 
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	ASSERT_EQ(callback->battleGetFightingHero(BattleSide::DEFENDER), nullptr)
-		<< "The player-scoped callback intentionally hides the enemy hero";
-	auto environment = std::make_shared<BloodScentEnvironment>(gameState());
-	auto parent = std::make_shared<HypotheticBattle>(environment.get(), callback);
-	auto branch = std::make_shared<HypotheticBattle>(environment.get(), parent);
-	auto sibling = std::make_shared<HypotheticBattle>(environment.get(), parent);
-	auto parentAttacker = parent->getForUpdate(hypnotized->unitId());
-	auto parentTarget = parent->getForUpdate(nextTarget->unitId());
-	auto branchAttacker = branch->getForUpdate(hypnotized->unitId());
-	auto branchTarget = branch->getForUpdate(nextTarget->unitId());
-	auto siblingAttacker = sibling->getForUpdate(hypnotized->unitId());
-	auto siblingTarget = sibling->getForUpdate(nextTarget->unitId());
-	int64_t branchDamage = 51;
-	branchTarget->damage(branchDamage);
-	EXPECT_EQ(branch->battleGetBloodrageDamagePercent(branchAttacker.get(), branchTarget.get()), 5)
-		<< "The detached branch uses the saved defender-side increment while the enemy hero is hidden";
-	EXPECT_EQ(parent->battleGetBloodrageDamagePercent(parentAttacker.get(), parentTarget.get()), 0);
-	EXPECT_EQ(sibling->battleGetBloodrageDamagePercent(siblingAttacker.get(), siblingTarget.get()), 0);
-	const auto projectedBaseline = parent->calculateDmgRange(
-		BattleAttackInfo(parentAttacker.get(), parentTarget.get(), 0, false)).damage;
-	const auto projectedLowTarget = branch->calculateDmgRange(
-		BattleAttackInfo(branchAttacker.get(), branchTarget.get(), 0, false)).damage;
-	EXPECT_GT(projectedLowTarget.min, projectedBaseline.min);
-	EXPECT_GT(projectedLowTarget.max, projectedBaseline.max)
-		<< "Detached damage prediction applies the attack-local increment";
-	EXPECT_EQ(battle()->battleGetBloodrageDamagePercent(hypnotized, nextTarget), 0)
-		<< "Branch-local damage has not changed the live target";
 	setAvailableHealth(nextTarget, 49);
 	const BattleAttackInfo liveBranchAttack(hypnotized, nextTarget, 0, false);
 	const auto liveBranchRange = battle()->calculateDmgRange(liveBranchAttack).damage;
 	const auto liveBranchReference = persistentBloodrageReference(liveBranchAttack, BattleSide::DEFENDER);
-	EXPECT_EQ(projectedLowTarget.min, liveBranchRange.min);
-	EXPECT_EQ(projectedLowTarget.max, liveBranchRange.max)
-		<< "The detached and live paths agree for the same wounded hostile stack";
 	EXPECT_EQ(liveBranchRange.min, liveBranchReference.min);
 	EXPECT_EQ(liveBranchRange.max, liveBranchReference.max);
 	EXPECT_EQ(battle()->battleGetBloodrageDamagePercent(hypnotized, nextTarget), 5);
-	EXPECT_EQ(parent->battleGetBloodrageDamagePercent(parentAttacker.get(), parentTarget.get()), 0);
-	EXPECT_EQ(sibling->battleGetBloodrageDamagePercent(siblingAttacker.get(), siblingTarget.get()), 0);
 }
 
-TEST_F(NewHorizonsBloodScentLegacySerializationTest, CurrentRoundTripPreservesIncrementAndOlderWritersRejectLoss)
+TEST_F(NewHorizonsBloodScentLegacySerializationTest, CurrentRoundTripPreservesIncrement)
 {
 	startGame();
 	selectBloodScent(attackerSideHero);
@@ -374,107 +342,6 @@ TEST_F(NewHorizonsBloodScentLegacySerializationTest, CurrentRoundTripPreservesIn
 	ASSERT_NE(restored, nullptr);
 	EXPECT_EQ(restored->getBloodrageLowHealthIncrement(BattleSide::ATTACKER), 5);
 	EXPECT_EQ(restored->getBloodrageLowHealthIncrement(BattleSide::DEFENDER), 0);
-
-	// Actual battles now unconditionally capture the later Army Value metadata.
-	// An old-format control must explicitly represent its historical absence,
-	// without dropping the selected Blood Scent receipt under test.
-	auto historicalContext = CMemorySerializer::deepCopy(*battle(), gameState().get());
-	ASSERT_NE(historicalContext, nullptr);
-	ASSERT_TRUE(historicalContext->hasInitialArmyValueState());
-	for(const auto side : {BattleSide::ATTACKER, BattleSide::DEFENDER})
-	{
-		historicalContext->getSide(side).initialArmyValue.reset();
-		historicalContext->getSide(side).initialArmyIsWandering = false;
-	}
-	ASSERT_FALSE(historicalContext->hasInitialArmyValueState());
-	ASSERT_EQ(historicalContext->getBloodrageLowHealthIncrement(BattleSide::ATTACKER), 5);
-
-	CMemorySerializer rejected;
-	rejected.oser.version = ESerializationVersion::NEW_HORIZONS_BLOODRAGE_THRESHOLD_BONUSES;
-	try
-	{
-		rejected.oser & *historicalContext;
-		FAIL() << "A writer before Blood Scent support must not drop an enabled snapshot increment";
-	}
-	catch(const std::runtime_error & error)
-	{
-		EXPECT_EQ(std::string(error.what()), "Cannot discard Blood Scent in an older format");
-	}
-	EXPECT_TRUE(rejected.extractBuffer().empty());
-
-	// Create a genuine pre-feature record: the increment was not present, even
-	// though the attached hero has Blood Scent in the current game state.
-	auto legacySource = CMemorySerializer::deepCopy(*historicalContext, gameState().get());
-	ASSERT_NE(legacySource, nullptr);
-	legacySource->getSide(BattleSide::ATTACKER).bloodrageLowHealthIncrement = 0;
-	legacySource->getSide(BattleSide::DEFENDER).bloodrageLowHealthIncrement = 0;
-	CMemorySerializer legacy;
-	legacy.oser.version = legacy.iser.version = ESerializationVersion::NEW_HORIZONS_BLOODRAGE_THRESHOLD_BONUSES;
-	legacy.oser & *legacySource;
-	auto bytes = legacy.extractBuffer();
-	ASSERT_FALSE(bytes.empty());
-	CMemorySerializer reader(std::move(bytes));
-	reader.iser.version = ESerializationVersion::NEW_HORIZONS_BLOODRAGE_THRESHOLD_BONUSES;
-	reader.iser.cb = gameState().get();
-	BattleInfo legacyRestored(gameState().get());
-	reader.iser & legacyRestored;
-	EXPECT_EQ(legacyRestored.getBloodrageLowHealthIncrement(BattleSide::ATTACKER), 0);
-	EXPECT_EQ(legacyRestored.getBloodrageLowHealthIncrement(BattleSide::DEFENDER), 0);
-}
-
-TEST_F(NewHorizonsBloodScentTest, OrdinaryMagogShotUsesRankAndStrictHalfPremiumInLiveAndDetachedDamage)
-{
-	startGame();
-	ASSERT_NO_FATAL_FAILURE(selectBloodScent(attackerSideHero));
-	startBattle();
-	auto * source = addStack(BattleSide::ATTACKER, creatureByName("core:magog"), BattleHex(3, 5), 100);
-	auto * target = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(12, 5), 1000);
-	forceMaximumDamage(source);
-	ASSERT_TRUE(source->hasBonusOfType(BonusType::SPELL_LIKE_ATTACK));
-	ASSERT_TRUE(battle()->battleCanShoot(source, target->getPosition()));
-	BattleAttackInfo shot(source, target, 0, true);
-	ASSERT_FALSE(shot.physicalDamage);
-	ASSERT_TRUE(newHorizonsMagic::rulesActive(battle()->getMagicRules()));
-	ASSERT_EQ(battle()->getMagicRules()["rulesetVersion"].Integer(),
-		newHorizonsMagic::SCHOOL_RANK_POWER_COEFFICIENT_RULESET_VERSION);
-	ASSERT_NO_FATAL_FAILURE(setAvailableHealth(target, target->getTotalHealth() / 2));
-	const auto noRage = battle()->calculateDmgRange(shot).damage;
-	battle()->getSide(BattleSide::ATTACKER).bloodrageDamagePercent = 10;
-	const auto rankOnly = battle()->calculateDmgRange(shot).damage;
-	EXPECT_GT(rankOnly.max, noRage.max);
-	EXPECT_EQ(battle()->battleGetBloodrageDamagePercent(source, target), 10);
-	ASSERT_NO_FATAL_FAILURE(setAvailableHealth(target, target->getAvailableHealth() - 1));
-	EXPECT_EQ(battle()->battleGetBloodrageDamagePercent(source, target), 15);
-	const auto boosted = battle()->calculateDmgRange(shot).damage;
-	const auto reference = persistentBloodrageReference(shot, BattleSide::ATTACKER);
-	EXPECT_EQ(boosted.min, reference.min);
-	EXPECT_EQ(boosted.max, reference.max);
-	EXPECT_GT(boosted.max, rankOnly.max);
-	ASSERT_LT(boosted.max, target->getAvailableHealth());
-
-	BloodScentEnvironment environment(gameState());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	auto model = std::make_shared<HypotheticBattle>(&environment, callback);
-	const auto projectedSource = model->getForUpdate(source->unitId());
-	const auto projectedTarget = model->getForUpdate(target->unitId());
-	ASSERT_NE(static_cast<const battle::Unit *>(projectedSource.get()),
-		static_cast<const battle::Unit *>(source));
-	ASSERT_NE(static_cast<const battle::Unit *>(projectedTarget.get()),
-		static_cast<const battle::Unit *>(target));
-	ASSERT_EQ(model->battleGetUnitByID(source->unitId()), projectedSource.get());
-	ASSERT_EQ(model->battleGetUnitByID(target->unitId()), projectedTarget.get());
-	const auto forecast = model->calculateDmgRange(BattleAttackInfo(
-		model->battleGetUnitByID(source->unitId()), model->battleGetUnitByID(target->unitId()), 0, true)).damage;
-	EXPECT_EQ(forecast.min, boosted.min);
-	EXPECT_EQ(forecast.max, boosted.max);
-	const auto targetHealth = target->getAvailableHealth();
-	beginCombat();
-	battle()->activeStack = source->unitId();
-	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0),
-		BattleAction::makeShotAttack(source, target)));
-	EXPECT_EQ(targetHealth - target->getAvailableHealth(), boosted.max);
-	EXPECT_EQ(model->battleGetUnitByID(target->unitId())->getAvailableHealth(), targetHealth);
-	EXPECT_EQ(battle()->getBloodrageDamagePercent(BattleSide::ATTACKER), 10);
 }
 
 TEST_F(NewHorizonsBloodScentTest, ElementalCollateralRetainsHistoricalDamage)

@@ -55,7 +55,9 @@ public:
 	virtual int32_t getGrowth() const = 0;
 	virtual int32_t getHorde() const = 0;
 
-	virtual int32_t getBaseAttack() const = 0;
+	/// A creature has two Attack Skills; a reader always names the one it means.
+	virtual int32_t getBaseMeleeAttack() const = 0;
+	virtual int32_t getBaseRangedAttack() const = 0;
 	virtual int32_t getBaseDefense() const = 0;
 	virtual int32_t getBaseDamageMin() const = 0;
 	virtual int32_t getBaseDamageMax() const = 0;

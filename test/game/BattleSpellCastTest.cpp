@@ -8,7 +8,9 @@
  *
  */
 #include "StdInc.h"
+#include "../OriginalDataRequirement.h"
 #include "../SpellPointTestUtils.h"
+#include "../hero/NewHorizonsHeroRulesFixture.h"
 
 #include "mock/mock_Services.h"
 #include "mock/mock_MapService.h"
@@ -26,6 +28,8 @@
 #include "../../lib/json/JsonUtils.h"
 #include "../../lib/gameState/CGameState.h"
 #include "../../lib/modding/ModScope.h"
+#include "../../lib/modding/CModHandler.h"
+#include "../../lib/IGameSettings.h"
 #include "../../lib/networkPacks/PacksForClient.h"
 #include "../../lib/networkPacks/PacksForClientBattle.h"
 #include "../../lib/networkPacks/SetStackEffect.h"
@@ -62,6 +66,7 @@
 class BattleSpellCastTest : public ::testing::Test, public SpellCastEnvironment, public MapListener
 {
 public:
+	static void SetUpTestSuite() { VCMI_TEST_REQUIRE_ORIGINAL_DATA(); }
 	BattleSpellCastTest()
 		: gameEventCallback(std::make_shared<GameEventCallbackMock>(this)),
 		mapService("test/MiniTest/", this),
@@ -168,10 +173,48 @@ public:
 		//todo:
 	}
 
+	enum class SpellProfile { INSTALLED, ORIGINAL, ORIGINAL_SPECIALTIES, HISTORICAL_HYPNOTIZE };
+	SpellProfile spellProfile = SpellProfile::INSTALLED;
+
 	void mapLoaded(CMap * map) override
 	{
 		EXPECT_EQ(this->map, nullptr);
 		this->map = map;
+		if(spellProfile == SpellProfile::ORIGINAL_SPECIALTIES)
+		{
+			// Compare the original specialty with its own control before hero,
+			// spell and skill conversions. Both worlds use the same map rules.
+			for(const auto setting : {EGameSettings::COMBAT_HERO_COMMANDS, EGameSettings::MAGIC_NEW_HORIZONS,
+				EGameSettings::HEROES_NEW_HORIZONS, EGameSettings::HEROES_NEW_HORIZONS_PERKS,
+				EGameSettings::HEROES_NEW_HORIZONS_CAPABILITIES, EGameSettings::HEROES_NEW_HORIZONS_MASTERIES})
+				map->overrideGameSetting(setting, JsonNode());
+		}
+		else if(spellProfile == SpellProfile::ORIGINAL)
+		{
+			// Original spells predate the captured roster and its replacement starting books.
+			map->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, JsonNode());
+			JsonNode heroes = map->getSettings().getValue(EGameSettings::HEROES_NEW_HORIZONS);
+			if(heroes.isStruct() && heroes["startingSkills"].isStruct()
+				&& heroes["startingSkills"].Struct().contains("startingBookReplacements"))
+			{
+				heroes["startingSkills"].Struct().erase("startingBookReplacements");
+				heroes.setOverrideFlag(true);
+				map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, heroes);
+			}
+		}
+		else if(spellProfile == SpellProfile::HISTORICAL_HYPNOTIZE)
+		{
+			// Keep saved-v3 Chaos scaling with the original spell access and Astral specialty,
+			// before the replacement book, Spell Sculptor and starting Concentration.
+			JsonNode magic = map->getSettings().getValue(EGameSettings::MAGIC_NEW_HORIZONS);
+			auto & hypnotize = magic["spells"]["core:hypnotize"];
+			ASSERT_TRUE(hypnotize.isStruct());
+			hypnotize.Struct().erase("heroAccess");
+			hypnotize.Struct().erase("ordinaryAcquisition");
+			map->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, magic);
+			map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, testHeroRules());
+			captureLegacyPerkOfferPolicy(*map);
+		}
 	}
 
 	void startTestGame()
@@ -496,6 +539,22 @@ public:
 		ASSERT_EQ(hero->getMagicRules()["schoolRankPowerCoefficientPercent"].Vector().at(3).Integer(), 145);
 	}
 
+	static bool hasNewHorizonsContent()
+	{
+		return vstd::contains(LIBRARY->modh->getActiveMods(), GameConstants::NEW_HORIZONS_MOD_SCOPE);
+	}
+
+	// Some legacy aliases are absent from the loaded prototypes even on a
+	// classic map. Replay only the specific retired descriptor on the local hero.
+	std::shared_ptr<Bonus> capturedSpellBonus;
+
+	std::shared_ptr<Bonus> captureSpellBonus(HeroTypeID hero, SpellID spell, BonusType type, int value)
+	{
+		capturedSpellBonus = std::make_shared<Bonus>(BonusDuration::PERMANENT, type,
+			BonusSource::HERO_SPECIAL, value, BonusSourceID(hero), BonusSubtypeID(spell));
+		return capturedSpellBonus;
+	}
+
 	CGHeroInstance * specialist = nullptr;
 	CGHeroInstance * opponent = nullptr;
 };
@@ -587,6 +646,7 @@ TEST_F(BattleSpellCastTest, issue2765)
 
 TEST_F(BattleSpellCastTest, battleResurrection)
 {
+	spellProfile = SpellProfile::ORIGINAL;
 	startTestGame();
 
 	auto attacker = getHeroByOwner(PlayerColor(0));
@@ -602,6 +662,7 @@ TEST_F(BattleSpellCastTest, battleResurrection)
 	attacker->setPrimarySkill(PrimarySkill::KNOWLEDGE, 20, ChangeValueMode::ABSOLUTE);
 	setTestSpellPointTotal(attacker, attacker->manaLimit());
 
+	if(!attacker->getArt(ArtifactPosition::SPELLBOOK)) // A second spellbook cannot take the occupied slot.
 	{
 		NewArtifact na;
 		na.artHolder = attacker->id;
@@ -611,6 +672,7 @@ TEST_F(BattleSpellCastTest, battleResurrection)
 	}
 
 	startTestBattle(attacker, defender);
+	beginFirstPlayableBattleRound();
 
 	CStack * unit = addStack(BattleSide::ATTACKER, CreatureID(13), 10);
 	addStack(BattleSide::DEFENDER, CreatureID(13), 10);
@@ -650,8 +712,8 @@ TEST_F(BattleSpellCastTest, battleResurrection)
 //		EXPECT_THAT(problemMock.log, ContainerEq(expLog));
 	}
 
-	EXPECT_EQ(unit->health.getCount(), 10);
-	EXPECT_EQ(unit->health.getResurrected(), 0);
+	EXPECT_EQ(unit->getHealth().getCount(), 10);
+	EXPECT_EQ(unit->getHealth().getResurrected(), 0);
 }
 
 TEST_F(BattleSpellCastTest, battleInterference)
@@ -745,6 +807,7 @@ TEST_F(BattleSpellCastTest, chainLightningChainsToDistinctUnits)
 			.heroGarrison({{pikeman, stackCount}, {pikeman, stackCount}, {pikeman, stackCount},
 			               {pikeman, stackCount}, {pikeman, stackCount}});
 
+	spellProfile = SpellProfile::ORIGINAL;
 	startTinyGame(builder);
 
 	auto attacker = getHeroByOwner(PlayerColor(0));
@@ -755,6 +818,7 @@ TEST_F(BattleSpellCastTest, chainLightningChainsToDistinctUnits)
 	setTestSpellPointTotal(attacker, 999);
 
 	startTestBattle(attacker, defender);
+	beginFirstPlayableBattleRound();
 
 	auto * battle = gameState->currentBattles.front().get();
 
@@ -845,6 +909,7 @@ public:
 
 		resetGame();
 		startDuel(c.specialistHero, c.heroLevel);
+		beginFirstPlayableBattleRound();
 		configureCaster(specialist, spell, /*spellpower*/ 10);
 
 		const BattleSide side = (c.kind == MagnitudeKind::Damage) ? BattleSide::DEFENDER : BattleSide::ATTACKER;
@@ -858,6 +923,8 @@ public:
 
 		if(!withSpecialty)
 			removeSpecialty(specialist);
+		else if(capturedSpellBonus)
+			specialist->addNewBonus(std::make_shared<Bonus>(*capturedSpellBonus));
 
 		const int64_t before = tgt->getAvailableHealth();
 		castOn(specialist, spell, tgt);
@@ -869,6 +936,7 @@ public:
 
 TEST_P(SpellMagnitudeSpecialty, matchesBaseline)
 {
+	spellProfile = SpellProfile::ORIGINAL_SPECIALTIES;
 	const auto & c = GetParam();
 
 	// Reproduce the specialty factor from config using the H3-correct floor formula.
@@ -877,6 +945,17 @@ TEST_P(SpellMagnitudeSpecialty, matchesBaseline)
 	for(const auto & b : LIBRARY->heroh->objects.at(c.specialistHero)->specialty)
 		if(b->subtype == BonusSubtypeID(spell))
 			spec = b;
+	if(hasNewHorizonsContent() && c.specialistHero == HeroTypeID::decode("core:solmyr"))
+	{
+		const auto & hero = *LIBRARY->heroh->objects.at(c.specialistHero);
+		ASSERT_EQ(spell, SpellID::CHAIN_LIGHTNING);
+		ASSERT_EQ(spec, nullptr);
+		ASSERT_TRUE(hero.excludedSpells.contains(spell));
+		ASSERT_TRUE(hero.spells.contains(SpellID(SpellID::decode("new-horizons:masterChainLightning"))));
+		const int growth = LIBRARY->engineSettings()->getInteger(EGameSettings::HEROES_SPECIALTY_SPELL_SCALING);
+		ASSERT_EQ(growth, 3);
+		spec = captureSpellBonus(hero.getId(), spell, BonusType::SPECIAL_SPELL_SCALING, growth);
+	}
 	ASSERT_NE(spec, nullptr) << c.name << ": hero has no specialty for this spell";
 
 	const int targetLevel = CreatureID(c.targetCreature).toCreature()->getLevel();
@@ -910,7 +989,7 @@ INSTANTIATE_TEST_SUITE_P(Heroes, SpellMagnitudeSpecialty, ::testing::Values(
 	// H3-correct rounding base% * floor(heroLevel / targetLevel).
 	MagnitudeCase{"solmyr_chainLightning_cavalier", 45, 19, 10, MagnitudeKind::Damage, 10}, // level 6
 	MagnitudeCase{"alagar_iceBolt_archer",          30, 16,  2, MagnitudeKind::Damage,  7}, // level 2
-	// Per-level scaling applied to healing / raising: heal.lua scales the raise via applySpellBonus.
+	// Per-level scaling applied to healing / raising: native Heal scales the raise via applySpellBonus.
 	MagnitudeCase{"alamar_resurrection", 88, 38,  0, MagnitudeKind::Heal,  9}, // orc, level 3
 	MagnitudeCase{"thant_animateDead",   76, 39, 56, MagnitudeKind::Heal,  8}  // medusa, level 4
 ),
@@ -921,7 +1000,7 @@ INSTANTIATE_TEST_SUITE_P(Heroes, SpellMagnitudeSpecialty, ::testing::Values(
 // SPECIAL_FIXED_VALUE_ENCHANT)
 //
 // The specialty nudges the value of the bonus an enchantment spell places on the
-// affected unit (see scripts/timed.lua:applyHeroSpecialty). Each case names the
+// affected unit (see the native Timed::specialty). Each case names the
 // exact bonus the spell provides (e.g. STACKS_SPEED for Haste); the test reads
 // that bonus's value coming from this spell's effect, with and without the
 // specialty, and checks the shift. Positive spells land on the caster's own
@@ -950,6 +1029,7 @@ public:
 
 		resetGame();
 		startDuel(c.hero, /*heroLevel*/ 10);
+		beginFirstPlayableBattleRound();
 		configureCaster(specialist, spell, /*spellpower*/ 10);
 
 		const BattleSide side = spell.toSpell()->isNegative() ? BattleSide::DEFENDER : BattleSide::ATTACKER;
@@ -957,6 +1037,8 @@ public:
 
 		if(!withSpecialty)
 			removeSpecialty(specialist);
+		else if(capturedSpellBonus)
+			specialist->addNewBonus(std::make_shared<Bonus>(*capturedSpellBonus));
 
 		castOn(specialist, spell, tgt);
 
@@ -968,15 +1050,34 @@ public:
 
 TEST_P(EnchantSpecialty, matchesBaseline)
 {
+	spellProfile = SpellProfile::ORIGINAL_SPECIALTIES;
 	const auto & c = GetParam();
 	const SpellID spell(c.spellIndex);
 
 	// Read the specialty (type + parameter) straight from config, plus target tier
-	// and spell polarity, to reproduce the shift scripts/timed.lua applies.
+	// and spell polarity, to reproduce the shift the native Timed effect applies.
 	std::shared_ptr<Bonus> specialtyBonus;
 	for(const auto & b : LIBRARY->heroh->objects.at(c.hero)->specialty)
 		if(b->subtype == BonusSubtypeID(spell))
 			specialtyBonus = b;
+	const auto & hero = *LIBRARY->heroh->objects.at(c.hero);
+	const auto key = hero.getJsonKey();
+	const bool replacedHaste = hasNewHorizonsContent()
+		&& (key == "core:cyra" || key == "core:brissa" || key == "core:terek");
+	if(replacedHaste || key == "core:zubin")
+	{
+		ASSERT_EQ(spell, replacedHaste ? SpellID::HASTE : SpellID::PRECISION);
+		ASSERT_EQ(specialtyBonus, nullptr);
+		const SpellID replacement = replacedHaste ? SpellID(SpellID::decode("new-horizons:focusMagic")) : SpellID(SpellID::FIREBALL);
+		ASSERT_TRUE(hero.spells.contains(replacement));
+		ASSERT_TRUE(std::any_of(hero.specialty.begin(), hero.specialty.end(), [&](const auto & bonus)
+		{
+			return bonus->subtype == BonusSubtypeID(replacement)
+				&& bonus->type == (replacedHaste ? BonusType::SPECIAL_SPELL_LEV : BonusType::SPECIAL_SPELL_SCALING)
+				&& bonus->val == (replacedHaste ? 10 : 3);
+		}));
+		specialtyBonus = captureSpellBonus(hero.getId(), spell, BonusType::SPECIAL_PECULIAR_ENCHANT, 0);
+	}
 	ASSERT_NE(specialtyBonus, nullptr) << c.name << ": hero has no specialty for this spell";
 
 	const bool vectorParam = specialtyBonus->parameters && specialtyBonus->parameters->isVector();
@@ -1095,6 +1196,7 @@ public:
 	void prepareSpecialist(const SpellLevScaleCase & c)
 	{
 		resetGame();
+		spellProfile = SpellProfile::HISTORICAL_HYPNOTIZE;
 		startDuel(/*Astral*/ 40, c.heroLevel);
 		beginFirstPlayableBattleRound();
 		configureHypnotizeCaster(specialist);
@@ -1175,6 +1277,7 @@ TEST_F(BattleSpellCastTest, HypnotizeDurationRefreshRetainsTheOriginalCapturedHe
 {
 	const SpellID hypnotize(SpellID::HYPNOTIZE);
 	resetGame();
+	spellProfile = SpellProfile::HISTORICAL_HYPNOTIZE;
 	startDuel(/*Astral*/ 40, /*heroLevel*/ 12);
 	beginFirstPlayableBattleRound();
 	configureHypnotizeCaster(specialist);
@@ -1244,12 +1347,14 @@ class AdelaBlessSpecialty : public BattleSpellCastTest, public ::testing::WithPa
 
 TEST_P(AdelaBlessSpecialty, damagePremyScalesWithLevel)
 {
+	spellProfile = SpellProfile::ORIGINAL_SPECIALTIES;
 	const auto & c = GetParam();
 	const int adelaIdx = 9;
 	const SpellID bless(41);
 
 	resetGame();
 	startDuel(adelaIdx, c.heroLevel);
+	beginFirstPlayableBattleRound();
 	configureCaster(specialist, bless, /*spellpower*/ 10);
 
 	CStack * tgt = addStack(BattleSide::ATTACKER, CreatureID(c.targetCreature), 100);
@@ -1281,7 +1386,7 @@ INSTANTIATE_TEST_SUITE_P(Adela, AdelaBlessSpecialty, ::testing::Values(
 // Each hero's only distinction is a spellScalingPercentage specialty: the cast
 // spell's buff/debuff magnitude grows by val% for every <target creature level>
 // hero levels, i.e. val * floor(heroLevel / targetLevel). This is the timed-effect
-// path (scripts/timed.lua:applySpellScaling) of SPECIAL_SPELL_SCALING; the damage
+// path (native Timed::specialty) of SPECIAL_SPELL_SCALING; the damage
 // and heal paths of the same bonus are covered by SpellMagnitudeSpecialty above.
 // ===========================================================================
 
@@ -1308,6 +1413,7 @@ public:
 
 		resetGame();
 		startDuel(heroIdx, c.heroLevel, EMapFormat::HOTA); // mod heroes exceed the SOD hero index range
+		beginFirstPlayableBattleRound();
 		configureCaster(specialist, spell, /*spellpower*/ 10);
 
 		const bool negative = spell.toSpell()->isNegative();
@@ -1325,6 +1431,7 @@ public:
 
 TEST_P(SpellScalingSpecialty, matchesBaseline)
 {
+	spellProfile = SpellProfile::ORIGINAL_SPECIALTIES;
 	const auto & c = GetParam();
 	const SpellID spell(SpellID::decode(c.spellIdent));
 
@@ -1397,6 +1504,7 @@ class CreatureSpecialty : public BattleSpellCastTest, public ::testing::WithPara
 
 TEST_P(CreatureSpecialty, scalesStackStats)
 {
+	spellProfile = SpellProfile::ORIGINAL_SPECIALTIES;
 	const auto & c = GetParam();
 
 	CGHeroInstance * hero = placeHero(c.heroIdx, c.heroLevel, {{CreatureID(c.creatureIdx), 100}});
@@ -1457,6 +1565,38 @@ struct SkillCase
 class SecondarySkillSpecialty : public BattleSpellCastTest, public ::testing::WithParamInterface<SkillCase>
 {
 public:
+	// These six templates no longer carry their original secondary skill
+	// aliases. Copy the registered targets with the stock per-level growth.
+	void replayRetiredSkill(CGHeroInstance * hero, const SkillCase & c)
+	{
+		const auto * prototype = hero->getHeroType();
+		const auto key = prototype->getJsonKey();
+		if(key != "core:isra" && key != "core:thorgrim" && key != "core:axsis"
+			&& key != "core:gird" && key != "core:geon" && key != "core:ayden")
+			return;
+		ASSERT_FALSE(prototype->secondarySkillSpecialtyAlias);
+		const int growth = LIBRARY->engineSettings()->getInteger(EGameSettings::HEROES_SPECIALTY_SECONDARY_SKILL_GROWTH);
+		ASSERT_EQ(growth, 5);
+		const auto & targets = LIBRARY->skillh->objects.at(c.skillIdx)->specialtyTargetBonuses;
+		ASSERT_FALSE(targets.empty());
+		for(const auto & target : targets)
+		{
+			auto bonus = std::make_shared<Bonus>(*target);
+			bonus->val = growth;
+			bonus->duration = BonusDuration::PERMANENT;
+			bonus->source = BonusSource::HERO_SPECIAL;
+			bonus->sid = BonusSourceID(prototype->getId());
+			hero->addNewBonus(bonus);
+		}
+		if(key == "core:axsis")
+		{
+			ASSERT_TRUE(std::none_of(prototype->specialty.begin(), prototype->specialty.end(),
+				[](const auto & bonus) { return bonus->type == BonusType::MANA_REGENERATION; }));
+			hero->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT, BonusType::MANA_REGENERATION,
+				BonusSource::HERO_SPECIAL, 1, BonusSourceID(prototype->getId())));
+		}
+	}
+
 	/// The amount the case's skill (at expert) adds to the named bonus for a hero:
 	/// value with the skill minus value without it. Taking the per-hero difference
 	/// cancels any innate, non-skill contribution to the same bonus (e.g. a hero's
@@ -1467,6 +1607,8 @@ public:
 	{
 		const auto sel = Selector::typeSubtype(c.bonusType, c.subtype);
 		CGHeroInstance * hero = placeHero(heroIdx, c.heroLevel, {{CreatureID(0), 1}});
+		if(heroIdx == c.heroIdx && hasNewHorizonsContent())
+			replayRetiredSkill(hero, c);
 
 		hero->setSecSkillLevel(SecondarySkill(c.skillIdx), 0, ChangeValueMode::ABSOLUTE); // absent
 		const int64_t without = hero->valOfBonuses(sel, "", c.baseValue);
@@ -1478,6 +1620,7 @@ public:
 
 TEST_P(SecondarySkillSpecialty, scalesSkillBonus)
 {
+	spellProfile = SpellProfile::ORIGINAL_SPECIALTIES;
 	const auto & c = GetParam();
 	const int adelaideIdx = 11; // only skill is Wisdom, which never has a specialty
 
@@ -1521,6 +1664,7 @@ class MovementSpecialty : public BattleSpellCastTest, public ::testing::WithPara
 
 TEST_P(MovementSpecialty, growsWithLevel)
 {
+	spellProfile = SpellProfile::ORIGINAL_SPECIALTIES;
 	const int level = GetParam();
 	const int sylviaIdx = 3;
 	const int navigationIdx = 5;

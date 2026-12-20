@@ -7,12 +7,12 @@
 #include "battles/HeroCommandFixture.h"
 #include "../SpellPointTestUtils.h"
 
-#include "../../AI/BattleAI/BattleAI.h"
 #include "../../lib/GameLibrary.h"
 #include "../../lib/GameSettings.h"
 #include "../../lib/CSkillHandler.h"
 #include "../../lib/battle/BattleAction.h"
 #include "../../lib/battle/CUnitState.h"
+#include "../../lib/battle/FirstAidTreatment.h"
 #include "../../lib/callback/CBattleCallback.h"
 #include "../../lib/gameState/CGameState.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
@@ -35,8 +35,8 @@
 
 namespace
 {
-constexpr auto skillId = "new-horizons:warMachines";
-constexpr auto medicId = "new-horizons:warMachines.battlefieldMedic";
+constexpr auto skillId = "new-horizons:quartermaster";
+constexpr auto medicId = "new-horizons:quartermaster.battlefieldMedic";
 constexpr int32_t initialCount = 100;
 
 class MedicEnvironment final : public Environment
@@ -56,6 +56,7 @@ protected:
 	const CStack * target = nullptr;
 	const CStack * tent = nullptr;
 	CreatureID targetCreature;
+	bool ordinaryTent = false;
 
 	void SetUp() override
 	{
@@ -66,6 +67,14 @@ protected:
 
 	void mapLoaded(CMap * loaded) override
 	{
+		if(ordinaryTent)
+		{
+			// The ordinary First Aid Tent predates shared Quartermaster treatment.
+			useCommands = false;
+			HeroCommandFixture::mapLoaded(loaded);
+			loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_CAPABILITIES, JsonNode());
+			return;
+		}
 		HeroCommandFixture::mapLoaded(loaded);
 		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS,
 			JsonNode(JsonPath::builtin("config/newHorizonsHeroes")));
@@ -107,7 +116,7 @@ protected:
 			ASSERT_TRUE(attackerSideHero->hasActivePerk(skillId, id));
 			return;
 		}
-		FAIL() << "Missing legal War Machines offer: " << id;
+		FAIL() << "Missing legal Quartermaster offer: " << id;
 	}
 
 	void prepare(bool medic = true, const std::string & creature = "core:pikeman")
@@ -117,12 +126,17 @@ protected:
 		ASSERT_TRUE(attackerSideHero->getPerkState().canAdvanceSkillNormally(skillId, attackerSideHero->getSecSkillLevel(skill)));
 		gameHandler->levelUpHero(attackerSideHero, skill, false);
 		ASSERT_EQ(attackerSideHero->getPerkSkillRank(skillId), MasteryLevel::BASIC);
-		ASSERT_NO_FATAL_FAILURE(acceptPerk("new-horizons:warMachines.surgeon"));
+		ASSERT_NO_FATAL_FAILURE(acceptPerk("new-horizons:quartermaster.surgeon"));
 		ASSERT_TRUE(attackerSideHero->getPerkState().canAdvanceSkillNormally(skillId, attackerSideHero->getSecSkillLevel(skill)));
 		gameHandler->levelUpHero(attackerSideHero, skill, false);
 		ASSERT_EQ(attackerSideHero->getPerkSkillRank(skillId), MasteryLevel::ADVANCED);
-		ASSERT_NO_FATAL_FAILURE(acceptPerk(medic ? medicId : "new-horizons:warMachines.piercingBolts"));
+		ASSERT_NO_FATAL_FAILURE(acceptPerk(medic ? medicId : "new-horizons:quartermaster.forager"));
 		EXPECT_EQ(attackerSideHero->hasActivePerk(skillId, medicId), medic);
+		ASSERT_NO_FATAL_FAILURE(startTentBattle(creature));
+	}
+
+	void startTentBattle(const std::string & creature)
+	{
 		giveArtifact(attackerSideHero, ArtifactID::FIRST_AID_TENT, ArtifactPosition::MACH3);
 		attackerSideHero->clearSlots();
 		defenderSideHero->clearSlots();
@@ -203,32 +217,21 @@ protected:
 	}
 };
 
-TEST_F(NewHorizonsBattlefieldMedicTest, NormalHealThenHalfCalculatedOutputRestoresPermanentCasualties)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare());
-	const auto hp = target->getMaxHealth();
-	ASSERT_NO_FATAL_FAILURE(injure(40 * hp + 3));
-	const auto output = battle()->battleGetFirstAidHealingOutput(tent);
-	const auto budget = battle()->battleGetBattlefieldMedicRestorationBudget(tent, target);
-	EXPECT_EQ(budget, output / 2);
-	const auto preview = battle()->battleGetFirstAidHealingPreview(tent, target);
-	EXPECT_EQ(preview.survivorHealedHP, 3);
-	EXPECT_EQ(preview.restoredHP, std::min<int64_t>(budget, 40 * hp));
-	EXPECT_GT(preview.restoredCount, 0);
-	ASSERT_NO_FATAL_FAILURE(healAndCheckPreview());
-	EXPECT_EQ(target->health.getResurrected(), 0);
-	const auto permanentCount = target->getCount();
-	ASSERT_NO_FATAL_FAILURE(finishAndCheckArmy(permanentCount));
-}
-
 TEST_F(NewHorizonsBattlefieldMedicTest, NoPerkHealsSurvivorsButCannotRestoreOrTargetCasualtyOnlyStack)
 {
-	ASSERT_NO_FATAL_FAILURE(prepare(false));
+	ordinaryTent = true;
+	ASSERT_NO_FATAL_FAILURE(startGame());
+	attackerSideHero->setSecSkillLevel(SecondarySkill::FIRST_AID, MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
+	ASSERT_FALSE(attackerSideHero->hasActivePerk(skillId, medicId));
+	ASSERT_NO_FATAL_FAILURE(startTentBattle("core:pikeman"));
+	ASSERT_FALSE(newHorizonsEquipment::usesSharedTentTreatment(attackerSideHero));
 	const auto hp = target->getMaxHealth();
 	ASSERT_NO_FATAL_FAILURE(injure(40 * hp));
 	EXPECT_FALSE(battle()->battleCanHealWithFirstAidTent(tent, target));
 	EXPECT_EQ(battle()->battleGetFirstAidHealingPreview(tent, target).totalHealedHP(), 0);
 	ASSERT_NO_FATAL_FAILURE(injure(3));
+	ASSERT_TRUE(battle()->battleCanHealWithFirstAidTent(tent, target));
+	EXPECT_EQ(battle()->battleGetFirstAidHealingPreview(tent, target).totalHealedHP(), 3);
 	const auto count = target->getCount();
 	EXPECT_EQ(battle()->battleGetBattlefieldMedicRestorationBudget(tent, target), 0);
 	ASSERT_NO_FATAL_FAILURE(healAndCheckPreview());
@@ -236,110 +239,27 @@ TEST_F(NewHorizonsBattlefieldMedicTest, NoPerkHealsSurvivorsButCannotRestoreOrTa
 	ASSERT_NO_FATAL_FAILURE(finishAndCheckArmy(count));
 }
 
-TEST_F(NewHorizonsBattlefieldMedicTest, AiChoosesCasualtyOnlyStackAndAuthoritativeTentAcceptsItsAction)
+TEST_F(NewHorizonsBattlefieldMedicTest, SharedTreatmentCanRestoreCasualtiesWithoutMedic)
 {
-	ASSERT_NO_FATAL_FAILURE(prepare());
-	ASSERT_NO_FATAL_FAILURE(injure(40 * target->getMaxHealth()));
-	ASSERT_FALSE(target->canBeHealed());
+	ASSERT_NO_FATAL_FAILURE(prepare(false));
+	ASSERT_TRUE(newHorizonsEquipment::usesSharedTentTreatment(attackerSideHero));
+	const auto hp = target->getMaxHealth();
+	ASSERT_NO_FATAL_FAILURE(injure(40 * hp));
 	ASSERT_TRUE(battle()->battleCanHealWithFirstAidTent(tent, target));
+	EXPECT_EQ(battle()->battleGetBattlefieldMedicRestorationBudget(tent, target), 0);
 	const auto preview = battle()->battleGetFirstAidHealingPreview(tent, target);
 	EXPECT_EQ(preview.survivorHealedHP, 0);
 	EXPECT_GT(preview.restoredHP, 0);
-	ASSERT_NO_FATAL_FAILURE(advanceUntilTent());
-	auto environment = std::make_shared<MedicEnvironment>(gameState());
-	auto callback = std::make_shared<CBattleCallback>(PlayerColor(0), nullptr);
-	callback->onBattleStarted(battle());
-	CBattleAI ai;
-	ai.initBattleInterface(environment, callback);
-	const auto action = ai.useHealingTent(BattleID(0), tent);
-	ASSERT_EQ(action.actionType, EActionType::STACK_HEAL);
-	const auto aim = action.getTarget(battle());
-	ASSERT_EQ(aim.size(), 1u);
-	EXPECT_EQ(aim.front().unitValue, target);
-	const auto health = target->getAvailableHealth();
-	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), action));
-	EXPECT_EQ(target->getAvailableHealth() - health, preview.restoredHP);
+	EXPECT_GT(preview.restoredCount, 0);
+	EXPECT_EQ(preview.totalHealedHP(), preview.restoredHP);
 }
 
-TEST_F(NewHorizonsBattlefieldMedicTest, RestorationCapsAtBattleStartAndCannotRecoverDestroyedRemains)
+// Battlefield Medic is retired (owner decision 2026-12-08); its identifier now holds
+// Medical Supplies, which raises the Tent's Supply but adds no casualty restoration budget.
+TEST_F(NewHorizonsBattlefieldMedicTest, RetiredMedicSlotAddsNoRestorationBudget)
 {
-	ASSERT_NO_FATAL_FAILURE(prepare());
+	ASSERT_NO_FATAL_FAILURE(prepare(true));
 	const auto hp = target->getMaxHealth();
-	ASSERT_NO_FATAL_FAILURE(injure(3 * hp, true));
-	ASSERT_EQ(target->health.getUnusableRemains(), 3);
-	ASSERT_NO_FATAL_FAILURE(injure(hp + 3));
-	const auto preview = battle()->battleGetFirstAidHealingPreview(tent, target);
-	EXPECT_EQ(preview.survivorHealedHP, 3);
-	EXPECT_EQ(preview.restoredHP, hp);
-	EXPECT_EQ(preview.restoredCount, 1);
-	ASSERT_NO_FATAL_FAILURE(healAndCheckPreview());
-	EXPECT_EQ(target->getCount(), initialCount - 3);
-	EXPECT_EQ(target->health.getUnusableRemains(), 3);
-	ASSERT_NO_FATAL_FAILURE(finishAndCheckArmy(initialCount - 3));
-}
-
-TEST_F(NewHorizonsBattlefieldMedicTest, NoCasualtiesDoesNotConvertRestorationBudgetIntoExtraSurvivorHealing)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare());
-	ASSERT_NO_FATAL_FAILURE(injure(3));
-	const auto preview = battle()->battleGetFirstAidHealingPreview(tent, target);
-	EXPECT_EQ(preview.survivorHealedHP, 3);
-	EXPECT_EQ(preview.restoredHP, 0);
-	EXPECT_EQ(preview.restoredCount, 0);
-	ASSERT_NO_FATAL_FAILURE(healAndCheckPreview());
-	EXPECT_EQ(target->getCount(), initialCount);
-}
-
-TEST_F(NewHorizonsBattlefieldMedicTest, RestorationPoolFirstFinishesAnOrdinaryHealingUnfilledSurvivorWound)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare(true, "core:azureDragon"));
-	const auto hp = target->getMaxHealth();
-	const auto output = battle()->battleGetFirstAidHealingOutput(tent);
-	ASSERT_GT(output, 3);
-	ASSERT_LT(output + 3, hp);
-	ASSERT_NO_FATAL_FAILURE(injure(2 * hp + output + 3));
-	const auto count = target->getCount();
-	const auto preview = battle()->battleGetFirstAidHealingPreview(tent, target);
-	EXPECT_EQ(preview.survivorHealedHP, output);
-	EXPECT_EQ(preview.restoredHP, output / 2);
-	EXPECT_EQ(preview.restoredCount, 1)
-		<< "RESURRECT's pool first heals the remaining3HP survivor wound, then restores a partial casualty";
-	ASSERT_NO_FATAL_FAILURE(healAndCheckPreview());
-	EXPECT_EQ(target->getCount(), count + 1);
-	EXPECT_EQ(target->getFirstHPleft(), output / 2 - 3);
-	ASSERT_NO_FATAL_FAILURE(finishAndCheckArmy(count + 1));
-}
-
-TEST_F(NewHorizonsBattlefieldMedicTest, MedicPermanentRestorationDoesNotMakeEarlierReanimateBodiesPermanent)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare());
-	const auto spell = SpellID(SpellID::decode(std::string(newHorizonsMagic::SHADOW_REANIMATE_SPELL)));
-	ASSERT_NE(spell, SpellID::NONE);
-	giveArtifact(attackerSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
-	attackerSideHero->addSpellToSpellbook(spell);
-	const auto shadow = SecondarySkill::decode(std::string(newHorizonsMagic::SHADOW_MAGIC_SKILL));
-	ASSERT_GE(shadow, 0);
-	attackerSideHero->setSecSkillLevel(SecondarySkill(shadow), MasteryLevel::ADVANCED, ChangeValueMode::ABSOLUTE);
-	attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
-	setTestSpellPointTotal(attackerSideHero, 1000);
-	ASSERT_NO_FATAL_FAILURE(injure(55 * target->getMaxHealth()));
-	const auto permanentBefore = target->getCount();
-	ASSERT_NO_FATAL_FAILURE(advanceUntilTent());
-	BattleAction action;
-	action.actionType = EActionType::HERO_SPELL;
-	action.side = BattleSide::ATTACKER;
-	action.spell = spell;
-	action.aimToUnit(target);
-	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), action));
-	const auto temporary = target->health.getResurrected();
-	ASSERT_GT(temporary, 0);
-	EXPECT_EQ(target->getCount(), permanentBefore + temporary);
-	const auto preview = battle()->battleGetFirstAidHealingPreview(tent, target);
-	ASSERT_GT(preview.restoredCount, 0);
-	ASSERT_NO_FATAL_FAILURE(healAndCheckPreview());
-	EXPECT_EQ(target->health.getResurrected(), temporary)
-		<< "The Tent's permanent pool must not promote an earlier temporary Re-animate cohort";
-	const auto expectedPermanent = permanentBefore + preview.restoredCount;
-	EXPECT_EQ(target->getCount(), expectedPermanent + temporary);
-	ASSERT_NO_FATAL_FAILURE(finishAndCheckArmy(expectedPermanent));
+	ASSERT_NO_FATAL_FAILURE(injure(40 * hp + 3));
+	EXPECT_EQ(battle()->battleGetBattlefieldMedicRestorationBudget(tent, target), 0);
 }

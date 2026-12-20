@@ -1,0 +1,191 @@
+/* Part of New Horizons. GPL-2.0-or-later; see license.txt. */
+#include "../../test/StdInc.h"
+#include "AdventurePlanner.h"
+#include "Reinforcements.h"
+#include "GuardForecast.h"
+#include "../../test/mock/TinyMapGameTest.h"
+#include "../../lib/GameLibrary.h"
+#include "../../lib/callback/CCallback.h"
+#include "../../lib/mapObjects/CGHeroInstance.h"
+#include "../../lib/mapObjects/CGCreature.h"
+#include "../../lib/mapObjects/CGTownInstance.h"
+#include "../../lib/pathfinder/NewHorizonsMarchLeft.h"
+
+class HorizonsAdventurePlanner : public TinyMapGameTest
+{
+	Services * gameServices() override { return LIBRARY; }
+};
+
+TEST_F(HorizonsAdventurePlanner, guardedChoicesUseVisibleTroopsAndAReachableFirstStep)
+{
+	const PlayerColor player(0);
+	TinyH3M::TinyH3MBuilder map(EMapFormat::SOD);
+	map.size(36,false).playerActive(player).playerActive(PlayerColor(1))
+		.hero({14,10,0},HeroTypeID(0),player).heroGarrison({{CreatureID::ARCHER,80}})
+		.monster({10,10,0},CreatureID(CreatureID::decode("core:walkingDead")),8)
+		.monster({17,10,0},CreatureID::ARCHER,800);
+	startWithMap(std::move(map));
+	revealMap(player);
+	auto * hero = findHeroByOwner(player);
+	ASSERT_NE(hero,nullptr);
+	hero->setMovementPoints(2000);
+	auto cb = makeCallback(player);
+	const auto advance = horizons::planAdventure(*cb,*hero,{});
+	ASSERT_TRUE(advance);
+	EXPECT_EQ(advance->objective.object,findObjectAt({10,10,0})->id);
+	ASSERT_FALSE(advance->steps.empty());
+	EXPECT_TRUE(hero->visitablePos().areNeighbours(advance->steps.front()));
+	EXPECT_GT(advance->loss,0u);
+}
+
+TEST_F(HorizonsAdventurePlanner, anIdleHeroClearsTheCheapestBeatableGuardInsteadOfResting)
+{
+	// All for One seed 631: with every reward and frontier used up, a guard's
+	// flat reward stayed below its projected loss and the heroes rested for good.
+	// Calibrate the counts so the guard is safe (ratio < 0.5) yet 0.8 * loss > 400.
+	const PlayerColor player(0);
+	TinyH3M::TinyH3MBuilder map(EMapFormat::SOD);
+	map.size(36,false).playerActive(player).playerActive(PlayerColor(1))
+		.hero({14,10,0},HeroTypeID(0),player).heroGarrison({{CreatureID::ARCHER,400}})
+		.monster({10,10,0},CreatureID(CreatureID::decode("core:walkingDead")),60)
+		.monster({20,10,0},CreatureID::ARCHER,320);
+	startWithMap(std::move(map));
+	revealMap(player); // Nothing left to scout.
+	auto * hero = findHeroByOwner(player);
+	ASSERT_NE(hero,nullptr);
+	hero->setMovementPoints(2000);
+	auto cb = makeCallback(player);
+	const auto advance = horizons::planAdventure(*cb,*hero,{});
+	ASSERT_TRUE(advance) << "Resting here would repeat every day";
+	EXPECT_EQ(advance->objective.object,findObjectAt({10,10,0})->id) << "The weak guard, not the near-equal archers";
+	EXPECT_GT(0.8 * static_cast<double>(advance->loss),400.0) << "The scenario must reproduce a non-positive score";
+	ASSERT_FALSE(advance->steps.empty());
+	EXPECT_TRUE(hero->visitablePos().areNeighbours(advance->steps.front()));
+}
+
+TEST_F(HorizonsAdventurePlanner, consumedDirectedEdgeCannotSpendMovementAgain)
+{
+	const PlayerColor player(0);
+	TinyH3M::TinyH3MBuilder map(EMapFormat::SOD);
+	map.size(36,false).playerActive(player).playerActive(PlayerColor(1))
+		.hero({10,10,0},HeroTypeID(0),player).heroGarrison({{CreatureID::ARCHER,5}})
+		.resource({15,10,0},GameResID::GOLD,10);
+	startWithMap(std::move(map));
+	revealMap(player);
+	auto * hero = findHeroByOwner(player);
+	ASSERT_NE(hero,nullptr);
+	hero->setMovementPoints(2000);
+	auto cb = makeCallback(player);
+	horizons::HeroCampaign campaign;
+	const auto first = horizons::planAdventure(*cb,*hero,campaign);
+	ASSERT_TRUE(first);
+	ASSERT_FALSE(first->steps.empty());
+	const auto a = hero->visitablePos();
+	const auto b = first->steps.front();
+	campaign.crossed.emplace(a,b);
+	campaign.crossed.emplace(b,a);
+	EXPECT_FALSE(horizons::planAdventure(*cb,*hero,campaign));
+}
+
+TEST_F(HorizonsAdventurePlanner, shootersForecastLowerAttritionAgainstSlowMeleeThanOpposingShooters)
+{
+	const PlayerColor player(0);
+	TinyH3M::TinyH3MBuilder scenario(EMapFormat::SOD);
+	scenario.size(36,false).playerActive(player)
+		.hero({14,10,0},HeroTypeID(0),player).heroGarrison({{CreatureID::ARCHER,50}})
+		.monster({10,10,0},CreatureID(CreatureID::decode("core:walkingDead")),15)
+		.monster({18,10,0},CreatureID::ARCHER,15);
+	startWithMap(std::move(scenario));
+	const auto * hero = findHeroByOwner(player);
+	const auto * melee = expectAt<CGCreature>({10,10,0});
+	const auto * shooters = expectAt<CGCreature>({18,10,0});
+	ASSERT_TRUE(hero && melee && shooters);
+	const auto slow = horizons::forecastGuard(*hero,*hero,*melee);
+	const auto ranged = horizons::forecastGuard(*hero,*hero,*shooters);
+	EXPECT_LT(slow.lossFactor,ranged.lossFactor);
+}
+
+TEST_F(HorizonsAdventurePlanner, residentHoldsLastTownWhenAnInvadingArmyIsTooStrong)
+{
+	const PlayerColor red(0), blue(1);
+	TinyH3M::TinyH3MBuilder scenario(EMapFormat::SOD);
+	scenario.size(36,false).playerActive(red).playerActive(blue)
+		.town({15,15,0},FactionID::CASTLE,red).townGarrison({})
+		.hero({15,15,0},HeroTypeID(0),red).heroGarrison({{CreatureID::ARCHER,4}})
+		.hero({20,15,0},HeroTypeID(1),blue).heroGarrison({{CreatureID::ARCHER,200}})
+		.resource({12,15,0},GameResID::GOLD,2000);
+	startWithMap(std::move(scenario));
+	revealMap(red);
+	auto * hero = findHeroByOwner(red);
+	auto * town = findFirst<CGTownInstance>();
+	ASSERT_NE(hero,nullptr);
+	ASSERT_NE(town,nullptr);
+	if(!town->getVisitingHero()) town->setVisitingHero(hero);
+	ASSERT_EQ(hero->getVisitedTown(),town);
+	hero->setMovementPoints(1800);
+	auto cb = makeCallback(red);
+	EXPECT_FALSE(horizons::planAdventure(*cb,*hero,{}));
+}
+
+TEST_F(HorizonsAdventurePlanner, courierDeliveryPricesTheRecipientsLostMarch)
+{
+	const PlayerColor player(0);
+	TinyH3M::TinyH3MBuilder scenario(EMapFormat::SOD);
+	scenario.size(36,false).playerActive(player)
+		.hero({8,8,0},HeroTypeID(0),player).heroGarrison({{CreatureID::ARCHER,4}})
+		.hero({11,8,0},HeroTypeID(1),player).heroGarrison({{CreatureID::ARCHER,50}});
+	startWithMap(std::move(scenario));
+	auto * courier = findHeroAt({8,8,0});
+	auto * receiver = findHeroAt({11,8,0});
+	ASSERT_NE(courier,nullptr);
+	ASSERT_NE(receiver,nullptr);
+	const auto full = newHorizonsMarchLeft::fullDailyMovement(*courier);
+	courier->setMovementPoints(full);
+	receiver->setMovementPoints(newHorizonsMarchLeft::fullDailyMovement(*receiver));
+	const auto day = gameState()->getCalendar().getCurrentDay();
+	ASSERT_TRUE(horizons::planDelivery(*courier,*receiver,day,full));
+	EXPECT_EQ(horizons::planDelivery(*courier,*receiver,day,0).has_value(),!newHorizonsMarchLeft::appliesTo(*receiver));
+}
+
+TEST(HorizonsTownEconomy, hallUpgradesAndTheirRequirementsAreBuiltFirst)
+{
+	const int dwelling = horizons::buildingPriority(BuildingID::DWELL_LVL_7,false);
+	EXPECT_GT(horizons::buildingPriority(BuildingID::CITY_HALL,true),horizons::buildingPriority(BuildingID::TAVERN,false));
+	EXPECT_GT(horizons::buildingPriority(BuildingID::MARKETPLACE,true),dwelling) << "A City Hall requirement outranks a dwelling";
+	EXPECT_LT(horizons::buildingPriority(BuildingID::MARKETPLACE,false),dwelling);
+	EXPECT_GT(horizons::buildingPriority(BuildingID::CAPITOL,true),horizons::buildingPriority(BuildingID::CASTLE,true));
+}
+
+TEST(HorizonsTownEconomy, recruitmentLeavesTheGoldOfANearHallUpgrade)
+{
+	EXPECT_EQ(horizons::treasuryReserve(5000,4000,1000),5000) << "One day short: keep the price";
+	EXPECT_EQ(horizons::treasuryReserve(5000,9000,1000),5000) << "Affordable but not yet built today";
+	EXPECT_EQ(horizons::treasuryReserve(10000,2000,1000),0) << "More than a week away: the army comes first";
+	EXPECT_EQ(horizons::treasuryReserve(0,2000,1000),0);
+}
+
+TEST(HorizonsTownEconomy, theSecondHeroIsHiredAtOnceAndLaterOnesKeepABuildingFund)
+{
+	EXPECT_TRUE(horizons::affordsAnotherHero(1,1,2500,2500));
+	EXPECT_FALSE(horizons::affordsAnotherHero(1,1,2499,2500));
+	EXPECT_FALSE(horizons::affordsAnotherHero(2,1,6000,2500));
+	EXPECT_TRUE(horizons::affordsAnotherHero(2,1,6500,2500));
+	EXPECT_FALSE(horizons::affordsAnotherHero(3,1,50000,2500)) << "At most two more heroes than towns";
+	EXPECT_TRUE(horizons::affordsAnotherHero(3,2,50000,2500));
+}
+
+TEST(HorizonsAdventureStakes, conquestIsWorthMoreTheLargerTheBeatenArmy)
+{
+	// The review's case: 200k against a 100k hero predicts a 78k loss, weighted 0.8 in the score.
+	EXPECT_LT(14000, 0.8 * 78000) << "The old constant reward refused this winning fight";
+	EXPECT_GT(horizons::conquestReward(14000,125000), 0.8 * 78000);
+	EXPECT_DOUBLE_EQ(horizons::conquestReward(20000,0), 20000) << "An empty town keeps its base value";
+}
+
+TEST(HorizonsAdventureStakes, aVeteranEnemyHeroCountsForMoreThanANovice)
+{
+	EXPECT_DOUBLE_EQ(horizons::enemyHeroFactor(1), 1.25);
+	EXPECT_DOUBLE_EQ(horizons::enemyHeroFactor(5), 1.25);
+	EXPECT_GT(horizons::enemyHeroFactor(15), horizons::enemyHeroFactor(5));
+	EXPECT_DOUBLE_EQ(horizons::enemyHeroFactor(60), 2.0);
+}

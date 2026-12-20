@@ -28,6 +28,9 @@
 #include "../../lib/callback/CCallback.h"
 #include "../../lib/entities/creature/NewHorizonsCreatureCategoryRules.h"
 #include "../../lib/mapObjects/CGDwelling.h"
+#include "../../lib/entities/hero/HardLeadershipAdmission.h"
+#include "../../lib/mapObjects/CGHeroInstance.h"
+#include "../../lib/texts/MetaString.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
 #include "../../lib/mapObjects/NewHorizonsEstates.h"
 #include "../../lib/mapObjects/TownRecruitmentOffers.h"
@@ -88,6 +91,30 @@ void CRecruitmentWindow::CCreatureCard::showPopupWindow(const Point & cursorPosi
 	ENGINE->windows().createAndPushWindow<CStackWindow>(creature, true, context);
 }
 
+namespace
+{
+/// Hard Leadership room for the receiving hero; empty when no cap applies.
+std::optional<newHorizonsHeroes::hardLeadership::StackLimit> hardRecruitmentRoom(const CArmedInstance * destination,
+	const CCreature * creature)
+{
+	const auto * hero = dynamic_cast<const CGHeroInstance *>(destination);
+	if(!hero || !creature || creature->warMachine.hasValue() || !newHorizonsHeroes::hardLeadership::active(*hero))
+		return std::nullopt;
+	namespace hard = newHorizonsHeroes::hardLeadership;
+	return hard::singleDestinationRoom(*hero, hard::slotsOf(*hero), creature->getId());
+}
+
+void writeHardRecruitmentNotice(CGStatusBar & statusbar, const CArmedInstance * destination,
+	const CCreature * creature, int legalAmount, int stock)
+{
+	const auto room = hardRecruitmentRoom(destination, creature);
+	if(!room)
+		return;
+	statusbar.write(newHorizonsHeroes::hardLeadership::roomMessage(*room, legalAmount,
+		std::max(0, stock - legalAmount)).toString(&GAME->translator()));
+}
+}
+
 void CRecruitmentWindow::CCreatureCard::showAll(Canvas & to)
 {
 	CIntObject::showAll(to);
@@ -117,6 +144,8 @@ void CRecruitmentWindow::select(std::shared_ptr<CCreatureCard> card)
 			card->amount, newHorizonsEstates::recruitmentBuyer(dst));
 
 		vstd::amin(maxAmount, card->amount);
+		if(const auto room = hardRecruitmentRoom(dst, card->creature))
+			vstd::amin(maxAmount, static_cast<si32>(std::min<int64_t>(room->room(), std::numeric_limits<si32>::max())));
 		const auto slot = UIHelper::recruitmentPosition(dst, card->creature->getId(), maxAmount);
 		if(!slot.validSlot() && !card->creature->warMachine.hasValue())
 			maxAmount = 0;
@@ -143,6 +172,7 @@ void CRecruitmentWindow::select(std::shared_ptr<CCreatureCard> card)
 
 		maxButton->block(maxAmount == 0);
 		slider->block(maxAmount == 0);
+		writeHardRecruitmentNotice(*statusbar, dst, card->creature, maxAmount, card->amount);
 	}
 }
 
@@ -429,5 +459,6 @@ void CRecruitmentWindow::sliderMoved(int to)
 	toRecruitValue->setText(std::to_string(to));
 
 	totalCostValue->set(recruitmentCost);
+	writeHardRecruitmentNotice(*statusbar, dst, selected->creature, slider->getAmount(), selected->amount);
 }
 

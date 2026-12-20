@@ -125,66 +125,6 @@ void CSettingsView::updateCheckbuttonText(QToolButton * button)
 		button->setText(tr("Off"));
 }
 
-void CSettingsView::fillValidCombatAILibraries(QComboBox * comboBox, QString activeAI)
-{
-	comboBox->blockSignals(true);
-	comboBox->clear();
-
-#ifdef ENABLE_STUPID_AI
-	comboBox->addItem(tr("StupidAI (deprecated)"), "StupidAI");
-#endif
-
-#ifdef ENABLE_BATTLE_AI
-	comboBox->addItem(tr("BattleAI (default, recommended)"), "BattleAI");
-	comboBox->addItem(tr("BattleAIBeamOne (experimental)"), "BattleAIBeamOne");
-	comboBox->addItem(tr("BattleAIQuick (experimental)"), "BattleAIQuick");
-#endif
-
-#ifdef ENABLE_MMAI
-	comboBox->addItem(tr("MMAI (experimental)"), "MMAI");
-#endif
-
-	fillValidAnyAILibraries(comboBox, activeAI);
-	comboBox->blockSignals(false);
-}
-
-void CSettingsView::fillValidAdventureAILibraries(QComboBox * comboBox, QString activeAI)
-{
-	comboBox->blockSignals(true);
-	comboBox->clear();
-
-#ifdef ENABLE_NULLKILLER2_AI
-	comboBox->addItem(tr("Nullkiller2 (default, recommended)"), "Nullkiller2");
-#endif
-
-	fillValidAnyAILibraries(comboBox, activeAI);
-	comboBox->blockSignals(false);
-}
-
-void CSettingsView::fillValidAnyAILibraries(QComboBox * comboBox, QString activeAI)
-{
-	if (comboBox->count() == 0)
-		comboBox->addItem(tr("EmptyAI - No valid AI libraries found!"), "EmptyAI");
-
-	int indexToSelect = comboBox->findData(activeAI);
-
-	if (indexToSelect == -1)
-		comboBox->setCurrentIndex(0);
-	else
-		comboBox->setCurrentIndex(indexToSelect);
-}
-
-void CSettingsView::fillValidAILibraries()
-{
-	const auto & aiSettings = settings["ai"];
-
-	fillValidAdventureAILibraries(ui->comboBoxAlliedPlayerAI,QString::fromStdString(aiSettings["adventureAlliedAI"].String()));
-	fillValidAdventureAILibraries(ui->comboBoxEnemyPlayerAI, QString::fromStdString(aiSettings["adventureEnemyAI"].String()));
-	fillValidCombatAILibraries(ui->comboBoxEnemyAI, QString::fromStdString(aiSettings["combatEnemyAI"].String()));
-	fillValidCombatAILibraries(ui->comboBoxFriendlyAI, QString::fromStdString(aiSettings["combatAlliedAI"].String()));
-	fillValidCombatAILibraries(ui->comboBoxNeutralAI, QString::fromStdString(aiSettings["combatNeutralAI"].String()));
-}
-
 void CSettingsView::loadSettings()
 {
 #ifdef VCMI_MOBILE
@@ -221,13 +161,7 @@ void CSettingsView::loadSettings()
 	ui->buttonIgnoreMuteSwitch->hide();
 #endif
 
-#ifndef ENABLE_DISCORD
-	ui->labelDiscordRichPresence->hide();
-	ui->buttonEnableDiscordRichPresence->hide();
-#endif
-
 	fillValidScalingRange();
-	fillValidAILibraries();
 
 	ui->buttonScalingAuto->setChecked(settings["video"]["resolution"]["scaling"].Integer() == 0);
 	if (settings["video"]["resolution"]["scaling"].Integer() == 0)
@@ -312,8 +246,6 @@ void CSettingsView::loadToggleButtonSettings()
 	setCheckbuttonState(ui->buttonHandleBackRightMouseButton, settings["input"]["handleBackRightMouseButton"].Bool());
 
 	setCheckbuttonState(ui->buttonIgnoreMuteSwitch, settings["general"]["ignoreMuteSwitch"].Bool());
-
-	setCheckbuttonState(ui->buttonEnableDiscordRichPresence, settings["general"]["enableDiscordRichPresence"].Bool());
 
 	setCheckbuttonState(ui->buttonSaveBeforeVisit, settings["general"]["saveBeforeVisit"].Bool());
 
@@ -620,50 +552,6 @@ void CSettingsView::on_comboBoxDisplayIndex_currentIndexChanged(int index)
 
 	if(auto * mainWindow = Helper::getMainWindow())
 		mainWindow->moveToScreen(index);
-}
-
-void CSettingsView::on_comboBoxFriendlyAI_currentIndexChanged(int index)
-{
-	QString aiName = ui->comboBoxFriendlyAI->itemData(index).toString();
-	Settings node = settings.write["ai"]["combatAlliedAI"];
-	node->String() = aiName.toUtf8().data();
-
-	if (node->String() == "MMAI")
-		enableMod("mmai");
-}
-
-void CSettingsView::on_comboBoxNeutralAI_currentIndexChanged(int index)
-{
-	QString aiName = ui->comboBoxNeutralAI->itemData(index).toString();
-	Settings node = settings.write["ai"]["combatNeutralAI"];
-	node->String() = aiName.toUtf8().data();
-
-	if (node->String() == "MMAI")
-		enableMod("mmai");
-}
-
-void CSettingsView::on_comboBoxEnemyAI_currentIndexChanged(int index)
-{
-	QString aiName = ui->comboBoxEnemyAI->itemData(index).toString();
-	Settings node = settings.write["ai"]["combatEnemyAI"];
-	node->String() = aiName.toUtf8().data();
-
-	if (node->String() == "MMAI")
-		enableMod("mmai");
-}
-
-void CSettingsView::on_comboBoxEnemyPlayerAI_currentIndexChanged(int index)
-{
-	QString aiName = ui->comboBoxEnemyPlayerAI->itemData(index).toString();
-	Settings node = settings.write["ai"]["adventureEnemyAI"];
-	node->String() = aiName.toUtf8().data();
-}
-
-void CSettingsView::on_comboBoxAlliedPlayerAI_currentIndexChanged(int index)
-{
-	QString aiName = ui->comboBoxAlliedPlayerAI->itemData(index).toString();
-	Settings node = settings.write["ai"]["adventureAlliedAI"];
-	node->String() = aiName.toUtf8().data();
 }
 
 void CSettingsView::on_spinBoxNetworkPort_valueChanged(int arg1)
@@ -1050,11 +938,4 @@ void CSettingsView::on_buttonIgnoreMuteSwitch_toggled(bool checked)
 	Settings node = settings.write["general"]["ignoreMuteSwitch"];
 	node->Bool() = checked;
 	updateCheckbuttonText(ui->buttonIgnoreMuteSwitch);
-}
-
-void CSettingsView::on_buttonEnableDiscordRichPresence_toggled(bool checked)
-{
-	Settings node = settings.write["general"]["enableDiscordRichPresence"];
-	node->Bool() = checked;
-	updateCheckbuttonText(ui->buttonEnableDiscordRichPresence);
 }

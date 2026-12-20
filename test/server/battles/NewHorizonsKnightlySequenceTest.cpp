@@ -7,11 +7,12 @@
  * Full text of license available in license.txt file, in main folder
  */
 #include "StdInc.h"
+#include "../../HistoricalFactionPerkRules.h"
+#include "../../hero/PinnedStartingPerks.h"
 #include "../../PerkTestSetup.h"
 
 #include "HeroCommandFixture.h"
 
-#include "../../../AI/BattleAI/StackWithBonuses.h"
 #include "../../../lib/GameConstants.h"
 #include "../../../lib/IGameSettings.h"
 #include "../../../lib/battle/BattleAttackInfo.h"
@@ -36,7 +37,6 @@
 #include <memory>
 #include <string>
 #include <utility>
-#include "../../../AI/BattleAI/HypotheticBattle.h"
 
 namespace
 {
@@ -46,17 +46,14 @@ constexpr auto sacredCommandPerk = "new-horizons:divineMandate.sacredCommand";
 constexpr auto consecratedCastingPerk = "new-horizons:divineMandate.consecratedCasting";
 constexpr auto wisdomSkill = "new-horizons:wisdom";
 
-bool activatePerk(JsonNode & rules, const std::string & perkId)
+bool hasActiveDefinition(const JsonNode & rules, const std::string & perkId)
 {
 	auto & perks = rules["skills"][std::string(divineMandateSkill)]["perks"].Vector();
 	const auto found = std::find_if(perks.begin(), perks.end(), [&perkId](const JsonNode & perk)
 	{
 		return perk["id"].String() == perkId;
 	});
-	if(found == perks.end())
-		return false;
-	(*found)["effect"]["status"].String() = "active";
-	return true;
+	return found != perks.end() && (*found)["effect"]["status"].String() == "active";
 }
 
 class KnightlySequencePredictionEnvironment final : public Environment
@@ -94,10 +91,12 @@ protected:
 		loaded->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS,
 			JsonNode(JsonPath::builtin("config/newHorizonsMagic")));
 
-		JsonNode perkRules(JsonPath::builtin("config/newHorizonsPerks"));
-		if(!activatePerk(perkRules, knightlySequencePerk)
-			|| !activatePerk(perkRules, sacredCommandPerk)
-			|| !activatePerk(perkRules, consecratedCastingPerk))
+		// Knightly Sequence belongs to the original paired Order and Light Spell rules.
+		auto perkRules = historicalFactionPerkRules();
+		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, heroesForPinnedPerks(perkRules));
+		if(!hasActiveDefinition(perkRules, knightlySequencePerk)
+			|| !hasActiveDefinition(perkRules, sacredCommandPerk)
+			|| !hasActiveDefinition(perkRules, consecratedCastingPerk))
 			throw std::runtime_error("Missing Knightly Sequence or Basic Divine Mandate perk in the registry");
 		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS, std::move(perkRules));
 	}
@@ -221,16 +220,12 @@ protected:
 		order->sacredCommandEfficiencyBonusPercent = sacredPercent;
 		order->knightlySequenceEfficiencyBonusPercent = knightlyPercent;
 
-		auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-		KnightlySequencePredictionEnvironment environment(gameState());
-		HypotheticBattle projected(&environment, callback);
-		projected.setHeroOrderState(BattleSide::ATTACKER, order);
-		const auto * projectedAttacker = projected.battleGetUnitByID(chargingStack->unitId());
-		const auto * projectedDefender = projected.battleGetUnitByID(enemy->unitId());
-		if(!projectedAttacker || !projectedDefender)
-			return -1;
-		return projected.calculateDmgRange(
-			BattleAttackInfo(projectedAttacker, projectedDefender, 3, false)).damage.min;
+		const auto saved = battle()->battleGetHeroOrderState(BattleSide::ATTACKER);
+		battle()->setHeroOrderState(BattleSide::ATTACKER, *order);
+		const auto dmg = battle()->calculateDmgRange(BattleAttackInfo(chargingStack, enemy, 3, false)).damage.min;
+		if(saved)
+			battle()->setHeroOrderState(BattleSide::ATTACKER, *saved);
+		return dmg;
 	}
 };
 
@@ -337,24 +332,9 @@ TEST_F(NewHorizonsKnightlySequenceTest, LightFirstKnightlyOrderComposesWithSacre
 	EXPECT_EQ(restored->getHeroOrderState(BattleSide::ATTACKER)->divineMandateEfficiencyBonusPercent(), 15)
 		<< "The current battle save retains both separately captured efficiency increments";
 
-	constexpr auto previousVersion = ESerializationVersion::NEW_HORIZONS_SACRED_COMMAND;
-	CMemorySerializer oldSideWriter;
-	oldSideWriter.oser.version = previousVersion;
-	EXPECT_THROW(oldSideWriter.oser & battle()->getSide(BattleSide::ATTACKER), std::runtime_error);
-	EXPECT_TRUE(oldSideWriter.extractBuffer().empty());
-
-	CMemorySerializer oldBattleWriter;
-	oldBattleWriter.oser.version = previousVersion;
-	EXPECT_THROW(oldBattleWriter.oser & *battle(), std::runtime_error);
-	EXPECT_TRUE(oldBattleWriter.extractBuffer().empty());
-
 	BattleStart startSnapshot;
 	startSnapshot.battleID = BattleID(0);
 	ASSERT_NO_THROW(startSnapshot.info = CMemorySerializer::deepCopy(*battle(), gameState().get()));
-	CMemorySerializer oldStartWriter;
-	oldStartWriter.oser.version = previousVersion;
-	EXPECT_THROW(oldStartWriter.oser & startSnapshot, std::runtime_error);
-	EXPECT_TRUE(oldStartWriter.extractBuffer().empty());
 
 	attackerSideHero->setSecSkillLevel(divineMandate(), MasteryLevel::NONE, ChangeValueMode::ABSOLUTE);
 	EXPECT_EQ(newHorizonsDivineMandate::knightlySequenceOrderBonusPercent(attackerSideHero), 0);

@@ -4,6 +4,7 @@
  * License: GNU General Public License v2.0 or later; see license.txt.
  */
 #include "StdInc.h"
+#include "../OriginalDataRequirement.h"
 #include "../server/battles/HeroCommandFixture.h"
 #include "../../server/CVCMIServer.h"
 #include "../../lib/json/JsonNode.h"
@@ -139,6 +140,7 @@ struct PublicationReceipt
 class PacketUpdatePublicationTest : public ::testing::Test, public INetworkClientListener
 {
 protected:
+	static void SetUpTestSuite() { VCMI_TEST_REQUIRE_ORIGINAL_DATA(); }
 	PublicationWorld authorityWorld, receiverWorld;
 	std::unique_ptr<CVCMIServer> authority;
 	std::unique_ptr<INetworkHandler> clientNetwork;
@@ -729,10 +731,12 @@ TEST_F(PacketUpdatePublicationTest, ActualServerFactoryCommitsWorldThenOneFrameA
 		EXPECT_EQ(authorityWorld.second->save(), secondExpected);
 		for(size_t index = 0; index < requested.changedStacks.size(); ++index)
 		{
-			auto projected = index == 0 ? firstExpected : secondExpected;
-			projected["state"]["activationMovementBonus"] = JsonNode();
-			projected["state"]["veteranPhysicalDamageSinceActivation"] = JsonNode();
-			EXPECT_EQ(requested.changedStacks[index].data, projected);
+			// Prefix validation uses const JSON lookup. Absent keys stay absent.
+			const auto & expected = index == 0 ? firstExpected : secondExpected;
+			ASSERT_TRUE(expected["state"].isStruct());
+			EXPECT_EQ(expected["state"].Struct().count("activationMovementBonus"), 0u);
+			EXPECT_EQ(expected["state"].Struct().count("veteranPhysicalDamageSinceActivation"), 0u);
+			EXPECT_EQ(requested.changedStacks[index].data, expected);
 		}
 	});
 	drain();

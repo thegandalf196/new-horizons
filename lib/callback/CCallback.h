@@ -12,6 +12,7 @@
 #include "CPlayerSpecificInfoCallback.h"
 #include "CBattleCallback.h"
 #include "IGameActionCallback.h"
+#include "../caravan/Caravan.h"
 
 class IBattleEventsReceiver;
 
@@ -31,6 +32,15 @@ public:
 	int3 getGuardingCreaturePosition(int3 tile);
 
 	std::optional<PlayerColor> getPlayerID() const override;
+	bool caravansEnabled() const;
+	bool isCaravanDestination(const CGTownInstance * town) const;
+	std::vector<const caravans::Caravan *> getActiveCaravans() const;
+	std::optional<caravans::TravelEstimate> estimateCaravanTravel(uint32_t activeCaravan, const CGTownInstance * town) const;
+	std::optional<caravans::TravelEstimate> estimateCaravanTravel(int3 from, const CGTownInstance * town) const;
+	bool canReceiveCaravanCargo(const CGTownInstance * town, const std::vector<caravans::CargoStack> & cargo) const;
+	int dispatchDwellingCaravans(ObjectInstanceID destination, const std::vector<caravans::DwellingOrder> & selections);
+	int dispatchTownCaravan(ObjectInstanceID origin, ObjectInstanceID destination, const std::vector<caravans::TownOrder> & selections);
+	int redirectCaravan(uint32_t id, ObjectInstanceID destination);
 
 //commands
 	void moveHero(const CGHeroInstance *h, const std::vector<int3> & path, bool transit, const EPathfindingLayer & layer) override;
@@ -39,6 +49,11 @@ public:
 	int chooseHeroMastery(ObjectInstanceID hero, QueryID queryID, uint64_t sequence, int choice) override;
 	int chooseCommandEnhancement(ObjectInstanceID hero, QueryID queryID, int64_t milestone, int choice) override;
 	int assignTownSteward(ObjectInstanceID town, ObjectInstanceID hero) override;
+	int commissionGovernorResearch(ObjectInstanceID town, SpellID spell) override;
+	int changeElementalNexusMode(ObjectInstanceID town, newHorizonsElementalNexus::Mode mode) override;
+	int commissionGovernorProject(ObjectInstanceID town, newHorizonsGovernors::ProjectType type,
+		ObjectInstanceID target, SpellID spell = SpellID::NONE, const std::vector<int3> & targetTiles = {},
+		newHorizonsGovernors::ProjectFocus focus = newHorizonsGovernors::ProjectFocus::NONE) override;
 	int selectionMade(int selection, QueryID queryID) override;
 	int sendQueryReply(std::optional<int32_t> reply, QueryID queryID) override;
 	int swapCreatures(const CArmedInstance *s1, const CArmedInstance *s2, SlotID p1, SlotID p2) override;

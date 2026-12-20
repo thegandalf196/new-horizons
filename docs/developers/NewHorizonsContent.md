@@ -79,6 +79,99 @@ replace retired starting choices explicitly; saved selections are not renamed.
 `NEW_HORIZONS_ESTATES` (1161) protects the new policy and transaction state.
 Resource rewards, production, market counts, recruitment and construction use
 shared quotes or eligibility rules for previews and authoritative commits.
+`estatesPolicyVersion: 2` keeps that catalogue and makes stewardship a core
+rule: any owned map hero may steward one owned town for 500 Gold daily, or 1,000
+with the Stewardship perk. Policy 1 saves keep perk-only stewards at 1,000 Gold.
+`estatesPolicyVersion: 3` (format 1197) marks the Town Development package:
+with the match option (`TOWNS_GOVERNORS`, shown as Town Development) on, the
+governor appointment is the steward assignment; with it off there are no
+assignments, appointment UI, reminder or AI pass, and no intrinsic town
+specialization is active (`newHorizonsEstates::townDevelopmentPackageOff`). Its Stewardship perk adds one
+nonstacking 20% (rounded down) to each Hall's Gold for the match before the
+income handicap (`stewardshipHallGold`), shown as a separate Stewardship income
+line; the governor still earns 1,000 instead of 500. Policy 2 saves keep core
+stewards, except beta matches started with an explicit Governors-off request,
+which also count as Town Development off.
+The shared eligibility and income helpers live in `lib/mapObjects/EstatesStewardship`.
+
+`spellcraftPolicyVersion: 2` makes Precise Casting halve the target's resistance
+chance. Without the marker, saves keep the historical friendly area-centre
+protection.
+
+`revisedSpecialties` in the hero rules captures specialties revised on
+2026-11-20, one child row per hero. Absence keeps every historical specialty;
+`lib/entities/hero/NewHorizonsRevisedSpecialties` owns validation, effects and
+presentation. The Castle combat rows (`volleyCommand`, `aerialSupremacy`,
+`benedictionOfArms`, `pariah`, `frostMantle`, `quickStudy`, `sermon`) are parsed
+by `NewHorizonsCastleSpecialties`; each present row retires that hero's historical
+specialty. Clavius's `graveProfiteer` row (format 1197) replaces `lordOfTheCrypts`
+in new captures: after each battle his owner gains `goldPercent` plus
+`goldPercentPerLevel` per hero level, up to `maximumGoldPercent`, of the ordinary
+recruit Gold cost of the creatures his Necromancy added to his own army, rounded
+down (`server/battles/NewHorizonsNecromancyDelivery.cpp`). As in the level rule, the authored base is the hero level 1 value and
+grows by `perLevel` per further level, within its cap. Frost Mantle's cloak runs the `new-horizons:frostMantle`
+combat event; Quick Study derives seen spells and spent copies from each side's
+saved completed hero-cast history, so neither adds battle-state fields.
+The Castle adventure-map rows (`forcedMarch` for Sylvia, `wellConnected` for Lord
+Haart, `almsOfTheFaithful` for Caitlin) live in
+`lib/entities/hero/NewHorizonsCastleAdventureSpecialties`; a captured row retires that
+hero's historical specialty bonuses and skill-specialty marker. Sylvia's next-combat
+Morale penalty is an ordinary `ONE_BATTLE` hero bonus, so it is saved with the hero.
+Haart's discount is part of the shared recruitment quote
+(`lib/mapObjects/EstatesRecruitmentQuote`) that prices, affordability, AI baskets and
+payment all use; it never advances the Conscription ledger. Caitlin's treasure-chest
+donation (`lib/rewardable/NewHorizonsChestDonation`) is paid before the chest Experience,
+from the declined Gold option after Tax Collector.
+The Rampart rows (`useTheGround`, `elusive`, `patroness`, `giantSlayer`, `livingRemedy`,
+`sorceressOfEnroth`, `brittle`, `againstTheOdds`, `perfectMount`, `treantmoot`,
+`forestAmbush`) are parsed by `lib/entities/hero/NewHorizonsRampartSpecialties`. The
+New and Replaced rows retire that hero's historical specialty; `perfectMount`,
+`treantmoot` and `forestAmbush` revise or scale the existing one. Combat rules shared
+by the authority, the client and the battle AI live in
+`lib/battle/NewHorizonsRampartSpecialties` (damage factors, Brittle and Living Remedy
+bonuses, Gem's free first spell in the battle spell cost); the server applies the cast
+riders and Melodia's battle-start Luck in `server/battles/BattleRampartSpecialtyCasts`.
+Kyrre's Elusive is one check, `lib/pathfinder/NewHorizonsElusive`, used by the per-hero
+guard query and the server movement guard check, so the adventure AI inherits it.
+Jenova's weekly collection is marked with an ordinary `ONE_WEEK` hero bonus per town,
+so no state is added to the save format.
+The Academy rows (`hardened`, `spoilsOfAlchemy`, `spellSculptor`,
+`wellspringOfWealth`, `stormLord`, `serpentsEmbraceBound`, `goldStandardDiscount`,
+`inexhaustibleKnowledge`, `halonNullifyingShot`, `focusMagicSpecialty`, `sageOfTheAges`) are parsed by
+`lib/entities/hero/NewHorizonsAcademySpecialties`. The New and Replaced rows (Neela,
+Rissa, Astral, Aine, Solmyr, Theodorus) retire that hero's historical specialty;
+`halonNullifyingShot` moves Theodorus's Nullifying Shot to Halon and retires Halon's
+flat extra Double Cast use; the stashed `spellweaver` row and Astral's `practiceMakesPerfect`
+are retired content (listed in `isRetiredRevisedSpecialtyRow` and on the wiki Graveyard page):
+they still load from a capture but are never shipped; the others revise
+the existing one, and a capture without `sageOfTheAges` keeps Thane's +1/+1. Neela's
+Hardened mark and Fafner's bound-target bonus are combat rules in
+`lib/battle/NewHorizonsAcademySpecialties`; the server applies Hardened marks, Astral's
+practice, Theodorus's round-start Mana and Rissa's Mercury in
+`server/battles/BattleAcademySpecialties`. Storm Lord and
+Practice Makes Perfect scale the Spell Power term through the Spellcraft cast context.
+Astral's per-spell practice is an ordinary permanent hero bonus set by the
+`SetNewHorizonsSpellPractice` packet, so no state is added to the save format.
+Astral's Spell Sculptor (`spellSculptor`, a level-scaled percent) drives the retired
+Metamagic v2 overkill spill and friendly-damage retention through the same helpers:
+`lib/spells/NewHorizonsMetamagicOverflow` (live cast, hover preview and the battle AI's
+native projection) and `newHorizonsMetamagic::friendlyDamagePercent`. The value derives
+from his level, so nothing is saved. His Magic Arrow start is starting-book revision 8.
+Solmyr's Lightning Bolt start is the 25th `startingBookReplacements` row; the 24-row
+(Castle) and 22-row tables of earlier captures stay valid.
+
+Elandris keeps the `core:gelare` identifier; his name comes from
+`Mods/new-horizons/Content/config/heroes/elandris.json`. His Connoisseur of Ancient Tomes
+(`ancientTomes`: `min(maximumPercent, basePercent + percentPerLevel x level)`, at most 90)
+applies only through `newHorizonsHouseOfWisdom::scrollQuote`, which the storefront, the
+server purchase and Nullkiller2 share. The buyer pays the cheaper of his price and the
+Estates quote, so it never stacks with Hoarder, and no scroll is discounted by more than 90%.
+Gelare's `wiseBenefactor` row is retired content. The icon stem `ElandrisAncientTomes`
+(NHART, `assets/new-horizons/elandris-ancient-tomes-specialty-selection.json`) is registered in
+`NewHorizonsSpecialtyArtwork.h`; the hero window shows the stock frame for any registered stem
+the pack lacks. Every House of Wisdom draws a new six-scroll stock on the first day of each
+calendar month (`CGTownInstance::refreshHouseOfWisdomScrolls`, server only) and records that
+month, so no month refreshes twice.
 
 ### Historical perk-offer policy2
 

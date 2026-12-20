@@ -9,6 +9,7 @@
 #include "../../lib/CCreatureHandler.h"
 #include "../../lib/battle/ProjectedBattleWorldArena.h"
 #include "../../lib/battle/CUnitState.h"
+#include "../../lib/battle/OwnedUnitStateLoanSource.h"
 #include "../../lib/bonuses/BonusEvaluationContext.h"
 #include "../../lib/bonuses/BonusParameters.h"
 #include "../../lib/bonuses/PreparedBonusGraphStorage.h"
@@ -25,12 +26,50 @@ struct Observation
 	const battle::Unit * provider;
 	size_t rosterSize;
 };
-struct Probe
+// Acquiring a state copies typed health without evaluating a bonus. At the
+// exact acquisition boundary observe the capability lookup, normally absent.
+// A deliberate refusal records the actual source before any entry is applied.
+struct Probe final : battle::IUnitEnvironment, battle::OwnedUnitStateLoanSource
 {
 	Arena * arena = nullptr;
 	bool armed = false;
 	bool fail = false;
-	std::vector<Observation> observations;
+	bool observeAcquisition = false;
+	mutable size_t requests = 0;
+	mutable std::vector<Observation> observations;
+
+	const battle::OwnedUnitStateLoanSource * ownedUnitStateLoanSource() const noexcept override
+	{
+		if(armed)
+			++requests;
+		return armed && fail ? this : nullptr;
+	}
+	std::shared_ptr<battle::CUnitState> acquireOwnedState(const battle::CUnitState & source) const override
+	{
+		observations.push_back({&source, arena->size()});
+		throw std::runtime_error("Snapshot acquisition probe");
+	}
+
+	const battle::IUnitEnvironment & env() const { return arena->environment(); }
+	using Unit = battle::Unit;
+	bool unitHasAmmoCart(const Unit * u) const override { return env().unitHasAmmoCart(u); }
+	bool unitMarkedThisAction(const Unit * u) const override { return env().unitMarkedThisAction(u); }
+	PlayerColor unitEffectiveOwner(const Unit * u) const override { return env().unitEffectiveOwner(u); }
+	std::optional<int> unitMagicResistance(const Unit * u) const override { return env().unitMagicResistance(u); }
+	int unitSylvanTacticsSpeed(const Unit * u, int turn) const override { return env().unitSylvanTacticsSpeed(u, turn); }
+	int unitSylvanTacticsInitiativePercent(const Unit * u) const override { return env().unitSylvanTacticsInitiativePercent(u); }
+	int unitFortuneSpeed(const Unit * u) const override { return env().unitFortuneSpeed(u); }
+	int unitSpeedBonus(const Unit * u) const override { return env().unitSpeedBonus(u); }
+	newHorizonsCartEffects::UnitPassives unitCartPassives(const Unit * u) const override { return env().unitCartPassives(u); }
+	int unitWarfareStatBonus(const Unit * u) const override { return env().unitWarfareStatBonus(u); }
+	bool unitSlowAffectsSpeed(const Unit * u) const override { return env().unitSlowAffectsSpeed(u); }
+	newHorizonsNecromancy::CombatPassives unitNecromancyPassives(const Unit * u) const override { return env().unitNecromancyPassives(u); }
+	int unitAdditionalRetaliations(const Unit * u) const override { return env().unitAdditionalRetaliations(u); }
+	newHorizonsElementalAttunement::UnitPassives unitElementalAttunement(const Unit * u) const override { return env().unitElementalAttunement(u); }
+	int unitBloodragePainIncrement(const Unit * u) const override { return env().unitBloodragePainIncrement(u); }
+	bool unitHasVeteranCohesion(const Unit * u) const override { return env().unitHasVeteranCohesion(u); }
+	std::optional<std::pair<int32_t, int32_t>> unitMoraleLimits(const Unit * u) const override { return env().unitMoraleLimits(u); }
+	std::optional<std::pair<int32_t, int32_t>> unitLuckLimits(const Unit * u) const override { return env().unitLuckLimits(u); }
 };
 
 // Test-only query observation; the bonus value and production source stay unchanged.
@@ -42,11 +81,9 @@ public:
 	std::shared_ptr<Bonus> createUpdatedBonus(const std::shared_ptr<Bonus> & bonus,
 		const BonusEvaluationContext & context) const override
 	{
-		if(probe->armed && context.getNodeType() == BonusNodeType::STACK_BATTLE)
+		if(probe->armed && !probe->observeAcquisition && context.getNodeType() == BonusNodeType::STACK_BATTLE)
 		{
 			probe->observations.push_back({context.battleUnit(), probe->arena->size()});
-			if(probe->fail)
-				throw std::runtime_error("Snapshot health query probe");
 		}
 		return bonus;
 	}
@@ -97,9 +134,22 @@ protected:
 		}
 		throw std::logic_error("Missing physical test occurrence");
 	}
-	void expectPreentryFailure(std::vector<UnitChanges> changes)
+	void observeAcquisitions()
 	{
 		capture();
+		probe->observeAcquisition = true;
+		const auto * selected = &subject();
+		for(size_t index = 0; index < arena->size(); ++index)
+			if(&arena->unitAt(index) == selected)
+			{
+				arena->effectQueryStateAt(index).bindStateEnvironment(probe.get());
+				return;
+			}
+		throw std::logic_error("Missing physical test occurrence");
+	}
+	void expectPreentryFailure(std::vector<UnitChanges> changes)
+	{
+		observeAcquisitions();
 		const auto original = first->save();
 		const auto initialSize = arena->size();
 		const auto * provider = &subject();
@@ -123,6 +173,11 @@ TEST_F(ProjectedRemoveSnapshotTest, SnapshotUsesRealDetachedOwnershipAndExpiresW
 	const auto count = arena->size();
 	probe->armed = true;
 	auto state = source.acquireState();
+	ASSERT_TRUE(state->usesStateEnvironment(arena->environment()));
+	// The copy borrows the projected environment but has no roster slot.
+	// Query its real source bonuses without an out-of-roster environment lookup.
+	state->bindStateEnvironment(nullptr);
+	EXPECT_EQ(state->getMaxHealth(), source.getMaxHealth());
 	probe->armed = false;
 	const auto * detached = dynamic_cast<const battle::CUnitStateDetached *>(state.get());
 	ASSERT_NE(detached, nullptr);
@@ -140,7 +195,7 @@ TEST_F(ProjectedRemoveSnapshotTest, SnapshotUsesRealDetachedOwnershipAndExpiresW
 	EXPECT_EQ(arena->size(), count);
 }
 
-TEST_F(ProjectedRemoveSnapshotTest, HealthQueryFailurePrecedesEveryEntryAndAbandonsWholeProgram)
+TEST_F(ProjectedRemoveSnapshotTest, AcquisitionFailurePrecedesEveryEntryAndAbandonsWholeProgram)
 {
 	battle::UnitInfo info;
 	info.type = CreatureID(0);
@@ -152,13 +207,13 @@ TEST_F(ProjectedRemoveSnapshotTest, HealthQueryFailurePrecedesEveryEntryAndAband
 	expectPreentryFailure({add, UnitChanges(first->unitId(), Operation::REMOVE)});
 }
 
-TEST_F(ProjectedRemoveSnapshotTest, SummonedExclusionStillFollowsActualSnapshotQuery)
+TEST_F(ProjectedRemoveSnapshotTest, SummonedExclusionStillFollowsActualSnapshotAcquisition)
 {
 	first->summoned = true;
 	expectPreentryFailure({UnitChanges(first->unitId(), Operation::REMOVE)});
 }
 
-TEST_F(ProjectedRemoveSnapshotTest, CloneExclusionStillFollowsActualSnapshotQuery)
+TEST_F(ProjectedRemoveSnapshotTest, CloneExclusionStillFollowsActualSnapshotAcquisition)
 {
 	first->cloned = true;
 	expectPreentryFailure({UnitChanges(first->unitId(), Operation::REMOVE)});
@@ -166,10 +221,11 @@ TEST_F(ProjectedRemoveSnapshotTest, CloneExclusionStillFollowsActualSnapshotQuer
 
 TEST_F(ProjectedRemoveSnapshotTest, MissingRemovalShortCircuitsBeforeAcquisition)
 {
-	capture();
+	observeAcquisitions();
 	probe->armed = probe->fail = true;
 	EXPECT_NO_THROW(arena->applyUnitChanges({UnitChanges(10000, Operation::REMOVE)}));
 	probe->armed = false;
+	EXPECT_EQ(probe->requests, 0u);
 	EXPECT_TRUE(probe->observations.empty());
 }
 
@@ -178,10 +234,11 @@ TEST_F(ProjectedRemoveSnapshotTest, DeadRemovalShortCircuitsBeforeAcquisition)
 	int64_t damage = first->getAvailableHealth();
 	first->damage(damage);
 	ASSERT_FALSE(first->alive());
-	capture();
+	observeAcquisitions();
 	probe->armed = probe->fail = true;
 	EXPECT_NO_THROW(arena->applyUnitChanges({UnitChanges(first->unitId(), Operation::REMOVE)}));
 	probe->armed = false;
+	EXPECT_EQ(probe->requests, 0u);
 	EXPECT_TRUE(probe->observations.empty());
 }
 
@@ -203,6 +260,8 @@ TEST_F(ProjectedRemoveSnapshotTest, ActiveFormSnapshotUsesCurrentPrivateProvider
 	probe->armed = true;
 	{
 		const auto state = source.acquireState();
+		ASSERT_TRUE(state->usesStateEnvironment(arena->environment()));
+		state->bindStateEnvironment(nullptr);
 		EXPECT_EQ(state->battleFormCreature(), source.battleFormCreature());
 		EXPECT_EQ(state->getMaxHealth(), source.getMaxHealth());
 		copied = state->save();
@@ -225,21 +284,21 @@ TEST_F(ProjectedRemoveSnapshotTest, ActiveFormSnapshotUsesCurrentPrivateProvider
 
 TEST_F(ProjectedRemoveSnapshotTest, DuplicateRemovePrepassDoesNotDeduplicateSnapshotAcquisitions)
 {
-	capture();
+	observeAcquisitions();
 	probe->armed = true;
 	{ const auto state = subject().acquireState(); EXPECT_FALSE(state->summoned); }
-	const auto single = probe->observations.size();
-	ASSERT_GT(single, 0);
-	probe->observations.clear();
+	const auto single = probe->requests;
+	ASSERT_EQ(single, 1u);
+	probe->requests = 0;
 	const auto id = first->unitId();
 	EXPECT_NO_THROW(arena->applyUnitChanges({UnitChanges(id, Operation::REMOVE), UnitChanges(id, Operation::REMOVE)}));
 	probe->armed = false;
-	EXPECT_GE(probe->observations.size(), 2 * single);
+	EXPECT_GE(probe->requests, 2 * single);
 }
 
 TEST_F(ProjectedRemoveSnapshotTest, WireCaptureAcquiresBeforeInvalidConsumptionShape)
 {
-	capture();
+	observeAcquisitions();
 	BattleUnitsChanged packet;
 	packet.battleID = battle()->getBattleID();
 	packet.changedStacks.emplace_back(first->unitId(), Operation::REMOVE);
@@ -249,11 +308,11 @@ TEST_F(ProjectedRemoveSnapshotTest, WireCaptureAcquiresBeforeInvalidConsumptionS
 	try
 	{
 		arena->applyPacket(packet);
-		FAIL() << "Expected the REMOVE snapshot health query failure";
+		FAIL() << "Expected the REMOVE snapshot acquisition failure";
 	}
 	catch(const std::runtime_error & error)
 	{
-		EXPECT_STREQ(error.what(), "Snapshot health query probe");
+		EXPECT_STREQ(error.what(), "Snapshot acquisition probe");
 	}
 	probe->armed = false;
 	ASSERT_FALSE(probe->observations.empty());

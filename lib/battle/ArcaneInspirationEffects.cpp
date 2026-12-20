@@ -44,10 +44,12 @@ Bonus valorMarker(PlayerColor owner, int32_t round)
 	result.description.appendRawString("Arcane Valor: +1 Morale until the next combat round.");
 	return result;
 }
-Bonus spellshockMarker(PlayerColor owner, int32_t round)
+Bonus spellshockMarker(PlayerColor owner, int32_t round, int32_t percent)
 {
-	auto result = marker(SHOCK, BonusType::NONE, 10, owner, round);
-	result.description.appendRawString("Spellshock: -10% attack and retaliation damage until the next combat round.");
+	if(percent < 1 || percent > SPELLSHOCK_PERCENT)
+		throw std::invalid_argument("Invalid Spellshock percentage");
+	auto result = marker(SHOCK, BonusType::NONE, percent, owner, round);
+	result.description.appendRawString("Spellshock: -" + std::to_string(percent) + "% attack and retaliation damage until the next combat round.");
 	return result;
 }
 bool isEffect(const Bonus * bonus)
@@ -71,7 +73,8 @@ bool isEffect(const Bonus * bonus)
 			|| bonus->subtype.getNum() < 0 || bonus->subtype.getNum() > (retained ? 0 : 127))
 			throw std::runtime_error("Invalid Arcane Inspiration magnitude or riders");
 	}
-	else if(bonus->val != (bonus->stacking == SHOCK ? 10 : 1) || bonus->subtype != BonusSubtypeID())
+	else if((bonus->stacking == SHOCK ? bonus->val < 1 || bonus->val > SPELLSHOCK_PERCENT : bonus->val != 1)
+		|| bonus->subtype != BonusSubtypeID())
 		throw std::runtime_error("Invalid Arcane Inspiration rider");
 	return true;
 }

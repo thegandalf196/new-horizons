@@ -61,7 +61,7 @@ HeroStartingPreview heroStartingPreview(HeroTypeID id, const CMapInfo * selected
 					authored = hero;
 					break;
 				}
-			if(!authored && newHorizonsHeroes::guaranteesDefaultFirstAidTent(id, context.development))
+			if(!authored && newHorizonsHeroes::defaultStartingFirstAidTent(prototype, context.development, context.capabilities))
 				authored = map->tryGetFromHeroPool(id);
 			if(authored)
 			{
@@ -128,6 +128,27 @@ HeroStartingPreview heroStartingPreview(HeroTypeID id, const CMapInfo * selected
 				result.perkNames[selection.perkId] = row["name"].String();
 	result.stackChances = newHorizonsHeroes::startingArmyChances(result.values, overrides,
 		effectiveSettings->getVector(EGameSettings::HEROES_STARTING_STACKS_CHANCES));
+	return result;
+}
+
+StartingWarMachinePresentation startingWarMachinePresentation(const HeroStartingPreview & preview, const CCreature & creature)
+{
+	StartingWarMachinePresentation result{AnimationPath::builtin("CPRSMALL"),
+		static_cast<size_t>(creature.getIconIndex()), creature.getNameSingularTranslated()};
+	if(creature.getId() != CreatureID::FIRST_AID_TENT || !preview.values.firstAidTentArtifact)
+		return result;
+	const auto * artifact = preview.values.firstAidTentArtifact->toArtifact();
+	if(!artifact || artifact->getWarMachine() != CreatureID::FIRST_AID_TENT)
+		return result;
+	result.artifact = artifact;
+	result.name = artifact->getNameTranslated();
+	if(artifact->hasCreatureIcons())
+		result.frame = artifact->getCreatureIconIndex();
+	else if(artifact->getId() != ArtifactID::FIRST_AID_TENT)
+	{
+		result.animation = AnimationPath::builtin("ARTIFACT");
+		result.frame = artifact->getIconIndex();
+	}
 	return result;
 }
 

@@ -6,9 +6,6 @@
 #pragma once
 
 #include "../server/battles/HeroCommandFixture.h"
-#include "../../AI/BattleAI/ProjectedTargetHit.h"
-#include "../../AI/BattleAI/HypotheticBattle.h"
-#include "../../AI/BattleAI/StackWithBonuses.h"
 #include "../../lib/GameConstants.h"
 #include "../../lib/battle/CPlayerBattleCallback.h"
 #include "../../lib/battle/NewHorizonsArmorer.h"
@@ -44,7 +41,6 @@ protected:
 	CStack * incoming = nullptr;
 	std::unique_ptr<projectedHitTest::Environment> environment;
 	std::shared_ptr<CBattleInfoCallback> live;
-	std::shared_ptr<HypotheticBattle> child;
 
 	void SetUp() override
 	{
@@ -91,7 +87,6 @@ protected:
 
 	void resetChild()
 	{
-		child = std::make_shared<HypotheticBattle>(environment.get(), live);
 	}
 
 	void prepare(bool lastStand = false, int bracedCount = 10, int incomingCount = 100)
@@ -109,10 +104,5 @@ protected:
 		environment = std::make_unique<projectedHitTest::Environment>(gameState());
 		live = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
 		resetChild();
-	}
-
-	projectedTargetHit::Context context(bool damageRetaliation = false, bool reactive = true) const
-	{
-		return {incoming->unitId(), true, damageRetaliation, reactive};
 	}
 };

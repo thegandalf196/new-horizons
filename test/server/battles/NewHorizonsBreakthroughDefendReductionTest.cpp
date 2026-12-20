@@ -20,8 +20,6 @@
 #include "../../../lib/entities/hero/NewHorizonsHeroRules.h"
 #include "../../../lib/mapObjects/CGHeroInstance.h"
 #include "../../../lib/modding/CModHandler.h"
-#include "../../../AI/BattleAI/StackWithBonuses.h"
-#include "../../../AI/BattleAI/HypotheticBattle.h"
 
 namespace
 {
@@ -53,13 +51,14 @@ protected:
 
 	void startGameWithFortressDefender()
 	{
+		// Wystan starts with an Archery perk, leaving the Basic Bulwark choice open.
 		const CreatureID token(0);
 		TinyH3M::TinyH3MBuilder builder(EMapFormat::SOD);
 		builder.size(36, false)
 			.playerActive(PlayerColor(0))
 			.playerActive(PlayerColor(1))
 			.hero({5, 5, 0}, heroTypeForFaction(FactionID::CASTLE), PlayerColor(0)).heroGarrison({{token, 1}})
-			.hero({7, 7, 0}, heroTypeForFaction(FactionID::FORTRESS), PlayerColor(1)).heroGarrison({{token, 1}});
+			.hero({7, 7, 0}, HeroTypeID(HeroTypeID::decode("core:wystan")), PlayerColor(1)).heroGarrison({{token, 1}});
 		startWithMap(std::move(builder));
 
 		server.gameState = gameState();
@@ -142,6 +141,67 @@ protected:
 };
 }
 
+
+TEST_F(NewHorizonsBreakthroughDefendReductionTest, BreakthroughHalvesCombinedFractionalBulwarkDefendFields)
+{
+	startGameWithFortressDefender();
+	ASSERT_NO_FATAL_FAILURE(selectBreakthrough());
+	const auto battlecraft = SecondarySkill(SecondarySkill::decode(BATTLECRAFT));
+	defenderSideHero->setSecSkillLevel(battlecraft, MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);
+	acceptPerk(defenderSideHero, BATTLECRAFT, "new-horizons:battlecraft.entrench");
+	const auto bulwark = SecondarySkill(SecondarySkill::decode(BULWARK));
+	defenderSideHero->setSecSkillLevel(bulwark, MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
+	ASSERT_TRUE(defenderSideHero->getPerkState().canAcquirePerk(std::string(BULWARK),
+		"new-horizons:bulwarkOfTheMire.mireborn", MasteryLevel::BASIC));
+	ASSERT_NO_FATAL_FAILURE(acceptPerk(defenderSideHero, BULWARK, "new-horizons:bulwarkOfTheMire.mireborn"));
+	defenderSideHero->setSecSkillLevel(bulwark, MasteryLevel::ADVANCED, ChangeValueMode::ABSOLUTE);
+	acceptPerk(defenderSideHero, BULWARK, "new-horizons:bulwarkOfTheMire.sharedCover");
+	defenderSideHero->setPrimarySkill(PrimarySkill::DEFENSE, 37, ChangeValueMode::ABSOLUTE);
+	gameState()->getMap().getTile(int3(4, 4, 0)).terrainType = TerrainId::SWAMP;
+
+	startBattle();
+	ASSERT_EQ(battle()->getTerrainType(), TerrainId::SWAMP);
+	auto * attacker = addStack(BattleSide::ATTACKER, creatureByName("core:angel"), BattleHex(80), 1000);
+	auto * cover = addStack(BattleSide::DEFENDER, creatureByName("core:angel"), BattleHex(81), 1000);
+	auto * defender = addStack(BattleSide::DEFENDER, creatureByName("core:angel"), BattleHex(82), 1000);
+	forceMaximumDamage(attacker);
+	cover->defending = true;
+	cover->bulwarkPreemptiveUsed = true;
+	defender->defending = true;
+	defender->bulwarkPreemptiveUsed = true;
+	const int battlecraftPercent = newHorizonsBattlecraft::defendReductionPercent(defenderSideHero);
+	const int bulwarkBase = newHorizonsBulwark::reductionBasisPoints(MasteryLevel::ADVANCED, 37, true);
+	const int bulwarkCombined = std::min(10000,
+		bulwarkBase + newHorizonsBulwark::sharedCoverBasisPoints(bulwarkBase));
+	ASSERT_EQ(battlecraftPercent, 20);
+	ASSERT_EQ(bulwarkBase, 1805);
+	ASSERT_EQ(bulwarkCombined, 2707);
+
+	const BattleAttackInfo attackInfo(attacker, defender, 0, false);
+	const auto withBreakthrough = battle()->calculateDmgRange(attackInfo).damage;
+	const auto baseline = withoutBreakthrough([&]
+	{
+		return battle()->calculateDmgRange(attackInfo).damage;
+	});
+	ASSERT_GT(baseline.max, 0);
+	const double expectedRatio = ((1.0 - battlecraftPercent * 0.5 / 100.0)
+		* (1.0 - bulwarkCombined * 0.5 / 10000.0))
+		/ ((1.0 - battlecraftPercent / 100.0) * (1.0 - bulwarkCombined / 10000.0));
+	EXPECT_NEAR(static_cast<double>(withBreakthrough.max) / baseline.max, expectedRatio, 0.01);
+
+	// A capped full-field value remains a half-field value under Breakthrough;
+	// the global reduction cap is applied after that scaling.
+	defenderSideHero->setSecSkillLevel(battlecraft, MasteryLevel::NONE, ChangeValueMode::ABSOLUTE);
+	defenderSideHero->setPrimarySkill(PrimarySkill::DEFENSE, 500, ChangeValueMode::ABSOLUTE);
+	const auto capWithBreakthrough = battle()->calculateDmgRange(attackInfo).damage.max;
+	const auto capWithoutBreakthrough = withoutBreakthrough([&]
+	{
+		return battle()->calculateDmgRange(attackInfo).damage.max;
+	});
+	ASSERT_GT(capWithoutBreakthrough, 0);
+	EXPECT_NEAR(static_cast<double>(capWithBreakthrough) / capWithoutBreakthrough, 2.5, 0.02);
+}
+
 TEST_F(NewHorizonsBreakthroughDefendReductionTest, LegalBreakthroughScalesBattlecraftDefendAndMatchesAttackAndDetachedPreview)
 {
 	startGame();
@@ -197,26 +257,6 @@ TEST_F(NewHorizonsBreakthroughDefendReductionTest, LegalBreakthroughScalesBattle
 	EXPECT_EQ(nonPhysicalWithBreakthrough.min, nonPhysicalWithoutBreakthrough.min);
 	EXPECT_EQ(nonPhysicalWithBreakthrough.max, nonPhysicalWithoutBreakthrough.max);
 
-	class ProjectionEnvironment final : public Environment
-	{
-		std::shared_ptr<CGameState> state;
-	public:
-		explicit ProjectionEnvironment(std::shared_ptr<CGameState> value) : state(std::move(value)) {}
-		const Services * services() const override { return LIBRARY; }
-		const BattleCb * battle(const BattleID & id) const override { return state->getBattle(id); }
-		const GameCb * game() const override { return state.get(); }
-	} environment(gameState());
-	// Compare equivalent all-knowing views. A player-scoped callback deliberately
-	// hides the enemy hero's skills; that forecast cannot match this full view.
-	std::shared_ptr<CBattleInfoCallback> callback(gameState(), battle());
-	HypotheticBattle projection(&environment, callback);
-	auto projectedAttacker = projection.getForUpdate(attacker->unitId());
-	auto projectedDefender = projection.getForUpdate(defender->unitId());
-	const auto detached = projection.calculateDmgRange(
-		BattleAttackInfo(projectedAttacker.get(), projectedDefender.get(), 0, false)).damage;
-	EXPECT_EQ(detached.min, withBreakthrough.min);
-	EXPECT_EQ(detached.max, withBreakthrough.max);
-
 	const auto firstPacket = server.attacks.size();
 	ASSERT_TRUE(attack(attacker, defender->getPosition()));
 	const auto accepted = std::find_if(server.attacks.begin() + static_cast<std::ptrdiff_t>(firstPacket),
@@ -235,62 +275,4 @@ TEST_F(NewHorizonsBreakthroughDefendReductionTest, LegalBreakthroughScalesBattle
 	});
 	ASSERT_NE(hit, accepted->bsa.end());
 	EXPECT_EQ(hit->damageAmount, withBreakthrough.max);
-}
-
-TEST_F(NewHorizonsBreakthroughDefendReductionTest, BreakthroughHalvesCombinedFractionalBulwarkDefendFields)
-{
-	startGameWithFortressDefender();
-	ASSERT_NO_FATAL_FAILURE(selectBreakthrough());
-	const auto battlecraft = SecondarySkill(SecondarySkill::decode(BATTLECRAFT));
-	defenderSideHero->setSecSkillLevel(battlecraft, MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);
-	acceptPerk(defenderSideHero, BATTLECRAFT, "new-horizons:battlecraft.entrench");
-	const auto bulwark = SecondarySkill(SecondarySkill::decode(BULWARK));
-	defenderSideHero->setSecSkillLevel(bulwark, MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
-	acceptPerk(defenderSideHero, BULWARK, "new-horizons:bulwarkOfTheMire.mireborn");
-	defenderSideHero->setSecSkillLevel(bulwark, MasteryLevel::ADVANCED, ChangeValueMode::ABSOLUTE);
-	acceptPerk(defenderSideHero, BULWARK, "new-horizons:bulwarkOfTheMire.sharedCover");
-	defenderSideHero->setPrimarySkill(PrimarySkill::DEFENSE, 37, ChangeValueMode::ABSOLUTE);
-	gameState()->getMap().getTile(int3(4, 4, 0)).terrainType = TerrainId::SWAMP;
-
-	startBattle();
-	ASSERT_EQ(battle()->getTerrainType(), TerrainId::SWAMP);
-	auto * attacker = addStack(BattleSide::ATTACKER, creatureByName("core:angel"), BattleHex(80), 1000);
-	auto * cover = addStack(BattleSide::DEFENDER, creatureByName("core:angel"), BattleHex(81), 1000);
-	auto * defender = addStack(BattleSide::DEFENDER, creatureByName("core:angel"), BattleHex(82), 1000);
-	forceMaximumDamage(attacker);
-	cover->defending = true;
-	cover->bulwarkPreemptiveUsed = true;
-	defender->defending = true;
-	defender->bulwarkPreemptiveUsed = true;
-	const int battlecraftPercent = newHorizonsBattlecraft::defendReductionPercent(defenderSideHero);
-	const int bulwarkBase = newHorizonsBulwark::reductionBasisPoints(MasteryLevel::ADVANCED, 37, true);
-	const int bulwarkCombined = std::min(10000,
-		bulwarkBase + newHorizonsBulwark::sharedCoverBasisPoints(bulwarkBase));
-	ASSERT_EQ(battlecraftPercent, 20);
-	ASSERT_EQ(bulwarkBase, 1805);
-	ASSERT_EQ(bulwarkCombined, 2707);
-
-	const BattleAttackInfo attackInfo(attacker, defender, 0, false);
-	const auto withBreakthrough = battle()->calculateDmgRange(attackInfo).damage;
-	const auto baseline = withoutBreakthrough([&]
-	{
-		return battle()->calculateDmgRange(attackInfo).damage;
-	});
-	ASSERT_GT(baseline.max, 0);
-	const double expectedRatio = ((1.0 - battlecraftPercent * 0.5 / 100.0)
-		* (1.0 - bulwarkCombined * 0.5 / 10000.0))
-		/ ((1.0 - battlecraftPercent / 100.0) * (1.0 - bulwarkCombined / 10000.0));
-	EXPECT_NEAR(static_cast<double>(withBreakthrough.max) / baseline.max, expectedRatio, 0.01);
-
-	// A capped full-field value remains a half-field value under Breakthrough;
-	// the global reduction cap is applied after that scaling.
-	defenderSideHero->setSecSkillLevel(battlecraft, MasteryLevel::NONE, ChangeValueMode::ABSOLUTE);
-	defenderSideHero->setPrimarySkill(PrimarySkill::DEFENSE, 500, ChangeValueMode::ABSOLUTE);
-	const auto capWithBreakthrough = battle()->calculateDmgRange(attackInfo).damage.max;
-	const auto capWithoutBreakthrough = withoutBreakthrough([&]
-	{
-		return battle()->calculateDmgRange(attackInfo).damage.max;
-	});
-	ASSERT_GT(capWithoutBreakthrough, 0);
-	EXPECT_NEAR(static_cast<double>(capWithBreakthrough) / capWithoutBreakthrough, 2.5, 0.02);
 }

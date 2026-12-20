@@ -10,6 +10,8 @@
 #pragma once
 
 #include "mock/TinyMapGameTest.h"
+
+#include <functional>
 #include "FullGameSnapshotTypes.h"
 
 #include "../../../server/IGameServer.h"
@@ -45,6 +47,9 @@ public:
 	std::vector<RecordedCast> casts;
 	/// Authoritative turn routing and actions, recorded before applying each packet.
 	std::vector<BattleSetActiveStack> stackActivations;
+	/// Input-only completion is separate from logical activation receipts above.
+	std::vector<BattleSetActiveStack> inputReadyActivations;
+	std::vector<int64_t> inputReadyHealth;
 	std::vector<StartAction> startedActions;
 	std::vector<BattleHeroOrderStateChanged> orderStateUpdates;
 	/// Obstacle update receipts in packet order, copied before applying each packet.
@@ -66,6 +71,8 @@ public:
 	bool hasBothPlayersAtSameConnection(PlayerColor, PlayerColor) const override { return true; }
 	void sendPack(CPackForClient &, GameConnectionID) override {}
 	void applyPack(CPackForClient & pack) override;
+	/// Called with every packet before it is recorded and applied, when set.
+	std::function<void(const CPackForClient &)> beforeApply;
 
 	/// Casts of one spell, in the order they happened.
 	std::vector<RecordedCast> castsOf(const SpellID & spell) const;

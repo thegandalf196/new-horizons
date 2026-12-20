@@ -4,12 +4,15 @@
  * License: GNU General Public License v2.0 or later; see license.txt
  */
 #include "StdInc.h"
+#include "../../OriginalDataRequirement.h"
 #include "HeroCommandFixture.h"
+#include "../../hero/HistoricalLevelOfferFixture.h"
 
-#include "../../../AI/BattleAI/StackWithBonuses.h"
 #include "../../../lib/GameConstants.h"
 #include "../../../lib/GameLibrary.h"
 #include "../../../lib/GameSettings.h"
+#include "../../../lib/LeadershipMode.h"
+#include "../../../lib/StartInfo.h"
 #include "../../../lib/CSkillHandler.h"
 #include "../../../lib/battle/BattleInfo.h"
 #include "../../../lib/battle/CBattleInfoCallback.h"
@@ -23,6 +26,7 @@
 #include "../../../lib/entities/hero/CHero.h"
 #include "../../../lib/entities/hero/CHeroHandler.h"
 #include "../../../lib/entities/hero/NewHorizonsHeroRules.h"
+#include "../../../lib/entities/hero/NewHorizonsPerkRules.h"
 #include "../../../lib/gameState/CGameState.h"
 #include "../../../lib/mapObjects/CGHeroInstance.h"
 #include "../../../lib/modding/CModHandler.h"
@@ -39,7 +43,6 @@
 #include <tuple>
 #include <utility>
 #include <vector>
-#include "../../../AI/BattleAI/HypotheticBattle.h"
 
 namespace
 {
@@ -228,7 +231,8 @@ class NewHorizonsOffenseSpecialtyTest : public HeroCommandFixture
 {
 protected:
 	bool omitSkillSpecialtyRules = false;
-	bool requireExecutionerFixture = false;
+	bool automaticStartingExperience = false;
+	std::string rankSpecialist;
 
 	void SetUp() override
 	{
@@ -238,21 +242,44 @@ protected:
 			GTEST_SKIP() << "Requires the activated New Horizons preset";
 	}
 
+	void configureWorldInitialization(StartInfo & info, GameRandomizer &) const override
+	{
+		// The two 200-Pikeman attackers must share an unscaled damage baseline.
+		if(!rankSpecialist.empty())
+			info.extraOptionsInfo.leadershipMode = LeadershipMode::NO;
+	}
+
 	void mapLoaded(CMap * loaded) override
 	{
 		HeroCommandFixture::mapLoaded(loaded);
-		auto rules = JsonNode(JsonPath::builtin("config/newHorizonsHeroes"));
-		// This specialty fixture requires Executioner as its independent Basic perk.
-		// Crag Hack's ordinary profile selects Shock Assault at the same tier.
-		if(requireExecutionerFixture)
-			rules["startingSkills"]["startingDevelopmentProfiles"]["core:cragHack"]
-				["startingPerks"].Vector().front()["perk"].String() = std::string(EXECUTIONER_PERK_ID);
-		if(omitSkillSpecialtyRules)
+		// Owned heroes before persistent progression sample starting XP in initHero.
+		auto rules = automaticStartingExperience ? historicalLevelOffer::heroes()
+			: JsonNode(JsonPath::builtin("config/newHorizonsHeroes"));
+		if(automaticStartingExperience)
+			loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS, historicalLevelOffer::perks());
+		if(!rankSpecialist.empty())
 		{
-			rules.Struct().erase("skillSpecialties");
-			// Preserve an exact older snapshot instead of merging the new rule back in.
-			rules.setOverrideFlag(true);
+			// Author the single Basic perk before initialization. Gundula already has Executioner.
+			auto & starts = rules["startingSkills"]["startingPerkProfiles"][rankSpecialist].Vector();
+			ASSERT_EQ(starts.size(), 1u);
+			ASSERT_EQ(starts.front()["skill"].String(), OFFENSE_SKILL_ID);
+			auto & perk = starts.front()["perk"].String();
+			if(rankSpecialist == "core:cragHack")
+			{
+				ASSERT_EQ(perk, "new-horizons:offense.shockAssault");
+				perk = EXECUTIONER_PERK_ID;
+			}
+			else
+			{
+				ASSERT_EQ(perk, EXECUTIONER_PERK_ID);
+			}
 		}
+		// Both the converted and legacy Offence aliases predate their Stronghold replacements.
+		rules["revisedSpecialties"].Struct().erase("battleHungry");
+		rules["revisedSpecialties"].Struct().erase("victorsMomentum");
+		if(omitSkillSpecialtyRules)
+			rules.Struct().erase("skillSpecialties");
+		rules.setOverrideFlag(true);
 		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, std::move(rules));
 	}
 
@@ -317,8 +344,8 @@ protected:
 
 	void runAliasRankChecks(const char * specialistId)
 	{
-		requireExecutionerFixture = true;
-		startSpecialtyMap(specialistId);
+		rankSpecialist = specialistId;
+		ASSERT_NO_FATAL_FAILURE(startSpecialtyMap(specialistId));
 		auto * specialist = attackerSideHero;
 		auto * control = defenderSideHero;
 		ASSERT_EQ(specialist->getHeroType()->getJsonKey(), specialistId);
@@ -424,26 +451,6 @@ protected:
 			expectedDamage(rawDamage, specialtyBonuses.back() + UNRELATED_MELEE_BONUS + EXECUTIONER_BONUS));
 		EXPECT_GT(executionerForecast, expertForecast);
 
-		OffenseProjectionEnvironment environment(gameState());
-		std::shared_ptr<CBattleInfoCallback> callback(gameState(), battle());
-		HypotheticBattle projected(&environment, callback);
-		auto projectedAttacker = projected.getForUpdate(specialistAttack->unitId());
-		ASSERT_NE(projectedAttacker, nullptr);
-		const auto selector = coreOffenseDamageSelector();
-		const auto projectedCore = projectedAttacker->getBonuses(selector);
-		ASSERT_NE(projectedCore, nullptr);
-		ASSERT_EQ(projectedCore->size(), 1u);
-		EXPECT_EQ(projectedCore->front()->val, specialtyBonuses.back());
-		projectedAttacker->removeUnitBonus(selector);
-		const auto removedCore = projectedAttacker->getBonuses(selector);
-		EXPECT_TRUE(!removedCore || removedCore->empty());
-		EXPECT_EQ(projectedAttacker->valOfBonuses(BonusType::PERCENTAGE_DAMAGE_BOOST, meleeDamageSubtype()),
-			UNRELATED_MELEE_BONUS)
-			<< "The projected removal preserves an unrelated PERCENTAGE_DAMAGE_BOOST source";
-		const int64_t withoutCore = meleeForecast(*battle(), projectedAttacker.get(), specialistTarget);
-		EXPECT_EQ(withoutCore,
-			expectedDamage(rawDamage, UNRELATED_MELEE_BONUS + EXECUTIONER_BONUS))
-			<< "Hero rank does not restore the removed source-stamped core bonus in a projection";
 
 		activateForAttack(specialistAttack);
 		const auto * active = battle()->battleActiveUnit();
@@ -500,7 +507,9 @@ TEST_F(NewHorizonsOffenseSpecialtyTest, GundulaScalesOnlyCoreOffenseAtEveryRank)
 
 TEST_F(NewHorizonsOffenseSpecialtyTest, InitialExperienceSamplerSeesTheSavedOffenseSpecialty)
 {
-	startSpecialtyMap("core:cragHack");
+	automaticStartingExperience = true;
+	ASSERT_NO_FATAL_FAILURE(startSpecialtyMap("core:cragHack"));
+	ASSERT_FALSE(newHorizonsHeroes::usesPersistentHeroProgression(gameState()->getHeroPerkRules()));
 	const auto * type = attackerSideHero->getHeroType();
 	ASSERT_TRUE(type->secondarySkillSpecialtyAlias);
 
@@ -552,7 +561,9 @@ TEST_F(NewHorizonsOffenseSpecialtyTest, MissingSavedRulePreservesLegacyAliasWith
 	EXPECT_EQ(specialtyMarkerCount(*loaded), 0);
 }
 
-TEST(NewHorizonsOffenseSpecialtyRulesTest, CurrentAndOlderSupportedListsRemainValidAndInvalidListsReject)
+using NewHorizonsOffenseSpecialtyRulesTest = vcmiTestData::OriginalDataTest;
+
+TEST_F(NewHorizonsOffenseSpecialtyRulesTest, CurrentAndOlderSupportedListsRemainValidAndInvalidListsReject)
 {
 	auto rules = JsonNode(JsonPath::builtin("config/newHorizonsHeroes"));
 	ASSERT_NO_THROW(newHorizonsHeroes::validateHeroRules(rules, true));

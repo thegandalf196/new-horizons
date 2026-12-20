@@ -36,22 +36,6 @@ TEST(NewHorizonsSkeletonRecoverySerialization, CurrentCodecKeepsOwnFormsWithoutF
 	EXPECT_FALSE(restored.empty());
 }
 
-TEST(NewHorizonsSkeletonRecoverySerialization, PreviousWritersRejectBeforeDirectAndPacketPrefixes)
-{
-	auto value = ownRecovery();
-	CMemorySerializer direct;
-	direct.oser.version = ESerializationVersion::NEW_HORIZONS_REVISED_ORDERS;
-	EXPECT_THROW(value.serialize(direct.oser), std::runtime_error);
-	EXPECT_TRUE(direct.extractBuffer().empty());
-	BattleResultsApplied packet;
-	packet.battleID = BattleID(0);
-	packet.necromancy = value;
-	CMemorySerializer envelope;
-	envelope.oser.version = ESerializationVersion::NEW_HORIZONS_REVISED_ORDERS;
-	EXPECT_THROW(packet.serialize(envelope.oser), std::runtime_error);
-	EXPECT_TRUE(envelope.extractBuffer().empty());
-}
-
 TEST(NewHorizonsSkeletonRecoverySerialization, PreviousReaderClearsReusedRecoveryWithoutLosingOldFields)
 {
 	newHorizonsNecromancy::NecromancyResult legacy;

@@ -114,6 +114,11 @@ JsonNode historicalHealingSpecialtyRules()
 	// Specialty-only oracles select Healer explicitly after the unmodified base.
 	// Later starting profiles would preselect Healer/Benediction before testing.
 	rules["startingSkills"].Struct().erase("startingDevelopmentProfiles");
+	rules["startingSkills"].Struct().erase("startingPerksPolicyVersion");
+	rules["startingSkills"].Struct().erase("startingPerkProfiles");
+	// These scenarios deliberately exercise the earlier spell specialties.
+	for(const auto * replacement : {"livingRemedy", "benedictionOfArms", "plaguebearer", "soulBinder"})
+		rules["revisedSpecialties"].Struct().erase(replacement);
 	// Partial historical spell lists do not admit the later Phantom conversion
 	// or starting replacements that require identities deliberately omitted here.
 	rules.Struct().erase("remainingSpellSpecialtyReplacements");
@@ -126,6 +131,9 @@ JsonNode historicalHealingSpecialtyRules()
 class NewHorizonsHealingSpecialtyTest : public HeroCommandFixture
 {
 protected:
+	/// The world's random starting skills, artifacts and town specializations
+	/// are pinned, so the exact rates and costs below do not depend on the clock.
+	void configureWorldInitialization(StartInfo &, GameRandomizer & rng) const override { rng.setSeed(1337); }
 	bool enableNonDamageSpecialtyRules = true;
 	bool includeResurrectionSpecialty = false;
 	bool includeBlessSpecialty = false;
@@ -135,6 +143,7 @@ protected:
 
 	void SetUp() override
 	{
+		useRevisedOrders = true; // Current combat environment; spell/specialty captures stay suite-specific.
 		HeroCommandFixture::SetUp();
 		if(!vstd::contains(LIBRARY->modh->getActiveMods(), GameConstants::NEW_HORIZONS_MOD_SCOPE))
 			GTEST_SKIP() << "Requires the activated New Horizons preset";
@@ -145,8 +154,14 @@ protected:
 		HeroCommandFixture::mapLoaded(loaded);
 		loaded->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS,
 			JsonNode(JsonPath::builtin("config/newHorizonsMagic")));
-		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS,
-			JsonNode(JsonPath::builtin("config/newHorizonsPerks")));
+		JsonNode perks(JsonPath::builtin("config/newHorizonsPerks"));
+		if(includeBlessSpecialty)
+		{
+			// Both Bless subjects consume authored XP before the first turn.
+			perks.Struct().erase("fourOfferProgressionVersion");
+			perks.setOverrideFlag(true);
+		}
+		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS, perks);
 
 		JsonNode heroRules = historicalHealingSpecialtyRules();
 		if(enableNonDamageSpecialtyRules)

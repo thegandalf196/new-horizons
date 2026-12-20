@@ -44,4 +44,11 @@ struct DLL_LINKAGE StatusSnapshot
 /// Battlefield consumers choose their recipient set and capture all snapshots
 /// before applying effects; this query does not impose damage-target legality.
 DLL_LINKAGE StatusSnapshot snapshot(const battle::Unit & unit);
+
+/// Keys of the registered spells that must have a row in the Resistance
+/// effect table: every negative magical spell of the game's own content
+/// (core and New Horizons) whose data applies a timed effect, and every spell
+/// of the runtime producer components above. A third-party mod's spell is not
+/// required: without a row its effect shortens as an on/off one.
+DLL_LINKAGE std::vector<std::string> hostileTimedSpellKeys();
 }

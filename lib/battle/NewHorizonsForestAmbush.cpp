@@ -1,8 +1,10 @@
 /* Part of VCMI / New Horizons. GPL v2.0 or later; see license.txt. */
 #include "StdInc.h"
 #include "NewHorizonsForestAmbush.h"
+#include "NewHorizonsSylvanAmbush.h"
 #include "CUnitState.h"
 #include "CBattleInfoCallback.h"
+#include "NewHorizonsCombatSkills.h"
 #include "../entities/hero/NewHorizonsForestAmbush.h"
 #include "../CCreatureHandler.h"
 namespace newHorizonsForestAmbush
@@ -28,15 +30,19 @@ bool concealed(const battle::Unit * unit)
 	const auto * state = dynamic_cast<const battle::CUnitState *>(unit);
 	return state && state->alive() && !state->isGhost() && state->forestAmbush.concealed;
 }
-bool protectsDirectTarget(const battle::Unit * unit)
+bool protectsFromMelee(const battle::Unit * unit)
 {
 	return unit && (unit->hasBonusOfType(BonusType::SANCTIFIED) || concealed(unit));
+}
+bool protectsFromRangedOrSpell(const battle::Unit * unit)
+{
+	return protectsFromMelee(unit) || newHorizonsSylvanAmbush::concealed(unit);
 }
 int shotLuck(const CBattleInfoCallback & battle, const battle::Unit * unit, bool shooting)
 {
 	const auto * state = dynamic_cast<const battle::CUnitState *>(unit);
 	if(!shooting || !state || !entitled(battle, unit)
-		|| unit->hasBonusOfType(BonusType::SPELL_LIKE_ATTACK))
+		|| newHorizonsCombatSkills::isMagicShot(unit, shooting))
 		return 0;
 	const auto * active = battle.battleActiveUnit();
 	const bool ready = state->forestAmbush.concealed || (state->forestAmbush.shotPending

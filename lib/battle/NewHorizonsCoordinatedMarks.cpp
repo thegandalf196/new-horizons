@@ -9,12 +9,17 @@
 #include "../bonuses/BonusParameters.h"
 #include "../bonuses/BonusList.h"
 #include "../entities/hero/NewHorizonsOrdinaryCreatureSpecialties.h"
+#include "../entities/hero/NewHorizonsDungeonSpecialties.h"
+#include "../mapObjects/CGHeroInstance.h"
+#include "../texts/MetaString.h"
 #include <stdexcept>
 namespace newHorizonsCoordinatedMarks
 {
 namespace
 {
 constexpr auto consecrated = "new-horizons:ordinary-creature-specialty:core:ingham:consecratedTarget";
+constexpr auto featheredDenial = "new-horizons:ordinary-creature-specialty:core:lorelei:featheredFeintDenial";
+bool isDenial(const Bonus & bonus) { return bonus.stacking == featheredDenial; }
 constexpr auto feathered = "new-horizons:ordinary-creature-specialty:core:lorelei:featheredFeint";
 bool isConsecrated(const Bonus & bonus) { return bonus.stacking == consecrated; }
 const char * heroIdentity(bool shot) { return shot ? "core:ingham" : "core:lorelei"; }
@@ -24,12 +29,16 @@ bool family(const battle::Unit & unit, const char * key)
 	const auto base = CreatureID(CreatureID::decode(key));
 	return unit.unitType() && (unit.creatureId() == base || base.toCreature()->isMyDirectOrIndirectUpgrade(unit.unitType()));
 }
-bool primaryPhysical(const CBattleInfoCallback & battle, const BattleAttackInfo & attack)
+bool primaryStrike(const CBattleInfoCallback & battle, const BattleAttackInfo & attack)
 {
-	return attack.attacker && attack.defender && attack.physicalDamage && !attack.secondaryAttack
+	return attack.attacker && attack.defender && (attack.physicalDamage || attack.magicShot) && !attack.secondaryAttack
 		&& !attack.bracePreemptive && attack.preemptiveDamagePercent == 0 && attack.cleaveDamagePercent == 0
 		&& newHorizonsCombatSkills::isOrdinaryCreatureAttacker(attack.attacker)
 		&& battle.battleGetOwner(attack.attacker) != battle.battleGetOwner(attack.defender);
+}
+bool primaryPhysical(const CBattleInfoCallback & battle, const BattleAttackInfo & attack)
+{
+	return attack.physicalDamage && primaryStrike(battle, attack);
 }
 int coefficient(const CBattleInfoCallback & battle, const battle::Unit & actor, bool shot)
 {
@@ -38,27 +47,39 @@ int coefficient(const CBattleInfoCallback & battle, const battle::Unit & actor, 
 std::shared_ptr<Bonus> marker(const CBattleInfoCallback & battle, const battle::Unit & actor, bool shot)
 {
 	const auto side = battle.playerToSide(battle.battleGetOwner(&actor));
-	const int value = coefficient(battle, actor, shot);
+	const auto * hero = battle.battleGetOwnerHero(&actor);
+	const auto * revised = shot ? nullptr : newHorizonsHeroes::dungeonRules(hero, "core:lorelei");
+	const bool denial = revised && revised->featheredFeint;
+	const int value = denial ? std::min(revised->featheredFeint->maximumAttacks,
+		revised->featheredFeint->attacks + static_cast<int>(hero->level) / revised->featheredFeint->levelsPerAdditionalAttack)
+		: coefficient(battle, actor, shot);
 	if(value <= 0 || (side != BattleSide::ATTACKER && side != BattleSide::DEFENDER)
 		|| actor.unitId() > static_cast<uint32_t>(std::numeric_limits<int32_t>::max()))
 		return nullptr;
 	auto result = std::make_shared<Bonus>(BonusDuration::N_TURNS, BonusType::NONE, BonusSource::HERO_SPECIAL,
 		value, BonusSourceID(HeroTypeID(HeroTypeID::decode(heroIdentity(shot)))), BonusSubtypeID(), BonusValueType::BASE_NUMBER);
 	result->turnsRemain = 1;
-	result->stacking = shot ? consecrated : feathered;
-	result->statusIdentity = statusIdentity(shot);
+	result->stacking = shot ? consecrated : denial ? featheredDenial : feathered;
+	result->statusIdentity = denial ? "featheredFeintDenial" : statusIdentity(shot);
 	result->statusTags = {BonusStatusTag::DEBUFF, BonusStatusTag::NON_TRANSFERABLE};
 	result->abilityDescriptor = creatureAbility::nativeAffliction(creatureAbility::Native::COORDINATED_MARK,
 		creatureAbility::Family::CREATURE_ABILITY, battle.battleGetOwner(&actor));
 	result->parameters = std::make_shared<BonusParameters>(std::vector<int32_t>{static_cast<int32_t>(side), static_cast<int32_t>(actor.unitId())});
+	if(denial)
+	{
+		result->description.appendRawString("Feathered Feint: the next " + std::to_string(value)
+			+ " primary attacks this round by another friendly stack receive no retaliation.");
+		return result;
+	}
 	result->description.appendRawString(shot
 		? "Consecrated Target: the next allied primary melee strike ignores " + std::to_string(value) + "% Creature Defense this round."
-		: "Feathered Feint: the next different allied primary physical attacker ignores " + std::to_string(value) + "% of physical protection this round.");
+		: "Feathered Feint: the next different allied primary physical attacker ignores " + std::to_string(std::min(15, value / 2))
+			+ " percentage points of Melee and Ranged Resistance this round.");
 	return result;
 }
 bool applies(const CBattleInfoCallback & battle, const BattleAttackInfo & attack, const Bonus & bonus)
 {
-	if(!isMark(&bonus) || bonus.turnsRemain <= 0)
+	if(!isMark(&bonus) || bonus.turnsRemain <= 0 || (isDenial(bonus) && attack.retaliation))
 		return false;
 	const auto & provenance = bonus.parameters->toVector();
 	return provenance[0] == static_cast<int32_t>(battle.playerToSide(battle.battleGetOwner(attack.attacker)))
@@ -68,7 +89,7 @@ bool applies(const CBattleInfoCallback & battle, const BattleAttackInfo & attack
 }
 bool isMark(const Bonus * bonus)
 {
-	if(!bonus || (bonus->stacking != consecrated && bonus->stacking != feathered))
+	if(!bonus || (bonus->stacking != consecrated && bonus->stacking != feathered && bonus->stacking != featheredDenial))
 		return false;
 	const bool shot = isConsecrated(*bonus);
 	bool validParameters = false;
@@ -86,7 +107,8 @@ bool isMark(const Bonus * bonus)
 		|| bonus->subtype != BonusSubtypeID() || bonus->targetSourceType != BonusSource::OTHER
 		|| bonus->effectRange != BonusLimitEffect::NO_LIMIT || bonus->appliedByEnemy || bonus->hidden
 		|| bonus->bonusOwner != PlayerColor::CANNOT_DETERMINE || bonus->spellCasterOwner != PlayerColor::CANNOT_DETERMINE
-		|| bonus->statusIdentity != statusIdentity(shot) || !validParameters
+		|| bonus->statusIdentity != (isDenial(*bonus) ? "featheredFeintDenial" : statusIdentity(shot)) || !validParameters
+		|| (isDenial(*bonus) && bonus->val > 3)
 		|| bonus->statusTags.size() != 2 || bonus->statusTags[0] != BonusStatusTag::DEBUFF
 		|| bonus->statusTags[1] != BonusStatusTag::NON_TRANSFERABLE
 		|| bonus->limiter || bonus->propagator || bonus->updater || bonus->propagationUpdater || !bonus->customIconPath.empty())
@@ -104,7 +126,7 @@ Penetration penetration(const CBattleInfoCallback & battle, const BattleAttackIn
 		return result;
 	const auto bonuses = attack.defender->getBonusesOfType(BonusType::NONE);
 	for(const auto & bonus : *bonuses)
-		if(applies(battle, attack, *bonus))
+		if(applies(battle, attack, *bonus) && !isDenial(*bonus))
 		{
 			auto & percent = isConsecrated(*bonus) ? result.creatureDefensePercent : result.physicalProtectionPercent;
 			percent = std::max(percent, bonus->val);
@@ -119,6 +141,29 @@ int physicalProtectionIgnorePercent(const CBattleInfoCallback & battle, const Ba
 {
 	return penetration(battle, attack).physicalProtectionPercent;
 }
+bool deniesRetaliation(const CBattleInfoCallback & battle, const BattleAttackInfo & attack)
+{
+	if(!primaryPhysical(battle, attack) || attack.retaliation || !attack.defender->hasBonusOfType(BonusType::NONE))
+		return false;
+	const auto bonuses = attack.defender->getBonusesOfType(BonusType::NONE);
+	return std::ranges::any_of(*bonuses, [&](const auto & bonus)
+		{ return isDenial(*bonus) && applies(battle, attack, *bonus); });
+}
+std::vector<Bonus> remaining(const CBattleInfoCallback & battle, const BattleAttackInfo & attack)
+{
+	std::vector<Bonus> result;
+	if(!primaryPhysical(battle, attack) || !attack.defender->hasBonusOfType(BonusType::NONE)) return result;
+	const auto bonuses = attack.defender->getBonusesOfType(BonusType::NONE);
+	for(const auto & bonus : *bonuses)
+		if(isDenial(*bonus) && applies(battle, attack, *bonus) && bonus->val > 1)
+		{
+			result.push_back(*bonus);
+			--result.back().val;
+			result.back().description = MetaString::createFromRawString("Feathered Feint: the next "
+				+ std::to_string(result.back().val) + " primary attacks this round by another friendly stack receive no retaliation.");
+		}
+	return result;
+}
 std::vector<Bonus> consumed(const CBattleInfoCallback & battle, const BattleAttackInfo & attack)
 {
 	std::vector<Bonus> result;
@@ -132,23 +177,28 @@ std::vector<Bonus> consumed(const CBattleInfoCallback & battle, const BattleAtta
 }
 std::shared_ptr<Bonus> consecratingShot(const CBattleInfoCallback & battle, const BattleAttackInfo & attack)
 {
-	if(!primaryPhysical(battle, attack) || !attack.shooting || attack.retaliation
+	if(!primaryStrike(battle, attack) || !attack.shooting || attack.retaliation
 		|| !family(*attack.attacker, "core:monk"))
 		return nullptr;
 	return marker(battle, *attack.attacker, true);
 }
 bool canMarkReturn(const CBattleInfoCallback & battle, const battle::Unit & actor)
 {
+	const auto * rows = newHorizonsHeroes::dungeonRules(battle.battleGetOwnerHero(&actor), "core:lorelei");
 	return family(actor, "core:harpy") && newHorizonsCombatSkills::isOrdinaryCreatureAttacker(&actor)
-		&& coefficient(battle, actor, false) > 0;
+		&& ((rows && rows->featheredFeint) || coefficient(battle, actor, false) > 0);
 }
 bool needsProjection(const CBattleInfoCallback & battle, const BattleAttackInfo & attack)
 {
-	if(!primaryPhysical(battle, attack))
+	if(!primaryStrike(battle, attack))
 		return false;
-	return hasMark(*attack.defender) || (!attack.shooting && hasMark(*attack.attacker)) || (attack.shooting && !attack.retaliation
-		&& family(*attack.attacker, "core:monk") && coefficient(battle, *attack.attacker, true) > 0)
-		|| (!attack.shooting && !attack.retaliation && canMarkReturn(battle, *attack.attacker));
+	if(attack.physicalDamage && (hasMark(*attack.defender) || (!attack.shooting && hasMark(*attack.attacker))))
+		return true;
+	if(attack.retaliation)
+		return false;
+	if(attack.shooting)
+		return family(*attack.attacker, "core:monk") && coefficient(battle, *attack.attacker, true) > 0;
+	return attack.physicalDamage && canMarkReturn(battle, *attack.attacker);
 }
 newHorizonsOrdinaryStrike::EffectPlan prepareReturn(const CBattleInfoCallback & battle,
 	const battle::Unit & actor, const battle::Unit & victim)

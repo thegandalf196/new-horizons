@@ -149,9 +149,10 @@ public:
 	/// Additional mana selected for a spell-specific cast option.  The default
 	/// keeps old callers and non-Sorcery spells unchanged.
 	virtual OptionalValue getOvercharge() const { return std::nullopt; }
-	/// Optional New Horizons Cure source identity; NONE is the heal-only choice.
+	/// Reserved historical Cure selection metadata; current casts require NONE.
 	virtual SpellID getCureAffliction() const { return SpellID::NONE; }
 	virtual std::string getCurePhysicalAffliction() const { return {}; }
+	virtual std::string getCureProjectionKind() const { return {}; }
 	virtual std::vector<std::pair<int32_t, SpellID>> getPurifyChoices() const { return {}; }
 	/// Server-side passive effects such as canonical Fire Wall may explicitly
 	/// target either side.  Ordinary casts retain their spell-defined smart
@@ -200,6 +201,7 @@ public:
 	OptionalValue getOvercharge() const override;
 	SpellID getCureAffliction() const override;
 	std::string getCurePhysicalAffliction() const override;
+	std::string getCureProjectionKind() const override;
 	std::vector<std::pair<int32_t, SpellID>> getPurifyChoices() const override;
 	bool getForceNonSmartTargeting() const override;
 	bool getSelectiveDispel() const override;
@@ -220,6 +222,8 @@ public:
 	void setOvercharge(Value value);
 	void setCureAffliction(SpellID value);
 	void setCurePhysicalAffliction(std::string value);
+	/// Internal detached evaluation outcome, never a submitted action or accepted live cast option.
+	void setCureProjectionKind(std::string value);
 	void setPurifyChoices(std::vector<std::pair<int32_t, SpellID>> value);
 	void setForceNonSmartTargeting(bool value);
 	void setSelectiveDispel(bool value);
@@ -262,9 +266,10 @@ private:
 	OptionalValue64 effectValue;
 	///Additional mana selected for a spell-specific cast option.
 	OptionalValue overcharge;
-	///Optional New Horizons Cure source group selected by the player.
+	/// Reserved historical Cure source selection, retained for wire compatibility.
 	SpellID cureAffliction = SpellID::NONE;
 	std::string curePhysicalAffliction;
+	std::string cureProjectionKind;
 	std::vector<std::pair<int32_t, SpellID>> purifyChoices;
 	bool forceNonSmartTargeting = false;
 	bool selectiveDispel = false;
@@ -455,6 +460,7 @@ public:
 	virtual bool isNewHorizonsResurrection() const { return false; }
 	virtual SpellID getCureAffliction() const { return SpellID::NONE; }
 	virtual std::string getCurePhysicalAffliction() const { return {}; }
+	virtual std::string getCureProjectionKind() const { return {}; }
 	virtual std::vector<std::pair<int32_t, SpellID>> getPurifyChoices() const { return {}; }
 	virtual bool isMassSlow() const { return false; }
 	/// Selected Shadow Gift tier and shared preview calculations. Invalid or
@@ -528,6 +534,9 @@ public:
 	virtual bool isMagicalEffect() const = 0;
 
 	virtual int64_t adjustEffectValue(const battle::Unit * target) const = 0;
+	/// Damage of this spell on the target that Magic Resistance kept out (not
+	/// Spell Grounding). Zero without the Resistance rules.
+	virtual int64_t magicResistancePreventedDamage(const battle::Unit * target) const { return 0; }
 	/// Only creature-active direct damage inherits Morale or an active Second Wind output.
 	virtual int32_t getDirectCreatureActivationDamagePercent() const { return 100; }
 	/// Exact producer-scoped multiplier, independent of Morale/Second Wind output.
@@ -557,6 +566,7 @@ public:
 		int32_t coefficientBasisPoints, int32_t damageSpecialtyPercent) const;
 	/// Complete per-cast Frailty loss in basis points, before its cumulative cap.
 	int32_t getFrailtyDefenseLossBasisPoints() const;
+	virtual int32_t getFrailtyRecipientMultiplierBasisPoints(const battle::Unit *) const { return 10000; }
 	int64_t getHexOfPainFlatDamage() const;
 	int64_t getDivineRetributionCap(const battle::Unit * recipient) const;
 	int64_t getRecipientDivineRetributionCap(const battle::Unit * recipient) const;
@@ -634,6 +644,7 @@ public:
 	IBattleCast::Value getOvercharge() const override;
 	SpellID getCureAffliction() const override;
 	std::string getCurePhysicalAffliction() const override;
+	std::string getCureProjectionKind() const override;
 	std::vector<std::pair<int32_t, SpellID>> getPurifyChoices() const override;
 	bool isSelectiveDispel() const override;
 	bool isNewHorizonsCure() const override;
@@ -670,6 +681,7 @@ public:
 	bool isMagicalEffect() const override;
 
 	int64_t adjustEffectValue(const battle::Unit * target) const override;
+	int64_t magicResistancePreventedDamage(const battle::Unit * target) const override;
 	int32_t getDirectCreatureActivationDamagePercent() const override;
 	int32_t getInspirationalLeaderCreatureDamagePercent() const override;
 	int64_t adjustEffectValueBeforeExecution(const battle::Unit * target) const override;
@@ -699,7 +711,8 @@ protected:
 	newHorizonsMetamagic::CastProfile metamagicCastProfile;
 	/// Register only at an accepted execution seam, never during UI prediction.
 	void registerOverwhelmingFormulaCast(ServerCallback * server);
-	int64_t adjustEffectValueImpl(const battle::Unit * target, bool applyExecution) const;
+	/// `prevented` receives what Magic Resistance kept out of the hit, when asked.
+	int64_t adjustEffectValueImpl(const battle::Unit * target, bool applyExecution, int64_t * prevented = nullptr) const;
 	bool forceNonSmartTargeting = false;
 	bool usesNewHorizonsBerserkTargeting() const;
 	bool usesNewHorizonsDispelRules() const;
@@ -712,6 +725,9 @@ private:
 	newHorizonsHeroes::SpellcraftCastContext spellcraftContext;
 	int32_t herbalSurgeonRegenerationPercent = 0;
 	void captureOriginalSpellSpecialties(const IBattleCast * event);
+	void initializeHeroCastContext(const IBattleCast * event);
+	void initializeCastPower(const IBattleCast * event);
+	void initializeEffectValue(const IBattleCast * event);
 	int32_t spellcraftCoefficient(newHorizonsHeroes::SpellcraftComponent component) const;
     IBattleCast::Value rangeLevel;
 	IBattleCast::Value effectLevel;
@@ -721,6 +737,7 @@ private:
 	/// First-cast Arcane Focus captured before BattleSpellCast marks completion.
 	int32_t arcaneFocusBonusPercent = 0;
 	int32_t crossSchoolFormulaBonusPercent = 0;
+	int32_t kindlingBonusBasisPoints = 0;
 	int32_t concentrationBonusPercent = 0;
 	bool extendSpellEligible = false;
 	/// Consecrated Casting's Spell Power component bonus captured for this cast.
@@ -741,6 +758,7 @@ private:
 	IBattleCast::Value overcharge = 0;
 	SpellID cureAffliction = SpellID::NONE;
 	std::string curePhysicalAffliction;
+	std::string cureProjectionKind;
 	std::vector<std::pair<int32_t, SpellID>> purifyChoices;
 	bool selectiveDispel = false;
 	bool massSlow = false;

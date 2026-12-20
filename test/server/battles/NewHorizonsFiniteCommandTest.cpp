@@ -1,6 +1,9 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
+#include "../../OriginalDataRequirement.h"
 #include "HeroCommandFixture.h"
+#include "HistoricalOrderFixture.h"
+#include "HistoricalLeadershipOrderRules.h"
 #include "../../../lib/battle/NewHorizonsCommandResources.h"
 #include "../../../lib/battle/NewHorizonsHeroicSpirit.h"
 #include "../../../lib/battle/HeroCommandCoefficient.h"
@@ -65,7 +68,19 @@ TEST(NewHorizonsCommandResources, HeroMoraleEfficiencyUsesPercentagePointsAndCap
 class NewHorizonsFiniteCommandTest : public HeroCommandFixture
 {
 protected:
-	NewHorizonsFiniteCommandTest() { useRevisedOrders = true; }
+	bool finite = false;
+	void mapLoaded(CMap * map) override
+	{
+		if(!finite)
+		{
+			HeroCommandFixture::mapLoaded(map);
+			return;
+		}
+		TinyMapGameTest::mapLoaded(map);
+		historicalOrderTest::install(*map, historicalLeadershipOrderRules());
+		ASSERT_TRUE(newHorizonsCommand::usesFiniteResources(
+			map->getSettings().getValue(EGameSettings::COMBAT_HERO_COMMANDS)));
+	}
 	void commandPerk(const char * id, int rank)
 	{
 		const SecondarySkill skill(SecondarySkill::decode("new-horizons:command"));
@@ -76,6 +91,7 @@ protected:
 };
 TEST_F(NewHorizonsFiniteCommandTest, AcceptedOrderPaysOneAndInvalidSecondOrderPaysNothing)
 {
+	finite = true;
 	ASSERT_NO_FATAL_FAILURE(prepareCommands());
 	const auto before = battle()->getCommandResources(BattleSide::ATTACKER);
 	ASSERT_TRUE(before.initialized);
@@ -88,6 +104,7 @@ TEST_F(NewHorizonsFiniteCommandTest, AcceptedOrderPaysOneAndInvalidSecondOrderPa
 }
 TEST_F(NewHorizonsFiniteCommandTest, EmptyPoolBlocksOrdersButNotHeroSpellAllowance)
 {
+	finite = true;
 	ASSERT_NO_FATAL_FAILURE(prepareCommands(true));
 	auto exhausted = battle()->getCommandResources(BattleSide::ATTACKER);
 	exhausted.remaining = 0;
@@ -99,14 +116,18 @@ TEST_F(NewHorizonsFiniteCommandTest, EmptyPoolBlocksOrdersButNotHeroSpellAllowan
 }
 TEST_F(NewHorizonsFiniteCommandTest, RoundAdvanceDoesNotRegenerateCommand)
 {
+	finite = true;
 	ASSERT_NO_FATAL_FAILURE(prepareCommands());
 	ASSERT_TRUE(issue(HeroCommand::CHARGE));
 	const auto paid = battle()->getCommandResources(BattleSide::ATTACKER);
+	ASSERT_TRUE(paid.initialized);
+	ASSERT_EQ(paid.remaining, paid.maximum - 1);
 	advanceRound();
 	EXPECT_EQ(battle()->getCommandResources(BattleSide::ATTACKER), paid);
 }
 TEST_F(NewHorizonsFiniteCommandTest, BattlePlanAddsCapacityWithoutOpeningOrder)
 {
+	finite = true;
 	startGame();
 	ASSERT_NO_FATAL_FAILURE(commandPerk("new-horizons:command.battlePlan", MasteryLevel::BASIC));
 	startBattle();
@@ -117,6 +138,7 @@ TEST_F(NewHorizonsFiniteCommandTest, BattlePlanAddsCapacityWithoutOpeningOrder)
 }
 TEST_F(NewHorizonsFiniteCommandTest, GrandMarshalChangesActualLeadershipOnce)
 {
+	finite = true;
 	startGame();
 	ASSERT_NO_FATAL_FAILURE(commandPerk("new-horizons:command.battlePlan", MasteryLevel::BASIC));
 	ASSERT_NO_FATAL_FAILURE(commandPerk("new-horizons:command.veteranCommander", MasteryLevel::ADVANCED));
@@ -133,6 +155,7 @@ TEST_F(NewHorizonsFiniteCommandTest, GrandMarshalChangesActualLeadershipOnce)
 }
 TEST_F(NewHorizonsFiniteCommandTest, MasterCommanderAddsOnlyAttributeEfficiency)
 {
+	finite = true;
 	startGame();
 	ASSERT_NO_FATAL_FAILURE(commandPerk("new-horizons:command.aggressiveCommander", MasteryLevel::BASIC));
 	ASSERT_NO_FATAL_FAILURE(commandPerk("new-horizons:command.veteranCommander", MasteryLevel::ADVANCED));
@@ -205,17 +228,26 @@ TEST_F(NewHorizonsFiniteCommandTest, HeroicSpiritSnapshotsHeroMoraleAndCreatesNo
 
 TEST(NewHorizonsCommandResources, FullCurrentCapturesRequireFiniteCommandMarkers)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	const JsonNode combat(JsonPath::builtin("config/newHorizonsCombat"));
-	auto orders = combat["combat"]["heroCommands"];
-	ASSERT_NO_THROW(heroCommands::validateRules(orders));
-	orders.Struct().erase("commandResourcePolicyVersion");
-	EXPECT_FALSE(newHorizonsCommand::usesRules(orders));
-	EXPECT_FALSE(heroCommands::supportedByRules(orders, HeroCommand::CHARGE));
-	EXPECT_THROW(heroCommands::validateRules(orders), std::runtime_error);
-	auto perks = JsonNode(JsonPath::builtin("config/newHorizonsPerks"));
-	ASSERT_NO_THROW(newHorizonsHeroes::validatePerkRules(perks));
-	perks.Struct().erase("commandPolicyVersion");
-	EXPECT_THROW(newHorizonsHeroes::validatePerkRules(perks), std::runtime_error);
+	for(const bool finite : {false, true})
+	{
+		SCOPED_TRACE(finite);
+		auto orders = finite ? historicalLeadershipOrderRules() : combat["combat"]["heroCommands"];
+		ASSERT_NO_THROW(heroCommands::validateRules(orders));
+		ASSERT_TRUE(newHorizonsCommand::usesRules(orders));
+		ASSERT_TRUE(heroCommands::supportedByRules(orders, HeroCommand::CHARGE));
+		ASSERT_EQ(orders.Struct().erase(finite ? "commandResourcePolicyVersion" : "warfarePolicyVersion"), 1u);
+		EXPECT_FALSE(newHorizonsCommand::usesRules(orders));
+		EXPECT_FALSE(heroCommands::supportedByRules(orders, HeroCommand::CHARGE));
+		EXPECT_THROW(heroCommands::validateRules(orders), std::runtime_error);
+		auto perks = JsonNode(JsonPath::builtin(finite ? "test/newHorizonsHistoricalHeroLuckPerks" : "config/newHorizonsPerks"));
+		if(finite)
+			perks["commandPolicyVersion"].Integer() = 1;
+		ASSERT_NO_THROW(newHorizonsHeroes::validatePerkRules(perks));
+		ASSERT_EQ(perks.Struct().erase(finite ? "commandPolicyVersion" : "warfarePolicyVersion"), 1u);
+		EXPECT_THROW(newHorizonsHeroes::validatePerkRules(perks), std::runtime_error);
+	}
 	EXPECT_NO_THROW(heroCommands::validateRules(JsonNode()));
 	EXPECT_NO_THROW(newHorizonsHeroes::validatePerkRules(JsonNode()));
 }

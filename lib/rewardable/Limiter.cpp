@@ -24,6 +24,7 @@
 #include "../spells/NewHorizonsMagic.h"
 #include "../networkPacks/Component.h"
 #include "../serializer/JsonSerializeFormat.h"
+#include "../entities/hero/LeadershipModeContent.h"
 
 Rewardable::Limiter::Limiter()
 	: dayOfWeek(0)
@@ -149,7 +150,7 @@ bool Rewardable::Limiter::heroAllowed(const CGHeroInstance * hero) const
 
 	for(const auto & skill : secondary)
 	{
-		const auto replaced = newHorizonsMagic::replacementSkill(hero->getMagicRules(), skill.first);
+		const auto replaced = leadershipModeContent::grantedSkill(hero->cb, newHorizonsMagic::replacementSkill(hero->getMagicRules(), skill.first));
 		const auto effective = hero->compiledDevelopment()->normalizeRewardSkill(replaced);
 		if(!effective)
 			return false;
@@ -303,7 +304,7 @@ void Rewardable::Limiter::loadComponents(std::vector<Component> & comps,
 
 	for(const auto & entry : secondary)
 	{
-		const auto replaced = h ? newHorizonsMagic::replacementSkill(h->getMagicRules(), entry.first) : entry.first;
+		const auto replaced = h ? leadershipModeContent::grantedSkill(h->cb, newHorizonsMagic::replacementSkill(h->getMagicRules(), entry.first)) : entry.first;
 		const auto skill = h
 			? h->compiledDevelopment()->normalizeRewardSkill(replaced)
 			: std::optional<SecondarySkill>(replaced);

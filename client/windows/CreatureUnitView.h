@@ -51,6 +51,8 @@ public:
 	std::optional<newHorizonsCreatures::CreatureCategoryView> category;
 
 	// misc fields
+	/// A deployed faction Cart or Tent shows its own item name instead of the creature's.
+	std::string machineName;
 	unsigned int creatureCount;
 	bool popupWindow;
 
@@ -68,6 +70,8 @@ public:
 
 	std::string getName() const
 	{
+		if(!machineName.empty())
+			return machineName;
 		if(commander)
 			return commander->getType()->getNameSingularTranslated();
 		else

@@ -39,6 +39,12 @@ constexpr int PERK_MAX_PERK_CHOICES = 2;
 constexpr int PERK_MAX_PERKS_PER_SKILL = 3;
 constexpr size_t PERK_LEGACY_SKILL_COUNT = 31;
 constexpr size_t PERK_CANONICAL_SKILL_COUNT = 32;
+/// The captured Warcasting policy adds new-horizons:warcast as the 33rd Skill.
+constexpr size_t PERK_WARCAST_SKILL_COUNT = 33;
+/// The captured Quartermaster policy adds new-horizons:quartermaster as the 34th Skill.
+constexpr size_t PERK_QUARTERMASTER_SKILL_COUNT = 34;
+/// Upper bound of any captured roster, for iteration limits.
+constexpr size_t PERK_MAX_SKILL_COUNT = PERK_QUARTERMASTER_SKILL_COUNT;
 constexpr size_t PERK_CANONICAL_POOL_SIZE = 10;
 constexpr size_t PERK_BASIC_POOL_SIZE = 4;
 constexpr size_t PERK_ADVANCED_POOL_SIZE = 4;
@@ -101,18 +107,59 @@ struct DLL_LINKAGE SkillDefinition
 
 DLL_LINKAGE bool usesSylvanTactics(const JsonNode & rules);
 DLL_LINKAGE bool usesSylvanTacticsV2(const JsonNode & rules);
+/// Mixed roster family: policy 3, its policy-4 revision and the policy-5 Ambush roster.
 DLL_LINKAGE bool usesSylvanTacticsV3(const JsonNode & rules);
+/// Revised Dappled Cover, Quick Redeployment and Hunting Pack.
+DLL_LINKAGE bool usesSylvanTacticsV4(const JsonNode & rules);
+/// Ambush family (policies 5 and 6): Concealment on Wait and Ambush strikes.
+DLL_LINKAGE bool usesSylvanTacticsV5(const JsonNode & rules);
+/// Policy 6: Fleetfoot grants its Speed after each Wait, through the resumed activation.
+DLL_LINKAGE bool usesSylvanFleetfootAfterWait(const JsonNode & rules);
+/// Support-machine policy 2 and Sylvan Tactics policy 6 captures need
+/// NEW_HORIZONS_REINFORCED_MACHINES; older formats cannot hold them.
+DLL_LINKAGE bool requiresReinforcedMachinesFormat(const JsonNode & rules);
 DLL_LINKAGE void validateSylvanTacticsSerialization(const JsonNode & rules, bool supported);
+/// Ambush captures need NEW_HORIZONS_SYLVAN_AMBUSH; older formats cannot hold them.
+DLL_LINKAGE bool requiresSylvanAmbushFormat(const JsonNode & rules);
+/// Captured Spellcraft policy 2: Precise Casting halves hostile resistance instead of
+/// protecting a friendly area centre. Absence keeps the historical effect.
+DLL_LINKAGE bool usesResistancePreciseCasting(const JsonNode & rules);
 
 DLL_LINKAGE bool usesPerkRules(const JsonNode & rules);
 DLL_LINKAGE bool usesUnifiedSkillProgression(const JsonNode & rules);
 DLL_LINKAGE bool usesFourOfferProgression(const JsonNode & rules);
 DLL_LINKAGE void validateHeroProgressionPolicy(const JsonNode & rules);
 DLL_LINKAGE bool usesPersistentHeroProgression(const JsonNode & rules);
-DLL_LINKAGE void validateFourOfferProgressionSerialization(const JsonNode & rules, bool supported);
-DLL_LINKAGE void validateUnifiedSkillProgressionSerialization(const JsonNode & rules, bool supported);
 /// Strict captured {version:1} marker; absence retains the historical 31-Skill roster.
 DLL_LINKAGE bool usesCommandAuthorityPolicy(const JsonNode & rules);
+/// Strict captured {version:1} marker for the 33-Skill roster with Warcasting
+/// (new-horizons:warcast). It requires the Command/Authority marker.
+DLL_LINKAGE bool usesWarcastPolicy(const JsonNode & rules);
+/// A Warcasting capture needs NEW_HORIZONS_WARCAST; older formats cannot hold it.
+DLL_LINKAGE bool requiresWarcastFormat(const JsonNode & rules);
+/// Strict captured {version:1} marker for the 34-Skill roster with Quartermaster
+/// (new-horizons:quartermaster) and the Supply attribute. It requires the Warcasting marker.
+DLL_LINKAGE bool usesQuartermasterPolicy(const JsonNode & rules);
+/// A Quartermaster capture needs NEW_HORIZONS_QUARTERMASTER; older formats cannot hold it.
+DLL_LINKAGE bool requiresQuartermasterFormat(const JsonNode & rules);
+DLL_LINKAGE void validateQuartermasterFormat(const JsonNode & perks, const JsonNode & heroes, bool supported, bool saving);
+/// Which roster and policy formats a stream can hold.
+struct RosterFormatSupport
+{
+	bool sylvanAmbush = false;
+	bool warcast = false;
+	bool quartermaster = false;
+	bool reinforcedMachines = false;
+	template<typename Handler> static RosterFormatSupport of(const Handler & h)
+	{
+		return {h.hasFeature(Handler::Version::NEW_HORIZONS_SYLVAN_AMBUSH), h.hasFeature(Handler::Version::NEW_HORIZONS_WARCAST),
+			h.hasFeature(Handler::Version::NEW_HORIZONS_QUARTERMASTER), h.hasFeature(Handler::Version::NEW_HORIZONS_REINFORCED_MACHINES)};
+	}
+};
+/// The one save/load guard for those formats. Game settings pass the perk and hero
+/// override envelopes; the captured rule pool passes each document as both.
+DLL_LINKAGE void validateRosterPolicyFormats(const JsonNode & perks, const JsonNode & heroes,
+	const RosterFormatSupport & supported, bool saving);
 DLL_LINKAGE size_t canonicalSkillCount(const JsonNode & rules);
 DLL_LINKAGE void validateSkillOfferWeightRow(const JsonNode & classWeights, const JsonNode & rules);
 /// Absence preserves the historical automatic fifth-level policy.
@@ -140,7 +187,6 @@ DLL_LINKAGE void validateWeightedPerkSerialization(const JsonNode & rules, bool 
 /// retrofitted with a table or rejected for their intentionally absent marker.
 DLL_LINKAGE void validateWeightedPerkCapture(const JsonNode & development, const JsonNode & perks);
 DLL_LINKAGE bool crisisCommandProfileActive(const JsonNode & rules);
-DLL_LINKAGE void validateCrisisCommandProfileSerialization(const JsonNode & rules, bool supported);
 
 /// One-operation borrowed read view: construction ALWAYS validates the complete
 /// captured catalogue. Keep that exact rules object alive and unchanged until

@@ -89,25 +89,8 @@ static std::string resolutionToLabelString( int w, int h)
 	return string.toString(&GAME->translator());
 }
 
-GeneralOptionsTab::GeneralOptionsTab()
-		: InterfaceObjectConfigurable(),
-		  onFullscreenChanged(settings.listen["video"]["fullscreen"])
+void GeneralOptionsTab::registerPlaybackAndDisplayCallbacks()
 {
-	OBJECT_CONSTRUCTION;
-	setRedrawParent(true);
-
-	addConditional("touchscreen", ENGINE->input().inputModeUsesGestures());
-	addConditional("keyboardMouse", ENGINE->input().getCurrentInputMode() == InputMode::KEYBOARD_AND_MOUSE);
-	addConditional("controller", ENGINE->input().getCurrentInputMode() == InputMode::CONTROLLER);
-#ifdef VCMI_MOBILE
-	addConditional("mobile", true);
-	addConditional("desktop", false);
-#else
-	addConditional("mobile", false);
-	addConditional("desktop", true);
-#endif
-
-	const JsonNode config(JsonPath::builtin("config/widgets/settings/generalOptionsTab.json"));
 	addCallback("spellbookAnimationChanged", [](bool value)
 	{
 		setBoolSetting("video", "spellbookAnimation", value);
@@ -151,6 +134,10 @@ GeneralOptionsTab::GeneralOptionsTab()
 	{
 		selectLongTouchDuration();
 	});
+}
+
+void GeneralOptionsTab::registerPreferenceCallbacks()
+{
 	addCallback("performanceOverlayChanged", [](bool value)
 	{
 		Settings gameRes = settings.write["video"]["performanceOverlay"];
@@ -200,19 +187,10 @@ GeneralOptionsTab::GeneralOptionsTab()
 	{
 		setBoolSetting("gameTweaks", "compactTownCreatureInfo", value);
 	});
+}
 
-	addCallback("rollingReplayChanged", std::bind(setBoolSetting, "server", "rollingReplayEnabled", std::placeholders::_1));
-	build(config);
-	const auto & rollingReplay = settings["server"]["rollingReplayEnabled"];
-	widget<CToggleButton>("rollingReplayCheckbox")->setSelected(rollingReplay.isNull() || rollingReplay.Bool());
-
-	std::shared_ptr<CLabel> scalingLabel = widget<CLabel>("scalingLabel");
-	scalingLabel->setText(scalingToLabelString(ENGINE->screenHandler().getInterfaceScalingPercentage()));
-
-	std::shared_ptr<CLabel> longTouchLabel = widget<CLabel>("longTouchLabel");
-	if (longTouchLabel)
-		longTouchLabel->setText(longTouchToLabelString(settings["general"]["longTouchTimeMilliseconds"].Integer()));
-
+void GeneralOptionsTab::initializePreferenceCheckboxes()
+{
 	std::shared_ptr<CToggleButton> spellbookAnimationCheckbox = widget<CToggleButton>("spellbookAnimationCheckbox");
 	spellbookAnimationCheckbox->setSelected(settings["video"]["spellbookAnimation"].Bool());
 	if(settings["gameTweaks"]["enableLargeSpellbook"].Bool())
@@ -255,6 +233,43 @@ GeneralOptionsTab::GeneralOptionsTab()
 	if (enableSubtitleCheckbox)
 		enableSubtitleCheckbox->setSelected(settings["general"]["enableSubtitle"].Bool());
 
+}
+
+GeneralOptionsTab::GeneralOptionsTab()
+		: InterfaceObjectConfigurable(),
+		  onFullscreenChanged(settings.listen["video"]["fullscreen"])
+{
+	OBJECT_CONSTRUCTION;
+	setRedrawParent(true);
+
+	addConditional("touchscreen", ENGINE->input().inputModeUsesGestures());
+	addConditional("keyboardMouse", ENGINE->input().getCurrentInputMode() == InputMode::KEYBOARD_AND_MOUSE);
+	addConditional("controller", ENGINE->input().getCurrentInputMode() == InputMode::CONTROLLER);
+#ifdef VCMI_MOBILE
+	addConditional("mobile", true);
+	addConditional("desktop", false);
+#else
+	addConditional("mobile", false);
+	addConditional("desktop", true);
+#endif
+
+	const JsonNode config(JsonPath::builtin("config/widgets/settings/generalOptionsTab.json"));
+	registerPlaybackAndDisplayCallbacks();
+	registerPreferenceCallbacks();
+
+	addCallback("rollingReplayChanged", std::bind(setBoolSetting, "server", "rollingReplayEnabled", std::placeholders::_1));
+	build(config);
+	const auto & rollingReplay = settings["server"]["rollingReplayEnabled"];
+	widget<CToggleButton>("rollingReplayCheckbox")->setSelected(rollingReplay.isNull() || rollingReplay.Bool());
+
+	std::shared_ptr<CLabel> scalingLabel = widget<CLabel>("scalingLabel");
+	scalingLabel->setText(scalingToLabelString(ENGINE->screenHandler().getInterfaceScalingPercentage()));
+
+	std::shared_ptr<CLabel> longTouchLabel = widget<CLabel>("longTouchLabel");
+	if (longTouchLabel)
+		longTouchLabel->setText(longTouchToLabelString(settings["general"]["longTouchTimeMilliseconds"].Integer()));
+
+	initializePreferenceCheckboxes();
 	std::shared_ptr<CSlider> musicSlider = widget<CSlider>("musicSlider");
 	musicSlider->scrollTo(ENGINE->music().getVolume());
 

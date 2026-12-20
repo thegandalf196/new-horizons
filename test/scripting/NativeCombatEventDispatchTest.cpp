@@ -1,5 +1,6 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt and AUTHORS. */
 #include "../../Global.h"
+#include "../OriginalDataRequirement.h"
 #include <gtest/gtest.h>
 #include "../../lib/battle/CPlayerBattleCallback.h"
 #include "../../lib/combatScripts/ICombatEventScript.h"
@@ -11,7 +12,9 @@
 
 // Deliberately requires no resource loader, game library, or Lua context.
 // Dispatch membership and forecast identity are properties of the fixed factory.
-TEST(NativeCombatEventDispatchTest, EveryShippedIdentityHasExactlyItsDeclaredEventsAndForecast)
+using NativeCombatEventDispatchTest = vcmiTestData::OriginalDataTest;
+
+TEST_F(NativeCombatEventDispatchTest, EveryShippedIdentityHasExactlyItsDeclaredEventsAndForecast)
 {
 	using Event = CombatEventType;
 	using Forecast = CombatEventForecastImplementation;
@@ -21,22 +24,21 @@ TEST(NativeCombatEventDispatchTest, EveryShippedIdentityHasExactlyItsDeclaredEve
 		std::vector<Event> events;
 		Forecast forecast = Forecast::UNKNOWN;
 	};
-	// The pinned combat Lua declarations, including the inert base/status scripts.
+	// The shipped combat events, including the inert base and status scripts.
 	const Identity identities[] = {
-		{"combat/deathStare", {Event::AFTER_ATTACK}},
+		{"combat/deathStare", {Event::AFTER_ATTACK}, Forecast::CANONICAL_DEATH_STARE},
 		{"combat/destruction", {Event::AFTER_ATTACK}},
 		{"combat/transmutation", {Event::AFTER_ATTACK}},
-		{"combat/lifeDrain", {Event::AFTER_ATTACK}},
+		{"combat/lifeDrain", {Event::AFTER_ATTACK}, Forecast::CANONICAL_LIFE_DRAIN},
 		{"combat/soulSteal", {Event::AFTER_ATTACK}},
-		{"combat/vampirism", {Event::AFTER_ATTACK}},
-		{"combat/fireShield", {Event::AFTER_ATTACKED}},
+		{"combat/vampirism", {Event::AFTER_ATTACK}, Forecast::CANONICAL_VAMPIRISM},
+		{"combat/fireShield", {Event::AFTER_ATTACKED}, Forecast::CANONICAL_FIRE_SHIELD},
+		{"combat/frostMantle", {Event::AFTER_ATTACKED}},
 		{"combat/hexOfPain", {Event::AFTER_ATTACK}, Forecast::CANONICAL_HEX_OF_PAIN},
 		{"combat/shadowGift", {Event::AFTER_ATTACK}},
 		{"combat/enchanted", {Event::BATTLE_START, Event::ROUND_START}},
 		{"combat/arrowTowerDamage", {Event::BATTLE_SETUP}},
 		{"combat/summonGuardians", {Event::BATTLE_START}},
-		{"combat/focusMagic", {Event::AFTER_ATTACK}, Forecast::CANONICAL_FOCUS_MAGIC},
-		{"combat/arcaneBreach", {}},
 		{"combat/plagueStatus", {}},
 		{"combat/soulChainStatus", {}},
 		{"combat/combatScript", {}}};
@@ -61,6 +63,9 @@ TEST(NativeCombatEventDispatchTest, EveryShippedIdentityHasExactlyItsDeclaredEve
 			}
 		}
 	}
+	// The retired Sorcery events must no longer resolve through the factory.
+	EXPECT_EQ(nativeEvents::create("combat/focusMagic"), nullptr);
+	EXPECT_EQ(nativeEvents::create("combat/arcaneBreach"), nullptr);
 	// The commander script is a patch of deathStare, never a standalone identity.
 	EXPECT_EQ(nativeEvents::create("combat/deathStareCommander"), nullptr);
 	EXPECT_EQ(nativeEvents::create("combat/unknown"), nullptr);

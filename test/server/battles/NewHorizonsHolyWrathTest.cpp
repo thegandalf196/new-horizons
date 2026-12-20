@@ -8,6 +8,7 @@
  */
 #include "StdInc.h"
 #include "HeroCommandFixture.h"
+#include "../../spells/HistoricalCrusadeRules.h"
 #include "../../../lib/modding/CModHandler.h"
 #include "../../../lib/spells/BattleSpellMechanics.h"
 #include "../../../lib/spells/CSpell.h"
@@ -25,50 +26,15 @@ SpellID holyWrathSpell()
 
 JsonNode savedMagicRules(int version)
 {
-	JsonNode rules(JsonPath::builtin("config/newHorizonsMagic"));
-	rules["rulesetVersion"].Integer() = version;
-	for(const auto * key : {"schoolRankPowerCoefficientPercent", "spellcraftEfficiencyPercent",
-		"morale", "creatureAbilities", "protectedAdventureBarriers", "heroLuck", "heroMorale"})
-		rules.Struct().erase(key);
-	for(const auto * spell : {"core:waterWalk", "core:fly"})
-		rules["adventureSpells"][spell].Struct().erase("requireLegalDayEnd");
-	if(version == newHorizonsMagic::RULESET_VERSION)
+	auto rules = version == newHorizonsMagic::RULESET_VERSION
+		? historicalMagicV1Rules()
+		: historicalCrusadeRules(JsonNode(JsonPath::builtin("config/newHorizonsMagic")), version);
+	std::erase_if(rules["spells"].Struct(), [version](const auto & row)
 	{
-		for(const auto * key : {"warcasting", "spellPoints", "mageGuildGeneration", "physicalDamageReductionCapPercent"})
-			rules.Struct().erase(key);
-		for(auto & [factionId, faction] : rules["factions"].Struct())
-		{
-			(void)factionId;
-			faction["major"] = faction["preferredA"];
-			faction["minor"] = faction["preferredB"];
-			faction.Struct().erase("preferredA");
-			faction.Struct().erase("preferredB");
-		}
-	}
-	for(auto it = rules["spells"].Struct().begin(); it != rules["spells"].Struct().end();)
-	{
-		if(it->first == holyWrathKey || (version == newHorizonsMagic::RULESET_VERSION
-			&& it->first.starts_with(GameConstants::NEW_HORIZONS_MOD_SCOPE + ':')))
-		{
-			it = rules["spells"].Struct().erase(it);
-			continue;
-		}
-		auto & spell = it->second;
-		for(const auto * key : {"selectedPlacement", "rawSpellPowerPerPatch", "earthquake", "structures", "heroAccess",
-			"restoration", "propagationLimit", "implosion", "ignoreInterveningBarriers", "temporaryMagicalEffectsOnly",
-			"schoolRankDurations", "burnGroundedFlyers"})
-			spell.Struct().erase(key);
-		if(spell.Struct().contains("variant"))
-		{
-			spell.Struct().erase("variant");
-			spell["active"].Bool() = false;
-		}
-		if(version == newHorizonsMagic::RULESET_VERSION)
-			for(const auto * key : {"active", "directDamage", "cureAfflictions"})
-				spell.Struct().erase(key);
-		++it;
-	}
-	rules.setOverrideFlag(true); // Do not reintroduce omitted current fields through base-settings merge.
+		return row.first == holyWrathKey || (version == newHorizonsMagic::RULESET_VERSION
+			&& row.first.starts_with(GameConstants::NEW_HORIZONS_MOD_SCOPE + ':'));
+	});
+	rules.setOverrideFlag(true);
 	return rules;
 }
 }
@@ -252,7 +218,8 @@ TEST_F(NewHorizonsHolyWrathTest, InfernoBaseFactionReceivesBonusAndOddDamageRoun
 	ASSERT_EQ(mechanics->getEffectPowerDivisor(), 10);
 	ASSERT_EQ(mechanics->getSpellPowerCoefficientBasisPoints(), 11500);
 	EXPECT_EQ(mechanics->getEffectValue(), 299);
-	EXPECT_EQ(mechanics->adjustEffectValue(target), 223);
+	// The Resistance rules round once, after the faction bonus and the 50% reduction.
+	EXPECT_EQ(mechanics->adjustEffectValue(target), 224);
 }
 
 TEST_F(NewHorizonsHolyWrathTest, SpellImmunityRejectsCastWithoutManaOrDamage)

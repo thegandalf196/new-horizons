@@ -32,7 +32,7 @@ bool describeLivingArmor(std::string & result, const CGHeroInstance * hero, cons
 	result = "Summon Living Armor on an empty hex. Current pool: " + std::to_string(pool)
 		+ " HP. Lifetime: " + std::to_string(profile["duration"].Integer())
 		+ " rounds, including this round, before eligible Extend Spell, Spellbinder and Wisdom duration modifiers. "
-		"75% physical damage reduction; takes double magical damage. "
+		"Each creature has twice its listed Health and +50% Melee and Ranged Resistance; takes double magical damage. "
 		"Disappears after combat.";
 	return true;
 }
@@ -74,7 +74,7 @@ bool describeSlow(std::string & result, const CGHeroInstance * hero, const spell
 			"current reduction before target-specific specialties at Spell Power "
 			+ std::to_string(spellPower) + ": " + std::to_string(displayedReduction)
 			+ "%. This estimate excludes the Inferno defender's Brimstone Stormclouds "
-			"+20 Spell Power bonus, which can further affect the battle cast.";
+			"+66 Spell Power bonus, which can further affect the battle cast.";
 		if(chronomancer) result += " Chronomancer strengthens the reduction by 20%, capped at 60%, before mass normalization.";
 		if(newHorizonsSorceryRevision::spellbinderBonus(hero, spell->getId()) > 0)
 			result += " Spellbinder adds 2 ordinary rounds.";

@@ -21,8 +21,10 @@ namespace spells { class Caster; }
 class BattleHero;
 class CAnimation;
 class Canvas;
+class ColorRGBA;
 class IImage;
 class BattleInterface;
+class BattleTideOrb;
 
 /// Handles battlefield grid as well as rendering of background layer of battle interface
 class BattleFieldController : public CIntObject
@@ -41,6 +43,8 @@ class BattleFieldController : public CIntObject
 
 	/// Canvas that contains background, hex grid (if enabled), absolute obstacles and movement range of active stack
 	std::unique_ptr<Canvas> backgroundWithHexes;
+	/// Elemental Tides sky orb; shared_ptr keeps its type private to the .cpp.
+	std::shared_ptr<BattleTideOrb> tideOrb;
 
 	/// Whether backgroundWithHexes was built as a GPU render target; compared against usesGpuLayer()
 	/// on each rebuild since a colour-scheme change can flip GPU rendering mid-battle
@@ -67,6 +71,7 @@ class BattleFieldController : public CIntObject
 
 	/// hexes to which the currently active stack can move (for double-wide units only the head is considered)
 	mutable BattleFieldReachability reachability;
+	mutable BattleFieldReachability meleeReachability;
 	const BattleHexArray & getAvailableHexes() const;
 
 	/// Expensive Teleport destination prediction is rebuilt only on selection,
@@ -125,6 +130,12 @@ class BattleFieldController : public CIntObject
 	void showDemonicGateReservations(Canvas & canvas);
 	void showChainLightningPreviewNumbers(Canvas & canvas);
 	void showHighlightedHexes(Canvas & canvas);
+	void updateTacticalIndicators();
+	void showTacticalIndicators(Canvas & canvas);
+	void showHexOutline(Canvas & canvas, const BattleHexArray & region, BattleHex hex, const ColorRGBA & color, bool dashed);
+	BattleHexArray fullDamageHexes;
+	BattleHexArray halfDamageHexes;
+	BattleHexArray opportunityThreatHexes;
 	void updateAccessibleHexes();
 
 	BattleHex getHexAtPosition(Point hoverPosition);
@@ -173,7 +184,11 @@ public:
 	/// returns true if stack should render its stack count image in default position - outside own hex
 	bool stackCountOutsideHex(const BattleHex & number) const;
 
-	BattleHex::EDir selectAttackDirection(const BattleHex & myNumber) const;
+	BattleHex::EDir selectAttackDirection(const BattleHex & myNumber, bool includeSorties = true) const;
+	/// Movement hexes plus Secret Tunnel sortie positions; melee targeting only.
+	const BattleHexArray & getMeleeSourceHexes() const;
+	/// Attack hex for the cursor's direction, else the first legal one.
+	BattleHex findAttackFromHex(const CStack * attacker, const BattleHex & targetHex, bool allowLongWeapon) const;
 
 	/// starts screen shake effect (used by earthquake spell)
 	void startShakeAnimation();

@@ -112,8 +112,7 @@ TEST_P(NewHorizonsCampaignUpgradeLeadershipTest, SpecialUpgradeAllowsOversizedSt
 
 INSTANTIATE_TEST_SUITE_P(DraconAndGelu, NewHorizonsCampaignUpgradeLeadershipTest, ::testing::Values(0, 1));
 
-
-TEST_F(NewHorizonsLeadershipAdmissionTest, StrongholdBlacksmithUsesSavedOffersAndBallistaYardRefreshesSiege)
+TEST_F(NewHorizonsLeadershipAdmissionTest, StrongholdBlacksmithUsesSavedOffersAndBallistaYardTrainsSiegeOncePerHero)
 {
 	const PlayerColor player(0);
 	TinyH3M::TinyH3MBuilder builder(EMapFormat::SOD);
@@ -130,17 +129,22 @@ TEST_F(NewHorizonsLeadershipAdmissionTest, StrongholdBlacksmithUsesSavedOffersAn
 	town->addBuilding(BuildingID::BLACKSMITH);
 	town->addBuilding(BuildingID::SPECIAL_3);
 
+	// The Blacksmith stocks the universal Ballista and the local Cart and Tent variants.
+	const ArtifactID musterDrum(ArtifactID::decode("new-horizons:musterDrum"));
+	const ArtifactID shamansYurt(ArtifactID::decode("new-horizons:shamansYurt"));
 	const auto offers = town->getWarMachineShopOffers();
 	ASSERT_EQ(offers.size(), 3u);
 	EXPECT_EQ(offers[0].artifact, ArtifactID::BALLISTA);
-	EXPECT_EQ(offers[1].artifact, ArtifactID::AMMO_CART);
-	EXPECT_EQ(offers[2].artifact, ArtifactID::FIRST_AID_TENT);
+	EXPECT_EQ(offers[1].artifact, musterDrum);
+	EXPECT_EQ(offers[2].artifact, shamansYurt);
 	EXPECT_FALSE(std::any_of(offers.begin(), offers.end(),
-		[](const auto & offer) { return offer.artifact == ArtifactID::CATAPULT; }));
+		[](const auto & offer) { return offer.artifact == ArtifactID::CATAPULT
+			|| offer.artifact == ArtifactID::AMMO_CART || offer.artifact == ArtifactID::FIRST_AID_TENT; }));
 
-	const int ordinaryAmmoCartPrice = ArtifactID(ArtifactID::AMMO_CART).toArtifact()->getPrice();
-	const int favoredPrice = static_cast<int>(((static_cast<int64_t>(ordinaryAmmoCartPrice) * 75 + 2500) / 5000) * 50);
-	EXPECT_EQ(offers[1].price, favoredPrice);
+	// Stronghold favours the Cart: its local variant costs 75% of 3,000 Gold.
+	EXPECT_EQ(musterDrum.toArtifact()->getPrice(), 3000);
+	const int cartPrice = 2250;
+	EXPECT_EQ(offers[1].price, cartPrice);
 
 	town->setVisitingHero(hero);
 	grantResources(player, GameResID(EGameResID::GOLD), 10000);
@@ -148,10 +152,11 @@ TEST_F(NewHorizonsLeadershipAdmissionTest, StrongholdBlacksmithUsesSavedOffersAn
 	GameHandlerTestServer server(gameState(), player);
 	CGameHandler gameHandler(server, gameState());
 	EXPECT_FALSE(gameHandler.buyArtifact(hero->id, ArtifactID::CATAPULT));
+	EXPECT_FALSE(gameHandler.buyArtifact(hero->id, ArtifactID::AMMO_CART));
 	EXPECT_EQ(gameState()->getPlayerState(player)->resources[EGameResID::GOLD], goldAvailable);
-	ASSERT_TRUE(gameHandler.buyArtifact(hero->id, ArtifactID::AMMO_CART));
-	EXPECT_TRUE(hero->hasArt(ArtifactID::AMMO_CART));
-	EXPECT_EQ(gameState()->getPlayerState(player)->resources[EGameResID::GOLD], goldAvailable - favoredPrice);
+	ASSERT_TRUE(gameHandler.buyArtifact(hero->id, musterDrum));
+	EXPECT_TRUE(hero->hasArt(musterDrum));
+	EXPECT_EQ(gameState()->getPlayerState(player)->resources[EGameResID::GOLD], goldAvailable - cartPrice);
 
 	auto countSiegeBonuses = [hero]()
 	{
@@ -159,13 +164,14 @@ TEST_F(NewHorizonsLeadershipAdmissionTest, StrongholdBlacksmithUsesSavedOffersAn
 			[](const auto & bonus) { return bonus->type == BonusType::SIEGE_RATING; });
 	};
 	// Christian's authored starting War Machines is Basic (+20 Siege).
-	// Purchasing a machine did not grant a Yard visit bonus; visiting adds 20
-	// to that independent skill rating, rather than replacing the total.
+	// Purchasing a machine did not train the hero; the Yard's visit permanently
+	// adds 20 to that independent skill rating, once per hero per Yard.
 	ASSERT_TRUE(hero->getSiegeCapabilities());
 	ASSERT_EQ(hero->getSiegeCapabilities()->warMachinesRank, 1);
 	const auto siegeBeforeVisit = hero->getSiegeCapabilities()->siegeRating;
 	ASSERT_EQ(siegeBeforeVisit, 20);
 	ASSERT_EQ(countSiegeBonuses(), 0);
+	ASSERT_TRUE(town->rewardableBuildings.contains(BuildingID::SPECIAL_3));
 	hero->pos = town->visitablePos() - hero->getVisitableOffset();
 	town->onHeroVisit(gameHandler, hero);
 	ASSERT_EQ(countSiegeBonuses(), 1);
@@ -173,19 +179,20 @@ TEST_F(NewHorizonsLeadershipAdmissionTest, StrongholdBlacksmithUsesSavedOffersAn
 	EXPECT_EQ(hero->getSiegeCapabilities()->siegeRating, siegeBeforeVisit + 20);
 	auto bonus = *std::find_if(hero->getExportedBonusList().begin(), hero->getExportedBonusList().end(),
 		[](const auto & candidate) { return candidate->type == BonusType::SIEGE_RATING; });
-	const auto calendar = gameState()->getCalendar();
-	const int remainingDays = calendar.getDaysInWeek() + 1 - calendar.getDayOfWeek();
-	bonus->turnsRemain = remainingDays - 1;
+	EXPECT_EQ(bonus->val, 20);
+	EXPECT_EQ(bonus->duration, BonusDuration::PERMANENT);
+
+	// A repeat visit, even in a later week, does not train the same hero again.
+	for(int day = 0; day < 8; ++day)
+		gameHandler.onNewTurn();
 	town->onHeroVisit(gameHandler, hero);
 	EXPECT_EQ(countSiegeBonuses(), 1);
-	auto refreshedBonus = *std::find_if(hero->getExportedBonusList().begin(), hero->getExportedBonusList().end(),
-		[](const auto & candidate) { return candidate->type == BonusType::SIEGE_RATING; });
-	EXPECT_EQ(refreshedBonus->val, 20);
-	EXPECT_EQ(refreshedBonus->turnsRemain, remainingDays);
 	EXPECT_EQ(hero->getSiegeCapabilities()->siegeRating, siegeBeforeVisit + 20);
 }
 
-TEST_F(NewHorizonsLeadershipAdmissionTest, FullArmyJoinKeepsUnmatchedTypesAndAllowsOversizedDuplicateMerges)
+namespace
+{
+TinyH3M::TinyH3MBuilder fullArmyDuplicateJoinMap()
 {
     const CreatureID pikeman(CreatureID::decode("core:pikeman"));
     const CreatureID archer(CreatureID::decode("core:archer"));
@@ -198,18 +205,26 @@ TEST_F(NewHorizonsLeadershipAdmissionTest, FullArmyJoinKeepsUnmatchedTypesAndAll
 
     TinyH3M::TinyH3MBuilder builder(EMapFormat::SOD);
     builder.size(48, false).playerActive(PlayerColor(0))
-        .town({12, 12, 0}, faction("core:castle"), PlayerColor(0))
+        .town({12, 12, 0}, FactionID::CASTLE, PlayerColor(0))
         // Duplicate incoming types are legal in an armed source.  The archer
         // is deliberately absent from the full destination army, exercising
         // the manual garrison fallback as well.
         .townGarrison({{pikeman, 3}, {pikeman, 4}, {archer, 2}})
-        .hero({5, 5, 0}, heroType("core:christian"), PlayerColor(0))
+        .hero({5, 5, 0}, HeroTypeID(HeroTypeID::decode("core:christian")), PlayerColor(0))
         .heroGarrison({
             {pikeman, 1}, {swordsman, 1}, {griffin, 1}, {monk, 1},
             {cavalier, 1}, {angel, 1}, {centaur, 1}
         }).playerActive(PlayerColor(1))
-        .town({35, 35, 0}, faction("core:castle"), PlayerColor(1));
-    startWithMap(std::move(builder));
+        .town({35, 35, 0}, FactionID::CASTLE, PlayerColor(1));
+    return builder;
+}
+}
+
+TEST_F(NewHorizonsLeadershipAdmissionTest, FullArmyJoinKeepsUnmatchedTypesAndAllowsOversizedDuplicateMerges)
+{
+    const CreatureID pikeman(CreatureID::decode("core:pikeman"));
+    const CreatureID archer(CreatureID::decode("core:archer"));
+    startWithMap(fullArmyDuplicateJoinMap());
 
     auto * hero = findHeroByOwner(PlayerColor(0));
     auto * source = findFirst<CGTownInstance>();
@@ -227,8 +242,8 @@ TEST_F(NewHorizonsLeadershipAdmissionTest, FullArmyJoinKeepsUnmatchedTypesAndAll
     CGameHandler gameHandler(server, gameState());
     gameState()->actingPlayers.insert(PlayerColor(0));
     // Seven occupied slots cannot accept an unmatched eighth creature type.
-    // The dialog remains real; Leadership cannot prohibit matching merges.
-    gameHandler.tryJoiningArmy(source, hero, false, true);
+    // Disable automatic merging so both real manual requests still have a source.
+    gameHandler.tryJoiningArmy(source, hero, false, false);
     EXPECT_EQ(hero->getStackCount(SlotID(0)), pikemanCapacity->capacity - 1);
     EXPECT_EQ(source->stacksCount(), 3);
     ASSERT_EQ(server.garrisonDialogs, 1);
@@ -243,6 +258,40 @@ TEST_F(NewHorizonsLeadershipAdmissionTest, FullArmyJoinKeepsUnmatchedTypesAndAll
     }
     EXPECT_EQ(hero->getStackCount(SlotID(0)), pikemanCapacity->capacity + 6);
     EXPECT_EQ(source->stacksCount(), 1);
+    ASSERT_NE(source->getCreature(SlotID(2)), nullptr);
+    EXPECT_EQ(source->getCreature(SlotID(2))->getId(), archer);
+    EXPECT_EQ(source->getStackCount(SlotID(2)), 2);
+    EXPECT_EQ(hero->stacksCount(), GameConstants::ARMY_SIZE);
+    expectOversizedEfficiency(*hero, SlotID(0));
+}
+
+TEST_F(NewHorizonsLeadershipAdmissionTest, FullArmyJoinAutomaticallyMergesMatchingStacksBeforeOpeningTheDialog)
+{
+    const CreatureID pikeman(CreatureID::decode("core:pikeman"));
+    const CreatureID archer(CreatureID::decode("core:archer"));
+    startWithMap(fullArmyDuplicateJoinMap());
+
+    auto * hero = findHeroByOwner(PlayerColor(0));
+    auto * source = findFirst<CGTownInstance>();
+    ASSERT_NE(hero, nullptr);
+    ASSERT_NE(source, nullptr);
+
+    const auto pikemanCapacity = coordination(*hero, pikeman);
+    ASSERT_TRUE(pikemanCapacity);
+    ASSERT_GT(pikemanCapacity->capacity, 1);
+    hero->setStackCount(SlotID(0), pikemanCapacity->capacity - 1);
+    ASSERT_EQ(hero->stacksCount(), GameConstants::ARMY_SIZE);
+    ASSERT_EQ(source->stacksCount(), 3);
+
+    LeadershipRecordingServer server(gameState());
+    CGameHandler gameHandler(server, gameState());
+    gameState()->actingPlayers.insert(PlayerColor(0));
+    // With merging enabled both matching stacks move before the archers need a dialog.
+    gameHandler.tryJoiningArmy(source, hero, false, true);
+    ASSERT_EQ(server.garrisonDialogs, 1);
+    EXPECT_EQ(hero->getStackCount(SlotID(0)), pikemanCapacity->capacity + 6);
+    EXPECT_EQ(source->stacksCount(), 1);
+    ASSERT_NE(source->getCreature(SlotID(2)), nullptr);
     EXPECT_EQ(source->getCreature(SlotID(2))->getId(), archer);
     EXPECT_EQ(source->getStackCount(SlotID(2)), 2);
     EXPECT_EQ(hero->stacksCount(), GameConstants::ARMY_SIZE);
@@ -1302,12 +1351,23 @@ TEST_F(NewHorizonsLeadershipAdmissionTest, GarrisonSwapAcceptsOversizedTownStack
 
 	EXPECT_TRUE(snapshotArmy(*town).empty());
 	EXPECT_EQ(hero->stacksCount(), heroArmyBefore.size() + townArmyBefore.size());
-	EXPECT_EQ(hero->getStackCount(SlotID(0)), std::get<2>(heroArmyBefore.front()));
-	EXPECT_EQ(hero->getCreature(SlotID(1))->getId(), imp);
-	EXPECT_EQ(hero->getStackCount(SlotID(1)), 1);
-	EXPECT_EQ(hero->getCreature(SlotID(2))->getId(), gog);
-	EXPECT_EQ(hero->getStackCount(SlotID(2)), capacity->capacity + 1);
-	expectOversizedEfficiency(*hero, SlotID(2));
+	// An empty authored hero army rolls a starting army, which can occupy
+	// more than one slot. Preserve every original stack and locate incoming
+	// creatures by identity instead of assuming the roll left slots 1/2 free.
+	for(const auto & [slot, creature, count] : heroArmyBefore)
+	{
+		ASSERT_TRUE(hero->hasStackAtSlot(SlotID(slot)));
+		EXPECT_EQ(hero->getCreature(SlotID(slot))->getId(), CreatureID(creature));
+		EXPECT_EQ(hero->getStackCount(SlotID(slot)), count);
+	}
+	for(const auto & [slot, creature, count] : townArmyBefore)
+	{
+		const auto destination = hero->getSlotFor(CreatureID(creature));
+		ASSERT_TRUE(hero->hasStackAtSlot(destination));
+		EXPECT_EQ(hero->getCreature(destination)->getId(), CreatureID(creature));
+		EXPECT_EQ(hero->getStackCount(destination), count);
+	}
+	expectOversizedEfficiency(*hero, hero->getSlotFor(gog));
 	EXPECT_EQ(town->getVisitingHero(), nullptr);
 	EXPECT_EQ(town->getGarrisonHero(), hero);
 	ASSERT_EQ(server.responses.size(), 1u);

@@ -1,0 +1,51 @@
+{
+  "format": 1,
+  "bonuses": {
+    "MAGIC_SHOT": "NH_ability_magic_shot.png",
+    "SPELL_GROUNDING": "NH_ability_spell_grounding.png"
+  },
+  "selection": "Magic Shot and Spell Grounding creature-ability icons, candidate B of each (an arcane arrow wreathed in lightning; a bolt running through a standing stone into the earth), owner selection 2026-12-14 (\"B for both\")",
+  "approval": "Owner-selected 2026-12-14 (\"B for both\"); violet toned to the stock lightning as the selection asked; rendered check recorded separately",
+  "origin": "Artist role concept sheet (two render calls, candidate B), local reduction to a transparent 44x44 RGBA emblem, then a measured saturation/value tone of the violet pixels only toward the stock lightning violet; no key colours",
+  "tone": "Only violet pixels (hue near 283 degrees, saturation above 0.25) are scaled in saturation and value, with a soft weight, so their mean matches the stock lightning violet of NH_ability_spell_vulnerability (saturation 0.63, value about 0.71). Alpha and every other pixel are unchanged. Magic Shot: saturation x0.854, value x0.976. Spell Grounding: saturation x0.911, value x0.920.",
+  "binding": "config/bonuses.json MAGIC_SHOT graphics.icon = NH_ability_magic_shot.png and SPELL_GROUNDING graphics.icon = NH_ability_spell_grounding.png, the creature-window ability cards of the Magic Shot shooters and of the Golems, Wisps and Perfect Mount Pegasi. Both cards had an empty icon slot.",
+  "selectedBy": "Owner, 2026-12-14",
+  "renderedCheck": "Recorded separately after the push.",
+  "alternatives": "Candidates A and C to G of each were reviewed and not selected; they stay in private art storage.",
+  "entries": [
+    {
+      "resource": "SPRITES/NH_ability_magic_shot.png",
+      "sha256": "96e12913c989f7096f41e804499309a74c39e67c7476fdfbc3659dad06c03538",
+      "size": 3622,
+      "dimensions": [
+        44,
+        44
+      ],
+      "mode": "RGBA",
+      "alphaBox": [
+        1,
+        2,
+        43,
+        41
+      ],
+      "candidateSha256": "31110b4c1c869da70657930119e8b7d965ae969f3e799e12eed6df1dfc66099d"
+    },
+    {
+      "resource": "SPRITES/NH_ability_spell_grounding.png",
+      "sha256": "4e216809ebe0e36c0b000dbc8d669a2067d6bb1595c76e3e03bb19b311dce5af",
+      "size": 2939,
+      "dimensions": [
+        44,
+        44
+      ],
+      "mode": "RGBA",
+      "alphaBox": [
+        7,
+        1,
+        36,
+        43
+      ],
+      "candidateSha256": "82d2c17a37221412c182cbaaf8c96fc76c23d1953eefb0ab8054b2ca584ec161"
+    }
+  ]
+}

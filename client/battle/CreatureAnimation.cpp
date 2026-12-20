@@ -9,10 +9,9 @@
  */
 #include "StdInc.h"
 #include "CreatureAnimation.h"
-
+#include "CreatureAnimationGroups.h"
 #include "../../lib/CConfigHandler.h"
 #include "../../lib/CCreatureHandler.h"
-
 #include "../GameEngine.h"
 #include "render/CAnimation.h"
 #include "render/Canvas.h"
@@ -113,9 +112,22 @@ ColorRGBA AnimationControls::getNoBorder()
 	return creatureNoBorder;
 }
 
-std::shared_ptr<CreatureAnimation> AnimationControls::getAnimation(const CCreature * creature)
+std::shared_ptr<CreatureAnimation> AnimationControls::getAnimation(const CCreature * creature, const AnimationPath & variant)
 {
 	auto func = std::bind(&AnimationControls::getCreatureAnimationSpeed, creature, _1, _2);
+	if(!variant.empty())
+	{
+		// A variant (such as a faction Tent) that cannot be shown falls back to the creature's own animation.
+		const auto animation = ENGINE->renderHandler().loadAnimation(variant, EImageBlitMode::WITH_SHADOW_AND_SELECTION);
+		const auto missing = missingRequiredCreatureAnimationGroup([&animation](ECreatureAnimType group)
+		{
+			return animation ? animation->size(static_cast<size_t>(group)) : 0;
+		});
+		if(!missing)
+			return std::make_shared<CreatureAnimation>(variant, func);
+		logGlobal->error("Animation '%s' has no frames in group %d; '%s' is shown instead",
+			variant.getOriginalName(), static_cast<int>(*missing), creature->animDefName.getOriginalName());
+	}
 	return std::make_shared<CreatureAnimation>(creature->animDefName, func);
 }
 
@@ -407,8 +419,9 @@ Rect CreatureAnimation::currentFrameContentRect(bool facingRight) const
 	if(!image)
 		return Rect(pos.x, pos.y, 0, 0);
 	auto bounds = image->contentRect();
-	bounds.x += pos.x;
-	bounds.y += pos.y;
+	const auto offset = frameOffset(*image, facingRight);
+	bounds.x += pos.x + offset.x;
+	bounds.y += pos.y + offset.y;
 	return bounds;
 }
 
@@ -455,7 +468,8 @@ void CreatureAnimation::nextFrame(Canvas & canvas, const ColorRGBA & effectColor
 		image->setEffectColor(effectColor);
 		image->setAlpha(transparency);
 
-		canvas.draw(image, pos.topLeft(), Rect(0, 0, pos.w, pos.h));
+		const auto offset = frameOffset(*image, facingRight);
+		canvas.draw(image, pos.topLeft() + offset, Rect(0, 0, pos.w - offset.x, pos.h - offset.y));
 	}
 	if(trace)
 	{

@@ -3,9 +3,13 @@
 #include "CreatureBonusStatusPresentation.h"
 #include "SylvanFactionStatusPresentation.h"
 #include "SylvanStatusArt.h"
+#include "SylvanAmbushStatusPresentation.h"
+#include "WarcastStatusPresentation.h"
+#include "TentStatusPresentation.h"
 #include "CreatureAbilityGrouping.h"
 #include "../../lib/CCreatureHandler.h"
 #include "../../lib/spells/CSpellHandler.h"
+#include "../../lib/spells/ElementalResistanceRows.h"
 #include "../battle/ArcaneInspirationPresentation.h"
 #include "../battle/CurrentFactionSkillPresentation.h"
 #include "../../lib/CStack.h"
@@ -62,6 +66,29 @@ std::optional<Row> groupedRow(const IBonusBearer & bonusSource, const CStackInst
 		return std::nullopt;
 	return Row{card.description, stackNode.bonusToGraphics(members.front()), first.source, card.tooltip};
 }
+
+void appendPrayerRows(const CStack & battleStack, std::vector<Row> & rows)
+{
+	constexpr std::array<const char *, 6> prayerImages = {
+		"NH_prayer_divine_purpose.png", "NH_prayer_dauntless_assault.png",
+		"NH_prayer_steadfast_soul.png", "NH_prayer_vicarious_redemption.png",
+		"NH_prayer_unbroken_vow.png", "NH_prayer_heavens_judgment.png"};
+	const auto prayers = consecratedArms::activePrayers(battleStack);
+	const auto prayerTexts = passiveFactionSkillPresentation::prayerTexts(prayers);
+	size_t textIndex = 0;
+	for(const auto & prayer : prayers)
+	{
+		if(!prayer)
+			continue;
+		const auto & text = prayerTexts.at(textIndex++);
+		Row status;
+		status.description = text.value;
+		status.tooltip = text.details;
+		status.imagePath = ImagePath::builtin(prayerImages.at(static_cast<size_t>(prayer->prayer)));
+		status.bonusSource = BonusSource::SECONDARY_SKILL;
+		rows.push_back(std::move(status));
+	}
+}
 }
 
 std::vector<Row> visibleRows(const IBonusBearer & bonusSource, const CStackInstance & stackNode,
@@ -78,9 +105,10 @@ std::vector<Row> visibleRows(const IBonusBearer & bonusSource, const CStackInsta
 		hostileWishes = policy.getType() == JsonNode::JsonType::DATA_INTEGER && policy.Integer() == 1;
 	}
 	// Cards that differ only by target merge into one card per type when repeated.
+	// An ability with its own authored description keeps its own named card.
 	const auto groupable = [](const Bonus & bonus)
 	{
-		return !bonus.hidden && (bonus.type == BonusType::MORE_DAMAGE_FROM_SPELL
+		return !bonus.hidden && bonus.description.empty() && (bonus.type == BonusType::MORE_DAMAGE_FROM_SPELL
 			|| bonus.type == BonusType::HATE || bonus.type == BonusType::SPELL_IMMUNITY
 			|| bonus.type == BonusType::SPELL_AFTER_ATTACK);
 	};
@@ -107,6 +135,9 @@ std::vector<Row> visibleRows(const IBonusBearer & bonusSource, const CStackInsta
 		}
 		Row row;
 		row.description = describe(bonus);
+		// The right-click help says what a pierced immunity still resists; the card stays short.
+		if(!row.description.empty() && elementalResistance::pierceableImmunity(*bonus))
+			row.tooltip = row.description + "\n\n" + elementalResistance::piercedImmunityNote();
 		row.imagePath = stackNode.bonusToGraphics(bonus);
 		row.bonusSource = bonus->source;
 		if(bonus->type == BonusType::PHYSICAL_DEFENSE && bonus->description.empty())
@@ -173,25 +204,7 @@ std::vector<Row> supplementalRows(const CStack * battleStack, const CStackInstan
 			rows.push_back(std::move(status));
 		}
 	}
-	constexpr std::array<const char *, 6> prayerImages = {
-		"NH_prayer_divine_purpose.png", "NH_prayer_dauntless_assault.png",
-		"NH_prayer_steadfast_soul.png", "NH_prayer_vicarious_redemption.png",
-		"NH_prayer_unbroken_vow.png", "NH_prayer_heavens_judgment.png"};
-	const auto prayers = consecratedArms::activePrayers(*battleStack);
-	const auto prayerTexts = passiveFactionSkillPresentation::prayerTexts(prayers);
-	size_t textIndex = 0;
-	for(const auto & prayer : prayers)
-	{
-		if(!prayer)
-			continue;
-		const auto & text = prayerTexts.at(textIndex++);
-		Row status;
-		status.description = text.value;
-		status.tooltip = text.details;
-		status.imagePath = ImagePath::builtin(prayerImages.at(static_cast<size_t>(prayer->prayer)));
-		status.bonusSource = BonusSource::SECONDARY_SKILL;
-		rows.push_back(std::move(status));
-	}
+	appendPrayerRows(*battleStack, rows);
 
 	if(battleStack->getBattle() && callback)
 	{
@@ -215,6 +228,18 @@ std::vector<Row> supplementalRows(const CStack * battleStack, const CStackInstan
 				status.tooltip = art.help;
 				rows.push_back(std::move(status));
 			}
+		if(battle)
+			for(auto & row : tentStatusPresentation::rows(*battle, *battleStack))
+				rows.push_back({std::move(row.text), row.image.empty() ? ImagePath() : ImagePath::builtin(row.image),
+					BonusSource::ARTIFACT, std::move(row.help)});
+		if(battle)
+			for(auto & row : warcastStatusPresentation::rows(*battle, battleStack))
+				rows.push_back({std::move(row.text), ImagePath::builtin(row.image), BonusSource::SECONDARY_SKILL,
+					std::move(row.help)});
+		for(auto & card : sylvanAmbushStatusPresentation::cards(battleStack,
+			[](const std::string & key) { return LIBRARY->generaltexth->translate(key); }))
+			rows.push_back({std::move(card.text), ImagePath::builtin(card.image), BonusSource::SECONDARY_SKILL,
+				std::move(card.help)});
 	}
 	return rows;
 }

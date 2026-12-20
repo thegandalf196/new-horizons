@@ -26,7 +26,6 @@ struct DLL_LINKAGE KingdomState
 	bool operator==(const KingdomState &) const = default;
 	bool empty() const;
 	void validate() const;
-	void validateSerialization(bool supported) const;
 
 	template<typename Handler> void serialize(Handler & h)
 	{

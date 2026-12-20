@@ -4,6 +4,7 @@
  */
 #include "StdInc.h"
 #include "NewHorizonsRaisedArmy.h"
+#include "../../lib/entities/hero/HardLeadershipAdmission.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
 #include "../../lib/CStack.h"
 namespace newHorizonsNecromancy
@@ -38,6 +39,30 @@ bool validRaisedArmyState(const CArmedInstance & army)
 	return true;
 }
 
+namespace
+{
+/// Hard Leadership: the complete batch must fit the final army, judged with its
+/// final composition; otherwise the existing delivery fallbacks apply.
+std::optional<RaisedArmyPlan> planHardRaisedArmy(const CGHeroInstance & hero,
+	const std::vector<std::pair<CreatureID, int64_t>> & outputs)
+{
+	namespace hard = newHorizonsHeroes::hardLeadership;
+	std::vector<hard::IntakeRow> rows;
+	for(const auto & [creature, count] : outputs)
+	{
+		if(count < 0 || (count > 0 && !creature.hasValue())) return std::nullopt;
+		if(count > 0) rows.push_back({creature, count});
+	}
+	const auto intake = hard::planIntake(hero, hard::slotsOf(hero), rows,
+		hard::IntakeMode::ATOMIC, hard::Distribution::SPREAD);
+	if(!intake.complete()) return std::nullopt;
+	RaisedArmyPlan result;
+	for(const auto & placement : intake.placements)
+		result.push_back({placement.slot, rows.at(placement.row).creature, static_cast<TQuantity>(placement.count)});
+	return result;
+}
+}
+
 // Resolve every output against one projected army before emitting any packs.
 // A matching stack may be full even though another slot can admit the reward.
 std::optional<RaisedArmyPlan> planRaisedArmy(const CArmedInstance & army,
@@ -61,6 +86,9 @@ std::optional<RaisedArmyPlan> planRaisedArmy(const CArmedInstance & army,
 		result.commandArrangement = std::move(arrangement);
 		return result;
 	}
+	if(const auto * hero = dynamic_cast<const CGHeroInstance *>(&army);
+		hero && newHorizonsHeroes::hardLeadership::active(*hero))
+		return planHardRaisedArmy(*hero, outputs);
 	struct ProjectedSlot
 	{
 		CreatureID creature = CreatureID::NONE;

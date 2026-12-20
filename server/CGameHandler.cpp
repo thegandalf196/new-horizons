@@ -13,9 +13,14 @@
 #include "../lib/battle/NewHorizonsBloodrage.h"
 #include "../lib/pathfinder/NewHorizonsProtectedMobility.h"
 #include "../lib/pathfinder/NewHorizonsLighthouse.h"
+#include "../lib/pathfinder/NewHorizonsElusive.h"
+#include "GovernorExpansionService.h"
+#include "TownSpecializationVisit.h"
 #include "../lib/mapObjects/NewHorizonsAcademicStudy.h"
-#include "../lib/mapObjects/NewHorizonsSage.h"
 #include "CGameHandler.h"
+#include "GovernorProjectService.h"
+#include "../lib/mapObjects/GovernorFactionProjects.h"
+#include "../lib/mapObjects/GovernorFactionPrograms.h"
 #include "NewHorizonsScholar.h"
 #include "../lib/entities/hero/NewHorizonsLegendaryReputation.h"
 #include "../lib/entities/creature/NewHorizonsRecruitmentTraining.h"
@@ -69,6 +74,8 @@
 #include "../lib/entities/hero/NewHorizonsCapabilityRules.h"
 #include "../lib/entities/hero/NewHorizonsLeadership.h"
 #include "CommandArmyAdmission.h"
+#include "ArmySlotPlans.h"
+#include "HardLeadershipGate.h"
 
 #include "../lib/filesystem/Filesystem.h"
 #include "../lib/filesystem/SavegamePath.h"
@@ -91,6 +98,7 @@
 #include "../lib/mapObjects/TownBuildingInstance.h"
 #include "../lib/mapObjects/CGHeroInstance.h"
 #include "../lib/mapObjects/CGTownInstance.h"
+#include "../lib/mapObjects/TownDevelopment.h"
 #include "../lib/mapObjects/SkeletonTransformer.h"
 #include "../lib/mapObjects/MiscObjects.h"
 #include "../lib/mapObjectConstructors/AObjectTypeHandler.h"
@@ -120,6 +128,7 @@
 
 #include <vstd/RNG.h>
 #include <vstd/CLoggerBase.h>
+#include "../lib/entities/hero/NewHorizonsPariahLearning.h"
 #include <vcmi/events/EventBus.h>
 #include <vcmi/events/GenericEvents.h>
 #include <vcmi/events/AdventureEvents.h>
@@ -683,6 +692,7 @@ void CGameHandler::onNewTurn()
 		sendAndApply(saa);
 	}
 
+	const auto governorDawn = newHorizonsGovernors::snapshotGovernorDawn(*this);
 	newTurnProcessor->onNewTurn();
 
 	if (!firstTurn)
@@ -694,6 +704,7 @@ void CGameHandler::onNewTurn()
 		if (elem)
 			elem->newTurn(*this, *randomizer);
 	}
+	newHorizonsGovernors::settleGovernorDawn(*this, governorDawn);
 }
 
 void CGameHandler::start(bool resume)
@@ -715,68 +726,6 @@ void CGameHandler::tick(int millisecondsPassed)
 	turnTimerHandler->update(millisecondsPassed);
 }
 
-void CGameHandler::giveSpells(const CGTownInstance *t, const CGHeroInstance *h, bool includeAdventureSpells)
-{
-	const bool firstGuildVisit = h->getVisitedTown() == t && newHorizonsSage::firstGuildVisit(*h, *t);
-	const bool learnSageSpell = firstGuildVisit && newHorizonsSage::learningSelected(*h);
-	if(firstGuildVisit && newHorizonsSage::hasVisitReward(*h, *t))
-	{
-		SetNewHorizonsSageGuildVisit receipt;
-		receipt.hero = h->id;
-		receipt.town = t->id;
-		receipt.revealedSpell = newHorizonsSage::wisdomReveal(*h, *t).value_or(SpellID::NONE);
-		sendAndApply(receipt);
-	}
-	if (!h->hasSpellbook())
-		return; //hero hasn't spellbook
-	const auto & magicRules = gameInfo().getMagicRules();
-	ChangeSpells cs;
-	cs.hid = h->id;
-	cs.learn = true;
-	if (t->hasBuilt(BuildingSubID::AURORA_BOREALIS) && t->hasBuilt(BuildingID::MAGES_GUILD_1))
-	{
-		// Aurora Borealis give spells of all levels even if only level 1 mages guild built
-		for (int i = 0; i < GameConstants::SPELL_LEVELS; i++)
-		{
-			std::vector<SpellID> spells;
-			gameState().getAllowedSpells(spells, i+1);
-			for (const auto & spell : spells)
-				if(!newHorizonsMagic::isAdventureSpell(magicRules, spell) && h->canLearnSpell(spell.toSpell()))
-					cs.spells.insert(spell);
-		}
-	}
-	else
-	{
-		for (int i = 0; i < t->mageGuildLevel(); i++)
-		{
-			for (int j = 0; j < t->spellsAtLevel(i+1, true) && j < t->spells.at(i).size(); j++)
-			{
-				const auto spellID = t->spells.at(i).at(j);
-				if(!newHorizonsMagic::isAdventureSpell(magicRules, spellID) && h->canLearnSpell(spellID.toSpell()))
-					cs.spells.insert(spellID);
-			}
-		}
-	}
-	if(includeAdventureSpells && newHorizonsMagic::adventureSpellRulesActive(gameInfo().getMagicRules()))
-	{
-		for(int guildLevel = 1; guildLevel <= 5; ++guildLevel)
-		{
-			if(!t->hasNewHorizonsAdventureSpellUnlocked(guildLevel))
-				continue;
-
-			const auto spellID = newHorizonsMagic::adventureSpellForGuildLevel(magicRules, guildLevel);
-			const auto * spell = spellID.toSpell();
-			if(spell && gameInfo().isAllowed(spellID) && h->canLearnAdventureSpellFromGuild(spell, t))
-				cs.spells.insert(spellID);
-		}
-	}
-	if (!cs.spells.empty())
-		sendAndApply(cs);
-	if(learnSageSpell)
-		if(const auto spell = newHorizonsSage::selectSpell(*h, *t))
-			changeSpells(h, true, {*spell});
-}
-
 bool CGameHandler::removeObject(const CGObjectInstance * obj, const PlayerColor & initiator)
 {
 	if (!obj || !gameInfo().getObj(obj->id))
@@ -794,7 +743,7 @@ bool CGameHandler::removeObject(const CGObjectInstance * obj, const PlayerColor 
 	sendAndApply(ro);
 
 	checkVictoryLossConditionsForAll(); //e.g. if monster escaped (removing objs after battle is done directly by endBattle, not this function)
-	if(removedHero && previousOwner.isValidPlayer()) resumeMasteryQueries(previousOwner);
+	if(removedHero && previousOwner.isValidPlayer()) completeHeroOwnerMutation(previousOwner);
 	return true;
 }
 
@@ -846,8 +795,12 @@ bool CGameHandler::moveHero(ObjectInstanceID hid, int3 dst, EMovementMode moveme
 			if(candidateVisitablePos == preferredGuardPos)
 				preferredGuardian = candidate;
 
-			if(candidate->passableFor(h))
+			if(newHorizonsElusive::ignoresGuard(gameState(), *h, *candidate, hmpos))
+			{
+				if(!candidate->passableFor(h))
+					logGlobal->debug("Elusive: %s moves beside the guard at %s without a fight", h->getNameTextID(), candidate->visitablePos().toString());
 				continue;
+			}
 
 			if(!guardian || candidateVisitablePos == preferredGuardPos)
 			{
@@ -1161,12 +1114,12 @@ bool CGameHandler::moveHero(ObjectInstanceID hid, int3 dst, EMovementMode moveme
 
 	if (movementMode != EMovementMode::STANDARD)
 	{
-		// New Horizons Castle Gate travel consumes the hero's remaining
-		// Movement for the day.  Set this before the blocking-visit path as
+		// New Horizons Castle Gate travel consumes the hero's remaining Movement for the day, less what the
+		// departure town's Portal Attunement keeps.  Set this before the blocking-visit path as
 		// well, because a destination town can still go through that branch.
 		if(movementMode == EMovementMode::CASTLE_GATE
 			&& newHorizonsMagic::rulesActive(gameState().getMagicRules()))
-			tmh.movePoints = 0;
+			tmh.movePoints = newHorizonsGovernors::portalKeptMovement(*h);
 
 		if (blockingVisit()) // e.g. hero on the other side of teleporter
 			return true;
@@ -1239,9 +1192,8 @@ bool CGameHandler::teleportHero(ObjectInstanceID hid, ObjectInstanceID dstid, ui
 		&& complain("New Horizons Castle Gate departure requires a controlled town"))
 
 	|| (newHorizonsCastleGate
-		&& (from == nullptr || from->getFactionID() != FactionID::INFERNO
-			|| t->getFactionID() != FactionID::INFERNO)
-		&& complain("New Horizons Castle Gates connect Inferno towns only"))
+		&& (from == nullptr || !newHorizonsTownGate::connects(*from) || !newHorizonsTownGate::connects(*t))
+		&& complain("New Horizons Portals of Summoning connect Dungeon towns only"))
 
 	|| (from && from->getFactionID() != t->getFactionID()
 		&& complain("Source town and destination town should belong to the same faction"))
@@ -1487,6 +1439,8 @@ void CGameHandler::heroVisitCastle(const CGTownInstance * obj, const CGHeroInsta
 		if(academicExperience > 0)
 			giveExperience(hero, academicExperience);
 	}
+	if(arrival)
+		newHorizonsGovernors::serveTownArrival(*this, *obj, *hero);
 	visitCastleObjects(obj, hero);
 
 	if (obj->getVisitingHero() && obj->getGarrisonHero())
@@ -1497,31 +1451,23 @@ void CGameHandler::heroVisitCastle(const CGTownInstance * obj, const CGHeroInsta
 
 void CGameHandler::visitCastleObjects(const CGTownInstance * t, const CGHeroInstance * h)
 {
-	std::vector<const CGHeroInstance * > visitors;
-	visitors.push_back(h);
-	visitCastleObjects(t, visitors);
+	visitCastleObjects(t, std::vector<const CGHeroInstance *>{h});
 }
 
 void CGameHandler::visitCastleObjects(const CGTownInstance * t, const std::vector<const CGHeroInstance * > & visitors)
 {
 	std::vector<BuildingID> buildingsToVisit;
-	// The Yard is an automatic town visit, so a hero already in town also receives
-	// its effect when the building completes and this common visit path runs.
-	t->grantBallistaYardSiegeBonus(*this, t->getVisitingHero());
 	for (auto const & hero : visitors)
+	{
 		giveSpells(t, hero, hero == t->getVisitingHero());
+		newHorizonsTowns::applyCoachingInnVisit(*this, *t, *hero);
+	}
 
 	for (const auto & building : t->rewardableBuildings)
-	{
 		if (!t->getTown()->buildings.at(building.first)->manualHeroVisit && t->hasBuilt(building.first))
 			buildingsToVisit.push_back(building.first);
-	}
-
 	if (!buildingsToVisit.empty())
-	{
-		auto visitQuery = std::make_shared<TownBuildingVisitQuery>(this, t, visitors, buildingsToVisit);
-		queries->addQuery(visitQuery);
-	}
+		queries->addQuery(std::make_shared<TownBuildingVisitQuery>(this, t, visitors, buildingsToVisit));
 }
 
 void CGameHandler::stopHeroVisitCastle(const CGTownInstance * obj, const CGHeroInstance * hero)
@@ -1759,6 +1705,17 @@ void CGameHandler::heroExchange(ObjectInstanceID hero1, ObjectInstanceID hero2)
 
 void CGameHandler::sendAndApply(CPackForClient & pack)
 {
+	// Every teaching path, including nested battle results, shares this preparation.
+	ChangeSpells * teaching = dynamic_cast<ChangeSpells *>(&pack);
+	if(auto * results = dynamic_cast<BattleResultsApplied *>(&pack))
+		teaching = &results->learnedSpells;
+	std::optional<PlayerColor> learningGoldOwner;
+	if(teaching)
+	{
+		prepareSpellLearning(*teaching);
+		if(teaching->learningGoldReward > 0)
+			learningGoldOwner = gameInfo().getHero(teaching->hid)->getOwner();
+	}
 	// Validate captured policy before applyPack broadcasts and then applies the packet.
 	if(const auto * start = dynamic_cast<const BattleStart *>(&pack))
 	{
@@ -1921,6 +1878,8 @@ void CGameHandler::sendAndApply(CPackForClient & pack)
 	}
 
 	gameServer().applyPack(pack);
+	if(learningGoldOwner)
+		checkVictoryLossConditionsForPlayer(*learningGoldOwner);
 	for(const auto & [heroId, before] : archivistBefore)
 	{
 		const auto * hero = gameInfo().getHero(heroId);
@@ -2022,7 +1981,7 @@ void CGameHandler::sendAndApply(CPackForClient & pack)
 		const auto primaryCreatureId = primary->creatureId();
 		const int32_t primaryCountBeforeEcho = primary->getCount();
 		CStack::prepareAttacked(hit, getRandomGenerator(), primary->acquireState(),
-			false, false, battle::DamageProvenance::SPELL);
+			battle::DamageKind::MAGIC, false, false, battle::DamageProvenance::SPELL);
 
 		StacksInjured injury;
 		injury.battleID = echo.battleID;
@@ -2253,6 +2212,7 @@ void CGameHandler::sendAndApply(CGarrisonOperationPack & pack)
 	}
 	for(const auto & query : recruitingVisits)
 		queries->queryAs<MapObjectVisitQuery>(query)->admittedNeutralRecruitment = true;
+	applyMarchLeftLimits(pack);
 	checkVictoryLossConditionsForAll();
 }
 
@@ -2299,9 +2259,16 @@ void CGameHandler::wrongPlayerMessage(GameConnectionID connectionID, const CPack
 
 void CGameHandler::throwIfWrongOwner(GameConnectionID connectionID, const CPackForServer * pack, ObjectInstanceID id)
 {
-	if(!isPlayerOwns(connectionID, pack, id))
+	const auto * object = gameState().getObj(id, false);
+	if(!object)
 	{
-		wrongPlayerMessage(connectionID, pack, gameState().getOwner(id));
+		logNetwork->warn("Rejected request for object %d which no longer exists", id.getNum());
+		throwNotAllowedAction(connectionID);
+	}
+	const auto owner = object->getOwner();
+	if(pack->player != owner || !hasPlayerAt(owner, connectionID))
+	{
+		wrongPlayerMessage(connectionID, pack, owner);
 		throwNotAllowedAction(connectionID);
 	}
 }
@@ -2346,120 +2313,56 @@ bool CGameHandler::responseStatistic(PlayerColor player)
 	return true;
 }
 
-namespace
+bool CGameHandler::save(const std::string & filename, PlayerColor playerToNotifyOnSuccess, int autosaveCountLimit,
+	PlayerColor playerToNotifyOnFailure)
 {
-struct AutosaveFile
-{
-	ResourcePath path;
-	std::time_t lastWrite;
-};
-
-std::string getDirectoryName(const std::string & path)
-{
-	const size_t separator = path.find_last_of("/\\");
-	return separator == std::string::npos ? std::string() : path.substr(0, separator);
-}
-
-void pruneAutosaves(const ResourcePath & currentAutosave, int countLimit)
-{
-	if(countLimit <= 0 || !SavegamePath::isAutosaveName(currentAutosave.getOriginalName()))
-		return;
-
-	const std::string gameDirectory = getDirectoryName(currentAutosave.getName());
-	auto * filesystem = CResourceHandler::get("local");
-	std::vector<AutosaveFile> autosaves;
-	const auto resources = filesystem->getFilteredFiles([&gameDirectory](const ResourcePath & resource)
-	{
-		return resource.getType() == EResType::SAVEGAME
-			&& getDirectoryName(resource.getName()) == gameDirectory
-			&& SavegamePath::isAutosaveName(resource.getOriginalName());
-	});
-
-	for(const auto & resource : resources)
-	{
-		try
-		{
-			autosaves.push_back({resource, filesystem->getLastWriteTime(resource)});
-		}
-		catch(const boost::filesystem::filesystem_error & e)
-		{
-			logGlobal->warn("Failed to get modification time of autosave %s: %s",
-				resource.getOriginalName(), e.what());
-		}
-	}
-
-	if(autosaves.size() <= static_cast<size_t>(countLimit))
-		return;
-
-	std::ranges::sort(autosaves, [&currentAutosave](const AutosaveFile & left, const AutosaveFile & right)
-	{
-		if(left.lastWrite != right.lastWrite)
-			return left.lastWrite < right.lastWrite;
-		if(left.path == currentAutosave)
-			return false;
-		if(right.path == currentAutosave)
-			return true;
-		return left.path < right.path;
-	});
-
-	const size_t filesToRemove = autosaves.size() - static_cast<size_t>(countLimit);
-	for(size_t index = 0; index < filesToRemove; ++index)
-	{
-		if(filesystem->removeResource(autosaves[index].path))
-			logGlobal->info("Removed old autosave %s", autosaves[index].path.getOriginalName());
-		else
-			logGlobal->warn("Failed to remove old autosave %s", autosaves[index].path.getOriginalName());
-	}
-}
-
-}
-
-void CGameHandler::save(const std::string & filename, PlayerColor playerToNotifyOnSuccess, int autosaveCountLimit)
-{
-	newHorizonsLevelUp::validateNoPendingOptionalOffer(*this);
 	logGlobal->info("Saving to %s", filename);
-	ResourcePath savePath(filename, EResType::SAVEGAME);
-	const auto savefname = savePath.getOriginalName() + ".vsgm1";
-	CResourceHandler::get("local")->createResource(savefname);
-
-	std::string filenameWithoutPath;
-	auto pos = filename.find_last_of("/\\");
-	if (pos != std::string::npos)
-		filenameWithoutPath = filename.substr(pos + 1);
-	else
-		filenameWithoutPath = filename;
-	InfoWindow iw;
-	iw.player = playerToNotifyOnSuccess;
-
+	const ResourcePath savePath(filename, EResType::SAVEGAME);
+	const auto notify = [&](PlayerColor player, const char * message)
+	{
+		if(!player.isValidPlayer())
+			return;
+		InfoWindow info;
+		info.player = player;
+		info.text = MetaString::createFromTextID(message);
+		info.text.replaceRawString(filename.substr(filename.find_last_of("/\\") + 1));
+		sendAndApply(info);
+	};
 	try
 	{
+		newHorizonsLevelUp::validateNoPendingOptionalOffer(*this);
+		// During simultaneous turns the requester's stack may be clear while
+		// another player is midway through an unserialized town interaction.
+		if(queries->findQuery<VisitQuery>([&](const VisitQuery & visit)
+		{
+			return gameState().getTown(visit.visitedObject) != nullptr;
+		}))
+			throw std::runtime_error("Finish the active town visit before saving");
 		CSaveFile save;
 		gameState().saveGame(save);
 		logGlobal->info("Saving server state");
 		save.save(*this);
-		const auto saveFile = *CResourceHandler::get("local")->getResourceName(savePath);
-		save.write(saveFile);
-
-		pruneAutosaves(savePath, autosaveCountLimit);
-
-		if(playerToNotifyOnSuccess.isValidPlayer())
-		{
-			iw.text = MetaString::createFromTextID("core.genrltxt.350");
-			iw.text.replaceRawString(filenameWithoutPath);
-			sendAndApply(iw);
-		}
-		logGlobal->info("Game has been successfully saved!");
+		const auto write = [&](const boost::filesystem::path & target) { save.write(target); };
+		if(!CResourceHandler::get("local")->writeResource(savePath.getOriginalName() + ".vsgm1", write))
+			throw std::runtime_error("No writable save destination");
 	}
-	catch(std::exception &e)
+	catch(const std::exception & error)
 	{
-		if(playerToNotifyOnSuccess.isValidPlayer())
-		{
-			iw.text = MetaString::createFromTextID("core.genrltxt.9");
-			iw.text.replaceRawString(filenameWithoutPath);
-			sendAndApply(iw);
-		}
-		logGlobal->error("Failed to save game: %s", e.what());
+		logGlobal->error("Failed to save game: %s", error.what());
+		notify(playerToNotifyOnFailure.isValidPlayer() ? playerToNotifyOnFailure : playerToNotifyOnSuccess, "core.genrltxt.9");
+		return false;
 	}
+	try
+	{
+		SavegamePath::pruneAutosaves(savePath, autosaveCountLimit);
+	}
+	catch(const std::exception & error)
+	{
+		logGlobal->warn("Save was committed, but removing older autosaves failed: %s", error.what());
+	}
+	notify(playerToNotifyOnSuccess, "core.genrltxt.350");
+	logGlobal->info("Game has been successfully saved!");
+	return true;
 }
 
 void CGameHandler::load(const StartInfo &info)
@@ -2476,6 +2379,8 @@ void CGameHandler::load(const StartInfo &info)
 
 	gs->preInit(LIBRARY);
 	gs->updateOnLoad(info);
+	// Beta 12 equipment captures adopt the Quartermaster roster before any client sees the state.
+	gs->migrateQuartermasterRoster();
 	auto * startInfo = gs->getStartInfo();
 	if(startInfo->campState && startInfo->campState->getStartTime() == 0)
 		startInfo->campState->setStartTime(startInfo->startTime);
@@ -2498,6 +2403,8 @@ void CGameHandler::configureReplayLog(bool gameIsNew)
 	else
 		gs->replayLog.reconfigureOnLoad(roundsKept);
 }
+
+
 
 bool CGameHandler::bulkSplitStack(SlotID slotSrc, ObjectInstanceID srcOwner, si32 howMany)
 {
@@ -2549,6 +2456,8 @@ bool CGameHandler::bulkSplitStack(SlotID slotSrc, ObjectInstanceID srcOwner, si3
 		if(actualAmount <= howMany)
 			break;
 	}
+	if(!hardLeadershipGate::admit(*this, bulkRS))
+		return false;
 	sendAndApply(bulkRS);
 	return true;
 }
@@ -2595,6 +2504,8 @@ bool CGameHandler::bulkMergeStacks(SlotID slotSrc, ObjectInstanceID srcOwner)
 		complain("Cannot exceed the maximum stack size!");
 		return false;
 	}
+	if(!hardLeadershipGate::limitBulkMerge(*this, *army, slotSrc, creatureSlots.front(), remainingCapacity))
+		return false;
 
 	BulkRebalanceStacks bulkRS;
 
@@ -2613,7 +2524,7 @@ bool CGameHandler::bulkMergeStacks(SlotID slotSrc, ObjectInstanceID srcOwner)
 		bulkRS.moves.push_back(rs);
 		remainingCapacity -= transfer;
 	}
-	if(bulkRS.moves.empty())
+	if(bulkRS.moves.empty() || !hardLeadershipGate::admit(*this, bulkRS))
 		return false;
 
 	sendAndApply(bulkRS);
@@ -2658,6 +2569,10 @@ bool CGameHandler::bulkMoveArmy(ObjectInstanceID srcArmy, ObjectInstanceID destA
 		return true;
 	}
 
+	if(const auto * hero = dynamic_cast<const CGHeroInstance *>(armyDest);
+		hero && newHorizonsHeroes::hardLeadership::active(*hero))
+		return hardLeadershipGate::bulkMoveArmy(*this, *armySrc, *hero, srcSlot);
+
 	auto freeSlots = armyDest->getFreeSlots();
 	bool allTroopsMoved = true;
 	std::map<SlotID, TQuantity> plannedDestinationCounts;
@@ -2666,52 +2581,9 @@ bool CGameHandler::bulkMoveArmy(ObjectInstanceID srcArmy, ObjectInstanceID destA
 
 	BulkRebalanceStacks bulkRS;
 
-	for (const auto & slot : armySrc->Slots())
-	{
-		auto targetSlot = armyDest->getSlotFor(slot.second->getCreature());
+	armySlotPlans::chooseBulkTargets(armySrc, armyDest, freeSlots, allTroopsMoved, bulkRS);
 
-		if (armyDest->slotEmpty(targetSlot))
-		{
-			if (freeSlots.empty())
-			{
-				allTroopsMoved = false;
-				continue; // no more free slots, but we might still have units that are present in both armies
-			}
-
-			targetSlot = freeSlots.front();
-			freeSlots.erase(freeSlots.begin());
-		}
-
-		RebalanceStacks rs;
-		rs.srcArmy = armySrc->id;
-		rs.dstArmy = armyDest->id;
-		rs.srcSlot = slot.first;
-		rs.dstSlot = targetSlot;
-		rs.count = slot.second->getCount();
-		bulkRS.moves.push_back(rs);
-	}
-
-	// all troops were moved, but we can't leave source hero without troops - undo movement of 1 unit from srcSlot
-	if (allTroopsMoved)
-	{
-		if (armySrc->getStack(srcSlot).getCount() == 1)
-		{
-			// slot only had 1 unit - remove this move completely
-			vstd::erase_if(bulkRS.moves, [srcSlot](const RebalanceStacks & move)
-			{
-				return move.srcSlot == srcSlot;
-			});
-		}
-		else
-		{
-			// slot has multiple units - move all but one
-			for (auto & move : bulkRS.moves)
-			{
-				if (move.srcSlot == srcSlot)
-					move.count -= 1;
-			}
-		}
-	}
+	armySlotPlans::retainLastUnit(armySrc, srcSlot, allTroopsMoved, bulkRS);
 	for(const auto & move : bulkRS.moves)
 	{
 		const auto creature = armySrc->getCreature(move.srcSlot)->getId();
@@ -2719,6 +2591,8 @@ bool CGameHandler::bulkMoveArmy(ObjectInstanceID srcArmy, ObjectInstanceID destA
 		if(!commandArmyAdmission::validateSlot(*this, armyDest, move.dstSlot, creature, plannedDestinationCounts[move.dstSlot], "move"))
 			return false;
 	}
+	if(!hardLeadershipGate::admit(*this, bulkRS))
+		return false;
 
 	sendAndApply(bulkRS);
 	return true;
@@ -2770,35 +2644,7 @@ bool CGameHandler::bulkSplitAndRebalanceStack(SlotID slotSrc, ObjectInstanceID s
 
 	BulkRebalanceStacks bulkSRS;
 
-	// 1) merge all but one creatures back into source slot
-	// single creature needs to be kept, to avoid stack artifact dropping to hero backpack
-	for(auto slot : creatureSlots)
-	{
-		RebalanceStacks rs;
-		rs.srcArmy = army->id;
-		rs.dstArmy = army->id;
-		rs.srcSlot = slot;
-		rs.dstSlot = slotSrc;
-		rs.count = creatureSet.getStackCount(slot) - 1;
-
-		if (rs.count > 0)
-			bulkSRS.moves.push_back(rs);
-	}
-
-	// 2) split off single creature into new slot, if any
-	// strictly speaking, not needed, but more convenient
-	if(freeSlot != SlotID())
-	{
-		RebalanceStacks rs;
-		rs.srcArmy = army->id;
-		rs.dstArmy = army->id;
-		rs.srcSlot = slotSrc;
-		rs.dstSlot = freeSlot;
-		rs.count = 1;
-		bulkSRS.moves.push_back(rs);
-
-		creatureSlots.push_back(freeSlot);
-	}
+	armySlotPlans::gatherForSplit(army, creatureSet, slotSrc, freeSlot, creatureSlots, bulkSRS);
 
 	if(creatureSlots.empty() && complain("No available slots for smart rebalancing"))
 		return false;
@@ -2809,27 +2655,13 @@ bool CGameHandler::bulkSplitAndRebalanceStack(SlotID slotSrc, ObjectInstanceID s
 	if(!commandArmyAdmission::validateSlot(*this, army, slotSrc, currentCreature->getId(), largestFinalStack, "split"))
 		return false;
 
-	// 3) re-split creatures in a balanced way
-	for(auto slot : creatureSlots)
-	{
-		RebalanceStacks rs;
-
-		rs.srcArmy = army->id;
-		rs.dstArmy = army->id;
-		rs.srcSlot = slotSrc;
-		rs.dstSlot = slot;
-		rs.count = vstd::divideAndCeil(unitsToMove, slotsLeft);
-		bulkSRS.moves.push_back(rs);
-
-		unitsToMove -= rs.count;
-		slotsLeft -= 1;
-	}
+	armySlotPlans::distributeBalance(army, slotSrc, creatureSlots, slotsLeft, unitsToMove, bulkSRS);
+	if(!hardLeadershipGate::admit(*this, bulkSRS))
+		return false;
 
 	sendAndApply(bulkSRS);
 	return true;
 }
-
-
 
 bool CGameHandler::hasPlayerAt(PlayerColor player,  GameConnectionID connectionID) const
 {
@@ -2892,14 +2724,12 @@ bool CGameHandler::buildStructure(ObjectInstanceID tid, BuildingID requestedID, 
 		case CBuilding::BUILD_SPECIAL:
 			COMPLAIN_RET("This building can not be constructed normally!");
 
-		case CBuilding::BUILD_GRAIL  :
-			if(requestedBuilding->mode == CBuilding::BUILD_GRAIL) //needs grail
-			{
-				if(!t->getVisitingHero() || !t->getVisitingHero()->hasArt(ArtifactID::GRAIL))
-					COMPLAIN_RET("Cannot build this without grail!")
-				else
-					removeArtifact(ArtifactLocation(t->getVisitingHero()->id, t->getVisitingHero()->getArtPos(ArtifactID::GRAIL, false)));
-			}
+		case CBuilding::BUILD_GRAIL:
+			if(!newHorizonsTowns::meetsConstructionLevel(*t, *requestedBuilding))
+				COMPLAIN_RET("Town development is too low for this building!");
+			if(!t->getVisitingHero() || !t->getVisitingHero()->hasArt(ArtifactID::GRAIL))
+				COMPLAIN_RET("Cannot build this without grail!");
+			removeArtifact(ArtifactLocation(t->getVisitingHero()->id, t->getVisitingHero()->getArtPos(ArtifactID::GRAIL, false)));
 			break;
 		}
 	}
@@ -2955,6 +2785,7 @@ bool CGameHandler::buildStructure(ObjectInstanceID tid, BuildingID requestedID, 
 		initializeRecruitmentForBuilding(t, builtID);
 
 	//Take cost
+	newHorizonsGovernors::spendPublicWorksOrder(*this, *t, *requestedBuilding, force);
 	if(!force)
 	{
 		const PlayerColor ownerBeforePay = t->tempOwner;
@@ -3170,31 +3001,11 @@ bool CGameHandler::unlockNewHorizonsAdventureSpell(ObjectInstanceID townId, int3
 	return true;
 }
 
-bool CGameHandler::selectPortalDwelling(ObjectInstanceID townId, ObjectInstanceID sourceDwellingId, PlayerColor player)
+bool CGameHandler::selectPortalDwelling(ObjectInstanceID, ObjectInstanceID, PlayerColor)
 {
-	const auto * town = gameState().getTown(townId);
-	const auto * source = dynamic_cast<const CGDwelling *>(gameInfo().getObj(sourceDwellingId));
-
-	COMPLAIN_RET_FALSE_IF(!newHorizonsMagic::rulesActive(gameInfo().getMagicRules()),
-		"New Horizons Portal recruitment is not enabled in this game!");
-	COMPLAIN_RET_FALSE_IF(!town || town->getOwner() != player
-		|| !town->hasBuilt(BuildingSubID::PORTAL_OF_SUMMONING),
-		"Cannot select a source without an owned Portal of Summoning!");
-	COMPLAIN_RET_FALSE_IF(!source || (source->ID != Obj::CREATURE_GENERATOR1 && source->ID != Obj::CREATURE_GENERATOR4)
-		|| source->getOwner() != player,
-		"Portal source must be an owned external creature dwelling!");
-
-	const int week = newHorizonsMuster::absoluteWeek(gameInfo().getCalendar().getCurrentDay(),
-		gameInfo().getCalendar().getDaysInWeek());
-	COMPLAIN_RET_FALSE_IF(town->portalLastSelectionWeek >= week,
-		"This Portal has already changed its source this week!");
-
-	SetPortalDwellingSource update;
-	update.townId = townId;
-	update.sourceDwellingId = sourceDwellingId;
-	update.lastSelectionWeek = week;
-	sendAndApply(update);
-	return true;
+	// The Portal of Summoning now teleports heroes between Dungeon towns. The
+	// command stays registered so older clients and saves remain readable.
+	COMPLAIN_RET("The Portal of Summoning no longer recruits from external dwellings!");
 }
 
 bool CGameHandler::recruitToSlot(const StackLocation & location, const CCreature * creature, TQuantity count)
@@ -3219,6 +3030,8 @@ bool CGameHandler::recruitToSlot(const StackLocation & location, const CCreature
 	RecruitTrainedStack pack;
 	pack.change = {hero->id, location.slot, creature->getId(), stack ? stack->getCount() : 0,
 		count, previous, next};
+	if(!hardLeadershipGate::admit(*this, pack))
+		return false;
 	sendAndApply(pack);
 	return true;
 }
@@ -3471,6 +3284,8 @@ bool CGameHandler::changeStackType(const StackLocation &sl, const CCreature *c)
 	sst.army = obj->id;
 	sst.slot = sl.slot;
 	sst.type = c->getId();
+	if(!hardLeadershipGate::admit(*this, sst))
+		return false;
 	sendAndApply(sst);
 	return true;
 }
@@ -3479,13 +3294,11 @@ bool CGameHandler::moveArmy(const CArmedInstance *src, const CArmedInstance *dst
 {
 	if(const auto * hero = dynamic_cast<const CGHeroInstance *>(dst); hero && hero->getArmyCommand())
 		return commandArmyAdmission::transfer(*this, *src, *hero, allowMerging);
+	if(const auto * hero = dynamic_cast<const CGHeroInstance *>(dst);
+		hero && newHorizonsHeroes::hardLeadership::active(*hero))
+		return hardLeadershipGate::transferAll(*this, *src, *hero);
 	assert(src->canBeMergedWith(*dst, allowMerging));
-	struct ProjectedSlot
-	{
-		CreatureID creature;
-		TQuantity count = 0;
-		bool occupied = false;
-	};
+	using armySlotPlans::ProjectedSlot;
 	std::array<ProjectedSlot, GameConstants::ARMY_SIZE> projected;
 	struct PlannedMove
 	{
@@ -3499,42 +3312,12 @@ bool CGameHandler::moveArmy(const CArmedInstance *src, const CArmedInstance *dst
 	for(const auto & [sourceSlot, sourceStack] : src->Slots())
 	{
 		int target = -1;
-		for(int i = 0; i < GameConstants::ARMY_SIZE; ++i)
-			if(projected[i].occupied && projected[i].creature == sourceStack->getCreatureID())
-			{
-				target = i;
-				break;
-			}
-		if(target < 0)
-			for(int i = 0; i < GameConstants::ARMY_SIZE; ++i)
-				if(!projected[i].occupied)
-				{
-					target = i;
-					break;
-				}
+		armySlotPlans::chooseTransferTarget(projected, sourceStack.get(), target);
 		if(target < 0 && allowMerging)
 		{
 			int mergeSource = -1;
 			int mergeDestination = -1;
-			const int preferred = sourceSlot.getNum();
-			if(sourceSlot.validSlot() && projected[preferred].occupied)
-				for(int j = 0; j < GameConstants::ARMY_SIZE; ++j)
-					if(j != preferred && projected[j].occupied
-						&& projected[j].creature == projected[preferred].creature)
-					{
-						mergeSource = preferred;
-						mergeDestination = j;
-						break;
-					}
-			for(int i = 0; i < GameConstants::ARMY_SIZE && mergeSource < 0; ++i)
-				for(int j = 0; j < GameConstants::ARMY_SIZE; ++j)
-					if(i != j && projected[i].occupied && projected[j].occupied
-						&& projected[i].creature == projected[j].creature)
-					{
-						mergeSource = i;
-						mergeDestination = j;
-						break;
-					}
+			armySlotPlans::chooseMerge(projected, sourceSlot, mergeSource, mergeDestination);
 			if(mergeSource >= 0)
 			{
 				projected[mergeDestination].count += projected[mergeSource].count;
@@ -4206,7 +3989,7 @@ bool CGameHandler::transformInUndead(const IMarket * market, const CGHeroInstanc
 	}
 	if(!market->allowsTrade(EMarketMode::CREATURE_UNDEAD))
 		COMPLAIN_RET("Skeleton Transformer is not available at this market!");
-	const auto projection = newHorizonsSkeletonTransformer::plan(*army, slots, gameInfo());
+	const auto projection = newHorizonsGovernors::transformerPlan(*this, *market, *army, slots);
 	if(!projection.isReady())
 		COMPLAIN_RET("Skeleton Transformer selection cannot be converted!");
 	if(projection.projectedArmy.empty() && army->needsLastStack())
@@ -4219,10 +4002,12 @@ bool CGameHandler::transformInUndead(const IMarket * market, const CGHeroInstanc
 			|| outputSlots[output.slot.getNum()] || output.count <= 0
 			|| output.count > std::numeric_limits<TQuantity>::max())
 			COMPLAIN_RET("Invalid Skeleton Transformer output!");
-		if(!commandArmyAdmission::validateSlot(*this, army, output.slot, CreatureID::SKELETON, output.count, "skeletontransformer"))
+		if(!hero && !commandArmyAdmission::validateSlot(*this, army, output.slot, CreatureID::SKELETON, output.count, "skeletontransformer"))
 			return false;
 		outputSlots[output.slot.getNum()] = true;
 	}
+	if(hero && !hardLeadershipGate::admitConversion(*this, *hero, projection))
+		return false;
 	for(const auto & stack : projection.projectedArmy)
 	{
 		if(!stack.slot.validSlot() || stack.count <= 0 || stack.count > std::numeric_limits<TQuantity>::max())
@@ -4262,10 +4047,14 @@ bool CGameHandler::transformInUndead(const IMarket * market, const CGHeroInstanc
 		change->slot = slot;
 		changes.push_back(std::move(change));
 	}
+	newHorizonsGovernors::spendOssuaryAllowance(*this, *market, projection.losslessHitPoints);
+	const int marchLeft = lowestMarchLeft(*army, slots); // the skeletons keep the converted troops' march
 	// Ordinary authoritative packets still synchronize each update. Run derived
 	// victory/loss processing once, on the complete admitted transaction.
 	for(auto & change : changes)
 		sendAndApply(static_cast<CPackForClient &>(*change));
+	for(const auto & output : projection.outputs)
+		carryMarchLeft(*army, output.slot, marchLeft);
 	checkVictoryLossConditionsForAll();
 	return true;
 }
@@ -4919,101 +4708,6 @@ bool CGameHandler::sacrificeArtifact(const IMarket * market, const CGHeroInstanc
 	return true;
 }
 
-bool CGameHandler::insertNewStack(const StackLocation &sl, const CCreature *c, TQuantity count)
-{
-	const auto * army = dynamic_cast<const CArmedInstance*>(gameInfo().getObj(sl.army));
-	if(!army || !c || count <= 0)
-		COMPLAIN_RET("Cannot insert an invalid creature stack.");
-	if (army->hasStackAtSlot(sl.slot))
-		COMPLAIN_RET("Slot is already taken!");
-
-	if (!sl.slot.validSlot())
-		COMPLAIN_RET("Cannot insert stack to that slot!");
-	if(!commandArmyAdmission::validateSlot(*this, army, sl.slot, c->getId(), count, "armyaddition"))
-		return false;
-
-	InsertNewStack ins;
-	ins.army = army->id;
-	ins.slot = sl.slot;
-	ins.type = c->getId();
-	ins.count = count;
-	sendAndApply(ins);
-	return true;
-}
-
-bool CGameHandler::eraseStack(const StackLocation &sl, bool forceRemoval)
-{
-	const auto * army = dynamic_cast<const CArmedInstance*>(gameInfo().getObj(sl.army));
-
-	if (!army->hasStackAtSlot(sl.slot))
-		COMPLAIN_RET("Cannot find a stack to erase");
-
-	if (army->stacksCount() == 1 //from the last stack
-		&& army->needsLastStack() //that must be left
-		&& !forceRemoval) //ignore above conditions if we are forcing removal
-	{
-		COMPLAIN_RET("Cannot erase the last stack!");
-	}
-
-	EraseStack es;
-	es.army = army->id;
-	es.slot = sl.slot;
-	sendAndApply(es);
-	if(const auto * mine = dynamic_cast<const CGMine *>(army))
-	{
-		mine->deliverPendingMercenaries(*this);
-	}
-	return true;
-}
-
-bool CGameHandler::changeStackCount(const StackLocation &sl, TQuantity count, ChangeValueMode mode)
-{
-	const auto * army = dynamic_cast<const CArmedInstance*>(gameInfo().getObj(sl.army));
-
-	TQuantity currentCount = army->getStackCount(sl.slot);
-	const int64_t resultingCount = mode == ChangeValueMode::ABSOLUTE ? count : int64_t(currentCount) + count;
-	if(resultingCount > currentCount && !commandArmyAdmission::validateSlot(*this,
-		army, sl.slot, army->getCreature(sl.slot)->getId(), resultingCount, "armyaddition"))
-		return false;
-	if ((mode == ChangeValueMode::ABSOLUTE && count < 0)
-		|| (mode == ChangeValueMode::RELATIVE && -count > currentCount))
-	{
-		COMPLAIN_RET("Cannot take more stacks than present!");
-	}
-
-	if ((currentCount == -count  &&  mode == ChangeValueMode::RELATIVE)
-	   || (count == 0 && mode == ChangeValueMode::ABSOLUTE))
-	{
-		eraseStack(sl);
-	}
-	else
-	{
-		ChangeStackCount csc;
-		csc.army = army->id;
-		csc.slot = sl.slot;
-		csc.count = count;
-		csc.mode = mode;
-		sendAndApply(csc);
-	}
-	return true;
-}
-
-bool CGameHandler::addToSlot(const StackLocation &sl, const CCreature *c, TQuantity count)
-{
-	const auto * army = dynamic_cast<const CArmedInstance*>(gameInfo().getObj(sl.army));
-
-	const CCreature *slotC = army->getCreature(sl.slot);
-	if (!slotC) //slot is empty
-		return insertNewStack(sl, c, count);
-	else if (c == slotC)
-		return changeStackCount(sl, count, ChangeValueMode::RELATIVE);
-	else
-	{
-		COMPLAIN_RET("Cannot add " + c->getNamePluralTranslated() + " to slot " + std::to_string(sl.slot.getNum()) + "!");
-	}
-	return true;
-}
-
 bool CGameHandler::validateNeutralDiplomacyOffer(const CGCreature * source,
 	const CGHeroInstance * hero, int64_t quotedGold)
 {
@@ -5117,79 +4811,6 @@ void CGameHandler::tryJoiningArmy(const CArmedInstance *src, const CArmedInstanc
 	}
 }
 
-bool CGameHandler::moveStack(const StackLocation &src, const StackLocation &dst, TQuantity count)
-{
-	const auto * srcArmy = dynamic_cast<const CArmedInstance*>(gameInfo().getObj(src.army));
-	const auto * dstArmy = dynamic_cast<const CArmedInstance*>(gameInfo().getObj(dst.army));
-	if(!srcArmy || !dstArmy)
-		COMPLAIN_RET("Cannot move stacks between non-existing armies!");
-	const auto * sourceMine = dynamic_cast<const CGMine *>(srcArmy);
-	const auto * destinationMine = dynamic_cast<const CGMine *>(dstArmy);
-	if((sourceMine && sourceMine->isCompanySlot(src.slot)) || (destinationMine && destinationMine->isCompanySlot(dst.slot)))
-		COMPLAIN_RET("Mercenary Company defenders cannot be transferred");
-
-	if(src.army == dst.army && src.slot == dst.slot)
-		COMPLAIN_RET("Cannot move a stack to itself!");
-
-	if (!srcArmy->hasStackAtSlot(src.slot))
-		COMPLAIN_RET("No stack to move!");
-
-	if (dstArmy->hasStackAtSlot(dst.slot) && dstArmy->getCreature(dst.slot) != srcArmy->getCreature(src.slot))
-		COMPLAIN_RET("Cannot move: stack of different type at destination pos!");
-
-	if (!dst.slot.validSlot())
-		COMPLAIN_RET("Cannot move stack to that slot!");
-
-	if (count == -1)
-	{
-		count = srcArmy->getStackCount(src.slot);
-	}
-	if(count < 1 || count > srcArmy->getStackCount(src.slot))
-		COMPLAIN_RET("Invalid stack transfer amount!");
-
-	const int64_t destinationCurrentCount = dstArmy->hasStackAtSlot(dst.slot)
-		? dstArmy->getStackCount(dst.slot) : 0;
-	const int64_t destinationCount = destinationCurrentCount + count;
-	if(destinationCount > std::numeric_limits<TQuantity>::max())
-		COMPLAIN_RET("Cannot exceed the maximum stack size!");
-	if(srcArmy != dstArmy
-		&& count == srcArmy->getStackCount(src.slot)
-		&& srcArmy->stacksCount() == 1
-		&& srcArmy->needsLastStack())
-	{
-		notifyCannotMoveLastCreature(srcArmy->tempOwner);
-		return false;
-	}
-	if((srcArmy != dstArmy || src.slot != dst.slot)
-		&& !commandArmyAdmission::validateSlot(*this, dstArmy, dst.slot, srcArmy->getCreature(src.slot)->getId(), destinationCount, "move"))
-	{
-		logGlobal->debug("Leadership move rejected: sourceObjectId=%d sourceSlot=%d sourceCurrentCount=%d destinationObjectId=%d destinationSlot=%d destinationCurrentCount=%lld transfer=%d",
-			srcArmy->id.getNum(), src.slot.getNum(), srcArmy->getStackCount(src.slot), dstArmy->id.getNum(), dst.slot.getNum(),
-			static_cast<long long>(destinationCurrentCount), count);
-		return false;
-	}
-
-	RebalanceStacks rs;
-	rs.srcArmy = srcArmy->id;
-	rs.dstArmy = dstArmy->id;
-	rs.srcSlot = src.slot;
-	rs.dstSlot = dst.slot;
-	rs.count = count;
-	sendAndApply(rs);
-	if(const auto * mine = dynamic_cast<const CGMine *>(srcArmy))
-	{
-		mine->deliverPendingMercenaries(*this);
-	}
-	if(dstArmy != srcArmy)
-	{
-		if(const auto * mine = dynamic_cast<const CGMine *>(dstArmy))
-		{
-			mine->deliverPendingMercenaries(*this);
-		}
-	}
-	return true;
-}
-
 void CGameHandler::castSpell(const spells::Caster * caster, SpellID spellID, const int3 &pos)
 {
 	if (!spellID.hasValue())
@@ -5201,70 +4822,6 @@ void CGameHandler::castSpell(const spells::Caster * caster, SpellID spellID, con
 
 	const CSpell * s = spellID.toSpell();
 	s->adventureCast(spellEnv.get(), p);
-}
-
-bool CGameHandler::swapStacks(const StackLocation & sl1, const StackLocation & sl2)
-{
-	const auto * army1 = dynamic_cast<const CArmedInstance*>(gameInfo().getObj(sl1.army));
-	const auto * army2 = dynamic_cast<const CArmedInstance*>(gameInfo().getObj(sl2.army));
-	if(!army1 || !army2)
-		COMPLAIN_RET("Cannot swap stacks between non-existing armies!");
-	auto moveIntoEmptySlot = [this](const CArmedInstance * source, const CArmedInstance * destination,
-		const StackLocation & sourceLocation, const StackLocation & destinationLocation)
-	{
-		if(!source->hasStackAtSlot(sourceLocation.slot))
-			return moveStack(sourceLocation, destinationLocation);
-		const int64_t sourceCount = source->getStackCount(sourceLocation.slot);
-		const bool mustKeepLastSourceCreature = source->id != destination->id
-			&& source->needsLastStack() && source->stacksCount() == 1;
-		// Whole-stack drags are move intents: reserve a required last creature,
-		// then clamp the transfer to the destination hero's current capacity.
-		int64_t transferCount = sourceCount - (mustKeepLastSourceCreature ? 1 : 0);
-		if(transferCount <= 0 && mustKeepLastSourceCreature && sourceCount == 1)
-		{
-			notifyCannotMoveLastCreature(source->tempOwner);
-			return false;
-		}
-		if(transferCount <= 0 && mustKeepLastSourceCreature && sourceCount > 0)
-		{
-			notifyCannotMoveLastCreature(source->tempOwner);
-			return false;
-		}
-		return moveStack(sourceLocation, destinationLocation, static_cast<TQuantity>(transferCount));
-	};
-
-	if(!army1->hasStackAtSlot(sl1.slot))
-	{
-		return moveIntoEmptySlot(army2, army1, sl2, sl1);
-	}
-	else if(!army2->hasStackAtSlot(sl2.slot))
-	{
-		return moveIntoEmptySlot(army1, army2, sl1, sl2);
-	}
-	else
-	{
-		if(!commandArmyAdmission::validateSlot(*this, army1, sl1.slot, army2->getCreature(sl2.slot)->getId(), army2->getStackCount(sl2.slot), "swap")
-			|| !commandArmyAdmission::validateSlot(*this, army2, sl2.slot, army1->getCreature(sl1.slot)->getId(), army1->getStackCount(sl1.slot), "swap"))
-			return false;
-		SwapStacks ss;
-		ss.srcArmy = army1->id;
-		ss.dstArmy = army2->id;
-		ss.srcSlot = sl1.slot;
-		ss.dstSlot = sl2.slot;
-		sendAndApply(ss);
-		if(const auto * mine = dynamic_cast<const CGMine *>(army1))
-		{
-			mine->deliverPendingMercenaries(*this);
-		}
-		if(army2 != army1)
-		{
-			if(const auto * mine = dynamic_cast<const CGMine *>(army2))
-			{
-				mine->deliverPendingMercenaries(*this);
-			}
-		}
-		return true;
-	}
 }
 
 bool CGameHandler::validateLeadershipStack(const CArmedInstance * destination, CreatureID creature,
@@ -5638,7 +5195,7 @@ std::function<void()> CGameHandler::prepareChargeBasedSpellCompletion(const Obje
 {
 	const auto * hero = gameInfo().getHero(heroObjectID);
 	assert(hero);
-	assert(hero->canCastThisSpell(spellID.toSpell()));
+	if(!hero->canCastThisSpell(spellID.toSpell())) return {}; // A Quick Study copy has no own source to charge
 
 
 	// Preserve permanent and reusable spell sources ahead of charged sources.

@@ -1,8 +1,8 @@
 """Package-only checks and mutation controls for the new creature backdrop."""
 import copy
 import unittest
-from .nhart_living_armor_backdrop import backdrop_wave, validate_backdrop
-from .nhart_test_resources import later_art_waves, read_resource, verified_index
+from tools.tests.nhart_living_armor_backdrop import backdrop_wave, validate_backdrop
+from tools.tests.nhart_test_resources import later_art_waves, read_resource, verified_index
 
 
 class LivingArmorBackdropTest(unittest.TestCase):

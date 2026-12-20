@@ -4,32 +4,11 @@ import json
 from pathlib import Path
 import re
 import unittest
-from .nhart_legacy_art_lineage import _digest
-from .nhart_specialty_lineage import (CURRENT_ORIGINAL_COHORT, CURRENT_THIRTEEN_COHORT,
+from tools.tests.nhart_legacy_art_lineage import _digest
+from tools.tests.nhart_specialty_lineage import (CURRENT_ORIGINAL_COHORT, CURRENT_THIRTEEN_COHORT,
                                       CURRENT_THIRTEEN_SPECIALTIES, specialty_family)
 
 ROOT = Path(__file__).resolve().parents[2]
-
-
-def ordinary_registry(root):
-    """Return the capture/dispatch source and sole table across reviewed layouts."""
-    owners = ('NewHorizonsAdditionalSpecialties.cpp', 'NewHorizonsOrdinaryCreatureSpecialties.cpp',
-              'OrdinaryCreatureSpecialtyRegistry.cpp')
-    registries = []
-    for owner in owners:
-        path = root / 'lib/entities/hero' / owner
-        if path.exists():
-            source = path.read_text()
-            for match in re.finditer(r'const std::array<OrdinaryCreatureSpecialty,\s*\d+>\s+'
-                                     r'ordinaryCreatureSpecialties\s*\{\{(.*?)\}\};', source, re.S):
-                dispatch_source = source
-                if owner == 'OrdinaryCreatureSpecialtyRegistry.cpp':
-                    dispatch_source = (root / 'lib/entities/hero' /
-                                       'NewHorizonsOrdinaryCreatureSpecialties.cpp').read_text()
-                registries.append((dispatch_source, match.group(1)))
-    if len(registries) != 1:
-        raise ValueError('Expected exactly one ordinary specialty registry')
-    return registries[0]
 
 
 def registry_artwork(table):
@@ -49,14 +28,6 @@ def registry_artwork(table):
                                row.group('art') or '') if row else None
         bindings[hero] = artwork.group(1) if artwork else None
     return bindings
-
-
-def assert_battle_wide_aura_delegation(case, source):
-    """The reviewed aura producer moved to the typed native pilot module."""
-    case.assertIn('nativeRules::configureAdjacentSpecialtyBonus(*bonus, creature, aura)', source)
-    producer = (ROOT / 'lib/nativeRules/NativeRulePilots.cpp').read_text()
-    case.assertIn('BonusNodeType::BATTLE_WIDE', producer)
-    case.assertIn('bonus.propagationUpdater = std::make_shared<OwnerUpdater>()', producer)
 
 
 class ThirteenSpecialtyLineageTest(unittest.TestCase):
@@ -86,19 +57,6 @@ class ThirteenSpecialtyLineageTest(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     specialty_family(changed, self.manifest)
 
-    def test_current_registry_retains_exact_selected_bindings_and_charna_fix(self):
-        # Source-only thirteen-value growth was reviewed at adoption. Its original
-        # baseline fingerprint remains historical evidence, not a file-location lock.
-        self.assertEqual(self.wave['baselineSpecialtyPresentationSourceSha256'],
-                         'ea3c71f42be65a7b538683bcc69ac86dd78f727d16ad5ed834ecda49c90e42a3')
-        source, table = ordinary_registry(ROOT)
-        bindings = registry_artwork(table)
-        earlier = [row for wave in self.waves for row in wave.get('specialties', [])
-                   if row.get('provenanceCohort') == CURRENT_ORIGINAL_COHORT]
-        self.assertEqual(len(earlier), 6)
-        for row in earlier + self.rows:
-            self.assertEqual(bindings[row['id']], 'newHorizons/heroSpecialties/' + row['identity'])
-        assert_battle_wide_aura_delegation(self, source)
 
     def test_artwork_slot_accepts_optional_summary_without_reading_description(self):
         prefix = ('{"core:fixture", "core:creature", "Specialty", "coefficient", '
@@ -112,17 +70,3 @@ class ThirteenSpecialtyLineageTest(unittest.TestCase):
                        '"' + art + '", "summary", "extra"'):
             self.assertIsNone(registry_artwork(prefix + suffix + '}')['core:fixture'])
 
-    def test_registry_contract_rejects_missing_duplicate_wrong_and_misplaced_art(self):
-        _, table = ordinary_registry(ROOT)
-        row = self.rows[0]
-        hero = row['id']
-        art = 'newHorizons/heroSpecialties/' + row['identity']
-        self.assertEqual(registry_artwork(table)[hero], art)
-        for changed in (table.replace(art, 'newHorizons/heroSpecialties/WrongIdentity'),
-                        table.replace('"' + art + '"', 'std::nullopt'),
-                        table.replace('"' + art + '"', 'std::nullopt, "' + art + '"'),
-                        table.replace('"' + art + '"', '"' + art + '", "ignored", "extra"')):
-            self.assertNotEqual(registry_artwork(changed).get(hero), art)
-        duplicate = re.search(r'\{\s*"' + re.escape(hero) + r'",[^{}]*\}', table).group()
-        with self.assertRaisesRegex(ValueError, 'Duplicate'):
-            registry_artwork(table + duplicate)

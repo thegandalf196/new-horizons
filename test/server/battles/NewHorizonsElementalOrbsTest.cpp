@@ -9,7 +9,6 @@
  */
 #include "StdInc.h"
 #include "HeroCommandFixture.h"
-#include "../../../AI/BattleAI/StackWithBonuses.h"
 #include "../../../lib/GameConstants.h"
 #include "../../../lib/GameLibrary.h"
 #include "../../../lib/battle/CObstacleInstance.h"
@@ -31,7 +30,6 @@
 #include "../../../server/CGameHandler.h"
 #include "../../../server/battles/BattleProcessor.h"
 #include <vcmi/Environment.h>
-#include "../../../AI/BattleAI/HypotheticBattle.h"
 
 namespace
 {
@@ -174,6 +172,7 @@ protected:
 };
 }
 
+
 TEST_P(NewHorizonsElementalOrbDamageTest, MatchingOrbBoostsForecastAndAcceptedCastThenRemovalRestoresBaseline)
 {
 	const auto testCase = GetParam();
@@ -195,16 +194,6 @@ TEST_P(NewHorizonsElementalOrbDamageTest, MatchingOrbBoostsForecastAndAcceptedCa
 		<< "Elemental damage is a final multiplier after ordinary magical reduction";
 
 	const auto healthBefore = target->getAvailableHealth();
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	ElementalDamageEnvironment environment(gameState());
-	HypotheticBattle projected(&environment, callback);
-	spells::BattleCast forecast(&projected, attackerSideHero, spells::Mode::HERO, spell);
-	forecast.castEval(projected.getServerCallback(), destination);
-	const auto * forecastTarget = projected.battleGetUnitByID(target->unitId());
-	ASSERT_NE(forecastTarget, nullptr);
-	EXPECT_EQ(healthBefore - forecastTarget->getAvailableHealth(), expectedBoostedDamage);
-	EXPECT_EQ(target->getAvailableHealth(), healthBefore) << "A preview must not mutate the live unit";
-
 	submitCast(testCase);
 	EXPECT_EQ(healthBefore - target->getAvailableHealth(), expectedBoostedDamage);
 
@@ -234,13 +223,14 @@ INSTANTIATE_TEST_SUITE_P(AllFourElements, NewHorizonsElementalOrbDamageTest,
 
 TEST_F(NewHorizonsElementalOrbControlTest, TagsMatchTheAuthoredElementAndDoNotInferFromMagicSchool)
 {
-	const std::array<std::pair<const char *, SpellDamageElement>, 12> positiveTags{{
+	const std::array<std::pair<const char *, SpellDamageElement>, 13> positiveTags{{
 		{"core:fireball", SpellDamageElement::FIRE},
 		{"core:landMine", SpellDamageElement::FIRE},
 		{"core:landMineTrigger", SpellDamageElement::FIRE},
 		{"core:fireWall", SpellDamageElement::FIRE},
 		{"core:fireWallTrigger", SpellDamageElement::FIRE},
 		{"core:inferno", SpellDamageElement::FIRE},
+		{"core:armageddon", SpellDamageElement::FIRE},
 		{"core:iceBolt", SpellDamageElement::WATER},
 		{"core:frostRing", SpellDamageElement::WATER},
 		{"core:lightningBolt", SpellDamageElement::AIR},
@@ -255,7 +245,7 @@ TEST_F(NewHorizonsElementalOrbControlTest, TagsMatchTheAuthoredElementAndDoNotIn
 		EXPECT_EQ(spell->getDamageElement(), element) << spellKey;
 	}
 
-	for(const auto * spellKey : {"core:magicArrow", "core:armageddon", "core:implosion",
+	for(const auto * spellKey : {"core:magicArrow", "core:implosion",
 		"new-horizons:disintegrate", "new-horizons:stormOfDaggers"})
 	{
 		const auto * spell = spellFromKey(spellKey).toSpell();
@@ -289,7 +279,14 @@ TEST_F(NewHorizonsElementalOrbControlTest, EarthOrbDoesNotBoostEarthSchoolImplos
 	beginCombat();
 	spells::BattleCast cast(battle(), attackerSideHero, spells::Mode::HERO, implosion);
 	auto mechanics = implosion->battleMechanics(&cast);
-	const auto rawDamage = mechanics->getEffectValue();
+	ASSERT_GT(mechanics->getEffectValue(), 0);
+	// Implosion uses recipient health. Check its unmodified school formula
+	// independently of the Earth artifact and of the target-free tooltip value.
+	const auto & formula = gameState()->getMagicRules()["spells"]["core:implosion"]["implosion"];
+	const auto rate = formula["baseBasisPoints"].Integer() + 23 * formula["powerBasisPointsPerSpellPower"].Integer();
+	ASSERT_GT(rate, 0);
+	ASSERT_LT(rate, formula["maximumBasisPoints"].Integer());
+	const int64_t rawDamage = static_cast<int64_t>(target->getAvailableHealth()) * rate / 10000;
 	ASSERT_GT(rawDamage, 0);
 	EXPECT_EQ(mechanics->adjustEffectValue(target), rawDamage)
 		<< "An Earth school spell remains untagged unless its authored damage element is Earth";
@@ -420,9 +417,4 @@ TEST(NewHorizonsElementalOrbsWireTest, ExplicitSubtypeRoundTripsAndCannotBeSilen
 	EXPECT_EQ(restored.type, BonusType::ELEMENTAL_SPELL_DAMAGE);
 	EXPECT_EQ(restored.val, 25);
 	EXPECT_EQ(restored.subtype.getNum(), static_cast<int32_t>(SpellDamageElement::WATER));
-
-	CMemorySerializer oldWriter;
-	oldWriter.oser.version = ESerializationVersion::NEW_HORIZONS_REWARDABLE_NEXT_LEVEL_EXPERIENCE;
-	EXPECT_THROW(oldWriter.oser & outgoing, std::runtime_error);
-	EXPECT_TRUE(oldWriter.extractBuffer().empty());
 }

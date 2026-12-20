@@ -52,10 +52,7 @@
 			"skills": [0, 3]
 		},
 		{
-			"ability": [
-				{ "type" : "SHOOTER", "val": 0 },
-				{ "type" : "NO_MELEE_PENALTY", "val": 0 }
-			],
+			"ability": [{ "type" : "SHOOTER", "val": 0 }],
 			"skills": [0, 4]
 		},
 		{

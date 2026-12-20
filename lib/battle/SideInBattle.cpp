@@ -14,6 +14,7 @@
 #include "../mapObjects/CGHeroInstance.h"
 #include "../mapObjects/CGTownInstance.h"
 #include "../entities/hero/NewHorizonsLeadership.h"
+#include "../entities/hero/NewHorizonsNecropolisCombatSpecialties.h"
 
 void SideInBattle::init(const CGHeroInstance * Hero, const CArmedInstance * Army, const CGTownInstance * town)
 {
@@ -25,6 +26,7 @@ void SideInBattle::init(const CGHeroInstance * Hero, const CArmedInstance * Army
 	passiveDivineMandateUses = 0;
 	manaFurnaceRecoveredNormal = 0;
 	manaLeechesRecoveredNormal = 0;
+	residualLifeDamage = 0;
 	initialAcceptedCombatDay = -1;
 	deepTranceConsumed = false;
 	deepTranceRecoveredNormal = 0;
@@ -78,41 +80,48 @@ const CGHeroInstance * SideInBattle::getHero() const
 	return nullptr;
 }
 
-void SideInBattle::validateManaFurnaceSerialization(bool supported) const
+void SideInBattle::validateManaFurnaceSerialization() const
 {
 	if(manaFurnaceRecoveredNormal < 0 || manaFurnaceRecoveredNormal > 1000000)
 		throw std::runtime_error("Invalid Mana Furnace entry recovery");
-	if(!supported && manaFurnaceRecoveredNormal != 0)
-		throw std::runtime_error("Cannot discard Mana Furnace entry recovery");
 }
 
-void SideInBattle::validateRecoverySpecialtySerialization(bool supported) const
+void SideInBattle::validateRecoverySpecialtySerialization() const
 {
 	if(initialAcceptedCombatDay < -1 || initialAcceptedCombatDay > std::numeric_limits<uint32_t>::max()
 		|| deepTranceRecoveredNormal < 0
 		|| (!deepTranceConsumed && (initialAcceptedCombatDay != -1 || deepTranceRecoveredNormal != 0)))
 		throw std::runtime_error("Invalid Deep Trance entry provenance");
-	if(!supported && (deepTranceConsumed || initialAcceptedCombatDay != -1 || deepTranceRecoveredNormal != 0))
-		throw std::runtime_error("Cannot discard Deep Trance entry provenance");
 }
 
-void SideInBattle::validateManaLeechesSerialization(bool supported) const
+void SideInBattle::validateManaLeechesSerialization() const
 {
-	if(manaLeechesRecoveredNormal < 0 || (!supported && manaLeechesRecoveredNormal != 0))
+	if(manaLeechesRecoveredNormal < 0)
 		throw std::runtime_error("Invalid or unrepresentable Mana Leeches recovery");
 }
 
+void SideInBattle::validateResidualLifeSerialization(const CGHeroInstance * hero) const
+{
+	validateResidualLifeShape();
+	if(residualLifeDamage == 0) return;
+	if(!hero || hero->id != heroID)
+		throw std::runtime_error("Residual Life progress requires its captured battle hero and save format");
+	const auto threshold = newHorizonsHeroes::residualLifeThreshold(hero);
+	const auto limit = newHorizonsHeroes::residualLifeLimit(hero);
+	if(threshold <= 0 || limit <= 0 || residualLifeDamage < 0
+		|| residualLifeDamage > static_cast<int64_t>(threshold) * limit)
+		throw std::runtime_error("Residual Life progress exceeds captured entitlement");
+}
 int32_t SideInBattle::legacySpellPointCompletionCeiling() const
 {
-	validateManaFurnaceSerialization(true);
-	validateRecoverySpecialtySerialization(true);
-	validateManaLeechesSerialization(true);
+	validateManaFurnaceSerialization();
+	validateRecoverySpecialtySerialization();
+	validateManaLeechesSerialization();
 	return static_cast<int32_t>(std::clamp<int64_t>(static_cast<int64_t>(initialMana) + manaFurnaceRecoveredNormal + deepTranceRecoveredNormal + manaLeechesRecoveredNormal,
 		0, std::numeric_limits<int32_t>::max()));
 }
 
-void SideInBattle::restoreHeroActionAllowancesAfterLoad(int32_t round, bool usesSharedActionBudget,
-	bool typedAllowancesSupported)
+void SideInBattle::restoreHeroActionAllowancesAfterLoad(int32_t round, bool usesSharedActionBudget)
 {
 	auto & allowances = heroActionAllowances;
 	if(!usesSharedActionBudget)
@@ -125,40 +134,16 @@ void SideInBattle::restoreHeroActionAllowancesAfterLoad(int32_t round, bool uses
 		&& activeOrder == HeroCommand::NONE && orderStates.empty() && !focusFire;
 	const bool cleanUninitializedLedger = allowances == HeroActionAllowanceState{};
 
-	if(typedAllowancesSupported)
-	{
-		if(round <= 0)
-		{
-			if(!noPreRoundActionHistory)
-				throw std::runtime_error("Action history exists before the first playable battle round");
-			if(!cleanUninitializedLedger)
-				throw std::runtime_error("Hero Action allowances exist before the first playable battle round");
-			return;
-		}
-		if(allowances.currentRound != round)
-			throw std::runtime_error("Hero Action allowance round does not match battle round");
-		allowances.validateShape();
-
-	}
-	else if(round <= 0)
+	if(round <= 0)
 	{
 		if(!noPreRoundActionHistory)
 			throw std::runtime_error("Action history exists before the first playable battle round");
 		if(!cleanUninitializedLedger)
 			throw std::runtime_error("Hero Action allowances exist before the first playable battle round");
+		return;
 	}
-	else
-	{
-		allowances.resetForRound(round);
-		if(heroCommandUsed || castSpellsCount > 0)
-		{
-			const auto baseAction = allowances.eligibleAllowance(
-				HeroActionAllowanceState::ActionKind::SPELL, round);
-			if(!baseAction || baseAction->allowance != HeroActionAllowanceState::AllowanceKind::HERO
-				|| !allowances.consumeAllowance(baseAction->grantId,
-					HeroActionAllowanceState::ActionKind::SPELL, round))
-				throw std::runtime_error("Could not migrate spent legacy Hero Action");
-		}
-	}
+	if(allowances.currentRound != round)
+		throw std::runtime_error("Hero Action allowance round does not match battle round");
+	allowances.validateShape();
 
 }

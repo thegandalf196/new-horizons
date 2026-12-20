@@ -14,12 +14,6 @@ bool usesUnifiedSkillProgression(const JsonNode & rules)
 		&& rules["unifiedSkillProgressionVersion"].Integer() == 1;
 }
 
-void validateUnifiedSkillProgressionSerialization(const JsonNode & rules, bool supported)
-{
-	if(rules.isStruct() && rules.Struct().contains("unifiedSkillProgressionVersion") && !supported)
-		throw std::runtime_error("Unified Skill progression requires the Leadership Efficiency save format");
-}
-
 bool PerkState::hasPerkForTier(const std::string & skillId, int tier) const
 {
 	return std::any_of(selected.begin(), selected.end(), [&](const PerkSelection & choice)
@@ -43,7 +37,7 @@ void PerkState::selectMissingPerksDeterministically(const std::function<int(cons
 	// The registry bounds completion to three selections per Skill. Work on a
 	// copy so an invalid authored rank cannot partially initialize a hero.
 	auto candidate = *this;
-	for(size_t count = 0; count < PERK_CANONICAL_SKILL_COUNT * PERK_MAX_PERKS_PER_SKILL; ++count)
+	for(size_t count = 0; count < PERK_MAX_SKILL_COUNT * PERK_MAX_PERKS_PER_SKILL; ++count)
 	{
 		const auto offer = candidate.nextRequiredPerkOffer(rankLookup);
 		if(offer.empty())

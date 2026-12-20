@@ -11,6 +11,7 @@
 
 class Calendar;
 class CMapHeader;
+class ResourcePath;
 struct StartInfo;
 
 /// Constructs paths for saves that belong to a particular game session.
@@ -22,6 +23,7 @@ public:
 	static std::string getAutosavePath(const StartInfo & startInfo,
 		const CMapHeader & mapHeader,
 		const Calendar & calendar);
+	static void pruneAutosaves(const ResourcePath & currentAutosave, int countLimit);
 	static bool isAutosaveName(const std::string & filename);
 	static std::string getPath(const StartInfo & startInfo,
 		const CMapHeader & mapHeader,

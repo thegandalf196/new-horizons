@@ -79,7 +79,7 @@ protected:
 			ASSERT_EQ(hero->getPerkSkillRank(WAR_MACHINES), rank);
 			if(rank == MasteryLevel::BASIC)
 			{
-				ASSERT_NO_FATAL_FAILURE(acceptPerk(hero, "new-horizons:warMachines.surgeon"));
+				ASSERT_NO_FATAL_FAILURE(acceptPerk(hero, "new-horizons:warMachines.spellMarkedQuarry"));
 			}
 			else if(rank == MasteryLevel::ADVANCED)
 			{
@@ -99,9 +99,7 @@ protected:
 		const auto towns = gameState()->getPlayerState(PlayerColor(1))->getTowns();
 		ASSERT_EQ(towns.size(), 1u);
 		fortifiedTown = towns.front();
-		for(const auto resource : {GameResID(GameResID::WOOD), GameResID(GameResID::ORE), GameResID(GameResID::GOLD)})
-			grantResources(PlayerColor(1), resource, 100000);
-		ASSERT_TRUE(gameHandler->buildStructure(fortifiedTown->id, BuildingID::CITADEL));
+		ASSERT_TRUE(gameHandler->buildStructure(fortifiedTown->id, BuildingID::CITADEL, true));
 		ASSERT_NO_FATAL_FAILURE(acquire(defenderSideHero, selected));
 		startBattle(fortifiedTown);
 	}
@@ -213,7 +211,7 @@ TEST_F(NewHorizonsCounterBatteryTest, BallistaMachineShotAddsFinalDamageButCreat
 	ASSERT_EQ(machines.size(), 1u);
 	const auto * source = machines.front();
 	auto * enemyMachine = addStack(BattleSide::DEFENDER, CreatureID::BALLISTA, BattleHex(92), 1);
-	auto * friendlyMachine = addStack(BattleSide::ATTACKER, CreatureID::BALLISTA, BattleHex(110), 1);
+	auto * friendlyMachine = addStack(BattleSide::ATTACKER, CreatureID::BALLISTA, BattleHex(75), 1);
 	auto * enemyCreature = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(94), 1000);
 	auto * friendlyCreature = addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), BattleHex(77), 1000);
 	ASSERT_NO_FATAL_FAILURE(expectFinalFiftyPercent(source, enemyMachine, friendlyMachine));

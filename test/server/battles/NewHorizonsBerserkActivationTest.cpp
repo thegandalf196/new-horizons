@@ -9,10 +9,12 @@
 #include "StdInc.h"
 #include "../../PerkTestSetup.h"
 #include "HeroCommandFixture.h"
+#include "../../spells/HistoricalCrusadeRules.h"
 #include "../../SpellPointTestUtils.h"
 #include "../../../lib/CRandomGenerator.h"
 #include "../../../lib/GameConstants.h"
 #include "../../../lib/GameSettings.h"
+#include "../../../lib/gameState/CGameState.h"
 #include "../../../lib/bonuses/Bonus.h"
 #include "../../../lib/bonuses/BonusSelector.h"
 #include "../../../lib/battle/NewHorizonsBerserk.h"
@@ -29,62 +31,24 @@ namespace
 {
 JsonNode magicRulesForVersion(const int version)
 {
-	JsonNode rules(JsonPath::builtin("config/newHorizonsMagic"));
 	if(version == newHorizonsMagic::CURRENT_RULESET_VERSION)
-		return rules;
+		return JsonNode(JsonPath::builtin("config/newHorizonsMagic"));
 
-	rules["rulesetVersion"].Integer() = version;
-	rules.Struct().erase("schoolRankPowerCoefficientPercent");
-	rules.Struct().erase("spellcraftEfficiencyPercent");
-	for(auto & [spellId, spell] : rules["spells"].Struct())
+	JsonNode rules;
+	if(version == newHorizonsMagic::RULESET_VERSION)
 	{
-		(void)spellId;
-		spell.Struct().erase("selectedPlacement");
-		spell.Struct().erase("rawSpellPowerPerPatch");
-		spell.Struct().erase("earthquake");
-		spell.Struct().erase("structures");
-		spell.Struct().erase("heroAccess");
-		spell.Struct().erase("restoration");
-		if(spell.Struct().contains("variant"))
+		rules = historicalMagicV1Rules();
+		// Version one predates the New Horizons common spell roster.
+		std::erase_if(rules["spells"].Struct(), [](const auto & row)
 		{
-			spell.Struct().erase("variant");
-			spell["active"].Bool() = false;
-		}
+			return row.first.starts_with(GameConstants::NEW_HORIZONS_MOD_SCOPE + ':');
+		});
 	}
-	if(version == newHorizonsMagic::DIRECT_DAMAGE_RULESET_VERSION)
-	{
-		newHorizonsMagic::validateRules(rules);
-		return rules;
-	}
+	else
+		rules = historicalCrusadeRules(JsonNode(JsonPath::builtin("config/newHorizonsMagic")), version);
 
-	rules.Struct().erase("spellPoints");
-	rules.Struct().erase("mageGuildGeneration");
-	rules.Struct().erase("physicalDamageReductionCapPercent");
-	rules.Struct().erase("warcasting");
-	for(auto & [factionId, faction] : rules["factions"].Struct())
-	{
-		(void)factionId;
-		faction["major"] = faction["preferredA"];
-		faction["minor"] = faction["preferredB"];
-		faction.Struct().erase("preferredA");
-		faction.Struct().erase("preferredB");
-	}
-	for(auto & [spellId, spell] : rules["spells"].Struct())
-	{
-		(void)spellId;
-		spell.Struct().erase("active");
-		spell.Struct().erase("directDamage");
-		spell.Struct().erase("cureAfflictions");
-	}
-	for(auto it = rules["spells"].Struct().begin(); it != rules["spells"].Struct().end();)
-	{
-		if(it->first.starts_with(GameConstants::NEW_HORIZONS_MOD_SCOPE + ':'))
-			it = rules["spells"].Struct().erase(it);
-		else
-			++it;
-	}
-	rules.setModScope(GameConstants::NEW_HORIZONS_MOD_SCOPE);
 	newHorizonsMagic::validateRules(rules);
+	rules.setOverrideFlag(true);
 	return rules;
 }
 }
@@ -103,6 +67,14 @@ protected:
 	{
 		HeroCommandFixture::mapLoaded(map);
 		map->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, magicRulesForVersion(magicVersion));
+		if(magicVersion == newHorizonsMagic::RULESET_VERSION)
+		{
+			// The first roster lacks targets named by the later starting books.
+			auto heroes = map->getSettings().getValue(EGameSettings::HEROES_NEW_HORIZONS);
+			ASSERT_EQ(heroes["startingSkills"].Struct().erase("startingBookReplacements"), 1u);
+			heroes.setOverrideFlag(true);
+			map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, heroes);
+		}
 		map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS,
 			JsonNode(JsonPath::builtin("config/newHorizonsPerks")));
 	}
@@ -269,6 +241,8 @@ protected:
 		magicVersion = version;
 		ASSERT_NO_FATAL_FAILURE(prepareRealCast(false, false, false,
 			BattleHex(4, 5), BattleHex(12, 5), "core:pikeman"));
+		if(version == newHorizonsMagic::RULESET_VERSION)
+			EXPECT_FALSE(gameState()->getHeroDevelopmentRules()["startingSkills"].Struct().contains("startingBookReplacements"));
 		ASSERT_TRUE(hasBerserkSpellMarker());
 		EXPECT_TRUE(newHorizonsBerserk::completedForcedActivationBonuses(*battle(), berserker).empty());
 		const auto candidates = battle()->getBerserkForcedActions(berserker);

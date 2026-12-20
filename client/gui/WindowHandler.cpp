@@ -115,7 +115,7 @@ void WindowHandler::cancelRedraw(CIntObject * object)
 
 void WindowHandler::processPendingRedraws()
 {
-	auto pending = redrawState.takePending();
+	auto pending = redrawState.takeDrawable();
 
 	if(pending.empty())
 		return;

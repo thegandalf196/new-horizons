@@ -10,7 +10,11 @@ import tempfile
 import unittest
 
 from jsonschema import Draft4Validator, ValidationError
-from test_new_horizons_content import load
+
+if __package__:
+    from .test_new_horizons_content import load
+else:
+    from test_new_horizons_content import load
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -31,8 +35,8 @@ class CreatureCategoryDataTest(unittest.TestCase):
 
     def test_complete_roster_is_explicit_not_level_inference(self):
         assignments = self.rules['creatures']
-        self.assertEqual(len(assignments), 130)
-        self.assertEqual(sum(value == 'core' for value in assignments.values()), 54)
+        self.assertEqual(len(assignments), 133)
+        self.assertEqual(sum(value == 'core' for value in assignments.values()), 57)
         self.assertEqual(sum(value == 'elite' for value in assignments.values()), 58)
         self.assertEqual(sum(value == 'champion' for value in assignments.values()), 18)
         self.assertEqual(assignments['core:swordsman'], 'core')
@@ -41,6 +45,8 @@ class CreatureCategoryDataTest(unittest.TestCase):
         self.assertEqual(assignments['core:genie'], 'elite')
         self.assertEqual(assignments['core:pikeman'], 'core')
         self.assertEqual(assignments['core:phoenix'], 'champion')
+        for name in ('livingArmor', 'royalMummy', 'ghost', 'faerie'):
+            self.assertEqual(assignments['new-horizons:' + name], 'core', name)
         self.assertEqual(assignments['new-horizons:wisp'], 'core')
         self.assertEqual(assignments['new-horizons:wispUpgrade'], 'core')
         self.assertEqual(set(self.rules['categories']), {'core', 'elite', 'champion'})
@@ -74,8 +80,9 @@ class CreatureCategoryDataTest(unittest.TestCase):
     def test_conflux_core_lines_share_upgrade_growth_and_keep_wisp_pool_separate(self):
         self.assertEqual(self.rules['growthLines']['core:pixie'], {
             'weeklyBaseGrowth': 14, 'hordeGrowthOverride': 4,
-            'members': ['core:pixie', 'core:sprite']})
+            'members': ['core:pixie', 'core:sprite', 'new-horizons:faerie']})
         self.assertNotIn('core:sprite', self.rules['growthLines'])
+        self.assertNotIn('new-horizons:faerie', self.rules['growthLines'])
         self.assertEqual(self.rules['growthLines']['new-horizons:wisp'], {
             'weeklyBaseGrowth': 8,
             'members': ['new-horizons:wisp', 'new-horizons:wispUpgrade']})
@@ -114,6 +121,7 @@ class CreatureCategoryDataTest(unittest.TestCase):
         live = ROOT / 'Mods/new-horizons/mod.json'
         before = live.read_bytes()
         script = ROOT / 'tools/update-new-horizons-categories.py'
+        (ROOT / 'build').mkdir(exist_ok=True)
         with tempfile.TemporaryDirectory(dir=ROOT / 'build') as temporary:
             output = Path(temporary) / 'mod.json'
             command = [sys.executable, str(script), '--output', str(output)]
@@ -144,7 +152,7 @@ class CreatureCategoryDataTest(unittest.TestCase):
                     self.assertFalse(missing.exists())
         self.assertNotEqual(subprocess.run([sys.executable, str(script), '--output', str(live)], capture_output=True).returncode, 0)
         self.assertEqual(live.read_bytes(), before)
-        self.assertEqual(json.loads(before)['version'], load('config/newHorizonsVersion.json')['version'])
+        self.assertEqual(json.loads(before)['version'], load('config/newHorizonsVersion.json')['version'].split('-', 1)[0])
         self.assertEqual(json.loads(before)['settings']['creatures'],
                          {'newHorizonsCategories': self.rules})
 

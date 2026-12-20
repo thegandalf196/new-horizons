@@ -15,13 +15,24 @@ void ApplyOnServerNetPackVisitor::visitLobbySetExtraOptions(LobbySetExtraOptions
 		result = false;
 		return;
 	}
-	try { pack.extraOptionsInfo.validateNeutralArmySize(); }
+	try
+	{
+		pack.extraOptionsInfo.validateNeutralArmySize();
+		pack.extraOptionsInfo.validateRecruitmentGrowth();
+		pack.extraOptionsInfo.validateLeadershipMode();
+	}
 	catch(const std::exception &)
 	{
 		result = false;
 		return;
 	}
-	const bool changed = pack.extraOptionsInfo.neutralArmySizePercent != srv.si->extraOptionsInfo.neutralArmySizePercent;
+	const auto & current = srv.si->extraOptionsInfo;
+	const bool changed = pack.extraOptionsInfo.neutralArmySizePercent != current.neutralArmySizePercent
+		|| pack.extraOptionsInfo.recruitmentGrowthPercent != current.recruitmentGrowthPercent
+		|| pack.extraOptionsInfo.requestedLeadershipMode() != current.requestedLeadershipMode()
+		|| pack.extraOptionsInfo.governors.value_or(true) != current.governors.value_or(true)
+		|| pack.extraOptionsInfo.requestedDaysMarch() != current.requestedDaysMarch()
+		|| pack.extraOptionsInfo.requestedCaravans() != current.requestedCaravans();
 	const bool freshScenario = srv.getState() == EServerState::LOBBY && srv.si->mode == EStartMode::NEW_GAME
 		&& (!srv.mi || !srv.mi->mapHeader || !srv.mi->mapHeader->battleOnly);
 	if(changed && !freshScenario)

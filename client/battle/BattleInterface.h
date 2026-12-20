@@ -61,7 +61,6 @@ class BattleStacksController;
 class BattleActionsController;
 class BattleEffectsController;
 class BattleConsole;
-class CureAfflictionPresenter;
 
 /// Small struct which contains information about the id of the attacked stack, the damage dealt,...
 struct StackAttackedInfo
@@ -87,6 +86,7 @@ struct StackAttackedInfo
 
 struct StackAttackInfo
 {
+	BattleHex rangedChainOrigin = BattleHex::INVALID;
 	std::optional<newHorizonsAerialSupremacy::Excursion> aerialExcursion;
 	const CStack *attacker;
 	const CStack *defender;
@@ -153,19 +153,17 @@ class BattleInterface
 	void onIntroSoundPlayed();
 	void queueSpellAffectedAnimations(const BattleSpellCast & receipt, const CSpell * spell);
 	void installMagicArrowOverchargeUI();
+	auto makeShadowGiftEvaluator(BattleID localBattleID, uint32_t targetUnitID, const CSpell * spell);
+	auto makePurifyConfirmation(const BattleAction & pending, BattleID localBattleID, const BattleHex & center,
+		ObjectInstanceID heroID, uint64_t session);
+	auto makeTemporalFieldEvaluator(BattleID localBattleID, const CSpell * spell);
+	auto makeTemporalFieldConfirmation(const BattleAction & pending, BattleID localBattleID, const CSpell * spell);
+
 	void installShadowGiftUI();
 	void installSelectiveDispelUI();
-	void installCureAfflictionUI();
-	std::shared_ptr<CureAfflictionPresenter> cureAfflictionPresenter;
 	void installPurifyUI();
 	void installTemporalFieldUI();
 public:
-	/// Set a per-battle presentation dependency before opening a Cure modal.
-	/// Caller retains the existing GUI-thread/interface-mutex discipline.
-	void setCureAfflictionPresenter(std::shared_ptr<CureAfflictionPresenter> presenter)
-	{
-		cureAfflictionPresenter = std::move(presenter);
-	}
 	/// Show an authoritative immediate Order continuation through the ordinary chooser.
 	/// copy of initial armies (for result window)
 	const CCreatureSet *army1;
@@ -196,6 +194,7 @@ public:
 
 	bool openingPlaying() const;
 	void openingEnd();
+	int introSoundChannel = -1; ///< Stopped when the end-with-autocombat key skips the opening.
 
 	bool makingTurn() const;
 
@@ -254,6 +253,8 @@ public:
 	void stackAdded(const CStack * stack); //new stack appeared on battlefield
 	void stackRemoved(uint32_t stackID); //stack disappeared from batlefiled
 	void stackActivated(const CStack *stack); //active stack has been changed
+	void prepareActivationInput();
+	void finishActivationInputPreparation();
 	void activeStackReasonChanged(uint32_t stackID, BattleUnitTurnReason reason);
 	const newHorizonsQueueActivationStatus::Status & getQueueActivationStatus() const;
 	void stackMoved(const CStack *stack, const BattleHexArray & destHex, int distance, bool teleport); //stack with id number moved to destHex

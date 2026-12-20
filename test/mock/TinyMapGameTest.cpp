@@ -36,6 +36,12 @@ void TinyMapGameTest::complain(const std::string & problem)
 	FAIL() << "Server-side assertion: " << problem;
 }
 
+void TinyMapGameTest::useHistoricalTavernPrices()
+{
+	for(auto & [color, player] : currentGameState->players)
+		player.firstTavernHireAvailable = false;
+}
+
 void TinyMapGameTest::mapLoaded(CMap * loadedMap)
 {
 	EXPECT_EQ(this->loadedMap, nullptr);

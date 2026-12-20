@@ -766,12 +766,12 @@
     {
       "source": "config/bonuses.json",
       "pointer": "/SPELL_AFTER_ATTACK/graphics/subtypeIcons/spell.dispelHelpful",
-      "icon": "SPELLS.def:0:35"
+      "icon": "SPELLINT.def:0:36"
     },
     {
       "source": "config/bonuses.json",
       "pointer": "/SPELL_LIKE_ATTACK/graphics/subtypeIcons/spell.fireballAbility",
-      "icon": "SPELLS.def:0:21"
+      "icon": "SPELLINT.def:0:22"
     }
   ]
 }

@@ -12,8 +12,12 @@ namespace spells { class Mechanics; }
 namespace battle { class Unit; }
 namespace newHorizonsMagic
 {
-inline constexpr int32_t HOLY_ARMOR_MAXIMUM_REDUCTION = 60;
-inline constexpr int32_t HEAVENLY_GALE_MAXIMUM_REDUCTION_BASIS_POINTS = 8000;
+/// Holy Armor's Magic Resistance, min(40, 25 + 0.15 x Spell Power), in percent.
+inline constexpr int32_t HOLY_ARMOR_MAXIMUM_REDUCTION = 40;
+/// Heavenly Gale's Ranged Resistance, min(35, 25 + 0.10 x Spell Power), in basis points.
+inline constexpr int32_t HEAVENLY_GALE_MAXIMUM_REDUCTION_BASIS_POINTS = 3500;
+/// Shield of Chaos gives all three Resistances min(50, 35 + 0.15 x Spell Power), in basis points.
+inline constexpr int32_t SHIELD_OF_CHAOS_MAXIMUM_BASIS_POINTS = 5000;
 /// Native Light-enchantment duration, including Crusade's literal base and The Chosen's cap.
 DLL_LINKAGE int32_t timedLightEffectDuration(const spells::Mechanics & mechanics);
 /// Exact authored fixed-protection transition. nullopt means unsupported producer;

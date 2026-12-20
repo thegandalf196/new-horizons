@@ -13,6 +13,9 @@
 
 #include "CBonusTypeHandler.h"
 #include "battle/BattleReach.h"
+#include "battle/BattleInfo.h"
+#include "CStack.h"
+#include "entities/hero/NewHorizonsFortressSpecialties.h"
 
 #include "filesystem/Filesystem.h"
 
@@ -71,6 +74,18 @@ std::string CBonusTypeHandler::bonusToString(const std::shared_ptr<Bonus> & bonu
 	if(!bearer)
 		throw std::runtime_error("CBonusTypeHandler::bonusToString: invalid bonus system node!"); 
 
+	if(bonus->type == BonusType::COMBAT_EVENT_TRIGGER)
+		if(const auto * stack = dynamic_cast<const CStack *>(bearer); stack && stack->getBattle()
+			&& bonus->subtype == BonusSubtypeID(ScriptID(ScriptID::decode("core:deathStare")))
+			&& (!bonus->parameters || bonus->parameters->toCustom<JsonNode>()["situation"].String() != "commander"))
+		{
+			const int chance = newHorizonsHeroes::deathStareChanceBasisPoints(*stack,
+				stack->getBattle()->battleGetOwnerHero(stack), bonus->val);
+			auto magnitude = TextOperations::formatBasisPoints(chance);
+			magnitude.pop_back(); // Script translations already supply the percent sign.
+			return combatScriptToString(bonus, magnitude);
+		}
+
 	return bonusToString(bonus, bonus->type == BonusType::LONG_REACH
 		? bearer->valOfBonuses(BonusType::LONG_REACH) : bearer->valOfBonuses(bonus->type, bonus->subtype));
 }
@@ -96,7 +111,7 @@ std::string CBonusTypeHandler::describeParameter(const JsonNode & value, const s
 	return value.toCompactString();
 }
 
-std::string CBonusTypeHandler::combatScriptToString(const std::shared_ptr<Bonus> & bonus, int bonusValue) const
+std::string CBonusTypeHandler::combatScriptToString(const std::shared_ptr<Bonus> & bonus, const std::string & magnitude) const
 {
 	ScriptID scriptID = bonus->subtype.as<ScriptID>();
 
@@ -112,7 +127,7 @@ std::string CBonusTypeHandler::combatScriptToString(const std::shared_ptr<Bonus>
 
 	std::string text = LIBRARY->generaltexth->translate(script.descriptionTextID);
 
-	boost::algorithm::replace_all(text, "${val}", std::to_string(bonusValue));
+	boost::algorithm::replace_all(text, "${val}", magnitude);
 
 	// besides the magnitude, script parameters are named, so the description refers to them by name
 	if(bonus->parameters)
@@ -135,7 +150,7 @@ std::string CBonusTypeHandler::bonusToString(const std::shared_ptr<Bonus> & bonu
 	// a scripted ability is described by its script - the bonus type is shared by all of them,
 	// so the type-level description and its hidden flag can not say anything useful here
 	if(bonus->type == BonusType::COMBAT_EVENT_TRIGGER)
-		return combatScriptToString(bonus, bonusValue);
+		return combatScriptToString(bonus, std::to_string(bonusValue));
 
 	const CBonusType & bt = *bonusTypes.at(vstd::to_underlying(bonus->type));
 	if(bt.hidden)
@@ -156,6 +171,9 @@ std::string CBonusTypeHandler::bonusToString(const std::shared_ptr<Bonus> & bonu
 		text = LIBRARY->generaltexth->translate(fullTextID);
 	}
 
+	// "+25%" or "-5%": a template that wrote the sign itself would print "+-5%".
+	if(text.find("${val.signedBasisPoints}") != std::string::npos)
+		boost::algorithm::replace_all(text, "${val.signedBasisPoints}", (bonusValue < 0 ? "-" : "+") + TextOperations::formatBasisPoints(std::abs(int64_t{bonusValue})));
 	if(text.find("${val.basisPoints}") != std::string::npos)
 		boost::algorithm::replace_all(text, "${val.basisPoints}", TextOperations::formatBasisPoints(bonusValue));
 	if(bonus->type == BonusType::LONG_REACH && text.find("${reach}") != std::string::npos)
@@ -195,6 +213,7 @@ ImagePath CBonusTypeHandler::bonusToGraphics(const std::shared_ptr<Bonus> & bonu
 	{
 	case BonusType::SPELLCASTER:
 	case BonusType::SPELL_AFTER_ATTACK:
+	case BonusType::SPELL_BEFORE_ATTACK:
 	case BonusType::SPELL_LIKE_ATTACK:
 	case BonusType::ENCHANTER:
 		if(const auto spell = bonus->subtype.as<SpellID>(); spell.hasValue())
@@ -204,10 +223,9 @@ ImagePath CBonusTypeHandler::bonusToGraphics(const std::shared_ptr<Bonus> & bonu
 				return ImagePath::builtin(definition->getIconBook());
 			if(!definition->getIconEffect().empty())
 				return ImagePath::builtin(definition->getIconEffect());
-			// The original book ends before creature abilities. The status
-			// sheet includes the native effects from Stone Gaze to Thunderbolt.
-			if(spell < SpellID::FIRST_NON_SPELL)
-				return ImagePath::builtin("SPELLS.DEF:0:" + std::to_string(spell.getNum()));
+			// Ability cards have a 50x50 icon slot. The original 48x36 status
+			// sheet fits it and covers every book spell plus the native creature
+			// effects from Stone Gaze to Thunderbolt; 78x65 book frames overflow.
 			if(spell <= SpellID::THUNDERBOLT)
 				return ImagePath::builtin("SPELLINT.DEF:0:" + std::to_string(spell.getNum() + 1));
 		}

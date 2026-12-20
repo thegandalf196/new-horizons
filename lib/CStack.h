@@ -10,7 +10,6 @@
 
 #pragma once
 #include "battle/PhysicalPoisonSpellOrigin.h"
-
 #include "bonuses/BonusSerializationContext.h"
 #include "battle/NewHorizonsAerialSupremacy.h"
 #include "bonuses/Bonus.h"
@@ -21,6 +20,7 @@
 #include "mapObjects/CGHeroInstance.h" // for commander serialization
 
 #include "battle/CUnitState.h"
+#include "battle/resistance/DamageKind.h"
 #include "battle/StackFormSourceIdentity.h"
 #include "battle/UnitQueryTerrain.h"
 #include "battle/NewHorizonsBloodrage.h"
@@ -53,6 +53,7 @@ private:
 
 	bool doubleWideCached = false;
 	const CCreature * formBonusSource = nullptr; // transient effective native source while polymorphed
+	battle::UnitHotStats nativeHotStats; // derived answers keyed by this node's tree version; never saved
 
 public:
 	void postDeserialize(const CArmedInstance * army);
@@ -77,15 +78,12 @@ public:
 	{
 		if((waiting && (!waitedThisTurn || defending)) || (battlecraftWaitMasteryDoubled && !waitedThisTurn))
 			throw std::runtime_error("Invalid delayed-activation queue flags");
-		if(!h.hasFeature(Handler::Version::NEW_HORIZONS_RAPID_RESPONSE)
-			&& (waiting || waitedThisTurn || movedThisRound || defending || hadMorale
-				|| battlecraftWaitBonusUsed || battlecraftWaitMasteryDoubled))
-			throw std::runtime_error("Cannot discard existing delayed-activation queue flags");
 	}
 	void localInit(BattleInfo * battleInfo);
 	void afterNewRound(bool isFirstRound = false, bool deferBattleFormRestoration = false);
 	bool acceptsBonus(const Bonus & bonus) const override;
 	bool mayHaveBonusType(BonusType type) const override;
+	battle::UnitHotStatsAccess hotStatsAccess() const override;
 	TConstBonusListPtr getAllBonuses(const CSelector & selector, const std::string & cachingStr = {}) const override;
 	TConstBonusListPtr getUnstackedBonuses(const CSelector & selector) const override;
 	TConstBonusListPtr getBonusesBeforeCreatureAbilitySuppression(
@@ -106,6 +104,7 @@ public:
 	static void prepareAttacked(BattleStackAttacked & bsa,
 								vstd::RNG & rand,
 								const std::shared_ptr<battle::CUnitState> & customState,
+								battle::DamageKind kind, // every producer of damage names what it deals
 								bool destroyRemains = false,
 								bool bypassTemporaryHitPoints = false,
 								battle::DamageProvenance provenance = battle::DamageProvenance::OTHER,
@@ -130,11 +129,13 @@ public:
 	const BattleInfo * getBattle() const { return battle;}
 
 	bool unitHasAmmoCart(const battle::Unit * unit) const override;
+	bool unitMarkedThisAction(const battle::Unit * unit) const override;
 	PlayerColor unitEffectiveOwner(const battle::Unit * unit) const override;
 	int unitSylvanTacticsSpeed(const battle::Unit * unit, int turn = 0) const override;
 	int unitSylvanTacticsInitiativePercent(const battle::Unit * unit) const override;
 	int unitFortuneSpeed(const battle::Unit * unit) const override;
 	int unitSpeedBonus(const battle::Unit * unit) const override;
+	newHorizonsCartEffects::UnitPassives unitCartPassives(const battle::Unit * unit) const override;
 	int unitWarfareStatBonus(const battle::Unit * unit) const override;
 	bool unitSlowAffectsSpeed(const battle::Unit * unit) const override;
 	newHorizonsNecromancy::CombatPassives unitNecromancyPassives(const battle::Unit * unit) const override;
@@ -146,7 +147,6 @@ public:
 	std::optional<std::pair<int32_t, int32_t>> unitMoraleLimits(const battle::Unit * unit) const override;
 
 	void spendMana(ServerCallback * server, const int spellCost) const override;
-
 	const IBonusBearer* getBonusBearer() const override;
 	
 	PlayerColor getOwner() const override
@@ -154,12 +154,7 @@ public:
 		return this->owner;
 	}
 
-	void validateTimedSummonSerialization() const
-	{
-		if(summonRoundsRemaining > 0)
-			throw std::runtime_error("Cannot save a timed summon without its unit health state");
-	}
-
+	void validateTimedSummonSerialization() const;
 	template <typename Handler> void validateParalyzingGazeSerialization(Handler & h) const
 	{
 		for(const auto & bonus : getExportedBonusList())
@@ -174,16 +169,13 @@ public:
 
 	template <typename Handler> void validatePetrifyingBloodSerialization(Handler & h) const
 	{
-		if(petrifyingBloodRound < -1
-			|| (petrifyingBloodRound != -1 && !h.hasFeature(Handler::Version::NEW_HORIZONS_PETRIFYING_BLOOD)))
+		if(petrifyingBloodRound < -1)
 			throw std::runtime_error("Cannot serialize Petrifying Blood round receipt");
 	}
 	template <typename Handler> void validateFrozenSerialization(Handler & h) const
 	{
 		if(frozenLastAppliedRound() < -1)
 			throw std::runtime_error("Invalid Frozen application round");
-		if(!h.hasFeature(Handler::Version::NEW_HORIZONS_FROZEN) && frozenLastAppliedRound() != -1)
-			throw std::runtime_error("Cannot discard Frozen application receipt in an older stack format");
 		for(const auto & bonus : getExportedBonusList())
 			if(bonus)
 				bonus->validateFrozenSerialization(h);
@@ -193,16 +185,12 @@ public:
 	{
 		if(moraleExtraActivation && !hadMorale)
 			throw std::runtime_error("Morale activation provenance requires its earned receipt");
-		if(h.saving && moraleExtraActivation && !h.hasFeature(Handler::Version::NEW_HORIZONS_MORALE_EXTRA_DAMAGE))
-			throw std::runtime_error("Cannot discard current Morale activation provenance");
 	}
 
 	template <typename Handler> void validateHeroicSpiritSerialization(Handler & h) const
 	{
 		if(heroicSpiritMoralePending && !heroicSpiritRetaliation)
 			throw std::runtime_error("Invalid pending Heroic Spirit receipt");
-		if(h.saving && heroicSpiritRetaliation && !h.hasFeature(Handler::Version::NEW_HORIZONS_HEROIC_SPIRIT))
-			throw std::runtime_error("Cannot discard Heroic Spirit retaliation in an older stack");
 	}
 
 	template <typename Handler> void validateSwiftRebirthSerialization(Handler & h) const
@@ -212,19 +200,7 @@ public:
 				bonus->validateSwiftRebirthSerialization(h);
 	}
 
-	void validateVeteranDamageHistorySerialization(bool supported) const
-	{
-		if(veteranPhysicalDamageSinceActivation < 0)
-			throw std::runtime_error("Invalid negative Veteran damage accumulator");
-		if(!supported && veteranPhysicalDamageSinceActivation != 0)
-			throw std::runtime_error("Cannot discard Veteran damage history in an older stack format");
-	}
-
-	template <typename Handler> void validateVeteranCohesionSerialization(Handler & h) const
-	{
-		if(veteranCohesionEarned && !h.hasFeature(Handler::Version::NEW_HORIZONS_VETERAN_COHESION))
-			throw std::runtime_error("Cannot discard Veteran Cohesion receipt in an older stack format");
-	}
+	void validateVeteranDamageHistorySerialization() const;
 
 	template <typename Handler> void validatePlagueSerialization(Handler & h) const
 	{
@@ -236,20 +212,13 @@ public:
 		for(const auto & bonus : getExportedBonusList())
 			bonus->validateTrainingSerialization(h);
 		if(base)
-			base->validateTrainingSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_RECRUITMENT_TRAINING), h.hasFeature(Handler::Version::NEW_HORIZONS_DIPLOMACY_COHORTS));
-		if(!h.hasFeature(Handler::Version::NEW_HORIZONS_RECRUITMENT_TRAINING))
-			for(const auto & bonus : getExportedBonusList())
-				if(newHorizonsTraining::isTrainingBonus(bonus.get()))
-					throw std::runtime_error("Cannot discard captured training combat bonus");
+			base->validateTrainingSerialization();
 	}
 
 	template <typename Handler> void validateOpportunistSerialization(Handler & h) const
 	{
 		if(pursuitMovementRemaining < 0)
 			throw std::runtime_error("Invalid post-attack movement allowance");
-		if((luckyOwnAttackSequence || pursuitMovementRemaining > 0)
-			&& !h.hasFeature(Handler::Version::NEW_HORIZONS_OPPORTUNIST))
-			throw std::runtime_error("Cannot discard an earned own lucky attack sequence");
 	}
 
 	template<typename Handler> void validateWaitActionSerialization(const Handler & h) const
@@ -257,27 +226,19 @@ public:
 		forestAmbush.validateSerialization(h);
 		if(forestAmbush.concealed && (!waiting || !waitedThisTurn))
 			throw std::runtime_error("Concealed Forest Ambush requires accepted Wait queue state");
+		sylvanAmbush.validateSerialization(h);
+		if(sylvanAmbush.concealed && (!waiting || !waitedThisTurn))
+			throw std::runtime_error("Concealed Sylvan Ambush requires accepted Wait queue state");
 		if((battlecraftOverwatchReadyRound < -1 || battlecraftOverwatchUsedRound < -1))
 			throw std::runtime_error("Invalid Overwatch round marker");
-		if(!h.hasFeature(Handler::Version::NEW_HORIZONS_OVERWATCH)
-			&& (battlecraftOverwatchReadyRound != -1 || battlecraftOverwatchUsedRound != -1))
-			throw std::runtime_error("Cannot discard Overwatch state in an older format");
 	}
 
 	template<typename Handler> void serializeOverwatchState(Handler & h)
 	{
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_OVERWATCH))
-		{
-			h & battlecraftOverwatchReadyRound;
-			h & battlecraftOverwatchUsedRound;
-			if(battlecraftOverwatchReadyRound < -1 || battlecraftOverwatchUsedRound < -1)
-				throw std::runtime_error("Invalid saved Overwatch round marker");
-		}
-		else if(!h.saving)
-		{
-			battlecraftOverwatchReadyRound = -1;
-			battlecraftOverwatchUsedRound = -1;
-		}
+		h & battlecraftOverwatchReadyRound;
+		h & battlecraftOverwatchUsedRound;
+		if(battlecraftOverwatchReadyRound < -1 || battlecraftOverwatchUsedRound < -1)
+			throw std::runtime_error("Invalid saved Overwatch round marker");
 		if(!h.saving) validateWaitActionSerialization(h);
 	}
 
@@ -285,19 +246,16 @@ public:
 	{
 		if(aerialRetaliationRound < -1)
 			throw std::runtime_error("Invalid Aerial Supremacy round marker");
-		if(aerialRetaliationRound >= 0
-			&& !h.hasFeature(Handler::Version::NEW_HORIZONS_AERIAL_SUPREMACY))
-			throw std::runtime_error("Cannot discard Aerial Supremacy round state");
 	}
 
 	template <typename Handler> void validateSerializationPrefix(Handler & h)
 	{
-		if(h.saving) commandArmyBonuses::validateSerialization(*this, h.hasFeature(Handler::Version::NEW_HORIZONS_COMMAND_AUTHORITY));
+		if(h.saving) commandArmyBonuses::validateSerialization(*this, true);
 		if(h.saving)
 			validateExportedBonusSerialization(BonusSerializationContext::fromHandler(h));
 		if(h.saving) validatePetrifyingBloodSerialization(h);
 		if(h.saving)
-			validateVeteranDamageHistorySerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_COMBAT_ACTIVATION_SNAPSHOT));
+			validateVeteranDamageHistorySerialization();
 		if(h.saving) validateMoraleActivationSerialization(h);
 		validateHeroicSpiritSerialization(h);
 		if(h.saving)
@@ -307,23 +265,17 @@ public:
 		if(h.saving) validatePlagueSerialization(h);
 		if(h.saving)
 			validateRapidResponseSerialization(h);
-		if(h.saving && physicalPoisonDescriptor
-			&& !h.hasFeature(Handler::Version::NEW_HORIZONS_CONSECRATED_ARMS))
-			throw std::runtime_error("Cannot discard physical Poison ability provenance");
-		if(h.saving && !redemptionShield.empty())
-			throw std::runtime_error("Binary stack descriptors cannot preserve an active Redemption shield");
-		if(h.saving && completedActionThisRound
-			&& !h.hasFeature(Handler::Version::NEW_HORIZONS_CONSECRATED_ARMS))
-			throw std::runtime_error("Cannot discard completed creature action history");
+		if(h.saving)
+		{
+			tentRiders.validate(); cartIgnition.validate();
+		}
+		if(h.saving && (!redemptionShield.empty() || !arcaneWard.empty()))
+			throw std::runtime_error("Binary stack descriptors cannot preserve an active Redemption or Arcane Ward shield");
 		//this assumes that stack objects is newly created
 		//CUnitState is not serialized here except for explicit battle-long fields.
 		if(h.saving) validateTimedSummonSerialization();
-		if(h.saving)
-			validateVeteranCohesionSerialization(h);
 		if(h.saving) validateParalyzingGazeSerialization(h);
-		if(ordinarySpecialtyLastRound < -1
-			|| (h.saving && ordinarySpecialtyLastRound != -1
-				&& !h.hasFeature(Handler::Version::NEW_HORIZONS_NATIVE_RULES_REDESIGN)))
+		if(ordinarySpecialtyLastRound < -1)
 			throw std::runtime_error("Cannot discard or encode invalid ordinary specialty round state");
 		if(h.saving) validateAerialSupremacySerialization(h);
 		if(h.saving) validateSerpentsEmbraceSerialization(h);
@@ -336,29 +288,20 @@ public:
 			confusionState.validateSerialization(h);
 		if(h.saving)
 		{
-			battle::validatePhysicalPoisonSerialization(*this, h.hasFeature(Handler::Version::NEW_HORIZONS_PASSIVE_FACTION_SKILLS));
-			if(demonicGateOpened && !h.hasFeature(Handler::Version::NEW_HORIZONS_PASSIVE_FACTION_SKILLS))
-				throw std::runtime_error("Cannot discard Demonic Gate use in an older stack descriptor");
+			battle::validatePhysicalPoisonSerialization(*this);
 		}
 		if(h.saving)
 			dreadCavalryState.validateSerialization(h);
 		if(h.saving && getPhantomRoundsRemaining() > 3)
 			throw std::runtime_error("Binary stack descriptors cannot preserve extended Phantom lifetime");
-		if(h.saving && health.getResurrected() != 0)
+		if(h.saving && getHealth().getResurrected() != 0)
 			throw std::runtime_error("Cannot save temporary creature members without their health state");
 		if(h.saving && hasCasualtyProvenanceState())
 			throw std::runtime_error("Cannot save magical casualty provenance without its health state");
 		if(h.saving && !newHorizonsBloodrage::isValidPersonalIncrement(personalBloodrageIncrement))
 			throw std::runtime_error("Invalid personal Bloodrage increment");
-		if(h.saving && !h.hasFeature(Handler::Version::NEW_HORIZONS_RAGE_THROUGH_PAIN)
-			&& personalBloodrageIncrement != 0)
-			throw std::runtime_error("Cannot discard personal Bloodrage state in an older format");
-		if(h.saving && !h.hasFeature(Handler::Version::NEW_HORIZONS_ELEMENTAL_REBIRTH)
-			&& battleStartMaximumAggregateHP != 0)
-			throw std::runtime_error("Cannot discard Elemental Rebirth battle-start HP basis in an older format");
-		if(h.saving && !h.hasFeature(Handler::Version::NEW_HORIZONS_REBIRTH_OUTPUT_ORIGINAL_HP)
-			&& rebirthOriginalAggregateHP != 0)
-			throw std::runtime_error("Cannot discard Rebirth output original HP in an older format");
+		if(h.saving && movedDefendStance && !defended())
+			throw std::runtime_error("Invalid basic Defend stance without Defending state");
 	}
 
 	template <typename Handler> void serialize(Handler & h)
@@ -373,149 +316,90 @@ public:
 		h & slot;
 		h & side;
 		h & initialPosition;
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_CONSECRATED_ARMS))
-			h & completedActionThisRound;
-		else if(!h.saving) completedActionThisRound = false;
-
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_RAPID_RESPONSE))
-		{
-			h & waiting;
-			h & waitedThisTurn;
-			h & movedThisRound;
-			h & defending;
-			h & hadMorale;
-			h & battlecraftWaitBonusUsed;
-			h & battlecraftWaitMasteryDoubled;
-			if(!h.saving)
-				validateRapidResponseSerialization(h);
-		}
-		else if(!h.saving)
-		{
-			waiting = waitedThisTurn = movedThisRound = defending = hadMorale = false;
-			battlecraftWaitBonusUsed = battlecraftWaitMasteryDoubled = false;
-		}
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_OPPORTUNIST))
-		{
-			h & luckyOwnAttackSequence;
-			h & pursuitMovementRemaining;
-			if(pursuitMovementRemaining < 0)
-				throw std::runtime_error("Invalid saved post-attack movement allowance");
-		}
-		else if(!h.saving)
-		{
-			luckyOwnAttackSequence = false;
-			pursuitMovementRemaining = 0;
-		}
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_RAGE_THROUGH_PAIN))
-		{
-			h & personalBloodrageIncrement;
-			if(!h.saving && !newHorizonsBloodrage::isValidPersonalIncrement(personalBloodrageIncrement))
-				throw std::runtime_error("Invalid saved personal Bloodrage increment");
-		}
-		else if(!h.saving)
-			personalBloodrageIncrement = 0;
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_ELEMENTAL_REBIRTH))
-		{
-			h & battleStartMaximumAggregateHP;
-			if(!h.saving && battleStartMaximumAggregateHP < 0)
-				throw std::runtime_error("Invalid saved Elemental Rebirth battle-start HP basis");
-		}
-		else if(!h.saving)
-			battleStartMaximumAggregateHP = 0;
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_REBIRTH_OUTPUT_ORIGINAL_HP))
-		{
-			h & rebirthOriginalAggregateHP;
-			if(!h.saving && rebirthOriginalAggregateHP < 0)
-				throw std::runtime_error("Invalid saved Rebirth output original HP");
-		}
-		else if(!h.saving)
-			rebirthOriginalAggregateHP = 0;
+		h & completedActionThisRound;
+		h & waiting;
+		h & waitedThisTurn;
+		h & movedThisRound;
+		h & defending;
+		h & hadMorale;
+		h & battlecraftWaitBonusUsed;
+		h & battlecraftWaitMasteryDoubled;
+		if(!h.saving)
+			validateRapidResponseSerialization(h);
+		h & luckyOwnAttackSequence;
+		h & pursuitMovementRemaining;
+		if(pursuitMovementRemaining < 0)
+			throw std::runtime_error("Invalid saved post-attack movement allowance");
+		h & personalBloodrageIncrement;
+		if(!h.saving && !newHorizonsBloodrage::isValidPersonalIncrement(personalBloodrageIncrement))
+			throw std::runtime_error("Invalid saved personal Bloodrage increment");
+		h & battleStartMaximumAggregateHP;
+		if(!h.saving && battleStartMaximumAggregateHP < 0)
+			throw std::runtime_error("Invalid saved Elemental Rebirth battle-start HP basis");
+		h & rebirthOriginalAggregateHP;
+		if(!h.saving && rebirthOriginalAggregateHP < 0)
+			throw std::runtime_error("Invalid saved Rebirth output original HP");
 		h & forestAmbush;
+		h & sylvanAmbush;
 		h & confusionState;
 		h & dreadCavalryState;
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_AERIAL_SUPREMACY))
-		{
-			h & aerialRetaliationRound;
-			if(aerialRetaliationRound < -1)
-				throw std::runtime_error("Invalid saved Aerial Supremacy round marker");
-		}
-		else if(!h.saving)
-			aerialRetaliationRound = -1;
+		h & aerialRetaliationRound;
+		if(aerialRetaliationRound < -1)
+			throw std::runtime_error("Invalid saved Aerial Supremacy round marker");
 		serializeOverwatchState(h);
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_FROZEN))
-		{
-			int32_t restoredRound = frozenLastAppliedRound();
-			h & restoredRound;
-			if(!h.saving)
-				restoreFrozenApplicationRound(restoredRound);
-		}
-		else if(!h.saving)
-			restoreFrozenApplicationRound(-1);
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_VETERAN_COHESION))
-			h & veteranCohesionEarned;
-		else if(!h.saving)
-			veteranCohesionEarned = false;
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_MORALE_EXTRA_DAMAGE))
-			h & moraleExtraActivation;
-		else if(!h.saving)
-			moraleExtraActivation = false;
-		if(!h.saving) validateMoraleActivationSerialization(h);
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_HEROIC_SPIRIT))
-		{
-			h & heroicSpiritRetaliation;
-			h & heroicSpiritMoralePending;
-			if(heroicSpiritMoralePending && !heroicSpiritRetaliation)
-				throw std::runtime_error("Invalid saved pending Heroic Spirit receipt");
-		}
-		else if(!h.saving)
-		{
-			heroicSpiritRetaliation = false;
-			heroicSpiritMoralePending = false;
-		}
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_COMBAT_ACTIVATION_SNAPSHOT))
-			h & veteranPhysicalDamageSinceActivation;
-		else if(!h.saving)
-			veteranPhysicalDamageSinceActivation = 0;
+		int32_t restoredRound = frozenLastAppliedRound();
+		h & restoredRound;
 		if(!h.saving)
-			validateVeteranDamageHistorySerialization(true);
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_PETRIFYING_BLOOD))
-			h & petrifyingBloodRound;
-		else if(!h.saving)
-			petrifyingBloodRound = -1;
+			restoreFrozenApplicationRound(restoredRound);
+		h & veteranCohesionEarned;
+		h & moraleExtraActivation;
+		if(!h.saving) validateMoraleActivationSerialization(h);
+		h & heroicSpiritRetaliation;
+		h & heroicSpiritMoralePending;
+		if(heroicSpiritMoralePending && !heroicSpiritRetaliation)
+			throw std::runtime_error("Invalid saved pending Heroic Spirit receipt");
+		h & veteranPhysicalDamageSinceActivation;
+		if(!h.saving)
+			validateVeteranDamageHistorySerialization();
+		h & petrifyingBloodRound;
 		if(petrifyingBloodRound < -1)
 			throw std::runtime_error("Invalid saved Petrifying Blood round receipt");
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_PASSIVE_FACTION_SKILLS))
-			h & demonicGateOpened;
-		else if(!h.saving)
-			demonicGateOpened = false;
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_PASSIVE_FACTION_SKILLS))
-		{
-			h & physicalPoisonBaseDamage;
-			h & physicalPoisonActivationsRemaining;
-			h & physicalPoisonSourceStackId;
-			h & physicalPoisonSpellSide;
-		}
-		else if(!h.saving)
-		{
-			physicalPoisonBaseDamage = 0;
-			physicalPoisonActivationsRemaining = 0;
-			physicalPoisonSourceStackId = -1;
-			physicalPoisonSpellSide = BattleSide::NONE;
-		}
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_CONSECRATED_ARMS))
-			h & physicalPoisonDescriptor;
-		else if(!h.saving) physicalPoisonDescriptor.reset();
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_NATIVE_RULES_REDESIGN))
-			h & ordinarySpecialtyLastRound;
-		else if(!h.saving) ordinarySpecialtyLastRound = -1;
+		h & demonicGateOpened;
+		h & physicalPoisonBaseDamage;
+		h & physicalPoisonActivationsRemaining;
+		h & physicalPoisonSourceStackId;
+		h & physicalPoisonSpellSide;
+		h & equipmentPoison;
+		h & physicalPoisonDescriptor;
+		h & ordinarySpecialtyLastRound;
 		if(ordinarySpecialtyLastRound < -1)
 			throw std::runtime_error("Invalid ordinary specialty round state");
-		if(!h.saving) battle::validatePhysicalPoisonSerialization(*this, true);
+		h & tentRiders;
+		h & cartIgnition;
+		h & cleaveUsedThisActivation;
+		if(h.version >= ESerializationVersion::NEW_HORIZONS_UNIFIED_ACTIVATION)
+		{
+			h & movedDefendStance;
+			h & movedThisActivation;
+		}
+		else if(!h.saving)
+		{
+			movedDefendStance = false;
+			movedThisActivation = false;
+		}
+		if(h.version >= ESerializationVersion::NEW_HORIZONS_OPPORTUNITY_ATTACK)
+			h & opportunityAttacksUsed;
+		else if(!h.saving)
+			opportunityAttacksUsed = 0;
+		if(!h.saving && opportunityAttacksUsed < 0)
+			throw std::runtime_error("Invalid saved opportunity attacks counter");
+		if(!h.saving && movedDefendStance && !defended())
+			throw std::runtime_error("Invalid saved basic Defend stance without Defending state");
+		if(!h.saving) battle::validatePhysicalPoisonSerialization(*this);
 	}
 
 private:
 	void onBattleFormChanged() override;
-
 	const BattleInfo * battle = nullptr; //do not serialize
 	UnitQueryTerrain queryTerrain; // immutable query-only input, NOT serialized
 };

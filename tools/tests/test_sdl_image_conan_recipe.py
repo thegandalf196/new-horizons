@@ -194,6 +194,8 @@ class RecipeTests(unittest.TestCase):
 
     def test_root_consumer_replaces_only_direct_sdl_image_and_inherits_dynamic_requirements(self):
         class Base:
+            options = {"with_onnxruntime": [True, False], "with_ffmpeg": [True, False]}
+            default_options = {"with_onnxruntime": True, "with_ffmpeg": True}
             requires = ['zlib/1','sdl_image/[^3.4.4]','sdl_mixer/3','xz_utils/5']
             requirements = mock.Mock()
         dependency = types.ModuleType('dependencies.conanfile')
@@ -203,6 +205,15 @@ class RecipeTests(unittest.TestCase):
             ['zlib/1','sdl_image/3.4.4@newhorizons/patched','sdl_mixer/3','xz_utils/5'])
         self.assertEqual(Base.requires[1],'sdl_image/[^3.4.4]')
         self.assertIs(module.VCMIApp.requirements,Base.requirements)
+        consumer = module.VCMIApp()
+        consumer.options = mock.Mock()
+        with mock.patch.object(Base, 'config_options', create=True) as upstream:
+            consumer.config_options()
+        upstream.assert_called_once_with()
+        consumer.options.rm_safe.assert_called_once_with("with_discord_presence")
+        self.assertEqual(module.VCMIApp.options, {"with_onnxruntime": [False], "with_ffmpeg": [True, False]})
+        self.assertEqual(module.VCMIApp.default_options, {"with_onnxruntime": False, "with_ffmpeg": True})
+        self.assertTrue(Base.default_options["with_onnxruntime"])
         self.assertIn('29751304a13d25ac513f24305fa25b06a6edd9607718c90129b8350d35fc5573',
                       (RECIPE/'conandata.yml').read_text())
 

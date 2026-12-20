@@ -37,7 +37,11 @@ std::optional<SpellID> rankFreeSpellForLegacySchool(CGHeroInstance * hero, Spell
 		const auto level = hero->getSpellLevel(spell);
 		if(!spell->hasSchool(school) || level < 1 || level > 2)
 			continue;
+		// The positive control needs a hero-inscribable spell. World-only
+		// abilities can never become castable through the physical spellbook.
 		if(!newHorizonsMagic::spellAllowedBySavedRoster(hero->getMagicRules(), spellID)
+			|| !newHorizonsMagic::spellAllowedByHeroRoster(hero->getMagicRules(), spellID)
+			|| !newHorizonsMagic::spellAvailableForOrdinaryAcquisition(hero->getMagicRules(), spellID)
 			|| !newHorizonsMagic::hasSchoolProficiency(hero, spellID))
 			continue;
 
@@ -90,7 +94,9 @@ TEST_P(NewHorizonsTomeAITest, LegacyTomeDoesNotGrantUnknownNewHorizonsSpell)
 	EXPECT_FALSE(attackerSideHero->canCastThisSpell(spell));
 	EXPECT_EQ(NK2AI::getArtifactScoreForHero(attackerSideHero, tome), 0);
 
+	ASSERT_TRUE(attackerSideHero->hasSpellbook());
 	attackerSideHero->addSpellToSpellbook(*spellID);
+	ASSERT_TRUE(attackerSideHero->isSpellInscribedForCasting(*spellID));
 	EXPECT_TRUE(attackerSideHero->canCastThisSpell(spell));
 	const auto knownScore = NK2AI::getArtifactScoreForHero(attackerSideHero, tome);
 	EXPECT_EQ(knownScore, 0);
@@ -118,6 +124,11 @@ protected:
 	{
 		HeroCommandFixture::mapLoaded(loaded);
 		loaded->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, JsonNode());
+		// Starting-book replacements require the modern spell roster.
+		JsonNode heroes = loaded->getSettings().getValue(EGameSettings::HEROES_NEW_HORIZONS);
+		heroes["startingSkills"].Struct().erase("startingBookReplacements");
+		heroes.setOverrideFlag(true);
+		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, std::move(heroes));
 	}
 };
 

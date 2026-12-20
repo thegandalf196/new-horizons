@@ -10,6 +10,7 @@
 #include "../../../lib/CPlayerState.h"
 #include "../../../lib/GameConstants.h"
 #include "../../../lib/IGameSettings.h"
+#include "../../../lib/GameSettings.h"
 #include "../../../lib/mapObjects/CGHeroInstance.h"
 #include "../../../lib/mapObjects/CGTownInstance.h"
 #include "../../../lib/modding/CModHandler.h"
@@ -40,7 +41,13 @@ protected:
 			loaded->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS,
 				JsonNode(JsonPath::builtin("config/newHorizonsMagic")));
 		else
+		{
 			loaded->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, JsonNode());
+			auto rules = loaded->getSettings().getValue(EGameSettings::HEROES_NEW_HORIZONS);
+			ASSERT_EQ(rules["startingSkills"].Struct().erase("startingBookReplacements"), 1u);
+			rules.setOverrideFlag(true);
+			loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, rules);
+		}
 	}
 
 	void startGame()

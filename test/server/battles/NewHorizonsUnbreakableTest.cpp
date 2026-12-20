@@ -11,7 +11,6 @@
 #include "../../PerkTestSetup.h"
 #include "BattleTestFixture.h"
 
-#include "../../../AI/BattleAI/StackWithBonuses.h"
 #include "../../../lib/GameConstants.h"
 #include "../../../lib/GameSettings.h"
 #include "../../../lib/battle/BattleInfo.h"
@@ -33,7 +32,6 @@
 #include <string>
 #include <string_view>
 #include <vector>
-#include "../../../AI/BattleAI/HypotheticBattle.h"
 
 namespace
 {
@@ -105,6 +103,13 @@ protected:
 			|| !setPerkActive(perkRules, luckSkillId, twistOfFatePerkId))
 			throw std::runtime_error("Missing Unbreakable, Rally, or Twist of Fate from the New Horizons perk registry");
 		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS, std::move(perkRules));
+		// The game randomizer reads captured Morale before legacy combat settings.
+		JsonNode magic(JsonPath::builtin("config/newHorizonsMagic"));
+		magic["morale"]["badChance"] = moraleChance(badMoraleChancePercent);
+		magic["morale"]["goodChance"] = moraleChance(goodMoraleChancePercent);
+		magic["morale"]["diceSize"].Integer() = 100;
+		magic.setOverrideFlag(true);
+		loaded->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, std::move(magic));
 		loaded->overrideGameSetting(EGameSettings::COMBAT_BAD_MORALE_CHANCE, moraleChance(badMoraleChancePercent));
 		loaded->overrideGameSetting(EGameSettings::COMBAT_GOOD_MORALE_CHANCE, moraleChance(goodMoraleChancePercent));
 		loaded->overrideGameSetting(EGameSettings::COMBAT_MORALE_DICE_SIZE, JsonNode(100));
@@ -183,6 +188,10 @@ protected:
 		badMoraleChancePercent = badChance;
 		goodMoraleChancePercent = goodChance;
 		startGame();
+		const auto & morale = gameState()->getMagicRules()["morale"];
+		ASSERT_EQ(morale["badChance"], moraleChance(badChance));
+		ASSERT_EQ(morale["goodChance"], moraleChance(goodChance));
+		ASSERT_EQ(morale["diceSize"].Integer(), 100);
 		auto * skillHero = skillSide == BattleSide::ATTACKER ? attackerSideHero : defenderSideHero;
 		selectUnbreakable(skillHero, alsoRally);
 		if(withTwist)
@@ -438,10 +447,6 @@ TEST_F(NewHorizonsUnbreakableTest, StateAndPacketSerializationPreserveOldRallySa
 	EXPECT_FALSE(restoredRally.roundUsed)
 		<< "A save written before Unbreakable retains Rally while defaulting its new state";
 
-	CMemorySerializer rejectedDowngrade;
-	rejectedDowngrade.oser.version = ESerializationVersion::NEW_HORIZONS_RALLY;
-	EXPECT_THROW(rejectedDowngrade.oser & complete, std::runtime_error);
-
 	MoraleSuppressionState fresh;
 	fresh.enabled = true;
 	fresh.roundEnabled = true;
@@ -475,42 +480,3 @@ TEST_F(NewHorizonsUnbreakableTest, StateAndPacketSerializationPreserveOldRallySa
 	EXPECT_EQ(restoredPacket.side, BattleSide::ATTACKER);
 }
 
-TEST_F(NewHorizonsUnbreakableTest, DetachedBranchesCopySpendAndResetOnlyTheirRoundAllowance)
-{
-	startUnbreakableBattle(BattleSide::ATTACKER, true);
-	ASSERT_TRUE(battle()->getMoraleSuppressionState(BattleSide::ATTACKER).roundAvailable());
-	ASSERT_TRUE(battle()->getMoraleSuppressionState(BattleSide::ATTACKER).available());
-	auto * original = addStack(BattleSide::ATTACKER, creatureByName("core:archangel"), BattleHex(leftHex), 10);
-	UnbreakableTestEnvironment environment(gameState());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	auto parent = std::make_shared<HypotheticBattle>(&environment, callback);
-	auto branch = std::make_shared<HypotheticBattle>(&environment, parent);
-	auto sibling = std::make_shared<HypotheticBattle>(&environment, parent);
-	const auto projected = branch->getForUpdate(original->unitId());
-	ASSERT_NE(projected, nullptr);
-
-	EXPECT_FLOAT_EQ(branch->projectMoraleActivationDelta(original, projected.get(), -0.35f, -0.70f, 2.0f), -0.35f)
-		<< "The detached branch models Unbreakable's first event";
-	EXPECT_TRUE(branch->getMoraleSuppressionState(BattleSide::ATTACKER).roundUsed);
-	EXPECT_FALSE(branch->getMoraleSuppressionState(BattleSide::ATTACKER).used)
-		<< "The first detached event does not also spend Rally";
-	EXPECT_FLOAT_EQ(branch->projectMoraleActivationDelta(original, projected.get(), -0.35f, -0.70f, 2.0f), -0.35f)
-		<< "The next event in the same round falls through to Rally";
-	EXPECT_TRUE(branch->getMoraleSuppressionState(BattleSide::ATTACKER).used);
-	EXPECT_FLOAT_EQ(branch->projectMoraleActivationDelta(original, projected.get(), -0.35f, -0.70f, 2.0f), -0.70f)
-		<< "A third event in the same round has no suppression left";
-
-	branch->nextRound();
-	EXPECT_FALSE(branch->getMoraleSuppressionState(BattleSide::ATTACKER).roundUsed);
-	EXPECT_TRUE(branch->getMoraleSuppressionState(BattleSide::ATTACKER).used)
-		<< "Round reset renews Unbreakable without restoring Rally";
-	EXPECT_FLOAT_EQ(branch->projectMoraleActivationDelta(original, projected.get(), -0.35f, -0.70f, 2.0f), -0.35f)
-		<< "The renewed detached-round allowance protects its first event";
-
-	EXPECT_TRUE(parent->getMoraleSuppressionState(BattleSide::ATTACKER).roundAvailable());
-	EXPECT_TRUE(parent->getMoraleSuppressionState(BattleSide::ATTACKER).available());
-	EXPECT_TRUE(sibling->getMoraleSuppressionState(BattleSide::ATTACKER).roundAvailable());
-	EXPECT_TRUE(sibling->getMoraleSuppressionState(BattleSide::ATTACKER).available());
-	EXPECT_TRUE(battle()->getMoraleSuppressionState(BattleSide::ATTACKER).roundAvailable());
-	EXPECT_TRUE(battle()->getMoraleSuppressionState(BattleSide::ATTACKER).available());
-}

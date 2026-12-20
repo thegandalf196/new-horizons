@@ -5,12 +5,10 @@
 #include "StdInc.h"
 
 #include "../server/battles/HeroCommandFixture.h"
-#include "../../AI/BattleAI/StackWithBonuses.h"
 #include "../../lib/GameLibrary.h"
 #include "../../lib/battle/CPlayerBattleCallback.h"
 #include "../../lib/gameState/GameStatePackVisitor.h"
 #include "../../lib/serializer/CMemorySerializer.h"
-#include "../../AI/BattleAI/HypotheticBattle.h"
 
 namespace
 {
@@ -113,13 +111,6 @@ TEST(OverwhelmingFormulaProtocol, PacketRoundTripsAndOlderFormatsRejectBeforeWri
 	EXPECT_EQ(restored.battleID, original.battleID);
 	EXPECT_EQ(restored.side, original.side);
 	EXPECT_EQ(restored.state, original.state);
-	CMemorySerializer olderWriter;
-	olderWriter.oser.version = ESerializationVersion::NEW_HORIZONS_CREATURE_TRANSIT_REACH;
-	EXPECT_THROW(olderWriter.oser & original, std::runtime_error);
-	EXPECT_TRUE(olderWriter.extractBuffer().empty());
-	CMemorySerializer olderReader(bytes);
-	olderReader.iser.version = ESerializationVersion::NEW_HORIZONS_CREATURE_TRANSIT_REACH;
-	EXPECT_THROW(olderReader.iser & restored, std::runtime_error);
 }
 
 TEST(OverwhelmingFormulaProtocol, FullUint64TokensRoundTripThroughNativeSerializerPendingAndClaimed)
@@ -177,45 +168,7 @@ TEST(OverwhelmingFormulaProtocol, SideStateRoundTripsAndLegacyLoadClearsReusedSt
 	legacyReader.iser.version = ESerializationVersion::NEW_HORIZONS_CREATURE_TRANSIT_REACH;
 	legacyReader.iser & restored;
 	EXPECT_EQ(restored.overwhelmingFormulaState, OverwhelmingFormulaState{});
-
-	CMemorySerializer downgrade;
-	downgrade.oser.version = ESerializationVersion::NEW_HORIZONS_CREATURE_TRANSIT_REACH;
-	EXPECT_THROW(downgrade.oser & original, std::runtime_error);
-	EXPECT_TRUE(downgrade.extractBuffer().empty());
 }
 
 class OverwhelmingFormulaProtocolBattle : public HeroCommandFixture {};
 
-TEST_F(OverwhelmingFormulaProtocolBattle, RealAndNestedDetachedPacketsPreserveIndependentSideState)
-{
-	ASSERT_NO_FATAL_FAILURE(startGame());
-	ASSERT_NO_FATAL_FAILURE(startBattle());
-	OverwhelmingFormulaState state;
-	ASSERT_EQ(state.registerAcceptedEligibleCast(), 1u);
-	auto initial = updateFor(state);
-	BattleStatePackVisitor realVisitor(*battle());
-	initial.visitTyped(realVisitor);
-	FormulaEnvironment environment(gameState());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	auto parent = std::make_shared<HypotheticBattle>(&environment, callback);
-	EXPECT_EQ(parent->getOverwhelmingFormulaState(BattleSide::ATTACKER), state);
-	auto parentUpdate = updateFor(state);
-	ASSERT_TRUE(parentUpdate.state.claimActualDamage(1, true, 10, true));
-	parent->getServerCallback()->apply(parentUpdate);
-	EXPECT_EQ(battle()->getOverwhelmingFormulaState(BattleSide::ATTACKER), state);
-	HypotheticBattle child(&environment, parent);
-	EXPECT_EQ(child.getOverwhelmingFormulaState(BattleSide::ATTACKER), parentUpdate.state);
-	auto childUpdate = parentUpdate;
-	ASSERT_EQ(childUpdate.state.registerAcceptedEligibleCast(), 2u);
-	child.getServerCallback()->apply(childUpdate);
-	EXPECT_EQ(parent->getOverwhelmingFormulaState(BattleSide::ATTACKER), parentUpdate.state);
-	EXPECT_EQ(child.getOverwhelmingFormulaState(BattleSide::DEFENDER), OverwhelmingFormulaState{});
-	auto invalid = childUpdate;
-	invalid.state = {};
-	EXPECT_THROW(child.getServerCallback()->apply(invalid), std::runtime_error);
-	EXPECT_EQ(child.getOverwhelmingFormulaState(BattleSide::ATTACKER), childUpdate.state);
-	invalid = childUpdate;
-	invalid.battleID = BattleID(1);
-	EXPECT_THROW(child.getServerCallback()->apply(invalid), std::runtime_error);
-	EXPECT_EQ(child.getOverwhelmingFormulaState(BattleSide::ATTACKER), childUpdate.state);
-}

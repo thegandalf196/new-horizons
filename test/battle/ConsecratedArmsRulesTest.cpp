@@ -36,7 +36,8 @@ TEST(ConsecratedArmsRules, InitialReferencesAndCaps)
 		const auto result = values(faith[index], Policy{1}, 1);
 		EXPECT_EQ(result.attributes, attributes[index]);
 		EXPECT_EQ(result.retaliationReductionBP, 2000 + 10 * faith[index]);
-		EXPECT_EQ(result.resistanceBP, 1000 + 5 * faith[index]);
+		// Steadfast Soul: Magic Resistance min(25, 10 + 0.05 x Faith).
+		EXPECT_EQ(result.resistanceBP, std::min(2500, 1000 + 5 * faith[index]));
 		EXPECT_EQ(result.redemptionConversionBP, 1000 + 10 * faith[index]);
 		EXPECT_EQ(result.casualtyCeilingBP, 7000 - 5 * faith[index]);
 		EXPECT_EQ(result.judgmentBP, 500 + 5 * faith[index]);
@@ -44,7 +45,7 @@ TEST(ConsecratedArmsRules, InitialReferencesAndCaps)
 	const auto capped = values(std::numeric_limits<int>::max(), Policy{3}, 6);
 	EXPECT_EQ(capped.attributes, 3);
 	EXPECT_EQ(capped.retaliationReductionBP, 6000);
-	EXPECT_EQ(capped.resistanceBP, 4000);
+	EXPECT_EQ(capped.resistanceBP, 2500);
 	EXPECT_EQ(capped.redemptionConversionBP, 5000);
 	EXPECT_EQ(capped.casualtyCeilingBP, 4000);
 	EXPECT_EQ(capped.judgmentBP, 2500);

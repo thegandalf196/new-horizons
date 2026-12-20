@@ -19,6 +19,7 @@
 #include "NewHorizonsSpellAvailability.h"
 #include "NewHorizonsSorcery.h"
 #include "MagicalDamageReduction.h"
+#include "../battle/resistance/ResistanceMagic.h"
 
 #include "../CBonusTypeHandler.h"
 #include "../battle/CBattleInfoCallback.h"
@@ -29,6 +30,7 @@
 #include "../json/JsonBonus.h"
 #include "../mapObjects/CGHeroInstance.h"
 #include "../texts/CGeneralTextHandler.h"
+#include "../battle/NewHorizonsCartEffects.h"
 
 #include <vcmi/spells/Caster.h>
 
@@ -144,7 +146,6 @@ int64_t CSpell::applyElementalDamageBonus(const spells::Caster * caster, const i
 		return maximum;
 	return scaledWholeDamage + fractionalDamage;
 }
-
 
 bool CSpell::hasSchool(SpellSchool which) const
 {
@@ -327,7 +328,6 @@ bool CSpell::isCommonHeroSpell() const
 	return !isSpecial() && !isCreatureAbility();
 }
 
-
 bool CSpell::hasEffects() const
 {
 	return !levels[0].effects.Struct().empty() || !levels[0].cumulativeEffects.Struct().empty();
@@ -467,7 +467,7 @@ int64_t CSpell::adjustRawDamage(const spells::Caster * caster, const battle::Uni
 	int finalDamageMultiplierPercent, bool useIndependentMagicalDamageReduction,
 	bool useFractionalMagicalDamageReduction, bool applyCasterBonuses,
 	int perkMagicalDamageReductionBasisPoints,
-	const std::vector<int> & independentPenetrationsPercent) const
+	const std::vector<int> & independentPenetrationsPercent, resistance::MagicHitRecord * hit) const
 {
 	if(isMagical() && isDamage() && affectedCreature
 		&& newHorizonsPassiveSpecialties::magicalDamageImmune(*affectedCreature))
@@ -478,29 +478,18 @@ int64_t CSpell::adjustRawDamage(const spells::Caster * caster, const battle::Uni
 	if(nullptr != affectedCreature)
 	{
 		const auto * bearer = affectedCreature->getBonusBearer();
-		if(useIndependentMagicalDamageReduction && isMagical())
-		{
-			const auto reductionSourcesBasisPoints = magicalDamageReductionSourcesBasisPoints(affectedCreature,
-				magicalDamageReductionBasisPoints, perkMagicalDamageReductionBasisPoints,
-				useFractionalMagicalDamageReduction);
-
-			auto penetrations = independentPenetrationsPercent;
-			if(ignoreSpellDamageReductionPercent > 0)
-				penetrations.push_back(ignoreSpellDamageReductionPercent);
-			const auto targetPenetrations = spells::targetMdrPenetrations(*affectedCreature);
-			penetrations.insert(penetrations.end(), targetPenetrations.begin(), targetPenetrations.end());
-			ret = spells::calculateMagicalDamageReductionBasisPoints(
-				ret, reductionSourcesBasisPoints, penetrations).damageWithPenetration;
-		}
-		else
-			ret = spells::applyLegacyMagicalDamageReduction(*this, affectedCreature, bearer, ret,
-				ignoreSpellDamageReductionPercent, magicalDamageReductionBasisPoints);
+		// A hit that Magic Resistance resolves takes that one reduction, further down.
+		if(!hit || hit->usedBasisPoints < 0 || !isMagical())
+			ret = spells::applyOlderSpellReduction(*this, affectedCreature, bearer, ret,
+				ignoreSpellDamageReductionPercent, magicalDamageReductionBasisPoints,
+				perkMagicalDamageReductionBasisPoints, useIndependentMagicalDamageReduction,
+				useFractionalMagicalDamageReduction, independentPenetrationsPercent);
 
 		//dmg increasing
 		if(id != SpellID::NONE && bearer->hasBonusOfType(BonusType::MORE_DAMAGE_FROM_SPELL, BonusSubtypeID(id)))
 		{
-			ret *= 100 + bearer->valOfBonuses(BonusType::MORE_DAMAGE_FROM_SPELL, BonusSubtypeID(id));
-			ret /= 100;
+			ret = newHorizonsCartEffects::suppressVulnerability(ret, ret * (100 + bearer->valOfBonuses(BonusType::MORE_DAMAGE_FROM_SPELL,
+				BonusSubtypeID(id))) / 100, affectedCreature->cartPassives().vulnerabilitySuppressionBasisPoints); // Elemental Prism
 		}
 
 		//invincible
@@ -524,12 +513,16 @@ int64_t CSpell::adjustRawDamage(const spells::Caster * caster, const battle::Uni
 	}
 	if(applyCasterBonuses)
 		ret = applyElementalDamageBonus(caster, ret);
-	ret = applyIncomingElementalDamageBonus(affectedCreature, ret);
+	// A resolved hit counted the element protection in its Magic Resistance.
+	ret = applyIncomingElementalDamageBonus(affectedCreature, ret,
+		hit && isMagical() && resistance::countsElementProtection(*hit, damageElement));
 	ret = applyIncomingMagicalDamageBonus(affectedCreature, ret);
 
 	//cap damage received per single creature (e.g. HotA war machines), same rule as melee/ranged damage
 	if(affectedCreature != nullptr)
 	{
+		if(hit && isMagical())
+			ret = resistance::applyResolvedMagicHit(*hit, ret);
 		int capPercentage = affectedCreature->valOfBonuses(BonusType::DAMAGE_RECEIVED_CAP);
 		if(capPercentage > 0)
 			ret = std::min<int64_t>(ret, affectedCreature->getMaxHealth() * capPercentage / 100);

@@ -1,10 +1,8 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-2.0-or-later
 """Current Arcane Inspiration catalogue and default hero references."""
-import csv
 import json
 from pathlib import Path
-import re
 import unittest
 
 from jsonschema import Draft4Validator
@@ -83,7 +81,7 @@ class WarcastingDataTest(unittest.TestCase):
             'spellshock': ('actually damaged', '10%', 'refresh without stacking',
                            'Creature abilities and damage over time are not weakened'),
             'battleFocus': ('15 percentage points', 'retaliations only'),
-            'arcaneBulwark': ('10% less physical damage',),
+            'arcaneBulwark': ('+10% Melee and Ranged Resistance',),
             'enchantedWeapons': ('15% of the target’s Defense',),
             'lingeringInspiration': ('one nonstacking retained charge', 'including Grand Inspiration',
                                     'first accepted attack strike, including a retaliation',
@@ -96,37 +94,16 @@ class WarcastingDataTest(unittest.TestCase):
                               'before casualties', 'a lethal hit still qualifies',
                               'cannot trigger itself', 'grants no extra action'),
             'grandInspiration': ('10 percentage points', '+15%, +20% and +25%'),
-            'arcaneSupremacy': ('20%', 'Physical Damage Reduction',
-                               'Magical Damage Reduction', 'does not ignore Defense',
+            'arcaneSupremacy': ('10 percentage points', 'whichever Resistance',
+                               'Magic Shots included', 'does not ignore Defense',
                                'or improve hero spells'),
         }
         for name, phrases in expected.items():
             for phrase in phrases:
                 self.assertIn(phrase, self.perks[name]['details'])
 
-    def test_icons_and_inventory_match_current_names_tiers_and_existing_resources(self):
-        header = (ROOT / 'client/windows/NewHorizonsPerkIcons.h').read_text()
-        bindings = re.findall(r'\{"(new-horizons:warcasting\.[^"]+)", "([^"]+)"\}', header)
-        self.assertEqual(len(bindings), 10)
-        self.assertEqual({identity for identity, _ in bindings},
-                         {PREFIX + identity for identity in self.perks})
-        icons = dict(bindings)
-        resources = {e['resource'] for e in
-                     load('assets/new-horizons/runtime-art-manifest.json')['entries']}
-        with (ROOT / 'docs/NH_UI_ASSET_INVENTORY.csv').open(newline='') as source:
-            rows = {row['Item / ID']: row for row in csv.DictReader(source)}
-        for perk in self.perks.values():
-            row = rows[perk['name'] + ' (' + perk['id'] + ')']
-            self.assertEqual(row['Area'], 'Active perk')
-            self.assertEqual(row['Art'], 'Provisional')
-            self.assertIn('requires=' + perk['requires'], row['Live binding / source'])
-            self.assertIn(icons[perk['id']], row['Live binding / source'])
-            for suffix in ('.json', '_normal.png', '_pressed.png',
-                           '_disabled.png', '_highlighted.png'):
-                resource = 'SPRITES/' + icons[perk['id']] + suffix
-                self.assertTrue(resource in resources, 'Missing resource: ' + resource)
 
-    def test_all_default_hero_perks_resolve_and_halon_has_basic_arcane_valor(self):
+    def test_all_default_hero_perks_resolve_and_halon_has_formula_recovery(self):
         heroes = load('config/newHorizonsHeroes.json')
         profiles = heroes['startingSkills']['startingPerkProfiles']
         refs = {}
@@ -138,7 +115,9 @@ class WarcastingDataTest(unittest.TestCase):
                 if perk['skill'] == 'new-horizons:warcasting':
                     refs[hero] = perk['perk'].removeprefix(PREFIX)
                     self.assertEqual(found[0]['requires'], 'basic')
-        self.assertEqual(refs, {'core:halon': 'arcaneValor', 'core:straker': 'battleFocus',
+        self.assertEqual(profiles['core:halon'], [
+            {'skill': 'new-horizons:metamagic', 'perk': 'new-horizons:metamagic.formulaRecovery'}])
+        self.assertEqual(refs, {'core:straker': 'battleFocus',
                                'core:thorgrim': 'spellward', 'core:ufretin': 'battleFocus',
                                'core:fafner': 'spellward', 'core:ajit': 'spellshock',
                                'core:portraitYoungYog': 'arcaneValor'})

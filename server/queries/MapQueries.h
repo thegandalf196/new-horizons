@@ -11,6 +11,8 @@
 
 #include "CQuery.h"
 #include "../../lib/networkPacks/PacksForClient.h"
+#include <optional>
+#include <vector>
 
 class CGHeroInstance;
 class CGObjectInstance;
@@ -111,11 +113,14 @@ private:
 	const newHorizonsHeroes::PerkState::OfferWeightContext & perkWeightContext() const;
 	mutable newHorizonsHeroes::PerkState::OfferWeightContext cachedPerkWeightContext;
 	mutable JsonNode cachedPerkNormalization;
+	// Only fresh server-generated skill dialogs may omit the seeded perk pool.
+	std::optional<std::vector<SecondarySkill>> issuedSkillCards;
 
 public:
 	static constexpr QueryType TYPE = QueryType::HeroLevelUpDialog;
 
-	CHeroLevelUpDialogQuery(CGameHandler * owner, const HeroLevelUp &Hlu, const CGHeroInstance * Hero);
+	CHeroLevelUpDialogQuery(CGameHandler * owner, const HeroLevelUp & Hlu, const CGHeroInstance * Hero,
+		bool generatedLevelUp = false);
 	// QueryReply negative values encode exactly one secondary-skill card.
 	static constexpr int32_t REROLL_REPLY = -2;
 	static constexpr int32_t rerollReply(size_t skillIndex) { return -2 - static_cast<int32_t>(skillIndex); }

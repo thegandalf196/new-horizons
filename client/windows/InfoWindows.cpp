@@ -9,6 +9,7 @@
  */
 #include "StdInc.h"
 #include "InfoWindows.h"
+#include "GovernorProjectUI.h"
 
 #include "../CPlayerInterface.h"
 #include "../PlayerLocalState.h"
@@ -240,10 +241,12 @@ void CRClickPopup::createAndPush(const CGObjectInstance * obj, const Point & p, 
 		for(auto & component : components)
 			guiComponents.push_back(std::make_shared<CComponent>(component, CComponent::medium));
 
-		if(GAME->interface()->localState->getCurrentHero())
-			CRClickPopup::createAndPush(obj->getPopupText(GAME->interface()->localState->getCurrentHero()).toString(&GAME->translator()), guiComponents);
-		else
-			CRClickPopup::createAndPush(obj->getPopupText(GAME->interface()->playerID).toString(&GAME->translator()), guiComponents);
+		const auto * hero = GAME->interface()->localState->getCurrentHero();
+		auto text = (hero ? obj->getPopupText(hero) : obj->getPopupText(GAME->interface()->playerID)).toString(&GAME->translator());
+		const auto governorDetails = governorProjectUI::holdingDetails(*obj);
+		if(!governorDetails.empty())
+			text += "\n\n" + governorDetails;
+		CRClickPopup::createAndPush(text, guiComponents);
 	}
 }
 

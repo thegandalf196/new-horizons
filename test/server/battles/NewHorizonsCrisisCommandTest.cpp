@@ -18,16 +18,6 @@
 #include "../../../lib/networkPacks/SetStackEffect.h"
 #include "../../../lib/modding/CModHandler.h"
 #include "../../../lib/serializer/CMemorySerializer.h"
-#if ENABLE_BATTLE_AI
-#include "../../../AI/BattleAI/StackWithBonuses.h"
-#include "../../../AI/BattleAI/BattleEvaluator.h"
-#include "../../../AI/BattleAI/BattleAI.h"
-#include "../../../AI/BattleAI/HeroDecisionPressure.h"
-#include "../../../lib/CCreatureHandler.h"
-#include "../../../lib/StartInfo.h"
-#include "../../../lib/callback/CBattleCallback.h"
-#include "../../../AI/BattleAI/HypotheticBattle.h"
-#endif
 
 namespace
 {
@@ -134,7 +124,7 @@ protected:
 		{
 			auto & hit = pack.stacks.emplace_back();
 			hit.attackerID = source; hit.stackAttacked = unit->unitId(); hit.damageAmount = unit->getAvailableHealth();
-			CStack::prepareAttacked(hit, gameHandler->getRandomGenerator(), unit->acquireState());
+			CStack::prepareAttacked(hit, gameHandler->getRandomGenerator(), unit->acquireState(), battle::DamageKind::UNCLASSIFIED);
 		}
 		gameHandler->sendAndApply(pack);
 	}
@@ -320,7 +310,6 @@ TEST_F(NewHorizonsCrisisCommandTest, CurrentRulesRejectBeforeOlderSettingsHeroMa
 	GameSettings captured;
 	captured.addOverride(EGameSettings::HEROES_NEW_HORIZONS_PERKS, defenderSideHero->getPerkState().getRules());
 	EXPECT_THROW(captured.serialize(settings), std::runtime_error); EXPECT_EQ(settings.fields, 0);
-	EXPECT_THROW(defenderSideHero->serialize(hero), std::runtime_error); EXPECT_EQ(hero.fields, 0);
 	EXPECT_THROW(gameState()->getMap().serialize(map), std::runtime_error); EXPECT_EQ(map.fields, 0);
 	EXPECT_THROW(gameState()->serialize(world), std::runtime_error); EXPECT_EQ(world.fields, 0);
 	LobbyStartGame start; start.initializedGameState = gameState();

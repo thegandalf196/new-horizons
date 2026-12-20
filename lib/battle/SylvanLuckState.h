@@ -4,6 +4,8 @@
  */
 #pragma once
 
+#include "LuckStrikesSpent.h"
+
 #include "SylvanTacticsState.h"
 #include <algorithm>
 #include <array>
@@ -27,17 +29,11 @@ struct DLL_LINKAGE LuckRollRules
 	bool operator==(const LuckRollRules &) const = default;
 	template <typename Handler> void serialize(Handler & h)
 	{
-		if(h.saving && finalDirectPhysicalMultiplier
-			&& !h.hasFeature(Handler::Version::NEW_HORIZONS_FINAL_LUCK))
-			throw std::runtime_error("Cannot discard final physical Luck policy");
 		h & goodChance;
 		h & badChance;
 		h & diceSize;
 		h & affectsAllTargets;
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_FINAL_LUCK))
-			h & finalDirectPhysicalMultiplier;
-		else if(!h.saving)
-			finalDirectPhysicalMultiplier = false;
+		h & finalDirectPhysicalMultiplier;
 		if(!h.saving && diceSize < 0)
 			throw std::runtime_error("Invalid Luck chance curve");
 	}
@@ -140,11 +136,12 @@ struct DLL_LINKAGE SylvanLuckState
 	{
 		return (sharedUnits.contains(unitId) ? 1 : 0) + (cascadingUnits.contains(unitId) ? 3 : 0);
 	}
-	int chanceLuck(int baseLuck, uint32_t unitId, bool focusFireShot) const
+	int chanceLuck(int baseLuck, uint32_t unitId, bool focusFireShot, const LuckStrikesSpent & spent = {}) const
 	{
-		return baseLuck + (serendipity && !positiveLuckUnits.contains(unitId) ? 1 : 0)
+		return baseLuck + (serendipity && !positiveLuckUnits.contains(unitId) && !spent.unitLucky ? 1 : 0)
 			+ (fortunateAim && focusFireShot ? 1 : 0) + temporaryLuck(unitId)
-			+ (gamblerAttackAvailable() ? 3 : 0) + (chainFortuneAvailable(unitId) ? 1 : 0);
+			+ (gamblerAttackAvailable() && !spent.sideStruck ? 3 : 0)
+			+ (chainFortuneAvailable(unitId) && !spent.sideStruck ? 1 : 0);
 	}
 	/// Returns whether a rolled bad-luck result is suppressed. Positive and
 	/// negative outcomes are mutually exclusive and applied once per strike.
@@ -231,81 +228,34 @@ struct DLL_LINKAGE SylvanLuckState
 	template <typename Handler> void validateSerializationPrefix(Handler & h)
 	{
 		if(h.saving) validateTacticsCompatibility();
-		if(h.saving && tactics.enabled && !h.hasFeature(ESerializationVersion::NEW_HORIZONS_SYLVAN_TACTICS))
-			throw std::runtime_error("Cannot discard Sylvan Tactics state");
-		if(h.saving && !h.hasFeature(ESerializationVersion::NEW_HORIZONS_CHAIN_OF_FORTUNE)
-			&& (chainOfFortune || chainTriggeredThisRound || chainSourceUnitId))
-			throw std::runtime_error("Cannot downgrade Chain of Fortune state");
-		if(h.saving && !h.hasFeature(ESerializationVersion::NEW_HORIZONS_GAMBLER) && (gambler || gamblerAttackUsedThisRound))
-			throw std::runtime_error("Cannot downgrade Gambler state");
-		if(h.saving && !h.hasFeature(ESerializationVersion::NEW_HORIZONS_SECOND_CHANCE) && (secondChance || secondChanceUsed))
-			throw std::runtime_error("Cannot downgrade Second Chance state");
-		if(h.saving && !h.hasFeature(ESerializationVersion::NEW_HORIZONS_PERFECT_MOMENT) && (perfectMoment || perfectMomentUsed))
-			throw std::runtime_error("Cannot downgrade Perfect Moment state");
-		if(h.saving && !h.hasFeature(ESerializationVersion::NEW_HORIZONS_SYLVAN_FORTUNE_EFFECTS) && extendedActive())
-			throw std::runtime_error("Cannot downgrade extended Sylvan Luck state");
 	}
 
 	template <typename Handler> void serialize(Handler & h)
 	{
 		validateSerializationPrefix(h);
-		if(h.hasFeature(ESerializationVersion::NEW_HORIZONS_SYLVAN_TACTICS)) h & tactics;
-		else if(!h.saving) tactics = {};
+		h & tactics;
 		h & serendipity;
 		h & naturesProvidence;
 		h & fortunateAim;
 		h & negativeLuckIgnored;
 		h & positiveLuckUnits;
-		if(h.hasFeature(ESerializationVersion::NEW_HORIZONS_SYLVAN_FORTUNE_EFFECTS))
-		{
-			h & forestsFavor;
-			h & luckyRecovery;
-			h & sharedFortune;
-			h & cascadingFortune;
-			h & speedUnits;
-			h & sharedUnits;
-			h & cascadingUnits;
-			h & cascadingPending;
-		}
-		else if(!h.saving)
-		{
-			forestsFavor = luckyRecovery = sharedFortune = cascadingFortune = cascadingPending = false;
-			speedUnits.clear();
-			sharedUnits.clear();
-			cascadingUnits.clear();
-		}
-		if(h.hasFeature(ESerializationVersion::NEW_HORIZONS_PERFECT_MOMENT))
-		{
-			h & perfectMoment;
-			h & perfectMomentUsed;
-		}
-		else if(!h.saving)
-			perfectMoment = perfectMomentUsed = false;
-		if(h.hasFeature(ESerializationVersion::NEW_HORIZONS_SECOND_CHANCE))
-		{
-			h & secondChance;
-			h & secondChanceUsed;
-		}
-		else if(!h.saving)
-			secondChance = secondChanceUsed = false;
-		if(h.hasFeature(ESerializationVersion::NEW_HORIZONS_GAMBLER))
-		{
-			h & gambler;
-			h & gamblerAttackUsedThisRound;
-		}
-		else if(!h.saving)
-			gambler = gamblerAttackUsedThisRound = false;
-		if(h.hasFeature(ESerializationVersion::NEW_HORIZONS_CHAIN_OF_FORTUNE))
-		{
-			h & chainOfFortune;
-			h & chainTriggeredThisRound;
-			h & chainSourceUnitId;
-		}
-		else if(!h.saving)
-		{
-			chainOfFortune = chainTriggeredThisRound = false;
-			chainSourceUnitId.reset();
-		}
+		h & forestsFavor;
+		h & luckyRecovery;
+		h & sharedFortune;
+		h & cascadingFortune;
+		h & speedUnits;
+		h & sharedUnits;
+		h & cascadingUnits;
+		h & cascadingPending;
+		h & perfectMoment;
+		h & perfectMomentUsed;
+		h & secondChance;
+		h & secondChanceUsed;
+		h & gambler;
+		h & gamblerAttackUsedThisRound;
+		h & chainOfFortune;
+		h & chainTriggeredThisRound;
+		h & chainSourceUnitId;
 		if(!h.saving) validateTacticsCompatibility();
 		if(!h.saving && !chainOfFortune && (chainTriggeredThisRound || chainSourceUnitId))
 			throw std::runtime_error("Chain of Fortune history without perk");

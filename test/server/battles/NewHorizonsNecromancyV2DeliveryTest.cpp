@@ -4,7 +4,7 @@
  */
 #include "StdInc.h"
 #include "../../PerkStateFixture.h"
-#include "HistoricalNecromancy087Fixture.h"
+#include "HistoricalNecromancyRecovery.h"
 #include "../../mock/TinyMapGameTest.h"
 #include "../../mock/GameHandlerTestServer.h"
 #include "../../SpellPointTestUtils.h"
@@ -28,12 +28,8 @@ protected:
 	void mapLoaded(CMap * map) override
 	{
 		TinyMapGameTest::mapLoaded(map);
-		map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS,
-			JsonNode(JsonPath::builtin("config/newHorizonsHeroes")));
-		auto rules = GetParam() ? JsonNode(JsonPath::builtin("config/newHorizonsPerks"))
-			: necromancy087Test::rules();
-		rules.setOverrideFlag(true);
-		map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS, rules);
+		using namespace necromancyRecoveryTest;
+		ASSERT_NO_FATAL_FAILURE(install(*map, GetParam() ? Capture::V2 : Capture::V1));
 	}
 
 	void startScenario()

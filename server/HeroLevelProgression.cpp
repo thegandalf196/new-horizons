@@ -20,6 +20,7 @@
 #include "../lib/mapObjects/CGTownInstance.h"
 #include "../lib/mapping/CMap.h"
 #include "../lib/networkPacks/PacksForClient.h"
+#include "../lib/entities/hero/LeadershipModeContent.h"
 
 namespace
 {
@@ -59,7 +60,9 @@ void CGameHandler::changeSecSkill(const CGHeroInstance * hero, SecondarySkill wh
 		logGlobal->error("changeSecSkill provided no hero");
 		return;
 	}
-	const auto replaced = newHorizonsMagic::replacementSkill(hero->getMagicRules(), which);
+	// No Leadership resolves authored Authority grants to their legal replacement.
+	const auto replaced = leadershipModeContent::grantedSkill(hero->cb,
+		newHorizonsMagic::replacementSkill(hero->getMagicRules(), which));
 	const auto skill = hero->compiledDevelopment()->normalizeRewardSkill(replaced);
 	if(!skill)
 	{
@@ -168,6 +171,11 @@ void CGameHandler::resumeMasteryQueries(PlayerColor player)
 	const auto * state = gameInfo().getPlayerState(player);
 	if(!state || (state->isHuman() && !uiReadyForDialogs.contains(player)))
 		return;
+	// A battle another participant has not accepted yet has not applied its results.
+	// Its query resumes every participant once it has left the last stack.
+	for(const auto & pending : queries->allQueries())
+		if(pending->getType() == QueryType::Battle && vstd::contains(pending->players, player))
+			return;
 	for(const auto * hero : state->getHeroes())
 	{
 		if(restoreHeroProgressionOffer(hero) || offerHeroRequiredPerk(hero)
@@ -223,7 +231,7 @@ void CGameHandler::levelUpHero(const CGHeroInstance * hero)
 	}
 	else
 	{
-		auto levelUpQuery = std::make_shared<CHeroLevelUpDialogQuery>(this, hlu, hero);
+		auto levelUpQuery = std::make_shared<CHeroLevelUpDialogQuery>(this, hlu, hero, true);
 		queries->addQuery(levelUpQuery);
 		//level up will be called on query reply
 	}

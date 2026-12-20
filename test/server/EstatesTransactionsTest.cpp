@@ -8,9 +8,12 @@
 #include "../../lib/mapObjects/RecruitmentBasketAdmission.h"
 #include "../../lib/networkPacks/EstatesPacks.h"
 
+// The tests live in the fixture namespace instead of importing it with a using-directive,
+// which would make its PLAYER and creature() ambiguous in a shared Unity batch.
+namespace estatesTest
+{
 namespace
 {
-using namespace estatesTest;
 class EstatesTransactionsTest : public RevisedFixture {};
 }
 
@@ -286,8 +289,7 @@ TEST_F(EstatesTransactionsTest, SaveLoadPreservesSpentLedgerAssignmentsMineProve
 TEST_F(EstatesTransactionsTest, WarMachineRecruitmentUsesArtifactDiscountAndLeavesArmyLedgerUntouched)
 {
 	ASSERT_NO_FATAL_FAILURE(startGame());
-	ASSERT_NO_FATAL_FAILURE(select(first, "taxCollector", "conscription"));
-	first->applyPerkSelection({ESTATES, ESTATES + ".hoarder"});
+	ASSERT_NO_FATAL_FAILURE(select(first, "taxCollector", "hoarder"));
 	town->setVisitingHero(first);
 	GameHandlerTestServer server(gameState(), PLAYER);
 	CGameHandler handler(server, gameState());
@@ -333,3 +335,4 @@ TEST_F(EstatesTransactionsTest, BasketAdmissionAccountsForEarlierRowsWithoutChan
 		EXPECT_EQ(unchanged[i].count, original[i].count);
 	}
 }
+} // namespace estatesTest

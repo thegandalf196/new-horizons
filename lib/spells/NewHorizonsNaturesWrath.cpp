@@ -12,6 +12,7 @@
 #include "NewHorizonsSpellAvailability.h"
 #include "ISpellMechanics.h"
 #include "CSpell.h"
+#include "MagicHitForCast.h"
 #include "MagicalDamageReduction.h"
 #include "NewHorizonsMagic.h"
 #include "../battle/CBattleInfoCallback.h"
@@ -149,14 +150,15 @@ int64_t damage(const spells::Mechanics & mechanics, const battle::Unit * recipie
 		recipient->unitId(), callback->getBattle());
 	const bool independent = mechanics.usesNewHorizonsMultiplicativeMDR();
 	const int legacyPenetration = penetrations.empty() ? 0 : *std::max_element(penetrations.begin(), penetrations.end());
+	auto hit = resistance::magicHitFor(*callback, *spell, mechanics, *recipient);
 	const auto ordinary = spell->adjustRawDamage(mechanics.caster, recipient, newHorizonsMetamagic::retainedFriendlyDamage(
 		hopPower(mechanics, hopIndex), newHorizonsMetamagic::recipientDamagePercent(mechanics, recipient)),
 		independent ? 0 : legacyPenetration,
 		callback->battleGetHoldTheLineMagicalReductionBasisPoints(recipient), 100,
 		independent, mechanics.usesNewHorizonsMagicV3(), true,
 		callback->battleGetPerkMagicalReductionBasisPoints(recipient),
-		independent ? penetrations : std::vector<int>{});
+		independent ? penetrations : std::vector<int>{}, hit ? &*hit : nullptr);
 	return newHorizonsMetamagic::spellDamage(ordinary, mechanics.getMetamagicCastProfile(),
-		*callback, recipient, callback->sideToPlayer(mechanics.getEffectCasterSide()));
+		*callback, recipient, callback->sideToPlayer(mechanics.getEffectCasterSide()), true, hit.has_value());
 }
 }

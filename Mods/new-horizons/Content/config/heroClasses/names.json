@@ -10,5 +10,11 @@
 	},
 	"core:heretic": {
 		"name": "Cultist"
+	},
+	"core:planeswalker": {
+		"name": "Avatar"
+	},
+	"core:ranger": {
+		"name": "Warden"
 	}
 }

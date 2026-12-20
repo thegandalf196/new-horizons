@@ -3,6 +3,10 @@
 #include "Timed.h"
 #include "../../../combatScripts/nativeEvents/NativeEventCommon.h"
 #include "../../../texts/MetaString.h"
+#include "../../../combatScripts/NativeJsonParameters.h"
+#include "../../../battle/CBattleInfoCallback.h"
+#include "../../../bonuses/BonusList.h"
+#include "../../ISpellMechanics.h"
 #include <cmath>
 #include <iomanip>
 
@@ -28,13 +32,13 @@ void specialDescription(MetaString & message, const battle::Unit * unit, const s
 	std::ostringstream out;
 	if(key == "new-horizons:crusade")
 		out << "Crusade! grants +" << field(bonuses, "attack", "val") << " Attack, +" << field(bonuses, "defense", "val")
-			<< " Defense, +" << field(bonuses, "initiative", "val") << " flat Initiative, and "
-			<< percent(field(bonuses, "magicalDamageReduction", "val")) << "% independent Magical Damage Reduction to the friendly army for "
+			<< " Defense, +" << field(bonuses, "initiative", "val") << " flat Initiative, and +"
+			<< percent(field(bonuses, "magicalDamageReduction", "val")) << "% Magic Resistance to the friendly army for "
 			<< field(bonuses, "attack", "turns", 3) << " rounds; affected creatures cannot suffer negative Morale.";
 	else if(key == "new-horizons:shieldOfChaos")
-		out << "Shield of Chaos grants " << percent(field(bonuses, "physicalDamageReduction", "val"))
-			<< "% physical damage reduction before caps (the global physical cap is 80%) and "
-			<< percent(field(bonuses, "magicalDamageReduction", "val")) << "% magical damage reduction for "
+		out << "Shield of Chaos grants +" << percent(field(bonuses, "physicalDamageReduction", "val"))
+			<< "% Melee and Ranged Resistance and +"
+			<< percent(field(bonuses, "magicalDamageReduction", "val")) << "% Magic Resistance (each Resistance is capped at 50%) for "
 			<< field(bonuses, "physicalDamageReduction", "turns", 2) << " rounds; it imposes -10 Morale and -10 Luck on %s.";
 	else if(key == "new-horizons:entangle")
 	{
@@ -62,6 +66,31 @@ void specialDescription(MetaString & message, const battle::Unit * unit, const s
 	message.appendRawString(out.str());
 	if(key == "new-horizons:shieldOfChaos") message.replaceTextID(nativeEvents::creatureName(unit, unit->getCount()));
 }
+}
+
+JsonMap Timed::applied(const nativeEvents::Context & context, const Mechanics & mechanics, const battle::Unit & unit, JsonMap bonuses)
+{
+	const auto * live = context.battle.battleGetUnitByID(unit.unitId());
+	if(!live)
+		return bonuses;
+	for(auto & [name, descriptor] : bonuses)
+	{
+		if(!descriptor.isStruct() || descriptor["type"].String().empty())
+			continue;
+		const auto built = nativeRules::bonusFromDescriptor(descriptor);
+		const auto held = live->getBonuses(Selector::typeSubtype(built.type, built.subtype)
+			.And(Selector::sourceTypeSel(BonusSource::SPELL_EFFECT)));
+		std::shared_ptr<const Bonus> match;
+		for(const auto & bonus : *held)
+			if(bonus && (!match || bonus->sid == BonusSourceID(mechanics.getSpellId())))
+				match = bonus;
+		if(!match)
+			continue;
+		descriptor["val"].Float() = match->val;
+		if(match->turnsRemain > 0)
+			descriptor["turns"].Float() = match->turnsRemain;
+	}
+	return bonuses;
 }
 
 void Timed::describe(const nativeEvents::Context & context, const battle::Unit * unit, const std::string & key, const JsonMap & bonuses) const

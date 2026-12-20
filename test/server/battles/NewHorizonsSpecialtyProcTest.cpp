@@ -1,7 +1,25 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
+#include "../../OriginalDataRequirement.h"
 #include "NewHorizonsSpecialtyProcFixture.h"
-class NewHorizonsSpecialtyProcTest : public NewHorizonsSpecialtyProcFixture {};
+#include "../../../lib/bonuses/BonusParameters.h"
+#include "../../../lib/json/JsonBonus.h"
+#include "../../../lib/entities/hero/NewHorizonsFortressSpecialties.h"
+class NewHorizonsSpecialtyProcTest : public NewHorizonsSpecialtyProcFixture
+{
+protected:
+	bool historicalBroghild = false;
+	void mapLoaded(CMap * map) override
+	{
+		NewHorizonsSpecialtyProcFixture::mapLoaded(map);
+		if(!historicalBroghild) return;
+		JsonNode heroes(JsonPath::builtin("config/newHorizonsHeroes"));
+		heroes["revisedSpecialties"].Struct().erase("staffbreaker");
+		heroes["revisedSpecialties"].Struct().erase("fortressLevelScaling");
+		heroes.setOverrideFlag(true);
+		map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, heroes);
+	}
+};
 TEST_F(NewHorizonsSpecialtyProcTest, BaseWyvernReceivesExactlyNativeMonarchChanceWithoutChangingPotency)
 {
 	prepare("core:broghild", "core:wyvern");
@@ -71,11 +89,62 @@ TEST_F(NewHorizonsSpecialtyProcTest, PoisonUpgradesExistingNativeStatusAndWeakRe
 	passiveCast(SpellID(SpellID::POISON), *base, *enemy);
 	const auto fresh = enemy->getFirstBonus(Selector::type()(BonusType::POISON));
 	ASSERT_NE(fresh, nullptr); EXPECT_EQ(fresh->val, 30);
+	EXPECT_TRUE(newHorizonsSpecialtyProcs::isStrongWyvernPoison(fresh.get()));
+	EXPECT_EQ(fresh->stacking, "new-horizons:broghild:scaledVenom");
+	ASSERT_NE(fresh->parameters, nullptr);
+	EXPECT_EQ(fresh->parameters->toNumber(), 10);
+}
+TEST_F(NewHorizonsSpecialtyProcTest, HistoricalBroghildKeepsNativeRampAndFreshBasePoisonWithoutScaledMetadata)
+{
+	historicalBroghild = true;
+	prepare("core:broghild", "core:wyvernMonarch");
+	ASSERT_FALSE(newHorizonsHeroes::fortressLevelScaling(attackerSideHero));
+	passiveCast(SpellID(SpellID::POISON), *actor, *enemy);
+	const auto health = enemy->getFirstBonus(Selector::type()(BonusType::STACK_HEALTH));
+	ASSERT_NE(health, nullptr);
+	EXPECT_EQ(health->val, -20);
+	EXPECT_EQ(health->turnsRemain, 3);
+	EXPECT_EQ(newHorizonsSpecialtyProcs::poisonRampValue(*enemy, *health), -40);
+	for(int round = 0; round < 4; ++round) advanceRound();
+	ASSERT_FALSE(enemy->hasBonus(Selector::type()(BonusType::POISON)));
+	auto * base = addStack(BattleSide::ATTACKER, creatureByName("core:wyvern"), BattleHex(8, 5), 5);
+	ASSERT_NE(base, nullptr);
+	passiveCast(SpellID(SpellID::POISON), *base, *enemy);
+	const auto fresh = enemy->getFirstBonus(Selector::type()(BonusType::POISON));
+	ASSERT_NE(fresh, nullptr);
+	EXPECT_EQ(fresh->val, 30);
+	EXPECT_EQ(fresh->turnsRemain, 3);
 	EXPECT_FALSE(newHorizonsSpecialtyProcs::isStrongWyvernPoison(fresh.get()));
 }
+
+TEST_F(NewHorizonsSpecialtyProcTest, CurrentBroghildLevelElevenScalesInitialRampAndCapWithoutExtendingDuration)
+{
+	prepare("core:broghild", "core:wyvernMonarch");
+	ASSERT_TRUE(newHorizonsHeroes::fortressLevelScaling(attackerSideHero));
+	attackerSideHero->level = 11;
+	passiveCast(SpellID(SpellID::POISON), *actor, *enemy);
+	const auto cap = enemy->getFirstBonus(Selector::type()(BonusType::POISON));
+	const auto health = enemy->getFirstBonus(Selector::type()(BonusType::STACK_HEALTH));
+	ASSERT_NE(cap, nullptr);
+	ASSERT_NE(health, nullptr);
+	ASSERT_NE(health->parameters, nullptr);
+	EXPECT_EQ(cap->val, 78);
+	EXPECT_EQ(health->val, -26);
+	EXPECT_EQ(health->parameters->toNumber(), 26);
+	EXPECT_EQ(cap->turnsRemain, 3);
+	EXPECT_EQ(health->turnsRemain, 3);
+	EXPECT_EQ(newHorizonsSpecialtyProcs::poisonRampValue(*enemy, *health), -52);
+	const auto restored = JsonUtils::parseBonus(health->toJsonNode());
+	ASSERT_NE(restored->parameters, nullptr);
+	EXPECT_EQ(restored->parameters->toNumber(), 26);
+	EXPECT_EQ(restored->turnsRemain, 3);
+	EXPECT_EQ(newHorizonsSpecialtyProcs::poisonRampValue(*enemy, *restored), -52);
+}
+
 TEST_F(NewHorizonsSpecialtyProcTest, NullifyingShotChanceIsTwentyOrFortyAndOnlyRanged)
 {
-	prepare("core:theodorus", "core:mage");
+	// Halon holds Nullifying Shot in the shipped rules (Theodorus in older captures).
+	prepare("core:halon", "core:mage");
 	const auto spell = SpellID(SpellID::DISPEL_HELPFUL_SPELLS);
 	EXPECT_EQ(newHorizonsSpecialtyProcs::attackSpellChance(*battle(), *actor, spell, true), 20);
 	EXPECT_FALSE(newHorizonsSpecialtyProcs::attackSpellChance(*battle(), *actor, spell, false));
@@ -85,7 +154,7 @@ TEST_F(NewHorizonsSpecialtyProcTest, NullifyingShotChanceIsTwentyOrFortyAndOnlyR
 }
 TEST_F(NewHorizonsSpecialtyProcTest, NullifyingNativeDispelRemovesEveryPositiveTemporaryMagicAndPreservesOtherSources)
 {
-	prepare("core:theodorus", "core:archMage");
+	prepare("core:halon", "core:archMage");
 	for(const auto id : {SpellID::BLESS, SpellID::HASTE})
 	{
 		Bonus bonus(BonusDuration::N_TURNS, BonusType::STACKS_SPEED, BonusSource::SPELL_EFFECT, 1, BonusSourceID(SpellID(id)));
@@ -151,7 +220,9 @@ TEST_F(NewHorizonsSpecialtyProcTest, PendingStunBonusRoundtripsAndMalformedProve
 	marker.turnsRemain = 1;
 	EXPECT_THROW(newHorizonsStun::isMarker(&marker), std::runtime_error);
 }
-TEST(StrongWyvernPoisonReceipt, CurrentBinaryPreservesPositiveAndNegativeReceipt)
+using StrongWyvernPoisonReceipt = vcmiTestData::OriginalDataTest;
+
+TEST_F(StrongWyvernPoisonReceipt, CurrentBinaryPreservesPositiveAndNegativeReceipt)
 {
 	for(bool strong : {false, true})
 	{
@@ -165,15 +236,12 @@ TEST(StrongWyvernPoisonReceipt, CurrentBinaryPreservesPositiveAndNegativeReceipt
 		EXPECT_EQ(restored.spellID, packet.spellID);
 	}
 }
-TEST(StrongWyvernPoisonReceipt, UnsupportedOrForgedReceiptRejectsBeforeAnyPacketPrefix)
+TEST_F(StrongWyvernPoisonReceipt, UnsupportedOrForgedReceiptRejectsBeforeAnyPacketPrefix)
 {
 	BattleSpellCast packet;
 	packet.battleID = BattleID(0); packet.side = BattleSide::ATTACKER;
 	packet.spellID = SpellID::POISON; packet.castByHero = false; packet.casterStack = 1; packet.activeCast = false;
 	packet.strongWyvernPoison = true;
-	CMemorySerializer old; old.oser.version = ESerializationVersion::NEW_HORIZONS_FACTION_SKILL_REVISIONS;
-	EXPECT_THROW(old.oser & packet, std::runtime_error);
-	EXPECT_TRUE(old.extractBuffer().empty());
 	packet.spellID = SpellID::MAGIC_ARROW;
 	CMemorySerializer forged;
 	EXPECT_THROW(forged.oser & packet, std::runtime_error);

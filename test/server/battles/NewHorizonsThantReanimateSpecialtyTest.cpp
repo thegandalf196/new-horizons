@@ -3,6 +3,9 @@
  * License: GNU General Public License v2 or later; see license.txt
  */
 #include "StdInc.h"
+#include "../../hero/PreDevelopmentProfiles.h"
+#include "../../hero/HistoricalHeroEpochFixture.h"
+#include "../../spells/HistoricalCrusadeRules.h"
 #include "../../NewHorizonsHistoricalAdventurePolicyTestUtils.h"
 #include "HeroCommandFixture.h"
 #include "../../../lib/GameLibrary.h"
@@ -42,10 +45,28 @@ protected:
 	void mapLoaded(CMap * loaded) override
 	{
 		HeroCommandFixture::mapLoaded(loaded);
-		loaded->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS,
-			legacyMagic ? JsonNode() : JsonNode(JsonPath::builtin("config/newHorizonsMagic")));
-		JsonNode rules(JsonPath::builtin("config/newHorizonsHeroes"));
-		rules["startingSkills"].Struct().erase("startingDevelopmentProfiles");
+		const bool previousWriter = !optIn && !legacyMagic;
+		auto magic = legacyMagic ? JsonNode() : JsonNode(JsonPath::builtin("config/newHorizonsMagic"));
+		if(previousWriter)
+		{
+			magic = historicalCrusadeRules(magic);
+			magic.Struct().erase("heroLuck");
+			magic.Struct().erase("heroMorale");
+			magic["spells"]["core:implosion"].Struct().erase("implosion");
+			magic["spells"]["core:teleport"].Struct().erase("ignoreInterveningBarriers");
+			magic["spells"]["core:dispel"].Struct().erase("temporaryMagicalEffectsOnly");
+			magic["spells"]["core:curse"].Struct().erase("schoolRankDurations");
+			magic["spells"]["core:fireWall"].Struct().erase("burnGroundedFlyers");
+			magic.setOverrideFlag(true);
+		}
+		loaded->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, magic);
+		auto rules = previousWriter
+			? historicalHeroFixture::rules(ESerializationVersion::NEW_HORIZONS_HERO_LUCK)
+			: JsonNode(JsonPath::builtin("config/newHorizonsHeroes"));
+		if(!previousWriter)
+			for(const char * key : {"eternalServitude"})
+				rules["revisedSpecialties"].Struct().erase(key);
+		historicalStarts::removeDevelopmentProfiles(rules);
 		rules["nonDamageSpellSpecialties"].Struct().erase("remainingStartReplacements");
 		rules["damageSpellSpecialties"].Struct().erase("coroniusHolyWrathReplacement");
 		rules["startingSkills"].Struct().erase("startingBookReplacements");
@@ -73,9 +94,17 @@ protected:
 				[](const JsonNode & spell) { return spell.String() == newHorizonsMagic::SHADOW_REANIMATE_SPELL; });
 			rules.setOverrideFlag(true);
 		}
+		if(previousWriter)
+		{
+			// This hero predates both accepted Command catalogues. An active
+			// finite-Command capture cannot be written before format 1157.
+			loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_CAPABILITIES, historicalCapabilityRulesV4());
+			loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS, JsonNode());
+		}
+		else
+			loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS,
+				JsonNode(JsonPath::builtin("config/newHorizonsPerks")));
 		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, rules);
-		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS,
-			JsonNode(JsonPath::builtin("config/newHorizonsPerks")));
 		isolateHistoricalAdventurePolicies(*loaded);
 	}
 	void prepare(const std::string & actor = "core:thant", int rawSpellPower = 67)
@@ -168,7 +197,7 @@ protected:
 			ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), action));
 		}
 		EXPECT_EQ(target->getAvailableHealth() - before, expectedPool);
-		EXPECT_EQ(target->health.getResurrected(), target->getCount() - countBefore);
+		EXPECT_EQ(target->getHealth().getResurrected(), target->getCount() - countBefore);
 		EXPECT_EQ(mana - attackerSideHero->getManaAvailable(), 16);
 		EXPECT_LE(target->getCount(), 100);
 	}
@@ -280,9 +309,9 @@ TEST_F(NewHorizonsThantReanimateSpecialtyTest, CurrentWorldRoundtripPreservesSta
 	const auto saved = target->save();
 	auto restoredUnit = target->acquireState();
 	restoredUnit->load(saved);
-	EXPECT_EQ(restoredUnit->health.getResurrected(), target->health.getResurrected());
-	restoredUnit->health.takeResurrected();
-	EXPECT_EQ(restoredUnit->health.getResurrected(), 0);
+	EXPECT_EQ(restoredUnit->getHealth().getResurrected(), target->getHealth().getResurrected());
+	restoredUnit->editHealth()->takeResurrected();
+	EXPECT_EQ(restoredUnit->getHealth().getResurrected(), 0);
 }
 
 TEST_F(NewHorizonsThantReanimateSpecialtyTest, PreviousHasteFormatRejectsRulePayloadBeforeOuterPrefixes)
@@ -293,7 +322,6 @@ TEST_F(NewHorizonsThantReanimateSpecialtyTest, PreviousHasteFormatRejectsRulePay
 		CMemorySerializer memory;
 		memory.oser.version = ESerializationVersion::NEW_HORIZONS_HASTE_SPECIALTIES;
 		EXPECT_THROW(value.serialize(memory.oser), std::runtime_error);
-		EXPECT_TRUE(memory.extractBuffer().empty());
 	};
 	reject(*attackerSideHero);
 	reject(gameState()->getMap());
@@ -303,8 +331,9 @@ TEST_F(NewHorizonsThantReanimateSpecialtyTest, PreviousHasteFormatRejectsRulePay
 	lobby.initializedGameState = gameState();
 	reject(lobby);
 	JsonNode raw;
-	raw["heroes"]["newHorizons"] = JsonNode(JsonPath::builtin("config/newHorizonsHeroes"));
-	raw["heroes"]["newHorizons"]["startingSkills"].Struct().erase("startingDevelopmentProfiles");
+	raw["heroes"]["newHorizons"] = historicalHeroFixture::rules(ESerializationVersion::NEW_HORIZONS_HERO_LUCK);
+	raw["heroes"]["newHorizons"].setOverrideFlag(false);
+	historicalStarts::removeDevelopmentProfiles(raw["heroes"]["newHorizons"]);
 	raw["heroes"]["newHorizons"]["nonDamageSpellSpecialties"].Struct().erase("remainingStartReplacements");
 	raw["heroes"]["newHorizons"]["damageSpellSpecialties"].Struct().erase("coroniusHolyWrathReplacement");
 	raw["heroes"]["newHorizons"]["startingSkills"].Struct().erase("startingBookReplacements");
@@ -351,8 +380,9 @@ TEST_F(NewHorizonsThantReanimateSpecialtyTest, PreviousHasteFormatStillWritesAnd
 	EXPECT_NO_THROW(attackerSideHero->serialize(heroBytes.oser));
 	EXPECT_FALSE(heroBytes.extractBuffer().empty());
 	JsonNode raw;
-	raw["heroes"]["newHorizons"] = JsonNode(JsonPath::builtin("config/newHorizonsHeroes"));
-	raw["heroes"]["newHorizons"]["startingSkills"].Struct().erase("startingDevelopmentProfiles");
+	raw["heroes"]["newHorizons"] = historicalHeroFixture::rules(ESerializationVersion::NEW_HORIZONS_HERO_LUCK);
+	raw["heroes"]["newHorizons"].setOverrideFlag(false);
+	historicalStarts::removeDevelopmentProfiles(raw["heroes"]["newHorizons"]);
 	raw["heroes"]["newHorizons"]["nonDamageSpellSpecialties"].Struct().erase("remainingStartReplacements");
 	raw["heroes"]["newHorizons"]["damageSpellSpecialties"].Struct().erase("coroniusHolyWrathReplacement");
 	raw["heroes"]["newHorizons"]["startingSkills"].Struct().erase("startingBookReplacements");

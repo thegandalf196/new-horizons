@@ -1,5 +1,8 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
+#include "../../lib/StartInfo.h"
+#include "../../lib/LeadershipMode.h"
+#include "../../lib/gameState/CGameState.h"
 #include "../server/battles/NewHorizonsReactiveDefenseFixture.h"
 #include "../../lib/battle/BattleAttackInfo.h"
 #include "../../lib/battle/CPlayerBattleCallback.h"
@@ -43,9 +46,17 @@ protected:
 			if(arena.unitAt(index).unitId() == id) return &arena.unitAt(index);
 		return nullptr;
 	}
+	bool measureFullStack = false;
+	void configureWorldInitialization(StartInfo & info, GameRandomizer &) const override
+	{
+		if(measureFullStack)
+			info.extraOptionsInfo.leadershipMode = LeadershipMode::NO;
+	}
 	void exactIronHidePipeline(int physicalPolicy)
 	{
-		prepare(false, GetParam(), false, physicalPolicy);
+		measureFullStack = true;
+		ASSERT_NO_FATAL_FAILURE(prepare(false, GetParam(), false, physicalPolicy));
+		ASSERT_EQ(gameState()->leadershipMode, LeadershipMode::NO);
 		ASSERT_EQ(newHorizonsMagic::physicalDamageReductionCapPercent(battle()->getMagicRules()), physicalPolicy == 0 ? 80 : -1);
 		for(const auto & [unit, skill] : {std::pair{enemy, PrimarySkill::ATTACK}, std::pair{subject, PrimarySkill::DEFENSE}})
 			for(const auto bound : {BonusValueType::INDEPENDENT_MIN, BonusValueType::INDEPENDENT_MAX})

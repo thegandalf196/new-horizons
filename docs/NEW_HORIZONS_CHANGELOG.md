@@ -7,6 +7,1275 @@ and revisions as the game develops.
 For individual perk effects, spell formulas, creature statistics and Order rules,
 read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 
+## 0.94.0-beta.26 — Released 2026-12-19
+
+**Beta 23, Beta 24, and Beta 25 saves load.** Beta 26 writes save format 1211 while keeping minimum accepted save format 1209. Saves from Beta 22 and earlier still cannot be loaded.
+
+- **Unified activation and Holding.** Wait is available only before moving. Otherwise a unit may move up to its full Speed and then take one closing action (attack, shoot, activated ability, or Defend). A move with no other closing action ends automatically in basic Defend (+20% Defense, min +1). Defending without moving is **Holding**, which activates hold-your-ground Skills, perks and specialties (Battlecraft Defend, Pavise, Bastion, Unyielding, Hold Fast, Pre-emptive Strike, Bulwark of the Mire and its perks, Holdout, Stone Sentinel) and displays the new Holding button icon and turn-queue badge. Good Morale still rolls after a move that ends in basic Defend, not after Holding or Wait.
+- **Universal Range and half-Range distance.** Every shooter now has a hard numeric Range (5–14 hexes; Priestess/Archpriestess 3, Wisp/Greater Wisp 6, Ajit's Beholders 2; arrow towers still cover the whole battlefield). Shots deal full damage within `ceil(Range / 2)` and half damage from there out to Range (Magic Shot follows the same rule). Intact castle walls halve shots from outside and never stack with distance below half damage. Effects that remove distance penalties grant full damage out to full Range. Marksmen and Grand Elves fire their second shot only if they did not move that activation. `LONG_REACH` is retired: Wisps and Greater Wisps are Range 6 shooters, and Ajit's Mutated Brood Beholders keep their shot at Range 2 while gaining Flying.
+- **Focus Magic and Superior Magic Shot.** Focus Magic grants +6/8/10 Ranged Attack by rank, 3/4/5 ordinary ammo (refilled by Ammo Cart), Range 6 if the target has none, and Magic Shot. Casting Focus Magic on a unit that already has Magic Shot upgrades it to **Superior Magic Shot** (+15% Magic Penetration; all-magic-immune units still take half damage).
+- **Priestess and Archpriestess.** Pegasi and Silver Pegasi are renamed **Priestess** and **Archpriestess**, becoming Range 3 Magic Shot flyers with strong Melee Attack and their new green-yellow energy bolt projectile.
+- **Attacks of Opportunity.** Any living unit able to fight in melee — including shooters using Melee Attack — threatens adjacent hexes. Leaving a threatened hex (including stepping around the same enemy or flyer take-off) during travel (voluntary moves, Force Arrow pushes, Implosion pulls including own units, Confusion wander, Berserk) provokes 1 automatic melee strike per unit per round (separate from retaliations; Dendroids root and stop the mover). Vanish-and-reappear effects (Teleport, Blink, Forced Recall, Devil movement, Shadow Apothecary relocation, automatic returns) do not provoke.
+- **Opportunity exceptions and perk updates.** Wisps, Devils, Harpy Hags, Fire Dragon Flies, and Wraiths/Ghosts do not provoke. Griffins (2), Cerberi (3), Royal Griffins (unlimited), and Hydras/Chaos Hydras (unlimited) gain extra opportunity strikes per round. **Skirmisher** (Archery) now exempts your shooters from attacks of opportunity. **Veiled Movement** (Shroud of Malassa) now exempts from attacks of opportunity and Overwatch only on moves passing through an occupied hex. **Opportunist** (Luck) is renamed **Lucky Break**.
+
+## 0.94.0-beta.25
+
+Released 2026-12-18.
+
+**Beta 23 and Beta 24 saves load.** Beta 25 writes and reads save format 1209,
+like Beta 23 and Beta 24. Saves from Beta 22 and earlier still cannot be loaded.
+
+- **Burn Away needs a hit.** Xarfax's Fireball no longer strips buffs from an
+  enemy immune to its Fire damage, such as Efreets.
+- **Frost Mantle needs a hit too.** A melee attacker immune to Water damage
+  takes no cold from a cloaked stack and is not chilled either. Spell
+  Grounding still stops only the damage.
+- **Embalmer's Pavilion fumes meet Magic Resistance.** Each living stack in
+  the cloud loses the fumes less its own Magic Resistance; the targeting text
+  shows the range when the stacks differ.
+- **The battle AI reads Mirror Scales and Magic Resistance.** It no longer
+  aims a single-target spell at a Faerie Dragon whose scales would turn it
+  onto its own stack, and it weighs hostile effects by how much of them Magic
+  Resistance lets through.
+- **Casualty badges on the battlefield.** Hovering an attack shows how many
+  of the target would perish beside the cursor and, below it, how many of
+  the attackers the retaliation would cost. Aiming a damaging spell puts the
+  same count above every stack it would hit, your own included. The numbers
+  are the ones the status bar prints.
+- **Attack forecasts count every blow.** The status bar and the badges add
+  up both blows of a stack that strikes twice. The retaliation shown is the
+  one the target makes after the first blow, and the second blow is struck
+  by what is left of your stack.
+- **First Strike in the forecast.** Against a stack with First Strike, the
+  forecast has it hit your stack before your stack swings.
+- **Storm Wings in the forecast.** A long voluntary flight now shows Shiva's
+  Storm Wings in the attack forecast, as the blow itself already counted it.
+- **Evasive Flight in the forecast.** The retaliation shown against Korbac's
+  flying stacks is reduced by the hexes they flew, as the real one is.
+- **Volley forecasts follow the shots.** Each shot of a volley is counted
+  against the target as the earlier shots left it, and none after the target
+  is destroyed. A stack that shoots back, through Counterfire or a ranged
+  retaliation, shows its answer and the losses badge, and the shots after it
+  are struck by what is left of your stack.
+- **Pavise shows its real value.** The shot text names the 15% ranged
+  Physical Resistance Pavise gives, not the old 25% reduction.
+- **Eleven hero specialties whose names matched or echoed a perk, a spell or
+  a creature ability have their own names:** Sylvia's Fresh Horses,
+  Christian's Heavy Bolts, Vokial's Predator's Thirst, Alamar's Plague
+  Warden, Jeddite's Chain of Souls, Adela's Anointed Ranks, Xsi's Iron Marrow,
+  Ufretin's Grudgestone, Ash's Baptism of Fire, Alkin's Baleful Eye and Cyra's
+  Arcane Aim. What they do is unchanged.
+- **Attack forecasts include Luck.** The range of an attack or a volley, and
+  of the answer to it, now reaches what a lucky strike, a Death Blow or a
+  hero's double damage can add and what an unlucky strike can take away. When
+  the top of a range needs such a roll, the line ends with "(with Luck)" or
+  "(with double damage)". Perfect Fortune is certain, so it moves the whole
+  range. The badges follow the same range.
+- **Forecasts follow what the first blow ends.** Paralysis, Petrify and other
+  effects that end when a stack is hurt, bonuses that end with a stack's own
+  attack, Frozen with its Shatter, Armorer Bastion and Armorer Last Stand now
+  change only the blows they really touch. Each blow after them is forecast
+  as it lands, and Last Stand on your stack ends its attack, as it does.
+- **Forecasts cover chances after a hit.** Attacks of creatures that cast a
+  spell after they hit, such as Blind, Curse, Paralyze or a thunderbolt, and
+  Freezing Touch now show a damage forecast. The range covers the blows with
+  and without the effect, including a retaliation it cancels, and the line
+  names the effect, as in "(with Blind)". Paralyzing Gaze takes the
+  retaliation it would take in the fight.
+- **Forecasts cover blows that depend on kills.** Ferocity's extra blows and
+  Relentless Barrage's repeated volley, with the retaliations it provokes,
+  are part of the forecast. They count only when the blows before them kill
+  enough, as in the fight.
+- **Forecasts cover what a hit sets off.** Death Stare, the Efreet Sultans'
+  and the spell's Fire Shield, Life Drain and Vampirism are counted in the
+  order the fight resolves them. Breath, clouds and chain lightning strike their
+  further stacks before what ends with the blow, and Cleave's extra blow
+  meets the pre-emptive strikes and reflection a blow of its own would. An
+  attack with any other reaction to a hit shows the plain estimate instead.
+- **Forecasts follow the way to the target.** Overwatch shots, Fire Wall,
+  moats and Land Mines the attacker meets on its way, Quicksand that holds it,
+  and a Skirmisher's shot after its move are counted. A move through other
+  units or the gate, or a Secret Tunnel sortie, shows the plain estimate.
+  Each blow is judged from where the attacker stands when it strikes, so
+  Defiant through a Paralyzing Gaze now counts after a move. Guardian
+  Spirit, Arcane Ward and Redemption shields take their part of each blow.
+- **Forecasts keep what each blow leaves on the two stacks,** as the fight
+  does: No Quarter, Vendetta, Soul Harvest, Toxic Spines, Serpent's Embrace,
+  the Carts' shot effects and Focus Magic's charges carry into the blows after
+  them. An Ogre's Bloodlust, a Consecrated Arms judgment or a ready Unshakable
+  Faith ward shows the plain estimate instead. A stack Last Stand saves now
+  meets the next blow Defending, as in the fight. Against Fire Shield and
+  other damage sent back, the range also covers a first blow that falls one
+  point short of a kill.
+- **Forecasts carry the Tent's tonic, Arcane Reprisal, Charge and Redemption
+  shields into the next blow;** an attack under Divine Fury or one that meets a
+  stack rising again shows the plain estimate instead, and attacks whose path or
+  spell before the first blow cannot be forecast say so in place of a number.
+- **Forecasts against damage sent back** also cover a first blow whose Fire
+  Shield, Bulwark or Arcane Reprisal kills one more of your stack, including
+  on a protector; when a later blow or a strike before the first would change
+  what comes back, the plain estimate shows instead.
+- **Hovering an attack no longer stutters:** its forecast is kept while the
+  same attack stays under the cursor and nothing in the battle changes.
+- **Defiant is no longer used up when the retaliation is denied anyway,** as
+  by a spell's retaliation block beside the attacker's own or by Feathered
+  Feint's mark.
+- **Forecasts account for the enemy hero's perks.** An attack forecast reads
+  whatever changes what the attack deals or which blows it makes, such as the
+  enemy hero's perks and specialties and an enemy creature's spells after a
+  hit. Nothing else about the enemy hero is shown, and the older battle AI
+  evaluates as before.
+- **Computer heroes no longer wait behind the guards.** A computer hero that
+  had used up every reward and unexplored path on its side of wandering
+  monsters or an occupied neutral garrison rested every day for the rest of
+  the game. It now attacks the guard or garrison it expects to beat with the
+  smallest losses, when nothing else is worth a move. Neutral garrisons with
+  troops now count as targets.
+
+## 0.94.0-beta.24
+
+Released 2026-12-16.
+
+**Beta 23 saves load.** Beta 24 writes and reads save format 1209, like
+Beta 23. Saves from Beta 22 and earlier still cannot be loaded. The code that
+only served those older formats is removed.
+
+- **Efreets join the Fire family.** Efreets and Efreet Sultans are immune to
+  Fire damage only, like Fire Elementals, Firebirds and Phoenixes, and hold 15
+  Magic Resistance. Burns and Fire Shield still pass them by, and other
+  hostile Fire effects such as Curse and Blind reach them, weakened by their
+  Magic Resistance.
+- **No leftover spell immunities on the elementals.** The Fire, Air, Water and
+  Earth families, Firebirds, Phoenixes and Efreets no longer refuse single
+  spells such as Fireball or Meteor Shower. A spell of their
+  immune element can be cast on them and deals nothing. Their element card
+  has a title again.
+- **No army is safe from Armageddon.** Armageddon deals Fire damage and
+  Pierces Immunities: a stack immune to it (by spell level, Spell Grounding or
+  Fire immunity) is treated as having the highest Magic Resistance instead, so
+  Black, Gold and Red Dragons, Golems, the Fire family and Efreets take half.
+  Every other stack meets its own Magic Resistance, creatures weak to Fire
+  take more, and hero penetration applies as for any spell. Armageddon's Blade
+  still protects its bearer's army. Fire specialties and Fire damage bonuses count
+  it. The spellbook shows what it would do to each side before you cast it,
+  and the AI counts its own losses before casting it. Spells can carry Pierces
+  Immunities and their own Magic Penetration in their data.
+- **Elemental Resistances.** A protection against an element is a Magic
+  Resistance against that element's damage alone, up to the 50% cap. If more
+  than one resistance applies to a hit, only the highest counts, so a Cabir
+  with 15 Magic Resistance still takes half of Fire damage. An immunity still
+  blocks it all and a weakness still adds damage. Cabirs and Cabir Masters
+  again hold Fire Protection (50% Magic Resistance against Fire) and Water
+  Weakness (25% more Water damage). Every immunity a spell can pierce says on
+  its card that a pierced immunity still resists with 50% Magic Resistance. The creature window shows
+  a new Elemental Resistances panel with Water, Fire, Air and Earth under the
+  morale and luck boxes. The icons are provisional.
+- **Leadership rows fit.** When the name and the value would touch, Leadership
+  Efficiency drops its decimal and Leadership Cost shows the Requirement alone;
+  the hover and help keep the full figures.
+- **Enemy Leadership efficiency is read as it is.** Forecasts and the creature
+  window now use an enemy stack's real Leadership efficiency instead of 100%,
+  so the "Will retaliate" range of an over-limit enemy covers the damage it
+  deals. The AI judges enemy stacks the same way.
+- **Mirror Scales speak up.** When a hostile spell aimed at a stack would be
+  turned by its Mirror Scales, the hover, the friendly-fire confirm and the
+  Magic Arrow Overcharge window say so and forecast the damage on the stack it
+  lands on. The battle log names the bearer and the receiver when it happens.
+- **Why a spell deals nothing.** The hover and the battle log say when Spell
+  Grounding or an element immunity stops a damage spell, for example
+  "no damage: Spell Grounding 2".
+- **Shrunk effects are logged as applied.** Curse, Sorrow, Doom and the other
+  timed effects state the value and rounds left after Magic Resistance.
+- **Melee Attack and Ranged Attack rows.** The creature window shows Melee
+  Attack and, for a shooter, Ranged Attack on its own row, each as base
+  (current) when a bonus changes it. Rows a creature does not use, such as
+  Shots or Casts, are no longer left blank.
+- **Hard Leadership.** The Maximum Stack row shows the stack's count of its
+  maximum again, for example "5/8".
+- **Shooters that fire twice.** The shot forecast now adds up every shot of
+  the volley, so Marksmen show the damage and kills of both arrows.
+- **Smaller fixes.** An invalid target for an area spell shows that it is
+  invalid instead of an old status line, and the Heavenly Gale badge shows a
+  whole percentage.
+- **Heavenly Gale in the spellbook.** Its effect line shows the Ranged
+  Resistance it grants again; in Beta 23 the row showed "!" because the text
+  did not fit.
+- **No chill on an immune stack.** Adelaide's Frost Mantle does not chill a
+  stack immune to Water damage, such as Ice Elementals: an effect that comes
+  with a damaging hit does not land where the hit does no damage.
+
+## 0.94.0-beta.23
+
+**Saves from earlier betas cannot be loaded; start a new game.** Beta 23
+writes and reads only save format 1209.
+
+Combat statistics are rebuilt around three Resistances. The creature window,
+spell previews, battle forecasts and the battle log all show the values the
+battle uses.
+
+- **Melee Attack and Ranged Attack.** Every creature has both. A shooter uses
+  Ranged Attack when it shoots and Melee Attack in melee, and no shooter loses
+  half its damage in melee any more. Dedicated shooters such as Archers and
+  Gogs strike at Melee 0; Orcs and Cyclopes keep a smaller gap; Beholders,
+  Medusas, Enchanters, Royal Mummies and Titans fight equally well both ways.
+  The creature window shows Attack as "melee / ranged".
+- **Melee, Ranged and Magic Resistance.** Each reduces damage of its kind by a
+  percentage. All sources of one Resistance add up and the total is capped at
+  50%. Penetration then removes up to 25 points from the capped value. The
+  creature window has a row for each of the three.
+- **No spell is resisted outright.** Nothing rolls to reject a spell. Magic
+  Resistance reduces spell damage and weakens hostile effects instead: a
+  penalty such as Slow or Weakness keeps the share Magic Resistance lets
+  through, and an effect such as Blind or Stone Gaze loses that share of its
+  duration, never below 1 round. Spell previews state their figures before
+  Magic Resistance.
+- **Magic Shot.** Monks, Zealots, Magi, Arch Magi, Liches and Archliches shoot
+  magic: the shot treats every target's Defense as 12 and only Magic
+  Resistance reduces it. The Magog's fireball is an ordinary ranged shot again.
+  The Power Lich is renamed Archlich.
+- **Spell Grounding.** Iron Golems (1), Gold Golems and Wisps (2), Diamond
+  Golems and Greater Wisps (3) take no damage from hero spells of that level or
+  lower. The other effects of the spell still apply.
+- **Creature Resistances.** Stone Golem 40 and every other Golem 50 Magic
+  Resistance; Wisps 50; Dwarf 25, Battle Dwarf 35, Crystal Dragon 25; Fire and
+  Energy Elementals, Firebirds and Phoenixes 15. Living Armor has 50 Melee and
+  Ranged Resistance and twice its former Health; a Phantom has twice its former
+  Integrity. Fire creatures are no longer immune to the whole Fire school:
+  Fireball, Inferno and Armageddon still cannot target them, and other hostile
+  Fire effects reach them, weakened by their Magic Resistance.
+- **Protective spells.** Holy Armor grants Magic Resistance up to 40, Heavenly
+  Gale Ranged Resistance up to 35, Shield of Chaos all three Resistances up to
+  50, each rising with Spell Power. Misfortune lasts long enough that a target
+  with Magic Resistance still loses its Luck for more than a round. Ice Bolt
+  no longer slows movement.
+- **Equipment and skills.** Garniture of Interference gives the hero's army 5
+  Magic Resistance, Surcoat of Counterpoise 10 and Boots of Polarity 15.
+  Armorer, Steadfast Soul, Perfect Mount, Avlee's Gift, Treantmoot and the
+  Unicorn aura give Resistance in the same way. The Badge of Courage gives
+  +1 Morale and nothing else.
+- **Former chances, now certain.** A Faerie Dragon's Mirror Scales turn the
+  first hostile single-target hero spell cast on it in each battle onto its
+  nearest enemy stack. Ufretin's Dwarves return the spell damage their Magic
+  Resistance keeps out to their nearest enemy stack. Unshakable Faith wards
+  off the first hostile creature affliction after each Steadfast Soul prayer.
+- **Battle AI.** The computer values Resistance equipment on the adventure
+  map, projects every spell through Magic Resistance and Spell Grounding, and
+  does not waste a single-target spell on a Faerie Dragon whose Mirror Scales
+  are still unused.
+- **Recruitment growth.** The New Horizons options offer weekly creature
+  growth of 50, 75 or 100 percent; a map's own rule applies when no choice is
+  made.
+- The Rampart Might class is named Warden.
+- **Ability cards.** Magic Shot and Spell Grounding have their own icons, an
+  arcane arrow wreathed in lightning and a bolt through a standing stone.
+  Resistance abilities such as Tempered Shell and Flame Body, Magical Damage
+  Immunity and Runic Endurance show fitting existing icons instead of an empty
+  box. The Mirror Scales text fits its card.
+- A fresh Steadfast Soul prayer restores only a spent Unshakable Faith ward.
+  It no longer gives Faerie Dragons a second Mirror Scales turn in the same
+  battle or gives a disrupted shooter its Ammo Cart supply back.
+
+## 0.94.0-beta.22
+
+**Saves from Beta 18 and earlier load again.** Betas 19 to 21 refused them
+with "Stale or forged resolved Leadership metadata".
+Beta 22 writes save format 1205 and loads saves from format 1164 on.
+Earlier betas cannot open a save written by Beta 22.
+Supported older saves retain their captured rules, including the earlier
+Cart, Tent and Fleetfoot rules.
+
+- **The Elemental Tides orb now swirls and materialises.** The white spiral
+  drawn over the orb is gone: the orb's own flame, cloud, water or earth
+  circulates inside the glass. The orb fades and grows into place with a glow
+  of its element's colour instead of popping in, and at a Tide change the old
+  orb shrinks away before the next one appears.
+- **Heroes always start with their full army.** Every creature stack and war
+  machine listed for a hero is now certain; the second and third used to
+  appear 88% and 25% of the time. Hard Leadership still limits each stack to
+  what the hero can command. This applies to new games and to heroes that
+  arrive in the tavern from now on, including in older saves. The starting-hero
+  preview no longer prints a chance under each unit unless a map or mod lowers
+  one.
+- **Authority stays out of sight when Leadership is Off.** The class skill
+  odds no longer list it or count its weight, the hero development window has
+  no Leadership page, the in-game wiki leaves the Skill out, and the battle
+  option "Show Leadership Efficiency" is disabled. A campaign bonus that would
+  grant Authority grants Discipline at the same rank, like every other grant,
+  and never lowers a Discipline rank the hero already has. Authority's
+  description now reads the same under Soft and Hard Leadership: it only
+  raises effective Leadership and gives no damage bonus of its own. The hero
+  window's Leadership help describes stack maximums under Hard Leadership
+  instead of Soft's falling contribution.
+- **Capturing an enemy hero's artifacts no longer freezes the game.** When the
+  winning hero also gained a level, the game stopped responding after the
+  level-up choice until another window was opened and closed. The captured
+  artifacts are now shown first, then the level-up, as after any other battle.
+  If a captured artifact completes a combination, the question whether to
+  assemble it now comes after the level-up; answered earlier, the server
+  refused the assembly.
+- **Ammo Carts and First Aid Tents are sturdier but melee hits them harder.**
+  They start with 4 hit markers plus 2 per 20 Supply. Reinforced Pavilion and
+  Well-Stocked each add 2, and Salvage Crew adds 4. Each landed melee strike
+  removes 2 markers. A ranged strike or a direct damaging spell removes 1,
+  Counter-Battery removes 2, and periodic damage removes none. Ballistae and
+  Catapults keep ordinary hit points.
+- **Fleetfoot** now gives friendly creatures +1 Speed after each Wait. The
+  bonus lasts through the end of the activation the creature resumes in that
+  round and is renewed by every Wait. It no longer applies to the first
+  activation of combat.
+- Enemies marked by **Hunting Pack** show a PACK badge and a status row with
+  the remaining duration. Patient Hunter's text now states that only the
+  first shot of a multi-shot attack gains its bonus.
+- The Wait button explains why a stack cannot become Concealed: already
+  Concealed, harmed this round, Concealed last round, Sanctified, or no
+  hiding places left.
+- The battle log reports when the Enchanted Quiver's Force Arrow stuns a
+  target and when a stunned stack loses its activation. The Quiver's
+  description now says the stun costs the target's next Creature Activation,
+  including one granted by Morale or Second Wind.
+- The NH Options tab has a **Use as default** checkbox. While it is checked,
+  new games open with your current NH Options instead of the built-in ones.
+  Unchecking it restores the built-in options. Saved games and campaigns are
+  unaffected.
+- **The New Horizons AI now plays every computer side.** Quick Combat,
+  auto-fight, enemy and allied heroes and neutral armies all use it, on the
+  adventure map and in battle. The "Battle AI" choice is gone from Battle
+  Options, and the launcher no longer offers AI choices. Older saved choices
+  are ignored.
+- **Computer players build their economy and field more heroes.** A computer
+  player now builds its Town Hall and City Hall, and what they require,
+  before it spends gold on troops, and keeps the price of the next step back
+  while it saves. It hires a second hero at once and may field two more
+  heroes than it has towns. A large computer army now accepts a costly fight
+  against an enemy hero or town when it expects to win, and it rates a
+  high-level enemy hero as more dangerous than a novice.
+- **Computer players recover from refused requests.** A computer player no
+  longer repeats an answer, a move or an end of turn that the game refused,
+  which could freeze its turn. In battle it falls back to Defend when an
+  action is refused, and a refused deployment move still ends the tactics
+  phase. It also no longer tries to move a governor into a garrison whose
+  troops cannot join the hero's army.
+
+## 0.94.0-beta.21
+
+Beta 21 keeps save format 1204 and the minimum supported format of 1164.
+Supported older saves retain their captured rules.
+
+- Fresh profiles now use **HorizonsAI** on the adventure map and
+  **HorizonsBattleAI** in combat. They handle recruitment, town development,
+  Governor projects, hero progression, Orders, spells and faction support
+  machines. Existing controller selections remain available.
+- Computer players finish post-battle level-up choices before moving again.
+  This prevents the server warning about unanswered queries during their turn.
+  Adventure planning also accounts for a town's visiting hero and garrison
+  together and follows known subterranean connections.
+- Terek gains **Mens Sana in Corpore Sano**, granting +1 Spell Power per
+  3 Attack and +1 Knowledge per 3 Defense under his new specialty rules.
+  His specialty icon and biography now match it, while his original portraits
+  are preserved. Caravan preparation and Governor research account for these
+  derived attributes correctly.
+- Governor office feedback and caravan movement previews are corrected.
+  Rehiring a hero on the same day preserves movement already spent.
+  Town-name specializations retain their effects after translation or renaming,
+  and Grail creature growth agrees with its preview under handicaps.
+- Combat repairs distinguish temporary protection from lost creature health
+  when predicting casualties and resolving Pain Altar payments. Additional
+  fixes cover faction Cart effects, two-hex targeting and morale interactions.
+  Plague uses its intended hit animation.
+- Saving writes and flushes a replacement before replacing an existing slot,
+  reports failed writes correctly and protects the current autosave during
+  pruning. Campaign transitions retain permanent primary-skill rewards, and
+  town-building bonus identifiers survive siege serialization.
+
+## 0.94.0-beta.20
+
+Beta 20 writes save format 1204 (minimum supported save format remains 1164);
+supported older saves retain their captured rules.
+
+- **Town-name specializations (Heroes V model):** Every town name across all nine
+  factions (144 names, 55 specializations) now grants a thematic intrinsic
+  specialization with Antagarich lore, creature/building/economy hooks, AI
+  valuation, and updated Town Hall & income tooltips. Hovering a town's name
+  shows its specialization; clicking opens the specialization panel with clear
+  portrait spacing and gold-parchment lore.
+- **Town Special Buildings quick-access button & modal:** Added a dedicated town
+  screen button beside the Caravan button to open or choose among built
+  interactive and visiting unique buildings (including Gates of Hell, Artifact
+  Merchants, House of Wisdom, Elemental Nexus, Portal of Summoning, and weekly
+  visiting structures) with clean framed rows and right-click details.
+- **Caravan button art:** Refined the town Caravan icon with a slimmer trotting
+  horse silhouette and wider-spaced spoked wagon wheels.
+- **Battlefield Ammo Carts, First Aid Tents & combat clarity:**
+  - Ammo Carts no longer grant unlimited ammunition; their battlefield role is
+    their faction effect while standing.
+  - Multi-strike attacks against war machines (such as Wolf Riders' double
+    strike) now remove one hit marker per landed strike.
+  - Right-clicking a deployed faction Cart or First Aid Tent portrait in battle
+    now shows its faction machine name and effect instead of the generic stock
+    machine card.
+  - Added combat UI readouts for **Bloodrage** damage increases on creature
+    windows and **Soul Reliquary** Spell Power gains in battle.
+  - **Embalmer's Pavilion** now plays a toxic-fume animation when acting, and
+    **Umbral Obelisk** Medusa shots play a gaze ray instead of Magic Mirror.
+  - **Elemental Tide** orbs now stay fixed in place with an internal swirling
+    animation.
+- **Conflux town-selection UI:** Corrected Wisp placement in the New Game town
+  alignment popup.
+
+## 0.94.0-beta.19
+
+Beta 19 also includes the Beta 18 Windows launcher fix below, as Beta 18 was not
+published separately. Beta 19 writes save format 1203 (minimum supported save
+format remains 1164); supported older saves retain their captured rules.
+
+- The Conflux hero Gelare is now **Elandris**, with a new biography and a new
+  specialty, **Connoisseur of Ancient Tomes**, shown as a sealed scroll bundle:
+  he buys spell scrolls at the House of Wisdom at a 30% discount, plus 2
+  percentage points per hero level, up to 90%.
+  It does not stack with Hoarder: the cheaper price applies. Saved games keep
+  Wise Benefactor for heroes that already had it.
+- Every **House of Wisdom** replaces its six scrolls with six new ones on the first
+  day of each month. Each town has its own selection; a bought scroll stays gone
+  until the next month. Saved games refresh at their next month start.
+- New Game has a new **NH Options** tab beside Advanced Options for the New
+  Horizons match rules. The neutral army size setting moved there from Extra
+  Options. Saved games and the in-game scenario information show the rules
+  read-only.
+- The **Leadership** slider on NH Options chooses **Off**, **Soft** (the default
+  and the current rules) or **Hard** for each new match. The choice applies to
+  every player and the AI and stays fixed for the whole match. Existing saves
+  load as Soft; saves with `nhnoleadership` on keep that override.
+- With Leadership **Off**, every stack attacks at full strength regardless of
+  its size, and Leadership never limits troop counts. Authority is no longer
+  offered at level-up, taught or given as a random reward; a map or event that
+  grants Authority gives Discipline at the same rank instead. Lord of the Dead
+  gives Skeletons and Skeleton Warriors +25% maximum Health in combat, the
+  Necromancy description drops its Leadership discount, and Develop Dwelling
+  works at a fixed rate. The hero window omits its Leadership cell and the
+  creature window omits its Leadership rows.
+- With Leadership **Hard**, each hero can command at most Leadership ÷
+  Leadership Requirement creatures in a stack, and every creature fights at
+  full strength. Recruitment, upgrades, transfers, joining neutrals, banks,
+  rewards and Necromancy accept only what fits. The recruitment window shows
+  how many creatures the stack can still take, and rejections name the limit.
+  A stack above its limit, for example from a map or a lost bonus, keeps every
+  creature and is marked **Over limit**. It takes no more troops until it is
+  back within the limit, but it can still be split or moved.
+- The **Town Development** checkbox on NH Options turns the governor system on
+  (the default and the current rules) or off for each new match. Without Town
+  Development, towns have no governors, stewards, Town Levels, town
+  specializations, jurisdictions or governor projects; Halls earn and cost the
+  classic Heroes III amounts; and skill and perk descriptions drop their
+  Governor effects. Existing saves keep their rules.
+- **Stewardship** now raises the Gold of every Hall in your kingdom by 20%
+  while any of your heroes has it (holders do not stack). A governor with
+  Stewardship still contributes 1,000 Gold a day instead of 500. Existing saves
+  keep the old remote-steward perk.
+- Clavius's specialty is now **Grave Profiteer**: after each battle he earns
+  Gold equal to 25% (+1 point per level, up to 50%) of the normal recruit cost
+  of the creatures his Necromancy raised into his army. Existing saves keep
+  Lord of the Crypts.
+- The **March** checkbox on NH Options keeps **Day's March** on (the default)
+  or turns it off for the new match. Off removes the limit that tired troops
+  put on the hero who receives them, together with its warnings and markers,
+  so heroes pass armies along as in Heroes III. Saved games keep their setting.
+- The **Caravans** checkbox on NH Options keeps Caravans on (the default) or
+  turns them off for the new match, for every player and the AI. Off removes
+  the town Caravans button (the classic Split button returns) and every
+  caravan order; heroes carry armies and dwellings recruit as in Heroes III.
+  Saved games keep their setting.
+- The Stronghold's Escape Tunnel is now the **Secret Tunnel**. During a siege
+  of the town, defending melee creatures that do not fly can make sorties:
+  they pass beneath the walls, gate and moat to attack an enemy outside the
+  walls within their movement range, take its retaliation and return to their
+  starting hex. The tunnel no longer allows a retreat from the siege. Towns in
+  older saves get the new effect when loaded.
+- **Conflux** gains the **Faerie**, a second upgrade of the Sprite. Its
+  Faerie Dust gives each attack a 20% chance to Blind the target for one
+  round. The **Faerie Garden** (2000 Gold and 5 Mercury, after the Sprite
+  dwelling and Mage Guild level 2) recruits Pixies, Sprites and Faeries, and
+  Sprites upgrade to Faeries in town or at the Hill Fort.
+- The **Elemental Nexus** replaces the Garden of Life in new matches (3000
+  Gold, 5 Mercury and 5 Crystal, after Mage Guild level 2). Its orb starts as
+  **Rainbow**, adding 1 to the weekly growth of every Elemental line; clicking
+  it lets you focus **Air**, **Water**, **Fire** or **Earth** instead for +4 to
+  that line. The mode can change once per week and applies from the next
+  week's growth. Saved games keep any Garden of Life already built.
+- The Faerie's ability card is now titled **Faerie Dust**. Creature ability
+  cards for spells cast on attack, such as the Unicorn's Blind, the Black
+  Knight's Curse and the Dragon Fly's Dispel, show the spell's original small
+  icon inside the card instead of the larger spellbook picture that spilled
+  over the card text.
+- The nine faction Ammo Carts beside the hero in battle use their repainted
+  artwork. Their hit and destruction animations are also packed, ready for
+  the carts to become battlefield machines.
+- The portraits of Vulnavia, Seth, Veyra, Lacus, Orun and Kalt have softer
+  fine detail so they sit better beside the original heroes.
+- The Cavalier's and Champion's **Jousting Bonus** card, and the same ability
+  granted by The Chosen, is now called **Charge**; the Pikeman's card reads
+  **Charge Immunity**. The Wisp's card now reads **95% Magical Damage
+  Reduction**.
+- The Dungeon's support cart, the Obelisk of Malassa, is renamed the **Umbral
+  Obelisk**, and the Fortress tent, the Witch Doctors' Hut, is renamed the
+  **Witch's Hut**. Their effects are unchanged, and heroes in saved games keep
+  them.
+- Ammo Cart **Stores** are gone. A Cart no longer uses up Stores in battle, the
+  Blacksmith no longer sells refills, and the equipment icon no longer shows a
+  Stores count. The Governor **Foundry** project is no longer offered; Foundry
+  ranks in saved games stay but have no effect, and nothing is refunded.
+- Veyra, Lacus, Orun, Fiur, Kalt and Seth have calmer colour and lighting in
+  their portraits, Vulnavia's small portrait is a framed close-up like the
+  original heroes, Gem and Elandris have new portraits, and Solmyr's specialty
+  icon is a storm cloud with a forked bolt.
+- Luna's portrait gets her Heroes II look, and Inteus, Aenain and Grindan are
+  repainted.
+- The creature window's **Magical Protection** row no longer shows 0% for
+  Wisps, Golems and other stacks whose all-school protection works only
+  against spells and magical abilities. It shows that value with a `*`, for
+  example **95%\*** for Wisps, and its help lists the spell value and the
+  value against normal magical creature attacks, such as a Lich's cloud.
+  Combat damage is unchanged.
+- The Conflux Planeswalker class is renamed Avatar.
+- The **Ammo Cart** now stands on the battlefield beside the First Aid Tent, in
+  its faction's artwork. Both have **hit markers** instead of Health: 2, plus 1
+  for every 20 Supply. Each attack, spell or area effect that hits one removes
+  one marker, however much damage it deals; poison, burning and other effects
+  that tick remove none, and a Ballista's second shot at the same machine
+  removes none. Counter-Battery removes 2. The markers show below the machine.
+- A destroyed Cart stops supplying ammunition and its faction effect ends at
+  once. A destroyed Cart or Tent is lost after the battle, whether the hero
+  wins or not, unless the hero has Recovery Teams. The Catapult is unchanged.
+- **Quartermaster** perks are revised. Basic: Quartermaster's Contacts (the
+  Blacksmith sells Carts and Tents for 25% less), Swift Orderlies, Reinforced
+  Pavilion (Tent +1 hit marker) and Well-Stocked (Cart +1 hit marker).
+  Advanced: Medical Supplies (the Tent acts with 20 more Supply), Ordnance
+  Supplies (the Cart's effect uses 20 more Supply), Salvage Crew (when the Cart
+  or Tent is destroyed, the other gains 2 hit markers) and Spare Parts (the
+  first hit on each machine removes no marker). Expert: Master Quartermaster
+  (+20 Supply) and Recovery Teams (a destroyed Cart and Tent return after any
+  battle the hero survives). Surgeon, Battlefield Medic, Field Workshop, Ready
+  Reserves, Forager, Triage and Supply Line are retired.
+- Saved heroes keep their picks in the same places: Surgeon becomes
+  Quartermaster's Contacts, Battlefield Medic Medical Supplies, Field Workshop
+  Salvage Crew, Ready Reserves Spare Parts, Forager Ordnance Supplies, Triage
+  Recovery Teams and Supply Line Master Quartermaster.
+- Vulnavia and Gem now start with Swift Orderlies, and Rion and Verdish with
+  Reinforced Pavilion, each with Basic Quartermaster.
+- The **Charge** ability card of Cavaliers and Champions has its own icon, a
+  lance smashing through a shield, instead of the Charge! Order icon.
+- Five faction Carts have new effects while they stand (S is the hero's
+  Supply). Royal Supply Wagon: friendly creatures gain 1 + S/60 Speed and the
+  same Initiative, counted once. Muster Drum: friendly creatures gain the round
+  number plus S% of it as Attack each round. Elemental Prism: friendly
+  Elementals take 25% + 0.5 points per Supply (up to 80%) less of their spell
+  vulnerability and opposing-family bonus damage. Soul Reliquary: each enemy
+  creature killed adds a soul worth 1 + S/60 Spell Power, up to half of the
+  hero's starting Spell Power plus S/120 of it; the bonus is lost with the
+  Reliquary. Arcane Capacitor: each landed Mage or Arch Mage shot removes
+  5 + 0.1 points per Supply of the target's Magical Damage Reduction until the
+  battle ends. The Enchanted Quiver's Luck, the old Wagon output bonus, the
+  Capacitor's Mana refund, the Reliquary's restoration, the Drum's round-one
+  Initiative and the Prism's damage reduction are removed.
+- **Regeneration** and **Mass Regeneration** now bring back fallen creatures.
+  While the spell lasts, the stack marks its share of all the health it loses,
+  including the health of creatures that die. At its next activation the
+  marked health heals wounds first and then permanently restores fallen
+  creatures, up to the stack's size at the start of combat. Summoned stacks
+  still only heal wounds, and a stack that is wiped out keeps nothing. The
+  spell's status tooltip shows how many creatures the next activation revives,
+  and the combat log reports them.
+- Four faction **First Aid Tents** have new actions. Castle's **Hospitaller
+  Pavilion** treats a living stack for 60 HP plus 2 per Supply and no longer
+  cleanses. Academy's **Arcane Ward Tent** removes an ally's oldest harmful
+  spell and returns 1 Mana plus 1 per 20 Supply to its hero. Fortress's
+  **Witch's Hut** treats for 30 HP plus 1 per Supply and casts a random
+  Regeneration, Hydra's Vitality or Vampirism the ally lacks, with Spell Power
+  equal to Supply. Stronghold's **Shaman's Yurt** gives a tonic: the ally's
+  first melee attack on its next turn restores 35% plus 0.25 points per Supply
+  of the damage it deals, up to 65 HP plus 2.25 per Supply. Restored HP heals
+  wounds first, then fallen creatures. A faction Cart's or Tent's creature
+  window in battle shows the machine's own name, and a Tent's window also shows
+  its action's current value. Extra effects held from older saves are dropped.
+- The remaining four faction Carts have new on-hit effects while they stand (S
+  is the hero's Supply). **Enchanted Quiver** (Rampart): Wood Elves and Grand
+  Elves ignore 50% of Creature Defense and roll once after the full volley
+  (10% + 0.25 percentage points per Supply) to push the surviving target up to
+  3 hexes away and stun it through its next normal turn. **Hellforge**
+  (Inferno): Gog and Magog shots ignite the primary target's hex; ending its
+  next activation there deals Fire damage equal to 15% + 0.15 points per Supply
+  of the HP removed by the shot. **Umbral Obelisk** (Dungeon): Medusae and
+  Medusa Queens fire a ranged gaze using no ammunition that ignores distance
+  penalty and can petrify at range (20% + 0.20 points per Supply). **Venom
+  Cauldron** (Fortress): Lizardman and Lizard Warrior shots Poison susceptible
+  targets for two activations (5% + 0.05 points per Supply of HP removed per
+  tick).
+- The remaining five faction **First Aid Tents** have new multi-target actions.
+  **Grove Sanctuary** (Rampart) distributes a shared pool of 75 + 2.5 HP per
+  Supply across friendly stacks within one hex (up to 25 + 0.9 HP per Supply
+  each, redistributing unused shares). **Embalmer's Pavilion** (Necropolis)
+  releases toxic fumes in a one-hex radius affecting both sides, restoring
+  Undead and dealing fixed damage to living stacks (20 + 0.75 HP per Supply).
+  **Pain Altar** (Inferno) sacrifices HP from one friendly living stack (2 HP
+  per 3 HP restored, leaving at least 1 HP) to restore another friendly stack
+  for up to 80 + 2.5 HP per Supply. **Shadow Apothecary** (Dungeon) treats one
+  ally for 25 + 0.9 HP per Supply and may relocate it up to 1 + floor(S/30)
+  hexes to a free legal hex (not across siege walls). **Elemental Sanctuary**
+  (Conflux) treats one chosen friendly Elemental stack for 40 + 1.5 HP per
+  Supply and divides a further 30 + 1.25 HP per Supply across other injured
+  friendly Elementals outside the opposing family.
+- All nine faction Ammo Carts have dedicated turn-queue icons and battle
+  portraits, and six revised Quartermaster perks (Quartermaster's Contacts,
+  Medical Supplies, Salvage Crew, Spare Parts, Ordnance Supplies and Recovery
+  Teams) have dedicated perk icons.
+- **Governor projects** expand with seven new general projects (Tax Reform,
+  Public Works, Commodity Exchange, Forestry, Armory Drills, Scriptorium and
+  Ossuary Rites), a creature-growth **Fishery**, and eleven **faction programs**
+  (retiring the older caravan-era projects). Six unique town buildings are
+  revised, including Brotherhood of the Sword (+100 Leadership training for
+  visiting heroes) and click-to-activate Gates of Hell.
+- The **Town Governor** window is simplified with a compact amber experience
+  bar, full resource costs shown directly on every project row, a Town Level
+  ETA readout, and a confirmation dialog before commissioning projects.
+  Adventure Options are tidied up and the Elemental Tide orb uses a subtle
+  hover glow.
+- Conflux's faction Skill is now **Elemental Tides**. Each combat round brings
+  one tide in the order Fire, Air, Water, Earth, starting with Fire in round 1.
+  Elementals of that element gain its bonuses for the round: Fire +25/35/50%
+  damage; Air +25/35/50% Initiative, +3/5/7 Attack and +1/2/3 Speed; Water
+  +3/5/7 Defense, and their attacks slow the target's Speed and Initiative by
+  15/20/25% until it next acts; Earth 15/25/35% less physical damage and one
+  more retaliation. No spell or Mana is needed. A tide orb in the battlefield
+  sky shows the current tide; hover it for the next tide and right-click it
+  for the effects. Stacks in the tide show its emblem in the turn queue.
+- Ten new Elemental Tides perks replace the Attunement perks: Ember Wake, Gale
+  Strike, Riptide and Bedrock (Basic); Spirit Current, Confluence, Ebb and
+  Swell (Advanced); Phoenix Tide and Lingering Tide (Expert). Conflux heroes
+  start with one of the new Basic perks. Saved games keep Elemental Attunement
+  and its perks.
+- **Air Elementals** are now shooters with 12 shots. Aenain's **Storm Herald**
+  keeps its chained shots and no longer grants shooting.
+
+## 0.94.0-beta.18
+
+- Fixed a Windows launcher error (`$script:NHLogPath` undefined under strict
+  mode) that prevented **Install update** from installing newer beta releases.
+
+## 0.94.0-beta.17
+
+- The hero window displays the green Leadership gain for the next level beside
+  the current rating.
+- Type `nhnoleadership` in adventure chat to toggle Leadership efficiency for
+  the whole match. While bypassed, stacks on both sides fight at full efficiency.
+  Type the command again to restore the normal rules.
+
+## 0.94.0-beta.16
+
+- Towns display their development level. Higher-tier buildings can require town
+  development alongside their building prerequisites.
+- Town specializations provide local benefits. Click the town name to inspect
+  the specialization or rename an owned town. Hold right-click for a compact
+  preview. Hover the Town Level to see how buildings and governor XP apply.
+- Governor experience at each eligible dawn reflects town development and
+  applicable specialization and skill bonuses.
+- Foundries provide a shared weekly Ammo Cart Stores allowance. New Cisterns
+  refill portable Buffer Mana.
+- Beta 16 writes save format 1187. Supported older saves retain their captured
+  rules, including the original Cistern recovery in Beta 15 saves.
+
+## 0.94.0-beta.15
+
+- Governor commissions are grouped into Terrain, Economic, Military, Magic,
+  Logistics and Faction. The picker uses new project art and shows each offer's
+  effect, target and next rank where applicable. Right-click for the full cost,
+  effect and work estimate. The Mage Guild workbench leads directly to Magic
+  offers through the Spell Research window.
+- The Steward Reminder again warns about a vacant governorship when a hero is
+  eligible, and says when that hero needs to enter town.
+- In a fresh match, each player's first paid Tavern hire costs 1,000 Gold.
+  Later hires cost 2,500 Gold. Starting heroes and free recruits leave the
+  discount available. Supported older saves keep the ordinary Tavern price.
+  Beta 15 writes save format 1185.
+
+## 0.94.0-beta.14
+
+Governors administer towns and the surrounding region. Assign a hero from the
+town portrait. The crown shows whether the town has a governor.
+
+- Governors earn administrative experience, advance projects and grant their
+  benefits at dawn while inside the assigned jurisdiction. Fortifications and
+  the Expand Jurisdiction project increase its reach. Show the boundary from
+  Adventure Options or with Shift+J. The preference starts off, and the
+  Steward Reminder starts on.
+- Commission projects to develop mines and dwellings, post Rogue guards, and
+  improve town buildings. Developed dwellings can share their recruitment stock
+  with the town. Regional and faction projects develop through rank V.
+- The Mage Guild workbench opens Spell Research. Completed research adds
+  spells to the town's teaching list alongside its original spells.
+- Hall construction and income use the new lower Gold values in fresh games.
+  Pastures, Fisheries and other regional projects can supplement town income.
+  Necropolis can salt eligible land for Skeleton growth. Land orders select
+  eligible tiles automatically and preserve the adventure map's terrain art.
+- The adventure map shows reserve and daily income for each resource. Town and
+  Kingdom Overview bars display stock amounts. Right-click the town's income
+  to see its sources, including its Hall, governor and active projects.
+- Rion, Gem and Vulnavia receive their faction's Tent in fresh default starts.
+  Authored starting equipment and equipment already in play are preserved.
+- Start a new game for the new regional rules. Supported older saves retain
+  their captured rules. Beta 14 writes save format 1184.
+
+## 0.94.0-beta.13
+
+Caravans move recruited creatures and town garrisons between friendly towns.
+This release also includes the approved hero portraits and faction Tent artwork.
+
+- A town's Caravan button opens Dwellings, Towns and In Transit. Buy creatures
+  from owned external dwellings or send creatures from an owned town's physical
+  garrison to a town belonging to you or an ally. Transport has no extra fee.
+- Caravans begin moving on their owner's next turn. They follow explored land
+  routes and paired Subterranean Gates, using a daily movement allowance of
+  1,500 points. If a route is blocked or the destination cannot fit the whole
+  cargo, the shipment waits intact and retries on a later turn.
+- Redirect travelling cargo to another friendly town, or recall a town shipment
+  while its origin remains friendly. A captured destination suspends delivery
+  until you choose a friendly destination. Cargo retains its experience,
+  equipment and portable training through travel and save/load.
+- The computer can order caravans through its ordinary recruitment and town
+  defense planning. It accounts for incoming shipments, reserved resources and
+  arrival times, and leaves at least half of each donor stack at its origin.
+- Start a new game to enable Caravans. Earlier supported saves keep Caravans
+  disabled and the original Split Army button. Saves use format 1181, retaining
+  captured caravan settings, journey progress and cargo. Supported formats
+  1164 through 1174 and 1176 through 1181 remain readable.
+
+- Castle's Hospitaller Pavilion now clears two harmful spell effects at Supply
+  60 instead of 75, so a hero with Expert Quartermaster reaches it. Faction
+  Tent and Cart descriptions now say that their strength comes from Supply.
+
+- The Blacksmith shows each faction Ammo Cart and First Aid Tent with its own
+  icon, and the Gold coin no longer covers the first digit of the price.
+
+- New hero portraits in the Heroes III style for Veyra (now a glowing wisp),
+  Lacus, Orun, Kalt, Seth and Vulnavia, and a touched-up Fiur.
+
+- Each faction's First Aid Tent now wears its faction's colours in battle, with
+  the original Tent's banner flown plain in the faction colour. Its portrait
+  stands in front of the faction's own creature background (Academy's is the
+  desert), and its queue and inventory icons match. Conflux's Tent has its six
+  coloured panels and Necropolis's is the black embalming Tent.
+
+## 0.94.0-beta.12
+
+Healing restores fallen creatures, every faction gets its own Ammo Cart and
+First Aid Tent, and the new Quartermaster Skill commands them.
+
+- Healing now brings fallen creatures back. Cure, Life Drain and the First Aid
+  Tent heal a stack's wounds first and spend the rest on its fallen creatures,
+  who stay in the army after the battle. Summoned, cloned and phantom creatures
+  never become permanent. The preview and the combat log show the HP healed and
+  the creatures restored.
+- Cure removes one random physical affliction, such as Poison or Disease,
+  before it heals, instead of letting you pick one. It can target a stack that
+  only needs the affliction removed. Life Drain heals from the HP the enemy
+  actually lost.
+- Each town's Blacksmith sells its faction's own Ammo Cart and First Aid Tent
+  beside the Ballista, for example Castle's Royal Supply Wagon and Hospitaller
+  Pavilion or Necropolis's Soul Reliquary and Embalmer's Pavilion. A traded item
+  keeps its faction and uses the values of the hero who carries it; its tooltip
+  in the hero window and in the town shows them.
+- The Ammo Cart is no longer a battlefield unit. It stands beside the army,
+  cannot be attacked and gives your shooters unlimited ammunition. Each faction's
+  Cart adds a passive benefit: stronger Ballista, Catapult and Tent output
+  (Castle), Luck for the first shot each round (Rampart), a Mana refund on the
+  first paid spell each round (Academy), Fire damage on the first hit of each
+  attack (Inferno), Undead restored when an enemy stack falls (Necropolis),
+  Defense-piercing shots (Dungeon), Initiative in the first round (Stronghold),
+  poisoning shots (Fortress) or Magical Damage Reduction (Conflux).
+- Each faction's First Aid Tent has 250 HP and Initiative 5, treats one ally
+  each round and adds its own effect: Castle's removes harmful spells, Rampart's
+  heals again on the patient's next turn, Academy's absorbs spell damage,
+  Inferno's burns the next melee attacker, Necropolis's restores Undead better
+  and treats living creatures at half strength, Dungeon's and Stronghold's
+  strengthen the patient's next attack, Fortress's cures Poison and reduces
+  physical damage, and Conflux's grants Magic Resistance. A Tent can treat a
+  healthy stack when its effect helps.
+- Battlefield Medic adds 50% to the part of a Tent treatment left for fallen
+  creatures after wounds are healed. The new Expert perk Triage makes the Tent
+  also treat the most injured other stack at half strength; new heroes are no
+  longer offered Fortification Engineer.
+- New hero: Vulnavia replaces Septienna in the Necropolis roster of new games;
+  maps and campaigns that name Septienna keep her. Vulnavia's Embalmer specialty
+  strengthens an Embalmer's Pavilion's treatment by 10% at level 1 and 2% per
+  further level, up to 50%. She starts with Plague.
+- Every Ammo Cart variant costs 3,000 Gold; Academy, Inferno and Stronghold
+  Blacksmiths sell their Cart for 2,250. A Cart holds 3 Stores and each battle
+  its hero fights uses one. Without Stores the faction benefit stops, while
+  shooters keep unlimited ammunition. Buy Stores back at any friendly town's
+  Blacksmith for 300 Gold each. The equipment icon, its tooltip and a right-click
+  on the Cart in battle show the Stores and whether the benefit is active. Carts
+  in older saves load full.
+- New Skill: **Quartermaster** (Martial, all heroes). It governs the First Aid
+  Tent and the Ammo Cart and raises the new **Supply** rating: +20, +40 and +60
+  at Basic, Advanced and Expert. Basic Quartermaster gives direct control of the
+  Tent; without it the Tent picks its own patients. Every Tent and Cart formula
+  now reads Supply instead of Siege, including the Royal Supply Wagon's rate.
+  Siege still drives the Ballista, Catapult and town towers.
+- Quartermaster perks: Surgeon, Swift Orderlies (Tent Initiative 8),
+  Reinforced Pavilion (Tent HP +50%), Well-Stocked (the Cart holds 4 Stores),
+  Battlefield Medic, Field Workshop, Ready Reserves (the former War Machines
+  perk "Quartermaster", now Advanced, which needs a Cart with a Store), Forager
+  (Stores cost 150 Gold, and a won battle that empties the Cart leaves it 1
+  Store), Triage and Supply Line (Cart benefits limited to the first use each
+  round apply to the first two; standing Cart benefits +25%).
+- War Machines gains Ballista perks that work with your spells: Spell-Marked
+  Quarry, Spell Conduit, Mana Bolts, Runic Bolts and Arcane Volley. Class offer
+  weights for both Skills now follow the Heroes III class tables.
+- Vulnavia, Rion, Gem and Verdish start with Basic Quartermaster and Surgeon
+  instead of Basic War Machines and Surgeon.
+- The hero window shows Supply beside Siege, with its own icon and help.
+- Saves started on an earlier Beta 12 build with faction equipment adopt
+  Quartermaster on load: Surgeon, Battlefield Medic, Field Workshop, Triage and
+  Ready Reserves move to Quartermaster at the rank they need, and War Machines
+  keeps its rank. A moved perk without a Quartermaster perk below it, or a second
+  one at the same rank, is returned as a fresh choice. Older saves keep their
+  rules.
+- Quick combat and computer battles are faster, and the battle AI's choices do
+  not change: about 23% faster against Galthran, 21% against Charna and 5–8%
+  in Conflux battles. Aura specialties no longer make the AI recheck every
+  stack's absent status effects, and it finds stacks and Consecrated Arms
+  prayers without scanning the whole battle each time.
+- Nagash starts with Basic Sorcery instead of Estates. Saves and maps that
+  captured his old start keep it.
+- Nagash's Hoarded Power has its own specialty icon. A new game no longer grants
+  a Buffer on the opening day, so a fresh Nagash shows 25/25 mana on day 1 and
+  the Buffer grows from day 2 up to its cap. The hero window explains the nightly
+  recovery and shows the current Buffer cap.
+- Astral's specialty is now Spell Sculptor, replacing Practice Makes Perfect.
+  When his single-target damage spell destroys its target, part of the excess
+  damage strikes the nearest other enemy stack, which applies its normal magic
+  defenses. His own area, chain and global damage spells deal less damage to his
+  creatures. Both effects are 10% at hero level 1, +2% per further level, up to
+  50%. Each cast of a Double Cast spills separately. New Astrals start with Magic
+  Arrow instead of Phantom Army. Saved games keep the specialty and starting
+  spell they captured.
+- In a new game every hero lists the Faction Skill first among the starting
+  Skills; Nagash, for example, shows Necromancy before Sorcery. Saved heroes keep
+  their order.
+- Vokial, Ignatius, Pyre, Fafner, Lorelei, Arlach, Synca, Bron and Oris now
+  show the icon made for their current specialty in the hero window, instead of
+  an older or original icon.
+- Computer turns no longer show "Server problem: … has to answer queries". After
+  a battle, an AI hero's level-up now arrives before the AI acts again, so its
+  next move, purchase or end of turn is not refused. Computer heroes now finish
+  the routes they used to abandon at that point. Computer turns take somewhat
+  longer because of that extra work, not because each action got slower.
+- The battle AI no longer repeats a hero spell the game refuses. A refused
+  spell used to stall an AI-only battle for hours.
+- The battle AI no longer skips its hero's spells against Mindtap heroes.
+- A game in which only computer players take part no longer crashes when a
+  defeated monster fades out after a battle.
+- The launcher keeps the ten most recent earlier client logs in
+  `previous-logs`, so a past session's log survives the next launch.
+- A battle in which no stack falls and neither army loses at least 1% more of
+  its health than its lowest point so far ends after 30 such rounds in a row:
+  the attacker retreats as if it had chosen to. From the 25th such round the
+  combat log counts down the rounds that remain. Two stacks whose First Aid
+  Tents healed every blow could otherwise fight forever.
+- Watching a battle between computer players no longer crashes the game the
+  moment the battle ends.
+- Saves use format 1180. Supported saves in formats 1164 through 1174 and 1176
+  through 1180 load with their captured rules. A battle saved by an earlier
+  build starts counting stalled rounds at its next round.
+
+## 0.94.0-beta.11
+
+Conflux heroes receive revised specialties and starting profiles.
+
+- Aenain's Storm Herald makes Air Elementals shooters and chains Air and Storm Elemental shots through enemy stacks. Ciele's Avlee's Gift strengthens Pixies and Sprites. Inteus's Child of Flame gives Firebirds Rebirth and improves the Phoenix share.
+- Brissa's Battle-Tested grants permanent Spell Power after victories within a hero-level cap. Gelare's Wise Benefactor grants Gold for newly learned spells, and Grindan's Gold Nose improves Gold piles.
+- Luna's Wall of Flame extends Fire Wall and improves its Spell Power damage. Labetha's Earthsinger strengthens Earthquake and Quicksand and keeps victims in her Quicksand longer.
+- Earthshaper, Stonecaller, Undertow, Rising Tide and Living Inferno receive their accepted scaling. Prismatic Screen, Prismatic Vanguard and Emberbrand use their accepted coefficients.
+- Kalt starts with Magma Weapons, Fiur with Pursuit, Inteus with Elemental Conduit, Ciele with Cryomancer, Brissa with Stormcaller, Gelare with Scholar and Grindan with Supervisor.
+- Brissa starts with Lightning Bolt, Ciele with Ice Bolt, Labetha with Earthquake, Inteus with Fireball and Aenain with Regeneration.
+- The attack preview includes Storm Herald's chained shots.
+- Quicksand holds a stack only when it enters the Quicksand. Waiting, defending, shooting or casting while standing in it no longer holds the stack again.
+- When a stack's turn starts with an effect such as Fire Wall damage, the stack receives control only after that effect resolves. A stack the effect destroys does not take the turn.
+- Saves use format 1176. Supported older saves retain their captured specialties and start the new Conflux progression at zero.
+
+## 0.94.0-beta.10
+
+Fortress heroes receive revised specialties and starting profiles.
+
+- Tazar's Holdout strengthens Bulwark of the Mire protection for Defending stacks. Alkin's Stone Gaze improves native Death Stare, replacing Iron Hide.
+- Wystan's Marsh Sharpshooter adds ranged damage to the existing range advantage. Drakon's Gnoll Harriers and retained creature specialties receive their accepted scaling.
+- Mirlanda's Withering Hex strengthens Frailty and extends it at half strength to adjacent enemies. Merist's Hydra Keeper heals Hydra stacks each round, restoring creatures within their starting count.
+- Voy's Wind Witch gives her creatures combat Speed and improves her sea Movement. Verdish's Mending restores part of her living army's losses after victory. Tiva's Diligent Student adds permanent Knowledge on level-up.
+- Rosic starts with Mysticism, Voy with Heavenly Gale and Merist with Regeneration. Swamp Seer and Herbal Surgeon are retired from new captures, with historical captured rules retained.
+
+## 0.94.0-beta.9
+
+Stronghold heroes receive revised specialties and starting profiles.
+
+- Yog gains Staffbreaker. Enemy hero spells build stacks that strengthen his next Order's attribute-derived effects. Staffbreaker uses the owner-supplied axe-and-staff icon.
+- Crag Hack's Battle Hungry begins combat with Bloodrage charges. Dessa's Vendetta marks stacks that kill her creatures, and Terek's Strongman strengthens Behemoths and Ancient Behemoths.
+- Gundula's Victor's Momentum rewards a victory with extra damage in her next combat. Saurug's Spoils of Rage earns Gems from enemy stacks destroyed in a won combat.
+- Krellion's Ogre Bulwark becomes Prizefighter's Roar, reaching Expert Bloodlust at level 10. Vey gains shared spell charges with level, and Shiva's Storm Wings receives its accepted scaling.
+- Oris's Spirit Teacher improves Mentor's award to other heroes. The specialty's Learning bonus is retired from new captures.
+- Jabarkas starts with Bloodrage, Offense and Spearhead. Dessa starts with Bloodrage, Offense and Pursuit. Vey takes Rally, Terek takes Tactics and Confusion, and Zubin takes Pyromancer.
+- Dessa's biography now consistently uses her authored female identity.
+
+## 0.94.0-beta.8
+
+Dungeon heroes receive revised specialties and starting profiles.
+
+- Lorelei's Feathered Feint opens attacks without retaliation for other friendly stacks. Ajit's Mutated Brood turns Beholders into flying melee fighters with Reach. Synca's Toxic Sting gains its accepted level scaling.
+- Arlach's Siege Sapper strengthens his Ballista's defense penetration and Catapult's structural damage. Gunnar's Running Start turns remaining adventure Movement into a first-round combat advantage.
+- Damacon's Gold Sniffer improves weekly Water Wheel, Mystical Garden and Windmill rewards. Sephinroth's Crystallized Mana grants Crystal from net Mana spent in combat.
+- Alamar's Plaguebearer, Jeddite's Soul Binder, Geon's Mindtap, Deemer's Stonefall and Darkstorn's Iron and Shadow replace their preceding specialties. Their specialty help displays current values and growth.
+- Alamar starts with Plague, Jeddite with Soul Chain and Deemer with Land Mine. Jaegar starts with Mysticism, Darkstorn with Intelligence and Lorelei with Scouting.
+- Saves use format 1171. Supported older saves retain their captured specialties and initialize the new combat snapshots and refund counter to zero.
+
+## 0.94.0-beta.7
+
+Necropolis heroes receive revised specialties and level scaling.
+
+- Nagash's Hoarded Power stores fixed Mana recovery that would overflow his maximum as Buffer, within a level-scaled cap. Refilling to maximum grants no Buffer.
+- Clavius's Lord of the Crypts increases weekly Skeleton growth while he stewards a Necropolis town.
+- Septienna's Residual Life turns spell damage into Buffer. Aislinn's Earthbound Drain strengthens Life Drain, which replaces Meteor Shower in her starting spellbook.
+- Thant's Eternal Servitude keeps part of Re-animate's restored creatures after combat if their stack survives. Xsi's Unyielding Bones protects her army from physical damage.
+- Vokial's Blood Scent cap, Vidomina's temporary Ghost harvest and Seth's Royal Mummy recruitment discount now scale with hero level.
+- Nagash starts with Soul Drinker, Seth with Historian, Vidomina with Death March and Aislinn with Concentration.
+
+## 0.94.0-beta.6
+
+Inferno heroes receive revised specialties and level scaling.
+
+- Octavia gains Cutpurse, stealing part of a defeated enemy hero's treasury. Calid gains Sulfur Sense, finding extra Sulfur with each resource pile.
+- Xyron gains Kindling, building power through consecutive Fire spells. Olema opens combat with Frailty on the strongest enemy stacks.
+- Ash's Bloodfire protects friendly stacks throughout her Fireball area and grants Attack for two rounds. Xarfax's Burn Away strips recent beneficial spell effects from enemies hit by his Fireball.
+- Pyre's Hellfire Battery converts a level-scaled share of her Ballista's damage into Fire magical damage. It retains one shot and one total damage budget.
+- Fiona, Rashka, Marius, Calh, Nymus and Ignatius retain their specialties with the accepted level scaling. Ayden, Axsis and Zydar retain their existing specialties.
+- Xarfax starts with Hellfire Arrival, giving him a distinct opening profile from Xyron's Pyromancer.
+
+## 0.94.0-beta.5
+
+Day's March: troops keep the share of the day's march they have left, so
+passing an army from hero to hero no longer carries it further in one day.
+
+- **Day's March ends hero chaining.** Troops now remember how much of the day's
+  march they have left. When a hero moves, his troops keep only the share of
+  his daily movement he has left. A hero who takes troops can move at most the
+  share of his own day that those troops have left: if they have 25% of
+  today's march left, he keeps at most 25% of his daily movement. Handing an
+  army from hero to hero in one day no longer carries it further.
+  - The hero who gives the troops keeps his movement. A hero can leave marched
+    troops behind to stay unaffected.
+  - Troops that have not marched today (newly recruited, waiting in a town all
+    day or just joined) have their whole march left. Every stack's march is
+    full again at the start of each day. Artifacts, spells and war machines
+    have no march.
+  - Troops left in a town or garrison keep their march left; the next hero who
+    takes them the same day is limited too. Merging keeps the smaller march
+    left; splitting a stack copies it.
+  - The exchange window warns you before a transfer would lower a hero's
+    movement, for example "These troops have 25% of today's march left. Gem
+    will have 450 movement left (was 1800)." In the exchange window, the hero
+    screen and a town's garrison, a stack that has marched shows a movement
+    bar on its left edge, and pointing at it adds "25% of today's march left"
+    to the status bar text.
+  - A hero dismissed after marching no longer comes back from the tavern the
+    same day with his movement restored. Skeletons made in the Skeleton
+    Transformer keep the march left of the troops they were.
+  - The AI plans its exchanges with the same rule, prefers fresh troops, and
+    does not move marched troops into a main hero when that would leave him
+    almost unable to move.
+  - Saved games keep working: their troops start with a full day's march, and
+    the rule applies from the next move.
+
+## 0.94.0-beta.4
+
+Castle prayers move into the spellbook, a new Warcasting Skill arrives,
+Academy's heroes get their revised specialties, and quick combat and computer
+turns are faster.
+
+- **Castle prayers without the extra window**: when a Castle hero with Chosen
+  Prayers issues an Order, the spellbook opens on its Prayers bookmark. Pick a
+  prayer, then click the stack that receives it on the battlefield. You can
+  now skip the prayer; the Order still goes out: closing the book,
+  right-clicking or pressing Escape issues it without a prayer. Loynis's
+  Sermon works the same way after a Light spell.
+- **A smaller level-up window**: the four advancement offers no longer show a
+  small scrolling description at the bottom. Right-click an offer or a perk
+  to read its full description.
+- **The old Warcasting is now called Spell-Forge.** Only its name changes:
+  Arcane Inspiration, Spellward, Spellshock and its other perks work as before,
+  and heroes who already have it keep it under the new name.
+- **New Skill: Warcasting** (new games; all heroes can learn it):
+  - Your Orders are stronger on friendly stacks that already carry one of your
+    beneficial spells: +20% of the Order's effect at Basic, +35% at Advanced,
+    +50% at Expert. Such stacks are *warcast* for that Order. This is checked
+    when you issue the Order; a later Dispel does not weaken it.
+  - Durations, targets and Morale do not change, and the usual caps still
+    apply. Focus Fire! warcasts all its shooters when the chosen enemy carries
+    one of your hostile spells.
+  - Basic perks: **Field Enchanter** (your beneficial spells cost 2 less Mana
+    on a stack under one of your Orders), **Kindled Edge** (warcast stacks deal
+    5% more damage while the Order lasts), **Commander's Meditation** (an Order
+    that warcasts a stack restores 3 Mana, once per round) and **Layered
+    Enchantment** (+10 points on stacks carrying two or more of your spells).
+  - Advanced perks: **Sustaining Command** (your spells on warcast stacks that
+    would end this round last one more round, once per spell), **Opening**
+    (enemies hit by warcast stacks are Exposed until the end of the next round
+    and take 20% more damage from your spells), **Warded Ranks** (warcast
+    stacks take 15% less magical damage) and **Enchanted Steel** (warcast
+    stacks ignore 15% of the target's Defense).
+  - Expert perks: **Grand Convergence** (+15 points: 35%, 50% or 65%) and
+    **Unbroken Command** (an Order stays on its warcast stacks until each
+    finishes its next activation).
+  - Heroes whose class is balanced between might and magic are offered it most
+    often (Alchemists, Battle Mages and Planeswalkers most of all); every class
+    can get it. No hero starts with it.
+  - The combat log says how much Warcasting strengthened each Order. The AI
+    counts the bonus when it picks Orders.
+- Fixed the battle AI falling one move behind after one of its moves was
+  refused: for the rest of that combat it worked out every move twice and had
+  every other one refused, which slowed quick combat.
+- Quick combat is faster in battles with Galthran, Ryland, Charna, Vey or
+  Pasis: the battle AI no longer works out their aura specialties from scratch
+  for every stack it considers. Its choices do not change.
+- Quick combat is faster in every battle, and most against those aura heroes:
+  the battle AI remembers each stack's most-asked answers, such as whether it
+  is hypnotised or frozen and its maximum health, until something about that
+  stack changes. Its choices do not change.
+- **Faster computer turns in long games**: the computer players plan routes
+  faster once heroes can fly or walk on water. The check for dug holes, the
+  Warfare rule values and the flight-barrier rules are now read once per route
+  search instead of at every step; their decisions are unchanged. The game log
+  no longer records the computer players' most detailed (trace) messages; add
+  `{ "domain" : "ai", "level" : "trace" }` to `logging.loggers` in
+  `settings.json` to get them back.
+- **Q works during the battle intro**: pressing Q while the intro music plays
+  ends the intro and asks at once whether to end the battle with autocombat.
+  If the enemy moves first, autocombat takes over at your first turn, without a
+  second press.
+- **Academy's heroes get their revised specialties** (new games; games already
+  started keep the old ones):
+  - **Neela, Hardened:** each time one of her stacks is hit, it takes 5% less
+    damage from later hits until it next acts, up to 10% (20% at higher
+    levels).
+  - **Rissa, Spoils of Alchemy:** after each combat she wins, she gains Mercury
+    for the enemy creatures destroyed (up to 10 per combat), instead of 1
+    Mercury a day.
+  - **Astral, Practice Makes Perfect:** each spell he casts in combat becomes
+    1% stronger for him for good, up to 2% per hero level for each spell.
+  - **Aine, Wellspring of Wealth:** each morning she gains Gold for the Mana
+    she still holds (x1.5, up to x3 at level 20), instead of 350 Gold a day.
+    Mana spent in battle is income lost.
+  - **Solmyr, Storm Lord:** he starts with Lightning Bolt and learns Chain
+    Lightning at level 10. Both deal more damage as he levels. Master Chain
+    Lightning is retired.
+  - **Fafner, Serpent's Embrace:** his Nagas also deal more damage to the
+    targets they hold.
+  - **Josephine, Gold Standard:** upgrading Iron Golems into Gold Golems costs
+    her less as she levels.
+  - **Halon, Nullifying Shot:** his Magi's shots may dispel the target's
+    positive magic, as Theodorus's did. He no longer has an extra Double Cast
+    use.
+  - **Theodorus, Inexhaustible Knowledge:** from the second round of each
+    combat he regains 4% of his maximum Mana every round (more as he levels).
+    He has a new biography.
+  - **Cyra, Focus Magic:** her Focus Magic bonus grows as she levels.
+  - **Thane, Sage of the Ages:** +2 Spell Power and +2 Knowledge each time he
+    gains a level (was +1 and +1).
+  - Theodorus now starts with Mana Siphon, so no two Academy heroes share the
+    same start.
+  - The AI uses the new Academy specialties.
+- The Academy Town Hall shows the new blacksmith and Golem Factory pictures,
+  matching the animated buildings.
+
+## 0.94.0-beta.3
+
+Fixes the Windows launcher of Beta 1 and Beta 2, which stopped before opening
+its window. Windows players on those betas must download Beta 3 once; the
+in-launcher update can't run while the window doesn't open.
+
+## 0.94.0-beta.2
+
+Sylvan Tactics becomes Ambush, and the skill, perk and spell windows tell you
+more.
+
+- **Sylvan Tactics becomes Ambush** (new games; games already started keep
+  their Sylvan Tactics):
+  - A friendly stack that Waits hides in ambush when a hiding place is free:
+    one per round at Basic, two at Advanced, three at Expert. Ranged attacks,
+    Overwatch and hostile single-target spells cannot pick a hidden stack.
+    Melee can still attack it, and area spells still hit it.
+  - A stack cannot hide two rounds in a row, or after it was attacked or
+    damaged that round. Hiding ends when the stack acts, attacks, is attacked,
+    damaged or moved, and at the end of the round.
+  - When the hidden stack acts, its first attack is an **Ambush strike** if
+    the target walked closer to it this round.
+  - Patient Hunter gives +15% after Waiting and +30% on an Ambush strike.
+    Hunting Pack gives Rampart creatures +15% against an enemy hit by an
+    Ambush strike, this round and the next. Dappled Cover cuts ranged damage by
+    25% for a Waiting stack that did not hide.
+  - New perks: **Forest Cover** (one more hiding place, beside an obstacle or
+    wall), **Startle** (the victim of an Ambush strike retaliates at half
+    damage) and **Apex Predator** (+25% on Ambush strikes). They replace Quick
+    Redeployment, Kindred Flame and Ancient Accord.
+  - Ivor's Elves keep Forest Ambush and use no hiding place; they can make an
+    Ambush strike every other round.
+  - The Wait button shows an ambush version when Waiting would hide the stack,
+    and says how many hiding places are left. The creature window shows
+    Concealed and Ambush strike ready.
+  - A hidden stack keeps its own colours but looks faded under a green veil
+    on the battlefield. Ivor's hidden Elves look the same.
+  - The AI uses Ambush, and never shoots or casts single-target spells at a
+    hidden stack.
+- The class skill odds window shows each skill and its share on the leather
+  background. Left-click a skill to open its perks, as for a learned skill in
+  the hero window.
+- The perk window is reworked:
+  - Each column starts with the skill's Basic, Advanced and Expert effect.
+  - Perks the hero has learned have a gold frame and a gold name.
+  - The window fits its content, without an empty band at the bottom.
+  - Clicking a perk still explains it, including why it is locked.
+- Mage Guild scrolls show a small school emblem under each spell; a spell of
+  two schools shows both.
+- Right-clicking a spell names its element when it has one, for example
+  "Element: Fire".
+- The game's log file now starts by naming New Horizons and its version, which
+  helps with bug reports.
+- Behind the scenes, the old Lua reference copies of the game rules are
+  retired, and the Windows build and tests are fixed.
+
+## 0.94.0-beta.1
+
+Rampart's heroes get their revised specialties.
+
+- New Rampart specialties:
+  - **Jenova, Patroness:** the first time each week she enters each of your
+    towns, she collects part of that town's daily income.
+  - **Mephala, Use the Ground:** her stacks standing next to an obstacle, a
+    wall or a closed gate take less physical damage.
+  - **Kyrre, Elusive:** she can move next to neutral guards without being
+    attacked (Core guards at first, Elite from level 10, Champion from level
+    20). Stepping onto a guard still starts the fight.
+  - **Coronius, Giant-Slayer:** his creatures deal more damage to targets of a
+    higher rank, and his Holy Wrath hits higher-ranked targets harder.
+  - **Uland, Living Remedy:** his Cure also gives the target Regeneration for
+    2 rounds.
+  - **Gem, Sorceress of Enroth:** her first spell each combat costs no Mana,
+    up to a spell level that rises with her level.
+  - **Alagar, Brittle:** his Ice Bolt and Frost Ring end the target's Defend;
+    until it next acts it cannot Defend and takes more physical damage.
+  - **Melodia, Against the Odds:** against a stronger army, her stacks gain
+    Luck for the combat.
+  - **Aeris, Perfect Mount:** Pegasi take less magical damage, and are immune
+    from level 20.
+  - **Ryland, Treantmoot:** his Dendroids also take less physical damage.
+  - **Ivor, Forest Ambush:** the shot from hiding deals more damage as he
+    levels.
+- Aeris now starts with Fleetfoot and Clancy with Hunting Pack.
+- The AI uses the new Rampart specialties.
+- Adelaide's Frost Mantle no longer chills an enemy immune to Frost Ring, and
+  an empty ring centred on such a stack can no longer be cast.
+- The launcher:
+  - A Beta package now opens on the Beta track with its own saves. The first
+    Beta start copies your saves into the Beta profile; your stable saves are
+    not moved or changed.
+  - The Beta track offers only betas, never a Stable release.
+  - Windows: the Version track list and the What's new scroll bars are dark.
+- The hero window:
+  - Under the class name it shows the class's Might/Magic balance.
+  - Leadership, Mana, Regen, Movement and Vision share one row.
+  - "Experience" is spelled correctly on every install.
+- Close and Cancel buttons in New Horizons windows use the original Heroes III
+  buttons.
+- Academy's town screen comes alive: the blacksmith's drawbridge door, windmill
+  sails, smoke and window glow, the Workshop's turning wheel, the Grail's
+  swaying airship and the Golem Factory's pumps, cogwheel, chain, gears and
+  steam now animate. Their hover outlines and click areas follow the moving
+  parts.
+- Painted icons replace the flat creature ability, quick save/load, hero
+  growth and artillery icons. Frost Mantle, Brittle and Living Remedy have
+  their own status icons.
+- Fixes:
+  - The game's data (JSON) reader no longer reads past the end of its input.
+  - Damaged or mismatched saved data is rejected with an error instead of
+    being misread.
+  - Computer opponents no longer keep sending moves after a refused one, which
+    made them abandon their route in AI-only games.
+  - Several internal checks that could stop the game on malformed data now
+    reject the data instead.
+- Games saved in 0.92.x, 0.93.0 and 0.93.1 load and keep their original rules,
+  so Rampart heroes in those games keep their old specialties. The new
+  specialties apply to new games.
+
+## 0.93.1 Beta
+
+Castle's heroes get their revised specialties and starts.
+
+- New Castle specialties:
+  - **Orrin, Volley Command:** issuing Focus Fire! makes every ready friendly
+    shooter fire one shot at the target.
+  - **Adela, Benediction of Arms:** a stack she has Blessed also receives the
+    prayer of her next Order.
+  - **Adelaide, Frost Mantle:** Frost Ring centred on a friendly stack cloaks
+    it, returning cold damage to melee attackers and slowing them; centred on
+    an enemy, it chills it.
+  - **Cuthbert, Pariah:** −2 Morale for his army, stronger Shadow spells, and
+    a Shadow spell learned with every Light spell.
+  - **Sanya, Quick Study:** she may cast once any spell another hero cast in
+    the combat.
+  - **Loynis, Sermon:** each Light spell he casts also grants a Consecrated
+    Arms prayer.
+  - **Sylvia, Forced March:** extra movement on the first day of each week, at
+    −1 Morale in her next combat.
+  - **Lord Haart, Well Connected:** cheaper creature recruitment for his army.
+  - **Caitlin, Alms of the Faithful:** taking the experience at a treasure
+    chest also gives part of the declined gold.
+  - **Edric, Aerial Supremacy:** Griffins counter ranged attacks at any range.
+- Specialty values now grow with hero level as listed, and twelve more existing
+  creature specialties are active.
+- Fixed Thunar's Earth Elementals never shooting on Windows (Vey's and
+  Josephine's specialties had the same fault). Windows 0.93.0 saves regain the
+  missing specialty when loaded.
+- Fixed the battle AI stopping with an error in battles with Moandor's Grave
+  Dust, and a broken forecast can no longer end a battle.
+- The AI uses Orrin's volley, Adelaide's Frost Mantle, Adela's Benediction,
+  Loynis's Sermon and Sanya's copies.
+- The launcher's update check no longer times out after 5 seconds; Play is
+  available during a check; each launcher session writes a log
+  (`%LOCALAPPDATA%\HeroesIII-NewHorizons\logs\launcher.log` on Windows,
+  `~/.local/state/new-horizons/launcher.log` on Linux). If your current
+  launcher still reports "Update check timed out", try the check again or
+  download this release manually.
+- The Windows launcher has the same modern look as the Linux one.
+- Several "works by luck" bugs found by a code-wide sweep are fixed.
+- Games saved in 0.92.x and 0.93.0 load and keep their original rules.
+
+## 0.93.0 Beta
+
+The first Beta release: choose **Beta** as the launcher's Version track to play
+it beside the stable game, with its own saves and settings.
+
+- Academy's Metamagic has Double Cast: after casting with the Hero Action, the
+  hero may cast a second, different combat spell at its normal Mana cost. Uses
+  per combat depend on rank, and all ten Metamagic perks are new. Halon starts
+  with Formula Reserve, and his Spellweaver specialty gives one extra use.
+- Castle's Consecrated Arms Orders grant one prayer you choose to one stack you
+  choose, picked when the Order is issued. Faith is Spell Power plus Knowledge.
+- Sylvan Tactics 4.1: Hunting Pack gives +15% damage against stacks that have
+  not acted this round; Dappled Cover gives 20% ranged protection after moving
+  at least 3 hexes; Quick Redeployment gives +2 Initiative after a retaliation.
+- The AI uses double casts, chooses prayers and accounts for the new Sylvan
+  Tactics effects.
+- The launcher has a **What's new** button showing the notes for the installed
+  and offered versions.
+- Fixed computer opponents occasionally freezing the game after a battle that
+  gave their hero a level.
+- Games saved in 0.92.x load and keep their original rules.
+
 ## 0.92.8 Early Access
 
 - Fixed computer opponents occasionally freezing the game after a battle that

@@ -10,6 +10,7 @@
 #include "PreparedGameConnectionBatch.h"
 #include "GameConnection.h"
 #include "BinarySerializer.h"
+#include "../networkPacks/NetPacksBase.h"
 #include "../network/PreparedNetworkBatch.h"
 #include <thread>
 
@@ -37,11 +38,11 @@ struct PreparedGameConnectionBatch::State
 	std::vector<std::shared_ptr<GameConnection>> occurrences;
 	std::vector<std::unique_lock<std::mutex>> locks;
 	std::vector<std::unique_ptr<Encoder>> encoders;
-	std::unique_ptr<BattleUnitsChanged> packet;
+	std::unique_ptr<CPackForClient> packet;
 	std::unique_ptr<PreparedNetworkBatch> outbox;
 	std::thread::id thread = std::this_thread::get_id();
 	bool accepted = false;
 	State(NetworkContext & publisher, const std::vector<std::shared_ptr<GameConnection>> & recipients);
 	void lockConnections();
-	void encode(const BattleUnitsChanged & packet);
+	void encode();
 };

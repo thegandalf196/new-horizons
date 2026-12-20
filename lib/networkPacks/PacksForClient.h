@@ -184,6 +184,7 @@ struct DLL_LINKAGE PlayerCheated : public CPackForClient
 {
 	PlayerColor player;
 	bool localOnlyCheat = false;
+	std::optional<bool> leadershipBypass;
 
 	bool losingCheatCode = false;
 	bool winningCheatCode = false;
@@ -198,6 +199,7 @@ struct DLL_LINKAGE PlayerCheated : public CPackForClient
 		h & losingCheatCode;
 		h & winningCheatCode;
 		h & colorScheme;
+		h & leadershipBypass;
 	}
 };
 
@@ -370,6 +372,7 @@ struct DLL_LINKAGE ChangeSpells : public CPackForClient
 	ObjectInstanceID hid;
 	std::set<SpellID> spells;
 	bool eagleEyeBonus = false;
+	TResource learningGoldReward = 0;
 
 	template <typename Handler> void serialize(Handler & h)
 	{
@@ -377,6 +380,9 @@ struct DLL_LINKAGE ChangeSpells : public CPackForClient
 		h & hid;
 		h & spells;
 		h & eagleEyeBonus;
+		h & learningGoldReward;
+		if(learningGoldReward < 0)
+			throw std::runtime_error("Invalid Wise Benefactor learning reward");
 	}
 };
 
@@ -493,44 +499,21 @@ struct DLL_LINKAGE SetMana : public CPackForClient
 		if(h.saving && operation == Operation::RESTORE_NORMAL_MANA_LEECHES)
 		{
 			validateOperationPayload();
-			if(!h.hasFeature(Handler::Version::NEW_HORIZONS_MANA_LEECHES))
-				throw std::runtime_error("Cannot discard Mana Leeches recovery provenance");
 		}
 		if(h.saving && operation == Operation::REFUND_HERO_LUCK)
 		{
 			validateOperationPayload();
-			if(!h.hasFeature(Handler::Version::NEW_HORIZONS_HERO_LUCK))
-				throw std::runtime_error("Cannot discard Hero Luck refund provenance in an older pack format");
 		}
 		h & val;
 		h & hid;
 		h & mode;
 		validateOperationPayload();
-		if(h.saving && !h.hasFeature(Handler::Version::NEW_HORIZONS_SPELL_POINTS)
-			&& (operation == Operation::GRANT_BUFFER
-				|| (operation == Operation::RESTORE_SNAPSHOT && bufferAmount != 0)
-				|| (operation != Operation::LEGACY && amount > std::numeric_limits<int32_t>::max())))
-			throw std::runtime_error("Cannot discard Buffer Spell Point mutation in an older pack format");
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_SPELL_POINTS))
-		{
-			h & operation;
-			h & amount;
-			h & bufferAmount;
-			if(!h.saving && (operation < Operation::LEGACY || operation > Operation::RESTORE_NORMAL_MANA_LEECHES
-				|| (operation == Operation::REFUND_HERO_LUCK && !h.hasFeature(Handler::Version::NEW_HORIZONS_HERO_LUCK))
-				|| (operation == Operation::RESTORE_NORMAL_MANA_LEECHES && !h.hasFeature(Handler::Version::NEW_HORIZONS_MANA_LEECHES))))
-				throw std::runtime_error("Invalid Spell Point mutation operation");
-		}
-		else if(!h.saving)
-		{
-			operation = Operation::LEGACY;
-			amount = 0;
-			bufferAmount = 0;
-		}
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_HERO_LUCK))
-			h & temporaryBufferAmount;
-		else if(!h.saving)
-			temporaryBufferAmount = 0;
+		h & operation;
+		h & amount;
+		h & bufferAmount;
+		if(!h.saving && (operation < Operation::LEGACY || operation > Operation::RESTORE_NORMAL_MANA_LEECHES))
+			throw std::runtime_error("Invalid Spell Point mutation operation");
+		h & temporaryBufferAmount;
 		validateOperationPayload();
 	}
 };
@@ -547,11 +530,15 @@ struct DLL_LINKAGE SetMovePoints : public CPackForClient
 	si32 val = 0;
 	/// Present only for an atomic, positive Pursuit March recovery and daily-use stamp.
 	std::optional<int32_t> pursuitMarchUseDay;
+	/// A lowered limit after receiving marched troops; it is not a march of its own.
+	bool marchLeftLimit = false;
 
 	void validatePursuitMarchShape() const
 	{
 		if(pursuitMarchUseDay && (!hid.hasValue() || val < 0 || *pursuitMarchUseDay < 0))
 			throw std::runtime_error("Invalid Pursuit March Movement packet");
+		if(marchLeftLimit && (pursuitMarchUseDay || !hid.hasValue() || val < 0))
+			throw std::runtime_error("Invalid march left Movement packet");
 	}
 
 	void visitTyped(ICPackVisitor & visitor) override;
@@ -561,15 +548,11 @@ struct DLL_LINKAGE SetMovePoints : public CPackForClient
 		if(h.saving)
 		{
 			validatePursuitMarchShape();
-			if(pursuitMarchUseDay && !h.hasFeature(Handler::Version::NEW_HORIZONS_PURSUIT_MARCH))
-				throw std::runtime_error("Cannot discard Pursuit March use from an older Movement packet");
 		}
 		h & val;
 		h & hid;
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_PURSUIT_MARCH))
-			h & pursuitMarchUseDay;
-		else if(!h.saving)
-			pursuitMarchUseDay.reset();
+		h & pursuitMarchUseDay;
+		h & marchLeftLimit;
 		if(!h.saving)
 			validatePursuitMarchShape();
 	}
@@ -750,13 +733,6 @@ struct DLL_LINKAGE SetCommanderProperty : public CPackForClient
 
 	template <typename Handler> void serialize(Handler & h)
 	{
-		if(h.saving && (!h.hasFeature(Handler::Version::NEW_HORIZONS_ADJACENCY_FILTERS)
-			|| !h.hasFeature(Handler::Version::NEW_HORIZONS_ORDINARY_RANGED_SPECIALTIES)
-			|| !h.hasFeature(Handler::Version::NEW_HORIZONS_ORDINARY_MAINTENANCE_SPECIALTIES)
-			|| !h.hasFeature(Handler::Version::NEW_HORIZONS_ORDINARY_COMBAT_SPECIALTIES)
-			|| !h.hasFeature(Handler::Version::NEW_HORIZONS_EXTENDED_ORDINARY_SPECIALTIES)
-			|| !h.hasFeature(Handler::Version::NEW_HORIZONS_PASSIVE_FACTION_SKILLS)))
-			accumulatedBonus.validateAdjacencyCapabilitySerialization(BonusSerializationContext::fromHandler(h));
 		h & heroid;
 		h & which;
 		h & amount;
@@ -873,12 +849,12 @@ struct DLL_LINKAGE TryMoveHero : public CPackForClient
 	int3 attackedFrom;
 	std::optional<newHorizonsLighthouse::DepartureReceipt> lighthouseDeparture;
 	std::optional<newHorizonsProtectedMobility::FlightReceipt> protectedFlight;
-	void validateProtectedFlightSerialization(bool supported) const
+	void validateProtectedFlightSerialization() const
 	{
 		if(!protectedFlight)
 			return;
 		protectedFlight->validate();
-		if(!supported || result != SUCCESS || !id.hasValue() || id.getNum() < 0
+		if(result != SUCCESS || !id.hasValue() || id.getNum() < 0
 			|| start == end || start.z != end.z || !start.areNeighbours(end))
 			throw std::runtime_error("Invalid or unsupported protected flight movement packet");
 	}
@@ -906,13 +882,11 @@ struct DLL_LINKAGE TryMoveHero : public CPackForClient
 	{
 		if(h.saving)
 		{
-			validateProtectedFlightSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_PROTECTED_ADVENTURE_BARRIERS));
+			validateProtectedFlightSerialization();
 		}
 		if(h.saving && lighthouseDeparture)
 		{
 			validateLighthouseDeparture();
-			if(!h.hasFeature(Handler::Version::NEW_HORIZONS_LIGHTHOUSE_DEPARTURE))
-				throw std::runtime_error("Castle Lighthouse departure requires a valid embark and new save format");
 		}
 		h & id;
 		h & result;
@@ -921,22 +895,12 @@ struct DLL_LINKAGE TryMoveHero : public CPackForClient
 		h & movePoints;
 		h & fowRevealed;
 		h & attackedFrom;
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_LIGHTHOUSE_DEPARTURE))
-		{
-			h & lighthouseDeparture;
-			if(!h.saving)
-				validateLighthouseDeparture();
-		}
-		else if(!h.saving)
-			lighthouseDeparture.reset();
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_PROTECTED_ADVENTURE_BARRIERS))
-		{
-			h & protectedFlight;
-			if(!h.saving)
-				validateProtectedFlightSerialization(true);
-		}
-		else if(!h.saving)
-			protectedFlight.reset();
+		h & lighthouseDeparture;
+		if(!h.saving)
+			validateLighthouseDeparture();
+		h & protectedFlight;
+		if(!h.saving)
+			validateProtectedFlightSerialization();
 
 		std::string fow;
 		for (const auto & tile : fowRevealed)
@@ -957,16 +921,10 @@ struct DLL_LINKAGE NewStructures : public CPackForClient
 
 	template <typename Handler> void serialize(Handler & h)
 	{
-		if(h.saving && nextAstrologyWeek.has_value()
-			&& !h.hasFeature(Handler::Version::NEW_HORIZONS_ASTROLOGY_CONSTRUCTION_PREVIEW))
-			throw std::runtime_error("Cannot write construction-time Astrology preview to an older format");
 		h & tid;
 		h & bid;
 		h & built;
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_ASTROLOGY_CONSTRUCTION_PREVIEW))
-			h & nextAstrologyWeek;
-		else if(!h.saving)
-			nextAstrologyWeek.reset();
+		h & nextAstrologyWeek;
 	}
 };
 
@@ -1006,13 +964,11 @@ struct DLL_LINKAGE SetAvailableCreatures : public CPackForClient
 	std::vector<std::pair<ui32, std::vector<CreatureID> > > creatures;
 	std::optional<RecruitersContactsReceipt> recruitersContacts;
 
-	void validateRecruitersContactsSerialization(bool supported) const
+	void validateRecruitersContactsSerialization() const
 	{
 		if(!recruitersContacts)
 			return;
 		const auto & receipt = *recruitersContacts;
-		if(!supported)
-			throw std::runtime_error("Cannot discard New Horizons Recruiter's Contacts stock receipt");
 		if(!tid.hasValue() || !receipt.hero.hasValue() || receipt.hero == tid || receipt.week < 0
 			|| receipt.amount == 0 || receipt.amount > static_cast<uint32_t>(std::numeric_limits<int32_t>::max())
 			|| receipt.row >= creatures.size() || creatures[receipt.row].first != receipt.amount
@@ -1028,15 +984,12 @@ struct DLL_LINKAGE SetAvailableCreatures : public CPackForClient
 	template <typename Handler> void serialize(Handler & h)
 	{
 		if(h.saving)
-			validateRecruitersContactsSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_RECRUITERS_CONTACTS));
+			validateRecruitersContactsSerialization();
 		h & tid;
 		h & creatures;
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_RECRUITERS_CONTACTS))
-			h & recruitersContacts;
-		else if(!h.saving)
-			recruitersContacts.reset();
+		h & recruitersContacts;
 		if(!h.saving)
-			validateRecruitersContactsSerialization(true);
+			validateRecruitersContactsSerialization();
 	}
 };
 
@@ -1144,6 +1097,8 @@ struct DLL_LINKAGE SetHouseOfWisdomScrolls : public CPackForClient
 {
 	ObjectInstanceID townId;
 	std::vector<SpellID> scrolls;
+	/// The calendar month of a monthly refresh; -1 for a purchase or another stock change.
+	int32_t refreshMonth = -1;
 
 	void visitTyped(ICPackVisitor & visitor) override;
 
@@ -1151,6 +1106,7 @@ struct DLL_LINKAGE SetHouseOfWisdomScrolls : public CPackForClient
 	{
 		h & townId;
 		h & scrolls;
+		h & refreshMonth;
 	}
 };
 
@@ -1184,8 +1140,6 @@ struct DLL_LINKAGE RecruitTrainedStack : CGarrisonOperationPack
 		if(h.saving)
 		{
 			change.validate();
-			if(!h.hasFeature(Handler::Version::NEW_HORIZONS_RECRUITMENT_TRAINING))
-				throw std::runtime_error("Direct training recruitment requires the new packet format");
 		}
 		h & change;
 		change.validate();
@@ -1267,8 +1221,6 @@ struct DLL_LINKAGE SwapStacks : CGarrisonOperationPack
 		if(diplomacyRecruiter.getNum() < -1 || (diplomacyRecruiter.hasValue()
 			&& diplomacyRecruiter != srcArmy && diplomacyRecruiter != dstArmy))
 			throw std::runtime_error("Invalid Diplomacy admission packet origin");
-		if(diplomacyRecruiter.hasValue() && !h.hasFeature(Handler::Version::NEW_HORIZONS_DIPLOMACY_COHORTS))
-			throw std::runtime_error("Cannot discard Diplomacy admission origin");
 	}
 
 	template <typename Handler> void serialize(Handler & h)
@@ -1279,8 +1231,6 @@ struct DLL_LINKAGE SwapStacks : CGarrisonOperationPack
 			if(legendaryAdmission)
 			{
 				legendaryAdmission->validate();
-				if(!h.hasFeature(Handler::Version::NEW_HORIZONS_LEGENDARY_REPUTATION))
-					throw std::runtime_error("Cannot discard Legendary Reputation admission receipt");
 			}
 		}
 		if(h.saving) validateMercenarySerialization(h);
@@ -1288,15 +1238,10 @@ struct DLL_LINKAGE SwapStacks : CGarrisonOperationPack
 		h & dstArmy;
 		h & srcSlot;
 		h & dstSlot;
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_LEGENDARY_REPUTATION))
-			h & legendaryAdmission;
-		else if(!h.saving)
-			legendaryAdmission.reset();
+		h & legendaryAdmission;
 		if(!h.saving)
 			validateLegendaryAdmission();
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_DIPLOMACY_COHORTS))
-			h & diplomacyRecruiter;
-		else if(!h.saving) diplomacyRecruiter = ObjectInstanceID::NONE;
+		h & diplomacyRecruiter;
 		if(!h.saving) validateMercenarySerialization(h);
 	}
 };
@@ -1348,8 +1293,6 @@ struct DLL_LINKAGE RebalanceStacks : CGarrisonOperationPack
 		if(diplomacyRecruiter.getNum() < -1 || (diplomacyRecruiter.hasValue()
 			&& diplomacyRecruiter != srcArmy && diplomacyRecruiter != dstArmy))
 			throw std::runtime_error("Invalid Diplomacy admission packet origin");
-		if(diplomacyRecruiter.hasValue() && !h.hasFeature(Handler::Version::NEW_HORIZONS_DIPLOMACY_COHORTS))
-			throw std::runtime_error("Cannot discard Diplomacy admission origin");
 	}
 
 	template <typename Handler> void serialize(Handler & h)
@@ -1360,8 +1303,6 @@ struct DLL_LINKAGE RebalanceStacks : CGarrisonOperationPack
 			if(legendaryAdmission)
 			{
 				legendaryAdmission->validate();
-				if(!h.hasFeature(Handler::Version::NEW_HORIZONS_LEGENDARY_REPUTATION))
-					throw std::runtime_error("Cannot discard Legendary Reputation admission receipt");
 			}
 		}
 		if(h.saving) validateMercenarySerialization(h);
@@ -1370,15 +1311,10 @@ struct DLL_LINKAGE RebalanceStacks : CGarrisonOperationPack
 		h & srcSlot;
 		h & dstSlot;
 		h & count;
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_LEGENDARY_REPUTATION))
-			h & legendaryAdmission;
-		else if(!h.saving)
-			legendaryAdmission.reset();
+		h & legendaryAdmission;
 		if(!h.saving)
 			validateLegendaryAdmission();
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_DIPLOMACY_COHORTS))
-			h & diplomacyRecruiter;
-		else if(!h.saving) diplomacyRecruiter = ObjectInstanceID::NONE;
+		h & diplomacyRecruiter;
 		if(!h.saving) validateMercenarySerialization(h);
 	}
 };
@@ -1415,8 +1351,6 @@ struct DLL_LINKAGE BulkRebalanceStacks : CGarrisonOperationPack
 			if(legendaryAdmission)
 			{
 				legendaryAdmission->validate();
-				if(!h.hasFeature(Handler::Version::NEW_HORIZONS_LEGENDARY_REPUTATION))
-					throw std::runtime_error("Cannot discard Legendary Reputation admission receipt");
 			}
 			for(const auto & move : moves)
 				if(move.legendaryAdmission)
@@ -1425,10 +1359,7 @@ struct DLL_LINKAGE BulkRebalanceStacks : CGarrisonOperationPack
 		if(h.saving)
 			for(const auto & move : moves) move.validateMercenarySerialization(h);
 		h & moves;
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_LEGENDARY_REPUTATION))
-			h & legendaryAdmission;
-		else if(!h.saving)
-			legendaryAdmission.reset();
+		h & legendaryAdmission;
 		if(!h.saving)
 			validateLegendaryAdmission();
 	}
@@ -1620,17 +1551,11 @@ struct DLL_LINKAGE HeroVisit : public CPackForClient
 		if(newHorizonsMagnateOwnedTownVisitWeek < -1
 			|| (newHorizonsMagnateOwnedTownVisitWeek >= 0 && (!starting || heroId.getNum() < 0 || objId.getNum() < 0 || !player.isValidPlayer())))
 			throw std::runtime_error("Invalid New Horizons Magnate visit packet");
-		if(h.saving && !h.hasFeature(Handler::Version::NEW_HORIZONS_MAGNATE)
-			&& newHorizonsMagnateOwnedTownVisitWeek != -1)
-			throw std::runtime_error("Cannot write New Horizons Magnate visit to an older format");
 		h & player;
 		h & heroId;
 		h & objId;
 		h & starting;
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_MAGNATE))
-			h & newHorizonsMagnateOwnedTownVisitWeek;
-		else if(!h.saving)
-			newHorizonsMagnateOwnedTownVisitWeek = -1;
+		h & newHorizonsMagnateOwnedTownVisitWeek;
 		if(newHorizonsMagnateOwnedTownVisitWeek < -1
 			|| (newHorizonsMagnateOwnedTownVisitWeek >= 0 && (!starting || heroId.getNum() < 0 || objId.getNum() < 0 || !player.isValidPlayer())))
 			throw std::runtime_error("Invalid New Horizons Magnate visit packet");
@@ -1655,8 +1580,7 @@ struct DLL_LINKAGE InfoWindow : public CPackForClient, public scripting::ApiShar
 		h & components;
 		h & player;
 		h & soundID;
-		if(h.hasFeature(Handler::Version::SCENARIO_EVENT_JOURNAL))
-			h & journalInfo;
+		h & journalInfo;
 	}
 	InfoWindow() = default;
 };
@@ -1694,7 +1618,7 @@ struct DLL_LINKAGE NewTurn : public CPackForClient
 		if(h.saving)
 			for(const auto & stock : availableCreatures)
 			{
-				stock.validateRecruitersContactsSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_RECRUITERS_CONTACTS));
+				stock.validateRecruitersContactsSerialization();
 				if(stock.recruitersContacts)
 					throw std::runtime_error("Recruiter's Contacts requires a direct dwelling visit stock grant");
 			}
@@ -1702,8 +1626,6 @@ struct DLL_LINKAGE NewTurn : public CPackForClient
 		static constexpr int32_t maximumInvestorDailyGold = 250;
 		if(h.saving)
 		{
-			if(!h.hasFeature(Handler::Version::NEW_HORIZONS_MAGNATE) && !newHorizonsMagnateTownIncome.empty())
-				throw std::runtime_error("Cannot write New Horizons Magnate awards to an older format");
 			for(const auto & [townID, snapshot] : newHorizonsMagnateTownIncome)
 			{
 				if(townID.getNum() < 0)
@@ -1711,9 +1633,6 @@ struct DLL_LINKAGE NewTurn : public CPackForClient
 				snapshot.validate();
 			}
 		}
-		if(h.saving && !h.hasFeature(Handler::Version::NEW_HORIZONS_INVESTOR_INCOME)
-			&& !newHorizonsInvestorDailyGold.empty())
-			throw std::runtime_error("Cannot write New Horizons Investor snapshots to an older format");
 		if(h.saving)
 		{
 			for(const auto & entry : newHorizonsInvestorDailyGold)
@@ -1730,39 +1649,19 @@ struct DLL_LINKAGE NewTurn : public CPackForClient
 		h & playerIncome;
 		h & newRumor;
 		h & newWeekNotification;
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_MYSTIC_POND_RESULTS))
-			h & newHorizonsMysticPondResults;
-		else if(h.saving && !newHorizonsMysticPondResults.empty())
-			throw std::runtime_error("Cannot write New Horizons Mystic Pond result to an older format");
-		else if(!h.saving)
-			newHorizonsMysticPondResults.clear();
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_ASTROLOGY_PREVIEW))
-			h & nextAstrologyWeek;
-		else if(h.saving && nextAstrologyWeek.known())
-			throw std::runtime_error("Cannot write New Horizons Astrology preview to an older format");
-		else if(!h.saving)
-			nextAstrologyWeek = AstrologyWeek();
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_INVESTOR_INCOME))
+		h & newHorizonsMysticPondResults;
+		h & nextAstrologyWeek;
+		h & newHorizonsInvestorDailyGold;
+		for(const auto & entry : newHorizonsInvestorDailyGold)
+			if(entry.second < 0 || entry.second > maximumInvestorDailyGold || entry.second % goldPerInvestorStep != 0)
+				throw std::runtime_error("Invalid New Horizons Investor daily Gold snapshot");
+		h & newHorizonsMagnateTownIncome;
+		for(const auto & [townID, snapshot] : newHorizonsMagnateTownIncome)
 		{
-			h & newHorizonsInvestorDailyGold;
-			for(const auto & entry : newHorizonsInvestorDailyGold)
-				if(entry.second < 0 || entry.second > maximumInvestorDailyGold || entry.second % goldPerInvestorStep != 0)
-					throw std::runtime_error("Invalid New Horizons Investor daily Gold snapshot");
+			if(townID.getNum() < 0)
+				throw std::runtime_error("Invalid New Horizons Magnate beneficiary");
+			snapshot.validate();
 		}
-		else if(!h.saving)
-			newHorizonsInvestorDailyGold.clear();
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_MAGNATE))
-		{
-			h & newHorizonsMagnateTownIncome;
-			for(const auto & [townID, snapshot] : newHorizonsMagnateTownIncome)
-			{
-				if(townID.getNum() < 0)
-					throw std::runtime_error("Invalid New Horizons Magnate beneficiary");
-				snapshot.validate();
-			}
-		}
-		else if(!h.saving)
-			newHorizonsMagnateTownIncome.clear();
 	}
 };
 
@@ -1780,36 +1679,37 @@ struct DLL_LINKAGE SetObjectProperty : public CPackForClient
 	template <typename Handler> void serialize(Handler & h)
 	{
 		if(h.saving)
-			validateEstatesProperty(h.hasFeature(Handler::Version::NEW_HORIZONS_ESTATES));
-        validateMercenaryProperty(h.hasFeature(Handler::Version::NEW_HORIZONS_FACTION_SKILL_REVISIONS));
+			validateBattleTestedProperty();
+		if(h.saving)
+			validateEstatesProperty();
+        validateMercenaryProperty();
         if(h.saving && what == ObjProperty::NEW_HORIZONS_PROSPECTOR_LAST_WEEK
-			&& (!h.hasFeature(Handler::Version::NEW_HORIZONS_PROSPECTOR)
-				|| identifier != ObjPropertyID(NumericID(identifier.getNum())) || identifier.getNum() < -1))
+			&& (identifier != ObjPropertyID(NumericID(identifier.getNum())) || identifier.getNum() < -1))
 			throw std::runtime_error("Invalid or unsupported New Horizons Prospector property");
-		if(h.saving && what == ObjProperty::NEW_HORIZONS_LAND_SURVEYOR_LAST_WEEK
-			&& !h.hasFeature(Handler::Version::NEW_HORIZONS_LAND_SURVEYOR))
-			throw std::runtime_error("New Horizons Land Surveyor property requires the new wire format");
 		h & id;
 		h & what;
 		h & identifier;
-		validateEstatesProperty(h.hasFeature(Handler::Version::NEW_HORIZONS_ESTATES));
-        validateMercenaryProperty(h.hasFeature(Handler::Version::NEW_HORIZONS_FACTION_SKILL_REVISIONS));
+		validateBattleTestedProperty();
+		validateEstatesProperty();
+        validateMercenaryProperty();
 		if(what == ObjProperty::NEW_HORIZONS_PROSPECTOR_LAST_WEEK
-			&& (!h.hasFeature(Handler::Version::NEW_HORIZONS_PROSPECTOR)
-				|| identifier != ObjPropertyID(NumericID(identifier.getNum())) || identifier.getNum() < -1))
+			&& (identifier != ObjPropertyID(NumericID(identifier.getNum())) || identifier.getNum() < -1))
 			throw std::runtime_error("Invalid or unsupported New Horizons Prospector property");
-		if(what == ObjProperty::NEW_HORIZONS_LAND_SURVEYOR_LAST_WEEK
-			&& !h.hasFeature(Handler::Version::NEW_HORIZONS_LAND_SURVEYOR))
-			throw std::runtime_error("New Horizons Land Surveyor property requires the new wire format");
 	}
 private:
-	void validateEstatesProperty(bool supported) const;
-    void validateMercenaryProperty(bool supported) const
+	void validateBattleTestedProperty() const
+	{
+		if(what == ObjProperty::NEW_HORIZONS_BATTLE_TESTED_POWER
+			&& (identifier != ObjPropertyID(NumericID(identifier.getNum())) || identifier.getNum() < 0))
+			throw std::runtime_error("Invalid or unsupported Battle-Tested property");
+	}
+	void validateEstatesProperty() const;
+    void validateMercenaryProperty() const
     {
         if(what != ObjProperty::NEW_HORIZONS_MINE_MERCENARY_WEEK
             && what != ObjProperty::NEW_HORIZONS_MINE_MERCENARY_PENDING)
             return;
-        if(!supported || identifier != ObjPropertyID(NumericID(identifier.getNum()))
+        if(identifier != ObjPropertyID(NumericID(identifier.getNum()))
             || identifier.getNum() < (what == ObjProperty::NEW_HORIZONS_MINE_MERCENARY_WEEK ? -1 : 0))
             throw std::runtime_error("Invalid or unsupported Mercenary Company property");
     }
@@ -1860,16 +1760,13 @@ struct DLL_LINKAGE ChangeObjectVisitors : public CPackForClient
 	{
 		if(h.saving && mode == VISITOR_ADD_HERO_ONLY)
 		{
-			if(!h.hasFeature(Handler::Version::NEW_HORIZONS_ACADEMIC_STUDY))
-				throw std::runtime_error("Cannot write hero-only town visit to an older format");
 			if(object.getNum() < 0 || hero.getNum() < 0)
 				throw std::runtime_error("Invalid hero-only visit endpoints");
 		}
 		h & object;
 		h & hero;
 		h & mode;
-		if(mode == VISITOR_ADD_HERO_ONLY && (!h.hasFeature(Handler::Version::NEW_HORIZONS_ACADEMIC_STUDY)
-			|| object.getNum() < 0 || hero.getNum() < 0))
+		if(mode == VISITOR_ADD_HERO_ONLY && (object.getNum() < 0 || hero.getNum() < 0))
 			throw std::runtime_error("Invalid or unsupported hero-only visit");
 	}
 };
@@ -1922,74 +1819,22 @@ struct DLL_LINKAGE HeroLevelUp : public Query
 
 	template <typename Handler> void serialize(Handler & h)
 	{
-		if(h.saving && !h.hasFeature(Handler::Version::NEW_HORIZONS_FOUR_OFFER_PROGRESSION) && !fourOffers.empty())
-			throw std::runtime_error("Cannot write four-offer hero progression to an older format");
-		if(h.saving && !h.hasFeature(Handler::Version::NEW_HORIZONS_LEADERSHIP_EFFICIENCY)
-			&& (perkOnly || restoredOffer))
-			throw std::runtime_error("Cannot write unified hero progression to an older format");
-		if(h.saving && !h.hasFeature(Handler::Version::NEW_HORIZONS_OPTIONAL_QUICK_STUDY)
-			&& (optionalRerollAvailable || replacesQueryID != QueryID::NONE || reachedLevel != 0))
-			throw std::runtime_error("Cannot write optional Quick Study offer to an older format");
 		h & queryID;
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_FOUR_OFFER_PROGRESSION))
-			h & fourOffers;
-		else if(!h.saving) fourOffers = {};
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_LEADERSHIP_EFFICIENCY))
-		{
-			h & perkOnly;
-			h & restoredOffer;
-		}
-		else if(!h.saving)
-		{
-			perkOnly = false;
-			restoredOffer = false;
-		}
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_OPTIONAL_QUICK_STUDY))
-		{
-			h & optionalRerollAvailable;
-			h & replacesQueryID;
-			h & reachedLevel;
-		}
-		else if(!h.saving)
-		{
-			optionalRerollAvailable = false;
-			replacesQueryID = QueryID::NONE;
-			reachedLevel = 0;
-		}
+		h & fourOffers;
+		h & perkOnly;
+		h & restoredOffer;
+		h & optionalRerollAvailable;
+		h & replacesQueryID;
+		h & reachedLevel;
 		h & player;
 		h & heroId;
 		h & primskill;
 		h & skills;
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_PERK_OFFERS))
-		{
-			h & perks;
-			h & perkOfferSeed;
-		}
-		else if(!h.saving)
-		{
-			perks.clear();
-			perkOfferSeed = 0;
-		}
-		else if(!perks.empty())
-			throw std::runtime_error("Cannot write New Horizons perk offer to an older format");
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_HERO_GROWTH))
-			h & primaryGains;
-		else if(!h.saving)
-		{
-			primaryGains.fill(0);
-			if(primskill.getNum() >= 0 && primskill.getNum() < GameConstants::PRIMARY_SKILLS)
-				primaryGains[primskill.getNum()] = 1;
-		}
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_MASTERIES))
-			h & artilleryExpertBeforeGain;
-		else if(!h.saving)
-			artilleryExpertBeforeGain = false;
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_LOGISTICS_MASTERIES))
-			h & logisticsExpertBeforeGain;
-		else if(!h.saving)
-			logisticsExpertBeforeGain = false;
-		else if(logisticsExpertBeforeGain)
-			throw std::runtime_error("Cannot write Logistics pre-gain snapshot to an older format");
+		h & perks;
+		h & perkOfferSeed;
+		h & primaryGains;
+		h & artilleryExpertBeforeGain;
+		h & logisticsExpertBeforeGain;
 	}
 };
 
@@ -2050,8 +1895,6 @@ struct DLL_LINKAGE HeroCommandProgression : public CPackForClient
 	void visitTyped(ICPackVisitor & visitor) override;
 	template<typename Handler> void serialize(Handler & h)
 	{
-		if(!h.hasFeature(Handler::Version::NEW_HORIZONS_COMMAND_AUTHORITY))
-			throw std::runtime_error("Command progression requires a new game");
 		h & hero;
 		h & level;
 		h & authorityRank;
@@ -2064,8 +1907,6 @@ struct DLL_LINKAGE HeroCommandEnhancementDialog : public Query
 	void visitTyped(ICPackVisitor & visitor) override;
 	template<typename Handler> void serialize(Handler & h)
 	{
-		if(!h.hasFeature(Handler::Version::NEW_HORIZONS_COMMAND_AUTHORITY))
-			throw std::runtime_error("Command enhancement offer requires a new game");
 		h & queryID;
 		h & offer;
 	}
@@ -2078,8 +1919,6 @@ struct DLL_LINKAGE HeroCommandEnhancementChosen : public CPackForClient
 	void visitTyped(ICPackVisitor & visitor) override;
 	template<typename Handler> void serialize(Handler & h)
 	{
-		if(!h.hasFeature(Handler::Version::NEW_HORIZONS_COMMAND_AUTHORITY))
-			throw std::runtime_error("Command enhancement choice requires a new game");
 		h & offer;
 		h & choice;
 	}
@@ -2164,8 +2003,7 @@ struct DLL_LINKAGE GarrisonDialog : public Query
 		h & objid;
 		h & hid;
 		h & removableUnits;
-		if (h.hasFeature(Handler::Version::CUSTOM_GARRISON_TITLE))
-			h & customTitle;
+		h & customTitle;
 	}
 };
 
@@ -2300,10 +2138,6 @@ struct DLL_LINKAGE SetNewHorizonsForcedMarchState : public CPackForClient
 
 	template <typename Handler> void serialize(Handler & h)
 	{
-		if(!h.hasFeature(Handler::Version::NEW_HORIZONS_FORCED_MARCH))
-			throw std::runtime_error(h.saving
-				? "New Horizons Forced March packet requires the new wire format"
-				: "New Horizons Forced March packet is unavailable in the old wire format");
 		if(h.saving && !hasValidState())
 			throw std::runtime_error("Invalid New Horizons Forced March state packet");
 
@@ -2334,12 +2168,7 @@ struct DLL_LINKAGE SetNewHorizonsMusterState : public CPackForClient
 		h & heroId;
 		h & targetId;
 		h & lastUseWeek;
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_MUSTER_PERKS))
-			h & usesThisWeek;
-		else if(h.saving && usesThisWeek != 0 && usesThisWeek != 1)
-			throw std::runtime_error("New Horizons Muster perk state requires the new wire format");
-		else if(!h.saving)
-			usesThisWeek = lastUseWeek < 0 ? 0 : 1;
+		h & usesThisWeek;
 	}
 };
 
@@ -2350,20 +2179,21 @@ struct DLL_LINKAGE SetPortalDwellingSource : public CPackForClient
 	ObjectInstanceID townId = ObjectInstanceID::NONE;
 	ObjectInstanceID sourceDwellingId = ObjectInstanceID::NONE;
 	int32_t lastSelectionWeek = -1;
+	int32_t selectionsThisWeek = 1;
 
 	void visitTyped(ICPackVisitor & visitor) override;
 
 	template <typename Handler> void serialize(Handler & h)
 	{
-		if(!h.hasFeature(Handler::Version::NEW_HORIZONS_PORTAL_SOURCE))
-			throw std::runtime_error(h.saving
-				? "Portal source state requires the new wire format"
-				: "Portal source state is unavailable in the old wire format");
-		if(h.saving && (townId == ObjectInstanceID::NONE || sourceDwellingId == ObjectInstanceID::NONE || lastSelectionWeek < 0))
+		if(h.saving && (townId == ObjectInstanceID::NONE || sourceDwellingId == ObjectInstanceID::NONE || lastSelectionWeek < 0
+			|| selectionsThisWeek < 1 || selectionsThisWeek > 6))
 			throw std::runtime_error("Invalid Portal source state packet");
 		h & townId;
 		h & sourceDwellingId;
 		h & lastSelectionWeek;
+		h & selectionsThisWeek;
+		if(selectionsThisWeek < 1 || selectionsThisWeek > 6)
+			throw std::runtime_error("Invalid Portal source selection count");
 		if(!h.saving && (townId == ObjectInstanceID::NONE || sourceDwellingId == ObjectInstanceID::NONE || lastSelectionWeek < 0))
 			throw std::runtime_error("Invalid Portal source state packet");
 	}
@@ -2383,8 +2213,6 @@ struct DLL_LINKAGE SetNewHorizonsSageGuildVisit : public CPackForClient
 	}
 	template <typename Handler> void serialize(Handler & h)
 	{
-		if(!h.hasFeature(Handler::Version::NEW_HORIZONS_SAGE_GUILD_VISITS))
-			throw std::runtime_error("New Horizons Sage visit requires the new wire format");
 		if(h.saving && !hasValidState())
 			throw std::runtime_error("Invalid New Horizons Sage visit packet");
 		h & hero;
@@ -2404,8 +2232,6 @@ struct DLL_LINKAGE SetNewHorizonsScholarMeeting : public CPackForClient
 	bool hasValidState() const { return first.hasValue() && second.hasValue() && first < second && week >= 0; }
 	template <typename Handler> void serialize(Handler & h)
 	{
-		if(!h.hasFeature(Handler::Version::NEW_HORIZONS_LEARNING_SCHOLAR))
-			throw std::runtime_error("New Horizons Scholar meeting requires the new wire format");
 		if(h.saving && !hasValidState())
 			throw std::runtime_error("Invalid New Horizons Scholar meeting packet");
 		h & first;
@@ -2446,21 +2272,10 @@ struct DLL_LINKAGE SetNewHorizonsLearningMentorState : public CPackForClient
 	{
 		if(h.saving && !hasValidState())
 			throw std::runtime_error("Invalid New Horizons Learning Mentor state packet");
-		if(h.saving && !h.hasFeature(Handler::Version::NEW_HORIZONS_LEARNING_MENTOR))
-			throw std::runtime_error("New Horizons Learning Mentor packet requires the new wire format");
-		if(h.saving && !h.hasFeature(Handler::Version::NEW_HORIZONS_LEARNING_MASTER_TEACHER)
-			&& recipientIds[0] != ObjectInstanceID::NONE)
-			throw std::runtime_error("New Horizons Master Teacher packet requires the new wire format");
 
 		h & heroId;
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_LEARNING_MENTOR))
-			h & lastUseWeek;
-		else if(!h.saving)
-			lastUseWeek = -1;
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_LEARNING_MASTER_TEACHER))
-			h & recipientIds;
-		else if(!h.saving)
-			recipientIds = {ObjectInstanceID::NONE, ObjectInstanceID::NONE};
+		h & lastUseWeek;
+		h & recipientIds;
 		if(!h.saving && !hasValidState())
 			throw std::runtime_error("Invalid New Horizons Learning Mentor state packet");
 	}
@@ -2489,33 +2304,36 @@ struct DLL_LINKAGE SetNewHorizonsDiplomacyState : public CPackForClient
 
 	template <typename Handler> void serialize(Handler & h)
 	{
-		if(h.saving && !h.hasFeature(Handler::Version::NEW_HORIZONS_DIPLOMACY_WEEKLY_STATE))
-			throw std::runtime_error("New Horizons Diplomacy state packet requires the new wire format");
-		if(h.saving && !h.hasFeature(Handler::Version::NEW_HORIZONS_RECRUITMENT_PACT_STATE)
-			&& pactExpiryDay != -1)
-			throw std::runtime_error("New Horizons Recruitment Pact packet state requires the new wire format");
 		if(h.saving && !hasValidState())
 			throw std::runtime_error("Invalid New Horizons Diplomacy state packet");
 
 		h & heroId;
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_DIPLOMACY_WEEKLY_STATE))
-		{
-			h & peacemakerLastWeek;
-			h & pacifiedCreatureId;
-			h & tributeLastWeek;
-		}
-		else if(!h.saving)
-		{
-			peacemakerLastWeek = -1;
-			pacifiedCreatureId = ObjectInstanceID::NONE;
-			tributeLastWeek = -1;
-		}
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_RECRUITMENT_PACT_STATE))
-			h & pactExpiryDay;
-		else if(!h.saving)
-			pactExpiryDay = -1;
+		h & peacemakerLastWeek;
+		h & pacifiedCreatureId;
+		h & tributeLastWeek;
+		h & pactExpiryDay;
 		if(!h.saving && !hasValidState())
 			throw std::runtime_error("Invalid New Horizons Diplomacy state packet");
+	}
+};
+
+/// March left carried onto a stack that absorbed other stacks outside an
+/// exchange (the Skeleton Transformer output). March left only falls.
+struct DLL_LINKAGE LowerStackMarchLeft : public CPackForClient
+{
+	ObjectInstanceID army;
+	SlotID slot;
+	int32_t day = -1;
+	int32_t marchLeft = 10000;
+
+	void visitTyped(ICPackVisitor & visitor) override;
+
+	template <typename Handler> void serialize(Handler & h)
+	{
+		h & army;
+		h & slot;
+		h & day;
+		h & marchLeft;
 	}
 };
 
@@ -2531,13 +2349,8 @@ struct DLL_LINKAGE SetNewHorizonsDemonicReserve : public CPackForClient
 
 	template <typename Handler> void serialize(Handler & h)
 	{
-		if(h.saving && !h.hasFeature(Handler::Version::NEW_HORIZONS_DEMONIC_RESERVE))
-			throw std::runtime_error("New Horizons Demonic Reserve requires the new wire format");
 		h & heroId;
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_DEMONIC_RESERVE))
-			h & reserve;
-		else if(!h.saving)
-			reserve.clear();
+		h & reserve;
 	}
 };
 

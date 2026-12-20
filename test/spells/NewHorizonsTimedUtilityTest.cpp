@@ -22,15 +22,17 @@ TEST(NewHorizonsTimedUtilityTest, ConfiguredTimerPreservesFallbackSignAndSingleE
 TEST(NewHorizonsTimedUtilityTest, HolyArmorPreservesConfiguredBaseAndSinglePowerFloor)
 {
 	using newHorizonsMagic::holyArmorReduction;
-	EXPECT_EQ(holyArmorReduction(30, 0, 12650, 25, true, 20), 30);
+	// Magic Resistance min(40, 25 + 0.15 x Spell Power).
 	EXPECT_EQ(holyArmorReduction(25, 0, 12650, 25, true, 20), 25);
-	// floor(14 / 5 * 1.265 * 1.25 * 1.20 * 1.20) = 6.
-	EXPECT_EQ(holyArmorReduction(30, 14, 12650, 25, true, 20), 36);
-	EXPECT_EQ(holyArmorReduction(25, 14, 12650, 25, true, 20), 31);
-	EXPECT_EQ(holyArmorReduction(30, 1000, 12650, 25, true, 20), 60);
-	EXPECT_EQ(holyArmorReduction(30, 4, 10000, 0, false), 30);
-	EXPECT_EQ(holyArmorReduction(30, 5, 10000, 0, false), 31);
-	EXPECT_THROW(holyArmorReduction(30, 10, 10000, 0, false, -1), std::invalid_argument);
+	EXPECT_EQ(holyArmorReduction(25, 0, 10000, 0, false), 25);
+	EXPECT_EQ(holyArmorReduction(25, 40, 10000, 0, false), 31);
+	EXPECT_EQ(holyArmorReduction(25, 100, 10000, 0, false), 40);
+	// floor(14 x 3 / 20 x 1.265 x 1.25 x 1.20 x 1.20) = 4.
+	EXPECT_EQ(holyArmorReduction(25, 14, 12650, 25, true, 20), 29);
+	EXPECT_EQ(holyArmorReduction(25, 1000, 12650, 25, true, 20), 40);
+	EXPECT_EQ(holyArmorReduction(25, 6, 10000, 0, false), 25);
+	EXPECT_EQ(holyArmorReduction(25, 7, 10000, 0, false), 26);
+	EXPECT_THROW(holyArmorReduction(25, 10, 10000, 0, false, -1), std::invalid_argument);
 }
 
 TEST(NewHorizonsTimedUtilityTest, ForgetfulnessCapsBeforeExtendAndEchoedDuration)
@@ -53,7 +55,11 @@ TEST(NewHorizonsTimedUtilityTest, ForgetfulnessCapsBeforeExtendAndEchoedDuration
 
 TEST(TimedUtility, HeavenlyGaleKeepsFixedReductionOutsideAegisAndRecipientPowerRatios)
 {
-	EXPECT_EQ(newHorizonsMagic::heavenlyGaleReductionBasisPoints(0, 14500, 30, true, 25), 5000);
-	EXPECT_EQ(newHorizonsMagic::heavenlyGaleReductionBasisPoints(1, 10000, 0, true, 25), 5022);
-	EXPECT_EQ(newHorizonsMagic::heavenlyGaleReductionBasisPoints(10000, 14500, 30, true, 25), 8000);
+	// Ranged Resistance min(35, 25 + 0.10 x Spell Power), in basis points.
+	EXPECT_EQ(newHorizonsMagic::heavenlyGaleReductionBasisPoints(0, 14500, 30, true, 25), 2500);
+	EXPECT_EQ(newHorizonsMagic::heavenlyGaleReductionBasisPoints(40, 10000, 0, false), 2900);
+	EXPECT_EQ(newHorizonsMagic::heavenlyGaleReductionBasisPoints(100, 10000, 0, false), 3500);
+	// 10 x 1.20 x 1.25 = 15.
+	EXPECT_EQ(newHorizonsMagic::heavenlyGaleReductionBasisPoints(1, 10000, 0, true, 25), 2515);
+	EXPECT_EQ(newHorizonsMagic::heavenlyGaleReductionBasisPoints(10000, 14500, 30, true, 25), 3500);
 }

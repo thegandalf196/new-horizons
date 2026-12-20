@@ -31,7 +31,7 @@
 		"levels": {
 			"none": {
 				"range": "0",
-				"description": "Launch a focused Sorcery missile at one enemy stack. Base damage follows the saved Magic Missile formula, before normal immunities, resistance and damage modifiers.",
+				"description": "Launch a focused Sorcery missile at one enemy stack. Base damage follows the saved Magic Missile formula, before immunities, Magic Resistance and damage modifiers.",
 				"cost": 5,
 				"power": 20,
 				"battleEffects": {"directDamage": {"type": "damage"}},
@@ -39,7 +39,7 @@
 			},
 			"basic": {
 				"range": "0",
-				"description": "Launch a focused Sorcery missile at one enemy stack. Base damage follows the saved Magic Missile formula, before normal immunities, resistance and damage modifiers.",
+				"description": "Launch a focused Sorcery missile at one enemy stack. Base damage follows the saved Magic Missile formula, before immunities, Magic Resistance and damage modifiers.",
 				"cost": 5,
 				"power": 20,
 				"battleEffects": {"directDamage": {"type": "damage"}},
@@ -47,7 +47,7 @@
 			},
 			"advanced": {
 				"range": "0",
-				"description": "Launch a focused Sorcery missile at one enemy stack. Base damage follows the saved Magic Missile formula, before normal immunities, resistance and damage modifiers.",
+				"description": "Launch a focused Sorcery missile at one enemy stack. Base damage follows the saved Magic Missile formula, before immunities, Magic Resistance and damage modifiers.",
 				"cost": 5,
 				"power": 20,
 				"battleEffects": {"directDamage": {"type": "damage"}},
@@ -55,7 +55,7 @@
 			},
 			"expert": {
 				"range": "0",
-				"description": "Launch a focused Sorcery missile at one enemy stack. Base damage follows the saved Magic Missile formula, before normal immunities, resistance and damage modifiers.",
+				"description": "Launch a focused Sorcery missile at one enemy stack. Base damage follows the saved Magic Missile formula, before immunities, Magic Resistance and damage modifiers.",
 				"cost": 5,
 				"power": 20,
 				"battleEffects": {"directDamage": {"type": "damage"}},

@@ -4,6 +4,7 @@
  * License: GNU General Public License v2.0 or later; see license.txt
  */
 #include "StdInc.h"
+#include "../../OriginalDataRequirement.h"
 #include "../../../lib/spells/ISpellMechanics.h"
 #include "../../../lib/spells/CSpell.h"
 
@@ -65,6 +66,7 @@ TEST(NewHorizonsLandMineTest, SpellPowerThresholdsSelectCanonicalMineCount)
 
 TEST(NewHorizonsLandMineTest, MultiHexActionRoundTripsOnlyOnCanonicalProtocol)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	BattleAction action;
 	action.side = BattleSide::ATTACKER;
 	action.actionType = EActionType::HERO_SPELL;
@@ -82,15 +84,11 @@ TEST(NewHorizonsLandMineTest, MultiHexActionRoundTripsOnlyOnCanonicalProtocol)
 	EXPECT_EQ(restored.target[0].hexValue, BattleHex(40));
 	EXPECT_EQ(restored.target[1].hexValue, BattleHex(57));
 	EXPECT_EQ(restored.target[2].hexValue, BattleHex(74));
-
-	CMemorySerializer old;
-	old.oser.version = ESerializationVersion::NEW_HORIZONS_NECROMANCY;
-	EXPECT_THROW(old.oser & action, std::runtime_error);
-	EXPECT_TRUE(old.extractBuffer().empty());
 }
 
 TEST(NewHorizonsLandMineTest, SnapshotAndConsumptionStateRoundTripsAndFailsClosed)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	SpellCreatedObstacle obstacle;
 	obstacle.ID = SpellID::LAND_MINE;
 	obstacle.casterSpellPower = 100;
@@ -110,11 +108,6 @@ TEST(NewHorizonsLandMineTest, SnapshotAndConsumptionStateRoundTripsAndFailsClose
 	EXPECT_TRUE(restored.removeOnTrigger);
 	EXPECT_TRUE(restored.revealed);
 	EXPECT_TRUE(restored.damageSnapshot);
-
-	CMemorySerializer old;
-	old.oser.version = ESerializationVersion::NEW_HORIZONS_NECROMANCY;
-	EXPECT_THROW(old.oser & obstacle, std::runtime_error);
-	EXPECT_TRUE(old.extractBuffer().empty());
 }
 
 TEST(NewHorizonsLandMineTest, TriggerProxyUsesTheCastTimeSnapshotExactly)

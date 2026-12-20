@@ -3,6 +3,7 @@
  * License: GNU General Public License v2.0 or later; see license.txt
  */
 #include "StdInc.h"
+#include "NewHorizonsConfluxCombatSpecialties.h"
 #include <algorithm>
 #include <limits>
 #include "NewHorizonsLivingInferno.h"
@@ -93,8 +94,7 @@ Trail capture(const CBattleInfoCallback & battle, const battle::Unit * source, b
 	if(!newHorizonsHeroes::hasLivingInferno(hero))
 		return result;
 	const auto policy = hero->compiledDevelopment()->livingInferno;
-	result.damage = static_cast<int>(std::min<int64_t>(std::numeric_limits<int>::max(),
-		static_cast<int64_t>(source->getCount()) * policy->damagePerCreature));
+	result.damage = newHorizonsConfluxCombat::livingInfernoDamage(hero, static_cast<int64_t>(source->getCount()) * policy->damagePerCreature);
 	result.rounds = policy->durationRounds;
 	result.side = source->unitSide();
 	result.casterSide = battle.playerToSide(battle.battleGetOwner(source));

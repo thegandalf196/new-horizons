@@ -20,23 +20,9 @@ struct DLL_LINKAGE LeadershipComposition
 		if(!captured && (regimentalOrganization || combinedArms))
 			throw std::runtime_error("Leadership composition flags require a captured army");
 	}
-	void validateSerialization(bool supported) const
-	{
-		validate();
-		if(!supported && captured)
-			throw std::runtime_error("Cannot discard battle-start Leadership composition");
-	}
-
 	template<typename Handler> void serialize(Handler & h)
 	{
-		if(h.saving) validateSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_LEADERSHIP_EFFICIENCY));
-		if(!h.hasFeature(Handler::Version::NEW_HORIZONS_LEADERSHIP_EFFICIENCY))
-		{
-			if(h.saving && captured)
-				throw std::runtime_error("Cannot discard battle-start Leadership composition");
-			if(!h.saving) *this = {};
-			return;
-		}
+		if(h.saving) validate();
 		h & captured;
 		h & regimentalOrganization;
 		h & combinedArms;

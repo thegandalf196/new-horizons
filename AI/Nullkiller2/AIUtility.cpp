@@ -35,6 +35,7 @@
 #include "../../lib/bonuses/Propagators.h"
 #include "../../lib/spells/CSpellHandler.h"
 #include "../../lib/spells/NewHorizonsSpellAvailability.h"
+#include "../../lib/entities/hero/NewHorizonsRampartSpecialties.h"
 
 #include <vcmi/CreatureService.h>
 
@@ -488,6 +489,8 @@ int32_t getArtifactBonusScoreImpl(const std::shared_ptr<Bonus> & bonus)
 			return bonus->val * 200;
 		case BonusType::MAGIC_RESISTANCE:
 			return bonus->val * 400;
+		case BonusType::RESISTANCE: // basis points: the same worth per point as the older percentage
+			return bonus->val * 4;
 		case BonusType::PERCENTAGE_DAMAGE_BOOST:
 			if (bonus->subtype == BonusCustomSubtype::damageTypeRanged)
 				return bonus->val * 200;
@@ -723,7 +726,9 @@ bool shouldVisit(const Nullkiller * aiNk, const CGHeroInstance * hero, const CGO
 		if(relations != PlayerRelations::ENEMIES)
 		{
 			const auto * town = dynamic_cast<const CGTownInstance *>(obj);
-			return town && townMusterArmyReward(aiNk, hero, town) > 0;
+			// Jenova's Patroness pays on her first entry each week; not while she is already inside.
+			return town && (townMusterArmyReward(aiNk, hero, town) > 0
+				|| !newHorizonsHeroes::patronessOnNextEntry(*hero, *town).empty());
 		}
 		return true;
 	case Obj::HERO:

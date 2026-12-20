@@ -11,12 +11,15 @@
 
 #include "CScenarioInfoScreen.h"
 #include "OptionsTab.h"
+#include "NewHorizonsOptionsTab.h"
 
 #include "../CPlayerInterface.h"
 #include "../GameEngine.h"
 #include "../GameInstance.h"
 #include "../gui/Shortcut.h"
 #include "../widgets/Buttons.h"
+#include "../render/Colors.h"
+#include "../render/EFont.h"
 
 #include "../../lib/callback/CCallback.h"
 #include "../../lib/texts/CGeneralTextHandler.h"
@@ -42,6 +45,20 @@ CScenarioInfoScreen::CScenarioInfoScreen()
 	opt = std::make_shared<OptionsTab>();
 	opt->recActions = UPDATE | SHOWALL;
 	opt->recreate();
+	// Read-only New Horizons match rules (Leadership mode, neutral army size).
+	newHorizonsOptions = std::make_shared<NewHorizonsOptionsTab>();
+	newHorizonsOptions->recreate();
+	newHorizonsOptions->disable();
+	buttonNewHorizonsOptions = std::make_shared<CButton>(Point(619, 510), AnimationPath::builtin("GSPButton2Arrow"),
+		CButton::tooltipLocalized("vcmi.optionsTab.newHorizonsOptions"), [this]()
+	{
+		const bool showRules = !newHorizonsOptions->isActive();
+		newHorizonsOptions->setEnabled(showRules);
+		opt->setEnabled(!showRules);
+		redraw();
+	});
+	buttonNewHorizonsOptions->setTextOverlay(LIBRARY->generaltexth->translate("vcmi.optionsTab.newHorizonsOptions.hover"),
+		FONT_SMALL, Colors::WHITE);
 	card->changeSelection();
 
 	card->iconDifficulty->setSelected(getCurrentDifficulty());

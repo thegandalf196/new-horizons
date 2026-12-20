@@ -5,10 +5,8 @@
  */
 #include "StdInc.h"
 #include "../../PerkTestSetup.h"
+#include "../../hero/NewHorizonsHeroRulesFixture.h"
 #include "HeroCommandFixture.h"
-#include "../../../AI/BattleAI/StackWithBonuses.h"
-#include "../../../AI/BattleAI/BattleEvaluator.h"
-#include "../../../AI/BattleAI/SpellTargetsEvaluator.h"
 #include "../../../lib/callback/CBattleCallback.h"
 #include "../../../lib/CRandomGenerator.h"
 #include "../../../lib/battle/CPlayerBattleCallback.h"
@@ -22,7 +20,6 @@
 #include "../../../lib/spells/BattleSpellMechanics.h"
 #include "../../../lib/spells/CSpell.h"
 #include "../../../lib/spells/NewHorizonsMagic.h"
-#include "../../../AI/BattleAI/HypotheticBattle.h"
 
 namespace
 {
@@ -87,6 +84,14 @@ protected:
 			magic["spells"][CONFUSION]["active"].Bool() = privateActive;
 		newHorizonsMagic::validateRules(magic);
 		map->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, std::move(magic));
+		if(!useShippedRegistration && !privateActive)
+		{
+			// Ayden and Terek's replacement books require the active Confusion roster.
+			JsonNode heroes = map->getSettings().getValue(EGameSettings::HEROES_NEW_HORIZONS);
+			heroes["startingSkills"].Struct().erase("startingBookReplacements");
+			heroes.setOverrideFlag(true);
+			map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, heroes);
+		}
 		JsonNode perks(JsonPath::builtin("config/newHorizonsPerks"));
 		if(confounder && !useShippedRegistration)
 		{
@@ -100,6 +105,8 @@ protected:
 			if(!found) throw std::runtime_error("Confounder registry entry missing");
 		}
 		map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS, std::move(perks));
+		if(!useCommands)
+			captureLegacyPerkOfferPolicy(*map); // The final local override replaced the legacy offer policy.
 		JsonNode badChance;
 		for(int i = 0; i < 10; ++i) badChance.Vector().emplace_back(100);
 		map->overrideGameSetting(EGameSettings::COMBAT_BAD_MORALE_CHANCE, badChance);
@@ -200,6 +207,9 @@ TEST_F(NewHorizonsConfusionApplicationTest, ExplicitInactiveProfileRejectsBefore
 {
 	privateActive = false;
 	ASSERT_NO_FATAL_FAILURE(prepare());
+	const auto & active = attackerSideHero->getMagicRules()["spells"][CONFUSION]["active"];
+	ASSERT_TRUE(active.isBool());
+	ASSERT_FALSE(active.Bool());
 	const auto mana = attackerSideHero->getManaAvailable();
 	EXPECT_FALSE(cast(confusion(), target));
 	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana);
@@ -468,48 +478,6 @@ TEST_F(NewHorizonsConfusionApplicationTest, ConfounderForcedAttackUsesEnemyOnlyO
 	EXPECT_LT(victim->getAvailableHealth(), victimHealth);
 }
 
-TEST_F(NewHorizonsConfusionApplicationTest, DetachedExpectationAndActualAIChoosePaidLegalConfusion)
-{
-	// Exercise Confusion discovery/submission independently of Order ranking;
-	// a higher-valued legal Order is not a failed spell implementation.
-	useCommands = false;
-	ASSERT_NO_FATAL_FAILURE(prepare());
-	for(const auto spell : attackerSideHero->getSpellsInSpellbook())
-		if(spell != confusion()) attackerSideHero->removeSpellFromSpellbook(spell);
-	const auto * shooter = addStack(BattleSide::DEFENDER, creatureByName("core:archer"), BattleHex(10, 2), 100);
-	auto environment = std::make_shared<ConfusionApplicationEnvironment>(gameState());
-	auto callback = std::make_shared<ConfusionAICallback>();
-	callback->onBattleStarted(battle());
-	spells::BattleCast preview(battle(), attackerSideHero, spells::Mode::HERO, confusion().toSpell());
-	const auto mechanics = confusion().toSpell()->battleMechanics(&preview);
-	const auto hp = friendly->getAvailableHealth();
-	const auto mana = attackerSideHero->getManaAvailable();
-	auto * rng = dynamic_cast<CRandomGenerator *>(&gameHandler->getRandomGenerator());
-	ASSERT_NE(rng, nullptr);
-	const auto randomBefore = randomState(*rng);
-	const auto expected = SpellTargetEvaluator::confusionExpectedActivationValue(mechanics.get(),
-		spells::Target{spells::Destination(shooter)}, environment.get());
-	ASSERT_TRUE(expected);
-	EXPECT_GT(*expected, 0);
-	EXPECT_FALSE(shooter->confusionState.pending);
-	EXPECT_EQ(friendly->getAvailableHealth(), hp);
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana);
-	BattleEvaluator evaluator(environment, callback, friendly, PlayerColor(0), BattleID(0), BattleSide::ATTACKER, 1.0f, 2);
-	evaluator.selectStackAction(friendly);
-	ASSERT_TRUE(evaluator.canCastSpell());
-	ASSERT_TRUE(evaluator.attemptCastingSpell(friendly));
-	ASSERT_EQ(callback->submitted.size(), 1);
-	EXPECT_EQ(randomState(*rng), randomBefore);
-	const auto & action = callback->submitted.front();
-	ASSERT_EQ(action.spell, confusion());
-	const auto aim = action.getTarget(battle());
-	ASSERT_EQ(aim.size(), 1);
-	ASSERT_NE(aim.front().unitValue, nullptr);
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana);
-	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), action));
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - battle()->battleGetSpellCost(confusion().toSpell(), attackerSideHero));
-	EXPECT_TRUE(aim.front().unitValue->hasBonusOfType(BonusType::CONFUSION_PENDING));
-}
 
 
 
@@ -525,56 +493,4 @@ TEST_F(NewHorizonsConfusionApplicationTest, ActualDispelRemovesPendingMarkerAndR
 	EXPECT_EQ(target->confusionState.previousResolved, battle::ConfusionBehavior::ATTACK);
 }
 
-TEST_F(NewHorizonsConfusionApplicationTest, DetachedActualEffectProducerRemovesBerserkAndKeepsLiveBattleUnchanged)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare());
-	berserk(target);
-	history(battle::ConfusionBehavior::WANDER);
-	ConfusionApplicationEnvironment env(gameState());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	auto model = std::make_shared<HypotheticBattle>(&env, callback);
-	auto projected = model->getForUpdate(target->unitId());
-	spells::BattleCast cast(model.get(), attackerSideHero, spells::Mode::HERO, confusion().toSpell());
-	const auto mechanics = confusion().toSpell()->battleMechanics(&cast);
-	spells::Target aim{spells::Destination(projected.get())};
-	ASSERT_TRUE(mechanics->canBeCastAt(aim));
-	mechanics->castEval(model->getServerCallback(), aim);
-	EXPECT_TRUE(projected->confusionState.pending);
-	EXPECT_EQ(projected->confusionState.previousResolved, battle::ConfusionBehavior::WANDER);
-	EXPECT_TRUE(projected->hasBonusOfType(BonusType::CONFUSION_PENDING));
-	EXPECT_FALSE(projected->hasBonusOfType(BonusType::ATTACKS_NEAREST_CREATURE));
-	EXPECT_FALSE(target->confusionState.pending);
-	EXPECT_TRUE(target->hasBonusOfType(BonusType::ATTACKS_NEAREST_CREATURE));
-}
 
-TEST_F(NewHorizonsConfusionApplicationTest, InvalidAndOldMarkerPacketRejectBeforeAnyPayload)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare());
-	const Bonus valid = newHorizonsConfusionControl::pendingMarker(confusion(), PlayerColor(0), false);
-	SetStackEffect packet;
-	packet.battleID = BattleID(0);
-	packet.toAdd.emplace_back(target->unitId(), std::vector<Bonus>{valid});
-	CMemorySerializer current;
-	ASSERT_NO_THROW(current.oser & packet);
-	SetStackEffect restored;
-	ASSERT_NO_THROW(current.iser & restored);
-	ASSERT_EQ(restored.toAdd.size(), 1);
-	ASSERT_EQ(restored.toAdd.front().second.size(), 1);
-	EXPECT_TRUE(newHorizonsConfusionControl::isPendingMarker(&restored.toAdd.front().second.front()));
-	CMemorySerializer old;
-	old.oser.version = ESerializationVersion::NEW_HORIZONS_CONFUSION_STATE;
-	EXPECT_THROW(old.oser & packet, std::runtime_error);
-	EXPECT_TRUE(old.extractBuffer().empty());
-	Bonus oldMarker = valid;
-	CMemorySerializer oldBonus;
-	oldBonus.oser.version = ESerializationVersion::NEW_HORIZONS_CONFUSION_STATE;
-	EXPECT_THROW(oldBonus.oser & oldMarker, std::runtime_error);
-	EXPECT_TRUE(oldBonus.extractBuffer().empty());
-	for(const int value : {0, 3})
-	{
-		packet.toAdd.front().second.front().val = value;
-		CMemorySerializer invalid;
-		EXPECT_THROW(invalid.oser & packet, std::runtime_error);
-		EXPECT_TRUE(invalid.extractBuffer().empty());
-	}
-}

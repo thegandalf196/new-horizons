@@ -4,6 +4,7 @@
  */
 #include "StdInc.h"
 #include "BattleTestFixture.h"
+#include "../../spells/HistoricalCrusadeRules.h"
 #include "../../SpellPointTestUtils.h"
 #include "../../../server/CGameHandler.h"
 
@@ -34,24 +35,10 @@ JsonNode certainLuck()
 
 JsonNode savedV2Rules()
 {
-	JsonNode rules(JsonPath::builtin("config/newHorizonsMagic"));
-	rules["rulesetVersion"].Integer() = newHorizonsMagic::DIRECT_DAMAGE_RULESET_VERSION;
-	rules.Struct().erase("schoolRankPowerCoefficientPercent");
-	rules.Struct().erase("spellcraftEfficiencyPercent");
-	for(auto & [name, spell] : rules["spells"].Struct())
-	{
-		(void)name;
-		spell.Struct().erase("selectedPlacement");
-		spell.Struct().erase("rawSpellPowerPerPatch");
-		spell.Struct().erase("earthquake");
-		spell.Struct().erase("structures");
-		if(spell.Struct().contains("variant"))
-		{
-			spell.Struct().erase("variant");
-			spell["active"].Bool() = false;
-		}
-	}
+	auto rules = historicalCrusadeRules(JsonNode(JsonPath::builtin("config/newHorizonsMagic")),
+		newHorizonsMagic::DIRECT_DAMAGE_RULESET_VERSION);
 	newHorizonsMagic::validateRules(rules);
+	rules.setOverrideFlag(true);
 	return rules;
 }
 
@@ -74,6 +61,13 @@ protected:
 		const JsonNode rules = magicVersion == newHorizonsMagic::CURRENT_RULESET_VERSION
 			? JsonNode(JsonPath::builtin("config/newHorizonsMagic")) : savedV2Rules();
 		loaded->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, rules);
+		if(magicVersion != newHorizonsMagic::CURRENT_RULESET_VERSION)
+		{
+			auto heroes = loaded->getSettings().getValue(EGameSettings::HEROES_NEW_HORIZONS);
+			heroes["startingSkills"].Struct().erase("startingBookReplacements");
+			heroes.setOverrideFlag(true);
+			loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, heroes);
+		}
 		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS,
 			JsonNode(JsonPath::builtin("config/newHorizonsPerks")));
 		loaded->overrideGameSetting(EGameSettings::COMBAT_GOOD_LUCK_CHANCE, certainLuck());
@@ -164,8 +158,8 @@ TEST_F(NewHorizonsMisfortuneTest, SavedV3FormulaAddsFractionalChanceMultiplierAn
 	EXPECT_EQ(chance->val, 5000) << "75% minus 0.25 percentage points per Spell Power";
 	EXPECT_EQ(luckCap->duration, BonusDuration::N_TURNS);
 	EXPECT_EQ(chance->duration, BonusDuration::N_TURNS);
-	EXPECT_EQ(luckCap->turnsRemain, 3);
-	EXPECT_EQ(chance->turnsRemain, 3) << "2 + floor(100 / 80), capped at four before cast adjustments";
+	EXPECT_EQ(luckCap->turnsRemain, 4);
+	EXPECT_EQ(chance->turnsRemain, 4) << "3 + floor(100 / 80), capped at four before cast adjustments";
 	EXPECT_EQ(target->favorableCreatureAbilityChanceBasisPoints(40), 2000);
 }
 
@@ -194,7 +188,7 @@ TEST_F(NewHorizonsMisfortuneTest, SchoolAndSpellcraftScaleOnlyTheSpellPowerTerms
 	EXPECT_EQ(chance->val, 5287)
 		<< "Only the floor(25 x Spell Power) term receives the 126.5% coefficient";
 	EXPECT_EQ(luckCap->val, 0) << "School and Spellcraft do not change Misfortune's fixed Luck cap";
-	EXPECT_EQ(chance->turnsRemain, 3);
+	EXPECT_EQ(chance->turnsRemain, 4) << "3 + floor(70 x 1.265 / 80)";
 }
 
 TEST_F(NewHorizonsMisfortuneTest, UnselectedMisfortuneWeaverDoesNotChangeTheBaseCurve)
@@ -289,8 +283,8 @@ TEST_F(NewHorizonsMisfortuneTest, OrdinaryExpiryRemovesBothTimedEffects)
 	const auto * initialChance = misfortuneBonus(target, BonusType::FAVORABLE_CREATURE_CHANCE_MULTIPLIER_BASIS_POINTS);
 	ASSERT_NE(initialLuck, nullptr);
 	ASSERT_NE(initialChance, nullptr);
-	ASSERT_EQ(initialLuck->turnsRemain, 2);
-	ASSERT_EQ(initialChance->turnsRemain, 2);
+	ASSERT_EQ(initialLuck->turnsRemain, 3) << "3 rounds at Spell Power 0";
+	ASSERT_EQ(initialChance->turnsRemain, 3);
 	const auto startingRound = battle()->getRound();
 	ASSERT_GE(startingRound, 1) << "beginCombat has already started the first real round";
 	endRound();
@@ -299,10 +293,12 @@ TEST_F(NewHorizonsMisfortuneTest, OrdinaryExpiryRemovesBothTimedEffects)
 	const auto * remainingChance = misfortuneBonus(target, BonusType::FAVORABLE_CREATURE_CHANCE_MULTIPLIER_BASIS_POINTS);
 	ASSERT_NE(remainingLuck, nullptr);
 	ASSERT_NE(remainingChance, nullptr);
-	EXPECT_EQ(remainingLuck->turnsRemain, 1);
-	EXPECT_EQ(remainingChance->turnsRemain, 1);
+	EXPECT_EQ(remainingLuck->turnsRemain, 2);
+	EXPECT_EQ(remainingChance->turnsRemain, 2);
 	endRound();
-	EXPECT_EQ(battle()->getRound(), startingRound + 2);
+	ASSERT_FALSE(misfortuneBonuses(target)->empty());
+	endRound();
+	EXPECT_EQ(battle()->getRound(), startingRound + 3);
 	EXPECT_TRUE(misfortuneBonuses(target)->empty());
 }
 

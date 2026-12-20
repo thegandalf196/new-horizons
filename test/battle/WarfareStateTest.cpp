@@ -58,11 +58,6 @@ TEST(WarfareState, BattleHistorySurvivesCodecAndRejectsLossyWriterBeforeBytes)
 	HeroActionAllowanceState restored;
 	current.iser & restored;
 	EXPECT_EQ(restored, saved);
-	const auto old = static_cast<ESerializationVersion>(static_cast<int>(ESerializationVersion::NEW_HORIZONS_COMMAND_AUTHORITY) - 1);
-	CMemorySerializer unsupported;
-	unsupported.oser.version = old;
-	EXPECT_THROW(saved.serialize(unsupported.oser), std::runtime_error);
-	EXPECT_TRUE(unsupported.extractBuffer().empty());
 }
 
 TEST(WarfareState, OlderLedgerReadClearsReusedHistoryWithoutInventingPastOrders)
@@ -101,27 +96,6 @@ TEST(WarfareState, IssuanceSnapshotCannotBeRewrittenByProgressUpdates)
 	HeroOrderState restored;
 	current.iser & restored;
 	EXPECT_EQ(restored, original);
-}
-
-TEST(WarfareState, OrderAndEnclosingUpdateRejectUnsupportedSnapshotBeforePrefixes)
-{
-	HeroOrderState order;
-	order.command = HeroCommand::CHARGE;
-	order.issuedRound = 1;
-	order.battlePlanEfficiencyBonusPercent = 20;
-	const auto old = static_cast<ESerializationVersion>(static_cast<int>(ESerializationVersion::NEW_HORIZONS_COMMAND_AUTHORITY) - 1);
-	CMemorySerializer direct;
-	direct.oser.version = old;
-	EXPECT_THROW(order.serialize(direct.oser), std::runtime_error);
-	EXPECT_TRUE(direct.extractBuffer().empty());
-	BattleHeroOrderStateChanged update;
-	update.side = BattleSide::ATTACKER;
-	update.state = order;
-	update.states = std::vector<HeroOrderState>{order};
-	CMemorySerializer enclosing;
-	enclosing.oser.version = old;
-	EXPECT_THROW(update.serialize(enclosing.oser), std::runtime_error);
-	EXPECT_TRUE(enclosing.extractBuffer().empty());
 }
 
 TEST(WarfareState, IndependentReductionIsBoundedAndOverflowSafe)

@@ -35,6 +35,11 @@ public:
 	std::shared_ptr<CPlayerBattleCallback> getBattle(const BattleID & battleID) override;
 	std::optional<PlayerColor> getPlayerID() const override;
 
+	/// See IClient::awaitsRequestsBefore: take a mark when an asynchronous event is seen,
+	/// then wait while requestsPendingBefore(mark) to receive all of that event's consequences.
+	int requestMark();
+	bool requestsPendingBefore(int mark);
+
 	void onBattleStarted(const IBattleInfo * info);
 	void onBattleEnded(const BattleID & battleID);
 	std::map<BattleID, std::shared_ptr<CPlayerBattleCallback>> getActiveBattles();

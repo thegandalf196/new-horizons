@@ -6,20 +6,36 @@
 #include "BattleStacksController.h"
 #include "CreatureAnimation.h"
 #include "ThunarRangedPresentation.h"
+#include "StormHeraldRangedPresentation.h"
+#include "../../lib/battle/CPlayerBattleCallback.h"
 #include "../../lib/CStack.h"
 #include "../../lib/battle/NewHorizonsCreatureSpecialtyCapabilities.h"
 
 namespace
 {
-ECreatureAnimType shootingGroup(const CStack & stack, const CreatureAnimation & animation, ECreatureAnimType requested, bool focusConverted)
+ECreatureAnimType shootingGroup(const CBattleInfoCallback & callback, const CStack & stack, const CreatureAnimation & animation, ECreatureAnimType requested, bool focusConverted, bool obeliskGaze)
 {
+	if(obeliskGaze)
+	{
+		const auto attack = requested == ECreatureAnimType::SHOOT_UP ? ECreatureAnimType::ATTACK_UP
+			: requested == ECreatureAnimType::SHOOT_DOWN ? ECreatureAnimType::ATTACK_DOWN : ECreatureAnimType::ATTACK_FRONT;
+		return animation.framesInGroup(attack) != 0 ? attack : ECreatureAnimType::ATTACK_FRONT;
+	}
+	const auto stormGroup = stormHeraldRangedPresentation::shootingGroup(callback, stack, animation, requested);
+	if(stormGroup != requested)
+		return stormGroup;
 	if(focusConverted && animation.framesInGroup(requested) == 0)
 	{
 		const auto attack = requested == ECreatureAnimType::SHOOT_UP ? ECreatureAnimType::ATTACK_UP
 			: requested == ECreatureAnimType::SHOOT_DOWN ? ECreatureAnimType::ATTACK_DOWN : ECreatureAnimType::ATTACK_FRONT;
 		return animation.framesInGroup(attack) != 0 ? attack : ECreatureAnimType::ATTACK_FRONT;
 	}
-	return thunarRangedPresentation::shootingGroup(stack, animation, requested);
+	const auto group = thunarRangedPresentation::shootingGroup(stack, animation, requested);
+	// A shooter without native shooting frames (Priestess, Archpriestess) casts its
+	// shot with the flourish pose, in which the rider raises her sword.
+	if(animation.framesInGroup(group) == 0 && animation.framesInGroup(ECreatureAnimType::MOUSEON) > 0)
+		return ECreatureAnimType::MOUSEON;
+	return group;
 }
 }
 
@@ -147,19 +163,24 @@ RangedAttackAnimation::~RangedAttackAnimation()
 }
 
 ShootingAnimation::ShootingAnimation(BattleInterface & owner, const CStack * attacker, BattleHex _dest, const CStack * _attacked,
-	bool focusRanged, bool focusConverted)
+	bool focusRanged, bool focusConverted, bool broodReach, bool gaze)
 	: RangedAttackAnimation(owner, attacker, _dest, _attacked),
-	  focusMagicRanged(focusRanged), focusMagicConverted(focusConverted)
+	  focusMagicRanged(focusRanged), focusMagicConverted(focusConverted), mutatedBroodReach(broodReach), obeliskGaze(gaze)
 {
 	logAnim->debug("Created ShootingAnimation for %s", stack->getName());
-	if(focusMagicRanged)
+	if(obeliskGaze)
+		setSound(getCreature()->sounds.attack);
+	else if(stormHeraldRangedPresentation::convertedAir(*owner.getBattle(), *attacker))
+		setSound(CreatureID(CreatureID::decode("core:stormElemental")).toCreature()->sounds.shoot);
+	else if(focusMagicRanged && !stormHeraldRangedPresentation::nativeShot(*owner.getBattle(), *attacker))
 		setSound(AudioPath::builtin("ZELTSHOT.wav"));
 }
 
 bool ShootingAnimation::init()
 {
 	if(focusMagicConverted
-		|| newHorizonsCreatureSpecialtyCapabilities::stonecallerRanged(*attackingStack))
+		|| newHorizonsCreatureSpecialtyCapabilities::stonecallerRanged(*attackingStack)
+		|| stormHeraldRangedPresentation::convertedAir(*owner.getBattle(), *attackingStack))
 	{
 		setAnimationGroup();
 		if(stackAnimation(attackingStack)->framesInGroup(getGroup()) == 0)
@@ -177,6 +198,19 @@ bool ShootingAnimation::init()
 
 void ShootingAnimation::initializeProjectile()
 {
+	if(obeliskGaze)
+	{
+		const auto target = owner.stacksController->getStackPositionAtHex(dest, defendingStack) + Point(225, 225);
+		const int face = stackFacingRight(attackingStack) ? 1 : -1;
+		createProjectile(stackAnimation(attackingStack)->pos.topLeft() + Point(222 + 18 * face, 215), target);
+		return;
+	}
+	if(stormHeraldRangedPresentation::convertedAir(*owner.getBattle(), *attackingStack))
+	{
+		const auto target = owner.stacksController->getStackPositionAtHex(dest, defendingStack) + Point(225, 225);
+		createProjectile(stackAnimation(attackingStack)->pos.topLeft() + Point(225, 225), target);
+		return;
+	}
 	if(focusMagicConverted)
 	{
 		const auto target = owner.stacksController->getStackPositionAtHex(dest, defendingStack) + Point(225, 225);
@@ -195,12 +229,13 @@ void ShootingAnimation::initializeProjectile()
 
 void ShootingAnimation::createProjectile(const Point & from, const Point & dest) const
 {
-	owner.projectilesController->createProjectile(attackingStack, from, dest, focusMagicRanged);
+	const bool nativeStormShot = stormHeraldRangedPresentation::nativeShot(*owner.getBattle(), *attackingStack);
+	owner.projectilesController->createProjectile(attackingStack, from, dest, focusMagicRanged && !nativeStormShot, mutatedBroodReach, obeliskGaze);
 }
 
 void ShootingAnimation::playProjectileImpact()
 {
-	if(focusMagicRanged)
+	if(obeliskGaze || (focusMagicRanged && !stormHeraldRangedPresentation::nativeShot(*owner.getBattle(), *attackingStack)))
 		return;
 	const auto & impact = getCreature()->animation.projectileImpactName;
 	if(!impact.empty() && dest.isValid())
@@ -209,6 +244,9 @@ void ShootingAnimation::playProjectileImpact()
 
 uint32_t ShootingAnimation::getAttackClimaxFrame() const
 {
+	if(const auto frame = stormHeraldRangedPresentation::climaxForShot(*owner.getBattle(), *attackingStack,
+		*stackAnimation(attackingStack), getGroup()))
+		return static_cast<uint32_t>(*frame);
 	if(const auto frame = thunarRangedPresentation::climaxForShot(*attackingStack,
 		*stackAnimation(attackingStack), getGroup()))
 		return static_cast<uint32_t>(*frame);
@@ -226,18 +264,18 @@ uint32_t ShootingAnimation::getAttackClimaxFrame() const
 
 ECreatureAnimType ShootingAnimation::getUpwardsGroup() const
 {
-	return shootingGroup(*attackingStack,
-		*stackAnimation(attackingStack), ECreatureAnimType::SHOOT_UP, focusMagicConverted);
+	return shootingGroup(*owner.getBattle(), *attackingStack,
+		*stackAnimation(attackingStack), ECreatureAnimType::SHOOT_UP, focusMagicConverted, obeliskGaze);
 }
 
 ECreatureAnimType ShootingAnimation::getForwardGroup() const
 {
-	return shootingGroup(*attackingStack,
-		*stackAnimation(attackingStack), ECreatureAnimType::SHOOT_FRONT, focusMagicConverted);
+	return shootingGroup(*owner.getBattle(), *attackingStack,
+		*stackAnimation(attackingStack), ECreatureAnimType::SHOOT_FRONT, focusMagicConverted, obeliskGaze);
 }
 
 ECreatureAnimType ShootingAnimation::getDownwardsGroup() const
 {
-	return shootingGroup(*attackingStack,
-		*stackAnimation(attackingStack), ECreatureAnimType::SHOOT_DOWN, focusMagicConverted);
+	return shootingGroup(*owner.getBattle(), *attackingStack,
+		*stackAnimation(attackingStack), ECreatureAnimType::SHOOT_DOWN, focusMagicConverted, obeliskGaze);
 }

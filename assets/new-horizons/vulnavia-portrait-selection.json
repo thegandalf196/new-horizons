@@ -1,0 +1,46 @@
+{
+  "format": 1,
+  "hero": "new-horizons:vulnavia",
+  "selection": "Owner-supplied Vulnavia portrait selected for new hero, 2026-11-28",
+  "approval": "Owner-supplied portrait selected; native crops technically verified; rendered acceptance pending",
+  "origin": "Owner-supplied exact portrait; native crop and LANCZOS reduction only",
+  "originalMasterSha256": "7f5cbcdd000f622eb87f490a5fc5d005fc70d2469b4e2334f32dce25dfd8d9fd",
+  "originalDimensions": [
+    1122,
+    1402
+  ],
+  "processing": "Distinct aspect-correct face crops at native 58x64 hero-window and 48x32 sidebar sizes; LANCZOS reduction; no repainting",
+  "preservation": "Original source and export recipes retained in private art storage",
+  "entries": [
+    {
+      "resource": "DATA/newHorizons/heroes/VulnaviaLarge.png",
+      "sha256": "8218e6d6ea74071fec6c3af668cda8cc2858b01581084a537a7b0ba96a0e110d",
+      "dimensions": [
+        58,
+        64
+      ],
+      "mode": "RGB",
+      "crop": [
+        210,
+        25,
+        1022,
+        921
+      ]
+    },
+    {
+      "resource": "DATA/newHorizons/heroes/VulnaviaSmall.png",
+      "sha256": "668f83c7b1c7e64b2600d5146ccebea8ae816788ae8841d6ea8829a8c7996141",
+      "dimensions": [
+        48,
+        32
+      ],
+      "mode": "RGB",
+      "crop": [
+        230,
+        70,
+        1070,
+        630
+      ]
+    }
+  ]
+}

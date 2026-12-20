@@ -8,6 +8,7 @@
  *
  */
 #include "StdInc.h"
+#include "../OriginalDataRequirement.h"
 #include "../../lib/battle/BattleAction.h"
 #include "../../lib/battle/SideInBattle.h"
 #include "../../lib/battle/NewHorizonsShadowGift.h"
@@ -41,6 +42,7 @@ TEST(NewHorizonsShadowGiftMechanicsTest, SharedTierFormulaAndNoFreeSacrifice)
 
 TEST(NewHorizonsMagicArrowActionTest, OverchargeRoundTripsOnlyOnTheNewProtocol)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	BattleAction action;
 	action.actionType = EActionType::HERO_SPELL;
 	action.side = BattleSide::ATTACKER;
@@ -55,11 +57,6 @@ TEST(NewHorizonsMagicArrowActionTest, OverchargeRoundTripsOnlyOnTheNewProtocol)
 	ASSERT_NO_THROW(current.iser & restored);
 	EXPECT_EQ(restored.spellOvercharge, 4);
 
-	CMemorySerializer old;
-	old.oser.version = ESerializationVersion::NEW_HORIZONS_TARGETED_COMMANDS;
-	EXPECT_THROW(old.oser & action, std::runtime_error);
-	EXPECT_TRUE(old.extractBuffer().empty());
-
 	BattleAction zero = action;
 	zero.spellOvercharge = 0;
 	CMemorySerializer oldZero;
@@ -73,6 +70,7 @@ TEST(NewHorizonsMagicArrowActionTest, OverchargeRoundTripsOnlyOnTheNewProtocol)
 
 TEST(NewHorizonsMagicArrowActionTest, SelectiveDispelRoundTripsOnlyOnItsProtocol)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	BattleAction action;
 	action.actionType = EActionType::HERO_SPELL;
 	action.side = BattleSide::ATTACKER;
@@ -87,11 +85,6 @@ TEST(NewHorizonsMagicArrowActionTest, SelectiveDispelRoundTripsOnlyOnItsProtocol
 	ASSERT_NO_THROW(current.iser & restored);
 	EXPECT_TRUE(restored.spellSelectiveDispel);
 
-	CMemorySerializer old;
-	old.oser.version = ESerializationVersion::NEW_HORIZONS_PERK_OFFERS;
-	EXPECT_THROW(old.oser & action, std::runtime_error);
-	EXPECT_TRUE(old.extractBuffer().empty());
-
 	action.spellSelectiveDispel = false;
 	CMemorySerializer oldDefault;
 	oldDefault.oser.version = ESerializationVersion::NEW_HORIZONS_PERK_OFFERS;
@@ -104,6 +97,7 @@ TEST(NewHorizonsMagicArrowActionTest, SelectiveDispelRoundTripsOnlyOnItsProtocol
 
 TEST(NewHorizonsMagicArrowActionTest, TemporalFieldRoundTripsOnlyOnItsProtocol)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	BattleAction action;
 	action.actionType = EActionType::HERO_SPELL;
 	action.side = BattleSide::ATTACKER;
@@ -118,11 +112,6 @@ TEST(NewHorizonsMagicArrowActionTest, TemporalFieldRoundTripsOnlyOnItsProtocol)
 	ASSERT_NO_THROW(current.iser & restored);
 	EXPECT_TRUE(restored.spellMassSlow);
 
-	CMemorySerializer old;
-	old.oser.version = ESerializationVersion::NEW_HORIZONS_SELECTIVE_DISPEL;
-	EXPECT_THROW(old.oser & action, std::runtime_error);
-	EXPECT_TRUE(old.extractBuffer().empty());
-
 	action.spellMassSlow = false;
 	CMemorySerializer oldDefault;
 	oldDefault.oser.version = ESerializationVersion::NEW_HORIZONS_SELECTIVE_DISPEL;
@@ -135,6 +124,7 @@ TEST(NewHorizonsMagicArrowActionTest, TemporalFieldRoundTripsOnlyOnItsProtocol)
 
 TEST(NewHorizonsShadowGiftMechanicsTest, SelectedTierRoundTripsOnlyOnItsProtocol)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	BattleAction action;
 	action.actionType = EActionType::HERO_SPELL;
 	action.side = BattleSide::ATTACKER;
@@ -148,11 +138,6 @@ TEST(NewHorizonsShadowGiftMechanicsTest, SelectedTierRoundTripsOnlyOnItsProtocol
 	BattleAction restored;
 	ASSERT_NO_THROW(current.iser & restored);
 	EXPECT_EQ(restored.spellShadowGiftSacrificePercent, 20);
-
-	CMemorySerializer old;
-	old.oser.version = ESerializationVersion::NEW_HORIZONS_QUICKSAND;
-	EXPECT_THROW(old.oser & action, std::runtime_error);
-	EXPECT_TRUE(old.extractBuffer().empty());
 
 	action.spellShadowGiftSacrificePercent = 0;
 	CMemorySerializer oldDefault;
@@ -172,6 +157,7 @@ TEST(NewHorizonsShadowGiftMechanicsTest, SelectedTierRoundTripsOnlyOnItsProtocol
 
 TEST(NewHorizonsMagicArrowActionTest, TemporalFieldConsumptionStateRoundTripsAndRejectsLossyWrites)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	SideInBattle side(nullptr);
 	side.temporalFieldUsed = true;
 	CMemorySerializer currentSide;
@@ -181,11 +167,6 @@ TEST(NewHorizonsMagicArrowActionTest, TemporalFieldConsumptionStateRoundTripsAnd
 	SideInBattle restoredSide(nullptr);
 	ASSERT_NO_THROW(currentSide.iser & restoredSide);
 	EXPECT_TRUE(restoredSide.temporalFieldUsed);
-
-	CMemorySerializer oldSide;
-	oldSide.oser.version = ESerializationVersion::NEW_HORIZONS_SELECTIVE_DISPEL;
-	EXPECT_THROW(oldSide.oser & side, std::runtime_error);
-	EXPECT_TRUE(oldSide.extractBuffer().empty());
 
 	BattleSpellCast packet;
 	packet.battleID = BattleID(7);
@@ -200,8 +181,4 @@ TEST(NewHorizonsMagicArrowActionTest, TemporalFieldConsumptionStateRoundTripsAnd
 	ASSERT_NO_THROW(currentPacket.iser & restoredPacket);
 	EXPECT_TRUE(restoredPacket.temporalFieldCast);
 
-	CMemorySerializer oldPacket;
-	oldPacket.oser.version = ESerializationVersion::NEW_HORIZONS_SELECTIVE_DISPEL;
-	EXPECT_THROW(oldPacket.oser & packet, std::runtime_error);
-	EXPECT_TRUE(oldPacket.extractBuffer().empty());
 }

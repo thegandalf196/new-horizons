@@ -1,6 +1,7 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "HeroCommandFixture.h"
+#include "HistoricalHasteFixture.h"
 #include "../../../lib/GameLibrary.h"
 #include "../../../lib/battle/CUnitState.h"
 #include "../../../lib/battle/NewHorizonsArmorer.h"
@@ -189,8 +190,19 @@ protected:
 		auto perks = historicalCompletionMetamagicRulesV5();
 		perks.setOverrideFlag(true);
 		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS, perks);
-		loaded->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS,
-			JsonNode(JsonPath::builtin("config/newHorizonsMagic")));
+		// Neither of the later Metamagic starting perks belongs to this v5 roster.
+		auto heroes = JsonNode(JsonPath::builtin("config/newHorizonsHeroes"));
+		auto & starts = heroes["startingSkills"]["startingPerkProfiles"];
+		for(const auto * identity : {"core:halon", "core:theodorus"})
+		{
+			auto & choices = starts[identity].Vector();
+			ASSERT_EQ(choices.size(), 1u);
+			ASSERT_EQ(choices.front()["skill"].String(), "new-horizons:metamagic");
+			choices.front()["perk"].String() = "new-horizons:metamagic.conservedFormula";
+		}
+		heroes.setOverrideFlag(true);
+		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, heroes);
+		loaded->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, historicalHasteMagicRules());
 	}
 	void prepare()
 	{
@@ -453,7 +465,7 @@ TEST_F(NewHorizonsMetamagicCompletionTest, RecyclingPreservesTemporaryBufferProv
 	const auto mechanics = cast.getSpell()->battleMechanics(&cast);
 	CompletionReceipt receipt;
 	receipt.removedMana = 100;
-	EXPECT_EQ(refundCast(authority, *battle(), *mechanics, receipt, {0, 0, 4}, {0, 0, 3}, false, false), 1);
+	EXPECT_EQ(refundCast(authority, *battle(), *mechanics, receipt, {0, 0, 4}, {0, 0, 3}, nullptr, false), 1);
 	EXPECT_EQ(attackerSideHero->getNormalSpellPoints(), normal);
 	EXPECT_EQ(attackerSideHero->getBufferSpellPoints(), buffer + 1);
 	EXPECT_EQ(battle()->getTemporaryBufferRemaining(BattleSide::ATTACKER), temporary + 1);

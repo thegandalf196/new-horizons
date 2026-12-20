@@ -1,0 +1,55 @@
+{
+  "format": 1,
+  "selection": "Owner-approved Vulnavia Embalmer specialty icon (v2), 2026-11-30",
+  "approval": "Owner-approved 2026-11-30; rendered acceptance pending",
+  "origin": "Owner-generated with Codex built-in image generation from prepared prompts; transparent export, premultiplied LANCZOS, 2px clear border",
+  "hero": "new-horizons:vulnavia",
+  "specialty": "Embalmer",
+  "artwork": "newHorizons/heroSpecialties/VulnaviaEmbalmer",
+  "slot": "44x44 and 32x32 transparent RGBA specialty icons, 2px clear border, group 0 frame 0 descriptors",
+  "provenance": {
+    "privateMaterials": "Owner raws, prompts, masters and previews retained in private art storage (vulnavia-embalmer-v1)"
+  },
+  "entries": [
+    {
+      "resource": "SPRITES/newHorizons/heroSpecialties/VulnaviaEmbalmer/32.json",
+      "sha256": "2d2e5271ea9a96e673a26d5bc105933d15142b8cf2f7b9f7463eff891a97576f",
+      "image": "SPRITES/newHorizons/heroSpecialties/VulnaviaEmbalmer/icon-32.png"
+    },
+    {
+      "resource": "SPRITES/newHorizons/heroSpecialties/VulnaviaEmbalmer/44.json",
+      "sha256": "90d6d0877d60147dcdf524b2205730eb74aa48152f138a035f24d276723ae7b8",
+      "image": "SPRITES/newHorizons/heroSpecialties/VulnaviaEmbalmer/icon-44.png"
+    },
+    {
+      "resource": "SPRITES/newHorizons/heroSpecialties/VulnaviaEmbalmer/icon-32.png",
+      "sha256": "44ba26bb3b185daecc7a4b4c01e2572342b48f7e71a7ca216b5607fa84f1ac63",
+      "image": "SPRITES/newHorizons/heroSpecialties/VulnaviaEmbalmer/icon-32.png",
+      "dimensions": [
+        32,
+        32
+      ],
+      "alphaBoundingBox": [
+        2,
+        2,
+        30,
+        30
+      ]
+    },
+    {
+      "resource": "SPRITES/newHorizons/heroSpecialties/VulnaviaEmbalmer/icon-44.png",
+      "sha256": "341b97682f4914057bf9392c874cc3c3036164c9286a924317709ce71173a666",
+      "image": "SPRITES/newHorizons/heroSpecialties/VulnaviaEmbalmer/icon-44.png",
+      "dimensions": [
+        44,
+        44
+      ],
+      "alphaBoundingBox": [
+        2,
+        2,
+        42,
+        42
+      ]
+    }
+  ]
+}

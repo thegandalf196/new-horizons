@@ -1,8 +1,10 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
+#include "NewHorizonsSpecialtyArtwork.h"
 #include "NewHorizonsGenieSage.h"
 #include "NewHorizonsHeroRules.h"
 #include "NewHorizonsRuleValidation.h"
+#include "NewHorizonsAcademySpecialties.h"
 #include "CHero.h"
 #include "../../mapObjects/CGHeroInstance.h"
 #include <limits>
@@ -37,8 +39,10 @@ bool hasWheelOfFortune(const CGHeroInstance * hero)
 }
 std::array<int, GameConstants::PRIMARY_SKILLS> sageGrowth(const CGHeroInstance & hero)
 {
-	return hasSageOfTheAges(&hero) ? std::array<int, GameConstants::PRIMARY_SKILLS>{0, 0, 1, 1}
-		: std::array<int, GameConstants::PRIMARY_SKILLS>{};
+	if(!hasSageOfTheAges(&hero))
+		return {};
+	// The revised Academy row (+2/+2); a capture without it keeps the original +1/+1.
+	return sageOfTheAgesGrowth(hero).value_or(std::array<int, GameConstants::PRIMARY_SKILLS>{0, 0, 1, 1});
 }
 std::array<int, GameConstants::PRIMARY_SKILLS> completeSageGrowth(const CGHeroInstance & hero,
 	std::array<int, GameConstants::PRIMARY_SKILLS> gains)
@@ -61,7 +65,7 @@ bool resolveGenieSagePresentation(const CHero & hero, const JsonNode & rules,
 	{
 		result.name = "Sage of the Ages";
 		result.summary = "Gain +1 Spell Power and +1 Knowledge on each level gained, in addition to ordinary growth.";
-		result.artwork = "newHorizons/heroSpecialties/ThaneSageOfTheAges";
+		result.artwork = detail::identitySpecialtyArtwork(hero.getJsonKey(), "sageOfTheAges");
 		result.skill = SecondarySkill(SecondarySkill::decode("new-horizons:learning"));
 		result.description = "Gain +1 Spell Power and +1 Knowledge on each level gained, in addition to normal class and Skill growth. No additional ratings are granted at level 1.";
 		return true;

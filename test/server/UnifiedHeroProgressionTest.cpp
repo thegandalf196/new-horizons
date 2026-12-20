@@ -3,6 +3,7 @@
 #include "../mock/TinyMapGameTest.h"
 #include "../mock/GameHandlerTestServer.h"
 #include "../hero/HistoricalCapabilityRules.h"
+#include "../hero/HistoricalLevelOfferFixture.h"
 #include "../../lib/GameLibrary.h"
 #include "../../lib/CPlayerState.h"
 #include "../../lib/entities/hero/CHeroHandler.h"
@@ -45,6 +46,7 @@ class UnifiedHeroProgressionTest : public TinyMapGameTest
 protected:
 	bool noPerkRules = false;
 	bool historicalProgression = false;
+	bool completeStartingTiers = false;
 	Services * gameServices() override { return LIBRARY; }
 	void configurePlayer(PlayerSettings & player) const override
 	{
@@ -61,26 +63,21 @@ protected:
 			loaded->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, JsonNode());
 			return;
 		}
-		auto development = JsonNode(JsonPath::builtin("config/newHorizonsHeroes"));
-		if(historicalProgression)
-		{
-			// This capture predates authored starting defaults and unified tiers.
-			development["startingSkills"].Struct().erase("startingPerksPolicyVersion");
-			development["startingSkills"].Struct().erase("startingPerkProfiles");
-			development.setOverrideFlag(true);
-		}
-		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, development);
 		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_CAPABILITIES, historicalProgression
 			? historicalCapabilityRulesV5() : JsonNode(JsonPath::builtin("config/newHorizonsCapabilities")));
+		if(historicalProgression || completeStartingTiers)
+		{
+			loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, historicalProgression
+				? historicalLevelOffer::heroes() : estatesTest::legacyEstatesHeroes());
+			loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS, historicalProgression
+				? historicalLevelOffer::perks() : estatesTest::legacyEstatesPerks());
+			return;
+		}
+		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, JsonNode(JsonPath::builtin("config/newHorizonsHeroes")));
 		auto perks = JsonNode(JsonPath::builtin("config/newHorizonsPerks"));
 		perks.Struct().erase("fourOfferProgressionVersion");
 		perks["unifiedSkillProgressionVersion"].Integer() = 1;
 		perks.setOverrideFlag(true);
-		if(historicalProgression)
-		{
-			perks.Struct().erase("unifiedSkillProgressionVersion");
-			perks.setOverrideFlag(true);
-		}
 		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS, perks);
 	}
 	void prepare(bool secondHumanHero = false, uint32_t startingExperience = 0)
@@ -379,6 +376,7 @@ TEST_F(UnifiedHeroProgressionTest, ExternalGrantDefersPromptUntilObjectContinuat
 
 TEST_F(UnifiedHeroProgressionTest, AIStartingSkillsUseRealCallbackQueryWithoutHumanReadiness)
 {
+	completeStartingTiers = true; // Unified profile with both starting Basic perks authored.
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	const auto * aiHero = findHeroByOwner(AI_PLAYER);
 	ASSERT_NE(aiHero, nullptr);

@@ -8,6 +8,7 @@
 #include "../../SpellPointTestUtils.h"
 
 #include "../../../lib/GameConstants.h"
+#include "../../../lib/bonuses/Bonus.h"
 #include "../../../lib/IGameSettings.h"
 #include "../../../lib/battle/CBattleInfoCallback.h"
 #include "../../../lib/battle/PossiblePlayerBattleAction.h"
@@ -16,7 +17,9 @@
 #include "../../../lib/serializer/CMemorySerializer.h"
 #include "../../../server/CGameHandler.h"
 #include "../../../server/battles/BattleProcessor.h"
-#include "../../../AI/BattleAI/BattleAI.h"
+#include "../../../AI/HorizonsBattleAI/HorizonsBattleAI.h"
+#include "../../../lib/callback/CBattleCallback.h"
+#include <vcmi/Environment.h>
 
 namespace
 {
@@ -163,6 +166,12 @@ TEST_F(NewHorizonsPursuitTest, IndependentHeroSpellRemainsUsableBeforePursuitMov
 	auto * spellTarget = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(100), 100);
 	forceMaximumDamage(attacker);
 	blockRetaliation(attacker);
+	// Enter a real first round so the independent hero action exists before the kill.
+	attacker->addNewBonus(std::make_shared<Bonus>(BonusDuration::ONE_BATTLE, BonusType::STACKS_INITIATIVE_BASE,
+		BonusSource::OTHER, 1000, BonusSourceID(), BonusSubtypeID(), BonusValueType::BASE_NUMBER));
+	ASSERT_NO_FATAL_FAILURE(beginCombat());
+	ASSERT_EQ(battle()->battleActiveUnit(), attacker);
+	ASSERT_TRUE(battle()->battleGetSpellActionAllowance(BattleSide::ATTACKER, SpellID::MAGIC_ARROW));
 	ASSERT_TRUE(act(attacker,
 		BattleAction::makeMeleeAttack(attacker, victim->getPosition(), attacker->getPosition())));
 	const int allowance = attacker->pursuitMovementRemaining;
@@ -173,8 +182,11 @@ TEST_F(NewHorizonsPursuitTest, IndependentHeroSpellRemainsUsableBeforePursuitMov
 	spell.side = BattleSide::ATTACKER;
 	spell.spell = SpellID::MAGIC_ARROW;
 	spell.aimToUnit(spellTarget);
+	const auto health = spellTarget->getAvailableHealth();
+	ASSERT_TRUE(battle()->battleGetSpellActionAllowance(BattleSide::ATTACKER, SpellID::MAGIC_ARROW));
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(
 		BattleID(0), battle()->battleGetOwner(attacker), spell));
+	EXPECT_LT(spellTarget->getAvailableHealth(), health);
 	EXPECT_EQ(attacker->pursuitMovementRemaining, allowance);
 	EXPECT_EQ(battle()->getActiveStackID(), attacker->unitId());
 
@@ -259,20 +271,39 @@ TEST(NewHorizonsPursuitWireTest, ContinuationRequiresThePursuitProtocol)
 	ASSERT_NO_THROW(current.iser & restored);
 	EXPECT_EQ(restored.reason, BattleUnitTurnReason::PURSUIT_CONTINUATION);
 
-	CMemorySerializer old;
-	old.oser.version = ESerializationVersion::NEW_HORIZONS_MASTER_GATE;
-	EXPECT_THROW(old.oser & outgoing, std::runtime_error);
-	EXPECT_TRUE(old.extractBuffer().empty());
 }
 
-TEST_F(NewHorizonsPursuitTest, BattleAIChoosesMovementWithinAllowanceAndNeverAnotherAttack)
+TEST_F(NewHorizonsPursuitTest, HorizonsBattleAIChoosesMovementWithinAllowanceAndNeverAnotherAttack)
 {
 	prepare(true);
 	auto * attacker = addStack(BattleSide::ATTACKER, creatureByName("core:angel"), BattleHex(80), 1);
 	addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(100), 100);
 	attacker->pursuitMovementRemaining = 2;
-	auto callback = std::shared_ptr<CBattleInfoCallback>(battle(), [](CBattleInfoCallback *) {});
-	const auto action = CBattleAI::choosePursuitMovement(callback, attacker);
+	struct PursuitEnv final : public Environment
+	{
+		std::shared_ptr<CGameState> state;
+		explicit PursuitEnv(std::shared_ptr<CGameState> s) : state(std::move(s)) {}
+		const Services * services() const override { return LIBRARY; }
+		const BattleCb * battle(const BattleID & id) const override { return state->getBattle(id); }
+		const GameCb * game() const override { return state.get(); }
+	};
+	struct PursuitCb final : public CBattleCallback
+	{
+		std::vector<BattleAction> actions;
+		explicit PursuitCb(PlayerColor p) : CBattleCallback(p, nullptr) {}
+		void battleMakeUnitAction(const BattleID &, const BattleAction & a) override { actions.push_back(a); }
+		void battleMakeSpellAction(const BattleID &, const BattleAction &) override {}
+	};
+	auto env = std::make_shared<PursuitEnv>(gameState());
+	auto cb = std::make_shared<PursuitCb>(battle()->battleGetOwner(attacker));
+	cb->onBattleStarted(battle());
+	HorizonsBattleAI ai;
+	ai.initBattleInterface(env, cb);
+	ai.battleStart(BattleID(0), attackerSideHero, defenderSideHero, int3(4, 4, 0),
+		attackerSideHero, defenderSideHero, BattleSide::ATTACKER, false);
+	ai.activeStack(BattleID(0), attacker);
+	ASSERT_EQ(cb->actions.size(), 1u);
+	const auto & action = cb->actions.front();
 	ASSERT_EQ(action.actionType, EActionType::WALK);
 	const auto target = action.getTarget(battle());
 	ASSERT_EQ(target.size(), 1u);

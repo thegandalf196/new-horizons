@@ -10,7 +10,7 @@ class JsonSerializeFormat;
 namespace battle
 {
 class CUnitState;
-DLL_LINKAGE void validatePhysicalPoisonSerialization(const CUnitState & state, bool supported);
+DLL_LINKAGE void validatePhysicalPoisonSerialization(const CUnitState & state);
 /// This receipt records the original spell caster side, never a current owner
 /// or an inferred other side. NONE preserves unknown historical/creature origin.
 DLL_LINKAGE BattleSide physicalPoisonSpellOriginFromJson(const JsonNode & unit);

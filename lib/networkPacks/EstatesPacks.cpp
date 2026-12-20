@@ -3,15 +3,13 @@
 #include "EstatesPacks.h"
 #include "NetPackVisitor.h"
 
-void SetObjectProperty::validateEstatesProperty(bool supported) const
+void SetObjectProperty::validateEstatesProperty() const
 {
 	if(what != ObjProperty::NEW_HORIZONS_HOARDER_LAST_WEEK
 		&& what != ObjProperty::NEW_HORIZONS_COMPANY_DEFENSE_WEEK
 		&& what != ObjProperty::NEW_HORIZONS_COMPANY_DEFENSE_OWNER
 		&& what != ObjProperty::NEW_HORIZONS_COMPANY_DEFENSE_SLOT)
 		return;
-	if(!supported)
-		throw std::runtime_error("Estates property requires revised Estates format");
 	if(what == ObjProperty::NEW_HORIZONS_COMPANY_DEFENSE_OWNER)
 	{
 		const PlayerColor owner(identifier.getNum());

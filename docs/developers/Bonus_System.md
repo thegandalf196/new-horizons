@@ -1,5 +1,114 @@
 # Bonus System
 
+## Precise general outgoing damage premium
+
+`GENERAL_DAMAGE_PREMY_PERMILLE` adds a common outgoing creature damage premium
+in permille. A value of55 contributes5.5%. It adds to
+`GENERAL_DAMAGE_PREMY` at the same stage before damage-specific multipliers,
+mitigation and the final damage cap. Forecasts and accepted damage read the same
+captured value. Its ordinary `ONE_BATTLE` duration supports a saved advantage
+that lasts through the next combat. Writers before the Stronghold specialty
+format reject this bonus type.
+
+## Resistance
+
+`RESISTANCE` grants one of the three Resistances. Its subtype is
+`resistanceMelee`, `resistanceRanged` or `resistanceMagic` and its value is in
+basis points, so `2500` is 25 percentage points. Sources add up; only the
+result is capped at 50%, and each bonus keeps its own value so that removing
+one resolves again from the rest. `RESISTANCE_PENETRATION` uses the same
+subtypes and units: it is carried by whoever deals the damage and is
+subtracted from the target's capped Resistance, up to the cap the game's
+captured rules define.
+
+Only a plain additive value counts: the value type must be `ADDITIVE_VALUE`
+(the default) and the bonus must have no effect range. The JSON loader reports
+any other Resistance bonus to the mod author and drops it; one built in code is
+ignored. A negative total is no Resistance.
+
+`lib/battle/resistance/ResistanceCollect.h` and `ResistanceValue.h` are the only
+readers of both types. The first returns the list of sources with their labels
+and the resolved breakdown for explanations; the second returns the same sums as
+plain numbers for a hit, without building a list or translating a label. A
+source is labelled by the title of its description (`{Name}`), else by the
+artifact, spell, creature, Skill or hero it comes from, and has an empty label
+when none of them can be named. The creature-ability
+suppression list does not name `RESISTANCE`, so a creature cannot forget a
+Resistance that comes from its nature. Writers before format 1206 reject both
+types.
+
+A battle consults Resistance only when its captured magic rules are ruleset 3
+and carry a `resistance` block (`rulesetVersion` 1 and
+`penetrationCapBasisPoints`); the block is refused in an older ruleset. The
+installed rules define it, so every new game plays by it, and no save from
+before it loads (format 1209 is the minimum). Rules without the block still
+reach the older multiplicative physical protection and its cap; only tests build
+them. With the block,
+`lib/battle/resistance/ResistanceAttack.h` resolves the Melee or Ranged
+Resistance of an ordinary physical attack once per damage calculation. The kind
+is the one the attack was given (`battle::damageKind`), carried on the payload.
+The sources are the defender's `RESISTANCE` bonuses, then those that belong to
+the attack, the 50% cap, then penetration (the attacker's
+`RESISTANCE_PENETRATION` bonuses and what only this attack pierces with, under
+the captured cap). A bonus list is requested only when the unit's presence bits
+allow the type. The calculator removes that share from the whole damage number
+in integers, before the minimum of one and `DAMAGE_RECEIVED_CAP`.
+
+The sources of the attack come from two places:
+
+- `ResistanceSources.h` is the table of what Skills, perks, Orders,
+  specialties, the Defend stance and the battlefield give: one row per source
+  with its name, the kinds it protects against and its final value. The payload
+  still carries each number the way the older rules computed it;
+  `ResistanceAttackPreparation.cpp` records which Order or specialty stands
+  behind a total. Every source tied to the Defend stance asks
+  `resistance::countsAsDefending`.
+- `ResistanceBonusBridge.h` reads the two older bonus types,
+  `GENERAL_DAMAGE_REDUCTION` and `PHYSICAL_DAMAGE_REDUCTION_BASIS_POINTS`, as
+  Resistance sources with their final values. It exists because a game without
+  the block must keep reading the same data; when the block is installed each
+  producer grants `RESISTANCE` itself and the bridge is removed.
+
+Under the block the older protection stage is not read, and the protections
+that were multipliers of their own (Immovable, Bastion, ranged cover, Crisis
+Command, a Phantom's physical factor, petrification) are sources inside the
+cap, as is Hardened. What makes a target take more damage stays a separate
+multiplier. A retaliation weakened by Feint, Evasive Flight, Startle or
+Dauntless Assault is one modifier of the attacker's output (strongest only, at
+most 50%), not a Resistance. No other protection multiplies on top of
+Resistance, so protections alone leave an ordinary attack at least half of its
+damage and a retaliation at least a quarter. Four things still lower a blow
+further and are not protections of that kind: Defense in the Attack against
+Defense layer, the attacker's own penalties (range, walls, an unlucky strike,
+Forgetfulness, a reduced Attack), the halved damage of a Magic or Psychic
+Elemental against a target immune to it, and absorb pools with the cap on
+damage received. A physical payload that did not pass the
+ordinary preparation is refused instead of falling back to the older
+protection. Magical damage is unchanged by the block.
+
+Under the block some values also change form. A specialty that grows with the
+hero (Shield and Sword, Demonic Solidarity, Stone Sentinel) is a base value
+plus one point per two levels, rounded down, under its ceiling. A Defend
+doubled by Battlefield Mastery gives Defense in place of the doubling, the
+Earth tide gives Defense
+beside its Resistance, each Living Armor has double Health (their number and
+damage do not change) and a Phantom double Integrity in place of the older
+reduction. A Paradox Shield cast marks its physical bonus with a stacking key,
+and a marked stack ignores Melee and Ranged penetration; against spell damage
+the perk keeps its older points until spells meet Magic Resistance. A physical
+attack that names the Magic kind meets no Melee or Ranged Resistance and is
+protected the older way, Hardened and Startle included.
+
+`CI/check_resistance_sources.py` enumerates the protection fields of the
+payload, the slots of the factor array, the final factors, the code and data
+that grant the older bonus types (with counts), the bridge's stacking keys and
+producers that would grant `RESISTANCE` beside an older bonus, and compares
+them with `CI/resistance_sources.json`. A new protection must be added to the
+table or recorded there with a reason. Its docstring lists what a text check
+cannot see, chiefly a product folded into an existing factor. Entries marked
+`notYet` list what is still missing; the block must not be installed while any
+remain.
+
 ## Random creature enchantment targeting
 
 `RANDOM_SPELLCASTER.val` remains the creature's spell proficiency. Absent
@@ -48,6 +157,17 @@ does not introduce a general negative magical-resistance mechanism. Use
 `PHYSICAL_DAMAGE_REDUCTION_BASIS_POINTS` for physical-only intrinsic resistance;
 legacy `GENERAL_DAMAGE_REDUCTION` selectors are not interchangeable with it.
 
+## Casualty-based creature damage
+
+`CASUALTY_DAMAGE_PERCENTAGE` applies to the existing eligible ordinary melee
+attack. Subtype 0 reads the attacker's native casualty percentage, while subtype 1
+reads a living target's native casualty percentage. Their values remain whole
+percentage caps. Subtype 2 reads the same living-target ratio with a permille
+cap, preserving fractional caps such as Vokial's 52.5% as 525. It does not change
+how native casualties are counted. Historical subtype 0/1 bonuses retain their
+integer damage-composition order. The final transient native damage payload
+accepts fractional percentages, and each attack applies its casualty bonus once.
+
 ## Canonical builtin identifiers
 
 Builtin bonus identifiers come from `BONUS_LIST` and are initialized before
@@ -57,7 +177,8 @@ names even when their other fields are identical.
 
 Display descriptions use `${val}` for the raw value or `${val.basisPoints}`
 for an exact percentage, including its percent sign: `7500` becomes `75%`,
-and `1250` becomes `12.5%`. Display metadata does not change damage rules.
+and `1250` becomes `12.5%`. `${val.signedBasisPoints}` writes the sign as well
+(`+25%`, `-5%`). Display metadata does not change damage rules.
 
 `LONG_REACH` descriptions use `${reach}` for the effective maximum occupied-hex
 distance, read through `battleReach::maximumMeleeDistance` from the complete bonus

@@ -108,6 +108,18 @@ std::vector<EShortcut> ShortcutHandler::translateJoystickAxis(const std::string 
 	return translateShortcut(mappedJoystickAxes, key);
 }
 
+bool ShortcutHandler::sharesBinding(EShortcut first, EShortcut second) const
+{
+	for(const auto * bindings : {&mappedKeyboardShortcuts, &mappedJoystickShortcuts})
+		for(const auto & [key, shortcut] : *bindings)
+		{
+			const auto range = bindings->equal_range(key);
+			if(shortcut == first && std::any_of(range.first, range.second, [second](const auto & entry) { return entry.second == second; }))
+				return true;
+		}
+	return false;
+}
+
 std::vector<std::string> ShortcutHandler::getJoystickButtonBindings(EShortcut shortcut) const
 {
 	std::vector<std::string> result;
@@ -197,6 +209,7 @@ EShortcut ShortcutHandler::findShortcut(const std::string & identifier ) const
 		{"gameActivateConsole",      EShortcut::GAME_ACTIVATE_CONSOLE     },
 		{"adventureGameOptions",     EShortcut::ADVENTURE_GAME_OPTIONS    },
 		{"adventureToggleGrid",      EShortcut::ADVENTURE_TOGGLE_GRID     },
+		{"adventureToggleJurisdiction", EShortcut::ADVENTURE_TOGGLE_JURISDICTION},
 		{"adventureToggleVisitable", EShortcut::ADVENTURE_TOGGLE_VISITABLE},
 		{"adventureToggleBlocked",   EShortcut::ADVENTURE_TOGGLE_BLOCKED  },
 		{"adventureToggleSleep",     EShortcut::ADVENTURE_TOGGLE_SLEEP    },

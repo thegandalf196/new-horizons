@@ -4,6 +4,7 @@
  * License: GNU General Public License v2.0 or later; see license.txt
  */
 #include "StdInc.h"
+#include "HardLeadershipGate.h"
 #include "CGameHandler.h"
 #include "../lib/CPlayerState.h"
 #include "../lib/callback/IGameInfoCallback.h"
@@ -147,6 +148,10 @@ bool CGameHandler::StackArrangement::merge()
 		return false;
 	}
 
+	// Hard Leadership fills the destination stack to its maximum and leaves the
+	// rest at the source; with no room the move reports the shared reason.
+	if(const auto legal = hardLeadershipGate::largestAdmissible(handler, sl1, sl2, transferCount); legal > 0)
+		transferCount = legal;
 	return handler.moveStack(sl1, sl2, static_cast<TQuantity>(transferCount));
 
 }

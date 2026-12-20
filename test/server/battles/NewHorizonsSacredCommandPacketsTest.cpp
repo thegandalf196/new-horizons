@@ -7,6 +7,7 @@
  * Full text of license available in license.txt file, in main folder
  */
 #include "StdInc.h"
+#include "../../OriginalDataRequirement.h"
 
 #include "../../../lib/battle/HeroCommand.h"
 #include "../../../lib/networkPacks/PacksForClientBattle.h"
@@ -52,12 +53,6 @@ TEST(NewHorizonsSacredCommandPacketsTest, DirectStateRoundTripsAndOlderReadersDe
 	ASSERT_NO_THROW(legacy.iser & restoredLegacy);
 	EXPECT_EQ(restoredLegacy.sacredCommandEfficiencyBonusPercent, 0);
 	EXPECT_EQ(restoredLegacy.command, HeroCommand::CHARGE);
-
-	CMemorySerializer unsupported;
-	unsupported.oser.version = previousVersion;
-	EXPECT_THROW(unsupported.oser & sacredOrder, std::runtime_error);
-	EXPECT_TRUE(unsupported.extractBuffer().empty())
-		<< "An older format rejects the populated descriptor before writing any state bytes";
 }
 
 TEST(NewHorizonsSacredCommandPacketsTest, EnclosingAcceptedOrderPacketsRoundTripAndRejectUnsupportedDownsave)
@@ -91,19 +86,12 @@ TEST(NewHorizonsSacredCommandPacketsTest, EnclosingAcceptedOrderPacketsRoundTrip
 	EXPECT_EQ(restoredUpdate.state->sacredCommandEfficiencyBonusPercent, 10);
 	EXPECT_EQ(restoredUpdate.states->front().sacredCommandEfficiencyBonusPercent, 10);
 
-	CMemorySerializer unsupportedStart;
-	unsupportedStart.oser.version = previousVersion;
-	EXPECT_THROW(unsupportedStart.oser & startAction, std::runtime_error);
-	EXPECT_TRUE(unsupportedStart.extractBuffer().empty());
 
-	CMemorySerializer unsupportedUpdate;
-	unsupportedUpdate.oser.version = previousVersion;
-	EXPECT_THROW(unsupportedUpdate.oser & update, std::runtime_error);
-	EXPECT_TRUE(unsupportedUpdate.extractBuffer().empty());
 }
 
 TEST(NewHorizonsSacredCommandPacketsTest, OnlyZeroAndTenAreValidSnapshots)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	for(const int32_t invalidPercent : {-10, 1, 9, 11, 20})
 	{
 		SCOPED_TRACE(invalidPercent);

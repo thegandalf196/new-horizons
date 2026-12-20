@@ -2,8 +2,10 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 """Offline fixture-composition/security tests. No compiler, executable or GUI."""
 import importlib.util
+import io
 import json
 from pathlib import Path
+import subprocess
 import tempfile
 import unittest
 
@@ -13,44 +15,7 @@ profile = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(profile)
 
 
-class ManagedProfileTest(unittest.TestCase):
-    @classmethod
-    def setUpClass(cls):
-        cls.manifest, cls.inputs, cls.spell = profile.load_inputs(profile.ROOT)
-
-    def test_exact_pinned_keysets(self):
-        self.assertEqual(len(self.manifest['player_resources']), 945)
-        self.assertEqual(len(self.manifest['test_resources']), 18)
-        self.assertNotIn('config/newHorizonsSpells.json', self.inputs)
-        self.assertEqual(profile.digest(self.spell), profile.SPELL_SHA256)
-
-    def test_only_module_and_wrapper_change(self):
-        result = profile.compose(self.inputs, self.spell)
-        changed = {name for name in result if result[name] != self.inputs[name]}
-        self.assertEqual(changed, {'Mods/new-horizons/mod.json', 'config/schemas/gameSettings.json'})
-        module = json.loads(result['Mods/new-horizons/mod.json'])
-        rules = module['settings']['magic']['newHorizons']
-        self.assertEqual((module['version'], rules['rulesetVersion'], len(rules['spells'])), ('0.7.0', 2, 70))
-        self.assertEqual(rules['spells']['new-horizons:magicMissile']['directDamage'],
-                         {'base': 20, 'powerCoefficient': 20})
-        original = json.loads(self.inputs['Mods/new-horizons/mod.json'])
-        self.assertEqual(original['version'], '0.5.1')
-        self.assertNotIn('spells', original)
-
-    def test_wrong_spell_cost_rejected(self):
-        spell = json.loads(self.spell)
-        spell['magicMissile']['levels']['basic']['cost'] = 6
-        with self.assertRaisesRegex(ValueError, 'costs'):
-            profile.compose(self.inputs, profile.encode(spell))
-
-    def test_already_activated_module_rejected(self):
-        inputs = dict(self.inputs)
-        module = json.loads(inputs['Mods/new-horizons/mod.json'])
-        module['spells'] = {}
-        inputs['Mods/new-horizons/mod.json'] = profile.encode(module)
-        with self.assertRaisesRegex(ValueError, 'default module'):
-            profile.compose(inputs, self.spell)
-
+class ManagedProfileGuardTest(unittest.TestCase):
     def test_duplicate_keys_rejected(self):
         with self.assertRaisesRegex(ValueError, 'Duplicate'):
             profile.decode('{"a": 1, "a": 2}')
@@ -83,19 +48,94 @@ class ManagedProfileTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'overlap'):
                 profile.checked_output(root, build / 'profile', root)
 
+
+# The public commit introducing the recipe contains all 963 original blobs.
+# The historical manifest's source_commit predates the public history rewrite.
+FIXTURE_REVISION = '019f193ca988d4596589202f5e6a916f86a99173'
+
+
+def stage_historical_inputs(root):
+    manifest = profile.checked_source(profile.ROOT, profile.MANIFEST, profile.MANIFEST_SHA256)
+    files = profile.decode(manifest)['files']
+    if subprocess.run(['git', 'cat-file', '-e', FIXTURE_REVISION], cwd=profile.ROOT,
+                      stderr=subprocess.DEVNULL).returncode:
+        raise unittest.SkipTest('Managed70 needs full Git history with the pinned input revision')
+    # Read only the hash-pinned selection. load_inputs independently verifies
+    # exact membership, size and digest before the composer can use any bytes.
+    request = ''.join(f'{FIXTURE_REVISION}:{name}\n' for name in files)
+    result = subprocess.run(['git', 'cat-file', '--batch'], cwd=profile.ROOT,
+                            input=request.encode(), stdout=subprocess.PIPE, check=True)
+    stream = io.BytesIO(result.stdout)
+    for name, record in files.items():
+        metadata = stream.readline().split()
+        if metadata[1:] != [b'blob', str(record['size']).encode()]:
+            raise AssertionError('Wrong pinned input type or size: ' + name)
+        target = root / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(stream.read(record['size']))
+        if stream.read(1) != b'\n':
+            raise AssertionError('Incomplete historical blob: ' + name)
+    (root / profile.MANIFEST).parent.mkdir(parents=True)
+    (root / profile.MANIFEST).write_bytes(manifest)
+    (root / profile.SPELL).write_bytes(profile.checked_source(profile.ROOT, profile.SPELL, profile.SPELL_SHA256))
+
+
+class ManagedProfileTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        temporary = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(temporary.cleanup)
+        cls.root = Path(temporary.name).resolve()
+        stage_historical_inputs(cls.root)
+        cls.manifest, cls.inputs, cls.spell = profile.load_inputs(cls.root)
+
+    def test_exact_pinned_keysets(self):
+        self.assertEqual(len(self.manifest['player_resources']), 944)
+        self.assertEqual(len(self.manifest['test_resources']), 18)
+        self.assertNotIn('config/newHorizonsSpells.json', self.inputs)
+        self.assertEqual(profile.digest(self.spell), profile.SPELL_SHA256)
+
+    def test_only_module_and_wrapper_change(self):
+        result = profile.compose(self.inputs, self.spell)
+        changed = {name for name in result if result[name] != self.inputs[name]}
+        self.assertEqual(changed, {'Mods/new-horizons/mod.json', 'config/schemas/gameSettings.json'})
+        module = json.loads(result['Mods/new-horizons/mod.json'])
+        rules = module['settings']['magic']['newHorizons']
+        self.assertEqual((module['version'], rules['rulesetVersion'], len(rules['spells'])), ('0.7.0', 2, 70))
+        self.assertEqual(rules['spells']['new-horizons:magicMissile']['directDamage'],
+                         {'base': 20, 'powerCoefficient': 20})
+        original = json.loads(self.inputs['Mods/new-horizons/mod.json'])
+        self.assertEqual(original['version'], '0.5.1')
+        self.assertNotIn('spells', original)
+
+    def test_wrong_spell_cost_rejected(self):
+        spell = json.loads(self.spell)
+        spell['magicMissile']['levels']['basic']['cost'] = 6
+        with self.assertRaisesRegex(ValueError, 'costs'):
+            profile.compose(self.inputs, profile.encode(spell))
+
+    def test_already_activated_module_rejected(self):
+        inputs = dict(self.inputs)
+        module = json.loads(inputs['Mods/new-horizons/mod.json'])
+        module['spells'] = {}
+        inputs['Mods/new-horizons/mod.json'] = profile.encode(module)
+        with self.assertRaisesRegex(ValueError, 'default module'):
+            profile.compose(inputs, self.spell)
+
     def test_actual_data_composition_and_no_overwrite(self):
-        build = profile.ROOT / 'build'; build.mkdir(exist_ok=True)
+        build = self.root / 'build'
+        build.mkdir()
         before = (profile.ROOT / 'Mods/new-horizons/mod.json').read_bytes()
         with tempfile.TemporaryDirectory(prefix='managed-profile-unit-', dir=build) as temporary:
             folder = Path(temporary)
             data = folder / 'purchaser'; data.mkdir()
             output = folder / 'profile'
-            identity = profile.prepare(profile.ROOT, output, data)
-            self.assertEqual(identity['player_resource_count'], 945)
+            identity = profile.prepare(self.root, output, data)
+            self.assertEqual(identity['player_resource_count'], 944)
             self.assertEqual(identity['composer_sha256'], profile.digest(SOURCE.read_bytes()))
             self.assertEqual(identity['input_resource_commit'], self.manifest['source_commit'])
             self.assertNotIn('source_commit', identity)
-            self.assertEqual(len(identity['files']), 966)
+            self.assertEqual(len(identity['files']), 965)
             for name, record in identity['files'].items():
                 path = output / name
                 if 'symlink' in record:
@@ -110,7 +150,9 @@ class ManagedProfileTest(unittest.TestCase):
                              ['core', 'vcmi', 'vcmi-test', 'new-horizons'])
             self.assertFalse((output / 'config/vcmi/modSettings.json').exists())
             with self.assertRaisesRegex(ValueError, 'overwrite'):
-                profile.prepare(profile.ROOT, output, data)
+                profile.prepare(self.root, output, data)
+        self.assertEqual((self.root / 'Mods/new-horizons/mod.json').read_bytes(),
+                         self.inputs['Mods/new-horizons/mod.json'])
         self.assertEqual((profile.ROOT / 'Mods/new-horizons/mod.json').read_bytes(), before)
 
 

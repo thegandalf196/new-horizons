@@ -22,7 +22,11 @@ import credential_payload as payload
 import git_credential_blobs as reader
 import git_publication_blobs as finite
 import scanner_runtime as runtime
-from test_credential_path_aware import ARCHIVE, HERE, SENTINEL, object_of
+
+if __package__:
+    from .test_credential_path_aware import ARCHIVE, HERE, SENTINEL, object_of
+else:
+    from test_credential_path_aware import ARCHIVE, HERE, SENTINEL, object_of
 
 
 class Transport(unittest.TestCase):
@@ -44,10 +48,22 @@ class Transport(unittest.TestCase):
             root = Path(temporary)
             wrong,alias = root/'wrong',root/'alias'
             wrong.write_bytes(b'wrong')
-            alias.symlink_to(ARCHIVE)
+            alias.symlink_to(wrong)
             with patch.object(runtime.tarfile,'open',side_effect=AssertionError('no unauthenticated parse')):
-                for source in (wrong,alias,root/'absent'):
-                    with self.assertRaises(runtime.ScannerError): runtime.prepare(source,root)
+                with self.assertRaisesRegex(runtime.ScannerError, 'scanner-archive-identity'):
+                    runtime.prepare(wrong, root)
+                with self.assertRaisesRegex(runtime.ScannerError, 'scanner-archive-unavailable'):
+                    runtime.prepare(root/'absent', root)
+                # Even a symlink to bytes matching both pins must fail before a parse.
+                with patch.object(runtime, 'ARCHIVE_SIZE', wrong.stat().st_size), \
+                        patch.object(runtime, 'ARCHIVE_SHA', hashlib.sha256(wrong.read_bytes()).hexdigest()):
+                    with self.assertRaisesRegex(runtime.ScannerError, 'scanner-archive-unavailable'):
+                        runtime.prepare(alias, root)
+                if 'NH_CREDENTIAL_TEST_ARCHIVE' in os.environ:
+                    real_link = root/'configured-alias'
+                    real_link.symlink_to(ARCHIVE.resolve())
+                    with self.assertRaisesRegex(runtime.ScannerError, 'scanner-archive-unavailable'):
+                        runtime.prepare(real_link, root)
             with patch.object(runtime.platform,'machine',return_value='unsupported'):
                 with self.assertRaisesRegex(runtime.ScannerError,'unsupported-scanner-platform'):
                     runtime.prepare(ARCHIVE,root)

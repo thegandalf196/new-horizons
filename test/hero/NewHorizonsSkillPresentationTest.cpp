@@ -3,6 +3,7 @@
  * License: GNU General Public License v2.0 or later; see license.txt.
  */
 #include "StdInc.h"
+#include "../OriginalDataRequirement.h"
 #include "../../client/windows/NewHorizonsSkillPresentation.h"
 
 namespace
@@ -44,12 +45,19 @@ TEST(NewHorizonsSkillPresentation, HistoricalSnapshotDoesNotBorrowInstalledDisco
 
 TEST(NewHorizonsSkillPresentation, UnknownMalformedAndUnrelatedEntriesKeepTranslatedFallback)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	auto rules = rulesWithRankText();
 	for(const int rank : {0, -1, 4})
 		EXPECT_EQ(newHorizonsSkillPresentation::rankDescription(rules, NECROMANCY, rank, "fallback"), "fallback");
 	EXPECT_EQ(newHorizonsSkillPresentation::rankDescription(rules, "core:necromancy", 1, "legacy"), "legacy");
+	EXPECT_EQ(newHorizonsSkillPresentation::rankDescription(rules, "new-horizons:offense", 1, "Translated offense."),
+		"Translated offense.");
 	rules["skills"]["new-horizons:offense"]["ranks"]["basic"]["description"].String() = "Registry offense.";
 	EXPECT_EQ(newHorizonsSkillPresentation::rankDescription(rules, "new-horizons:offense", 1, "Translated offense."),
+		"Registry offense.");
+	EXPECT_EQ(newHorizonsSkillPresentation::rankDescription(rules, "new-horizons:offense", 2, "Translated offense."),
+		"Translated offense.");
+	EXPECT_EQ(newHorizonsSkillPresentation::rankDescription(rules, "core:offense", 1, "Translated offense."),
 		"Translated offense.");
 	for(JsonNode malformed : {JsonNode(), JsonNode(7), JsonNode(std::string("invalid"))})
 	{

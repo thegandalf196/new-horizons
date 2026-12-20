@@ -12,10 +12,13 @@ battlePrimaryStrikeAftermath::Prepared BattleActionProcessor::preparePrimaryStri
 	BattleAttackInfo primaryStrike(attacker, defender, attack.distance, attack.ranged);
 	// Preserve the accepted clicked hex, including a two-hex body's rear tile.
 	primaryStrike.defenderPos = attack.targetHex;
-	primaryStrike.physicalDamage = !packet.spellLike();
 	primaryStrike.voluntaryFlightDistance = attack.voluntaryFlightDistance;
 	primaryStrike.voluntaryTravelDistance = !attack.retaliation ? attack.distance : 0;
 	primaryStrike.defenderVoluntaryTravelDistance = attack.defenderVoluntaryTravelDistance;
+	primaryStrike.equipmentChosenAttack = !attack.heroVolley;
+	primaryStrike.equipmentAttackIndex = attacker->rangedFollowUpDamagePercent > 0 ? 0 : attack.attackIndex;
+	primaryStrike.equipmentPoisonAvailable = attack.equipmentPoisonSpent
+		? !*attack.equipmentPoisonSpent : primaryStrike.equipmentAttackIndex == 0;
 	primaryStrike.retaliation = attack.retaliation;
 	primaryStrike.secondaryAttack = attack.cleaveFollowup || attack.brace || attack.bulwarkPreemptive
 		|| attack.preemptiveDamagePercent > 0 || attack.archeryCounterfire || attack.battlecraftOverwatch;

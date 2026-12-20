@@ -7,13 +7,14 @@
 #include "HeroCommandFixture.h"
 
 #include "../../../lib/CSkillHandler.h"
+#include "../../../lib/bonuses/BonusList.h"
+#include "../../../lib/mapObjects/army/CStackBasicDescriptor.h"
 #include "../../../lib/battle/NewHorizonsCombatSkills.h"
 #include "../../../lib/serializer/CMemorySerializer.h"
 
 namespace
 {
 constexpr auto snapshotVersion = ESerializationVersion::NEW_HORIZONS_COMBAT_ACTIVATION_SNAPSHOT;
-constexpr auto previousVersion = static_cast<ESerializationVersion>(static_cast<int>(snapshotVersion) - 1);
 
 class NewHorizonsVeteranHistorySerializationTest : public HeroCommandFixture
 {
@@ -66,13 +67,28 @@ protected:
 		ASSERT_GT(recipient->veteranPhysicalDamageSinceActivation, 0);
 	}
 
+	// The historical binary descriptor predates completedActionThisRound.
+	// Reuse the BattleStart descriptor shape and the exact live Veteran receipt.
+	std::unique_ptr<CStack> descriptor(const CStack & stack)
+	{
+		CStackBasicDescriptor base(stack.creatureId(), stack.unitBaseAmount());
+		auto result = std::make_unique<CStack>(&base, stack.unitOwner(), static_cast<int>(stack.unitId()),
+			stack.unitSide(), stack.unitSlot());
+		result->initialPosition = stack.initialPosition;
+		for(const auto & bonus : stack.getExportedBonusList())
+			result->addNewBonus(std::make_shared<Bonus>(*bonus));
+		result->veteranPhysicalDamageSinceActivation = stack.veteranPhysicalDamageSinceActivation;
+		return result;
+	}
+
 	std::unique_ptr<CStack> roundtrip(CStack & stack, ESerializationVersion version)
 	{
+		auto saved = descriptor(stack);
 		CMemorySerializer memory;
 		memory.oser.version = version;
 		memory.iser.version = version;
 		memory.iser.cb = gameState().get();
-		memory.oser & stack;
+		memory.oser & *saved;
 		auto restored = std::make_unique<CStack>();
 		memory.iser & *restored;
 		return restored;
@@ -122,30 +138,6 @@ TEST_F(NewHorizonsVeteranHistorySerializationTest, HistoryWithoutVeteranStillPer
 	EXPECT_EQ(state->veteranPhysicalDamageSinceActivation, 0);
 }
 
-TEST_F(NewHorizonsVeteranHistorySerializationTest, OldWriterRejectsAuthenticHistoryBeforePrefixAndOldReaderDefaultsZero)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare());
-	ASSERT_NO_FATAL_FAILURE(shoot());
-	CMemorySerializer rejected;
-	rejected.oser.version = previousVersion;
-	EXPECT_THROW(rejected.oser & *recipient, std::runtime_error);
-	EXPECT_TRUE(rejected.extractBuffer().empty());
-
-	// The attacker received no damage; this is a genuine old-compatible descriptor.
-	ASSERT_EQ(source->veteranPhysicalDamageSinceActivation, 0);
-	CMemorySerializer old;
-	old.oser.version = previousVersion;
-	old.iser.version = previousVersion;
-	old.iser.cb = gameState().get();
-	ASSERT_NO_THROW(old.oser & *source);
-	CStack restored;
-	restored.veteranPhysicalDamageSinceActivation = 37;
-	ASSERT_NO_THROW(old.iser & restored);
-	EXPECT_EQ(restored.veteranPhysicalDamageSinceActivation, 0);
-	ASSERT_NO_THROW(restored.localInit(battle()));
-	EXPECT_EQ(restored.veteranPhysicalDamageSinceActivation, 0);
-}
-
 TEST_F(NewHorizonsVeteranHistorySerializationTest, NegativeHistoryRejectsWriterBeforePrefixAndMalformedCurrentReader)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare());
@@ -158,7 +150,8 @@ TEST_F(NewHorizonsVeteranHistorySerializationTest, NegativeHistoryRejectsWriterB
 
 	CMemorySerializer valid;
 	valid.oser.version = snapshotVersion;
-	ASSERT_NO_THROW(valid.oser & *source);
+	auto saved = descriptor(*source);
+	ASSERT_NO_THROW(valid.oser & *saved);
 	auto bytes = valid.extractBuffer();
 	CMemorySerializer zero;
 	CMemorySerializer negative;

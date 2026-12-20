@@ -8,11 +8,15 @@
 *
 */
 #include "StdInc.h"
+#include "AdventureSpecialtyRewards.h"
+#include "ConfluxAdventureRewards.h"
 #include "../../../lib/mapObjects/NewHorizonsRecruitersContacts.h"
 #include "../../../lib/spells/NewHorizonsMagic.h"
 #include <limits>
 
 #include "Nullkiller.h"
+#include "TownDefenceEvaluation.h"
+#include "TownSpecializationValuation.h"
 #include "../Helpers/DwellingGrowthValue.h"
 #include "../Helpers/LeadershipEvaluation.h"
 #include "../../../lib/entities/artifact/CArtifact.h"
@@ -20,7 +24,7 @@
 #include "../../../lib/entities/creature/NewHorizonsCreatureCategoryRules.h"
 #include "../../../lib/entities/creature/NewHorizonsMusterRules.h"
 #include "../../../lib/mapObjects/CGMarket.h"
-#include "../../../lib/mapObjects/EstatesArtifactQuote.h"
+#include "../../../lib/mapObjects/HouseOfWisdomStock.h"
 #include "../../../lib/mapObjects/CGCreature.h"
 #include "../../../lib/mapObjects/CGResource.h"
 #include "../../../lib/mapping/TerrainTile.h"
@@ -45,6 +49,8 @@
 #include "../Markers/ArmyUpgrade.h"
 #include "../Markers/DefendTown.h"
 
+#include "../../../lib/entities/hero/NewHorizonsRampartSpecialties.h"
+#include "../../../lib/entities/hero/NewHorizonsAcademySpecialties.h"
 #include <vcmi/spells/Service.h>
 #include <vcmi/spells/Spell.h>
 
@@ -164,19 +170,6 @@ int32_t estimateTownIncome(CCallback * cb, const CGObjectInstance * target, cons
 	if(fortLevel == CGTownInstance::CASTLE) return booster * 750;
 
 	return booster * (town->hasFort() && town->tempOwner != PlayerColor::NEUTRAL  ? booster * 500 : 250);
-}
-
-int32_t getResourcesGoldReward(const TResources & res)
-{
-	int32_t result = 0;
-
-	for(auto r : LIBRARY->resourceTypeHandler->getAllObjects())
-	{
-		if(res[r] > 0)
-			result += r == EGameResID::GOLD ? res[r] : res[r] * 100;
-	}
-
-	return result;
 }
 
 uint64_t getDwellingArmyValue(CCallback * cb, const CGObjectInstance * target, const CGHeroInstance * buyer, bool checkGold)
@@ -413,8 +406,7 @@ int RewardEvaluator::getGoldCost(const CGObjectInstance * target, const CGHeroIn
 		{
 			for(const auto & offer : m->availableItemsIds(EMarketMode::RESOURCE_SKILL))
 				if(const auto spell = offer.as<SpellID>(); spell.hasValue())
-					return newHorizonsEstates::artifactPurchaseQuote(
-						newHorizonsHouseOfWisdom::price(spell), hero).cost[EGameResID::GOLD];
+					return newHorizonsHouseOfWisdom::scrollQuote(spell, hero).cost[EGameResID::GOLD];
 			return 0;
 		}
 		if(m->allowsTrade(EMarketMode::RESOURCE_SKILL))
@@ -696,14 +688,20 @@ int32_t RewardEvaluator::getGoldReward(const CGObjectInstance * target, const CG
 	case Obj::RESOURCE:
 	{
 		auto * res = dynamic_cast<const CGResource*>(target);
-		return res && res->resourceID() == GameResID::GOLD ? 600 : 100;
+		const int base = res && res->resourceID() == GameResID::GOLD ? 600 : 100;
+		const int64_t extra = res ? resourcePileSpecialtyReward(*res, hero) : 0;
+		return static_cast<int32_t>(std::min<int64_t>(std::numeric_limits<int32_t>::max(), base + extra));
 	}
 	case Obj::TREASURE_CHEST:
 		return 1500;
 	case Obj::WATER_WHEEL:
-		return 1000;
+		return 1000 + waterWheelSpecialtyReward(*target, hero);
 	case Obj::TOWN:
-		return dailyIncomeMultiplier * estimateTownIncome(aiNk->cc.get(), target, hero);
+	{
+		const auto * town = dynamic_cast<const CGTownInstance *>(target);
+		return dailyIncomeMultiplier * estimateTownIncome(aiNk->cc.get(), target, hero)
+			+ (town ? townSpecializationExtraReward(*town, *hero, relations, dailyIncomeMultiplier) : 0);
+	}
 	case Obj::MINE:
 	case Obj::ABANDONED_MINE:
 	{
@@ -715,12 +713,15 @@ int32_t RewardEvaluator::getGoldReward(const CGObjectInstance * target, const CG
 	case Obj::PANDORAS_BOX:
 		return 2500;
 	case Obj::PRISON:
-		//Objectively saves us 2500 to hire hero
+		// Freeing a prisoner preserves the first-hire discount; use ordinary hero value.
 		return GameConstants::HERO_GOLD_COST;
 	case Obj::HERO:
 		return relations == PlayerRelations::ENEMIES
 			? heroEliminationBonus + enemyArmyEliminationGoldRewardRatio * getArmyCost(dynamic_cast<const CGHeroInstance *>(target))
+				+ spoilsOfAlchemyReward(hero, target)
 			: 0;
+	case Obj::MONSTER:
+		return spoilsOfAlchemyReward(hero, target);
 	default:
 		break;
 	}
@@ -729,7 +730,7 @@ int32_t RewardEvaluator::getGoldReward(const CGObjectInstance * target, const CG
 
 	if(rewardable)
 	{
-		auto goldReward = 0;
+		int64_t goldReward = 0;
 
 		for(int index : rewardable->getAvailableRewards(hero, Rewardable::EEventType::EVENT_FIRST_VISIT))
 		{
@@ -738,7 +739,8 @@ int32_t RewardEvaluator::getGoldReward(const CGObjectInstance * target, const CG
 			goldReward += getResourcesGoldReward(info.reward.visitResources(hero, target->ID));
 		}
 
-		return goldReward;
+		goldReward += wiseBenefactorTeachingReward(hero, *target, aiNk->cc->getResourceAmount()[EGameResID::GOLD]);
+		return static_cast<int32_t>(std::min<int64_t>(goldReward, std::numeric_limits<int32_t>::max()));
 	}
 
 	return 0;
@@ -910,55 +912,6 @@ void addTileDanger(EvaluationContext & evaluationContext, const int3 & tile, uin
 	}
 }
 
-class DefendTownEvaluator : public IEvaluationContextBuilder
-{
-public:
-	void buildEvaluationContext(EvaluationContext & evaluationContext, Goals::TSubgoal task) const override
-	{
-		if(task->goalType != Goals::DEFEND_TOWN)
-			return;
-
-		Goals::DefendTown & defendTown = dynamic_cast<Goals::DefendTown &>(*task);
-		const CGTownInstance * town = defendTown.town;
-		auto & threat = defendTown.getThreat();
-
-		auto strategicalValue = evaluationContext.evaluator.getStrategicalValue(town);
-
-		float multiplier = 1;
-
-		if(threat.turn < defendTown.getTurn())
-			multiplier /= 1 + (defendTown.getTurn() - threat.turn);
-
-		multiplier /= 1.0f + threat.turn / 5.0f;
-
-		if(defendTown.getTurn() > 0 && defendTown.isCounterAttack())
-		{
-			auto ourSpeed = defendTown.hero->movementPointsLimit();
-			auto enemySpeed = threat.heroPtr.get()->movementPointsLimit();
-
-			if(enemySpeed > ourSpeed) multiplier *= 0.7f;
-		}
-
-		auto dailyIncome = town->dailyIncome()[EGameResID::GOLD];
-		auto armyGrowth = evaluationContext.evaluator.townArmyGrowth(town);
-
-		evaluationContext.armyGrowth += armyGrowth * multiplier;
-		evaluationContext.goldReward += dailyIncome * 5 * multiplier;
-
-		if(evaluationContext.evaluator.aiNk->buildAnalyzer->getDevelopmentInfo().size() == 1)
-			vstd::amax(evaluationContext.strategicalValue, 2.5f * multiplier * strategicalValue);
-		else
-			evaluationContext.addNonCriticalStrategicalValue(1.7f * multiplier * strategicalValue);
-
-		evaluationContext.defenseValue = town->fortLevel();
-		evaluationContext.isDefend = true;
-		evaluationContext.threatTurns = threat.turn;
-
-		vstd::amax(evaluationContext.danger, defendTown.getThreat().danger);
-		vstd::amax(evaluationContext.threat, defendTown.getThreat().danger);
-		addTileDanger(evaluationContext, town->visitablePos(), defendTown.getTurn(), defendTown.getDefenceStrength());
-	}
-};
 
 class ExecuteHeroChainEvaluationContextBuilder : public IEvaluationContextBuilder
 {
@@ -1187,7 +1140,7 @@ public:
 
 		evaluationContext.movementCost += mpLeft;
 		evaluationContext.movementCostByRole.at(static_cast<size_t>(role)) += mpLeft;
-		evaluationContext.goldCost += GameConstants::HERO_GOLD_COST + getArmyCost(dismissedHero);
+		evaluationContext.goldCost += aiNk->cc->getHeroRecruitmentGoldCost(aiNk->playerID) + getArmyCost(dismissedHero);
 	}
 };
 

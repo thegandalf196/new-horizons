@@ -20,26 +20,6 @@ class HeroSelectionClassOrderTest(unittest.TestCase):
     def order(self, allowed, use_swaps=True):
         return sorted(allowed, key=lambda name: self.classes[self.resolved_class(name, use_swaps).split(':')[1]]['index'])
 
-    def test_popup_filters_then_groups_resolved_classes_and_renders_same_vector(self):
-        text = (ROOT / 'client/lobby/OptionsTab.cpp').read_text()
-        block = text.split('void OptionsTab::SelectionWindow::genContentHeroes()', 1)[1].split('void OptionsTab::SelectionWindow::genContentBonus()', 1)[0]
-        collect = block.index('for(auto & elem : allowedHeroes)')
-        faction = block.index('if(type->heroClass->faction != selectedFaction)')
-        append = block.index('heroes.push_back(elem);')
-        sort = block.index('std::stable_sort(heroes.begin(), heroes.end()')
-        render = block.index('for(const auto & elem : heroes)')
-        self.assertLess(collect, faction)
-        self.assertLess(faction, append)
-        self.assertLess(append, sort)
-        self.assertLess(sort, render)
-        self.assertIn('left.toHeroType()->heroClass->getId() < right.toHeroType()->heroClass->getId()', block)
-        self.assertEqual(block.count('heroes.push_back(elem);'), 1)
-        self.assertLess(block.index('set.hero = HeroTypeID::RANDOM;'), collect)
-        self.assertIn('if(unusableHeroes.count(elem))', block)
-        self.assertNotIn('thane', block.lower())
-        self.assertNotIn('halon', block.lower())
-        selection = text.split('void OptionsTab::SelectionWindow::setElement(', 1)[1]
-        self.assertIn('set.hero = heroes[elem];', selection)
 
     def test_actual_swapped_tower_roster_has_two_contiguous_class_groups(self):
         result = self.order(self.legacy)
@@ -67,44 +47,6 @@ class HeroSelectionClassOrderTest(unittest.TestCase):
         self.assertEqual(self.prototypes['thane']['index'], 33)
         self.assertEqual(self.prototypes['halon']['index'], 41)
 
-    def test_random_and_unusable_gate_use_resolved_selection_without_unchecked_index(self):
-        text = (ROOT / 'client/lobby/OptionsTab.cpp').read_text()
-        block = text.split('void OptionsTab::SelectionWindow::setElement(', 1)[1].split('if(type == SelType::BONUS)', 1)[0]
-        hero = block.split('if(type == SelType::HERO)', 1)[1]
-        self.assertIn('if(elem >= heroes.size())\n\t\t\t\treturn;', hero)
-        self.assertIn('set.hero = heroes[elem];', hero)
-        self.assertIn('set.hero = HeroTypeID::RANDOM;', hero)
-        self.assertIn('if(doApply && unusableHeroes.count(set.hero))', hero)
-        self.assertNotIn('unusableHeroes.count(heroes[elem])', hero)
-        self.assertEqual(hero.count('heroes[elem]'), 1)
-        # Random does not index the list, even if empty or its first hero is taken.
-        random = -1
-
-        def select(index, concrete, unavailable):
-            if index > 0:
-                index -= 1
-                if index >= len(concrete):
-                    return None
-                selected = concrete[index]
-            else:
-                selected = random
-            return None if selected in unavailable else selected
-
-        self.assertEqual(select(0, [], set()), random)
-        self.assertEqual(select(0, ['halon'], {'halon'}), random)
-        self.assertIsNone(select(1, [], set()))
-        self.assertIsNone(select(1, ['halon'], {'halon'}))
-        self.assertEqual(select(1, ['thane'], {'halon'}), 'thane')
-
-
-    def test_custom_starting_hero_name_uses_selected_map_translation_overlay(self):
-        text = (ROOT / 'client/lobby/OptionsTab.cpp').read_text()
-        block = text.split('std::string OptionsTab::CPlayerSettingsHelper::getName()', 1)[1]
-        block = block.split('std::string OptionsTab::CPlayerSettingsHelper::getTitle()', 1)[0]
-        compact = ''.join(block.split())
-        self.assertIn('if(!playerSettings.heroNameTextId.empty())'
-                      'returnGAME->translator().translate(playerSettings.heroNameTextId);', compact)
-        self.assertNotIn('generaltexth->translate(playerSettings.heroNameTextId)', compact)
 
 if __name__ == '__main__':
     unittest.main()

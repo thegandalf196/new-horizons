@@ -4,6 +4,7 @@
  */
 #include "StdInc.h"
 #include "HeroCommandFixture.h"
+#include "../../spells/HistoricalCrusadeRules.h"
 
 #include "../../../lib/GameConstants.h"
 #include "../../../lib/battle/BattleAttackInfo.h"
@@ -29,23 +30,9 @@ SpellID doomSpell()
 
 JsonNode savedV2RulesContainingDoom()
 {
-	JsonNode rules(JsonPath::builtin("config/newHorizonsMagic"));
-	rules["rulesetVersion"].Integer() = newHorizonsMagic::DIRECT_DAMAGE_RULESET_VERSION;
-	rules.Struct().erase("schoolRankPowerCoefficientPercent");
-	rules.Struct().erase("spellcraftEfficiencyPercent");
-	for(auto & [name, row] : rules["spells"].Struct())
-	{
-		(void)name;
-		row.Struct().erase("selectedPlacement");
-		row.Struct().erase("rawSpellPowerPerPatch");
-		row.Struct().erase("earthquake");
-		row.Struct().erase("structures");
-		if(row.Struct().contains("variant"))
-		{
-			row.Struct().erase("variant");
-			row["active"].Bool() = false;
-		}
-	}
+	auto rules = historicalCrusadeRules(JsonNode(JsonPath::builtin("config/newHorizonsMagic")),
+		newHorizonsMagic::DIRECT_DAMAGE_RULESET_VERSION);
+	rules.setOverrideFlag(true);
 	newHorizonsMagic::validateRules(rules);
 	return rules;
 }

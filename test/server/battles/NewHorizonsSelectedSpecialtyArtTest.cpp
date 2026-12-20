@@ -90,7 +90,8 @@ void expectSelectedArt(const CHero & hero, const newHorizonsHeroes::SpecialtyPre
 	EXPECT_EQ(view.animation(true).getOriginalName(), artwork + "/32");
 	EXPECT_EQ(view.frame(), 0u);
 	EXPECT_EQ(view.name, metadata.name);
-	EXPECT_EQ(view.description, metadata.description);
+	EXPECT_EQ(view.description, metadata.summary.empty() ? metadata.description : metadata.summary);
+	EXPECT_EQ(view.details, metadata.summary.empty() ? "" : metadata.description);
 	EXPECT_EQ(view.skill, metadata.skill);
 }
 }
@@ -112,6 +113,25 @@ protected:
 	{
 		HeroCommandFixture::mapLoaded(loaded);
 		JsonNode development(JsonPath::builtin("config/newHorizonsHeroes"));
+		// These artwork pairs predate the heroes' revised personal specialties.
+		for(const auto * key : {"hardened", "runningStart", "mending", "quickStudy",
+			"mindtap", "diligentStudent", "soulHarvest"})
+			development["revisedSpecialties"].Struct().erase(key);
+		development.Struct().erase("ghostSpecialty");
+		auto & herbal = development["recoverySpecialties"]["herbalSurgeon"];
+		herbal["tentPercentPerLevel"].Integer() = 5;
+		herbal["tentMaximumPercent"].Integer() = 100;
+		herbal["regenerationPercentPerLevel"].Integer() = 5;
+		herbal["regenerationMaximumPercent"].Integer() = 100;
+		auto & seer = development["swampSeerSpecialty"];
+		seer["version"].Integer() = 1;
+		seer["learningPercentPerLevel"].Integer() = 5;
+		seer["learningMaximumPercent"].Integer() = 100;
+		seer["studyExperiencePerMagicPrimaryPoint"].Integer() = 250;
+		auto & reclaimer = development["reclamationSpecialty"];
+		reclaimer["version"].Integer() = 1;
+		reclaimer["conversionPercentPerLevel"].Integer() = 5;
+		reclaimer["conversionMaximumPercent"].Integer() = 100;
 		if(historical)
 			removeSelectedPolicy(development, selectedArtCases.at(GetParam()));
 		development.setOverrideFlag(true);
@@ -178,9 +198,23 @@ TEST_P(NewHorizonsSelectedSpecialtyArtTest, WrongIdentityOrResolvedSkillCannotCl
 {
 	using namespace newHorizonsHeroes;
 	using namespace newHorizonsHeroes::detail;
-	const JsonNode development(JsonPath::builtin("config/newHorizonsHeroes"));
+	JsonNode development(JsonPath::builtin("config/newHorizonsHeroes"));
+	// Neela's revised Hardened replaces her skill specialty; this case binds the skill path.
+	development["revisedSpecialties"].Struct().erase("hardened");
 	const JsonNode magic(JsonPath::builtin("config/newHorizonsMagic"));
 	const auto & row = selectedArtCases.at(GetParam());
+	if(GetParam() == 1)
+	{
+		// Current Dungeon captures select Running Start, before the legacy skill path.
+		const auto current = resolveSpecialtyPresentation(prototype(row.hero), development, magic, std::nullopt);
+		EXPECT_EQ(current.name, "Running Start");
+		EXPECT_FALSE(current.skill);
+		EXPECT_NE(current.artwork, "newHorizons/heroSpecialties/" + std::string(row.stem));
+		// The changed-skill identity check below belongs to a capture predating it.
+		development["revisedSpecialties"].Struct().erase("runningStart");
+		const auto historical = resolveSpecialtyPresentation(prototype(row.hero), development, magic, std::nullopt);
+		expectSelectedArt(prototype(row.hero), historical, row);
+	}
 	if(GetParam() < 2)
 	{
 		class ChangedSkillPrototype final : public CHero

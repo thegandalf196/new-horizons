@@ -11,7 +11,6 @@
 #include "CAdventureAI.h"
 
 #include "AIFactory.h"
-#include "BattleAISelection.h"
 #include <stdexcept>
 #include <utility>
 
@@ -30,16 +29,14 @@ void CAdventureAI::battleCatapultAttacked(const BattleID & battleID, const Catap
 	battleAI->battleCatapultAttacked(battleID, ca);
 }
 
-void CAdventureAI::prepareBattleAISelection(const BattleID & battleID, bool automatic,
-	std::optional<std::string> quick)
+void CAdventureAI::prepareBattleAISelection(const BattleID & battleID, const std::string & controller)
 {
 	if(battleAI)
 		throw std::logic_error("Cannot replace battle AI selection during an active battle");
 	nextBattleAISelection.reset();
-	if(!automatic)
-		return;
-	const auto setting = quick ? std::optional<std::string_view>(*quick) : std::nullopt;
-	nextBattleAISelection = std::make_pair(battleID, battleAISelection::factoryName(true, {}, setting));
+	if(controller.empty())
+		throw std::invalid_argument("Battle AI selection needs a controller name");
+	nextBattleAISelection = std::make_pair(battleID, controller);
 }
 
 void CAdventureAI::battleStart(const BattleID & battleID, const CCreatureSet * army1, const CCreatureSet * army2, int3 tile,
@@ -114,6 +111,13 @@ void CAdventureAI::battleEnd(const BattleID & battleID, const BattleResult * br,
 void CAdventureAI::battleUnitsChanged(const BattleID & battleID, const std::vector<UnitChanges> & units)
 {
 	battleAI->battleUnitsChanged(battleID, units);
+}
+
+void CAdventureAI::battleActiveStackReasonChanged(const BattleID & battleID, uint32_t stackID, BattleUnitTurnReason reason)
+{
+	// Sent to both sides of every battle the client knows, also before this side's controller exists.
+	if(battleAI)
+		battleAI->battleActiveStackReasonChanged(battleID, stackID, reason);
 }
 
 void CAdventureAI::activeStack(const BattleID & battleID, const CStack * stack)

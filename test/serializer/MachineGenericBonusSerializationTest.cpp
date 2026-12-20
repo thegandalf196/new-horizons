@@ -40,24 +40,6 @@ protected:
 		return wire.extractBuffer();
 	}
 };
-TEST_F(MachineGenericBonusSerializationTest, BareInitiativeKeepsExistingSemanticsAndExactHistoricalBytes)
-{
-	startGame();
-	for(int value : {0, 2})
-	{
-		auto source = initiative(value);
-		const auto current = bytes(source, Version::CURRENT);
-		for(const auto epoch : epochs)
-		{
-			EXPECT_EQ(bytes(source, epoch), current);
-			CMemorySerializer wire(current);
-			wire.iser.version = epoch;
-			Bonus restored;
-			ASSERT_NO_THROW(wire.iser & restored);
-			EXPECT_EQ(restored.toJsonNode(), source.toJsonNode());
-		}
-	}
-}
 TEST_F(MachineGenericBonusSerializationTest, ListAndConcreteArmyNodeRetainGenericInitiativeAtEveryPriorEpoch)
 {
 	startGame();

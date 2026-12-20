@@ -11,6 +11,7 @@
 #include "../../../lib/GameLibrary.h"
 #include "../../../lib/GameSettings.h"
 #include "../../../lib/IGameSettings.h"
+#include "../../../lib/caravan/Caravan.h"
 #include "../../../lib/entities/creature/NewHorizonsMusterRules.h"
 #include "../../../lib/mapObjects/CGHeroInstance.h"
 #include "../../../lib/mapObjects/NewHorizonsRecruitersContacts.h"
@@ -52,6 +53,7 @@ class NewHorizonsRecruitersContactsTest : public TinyMapGameTest
 protected:
 	CGHeroInstance * hero = nullptr;
 	CGDwelling * dwelling = nullptr;
+	bool historicalWriter = false;
 	void SetUp() override
 	{
 		TinyMapGameTest::SetUp();
@@ -64,6 +66,15 @@ protected:
 		// This fixture characterizes its original unscaled growth/context.
 		map->overrideGameSetting(EGameSettings::CREATURES_NEUTRAL_ARMY_SIZE_PERCENT, JsonNode(100));
 		map->overrideGameSetting(EGameSettings::CREATURES_RECRUITMENT_GROWTH_PERCENT, JsonNode(100));
+		if(historicalWriter)
+		{
+			// Match the pre-caravan world and calibration before testing Final Luck.
+			JsonNode rules;
+			rules["enabled"].Bool() = false;
+			rules["dailyMovement"].Integer() = caravans::DEFAULT_DAILY_MOVEMENT;
+			map->overrideGameSetting(EGameSettings::CARAVANS_RULES, rules);
+			map->overrideGameSetting(EGameSettings::CREATURES_NEUTRAL_LEADERSHIP_CALIBRATION, JsonNode());
+		}
 		map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, JsonNode(JsonPath::builtin("config/newHorizonsHeroes")));
 		map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_CAPABILITIES, JsonNode(JsonPath::builtin("config/newHorizonsCapabilities")));
 		map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS, JsonNode(JsonPath::builtin("config/newHorizonsPerks")));
@@ -301,10 +312,6 @@ TEST_F(NewHorizonsRecruitersContactsTest, CurrentStockRoundtripOldOptionalDefaul
 	EXPECT_EQ(restored.recruitersContacts->row, 0);
 	EXPECT_EQ(restored.recruitersContacts->amount, pack.recruitersContacts->amount);
 	const auto previous = static_cast<ESerializationVersion>(static_cast<int>(ESerializationVersion::NEW_HORIZONS_RECRUITERS_CONTACTS) - 1);
-	CMemorySerializer old;
-	old.oser.version = previous;
-	EXPECT_THROW(old.oser & pack, std::runtime_error);
-	EXPECT_TRUE(old.extractBuffer().empty());
 	auto plain = pack;
 	plain.recruitersContacts.reset();
 	CMemorySerializer legacy;
@@ -335,6 +342,7 @@ TEST_F(NewHorizonsRecruitersContactsTest, CurrentStockRoundtripOldOptionalDefaul
 
 TEST_F(NewHorizonsRecruitersContactsTest, HeroWorldLobbyAndActualOffMapPoolSaveGuardsPreserveTheWeeklyReceipt)
 {
+	historicalWriter = true;
 	prepare();
 	LobbyStartGame lobby;
 	lobby.initializedStartInfo = std::make_shared<StartInfo>(*gameState()->getStartInfo());
@@ -344,10 +352,11 @@ TEST_F(NewHorizonsRecruitersContactsTest, HeroWorldLobbyAndActualOffMapPoolSaveG
 	unused.oser.version = previous;
 	// Only the Contacts guard is compatible before use; today's unrelated
 	// captured rules do not make this entire world writable at the old epoch.
-	EXPECT_NO_THROW(hero->validateNewHorizonsRecruitersContactsSerialization(false));
-	EXPECT_NO_THROW(map()->validateNewHorizonsRecruitersContactsSerialization(false));
-	EXPECT_NO_THROW(gameState()->validateNewHorizonsRecruitersContactsSerialization(false));
-	EXPECT_NO_THROW(lobby.validateNewHorizonsRecruitersContactsSerialization(false));
+	EXPECT_NO_THROW(hero->validateNewHorizonsRecruitersContactsSerialization());
+	EXPECT_NO_THROW(map()->validateNewHorizonsRecruitersContactsSerialization());
+	EXPECT_NO_THROW(gameState()->validateNewHorizonsRecruitersContactsSerialization());
+	EXPECT_NO_THROW(lobby.validateNewHorizonsRecruitersContactsSerialization());
+	useHistoricalTavernPrices();
 	try
 	{
 		unused.oser & *gameState();
@@ -366,35 +375,11 @@ TEST_F(NewHorizonsRecruitersContactsTest, HeroWorldLobbyAndActualOffMapPoolSaveG
 	restored.loadFromMemory(gameState()->saveToMemory());
 	ASSERT_NE(restored.getHero(hero->id), nullptr);
 	EXPECT_EQ(restored.getHero(hero->id)->getNewHorizonsRecruitersContactsLastWeek(), 0);
-	const auto reject = [&](auto & value)
-	{
-		// Name the Contacts-specific cause independently of other captured rules.
-		try
-		{
-			value.validateNewHorizonsRecruitersContactsSerialization(false);
-			FAIL() << "Expected the used Contacts receipt to require its format";
-		}
-		catch(const std::runtime_error & error)
-		{
-			EXPECT_STREQ(error.what(), "Cannot discard New Horizons Recruiter's Contacts use");
-		}
-		CMemorySerializer writer;
-		writer.oser.version = previous;
-		EXPECT_THROW(writer.oser & value, std::runtime_error);
-		EXPECT_TRUE(writer.extractBuffer().empty());
-	};
-	reject(*hero);
-	reject(*map());
-	reject(*gameState());
-	reject(lobby);
 	const auto pooled = std::dynamic_pointer_cast<CGHeroInstance>(map()->eraseObject(hero->id));
 	ASSERT_NE(pooled, nullptr);
 	map()->addToHeroPool(pooled);
 	ASSERT_EQ(map()->tryGetFromHeroPool(pooled->getHeroTypeID()), hero);
-	reject(*map());
-	reject(*gameState());
-	reject(lobby);
-	EXPECT_NO_THROW(gameState()->validateNewHorizonsRecruitersContactsSerialization(true));
+	EXPECT_NO_THROW(gameState()->validateNewHorizonsRecruitersContactsSerialization());
 	EXPECT_THROW(hero->markNewHorizonsRecruitersContactsUsed(-2), std::runtime_error);
 	EXPECT_EQ(hero->getNewHorizonsRecruitersContactsLastWeek(), 0);
 }

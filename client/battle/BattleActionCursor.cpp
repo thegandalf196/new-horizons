@@ -5,6 +5,7 @@
 #include "BattleInterface.h"
 #include "BattlePointBlankPresentation.h"
 #include "BattleStacksController.h"
+#include "BattleTentTargeting.h"
 #include "../GameEngine.h"
 #include "../gui/CursorHandler.h"
 #include "../../lib/CStack.h"
@@ -98,23 +99,17 @@ void BattleActionsController::actionSetCursor(PossiblePlayerBattleAction action,
 			return;
 
 		case PossiblePlayerBattleAction::TELEPORT:
-			if(!selectedStack)
-				ENGINE->cursor().set(Cursor::Spellcast::SPELL);
-			else
-				ENGINE->cursor().set(Cursor::Combat::TELEPORT);
+			if(!selectedStack) ENGINE->cursor().set(Cursor::Spellcast::SPELL);
+			else ENGINE->cursor().set(Cursor::Combat::TELEPORT);
 			return;
-
 		case PossiblePlayerBattleAction::SACRIFICE:
-			if(!selectedStack)
-				ENGINE->cursor().set(Cursor::Spellcast::SPELL);
-			else
-				ENGINE->cursor().set(Cursor::Combat::SACRIFICE);
+			if(!selectedStack) ENGINE->cursor().set(Cursor::Spellcast::SPELL);
+			else ENGINE->cursor().set(Cursor::Combat::SACRIFICE);
 			return;
 
 		case PossiblePlayerBattleAction::HEAL:
-			ENGINE->cursor().set(Cursor::Combat::HEAL);
+			tentTargeting->setCursor(owner.stacksController->getActiveStack(), targetHex);
 			return;
-
 		case PossiblePlayerBattleAction::CATAPULT:
 			ENGINE->cursor().set(Cursor::Combat::SHOOT_CATAPULT);
 			return;

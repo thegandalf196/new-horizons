@@ -11,6 +11,7 @@
 #include "../bonuses/BonusSelector.h"
 #include "../entities/hero/CHero.h"
 #include "../entities/hero/NewHorizonsOrdinaryCreatureSpecialties.h"
+#include "../entities/hero/NewHorizonsRevisedSpecialties.h"
 #include "../mapObjects/CGHeroInstance.h"
 #include <stdexcept>
 namespace newHorizonsPrismaticVanguard
@@ -36,7 +37,7 @@ bool isEffect(const Bonus * bonus)
 		|| bonus->sid != BonusSourceID(HeroTypeID(HeroTypeID::decode("core:monere")))
 		|| bonus->type != BonusType::NONE || bonus->subtype != BonusSubtypeID()
 		|| (!pending && bonus->duration != BonusDuration::STACK_ACTIVATION)
-		|| bonus->valType != BonusValueType::BASE_NUMBER || bonus->val <= 0 || bonus->val > 100
+		|| bonus->valType != BonusValueType::BASE_NUMBER || bonus->val <= 0 || bonus->val > 1000000
 		|| bonus->targetSourceType != BonusSource::OTHER || bonus->turnsRemain != 0
 		|| bonus->effectRange != BonusLimitEffect::NO_LIMIT || bonus->appliedByEnemy
 		|| bonus->bonusOwner != PlayerColor::CANNOT_DETERMINE
@@ -53,7 +54,9 @@ std::optional<Bonus> entryBonus(const CGHeroInstance * hero, CreatureID creature
 	if(!hero || !hero->getHeroType() || hero->getHeroType()->getJsonKey() != "core:monere"
 		|| !newHorizonsHeroes::hasOrdinaryCreatureSpecialty(hero))
 		return std::nullopt;
-	const int amount = hero->compiledDevelopment()->ordinaryValue("prismaticVanguardPhysicalDamagePercent");
+	constexpr auto coefficient = "prismaticVanguardPhysicalDamagePercent";
+	const int amount = newHorizonsHeroes::levelScaledOrdinaryValue(*hero, coefficient,
+		hero->compiledDevelopment()->ordinaryValue(coefficient));
 	if(amount <= 0 || !wisp(creature))
 		return std::nullopt;
 	Bonus result(BonusDuration::ONE_BATTLE, BonusType::NONE, BonusSource::HERO_SPECIAL,

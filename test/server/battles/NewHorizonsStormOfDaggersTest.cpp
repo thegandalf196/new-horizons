@@ -7,7 +7,6 @@
  * Full text of license available in license.txt file, in main folder
  */
 #include "StdInc.h"
-#include "../../../AI/BattleAI/HypotheticBattle.h"
 #include "../../../lib/battle/CPlayerBattleCallback.h"
 #include "../../../lib/battle/CUnitState.h"
 #include "../../../lib/battle/NewHorizonsPuppetMaster.h"
@@ -99,9 +98,8 @@ protected:
 	void mapLoaded(CMap * loaded) override
 	{
 		HeroCommandFixture::mapLoaded(loaded);
-		JsonNode rules(JsonPath::builtin("config/newHorizonsMagic"));
-		rules["warcasting"] = JsonNode(false);
-		loaded->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, rules);
+		loaded->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS,
+			JsonNode(JsonPath::builtin("config/newHorizonsMagic")));
 	}
 
 	void prepare(int spellPower = 100, int enemyCount = 6, bool hypnotizedLegs = false)
@@ -471,27 +469,6 @@ protected:
 			EXPECT_FALSE(liveMechanics->canBeCastAt({spells::Destination(friendly), spells::Destination(enemies[1])}));
 		}
 
-		MirrorCharacterizationEnvironment environment(gameState());
-		auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-		HypotheticBattle projected(&environment, callback);
-		spells::Target projectedAim;
-		for(const auto * unit : selected)
-			projectedAim.emplace_back(projected.battleGetUnitByID(unit->unitId()));
-		spells::BattleCast preview(&projected, attackerSideHero, spells::Mode::HERO, stormOfDaggersSpell().toSpell());
-		auto mechanics = stormOfDaggersSpell().toSpell()->battleMechanics(&preview);
-		ASSERT_TRUE(mechanics->setStormOfDaggersTargetCount(2));
-		ASSERT_TRUE(mechanics->canBeCastAt(projectedAim));
-		mechanics->castEval(projected.getServerCallback(), projectedAim);
-		const auto forecastUnits = mirrorRecipientSnapshot(projected);
-		for(const auto * unit : selected)
-			EXPECT_EQ(beforeUnits.at(unit->unitId()).first - forecastUnits.at(unit->unitId()).first, 112);
-		EXPECT_EQ(mirrorRecipientSnapshot(*battle()), beforeUnits);
-		EXPECT_EQ(mirrorResources(), beforeResources);
-		EXPECT_EQ(mirrorRandomizerBytes(*gameHandler->randomizer), beforeRandom);
-		EXPECT_EQ(battle()->getHeroActionAllowances(BattleSide::DEFENDER), defenderLedger);
-		EXPECT_EQ(battle()->getHeroActionAllowances(BattleSide::ATTACKER), casterLedger);
-		EXPECT_EQ(server.startedActions.size(), beforeActions);
-		EXPECT_EQ(server.castsOf(stormOfDaggersSpell()).size(), beforeCasts);
 
 		MirrorExpected expected;
 		ASSERT_NO_FATAL_FAILURE(mirrorExpectedResolution(scenario, selected, expected));
@@ -527,11 +504,6 @@ protected:
 			for(const auto & injury : server.injuries[index].stacks)
 				injuries.emplace_back(injury.stackAttacked, injury.damageAmount);
 		EXPECT_EQ(injuries, expected.injuries);
-		if(scenario.mirrorIndex >= 0)
-		{
-			EXPECT_NE(expected.units, forecastUnits); // Approximation does not predict random redirects.
-		}
-
 	}
 
 	BattleAction action(const std::vector<CStack *> & targets) const

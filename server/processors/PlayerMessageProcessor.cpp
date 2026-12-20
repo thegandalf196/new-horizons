@@ -796,6 +796,8 @@ bool PlayerMessageProcessor::handleCheatCode(const std::string & cheat, PlayerCo
 	//Make cheat name case-insensitive, but keep words/parameters (e.g. creature name) as it
 	std::string cheatName = boost::to_lower_copy(words[0]);
 	words.erase(words.begin());
+	if(handleLeadershipCheat(cheatName, player, words))
+		return true;
 
 	auto getCheats = [this](const std::string& category)
 	{

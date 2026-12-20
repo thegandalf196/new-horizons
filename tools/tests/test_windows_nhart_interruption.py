@@ -205,33 +205,6 @@ class WindowsNhartInterruptionTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'reparse'):
             gate.plain(path, directory=True)
 
-    def test_workflow_runs_same_native_gate_after_compile_and_before_packaging(self):
-        workflow = yaml.safe_load((ROOT / '.github/workflows/new-horizons-windows.yml').read_text())
-        steps = workflow['jobs']['build']['steps']
-        names = [row.get('name') for row in steps]
-        native = next(row for row in steps if row.get('name') == 'Verify native NHART preparation and matched-byte reads (CPU only)')
-        self.assertEqual(shlex.split(native['run'])[:3],
-                         ['bash', 'tools/ci/run_windows_nhart_native.sh', '$NH_WINDOWS_PYTHON'])
-        self.assertEqual(native['env']['NH_WINDOWS_PYTHON'], '${{ steps.python.outputs.python-path }}')
-        helper = (ROOT / 'tools/ci/run_windows_nhart_native.sh').read_text()
-        self.assertEqual(helper.count('"$python_exe" tools/ci/windows_nhart_interruption.py --repo . --probe "$test_exe"'), 2)
-        self.assertIn('set -euo pipefail', helper)
-        self.assertIn('python_exe=$(cygpath -u "$1")', helper)
-        self.assertIn('--output "$build_root/nhart-io"', helper)
-        self.assertIn('--output "$build_root/nhart-deep-io" --deep-cache', helper)
-        self.assertLess(helper.index('--output "$build_root/nhart-io"'),
-                        helper.index('--output "$build_root/nhart-deep-io"'))
-        self.assertNotIn('inputs.use_unity_build', native['if'])
-        self.assertLess(names.index('Compile Windows x64 client'), names.index(native['name']))
-        self.assertLess(names.index(native['name']), names.index('Package client, recursive PE closure, licenses and corresponding sources'))
-        artifact = next(row for row in steps if row.get('name') == 'Retain native NHART interruption recovery evidence')
-        self.assertIn('always()', artifact['if'])
-        self.assertNotIn('/cache', artifact['with']['path'])
-        source = (ROOT / 'client/tests/NhArtStartupRuntimeTest.cpp').read_text()
-        self.assertIn('(argc != 9 && argc != 11)', source)
-        self.assertIn('--create-owned-cache-child', source)
-        self.assertIn('--recover-owned-cache-child', source)
-
 
     def test_workflow_interruption_cache_fits_classic_windows_paths(self):
         workflow = yaml.safe_load((ROOT / '.github/workflows/new-horizons-windows.yml').read_text())

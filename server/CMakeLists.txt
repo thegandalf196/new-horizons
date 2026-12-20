@@ -1,10 +1,18 @@
 set(vcmiservercommon_SRCS
 		CommandArmyAdmission.cpp
+		HardLeadershipGate.cpp
+		StackPrimitives.cpp
+		HardLeadershipTransfers.cpp
 		LegacyArmyJoin.cpp
 		queries/CommandEnhancementQuery.cpp
 		StdInc.cpp
 
 		battles/BattleActionProcessor.cpp
+		battles/BattleTentRiders.cpp
+		battles/FirstAidTentTreatment.cpp
+		battles/TentActionAnimations.cpp
+		battles/TentMultiTargetExecution.cpp
+		battles/SupportMachineSalvage.cpp
 		battles/BattleOrderIssuance.cpp
 		battles/BattlePassiveDivineMandate.cpp
 		battles/BattleConsecratedArms.cpp
@@ -13,7 +21,14 @@ set(vcmiservercommon_SRCS
 		battles/BattleDemonicGatingArrival.cpp
 	battles/BattleCreatureBurn.cpp
 	battles/BattleCreatureBurn.h
+	battles/SupportMachineSalvage.h
+	battles/BattleElementalTides.cpp
+	battles/BattleElementalTides.h
+		battles/BattleCartEffects.cpp
+		battles/BattleCartIgnition.cpp
 	battles/BattleToxicSting.cpp
+		battles/BattleCartEffects.h
+		battles/BattleCartIgnition.h
 	battles/BattleToxicSting.h
 	battles/BattleVoluntaryMovementHistory.cpp
 	battles/BattleVoluntaryMovementHistory.h
@@ -28,6 +43,7 @@ set(vcmiservercommon_SRCS
 		battles/BattleWaitState.cpp
 		battles/DreadCavalryAction.cpp
 		battles/MeleeMovementContinuation.cpp
+		battles/BattleSecretTunnel.cpp
 		battles/MeleeContinuationRequest.cpp
 		battles/HeroOrderLog.cpp
 		battles/FrozenAttackResolution.cpp
@@ -35,11 +51,35 @@ set(vcmiservercommon_SRCS
 		battles/NewHorizonsSerpentsEmbrace.cpp
 	battles/BattleLastStandDamage.cpp
 	battles/BattlePrimaryStrikeAftermath.cpp
+	battles/BattlePrimaryAftermathPublication.cpp
+	battles/BattlePrimaryAftermathPublication.h
 	battles/BattleSpecialtyProcs.cpp
 	battles/BattleSpecialtyAttackControllers.cpp
 	battles/BattleSpecialtyAttackControllers.h
+	battles/BattleStormHerald.cpp
 	battles/BattleRangedAttack.cpp
 	battles/BattleRelentlessBarrage.cpp
+	battles/BattleVolleyCommand.cpp
+	battles/BattleCastleSpecialtyCasts.cpp
+	battles/BattleRampartSpecialtyCasts.cpp
+	battles/BattleOpeningSpells.cpp
+	battles/BattleInfernoSpecialtyCasts.cpp
+	battles/BattleDungeonRewards.cpp
+	battles/BattleFortressSpecialties.cpp
+	battles/BattleCasualties.cpp
+	battles/BattleAcademySpecialties.cpp
+	battles/BattleInfernoRewards.cpp
+	battles/BattleInfernoRewards.h
+	battles/StrongholdVictoryRewards.cpp
+	battles/StrongholdVictoryRewards.h
+	battles/ConfluxVictoryRewards.cpp
+	battles/ConfluxVictoryRewards.h
+	battles/BattleRampartSpecialtyCasts.h
+	battles/BattleInfernoSpecialtyCasts.h
+	battles/BattleDungeonRewards.h
+	battles/BattleFortressSpecialties.h
+	battles/BattleResultCreatureState.h
+	battles/BattleAcademySpecialties.h
 	battles/BattlePrimaryAttackCasting.cpp
 	battles/BattleStunActivation.cpp
 	battles/BattleActivationDispatch.cpp
@@ -51,14 +91,18 @@ set(vcmiservercommon_SRCS
 	battles/BattleActivationEffects.cpp
 	battles/BattleMaintenanceRecovery.cpp
 	battles/BattleRangedFollowup.cpp
+	battles/BattleBallistaPerks.cpp
 	battles/BattleDefendAction.cpp
+	battles/BattleOpportunityAttack.cpp
 	battles/NewHorizonsParalyzingGaze.cpp
 	battles/NewHorizonsAerialSupremacy.cpp
 		battles/DefiantDenial.cpp
 		battles/NoQuarterAftermath.cpp
 		battles/NewHorizonsLivingInferno.cpp
 		battles/BattleFlowProcessor.cpp
+		battles/BattleStalemateRule.cpp
 		battles/BattleProcessor.cpp
+		battles/BattleRejectedActionRecovery.cpp
 		battles/BattleWisdomRecovery.cpp
 	battles/BattleResultProcessor.cpp
 		battles/NewHorizonsWellspringRecovery.cpp
@@ -78,19 +122,27 @@ set(vcmiservercommon_SRCS
 		queries/QueriesProcessor.cpp
 
 		processors/HeroPoolProcessor.cpp
+		processors/ForcedMarchWeek.cpp
+		processors/PatronessVisit.cpp
 		processors/NewTurnProcessor.cpp
 		processors/TownRecruitmentGrowth.cpp
 		processors/DwellingRecruitmentGrowth.cpp
 		processors/NeutralTownGarrison.cpp
 		processors/PlayerMessageProcessor.cpp
+		processors/PlayerMessageLeadershipCheat.cpp
 		processors/TurnOrderProcessor.cpp
 
 		CGameHandler.cpp
+		SpellLearningRewards.cpp
+		CaravanDispatch.cpp
+		CaravanMovement.cpp
+		CaravanPublication.cpp
 		CreatureRecruitment.cpp
 		CreatureRewardTransfer.cpp
 		NeutralMonsterPopulation.cpp
 		HeroLevelProgression.cpp
 		StackArrangement.cpp
+		MarchLeftLimits.cpp
 		ArtifactPurchases.cpp
 		HeroLevelUpPreparation.cpp
 		HeroSkillProgression.cpp
@@ -98,6 +150,22 @@ set(vcmiservercommon_SRCS
 		RecruitmentCommit.h
 		processors/NewTurnEconomy.cpp
 		EstatesAdministration.cpp
+		GovernorResearch.cpp
+		GovernorResearchPacks.cpp
+		GovernorProjectPacks.cpp
+		ElementalNexusPacks.cpp
+		GovernorProjects.cpp
+		GovernorFactionProjectService.cpp
+		GovernorFactionProjectService.h
+		GovernorProjectService.cpp
+		GovernorProjectService.h
+		GovernorExpansionService.cpp
+		GovernorFactionService.cpp
+		TownSpecializationVisit.cpp
+		TownSpecializationVisit.h
+		GovernorExpansionService.h
+		GovernorFactionService.h
+		TownSpellTeaching.cpp
 		HeroPerkProgression.cpp
 		NewHorizonsLearningMentor.cpp
 		NewHorizonsScholar.cpp
@@ -118,8 +186,12 @@ set(vcmiservercommon_SRCS
 
 set(vcmiservercommon_HEADERS
 		CommandArmyAdmission.h
+		HardLeadershipGate.h
 		StdInc.h
 
+		battles/BattleTentRiders.h
+		battles/TentActionAnimations.h
+		battles/TentMultiTargetExecution.h
 		battles/BattleActionProcessor.h
 		battles/BattlePetrifyingBlood.h
 		battles/BattleSylvanStrikeAftermath.h
@@ -142,11 +214,13 @@ set(vcmiservercommon_HEADERS
 	battles/BattleActivationEffects.h
 	battles/BattleMaintenanceRecovery.h
 	battles/BattleRangedFollowup.h
+	battles/BattleBallistaPerks.h
 	battles/NewHorizonsParalyzingGaze.h
 		battles/DefiantDenial.h
 		battles/NoQuarterAftermath.h
 		battles/NewHorizonsLivingInferno.h
 		battles/BattleFlowProcessor.h
+		battles/BattleStalemateRule.h
 		battles/BattleProcessor.h
 		battles/BattleWisdomRecovery.h
 	battles/BattleResultProcessor.h
@@ -163,6 +237,8 @@ set(vcmiservercommon_HEADERS
 		queries/IQueryStackListener.h
 
 		processors/HeroPoolProcessor.h
+		processors/ForcedMarchWeek.h
+		processors/PatronessVisit.h
 		processors/NewTurnProcessor.h
 		processors/PlayerMessageProcessor.h
 		processors/TurnOrderProcessor.h
@@ -219,6 +295,7 @@ endif()
 
 vcmi_set_output_dir(vcmiservercommon "")
 enable_pch(vcmiservercommon)
+nh_enable_test_unity_build(vcmiservercommon)
 
 # Never define the test macro on the ordinary server archive or its PCH.
 # Direct OBJECT linkage supplies every flow symbol to the integration executable;

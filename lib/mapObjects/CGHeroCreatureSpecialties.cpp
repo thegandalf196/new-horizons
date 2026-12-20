@@ -28,10 +28,8 @@ std::string creatureLineSpecialtyMarker(HeroTypeID heroType, CreatureID creature
 
 }
 
-void CGHeroInstance::validateDefaultCreatureLineSerialization(bool supported) const
+void CGHeroInstance::validateDefaultCreatureLineSerialization() const
 {
-	if(!supported && (compiledDevelopment()->hasDefaultCreatureTable() || compiledDevelopment()->hasCapturedCreatureTarget()))
-		throw std::runtime_error("Default creature-line successor requires the new save format");
 	if(compiledDevelopment()->hasCapturedCreatureTarget())
 	{
 		const auto target = compiledDevelopment()->defaultCreature(getHeroTypeID());
@@ -55,7 +53,7 @@ void CGHeroInstance::validateDefaultCreatureLineSerialization(bool supported) co
 
 CreatureID CGHeroInstance::getCreatureLineSpecialtyTarget() const
 {
-	validateDefaultCreatureLineSerialization(true);
+	validateDefaultCreatureLineSerialization();
 	if(compiledDevelopment()->hasCapturedCreatureTarget())
 		return *compiledDevelopment()->defaultCreature(getHeroTypeID());
 	const auto * hero = getHeroType();

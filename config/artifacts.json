@@ -772,11 +772,6 @@
 				"type" : "MORALE",
 				"val" : 1,
 				"valueType" : "BASE_NUMBER"
-			},
-			"mindImmunity" : {
-				"type" : "MIND_IMMUNITY",
-				"val" : 0,
-				"valueType" : "BASE_NUMBER"
 			}
 		},
 		"index" : 49,
@@ -870,9 +865,10 @@
 	{
 		"bonuses" : {
 			"resistance" : {
-				"type" : "MAGIC_RESISTANCE",
-				"val" : 5,
-				"valueType" : "BASE_NUMBER"
+				"type" : "RESISTANCE",
+				"subtype" : "resistanceMagic",
+				"val" : 500,
+				"valueType" : "ADDITIVE_VALUE"
 			}
 		},
 		"index" : 57,
@@ -882,9 +878,10 @@
 	{
 		"bonuses" : {
 			"resistance" : {
-				"type" : "MAGIC_RESISTANCE",
-				"val" : 10,
-				"valueType" : "BASE_NUMBER"
+				"type" : "RESISTANCE",
+				"subtype" : "resistanceMagic",
+				"val" : 1000,
+				"valueType" : "ADDITIVE_VALUE"
 			}
 		},
 		"index" : 58,
@@ -894,9 +891,10 @@
 	{
 		"bonuses" : {
 			"resistance" : {
-				"type" : "MAGIC_RESISTANCE",
-				"val" : 15,
-				"valueType" : "BASE_NUMBER"
+				"type" : "RESISTANCE",
+				"subtype" : "resistanceMagic",
+				"val" : 1500,
+				"valueType" : "ADDITIVE_VALUE"
 			}
 		},
 		"index" : 59,

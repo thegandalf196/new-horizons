@@ -8,6 +8,7 @@
 #include <stdexcept>
 #include <type_traits>
 #include <utility>
+#include "../serializer/ESerializationVersion.h"
 
 /// Captured faction policy. Historical Sylvan Luck fields never change meaning.
 struct SylvanTacticsState
@@ -27,6 +28,13 @@ struct SylvanTacticsState
 	bool quickRedeployment = false;
 	bool perfectMoment = false;
 	bool wildHunt = false;
+	/// Policy 6: Fleetfoot follows each Wait instead of the first activation.
+	bool fleetfootAfterWait = false;
+	/// The friendly stack whose activation resumed from a Wait (policy 6).
+	std::optional<uint32_t> fleetfootActivation;
+	/// Policy 6: stacks whose Wait already resumed this round. Their Waiting flag grants nothing
+	/// further, so a forecast that keeps the flag after the action agrees with live play.
+	std::set<uint32_t> fleetfootResumed;
 	std::set<uint32_t> activated;
 	std::optional<uint32_t> firstActivation;
 	std::optional<uint32_t> redeploymentActivation;
@@ -52,6 +60,9 @@ struct SylvanTacticsState
 		NH_SWAP_VALUE(quickRedeployment);
 		NH_SWAP_VALUE(perfectMoment);
 		NH_SWAP_VALUE(wildHunt);
+		NH_SWAP_VALUE(fleetfootAfterWait);
+		NH_SWAP_STORAGE(fleetfootResumed);
+		NH_SWAP_VALUE(fleetfootActivation);
 		NH_SWAP_STORAGE(activated);
 		NH_SWAP_VALUE(firstActivation);
 		NH_SWAP_VALUE(redeploymentActivation);
@@ -74,6 +85,10 @@ struct SylvanTacticsState
 			|| (!coveringFire && !covered.empty()) || (!disruptiveStrike && !disrupted.empty())
 			|| (!crossfire && !shootersByTarget.empty()) || (!wildHunt && huntTriggered))
 			throw std::runtime_error("Sylvan Tactics history without perk");
+		if((fleetfootAfterWait && (!fleetfoot || firstActivation || !activated.empty()))
+			|| (!fleetfootAfterWait && (fleetfootActivation || !fleetfootResumed.empty()))
+			|| (fleetfootActivation && !fleetfootResumed.contains(*fleetfootActivation)))
+			throw std::runtime_error("Sylvan Tactics Fleetfoot history without its policy");
 		if(firstActivation && !activated.contains(*firstActivation))
 			throw std::runtime_error("Sylvan Tactics first activation without history");
 		for(const auto & [target, shooters] : shootersByTarget)
@@ -83,12 +98,17 @@ struct SylvanTacticsState
 	{
 		firstActivation.reset();
 		redeploymentActivation.reset();
+		fleetfootActivation.reset();
 		if(enabled && dappledCover && waited) dappledExpired.insert(id);
 		covered.erase(id);
 		disrupted.erase(id);
 		if(enabled && friendly)
 		{
-			if(fleetfoot && activated.insert(id).second) firstActivation = id;
+			if(fleetfootAfterWait)
+			{
+				if(waited) fleetfootActivation = *fleetfootResumed.insert(id).first;
+			}
+			else if(fleetfoot && activated.insert(id).second) firstActivation = id;
 			if(quickRedeployment && redeploy) redeploymentActivation = id;
 		}
 	}
@@ -96,18 +116,30 @@ struct SylvanTacticsState
 	{
 		firstActivation.reset();
 		redeploymentActivation.reset();
+		fleetfootActivation.reset();
 	}
 	void nextRound()
 	{
 		huntTriggered = false;
 		dappledExpired.clear();
 		shootersByTarget.clear();
+		fleetfootResumed.clear();
 		endActivation();
 	}
-	int speedBonus(uint32_t id, int turn = 0) const
+	/// Policy 6: from a Wait (`waiting`) through the end of the activation it resumes.
+	/// Older policies: until the end of the stack's first activation.
+	bool fleetfootActive(uint32_t id, int turn = 0, bool waiting = false) const
+	{
+		if(!enabled || !fleetfoot) return false;
+		if(fleetfootAfterWait)
+			return turn == 0 && (fleetfootActivation == id || (waiting && !fleetfootResumed.contains(id)));
+		return !activated.contains(id) || (turn == 0 && firstActivation == id);
+	}
+	/// `waiting` is the stack's own Waiting flag; only policy 6 reads it.
+	int speedBonus(uint32_t id, int turn = 0, bool waiting = false) const
 	{
 		if(!enabled) return 0;
-		return (fleetfoot && (!activated.contains(id) || (turn == 0 && firstActivation == id)) ? FLEETFOOT_SPEED : 0)
+		return (fleetfootActive(id, turn, waiting) ? FLEETFOOT_SPEED : 0)
 			+ (turn == 0 && redeploymentActivation == id ? REDEPLOYMENT_SPEED : 0)
 			+ (turn == 0 && huntTriggered ? HUNT_SPEED : 0);
 	}
@@ -151,6 +183,9 @@ struct SylvanTacticsState
 		h & disrupted;
 		h & shootersByTarget;
 		h & huntTriggered;
+		h & fleetfootAfterWait;
+		h & fleetfootActivation;
+		h & fleetfootResumed;
 		if(!h.saving) validate();
 	}
 };

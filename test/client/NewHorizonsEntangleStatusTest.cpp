@@ -8,6 +8,7 @@
  *
  */
 #include "../StdInc.h"
+#include "../OriginalDataRequirement.h"
 
 #include "../../client/battle/NewHorizonsBattleStatus.h"
 #include "../../lib/spells/CSpell.h"
@@ -31,6 +32,7 @@ std::shared_ptr<Bonus> makeMarker(SpellID spell, BonusType type = BonusType::BIN
 class NewHorizonsEntangleStatusTest : public ::testing::Test
 {
 protected:
+	static void SetUpTestSuite() { VCMI_TEST_REQUIRE_ORIGINAL_DATA(); }
 	void SetUp() override
 	{
 		entangleId = SpellID::decode(std::string(ENTANGLE_SPELL_KEY));
@@ -88,7 +90,7 @@ TEST_F(NewHorizonsEntangleStatusTest, HelpExplainsRootingWithoutStoppingTheStack
 
 	EXPECT_NE(tooltip.find("2 rounds remaining"), std::string::npos);
 	EXPECT_NE(tooltip.find("Initiative and activation timing are unchanged"), std::string::npos);
-	EXPECT_NE(tooltip.find("Unlike Time Stop"), std::string::npos);
+	EXPECT_NE(tooltip.find("Entangle - Rooted. Voluntary movement is unavailable"), std::string::npos);
 	EXPECT_NE(tooltip.find("attack adjacent enemies, retaliate, shoot, Wait, Defend"), std::string::npos);
 	EXPECT_NE(tooltip.find("do not require movement"), std::string::npos);
 	EXPECT_NE(tooltip.find("Forced displacement or teleportation removes the roots"), std::string::npos);

@@ -30,7 +30,7 @@ struct DLL_LINKAGE OverflowPreview
 	PlayerColor casterOwner = PlayerColor::CANNOT_DETERMINE, recipientOwner = PlayerColor::CANNOT_DETERMINE;
 	int64_t primaryHealthBefore = 0, postShieldPrimaryDamage = 0, primaryDamageIfLands = 0;
 	int64_t rawSpill = 0, defendedSecondaryDamage = 0, damageIfLands = 0;
-	int32_t primaryResistancePercent = 0, secondaryResistancePercent = 0;
+	int32_t primaryResistanceBasisPoints = 0, secondaryResistanceBasisPoints = 0;
 	bool conditionalRebirth = false;
 	/// Cascade second receipt, selected and defended before either injury (max one).
 	std::vector<OverflowPreview> additionalRecipients;
@@ -46,7 +46,7 @@ struct DLL_LINKAGE OverflowState
 {
 	std::optional<uint32_t> primary;
 	BattleHexArray footprint;
-	int32_t percent = 0, primaryResistancePercent = 0;
+	int32_t percent = 0, primaryResistanceBasisPoints = 0;
 	std::optional<OverflowPrimaryDamage> lethal;
 	bool invalid = false, consumed = false, cascade = false;
 	void observe(const OverflowPrimaryDamage &);

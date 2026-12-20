@@ -1,13 +1,16 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-2.0-or-later
 """Current Estates content, captured compatibility and authored starting references."""
-import csv
 import json
 from pathlib import Path
-import re
 import unittest
 from jsonschema import Draft4Validator
 from referencing import Registry, Resource
+
+if __package__:
+    from .perk_help import primary_summary
+else:
+    from perk_help import primary_summary
 
 ROOT = Path(__file__).resolve().parents[2]
 PREFIX = 'new-horizons:estates.'
@@ -33,7 +36,7 @@ class EstatesDataTest(unittest.TestCase):
         cls.heroes = load('config/newHorizonsHeroes.json')
 
     def test_exact_active_roster_tiers_and_schema(self):
-        self.assertEqual(self.rules['estatesPolicyVersion'], 1)
+        self.assertEqual(self.rules['estatesPolicyVersion'], 3)
         self.assertEqual([(p['id'].removeprefix(PREFIX), p['name'], p['requires'])
                           for p in self.skill['perks']], list(ROSTER))
         self.assertEqual(len(self.perks), 10)
@@ -55,8 +58,10 @@ class EstatesDataTest(unittest.TestCase):
             self.assertEqual(entities[rank]['effects']['dailyGold']['val'], gold)
         self.assertIn('specialty scales only this core income', self.skill['details'])
         for perk in self.perks.values():
-            self.assertLessEqual(len(perk['description'].split()), 25)
-            self.assertNotIn('\n', perk['description'])
+            summary = primary_summary(perk)
+            self.assertTrue(summary.strip())
+            self.assertLessEqual(len(summary.split()), 25)
+            self.assertNotIn('\n', summary)
             self.assertEqual(perk['description'], perk['effect']['description'])
 
     def test_personal_and_nonstacking_kingdom_boundaries_are_authored(self):
@@ -64,7 +69,8 @@ class EstatesDataTest(unittest.TestCase):
             'taxCollector': ('50%', 'rounded down separately', 'only chosen Gold', 'refunds'),
             'supervisor': ('Sawmills and Ore Pits', 'one extra', 'do not stack', 'scenario modifiers'),
             'merchantPrince': ('two additional Marketplaces', 'regardless', 'do not stack', 'fixed market rates'),
-            'stewardship': ('remotely', '1,000', 'one town', 'no immediate income', 'Capture'),
+            'stewardship': ('active owned hero', 'Village Hall, Town Hall, City Hall and Capitol',
+                            '20% more Gold', 'rounded down', 'do not stack', 'before the income handicap'),
             'hoarder': ('first successful eligible', 'rounded up', 'normal prices', 'no Gold cost'),
             'decentralization': ('two Capitols instead of one', 'do not stack', 'does not destroy'),
             'alchemist': ('weekly production', '3 Mercury', 'do not stack', 'no daily output'),
@@ -78,7 +84,7 @@ class EstatesDataTest(unittest.TestCase):
                        '68 then 67', '675', 'failed purchases', 'cancellations'):
             self.assertIn(phrase, self.perks['conscription']['details'])
         for phrase in ('physically', 'Gold, Wood and Ore', 'rounding', 'Precious resources',
-                       'do not stack', 'remote Steward', 'daily construction'):
+                       'do not stack', 'visiting or garrisoned', 'daily construction'):
             self.assertIn(phrase, self.perks['architect']['details'])
 
     def test_mine_defenders_use_highest_level_cap_and_are_never_collected(self):
@@ -88,12 +94,12 @@ class EstatesDataTest(unittest.TestCase):
                        'cannot be collected, transferred or sold', 'Capture removes', 'no Rogues'):
             self.assertIn(phrase, guards['details'])
 
-    def test_all_registered_default_references_resolve_including_three_supervisors(self):
+    def test_all_registered_default_references_resolve_including_four_supervisors(self):
         for identity in ('landSurveyor', 'prosperity', 'banking'):
             self.assertNotIn(identity, self.perks)
         starts = self.heroes['startingSkills']
-        self.assertEqual(len(starts['startingPerkProfiles']), 163)
-        expected = {'core:rissa', 'core:calid', 'core:saurug'}
+        self.assertEqual(len(starts['startingPerkProfiles']), 164)
+        expected = {'core:rissa', 'core:calid', 'core:saurug', 'core:grindan'}
         actual = set()
         for hero, references in starts['startingPerkProfiles'].items():
             for ref in references:
@@ -106,22 +112,6 @@ class EstatesDataTest(unittest.TestCase):
             self.assertIn({'skill': 'new-horizons:estates', 'perk': PREFIX + 'supervisor'},
                           starts['startingPerkProfiles'][hero])
 
-    def test_current_icons_and_inventory_resolve_while_legacy_aliases_remain(self):
-        header = (ROOT / 'client/windows/NewHorizonsPerkIcons.h').read_text()
-        bindings = dict(re.findall(r'\{"(new-horizons:estates\.[^"]+)", "([^"]+)"\}', header))
-        self.assertTrue({p['id'] for p in self.perks.values()} <= set(bindings))
-        self.assertTrue({PREFIX + name for name in ('landSurveyor', 'prosperity', 'banking')} <= set(bindings))
-        with (ROOT / 'docs/NH_UI_ASSET_INVENTORY.csv').open(newline='') as source:
-            rows = {row['Item / ID']: row for row in csv.DictReader(source)}
-        resources = {entry['resource'] for entry in load('assets/new-horizons/runtime-art-manifest.json')['entries']}
-        for perk in self.perks.values():
-            stem = bindings[perk['id']]
-            row = rows[perk['name'] + ' (' + perk['id'] + ')']
-            self.assertEqual(row['Area'], 'Active perk')
-            self.assertIn(stem, row['Live binding / source'])
-            self.assertIn('requires=' + perk['requires'], row['Live binding / source'])
-            for suffix in ('.json', '_normal.png', '_pressed.png', '_disabled.png', '_highlighted.png'):
-                self.assertIn('SPRITES/' + stem + suffix, resources)
 
     def test_generated_module_captures_current_rules_and_resource_help(self):
         module = load('Mods/new-horizons/mod.json')

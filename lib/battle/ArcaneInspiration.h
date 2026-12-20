@@ -15,6 +15,7 @@ namespace battle { class Unit; }
 namespace arcaneInspiration
 {
 inline constexpr auto SKILL = "new-horizons:warcasting";
+inline constexpr int32_t SPELLSHOCK_PERCENT = 10;
 enum Rider : uint32_t
 {
 	VALOR = 1, FOCUS = 2, BULWARK = 4, WEAPONS = 8,
@@ -33,7 +34,9 @@ DLL_LINKAGE int32_t effectiveCorePercent(const CGHeroInstance * currentOwnerHero
 /// Native bonus values are the complete saved/branch-owned effect state.
 DLL_LINKAGE Bonus activeMarker(Profile policy, PlayerColor owner, int32_t round);
 DLL_LINKAGE Bonus valorMarker(PlayerColor owner, int32_t round);
-DLL_LINKAGE Bonus spellshockMarker(PlayerColor casterOwner, int32_t round);
+/// Spellshock takes `percent` from attack and retaliation damage: 10, or what
+/// Magic Resistance leaves of it under the Resistance rules.
+DLL_LINKAGE Bonus spellshockMarker(PlayerColor casterOwner, int32_t round, int32_t percent = SPELLSHOCK_PERCENT);
 DLL_LINKAGE Bonus retainedMarker(const Bonus & active);
 DLL_LINKAGE bool isEffect(const Bonus * bonus);
 DLL_LINKAGE bool isActive(const Bonus * bonus);

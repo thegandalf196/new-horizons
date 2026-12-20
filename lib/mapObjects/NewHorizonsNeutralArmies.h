@@ -40,5 +40,4 @@ DLL_LINKAGE void applyStartOption(CMap & map, const StartInfo & start);
 
 /// Settings admission also protects legacy read/write boundaries.
 DLL_LINKAGE void validateOverrides(const JsonNode & settings, bool supported);
-DLL_LINKAGE void validateSerialization(const IGameSettings & settings, bool supported);
 }

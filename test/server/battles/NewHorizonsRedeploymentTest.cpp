@@ -12,7 +12,6 @@
 #include "BattleTestFixture.h"
 #include "BattleStartSnapshotFixture.h"
 
-#include "../../../AI/BattleAI/StackWithBonuses.h"
 #include "../../../lib/GameConstants.h"
 #include "../../../lib/GameLibrary.h"
 #include "../../../lib/IGameSettings.h"
@@ -46,7 +45,6 @@
 
 #include <vstd/ContainerUtils.h>
 #include <vcmi/Environment.h>
-#include "../../../AI/BattleAI/HypotheticBattle.h"
 
 namespace
 {
@@ -444,64 +442,3 @@ TEST_F(NewHorizonsRedeploymentTest, RejectedFinalMovesDoNotSpendTheAllowance)
 	EXPECT_FALSE(battle()->getDeploymentState().finalRelocationCompleted[BattleSide::ATTACKER]);
 }
 
-TEST_F(NewHorizonsRedeploymentTest, FinalRelocationSavePacketAndDetachedProjectionPreserveBothSides)
-{
-	startGame();
-	selectRedeployment(attackerSideHero, tacticsPerk);
-	selectRedeployment(defenderSideHero, tacticsPerk);
-	startBattle();
-	const auto initial = battle()->getDeploymentState();
-	ASSERT_TRUE(initial.independent);
-	ASSERT_EQ(initial.finalRelocationDistances[BattleSide::ATTACKER], 3);
-	ASSERT_EQ(initial.finalRelocationDistances[BattleSide::DEFENDER], 3);
-
-	BattleStart outgoingStart;
-	outgoingStart.battleID = BattleID(0);
-	outgoingStart.info = battleStartFixture::snapshot(*battle(), gameState().get());
-	ASSERT_NE(outgoingStart.info, nullptr);
-	CMemorySerializer startWire;
-	startWire.oser.version = ESerializationVersion::CURRENT;
-	startWire.iser.version = ESerializationVersion::CURRENT;
-	startWire.iser.cb = gameState().get();
-	startWire.oser & outgoingStart;
-	BattleStart restoredStart;
-	startWire.iser & restoredStart;
-	ASSERT_NE(restoredStart.info, nullptr);
-	EXPECT_EQ(restoredStart.info->getDeploymentState(), initial);
-
-	CMemorySerializer oldStartWriter;
-	oldStartWriter.oser.version = ESerializationVersion::BATTLE_DEPLOYMENT_PHASES;
-	EXPECT_THROW(oldStartWriter.oser & outgoingStart, std::runtime_error);
-	EXPECT_TRUE(oldStartWriter.extractBuffer().empty())
-		<< "An older save/protocol must reject final relocation state before writing bytes";
-
-	auto afterAttackerEnd = initial;
-	afterAttackerEnd.complete(BattleSide::ATTACKER);
-	BattleDeploymentPhaseChanged update;
-	update.battleID = BattleID(0);
-	update.state = afterAttackerEnd;
-	CMemorySerializer phaseWire;
-	phaseWire.oser.version = ESerializationVersion::CURRENT;
-	phaseWire.iser.version = ESerializationVersion::CURRENT;
-	phaseWire.oser & update;
-	BattleDeploymentPhaseChanged restoredUpdate;
-	phaseWire.iser & restoredUpdate;
-	EXPECT_EQ(restoredUpdate.state, afterAttackerEnd);
-	EXPECT_EQ(restoredUpdate.battleID, BattleID(0));
-
-	CMemorySerializer oldPhaseWriter;
-	oldPhaseWriter.oser.version = ESerializationVersion::BATTLE_DEPLOYMENT_PHASES;
-	EXPECT_THROW(oldPhaseWriter.oser & update, std::runtime_error);
-	EXPECT_TRUE(oldPhaseWriter.extractBuffer().empty())
-		<< "An older packet writer must reject final relocation state before writing bytes";
-
-	RedeploymentEnvironment environment(gameState());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	HypotheticBattle projected(&environment, callback);
-	EXPECT_EQ(projected.getDeploymentState(), initial);
-	BattleStatePackVisitor projectedVisitor(projected);
-	restoredUpdate.visitTyped(projectedVisitor);
-	EXPECT_EQ(projected.getDeploymentState(), afterAttackerEnd);
-	EXPECT_EQ(battle()->getDeploymentState(), initial)
-		<< "Applying a final relocation phase packet to a detached projection cannot mutate live state";
-}

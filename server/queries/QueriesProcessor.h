@@ -14,6 +14,8 @@
 #include "queries/CQuery.h"
 #include "IQueryStackListener.h"
 
+#include <functional>
+
 class CQuery;
 using QueryPtr = std::shared_ptr<CQuery>;
 
@@ -32,6 +34,22 @@ private:
 
 	QueriesPerPlayer queries;
 	IQueryStackListener * queriesStackListener = nullptr;
+	std::array<std::function<void()>, PlayerColor::PLAYER_LIMIT_I> pendingMovementEnds;
+	size_t mutationDepth = 0;
+	size_t mutationSerial = 0;
+	bool dispatchingMovementEnds = false;
+
+	class QueryMutation
+	{
+		QueriesProcessor * owner;
+		size_t initialSerial;
+	public:
+		explicit QueryMutation(QueriesProcessor & owner);
+		~QueryMutation();
+		QueryMutation(const QueryMutation &) = delete;
+		QueryMutation & operator=(const QueryMutation &) = delete;
+		void complete();
+	};
 
 	template<typename StorageT>
 	class AllQueriesViewT
@@ -100,6 +118,16 @@ private:
 public:
 	using AllQueriesView = AllQueriesViewT<QueriesPerPlayer>;
 	using AllQueriesViewConst = AllQueriesViewT<const QueriesPerPlayer>;
+
+	/// Release movement only after nested continuations/listeners settle and the
+	/// player's query stack is empty. Notifications never outlive this processor.
+	void deferMovementEnd(PlayerColor player, std::function<void()> notification);
+	void cancelMovementEnd(PlayerColor player);
+	/// Owners also call this after a lifecycle-silent discard and owner mutation.
+	void completeMovementNotifications();
+	/// Batch all affected owners' progression before testing movement readiness.
+	/// The continuation runs synchronously and is never retained.
+	void completeMovementNotifications(const std::function<void()> & continuation);
 
 	void addQuery(QueryPtr query);
 	void popQuery(const CQuery &query);

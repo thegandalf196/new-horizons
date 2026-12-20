@@ -1,6 +1,8 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
+#include "../../lib/entities/hero/HardLeadershipAdmission.h"
 #include "AIGateway.h"
+#include "GovernorRecruitmentAI.h"
 #include "AIUtility.h"
 #include "Helpers/ArmyFormation.h"
 #include "Helpers/RecruitmentRowPlan.h"
@@ -51,6 +53,14 @@ void AIGateway::recruitCreatures(const CGDwelling * dwelling, const CArmedInstan
 				cc->recruitCreatures(dwelling, recruiter, creature, count, static_cast<int>(i), portalTownId);
 			continue;
 		}
+		if(hero && newHorizonsHeroes::hardLeadership::active(*hero))
+		{
+			// Recruit exactly what the server's Hard planner admits; never a refused request.
+			count = static_cast<int>(newHorizonsHeroes::hardLeadership::admissibleRecruitment(*hero,
+				newHorizonsHeroes::hardLeadership::slotsOf(*hero), creature, count));
+			if(count > 0) cc->recruitCreatures(dwelling, recruiter, creature, count, static_cast<int>(i), portalTownId);
+			continue;
+		}
 		auto destination = newHorizonsHeroes::recruitmentSlot(recruiter, creature, count);
 		const auto capacity = hero ? hero->getLeadershipSlotCapacity(creature) : std::nullopt;
 		if(capacity && !destination.validSlot()) count = std::min(count, capacity->maximum);
@@ -81,7 +91,11 @@ void AIGateway::recruitCreatures(const CGDwelling * dwelling, const CArmedInstan
 		if(count > 0) cc->recruitCreatures(dwelling, recruiter, creature, count, static_cast<int>(i), portalTownId);
 	}
 	if(portalTownId == ObjectInstanceID::NONE)
-		if(const auto * town = dynamic_cast<const CGTownInstance *>(dwelling)) recruitPortalCreatures(town, recruiter);
+		if(const auto * town = dynamic_cast<const CGTownInstance *>(dwelling))
+		{
+			for(const auto * source : governedRecruitmentDwellings(*this, *town))
+				recruitCreatures(source, recruiter, town->id);
+		}
 }
 
 uint64_t externalMusterArmyReward(const Nullkiller * ai, const CGHeroInstance * hero, const CGDwelling * dwelling)

@@ -8,6 +8,7 @@
  *
  */
 #include "StdInc.h"
+#include "../../lib/battle/SupportMachineMarkers.h"
 #include "../../lib/battle/TimedEffectValueTransitions.h"
 #include "BattleProcessor.h"
 #include "../../lib/entities/creature/NewHorizonsRecruitmentTraining.h"
@@ -59,6 +60,26 @@ bool BattleProcessor::tryForcedDisplacement(const BattleID & battleID, uint32_t 
 	movement.teleporting = true; // Instant presentation does not classify gameplay provenance.
 	gameHandler->sendAndApply(movement);
 	return true;
+}
+
+bool BattleProcessor::resolveForcedDisplacementSteps(const BattleID & battleID, uint32_t unitId,
+	const BattleHex & destination, BattleDisplacementCause cause)
+{
+	auto * battle = gameHandler->gameState().getBattle(battleID);
+	const CStack * unit = battle ? battle->battleGetStackByID(unitId) : nullptr;
+	if(!battle || !unit)
+		return false;
+	return actionsProcessor->resolveForcedDisplacementSteps(*battle, unit, destination, cause);
+}
+
+bool BattleProcessor::resolveOpportunityAttacksOnLeave(const BattleID & battleID, uint32_t moverId,
+	BattleHex from, BattleHex to, std::set<uint32_t> & alreadyStruck)
+{
+	auto * battle = gameHandler->gameState().getBattle(battleID);
+	const CStack * mover = battle ? battle->battleGetStackByID(moverId) : nullptr;
+	if(!battle || !mover)
+		return true;
+	return actionsProcessor->resolveOpportunityAttacksOnLeave(*battle, mover, from, to, alreadyStruck, false);
 }
 
 BattleProcessor::BattleProcessor(CGameHandler * gameHandler)
@@ -459,22 +480,7 @@ bool BattleProcessor::makePlayerBattleAction(const BattleID & battleID, PlayerCo
 		// A rejected action never crossed the authoritative action boundary. In
 		// particular, do not let a failed hero spell release Time Stop or let a
 		// failed stopped-stack request advance the queue a second time.
-		// BattleInterface relinquishes its local active stack before sending the
-		// request. Return control explicitly, without advancing the queue or
-		// replaying any activation lifecycle on server or clients.
-		const auto * currentBattle = gameHandler->gameState().getBattle(battleID);
-		const auto * recoveryStack = currentBattle && activeStackID >= 0
-			? currentBattle->battleGetStackByID(static_cast<uint32_t>(activeStackID), false) : nullptr;
-		if(currentBattle && !resultProcessor->battleIsEnding(*currentBattle)
-			&& recoveryStack && recoveryStack->alive()
-			&& currentBattle->getActiveStackID() == activeStackID)
-		{
-			BattleSetActiveStack recovery;
-			recovery.battleID = battleID;
-			recovery.stack = static_cast<uint32_t>(activeStackID);
-			recovery.reason = BattleUnitTurnReason::ACTION_REJECTED;
-			gameHandler->sendAndApply(recovery);
-		}
+		returnControlAfterRejectedAction(battleID, activeStackID, ba);
 		return false;
 	}
 	const auto * updatedBattle = gameHandler->gameState().getBattle(battleID);
@@ -487,11 +493,14 @@ bool BattleProcessor::makePlayerBattleAction(const BattleID & battleID, PlayerCo
 		&& (effectiveAction.actionType == EActionType::WALK_AND_ATTACK
 			|| effectiveAction.actionType == EActionType::SHOOT || effectiveAction.actionType == EActionType::NO_ACTION)
 		&& updatedStack && (updatedStack->pursuitMovementRemaining > 0 || updatedStack->dreadCavalryState.pending);
-	if(!masterGateActivationContinuation && !pursuitActivationContinuation && !rangedAttackContinuation)
+	const bool postMoveContinuation = result
+		&& effectiveAction.actionType == EActionType::WALK
+		&& updatedStack && !updatedStack->armorerLastStandEndedActivation && updatedStack->hasMovedThisActivation();
+	if(!masterGateActivationContinuation && !pursuitActivationContinuation && !postMoveContinuation && !rangedAttackContinuation)
 		expireStackActivationBonuses(battleID, effectiveAction);
 	if (gameHandler->gameState().getBattle(battleID) != nullptr && !resultProcessor->battleIsEnding(*battle))
 		flowProcessor->onActionMade(*battle, effectiveAction, masterGateActivationContinuation,
-			pursuitActivationContinuation, rangedAttackContinuation);
+			pursuitActivationContinuation || postMoveContinuation, rangedAttackContinuation);
 	return result;
 }
 
@@ -514,8 +523,7 @@ void BattleProcessor::cheatBattleVictory(PlayerColor player)
 			continue;
 
 		auto state = stack->acquireState();
-		int64_t damage = state->getAvailableHealth();
-		state->damage(damage);
+		const int64_t damage = supportMachineMarkers::destroy(*state);
 
 		UnitChanges info(stack->unitId(), UnitChanges::EOperation::UPDATE);
 		info.data = state->save();

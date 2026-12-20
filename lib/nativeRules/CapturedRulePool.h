@@ -1,7 +1,17 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #pragma once
+#include "../entities/hero/NewHorizonsNecropolisCombatSpecialties.h"
+#include "../entities/hero/NewHorizonsConfluxSpecialties.h"
 
 #include "CapturedRuleSet.h"
+#include "../entities/hero/NewHorizonsFactionEquipmentShop.h"
+#include "../spells/NewHorizonsMetamagicDoubleCast.h"
+#include "../entities/hero/NewHorizonsRevisedSpecialties.h"
+#include "../entities/hero/NewHorizonsDungeonSpecialties.h"
+#include "../entities/hero/NewHorizonsStrongholdSpecialties.h"
+#include "../entities/hero/NewHorizonsFortressSerialization.h"
+#include "../entities/hero/NewHorizonsPerkRules.h"
+#include "../battle/NewHorizonsElementalAttunement.h"
 #include <vector>
 #include <map>
 #include "../constants/EntityIdentifiers.h"
@@ -19,6 +29,28 @@ class DLL_LINKAGE CapturedRulePool final
 	std::map<std::pair<CapturedDocumentId, HeroClassID>, CapturedDocumentId> classCapabilities;
 	std::map<std::pair<CapturedDocumentId, HeroClassID>, CapturedDocumentId> classDevelopment;
 	void validateSet(const CapturedRuleSet & set) const;
+	// Both checks run before any table prefix is emitted.
+	template<typename Handler> void validateWriterPreflight(Handler & h) const
+	{
+		if(h.saving && !h.hasFeature(Handler::Version::NEW_HORIZONS_STRONGHOLD_SPECIALTIES))
+			for(const auto & document : documents)
+				if(newHorizonsHeroes::requiresStrongholdSpecialtyFormat(document->document()))
+					throw std::runtime_error("Cannot write Stronghold specialty rules to an older format");
+		if(h.saving && !h.hasFeature(Handler::Version::NEW_HORIZONS_DUNGEON_SPECIALTIES))
+			for(const auto & document : documents)
+				if(newHorizonsHeroes::requiresDungeonSpecialtyFormat(document->document()))
+					throw std::runtime_error("Cannot write Dungeon specialty rules to an older format");
+		if(h.saving && !h.hasFeature(Handler::Version::NEW_HORIZONS_FORTRESS_SPECIALTIES))
+			for(const auto & document : documents)
+				if(newHorizonsHeroes::requiresFortressSpecialtyFormat(document->document()))
+					throw std::runtime_error("Cannot write Fortress specialty rules to an older format");
+		if(h.saving)
+			for(const auto & document : documents)
+				newHorizonsHeroes::validateFactionEquipmentSerialization(document->document(),
+					h.hasFeature(Handler::Version::NEW_HORIZONS_FACTION_SUPPORT_EQUIPMENT));
+	}
+	/// Derived tables that depend on the installed creature library are recomputed for a loaded document.
+	static JsonNode refreshLoaded(CapturedRuleKind kind, JsonNode decoded);
 public:
 	CapturedDocumentId intern(CapturedRuleKind kind, const JsonNode & document);
 	CapturedDocumentId adopt(std::shared_ptr<const CapturedRuleDocument> document);
@@ -37,6 +69,7 @@ public:
 	/// snapshot emits this table before any map/hero references are decoded.
 	template<typename Handler> void serialize(Handler & h)
 	{
+		validateWriterPreflight(h);
 		int64_t count = static_cast<int64_t>(documents.size());
 		h & count;
 		if(count < 0 || count > 100000)
@@ -49,13 +82,62 @@ public:
 			if(wireKind < 0 || wireKind > static_cast<int64_t>(CapturedRuleKind::WorldMagic))
 				throw std::runtime_error("Unknown captured rule document kind");
 			const auto kind = static_cast<CapturedRuleKind>(wireKind);
+			const bool currentPolicies = h.hasFeature(Handler::Version::NEW_HORIZONS_DOUBLE_CAST_CHOSEN_PRAYERS);
+			const bool revisedSpecialties = h.hasFeature(Handler::Version::NEW_HORIZONS_REVISED_SPECIALTIES);
+			const auto rosterFormats = newHorizonsHeroes::RosterFormatSupport::of(h);
+			const bool governorOnlyStewards = h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNOR_ONLY_STEWARDS);
 			if(h.saving)
+			{
+				if(!h.hasFeature(Handler::Version::NEW_HORIZONS_NECROPOLIS_SPECIALTIES)
+					&& newHorizonsHeroes::requiresNecropolisSpecialtyFormat(documents[index]->document()))
+					throw std::runtime_error("Cannot write Necropolis specialty rules to an older format");
+				if(!h.hasFeature(Handler::Version::NEW_HORIZONS_CONFLUX_SPECIALTIES)
+					&& newHorizonsHeroes::requiresConfluxSpecialtyFormat(documents[index]->document()))
+					throw std::runtime_error("Cannot write Conflux rules to an older format");
+				newHorizonsHeroes::validateRosterPolicyFormats(documents[index]->document(), documents[index]->document(), rosterFormats, true);
+				if(!h.hasFeature(Handler::Version::NEW_HORIZONS_ELEMENTAL_TIDES)
+					&& newHorizonsElementalAttunement::requiresElementalTidesFormat(documents[index]->document()))
+					throw std::runtime_error("Cannot write Elemental Tides rules to an older format");
+				if(!governorOnlyStewards && newHorizonsHeroes::requiresGovernorOnlyStewardFormat(documents[index]->document()))
+					throw std::runtime_error("Cannot write governor-only steward or Grave Profiteer rules to an older format");
+				if(!currentPolicies && newHorizonsMetamagic::requiresDoubleCastFormat(documents[index]->document()))
+					throw std::runtime_error("Cannot write Double Cast or Chosen Prayers rules to an older format");
+				if(!revisedSpecialties && newHorizonsHeroes::requiresRevisedSpecialtyFormat(documents[index]->document()))
+					throw std::runtime_error("Cannot write revised specialty rules to an older format");
 				h & documents[index]->document();
+			}
 			else
 			{
 				JsonNode decoded;
 				h & decoded;
-				if(candidate.intern(kind, decoded) != index + 1)
+				newHorizonsHeroes::validateFactionEquipmentSerialization(decoded,
+					h.hasFeature(Handler::Version::NEW_HORIZONS_FACTION_SUPPORT_EQUIPMENT));
+				if(!h.hasFeature(Handler::Version::NEW_HORIZONS_STRONGHOLD_SPECIALTIES)
+					&& newHorizonsHeroes::requiresStrongholdSpecialtyFormat(decoded))
+					throw std::runtime_error("Older format claims Stronghold specialty rules");
+				if(!h.hasFeature(Handler::Version::NEW_HORIZONS_NECROPOLIS_SPECIALTIES)
+					&& newHorizonsHeroes::requiresNecropolisSpecialtyFormat(decoded))
+					throw std::runtime_error("Older format claims Necropolis specialty rules");
+				if(!h.hasFeature(Handler::Version::NEW_HORIZONS_DUNGEON_SPECIALTIES)
+					&& newHorizonsHeroes::requiresDungeonSpecialtyFormat(decoded))
+					throw std::runtime_error("Older format claims Dungeon specialty rules");
+				if(!h.hasFeature(Handler::Version::NEW_HORIZONS_FORTRESS_SPECIALTIES)
+					&& newHorizonsHeroes::requiresFortressSpecialtyFormat(decoded))
+					throw std::runtime_error("Older format claims Fortress specialty rules");
+				if(!h.hasFeature(Handler::Version::NEW_HORIZONS_CONFLUX_SPECIALTIES)
+					&& newHorizonsHeroes::requiresConfluxSpecialtyFormat(decoded))
+					throw std::runtime_error("Older format claims Conflux rules");
+				if(!currentPolicies && newHorizonsMetamagic::requiresDoubleCastFormat(decoded))
+					throw std::runtime_error("Older format claims Double Cast or Chosen Prayers rules");
+				if(!revisedSpecialties && newHorizonsHeroes::requiresRevisedSpecialtyFormat(decoded))
+					throw std::runtime_error("Older format claims revised specialty rules");
+				newHorizonsHeroes::validateRosterPolicyFormats(decoded, decoded, rosterFormats, false);
+				if(!h.hasFeature(Handler::Version::NEW_HORIZONS_ELEMENTAL_TIDES)
+					&& newHorizonsElementalAttunement::requiresElementalTidesFormat(decoded))
+					throw std::runtime_error("Older format claims Elemental Tides rules");
+				if(!governorOnlyStewards && newHorizonsHeroes::requiresGovernorOnlyStewardFormat(decoded))
+					throw std::runtime_error("Older format claims governor-only steward or Grave Profiteer rules");
+				if(candidate.intern(kind, refreshLoaded(kind, std::move(decoded))) != index + 1)
 					throw std::runtime_error("Duplicate captured rules document identity");
 			}
 		}

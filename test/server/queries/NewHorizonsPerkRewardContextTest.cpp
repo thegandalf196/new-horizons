@@ -13,6 +13,7 @@
 #include "../../../lib/mapObjects/CGHeroInstance.h"
 #include "../../../lib/networkPacks/PacksForClient.h"
 #include "../../../server/CGameHandler.h"
+#include "../../../server/queries/HeroLevelUpOffer.h"
 #include "../../../server/queries/MapQueries.h"
 #include "../../../server/queries/QueriesProcessor.h"
 
@@ -55,6 +56,11 @@ protected:
 		HeroLevelUp packet;
 		packet.player = hero->getOwner();
 		packet.heroId = hero->id;
+		// An ordinary mixed offer includes Skills. A perk-only packet is the
+		// follow-up to a Skill choice and cannot grant another level.
+		GameHandlerTestServer server(gameState(), hero->getOwner());
+		CGameHandler handler(server, gameState());
+		newHorizonsLevelUp::prepareChoices(handler, hero, packet);
 		packet.perkOfferSeed = 42;
 		packet.perks = hero->getPerkState().prepareOffer([hero](const std::string & skill)
 		{
@@ -100,6 +106,7 @@ TEST_F(NewHorizonsPerkRewardContextTest, ForgedWeightedPacketIsRejectedBeforeLev
 	auto * hero = findHeroByOwner(PlayerColor(0));
 	ASSERT_NE(hero, nullptr);
 	auto packet = matchingPacket(hero);
+	ASSERT_FALSE(packet.skills.empty());
 	ASSERT_FALSE(packet.perks.empty());
 	packet.perks.front().name += " forged";
 	packet.primaryGains[0] = 9;
@@ -120,6 +127,7 @@ TEST_F(NewHorizonsPerkRewardContextTest, CapturedLegacyPolicyRetainsMatchingUnif
 	ASSERT_NE(hero, nullptr);
 	ASSERT_FALSE(newHorizonsHeroes::usesWeightedPerkOffers(hero->getPerkState().getRules()));
 	auto packet = matchingPacket(hero);
+	ASSERT_FALSE(packet.skills.empty());
 	ASSERT_FALSE(packet.perks.empty());
 	EXPECT_EQ(packet.perks, hero->getPerkState().prepareOffer([hero](const std::string & skill)
 	{

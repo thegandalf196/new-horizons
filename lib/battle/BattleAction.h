@@ -64,6 +64,11 @@ public:
 	/// Marks a Skirmisher move-and-shoot command, distinct from ordinary melee
 	/// WALK_AND_ATTACK so the server can validate the selected firing hex.
 	bool archerySkirmisherAttack = false;
+	/// Consecrated Arms 4: chosen prayer ordinals (one, or two with Antiphonal
+	/// Prayer) and their single recipient among the Order's recipients.
+	static constexpr uint32_t NO_PRAYER_RECIPIENT = std::numeric_limits<uint32_t>::max();
+	std::vector<uint8_t> prayerChoices;
+	uint32_t prayerRecipient = NO_PRAYER_RECIPIENT;
 
 	BattleAction();
 	bool operator==(const BattleAction &) const = default;
@@ -99,57 +104,24 @@ public:
 	void setTarget(const battle::Target & target_);
 
 	/// Non-writing closed-kind admission; requestEnvelope retains historical request diagnostics.
-	void validatePhysicalCureSerialization(bool frozenSupported, bool graveDustSupported,
-		bool requestEnvelope = false) const;
+	void validatePhysicalCureSerialization(bool requestEnvelope = false) const;
 
 	template <typename Handler> void validateWriteSerialization(Handler & h) const
 	{
 		if(!spellCurePhysicalAffliction.empty())
-			validatePhysicalCureSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_FROZEN),
-				h.hasFeature(Handler::Version::NEW_HORIZONS_EXTENDED_ORDINARY_SPECIALTIES));
-		if(h.saving && perfectMoment && !h.hasFeature(Handler::Version::NEW_HORIZONS_PERFECT_MOMENT))
-			throw std::runtime_error("Cannot serialize Perfect Moment to an older protocol");
-		if(h.saving && command == HeroCommand::FOCUS_FIRE
-			&& !h.hasFeature(Handler::Version::NEW_HORIZONS_TARGETED_COMMANDS))
-			throw std::runtime_error("Cannot serialize targeted command to an older protocol");
-		if(h.saving && (command == HeroCommand::RIPOSTE || command == HeroCommand::BRACE
-			|| command == HeroCommand::PROTECT || command == HeroCommand::FLANK || command == HeroCommand::SECOND_WIND)
-			&& !h.hasFeature(Handler::Version::NEW_HORIZONS_CANONICAL_ORDERS))
-			throw std::runtime_error("Cannot serialize canonical Order to an older protocol");
-		if(h.saving && spellOvercharge != 0
-			&& !h.hasFeature(Handler::Version::NEW_HORIZONS_MAGIC_ARROW_OVERCHARGE))
-			throw std::runtime_error("Cannot serialize Magic Arrow overcharge to an older protocol");
-		if(h.saving && spellSelectiveDispel
-			&& !h.hasFeature(Handler::Version::NEW_HORIZONS_SELECTIVE_DISPEL))
-			throw std::runtime_error("Cannot serialize Selective Dispel to an older protocol");
-		if(h.saving && spellCureAffliction != SpellID::NONE
-			&& !h.hasFeature(Handler::Version::NEW_HORIZONS_CURE_AFFLICTION))
-			throw std::runtime_error("Cannot serialize Cure affliction selection to an older protocol");
-		if(h.saving && !spellPurifyChoices.empty()
-			&& !h.hasFeature(Handler::Version::NEW_HORIZONS_PURIFY))
-			throw std::runtime_error("Cannot serialize Purify effect selection to an older protocol");
-		if(h.saving && spellMassSlow
-			&& !h.hasFeature(Handler::Version::NEW_HORIZONS_TEMPORAL_FIELD))
-			throw std::runtime_error("Cannot serialize Temporal Field to an older protocol");
-		if(h.saving && spellFireWallDirection != BattleHex::NONE
-			&& !h.hasFeature(Handler::Version::NEW_HORIZONS_FIRE_WALL))
-			throw std::runtime_error("Cannot serialize Fire Wall direction to an older protocol");
-		if(h.saving && spell == SpellID(SpellID::LAND_MINE)
-			&& target.size() > 1 && !h.hasFeature(Handler::Version::NEW_HORIZONS_LAND_MINE))
-			throw std::runtime_error("Cannot serialize multi-hex Land Mine action to an older protocol");
-		if(h.saving && spell == SpellID(SpellID::QUICKSAND)
-			&& target.size() > 1 && !h.hasFeature(Handler::Version::NEW_HORIZONS_QUICKSAND))
-			throw std::runtime_error("Cannot serialize multi-hex Quicksand action to an older protocol");
-		if(h.saving && archerySkirmisherAttack
-			&& !h.hasFeature(Handler::Version::NEW_HORIZONS_ARCHERY_SKIRMISHER))
-			throw std::runtime_error("Cannot serialize Skirmisher attack metadata to an older protocol");
-		if(h.saving && spellShadowGiftSacrificePercent != 0
-			&& !h.hasFeature(Handler::Version::NEW_HORIZONS_SHADOW_GIFT))
-			throw std::runtime_error("Cannot serialize Shadow Gift choice to an older protocol");
+			validatePhysicalCureSerialization();
 		if(h.saving && spellShadowGiftSacrificePercent != 0
 			&& spellShadowGiftSacrificePercent != 10 && spellShadowGiftSacrificePercent != 20
 			&& spellShadowGiftSacrificePercent != 30)
 			throw std::runtime_error("Invalid Shadow Gift sacrifice choice");
+	}
+
+	template <typename Handler> void serializePrayerChoices(Handler & h)
+	{
+		h & prayerChoices;
+		h & prayerRecipient;
+		if(!h.saving && prayerChoices.size() > 2)
+			throw std::runtime_error("Too many chosen prayers");
 	}
 
 	template <typename Handler> void serialize(Handler & h)
@@ -161,100 +133,25 @@ public:
 		h & actionType;
 		h & spell;
 		h & target;
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_PERFECT_MOMENT))
-			h & perfectMoment;
-		else if(!h.saving)
-			perfectMoment = false;
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_MAGIC_ARROW_OVERCHARGE))
-		{
-			h & spellOvercharge;
-		}
-		else if(!h.saving)
-		{
-			spellOvercharge = 0;
-		}
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_SELECTIVE_DISPEL))
-		{
-			h & spellSelectiveDispel;
-		}
-		else if(!h.saving)
-		{
-			spellSelectiveDispel = false;
-		}
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_CURE_AFFLICTION))
-		{
-			h & spellCureAffliction;
-		}
-		else if(!h.saving)
-		{
-			spellCureAffliction = SpellID::NONE;
-		}
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_TEMPORAL_FIELD))
-		{
-			h & spellMassSlow;
-		}
-		else if(!h.saving)
-		{
-			spellMassSlow = false;
-		}
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_FIRE_WALL))
-		{
-			h & spellFireWallDirection;
-		}
-		else if(!h.saving)
-		{
-			spellFireWallDirection = BattleHex::NONE;
-		}
-		if(h.hasFeature(Handler::Version::HERO_COMMANDS))
-		{
-			h & command;
-		}
-		else if(!h.saving)
-		{
-			command = HeroCommand::NONE;
-		}
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_DEMONIC_RESERVE))
-			h & gatingCreature;
-		else if(!h.saving)
-			gatingCreature = CreatureID();
-		else if(gatingCreature.hasValue())
-			throw std::runtime_error("Cannot serialize Demonic Gating to an older protocol");
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_ARCHERY_SKIRMISHER))
-			h & archerySkirmisherAttack;
-		else if(!h.saving)
-			archerySkirmisherAttack = false;
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_SHADOW_GIFT))
-			h & spellShadowGiftSacrificePercent;
-		else if(!h.saving)
-			spellShadowGiftSacrificePercent = 0;
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_PURIFY))
-			h & spellPurifyChoices;
-		else if(!h.saving)
-			spellPurifyChoices.clear();
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_FROZEN))
-			h & spellCurePhysicalAffliction;
-		else if(!h.saving)
-			spellCurePhysicalAffliction.clear();
+		h & perfectMoment;
+		h & spellOvercharge;
+		h & spellSelectiveDispel;
+		h & spellCureAffliction;
+		h & spellMassSlow;
+		h & spellFireWallDirection;
+		h & command;
+		h & gatingCreature;
+		h & archerySkirmisherAttack;
+		h & spellShadowGiftSacrificePercent;
+		h & spellPurifyChoices;
+		h & spellCurePhysicalAffliction;
+		serializePrayerChoices(h);
 		if(!h.saving && !spellCurePhysicalAffliction.empty())
-			validatePhysicalCureSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_FROZEN),
-				h.hasFeature(Handler::Version::NEW_HORIZONS_EXTENDED_ORDINARY_SPECIALTIES));
-		if(!h.saving && command == HeroCommand::FOCUS_FIRE
-			&& !h.hasFeature(Handler::Version::NEW_HORIZONS_TARGETED_COMMANDS))
-			throw std::runtime_error("Targeted command requires the new protocol");
-		if(!h.saving && spell == SpellID(SpellID::LAND_MINE)
-			&& target.size() > 1 && !h.hasFeature(Handler::Version::NEW_HORIZONS_LAND_MINE))
-			throw std::runtime_error("Multi-hex Land Mine action requires the new protocol");
-		if(!h.saving && spell == SpellID(SpellID::QUICKSAND)
-			&& target.size() > 1 && !h.hasFeature(Handler::Version::NEW_HORIZONS_QUICKSAND))
-			throw std::runtime_error("Multi-hex Quicksand action requires the new protocol");
+			validatePhysicalCureSerialization();
 		if(!h.saving && spellShadowGiftSacrificePercent != 0
 			&& spellShadowGiftSacrificePercent != 10 && spellShadowGiftSacrificePercent != 20
 			&& spellShadowGiftSacrificePercent != 30)
 			throw std::runtime_error("Invalid Shadow Gift sacrifice choice");
-		if(!h.saving && (command == HeroCommand::RIPOSTE || command == HeroCommand::BRACE
-			|| command == HeroCommand::PROTECT || command == HeroCommand::FLANK || command == HeroCommand::SECOND_WIND)
-			&& !h.hasFeature(Handler::Version::NEW_HORIZONS_CANONICAL_ORDERS))
-			throw std::runtime_error("Canonical Order requires the new protocol");
 	}
 
 	struct DestinationInfo

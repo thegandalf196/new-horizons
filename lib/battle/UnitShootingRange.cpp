@@ -11,19 +11,20 @@ uint8_t CUnitState::getRangedFullDamageDistance() const
 {
 	if(!isShooter())
 		return 0;
-	if(const auto range = newHorizonsRangefinder::fullDamageDistance(*this))
-		return *range;
-
-	// overwrite full ranged damage distance with the value set in Additional info field of LIMITED_SHOOTING_RANGE bonus
-	if(hasBonusOfType(BonusType::LIMITED_SHOOTING_RANGE))
-	{
-		auto bonus = this->getBonus(Selector::type()(BonusType::LIMITED_SHOOTING_RANGE));
-		if(bonus != nullptr && bonus->parameters)
-			return bonus->parameters->toNumber();
-	}
-
-	if (hasBonusOfType(BonusType::NO_DISTANCE_PENALTY))
+	if(isTurret())
 		return GameConstants::BATTLE_SHOOTING_RANGE_DISTANCE;
+	const uint8_t maxRange = getShootingRangeDistance();
+	if(hasBonusOfType(BonusType::NO_DISTANCE_PENALTY))
+		return maxRange;
+	if(const auto range = newHorizonsRangefinder::fullDamageDistance(*this))
+		return std::min<uint8_t>(static_cast<uint8_t>(*range), maxRange);
+
+	if(auto bonus = newHorizonsRangefinder::legalRangeBonus(*this))
+	{
+		if(bonus->parameters)
+			return static_cast<uint8_t>(bonus->parameters->toNumber());
+		return static_cast<uint8_t>((bonus->val + 1) / 2);
+	}
 
 	return GameConstants::BATTLE_SHOOTING_PENALTY_DISTANCE;
 }
@@ -32,15 +33,16 @@ uint8_t CUnitState::getShootingRangeDistance() const
 {
 	if(!isShooter())
 		return 0;
+	if(isTurret())
+		return GameConstants::BATTLE_SHOOTING_RANGE_DISTANCE;
 
 	uint8_t shootingRangeDistance = GameConstants::BATTLE_SHOOTING_RANGE_DISTANCE;
 
-	// overwrite full ranged damage distance with the value set in Additional info field of LIMITED_SHOOTING_RANGE bonus
 	if(hasBonusOfType(BonusType::LIMITED_SHOOTING_RANGE))
 	{
 		auto bonus = newHorizonsRangefinder::legalRangeBonus(*this);
 		if(bonus != nullptr)
-			shootingRangeDistance = bonus->val;
+			shootingRangeDistance = static_cast<uint8_t>(bonus->val);
 	}
 
 	return shootingRangeDistance;

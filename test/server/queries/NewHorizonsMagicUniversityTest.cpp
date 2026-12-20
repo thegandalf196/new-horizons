@@ -4,6 +4,7 @@
  * License: GNU General Public License v2 or later; see license.txt
  */
 #include "StdInc.h"
+#include "../../OriginalDataRequirement.h"
 
 #include "../../../lib/GameLibrary.h"
 #include "../../../lib/GameSettings.h"
@@ -115,7 +116,17 @@ TEST_F(NewHorizonsMagicUniversityTest, SpecialtyAndRemovedScrollOffersAreRejecte
 	const auto before = gameState()->getPlayerState(PlayerColor(0))->resources;
 	GameHandlerTestServer server(gameState());
 	CGameHandler handler(server, gameState());
-	for(const auto * identity : {"new-horizons:masterChainLightning", "new-horizons:counterspell"})
+	// Counterspell has no registered identifier. Decoding a stale key must not
+	// alter stock or charge the hero. Haste retains a real ID but no hero access.
+	const auto stock = town->getHouseOfWisdomScrolls();
+	EXPECT_THROW(SpellID::decode("new-horizons:counterspell"), IdentifierResolutionException);
+	EXPECT_FALSE(newHorizonsMagic::spellBelongsToRules(gameState()->getMagicRules(), "new-horizons:counterspell", true));
+	EXPECT_EQ(town->getHouseOfWisdomScrolls(), stock);
+	EXPECT_EQ(gameState()->getPlayerState(PlayerColor(0))->resources, before);
+	const SpellID retired(SpellID::decode("core:haste"));
+	ASSERT_TRUE(newHorizonsMagic::spellAllowedBySavedRoster(gameState()->getMagicRules(), retired));
+	ASSERT_FALSE(newHorizonsMagic::spellAllowedByHeroRoster(gameState()->getMagicRules(), retired));
+	for(const auto * identity : {"new-horizons:masterChainLightning", "core:haste"})
 	{
 		const SpellID spell(SpellID::decode(identity));
 		ASSERT_TRUE(spell.hasValue());
@@ -185,7 +196,9 @@ TEST_F(NewHorizonsMagicUniversityTest, StockPersistsAcrossSaveAndLoad)
 	EXPECT_EQ(restoredTown->availableItemsIds(EMarketMode::RESOURCE_SKILL), before);
 }
 
-TEST(NewHorizonsMagicUniversityPriceTest, LegacyUniversityRemainsGoldOnly)
+using NewHorizonsMagicUniversityPriceTest = vcmiTestData::OriginalDataTest;
+
+TEST_F(NewHorizonsMagicUniversityPriceTest, LegacyUniversityRemainsGoldOnly)
 {
 	const JsonNode legacyRules;
 	const auto price = newHorizonsUniversity::tuition(nullptr, legacyRules, *LIBRARY->settingsHandler);

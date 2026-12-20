@@ -2,12 +2,24 @@
 #include "StdInc.h"
 #include "NewHorizonsSpecialtyProcFixture.h"
 #include "../../../lib/battle/NewHorizonsCreatureBurn.h"
+#include "../../../lib/battle/NewHorizonsCartEffects.h"
 #include "../../../lib/battle/PhysicalAffliction.h"
+#include "../../../server/battles/BattleCartIgnition.h"
 #include "../../../lib/spells/CurePhysicalAffliction.h"
 #include "../../../lib/spells/NewHorizonsPurify.h"
 class NewHorizonsStunActivationTest : public NewHorizonsSpecialtyProcFixture
 {
 protected:
+	int stunMessages(const battle::Unit & unit) const
+	{
+		MetaString name;
+		name.appendRawString("%s");
+		unit.addNameReplacement(name, unit.getCount());
+		const std::string expected = "Stun causes " + name.toString(LIBRARY->staticTexts())
+			+ " to lose this Creature Activation.";
+		return std::ranges::count(server.battleLogLines, expected);
+	}
+
 	void forceNextGoodMorale()
 	{
 		actor->addNewBonus(std::make_shared<Bonus>(BonusDuration::ONE_BATTLE, BonusType::MORALE,
@@ -36,6 +48,7 @@ TEST_F(NewHorizonsStunActivationTest, NormalQueueAutomaticallyForfeitsOneActivat
 	noMorale(*actor); noMorale(*enemy);
 	beginCombat(); ASSERT_EQ(battle()->battleActiveUnit(), actor);
 	status(*enemy, newHorizonsStun::marker());
+	EXPECT_EQ(stunMessages(*enemy), 0);
 	const auto id = enemy->unitId();
 	for(int actions = 0; actions < 16 && forfeitures(id) == 0; ++actions)
 	{
@@ -44,6 +57,7 @@ TEST_F(NewHorizonsStunActivationTest, NormalQueueAutomaticallyForfeitsOneActivat
 		ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), battle()->battleGetOwner(active), BattleAction::makeDefend(active)));
 	}
 	EXPECT_EQ(forfeitures(id), 1);
+	EXPECT_EQ(stunMessages(*enemy), 1);
 	EXPECT_FALSE(newHorizonsStun::isStunned(*enemy));
 	EXPECT_TRUE(enemy->alive());
 }
@@ -53,10 +67,12 @@ TEST_F(NewHorizonsStunActivationTest, PendingStunPreservesOrdinaryRetaliation)
 	noMorale(*actor); noMorale(*enemy);
 	beginCombat(); status(*enemy, newHorizonsStun::marker());
 	ASSERT_TRUE(enemy->ableToRetaliate());
+	EXPECT_EQ(stunMessages(*enemy), 0);
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0),
 		BattleAction::makeMeleeAttack(actor, enemy, actor->getPosition())));
 	EXPECT_EQ(std::ranges::count_if(server.attacks, [this](const auto & attack)
 	{ return attack.counter() && attack.stackAttacking == enemy->unitId(); }), 1);
+	EXPECT_EQ(stunMessages(*enemy), forfeitures(enemy->unitId()));
 }
 TEST_F(NewHorizonsStunActivationTest, TypedActualActivationPredicateIncludesExtrasAndExcludesContinuations)
 {
@@ -86,6 +102,7 @@ TEST_F(NewHorizonsStunActivationTest, CurrentAttackCompletesAndEarnedMoraleConsu
 		BattleAction::makeMeleeAttack(actor, enemy, actor->getPosition())));
 	EXPECT_LT(enemy->getAvailableHealth(), before);
 	EXPECT_EQ(forfeitures(actor->unitId()), 1);
+	EXPECT_EQ(stunMessages(*actor), 1);
 	EXPECT_FALSE(newHorizonsStun::isStunned(*actor));
 	EXPECT_TRUE(std::ranges::any_of(server.stackActivations, [this](const auto & activation)
 	{ return activation.stack == actor->unitId() && activation.reason == BattleUnitTurnReason::MORALE; }));
@@ -106,6 +123,7 @@ TEST_F(NewHorizonsStunActivationTest, ActualSecondWindIsForfeitedAndCannotLeaveI
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0),
 		BattleAction::makeTargetedHeroCommand(BattleSide::ATTACKER, HeroCommand::SECOND_WIND, actor->unitId())));
 	EXPECT_EQ(forfeitures(actor->unitId()), 1);
+	EXPECT_EQ(stunMessages(*actor), 1);
 	EXPECT_FALSE(newHorizonsStun::isStunned(*actor));
 	const auto order = battle()->getHeroOrderState(BattleSide::ATTACKER, HeroCommand::SECOND_WIND);
 	ASSERT_TRUE(order.has_value()); EXPECT_FALSE(order->secondWindActive);
@@ -119,13 +137,16 @@ TEST_F(NewHorizonsStunActivationTest, NativeCureRemovesPendingPhysicalStunWithou
 	beginCombat(); ASSERT_EQ(battle()->battleActiveUnit(), actor);
 	status(*actor, newHorizonsStun::marker());
 	ASSERT_TRUE(spells::curePhysical::present(battle()->getMagicRules(), *actor, "stun"));
+	EXPECT_EQ(stunMessages(*actor), 0);
 	const auto activation = battle()->getActivationSerial();
 	BattleAction cure; cure.actionType = EActionType::HERO_SPELL; cure.side = BattleSide::ATTACKER;
-	cure.spell = SpellID::CURE; cure.spellCurePhysicalAffliction = "stun"; cure.aimToUnit(actor);
+	// Cure removes one uniformly random eligible affliction; Stun is the only one here.
+	cure.spell = SpellID::CURE; cure.aimToUnit(actor);
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), cure));
 	EXPECT_FALSE(newHorizonsStun::isStunned(*actor));
 	EXPECT_EQ(battle()->getActivationSerial(), activation);
 	EXPECT_EQ(forfeitures(actor->unitId()), 0);
+	EXPECT_EQ(stunMessages(*actor), 0);
 }
 TEST_F(NewHorizonsStunActivationTest, PhysicalSourceGroupCleansingNeverRemovesUnrelatedSameOwnerBonuses)
 {
@@ -141,4 +162,58 @@ TEST_F(NewHorizonsStunActivationTest, PhysicalSourceGroupCleansingNeverRemovesUn
 	EXPECT_TRUE(newHorizonsPurify::eligibleStacks(*battle(), BattleSide::ATTACKER, actor->getPosition(), 0, false).empty());
 	const auto eligible = newHorizonsPurify::eligibleStacks(*battle(), BattleSide::ATTACKER, actor->getPosition(), 0, true);
 	ASSERT_EQ(eligible.size(), 1); EXPECT_TRUE(eligible.front().stunAutomaticallyCleared);
+}
+
+class NewHorizonsForceArrowFeedbackTest : public HeroCommandFixture
+{
+protected:
+	CStack * shooter = nullptr;
+	CStack * target = nullptr;
+	void prepareQuiver()
+	{
+		startGame();
+		giveArtifact(attackerSideHero, ArtifactID(ArtifactID::decode("new-horizons:enchantedQuiver")), ArtifactPosition::MACH2);
+		attackerSideHero->clearSlots();
+		ASSERT_TRUE(attackerSideHero->setCreature(SlotID(0), creatureByName("core:grandElf"), 20));
+		defenderSideHero->clearSlots();
+		ASSERT_TRUE(defenderSideHero->setCreature(SlotID(0), creatureByName("core:pikeman"), 100));
+		startBattle();
+		for(const auto & unit : battle()->stacks)
+			if(unit->unitSlot() == SlotID(0))
+				(unit->unitSide() == BattleSide::ATTACKER ? shooter : target) = unit.get();
+		ASSERT_NE(shooter, nullptr); ASSERT_NE(target, nullptr);
+		ASSERT_TRUE(newHorizonsCartEffects::equipped(*battle(), attackerSideHero, FactionID::RAMPART));
+	}
+	std::vector<std::string> forceArrowMessages() const
+	{
+		std::vector<std::string> result;
+		for(const auto & line : server.battleLogLines)
+			if(line.starts_with("Enchanted Quiver lets ")) result.push_back(line);
+		return result;
+	}
+};
+
+TEST_F(NewHorizonsForceArrowFeedbackTest, NamesBothStacksOnlyWhenForceArrowAddsAStunAndNeverDuplicatesAnExistingStun)
+{
+	ASSERT_NO_FATAL_FAILURE(prepareQuiver());
+	newHorizonsCartEffects::resolveForceArrow(*gameHandler, *gameHandler->battles, *battle(), shooter, shooter);
+	EXPECT_TRUE(forceArrowMessages().empty());
+	EXPECT_FALSE(newHorizonsStun::isStunned(*shooter));
+	// Exercise the native RNG path without a mocked success or a modified proc chance.
+	for(int attempt = 0; attempt < 256 && !newHorizonsStun::isStunned(*target); ++attempt)
+	{
+		newHorizonsCartEffects::resolveForceArrow(*gameHandler, *gameHandler->battles, *battle(), shooter, target);
+		if(!newHorizonsStun::isStunned(*target)) EXPECT_TRUE(forceArrowMessages().empty());
+	}
+	ASSERT_TRUE(newHorizonsStun::isStunned(*target));
+	const auto messages = forceArrowMessages();
+	ASSERT_EQ(messages.size(), 1);
+	MetaString expected;
+	expected.appendRawString("Enchanted Quiver lets %s stun %s with Force Arrow.");
+	shooter->addNameReplacement(expected, shooter->getCount());
+	target->addNameReplacement(expected, target->getCount());
+	EXPECT_EQ(messages.front(), expected.toString(LIBRARY->staticTexts()));
+	for(int attempt = 0; attempt < 64; ++attempt)
+		newHorizonsCartEffects::resolveForceArrow(*gameHandler, *gameHandler->battles, *battle(), shooter, target);
+	EXPECT_EQ(forceArrowMessages().size(), 1);
 }

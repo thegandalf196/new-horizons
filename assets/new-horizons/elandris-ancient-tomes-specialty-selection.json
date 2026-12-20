@@ -1,0 +1,55 @@
+{
+  "format": 1,
+  "selection": "Owner-selected Elandris Connoisseur of Ancient Tomes specialty icon D2 (pale sealed scroll bundle with a blue glow), 2026-12-08",
+  "approval": "Owner-selected for shipping 2026-12-08 from native previews on the stock slot; rendered check recorded separately; no blanket license claim",
+  "origin": "Original Codex image generation with one targeted correction (pale cream parchment instead of golden ochre, stronger arcane glow, faint glyph strokes); transparent foreground, alpha cleaned and cropped, premultiplied-alpha LANCZOS into the size-4 canvas, centred, 44 and 32 reduced independently from the same master, alpha below 4 zeroed; no key colours",
+  "hero": "core:gelare",
+  "specialty": "Connoisseur of Ancient Tomes",
+  "artwork": "newHorizons/heroSpecialties/ElandrisAncientTomes",
+  "slot": "44x44 and 32x32 transparent RGBA specialty icons, 2px clear border, group 0 frame 0 descriptors",
+  "provenance": {
+    "privateMaterials": "Codex prompts, masters, rejected rounds and previews retained in private art storage (elandris-specialty-icon-20261208, option D2)"
+  },
+  "entries": [
+    {
+      "resource": "SPRITES/newHorizons/heroSpecialties/ElandrisAncientTomes/32.json",
+      "sha256": "a054c523b7124cd5ab0404927524daf584e76d16c39b8b44f5d7d185563d90f2",
+      "image": "SPRITES/newHorizons/heroSpecialties/ElandrisAncientTomes/icon-32.png"
+    },
+    {
+      "resource": "SPRITES/newHorizons/heroSpecialties/ElandrisAncientTomes/44.json",
+      "sha256": "389fbbde5c2eed435d844c33fc870778f1f4506e5e7676a5476b2782f1bf739b",
+      "image": "SPRITES/newHorizons/heroSpecialties/ElandrisAncientTomes/icon-44.png"
+    },
+    {
+      "resource": "SPRITES/newHorizons/heroSpecialties/ElandrisAncientTomes/icon-32.png",
+      "sha256": "349c5692e426022d8901f8ab99aebca8c90e7f54a02be68c25b228693f392cdc",
+      "image": "SPRITES/newHorizons/heroSpecialties/ElandrisAncientTomes/icon-32.png",
+      "dimensions": [
+        32,
+        32
+      ],
+      "alphaBoundingBox": [
+        2,
+        2,
+        30,
+        29
+      ]
+    },
+    {
+      "resource": "SPRITES/newHorizons/heroSpecialties/ElandrisAncientTomes/icon-44.png",
+      "sha256": "a731ee05ed643d4971a84cac2450aad071e9260df7b29ea051e33ba140e3a5e7",
+      "image": "SPRITES/newHorizons/heroSpecialties/ElandrisAncientTomes/icon-44.png",
+      "dimensions": [
+        44,
+        44
+      ],
+      "alphaBoundingBox": [
+        2,
+        2,
+        42,
+        41
+      ]
+    }
+  ]
+}

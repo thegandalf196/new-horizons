@@ -30,6 +30,9 @@ private:
 			unit.cloned,
 			unit.activationMovementBonus,
 			unit.defending,
+			unit.movedDefendStance,
+			unit.movedThisActivation,
+			unit.opportunityAttacksUsed,
 			unit.drainedMana,
 			unit.fear,
 			unit.hadMorale,
@@ -44,6 +47,8 @@ private:
 			unit.pursuitMovementRemaining,
 			unit.cleaveUsedThisActivation,
 			unit.rangedFollowUpDamagePercent,
+			unit.sparePartReady,
+			unit.capacitorShredBasisPoints,
 			unit.luckyOwnAttackSequence,
 			unit.archeryCounterfireRound,
 			unit.aerialRetaliationRound,
@@ -67,6 +72,7 @@ private:
 			unit.waitedThisTurn,
 			unit.battlecraftWaitBonusUsed,
 			unit.forestAmbush,
+			unit.sylvanAmbush,
 			unit.battlecraftOverwatchReadyRound,
 			unit.battlecraftOverwatchUsedRound,
 			unit.heroicSpiritRetaliation,
@@ -86,12 +92,16 @@ private:
 			unit.bulwarkImmovableRound,
 			unit.armorerBastionRound,
 			unit.bulwarkToxicSpinesRound,
+			unit.equipmentPoison,
 			unit.physicalPoisonBaseDamage,
 			unit.physicalPoisonActivationsRemaining,
 			unit.physicalPoisonSourceStackId,
 			unit.physicalPoisonSpellSide,
 			unit.physicalPoisonDescriptor,
 			unit.redemptionShield,
+			unit.arcaneWard,
+			unit.tentRiders,
+			unit.cartIgnition,
 			unit.completedActionThisRound,
 			unit.guardianSpiritHitPoints,
 			unit.guardianSpiritRoundsRemaining,
@@ -130,8 +140,15 @@ private:
 		|| std::is_same_v<Value, CreatureID> || std::is_same_v<Value, BattleHex>
 		|| std::is_same_v<Value, std::vector<uint32_t>>
 		|| std::is_same_v<Value, ConfusionState> || std::is_same_v<Value, DreadCavalryState>
-		|| std::is_same_v<Value, ForestAmbushState>
-		|| std::is_same_v<Value, RedemptionShieldState>;
+		|| std::is_same_v<Value, ForestAmbushState> || std::is_same_v<Value, SylvanAmbushState>
+		|| std::is_same_v<Value, RedemptionShieldState> || std::is_same_v<Value, ArcaneWardShieldState>
+		|| std::is_same_v<Value, TentRiderState> || std::is_same_v<Value, CartIgnitionState>;
+	// All rider fields are scalar values. Future owning/reference members require
+	// a fresh codec review instead of silently extending native snapshot capture.
+	static_assert(std::is_trivially_copyable_v<TentRiderState>
+		&& std::is_nothrow_swappable_v<TentRiderState>);
+	static_assert(std::is_trivially_copyable_v<CartIgnitionState>
+		&& std::is_nothrow_swappable_v<CartIgnitionState>);
 
 	template<typename Value> static Value ownedValue(const Value & value)
 	{
@@ -139,6 +156,16 @@ private:
 		return value;
 	}
 	static RedemptionShieldState ownedValue(const RedemptionShieldState & value)
+	{
+		value.validate();
+		return value;
+	}
+	static TentRiderState ownedValue(const TentRiderState & value)
+	{
+		value.validate();
+		return value;
+	}
+	static CartIgnitionState ownedValue(const CartIgnitionState & value)
 	{
 		value.validate();
 		return value;
@@ -167,6 +194,14 @@ private:
 		static_assert(auditedValue<Value>);
 	}
 	static void validateRestore(const RedemptionShieldState &, const RedemptionShieldState & value)
+	{
+		value.validate();
+	}
+	static void validateRestore(const TentRiderState &, const TentRiderState & value)
+	{
+		value.validate();
+	}
+	static void validateRestore(const CartIgnitionState &, const CartIgnitionState & value)
 	{
 		value.validate();
 	}
@@ -224,7 +259,7 @@ public:
 	/// Same ordered inventory as copy/exchange, transformed into owned values.
 	static auto captureSnapshot(const CUnitState & source)
 	{
-		validatePhysicalPoisonSerialization(source, true);
+		validatePhysicalPoisonSerialization(source);
 		auto fields = references(source);
 		return captureFields(fields, std::make_index_sequence<std::tuple_size_v<decltype(fields)>>{});
 	}
@@ -250,18 +285,22 @@ public:
 		auto prepared = values; // All vector/health allocation completes before the swap prefix.
 		if(retaliationCache) std::get<RetaliationValue>(prepared).totalCache = *retaliationCache;
 		restoreFields(target, prepared, sequence);
+		destination.stateRevision.bump();
 	}
 
 	static void copy(CUnitState & destination, const CUnitState & source)
 	{
 		auto target = references(destination);
 		copyFields(target, references(source), std::make_index_sequence<std::tuple_size_v<decltype(target)>>{});
+		destination.stateRevision.bump(); // The revision itself is never part of the copied inventory.
 	}
 
 	static void exchange(CUnitState & destination, CUnitState & prepared) noexcept
 	{
 		auto target = references(destination);
 		exchangeFields(target, references(prepared), std::make_index_sequence<std::tuple_size_v<decltype(target)>>{});
+		destination.stateRevision.bump();
+		prepared.stateRevision.bump();
 	}
 
 private:

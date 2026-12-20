@@ -11,6 +11,7 @@
 
 #include "ArtBearer.h"
 #include "EArtifactClass.h"
+#include "../../filesystem/ResourcePath.h"
 
 #include "../../bonuses/CBonusSystemNode.h"
 #include "../../networkPacks/ArtifactLocation.h"
@@ -96,6 +97,11 @@ class DLL_LINKAGE CArtifact final : public Artifact, public CBonusSystemNode,
 	int32_t iconIndex;
 	uint32_t price;
 	CreatureID warMachine;
+	AnimationPath battleAnimation;
+	/// Optional creature portraits of a deployed machine variant (small queue icon, large portrait).
+	std::string creatureIconSmall;
+	std::string creatureIconLarge;
+	FactionID manufacturer = FactionID::NONE;
 	// Bearer Type => ids of slots where artifact can be placed
 	std::map<ArtBearer, std::vector<ArtifactPosition>> possibleSlots;
 
@@ -127,6 +133,12 @@ public:
 
 	uint32_t getPrice() const override;
 	CreatureID getWarMachine() const override;
+	const AnimationPath & getBattleAnimation() const { return battleAnimation; }
+	bool hasCreatureIcons() const { return !creatureIconSmall.empty() && !creatureIconLarge.empty(); }
+	const std::string & getCreatureIconSmall() const { return creatureIconSmall; }
+	/// Creature portrait index of this machine variant, past every creature's own portrait.
+	int32_t getCreatureIconIndex() const;
+	FactionID manufacturingFaction() const { return manufacturer; }
 	bool isBig() const override;
 	bool isTradable() const override;
 

@@ -1110,18 +1110,16 @@ void CMap::setProtectedAdventureMobilityTiles(std::vector<int3> tiles)
 	protectedAdventureMobilityTiles = std::move(tiles);
 }
 
-void CMap::validateProtectedAdventureMobilitySerialization(bool supported, const JsonNode * capturedRules) const
+void CMap::validateProtectedAdventureMobilitySerialization(const JsonNode * capturedRules) const
 {
 	newHorizonsProtectedMobility::validateTiles(protectedAdventureMobilityTiles, width, height, levels());
-	if(!supported && !protectedAdventureMobilityTiles.empty())
-		throw std::runtime_error("Protected adventure mobility metadata requires a new save format");
 	if(gameSettings)
-		gameSettings->validateProtectedAdventureMobilitySerialization(supported);
-	const auto validate = [supported, capturedRules](const CGHeroInstance * hero)
+		gameSettings->validateProtectedAdventureMobilitySerialization();
+	const auto validate = [capturedRules](const CGHeroInstance * hero)
 	{
 		if(!hero)
 			return;
-		hero->validateProtectedAdventureMobilitySerialization(supported);
+		hero->validateProtectedAdventureMobilitySerialization();
 		if(capturedRules && !newHorizonsProtectedMobility::tracksFlight(*capturedRules)
 			&& hero->getProtectedAdventureFlightLayer() != EPathfindingLayer::LAND)
 			throw std::runtime_error("Flight receipt requires captured protected adventure rules");
@@ -1144,64 +1142,64 @@ void CMap::validateNewHorizonsHasteSpecialtySerialization(bool supported) const
 			newHorizonsHeroes::validateHasteSpecialtySerialization(hero->getPrimaryGrowthRules(), supported);
 }
 
-void CMap::validateRecruitmentTrainingSerialization(bool supported, bool cohortsSupported) const
+void CMap::validateRecruitmentTrainingSerialization() const
 {
 	for(const auto & object : objects)
 	{
 		if(const auto * army = dynamic_cast<const CArmedInstance *>(object.get()))
-			army->validateTrainingSerialization(supported, cohortsSupported);
+			army->validateTrainingSerialization();
 		if(const auto * hero = dynamic_cast<const CGHeroInstance *>(object.get()))
-			hero->validateRecruitmentTrainingSerialization(supported, cohortsSupported);
+			hero->validateRecruitmentTrainingSerialization();
 	}
 	for(const auto & hero : heroesPool)
 		if(hero)
-			hero->validateRecruitmentTrainingSerialization(supported, cohortsSupported);
+			hero->validateRecruitmentTrainingSerialization();
 }
 
-void CMap::validateNewHorizonsSageSerialization(bool supported) const
+void CMap::validateNewHorizonsSageSerialization() const
 {
 	for(const auto & object : objects)
 	{
 		if(const auto * hero = dynamic_cast<const CGHeroInstance *>(object.get()))
-			hero->validateNewHorizonsSageSerialization(supported);
+			hero->validateNewHorizonsSageSerialization();
 		if(const auto * town = dynamic_cast<const CGTownInstance *>(object.get()))
-			town->validateNewHorizonsSageSerialization(supported);
+			town->validateNewHorizonsSageSerialization();
 	}
 	for(const auto & hero : heroesPool)
 		if(hero)
-			hero->validateNewHorizonsSageSerialization(supported);
+			hero->validateNewHorizonsSageSerialization();
 }
 
-void CMap::validateNewHorizonsLegendaryReputationSerialization(bool supported, int32_t currentMonth) const
+void CMap::validateNewHorizonsLegendaryReputationSerialization(int32_t currentMonth) const
 {
 	for(const auto & object : objects)
 		if(const auto * hero = dynamic_cast<const CGHeroInstance *>(object.get()))
-			hero->validateNewHorizonsLegendaryReputationSerialization(supported, currentMonth);
+			hero->validateNewHorizonsLegendaryReputationSerialization(currentMonth);
 	for(const auto & hero : heroesPool)
 		if(hero)
-			hero->validateNewHorizonsLegendaryReputationSerialization(supported, currentMonth);
+			hero->validateNewHorizonsLegendaryReputationSerialization(currentMonth);
 }
 
-void CMap::validateNewHorizonsRecruitersContactsSerialization(bool supported) const
+void CMap::validateNewHorizonsRecruitersContactsSerialization() const
 {
 	for(const auto & object : objects)
 		if(const auto * hero = dynamic_cast<const CGHeroInstance *>(object.get()))
-			hero->validateNewHorizonsRecruitersContactsSerialization(supported);
+			hero->validateNewHorizonsRecruitersContactsSerialization();
 	for(const auto & hero : heroesPool)
 		if(hero)
-			hero->validateNewHorizonsRecruitersContactsSerialization(supported);
+			hero->validateNewHorizonsRecruitersContactsSerialization();
 }
 
-void CMap::validateNewHorizonsScholarSerialization(bool supported) const
+void CMap::validateNewHorizonsScholarSerialization() const
 {
 	// Match existing hero-receipt preflight coverage: actual serialized objects
 	// include prisons; actual off-map heroes live in this private pool.
 	for(const auto & object : objects)
 		if(const auto * hero = dynamic_cast<const CGHeroInstance *>(object.get()))
-			hero->validateNewHorizonsScholarSerialization(supported);
+			hero->validateNewHorizonsScholarSerialization();
 	for(const auto & hero : heroesPool)
 		if(hero)
-			hero->validateNewHorizonsScholarSerialization(supported);
+			hero->validateNewHorizonsScholarSerialization();
 }
 
 void CMap::validateNewHorizonsThantReanimateSerialization(bool supported) const
@@ -1319,16 +1317,16 @@ void CMap::validateNewHorizonsLighthouseSerialization(bool supported) const
 }
 
 
-void CMap::validateNewHorizonsNecromancyPolicySerialization(bool supportsV1, bool supportsV2) const
+void CMap::validateNewHorizonsNecromancyPolicySerialization() const
 {
 	if(gameSettings)
-		gameSettings->validateNewHorizonsNecromancyPolicySerialization(supportsV1, supportsV2);
+		gameSettings->validateNewHorizonsNecromancyPolicySerialization();
 	for(const auto & object : objects)
 		if(const auto * hero = dynamic_cast<const CGHeroInstance *>(object.get()))
-			newHorizonsNecromancy::validatePolicySerialization(hero->getPerkState().getRules(), supportsV1, supportsV2);
+			newHorizonsNecromancy::validatePolicy(hero->getPerkState().getRules());
 	for(const auto & hero : heroesPool)
 		if(hero)
-			newHorizonsNecromancy::validatePolicySerialization(hero->getPerkState().getRules(), supportsV1, supportsV2);
+			newHorizonsNecromancy::validatePolicy(hero->getPerkState().getRules());
 }
 
 void CMap::validateNewHorizonsBottomlessMindSerialization(bool supported) const
@@ -1439,16 +1437,6 @@ void CMap::validateSylvanTacticsSerialization(bool supported) const
 		if(hero) newHorizonsHeroes::validateSylvanTacticsSerialization(hero->getPerkState().getRules(), supported);
 }
 
-void CMap::validateCrisisCommandSerialization(bool supported) const
-{
-	if(gameSettings) gameSettings->validateCrisisCommandSerialization(supported);
-	for(const auto & object : objects)
-		if(const auto * hero = dynamic_cast<const CGHeroInstance *>(object.get()))
-			newHorizonsHeroes::validateCrisisCommandProfileSerialization(hero->getPerkState().getRules(), supported);
-	for(const auto & hero : heroesPool)
-		if(hero) newHorizonsHeroes::validateCrisisCommandProfileSerialization(hero->getPerkState().getRules(), supported);
-}
-
 void CMap::validateNewHorizonsStartingBookSerialization(bool supported) const
 {
 	if(gameSettings)
@@ -1471,28 +1459,28 @@ void CMap::validateNavigationStartSerialization(bool supported) const
 		if(hero) newHorizonsHeroes::validateNavigationStartSerialization(hero->getPrimaryGrowthRules(), supported);
 }
 
-void CMap::validateDefaultCreatureLineSerialization(bool supported) const
+void CMap::validateDefaultCreatureLineSerialization() const
 {
-	if(gameSettings) gameSettings->validateDefaultCreatureLineSerialization(supported);
+	if(gameSettings) gameSettings->validateDefaultCreatureLineSerialization();
 	for(const auto & object : objects)
 		if(const auto * hero = dynamic_cast<const CGHeroInstance *>(object.get()))
-			hero->validateDefaultCreatureLineSerialization(supported);
+			hero->validateDefaultCreatureLineSerialization();
 	for(const auto & hero : heroesPool)
-		if(hero) hero->validateDefaultCreatureLineSerialization(supported);
+		if(hero) hero->validateDefaultCreatureLineSerialization();
 }
 
-void CMap::validateNewHorizonsMagnateSerialization(bool supported) const
+void CMap::validateNewHorizonsMagnateSerialization() const
 {
 	for(const auto & object : objects)
 	{
 		if(const auto * hero = dynamic_cast<const CGHeroInstance *>(object.get()))
-			hero->validateNewHorizonsMagnateSerialization(supported);
+			hero->validateNewHorizonsMagnateSerialization();
 		if(const auto * town = dynamic_cast<const CGTownInstance *>(object.get()))
-			town->getNewHorizonsMagnateIncome().validateSerialization(supported);
+			town->getNewHorizonsMagnateIncome().validate();
 	}
 	for(const auto & hero : heroesPool)
 		if(hero)
-			hero->validateNewHorizonsMagnateSerialization(supported);
+			hero->validateNewHorizonsMagnateSerialization();
 }
 
 std::vector<HeroTypeID> CMap::getHeroesInPool() const

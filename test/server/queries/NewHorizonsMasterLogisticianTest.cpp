@@ -155,7 +155,8 @@ TEST_F(NewHorizonsMasterLogisticianTest, CarriesUnusedMovementForLandAndSeaAndPa
 		.hero({5, 5, 0}, HeroTypeID(0), PLAYER).heroGarrison({{pikeman, 1}})
 		.hero({10, 5, 0}, HeroTypeID(1), PLAYER).heroGarrison({{pikeman, 1}})
 		.hero({15, 5, 0}, HeroTypeID(2), PLAYER).heroGarrison({{pikeman, 1}})
-		.hero({21, 5, 0}, HeroTypeID(3), PLAYER).heroGarrison({{pikeman, 1}});
+		// Sylvia already owns Navigation. Start with an open Basic Logistics tier.
+		.hero({21, 5, 0}, HeroTypeID(HeroTypeID::decode("core:sorsha")), PLAYER).heroGarrison({{pikeman, 1}});
 	startWithMap(std::move(builder));
 	makeClearLand();
 	revealMap(PLAYER);
@@ -178,6 +179,7 @@ TEST_F(NewHorizonsMasterLogisticianTest, CarriesUnusedMovementForLandAndSeaAndPa
 	CGameHandler handler(server, gameState());
 	grantMasterLogistician(handler, land100);
 	grantMasterLogistician(handler, pathfinder);
+	ASSERT_FALSE(sailor->getPerkState().hasPerkForTier(LOGISTICS_SKILL, MasteryLevel::BASIC));
 	grantMasterLogistician(handler, sailor);
 	const auto skill = logisticsSkill();
 	handler.changeSecSkill(noPerk, skill, MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);
@@ -284,7 +286,7 @@ TEST_F(NewHorizonsMasterLogisticianTest, CarriesUnusedMovementForLandAndSeaAndPa
 	EXPECT_EQ(sailor->movementPointsRemaining(), waterLimit);
 }
 
-TEST_F(NewHorizonsMasterLogisticianTest, CastleStablesRefillPreservesCarryAndSaveRestoresMovementAndPerk)
+TEST_F(NewHorizonsMasterLogisticianTest, CastleStablesWeeklyRefillPreservesCarryAndSaveRestoresMovementAndPerk)
 {
 	const CreatureID pikeman(CreatureID::decode("core:pikeman"));
 	TinyH3M::TinyH3MBuilder builder(EMapFormat::SOD);
@@ -309,18 +311,19 @@ TEST_F(NewHorizonsMasterLogisticianTest, CastleStablesRefillPreservesCarryAndSav
 	ASSERT_TRUE(handler.buildStructure(town->id, BuildingID::SPECIAL_2, true));
 	town->setVisitingHero(hero);
 
-	// The first day has no carry, but the day-start Stables grant raises the
-	// effective land limit by its canonical 20 percentage points.
+	// A Stables visit raises the land limit by its canonical 20 percentage
+	// points for the rest of the week, including the visit day.
 	const int normalLimit = hero->movementPointsLimit();
 	handler.onNewTurn();
 	ASSERT_EQ(gameState()->day, 1);
 	ASSERT_EQ(normalLimit, 260);
+	ASSERT_EQ(hero->movementPointsLimit(), 260);
+	handler.heroVisitCastle(town, hero);
 	ASSERT_EQ(hero->movementPointsLimit(), 300);
 	EXPECT_EQ(hero->movementPointsRemaining(), 300);
 
-	// A resident's fresh Stables refill keeps, rather than clamps away, carry
-	// produced from the prior normal maximum. The next-day forecast still uses
-	// the ordinary pool once today's one-day bonus expires.
+	// The Stables-raised refill keeps, rather than clamps away, carry produced
+	// from the prior maximum. The week-long bonus stays in tomorrow's forecast.
 	handler.setMovePoints(hero->id, 100);
 	handler.onNewTurn();
 	ASSERT_EQ(gameState()->day, 2);
@@ -331,7 +334,7 @@ TEST_F(NewHorizonsMasterLogisticianTest, CastleStablesRefillPreservesCarryAndSav
 	ASSERT_NE(currentTurn, nullptr);
 	ASSERT_NE(nextTurn, nullptr);
 	EXPECT_EQ(currentTurn->getMovePointsLimitLand(), 300);
-	EXPECT_EQ(nextTurn->getMovePointsLimitLand(), 260);
+	EXPECT_EQ(nextTurn->getMovePointsLimitLand(), 300);
 
 	const auto heroId = hero->id;
 	const auto savedMovement = hero->movementPointsRemaining();
@@ -346,8 +349,8 @@ TEST_F(NewHorizonsMasterLogisticianTest, CastleStablesRefillPreservesCarryAndSav
 	EXPECT_TRUE(restoredHero->hasActivePerk(LOGISTICS_SKILL, MASTER_LOGISTICIAN));
 	EXPECT_EQ(restored.getTown(town->id)->getVisitingHero(), restoredHero);
 
-	// Repeated resident days refresh one daily Stables bonus; they do not add
-	// the previous carry a second time when only 99 points remain.
+	// Later days keep the one weekly Stables bonus; they do not add the
+	// previous carry a second time when only 99 points remain.
 	handler.setMovePoints(hero->id, 99);
 	handler.onNewTurn();
 	ASSERT_EQ(gameState()->day, 3);

@@ -4,7 +4,7 @@ Keep one maintained invariant and reproducer per recurring defect; retain raw fa
 
 ## Scene and ownership lifecycle
 
-See the [combat restart guardrail](NH_PERFORMANCE_EXPERIMENT.md#combat-restart-guardrail) for exact ownership/repaint ordering and Linux acceptance limits. Run `nhWindowSceneRedrawTest` and `client/tests/check-battle-restart-teardown.py`, then an ordinary human combat→Settings→Restart→new adventure and menu→new scenario witness. Source checks do not certify pixels.
+See the [combat restart guardrail](NH_PERFORMANCE_EXPERIMENT.md#combat-restart-guardrail) for exact ownership/repaint ordering and Linux acceptance limits. Run `nhWindowSceneRedrawTest`, then an ordinary human combat→Settings→Restart→new adventure and menu→new scenario witness. Unit tests do not certify pixels.
 
 Pre-teleport transition snapshots must render on the GUI thread before the
 received teleport changes game state. The receiver releases the interface mutex
@@ -12,9 +12,8 @@ while waiting, then checks cancellation again after reacquiring it. Scene
 teardown cancels pending captures before network join; late callbacks must not
 retain or paint a retired scene. Failed dispatch or capture requests orderly
 application shutdown, not silent termination of only the receive thread.
-`nhMapTransitionSnapshotTest` and `client/tests/check-teleport-snapshot-thread.py`
-cover the rendezvous, queue publication/rollback and shutdown wiring. Retain
-visible surface/underground traversal and restart witnesses separately; pure
+`nhMapTransitionSnapshotTest` covers the rendezvous, queue publication/rollback
+and shutdown wiring. Retain visible surface/underground traversal and restart witnesses separately; pure
 checks do not establish GPU or platform acceptance.
 
 Before delivering a battle result, retain the admitted primary and additional
@@ -28,6 +27,28 @@ instant-finish confirmation, the result and captured-garrison dialogs, return to
 the adventure map and normal Quit; both sides emitted one terminal AI summary.
 That authored fixture had loader diagnostics and did not reproduce the reported
 slow fight. Windows, restart and broader interaction acceptance remain separate.
+
+A battle callback lists the game state's raw `BattleInfo`, which is freed when
+`BattleEnded` is applied. `CClient::battleStarted` records every callback it
+registers a battle on, including the spectator interface's own adventure
+callback, in `BattleCallbackRegistry`; `battleFinished` ends exactly that record.
+An all-AI GUI game once left the battle on the spectator callback, and the
+defeated monster's fade-out then read the freed battle in
+`attackedMonsterDirection` (exit 139). A callback still listing a finished battle
+is logged as "still listed" and ended. `nhBattleCallbackRegistryTest` covers the
+registry. The GUI witnesses are an all-AI `--testmap` fight against neutrals and
+a human game watching an AI fight neutrals in sight: no crash and no "still
+listed" line.
+
+A repaint that `CIntObject::redraw()` defers from the network thread is drawn at
+the next frame only while its widget is still active (`takeDrawable`). Retiring a
+battle without a result window (spectator, replay) pops its window, which stays
+parked in `disposed` until the frame ends, and releases the `BattleInterface` at
+once. An all-AI `--testmap` fight in view once crashed the next frame (exit 139)
+painting the queue's `StackBox`, which read the released interface in
+`getHoveredStacksUnitIds`. `nhWindowSceneRedrawTest` covers the parked repaint.
+The GUI witness is an all-AI `--testmap` hero battle on screen ending without a
+crash and the adventure map continuing.
 
 Generated user Maps must remain refreshable after initialization and resolve through the core resource origin before map/header loading, without losing user-map override precedence. Retain `GeneratedMapCreatedAfterInitializationIsRefreshable` and `LateGeneratedUserMapHasCoreOriginAndLoadsHeader`; these filesystem fixtures do not establish rendered Battle Only Begin acceptance.
 

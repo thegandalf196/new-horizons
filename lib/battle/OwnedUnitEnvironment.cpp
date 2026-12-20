@@ -7,6 +7,7 @@
 #include "UnitOwnershipQuery.h"
 #include "UnitMagicResistanceQuery.h"
 #include "CUnitState.h"
+#include "resistance/ResistanceAttack.h"
 #include "../spells/NewHorizonsMagic.h"
 #include "../entities/hero/NewHorizonsNecromancyPolicy.h"
 #include "../bonuses/ProjectedBonusRoster.h"
@@ -40,6 +41,7 @@ class OwnedUnitEnvironment::Data final : public UnitEnvironmentContext, public U
 			return OwnedUnitEnvironment::adjacentInRoster(data.roster, unit);
 		}
 		bool newHorizonsRulesActive() const override { return newHorizonsMagic::rulesActive(data.magicRules()); }
+		bool resistanceRulesActive() const override { return resistance::rulesActive(data.magicRules()); }
 	};
 	// Retire queries/context BEFORE their captured metadata/roster/unit owners.
 	std::vector<std::shared_ptr<const Unit>> units;
@@ -114,6 +116,12 @@ public:
 		Units result;
 		for(const auto * unit : roster.orderedUnits()) if(predicate(unit)) result.push_back(unit);
 		return result;
+	}
+	newHorizonsCartEffects::Profile cartProfile(BattleSide side) const override
+	{
+		auto profile = inputs(side).cart;
+		profile.round = sideState(side).round;
+		return profile;
 	}
 	bool sideHasAmmoArtifact(BattleSide side) const override { return inputs(side).ammoArtifact; }
 	bool sideHasVeteranCohesion(BattleSide side) const override { return inputs(side).veteranCohesion; }
@@ -263,4 +271,10 @@ newHorizonsNecromancy::CombatPassives OwnedUnitEnvironment::unitNecromancyPassiv
 newHorizonsElementalAttunement::UnitPassives battle::OwnedUnitEnvironment::unitElementalAttunement(const Unit * unit) const
 {
 	return data->queries.unitElementalAttunement(unit);
+}
+
+
+newHorizonsCartEffects::UnitPassives battle::OwnedUnitEnvironment::unitCartPassives(const Unit * unit) const
+{
+	return data->queries.unitCartPassives(unit);
 }

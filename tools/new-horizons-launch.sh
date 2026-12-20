@@ -394,6 +394,39 @@ fi
 if [[ -n $received_signal ]]; then
 	case $received_signal in HUP) exit 129;; INT) exit 130;; TERM) exit 143;; esac
 fi
+# The client truncates its log at each start. Keep the ten newest earlier logs
+# (named by their last write, UTC) so evidence of a past session survives a relaunch.
+# Best effort: a failure here never prevents playing.
+rotate_session_logs() {
+	local logs="$profile/cache/vcmi" kept="$profile/cache/vcmi/previous-logs"
+	local name stem stamp target suffix=0 index
+	local -a previous
+	[[ -d $logs && ! -L $logs ]] || return 0
+	for name in VCMI_Client_log.txt server_log.txt; do
+		[[ -f $logs/$name && ! -L $logs/$name && -s $logs/$name ]] || continue
+		[[ -d $kept ]] || mkdir -m 700 -- "$kept" || return 0
+		[[ -d $kept && ! -L $kept ]] || return 0
+		stem=${name%.txt}
+		stamp=$(date -u -r "$logs/$name" +%Y%m%d-%H%M%S) || continue
+		target="$kept/$stem-$stamp.txt"
+		while [[ -e $target || -L $target ]]; do
+			suffix=$((suffix + 1))
+			target="$kept/$stem-$stamp-$suffix.txt"
+		done
+		mv -n -- "$logs/$name" "$target" || continue
+		previous=()
+		for target in "$kept/$stem"-*.txt; do
+			[[ -f $target && ! -L $target ]] && previous+=("$target")
+		done
+		# Glob order is chronological: the stamp sorts as text.
+		for ((index = 0; index + 10 < ${#previous[@]}; ++index)); do
+			rm -f -- "${previous[index]}"
+		done
+	done
+}
+if ! $report_only_requested; then
+	rotate_session_logs || true
+fi
 current_client_is_game=true
 if [[ -n $debugger_log ]]; then
 	launch_managed_client >&8 2>&1 &

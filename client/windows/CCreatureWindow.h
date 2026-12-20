@@ -158,12 +158,14 @@ class CStackWindow : public CWindowObject
 		std::shared_ptr<CPicture> icons;
 		std::shared_ptr<MoraleLuckBox> morale;
 		std::shared_ptr<MoraleLuckBox> luck;
+		std::shared_ptr<CIntObject> elementalResistances;
 		std::shared_ptr<LRClickableAreaWText> rankArea;
 		std::shared_ptr<LRClickableAreaWText> leadershipArea;
 		std::shared_ptr<LRClickableAreaWText> leadershipEfficiencyArea;
 		std::shared_ptr<LRClickableAreaWText> defenseArea;
 		std::shared_ptr<LRClickableAreaWText> damageArea;
 		std::array<std::shared_ptr<LRClickableAreaWText>, 4> supplementalAreas;
+		std::array<std::shared_ptr<LRClickableAreaWText>, 2> attackAreas;
 		std::optional<int> leadershipEfficiencyPercent;
 
 		std::vector<std::shared_ptr<CLabel>> stats;
@@ -172,27 +174,46 @@ class CStackWindow : public CWindowObject
 		std::shared_ptr<CIntObject> expArea;
 		std::shared_ptr<CLabel> expLabel;
 		bool showNewHorizonsStats = false;
+		/// False in No Leadership matches: the Leadership rows are omitted, not blanked.
+		bool showLeadershipRows = true;
+		/// The Resistance rules apply: Melee / Ranged Attack and three Resistance rows.
+		bool resistanceRules = false;
 
 		void initializeStatMetadata();
+		void applyResistanceRules(const CStack * battleStack, const CGHeroInstance * hero);
+		void addAttackReadout(const CCreature & creature, const AFactionMember & subject, bool shooter);
 		void initializeStatIcons(bool showLeadership, bool showRank);
 		void addUnitStats(const CCreature & creature, const CStackInstance & armyStack, const CStack * battleStack, int damageMultiplier);
 		void addSupplementalStats(const CStackInstance & armyStack, const CStack * battleStack, const CGHeroInstance * hero);
 		void addStatLabel(EStat index, int64_t value1, int64_t value2);
 		void addStatLabel(EStat index, int64_t value);
 		void addStatLabel(EStat index, const std::string & value);
+		/// The row's name and this value fit side by side with a clear gap.
+		bool statValueFits(EStat index, const std::string & value) const;
 		void addDamageReadout(int64_t minimum, int64_t maximum, const CStack & battleStack);
 		void addDefenseReadout(const AFactionMember & creature, const AFactionMember & subject, bool ranged);
 		void addLeadershipReadout(int rowY, const CGHeroInstance * hero,
 			const CStack * stack, CreatureID creature, int64_t count);
+		void addHardLeadershipReadout(int rowY, const CGHeroInstance & hero, CreatureID creature, int64_t count);
 		void drawLeadershipBadge(Canvas & canvas);
 		size_t statRow(EStat index) const;
+		int statIconY(EStat index) const;
+		/// Row of each stat in the New Horizons layout; NO_ROW for one the creature does not use.
+		std::array<size_t, creatureStatLayout::STAT_COUNT> rows{};
+		static std::array<bool, creatureStatLayout::STAT_COUNT> usedStats(const CStackWindow * owner, bool showRank,
+			bool showLeadershipRows);
+		static int extraStatRows(const CStackWindow * owner, bool showNewHorizonsStats, bool showRank, bool showLeadershipRows);
 
-		static ImagePath getBackgroundName(bool showExp, bool showArt, bool showNewHorizonsStats, bool showRank);
+		void initializePortrait();
+		void initializeExperience(bool showExp, bool showArt);
+		static ImagePath getBackgroundName(bool showExp, bool showArt, bool showNewHorizonsStats, bool showRank,
+			bool showLeadershipRows, int extraRows);
 
 		std::array<std::string, creatureStatLayout::STAT_COUNT> statNames;
 		std::array<std::string, creatureStatLayout::STAT_COUNT> statFormats;
 	public:
-		MainSection(CStackWindow * owner, int yOffset, bool showExp, bool showArt, bool showNewHorizonsStats, bool showRank);
+		MainSection(CStackWindow * owner, int yOffset, bool showExp, bool showArt, bool showNewHorizonsStats, bool showRank,
+			bool showLeadershipRows);
 		void show(Canvas & canvas) override;
 		void showAll(Canvas & canvas) override;
 	};

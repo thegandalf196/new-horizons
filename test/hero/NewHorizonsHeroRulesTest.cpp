@@ -8,6 +8,7 @@
  *
  */
 #include "StdInc.h"
+#include "../OriginalDataRequirement.h"
 #include "NewHorizonsHeroRulesFixture.h"
 #include "../../lib/entities/hero/NewHorizonsPerkRules.h"
 #include "../../lib/json/JsonUtils.h"
@@ -30,6 +31,7 @@ bool newHorizonsModuleActive()
 
 TEST(NewHorizonsHeroRulesTest, NamedSchemaAcceptsFullAndEmptyAndRejectsMalformedFields)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	const auto valid = [](const JsonNode & node)
 	{
 		return JsonUtils::validate(node, "vcmi:newHorizonsHeroes", "native future hero schema");
@@ -63,6 +65,7 @@ TEST(NewHorizonsHeroRulesTest, NamedSchemaAcceptsFullAndEmptyAndRejectsMalformed
 
 TEST(NewHorizonsHeroRulesTest, ArcanePreparationPolicyCapturesCoefficientsAndKeepsOlderAbsence)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	const JsonNode configured(JsonPath::builtin("config/newHorizonsHeroes"));
 	auto rules = testHeroRules();
 	rules["arcanePreparationSpecialty"] = configured["arcanePreparationSpecialty"];
@@ -98,6 +101,7 @@ TEST(NewHorizonsHeroRulesTest, ArcanePreparationPolicyCapturesCoefficientsAndKee
 
 TEST(NewHorizonsHeroRulesTest, FortuneChildPolicyCapturesCoefficientsAndKeepsOlderAbsence)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	const JsonNode configured(JsonPath::builtin("config/newHorizonsHeroes"));
 	auto rules = testHeroRules();
 	rules["fortuneChildSpecialty"] = configured["fortuneChildSpecialty"];
@@ -131,6 +135,7 @@ TEST(NewHorizonsHeroRulesTest, FortuneChildPolicyCapturesCoefficientsAndKeepsOld
 
 TEST(NewHorizonsHeroRulesTest, DruidPolicyCapturesExactCoefficientsAndKeepsOlderAbsence)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	const JsonNode configured(JsonPath::builtin("config/newHorizonsHeroes"));
 	auto rules = testHeroRules();
 	rules["druidSpecialties"] = configured["druidSpecialties"];
@@ -220,15 +225,30 @@ TEST(NewHorizonsHeroRulesTest, FreshWeightedPerkCaptureRequiresWholeClassTableBu
 	legacyPerks.Struct().erase("offerWeightPolicyVersion");
 	legacyPerks.Struct().erase("perkOfferNormalization");
 	legacyPerks.Struct().erase("perkProgressionPolicyVersion");
+	EXPECT_THROW(validateWeightedPerkCapture(missing, legacyPerks), std::runtime_error);
+	legacyPerks.Struct().erase("fourOfferProgressionVersion");
+	legacyPerks.Struct().erase("unifiedSkillProgressionVersion");
+	ASSERT_FALSE(usesWeightedPerkOffers(legacyPerks));
 	const auto before = missing;
 	EXPECT_NO_THROW(validateWeightedPerkCapture(missing, legacyPerks));
-	EXPECT_NO_THROW(validateHeroRules(missing, true));
+	// The split offer layout and Authority independently require a table.
+	EXPECT_THROW(validateHeroRules(missing, true), std::runtime_error);
+	auto noLayout = missing;
+	noLayout.Struct().erase("skillOfferLayoutVersion");
+	EXPECT_THROW(validateHeroRules(noLayout, true), std::runtime_error);
+	auto legacyHero = testHeroRules();
+	legacyHero["skillOfferWeights"] = JsonNode();
+	const auto legacyBefore = legacyHero;
+	EXPECT_NO_THROW(validateHeroRules(legacyHero, true));
+	EXPECT_NO_THROW(validateWeightedPerkCapture(legacyHero, legacyPerks));
+	EXPECT_EQ(legacyHero, legacyBefore);
 	EXPECT_NO_THROW(validateWeightedPerkCapture(testHeroRules(), legacyPerks));
 	EXPECT_EQ(missing, before);
 }
 
 TEST(NewHorizonsHeroRulesTest, ResolvedSnapshotDoesNotFollowChangedInstalledProfile)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	auto rules = testHeroRules();
 	ASSERT_NO_THROW(validateHeroRules(rules, true));
 	const auto saved = resolveHeroRules(rules, HeroClassID(0));
@@ -242,6 +262,7 @@ TEST(NewHorizonsHeroRulesTest, ResolvedSnapshotDoesNotFollowChangedInstalledProf
 
 TEST(NewHorizonsHeroRulesTest, ExplicitProgressionVersionKeepsOldAndNewSnapshotsIndependent)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	auto rules = testHeroRules();
 	const auto oldSnapshot = resolveHeroRules(rules, HeroClassID(0));
 	auto & profile = rules["classProfiles"][HeroClassID::encode(0)];
@@ -276,6 +297,7 @@ TEST(NewHorizonsHeroRulesTest, ExplicitProgressionVersionKeepsOldAndNewSnapshots
 
 TEST(NewHorizonsHeroRulesTest, VersionThreeUsesOnlyOwnedConfiguredSkillGrowthChances)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	auto rules = testHeroRules();
 	auto & profile = rules["classProfiles"][HeroClassID::encode(0)];
 	profile["progressionVersion"].Integer() = 3;
@@ -524,6 +546,7 @@ TEST(NewHorizonsHeroRulesTest, NecropolisLegacySkillBecomesScopedFactionSkill)
 
 TEST(NewHorizonsHeroRulesTest, RuntimeChecksSemanticsBeyondSchema)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	auto rules = testHeroRules();
 	rules["classProfiles"].Struct().erase(rules["classProfiles"].Struct().begin());
 	EXPECT_THROW(validateHeroRules(rules, true), std::runtime_error);
@@ -544,6 +567,7 @@ TEST(NewHorizonsHeroRulesTest, RuntimeChecksSemanticsBeyondSchema)
 
 TEST(NewHorizonsHeroRulesTest, BottomlessMindCapturedPolicyIsStrictAndAbsenceStaysInert)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	const JsonNode configured(JsonPath::builtin("config/newHorizonsHeroes"));
 	auto rules = testHeroRules();
 	rules["bottomlessMindSpecialty"] = configured["bottomlessMindSpecialty"];
@@ -589,6 +613,7 @@ TEST(NewHorizonsHeroRulesTest, BottomlessMindCapturedPolicyIsStrictAndAbsenceSta
 
 TEST(NewHorizonsHeroRulesTest, BottomlessMindGlobalSettingsCodecGuardsPreviousFormatAndPreservesAbsence)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	// No heroes are needed: the captured global policy itself needs the epoch.
 	auto rules = testHeroRules();
 	const JsonNode configured(JsonPath::builtin("config/newHorizonsHeroes"));
@@ -629,6 +654,7 @@ TEST(NewHorizonsHeroRulesTest, BottomlessMindGlobalSettingsCodecGuardsPreviousFo
 
 TEST(NewHorizonsHeroRulesTest, MasterSpellwardCapturesStrictGlobalAndResolvedPolicyWithoutOldFallback)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	const JsonNode configured(JsonPath::builtin("config/newHorizonsHeroes"));
 	auto global = testHeroRules();
 	global["masterSpellwardSpecialty"] = configured["masterSpellwardSpecialty"];
@@ -688,6 +714,7 @@ TEST(NewHorizonsHeroRulesTest, MasterSpellwardCapturesStrictGlobalAndResolvedPol
 
 TEST(NewHorizonsHeroRulesTest, MasterSpellwardGlobalCodecRejectsUnsupportedPolicyBeforeInstallation)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	auto global = testHeroRules();
 	const JsonNode configured(JsonPath::builtin("config/newHorizonsHeroes"));
 	global["masterSpellwardSpecialty"] = configured["masterSpellwardSpecialty"];

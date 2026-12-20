@@ -4,13 +4,22 @@
  */
 #include "StdInc.h"
 #include "NewHorizonsRecruitmentGrowth.h"
+#include "../ExtraOptionsInfo.h"
 #include "../IGameSettings.h"
 #include "../json/JsonNode.h"
 #include "../mapping/CMap.h"
 #include "../gameState/CGameState.h"
 #include "../networkPacks/PacksForLobby.h"
+#include <algorithm>
 #include <stdexcept>
 #include <limits>
+
+void ExtraOptionsInfo::validateRecruitmentGrowth() const
+{
+	const auto & choices = RECRUITMENT_GROWTH_CHOICES;
+	if(recruitmentGrowthPercent && std::ranges::find(choices, *recruitmentGrowthPercent) == choices.end())
+		throw std::runtime_error("Recruitment growth must be 50, 75 or 100 percent");
+}
 
 namespace newHorizonsRecruitmentGrowth
 {
@@ -79,19 +88,4 @@ void validateOverrides(const JsonNode & settings, bool supported)
 			throw std::runtime_error("Reduced recruitment growth requires its captured save format");
 	}
 }
-void validateSerialization(const IGameSettings & settings, bool supported)
-{
-	if(percentage(settings) != 100 && !supported)
-		throw std::runtime_error("Reduced recruitment growth requires its captured save format");
-}
-}
-void CGameState::validateRecruitmentGrowthSerialization(bool supported) const
-{
-	if(map)
-		newHorizonsRecruitmentGrowth::validateSerialization(map->getSettings(), supported);
-}
-void LobbyStartGame::validateRecruitmentGrowthSerialization(bool supported) const
-{
-	if(initializedGameState)
-		initializedGameState->validateRecruitmentGrowthSerialization(supported);
 }

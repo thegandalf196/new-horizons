@@ -1,0 +1,369 @@
+{
+  "format": 1,
+  "selection": "Owner-approved faction Ammo Cart props, 2026-11-30",
+  "approval": "Owner-approved 2026-11-30; rendered acceptance pending",
+  "origin": "Original built-in imagegen fantasy equipment props, exported with premultiplied alpha",
+  "distribution": "Shipped in NHART; original New Horizons artwork with no original-game pixels",
+  "entries": [
+    {
+      "resource": "SPRITES/nh/support-review/faction-carts/castle.json",
+      "sha256": "0acf777f1768796741737575b4c95ddfb49a7ae82447da4d9a387e723e40d420",
+      "family": "support-equipment-carts",
+      "descriptor": {
+        "basepath": "nh/support-review/faction-carts/castle/",
+        "sequences": [
+          {
+            "group": 0,
+            "frames": [
+              "prop.png"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "resource": "SPRITES/nh/support-review/faction-carts/castle/inventory-44.png",
+      "sha256": "40423e10f9fb21a5b7bc891658a385135d34834e03b35ae13c6f30313db81f7b",
+      "family": "support-equipment-carts",
+      "dimensions": [
+        44,
+        44
+      ],
+      "mode": "RGBA",
+      "masterSha256": "71c0cc04c9eb9c11aa9289678c5897419917f7a82f69ff779f8a747d836f1f62",
+      "export": "Alpha-bounds contain with premultiplied Lanczos, bottom centered with two-pixel margin"
+    },
+    {
+      "resource": "SPRITES/nh/support-review/faction-carts/castle/prop.png",
+      "sha256": "e583c8eef35d8c747b80eb2e7250dbfc8bd5b0d7ad054583f7183165ddc2582f",
+      "family": "support-equipment-carts",
+      "dimensions": [
+        64,
+        54
+      ],
+      "mode": "RGBA",
+      "masterSha256": "71c0cc04c9eb9c11aa9289678c5897419917f7a82f69ff779f8a747d836f1f62",
+      "export": "Alpha-bounds contain with premultiplied Lanczos, bottom centered with two-pixel margin"
+    },
+    {
+      "resource": "SPRITES/nh/support-review/faction-carts/conflux.json",
+      "sha256": "f2b34af487aa9144bc1e102a1dd222ef0e587301c550890b030aa3d90d2ab071",
+      "family": "support-equipment-carts",
+      "descriptor": {
+        "basepath": "nh/support-review/faction-carts/conflux/",
+        "sequences": [
+          {
+            "group": 0,
+            "frames": [
+              "prop.png"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "resource": "SPRITES/nh/support-review/faction-carts/conflux/inventory-44.png",
+      "sha256": "052160f5ba2d9cccdf8002845b4869245c3a333003d107f1871f08d4951de8e2",
+      "family": "support-equipment-carts",
+      "dimensions": [
+        44,
+        44
+      ],
+      "mode": "RGBA",
+      "masterSha256": "24ebcc1a0c70e09a291b9dfe90f712011e49a2c55ae754cb5d1e6b129f21598e",
+      "export": "Alpha-bounds contain with premultiplied Lanczos, bottom centered with two-pixel margin"
+    },
+    {
+      "resource": "SPRITES/nh/support-review/faction-carts/conflux/prop.png",
+      "sha256": "7012d2de956fde265cfca7de909120a713cc6c1ccf9841c42c335a8acf15ba2f",
+      "family": "support-equipment-carts",
+      "dimensions": [
+        64,
+        54
+      ],
+      "mode": "RGBA",
+      "masterSha256": "24ebcc1a0c70e09a291b9dfe90f712011e49a2c55ae754cb5d1e6b129f21598e",
+      "export": "Alpha-bounds contain with premultiplied Lanczos, bottom centered with two-pixel margin"
+    },
+    {
+      "resource": "SPRITES/nh/support-review/faction-carts/dungeon.json",
+      "sha256": "0d851a9a083f2e60b6ab695a8f9ef6a05abf587cee0f89c05075cf9cf200c799",
+      "family": "support-equipment-carts",
+      "descriptor": {
+        "basepath": "nh/support-review/faction-carts/dungeon/",
+        "sequences": [
+          {
+            "group": 0,
+            "frames": [
+              "prop.png"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "resource": "SPRITES/nh/support-review/faction-carts/dungeon/inventory-44.png",
+      "sha256": "c8922f8b06fe3ce34abf52aeb5ee454dcde8e5329faa4599e9ad524bf01c6d9c",
+      "family": "support-equipment-carts",
+      "dimensions": [
+        44,
+        44
+      ],
+      "mode": "RGBA",
+      "masterSha256": "f6766cd431ad0f741d5776f50617c7e60af7bf810e685e5929a5e317d9dbb59f",
+      "export": "Alpha-bounds contain with premultiplied Lanczos, bottom centered with two-pixel margin"
+    },
+    {
+      "resource": "SPRITES/nh/support-review/faction-carts/dungeon/prop.png",
+      "sha256": "9c8b18712466e54d3398f90da2f1d9fe1fcdffeedc89b4fa77951c12460a7f18",
+      "family": "support-equipment-carts",
+      "dimensions": [
+        64,
+        54
+      ],
+      "mode": "RGBA",
+      "masterSha256": "f6766cd431ad0f741d5776f50617c7e60af7bf810e685e5929a5e317d9dbb59f",
+      "export": "Alpha-bounds contain with premultiplied Lanczos, bottom centered with two-pixel margin"
+    },
+    {
+      "resource": "SPRITES/nh/support-review/faction-carts/fortress.json",
+      "sha256": "fda352505cf551ceac0bdc6610910d2f6d7b6910dabbd574f2932d93139315dc",
+      "family": "support-equipment-carts",
+      "descriptor": {
+        "basepath": "nh/support-review/faction-carts/fortress/",
+        "sequences": [
+          {
+            "group": 0,
+            "frames": [
+              "prop.png"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "resource": "SPRITES/nh/support-review/faction-carts/fortress/inventory-44.png",
+      "sha256": "fe3945211b641a88bf03d5fedcbcac025ba29dc3f0d836eead184c4802767066",
+      "family": "support-equipment-carts",
+      "dimensions": [
+        44,
+        44
+      ],
+      "mode": "RGBA",
+      "masterSha256": "aae9d882016ef7392844c1f5ddf581e678680e10d2ff4dbb1c14408aa81d377c",
+      "export": "Alpha-bounds contain with premultiplied Lanczos, bottom centered with two-pixel margin"
+    },
+    {
+      "resource": "SPRITES/nh/support-review/faction-carts/fortress/prop.png",
+      "sha256": "001f445510807b437bc6662d1efe3d2b6afb664bb2553acaba24573df3744102",
+      "family": "support-equipment-carts",
+      "dimensions": [
+        64,
+        54
+      ],
+      "mode": "RGBA",
+      "masterSha256": "aae9d882016ef7392844c1f5ddf581e678680e10d2ff4dbb1c14408aa81d377c",
+      "export": "Alpha-bounds contain with premultiplied Lanczos, bottom centered with two-pixel margin"
+    },
+    {
+      "resource": "SPRITES/nh/support-review/faction-carts/inferno.json",
+      "sha256": "513194e98562bb5a70e12e2b1f5eeabb57b0d0952e7b5fd0a4300fb7656d7853",
+      "family": "support-equipment-carts",
+      "descriptor": {
+        "basepath": "nh/support-review/faction-carts/inferno/",
+        "sequences": [
+          {
+            "group": 0,
+            "frames": [
+              "prop.png"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "resource": "SPRITES/nh/support-review/faction-carts/inferno/inventory-44.png",
+      "sha256": "bb08d2ff598b32e8d89323ef762fdad96073277814fe62e678307e1d086d33f7",
+      "family": "support-equipment-carts",
+      "dimensions": [
+        44,
+        44
+      ],
+      "mode": "RGBA",
+      "masterSha256": "c149a1b34bdc867674f38f12f55b348b3cc01b1190c1facd7a10eb33b7403120",
+      "export": "Alpha-bounds contain with premultiplied Lanczos, bottom centered with two-pixel margin"
+    },
+    {
+      "resource": "SPRITES/nh/support-review/faction-carts/inferno/prop.png",
+      "sha256": "5c606a4eeb2f80d8f880f46f8da976c1ff58ed34eb4e9e1e3b8b90d26ebadd39",
+      "family": "support-equipment-carts",
+      "dimensions": [
+        64,
+        54
+      ],
+      "mode": "RGBA",
+      "masterSha256": "c149a1b34bdc867674f38f12f55b348b3cc01b1190c1facd7a10eb33b7403120",
+      "export": "Alpha-bounds contain with premultiplied Lanczos, bottom centered with two-pixel margin"
+    },
+    {
+      "resource": "SPRITES/nh/support-review/faction-carts/necropolis.json",
+      "sha256": "b88a1475c8ecaf184b7cc925ae0bc63088aed77f1f1905a12971d3f17c36e17b",
+      "family": "support-equipment-carts",
+      "descriptor": {
+        "basepath": "nh/support-review/faction-carts/necropolis/",
+        "sequences": [
+          {
+            "group": 0,
+            "frames": [
+              "prop.png"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "resource": "SPRITES/nh/support-review/faction-carts/necropolis/inventory-44.png",
+      "sha256": "f76a81d47648fb309d9ddb702408f85e0c3de259a58a6c3939cfe258f8f5dfb8",
+      "family": "support-equipment-carts",
+      "dimensions": [
+        44,
+        44
+      ],
+      "mode": "RGBA",
+      "masterSha256": "8775a6043bf44c7e31c48e010394370fa7f76769509005720dc100ac2bd3940e",
+      "export": "Alpha-bounds contain with premultiplied Lanczos, bottom centered with two-pixel margin"
+    },
+    {
+      "resource": "SPRITES/nh/support-review/faction-carts/necropolis/prop.png",
+      "sha256": "44d954dfd5c7fdd856c055ccbb1eb964a9c320afb62e4e0d6eb5ce9b61fb90cd",
+      "family": "support-equipment-carts",
+      "dimensions": [
+        64,
+        54
+      ],
+      "mode": "RGBA",
+      "masterSha256": "8775a6043bf44c7e31c48e010394370fa7f76769509005720dc100ac2bd3940e",
+      "export": "Alpha-bounds contain with premultiplied Lanczos, bottom centered with two-pixel margin"
+    },
+    {
+      "resource": "SPRITES/nh/support-review/faction-carts/rampart.json",
+      "sha256": "5a856f3bca601f208a57d5f4849a6455109f439cf29353eb4c80943b0c807889",
+      "family": "support-equipment-carts",
+      "descriptor": {
+        "basepath": "nh/support-review/faction-carts/rampart/",
+        "sequences": [
+          {
+            "group": 0,
+            "frames": [
+              "prop.png"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "resource": "SPRITES/nh/support-review/faction-carts/rampart/inventory-44.png",
+      "sha256": "cad1b001bc0e625d0b4ec4bd22788287b512793bbe8f830a6d29d6c181b10fd4",
+      "family": "support-equipment-carts",
+      "dimensions": [
+        44,
+        44
+      ],
+      "mode": "RGBA",
+      "masterSha256": "107a49c6bd8de5da9954160c8053891254893a9a2e0a74ed2b8b09fc14a093e9",
+      "export": "Alpha-bounds contain with premultiplied Lanczos, bottom centered with two-pixel margin"
+    },
+    {
+      "resource": "SPRITES/nh/support-review/faction-carts/rampart/prop.png",
+      "sha256": "69a26a15cebf2a374c79096c48ebd43af8e13ee9441fff5b99ff39bc0ec3eab8",
+      "family": "support-equipment-carts",
+      "dimensions": [
+        64,
+        54
+      ],
+      "mode": "RGBA",
+      "masterSha256": "107a49c6bd8de5da9954160c8053891254893a9a2e0a74ed2b8b09fc14a093e9",
+      "export": "Alpha-bounds contain with premultiplied Lanczos, bottom centered with two-pixel margin"
+    },
+    {
+      "resource": "SPRITES/nh/support-review/faction-carts/stronghold.json",
+      "sha256": "d56858050941ca93e2496d32469c3a50cc0b73fe2ce2a80e0187513708649642",
+      "family": "support-equipment-carts",
+      "descriptor": {
+        "basepath": "nh/support-review/faction-carts/stronghold/",
+        "sequences": [
+          {
+            "group": 0,
+            "frames": [
+              "prop.png"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "resource": "SPRITES/nh/support-review/faction-carts/stronghold/inventory-44.png",
+      "sha256": "ab13dd817687f6ef917c0876cc069d0e521a2f209ff917bc692a91ec8b6adbcc",
+      "family": "support-equipment-carts",
+      "dimensions": [
+        44,
+        44
+      ],
+      "mode": "RGBA",
+      "masterSha256": "0a2c74a69c7bebf7b9251e8f9a64b2345f445c1c79aef7820bf1fbf40f1516dc",
+      "export": "Alpha-bounds contain with premultiplied Lanczos, bottom centered with two-pixel margin"
+    },
+    {
+      "resource": "SPRITES/nh/support-review/faction-carts/stronghold/prop.png",
+      "sha256": "7d00094c09cfbde90f0f38311771b159852580583e793248b4ba37d02bdefecd",
+      "family": "support-equipment-carts",
+      "dimensions": [
+        64,
+        54
+      ],
+      "mode": "RGBA",
+      "masterSha256": "0a2c74a69c7bebf7b9251e8f9a64b2345f445c1c79aef7820bf1fbf40f1516dc",
+      "export": "Alpha-bounds contain with premultiplied Lanczos, bottom centered with two-pixel margin"
+    },
+    {
+      "resource": "SPRITES/nh/support-review/faction-carts/tower.json",
+      "sha256": "a62ffaad9b380a0d5819e35b36eb978ca5bcd17ea044379a4f4e45277e7bdafd",
+      "family": "support-equipment-carts",
+      "descriptor": {
+        "basepath": "nh/support-review/faction-carts/tower/",
+        "sequences": [
+          {
+            "group": 0,
+            "frames": [
+              "prop.png"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "resource": "SPRITES/nh/support-review/faction-carts/tower/inventory-44.png",
+      "sha256": "4ff92ae58ec3f1eb7d8786e8e2c2a51dbe296b73524428a5612c5780cca09810",
+      "family": "support-equipment-carts",
+      "dimensions": [
+        44,
+        44
+      ],
+      "mode": "RGBA",
+      "masterSha256": "b90a5aaaa71dc490e9e97260d974a2a11a7835421367754bb4e577aece018a59",
+      "export": "Alpha-bounds contain with premultiplied Lanczos, bottom centered with two-pixel margin"
+    },
+    {
+      "resource": "SPRITES/nh/support-review/faction-carts/tower/prop.png",
+      "sha256": "e5f1e91ac9e4ee77df89c820a96a4c4e07973ccf35d7ff490a045a27170cc69d",
+      "family": "support-equipment-carts",
+      "dimensions": [
+        64,
+        54
+      ],
+      "mode": "RGBA",
+      "masterSha256": "b90a5aaaa71dc490e9e97260d974a2a11a7835421367754bb4e577aece018a59",
+      "export": "Alpha-bounds contain with premultiplied Lanczos, bottom centered with two-pixel margin"
+    }
+  ]
+}

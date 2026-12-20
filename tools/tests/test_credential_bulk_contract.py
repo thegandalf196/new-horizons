@@ -17,9 +17,13 @@ import credential_payload as curated
 import git_credential_blobs as reader
 import git_publication_blobs as finite
 import scanner_runtime as runtime
-from test_credential_path_aware import object_of
 
-ARCHIVE = Path(os.environ['NH_CREDENTIAL_TEST_ARCHIVE'])
+if __package__:
+    from .credential_test_support import ARCHIVE
+    from .test_credential_path_aware import object_of
+else:
+    from credential_test_support import ARCHIVE
+    from test_credential_path_aware import object_of
 
 
 def blob(data):
@@ -82,12 +86,9 @@ class ActualBulk(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.temporary = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(cls.temporary.cleanup)
         cls.owned = Path(cls.temporary.name)
         cls.binary, cls.template = runtime.prepare(ARCHIVE, cls.owned)
-
-    @classmethod
-    def tearDownClass(cls):
-        cls.temporary.cleanup()
 
     def scan(self, blobs):
         result, _ = curated.scan(self.binary, self.template, *objects_and_aliases(blobs), time.monotonic()+240)

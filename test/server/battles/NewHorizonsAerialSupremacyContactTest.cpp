@@ -4,6 +4,7 @@
  */
 #include "StdInc.h"
 #include "NewHorizonsAerialSupremacyFixture.h"
+#include "HistoricalOrderFixture.h"
 #include "../../../lib/bonuses/BonusParameters.h"
 #include <set>
 namespace
@@ -187,10 +188,22 @@ class NewHorizonsAerialProtectTest : public NewHorizonsAerialSupremacyBattleTest
 		NewHorizonsAerialSupremacyBattleTest::mapLoaded(map);
 		// Protect is retained only by the supported historical Order capture.
 		const JsonNode file(JsonPath::builtin("config/newHorizonsCombatV3"));
-		const auto & rules = file["combat"]["heroCommands"];
+		auto rules = file["combat"]["heroCommands"];
+		rules["commandResourcePolicyVersion"].Integer() = 1;
 		ASSERT_NO_THROW(heroCommands::validateRules(rules));
 		ASSERT_FALSE(heroCommands::isRevisedRules(rules));
-		map->overrideGameSetting(EGameSettings::COMBAT_HERO_COMMANDS, rules);
+		ASSERT_TRUE(heroCommands::supportedByRules(rules, HeroCommand::PROTECT));
+		historicalOrderTest::install(*map, rules);
+		// Retain Edric's original aerial counter without the revised damage row.
+		auto heroes = historicalHeroFixture::rules(ESerializationVersion::NEW_HORIZONS_HERO_LUCK);
+		const JsonNode current(JsonPath::builtin("config/newHorizonsHeroes"));
+		auto & additions = heroes["additionalSpecialties"];
+		additions["version"] = current["additionalSpecialties"]["version"];
+		ASSERT_EQ(additions["version"].Integer(), 1);
+		additions["aerialSupremacy"] = current["additionalSpecialties"]["aerialSupremacy"];
+		ASSERT_TRUE(additions["aerialSupremacy"]["enabled"].Bool());
+		ASSERT_FALSE(heroes.Struct().contains("revisedSpecialties"));
+		map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, heroes);
 	}
 };
 }

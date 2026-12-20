@@ -12,6 +12,7 @@
 
 #include <cstdint>
 #include <functional>
+#include <set>
 #include <stdexcept>
 
 #include "scripting/ApiTags.h"
@@ -79,6 +80,13 @@ public:
 		const std::function<bool()> & draw)
 	{
 		return draw();
+	}
+	/// Resolve Attacks of Opportunity when a unit leaves `fromHex` toward `toHex` during forced displacement.
+	/// Returns false if the mover was killed or stopped (e.g. rooted) before leaving `fromHex`.
+	virtual bool resolveOpportunityAttacksOnLeave(const BattleID &, uint32_t, int16_t, int16_t,
+		std::set<uint32_t> &)
+	{
+		return true;
 	}
 
 	virtual void apply(CPackForClient & pack) = 0;

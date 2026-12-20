@@ -12,6 +12,7 @@
 #include "../CCreatureHandler.h"
 #include "../entities/hero/CHero.h"
 #include "../entities/hero/NewHorizonsOrdinaryCreatureSpecialties.h"
+#include "../entities/hero/NewHorizonsRevisedSpecialties.h"
 #include "../mapObjects/CGHeroInstance.h"
 #include <algorithm>
 #include <stdexcept>
@@ -28,9 +29,18 @@ Outcome outcome(int effectiveResistance, int nativeReflection, int acceptedSampl
 {
 	if(acceptedSample < 0 || acceptedSample >= 100)
 		throw std::invalid_argument("Resistance sample is outside its ordinary die");
-	if(acceptedSample >= std::clamp(effectiveResistance, 0, 100))
+	return outcomeBasisPoints(std::clamp(effectiveResistance, 0, 100) * 100,
+		nativeReflection, acceptedSample * 100, legalReflection);
+}
+Outcome outcomeBasisPoints(int effectiveResistance, int nativeReflectionPercent, int acceptedSample, bool legalReflection)
+{
+	if(acceptedSample < 0 || acceptedSample >= 10000)
+		throw std::invalid_argument("Resistance sample is outside its basis-point die");
+	if(acceptedSample >= std::clamp(effectiveResistance, 0, 10000))
 		return Outcome::Apply;
-	return legalReflection && acceptedSample < reflectionChance(effectiveResistance, nativeReflection)
+	const int reflection = effectiveResistance >= 10000 ? 0
+		: std::min(std::clamp(effectiveResistance, 0, 10000), std::clamp(nativeReflectionPercent, 0, 100) * 100);
+	return legalReflection && acceptedSample < reflection
 		? Outcome::Reflect : Outcome::Resist;
 }
 int nativeChance(const battle::Unit & unit)
@@ -83,7 +93,8 @@ std::vector<std::shared_ptr<Bonus>> preparedBonuses(const CGHeroInstance & hero)
 		if(!creature.hasValue())
 			throw std::runtime_error("Native resistance reflection family is not registered");
 		auto bonus = std::make_shared<Bonus>(BonusDuration::PERMANENT, BonusType::NATIVE_RESISTANCE_REFLECTION,
-			BonusSource::HERO_SPECIAL, percent, BonusSourceID(hero.getHeroTypeID()));
+			BonusSource::HERO_SPECIAL, newHorizonsHeroes::levelScaledOrdinaryValue(hero, "runicReflectionChancePercent", percent),
+			BonusSourceID(hero.getHeroTypeID()));
 		bonus->limiter = std::make_shared<CCreatureTypeLimiter>(*creature.toCreature(), true);
 		// The upgraded creature matches both family limiters. These markers
 		// describe one native source, so only the strongest applicable one counts.

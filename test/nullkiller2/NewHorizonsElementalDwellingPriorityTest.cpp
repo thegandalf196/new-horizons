@@ -30,6 +30,7 @@ class NewHorizonsElementalDwellingPriorityTest : public NullkillerTest
 {
 protected:
 	bool categoriesEnabled = true;
+	bool useRawGrowth = false;
 	CGTownInstance * town = nullptr;
 	std::unique_ptr<NK2AI::AIGateway> gateway;
 
@@ -43,6 +44,8 @@ protected:
 	void mapLoaded(CMap * loaded) override
 	{
 		TinyMapGameTest::mapLoaded(loaded);
+		if(useRawGrowth)
+			loaded->overrideGameSetting(EGameSettings::CREATURES_RECRUITMENT_GROWTH_PERCENT, JsonNode(100));
 		loaded->overrideGameSetting(EGameSettings::CREATURES_NEW_HORIZONS_CATEGORIES,
 			categoriesEnabled ? JsonNode(JsonPath::builtin("config/newHorizonsCreatureCategories")) : JsonNode());
 	}
@@ -91,6 +94,7 @@ protected:
 
 TEST_F(NewHorizonsElementalDwellingPriorityTest, FourIndependentEliteAltarsHaveEqualHintWithoutChangingArmyValue)
 {
+	useRawGrowth = true;
 	prepare();
 	ASSERT_NE(gateway, nullptr);
 	std::set<uint64_t> strengths;

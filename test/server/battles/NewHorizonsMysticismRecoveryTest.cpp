@@ -18,8 +18,15 @@ class RecoveryRecordingServer : public RecordingGameServer
 public:
 	std::vector<SetMana> restorations;
 	std::optional<NewTurn> lastTurn;
+	std::vector<std::string> postResultLogs;
+	bool resultApplied = false;
 	void applyPack(CPackForClient & pack) override
 	{
+		if(dynamic_cast<BattleResultsApplied *>(&pack))
+			resultApplied = true;
+		if(const auto * log = dynamic_cast<BattleLogMessage *>(&pack); resultApplied && log)
+			for(const auto & line : log->lines)
+				postResultLogs.push_back(line.toString(LIBRARY->staticTexts()));
 		if(const auto * mana = dynamic_cast<SetMana *>(&pack); mana && mana->operation == SetMana::Operation::RESTORE_NORMAL)
 			restorations.push_back(*mana);
 		if(const auto * turn = dynamic_cast<NewTurn *>(&pack))
@@ -77,7 +84,14 @@ protected:
 		gameHandler = std::make_shared<CGameHandler>(recoveryServer, gameState());
 		gameHandler->randomizer->setSeed(seed);
 		attackerSideHero->level = 20;
-		attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode("new-horizons:wisdom")), MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
+		ASSERT_EQ(attackerSideHero->getHeroTypeID(), HeroTypeID(HeroTypeID::decode(subject)));
+		// startGame neutralizes both heroes. Reapply the subject's captured starting
+		// perk without restoring unrelated combat skills to either side.
+		const auto & profile = attackerSideHero->getPrimaryGrowthRules()["startingSkills"]["startingPerkProfiles"][subject].Vector();
+		ASSERT_EQ(profile.size(), 1u) << subject;
+		const auto & skill = profile.front()["skill"].String();
+		attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode(skill)), MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
+		attackerSideHero->applyPerkSelection({skill, profile.front()["perk"].String()});
 		ASSERT_TRUE(attackerSideHero->hasActivePerk("new-horizons:wisdom", "new-horizons:wisdom.mysticism"));
 		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
 		ASSERT_EQ(attackerSideHero->manaLimit(), 100);
@@ -189,6 +203,10 @@ TEST_F(NewHorizonsMysticismRecoveryTest, AxsisRealVictoryRestoresNormalOnceAndLe
 	EXPECT_EQ(attackerSideHero->getBufferSpellPoints(), 13);
 	ASSERT_EQ(recoveryServer.restorations.size(), 1u);
 	EXPECT_EQ(recoveryServer.restorations.front().amount, 5);
+	EXPECT_TRUE(std::ranges::any_of(recoveryServer.postResultLogs, [](const auto & line)
+	{
+		return line.find("Infernal Wellspring restores 5 Normal Spell Points") != std::string::npos;
+	}));
 	gameHandler->battles->cheatBattleVictory(PlayerColor(0));
 	EXPECT_EQ(recoveryServer.restorations.size(), 1u);
 }

@@ -44,6 +44,13 @@
 #include "../networkPacks/SetScriptVariable.h"
 #include "../networkPacks/SetStackEffect.h"
 #include "../networkPacks/EstatesPacks.h"
+#include "../networkPacks/AcademySpecialtyPacks.h"
+#include "../networkPacks/NecropolisSpecialtyPacks.h"
+#include "../networkPacks/CartStoresPacks.h"
+#include "../networkPacks/CaravanPacks.h"
+#include "../networkPacks/GovernorResearchPacks.h"
+#include "../networkPacks/GovernorProjectPacks.h"
+#include "../networkPacks/ElementalNexusPacks.h"
 
 /// This method defines all types that are part of Serializeable hieararchy and can be serialized as their base type
 /// Each class is registered with a unique index that is used to determine correct type on deserialization
@@ -357,4 +364,19 @@ void registerTypes(Serializer &s)
 	s.template registerType<HeroCommandEnhancementReply>(313);
 	s.template registerType<EstatesKingdomChanged>(314);
 	s.template registerType<AssignTownSteward>(315);
+	s.template registerType<SetNewHorizonsSpellPractice>(316);
+	s.template registerType<LowerStackMarchLeft>(317);
+	s.template registerType<RecordResidualLife>(318);
+	s.template registerType<BattleCartEffectStateChanged>(319);
+	s.template registerType<SetCartStores>(320);
+	s.template registerType<BattleStalemateStateChanged>(321);
+	s.template registerType<CaravanCommand>(322);
+	s.template registerType<CaravanUpdate>(323);
+	s.template registerType<GovernorResearchChanged>(324);
+	s.template registerType<CommissionGovernorResearch>(325);
+	s.template registerType<GovernorProjectChanged>(326);
+	s.template registerType<CommissionGovernorProject>(327);
+	s.template registerType<GovernorAllowanceSpent>(328);
+	s.template registerType<SetElementalNexusMode>(329);
+	s.template registerType<ChangeElementalNexusMode>(330);
 }

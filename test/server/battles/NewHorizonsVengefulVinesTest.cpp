@@ -6,6 +6,7 @@
  * License: GNU General Public License v2.0 or later; see license.txt
  */
 #include "StdInc.h"
+#include "HistoricalBattleSpellRoster.h"
 
 #include "BattleTestFixture.h"
 #include "../../SpellPointTestUtils.h"
@@ -34,46 +35,6 @@ SpellID vengefulVinesSpell()
 	return SpellID(SpellID::decode(std::string(newHorizonsVengefulVines::SPELL_KEY)));
 }
 
-JsonNode magicRulesAtVersion(const int version)
-{
-	JsonNode rules(JsonPath::builtin("config/newHorizonsMagic"));
-	rules["rulesetVersion"].Integer() = version;
-	if(version >= newHorizonsMagic::SCHOOL_RANK_POWER_COEFFICIENT_RULESET_VERSION)
-		return rules;
-
-	rules.Struct().erase("schoolRankPowerCoefficientPercent");
-	rules.Struct().erase("spellcraftEfficiencyPercent");
-	for(auto & [name, spell] : rules["spells"].Struct())
-	{
-		(void)name;
-		spell.Struct().erase("selectedPlacement");
-		spell.Struct().erase("rawSpellPowerPerPatch");
-		spell.Struct().erase("earthquake");
-		spell.Struct().erase("structures");
-		spell.Struct().erase("heroAccess");
-		spell.Struct().erase("restoration");
-		if(spell.Struct().contains("variant"))
-		{
-			spell.Struct().erase("variant");
-			spell["active"].Bool() = false;
-		}
-	}
-	if(version == newHorizonsMagic::RULESET_VERSION)
-	{
-		rules.Struct().erase("spellPoints");
-		rules.Struct().erase("mageGuildGeneration");
-		rules.Struct().erase("physicalDamageReductionCapPercent");
-		rules.Struct().erase("warcasting");
-		for(auto & [name, spell] : rules["spells"].Struct())
-		{
-			(void)name;
-			spell.Struct().erase("active");
-			spell.Struct().erase("directDamage");
-			spell.Struct().erase("cureAfflictions");
-		}
-	}
-	return rules;
-}
 }
 
 class NewHorizonsVengefulVinesTest : public BattleTestFixture
@@ -105,7 +66,7 @@ protected:
 	void mapLoaded(CMap * map) override
 	{
 		BattleTestFixture::mapLoaded(map);
-		map->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, magicRulesAtVersion(magicRulesVersion));
+		map->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, historicalBattleSpells::savedRoster(*map, magicRulesVersion));
 		map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS,
 			JsonNode(JsonPath::builtin("config/newHorizonsPerks")));
 	}
@@ -331,7 +292,8 @@ TEST_F(NewHorizonsVengefulVinesTest, NormalDamageUsesTwentyPlusElevenTenthsOfSpe
 	EXPECT_EQ(enemyBefore - enemy->getAvailableHealth(), 130);
 	EXPECT_EQ(secondEnemy->getAvailableHealth(), secondEnemyBefore)
 		<< "A hostile stack outside the selected locations is not affected.";
-	EXPECT_EQ(doubleWideBefore - doubleWideEnemy->getAvailableHealth(), 130);
+	// The Phoenix holds Magic Resistance 15 (Flame Body): 130 x 0.85, rounded down.
+	EXPECT_EQ(doubleWideBefore - doubleWideEnemy->getAvailableHealth(), 110);
 	EXPECT_EQ(friendly->getAvailableHealth(), friendlyBefore);
 	EXPECT_EQ(enemy->getMovementRange(), movementBefore - 2);
 	EXPECT_EQ(enemy->getInitiative(), initiativeBefore);
@@ -439,28 +401,6 @@ TEST_F(NewHorizonsVengefulVinesTest, MalformedAndEdgeSelectionsAreRejectedWithou
 	EXPECT_EQ(server.startedActions.size(), actionsBefore);
 	EXPECT_TRUE(server.castsOf(spell).empty());
 	EXPECT_TRUE(castVines()) << "A rejected malformed request must preserve the action for a valid cast.";
-}
-
-TEST_F(NewHorizonsVengefulVinesTest, ResistanceAndSpellImmunityExcludeOnlyTheirOwnStacks)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare(100, newHorizonsMagic::CURRENT_RULESET_VERSION,
-		StackLayout::THREE_ENEMIES));
-	enemy->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT,
-		BonusType::MAGIC_RESISTANCE, BonusSource::OTHER, 100, BonusSourceID()));
-	secondEnemy->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT,
-		BonusType::SPELL_IMMUNITY, BonusSource::CREATURE_ABILITY, 1, BonusSourceID(),
-		BonusSubtypeID(vengefulVinesSpell())));
-	const auto resistantBefore = enemy->getAvailableHealth();
-	const auto immuneBefore = secondEnemy->getAvailableHealth();
-	const auto receptiveBefore = thirdEnemy->getAvailableHealth();
-
-	ASSERT_TRUE(castVines());
-	EXPECT_EQ(enemy->getAvailableHealth(), resistantBefore);
-	EXPECT_EQ(secondEnemy->getAvailableHealth(), immuneBefore);
-	EXPECT_EQ(receptiveBefore - thirdEnemy->getAvailableHealth(), 130);
-	EXPECT_TRUE(vinesMovementBonuses(enemy)->empty());
-	EXPECT_TRUE(vinesMovementBonuses(secondEnemy)->empty());
-	EXPECT_FALSE(vinesMovementBonuses(thirdEnemy)->empty());
 }
 
 

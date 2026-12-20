@@ -92,6 +92,44 @@ CURRENT_REMAINING_NINETEEN_SPECIALTIES = {
 }
 
 
+CURRENT_YOG_STAFFBREAKER_COHORT = 'current-owner-supplied-yog-staffbreaker-v1'
+# Exact owner-supplied provisional Staffbreaker record; no general future acceptance.
+CURRENT_YOG_STAFFBREAKER_SPECIALTIES = {
+    'core:yog': '292569f20116d32cd3817c17902251e64777104c343b541c188355e06ee4c45b',
+}
+YOG_STAFFBREAKER_WAVE_SHA256 = '6c550414dd7359bacf938f2dce6aa1d223765ddb8235f0a58c9468a942809ddb'
+
+
+def staffbreaker_wave(waves):
+    """Return the exact art-only Staffbreaker wave; it changes no header or spell config."""
+    matches = [wave for wave in waves if any(row.get('provenanceCohort') == CURRENT_YOG_STAFFBREAKER_COHORT
+                                             for row in wave.get('specialties', []))]
+    if len(matches) != 1:
+        raise ValueError('Missing or duplicate Yog Staffbreaker specialty wave')
+    if _digest(matches[0]) != YOG_STAFFBREAKER_WAVE_SHA256:
+        raise ValueError('Selected Yog Staffbreaker specialty wave changed')
+    return matches[0]
+
+
+CURRENT_ASTRAL_SPELL_SCULPTOR_COHORT = 'current-owner-supplied-astral-spell-sculptor-v1'
+# Exact owner-supplied Spell Sculptor record, owner-approved 2026-11-30; no general future acceptance.
+CURRENT_ASTRAL_SPELL_SCULPTOR_SPECIALTIES = {
+    'core:astral': '19f09367f8f80668d16d80baeec785fe836698eeab438ab69954ee992cf5e645',
+}
+ASTRAL_SPELL_SCULPTOR_WAVE_SHA256 = 'f6279a7dd6d2ca77da718a61fdcd78e34c55e76c4dd8cfc547040f64fd932cb5'
+
+
+def spell_sculptor_wave(waves):
+    """Return the exact art-only Spell Sculptor wave; it changes no header or spell config."""
+    matches = [wave for wave in waves if any(row.get('provenanceCohort') == CURRENT_ASTRAL_SPELL_SCULPTOR_COHORT
+                                             for row in wave.get('specialties', []))]
+    if len(matches) != 1:
+        raise ValueError('Missing or duplicate Astral Spell Sculptor specialty wave')
+    if _digest(matches[0]) != ASTRAL_SPELL_SCULPTOR_WAVE_SHA256:
+        raise ValueError('Selected Astral Spell Sculptor specialty wave changed')
+    return matches[0]
+
+
 def specialty_family(row, manifest):
     """Dispatch explicit current provenance; retain exact legacy validation."""
     if 'provenanceCohort' not in row:
@@ -102,7 +140,9 @@ def specialty_family(row, manifest):
                CURRENT_RANGED_PAIR_COHORT: CURRENT_RANGED_PAIR_SPECIALTIES,
                CURRENT_MAINTENANCE_THREE_COHORT: CURRENT_MAINTENANCE_THREE_SPECIALTIES,
                CURRENT_MACHINE_THREE_COHORT: CURRENT_MACHINE_THREE_SPECIALTIES,
-               CURRENT_REMAINING_NINETEEN_COHORT: CURRENT_REMAINING_NINETEEN_SPECIALTIES}
+               CURRENT_REMAINING_NINETEEN_COHORT: CURRENT_REMAINING_NINETEEN_SPECIALTIES,
+               CURRENT_YOG_STAFFBREAKER_COHORT: CURRENT_YOG_STAFFBREAKER_SPECIALTIES,
+               CURRENT_ASTRAL_SPELL_SCULPTOR_COHORT: CURRENT_ASTRAL_SPELL_SCULPTOR_SPECIALTIES}
     if cohorts.get(row.get('provenanceCohort'), {}).get(row.get('id')) != _digest(row):
         raise ValueError('Unreviewed current-original specialty provenance')
     _source_entries(row, manifest)

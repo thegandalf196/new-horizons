@@ -20,8 +20,9 @@ DLL_LINKAGE int32_t entangleBaseDuration(int32_t power, int32_t coefficient,
 DLL_LINKAGE int32_t misfortuneBaseDuration(int32_t power, int32_t coefficient, int32_t empower);
 DLL_LINKAGE int32_t misfortuneChanceMultiplier(int32_t power, int32_t coefficient,
 	int32_t empower, bool weaver);
-DLL_LINKAGE int32_t shieldOfChaosReduction(int32_t power, int32_t coefficient,
-	int32_t empower, bool paradox);
+/// min(50, 35 + 0.15 x Spell Power) to all three Resistances, in basis points.
+/// Paradox Shield adds no points: the shielded stack ignores penetration instead.
+DLL_LINKAGE int32_t shieldOfChaosReduction(int32_t power, int32_t coefficient, int32_t empower);
 DLL_LINKAGE int64_t divineRetributionCap(int32_t power, int32_t coefficient,
 	int32_t empower, int32_t crown = 0);
 DLL_LINKAGE int64_t divineRetributionPayout(int64_t actualHpDamage, int64_t rawCap, int32_t retributionistPercent,

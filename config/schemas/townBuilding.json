@@ -44,6 +44,18 @@
 			"enum" : [ "normal", "auto", "special", "grail" ],
 			"description" : "Mode in which this building will be built"
 		},
+		"requiredTownLevel" : {
+			"type" : "integer",
+			"minimum" : 1,
+			"maximum" : 30,
+			"description" : "Town level required before a player can construct this building. Defaults to 1."
+		},
+		"developmentPoints" : {
+			"type" : "integer",
+			"minimum" : 0,
+			"maximum" : 1000,
+			"description" : "Town development contributed by this building or upgrade. Defaults to 1 for normal buildings and 0 for other modes."
+		},
 		"requires" : {
 			"$ref" : "#/definitions/buildingRequirement",
 			"description" : "List of town buildings that must be built before this one"

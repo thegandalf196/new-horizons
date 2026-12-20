@@ -23,6 +23,7 @@ class Unit;
 class CLabel;
 class TransparentFilledRectangle;
 class CAnimImage;
+class IImage;
 class CFilledTexture;
 class BattleInterface;
 
@@ -40,6 +41,7 @@ class StackQueue : public CIntObject
 		std::shared_ptr<CLabel> extraActivation;
 		std::shared_ptr<CPicture> waitIcon;
 		std::shared_ptr<CPicture> defendIcon;
+		std::shared_ptr<CPicture> holdingIcon;
 		std::shared_ptr<CLabel> round;
 		std::shared_ptr<TransparentFilledRectangle> roundRect;
 
@@ -60,8 +62,11 @@ class StackQueue : public CIntObject
 	private:
 		std::string extraActivationHelp;
 		std::string frozenHelp;
+		/// Elemental Tides emblem for a stack riding the current tide.
+		std::shared_ptr<IImage> tideBadge;
 		void setExtraActivation(newHorizonsQueueActivationStatus::Origin origin);
 		void drawFrozenBadge(Canvas & canvas) const;
+		void drawTideBadge(Canvas & canvas) const;
 	};
 
 	static const int QUEUE_SIZE_BIG = 10;
@@ -70,6 +75,9 @@ class StackQueue : public CIntObject
 	BattleInterface & owner;
 
 	int32_t getSiegeShooterIconID() const;
+	std::array<std::shared_ptr<IImage>, 4> tideBadges;
+	/// Loaded once per battle: authored badge or scaled stock fallback.
+	const std::shared_ptr<IImage> & tideBadgeImage(size_t tideIndex);
 
 public:
 	const bool embedded;

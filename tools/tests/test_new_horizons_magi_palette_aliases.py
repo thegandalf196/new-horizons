@@ -2,12 +2,19 @@
 """Focused contract tests for the JSON-only Magi palette alias generator."""
 
 from contextlib import redirect_stderr, redirect_stdout
+import hashlib
 import io
 import json
 from pathlib import Path
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
+
+if __package__:
+    from .nhart_test_resources import read_resource, resource_names
+else:
+    from nhart_test_resources import read_resource, resource_names
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -16,6 +23,15 @@ sys.path.insert(0, str(ROOT / "tools"))
 import create_new_horizons_magi_palette_aliases as aliases  # noqa: E402
 
 
+# Exact alias bytes before the loose files moved into NHART (9de7306861).
+ORIGINAL_ALIASES = {
+    "NH_ArchMageGrey.json": "c72ac337841da6e6599be102644d56c99a94f585cf5df34311866630106620e6",
+    "NH_MageRedProjectile.json": "595e862cd292fe9670a8055cef98261e03c46be4400d5a47c3679d1faf17ff28",
+    "NH_ArchMageGreyPortrait.json": "84f13043cd49a547b13cd985bab922799579fd2ddbb79ac88ef6edad6ae86652",
+    "NH_ArchMageGreySmall.json": "c85137f20adf03e532cba3142ada3602cf0f7a2a5f70d7ff48a2b8ce8867b35e",
+    "NH_ArchMageGreyEncounter.json": "8d874910ef5523f0543009d0739a4d5f575fb14551c3b0eb42231b57d6549276",
+    "NH_ArchMageGreyMap.json": "2113d45ccee0adf51a19126f2f4b30b0b0f4435b6488f2813bd542cf850b5e9b",
+}
 VALID_MAPS = {
     "archBattle": {"40": [180, 180, 180]},
     "mageProjectile": {"244": [220, 30, 24]},
@@ -269,36 +285,42 @@ class NewHorizonsMagiPaletteAliasesTest(unittest.TestCase):
 
     def test_committed_aliases_match_maps_and_runtime_check_is_read_only(self):
         maps_path = ROOT / "assets/new-horizons/creatures/magi-palette/v1/maps.json"
-        runtime_dir = ROOT / "Mods/new-horizons/Content/sprites"
         descriptors = aliases.build_descriptors(aliases.load_authored_maps(maps_path))
-
-        with tempfile.TemporaryDirectory() as temp_dir:
+        self.assertEqual(set(descriptors), set(ORIGINAL_ALIASES))
+        with tempfile.TemporaryDirectory() as temp_dir, patch.object(aliases, "ROOT", Path(temp_dir)):
             generated_dir = Path(temp_dir) / "generated"
             aliases.write_or_check(generated_dir, descriptors, check=False)
             aliases.write_or_check(generated_dir, descriptors, check=True)
+            # Recreate the pre-NHART layout under an isolated runtime root.
+            runtime_dir = Path(temp_dir) / "Mods/new-horizons/Content/sprites"
+            runtime_dir.mkdir(parents=True)
+            for name, descriptor in descriptors.items():
+                data = (generated_dir / name).read_bytes()
+                self.assertEqual(hashlib.sha256(data).hexdigest(), ORIGINAL_ALIASES[name], name)
+                self.assertEqual(json.loads(data), descriptor)
+                (runtime_dir / name).write_bytes(data)
             aliases.write_or_check(runtime_dir, descriptors, check=True)
-
-            generated = {
-                name: json.loads((generated_dir / name).read_text(encoding="utf-8"))
-                for name in descriptors
-            }
-            installed = {
-                name: json.loads((runtime_dir / name).read_text(encoding="utf-8"))
-                for name in descriptors
-            }
-            self.assertEqual(generated, descriptors)
-            self.assertEqual(installed, descriptors)
-
-        before = {name: (runtime_dir / name).read_bytes() for name in descriptors}
-        with redirect_stdout(io.StringIO()):
-            self.assertEqual(aliases.main([
-                "--maps", str(maps_path), "--output-dir", str(runtime_dir), "--check"
-            ]), 0)
-        with redirect_stderr(io.StringIO()):
-            with self.assertRaises(SystemExit) as rejected_write:
+            before = {name: (runtime_dir / name).read_bytes() for name in descriptors}
+            with redirect_stdout(io.StringIO()):
+                self.assertEqual(aliases.main([
+                    "--maps", str(maps_path), "--output-dir", str(runtime_dir), "--check"
+                ]), 0)
+            with redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as rejected_write:
                 aliases.main(["--maps", str(maps_path), "--output-dir", str(runtime_dir)])
-        self.assertEqual(rejected_write.exception.code, 2)
-        self.assertEqual(before, {name: (runtime_dir / name).read_bytes() for name in descriptors})
+            self.assertEqual(rejected_write.exception.code, 2)
+            self.assertEqual(before, {name: (runtime_dir / name).read_bytes() for name in descriptors})
+
+    def test_current_runtime_uses_packed_magi_and_keeps_only_the_legacy_projectile(self):
+        runtime_dir = ROOT / "Mods/new-horizons/Content/sprites"
+        resources = set(resource_names("SPRITES/"))
+        for name, digest in ORIGINAL_ALIASES.items():
+            self.assertFalse((runtime_dir / name).exists(), name)
+            if name == "NH_MageRedProjectile.json":
+                self.assertEqual(hashlib.sha256(read_resource("SPRITES/" + name)).hexdigest(), digest)
+            else:
+                self.assertNotIn("SPRITES/" + name, resources)
+        for stem in ("magi/NH_CMAGE", "archmagi/NH_CAMAGE", "projectile/NH_PMAGEX"):
+            self.assertIn("SPRITES/magi-vcmi-complete/" + stem + ".json", resources)
 
 
 if __name__ == "__main__":

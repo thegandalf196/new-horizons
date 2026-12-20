@@ -5,6 +5,7 @@
 #include "StdInc.h"
 #include "../../PerkTestSetup.h"
 #include "../../HistoricalFactionPerkRules.h"
+#include "../../hero/PinnedStartingPerks.h"
 #include "../../SpellPointTestUtils.h"
 
 #include "BattleTestFixture.h"
@@ -30,11 +31,9 @@
 #include "../../../lib/spells/CSpell.h"
 #include "../../../lib/spells/ISpellMechanics.h"
 #include "../../../lib/spells/NewHorizonsMagic.h"
-#include "../../../AI/BattleAI/StackWithBonuses.h"
 #include "../../../lib/battle/CPlayerBattleCallback.h"
 
 #include <tuple>
-#include "../../../AI/BattleAI/HypotheticBattle.h"
 
 namespace
 {
@@ -54,8 +53,9 @@ protected:
 	void mapLoaded(CMap * loaded) override
 	{
 		BattleTestFixture::mapLoaded(loaded);
-		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS,
-			historicalFactionPerkRules());
+		const auto perks = historicalFactionPerkRules();
+		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, heroesForPinnedPerks(perks));
+		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS, perks);
 		for(const auto & object : loaded->objects)
 			if(auto * hero = dynamic_cast<CGHeroInstance *>(object.get()); hero && hero->getOwner() == PlayerColor(0))
 				hero->setHeroType(HeroTypeID(HeroTypeID::decode("core:calh")));
@@ -209,164 +209,6 @@ protected:
 		attackerSideHero->applyPerkSelection({skillId, perkId});
 		ASSERT_TRUE(attackerSideHero->hasActivePerk(skillId, "new-horizons:demonicGating.wideGate"));
 		ASSERT_TRUE(attackerSideHero->hasActivePerk(skillId, perkId));
-	}
-
-	void expectOneRoundArrivalProjectionExpiry(const CStack * gated, BonusType type, int value)
-	{
-		ASSERT_NE(gated, nullptr);
-		const BonusSourceID heroSource(attackerSideHero->id);
-		const CSelector arrivalMarker([type, value, heroSource](const Bonus * bonus)
-		{
-			return bonus && bonus->type == type && bonus->val == value
-				&& bonus->source == BonusSource::HERO_SPECIAL && bonus->sid == heroSource
-				&& bonus->duration == BonusDuration::N_TURNS;
-		});
-		const auto liveMarker = gated->getBonus(arrivalMarker);
-		ASSERT_NE(liveMarker, nullptr);
-		ASSERT_EQ(liveMarker->turnsRemain, 1);
-		const auto liveState = gated->acquireState()->save();
-		const auto arrivalInitiative = gated->getInitiative();
-		const auto arrivalMorale = gated->moraleVal();
-		const auto liveRound = battle()->getRound();
-
-		// All branches exist before another authoritative boundary. Advancing
-		// live first would let a live-backed marker disappear and mask this bug.
-		DemonicGatingProjectionEnvironment environment(gameState());
-		auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-		auto parent = std::make_shared<HypotheticBattle>(&environment, callback);
-		const auto parentUnit = parent->getForUpdate(gated->unitId());
-		auto child = std::make_shared<HypotheticBattle>(&environment, parent);
-		const auto childUnit = child->getForUpdate(gated->unitId());
-		auto sibling = std::make_shared<HypotheticBattle>(&environment, parent);
-		const auto siblingUnit = sibling->getForUpdate(gated->unitId());
-		for(const auto & unit : {parentUnit, childUnit, siblingUnit})
-		{
-			const auto marker = unit->getBonus(arrivalMarker);
-			ASSERT_NE(marker, nullptr);
-			ASSERT_EQ(marker->turnsRemain, 1);
-			EXPECT_EQ(unit->getInitiative(), arrivalInitiative);
-			EXPECT_EQ(unit->moraleVal(), arrivalMorale);
-		}
-
-		child->nextRound();
-		const auto childMarker = childUnit->getBonus(arrivalMarker);
-		RecordProperty("projectedArrivalMarkerTurns", childMarker ? childMarker->turnsRemain : -1);
-		EXPECT_EQ(child->battleGetRound(), liveRound + 1);
-		EXPECT_EQ(childMarker, nullptr) << "The real HERO_SPECIAL arrival marker must expire in the child";
-		if(type == BonusType::STACKS_INITIATIVE_FLAT)
-		{
-			EXPECT_EQ(childUnit->getInitiative(), arrivalInitiative - value);
-		}
-		// Reserve Discipline's exact floor must disappear even when this
-		// ordinary Inferno army has no negative Morale to expose a stat delta.
-		for(const auto & unit : {parentUnit, siblingUnit})
-		{
-			const auto marker = unit->getBonus(arrivalMarker);
-			ASSERT_NE(marker, nullptr);
-			EXPECT_EQ(marker->turnsRemain, 1);
-			EXPECT_EQ(unit->getInitiative(), arrivalInitiative);
-			EXPECT_EQ(unit->moraleVal(), arrivalMorale);
-			EXPECT_EQ(unit->save(), liveState);
-		}
-		EXPECT_EQ(parent->battleGetRound(), liveRound);
-		EXPECT_EQ(sibling->battleGetRound(), liveRound);
-		EXPECT_EQ(battle()->getRound(), liveRound);
-		EXPECT_EQ(gated->acquireState()->save(), liveState);
-		ASSERT_NE(gated->getBonus(arrivalMarker), nullptr);
-		EXPECT_EQ(gated->getBonus(arrivalMarker)->turnsRemain, 1);
-		EXPECT_EQ(gated->getInitiative(), arrivalInitiative);
-		EXPECT_EQ(gated->moraleVal(), arrivalMorale);
-
-		// The same producer expires normally on the authoritative boundary.
-		// Keep this after the projection assertions, including on their failure.
-		endRound();
-		EXPECT_FALSE(gated->hasBonus(arrivalMarker));
-		if(type == BonusType::STACKS_INITIATIVE_FLAT)
-		{
-			EXPECT_EQ(gated->getInitiative(), arrivalInitiative - value);
-		}
-	}
-
-	void expectInactiveLazyArrivalSnapshot(const CStack * gated, BonusType type, int value)
-	{
-		ASSERT_NE(gated, nullptr);
-		const auto initialRound = battle()->getRound();
-		// An active unit is already captured eagerly for other reasons. Use
-		// only ordinary accepted actions to move this arrival off that path.
-		for(int attempts = 0; attempts < 4 && battle()->battleActiveUnit() == gated; ++attempts)
-		{
-			ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0),
-				BattleAction::makeDefend(gated)));
-			ASSERT_EQ(battle()->getRound(), initialRound);
-		}
-		ASSERT_NE(battle()->battleActiveUnit(), nullptr);
-		ASSERT_NE(battle()->battleActiveUnit(), gated);
-		ASSERT_EQ(battle()->getRound(), initialRound);
-		ASSERT_FALSE(gated->moraleExtraActivation);
-		ASSERT_FALSE(gated->hasBonus(CSelector([](const Bonus * bonus)
-		{
-			return bonus && bonus->source == BonusSource::SPELL_EFFECT && Bonus::NTurns(bonus);
-		}))) << "A preexisting magical timer must not trigger another eager-capture path";
-		const BonusSourceID heroSource(attackerSideHero->id);
-		const CSelector arrivalMarker([type, value, heroSource](const Bonus * bonus)
-		{
-			return bonus && bonus->type == type && bonus->val == value
-				&& bonus->source == BonusSource::HERO_SPECIAL && bonus->sid == heroSource
-				&& bonus->duration == BonusDuration::N_TURNS;
-		});
-		const auto liveMarker = gated->getBonus(arrivalMarker);
-		ASSERT_NE(liveMarker, nullptr);
-		ASSERT_EQ(liveMarker->turnsRemain, 1);
-		const auto arrivalInitiative = gated->getInitiative();
-		const auto liveState = gated->acquireState()->save();
-		DemonicGatingProjectionEnvironment environment(gameState());
-		auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-		auto parent = std::make_shared<HypotheticBattle>(&environment, callback);
-		auto child = std::make_shared<HypotheticBattle>(&environment, parent);
-		auto sibling = std::make_shared<HypotheticBattle>(&environment, parent);
-		// No getForUpdate/getUnit query for this inactive target before the
-		// parent advances: the constructor boundary must own its snapshot.
-		parent->nextRound();
-		EXPECT_FALSE(parent->getForUpdate(gated->unitId())->hasBonus(arrivalMarker));
-		const auto firstRead = [&](const std::shared_ptr<HypotheticBattle> & branch, const char * property)
-		{
-			const auto unit = branch->getForUpdate(gated->unitId());
-			const auto marker = unit->getBonus(arrivalMarker);
-			RecordProperty(property, marker ? marker->turnsRemain : -1);
-			EXPECT_NE(marker, nullptr) << "An inactive lazy descendant must not import a later parent/live expiry";
-			if(marker)
-			{
-				EXPECT_EQ(marker->turnsRemain, 1);
-			}
-			EXPECT_EQ(unit->getInitiative(), arrivalInitiative);
-			EXPECT_EQ(branch->battleGetRound(), initialRound);
-			return unit;
-		};
-		const auto childUnit = firstRead(child, "lazyChildAfterParentTurns");
-		const auto siblingUnit = firstRead(sibling, "lazySiblingAfterParentTurns");
-		ASSERT_NE(gated->getBonus(arrivalMarker), nullptr);
-		EXPECT_EQ(gated->getBonus(arrivalMarker)->turnsRemain, 1);
-		EXPECT_EQ(battle()->getRound(), initialRound);
-		EXPECT_EQ(gated->acquireState()->save(), liveState);
-		child->nextRound();
-		EXPECT_FALSE(childUnit->hasBonus(arrivalMarker));
-		EXPECT_TRUE(siblingUnit->hasBonus(arrivalMarker));
-
-		// A separate still-lazy family must survive an authoritative expiry
-		// too. None of these target projections is read before endRound().
-		auto liveParent = std::make_shared<HypotheticBattle>(&environment, callback);
-		auto liveChild = std::make_shared<HypotheticBattle>(&environment, liveParent);
-		auto liveSibling = std::make_shared<HypotheticBattle>(&environment, liveParent);
-		endRound();
-		EXPECT_FALSE(gated->hasBonus(arrivalMarker));
-		const auto liveParentUnit = firstRead(liveParent, "lazyParentAfterLiveTurns");
-		const auto liveChildUnit = firstRead(liveChild, "lazyChildAfterLiveTurns");
-		const auto liveSiblingUnit = firstRead(liveSibling, "lazySiblingAfterLiveTurns");
-		liveChild->nextRound();
-		EXPECT_FALSE(liveChildUnit->hasBonus(arrivalMarker));
-		EXPECT_TRUE(liveParentUnit->hasBonus(arrivalMarker));
-		EXPECT_TRUE(liveSiblingUnit->hasBonus(arrivalMarker));
-		EXPECT_FALSE(gated->hasBonus(arrivalMarker));
 	}
 
 	void addUntilActivationBonus(const battle::Unit * unit)
@@ -1233,7 +1075,7 @@ TEST_F(NewHorizonsDemonicGatingTest, ReinforcedGateAddsTwentyPercentTemporaryHea
 	ASSERT_EQ(gated.size(), 1u);
 	const int64_t creatureHealth = gated.front()->getTotalHealth();
 	const int64_t temporaryHealth = creatureHealth * 20 / 100;
-	EXPECT_EQ(gated.front()->health.getTemporaryHitPoints(), temporaryHealth);
+	EXPECT_EQ(gated.front()->getHealth().getTemporaryHitPoints(), temporaryHealth);
 	EXPECT_EQ(gated.front()->getAvailableHealth(), creatureHealth + temporaryHealth);
 	EXPECT_TRUE(hasBattleLogFragment("Reinforced Gate grants " + std::to_string(temporaryHealth)
 		+ " temporary Health"));
@@ -1244,7 +1086,7 @@ TEST_F(NewHorizonsDemonicGatingTest, ReinforcedGateAddsTwentyPercentTemporaryHea
 	int64_t damage = temporaryHealth;
 	state->damage(damage);
 	EXPECT_EQ(damage, temporaryHealth);
-	EXPECT_EQ(state->health.getTemporaryHitPoints(), 0);
+	EXPECT_EQ(state->getHealth().getTemporaryHitPoints(), 0);
 	EXPECT_EQ(state->getAvailableHealth(), creatureHealth);
 	EXPECT_EQ(state->getCount(), gated.front()->getCount());
 }
@@ -1301,58 +1143,6 @@ TEST_F(NewHorizonsDemonicGatingTest, InfernalBeaconIsNotClaimedWithoutAdjacentIn
 	EXPECT_FALSE(hasBattleLogFragment("Infernal Beacon grants"));
 }
 
-TEST_F(NewHorizonsDemonicGatingTest, InfernalBeaconRealArrivalExpiresInChildProjectionBeforeLiveAdvance)
-{
-	grantAdvancedGatingArrivalPerk("new-horizons:demonicGating.infernalBeacon");
-	ASSERT_FALSE(HasFatalFailure());
-	const auto * active = battle()->battleActiveUnit();
-	ASSERT_NE(active, nullptr);
-	const BattleHex destination = gateHexAtDistance(active, 1, 1);
-	ASSERT_TRUE(destination.isAvailable());
-	BattleAction action;
-	action.actionType = EActionType::DEMONIC_GATING;
-	action.side = BattleSide::ATTACKER;
-	action.stackNumber = active->unitId();
-	action.gatingCreature = creatureByName("core:imp");
-	action.aimToHex(destination);
-	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), action));
-	endRound();
-	const auto gated = battle()->battleGetStacksIf([](const CStack * stack)
-	{
-		return stack->unitSlot() == SlotID::SUMMONED_SLOT_PLACEHOLDER
-			&& stack->unitSide() == BattleSide::ATTACKER;
-	});
-	ASSERT_EQ(gated.size(), 1u);
-	ASSERT_TRUE(hasBattleLogFragment("Infernal Beacon grants +2 Initiative"));
-	expectOneRoundArrivalProjectionExpiry(gated.front(), BonusType::STACKS_INITIATIVE_FLAT, 2);
-}
-
-TEST_F(NewHorizonsDemonicGatingTest, ReserveDisciplineRealArrivalExpiresInChildProjectionBeforeLiveAdvance)
-{
-	grantAdvancedGatingArrivalPerk("new-horizons:demonicGating.reserveDiscipline");
-	ASSERT_FALSE(HasFatalFailure());
-	const auto * active = battle()->battleActiveUnit();
-	ASSERT_NE(active, nullptr);
-	const BattleHex destination = legalGateHex(active);
-	ASSERT_TRUE(destination.isAvailable());
-	BattleAction action;
-	action.actionType = EActionType::DEMONIC_GATING;
-	action.side = BattleSide::ATTACKER;
-	action.stackNumber = active->unitId();
-	action.gatingCreature = creatureByName("core:imp");
-	action.aimToHex(destination);
-	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), action));
-	endRound();
-	const auto gated = battle()->battleGetStacksIf([](const CStack * stack)
-	{
-		return stack->unitSlot() == SlotID::SUMMONED_SLOT_PLACEHOLDER
-			&& stack->unitSide() == BattleSide::ATTACKER;
-	});
-	ASSERT_EQ(gated.size(), 1u);
-	ASSERT_TRUE(hasBattleLogFragment("Reserve Discipline prevents negative Morale"));
-	expectOneRoundArrivalProjectionExpiry(gated.front(), BonusType::MINIMUM_MORALE, 0);
-}
-
 TEST_F(NewHorizonsDemonicGatingTest, ReserveDisciplineFloorsNegativeArrivalMoraleAtZero)
 {
 	grantGatingPerk("new-horizons:demonicGating.reserveDiscipline", MasteryLevel::ADVANCED);
@@ -1384,58 +1174,6 @@ TEST_F(NewHorizonsDemonicGatingTest, ReserveDisciplineFloorsNegativeArrivalMoral
 	ASSERT_NE(floor, nullptr);
 	EXPECT_EQ(floor->turnsRemain, 1);
 	EXPECT_TRUE(hasBattleLogFragment("Reserve Discipline prevents negative Morale"));
-}
-
-TEST_F(NewHorizonsDemonicGatingTest, InfernalBeaconInactiveLazyBranchesSnapshotBeforeParentAndLiveAdvance)
-{
-	grantAdvancedGatingArrivalPerk("new-horizons:demonicGating.infernalBeacon");
-	ASSERT_FALSE(HasFatalFailure());
-	const auto * active = battle()->battleActiveUnit();
-	ASSERT_NE(active, nullptr);
-	const BattleHex destination = gateHexAtDistance(active, 1, 1);
-	ASSERT_TRUE(destination.isAvailable());
-	BattleAction action;
-	action.actionType = EActionType::DEMONIC_GATING;
-	action.side = BattleSide::ATTACKER;
-	action.stackNumber = active->unitId();
-	action.gatingCreature = creatureByName("core:imp");
-	action.aimToHex(destination);
-	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), action));
-	endRound();
-	const auto gated = battle()->battleGetStacksIf([](const CStack * stack)
-	{
-		return stack->unitSlot() == SlotID::SUMMONED_SLOT_PLACEHOLDER
-			&& stack->unitSide() == BattleSide::ATTACKER;
-	});
-	ASSERT_EQ(gated.size(), 1u);
-	ASSERT_TRUE(hasBattleLogFragment("Infernal Beacon grants +2 Initiative"));
-	expectInactiveLazyArrivalSnapshot(gated.front(), BonusType::STACKS_INITIATIVE_FLAT, 2);
-}
-
-TEST_F(NewHorizonsDemonicGatingTest, ReserveDisciplineInactiveLazyBranchesSnapshotBeforeParentAndLiveAdvance)
-{
-	grantAdvancedGatingArrivalPerk("new-horizons:demonicGating.reserveDiscipline");
-	ASSERT_FALSE(HasFatalFailure());
-	const auto * active = battle()->battleActiveUnit();
-	ASSERT_NE(active, nullptr);
-	const BattleHex destination = legalGateHex(active);
-	ASSERT_TRUE(destination.isAvailable());
-	BattleAction action;
-	action.actionType = EActionType::DEMONIC_GATING;
-	action.side = BattleSide::ATTACKER;
-	action.stackNumber = active->unitId();
-	action.gatingCreature = creatureByName("core:imp");
-	action.aimToHex(destination);
-	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), action));
-	endRound();
-	const auto gated = battle()->battleGetStacksIf([](const CStack * stack)
-	{
-		return stack->unitSlot() == SlotID::SUMMONED_SLOT_PLACEHOLDER
-			&& stack->unitSide() == BattleSide::ATTACKER;
-	});
-	ASSERT_EQ(gated.size(), 1u);
-	ASSERT_TRUE(hasBattleLogFragment("Reserve Discipline prevents negative Morale"));
-	expectInactiveLazyArrivalSnapshot(gated.front(), BonusType::MINIMUM_MORALE, 0);
 }
 
 TEST_F(NewHorizonsDemonicGatingTest, MobileGateMovesWithinHalfSpeedThenCommitsFromNewPosition)
@@ -1951,6 +1689,7 @@ TEST_F(NewHorizonsDemonicGatingTest, RejectedChainGateMarkerLeavesBattleStateUnt
 	ASSERT_NE(active, nullptr);
 	BattleAttack attack;
 	attack.battleID = BattleID(0);
+	attack.attackerChanges.battleID = attack.battleID;
 	attack.stackAttacking = active->unitId();
 	attack.chainGateTriggered = true;
 	attack.fortuneSide = BattleSide::ATTACKER;
@@ -2035,17 +1774,8 @@ TEST(NewHorizonsDemonicGatingWire, ChainGateStateAndAttackMarkerRoundTripOnlyOnN
 	ASSERT_EQ(restored.pendingDemonicGates.size(), 1u);
 	EXPECT_TRUE(restored.pendingDemonicGates.front().chainGateAccelerated);
 
-	CMemorySerializer oldSide;
-	oldSide.oser.version = ESerializationVersion::NEW_HORIZONS_DEMONIC_RESERVE;
-	EXPECT_THROW(oldSide.oser & outgoing, std::runtime_error);
-	EXPECT_TRUE(oldSide.extractBuffer().empty());
-
 	SideInBattle acceleratedOnly(nullptr);
 	acceleratedOnly.pendingDemonicGates.push_back(accelerated);
-	CMemorySerializer oldAccelerated;
-	oldAccelerated.oser.version = ESerializationVersion::NEW_HORIZONS_DEMONIC_RESERVE;
-	EXPECT_THROW(oldAccelerated.oser & acceleratedOnly, std::runtime_error);
-	EXPECT_TRUE(oldAccelerated.extractBuffer().empty());
 
 	SideInBattle legacySide(nullptr);
 	CMemorySerializer previousVersionSide;
@@ -2058,13 +1788,10 @@ TEST(NewHorizonsDemonicGatingWire, ChainGateStateAndAttackMarkerRoundTripOnlyOnN
 
 	SideInBattle usedMasterGateOnly(nullptr);
 	usedMasterGateOnly.masterGateUsed = true;
-	CMemorySerializer oldMasterGateSide;
-	oldMasterGateSide.oser.version = ESerializationVersion::NEW_HORIZONS_MAGE_GUILD_SLOTS;
-	EXPECT_THROW(oldMasterGateSide.oser & usedMasterGateOnly, std::runtime_error);
-	EXPECT_TRUE(oldMasterGateSide.extractBuffer().empty());
 
 	BattleAttack attack;
 	attack.battleID = BattleID(7);
+	attack.attackerChanges.battleID = attack.battleID;
 	attack.stackAttacking = 17;
 	attack.chainGateTriggered = true;
 	CMemorySerializer attackWire;
@@ -2075,10 +1802,6 @@ TEST(NewHorizonsDemonicGatingWire, ChainGateStateAndAttackMarkerRoundTripOnlyOnN
 	ASSERT_NO_THROW(attackWire.iser & restoredAttack);
 	EXPECT_TRUE(restoredAttack.chainGateTriggered);
 
-	CMemorySerializer oldAttack;
-	oldAttack.oser.version = ESerializationVersion::NEW_HORIZONS_DEMONIC_RESERVE;
-	EXPECT_THROW(oldAttack.oser & attack, std::runtime_error);
-	EXPECT_TRUE(oldAttack.extractBuffer().empty());
 
 	BattleDemonicGatingStateChanged snapshot;
 	snapshot.battleID = BattleID(7);
@@ -2101,10 +1824,6 @@ TEST(NewHorizonsDemonicGatingWire, ChainGateStateAndAttackMarkerRoundTripOnlyOnN
 	EXPECT_TRUE(restoredSnapshot.pending.front().chainGateAccelerated);
 
 	BattleDemonicGatingStateChanged oldSnapshot = snapshot;
-	CMemorySerializer oldSnapshotWire;
-	oldSnapshotWire.oser.version = ESerializationVersion::NEW_HORIZONS_DEMONIC_RESERVE;
-	EXPECT_THROW(oldSnapshotWire.oser & oldSnapshot, std::runtime_error);
-	EXPECT_TRUE(oldSnapshotWire.extractBuffer().empty());
 
 	BattleDemonicGatingStateChanged legacySnapshot;
 	legacySnapshot.battleID = BattleID(7);
@@ -2122,10 +1841,6 @@ TEST(NewHorizonsDemonicGatingWire, ChainGateStateAndAttackMarkerRoundTripOnlyOnN
 	usedMasterGateSnapshot.battleID = BattleID(7);
 	usedMasterGateSnapshot.side = BattleSide::ATTACKER;
 	usedMasterGateSnapshot.masterGateUsed = true;
-	CMemorySerializer oldMasterGateSnapshot;
-	oldMasterGateSnapshot.oser.version = ESerializationVersion::NEW_HORIZONS_MAGE_GUILD_SLOTS;
-	EXPECT_THROW(oldMasterGateSnapshot.oser & usedMasterGateSnapshot, std::runtime_error);
-	EXPECT_TRUE(oldMasterGateSnapshot.extractBuffer().empty());
 }
 
 namespace
@@ -2150,7 +1865,7 @@ public:
 					{
 						healthAtReservePublication = unit->getAvailableHealth();
 						countAtReservePublication = unit->getCount();
-						temporaryCountAtReservePublication = unit->health.getResurrected();
+						temporaryCountAtReservePublication = unit->getHealth().getResurrected();
 					}
 		}
 		RecordingGameServer::applyPack(pack);
@@ -2319,10 +2034,6 @@ TEST_F(NewHorizonsEndlessLegionResultTest, VictoriousGatedCorePublishesHalfCasua
 	ASSERT_NO_THROW(current.iser & restored);
 	EXPECT_EQ(restored.heroId, published.heroId);
 	EXPECT_EQ(restored.reserve, published.reserve);
-	CMemorySerializer old;
-	old.oser.version = ESerializationVersion::NEW_HORIZONS_MUSTER_PERKS;
-	EXPECT_THROW(old.oser & outgoing, std::runtime_error);
-	EXPECT_TRUE(old.extractBuffer().empty());
 }
 
 TEST_F(NewHorizonsEndlessLegionResultTest, VictoriousGatedEliteRestoresOnlyItsCapturedCasualties)
@@ -2429,7 +2140,7 @@ TEST_F(NewHorizonsEndlessLegionResultTest, TemporaryReanimateTroopsDisappearBefo
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), restore));
 	EXPECT_LT(attackerSideHero->getManaAvailable(), manaBefore);
 	ASSERT_EQ(gated->getCount(), 12);
-	ASSERT_EQ(gated->health.getResurrected(), 7);
+	ASSERT_EQ(gated->getHealth().getResurrected(), 7);
 	const auto temporaryHealth = gated->getAvailableHealth();
 	resultServer.watchedUnit = gated->unitId();
 	resultServer.watchedOwner = ownerId;

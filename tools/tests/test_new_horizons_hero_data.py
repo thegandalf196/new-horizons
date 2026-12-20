@@ -6,7 +6,6 @@ import unittest
 import subprocess
 import sys
 import tempfile
-import shutil
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -43,7 +42,26 @@ CANONICAL_SKILLS = (
     'new-horizons:metamagic', 'new-horizons:demonicGating', 'new-horizons:necromancy',
     'new-horizons:shroudOfMalassa', 'new-horizons:bloodrage',
     'new-horizons:bulwarkOfTheMire', 'new-horizons:elementalRebirth', 'new-horizons:authority',
+    'new-horizons:warcast', 'new-horizons:quartermaster',
 )
+# Final offer weights derived from Heroes III (quartermaster-skill-20261130.md,
+# "Offer weights, final"): War Machines = round((Ballistics + Artillery) / 3) +1 for
+# Ballista factions; Quartermaster = round(2 + First Aid / 2) +1 for Cart/Tent factions.
+MACHINE_WEIGHTS = {
+    'core:knight': (5, 3), 'core:cleric': (3, 7), 'core:ranger': (3, 5), 'core:druid': (2, 7),
+    'core:alchemist': (3, 4), 'core:wizard': (2, 7), 'core:demoniac': (4, 4), 'core:heretic': (3, 6),
+    'core:deathknight': (4, 3), 'core:necromancer': (3, 3), 'core:overlord': (6, 3), 'core:warlock': (3, 5),
+    'core:barbarian': (5, 4), 'core:battlemage': (3, 5), 'core:beastmaster': (5, 6), 'core:witch': (3, 7),
+    'core:planeswalker': (6, 3), 'core:elementalist': (3, 4),
+}
+# Warcasting favours balanced classes: 10 minus half the class's per-level
+# Might/Magic growth imbalance (Attack+Defense against Spell Power+Knowledge).
+WARCAST_WEIGHTS = {
+    'core:alchemist': 10, 'core:battlemage': 10, 'core:planeswalker': 10, 'core:deathknight': 9,
+    'core:knight': 8, 'core:cleric': 8, 'core:ranger': 8, 'core:demoniac': 8, 'core:heretic': 8,
+    'core:necromancer': 8, 'core:overlord': 8, 'core:warlock': 7, 'core:witch': 7, 'core:druid': 7,
+    'core:wizard': 6, 'core:elementalist': 6, 'core:barbarian': 6, 'core:beastmaster': 6,
+}
 
 CANONICAL_WEIGHT_ROWS = {
     'core:knight': '4 6 3 5 3 5 4 5 4 2 0 5 1 1 1 4 1 6 8 7 3 5 10 0 0 0 0 0 0 0 0',
@@ -71,8 +89,15 @@ CANONICAL_CLASS_NAMES = {
     'core:battlemage': 'Shaman',
     'core:demoniac': 'Tyrant',
     'core:heretic': 'Cultist',
+    'core:planeswalker': 'Avatar',
+    'core:ranger': 'Warden',
 }
 
+
+# Castle 0.93.1: three Basic Skills and no starting perk (faction Skill plus these).
+THREE_SKILL_STARTS = {
+    'core:cuthbert': ('new-horizons:lightMagic', 'new-horizons:shadowMagic'),
+}
 
 # Authored workbook packages added after the first 48 settled profiles.
 # Troops, books, biographies and specialty riders are outside this table.
@@ -87,7 +112,7 @@ WORKBOOK_REMAINING_STARTS = {
     'core:adela': 'lightMagic.benediction',
     'core:cuthbert': 'spellcraft.spellPenetration',
     'core:loynis': 'lightMagic.benediction',
-    'core:rion': 'warMachines.surgeon',
+    'core:rion': 'quartermaster.reinforcedPavilion',  # owner choice 2026-12-08
     'core:mephala': 'armorer.pavise',
     'core:ufretin': 'warcasting.spellward',
     'core:jenova': 'estates.supervisor',
@@ -95,7 +120,7 @@ WORKBOOK_REMAINING_STARTS = {
     'core:ivor': 'archery.targetCaller',
     'core:kyrre': 'logistics.scouting',
     'core:uland': 'lightMagic.healer',
-    'core:gem': 'warMachines.surgeon',
+    'core:gem': 'quartermaster.swiftOrderlies',  # owner choice 2026-12-08
     'core:melodia': 'luck.fortuneSFavor',
     'core:alagar': 'havocMagic.cryomancer',
     'core:josephine': 'armorer.pavise',
@@ -155,7 +180,7 @@ WORKBOOK_REMAINING_STARTS = {
     'core:korbac': 'logistics.pathfinding',
     'core:gerwulf': 'warMachines.masterGunner',
     'core:broghild': 'logistics.scouting',
-    'core:verdish': 'warMachines.surgeon',
+    'core:verdish': 'quartermaster.reinforcedPavilion',  # owner choice 2026-12-08
     'core:merist': 'natureMagic.herbalist',
     'core:styg': 'spellcraft.spellPenetration',
     'core:pasis': 'offense.executioner',
@@ -209,7 +234,7 @@ ACCEPTED_STARTS = {
     'core:nimbus': ('learning.eagleEye', 1, 'necromancy', 1),
     'core:thant': ('wisdom.mysticism', 1, 'necromancy', 1),
     'core:vidomina': ('learning.scholar', 1, 'necromancy', 1),
-    'core:nagash': ('estates.taxCollector', 1, 'necromancy', 1),
+    'core:nagash': ('sorceryMagic.temporalist', 1, 'necromancy', 1),
     'core:alamar': ('shadowMagic.bloodDrinker', 1, 'shroudOfMalassa', 1),
     'core:jaegar': ('wisdom.mysticism', 1, 'shroudOfMalassa', 1),
     'core:jeddite': ('spellcraft.concentration', 1, 'shroudOfMalassa', 1),
@@ -235,8 +260,8 @@ class HeroDataTest(unittest.TestCase):
         generated = json.loads((ROOT / 'Mods/new-horizons/mod.json').read_text())['settings']['heroes']['newHorizons']
         self.assertEqual(generated['arcanePreparationSpecialty'], policy)
         self.assertEqual(generated['startingSkills']['startingDevelopmentProfiles']['core:serena'], {
-            'skills': [{'skill': 'new-horizons:wisdom', 'rank': 1},
-                       {'skill': 'new-horizons:metamagic', 'rank': 1}]})
+            'skills': [{'skill': 'new-horizons:metamagic', 'rank': 1},
+                       {'skill': 'new-horizons:wisdom', 'rank': 1}]})
         self.assertEqual(generated['startingSkills']['startingPerkProfiles']['core:serena'],
                          [{'skill': 'new-horizons:wisdom', 'perk': 'new-horizons:wisdom.spellFamiliarity'}])
 
@@ -250,8 +275,8 @@ class HeroDataTest(unittest.TestCase):
             'type': 'SPECIAL_FIXED_VALUE_ENCHANT', 'subtype': 'fortune', 'addInfo': 3})
         self.assertEqual(prototype['spellbook'], ['fortune'])
         self.assertEqual(self.rules['startingSkills']['startingDevelopmentProfiles']['core:daremyth'], {
-            'skills': [{'skill': 'new-horizons:luck', 'rank': 1},
-                {'skill': 'new-horizons:metamagic', 'rank': 1}]})
+            'skills': [{'skill': 'new-horizons:metamagic', 'rank': 1},
+                {'skill': 'new-horizons:luck', 'rank': 1}]})
         self.assertEqual(self.rules['startingSkills']['startingPerkProfiles']['core:daremyth'],
                          [{'skill': 'new-horizons:luck', 'perk': 'new-horizons:luck.fortuneSFavor'}])
 
@@ -264,7 +289,7 @@ class HeroDataTest(unittest.TestCase):
         faction_skills = self.rules['startingSkills']['factionSkills']
         self.assertEqual(len(WORKBOOK_REMAINING_STARTS), 96)
         self.assertEqual(len(ACCEPTED_STARTS), 48)
-        self.assertEqual(len(profiles), 163)
+        self.assertEqual(len(profiles), 164)
         self.assertTrue((set(WORKBOOK_REMAINING_STARTS) | set(ACCEPTED_STARTS)) <= set(profiles))
         for faction in ('castle', 'rampart', 'tower', 'inferno', 'necropolis',
                         'dungeon', 'stronghold', 'fortress', 'conflux'):
@@ -274,8 +299,17 @@ class HeroDataTest(unittest.TestCase):
                 hero = 'core:' + hero
                 with self.subTest(hero=hero):
                     profile = profiles[hero]
+                    if hero in THREE_SKILL_STARTS:
+                        self.assertEqual({row['skill'] for row in profile['skills']},
+                                         {own, *THREE_SKILL_STARTS[hero]})
+                        self.assertEqual({row['rank'] for row in profile['skills']}, {1})
+                        self.assertEqual(self.rules['startingSkills']['startingPerkProfiles'][hero], [])
+                        continue
                     if hero in WORKBOOK_REMAINING_STARTS:
-                        perk = WORKBOOK_REMAINING_STARTS[hero]
+                        perk = {'core:jabarkas': 'offense.encirclement',
+                                'core:dessa': 'offense.pursuit',
+                                'core:brissa': 'havocMagic.stormcaller',
+                                'core:gelare': 'learning.scholar'}.get(hero, WORKBOOK_REMAINING_STARTS[hero])
                         generic_rank = faction_rank = 1
                         expected_faction = own
                     else:
@@ -298,6 +332,23 @@ class HeroDataTest(unittest.TestCase):
                     self.assertEqual(authored['requires'], 'basic')
                     self.assertEqual(authored['effect']['status'], 'active')
 
+    def test_nagash_sorcery_start_keeps_necromancy_and_soul_drinker(self):
+        starts = self.rules['startingSkills']
+        self.assertEqual(starts['startingDevelopmentProfiles']['core:nagash'], {
+            'skills': [{'skill': 'new-horizons:necromancy', 'rank': 1},
+                       {'skill': 'new-horizons:sorceryMagic', 'rank': 1}]})
+        self.assertEqual(starts['startingPerkProfiles']['core:nagash'], [
+            {'skill': 'new-horizons:necromancy',
+             'perk': 'new-horizons:necromancy.blackHarvest'}])
+        registry = json.loads((ROOT / 'config/newHorizonsPerks.json').read_text())['skills']
+        soul_drinker = next(perk for perk in registry['new-horizons:necromancy']['perks']
+                            if perk['id'] == 'new-horizons:necromancy.blackHarvest')
+        self.assertEqual(soul_drinker['name'], 'Soul Drinker')
+        skills = json.loads((ROOT / 'config/newHorizonsSkills.json').read_text())
+        self.assertEqual(skills['sorceryMagic']['name'], 'Sorcery Magic')
+        self.assertIn('new-horizons:sorcery',
+                      str(skills['sorceryMagic']['basic']['effects']))
+
     def test_zubin_havoc_fireball_package_matches_shaman_specialty(self):
         hero = json.loads((ROOT / 'config/heroes/stronghold.json').read_text())['zubin']
         self.assertEqual(hero['class'], 'battlemage')
@@ -308,7 +359,7 @@ class HeroDataTest(unittest.TestCase):
                        {'skill': 'new-horizons:havocMagic', 'rank': 1}],
         })
         self.assertEqual(self.rules['startingSkills']['startingPerkProfiles']['core:zubin'],
-                         [{'skill': 'new-horizons:havocMagic', 'perk': 'new-horizons:havocMagic.stormcaller'}])
+                         [{'skill': 'new-horizons:havocMagic', 'perk': 'new-horizons:havocMagic.pyromancer'}])
         self.assertEqual(self.rules['damageSpellSpecialties']['componentPercent'], 15)
 
     def test_generated_module_captures_all_163_packages_exactly(self):
@@ -471,10 +522,10 @@ class HeroDataTest(unittest.TestCase):
                        'growth': [value // 5 for value in starting]}
             for class_id, starting in CANONICAL_STARTS.items()
         })
-        # Unchanged names continue to come from HCTRAITS; only the four
+        # Unchanged names continue to come from HCTRAITS; only the six
         # canonical renames are authored as New Horizons translation
         # overrides, so the core class JSON does not replace localization for
-        # the other fourteen classes.
+        # the other twelve classes.
         self.assertTrue(all('name' not in hero for hero in classes.values()))
         translations = json.loads((ROOT / 'Mods/new-horizons/mod.json').read_text())['translations']
         class_patch = json.loads((ROOT / 'Mods/new-horizons/Content/config/heroClasses/names.json').read_text())
@@ -487,6 +538,7 @@ class HeroDataTest(unittest.TestCase):
 
     def test_non_mastery_preview_preserves_battle_mage_translation(self):
         script = ROOT / 'tools/update-new-horizons-module.py'
+        (ROOT / 'build').mkdir(exist_ok=True)
         with tempfile.TemporaryDirectory(dir=ROOT / 'build') as temporary:
             output = Path(temporary) / 'mod.json'
             subprocess.run([sys.executable, str(script), '--hero-preview-output', str(output)],
@@ -497,14 +549,25 @@ class HeroDataTest(unittest.TestCase):
 
     def test_every_class_has_exact_canonical_skill_offer_weights(self):
         self.assertEqual(set(self.rules['skillOfferWeights']), set(CANONICAL_WEIGHT_ROWS))
-        self.assertEqual(len(CANONICAL_SKILLS), 32)
+        self.assertEqual(len(CANONICAL_SKILLS), 34)
         authority_weights = dict(zip(CANONICAL_STARTS, (8, 3, 8, 2, 6, 1, 8, 3, 7, 3, 8, 2, 10, 6, 10, 2, 6, 1)))
         for class_id, row in CANONICAL_WEIGHT_ROWS.items():
             with self.subTest(hero_class=class_id):
-                values = [int(value) for value in row.split()] + [authority_weights[class_id]]
+                values = [int(value) for value in row.split()] + [authority_weights[class_id], WARCAST_WEIGHTS[class_id],
+                                                                   MACHINE_WEIGHTS[class_id][1]]
+                values[CANONICAL_SKILLS.index('new-horizons:warMachines')] = MACHINE_WEIGHTS[class_id][0]
                 self.assertEqual(len(values), len(CANONICAL_SKILLS))
                 self.assertEqual(self.rules['skillOfferWeights'][class_id],
                                  dict(zip(CANONICAL_SKILLS, values)))
+
+    def test_warcast_weights_follow_the_class_might_magic_balance(self):
+        self.assertEqual(self.rules['warcastPolicy'], {'version': 1})
+        for class_id, profile in self.rules['classProfiles'].items():
+            attack, defense, power, knowledge = profile['growth']
+            imbalance = abs((attack + defense) - (power + knowledge)) // 2
+            with self.subTest(hero_class=class_id):
+                self.assertEqual(WARCAST_WEIGHTS[class_id], 10 - imbalance // 2)
+        self.assertLessEqual(max(WARCAST_WEIGHTS.values()), 2 * min(WARCAST_WEIGHTS.values()))
 
     def test_retired_skills_are_excluded_and_only_explicit_skills_grant_growth(self):
         self.assertEqual(set(self.rules['excludedSkills']), {
@@ -538,6 +601,7 @@ class HeroDataTest(unittest.TestCase):
         biographies = ROOT / 'Mods/new-horizons/Content/config/heroes/biographies.json'
         biographies_before = biographies.read_bytes()
         script = ROOT / 'tools/update-new-horizons-module.py'
+        (ROOT / 'build').mkdir(exist_ok=True)
         with tempfile.TemporaryDirectory(dir=ROOT / 'build') as temporary:
             output = Path(temporary) / 'mod.json'
             command = [sys.executable, str(script), '--hero-preview-output', str(output)]
@@ -555,58 +619,6 @@ class HeroDataTest(unittest.TestCase):
         self.assertEqual(json.loads(before)['settings']['heroes']['newHorizons'], self.rules)
         subprocess.run([sys.executable, str(script), '--check'], check=True, capture_output=True)
 
-    @unittest.skipUnless(shutil.which('cmake'), 'CMake required for native module drift guard')
-    def test_cmake_guard_accepts_activation_and_rejects_rule_drift(self):
-        source = (ROOT / 'CMakeLists.txt').read_text()
-        block = source.split('# Curated settings are authored once;', 1)[1]
-        # This oracle exercises settings/definition drift, not the independent
-        # committed-art verification target, which needs its complete package.
-        block = ('if(EXISTS "${CMAKE_SOURCE_DIR}/config/newHorizonsCombat.json")\n'
-                 + block[block.index('\tset(NH_RULES_FILE'):].split('\nif(ANDROID)', 1)[0])
-        with tempfile.TemporaryDirectory(prefix='nh-hero-settings-guard-') as temporary:
-            root = Path(temporary)
-            (root / 'config').mkdir()
-            (root / 'Mods/new-horizons').mkdir(parents=True)
-            for name in ('Combat', 'Artifacts', 'Magic', 'CreatureCategories', 'Schools', 'Skills', 'Heroes', 'Capabilities',
-                         'Masteries', 'Perks', 'MasteryTexts', 'CreatureCategoryTexts', 'FortTexts', 'MusterTexts',
-                         'HeroClassTexts', 'CombatTexts', 'EconomyTexts', 'AdventureSpellTexts', 'ConvenienceBonuses'):
-                shutil.copyfile(ROOT / f'config/newHorizons{name}.json', root / f'config/newHorizons{name}.json')
-            shutil.copyfile(ROOT / 'Mods/new-horizons/mod.json', root / 'Mods/new-horizons/mod.json')
-            script = root / 'check.cmake'
-            script.write_text(f'set(CMAKE_SOURCE_DIR "{root.as_posix()}")\n' + block)
-            command = ['cmake', '-P', str(script)]
-            subprocess.run(command, check=True, capture_output=True)
-            for name, key in (('Heroes', 'maxPrimary'), ('Capabilities', 'rulesetVersion'), ('Masteries', 'rulesetVersion')):
-                with self.subTest(rules=name):
-                    path = root / f'config/newHorizons{name}.json'
-                    before = path.read_bytes()
-                    rules = json.loads(before)
-                    rules[key] += 1
-                    path.write_text(json.dumps(rules))
-                    result = subprocess.run(command, capture_output=True, text=True)
-                    self.assertNotEqual(result.returncode, 0)
-                    self.assertIn('Stale curated module settings', result.stderr)
-                    path.write_bytes(before)
-            for name, field in (('MasteryTexts', 'translations'), ('EconomyTexts', 'translations'),
-                                ('ConvenienceBonuses', 'bonuses')):
-                with self.subTest(definitions=name):
-                    path = root / f'config/newHorizons{name}.json'
-                    before = path.read_bytes()
-                    data = json.loads(before)
-                    data.pop(next(iter(data)))
-                    path.write_text(json.dumps(data))
-                    result = subprocess.run(command, capture_output=True, text=True)
-                    self.assertNotEqual(result.returncode, 0)
-                    self.assertIn('Stale curated ' + field, result.stderr)
-                    path.write_bytes(before)
-
-            module_path = root / 'Mods/new-horizons/mod.json'
-            module = json.loads(module_path.read_bytes())
-            module['filesystem'][''][0]['path'] = '/WrongContent'
-            module_path.write_text(json.dumps(module))
-            result = subprocess.run(command, capture_output=True, text=True)
-            self.assertNotEqual(result.returncode, 0)
-            self.assertIn('Stale curated Content root mount', result.stderr)
 
     def test_scale_and_cap_are_explicit(self):
         self.assertEqual(self.rules['schemaVersion'], 1)

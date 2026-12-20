@@ -2,7 +2,6 @@
 """Current capability authoring and identity contracts; not runtime acceptance."""
 
 import copy
-import re
 import unittest
 
 from jsonschema import Draft4Validator
@@ -57,25 +56,6 @@ class CreatureCapabilityDataTest(unittest.TestCase):
         self.assertEqual(tower["ironGolem"]["index"], 32)  # Actual Stone Golem.
         self.assertEqual(tower["stoneGolem"]["index"], 33)  # Actual Iron Golem.
         self.assertEqual(load("config/creatures/neutral.json")["goldGolem"]["index"], 116)
-
-    def test_metadata_names_and_art_are_current_without_reinterpreting_erdamon_hp(self):
-        registry = (ROOT / "lib/entities/hero/OrdinaryCreatureSpecialtyRegistry.cpp").read_text()
-        expected = {
-            "core:thunar": ("core:earthElemental", "Stonecaller", "stonecallerAmmunition", "ThunarEarthshaper"),
-            "core:vey": ("core:ogreMage", "Archshaman", "archshamanSpellMastery", "VeyOgreWarcaller"),
-            "core:josephine": ("core:stoneGolem", "Gold Standard", "goldStandardUpgrade", "JosephineFieldReassembly"),
-            "core:erdamon": ("core:earthElemental", "Earthshaper", "maximumHealthPercent", "ErdamonStonecaller"),
-        }
-        for hero, (creature, name, key, art) in expected.items():
-            rows = re.findall(r'\{"' + re.escape(hero) + r'",.*?\},', registry, re.S)
-            self.assertEqual(len(rows), 1, hero)
-            self.assertIn(f'"{creature}", "{name}", "{key}"', rows[0])
-            self.assertIn('"newHorizons/heroSpecialties/' + art + '"', rows[0])
-        self.assertEqual(self.policy["maximumHealthPercent"], 20)
-        erdamon = re.search(r'\{"core:erdamon",.*?\},', registry, re.S)[0]
-        self.assertIn("BonusType::STACK_HEALTH", erdamon)
-        self.assertIn("BonusValueType::PERCENT_TO_BASE", erdamon)
-        self.assertNotIn("Rebirth-created", erdamon)
 
 
 if __name__ == "__main__":

@@ -108,7 +108,12 @@ void CBattleQuery::onRemoval(PlayerColor color)
 	// In that case, defer level-up prompts until the object applies its battle result.
 	// In multi-player battles, also wait until this battle query is removed for all players.
 	if(!hasPendingBattleOrVisitQueries())
+	{
 		completeDeferredLevelUps();
+		// Progression that waited for the results of this battle continues for both sides.
+		for(const auto & player : players)
+			gh->resumeMasteryQueries(player);
+	}
 }
 
 void CBattleQuery::onExposure(QueryPtr topQuery)

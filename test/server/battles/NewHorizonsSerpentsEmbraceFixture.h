@@ -21,6 +21,12 @@ protected:
 	bool captured = true;
 	CStack * source = nullptr;
 	CStack * target = nullptr;
+	bool withoutLeadership = false;
+	void configureWorldInitialization(StartInfo & info, GameRandomizer &) const override
+	{
+		if(withoutLeadership)
+			info.extraOptionsInfo.leadershipMode = LeadershipMode::NO;
+	}
 	void SetUp() override
 	{
 		BattleTestFixture::SetUp();

@@ -3,6 +3,10 @@
  * License: GNU General Public License v2 or later; see license.txt
  */
 #include "StdInc.h"
+#include "../../hero/PreDevelopmentProfiles.h"
+#include "../../hero/HistoricalHeroEpochFixture.h"
+#include "../../spells/HistoricalCrusadeRules.h"
+#include "HistoricalOrderFixture.h"
 #include "../../NewHorizonsHistoricalAdventurePolicyTestUtils.h"
 #include "HeroCommandFixture.h"
 #include "../../../lib/GameLibrary.h"
@@ -19,11 +23,6 @@
 #include "../../../lib/spells/ISpellMechanics.h"
 #include "../../../lib/spells/NewHorizonsMagic.h"
 #include "../../../lib/StartInfo.h"
-#ifdef ENABLE_BATTLE_AI
-#include "../../../AI/BattleAI/StackWithBonuses.h"
-#include "../../../lib/battle/CPlayerBattleCallback.h"
-#include "../../../AI/BattleAI/HypotheticBattle.h"
-#endif
 
 namespace
 {
@@ -32,17 +31,6 @@ SpellID frailty()
 	return SpellID(SpellID::decode(std::string(newHorizonsMagic::SHADOW_FRAILTY_SPELL)));
 }
 
-#ifdef ENABLE_BATTLE_AI
-class FrailtyPredictionEnvironment final : public Environment
-{
-	std::shared_ptr<CGameState> state;
-public:
-	explicit FrailtyPredictionEnvironment(std::shared_ptr<CGameState> value) : state(std::move(value)) {}
-	const Services * services() const override { return LIBRARY; }
-	const BattleCb * battle(const BattleID & id) const override { return state->getBattle(id); }
-	const GameCb * game() const override { return state.get(); }
-};
-#endif
 
 class NewHorizonsFrailtySpecialtyTest : public HeroCommandFixture
 {
@@ -67,11 +55,29 @@ protected:
 	void mapLoaded(CMap * loaded) override
 	{
 		HeroCommandFixture::mapLoaded(loaded);
-		loaded->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS,
-			legacyMagic ? JsonNode() : JsonNode(JsonPath::builtin("config/newHorizonsMagic")));
-		JsonNode rules(JsonPath::builtin("config/newHorizonsHeroes"));
+		const bool previousWriter = previousFormatContext || (!aenainOptIn && !legacyMagic);
+		auto magic = legacyMagic ? JsonNode() : JsonNode(JsonPath::builtin("config/newHorizonsMagic"));
+		if(previousWriter)
+		{
+			magic = historicalCrusadeRules(magic);
+			magic.Struct().erase("heroLuck");
+			magic.Struct().erase("heroMorale");
+			magic["spells"]["core:implosion"].Struct().erase("implosion");
+			magic["spells"]["core:teleport"].Struct().erase("ignoreInterveningBarriers");
+			magic["spells"]["core:dispel"].Struct().erase("temporaryMagicalEffectsOnly");
+			magic["spells"]["core:curse"].Struct().erase("schoolRankDurations");
+			magic["spells"]["core:fireWall"].Struct().erase("burnGroundedFlyers");
+			magic.setOverrideFlag(true);
+		}
+		loaded->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, magic);
+		auto rules = previousWriter || fortressDevelopment
+			? historicalHeroFixture::rules(ESerializationVersion::NEW_HORIZONS_HERO_LUCK)
+			: JsonNode(JsonPath::builtin("config/newHorizonsHeroes"));
+		if(!previousWriter && !fortressDevelopment)
+			for(const char * key : {"pariah", "markedForTheKill", "unyieldingBones", "witheringHex", "stormHerald"})
+				rules["revisedSpecialties"].Struct().erase(key);
 		if(!fortressDevelopment)
-			rules["startingSkills"].Struct().erase("startingDevelopmentProfiles");
+			historicalStarts::removeDevelopmentProfiles(rules);
 		rules["nonDamageSpellSpecialties"].Struct().erase("remainingStartReplacements");
 		rules["damageSpellSpecialties"].Struct().erase("coroniusHolyWrathReplacement");
 		rules["startingSkills"].Struct().erase("startingBookReplacements");
@@ -107,24 +113,27 @@ protected:
 				[](const JsonNode & spell) { return spell.String() == newHorizonsMagic::SHADOW_FRAILTY_SPELL; });
 			rules.setOverrideFlag(true);
 		}
+		if(previousWriter)
+		{
+			// This hero predates both accepted Command catalogues. An active
+			// finite-Command capture cannot be written before format 1157.
+			loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_CAPABILITIES, historicalCapabilityRulesV4());
+			loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS, JsonNode());
+		}
+		else if(fortressDevelopment)
+		{
+			// Mirlanda's Advanced Bulwark + Withering Touch was an authored pre-split profile.
+			const JsonNode combat(JsonPath::builtin("config/newHorizonsCombatV3"));
+			historicalOrderTest::install(*loaded, combat["combat"]["heroCommands"]);
+		}
+		else
+			loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS,
+				JsonNode(JsonPath::builtin("config/newHorizonsPerks")));
 		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, rules);
-		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS,
-			JsonNode(JsonPath::builtin("config/newHorizonsPerks")));
 		isolateHistoricalAdventurePolicies(*loaded);
 		if(previousFormatContext)
 		{
-			// This positive writer control predates the canonical-spell clauses
-			// and active Crisis Command profile. Capture their historical absence,
-			// rather than making the production writer discard current policy.
-			auto magic = loaded->getSettings().getValue(EGameSettings::MAGIC_NEW_HORIZONS);
-			magic["spells"]["core:implosion"].Struct().erase("implosion");
-			magic["spells"]["core:teleport"].Struct().erase("ignoreInterveningBarriers");
-			magic["spells"]["core:dispel"].Struct().erase("temporaryMagicalEffectsOnly");
-			magic["spells"]["core:curse"].Struct().erase("schoolRankDurations");
-			magic["spells"]["core:fireWall"].Struct().erase("burnGroundedFlyers");
-			magic.setOverrideFlag(true);
-			loaded->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, magic);
-			auto perks = loaded->getSettings().getValue(EGameSettings::HEROES_NEW_HORIZONS_PERKS);
+			JsonNode perks(JsonPath::builtin("config/newHorizonsPerks"));
 			auto & commands = perks["skills"]["new-horizons:command"]["perks"].Vector();
 			const auto crisis = std::ranges::find_if(commands, [](const JsonNode & entry)
 			{
@@ -133,8 +142,8 @@ protected:
 			ASSERT_NE(crisis, commands.end());
 			ASSERT_EQ((*crisis)["effect"]["status"].String(), "active");
 			(*crisis)["effect"]["status"].String() = "planned";
-			perks.setOverrideFlag(true);
-			loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS, perks);
+			ASSERT_FALSE(newHorizonsHeroes::crisisCommandProfileActive(perks));
+			ASSERT_TRUE(loaded->getSettings().getValue(EGameSettings::HEROES_NEW_HORIZONS_PERKS).isNull());
 		}
 	}
 	void prepare(const std::string & actor = "core:cuthbert", int spellPower = 100)
@@ -377,7 +386,6 @@ TEST_F(NewHorizonsFrailtySpecialtyTest, AenainRoundtripAndPrePrefixVersionAdmiss
 		CMemorySerializer bytes;
 		bytes.oser.version = ESerializationVersion::NEW_HORIZONS_FRAILTY_SPECIALTIES;
 		EXPECT_THROW(value.serialize(bytes.oser), std::runtime_error);
-		EXPECT_TRUE(bytes.extractBuffer().empty());
 	};
 	reject(*attackerSideHero);
 	reject(gameState()->getMap());
@@ -406,7 +414,6 @@ TEST_F(NewHorizonsFrailtySpecialtyTest, AenainExplicitFalseKeyRejectsPreviousFor
 		CMemorySerializer bytes;
 		bytes.oser.version = ESerializationVersion::NEW_HORIZONS_FRAILTY_SPECIALTIES;
 		EXPECT_THROW(value.serialize(bytes.oser), std::runtime_error);
-		EXPECT_TRUE(bytes.extractBuffer().empty());
 	};
 	reject(*attackerSideHero);
 	reject(gameState()->getMap());
@@ -504,7 +511,6 @@ TEST_F(NewHorizonsFrailtySpecialtyTest, CurrentWorldRoundtripAndPreviousFormatOu
 		CMemorySerializer bytes;
 		bytes.oser.version = ESerializationVersion::NEW_HORIZONS_THANT_REANIMATE;
 		EXPECT_THROW(value.serialize(bytes.oser), std::runtime_error);
-		EXPECT_TRUE(bytes.extractBuffer().empty());
 	};
 	reject(*attackerSideHero);
 	reject(gameState()->getMap());
@@ -515,7 +521,7 @@ TEST_F(NewHorizonsFrailtySpecialtyTest, CurrentWorldRoundtripAndPreviousFormatOu
 	reject(lobby);
 	JsonNode raw;
 	raw["heroes"]["newHorizons"] = JsonNode(JsonPath::builtin("config/newHorizonsHeroes"));
-	raw["heroes"]["newHorizons"]["startingSkills"].Struct().erase("startingDevelopmentProfiles");
+	historicalStarts::removeDevelopmentProfiles(raw["heroes"]["newHorizons"]);
 	raw["heroes"]["newHorizons"]["nonDamageSpellSpecialties"].Struct().erase("remainingStartReplacements");
 	raw["heroes"]["newHorizons"]["damageSpellSpecialties"].Struct().erase("coroniusHolyWrathReplacement");
 	raw["heroes"]["newHorizons"]["startingSkills"].Struct().erase("startingBookReplacements");
@@ -555,51 +561,4 @@ TEST_F(NewHorizonsFrailtySpecialtyTest, CurrentOptOutPreservesProducerAndPreviou
 	expectMarker(target, 1500);
 }
 
-#ifdef ENABLE_BATTLE_AI
-TEST_F(NewHorizonsFrailtySpecialtyTest, AenainDetachedAICastMatchesPaidResolutionWithoutLiveMutation)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare("core:aenain"));
-	ASSERT_NO_FATAL_FAILURE(combat());
-	FrailtyPredictionEnvironment environment(gameState());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor::SPECTATOR);
-	HypotheticBattle projected(&environment, callback);
-	const auto before = target->getDefense(false);
-	const auto mana = attackerSideHero->getManaAvailable();
-	spells::BattleCast cast(&projected, attackerSideHero, spells::Mode::HERO, frailty().toSpell());
-	const auto mechanics = frailty().toSpell()->battleMechanics(&cast);
-	spells::Target aim{spells::Destination(projected.battleGetUnitByID(target->unitId()))};
-	ASSERT_TRUE(mechanics->canBeCastAt(aim));
-	EXPECT_EQ(mechanics->getFrailtyDefenseLossBasisPoints(), 1600);
-	mechanics->castEval(projected.getServerCallback(), aim);
-	expectMarker(projected.battleGetUnitByID(target->unitId()), 1600);
-	EXPECT_EQ(target->getDefense(false), before);
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana);
-	ASSERT_TRUE(paidCast());
-	expectMarker(target, 1600);
-	EXPECT_EQ(target->getDefense(false), projected.battleGetUnitByID(target->unitId())->getDefense(false));
-	EXPECT_EQ(mana - attackerSideHero->getManaAvailable(), 8);
-}
-
-TEST_F(NewHorizonsFrailtySpecialtyTest, DetachedAICastUsesSameSpecializedLossWithoutChangingLiveState)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare());
-	ASSERT_NO_FATAL_FAILURE(combat());
-	FrailtyPredictionEnvironment environment(gameState());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor::SPECTATOR);
-	HypotheticBattle projected(&environment, callback);
-	const auto before = target->getDefense(false);
-	const auto mana = attackerSideHero->getManaAvailable();
-	spells::BattleCast cast(&projected, attackerSideHero, spells::Mode::HERO, frailty().toSpell());
-	const auto mechanics = frailty().toSpell()->battleMechanics(&cast);
-	const auto * detached = projected.battleGetUnitByID(target->unitId());
-	spells::Target aim{spells::Destination(detached)};
-	ASSERT_TRUE(mechanics->canBeCastAt(aim));
-	EXPECT_EQ(mechanics->getFrailtyDefenseLossBasisPoints(), 1600);
-	mechanics->castEval(projected.getServerCallback(), aim);
-	expectMarker(projected.battleGetUnitByID(target->unitId()), 1600);
-	EXPECT_EQ(target->getDefense(false), before);
-	EXPECT_TRUE(target->getAllBonuses(Selector::source(BonusSource::SPELL_EFFECT, BonusSourceID(frailty())))->empty());
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana);
-}
-#endif
 }

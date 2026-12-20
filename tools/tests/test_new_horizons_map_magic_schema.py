@@ -4,7 +4,12 @@
 import copy
 import unittest
 
-from test_new_horizons_content import legacy_rules, load
+if __package__:
+    from .test_new_horizons_content import legacy_rules, load
+    from .test_new_horizons_magic_v2_data import magic_v2_rules
+else:
+    from test_new_horizons_content import legacy_rules, load
+    from test_new_horizons_magic_v2_data import magic_v2_rules
 
 try:
     from jsonschema import Draft4Validator
@@ -22,21 +27,7 @@ class MapMagicSchemaTest(unittest.TestCase):
         ])
         self.validator = Draft4Validator(self.schema, registry=registry)
         self.v3 = load('config/newHorizonsMagic.json')
-        self.v2 = copy.deepcopy(self.v3)
-        self.v2['rulesetVersion'] = 2
-        self.v2.pop('schoolRankPowerCoefficientPercent')
-        self.v2.pop('spellcraftEfficiencyPercent', None)
-        for key in ('morale', 'creatureAbilities', 'protectedAdventureBarriers', 'heroLuck', 'heroMorale'):
-            self.v2.pop(key, None)
-        for spell in ('core:waterWalk', 'core:fly'):
-            self.v2['adventureSpells'][spell].pop('requireLegalDayEnd', None)
-        for row in self.v2['spells'].values():
-            for key in ('selectedPlacement', 'earthquake', 'structures', 'heroAccess', 'restoration',
-                        'propagationLimit', 'implosion', 'ignoreInterveningBarriers',
-                        'temporaryMagicalEffectsOnly', 'schoolRankDurations', 'burnGroundedFlyers'):
-                row.pop(key, None)
-        self.v2['spells'] = {key: row for key, row in self.v2['spells'].items()
-                             if 'variant' not in row}
+        self.v2 = magic_v2_rules(self.v3)
         self.v1 = legacy_rules(self.v3)
 
     def test_schema_and_explicit_legacy_contexts(self):

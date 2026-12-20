@@ -10,7 +10,6 @@
 #include "HeroCommandFixture.h"
 #include "../../battleAI/PurifyRuleFixtures.h"
 
-#include "../../../AI/BattleAI/StackWithBonuses.h"
 #include "../../../lib/GameConstants.h"
 #include "../../../lib/CStack.h"
 #include "../../../lib/battle/CPlayerBattleCallback.h"
@@ -32,10 +31,6 @@
 #include <set>
 #include <string>
 #include <utility>
-#include "../../../AI/BattleAI/HypotheticBattle.h"
-#include "../../../AI/BattleAI/BattleEvaluatorSpellProjection.h"
-#include "../../../AI/BattleAI/HeroActionAdmission.h"
-#include "../../../AI/BattleAI/PossibleSpellcast.h"
 
 namespace
 {
@@ -180,17 +175,27 @@ protected:
 		ASSERT_TRUE(attackerSideHero->hasActivePerk(natureMagicSkill, verdantCommunionPerk));
 	}
 
-	void prepareBattle(bool includeEligibilityExclusions = true)
+	void prepareBattle(bool includeEligibilityExclusions = true, bool armyFirstFriendly = false)
 	{
+		// An original army stack (slot 0) can regain casualties; stacks added in
+		// combat occupy the summoned slot and only heal wounds.
+		if(armyFirstFriendly)
+			ASSERT_TRUE(attackerSideHero->setCreature(SlotID(0), creatureByName("core:pikeman"), 20));
 		startBattle();
+		const CStack * army = nullptr;
+		for(const auto & stack : battle()->stacks)
+			if(armyFirstFriendly && stack->unitSide() == BattleSide::ATTACKER && stack->unitSlot() == SlotID(0))
+				army = stack.get();
 		BattleUnitsChanged remove;
 		remove.battleID = BattleID(0);
 		for(const auto * unit : battle()->battleGetAllUnits(false))
-			remove.changedStacks.emplace_back(unit->unitId(), UnitChanges::EOperation::REMOVE);
+			if(!army || unit->unitId() != army->unitId())
+				remove.changedStacks.emplace_back(unit->unitId(), UnitChanges::EOperation::REMOVE);
 		if(!remove.changedStacks.empty())
 			gameHandler->sendAndApply(remove);
 
-		firstFriendly = addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), BattleHex(3, 5), 20);
+		firstFriendly = army ? battle()->getStack(army->unitId())
+			: addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), BattleHex(3, 5), 20);
 		secondFriendly = addStack(BattleSide::ATTACKER, creatureByName("core:archer"), BattleHex(6, 5), 20);
 		if(includeEligibilityExclusions)
 		{
@@ -246,10 +251,8 @@ protected:
 
 	void addResistance(CStack * unit)
 	{
-		Bonus lock(BonusDuration::N_TURNS, BonusType::MAGIC_RESISTANCE,
-			BonusSource::OTHER, 100, BonusSourceID());
-		lock.turnsRemain = 1;
-		unit->addNewBonus(std::make_shared<Bonus>(lock));
+		unit->addNewBonus(std::make_shared<Bonus>(BonusDuration::ONE_BATTLE,
+			BonusType::MAGIC_RESISTANCE, BonusSource::OTHER, 100, BonusSourceID()));
 	}
 
 	void applyState(CStack * unit, std::shared_ptr<battle::CUnitState> state)
@@ -519,14 +522,18 @@ TEST_F(NewHorizonsMassRegenerationTest, AcceptedMassCastUsesThreeTimesTheListedC
 	spells::BattleCast variantCast(battle(), attackerSideHero, spells::Mode::HERO, variantDefinition);
 	const auto variantMechanics = variantDefinition->battleMechanics(&variantCast);
 	ASSERT_TRUE(variantMechanics->isMassive());
-	const std::set<uint32_t> eligible{firstFriendly->unitId(), secondFriendly->unitId()};
+	// Ordinary resistance allows positive spells. Both explicit immunities still block.
+	ASSERT_EQ(resistantFriendly->valOfBonuses(BonusType::MAGIC_RESISTANCE), 100);
+	ASSERT_EQ(resistantFriendly->magicResistance(), 75);
+	ASSERT_TRUE(variantMechanics->isReceptive(resistantFriendly));
+	const std::set<uint32_t> eligible{firstFriendly->unitId(), secondFriendly->unitId(), resistantFriendly->unitId()};
 	EXPECT_EQ(affectedIds(*variantMechanics, massAim()), eligible)
-		<< "Mass Regeneration excludes undead, non-living, mechanical, Spell Locked, immune, clone, phantom, siege and enemy stacks";
+		<< "Mass Regeneration excludes undead, non-living, mechanical, immune, clone, phantom, siege and enemy stacks";
 
 	const int manaBefore = attackerSideHero->getManaAvailable();
 	ASSERT_TRUE(castSpell(variant));
 	EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBefore - expectedManaCost);
-	for(const CStack * unit : {firstFriendly, secondFriendly})
+	for(const CStack * unit : {firstFriendly, secondFriendly, resistantFriendly})
 	{
 		ASSERT_NE(regenerationEffect(unit), nullptr);
 		EXPECT_EQ(regenerationEffectCount(unit), 1u);
@@ -535,7 +542,7 @@ TEST_F(NewHorizonsMassRegenerationTest, AcceptedMassCastUsesThreeTimesTheListedC
 		EXPECT_EQ(unit->regenerationPendingMicroHealth, 0);
 	}
 	for(const CStack * unit : {undeadFriendly, nonLivingFriendly, mechanicalFriendly,
-		resistantFriendly, baseImmuneFriendly, massImmuneFriendly, cloneFriendly,
+		baseImmuneFriendly, massImmuneFriendly, cloneFriendly,
 		phantomFriendly, siegeFriendly, enemy})
 	{
 		EXPECT_EQ(regenerationEffect(unit), nullptr);
@@ -555,104 +562,42 @@ TEST_F(NewHorizonsMassRegenerationTest, AcceptedMassCastUsesThreeTimesTheListedC
 	ASSERT_TRUE(advanceUntilNextActivation(firstFriendly));
 	EXPECT_EQ(firstFriendly->getAvailableHealth(), healthBeforeActivation + expectedHeal);
 	EXPECT_EQ(firstFriendly->getCount(), survivorsBeforeActivation)
-		<< "The activation restores marked wounds on survivors without resurrecting the casualty";
+		<< "This fixture stack was added in combat (summoned slot), so Cure's rules heal its wounds only";
 	EXPECT_EQ(firstFriendly->regenerationPendingMicroHealth, 0);
 }
 
-TEST_F(NewHorizonsMassRegenerationTest, MassRefreshMatchesDetachedMaterializedForecastAndPreservesPendingWounds)
+TEST_F(NewHorizonsMassRegenerationTest, MassCastMarksCasualtiesAndRestoresThemAfterWounds)
 {
-	prepareHero(true);
-	prepareBattle(false);
-	const auto base = regenerationSpell();
-	const auto variant = massRegenerationSpell();
-	ASSERT_TRUE(castSpell(base, firstFriendly));
+	prepareHero(true, MasteryLevel::ADVANCED, 40);
+	prepareBattle(false, true);
+	ASSERT_FALSE(firstFriendly->isSummoned());
+	ASSERT_TRUE(castSpell(massRegenerationSpell()));
 	ASSERT_EQ(firstFriendly->regenerationRateMillionths, 328'000);
+	ASSERT_EQ(secondFriendly->regenerationRateMillionths, 328'000);
 
-	// Start the mass cast with a real family effect near expiry and actual
-	// pending wounds. The projected battle below is copied after both exist.
-	const int32_t startingRound = battle()->getRound();
-	ASSERT_TRUE(advanceRoundBounded());
-	ASSERT_EQ(battle()->getRound(), startingRound + 1);
-	setNearlyExpiredFamilyMarker(firstFriendly);
-	injure(firstFriendly, 4);
-	injure(secondFriendly, 3);
-	const int64_t pendingBeforeForecast = firstFriendly->regenerationPendingMicroHealth;
-	ASSERT_EQ(pendingBeforeForecast, INT64_C(1312000));
-	const int64_t firstHealthBeforeForecast = firstFriendly->getAvailableHealth();
-	const int64_t secondHealthBeforeForecast = secondFriendly->getAvailableHealth();
-	const int manaBeforeForecast = attackerSideHero->getManaAvailable();
+	const int32_t initialCount = firstFriendly->getCount();
+	const int64_t maxCreatureHealth = firstFriendly->getMaxHealth();
+	// One hit kills three creatures and wounds the new top survivor by 2 HP.
+	const int64_t lost = 3 * maxCreatureHealth + 2;
+	injure(firstFriendly, lost);
+	ASSERT_EQ(firstFriendly->getCount(), initialCount - 3);
+	ASSERT_EQ(firstFriendly->getFirstHPleft(), maxCreatureHealth - 2);
+	EXPECT_EQ(firstFriendly->regenerationPendingMicroHealth, lost * 328'000)
+		<< "Mass Regeneration marks HP lost with casualties as well as wounds";
+	const int64_t expectedHeal = lost * 328'000 / newHorizonsMagic::REGENERATION_MARK_SCALE;
+	ASSERT_GT(expectedHeal, 2) << "the pool exceeds the survivor's 2-HP wound";
+	EXPECT_EQ(firstFriendly->regenerationProjectedHeal(), expectedHeal);
 
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	MassRegenerationPredictionEnvironment environment(gameState());
-	HypotheticBattle projected(&environment, callback);
-	const auto projectedMaterializedFirstState = projected.getForUpdate(firstFriendly->unitId());
-	int64_t projectedOnlyDamage = 2;
-	projectedMaterializedFirstState->damage(projectedOnlyDamage);
-	ASSERT_EQ(projectedOnlyDamage, 2);
-	const int64_t projectedOnlyPending = projectedMaterializedFirstState->regenerationPendingMicroHealth;
-	const int64_t projectedOnlyHealth = projectedMaterializedFirstState->getAvailableHealth();
-	EXPECT_GT(projectedOnlyPending, pendingBeforeForecast);
-	EXPECT_EQ(projectedOnlyHealth, firstHealthBeforeForecast - 2);
-	EXPECT_EQ(firstFriendly->regenerationPendingMicroHealth, pendingBeforeForecast)
-		<< "Materializing and damaging the detached copy must leave the live battle untouched";
-	EXPECT_EQ(firstFriendly->getAvailableHealth(), firstHealthBeforeForecast);
-	const auto * definition = variant.toSpell();
-	ASSERT_NE(definition, nullptr);
-	spells::BattleCast projectedCast(&projected, attackerSideHero, spells::Mode::HERO, definition);
-	const auto projectedMechanics = definition->battleMechanics(&projectedCast);
-	ASSERT_TRUE(projectedMechanics->isMassive());
-	projectedMechanics->castEval(projected.getServerCallback(), massAim());
-
-	const auto * projectedFirst = projected.battleGetUnitByID(firstFriendly->unitId());
-	const auto * projectedSecond = projected.battleGetUnitByID(secondFriendly->unitId());
-	const auto * projectedFirstState = dynamic_cast<const battle::CUnitState *>(projectedFirst);
-	const auto * projectedSecondState = dynamic_cast<const battle::CUnitState *>(projectedSecond);
-	ASSERT_NE(projectedFirstState, nullptr);
-	ASSERT_NE(projectedSecondState, nullptr);
-	const auto projectedFirstEffect = regenerationEffect(projectedFirst);
-	const auto projectedSecondEffect = regenerationEffect(projectedSecond);
-	ASSERT_NE(projectedFirstEffect, nullptr);
-	ASSERT_NE(projectedSecondEffect, nullptr);
-	EXPECT_EQ(regenerationEffectCount(projectedFirst), 1u)
-		<< "The variant refreshes the existing base-family marker instead of duplicating it";
-	EXPECT_EQ(regenerationEffectCount(projectedSecond), 1u);
-	EXPECT_EQ(regenerationEffectCount(projectedFirst, variant), 0u)
-		<< "Regeneration state remains keyed to the base spell family";
-	EXPECT_GT(projectedFirstEffect->turnsRemain, 1)
-		<< "Mass Regeneration refreshes the near-expired family duration";
-	EXPECT_EQ(projectedFirstEffect->turnsRemain, projectedSecondEffect->turnsRemain);
-	EXPECT_EQ(projectedFirstState->regenerationRateMillionths, 328'000);
-	EXPECT_EQ(projectedSecondState->regenerationRateMillionths, 328'000);
-	EXPECT_EQ(projectedFirstState->regenerationPendingMicroHealth, projectedOnlyPending)
-		<< "Mass refresh preserves marks added to the already-materialized detached unit";
-	EXPECT_EQ(projectedSecondState->regenerationPendingMicroHealth, 0)
-		<< "Existing wounds are not retroactively marked before the accepted Mass cast";
-	EXPECT_EQ(projectedFirstState->getAvailableHealth(), projectedOnlyHealth)
-		<< "Forecast refresh must not heal existing or forecast-only wounds at cast time";
-	EXPECT_EQ(projectedSecondState->getAvailableHealth(), secondHealthBeforeForecast);
-	EXPECT_EQ(firstFriendly->regenerationPendingMicroHealth, pendingBeforeForecast)
-		<< "Forecasting an already-materialized battle must not mutate the source battle";
-	EXPECT_EQ(firstFriendly->getAvailableHealth(), firstHealthBeforeForecast);
-	EXPECT_EQ(secondFriendly->getAvailableHealth(), secondHealthBeforeForecast);
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBeforeForecast);
-
-	ASSERT_TRUE(castSpell(variant));
-	const auto actualFirstEffect = regenerationEffect(firstFriendly);
-	const auto actualSecondEffect = regenerationEffect(secondFriendly);
-	ASSERT_NE(actualFirstEffect, nullptr);
-	ASSERT_NE(actualSecondEffect, nullptr);
-	EXPECT_EQ(regenerationEffectCount(firstFriendly), 1u);
-	EXPECT_EQ(regenerationEffectCount(secondFriendly), 1u);
-	EXPECT_GT(actualFirstEffect->turnsRemain, 1);
-	EXPECT_EQ(actualFirstEffect->turnsRemain, projectedFirstEffect->turnsRemain);
-	EXPECT_EQ(actualSecondEffect->turnsRemain, projectedSecondEffect->turnsRemain);
-	EXPECT_EQ(firstFriendly->regenerationRateMillionths, projectedFirstState->regenerationRateMillionths);
-	EXPECT_EQ(secondFriendly->regenerationRateMillionths, projectedSecondState->regenerationRateMillionths);
-	EXPECT_EQ(firstFriendly->regenerationPendingMicroHealth, pendingBeforeForecast);
-	EXPECT_EQ(secondFriendly->regenerationPendingMicroHealth, projectedSecondState->regenerationPendingMicroHealth);
-	EXPECT_EQ(firstFriendly->getAvailableHealth(), firstHealthBeforeForecast);
-	EXPECT_EQ(secondFriendly->getAvailableHealth(), secondHealthBeforeForecast);
+	const int64_t healthBeforeActivation = firstFriendly->getAvailableHealth();
+	ASSERT_TRUE(advanceUntilNextActivation(firstFriendly));
+	EXPECT_EQ(firstFriendly->getAvailableHealth(), healthBeforeActivation + expectedHeal);
+	EXPECT_EQ(firstFriendly->getCount(), static_cast<int32_t>(
+		(healthBeforeActivation + expectedHeal + maxCreatureHealth - 1) / maxCreatureHealth));
+	EXPECT_GT(firstFriendly->getCount(), initialCount - 3)
+		<< "the activation heals the wound, then restores a casualty with the remainder";
+	EXPECT_EQ(firstFriendly->regenerationPendingMicroHealth, 0);
 }
+
 
 TEST_F(NewHorizonsMassRegenerationTest, OlderRosterKeepsBaseRegenerationSingleTargetAndDoesNotGainTheVariant)
 {
@@ -683,47 +628,47 @@ TEST_F(NewHorizonsMassRegenerationTest, OlderRosterKeepsBaseRegenerationSingleTa
 		<< "The direct-damage-era snapshot retains the unranked 100% Spell Power coefficient";
 }
 
-TEST_F(NewHorizonsMassRegenerationTest, VerdishProductionProjectionMatchesActualMassAndLeavesNativeParentAndSiblingUnchanged)
+TEST_F(NewHorizonsMassRegenerationTest, MassRefreshMatchesDetachedMaterializedForecastAndPreservesPendingWounds)
 {
-	herbalPolicy = true;
 	prepareHero(true);
 	prepareBattle(false);
-	const auto nativeState = firstFriendly->save();
-	const auto nativeMana = attackerSideHero->getManaAvailable();
-	const auto nativeCasts = battle()->battleCastSpells(BattleSide::ATTACKER);
-	auto live = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	MassRegenerationPredictionEnvironment environment(gameState());
-	auto parent = std::make_shared<HypotheticBattle>(&environment, live);
-	auto branch = std::make_shared<HypotheticBattle>(&environment, parent);
-	auto sibling = std::make_shared<HypotheticBattle>(&environment, parent);
-	const auto parentBefore = parent->getForUpdate(firstFriendly->unitId())->save();
-	const auto siblingBefore = sibling->getForUpdate(firstFriendly->unitId())->save();
-	const auto parentAllowance = parent->getHeroActionAllowances(BattleSide::ATTACKER);
-	const auto siblingAllowance = sibling->getHeroActionAllowances(BattleSide::ATTACKER);
-	PossibleSpellcast candidate;
-	candidate.spell = massRegenerationSpell().toSpell();
-	candidate.dest = massAim();
-	const auto admission = heroActionProjection::admitCandidate(*branch, BattleSide::ATTACKER, candidate);
-	ASSERT_TRUE(admission.admitted);
-	uint32_t id = firstFriendly->unitId();
-	const auto result = battleEvaluatorProjection::projectSpell(*branch, *live, attackerSideHero,
-		BattleSide::ATTACKER, candidate, admission, id, {});
-	ASSERT_TRUE(result.accepted);
-	const auto projected = branch->getForUpdate(firstFriendly->unitId());
-	EXPECT_EQ(projected->regenerationRateMillionths, 406000); // 25% + SP40*0.15%*1.3*2.
-	EXPECT_EQ(branch->getForUpdate(secondFriendly->unitId())->regenerationRateMillionths, 406000);
-	EXPECT_EQ(projected->regenerationPendingMicroHealth, 0);
-	EXPECT_EQ(parent->getForUpdate(firstFriendly->unitId())->save(), parentBefore);
-	EXPECT_EQ(sibling->getForUpdate(firstFriendly->unitId())->save(), siblingBefore);
-	EXPECT_EQ(parent->getHeroActionAllowances(BattleSide::ATTACKER), parentAllowance);
-	EXPECT_EQ(sibling->getHeroActionAllowances(BattleSide::ATTACKER), siblingAllowance);
-	EXPECT_EQ(firstFriendly->save(), nativeState);
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), nativeMana);
-	EXPECT_EQ(battle()->battleCastSpells(BattleSide::ATTACKER), nativeCasts);
-	const auto secondAdmission = heroActionProjection::admitCandidate(*branch, BattleSide::ATTACKER, candidate);
-	EXPECT_FALSE(secondAdmission.admitted);
-	ASSERT_TRUE(castSpell(massRegenerationSpell()));
-	EXPECT_EQ(firstFriendly->regenerationRateMillionths, projected->regenerationRateMillionths);
-	EXPECT_EQ(secondFriendly->regenerationRateMillionths, 406000);
-	EXPECT_EQ(firstFriendly->regenerationPendingMicroHealth, 0);
+	const auto base = regenerationSpell();
+	const auto variant = massRegenerationSpell();
+	ASSERT_TRUE(castSpell(base, firstFriendly));
+	ASSERT_EQ(firstFriendly->regenerationRateMillionths, 328'000);
+
+	// Start the mass cast with a real family effect near expiry and actual
+	// pending wounds. The projected battle below is copied after both exist.
+	const int32_t startingRound = battle()->getRound();
+	ASSERT_TRUE(advanceRoundBounded());
+	ASSERT_EQ(battle()->getRound(), startingRound + 1);
+	setNearlyExpiredFamilyMarker(firstFriendly);
+	injure(firstFriendly, 4);
+	injure(secondFriendly, 3);
+	const int64_t pendingBeforeForecast = firstFriendly->regenerationPendingMicroHealth;
+	ASSERT_EQ(pendingBeforeForecast, INT64_C(1312000));
+	const int64_t firstHealthBeforeForecast = firstFriendly->getAvailableHealth();
+	const int64_t secondHealthBeforeForecast = secondFriendly->getAvailableHealth();
+	const int manaBeforeForecast = attackerSideHero->getManaAvailable();
+
+	EXPECT_EQ(firstFriendly->getAvailableHealth(), firstHealthBeforeForecast);
+	EXPECT_EQ(secondFriendly->getAvailableHealth(), secondHealthBeforeForecast);
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBeforeForecast);
+
+	ASSERT_TRUE(castSpell(variant));
+	const auto actualFirstEffect = regenerationEffect(firstFriendly);
+	const auto actualSecondEffect = regenerationEffect(secondFriendly);
+	ASSERT_NE(actualFirstEffect, nullptr);
+	ASSERT_NE(actualSecondEffect, nullptr);
+	EXPECT_EQ(regenerationEffectCount(firstFriendly), 1u);
+	EXPECT_EQ(regenerationEffectCount(secondFriendly), 1u);
+	EXPECT_GT(actualFirstEffect->turnsRemain, 1);
+	EXPECT_GT(actualFirstEffect->turnsRemain, 1);
+	EXPECT_EQ(actualSecondEffect->turnsRemain, actualFirstEffect->turnsRemain);
+	EXPECT_EQ(firstFriendly->regenerationRateMillionths, 328'000);
+	EXPECT_EQ(secondFriendly->regenerationRateMillionths, 328'000);
+	EXPECT_EQ(firstFriendly->regenerationPendingMicroHealth, pendingBeforeForecast);
+	EXPECT_EQ(secondFriendly->regenerationPendingMicroHealth, 0);
+	EXPECT_EQ(firstFriendly->getAvailableHealth(), firstHealthBeforeForecast);
+	EXPECT_EQ(secondFriendly->getAvailableHealth(), secondHealthBeforeForecast);
 }

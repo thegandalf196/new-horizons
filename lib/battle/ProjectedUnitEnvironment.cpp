@@ -104,3 +104,15 @@ newHorizonsElementalAttunement::UnitPassives battle::ProjectedUnitEnvironment::u
 {
 	return queries.unitElementalAttunement(unit);
 }
+
+
+newHorizonsCartEffects::Profile battle::ProjectedUnitEnvironmentContext::cartProfile(BattleSide side) const
+{
+	auto profile = values.inputs(side).cart;
+	profile.round = values.state(side).round;
+	return profile;
+}
+newHorizonsCartEffects::UnitPassives battle::ProjectedUnitEnvironment::unitCartPassives(const Unit * unit) const
+{
+	return queries.unitCartPassives(unit);
+}

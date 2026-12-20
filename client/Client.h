@@ -16,6 +16,7 @@
 #include "../lib/callback/CGameInfoCallback.h"
 #include "../lib/ConditionalWait.h"
 #include "../lib/ResourceSet.h"
+#include "BattleCallbackRegistry.h"
 #include "InitialAutofightTask.h"
 
 
@@ -52,8 +53,10 @@ class ThreadSafeVector
 public:
 	void requestTermination()
 	{
+		TLock lock(mx);
 		isTerminating = true;
-		clear();
+		items.clear();
+		cond.notify_all();
 	}
 
 	void clear()
@@ -63,11 +66,14 @@ public:
 		cond.notify_all();
 	}
 
+	/// A request queued after termination (e.g. an AI query answer racing
+	/// gameplay teardown) is not stored: its waiter must be released, not block
+	/// teardown forever.
 	void pushBack(const T & item)
 	{
-		assert(!isTerminating);
-
 		TLock lock(mx);
+		if(isTerminating)
+			return;
 		items.push_back(item);
 		cond.notify_all();
 	}
@@ -75,10 +81,17 @@ public:
 	void waitWhileContains(const T & item)
 	{
 		TLock lock(mx);
-		cond.wait(lock, [this, &item](){ return !vstd::contains(items, item);});
+		cond.wait(lock, [this, &item](){ return isTerminating || !vstd::contains(items, item);});
 
 		if (isTerminating)
 			throw TerminationRequestedException();
+	}
+
+	template<typename Predicate>
+	bool containsIf(Predicate && predicate)
+	{
+		TLock lock(mx);
+		return std::any_of(items.begin(), items.end(), predicate);
 	}
 
 	bool tryRemovingElement(const T & item) //returns false if element was not present
@@ -120,6 +133,8 @@ struct ClientSession
 	std::map<PlayerColor, std::shared_ptr<CBattleGameInterface>> battleints;
 	std::map<PlayerColor, std::vector<std::shared_ptr<IBattleEventsReceiver>>> additionalBattleInts;
 	std::map<PlayerColor, std::shared_ptr<CBattleCallback>> battleCallbacks;
+	/// Every callback each ongoing battle was started on; battleFinished ends exactly these.
+	BattleCallbackRegistry<BattleID, CBattleCallback> battleRegistrations;
 	std::map<PlayerColor, std::shared_ptr<CPlayerEnvironment>> playerEnvironments;
 	std::set<PlayerColor> advInterfaceReadySent;
 };
@@ -127,7 +142,7 @@ struct ClientSession
 /// Class which handles client - server logic
 class CClient : public Environment, public IClient, public ClientSession
 {
-	int requestCounter = 1;
+	std::atomic<int> requestCounter = 1; // Adventure, battle and query-answer threads all send requests.
 
 public:
 	std::unique_ptr<BattleAction> currentBattleAction;
@@ -171,8 +186,8 @@ public:
 	void initMapHandler();
 	void initPlayerEnvironments();
 	void initPlayerInterfaces();
-	std::string aiNameForPlayer(const PlayerSettings & ps, bool battleAI, bool alliedToHuman) const; //empty means no AI -> human
-	std::string aiNameForPlayer(bool battleAI, bool alliedToHuman) const;
+	std::string aiNameForPlayer(const PlayerSettings & ps, bool battleAI) const; //empty means no AI -> human
+	std::string aiNameForPlayer(bool battleAI) const;
 	void installNewPlayerInterface(std::shared_ptr<CGameInterface> gameInterface, PlayerColor color, bool battlecb = false);
 	void installNewBattleInterface(std::shared_ptr<CBattleGameInterface> battleInterface, PlayerColor color, bool needCallback = true);
 
@@ -187,6 +202,8 @@ public:
 
 	void handleReceivedPack(CPackForClient & pack, ClientPacketReceiveSession & receive);
 	void handlePack(CPackForClient & pack); //applies the given pack and deletes it
+	/// True while any thread applies a pack, so a worker can tell a busy packet thread from an idle one.
+	static bool applyingPack();
 
 	/// Applies the pack on gamestate only, without notifying any interface.
 	/// Used by the replay system to fast-forward to the turn that shall be shown.
@@ -201,6 +218,8 @@ public:
 	void installObserverInterface(PlayerColor color);
 
 	int sendRequest(const CPackForServer & request, PlayerColor player, bool waitTillRealize) override; //returns ID given to that request
+	int nextRequestID() override;
+	bool awaitsRequestsBefore(int requestID) override;
 	std::optional<BattleAction> makeSurrenderRetreatDecision(PlayerColor player, const BattleID & battleID, const BattleStateInfoForRetreat & battleState) override;
 
 	void battleStarted(const BattleID & battle);
@@ -217,4 +236,5 @@ private:
 	std::shared_ptr<InitialAutofightTask> initialAutofight = std::make_shared<InitialAutofightTask>();
 	void applyClientPacket(CPackForClient & pack, ClientPacketReceiveSession * receive);
 	std::optional<PlayerColor> findPlayerColorForSpectatorInterface() const;
+	void retireStaleBattleRegistrations(const BattleID & battleID);
 };

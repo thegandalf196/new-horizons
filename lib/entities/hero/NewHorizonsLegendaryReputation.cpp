@@ -4,6 +4,7 @@
  * License: GNU General Public License v2.0 or later; see license.txt
  */
 #include "StdInc.h"
+#include "HardLeadershipAdmission.h"
 #include "NewHorizonsLegendaryReputation.h"
 #include "NewHorizonsDiplomacy.h"
 #include "../../callback/Calendar.h"
@@ -120,7 +121,9 @@ public:
 			row.training.validate();
 			if(row.count < 0 || row.count > std::numeric_limits<TQuantity>::max())
 				throw std::runtime_error("Legendary Reputation transaction count overflow");
-			if(hero)
+			// Hard Leadership admission is judged by the server on the final army
+			// before the pack exists; preserved overflow is legal state here.
+			if(hero && !newHorizonsHeroes::hardLeadership::active(*hero))
 				if(const auto capacity = hero->getLeadershipSlotCapacity(row.creature);
 					capacity && row.count > capacity->maximum)
 					throw std::runtime_error("Legendary Reputation transaction exceeds Leadership");

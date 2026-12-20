@@ -1,6 +1,9 @@
 /* Quick Study AI policy tests, part of VCMI / New Horizons; GPL v2.0 or later. */
 #include "StdInc.h"
 #include "nullkiller2/NullkillerTest.h"
+#include "../hero/HistoricalCapabilityRules.h"
+#include "lib/GameSettings.h"
+#include "lib/mapping/CMap.h"
 #include "AI/Nullkiller2/Analyzers/HeroManager.h"
 #include "lib/callback/CCallback.h"
 #include "lib/CRandomGenerator.h"
@@ -25,6 +28,17 @@ protected:
  {
   NullkillerTest::SetUp();
   ASSERT_TRUE(vstd::contains(LIBRARY->modh->getActiveMods(), GameConstants::NEW_HORIZONS_MOD_SCOPE));
+ }
+ bool useHistoricalScores = false;
+ void mapLoaded(CMap * loaded) override
+ {
+  NullkillerTest::mapLoaded(loaded);
+  if(useHistoricalScores)
+   loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_CAPABILITIES, historicalCapabilityRulesV4());
+ }
+ void prepare(bool historicalScores = false)
+ {
+  useHistoricalScores = historicalScores;
   TinyH3M::TinyH3MBuilder builder(EMapFormat::SOD);
   builder.size(36, false).playerActive(OWNER).hero({5, 5, 0}, HeroTypeID(0), OWNER).heroGarrison({{CreatureID(0), 10}})
    .town({12, 12, 0}, FactionID::CASTLE, OWNER);
@@ -57,16 +71,26 @@ protected:
  void restrictAlternatives()
  {
   auto rules = hero->getPrimaryGrowthRules();
-  for(auto & [key, weight] : rules["skillOfferWeights"].Struct()) weight.Integer() = 0;
+  const SecondarySkill authority(SecondarySkill::decode("new-horizons:authority"));
+  ASSERT_NE(best, authority);
+  for(auto & [key, weight] : rules["skillOfferWeights"].Struct())
+   if(key != "new-horizons:authority")
+    weight.Integer() = 0;
+  if(weak != authority)
+   gameState()->getMap().allowedAbilities.erase(authority);
   rules["skillOfferWeights"][SecondarySkill::encode(best.getNum())].Integer() = 100;
   rules["skillOfferWeights"][SecondarySkill::encode(weak.getNum())].Integer() = 100;
   hero->replaceCapturedPrimaryGrowthRules(rules);
+  ASSERT_GT(newHorizonsHeroes::skillOfferWeight(hero->getPrimaryGrowthRules(), authority).value_or(0), 0);
+  const auto alternatives = newHorizonsHeroes::connoisseurSkillCandidates(*gateway->cc, *hero, {weak});
+  ASSERT_EQ(alternatives, std::set<SecondarySkill>{best});
  }
 };
 }
 
 TEST_F(QuickStudyDecisionTest, WeakSkillCardHasVisibleBetterAlternativeWithoutChangingStateOrRng)
 {
+ ASSERT_NO_FATAL_FAILURE(prepare());
  const auto state = gameState()->saveToMemory();
  CMemorySerializer before; dynamic_cast<CRandomGenerator &>(*getRNG()).serialize(before.oser); CRandomGenerator::getDefault().serialize(before.oser);
  EXPECT_EQ(decide({weak}), 0u);
@@ -75,9 +99,13 @@ TEST_F(QuickStudyDecisionTest, WeakSkillCardHasVisibleBetterAlternativeWithoutCh
  EXPECT_EQ(before.extractBuffer(), after.extractBuffer());
 }
 TEST_F(QuickStudyDecisionTest, KeepsExistingBestVisibleSkill)
-{ EXPECT_FALSE(decide({best})); }
+{
+ ASSERT_NO_FATAL_FAILURE(prepare());
+ EXPECT_FALSE(decide({best}));
+}
 TEST_F(QuickStudyDecisionTest, ChoosesOnlyWeakerCardAndPreservesBetterCard)
 {
+ ASSERT_NO_FATAL_FAILURE(prepare(true));
  const auto * manager = gateway->nullkiller->heroManager.get();
  const NK2AI::HeroPtr heroPtr(hero, gateway->cc.get());
  const auto low = SecondarySkill(SecondarySkill::decode("new-horizons:offense"));
@@ -96,7 +124,7 @@ TEST_F(QuickStudyDecisionTest, ChoosesOnlyWeakerCardAndPreservesBetterCard)
  ASSERT_EQ(manager->getHeroRoleOrDefault(heroPtr), NK2AI::MAIN);
  ASSERT_TRUE(hero->getSpellsInSpellbook().empty());
  ASSERT_EQ(hero->getSecSkillLevel(middle), MasteryLevel::NONE);
- // Current main-hero scores: ordinary Offense0, first School1, own faction1000.
+ // The pre-affinity profile scores ordinary Offense at 0 and the first School at 1.
  ASSERT_FLOAT_EQ(manager->evaluateSecSkill(low, hero), 0.0f);
  ASSERT_FLOAT_EQ(manager->evaluateSecSkill(middle, hero), 1.0f);
  ASSERT_EQ(best, top);
@@ -122,7 +150,8 @@ TEST_F(QuickStudyDecisionTest, ChoosesOnlyWeakerCardAndPreservesBetterCard)
 }
 TEST_F(QuickStudyDecisionTest, ZeroWeightAlternativeIsNotAConnoisseurCandidate)
 {
- restrictAlternatives();
+ ASSERT_NO_FATAL_FAILURE(prepare());
+ ASSERT_NO_FATAL_FAILURE(restrictAlternatives());
  auto rules = hero->getPrimaryGrowthRules();
  rules["skillOfferWeights"][SecondarySkill::encode(best.getNum())].Integer() = 0;
  hero->replaceCapturedPrimaryGrowthRules(rules);
@@ -130,15 +159,21 @@ TEST_F(QuickStudyDecisionTest, ZeroWeightAlternativeIsNotAConnoisseurCandidate)
 }
 TEST_F(QuickStudyDecisionTest, ExpertAlternativeStillRequiresCurrentRankEligibility)
 {
- restrictAlternatives();
+ ASSERT_NO_FATAL_FAILURE(prepare());
+ ASSERT_NO_FATAL_FAILURE(restrictAlternatives());
  hero->setSecSkillLevel(best, MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);
  EXPECT_FALSE(decide({weak}));
 }
 TEST_F(QuickStudyDecisionTest, WrongReachedLevelOrUnselectedPerkNeverRerolls)
 {
+ ASSERT_NO_FATAL_FAILURE(prepare());
  EXPECT_FALSE(decide({weak}, 5));
  const_cast<newHorizonsHeroes::PerkState &>(hero->getPerkState()).replaceSelected({});
  EXPECT_FALSE(decide({weak}));
 }
 TEST_F(QuickStudyDecisionTest, EmptyOrMalformedSkillOfferIsKept)
-{ EXPECT_FALSE(decide({})); EXPECT_FALSE(decide({SecondarySkill::NONE})); }
+{
+ ASSERT_NO_FATAL_FAILURE(prepare());
+ EXPECT_FALSE(decide({}));
+ EXPECT_FALSE(decide({SecondarySkill::NONE}));
+}

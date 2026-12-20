@@ -8,6 +8,7 @@
 	"keepDisabled" : true,
 	"heroes" : [ "config/heroes.json" ],
 	"creatures" : [ "config/creatures.json" ],
+	"factions" : [ "config/factions.json" ],
 	"objects" : {
 		"questGate" : {
 			"name" : "Quest Gate",
@@ -19,6 +20,7 @@
 	},
 	"settings" :
 	{
+		"towns" : { "governors" : false },
 		// HOTA fixtures (TinyH3MBuilder) need the HOTA map format supported; with only
 		// core+vcmi active it is off by default. Identity identifier mapping is correct
 		// for the SOD-range identifiers the fixtures use, except the Quest Gate: H3M

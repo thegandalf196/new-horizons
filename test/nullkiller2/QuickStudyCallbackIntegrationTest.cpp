@@ -1,6 +1,7 @@
 /* Quick Study callback/ACK integration; VCMI / New Horizons, GPL v2 or later. */
 #include "StdInc.h"
 #include "nullkiller2/NullkillerTest.h"
+#include "../hero/HistoricalLevelOfferFixture.h"
 #include "AI/Nullkiller2/Analyzers/HeroManager.h"
 #include "AI/Nullkiller2/Engine/Nullkiller.h"
 #include "lib/IGameSettings.h"
@@ -109,9 +110,9 @@ protected:
 	{
 		TinyMapGameTest::mapLoaded(loaded);
 		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS,
-			JsonNode(JsonPath::builtin("config/newHorizonsHeroes")));
+			historicalLevelOffer::heroes());
 		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS,
-			JsonNode(JsonPath::builtin("config/newHorizonsPerks")));
+			historicalLevelOffer::perks());
 		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_MASTERIES, JsonNode());
 		loaded->overrideGameSetting(EGameSettings::LEVEL_UP_TOTAL_SKILLS_AMOUNT, JsonNode(2));
 	}
@@ -185,6 +186,36 @@ protected:
 				return true;
 		}
 		return false;
+	}
+ void resolveTier(const HeroLevelUp & primary, int32_t choice)
+	{
+		ASSERT_GE(choice, 0);
+		ASSERT_LT(static_cast<size_t>(choice), primary.skills.size());
+		const auto skill = primary.skills.at(choice);
+		ASSERT_EQ(server->offers.size(), 3u);
+		const auto tier = server->offers.back();
+		ASSERT_NE(tier.queryID, primary.queryID);
+		ASSERT_TRUE(tier.skills.empty());
+		ASSERT_FALSE(tier.perks.empty());
+		ASSERT_EQ(tier.perks, hero->getPerkState().candidatesForSkillTier(
+			SecondarySkill::encode(skill.getNum()), hero->getSecSkillLevel(skill)));
+		ASSERT_FALSE(tier.optionalRerollAvailable);
+		const auto before = rngBytes();
+		dispatch(tier);
+		const auto choiceRequest = client.take();
+		ASSERT_TRUE(choiceRequest);
+		ASSERT_EQ(choiceRequest->qid, tier.queryID);
+		ASSERT_TRUE(choiceRequest->reply);
+		ASSERT_GE(*choiceRequest->reply, 0);
+		ASSERT_LT(static_cast<size_t>(*choiceRequest->reply), tier.perks.size());
+		const auto selected = tier.perks.at(*choiceRequest->reply).selection;
+		ASSERT_TRUE(process(*choiceRequest));
+		acknowledge(*choiceRequest, true);
+		EXPECT_TRUE(hero->getPerkState().hasSelection(selected.skillId, selected.perkId));
+		EXPECT_EQ(gateway->status.getQueriesCount(), 0);
+		EXPECT_EQ(hero->level, 6);
+		EXPECT_EQ(rngBytes(), before);
+		EXPECT_EQ(server->offers.size(), 3u);
 	}
 	void prepare()
 	{
@@ -284,9 +315,13 @@ TEST_F(QuickStudyCallbackIntegrationTest, SynchronousRegistrationAndFreshReplace
 	EXPECT_FALSE(handler->queryReply(initial.queryID, 0, OWNER));
 	EXPECT_FALSE(handler->queryReply(initial.queryID, -1, OWNER));
 	EXPECT_EQ(rngBytes(), beforeStale);
+	// The secondary skill creates its own tier transaction. Dispatch it
+	// after acknowledging this distinct selection.
+	server->deliver = {};
 	ASSERT_TRUE(process(*selection));
 	acknowledge(*selection, true);
 	EXPECT_EQ(gateway->status.getQueriesCount(), 0);
+	ASSERT_NO_FATAL_FAILURE(resolveTier(replacement, *selection->reply));
 	gateway->finish(); // Drain every worker before checking for any extra command.
 	EXPECT_EQ(gateway->status.getQueriesCount(), 0);
 	EXPECT_FALSE(client.take(std::chrono::milliseconds(0)));
@@ -327,6 +362,9 @@ TEST_F(QuickStudyCallbackIntegrationTest, AuthoritativeSameIdConfirmationBeforeF
 	dispatch(confirmation);
 	acknowledge(*reroll, false);
 	EXPECT_EQ(gateway->status.getQueriesCount(), 1);
+	// The secondary skill creates its own tier transaction. Dispatch it
+	// after acknowledging this distinct selection.
+	server->deliver = {};
 	ASSERT_TRUE(process(*selection));
 	acknowledge(*selection, true);
 	EXPECT_EQ(gateway->status.getQueriesCount(), 0);
@@ -340,6 +378,7 @@ TEST_F(QuickStudyCallbackIntegrationTest, AuthoritativeSameIdConfirmationBeforeF
 		return total;
 	};
 	EXPECT_EQ(rankSum(hero->secSkills) - rankSum(ranksBefore), countAfter == count ? 1 : 0);
+	ASSERT_NO_FATAL_FAILURE(resolveTier(initial, *selection->reply));
 	gateway->finish(); // Drain every worker before checking for any extra command.
 	EXPECT_EQ(gateway->status.getQueriesCount(), 0);
 	EXPECT_FALSE(client.take(std::chrono::milliseconds(0)));

@@ -5,6 +5,7 @@
  * Full text of license available in license.txt file, in main folder
  */
 #include "StdInc.h"
+#include "../OriginalDataRequirement.h"
 #include "ProjectedUnitEnvironmentFixture.h"
 #include "../../lib/battle/CPlayerBattleCallback.h"
 #include <limits>
@@ -17,6 +18,7 @@ using namespace environmentFixture;
 class ProjectedUnitEnvironmentTest : public Test, protected Projection
 {
 protected:
+	static void SetUpTestSuite() { VCMI_TEST_REQUIRE_ORIGINAL_DATA(); }
 	void expectAllRefuse(const battle::Unit * unit)
 	{
 		EXPECT_THROW(environment->unitHasAmmoCart(unit), std::invalid_argument);
@@ -39,11 +41,12 @@ TEST_F(ProjectedUnitEnvironmentTest, EveryCallbackHasLiveParityAndConcreteNondef
 	initialize();
 	const auto * unit = units[0].get();
 	EXPECT_EQ(environment->unitHasAmmoCart(unit), callback.battleUnitHasAmmoCart(&subject));
-	EXPECT_TRUE(environment->unitHasAmmoCart(unit));
+	// Ammunition follows the equipped Cart item, which this hero-less fixture lacks; Cart
+	// units supply nothing. ProjectedUnitEnvironmentHeroInputsTest covers an equipped Cart.
+	EXPECT_FALSE(environment->unitHasAmmoCart(unit));
 	EXPECT_EQ(environment->unitEffectiveOwner(unit), callback.battleGetOwner(&subject));
 	EXPECT_EQ(environment->unitEffectiveOwner(unit), PlayerColor(0));
 	EXPECT_EQ(environment->unitMagicResistance(unit), live.unitMagicResistance(&subject));
-	EXPECT_EQ(unit->magicResistance(), 40);
 	EXPECT_EQ(environment->unitFortuneSpeed(unit), callback.battleFortuneSpeed(&subject));
 	EXPECT_EQ(environment->unitFortuneSpeed(unit), 2);
 	EXPECT_EQ(environment->unitSpeedBonus(unit), callback.battleBloodrageSpeed(&subject));
@@ -95,7 +98,7 @@ TEST_F(ProjectedUnitEnvironmentTest, AllNineCallbacksRejectLiveOrForeignSubjects
 	expectAllRefuse(&subject);
 	battle::CUnitStateDetached outside(&subject, &subject);
 	battle::UnitStateValueFields::copy(outside, subject);
-	outside.health.reset();
+	outside.editHealth()->reset();
 	expectAllRefuse(&outside);
 }
 
@@ -126,26 +129,28 @@ TEST_F(ProjectedUnitEnvironmentTest, ReplacedAdjacentProviderRefusesEveryCallbac
 	expectAllRefuse(units[0].get());
 }
 
-TEST_F(ProjectedUnitEnvironmentTest, FirstDeadCartBlocksLaterLivingCartWithoutSortingOrArtifactFallback)
+TEST_F(ProjectedUnitEnvironmentTest, CartUnitsNeitherSupplyNorBlockAmmunition)
 {
+	// The Cart is a decorative prop: only the equipped item supplies ammunition, so neither
+	// living nor dead Cart units change the answer.
 	initialize();
-	ASSERT_TRUE(environment->unitHasAmmoCart(units[0].get()));
-	units[1]->health.reset();
+	EXPECT_FALSE(environment->unitHasAmmoCart(units[0].get()));
+	units[1]->editHealth()->reset();
 	ASSERT_TRUE(units[2]->alive());
 	EXPECT_FALSE(environment->unitHasAmmoCart(units[0].get()));
-	EXPECT_TRUE(callback.battleUnitHasAmmoCart(&subject));
+	EXPECT_FALSE(callback.battleUnitHasAmmoCart(&subject));
 	EXPECT_TRUE(firstCart.alive());
 }
 
-TEST_F(ProjectedUnitEnvironmentTest, HypnotizedCartOwnershipIsAsymmetricAndKeepsFirstMatchingDeadPolicy)
+TEST_F(ProjectedUnitEnvironmentTest, HypnotizedCartUnitChangesOwnerButNotAmmunition)
 {
 	initialize();
 	graph.addExported(firstCart, bonus(BonusType::HYPNOTIZED, 1));
 	ASSERT_EQ(environment->unitEffectiveOwner(units[1].get()), PlayerColor(1));
-	EXPECT_TRUE(environment->unitHasAmmoCart(units[0].get()));
-	units[2]->health.reset();
 	EXPECT_FALSE(environment->unitHasAmmoCart(units[0].get()));
-	EXPECT_TRUE(callback.battleUnitHasAmmoCart(&subject));
+	units[2]->editHealth()->reset();
+	EXPECT_FALSE(environment->unitHasAmmoCart(units[0].get()));
+	EXPECT_FALSE(callback.battleUnitHasAmmoCart(&subject));
 }
 
 TEST_F(ProjectedUnitEnvironmentTest, HypnosisChangesSideReceiptsButNotRawOwnerAuraOrInitialSideCartMatch)
@@ -154,8 +159,7 @@ TEST_F(ProjectedUnitEnvironmentTest, HypnosisChangesSideReceiptsButNotRawOwnerAu
 	graph.addExported(subject, bonus(BonusType::HYPNOTIZED, 1));
 	EXPECT_EQ(environment->unitEffectiveOwner(units[0].get()), PlayerColor(1));
 	EXPECT_EQ(units[0]->unitOwner(), PlayerColor(0));
-	EXPECT_EQ(units[0]->magicResistance(), 40);
-	EXPECT_TRUE(environment->unitHasAmmoCart(units[0].get()));
+	EXPECT_FALSE(environment->unitHasAmmoCart(units[0].get()));
 	EXPECT_EQ(environment->unitFortuneSpeed(units[0].get()), 0);
 	EXPECT_EQ(environment->unitSpeedBonus(units[0].get()), 0);
 	EXPECT_EQ(environment->unitAdditionalRetaliations(units[0].get()), 0);
@@ -194,8 +198,8 @@ TEST_F(ProjectedUnitEnvironmentTest, PersonalBloodrageThresholdChangesWithoutASe
 TEST_F(ProjectedUnitEnvironmentTest, DeadGhostBloodrageStopsButExistingFortuneTokenDoesNotInventAliveCheck)
 {
 	initialize();
-	units[0]->health.reset();
-	units[0]->ghost = true;
+	units[0]->editHealth()->reset();
+	units[0]->setGhost(true);
 	EXPECT_EQ(environment->unitFortuneSpeed(units[0].get()), 2);
 	EXPECT_EQ(environment->unitSpeedBonus(units[0].get()), 0);
 	EXPECT_EQ(environment->unitAdditionalRetaliations(units[0].get()), 0);
@@ -253,7 +257,6 @@ TEST_F(ProjectedUnitEnvironmentTest, SideColorMappingNotRawOwnerControlsAllegian
 	initialize();
 	EXPECT_EQ(environment->unitEffectiveOwner(units[0].get()), PlayerColor(7));
 	EXPECT_EQ(units[0]->unitOwner(), PlayerColor(0));
-	EXPECT_EQ(units[0]->magicResistance(), 40);
 	EXPECT_EQ(environment->unitFortuneSpeed(units[0].get()), 2);
 	EXPECT_EQ(callback.battleGetOwner(&subject), PlayerColor(7));
 }

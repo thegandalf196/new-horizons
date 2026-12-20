@@ -8,6 +8,7 @@
  *
  */
 #include "../StdInc.h"
+#include "../OriginalDataRequirement.h"
 
 #include "../../client/battle/NewHorizonsBattleStatus.h"
 #include "../../lib/spells/CSpell.h"
@@ -39,6 +40,7 @@ std::vector<std::shared_ptr<Bonus>> fiveCrusadeBonuses(SpellID spell, int32_t ro
 class NewHorizonsCrusadeStatusTest : public ::testing::Test
 {
 protected:
+	static void SetUpTestSuite() { VCMI_TEST_REQUIRE_ORIGINAL_DATA(); }
 	void SetUp() override
 	{
 		crusadeId = SpellID::decode(std::string(CRUSADE_SPELL_KEY));
@@ -67,7 +69,7 @@ TEST_F(NewHorizonsCrusadeStatusTest, ReadsAllFiveTimedBonusesAndFormatsFractiona
 	EXPECT_NE(tooltip.find("Attack: +4."), std::string::npos);
 	EXPECT_NE(tooltip.find("Defense: +3."), std::string::npos);
 	EXPECT_NE(tooltip.find("Initiative: +2 flat points."), std::string::npos);
-	EXPECT_NE(tooltip.find("independent Magical Damage Reduction: 12.25%."), std::string::npos);
+	EXPECT_NE(tooltip.find("Magic Resistance: +12.25%."), std::string::npos);
 	EXPECT_NE(tooltip.find("Morale cannot fall below 0"), std::string::npos);
 	EXPECT_NE(tooltip.find("3 rounds remaining"), std::string::npos);
 }

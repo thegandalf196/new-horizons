@@ -1,5 +1,6 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
+#include "../OriginalDataRequirement.h"
 #include "../../lib/GameSettings.h"
 #include "../../lib/entities/hero/NewHorizonsOrdinaryCreatureSpecialties.h"
 #include "../../lib/entities/hero/NewHorizonsSpecialtySerialization.h"
@@ -188,12 +189,18 @@ TEST(OrdinaryPolicyExtensionsSerialization, FirstSixOnlyRawSettingsRetain1144Byt
 
 TEST(OrdinaryPolicyExtensionsSerialization, MapSettingsOnlyPreflightUsesTheNamedContext)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	for(const auto & [key, value] : extensions)
 	{
 		auto rules = captured();
 		policy(rules)[key].Integer() = value;
 		CMap map(nullptr);
+		// This historical leaf owns its coefficients. Merging current prepared
+		// creature rows would give the same specialties a second owner.
+		rules.setOverrideFlag(true);
 		map.overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, rules);
+		EXPECT_EQ(map.getSettings().getValue(EGameSettings::HEROES_NEW_HORIZONS), rules);
+		EXPECT_NO_THROW(map.validateNewHorizonsSpecialtySerialization(context(Version::NEW_HORIZONS_ORDINARY_CREATURE_POLICY_EXTENSIONS)));
 		EXPECT_NO_THROW(map.validateNewHorizonsSpecialtySerialization(context(Version::CURRENT)));
 		EXPECT_THROW(map.validateNewHorizonsSpecialtySerialization(context(Version::NEW_HORIZONS_ADJACENCY_FILTERS)), std::runtime_error);
 	}

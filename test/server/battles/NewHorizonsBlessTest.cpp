@@ -8,6 +8,7 @@
  */
 #include "StdInc.h"
 #include "HeroCommandFixture.h"
+#include "HistoricalBattleSpellRoster.h"
 #include "../../hero/NewHorizonsHeroRulesFixture.h"
 #include "../../../lib/bonuses/Bonus.h"
 #include "../../../lib/entities/hero/CHero.h"
@@ -25,62 +26,11 @@ constexpr auto benedictionPerk = "new-horizons:lightMagic.benediction";
 constexpr auto shadowMagicSkill = "new-horizons:shadowMagic";
 constexpr auto maledictionPerk = "new-horizons:shadowMagic.malediction";
 
-JsonNode legacyMagicRules(int version)
-{
-	JsonNode rules(JsonPath::builtin("config/newHorizonsMagic"));
-	rules["rulesetVersion"].Integer() = version;
-	rules.Struct().erase("schoolRankPowerCoefficientPercent");
-	rules.Struct().erase("spellcraftEfficiencyPercent");
-	for(auto & [name, spell] : rules["spells"].Struct())
-	{
-		(void)name;
-		spell.Struct().erase("selectedPlacement");
-		spell.Struct().erase("rawSpellPowerPerPatch");
-		spell.Struct().erase("earthquake");
-		spell.Struct().erase("structures");
-		if(spell.Struct().contains("variant"))
-		{
-			spell.Struct().erase("variant");
-			spell["active"].Bool() = false;
-		}
-	}
-	if(version == newHorizonsMagic::RULESET_VERSION)
-	{
-		rules.Struct().erase("spellPoints");
-		rules.Struct().erase("mageGuildGeneration");
-		rules.Struct().erase("physicalDamageReductionCapPercent");
-		rules.Struct().erase("warcasting");
-		auto & spells = rules["spells"].Struct();
-		for(auto it = spells.begin(); it != spells.end();)
-		{
-			if(it->first.starts_with(GameConstants::NEW_HORIZONS_MOD_SCOPE + ':'))
-				it = spells.erase(it);
-			else
-				++it;
-		}
-		for(auto & [factionId, faction] : rules["factions"].Struct())
-		{
-			(void)factionId;
-			faction["major"] = faction["preferredA"];
-			faction["minor"] = faction["preferredB"];
-			faction.Struct().erase("preferredA");
-			faction.Struct().erase("preferredB");
-		}
-		for(auto & [name, spell] : rules["spells"].Struct())
-		{
-			(void)name;
-			spell.Struct().erase("active");
-			spell.Struct().erase("directDamage");
-			spell.Struct().erase("cureAfflictions");
-		}
-	}
-	return rules;
-}
-
 class NewHorizonsBlessTest : public HeroCommandFixture
 {
 protected:
 	int magicVersion = newHorizonsMagic::CURRENT_RULESET_VERSION;
+	bool fixedCurseDuration = false;
 	const CSpell * bless = nullptr;
 	const CSpell * curse = nullptr;
 	CStack * target = nullptr;
@@ -97,11 +47,20 @@ protected:
 	void mapLoaded(CMap * map) override
 	{
 		HeroCommandFixture::mapLoaded(map);
-		map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, testHeroRules());
 		map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS,
 			JsonNode(JsonPath::builtin("config/newHorizonsPerks")));
-		JsonNode rules = magicVersion == newHorizonsMagic::CURRENT_RULESET_VERSION
-			? JsonNode(JsonPath::builtin("config/newHorizonsMagic")) : legacyMagicRules(magicVersion);
+		auto rules = historicalBattleSpells::savedRoster(*map, magicVersion);
+		// The v1 roster helper supplies current hero defaults without the new
+		// spellbooks. This fixture needs its original pre-progression heroes.
+		map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, testHeroRules());
+		ASSERT_TRUE(map->getSettings().getValue(EGameSettings::HEROES_NEW_HORIZONS)["startingSkills"].isNull());
+		if(fixedCurseDuration)
+		{
+			// This v3 snapshot predates the school-rank duration table.
+			ASSERT_EQ(rules["spells"]["core:curse"].Struct().erase("schoolRankDurations"), 1u);
+			rules.setOverrideFlag(true);
+		}
+		ASSERT_NO_THROW(newHorizonsMagic::validateRules(rules));
 		map->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, rules);
 		captureLegacyPerkOfferPolicy(*map);
 	}
@@ -109,6 +68,8 @@ protected:
 	void prepare(int spellPower, int lightRank, bool selectBenediction = false)
 	{
 		startGame();
+		if(fixedCurseDuration)
+			ASSERT_TRUE(gameState()->getMagicRules()["spells"]["core:curse"]["schoolRankDurations"].isNull());
 		bless = SpellID(SpellID::BLESS).toSpell();
 		curse = SpellID(SpellID::CURSE).toSpell();
 		ASSERT_NE(bless, nullptr);
@@ -315,6 +276,7 @@ TEST_F(NewHorizonsBlessTest, ExpertV3BlessRemainsSingleTargetInTheActualCast)
 
 TEST_F(NewHorizonsBlessTest, V3ExpertCurseUsesTheNaturalMinimumWithoutLoweringEffectMastery)
 {
+	fixedCurseDuration = true;
 	prepare(80, MasteryLevel::NONE);
 	setCurseExpert();
 	spells::BattleCast cast(battle(), attackerSideHero, spells::Mode::HERO, curse);
@@ -327,6 +289,7 @@ TEST_F(NewHorizonsBlessTest, V3ExpertCurseUsesTheNaturalMinimumWithoutLoweringEf
 
 TEST_F(NewHorizonsBlessTest, V3MaledictionExtendsCurseAndRefreshesOneTimedEffect)
 {
+	fixedCurseDuration = true;
 	prepare(80, MasteryLevel::NONE);
 	selectMalediction();
 	const auto & rules = battle()->getBattle()->getMagicRules();

@@ -13,6 +13,7 @@
 #include "CSpellWindow.h"
 #include "SpellbookPrayers.h"
 
+#include "../../lib/battle/QuickStudySpecialty.h"
 #include "../../lib/ScopeGuard.h"
 #include "../../lib/CSkillHandler.h"
 
@@ -59,6 +60,8 @@
 #include "../../lib/texts/TextOperations.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
 #include "../../lib/spells/CSpellHandler.h"
+#include "../../lib/spells/MassSpellForecast.h"
+#include <boost/algorithm/string/replace.hpp>
 
 namespace
 {
@@ -73,6 +76,7 @@ std::string spellAllowanceSourceName(HeroActionAllowanceState::GrantSource sourc
 		case HeroActionAllowanceState::GrantSource::DOUBLE_COMMAND: return "Double Command";
 		case HeroActionAllowanceState::GrantSource::BATTLE_PLAN: return "Battle Plan";
 		case HeroActionAllowanceState::GrantSource::DIVINE_MANDATE: return "Divine Mandate";
+		case HeroActionAllowanceState::GrantSource::METAMAGIC_DOUBLE_CAST: return "Double Cast";
 	}
 	return "Additional ability";
 }
@@ -468,6 +472,24 @@ std::string CSpellWindow::spellActionOpportunityText(SpellID spell) const
 	}
 }
 
+std::string CSpellWindow::massSpellForecastText(SpellID spell) const
+{
+	if(!battleSpellsOnly || !myInt->battleInt || !myHero)
+		return {};
+	const auto battleCallback = myInt->battleInt->getBattle();
+	const auto side = battleCallback ? battleCallback->battleGetMySide() : BattleSide::NONE;
+	const auto forecast = side == BattleSide::NONE ? std::nullopt
+		: massSpellForecast(*battleCallback, *spell.toSpell(), *myHero, spells::Mode::HERO, side);
+	if(!forecast)
+		return {};
+	auto text = LIBRARY->generaltexth->translate("new-horizons.spellBook.massForecast");
+	boost::replace_all(text, "%ENEMY%", std::to_string(forecast->enemyDamage));
+	boost::replace_all(text, "%ENEMY_PERISH%", std::to_string(forecast->enemyPerished));
+	boost::replace_all(text, "%OWN%", std::to_string(forecast->ownDamage));
+	boost::replace_all(text, "%OWN_PERISH%", std::to_string(forecast->ownPerished));
+	return text;
+}
+
 void CSpellWindow::searchInput()
 {
 	if(searchBox)
@@ -495,6 +517,11 @@ void CSpellWindow::processSpells()
 
 	//initializing castable spells
 	mySpells.reserve(LIBRARY->spellh->objects.size());
+	const auto quickStudyBattle = myInt && myInt->battleInt ? myInt->battleInt->getBattle() : nullptr;
+	const auto quickStudyCopy = [this, &quickStudyBattle](const CSpell & spell)
+	{
+		return quickStudyBattle && quickStudySpecialty::canCopy(*quickStudyBattle, *myHero, spell.getId());
+	};
 	for(auto const & spell : LIBRARY->spellh->objects)
 	{
 		// Show-all can bypass possession, never the originating saved roster.
@@ -516,7 +543,7 @@ void CSpellWindow::processSpells()
 			continue;
 		}
 
-		const bool ownedOrGranted = !myHero->getSourcesForSpell(spell->getId()).empty();
+		const bool ownedOrGranted = !myHero->getSourcesForSpell(spell->getId()).empty() || quickStudyCopy(*spell);
 		if(!spell->isCreatureAbility() && (myHero->canCastThisSpell(spell.get()) || ownedOrGranted) && searchTextFound)
 			mySpells.push_back(spell.get());
 	}
@@ -608,6 +635,8 @@ void CSpellWindow::closeSpellbook()
 
 void CSpellWindow::fadvSpellsb()
 {
+	if(prayerChoice)
+		return; // Choosing an Order's prayer: the book stays on its Prayers bookmark.
 	if(prayerCatalogueSelected)
 		selectSchool(selectedTab);
 	if(battleSpellsOnly == true)
@@ -621,6 +650,8 @@ void CSpellWindow::fadvSpellsb()
 
 void CSpellWindow::fbattleSpellsb()
 {
+	if(prayerChoice)
+		return;
 	if(prayerCatalogueSelected)
 		selectSchool(selectedTab);
 	if(battleSpellsOnly == false)
@@ -642,36 +673,6 @@ void CSpellWindow::toggleSearchBoxFocus()
 
 void CSpellWindow::fmanaPtsb()
 {
-}
-
-void CSpellWindow::selectSchool(SpellSchool school)
-{
-	if(!vstd::contains(schoolNavigation, school))
-		return;
-	const bool returningFromPrayers = prayerCatalogueSelected;
-	prayerCatalogueSelected = false;
-	if(returningFromPrayers)
-		processSpells();
-	if(selectedTab != school)
-	{
-		const bool forward = usesLegacyTabs ? selectedTab < school
-			: std::find(schoolNavigation.begin(), schoolNavigation.end(), selectedTab) < std::find(schoolNavigation.begin(), schoolNavigation.end(), school);
-		if(forward)
-			turnPageLeft();
-		else
-			turnPageRight();
-		selectedTab = school;
-		setSchoolImages(selectedTab);
-		setCurrentPage(0);
-	}
-	else if(returningFromPrayers)
-		setCurrentPage(std::min(currentPage, std::max(0, pagesWithinCurrentTab() - 1)));
-	if(allSchoolsSelected)
-	{
-		allSchoolsSelected->setEnabled(selectedTab == SpellSchool::ANY);
-		allSchoolsInactive->setEnabled(selectedTab != SpellSchool::ANY);
-	}
-	computeSpellsPerArea();
 }
 
 void CSpellWindow::fLcornerb()

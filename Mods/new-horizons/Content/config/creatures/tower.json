@@ -16,12 +16,14 @@
 			"cabirFireResistance": {
 				"type": "ELEMENTAL_SPELL_DAMAGE_RECEIVED",
 				"subtype": "spellElementFire",
-				"val": -50
+				"val": -50,
+				"description": "{Fire Protection}\n50% Magic Resistance against Fire, unless its own is higher."
 			},
 			"cabirWaterWeakness": {
 				"type": "ELEMENTAL_SPELL_DAMAGE_RECEIVED",
 				"subtype": "spellElementWater",
-				"val": 25
+				"val": 25,
+				"description": "{Water Weakness}\nTakes 25% more Water damage."
 			}
 		},
 		"graphics": {
@@ -96,12 +98,14 @@
 			"cabirFireResistance": {
 				"type": "ELEMENTAL_SPELL_DAMAGE_RECEIVED",
 				"subtype": "spellElementFire",
-				"val": -50
+				"val": -50,
+				"description": "{Fire Protection}\n50% Magic Resistance against Fire, unless its own is higher."
 			},
 			"cabirWaterWeakness": {
 				"type": "ELEMENTAL_SPELL_DAMAGE_RECEIVED",
 				"subtype": "spellElementWater",
-				"val": 25
+				"val": 25,
+				"description": "{Water Weakness}\nTakes 25% more Water damage."
 			}
 		},
 		"graphics": {
@@ -193,9 +197,11 @@
 		"speed": 5,
 		"initiative": 5,
 		"abilities": {
-			"noMeleePenalty": null,
 			"noDistancePenalty": {
 				"type": "NO_DISTANCE_PENALTY"
+			},
+			"magicShot": {
+				"type": "MAGIC_SHOT"
 			}
 		}
 	},
@@ -298,9 +304,11 @@
 		"speed": 5,
 		"initiative": 7,
 		"abilities": {
-			"noMeleePenalty": null,
 			"noDistancePenalty": {
 				"type": "NO_DISTANCE_PENALTY"
+			},
+			"magicShot": {
+				"type": "MAGIC_SHOT"
 			}
 		}
 	},

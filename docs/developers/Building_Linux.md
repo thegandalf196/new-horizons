@@ -19,44 +19,17 @@ To compile, the following packages (and their development counterparts) are need
 - Boost C++ libraries: `date-time`, `iostreams`, `filesystem`, `program-options`
 - Recommended, if you want to build launcher or map editor: Qt (widget and network modules)
 - Recommended, FFmpeg libraries, if you want to watch in-game videos: `libavformat` and `libswscale`. Their name could be `libavformat-devel` and `libswscale-devel`, or `ffmpeg-libs-devel` or similar names.
-- Optional:
-  - if you want to enable MMAI: `onnxruntime`
-  - to speed up recompilation: `Ccache`
-  - for `ENABLE_LUA_ORACLE` differential tests: LuaJIT or a supported Lua development package. Production uses [native rules](Native_Rules.md) and does not require Lua.
+- Optional to speed up recompilation: `Ccache`
+
+Game rules are [native C++](Native_Rules.md); no build requires Lua.
 
 ### On Debian-based systems (e.g. Ubuntu)
 
-For Ubuntu and Debian you need to:
+Install these packages on Ubuntu and Debian.
 
-1. Install this list of packages:
-
-    ```sh
-    sudo apt-get install cmake g++ clang libsdl2-dev libsdl2-image-dev libsdl2-ttf-dev libsdl2-mixer-dev zlib1g-dev libavformat-dev libswscale-dev libboost-dev libboost-filesystem-dev libboost-program-options-dev libboost-date-time-dev libboost-iostreams-dev qt6-base-dev qt6-base-dev-tools qt6-tools-dev qt6-tools-dev-tools qt6-l10n-tools qt6-svg-dev libtbb-dev liblzma-dev libsqlite3-dev libminizip-dev libsquish-dev libfmt-dev libcurl4-openssl-dev ninja-build ccache
-    ```
-
-   For optional Lua oracle tests, additionally install `libluajit-5.1-dev`.
-
-2. Optionally, install `onnxruntime`:
-
-    - On Debian 13+ and Ubuntu 24.10+, use apt:
-
-        ```sh
-        sudo apt-get install libonnxruntime-dev
-        ```
-
-    - Otherwise, use the script below to install from onnxruntime's
-      [official releases](https://github.com/microsoft/onnxruntime/releases):
-
-        ```sh
-        ONNXRUNTIME_URL=https://github.com/microsoft/onnxruntime/releases/download/v1.18.1/onnxruntime-linux-x64-1.18.1.tgz
-        ONNXRUNTIME_ROOT=/opt/onnxruntime
-        mkdir -p "$ONNXRUNTIME_ROOT"
-        curl -fsSL "$ONNXRUNTIME_URL" | tar -xzv --strip-components=1 -C "$ONNXRUNTIME_ROOT"
-        sudo ldconfig "$ONNXRUNTIME_ROOT"
-        ```
-
-        NOTE: you will also need to pass `-DONNXRUNTIME_ROOT=/opt/onnxruntime`
-        to `cmake` during the "Configuring Makefiles" step later.
+```sh
+sudo apt-get install cmake g++ clang libsdl2-dev libsdl2-image-dev libsdl2-ttf-dev libsdl2-mixer-dev zlib1g-dev libavformat-dev libswscale-dev libboost-dev libboost-filesystem-dev libboost-program-options-dev libboost-date-time-dev libboost-iostreams-dev qt6-base-dev qt6-base-dev-tools qt6-tools-dev qt6-tools-dev-tools qt6-l10n-tools qt6-svg-dev libtbb-dev liblzma-dev libsqlite3-dev libminizip-dev libsquish-dev libcurl4-openssl-dev ninja-build ccache
+```
 
 Alternatively if you have VCMI installed from repository or PPA you can use:
 
@@ -67,7 +40,7 @@ sudo apt-get build-dep vcmi
 ### On RPM-based distributions (e.g. Fedora)
 
 ```sh
-sudo yum install cmake gcc-c++ SDL2-devel SDL2_image-devel SDL2_ttf-devel SDL2_mixer-devel boost boost-devel boost-filesystem boost-system boost-thread boost-program-options boost-locale boost-iostreams zlib-devel ffmpeg-free-devel qt5-qtbase-devel qt5-qtsvg-devel qt5-qttools-devel tbb-devel xz-devel sqlite-devel minizip-devel onnxruntime-devel libsquish-devel libfmt-devel ccache
+sudo yum install cmake gcc-c++ SDL2-devel SDL2_image-devel SDL2_ttf-devel SDL2_mixer-devel boost boost-devel boost-filesystem boost-system boost-thread boost-program-options boost-locale boost-iostreams zlib-devel ffmpeg-free-devel qt5-qtbase-devel qt5-qtsvg-devel qt5-qttools-devel tbb-devel xz-devel sqlite-devel minizip-devel libsquish-devel ccache
 ```
 
 ### On Arch-based distributions
@@ -92,7 +65,7 @@ stdenv.mkDerivation {
     boost zlib minizip xz
     SDL2 SDL2_ttf SDL2_net SDL2_image SDL2_sound SDL2_mixer SDL2_gfx
     ffmpeg tbb vulkan-headers libxkbcommon
-    qt6.full luajit onnxruntime
+    qt6.full
   ];
 }
 ```
@@ -152,7 +125,14 @@ declarations with actual binary discovery before executing the acceptance suite.
 
 `new-horizons-linux-native-tests` builds `vcmitest` separately. Running native
 gameplay tests still requires their documented isolated TEST profile and original
-resources. Enabling test compilation does not authorize graphical launches,
+resources. Without the original Heroes III files, the test bootstrap does not
+load the game library. Cases that need it are then reported as skipped, and the
+other cases still run. A suite whose fixture needs the library declares
+`static void SetUpTestSuite() { VCMI_TEST_REQUIRE_ORIGINAL_DATA(); }`. A single
+case starts with `VCMI_TEST_REQUIRE_ORIGINAL_DATA();`. A plain `TEST` suite can
+use the `vcmiTestData::OriginalDataTest` fixture. These are declared in
+`test/OriginalDataRequirement.h`. Set `NH_TEST_REQUIRE_ORIGINAL_DATA=1` to make
+a missing data directory fail instead. Enabling test compilation does not authorize graphical launches,
 fixture exports or access to the ordinary player profile. The focused preset is
 not a full engine build, rendered test or platform acceptance campaign.
 
@@ -204,7 +184,9 @@ cannot pass the public binary privacy check.
 Stage the Linux x64 player package with `tools/ci/stage_linux_client.py` using its audited Linux candidate, matching source archives
 and packaging revision. Official player staging includes the desktop launcher
 and updater by default; `--legacy-core-only` is reserved for explicit legacy
-diagnostics. The front end uses the distribution's Python 3 and
+diagnostics. `--release-channel stable|beta` records the release track the
+launcher opens the package on (`beta` for a GitHub prerelease); official
+release archives require it. The front end uses the distribution's Python 3 and
 GTK 4 bindings (`python3-gi` and `gir1.2-gtk-4.0` on Ubuntu). Run
 `tools/ci/archive_linux_player_release.py --stage
 STAGE/New-Horizons-Linux-x64 --output-dir OUTPUT` with the verified Python

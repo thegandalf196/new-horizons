@@ -5,11 +5,72 @@ There are two types of AI: adventure and battle.
 **Adventure AIs** are responsible for moving heroes across the map and developing towns  
 **Battle AIs** are responsible for fighting, i.e. moving stacks on the battlefield  
 
-We have 3 battle AIs so far:
+## Independent New Horizons controllers
 
-* BattleAI - reference search, with the profiles described below
-* StupidAI - for neutrals, should be simple so that experienced players can abuse it
-* Empty AI - should do nothing at all. If needed another battle AI can be introduced.  
+Every game uses `HorizonsAI` for adventure and `HorizonsBattleAI` for combat. Both controllers are C++ implementations. They require game data and use the engine's rules, pathfinder and validated commands. There are no model weights or training step.
+
+The adventure controller scores visible goals and compares short sequences of objectives. It revisits a decision when the server acknowledges movement, a battle or a town action. Each hero remembers directed edges actually crossed during its turn. It can turn back from a dead end, but cannot spend the rest of that turn repeating the same edge. Town recruitment uses the saved Leadership rules. Governor appointments preserve a field commander. Project scores use cost, completion time and quoted income or growth. The score weights are implementation assumptions.
+
+The combat controller selects a legal action for each active stack. Enemy damage, expected retaliation, reachable attack positions and future contact contribute to its scores. Hero actions compete for casting mana and command opportunities through the game's spell and Order rules. The implementation and its supported action types live under `AI/HorizonsBattleAI`.
+
+### Refused requests
+
+The server validates every request and can refuse one. Neither controller may repeat a refused request without a bound.
+
+`HorizonsAI` reads `PackageApplied::result` for each request it sent:
+
+- A refused query answer is sent again with a safe legal answer (0, or the first legal level-up reply), at most three sends for one query. Mastery and Command enhancement queries use their dedicated reply packs and always receive an answer, the first choice when the scorer fails.
+- A refused field command retires that objective for the day. Town attempts are recorded before they are sent. Three refusals in a row end the day's planning.
+- Only an open query or a flying or water-walking hero without a legal landing blocks `EndTurn`. Before `EndTurn` the controller walks `newHorizonsTravel::planRequiredLanding` for each hero. A refused `EndTurn` answers the still-open query once more. After three refusals in a row the controller logs an error and waits; an accepted answer or the next turn resumes it.
+- `horizons::canSwapGarrisonHero` mirrors `CGameHandler::garrisonSwap`, so a garrison swap the server would refuse is never sent.
+
+`HorizonsBattleAI` learns of a refusal in two ways. For a unit or hero action the server returns the prompt with `BattleUnitTurnReason::ACTION_REJECTED` ([`BattleRejectedActionRecovery.cpp`](../../server/battles/BattleRejectedActionRecovery.cpp)); `CAdventureAI` forwards `battleActiveStackReasonChanged` to the battle controller. The controller then sends Defend, then `NO_ACTION`. A continuation and a Crisis choice get `NO_ACTION` first, and a Battle Plan or Double Command prompt gets a different Order. If those are refused too it retreats when the rules allow, and otherwise stops answering with an error in the log. A refused deployment request produces no prompt, so `HorizonsAI` calls `CBattleGameInterface::battleRequestRejected` and the controller ends the tactics phase.
+
+A siege that cannot finish is bounded by the engine, not by the controller: [`BattleStalemate.h`](../../lib/battle/BattleStalemate.h) withdraws the attacker after 30 full rounds without a destroyed stack or a 1% health loss.
+
+`HorizonsAITest` drives the real `HorizonsAI` through its callbacks with a scripted authority that accepts or refuses each request. `HorizonsBattleAIRejectionTest` covers the returned prompt and the refused deployment.
+
+### Town economy, heroes and stakes
+
+`horizons::developTowns` runs each town in this order: hire, take the garrison's troops, build, recruit, buy a support machine.
+
+- **Build order.** `buildingPriority` ranks the next Town Hall, City Hall or Capitol and every structure it still requires above everything else. Dwellings, fortifications and the remaining structures follow.
+- **Treasury reserve.** While the next step towards a hall only lacks gold and is at most a week of income away, `treasuryReserve` keeps its price back. Recruitment, other structures, support machines and a third or later hero spend only the gold above it. Without the reserve, daily recruitment emptied the treasury and the Town Hall was never built.
+- **Heroes.** `affordsAnotherHero` hires the second hero as soon as it can be paid, and allows two more heroes than towns. Later heroes also need 4000 gold beyond the price.
+- **Stakes.** `conquestReward` adds 60% of the defending army's strength to the value of an enemy hero or town, so a large army accepts a costly fight it wins. `enemyHeroFactor` scales an enemy hero's visible army by its level, from 1.25 up to 2.0, in place of a flat 1.25; the level stands in for skills the controller cannot see.
+
+These weights are implementation assumptions, chosen with the benchmarks below.
+
+### Strength benchmarks
+
+Two headless benchmarks measure the controllers against the older ones. Record both before and after a scoring change, and keep the change only if neither gets worse.
+
+- **Battles.** [`headless_duel.py`](../../tools/tests/headless_duel.py) plays one battle-only map with `--battle-ai` per side. A suite plays every position and seed twice with the controllers' sides exchanged. Most positions are decided by the armies, so compare the surviving-value margin and the positions lost from both sides, not only the win count.
+- **Campaigns.** [`ai_campaign_match.py`](../../tools/tests/ai_campaign_match.py) plays an AI-only match on a real map with `--ai` and `--battle-ai` per colour, up to a fixed day. The server logs one `Standing` line per player and day (towns, heroes, army strength, best hero level, experience, income), and the driver sums the last standing per adventure controller. Play each map and seed twice with the seats exchanged. The headless client ends a test game when red wins or loses.
+
+The driver's `--trace` option logs the adventure decisions and every request.
+
+### Controller selection
+
+Players cannot choose a controller. Quick Combat, visible auto-fight, enemy, allied and neutral battles all use `HorizonsBattleAI`, and every computer player uses `HorizonsAI`. The game and the launcher offer no controller option.
+
+[`battleAISelection`](../../lib/callback/BattleAISelection.h) owns this rule. It does not read the `ai.*` settings. Profiles written by older versions may still hold values such as `Nullkiller2`, `BattleAI` or `BattleAIQuick`; they stay in the [settings schema](../../config/schemas/settings.json) only so those profiles validate, and they select nothing. A player's name does not select a controller either.
+
+Developers can still compare controllers in a headless run:
+
+| Option | Seats | Accepted names |
+| --- | --- | --- |
+| `--ai NAME` | Adventure controllers in player-color order, starting with red. Repeat for more colors. | Any registered adventure controller |
+| `--battle-ai NAME` | Battle controllers in the same order | `HorizonsBattleAI`, `BattleAI`, `BattleAIQuick` |
+| `--neutral-battle-ai NAME` | The neutral side | `HorizonsBattleAI`, `BattleAI`, `BattleAIQuick` |
+
+These options work only together with `--headless`. Colors without an option use the New Horizons controllers. The client stores the request in the `session` settings node, which is rebuilt from the command line at every start and never written to disk. An unavailable name stops the client before the game starts. Check the per-battle `Battle N player COLOR uses NAME` log entry to verify a comparison.
+
+A standalone build can set `ENABLE_NULLKILLER2_AI=OFF` and `ENABLE_BATTLE_AI=OFF`. A comparison build can include both legacy libraries. Tests construct legacy controllers directly through `AIFactory` or their own classes.
+
+### Other battle implementations
+
+`BattleAI` provides the legacy search profiles described below. `StupidAI` and `EmptyAI` are simpler optional or diagnostic opponents.
 
 Each battle AI consist of a few classes, but the main class, kind of entry point usually has the same name as the package itself. In BattleAI it is the BattleAI class. It implements some battle specific interface, do not remember. Main method there is `activeStack(battle::Unit * stack)`. It is invoked by the system when it's time to move your stack. The thing you use to interact with the game and receive the gamestate is usually referenced in the code as `cb`. `CPlayerSpecificCallback` it should be. It has a lot of methods and can do anything. For instance it has battleGetUnitsIf(), which returns all units on the battlefield matching some lambda condition.
 Each side in a battle is represented by an `CArmedInstance` object. `CHeroInstance` and `CGDwelling`, `CGMonster` and more are subclasses of `CArmedInstance`. `CArmedInstance` contains a set of stacks. When the battle starts, these stacks are converted to battle stacks. Usually Battle AIs reference them using the interface `battle::Unit *`.
@@ -22,7 +83,8 @@ One important class is `HypotheticBattle`. It is used to evaluate the effects of
 
 ### Search profiles
 
-`AIFactory` registers three names for the same BattleAI implementation:
+`AIFactory` registers these BattleAI profiles. They are reachable only through the
+headless options in [Controller selection](#controller-selection) and through tests.
 
 | Factory name | Candidate beam | Future-actor prefix |
 | --- | --- | --- |
@@ -30,10 +92,6 @@ One important class is `HypotheticBattle`. It is used to evaluate the effects of
 | `BattleAIBeamOne` | One shortlisted candidate | Uncapped |
 | `BattleAIQuick` | One shortlisted candidate | Two activation bodies |
 
-`ai.quickCombatAI` selects auto-resolved battles: `BattleAIQuick` (Fast) is
-the default; `BattleAI` selects Full. The in-game Battle options expose both
-choices. This setting covers human Quick Combat and AI-versus-AI auto battles;
-it is separate from visible auto-fight and manually played battle controllers.
 Uncapped retains the existing configured round horizon. Beam and prefix limits apply to admitted canonical ordinary-creature
 forecasts; unsupported contexts retain reference evaluation. These are search
 approximations: choices and casualties may change, while gameplay rules, damage
@@ -51,12 +109,8 @@ Each controller owns an immutable profile. `activeStack` installs it in a scoped
 thread-local policy; nested scopes restore the preceding policy, and worker
 threads must enter their own scope. Diagnostic collection does not select it.
 
-The ordinary `ai.combatAlliedAI`, `ai.combatNeutralAI` and `ai.combatEnemyAI`
-settings retain their `BattleAI` defaults for battles that are not auto-resolved.
-Changing the auto-resolved selector does not overwrite those settings.
-See [factory registration](../../lib/callback/AIFactory.cpp),
-[profile policy](../../AI/BattleAI/BattleSearchPolicy.h) and the
-[settings schema](../../config/schemas/settings.json).
+See [factory registration](../../lib/callback/AIFactory.cpp) and
+[profile policy](../../AI/BattleAI/BattleSearchPolicy.h).
 
 ### Responsibility boundaries
 
@@ -156,16 +210,12 @@ rebirth allocation and once-per-side reactions can depend on recipient order.
 The AI additionally binds effective cast options and allowances to its unchanged
 parent, caster and scoring context. Unsupported casts break the reuse sequence.
 
-Lua effect capabilities attest the actual reviewed root and imported source
-bytes loaded by that context, not effect names or a script-supplied flag. The
-standard timed-effect capability includes its exact ordered Shield and Bind
-patches; those patches preserve Vines behavior. Unknown patch chains or dependencies,
-changed bytes or execution failures must fail closed to ordinary evaluation.
-Reviewed digest constants are implementation contracts:
-changing them requires renewed equivalence review, not automatic regeneration.
-The reviewed damage-calculator layer chain and reachable scripted Focus Magic or
-Hex of Pain reactions must also be certified before skipping continuation work.
-Attested Lua source paths use LF checkout attributes on every platform.
+Effect capabilities attest the loaded native implementation, not effect names
+or a configured flag. The standard timed-effect capability includes its exact
+ordered Shield and Bind patch identities; those patches preserve Vines behavior.
+Unknown implementations, patch chains or dependencies must fail closed to
+ordinary evaluation. The damage calculator and reachable Focus Magic or Hex of
+Pain reactions must also be certified before skipping continuation work.
 
 Validate all candidate values, chosen actions, complete state and both RNG streams
 with reuse enabled and disabled. Work counters may legitimately differ; timing

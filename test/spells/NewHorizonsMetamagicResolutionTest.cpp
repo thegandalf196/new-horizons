@@ -1,6 +1,8 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
+#include "../OriginalDataRequirement.h"
 #include "../../lib/spells/NewHorizonsMetamagicResolution.h"
+#include "../../lib/spells/ResistanceManaRefund.h"
 
 namespace
 {
@@ -93,6 +95,7 @@ TEST(NewHorizonsMetamagicResolution, EachRecipientEffectRollsOnceAcrossRepeatedH
 
 TEST(NewHorizonsMetamagicResolution, CreditRequiresCompleteActualRemovalAndCannotBeRepeated)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	battle::BattleEffectSnapshot before;
 	before.effects = {effect(SpellID(1)), effect(SpellID(11)), effect(SpellID(2))};
 	const auto candidates = collect(before);
@@ -115,6 +118,7 @@ TEST(NewHorizonsMetamagicResolution, CreditRequiresCompleteActualRemovalAndCanno
 
 TEST(NewHorizonsMetamagicResolution, StaleOrUnattemptedRemovalNeverEarnsPayment)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	battle::BattleEffectSnapshot before;
 	before.effects = {effect(SpellID(1))};
 	const auto candidate = collect(before).front();
@@ -156,6 +160,13 @@ TEST(NewHorizonsMetamagicResolution, RefundUsesGlobalEnergyAndActualPaymentWithC
 	EXPECT_EQ(conservedFormulaRefund(12, 0, 3, true, true), 3);
 	EXPECT_EQ(conservedFormulaRefund(12, 0, 100, false, true), 0);
 	EXPECT_EQ(conservedFormulaRefund(12, 0, 100, true, false), 0);
+	// Under the Resistance rules: floor(paid x Magic Resistance / 200).
+	EXPECT_EQ(resistanceManaRefund::share(12, 5000, 200), 3);
+	EXPECT_EQ(resistanceManaRefund::share(13, 5000, 200), 3);
+	EXPECT_EQ(resistanceManaRefund::share(12, 0, 200), 0);
+	EXPECT_EQ(resistanceManaRefund::share(20, 2500, 200), 2);
+	EXPECT_EQ(resistanceManaRefund::share(-4, 5000, 200), 0);
+	EXPECT_EQ(resistanceManaRefund::share(12, 5000, 0), 0);
 	EXPECT_EQ(recyclingRefund(-1, -1, -1, -1), 0);
 }
 

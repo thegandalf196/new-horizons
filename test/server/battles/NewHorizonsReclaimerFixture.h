@@ -6,6 +6,7 @@
 #include <array>
 #include <vector>
 #include "BattleTestFixture.h"
+#include "../../hero/HistoricalCapabilityRules.h"
 #include "../../../server/CGameHandler.h"
 #include "../../../server/battles/NewHorizonsRaisedArmy.h"
 #include "../../../lib/entities/hero/NewHorizonsReclaimer.h"
@@ -45,6 +46,8 @@ protected:
 	void mapLoaded(CMap * map) override
 	{
 		TinyMapGameTest::mapLoaded(map);
+		// The Vidomina routing and recovery captures fill a finite army slot.
+		map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_CAPABILITIES, historicalCapabilityRulesV4());
 		JsonNode rules(JsonPath::builtin("config/newHorizonsHeroes"));
 		rules.Struct().erase("ghostSpecialty");
 		rules.setOverrideFlag(true); // This fixture deliberately captures historical Vidomina.
@@ -113,8 +116,14 @@ protected:
 		{
 			int count = 1;
 			if(slot == 0 && !skeletonRoom)
-				if(const auto * hero = dynamic_cast<const CGHeroInstance *>(&army))
-					count = hero->getLeadershipSlotCapacity(id("core:skeleton"))->maximum;
+			{
+				const auto * hero = dynamic_cast<const CGHeroInstance *>(&army);
+				ASSERT_NE(hero, nullptr);
+				const auto capacity = hero->getLeadershipSlotCapacity(id("core:skeleton"));
+				ASSERT_TRUE(capacity);
+				ASSERT_GT(capacity->maximum, 0);
+				count = capacity->maximum;
+			}
 			ASSERT_TRUE(army.setCreature(SlotID(slot), id(creatures[slot]), count));
 		}
 	}

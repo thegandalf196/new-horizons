@@ -53,8 +53,11 @@
 		{
 			"magicResistance" :
 			{
-				"type" : "MAGIC_RESISTANCE",
-				"val" : 20
+				"type" : "RESISTANCE",
+				"subtype" : "resistanceMagic",
+				"val" : 2500,
+				"valueType" : "ADDITIVE_VALUE",
+				"description" : "{Dwarven Fortitude}\n+25% Magic Resistance."
 			}
 		},
 		"upgrades": ["battleDwarf"],
@@ -82,8 +85,11 @@
 		{
 			"magicResistance" :
 			{
-				"type" : "MAGIC_RESISTANCE",
-				"val" : 40
+				"type" : "RESISTANCE",
+				"subtype" : "resistanceMagic",
+				"val" : 3500,
+				"valueType" : "ADDITIVE_VALUE",
+				"description" : "{Dwarven Fortitude}\n+35% Magic Resistance."
 			}
 		},
 		"graphics" :
@@ -320,7 +326,8 @@
 			"spellResistAura" :
 			{
 				"type" : "SPELL_RESISTANCE_AURA",
-				"val" : 20
+				"val" : 15,
+				"description" : "{Aura of Resistance}\nAdjacent friendly stacks gain +15% Magic Resistance. The strongest such aura applies."
 			}
 		},
 		"upgrades": ["warUnicorn"],
@@ -357,7 +364,8 @@
 			"spellResistAura" :
 			{
 				"type" : "SPELL_RESISTANCE_AURA",
-				"val" : 20
+				"val" : 15,
+				"description" : "{Aura of Resistance}\nAdjacent friendly stacks gain +15% Magic Resistance. The strongest such aura applies."
 			}
 		},
 		"graphics" :

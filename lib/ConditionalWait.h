@@ -10,6 +10,7 @@
 #pragma once
 
 #include <condition_variable>
+#include <stop_token>
 
 class DLL_LINKAGE TerminationRequestedException : public std::exception
 {
@@ -62,7 +63,7 @@ public:
 class ConditionalWait
 {
 	bool isBusyValue = false;
-	bool isTerminating = false;
+	std::stop_source termination;
 	int activeWaiters = 0;
 	std::condition_variable cond;
 	std::condition_variable waitersExited;
@@ -96,10 +97,17 @@ public:
 		cond.notify_all();
 	}
 
+	/// Also stop workers that poll several UI conditions instead of blocking on this gate.
+	std::stop_token terminationToken() const
+	{
+		return termination.get_token();
+	}
+
 	void requestTermination()
 	{
+		// Stop callbacks run synchronously. Never call one with the gate mutex held.
+		termination.request_stop();
 		std::unique_lock un(mx);
-		isTerminating = true;
 		isBusyValue = false;
 		cond.notify_all();
 		waitersExited.wait(un, [this]{ return activeWaiters == 0; });
@@ -117,11 +125,29 @@ public:
 		++activeWaiters;
 		cond.wait(un, [this](){ return !isBusyValue;});
 
-		const bool terminate = isTerminating;
+		const bool terminate = termination.stop_requested();
 		if (--activeWaiters == 0)
 			waitersExited.notify_all();
 
 		if (terminate)
 			throw TerminationRequestedException();
+	}
+
+	/// Bounded form for a waiter that must re-check its own conditions, such as a
+	/// packet thread that may itself be needed to release the gate. True once free.
+	template<typename Rep, typename Period>
+	bool waitWhileBusyFor(const std::chrono::duration<Rep, Period> & limit)
+	{
+		std::unique_lock un(mx);
+		++activeWaiters;
+		const bool released = cond.wait_for(un, limit, [this](){ return !isBusyValue; });
+
+		const bool terminate = termination.stop_requested();
+		if (--activeWaiters == 0)
+			waitersExited.notify_all();
+
+		if (terminate)
+			throw TerminationRequestedException();
+		return released;
 	}
 };

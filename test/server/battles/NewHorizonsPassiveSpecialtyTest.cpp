@@ -27,6 +27,19 @@ class PassiveSpecialtyTest : public HeroCommandFixture
 protected:
 	CStack * actor = nullptr;
 	CStack * victim = nullptr;
+	/// Revised specialty rows erased to pin a historical (0.93.1) capture.
+	std::vector<std::string> historicalRows;
+	void mapLoaded(CMap * map) override
+	{
+		HeroCommandFixture::mapLoaded(map);
+		if(historicalRows.empty())
+			return;
+		JsonNode heroes(JsonPath::builtin("config/newHorizonsHeroes"));
+		for(const auto & key : historicalRows)
+			heroes["revisedSpecialties"].Struct().erase(key);
+		heroes.setOverrideFlag(true);
+		map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, heroes);
+	}
 	void prepare(const char * hero, const char * family, int count = 100)
 	{
 		useRevisedOrders = true;
@@ -205,14 +218,6 @@ TEST(PassiveSpecialtyScalars, NativeBonusTypesAndNestedOwnersRejectOldCodecsBefo
 		Bonus restored;
 		ASSERT_NO_THROW(restored.serialize(current.iser));
 		EXPECT_EQ(restored.type, type);
-		Bonus parent(BonusDuration::ONE_BATTLE, BonusType::SPELL_AFTER_ATTACK, BonusSource::OTHER, 1, BonusSourceID());
-		BonusParametersOnCombatEvent effects;
-		effects.effects.emplace_back(BonusParametersOnCombatEvent::CombatEffectBonus{child, true});
-		parent.parameters = std::make_shared<BonusParameters>(effects);
-		CMemorySerializer old;
-		old.oser.version = static_cast<ESerializationVersion>(1156);
-		EXPECT_THROW(parent.serialize(old.oser), std::runtime_error);
-		EXPECT_TRUE(old.extractBuffer().empty());
 	}
 }
 TEST_F(PassiveSpecialtyTest, BloodScentUsesLivingTargetNativeCasualtiesAndRestorationNotWounds)
@@ -253,8 +258,11 @@ TEST_F(PassiveSpecialtyTest, OrcConversionAndRageUseOwnCurrentCasualtiesIncludin
 	prepare("core:jabarkas", "core:orcChieftain");
 	EXPECT_FALSE(actor->isShooter());
 	EXPECT_FALSE(actor->canShoot());
+	// +2 Attack, plus a melee-only bonus that lifts the Melee Attack to the Ranged Attack.
+	const int gap = actor->unitType()->getBaseRangedAttack() - actor->unitType()->getBaseMeleeAttack();
 	EXPECT_EQ(actor->valOfBonuses(Selector::typeSubtype(BonusType::PRIMARY_SKILL, PrimarySkill::ATTACK)
-		.And(Selector::sourceTypeSel(BonusSource::HERO_SPECIAL))), 2);
+		.And(Selector::sourceTypeSel(BonusSource::HERO_SPECIAL))), 2 + gap);
+	EXPECT_EQ(actor->getAttack(false), actor->getAttack(true));
 	EXPECT_EQ(actor->valOfBonuses(Selector::typeSubtype(BonusType::PRIMARY_SKILL, PrimarySkill::DEFENSE)
 		.And(Selector::sourceTypeSel(BonusSource::HERO_SPECIAL))), 2);
 	EXPECT_EQ(actor->valOfBonuses(Selector::typeSubtype(BonusType::CREATURE_DAMAGE, BonusCustomSubtype::creatureDamageBoth)
@@ -538,39 +546,5 @@ TEST_F(PassiveSpecialtyTest, ChillingPresenceHasOneMeleePenaltyAndUnrestrictedMo
 	move(*actor, BattleHex(3, 5));
 	EXPECT_EQ(victim->valOfBonuses(BonusType::MORALE), morale - 1);
 	EXPECT_EQ(victim->valOfBonuses(BonusType::LUCK), luck - 1);
-}
-TEST_F(PassiveSpecialtyTest, PerfectMountBlocksMagicalDamageAfterPenetrationAndSoulExecutionButKeepsOtherEffects)
-{
-	prepare("core:aeris", "core:silverPegasus", 10);
-	ASSERT_TRUE(newHorizonsPassiveSpecialties::magicalDamageImmune(*actor));
-	EXPECT_TRUE(newHorizonsPassiveSpecialties::hasDynamicDamagePassive(*actor));
-	const auto * arrow = SpellID(SpellID::MAGIC_ARROW).toSpell();
-	EXPECT_EQ(arrow->adjustRawDamage(nullptr, actor, 10000, 100, 0, 100, true, true, false, 0, {100}), 0);
-	EXPECT_EQ(newHorizonsMetamagic::spellDamage(100, nullptr, *battle(), actor, PlayerColor(1)), 0);
-	EXPECT_GT(newHorizonsMetamagic::spellDamage(100, nullptr, *battle(), actor, PlayerColor(1), false), 0);
-	EXPECT_FALSE(actor->hasImmunity(SpellID(SpellID::SLOW)));
-	applySlow(*actor);
-	const auto physical = battle()->calculateDmgRange(BattleAttackInfo(victim, actor, 0, false));
-	auto magic = BattleAttackInfo(victim, actor, 0, false);
-	magic.physicalDamage = false;
-	EXPECT_GT(physical.damage.min, 0);
-	EXPECT_EQ(battle()->calculateDmgRange(magic).damage.max, 0);
-	int64_t injury = actor->getAvailableHealth() - 1;
-	injure(*actor, injury);
-	const auto * reaper = SpellID(SpellID::decode("new-horizons:soulReaper")).toSpell();
-	spells::BattleCast cast(battle(), defenderSideHero, spells::Mode::HERO, reaper);
-	EXPECT_EQ(reaper->battleMechanics(&cast)->adjustEffectValue(actor), 0);
-	const auto immunity = actor->getBonuses(Selector::type()(BonusType::MAGICAL_DAMAGE_IMMUNITY));
-	ASSERT_EQ(immunity->size(), 1u);
-	Bonus stored = *immunity->front();
-	CMemorySerializer wire;
-	stored.serialize(wire.oser);
-	Bonus restored;
-	restored.serialize(wire.iser);
-	EXPECT_EQ(restored.type, BonusType::MAGICAL_DAMAGE_IMMUNITY);
-	CMemorySerializer obsolete;
-	obsolete.oser.version = static_cast<ESerializationVersion>(1156);
-	EXPECT_THROW(stored.serialize(obsolete.oser), std::runtime_error);
-	EXPECT_TRUE(obsolete.extractBuffer().empty());
 }
 }

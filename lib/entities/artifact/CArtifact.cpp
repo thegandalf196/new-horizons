@@ -17,6 +17,7 @@
 #include "../../bonuses/Limiters.h"
 #include "../../texts/CGeneralTextHandler.h"
 #include "../../GameLibrary.h"
+#include "../../CCreatureHandler.h"
 
 bool CCombinedArtifact::isCombined() const
 {
@@ -101,6 +102,17 @@ std::string CArtifact::getModScope() const
 void CArtifact::registerIcons(const IconRegistar & cb) const
 {
 	cb(getIconIndex(), 0, "ARTIFACT", image);
+	if(hasCreatureIcons())
+	{
+		cb(getCreatureIconIndex(), 0, "CPRSMALL", creatureIconSmall);
+		cb(getCreatureIconIndex(), 0, "TWCRPORT", creatureIconLarge);
+	}
+}
+
+int32_t CArtifact::getCreatureIconIndex() const
+{
+	// Creature portraits use the creature index plus the two-frame header.
+	return static_cast<int32_t>(LIBRARY->creh->size()) + 2 + getIndex();
 }
 
 ArtifactID CArtifact::getId() const

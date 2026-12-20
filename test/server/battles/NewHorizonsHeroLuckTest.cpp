@@ -5,6 +5,9 @@
 #include "StdInc.h"
 #include "../../PerkTestSetup.h"
 #include "HeroCommandFixture.h"
+#include "HistoricalHasteFixture.h"
+#include "HistoricalLeadershipOrderRules.h"
+#include "HistoricalOrderFixture.h"
 #include "../../../lib/gameState/CGameState.h"
 #include "../../../lib/mapping/CMap.h"
 #include "../../../lib/battle/NewHorizonsHeroLuck.h"
@@ -19,6 +22,7 @@
 #include "../../../lib/spells/CSpell.h"
 #include "../../../lib/spells/ISpellMechanics.h"
 
+#include <algorithm>
 #include <cmath>
 #include <limits>
 
@@ -44,6 +48,8 @@ protected:
 	CStack * enemy = nullptr;
 	CStack * shooter = nullptr;
 	bool compoundCapacity = false;
+	bool eightOrderRoster = false;
+	bool paidHaste = false;
 	void selectOffer(const char * skill, const char * perk, MasteryLevel::Type rank)
 	{
 		attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode(skill)), rank, ChangeValueMode::ABSOLUTE);
@@ -64,10 +70,18 @@ protected:
 	void mapLoaded(CMap * loaded) override
 	{
 		HeroCommandFixture::mapLoaded(loaded);
-		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS,
-			JsonNode(JsonPath::builtin("config/newHorizonsPerks")));
+		if(compoundCapacity)
+			historicalOrderTest::install(*loaded, historicalLeadershipOrderRules());
+		else if(eightOrderRoster)
+		{
+			const JsonNode combat(JsonPath::builtin("config/newHorizonsCombatV3"));
+			historicalOrderTest::install(*loaded, combat["combat"]["heroCommands"]);
+		}
+		else
+			loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS,
+				JsonNode(JsonPath::builtin("config/newHorizonsPerks")));
 		loaded->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS,
-			JsonNode(JsonPath::builtin("config/newHorizonsMagic")));
+			paidHaste ? historicalHasteMagicRules() : JsonNode(JsonPath::builtin("config/newHorizonsMagic")));
 		JsonNode curve;
 		curve.Vector().assign(4, JsonNode(chance));
 		loaded->overrideGameSetting(EGameSettings::COMBAT_GOOD_LUCK_CHANCE, curve);
@@ -109,6 +123,7 @@ protected:
 	}
 	void preparePaidHaste(bool erratic)
 	{
+		paidHaste = true;
 		startGame();
 		ASSERT_NO_FATAL_FAILURE(selectOffer("new-horizons:luck", "new-horizons:luck.fortuneSFavor", MasteryLevel::BASIC));
 		ASSERT_NO_FATAL_FAILURE(selectOffer("new-horizons:luck", erratic
@@ -232,10 +247,6 @@ TEST(HeroLuckReceiptTest, OrderCodecPreservesDrawAndRejectsOldWriterBeforePrefix
 	HeroOrderState restored;
 	wire.iser & restored;
 	EXPECT_EQ(restored, state);
-	CMemorySerializer old;
-	old.oser.version = ESerializationVersion::NEW_HORIZONS_COMBAT_ACTIVATION_SNAPSHOT;
-	EXPECT_THROW(old.oser & state, std::runtime_error);
-	EXPECT_TRUE(old.extractBuffer().empty());
 	state.heroLuck->mark(Proc::DruidicLuck);
 	CMemorySerializer malformed;
 	EXPECT_THROW(malformed.oser & state, std::runtime_error);
@@ -272,6 +283,7 @@ TEST(HeroLuckReceiptTest, CapturedOrderConsumerDoublesAllEightNumericPotenciesNo
 
 TEST_P(HeroLuckOrderTest, EachAcceptedCanonicalOrderCapturesOneLuckyDayWithoutChangingScopeOrCount)
 {
+	eightOrderRoster = GetParam() == HeroCommand::PROTECT || GetParam() == HeroCommand::FLANK;
 	ASSERT_NO_FATAL_FAILURE(prepareLuckyOrder());
 	const auto action = order(GetParam());
 	const auto secondWindBase = battle()->calculateDmgRange(BattleAttackInfo(friendly, enemy, 0, false)).damage;
@@ -463,8 +475,19 @@ TEST_F(HeroLuckOrderTest, ReplacementCommandPerksNeedNoCompanionGrantCapacityOrM
 	ASSERT_TRUE(attackerSideHero->hasActivePerk("new-horizons:command", "new-horizons:command.doubleCommand"));
 	ASSERT_TRUE(attackerSideHero->hasActivePerk("new-horizons:discipline", "new-horizons:discipline.heroicSpirit"));
 	ASSERT_FALSE(heroCommands::hasDoubleCommand(attackerSideHero));
-	ASSERT_FALSE(newHorizonsHeroicSpirit::hasPerk(attackerSideHero));
+	ASSERT_TRUE(newHorizonsHeroicSpirit::hasPerk(attackerSideHero));
 	ASSERT_GT(attackerSideHero->moraleVal(), 0);
+	// Heroic Spirit is active for efficiency. The former action-grant roll remains retired.
+	const auto morale = battle()->battleGetHeroMorale(BattleSide::ATTACKER);
+	ASSERT_GT(morale, 0);
+	const auto allowance = battle()->battleGetOrderActionAllowance(BattleSide::ATTACKER);
+	ASSERT_TRUE(allowance);
+	auto preview = battle()->getHeroActionAllowances(BattleSide::ATTACKER);
+	const auto receipt = preview.consumeAllowance(allowance->grantId,
+		HeroActionAllowanceState::ActionKind::ORDER, battle()->getRound());
+	ASSERT_TRUE(receipt);
+	ASSERT_TRUE(HeroActionAllowanceState::isHeroicSpiritTrigger(*receipt));
+	EXPECT_FALSE(newHorizonsHeroicSpirit::canRollOrderMorale(attackerSideHero, *receipt));
 	// The retired companion grants needed two new identities. The paid Order
 	// now consumes its existing ordinary allowance even at this boundary.
 	auto & side = battle()->getSide(BattleSide::ATTACKER);
@@ -483,6 +506,8 @@ TEST_F(HeroLuckOrderTest, ReplacementCommandPerksNeedNoCompanionGrantCapacityOrM
 	ASSERT_TRUE(accepted->heroLuck);
 	EXPECT_TRUE(accepted->luckyDay());
 	EXPECT_FALSE(accepted->heroMorale);
+	EXPECT_EQ(accepted->heroicSpiritEfficiencyBonusPercent, 5 * std::min(morale, 6));
+	EXPECT_TRUE(side.heroActionAllowances.heroicSpiritProcessedReceipts.empty());
 	EXPECT_EQ(side.heroActionAllowances.nextGrantId, nextGrant);
 	EXPECT_EQ(side.doubleCommandState, DoubleCommandState{});
 	EXPECT_EQ(battle()->getCommandResources(BattleSide::ATTACKER).remaining, command.remaining - 1);

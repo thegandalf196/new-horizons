@@ -52,7 +52,7 @@ bool stonecallerRanged(const battle::Unit & unit)
 				return preparedPart(*part, type, value) && part->sid == shooter->sid;
 			});
 		};
-		if(hasPart(BonusType::SHOTS, STONECALLER_BASE_AMMUNITION) && hasPart(BonusType::NO_MELEE_PENALTY, 1))
+		if(hasPart(BonusType::SHOTS, STONECALLER_BASE_AMMUNITION))
 			return true;
 	}
 	return false;

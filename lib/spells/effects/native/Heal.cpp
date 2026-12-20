@@ -3,11 +3,13 @@
 #include "Heal.h"
 #include "../../ISpellMechanics.h"
 #include "../../../battle/CUnitState.h"
+#include "../../../battle/HealingReceipt.h"
 #include "../../../combatScripts/nativeEvents/NativeEventCommon.h"
 #include "../../../mapObjects/CGHeroInstance.h"
 #include "../../../GameLibrary.h"
 #include "../../../CCreatureHandler.h"
 #include "../../../texts/MetaString.h"
+#include <limits>
 
 namespace spells::effects::native
 {
@@ -30,9 +32,13 @@ EHealLevel Heal::configuredLevel() const
 	return value == "resurrect" ? EHealLevel::RESURRECT : value == "overHeal" ? EHealLevel::OVERHEAL : EHealLevel::HEAL;
 }
 
-EHealLevel Heal::level(const Mechanics * mechanics) const
+EHealLevel Heal::level(const Mechanics * mechanics, const battle::Unit * unit) const
 {
-	return phantomCaster(mechanics) ? EHealLevel::HEAL : configuredLevel();
+	if(phantomCaster(mechanics))
+		return EHealLevel::HEAL;
+	if(mechanics->isNewHorizonsCure())
+		return battle::livingPermanentHealingLevel(*unit);
+	return configuredLevel();
 }
 
 EHealPower Heal::power(const Mechanics * mechanics) const
@@ -61,10 +67,14 @@ int64_t Heal::amount(const Mechanics * mechanics, const battle::Unit * unit) con
 bool Heal::isValidTarget(const Mechanics * mechanics, const battle::Unit * unit) const
 {
 	if(ineligible(mechanics, unit)) return false;
-	const auto healingLevel = level(mechanics);
-	if(!unit->isValidTarget(healingLevel != EHealLevel::HEAL)) return false;
+	const auto healingLevel = level(mechanics, unit);
+	const bool targetsRemains = !mechanics->isNewHorizonsCure() && healingLevel != EHealLevel::HEAL;
+	if(!unit->isValidTarget(targetsRemains)) return false;
 	int64_t injuries = unit->getTotalHealth() - unit->getAvailableHealth();
-	if(healingLevel == EHealLevel::RESURRECT) injuries -= static_cast<int64_t>(unit->getUnusableRemains()) * unit->getMaxHealth();
+	if(mechanics->isNewHorizonsCure())
+		injuries = unit->healingCapacity(std::numeric_limits<int64_t>::max(), healingLevel, EHealPower::PERMANENT);
+	else if(healingLevel == EHealLevel::RESURRECT)
+		injuries -= static_cast<int64_t>(unit->getUnusableRemains()) * unit->getMaxHealth();
 	if(injuries <= 0) return false;
 	const auto minimum = minimumFullUnits(mechanics);
 	if(minimum > 0 && std::min(amount(mechanics, unit), injuries) < minimum * unit->getMaxHealth()) return false;
@@ -81,11 +91,11 @@ SpellEffectValue Heal::getHealthChange(const Mechanics * mechanics, const Target
 {
 	SpellEffectValue result;
 	const bool phantom = phantomCaster(mechanics);
-	const auto healingLevel = level(mechanics);
 	for(const auto & destination : target)
 	{
 		const auto * unit = destination.unitValue;
-		if(!unit || (phantom && unit->isDead()) || ineligible(mechanics, unit)) continue;
+		if(!unit || ((phantom || mechanics->isNewHorizonsCure()) && unit->isDead()) || ineligible(mechanics, unit)) continue;
+		const auto healingLevel = level(mechanics, unit);
 		auto copy = unit->acquireState();
 		auto healing = amount(mechanics, unit);
 		const auto healed = copy->heal(healing, healingLevel, power(mechanics));
@@ -100,15 +110,22 @@ void Heal::apply(ServerCallback * server, const Mechanics * mechanics, const Tar
 {
 	const bool unitCaster = mechanics->getHeroCaster() == nullptr;
 	const bool phantom = phantomCaster(mechanics);
-	const auto healingLevel = level(mechanics);
 	const nativeEvents::Context context{*server, *mechanics->battle(), nullptr, nullptr, parameters, {}};
 	for(const auto & destination : target)
 	{
 		const auto * unit = destination.unitValue;
-		if(!unit || (phantom && unit->isDead()) || ineligible(mechanics, unit)) continue;
+		if(!unit || ((phantom || mechanics->isNewHorizonsCure()) && unit->isDead()) || ineligible(mechanics, unit)) continue;
+		const auto healingLevel = level(mechanics, unit);
 		const auto [healed, resurrected] = nativeEvents::heal(context, *unit, amount(mechanics, unit), healingLevel, power(mechanics));
 		MetaString message;
-		if(resurrected > 0)
+		if(mechanics->isNewHorizonsCure() && healed > 0)
+		{
+			message.appendTextID("new-horizons.combat.cure.restored");
+			message.replaceNumber(healed);
+			message.replaceTextID(nativeEvents::creatureName(unit, unit->getCount()));
+			message.replaceNumber(resurrected);
+		}
+		else if(resurrected > 0)
 		{
 			message.appendTextID(resurrected == 1 ? "core.genrltxt.117" : "core.genrltxt.116");
 			message.replaceTextID(nativeEvents::creatureName(unit, unit->getCount()));

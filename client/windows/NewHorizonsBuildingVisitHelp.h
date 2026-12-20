@@ -60,6 +60,7 @@ inline MetaString heroVisitStatus(const TownRewardableBuildingInstance & buildin
 	switch(building.configuration.visitMode)
 	{
 	case Rewardable::VISIT_HERO:
+	case Rewardable::VISIT_BONUS: // e.g. the Stables: visited while the hero holds the bonus
 		if(!hero)
 			return {};
 		visited = building.wasVisited(hero);

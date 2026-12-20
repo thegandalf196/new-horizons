@@ -11,18 +11,29 @@
 #include "CHeroWindow.h"
 #include "HeroExperienceBar.h"
 #include "HeroWindowLabelText.h"
+#include "HeroStatRowLayout.h"
+#include "NewHorizonsPerkBrowser.h"
+#include "NewHorizonsPerkHelp.h"
+#include "HeroTemporaryEffectsWindow.h"
+#include "wiki/WikiWindow.h"
+#include "../CPlayerInterface.h"
 #include "../GameEngine.h"
+#include "../GameInstance.h"
 #include "../gui/TextAlignment.h"
 #include "../gui/Shortcut.h"
+#include "../gui/WindowHandler.h"
 #include "../widgets/Images.h"
 #include "../widgets/MiscWidgets.h"
 #include "../widgets/CComponent.h"
+#include "../widgets/CComponentHolder.h"
 #include "../widgets/CGarrisonInt.h"
 #include "../widgets/TextControls.h"
 #include "../widgets/Buttons.h"
 #include "../widgets/Slider.h"
 #include "../../lib/CConfigHandler.h"
 #include "../../lib/GameLibrary.h"
+#include "../../lib/callback/CCallback.h"
+#include "../../lib/entities/hero/CHeroHandler.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
 #include "../../lib/texts/CGeneralTextHandler.h"
 
@@ -35,7 +46,7 @@ void CHeroWindow::configureNewHorizonsLayout()
 	banner->disable();
 	move(name, Point(139, 32));
 	name->setMaxWidth(114);
-	move(title, Point(152, 61));
+	move(title, Point(152, 57));
 	title->setMaxWidth(140);
 	move(portraitImage, Point(16, 18));
 	move(portraitArea, Point(16, 18));
@@ -48,16 +59,17 @@ void CHeroWindow::configureNewHorizonsLayout()
 
 	for(size_t i = 0; i < primSkillAreas.size(); ++i)
 	{
-		const int x = 236 + static_cast<int>(i) * 82;
-		move(primSkillAreas[i], Point(x, 12));
-		primSkillAreas[i]->pos.w = 82;
-		primSkillAreas[i]->pos.h = 76;
-		move(primSkillValues[i], Point(x + 40, 80));
-		move(primSkillImages[i == 3 ? 5 : i], Point(x + 20, 30));
-		move(labels[i], Point(x + 41, 21));
-		labels[i]->setMaxWidth(74);
+		const int x = heroHeaderRow::primaryLeft(i);
+		const int center = heroHeaderRow::primaryCenter(i);
+		move(primSkillAreas[i], Point(x, heroHeaderRow::TOP));
+		primSkillAreas[i]->pos.w = heroHeaderRow::PRIMARY_WIDTH;
+		primSkillAreas[i]->pos.h = heroHeaderRow::HEIGHT;
+		move(primSkillValues[i], Point(center - 1, 80));
+		move(primSkillImages[i == 3 ? 5 : i], Point(center - 21, 30));
+		move(labels[i], Point(center, 21));
+		labels[i]->setMaxWidth(heroHeaderRow::PRIMARY_WIDTH - 2);
 		labels[i]->setText(labels[i]->getText());
-		growthValues.push_back(std::make_shared<CLabel>(x + 54, 80, FONT_SMALL, ETextAlignment::CENTER, Colors::GREEN, "", 32));
+		growthValues.push_back(std::make_shared<CLabel>(center + 13, 80, FONT_SMALL, ETextAlignment::CENTER, Colors::GREEN, "", 32));
 	}
 	primSkillImages[3]->disable();
 	move(primSkillImages[4], Point(156, 90));
@@ -68,9 +80,6 @@ void CHeroWindow::configureNewHorizonsLayout()
 	move(expArea, Point(154, 88));
 	expArea->pos.w = 278;
 	expArea->pos.h = 44;
-	move(spellPointsArea, Point(152, 136));
-	spellPointsArea->pos.w = 140;
-	spellPointsArea->pos.h = 38;
 
 	// Three compact native glyphs share the leather band ending at 728.
 	// The blue hero-list strip starts at 734 and is never a status cell.
@@ -78,10 +87,10 @@ void CHeroWindow::configureNewHorizonsLayout()
 	luck->small = true;
 	morale->centeredReadout = true;
 	luck->centeredReadout = true;
-	move(morale, Point(576, 30));
+	move(morale, Point(heroHeaderRow::cellCenter(heroHeaderRow::MORALE) - 15, 30));
 	morale->pos.w = 30;
 	morale->pos.h = 58;
-	move(luck, Point(631, 30));
+	move(luck, Point(heroHeaderRow::cellCenter(heroHeaderRow::LUCK) - 15, 30));
 	luck->pos.w = 30;
 	luck->pos.h = 58;
 
@@ -107,78 +116,45 @@ void CHeroWindow::configureNewHorizonsLayout()
 	xpProgressBar = std::make_shared<HeroExperienceBar>(Point(204, 114), Point(220, 12));
 	move(xpProgressBar, Point(204, 114));
 
-	// Row 2: Leadership, Mana, Mana Regen
-	const std::string_view fieldName = "Leadership";
-	const auto iconKey = fieldName == "Leadership" ? "NH_hero_leadership_44" : "NH_hero_movement_44";
-	leadershipImage = std::make_shared<CAnimImage>(AnimationPath::builtin(iconKey), 0, Rect(16, 138, 34, 34));
-	move(leadershipImage, Point(16, 138));
-	capabilityIcons.push_back(leadershipImage);
-	commandArea = std::make_shared<LRClickableAreaWText>(Rect(12, 136, 140, 38), LIBRARY->generaltexth->translate("new-horizons.command.description"));
-	move(commandArea, Point(12, 136));
-	leadershipLabel = std::make_shared<CLabel>(101, 138, FONT_SMALL, ETextAlignment::TOPCENTER, Colors::YELLOW, "Leadership", 76);
-	move(leadershipLabel, Point(101, 138));
-	commandValue = std::make_shared<CLabel>(101, 154, FONT_SMALL, ETextAlignment::TOPCENTER, Colors::WHITE, "", 76);
-	move(commandValue, Point(101, 154));
+	// One row: Leadership, Mana, Regen, Movement, Vision
+	configureStatRow();
 
-	manaOrbImage = std::make_shared<CPicture>(ImagePath::builtin("heroWindow/manaOrb"), 156, 140);
-	move(manaOrbImage, Point(156, 140));
-	labels[6]->alignment = ETextAlignment::TOPCENTER;
-	move(labels[6], Point(241, 138));
-	labels[6]->pos.w = 0;
-	labels[6]->pos.h = 0;
-	labels[6]->setMaxWidth(76);
-	labels[6]->setText("Mana");
-	manaValue = std::make_shared<CLabel>(241, 154, FONT_SMALL, ETextAlignment::TOPCENTER, Colors::WHITE, "", 76);
-	move(manaValue, Point(241, 154));
+	// Morale, Luck, Siege and Supply
+	const auto capabilityCell = [&](heroHeaderRow::Cell cell, const std::string & icon, const std::string & label,
+		std::shared_ptr<LRClickableAreaWText> & area, std::shared_ptr<CLabel> & value)
+	{
+		const int left = heroHeaderRow::cellLeft(cell);
+		const int center = heroHeaderRow::cellCenter(cell);
+		area = std::make_shared<LRClickableAreaWText>(Rect(left, heroHeaderRow::TOP, heroHeaderRow::CELL_WIDTH, heroHeaderRow::HEIGHT),
+			label + " rating available to this hero");
+		move(area, Point(left, heroHeaderRow::TOP));
+		auto image = std::make_shared<CAnimImage>(AnimationPath::builtin(icon), 0, Rect(center - 15, 36, 30, 30));
+		move(image, Point(center - 15, 36));
+		capabilityIcons.push_back(image);
+		auto heading = std::make_shared<CLabel>(center, 21, FONT_SMALL, ETextAlignment::CENTER, Colors::YELLOW, label, 50);
+		move(heading, Point(center, 21));
+		labels.push_back(heading);
+		value = std::make_shared<CLabel>(center, 80, FONT_SMALL, ETextAlignment::CENTER, Colors::WHITE, "", 44);
+		move(value, Point(center, 80));
+	};
+	capabilityCell(heroHeaderRow::SIEGE, "NH_capability_siege_32", "Siege", legacySiegeArea, legacySiegeValue);
+	capabilityCell(heroHeaderRow::SUPPLY, "NH_capability_supply_32", "Supply", supplyArea, supplyValue);
+	for(const auto & [cell, text] : {std::pair(heroHeaderRow::MORALE, "Morale"), std::pair(heroHeaderRow::LUCK, "Luck")})
+	{
+		const int center = heroHeaderRow::cellCenter(cell);
+		auto heading = std::make_shared<CLabel>(center, 21, FONT_SMALL, ETextAlignment::CENTER, Colors::YELLOW, text, 50);
+		move(heading, Point(center, 21));
+		labels.push_back(heading);
+	}
 
-	manaRegenImage = std::make_shared<CPicture>(ImagePath::builtin("heroWindow/manaRegen"), 296, 140);
-	move(manaRegenImage, Point(296, 140));
-	manaRegenArea = std::make_shared<LRClickableAreaWText>(Rect(292, 136, 140, 38), "");
-	move(manaRegenArea, Point(292, 136));
-	manaRegenLabel = std::make_shared<CLabel>(381, 138, FONT_SMALL, ETextAlignment::TOPCENTER, Colors::YELLOW, "Mana Regen", 76);
-	move(manaRegenLabel, Point(381, 138));
-	manaRegenValue = std::make_shared<CLabel>(381, 154, FONT_SMALL, ETextAlignment::TOPCENTER, Colors::WHITE, "", 76);
-	move(manaRegenValue, Point(381, 154));
-
-	// Row 3: Movement, Vision
-	initializeMovementReadout();
-
-	visionImage = std::make_shared<CPicture>(ImagePath::builtin("heroWindow/visionTelescope"), 230, 180);
-	move(visionImage, Point(230, 180));
-	visionArea = std::make_shared<LRClickableAreaWText>(Rect(222, 174, 210, 38), "Vision radius");
-	move(visionArea, Point(222, 174));
-	visionLabel = std::make_shared<CLabel>(351, 178, FONT_SMALL, ETextAlignment::TOPCENTER, Colors::YELLOW, "Vision", 110);
-	move(visionLabel, Point(351, 178));
-	visionValue = std::make_shared<CLabel>(351, 194, FONT_SMALL, ETextAlignment::TOPCENTER, Colors::WHITE, "", 110);
-	move(visionValue, Point(351, 194));
-
-	// Siege and Morale / Luck
-	legacySiegeArea = std::make_shared<LRClickableAreaWText>(Rect(674, 12, 54, 76), "Siege rating available to this hero");
-	move(legacySiegeArea, Point(674, 12));
-	auto siegeIcon = std::make_shared<CAnimImage>(AnimationPath::builtin("NH_capability_siege_32"),
-		0, Rect(686, 36, 30, 30));
-	move(siegeIcon, Point(686, 36));
-	capabilityIcons.push_back(siegeIcon);
-	auto siegeLabel = std::make_shared<CLabel>(701, 21, FONT_SMALL, ETextAlignment::CENTER, Colors::YELLOW, "Siege", 50);
-	move(siegeLabel, Point(701, 21));
-	labels.push_back(siegeLabel);
-	legacySiegeValue = std::make_shared<CLabel>(701, 80, FONT_SMALL, ETextAlignment::CENTER, Colors::WHITE, "", 44);
-	move(legacySiegeValue, Point(701, 80));
-	auto moraleLabel = std::make_shared<CLabel>(591, 21, FONT_SMALL, ETextAlignment::CENTER, Colors::YELLOW, "Morale", 50);
-	move(moraleLabel, Point(591, 21));
-	labels.push_back(moraleLabel);
-	auto luckLabel = std::make_shared<CLabel>(646, 21, FONT_SMALL, ETextAlignment::CENTER, Colors::YELLOW, "Luck", 50);
-	move(luckLabel, Point(646, 21));
-	labels.push_back(luckLabel);
-
-	const auto skillsHeading = std::make_shared<CLabel>(16, 219, FONT_SMALL, ETextAlignment::TOPLEFT,
+	const auto skillsHeading = std::make_shared<CLabel>(16, heroStatRow::SKILLS_TOP + 1, FONT_SMALL, ETextAlignment::TOPLEFT,
 		Colors::YELLOW, "Skills / learned perks", 376);
-	move(skillsHeading, Point(16, 219));
+	move(skillsHeading, Point(16, heroStatRow::SKILLS_TOP + 1));
 	labels.push_back(skillsHeading);
-	move(growthButton, Point(14 + static_cast<int>(skillsHeading->getWidth()), 219));
+	move(growthButton, Point(14 + static_cast<int>(skillsHeading->getWidth()), heroStatRow::SKILLS_TOP + 1));
 	for(size_t i = 0; i < secSkills.size(); ++i)
 	{
-		const int y = 236 + static_cast<int>(i) * 38;
+		const int y = heroStatRow::SKILLS_TOP + 18 + static_cast<int>(i) * 38;
 		move(secSkills[i], Point(14, y + 2));
 		move(secSkillValues[i], Point(52, y + 2));
 		secSkillNames[i] = heroWindowLabelText::makeSkillName(*this, Point(52, y + 18), 82, true);
@@ -237,9 +213,9 @@ void CHeroWindow::restoreLegacyLayout()
 	move(banner, Point(606, 8));
 	move(name, Point(190, 38));
 	name->setMaxWidth(0);
-	move(title, Point(175, 65));
+	move(title, Point(175, 61));
 	title->setMaxWidth(180);
-	move(growthButton, Point(273, 53));
+	move(growthButton, Point(273, 49));
 	move(portraitImage, Point(19, 19));
 	move(portraitArea, Point(18, 18));
 	move(portraitWikiArea, Point(18, 18));
@@ -382,25 +358,6 @@ void CHeroWindow::restoreLegacyLayout()
 	}
 }
 
-void CHeroWindow::initializeMovementReadout()
-{
-	const auto move = [this](const auto & widget, Point point)
-	{
-		widget->moveTo(pos.topLeft() + point);
-	};
-	movementDynamicImage = std::make_shared<CAnimImage>(AnimationPath::builtin("NH_hero_movement_44"), 0, Rect(20, 178, 34, 34));
-	move(movementDynamicImage, Point(20, 178));
-	capabilityIcons.push_back(movementDynamicImage);
-	movementArea = std::make_shared<LRClickableAreaWText>(Rect(12, 174, 210, 38), "Movement points");
-	move(movementArea, Point(12, 174));
-	movementDynamicLabel = std::make_shared<CLabel>(138, 178, FONT_SMALL, ETextAlignment::TOPCENTER, Colors::YELLOW, "Movement", 110);
-	move(movementDynamicLabel, Point(138, 178));
-	movementValue = std::make_shared<CLabel>(138, 194, FONT_SMALL, ETextAlignment::TOPCENTER, Colors::WHITE, "", 110);
-	move(movementValue, Point(138, 194));
-	movementGrowthValue = std::make_shared<CLabel>(138, 194, FONT_SMALL, ETextAlignment::TOPCENTER, Colors::GREEN, "", 32);
-	move(movementGrowthValue, Point(138, 194));
-}
-
 void CHeroWindow::hideMovementReadout()
 {
 	if(movementDynamicImage)
@@ -411,4 +368,116 @@ void CHeroWindow::hideMovementReadout()
 		movementValue->disable();
 	if(movementGrowthValue)
 		movementGrowthValue->disable();
+}
+
+void CHeroWindow::createHeroControls(const CGHeroInstance * hero)
+{
+	statusbar = CGStatusBar::create(std::make_shared<CPicture>(background->getSurface(), Rect(7, 559, 660, 19), 7, 559));
+
+	quitButton = std::make_shared<CButton>(Point(609, 516), AnimationPath::builtin("hsbtns.def"), CButton::tooltip(LIBRARY->generaltexth->translate("core.heroscrn.17")), [this](){ close(); }, EShortcut::GLOBAL_RETURN);
+
+	if(settings["general"]["enableUiEnhancements"].Bool())
+	{
+		questlogButton = std::make_shared<CButton>(Point(314, 429), AnimationPath::builtin("hsbtns4.def"), CButton::tooltip(LIBRARY->generaltexth->translate("core.heroscrn.0")), [](){ GAME->interface()->showQuestLog(); }, EShortcut::ADVENTURE_QUEST_LOG);
+		backpackButton = std::make_shared<CButton>(Point(424, 429), AnimationPath::builtin("heroBackpack"), CButton::tooltipLocalized("vcmi.heroWindow.openBackpack"), [this](){ createBackpackWindow(); }, EShortcut::HERO_BACKPACK);
+		backpackButton->setOverlay(std::make_shared<CPicture>(ImagePath::builtin("heroWindow/backpackButtonIcon")));
+		dismissButton = std::make_shared<CButton>(Point(534, 429), AnimationPath::builtin("hsbtns2.def"), CButton::tooltip(LIBRARY->generaltexth->translate("core.heroscrn.28")), [this](){ dismissCurrent(); }, EShortcut::HERO_DISMISS);
+	}
+	else
+	{
+		dismissLabel = std::make_shared<CTextBox>(LIBRARY->generaltexth->translate("core.jktext.8"), Rect(370, 430, 65, 35), 0, FONT_SMALL, ETextAlignment::TOPLEFT, Colors::WHITE);
+		questlogLabel = std::make_shared<CTextBox>(LIBRARY->generaltexth->translate("core.jktext.9"), Rect(510, 430, 65, 35), 0, FONT_SMALL, ETextAlignment::TOPLEFT, Colors::WHITE);
+		dismissButton = std::make_shared<CButton>(Point(454, 429), AnimationPath::builtin("hsbtns2.def"), CButton::tooltip(LIBRARY->generaltexth->translate("core.heroscrn.28")), [this](){ dismissCurrent(); }, EShortcut::HERO_DISMISS);
+		questlogButton = std::make_shared<CButton>(Point(314, 429), AnimationPath::builtin("hsbtns4.def"), CButton::tooltip(LIBRARY->generaltexth->translate("core.heroscrn.0")), [](){ GAME->interface()->showQuestLog(); }, EShortcut::ADVENTURE_QUEST_LOG);
+	}
+	questlogButton->block(!GAME->interface()->hasJournalEntries());
+	if(newHorizonsLayout)
+	{
+		temporaryEffectsButton = std::make_shared<CButton>(Point(560, 480), AnimationPath::builtin("heroBackpack"),
+			CButton::tooltip("Temporary effects", "Show this hero's active temporary bonuses, penalties and their expiry."),
+			[this]() { ENGINE->windows().createAndPushWindow<HeroTemporaryEffectsWindow>(*curHero); });
+		temporaryEffectsButton->setOverlay(std::make_shared<CPicture>(ImagePath::builtin("NH_hero_temporary_effects_icon")));
+	}
+
+	formations = std::make_shared<CToggleGroup>(0);
+	formations->addToggle(0, std::make_shared<CToggleButton>(newHorizonsLayout ? Point(484, 544) : Point(481, 483), AnimationPath::builtin("hsbtns6.def"), std::make_pair(LIBRARY->generaltexth->translate("core.heroscrn.23"), LIBRARY->generaltexth->translate("core.heroscrn.29")), 0, EShortcut::HERO_TIGHT_FORMATION));
+	formations->addToggle(1, std::make_shared<CToggleButton>(newHorizonsLayout ? Point(484, 576) : Point(481, 519), AnimationPath::builtin("hsbtns7.def"), std::make_pair(LIBRARY->generaltexth->translate("core.heroscrn.24"), LIBRARY->generaltexth->translate("core.heroscrn.30")), 0, EShortcut::HERO_LOOSE_FORMATION));
+	if(newHorizonsLayout)
+	{
+		demonicReserveButton = std::make_shared<CButton>(Point(604, 544), AnimationPath::builtin("battleUnitAction"),
+			CButton::tooltip("Demonic Reserve", "Select an Inferno army stack to store it, or clear the selection to withdraw reserve troops."),
+			[this](){ demonicReserveClicked(); });
+		demonicReserveButton->setOverlay(std::make_shared<CPicture>(ImagePath::builtin("NH_demonicGating_basic_small")));
+	}
+
+	if(hero->getCommander())
+	{
+		commanderButton = std::make_shared<CButton>(Point(317, 18), AnimationPath::builtin("heroCommander"), CButton::tooltipLocalized("vcmi.heroWindow.openCommander"), [&](){ commanderWindow(); }, EShortcut::HERO_COMMANDER);
+		commanderButton->setOverlay(std::make_shared<CPicture>(ImagePath::builtin("heroWindow/commanderButtonIcon")));
+	}
+
+	//right list of heroes
+	for(int i=0; i < std::min(GAME->interface()->cb->howManyHeroes(false), 8); i++)
+		heroList.push_back(std::make_shared<CHeroSwitcher>(this, Point(newHorizonsLayout ? 739 : 612, (newHorizonsLayout ? 82 : 87) + i * 54), GAME->interface()->cb->getHeroBySerial(i, false)));
+
+	//areas
+	portraitArea = std::make_shared<LRClickableAreaWText>(Rect(18, 18, 58, 64));
+	portraitImage = std::make_shared<CAnimImage>(AnimationPath::builtin("PortraitsLarge"), 0, 0, 19, 19);
+
+	portraitWikiArea = std::make_shared<LRClickableArea>(Rect(18, 18, 58, 64), [this]()
+	{
+		ENGINE->windows().createAndPushWindow<WikiWindow>(
+			WikiWindow::Style::BROWN,
+			WikiEntryKey{WikiCategory::HERO, curHero->getHeroType()->getJsonKey()});
+	});
+}
+
+void CHeroWindow::createHeroSkillSlots(const CGHeroInstance * hero)
+{
+	if(hero->secSkills.size() > 8)
+	{
+		auto divisionRoundUp = [](int x, int y){ return (x + (y - 1)) / y; };
+		int lines = divisionRoundUp(hero->secSkills.size(), 2);
+		secSkillSlider = std::make_shared<CSlider>(Point(284, 276), 189, [this](int val){ CHeroWindow::updateArtifacts(); }, 4, lines, 0, Orientation::VERTICAL, CSlider::BROWN);
+		secSkillSlider->setPanningStep(48);
+		secSkillSlider->setScrollBounds(Rect(-266, 0, secSkillSlider->pos.x - pos.x + secSkillSlider->pos.w, secSkillSlider->pos.h));
+	}
+
+	for(int i = 0; i < (newHorizonsLayout ? 8u : std::min<size_t>(hero->secSkills.size(), 8u)); ++i)
+	{
+		bool isSmallBox = (secSkillSlider && i%2 == 1);
+		Rect r(i%2 == 0  ?  18  :  162,  276 + 48 * (i/2), isSmallBox ? 120 : 136,  42);
+		secSkills.emplace_back(std::make_shared<CSecSkillPlace>(r.topLeft(),
+			newHorizonsLayout ? CSecSkillPlace::ImageSize::SMALL : CSecSkillPlace::ImageSize::MEDIUM));
+
+		int x = (i % 2) ? 212 : 68;
+		int y = 280 + 48 * (i/2);
+		int width = isSmallBox ? 71 : 87;
+
+		secSkillValues.push_back(std::make_shared<CLabel>(x, y, FONT_SMALL, ETextAlignment::TOPLEFT, Colors::WHITE, "", width));
+		secSkillNames.push_back(std::make_shared<CLabel>(x, y+20, FONT_SMALL, ETextAlignment::TOPLEFT, Colors::WHITE, "", width));
+		secSkills.back()->setClickPressedCallback([this, i](CComponentHolder & skillArea, const Point & cursorPosition)
+		{
+			if(!curHero)
+				return;
+
+			const size_t offset = secSkillSlider ? static_cast<size_t>(secSkillSlider->getValue()) * 2 : 0;
+			const size_t skillIndex = i + offset;
+			if(skillIndex < curHero->secSkills.size())
+			{
+				const auto & skill = curHero->secSkills[skillIndex].first;
+				const std::string skillId = skill.toSkill()->getJsonKey();
+				if(newHorizonsPerkHelp::skillDefinition(curHero, skillId))
+				{
+					ENGINE->windows().createAndPushWindow<NewHorizonsPerkBrowser>(*curHero, skillId);
+					return;
+				}
+			}
+
+			// Preserve the standard learned-skill info dialog for legacy Skills
+			// and for heroes without a saved New Horizons perk catalogue.
+			if(!skillArea.text.empty())
+				static_cast<LRClickableAreaWTextComp &>(skillArea).LRClickableAreaWTextComp::clickPressed(cursorPosition);
+		});
+	}
 }

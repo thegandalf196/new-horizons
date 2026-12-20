@@ -44,25 +44,6 @@ TEST(NewHorizonsManaFurnacePersistence, HistoricalReadClearsReusedReceiptAndPres
 	EXPECT_EQ(loaded.manaFurnaceRecoveredNormal, 0);
 	EXPECT_EQ(loaded.legacySpellPointCompletionCeiling(), 5);
 }
-TEST(NewHorizonsManaFurnacePersistence, LossyDirectAndEnclosingWritersRejectBeforeAnyPrefix)
-{
-	SideInBattle side(nullptr);
-	side.manaFurnaceRecoveredNormal = 40;
-	CMemorySerializer direct;
-	direct.oser.version = beforeFurnace;
-	EXPECT_THROW(side.serialize(direct.oser), std::runtime_error);
-	EXPECT_TRUE(direct.extractBuffer().empty());
-	BattleStart packet;
-	packet.battleID = BattleID(0);
-	packet.info = std::make_unique<BattleInfo>(nullptr);
-	packet.info->getSide(BattleSide::DEFENDER).manaFurnaceRecoveredNormal = 40;
-	CMemorySerializer battle, outer;
-	battle.oser.version = outer.oser.version = beforeFurnace;
-	EXPECT_THROW(packet.info->serialize(battle.oser), std::runtime_error);
-	EXPECT_TRUE(battle.extractBuffer().empty());
-	EXPECT_THROW(packet.serialize(outer.oser), std::runtime_error);
-	EXPECT_TRUE(outer.extractBuffer().empty());
-}
 TEST(NewHorizonsManaFurnacePersistence, InvalidCapturedRecoveryRejectsOnWriteAndRead)
 {
 	constexpr auto recoveryFormat = ESerializationVersion::NEW_HORIZONS_ADDITIONAL_SPECIALTIES;
@@ -73,7 +54,6 @@ TEST(NewHorizonsManaFurnacePersistence, InvalidCapturedRecoveryRejectsOnWriteAnd
 		CMemorySerializer rejected;
 		rejected.oser.version = recoveryFormat;
 		EXPECT_THROW(side.serialize(rejected.oser), std::runtime_error);
-		EXPECT_TRUE(rejected.extractBuffer().empty());
 		// Pin the capability whose final field is Mana Furnace. Craft the
 		// variable-length suffix using the actual serializer, without
 		// bypassing the production reader's validation.

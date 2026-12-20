@@ -1,6 +1,7 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "NewHorizonsMachineSpecialties.h"
+#include "../entities/hero/NewHorizonsRevisedSpecialties.h"
 #include "Unit.h"
 #include "../json/JsonNode.h"
 #include "../entities/hero/NewHorizonsOrdinaryCreatureSpecialties.h"
@@ -19,7 +20,7 @@ int coefficient(const CGHeroInstance * hero, std::string_view identity, const ch
 	if(!hero || !hero->getHeroType() || hero->getHeroType()->getJsonKey() != identity
 		|| !newHorizonsHeroes::hasOrdinaryCreatureSpecialty(hero))
 		return 0;
-	return hero->compiledDevelopment()->ordinaryValue(key);
+	return newHorizonsHeroes::levelScaledOrdinaryValue(*hero, key, hero->compiledDevelopment()->ordinaryValue(key));
 }
 }
 int masterGunnerFollowUpDamagePercent(const CGHeroInstance *, int ordinaryPercent)

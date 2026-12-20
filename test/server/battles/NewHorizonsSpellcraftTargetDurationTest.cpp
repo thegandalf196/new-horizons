@@ -1,6 +1,7 @@
 /* NewHorizonsSpellcraftTargetDurationTest.cpp, part of VCMI; GPL v2.0 or later. */
 #include "StdInc.h"
 #include "NewHorizonsElementalTerrainFixture.h"
+#include "HistoricalHasteFixture.h"
 #include "../../../lib/CSkillHandler.h"
 #include "../../../lib/GameSettings.h"
 #include "../../../lib/spells/CSpellHandler.h"
@@ -12,12 +13,6 @@
 #include "../../../lib/spells/NewHorizonsSorcery.h"
 #include "../../../lib/serializer/CMemorySerializer.h"
 #include "../../../lib/networkPacks/PacksForLobby.h"
-#ifdef ENABLE_BATTLE_AI
-#include "../../../AI/BattleAI/StackWithBonuses.h"
-#include "../../../lib/battle/CPlayerBattleCallback.h"
-#include "../../../lib/callback/CBattleCallback.h"
-#include "../../../AI/BattleAI/HypotheticBattle.h"
-#endif
 
 namespace
 {
@@ -33,23 +28,19 @@ public:
 constexpr auto SPELLCRAFT = "new-horizons:spellcraft";
 SpellID spell(const char * key) { return SpellID(SpellID::decode(key)); }
 
-#ifdef ENABLE_BATTLE_AI
-class SpellcraftEnvironment final : public Environment
-{
-	std::shared_ptr<CGameState> state;
-public:
-	explicit SpellcraftEnvironment(std::shared_ptr<CGameState> value) : state(std::move(value)) {}
-	const Services * services() const override { return LIBRARY; }
-	const BattleCb * battle(const BattleID & id) const override { return state->getBattle(id); }
-	const GameCb * game() const override { return state.get(); }
-};
-#endif
 
 class NewHorizonsSpellcraftTargetDurationTest : public NewHorizonsElementalTerrainFixture
 {
 protected:
 	CStack * ally = nullptr;
 	CStack * enemy = nullptr;
+	void mapLoaded(CMap * loaded) override
+	{
+		NewHorizonsElementalTerrainFixture::mapLoaded(loaded);
+		// These paid casts exercise an already learned Haste.
+		loaded->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, historicalHasteMagicRules());
+	}
+
 	void prepare(bool concentration = true, bool extend = true)
 	{
 		startGame();
@@ -66,7 +57,7 @@ protected:
 		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 200, ChangeValueMode::ABSOLUTE);
 		giveArtifact(attackerSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
 		attackerSideHero->removeAllSpells();
-		for(const auto * key : {"core:magicArrow", "core:haste", "core:fireball", "new-horizons:timeStop", "new-horizons:phantomArmy"})
+		for(const auto * key : {"core:magicArrow", "core:haste", "core:fireball", "new-horizons:forceLance", "new-horizons:phantomArmy"})
 			attackerSideHero->addSpellToSpellbook(spell(key));
 		setTestSpellPointTotal(attackerSideHero, 1000);
 		startBattle();
@@ -128,7 +119,7 @@ TEST_F(NewHorizonsSpellcraftTargetDurationTest, AreaOneStackQualifiesButTwoStack
 	// The common melee fixture starts the ally inside Fireball's radius.
 	// Move its entire footprint away before asserting the one-recipient case.
 	auto relocated = ally->acquireState();
-	relocated->position = BattleHex(leftHex - 4);
+	relocated->setPosition(BattleHex(leftHex - 4));
 	BattleUnitsChanged update;
 	update.battleID = BattleID(0);
 	update.changedStacks.emplace_back(ally->unitId(), UnitChanges::EOperation::UPDATE);
@@ -193,7 +184,11 @@ TEST_F(NewHorizonsSpellcraftTargetDurationTest, ActionBoundAndPermanentEffectsAr
 	EXPECT_TRUE(newHorizonsSpellcraft::roundTemporary(*haste, attackerSideHero->getEffectLevel(haste)));
 	EXPECT_FALSE(newHorizonsSpellcraft::roundTemporary(*spell("core:frenzy").toSpell(), 3));
 	EXPECT_FALSE(newHorizonsSpellcraft::roundTemporary(*spell("core:disruptingRay").toSpell(), 3));
-	EXPECT_FALSE(newHorizonsSpellcraft::roundTemporary(*spell("new-horizons:timeStop").toSpell(), 3));
+	// Time Stop left the roster. Its replacement and charge enchantments do not gain rounds.
+	EXPECT_FALSE(LIBRARY->identifiers()->getIdentifier(ModScope::scopeGame(), "spell", "new-horizons:timeStop", true));
+	EXPECT_FALSE(battle()->getMagicRules()["spells"].Struct().contains("new-horizons:timeStop"));
+	EXPECT_FALSE(newHorizonsSpellcraft::roundTemporary(*spell("new-horizons:forceLance").toSpell(), 3));
+	EXPECT_FALSE(newHorizonsSpellcraft::roundTemporary(*spell("new-horizons:focusMagic").toSpell(), 3));
 	EXPECT_FALSE(newHorizonsSpellcraft::roundTemporary(*spell("new-horizons:elementalConvergence").toSpell(), 3));
 	EXPECT_TRUE(newHorizonsSpellcraft::roundTemporary(*spell("new-horizons:phantomArmy").toSpell(), 3));
 	EXPECT_TRUE(newHorizonsSpellcraft::roundTemporary(*spell("new-horizons:polymorph").toSpell(), 3));
@@ -218,14 +213,8 @@ TEST_F(NewHorizonsSpellcraftTargetDurationTest, CurrentRoundReceiptAndOldPrefixG
 	BattleSpellCast restored;
 	current.iser & restored;
 	EXPECT_TRUE(restored.extendedSpell);
-	CMemorySerializer old;
-	old.oser.version = ESerializationVersion::NEW_HORIZONS_FRAILTY_SPECIALTIES;
-	old.iser.version = ESerializationVersion::NEW_HORIZONS_FRAILTY_SPECIALTIES;
-	EXPECT_THROW(old.oser & packet, std::runtime_error);
-	EXPECT_TRUE(old.extractBuffer().empty());
 	ASSERT_TRUE(paid(spell("core:haste"), ally));
-	EXPECT_THROW(gameState()->validateExtendSpellSerialization(false), std::runtime_error);
-	EXPECT_NO_THROW(gameState()->validateExtendSpellSerialization(true));
+	EXPECT_NO_THROW(gameState()->validateExtendSpellSerialization());
 	CMemorySerializer world;
 	world.oser.version = ESerializationVersion::NEW_HORIZONS_FRAILTY_SPECIALTIES;
 	world.iser.version = ESerializationVersion::NEW_HORIZONS_FRAILTY_SPECIALTIES;
@@ -274,39 +263,9 @@ TEST_F(NewHorizonsSpellcraftTargetDurationTest, ExtendedPhantomJsonRejectsOldRea
 	UnitChanges restored;
 	current.iser & restored;
 	EXPECT_EQ(restored.data["state"]["phantomRoundsRemaining"].Integer(), 4);
-	CMemorySerializer old;
-	old.oser.version = ESerializationVersion::NEW_HORIZONS_FRAILTY_SPECIALTIES;
-	old.iser.version = ESerializationVersion::NEW_HORIZONS_FRAILTY_SPECIALTIES;
-	EXPECT_THROW(old.oser & update, std::runtime_error);
-	EXPECT_TRUE(old.extractBuffer().empty());
 	CMemorySerializer descriptor;
 	EXPECT_THROW(descriptor.oser & *ally, std::runtime_error);
 	EXPECT_TRUE(descriptor.extractBuffer().empty());
-	EXPECT_THROW(gameState()->validateExtendSpellSerialization(true), std::runtime_error);
+	EXPECT_THROW(gameState()->validateExtendSpellSerialization(), std::runtime_error);
 }
 
-#ifdef ENABLE_BATTLE_AI
-TEST_F(NewHorizonsSpellcraftTargetDurationTest, DetachedProjectionCopiesAndConsumesItsOwnAllowanceWithoutTouchingLiveState)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare());
-	auto callback = std::make_shared<CBattleCallback>(battle()->sideToPlayer(BattleSide::ATTACKER), nullptr);
-	callback->onBattleStarted(battle());
-	SpellcraftEnvironment environment(gameState());
-	HypotheticBattle projected(&environment, callback->getBattle(BattleID(0)));
-	const auto mana = attackerSideHero->getManaAvailable();
-	const auto liveHp = enemy->getAvailableHealth();
-	spells::BattleCast cast(&projected, attackerSideHero, spells::Mode::HERO, spell("core:haste").toSpell());
-	const spells::Target target{spells::Destination(projected.battleGetUnitByID(ally->unitId()))};
-	const auto projectedMechanics = cast.mechanicsForTarget(target);
-	ASSERT_TRUE(projectedMechanics->canBeCastAt(target));
-	ASSERT_EQ(projectedMechanics->getExtendSpellBonusRounds(), 1);
-	cast.castEval(projected.getServerCallback(), target);
-	EXPECT_EQ(projected.getExtendSpellLastRound(BattleSide::ATTACKER), projected.getRound());
-	EXPECT_EQ(battle()->getExtendSpellLastRound(BattleSide::ATTACKER), -1);
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana);
-	EXPECT_EQ(enemy->getAvailableHealth(), liveHp);
-	// A second independent forecast starts from authoritative, unspent state.
-	HypotheticBattle independent(&environment, callback->getBattle(BattleID(0)));
-	EXPECT_EQ(independent.getExtendSpellLastRound(BattleSide::ATTACKER), -1);
-}
-#endif

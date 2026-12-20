@@ -88,6 +88,15 @@ const CGHeroInstance * BattleProxy::getSideHero(BattleSide side) const
 	return subject->battleGetFightingHero(side);
 }
 
+newHorizonsHeroes::LeadershipStackReadout BattleProxy::battleLeadershipReadout(const battle::Unit * unit) const
+{
+	// Branch-owned hero bonuses of a known side stay this view's to read.
+	const auto side = unit ? playerToSide(battleGetOwner(unit)) : BattleSide::NONE;
+	if((side == BattleSide::ATTACKER || side == BattleSide::DEFENDER) && !battleReadsHeroOf(side))
+		return subject->battleLeadershipReadout(unit);
+	return CBattleInfoCallback::battleLeadershipReadout(unit);
+}
+
 int BattleProxy::battleGetPerkMagicalReductionBasisPoints(const battle::Unit * unit) const
 {
 	return subject->battleGetPerkMagicalReductionBasisPoints(unit);
@@ -121,11 +130,6 @@ const CGTownInstance * BattleProxy::getDefendedTown() const
 EWallState BattleProxy::getWallState(EWallPart partOfWall) const
 {
 	return subject->battleGetWallState(partOfWall);
-}
-
-int32_t BattleProxy::getWallStructuralHP(EWallPart partOfWall) const
-{
-	return subject->getWallStructuralHP(partOfWall);
 }
 
 EGateState BattleProxy::getGateState() const

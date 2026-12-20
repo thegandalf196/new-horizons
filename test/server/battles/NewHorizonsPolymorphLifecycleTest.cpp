@@ -3,6 +3,7 @@
  * License: GNU General Public License v2.0 or later; see license.txt
  */
 #include "StdInc.h"
+#include "../../OriginalDataRequirement.h"
 #include "NewHorizonsElementalTerrainFixture.h"
 #include "../../../lib/battle/AccessibilityInfo.h"
 #include "../../../lib/battle/BattleForm.h"
@@ -213,25 +214,25 @@ TEST_F(NewHorizonsPolymorphLifecycleTest, PhantomUsesOffensiveBodyHPNotIntegrity
 {
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	update([](battle::CUnitState & state) { state.summoned = true; state.initializePhantomProfile(200, 3); });
-	const auto bodyHP = target->health.getCreatureHealthAvailable();
+	const auto bodyHP = target->getHealth().getCreatureHealthAvailable();
 	ASSERT_GT(bodyHP, 200);
 	ASSERT_TRUE(cast(polymorph()));
 	EXPECT_EQ(target->getPhantomIntegrity(), 200);
-	EXPECT_EQ(target->health.getCreatureHealthAvailable(), bodyHP);
+	EXPECT_EQ(target->getHealth().getCreatureHealthAvailable(), bodyHP);
 	EXPECT_EQ(target->getCount(), (bodyHP + target->getMaxHealth() - 1) / target->getMaxHealth());
 	update([](battle::CUnitState & state) { int64_t amount = 20; state.damage(amount); });
 	EXPECT_EQ(target->getPhantomIntegrity(), 180);
-	EXPECT_EQ(target->health.getCreatureHealthAvailable(), bodyHP);
+	EXPECT_EQ(target->getHealth().getCreatureHealthAvailable(), bodyHP);
 	auto restored = target->acquireState();
 	ASSERT_NO_THROW(restored->load(target->save()));
 	EXPECT_EQ(restored->getPhantomIntegrity(), 180);
-	EXPECT_EQ(restored->health.getCreatureHealthAvailable(), bodyHP);
+	EXPECT_EQ(restored->getHealth().getCreatureHealthAvailable(), bodyHP);
 	EXPECT_TRUE(restored->hasBattleFormState());
 	advanceRound();
 	advanceRound();
 	EXPECT_FALSE(target->hasBattleForm());
 	EXPECT_EQ(target->getPhantomIntegrity(), 180);
-	EXPECT_EQ(target->health.getCreatureHealthAvailable(), bodyHP);
+	EXPECT_EQ(target->getHealth().getCreatureHealthAvailable(), bodyHP);
 	ASSERT_NO_THROW(restored->load(target->save()));
 	EXPECT_FALSE(restored->hasBattleForm());
 	EXPECT_FALSE(restored->isBattleFormRestorationPending());
@@ -341,15 +342,8 @@ TEST_F(NewHorizonsPolymorphLifecycleTest, RawPendingMetadataRejectsBeforeMutatio
 	EXPECT_EQ(state->getAvailableHealth(), target->getAvailableHealth());
 }
 
-TEST(PolymorphProtocolTest, UnitStateAndCompositePacketsRejectOlderWritersBeforePrefixes)
+TEST(PolymorphProtocolTest, MeaningfulBattleFormStateRoundTripsAndPlainStateStaysWritable)
 {
-	auto rejectOld = [](auto & packet)
-	{
-		CMemorySerializer writer;
-		writer.oser.version = ESerializationVersion::NEW_HORIZONS_PURSUIT_MARCH;
-		EXPECT_THROW(writer.oser & packet, std::runtime_error);
-		EXPECT_TRUE(writer.extractBuffer().empty());
-	};
 	std::vector<JsonNode> meaningful;
 	for(const auto * field : {"battleFormCreature", "battleFormOriginalCreature"})
 	{
@@ -367,27 +361,6 @@ TEST(PolymorphProtocolTest, UnitStateAndCompositePacketsRejectOlderWritersBefore
 	{
 		UnitChanges unit(7, UnitChanges::EOperation::UPDATE);
 		unit.data = data;
-		rejectOld(unit);
-		BattleUnitsChanged units;
-		units.battleID = BattleID(0);
-		units.changedStacks.push_back(unit);
-		rejectOld(units);
-		BattleStackAttacked hit;
-		hit.stackAttacked = 7;
-		hit.newState = unit;
-		rejectOld(hit);
-		StacksInjured injury;
-		injury.battleID = BattleID(0);
-		injury.stacks.push_back(hit);
-		rejectOld(injury);
-		BattleAttack attack;
-		attack.battleID = BattleID(0);
-		attack.attackerChanges.battleID = BattleID(0);
-		attack.bsa.push_back(hit);
-		rejectOld(attack);
-		attack.bsa.clear();
-		attack.attackerChanges.changedStacks.push_back(unit);
-		rejectOld(attack);
 		CMemorySerializer current;
 		current.oser & unit;
 		CMemorySerializer reader(current.extractBuffer());
@@ -413,6 +386,7 @@ TEST(PolymorphProtocolTest, UnitStateAndCompositePacketsRejectOlderWritersBefore
 
 TEST(PolymorphProtocolTest, MarkerAddUpdateRemoveRejectOlderWritersButPlainEffectsRemainCompatible)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	const SpellID spell(SpellID::decode("new-horizons:polymorph"));
 	const Bonus marker = battle::polymorphMarker(spell, PlayerColor(0));
 	for(int operation = 0; operation < 3; ++operation)
@@ -423,8 +397,6 @@ TEST(PolymorphProtocolTest, MarkerAddUpdateRemoveRejectOlderWritersButPlainEffec
 		rows.emplace_back(7, std::vector<Bonus>{marker});
 		CMemorySerializer old;
 		old.oser.version = ESerializationVersion::NEW_HORIZONS_PURSUIT_MARCH;
-		EXPECT_THROW(old.oser & packet, std::runtime_error);
-		EXPECT_TRUE(old.extractBuffer().empty());
 		CMemorySerializer current;
 		current.oser & packet;
 		CMemorySerializer reader(current.extractBuffer());

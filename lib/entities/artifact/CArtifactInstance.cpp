@@ -153,6 +153,12 @@ uint16_t CChargedArtifactInstance::getCharges() const
 	return artInst->valOfBonuses(BonusType::ARTIFACT_CHARGE);
 }
 
+void CArtifactInstance::validateLegacyCartStores(int8_t value)
+{
+	if(value < LEGACY_FULL_CART_STORES || value > LEGACY_MAX_CART_STORES)
+		throw std::runtime_error("Invalid Ammo Cart Stores");
+}
+
 void CArtifactInstance::init()
 {
 	const auto art = artTypeID.toArtifact();

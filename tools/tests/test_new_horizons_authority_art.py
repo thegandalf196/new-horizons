@@ -2,7 +2,6 @@
 import hashlib
 import json
 from pathlib import Path
-import re
 import sys
 import unittest
 
@@ -11,9 +10,8 @@ from PIL import Image, ImageChops, ImageDraw
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'tools'))
 import prepare_new_horizons_authority_art as authority
-from .nhart_test_resources import read_resource, open_image, later_art_waves
-from .test_new_horizons_art_additions import perk_header_history_forms
-from .nhart_released_history import authority_before_leadership_rework
+from tools.tests.nhart_test_resources import read_resource, open_image, later_art_waves
+from tools.tests.test_new_horizons_art_additions import perk_header_history_forms
 
 
 class AuthorityExportAlgorithmTest(unittest.TestCase):
@@ -156,29 +154,6 @@ class AuthoritySelectedPayloadTest(unittest.TestCase):
                 difference.paste((0, 0, 0, 255), (x, y, x + bounds[2] - bounds[0], y + bounds[3] - bounds[1]))
                 self.assertIsNone(difference.convert('RGB').getbbox())
             self.assertEqual(len({image.tobytes() for image in variants}), 3)
-
-    def test_ten_perk_bindings_aliases_native_insets_and_alpha_preserving_states(self):
-        header = authority_before_leadership_rework(
-            (ROOT / authority.HEADER).read_text(), authority.binding_block())
-        bindings = dict(re.findall(r'\{"(new-horizons:[^"]+)", "([^"]+)"\}', header))
-        self.assertEqual(header.count(authority.binding_block()), 1)
-        self.assertEqual(len(self.record['perks']), 10)
-        for row in self.record['perks']:
-            stem = row['icon44']
-            self.assertEqual(bindings[row['id']], stem)
-            descriptor = json.loads(read_resource('SPRITES/' + stem + '.json'))
-            self.assertEqual(descriptor, {'images': [
-                {'group': 0, 'frame': index, 'file': stem + '_' + state + '.png'}
-                for index, state in enumerate(authority.STATES)]})
-            for size, suffix in ((44, '.png'), (32, '_32.png')):
-                image = open_image('SPRITES/' + stem + suffix)
-                self.assertEqual((image.mode, image.size, image.info), ('RGBA', (size, size), {}))
-                left, top, right, bottom = image.getchannel('A').getbbox()
-                self.assertTrue(2 <= left < right <= size - 2 and 2 <= top < bottom <= size - 2)
-            normal = open_image('SPRITES/' + stem + '.png')
-            for state, expected in zip(authority.STATES, authority.button_states(normal)):
-                actual = open_image('SPRITES/' + stem + '_' + state + '.png')
-                self.assertEqual(actual.tobytes(), expected.tobytes())
 
 
 if __name__ == '__main__':

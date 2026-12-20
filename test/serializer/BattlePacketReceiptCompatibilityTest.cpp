@@ -18,18 +18,9 @@ namespace
 {
 using Version = ESerializationVersion;
 enum class Receipt { PHOENIX, REBIRTH, PERFECT, SERENDIPITY, LAST_STAND, CHAIN_GATE };
-constexpr std::array RECEIPTS{Receipt::PHOENIX, Receipt::REBIRTH, Receipt::PERFECT,
-	Receipt::SERENDIPITY, Receipt::LAST_STAND, Receipt::CHAIN_GATE};
-constexpr std::array BOUNDARIES{Version::NEW_HORIZONS_PHOENIX_SPARK, Version::NEW_HORIZONS_REBIRTH_CHAIN,
-	Version::NEW_HORIZONS_PERFECT_FORTUNE, Version::NEW_HORIZONS_LUCK_SERENDIPITY,
-	Version::NEW_HORIZONS_ARMORER_LAST_STAND, Version::NEW_HORIZONS_CHAIN_GATE};
 constexpr std::array NAMES{"phoenix", "rebirthRollback", "perfectFortune", "luckSerendipity", "lastStand", "chainGate"};
-constexpr std::array UNSUPPORTED{"Cannot discard Phoenix Spark death receipt from an older packet",
-	"Cannot discard Rebirth Chain consumption from an older packet", "Cannot discard Perfect Fortune strike state",
-	"Cannot discard Luck Serendipity strike history", "Cannot discard Last Stand attack state update",
-	"Cannot discard Chain Gate attack state"};
-
-Version previous(Version boundary) { return static_cast<Version>(static_cast<int>(boundary) - 1); }
+constexpr std::array RECEIPT_FAMILIES{Receipt::PHOENIX, Receipt::REBIRTH, Receipt::PERFECT,
+	Receipt::SERENDIPITY, Receipt::LAST_STAND, Receipt::CHAIN_GATE};
 
 BattleStackAttacked ordinaryHit()
 {
@@ -168,16 +159,16 @@ void sameReceipt(const Packet & source, const Packet & restored)
 }
 
 template<typename Packet>
-void roundTrip(Packet & packet, Receipt family, Version version, const std::vector<std::byte> & bytes)
+void roundTrip(Packet & packet, Receipt family, const std::vector<std::byte> & bytes)
 {
 	Packet restored;
 	withReceipt(family, true, [&](auto & stale)
 	{
 		if constexpr(std::is_same_v<Packet, std::remove_reference_t<decltype(stale)>>) restored = stale;
 	});
-	CMemorySerializer reader(bytes); reader.iser.version = version;
+	CMemorySerializer reader(bytes); reader.iser.version = Version::CURRENT;
 	ASSERT_NO_THROW(reader.iser & restored); sameReceipt(packet, restored);
-	const auto rewritten = encode(restored, version);
+	const auto rewritten = encode(restored, Version::CURRENT);
 	EXPECT_TRUE(rewritten.error.empty()); EXPECT_EQ(rewritten.bytes, bytes);
 }
 
@@ -192,32 +183,24 @@ void reject(Packet & packet, Version version, const char * message, const std::s
 }
 }
 
-TEST(BattlePacketReceiptCompatibilityTest, ReceiptBoundariesAndCurrentPreserveBytesAndReusedDefaults)
+TEST(BattlePacketReceiptCompatibilityTest, CurrentReceiptsPreserveBytesAndClearAReusedReceiver)
 {
-	JsonNode rows;
-	for(const auto family : RECEIPTS)
+	for(const auto family : RECEIPT_FAMILIES)
 		for(const bool populated : {false, true})
-			for(const auto version : {previous(BOUNDARIES[static_cast<size_t>(family)]), BOUNDARIES[static_cast<size_t>(family)], Version::CURRENT})
-				withReceipt(family, populated, [&](auto & packet)
-				{
-					const auto index = static_cast<size_t>(family);
-					const auto label = std::string(NAMES[index]) + "/" + std::to_string(populated) + "/" + std::to_string(static_cast<int>(version));
-					SCOPED_TRACE(label);
-					if(populated && version < BOUNDARIES[index]) reject(packet, version, UNSUPPORTED[index], label, rows);
-					else
-					{
-						const auto result = encode(packet, version); EXPECT_TRUE(result.error.empty());
-						if(result.error.empty()) roundTrip(packet, family, version, result.bytes);
-						record(rows, label, result);
-					}
-				});
-	ASSERT_EQ(rows.Vector().size(), 42u); publish(rows);
+			withReceipt(family, populated, [&](auto & packet)
+			{
+				SCOPED_TRACE(std::string(NAMES[static_cast<size_t>(family)]) + "/" + std::to_string(populated));
+				const auto result = encode(packet, Version::CURRENT);
+				EXPECT_TRUE(result.error.empty());
+				if(result.error.empty())
+					roundTrip(packet, family, result.bytes);
+			});
 }
 
-TEST(BattlePacketReceiptCompatibilityTest, OuterShapeAndVersionErrorsKeepPriorityOverMalformedUnitState)
+TEST(BattlePacketReceiptCompatibilityTest, OuterShapeErrorsKeepPriorityOverMalformedUnitState)
 {
 	JsonNode rows;
-	for(const auto family : RECEIPTS)
+	for(const auto family : RECEIPT_FAMILIES)
 		withReceipt(family, true, [&](auto & packet)
 		{
 			using Packet = std::remove_reference_t<decltype(packet)>;
@@ -248,14 +231,6 @@ TEST(BattlePacketReceiptCompatibilityTest, OuterShapeAndVersionErrorsKeepPriorit
 			}
 			reject(packet, Version::CURRENT, expected, NAMES[static_cast<size_t>(family)], rows);
 		});
-	withReceipt(Receipt::PERFECT, true, [&](auto & packet)
-	{
-		if constexpr(std::is_same_v<std::remove_reference_t<decltype(packet)>, BattleAttack>)
-		{
-			packet.bsa.front().newState.data["state"]["heroicSpiritRetaliation"] = JsonNode("bad");
-			reject(packet, previous(Version::NEW_HORIZONS_PERFECT_FORTUNE), UNSUPPORTED[2], "perfect-version-first", rows);
-		}
-	});
 	publish(rows);
 }
 

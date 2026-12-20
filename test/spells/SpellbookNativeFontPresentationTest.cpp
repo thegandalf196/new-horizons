@@ -159,8 +159,10 @@ TEST_F(SpellbookNativeFontPresentationTest, LifeDrainKeepsDamageAndHealingRateVi
 		const auto detail = spellbookPresentation::effectDetail(preview, translator);
 		EXPECT_NE(detail.find("205"), std::string::npos);
 		EXPECT_NE(detail.find(std::to_string(rate) + "% of damage"), std::string::npos);
-		EXPECT_NE(detail.find("actual damage"), std::string::npos);
+		// One healing pool: the recipient heals from actual enemy HP lost, wounds first, then casualties.
+		EXPECT_NE(detail.find("actual enemy HP lost"), std::string::npos);
 		EXPECT_NE(detail.find("wounds"), std::string::npos);
+		EXPECT_NE(detail.find("casualties"), std::string::npos);
 		EXPECT_NE(detail.find("immunities"), std::string::npos);
 		EXPECT_NE(detail.find("recipient-dependent"), std::string::npos);
 		EXPECT_NE(detail.find("unselected default"), std::string::npos);
@@ -183,4 +185,20 @@ TEST_F(SpellbookNativeFontPresentationTest, HugeLifeDrainRetainsBothDamageAndHea
 	const auto detail = spellbookPresentation::effectDetail(preview, translator);
 	EXPECT_NE(detail.find("9223000000000000000"), std::string::npos);
 	EXPECT_NE(detail.find("75% of damage"), std::string::npos);
+}
+
+TEST_F(SpellbookNativeFontPresentationTest, LongBlessDurationsKeepTheirRoundCountAtNativeWidth)
+{
+	// Cast extensions and specialties can push Bless past nine rounds.
+	for(const int64_t rounds : {9, 10, 13, 99, 999})
+	{
+		const newHorizonsMagic::SpellEffectPreview preview{
+			"new-horizons.spellbook.effect.bless","new-horizons.spellbook.effect.bless.short",
+			newHorizonsMagic::SpellEffectPreview::Quantity{rounds,1,"new-horizons.spellbook.unit.number"},
+			{},{},"new-horizons.spellbook.effect.bless.short.narrow"};
+		const auto text = line(preview);
+		EXPECT_NE(text,"!") << rounds;
+		EXPECT_LE(width(text),78) << text;
+		EXPECT_NE(text.find(std::to_string(rounds)),std::string::npos) << text;
+	}
 }

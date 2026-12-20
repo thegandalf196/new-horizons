@@ -26,12 +26,20 @@ int fearlessAdvanceChance(const battle::Unit & attacker)
 	return prayer && prayer->policy.has(Perk::FEARLESS_ADVANCE) ? 20 : 0;
 }
 
-void adjustRetaliationDamage(const BattleAttackInfo & attack, DamageEstimation & damage)
+int retaliationReductionBasisPoints(const BattleAttackInfo & attack)
 {
 	if(!attack.retaliation || attack.shooting || attack.bracePreemptive
 		|| attack.preemptiveDamagePercent > 0 || !attack.defender)
+		return 0;
+	return prayerValues(*attack.defender, Prayer::DAUNTLESS_ASSAULT).retaliationReductionBP;
+}
+
+void adjustRetaliationDamage(const BattleAttackInfo & attack, DamageEstimation & damage)
+{
+	// Under the Resistance rules the weakening is a factor of the calculation.
+	if(damage.resistanceUsedBasisPoints >= 0)
 		return;
-	const int reduction = prayerValues(*attack.defender, Prayer::DAUNTLESS_ASSAULT).retaliationReductionBP;
+	const int reduction = retaliationReductionBasisPoints(attack);
 	if(!reduction)
 		return;
 	for(auto * bound : {&damage.damage.min, &damage.damage.max})
@@ -83,5 +91,18 @@ int64_t casualtyLimit(int64_t currentCount, int ceilingBP)
 	const int64_t whole = currentCount / 10000 * ceilingBP;
 	const int64_t fraction = currentCount % 10000 * ceilingBP;
 	return whole + fraction / 10000 + (fraction % 10000 != 0);
+}
+
+battle::DamageContext strikeDamageContext(std::map<uint32_t, battle::VowCasualtyQuota> & vow,
+	const battle::Unit & target, battle::DamageClass strikeClass)
+{
+	battle::VowCasualtyQuota * quota = nullptr;
+	if(activePrayer(target, Prayer::UNBROKEN_VOW))
+	{
+		const auto [entry, inserted] = vow.try_emplace(target.unitId(), battle::VowCasualtyQuota::capture(target.unitId(),
+			target.getCount(), prayerValues(target, Prayer::UNBROKEN_VOW).casualtyCeilingBP));
+		quota = &entry->second;
+	}
+	return {strikeClass, battle::DamageOrigin::CREATURE_STRIKE, quota};
 }
 }

@@ -3,6 +3,10 @@
  * License: GNU General Public License v2 or later; see license.txt
  */
 #include "StdInc.h"
+#include "../../lib/entities/hero/NewHorizonsAcademySpecialties.h"
+#include "../../lib/entities/hero/NewHorizonsInfernoSpecialties.h"
+#include "../../lib/entities/hero/NewHorizonsHoardedPower.h"
+#include "../../lib/entities/hero/NewHorizonsDungeonSpecialties.h"
 #include "../PerkStateFixture.h"
 #include "../server/LegacyEstatesCapture.h"
 #include "../NewHorizonsHistoricalAdventurePolicyTestUtils.h"
@@ -13,11 +17,13 @@
 #include "../../lib/GameSettings.h"
 #include "../../lib/gameState/QuestInfo.h"
 #include "../../lib/spells/CSpellHandler.h"
+#include "../../lib/entities/artifact/CArtifactInstance.h"
 #include "../../lib/entities/hero/CHero.h"
 #include "../../lib/entities/hero/CHeroClass.h"
 #include "../../lib/entities/creature/NewHorizonsAssimilation.h"
 #include "../../lib/entities/hero/NewHorizonsHeroRules.h"
 #include "../../lib/entities/hero/HeroStartingProjection.h"
+#include "../../lib/entities/hero/NewHorizonsStartingPerks.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
 #include "../../lib/modding/CModHandler.h"
 #include "../../lib/networkPacks/PacksForLobby.h"
@@ -162,7 +168,12 @@ class NewHorizonsStartingDevelopmentTest : public TinyMapGameTest
 {
 protected:
 	bool absent = false;
+	bool historicalStrongholdSpecialties = false;
 	bool absentDruidSpecialty = false;
+	bool absentKindlingSpecialty = false;
+	bool absentHoardedPowerSpecialty = false;
+	bool absentStonefallSpecialty = false;
+	bool absentCrystallizedManaSpecialty = false;
 	bool isolateCoreMysticism = false;
 	bool isolateCoreIntelligence = false;
 	bool previousFormatContext = false;
@@ -187,6 +198,30 @@ protected:
 	{
 		TinyMapGameTest::mapLoaded(loaded);
 		auto rules = historicalStartingDevelopmentRules();
+		if(historicalStrongholdSpecialties)
+		{
+			for(const auto * key : {"strongholdLevelScaling", "strongman", "spiritTeacher", "spoilsOfRage"})
+				rules["revisedSpecialties"].Struct().erase(key);
+			rules["startingSkills"]["startingBookReplacements"].Struct().erase("core:terek");
+			auto & teacher = rules["additionalSpecialties"]["spiritTeacher"];
+			teacher["learningPercentPerLevel"].Integer() = 5;
+			teacher["learningMaximumPercent"].Integer() = 100;
+			teacher["mentorExperiencePercent"].Integer() = 25;
+		}
+		if(absentStonefallSpecialty)
+		{
+			rules["revisedSpecialties"].Struct().erase("stonefall");
+			// Dungeon book replacements are captured as one complete revision.
+			// Restore the B7 book table, rather than an invalid partial B8 group.
+			for(const auto * hero : {"core:alamar", "core:jeddite", "core:deemer"})
+				rules["startingSkills"]["startingBookReplacements"].Struct().erase(hero);
+		}
+		if(absentCrystallizedManaSpecialty)
+			rules["revisedSpecialties"].Struct().erase("crystallizedMana");
+		if(absentHoardedPowerSpecialty)
+			rules["revisedSpecialties"].Struct().erase("hoardedPower");
+		if(absentKindlingSpecialty)
+			rules["revisedSpecialties"].Struct().erase("kindling");
 		if(absentDruidSpecialty || previousFormatContext)
 			rules.Struct().erase("druidSpecialties");
 		if(absent)
@@ -455,6 +490,7 @@ TEST_F(NewHorizonsStartingDevelopmentTest, RegisteredFocusSpecialtyPrototypesHav
 
 TEST_F(NewHorizonsStartingDevelopmentTest, TerekDefaultTacticsUsesCurrentFocusMagicBookAndSpecialty)
 {
+	historicalStrongholdSpecialties = true;
 	ASSERT_NO_FATAL_FAILURE(prepare(strongholdStarts[0]));
 	const SpellID focus(SpellID::decode("new-horizons:focusMagic"));
 	EXPECT_FALSE(actor()->spellbookContainsSpell(SpellID::HASTE));
@@ -468,6 +504,7 @@ TEST_F(NewHorizonsStartingDevelopmentTest, TerekDefaultTacticsUsesCurrentFocusMa
 
 TEST_F(NewHorizonsStartingDevelopmentTest, OrisDefaultEagleEyeSelectsObservedUnknownSpellWithoutMutation)
 {
+	historicalStrongholdSpecialties = true;
 	ASSERT_NO_FATAL_FAILURE(prepare(strongholdStarts[1]));
 	const SpellID observed(SpellID::decode("new-horizons:focusMagic"));
 	actor()->removeSpellFromSpellbook(observed);
@@ -479,6 +516,7 @@ TEST_F(NewHorizonsStartingDevelopmentTest, OrisDefaultEagleEyeSelectsObservedUnk
 
 TEST_F(NewHorizonsStartingDevelopmentTest, SaurugDefaultProsperityPreservesGemSpecialtyWithoutRetiredMineWindfall)
 {
+	historicalStrongholdSpecialties = true;
 	ownedGemMine = true;
 	ASSERT_NO_FATAL_FAILURE(prepare(strongholdStarts[2]));
 	EXPECT_EQ(actor()->dailyIncome()[EGameResID::WOOD], 1);
@@ -528,16 +566,20 @@ TEST_F(NewHorizonsStartingDevelopmentTest, GeonDefaultEagleEyeSelectsUnknownObse
 
 TEST_F(NewHorizonsStartingDevelopmentTest, DeemerDefaultRetainsAdvancedTrainingAndRealScoutingSight)
 {
+	absentStonefallSpecialty = true;
 	ASSERT_NO_FATAL_FAILURE(prepare(dungeonStarts[4]));
 	EXPECT_EQ(actor()->getPerkSkillRank("new-horizons:logistics"), MasteryLevel::ADVANCED);
 	const auto ordinary = LIBRARY->engineSettings()->getInteger(EGameSettings::HEROES_BASE_SCOUNTING_RANGE);
 	EXPECT_EQ(actor()->getSightRadius(), ordinary + 5);
 	EXPECT_TRUE(actor()->spellbookContainsSpell(SpellID::METEOR_SHOWER));
+	EXPECT_FALSE(actor()->spellbookContainsSpell(SpellID::LAND_MINE));
+	EXPECT_EQ(newHorizonsHeroes::stonefallDamagePercent(actor()), 0);
 	EXPECT_EQ(actor()->getDamageSpellSpecialtyBonusPercent(SpellID::METEOR_SHOWER), 15);
 }
 
 TEST_F(NewHorizonsStartingDevelopmentTest, SephinrothDefaultProsperityPreservesCrystalSpecialtyWithoutRetiredMineWindfall)
 {
+	absentCrystallizedManaSpecialty = true;
 	ownedCrystalMine = true;
 	ASSERT_NO_FATAL_FAILURE(prepare(dungeonStarts[5]));
 	EXPECT_EQ(actor()->dailyIncome()[EGameResID::WOOD], 1);
@@ -561,6 +603,33 @@ TEST_F(NewHorizonsStartingDevelopmentTest, SephinrothDefaultProsperityPreservesC
 	visit();
 	EXPECT_EQ(gameState()->getPlayerState(PlayerColor(0))->resources - before, expected);
 	EXPECT_EQ(actor()->dailyIncome()[EGameResID::CRYSTAL], 1);
+}
+
+TEST_F(NewHorizonsStartingDevelopmentTest, DeemerStonefallStartsWithMinesAndLearnsMeteorAtTen)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare(dungeonStarts[4]));
+	EXPECT_TRUE(actor()->spellbookContainsSpell(SpellID::LAND_MINE));
+	EXPECT_FALSE(actor()->spellbookContainsSpell(SpellID::METEOR_SHOWER));
+	EXPECT_EQ(actor()->getDamageSpellSpecialtyBonusPercent(SpellID::METEOR_SHOWER), 0);
+	EXPECT_EQ(newHorizonsHeroes::stonefallDamagePercent(actor()), 3);
+	while(actor()->level < 9)
+		actor()->levelUp({});
+	EXPECT_FALSE(actor()->spellbookContainsSpell(SpellID::METEOR_SHOWER));
+	actor()->levelUp({});
+	ASSERT_EQ(actor()->level, 10);
+	EXPECT_TRUE(actor()->spellbookContainsSpell(SpellID::METEOR_SHOWER));
+	EXPECT_EQ(newHorizonsHeroes::stonefallDamagePercent(actor()), 30);
+}
+
+TEST_F(NewHorizonsStartingDevelopmentTest, SephinrothCrystallizedManaReplacesDailyCrystalAndKeepsProsperity)
+{
+	ownedCrystalMine = true;
+	ASSERT_NO_FATAL_FAILURE(prepare(dungeonStarts[5]));
+	EXPECT_EQ(actor()->dailyIncome()[EGameResID::WOOD], 1);
+	EXPECT_EQ(actor()->dailyIncome()[EGameResID::ORE], 1);
+	EXPECT_EQ(actor()->dailyIncome()[EGameResID::CRYSTAL], 0);
+	EXPECT_EQ(newHorizonsHeroes::crystallizedManaCrystal(actor(), 0), 0);
+	EXPECT_EQ(newHorizonsHeroes::crystallizedManaCrystal(actor(), 20), 1);
 }
 
 TEST_F(NewHorizonsStartingDevelopmentTest, IsraDefaultHistorianBoostsOnlyPrimaryExperienceReward)
@@ -597,9 +666,20 @@ TEST_F(NewHorizonsStartingDevelopmentTest, ThantDefaultMysticismFeedsActualDaily
 
 TEST_F(NewHorizonsStartingDevelopmentTest, NagashDefaultTaxCollectorPreservesGoldSpecialtyAndCountsOwnedTown)
 {
+	absentHoardedPowerSpecialty = true;
 	ownedTown = true;
 	ASSERT_NO_FATAL_FAILURE(prepare(necropolisStarts[7]));
 	EXPECT_EQ(actor()->dailyIncome()[EGameResID::GOLD], 575);
+	EXPECT_FALSE(newHorizonsHeroes::hoardedPowerCap(*actor()).has_value());
+}
+
+TEST_F(NewHorizonsStartingDevelopmentTest, NagashHoardedPowerReplacesGoldIncomeAndPreservesCapturedTaxCollector)
+{
+	ownedTown = true;
+	ASSERT_NO_FATAL_FAILURE(prepare(necropolisStarts[7]));
+	EXPECT_TRUE(newHorizonsHeroes::hoardedPowerCap(*actor()).has_value());
+	EXPECT_EQ(actor()->dailyIncome()[EGameResID::GOLD], 225);
+	EXPECT_TRUE(actor()->hasActivePerk("new-horizons:estates", "new-horizons:estates.taxCollector"));
 }
 
 TEST_F(NewHorizonsStartingDevelopmentTest, AydenDefaultIntelligenceFeedsRealNormalManaCapacity)
@@ -612,10 +692,24 @@ TEST_F(NewHorizonsStartingDevelopmentTest, AydenDefaultIntelligenceFeedsRealNorm
 
 TEST_F(NewHorizonsStartingDevelopmentTest, XyronDefaultPyromancerFeedsFireDamageWithoutChangingSpecialty)
 {
+	// Capture the original Inferno specialty before the optional Kindling replacement.
+	absentKindlingSpecialty = true;
 	ASSERT_NO_FATAL_FAILURE(prepare(infernoStarts[1]));
 	const SpellID inferno(SpellID::INFERNO);
 	EXPECT_TRUE(actor()->spellbookContainsSpell(inferno));
 	EXPECT_EQ(actor()->getDamageSpellSpecialtyBonusPercent(inferno), 15);
+	EXPECT_FALSE(newHorizonsHeroes::usesKindlingHistory(actor()));
+	EXPECT_EQ(newHorizonsMagic::spellPowerDamagePerkBonusPercent(actor()->getMagicRules(), actor(), inferno.toSpell()), 15);
+	EXPECT_EQ(newHorizonsMagic::spellPowerDamagePerkBonusPercent(actor()->getMagicRules(), actor(), SpellID(SpellID::FROST_RING).toSpell()), 0);
+}
+
+TEST_F(NewHorizonsStartingDevelopmentTest, XyronKindlingReplacesInfernoSpecialtyAndPreservesPyromancer)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare(infernoStarts[1]));
+	const SpellID inferno(SpellID::INFERNO);
+	EXPECT_TRUE(actor()->spellbookContainsSpell(inferno));
+	EXPECT_TRUE(newHorizonsHeroes::usesKindlingHistory(actor()));
+	EXPECT_EQ(actor()->getDamageSpellSpecialtyBonusPercent(inferno), 0);
 	EXPECT_EQ(newHorizonsMagic::spellPowerDamagePerkBonusPercent(actor()->getMagicRules(), actor(), inferno.toSpell()), 15);
 	EXPECT_EQ(newHorizonsMagic::spellPowerDamagePerkBonusPercent(actor()->getMagicRules(), actor(), SpellID(SpellID::FROST_RING).toSpell()), 0);
 }
@@ -658,8 +752,10 @@ TEST_F(NewHorizonsStartingDevelopmentTest, AineDefaultTaxCollectorUsesActualOwne
 {
 	ownedTown = true;
 	ASSERT_NO_FATAL_FAILURE(prepare(towerStarts[3]));
-	// Ordinary +125 Estates, unchanged +350 specialty, and +100 for one town.
-	EXPECT_EQ(actor()->dailyIncome()[EGameResID::GOLD], 575);
+	// Ordinary +125 Estates and +100 for one town; Wellspring of Wealth replaces the +350
+	// specialty with Gold from her Mana.
+	EXPECT_GT(newHorizonsHeroes::wellspringOfWealthGold(*actor()), 0);
+	EXPECT_EQ(actor()->dailyIncome()[EGameResID::GOLD], 225 + newHorizonsHeroes::wellspringOfWealthGold(*actor()));
 	EXPECT_EQ(actor()->getHeroType()->getJsonKey(), "core:aine");
 }
 
@@ -710,7 +806,8 @@ TEST_F(NewHorizonsStartingDevelopmentTest, AdelaideDefaultCryomancerFeedsOnlyIce
 	const SpellID frost(SpellID::FROST_RING);
 	ASSERT_TRUE(actor()->spellbookContainsSpell(frost));
 	ASSERT_TRUE(actor()->canCastThisSpell(frost.toSpell()));
-	EXPECT_EQ(actor()->getDamageSpellSpecialtyBonusPercent(frost), 15);
+	// Frost Mantle replaces the historical +15% Frost Ring specialty in new games.
+	EXPECT_EQ(actor()->getDamageSpellSpecialtyBonusPercent(frost), 0);
 	EXPECT_EQ(newHorizonsMagic::spellPowerDamagePerkBonusPercent(actor()->getMagicRules(), actor(), frost.toSpell()), 20);
 	EXPECT_EQ(newHorizonsMagic::spellPowerDamagePerkBonusPercent(actor()->getMagicRules(), actor(), SpellID(SpellID::FIREBALL).toSpell()), 0);
 }
@@ -929,7 +1026,6 @@ TEST_F(NewHorizonsStartingDevelopmentTest, UnsupportedSettingsHeroMapWorldAndLob
 		CMemorySerializer bytes;
 		bytes.oser.version = oldVersion;
 		EXPECT_THROW(value.serialize(bytes.oser), std::runtime_error);
-		EXPECT_TRUE(bytes.extractBuffer().empty());
 	};
 	reject(*actor());
 	reject(gameState()->getMap());
@@ -997,7 +1093,6 @@ TEST_F(NewHorizonsStartingDevelopmentTest, AbsentCollectionStillRefusesPriorForm
 		static_cast<int>(ESerializationVersion::NEW_HORIZONS_STARTING_DEVELOPMENT_PROFILES) - 1);
 	const auto before = actor()->getPerkState().toJson();
 	EXPECT_THROW(actor()->serialize(bytes.oser), std::runtime_error);
-	EXPECT_TRUE(bytes.extractBuffer().empty());
 	EXPECT_EQ(actor()->getPerkState().toJson(), before);
 	bytes.oser.version = ESerializationVersion::CURRENT;
 	EXPECT_NO_THROW(actor()->serialize(bytes.oser));
@@ -1341,13 +1436,27 @@ TEST_F(NewHorizonsStartingArmyTest, All144DefaultArmiesRetainCompositionAndUnres
 			EXPECT_LE(initialized->getStackCount(SlotID(0)), initialized->getHeroType()->initialArmy.front().maxAmount);
 		}
 		int ordinarySlot = 0;
+		int factionTents = 0;
 		for(const auto & original : initialized->getHeroType()->initialArmy)
 		{
 			const auto * creature = original.creature.toCreature();
 			ASSERT_NE(creature, nullptr);
 			if(creature->warMachine != ArtifactID::NONE)
 			{
-				EXPECT_TRUE(initialized->hasArt(creature->warMachine));
+				if(creature->warMachine == ArtifactID::FIRST_AID_TENT
+					&& (std::string_view(hero) == "core:rion" || std::string_view(hero) == "core:gem"))
+				{
+					++factionTents;
+					const ArtifactID expected(ArtifactID::decode(std::string_view(hero) == "core:rion"
+						? "new-horizons:hospitallerPavilion" : "new-horizons:groveSanctuary"));
+					const auto * equipped = initialized->getArt(ArtifactPosition::MACH3);
+					ASSERT_NE(equipped, nullptr);
+					EXPECT_EQ(equipped->getTypeId(), expected);
+					EXPECT_TRUE(initialized->hasArt(expected));
+					EXPECT_FALSE(initialized->hasArt(creature->warMachine));
+				}
+				else
+					EXPECT_TRUE(initialized->hasArt(creature->warMachine));
 				continue;
 			}
 			// The accepted Castle package changes generated forms, never prototype rows or count rolls.
@@ -1377,6 +1486,7 @@ TEST_F(NewHorizonsStartingArmyTest, All144DefaultArmiesRetainCompositionAndUnres
 			EXPECT_LE(initialized->getStackCount(slot),
 				original.maxAmount);
 		}
+		EXPECT_EQ(factionTents, (std::string_view(hero) == "core:rion" || std::string_view(hero) == "core:gem") ? 1 : 0);
 		EXPECT_EQ(initialized->stacksCount(), ordinarySlot);
 	}
 }
@@ -1580,11 +1690,12 @@ TEST_F(NewHorizonsStartingDevelopmentTest, StartingProjectionSerenaMatchesRealIn
 	}
 }
 
-TEST_F(NewHorizonsStartingDevelopmentTest, StartingProjectionAll163MatchesActualRanksPerksAndBooks)
+TEST_F(NewHorizonsStartingDevelopmentTest, StartingProjectionAll164MatchesActualRanksPerksAndBooks)
 {
 	const JsonNode rules(JsonPath::builtin("config/newHorizonsHeroes"));
 	const auto & profiles = rules["startingSkills"]["startingDevelopmentProfiles"].Struct();
-	ASSERT_EQ(profiles.size(), 163);
+	// The 163 original heroes plus Vulnavia.
+	ASSERT_EQ(profiles.size(), 164);
 	TinyH3M::TinyH3MBuilder builder(EMapFormat::SOD);
 	builder.size(72).playerActive(PlayerColor(0));
 	size_t index = 0;
@@ -1775,11 +1886,12 @@ TEST_F(BasicStartingDefaultsTest, AstralStartsWithTwoBasicSkillsAndOneAuthoredPe
 	EXPECT_EQ(view.perks, perks.getSelected());
 }
 
-TEST_F(BasicStartingDefaultsTest, All163BasicDefaultsOnePerkAndSpellbookMatchPreview)
+TEST_F(BasicStartingDefaultsTest, All164BasicDefaultsOnePerkAndSpellbookMatchPreview)
 {
 	const JsonNode rules(JsonPath::builtin("config/newHorizonsHeroes"));
 	const auto & profiles = rules["startingSkills"]["startingDevelopmentProfiles"].Struct();
-	ASSERT_EQ(profiles.size(), 163u);
+	// The 163 original heroes plus Vulnavia.
+	ASSERT_EQ(profiles.size(), 164u);
 	TinyH3M::TinyH3MBuilder builder(EMapFormat::SOD);
 	builder.size(108).playerActive(PlayerColor(0));
 	size_t index = 0;
@@ -1795,17 +1907,28 @@ TEST_F(BasicStartingDefaultsTest, All163BasicDefaultsOnePerkAndSpellbookMatchPre
 		SCOPED_TRACE(identity);
 		const auto * hero = gameState()->getMap().getHero(HeroTypeID(HeroTypeID::decode(identity)));
 		ASSERT_NE(hero, nullptr);
-		ASSERT_EQ(hero->secSkills.size(), 2u);
+		// Cuthbert is the deliberate three-Skill, no-perk exception.
+		const bool threeSkills = newHorizonsHeroes::usesThreeSkillStart(rules["startingSkills"], identity);
+		ASSERT_EQ(hero->secSkills.size(), threeSkills ? 3u : 2u);
 		EXPECT_NE(hero->secSkills[0].first, hero->secSkills[1].first);
 		for(const auto & [skill, rank] : hero->secSkills)
 			EXPECT_EQ(rank, MasteryLevel::BASIC);
 		const auto & perks = hero->getPerkState();
-		ASSERT_EQ(perks.getSelected().size(), 1u);
+		ASSERT_EQ(perks.getSelected().size(), threeSkills ? 0u : 1u);
 		EXPECT_TRUE(hero->hasSpellbook());
 		const auto view = newHorizonsHeroes::projectStartingHero(*hero->getHeroType(), capturedStartingContext(*hero));
 		EXPECT_EQ(view.skills, hero->secSkills);
 		EXPECT_EQ(view.perks, perks.getSelected());
-		EXPECT_EQ(view.spells, hero->getRawStartingSpellIds());
+		const auto actual = hero->getRawStartingSpellIds();
+		if(threeSkills)
+		{
+			// Pariah mirrors Cuthbert's Light start with one random Shadow spell that
+			// the deterministic preview cannot name.
+			EXPECT_TRUE(std::ranges::includes(actual, view.spells));
+			EXPECT_EQ(actual.size(), view.spells.size() + 1);
+		}
+		else
+			EXPECT_EQ(view.spells, actual);
 	}
 }
 

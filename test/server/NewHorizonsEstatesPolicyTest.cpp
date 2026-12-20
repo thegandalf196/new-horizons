@@ -6,9 +6,12 @@
 #include "../../lib/rewardable/Reward.h"
 #include <limits>
 
+// The tests live in the fixture namespace instead of importing it with a using-directive,
+// which would make its PLAYER and creature() ambiguous in a shared Unity batch.
+namespace estatesTest
+{
 namespace
 {
-using namespace estatesTest;
 
 using NewHorizonsRevisedEstatesTest = estatesTest::RevisedFixture;
 }
@@ -19,10 +22,7 @@ TEST(NewHorizonsEstatesPolicy, MissingMarkerIsLegacyAndUnsupportedMarkersFailClo
 	rules.Struct();
 	EXPECT_FALSE(newHorizonsEstates::usesRevisedPolicy(rules));
 	EXPECT_NO_THROW(newHorizonsEstates::validateRevisedPolicy(rules));
-	EXPECT_NO_THROW(newHorizonsEstates::validateRevisedSerialization(rules, false));
 	rules["estatesPolicyVersion"].Integer() = 1;
-	EXPECT_THROW(newHorizonsEstates::validateRevisedSerialization(rules, false), std::runtime_error);
-	EXPECT_NO_THROW(newHorizonsEstates::validateRevisedSerialization(rules, true));
 	for(const int version : {0, 2})
 	{
 		rules["estatesPolicyVersion"].Integer() = version;
@@ -183,3 +183,4 @@ TEST_F(NewHorizonsRevisedEstatesTest, AlchemistUsesNormalWeeklyProductionWithout
 	for(const auto resource : {EGameResID::MERCURY, EGameResID::SULFUR, EGameResID::CRYSTAL, EGameResID::GEMS})
 		EXPECT_EQ(owner->resources[resource], afterWeekly[resource]);
 }
+} // namespace estatesTest

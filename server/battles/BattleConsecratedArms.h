@@ -4,6 +4,7 @@
 #include <vector>
 #include <map>
 #include "../../lib/battle/UnitShieldState.h"
+#include "../../lib/battle/resistance/DamageClassification.h"
 #include "../../lib/battle/RedemptionEvent.h"
 class CGameHandler;
 class CBattleInfoCallback;
@@ -16,7 +17,7 @@ struct AttackContext
 	std::map<uint32_t, battle::VowCasualtyQuota> vow;
 	battle::RedemptionEvent redemption;
 };
-battle::DamageContext damageContext(AttackContext & attack, const battle::Unit & target, bool physical);
+battle::DamageContext damageContext(AttackContext & attack, const battle::Unit & target, battle::DamageClass strikeClass);
 struct Judgment
 {
 	uint32_t source = 0;

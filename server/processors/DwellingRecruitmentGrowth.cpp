@@ -89,7 +89,13 @@ void CGameHandler::initializeRecruitmentForBuilding(const CGTownInstance * t, Bu
 		if (ssi.creatures[level].second.empty()) // first creature in a dwelling
 			ssi.creatures[level].first = newHorizonsRecruitmentGrowth::generatedAmount(
 				gameInfo().getCreatureBaseGrowth(crea->getId()), gameInfo().getSettings());
-		ssi.creatures[level].second.push_back(crea->getId());
+		// Keep the town row's form order, so back() stays the best form even if a later
+		// upgrade was granted before an earlier one (e.g. by a town event).
+		const auto & row = t->getTown()->creatures.at(level);
+		auto & forms = ssi.creatures[level].second;
+		const auto rank = [&row](CreatureID form) { return std::distance(row.begin(), std::find(row.begin(), row.end(), form)); };
+		forms.insert(std::upper_bound(forms.begin(), forms.end(), crea->getId(),
+			[&rank](CreatureID lhs, CreatureID rhs) { return rank(lhs) < rank(rhs); }), crea->getId());
 		sendAndApply(ssi);
 	}
 	if(t->getTown()->buildings.at(buildingID)->subId == BuildingSubID::PORTAL_OF_SUMMONING)

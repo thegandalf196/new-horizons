@@ -367,19 +367,13 @@ struct DLL_LINKAGE RecruitCreatures : public CPackForServer
 
 	template <typename Handler> void serialize(Handler & h)
 	{
-		if(h.saving && portalTownId != ObjectInstanceID::NONE
-			&& !h.hasFeature(Handler::Version::NEW_HORIZONS_PORTAL_SOURCE))
-			throw std::runtime_error("Portal recruitment requires the new wire format");
 		h & static_cast<CPackForServer &>(*this);
 		h & tid;
 		h & dst;
 		h & crid;
 		h & amount;
 		h & level;
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_PORTAL_SOURCE))
-			h & portalTownId;
-		else if(!h.saving)
-			portalTownId = ObjectInstanceID::NONE;
+		h & portalTownId;
 	}
 };
 
@@ -393,10 +387,6 @@ struct DLL_LINKAGE SelectPortalDwelling : public CPackForServer
 
 	template <typename Handler> void serialize(Handler & h)
 	{
-		if(!h.hasFeature(Handler::Version::NEW_HORIZONS_PORTAL_SOURCE))
-			throw std::runtime_error(h.saving
-				? "Portal source selection requires the new wire format"
-				: "Portal source selection is unavailable in the old wire format");
 		h & static_cast<CPackForServer &>(*this);
 		h & townId;
 		h & sourceDwellingId;
@@ -436,18 +426,8 @@ struct DLL_LINKAGE MusterCreatures : public CPackForServer
 		h & heroId;
 		h & targetId;
 		h & creatureId;
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_BROAD_MUSTER))
-		{
-			h & secondCreatureId;
-			h & firstAmount;
-		}
-		else if(h.saving && (secondCreatureId != CreatureID::NONE || firstAmount != 0))
-			throw std::runtime_error("Broad Muster request requires the new wire format");
-		else if(!h.saving)
-		{
-			secondCreatureId = CreatureID::NONE;
-			firstAmount = 0;
-		}
+		h & secondCreatureId;
+		h & firstAmount;
 	}
 };
 
@@ -466,8 +446,6 @@ struct DLL_LINKAGE ArrangeDemonicReserve : public CPackForServer
 
 	template <typename Handler> void serialize(Handler & h)
 	{
-		if(h.saving && !h.hasFeature(Handler::Version::NEW_HORIZONS_DEMONIC_RESERVE))
-			throw std::runtime_error("New Horizons Demonic Reserve requires the new wire format");
 		h & static_cast<CPackForServer &>(*this);
 		h & heroId;
 		h & activeSlot;
@@ -857,8 +835,6 @@ struct DLL_LINKAGE HeroCommandEnhancementReply : public CPackForServer
 	void visitTyped(ICPackVisitor & visitor) override;
 	template<typename Handler> void serialize(Handler & h)
 	{
-		if(!h.hasFeature(Handler::Version::NEW_HORIZONS_COMMAND_AUTHORITY))
-			throw std::runtime_error("Command enhancement reply requires a new game");
 		h & static_cast<CPackForServer &>(*this);
 		h & qid;
 		h & hero;
@@ -882,8 +858,7 @@ struct DLL_LINKAGE MakeAction : public CPackForServer
 	template <typename Handler> void serialize(Handler & h)
 	{
 		if(h.saving && !ba.spellCurePhysicalAffliction.empty())
-			ba.validatePhysicalCureSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_FROZEN),
-				h.hasFeature(Handler::Version::NEW_HORIZONS_EXTENDED_ORDINARY_SPECIALTIES), true);
+			ba.validatePhysicalCureSerialization(true);
 		h & static_cast<CPackForServer &>(*this);
 		h & ba;
 		h & battleID;

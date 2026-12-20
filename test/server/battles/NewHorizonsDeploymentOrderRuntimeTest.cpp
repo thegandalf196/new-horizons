@@ -208,11 +208,6 @@ TEST_F(NewHorizonsDeploymentOrderRuntimeTest, AttackerGrandTacticsLetsDefenderMo
 	initialSnapshot.battleID = BattleID(0);
 	initialSnapshot.info = battleStartFixture::snapshot(*battle(), gameState().get());
 	ASSERT_NE(initialSnapshot.info, nullptr);
-	CMemorySerializer oldInitialOrderWriter;
-	oldInitialOrderWriter.oser.version = ESerializationVersion::NEW_HORIZONS_PORTAL_SOURCE;
-	EXPECT_THROW(oldInitialOrderWriter.oser & initialSnapshot, std::runtime_error);
-	EXPECT_TRUE(oldInitialOrderWriter.extractBuffer().empty())
-		<< "BattleStart must reject loss of the resolved non-default initial order before writing its payload";
 
 	const auto roundBefore = battle()->getRound();
 	const auto serialBefore = battle()->getActivationSerial();

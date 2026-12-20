@@ -50,9 +50,7 @@ post-application client visitor. Headless startup does not create `GameEngine`,
 so presentation-only visitors must return before accessing `ENGINE` or windows.
 Mage Guild visits, spell research and Adventure Spell unlocks still apply their
 authoritative receipts; only their window refresh is skipped. Keep state receipt
-handling independent of UI availability. The maintained
-`tools/tests/test_new_horizons_adventure_unlock_headless.py` check protects this
-guard ordering for all three Guild refresh visitors.
+handling independent of UI availability.
 
 ## Local startup lifecycle
 

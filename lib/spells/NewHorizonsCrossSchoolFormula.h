@@ -77,7 +77,7 @@ struct DLL_LINKAGE Receipt
 };
 
 DLL_LINKAGE bool differentSchools(const std::vector<SpellSchool> &, const std::vector<SpellSchool> &);
-DLL_LINKAGE void validateState(const IBattleInfo &, const State &, bool supported = true);
+DLL_LINKAGE void validateState(const IBattleInfo &, const State &);
 DLL_LINKAGE std::optional<Receipt> acceptedReceipt(const IBattleInfo &, BattleSide, SpellID);
 DLL_LINKAGE int bonusPercent(const IBattleInfo &, BattleSide, SpellID);
 }

@@ -3,13 +3,23 @@
 
 import os
 import threading
+import time
 
 import gi
 gi.require_version('Gtk', '4.0')
 from gi.repository import Gio, GLib, Gtk
 
+import PortableLauncherLog as launcher_log
 import PortableReleaseLauncher as release
+import PortableReleaseNotes as release_notes
 from PortableLauncherProcess import StartupCancellation, run_process
+from PortableReleaseUpdate import version_label
+
+
+def beta_name(version):
+    """A suffixed beta names itself (0.94.0 Beta 3); an older unsuffixed one is 'Beta 0.93.1'."""
+    label = version_label(version)
+    return label if label != version else 'Beta ' + version
 
 
 READY = 'NH_LAUNCHER_READY_V1'
@@ -28,15 +38,22 @@ popover listview, popover row { background: transparent; color: #e9dfcc; }
 popover row:hover, popover row:selected { background: #594832; }
 progressbar trough { background: #342b21; }
 progressbar progress { background: #c6a357; }
+textview, textview text { background: #2b231b; color: #e9dfcc; }
 '''
 
 
 class LauncherWindow(Gtk.ApplicationWindow):
     def __init__(self, application, original, package):
         super().__init__(application=application, title='New Horizons')
-        self.original, self.package, self.channel = original, package, 'stable'
-        self.packages = {'stable': package, 'beta': release.choose_runtime(original, 'beta')}
+        # The window opens on the track the installation was published on.
+        self.original, self.package, self.channel = original, package, release.package_channel(original)
+        self.packages = {track: release.choose_runtime(original, track) for track in ('stable', 'beta')}
         self.offer, self.busy, self.closed = None, False, False
+        # Play selected during an update check stops the check, then starts the game.
+        self.play_after, self.started = False, time.monotonic()
+        launcher_log.write(f'GTK {Gtk.get_major_version()}.{Gtk.get_minor_version()}.{Gtk.get_micro_version()}')
+        # Notes from this session's last successful check of each track.
+        self.fetched = {'stable': None, 'beta': None}
         self.kind, self.cancel, self.ready = '', threading.Event(), threading.Event()
         self.game_cancel = StartupCancellation()
         self.set_default_size(560, 370)
@@ -55,13 +72,19 @@ class LauncherWindow(Gtk.ApplicationWindow):
         track = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
         track.append(Gtk.Label(label='Version track', xalign=0))
         self.track = Gtk.DropDown.new_from_strings(['Stable', 'Beta (experimental, separate saves)'])
+        self.track.set_selected(1 if self.channel == 'beta' else 0)
         self.track.set_hexpand(True)
         self.track.connect('notify::selected', self.track_changed)
         track.append(self.track)
         panel.append(track)
-        self.version_label = Gtk.Label(xalign=0)
+        version_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
+        self.version_label = Gtk.Label(xalign=0, hexpand=True)
         self.version_label.add_css_class('version')
-        panel.append(self.version_label)
+        version_row.append(self.version_label)
+        self.notes = Gtk.Button(label="What's new")
+        self.notes.connect('clicked', self.notes_clicked)
+        version_row.append(self.notes)
+        panel.append(version_row)
         self.refresh_version()
         self.status = Gtk.Label(label='Ready to play.', xalign=0, wrap=True)
         self.status.set_size_request(-1, 48)
@@ -79,7 +102,7 @@ class LauncherWindow(Gtk.ApplicationWindow):
         self.cancel_button.connect('clicked', self.cancel_clicked)
         panel.append(self.cancel_button)
         self.set_busy(False)
-        if release.automatic_checks():
+        if release.automatic_checks(self.channel):
             GLib.idle_add(self.check_clicked, None)
 
     def button(self, grid, label, callback, column, row):
@@ -91,11 +114,12 @@ class LauncherWindow(Gtk.ApplicationWindow):
     def refresh_version(self):
         package = self.packages[self.channel]
         if self.channel == 'stable':
-            self.version_label.set_text('Installed version ' + '.'.join(map(str, release.version(package))))
+            self.version_label.set_text('Installed version ' + version_label(release.version_text(package)) if package
+                                        else 'No stable version installed yet. Check for updates to find one.')
             self.version_label.remove_css_class('beta')
             return
         self.version_label.add_css_class('beta')
-        self.version_label.set_text('Beta ' + '.'.join(map(str, release.version(package))) + ' · separate saves'
+        self.version_label.set_text(beta_name(release.version_text(package)) + ' · separate saves'
                                     if package else 'No beta installed yet. Check for updates to find one.')
 
     def track_changed(self, dropdown, parameter):
@@ -108,14 +132,16 @@ class LauncherWindow(Gtk.ApplicationWindow):
         self.set_busy(False)
         self.status.set_text('Beta builds try experimental changes and keep their own saves and settings.'
                              if self.channel == 'beta' else 'Ready to play.')
-        if self.channel == 'beta' and self.package is None:
+        if self.package is None:  # An empty track looks for its first release.
             self.check_clicked(None)
 
     def set_busy(self, busy):
         self.busy = busy
-        for button in (self.check, self.assets):
+        for button in (self.check, self.assets, self.notes):
             button.set_sensitive(not busy)
-        self.play.set_sensitive(not busy and self.package is not None)
+        # Play stays available during an update check; selecting it stops the check.
+        self.play.set_sensitive((not busy or self.kind in ('check', 'notes')) and not self.play_after
+                                and self.package is not None)
         self.track.set_sensitive(not busy)
         self.install.set_sensitive(not busy and self.offer is not None)
         self.cancel_button.set_visible(busy and self.kind in ('game', 'install', 'assets')
@@ -129,6 +155,8 @@ class LauncherWindow(Gtk.ApplicationWindow):
             return
         self.kind = kind
         self.cancel.clear()
+        self.started = time.monotonic()
+        launcher_log.write(f'Started {kind} on the {self.channel} track')
         self.set_busy(True)
         self.get_application().hold()
         def work():
@@ -141,13 +169,20 @@ class LauncherWindow(Gtk.ApplicationWindow):
 
     def complete(self, result, error, finished):
         self.set_busy(False)
+        play, self.play_after = self.play_after, False
+        elapsed = int((time.monotonic() - self.started) * 1000)
         try:
-            if error:
-                self.status.set_text(str(error))
+            if play:
+                launcher_log.write(f'Stopped {self.kind} after {elapsed} ms to start the game')
+            elif error:
+                launcher_log.write(f'{self.kind} failed after {elapsed} ms: {launcher_log.describe_error(error)}')
+                self.status.set_text(str(error) + launcher_log.hint())
             else:
+                launcher_log.write(f'{self.kind} finished after {elapsed} ms')
                 finished(result)
         except Exception as caught:
-            self.status.set_text(str(caught))
+            launcher_log.write(f'{self.kind} result failed: {launcher_log.describe_error(caught)}')
+            self.status.set_text(str(caught) + launcher_log.hint())
         if not self.busy:
             # The handler may have changed the package or offer the buttons depend on.
             self.set_busy(False)
@@ -155,6 +190,8 @@ class LauncherWindow(Gtk.ApplicationWindow):
         application.release()
         if self.closed:
             application.quit()
+        elif play:
+            self.play_clicked(None)
         return False
 
     def status_changed(self, text):
@@ -165,20 +202,64 @@ class LauncherWindow(Gtk.ApplicationWindow):
             return False
         channel = self.channel
         self.status.set_text('Checking for a beta release…' if channel == 'beta' else 'Checking the official release…')
-        baseline = release.track_baseline(self.original, channel)
-        def checked(offer):
+        operation = self.track_check(channel)
+        self.begin('check', operation, lambda result: self.checked(channel, *result))
+        return False
+
+    def track_check(self, channel):
+        baseline, installed = release.track_baseline(self.original, channel), self.installed_version(channel)
+        return lambda: release.check_release_notes_bounded(baseline, installed, self.cancel, channel)
+
+    def installed_version(self, channel):
+        package = self.packages[channel]
+        return release.version_text(package) if package else None
+
+    def checked(self, channel, offer, notes):
+        if channel != self.channel:
+            return
+        self.offer = offer
+        self.fetched[channel] = {**(self.fetched[channel] or {}), **notes}
+        self.install.set_sensitive(offer is not None)
+        if offer:
+            name = beta_name(offer['version']) if channel == 'beta' else 'Version ' + version_label(offer['version'])
+            self.status.set_text(name + ' is available.')
+        elif channel == 'beta':
+            self.status.set_text('No beta newer than your installed versions is available right now.')
+        elif self.package is None:
+            self.status.set_text('No stable release is available right now.')
+        else:
+            self.status.set_text('You have the latest version.')
+
+    def notes_clicked(self, button):
+        """Show this track's notes, checking once per session; offline shows the bundled notes."""
+        if self.busy:
+            return
+        channel = self.channel
+        if self.fetched[channel] is not None:
+            self.show_notes(channel)
+            return
+        check = self.track_check(channel)
+        def operation():
+            try:
+                return check(), None
+            except Exception as error:
+                return None, error
+        def finished(result):
             if channel != self.channel:
                 return
-            self.offer = offer
-            self.install.set_sensitive(offer is not None)
-            if offer:
-                self.status.set_text(('Beta ' if channel == 'beta' else 'Version ') + offer['version'] + ' is available.')
-            elif channel == 'beta':
-                self.status.set_text('No beta newer than your installed versions is available right now.')
+            if result[0] is not None:
+                self.checked(channel, *result[0])
             else:
-                self.status.set_text('You have the latest version.')
-        self.begin('check', lambda: release.check_release_bounded(baseline, self.cancel, channel), checked)
-        return False
+                self.status.set_text('Could not reach the release server. Showing the notes included with this version.')
+            self.show_notes(channel)
+        self.status.set_text('Loading release notes…')
+        self.begin('notes', operation, finished)
+
+    def show_notes(self, channel):
+        installed = self.installed_version(channel)
+        text = release_notes.compose(channel, installed, self.offer['version'] if self.offer else None,
+                                     self.fetched[channel], release_notes.bundled(self.packages[channel], installed))
+        NotesWindow(self, 'Beta' if channel == 'beta' else 'Stable', text).present()
 
     def update_progress(self, value):
         phase = value['phase']
@@ -211,19 +292,29 @@ class LauncherWindow(Gtk.ApplicationWindow):
             if result.returncode:
                 raise RuntimeError(result.stderr[-1500:] or 'Original game file selection failed')
             self.status.set_text('Original game file selection completed.')
-        package, channel = self.package or self.packages['stable'], self.channel
+        package, channel = self.package or self.packages['stable'] or self.packages['beta'], self.channel
         self.begin('assets', lambda: run_process(release.setup_command(package, ('--select-assets', '--setup-only'), channel),
                                                cancel=self.cancel), selected)
 
     def play_clicked(self, button):
         if self.package is None:
             return
+        if self.busy:
+            if self.kind in ('check', 'notes') and not self.play_after:
+                launcher_log.write('Play selected during the update check; stopping the check')
+                self.play_after = True
+                self.play.set_sensitive(False)
+                self.status.set_text('Stopping the update check and starting New Horizons…')
+                self.cancel.set()
+            return
         package, channel = self.package, self.channel
         self.game_cancel = StartupCancellation()
         self.ready = self.game_cancel.ready
+        launcher_log.write(f'Game starts from {package} on the {channel} track')
         self.status.set_text('Checking original game files…')
         environment = dict(os.environ)
         environment.pop('NH_PORTABLE_UPDATE_REQUEST', None)
+        environment.pop(launcher_log.ENVIRONMENT, None)
         environment['NH_LAUNCHER_STATUS'] = '1'
         environment['NH_LAUNCHER_MANAGES_UPDATES'] = '1'
         def output(line):
@@ -234,6 +325,7 @@ class LauncherWindow(Gtk.ApplicationWindow):
                 GLib.idle_add(self.cancel_button.set_visible, False)
                 self.status_changed('Game running.')
         def finished(result):
+            launcher_log.write(f'Game exited with code {result.returncode}')
             if result.returncode:
                 self.status.set_text('Game exited with code ' + str(result.returncode) + '.\n' + result.stderr[-1000:])
             else:
@@ -255,6 +347,32 @@ class LauncherWindow(Gtk.ApplicationWindow):
             self.set_visible(False)
             return True
         return False
+
+
+class NotesWindow(Gtk.Window):
+    """Read-only plain text: the buffer never interprets markup or links."""
+    def __init__(self, parent, track, text):
+        super().__init__(title="What's new · " + track, transient_for=parent, modal=True)
+        self.set_default_size(560, 460)
+        panel = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+        for side in ('top', 'bottom', 'start', 'end'):
+            getattr(panel, 'set_margin_' + side)(16)
+        self.set_child(panel)
+        view = Gtk.TextView(editable=False, cursor_visible=False, wrap_mode=Gtk.WrapMode.WORD_CHAR)
+        for side in ('top', 'bottom', 'left', 'right'):
+            getattr(view, 'set_' + side + '_margin')(8)
+        view.get_buffer().set_text(text)
+        scroller = Gtk.ScrolledWindow(vexpand=True, hscrollbar_policy=Gtk.PolicyType.NEVER)
+        scroller.set_child(view)
+        panel.append(scroller)
+        close = Gtk.Button(label='Close', halign=Gtk.Align.END)
+        close.connect('clicked', lambda button: self.close())
+        panel.append(close)
+        self.set_default_widget(close)
+        keys = Gtk.ShortcutController()
+        keys.add_shortcut(Gtk.Shortcut.new(Gtk.ShortcutTrigger.parse_string('Escape'),
+                                           Gtk.NamedAction.new('window.close')))
+        self.add_controller(keys)
 
 
 def run_window(original, package):

@@ -1,0 +1,58 @@
+/*
+ * NewHorizonsOptionsTab.h, part of VCMI / New Horizons
+ *
+ * License: GNU General Public License v2.0 or later
+ * Full text of license available in license.txt file, in main folder
+ *
+ */
+#pragma once
+
+#include "OptionsTabBase.h"
+#include "NewHorizonsLobbyDefaults.h"
+#include "../../lib/LeadershipMode.h"
+
+class NewHorizonsOptionsRow;
+struct StartInfo;
+
+/// "NH Options" lobby tab: New Horizons match rules chosen before a new game
+/// starts. Read-only for saved games and in the in-game scenario information.
+///
+/// The tab is a vertical list of rows (see NewHorizonsOptionsRows.h). To add a
+/// match rule, add its ExtraOptionsInfo request field, then append one
+/// `addRow(...)` call in buildRows() with a NewHorizonsToggleRow or
+/// NewHorizonsSliderRow definition and its text IDs, and add the rule to
+/// NewHorizonsLobbyDefaults so "Use as default" remembers it.
+class NewHorizonsOptionsTab : public OptionsTabBase
+{
+	static constexpr int FIRST_ROW_Y = 92;
+	int nextRowY = FIRST_ROW_Y;
+	std::vector<std::shared_ptr<NewHorizonsOptionsRow>> rows;
+	/// "Use as default" checkbox; shown only where the options can be changed.
+	std::shared_ptr<NewHorizonsOptionsRow> defaultsRow;
+	newHorizonsLobbyDefaults::LobbySession lobbyDefaults;
+
+	void buildRows();
+	template<typename Row, typename Definition>
+	void addRow(Definition definition);
+	void addLeadershipRow();
+	void addNeutralArmyRow();
+	void addRecruitmentGrowthRow();
+	void addGovernorsRow();
+	void addMarchRow();
+	void addCaravansRow();
+	void addDefaultsRow();
+	/// Request the stored default once per lobby, then keep it equal to the admitted options.
+	void synchronizeLobbyDefaults(const StartInfo & start);
+
+public:
+	NewHorizonsOptionsTab();
+	void recreate(bool campaign = false) override;
+
+	/// Modes offered on the New Game slider, left to right: Off, Soft, Hard.
+	static std::vector<LeadershipMode> selectableModes();
+	/// Headless/test starts: `--leadership-mode=no|soft|hard` (session.leadershipMode),
+	/// `--governors=on|off` (session.governors), `--days-march=on|off`
+	/// (session.daysMarch) and `--caravans=on|off` (session.caravans) fill the
+	/// new-game request before the game starts.
+	static void applyCommandLineRequest();
+};

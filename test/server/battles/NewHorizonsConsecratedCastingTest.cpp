@@ -5,9 +5,8 @@
 #include "StdInc.h"
 #include "../../PerkTestSetup.h"
 
-#include "HeroCommandFixture.h"
+#include "HistoricalOrderFixture.h"
 
-#include "../../../AI/BattleAI/StackWithBonuses.h"
 #include "../../../lib/GameConstants.h"
 #include "../../../lib/GameSettings.h"
 #include "../../../lib/IGameSettings.h"
@@ -31,25 +30,11 @@
 #include <algorithm>
 #include <memory>
 #include <string>
-#include "../../../AI/BattleAI/HypotheticBattle.h"
 
 namespace
 {
 constexpr auto divineMandateSkill = "new-horizons:divineMandate";
 constexpr auto consecratedCastingPerk = "new-horizons:divineMandate.consecratedCasting";
-
-bool activateConsecratedCasting(JsonNode & rules)
-{
-	auto & perks = rules["skills"][std::string(divineMandateSkill)]["perks"].Vector();
-	const auto found = std::find_if(perks.begin(), perks.end(), [](const JsonNode & perk)
-	{
-		return perk["id"].String() == consecratedCastingPerk;
-	});
-	if(found == perks.end())
-		return false;
-	(*found)["effect"]["status"].String() = "active";
-	return true;
-}
 
 int appliedBlessDuration(const battle::Unit * unit)
 {
@@ -76,7 +61,7 @@ public:
 };
 }
 
-class NewHorizonsConsecratedCastingTest : public HeroCommandFixture
+class NewHorizonsConsecratedCastingTest : public HistoricalOrderFixture
 {
 protected:
 	const CSpell * bless = nullptr;
@@ -89,21 +74,17 @@ protected:
 
 	void SetUp() override
 	{
-		HeroCommandFixture::SetUp();
+		HistoricalOrderFixture::SetUp();
 		if(!vstd::contains(LIBRARY->modh->getActiveMods(), GameConstants::NEW_HORIZONS_MOD_SCOPE))
 			GTEST_SKIP() << "Requires the New Horizons content module";
 	}
 
 	void mapLoaded(CMap * loaded) override
 	{
-		HeroCommandFixture::mapLoaded(loaded);
+		// The finite-Order capture includes the active Consecrated Casting perk.
+		HistoricalOrderFixture::mapLoaded(loaded);
 		loaded->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS,
 			JsonNode(JsonPath::builtin("config/newHorizonsMagic")));
-
-		JsonNode perkRules(JsonPath::builtin("config/newHorizonsPerks"));
-		if(!activateConsecratedCasting(perkRules))
-			throw std::runtime_error("Missing Consecrated Casting from the New Horizons perk registry");
-		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS, std::move(perkRules));
 	}
 
 	SecondarySkill divineMandate() const
@@ -241,75 +222,6 @@ protected:
 	}
 };
 
-TEST_F(NewHorizonsConsecratedCastingTest, OnlyTheDivineMandateLightSpellFollowupScalesAndForecastsBless)
-{
-	prepare(true, MasteryLevel::ADVANCED);
-	ASSERT_TRUE(attackerSideHero->hasActivePerk(divineMandateSkill, consecratedCastingPerk));
-	ASSERT_EQ(attackerSideHero->getPrimSkillLevel(PrimarySkill::SPELL_POWER), 75);
-
-	spells::BattleCast initialCast(battle(), attackerSideHero, spells::Mode::HERO, bless);
-	auto initialMechanics = bless->battleMechanics(&initialCast);
-	ASSERT_NE(initialMechanics, nullptr);
-	EXPECT_EQ(initialMechanics->getEffectPower(), 75);
-	EXPECT_EQ(initialMechanics->getCastSpellPowerComponentBonusPercent(), 0)
-		<< "The ordinary first Hero Action is not a Divine Mandate follow-up";
-	EXPECT_EQ(initialMechanics->getSpellPowerCoefficientBasisPoints(), 10'000);
-	EXPECT_EQ(initialMechanics->getEffectDuration(), 2);
-	ASSERT_TRUE(cast(SpellID(SpellID::BLESS), initialTarget));
-	EXPECT_EQ(appliedBlessDuration(initialTarget), 2);
-	EXPECT_EQ(initialMechanics->getCastSpellPowerComponentBonusPercent(), 0)
-		<< "The already-created Mechanics snapshot is stable after its cast opens a follow-up";
-
-	ASSERT_TRUE(issue(HeroCommand::CHARGE));
-	EXPECT_EQ(battle()->battleGetDivineMandateStatus(BattleSide::ATTACKER).completedPairs, 1);
-	advanceRound();
-	ASSERT_TRUE(issue(HeroCommand::CHARGE));
-	const auto status = battle()->battleGetDivineMandateStatus(BattleSide::ATTACKER);
-	ASSERT_TRUE(status.pendingFollowup);
-	EXPECT_EQ(status.pendingFollowup->source, HeroActionAllowanceState::GrantSource::DIVINE_MANDATE);
-	EXPECT_EQ(status.pendingFollowup->allowance, HeroActionAllowanceState::AllowanceKind::SPELL);
-
-	spells::BattleCast followupCast(battle(), attackerSideHero, spells::Mode::HERO, bless);
-	const auto followupMechanics = bless->battleMechanics(&followupCast);
-	ASSERT_NE(followupMechanics, nullptr);
-	EXPECT_EQ(followupMechanics->getCastSpellPowerComponentBonusPercent(), 10);
-	EXPECT_EQ(followupMechanics->getSpellPowerCoefficientBasisPoints(), 11'000);
-	EXPECT_EQ(followupMechanics->getEffectDuration(), 3)
-		<< "Bless keeps its fixed two-round base; floor(75 * 11000 / (80 * 10000)) adds one";
-
-	const int32_t normalBeforeForecast = attackerSideHero->getNormalSpellPoints();
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	ConsecratedCastingPredictionEnvironment environment(gameState());
-	HypotheticBattle projected(&environment, callback);
-	spells::BattleCast projectedCast(&projected, attackerSideHero, spells::Mode::HERO, bless);
-	const auto projectedMechanics = bless->battleMechanics(&projectedCast);
-	ASSERT_NE(projectedMechanics, nullptr);
-	EXPECT_EQ(projectedMechanics->getCastSpellPowerComponentBonusPercent(), 10);
-	EXPECT_EQ(projectedMechanics->getSpellPowerCoefficientBasisPoints(), 11'000);
-	EXPECT_EQ(projectedMechanics->getEffectDuration(), followupMechanics->getEffectDuration());
-	auto * projectedTarget = projected.battleGetUnitByID(followupTarget->unitId());
-	ASSERT_NE(projectedTarget, nullptr);
-	const spells::Target projectedAim{spells::Destination(projectedTarget)};
-	ASSERT_TRUE(projectedMechanics->canBeCastAt(projectedAim));
-	projectedMechanics->castEval(projected.getServerCallback(), projectedAim);
-	projectedTarget = projected.battleGetUnitByID(followupTarget->unitId());
-	ASSERT_NE(projectedTarget, nullptr);
-	EXPECT_EQ(appliedBlessDuration(projectedTarget), 3);
-	EXPECT_EQ(appliedBlessDuration(followupTarget), 0);
-	EXPECT_EQ(attackerSideHero->getNormalSpellPoints(), normalBeforeForecast)
-		<< "Detached prediction does not spend live Spell Points";
-	EXPECT_TRUE(battle()->battleGetDivineMandateStatus(BattleSide::ATTACKER).pendingFollowup)
-		<< "Detached prediction does not consume the live typed allowance";
-
-	ASSERT_TRUE(cast(SpellID(SpellID::BLESS), followupTarget));
-	EXPECT_EQ(appliedBlessDuration(followupTarget), 3);
-	EXPECT_EQ(battle()->battleGetDivineMandateStatus(BattleSide::ATTACKER).completedPairs, 2);
-	EXPECT_FALSE(battle()->battleGetDivineMandateStatus(BattleSide::ATTACKER).pendingFollowup);
-	EXPECT_EQ(followupMechanics->getCastSpellPowerComponentBonusPercent(), 10)
-		<< "The cast Mechanics object retains the captured allowance snapshot after resolution";
-	EXPECT_TRUE(attackerSideHero->hasActivePerk(divineMandateSkill, consecratedCastingPerk))
-		<< "The saved selected perk remains after the temporary action allowance is consumed";
-}
 
 TEST_F(NewHorizonsConsecratedCastingTest, AcceptedFollowupWithoutThePerkKeepsTheOrdinaryDuration)
 {
@@ -358,4 +270,50 @@ TEST_F(NewHorizonsConsecratedCastingTest, NonLightMetamagicAndCreatureModesDoNot
 	EXPECT_EQ(appliedBlessDuration(followupTarget), 2);
 	EXPECT_TRUE(battle()->battleGetDivineMandateStatus(BattleSide::ATTACKER).pendingFollowup)
 		<< "A creature cast neither borrows nor consumes the hero's pending allowance";
+}
+
+TEST_F(NewHorizonsConsecratedCastingTest, OnlyTheDivineMandateLightSpellFollowupScalesAndForecastsBless)
+{
+	prepare(true, MasteryLevel::ADVANCED);
+	ASSERT_TRUE(attackerSideHero->hasActivePerk(divineMandateSkill, consecratedCastingPerk));
+	ASSERT_EQ(attackerSideHero->getPrimSkillLevel(PrimarySkill::SPELL_POWER), 75);
+
+	spells::BattleCast initialCast(battle(), attackerSideHero, spells::Mode::HERO, bless);
+	auto initialMechanics = bless->battleMechanics(&initialCast);
+	ASSERT_NE(initialMechanics, nullptr);
+	EXPECT_EQ(initialMechanics->getEffectPower(), 75);
+	EXPECT_EQ(initialMechanics->getCastSpellPowerComponentBonusPercent(), 0)
+		<< "The ordinary first Hero Action is not a Divine Mandate follow-up";
+	EXPECT_EQ(initialMechanics->getSpellPowerCoefficientBasisPoints(), 10'000);
+	EXPECT_EQ(initialMechanics->getEffectDuration(), 2);
+	ASSERT_TRUE(cast(SpellID(SpellID::BLESS), initialTarget));
+	EXPECT_EQ(appliedBlessDuration(initialTarget), 2);
+	EXPECT_EQ(initialMechanics->getCastSpellPowerComponentBonusPercent(), 0)
+		<< "The already-created Mechanics snapshot is stable after its cast opens a follow-up";
+
+	ASSERT_TRUE(issue(HeroCommand::CHARGE));
+	EXPECT_EQ(battle()->battleGetDivineMandateStatus(BattleSide::ATTACKER).completedPairs, 1);
+	advanceRound();
+	ASSERT_TRUE(issue(HeroCommand::CHARGE));
+	const auto status = battle()->battleGetDivineMandateStatus(BattleSide::ATTACKER);
+	ASSERT_TRUE(status.pendingFollowup);
+	EXPECT_EQ(status.pendingFollowup->source, HeroActionAllowanceState::GrantSource::DIVINE_MANDATE);
+	EXPECT_EQ(status.pendingFollowup->allowance, HeroActionAllowanceState::AllowanceKind::SPELL);
+
+	spells::BattleCast followupCast(battle(), attackerSideHero, spells::Mode::HERO, bless);
+	const auto followupMechanics = bless->battleMechanics(&followupCast);
+	ASSERT_NE(followupMechanics, nullptr);
+	EXPECT_EQ(followupMechanics->getCastSpellPowerComponentBonusPercent(), 10);
+	EXPECT_EQ(followupMechanics->getSpellPowerCoefficientBasisPoints(), 11'000);
+	EXPECT_EQ(followupMechanics->getEffectDuration(), 3)
+		<< "Bless keeps its fixed two-round base; floor(75 * 11000 / (80 * 10000)) adds one";
+
+	ASSERT_TRUE(cast(SpellID(SpellID::BLESS), followupTarget));
+	EXPECT_EQ(appliedBlessDuration(followupTarget), 3);
+	EXPECT_EQ(battle()->battleGetDivineMandateStatus(BattleSide::ATTACKER).completedPairs, 2);
+	EXPECT_FALSE(battle()->battleGetDivineMandateStatus(BattleSide::ATTACKER).pendingFollowup);
+	EXPECT_EQ(followupMechanics->getCastSpellPowerComponentBonusPercent(), 10)
+		<< "The cast Mechanics object retains the captured allowance snapshot after resolution";
+	EXPECT_TRUE(attackerSideHero->hasActivePerk(divineMandateSkill, consecratedCastingPerk))
+		<< "The saved selected perk remains after the temporary action allowance is consumed";
 }

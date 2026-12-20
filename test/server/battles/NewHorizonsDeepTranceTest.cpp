@@ -64,9 +64,21 @@ protected:
 			if(auto * hero = dynamic_cast<CGHeroInstance *>(object.get()); hero && hero->getOwner() == PlayerColor(0))
 				hero->setHeroType(HeroTypeID(HeroTypeID::decode("core:rosic")));
 	}
+	void onMapStarted() override
+	{
+		// Verify the actual grant before BattleTestFixture neutralizes both heroes.
+		const auto * rosic = findHeroByOwner(PlayerColor(0));
+		ASSERT_NE(rosic, nullptr);
+		ASSERT_EQ(rosic->getHeroTypeID(), HeroTypeID(HeroTypeID::decode("core:rosic")));
+		ASSERT_TRUE(rosic->getPerkState().hasSelection("new-horizons:wisdom", "new-horizons:wisdom.mysticism"));
+	}
 	void prepare(bool active = true)
 	{
-		startGame();
+		ASSERT_NO_FATAL_FAILURE(startGame());
+		// Reacquire at Basic, then exercise both active and dormant selections.
+		attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode("new-horizons:wisdom")),
+			MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
+		attackerSideHero->applyPerkSelection({"new-horizons:wisdom", "new-horizons:wisdom.mysticism"});
 		ASSERT_TRUE(attackerSideHero->getPerkState().hasSelection("new-horizons:wisdom", "new-horizons:wisdom.mysticism"));
 		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
 		SetSecSkill rank;
@@ -304,36 +316,13 @@ TEST_F(NewHorizonsDeepTranceTest, LegacyFullFirstEntryConsumesOpportunityWithout
 	EXPECT_EQ(battle()->getSide(BattleSide::ATTACKER).deepTranceRecoveredNormal, 0);
 }
 
-TEST_F(NewHorizonsDeepTranceTest, ReplayPredecessorRejectsCapturedPolicyAndActualReceiptBeforeEveryPrefix)
+TEST_F(NewHorizonsDeepTranceTest, ActualReceiptRoundTripsThroughTheSideState)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	ASSERT_NO_FATAL_FAILURE(acceptEntry());
 	const auto & side = battle()->getSide(BattleSide::ATTACKER);
 	ASSERT_TRUE(side.deepTranceConsumed);
 	ASSERT_GT(side.deepTranceRecoveredNormal, 0);
-	const auto reject = [](auto & value)
-	{
-		CMemorySerializer old;
-		old.oser.version = ESerializationVersion::NEW_HORIZONS_REPLAY_PAYLOAD_VERSIONS;
-		EXPECT_THROW(value.serialize(old.oser), std::runtime_error);
-		EXPECT_TRUE(old.extractBuffer().empty());
-	};
-	reject(*attackerSideHero);
-	reject(battle()->getSide(BattleSide::ATTACKER));
-	reject(*battle());
-	BattleStart entry;
-	entry.battleID = battle()->getBattleID();
-	entry.info = battleStartFixture::snapshot(*battle(), gameState().get());
-	reject(entry);
-	GameSettings settings;
-	settings.addOverride(EGameSettings::HEROES_NEW_HORIZONS, gameState()->getHeroDevelopmentRules());
-	reject(settings);
-	reject(gameState()->getMap());
-	reject(*gameState());
-	LobbyStartGame lobby;
-	lobby.initializedStartInfo = std::make_shared<StartInfo>(*gameState()->getStartInfo());
-	lobby.initializedGameState = gameState();
-	reject(lobby);
 	CMemorySerializer current;
 	current.oser.version = current.iser.version = ESerializationVersion::CURRENT;
 	ASSERT_NO_THROW(battle()->getSide(BattleSide::ATTACKER).serialize(current.oser));
@@ -349,6 +338,7 @@ TEST_F(NewHorizonsDeepTranceTest, ReplayPredecessorAbsentWorldRetainsAbsentPolic
 	captured = false;
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	ASSERT_TRUE(attackerSideHero->getPrimaryGrowthRules()["recoverySpecialties"].isNull());
+	useHistoricalTavernPrices();
 	CMemorySerializer old;
 	old.oser.version = old.iser.version = ESerializationVersion::NEW_HORIZONS_REPLAY_PAYLOAD_VERSIONS;
 	ASSERT_NO_THROW(old.oser & *gameState());

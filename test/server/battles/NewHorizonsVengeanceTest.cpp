@@ -41,12 +41,14 @@ protected:
 	void prepare(bool vengeance = true)
 	{
 		startGame();
+		const int offense = SecondarySkill::decode(newHorizonsOffense::SKILL);
+		ASSERT_GE(offense, 0);
+		attackerSideHero->setSecSkillLevel(SecondarySkill(offense), MasteryLevel::ADVANCED,
+			ChangeValueMode::ABSOLUTE);
+		// This Basic prerequisite affects Charge only, never Riposte.
+		attackerSideHero->applyPerkSelection({newHorizonsOffense::SKILL, "new-horizons:offense.encirclement"});
 		if(vengeance)
 		{
-			const int offense = SecondarySkill::decode(newHorizonsOffense::SKILL);
-			ASSERT_GE(offense, 0);
-			attackerSideHero->setSecSkillLevel(SecondarySkill(offense), MasteryLevel::ADVANCED,
-				ChangeValueMode::ABSOLUTE);
 			attackerSideHero->applyPerkSelection({newHorizonsOffense::SKILL, newHorizonsOffense::VENGEANCE});
 			ASSERT_TRUE(attackerSideHero->hasActivePerk(newHorizonsOffense::SKILL, newHorizonsOffense::VENGEANCE));
 		}
@@ -197,6 +199,10 @@ TEST_F(NewHorizonsVengeanceTest, OnlyLivingOrdinaryAlliedStacksReceiveTheBonus)
 	ASSERT_TRUE(turret->isTurret());
 	ASSERT_TRUE(siege->hasBonusOfType(BonusType::SIEGE_WEAPON));
 	ghost->makeGhost();
+	ASSERT_TRUE(ghost->isGhostPending());
+	ASSERT_FALSE(ghost->isGhost());
+	battle()->removeUnit(ghost->unitId());
+	ASSERT_FALSE(ghost->isGhostPending());
 	ASSERT_TRUE(ghost->isGhost());
 
 	ASSERT_TRUE(issue());
@@ -245,11 +251,18 @@ TEST_F(NewHorizonsVengeanceTest, AStackThatAlreadySpentItsCounterGetsOneNewCount
 TEST_F(NewHorizonsVengeanceTest, LateArrivalsInheritRiposteAndIntrinsicRetaliationStacks)
 {
 	prepare();
-	auto * griffin = addStack(BattleSide::ATTACKER, creatureByName("core:royalGriffin"), BattleHex(70), 5);
+	// Only the basic Griffin has a finite extra retaliation.
+	auto * griffin = addStack(BattleSide::ATTACKER, creatureByName("core:griffin"), BattleHex(70), 5);
+	auto * royal = addStack(BattleSide::ATTACKER, creatureByName("core:royalGriffin"), BattleHex(90), 5);
 	ASSERT_NE(griffin, nullptr);
+	ASSERT_NE(royal, nullptr);
+	ASSERT_TRUE(griffin->counterAttacks.isLimited());
+	ASSERT_FALSE(royal->counterAttacks.isLimited());
 	ASSERT_EQ(griffin->counterAttacks.total(), 2);
 	ASSERT_TRUE(issue());
 	EXPECT_EQ(griffin->counterAttacks.total(), 3);
+	EXPECT_FALSE(royal->counterAttacks.isLimited());
+	EXPECT_TRUE(newHorizonsOffense::hasVengeanceRetaliationBonus(royal));
 
 	auto * arrival = addSummonedStack(BattleSide::ATTACKER, creatureByName("core:angel"), BattleHex(80));
 	ASSERT_NE(arrival, nullptr);
@@ -291,8 +304,9 @@ TEST_F(NewHorizonsVengeanceTest, BonusAndSpentCounterSurviveBattleStartRoundTrip
 		return CMemorySerializer::deepCopy(source, callback);
 	};
 	const auto restored = copyState(*battle(), gameState().get());
-	const auto * restoredAlly = restored->getStack(ally->unitId(), false);
+	auto * restoredAlly = restored->getStack(ally->unitId(), false);
 	ASSERT_NE(restoredAlly, nullptr);
+	restoredAlly->localInit(restored.get());
 	EXPECT_TRUE(newHorizonsOffense::hasVengeanceRetaliationBonus(restoredAlly));
 	EXPECT_EQ(restoredAlly->counterAttacks.total(), 2);
 	EXPECT_EQ(restoredAlly->counterAttacks.available(), 1);
@@ -308,8 +322,9 @@ TEST_F(NewHorizonsVengeanceTest, BonusAndSpentCounterSurviveBattleStartRoundTrip
 	BattleStart incoming;
 	wire.iser & incoming;
 	ASSERT_NE(incoming.info, nullptr);
-	const auto * packetAlly = incoming.info->getStack(ally->unitId(), false);
+	auto * packetAlly = incoming.info->getStack(ally->unitId(), false);
 	ASSERT_NE(packetAlly, nullptr);
+	packetAlly->localInit(incoming.info.get());
 	EXPECT_TRUE(newHorizonsOffense::hasVengeanceRetaliationBonus(packetAlly));
 	EXPECT_EQ(packetAlly->counterAttacks.total(), 2);
 	EXPECT_EQ(packetAlly->counterAttacks.available(), 1);

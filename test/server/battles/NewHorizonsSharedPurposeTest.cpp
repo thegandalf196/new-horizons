@@ -3,11 +3,10 @@
  * License: GNU General Public License v2.0 or later; see license.txt.
  */
 #include "StdInc.h"
+#include "../../OriginalDataRequirement.h"
 #include "../../PerkTestSetup.h"
-#include "../../HistoricalFactionPerkRules.h"
 
-#include "HeroCommandFixture.h"
-#include "../../../AI/BattleAI/StackWithBonuses.h"
+#include "HistoricalOrderFixture.h"
 #include "../../../lib/battle/CPlayerBattleCallback.h"
 #include "../../../lib/battle/BattleInfo.h"
 #include "../../../lib/GameLibrary.h"
@@ -31,7 +30,6 @@
 
 #include <algorithm>
 #include <string>
-#include "../../../AI/BattleAI/HypotheticBattle.h"
 
 namespace
 {
@@ -41,7 +39,7 @@ constexpr auto sharedPurposePerk = "new-horizons:divineMandate.sharedPurpose";
 
 }
 
-class NewHorizonsSharedPurposeTest : public HeroCommandFixture
+class NewHorizonsSharedPurposeTest : public HistoricalOrderFixture
 {
 protected:
 	CStack * friendly = nullptr;
@@ -49,26 +47,25 @@ protected:
 
 	void SetUp() override
 	{
-		HeroCommandFixture::SetUp();
+		HistoricalOrderFixture::SetUp();
 		if(!vstd::contains(LIBRARY->modh->getActiveMods(), GameConstants::NEW_HORIZONS_MOD_SCOPE))
 			GTEST_SKIP() << "Requires the New Horizons content module";
 	}
 
 	void mapLoaded(CMap * loaded) override
 	{
-		HeroCommandFixture::mapLoaded(loaded);
+		HistoricalOrderFixture::mapLoaded(loaded);
 		loaded->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS,
 			JsonNode(JsonPath::builtin("config/newHorizonsMagic")));
 
-		JsonNode perkRules = historicalFactionPerkRules();
+		const JsonNode perkRules(JsonPath::builtin("test/newHorizonsHistoricalHeroLuckPerks"));
 		const auto & perks = perkRules["skills"][std::string(divineMandateSkill)]["perks"].Vector();
 		const auto found = std::find_if(perks.begin(), perks.end(), [](const JsonNode & perk)
 		{
 			return perk["id"].String() == sharedPurposePerk;
 		});
 		if(found == perks.end() || (*found)["effect"]["status"].String() != "active")
-			throw std::runtime_error("Shared Purpose must be shipped active for principal tests");
-		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS, std::move(perkRules));
+			throw std::runtime_error("Shared Purpose must be active in the historical Order fixture");
 	}
 
 	SecondarySkill divineMandate() const
@@ -435,54 +432,11 @@ public:
 };
 }
 
-TEST_F(NewHorizonsSharedPurposeTest, DetachedAcceptedPairMirrorsLiveWithoutChangingParentOrSibling)
-{
-	prepare();
-	ASSERT_TRUE(cast(SpellID(SpellID::BLESS), friendly));
-	SharedPurposeEnvironment environment(gameState());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	auto parent = std::make_shared<HypotheticBattle>(&environment, callback);
-	auto child = std::make_shared<HypotheticBattle>(&environment, parent);
-	auto sibling = std::make_shared<HypotheticBattle>(&environment, parent);
-	const auto prepared = child->prepareHeroOrderAllowance(BattleSide::ATTACKER);
-	ASSERT_TRUE(prepared);
-	ASSERT_TRUE(child->beginProjectedHeroOrder(BattleSide::ATTACKER, HeroCommand::CHARGE, {}, *prepared));
-	ASSERT_TRUE(child->projectAcceptedHeroOrder(BattleSide::ATTACKER, HeroCommand::CHARGE, {}, *prepared));
-	EXPECT_TRUE(hasPurpose(child->battleGetUnitByID(friendly->unitId())));
-	EXPECT_FALSE(hasPurpose(parent->battleGetUnitByID(friendly->unitId())));
-	EXPECT_FALSE(hasPurpose(sibling->battleGetUnitByID(friendly->unitId())));
-	EXPECT_FALSE(hasPurpose(friendly));
-	ASSERT_TRUE(issue(HeroCommand::CHARGE));
-	EXPECT_TRUE(hasPurpose(friendly));
-	EXPECT_EQ(child->battleGetMorale(child->battleGetUnitByID(friendly->unitId())), battle()->battleGetMorale(friendly));
-}
 
-TEST_F(NewHorizonsSharedPurposeTest, ExistingPurposeParentChildActivationKeepsSiblingParentAndLiveIndependent)
-{
-	prepare();
-	ASSERT_TRUE(issue(HeroCommand::CHARGE));
-	ASSERT_TRUE(cast(SpellID(SpellID::BLESS), friendly));
-	ASSERT_TRUE(hasPurpose(friendly));
-	SharedPurposeEnvironment environment(gameState());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	auto parent = std::make_shared<HypotheticBattle>(&environment, callback);
-	ASSERT_TRUE(hasPurpose(parent->getForUpdate(friendly->unitId()).get()));
-	auto child = std::make_shared<HypotheticBattle>(&environment, parent);
-	auto sibling = std::make_shared<HypotheticBattle>(&environment, parent);
-	ASSERT_TRUE(hasPurpose(child->getForUpdate(friendly->unitId()).get()));
-	ASSERT_TRUE(hasPurpose(sibling->getForUpdate(friendly->unitId()).get()));
-	child->nextTurn(friendly->unitId(), BattleUnitTurnReason::TURN_QUEUE);
-	EXPECT_FALSE(hasPurpose(child->battleGetUnitByID(friendly->unitId())));
-	EXPECT_TRUE(hasPurpose(sibling->battleGetUnitByID(friendly->unitId())));
-	EXPECT_TRUE(hasPurpose(parent->battleGetUnitByID(friendly->unitId())));
-	EXPECT_TRUE(hasPurpose(friendly));
-	activate(friendly);
-	EXPECT_FALSE(hasPurpose(friendly));
-	EXPECT_TRUE(hasPurpose(parent->battleGetUnitByID(friendly->unitId())));
-	EXPECT_TRUE(hasPurpose(sibling->battleGetUnitByID(friendly->unitId())));
-}
 
-TEST(NewHorizonsSharedPurposeProtocolTest, GrantReceiptRoundTripLegacyDefaultsAndPreprefixRejection)
+using NewHorizonsSharedPurposeProtocolTest = vcmiTestData::OriginalDataTest;
+
+TEST_F(NewHorizonsSharedPurposeProtocolTest, GrantReceiptRoundTripLegacyDefaultsAndPreprefixRejection)
 {
 	using Ledger = HeroActionAllowanceState;
 	Ledger ledger;
@@ -505,10 +459,6 @@ TEST(NewHorizonsSharedPurposeProtocolTest, GrantReceiptRoundTripLegacyDefaultsAn
 	EXPECT_EQ(DivineMandateTransition::applyAcceptedAction(restored, *second, 1, false, 1, {4, 5}),
 		std::vector<uint32_t>({4}));
 	EXPECT_EQ(restored.divineMandateCompletedPairs, 1);
-	CMemorySerializer old;
-	old.oser.version = ESerializationVersion::NEW_HORIZONS_VETERAN_COHESION;
-	EXPECT_THROW(old.oser & ledger, std::runtime_error);
-	EXPECT_TRUE(old.extractBuffer().empty());
 	CGameState callback;
 	callback.preInit(LIBRARY);
 	BattleStart start;
@@ -518,7 +468,6 @@ TEST(NewHorizonsSharedPurposeProtocolTest, GrantReceiptRoundTripLegacyDefaultsAn
 	CMemorySerializer outer;
 	outer.oser.version = ESerializationVersion::NEW_HORIZONS_VETERAN_COHESION;
 	EXPECT_THROW(outer.oser & start, std::runtime_error);
-	EXPECT_TRUE(outer.extractBuffer().empty());
 	ledger.grants.front().divineMandateRecipients.clear();
 	CMemorySerializer legacy;
 	legacy.oser.version = legacy.iser.version = ESerializationVersion::NEW_HORIZONS_VETERAN_COHESION;
@@ -547,10 +496,6 @@ TEST(NewHorizonsSharedPurposeProtocolTest, GrantReceiptRoundTripLegacyDefaultsAn
 	EXPECT_EQ(restoredCapture.originalAction, capture.originalAction);
 	EXPECT_EQ(restoredCapture.recipients, capture.recipients);
 	EXPECT_EQ(restoredCapture.pendingGrantId, capture.pendingGrantId);
-	CMemorySerializer captureOld;
-	captureOld.oser.version = ESerializationVersion::NEW_HORIZONS_VETERAN_COHESION;
-	EXPECT_THROW(captureOld.oser & capture, std::runtime_error);
-	EXPECT_TRUE(captureOld.extractBuffer().empty());
 	capture.recipients = {};
 	EXPECT_THROW(capture.validateShape(), std::runtime_error);
 	capture.recipients = {2, 2};

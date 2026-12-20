@@ -177,8 +177,10 @@ private:
 	{
 		uint8_t read;
 		load(read);
-		assert(read == 0 || read == 1);
-		data = static_cast<bool>(read);
+		// The writer stores 0 or 1; anything else is corrupt or misread data.
+		if(read > 1)
+			throw std::runtime_error("Saved data has an invalid boolean value");
+		data = read != 0;
 	}
 
 	/// raw blob of bytes, e.g. a gamestate snapshot - read in bulk instead of byte by byte.
@@ -409,7 +411,10 @@ private:
 
 		if(length < 0)
 		{
-			int32_t stringID = -length - 1; // -1, -2 ... -> 0, 1 ...
+			const int64_t stringID = -static_cast<int64_t>(length) - 1; // -1, -2 ... -> 0, 1 ...
+			// Corrupt or mismatched data must not read past the strings loaded so far.
+			if(stringID >= static_cast<int64_t>(loadedStrings.size()))
+				throw std::runtime_error("Saved data refers to a string that was not loaded");
 			data = loadedStrings[stringID];
 		}
 		if(length == 0)

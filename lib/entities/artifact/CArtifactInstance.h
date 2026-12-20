@@ -90,8 +90,14 @@ class DLL_LINKAGE CArtifactInstance final
 	ArtifactID artTypeID;
 
 	void init();
+	/// Retired Ammo Cart Stores: formats since Cart Stores carry one byte per artifact.
+	/// Writers store "full" (-1); readers validate an older value and discard it.
+	static constexpr int8_t LEGACY_FULL_CART_STORES = -1;
+	static constexpr int8_t LEGACY_MAX_CART_STORES = 15;
+	static void validateLegacyCartStores(int8_t value);
 
 public:
+
 	CArtifactInstance(IGameInfoCallback *cb, const CArtifact * art);
 	CArtifactInstance(IGameInfoCallback *cb);
 	std::string nodeName() const override;
@@ -113,6 +119,12 @@ public:
 		h & static_cast<CCombinedArtifactInstance&>(*this);
 		h & artTypeID;
 		h & id;
+		if(h.hasFeature(Handler::Version::NEW_HORIZONS_CART_STORES))
+		{
+			int8_t legacyCartStores = LEGACY_FULL_CART_STORES;
+			h & legacyCartStores;
+			validateLegacyCartStores(legacyCartStores);
+		}
 
 		if(!h.saving && h.loadingGamestate)
 		{

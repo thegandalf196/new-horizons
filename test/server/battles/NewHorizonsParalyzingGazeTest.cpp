@@ -137,7 +137,8 @@ TEST_F(NewHorizonsParalyzingGazeBattleTest, LethalPrimaryDoesNotConsumeDeadRecip
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	install(target);
 	battle()->removeUnit(melee->unitId());
-	melee = addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), BattleHex(11, 5), 10000);
+	melee = addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"),
+		BattleHex(target->getPosition().getX() - 1, target->getPosition().getY()), 10000);
 	forceMaximumDamage(melee);
 	battle()->activeStack = melee->unitId();
 	ASSERT_TRUE(attack(melee, target->getPosition()));
@@ -149,7 +150,7 @@ TEST_F(NewHorizonsParalyzingGazeBattleTest, ActualRangedCounterCancellationDoesN
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	battle()->moveUnit(melee->unitId(), BattleHex(3, 8));
 	battle()->removeUnit(target->unitId());
-	target = addStack(BattleSide::DEFENDER, creatureByName("core:archMage"), BattleHex(12, 5), 100);
+	target = addStack(BattleSide::DEFENDER, creatureByName("core:archMage"), BattleHex(source->getPosition().getX() + 6, 5), 100);
 	give(target, BonusType::RANGED_RETALIATION);
 	give(target, BonusType::NO_MORALE);
 	ASSERT_TRUE(battle()->battleCanShoot(target, source->getPosition()));
@@ -169,7 +170,7 @@ TEST_F(NewHorizonsParalyzingGazeBattleTest, ActualRangedCounterDefiantConsumesBu
 	ASSERT_NO_FATAL_FAILURE(acquireDefiant());
 	battle()->moveUnit(melee->unitId(), BattleHex(3, 8));
 	battle()->removeUnit(target->unitId());
-	target = addStack(BattleSide::DEFENDER, creatureByName("core:archMage"), BattleHex(12, 5), 100);
+	target = addStack(BattleSide::DEFENDER, creatureByName("core:archMage"), BattleHex(source->getPosition().getX() + 6, 5), 100);
 	give(target, BonusType::RANGED_RETALIATION);
 	give(target, BonusType::NO_MORALE);
 	ASSERT_TRUE(battle()->battleCanShoot(target, source->getPosition()));
@@ -371,6 +372,7 @@ TEST_F(NewHorizonsParalyzingGazeBattleTest, MissingRecipientAndMalformedPendingR
 	EXPECT_EQ(rngBytes(), rngBefore);
 	auto bad = newHorizonsParalyzingGaze::marker();
 	bad.duration = BonusDuration::N_TURNS;
+	bad.turnsRemain = 1; // A timed bonus must have turns left; the wrong duration is the malformation.
 	target->addNewBonus(std::make_shared<Bonus>(bad)); // Deliberate malformed negative fixture.
 	const auto before = target->save();
 	ASSERT_TRUE(before["state"]["counterAttacks"]["totalCache"].isNull())
@@ -395,7 +397,8 @@ TEST_F(NewHorizonsParalyzingGazeBattleTest, MultipleCountersSpendOneThenNextAtta
 {
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	give(target, BonusType::ADDITIONAL_RETALIATION, 1);
-	auto * second = addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), BattleHex(12, 4), 1);
+	auto * second = addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"),
+		BattleHex(target->getPosition().getX(), target->getPosition().getY() - 1), 1);
 	give(second, BonusType::NO_MORALE);
 	install(target);
 	const auto counters = target->counterAttacks.available();

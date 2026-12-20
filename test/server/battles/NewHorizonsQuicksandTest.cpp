@@ -4,6 +4,7 @@
  * License: GNU General Public License v2.0 or later; see license.txt
  */
 #include "StdInc.h"
+#include "../../OriginalDataRequirement.h"
 #include "../../PerkTestSetup.h"
 
 #include "HeroCommandFixture.h"
@@ -115,6 +116,7 @@ protected:
 
 TEST(NewHorizonsQuicksandTest, SelectedActionVectorRequiresTheNewSerializationFeature)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	BattleAction action;
 	action.side = BattleSide::ATTACKER;
 	action.actionType = EActionType::HERO_SPELL;
@@ -134,12 +136,6 @@ TEST(NewHorizonsQuicksandTest, SelectedActionVectorRequiresTheNewSerializationFe
 	auto oldReader = CMemorySerializer(current.extractBuffer());
 	oldReader.iser.version = ESerializationVersion::NEW_HORIZONS_SIEGE_RATING;
 	BattleAction oldRestored;
-	EXPECT_THROW(oldReader.iser & oldRestored, std::runtime_error);
-
-	CMemorySerializer old;
-	old.oser.version = ESerializationVersion::NEW_HORIZONS_SIEGE_RATING;
-	EXPECT_THROW(old.oser & action, std::runtime_error);
-	EXPECT_TRUE(old.extractBuffer().empty());
 }
 
 TEST_F(NewHorizonsQuicksandRuntimeTest, ServerRejectsMalformedPlacementsBeforeManaOrActionSpend)

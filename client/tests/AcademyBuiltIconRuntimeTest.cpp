@@ -16,6 +16,11 @@
 #include "../CMT.h"
 #include "../battle/BattleConstants.h"
 #include "../battle/CreatureAnimation.h"
+#include "../widgets/MiscWidgets.h"
+#include "../../lib/entities/artifact/CArtHandler.h"
+#include "../../lib/entities/faction/CTownHandler.h"
+#include "../../lib/entities/hero/CHero.h"
+#include "../../lib/spells/CSpell.h"
 #include "../../lib/CCreatureHandler.h"
 #include "../../lib/CConfigHandler.h"
 #include "../../lib/AsyncRunner.h"
@@ -1331,29 +1336,73 @@ void verifyMappedPalettePixels(IRenderHandler & renderer, const CAnimation & ali
 	return alias;
 }
 
-std::shared_ptr<IImage> loadExactOriginalFrame(IRenderHandler & renderer, const AnimationPath & source,
-	size_t frame, size_t group, EImageBlitMode mode)
+void verifySelectedMageMap(IRenderHandler & renderer, const AnimationPath & source, const std::string & form)
 {
-	ImageLocator locator(source, static_cast<int>(frame), static_cast<int>(group), mode);
-	locator.scalingFactor = 1;
-	locator.originalDefFrame = true;
-	return renderer.loadImage(locator);
+	const auto mode = EImageBlitMode::WITH_SHADOW;
+	const auto animation = renderer.loadAnimation(source, mode);
+	require(animation && animation->size(0) == 30, form + " must have 30 adventure map frames");
+	for(size_t frame = 0; frame < animation->size(0); ++frame)
+	{
+		const std::string name = "magi-vcmi-complete/map/" + form + "/" + boost::str(boost::format("%03d.png") % frame);
+		const auto packed = ImagePath::builtin(name);
+		const auto locator = animation->getImageLocator(frame, 0);
+		require(locator.image && mountedSpritePath(*locator.image) == mountedSpritePath(packed), "Wrong packed frame for " + name);
+		const auto selected = renderer.loadImage(mountedSpritePath(packed), EImageBlitMode::SIMPLE);
+		const auto rendered = animation->getImage(frame, 0, true);
+		require(captureImagePixels(rendered, Point(64, 64), name) == captureImagePixels(selected, Point(64, 64), name),
+			"Adventure map changed the selected pixels for " + name);
+	}
 }
 
-void verifyOrdinaryAnimationGroupRemainsUnmapped(IRenderHandler & renderer, const AnimationPath & source,
-	size_t group, EImageBlitMode mode, const std::string & description)
+void verifyCartPopupForegrounds(IRenderHandler & renderer)
 {
-	const auto animation = renderer.loadAnimation(source, mode);
-	require(animation && animation->size(group) > 0, description + " has no source frames");
-	for(size_t frame = 0; frame < animation->size(group); ++frame)
+	const auto * cart = CreatureID(CreatureID::AMMO_CART).toCreature();
+	size_t variants = 0;
+	for(const auto & artifact : LIBRARY->arth->objects)
 	{
-		const auto exact = loadExactOriginalFrame(renderer, source, frame, group, mode);
-		const auto ordinary = animation->getImage(frame, group, true);
-		require(exact && ordinary && exact->dimensions() == ordinary->dimensions(),
-			description + " changed native frame geometry at frame " + std::to_string(frame));
-		require(captureImagePixels(exact, exact->dimensions(), description + " exact source")
-			== captureImagePixels(ordinary, exact->dimensions(), description + " ordinary route"),
-			description + " changed source pixels at frame " + std::to_string(frame));
+		if(!artifact || artifact->getWarMachine() != CreatureID::AMMO_CART || artifact->getBattleAnimation().empty())
+			continue;
+		const auto faction = artifact->manufacturingFaction();
+		if(!faction.isValid())
+			continue;
+		CCreaturePic popup(0, 0, cart, true, true, Point(), artifact.get());
+		const auto size = popup.pos.dimensions();
+		const auto backdrop = renderer.loadImage(faction.toFaction()->creatureBg130, EImageBlitMode::COLORKEY);
+		const auto backgroundPixels = captureImagePixels(backdrop, size, artifact->getJsonKey());
+		Canvas canvas(size, CanvasScalingPolicy::IGNORE);
+		static_cast<CIntObject &>(popup).show(canvas);
+		size_t foregroundPixels = 0;
+		for(int y = 0; y < size.y; ++y)
+			for(int x = 0; x < size.x; ++x)
+				if(canvas.getPixel(Point(x, y)) != backgroundPixels[y * size.x + x])
+					++foregroundPixels;
+		require(foregroundPixels > 100, "Right-click preview shows only the faction backdrop for " + artifact->getJsonKey());
+		++variants;
+	}
+	require(variants == 9, "Expected nine unique faction Ammo Cart previews");
+}
+
+void verifyTerekSpecialtyIcons(IRenderHandler & renderer)
+{
+	const auto * hero = HeroTypeID(HeroTypeID::decode("core:terek")).toHeroType();
+	require(hero != nullptr, "Could not resolve Terek for specialty icon checks");
+	const std::string stem = "newHorizons/heroSpecialties/TerekMensSanaInCorporeSano/";
+	for(const int size : {32, 44})
+	{
+		const std::string suffix = std::to_string(size);
+		const auto file = stem + "icon-" + suffix + ".png";
+		require((size == 32 ? hero->iconSpecSmall : hero->iconSpecLarge) == file, "Unexpected Terek specialty icon binding");
+		const auto source = renderer.loadImage(mountedSpritePath(ImagePath::builtin(file)), EImageBlitMode::SIMPLE);
+		const auto expected = captureImagePixels(source, Point(size, size), file);
+		const auto checkFrame = [&](const std::string & animation, size_t frame)
+		{
+			const auto frames = renderer.loadAnimation(AnimationPath::builtin(animation), EImageBlitMode::SIMPLE);
+			require(frames && frame < frames->size(0), "Missing specialty animation frame for " + animation);
+			const auto pixels = captureImagePixels(frames->getImage(frame, 0, true), Point(size, size), animation);
+			require(pixels == expected, "Wrong Terek specialty image in " + animation);
+		};
+		checkFrame("UN" + suffix, hero->getIconIndex());
+		checkFrame(stem + suffix, 0);
 	}
 }
 
@@ -1452,28 +1501,7 @@ void verifyArchMageAdventureMap()
 	}
 
 	auto & renderer = ENGINE->renderHandler();
-	const auto mapAnimation = renderer.loadAnimation(mapPath, EImageBlitMode::WITH_SHADOW);
-	require(mapAnimation && mapAnimation->size(0) == 30,
-		"Arch Mage map alias must provide exactly 30 group-0 frames");
-	for(size_t group = 1; group < 64; ++group)
-		require(mapAnimation->size(group) == 0, "Arch Mage map alias must not add unrelated animation groups");
-	for(size_t frame = 0; frame < 30; ++frame)
-	{
-		ImageLocator locator = mapAnimation->getImageLocator(frame, 0);
-		require(locator.defFile.has_value()
-			&& normalizedAnimationSource(*locator.defFile) == AnimationPath::builtin("AVWmagx0.DEF")
-			&& locator.defGroup == 0 && locator.defFrame == static_cast<int>(frame),
-			"Arch Mage map alias must preserve original AVWmagx0 group-0 frame order at frame "
-				+ std::to_string(frame));
-		locator.layer = EImageBlitMode::WITH_SHADOW;
-		locator.scalingFactor = 1;
-		locator.originalDefFrame = true;
-		const auto sourceFrame = renderer.loadImage(locator);
-		require(sourceFrame && sourceFrame->dimensions() == Point(64, 64),
-			"Arch Mage map alias must retain the original 64x64 canvas at frame " + std::to_string(frame));
-	}
-	verifyOrdinaryAnimationGroupRemainsUnmapped(renderer, mapPath, 0,
-		EImageBlitMode::WITH_SHADOW, "Arch Mage original AVWmagx0 map frames");
+	verifySelectedMageMap(renderer, mapPath, "archmagi");
 
 	const auto mageId = LIBRARY->identifiers()->getIdentifier(
 		ModScope::scopeGame(), "creature", std::string("mage"));
@@ -1486,9 +1514,8 @@ void verifyArchMageAdventureMap()
 	require(std::any_of(mageTemplates.begin(), mageTemplates.end(), [](const auto & entry)
 		{ return entry && entry->animationFile == AnimationPath::builtin("AVWmage0"); }),
 		"Base Mage must retain its original AVWmage0 adventure-map animation");
-	verifyOrdinaryAnimationGroupRemainsUnmapped(renderer, AnimationPath::builtin("AVWmage0"), 0,
-		EImageBlitMode::WITH_SHADOW, "Base Mage AVWmage0 group 0");
-	std::cout << "  Arch Mage map template: 2x2 anchor footprint, eight approaches, 30 exact 64x64 AVWmagx0 frames; AVWmage0 unchanged\n";
+	verifySelectedMageMap(renderer, AnimationPath::builtin("AVWmage0"), "magi");
+	std::cout << "  Both Magi map templates display the 30 selected 64x64 frames\n";
 }
 
 void verifyMagiPaletteAliases(IRenderHandler & renderer)
@@ -2124,6 +2151,14 @@ void runRuntimeRegression()
 			if(factorIndex == 0)
 			{
 				verifyMagiPaletteAliases(renderer);
+				verifyCartPopupForegrounds(renderer);
+				verifyTerekSpecialtyIcons(renderer);
+				const auto * plague = SpellID(SpellID::decode("new-horizons:plague")).toSpell();
+				require(plague && plague->animationInfo.hit.size() == 1, "Missing Plague cast impact");
+				const auto & impact = plague->animationInfo.hit.front().resourceName;
+				require(impact == AnimationPath::builtin("SP05_"), "Plague must use the Disease effect");
+				require(renderer.loadAnimation(impact, EImageBlitMode::COLORKEY)->size(0) > 1,
+					"Plague must load a playable Disease effect from the installed game");
 				if(castingGlowValidationRequested())
 					verifyCastingGlowResources(renderer);
 				const char * inspectionEnabled = std::getenv("VCMI_MAGI_PALETTE_INSPECTION");

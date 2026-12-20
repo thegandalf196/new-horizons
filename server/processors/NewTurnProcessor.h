@@ -60,7 +60,6 @@ class NewTurnProcessor : boost::noncopyable
 	bool hasAstronomyTowerDefinition() const;
 
 	NewTurn generateNewTurnPack();
-	void grantNewHorizonsCastleStablesBonus();
 	void grantWeeklyMineDefenders(int32_t week);
 	void handleTimeEvents(PlayerColor player);
 	void handleTownEvents(const CGTownInstance *town);

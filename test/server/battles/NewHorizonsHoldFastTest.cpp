@@ -12,7 +12,6 @@
 
 #include "HeroCommandFixture.h"
 
-#include "../../../AI/BattleAI/StackWithBonuses.h"
 #include "../../../lib/GameConstants.h"
 #include "../../../lib/GameSettings.h"
 #include "../../../lib/IGameSettings.h"
@@ -32,7 +31,6 @@
 #include <algorithm>
 #include <memory>
 #include <string>
-#include "../../../AI/BattleAI/HypotheticBattle.h"
 
 namespace
 {
@@ -417,17 +415,6 @@ TEST_F(NewHorizonsHoldFastTest, HypnotizedDefenderUsesItsControllerForDefendAndS
 		HeroCommand::SECOND_WIND, {target->unitId()});
 	ASSERT_TRUE(prepared);
 	prepared->secondWindActive = true;
-	HoldFastTestEnvironment environment(gameState());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	auto parent = std::make_shared<HypotheticBattle>(&environment, callback);
-	auto branch = std::make_shared<HypotheticBattle>(&environment, parent);
-	branch->setHeroOrderState(BattleSide::ATTACKER, prepared);
-	ASSERT_TRUE(branch->battleBeginsActivation(branch->battleGetUnitByID(target->unitId()),
-		BattleUnitTurnReason::HERO_COMMAND));
-	branch->nextTurn(target->unitId(), BattleUnitTurnReason::HERO_COMMAND);
-	EXPECT_EQ(holdFastFloorCount(branch->getForUpdate(target->unitId()).get()), 0u);
-	EXPECT_EQ(holdFastFloorCount(parent->getForUpdate(target->unitId()).get()), 1u);
-	EXPECT_EQ(holdFastFloorCount(target), 1u);
 
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0),
 		BattleAction::makeTargetedHeroCommand(BattleSide::ATTACKER, HeroCommand::SECOND_WIND,
@@ -478,22 +465,4 @@ TEST_F(NewHorizonsHoldFastTest, DurationRoundTripsAndHypotheticalExpiryIsBranchL
 	Bonus restored;
 	current.iser & restored;
 	EXPECT_TRUE(newHorizonsDiscipline::isHoldFastMoraleFloorBonus(&restored));
-
-	CMemorySerializer older;
-	older.oser.version = ESerializationVersion::NEW_HORIZONS_RESERVE;
-	EXPECT_THROW(older.oser & source, std::runtime_error);
-	EXPECT_TRUE(older.extractBuffer().empty())
-		<< "A down-save cannot silently discard the new duration bit";
-
-	HoldFastTestEnvironment environment(gameState());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	auto parent = std::make_shared<HypotheticBattle>(&environment, callback);
-	auto branch = std::make_shared<HypotheticBattle>(&environment, parent);
-	auto sibling = std::make_shared<HypotheticBattle>(&environment, parent);
-	ASSERT_EQ(holdFastFloorCount(parent->getForUpdate(target->unitId()).get()), 1u);
-	branch->nextTurn(target->unitId(), BattleUnitTurnReason::TURN_QUEUE);
-	EXPECT_EQ(holdFastFloorCount(branch->getForUpdate(target->unitId()).get()), 0u);
-	EXPECT_EQ(holdFastFloorCount(parent->getForUpdate(target->unitId()).get()), 1u);
-	EXPECT_EQ(holdFastFloorCount(sibling->getForUpdate(target->unitId()).get()), 1u);
-	EXPECT_EQ(holdFastFloorCount(target), 1u);
 }

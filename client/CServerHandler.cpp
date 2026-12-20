@@ -27,7 +27,6 @@
 #include "GameInstance.h"
 #include "LobbyClientNetPackVisitors.h"
 #include "ServerRunner.h"
-#include "Discord.h"
 
 #include "globalLobby/GlobalLobbyClient.h"
 #include "globalLobby/GlobalLobbyRoomWindow.h"
@@ -80,6 +79,7 @@
 #include <boost/uuid/uuid_generators.hpp>
 
 #include <vcmi/events/EventBus.h>
+#include "lobby/NewHorizonsOptionsTab.h"
 
 
 CServerHandler::~CServerHandler()
@@ -792,9 +792,6 @@ void CServerHandler::startGameplay(std::shared_ptr<CGameState> gameState)
 		throw std::runtime_error("Invalid mode");
 	}
 
-	if(ENGINE)
-		ENGINE->discord().setPlayingStatus(si, &gameState->getMap(), howManyPlayerInterfaces());
-
 	// After everything initialized we can accept CPackToClient netpacks
 	setState(EClientState::GAMEPLAY);
 }
@@ -992,6 +989,8 @@ void CServerHandler::debugStartTest(std::string filename, bool save)
 		setMapInfo(mapInfo);
 		std::this_thread::sleep_for(std::chrono::milliseconds(50));
 	}
+	if(!save)
+		NewHorizonsOptionsTab::applyCommandLineRequest();
 	// "Click" on color to remove us from it
 	setPlayer(myFirstColor());
 	while(myFirstColor() != PlayerColor::CANNOT_DETERMINE)

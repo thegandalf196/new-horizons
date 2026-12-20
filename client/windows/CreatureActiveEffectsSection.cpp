@@ -7,6 +7,7 @@
 #include "../GameInstance.h"
 #include "../battle/NewHorizonsBattleStatus.h"
 #include "../battle/FrozenStatusPresentation.h"
+#include "../battle/ElementalTidePresentation.h"
 #include "../widgets/Images.h"
 #include "../widgets/TextControls.h"
 #include "../widgets/MiscWidgets.h"
@@ -101,13 +102,16 @@ std::optional<EffectTile> describeEffect(const CStack & battleStack, SpellID eff
 	if(confusion)
 		description = newHorizonsBattleStatus::confusionTooltip(spell->getDescriptionTranslated(0), confusionStatus);
 	else if(focusMagic)
+	{
+		const int legacyCharges = newHorizonsFocusMagic::charges(battleStack);
 		description = spell->getDescriptionTranslated(0)
-			+ "\n\nEnergy shots remaining: " + std::to_string(newHorizonsFocusMagic::charges(battleStack)) + ".";
+			+ (legacyCharges > 0 ? ("\n\nEnergy shots remaining: " + std::to_string(legacyCharges) + ".") : std::string());
+	}
 	if(doom && doomEffect.active())
 		description = newHorizonsBattleStatus::doomTooltip(spell->getDescriptionTranslated(0), doomEffect);
 
 	const std::string badge = confusion ? std::string(newHorizonsBattleStatus::CONFUSION_BADGE)
-		: focusMagic ? std::to_string(newHorizonsFocusMagic::charges(battleStack))
+		: focusMagic ? (newHorizonsFocusMagic::charges(battleStack) > 0 ? std::to_string(newHorizonsFocusMagic::charges(battleStack)) : std::string())
 		: doom && doomEffect.active()
 			? newHorizonsBattleStatus::formatBasisPoints(static_cast<int64_t>(doomEffect.damagePenaltyPercent) * 100)
 			: std::to_string(duration);
@@ -133,6 +137,16 @@ CStackWindow::ActiveSpellsSection::ActiveSpellsSection(CStackWindow * owner, int
 		labels.push_back(std::make_shared<CLabel>(firstPos.x + 46, firstPos.y + 36, EFonts::FONT_TINY,
 			ETextAlignment::BOTTOMRIGHT, ColorRGBA(178, 224, 244, 255), "F"));
 		clickableAreas.push_back(std::make_shared<LRClickableAreaWText>(Rect(firstPos, Point(50, 38)), *frozen, *frozen));
+		++printed;
+	}
+	if(const auto tides = elementalTidePresentation::forUnit(*battleStack); tides.shown())
+	{
+		const Point slot = firstPos + offset * printed;
+		const auto & tideStyle = elementalTidePresentation::style(tides.iconTide());
+		spellIcons.push_back(std::make_shared<CAnimImage>(AnimationPath::builtin(tideStyle.fallbackAnimation),
+			tideStyle.fallbackFrame, Rect(slot + Point(8, 2), Point(32, 32))));
+		const auto text = elementalTidePresentation::tooltip(tides);
+		clickableAreas.push_back(std::make_shared<LRClickableAreaWText>(Rect(slot, Point(50, 38)), text, text));
 		++printed;
 	}
 	std::vector<EffectTile> tiles;

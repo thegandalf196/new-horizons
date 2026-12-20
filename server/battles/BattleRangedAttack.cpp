@@ -1,6 +1,9 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
+#include "../../lib/battle/NewHorizonsCoordinatedMarks.h"
+#include "../../lib/battle/BattleAttackInfo.h"
 #include "BattleActionProcessor.h"
+#include "BattleCartIgnition.h"
 #include "BattleRangedFollowup.h"
 #include "../CGameHandler.h"
 #include "../../lib/CStack.h"
@@ -9,6 +12,7 @@
 #include "../../lib/battle/CUnitState.h"
 #include "../../lib/battle/NewHorizonsAttackControllers.h"
 #include "../../lib/battle/NewHorizonsMachineSpecialties.h"
+#include "../../lib/battle/engagement/Engagement.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
 #include "../../lib/gameState/CGameState.h"
 namespace
@@ -47,6 +51,7 @@ bool BattleActionProcessor::performPendingRangedFollowUp(const CBattleInfoCallba
 	// This is its own player-selected attack action: do not route through the
 	// generic multi-attack loop, which would repeat this target automatically.
 	breakSanctuary(battle, stack);
+	const bool featheredDenial = newHorizonsCoordinatedMarks::deniesRetaliation(battle, BattleAttackInfo(stack, destinationStack, 0, true));
 	auto rainOfArrows = beginRainOfArrows(battle, stack, destinationStack);
 	RelentlessAssaultActionContext relentlessAssault;
 	const auto battleId = battle.getBattle()->getBattleID();
@@ -69,7 +74,7 @@ bool BattleActionProcessor::performPendingRangedFollowUp(const CBattleInfoCallba
 
 	BonusList attackerBonusesToRemove = *stack->getAllBonuses(Bonus::untilAfterAttackSequence);
 	BonusList defenderBonusesToRemove = *destinationStack->getAllBonuses(Bonus::untilAfterAttackSequence);
-	performOrdinaryRangedRetaliation(battle, destinationStack, stack);
+	if(!featheredDenial) performOrdinaryRangedRetaliation(battle, destinationStack, stack);
 	current = gameHandler->gameState().getBattle(battleId);
 	if(!current || current != nativeOwner) return true;
 	stack = current->battleGetStackByID(sourceId, false);
@@ -79,6 +84,52 @@ bool BattleActionProcessor::performPendingRangedFollowUp(const CBattleInfoCallba
 	removeBonuses(battle, destinationStack, defenderBonusesToRemove);
 	resolveRainOfArrows(battle, stack, rainOfArrows);
 	finalizeOpportunistSequence(battle, stack, stack->getMovementRange(0), allowPursuitContinuation);
+	return true;
+}
+
+bool BattleActionProcessor::walkVolley(const CBattleInfoCallback & battle, const CStack *& stack, const CStack *& target,
+	const VolleyPlan & plan, RelentlessAssaultActionContext * relentlessAssault, RainOfArrowsAction & rainOfArrows,
+	const std::function<bool()> & reacquire, const std::function<void()> & beyondOpening)
+{
+	using battle::engagement::BlowRole;
+	// A shot that may aim at an empty hex draws no answer: its shots alone.
+	std::vector<battle::engagement::Blow> blows;
+	if(target && !plan.area)
+		blows = battle::engagement::rangedEngagement(battle, *stack, *target, BattleHex::INVALID, plan.side).blows;
+	else
+		for(int index = 0; index < std::max(1, plan.shots); ++index)
+			blows.push_back({.actor = stack->unitId(), .ranged = true, .index = index});
+	const auto & shot = plan.shot;
+	const bool firstStrike = plan.firstStrike;
+	bool beyond = false;
+	for(const auto & blow : blows)
+	{
+		// Relentless Barrage follows the volley on its own; Counterfire answers inside makeAttack.
+		if(blow.barrage)
+			break;
+		const bool opening = blow.role == BlowRole::PRIMARY && blow.index == 0 && !firstStrike;
+		if(!opening && !std::exchange(beyond, true))
+			beyondOpening();
+		if(blow.role == BlowRole::RANGED_RETALIATION && plan.answered)
+			performOrdinaryRangedRetaliation(battle, target, stack);
+		else if(blow.role != BlowRole::PRIMARY || (!opening && (blow.index >= plan.shots || !stack->alive() || (!plan.area && !target->alive())
+			|| !stack->shots.canUse() || armorerLastStandEndedActivation(stack))))
+			continue;
+		else
+		{
+			// When the target strikes first the opening shot is not made, so the first shot made
+			// here is the one abilities fire on.
+			auto made = shot;
+			made.attackIndex = blow.index;
+			made.first = blow.index == 0;
+			made.perfectMomentSide = blow.index == 0 ? shot.perfectMomentSide : BattleSide::NONE;
+			makeAttack(battle, stack, target, made, nullptr, relentlessAssault, &rainOfArrows);
+		}
+		if(!reacquire())
+			return false;
+	}
+	if(!beyond)
+		beyondOpening();
 	return true;
 }
 
@@ -143,64 +194,46 @@ bool BattleActionProcessor::doShootActionCore(const CBattleInfoCallback & battle
 	if(pendingFollowUp)
 		return performPendingRangedFollowUp(battle, stack, destinationStack, destination, perfectMomentSide, allowPursuitContinuation);
 
+	const bool featheredDenial = newHorizonsCoordinatedMarks::deniesRetaliation(battle, BattleAttackInfo(stack, destinationStack, 0, true));
 	// A ranged attack, including a valid area shot, is an offensive action.
 	breakSanctuary(battle, stack);
 	auto rainOfArrows = beginRainOfArrows(battle, stack, destinationStack);
 	RelentlessAssaultActionContext relentlessAssault;
 
 	int64_t sequenceKills = 0;
+	bool equipmentPoisonSpent = false;
 	bool firstStrike = false;
 	if(!emptyTileAreaAttack)
 	{
 		static const auto firstStrikeSelector = Selector::typeSubtype(BonusType::FIRST_STRIKE, BonusCustomSubtype::damageTypeAll).Or(Selector::typeSubtype(BonusType::FIRST_STRIKE, BonusCustomSubtype::damageTypeRanged));
-		firstStrike = destinationStack->hasBonus(firstStrikeSelector) && !destinationStack->hasBonusOfType(BonusType::NOT_ACTIVE);
+		firstStrike = destinationStack->hasBonus(firstStrikeSelector) && !destinationStack->hasBonusOfType(BonusType::NOT_ACTIVE) && !featheredDenial;
 	}
 
-	if (!firstStrike)
-	{
-		makeAttack(battle, stack, destinationStack, {.targetHex = destination, .first = true, .ranged = true, .perfectMomentSide = perfectMomentSide, .hostileCreatureKills = &sequenceKills}, nullptr, &relentlessAssault, &rainOfArrows);
-		if(!reacquire()) return true;
-	}
-
-	BonusList attackerBonusesToRemove = *stack->getAllBonuses(Bonus::untilAfterAttackSequence);	//they need to be gathered here since bonuses with this duration added during attack (like blind) should not be removed
+	// Bonuses lasting until after the attack sequence are gathered after the opening shot, so that
+	// those it adds (like Blind) are not removed.
+	BonusList attackerBonusesToRemove;
 	BonusList defenderBonusesToRemove;
-	if (destinationStack)
-		defenderBonusesToRemove = *destinationStack->getAllBonuses(Bonus::untilAfterAttackSequence);
-
-	//ranged counterattack
-	if(!emptyTileAreaAttack)
+	const auto gather = [&]()
 	{
-		performOrdinaryRangedRetaliation(battle, destinationStack, stack);
-		if(!reacquire()) return true;
-	}
-	//allow more than one additional attack
-
-	int totalRangedAttacks = stack->getTotalAttacks(true);
-
-	//TODO: move to CUnitState
-	const auto * attackingHero = battle.battleGetFightingHero(ba.side);
-	if(attackingHero)
-	{
-		totalRangedAttacks += attackingHero->valOfBonuses(BonusType::HERO_GRANTS_ATTACKS, BonusSubtypeID(stack->creatureId()));
-	}
-
-	for(int i = firstStrike ? 0:1; i < totalRangedAttacks; ++i)
-	{
-		if(stack->alive()
-			&& (emptyTileAreaAttack || destinationStack->alive())
-		&& stack->shots.canUse()
-		&& !armorerLastStandEndedActivation(stack))
-		{
-			// when the defender strikes first the opening shot above is skipped and this loop makes
-			// it instead, so the shot that abilities fire on is the first one this loop makes
-			makeAttack(battle, stack, destinationStack, {.targetHex = destination, .attackIndex = i, .first = i == 0, .ranged = true, .perfectMomentSide = i == 0 ? perfectMomentSide : BattleSide::NONE, .hostileCreatureKills = &sequenceKills}, nullptr, &relentlessAssault, &rainOfArrows);
-			if(!reacquire()) return true;
-		}
-	}
+		attackerBonusesToRemove = *stack->getAllBonuses(Bonus::untilAfterAttackSequence);
+		if(destinationStack)
+			defenderBonusesToRemove = *destinationStack->getAllBonuses(Bonus::untilAfterAttackSequence);
+	};
+	const int totalRangedAttacks = battle::engagement::blowCount(battle, *stack, ba.side, true);
+	const VolleyPlan plan{{.targetHex = destination, .first = true, .ranged = true, .perfectMomentSide = perfectMomentSide,
+		.equipmentPoisonSpent = &equipmentPoisonSpent, .hostileCreatureKills = &sequenceKills},
+		totalRangedAttacks, ba.side, firstStrike, !featheredDenial && !emptyTileAreaAttack, emptyTileAreaAttack};
+	if(!walkVolley(battle, stack, destinationStack, plan, &relentlessAssault, rainOfArrows, reacquire, gather))
+		return true;
 
 	if(destinationStack && sequenceKills > 0)
 		performRelentlessBarrage(battle, stack, destinationStack, destination, totalRangedAttacks, relentlessAssault, rainOfArrows);
 	if(!reacquire()) return true;
+	if(destinationStack && destinationStack->alive() && !destinationStack->isGhost())
+	{
+		newHorizonsCartEffects::resolveForceArrow(*gameHandler, *owner, battle, stack, destinationStack);
+		if(!reacquire()) return true;
+	}
 
 	removeBonuses(battle, stack, attackerBonusesToRemove);
 	removeBonuses(battle, destinationStack, defenderBonusesToRemove);

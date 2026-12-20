@@ -247,11 +247,17 @@ class JsonNode;
 	BONUS_NAME(MAGICAL_DAMAGE_IMMUNITY) /*absolute magical HP-damage immunity; never prevents non-damaging effects*/ \
 	BONUS_NAME(CANNOT_SHOOT) /*unit has no ranged attack despite native ammunition*/ \
 	BONUS_NAME(CREATURE_ATTACK_TARGET_PROTECTION) /*excludes deliberate enemy ordinary creature attack selection only*/ \
-	BONUS_NAME(CASUALTY_DAMAGE_PERCENTAGE) /*final primary melee casualty fraction; subtype0 own,1 living target*/ \
+	BONUS_NAME(CASUALTY_DAMAGE_PERCENTAGE) /*final primary melee casualty fraction; subtype0 own %,1 living target %,2 living target permille*/ \
 	BONUS_NAME(DYNAMIC_CREATURE_DAMAGE) /*immutable public dependency marker for projected count/adjacency reevaluation*/ \
 	BONUS_NAME(PHYSICAL_DEFENSE) /*additive creature defense against physical attacks only*/ \
 	BONUS_NAME(NATIVE_RESISTANCE_REFLECTION) /*native Magic Resistance share redirected on its existing resistance draw*/ \
 	BONUS_NAME(ASSIMILATION) /*intrinsic permission to occupy any unlocked permanent army slot; never changes actual creature tier*/ \
+	BONUS_NAME(GENERAL_DAMAGE_PREMY_PERMILLE) /*exact common outgoing damage premium in tenths of one percent*/ \
+	BONUS_NAME(SIEGE_SORTIE) /*town building: defending melee stacks may attack outside the walls and return, see NewHorizonsSecretTunnel.h*/ \
+	BONUS_NAME(RESISTANCE) /*additive Resistance in basis points; subtype resistanceMelee, resistanceRanged or resistanceMagic; read only by battle/resistance/ResistanceCollect.h*/ \
+	BONUS_NAME(RESISTANCE_PENETRATION) /*additive basis points the bearer's damage removes from the target's effective Resistance of the subtype's kind, capped by the captured rules*/ \
+	BONUS_NAME(MAGIC_SHOT) /*the bearer's shots deal magical damage against a reference Defense and meet Magic Resistance; marker, read under the Resistance rules only*/ \
+	BONUS_NAME(SPELL_GROUNDING) /*hero spells of New Horizons level val or lower deal no damage to the bearer; not an immunity, their other effects still apply*/ \
 
 	/* end of list */
 

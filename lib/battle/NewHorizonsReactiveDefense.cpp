@@ -8,6 +8,7 @@
 #include "../CCreatureHandler.h"
 #include "../bonuses/BonusList.h"
 #include "../entities/hero/NewHorizonsOrdinaryCreatureSpecialties.h"
+#include "../entities/hero/NewHorizonsRevisedSpecialties.h"
 #include "../entities/hero/CHero.h"
 #include "../mapObjects/CGHeroInstance.h"
 #include <stdexcept>
@@ -41,7 +42,8 @@ int solidarityCapturedPercent(const CGHeroInstance * hero)
 	if(!hero || !hero->getHeroType() || hero->getHeroType()->getJsonKey() != "core:marius"
 		|| !newHorizonsHeroes::hasOrdinaryCreatureSpecialty(hero))
 		return 0;
-	return hero->compiledDevelopment()->ordinaryValue("demonicSolidarityReductionPercent");
+	return newHorizonsHeroes::levelScaledOrdinaryValue(*hero, "demonicSolidarityReductionPercent",
+		hero->compiledDevelopment()->ordinaryValue("demonicSolidarityReductionPercent"));
 }
 int solidarityConfiguredPercent(const CBattleInfoCallback & battle, BattleSide side)
 {
@@ -102,8 +104,8 @@ newHorizonsOrdinaryStrike::EffectPlan solidarityProtection(const battle::Unit & 
 	guard.stacking = solidarity;
 	guard.statusIdentity = "demonicSolidarity";
 	guard.statusTags = {BonusStatusTag::NON_TRANSFERABLE};
-	guard.description.appendRawString("Demonic Solidarity: " + std::to_string(percent)
-		+ "% less physical damage until the next Creature Activation");
+	guard.description.appendRawString("Demonic Solidarity: Melee and Ranged Resistance (8% plus half the hero's level, up to 20%) "
+		"until the next Creature Activation");
 	effect.add.push_back(std::move(guard));
 	return effect;
 }
@@ -168,7 +170,7 @@ std::optional<Bonus> ironHideSpending(const CBattleInfoCallback & battle, const 
 	marker.stacking = ironHide;
 	marker.statusIdentity = "ironHideSpent";
 	marker.statusTags = {BonusStatusTag::NON_TRANSFERABLE};
-	marker.description.appendRawString("Iron Hide: protection already used in round "
+	marker.description.appendRawString("Iron Hide: Resistance already used in round "
 		+ std::to_string(battle.battleGetRound()));
 	return marker;
 }

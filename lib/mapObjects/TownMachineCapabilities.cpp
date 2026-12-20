@@ -1,9 +1,11 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "CGTownInstance.h"
+#include "TownSpecialization.h"
 #include "../callback/IGameInfoCallback.h"
 #include "../nativeRules/CompiledCapabilityRules.h"
 #include "../entities/hero/NewHorizonsHeroRules.h"
+#include "../entities/hero/NewHorizonsFactionEquipmentShop.h"
 #include "../entities/artifact/CArtifact.h"
 #include <algorithm>
 #include <map>
@@ -32,15 +34,18 @@ std::vector<CGTownInstance::WarMachineShopOffer> CGTownInstance::getWarMachineSh
 	for(const auto & building : builtBuildings)
 	{
 		const auto artifact = getWarMachineInBuilding(building);
-		if(artifact.hasValue() && artifact != ArtifactID::CATAPULT)
+		if(artifact.hasValue() && artifact != ArtifactID::CATAPULT
+			&& !(universalBlacksmith && (compiled ? compiled->hasFactionEquipmentShops()
+				: newHorizonsHeroes::requiresFactionEquipmentFormat(capabilityRules))
+				&& (artifact == ArtifactID::AMMO_CART || artifact == ArtifactID::FIRST_AID_TENT)))
 			if(const auto * entity = artifact.toArtifact())
 				addOffer(artifact, entity->getPrice());
 	}
 
 	if(universalBlacksmith && hasBuilt(BuildingID::BLACKSMITH))
 	{
-		for(const auto artifact : compiled ? compiled->warMachineShopInventory()
-			: newHorizonsHeroes::capabilityWarMachineShopInventory(capabilityRules))
+		for(const auto artifact : compiled ? compiled->warMachineShopInventory(getFactionID())
+			: newHorizonsHeroes::capabilityWarMachineShopInventory(capabilityRules, getFactionID()))
 		{
 			const auto * entity = artifact.toArtifact();
 			if(!entity)
@@ -48,6 +53,29 @@ std::vector<CGTownInstance::WarMachineShopOffer> CGTownInstance::getWarMachineSh
 			const auto price = compiled ? compiled->warMachineShopPrice(getFactionID(), artifact, entity->getPrice())
 				: newHorizonsHeroes::capabilityWarMachineShopPrice(capabilityRules, getFactionID(), artifact, entity->getPrice());
 			addOffer(artifact, price.value_or(entity->getPrice()));
+		}
+	}
+
+	if(hasBuilt(BuildingID::BLACKSMITH))
+	{
+		if(const auto specialty = newHorizonsTowns::specialization(*this);
+			specialty && specialty->machinePricePercent > 0 && specialty->machineArtifact.hasValue())
+		{
+			if(const auto * target = specialty->machineArtifact.toArtifact();
+				target && target->getWarMachine() != CreatureID::NONE)
+			{
+				for(auto & [offered, price] : prices)
+				{
+					const auto * entity = offered.toArtifact();
+					if(!entity || entity->getWarMachine() != target->getWarMachine())
+						continue;
+					const int64_t base = entity->getPrice();
+					const si32 discounted = static_cast<si32>(
+						base / 100 * specialty->machinePricePercent
+						+ (base % 100 * specialty->machinePricePercent + 99) / 100);
+					price = std::min(price, discounted);
+				}
+			}
 		}
 	}
 

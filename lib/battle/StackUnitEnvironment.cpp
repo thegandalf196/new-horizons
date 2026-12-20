@@ -1,5 +1,6 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
+#include "NewHorizonsCartEffects.h"
 #include "../CStack.h"
 #include "BattleInfo.h"
 #include "PassiveDivineMandate.h"
@@ -7,6 +8,10 @@
 bool CStack::unitHasAmmoCart(const battle::Unit * unit) const
 {
 	return battle->battleUnitHasAmmoCart(unit);
+}
+bool CStack::unitMarkedThisAction(const battle::Unit * unit) const
+{
+	return battle && unit && battle->machineMarkedThisAction(unit->unitId());
 }
 PlayerColor CStack::unitEffectiveOwner(const battle::Unit * unit) const
 {
@@ -45,4 +50,10 @@ std::optional<int> CStack::unitMagicResistance(const battle::Unit * unit) const
 {
 	if(!battle || !unit) return std::nullopt;
 	return battle->battleGetMagicResistance(unit);
+}
+
+
+newHorizonsCartEffects::UnitPassives CStack::unitCartPassives(const battle::Unit * unit) const
+{
+	return battle ? newHorizonsCartEffects::passives(*battle, unit) : newHorizonsCartEffects::UnitPassives{};
 }

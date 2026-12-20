@@ -11,24 +11,40 @@
 #include "StdInc.h"
 #include "ArtifactsUIController.h"
 #include "CPlayerInterface.h"
+#include "DialogGateWait.h"
 
 #include "GameEngine.h"
 #include "GameInstance.h"
 #include "gui/WindowHandler.h"
 #include "widgets/CComponent.h"
 #include "windows/CWindowWithArtifacts.h"
+#include "windows/InfoWindows.h"
 
+#include "../lib/ConditionalWait.h"
 #include "../lib/GameLibrary.h"
 #include "../lib/callback/CCallback.h"
 #include "../lib/entities/artifact/ArtifactUtils.h"
 #include "../lib/entities/artifact/CArtifact.h"
 #include "../lib/mapObjects/CGHeroInstance.h"
 #include "../lib/texts/CGeneralTextHandler.h"
+#include "../lib/texts/MetaString.h"
+
+#include <exception>
+#include <optional>
+#include <utility>
+#include <vector>
 
 ArtifactsUIController::ArtifactsUIController()
 {
 	numOfMovedArts = 0;
 	numOfArtsAskAssembleSession = 0;
+}
+
+ArtifactsUIController::~ArtifactsUIController() = default;
+
+DialogGateWorker * ArtifactsUIController::currentAssemblyWorker() const
+{
+	return assemblyPrompts && assemblyPrompts->isCurrentThread() ? assemblyPrompts.get() : nullptr;
 }
 
 bool ArtifactsUIController::askToAssemble(const ArtifactLocation & al, const bool onlyEquipped, const bool checkIgnored)
@@ -45,6 +61,64 @@ bool ArtifactsUIController::askToAssemble(const ArtifactLocation & al, const boo
 	return false;
 }
 
+namespace
+{
+struct AssemblyOption
+{
+	ArtifactID id;
+	MetaString question;
+};
+
+MetaString assemblyQuestion(const CArtifact & combinedArt)
+{
+	MetaString message = MetaString::createFromTextID(combinedArt.getDescriptionTextID());
+	message.appendEOL();
+	message.appendEOL();
+	if(combinedArt.isFused())
+		message.appendTextID("vcmi.heroWindow.fusingArtifact.fusing");
+	else
+		message.appendTextID("core.genrltxt.732"); // You possess all of the components needed to assemble the
+	message.replaceName(combinedArt.getId());
+	return message;
+}
+
+void askAssemblyQuestions(CPlayerInterface & owner, DialogGateWorker & worker, ObjectInstanceID hero, ArtifactPosition slot,
+	const std::vector<AssemblyOption> & options, const std::shared_ptr<std::set<ArtifactID>> & ignored)
+{
+	for(const auto & option : options)
+	{
+		if(ignored && !ignored->insert(option.id).second)
+			continue;
+
+		// A level-up that is shown or queued must be answered first.
+		if(!CPlayerInterface::waitWhileAnyDialog(&owner))
+			return;
+		const auto answer = std::make_shared<std::optional<bool>>();
+		owner.showYesNoDialog(option.question.toString(&GAME->translator()), [answer] { *answer = true; },
+			[answer] { *answer = false; }, {std::make_shared<CComponent>(ComponentType::ARTIFACT, option.id)});
+
+		const std::weak_ptr<CInfoWindow> prompt = ENGINE->windows().topWindow<CInfoWindow>();
+		const auto confirmed = worker.waitForAnswer(*answer, [&]
+		{
+			if(!GAME || GAME->interface() != &owner)
+				return false;
+			const auto window = prompt.lock();
+			return window && (ENGINE->windows().isTopWindow(window)
+				|| vstd::contains(ENGINE->windows().findWindows<CInfoWindow>(), window));
+		});
+
+		// A level-up can also arrive while the prompt is open.
+		if(!confirmed.has_value() || !CPlayerInterface::waitWhileAnyDialog(&owner))
+			return;
+		if(*confirmed)
+		{
+			owner.cb->assembleArtifacts(hero, slot, true, option.id);
+			return;
+		}
+	}
+}
+}
+
 bool ArtifactsUIController::askToAssemble(const CGHeroInstance * hero, const ArtifactPosition & slot,
 	const bool onlyEquipped, const bool checkIgnored)
 {
@@ -52,53 +126,40 @@ bool ArtifactsUIController::askToAssemble(const CGHeroInstance * hero, const Art
 	const auto art = hero->getArt(slot);
 	assert(art);
 
-	if(ENGINE->isRoeData())
-		return false;
-
-	if(hero->tempOwner != GAME->interface()->playerID)
+	auto * const owner = GAME->interface();
+	if(ENGINE->isRoeData() || !owner || owner->artifactController.get() != this || hero->tempOwner != owner->playerID)
 		return false;
 
 	if(numOfArtsAskAssembleSession != 0)
 		numOfArtsAskAssembleSession--;
-	auto assemblyPossibilities = ArtifactUtils::assemblyPossibilities(hero, art->getTypeId(), onlyEquipped);
-	if(!assemblyPossibilities.empty())
-	{
-		auto askThread = new std::thread([this, hero, slot, assemblyPossibilities, checkIgnored]() -> void
+
+	std::vector<AssemblyOption> options;
+	for(const auto * combinedArt : ArtifactUtils::assemblyPossibilities(hero, art->getTypeId(), onlyEquipped))
+		options.push_back({combinedArt->getId(), assemblyQuestion(*combinedArt)});
+	if(options.empty())
+		return false;
+
+	if(!assemblyPrompts)
+		assemblyPrompts = std::make_unique<DialogGateWorker>();
+
+	// Capture values and this bulk transfer's ignore set, never a hero or a window.
+	return assemblyPrompts->enqueue(ENGINE->interfaceMutex, owner->showingDialog->terminationToken(),
+		[heroID = hero->id, slot, options = std::move(options), ignored = checkIgnored ? ignoredArtifacts : nullptr]
+		{
+			auto * const current = GAME ? GAME->interface() : nullptr;
+			auto * const worker = current ? current->artifactController->currentAssemblyWorker() : nullptr;
+			if(!worker)
+				return;
+			try
 			{
-				std::scoped_lock interfaceLock(ENGINE->interfaceMutex);
-				for(const auto combinedArt : assemblyPossibilities)
-				{
-					if(checkIgnored)
-					{
-						if(vstd::contains(ignoredArtifacts, combinedArt->getId()))
-							continue;
-						ignoredArtifacts.emplace(combinedArt->getId());
-					}
-
-					bool assembleConfirmed = false;
-					MetaString message = MetaString::createFromTextID(combinedArt->getDescriptionTextID());
-					message.appendEOL();
-					message.appendEOL();
-					if(combinedArt->isFused())
-						message.appendTextID("vcmi.heroWindow.fusingArtifact.fusing");
-					else
-						message.appendTextID("core.genrltxt.732"); // You possess all of the components needed to assemble the
-					message.replaceName(ArtifactID(combinedArt->getId()));
-					GAME->interface()->showYesNoDialog(message.toString(&GAME->translator()), [&assembleConfirmed, hero, slot, combinedArt]()
-						{
-							assembleConfirmed = true;
-							GAME->interface()->cb->assembleArtifacts(hero->id, slot, true, combinedArt->getId());
-						}, nullptr, {std::make_shared<CComponent>(ComponentType::ARTIFACT, combinedArt->getId())});
-
-					GAME->interface()->waitWhileDialog();
-					if(assembleConfirmed)
-						break;
-				}
-			});
-		askThread->detach();
-		return true;
-	}
-	return false;
+				askAssemblyQuestions(*current, *worker, heroID, slot, options, ignored);
+			}
+			catch(const std::exception & error)
+			{
+				logGlobal->error("Artifact assembly prompt failed: %s", error.what());
+				ENGINE->requestGuiTaskFailureShutdown();
+			}
+		});
 }
 
 bool ArtifactsUIController::askToDisassemble(const CGHeroInstance * hero, const ArtifactPosition & slot)
@@ -160,7 +221,7 @@ void ArtifactsUIController::bulkArtMovementStart(size_t totalNumOfArts, size_t p
 	{
 		// Do not start the next session until the previous one is finished
 		numOfArtsAskAssembleSession = possibleAssemblyNumOfArts;
-		ignoredArtifacts.clear();
+		ignoredArtifacts = std::make_shared<std::set<ArtifactID>>();
 	}
 }
 

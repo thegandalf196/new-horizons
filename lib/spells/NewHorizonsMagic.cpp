@@ -33,7 +33,9 @@
 #include "../bonuses/BonusEnum.h"
 #include "../battle/IBattleState.h"
 #include "../battle/CBattleInfoCallback.h"
+#include "../battle/NewHorizonsFrozen.h"
 #include "../battle/NewHorizonsHeroLuck.h"
+#include "../battle/resistance/ResistanceAttack.h"
 #include "../battle/Unit.h"
 #include "../bonuses/Bonus.h"
 #include "../bonuses/BonusSelector.h"
@@ -168,11 +170,6 @@ const AdventureSpellDefinition * adventureSpellDefinition(std::string_view ident
 		return expected.identity == identity;
 	});
 	return found == ADVENTURE_SPELLS.end() ? nullptr : &*found;
-}
-
-bool sorceryMember(const SpellSchool school)
-{
-	return school.serializationKey() == "new-horizons:sorcery";
 }
 
 constexpr std::array<int, 4> SCHOOL_RANK_POWER_COEFFICIENT_PERCENT{100, 115, 130, 145};
@@ -813,6 +810,7 @@ std::string spellDescriptionForHero(const CGHeroInstance * hero, const spells::S
 	std::string result = spell->getDescriptionTranslated(schoolLevel);
 	presentation::applyBaseDescription(result, hero, spell);
 	presentation::applyContextualOverrides(result, hero, spell);
+	presentation::appendSpellTraits(result, spell);
 	return result;
 }
 
@@ -898,26 +896,16 @@ void validateRules(const JsonNode & rules)
 {
 	if(legacy(rules))
 		return;
-	fields(rules, {"schemaVersion", "rulesetVersion", "schools", "adventureSpells", "spells", "factions", "factionWeights", "schoolSkills", "skillReplacements", "spellPoints", "mageGuildGeneration", "physicalDamageReductionCapPercent", "schoolRankPowerCoefficientPercent", "spellcraftEfficiencyPercent", "pointBlankPreservesAdjacentExemption", "morale", "creatureAbilities", "protectedAdventureBarriers", "heroLuck", "heroMorale"});
+	fields(rules, {"schemaVersion", "rulesetVersion", "schools", "adventureSpells", "spells", "factions", "factionWeights", "schoolSkills", "skillReplacements", "spellPoints", "mageGuildGeneration", "resistance", "physicalDamageReductionCapPercent", "schoolRankPowerCoefficientPercent", "spellcraftEfficiencyPercent", "pointBlankPreservesAdjacentExemption", "morale", "creatureAbilities", "protectedAdventureBarriers", "heroLuck", "heroMorale"});
 	newHorizonsHeroLuck::validateRules(rules);
-	newHorizonsProtectedMobility::validateRulesSerialization(rules, true);
+	resistance::validateRules(rules);
+	newHorizonsProtectedMobility::validateRulesSerialization(rules);
 	require(integer(rules["schemaVersion"], 1, 1), "schemaVersion");
 	require(integer(rules["rulesetVersion"], RULESET_VERSION, CURRENT_RULESET_VERSION), "rulesetVersion");
 	const int version = rules["rulesetVersion"].Integer();
 	if(!rules["heroLuck"].isNull() || !rules["heroMorale"].isNull())
 		require(version == CURRENT_RULESET_VERSION, "Hero Luck and Morale require magic rules v3");
-	if(rules.Struct().contains("creatureAbilities"))
-	{
-		require(version == CURRENT_RULESET_VERSION, "Creature abilities require magic rules v3");
-		const auto & abilities = rules["creatureAbilities"];
-		require(abilities.isStruct(), "Creature abilities object");
-		fields(abilities, {"rulesetVersion", "freezingTouchChancePercent", "shatterBonusPercent"});
-		require(abilities["rulesetVersion"].getType() == JsonNode::JsonType::DATA_INTEGER
-			&& integer(abilities["rulesetVersion"], 1, 1), "Creature abilities rulesetVersion");
-		for(const auto * key : {"freezingTouchChancePercent", "shatterBonusPercent"})
-			require(abilities[key].getType() == JsonNode::JsonType::DATA_INTEGER
-				&& integer(abilities[key], 0, 100), std::string("Creature abilities ") + key);
-	}
+	newHorizonsFrozen::validateRules(rules, version);
 	if(version == SCHOOL_RANK_POWER_COEFFICIENT_RULESET_VERSION)
 		require(hasCanonicalSchoolRankPowerCoefficientPercent(rules), "canonical school-rank Spell Power coefficient factors");
 	else
@@ -1497,11 +1485,11 @@ int empowerSpellBonusPercent(const JsonNode & rules, const CGHeroInstance * hero
 }
 
 
-int64_t regenerationHealAmount(const int64_t pendingMicroHealth, const int64_t survivingWounds)
+int64_t regenerationHealAmount(const int64_t pendingMicroHealth, const int64_t restorableHealth)
 {
-	if(pendingMicroHealth < 0 || survivingWounds < 0)
+	if(pendingMicroHealth < 0 || restorableHealth < 0)
 		throw std::invalid_argument("Invalid Regeneration healing inputs");
-	return std::min<int64_t>(pendingMicroHealth / REGENERATION_MARK_SCALE, survivingWounds);
+	return std::min<int64_t>(pendingMicroHealth / REGENERATION_MARK_SCALE, restorableHealth);
 }
 
 
@@ -1927,30 +1915,6 @@ int spellPowerDamagePerkBonusPercent(const JsonNode & rules, const CGHeroInstanc
 	return 0;
 }
 
-bool isProtectedAreaCenter(const CBattleInfoCallback & callback, const CGHeroInstance * hero,
-	SpellID spell, const battle::Unit & unit, const BattleHex & center, BattleSide casterSide,
-	bool preciseCastingOnly)
-{
-	const auto * state = callback.getBattle();
-	if(!state || !rulesActive(state->getMagicRules()) || !hero || !center.isAvailable()
-		|| (casterSide != BattleSide::ATTACKER && casterSide != BattleSide::DEFENDER))
-		return false;
-	const auto * definition = spell.toSpell();
-	if(!definition)
-		return false;
-	const auto & key = definition->getJsonKey();
-	const bool blastSpell = key == "core:fireball" || key == "core:inferno" || key == "core:meteorShower";
-	const bool preciseSpell = blastSpell || key == "core:frostRing" || key == "new-horizons:purify";
-	const bool controlledBlast = !preciseCastingOnly && blastSpell && hero->hasActivePerk(std::string(HAVOC_MAGIC_SKILL),
-		"new-horizons:havocMagic.controlledBlast");
-	const bool preciseCasting = preciseSpell && hero->hasActivePerk(std::string(SPELLCRAFT_SKILL),
-		std::string(SPELLCRAFT_PRECISE_CASTING));
-	if(!controlledBlast && !preciseCasting)
-		return false;
-	const auto * centerUnit = callback.battleGetUnitByPos(center, true);
-	return centerUnit && centerUnit->unitId() == unit.unitId()
-		&& callback.playerToSide(callback.battleGetOwner(centerUnit)) == casterSide;
-}
 
 bool hasStormcallerPerk(const CGHeroInstance * hero, const spells::Spell * spell)
 {

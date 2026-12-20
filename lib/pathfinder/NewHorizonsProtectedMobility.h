@@ -32,7 +32,7 @@ DLL_LINKAGE bool enabled(const JsonNode & rules);
 /// Either policy needs the existing accepted AIR/LAND surface receipt.
 DLL_LINKAGE bool tracksFlight(const JsonNode & rules);
 DLL_LINKAGE EPathfindingLayer displacementLayer(const CGHeroInstance & hero, EPathfindingLayer layer);
-DLL_LINKAGE void validateRulesSerialization(const JsonNode & rules, bool supported);
+DLL_LINKAGE void validateRulesSerialization(const JsonNode & rules);
 DLL_LINKAGE void validateTiles(const std::vector<int3> & tiles, int width, int height, int levels);
 DLL_LINKAGE std::vector<int3> readTiles(const JsonNode & value, int width, int height, int levels);
 DLL_LINKAGE JsonNode writeTiles(const std::vector<int3> & tiles);
@@ -40,4 +40,6 @@ DLL_LINKAGE JsonNode writeTiles(const std::vector<int3> & tiles);
 DLL_LINKAGE bool segmentClear(const std::vector<int3> & tiles, const int3 & source, const int3 & destination);
 DLL_LINKAGE bool segmentClear(const CGHeroInstance & hero, const CMap & map,
 	const int3 & source, const int3 & destination);
+/// The hero form with enabled(hero.getMagicRules()) already read by the caller.
+DLL_LINKAGE bool segmentClear(bool enabled, const CMap & map, const int3 & source, const int3 & destination);
 }

@@ -1,5 +1,7 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
+#include "../OriginalDataRequirement.h"
+#include "../OverkillRandomPrayerRules.h"
 #include "../../lib/nativeRules/CompiledMetamagicRules.h"
 #include "../../lib/nativeRules/CapturedPerkRules.h"
 #include "../../lib/entities/hero/NewHorizonsPerkRules.h"
@@ -19,7 +21,9 @@
 namespace
 {
 using namespace nativeRules;
-JsonNode perks() { return JsonNode(JsonPath::builtin("config/newHorizonsPerks")); }
+// Policies 4/5/6 are captured-only since Double Cast; pin the last policy-6 roster.
+JsonNode perks() { return overkillRandomPrayerRules(); }
+JsonNode installedPerks() { return JsonNode(JsonPath::builtin("config/newHorizonsPerks")); }
 JsonNode magic() { return JsonNode(JsonPath::builtin("config/newHorizonsMagic")); }
 
 // Pin the complete v4 roster rather than relabeling installed v6 perks.
@@ -190,6 +194,7 @@ void expectDefinition(const CompiledMetamagicEnergy & compiled, const JsonNode &
 
 TEST(CompiledMetamagicRules, CapturedRankHalonPayoutAndRefundPoliciesMatchRawArithmetic)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	const auto owner = CapturedPerkRules::compile(perks());
 	const auto & typed = owner->metamagic();
 	const auto raw = newHorizonsMetamagic::resolutionPolicy(owner->document());
@@ -221,6 +226,7 @@ TEST(CompiledMetamagicRules, CapturedRankHalonPayoutAndRefundPoliciesMatchRawAri
 
 TEST(CompiledMetamagicRules, PolicyFourRemainsDistinctAndPolicyFiveAddsOnlyOverflow)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	const auto historical = CapturedPerkRules::compile(metamagicProfile(4));
 	const auto current = CapturedPerkRules::compile(metamagicProfile(5));
 	const auto inactive = CapturedPerkRules::compile(JsonNode());
@@ -253,6 +259,7 @@ TEST(CompiledMetamagicRules, PolicyFourRemainsDistinctAndPolicyFiveAddsOnlyOverf
 
 TEST(CompiledMetamagicRules, AllCompleteProfilesMatchReaderAndDetachFromChangedDefaults)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	for(const int version : {4, 5, 6})
 	{
 		auto source = metamagicProfile(version);
@@ -271,6 +278,7 @@ TEST(CompiledMetamagicRules, AllCompleteProfilesMatchReaderAndDetachFromChangedD
 
 TEST(CompiledMetamagicRules, InvalidProfilesRejectBeforeReplacingAnExistingOwner)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	std::vector<JsonNode> invalid;
 	const auto changed = [&](int version, const std::function<void(JsonNode &)> & mutate)
 	{
@@ -334,6 +342,7 @@ TEST(CompiledMetamagicRules, InvalidProfilesRejectBeforeReplacingAnExistingOwner
 
 TEST(CompiledMetamagicRules, NonObjectPolicyNodesRejectWithoutReplacingAnExistingOwner)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	JsonNode emptyArray;
 	emptyArray.Vector();
 	JsonNode populatedArray;
@@ -372,6 +381,7 @@ TEST(CompiledMetamagicRules, RetiredPoliciesCannotAcquireOverflowExecution)
 
 TEST(CompiledMetamagicRules, ExactCurrentAndHistoricalPerkHandlesBelongToTheirCapturedOwner)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	constexpr std::array historical{
 		MetamagicPerk::ConservedFormula, MetamagicPerk::ManaRecycling, MetamagicPerk::DisruptiveCasting, MetamagicPerk::PurgingFormula,
 		MetamagicPerk::SpellSculpting, MetamagicPerk::HexWeaving, MetamagicPerk::WidenSpell, MetamagicPerk::Matterbreaker,
@@ -409,6 +419,7 @@ TEST(CompiledMetamagicRules, ExactCurrentAndHistoricalPerkHandlesBelongToTheirCa
 
 TEST(CompiledMetamagicRules, ChangedDefaultsAndInactiveCapturesCannotReplaceExistingPolicy)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	auto source = perks();
 	const auto current = CapturedPerkRules::compile(source);
 	source["metamagicPolicy"]["damagePerMana"].Integer() = 999;
@@ -423,6 +434,7 @@ TEST(CompiledMetamagicRules, ChangedDefaultsAndInactiveCapturesCannotReplaceExis
 
 TEST(CompiledMetamagicEnergy, EveryInstalledDefinitionMatchesTheSameCapturedDocument)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	const auto source = magic();
 	const auto owner = CapturedRuleDocument::compile(CapturedRuleKind::WorldMagic, source);
 	const auto table = owner->metamagicEnergy();
@@ -437,6 +449,7 @@ TEST(CompiledMetamagicEnergy, EveryInstalledDefinitionMatchesTheSameCapturedDocu
 
 TEST(CompiledMetamagicEnergy, FamilyVariantsUseCapturedOrdinaryListedManaExactlyOnce)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	const auto source = magic();
 	const auto owner = CapturedRuleDocument::compile(CapturedRuleKind::WorldMagic, source);
 	const auto table = owner->metamagicEnergy();
@@ -456,6 +469,7 @@ TEST(CompiledMetamagicEnergy, FamilyVariantsUseCapturedOrdinaryListedManaExactly
 
 TEST(CompiledMetamagicEnergy, MissingFreeUnknownAndInternalSourcesCannotManufactureFuel)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	auto source = magic();
 	source["spells"]["core:haste"].Struct().erase("costs");
 	const CompiledMetamagicEnergy missing(source);
@@ -480,6 +494,7 @@ TEST(CompiledMetamagicEnergy, MissingFreeUnknownAndInternalSourcesCannotManufact
 
 TEST(CompiledMetamagicEnergy, IndependentWorldOwnersAndRepeatedQueriesCannotRefreshFromChangedDefaults)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	auto source = magic();
 	const CompiledMetamagicEnergy first(source);
 	const auto * original = first.fuelDefinition(SpellID::HASTE);
@@ -498,6 +513,7 @@ TEST(CompiledMetamagicEnergy, IndependentWorldOwnersAndRepeatedQueriesCannotRefr
 
 TEST(CompiledMetamagicEnergy, RawCallbackBoundaryAdmitsBeforePublishingAndDetachesItsInput)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	auto source = magic();
 	const auto compiled = CompiledMetamagicEnergy::compileRawBoundary(source);
 	ASSERT_NE(compiled->fuelDefinition(SpellID::HASTE), nullptr);
@@ -537,6 +553,7 @@ TEST(CompiledMetamagicRules, RepeatedSealedQueriesPerformNoAdmissionOrIdentifier
 
 TEST(CompiledMetamagicEnergy, CallbackOwnerRequiresExactDocumentIdentityAndLegacyFallbackIsScoped)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	::testing::NiceMock<MagicSource> source;
 	source.owner = CapturedRuleDocument::compile(CapturedRuleKind::WorldMagic, magic());
 	const auto trusted = captureMetamagicEnergy(source);
@@ -557,6 +574,7 @@ TEST(CompiledMetamagicEnergy, CallbackOwnerRequiresExactDocumentIdentityAndLegac
 
 TEST(CompiledMetamagicEnergy, TypedMemoryPreservesPolarityForFreeNonFuelAndFamilyVariants)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	auto rules = magic();
 	// Free enchantments remain known identities and cannot manufacture fuel.
 	rules["spells"]["core:haste"]["costs"].Vector() = {JsonNode(0), JsonNode(0), JsonNode(0), JsonNode(0)};
@@ -587,6 +605,7 @@ TEST(CompiledMetamagicEnergy, TypedMemoryPreservesPolarityForFreeNonFuelAndFamil
 
 TEST(CompiledMetamagicRules, PolicySixCapturesIndependentCoreProcessesAndOptionalRemoval)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	auto source = perks();
 	const auto owner = CapturedPerkRules::compile(source);
 	const auto & rules = owner->metamagic();
@@ -615,6 +634,7 @@ TEST(CompiledMetamagicRules, PolicySixCapturesIndependentCoreProcessesAndOptiona
 }
 TEST(CompiledMetamagicRules, ColdSpellClassificationSeparatesDamageDebuffsAndDisplacement)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	const auto owner = CapturedRuleDocument::compile(CapturedRuleKind::WorldMagic, magic());
 	const auto energy = owner->metamagicEnergy();
 	ASSERT_NE(energy, nullptr);
@@ -631,4 +651,69 @@ TEST(CompiledMetamagicRules, ColdSpellClassificationSeparatesDamageDebuffsAndDis
 	const auto count = energy->sourceResolutionCount();
 	for(int query = 0; query < 100; ++query) EXPECT_EQ(energy->identity(SpellID::SLOW), slow);
 	EXPECT_EQ(energy->sourceResolutionCount(), count);
+}
+
+TEST(CompiledMetamagicRules, DoubleCastBindsOnlyItsOwnRosterAndCapturedValues)
+{
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
+	const auto owner = CapturedPerkRules::compile(installedPerks());
+	const auto & rules = owner->metamagic();
+	ASSERT_NE(rules.doubleCastPolicy(), nullptr);
+	EXPECT_EQ(rules.policy(), nullptr);
+	for(size_t key = 0; key < static_cast<size_t>(MetamagicPerk::Count); ++key)
+		EXPECT_FALSE(rules.supports(static_cast<MetamagicPerk>(key))) << key;
+	for(size_t key = 0; key < static_cast<size_t>(DoubleCastPerk::Count); ++key)
+	{
+		const auto perk = static_cast<DoubleCastPerk>(key);
+		EXPECT_TRUE(rules.supports(perk)) << key;
+		const auto * definition = owner->catalogue().definition(rules.perk(perk));
+		ASSERT_NE(definition, nullptr) << key;
+		EXPECT_EQ(definition->requiredRank, key < 4 ? 1 : key < 8 ? 2 : 3);
+	}
+	EXPECT_THROW(rules.perk(DoubleCastPerk::Count), std::out_of_range);
+	EXPECT_TRUE(rules.followUpMustDiffer());
+	const auto all = static_cast<DoubleCastPerkSet>((1u << static_cast<unsigned>(DoubleCastPerk::Count)) - 1);
+	const auto bit = [](DoubleCastPerk perk) { return doubleCastPerkBit(perk); };
+	EXPECT_EQ(rules.maxUses(0, all, true), 0);
+	EXPECT_EQ(rules.maxUses(4, all, true), 0);
+	EXPECT_EQ(rules.maxUses(1, 0, false), 1);
+	EXPECT_EQ(rules.maxUses(2, 0, false), 2);
+	EXPECT_EQ(rules.maxUses(3, 0, true), 4);
+	EXPECT_EQ(rules.maxUses(1, bit(DoubleCastPerk::DeepReserves), false), 2);
+	EXPECT_EQ(rules.maxUses(3, bit(DoubleCastPerk::GrandWeaving), false), 5);
+	EXPECT_EQ(rules.maxUses(3, bit(DoubleCastPerk::DeepReserves) | bit(DoubleCastPerk::GrandWeaving), true), 7);
+	EXPECT_EQ(rules.arcaneWardShield(12, bit(DoubleCastPerk::ArcaneWard)), 60);
+	EXPECT_EQ(rules.arcaneWardShield(12, 0), 0);
+	EXPECT_EQ(rules.arcaneWardShield(std::numeric_limits<int>::max(), all), std::numeric_limits<int>::max());
+	EXPECT_EQ(rules.manaSiphonMana(bit(DoubleCastPerk::ManaSiphon)), 4);
+	EXPECT_EQ(rules.formulaReserveMana(bit(DoubleCastPerk::FormulaReserve)), 3);
+	EXPECT_EQ(rules.formulaReserveMana(bit(DoubleCastPerk::ManaSiphon)), 0);
+	for(const auto & [round, restores] : std::vector<std::pair<int, bool>>{{0, false}, {1, false}, {2, false}, {3, true}, {4, false}, {6, true}})
+		EXPECT_EQ(rules.arcaneCycleRestores(round, bit(DoubleCastPerk::ArcaneCycle)), restores) << round;
+	EXPECT_FALSE(rules.arcaneCycleRestores(3, 0));
+	EXPECT_EQ(rules.afterglowAdditionalRounds(bit(DoubleCastPerk::Afterglow)), 1);
+	EXPECT_EQ(rules.crescendoSpellPower(0, all), 0);
+	EXPECT_EQ(rules.crescendoSpellPower(3, bit(DoubleCastPerk::Crescendo)), 15);
+	EXPECT_EQ(rules.cleansingWeaveEffects(bit(DoubleCastPerk::CleansingWeave)), 1);
+	EXPECT_EQ(rules.spellstormManaReductionPercent(2, bit(DoubleCastPerk::Spellstorm)), 0);
+	EXPECT_EQ(rules.spellstormManaReductionPercent(3, bit(DoubleCastPerk::Spellstorm)), 25);
+	EXPECT_EQ(rules.spellstormManaReductionPercent(9, 0), 0);
+}
+
+TEST(CompiledMetamagicRules, CapturedOverkillProfilesNeverExecuteDoubleCast)
+{
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
+	const auto owner = CapturedPerkRules::compile(perks());
+	const auto & rules = owner->metamagic();
+	ASSERT_NE(rules.policy(), nullptr);
+	EXPECT_EQ(rules.doubleCastPolicy(), nullptr);
+	EXPECT_FALSE(rules.followUpMustDiffer());
+	const auto all = static_cast<DoubleCastPerkSet>((1u << static_cast<unsigned>(DoubleCastPerk::Count)) - 1);
+	for(int rank = 0; rank <= 3; ++rank)
+		EXPECT_EQ(rules.maxUses(rank, all, true), 0);
+	for(size_t key = 0; key < static_cast<size_t>(DoubleCastPerk::Count); ++key)
+		EXPECT_FALSE(rules.supports(static_cast<DoubleCastPerk>(key))) << key;
+	EXPECT_EQ(rules.arcaneWardShield(10, all), 0);
+	EXPECT_EQ(rules.spellstormManaReductionPercent(5, all), 0);
+	EXPECT_EQ(rules.removalChance(3, HeroTypeID::NONE), 40);
 }

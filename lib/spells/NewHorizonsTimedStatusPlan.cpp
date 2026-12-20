@@ -12,6 +12,7 @@
 #include "../battle/CBattleInfoCallback.h"
 #include "../battle/IBattleState.h"
 #include "../battle/StackEffectRefresh.h"
+#include "../battle/resistance/ResistanceAttack.h"
 #include "../bonuses/Bonus.h"
 #include "../bonuses/BonusList.h"
 #include "../bonuses/BonusParameters.h"
@@ -132,11 +133,17 @@ int32_t misfortuneChanceForCast(const spells::Mechanics & m)
 	return newHorizonsMagic::misfortuneChanceMultiplier(m.getEffectPower(), m.getSpellPowerCoefficientBasisPoints(), m.getEmpowerSpellBonusPercent(),
 		hero && hero->hasActivePerk("new-horizons:chaosMagic", "new-horizons:chaosMagic.misfortuneWeaver"));
 }
-int32_t chaosShieldReductionForCast(const spells::Mechanics & m)
+bool chaosShieldIgnoresPenetrationForCast(const spells::Mechanics & m)
 {
 	const auto * hero = m.getHeroCaster();
-	return newHorizonsMagic::shieldOfChaosReduction(m.getEffectPower(), m.getSpellPowerCoefficientBasisPoints(), m.getEmpowerSpellBonusPercent(),
-		hero && hero->hasActivePerk("new-horizons:chaosMagic", "new-horizons:chaosMagic.paradoxShield"));
+	const auto * state = m.battle() ? m.battle()->getBattle() : nullptr;
+	return hero && state && hero->hasActivePerk("new-horizons:chaosMagic", "new-horizons:chaosMagic.paradoxShield")
+		&& resistance::rulesActive(state->getMagicRules());
+}
+int32_t chaosShieldReductionForCast(const spells::Mechanics & m)
+{
+	return newHorizonsMagic::shieldOfChaosReduction(m.getEffectPower(), m.getSpellPowerCoefficientBasisPoints(),
+		m.getEmpowerSpellBonusPercent());
 }
 int64_t heavenlyGaleReductionForRecipient(const spells::Mechanics & m, const battle::Unit & unit)
 {

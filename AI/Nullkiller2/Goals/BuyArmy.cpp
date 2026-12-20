@@ -10,7 +10,9 @@
 #include "../StdInc.h"
 #include "BuyArmy.h"
 #include "../Helpers/LeadershipEvaluation.h"
+#include "../GovernorRecruitmentAI.h"
 #include "../../../lib/entities/hero/NewHorizonsLeadership.h"
+#include "../../../lib/entities/hero/HardLeadershipAdmission.h"
 #include "../../../lib/mapObjects/CGHeroInstance.h"
 #include "../../../lib/mapObjects/CGTownInstance.h"
 #include "../../../lib/spells/NewHorizonsMagic.h"
@@ -33,33 +35,22 @@ struct RecruitmentCandidate
 };
 
 std::vector<RecruitmentCandidate> buildRecruitmentCandidates(
-	AIGateway * aiGw, const CGTownInstance * town, int objid)
+	AIGateway * aiGw, const CGTownInstance * town)
 {
 	auto armyToBuy = aiGw->nullkiller->armyManager->getArmyAvailableToBuy(town->getUpperArmy(), town);
 	std::vector<RecruitmentCandidate> candidates;
 	candidates.reserve(armyToBuy.size());
 	for(const auto & creature : armyToBuy)
 	{
-		// The legacy extra town row is not Portal stock. Portal candidates below
-		// are scored directly from the real selected external dwelling.
+		// The legacy extra Portal row is not New Horizons recruitment stock.
 		if(newHorizonsMagic::rulesActive(aiGw->cc->getMagicRules()) && creature.level >= 0
 			&& static_cast<size_t>(creature.level) >= town->getTown()->creatures.size())
 			continue;
 		candidates.push_back({town, ObjectInstanceID::NONE, creature});
 	}
-
-	const auto * portalDwelling = aiGw->getBestPortalRecruitmentDwelling(town, town->getUpperArmy());
-	if(portalDwelling)
-	{
-		auto portalArmy = aiGw->nullkiller->armyManager->getArmyAvailableToBuy(
-			town->getUpperArmy(), portalDwelling);
-		for(const auto & creature : portalArmy)
-		{
-			if(objid != CreatureID::NONE && creature.creID.getNum() != objid)
-				continue;
-			candidates.push_back({portalDwelling, town->id, creature});
-		}
-	}
+	for(const auto * source : governedRecruitmentDwellings(*aiGw, *town))
+		for(const auto & creature : aiGw->nullkiller->armyManager->getArmyAvailableToBuy(town->getUpperArmy(), source))
+			candidates.push_back({source, town->id, creature});
 	return candidates;
 }
 }
@@ -90,8 +81,7 @@ void BuyArmy::accept(AIGateway * aiGw)
 
 	auto upgradeSuccessful = aiGw->makePossibleUpgrades(town);
 
-	auto candidates = buildRecruitmentCandidates(aiGw, town, objid);
-	bool portalSourceSelectionSubmitted = false;
+	auto candidates = buildRecruitmentCandidates(aiGw, town);
 
 	if(candidates.empty())
 	{
@@ -123,11 +113,6 @@ void BuyArmy::accept(AIGateway * aiGw)
 		{
 			if(!newHorizonsHeroes::planCommandRecruitment(*hero,
 				newHorizonsHeroes::commandArmySlots(*hero), ci.creID, ci.count)) continue;
-			if(candidate.portalTownId != ObjectInstanceID::NONE && !portalSourceSelectionSubmitted)
-			{
-				aiGw->selectPortalRecruitmentDwelling(town, candidate.source);
-				portalSourceSelectionSubmitted = true;
-			}
 			aiGw->cc->recruitCreatures(candidate.source, hero, ci.creID, ci.count, ci.level, candidate.portalTownId);
 			valueBought = leadershipAI::addPower(valueBought,
 				static_cast<uint64_t>(ci.count) * ci.creID.toCreature()->getAIValue());
@@ -138,6 +123,13 @@ void BuyArmy::accept(AIGateway * aiGw)
 			town->getUpperArmy(), ci.creID, ci.count);
 		auto capToRecruitmentDestination = [&]()
 		{
+			if(hero && newHorizonsHeroes::hardLeadership::active(*hero))
+			{
+				// The exact single-destination amount the server's planner admits.
+				ci.count = static_cast<int>(newHorizonsHeroes::hardLeadership::admissibleRecruitment(*hero,
+					newHorizonsHeroes::hardLeadership::slotsOf(*hero), ci.creID, ci.count));
+				return;
+			}
 			if(!capacity)
 				return;
 			if(!recruitmentDestination.validSlot())
@@ -191,11 +183,6 @@ void BuyArmy::accept(AIGateway * aiGw)
 			if (ci.count > 0 && (town->getUpperArmy()->stacksCount() < GameConstants::ARMY_SIZE
 				|| recruitmentDestination.validSlot())) //It is possible we don't scrap despite we wanted to due to not scrapping stacks that fit our faction
 			{
-				if(candidate.portalTownId != ObjectInstanceID::NONE && !portalSourceSelectionSubmitted)
-				{
-					aiGw->selectPortalRecruitmentDwelling(town, candidate.source);
-					portalSourceSelectionSubmitted = true;
-				}
 				aiGw->cc->recruitCreatures(candidate.source, town->getUpperArmy(), ci.creID, ci.count, ci.level,
 					candidate.portalTownId);
 				valueBought = leadershipAI::addPower(valueBought,

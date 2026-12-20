@@ -18,6 +18,8 @@ DLL_LINKAGE bool hasMark(const battle::Unit & target);
 DLL_LINKAGE bool needsProjection(const CBattleInfoCallback & battle, const BattleAttackInfo & attack);
 DLL_LINKAGE int creatureDefenseIgnorePercent(const CBattleInfoCallback & battle, const BattleAttackInfo & attack);
 DLL_LINKAGE int physicalProtectionIgnorePercent(const CBattleInfoCallback & battle, const BattleAttackInfo & attack);
+DLL_LINKAGE bool deniesRetaliation(const CBattleInfoCallback &, const BattleAttackInfo &);
+DLL_LINKAGE std::vector<Bonus> remaining(const CBattleInfoCallback &, const BattleAttackInfo &);
 DLL_LINKAGE std::vector<Bonus> consumed(const CBattleInfoCallback & battle, const BattleAttackInfo & attack);
 DLL_LINKAGE std::shared_ptr<Bonus> consecratingShot(const CBattleInfoCallback & battle, const BattleAttackInfo & attack);
 DLL_LINKAGE newHorizonsOrdinaryStrike::EffectPlan prepareReturn(const CBattleInfoCallback & battle,

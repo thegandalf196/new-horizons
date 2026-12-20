@@ -49,7 +49,7 @@ inline std::string text(const newHorizonsRealityWarp::PreparedExchange & prepare
 	const std::function<std::string(uint32_t)> & unitName,
 	const std::function<std::string(SpellID)> & spellName)
 {
-	std::string result = "Reality Warp\nAll spell-effect bundles are listed below. Strength, duration and original caster are preserved. Hostile targets may resist; if either resists, no bundle is exchanged.\n";
+	std::string result = "Reality Warp\nAll spell-effect bundles are listed below. Strength, duration and original caster are preserved. If a hostile target is immune to the spell, no bundle is exchanged.\n";
 	if(prepared.previews.empty())
 		result += "\nNeither stack has a spell-effect bundle to exchange (no effect).\n";
 	for(const auto & preview : prepared.previews)

@@ -9,12 +9,34 @@
  */
 #include "StdInc.h"
 #include "../../SpellPointTestUtils.h"
-#include "FocusFireFixture.h"
+#include "HistoricalOrderFixture.h"
+#include "HistoricalHasteFixture.h"
 
-class FocusFireLifecycleTest : public FocusFireFixture {};
+class FocusFireLifecycleTest : public FocusFireFixture
+{
+protected:
+	bool useHistoricalHaste = false;
+
+	void mapLoaded(CMap * loaded) override
+	{
+		TinyMapGameTest::mapLoaded(loaded);
+		// Keep the authored Focus Fire formula on a roster with a round-owned Order.
+		const JsonNode original(JsonPath::builtin("config/newHorizonsCombatV2"));
+		const JsonNode canonical(JsonPath::builtin("config/newHorizonsCombatV3"));
+		auto rules = canonical["combat"]["heroCommands"];
+		auto & focus = rules["commands"]["focusFire"];
+		focus = original["combat"]["heroCommands"]["commands"]["focusFire"];
+		focus["effects"]["rangedDamagePercent"]["base"].Integer() = focusBase;
+		ASSERT_TRUE(heroCommands::isCanonicalRules(rules));
+		historicalOrderTest::install(*loaded, rules);
+		if(useHistoricalHaste)
+			loaded->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, historicalHasteMagicRules());
+	}
+};
 
 TEST_F(FocusFireLifecycleTest, ValidSpellExcludesFocusFire)
 {
+	useHistoricalHaste = true;
 	ASSERT_NO_FATAL_FAILURE(prepareFocus());
 	giveArtifact(attackerSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
 	attackerSideHero->addSpellToSpellbook(SpellID::HASTE);
@@ -28,6 +50,7 @@ TEST_F(FocusFireLifecycleTest, ValidSpellExcludesFocusFire)
 
 TEST_F(FocusFireLifecycleTest, FocusFireExcludesAnOtherwiseLegalSpellWithoutManaCost)
 {
+	useHistoricalHaste = true;
 	ASSERT_NO_FATAL_FAILURE(prepareFocus());
 	giveArtifact(attackerSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
 	attackerSideHero->addSpellToSpellbook(SpellID::HASTE);

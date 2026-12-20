@@ -71,5 +71,5 @@ std::string CLevelWindow::perkHeaderText() const
 void CLevelWindow::refreshPerkDescription(size_t index)
 {
 	if(perkDescription && index < perks.size())
-		perkDescription->setText(perks[index].description);
+		perkDescription->setText(newHorizonsPerkHelp::governorAwareText(hero, perks[index].description));
 }

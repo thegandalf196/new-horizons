@@ -32,7 +32,13 @@ bool enabled(const JsonNode & rules)
 {
 	const auto & policy = rules["divineMandatePolicy"];
 	return policy.isStruct() && policy["version"].getType() == JsonNode::JsonType::DATA_INTEGER
-		&& policy["version"].Integer() == 3;
+		&& (policy["version"].Integer() == 3 || policy["version"].Integer() == 4);
+}
+
+bool chosenPrayers(const JsonNode & rules)
+{
+	const auto & policy = rules["divineMandatePolicy"];
+	return enabled(rules) && policy["version"].Integer() == 4 && policy["chosen"].isBool() && policy["chosen"].Bool();
 }
 
 Policy capturePolicy(const CGHeroInstance * hero)
@@ -44,6 +50,7 @@ Policy capturePolicy(const CGHeroInstance * hero)
 	const auto & authored = hero->getPerkState().getRules()["divineMandatePolicy"];
 	result.rankFaithBonus = static_cast<int>(authored["potencyFaithBonusByRank"].Vector().at(result.rank).Integer());
 	result.ferventAdditionalFaith = static_cast<int>(authored["ferventInvocationAdditionalFaith"].Integer());
+	result.chosen = chosenPrayers(hero->getPerkState().getRules());
 	static constexpr std::array<const char *, 10> keys = {
 		"enduringPrayer", "joyfulDevotion", "fearlessAdvance", "unshakableFaith",
 		"communionOfSaints", "righteousSentence", "ferventInvocation", "sacredAccord",
@@ -90,7 +97,7 @@ Values values(int faith, const Policy & policy, int distinctPrayers)
 	result.attributes = amplify(1 + safeFaith / 150, 3);
 	result.moraleLuck = result.attributes + (policy.has(Perk::JOYFUL_DEVOTION) ? 1 : 0);
 	result.retaliationReductionBP = amplify(2000 + safeFaith * 10, 6000);
-	result.resistanceBP = amplify(1000 + safeFaith * 5, 4000);
+	result.resistanceBP = amplify(1000 + safeFaith * 5, 2500);
 	result.redemptionConversionBP = amplify(1000 + safeFaith * 10, 5000);
 	result.casualtyCeilingBP = 10000 - amplify(3000 + safeFaith * 5, 6000);
 	result.judgmentBP = amplify(500 + safeFaith * 5, 2500);

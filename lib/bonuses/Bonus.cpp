@@ -9,6 +9,7 @@
  */
 
 #include "StdInc.h"
+#include "../json/JsonBonusFortressParameters.h"
 #include "../battle/PassiveDivineMandateVanguard.h"
 #include "../battle/CommandArmyBonuses.h"
 #include "../spells/NewHorizonsDivineRetribution.h"
@@ -46,6 +47,7 @@
 #include "../battle/NewHorizonsGraveDust.h"
 #include "../constants/StringConstants.h"
 #include "../entities/hero/CHero.h"
+#include "../entities/hero/NewHorizonsFortressSpecialties.h"
 #include "../modding/ModUtility.h"
 #include "../texts/CGeneralTextHandler.h"
 
@@ -125,12 +127,16 @@ std::string Bonus::Description(const IGameInfoCallback * cb, std::optional<si32>
 
 JsonNode Bonus::toJsonNode() const
 {
+	if(spellApplicationOrder < 0 || (spellApplicationOrder != 0 && source != BonusSource::SPELL_EFFECT))
+		throw std::runtime_error("Invalid spell-group application chronology");
 	if(!hasValidStatusMetadata())
 		throw std::runtime_error("Invalid bonus status metadata");
 	JsonNode root;
 	if(abilityDescriptor) root["abilityProvenance"] = abilityDescriptor->toJson();
 	if(appliedByEnemy)
 		root["appliedByEnemy"].Bool() = true;
+	if(spellApplicationOrder != 0)
+		root["spellApplicationOrder"].Integer() = spellApplicationOrder;
 	if(spellCasterOwner != PlayerColor::CANNOT_DETERMINE)
 		root["spellCasterOwner"].Integer() = spellCasterOwner.getNum();
 	if(!statusTags.empty())
@@ -155,7 +161,7 @@ JsonNode Bonus::toJsonNode() const
 	if(subtype != BonusSubtypeID())
 		root["subtype"].String() = subtype.toString();
 	if(parameters)
-		root["addInfo"] = parameters->toJsonNode();
+		root["addInfo"] = JsonBonusFortressParameters::toJson(*this);
 	if(source != BonusSource::OTHER)
 		root["sourceType"].String() = vstd::findKey(bonusSourceMap, source);
 	if(targetSourceType != BonusSource::OTHER)
@@ -185,22 +191,6 @@ JsonNode Bonus::toJsonNode() const
 	if(hidden)
 		root["hidden"].Bool() = hidden;
 	return root;
-}
-
-void Bonus::convertAddInfo(const std::vector<int> & oldAddInfo)
-{
-	if (oldAddInfo.size() > 1)
-		parameters = std::make_shared<BonusParameters>(oldAddInfo);
-
-	if (oldAddInfo.size() == 1 && oldAddInfo[0] != -1)
-	{
-		if (type == BonusType::SPECIAL_UPGRADE || type == BonusType::UNUSED_TRANSMUTATION)
-			parameters = std::make_shared<BonusParameters>(CreatureID(oldAddInfo[0]));
-		else if (type == BonusType::UNUSED_DEATH_STARE)
-			parameters = std::make_shared<BonusParameters>(SpellID(oldAddInfo[0]));
-		else
-			parameters = std::make_shared<BonusParameters>(oldAddInfo[0]);
-	}
 }
 
 Bonus::Bonus(BonusDuration::Type Duration, BonusType Type, BonusSource Src, si32 Val, BonusSourceID ID)
@@ -372,6 +362,8 @@ void validateDivinePayoutSerialization(const Bonus & bonus, BonusSerializationCo
 
 void validateVanguardRiderSerialization(const Bonus & bonus, BonusSerializationContext context)
 {
+	if(newHorizonsPrismaticVanguard::isEffect(&bonus) && bonus.val > 100 && !context.confluxSpecialtiesSupported)
+		throw std::runtime_error("Scaled Prismatic Vanguard requires the Conflux specialty format");
 	if(!newHorizonsPassiveDivineMandate::isVanguardRiderEntitlement(bonus))
 		return;
 	newHorizonsPassiveDivineMandate::validateVanguardRiderEntitlement(bonus);
@@ -396,6 +388,9 @@ void validateUnsupportedOwnedBonuses(const Bonus * root, const BonusParameters *
 		const auto * bonus = pending.back();
 		pending.pop_back();
 		if(!visited.insert(bonus).second) continue;
+		if(bonus->spellApplicationOrder < 0 || (bonus->spellApplicationOrder != 0
+			&& (bonus->source != BonusSource::SPELL_EFFECT || !context.factionSupportEquipmentSupported)))
+			throw std::runtime_error("Cannot serialize nested spell-group application chronology");
 		if(bonus->abilityDescriptor)
 		{
 			bonus->abilityDescriptor->validate();
@@ -403,6 +398,7 @@ void validateUnsupportedOwnedBonuses(const Bonus * root, const BonusParameters *
 				throw std::runtime_error("Nested Creature Ability provenance requires format1164");
 		}
 		validateCommandArmySerialization(*bonus, context);
+		newHorizonsHeroes::validateFortressBonusSerialization(*bonus, context);
 		const bool stonecaller = newHorizonsCreatureSpecialtyCapabilities::isStonecallerShooterProfile(*bonus);
 		(void)newHorizonsAttackControllers::isCripple(bonus);
 		(void)newHorizonsStun::isMarker(bonus);
@@ -444,6 +440,9 @@ bool Bonus::isExtendedOrdinarySpecialtyEffect() const
 
 void Bonus::validateAdjacencyCapabilitySerialization(BonusSerializationContext context) const
 {
+	if(spellApplicationOrder < 0 || (spellApplicationOrder != 0
+		&& (source != BonusSource::SPELL_EFFECT || !context.factionSupportEquipmentSupported)))
+		throw std::runtime_error("Cannot serialize spell-group application chronology");
 	if(abilityDescriptor)
 	{
 		abilityDescriptor->validate();
@@ -451,6 +450,7 @@ void Bonus::validateAdjacencyCapabilitySerialization(BonusSerializationContext c
 			throw std::runtime_error("Creature Ability provenance requires format1164");
 	}
 	validateCommandArmySerialization(*this, context);
+	newHorizonsHeroes::validateFortressBonusSerialization(*this, context);
 	const bool stonecaller = newHorizonsCreatureSpecialtyCapabilities::isStonecallerShooterProfile(*this);
 	(void)newHorizonsAttackControllers::isCripple(this);
 	(void)newHorizonsStun::isMarker(this);
@@ -477,7 +477,8 @@ void Bonus::validateAdjacencyCapabilitySerialization(BonusSerializationContext c
 	if(context.adjacencyFiltersSupported && context.ordinaryRangedSpecialtiesSupported
 		&& context.ordinaryMaintenanceSpecialtiesSupported && context.ordinaryCombatSpecialtiesSupported
 		&& context.extendedOrdinarySpecialtiesSupported && context.passiveFactionSkillsSupported
-		&& context.nativeRulesRedesignSupported && context.commandAuthoritySupported && context.creatureAbilityProvenanceSupported)
+		&& context.nativeRulesRedesignSupported && context.commandAuthoritySupported && context.creatureAbilityProvenanceSupported
+		&& context.factionSupportEquipmentSupported)
 	{
 		if(limiter) limiter->validateBonusTypeSerialization(true, context.extendedOrdinarySpecialtiesSupported);
 		return;
@@ -490,6 +491,7 @@ void BonusParameters::validateAdjacencyCapabilitySerialization(BonusSerializatio
 	if(context.adjacencyFiltersSupported && context.ordinaryRangedSpecialtiesSupported
 		&& context.ordinaryMaintenanceSpecialtiesSupported && context.ordinaryCombatSpecialtiesSupported
 		&& context.extendedOrdinarySpecialtiesSupported && context.passiveFactionSkillsSupported
-		&& context.nativeRulesRedesignSupported && context.commandAuthoritySupported && context.creatureAbilityProvenanceSupported) return;
+		&& context.nativeRulesRedesignSupported && context.commandAuthoritySupported && context.creatureAbilityProvenanceSupported
+		&& context.factionSupportEquipmentSupported) return;
 	validateUnsupportedOwnedBonuses(nullptr, this, context);
 }

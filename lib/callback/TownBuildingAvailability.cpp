@@ -7,10 +7,13 @@
 #include "CGameInfoCallback.h"
 #include "../CPlayerState.h"
 #include "../IGameSettings.h"
+#include "../entities/building/CBuilding.h"
 #include "../entities/faction/CTownHandler.h"
 #include "../gameState/CGameState.h"
 #include "../mapObjects/CGTownInstance.h"
+#include "../mapObjects/GovernorProjectExpansion.h"
 #include "../mapObjects/NewHorizonsEstatesPolicy.h"
+#include "../mapObjects/TownDevelopment.h"
 #include "../mapping/CMap.h"
 
 EBuildingState CGameInfoCallback::canBuildStructure( const CGTownInstance *t, BuildingID ID ) const
@@ -30,6 +33,10 @@ EBuildingState CGameInfoCallback::canBuildStructure( const CGTownInstance *t, Bu
 	//can we build it?
 	if(vstd::contains(t->forbiddenBuildings, ID))
 		return EBuildingState::FORBIDDEN; //forbidden
+
+	// The server never constructs special buildings on request, e.g. the retired Garden of Life
+	if(t->getTown()->buildings.at(ID)->mode == CBuilding::BUILD_SPECIAL)
+		return EBuildingState::FORBIDDEN;
 
 	auto possiblyNotBuiltTest = [&](const BuildingID & id) -> bool
 	{
@@ -72,7 +79,10 @@ EBuildingState CGameInfoCallback::canBuildStructure( const CGTownInstance *t, Bu
 	if (!t->genBuildingRequirements(ID).test(buildTest))
 		return EBuildingState::PREREQUIRES;
 
-	if(t->built >= getSettings().getInteger(EGameSettings::TOWNS_BUILDINGS_PER_TURN_CAP))
+	if(!newHorizonsTowns::meetsConstructionLevel(*t, *t->getTown()->buildings.at(ID)))
+		return EBuildingState::TOWN_LEVEL_REQUIRED;
+
+	if(t->built >= newHorizonsGovernors::dailyBuildingOrderCap(*t))
 		return EBuildingState::CANT_BUILD_TODAY; //building limit
 
 	//checking resources

@@ -8,6 +8,7 @@
 #include "NewHorizonsMagic.h"
 #include "NewHorizonsSpellAvailability.h"
 #include "NewHorizonsCrossSchoolFormula.h"
+#include "NewHorizonsInfernoSpecialties.h"
 #include "NewHorizonsSpellcraft.h"
 #include "../battle/CBattleInfoCallback.h"
 #include "../battle/IBattleState.h"
@@ -15,6 +16,7 @@
 #include "../battle/NewHorizonsDivineMandate.h"
 #include "../mapObjects/CGHeroInstance.h"
 #include "../mapObjects/CGTownInstance.h"
+#include "../mapObjects/GovernorFactionProjects.h"
 namespace newHorizonsMagic
 {
 namespace
@@ -54,7 +56,10 @@ HeroSpellCastContext heroSpellCastContext(const CGHeroInstance & hero, const CSp
 		result.counterpressure = newHorizonsMagic::SPELLCRAFT_COUNTERPRESSURE_BONUS_PERCENT;
 
 	if(battleInfo && battleInfo->getSideHero(casterSide) == &hero)
+		{
 		result.crossSchool = newHorizonsCrossSchoolFormula::bonusPercent(*battleInfo, casterSide, spell.getId());
+		result.kindling = !automaticHeroCast ? infernoSpellSpecialties::kindlingBonusBasisPoints(*battleInfo, casterSide, spell.getId()) : 0;
+	}
 
 	const int spellLevel = battleInfo ? callback.battleGetSpellLevel(spell.getId()) : 0;
 	if(battleInfo && battleInfo->getSideHero(casterSide) == &hero
@@ -83,6 +88,7 @@ int32_t brimstoneSpellPowerBonus(const CGHeroInstance & hero, const CBattleInfoC
 	const auto * defendedTown = callback.battleGetDefendedTown();
 	return rulesActive(hero.getMagicRules()) && defendedTown && defendedTown->getFactionID() == FactionID::INFERNO
 		&& defendedTown->hasBuilt(BuildingID::SPECIAL_2)
-		&& callback.battleGetFightingHero(BattleSide::DEFENDER) == &hero ? 20 : 0;
+		&& callback.battleGetFightingHero(BattleSide::DEFENDER) == &hero
+		? newHorizonsGovernors::factionBrimstoneSpellPowerBonus(*defendedTown) : 0;
 }
 }

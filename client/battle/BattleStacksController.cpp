@@ -21,7 +21,14 @@
 #include "BattleWindow.h"
 #include "CreatureAnimation.h"
 #include "FrozenStatusPresentation.h"
+#include "SupportMachineArt.h"
+#include "../../lib/battle/SupportMachineMarkers.h"
+#include "../../lib/battle/NewHorizonsForestAmbush.h"
+#include "../../lib/battle/NewHorizonsSylvanAmbush.h"
 #include "../../lib/entities/hero/NewHorizonsLeadership.h"
+#include "../../lib/entities/artifact/CArtifact.h"
+#include "../../lib/entities/artifact/CArtifactInstance.h"
+#include "../../lib/mapObjects/CGHeroInstance.h"
 
 #include "../CPlayerInterface.h"
 #include "../GameEngine.h"
@@ -144,7 +151,7 @@ void BattleStacksController::collectRenderableObjects(BattleRenderer & renderer)
 
 		if (stackNeedsAmountBox(stack))
 		{
-			renderer.insert(EBattleFieldLayer::STACK_AMOUNTS, location, [this, stack]( BattleRenderer::RendererRef renderer ){
+			renderer.insert(EBattleFieldLayer::STACK_AMOUNTS, supportMachineArt::amountTile(*stack, location), [this, stack]( BattleRenderer::RendererRef renderer ){
 				showStackAmountBox(renderer, stack);
 			});
 		}
@@ -361,7 +368,10 @@ void BattleStacksController::stackAdded(const CStack * stack, bool instant)
 	else
 	{
 		const CCreature *creature = stack->unitType();
-		stackAnimation[stack->unitId()] = AnimationControls::getAnimation(creature);
+		const auto variant = supportMachineArt::variant(*owner.getBattle(), *stack);
+		stackAnimation[stack->unitId()] = AnimationControls::getAnimation(creature, variant);
+		if(const auto frames = supportMachineArt::registration(variant))
+			stackAnimation[stack->unitId()]->setFrameRegistration(frames->margins, frames->canvas);
 		stackAnimationCreature[stack->unitId()] = creature->getId();
 		stackAnimation[stack->unitId()]->onAnimationReset += std::bind(&onAnimationFinished, stack, stackAnimation[stack->unitId()]);
 		stackAnimation[stack->unitId()]->pos.h = stackAnimation[stack->unitId()]->getHeight();
@@ -392,8 +402,8 @@ void BattleStacksController::setActiveStack(const CStack *stack)
 
 bool BattleStacksController::stackNeedsAmountBox(const CStack * stack) const
 {
-	//do not show box for singular war machines, stacked war machines with box shown are supported as extension feature
-	if(stack->hasBonusOfType(BonusType::SIEGE_WEAPON) && stack->getCount() == 1)
+	//do not show box for singular war machines (a Cart or Tent shows its hit markers instead)
+	if(stack->hasBonusOfType(BonusType::SIEGE_WEAPON) && stack->getCount() == 1 && !supportMachineMarkers::isMarkerMachine(*stack))
 		return false;
 
 	if(!stack->alive())
@@ -440,26 +450,18 @@ std::shared_ptr<IImage> BattleStacksController::getStackAmountBox(const CStack *
 void BattleStacksController::showStack(Canvas & canvas, const CStack * stack)
 {
 	const bool physicallyFrozen = stack->alive() && newHorizonsFrozen::isFrozen(*stack);
-	const auto appearance = battleStackColorPresentation::appearance(stack,
-		stack->unitType()->getJsonKey(), physicallyFrozen, stackFilterEffects);
+	// Plain unit state only: Sylvan Tactics Concealment or Ivor's Forest Ambush.
+	const bool concealed = newHorizonsSylvanAmbush::concealed(stack) || newHorizonsForestAmbush::concealed(stack);
+	const auto appearance = battleStackColorPresentation::appearance(stack, stack->unitType()->getJsonKey(),
+		physicallyFrozen, stackFilterEffects, concealed ? &battleStackColorPresentation::CONCEALED_LOOK : nullptr);
 
-	stackAnimation[stack->unitId()]->nextFrame(canvas, appearance.color, appearance.transparency, facingRight(stack));
+	auto & animation = *stackAnimation[stack->unitId()];
+	animation.nextFrame(canvas, appearance.color, appearance.transparency, facingRight(stack));
+	if(appearance.overlayTransparency != 0) // concealed only: the green layer over its own colours
+		animation.nextFrame(canvas, appearance.overlayColor, appearance.overlayTransparency, facingRight(stack));
 	const auto feedback = frozenShatterFeedback.find(stack->unitId());
 	if(feedback != frozenShatterFeedback.end())
-	{
-		const auto & shattered = feedback->second;
-		const auto center = shattered.bounds.center();
-		const int distance = 5 + static_cast<int>(shattered.elapsedMilliseconds) / 14;
-		const ColorRGBA ice(200, 237, 255, static_cast<uint8_t>(255 - shattered.elapsedMilliseconds * 255 / 550));
-		const std::array<Point, 6> directions{{Point(0, -2), Point(2, -1), Point(2, 1), Point(0, 2), Point(-2, 1), Point(-2, -1)}};
-		for(const auto & direction : directions)
-		{
-			const auto shard = center + Point(direction.x * distance, direction.y * distance);
-			canvas.drawLine(shard + Point(-2, -4), shard + Point(3, 0), ice, ice);
-			canvas.drawLine(shard + Point(3, 0), shard + Point(-1, 4), ice, ice);
-			canvas.drawLine(shard + Point(-1, 4), shard + Point(-2, -4), ice, ice);
-		}
-	}
+		newHorizonsFrozenPresentation::drawShatterShards(canvas, feedback->second.bounds, feedback->second.elapsedMilliseconds);
 }
 
 void BattleStacksController::tick(uint32_t msPassed)
@@ -688,106 +690,6 @@ void BattleStacksController::stackMoved(const CStack *stack, const BattleHexArra
 	owner.waitForAnimations();
 }
 
-bool BattleStacksController::shouldAttackFacingRight(const CStack * attacker, const CStack * defender)
-{
-	bool mustReverse = owner.getBattle()->isToReverse(attacker, defender);
-
-	if (attacker->unitSide() == BattleSide::ATTACKER)
-		return !mustReverse;
-	else
-		return mustReverse;
-}
-
-void BattleStacksController::stackAttacking( const StackAttackInfo & info )
-{
-	owner.checkForAnimations();
-	stageAerialExcursion(info);
-
-	auto attacker    = info.attacker;
-	auto defender    = info.defender;
-	auto tile        = info.tile;
-	auto spellEffect = info.spellEffect;
-	bool needsReverse = false;
-
-	const bool longWeaponMelee = (attacker->hasBonusOfType(BonusType::LONG_WEAPON)
-		|| attacker->hasBonusOfType(BonusType::LONG_REACH))
-		&& !owner.getBattle()->isMeleeAttackPossible(attacker, defender);
-
-	if (info.indirectAttack || longWeaponMelee)
-	{
-		needsReverse = shouldRotate(attacker, attacker->position, info.tile);
-	}
-	else
-	{
-		needsReverse = shouldAttackFacingRight(attacker, defender) != facingRight(attacker);
-	}
-
-	if (needsReverse && !info.aerialExcursion)
-	{
-		owner.addToAnimationStage(EAnimationEvents::MOVEMENT, [this, attacker]()
-		{
-			addNewAnim(new ReverseAnimation(owner, attacker, attacker->getPosition()));
-		});
-	}
-
-	if(info.lucky)
-	{
-		owner.addToAnimationStage(EAnimationEvents::BEFORE_HIT, [this, attacker, info]() {
-			owner.appendBattleLog(info.attacker->formatGeneralMessage(-45, &GAME->translator()));
-			owner.effectsController->displayEffect(EBattleEffect::GOOD_LUCK, AudioPath::builtin("GOODLUCK"), attacker->getPosition());
-		});
-	}
-
-	if(info.unlucky)
-	{
-		owner.addToAnimationStage(EAnimationEvents::BEFORE_HIT, [this, attacker, info]() {
-			owner.appendBattleLog(info.attacker->formatGeneralMessage(-44, &GAME->translator()));
-			owner.effectsController->displayEffect(EBattleEffect::BAD_LUCK, AudioPath::builtin("BADLUCK"), attacker->getPosition());
-		});
-	}
-
-	if(info.deathBlow)
-	{
-		if (defender)
-		{
-			owner.addToAnimationStage(EAnimationEvents::BEFORE_HIT, [this, defender, info]() {
-				owner.appendBattleLog(info.attacker->formatGeneralMessage(365, &GAME->translator()));
-				owner.effectsController->displayEffect(EBattleEffect::DEATH_BLOW, AudioPath::builtin("DEATHBLO"), defender->getPosition());
-			});
-		}
-
-		for(auto elem : info.secondaryDefender)
-		{
-			owner.addToAnimationStage(EAnimationEvents::BEFORE_HIT, [this, elem]() {
-				owner.effectsController->displayEffect(EBattleEffect::DEATH_BLOW, elem->getPosition());
-			});
-		}
-	}
-
-	owner.addToAnimationStage(EAnimationEvents::ATTACK, [this, attacker, tile, defender, info]()
-	{
-		if (info.indirectAttack)
-		{
-			addNewAnim(new ShootingAnimation(owner, attacker, tile, defender, info.focusMagicRanged, info.focusMagicConverted));
-		}
-		else
-		{
-			addNewAnim(new MeleeAttackAnimation(owner, attacker, tile, defender, info.playCustomAnimation,
-				info.aerialExcursion ? info.aerialExcursion->landing : BattleHex::INVALID));
-		}
-	});
-
-	if (info.spellEffect != SpellID::NONE)
-	{
-		owner.addToAnimationStage(EAnimationEvents::HIT, [this, spellEffect, tile]()
-		{
-			owner.displaySpellHit(spellEffect.toSpell(), tile);
-		});
-	}
-
-	//return, animation playback will be handled by stacksAreAttacked
-}
-
 bool BattleStacksController::shouldRotate(const CStack * stack, const BattleHex & oldPos, const BattleHex & nextHex) const
 {
 	Point begPosition = getStackPositionAtHex(oldPos,stack);
@@ -820,8 +722,7 @@ void BattleStacksController::endAction(const BattleAction & action)
 	owner.executeStagedAnimations();
 	owner.waitForAnimations();
 
-	stackAmountBoxHidden.clear();
-	displayedStackSnapshot.clear();
+	clearPresentationSnapshots();
 
 	owner.windowObject->blockUI(activeStack == nullptr);
 	removeExpiredColorFilters();
@@ -832,46 +733,6 @@ void BattleStacksController::startAction(const BattleAction & action)
 	// if timer run out and we did not act in time - deactivate current stack
 	setActiveStack(nullptr);
 	removeExpiredColorFilters();
-}
-
-void BattleStacksController::stackActivated(const CStack *stack)
-{
-	stackToActivate = stack;
-	owner.waitForAnimations();
-	logAnim->debug("Activating next stack");
-	owner.activateStack();
-}
-
-void BattleStacksController::deactivateStack()
-{
-	if (!activeStack) {
-		return;
-	}
-	stackToActivate = activeStack;
-	setActiveStack(nullptr);
-}
-
-void BattleStacksController::activateStack()
-{
-	if ( !currentAnimations.empty())
-		return;
-
-	if ( !stackToActivate)
-		return;
-
-	owner.trySetActivePlayer(owner.getBattle()->battleGetActionController(stackToActivate));
-
-	setActiveStack(stackToActivate);
-	stackToActivate = nullptr;
-
-	const CStack * s = getActiveStack();
-	if(!s)
-		return;
-}
-
-const CStack* BattleStacksController::getActiveStack() const
-{
-	return activeStack;
 }
 
 bool BattleStacksController::facingRight(const CStack * stack) const
@@ -1063,7 +924,7 @@ std::vector<const CStack *> BattleStacksController::selectHoveredStacks()
 	stacks.push_back(target);
 
 	// affected units by multi-hex attacks
-	if(owner.getBattle()->battleCanAttackHex(activeStack, hoveredHex) && owner.getBattle()->battleCanAttackUnitAction(activeStack, target))
+	if(owner.getBattle()->battleCanAttackHex(owner.fieldController->getMeleeSourceHexes(), activeStack, hoveredHex) && owner.getBattle()->battleCanAttackUnitAction(activeStack, target))
 	{
 		const bool allowLongWeapon = owner.actionsController->currentActionUsesLongWeapon(hoveredHex);
 		BattleHex fromHex = owner.getBattle()->fromWhichHexAttack(activeStack, hoveredHex, owner.fieldController->selectAttackDirection(hoveredHex), allowLongWeapon);

@@ -279,6 +279,8 @@ void TurnOrderProcessor::doStartPlayerTurn(PlayerColor which)
 
 	actingPlayers.insert(which);
 	awaitingPlayers.erase(which);
+	if(!wasAlreadyActing)
+		gameHandler->advanceCaravans(which);
 
 	PlayerStartsTurn pst;
 	pst.player = which;

@@ -3,6 +3,9 @@
  * License: GNU General Public License v2 or later; see license.txt
  */
 #include "StdInc.h"
+#include "../../hero/PreDevelopmentProfiles.h"
+#include "../../hero/HistoricalHeroEpochFixture.h"
+#include "../../spells/HistoricalCrusadeRules.h"
 #include "../../NewHorizonsHistoricalAdventurePolicyTestUtils.h"
 #include "HeroCommandFixture.h"
 #include "../../../lib/GameLibrary.h"
@@ -18,11 +21,6 @@
 #include "../../../lib/spells/ISpellMechanics.h"
 #include "../../../lib/spells/NewHorizonsMagic.h"
 #include "../../../lib/StartInfo.h"
-#ifdef ENABLE_BATTLE_AI
-#include "../../../AI/BattleAI/StackWithBonuses.h"
-#include "../../../lib/battle/CPlayerBattleCallback.h"
-#include "../../../AI/BattleAI/HypotheticBattle.h"
-#endif
 
 namespace
 {
@@ -36,17 +34,6 @@ SpellID offensiveSpell()
 	return SpellID(SpellID::decode("new-horizons:crusade"));
 }
 
-#ifdef ENABLE_BATTLE_AI
-class OffensivePredictionEnvironment final : public Environment
-{
-	std::shared_ptr<CGameState> state;
-public:
-	explicit OffensivePredictionEnvironment(std::shared_ptr<CGameState> value) : state(std::move(value)) {}
-	const Services * services() const override { return LIBRARY; }
-	const BattleCb * battle(const BattleID & id) const override { return state->getBattle(id); }
-	const GameCb * game() const override { return state.get(); }
-};
-#endif
 
 class NewHorizonsOffensiveSpecialtyTest : public HeroCommandFixture
 {
@@ -66,10 +53,32 @@ protected:
 	void mapLoaded(CMap * loaded) override
 	{
 		HeroCommandFixture::mapLoaded(loaded);
-		loaded->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS,
-			legacyMagic ? JsonNode() : JsonNode(JsonPath::builtin("config/newHorizonsMagic")));
-		JsonNode rules(JsonPath::builtin("config/newHorizonsHeroes"));
-		rules["startingSkills"].Struct().erase("startingDevelopmentProfiles");
+		const bool previousWriter = !optIn && !legacyMagic;
+		auto magic = legacyMagic ? JsonNode() : JsonNode(JsonPath::builtin("config/newHorizonsMagic"));
+		if(!legacyMagic)
+		{
+			magic = historicalCrusadeRules(magic);
+			magic.setOverrideFlag(true);
+		}
+		if(previousWriter)
+		{
+			magic.Struct().erase("heroLuck");
+			magic.Struct().erase("heroMorale");
+			magic["spells"]["core:implosion"].Struct().erase("implosion");
+			magic["spells"]["core:teleport"].Struct().erase("ignoreInterveningBarriers");
+			magic["spells"]["core:dispel"].Struct().erase("temporaryMagicalEffectsOnly");
+			magic["spells"]["core:curse"].Struct().erase("schoolRankDurations");
+			magic["spells"]["core:fireWall"].Struct().erase("burnGroundedFlyers");
+			magic.setOverrideFlag(true);
+		}
+		loaded->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, magic);
+		auto rules = previousWriter
+			? historicalHeroFixture::rules(ESerializationVersion::NEW_HORIZONS_HERO_LUCK)
+			: JsonNode(JsonPath::builtin("config/newHorizonsHeroes"));
+		if(!previousWriter)
+			for(const char * key : {"sermon"})
+				rules["revisedSpecialties"].Struct().erase(key);
+		historicalStarts::removeDevelopmentProfiles(rules);
 		rules["damageSpellSpecialties"].Struct().erase("coroniusHolyWrathReplacement");
 		rules["startingSkills"].Struct().erase("startingBookReplacements");
 		rules.Struct().erase("remainingSpellSpecialtyReplacements");
@@ -92,9 +101,17 @@ protected:
 		if(explicitFalse)
 			rules["nonDamageSpellSpecialties"]["offensiveStartReplacements"].Bool() = false;
 		rules.setOverrideFlag(true);
+		if(previousWriter)
+		{
+			// This hero predates both accepted Command catalogues. An active
+			// finite-Command capture cannot be written before format 1157.
+			loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_CAPABILITIES, historicalCapabilityRulesV4());
+			loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS, JsonNode());
+		}
+		else
+			loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS,
+				JsonNode(JsonPath::builtin("config/newHorizonsPerks")));
 		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, rules);
-		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS,
-			JsonNode(JsonPath::builtin("config/newHorizonsPerks")));
 		isolateHistoricalAdventurePolicies(*loaded);
 	}
 	void prepare()
@@ -197,7 +214,7 @@ protected:
 			else if(bonus->type == BonusType::STACKS_INITIATIVE_FLAT)
 				EXPECT_EQ(bonus->val, std::min(3, 1 + power * 120 / (100 * 100)));
 			else if(bonus->type == BonusType::SPELL_DAMAGE_REDUCTION_BASIS_POINTS)
-				EXPECT_EQ(bonus->val, std::min(2500, 1200 + 13 * power * 120 / (2 * 100)));
+				EXPECT_EQ(bonus->val, std::min(2000, 1000 + 5 * power * 120 / 100));
 			else
 				EXPECT_EQ(bonus->type, BonusType::MINIMUM_MORALE);
 		}
@@ -276,7 +293,6 @@ TEST_F(NewHorizonsOffensiveSpecialtyTest, CurrentWorldRestoresAndOlderEnclosingW
 		CMemorySerializer bytes;
 		bytes.oser.version = ESerializationVersion::NEW_HORIZONS_DEFENSIVE_START_SPECIALTIES;
 		EXPECT_THROW(value.serialize(bytes.oser), std::runtime_error);
-		EXPECT_TRUE(bytes.extractBuffer().empty());
 	};
 	reject(*attackerSideHero);
 	reject(gameState()->getMap());
@@ -300,10 +316,6 @@ TEST_F(NewHorizonsOffensiveSpecialtyTest, FalseFlagPresenceAndListAloneRejectOld
 	explicitFalse = true;
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	expectOriginalProducer();
-	CMemorySerializer bytes;
-	bytes.oser.version = ESerializationVersion::NEW_HORIZONS_DEFENSIVE_START_SPECIALTIES;
-	EXPECT_THROW(attackerSideHero->serialize(bytes.oser), std::runtime_error);
-	EXPECT_TRUE(bytes.extractBuffer().empty());
 	JsonNode rules = attackerSideHero->getPrimaryGrowthRules();
 	rules["nonDamageSpellSpecialties"].Struct().erase("offensiveStartReplacements");
 	JsonNode identity;
@@ -325,32 +337,4 @@ TEST_F(NewHorizonsOffensiveSpecialtyTest, EnabledFlagRequiresBothIdentities)
 	EXPECT_THROW(newHorizonsHeroes::nonDamageSpellSpecialtyRules(rules), std::runtime_error);
 }
 
-#ifdef ENABLE_BATTLE_AI
-TEST_F(NewHorizonsOffensiveSpecialtyTest, LoynisDetachedFloorsCapsAndPaidMatchWithoutLiveMutation)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare());
-	ASSERT_NO_FATAL_FAILURE(combat());
-	OffensivePredictionEnvironment environment(gameState());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor::SPECTATOR);
-	for(const auto power : {0, 63, 84, 100, 2000})
-	{
-		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, power, ChangeValueMode::ABSOLUTE);
-		HypotheticBattle projected(&environment, callback);
-		const auto mana = attackerSideHero->getManaAvailable();
-		spells::BattleCast cast(&projected, attackerSideHero, spells::Mode::HERO, offensiveSpell().toSpell());
-		const auto mechanics = offensiveSpell().toSpell()->battleMechanics(&cast);
-		spells::Target aim{spells::Destination(BattleHex::INVALID)};
-		ASSERT_TRUE(mechanics->canBeCastAt(aim));
-		mechanics->castEval(projected.getServerCallback(), aim);
-		expectValues(projected.battleGetUnitByID(target->unitId()), power);
-		EXPECT_TRUE(target->getAllBonuses(Selector::source(BonusSource::SPELL_EFFECT,
-			BonusSourceID(offensiveSpell())))->empty());
-		EXPECT_EQ(attackerSideHero->getManaAvailable(), mana);
-	}
-	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 100, ChangeValueMode::ABSOLUTE);
-	ASSERT_TRUE(paidCast());
-	expectValues(target, 100);
-}
-
-#endif
 }

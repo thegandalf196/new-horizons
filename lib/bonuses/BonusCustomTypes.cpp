@@ -89,6 +89,38 @@ si32 BonusTypeID::decode(const std::string & identifier)
 	return resolveIdentifier("bonus", identifier);
 }
 
+/// Bonus types whose subtype is one of the builtin "bonusSubtype" identifiers
+/// (movement kind, damage range, Resistance kind and so on), not an entity.
+static bool bonusSubtypeIsBuiltinIdentifier(BonusType type)
+{
+	switch(type)
+	{
+		case BonusType::MOVEMENT:
+		case BonusType::WATER_WALKING:
+		case BonusType::FLYING_MOVEMENT:
+		case BonusType::NEGATE_ALL_NATURAL_IMMUNITIES:
+		case BonusType::CREATURE_DAMAGE:
+		case BonusType::FLYING:
+		case BonusType::FIRST_STRIKE:
+		case BonusType::GENERAL_DAMAGE_REDUCTION:
+		case BonusType::PERCENTAGE_DAMAGE_BOOST:
+		case BonusType::REBIRTH:
+		case BonusType::VISIONS:
+		case BonusType::SPELLS_OF_LEVEL:
+		case BonusType::CREATURE_GROWTH:
+		case BonusType::ELEMENTAL_SPELL_DAMAGE:
+		case BonusType::ELEMENTAL_SPELL_DAMAGE_RECEIVED:
+		case BonusType::ON_COMBAT_EVENT:
+		case BonusType::RESISTANCE:
+		case BonusType::RESISTANCE_PENETRATION:
+		case BonusType::FREE_SHOOTING:
+		case BonusType::ALIGNMENT_MIX: // alignment
+			return true;
+		default:
+			return false;
+	}
+}
+
 EntityTypeEnum bonusSubtypeEntityType(BonusType type)
 {
 	switch(type)
@@ -155,27 +187,8 @@ EntityTypeEnum bonusSubtypeEntityType(BonusType type)
 		case BonusType::RESOURCES_TOWN_MULTIPLYING_BOOST:
 			return EntityTypeEnum::RESOURCE;
 
-		case BonusType::MOVEMENT:
-		case BonusType::WATER_WALKING:
-		case BonusType::FLYING_MOVEMENT:
-		case BonusType::NEGATE_ALL_NATURAL_IMMUNITIES:
-		case BonusType::CREATURE_DAMAGE:
-		case BonusType::FLYING:
-		case BonusType::FIRST_STRIKE:
-		case BonusType::GENERAL_DAMAGE_REDUCTION:
-		case BonusType::PERCENTAGE_DAMAGE_BOOST:
-		case BonusType::REBIRTH:
-		case BonusType::VISIONS:
-		case BonusType::SPELLS_OF_LEVEL:
-		case BonusType::CREATURE_GROWTH:
-		case BonusType::ELEMENTAL_SPELL_DAMAGE:
-		case BonusType::ELEMENTAL_SPELL_DAMAGE_RECEIVED:
-		case BonusType::ON_COMBAT_EVENT:
-        case BonusType::FREE_SHOOTING:
-        case BonusType::ALIGNMENT_MIX: // alignment
-			return EntityTypeEnum::CUSTOM;
 		default:
-			return EntityTypeEnum::NONE;
+			return bonusSubtypeIsBuiltinIdentifier(type) ? EntityTypeEnum::CUSTOM : EntityTypeEnum::NONE;
 	}
 }
 

@@ -19,6 +19,17 @@ void CompiledDevelopmentRules::compileCombatPolicies(const JsonNode & rules)
 	forestAmbush = newHorizonsHeroes::forestAmbushPolicy(rules);
 	aerialSupremacy = newHorizonsHeroes::aerialSupremacyPolicy(rules);
 	dreadCavalry = newHorizonsHeroes::dreadCavalryDamagePercent(rules);
+	levelScaling = newHorizonsHeroes::specialtyLevelScaling(rules);
+	castleSpecialties = newHorizonsHeroes::castleSpecialtyRules(rules);
+	castleAdventure = newHorizonsHeroes::castleAdventureSpecialties(rules);
+	rampartSpecialties = newHorizonsHeroes::rampartSpecialtyRules(rules);
+	academySpecialties = newHorizonsHeroes::academySpecialtyRules(rules);
+	infernoSpecialties = newHorizonsHeroes::infernoSpecialtyRules(rules);
+	necropolisCombatSpecialties = newHorizonsHeroes::necropolisCombatSpecialtyRules(rules);
+	dungeonSpecialties = newHorizonsHeroes::dungeonSpecialtyRules(rules);
+	strongholdSpecialties = newHorizonsHeroes::strongholdSpecialtyRules(rules);
+	fortressSpecialties = newHorizonsHeroes::fortressSpecialtyRules(rules);
+	confluxSpecialties = newHorizonsHeroes::confluxSpecialtyRules(rules);
 	manaLeeches = newHorizonsHeroes::manaLeechesAmount(rules);
 	livingInferno = newHorizonsHeroes::livingInfernoRules(rules);
 	herbalSurgeon = newHorizonsHeroes::herbalSurgeonRules(rules);

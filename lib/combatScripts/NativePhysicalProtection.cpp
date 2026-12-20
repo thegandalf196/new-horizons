@@ -83,7 +83,12 @@ double defendRemaining(const DamageAttackInfo & info)
 
 bool hasPhysicalDamageReductionStage(const DamageAttackInfo & info)
 {
-	return info.physicalDamage && info.physicalDamageReductionCapPercent >= 0;
+	return info.physicalDamage && (info.physicalDamageReductionCapPercent >= 0 || info.resistanceUsedBasisPoints >= 0);
+}
+
+bool usesResistance(const DamageAttackInfo & info)
+{
+	return info.physicalDamage && info.resistanceUsedBasisPoints >= 0;
 }
 
 PhysicalProtectionFacts captureUniversalPhysicalProtection(const IBonusBearer & bearer)
@@ -105,6 +110,8 @@ PhysicalProtectionFacts capturePhysicalProtection(const DamageAttackInfo & info,
 	bool hasGeneralReduction, bool hasPhysicalBasis)
 {
 	PhysicalProtectionFacts facts;
+	if(usesResistance(info))
+		return facts;
 	if(hasPhysicalDamageReductionStage(info))
 	{
 		if(hasGeneralReduction)
@@ -147,9 +154,11 @@ double physicalDamageReductionFactor(const DamageAttackInfo & info, const Physic
 	reduce(info.stoneboundPhysicalReductionBasisPoints, 10000);
 	if(info.shooting) reduce(info.heavenlyGaleDamageReductionBasisPoints, 10000);
 	reduce(info.newHorizonsArmorerReductionPercent, 100);
+	reduce(info.unyieldingBonesReductionBasisPoints, 10000);
 	if(info.intrinsicPhysicalDamageReductionPercent > 0) reduce(info.intrinsicPhysicalDamageReductionPercent, 100);
 	reduce(info.runicEnduranceReductionPercent, 100);
 	reduce(info.ironHideReductionPercent, 100);
+	reduce(info.useTheGroundReductionBasisPoints, 10000);
 	reduce(info.formationFightingReductionPercent, 100);
 	reduce(info.paviseDamageReductionPercent, 100);
 	const double defend = defendRemaining(info);
@@ -185,7 +194,7 @@ double applyLegacyPhysicalProtection(const DamageAttackInfo & info, double damag
 {
 	if(info.physicalDamage && !usesStage)
 		for(const double value : {info.intrinsicPhysicalDamageReductionPercent,
-			info.runicEnduranceReductionPercent, info.ironHideReductionPercent})
+			static_cast<double>(info.runicEnduranceReductionPercent), static_cast<double>(info.ironHideReductionPercent)})
 			if(value > 0)
 			{
 				const double reduction = std::clamp(value, 0.0, 100.0) / 100;

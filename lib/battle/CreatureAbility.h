@@ -54,8 +54,6 @@ struct DLL_LINKAGE CreatureAbilityDescriptor : public Serializeable
 	static std::shared_ptr<const CreatureAbilityDescriptor> fromJson(const JsonNode & json);
 	template<typename Handler> void serialize(Handler & h)
 	{
-		if(!h.hasFeature(Handler::Version::NEW_HORIZONS_CONSECRATED_ARMS))
-			throw std::runtime_error("Creature Ability provenance requires format1164");
 		if(h.saving) validate();
 		h & family;
 		h & categories;

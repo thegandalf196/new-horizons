@@ -17,6 +17,9 @@ struct BattleAttackInfo;
 
 namespace newHorizonsFrozen
 {
+/// Refuses a malformed `creatureAbilities` block of the magic rules, or one in
+/// rules older than `version` 3. Rules without the block are valid.
+DLL_LINKAGE void validateRules(const JsonNode & rules, int version);
 DLL_LINKAGE bool enabled(const JsonNode & rules);
 DLL_LINKAGE int chancePercent(const JsonNode & rules);
 DLL_LINKAGE int shatterBonusPercent(const JsonNode & rules);
@@ -31,6 +34,8 @@ DLL_LINKAGE std::optional<int32_t> markerApplicationRound(const Bonus & bonus);
 DLL_LINKAGE std::shared_ptr<battle::CUnitState> prepareApplication(const battle::Unit & unit,
 	const std::vector<Bonus> & bonuses);
 DLL_LINKAGE bool isFrozen(const battle::Unit & unit);
+/// The bonus that makes a unit Frozen; Shatter and thawing remove exactly these.
+DLL_LINKAGE bool isMarker(const Bonus * bonus);
 DLL_LINKAGE bool canApply(const battle::CUnitState & unit, int32_t round);
 /// Removal never clears the recipient's application-round stamp.
 DLL_LINKAGE std::vector<Bonus> removalPlan(const battle::Unit & unit);

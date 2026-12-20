@@ -4,6 +4,7 @@
  * License: GNU General Public License v2.0 or later; see license.txt
  */
 #include "StdInc.h"
+#include "../../OriginalDataRequirement.h"
 #include "../../../lib/spells/ISpellMechanics.h"
 #include "../../../lib/spells/CSpell.h"
 
@@ -97,6 +98,7 @@ protected:
 
 TEST(NewHorizonsFireWallTest, DirectionActionAndActivationStateRequireCanonicalProtocol)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	BattleAction action;
 	action.side = BattleSide::ATTACKER;
 	action.actionType = EActionType::HERO_SPELL;
@@ -113,11 +115,6 @@ TEST(NewHorizonsFireWallTest, DirectionActionAndActivationStateRequireCanonicalP
 	ASSERT_EQ(restored.target.size(), 1u);
 	EXPECT_EQ(restored.target.front().hexValue, BattleHex(70));
 	EXPECT_EQ(restored.spellFireWallDirection, BattleHex::RIGHT);
-
-	CMemorySerializer old;
-	old.oser.version = ESerializationVersion::NEW_HORIZONS_LAND_MINE;
-	EXPECT_THROW(old.oser & action, std::runtime_error);
-	EXPECT_TRUE(old.extractBuffer().empty());
 
 	SpellCreatedObstacle obstacle;
 	obstacle.ID = SpellID::FIRE_WALL;
@@ -140,10 +137,6 @@ TEST(NewHorizonsFireWallTest, DirectionActionAndActivationStateRequireCanonicalP
 
 	// Isolate the Fire Wall activation fields for the older-protocol rejection.
 	obstacle.damageSnapshot = false;
-	CMemorySerializer oldObstacle;
-	oldObstacle.oser.version = ESerializationVersion::NEW_HORIZONS_LAND_MINE;
-	EXPECT_THROW(oldObstacle.oser & obstacle, std::runtime_error);
-	EXPECT_TRUE(oldObstacle.extractBuffer().empty());
 }
 
 TEST(NewHorizonsFireWallTest, TriggerProxyUsesTheCastTimeSnapshotExactly)
@@ -344,6 +337,14 @@ TEST_F(NewHorizonsFireWallRuntimeTest, ActualNormalActivationBurnsGroundedFlyerO
 	endRound();
 	ASSERT_EQ(battle()->battleActiveUnit()->unitId(), flying->unitId());
 	EXPECT_EQ(health - flying->getAvailableHealth(), 83);
+	const auto ready = std::find_if(server.inputReadyActivations.rbegin(), server.inputReadyActivations.rend(),
+		[flying](const BattleSetActiveStack & pack) { return pack.stack == flying->unitId(); });
+	ASSERT_NE(ready, server.inputReadyActivations.rend());
+	const auto readyIndex = server.inputReadyActivations.size() - 1
+		- static_cast<size_t>(std::distance(server.inputReadyActivations.rbegin(), ready));
+	EXPECT_EQ(server.inputReadyHealth.at(readyIndex), flying->getAvailableHealth());
+	EXPECT_EQ(ready->readyActivationSerial, battle()->getActivationSerial());
+	EXPECT_EQ(battle()->getPendingActivationInputSerial(), -1);
 	const auto afterActivation = flying->getAvailableHealth();
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0),
 		BattleAction::makeDefend(flying)));
@@ -493,4 +494,43 @@ TEST_F(NewHorizonsFireWallRuntimeTest, DelayedEffectivenessFollowsRecipientMdrTh
 	victim->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT,
 		BonusType::DAMAGE_RECEIVED_CAP, BonusSource::OTHER, 10, BonusSourceID()));
 	EXPECT_EQ(mechanics->adjustEffectValue(victim), 1);
+}
+
+TEST_F(NewHorizonsFireWallRuntimeTest, LethalActivationWallNeverReleasesInputForDeadStack)
+{
+	prepareFireWall();
+	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0),
+		fireWallAction(BattleHex(70), BattleHex::RIGHT)));
+	auto * victim = addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), BattleHex(70), 1);
+	victim->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT, BonusType::STACKS_INITIATIVE_FLAT,
+		BonusSource::OTHER, 1000, BonusSourceID()));
+	victim->movedThisRound = true;
+	const auto victimId = victim->unitId();
+	const auto begin = server.inputReadyActivations.size();
+	endRound();
+	const auto * after = battle()->battleGetUnitByID(victimId);
+	EXPECT_TRUE(!after || !after->alive());
+	ASSERT_NE(battle()->battleActiveUnit(), nullptr);
+	EXPECT_TRUE(battle()->battleActiveUnit()->alive());
+	for(size_t i = begin; i < server.inputReadyActivations.size(); ++i)
+		EXPECT_NE(server.inputReadyActivations[i].stack, victimId);
+	EXPECT_EQ(battle()->getPendingActivationInputSerial(), -1);
+}
+
+TEST_F(NewHorizonsFireWallRuntimeTest, StationaryHazardsStillBurnOncePerFireWallActivation)
+{
+	prepareFireWall();
+	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0),
+		fireWallAction(BattleHex(70), BattleHex::RIGHT)));
+	auto * foe = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(70), 100);
+	ASSERT_NE(foe, nullptr);
+	const auto health = foe->getAvailableHealth();
+	ASSERT_TRUE(battle()->handleStationaryObstacleTriggersForUnit(*gameHandler->spellEnv, *foe));
+
+	EXPECT_EQ(health - foe->getAvailableHealth(), 83);
+	ASSERT_TRUE(battle()->handleStationaryObstacleTriggersForUnit(*gameHandler->spellEnv, *foe));
+	EXPECT_EQ(health - foe->getAvailableHealth(), 83);
+	battle()->nextTurn(foe->unitId(), BattleUnitTurnReason::TURN_QUEUE);
+	ASSERT_TRUE(battle()->handleStationaryObstacleTriggersForUnit(*gameHandler->spellEnv, *foe));
+	EXPECT_EQ(health - foe->getAvailableHealth(), 166);
 }

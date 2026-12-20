@@ -1,5 +1,6 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
+#include "../OriginalDataRequirement.h"
 #include "../../lib/bonuses/OwnedBonusCaptureCodec.h"
 #include "../../lib/bonuses/OwnedBonusPayloads.h"
 #include "../../lib/bonuses/OwnedRecipientBonusGraph.h"
@@ -11,6 +12,8 @@
 #include "../../lib/json/JsonNode.h"
 #include "../../lib/serializer/CMemorySerializer.h"
 #include "../../lib/GameLibrary.h"
+#include "../../lib/filesystem/ResourcePath.h"
+#include "../ActivatedOrdinarySpecialties.h"
 namespace
 {
 using Version = ESerializationVersion;
@@ -42,6 +45,7 @@ struct WithoutLibrary
 }
 TEST(OwnedBonusCaptureCodecTest, Explicit1153CloneAdmitsCanonicalBurnWithoutChangingDefaultPersistence)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	const auto codec = OwnedBonusCaptureCodec::fromCapturedSpecialties(captured(true), capabilities(Version::NEW_HORIZONS_EXTENDED_ORDINARY_SPECIALTIES));
 	ASSERT_EQ(codec.version(), Version::NEW_HORIZONS_EXTENDED_ORDINARY_SPECIALTIES);
 	auto marker = burn();
@@ -73,6 +77,7 @@ TEST(OwnedBonusCaptureCodecTest, UnknownPartialOrIncompatibleCapturedCapabilitie
 }
 TEST(OwnedBonusCaptureCodecTest, ExplicitGraphOwns1153RawMarkerAndQueriesAfterLibraryIsAbsent)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	const auto codec = OwnedBonusCaptureCodec::fromCapturedSpecialties(captured(true), capabilities(Version::NEW_HORIZONS_EXTENDED_ORDINARY_SPECIALTIES));
 	auto marker = burn();
 	OwnedRecipientBonusGraph::NodeInput input; input.local = {marker};
@@ -83,64 +88,128 @@ TEST(OwnedBonusCaptureCodecTest, ExplicitGraphOwns1153RawMarkerAndQueriesAfterLi
 	ASSERT_EQ(result.size(), 1u); EXPECT_EQ(result.front()->val, 7);
 }
 
-TEST(OwnedBonusCaptureCodecTest, Stable1151RemainsTruthfulAndRefusesExtendedPayloadRegardlessOfCurrentWriter)
+
+
+TEST(OwnedBonusCaptureCodecTest, GovernorEpochsKeepEquipmentProfileAndRejectUnknownOrMismatchedSources)
 {
-	const auto legacy = capabilities(Version::NEW_HORIZONS_ORDINARY_COMBAT_SPECIALTIES);
-	const auto codec = OwnedBonusCaptureCodec::fromCapturedSpecialties(captured(false), legacy);
-	EXPECT_EQ(codec.version(), Version::NEW_HORIZONS_ORDINARY_COMBAT_SPECIALTIES);
-	EXPECT_THROW(OwnedBonusCaptureCodec::fromCapturedSpecialties(captured(true), legacy), std::runtime_error);
-	auto marker = burn();
-	EXPECT_THROW(ownedBonusPayloads::copy({marker}, codec), std::runtime_error);
-	CMemorySerializer writer;
-	writer.oser.version = Version::NEW_HORIZONS_ORDINARY_COMBAT_SPECIALTIES;
-	EXPECT_THROW(writer.oser & *marker, std::runtime_error);
-	EXPECT_TRUE(writer.extractBuffer().empty());
-	auto partial = legacy; partial.ordinaryCombatSpecialties = false;
-	EXPECT_THROW(OwnedBonusCaptureCodec::fromSourceCapabilities(partial), std::invalid_argument);
+	const auto equipment = Version::NEW_HORIZONS_FACTION_SUPPORT_EQUIPMENT;
+	const auto equipmentCapabilities = capabilities(equipment);
+	const auto olderCapabilities = capabilities(Version::NEW_HORIZONS_CONFLUX_SPECIALTIES);
+	for(const auto epoch : {Version::NEW_HORIZONS_GOVERNOR_RESEARCH,
+		Version::NEW_HORIZONS_GOVERNORS, Version::NEW_HORIZONS_GOVERNOR_PROJECT_TRACKS,
+		Version::NEW_HORIZONS_FIRST_TAVERN_HIRE, Version::NEW_HORIZONS_TOWN_SPECIALIZATIONS,
+		Version::NEW_HORIZONS_GOVERNOR_TERRAIN_PROTOTYPES, Version::NEW_HORIZONS_LEADERSHIP_BYPASS,
+		Version::NEW_HORIZONS_LEADERSHIP_MODES, Version::NEW_HORIZONS_GOVERNORS_OPTION,
+		Version::NEW_HORIZONS_DAYS_MARCH_OPTION, Version::NEW_HORIZONS_CARAVANS_OPTION,
+		Version::NEW_HORIZONS_GOVERNOR_PROJECT_EXPANSION,
+		Version::NEW_HORIZONS_SECRET_TUNNEL,
+		Version::NEW_HORIZONS_ELEMENTAL_NEXUS,
+		Version::NEW_HORIZONS_SUPPORT_MACHINE_MARKERS,
+		Version::NEW_HORIZONS_GOVERNOR_ONLY_STEWARDS,
+		Version::NEW_HORIZONS_STANDING_CART_EFFECTS,
+		Version::NEW_HORIZONS_HOUSE_OF_WISDOM_REFRESH,
+		Version::NEW_HORIZONS_GOVERNOR_FACTION_PROGRAMS,
+		Version::NEW_HORIZONS_TENT_ACTIONS,
+		Version::NEW_HORIZONS_ELEMENTAL_TIDES,
+		Version::NEW_HORIZONS_ON_HIT_CART_EFFECTS,
+		Version::NEW_HORIZONS_TOWN_NAME_SPECIALIZATIONS,
+		Version::NEW_HORIZONS_REINFORCED_MACHINES})
+	{
+		SCOPED_TRACE(static_cast<int>(epoch));
+		EXPECT_EQ(capabilities(epoch), equipmentCapabilities);
+		EXPECT_EQ(OwnedBonusCaptureCodec::fromSourceEpoch(epoch, capabilities(epoch)).version(), equipment);
+		EXPECT_THROW(OwnedBonusCaptureCodec::fromSourceEpoch(epoch, olderCapabilities), std::invalid_argument);
+	}
+	EXPECT_THROW(OwnedBonusCaptureCodec::fromSourceEpoch(
+		static_cast<Version>(static_cast<int>(Version::CURRENT) + 1), equipmentCapabilities), std::invalid_argument);
 }
 
-TEST(OwnedBonusCaptureCodecTest, ExplicitKnownWireEpochsSelectConcreteBonusProfiles)
+TEST(OwnedBonusCaptureCodecTest, ResistanceEpochRequiresItsOwnNamedProfile)
 {
-	const auto ordinary = capabilities(Version::NEW_HORIZONS_ORDINARY_COMBAT_SPECIALTIES);
-	const auto extended = capabilities(Version::NEW_HORIZONS_EXTENDED_ORDINARY_SPECIALTIES);
-	const auto optional = capabilities(Version::NEW_HORIZONS_OPTIONAL_QUICK_STUDY);
-	const auto calibration = capabilities(Version::NEW_HORIZONS_LEADERSHIP_NEUTRAL_CALIBRATION);
-	const auto passive = capabilities(Version::NEW_HORIZONS_PASSIVE_FACTION_SKILLS);
-	EXPECT_EQ(optional, extended); // Quick Study adds no Bonus/specialty bit.
-	EXPECT_EQ(calibration, ordinary); // Neutral calibration also adds no Bonus/specialty bit.
-	EXPECT_EQ(OwnedBonusCaptureCodec::fromSourceEpoch(Version::NEW_HORIZONS_ORDINARY_COMBAT_SPECIALTIES, ordinary).version(),
-		Version::NEW_HORIZONS_ORDINARY_COMBAT_SPECIALTIES);
-	EXPECT_EQ(OwnedBonusCaptureCodec::fromSourceEpoch(Version::NEW_HORIZONS_EXTENDED_ORDINARY_SPECIALTIES, extended).version(),
-		Version::NEW_HORIZONS_EXTENDED_ORDINARY_SPECIALTIES);
-	EXPECT_EQ(OwnedBonusCaptureCodec::fromSourceEpoch(Version::NEW_HORIZONS_OPTIONAL_QUICK_STUDY, optional).version(),
-		Version::NEW_HORIZONS_EXTENDED_ORDINARY_SPECIALTIES);
-	EXPECT_EQ(OwnedBonusCaptureCodec::fromSourceEpoch(Version::NEW_HORIZONS_LEADERSHIP_NEUTRAL_CALIBRATION, calibration).version(),
-		Version::NEW_HORIZONS_ORDINARY_COMBAT_SPECIALTIES);
-	EXPECT_EQ(OwnedBonusCaptureCodec::fromSourceEpoch(Version::NEW_HORIZONS_PASSIVE_FACTION_SKILLS, passive).version(),
-		Version::NEW_HORIZONS_PASSIVE_FACTION_SKILLS);
-	CMemorySerializer writer;
-	EXPECT_EQ(writer.oser.version, Version::CURRENT); EXPECT_EQ(writer.iser.version, Version::CURRENT);
-	if(Version::CURRENT == Version::NEW_HORIZONS_ORDINARY_COMBAT_SPECIALTIES
-		|| Version::CURRENT == Version::NEW_HORIZONS_LEADERSHIP_NEUTRAL_CALIBRATION)
-		EXPECT_EQ(OwnedBonusCaptureCodec::current().version(), Version::NEW_HORIZONS_ORDINARY_COMBAT_SPECIALTIES);
-	else if(Version::CURRENT == Version::NEW_HORIZONS_EXTENDED_ORDINARY_SPECIALTIES
-		|| Version::CURRENT == Version::NEW_HORIZONS_OPTIONAL_QUICK_STUDY)
-		EXPECT_EQ(OwnedBonusCaptureCodec::current().version(), Version::NEW_HORIZONS_EXTENDED_ORDINARY_SPECIALTIES);
-	else if(Version::CURRENT == Version::NEW_HORIZONS_PASSIVE_FACTION_SKILLS
-		|| Version::CURRENT == Version::NEW_HORIZONS_FACTION_SKILL_REVISIONS)
-		EXPECT_EQ(OwnedBonusCaptureCodec::current().version(), Version::NEW_HORIZONS_PASSIVE_FACTION_SKILLS);
-	else if(Version::CURRENT == Version::NEW_HORIZONS_NATIVE_RULES_REDESIGN
-		|| Version::CURRENT == Version::NEW_HORIZONS_COMMAND_AUTHORITY
-		|| Version::CURRENT == Version::NEW_HORIZONS_CONSECRATED_ARMS
-		|| Version::CURRENT == Version::NEW_HORIZONS_LEADERSHIP_EFFICIENCY)
-		EXPECT_EQ(OwnedBonusCaptureCodec::current().version(), Version::CURRENT);
-	else if(Version::CURRENT == Version::NEW_HORIZONS_FOUR_OFFER_PROGRESSION
-		|| Version::CURRENT == Version::NEW_HORIZONS_ESTATES
-		|| Version::CURRENT == Version::NEW_HORIZONS_SORCERY_RETIREMENT
-		|| Version::CURRENT == Version::NEW_HORIZONS_SHARED_CAPTURED_RULES)
-		EXPECT_EQ(OwnedBonusCaptureCodec::current().version(), Version::NEW_HORIZONS_LEADERSHIP_EFFICIENCY);
-	else
-		EXPECT_THROW(OwnedBonusCaptureCodec::current(), std::invalid_argument);
+	const auto epoch = Version::NEW_HORIZONS_RESISTANCE;
+	const auto previous = Version::NEW_HORIZONS_REINFORCED_MACHINES;
+	const auto current = capabilities(epoch);
+	ASSERT_TRUE(current.resistanceBonuses);
+	ASSERT_FALSE(capabilities(previous).resistanceBonuses);
+	EXPECT_EQ(OwnedBonusCaptureCodec::fromSourceEpoch(epoch, current).version(), epoch);
+	EXPECT_EQ(OwnedBonusCaptureCodec::fromSourceCapabilities(current).version(), epoch);
+	EXPECT_THROW(OwnedBonusCaptureCodec::fromSourceEpoch(epoch, capabilities(previous)), std::invalid_argument);
+	EXPECT_THROW(OwnedBonusCaptureCodec::fromSourceEpoch(previous, current), std::invalid_argument);
+	const auto resistance = std::make_shared<Bonus>(BonusDuration::PERMANENT, BonusType::RESISTANCE,
+		BonusSource::OTHER, 2500, BonusSourceID());
+	EXPECT_NO_THROW(ownedBonusPayloads::copy({resistance}, OwnedBonusCaptureCodec::fromSourceEpoch(epoch, current)));
+	EXPECT_NO_THROW(ownedBonusPayloads::copy({resistance}));
+}
+
+TEST(OwnedBonusCaptureCodecTest, MagicShotAndGroundingEpochRequiresItsOwnNamedProfile)
+{
+	const auto epoch = Version::NEW_HORIZONS_MAGIC_SHOT_AND_GROUNDING;
+	const auto previous = Version::NEW_HORIZONS_RESISTANCE;
+	const auto current = capabilities(epoch);
+	ASSERT_TRUE(current.magicShotAndGrounding);
+	ASSERT_TRUE(current.resistanceBonuses);
+	ASSERT_FALSE(capabilities(previous).magicShotAndGrounding);
+	EXPECT_EQ(OwnedBonusCaptureCodec::fromSourceEpoch(epoch, current).version(), epoch);
+	EXPECT_EQ(OwnedBonusCaptureCodec::fromSourceCapabilities(current).version(), epoch);
+	EXPECT_EQ(OwnedBonusCaptureCodec::current().version(), epoch);
+	EXPECT_THROW(OwnedBonusCaptureCodec::fromSourceEpoch(epoch, capabilities(previous)), std::invalid_argument);
+	EXPECT_THROW(OwnedBonusCaptureCodec::fromSourceEpoch(previous, current), std::invalid_argument);
+	for(const auto type : {BonusType::MAGIC_SHOT, BonusType::SPELL_GROUNDING})
+	{
+		const auto bonus = std::make_shared<Bonus>(BonusDuration::PERMANENT, type, BonusSource::OTHER, 2, BonusSourceID());
+		EXPECT_NO_THROW(ownedBonusPayloads::copy({bonus}));
+	}
+}
+
+TEST(OwnedBonusCaptureCodecTest, NecropolisStateUsesExistingBonusProfileWithoutChangingFamilyAdmission)
+{
+	const auto epoch = Version::NEW_HORIZONS_NECROPOLIS_SPECIALTIES;
+	const auto stateProfile = capabilities(epoch);
+	ASSERT_TRUE(stateProfile.necropolisSpecialties);
+	EXPECT_EQ(OwnedBonusCaptureCodec::fromSourceEpoch(epoch, stateProfile).version(),
+		Version::NEW_HORIZONS_CONSECRATED_ARMS);
+	EXPECT_EQ(OwnedBonusCaptureCodec::fromSourceCapabilities(stateProfile).version(),
+		Version::NEW_HORIZONS_CONSECRATED_ARMS);
+	auto incomplete = stateProfile;
+	incomplete.extendedOrdinarySpecialties = false;
+	EXPECT_THROW(OwnedBonusCaptureCodec::fromSourceCapabilities(incomplete), std::invalid_argument);
+	EXPECT_THROW(OwnedBonusCaptureCodec::fromSourceEpoch(static_cast<Version>(static_cast<int>(Version::CURRENT) + 1), stateProfile), std::invalid_argument);
+	JsonNode necropolis;
+	necropolis["revisedSpecialties"]["version"].Integer() = 1;
+	necropolis["revisedSpecialties"]["residualLife"]["damagePerBuffer"].Integer() = 50;
+	necropolis["revisedSpecialties"]["residualLife"]["damagePerBufferReductionPerLevel"].Integer() = 1;
+	necropolis["revisedSpecialties"]["residualLife"]["minimumDamagePerBuffer"].Integer() = 25;
+	necropolis["revisedSpecialties"]["residualLife"]["maximumPerCombat"].Integer() = 20;
+	EXPECT_NO_THROW(OwnedBonusCaptureCodec::fromCapturedSpecialties(necropolis, stateProfile));
+	EXPECT_THROW(OwnedBonusCaptureCodec::fromCapturedSpecialties(necropolis,
+		capabilities(Version::NEW_HORIZONS_CONSECRATED_ARMS)), std::runtime_error);
+}
+
+TEST(OwnedBonusCaptureCodecTest, DungeonStateAndRefundsKeepTheExistingBonusProfile)
+{
+	const auto epoch = Version::NEW_HORIZONS_DUNGEON_SPECIALTIES;
+	const auto stateProfile = capabilities(epoch);
+	ASSERT_TRUE(stateProfile.dungeonSpecialties);
+	EXPECT_EQ(OwnedBonusCaptureCodec::fromSourceEpoch(epoch, stateProfile).version(),
+		Version::NEW_HORIZONS_CONSECRATED_ARMS);
+	JsonNode dungeon;
+	dungeon["revisedSpecialties"]["version"].Integer() = 1;
+	dungeon["revisedSpecialties"]["ironAndShadow"]["damagePercent"].Integer() = 10;
+	dungeon["revisedSpecialties"]["ironAndShadow"]["damagePercentPerLevel"].Integer() = 1;
+	dungeon["revisedSpecialties"]["ironAndShadow"]["maximumDamagePercent"].Integer() = 30;
+	EXPECT_NO_THROW(OwnedBonusCaptureCodec::fromCapturedSpecialties(dungeon, stateProfile));
+	EXPECT_THROW(OwnedBonusCaptureCodec::fromCapturedSpecialties(dungeon,
+		capabilities(Version::NEW_HORIZONS_NECROPOLIS_SPECIALTIES)), std::runtime_error);
+}
+
+TEST(OwnedBonusCaptureCodecTest, FactionBonusEpochTracksFractionalPremiumRepresentation)
+{
+	for(const auto epoch : {Version::NEW_HORIZONS_NECROPOLIS_SPECIALTIES, Version::NEW_HORIZONS_DUNGEON_SPECIALTIES})
+		EXPECT_EQ(OwnedBonusCaptureCodec::fromSourceEpoch(epoch, capabilities(epoch)).version(),
+			Version::NEW_HORIZONS_CONSECRATED_ARMS);
+	const auto premium = Version::NEW_HORIZONS_STRONGHOLD_SPECIALTIES;
+	EXPECT_EQ(OwnedBonusCaptureCodec::fromSourceEpoch(premium, capabilities(premium)).version(), premium);
+	EXPECT_THROW(OwnedBonusCaptureCodec::fromSourceEpoch(premium, capabilities(Version::NEW_HORIZONS_DUNGEON_SPECIALTIES)), std::invalid_argument);
 }
 
 TEST(OwnedBonusCaptureCodecTest, LeadershipEfficiencyEpochRequiresItsCompleteNamedProfile)
@@ -174,15 +243,17 @@ TEST(OwnedBonusCaptureCodecTest, WireEpochAndNamedBonusProfileMustBothMatch)
 
 TEST(OwnedBonusCaptureCodecTest, IdenticalBonusMaskDoesNotAuthorizeAnUnknownWireEpoch)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	const auto unknown = static_cast<Version>(static_cast<int32_t>(Version::CURRENT) + 1);
 	const auto mask = capabilities(unknown);
 	EXPECT_EQ(mask, capabilities(Version::CURRENT));
-	EXPECT_EQ(OwnedBonusCaptureCodec::fromSourceCapabilities(mask).version(), Version::CURRENT);
+	EXPECT_EQ(OwnedBonusCaptureCodec::fromSourceCapabilities(mask).version(), OwnedBonusCaptureCodec::current().version());
 	EXPECT_THROW(OwnedBonusCaptureCodec::fromSourceEpoch(unknown, mask), std::invalid_argument);
 }
 
 TEST(OwnedBonusCaptureCodecTest, OptionalQuickStudySourceUsesExistingBonusCloneRepresentation)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	const auto mask = capabilities(Version::NEW_HORIZONS_OPTIONAL_QUICK_STUDY);
 	const auto codec = OwnedBonusCaptureCodec::fromSourceEpoch(Version::NEW_HORIZONS_OPTIONAL_QUICK_STUDY, mask);
 	EXPECT_EQ(codec.version(), Version::NEW_HORIZONS_EXTENDED_ORDINARY_SPECIALTIES);
@@ -194,21 +265,6 @@ TEST(OwnedBonusCaptureCodecTest, OptionalQuickStudySourceUsesExistingBonusCloneR
 	EXPECT_EQ(copy->roots()[0]->val, 7);
 }
 
-TEST(OwnedBonusCaptureCodecTest, Calibration1152Preserves1151BonusRepresentationAndRefusesObsoleteExtendedMask)
-{
-	EXPECT_EQ(static_cast<int32_t>(Version::NEW_HORIZONS_LEADERSHIP_NEUTRAL_CALIBRATION), 1152);
-	EXPECT_EQ(static_cast<int32_t>(Version::NEW_HORIZONS_EXTENDED_ORDINARY_SPECIALTIES), 1153);
-	EXPECT_EQ(static_cast<int32_t>(Version::NEW_HORIZONS_OPTIONAL_QUICK_STUDY), 1154);
-	const auto mask = capabilities(Version::NEW_HORIZONS_LEADERSHIP_NEUTRAL_CALIBRATION);
-	const auto codec = OwnedBonusCaptureCodec::fromSourceEpoch(static_cast<Version>(1152), mask);
-	EXPECT_EQ(static_cast<int32_t>(codec.version()), 1151);
-	EXPECT_FALSE(mask.extendedOrdinarySpecialties);
-	EXPECT_THROW(OwnedBonusCaptureCodec::fromSourceEpoch(static_cast<Version>(1152),
-		capabilities(Version::NEW_HORIZONS_EXTENDED_ORDINARY_SPECIALTIES)), std::invalid_argument);
-	EXPECT_THROW(OwnedBonusCaptureCodec::fromCapturedSpecialties(captured(true), mask), std::runtime_error);
-	auto marker = burn();
-	EXPECT_THROW(ownedBonusPayloads::copy({marker}, codec), std::runtime_error);
-}
 
 TEST(OwnedBonusCaptureCodecTest, QuickStudyProfileDoesNotSynthesizeExtendedSpecialtyCaptures)
 {
@@ -240,12 +296,13 @@ TEST(OwnedBonusCaptureCodecTest, Passive1155EpochCannotUseHistorical1153Or1154Ca
 
 TEST(OwnedBonusCaptureCodecTest, Revision1156SourceUses1155BonusOnlyProfileAndDefaultCloneWithoutChangingWriter)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	const auto revised = capabilities(Version::NEW_HORIZONS_FACTION_SKILL_REVISIONS);
 	const auto passive = capabilities(Version::NEW_HORIZONS_PASSIVE_FACTION_SKILLS);
 	ASSERT_EQ(revised, passive);
 	const auto codec = OwnedBonusCaptureCodec::fromSourceEpoch(Version::NEW_HORIZONS_FACTION_SKILL_REVISIONS, revised);
 	EXPECT_EQ(codec.version(), Version::NEW_HORIZONS_PASSIVE_FACTION_SKILLS);
-	EXPECT_EQ(OwnedBonusCaptureCodec::current().version(), Version::NEW_HORIZONS_CONSECRATED_ARMS);
+	EXPECT_EQ(OwnedBonusCaptureCodec::current().version(), Version::NEW_HORIZONS_MAGIC_SHOT_AND_GROUNDING);
 	EXPECT_THROW(OwnedBonusCaptureCodec::fromSourceEpoch(Version::NEW_HORIZONS_FACTION_SKILL_REVISIONS,
 		capabilities(Version::NEW_HORIZONS_EXTENDED_ORDINARY_SPECIALTIES)), std::invalid_argument);
 	EXPECT_THROW(OwnedBonusCaptureCodec::fromSourceEpoch(Version::NEW_HORIZONS_FACTION_SKILL_REVISIONS,
@@ -271,13 +328,14 @@ TEST(OwnedBonusCaptureCodecTest, Revision1156SourceUses1155BonusOnlyProfileAndDe
 
 TEST(OwnedBonusCaptureCodecTest, Historical1157And1158ProfilesRemainSeparateFromCurrentPersistence)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	const auto native = capabilities(Version::NEW_HORIZONS_COMMAND_AUTHORITY);
 	ASSERT_NE(native, capabilities(Version::NEW_HORIZONS_PASSIVE_FACTION_SKILLS));
 	const auto codec = OwnedBonusCaptureCodec::fromSourceEpoch(Version::NEW_HORIZONS_COMMAND_AUTHORITY, native);
 	EXPECT_EQ(OwnedBonusCaptureCodec::fromSourceEpoch(Version::NEW_HORIZONS_NATIVE_RULES_REDESIGN,
 		capabilities(Version::NEW_HORIZONS_NATIVE_RULES_REDESIGN)).version(), Version::NEW_HORIZONS_NATIVE_RULES_REDESIGN);
 	EXPECT_EQ(codec.version(), Version::NEW_HORIZONS_COMMAND_AUTHORITY);
-	EXPECT_EQ(OwnedBonusCaptureCodec::current().version(), Version::NEW_HORIZONS_CONSECRATED_ARMS);
+	EXPECT_EQ(OwnedBonusCaptureCodec::current().version(), Version::NEW_HORIZONS_MAGIC_SHOT_AND_GROUNDING);
 	EXPECT_NE(OwnedBonusCaptureCodec::current().version(), codec.version());
 	EXPECT_THROW(OwnedBonusCaptureCodec::fromSourceEpoch(Version::NEW_HORIZONS_COMMAND_AUTHORITY,
 		capabilities(Version::NEW_HORIZONS_EXTENDED_ORDINARY_SPECIALTIES)), std::invalid_argument);
@@ -305,4 +363,96 @@ TEST(OwnedBonusCaptureCodecTest, Historical1157And1158ProfilesRemainSeparateFrom
 	EXPECT_EQ(persistence.oser.version, Version::CURRENT);
 	EXPECT_EQ(persistence.iser.version, Version::CURRENT);
 	EXPECT_NE(persistence.oser.version, codec.version());
+}
+
+TEST(OwnedBonusCaptureCodecTest, ActivatedOrdinaryCoefficientsAdmitAtEverySupportedEpochButNotBefore1153)
+{
+	for(const auto & row : activatedOrdinarySpecialties())
+	{
+		SCOPED_TRACE(row.hero);
+		auto present = captured(false);
+		for(const auto & [key, value] : row.coefficients)
+			present["additionalSpecialties"]["ordinaryCreatureSpecialties"][key].Integer() = value;
+		for(const auto [wire, profile] : {
+			std::pair{Version::NEW_HORIZONS_CONSECRATED_ARMS, Version::NEW_HORIZONS_CONSECRATED_ARMS},
+			{Version::NEW_HORIZONS_DOUBLE_CAST_CHOSEN_PRAYERS, Version::NEW_HORIZONS_CONSECRATED_ARMS},
+			{Version::NEW_HORIZONS_REVISED_SPECIALTIES, Version::NEW_HORIZONS_CONSECRATED_ARMS},
+			{Version::NEW_HORIZONS_STRONGHOLD_SPECIALTIES, Version::NEW_HORIZONS_STRONGHOLD_SPECIALTIES},
+			{Version::NEW_HORIZONS_FORTRESS_SPECIALTIES, Version::NEW_HORIZONS_FORTRESS_SPECIALTIES},
+			{Version::NEW_HORIZONS_CONFLUX_SPECIALTIES, Version::NEW_HORIZONS_CONFLUX_SPECIALTIES},
+			{Version::NEW_HORIZONS_FACTION_SUPPORT_EQUIPMENT, Version::NEW_HORIZONS_FACTION_SUPPORT_EQUIPMENT}})
+			EXPECT_EQ(OwnedBonusCaptureCodec::fromCapturedSpecialties(present, capabilities(wire)).version(), profile);
+		EXPECT_THROW(OwnedBonusCaptureCodec::fromCapturedSpecialties(present,
+			capabilities(Version::NEW_HORIZONS_ORDINARY_COMBAT_SPECIALTIES)), std::runtime_error);
+	}
+}
+
+TEST(OwnedBonusCaptureCodecTest, ShippedAndPre0931SpecialtyTablesBothAdmitAtTheCurrentEpoch)
+{
+	const JsonNode heroes(JsonPath::builtin("config/newHorizonsHeroes"));
+	JsonNode shipped;
+	shipped["additionalSpecialties"] = heroes["additionalSpecialties"];
+	auto older = shipped;
+	omitActivatedOrdinaryCoefficients(older);
+	const auto & policy = shipped["additionalSpecialties"]["ordinaryCreatureSpecialties"];
+	for(const auto & row : activatedOrdinarySpecialties())
+		for(const auto & [key, value] : row.coefficients)
+		{
+			EXPECT_EQ(policy[key].Integer(), value) << key;
+			EXPECT_FALSE(older["additionalSpecialties"]["ordinaryCreatureSpecialties"].Struct().contains(key)) << key;
+		}
+	for(const auto & [hero, key] : deferredOrdinarySpecialties())
+		EXPECT_FALSE(policy.Struct().contains(key)) << hero;
+	for(const auto version : {Version::NEW_HORIZONS_CONSECRATED_ARMS, Version::CURRENT})
+	{
+		EXPECT_NO_THROW(OwnedBonusCaptureCodec::fromCapturedSpecialties(shipped, capabilities(version)));
+		EXPECT_NO_THROW(OwnedBonusCaptureCodec::fromCapturedSpecialties(older, capabilities(version)));
+	}
+	auto malformed = shipped;
+	malformed["additionalSpecialties"]["ordinaryCreatureSpecialties"].Struct().erase("stormWingsMinimumFlightDistance");
+	EXPECT_THROW(OwnedBonusCaptureCodec::fromCapturedSpecialties(malformed, capabilities(Version::CURRENT)), std::runtime_error);
+}
+
+
+
+TEST(OwnedBonusCaptureCodecTest, ConfluxScalingMarkerRequiresItsOwnSemanticEpoch)
+{
+	const auto epoch = Version::NEW_HORIZONS_CONFLUX_SPECIALTIES;
+	const auto current = capabilities(epoch);
+	EXPECT_EQ(OwnedBonusCaptureCodec::fromSourceEpoch(epoch, current).version(), epoch);
+	JsonNode captured;
+	captured["revisedSpecialties"]["version"].Integer() = 1;
+	captured["revisedSpecialties"]["confluxLevelScaling"]["enabled"].Bool() = true;
+	EXPECT_NO_THROW(OwnedBonusCaptureCodec::fromCapturedSpecialties(captured, current));
+	EXPECT_THROW(OwnedBonusCaptureCodec::fromCapturedSpecialties(captured,
+		capabilities(Version::NEW_HORIZONS_FORTRESS_SPECIALTIES)), std::runtime_error);
+	EXPECT_THROW(OwnedBonusCaptureCodec::fromSourceEpoch(Version::NEW_HORIZONS_FORTRESS_SPECIALTIES,
+		current), std::invalid_argument);
+}
+
+
+TEST(OwnedBonusCaptureCodecTest, EquipmentCodecOwnsSpellChronologyAndRejectsMismatchedCapabilities)
+{
+	const auto equipment = Version::NEW_HORIZONS_FACTION_SUPPORT_EQUIPMENT;
+	const auto conflux = Version::NEW_HORIZONS_CONFLUX_SPECIALTIES;
+	const auto current = capabilities(equipment);
+	ASSERT_TRUE(current.spellGroupChronology);
+	ASSERT_FALSE(capabilities(conflux).spellGroupChronology);
+	EXPECT_EQ(OwnedBonusCaptureCodec::fromSourceEpoch(equipment, current).version(), equipment);
+	EXPECT_THROW(OwnedBonusCaptureCodec::fromSourceEpoch(equipment, capabilities(conflux)), std::invalid_argument);
+	EXPECT_THROW(OwnedBonusCaptureCodec::fromSourceEpoch(conflux, current), std::invalid_argument);
+	auto incomplete = current;
+	incomplete.preciseDamagePremium = false;
+	EXPECT_THROW(OwnedBonusCaptureCodec::fromSourceCapabilities(incomplete), std::invalid_argument);
+
+	auto effect = std::make_shared<Bonus>(BonusDuration::N_TURNS, BonusType::LUCK,
+		BonusSource::SPELL_EFFECT, -1, BonusSourceID());
+	effect->spellApplicationOrder = 17;
+	auto copied = ownedBonusPayloads::copy({effect, effect});
+	ASSERT_EQ(copied->roots().size(), 2u);
+	EXPECT_EQ(copied->roots()[0], copied->roots()[1]);
+	EXPECT_NE(copied->roots()[0], effect);
+	EXPECT_EQ(copied->roots()[0]->spellApplicationOrder, 17);
+	effect->spellApplicationOrder = 20;
+	EXPECT_EQ(copied->roots()[0]->spellApplicationOrder, 17);
 }

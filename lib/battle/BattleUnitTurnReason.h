@@ -32,6 +32,9 @@ enum class BattleUnitTurnReason : int8_t
 	/// Pursuit continues the same activation for movement only after a lethal
 	/// melee attack. It does not refresh action resources or lifecycle state.
 	PURSUIT_CONTINUATION,
+	/// Unit moved voluntarily and still has a closing action (shoot, adjacent melee,
+	/// or ability) available before ending its activation.
+	POST_MOVE_CONTINUATION,
 	/// Master Gunner offers the earned second Ballista shot within this activation.
 	/// This does not begin a new activation or expire activation-scoped state.
 	RANGED_ATTACK_CONTINUATION,
@@ -42,5 +45,7 @@ enum class BattleUnitTurnReason : int8_t
 	/// Restores a completed action's actor without input or activation lifecycles.
 	CRISIS_RESUME,
 	/// Optional Dread Cavalry charge within the same Creature Activation.
-	DREAD_CAVALRY_CONTINUATION
+	DREAD_CAVALRY_CONTINUATION,
+	/// Activation effects finished. Input resumes without another lifecycle.
+	ACTIVATION_READY
 };

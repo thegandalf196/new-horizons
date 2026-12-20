@@ -4,6 +4,9 @@
  */
 #include "StdInc.h"
 #include "nullkiller2/NullkillerTest.h"
+#include "lib/LeadershipMode.h"
+#include "lib/StartInfo.h"
+#include "lib/ScopeGuard.h"
 #include "AI/Nullkiller2/AIUtility.h"
 #include "AI/Nullkiller2/Behaviors/CaptureObjectsBehavior.h"
 #include "AI/Nullkiller2/Engine/Nullkiller.h"
@@ -37,6 +40,8 @@ class NeutralOfferServer final : public GameHandlerTestServer
 {
 public:
 	std::vector<BlockingDialog> dialogs;
+	NK2AI::AIGateway * moving = nullptr;
+	int movementReplies = 0;
 	explicit NeutralOfferServer(std::shared_ptr<CGameState> state)
 		: GameHandlerTestServer(std::move(state), PLAYER) {}
 	void applyPack(CPackForClient & pack) override
@@ -44,6 +49,22 @@ public:
 		if(const auto * dialog = dynamic_cast<const BlockingDialog *>(&pack))
 			dialogs.push_back(*dialog);
 		GameHandlerTestServer::applyPack(pack);
+		if(auto * step = dynamic_cast<TryMoveHero *>(&pack); step && moving)
+		{
+			moving->invalidatePaths();
+			moving->heroMoved(*step, true);
+		}
+		else if(moving && dynamic_cast<SetMovePoints *>(&pack))
+			moving->invalidatePaths();
+	}
+	void sendPack(CPackForClient & pack, GameConnectionID) override
+	{
+		if(auto * reply = dynamic_cast<PackageApplied *>(&pack); reply && moving)
+		{
+			EXPECT_TRUE(reply->result);
+			++movementReplies;
+			moving->requestRealized(reply);
+		}
 	}
 };
 
@@ -78,6 +99,12 @@ protected:
 	std::unique_ptr<NeutralMoveLoopback> client;
 	std::unique_ptr<NK2AI::AIGateway> gateway;
 	std::string plannerDiagnostics;
+	bool checkCapacity = false;
+	void configureWorldInitialization(StartInfo & info, GameRandomizer &) const override
+	{
+		if(checkCapacity)
+			info.extraOptionsInfo.leadershipMode = LeadershipMode::HARD;
+	}
 	void mapLoaded(CMap * loaded) override
 	{
 		TinyMapGameTest::mapLoaded(loaded);
@@ -225,7 +252,9 @@ protected:
 
 TEST_F(NewHorizonsNeutralDiplomacyPlannerTest, OrdinaryPlannerIntentionallyReachesAffordableEligibleNeutralJoin)
 {
+	checkCapacity = true;
 	ASSERT_NO_FATAL_FAILURE(prepare());
+	ASSERT_EQ(gameState()->leadershipMode, LeadershipMode::HARD);
 	const auto forecast = neutral->getNewHorizonsDiplomacyForecast(*hero);
 	ASSERT_TRUE(forecast.usesNewHorizonsRules);
 	ASSERT_TRUE(forecast.eligible);
@@ -252,7 +281,12 @@ TEST_F(NewHorizonsNeutralDiplomacyPlannerTest, OrdinaryPlannerIntentionallyReach
 	const auto neutralId = neutral->id;
 	{
 		std::shared_lock lock(CGameState::mutex);
+		// Deliver real movement updates between route segments. The arrived
+		// dialog is still answered explicitly after the selected plan completes.
+		server->moving = gateway.get();
+		const auto clearGateway = vstd::makeScopeGuard([&]() { server->moving = nullptr; });
 		ASSERT_NO_THROW(goal->accept(gateway.get()));
+		EXPECT_EQ(server->movementReplies, client->movements);
 	}
 	ASSERT_GT(client->movements, 0);
 	ASSERT_EQ(handler->getVisitingObject(hero), neutral);

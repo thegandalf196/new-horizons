@@ -58,6 +58,8 @@ struct DLL_LINKAGE Plan
 	PlanStatus status = PlanStatus::EMPTY_SELECTION;
 	int64_t sacrificedHitPoints = 0;
 	int64_t convertedHitPoints = 0;
+	/// Sacrificed hit points converted at full value by a local Ossuary Rites allowance.
+	int64_t losslessHitPoints = 0;
 	int64_t skeletonCount = 0;
 	std::vector<OutputStack> outputs;
 	/// Complete occupied army: projected on READY, original on rejection.
@@ -71,6 +73,7 @@ struct DLL_LINKAGE Plan
 DLL_LINKAGE Plan plan(const CArmedInstance & army, std::span<const SlotID> selectedSlots,
 	const JsonNode & savedCapabilityRules);
 /// Trusted owning-world projection; custom/raw callbacks retain validated JSON fallback.
+/// The allowance converts up to that many sacrificed hit points without the ordinary loss.
 DLL_LINKAGE Plan plan(const CArmedInstance & army, std::span<const SlotID> selectedSlots,
-	const IGameInfoCallback & world);
+	const IGameInfoCallback & world, int64_t losslessAllowance = 0);
 }

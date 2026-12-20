@@ -11,8 +11,8 @@
 #include "HeroExperienceBar.h"
 #include "render/Canvas.h"
 
-HeroExperienceBar::HeroExperienceBar(Point pos_, Point size_)
-	: CIntObject(0, pos_)
+HeroExperienceBar::HeroExperienceBar(Point pos_, Point size_, BarTone tone_)
+	: CIntObject(0, pos_), tone(tone_)
 {
 	pos.w = size_.x;
 	pos.h = size_.y;
@@ -21,6 +21,11 @@ HeroExperienceBar::HeroExperienceBar(Point pos_, Point size_)
 void HeroExperienceBar::setProgress(double ratio)
 {
 	progress = std::clamp(ratio, 0.0, 1.0);
+}
+
+void HeroExperienceBar::setTone(BarTone nextTone)
+{
+	tone = nextTone;
 }
 
 void HeroExperienceBar::show(Canvas & to)
@@ -44,7 +49,22 @@ void HeroExperienceBar::show(Canvas & to)
 	if(r.w > 4 && r.h > 4)
 		to.drawBorder(Rect(r.x + 1, r.y + 1, r.w - 2, r.h - 2), ColorRGBA(15, 10, 8, 255));
 
-	// Glowing blue progress bar
+	ColorRGBA fillColor(28, 108, 228, 255);
+	ColorRGBA topColor(96, 178, 255, 255);
+	ColorRGBA bottomColor(16, 72, 170, 255);
+	if(tone == BarTone::AMBER)
+	{
+		fillColor = ColorRGBA(212, 146, 28, 255);
+		topColor = ColorRGBA(248, 206, 98, 255);
+		bottomColor = ColorRGBA(148, 92, 14, 255);
+	}
+	else if(tone == BarTone::GREY)
+	{
+		fillColor = ColorRGBA(118, 114, 108, 255);
+		topColor = ColorRGBA(164, 160, 154, 255);
+		bottomColor = ColorRGBA(74, 70, 66, 255);
+	}
+
 	const int innerW = r.w - 4;
 	const int innerH = r.h - 4;
 	if(innerW > 0 && innerH > 0)
@@ -53,11 +73,11 @@ void HeroExperienceBar::show(Canvas & to)
 		if(fillW > 0)
 		{
 			const Rect fillRect(r.x + 2, r.y + 2, fillW, innerH);
-			to.drawColor(fillRect, ColorRGBA(28, 108, 228, 255));
+			to.drawColor(fillRect, fillColor);
 			if(innerH >= 4)
 			{
-				to.drawColor(Rect(fillRect.x, fillRect.y, fillRect.w, std::max(1, innerH / 3)), ColorRGBA(96, 178, 255, 255));
-				to.drawColor(Rect(fillRect.x, fillRect.y + innerH - 2, fillRect.w, 2), ColorRGBA(16, 72, 170, 255));
+				to.drawColor(Rect(fillRect.x, fillRect.y, fillRect.w, std::max(1, innerH / 3)), topColor);
+				to.drawColor(Rect(fillRect.x, fillRect.y + innerH - 2, fillRect.w, 2), bottomColor);
 			}
 		}
 	}

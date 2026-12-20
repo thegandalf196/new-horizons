@@ -54,6 +54,11 @@ void TurnStartVisitScheduler::onQueryStackChanged(PlayerColor player)
 	processNext(player);
 }
 
+bool TurnStartVisitScheduler::hasPending() const
+{
+	return std::ranges::any_of(sessions, [](const auto & session) { return !session.empty(); });
+}
+
 void TurnStartVisitScheduler::clear(PlayerColor player)
 {
 	sessions[player].clear();

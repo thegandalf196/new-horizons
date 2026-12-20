@@ -7,6 +7,7 @@
  * Full text of license available in license.txt file, in the main folder
  */
 #include "StdInc.h"
+#include "HistoricalBattleSpellRoster.h"
 #include "HeroCommandFixture.h"
 #include "../../../lib/GameConstants.h"
 #include "../../../lib/bonuses/Bonus.h"
@@ -30,47 +31,6 @@ SpellID holyWrathSpell()
 {
 	return SpellID(SpellID::decode(holyWrathKey));
 }
-
-JsonNode legacyMagicRules(int version)
-{
-	JsonNode rules(JsonPath::builtin("config/newHorizonsMagic"));
-	rules["rulesetVersion"].Integer() = version;
-	rules.Struct().erase("schoolRankPowerCoefficientPercent");
-	rules.Struct().erase("spellcraftEfficiencyPercent");
-	if(version == newHorizonsMagic::RULESET_VERSION)
-	{
-		rules.Struct().erase("spellPoints");
-		rules.Struct().erase("mageGuildGeneration");
-		rules.Struct().erase("physicalDamageReductionCapPercent");
-		rules.Struct().erase("warcasting");
-		auto & spells = rules["spells"].Struct();
-		for(auto it = spells.begin(); it != spells.end();)
-		{
-			if(it->first.starts_with(GameConstants::NEW_HORIZONS_MOD_SCOPE + ':'))
-				it = spells.erase(it);
-			else
-				++it;
-		}
-		for(auto & [factionId, faction] : rules["factions"].Struct())
-		{
-			(void)factionId;
-			faction["major"] = faction["preferredA"];
-			faction["minor"] = faction["preferredB"];
-			faction.Struct().erase("preferredA");
-			faction.Struct().erase("preferredB");
-		}
-		for(auto & [name, spell] : rules["spells"].Struct())
-		{
-			(void)name;
-			spell.Struct().erase("active");
-			spell.Struct().erase("directDamage");
-			spell.Struct().erase("cureAfflictions");
-		}
-	}
-	else
-		rules["spells"].Struct().erase(holyArmorKey);
-	return rules;
-}
 }
 
 class NewHorizonsHolyArmorTest : public HeroCommandFixture
@@ -91,9 +51,9 @@ protected:
 	void mapLoaded(CMap * loaded) override
 	{
 		HeroCommandFixture::mapLoaded(loaded);
-		JsonNode rules = magicRulesVersion == newHorizonsMagic::CURRENT_RULESET_VERSION
-			? JsonNode(JsonPath::builtin("config/newHorizonsMagic"))
-			: legacyMagicRules(magicRulesVersion);
+		auto rules = historicalBattleSpells::savedRoster(*loaded, magicRulesVersion);
+		if(magicRulesVersion != newHorizonsMagic::CURRENT_RULESET_VERSION)
+			rules["spells"].Struct().erase(holyArmorKey);
 		loaded->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, rules);
 	}
 
@@ -154,7 +114,8 @@ TEST_F(NewHorizonsHolyArmorTest, AuthoritativeCastUsesSavedLightCoefficientAndKe
 	attackerSideHero->setSecSkillLevel(lightMagic, MasteryLevel::ADVANCED, ChangeValueMode::ABSOLUTE);
 	const int coefficientBasisPoints = newHorizonsMagic::spellPowerCoefficientBasisPoints(
 		battle()->getMagicRules(), attackerSideHero, spell);
-	const int expectedReduction = 30 + std::min(30, 50 * coefficientBasisPoints / 50000);
+	// Magic Resistance min(40, 25 + 0.15 x Spell Power) at Spell Power 50.
+	const int expectedReduction = 25 + std::min(15, 3 * 50 * coefficientBasisPoints / 200000);
 	const auto beforeMana = attackerSideHero->getManaAvailable();
 
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(
@@ -166,13 +127,13 @@ TEST_F(NewHorizonsHolyArmorTest, AuthoritativeCastUsesSavedLightCoefficientAndKe
 	EXPECT_EQ(applied->front()->type, BonusType::SPELL_DAMAGE_REDUCTION);
 	EXPECT_EQ(applied->front()->subtype, BonusSubtypeID(SpellSchool::ANY));
 	EXPECT_EQ(applied->front()->val, expectedReduction)
-		<< "School rank modifies only the Spell Power-derived term; the fixed 30% remains unchanged";
+		<< "School rank modifies only the Spell Power-derived term; the fixed 25% remains unchanged";
 	EXPECT_EQ(applied->front()->turnsRemain, 2);
 	EXPECT_TRUE(holyArmorBonuses(otherFriendly)->empty())
 		<< "A single-target cast must leave the other friendly stack unaffected";
 }
 
-TEST_F(NewHorizonsHolyArmorTest, ReductionIsCappedAtSixtyPercent)
+TEST_F(NewHorizonsHolyArmorTest, MagicResistanceIsCappedAtFortyPercent)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare(150));
 	const auto lightMagic = SecondarySkill(SecondarySkill::decode("new-horizons:lightMagic"));
@@ -183,7 +144,7 @@ TEST_F(NewHorizonsHolyArmorTest, ReductionIsCappedAtSixtyPercent)
 		BattleID(0), PlayerColor(0), holyArmorAction(friendly)));
 	const auto applied = holyArmorBonuses(friendly);
 	ASSERT_EQ(applied->size(), 1u);
-	EXPECT_EQ(applied->front()->val, 60);
+	EXPECT_EQ(applied->front()->val, 40);
 }
 
 TEST_F(NewHorizonsHolyArmorTest, PositiveSmartTargetRejectsAnEnemyWithoutSpendingMana)

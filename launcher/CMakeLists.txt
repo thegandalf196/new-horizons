@@ -216,8 +216,6 @@ if(ANDROID)
 	list(APPEND launcher_RESOURCES "${CMAKE_CURRENT_BINARY_DIR}/config.qrc")
 	generate_binary_resource("Mods" "${CMAKE_SOURCE_DIR}/Mods")
 	list(APPEND launcher_RESOURCES "${CMAKE_CURRENT_BINARY_DIR}/Mods.qrc")
-	generate_binary_resource("scripts" "${CMAKE_SOURCE_DIR}/scripts")
-	list(APPEND launcher_RESOURCES "${CMAKE_CURRENT_BINARY_DIR}/scripts.qrc")
 endif()
 
 target_sources(vcmilauncher PRIVATE
@@ -278,10 +276,6 @@ enable_pch(vcmilauncher)
 if(ENABLE_INNOEXTRACT)
 	target_compile_definitions(vcmilauncher PRIVATE ENABLE_INNOEXTRACT)
 	target_link_libraries(vcmilauncher innoextract)
-endif()
-
-if(ENABLE_DISCORD)
-	target_compile_definitions(vcmilauncher PRIVATE ENABLE_DISCORD)
 endif()
 
 if(IOS)

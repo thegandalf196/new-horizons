@@ -42,7 +42,8 @@ public:
 	int32_t getFightValue() const override { missing(); }
 	int32_t getGrowth() const override { missing(); }
 	int32_t getHorde() const override { missing(); }
-	int32_t getBaseAttack() const override { missing(); }
+	int32_t getBaseMeleeAttack() const override { missing(); }
+	int32_t getBaseRangedAttack() const override { missing(); }
 	int32_t getBaseDefense() const override { missing(); }
 	int32_t getBaseDamageMin() const override { missing(); }
 	int32_t getBaseDamageMax() const override { missing(); }

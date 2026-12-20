@@ -54,8 +54,6 @@ option(ENABLE_GOLDMASTER "Build in public release mode in which some debug routi
 
 option(ENABLE_NULLKILLER2_AI "Enable compilation of Nullkiller2AI library" ON)
 option(ENABLE_STUPID_AI "Enable compilation of StupidAI library" ON)
-option(ENABLE_BATTLE_AI "Enable compilation of BattleAI library" ON)
-option(ENABLE_MMAI "Enable compilation of MMAI AI library" ON)
 
 # Compilation options
 
@@ -114,7 +112,6 @@ if(IOS OR ANDROID)
 	set(ENABLE_LOBBY OFF)
 	set(ENABLE_SERVER OFF)
 	set(COPY_CONFIG_ON_BUILD OFF)
-	set(ENABLE_DISCORD OFF)
 else()
 	option(ENABLE_MONOLITHIC_INSTALL "Install everything in single directory on Linux and Mac" OFF) # Used for Snap packages and also useful for debugging
 	option(COPY_CONFIG_ON_BUILD "Copies config folder into output directory at building phase" ON)
@@ -123,53 +120,11 @@ else()
 	option(ENABLE_SINGLE_APP_BUILD "Builds client and launcher as single executable" OFF)
 	option(ENABLE_TEST "Enable compilation of unit tests" OFF)
 	option(ENABLE_LOBBY "Enable compilation of lobby server" OFF)
-	option(ENABLE_DISCORD "Enable compilation of discord integration" ON)
-
-	if (ENABLE_DISCORD)
-		include(CheckCXXCompilerFlag)
-		if(MSVC)
-			check_cxx_compiler_flag("/std:c++23" COMPILER_SUPPORTS_CXX23)
-			if(NOT COMPILER_SUPPORTS_CXX23)
-				check_cxx_compiler_flag("/std:c++23preview" COMPILER_SUPPORTS_CXX23_PREVIEW)
-				set(COMPILER_SUPPORTS_CXX23 ${COMPILER_SUPPORTS_CXX23_PREVIEW})
-			endif()
-		else()
-			check_cxx_compiler_flag("-std=c++23" COMPILER_SUPPORTS_CXX23)
-		endif()
-
-		# Determine if Glaze can be used
-		set(DISCORD_RPC_NO_GLAZE OFF)
-		if(
-			(IOS AND CMAKE_OSX_DEPLOYMENT_TARGET VERSION_LESS "13.0")
-			OR
-			(NOT COMPILER_SUPPORTS_CXX23)
-		)
-			set(DISCORD_RPC_NO_GLAZE ON)
-		elseif(MACOS)
-			# when deployment target is not set, treat current macOS version as deployment target
-			# it's not strictly correct as default compiler behavior is to set macOS major version as deployment target
-			# e.g. if building on macOS 15.7.7, default deployment target would be 15.0
-			# but in this case it's sufficient
-			if(CMAKE_OSX_DEPLOYMENT_TARGET)
-				set(deploymentTarget ${CMAKE_OSX_DEPLOYMENT_TARGET})
-			else()
-				execute_process(COMMAND sw_vers -productVersion
-					OUTPUT_VARIABLE deploymentTarget OUTPUT_STRIP_TRAILING_WHITESPACE)
-			endif()
-			if(deploymentTarget VERSION_LESS "10.15")
-				set(DISCORD_RPC_NO_GLAZE ON)
-			endif()
-		endif()
-	endif()
 endif()
 
 include(CMakeDependentOption)
 cmake_dependent_option(ENABLE_INNOEXTRACT "Enable innoextract for GOG file extraction in launcher" ON "ENABLE_LAUNCHER" OFF)
 cmake_dependent_option(ENABLE_GITVERSION "Enable Version.cpp with Git commit hash" ON "NOT ENABLE_GOLDMASTER" OFF)
-option(ENABLE_LUA_ORACLE "Build the historical Lua backend for migration tests only" OFF)
-if(ENABLE_LUA_ORACLE AND (NOT ENABLE_TEST OR ENABLE_MINIMAL_LIB))
-	message(FATAL_ERROR "ENABLE_LUA_ORACLE requires ENABLE_TEST and the full library")
-endif()
 cmake_dependent_option(ENABLE_TEMPLATE_EDITOR "Enable template editor inside map editor" ON "ENABLE_EDITOR" OFF)
 
 option(VCMI_PORTMASTER "PortMaster build" OFF)
@@ -369,13 +324,6 @@ endif()
 if(ENABLE_STUPID_AI)
 	add_definitions(-DENABLE_STUPID_AI)
 endif()
-if(ENABLE_BATTLE_AI)
-	add_definitions(-DENABLE_BATTLE_AI)
-endif()
-if(ENABLE_MMAI)
-	add_definitions(-DENABLE_MMAI)
-endif()
-
 
 if(IOS)
 	set(CMAKE_MACOSX_RPATH 1)
@@ -644,24 +592,7 @@ endif()
 
 if(NOT ENABLE_MINIMAL_LIB)
 	find_package(TBB REQUIRED)
-	# Production rules are compiled C++. Lua is an optional differential-test oracle.
-endif()
-if(ENABLE_LUA_ORACLE)
-	find_package(luajit)
-
-	if(TARGET luajit::luajit)
-		message(STATUS "Using LuaJIT provided by system")
-	else()
-		message(STATUS "Cannot find LuaJIT! Fallback to using usual Lua.")
-		find_package(Lua REQUIRED)
-		if(Lua_FOUND AND NOT TARGET Lua::Lua)
-			add_library(Lua::Lua INTERFACE IMPORTED)
-			set_target_properties(Lua::Lua PROPERTIES
-				INTERFACE_INCLUDE_DIRECTORIES "${LUA_INCLUDE_DIR}"
-				INTERFACE_LINK_LIBRARIES "${LUA_LIBRARIES}"
-			)
-	    endif()
-	endif()
+	# Production rules are compiled C++; no build links a Lua runtime.
 endif()
 
 ############################################
@@ -760,10 +691,6 @@ if (ENABLE_CLIENT OR ENABLE_TEST OR ENABLE_SERVER)
 	add_subdirectory_with_folder("AI" AI)
 endif()
 
-if(ENABLE_LUA_ORACLE)
-	add_subdirectory(luascript)
-endif()
-
 add_subdirectory(libFacade)
 
 if (ENABLE_CLIENT OR ENABLE_SERVER OR ENABLE_SAVE_PARITY_TOOL)
@@ -855,8 +782,9 @@ if(EXISTS "${CMAKE_SOURCE_DIR}/config/newHorizonsCombat.json")
 	set(NH_MUSTER_TEXTS_FILE "${CMAKE_SOURCE_DIR}/config/newHorizonsMusterTexts.json")
 	set(NH_HERO_CLASS_TEXTS_FILE "${CMAKE_SOURCE_DIR}/config/newHorizonsHeroClassTexts.json")
 	set(NH_CONVENIENCE_FILE "${CMAKE_SOURCE_DIR}/config/newHorizonsConvenienceBonuses.json")
+	set(NH_TOWN_SPEC_FILE "${CMAKE_SOURCE_DIR}/config/newHorizonsTownSpecializations.json")
 	set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
-		"${NH_RULES_FILE}" "${NH_MODULE_FILE}" "${NH_MAGIC_FILE}" "${NH_CATEGORIES_FILE}" "${NH_SCHOOLS_FILE}" "${NH_SKILLS_FILE}" "${NH_HEROES_FILE}" "${NH_CAPABILITIES_FILE}" "${NH_MASTERIES_FILE}" "${NH_PERKS_FILE}" "${NH_MASTERY_TEXTS_FILE}" "${NH_CATEGORY_TEXTS_FILE}" "${NH_FORT_TEXTS_FILE}" "${NH_MUSTER_TEXTS_FILE}" "${NH_HERO_CLASS_TEXTS_FILE}" "${NH_CONVENIENCE_FILE}")
+		"${NH_RULES_FILE}" "${NH_MODULE_FILE}" "${NH_MAGIC_FILE}" "${NH_CATEGORIES_FILE}" "${NH_SCHOOLS_FILE}" "${NH_SKILLS_FILE}" "${NH_HEROES_FILE}" "${NH_CAPABILITIES_FILE}" "${NH_MASTERIES_FILE}" "${NH_PERKS_FILE}" "${NH_MASTERY_TEXTS_FILE}" "${NH_CATEGORY_TEXTS_FILE}" "${NH_FORT_TEXTS_FILE}" "${NH_MUSTER_TEXTS_FILE}" "${NH_HERO_CLASS_TEXTS_FILE}" "${NH_CONVENIENCE_FILE}" "${NH_TOWN_SPEC_FILE}")
 	file(READ "${NH_RULES_FILE}" NH_RULES_JSON)
 	set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${NH_ARTIFACTS_FILE}")
 	file(READ "${NH_ARTIFACTS_FILE}" NH_ARTIFACTS_JSON)
@@ -876,6 +804,9 @@ if(EXISTS "${CMAKE_SOURCE_DIR}/config/newHorizonsCombat.json")
 	string(JSON NH_RULES_JSON SET "${NH_RULES_JSON}" heroes newHorizonsMasteries "${NH_MASTERIES_JSON}")
 	file(READ "${NH_PERKS_FILE}" NH_PERKS_JSON)
 	string(JSON NH_RULES_JSON SET "${NH_RULES_JSON}" heroes newHorizonsPerks "${NH_PERKS_JSON}")
+	file(READ "${NH_TOWN_SPEC_FILE}" NH_TOWN_SPEC_JSON)
+	string(JSON NH_RULES_JSON SET "${NH_RULES_JSON}" towns "{}")
+	string(JSON NH_RULES_JSON SET "${NH_RULES_JSON}" towns specializations "${NH_TOWN_SPEC_JSON}")
 	file(READ "${NH_MODULE_FILE}" NH_MODULE_JSON)
 	string(JSON NH_INLINE_SETTINGS GET "${NH_MODULE_JSON}" settings)
 	string(JSON NH_SETTINGS_MATCH EQUAL "${NH_RULES_JSON}" "${NH_INLINE_SETTINGS}")
@@ -912,7 +843,7 @@ if(EXISTS "${CMAKE_SOURCE_DIR}/config/newHorizonsCombat.json")
 				string(JSON NH_DEFINITIONS_JSON SET "${NH_DEFINITIONS_JSON}" "${NH_FORT_STAT_KEY}" "\"${NH_FORT_STAT_TEXT}\"")
 			endforeach()
 			file(READ "${NH_HERO_CLASS_TEXTS_FILE}" NH_HERO_CLASS_TEXTS_JSON)
-			foreach(NH_HERO_CLASS IN ITEMS alchemist demoniac heretic battlemage)
+			foreach(NH_HERO_CLASS IN ITEMS alchemist demoniac heretic battlemage planeswalker ranger)
 				string(JSON NH_HERO_CLASS_NAME GET "${NH_HERO_CLASS_TEXTS_JSON}" "core.heroClass.${NH_HERO_CLASS}.name")
 				string(JSON NH_DEFINITIONS_JSON SET "${NH_DEFINITIONS_JSON}" "core.heroClass.${NH_HERO_CLASS}.name" "\"${NH_HERO_CLASS_NAME}\"")
 			endforeach()

@@ -17,7 +17,8 @@ int64_t maximumMeleeDistance(int64_t netGap)
 
 int64_t maximumMeleeDistance(const IBonusBearer & bearer)
 {
-	return maximumMeleeDistance(static_cast<int64_t>(bearer.valOfBonuses(BonusType::LONG_REACH)));
+	(void)bearer;
+	return 1;
 }
 }
 

@@ -23,9 +23,16 @@
 #include "render/Canvas.h"
 #include "render/IRenderHandler.h"
 #include "../windows/CSpellWindow.h"
+#include "../windows/InfoWindows.h"
+#include "../widgets/CComponent.h"
+#include "../widgets/SupportEquipmentPresentation.h"
 
+#include "../../lib/battle/SupportMachineMarkers.h"
 #include "../../lib/CConfigHandler.h"
 #include "../../lib/battle/CPlayerBattleCallback.h"
+#include "../../lib/battle/NewHorizonsCartEffects.h"
+#include "../../lib/entities/artifact/CArtifact.h"
+#include "../../lib/entities/artifact/CArtifactInstance.h"
 #include "../../lib/entities/hero/CHero.h"
 #include "../../lib/entities/hero/CHeroClass.h"
 #include "../../lib/filesystem/Filesystem.h"
@@ -232,6 +239,56 @@ void BattleHero::tick(uint32_t msPassed)
 	}
 }
 
+void BattleHero::renderSupplyCart(Canvas & canvas)
+{
+	const auto * equipped = hero->getArt(ArtifactPosition::MACH2);
+	const auto * cart = equipped ? equipped->getType() : nullptr;
+	// A Cart deployed as a battlefield unit is drawn by the stacks controller, not beside the hero.
+	if(cart && (cart->getWarMachine() != CreatureID::AMMO_CART
+		|| supportMachineMarkers::cartUnit(*owner.getBattle(), defender ? BattleSide::DEFENDER : BattleSide::ATTACKER)))
+		cart = nullptr;
+	if(cart != displayedCart)
+	{
+		displayedCart = cart;
+		cartFrame.reset();
+		if(cart)
+		{
+			const auto & path = cart->getBattleAnimation();
+			if(path.empty())
+				cartFrame = ENGINE->renderHandler().loadAnimation(AnimationPath::builtin("ARTIFACT"), EImageBlitMode::COLORKEY)->getImage(cart->getIconIndex());
+			else
+			{
+				auto prop = ENGINE->renderHandler().loadAnimation(path, EImageBlitMode::SIMPLE);
+				if(prop->size(0))
+					cartFrame = prop->getImage(0, 0);
+			}
+		}
+	}
+	if(cartFrame)
+	{
+		// Stay in the hero's side margin. The prop is no battlefield object: only
+		// right-click inspection reads its area, through showCartPopup.
+		canvas.draw(cartFrame, cartArea().topLeft() - parent->pos.topLeft());
+	}
+}
+
+Rect BattleHero::cartArea() const
+{
+	if(!cartFrame)
+		return Rect();
+	const int x = defender ? pos.w - cartFrame->dimensions().x : 0;
+	return Rect(pos.topLeft() + Point(x, pos.h), cartFrame->dimensions());
+}
+
+bool BattleHero::showCartPopup(const Point & cursorPosition) const
+{
+	if(!displayedCart || !cartArea().isInside(cursorPosition))
+		return false;
+	CRClickPopup::createAndPush(supportEquipmentPresentation::description(*displayedCart, hero),
+		std::make_shared<CComponent>(ComponentType::ARTIFACT, displayedCart->getId()));
+	return true;
+}
+
 void BattleHero::render(Canvas & canvas)
 {
 	size_t groupIndex = static_cast<size_t>(phase);
@@ -247,6 +304,7 @@ void BattleHero::render(Canvas & canvas)
 	else
 		flagPosition += Point(4, -41);
 
+	renderSupplyCart(canvas);
 	canvas.draw(flagFrame, flagPosition);
 	canvas.draw(heroFrame, heroPosition);
 
@@ -345,6 +403,9 @@ void BattleHero::heroRightClicked() const
 	{
 		const auto * h = defender ? owner.defendingHeroInstance : owner.attackingHeroInstance;
 		targetHero.initFromHero(h, InfoAboutHero::EInfoLevel::INBATTLE);
+		if(targetHero.details && h && owner.getBattle())
+			targetHero.details->primskills[PrimarySkill::SPELL_POWER] +=
+				newHorizonsCartEffects::reliquarySpellPower(*owner.getBattle(), *h);
 		ENGINE->windows().createAndPushWindow<HeroInfoWindow>(targetHero, &windowPosition);
 	}
 }

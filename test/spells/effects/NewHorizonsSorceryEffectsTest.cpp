@@ -1,5 +1,6 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
+#include "../../OriginalDataRequirement.h"
 #include "EffectFixture.h"
 #include "../../../lib/spells/CSpell.h"
 #include "../../../lib/spells/NewHorizonsSorcerySpells.h"
@@ -34,6 +35,7 @@ public:
 class NewHorizonsSorceryEffects : public Test, public EffectFixture
 {
 protected:
+	static void SetUpTestSuite() { VCMI_TEST_REQUIRE_ORIGINAL_DATA(); }
 	NiceMock<UnitEnvironmentMock> environment;
 	SpellID focus = SpellID::NONE;
 	NewHorizonsSorceryEffects() : EffectFixture("core:damage") {}
@@ -219,12 +221,14 @@ TEST_F(NewHorizonsSorceryEffects, LanceActualHitBypassesAbsorptionAndPreservesNo
 	{
 		changed = std::make_shared<::battle::CUnitStateDetached>(&target, &target);
 		changed->localInit(&environment);
-		changed->health.addTemporaryHitPoints(500);
+		changed->editHealth()->addTemporaryHitPoints(500);
 		changed->guardianSpiritHitPoints = 500;
 		changed->guardianSpiritRoundsRemaining = 3;
 		return changed;
 	}));
 	EXPECT_CALL(mechanicsMock, ownerMatches(&target)).WillRepeatedly(Return(true));
+	// The damage context reads hostility from the controlling side: the target is an enemy.
+	EXPECT_CALL(mechanicsMock, ownerMatches(&target, true)).WillRepeatedly(Return(false));
 	int damage = 100;
 	EXPECT_CALL(mechanicsMock, getEffectValue()).WillRepeatedly(Invoke([&] { return damage; }));
 	ASSERT_NO_FATAL_FAILURE(expectForceLanceCast());
@@ -259,7 +263,7 @@ TEST_F(NewHorizonsSorceryEffects, LanceActualHitBypassesAbsorptionAndPreservesNo
 		EXPECT_EQ(preview.unitsDelta, -amount / 100);
 		subject->apply(&serverMock, &mechanicsMock, {::battle::Destination(&target)});
 		ASSERT_TRUE(changed);
-		EXPECT_EQ(changed->health.getTemporaryHitPoints(), 500);
+		EXPECT_EQ(changed->getHealth().getTemporaryHitPoints(), 500);
 		EXPECT_EQ(changed->getCount(), 2 - amount / 100);
 		if(amount == 100)
 		{
@@ -276,7 +280,7 @@ TEST_F(NewHorizonsSorceryEffects, LanceActualHitBypassesAbsorptionAndPreservesNo
 			EXPECT_EQ(changed->guardianSpiritRoundsRemaining, 0);
 		}
 		EXPECT_EQ(changed->getUnusableRemains(), 0);
-		EXPECT_FALSE(changed->ghostPending);
+		EXPECT_FALSE(changed->isGhostPending());
 	}
 }
 
@@ -295,6 +299,8 @@ TEST_F(NewHorizonsSorceryEffects, LanceActualMagicalHitClearsFrozenBeforeApplyin
 	EXPECT_CALL(view, getBattleID()).WillRepeatedly(Return(BattleID(0)));
 	EXPECT_CALL(mechanicsMock, battle()).WillRepeatedly(Return(&view));
 	EXPECT_CALL(mechanicsMock, ownerMatches(&target)).WillRepeatedly(Return(true));
+	// The damage context reads hostility from the controlling side: the target is an enemy.
+	EXPECT_CALL(mechanicsMock, ownerMatches(&target, true)).WillRepeatedly(Return(false));
 	EXPECT_CALL(mechanicsMock, getEffectValue()).WillRepeatedly(Return(1));
 	ASSERT_NO_FATAL_FAILURE(expectForceLanceCast());
 	const auto damageContext = mechanicsMock.spellDamageContext(target);

@@ -3,9 +3,11 @@
  * License: GNU General Public License v2.0 or later; see license.txt.
  */
 #include "StdInc.h"
+#include "../OriginalDataRequirement.h"
 #include "../../lib/battle/HeroCommand.h"
 #include "../../lib/battle/SideInBattle.h"
 #include "../server/battles/HeroCommandFixture.h"
+#include "../server/battles/HistoricalLeadershipOrderRules.h"
 #include "../../lib/battle/HeroOrderEffects.h"
 #include "../../lib/serializer/CMemorySerializer.h"
 #include "../../lib/serializer/ESerializationVersion.h"
@@ -23,7 +25,7 @@ HeroOrderState vanguard(int round, int attack, int defense, int64_t leadership)
 	order.command = HeroCommand::VANGUARD;
 	order.issuedRound = round;
 	order.revision = heroCommands::nominalRevisedOrderSnapshot(order.command, round,
-		attack, defense, leadership, revisedRules()["commands"]["vanguard"]);
+		attack, defense, leadership, historicalLeadershipOrderRules()["commands"]["vanguard"]);
 	order.revision->recipientUnitIds = {1, 4};
 	return order;
 }
@@ -48,6 +50,7 @@ TEST(HeroCommandRevision, CurrentRosterDoesNotReinterpretHistoricalIds)
 
 TEST(HeroCommandRevision, NominalVanguardUsesMinimumRatingAndExactStepBoundaries)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	EXPECT_EQ(vanguard(2, 74, 999, 0).revision->vanguardStatBonus, 1);
 	EXPECT_EQ(vanguard(2, 75, 999, 0).revision->vanguardStatBonus, 2);
 	EXPECT_EQ(vanguard(2, 999, 149, 0).revision->vanguardStatBonus, 2);
@@ -61,6 +64,7 @@ TEST(HeroCommandRevision, NominalVanguardUsesMinimumRatingAndExactStepBoundaries
 
 TEST(HeroCommandRevision, NominalDurationIncludesIssuingRoundAndClampsAtThree)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	for(const auto leadership : {0, 749, 750, 1499})
 		EXPECT_EQ(vanguard(7, 0, 0, leadership).revision->expiresAfterRound, 7);
 	EXPECT_EQ(vanguard(7, 0, 0, 1500).revision->expiresAfterRound, 8);
@@ -76,7 +80,8 @@ TEST(HeroCommandRevision, NominalDurationIncludesIssuingRoundAndClampsAtThree)
 
 TEST(HeroCommandRevision, NominalFeintCapsAtSixtyAndLastsOneRound)
 {
-	const auto definition = revisedRules()["commands"]["feint"];
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
+	const auto definition = historicalLeadershipOrderRules()["commands"]["feint"];
 	EXPECT_EQ(heroCommands::nominalRevisedOrderSnapshot(HeroCommand::FEINT, 3, 0, 0, 0, definition).feintReductionPercent, 15);
 	EXPECT_EQ(heroCommands::nominalRevisedOrderSnapshot(HeroCommand::FEINT, 3, 0, 0, 1000, definition).feintReductionPercent, 30);
 	EXPECT_EQ(heroCommands::nominalRevisedOrderSnapshot(HeroCommand::FEINT, 3, 0, 0, 3000, definition).feintReductionPercent, 60);
@@ -85,6 +90,7 @@ TEST(HeroCommandRevision, NominalFeintCapsAtSixtyAndLastsOneRound)
 
 TEST(HeroCommandRevision, SameOrderRefreshReplacesSnapshotAndKeepsOtherOrders)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	SideInBattle side(nullptr);
 	side.upsertOrder(vanguard(4, 150, 150, 2250));
 	HeroOrderState charge;
@@ -98,7 +104,7 @@ TEST(HeroCommandRevision, SameOrderRefreshReplacesSnapshotAndKeepsOtherOrders)
 	EXPECT_TRUE(side.findOrder(HeroCommand::CHARGE));
 }
 
-TEST(HeroCommandRevision, SnapshotRoundTripAndLossyDownsaveRejection)
+TEST(HeroCommandRevision, SnapshotRoundTrip)
 {
 	auto source = vanguard(4, 150, 200, 2250);
 	CMemorySerializer current;
@@ -108,17 +114,6 @@ TEST(HeroCommandRevision, SnapshotRoundTripAndLossyDownsaveRejection)
 	HeroOrderState restored;
 	ASSERT_NO_THROW(current.iser & restored);
 	EXPECT_EQ(restored, source);
-	CMemorySerializer old;
-	old.oser.version = ESerializationVersion::NEW_HORIZONS_REMAINING_SPECIALTY_RIDERS;
-	old.iser.version = ESerializationVersion::NEW_HORIZONS_REMAINING_SPECIALTY_RIDERS;
-	EXPECT_THROW(old.oser & source, std::runtime_error);
-	HeroOrderState historical;
-	historical.command = HeroCommand::PROTECT;
-	historical.issuedRound = 4;
-	ASSERT_NO_THROW(old.oser & historical);
-	ASSERT_NO_THROW(old.iser & restored);
-	EXPECT_FALSE(restored.revision);
-	EXPECT_EQ(restored.command, HeroCommand::PROTECT);
 }
 
 TEST(HeroCommandRevision, ProfileGateAndMalformedSnapshotFailClosed)
@@ -143,7 +138,8 @@ TEST(HeroCommandRevision, ProfileGateAndMalformedSnapshotFailClosed)
 
 TEST(HeroCommandRevision, EfficiencyAffectsDerivedTermsAndUsesMinimumAfterIndividualAdjustment)
 {
-	const auto rules = revisedRules();
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
+	const auto rules = historicalLeadershipOrderRules();
 	const auto & definition = rules["commands"]["vanguard"];
 	const auto base = heroCommands::scaledRevisedOrderSnapshot(HeroCommand::VANGUARD, 4, 70, 100, 1500, definition, 100, 100, 100);
 	const auto command = heroCommands::scaledRevisedOrderSnapshot(HeroCommand::VANGUARD, 4, 70, 100, 1500, definition, 110, 100, 100);
@@ -161,11 +157,12 @@ TEST(HeroCommandRevision, EfficiencyAffectsDerivedTermsAndUsesMinimumAfterIndivi
 
 TEST(HeroCommandRevision, LuckyDayFinalizationCapsOnceAndDoesNotScaleCompanionOrDuration)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	HeroOrderState order;
 	order.command = HeroCommand::FEINT;
 	order.issuedRound = 4;
 	order.revision = heroCommands::scaledRevisedOrderSnapshot(order.command, 4, 0, 0, 1000,
-		revisedRules()["commands"]["feint"], 100, 100, 130);
+		historicalLeadershipOrderRules()["commands"]["feint"], 100, 100, 130);
 	order.heroLuck.emplace();
 	order.heroLuck->heroValue = 1;
 	order.heroLuck->diceSize = 100;
@@ -178,7 +175,7 @@ TEST(HeroCommandRevision, LuckyDayFinalizationCapsOnceAndDoesNotScaleCompanionOr
 	EXPECT_EQ(order.revision->feintReductionPercent, 60);
 	EXPECT_TRUE(order.revision->potencyFinalized);
 	order.revision = heroCommands::scaledRevisedOrderSnapshot(order.command, 4, 0, 0, 0,
-		revisedRules()["commands"]["feint"], 100, 100, 100);
+		historicalLeadershipOrderRules()["commands"]["feint"], 100, 100, 100);
 	order.revision->feintCompanionPercent = 5;
 	heroCommands::finalizeRevisedOrderSnapshot(order, magic);
 	EXPECT_EQ(order.revision->feintReductionPercent, 35);
@@ -186,7 +183,7 @@ TEST(HeroCommandRevision, LuckyDayFinalizationCapsOnceAndDoesNotScaleCompanionOr
 	EXPECT_EQ(order.revision->feintReductionPercent, 35);
 	order.command = HeroCommand::VANGUARD;
 	order.revision = heroCommands::scaledRevisedOrderSnapshot(order.command, 4, 300, 300, 1500,
-		revisedRules()["commands"]["vanguard"], 100, 100, 250);
+		historicalLeadershipOrderRules()["commands"]["vanguard"], 100, 100, 250);
 	order.revision->recipientUnitIds = {1};
 	EXPECT_EQ(order.revision->vanguardStatBonus, 5); // No early cap before Luck.
 	magic["heroLuck"]["orderMultiplierPercent"].Integer() = 50;
@@ -198,10 +195,11 @@ TEST(HeroCommandRevision, LuckyDayFinalizationCapsOnceAndDoesNotScaleCompanionOr
 
 TEST(HeroCommandRevision, CrownVariantSnapshotRoundTripsAndRejectsMissingProvenance)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	HeroOrderState order;
 	order.command = HeroCommand::FEINT;
 	order.issuedRound = 4;
-	const auto definition = revisedRules()["commands"]["feint"];
+	const auto definition = historicalLeadershipOrderRules()["commands"]["feint"];
 	order.revision = heroCommands::scaledRevisedOrderSnapshot(order.command, 4, 0, 0, 1000,
 		definition, 100, 100, 100);
 	const auto crown = heroCommands::scaledRevisedOrderSnapshot(order.command, 4, 0, 0, 1000,
@@ -226,7 +224,7 @@ TEST(HeroCommandRevision, CrownVariantSnapshotRoundTripsAndRejectsMissingProvena
 
 TEST(HeroCommandRevision, CrownVanguardOnlyBoostsDerivedTermsAndKeepsDuration)
 {
-	const auto definition = revisedRules()["commands"]["vanguard"];
+	const auto definition = historicalLeadershipOrderRules()["commands"]["vanguard"];
 	const auto crownDefinition = heroCommands::crownRevisedOrderDefinition(definition, HeroCommand::VANGUARD);
 	const auto baseline = heroCommands::scaledRevisedOrderSnapshot(HeroCommand::VANGUARD, 4, 140, 140, 1500, definition, 100, 100, 100);
 	const auto crowned = heroCommands::scaledRevisedOrderSnapshot(HeroCommand::VANGUARD, 4, 140, 140, 1500, crownDefinition, 100, 100, 100);

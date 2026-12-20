@@ -13,7 +13,6 @@
 
 #include "../ScopeGuard.h"
 #include "../texts/TextOperations.h"
-#include "JsonFormatException.h"
 
 JsonParser::JsonParser(const std::byte * inputString, size_t stringSize, const JsonParsingSettings & settings)
     : JsonParser(reinterpret_cast<const char*>(inputString), stringSize, settings) // NOSONAR
@@ -21,12 +20,8 @@ JsonParser::JsonParser(const std::byte * inputString, size_t stringSize, const J
 }
 
 JsonParser::JsonParser(const char * inputString, size_t stringSize, const JsonParsingSettings & settings)
-	: settings(settings)
-	, input(inputString, stringSize)
-	, lineCount(1)
+	: JsonTokenReader(inputString, stringSize, settings)
 	, currentDepth(0)
-	, lineStart(0)
-	, pos(0)
 {
 }
 
@@ -74,7 +69,7 @@ bool JsonParser::extractSeparator()
 	if(!extractWhitespace())
 		return false;
 
-	if(input[pos] != ':')
+	if(current() != ':')
 		return error("Separator expected");
 
 	pos++;
@@ -86,7 +81,7 @@ bool JsonParser::extractValue(JsonNode & node)
 	if(!extractWhitespace())
 		return false;
 
-	switch(input[pos])
+	switch(current())
 	{
 		case '\"':
 		case '\'':
@@ -107,162 +102,11 @@ bool JsonParser::extractValue(JsonNode & node)
 			return extractFloat(node);
 		default:
 		{
-			if(input[pos] >= '0' && input[pos] <= '9')
+			if(current() >= '0' && current() <= '9')
 				return extractFloat(node);
 			return error("Value expected!");
 		}
 	}
-}
-
-bool JsonParser::extractWhitespace(bool verbose)
-{
-	//TODO: JSON5 - C-style multi-line comments
-	//TODO: JSON5 - Additional white space characters are allowed
-
-	while(true)
-	{
-		while(pos < input.size() && static_cast<ui8>(input[pos]) <= ' ')
-		{
-			if(input[pos] == '\n')
-			{
-				lineCount++;
-				lineStart = pos + 1;
-			}
-			pos++;
-		}
-
-		if(pos >= input.size() || input[pos] != '/')
-			break;
-
-		if(settings.mode == JsonParsingSettings::JsonFormatMode::JSON)
-			error("Comments are not permitted in json!", true);
-
-		pos++;
-		if(pos == input.size())
-			break;
-		if(input[pos] == '/')
-			pos++;
-		else
-			error("Comments must consist of two slashes!", true);
-
-		while(pos < input.size() && input[pos] != '\n')
-			pos++;
-	}
-
-	if(pos >= input.size() && verbose)
-		return error("Unexpected end of file!");
-	return true;
-}
-
-bool JsonParser::extractEscaping(std::string & str)
-{
-	// TODO: support unicode escaping:
-	// \u1234
-
-	switch(input[pos])
-	{
-		case '\r':
-			if(settings.mode == JsonParsingSettings::JsonFormatMode::JSON5 && input.size() > pos && input[pos+1] == '\n')
-			{
-				pos += 2;
-				return true;
-			}
-			break;
-		case '\n':
-			if(settings.mode == JsonParsingSettings::JsonFormatMode::JSON5)
-			{
-				pos += 1;
-				return true;
-			}
-			break;
-		case '\"':
-			str += '\"';
-			pos++;
-			return true;
-		case '\\':
-			str += '\\';
-			pos++;
-			return true;
-		case 'b':
-			str += '\b';
-			pos++;
-			return true;
-		case 'f':
-			str += '\f';
-			pos++;
-			return true;
-		case 'n':
-			str += '\n';
-			pos++;
-			return true;
-		case 'r':
-			str += '\r';
-			pos++;
-			return true;
-		case 't':
-			str += '\t';
-			pos++;
-			return true;
-		case '/':
-			str += '/';
-			pos++;
-			return true;
-	}
-	return error("Unknown escape sequence!", true);
-}
-
-bool JsonParser::extractString(std::string & str)
-{
-	if(settings.mode < JsonParsingSettings::JsonFormatMode::JSON5)
-	{
-		if(input[pos] != '\"')
-			return error("String expected!");
-	}
-	else
-	{
-		if(input[pos] != '\"' && input[pos] != '\'')
-			return error("String expected!");
-	}
-
-	char lineTerminator = input[pos];
-	pos++;
-
-	size_t first = pos;
-
-	while(pos != input.size())
-	{
-		if(input[pos] == lineTerminator) // Correct end of string
-		{
-			str.append(&input[first], pos - first);
-			pos++;
-			return true;
-		}
-		else if(input[pos] == '\\') // Escaping
-		{
-			str.append(&input[first], pos - first);
-			pos++;
-			if(pos == input.size())
-				break;
-
-			extractEscaping(str);
-			first = pos;
-		}
-		else if(input[pos] == '\n') // end-of-line
-		{
-			str.append(&input[first], pos - first);
-			return error("Closing quote not found!", true);
-		}
-		else if(static_cast<unsigned char>(input[pos]) < ' ') // control character
-		{
-			str.append(&input[first], pos - first);
-			pos++;
-			first = pos;
-			error("Illegal character in the string!", true);
-		}
-		else
-			pos++;
-	}
-	return error("Unterminated string!");
 }
 
 bool JsonParser::extractString(JsonNode & node)
@@ -273,24 +117,6 @@ bool JsonParser::extractString(JsonNode & node)
 
 	node.setType(JsonNode::JsonType::DATA_STRING);
 	node.String() = str;
-	return true;
-}
-
-bool JsonParser::extractLiteral(std::string & literal)
-{
-	while(pos < input.size())
-	{
-		bool isUpperCase = input[pos] >= 'A' && input[pos] <= 'Z';
-		bool isLowerCase = input[pos] >= 'a' && input[pos] <= 'z';
-		bool isNumber = input[pos] >= '0' && input[pos] <= '9';
-
-		if(!isUpperCase && !isLowerCase && !isNumber)
-			break;
-
-		literal += input[pos];
-		pos++;
-	}
-
 	return true;
 }
 
@@ -354,7 +180,7 @@ bool JsonParser::extractStruct(JsonNode & node)
 		return false;
 
 	//Empty struct found
-	if(input[pos] == '}')
+	if(current() == '}')
 	{
 		pos++;
 		return true;
@@ -368,41 +194,8 @@ bool JsonParser::extractStruct(JsonNode & node)
 		bool overrideFlag = false;
 		std::string key;
 
-		if(settings.mode < JsonParsingSettings::JsonFormatMode::JSON5)
-		{
-			if(!extractString(key))
-				return false;
-		}
-		else
-		{
-			if(input[pos] == '\'' || input[pos] == '\"')
-			{
-				if(!extractString(key))
-					return false;
-			}
-			else
-			{
-				if(!extractLiteral(key))
-					return false;
-			}
-		}
-
-		if(key.find('#') != std::string::npos)
-		{
-			// split key string into actual key and meta-flags
-			std::vector<std::string> keyAndFlags;
-			boost::split(keyAndFlags, key, boost::is_any_of("#"));
-
-			key = keyAndFlags[0];
-
-			for(int i = 1; i < keyAndFlags.size(); i++)
-			{
-				if(keyAndFlags[i] == "override")
-					overrideFlag = true;
-				else
-					error("Encountered unknown flag #" + keyAndFlags[i], true);
-			}
-		}
+		if(!extractMemberKey(key, overrideFlag))
+			return false;
 
 		if(node.Struct().find(key) != node.Struct().end())
 			error("Duplicate element encountered!", true);
@@ -415,7 +208,7 @@ bool JsonParser::extractStruct(JsonNode & node)
 
 		node.Struct()[key].setOverrideFlag(overrideFlag);
 
-		if(input[pos] == '}')
+		if(current() == '}')
 		{
 			pos++;
 			return true;
@@ -441,7 +234,7 @@ bool JsonParser::extractArray(JsonNode & node)
 		return false;
 
 	//Empty array found
-	if(input[pos] == ']')
+	if(current() == ']')
 	{
 		pos++;
 		return true;
@@ -456,7 +249,7 @@ bool JsonParser::extractArray(JsonNode & node)
 		if(!extractElement(node.Vector().back(), ']'))
 			return false;
 
-		if(input[pos] == ']')
+		if(current() == ']')
 		{
 			pos++;
 			return true;
@@ -472,7 +265,7 @@ bool JsonParser::extractElement(JsonNode & node, char terminator)
 	if(!extractWhitespace())
 		return false;
 
-	bool comma = (input[pos] == ',');
+	bool comma = (current() == ',');
 	if(comma)
 	{
 		pos++;
@@ -480,7 +273,7 @@ bool JsonParser::extractElement(JsonNode & node, char terminator)
 			return false;
 	}
 
-	if(input[pos] == terminator)
+	if(current() == terminator)
 	{
 		if(comma && settings.mode < JsonParsingSettings::JsonFormatMode::JSON5)
 			error("Extra comma found!", true);
@@ -499,102 +292,18 @@ bool JsonParser::extractFloat(JsonNode & node)
 	//TODO: JSON5 - hexacedimal support
 	//TODO: JSON5 - Numbers may be IEEE 754 positive infinity, negative infinity, and NaN (why?)
 
-	assert(input[pos] == '-' || (input[pos] >= '0' && input[pos] <= '9'));
+	assert(current() == '-' || (current() >= '0' && current() <= '9'));
 	bool negative = false;
 	double result = 0;
 	si64 integerPart = 0;
 	bool isFloat = false;
 
-	if(input[pos] == '+')
-	{
-		if(settings.mode < JsonParsingSettings::JsonFormatMode::JSON5)
-			error("Positive numbers should not have plus sign!", true);
-		pos++;
-	}
-	else if(input[pos] == '-')
-	{
-		pos++;
-		negative = true;
-	}
-
-	if(input[pos] < '0' || input[pos] > '9')
-	{
-		if(input[pos] != '.' && settings.mode < JsonParsingSettings::JsonFormatMode::JSON5)
-			return error("Number expected!");
-	}
-
-	//Extract integer part
-	while(input[pos] >= '0' && input[pos] <= '9')
-	{
-		integerPart = integerPart * 10 + (input[pos] - '0');
-		pos++;
-	}
-
-	result = static_cast<double>(integerPart);
-
-	if(input[pos] == '.')
-	{
-		//extract fractional part
-		isFloat = true;
-		pos++;
-
-		if(settings.mode < JsonParsingSettings::JsonFormatMode::JSON5 && (input[pos] < '0' || input[pos] > '9'))
-			return error("Decimal part expected!");
-
-		// largest integer a double still holds exactly
-		static constexpr si64 maxExactMantissa = 1LL << 53;
-
-		si64 mantissa = integerPart;
-		int fractionDigits = 0;
-
-		while(input[pos] >= '0' && input[pos] <= '9')
-		{
-			// once the mantissa is full, further digits can no longer change the resulting double
-			if(mantissa <= (maxExactMantissa - 9) / 10)
-			{
-				mantissa = mantissa * 10 + (input[pos] - '0');
-				fractionDigits++;
-			}
-			pos++;
-		}
-
-		// scaling the digits back down in one step keeps the single rounding that gives the double
-		// nearest to the written number - adding digit by digit lands an ULP off for values like 0.7
-		result = static_cast<double>(mantissa) / std::pow(10, fractionDigits);
-	}
-
-	if(input[pos] == 'e')
-	{
-		//extract exponential part
-		pos++;
-		isFloat = true;
-		bool powerNegative = false;
-		double power = 0;
-
-		if(input[pos] == '-')
-		{
-			pos++;
-			powerNegative = true;
-		}
-		else if(input[pos] == '+')
-		{
-			pos++;
-		}
-
-		if(input[pos] < '0' || input[pos] > '9')
-			return error("Exponential part expected!");
-
-		while(input[pos] >= '0' && input[pos] <= '9')
-		{
-			power = power * 10 + (input[pos] - '0');
-			pos++;
-		}
-
-		if(powerNegative)
-			power = -power;
-
-		result *= std::pow(10, power);
-	}
+	if(!extractNumberSign(negative))
+		return false;
+	if(!extractMantissa(integerPart, result, isFloat))
+		return false;
+	if(!extractExponent(result, isFloat))
+		return false;
 
 	if(isFloat)
 	{
@@ -614,23 +323,4 @@ bool JsonParser::extractFloat(JsonNode & node)
 	}
 
 	return true;
-}
-
-bool JsonParser::error(const std::string & message, bool warning)
-{
-	if(settings.strict)
-		throw JsonFormatException(message);
-
-	std::ostringstream stream;
-	std::string type(warning ? " warning: " : " error: ");
-
-	if(!errors.empty())
-	{
-		// only add the line breaks between error messages so we don't have a trailing line break
-		stream << "\n";
-	}
-	stream << "At line " << lineCount << ", position " << pos - lineStart << type << message;
-	errors += stream.str();
-
-	return warning;
 }

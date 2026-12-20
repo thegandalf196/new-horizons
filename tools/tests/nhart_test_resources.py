@@ -26,15 +26,37 @@ def later_art_resources():
     return set(names)
 
 
+class ProjectedEntries(list):
+    """Manifest rows of a projection that deliberately omits whole families.
+
+    The released-art bridge projection drops its added families entirely; a later
+    wave that replaced one of their rows has nothing to undo in that projection."""
+
+    def __init__(self, rows, omitted_families):
+        super().__init__(rows)
+        self.omitted_families = frozenset(omitted_families)
+
+
 def entries_before_wave(entries, waves, index):
     """Undo selected additions/replacements without rewriting historical anchors."""
+    omitted = getattr(entries, 'omitted_families', frozenset())
     previous = {row['resource']: row for row in entries}
     if len(previous) != len(entries):
         raise ValueError('Duplicate selected resource')
-    for wave in reversed(waves[index:]):
+    from .nhart_governor_history import governor_boundary, remove_governor_icons
+    for position in reversed(range(index, len(waves))):
+        wave = waves[position]
+        if position + 1 < len(waves) and governor_boundary(wave, waves[position + 1]):
+            remove_governor_icons(previous)
+        for row in wave.get('retiredEntries', []):
+            if row['resource'] in previous:
+                raise ValueError('Retired resource is still selected')
+            previous[row['resource']] = row
         for replacement in wave.get('replacedEntries', []):
             old, current = replacement['previous'], replacement['current']
             name = current['resource']
+            if name not in previous and old['family'] in omitted and current['family'] == old['family']:
+                continue
             if old['resource'] != name or previous.get(name) != current or name in wave['resources']:
                 raise ValueError('Broken resource replacement history')
             previous[name] = old
@@ -46,18 +68,72 @@ def entries_before_wave(entries, waves, index):
 
 
 def resource_before_wave(name, waves, index, reader=None):
-    """Reconstruct a descriptor's exact old bytes from a reversible append."""
+    """Reconstruct a descriptor's exact old bytes from a reversible append.
+
+    A resource retired by a later wave has no shipped payload: return None and
+    let the caller prove the row from the retirement record instead."""
+    if any(row['resource'] == name for wave in waves[index:] for row in wave.get('retiredEntries', [])):
+        return None
     payload = (reader or read_resource)(name)
+    proven = None  # A typed-proof replacement stands for this row; its pixels are not reconstructed.
     for wave in reversed(waves[index:]):
         for replacement in reversed(wave.get('replacedEntries', [])):
             current, old = replacement['current'], replacement['previous']
             if current['resource'] != name:
                 continue
-            if old['resource'] != name or len(payload) != current['size'] or hashlib.sha256(payload).hexdigest() != current['sha256']:
+            if old['resource'] != name or (proven != current and (
+                    len(payload) != current['size'] or hashlib.sha256(payload).hexdigest() != current['sha256'])):
                 raise ValueError('Current replacement payload mismatch')
+            proven = None
+            if 'plasmaPaletteImport' in wave:
+                if (name not in {'SPRITES/avwattak.json', 'SPRITES/cprsmall.json', 'SPRITES/twcrport.json'}
+                        or set(replacement) != {'previous', 'current', 'previousJson'}):
+                    raise ValueError('Unexpected Plasma descriptor replacement')
+                payload = replacement['previousJson'].encode()
+                if (len(payload), hashlib.sha256(payload).hexdigest()) != (old['size'], old['sha256']):
+                    raise ValueError('Historical Plasma descriptor changed')
+                continue
             if 'waterIceRestoration' in wave:
                 from .nhart_water_ice_restoration import historical_payload
                 payload = historical_payload(wave, replacement, payload)
+                continue
+            if 'statusIconRepaint' in wave:
+                from .nhart_status_icon_repaint import historical_payload as repaint_payload
+                payload = repaint_payload(wave, replacement, payload)
+                continue
+            if 'flatInterfaceRepaint' in wave:
+                from .nhart_flat_interface_repaint import historical_payload as flat_payload
+                payload = flat_payload(wave, replacement, payload)
+                continue
+            if 'academyTownAnimation' in wave:
+                from .nhart_academy_town_animation import historical_payload as town_payload
+                payload = town_payload(wave, replacement, payload)
+                continue
+            if 'academyTownAnimationMasks' in wave:
+                from .nhart_academy_town_masks import historical_payload as mask_payload
+                payload = mask_payload(wave, replacement, payload)
+                continue
+            if 'academyHallIcons' in wave:
+                from .nhart_academy_hall_icons import historical_payload as hall_payload
+                payload = hall_payload(wave, replacement, payload)
+                continue
+            if 'heroPortraitRepaint' in wave:
+                from .nhart_hero_portrait_repaint import historical_payload as portrait_payload
+                payload = portrait_payload(wave, replacement, payload)
+                continue
+            if 'supportEquipmentCartRework' in wave:
+                from .nhart_support_cart_rework import historical_payload as cart_payload
+                payload = cart_payload(wave, replacement, payload)
+                continue
+            if 'heroPortraitDetailPass' in wave:
+                from .nhart_hero_portrait_detail import historical_payload as detail_payload
+                payload, proven = detail_payload(wave, replacement, payload), old
+                continue
+            if 'heroPortraitColourGrade' in wave:
+                from .nhart_hero_portrait_grade import historical_payload as grade_payload, is_artwork_replacement
+                # Conflux approval rows keep their bytes: only new artwork stands on a typed proof.
+                payload = grade_payload(wave, replacement, payload)
+                proven = old if is_artwork_replacement(replacement) else None
                 continue
             if not name.endswith('.json') or set(replacement) != {'previous', 'current', 'removeAppendedSequence'}:
                 raise ValueError('Unsupported reversible resource change')

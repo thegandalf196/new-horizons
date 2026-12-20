@@ -13,6 +13,8 @@ public:
 	bool applicableTarget(Problem &, const Mechanics *, const Target &) const override;
 	Target transformTarget(const Mechanics *, const Target &, const Target &) const override;
 	SpellEffectValue getHealthChange(const Mechanics *, const Target &) const override;
+	/// Read-only completed-pair recovery; damage preview retains its ordinary enemy receipt.
+	SpellEffectValue getRecoveryChange(const Mechanics *, const Target &) const;
 	void apply(ServerCallback *, const Mechanics *, const Target &) const override;
 	ForecastImplementation forecastImplementation(const Mechanics *) const override { return ForecastImplementation::CANONICAL_LIFE_DRAIN; }
 private:

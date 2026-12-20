@@ -9,6 +9,7 @@
  */
 #include "StdInc.h"
 #include "NetworkHandler.h"
+#include "NetworkContextOperations.h"
 
 #include "NetworkServer.h"
 #include "NetworkConnection.h"
@@ -17,6 +18,16 @@
 std::unique_ptr<INetworkHandler> INetworkHandler::createHandler()
 {
 	return std::make_unique<NetworkHandler>();
+}
+
+bool networkContextOperations::isRunningInThisThread(NetworkContext & context) noexcept
+{
+	return context.get_executor().running_in_this_thread();
+}
+
+std::size_t networkContextOperations::poll(NetworkContext & context)
+{
+	return context.poll();
 }
 
 NetworkHandler::NetworkHandler()

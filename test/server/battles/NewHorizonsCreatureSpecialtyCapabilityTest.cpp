@@ -1,5 +1,6 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
+#include "../../OriginalDataRequirement.h"
 #include "HeroCommandFixture.h"
 #include "FullGameSnapshotTypes.h"
 #include "../../../lib/battle/NewHorizonsCreatureSpecialtyCapabilities.h"
@@ -39,19 +40,6 @@ TEST(CreatureSpecialtyCapability, ReservedRangedProfileRequiresExactNumericVersi
 		invalid.parameters = std::make_shared<BonusParameters>(values);
 		EXPECT_THROW(isStonecallerShooterProfile(invalid), std::runtime_error);
 	}
-}
-TEST(CreatureSpecialtyCapability, ReservedRangedProfileRejectsUnsupportedCodecBeforePrefix)
-{
-	auto profile = rangedProfile();
-	CMemorySerializer current;
-	ASSERT_NO_THROW(profile.serialize(current.oser));
-	Bonus restored;
-	ASSERT_NO_THROW(restored.serialize(current.iser));
-	EXPECT_TRUE(isStonecallerShooterProfile(restored));
-	CMemorySerializer old;
-	old.oser.version = static_cast<ESerializationVersion>(1156);
-	EXPECT_THROW(profile.serialize(old.oser), std::runtime_error);
-	EXPECT_TRUE(old.extractBuffer().empty());
 }
 class CreatureSpecialtyCapabilityTest : public HeroCommandFixture
 {
@@ -126,10 +114,10 @@ TEST_F(CreatureSpecialtyCapabilityTest, StonecallerUsesCurrentScopedFamilyAndBas
 	EXPECT_EQ(actor->shots.total(), 17);
 	EXPECT_TRUE(stonecallerRanged(*actor));
 }
-TEST_F(CreatureSpecialtyCapabilityTest, StonecallerKeepsOrdinaryRangeBlockingAndNoMeleePenalty)
+TEST_F(CreatureSpecialtyCapabilityTest, StonecallerKeepsOrdinaryRangeBlockingAndOneAttack)
 {
 	prepare("core:thunar", "core:magmaElemental");
-	EXPECT_TRUE(actor->hasBonusOfType(BonusType::NO_MELEE_PENALTY));
+	EXPECT_EQ(actor->getAttack(false), actor->getAttack(true));
 	EXPECT_FALSE(actor->hasBonusOfType(BonusType::FREE_SHOOTING));
 	EXPECT_FALSE(actor->hasBonusOfType(BonusType::NO_DISTANCE_PENALTY));
 	EXPECT_FALSE(actor->hasBonusOfType(BonusType::NO_WALL_PENALTY));

@@ -107,7 +107,7 @@ bool CGameHandler::offerHeroRequiredPerk(const CGHeroInstance * hero)
 		return true;
 	const auto * player = gameInfo().getPlayerState(hero->getOwner());
 	const bool interactive = player && hero->getOwner().isValidPlayer();
-	for(size_t count = 0; count < newHorizonsHeroes::PERK_CANONICAL_SKILL_COUNT * newHorizonsHeroes::PERK_MAX_PERKS_PER_SKILL; ++count)
+	for(size_t count = 0; count < newHorizonsHeroes::PERK_MAX_SKILL_COUNT * newHorizonsHeroes::PERK_MAX_PERKS_PER_SKILL; ++count)
 	{
 		const auto offer = hero->getPerkState().nextRequiredPerkOffer([hero](const std::string & skill)
 			{ return hero->getPerkSkillRank(skill); });
@@ -158,6 +158,17 @@ void CGameHandler::detachHeroProgression(const CGHeroInstance * hero, bool remov
 	}
 }
 
+void CGameHandler::completeHeroOwnerMutation(PlayerColor previousOwner, PlayerColor currentOwner)
+{
+	// Silent query detach must never resume movement before removal/transfer and
+	// pending-progression acknowledgement are complete.
+	queries->completeMovementNotifications([&]
+	{
+		if(previousOwner.isValidPlayer()) resumeMasteryQueries(previousOwner);
+		if(currentOwner.isValidPlayer() && currentOwner != previousOwner) resumeMasteryQueries(currentOwner);
+	});
+}
+
 void CGameHandler::resumeTransferredHeroProgression(const CGHeroInstance * hero, PlayerColor previousOwner)
 {
 	if(!hero || !newHorizonsHeroes::usesPersistentHeroProgression(hero->getPerkState().getRules())) return;
@@ -184,6 +195,5 @@ void CGameHandler::resumeTransferredHeroProgression(const CGHeroInstance * hero,
 		}
 	}
 	if(!hero->getOwner().isValidPlayer() && !hadSavedOffer) heroLevelUpChoiceDone(hero);
-	if(previousOwner.isValidPlayer()) resumeMasteryQueries(previousOwner);
-	if(hero->getOwner().isValidPlayer()) resumeMasteryQueries(hero->getOwner());
+	completeHeroOwnerMutation(previousOwner, hero->getOwner());
 }

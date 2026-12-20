@@ -3,8 +3,8 @@ import copy
 import json
 from pathlib import Path
 import unittest
-from .nhart_legacy_art_lineage import validate_art_roles, legacy_specialty_family
-from .nhart_test_resources import read_resource
+from tools.tests.nhart_legacy_art_lineage import validate_art_roles, legacy_specialty_family
+from tools.tests.nhart_test_resources import read_resource
 
 ROOT = Path(__file__).resolve().parents[2]
 

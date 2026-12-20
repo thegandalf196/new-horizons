@@ -227,3 +227,104 @@ TEST(CHealthValueContextTest, BattleFormRepartitionRetainsTotalAndTemporaryPools
 	auto recaptured = CHealth::detached(native, native.valueContext());
 	expectSame(native, recaptured);
 }
+
+TEST(CHealthValueContextTest, DirectPoolExampleHealsTwentyWoundsAndFourTwentyFiveHpCasualties)
+{
+	HealthOwner owner;
+	owner.originalCount = 10;
+	owner.maximum = 25;
+	CHealth native(&owner);
+	native.init();
+	hit(native, 120);
+	ASSERT_EQ(native.getCount(), 6);
+	ASSERT_EQ(native.getFirstHPleft(), 5);
+	auto value = CHealth::detached(native, native.valueContext());
+	applyBoth(native, value, [](CHealth & health)
+	{
+		int64_t healing = 120;
+		const auto result = health.heal(healing, EHealLevel::RESURRECT, EHealPower::PERMANENT);
+		EXPECT_EQ(result.healedHealthPoints, 120);
+		EXPECT_EQ(result.resurrectedCount, 4);
+		EXPECT_EQ(health.getCount(), 10);
+		EXPECT_EQ(health.getFirstHPleft(), 25);
+		EXPECT_EQ(health.getCasualtyCount(DamageProvenance::SPELL), 0);
+	});
+}
+
+TEST(CHealthValueContextTest, DirectPoolKeepsPartiallyHealedFinalCreatureAndUnavailableRemains)
+{
+	HealthOwner owner;
+	owner.originalCount = 10;
+	owner.maximum = 25;
+	CHealth native(&owner);
+	native.init();
+	hit(native, 50, DamageProvenance::SPELL, true);
+	hit(native, 70);
+	auto value = CHealth::detached(native, native.valueContext());
+	applyBoth(native, value, [](CHealth & health)
+	{
+		int64_t healing = 46;
+		const auto result = health.heal(healing, EHealLevel::RESURRECT, EHealPower::PERMANENT);
+		EXPECT_EQ(result.healedHealthPoints, 46);
+		EXPECT_EQ(result.resurrectedCount, 2);
+		EXPECT_EQ(health.getCount(), 8);
+		EXPECT_EQ(health.getFirstHPleft(), 1);
+		EXPECT_EQ(health.getUnusableRemains(), 2);
+	});
+	applyBoth(native, value, [](CHealth & health)
+	{
+		int64_t healing = 1000;
+		const auto result = health.heal(healing, EHealLevel::RESURRECT, EHealPower::PERMANENT);
+		EXPECT_EQ(result.healedHealthPoints, 24);
+		EXPECT_EQ(result.resurrectedCount, 0);
+		EXPECT_EQ(health.getCount(), 8);
+	});
+}
+
+TEST(CHealthValueContextTest, CasualtyOnlyRestorationPreservesCapacityWoundsAndExistingHealingOrder)
+{
+	HealthOwner owner;
+	CHealth native(&owner);
+	native.init();
+	hit(native, 210);
+	native.preserveCapacityHealth();
+	owner.maximum = 150;
+	native.normalizeCapacityHealth(true);
+	ASSERT_EQ(native.getCount(), 6);
+	ASSERT_EQ(native.getFirstHPleft(), 90);
+	auto value = CHealth::detached(native, native.valueContext());
+	auto normal = native;
+	int64_t budget = 225;
+	const auto ordinary = normal.heal(budget, EHealLevel::RESURRECT, EHealPower::ONE_BATTLE);
+	EXPECT_EQ(ordinary.resurrectedCount, 0);
+	EXPECT_EQ(normal.getCount(), 6);
+	applyBoth(native, value, [](CHealth & health)
+	{
+		int64_t recovery = 225;
+		const auto result = health.heal(recovery, EHealLevel::RESURRECT, EHealPower::ONE_BATTLE, true, false);
+		EXPECT_EQ(result.healedHealthPoints, 225);
+		EXPECT_EQ(result.resurrectedCount, 2);
+		EXPECT_EQ(health.getCount(), 8);
+		EXPECT_EQ(health.getFirstHPleft(), 90);
+		EXPECT_EQ(health.available(), 815);
+		EXPECT_EQ(health.getResurrected(), 2);
+	});
+}
+
+TEST(CHealthValueContextTest, FullOriginalStackKeepsItsExactLedgerWhenHealingRestoresNothing)
+{
+	HealthOwner owner;
+	CHealth native(&owner);
+	native.init();
+	auto projected = CHealth::detached(native, native.valueContext());
+	const auto before = ledger(native);
+	applyBoth(native, projected, [&](CHealth & health)
+	{
+		int64_t amount = 60;
+		const auto result = health.heal(amount, EHealLevel::RESURRECT, EHealPower::PERMANENT);
+		EXPECT_EQ(amount, 0);
+		EXPECT_EQ(result.healedHealthPoints, 0);
+		EXPECT_EQ(result.resurrectedCount, 0);
+		EXPECT_EQ(ledger(health), before);
+	});
+}

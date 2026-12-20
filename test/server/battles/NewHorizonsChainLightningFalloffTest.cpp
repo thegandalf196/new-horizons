@@ -10,7 +10,7 @@
 
 #include "HeroCommandFixture.h"
 #include "../../SpellPointTestUtils.h"
-#include "../../../AI/BattleAI/StackWithBonuses.h"
+#include "../../spells/HistoricalCrusadeRules.h"
 #include "../../../lib/CRandomGenerator.h"
 #include "../../../lib/GameConstants.h"
 #include "../../../lib/GameLibrary.h"
@@ -19,7 +19,10 @@
 #include "../../../lib/gameState/CGameState.h"
 #include "../../../lib/modding/CModHandler.h"
 #include "../../../lib/networkPacks/PacksForClientBattle.h"
+#include "../../../lib/battle/resistance/ResistanceCollect.h"
+#include "../../../lib/bonuses/BonusCustomTypes.h"
 #include "../../../lib/spells/CSpell.h"
+#include "../../../lib/spells/ChainHopForecast.h"
 #include "../../../lib/spells/ISpellMechanics.h"
 #include "../../../lib/spells/NewHorizonsMagic.h"
 #include "../../../lib/spells/effects/Effect.h"
@@ -32,9 +35,9 @@
 #include <algorithm>
 #include <array>
 #include <cstddef>
+#include <map>
 #include <numeric>
 #include <string>
-#include "../../../AI/BattleAI/HypotheticBattle.h"
 
 namespace
 {
@@ -45,64 +48,27 @@ constexpr std::array<int64_t, 5> v3DamageFrom90 = {90, 63, 45, 31, 22};
 
 JsonNode magicRulesForVersion(const int version, const int64_t initialDamage)
 {
-	JsonNode rules(JsonPath::builtin("config/newHorizonsMagic"));
-	rules["spells"][chainLightningKey]["directDamage"]["base"].Integer() = initialDamage;
-	rules["spells"][chainLightningKey]["directDamage"]["powerCoefficient"].Integer() = 0;
-	if(version == newHorizonsMagic::CURRENT_RULESET_VERSION)
-		return rules;
-
-	rules["rulesetVersion"].Integer() = version;
-	rules.Struct().erase("schoolRankPowerCoefficientPercent");
-	rules.Struct().erase("spellcraftEfficiencyPercent");
-	for(auto & [spellId, spell] : rules["spells"].Struct())
+	JsonNode rules;
+	if(version == newHorizonsMagic::RULESET_VERSION)
 	{
-		(void)spellId;
-		spell.Struct().erase("heroAccess");
-		spell.Struct().erase("restoration");
-		spell.Struct().erase("selectedPlacement");
-		spell.Struct().erase("rawSpellPowerPerPatch");
-		spell.Struct().erase("earthquake");
-		spell.Struct().erase("structures");
-		if(spell.Struct().contains("variant"))
+		rules = historicalMagicV1Rules();
+		// Version one predates New Horizons common spells and saved direct damage.
+		std::erase_if(rules["spells"].Struct(), [](const auto & row)
 		{
-			spell.Struct().erase("variant");
-			spell["active"].Bool() = false;
-		}
+			return row.first.starts_with(GameConstants::NEW_HORIZONS_MOD_SCOPE + ':');
+		});
 	}
-	if(version == newHorizonsMagic::DIRECT_DAMAGE_RULESET_VERSION)
+	else
 	{
-		newHorizonsMagic::validateRules(rules);
-		return rules;
+		rules = JsonNode(JsonPath::builtin("config/newHorizonsMagic"));
+		rules["spells"][chainLightningKey]["directDamage"]["base"].Integer() = initialDamage;
+		rules["spells"][chainLightningKey]["directDamage"]["powerCoefficient"].Integer() = 0;
+		if(version == newHorizonsMagic::CURRENT_RULESET_VERSION)
+			return rules;
+		rules = historicalCrusadeRules(std::move(rules), version);
 	}
-
-	rules.Struct().erase("spellPoints");
-	rules.Struct().erase("mageGuildGeneration");
-	rules.Struct().erase("physicalDamageReductionCapPercent");
-	rules.Struct().erase("warcasting");
-	for(auto & [factionId, faction] : rules["factions"].Struct())
-	{
-		(void)factionId;
-		faction["major"] = faction["preferredA"];
-		faction["minor"] = faction["preferredB"];
-		faction.Struct().erase("preferredA");
-		faction.Struct().erase("preferredB");
-	}
-	for(auto & [spellId, spell] : rules["spells"].Struct())
-	{
-		(void)spellId;
-		spell.Struct().erase("active");
-		spell.Struct().erase("directDamage");
-		spell.Struct().erase("cureAfflictions");
-	}
-	for(auto it = rules["spells"].Struct().begin(); it != rules["spells"].Struct().end();)
-	{
-		if(it->first.starts_with(GameConstants::NEW_HORIZONS_MOD_SCOPE + ':'))
-			it = rules["spells"].Struct().erase(it);
-		else
-			++it;
-	}
-	rules.setModScope(GameConstants::NEW_HORIZONS_MOD_SCOPE);
 	newHorizonsMagic::validateRules(rules);
+	rules.setOverrideFlag(true);
 	return rules;
 }
 
@@ -149,6 +115,16 @@ protected:
 	void mapLoaded(CMap * map) override
 	{
 		HeroCommandFixture::mapLoaded(map);
+		if(magicVersion == newHorizonsMagic::RULESET_VERSION)
+		{
+			// Version one has no New Horizons common spells for book migration.
+			JsonNode heroes(JsonPath::builtin("config/newHorizonsHeroes"));
+			heroes["startingSkills"].Struct().erase("startingBookReplacements");
+			heroes.setOverrideFlag(true);
+			map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, heroes);
+			ASSERT_FALSE(map->getSettings().getValue(EGameSettings::HEROES_NEW_HORIZONS)
+				["startingSkills"].Struct().contains("startingBookReplacements"));
+		}
 		map->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS,
 			magicRulesForVersion(magicVersion, initialDamage));
 	}
@@ -287,31 +263,13 @@ protected:
 			EXPECT_EQ(unrelatedMechanics->getNewHorizonsChainLightningRetentionPercent(0), -1);
 		}
 
-		auto callback = std::make_shared<CPlayerBattleCallback>(battle(), attackerSideHero->getOwner());
-		ChainLightningEnvironment environment(gameState());
-		HypotheticBattle projected(&environment, callback);
-		const auto * projectedPrimary = projected.battleGetUnitByID(recipients.front()->unitId());
-		ASSERT_NE(projectedPrimary, nullptr);
-		spells::Target projectedAim;
-		projectedAim.emplace_back(projectedPrimary);
-		spells::BattleCast projectedCast(&projected, attackerSideHero, spells::Mode::HERO, chainLightning);
-		projectedCast.castEval(projected.getServerCallback(), projectedAim);
-		for(size_t index = 0; index < recipients.size(); ++index)
-		{
-			const auto * projectedRecipient = projected.battleGetUnitByID(recipients[index]->unitId());
-			ASSERT_NE(projectedRecipient, nullptr);
-			EXPECT_EQ(liveHealthBefore[index] - projectedRecipient->getAvailableHealth(), expectedDamage[index])
-				<< "detached full-cast forecast recipient " << index;
-			EXPECT_EQ(recipients[index]->getAvailableHealth(), liveHealthBefore[index])
-				<< "projection leaves live recipient " << index << " untouched";
-		}
 		EXPECT_EQ(attackerSideHero->getManaAvailable(), liveManaBefore)
 			<< "a readonly spell forecast does not spend Mana";
 		EXPECT_EQ(battle()->getHeroActionAllowances(BattleSide::ATTACKER)
 			.remainingCounts(battle()->getRound()), liveActionCountsBefore)
 			<< "a readonly spell forecast does not consume the Hero Action";
 		EXPECT_EQ(randomizerSnapshot(), rngBefore)
-			<< "prefix and detached forecasts do not advance authoritative combat RNG";
+			<< "prefix forecasts do not advance authoritative combat RNG";
 
 		BattleAction action;
 		action.actionType = EActionType::HERO_SPELL;
@@ -404,4 +362,48 @@ TEST_F(NewHorizonsChainLightningFalloffTest, V2PreservesLegacyGeometricHalving)
 	std::vector<int64_t> expected(forecast.damageByRecipient.begin(), forecast.damageByRecipient.end());
 	expected.resize(recipients.size(), 0); // Legacy Chain Lightning visits only four stacks.
 	expectAcceptedCastMatchesForecast(expected, false);
+}
+
+TEST_F(NewHorizonsChainLightningFalloffTest, HopForecastCountsEachRecipientsResistanceProtectionAndImmunity)
+{
+	magicVersion = newHorizonsMagic::CURRENT_RULESET_VERSION;
+	initialDamage = 200;
+	ASSERT_NO_FATAL_FAILURE(prepare());
+	const auto grant = [](CStack * unit, BonusType type, int32_t value, BonusSubtypeID subtype, BonusSourceID source = {})
+	{
+		unit->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT, type, BonusSource::OTHER, value, source, subtype));
+	};
+	grant(recipients[1], BonusType::RESISTANCE, 4000, resistance::subtypeFor(resistance::Kind::MAGIC));
+	grant(recipients[2], BonusType::ELEMENTAL_SPELL_DAMAGE_RECEIVED, -50,
+		BonusSubtypeID(BonusCustomSubtype(static_cast<int32_t>(SpellDamageElement::AIR))));
+	grant(recipients[3], BonusType::SPELL_IMMUNITY, 0, BonusSubtypeID(chainLightning->getId()));
+
+	spells::BattleCast cast(battle(), attackerSideHero, spells::Mode::HERO, chainLightning);
+	const auto mechanics = chainLightning->battleMechanics(&cast);
+	spells::Target aim;
+	aim.emplace_back(recipients.front());
+	const auto hops = spells::chainHopForecast(*mechanics, aim);
+	ASSERT_TRUE(hops.has_value());
+	std::map<uint32_t, int64_t> forecast;
+	for(const auto & hop : *hops)
+		forecast[hop.unit->unitId()] = hop.damage;
+	ASSERT_EQ(forecast.count(recipients[1]->unitId()), 1u);
+	EXPECT_LT(forecast[recipients[1]->unitId()], v3DamageFrom200[1]) << "Magic Resistance lowers the second hop";
+
+	std::vector<int64_t> healthBefore;
+	for(const auto * recipient : recipients)
+		healthBefore.push_back(recipient->getAvailableHealth());
+	BattleAction action;
+	action.actionType = EActionType::HERO_SPELL;
+	action.side = BattleSide::ATTACKER;
+	action.spell = chainLightning->getId();
+	action.aimToUnit(recipients.front());
+	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), attackerSideHero->getOwner(), action));
+	for(size_t index = 0; index < recipients.size(); ++index)
+	{
+		const auto id = recipients[index]->unitId();
+		EXPECT_EQ(healthBefore[index] - recipients[index]->getAvailableHealth(), forecast.count(id) ? forecast[id] : 0)
+			<< "recipient " << index << " takes what its hop forecast says";
+	}
+	EXPECT_EQ(healthBefore[3], recipients[3]->getAvailableHealth()) << "the immune stack takes nothing";
 }

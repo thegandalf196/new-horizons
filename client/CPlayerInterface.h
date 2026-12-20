@@ -108,6 +108,7 @@ public: // TODO: make private
 	std::shared_ptr<CCallback> cb; //to communicate with engine
 
 	bool hasQuickSave;
+	std::set<int> pendingQuickSaves;
 
 	//During battle is quick combat mode is used
 	std::shared_ptr<CBattleGameInterface> autofightingAI; //AI that makes decisions
@@ -169,6 +170,7 @@ protected: // Call-ins from server, should not be called directly, but only via 
 	void availableCreaturesChanged(const CGDwelling *town) override;
 	void heroBonusChanged(const CGHeroInstance *hero, const Bonus &bonus, bool gain) override;//if gain hero received bonus, else he lost it
 	void playerBonusChanged(const Bonus &bonus, bool gain) override;
+	void requestSent(const CPackForServer * pack, int requestID) override;
 	void requestRealized(PackageApplied *pa) override;
 	void queryResolved(QueryID queryID) override;
 	void heroExchangeStarted(ObjectInstanceID hero1, ObjectInstanceID hero2, QueryID query) override;
@@ -194,6 +196,8 @@ protected: // Call-ins from server, should not be called directly, but only via 
 	void battleNewRoundFirst(const BattleID & battleID) override; //called at the beginning of each turn before changes are applied; used for HP regen handling
 	void battleNewRound(const BattleID & battleID) override; //called at the beginning of each turn, round=-1 is the tactic phase, round=0 is the first "normal" turn
 	void battleActiveStackReasonChanged(const BattleID & battleID, uint32_t stackID, BattleUnitTurnReason reason) override;
+	void battleActivationPreparationStarted(const BattleID & battleID) override;
+	void battleActivationPreparationFinished(const BattleID & battleID) override;
 	void battleLogMessage(const BattleID & battleID, const std::vector<MetaString> & lines) override;
 	void battleStackMoved(const BattleID & battleID, const CStack * stack, const BattleHexArray & dest, int distance, bool teleport) override;
 	void battleSpellCast(const BattleID & battleID, const BattleSpellCast *sc) override;
@@ -229,7 +233,12 @@ public: // public interface for use by client via GAME->interface() access
 	void showShipyardDialog(const IShipyard *obj) override; //obj may be town or shipyard;
 
 	void showHeroExchange(ObjectInstanceID hero1, ObjectInstanceID hero2);
+	/// For the packet thread: returns at once when only a packet it applies can release the dialog.
 	void waitWhileDialog();
+	/// For any other worker thread: blocks until no dialog is shown, queued or about to arrive, query-backed
+	/// ones included. False when the given interface is no longer the current one, because the game ended.
+	static bool waitWhileAnyDialog(const CPlayerInterface * expected);
+	bool dialogAwaitsPacket() const;
 	void waitForAllDialogs();
 	void openTownWindow(const CGTownInstance * town); //shows townscreen
 	void openHeroWindow(const CGHeroInstance * hero); //shows hero window with given hero

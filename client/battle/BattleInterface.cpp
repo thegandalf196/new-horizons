@@ -9,6 +9,7 @@
  */
 #include "StdInc.h"
 #include "BattleHeroActionWindow.h"
+#include "BattleCartEffectsPresentation.h"
 #include "BattleInterface.h"
 #include "../Client.h"
 #include "../CServerHandler.h"
@@ -32,10 +33,9 @@
 #include "CreatureAnimation.h"
 #include "../../lib/battle/NewHorizonsFrozen.h"
 #include "../../lib/battle/NewHorizonsHeroLuck.h"
-#include "PurifyWindow.h"
-#include "TemporalFieldWindow.h"
 
 #include "../CPlayerInterface.h"
+#include "ConsecratedArmsPrayerFlow.h"
 #include "../GameEngine.h"
 #include "../CServerHandler.h"
 #include "../GameInstance.h"
@@ -57,7 +57,6 @@
 #include "../../lib/UnlockGuard.h"
 #include "../../lib/battle/CUnitState.h"
 #include "../../lib/battle/CPlayerBattleCallback.h"
-#include "../../lib/battle/NewHorizonsShadowGift.h"
 #include "../../lib/callback/CCallback.h"
 #include "../../lib/gameState/InfoAboutArmy.h"
 #include "../../lib/mapObjects/CGTownInstance.h"
@@ -66,7 +65,6 @@
 #include "../../lib/spells/ISpellMechanics.h"
 #include "../../lib/spells/NewHorizonsMagic.h"
 #include "../../lib/spells/NewHorizonsSpellAvailability.h"
-#include "../../lib/spells/NewHorizonsPurify.h"
 #include "../../lib/spells/Problem.h"
 #include "../../lib/spells/effects/Effect.h"
 #include "../../lib/texts/CGeneralTextHandler.h"
@@ -123,7 +121,6 @@ BattleInterface::BattleInterface(const BattleID & battleID, const CCreatureSet *
 	installMagicArrowOverchargeUI();
 	installShadowGiftUI();
 	installSelectiveDispelUI();
-	installCureAfflictionUI();
 	installPurifyUI();
 	installTemporalFieldUI();
 
@@ -135,117 +132,6 @@ BattleInterface::BattleInterface(const BattleID & battleID, const CCreatureSet *
 	windowObject->updateQueue();
 
 	playIntroSoundAndUnlockInterface();
-}
-
-void BattleInterface::installShadowGiftUI()
-{
-	if(!actionsController)
-		return;
-
-	actionsController->setShadowGiftFactory(
-		[this](const BattleAction & pending, const BattleHex &, const CStack * initialTarget)
-			-> std::optional<ShadowGiftContext>
-		{
-			if(!curInt || !curInt->cb || !initialTarget)
-				return std::nullopt;
-
-			const BattleID localBattleID = getBattleID();
-			const auto initialCallback = curInt->cb->getBattle(localBattleID);
-			const auto * spell = pending.spell.toSpell();
-			const auto * hero = currentHero();
-			if(!initialCallback || !initialCallback->getBattle() || !spell || !hero
-				|| !newHorizonsMagic::shadowGiftEnabled(initialCallback->getBattle()->getMagicRules(), spell->id))
-				return std::nullopt;
-
-			const uint32_t targetUnitID = initialTarget->unitId();
-			const auto evaluate = [this, localBattleID, targetUnitID, spell](int sacrificePercent)
-				-> ShadowGiftValues
-			{
-				ShadowGiftValues values;
-				values.sacrificePercent = sacrificePercent;
-				if(!curInt || !curInt->cb)
-					return values;
-				const auto callback = curInt->cb->getBattle(localBattleID);
-				const auto * hero = currentHero();
-				if(!callback || !callback->getBattle() || !hero
-					|| !newHorizonsMagic::shadowGiftEnabled(callback->getBattle()->getMagicRules(), spell->id))
-					return values;
-
-				const auto * target = callback->battleGetUnitByID(targetUnitID);
-				if(!target || !target->alive() || target->isClone()
-					|| target->unitSide() != callback->battleGetMySide())
-					return values;
-
-				values.targetDescription = std::to_string(target->getCount()) + " "
-					+ target->unitType()->getNamePluralTranslated();
-				values.currentHealth = target->getShadowGiftCurrentHealth();
-				values.maximumHealth = target->getShadowGiftMaximumHealth();
-
-				spells::BattleCast cast(callback.get(), hero, spells::Mode::HERO, spell);
-				cast.setShadowGiftSacrificePercent(sacrificePercent);
-				auto mechanics = spell->battleMechanics(&cast);
-				if(!mechanics)
-					return values;
-
-				const bool hasDarkGift = newHorizonsMagic::hasDarkGiftPerk(mechanics->getHeroCaster());
-				const int32_t costBasisPoints = newHorizonsShadowGift::getSacrificeCostBasisPoints(
-					sacrificePercent, hasDarkGift);
-				const int64_t healthCost = newHorizonsShadowGift::getSacrificeHealthAmount(
-					values.currentHealth, costBasisPoints);
-				const int64_t maximumHealthCost = newHorizonsShadowGift::getSacrificeHealthAmount(
-					values.maximumHealth, costBasisPoints);
-				values.currentHealthAfter = values.currentHealth - healthCost;
-				values.maximumHealthAfter = values.maximumHealth - maximumHealthCost;
-				values.damageBonusBasisPoints = newHorizonsShadowGift::getDamageBonusBasisPoints(
-					sacrificePercent, mechanics->getEffectPower(), mechanics->getSpellPowerCoefficientBasisPoints(),
-					mechanics->getEmpowerSpellBonusPercent());
-
-				spells::detail::ProblemImpl problem;
-				spells::Target targetCheck;
-				targetCheck.emplace_back(target, target->getPosition());
-				values.legal = healthCost > 0 && maximumHealthCost > 0
-					&& values.currentHealthAfter > 0 && values.maximumHealthAfter > 0
-					&& mechanics->canBeCast(problem) && mechanics->canBeCastAt(targetCheck, problem);
-				return values;
-			};
-
-			ShadowGiftContext context;
-			context.initial = evaluate(10);
-			context.evaluate = evaluate;
-			context.confirm = [this, localBattleID, targetUnitID, pending, spell, evaluate](int sacrificePercent)
-				-> bool
-			{
-				if(!curInt || !curInt->cb)
-					return false;
-				const auto callback = curInt->cb->getBattle(localBattleID);
-				if(!callback || !callback->getBattle()
-					|| !newHorizonsMagic::shadowGiftEnabled(callback->getBattle()->getMagicRules(), spell->id)
-					|| !newHorizonsShadowGift::isValidSacrificePercent(sacrificePercent))
-					return false;
-				if(!evaluate(sacrificePercent).legal)
-					return false;
-
-				const auto * target = callback->battleGetUnitByID(targetUnitID);
-				if(!target || !target->alive() || target->isClone()
-					|| target->unitSide() != callback->battleGetMySide())
-					return false;
-
-				BattleAction action = pending;
-				action.target.clear();
-				action.aimToUnit(target);
-				action.spellShadowGiftSacrificePercent = sacrificePercent;
-				curInt->cb->battleMakeSpellAction(localBattleID, action);
-				if(actionsController)
-					actionsController->endCastingSpell();
-				return true;
-			};
-			context.cancel = [this]
-			{
-				if(actionsController)
-					actionsController->endCastingSpell();
-			};
-			return context;
-		});
 }
 
 void BattleInterface::installSelectiveDispelUI()
@@ -307,272 +193,6 @@ void BattleInterface::installSelectiveDispelUI()
 				else
 					action.aimToHex(BattleHex::INVALID);
 				action.spellSelectiveDispel = selective;
-				curInt->cb->battleMakeSpellAction(localBattleID, action);
-				if(actionsController)
-					actionsController->endCastingSpell();
-				return true;
-			};
-			context.cancel = [this]
-			{
-				if(actionsController)
-					actionsController->endCastingSpell();
-			};
-			return context;
-		});
-}
-
-void BattleInterface::installPurifyUI()
-{
-	if(!actionsController)
-		return;
-
-	actionsController->setPurifyPicker([this](const BattleAction & pending, const BattleHex & center)
-	{
-		const BattleID localBattleID = getBattleID();
-		const auto callback = curInt && curInt->cb ? curInt->cb->getBattle(localBattleID) : nullptr;
-		const auto * hero = currentHero();
-		const auto * spell = pending.spell.toSpell();
-		if(!callback || !callback->getBattle() || !hero || !spell || !center.isValid()
-			|| pending.side != callback->battleGetMySide()
-			|| !newHorizonsPurify::enabled(callback->getBattle()->getMagicRules(), pending.spell))
-		{
-			if(actionsController)
-				actionsController->endCastingSpell();
-			if(curInt)
-				curInt->showInfoDialog("Purify is no longer available in this battle.");
-			return true;
-		}
-
-		const bool purifierPerk = newHorizonsPurify::hasPurifierPerk(hero);
-		const int32_t spellPower = hero->getEffectPower(spell);
-		const int32_t maximumChoices = newHorizonsPurify::maximumSpellEffectChoices(
-			callback->getBattle()->getMagicRules(), hero, spellPower);
-		const BattleSide casterSide = callback->battleGetMySide();
-		const auto eligibleStacks = newHorizonsPurify::eligibleStacks(
-			*callback, casterSide, center, spellPower, purifierPerk);
-
-		PurifyContext context;
-		context.center = center;
-		context.maximumSpellEffectChoices = maximumChoices;
-		context.stacks.reserve(eligibleStacks.size());
-		for(const auto & eligible : eligibleStacks)
-		{
-			const auto * unit = callback->battleGetUnitByID(static_cast<uint32_t>(eligible.unitId));
-			if(!unit || !unit->alive() || unit->unitSide() != casterSide || !unit->unitType())
-				continue;
-
-			PurifyStackChoices display;
-			display.unitId = eligible.unitId;
-			display.stackName = std::to_string(unit->getCount()) + " "
-				+ (unit->getCount() == 1 ? unit->unitType()->getNameSingularTranslated()
-					: unit->unitType()->getNamePluralTranslated());
-			display.maximumSpellEffectChoices = eligible.maximumSpellEffectChoices;
-			display.physicalPoisonAutomaticallyCleared = eligible.physicalPoisonAutomaticallyCleared;
-			display.graveDustAutomaticallyCleared = eligible.graveDustAutomaticallyCleared;
-			display.stunAutomaticallyCleared = eligible.stunAutomaticallyCleared;
-			display.crippleAutomaticallyCleared = eligible.crippleAutomaticallyCleared;
-			if(eligible.physicalPoison && !eligible.physicalPoisonAutomaticallyCleared)
-				display.eligibleEffects.emplace_back(newHorizonsPurify::physicalPoisonChoiceID(), "Physical Poison");
-			for(const auto sourceSpell : eligible.spellEffectGroups)
-			{
-				const auto * source = sourceSpell.toSpell();
-				if(source)
-					display.eligibleEffects.emplace_back(sourceSpell, source->getNameTranslated());
-			}
-			context.purifierWillClearPhysicalPoison |= display.physicalPoisonAutomaticallyCleared;
-			context.purifierWillClearGraveDust |= display.graveDustAutomaticallyCleared;
-			context.purifierWillClearStun |= display.stunAutomaticallyCleared;
-			context.purifierWillClearCripple |= display.crippleAutomaticallyCleared;
-			context.stacks.push_back(std::move(display));
-		}
-
-		const bool hasSelectableEffects = std::ranges::any_of(context.stacks, [](const PurifyStackChoices & stack)
-		{
-			return !stack.eligibleEffects.empty();
-		});
-		if(!hasSelectableEffects && !context.purifierWillClearPhysicalPoison && !context.purifierWillClearGraveDust
-			&& !context.purifierWillClearStun && !context.purifierWillClearCripple)
-		{
-			if(actionsController)
-				actionsController->endCastingSpell();
-			curInt->showInfoDialog("No eligible negative magical or bodily effects are within two hexes.");
-			return true;
-		}
-
-		const auto heroID = hero->id;
-		const auto session = actionsController->getCastingSession();
-		context.confirm = [this, pending, localBattleID, center, heroID, session](const PurifyEffectSelection & choices)
-			-> bool
-		{
-			if(!actionsController || actionsController->getCastingSession() != session
-				|| !actionsController->heroSpellcastingModeActive() || !makingTurn() || !curInt || !curInt->cb)
-				return false;
-
-			const auto callback = curInt->cb->getBattle(localBattleID);
-			const auto * hero = currentHero();
-			const auto * spell = pending.spell.toSpell();
-			if(!callback || !callback->getBattle() || !hero || hero->id != heroID || !spell
-				|| !newHorizonsPurify::enabled(callback->getBattle()->getMagicRules(), pending.spell))
-				return false;
-
-			const bool purifierPerk = newHorizonsPurify::hasPurifierPerk(hero);
-			const int32_t spellPower = hero->getEffectPower(spell);
-			const BattleSide casterSide = callback->battleGetMySide();
-			if(pending.side != casterSide)
-				return false;
-			const auto currentEligible = newHorizonsPurify::eligibleStacks(
-				*callback, casterSide, center, spellPower, purifierPerk);
-
-			auto accepted = validatedPurifyChoices(currentEligible, choices);
-			if(!accepted)
-				return false;
-
-			const bool clearsAutomaticPhysicalEffect = std::ranges::any_of(currentEligible, [](const auto & eligible)
-			{
-				return eligible.physicalPoisonAutomaticallyCleared || eligible.graveDustAutomaticallyCleared
-					|| eligible.stunAutomaticallyCleared || eligible.crippleAutomaticallyCleared;
-			});
-			if(accepted->empty() && !clearsAutomaticPhysicalEffect)
-				return false;
-
-			spells::BattleCast preview(callback.get(), hero, spells::Mode::HERO, spell);
-			auto mechanics = spell->battleMechanics(&preview);
-			spells::detail::ProblemImpl problem;
-			battle::Target targetCheck;
-			targetCheck.emplace_back(center);
-			if(!mechanics || !mechanics->canBeCast(problem) || !mechanics->canBeCastAt(targetCheck, problem))
-				return false;
-
-			BattleAction action = pending;
-			action.target.clear();
-			action.aimToHex(center);
-			action.spellPurifyChoices = std::move(*accepted);
-			curInt->cb->battleMakeSpellAction(localBattleID, action);
-			actionsController->endCastingSpell();
-			return true;
-		};
-		context.cancel = [this]
-		{
-			if(actionsController)
-				actionsController->endCastingSpell();
-		};
-
-		ENGINE->windows().createAndPushWindow<PurifyWindow>(std::move(context));
-		return true;
-	});
-}
-
-void BattleInterface::installTemporalFieldUI()
-{
-	if(!actionsController)
-		return;
-
-	actionsController->setTemporalFieldFactory(
-		[this](const BattleAction & pending)
-			-> std::optional<TemporalFieldContext>
-		{
-			if(!curInt || !curInt->cb || pending.spell != SpellID(SpellID::SLOW))
-				return std::nullopt;
-
-			const BattleID localBattleID = getBattleID();
-			const auto callback = curInt->cb->getBattle(localBattleID);
-			const auto * hero = currentHero();
-			const auto * spell = pending.spell.toSpell();
-			if(!callback || !callback->getBattle() || !hero || !spell
-				|| !hero->hasActivePerk("new-horizons:sorceryMagic", "new-horizons:sorceryMagic.temporalField"))
-				return std::nullopt;
-			if(newHorizonsMagic::hasDistinctMassSlow(callback->getBattle()->getMagicRules()))
-				return std::nullopt;
-
-			const auto casterSide = callback->battleGetMySide();
-			if(casterSide == BattleSide::NONE)
-				return std::nullopt;
-
-			auto evaluate = [this, localBattleID, spell]() -> TemporalFieldValues
-			{
-				TemporalFieldValues values;
-				if(!curInt || !curInt->cb)
-					return values;
-
-				const auto callback = curInt->cb->getBattle(localBattleID);
-				const auto * hero = currentHero();
-				if(!callback || !callback->getBattle() || !hero || !spell)
-					return values;
-
-				values.ordinaryMana = callback->battleGetSpellCost(spell, hero);
-				values.massMana = callback->battleGetSpellCost(spell, hero, 3);
-				values.availableMana = hero->getManaAvailable();
-				const auto side = callback->battleGetMySide();
-				values.remaining = side != BattleSide::NONE && !callback->battleWasTemporalFieldUsed(side);
-
-				spells::BattleCast massCast(callback.get(), hero, spells::Mode::HERO, spell);
-				massCast.setMassSlow(true);
-				auto mechanics = spell->battleMechanics(&massCast);
-				spells::Target noTarget;
-				noTarget.emplace_back(BattleHex::INVALID);
-				if(mechanics)
-				{
-					spells::detail::ProblemImpl problem;
-					values.massAffordable = values.remaining && mechanics->canBeCast(problem);
-					const auto affected = mechanics->getAffectedStacks(noTarget);
-					values.eligibleEnemyCount = static_cast<int>(affected.size());
-
-					std::string names;
-					constexpr size_t maxPreviewNames = 3;
-					for(size_t index = 0; index < affected.size() && index < maxPreviewNames; ++index)
-					{
-						if(!names.empty())
-							names += ", ";
-						names += affected[index]->unitType()->getNamePluralTranslated();
-					}
-					if(affected.size() > maxPreviewNames)
-						names += ", ...";
-					values.eligibleEnemyDescription = "Eligible enemies (" + std::to_string(values.eligibleEnemyCount) + "): " + names;
-				}
-				return values;
-			};
-
-			TemporalFieldContext context;
-			context.anchor = ENGINE->getCursorPosition();
-			context.initial = evaluate();
-			context.evaluate = evaluate;
-			context.confirmOrdinary = [this]
-			{
-				return actionsController && actionsController->continueOrdinarySpellcast();
-			};
-			context.confirmMass = [this, pending, localBattleID, spell]() -> bool
-			{
-				if(!curInt || !curInt->cb)
-					return false;
-				const auto callback = curInt->cb->getBattle(localBattleID);
-				const auto * hero = currentHero();
-				if(!callback || !callback->getBattle() || !hero || !spell
-					|| !hero->hasActivePerk("new-horizons:sorceryMagic", "new-horizons:sorceryMagic.temporalField"))
-					return false;
-				if(newHorizonsMagic::hasDistinctMassSlow(callback->getBattle()->getMagicRules()))
-					return false;
-
-				const auto side = callback->battleGetMySide();
-				if(side == BattleSide::NONE || callback->battleWasTemporalFieldUsed(side))
-					return false;
-
-				spells::BattleCast massCast(callback.get(), hero, spells::Mode::HERO, spell);
-				massCast.setMassSlow(true);
-				auto mechanics = spell->battleMechanics(&massCast);
-				if(!mechanics)
-					return false;
-				spells::detail::ProblemImpl problem;
-				if(!mechanics->canBeCast(problem))
-					return false;
-				spells::Target noTarget;
-				noTarget.emplace_back(BattleHex::INVALID);
-				if(mechanics->getAffectedStacks(noTarget).empty())
-					return false;
-
-				BattleAction action = pending;
-				action.target.clear();
-				action.aimToHex(BattleHex::INVALID);
-				action.spellMassSlow = true;
 				curInt->cb->battleMakeSpellAction(localBattleID, action);
 				if(actionsController)
 					actionsController->endCastingSpell();
@@ -671,16 +291,11 @@ void BattleInterface::playIntroSoundAndUnlockInterface()
 		soundBase::battle05, soundBase::battle06, soundBase::battle07
 	};
 
-	int battleIntroSoundChannel = -1;
-
-	if (!battlefieldSound.empty())
-		battleIntroSoundChannel = ENGINE->sound().playSound(battlefieldSound);
-	else
-		battleIntroSoundChannel = ENGINE->sound().playSoundFromSet(battleIntroSounds);
-
-	if (battleIntroSoundChannel != -1)
+	introSoundChannel = battlefieldSound.empty() ? ENGINE->sound().playSoundFromSet(battleIntroSounds)
+		: ENGINE->sound().playSound(battlefieldSound);
+	if (introSoundChannel != -1)
 	{
-		ENGINE->sound().setCallback(battleIntroSoundChannel, onIntroPlayed);
+		ENGINE->sound().setCallback(introSoundChannel, onIntroPlayed);
 
 		// a replay is watched, not played - the intro is always skipped there
 		if (settings["gameTweaks"]["skipBattleIntroMusic"].Bool() || GAME->server().isReplayActive())
@@ -748,7 +363,8 @@ BattleInterface::~BattleInterface()
 		trace.ordinal = heroCueTraceOrdinal;
 		heroPositiveProcPresentation::trace(trace, "teardown");
 	}
-	CPlayerInterface::battleInt = nullptr;
+	// battleInt never owns an interface being destroyed; clearing it here would release a successor.
+	logGlobal->debug("Battle interface for battle %d released; %d battle windows open", battleID.getNum(), ENGINE->windows().findWindows<BattleWindow>().size());
 
 	if (adventureInt)
 		adventureInt->onAudioResumed();
@@ -782,64 +398,11 @@ void BattleInterface::stackRemoved(uint32_t stackID)
 	windowObject->updateQueue();
 }
 
-void BattleInterface::stackActivated(const CStack *stack)
-{
-	stacksController->stackActivated(stack);
-}
-
-void BattleInterface::activeStackReasonChanged(uint32_t stackID, BattleUnitTurnReason reason)
-{
-	const auto battle = getBattle();
-	if(!battle || !battle->getBattle())
-		return;
-
-	const auto * activeUnit = battle->battleGetUnitByID(stackID);
-	if(activeUnit && reason == BattleUnitTurnReason::AUTOMATIC_ACTION
-		&& newHorizonsFrozen::isFrozen(*activeUnit))
-	{
-		auto message = LIBRARY->generaltexth->translate("new-horizons.combat.frozen.forfeit");
-		const auto position = message.find("%creature%");
-		if(position != std::string::npos)
-			message.replace(position, std::string("%creature%").size(), activeUnit->unitType()->getNamePluralTranslated());
-		console->addText(message);
-	}
-	if(!activeUnit || !newHorizonsMagic::rulesActive(battle->getBattle()->getMagicRules()))
-	{
-		queueActivationStatus = {};
-		if(windowObject)
-			windowObject->updateQueue();
-		return;
-	}
-
-	bool secondWindRecipient = false;
-	if(reason == BattleUnitTurnReason::HERO_COMMAND)
-	{
-		const auto side = battle->playerToSide(battle->battleGetOwner(activeUnit));
-		if(side == BattleSide::ATTACKER || side == BattleSide::DEFENDER)
-		{
-			const auto state = battle->battleGetHeroOrderState(side, HeroCommand::SECOND_WIND);
-			secondWindRecipient = state && state->secondWindActive
-				&& state->primaryTargetUnitId == activeUnit->unitId();
-		}
-	}
-
-	newHorizonsQueueActivationStatus::update(queueActivationStatus, activeUnit->unitId(),
-		battle->battleGetRound(), reason, secondWindRecipient);
-	if(windowObject)
-		windowObject->updateQueue();
-}
-
-const newHorizonsQueueActivationStatus::Status & BattleInterface::getQueueActivationStatus() const
-{
-	return queueActivationStatus;
-}
-
 void BattleInterface::stackMoved(const CStack *stack, const BattleHexArray & destHex, int distance, bool teleport)
 {
-	if (teleport)
-		stacksController->stackTeleported(stack, destHex, distance);
-	else
-		stacksController->stackMoved(stack, destHex, distance);
+	if(teleport && !hasQueuedStage(EAnimationEvents::BEFORE_HIT)) battleCartEffectsPresentation::stackPushed(*this, stack, destHex);
+	else if(teleport) stacksController->stackTeleported(stack, destHex, distance);
+	else stacksController->stackMoved(stack, destHex, distance);
 }
 
 void BattleInterface::stacksAreAttacked(std::vector<StackAttackedInfo> attackedInfos)
@@ -953,6 +516,13 @@ void BattleInterface::giveCommand(EActionType action, const std::vector<BattleHe
 		ba.aimToHex(tile);
 	ba.spell = spell;
 
+	if(action == EActionType::HERO_SPELL)
+	{
+		// Mass Light spells (Mass Bless, Heavenly Gale) reach Sermon's picker here.
+		consecratedArmsPrayerUI::submitHeroSpell(CPlayerInterface::battleInt, ba,
+			[this](const BattleAction & completed) { sendCommand(completed, nullptr); });
+		return;
+	}
 	sendCommand(ba, actor);
 }
 
@@ -1032,18 +602,15 @@ void BattleInterface::battleFinished(const BattleResult& br, QueryID queryID)
 	ENGINE->cursor().set(Cursor::Map::POINTER);
 	curInt->waitWhileDialog();
 
-	if(settings["session"]["spectate"].Bool() && settings["session"]["spectate-skip-battle-result"].Bool())
-	{
+	const bool spectatorSkipsResult = settings["session"]["spectate"].Bool() && settings["session"]["spectate-skip-battle-result"].Bool();
+	if(spectatorSkipsResult)
 		sendBattleResultReply(0, queryID, [this](int selection, QueryID query)
 		{
 			curInt->cb->selectionMade(selection, query);
 		});
-		windowObject->close();
-		return;
-	}
 
-	// a replay has nothing to ask, so the result window is skipped like every other dialog
-	if(GAME->server().isReplayActive())
+	// Without a result window (spectator, or a replay with nothing to ask) the interface retires here.
+	if(spectatorSkipsResult || GAME->server().isReplayActive())
 	{
 		windowObject->close();
 		CPlayerInterface::battleInt.reset();
@@ -1256,6 +823,7 @@ void BattleInterface::activateStack()
 	fieldController->redrawBackgroundWithHexes();
 	actionsController->activateStack();
 	ENGINE->fakeMouseMove();
+	windowObject->resumeEndWithAutocombat();
 }
 
 bool BattleInterface::makingTurn() const

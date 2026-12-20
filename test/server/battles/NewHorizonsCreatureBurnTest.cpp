@@ -12,12 +12,8 @@
 #include "../../../lib/bonuses/BonusParameters.h"
 #include "../../../lib/bonuses/RecipientBonusOverlay.h"
 #include "../../../lib/spells/IncomingMagicalDamage.h"
+#include "../../../lib/spells/MagicHitForCast.h"
 #include "../../../server/battles/BattleCreatureBurn.h"
-#if ENABLE_BATTLE_AI
-#include "../../../AI/BattleAI/HypotheticBattle.h"
-#include "../../../AI/BattleAI/StackWithBonuses.h"
-#include <vcmi/Environment.h>
-#endif
 #include <limits>
 namespace
 {
@@ -52,17 +48,6 @@ protected:
 	}
 	bool hasBurn(const battle::Unit & unit) { return unit.hasBonus(CSelector(burn::isBurn)); }
 };
-#if ENABLE_BATTLE_AI
-class BurnEnvironment final : public Environment
-{
-	std::shared_ptr<CGameState> state;
-public:
-	explicit BurnEnvironment(std::shared_ptr<CGameState> value) : state(std::move(value)) {}
-	const Services * services() const override { return LIBRARY; }
-	const BattleCb * battle(const BattleID & id) const override { return state->getBattle(id); }
-	const GameCb * game() const override { return state.get(); }
-};
-#endif
 }
 TEST(NewHorizonsCreatureBurnBudgetTest, BodyLossIsRoundedBoundedAndZeroNeverBecomesDamage)
 {
@@ -73,7 +58,7 @@ TEST(NewHorizonsCreatureBurnBudgetTest, BodyLossIsRoundedBoundedAndZeroNeverBeco
 	EXPECT_EQ(burn::damageBudget(9, 20), 1);
 	EXPECT_EQ(burn::damageBudget(100, 20), 20);
 	EXPECT_EQ(burn::damageBudget(std::numeric_limits<int64_t>::max(), 100), std::numeric_limits<int32_t>::max());
-	EXPECT_THROW(burn::damageBudget(1, 101), std::invalid_argument);
+	EXPECT_THROW(burn::damageBudget(1, 1000001), std::invalid_argument);
 }
 TEST_F(NewHorizonsCreatureBurnTest, MarkerClaimsRequireExactShapeAndSupportedHero)
 {
@@ -105,26 +90,6 @@ TEST_F(NewHorizonsCreatureBurnTest, ExistingHeroAndNonPrimaryAttacksDoNotCreateB
 	EXPECT_TRUE(burn::plan(*battle(), attack, 100).add.empty());
 	attack.secondaryAttack = true;
 	EXPECT_TRUE(burn::plan(*battle(), attack, 100).add.empty());
-}
-TEST_F(NewHorizonsCreatureBurnTest, FireAndAnyMdrUseOneCapWhileGenericDamageStaysUnchanged)
-{
-	setup(); reduction(50, SpellSchool::ANY); reduction(50, SpellSchool::FIRE);
-	ASSERT_TRUE(battle()->battleUsesNewHorizonsMultiplicativeMDR());
-	EXPECT_EQ(fire::adjustDamage(*battle(), *victim, 100), 50);
-	EXPECT_EQ(fire::adjustFireDamage(*battle(), *victim, 100), 25);
-	reduction(90, SpellSchool::ANY);
-	EXPECT_EQ(fire::adjustFireDamage(*battle(), *victim, 100), 5);
-}
-TEST_F(NewHorizonsCreatureBurnTest, FireImmunityIsDistinctFromAnySchoolAndCappedAnyMdr)
-{
-	setup(); reduction(1, SpellSchool::ANY, BonusType::SPELL_SCHOOL_IMMUNITY);
-	EXPECT_FALSE(fire::fireImmune(*victim));
-	reduction(100, SpellSchool::ANY);
-	EXPECT_FALSE(fire::fireImmune(*victim));
-	EXPECT_EQ(fire::adjustFireDamage(*battle(), *victim, 100), 5);
-	reduction(1, SpellSchool::FIRE, BonusType::SPELL_SCHOOL_IMMUNITY);
-	EXPECT_TRUE(fire::fireImmune(*victim));
-	EXPECT_EQ(fire::adjustFireDamage(*battle(), *victim, 100), 0);
 }
 TEST_F(NewHorizonsCreatureBurnTest, NegativeImmunityAndExplicitFireReductionPreventBurnDamage)
 {
@@ -252,14 +217,14 @@ TEST_F(NewHorizonsCreatureBurnTest, ActualDamageStateSeparatesGuardianTemporaryA
 	setup();
 	auto state = victim->acquireState();
 	state->guardianSpiritHitPoints = 40; state->guardianSpiritRoundsRemaining = 3;
-	state->health.addTemporaryHitPoints(30);
-	const auto temporaryBefore = state->health.getTemporaryHitPoints();
-	const auto bodyBefore = state->health.getCreatureHealthAvailable();
+	state->editHealth()->addTemporaryHitPoints(30);
+	const auto temporaryBefore = state->getHealth().getTemporaryHitPoints();
+	const auto bodyBefore = state->getHealth().getCreatureHealthAvailable();
 	int64_t damage = 90;
 	state->damage(damage, false, battle::DamageProvenance::PHYSICAL_CREATURE);
 	EXPECT_EQ(damage, 50);
 	EXPECT_EQ(burn::bodyHealthLoss(damage, temporaryBefore), 20);
-	EXPECT_EQ(bodyBefore - state->health.getCreatureHealthAvailable(), 20);
+	EXPECT_EQ(bodyBefore - state->getHealth().getCreatureHealthAvailable(), 20);
 	EXPECT_EQ(burn::damageBudget(burn::bodyHealthLoss(damage, temporaryBefore), 20), 4);
 }
 
@@ -286,58 +251,6 @@ TEST_F(NewHorizonsCreatureBurnTest, SnapshotClassifierAcceptsOnlyExactReservedBu
 		EXPECT_THROW(recipientBonusOverlay::isSnapshotHeroSpecialEffect(&claimed), std::runtime_error);
 	}
 }
-#if ENABLE_BATTLE_AI
-TEST_F(NewHorizonsCreatureBurnTest, MaterializedChildKeepsBurnWhenParentConsumesBeforeFirstChildQuery)
-{
-	setup(); add(pending()); BurnEnvironment env(gameState());
-	auto parent = std::make_shared<HypotheticBattle>(&env, std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0)));
-	auto parentTarget = parent->getForUpdate(victim->unitId());
-	ASSERT_TRUE(hasBurn(*parentTarget));
-	auto child = std::make_shared<HypotheticBattle>(&env, parent);
-	auto sibling = std::make_shared<HypotheticBattle>(&env, parent);
-	// Materialize the units while the parent owns the burn, then delay all
-	// child/sibling bonus and tick queries until after parent consumption.
-	auto childTarget = child->getForUpdate(victim->unitId());
-	auto siblingTarget = sibling->getForUpdate(victim->unitId());
-	const auto liveHealth = victim->getAvailableHealth();
-	const auto parentTick = burn::activationTick(*parent, *parentTarget, BattleUnitTurnReason::TURN_QUEUE);
-	ASSERT_EQ(parentTick.damage, 20);
-	parentTarget->removeUnitBonus(parentTick.remove);
-	ASSERT_FALSE(hasBurn(*parentTarget));
-	const auto childTick = burn::activationTick(*child, *childTarget, BattleUnitTurnReason::TURN_QUEUE);
-	const auto siblingTick = burn::activationTick(*sibling, *siblingTarget, BattleUnitTurnReason::TURN_QUEUE);
-	ASSERT_EQ(childTick.remove.size(), 1u); ASSERT_EQ(siblingTick.remove.size(), 1u);
-	EXPECT_EQ(childTick.damage, 20); EXPECT_EQ(siblingTick.damage, 20);
-	EXPECT_EQ(childTick.source, actor->unitId()); EXPECT_EQ(siblingTick.source, actor->unitId());
-	childTarget->removeUnitBonus(childTick.remove);
-	EXPECT_FALSE(hasBurn(*childTarget)); EXPECT_FALSE(hasBurn(*parentTarget));
-	EXPECT_TRUE(hasBurn(*siblingTarget)); EXPECT_TRUE(hasBurn(*victim));
-	EXPECT_EQ(victim->getAvailableHealth(), liveHealth);
-	EXPECT_EQ(childTarget->getAvailableHealth(), liveHealth);
-	EXPECT_EQ(siblingTarget->getAvailableHealth(), liveHealth);
-}
-TEST_F(NewHorizonsCreatureBurnTest, MaterializedBranchesKeepIndependentBurnAfterLiveSourceRemovesIt)
-{
-	setup(); add(pending()); BurnEnvironment env(gameState());
-	auto parent = std::make_shared<HypotheticBattle>(&env, std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0)));
-	auto parentTarget = parent->getForUpdate(victim->unitId());
-	auto child = std::make_shared<HypotheticBattle>(&env, parent);
-	auto sibling = std::make_shared<HypotheticBattle>(&env, parent);
-	auto childTarget = child->getForUpdate(victim->unitId());
-	auto siblingTarget = sibling->getForUpdate(victim->unitId());
-	// A materialized native-backed unit also freezes recognized statuses.
-	victim->removeBonuses(CSelector(burn::isBurn));
-	ASSERT_FALSE(hasBurn(*victim));
-	const auto childTick = burn::activationTick(*child, *childTarget, BattleUnitTurnReason::TURN_QUEUE);
-	ASSERT_EQ(childTick.remove.size(), 1u); EXPECT_EQ(childTick.damage, 20);
-	EXPECT_TRUE(hasBurn(*parentTarget)); EXPECT_TRUE(hasBurn(*siblingTarget));
-	parentTarget->removeUnitBonus(CSelector(burn::isBurn));
-	EXPECT_FALSE(hasBurn(*parentTarget)); EXPECT_TRUE(hasBurn(*childTarget));
-	EXPECT_TRUE(hasBurn(*siblingTarget)); EXPECT_FALSE(hasBurn(*victim));
-	childTarget->removeUnitBonus(childTick.remove);
-	EXPECT_FALSE(hasBurn(*childTarget)); EXPECT_TRUE(hasBurn(*siblingTarget));
-}
-#endif
 
 namespace
 {
@@ -373,69 +286,11 @@ public:
 	{
 		calls.push_back("perk"); return callback.battleGetPerkMagicalReductionBasisPoints(&unit);
 	}
-};
-}
-TEST_F(NewHorizonsCreatureBurnTest, CurrentContextTickKeepsReasonWaitAndNoMarkerQueriesCanonical)
-{
-	setup(); const auto identities = burn::captureIdentityFacts(); BurnCurrentContextProbe context(*battle());
-	context.forbidFire = true;
-	EXPECT_FALSE(battle::beginsActivation(context, nullptr, BattleUnitTurnReason::TURN_QUEUE));
-	EXPECT_TRUE(context.calls.empty());
-	EXPECT_TRUE(burn::activationTickCaptured(*victim, BattleUnitTurnReason::TURN_QUEUE, identities, context, context).remove.empty());
-	EXPECT_TRUE(context.calls.empty()); context.forbidFire = false; add(pending());
-	const auto before = victim->save();
-	for(const auto & [reason, expected] : {
-		std::pair{BattleUnitTurnReason::TURN_QUEUE, 20}, {BattleUnitTurnReason::MORALE, 20},
-		{BattleUnitTurnReason::AUTOMATIC_ACTION, 20}, {BattleUnitTurnReason::REDUCED_EXTRA_ACTIVATION, 20},
-		{BattleUnitTurnReason::HERO_COMMAND, 0}, {BattleUnitTurnReason::ACTION_REJECTED, 0},
-		{BattleUnitTurnReason::MASTER_GATE_CONTINUATION, 0}, {BattleUnitTurnReason::PURSUIT_CONTINUATION, 0},
-		{BattleUnitTurnReason::DREAD_CAVALRY_CONTINUATION, 0}, {BattleUnitTurnReason::RANGED_ATTACK_CONTINUATION, 0},
-		{BattleUnitTurnReason::HERO_SPELLCAST, 0}, {BattleUnitTurnReason::UNIT_SPELLCAST, 0},
-		{BattleUnitTurnReason::CRISIS_ORDER, 0}, {BattleUnitTurnReason::CRISIS_RESUME, 0}})
+	std::optional<int32_t> magicResistanceBasisPoints(const battle::Unit & unit) const override
 	{
-		context.calls.clear();
-		const auto result = burn::activationTickCaptured(*victim, reason, identities, context, context);
-		const auto native = burn::activationTickCaptured(*battle(), *victim, reason, identities);
-		EXPECT_EQ(result.damage, expected); EXPECT_EQ(result.damage, native.damage); EXPECT_EQ(result.source, native.source);
-		ASSERT_EQ(result.remove.size(), native.remove.size()); EXPECT_EQ(result.remove.size(), expected ? 1u : 0u);
-		if(expected) { EXPECT_EQ(result.remove.front().toJsonNode(), native.remove.front().toJsonNode());
-			EXPECT_THAT(context.calls, ::testing::ElementsAre("mode", "hold", "perk")); }
-		else if(reason == BattleUnitTurnReason::HERO_COMMAND)
-			EXPECT_THAT(context.calls, ::testing::ElementsAre("controller", "secondWind"));
-		else EXPECT_TRUE(context.calls.empty());
+		return resistance::magicResistanceForAbility(callback, unit, SpellDamageElement::FIRE);
 	}
-	victim->waiting = true; context.calls.clear(); context.forbidFire = true;
-	for(const auto reason : {BattleUnitTurnReason::TURN_QUEUE, BattleUnitTurnReason::AUTOMATIC_ACTION})
-		EXPECT_TRUE(burn::activationTickCaptured(*victim, reason, identities, context, context).remove.empty());
-	EXPECT_TRUE(context.calls.empty()); context.forbidFire = false;
-	EXPECT_EQ(burn::activationTickCaptured(*victim, BattleUnitTurnReason::MORALE, identities, context, context).damage, 20);
-	victim->waiting = false;
-	EXPECT_EQ(victim->save(), before); EXPECT_TRUE(hasBurn(*victim));
-}
-TEST_F(NewHorizonsCreatureBurnTest, CurrentContextHeroCommandReevaluatesSecondWindAndHypnotizedController)
-{
-	setup(); beginCombat(); add(pending());
-	const auto identities = burn::captureIdentityFacts(); BurnCurrentContextProbe context(*battle());
-	HeroOrderState order; order.command = HeroCommand::SECOND_WIND; order.issuedRound = battle()->getRound();
-	order.primaryTargetUnitId = victim->unitId(); order.secondWindActive = true;
-	battle()->setHeroOrderState(BattleSide::DEFENDER, order);
-	const auto check = [&](int expected)
-	{
-		context.calls.clear();
-		const auto result = burn::activationTickCaptured(*victim, BattleUnitTurnReason::HERO_COMMAND, identities, context, context);
-		EXPECT_EQ(result.damage, expected);
-		EXPECT_EQ(result.damage, burn::activationTickCaptured(*battle(), *victim, BattleUnitTurnReason::HERO_COMMAND, identities).damage);
-		if(expected) EXPECT_THAT(context.calls, ::testing::ElementsAre("controller", "secondWind", "mode", "hold", "perk"));
-		else EXPECT_THAT(context.calls, ::testing::ElementsAre("controller", "secondWind"));
-	};
-	check(20);
-	order.secondWindActive = false; battle()->setHeroOrderState(BattleSide::DEFENDER, order); check(0);
-	order.secondWindActive = true; order.primaryTargetUnitId = actor->unitId();
-	battle()->setHeroOrderState(BattleSide::DEFENDER, order); check(0);
-	order.primaryTargetUnitId = victim->unitId(); battle()->setHeroOrderState(BattleSide::DEFENDER, order); check(20);
-	add(Bonus(BonusDuration::ONE_BATTLE, BonusType::HYPNOTIZED, BonusSource::OTHER, 1, BonusSourceID()));
-	check(0); battle()->setHeroOrderState(BattleSide::ATTACKER, order); check(20);
-	EXPECT_TRUE(hasBurn(*victim));
+};
 }
 
 TEST_F(NewHorizonsCreatureBurnTest, SharedFireBasisKeepsHistoricalModeAndZeroDamageWithoutInstalledFallback)

@@ -23,10 +23,14 @@ class PlayerColor;
 
 class ISharedImage;
 class CanvasImage;
+class IImage;
+namespace supportTentArt { struct Pixels; }
 
 class AssetGenerator
 {
 public:
+	/// Read a loaded image back as plain RGBA pixels (load-time composition only).
+	static supportTentArt::Pixels readPixels(const std::shared_ptr<IImage> & image);
 	using AnimationLayoutMap = std::map<size_t, std::vector<ImageLocator>>;
 	using CanvasPtr = std::shared_ptr<CanvasImage>;
 	using ImageGenerationFunctor = std::function<CanvasPtr()>;
@@ -128,15 +132,28 @@ private:
 	CanvasPtr createChroniclesCampaignImages(int chronicle) const;
 	CanvasPtr createPaletteShiftedImage(const AnimationPath & source, const std::vector<PaletteAnimation> & animation, int frameIndex, int paletteShiftCounter) const;
 	CanvasPtr createAdventureMapButtonClear(const PlayerColor & player, bool small) const;
+	void registerAcademyTownIcons();
+	void registerAcademyCreaturePortraits();
+	void registerAcademyMapLayers();
+	void registerWindowAssets();
+	void registerDialogAssets();
 	void registerCreaturePanelAssets();
-	CanvasPtr createCreatureInfoPanel(int boxesAmount, bool showNewHorizonsStats = false, bool showRank = false) const;
+	void registerSupportTentAssets();
+	CanvasPtr createOriginalDefFrameImage(const AnimationPath & animation, int group, int frame) const;
+	CanvasPtr createSupportTentFrame(const std::string & faction, int group, int frame) const;
+	CanvasPtr copyPixels(const supportTentArt::Pixels & pixels) const;
+	CanvasPtr copyImage(const std::shared_ptr<IImage> & image) const;
+	CanvasPtr createSupportTentPortrait(const std::string & faction) const;
+	CanvasPtr createSupportTentIcon(const std::string & faction, bool small) const;
+	CanvasPtr createCreatureInfoPanel(int boxesAmount, bool showNewHorizonsStats = false, bool showRank = false,
+		bool showLeadership = true, int extraRows = 0) const;
 	CanvasPtr createCreatureInitiativeIcon() const;
 	enum class CreatureStatGlyph { RETALIATIONS, PHYSICAL_RESISTANCE, MAGICAL_RESISTANCE };
 	CanvasPtr createCreatureStatIcon(CreatureStatGlyph glyph) const;
 	CanvasPtr createBackpackDialogBackground(const Point & size) const;
 	CanvasPtr createDialogBackground(const Point & size, bool withStatusBar = false) const;
 	CanvasPtr createSplitDialogBackground(PlayerColor color) const;
-	CanvasPtr createNewHorizonsHeroBackground() const;
+	CanvasPtr createNewHorizonsHeroBackground(bool leadership = true) const;
 	CanvasPtr createNewHorizonsLevelUpBackground() const;
 	CanvasPtr createStackExperienceDialogBackground(const Point & size, int rowCount) const;
 	CanvasPtr createRecruitmentDialogBackground(const Point & size) const;

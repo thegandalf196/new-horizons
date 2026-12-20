@@ -9,6 +9,8 @@
 #include "../StdInc.h"
 
 #include "../../client/battle/NewHorizonsBattleStatus.h"
+#include "../../client/battle/SylvanAmbushPresentation.h"
+#include "../../client/battle/SylvanAmbushWaitButton.h"
 #include "../../client/windows/SylvanFactionStatusPresentation.h"
 #include "../../lib/battle/SylvanLuckState.h"
 
@@ -188,10 +190,60 @@ TEST(SylvanLuckStatusPresentationTest, ObservedGuardSurvivesNonTacticsOwnerWitho
 	// Current owner lacks visible Tactics policy; observed protection still acts.
 	const auto protectedRecipient = formatCurrentRows(observedGuard, privateSpeed, false, 0);
 	ASSERT_EQ(protectedRecipient.size(), 1u);
-	EXPECT_NE(protectedRecipient.front().find("Covering Fire: 15%"), std::string::npos);
+	EXPECT_NE(protectedRecipient.front().find("Covering Fire: +15% Ranged Resistance"), std::string::npos);
 	EXPECT_EQ(protectedRecipient.front().find("Fleetfoot"), std::string::npos);
 	EXPECT_TRUE(formatCurrentRows({}, privateSpeed, false, 0).empty());
 	const auto knownOwner = formatCurrentRows({}, privateSpeed, true, 0);
 	ASSERT_EQ(knownOwner.size(), 1u);
 	EXPECT_NE(knownOwner.front().find("Fleetfoot: +1 Speed"), std::string::npos);
+	EXPECT_EQ(knownOwner.front().find("after Waiting"), std::string::npos);
+	const auto waitOwner = formatCurrentRows({}, privateSpeed, true, 0, true);
+	ASSERT_EQ(waitOwner.size(), 1u);
+	EXPECT_NE(waitOwner.front().find("Fleetfoot: +1 Speed after Waiting"), std::string::npos);
+}
+
+TEST(SylvanAmbushPresentation, HuntingPackUsesCurrentOrFollowingRoundExpiry)
+{
+	const auto translate = [](const std::string & key)
+	{
+		if(key.ends_with(".title")) return std::string("Hunting Pack");
+		if(key.ends_with(".help")) return std::string("Rampart attacks gain +15% through the end of %DURATION%.");
+		if(key.ends_with(".currentRound")) return std::string("this round");
+		if(key.ends_with(".nextRound")) return std::string("the next round");
+		return key;
+	};
+	EXPECT_TRUE(sylvanAmbushPresentation::huntingPackTooltip(0, translate).empty());
+	EXPECT_EQ(sylvanAmbushPresentation::huntingPackTooltip(1, translate),
+		"Hunting Pack\n\nRampart attacks gain +15% through the end of this round.");
+	EXPECT_EQ(sylvanAmbushPresentation::huntingPackTooltip(2, translate),
+		"Hunting Pack\n\nRampart attacks gain +15% through the end of the next round.");
+}
+
+TEST(SylvanAmbushPresentation, WaitExplainsEachSharedConcealmentBlockWithoutPromisingAmbush)
+{
+	using namespace newHorizonsSylvanAmbush;
+	const auto translate = [](const std::string & key) { return key; };
+	for(const auto & [block, suffix] : std::vector<std::pair<ConcealmentBlock, const char *>>{
+		{ConcealmentBlock::ALREADY_CONCEALED, "alreadyConcealed"},
+		{ConcealmentBlock::HARMED, "harmed"},
+		{ConcealmentBlock::PREVIOUS_ROUND, "previousRound"},
+		{ConcealmentBlock::SANCTIFIED, "sanctified"},
+		{ConcealmentBlock::NO_SLOTS, "noSlots"}})
+	{
+		ConcealmentOffer offer;
+		offer.block = block;
+		const auto shown = sylvanAmbushWaitButton::present(offer, translate);
+		EXPECT_FALSE(shown.ambush);
+		EXPECT_FALSE(shown.title.empty());
+		EXPECT_EQ(shown.help, std::string("new-horizons.combat.sylvanAmbush.wait.blocked.") + suffix);
+	}
+	EXPECT_TRUE(sylvanAmbushWaitButton::present({}, translate).help.empty());
+	ConcealmentOffer offer;
+	offer.slot = battle::SylvanAmbushState::Source::RANK;
+	offer.rankSlots = 2;
+	offer.rankUsed = 1;
+	const auto shown = sylvanAmbushWaitButton::present(offer,
+		[](const std::string & key) { return key.ends_with(".rank") ? "%LEFT% of %TOTAL%" : key; });
+	EXPECT_TRUE(shown.ambush);
+	EXPECT_EQ(shown.help, "1 of 2");
 }

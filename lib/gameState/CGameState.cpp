@@ -8,12 +8,13 @@
  *
  */
 #include "StdInc.h"
+#include "../entities/hero/NewHorizonsHoardedPower.h"
 #include "../network/InitializationProfile.h"
 #include "../pathfinder/NewHorizonsProtectedMobility.h"
 #include "../pathfinder/NewHorizonsLighthouse.h"
 #include "../battle/NewHorizonsPlague.h"
 #include "CGameState.h"
-#include "../mapObjects/NewHorizonsNeutralArmies.h"
+#include "../mapObjects/TownSpecialization.h"
 #include "../bonuses/NativeBonusGraphAdmission.h"
 #include "../spells/NewHorizonsSpellAvailability.h"
 
@@ -71,7 +72,6 @@
 #include "../pathfinder/CPathfinder.h"
 #include "../pathfinder/PathfinderOptions.h"
 #include "../rmg/CMapGenerator.h"
-#include "../serializer/CMemorySerializer.h"
 #include "../serializer/CLoadFile.h"
 #include "../serializer/GameSaveReader.h"
 #include "../serializer/CSaveFile.h"
@@ -123,6 +123,28 @@ SchoolSpellMatching maximumSchoolSpellMatching(const JsonNode & rules,
 }
 
 std::shared_mutex CGameState::mutex;
+
+namespace
+{
+std::atomic<uint64_t> gameStateChanges{0};
+
+/// Bumped as a change starts and once it is over, also when it throws.
+struct GameStateChange
+{
+	GameStateChange() { ++gameStateChanges; }
+	~GameStateChange() { ++gameStateChanges; }
+};
+}
+
+uint64_t CGameState::stateChanges()
+{
+	return gameStateChanges.load();
+}
+
+void CGameState::noteStateReplaced()
+{
+	++gameStateChanges;
+}
 
 const Services * GameStateEnvironment::services() const
 {
@@ -207,6 +229,7 @@ CGameState::CGameState()
 	heroesPool = std::make_unique<TavernHeroesPool>(this);
 	scriptingEnvironment = std::make_unique<GameStateEnvironment>(*this);
 	scriptingPool = LIBRARY->scripts()->createPoolInstance(scriptingEnvironment.get());
+	++gameStateChanges;
 }
 
 CGameState::~CGameState()
@@ -243,8 +266,8 @@ void CGameState::init(const IMapService * mapService, StartInfo * si, IGameRando
 	nhLoadProfile::Phase phase("authority-world-init");
 	nhLoadProfile::Scope measured(nhLoadProfile::Metric::WorldInit);
 	assert(services);
-	scenarioOps = CMemorySerializer::deepCopy(*si);
-	initialOpts = CMemorySerializer::deepCopy(*si);
+	scenarioOps = si->copyForInitialization();
+	initialOpts = si->copyForInitialization();
 	si = nullptr;
 	auto & randomGenerator = gameRandomizer.getDefault();
 
@@ -262,8 +285,11 @@ void CGameState::init(const IMapService * mapService, StartInfo * si, IGameRando
 	}
 	randomArtifactPoolExclusions = artifactRandomPool::exclusionsFromSetting(
 		getSettings().getValue(EGameSettings::ARTIFACTS_RANDOM_POOL_EXCLUSIONS));
+	initCaravans();
 	logGlobal->info("Map loaded!");
-	newHorizonsNeutralArmies::applyStartOption(*map, *scenarioOps);
+	scenarioOps->applyMapStartOptions(*map);
+	captureLeadershipMode();
+	captureDaysMarch();
 
 	day = 0;
 
@@ -273,27 +299,7 @@ void CGameState::init(const IMapService * mapService, StartInfo * si, IGameRando
 	// script `init` runs from here, so it sees the map before object randomization and hero placement -
 	// it can only bind handlers by instance name, not inspect object contents
 	mapEventDispatcher = LIBRARY->scripts()->createMapScriptDispatcher(*this, true);
-	heroCommandRules = getSettings().getValue(EGameSettings::COMBAT_HERO_COMMANDS);
-	// Fresh worlds freeze effective scalar rules; binary load has a separate
-	// absent-row normalization in GameSettings::serialize.
-	map->captureCombatScalarSettings();
-	heroCommands::validateRules(heroCommandRules);
-	magicRules = getSettings().getValue(EGameSettings::MAGIC_NEW_HORIZONS);
-	newHorizonsMagic::validateRules(magicRules);
-	auto capturedHeroDevelopmentRules = getSettings().getValue(EGameSettings::HEROES_NEW_HORIZONS);
-	newHorizonsHeroes::validateHeroRules(capturedHeroDevelopmentRules, true);
-	heroDevelopmentRules = std::move(capturedHeroDevelopmentRules);
-	heroCapabilityRules = getSettings().getValue(EGameSettings::HEROES_NEW_HORIZONS_CAPABILITIES);
-	newHorizonsHeroes::validateCapabilityRules(heroCapabilityRules, true);
-	heroMasteryRules = getSettings().getValue(EGameSettings::HEROES_NEW_HORIZONS_MASTERIES);
-	newHorizonsHeroes::validateMasteryRules(heroMasteryRules);
-	auto capturedHeroPerkRules = getSettings().getValue(EGameSettings::HEROES_NEW_HORIZONS_PERKS);
-	heroPerkRules = std::move(capturedHeroPerkRules);
-	newHorizonsHeroes::validateWeightedPerkCapture(heroDevelopmentRules, heroPerkRules);
-	admitWorldRuleDocuments();
-	creatureCategoryRules = newHorizonsCreatures::captureCreatureCategoryRules(getSettings().getValue(EGameSettings::CREATURES_NEW_HORIZONS_CATEGORIES));
-	if(newHorizonsHeroes::usesRules(heroDevelopmentRules) && !newHorizonsHeroes::usesRules(heroCommandRules))
-		throw std::runtime_error("New Horizons hero ratings require enabled hero commands");
+	captureFreshWorldRules();
 	initGlobalBonuses();
 	initPlayerStates();
 	if (campaign)
@@ -386,6 +392,8 @@ void CGameState::initNewGame(const IMapService * mapService, vstd::RNG & randomG
 
 		// Gen map
 		CMapGenerator mapGenerator(*scenarioOps->mapGenOptions, this, randomGenerator.nextInt());
+		// Random town specialties depend on whether this match has Governors.
+		mapGenerator.setGovernorsRequest(scenarioOps->extraOptionsInfo.governors);
 		progressTracking.include(mapGenerator);
 
 		map = mapGenerator.generate();
@@ -638,6 +646,7 @@ void CGameState::initPlayerStates()
 	{
 		players.try_emplace(elem.first, this);
 		PlayerState & p = players.at(elem.first);
+		p.firstTavernHireAvailable = true;
 		p.color=elem.first;
 		p.human = elem.second.isControlledByHuman();
 		p.team = map->players[elem.first.getNum()].team;
@@ -886,46 +895,7 @@ void CGameState::initStartingBonus(IGameRandomizer & gameRandomizer)
 
 void CGameState::initTownNames(vstd::RNG & randomGenerator)
 {
-	std::map<FactionID, std::vector<int>> availableNames;
-	for(const auto & faction : LIBRARY->townh->getDefaultAllowed())
-	{
-		std::vector<int> potentialNames;
-		if(faction.toFaction()->town->getRandomNamesCount() > 0)
-		{
-			for(int i = 0; i < faction.toFaction()->town->getRandomNamesCount(); ++i)
-				potentialNames.push_back(i);
-
-			availableNames[faction] = potentialNames;
-		}
-	}
-
-	for (const auto & townID : map->getAllTowns())
-	{
-		auto vti = getTown(townID);
-
-		if(!vti->getNameTextID().empty())
-			continue;
-
-		FactionID faction = vti->getFactionID();
-
-		if(availableNames.empty())
-		{
-			logGlobal->warn("Failed to find available name for a random town!");
-			vti->setNameTextId("core.genrltxt.508"); // Unnamed
-			continue;
-		}
-
-		// If town has no available names (for example - all were picked) - pick names from some other faction that still has names available
-		if(!availableNames.count(faction))
-			faction = RandomGeneratorUtil::nextItem(availableNames, randomGenerator)->first;
-
-		auto nameIt = RandomGeneratorUtil::nextItem(availableNames[faction], randomGenerator);
-		vti->setNameTextId(faction.toFaction()->town->getRandomNameTextID(*nameIt));
-
-		availableNames[faction].erase(nameIt);
-		if(availableNames[faction].empty())
-			availableNames.erase(faction);
-	}
+	newHorizonsTowns::initTownNamesAndSpecializations(*map, randomGenerator);
 }
 
 void CGameState::initTowns(vstd::RNG & randomGenerator)
@@ -1027,19 +997,15 @@ void CGameState::initTowns(vstd::RNG & randomGenerator)
 		for(ui32 z=0; z<vti->obligatorySpells.size();z++)
 		{
 			const auto spellID = vti->obligatorySpells[z];
-			const auto * spell = spellID.toSpell();
-			// Fixed-school generation treats map bans as an ordinary eligibility
-			// constraint and admits only ordinary combat spells. Legacy generation
-			// retains the historical authored override.
-			if(!spell)
-				continue;
-			if(fixedMageGuildGeneration && (!spell->isCommonHeroSpell() || spell->isAdventure()))
-				continue;
+			// The saved roster rejects invalid indices and missing spell definitions before lookup.
 			if(!newHorizonsMagic::spellAllowedBySavedRoster(magicRules, spellID))
 				continue;
 			if(!newHorizonsMagic::spellAvailableForOrdinaryAcquisition(magicRules, spellID))
 				continue;
-			if(fixedMageGuildGeneration && !isAllowed(spellID))
+			// Fixed-school generation treats map bans as an ordinary eligibility
+			// constraint and admits only ordinary combat spells. Legacy generation
+			// retains the historical authored override.
+			if(fixedMageGuildGeneration && (spellID.toSpell()->isAdventure() || !isAllowed(spellID)))
 				continue;
 			const auto level = getSpellLevel(spellID);
 			if(level < 1 || level > GameConstants::SPELL_LEVELS)
@@ -1313,6 +1279,7 @@ PlayerRelations CGameState::getPlayerRelations( PlayerColor color1, PlayerColor 
 
 void CGameState::apply(CPackForClient & pack)
 {
+	const GameStateChange changing;
 	NativeBonusGraphMutation nativeMutation;
 	// recorded first, so that a snapshot taken here holds the pre-pack state
 	if(replayLog.isRecordingPacks())
@@ -1819,14 +1786,28 @@ void CGameState::restoreBonusSystemTree()
 	// only after the complete bonus tree and artifact attachments are restored.
 	if(newHorizonsMagic::spellPointRulesActive(magicRules))
 	{
+		const auto reconcileHero = [this](CGHeroInstance * hero)
+		{
+			if(!hero || !hero->areSpellPointsInitialized())
+				return;
+			hero->clampSpellPointsToCapacity();
+			SideInBattle * side = nullptr;
+			for(auto & battle : currentBattles)
+			{
+				if(!battle)
+					continue;
+				for(const auto sideID : {BattleSide::ATTACKER, BattleSide::DEFENDER})
+					if(battle->getSide(sideID).heroID == hero->id)
+						side = &battle->getSide(sideID);
+			}
+			newHorizonsHeroes::reconcileHoardedPowerBuffer(*hero, side);
+		};
 		for(auto * hero : map->getObjects<CGHeroInstance>())
-			if(hero->areSpellPointsInitialized())
-				hero->clampSpellPointsToCapacity();
+			reconcileHero(hero);
 		for(const auto heroID : map->getHeroesInPool())
 		{
 			auto * hero = map->tryGetFromHeroPool(heroID);
-			if(hero && hero->areSpellPointsInitialized())
-				hero->clampSpellPointsToCapacity();
+			reconcileHero(hero);
 		}
 	}
 
@@ -1913,18 +1894,18 @@ CArtifactInstance * CGameState::createArtifact(const ArtifactID & artID, const S
 	return map->createArtifact(artID, spellId);
 }
 
-void CGameState::validateOpportunistSerialization(bool supported) const
+void CGameState::validateOpportunistSerialization() const
 {
 	for(const auto & battle : currentBattles)
 		if(battle)
-			battle->validateOpportunistSerialization(supported);
+			battle->validateOpportunistSerialization();
 }
 
-void CGameState::validateCrossSchoolFormulaSerialization(bool supported) const
+void CGameState::validateCrossSchoolFormulaSerialization() const
 {
 	for(const auto & battle : currentBattles)
 		if(battle)
-			battle->validateCrossSchoolFormulaSerialization(supported);
+			battle->validateCrossSchoolFormulaSerialization();
 }
 
 void CGameState::validateNewHorizonsProspectorSerialization(bool supported) const
@@ -1940,48 +1921,48 @@ void CGameState::validateNewHorizonsHasteSpecialtySerialization(bool supported) 
 		map->validateNewHorizonsHasteSpecialtySerialization(supported);
 }
 
-void CGameState::validateRecruitmentTrainingSerialization(bool supported, bool cohortsSupported) const
+void CGameState::validateRecruitmentTrainingSerialization() const
 {
 	if(map)
-		map->validateRecruitmentTrainingSerialization(supported, cohortsSupported);
+		map->validateRecruitmentTrainingSerialization();
 }
 
-void CGameState::validateNewHorizonsSageSerialization(bool supported) const
+void CGameState::validateNewHorizonsSageSerialization() const
 {
 	if(map)
-		map->validateNewHorizonsSageSerialization(supported);
+		map->validateNewHorizonsSageSerialization();
 }
 
-void CGameState::validateNewHorizonsLegendaryReputationSerialization(bool supported) const
+void CGameState::validateNewHorizonsLegendaryReputationSerialization() const
 {
 	if(map)
-		map->validateNewHorizonsLegendaryReputationSerialization(supported, getCalendar().getMonth());
+		map->validateNewHorizonsLegendaryReputationSerialization(getCalendar().getMonth());
 }
 
-void CGameState::validateNewHorizonsRecruitersContactsSerialization(bool supported) const
+void CGameState::validateNewHorizonsRecruitersContactsSerialization() const
 {
 	if(map)
-		map->validateNewHorizonsRecruitersContactsSerialization(supported);
+		map->validateNewHorizonsRecruitersContactsSerialization();
 }
 
-void CGameState::validateExtendSpellSerialization(bool supported) const
+void CGameState::validateExtendSpellSerialization() const
 {
 	for(const auto & battle : currentBattles)
 		if(battle)
-			battle->validateExtendSpellSerialization(supported);
+			battle->validateExtendSpellSerialization();
 }
 
-void CGameState::validateNewHorizonsScholarSerialization(bool supported) const
+void CGameState::validateNewHorizonsScholarSerialization() const
 {
 	if(map)
-		map->validateNewHorizonsScholarSerialization(supported);
+		map->validateNewHorizonsScholarSerialization();
 }
 
-void CGameState::validateProtectedAdventureMobilitySerialization(bool supported) const
+void CGameState::validateProtectedAdventureMobilitySerialization() const
 {
-	newHorizonsProtectedMobility::validateRulesSerialization(magicRules, supported);
+	newHorizonsProtectedMobility::validateRulesSerialization(magicRules);
 	if(map)
-		map->validateProtectedAdventureMobilitySerialization(supported, &magicRules.document());
+		map->validateProtectedAdventureMobilitySerialization(&magicRules.document());
 }
 
 void CGameState::validateNewHorizonsThantReanimateSerialization(bool supported) const
@@ -2055,15 +2036,15 @@ void CGameState::validateNewHorizonsLighthouseSerialization(bool supported) cons
 }
 
 
-void CGameState::validateNewHorizonsNecromancyPolicySerialization(bool supportsV1, bool supportsV2) const
+void CGameState::validateNewHorizonsNecromancyPolicySerialization() const
 {
 	if(initialOpts)
-		initialOpts->validateNecromancyPolicySerialization(supportsV1, supportsV2);
+		initialOpts->validateNecromancyPolicySerialization();
 	if(scenarioOps)
-		scenarioOps->validateNecromancyPolicySerialization(supportsV1, supportsV2);
-	newHorizonsNecromancy::validatePolicySerialization(heroPerkRules, supportsV1, supportsV2);
+		scenarioOps->validateNecromancyPolicySerialization();
+	newHorizonsNecromancy::validatePolicy(heroPerkRules);
 	if(map)
-		map->validateNewHorizonsNecromancyPolicySerialization(supportsV1, supportsV2);
+		map->validateNewHorizonsNecromancyPolicySerialization();
 }
 
 void CGameState::validateNewHorizonsWeightedPerkSerialization(bool supported, bool r2Supported, bool strictSupported, bool optionalRerollSupported, bool passiveFactionSupported) const
@@ -2144,12 +2125,6 @@ void CGameState::validateSylvanTacticsSerialization(bool supported) const
 	if(map) map->validateSylvanTacticsSerialization(supported);
 }
 
-void CGameState::validateCrisisCommandSerialization(bool supported) const
-{
-	newHorizonsHeroes::validateCrisisCommandProfileSerialization(heroPerkRules, supported);
-	if(map) map->validateCrisisCommandSerialization(supported);
-}
-
 void CGameState::validateNewHorizonsStartingBookSerialization(bool supported) const
 {
 	newHorizonsHeroes::validateStartingBookSerialization(heroDevelopmentRules, supported);
@@ -2163,17 +2138,17 @@ void CGameState::validateNavigationStartSerialization(bool supported) const
 	if(map) map->validateNavigationStartSerialization(supported);
 }
 
-void CGameState::validateDefaultCreatureLineSerialization(bool supported) const
+void CGameState::validateDefaultCreatureLineSerialization() const
 {
-	if(scenarioOps) scenarioOps->validateDefaultCreatureLineSerialization(supported);
-	newHorizonsHeroes::validateDefaultCreatureLineSerialization(heroDevelopmentRules, supported);
-	if(map) map->validateDefaultCreatureLineSerialization(supported);
+	if(scenarioOps) scenarioOps->validateDefaultCreatureLineSerialization();
+	newHorizonsHeroes::validateDefaultCreatureLineSerialization(heroDevelopmentRules);
+	if(map) map->validateDefaultCreatureLineSerialization();
 }
 
-void CGameState::validateNewHorizonsMagnateSerialization(bool supported) const
+void CGameState::validateNewHorizonsMagnateSerialization() const
 {
 	if(map)
-		map->validateNewHorizonsMagnateSerialization(supported);
+		map->validateNewHorizonsMagnateSerialization();
 }
 
 void CGameState::saveGame(CSaveFile & file) const

@@ -6,6 +6,29 @@
 #include "../../client/battle/BattleResultReply.h"
 #include <stdexcept>
 
+TEST(BattleResultReplyTest, LateWellspringLogAfterDismissalDoesNotReachARetiredOrDifferentBattle)
+{
+	struct LogView
+	{
+		BattleID id;
+		std::vector<std::string> transcript;
+		BattleID getBattleID() const { return id; }
+		void displayBattleLog(const std::vector<std::string> & lines) { transcript.insert(transcript.end(), lines.begin(), lines.end()); }
+	};
+	const BattleID oldBattle(7);
+	auto view = std::make_shared<LogView>();
+	view->id = oldBattle;
+	const std::vector<std::string> lines{"Infernal Wellspring restores 5 Normal Spell Points after victory."};
+	displayLiveBattleLog(view, oldBattle, lines);
+	EXPECT_EQ(view->transcript, lines);
+	view.reset();
+	displayLiveBattleLog(view, oldBattle, lines);
+	view = std::make_shared<LogView>();
+	view->id = BattleID(8);
+	displayLiveBattleLog(view, oldBattle, lines);
+	EXPECT_TRUE(view->transcript.empty());
+}
+
 TEST(BattleResultReplyTest, AbsentQueryDoesNotSendEitherResultChoice)
 {
 	unsigned calls = 0;

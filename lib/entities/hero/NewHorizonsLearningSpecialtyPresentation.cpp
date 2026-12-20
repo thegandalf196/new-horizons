@@ -3,6 +3,7 @@
  * License: GNU General Public License v2.0 or later; see license.txt
  */
 #include "StdInc.h"
+#include "NewHorizonsSpecialtyArtwork.h"
 #include "NewHorizonsLearningSpecialties.h"
 #include "NewHorizonsLearningExchangeSpecialties.h"
 #include "NewHorizonsSwampSeer.h"
@@ -28,7 +29,8 @@ bool resolveLearningSpecialtyPresentation(const CHero & hero, const JsonNode & d
 	result.name = archivist ? "Grave Archivist" : "Spirit Teacher";
 	result.summary = archivist ? "Gain more experience through Learning."
 		: "Gain more experience through Learning and improve experience awarded by Mentor.";
-	result.artwork = "newHorizons/heroSpecialties/" + std::string(archivist ? "NimbusGraveArchivist" : "OrisSpiritTeacher");
+	result.artwork = archivist ? std::optional<std::string>("newHorizons/heroSpecialties/NimbusGraveArchivist")
+		: detail::identitySpecialtyArtwork(identity, "spiritTeacher");
 	result.skill = SecondarySkill(SecondarySkill::decode("new-horizons:learning"));
 	result.description = "Learning's core experience bonus increases by " + std::to_string(rule->learning.percentPerLevel)
 		+ "% per hero level, up to +" + std::to_string(rule->learning.maximumPercent)

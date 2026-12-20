@@ -3,6 +3,8 @@
 #include "PreparedPilotRules.h"
 #include "MechanicsSourceAdapters.h"
 #include "../json/JsonNode.h"
+#include "../json/JsonBonus.h"
+#include "../modding/ModScope.h"
 #include "../CSkillHandler.h"
 #include "../entities/hero/NewHorizonsPerkRules.h"
 #include "../CCreatureHandler.h"
@@ -85,7 +87,7 @@ void timedShape(const JsonNode & row, bool sanctuary)
 	equal(row["lifetime"], sanctuary ? "parentStatus" : "rounds");
 }
 }
-static void validatePilotPerksImpl(const JsonNode & rules, bool supported, bool fragments)
+static void validatePilotPerksImpl(const JsonNode & rules, bool fragments)
 {
 	if(!rules.isStruct() || !rules["skills"].isStruct()) return;
 	for(const auto & [skill, definition] : rules["skills"].Struct())
@@ -96,7 +98,7 @@ static void validatePilotPerksImpl(const JsonNode & rules, bool supported, bool 
 			for(const auto & [rank, row] : definition["ranks"].Struct())
 				if(row.isStruct() && row.Struct().contains("mechanics"))
 				{
-					require(supported && (skill == "new-horizons:discipline" || skill == "new-horizons:luck"));
+					require((skill == "new-horizons:discipline" || skill == "new-horizons:luck"));
 					const auto * payload = fragments ? fragmentOperation(row["mechanics"]) : &operation(row["mechanics"]);
 					require(rank == "basic" || rank == "advanced" || rank == "expert");
 					if(payload) passive(*payload, skill == "new-horizons:luck" ? "LUCK" : "MORALE", "BASE_NUMBER", false, false);
@@ -110,18 +112,17 @@ static void validatePilotPerksImpl(const JsonNode & rules, bool supported, bool 
 					require(row["id"].isString());
 					const auto & id = row["id"].String();
 					const bool sanctuary = skill == "new-horizons:lightMagic" && id == "new-horizons:lightMagic.sanctuaryKeeper";
-					require(supported && (sanctuary || (skill == "new-horizons:chaosMagic" && id == "new-horizons:chaosMagic.mindbreaker")));
+					require((sanctuary || (skill == "new-horizons:chaosMagic" && id == "new-horizons:chaosMagic.mindbreaker")));
 					const auto * payload = fragments ? fragmentOperation(row["mechanics"]) : &operation(row["mechanics"]);
 					if(payload) timedShape(*payload, sanctuary);
 				}
 		}
 	}
 }
-static void validatePilotCreaturesImpl(const JsonNode & development, bool supported, bool fragments)
+static void validatePilotCreaturesImpl(const JsonNode & development, bool fragments)
 {
 	if(!development.isStruct() || !development["additionalSpecialties"].isStruct()
 		|| !development["additionalSpecialties"].Struct().contains("preparedCreatureSpecialties")) return;
-	require(supported);
 	const auto & block = creatures(development);
 	fields(block, {"version", "heroes"});
 	if(!fragments || block.Struct().contains("version")) integer(block["version"], 1, 1);
@@ -144,22 +145,22 @@ static void validatePilotCreaturesImpl(const JsonNode & development, bool suppor
 		require(!legacy.isStruct() || !legacy.Struct().contains(std::string(spec->coefficient)));
 	}
 }
-void validatePilotPerks(const JsonNode & rules, bool supported)
+void validatePilotPerks(const JsonNode & rules)
 {
-	validatePilotPerksImpl(rules, supported, false);
+	validatePilotPerksImpl(rules, false);
 }
-void validatePilotCreatures(const JsonNode & development, bool supported)
+void validatePilotCreatures(const JsonNode & development)
 {
-	validatePilotCreaturesImpl(development, supported, false);
+	validatePilotCreaturesImpl(development, false);
 }
-void validatePilotOverrides(const JsonNode & overrides, bool supported)
+void validatePilotOverrides(const JsonNode & overrides)
 {
-	validatePilotPerksImpl(overrides["heroes"]["newHorizonsPerks"], supported, true);
+	validatePilotPerksImpl(overrides["heroes"]["newHorizonsPerks"], true);
 	const auto & development = overrides["heroes"]["newHorizons"];
 	const auto & additional = development["additionalSpecialties"];
 	if(additional.isStruct() && additional.Struct().contains("preparedCreatureSpecialties")
 		&& additional.Struct().contains("version")) integer(additional["version"], 1, 1);
-	validatePilotCreaturesImpl(development, supported, true);
+	validatePilotCreaturesImpl(development, true);
 }
 void validatePilotRankRow(const std::string & key, const std::string & rank, const JsonNode & row, PreparedPilotPerks * collector)
 {
@@ -180,6 +181,37 @@ void validatePilotRankRow(const std::string & key, const std::string & rank, con
 }
 void validatePilotPerkRow(const std::string & key, const JsonNode & row, PreparedPilotPerks * collector)
 {
+	if(row.Struct().contains("effects"))
+	{
+		require(row["effects"].isStruct());
+		for(const auto & [effectKey, effectNode] : row["effects"].Struct())
+		{
+			require(!effectKey.empty() && effectNode.isStruct()
+				&& effectNode["type"].isString() && !effectNode["type"].String().empty());
+		}
+		if(collector)
+		{
+			const SecondarySkill skill(SecondarySkill::decode(key));
+			require(skill.hasValue() && skill.toSkill());
+			auto & bucket = collector->perkEffects[row["id"].String()];
+			for(const auto & [effectKey, effectNode] : row["effects"].Struct())
+			{
+				(void)effectKey;
+				JsonNode copy = effectNode;
+				if(copy.getModScope().empty())
+					copy.setModScope(ModScope::scopeGame(), true);
+				auto bonus = JsonUtils::parseBonus(copy);
+				require(bonus && bonus->type != BonusType::NONE);
+				bonus->source = BonusSource::SECONDARY_SKILL;
+				bonus->sid = BonusSourceID(skill);
+				if(bonus->duration == 0)
+					bonus->duration = BonusDuration::PERMANENT;
+				if(bonus->description.empty() && row["name"].isString() && !row["name"].String().empty())
+					bonus->description.appendRawString(row["name"].String());
+				bucket.push_back(std::move(bonus));
+			}
+		}
+	}
 	if(!row.Struct().contains("mechanics")) return;
 	const bool sanctuary = key == "new-horizons:lightMagic" && row["id"].String() == "new-horizons:lightMagic.sanctuaryKeeper";
 	require(sanctuary || (key == "new-horizons:chaosMagic" && row["id"].String() == "new-horizons:chaosMagic.mindbreaker"));
@@ -200,6 +232,20 @@ std::optional<std::vector<std::shared_ptr<Bonus>>> PreparedPilotPerks::rank(Seco
 	std::vector<std::shared_ptr<Bonus>> result;
 	for(const auto & bonus : found->second) result.push_back(std::make_shared<Bonus>(*bonus));
 	return result;
+}
+std::vector<std::shared_ptr<Bonus>> PreparedPilotPerks::perkBonuses(const std::string & perkId) const
+{
+	const auto found = perkEffects.find(perkId);
+	if(found == perkEffects.end()) return {};
+	std::vector<std::shared_ptr<Bonus>> result;
+	result.reserve(found->second.size());
+	for(const auto & bonus : found->second) result.push_back(std::make_shared<Bonus>(*bonus));
+	return result;
+}
+bool PreparedPilotPerks::hasPerkEffects(const std::string & perkId) const
+{
+	const auto found = perkEffects.find(perkId);
+	return found != perkEffects.end() && !found->second.empty();
 }
 const PreparedMechanics * PreparedPilotPerks::addition(TimedSourceSlot slot) const
 {

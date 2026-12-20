@@ -9,10 +9,18 @@
  */
 #include "StdInc.h"
 #include "CCastleInterface.h"
+#include "CaravanTownButton.h"
+#include "TownSpecialBuildingsUI.h"
 #include "TownEstateUI.h"
+#include "TownDevelopmentUI.h"
+#include "TownBuildingPresentation.h"
+#include "MageGuildHotspots.h"
+#include "../../lib/mapObjects/GovernorResearch.h"
 #include "../../lib/mapObjects/EstatesArtifactQuote.h"
 #include "TownGrowthPresentation.h"
 #include "FortRecruitmentPresentation.h"
+#include "TownStructureStateFrames.h"
+#include "ElementalNexusWindow.h"
 
 #include "CHeroWindow.h"
 #include "CMarketWindow.h"
@@ -20,7 +28,6 @@
 #include "GUIClasses.h"
 #include "QuickRecruitmentWindow.h"
 #include "CCreatureWindow.h"
-#include "NewHorizonsBuildingVisitHelp.h"
 #include "NewHorizonsGuildSpellHelp.h"
 #include "NewHorizonsCreatureCategoryUI.h"
 
@@ -38,7 +45,7 @@
 #include "../widgets/MiscWidgets.h"
 #include "../widgets/CComponent.h"
 #include "../widgets/CGarrisonInt.h"
-#include "../widgets/CTextInput.h"
+#include "../widgets/MarchLeftWarning.h"
 #include "../widgets/Buttons.h"
 #include "../widgets/TextControls.h"
 #include "../widgets/RadialMenu.h"
@@ -76,12 +83,14 @@
 #include "../../lib/entities/creature/NewHorizonsMusterRules.h"
 #include "../../lib/entities/ResourceTypeHandler.h"
 #include "../../lib/entities/hero/NewHorizonsCapabilityRules.h"
+#include "../../lib/entities/hero/NewHorizonsHeroRules.h"
 #include "../../lib/entities/hero/NewHorizonsLeadership.h"
 #include "../../lib/filesystem/Filesystem.h"
 #include "../../lib/json/JsonNode.h"
 #include "../../lib/mapObjects/CGDwelling.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
 #include "../../lib/mapObjects/CGTownInstance.h"
+#include "../../lib/mapObjects/GovernorProjectExpansion.h"
 #include "../../lib/mapObjects/NewHorizonsEstates.h"
 #include "../../lib/mapObjects/TownBuildingInstance.h"
 #include "../../lib/spells/NewHorizonsMagic.h"
@@ -93,14 +102,6 @@
 #include <limits>
 #include <utility>
 
-static std::string currentBuildingDescription(const CBuilding & building)
-{
-	const auto & callback = GAME->interface()->cb;
-	const auto description = newHorizonsBuildingVisitHelp::lighthouseDescription(
-		building.getUniqueTypeID(), callback->getHeroDevelopmentRules(), callback->getHeroCapabilityRules());
-	return description.empty() ? building.getDescriptionTranslated() : description.toString(&GAME->translator());
-}
-
 static MetaString currentGuildSpellRequirement(ObjectInstanceID townId, const CSpell * spell)
 {
 	const auto & callback = GAME->interface()->cb;
@@ -111,11 +112,7 @@ static MetaString currentGuildSpellRequirement(ObjectInstanceID townId, const CS
 
 static std::string currentGuildSpellDescription(ObjectInstanceID townId, const CSpell * spell)
 {
-	auto description = spell->getDescriptionTranslated(0);
-	const auto requirement = currentGuildSpellRequirement(townId, spell);
-	if(!requirement.empty())
-		description += "\n\n" + requirement.toString(&GAME->translator());
-	return description;
+	return newHorizonsGuildSpellHelp::spellDescription(*spell, currentGuildSpellRequirement(townId, spell), GAME->translator());
 }
 
 static std::optional<newHorizonsCreatures::CreatureCategoryView> currentCreatureCategory(const CCreature * creature)
@@ -204,223 +201,6 @@ std::optional<std::pair<ImagePath, Point>> newHorizonsGuildBookOverlay(const CGT
 	return std::pair<ImagePath, Point>{image, Point(*x, *y)};
 }
 
-class MageGuildExteriorHotspot final : public CPicture
-{
-	struct OutlineSegment
-	{
-		Point from;
-		Point to;
-	};
-
-	bool hovered = false;
-	std::vector<OutlineSegment> hoverOutline;
-	static constexpr const char * HOVER_TEXT = "Adventure Spells";
-
-	static void appendClosedOutline(const std::vector<Point> & points, std::vector<OutlineSegment> & result)
-	{
-		if(points.size() < 3)
-			return;
-
-		std::vector<Point> simplified;
-		simplified.reserve(points.size());
-		for(const auto & point : points)
-		{
-			while(simplified.size() >= 2)
-			{
-				const auto & a = simplified[simplified.size() - 2];
-				const auto & b = simplified.back();
-				const auto cross = static_cast<long long>(b.x - a.x) * (point.y - b.y)
-					- static_cast<long long>(b.y - a.y) * (point.x - b.x);
-				if(cross != 0)
-					break;
-				simplified.pop_back();
-			}
-			simplified.push_back(point);
-		}
-
-		if(simplified.size() < 3)
-			return;
-
-		result.reserve(result.size() + simplified.size());
-		for(size_t index = 0; index < simplified.size(); ++index)
-			result.push_back({simplified[index], simplified[(index + 1) % simplified.size()]});
-	}
-
-	void cacheConfiguredArchOutline()
-	{
-		if(pos.w <= 2 || pos.h <= 2)
-			return;
-
-		// Opaque custom pictures cannot provide a keyed contour, so scale the
-		// established arched opening profile to their configured picture bounds.
-		const int left = 0;
-		const int right = pos.w - 1;
-		const int top = 0;
-		const int bottom = pos.h - 1;
-		const int halfWidth = (right - left) / 2;
-		const int rise = std::max(1, std::min(halfWidth * 86 / 100, (pos.h - 1) / 3));
-		const int springY = top + rise;
-		constexpr int arcSegments = 40;
-		std::vector<Point> outline;
-		outline.reserve(arcSegments + 3);
-
-		for(int step = 0; step <= arcSegments; ++step)
-		{
-			const double t = static_cast<double>(step) / arcSegments;
-			const double normalized = 2.0 * t - 1.0;
-			const double curve = std::sqrt(std::max(0.0, 1.0 - normalized * normalized));
-			const int x = left + static_cast<int>(std::lround((right - left) * t));
-			const int y = springY - static_cast<int>(std::lround(rise * curve));
-			outline.emplace_back(x, y);
-		}
-
-		outline.emplace_back(right, bottom);
-		outline.emplace_back(left, bottom);
-		appendClosedOutline(outline, hoverOutline);
-	}
-
-	void cacheImageSilhouette()
-	{
-		const auto surface = getSurface();
-		if(!surface || surface->width() <= 1 || surface->height() <= 1)
-			return;
-
-		struct RowExtent
-		{
-			int left = -1;
-			int right = -1;
-		};
-
-		const int width = surface->width();
-		const int height = surface->height();
-		std::vector<RowExtent> rows(static_cast<size_t>(height));
-		int firstRow = -1;
-		int lastRow = -1;
-		int widestRow = -1;
-		int widest = 0;
-
-		for(int y = 0; y < height; ++y)
-		{
-			for(int x = 0; x < width; ++x)
-			{
-				if(surface->isTransparent(Point(x, y)))
-					continue;
-
-				if(rows[static_cast<size_t>(y)].left < 0)
-					rows[static_cast<size_t>(y)].left = x;
-				rows[static_cast<size_t>(y)].right = x;
-			}
-
-			const auto & row = rows[static_cast<size_t>(y)];
-			if(row.left < 0)
-				continue;
-
-			if(firstRow < 0)
-				firstRow = y;
-			lastRow = y;
-			const int rowWidth = row.right - row.left + 1;
-			if(rowWidth > widest)
-			{
-				widest = rowWidth;
-				widestRow = y;
-			}
-		}
-
-		if(firstRow < 0)
-			return;
-
-		const auto & topRow = rows[static_cast<size_t>(firstRow)];
-		const auto & bottomRow = rows[static_cast<size_t>(lastRow)];
-		const int topWidth = topRow.right - topRow.left + 1;
-		const int bottomWidth = bottomRow.right - bottomRow.left + 1;
-		const bool hasArchedSilhouette = widestRow > firstRow
-			&& widestRow - firstRow < (lastRow - firstRow) / 2
-			&& topWidth * 4 < widest * 3
-			&& bottomWidth * 4 >= widest * 3;
-		if(!hasArchedSilhouette)
-			return;
-
-		std::vector<Point> outline;
-		outline.reserve(static_cast<size_t>((lastRow - firstRow + 1) * 2));
-		for(int y = firstRow; y <= lastRow; ++y)
-		{
-			const auto & row = rows[static_cast<size_t>(y)];
-			if(row.left >= 0)
-				outline.emplace_back(row.left, y);
-		}
-		for(int y = lastRow; y >= firstRow; --y)
-		{
-			const auto & row = rows[static_cast<size_t>(y)];
-			if(row.right >= 0)
-				outline.emplace_back(row.right, y);
-		}
-
-		appendClosedOutline(outline, hoverOutline);
-	}
-
-	void cacheHoverOutline()
-	{
-		cacheImageSilhouette();
-		if(hoverOutline.empty())
-			cacheConfiguredArchOutline();
-	}
-
-	void drawHoverBorder(Canvas & to) const
-	{
-		if(!hovered)
-			return;
-
-		const auto origin = pos.topLeft();
-		for(const auto & segment : hoverOutline)
-			to.drawLine(
-				origin + segment.from,
-				origin + segment.to,
-				Colors::METALLIC_GOLD,
-				Colors::METALLIC_GOLD);
-	}
-
-public:
-	MageGuildExteriorHotspot(const ImagePath & image, const Point & position, ObjectInstanceID townId)
-		: CPicture(image, position.x, position.y)
-	{
-		cacheHoverOutline();
-		addUsedEvents(HOVER);
-		setRedrawParent(true);
-		addLClickCallback([townId]()
-		{
-			ENGINE->windows().createAndPushWindow<CMageGuildAdventureSpellWindow>(townId);
-		});
-		addRClickCallback([]()
-		{
-			CRClickPopup::createAndPush("View and purchase the fixed Adventure Spell unlock for each Mage Guild tier.");
-		});
-	}
-
-	void hover(bool on) override
-	{
-		if((on && !ENGINE->input().inputModeSupportsHover()) || hovered == on)
-			return;
-
-		hovered = on;
-		if(on)
-			ENGINE->statusbar()->write(HOVER_TEXT);
-		else
-			ENGINE->statusbar()->clearIfMatching(HOVER_TEXT);
-		redraw();
-	}
-
-	void show(Canvas & to) override
-	{
-		CPicture::show(to);
-		drawHoverBorder(to);
-	}
-
-	void showAll(Canvas & to) override
-	{
-		CPicture::showAll(to);
-		drawHoverBorder(to);
-	}
-};
 
 const CCreature * creatureAtDwellingLevel(const CGTownInstance * town, int level)
 {
@@ -539,27 +319,6 @@ static std::string getAstrologyWeekPreview(const CGTownInstance * town)
 	return result;
 }
 
-static MetaString getNewHorizonsBuildingVisitStatus(const CGTownInstance * town, BuildingID building)
-{
-	if(!town || !town->getTown() || !town->hasBuilt(building)
-		|| !GAME || !GAME->interface() || !GAME->interface()->cb)
-		return {};
-
-	const auto & callback = static_cast<const IGameInfoCallback &>(*GAME->interface()->cb);
-	if(!newHorizonsMagic::rulesActive(callback.getMagicRules()))
-		return {};
-
-	const auto found = town->rewardableBuildings.find(building);
-	if(found == town->rewardableBuildings.end() || !found->second)
-		return {};
-
-	const CGHeroInstance * hero = town->getVisitingHero();
-	if(!hero)
-		hero = town->getGarrisonHero();
-
-	return newHorizonsBuildingVisitHelp::heroVisitStatus(*found->second, hero);
-}
-
 struct UpgradableSlotsResult
 {
 	bool isCreatureUpgradePossible;
@@ -676,8 +435,9 @@ CSpellResearchDialog::CSpellResearchDialog(const std::string & textToShow, const
 	statusbar = CGStatusBar::create(std::make_shared<CPicture>(background->getSurface(), Rect(8, pos.h - 26, pos.w - 16, 19), 8, pos.h - 26));
 }
 
+// The original DEFs paint each frame as a patch over the first one, which BASE draws beneath it
 CBuildingRect::CBuildingRect(CCastleBuildings * Par, const CGTownInstance * Town, const CStructure * Str)
-	: CShowableAnim(0, 0, Str->defName, CShowableAnim::BASE, BUILDING_FRAME_TIME),
+	: CShowableAnim(0, 0, Str->defName, static_cast<ui8>(Str->currentFrameOnly ? 0 : CShowableAnim::BASE), BUILDING_FRAME_TIME),
 	  parent(Par),
 	  town(Town),
 	  str(Str),
@@ -689,31 +449,11 @@ CBuildingRect::CBuildingRect(CCastleBuildings * Par, const CGTownInstance * Town
 	pos.x += str->pos.x;
 	pos.y += str->pos.y;
 
-	// special animation frame manipulation for castle shipyard with and without ship
-	// done due to .def used in special way, not to animate building - first image is for shipyard without citadel moat, 2nd image is for including moat
-	if(Town->getFactionID() == FactionID::CASTLE && Str->building && (Str->building->bid == BuildingID::SHIPYARD || Str->building->bid == BuildingID::SHIP))
-	{
-		if(Town->hasBuilt(BuildingID::CITADEL))
-		{
-			this->first = 1;
-			this->frame = 1;
-		}
-		else
-			this->last = 0;
-	}
-
-	// special animation frame manipulation for dungeon Mana Vortex with and without Mage Guild 5
-	// done due to .def used in special way, not to animate building - first image is for shipyard without citadel moat, 2nd image is for including moat
-	if(Town->getFactionID() == FactionID::DUNGEON && Str->building && Str->building->bid == BuildingID::SPECIAL_2)
-	{
-		if(Town->hasBuilt(BuildingID::MAGES_GUILD_5))
-		{
-			this->first = 10;
-			this->frame = 10;
-		}
-		else
-			this->last = 9;
-	}
+	const auto stateFrames = townStructureStateFrames::forStructure(*Town, *Str);
+	if(stateFrames.first)
+		first = frame = *stateFrames.first;
+	if(stateFrames.last)
+		last = *stateFrames.last;
 
 	if(!str->borderName.empty())
 		border = ENGINE->renderHandler().loadImage(str->borderName, EImageBlitMode::COLORKEY);
@@ -780,8 +520,8 @@ void CBuildingRect::showPopupWindow(const Point & cursorPosition)
 	const CBuilding *bld = town->getTown()->buildings.at(bid).get();
 	if (!bid.isDwelling())
 	{
-		std::string description = currentBuildingDescription(*bld);
-		const auto visitStatus = getNewHorizonsBuildingVisitStatus(town, bid);
+		std::string description = townBuildingPresentation::description(*town, *bld);
+		const auto visitStatus = townBuildingPresentation::visitStatus(town, bid);
 		if(!visitStatus.empty())
 			description += "\n\n" + visitStatus.toString(&GAME->translator());
 
@@ -872,7 +612,7 @@ std::string CBuildingRect::getSubtitle()//hover text for building
 	if (!bid.isDwelling())//non-dwellings - only building name
 	{
 		std::string result = town->getTown()->buildings.at(getBuilding()->bid)->getNameTranslated();
-		const auto visitStatus = getNewHorizonsBuildingVisitStatus(town, bid);
+		const auto visitStatus = townBuildingPresentation::visitStatus(town, bid);
 		if(!visitStatus.empty())
 			result += " - " + visitStatus.toString(&GAME->translator());
 
@@ -1230,7 +970,12 @@ void HeroSlots::swapArmies()
 	visitingHero->setHighlight(false);
 
 	if (allow)
-		GAME->interface()->cb->swapGarrisonHero(town);
+	{
+		// Entering the garrison takes the town's troops into the hero's army.
+		const auto transfers = !town->getGarrisonHero()
+			? marchLeftWarning::wholeArmy(town, town->getVisitingHero()) : marchLeftWarning::Transfers();
+		marchLeftWarning::confirm(transfers, [town = town]() { GAME->interface()->cb->swapGarrisonHero(town); });
+	}
 }
 
 CCastleBuildings::CCastleBuildings(const CGTownInstance* Town):
@@ -1404,6 +1149,9 @@ const CGHeroInstance * CCastleBuildings::getHero()
 
 void CCastleBuildings::buildingClicked(BuildingID building)
 {
+	if (elementalNexusUI::tryOpen(*town, building))
+		return;
+
 	std::vector<BuildingID> buildingsToTest;
 
 	for(BuildingID buildingToEnter = building;;)
@@ -1548,19 +1296,7 @@ bool CCastleBuildings::buildingTryActivateCustomUI(BuildingID buildingToTest, Bu
 						return false;
 
 				case BuildingSubID::PORTAL_OF_SUMMONING:
-						if (newHorizonsMagic::rulesActive(GAME->interface()->cb->getMagicRules()))
-						{
-							if(!GAME->interface()->makingTurn || town->getOwner() != GAME->interface()->playerID)
-							{
-								GAME->interface()->showInfoDialog("Only the town's active owner can use the Portal of Summoning.");
-								return true;
-							}
-
-							enterPortalOfSummoning(buildingToTest);
-							return true;
-						}
-
-						// Preserve the legacy Portal recruitment row outside New Horizons games.
+						// Legacy recruitment row; New Horizons' Dungeon Portal is a castleGate building.
 						if (town->creatures[town->getTown()->creatures.size()].second.empty())//No creatures
 							GAME->interface()->showInfoDialog(LIBRARY->generaltexth->translate("core.tcommand.30"));
 						else
@@ -1587,21 +1323,7 @@ bool CCastleBuildings::buildingTryActivateCustomUI(BuildingID buildingToTest, Bu
 
 void CCastleBuildings::enterRewardable(BuildingID building)
 {
-	if (town->getVisitingHero() == nullptr)
-	{
-		MetaString message;
-		message.appendTextID("core.genrltxt.273"); // only visiting heroes may visit %s
-		message.replaceTextID(town->getTown()->buildings.at(building)->getNameTextID());
-
-		GAME->interface()->showInfoDialog(message.toString(&GAME->translator()));
-	}
-	else
-	{
-		if (town->rewardableBuildings.at(building)->wasVisited(town->getVisitingHero()))
-			enterBuilding(building);
-		else
-			GAME->interface()->cb->visitTownBuilding(town, building);
-	}
+	townSpecialBuildingsUI::enterRewardable(*town, building);
 }
 
 void CCastleBuildings::enterBlacksmith(BuildingID building, ArtifactID artifactID)
@@ -1638,7 +1360,7 @@ void CCastleBuildings::enterBlacksmith(BuildingID building, ArtifactID artifactI
 void CCastleBuildings::enterBuilding(BuildingID building)
 {
 	std::vector<std::shared_ptr<CComponent>> comps(1, std::make_shared<CComponent>(ComponentType::BUILDING, BuildingTypeUniqueID(town->getFactionID(), building)));
-	GAME->interface()->showInfoDialog(currentBuildingDescription(*town->getTown()->buildings.find(building)->second), comps);
+	GAME->interface()->showInfoDialog(townBuildingPresentation::description(*town, *town->getTown()->buildings.find(building)->second), comps);
 }
 
 void CCastleBuildings::enterCastleGate(BuildingID building)
@@ -1647,6 +1369,13 @@ void CCastleBuildings::enterCastleGate(BuildingID building)
 	{
 		GAME->interface()->showInfoDialog(LIBRARY->generaltexth->allTexts[126]);
 		return;//only visiting hero can use castle gates
+	}
+	const auto & callback = GAME->interface()->cb;
+	if(newHorizonsMagic::rulesActive(callback->getMagicRules())
+		&& town->getVisitingHero()->hasUsedNewHorizonsCastleGateToday(callback->getCalendar().getCurrentDay()))
+	{
+		GAME->interface()->showInfoDialog("This hero has already used a Portal of Summoning today.");
+		return;
 	}
 	std::vector <int> availableTowns;
 	std::vector<std::shared_ptr<IImage>> images;
@@ -1674,142 +1403,6 @@ void CCastleBuildings::enterCastleGate(BuildingID building)
 	}, 0, images);
 	wnd->onPopup = [availableTowns](int index) { CRClickPopup::createAndPush(GAME->interface()->cb->getObjInstance(ObjectInstanceID(availableTowns[index])), ENGINE->getCursorPosition()); };
 	ENGINE->windows().pushWindow(wnd);
-}
-
-void CCastleBuildings::enterPortalOfSummoning(BuildingID building)
-{
-	// A selection request may still be resolving. Do not expose the old linked source
-	// as if it were the result of that request; the player can reopen after its ack.
-	if(pendingPortalRequestID.has_value())
-	{
-		pendingPortalTown = ObjectInstanceID::NONE;
-		pendingPortalSource = ObjectInstanceID::NONE;
-		pendingPortalRequestID.reset();
-		pendingPortalWeek = -1;
-		GAME->interface()->showInfoDialog("The Portal source selection is still being processed. Reopen the Portal after the update arrives.");
-		return;
-	}
-
-	const auto & callback = GAME->interface()->cb;
-	const auto * playerState = callback->getPlayerState(town->getOwner());
-	if(!playerState)
-		return;
-
-	const auto calendar = callback->getCalendar();
-	const int currentWeek = newHorizonsMuster::absoluteWeek(calendar.getCurrentDay(), calendar.getDaysInWeek());
-	const bool canReplaceSource = town->portalLastSelectionWeek < currentWeek;
-
-	std::vector<ObjectInstanceID> sourceIDs;
-	size_t initialSelection = 0;
-	for(const auto * object : playerState->getOwnedObjects())
-	{
-		const auto * dwelling = dynamic_cast<const CGDwelling *>(object);
-		if(!dwelling || (dwelling->ID != Obj::CREATURE_GENERATOR1 && dwelling->ID != Obj::CREATURE_GENERATOR4)
-			|| dwelling->getOwner() != town->getOwner())
-			continue;
-
-		if(dwelling->id != town->portalSourceDwellingId && !canReplaceSource)
-			continue;
-
-		if(dwelling->id == town->portalSourceDwellingId)
-			initialSelection = sourceIDs.size();
-		sourceIDs.push_back(dwelling->id);
-	}
-
-	if(sourceIDs.empty())
-	{
-		GAME->interface()->showInfoDialog("No eligible owned external dwellings are available for this Portal choice.");
-		return;
-	}
-
-	std::vector<int> availableSources;
-	availableSources.reserve(sourceIDs.size());
-	for(const auto id : sourceIDs)
-		availableSources.push_back(id.getNum());
-
-	const auto description = canReplaceSource
-		? "Choose an owned external dwelling to recruit from. The selected source may be replaced once each week."
-		: "Choose the current Portal source to recruit from. A different source may be selected next week.";
-	auto window = std::make_shared<CObjectListWindow>(availableSources,
-		std::make_shared<CAnimImage>(town->getTown()->clientInfo.buildingsIcons, building.getNum()),
-		town->getTown()->buildings.at(building)->getNameTranslated(), description,
-		[townID = town->id, sourceIDs](int index)
-		{
-			if(index < 0 || static_cast<size_t>(index) >= sourceIDs.size())
-				return;
-
-			const auto sourceID = sourceIDs[index];
-			auto * interface = GAME->interface();
-			if(!interface || !interface->castleInt || interface->castleInt->town->id != townID)
-				return;
-
-			const auto * portalTown = dynamic_cast<const CGTownInstance *>(interface->cb->getObjInstance(townID));
-			const auto * source = dynamic_cast<const CGDwelling *>(interface->cb->getObjInstance(sourceID));
-			if(!portalTown || !interface->makingTurn
-				|| !newHorizonsMagic::rulesActive(interface->cb->getMagicRules())
-				|| portalTown->getOwner() != interface->playerID
-				|| !portalTown->hasBuilt(BuildingSubID::PORTAL_OF_SUMMONING))
-			{
-				interface->showInfoDialog("This town can no longer use the New Horizons Portal.");
-				return;
-			}
-
-			if(!source || (source->ID != Obj::CREATURE_GENERATOR1 && source->ID != Obj::CREATURE_GENERATOR4)
-				|| source->getOwner() != portalTown->getOwner())
-			{
-				interface->showInfoDialog("That external dwelling is no longer eligible for this Portal.");
-				return;
-			}
-
-			if(sourceID != portalTown->portalSourceDwellingId)
-			{
-				const auto calendar = interface->cb->getCalendar();
-				const int currentWeek = newHorizonsMuster::absoluteWeek(calendar.getCurrentDay(), calendar.getDaysInWeek());
-				if(portalTown->portalLastSelectionWeek >= currentWeek)
-				{
-					interface->showInfoDialog("This Portal has already changed its source this week.");
-					return;
-				}
-
-				const int requestID = interface->cb->selectPortalDwelling(portalTown, sourceID);
-				if(requestID < 0)
-				{
-					interface->showInfoDialog("The Portal source selection could not be submitted.");
-					return;
-				}
-
-				interface->castleInt->portalDwellingSelectionRequested(townID, sourceID, currentWeek, static_cast<uint32_t>(requestID));
-				return;
-			}
-
-			interface->castleInt->openPortalDwelling(sourceID);
-		}, initialSelection);
-	window->onPopup = [sourceIDs](int index)
-	{
-		if(index >= 0 && static_cast<size_t>(index) < sourceIDs.size())
-			CRClickPopup::createAndPush(GAME->interface()->cb->getObjInstance(sourceIDs[index]), ENGINE->getCursorPosition());
-	};
-	ENGINE->windows().pushWindow(window);
-}
-
-void CCastleBuildings::enterPortalDwelling(ObjectInstanceID sourceDwelling)
-{
-	const auto * source = dynamic_cast<const CGDwelling *>(GAME->interface()->cb->getObjInstance(sourceDwelling));
-	if(!source)
-		return;
-
-	const auto portalTownID = town->id;
-	auto recruitCallback = [sourceDwelling, portalTownID](CreatureID creature, int count)
-	{
-		auto callback = GAME->interface()->cb;
-		const auto * sourceDwellingObject = dynamic_cast<const CGDwelling *>(callback->getObjInstance(sourceDwelling));
-		const auto * portalTown = dynamic_cast<const CGTownInstance *>(callback->getObjInstance(portalTownID));
-		if(!sourceDwellingObject || !portalTown)
-			return;
-
-		callback->recruitCreatures(sourceDwellingObject, portalTown->getUpperArmy(), creature, count, -1, portalTownID);
-	};
-	ENGINE->windows().createAndPushWindow<CRecruitmentWindow>(source, -1, town->getUpperArmy(), recruitCallback, nullptr, -87);
 }
 
 void CCastleBuildings::enterDwelling(int level)
@@ -2184,7 +1777,7 @@ void CTownInfo::showPopupWindow(const Point & cursorPosition)
 	if(building)
 	{
 		auto c =  std::make_shared<CComponent>(ComponentType::BUILDING, BuildingTypeUniqueID(building->town->faction->getId(), building->bid));
-		CRClickPopup::createAndPush(CInfoWindow::genText(building->getNameTranslated(), currentBuildingDescription(*building)), c);
+		CRClickPopup::createAndPush(CInfoWindow::genText(building->getNameTranslated(), townBuildingPresentation::description(*town, *building)), c);
 	}
 }
 
@@ -2205,35 +1798,27 @@ CCastleInterface::CCastleInterface(const CGTownInstance * Town, const CGTownInst
 	center();
 	updateShadow();
 
-	garr = std::make_shared<CGarrisonInt>(Point(305, 387), 4, Point(0,96), town->getUpperArmy(), town->getVisitingHero());
-	garr->setRedrawParent(true);
+	garr = makeTownGarrison(town);
 
 	heroes = std::make_shared<HeroSlots>(town, Point(241, 387), Point(241, 483), garr, true);
-	title = std::make_shared<CTextInputWithConfirm>(Rect(83, 386, 140, 20), FONT_MEDIUM, ETextAlignment::TOPLEFT, GAME->translator().translate(town->getNameTextID()), true, [this](){ 
-		std::string name = title->getText();
-		std::string originalName = LIBRARY->generaltexth->translate(town->getNameTextID());
-		if(name == originalName)
-			name = ""; // use textID again
-		GAME->interface()->cb->setTownName(town, name);
-	});
-	if(town->tempOwner != GAME->interface()->playerID) // disable changing for allied towns
-		title->deactivate();
+	title = townDevelopmentUI::createTitle(*town, Rect(83, 386, 140, 20));
 	income = std::make_shared<CLabel>(195, 443, FONT_SMALL, ETextAlignment::CENTER);
 	icon = std::make_shared<CAnimImage>(AnimationPath::builtin("ITPT"), 0, 0, 15, 387);
 
 	exit = std::make_shared<CButton>(Point(744, 544), AnimationPath::builtin("TSBTNS"), CButton::tooltip(LIBRARY->generaltexth->translate("core.tcommand.8")), [&](){close();}, EShortcut::GLOBAL_RETURN);
 	exit->setImageOrder(4, 5, 6, 7);
 
-	auto split = std::make_shared<CButton>(Point(744, 382), AnimationPath::builtin("TSBTNS"), CButton::tooltip(LIBRARY->generaltexth->translate("core.tcommand.3")), [this]() { garr->splitClick(); }, EShortcut::HERO_ARMY_SPLIT);
-	garr->addSplitBtn(split);
+	garrisonAction = makeTownGarrisonActionButton(Point(744, 382), town->id, garr);
+	specialBuildingsDivider = std::make_shared<CPicture>(panel->getSurface(), Rect(743, 37, 50, 4), 743, 442);
+	specialBuildingsDivider->setInputEnabled(false);
 
 	Rect barRect(9, 182, 732, 18);
 	auto statusbarBackground = std::make_shared<CPicture>(panel->getSurface(), barRect, 9, 555);
 	statusbar = CGStatusBar::create(statusbarBackground);
 	resdatabar = std::make_shared<CResDataBar>(ImagePath::builtin("ARESBAR"), 3, 575, 37, 3, 84, 78);
 
-	townlist = std::make_shared<CTownList>(3, Rect(Point(743, 414), Point(48, 128)), Point(1,16), Point(0, 32), GAME->interface()->localState->getOwnedTowns().size() );
-	townlist->setScrollUpButton( std::make_shared<CButton>( Point(744, 414), AnimationPath::builtin("IAM014"), CButton::tooltipLocalized("core.help.306"), 0));
+	townlist = std::make_shared<CTownList>(2, Rect(Point(743, 446), Point(48, 96)), Point(1,16), Point(0, 32), GAME->interface()->localState->getOwnedTowns().size() );
+	townlist->setScrollUpButton( std::make_shared<CButton>( Point(744, 446), AnimationPath::builtin("IAM014"), CButton::tooltipLocalized("core.help.306"), 0));
 	townlist->setScrollDownButton( std::make_shared<CButton>( Point(744, 526), AnimationPath::builtin("IAM015"), CButton::tooltipLocalized("core.help.307"), 0));
 
 	if(from)
@@ -2273,6 +1858,14 @@ void CCastleInterface::updateGarrisons()
 	garr->recreateSlots();
 	heroes->update();
 	refreshIncome();
+	if(specialBuildingsAction)
+		specialBuildingsAction->deactivate();
+	{
+		OBJECT_CONSTRUCTION;
+		specialBuildingsAction = townSpecialBuildingsUI::makeTownSpecialBuildingButton(Point(744, 414), *town);
+	}
+	if(isActive() && specialBuildingsAction)
+		specialBuildingsAction->activate();
 
 	redraw();
 }
@@ -2300,104 +1893,6 @@ void CCastleInterface::castleTeleport(int where)
 	GAME->interface()->localState->setSelection(town->getVisitingHero());//according to assert(ho == adventureInt->selection) in the eraseCurrentPathOf
 	GAME->interface()->cb->teleportHero(town->getVisitingHero(), dest);
 	GAME->interface()->localState->erasePath(town->getVisitingHero());
-}
-
-void CCastleBuildings::openPortalDwelling(ObjectInstanceID sourceDwelling)
-{
-	if(!town || !GAME->interface()->makingTurn || town->getOwner() != GAME->interface()->playerID
-		|| town->portalSourceDwellingId != sourceDwelling
-		|| !newHorizonsMagic::rulesActive(GAME->interface()->cb->getMagicRules())
-		|| !town->hasBuilt(BuildingSubID::PORTAL_OF_SUMMONING))
-		return;
-
-	const auto * source = dynamic_cast<const CGDwelling *>(GAME->interface()->cb->getObjInstance(sourceDwelling));
-	if(!source || (source->ID != Obj::CREATURE_GENERATOR1 && source->ID != Obj::CREATURE_GENERATOR4)
-		|| source->getOwner() != town->getOwner())
-	{
-		GAME->interface()->showInfoDialog("The selected Portal source is no longer available to this town.");
-		return;
-	}
-
-	enterPortalDwelling(sourceDwelling);
-}
-
-void CCastleBuildings::portalDwellingSelectionRequested(ObjectInstanceID townID, ObjectInstanceID sourceID,
-	int32_t week, uint32_t requestID)
-{
-	if(!town || town->id != townID)
-		return;
-
-	pendingPortalTown = townID;
-	pendingPortalSource = sourceID;
-	pendingPortalWeek = week;
-	pendingPortalRequestID = requestID;
-}
-
-void CCastleBuildings::portalDwellingSelectionRealized(uint32_t requestID, bool result)
-{
-	if(!pendingPortalRequestID || *pendingPortalRequestID != requestID)
-		return;
-
-	const auto expectedTown = pendingPortalTown;
-	const auto expectedSource = pendingPortalSource;
-	const auto expectedWeek = pendingPortalWeek;
-	pendingPortalTown = ObjectInstanceID::NONE;
-	pendingPortalSource = ObjectInstanceID::NONE;
-	pendingPortalRequestID.reset();
-	pendingPortalWeek = -1;
-
-	if(expectedTown != town->id)
-		return;
-
-	if(!result)
-	{
-		GAME->interface()->showInfoDialog("The Portal source selection was rejected. Reopen the Portal to choose again.");
-		return;
-	}
-
-	const auto & callback = GAME->interface()->cb;
-	const auto * portalTown = dynamic_cast<const CGTownInstance *>(callback->getObjInstance(expectedTown));
-	const auto * source = dynamic_cast<const CGDwelling *>(callback->getObjInstance(expectedSource));
-	const auto calendar = callback->getCalendar();
-	const int currentWeek = newHorizonsMuster::absoluteWeek(calendar.getCurrentDay(), calendar.getDaysInWeek());
-	if(!portalTown || !source
-		|| !GAME->interface()->makingTurn
-		|| !newHorizonsMagic::rulesActive(callback->getMagicRules())
-		|| portalTown->getOwner() != GAME->interface()->playerID
-		|| !portalTown->hasBuilt(BuildingSubID::PORTAL_OF_SUMMONING)
-		|| portalTown->portalSourceDwellingId != expectedSource
-		|| (source->ID != Obj::CREATURE_GENERATOR1 && source->ID != Obj::CREATURE_GENERATOR4)
-		|| source->getOwner() != portalTown->getOwner())
-	{
-		GAME->interface()->showInfoDialog("The Portal source changed, but is no longer available for this town. Reopen the Portal to continue.");
-		return;
-	}
-	if(portalTown->portalLastSelectionWeek != expectedWeek || currentWeek != expectedWeek)
-	{
-		GAME->interface()->showInfoDialog("The Portal source was applied after the game week changed. Reopen the Portal to continue.");
-		return;
-	}
-
-	openPortalDwelling(expectedSource);
-}
-
-void CCastleInterface::openPortalDwelling(ObjectInstanceID sourceDwelling)
-{
-	if(builds && town)
-		builds->openPortalDwelling(sourceDwelling);
-}
-
-void CCastleInterface::portalDwellingSelectionRequested(ObjectInstanceID townID, ObjectInstanceID sourceID,
-	int32_t week, uint32_t requestID)
-{
-	if(builds && town && town->id == townID)
-		builds->portalDwellingSelectionRequested(townID, sourceID, week, requestID);
-}
-
-void CCastleInterface::portalDwellingSelectionRealized(uint32_t requestID, bool result)
-{
-	if(builds)
-		builds->portalDwellingSelectionRealized(requestID, result);
 }
 
 void CCastleInterface::townChange()
@@ -2487,7 +1982,7 @@ public:
 void CCastleInterface::recreateIcons()
 {
 	OBJECT_CONSTRUCTION;
-	size_t iconIndex = town->getTown()->clientInfo.icons[town->hasFort()][town->built >= GAME->interface()->cb->getSettings().getInteger(EGameSettings::TOWNS_BUILDINGS_PER_TURN_CAP)];
+	size_t iconIndex = town->getTown()->clientInfo.icons[town->hasFort()][town->built >= newHorizonsGovernors::dailyBuildingOrderCap(*town)];
 
 	icon->setFrame(iconIndex);
 	TResources townIncome = town->dailyIncome();
@@ -2503,22 +1998,16 @@ void CCastleInterface::recreateIcons()
 	fastArmyPurchase = std::make_shared<CButton>(Point(122, 413), AnimationPath::builtin("castleInterfaceQuickAccess"), CButton::tooltip(), [this](){ builds->enterToTheQuickRecruitmentWindow(); }, EShortcut::TOWN_OPEN_RECRUITMENT);
 	fastArmyPurchase->setOverlay(std::make_shared<CAnimImage>(AnimationPath::builtin("itmcl"), imageIndex));
 
-	fastMarket = std::make_shared<LRClickableArea>(Rect(163, 410, 64, 42), [this]() { townEstateUI::showIncomeMenu(*town, [buildings = builds] { buildings->enterAnyMarket(); }); }, [this]()
+	fastMarket = std::make_shared<LRClickableArea>(Rect(163, 410, 64, 42), [this]()
+	{
+		if(town->getOwner() == GAME->interface()->playerID && GAME->interface()->makingTurn)
+			builds->enterAnyMarket();
+	}, [this]()
 	{
 		CRClickPopup::createAndPush(townEstateUI::incomeHelp(*town));
 	});
-	{
-		const std::string factionKey = town->getTown()->faction->getJsonKey();
-		fastWiki = std::make_shared<LRClickableArea>(Rect(15, 387, 58, 64), [factionKey]()
-		{
-			ENGINE->windows().createAndPushWindow<WikiWindow>(
-				WikiWindow::Style::BROWN,
-				WikiEntryKey{WikiCategory::TOWN, factionKey});
-		}, [this]{
-			if(!town->getFaction()->getDescriptionTranslated().empty())
-				CRClickPopup::createAndPush(town->getFaction()->getDescriptionTranslated());
-		});
-	}
+	fastAdministration = townEstateUI::createGovernorAccess(*town, Rect(15, 387, 58, 64));
+	specialBuildingsAction = townSpecialBuildingsUI::makeTownSpecialBuildingButton(Point(744, 414), *town);
 
 	townRadialArea = std::make_shared<TownRadialArea>(Rect(15, 387, 213, 66), town, builds.get(), this);
 
@@ -2654,71 +2143,6 @@ void CCastleInterface::creaturesChangedEventHandler()
 	}
 }
 
-CHallInterface::CBuildingBox::CBuildingBox(int x, int y, const CGTownInstance * Town, const CBuilding * Building, bool dynamicFrame):
-	town(Town),
-	building(Building)
-{
-	OBJECT_CONSTRUCTION;
-	addUsedEvents(LCLICK | SHOW_POPUP | HOVER);
-	pos.x += x;
-	pos.y += y;
-	pos.w = 154;
-	pos.h = 92;
-	if(dynamicFrame)
-		cardBackground = createResponsiveFortCardBackground(pos.dimensions());
-
-	state = GAME->interface()->cb->canBuildStructure(town, building->bid);
-
-	constexpr std::array panelIndex =
-	{
-		3, 3, 3, 0, 0, 2, 2, 1, 2, 2,  3,  3
-	};
-	constexpr std::array iconIndex =
-	{
-		-1, -1, -1, 0, 0, 1, 2, -1, 1, 1, -1, -1
-	};
-
-	icon = std::make_shared<CAnimImage>(town->getTown()->clientInfo.buildingsIcons, building->bid.getNum(), 0, 2, 2);
-	header = std::make_shared<CAnimImage>(AnimationPath::builtin("TPTHBAR"), panelIndex[static_cast<int>(state)], 0, 1, 73);
-	if(iconIndex[static_cast<int>(state)] >=0)
-		mark = std::make_shared<CAnimImage>(AnimationPath::builtin("TPTHCHK"), iconIndex[static_cast<int>(state)], 0, 136, 56);
-	name = std::make_shared<CLabel>(78, 81, FONT_SMALL, ETextAlignment::CENTER, Colors::WHITE, building->getNameTranslated(), 150);
-
-	//todo: add support for all possible states
-	if(state >= EBuildingState::BUILDING_ERROR)
-		state = EBuildingState::FORBIDDEN;
-}
-
-void CHallInterface::CBuildingBox::hover(bool on)
-{
-	if(on)
-	{
-		MetaString toPrint;
-		if(state==EBuildingState::PREREQUIRES || state == EBuildingState::MISSING_BASE)
-			toPrint.appendTextID("core.hallinfo.5");
-		else if(state==EBuildingState::CANT_BUILD_TODAY)
-			toPrint.appendTextID("core.genrltxt.223");
-		else
-			toPrint.appendTextID("core.hallinfo", static_cast<int>(state));
-		toPrint.replaceTextID(building->getNameTextID());
-		ENGINE->statusbar()->write(toPrint.toString(&GAME->translator()));
-	}
-	else
-	{
-		ENGINE->statusbar()->clear();
-	}
-}
-
-void CHallInterface::CBuildingBox::clickPressed(const Point & cursorPosition)
-{
-	ENGINE->windows().createAndPushWindow<CBuildWindow>(town,building,state,0);
-}
-
-void CHallInterface::CBuildingBox::showPopupWindow(const Point & cursorPosition)
-{
-	ENGINE->windows().createAndPushWindow<CBuildWindow>(town,building,state,1);
-}
-
 CHallInterface::CHallInterface(const CGTownInstance * Town):
 	CWindowObject(PLAYER_COLORED | BORDERED, Town->getTown()->clientInfo.hallBackground),
 	town(Town)
@@ -2783,124 +2207,6 @@ CHallInterface::CHallInterface(const CGTownInstance * Town):
 				boxes[row].push_back(std::make_shared<CBuildingBox>(posX, posY, town, building, dynamicLayout));
 		}
 	}
-}
-
-CBuildWindow::CBuildWindow(const CGTownInstance *Town, const CBuilding * Building, EBuildingState state, bool rightClick):
-	CWindowObject(PLAYER_COLORED | (rightClick ? RCLICK_POPUP : 0), ImagePath::builtin("TPUBUILD")),
-	town(Town),
-	building(Building)
-{
-	OBJECT_CONSTRUCTION;
-
-	background->srcRect = Rect(0, 0, 395, 520); // fix white line under image (error in original resource) -> original height is 521 -> fixes #6492
-	pos.h = 520;
-	updateShadow();
-
-	icon = std::make_shared<CAnimImage>(town->getTown()->clientInfo.buildingsIcons, building->bid.getNum(), 0, 125, 50);
-	auto statusbarBackground = std::make_shared<CPicture>(background->getSurface(), Rect(8, pos.h - 26, pos.w - 16, 19), 8, pos.h - 26);
-	statusbar = CGStatusBar::create(statusbarBackground);
-
-	MetaString nameString;
-	nameString.appendTextID("core.hallinfo.7");
-	nameString.replaceTextID(building->getNameTextID());
-
-	name = std::make_shared<CLabel>(197, 30, FONT_MEDIUM, ETextAlignment::CENTER, Colors::WHITE, nameString.toString(&GAME->translator()));
-	description = std::make_shared<CTextBox>(currentBuildingDescription(*building) + townEstateUI::constructionHelp(*town), Rect(33, 135, 329, 67), 0, FONT_MEDIUM, ETextAlignment::CENTER);
-	stateText = std::make_shared<CTextBox>(getTextForState(state), Rect(33, 216, 329, 67), 0, FONT_SMALL, ETextAlignment::CENTER);
-
-	const auto buildingCost = town->getBuildingCost(building->bid);
-
-	//Create components for all required resources
-	std::vector<std::shared_ptr<CComponent>> components;
-
-	for(GameResID i : LIBRARY->resourceTypeHandler->getAllObjects())
-	{
-		if(buildingCost[i])
-		{
-			MetaString message;
-			int resourceAmount = GAME->interface()->cb->getResourceAmount(i);
-			bool canAfford = resourceAmount >= buildingCost[i];
-
-			if(!canAfford && state != EBuildingState::ALREADY_PRESENT && settings["general"]["enableUiEnhancements"].Bool())
-			{
-				message.appendRawString("{H3Red|%d}/%d");
-				message.replaceNumber(resourceAmount);
-			}
-			else
-				message.appendRawString("%d");
-
-			message.replaceNumber(buildingCost[i]);
-			components.push_back(std::make_shared<CComponent>(ComponentType::RESOURCE, i, message.toString(&GAME->translator()), CComponent::small));
-		}
-	}
-
-	cost = std::make_shared<CComponentBox>(components, Rect(25, 300, pos.w - 50, 130));
-
-	if(!rightClick)
-	{	//normal window
-
-		MetaString tooltipYes;
-		tooltipYes.appendTextID("core.genrltxt.595");
-		tooltipYes.replaceTextID(building->getNameTextID());
-
-		MetaString tooltipNo;
-		tooltipNo.appendTextID("core.genrltxt.596");
-		tooltipNo.replaceTextID(building->getNameTextID());
-
-		buy = std::make_shared<CButton>(Point(45, 446), AnimationPath::builtin("IBUY30"), CButton::tooltip(tooltipYes.toString(&GAME->translator())), [&](){ buyFunc(); }, EShortcut::GLOBAL_ACCEPT);
-		buy->setBorderColor(Colors::METALLIC_GOLD);
-		buy->block(state != EBuildingState::ALLOWED || GAME->interface()->playerID != town->tempOwner || !GAME->interface()->makingTurn);
-
-		cancel = std::make_shared<CButton>(Point(290, 445), AnimationPath::builtin("ICANCEL"), CButton::tooltip(tooltipNo.toString(&GAME->translator())), [&](){ close();}, EShortcut::GLOBAL_CANCEL);
-		cancel->setBorderColor(Colors::METALLIC_GOLD);
-	}
-}
-
-void CBuildWindow::buyFunc()
-{
-	GAME->interface()->cb->buildBuilding(town,building->bid);
-	ENGINE->windows().popWindows(2); //we - build window and hall screen
-}
-
-std::string CBuildWindow::getTextForState(EBuildingState state)
-{
-	MetaString ret;
-	if(state < EBuildingState::ALLOWED)
-		ret.appendTextID("core.hallinfo", static_cast<int>(state));
-	switch (state)
-	{
-	case EBuildingState::ALREADY_PRESENT:
-	case EBuildingState::CANT_BUILD_TODAY:
-	case EBuildingState::NO_RESOURCES:
-		ret.replaceTextID(building->getNameTextID());
-		break;
-	case EBuildingState::ALLOWED:
-		return GAME->translator().translate("core.genrltxt.219")
-			+ (building->bid == BuildingID::CAPITOL ? "\n" + townEstateUI::capitolHelp(*town, false) : "");
-	case EBuildingState::HAVE_CAPITAL:
-		return townEstateUI::capitolHelp(*town, true);
-	case EBuildingState::PREREQUIRES:
-		{
-			auto toStr = [&](const BuildingID build) -> std::string
-			{
-				return town->getTown()->buildings.at(build)->getNameTranslated();
-			};
-
-			ret.clear();
-			ret.appendTextID("core.genrltxt.52");
-			ret.appendEOL();
-			ret.appendRawString(town->genBuildingRequirements(building->bid).toString(toStr));
-			break;
-		}
-	case EBuildingState::MISSING_BASE:
-		{
-			ret.clear();
-			ret.appendTextID("vcmi.townHall.missingBase");
-			ret.replaceTextID(town->getTown()->buildings.at(building->upgrade)->getNameTextID());
-			break;
-		}
-	}
-	return ret.toString(&GAME->translator());
 }
 
 LabeledValue::LabeledValue(Rect size, std::string name, std::string descr, int min, int max, bool compact)
@@ -3170,7 +2476,12 @@ CMageGuildScreen::CMageGuildScreen(CCastleInterface * owner, const ImagePath & i
 	const bool adventureSpellRulesActive = newHorizonsMagic::adventureSpellRulesActive(
 		GAME->interface()->cb->getMagicRules());
 	if(adventureSpellRulesActive)
-		window = std::make_shared<MageGuildExteriorHotspot>(selectedGuildWindow, windowPosition, townId);
+		window = createMageGuildExteriorHotspot(selectedGuildWindow, windowPosition, townId,
+			[this](const Point & point, int eventType)
+			{
+				// The current workbench mask owns shared telescope/window pixels.
+				return researchWorkbench && researchWorkbench->receiveEvent(point, eventType);
+			});
 	else
 		window = std::make_shared<CPicture>(selectedGuildWindow, windowPosition.x, windowPosition.y);
 
@@ -3179,6 +2490,7 @@ CMageGuildScreen::CMageGuildScreen(CCastleInterface * owner, const ImagePath & i
 		guildBookOverlay = std::make_shared<CPicture>(overlay->first, overlay->second.x, overlay->second.y);
 		guildBookOverlay->setInputEnabled(false);
 	}
+
 
 	resdatabar = std::make_shared<CMinorResDataBar>();
 	resdatabar->moveBy(pos.topLeft(), true);
@@ -3202,6 +2514,7 @@ void CMageGuildScreen::updateSpells(ObjectInstanceID tID)
 	spells.clear();
 	emptyScrolls.clear();
 	auroraBorealisScrolls.clear();
+	researchWorkbench.reset();
 
 	const CGTownInstance * town = GAME->interface()->cb->getTown(townId);
 
@@ -3234,6 +2547,17 @@ void CMageGuildScreen::updateSpells(ObjectInstanceID tID)
 			else
 				emptyScrolls.push_back(std::make_shared<CAnimImage>(AnimationPath::builtin("TPMAGES.DEF"), 1, 0, positions[i][j].x, positions[i][j].y));
 		}
+	}
+
+	if(newHorizonsGovernors::enabled(*GAME->interface()->cb))
+	{
+		std::vector<Rect> scrollAreas;
+		for(const auto & scroll : spells)
+			scrollAreas.push_back(scroll->pos);
+		// Empty scroll pictures do not own input; only protect interactive spells.
+		for(const auto & scroll : auroraBorealisScrolls)
+			scrollAreas.push_back(scroll->pos);
+		researchWorkbench = createMageGuildResearchHotspot(townId, scrollAreas);
 	}
 
 	redraw();
@@ -3421,9 +2745,8 @@ void CMageGuildAdventureSpellWindow::updateSpells(ObjectInstanceID tID)
 
 	elements.push_back(std::make_shared<CLabel>(22, 400, FONT_TINY, ETextAlignment::TOPLEFT,
 		Colors::WHITE, "Right-click a spell for its description and town purchase terms.", 490));
-	closeButton = std::make_shared<CButton>(Point(555, 391), AnimationPath::builtin("NH_cancel_button"),
+	closeButton = std::make_shared<CButton>(Point(pos.w - 72, pos.h - 38), AnimationPath::builtin("ICANCEL"),
 		CButton::tooltip("Close", "Return to the Mage Guild."), [this] { close(); }, EShortcut::GLOBAL_CANCEL);
-	closeButton->setHoverable(true);
 	updateShadow();
 }
 

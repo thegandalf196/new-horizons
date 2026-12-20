@@ -1,5 +1,6 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
+#include "../OriginalDataRequirement.h"
 #include "mock/mock_BonusBearer.h"
 #include "mock/mock_UnitInfo.h"
 #include "../../lib/battle/CommandArmyBonuses.h"
@@ -26,6 +27,7 @@ struct Environment : battle::IUnitEnvironment
 class CommandArmyBonusesTest : public testing::Test
 {
 protected:
+	static void SetUpTestSuite() { VCMI_TEST_REQUIRE_ORIGINAL_DATA(); }
 	UnitInfoMock info;
 	BonusBearerMock bonuses;
 	Environment environment;
@@ -157,7 +159,9 @@ TEST_F(CommandArmyBonusesTest, FortuneAndCourageRetainFinalLimitsAndImmunities)
 	EXPECT_EQ(unit.moraleVal(), 0);
 }
 
-TEST(CommandArmyProvenance, SlotNumberOnDescriptorDoesNotManufactureHeroTraining)
+using CommandArmyProvenance = vcmiTestData::OriginalDataTest;
+
+TEST_F(CommandArmyProvenance, SlotNumberOnDescriptorDoesNotManufactureHeroTraining)
 {
 	CStackBasicDescriptor descriptor(CreatureID(CreatureID::decode("core:pikeman")), 10);
 	CStack fabricated(&descriptor, PlayerColor(0), 1, BattleSide::ATTACKER, SlotID(0));
@@ -166,15 +170,3 @@ TEST(CommandArmyProvenance, SlotNumberOnDescriptorDoesNotManufactureHeroTraining
 	EXPECT_TRUE(fabricated.getExportedBonusList().empty());
 }
 
-TEST(CommandArmyProvenance, UnsupportedStackWriterRejectsFormationBonusesBeforePrefix)
-{
-	CStackBasicDescriptor descriptor(CreatureID(CreatureID::decode("core:pikeman")), 10);
-	CStack stack(&descriptor, PlayerColor(0), 1, BattleSide::ATTACKER, SlotID(0));
-	newHorizonsHeroes::CommandSlotModifiers modifiers;
-	modifiers.enhancements.attack = 2;
-	for(auto bonus : commandArmyBonuses::project(modifiers)) stack.addNewBonus(std::make_shared<Bonus>(std::move(bonus)));
-	CMemorySerializer memory;
-	memory.oser.version = static_cast<ESerializationVersion>(static_cast<int>(ESerializationVersion::NEW_HORIZONS_COMMAND_AUTHORITY) - 1);
-	EXPECT_THROW(stack.serialize(memory.oser), std::runtime_error);
-	EXPECT_TRUE(memory.extractBuffer().empty());
-}

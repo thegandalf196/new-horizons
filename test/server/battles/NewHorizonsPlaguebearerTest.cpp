@@ -6,6 +6,7 @@
 #include "../../PerkTestSetup.h"
 
 #include "HeroCommandFixture.h"
+#include "../../battle/ResistanceTestRules.h"
 #include "../../../lib/GameLibrary.h"
 #include "../../../lib/spells/CSpellHandler.h"
 #include "../../../lib/spells/BattleSpellMechanics.h"
@@ -14,8 +15,6 @@
 #include "../../../lib/battle/BattleLayout.h"
 #include "../../../lib/networkPacks/SetStackEffect.h"
 #include "../../../lib/networkPacks/PacksForLobby.h"
-#include "../../../AI/BattleAI/StackWithBonuses.h"
-#include "../../../AI/BattleAI/SpellTargetsEvaluator.h"
 
 #include "../../../lib/GameSettings.h"
 #include "../../../lib/battle/NewHorizonsPlague.h"
@@ -28,7 +27,6 @@
 #include "FullGameSnapshotTypes.h"
 #include "../../../lib/spells/NewHorizonsMagic.h"
 #include <limits>
-#include "../../../AI/BattleAI/HypotheticBattle.h"
 
 namespace
 {
@@ -388,81 +386,6 @@ TEST_F(NewHorizonsPlaguebearerTest, ChildKeepsCapturedLimitAndOrdinaryFreshThree
 	EXPECT_EQ(child->parameters->toCustom<JsonNode>()["spreadAttempts"].Integer(), 0);
 	EXPECT_EQ(child->parameters->toCustom<JsonNode>()["lastProcessedRound"].Integer(), infectionRound - 1);
 }
-TEST_F(NewHorizonsPlaguebearerTest, DetachedForecastIncludesSecondEnemyRecipientWithoutMutatingLive)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare(true));
-	ASSERT_NO_FATAL_FAILURE(advancedShadow(false));
-	spells::BattleCast ordinary(battle(), attackerSideHero, spells::Mode::HERO, plagueSpell().toSpell());
-	auto ordinaryMechanics = plagueSpell().toSpell()->battleMechanics(&ordinary);
-	const spells::Target target{spells::Destination(afflicted)};
-	const auto one = SpellTargetEvaluator::plagueDelayedDamageValue(ordinaryMechanics.get(), target);
-	ASSERT_NO_FATAL_FAILURE(advancedShadow(true));
-	spells::BattleCast enhanced(battle(), attackerSideHero, spells::Mode::HERO, plagueSpell().toSpell());
-	auto enhancedMechanics = plagueSpell().toSpell()->battleMechanics(&enhanced);
-	EXPECT_EQ(enhancedMechanics->getPlaguePropagationLimit(), 2);
-	EXPECT_GT(SpellTargetEvaluator::plagueDelayedDamageValue(enhancedMechanics.get(), target), one);
-	EXPECT_FALSE(newHorizonsPlague::hasPlague(afflicted));
-	EXPECT_FALSE(newHorizonsPlague::hasPlague(friendlyVictim));
-	EXPECT_FALSE(newHorizonsPlague::hasPlague(enemyVictim));
-	ASSERT_TRUE(castOn(attackerSideHero, plagueSpell(), afflicted));
-	PlagueEnvironment environment(gameState());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	auto parent = std::make_shared<HypotheticBattle>(&environment, callback);
-	auto child = std::make_shared<HypotheticBattle>(&environment, parent);
-	const auto projected = child->getForUpdate(afflicted->unitId());
-	const auto bonuses = projected->getBonuses(Selector::source(BonusSource::SPELL_EFFECT, BonusSourceID(plagueSpell()))
-		.And(Selector::type()(BonusType::COMBAT_EVENT_TRIGGER)));
-	ASSERT_FALSE(bonuses->empty());
-	EXPECT_EQ(newHorizonsPlague::capturedPropagationLimit(*bonuses->front()), 2);
-	EXPECT_EQ(newHorizonsPlague::capturedPropagationLimit(*plagueStatus(afflicted)), 2);
-}
-TEST_F(NewHorizonsPlaguebearerTest, CurrentMarkerRoundTripAndOwningOldPacketPrefixes)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare());
-	ASSERT_NO_FATAL_FAILURE(advancedShadow(true));
-	ASSERT_TRUE(castOn(attackerSideHero, plagueSpell(), afflicted));
-	Bonus saved(*plagueStatus(afflicted));
-	CMemorySerializer memory;
-	saved.serialize(memory.oser);
-	Bonus restored;
-	restored.serialize(memory.iser);
-	EXPECT_EQ(newHorizonsPlague::capturedPropagationLimit(restored), 2);
-	Bonus ordinary(saved);
-	auto ordinaryParameters = ordinary.parameters->toCustom<JsonNode>();
-	ordinaryParameters["propagationLimit"].Integer() = 1;
-	ordinary.parameters = std::make_shared<BonusParameters>(ordinaryParameters);
-	PlaguePrefixProbe legacyProbe;
-	EXPECT_NO_THROW(ordinary.validatePlagueSerialization(legacyProbe));
-	rejectsBeforePrefix(saved);
-	rejectsBeforePrefix(*afflicted);
-	rejectsBeforePrefix(*battle());
-	SetStackEffect effects;
-	effects.toAdd = {{afflicted->unitId(), {saved}}};
-	rejectsBeforePrefix(effects);
-	UnitChanges change(afflicted->unitId(), UnitChanges::EOperation::UPDATE);
-	change.data["bonuses"].Vector().push_back(saved.toJsonNode());
-	rejectsBeforePrefix(change);
-	BattleUnitsChanged units;
-	units.changedStacks.push_back(change);
-	rejectsBeforePrefix(units);
-	BattleStackAttacked hit;
-	hit.newState = change;
-	rejectsBeforePrefix(hit);
-	BattleAttack attack;
-	attack.bsa.push_back(hit);
-	rejectsBeforePrefix(attack);
-	StacksInjured injury;
-	injury.stacks.push_back(hit);
-	rejectsBeforePrefix(injury);
-	BattleStart start;
-	start.info = BattleInfo::setupBattle(gameState().get(), {4,4,0}, gameState()->getTile({4,4,0})->getTerrainID(),
-		BattleField(*LIBRARY->identifiers()->getIdentifier(ModScope::scopeGame(), "battlefield", "core:sand_shore")),
-		{attackerSideHero, defenderSideHero}, {attackerSideHero, defenderSideHero},
-		BattleLayout::createDefaultLayout(*gameState(), attackerSideHero, defenderSideHero), nullptr);
-	auto * stack = start.info->getStack(start.info->stacks.front()->unitId(), false);
-	stack->addNewBonus(std::make_shared<Bonus>(saved));
-	rejectsBeforePrefix(start);
-}
 TEST_F(NewHorizonsPlaguebearerTest, MalformedCurrentUnitMarkerReadRejectsAndLegacyMissingLimitDefaultsOne)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare());
@@ -551,7 +474,6 @@ TEST_F(NewHorizonsPlaguebearerTest, RawRulePresenceGuardsSettingsMapWorldAndLobb
 	LobbyStartGame lobby;
 	lobby.initializedGameState = gameState();
 	lobby.initializedStartInfo = std::make_shared<StartInfo>(*gameState()->getStartInfo());
-	rejectsBeforePrefix(lobby);
 	rules["spells"][std::string(PLAGUE_KEY)].Struct().erase("propagationLimit");
 	EXPECT_NO_THROW(newHorizonsPlague::validateRuleSerialization(rules, false));
 }
@@ -580,4 +502,32 @@ TEST_F(NewHorizonsPlaguebearerTest, RawRuleReaderRejectsOldPresenceAndMalformedC
 	ASSERT_NO_THROW(decoded.serialize(absent.iser));
 	ASSERT_TRUE(decoded.getMagicOverride().has_value());
 	EXPECT_FALSE((*decoded.getMagicOverride())["spells"][std::string(PLAGUE_KEY)].Struct().contains("propagationLimit"));
+}
+
+class PlagueUnderResistanceRulesTest : public NewHorizonsPlaguebearerTest
+{
+protected:
+	void mapLoaded(CMap * map) override
+	{
+		NewHorizonsPlaguebearerTest::mapLoaded(map);
+		JsonNode rules(JsonPath::builtin("config/newHorizonsMagic"));
+		resistanceRulesForTests::optIn(rules);
+		map->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, rules);
+	}
+};
+
+// The marker a real cast installs carries what the tick reads to know whose
+// damage it is: the tick of a hero's Plague is stopped by Spell Grounding.
+TEST_F(PlagueUnderResistanceRulesTest, TheTickOfARealHeroCastIsAHeroSpellForSpellGrounding)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare());
+	ASSERT_NO_FATAL_FAILURE(advancedShadow(false));
+	ASSERT_TRUE(castOn(attackerSideHero, plagueSpell(), afflicted));
+	auto first = server.injuries.size();
+	ASSERT_TRUE(finishTargetTurn(afflicted));
+	EXPECT_GT(damageTo(afflicted->unitId(), first), 0);
+	afflicted->addNewBonus(std::make_shared<Bonus>(BonusDuration::ONE_BATTLE, BonusType::SPELL_GROUNDING, BonusSource::OTHER, 5, BonusSourceID()));
+	first = server.injuries.size();
+	ASSERT_TRUE(finishTargetTurn(afflicted));
+	EXPECT_EQ(damageTo(afflicted->unitId(), first), 0);
 }

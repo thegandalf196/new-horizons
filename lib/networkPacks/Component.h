@@ -48,10 +48,7 @@ struct DLL_LINKAGE Component
 		h & type;
 		h & subType;
 		h & value;
-		if(h.hasFeature(Handler::Version::COMPONENT_HELP_REASON))
-			h & helpReason;
-		else if(!h.saving)
-			helpReason.reset();
+		h & helpReason;
 	}
 
 	Component() = default;

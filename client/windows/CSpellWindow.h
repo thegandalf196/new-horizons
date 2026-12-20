@@ -32,6 +32,7 @@ class CButton;
 class VideoWidgetOnce;
 class LRClickableAreaWText;
 class SpellbookPrayers;
+struct SpellbookPrayerChoice;
 
 /// The spell window
 class CSpellWindow : public CWindowObject, public IVideoHolder
@@ -42,6 +43,7 @@ class CSpellWindow : public CWindowObject, public IVideoHolder
 		int schoolLevel; //range: 0 none, 3 - expert
 		bool schoolLocked;
 		bool divineMandateLocked = false;
+		bool doubleCastLocked = false;
 		std::string schoolRequirementText;
 		std::string divineMandateRequirementText;
 		CSpellWindow * owner;
@@ -99,6 +101,8 @@ class CSpellWindow : public CWindowObject, public IVideoHolder
 	std::shared_ptr<CAnimImage> prayerTab;
 	std::shared_ptr<SpellbookPrayers> prayerCatalogue;
 	bool prayerCatalogueSelected = false;
+	/// Choosing a committed Order's prayer: the book is locked to the Prayers bookmark.
+	std::shared_ptr<SpellbookPrayerChoice> prayerChoice;
 
 	std::array<std::shared_ptr<SpellArea>, 24> spellAreas;
 	std::shared_ptr<CLabel> mana;
@@ -167,6 +171,12 @@ class CSpellWindow : public CWindowObject, public IVideoHolder
 	bool canUseSpellForCurrentDivineMandateFollowup(SpellID spell) const;
 	std::string currentDivineMandateFollowupText() const;
 	std::string spellActionOpportunityText(SpellID spell) const;
+	/// In battle, what a damage spell with no target (Armageddon) would do to each side.
+	std::string massSpellForecastText(SpellID spell) const;
+	/// Double Cast: the open follow-up offer cannot repeat its first spell.
+	bool repeatsDoubleCastSpell(SpellID spell) const;
+	/// Why the current follow-up cannot pay for this spell; empty when it can.
+	std::string followUpRefusalText(SpellID spell) const;
 
 	void setSchoolImages(SpellSchool school);
 
@@ -183,6 +193,11 @@ class CSpellWindow : public CWindowObject, public IVideoHolder
 public:
 	CSpellWindow(const CGHeroInstance * _myHero, CPlayerInterface * _myInt, bool openOnBattleSpells = true, const std::function<void(SpellID)> & onSpellSelect = nullptr);
 	~CSpellWindow();
+
+	/// Opens on the Prayers bookmark to choose a Chosen Prayers Order's (or
+	/// Sermon's) prayer. False when this hero's book has no Prayers bookmark.
+	bool choosePrayers(SpellbookPrayerChoice choice);
+	void close() override;
 
 	void fexitb();
 	void closeForSpellSelection();

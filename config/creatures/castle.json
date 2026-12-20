@@ -252,6 +252,9 @@
 		{
 			"shooter" : {
 				"type" : "SHOOTER"
+			},
+			"magicShot" : {
+				"type" : "MAGIC_SHOT"
 			}
 		},
 		"graphics" :
@@ -285,8 +288,8 @@
 			"shooter" : {
 				"type" : "SHOOTER"
 			},
-			"noMeleePenalty" : {
-				"type" : "NO_MELEE_PENALTY"
+			"magicShot" : {
+				"type" : "MAGIC_SHOT"
 			}
 		},
 		"graphics" :

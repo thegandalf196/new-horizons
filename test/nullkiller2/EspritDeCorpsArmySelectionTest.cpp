@@ -8,6 +8,7 @@
  */
 #include "StdInc.h"
 #include "../PerkTestSetup.h"
+#include "../hero/HistoricalCapabilityRules.h"
 
 #include "AI/Nullkiller2/Analyzers/ArmyManager.h"
 #include "AI/Nullkiller2/Engine/Nullkiller.h"
@@ -52,8 +53,8 @@ protected:
 		TinyMapGameTest::mapLoaded(loaded);
 		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS,
 			JsonNode(JsonPath::builtin("config/newHorizonsHeroes")));
-		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_CAPABILITIES,
-			JsonNode(JsonPath::builtin("config/newHorizonsCapabilities")));
+		// The admission checks below require the original per-stack Leadership limits.
+		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_CAPABILITIES, historicalCapabilityRulesV4());
 		JsonNode rules(JsonPath::builtin("config/newHorizonsPerks"));
 		auto & perks = rules["skills"][newHorizonsDiscipline::SKILL]["perks"].Vector();
 		const auto entry = std::ranges::find_if(perks, [](const auto & perk)

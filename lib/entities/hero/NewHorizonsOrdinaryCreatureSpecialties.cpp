@@ -1,5 +1,7 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
+#include "NewHorizonsFortressSpecialties.h"
+#include "NewHorizonsConfluxSpecialties.h"
 #include "../../nativeRules/PreparedPilotRules.h"
 #include <unordered_map>
 #include "NewHorizonsOrdinaryCreatureSpecialties.h"
@@ -13,6 +15,8 @@
 #include "../../battle/NewHorizonsRangefinder.h"
 #include "NewHorizonsHeroRules.h"
 #include "NewHorizonsRuleValidation.h"
+#include "NewHorizonsRevisedSpecialties.h"
+#include "NewHorizonsStrongholdSpecialties.h"
 #include "CHero.h"
 #include "../../mapObjects/CGHeroInstance.h"
 #include "../../bonuses/Bonus.h"
@@ -25,6 +29,7 @@
 #include "../../battle/NewHorizonsCombatSkills.h"
 #include "../../battle/Unit.h"
 #include "../../battle/CUnitState.h"
+#include "../../battle/NewHorizonsRampartSpecialties.h"
 namespace newHorizonsHeroes
 {
 namespace
@@ -59,9 +64,14 @@ int valueForIdentity(const CGHeroInstance * hero, std::string_view expectedIdent
 {
 	if(!hero || !hero->getHeroType() || hero->getHeroType()->getJsonKey() != expectedIdentity)
 		return 0;
-	if(const auto * prepared = hero->getPreparedCreatureMechanics()) return prepared->bonus().val;
+	if(const auto * prepared = hero->getPreparedCreatureMechanics())
+	{
+		const auto * identity = hero->compiledDevelopment()->ordinary(hero->getHeroTypeID(), true);
+		return identity ? levelScaledOrdinaryValue(*hero, identity->coefficient, prepared->bonus().val) : prepared->bonus().val;
+	}
 	const auto * row = hero->compiledDevelopment()->ordinary(hero->getHeroTypeID());
-	return row ? hero->compiledDevelopment()->ordinaryValue(hero->getHeroTypeID()) : 0;
+	return row ? levelScaledOrdinaryValue(*hero, row->coefficient,
+		hero->compiledDevelopment()->ordinaryValue(hero->getHeroTypeID())) : 0;
 }
 }
 void validateOrdinaryCreatureSpecialtiesSerialization(const JsonNode & development, bool supported)
@@ -99,10 +109,12 @@ void validateOrdinaryCreatureSpecialtiesSerialization(const JsonNode & developme
 	if(policy->Struct().contains("packPursuitSpeed"))
 		detail::require(detail::integer((*policy)["packPursuitSpeed"], 5, 5), "Pack Pursuit Speed");
 	for(const auto & [key, value] : {std::pair{"undertowDefensePerAttack", 1},
-		std::pair{"goblinFrenzyDamagePercent", 50}, std::pair{"evasiveFlightReductionPercentPerHex", 3},
+		std::pair{"evasiveFlightReductionPercentPerHex", 3},
 		std::pair{"risingTideCreaturesPerRound", 1}, std::pair{"undyingHealingHP", 100}})
 		if(policy->Struct().contains(key))
 			detail::require(detail::integer((*policy)[key], value, value), "native event specialty coefficient");
+	if(policy->Struct().contains("goblinFrenzyDamagePercent"))
+		detail::require(detail::integer((*policy)["goblinFrenzyDamagePercent"], 1, 10000), "Goblin Frenzy damage");
 	for(const char * key : {"marshSharpshooter"})
 		detail::require(detail::integer((*policy)[key], 1, 1), "ordinary creature penalty waiver");
 	for(const char * key : {"retaliationDamagePercent", "maximumHealthPercent"})
@@ -235,7 +247,14 @@ int ordinaryCreatureSpecialtyValue(const CBattleInfoCallback & battle, const bat
 }
 std::shared_ptr<Bonus> ordinaryCreatureSpecialtyBonus(const CGHeroInstance & hero)
 {
-	if(const auto * prepared = hero.getPreparedCreatureMechanics()) return prepared->attach();
+	if(const auto * prepared = hero.getPreparedCreatureMechanics())
+	{
+		// Level-scaled values are refreshed on level-up for captures with the level rule.
+		auto attached = prepared->attach();
+		if(const auto * identity = hero.compiledDevelopment()->ordinary(hero.getHeroTypeID(), true))
+			attached->val = levelScaledOrdinaryValue(hero, identity->coefficient, attached->val);
+		return attached;
+	}
 	if(!hero.getHeroType())
 		return nullptr;
 	const auto * row = hero.compiledDevelopment()->ordinary(hero.getHeroTypeID());
@@ -245,7 +264,7 @@ std::shared_ptr<Bonus> ordinaryCreatureSpecialtyBonus(const CGHeroInstance & her
 	if(!creature.hasValue() || !creature.toCreature())
 		throw std::runtime_error("Ordinary creature specialty family is not registered");
 	auto bonus = std::make_shared<Bonus>(BonusDuration::PERMANENT, row->type, BonusSource::HERO_SPECIAL,
-		hero.compiledDevelopment()->ordinaryValue(hero.getHeroTypeID()),
+		levelScaledOrdinaryValue(hero, row->coefficient, hero.compiledDevelopment()->ordinaryValue(hero.getHeroTypeID())),
 		BonusSourceID(hero.getHeroTypeID()));
 	bonus->valType = row->valueType;
 	bonus->stacking = std::string(ordinaryPrefix) + row->hero;
@@ -296,6 +315,13 @@ int ordinaryCreatureAttackPercent(const CGHeroInstance * hero, const BattleAttac
 
 int ordinaryCreatureDamageMultiplier(const CBattleInfoCallback & battle, const BattleAttackInfo & attack)
 {
+ if(attack.attacker && attack.defender && attack.physicalDamage && attack.shooting && !attack.secondaryAttack)
+ {
+  const auto family = CreatureID(CreatureID::decode("core:lizardman"));
+  if(attack.attacker->creatureId() == family || (attack.attacker->unitType() && family.toCreature()->isMyDirectOrIndirectUpgrade(attack.attacker->unitType())))
+   if(const int extra = marshSharpshooterDamagePercent(battle.battleGetOwnerHero(attack.attacker)); extra > 0)
+    return 100 + extra;
+ }
 	if(attack.attacker && attack.attacker->hasBonusOfType(BonusType::CASUALTY_DAMAGE_PERCENTAGE))
 		return 100 + newHorizonsPassiveSpecialties::casualtyDamagePercent(attack);
 	if(const int harriers = newHorizonsGnollHarriers::damagePercent(battle, attack); harriers > 0)
@@ -317,7 +343,8 @@ int ordinaryCreatureDamageMultiplier(const CBattleInfoCallback & battle, const B
 			return 100;
 		const auto * victimState = dynamic_cast<const battle::CUnitState *>(attack.defender);
 		const bool qualifies = attack.cleaveDamagePercent == 0 && victimState && !victimState->counterAttacks.canUse();
-		return 100 + (qualifies ? hero->compiledDevelopment()->ordinaryValue(hero->getHeroTypeID()) : 0);
+		return 100 + (qualifies ? levelScaledOrdinaryValue(*hero, identity->coefficient,
+			hero->compiledDevelopment()->ordinaryValue(hero->getHeroTypeID())) : 0);
 	}
 	return 100 + ordinaryCreatureRetaliationPercent(hero, attack)
 		+ ordinaryCreatureAttackPercent(hero, attack);
@@ -327,7 +354,7 @@ int ordinaryCreatureProtectionPercent(const CBattleInfoCallback & battle, const 
 {
 
 	if(!attack.physicalDamage || !attack.shooting || !attack.defender || !attack.defender->alive()
-		|| attack.defender->isGhost() || !attack.defender->defended())
+		|| attack.defender->isGhost() || !attack.defender->holding())
 		return 0;
 	const auto * hero = battle.battleGetFightingHero(attack.defender->unitSide());
 	if(!hero || !hero->getHeroType() || hero->getHeroType()->getJsonKey() != "core:piquedram")
@@ -336,7 +363,7 @@ int ordinaryCreatureProtectionPercent(const CBattleInfoCallback & battle, const 
 	const auto family = CreatureID(CreatureID::decode("core:stoneGargoyle"));
 	const auto creature = attack.defender->creatureId();
 	return identity && (creature == family || family.toCreature()->isMyDirectOrIndirectUpgrade(creature.toCreature()))
-		? hero->compiledDevelopment()->ordinaryValue(hero->getHeroTypeID()) : 0;
+		? levelScaledOrdinaryValue(*hero, identity->coefficient, hero->compiledDevelopment()->ordinaryValue(hero->getHeroTypeID())) : 0;
 }
 
 std::shared_ptr<Bonus> ordinaryCreatureStrikeBonus(const CGHeroInstance *, const BattleAttackInfo &)
@@ -361,6 +388,8 @@ bool ordinaryCreatureDamageIsStateful(const CBattleInfoCallback & battle)
 	for(const auto side : {BattleSide::ATTACKER, BattleSide::DEFENDER})
 	{
 		const auto * hero = battle.battleGetFightingHero(side);
+		if(newHorizonsRampart::heroDamageIsStateful(battle, side, hero))
+			return true;
 		if(!hero || !hero->getHeroType() || (hero->getHeroType()->getJsonKey() != "core:tyraxor"
 			&& hero->getHeroType()->getJsonKey() != "core:jabarkas"
 			&& hero->getHeroType()->getJsonKey() != "core:christian"
@@ -378,7 +407,7 @@ bool ordinaryCreatureDamageIsStateful(const CBattleInfoCallback & battle)
 }
 
 bool resolveOrdinaryCreatureSpecialtyPresentation(const CHero & hero, const JsonNode & development,
-	SpecialtyPresentation & result)
+	SpecialtyPresentation & result, int displayedLevel)
 {
 	// This public authoring/presentation boundary also accepts uncaptured JSON.
 	validateOrdinaryCreatureSpecialtiesSerialization(development, true);
@@ -391,15 +420,33 @@ bool resolveOrdinaryCreatureSpecialtyPresentation(const CHero & hero, const Json
 	result.creature = CreatureID(CreatureID::decode(row->creature));
 	result.description = row->description;
 	result.summary = row->summary;
+	auto scaling = specialtyLevelScaling(development);
+	if(!ordinaryLevelScalingEnabled(development, hero.getJsonKey(), row->coefficient)
+		|| (isConfluxScalingCoefficient(row->coefficient) && !confluxSpecialtyRules(development).levelScaling))
+		scaling.reset();
 	const auto placeholder = result.description.find("%VALUE%");
 	if(placeholder != std::string::npos)
 	{
 		const auto captured = prepared ? prepared->bonus().val : (*ordinaryPolicy(development))[row->coefficient].Integer();
-		const auto displayed = captured;
+		const auto displayed = scaling
+			? levelScaledOrdinaryValue(*scaling, row->coefficient, static_cast<int>(captured), displayedLevel)
+			: captured;
 		result.description.replace(placeholder, 7, std::to_string(displayed));
 		if(const auto summaryPlaceholder = result.summary.find("%VALUE%"); summaryPlaceholder != std::string::npos)
 			result.summary.replace(summaryPlaceholder, 7, std::to_string(displayed));
+		if(scaling && displayedLevel > 1 && displayed != captured)
+			result.description += " The level-1 value is " + std::to_string(captured) + ".";
 	}
+	// The Resistance rules give these from the hero's level by a formula their text states.
+	constexpr std::array<std::string_view, 3> textStatesTheFormula{
+		"shieldAndSwordPhysicalReductionPercent", "stoneSentinelReductionPercent", "demonicSolidarityReductionPercent"};
+	if(scaling && !vstd::contains(textStatesTheFormula, std::string_view(row->coefficient)))
+		if(const auto rule = levelScalingDescription(*scaling, row->coefficient); !rule.empty())
+		{
+			result.description += " " + rule;
+			if(!result.summary.empty())
+				result.summary += " " + rule;
+		}
 	return true;
 }
 

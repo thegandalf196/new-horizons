@@ -1,10 +1,13 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
+#include "../OriginalDataRequirement.h"
+#include "../OverkillRandomPrayerRules.h"
 #include "../PerkStateFixture.h"
 #include "../server/battles/FullGameSnapshotTypes.h"
 #include "../../lib/GameSettings.h"
 #include "../../lib/entities/hero/NewHorizonsPerkState.h"
 #include "../../lib/serializer/CMemorySerializer.h"
+#include <functional>
 #include <string_view>
 
 namespace
@@ -60,14 +63,23 @@ template<typename Value> void rejectsOldPrefix(Value & value)
 
 TEST(NewHorizonsPassiveFactionPolicy, PresentMalformedPoliciesRejectWithoutMutation)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	for(const auto * key : {"metamagicPolicy", "divineMandatePolicy", "demonicGatingPolicy", "bloodragePolicy"})
 		for(const auto & malformed : malformedPolicies(std::string_view(key) == "metamagicPolicy"))
 		{
 			auto rules = passiveRules(); rules[key] = malformed;
 			const auto before = rules;
 			EXPECT_THROW(newHorizonsHeroes::validatePerkRules(rules), std::runtime_error) << key;
-			newHorizonsHeroes::PerkState state; state.replaceRules(rules);
-			EXPECT_THROW(state.validate(), std::runtime_error) << key;
+			// Admission compiles and validates before publishing the replacement.
+			newHorizonsHeroes::PerkState state;
+			const auto valid = passiveRules();
+			ASSERT_NO_THROW(state.replaceRules(valid));
+			const auto owner = state.capturedOwner();
+			ASSERT_NE(owner, nullptr);
+			EXPECT_THROW(state.replaceRules(rules), std::runtime_error) << key;
+			EXPECT_EQ(state.capturedOwner(), owner);
+			EXPECT_EQ(state.getRules(), valid);
+			EXPECT_NO_THROW(state.validate());
 			EXPECT_EQ(rules, before);
 		}
 }
@@ -124,6 +136,7 @@ TEST(NewHorizonsPassiveFactionPolicy, SettingsAdmissionRejectsBeforeChangingOthe
 
 TEST(NewHorizonsPassiveFactionPolicy, OldWritersRefuseBeforePrefixAnd1155RoundTrips)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	newHorizonsHeroes::PerkState state; state.replaceRules(passiveRules());
 	GameSettings settings;
 	settings.addOverride(EGameSettings::HEROES_NEW_HORIZONS_PERKS, state.getRules());
@@ -141,6 +154,7 @@ TEST(NewHorizonsPassiveFactionPolicy, OldWritersRefuseBeforePrefixAnd1155RoundTr
 
 TEST(NewHorizonsPassiveFactionPolicy, ForgedOldReaderPreservesExistingSettingsAndPerkState)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	auto historical = passiveRules();
 	for(const auto * key : {"metamagicPolicy", "divineMandatePolicy", "demonicGatingPolicy", "bloodragePolicy"})
 		historical.Struct().erase(key);
@@ -160,4 +174,31 @@ TEST(NewHorizonsPassiveFactionPolicy, ForgedOldReaderPreservesExistingSettingsAn
 		EXPECT_THROW(settings.serialize(forgedSettings.iser), std::runtime_error);
 		EXPECT_EQ(settingsBytes(settings), before);
 	}
+}
+
+TEST(NewHorizonsPassiveFactionPolicy, DoubleCastAndChosenPrayersAdmitBesideTheirCapturedPredecessors)
+{
+	const JsonNode installed(JsonPath::builtin("config/newHorizonsPerks"));
+	ASSERT_EQ(installed["metamagicPolicy"]["version"].Integer(), 7);
+	ASSERT_EQ(installed["divineMandatePolicy"]["version"].Integer(), 4);
+	EXPECT_NO_THROW(newHorizonsHeroes::validatePassiveFactionPolicies(installed));
+	EXPECT_NO_THROW(newHorizonsHeroes::validatePassiveFactionPolicies(overkillRandomPrayerRules()));
+	const auto rejects = [&](const char * key, const std::function<void(JsonNode &)> & mutate)
+	{
+		auto rules = installed;
+		mutate(rules[key]);
+		EXPECT_THROW(newHorizonsHeroes::validatePassiveFactionPolicies(rules), std::runtime_error)
+			<< key << rules[key].toCompactString();
+	};
+	rejects("metamagicPolicy", [](JsonNode & p) { p.Struct().erase("halonAdditionalUses"); });
+	rejects("metamagicPolicy", [](JsonNode & p) { p["removalChancePercent"].Vector() = {JsonNode(0)}; });
+	rejects("metamagicPolicy", [](JsonNode & p) { p["usesPerCombatByRank"].Vector()[2].Integer() = 0; });
+	rejects("divineMandatePolicy", [](JsonNode & p) { p.Struct().erase("chosen"); });
+	rejects("divineMandatePolicy", [](JsonNode & p) { p["chosen"].Bool() = false; });
+	rejects("divineMandatePolicy", [](JsonNode & p) { p["chosen"].Integer() = 1; });
+	rejects("divineMandatePolicy", [](JsonNode & p) { p["version"].Integer() = 3; });
+	rejects("divineMandatePolicy", [](JsonNode & p) { p["version"].Integer() = 5; });
+	auto random = overkillRandomPrayerRules();
+	random["divineMandatePolicy"]["chosen"].Bool() = true;
+	EXPECT_THROW(newHorizonsHeroes::validatePassiveFactionPolicies(random), std::runtime_error);
 }

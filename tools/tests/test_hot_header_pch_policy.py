@@ -45,20 +45,6 @@ file(WRITE "${{CMAKE_BINARY_DIR}}/headers.txt" "${{headers}}")
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertEqual(headers, ['$<$<COMPILE_LANGUAGE:CXX>:<StdInc.h$<ANGLE-R>>'])
 
-    def test_opt_in_appends_hot_headers_after_stdinc_for_only_three_targets(self):
-        for target in ('vcmiMain', 'BattleAI', 'vcmiclientcommon'):
-            result, headers = self.configure('ON', target=target)
-            self.assertEqual(result.returncode, 0, result.stderr)
-            self.assertIn('StdInc.h', headers[0])
-            expected = ['lib/mapObjects/CGHeroInstance.h', 'lib/GameLibrary.h',
-                        'lib/battle/CBattleInfoCallback.h', 'lib/CStack.h']
-            self.assertEqual(headers[1:], [f'$<$<COMPILE_LANGUAGE:CXX>:{ROOT / name}>' for name in expected])
-            self.assertEqual(len(headers), len(set(headers)))
-            for header in headers[1:]:
-                self.assertTrue(header.startswith('$<$<COMPILE_LANGUAGE:CXX>:'))
-                self.assertTrue(Path(header.removeprefix('$<$<COMPILE_LANGUAGE:CXX>:').removesuffix('>')).is_file())
-        source = (ROOT / 'CMakeLists.txt').read_text()
-        self.assertLess(source.index('target_precompile_headers(${name}'), source.index('nh_enable_hot_header_pch(${name})'))
 
     def test_explicit_hot_headers_cannot_be_silently_disabled_by_pch_off(self):
         result, _ = self.configure('ON', pch='OFF')
@@ -80,7 +66,7 @@ file(WRITE "${{CMAKE_BINARY_DIR}}/headers.txt" "${{headers}}")
         self.assertIn('!inputs.use_hot_header_pch', steps['Select isolated PCH-off cache']['env']['FULL_PCH_OFF_BUILD'])
         from tools.ci.windows_build_diagnostics import BUILD_SETTINGS
         for key in ('ENABLE_NH_HOT_HEADER_PCH', 'NH_HOT_HEADER_PCH_PROFILE',
-                    'NH_HOT_HEADER_PCH_HEADERS_vcmiMain', 'NH_HOT_HEADER_PCH_HEADERS_BattleAI',
+                    'NH_HOT_HEADER_PCH_HEADERS_vcmiMain',
                     'NH_HOT_HEADER_PCH_HEADERS_vcmiclientcommon'):
             self.assertIn(key, BUILD_SETTINGS)
 

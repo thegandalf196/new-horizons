@@ -8,6 +8,7 @@
  *
  */
 #include "StdInc.h"
+#include "../OriginalDataRequirement.h"
 #include "HistoricalCapabilityRules.h"
 #include "../../lib/CCreatureHandler.h"
 #include "../../lib/GameLibrary.h"
@@ -16,6 +17,7 @@
 #include "../../lib/bonuses/Propagators.h"
 #include "../../lib/bonuses/Updaters.h"
 #include "../../lib/entities/artifact/CArtifact.h"
+#include "../../lib/entities/hero/NewHorizonsFactionEquipmentShop.h"
 #include "../../lib/entities/hero/NewHorizonsCapabilityRules.h"
 #include "../../lib/entities/hero/SiegeCapabilityRead.h"
 #include "../../lib/json/JsonUtils.h"
@@ -45,6 +47,7 @@ JsonNode resolvedCapabilities()
 
 TEST(NewHorizonsCapabilityRules, HistoricalV4HasFullDeclaredMightAndMagicProfiles)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	const auto rules = historicalCapabilityRulesV4();
 	ASSERT_TRUE(JsonUtils::validate(rules, "vcmi:newHorizonsCapabilities", "canonical capability data"));
 	ASSERT_NO_THROW(newHorizonsHeroes::validateCapabilityRules(rules, true));
@@ -84,6 +87,7 @@ TEST(NewHorizonsCapabilityRules, HistoricalV4HasFullDeclaredMightAndMagicProfile
 
 TEST(NewHorizonsCapabilityRules, SkeletonTransformerRequiresExplicitSavedMarkerAndPreservesIt)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	const JsonNode rules(JsonPath::builtin("config/newHorizonsCapabilities"));
 	EXPECT_EQ(newHorizonsHeroes::capabilitySkeletonTransformerHealthPercent(rules), 50);
 	const auto resolved = newHorizonsHeroes::resolveCapabilityRules(rules,
@@ -108,6 +112,7 @@ TEST(NewHorizonsCapabilityRules, SkeletonTransformerRequiresExplicitSavedMarkerA
 
 TEST(NewHorizonsCapabilityRules, CanonicalLeadershipUsesIndependentPerSlotLimits)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	const auto rules = historicalCapabilityRulesV4();
 	const auto knight = newHorizonsHeroes::resolveCapabilityRules(rules,
 		HeroClassID(HeroClassID::decode("core:knight")));
@@ -131,6 +136,7 @@ TEST(NewHorizonsCapabilityRules, CanonicalLeadershipUsesIndependentPerSlotLimits
 
 TEST(NewHorizonsCapabilityRules, EveryLoadedUpgradePreservesRequirementUsageAndPerSlotCapacity)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	const auto rules = historicalCapabilityRulesV4();
 	const auto resolved = newHorizonsHeroes::resolveCapabilityRules(rules,
 		HeroClassID(HeroClassID::decode("core:knight")));
@@ -160,11 +166,13 @@ TEST(NewHorizonsCapabilityRules, EveryLoadedUpgradePreservesRequirementUsageAndP
 			++edges;
 		}
 	}
-	EXPECT_EQ(edges, 64u);
+	// 65 since the Faerie extends the existing Pixie line (Sprite -> Faerie) and inherits its requirement.
+	EXPECT_EQ(edges, 65u);
 }
 
 TEST(NewHorizonsCapabilityRules, MummyUpgradeUsesCurrentRequirementsWithoutReinterpretingHistoricalRules)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	const CreatureID mummy(CreatureID::decode("core:mummy"));
 	const CreatureID royal(CreatureID::decode("new-horizons:royalMummy"));
 	ASSERT_TRUE(mummy.hasValue());
@@ -190,6 +198,7 @@ TEST(NewHorizonsCapabilityRules, MummyUpgradeUsesCurrentRequirementsWithoutReint
 
 TEST(NewHorizonsCapabilityRules, HistoricalUpgradeMultiplierAndExplicitOverridesSurviveRoundTrip)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	auto historical = historicalCapabilityRulesV4();
 	historical["leadership"]["upgradeMultiplierPercent"].Integer() = 120;
 	historical["leadership"]["upgradeRounding"].Integer() = 10;
@@ -220,6 +229,7 @@ TEST(NewHorizonsCapabilityRules, HistoricalUpgradeMultiplierAndExplicitOverrides
 
 TEST(NewHorizonsCapabilityRules, CanonicalSiegeOutputsUseExactRatingFormulas)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	const JsonNode rules(JsonPath::builtin("config/newHorizonsCapabilities"));
 	const auto resolved = newHorizonsHeroes::resolveCapabilityRules(rules,
 		HeroClassID(HeroClassID::decode("core:knight")));
@@ -236,6 +246,7 @@ TEST(NewHorizonsCapabilityRules, CanonicalSiegeOutputsUseExactRatingFormulas)
 
 TEST(NewHorizonsCapabilityRules, SavedBlacksmithInventoryPricesAndLegacyFallbackAreDataDriven)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	const JsonNode rules(JsonPath::builtin("config/newHorizonsCapabilities"));
 	const auto inventory = newHorizonsHeroes::capabilityWarMachineShopInventory(rules);
 	const std::array<ArtifactID, 3> expectedInventory = {
@@ -261,7 +272,16 @@ TEST(NewHorizonsCapabilityRules, SavedBlacksmithInventoryPricesAndLegacyFallback
 		ASSERT_TRUE(faction.hasValue());
 		EXPECT_EQ(rules["warMachineShop"]["favoredMachineByFaction"][entry.faction].String(),
 			ArtifactID::encode(entry.artifact.getNum()));
-		for(const auto artifact : inventory)
+		// Each town's shop stocks the universal Ballista and its local Cart and Tent variants,
+		// not the original Cart and Tent. A favoured Ammo Cart discounts the local Cart
+		// variant; Tent variants keep their own price.
+		const auto local = newHorizonsHeroes::capabilityWarMachineShopInventory(rules, faction);
+		ASSERT_EQ(local.size(), 3u);
+		EXPECT_EQ(local.front(), ArtifactID(ArtifactID::BALLISTA));
+		for(const auto original : {ArtifactID::AMMO_CART, ArtifactID::FIRST_AID_TENT})
+			EXPECT_FALSE(newHorizonsHeroes::capabilityWarMachineShopPrice(rules, faction, original,
+				ArtifactID(original).toArtifact()->getPrice()));
+		for(const auto artifact : local)
 		{
 			const auto * entity = artifact.toArtifact();
 			ASSERT_NE(entity, nullptr);
@@ -269,7 +289,7 @@ TEST(NewHorizonsCapabilityRules, SavedBlacksmithInventoryPricesAndLegacyFallback
 			const auto price = newHorizonsHeroes::capabilityWarMachineShopPrice(rules,
 				faction, artifact, basePrice);
 			ASSERT_TRUE(price);
-			const int expectedPrice = artifact == entry.artifact
+			const int expectedPrice = newHorizonsHeroes::favoredMachineCovers(entry.artifact, artifact)
 				? static_cast<int>(((static_cast<int64_t>(basePrice) * 75 + 2500) / 5000) * 50)
 				: basePrice;
 			EXPECT_EQ(*price, expectedPrice);
@@ -295,15 +315,10 @@ TEST(NewHorizonsCapabilityRules, SavedBlacksmithInventoryPricesAndLegacyFallback
 	EXPECT_EQ(resolved["warMachineShop"]["favoredMachineByFaction"]["core:castle"].String(), "core:ballista");
 }
 
-TEST(NewHorizonsCapabilityRules, SiegeRatingBonusCannotBeSilentlyDroppedByOlderSaves)
+TEST(NewHorizonsCapabilityRules, SiegeRatingBonusRoundTripsAtCurrentVersion)
 {
 	Bonus bonus(BonusDuration::ONE_WEEK, BonusType::SIEGE_RATING,
 		BonusSource::TOWN_STRUCTURE, 20, BonusSourceID(ObjectInstanceID(1)));
-
-	CMemorySerializer old;
-	old.oser.version = ESerializationVersion::NEW_HORIZONS_ADVENTURE_SPELL_UNLOCKS;
-	EXPECT_THROW(old.oser & bonus, std::runtime_error);
-	EXPECT_TRUE(old.extractBuffer().empty());
 
 	CMemorySerializer current;
 	current.oser.version = ESerializationVersion::CURRENT;
@@ -357,6 +372,7 @@ TEST(NewHorizonsCapabilityRules, NamedSchemaAndRealSettingsWrapperAcceptFullAndE
 
 TEST(NewHorizonsCapabilityRules, HistoricalV5WorldCoverageAndV4SnapshotsDoNotFollowNewDefaults)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	const JsonNode original = historicalCapabilityRulesV5();
 	auto missing = original;
 	missing["armyCommand"]["classLevelIntervals"].Struct().erase(missing["armyCommand"]["classLevelIntervals"].Struct().begin());
@@ -442,6 +458,7 @@ TEST(NewHorizonsCapabilityRules, RejectsOutOfRangeRanksAndUntrainedCapabilityBon
 
 TEST(NewHorizonsCapabilityRules, OperationSiegeReadMatchesCapturedTablesAcrossFreshRanks)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	JsonNode authored(JsonPath::builtin("config/newHorizonsCapabilities"));
 	auto saved = newHorizonsHeroes::resolveCapabilityRules(authored,
 		HeroClassID(HeroClassID::decode("core:knight")));
@@ -490,6 +507,7 @@ TEST(NewHorizonsCapabilityRules, OperationSiegeReadPreservesLegacyAndRankErrors)
 
 TEST(NewHorizonsCapabilityRules, OperationSiegeReadRejectsMalformedContextBeforeRankArithmetic)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	const JsonNode authored(JsonPath::builtin("config/newHorizonsCapabilities"));
 	auto bad = newHorizonsHeroes::resolveCapabilityRules(authored,
 		HeroClassID(HeroClassID::decode("core:knight")));

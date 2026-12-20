@@ -1,6 +1,8 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "BattleStacksController.h"
+#include "SupportMachineArt.h"
+#include "../../lib/battle/SupportMachineMarkers.h"
 #include "BattleFieldController.h"
 #include "BattleInterface.h"
 #include "ShieldPresentation.h"
@@ -13,10 +15,8 @@
 #include "../../lib/CStack.h"
 #include "../../lib/texts/TextOperations.h"
 
-void BattleStacksController::showStackAmountBox(Canvas & canvas, const CStack * stack)
+Point BattleStacksController::stackAmountBoxPosition(const CStack * stack) const
 {
-	auto amountBG = getDisplayedStackAmountBox(stack);
-
 	bool doubleWide = stack->doubleWide();
 	bool turnedRight = facingRight(stack);
 	bool attacker = stack->unitSide() == BattleSide::ATTACKER;
@@ -31,21 +31,24 @@ void BattleStacksController::showStackAmountBox(Canvas & canvas, const CStack * 
 		stackPos.cloneInDirection(BattleHex::RIGHT) :
 		stackPos.cloneInDirection(BattleHex::LEFT);
 
-	bool moveInside = !owner.fieldController->stackCountOutsideHex(frontPos);
+	if(!owner.fieldController->stackCountOutsideHex(frontPos))
+		return owner.fieldController->hexPositionLocal(stackPos).center() + battleCountLayout::INSIDE_OFFSET;
+	return owner.fieldController->hexPositionLocal(frontPos).center()
+		+ (turnedRight ? battleCountLayout::OUTSIDE_RIGHT_OFFSET : battleCountLayout::OUTSIDE_LEFT_OFFSET);
+}
 
-	Point boxPosition;
+Rect BattleStacksController::stackAmountBoxArea(const CStack * stack)
+{
+	const auto box = getDisplayedStackAmountBox(stack);
+	return Rect(stackAmountBoxPosition(stack), box ? box->dimensions() : Point());
+}
 
-	if (moveInside)
-	{
-		boxPosition = owner.fieldController->hexPositionLocal(stackPos).center() + Point(-15, 1);
-	}
-	else
-	{
-		if (turnedRight)
-			boxPosition = owner.fieldController->hexPositionLocal(frontPos).center() + Point (-22, 1);
-		else
-			boxPosition = owner.fieldController->hexPositionLocal(frontPos).center() + Point(-8, -14);
-	}
+void BattleStacksController::showStackAmountBox(Canvas & canvas, const CStack * stack)
+{
+	if(supportMachineMarkers::isMarkerMachine(*stack))
+		return supportMachineArt::drawMarkers(canvas, owner.fieldController->hexPositionLocal(stack->getPosition()), *stack);
+	auto amountBG = getDisplayedStackAmountBox(stack);
+	const Point boxPosition = stackAmountBoxPosition(stack);
 
 	Point textPosition = Point(amountBG->dimensions().x/2 + boxPosition.x, boxPosition.y + amountBG->dimensions().y/2);
 
@@ -114,4 +117,10 @@ battle::ShieldSnapshot BattleStacksController::getDisplayedStackShields(const CS
 	if(it != displayedStackSnapshot.end())
 		return it->second.shields;
 	return battle::shieldSnapshot(*stack);
+}
+
+void BattleStacksController::clearPresentationSnapshots()
+{
+	stackAmountBoxHidden.clear();
+	displayedStackSnapshot.clear();
 }

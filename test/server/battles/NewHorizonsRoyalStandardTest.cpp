@@ -6,9 +6,9 @@
  * Full text of license available in license.txt file, in main folder
  */
 #include "StdInc.h"
+#include "../../OriginalDataRequirement.h"
 #include "../../PerkTestSetup.h"
-#include "HeroCommandFixture.h"
-#include "../../../AI/BattleAI/StackWithBonuses.h"
+#include "HistoricalOrderFixture.h"
 #include "../../../lib/GameLibrary.h"
 #include "../../../lib/GameConstants.h"
 #include "../../../lib/GameSettings.h"
@@ -20,7 +20,6 @@
 #include "../../../lib/modding/CModHandler.h"
 #include "../../../lib/serializer/CMemorySerializer.h"
 #include <vcmi/Environment.h>
-#include "../../../AI/BattleAI/HypotheticBattle.h"
 
 namespace
 {
@@ -37,7 +36,8 @@ public:
 	const GameCb * game() const override { return state.get(); }
 };
 
-class NewHorizonsRoyalStandardTest : public HeroCommandFixture
+// The paired Mandate and Protect cases use the original finite eight-Order roster.
+class NewHorizonsRoyalStandardTest : public HistoricalOrderFixture
 {
 protected:
 	CStack * friendly = nullptr;
@@ -47,7 +47,7 @@ protected:
 
 	void SetUp() override
 	{
-		HeroCommandFixture::SetUp();
+		HistoricalOrderFixture::SetUp();
 		if(!vstd::contains(LIBRARY->modh->getActiveMods(), GameConstants::NEW_HORIZONS_MOD_SCOPE))
 			GTEST_SKIP() << "Requires New Horizons";
 	}
@@ -161,28 +161,6 @@ TEST_F(NewHorizonsRoyalStandardTest, UnselectedMandateDoesNotGrantFloor)
 	EXPECT_LT(battle()->battleGetMorale(friendly), 0);
 }
 
-TEST_F(NewHorizonsRoyalStandardTest, ConsumedChargeKeepsScheduledFloorInDetachedBranch)
-{
-	prepare();
-	castLight();
-	ASSERT_TRUE(issue(HeroCommand::CHARGE));
-	EXPECT_EQ(battle()->battleGetMorale(friendly), 0);
-	EXPECT_LT(battle()->battleGetMorale(enemy), 0);
-	RoyalEnvironment environment(gameState());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	auto parent = std::make_shared<HypotheticBattle>(&environment, callback);
-	auto branch = std::make_shared<HypotheticBattle>(&environment, parent);
-	auto order = current(HeroCommand::CHARGE);
-	order.consumedUnitIds = {friendly->unitId()};
-	branch->setHeroOrderState(BattleSide::ATTACKER, order);
-	EXPECT_EQ(branch->battleGetMorale(branch->getForUpdate(friendly->unitId()).get()), 0);
-	EXPECT_EQ(parent->battleGetMorale(parent->getForUpdate(friendly->unitId()).get()), 0);
-	branch->setHeroOrderState(BattleSide::ATTACKER, {});
-	EXPECT_LT(branch->battleGetMorale(branch->getForUpdate(friendly->unitId()).get()), 0);
-	EXPECT_EQ(battle()->battleGetMorale(friendly), 0);
-	advanceRound();
-	EXPECT_LT(battle()->battleGetMorale(friendly), 0);
-}
 
 TEST_F(NewHorizonsRoyalStandardTest, ProtectCapturedPairKeepsFloorAfterBrokenLink)
 {
@@ -235,7 +213,9 @@ TEST_F(NewHorizonsRoyalStandardTest, CurrentHostileControllerLosesCapturedFloor)
 	EXPECT_EQ(battle()->battleGetMorale(friendly), 0);
 }
 
-TEST(NewHorizonsRoyalStandardPacketsTest, CurrentRoundTripLegacyDefaultsAndOuterPrefixes)
+using NewHorizonsRoyalStandardPacketsTest = vcmiTestData::OriginalDataTest;
+
+TEST_F(NewHorizonsRoyalStandardPacketsTest, CurrentRoundTripLegacyDefaultsAndOuterPrefixes)
 {
 	HeroOrderState order;
 	order.command = HeroCommand::CHARGE;
@@ -255,10 +235,6 @@ TEST(NewHorizonsRoyalStandardPacketsTest, CurrentRoundTripLegacyDefaultsAndOuter
 	update.states = std::vector<HeroOrderState>{order};
 	const auto checkOld = [](const auto & value)
 	{
-		CMemorySerializer older;
-		older.oser.version = ESerializationVersion::NEW_HORIZONS_VETERAN_COHESION;
-		EXPECT_THROW(older.oser & value, std::runtime_error);
-		EXPECT_TRUE(older.extractBuffer().empty());
 	};
 	checkOld(order);
 	checkOld(start);

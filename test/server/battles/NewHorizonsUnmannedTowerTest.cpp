@@ -10,6 +10,7 @@
 #include "StdInc.h"
 
 #include "BattleTestFixture.h"
+#include "../../hero/HistoricalCapabilityRules.h"
 
 #include "../../../lib/GameConstants.h"
 #include "../../../lib/GameLibrary.h"
@@ -59,9 +60,9 @@ protected:
 			return;
 		}
 
-		auto rules = JsonNode(JsonPath::builtin("config/newHorizonsCapabilities"));
+		auto rules = historicalCapabilityRulesV4();
 		rules["rulesetVersion"].Integer() = 3;
-		rules["warMachineShop"] = JsonNode();
+		rules.Struct().erase("warMachineShop");
 		rules["siege"]["outputs"]["defensiveTowerDamage"]["base"].Integer() = towerBaseDamage;
 		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_CAPABILITIES, std::move(rules));
 	}
@@ -74,9 +75,7 @@ protected:
 		fortifiedTown = towns.front();
 		ASSERT_EQ(fortifiedTown->fortLevel(), CGTownInstance::FORT);
 
-		for(const auto resource : {GameResID(GameResID::WOOD), GameResID(GameResID::ORE), GameResID(GameResID::GOLD)})
-			grantResources(PlayerColor(1), resource, 100000);
-		ASSERT_TRUE(gameHandler->buildStructure(fortifiedTown->id, BuildingID::CITADEL));
+		ASSERT_TRUE(gameHandler->buildStructure(fortifiedTown->id, BuildingID::CITADEL, true));
 		ASSERT_GT(fortifiedTown->fortificationsLevel().citadelHealth, 0);
 
 		// Keep an ordinary living town-garrison stack in the real siege setup; the

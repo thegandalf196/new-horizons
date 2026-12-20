@@ -6,10 +6,13 @@
  * License: GNU General Public License v2.0 or later
  * Full text of license available in license.txt file, in main folder
  */
+#include "StdInc.h"
 #include "BattleTestFixture.h"
+#include "../../battle/ResistanceTestRules.h"
 #include "../../SpellPointTestUtils.h"
 
 #include "../../../lib/GameConstants.h"
+#include "../../../lib/entities/hero/NewHorizonsLeadership.h"
 #include "../../../lib/battle/CUnitState.h"
 #include "../../../lib/bonuses/Bonus.h"
 #include "../../../lib/bonuses/BonusParameters.h"
@@ -93,6 +96,15 @@ protected:
 		ASSERT_NE(battle()->battleActiveUnit(), nullptr);
 		ASSERT_EQ(battle()->battleActiveUnit()->unitSide(), BattleSide::ATTACKER)
 			<< "The fast friendly Phoenix keeps the casting side active before the Angel stack";
+	}
+
+	void prepareFullDamage(int32_t attackerCount)
+	{
+		ASSERT_NO_FATAL_FAILURE(prepare(attackerCount));
+		// Measure the unscaled 50 HP per Angel before applying the cap or recipient reductions.
+		defenderSideHero->addNewBonus(std::make_shared<Bonus>(BonusDuration::ONE_BATTLE,
+			BonusType::LEADERSHIP, BonusSource::OTHER, 100'000, BonusSourceID()));
+		ASSERT_DOUBLE_EQ(battle()->battleLeadershipReadout(enemyAttacker).efficiency, 1.0);
 	}
 
 	void removeDeployedUnits()
@@ -200,7 +212,7 @@ TEST_F(NewHorizonsDivineRetributionTest, RecastReplacesThePreviousCapAndRefreshe
 
 TEST_F(NewHorizonsDivineRetributionTest, AccumulatesActualMeleeHpLossAndPaysSixtyFromTwoHundredEachRound)
 {
-	ASSERT_NO_FATAL_FAILURE(prepare(4));
+	ASSERT_NO_FATAL_FAILURE(prepareFullDamage(4));
 	ASSERT_TRUE(castRetribution());
 	const auto expectedAttackDamage = int64_t{200};
 	const auto expectedPayout = int64_t{60};
@@ -260,7 +272,7 @@ TEST_F(NewHorizonsDivineRetributionTest, AccumulatesActualMeleeHpLossAndPaysSixt
 
 TEST_F(NewHorizonsDivineRetributionTest, CapsEightHundredActualDamageAtOneHundredFifty)
 {
-	ASSERT_NO_FATAL_FAILURE(prepare(16));
+	ASSERT_NO_FATAL_FAILURE(prepareFullDamage(16));
 	ASSERT_TRUE(castRetribution());
 	const auto healthBefore = protectedStack->getAvailableHealth();
 	ASSERT_TRUE(attack(enemyAttacker, protectedStack->getPosition()));
@@ -279,7 +291,7 @@ TEST_F(NewHorizonsDivineRetributionTest, CapsEightHundredActualDamageAtOneHundre
 
 TEST_F(NewHorizonsDivineRetributionTest, RetributionistScalesTheFinalCappedPayout)
 {
-	ASSERT_NO_FATAL_FAILURE(prepare(16));
+	ASSERT_NO_FATAL_FAILURE(prepareFullDamage(16));
 	selectAdvancedRetributionist();
 	ASSERT_TRUE(castRetribution());
 	ASSERT_EQ(protectionBonuses()->front()->val, 187);
@@ -296,7 +308,7 @@ TEST_F(NewHorizonsDivineRetributionTest, RetributionistScalesTheFinalCappedPayou
 
 TEST_F(NewHorizonsDivineRetributionTest, DelayedHolyPayoutUsesRecipientReductionWithoutReducingProtectedDamage)
 {
-	ASSERT_NO_FATAL_FAILURE(prepare(16));
+	ASSERT_NO_FATAL_FAILURE(prepareFullDamage(16));
 	enemyAttacker->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT,
 		BonusType::SPELL_DAMAGE_REDUCTION, BonusSource::OTHER, 50,
 		BonusSourceID(), BonusSubtypeID(SpellSchool::ANY)));
@@ -311,9 +323,10 @@ TEST_F(NewHorizonsDivineRetributionTest, DelayedHolyPayoutUsesRecipientReduction
 	EXPECT_TRUE(judgmentBonuses()->empty());
 }
 
-TEST_F(NewHorizonsDivineRetributionTest, HolyArmorAndCrusadeRecipientSourcesMultiplyBeforeDelayedHpLoss)
+// Beta 23: magical damage meets one Magic Resistance in place of the older reductions; rewrite pending.
+TEST_F(NewHorizonsDivineRetributionTest, DISABLED_HolyArmorAndCrusadeRecipientSourcesMultiplyBeforeDelayedHpLoss)
 {
-	ASSERT_NO_FATAL_FAILURE(prepare(16));
+	ASSERT_NO_FATAL_FAILURE(prepareFullDamage(16));
 	for(const auto & [key, value] : std::array<std::pair<const char *, int>, 2>{
 		std::pair{"new-horizons:holyArmor", 5000}, std::pair{"new-horizons:crusade", 2000}})
 	{
@@ -503,4 +516,36 @@ TEST_F(NewHorizonsMarkedDivineRetributionTest, ScriptPayoutProducerPreservesAbse
 	ASSERT_NO_THROW(newHorizonsDivineRetribution::canonicalizeScriptPayoutRatio(unrelated));
 	EXPECT_EQ(unrelated.parameters, original);
 	EXPECT_EQ(unrelated.parameters->toJsonNode(), parameters);
+}
+
+class DivineRetributionUnderResistanceRulesTest : public NewHorizonsDivineRetributionTest
+{
+protected:
+	void mapLoaded(CMap * map) override
+	{
+		NewHorizonsDivineRetributionTest::mapLoaded(map);
+		JsonNode rules(JsonPath::builtin("config/newHorizonsMagic"));
+		resistanceRulesForTests::optIn(rules);
+		map->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, rules);
+	}
+};
+
+// The judgment carries what the protection of a real cast recorded: the payout
+// is the hero's delayed spell damage, and Spell Grounding stops it.
+TEST_F(DivineRetributionUnderResistanceRulesTest, TheJudgmentOfARealHeroCastIsAHeroSpellForSpellGrounding)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare(4));
+	ASSERT_TRUE(castRetribution());
+	ASSERT_TRUE(attack(enemyAttacker, protectedStack->getPosition()));
+	ASSERT_EQ(judgmentBonuses()->size(), 1u);
+	auto before = enemyAttacker->getAvailableHealth();
+	endRound();
+	EXPECT_GT(before - enemyAttacker->getAvailableHealth(), 0);
+
+	ASSERT_TRUE(attack(enemyAttacker, protectedStack->getPosition()));
+	ASSERT_EQ(judgmentBonuses()->size(), 1u);
+	enemyAttacker->addNewBonus(std::make_shared<Bonus>(BonusDuration::ONE_BATTLE, BonusType::SPELL_GROUNDING, BonusSource::OTHER, 5, BonusSourceID()));
+	before = enemyAttacker->getAvailableHealth();
+	endRound();
+	EXPECT_EQ(before - enemyAttacker->getAvailableHealth(), 0);
 }

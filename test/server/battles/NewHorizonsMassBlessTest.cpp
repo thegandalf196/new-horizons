@@ -8,8 +8,8 @@
 #include "StdInc.h"
 #include "../../PerkTestSetup.h"
 #include "HeroCommandFixture.h"
+#include "../../spells/HistoricalCrusadeRules.h"
 
-#include "../../../AI/BattleAI/StackWithBonuses.h"
 #include "../../../lib/GameConstants.h"
 #include "../../../lib/CStack.h"
 #include "../../../lib/bonuses/Bonus.h"
@@ -29,7 +29,6 @@
 #include <set>
 #include <string>
 #include <utility>
-#include "../../../AI/BattleAI/HypotheticBattle.h"
 
 namespace
 {
@@ -46,26 +45,14 @@ SpellID massBlessSpell()
 JsonNode olderMagicSnapshotWithoutMassBless()
 {
 	JsonNode rules(JsonPath::builtin("config/newHorizonsMagic"));
-	rules["rulesetVersion"].Integer() = newHorizonsMagic::DIRECT_DAMAGE_RULESET_VERSION;
-	rules.Struct().erase("schoolRankPowerCoefficientPercent");
-	rules.Struct().erase("spellcraftEfficiencyPercent");
-	auto & spells = rules["spells"].Struct();
-	for(auto it = spells.begin(); it != spells.end();)
+	// This capture predates variant rows entirely. Remove them before conversion.
+	std::erase_if(rules["spells"].Struct(), [](const auto & row)
 	{
-		if(it->second.isStruct())
-		{
-			it->second.Struct().erase("selectedPlacement");
-			it->second.Struct().erase("rawSpellPowerPerPatch");
-			it->second.Struct().erase("earthquake");
-			it->second.Struct().erase("structures");
-			if(it->second.Struct().contains("variant"))
-			{
-				it = spells.erase(it);
-				continue;
-			}
-		}
-		++it;
-	}
+		return row.second.isStruct() && row.second.Struct().contains("variant");
+	});
+	rules = historicalCrusadeRules(std::move(rules), newHorizonsMagic::DIRECT_DAMAGE_RULESET_VERSION);
+	newHorizonsMagic::validateRules(rules);
+	rules.setOverrideFlag(true);
 	return rules;
 }
 
@@ -357,6 +344,40 @@ TEST_F(NewHorizonsMassBlessTest, ExpertBlessRemainsSingleTargetEvenWhenLitanyGra
 		<< "Expert Light mastery does not turn the ordinary Bless entry into a Mass cast";
 }
 
+
+TEST_F(NewHorizonsMassBlessTest, ManualAndScrollAcquisitionCannotGrantMassBless)
+{
+	prepareHero(false);
+	const auto variant = massBlessSpell();
+	ASSERT_FALSE(newHorizonsMagic::spellAvailableForOrdinaryAcquisition(
+		attackerSideHero->getMagicRules(), variant));
+	EXPECT_FALSE(attackerSideHero->canLearnSpell(variant.toSpell(), true));
+
+	attackerSideHero->addSpellToSpellbook(variant);
+	ASSERT_TRUE(gameHandler->giveHeroNewScroll(
+		attackerSideHero, variant, ArtifactPosition::FIRST_AVAILABLE));
+	EXPECT_TRUE(attackerSideHero->spellbookContainsSpell(variant));
+	EXPECT_TRUE(attackerSideHero->getSourcesForSpell(variant).empty());
+	EXPECT_FALSE(attackerSideHero->getSpellsInSpellbook().contains(variant));
+	EXPECT_FALSE(attackerSideHero->canCastThisSpell(variant.toSpell()));
+}
+
+TEST_F(NewHorizonsMassBlessTest, OlderSavedRosterWithoutMassBlessCannotResolveOrGrantTheVariant)
+{
+	oldSnapshot = true;
+	prepareHero(true);
+	const auto variant = massBlessSpell();
+	const auto & rules = attackerSideHero->getMagicRules();
+	EXPECT_EQ(rules["rulesetVersion"].Integer(), newHorizonsMagic::DIRECT_DAMAGE_RULESET_VERSION);
+	ASSERT_FALSE(rules["spells"].Struct().contains(massBlessKey));
+	EXPECT_EQ(newHorizonsMagic::spellVariantBase(rules, variant), variant);
+	EXPECT_FALSE(newHorizonsMagic::spellAllowedBySavedRoster(rules, variant));
+	EXPECT_FALSE(newHorizonsMagic::variantGrantAvailable(rules, attackerSideHero, variant));
+	EXPECT_FALSE(attackerSideHero->isSpellInscribedForCasting(variant));
+	EXPECT_TRUE(attackerSideHero->getSourcesForSpell(variant).empty());
+	EXPECT_FALSE(attackerSideHero->canCastThisSpell(variant.toSpell()));
+}
+
 TEST_F(NewHorizonsMassBlessTest, MassBlessUsesBlessPowerCapBenedictionWisdomCostAndDetachedProjection)
 {
 	prepareHero(true, MasteryLevel::ADVANCED, 500, MasteryLevel::EXPERT);
@@ -406,52 +427,15 @@ TEST_F(NewHorizonsMassBlessTest, MassBlessUsesBlessPowerCapBenedictionWisdomCost
 	secondFriendly->addNewBonus(std::make_shared<Bonus>(priorCurse));
 	ASSERT_NE(curseEffect(secondFriendly), nullptr);
 
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	MassBlessPredictionEnvironment environment(gameState());
-	HypotheticBattle projected(&environment, callback);
-	spells::BattleCast projectedCast(&projected, attackerSideHero, spells::Mode::HERO, massBlessDefinition);
-	auto projectedMechanics = massBlessDefinition->battleMechanics(&projectedCast);
-	ASSERT_TRUE(projectedMechanics->isMassive());
-	EXPECT_EQ(projectedMechanics->getEffectDuration(), newHorizonsMagic::BLESS_MAX_DURATION + 1)
-		<< "The high Spell Power term is capped before Benediction adds one round";
-	EXPECT_EQ(affectedIds(*projectedMechanics, massAim()),
-		(std::set<uint32_t>{firstFriendly->unitId(), secondFriendly->unitId()}));
-	const int manaBefore = attackerSideHero->getManaAvailable();
-	Bonus priorBless(BonusDuration::N_TURNS, BonusType::ALWAYS_MAXIMUM_DAMAGE,
-		BonusSource::SPELL_EFFECT, 0, BonusSourceID(SpellID(SpellID::BLESS)));
-	priorBless.turnsRemain = 1;
-	firstFriendly->addNewBonus(std::make_shared<Bonus>(priorBless));
-	projected.addUnitBonus(firstFriendly->unitId(), {priorBless});
-	projectedMechanics->castEval(projected.getServerCallback(), massAim());
-
-	const auto projectedFirst = blessEffect(projected.battleGetUnitByID(firstFriendly->unitId()));
-	const auto projectedSecond = blessEffect(projected.battleGetUnitByID(secondFriendly->unitId()));
-	ASSERT_NE(projectedFirst, nullptr);
-	ASSERT_NE(projectedSecond, nullptr);
-	const int projectedValue = projectedFirst->val;
-	const int projectedDuration = projectedFirst->turnsRemain;
-	EXPECT_EQ(projectedValue, 0);
-	EXPECT_EQ(projectedSecond->val, projectedValue);
-	EXPECT_EQ(blessEffectCount(projected.battleGetUnitByID(firstFriendly->unitId())), 1u)
-		<< "The already-materialized AI stack refreshes its family-scoped Bless instead of duplicating it";
-	EXPECT_EQ(projectedDuration, newHorizonsMagic::BLESS_MAX_DURATION + 1);
-	EXPECT_EQ(projectedSecond->turnsRemain, projectedDuration);
-	EXPECT_EQ(blessEffect(projected.battleGetUnitByID(blessImmuneFriendly->unitId())), nullptr);
-	EXPECT_EQ(blessEffect(projected.battleGetUnitByID(massBlessImmuneFriendly->unitId())), nullptr);
-	EXPECT_EQ(blessEffect(projected.battleGetUnitByID(enemy->unitId())), nullptr);
-	EXPECT_EQ(curseEffect(projected.battleGetUnitByID(secondFriendly->unitId())), nullptr)
-		<< "Mass Bless removes the existing Curse in the detached forecast";
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBefore)
-		<< "The detached AI projection evaluates the already-materialized battle without spending real Mana";
-
+	const auto manaBefore = attackerSideHero->getManaAvailable();
 	ASSERT_TRUE(castSpell(variant));
 	EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBefore - expectedManaCost);
 	for(const CStack * unit : {firstFriendly, secondFriendly})
 	{
 		const auto applied = blessEffect(unit);
 		ASSERT_NE(applied, nullptr);
-		EXPECT_EQ(applied->val, projectedValue);
-		EXPECT_EQ(applied->turnsRemain, projectedDuration);
+		EXPECT_EQ(applied->val, 0);
+		EXPECT_EQ(applied->turnsRemain, newHorizonsMagic::BLESS_MAX_DURATION + 1);
 	}
 	EXPECT_EQ(blessEffectCount(firstFriendly), 1u);
 	EXPECT_EQ(blessEffect(blessImmuneFriendly), nullptr);
@@ -459,36 +443,4 @@ TEST_F(NewHorizonsMassBlessTest, MassBlessUsesBlessPowerCapBenedictionWisdomCost
 	EXPECT_EQ(blessEffect(enemy), nullptr);
 	EXPECT_EQ(curseEffect(secondFriendly), nullptr)
 		<< "The accepted Mass Bless removes the same Curse as the detached forecast";
-}
-
-TEST_F(NewHorizonsMassBlessTest, ManualAndScrollAcquisitionCannotGrantMassBless)
-{
-	prepareHero(false);
-	const auto variant = massBlessSpell();
-	ASSERT_FALSE(newHorizonsMagic::spellAvailableForOrdinaryAcquisition(
-		attackerSideHero->getMagicRules(), variant));
-	EXPECT_FALSE(attackerSideHero->canLearnSpell(variant.toSpell(), true));
-
-	attackerSideHero->addSpellToSpellbook(variant);
-	ASSERT_TRUE(gameHandler->giveHeroNewScroll(
-		attackerSideHero, variant, ArtifactPosition::FIRST_AVAILABLE));
-	EXPECT_TRUE(attackerSideHero->spellbookContainsSpell(variant));
-	EXPECT_TRUE(attackerSideHero->getSourcesForSpell(variant).empty());
-	EXPECT_FALSE(attackerSideHero->getSpellsInSpellbook().contains(variant));
-	EXPECT_FALSE(attackerSideHero->canCastThisSpell(variant.toSpell()));
-}
-
-TEST_F(NewHorizonsMassBlessTest, OlderSavedRosterWithoutMassBlessCannotResolveOrGrantTheVariant)
-{
-	oldSnapshot = true;
-	prepareHero(true);
-	const auto variant = massBlessSpell();
-	const auto & rules = attackerSideHero->getMagicRules();
-	EXPECT_EQ(rules["rulesetVersion"].Integer(), newHorizonsMagic::DIRECT_DAMAGE_RULESET_VERSION);
-	EXPECT_EQ(newHorizonsMagic::spellVariantBase(rules, variant), variant);
-	EXPECT_FALSE(newHorizonsMagic::spellAllowedBySavedRoster(rules, variant));
-	EXPECT_FALSE(newHorizonsMagic::variantGrantAvailable(rules, attackerSideHero, variant));
-	EXPECT_FALSE(attackerSideHero->isSpellInscribedForCasting(variant));
-	EXPECT_TRUE(attackerSideHero->getSourcesForSpell(variant).empty());
-	EXPECT_FALSE(attackerSideHero->canCastThisSpell(variant.toSpell()));
 }

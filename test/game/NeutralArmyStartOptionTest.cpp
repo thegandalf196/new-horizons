@@ -1,5 +1,6 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
+#include "../OriginalDataRequirement.h"
 #include "../mock/TinyMapGameTest.h"
 #include "../server/battles/FullGameSnapshotTypes.h"
 #include "../../lib/GameLibrary.h"
@@ -79,26 +80,6 @@ TEST_P(NeutralArmyStartOptionTest, FreshCaptureScalesOnceAndLoadIgnoresAnotherLo
 	EXPECT_EQ(reread.getMap().getObjects<CGCreature>().front()->getStackCount(SlotID(0)), count);
 	EXPECT_EQ(reread.getStartInfo()->extraOptionsInfo.neutralArmySizePercent, request);
 
-	for(const auto epoch : {static_cast<ESerializationVersion>(1144), static_cast<ESerializationVersion>(1145), static_cast<ESerializationVersion>(1146)})
-	{
-		CMemorySerializer old;
-		old.oser.version = epoch;
-		if(request)
-		{
-			EXPECT_THROW(gameState()->serialize(old.oser), std::runtime_error);
-			EXPECT_TRUE(old.extractBuffer().empty());
-		}
-		else
-		{
-			ASSERT_NO_THROW(gameState()->serialize(old.oser));
-			CGameState historic;
-			historic.preInit(LIBRARY);
-			ASSERT_NO_THROW(historic.loadReplaySnapshot(ReplayPayload{old.extractBuffer(), epoch}));
-			EXPECT_FALSE(historic.getStartInfo()->extraOptionsInfo.neutralArmySizePercent);
-			EXPECT_EQ(newHorizonsNeutralArmies::percentage(historic.getSettings()), 75);
-			EXPECT_EQ(historic.getMap().getObjects<CGCreature>().front()->getStackCount(SlotID(0)), count);
-		}
-	}
 	if(request)
 	{
 		// Isolate the saved initial-options owner using the existing mutable
@@ -131,7 +112,9 @@ TEST_P(NeutralArmyStartOptionTest, FreshCaptureScalesOnceAndLoadIgnoresAnotherLo
 
 }
 INSTANTIATE_TEST_SUITE_P(AbsentAndExplicitBoundaries, NeutralArmyStartOptionTest, ::testing::Values(0, 1, 50, 75, 100));
-TEST(NeutralArmyStartOption, AbsentPreservesMapAndGlobalAndNonScenarioModesNeverApply)
+using NeutralArmyStartOption = vcmiTestData::OriginalDataTest;
+
+TEST_F(NeutralArmyStartOption, AbsentPreservesMapAndGlobalAndNonScenarioModesNeverApply)
 {
 	CMap map(nullptr);
 	map.overrideGameSetting(option, JsonNode(75));

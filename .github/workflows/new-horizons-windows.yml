@@ -35,6 +35,10 @@ on:
         description: Optional historical upstream-decoder build run for notice-only repair
         type: string
         default: ''
+      release_channel:
+        description: Release track the package is published on, stable or beta (a GitHub prerelease); required for release tags
+        type: string
+        default: ''
 permissions:
   contents: read
   actions: read
@@ -47,8 +51,7 @@ jobs:
   build:
     if: >-
       github.repository == 'thegandalf196/new-horizons' &&
-      (github.ref == 'refs/heads/main' ||
-       (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/tags/v')) ||
+      (github.ref == 'refs/heads/beta' || startsWith(github.ref, 'refs/tags/v') ||
        (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/performance/quick-combat-and-ci'))
     runs-on: windows-2025-vs2026
     timeout-minutes: 240
@@ -77,6 +80,11 @@ jobs:
         run: >-
           python tools/ci/windows_preview_controls.py
           --report build/new-horizons-windows-x64/compile-diagnostics/trial-controls.json
+
+      - name: Select the package release track
+        env:
+          RELEASE_CHANNEL: ${{ inputs.release_channel }}
+        run: python tools/ci/release_channel.py
 
       - name: Verify preserved dependency recipes without upstream lookup
         run: python tools/ci/verify_vendored_dependencies.py
@@ -221,7 +229,6 @@ jobs:
             --conf='tools.cmake.cmaketoolchain:generator=Ninja' \
             --conf="tools.microsoft.msbuild:vs_version=${MSBUILD_VS_VERSION}" \
             -s '&:build_type=RelWithDebInfo' -o '&:target_pre_windows10=True' \
-            -o '&:with_onnxruntime=False' -o '&:with_discord_presence=False' \
             --format=json > conan-generated-graph.json
 
       - name: Windows PowerShell 5.1 launcher setup smoke (no game or GUI)

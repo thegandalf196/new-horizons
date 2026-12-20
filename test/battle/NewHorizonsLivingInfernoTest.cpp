@@ -3,6 +3,7 @@
  * License: GNU General Public License v2.0 or later; see license.txt
  */
 #include "StdInc.h"
+#include "../OriginalDataRequirement.h"
 #include "../../lib/battle/NewHorizonsLivingInferno.h"
 #include "../../lib/serializer/CMemorySerializer.h"
 #include "../../lib/networkPacks/PacksForClientBattle.h"
@@ -55,6 +56,7 @@ TEST(NewHorizonsLivingInferno, FlyingTraversalIncludesIntermediatesFromEndpointO
 }
 TEST(NewHorizonsLivingInferno, RenderFlagCopiesAndCurrentWireRoundTrips)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	SpellCreatedObstacle wall;
 	wall.pos = BattleHex(5, 5);
 	wall.customSize = BattleHexArray{wall.pos, BattleHex(6, 5), BattleHex(7, 6)};
@@ -73,17 +75,9 @@ TEST(NewHorizonsLivingInferno, RenderFlagCopiesAndCurrentWireRoundTrips)
 	wall.battleTurnPassed();
 	EXPECT_EQ(wall.turnsRemaining, 0); // Existing round cleanup removes this logical obstacle.
 }
-TEST(NewHorizonsLivingInferno, OldObstacleWriterRejectsFlagBeforeItsPrefix)
-{
-	SpellCreatedObstacle wall;
-	wall.renderAtEachHex = true;
-	CMemorySerializer wire;
-	wire.oser.version = ESerializationVersion::NEW_HORIZONS_RECRUITMENT_GROWTH;
-	EXPECT_THROW(wall.serialize(wire.oser), std::runtime_error);
-	EXPECT_TRUE(wire.extractBuffer().empty());
-}
 TEST(NewHorizonsLivingInferno, HistoricalObstacleLoadClearsReusedPresentationFlag)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	SpellCreatedObstacle old;
 	old.pos = BattleHex(5, 5);
 	old.customSize = BattleHexArray{old.pos};
@@ -99,16 +93,13 @@ TEST(NewHorizonsLivingInferno, HistoricalObstacleLoadClearsReusedPresentationFla
 
 TEST(NewHorizonsLivingInferno, CurrentObstaclePacketRetainsFlagAndOldWriterRejectsBeforePacketPrefix)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	SpellCreatedObstacle wall;
 	wall.renderAtEachHex = true;
 	wall.customSize = BattleHexArray{BattleHex(5, 5)};
 	BattleObstaclesChanged packet;
 	packet.battleID = BattleID(0);
 	wall.toInfo(packet.change);
-	CMemorySerializer old;
-	old.oser.version = ESerializationVersion::NEW_HORIZONS_RECRUITMENT_GROWTH;
-	EXPECT_THROW(packet.serialize(old.oser), std::runtime_error);
-	EXPECT_TRUE(old.extractBuffer().empty());
 	CMemorySerializer current;
 	packet.serialize(current.oser);
 	BattleObstaclesChanged restored;
@@ -125,6 +116,6 @@ TEST(NewHorizonsLivingInferno, MalformedPresentationPacketFlagRejects)
 	{
 		ObstacleChanges change;
 		change.data["obstacle"]["renderAtEachHex"] = flag;
-		EXPECT_THROW(change.validatePresentationSerialization(true), std::runtime_error);
+		EXPECT_THROW(change.validatePresentationSerialization(), std::runtime_error);
 	}
 }

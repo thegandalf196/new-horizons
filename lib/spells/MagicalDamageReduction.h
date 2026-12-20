@@ -9,13 +9,13 @@
 
 #include "../../Global.h"
 #include "../battle/BattleSide.h"
+#include "MagicalPenetrationReaders.h"
 
 #include <cstdint>
 #include <optional>
 #include <vector>
 
 class JsonNode;
-class IBattleInfo;
 
 class CSpell;
 class IBonusBearer;
@@ -36,12 +36,7 @@ struct DLL_LINKAGE CapturedOverwhelmingFormula
 /// Both metadata fields must be valid. Tokens use canonical decimal strings
 /// so Lua's floating-point number representation cannot lose cast identity.
 DLL_LINKAGE std::optional<CapturedOverwhelmingFormula> capturedOverwhelmingFormula(const JsonNode & captured);
-/// Formula contributes 50% dynamically only when the battle admits its saved
-/// token. Missing context retains the historical captured-array behavior.
-/// Malformed ordinary contributors retain their fail-closed behavior; invalid
-/// Formula metadata contributes no 50% while valid ordinary sources remain.
-DLL_LINKAGE std::vector<int> capturedMdrPenetrations(const JsonNode & captured, uint32_t targetUnitId,
-	const IBattleInfo * battle = nullptr);
+
 struct DLL_LINKAGE MagicalDamageReductionResult
 {
 	int64_t damageWithoutPenetration = 0;
@@ -84,13 +79,35 @@ DLL_LINKAGE std::optional<int> commonMagicalProtectionBasisPoints(const CStackIn
 	const CGHeroInstance * controllerHero, const JsonNode & magicRules);
 DLL_LINKAGE std::optional<int> commonMagicalProtectionBasisPoints(const CBattleInfoCallback & battle,
 	const battle::Unit & target);
+/// The common baseline plus ANY-school spell/ability-only protection, such as Golem
+/// and Wisp Magical Damage Reduction. Spells and triggered magical abilities read
+/// these bonuses; ordinary magical creature attacks do not. School/element/
+/// spell-specific effects, Water Veil, immunity and resistance chance stay excluded.
+DLL_LINKAGE std::optional<int> spellMagicalProtectionBasisPoints(const CStackInstance & armyStack,
+	const CGHeroInstance * controllerHero, const JsonNode & magicRules);
+DLL_LINKAGE std::optional<int> spellMagicalProtectionBasisPoints(const CBattleInfoCallback & battle,
+	const battle::Unit & target);
 /// Pure extraction of the prior spell-school source collection; query order is preserved.
 DLL_LINKAGE std::vector<int> collectMagicalDamageReductionSources(const CSpell & spell, const battle::Unit * target,
 	int magicalDamageReductionBasisPoints, int perkMagicalDamageReductionBasisPoints, bool fractional);
-/// Generic target-side relative penetration. No source/hero identity dispatch.
-DLL_LINKAGE std::vector<int> targetMdrPenetrations(const battle::Unit & target);
 DLL_LINKAGE int64_t applyTargetMdrPenetration(const battle::Unit & target, int64_t raw, int64_t mitigated);
+/// Arcane Capacitor: lowers the reduction the target actually received by its shred, in
+/// percentage points of the raw damage, down to no reduction. Never adds vulnerability.
+DLL_LINKAGE int64_t applyMagicalProtectionShred(const battle::Unit & target, int64_t raw, int64_t mitigated);
+/// The reduction stage of a spell under the multiplicative rules, as
+/// the spell's damage adjustment ran it: sources, penetrations of the cast and of
+/// the target, the fold and the shred. Not run for a hit that Magic Resistance resolves.
+DLL_LINKAGE int64_t applyIndependentSpellReduction(const CSpell & spell, const battle::Unit * target, int64_t raw,
+	int ignoreSpellDamageReductionPercent, int magicalDamageReductionBasisPoints, int perkMagicalDamageReductionBasisPoints,
+	bool fractional, const std::vector<int> & independentPenetrationsPercent);
 DLL_LINKAGE int64_t applyLegacyMagicalDamageReduction(const CSpell & spell, const battle::Unit * target,
 	const IBonusBearer * bearer, int64_t raw, int ignoreSpellDamageReductionPercent, int magicalDamageReductionBasisPoints);
+
+/// Selects the older reduction for damage that Magic Resistance did not resolve.
+int64_t applyOlderSpellReduction(const CSpell & spell, const battle::Unit * target,
+	const IBonusBearer * bearer, int64_t raw, int ignoreSpellDamageReductionPercent,
+	int magicalDamageReductionBasisPoints, int perkMagicalDamageReductionBasisPoints,
+	bool useIndependentMagicalDamageReduction, bool useFractionalMagicalDamageReduction,
+	const std::vector<int> & independentPenetrationsPercent);
 
 }

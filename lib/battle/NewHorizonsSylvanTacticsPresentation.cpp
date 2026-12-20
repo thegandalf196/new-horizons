@@ -1,8 +1,13 @@
 /* Part of VCMI / New Horizons. GPL v2.0 or later; see license.txt. */
 #include "StdInc.h"
 #include "NewHorizonsSylvanTactics.h"
+#include "NewHorizonsSylvanTacticsRevision.h"
+#include "NewHorizonsSylvanAmbush.h"
+#include "NewHorizonsSylvanTacticsV2.h"
 #include "CBattleInfoCallback.h"
 #include "IBattleState.h"
+#include "resistance/ResistanceAttackPreparation.h"
+#include "../combatScripts/IDamageCalculatorScript.h"
 #include "../entities/hero/NewHorizonsPerkRules.h"
 namespace newHorizonsSylvanTactics
 {
@@ -40,34 +45,70 @@ std::vector<std::pair<std::string, int>> speedContributions(const CBattleInfoCal
 	if(!tactics.enabled) return {};
 	std::vector<std::pair<std::string, int>> result;
 	const auto id = unit->unitId();
-	if(tactics.fleetfoot && (!tactics.activated.contains(id) || tactics.firstActivation == id))
+	if(tactics.fleetfootActive(id, 0, unit->waited()))
 		result.emplace_back("Fleetfoot", SylvanTacticsState::FLEETFOOT_SPEED);
 	if(tactics.redeploymentActivation == id) result.emplace_back("Quick Redeployment", SylvanTacticsState::REDEPLOYMENT_SPEED);
 	if(tactics.huntTriggered) result.emplace_back("Wild Hunt", SylvanTacticsState::HUNT_SPEED);
 	return result;
 }
-std::vector<std::pair<std::string, int>> rangedProtectionContributions(const CBattleInfoCallback & battle,
-	const battle::Unit * unit)
+namespace
 {
-	if(!ordinary(unit)) return {};
+/// The ranged cover of a unit, one call per cover in the order the damage
+/// multipliers are applied: visit(name, percent, coveringFire).
+template<typename Visit>
+void sylvanVisitRangedCover(const CBattleInfoCallback & battle, const battle::Unit * unit, Visit && visit)
+{
+	if(!ordinary(unit)) return;
 	const auto side = battle.playerToSide(battle.battleGetOwner(unit));
-	if(side != BattleSide::ATTACKER && side != BattleSide::DEFENDER) return {};
-	const auto tactics = battle.getBattle()->getSylvanLuckState(side).tactics;
-	std::vector<std::pair<std::string, int>> result;
+	if(side != BattleSide::ATTACKER && side != BattleSide::DEFENDER) return;
+	const auto state = battle.getBattle()->getSylvanLuckState(side);
+	const auto & tactics = state.tactics;
 	if(tactics.enabled && tactics.dappledCover && unit->waited()
-		&& !tactics.dappledExpired.contains(unit->unitId())) result.emplace_back("Dappled Cover", DAPPLED_COVER_REDUCTION_PERCENT);
+		&& !tactics.dappledExpired.contains(unit->unitId()))
+	{
+		// Policy 5 covers only a Waiting stack that did not hide, with 25%.
+		if(!newHorizonsSylvanAmbush::captured(newHorizonsSylvanTacticsV2::commandingHero(battle, unit)))
+			visit("Dappled Cover", DAPPLED_COVER_REDUCTION_PERCENT, false);
+		else if(!newHorizonsSylvanAmbush::concealed(unit))
+			visit("Dappled Cover", newHorizonsSylvanAmbush::DAPPLED_COVER_PERCENT, false);
+	}
 	for(auto provider : {BattleSide::ATTACKER, BattleSide::DEFENDER})
 		if(battle.getBattle()->getSylvanLuckState(provider).tactics.covered.contains(unit->unitId()))
 		{
-			result.emplace_back("Covering Fire", COVERING_FIRE_REDUCTION_PERCENT);
+			visit("Covering Fire", COVERING_FIRE_REDUCTION_PERCENT, true);
 			break;
 		}
+}
+/// Policy 4 Dappled Cover belongs to the recipient's own movement marker.
+int sylvanMovementCoverPercent(const battle::Unit * unit)
+{
+	return ordinary(unit) ? newHorizonsSylvanTacticsRevision::dappledCoverPercent(unit) : 0;
+}
+}
+std::vector<std::pair<std::string, int>> rangedProtectionContributions(const CBattleInfoCallback & battle,
+	const battle::Unit * unit)
+{
+	std::vector<std::pair<std::string, int>> result;
+	// The Ranged Resistance each cover gives, as the Resistance rules count it.
+	sylvanVisitRangedCover(battle, unit, [&result](const char * name, int percent, bool coveringFire)
+		{ result.emplace_back(name, resistance::rangedCoverBasisPoints(coveringFire, percent) / 100); });
 	return result;
 }
 std::vector<int> rangedProtection(const CBattleInfoCallback & battle, const battle::Unit * unit)
 {
 	std::vector<int> result;
-	for(const auto & [name, percent] : rangedProtectionContributions(battle, unit)) result.push_back(percent);
+	sylvanVisitRangedCover(battle, unit, [&result](const char *, int percent, bool) { result.push_back(percent); });
+	if(const int percent = sylvanMovementCoverPercent(unit)) result.push_back(percent);
 	return result;
+}
+void applyRangedProtection(const CBattleInfoCallback & battle, const battle::Unit * unit, DamageAttackInfo & payload)
+{
+	const auto apply = [&payload](const char *, int percent, bool coveringFire)
+	{
+		payload.sylvanDefenseMultipliers.push_back(100 - percent);
+		resistance::recordRangedCover(payload.resistanceFacts, coveringFire, percent);
+	};
+	sylvanVisitRangedCover(battle, unit, apply);
+	if(const int percent = sylvanMovementCoverPercent(unit)) apply(nullptr, percent, false);
 }
 }

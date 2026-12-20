@@ -6,7 +6,6 @@
 #include "../../PerkTestSetup.h"
 #include "BattleTestFixture.h"
 #include "../../battleAI/PurifyRuleFixtures.h"
-#include "../../../AI/BattleAI/StackWithBonuses.h"
 #include "../../../lib/CSkillHandler.h"
 #include "../../../lib/GameConstants.h"
 #include "../../../lib/GameLibrary.h"
@@ -24,7 +23,6 @@
 #include "../../../server/CGameHandler.h"
 #include "../../../server/battles/BattleProcessor.h"
 #include <vcmi/Environment.h>
-#include "../../../AI/BattleAI/HypotheticBattle.h"
 
 namespace
 {
@@ -175,16 +173,10 @@ protected:
 	void acceptedElementalShot(const std::string & creature)
 	{
 		prepare(true, creature);
+		const auto baseline = battle()->calculateDmgRange(shot()).damage;
 		surround();
 		ASSERT_FALSE(shot().physicalDamage);
 		ASSERT_DOUBLE_EQ(battle()->battleDeepFlankDamagePercent(shot()), 20.0);
-		DeepFlankEnvironment environment(gameState());
-		auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-		auto ordinary = std::make_shared<HypotheticBattle>(&environment, callback);
-		ordinary->getForUpdate(second->unitId())->setPosition(BattleHex(20));
-		BattleAttackInfo ordinaryShot(ordinary->getForUpdate(shooter->unitId()).get(),
-			ordinary->getForUpdate(target->unitId()).get(), 0, true);
-		const auto baseline = ordinary->calculateDmgRange(ordinaryShot).damage;
 		const auto predicted = battle()->calculateDmgRange(shot()).damage;
 		EXPECT_GT(predicted.min, baseline.min);
 		EXPECT_GT(predicted.max, baseline.max);
@@ -271,31 +263,6 @@ TEST_F(NewHorizonsDeepFlankTest, HostileControlAndRemovedContactDoNotCount)
 	EXPECT_DOUBLE_EQ(battle()->battleDeepFlankDamagePercent(shot()), 0.0);
 }
 
-TEST_F(NewHorizonsDeepFlankTest, DetachedMovedContactChangesRealDamageWithoutLeaking)
-{
-	prepare();
-	surround();
-	DeepFlankEnvironment environment(gameState());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	auto parent = std::make_shared<HypotheticBattle>(&environment, callback);
-	auto branch = std::make_shared<HypotheticBattle>(&environment, parent);
-	auto sibling = std::make_shared<HypotheticBattle>(&environment, parent);
-	BattleAttackInfo attack(branch->getForUpdate(shooter->unitId()).get(),
-		branch->getForUpdate(target->unitId()).get(), 0, true);
-	const auto enhanced = branch->calculateDmgRange(attack).damage;
-	branch->getForUpdate(second->unitId())->setPosition(BattleHex(20));
-	EXPECT_DOUBLE_EQ(branch->battleDeepFlankDamagePercent(attack), 0.0);
-	const auto ordinary = branch->calculateDmgRange(attack).damage;
-	EXPECT_GT(enhanced.min, ordinary.min);
-	EXPECT_GT(enhanced.max, ordinary.max);
-	BattleAttackInfo parentAttack(parent->getForUpdate(shooter->unitId()).get(),
-		parent->getForUpdate(target->unitId()).get(), 0, true);
-	EXPECT_DOUBLE_EQ(parent->battleDeepFlankDamagePercent(parentAttack), 20.0);
-	BattleAttackInfo siblingAttack(sibling->getForUpdate(shooter->unitId()).get(),
-		sibling->getForUpdate(target->unitId()).get(), 0, true);
-	EXPECT_DOUBLE_EQ(sibling->battleDeepFlankDamagePercent(siblingAttack), 20.0);
-	EXPECT_DOUBLE_EQ(battle()->battleDeepFlankDamagePercent(shot()), 20.0);
-}
 
 TEST_F(NewHorizonsDeepFlankTest, FormationFightingStopsMultiSideRangedPremium)
 {
@@ -370,129 +337,11 @@ TEST_F(NewHorizonsDeepFlankTest, AcceptedPhysicalShotUsesSharedEnhancedDamage)
 	EXPECT_GT(actual, 0);
 }
 
-TEST_F(NewHorizonsDeepFlankElementalTest, AcceptedMagogPrimaryShotUsesEnhancedFinalDamage)
-{
-	acceptedElementalShot("core:magog");
-}
-
-TEST_F(NewHorizonsDeepFlankElementalTest, AcceptedMagogSplashDeathRemovesCurrentContactPremium)
-{
-	prepare(true, "core:magog");
-	// Ordinary one-creature stacks make collateral death a range-bound premise,
-	// not a favorable damage roll or a directly manufactured casualty packet.
-	for(const auto hex : target->getSurroundingHexes())
-	{
-		if(!hex.isAvailable() || battle()->battleGetStackByPos(hex))
-			continue;
-		if(!first)
-			first = addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), hex, 1);
-		else
-		{
-			second = addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), hex, 1);
-			break;
-		}
-	}
-	ASSERT_NE(first, nullptr);
-	ASSERT_NE(second, nullptr);
-	beginCombat();
-	BattleSetActiveStack active;
-	active.battleID = BattleID(0);
-	active.stack = shooter->unitId();
-	active.reason = BattleUnitTurnReason::TURN_QUEUE;
-	gameHandler->sendAndApply(active);
-	ASSERT_TRUE(battle()->battleCanShoot(shooter, target->getPosition()));
-	ASSERT_FALSE(shot().physicalDamage);
-	ASSERT_EQ(battle()->battleShroudMeleeContactSideCount(shot()), 2);
-	ASSERT_DOUBLE_EQ(battle()->battleDeepFlankDamagePercent(shot()), 20.0);
-	for(const auto * contact : {first, second})
-	{
-		ASSERT_TRUE(contact->alive());
-		ASSERT_EQ(BattleHex::getDistance(contact->getPosition(), target->getPosition()), 1);
-		BattleAttackInfo collateral(shooter, contact, 0, true);
-		collateral.secondaryAttack = true;
-		ASSERT_DOUBLE_EQ(battle()->battleDeepFlankDamagePercent(collateral), 0.0);
-		// Even a halved minimum kills; no seed/chance/maximum-damage forcing.
-		ASSERT_GT(battle()->calculateDmgRange(collateral).damage.min / 2,
-			contact->getAvailableHealth());
-	}
-	const auto primaryRange = battle()->calculateDmgRange(shot()).damage;
-	ASSERT_LT(primaryRange.max * 2, target->getAvailableHealth());
-	const auto previousAttacks = server.attacks.size();
-	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0),
-		BattleAction::makeShotAttack(shooter, target)));
-	// Require the real server attack to contain both friendly splash casualties.
-	for(const auto * contact : {first, second})
-	{
-		bool recordedCollateral = false;
-		for(size_t i = previousAttacks; i < server.attacks.size(); ++i)
-		{
-			for(const auto & hit : server.attacks[i].bsa)
-			{
-				if(hit.attackerID == shooter->unitId() && hit.stackAttacked == contact->unitId())
-				{
-					EXPECT_TRUE(hit.isSecondary());
-					EXPECT_GT(hit.damageAmount, 0);
-					recordedCollateral = true;
-				}
-			}
-		}
-		ASSERT_TRUE(recordedCollateral);
-		ASSERT_FALSE(contact->alive());
-	}
-	ASSERT_TRUE(shooter->alive());
-	ASSERT_TRUE(target->alive());
-	const auto afterSplash = shot();
-	ASSERT_EQ(battle()->battleShroudMeleeContactSideCount(afterSplash), 0);
-	ASSERT_DOUBLE_EQ(battle()->battleDeepFlankDamagePercent(afterSplash), 0.0);
-	const auto ordinary = battle()->calculateDmgRange(afterSplash).damage;
-	EXPECT_GT(ordinary.min, 0);
-	// Fresh detached prediction must see the SAME surviving-state geometry.
-	// The first shot legitimately used the pre-hit premium; do not undo it.
-	DeepFlankEnvironment environment(gameState());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	auto preview = std::make_shared<HypotheticBattle>(&environment, callback);
-	BattleAttackInfo projected(preview->getForUpdate(shooter->unitId()).get(),
-		preview->getForUpdate(target->unitId()).get(), 0, true);
-	EXPECT_EQ(preview->battleShroudMeleeContactSideCount(projected), 0);
-	EXPECT_DOUBLE_EQ(preview->battleDeepFlankDamagePercent(projected), 0.0);
-	const auto projectedDamage = preview->calculateDmgRange(projected).damage;
-	EXPECT_EQ(projectedDamage.min, ordinary.min);
-	EXPECT_EQ(projectedDamage.max, ordinary.max);
-}
-
 TEST_F(NewHorizonsDeepFlankElementalTest, AcceptedLichPrimaryShotUsesEnhancedFinalDamage)
 {
 	acceptedElementalShot("core:lich");
 }
 
-TEST_F(NewHorizonsDeepFlankElementalTest, DetachedElementalContactRemovalChangesFinalDamageWithoutLeaking)
-{
-	prepare(true, "core:lich");
-	surround();
-	DeepFlankEnvironment environment(gameState());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	auto parent = std::make_shared<HypotheticBattle>(&environment, callback);
-	auto child = std::make_shared<HypotheticBattle>(&environment, parent);
-	auto sibling = std::make_shared<HypotheticBattle>(&environment, parent);
-	const auto attack = [&](const auto & branch)
-	{
-		return BattleAttackInfo(branch->getForUpdate(shooter->unitId()).get(),
-			branch->getForUpdate(target->unitId()).get(), 0, true);
-	};
-	const auto enhanced = child->calculateDmgRange(attack(child)).damage;
-	child->getForUpdate(second->unitId())->setPosition(BattleHex(20));
-	EXPECT_DOUBLE_EQ(child->battleDeepFlankDamagePercent(attack(child)), 0.0);
-	const auto ordinary = child->calculateDmgRange(attack(child)).damage;
-	EXPECT_GT(enhanced.min, ordinary.min);
-	EXPECT_GT(enhanced.max, ordinary.max);
-	for(const auto & branch : {parent, sibling})
-	{
-		EXPECT_DOUBLE_EQ(branch->battleDeepFlankDamagePercent(attack(branch)), 20.0);
-		EXPECT_EQ(branch->calculateDmgRange(attack(branch)).damage.min, enhanced.min);
-		EXPECT_EQ(branch->calculateDmgRange(attack(branch)).damage.max, enhanced.max);
-	}
-	EXPECT_DOUBLE_EQ(battle()->battleDeepFlankDamagePercent(shot()), 20.0);
-}
 
 TEST_F(NewHorizonsDeepFlankElementalTest, UnselectedElementalPrimaryHasNoPremium)
 {
@@ -501,44 +350,3 @@ TEST_F(NewHorizonsDeepFlankElementalTest, UnselectedElementalPrimaryHasNoPremium
 	EXPECT_DOUBLE_EQ(battle()->battleDeepFlankDamagePercent(shot()), 0.0);
 }
 
-TEST_F(NewHorizonsDeepFlankElementalTest, ElementalCollateralAndNonShotHaveNoPremium)
-{
-	prepare(true, "core:magog");
-	surround();
-	ASSERT_DOUBLE_EQ(battle()->battleDeepFlankDamagePercent(shot()), 20.0);
-	auto secondary = shot();
-	secondary.secondaryAttack = true;
-	EXPECT_DOUBLE_EQ(battle()->battleDeepFlankDamagePercent(secondary), 0.0);
-	DeepFlankEnvironment environment(gameState());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	auto branch = std::make_shared<HypotheticBattle>(&environment, callback);
-	BattleAttackInfo projected(branch->getForUpdate(shooter->unitId()).get(),
-		branch->getForUpdate(target->unitId()).get(), 0, true);
-	projected.secondaryAttack = true;
-	const auto before = branch->calculateDmgRange(projected).damage;
-	branch->getForUpdate(second->unitId())->setPosition(BattleHex(20));
-	const auto after = branch->calculateDmgRange(projected).damage;
-	EXPECT_EQ(before.min, after.min);
-	EXPECT_EQ(before.max, after.max);
-	auto nonShot = shot();
-	nonShot.shooting = false;
-	EXPECT_DOUBLE_EQ(battle()->battleDeepFlankDamagePercent(nonShot), 0.0);
-}
-
-TEST_F(NewHorizonsDeepFlankElementalTest, AbsentCapturedMagicRetainsHistoricalPhysicalOnlyScope)
-{
-	context = 0;
-	prepare(true, "core:magog");
-	surround();
-	ASSERT_FALSE(newHorizonsMagic::rulesActive(battle()->getMagicRules()));
-	EXPECT_DOUBLE_EQ(battle()->battleDeepFlankDamagePercent(shot()), 0.0);
-}
-
-TEST_F(NewHorizonsDeepFlankElementalTest, SavedV2RetainsHistoricalPhysicalOnlyScope)
-{
-	context = 2;
-	prepare(true, "core:lich");
-	surround();
-	ASSERT_EQ(battle()->getMagicRules()["rulesetVersion"].Integer(), 2);
-	EXPECT_DOUBLE_EQ(battle()->battleDeepFlankDamagePercent(shot()), 0.0);
-}

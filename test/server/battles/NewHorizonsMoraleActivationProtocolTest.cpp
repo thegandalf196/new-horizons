@@ -3,6 +3,7 @@
  * License: GNU General Public License v2.0 or later; see license.txt.
  */
 #include "StdInc.h"
+#include "../../OriginalDataRequirement.h"
 #include "BattleTestFixture.h"
 #include "../../../lib/GameSettings.h"
 #include "../../../lib/CStack.h"
@@ -24,13 +25,6 @@ UnitChanges markedUpdate()
 	update.data["state"]["hadMorale"].Bool() = true;
 	update.data["state"]["moraleExtraActivation"].Bool() = true;
 	return update;
-}
-template<typename Pack> void rejectsBeforePrefix(Pack & pack)
-{
-	CMemorySerializer wire;
-	wire.oser.version = ESerializationVersion::NEW_HORIZONS_IMPLOSION;
-	EXPECT_THROW(wire.oser & pack, std::runtime_error);
-	EXPECT_TRUE(wire.extractBuffer().empty());
 }
 class CorruptMoraleWriter
 {
@@ -56,43 +50,23 @@ protected:
 };
 }
 
-TEST(NewHorizonsMoraleActivationProtocolRulesTest, EveryOwningUnitEnvelopeRejectsOldWriterBeforePrefix)
-{
-	auto update = markedUpdate();
-	rejectsBeforePrefix(update);
-	BattleUnitsChanged units; units.battleID = BattleID(0); units.changedStacks.push_back(update);
-	rejectsBeforePrefix(units);
-	BattleStackAttacked hit; hit.newState = update;
-	rejectsBeforePrefix(hit);
-	BattleAttack attack; attack.battleID = BattleID(0); attack.attackerChanges = units;
-	rejectsBeforePrefix(attack);
-	attack.attackerChanges.changedStacks.clear(); attack.bsa.push_back(hit);
-	rejectsBeforePrefix(attack);
-	StacksInjured injuries; injuries.battleID = BattleID(0); injuries.stacks.push_back(hit);
-	rejectsBeforePrefix(injuries);
-}
-
 TEST(NewHorizonsMoraleActivationProtocolRulesTest, CurrentPacketRoundTripPreservesExactOrigin)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	auto update = markedUpdate();
 	const auto originalPayload = update.data;
 	ASSERT_EQ(originalPayload["state"].Struct().size(), 2u);
-	// Existing UnitChanges preflights use non-const lookup for these optional
-	// histories, materializing null defaults before h & data. Model exactly that
-	// normalization; full variant equality still detects any added/lost/retagged value.
-	auto expectedPayload = originalPayload;
-	expectedPayload["state"]["veteranPhysicalDamageSinceActivation"] = JsonNode();
-	expectedPayload["state"]["activationMovementBonus"] = JsonNode();
+	// The const serialization preflight must not insert absent history fields.
 	BattleUnitsChanged source; source.battleID = BattleID(0); source.changedStacks.push_back(update);
 	CMemorySerializer wire;
 	ASSERT_NO_THROW(wire.oser & source);
 	EXPECT_EQ(update.data, originalPayload);
-	EXPECT_EQ(source.changedStacks.front().data, expectedPayload);
+	EXPECT_EQ(source.changedStacks.front().data, originalPayload);
 	BattleUnitsChanged restored;
 	ASSERT_NO_THROW(wire.iser & restored);
 	ASSERT_EQ(restored.changedStacks.size(), 1u);
 	const auto & decoded = restored.changedStacks.front();
-	EXPECT_EQ(decoded.data, expectedPayload);
+	EXPECT_EQ(decoded.data, originalPayload);
 	EXPECT_EQ(decoded.id, update.id);
 	EXPECT_EQ(decoded.operation, update.operation);
 	EXPECT_EQ(decoded.healthDelta, update.healthDelta);
@@ -142,7 +116,6 @@ TEST_F(NewHorizonsMoraleActivationProtocolTest, BattleStartRejectsCapturedNonleg
 	BattleStart source; source.battleID = BattleID(0);
 	source.info = battleStartFixture::snapshot(*battle(), gameState().get());
 	ASSERT_EQ(source.info->getMoraleExtraDamagePercent(), 75);
-	rejectsBeforePrefix(source);
 	CMemorySerializer current;
 	ASSERT_NO_THROW(current.oser & source);
 	current.iser.cb = gameState().get();

@@ -9,11 +9,14 @@
 #include "../../CSkillHandler.h"
 #include "../../callback/IGameInfoCallback.h"
 #include "../../mapObjects/CGHeroInstance.h"
+#include "LeadershipModeContent.h"
 namespace newHorizonsHeroes
 {
 bool isValidLevelUpSkillChoice(const IGameInfoCallback & info, const CGHeroInstance * hero, SecondarySkill skill)
 {
 	if(!hero || skill == SecondarySkill::NONE)
+		return false;
+	if(leadershipModeContent::hidesSkill(info.getLeadershipMode(), skill))
 		return false;
 
 	const auto * rules = hero->compiledDevelopment();

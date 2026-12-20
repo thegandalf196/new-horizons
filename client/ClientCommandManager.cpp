@@ -108,7 +108,7 @@ void ClientCommandManager::handleGoSoloCommand()
 		{
 			if(color.isValidPlayer() && GAME->server().client->gameInfo().getStartInfo()->playerInfos.at(color).isControlledByHuman())
 			{
-				auto AiToGive = GAME->server().client->aiNameForPlayer(*GAME->server().client->gameInfo().getPlayerSettings(color), false, false);
+				auto AiToGive = GAME->server().client->aiNameForPlayer(*GAME->server().client->gameInfo().getPlayerSettings(color), false);
 				printCommandMessage("Player " + color.toString() + " will be lead by " + AiToGive, ELogLevel::INFO);
 				GAME->server().client->installNewPlayerInterface(AIFactory::createAdventureAI(AiToGive), color);
 			}
@@ -161,28 +161,6 @@ void ClientCommandManager::handleControlaiCommand(std::istringstream& singleWord
 	ENGINE->windows().totalRedraw();
 	if(color != PlayerColor::NEUTRAL)
 		giveTurn(color);
-}
-
-void ClientCommandManager::handleSetBattleAICommand(std::istringstream& singleWordBuffer)
-{
-	std::string aiName;
-	singleWordBuffer >> aiName;
-
-	printCommandMessage("Will try loading that AI to see if it is correct name...\n");
-	try
-	{
-		if(auto ai = AIFactory::createBattleAI(aiName)) //test that given AI is indeed available... heavy but it is easy to make a typo and break the game
-		{
-			Settings neutralAI = settings.write["ai"]["combatNeutralAI"];
-			neutralAI->String() = aiName;
-			printCommandMessage("Setting changed, from now the battle ai will be " + aiName + "!\n");
-		}
-	}
-	catch(std::exception &e)
-	{
-		printCommandMessage("Failed opening " + aiName + ": " + e.what(), ELogLevel::WARN);
-		printCommandMessage("Setting not changed, AI not found or invalid!", ELogLevel::WARN);
-	}
 }
 
 void ClientCommandManager::handleRedrawCommand()
@@ -672,9 +650,6 @@ void ClientCommandManager::processCommand(const std::string & message, bool call
 
 	else if(commandName == "controlai")
 		handleControlaiCommand(singleWordBuffer);
-
-	else if(commandName == "setBattleAI")
-		handleSetBattleAICommand(singleWordBuffer);
 
 	else if(commandName == "antilag")
 		handleAntilagCommand(singleWordBuffer);

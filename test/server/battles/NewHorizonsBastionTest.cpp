@@ -11,9 +11,6 @@
 #include "HeroCommandFixture.h"
 #include "../../hero/NewHorizonsHeroRulesFixture.h"
 
-#include "../../../AI/BattleAI/AttackPossibility.h"
-#include "../../../AI/BattleAI/BattleExchangeVariant.h"
-#include "../../../AI/BattleAI/StackWithBonuses.h"
 #include "../../../lib/GameConstants.h"
 #include "../../../lib/GameSettings.h"
 #include "../../../lib/battle/BattleHexArray.h"
@@ -37,7 +34,6 @@
 #include <utility>
 #include <vector>
 #include <vcmi/Environment.h>
-#include "../../../AI/BattleAI/HypotheticBattle.h"
 
 namespace
 {
@@ -413,92 +409,6 @@ TEST_F(NewHorizonsBastionTest, HoldTheLineProtectsItsStacksWithoutMakingThemDefe
 	expectBastionDamageWithinFinalFloor(*firstDamage, unprotectedDamage);
 }
 
-TEST_F(NewHorizonsBastionTest, DetachedAttackProjectionSpendsItsFirstHitWithoutChangingLiveState)
-{
-	startGame();
-	selectBastion(defenderSideHero);
-	startBattle();
-	removeDeployedUnits();
-	auto * defender = addStack(BattleSide::DEFENDER, creatureByName("core:angel"), BattleHex(81), 1000);
-	ASSERT_NE(defender, nullptr);
-	auto attackers = addAdjacentAttackers(BattleSide::ATTACKER, creatureByName("core:pikeman"),
-		defender->getPosition(), 100, 2);
-	ASSERT_EQ(attackers.size(), 2u);
-	std::vector<const CStack *> participants{defender};
-	for(auto * attacker : attackers)
-	{
-		forceMaximumDamage(attacker);
-		participants.push_back(attacker);
-	}
-	expectDistinctAccessibleFootprints(participants);
-	blockRetaliation(defender);
-	beginCombat();
-	ASSERT_TRUE(defendThroughValidatedAction(defender));
-	battle()->activeStack = attackers[0]->unitId();
-
-	const auto liveDefenderHealth = defender->getAvailableHealth();
-	const auto liveFirstAttackerHealth = attackers[0]->getAvailableHealth();
-	const auto liveSecondAttackerHealth = attackers[1]->getAvailableHealth();
-	EXPECT_EQ(defender->acquireState()->armorerBastionRound, -1);
-
-	BastionTestEnvironment environment(gameState());
-	// The spectator callback is the authoritative mechanic oracle; a player-scoped view hides the opposing hero perks.
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor::SPECTATOR);
-	ASSERT_NE(callback->battleGetFightingHero(BattleSide::DEFENDER), nullptr);
-	auto model = std::make_shared<HypotheticBattle>(&environment, callback);
-	auto projectedFirstAttacker = model->getForUpdate(attackers[0]->unitId());
-	auto projectedDefender = model->getForUpdate(defender->unitId());
-	const auto currentRound = battle()->getRound();
-	ASSERT_TRUE(model->battleHasBastionProtection(projectedDefender.get()));
-
-	DamageCache firstDamageCache;
-	firstDamageCache.buildDamageCache(model, BattleSide::ATTACKER);
-	const auto first = AttackPossibility::evaluate(BattleAttackInfo(
-		projectedFirstAttacker.get(), projectedDefender.get(), 0, false),
-		projectedFirstAttacker->getPosition(), firstDamageCache, model);
-	ASSERT_NE(first.effectPreview, nullptr);
-	const auto firstTargetState = std::find_if(first.affectedUnits.begin(), first.affectedUnits.end(),
-		[defender](const auto & unit) { return unit->unitId() == defender->unitId(); });
-	ASSERT_NE(firstTargetState, first.affectedUnits.end());
-	const auto firstProjectedDamage = projectedDefender->getAvailableHealth()
-		- (*firstTargetState)->getAvailableHealth();
-	ASSERT_GT(firstProjectedDamage, 0);
-	EXPECT_EQ((*firstTargetState)->armorerBastionRound, currentRound);
-	const auto * firstPreviewTarget = first.effectPreview->battleGetUnitByID(defender->unitId());
-	ASSERT_NE(firstPreviewTarget, nullptr);
-	EXPECT_FALSE(first.effectPreview->battleHasBastionProtection(firstPreviewTarget));
-	EXPECT_EQ(defender->acquireState()->armorerBastionRound, -1)
-		<< "Evaluating a forecast must not spend the authoritative marker";
-
-	BattleExchangeVariant exchange;
-	exchange.trackAttack(first, model, firstDamageCache);
-	auto committedDefender = model->getForUpdate(defender->unitId());
-	EXPECT_EQ(committedDefender->armorerBastionRound, currentRound)
-		<< "The detached exchange replay carries the first-hit marker forward";
-	EXPECT_FALSE(model->battleHasBastionProtection(committedDefender.get()));
-
-	DamageCache secondDamageCache;
-	secondDamageCache.buildDamageCache(model, BattleSide::ATTACKER);
-	auto projectedSecondAttacker = model->getForUpdate(attackers[1]->unitId());
-	const auto defenderHealthBeforeSecond = committedDefender->getAvailableHealth();
-	const auto second = AttackPossibility::evaluate(BattleAttackInfo(
-		projectedSecondAttacker.get(), committedDefender.get(), 0, false),
-		projectedSecondAttacker->getPosition(), secondDamageCache, model);
-	const auto secondTargetState = std::find_if(second.affectedUnits.begin(), second.affectedUnits.end(),
-		[defender](const auto & unit) { return unit->unitId() == defender->unitId(); });
-	ASSERT_NE(secondTargetState, second.affectedUnits.end());
-	const auto secondProjectedDamage = defenderHealthBeforeSecond
-		- (*secondTargetState)->getAvailableHealth();
-	ASSERT_GT(secondProjectedDamage, 0);
-	EXPECT_EQ((*secondTargetState)->armorerBastionRound, currentRound);
-	expectBastionDamageWithinFinalFloor(firstProjectedDamage, secondProjectedDamage);
-
-	EXPECT_EQ(defender->getAvailableHealth(), liveDefenderHealth);
-	EXPECT_EQ(attackers[0]->getAvailableHealth(), liveFirstAttackerHealth);
-	EXPECT_EQ(attackers[1]->getAvailableHealth(), liveSecondAttackerHealth);
-	EXPECT_EQ(defender->acquireState()->armorerBastionRound, -1)
-		<< "Projected first-hit consumption remains on the detached branch";
-}
 
 TEST_F(NewHorizonsBastionTest, UnitStateCopyAndLegacyJsonPreserveCompatibleRoundDefaults)
 {

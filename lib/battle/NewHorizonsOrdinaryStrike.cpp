@@ -67,6 +67,7 @@ EffectPlan plan(const CBattleInfoCallback & battle, const BattleAttackInfo & att
 	{
 		result.target = attack.defender->unitId();
 		result.remove = newHorizonsCoordinatedMarks::consumed(battle, attack);
+		result.add = newHorizonsCoordinatedMarks::remaining(battle, attack);
 	}
 	if(!attack.attacker || !attack.defender || !attack.attacker->alive()
 		|| !attack.defender->alive() || attack.attacker->isGhost() || attack.defender->isGhost()

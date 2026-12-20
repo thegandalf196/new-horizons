@@ -9,6 +9,8 @@
  */
 #include "StdInc.h"
 #include "BattleFieldController.h"
+#include "BattleForecastBadgesView.h"
+#include "BattleTacticalIndicators.h"
 
 #include "BattleActionsController.h"
 #include "BattleEffectsController.h"
@@ -18,12 +20,16 @@
 #include "BattleProjectileController.h"
 #include "CreatureAnimation.h"
 #include "BattleRenderer.h"
+#include "BattleTideOrb.h"
 #include "BattleSiegeController.h"
 #include "BattleStacksController.h"
 #include "BattleWindow.h"
 #include "NewHorizonsProtectLink.h"
 #include "NewHorizonsHoldAnchor.h"
 #include "../../lib/battle/NewHorizonsBattlecraft.h"
+#include "../../lib/battle/NewHorizonsArchery.h"
+#include "../../lib/battle/NewHorizonsOpportunityAttack.h"
+#include "../../lib/battle/BattleMovementQuery.h"
 
 #include "../CPlayerInterface.h"
 #include "../GameEngine.h"
@@ -144,6 +150,7 @@ BattleFieldController::BattleFieldController(BattleInterface & owner):
 {
 	OBJECT_CONSTRUCTION;
 
+	tideOrb = std::make_shared<BattleTideOrb>(owner);
 	//preparing cells and hexes
 	cellBorder = ENGINE->renderHandler().loadImage(ImagePath::builtin("CCELLGRD.BMP"), EImageBlitMode::COLORKEY);
 	cellShade = ENGINE->renderHandler().loadImage(ImagePath::builtin("CCELLSHD.BMP"), EImageBlitMode::SIMPLE);
@@ -255,6 +262,16 @@ void BattleFieldController::gesturePanning(const Point & initialPosition, const 
 void BattleFieldController::mouseMoved(const Point & cursorPosition, const Point & lastUpdateDistance)
 {
 	currentAttackOriginPoint = cursorPosition;
+	// The tide orb sits in the sky above every hex: hovering it is never a hex hover.
+	const bool overTideOrb = tideOrb->contains(cursorPosition, pos.topLeft());
+	if(overTideOrb)
+	{
+		hoveredHex = BattleHex::INVALID;
+		owner.actionsController->onHoverEnded();
+	}
+	tideOrb->hover(overTideOrb);
+	if(overTideOrb)
+		return;
 
 	// hex rects of the bottom rows extend under the command panel, so only treat the cursor as hovering a hex
 	// when it is actually over the battlefield - otherwise hovering the panel leaks a unit range highlight.
@@ -295,7 +312,18 @@ void BattleFieldController::clickPressed(const Point & cursorPosition)
 
 void BattleFieldController::showPopupWindow(const Point & cursorPosition)
 {
+	if(tideOrb->contains(cursorPosition, pos.topLeft()))
+	{
+		tideOrb->showPopup();
+		return;
+	}
 	BattleHex selectedHex = getHoveredHex();
+	// The Cart prop answers right-clicks only; a unit, a tower or a pending spell takes precedence.
+	if(!owner.getBattle()->battleGetUnitByPos(selectedHex, true) && !owner.actionsController->heroSpellcastingModeActive()
+		&& !owner.actionsController->creatureSpellcastingModeActive())
+		for(const auto & hero : {owner.attackingHero, owner.defendingHero})
+			if(hero && hero->showCartPopup(cursorPosition))
+				return;
 
 	if (selectedHex != BattleHex::INVALID)
 		owner.actionsController->onHexRightClicked(selectedHex);
@@ -309,6 +337,7 @@ void BattleFieldController::renderBattlefield(Canvas & canvas)
 	Canvas clippedCanvas(canvas, renderPos);
 
 	showBackground(clippedCanvas);
+	tideOrb->render(clippedCanvas);
 	showHoldTheLineAnchors(clippedCanvas);
 	showProtectLinks(clippedCanvas);
 
@@ -317,6 +346,7 @@ void BattleFieldController::renderBattlefield(Canvas & canvas)
 	renderer.execute(clippedCanvas);
 	showChainLightningPreviewNumbers(clippedCanvas);
 	showDemonicGateReservations(clippedCanvas);
+	battleForecastBadges::draw(clippedCanvas, owner, ENGINE->getCursorPosition() - renderPos.topLeft());
 
 	owner.projectilesController->render(clippedCanvas);
 }
@@ -515,6 +545,7 @@ void BattleFieldController::redrawBackgroundWithHexes()
 	// which must not take the GL context away from the rendering thread.
 	backgroundNeedsRebuild = true;
 	reachability.invalidate();
+	meleeReachability.invalidate();
 	teleportPreviewNeedsRefresh = true;
 }
 
@@ -523,7 +554,7 @@ const BattleHexArray & BattleFieldController::getAvailableHexes() const
 	const auto * activeStack = owner.stacksController->getActiveStack();
 	return reachability.get(activeStack, [this, activeStack]
 	{
-		return owner.getBattle()->battleGetAvailableHexes(activeStack, false);
+		return battle::availableMovementActionHexes(*owner.getBattle(), *activeStack);
 	});
 }
 
@@ -534,6 +565,7 @@ void BattleFieldController::rebuildBackgroundWithHexes()
 
 	const CStack *activeStack = owner.stacksController->getActiveStack();
 	const auto & availableHexes = getAvailableHexes();
+	updateTacticalIndicators();
 
 	// prepare background graphic with hexes and shaded hexes
 	backgroundWithHexes->draw(background, Point(0,0));
@@ -550,7 +582,7 @@ void BattleFieldController::rebuildBackgroundWithHexes()
 			//shade occupiable and attackable hexes
 			if (occupiableHexes.contains(hex) ||
 				(owner.getBattle()->battleCanAttackUnitAction(activeStack, owner.getBattle()->battleGetStackByPos(hex, true)) &&
-					owner.getBattle()->battleCanAttackHex(availableHexes, activeStack, hex)) ||
+					owner.getBattle()->battleCanAttackHex(getMeleeSourceHexes(), activeStack, hex)) ||
 				(owner.getBattle()->battleGetStackByPos(hex, true) &&
 					owner.getBattle()->battleCanShootAction(activeStack, hex)))
 				showHighlightedHex(*backgroundWithHexes, cellShade, hex, false);
@@ -603,6 +635,10 @@ BattleHexArray BattleFieldController::getMovementRangeForHoveredStack()
 		return BattleHexArray();
 
 	auto hoveredStack = getHoveredStack();
+	if(hoveredStack == owner.stacksController->getActiveStack()
+		&& hoveredStack && hoveredStack->hasMovedThisActivation()
+		&& hoveredStack->pursuitMovementRemaining <= 0 && !hoveredStack->dreadCavalryState.pending)
+		return {};
 	return hoveredStack ? owner.getBattle()->battleGetOccupiableHexes(hoveredStack, true) : BattleHexArray();
 }
 
@@ -678,27 +714,6 @@ BattleHexArray BattleFieldController::getHighlightedHexesForSpellRange()
 	return result;
 }
 
-void BattleFieldController::showChainLightningPreviewNumbers(Canvas & canvas)
-{
-	const auto & preview = owner.actionsController->getChainLightningPreview();
-	if(!preview.active)
-		return;
-
-	for(const auto & recipient : preview.recipients)
-	{
-		if(!recipient.position.isValid())
-			continue;
-
-		const auto hexRect = hexPositionLocal(recipient.position);
-		const auto text = std::to_string(recipient.hopNumber);
-		const int badgeWidth = std::max(15, static_cast<int>(text.size()) * 6 + 6);
-		const Rect badge(hexRect.x + 2, hexRect.y + hexRect.h - 15, badgeWidth, 13);
-		canvas.drawColor(badge, ColorRGBA(32, 20, 12, 245));
-		canvas.drawBorder(badge, ColorRGBA(220, 184, 105, 255));
-		canvas.drawText(badge.center(), EFonts::FONT_TINY, Colors::YELLOW, ETextAlignment::CENTER, text);
-	}
-}
-
 BattleHexArray BattleFieldController::getHighlightedHexesForMovementTarget()
 {
 	const CStack * stack = owner.stacksController->getActiveStack();
@@ -711,7 +726,8 @@ BattleHexArray BattleFieldController::getHighlightedHexesForMovementTarget()
 	auto hoveredStack = owner.getBattle()->battleGetStackByPos(hoveredHex, false);
 
 	bool canReach = owner.getBattle()->battleCanAttackHex(availableHexes, stack, hoveredHex);
-	bool canAttack = canReach && (owner.getBattle()->battleCanAttackUnitAction(stack, hoveredStack));
+	bool canAttack = owner.getBattle()->battleCanAttackHex(getMeleeSourceHexes(), stack, hoveredHex)
+		&& owner.getBattle()->battleCanAttackUnitAction(stack, hoveredStack);
 	bool adjacentSpellCaster = stack->hasBonusOfType(BonusType::ADJACENT_SPELLCASTER) && stack->canCast();
 	bool canCastAdjacentSpell = false;
 	if (canReach && adjacentSpellCaster && hoveredStack)
@@ -733,7 +749,7 @@ BattleHexArray BattleFieldController::getHighlightedHexesForMovementTarget()
 	if(canAttack || canCastAdjacentSpell)
 	{
 		const bool allowLongWeapon = owner.actionsController->currentActionUsesLongWeapon(hoveredHex);
-		BattleHex fromHex = owner.getBattle()->fromWhichHexAttack(stack, hoveredHex, selectAttackDirection(hoveredHex), allowLongWeapon);
+		BattleHex fromHex = owner.getBattle()->fromWhichHexAttack(stack, hoveredHex, selectAttackDirection(hoveredHex, canAttack), allowLongWeapon);
 		assert(fromHex.isValid());
 		if(stack->doubleWide())
 			return {fromHex, stack->occupiedHex(fromHex)};
@@ -861,41 +877,138 @@ void BattleFieldController::calculateRangeLimitAndHighlightImages(uint8_t distan
 		rangeLimitHexesHighlights = calculateRangeLimitHighlightImages(rangeLimitNeighbourDirections, rangeLimitImages);
 }
 
+void BattleFieldController::updateTacticalIndicators()
+{
+	fullDamageHexes.clear();
+	halfDamageHexes.clear();
+	opportunityThreatHexes.clear();
+	const auto * active = owner.stacksController->getActiveStack();
+	const auto battle = owner.getBattle();
+	if(!active || !active->alive() || !active->getPosition().isAvailable() || battle->battleTacticDist())
+		return;
+
+	const bool canShoot = active->canShoot();
+	const bool canShootEmptyRange = battle->battleCanShoot(active);
+	const auto * hero = battle->battleGetOwnerHero(active);
+	const bool highArc = newHorizonsArchery::isOrdinaryPhysicalShooter(active)
+		&& newHorizonsArchery::hasHighArc(hero);
+	const bool canMove = active->canMove()
+		&& (!active->hasMovedThisActivation() || active->pursuitMovementRemaining > 0 || active->dreadCavalryState.pending)
+		&& !newHorizonsOpportunityAttack::moverExempt(*battle, *active, false);
+	const auto threats = battle->battleAliveUnits();
+	for(int index = 0; index < GameConstants::BFIELD_SIZE; ++index)
+	{
+		const BattleHex hex(index);
+		if(!hex.isAvailable())
+			continue;
+		const auto * target = battle->battleGetUnitByPos(hex, true);
+		const bool inRange = BattleHex::getDistance(active->getPosition(), hex) <= active->getShootingRangeDistance();
+		if(canShoot && (target ? battle->battleCanShootAction(active, hex) : (canShootEmptyRange && inRange)))
+		{
+			const bool adjacent = target && battle->isMeleeAttackPossible(active, target);
+			const bool targetCaller = target && newHorizonsArchery::hasTargetCaller(hero)
+				&& battle->battleIsTargetedRangedCommand(active, target, true, false);
+			const bool penalty = (adjacent && !newHorizonsArchery::hasPointBlankShot(hero))
+				|| (!adjacent && battle->battleHasDistancePenalty(active, active->getPosition(), hex))
+				|| (!highArc && !targetCaller && battle->battleHasWallPenalty(active, active->getPosition(), hex));
+			(penalty ? halfDamageHexes : fullDamageHexes).insert(hex);
+		}
+		if(canMove)
+		{
+			for(const auto * threat : threats)
+			{
+				if(threat && newHorizonsOpportunityAttack::threatensFrom(*battle, *threat, *active, hex))
+				{
+					opportunityThreatHexes.insert(hex);
+					break;
+				}
+			}
+		}
+	}
+}
+
+void BattleFieldController::showHexOutline(Canvas & canvas, const BattleHexArray & region, BattleHex hex, const ColorRGBA & color, bool dashed)
+{
+	const auto bounds = hexPositionLocal(hex);
+	const int width = bounds.w - 1;
+	const int height = bounds.h - 1;
+	const int inset = dashed ? 5 : 2;
+	const std::array<Point, 6> corners{{
+		{width / 2, inset}, {width - inset, height / 4},
+		{width - inset, height * 3 / 4}, {width / 2, height - inset},
+		{inset, height * 3 / 4}, {inset, height / 4}
+	}};
+	for(size_t edge = 0; edge < corners.size(); ++edge)
+	{
+		if(!battleTacticalIndicators::boundaryEdge(region, hex, edge))
+			continue;
+		const Point from = bounds.topLeft() + corners[edge];
+		const Point to = bounds.topLeft() + corners[(edge + 1) % corners.size()];
+		const Point delta = to - from;
+		const ColorRGBA backing(28, 20, 12, 220);
+		// Two coloured pixels over a dark one keep the contour readable on bright terrain.
+		const Point step = std::abs(delta.x) < std::abs(delta.y) ? Point(1, 0) : Point(0, 1);
+		const auto stroke = [&](const Point & start, const Point & end)
+		{
+			canvas.drawLine(start + step * 2, end + step * 2, backing, backing);
+			canvas.drawLine(start + step, end + step, color, color);
+			canvas.drawLine(start, end, color, color);
+		};
+		if(dashed)
+		{
+			for(int part : {0, 2})
+				stroke(from + Point(delta.x * part / 3, delta.y * part / 3),
+					from + Point(delta.x * (part + 1) / 3, delta.y * (part + 1) / 3));
+		}
+		else
+		{
+			stroke(from, to);
+		}
+	}
+}
+
+void BattleFieldController::showTacticalIndicators(Canvas & canvas)
+{
+	if(!owner.stacksController->getActiveStack())
+		return;
+	if(!battleTacticalIndicators::showOrdinaryIndicators(
+		owner.actionsController->heroSpellcastingModeActive(),
+		owner.actionsController->creatureSpellcastingModeActive(),
+		owner.actionsController->heroOrderTargetingModeActive(), owner.getBattle()->battleTacticDist() != 0))
+		return;
+	for(const auto hex : fullDamageHexes)
+		showHexOutline(canvas, fullDamageHexes, hex, ColorRGBA(96, 208, 96, 235), false);
+	for(const auto hex : halfDamageHexes)
+		showHexOutline(canvas, halfDamageHexes, hex, ColorRGBA(240, 200, 64, 235), false);
+	for(const auto hex : opportunityThreatHexes)
+		showHexOutline(canvas, opportunityThreatHexes, hex, ColorRGBA(224, 72, 48, 240), true);
+}
+
 void BattleFieldController::showHighlightedHexes(Canvas & canvas)
 {
 	// A selected Teleport unit exposes every legal destination even while the
 	// pointer is outside the field. Do not rebuild prediction on mouse motion.
 	if(showTeleportDestinationHexes(canvas))
 		return;
-	// Skirmisher is a player-directed two-click choice: first mark an enemy,
-	// then pick any legal half-Speed firing position. Keep these candidates
-	// distinct from the ordinary direct-shot and melee actions.
 	if(owner.actionsController->skirmisherActionModeActive())
 	{
 		const auto & targets = owner.actionsController->getSkirmisherLegalTargetHexes();
-		for(const auto & hex : targets)
-			showHighlightedHex(canvas, cellShade, hex, true);
 		const auto & firingHexes = owner.actionsController->getSkirmisherLegalFiringHexes();
-		for(const auto & hex : firingHexes)
-			showHighlightedHex(canvas, cellShade, hex, true);
+		for(const auto & hex : targets) showHighlightedHex(canvas, cellShade, hex, true);
+		for(const auto & hex : firingHexes) showHighlightedHex(canvas, cellShade, hex, true);
 		const auto hovered = getHoveredHex();
 		if(hovered.isValid() && (vstd::contains(targets, hovered) || vstd::contains(firingHexes, hovered)))
 			showHighlightedHex(canvas, cellUnitMovementHighlight, hovered, false);
 		return;
 	}
-	// Canonical Land Mine and saved-marker Quicksand share an ordered placement
-	// selector. Keep candidates and selected cells visually distinct from
-	// movement/attack shadows, including when the pointer leaves the battlefield.
 	if(owner.actionsController->repeatedPlacementModeActive())
 	{
 		for(const auto & hex : owner.actionsController->getRepeatedPlacementLegalHexes())
 			showHighlightedHex(canvas, cellShade, hex, true);
-
 		const auto hoveredHex = getHoveredHex();
 		if(hoveredHex.isValid() && owner.actionsController->repeatedPlacementHexIsLegal(hoveredHex)
 			&& !owner.actionsController->repeatedPlacementHexIsSelected(hoveredHex))
 			showHighlightedHex(canvas, cellShade, hoveredHex, false);
-
 		for(const auto & hex : owner.actionsController->getRepeatedPlacementSelectedHexes())
 			showHighlightedHex(canvas, cellUnitMovementHighlight, hex, false);
 		return;
@@ -992,6 +1105,16 @@ void BattleFieldController::showHighlightedHexes(Canvas & canvas)
 		return;
 	}
 
+	if(const auto [tentCandidates, tentEmphasis] = owner.actionsController->getTentTargetingHighlights(getHoveredHex());
+		!tentCandidates.empty() || !tentEmphasis.empty())
+	{
+		for(const auto & hex : tentCandidates) showHighlightedHex(canvas, cellShade, hex, true);
+		for(const auto & hex : tentEmphasis) showHighlightedHex(canvas, cellUnitMovementHighlight, hex, false);
+		return;
+	}
+
+	showTacticalIndicators(canvas);
+
 	BattleHexArray rangedFullDamageLimitHexes;
 	BattleHexArray shootingRangeLimitHexes;
 
@@ -1010,7 +1133,7 @@ void BattleFieldController::showHighlightedHexes(Canvas & canvas)
 		return;
 
 	// skip range limit calculations if unit hovered is not a shooter
-	if(hoveredStack && hoveredStack->isShooter())
+	if(hoveredStack && hoveredStack->isShooter() && hoveredStack != owner.stacksController->getActiveStack())
 	{
 		// calculate array with highlight images for ranged full damage limit
 		auto rangedFullDamageDistance = hoveredStack->getRangedFullDamageDistance();
@@ -1211,61 +1334,6 @@ BattleHex BattleFieldController::getHexAtPosition(Point hoverPos)
 	return BattleHex::INVALID;
 }
 
-BattleHex::EDir BattleFieldController::selectAttackDirection(const BattleHex & myNumber) const
-{
-	auto attacker = owner.stacksController->getActiveStack();
-	assert(attacker);
-	const auto & availableHexes = getAvailableHexes();
-
-	// When the target is pointed at through the battle queue there is no meaningful mouse
-	// position on the battlefield to derive an approach direction from, so the raw cursor
-	// position would always yield the same corner. Instead, pretend the cursor sits on the
-	// attacker: the nearest-test-point logic below then selects the attack-from hex closest
-	// to the attacker, which is what a player usually wants when simply saying "attack that
-	// stack".
-	Point originPoint = currentAttackOriginPoint;
-	if(!pos.isInside(originPoint) && getQueueHoveredStack() != nullptr)
-		originPoint = hexPositionAbsolute(attacker->getPosition()).center();
-
-	const BattleHexArray & neighbours = myNumber.getAllNeighbouringTiles();
-	// For each valid direction, select position to test against
-	std::array<Point, 8> testPoint;
-	testPoint.fill(Point::makeInvalid());
-
-	for (size_t i = 0; i < 6; ++i)
-		if (owner.getBattle()->battleCanAttackHex(availableHexes, attacker, myNumber, BattleHex::EDir(i)))
-			testPoint[i] = hexPositionAbsolute(neighbours[i]).center();
-
-	// For bottom/top directions select central point, but move it a bit away from true center to reduce zones allocated to them
-	if (owner.getBattle()->battleCanAttackHex(availableHexes, attacker, myNumber, BattleHex::EDir(6)))
-		testPoint[6] = (hexPositionAbsolute(neighbours[0]).center() + hexPositionAbsolute(neighbours[1]).center()) / 2 + Point(0, -5);
-
-	if (owner.getBattle()->battleCanAttackHex(availableHexes, attacker, myNumber, BattleHex::EDir(7)))
-		testPoint[7] = (hexPositionAbsolute(neighbours[3]).center() + hexPositionAbsolute(neighbours[4]).center()) / 2 + Point(0,  5);
-
-	// Compute distance between tested position & cursor position and pick nearest
-	int nearestDistance = std::numeric_limits<int>::max();
-	size_t nearest = -1;
-
-	for (size_t i = 0; i < 8; ++i)
-	{
-		if (testPoint[i].isValid())
-		{
-			int distance = (testPoint[i].y - originPoint.y)*(testPoint[i].y - originPoint.y) + (testPoint[i].x - originPoint.x)*(testPoint[i].x - originPoint.x);
-			if (nearest == -1 || distance < nearestDistance)
-			{
-				nearestDistance = distance;
-				nearest = i;
-			}
-		}
-	}
-
-	if (nearest == -1)
-		// Zero available tiles to attack from
-		logGlobal->error("Error: cannot find a hex to attack hex %d from!", myNumber);
-	return BattleHex::EDir(nearest);
-}
-
 void BattleFieldController::updateAccessibleHexes()
 {
 	auto accessibility = owner.getBattle()->getAccessibility();
@@ -1288,6 +1356,7 @@ void BattleFieldController::tick(uint32_t msPassed)
 {
 	demonicGateAnimationTime += msPassed / 1000.f;
 	updateShake();
+	tideOrb->tick(msPassed);
 	updateAccessibleHexes();
 	owner.stacksController->tick(msPassed);
 	owner.obstacleController->tick(msPassed);

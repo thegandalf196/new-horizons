@@ -21,7 +21,7 @@ int CBattleInfoCallback::battleGetDreadCavalryMovementRemaining(const battle::Un
 	return newHorizonsDreadCavalry::movementRemaining(*this, unit);
 }
 
-void BattleInfo::validateDreadCavalryStateSerialization(bool supported) const
+void BattleInfo::validateDreadCavalryStateSerialization() const
 {
 	for(const auto & unit : stacks)
 	{
@@ -29,8 +29,6 @@ void BattleInfo::validateDreadCavalryStateSerialization(bool supported) const
 			continue;
 		const auto & state = unit->dreadCavalryState;
 		state.validateShape();
-		if(state.hasState() && !supported)
-			throw std::runtime_error("Cannot discard Dread Cavalry battle state");
 		if(!state.pending)
 			continue;
 		const bool suspended = std::ranges::any_of(crisisCommand.returns, [&](const auto & frame)

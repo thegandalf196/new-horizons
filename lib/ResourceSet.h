@@ -188,6 +188,8 @@ public:
 		return *this;
 	}
 
+	void swap(ResourceSet & other) noexcept { container.swap(other.container); }
+
 	ResourceSet& operator=(const ResourceSet& rhs)
 	{
 		if (this != &rhs)

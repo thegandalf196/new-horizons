@@ -23,6 +23,12 @@
 #include "NewHorizonsLivingInferno.h"
 #include "NewHorizonsAerialSupremacy.h"
 #include "NewHorizonsDreadCavalry.h"
+#include "NewHorizonsRevisedSpecialties.h"
+#include "NewHorizonsNecropolisCombatSpecialties.h"
+#include "NewHorizonsDungeonSpecialties.h"
+#include "NewHorizonsStrongholdSpecialties.h"
+#include "NewHorizonsFortressSerialization.h"
+#include "NewHorizonsConfluxSpecialties.h"
 
 namespace newHorizonsHeroes
 {
@@ -30,12 +36,12 @@ void validateCapturedSpecialtiesSerialization(const JsonNode & development,
 	const SpecialtySerializationContext & context, bool pilotOverrideFragments)
 {
 	if(!pilotOverrideFragments)
-		nativeRules::validatePilotCreatures(development, context.nativeRulesRedesign);
+		nativeRules::validatePilotCreatures(development);
 	else
 	{
 		JsonNode raw;
 		raw["heroes"]["newHorizons"] = development;
-		nativeRules::validatePilotOverrides(raw, context.nativeRulesRedesign);
+		nativeRules::validatePilotOverrides(raw);
 		// A raw overlay containing only the new child need not repeat its
 		// inherited Additional Specialties parent. Other fields keep their guards.
 		const auto & additional = development["additionalSpecialties"];
@@ -55,7 +61,7 @@ void validateCapturedSpecialtiesSerialization(const JsonNode & development,
 	validateSwampSeerSerialization(development, context.remainingRiders);
 	validateReclamationSpecialtySerialization(development, context.remainingRiders);
 	validateChosenSpecialtiesSerialization(development, context.chosenSpecialties);
-	validateManaLeechesSerialization(development, context.manaLeeches);
+	validateManaLeechesSerialization(development);
 	validateSerpentsEmbraceSerialization(development, context.serpentsEmbrace);
 	validateGhostSpecialtySerialization(development, context.ghostSpecialty);
 	validateParalyzingGazeSerialization(development, context.paralyzingGaze);
@@ -65,6 +71,17 @@ void validateCapturedSpecialtiesSerialization(const JsonNode & development,
 	validateAerialSupremacySerialization(development, context.aerialSupremacy);
 	validateDreadCavalrySerialization(development, context.dreadCavalry);
 	validateGenieSageSerialization(development, context.genieSage);
+	validateRevisedSpecialtiesSerialization(development);
+	if(!context.necropolisSpecialties && requiresNecropolisSpecialtyFormat(development))
+		throw std::runtime_error("Captured Necropolis specialties require the Necropolis save format");
+	if(!context.preciseDamagePremium && requiresStrongholdSpecialtyFormat(development))
+		throw std::runtime_error("Stronghold specialties require their captured save format");
+	if(!context.dungeonSpecialties && requiresDungeonSpecialtyFormat(development))
+		throw std::runtime_error("Dungeon specialties require their captured save format");
+	if(!context.fortressSpecialties && requiresFortressSpecialtyFormat(development))
+		throw std::runtime_error("Fortress specialties require their captured save format");
+	if(!context.confluxSpecialties && requiresConfluxSpecialtyFormat(development))
+		throw std::runtime_error("Captured Conflux rules require the Conflux save format");
 	validateOrdinaryCreatureSpecialtiesSerialization(development, context.ordinaryCreatureSpecialties);
 	validatePassiveSpecialtySerialization(development, context.nativeRulesRedesign);
 	validateOrdinaryCreatureExtensionsSerialization(development, context.adjacencyFilters);
@@ -87,6 +104,8 @@ void validateCurrentSpecialtyRules(const JsonNode & development)
 	current.remainingRiders = true;
 	current.chosenSpecialties = true;
 	current.manaLeeches = true;
+	current.necropolisSpecialties = true;
+	current.confluxSpecialties = true;
 	current.serpentsEmbrace = true;
 	current.ghostSpecialty = true;
 	current.paralyzingGaze = true;
@@ -96,6 +115,12 @@ void validateCurrentSpecialtyRules(const JsonNode & development)
 	current.aerialSupremacy = true;
 	current.dreadCavalry = true;
 	current.genieSage = true;
+	current.dungeonSpecialties = true;
+	current.preciseDamagePremium = true;
+	current.spellGroupChronology = true;
+	current.resistanceBonuses = true;
+	current.magicShotAndGrounding = true;
+	current.fortressSpecialties = true;
 	current.ordinaryCreatureSpecialties = true;
 	current.adjacencyFilters = true;
 	current.ordinaryCreaturePolicyExtensions = true;
@@ -112,7 +137,8 @@ void copyCapturedIndividualSpecialties(JsonNode & target, const JsonNode & sourc
 {
 	for(const auto key : {"individualSpecialties", "schoolSpellcraftSpecialties", "additionalSpecialties",
 		"chosenSpecialties", "recoverySpecialties", "learningExchangeSpecialties", "swampSeerSpecialty",
-		"reclamationSpecialty", "ghostSpecialty", "petrifyingBloodSpecialty", "livingInfernoSpecialty", "dreadCavalrySpecialty", "genieSageSpecialties"})
+		"reclamationSpecialty", "ghostSpecialty", "petrifyingBloodSpecialty", "livingInfernoSpecialty", "dreadCavalrySpecialty", "genieSageSpecialties",
+		"revisedSpecialties"})
 		if(source.Struct().contains(key))
 			target[key] = source[key];
 }

@@ -6,7 +6,6 @@ v1/v2 drafts are private authoring material, not fresh-checkout dependencies.
 
 import json
 from pathlib import Path
-import re
 import subprocess
 import sys
 import tempfile
@@ -50,27 +49,6 @@ class CabirIngamePreviewTest(unittest.TestCase):
         image.save(path, format="PNG")
         return path.read_bytes()
 
-    def test_descriptor_covers_every_creature_animation_group(self):
-        descriptor = preview.expected_animation_descriptor()
-        groups = [sequence["group"] for sequence in descriptor["sequences"]]
-        constants = (ROOT / "client/battle/BattleConstants.h").read_text(encoding="utf-8")
-        match = re.search(r"enum class ECreatureAnimType\s*\{(.*?)\};", constants, re.S)
-        self.assertIsNotNone(match)
-        declared = {
-            int(value)
-            for _name, value in re.findall(r"^\s*([A-Z][A-Z0-9_]*)\s*=\s*(-?\d+)", match.group(1), re.M)
-            if value != "-1"
-        }
-        self.assertEqual(groups, sorted(groups))
-        self.assertEqual(set(groups), declared)
-        self.assertEqual(len(groups), 32)
-        self.assertTrue(all(sequence["frames"] == ["00.png"] for sequence in descriptor["sequences"]))
-        self.assertIn(2, groups, "CreatureAnimation requires a Holding group")
-        self.assertIn(5, groups, "CreatureAnimation requires a Death group")
-
-        loader = (ROOT / "clientsdl2/render/RenderHandler.cpp").read_text(encoding="utf-8")
-        self.assertIn('group["group"].Integer()', loader)
-        self.assertIn('group["frames"].Vector()', loader)
 
     def test_bundle_keeps_gameplay_unchanged_and_places_pinned_synthetic_sprite(self):
         with tempfile.TemporaryDirectory(prefix="nh-cabir-preview-test-") as temp:

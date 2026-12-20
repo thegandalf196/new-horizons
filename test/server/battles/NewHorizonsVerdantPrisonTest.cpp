@@ -6,6 +6,8 @@
  * License: GNU General Public License v2.0 or later; see license.txt
  */
 #include "StdInc.h"
+#include "HistoricalBattleSpellRoster.h"
+#include "HistoricalHasteFixture.h"
 
 #include "BattleTestFixture.h"
 #include "VerdantPrisonScriptErrorCapture.h"
@@ -44,44 +46,6 @@ SpellID verdantPrisonSpell()
 	return SpellID(SpellID::decode(std::string(verdantPrisonKey)));
 }
 
-JsonNode magicRulesAtVersion(const int version)
-{
-	JsonNode rules(JsonPath::builtin("config/newHorizonsMagic"));
-	rules["rulesetVersion"].Integer() = version;
-	if(version < newHorizonsMagic::SCHOOL_RANK_POWER_COEFFICIENT_RULESET_VERSION)
-	{
-		rules.Struct().erase("schoolRankPowerCoefficientPercent");
-		rules.Struct().erase("spellcraftEfficiencyPercent");
-		for(auto & [name, spell] : rules["spells"].Struct())
-		{
-			(void)name;
-			spell.Struct().erase("selectedPlacement");
-			spell.Struct().erase("rawSpellPowerPerPatch");
-			spell.Struct().erase("earthquake");
-			spell.Struct().erase("structures");
-			if(spell.Struct().contains("variant"))
-			{
-				spell.Struct().erase("variant");
-				spell["active"].Bool() = false;
-			}
-		}
-	}
-	if(version == newHorizonsMagic::RULESET_VERSION)
-	{
-		rules.Struct().erase("spellPoints");
-		rules.Struct().erase("mageGuildGeneration");
-		rules.Struct().erase("physicalDamageReductionCapPercent");
-		rules.Struct().erase("warcasting");
-		for(auto & [name, spell] : rules["spells"].Struct())
-		{
-			(void)name;
-			spell.Struct().erase("active");
-			spell.Struct().erase("directDamage");
-			spell.Struct().erase("cureAfflictions");
-		}
-	}
-	return rules;
-}
 
 int64_t expectedPool(const int spellPower, const int coefficientBasisPoints,
 	const int modifierPercent = 100)
@@ -105,6 +69,7 @@ ArmySnapshot armySnapshot(const CGHeroInstance * hero)
 class NewHorizonsVerdantPrisonTest : public BattleTestFixture
 {
 protected:
+	bool learnedHaste = false;
 	int magicRulesVersion = newHorizonsMagic::CURRENT_RULESET_VERSION;
 	CStack * friendly = nullptr;
 	CStack * ordinaryGuard = nullptr;
@@ -122,7 +87,7 @@ protected:
 	{
 		BattleTestFixture::mapLoaded(map);
 		map->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS,
-			magicRulesAtVersion(magicRulesVersion));
+			learnedHaste ? historicalHasteMagicRules() : historicalBattleSpells::savedRoster(*map, magicRulesVersion));
 		map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS,
 			JsonNode(JsonPath::builtin("config/newHorizonsPerks")));
 	}
@@ -458,6 +423,7 @@ TEST_F(NewHorizonsVerdantPrisonTest, WardenAppliesToWholeFractionalSchoolScaledP
 
 TEST_F(NewHorizonsVerdantPrisonTest, NoLegalRingRejectsBeforeManaOrHeroAction)
 {
+	learnedHaste = true;
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	const auto fullRing = ringAt(enemy->getPosition());
 	for(const auto & hex : fullRing)

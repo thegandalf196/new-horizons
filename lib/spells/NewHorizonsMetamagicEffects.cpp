@@ -1,5 +1,6 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
+#include "../entities/hero/NewHorizonsFortressSpecialties.h"
 #include "../battle/NewHorizonsPassiveSpecialties.h"
 #include "../battle/NewHorizonsCommandResources.h"
 #include "NewHorizonsMetamagicEffects.h"
@@ -16,6 +17,7 @@
 #include "NewHorizonsTimedUtility.h"
 #include "NewHorizonsRestorationPools.h"
 #include "../battle/NewHorizonsSoulChain.h"
+#include "../battle/resistance/ResistanceAttack.h"
 #include "../battle/NewHorizonsFactionSpellDamage.h"
 #include "../battle/NewHorizonsElementalAttunement.h"
 #include "../battle/CBattleInfoCallback.h"
@@ -27,6 +29,7 @@
 #include "../bonuses/BonusParameters.h"
 #include "../networkPacks/PacksForClientBattle.h"
 #include <vcmi/ServerCallback.h>
+#include "SpellBonusProvenance.h"
 #include <algorithm>
 #include <limits>
 #include <set>
@@ -101,8 +104,6 @@ CastProfile captureHeroCastProfile(const CGHeroInstance * hero, const IBattleInf
 			result.factionSpellDamageBonus = newHorizonsElementalAttunement::spellDamageBonusPercent(
 				battle->getElementalAttunementProfile(side), battle->getMagicRules(), spell);
 			result.perks.wisdomEffectivenessBonus = newHorizonsWisdom::effectivenessBonusPercent(hero, *battle, side, spell);
-			result.chaosShieldLimitBasisPoints = hero->hasActivePerk("new-horizons:chaosMagic",
-				"new-horizons:chaosMagic.paradoxShield") ? 9000 : 8000;
 			result.heroSide = side;
 			break;
 		}
@@ -123,7 +124,7 @@ int64_t outgoingMagnitude(int64_t ordinary, const CastProfile * cast, const batt
 }
 
 int64_t spellDamage(int64_t ordinary, const CastProfile * cast, const CBattleInfoCallback & callback,
-	const battle::Unit * recipient, PlayerColor spellOwner, bool magicalDamage)
+	const battle::Unit * recipient, PlayerColor spellOwner, bool magicalDamage, bool resolvedByMagicResistance)
 {
 	if(!recipient)
 		return ordinary;
@@ -132,12 +133,17 @@ int64_t spellDamage(int64_t ordinary, const CastProfile * cast, const CBattleInf
 	const int32_t factionBonus = newHorizonsFactionSpellDamage::bonusPercent(callback, cast ? cast->hero : nullptr, recipient)
 		+ (cast ? cast->factionSpellDamageBonus : 0);
 	const int32_t offensiveBonus = targetFreeEffectivenessBonusPercent(cast) + factionBonus;
+	// A hit that Magic Resistance resolved already holds the Order's protection as one of its sources.
+	const auto mitigated = [&](int64_t damage)
+	{
+		return resolvedByMagicResistance ? damage : newHorizonsCommand::mitigateIncomingDamage(callback, recipient, damage);
+	};
 	if(offensiveBonus == 0)
-		return newHorizonsCommand::mitigateIncomingDamage(callback, recipient, ordinary);
+		return mitigated(ordinary);
 	const int capPercent = offensiveBonus > 0 ? recipient->valOfBonuses(BonusType::DAMAGE_RECEIVED_CAP) : 0;
 	const int64_t cap = capPercent > 0 ? static_cast<int64_t>(recipient->getMaxHealth()) * capPercent / 100 : 0;
 	const auto adjusted = spellDamageOutput(ordinary, cast ? cast->perks : Profile{}, cap, factionBonus);
-	return newHorizonsCommand::mitigateIncomingDamage(callback, recipient, adjusted);
+	return mitigated(adjusted);
 }
 
 void adjustAppliedBonuses(const CastProfile * cast, const CBattleInfoCallback & callback,
@@ -164,7 +170,7 @@ void adjustAppliedBonuses(const CastProfile * cast, const CBattleInfoCallback & 
 					|| (bonus.sid != BonusSourceID(acceptedSpell) && bonus.sid != BonusSourceID(effectSpell)))
 					continue;
 				if(isChaosShieldMagnitude(bonus, acceptedSpell, effectSpell))
-					bonus.val = chaosShieldMagnitude(bonus.val, cast->perks, cast->chaosShieldLimitBasisPoints);
+					bonus.val = chaosShieldMagnitude(bonus.val, cast->perks, newHorizonsMagic::SHIELD_OF_CHAOS_MAXIMUM_BASIS_POINTS);
 				else if(isMisfortuneChanceFactor(bonus, acceptedSpell, effectSpell))
 					bonus.val = misfortuneChanceFactor(bonus.val, cast->perks);
 				else if(const auto limit = lightReductionLimit(bonus, acceptedSpell, effectSpell))
@@ -231,8 +237,18 @@ newHorizonsMagic::FrailtyAccumulation Mechanics::getRecipientFrailtyPlan(const b
 		Selector::source(BonusSource::SPELL_EFFECT, BonusSourceID(getSpellId()))));
 	const int32_t total = previous && !previous->empty() && previous->front()->parameters
 		? std::max(0, previous->front()->parameters->toNumber()) : 0;
-	return newHorizonsMagic::frailtyAccumulation(baseDefense, total,
-		adjustMetamagicMagnitude(getFrailtyDefenseLossBasisPoints(), recipient));
+	int64_t magnitude = adjustMetamagicMagnitude(getFrailtyDefenseLossBasisPoints(), recipient);
+ const auto * hero = getHeroCaster();
+ const auto * fortress = newHorizonsHeroes::fortressRules(hero, "core:mirlanda");
+ if(isGenuineHeroCast() && fortress && fortress->witheringHex)
+  magnitude = magnitude * (100 + fortress->witheringHex->at(hero->level)) / 100;
+ magnitude = magnitude * getFrailtyRecipientMultiplierBasisPoints(recipient) / 10000;
+	// Under the Resistance rules each cast's addition meets Magic Resistance
+	// here, once; the stored total and the bonus built from it are not shrunk again.
+	if(battle())
+		magnitude = spells::resistedCastMagnitude(*this, *battle(), *recipient,
+			std::string(newHorizonsMagic::SHADOW_FRAILTY_SPELL), magnitude);
+ return newHorizonsMagic::frailtyAccumulation(baseDefense, total, magnitude);
 }
 
 int32_t Mechanics::getRecipientSoulChainEchoBasisPoints(const battle::Unit * recipient) const
@@ -267,7 +283,13 @@ int64_t Mechanics::getPhantomArmyIntegrity(const battle::Unit * source) const
 		hero && hero->hasActivePerk("new-horizons:sorceryMagic", "new-horizons:sorceryMagic.illusionist"),
 		getSpellPowerCoefficientBasisPoints(), getEmpowerSpellBonusPercent(),
 		hero ? hero->getNonDamageSpellSpecialtyBonusPercent(getSpellId()) : 0));
-	return adjustMetamagicMagnitude(ordinary, source);
+	const auto * state = battle() ? battle()->getBattle() : nullptr;
+	// A copy of a summon whose own Health is already doubled is not doubled again.
+	const bool doubles = state && !source->hasBonus(Selector::type()(BonusType::STACK_HEALTH).And(CSelector([](const Bonus * bonus)
+	{
+		return bonus->stacking == resistance::SUMMON_HEALTH_STACKING;
+	})));
+	return adjustMetamagicMagnitude(ordinary * (doubles ? resistance::summonHealthFactor(state->getMagicRules()) : 1), source);
 }
 
 int64_t Mechanics::getGuardianSpiritHitPoints(const battle::Unit * target) const

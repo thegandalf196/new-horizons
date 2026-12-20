@@ -3,6 +3,7 @@
  * License: GNU General Public License v2.0 or later; see license.txt.
  */
 #include "StdInc.h"
+#include "../OriginalDataRequirement.h"
 #include "../mock/mock_IGameInfoCallback.h"
 #include "../server/battles/HeroCommandFixture.h"
 #include "../../lib/bonuses/Bonus.h"
@@ -67,6 +68,7 @@ constexpr auto spellcraftSuffix = "\n\nSpellcraft: 110% of normal strength from 
 class NewHorizonsMagicDescriptionTest : public ::testing::Test
 {
 protected:
+	static void SetUpTestSuite() { VCMI_TEST_REQUIRE_ORIGINAL_DATA(); }
 	DescriptionRulesCallback callback;
 	CGHeroInstance hero{&callback};
 
@@ -156,8 +158,8 @@ TEST_F(NewHorizonsMagicDescriptionTest, CureRankReadoutsAreByteExactIncludingFra
 	for(int level = 0; level <= 3; ++level)
 	{
 		rank(cure, level);
-		const auto expected = "Heal one friendly living stack without restoring dead creatures. If the target has Poison or Disease, choose one physical "
-			"affliction to remove. Magical effects remain.\n\nBase healing: 25 + "
+		const auto expected = "Remove one eligible physical affliction at random from a friendly surviving stack. Then heal wounds first and permanently "
+			"restore eligible original casualties with any remaining HP.\n\nBase healing: 25 + "
 			+ healing.at(level) + " × Spell Power HP.\n\n" + rankText.at(level) + "% of normal healing from Spell Power.";
 		EXPECT_EQ(describe(cure, level), expected);
 	}
@@ -167,8 +169,8 @@ TEST_F(NewHorizonsMagicDescriptionTest, CureSpellcraftPrecisionAndSuffixOrderAre
 {
 	const auto * cure = descriptionSpell("core:cure");
 	rank(cure, 1, 1);
-	EXPECT_EQ(describe(cure), std::string("Heal one friendly living stack without restoring dead creatures. If the target has Poison or Disease, choose one physical "
-		"affliction to remove. Magical effects remain.\n\nBase healing: 25 + 1.8975 × Spell Power HP.")
+	EXPECT_EQ(describe(cure), std::string("Remove one eligible physical affliction at random from a friendly surviving stack. Then heal wounds first and permanently "
+		"restore eligible original casualties with any remaining HP.\n\nBase healing: 25 + 1.8975 × Spell Power HP.")
 		+ spellcraftSuffix + "\n\nBasic School: 115% of normal healing from Spell Power.");
 }
 
@@ -204,7 +206,7 @@ TEST_F(NewHorizonsMagicDescriptionTest, SlowAndMassSlowRankReadoutsKeepCapsRound
 				+ "%). Speed and Initiative reduction = min(50%, 20% + floor(Spell Power x combined coefficient / 5)); "
 				"current reduction before target-specific specialties at Spell Power 50: " + (isMass ? mass.at(level) : ordinary.at(level))
 				+ "%. This estimate excludes the Inferno defender's Brimstone Stormclouds "
-				"+20 Spell Power bonus, which can further affect the battle cast.";
+				"+66 Spell Power bonus, which can further affect the battle cast.";
 			if(isMass)
 				expected += " Mass Slow applies 60% of the final ordinary Slow reduction after its cap and target-specific "
 					"specialties, rounded toward zero; duration is unchanged. Temporal Field grants this distinct spell, "

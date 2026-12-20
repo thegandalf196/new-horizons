@@ -73,7 +73,7 @@ The following walkthrough lists only the bare minimum of required CMake options.
 
 ## Building project
 
-You must also install game files to be able to run the built version, see [Installation on macOS](../players/Installation_macOS.md).
+You must also install game files to be able to run the built version.
 
 ### From Xcode IDE
 

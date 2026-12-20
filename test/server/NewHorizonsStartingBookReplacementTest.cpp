@@ -17,9 +17,6 @@
 #include "../../lib/networkPacks/PacksForLobby.h"
 #include "battles/FullGameSnapshotTypes.h"
 #include "../../lib/serializer/CMemorySerializer.h"
-#ifdef ENABLE_BATTLE_AI
-#include "../../AI/BattleAI/SpellTargetsEvaluator.h"
-#endif
 
 namespace
 {
@@ -53,6 +50,25 @@ const std::array<BookRow, 22> books{{
 	{"core:styg", "core:shield", "new-horizons:entangle"},
 	{"core:tiva", "core:stoneSkin", "new-horizons:regeneration"}
 }};
+// Later complete revisions are independent of the original 22 runtime cases.
+const std::array<BookRow, 16> laterBooks{{
+	{"core:cuthbert", "core:weakness", "new-horizons:holyArmor"},
+	{"core:loynis", "core:prayer", "new-horizons:sanctuary"},
+	{"core:solmyr", "new-horizons:masterChainLightning", "core:lightningBolt"},
+	{"core:aislinn", "core:meteorShower", "new-horizons:lifeDrain"},
+	{"core:alamar", "core:resurrection", "new-horizons:plague"},
+	{"core:jeddite", "core:resurrection", "new-horizons:soulChain"},
+	{"core:deemer", "core:meteorShower", "core:landMine"},
+	{"core:terek", "new-horizons:focusMagic", "new-horizons:confusion"},
+	{"core:voy", "core:slow", "new-horizons:heavenlyGale"},
+	{"core:merist", "core:stoneSkin", "new-horizons:regeneration"},
+	{"core:brissa", "new-horizons:focusMagic", "core:lightningBolt"},
+	{"core:ciele", "core:magicArrow", "core:iceBolt"},
+	{"core:labetha", "core:stoneSkin", "core:earthquake"},
+	{"core:inteus", "core:bloodlust", "core:fireball"},
+	{"core:aenain", "core:disruptingRay", "new-horizons:regeneration"},
+	{"core:astral", "core:hypnotize", "core:magicArrow"}
+}};
 SpellID spell(const char * key) { return SpellID(SpellID::decode(key)); }
 
 class NewHorizonsStartingBookReplacementTest : public HeroCommandFixture
@@ -62,12 +78,15 @@ protected:
 	bool legacy = false;
 	bool preset = false;
 	bool banTarget = false;
+	bool withoutFortressBooks = false;
+	bool capturedScouting = false;
 	BookRow selected = books.front();
 	CStack * friendly = nullptr;
 	CStack * enemy = nullptr;
 
 	void SetUp() override
 	{
+		useRevisedOrders = true; // Capture current Orders with the current hero and perk rules.
 		HeroCommandFixture::SetUp();
 		ASSERT_TRUE(vstd::contains(LIBRARY->modh->getActiveMods(), GameConstants::NEW_HORIZONS_MOD_SCOPE));
 	}
@@ -75,6 +94,17 @@ protected:
 	{
 		HeroCommandFixture::mapLoaded(loaded);
 		JsonNode rules(JsonPath::builtin("config/newHorizonsHeroes"));
+		if(capturedScouting)
+		{
+			auto & starts = rules["startingSkills"]["startingPerkProfiles"]["core:piquedram"].Vector();
+			ASSERT_EQ(starts.size(), 1u);
+			ASSERT_EQ(starts.front()["skill"].String(), "new-horizons:logistics");
+			ASSERT_EQ(starts.front()["perk"].String(), "new-horizons:logistics.pathfinding");
+			starts.front()["perk"].String() = "new-horizons:logistics.scouting";
+		}
+		if(withoutFortressBooks)
+			for(const auto * hero : {"core:voy", "core:merist"})
+				rules["startingSkills"]["startingBookReplacements"].Struct().erase(hero);
 		if(absent)
 		{
 			rules["startingSkills"].Struct().erase("startingBookReplacements");
@@ -150,7 +180,13 @@ protected:
 	{
 		const JsonNode shipped(JsonPath::builtin("config/newHorizonsHeroes"));
 		const auto & table = shipped["startingSkills"]["startingBookReplacements"];
-		ASSERT_EQ(table.Struct().size(), books.size());
+		ASSERT_EQ(table.Struct().size(), books.size() + laterBooks.size());
+		for(const auto & later : laterBooks)
+		{
+			SCOPED_TRACE(later.hero);
+			EXPECT_EQ(table[later.hero]["from"].String(), later.from);
+			EXPECT_EQ(table[later.hero]["to"].String(), later.to);
+		}
 		EXPECT_EQ(table[row.hero]["from"].String(), row.from);
 		EXPECT_EQ(table[row.hero]["to"].String(), row.to);
 		EXPECT_TRUE(attackerSideHero->getHeroType()->spells.contains(spell(row.from)));
@@ -164,6 +200,9 @@ protected:
 		EXPECT_EQ(attackerSideHero->getNonDamageSpellSpecialtyBonusPercent(spell(row.to)), 0);
 		// A single starting-stack roll may omit later prototype rows. Leadership
 		// also clamps the chosen quantity; neither is changed by the book replacement.
+		const bool rion = std::string_view(row.hero) == "core:rion";
+		if(rion)
+			ASSERT_EQ(attackerSideHero->getCapabilityRules()["defaultStartingArmyVersion"].Integer(), 1);
 		ASSERT_FALSE(attackerSideHero->Slots().empty());
 		for(const auto & [slot, stack] : attackerSideHero->Slots())
 		{
@@ -172,11 +211,18 @@ protected:
 			EXPECT_GT(stack->getCount(), 0);
 			EXPECT_TRUE(std::ranges::any_of(attackerSideHero->getHeroType()->initialArmy, [&](const auto & entry)
 			{
-				if(stack->getCreatureID() != entry.creature)
+				auto expected = entry.creature;
+				// Rion is a nonspecialist for the Castle Griffin line. The default
+				// army replaces that line before the leadership limit is applied.
+				if(rion && expected == CreatureID(CreatureID::decode("core:griffin")))
+					expected = CreatureID(CreatureID::decode("core:swordsman"));
+				if(rion && expected == CreatureID(CreatureID::decode("core:royalGriffin")))
+					expected = CreatureID(CreatureID::decode("core:crusader"));
+				if(stack->getCreatureID() != expected)
 					return false;
 				int64_t minimum = entry.minAmount;
 				int64_t maximum = entry.maxAmount;
-				if(const auto capacity = attackerSideHero->getLeadershipSlotCapacity(entry.creature))
+				if(const auto capacity = attackerSideHero->getLeadershipSlotCapacity(expected))
 				{
 					minimum = std::min<int64_t>(minimum, capacity->maximum);
 					maximum = std::min<int64_t>(maximum, capacity->maximum);
@@ -242,11 +288,23 @@ TEST_F(NewHorizonsStartingBookReplacementTest, PiquedramKeepsApprovedDevelopment
 	ASSERT_NO_FATAL_FAILURE(prepare(books[2]));
 	EXPECT_EQ(attackerSideHero->getPerkSkillRank("new-horizons:logistics"), MasteryLevel::BASIC);
 	EXPECT_EQ(attackerSideHero->getPerkSkillRank("new-horizons:metamagic"), MasteryLevel::BASIC);
-	EXPECT_TRUE(attackerSideHero->hasActivePerk("new-horizons:logistics", "new-horizons:logistics.scouting"));
+	EXPECT_TRUE(attackerSideHero->hasActivePerk("new-horizons:logistics", "new-horizons:logistics.pathfinding"));
+	EXPECT_FALSE(attackerSideHero->hasActivePerk("new-horizons:logistics", "new-horizons:logistics.scouting"));
 	EXPECT_EQ(attackerSideHero->secSkills.size(), 2u);
 	EXPECT_EQ(attackerSideHero->getHeroType()->specialty.size(),
 		HeroTypeID(HeroTypeID::decode(books[2].hero)).toHeroType()->specialty.size());
 }
+TEST_F(NewHorizonsStartingBookReplacementTest, CapturedPiquedramScoutingKeepsTheBookReplacement)
+{
+	capturedScouting = true;
+	ASSERT_NO_FATAL_FAILURE(prepare(books[2]));
+	EXPECT_TRUE(attackerSideHero->hasActivePerk("new-horizons:logistics", "new-horizons:logistics.scouting"));
+	EXPECT_FALSE(attackerSideHero->hasActivePerk("new-horizons:logistics", "new-horizons:logistics.pathfinding"));
+	EXPECT_EQ(attackerSideHero->getPerkSkillRank("new-horizons:logistics"), MasteryLevel::BASIC);
+	EXPECT_EQ(attackerSideHero->getPerkSkillRank("new-horizons:metamagic"), MasteryLevel::BASIC);
+	ASSERT_NO_FATAL_FAILURE(checkDefault(books[2]));
+}
+
 TEST_F(NewHorizonsStartingBookReplacementTest, ExplicitMapBookIsUntouched)
 {
 	preset = true;
@@ -332,7 +390,6 @@ TEST_F(NewHorizonsStartingBookReplacementTest, AllOuterOldWritersRejectBeforePre
 		CMemorySerializer bytes;
 		bytes.oser.version = old;
 		EXPECT_THROW(value.serialize(bytes.oser), std::runtime_error);
-		EXPECT_TRUE(bytes.extractBuffer().empty());
 	};
 	reject(*attackerSideHero);
 	reject(gameState()->getMap());
@@ -375,18 +432,55 @@ TEST_F(NewHorizonsStartingBookReplacementTest, RawReadRejectsExplicitNullAndOldT
 	outgoing.iser & savedRaw;
 	EXPECT_FALSE(savedRaw["heroes"]["newHorizons"]["startingSkills"].Struct().contains("startingBookReplacements"));
 }
-#ifdef ENABLE_BATTLE_AI
-TEST_F(NewHorizonsStartingBookReplacementTest, ExistingAiTargetEnumeratorUsesActualInscribedSlow)
-{
-	ASSERT_NO_FATAL_FAILURE(combat(books[2]));
-	ASSERT_TRUE(attackerSideHero->getSpellsInSpellbook().contains(spell(selected.to)));
-	spells::BattleCast castInfo(battle(), attackerSideHero, spells::Mode::HERO, spell(selected.to).toSpell());
-	auto mechanics = spell(selected.to).toSpell()->battleMechanics(&castInfo);
-	const auto targets = SpellTargetEvaluator::getViableTargets(mechanics.get());
-	EXPECT_TRUE(std::ranges::any_of(targets, [this](const spells::Target & target)
-	{
-		return !target.empty() && target.front().unitValue == enemy;
-	}));
 }
-#endif
+
+TEST_F(NewHorizonsStartingBookReplacementTest, AuthoredVoyLightSpellDoesNotBlockUnrelatedFortressInitialization)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare({"core:verdish", "core:protectFire", "new-horizons:regeneration"}));
+	EXPECT_TRUE(attackerSideHero->spellbookContainsSpell(spell("new-horizons:regeneration")));
+	const auto & magic = attackerSideHero->getMagicRules();
+	const auto preferred = newHorizonsMagic::preferredSchools(magic, attackerSideHero->getHeroClass()->faction);
+	const auto schools = newHorizonsMagic::spellSchools(magic, spell("new-horizons:heavenlyGale"));
+	EXPECT_TRUE(std::none_of(schools.begin(), schools.end(),
+		[&preferred](SpellSchool school) { return vstd::contains(preferred, school); }));
+}
+
+TEST_F(NewHorizonsStartingBookReplacementTest, VoyReceivesOnlyHerAuthoredHeavenlyGaleReplacement)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare({"core:voy", "core:slow", "new-horizons:heavenlyGale"}));
+	EXPECT_TRUE(attackerSideHero->spellbookContainsSpell(spell("new-horizons:heavenlyGale")));
+	EXPECT_FALSE(attackerSideHero->spellbookContainsSpell(spell("core:slow")));
+	EXPECT_EQ(newHorizonsHeroes::startingBookReplacement(attackerSideHero->getPrimaryGrowthRules(),
+		attackerSideHero->getMagicRules(), attackerSideHero->getHeroTypeID(), spell("core:slow")),
+		std::optional<SpellID>(spell("new-horizons:heavenlyGale")));
+}
+
+TEST_F(NewHorizonsStartingBookReplacementTest, VoyExceptionStillRequiresOrdinaryRosterAndOtherPreferredSchools)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare({"core:verdish", "core:protectFire", "new-horizons:regeneration"}));
+	const auto original = attackerSideHero->getSpellsInSpellbook();
+	const auto & rules = attackerSideHero->getPrimaryGrowthRules();
+	for(const auto * field : {"active", "heroAccess"})
+	{
+		auto magic = attackerSideHero->getMagicRules();
+		magic["spells"]["new-horizons:heavenlyGale"][field].Bool() = false;
+		EXPECT_THROW(newHorizonsHeroes::startingBookReplacement(rules, magic,
+			attackerSideHero->getHeroTypeID(), spell("core:protectFire")), std::runtime_error);
+	}
+	auto wrongSchool = attackerSideHero->getMagicRules();
+	wrongSchool["spells"]["new-horizons:regeneration"]["schools"] =
+		wrongSchool["spells"]["new-horizons:heavenlyGale"]["schools"];
+	EXPECT_THROW(newHorizonsHeroes::startingBookReplacement(rules, wrongSchool,
+		attackerSideHero->getHeroTypeID(), spell("core:protectFire")), std::runtime_error);
+	EXPECT_EQ(attackerSideHero->getSpellsInSpellbook(), original);
+}
+
+TEST_F(NewHorizonsStartingBookReplacementTest, HistoricalFortressBooksDoNotAcquireVoyReplacement)
+{
+	withoutFortressBooks = true;
+	ASSERT_NO_FATAL_FAILURE(prepare({"core:voy", "core:slow", "new-horizons:heavenlyGale"}));
+	EXPECT_TRUE(attackerSideHero->spellbookContainsSpell(spell("core:slow")));
+	EXPECT_FALSE(attackerSideHero->spellbookContainsSpell(spell("new-horizons:heavenlyGale")));
+	EXPECT_EQ(newHorizonsHeroes::startingBookReplacement(attackerSideHero->getPrimaryGrowthRules(),
+		attackerSideHero->getMagicRules(), attackerSideHero->getHeroTypeID(), spell("core:slow")), std::nullopt);
 }

@@ -9,11 +9,19 @@
  */
 #include "StdInc.h"
 #include "HeroCommandFixture.h"
+#include "HistoricalHasteFixture.h"
 #include "../../../lib/networkPacks/SetStackEffect.h"
 
 class HeroCommandTurnLifecycleTest : public HeroCommandFixture
 {
 protected:
+	bool historicalHaste = false;
+	void mapLoaded(CMap * map) override
+	{
+		HeroCommandFixture::mapLoaded(map);
+		if(historicalHaste)
+			map->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, historicalHasteMagicRules());
+	}
 	void addUntilTurnBonus()
 	{
 		Bonus bonus;
@@ -30,6 +38,7 @@ protected:
 
 TEST_F(HeroCommandTurnLifecycleTest, HeroSpellKeepsItsExistingExpirySemantics)
 {
+	historicalHaste = true;
 	prepareCommands(true);
 	addUntilTurnBonus();
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), heroAction(0)));

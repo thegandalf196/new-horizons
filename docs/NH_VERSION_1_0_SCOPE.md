@@ -13,7 +13,8 @@ precedence layer. New amendments belong in the private library's `proposals/`;
 contracts and links the migrated private decisions. Existing accepted decisions
 remain in effect until incorporated; unapproved alternatives remain proposals.
 Version 1.0 replaces the seven-tier organization with Core, Elite, and Champion.
-Governors, regional administration, and Caravans are explicitly future work, not
+The standalone Caravan preview is available in Beta 13. Governors, regional
+administration and expanded Caravan logistics remain future work outside the
 Version 1.0 dependencies.
 
 ### Reworks
@@ -52,9 +53,10 @@ Version 1.0 dependencies.
 ## Boundaries and supporting requirements
 
 The experimental single-expeditionary-Hero restriction is not part of Version 1.0.
-Governors, regional administration, anti-chaining rules, and Caravan logistics
-remain future systems until their open rules are resolved. Do not create UI or
-state that implies those unsettled mechanics merely to fill scope.
+The [Beta 13 Caravan preview](developers/Caravans.md) covers town transfers and
+dwelling shipments. Governors, regional administration, interception and
+anti-chaining logistics still have open rules. Adventure-map overlays for those
+systems follow their accepted design.
 
 Siege as a spendable resource remains exploratory, not an established economy.
 The user's revised Hero-screen layout and associated-ability presentation are the

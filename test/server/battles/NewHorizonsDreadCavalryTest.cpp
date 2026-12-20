@@ -4,6 +4,8 @@
  */
 #include "StdInc.h"
 #include "NewHorizonsDreadCavalryFixture.h"
+#include "../../../lib/battle/engagement/Engagement.h"
+#include "../../../lib/bonuses/Bonus.h"
 using NewHorizonsDreadCavalryTest = NewHorizonsDreadCavalryFixture;
 
 TEST_F(NewHorizonsDreadCavalryTest, NativeKillArmsOneSameActivationChoiceWithUnusedMovement)
@@ -215,7 +217,7 @@ TEST_F(NewHorizonsDreadCavalryTest, SameActorHeroOrderRetainsPendingChargeAndCur
 		BattleAction::makeHeroCommand(BattleSide::ATTACKER, HeroCommand::HOLD_THE_LINE)));
 	ASSERT_EQ(battle()->battleActiveUnit(), source);
 	EXPECT_EQ(source->dreadCavalryState, pending);
-	EXPECT_NO_THROW(battle()->validateDreadCavalryStateSerialization(true));
+	EXPECT_NO_THROW(battle()->validateDreadCavalryStateSerialization());
 	UnitChanges change(source->unitId(), UnitChanges::EOperation::UPDATE);
 	change.data = source->save();
 	CMemorySerializer bytes;
@@ -245,7 +247,7 @@ TEST_F(NewHorizonsDreadCavalryTest, OrdinarySecondWindRelinquishesOnlyChargeAndR
 	EXPECT_FALSE(source->dreadCavalryState.pending);
 	EXPECT_TRUE(source->dreadCavalryState.usedThisActivation);
 	EXPECT_EQ(source->pursuitMovementRemaining, 3);
-	EXPECT_NO_THROW(battle()->validateDreadCavalryStateSerialization(true));
+	EXPECT_NO_THROW(battle()->validateDreadCavalryStateSerialization());
 	UnitChanges change(source->unitId(), UnitChanges::EOperation::UPDATE);
 	change.data = source->save();
 	CMemorySerializer bytes;
@@ -259,22 +261,59 @@ TEST_F(NewHorizonsDreadCavalryTest, GenuineCrisisSuspensionAndResumeRetainOrigin
 	defenderCrisis = true;
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	ASSERT_TRUE(killFirst());
-	ASSERT_TRUE(battle()->getCrisisCommandState().choice());
-	ASSERT_NE(battle()->battleActiveUnit(), source);
-	ASSERT_EQ(battle()->getCrisisCommandState().returns.back().originalActor, static_cast<int32_t>(source->unitId()));
+	// Unbroken Ranks retained the old identity but cannot interrupt a kill.
+	ASSERT_FALSE(victim->alive());
+	ASSERT_FALSE(battle()->getCrisisCommandState().choice());
+	ASSERT_FALSE(battle()->getCrisisCommandState().meaningful());
+	ASSERT_EQ(battle()->battleActiveUnit(), source);
+	EXPECT_TRUE(std::ranges::none_of(server.stackActivations, [](const auto & packet)
+		{ return packet.reason == BattleUnitTurnReason::CRISIS_ORDER; }));
 	const auto pending = source->dreadCavalryState;
 	ASSERT_TRUE(pending.pending);
-	EXPECT_NO_THROW(battle()->validateDreadCavalryStateSerialization(true));
+	EXPECT_NO_THROW(battle()->validateDreadCavalryStateSerialization());
 	EXPECT_FALSE(newHorizonsDreadCavalry::abandonsPendingOnActorHandoff(*battle(), source->unitId(), BattleUnitTurnReason::CRISIS_ORDER));
 	const auto attacks = server.attacks.size();
-	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(1),
+	const auto serial = battle()->getActivationSerial();
+	const auto allowances = battle()->getHeroActionAllowances(BattleSide::DEFENDER);
+	ASSERT_FALSE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(1),
 		BattleAction::makeHeroCommand(BattleSide::DEFENDER, HeroCommand::HOLD_THE_LINE)));
+	EXPECT_EQ(battle()->getHeroActionAllowances(BattleSide::DEFENDER), allowances);
+	ASSERT_EQ(battle()->battleActiveUnit(), source);
+	EXPECT_EQ(source->dreadCavalryState, pending);
+	EXPECT_EQ(server.attacks.size(), attacks);
+
+	// Exercise the retained handoff and resume packets independently of any
+	// live grant. Neither can start an activation or replay the original blow.
+	EXPECT_FALSE(newHorizonsDreadCavalry::abandonsPendingOnActorHandoff(*battle(), other->unitId(), BattleUnitTurnReason::CRISIS_ORDER));
+	EXPECT_TRUE(newHorizonsDreadCavalry::abandonsPendingOnActorHandoff(*battle(), other->unitId(), BattleUnitTurnReason::TURN_QUEUE));
+	BattleSetActiveStack handoff;
+	handoff.battleID = BattleID(0);
+	handoff.stack = other->unitId();
+	handoff.reason = BattleUnitTurnReason::CRISIS_ORDER;
+	gameHandler->sendAndApply(handoff);
+	ASSERT_NE(battle()->battleActiveUnit(), source);
+	ASSERT_EQ(battle()->battleActiveUnit(), other);
+	EXPECT_EQ(source->dreadCavalryState, pending);
+	EXPECT_EQ(battle()->getActivationSerial(), serial);
+	handoff.stack = source->unitId();
+	handoff.reason = BattleUnitTurnReason::CRISIS_RESUME;
+	gameHandler->sendAndApply(handoff);
+	ASSERT_EQ(battle()->battleActiveUnit(), source);
+	EXPECT_EQ(source->dreadCavalryState, pending);
+	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0),
+		BattleAction::makeHeroCommand(BattleSide::ATTACKER, HeroCommand::HOLD_THE_LINE)));
+	EXPECT_EQ(battle()->getActivationSerial(), serial);
 	EXPECT_TRUE(battle()->getCrisisCommandState().returns.empty());
 	ASSERT_EQ(battle()->battleActiveUnit(), source);
 	EXPECT_EQ(source->dreadCavalryState, pending);
 	EXPECT_EQ(server.attacks.size(), attacks);
 	EXPECT_TRUE(battle()->battleHasPendingDreadCavalry(source));
-	EXPECT_NO_THROW(battle()->validateDreadCavalryStateSerialization(true));
+	EXPECT_NO_THROW(battle()->validateDreadCavalryStateSerialization());
+	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0),
+		BattleAction::makeMeleeAttack(source, other, BattleHex(8, 5), false)));
+	EXPECT_EQ(server.attacks.size(), attacks + 1);
+	EXPECT_FALSE(source->dreadCavalryState.pending);
+	EXPECT_TRUE(source->dreadCavalryState.usedThisActivation);
 }
 
 TEST_F(NewHorizonsDreadCavalryTest, PhysicalCollateralKillQualifiesEvenWhenPrimarySurvives)
@@ -353,4 +392,20 @@ TEST_F(NewHorizonsDreadCavalryInitializationTest, PreDreadDescriptorStaysAbsentA
 {
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	ASSERT_NO_FATAL_FAILURE(expectDescriptorRebind({}, ESerializationVersion::NEW_HORIZONS_AERIAL_SUPREMACY));
+}
+
+TEST_F(NewHorizonsDreadCavalryTest, AStrikeAndReturnAfterTheMoveIsNotForecast)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare());
+	ASSERT_TRUE(killFirst());
+	ASSERT_TRUE(battle()->battleHasPendingDreadCavalry(source));
+	const BattleHex from(8, 5);
+	const int distance = static_cast<int>(battle()->battleGetDistances(source, source->getPosition())[from.toInt()]);
+	ASSERT_GT(distance, 0);
+	EXPECT_EQ(battle::engagement::meleeEngagement(*battle(), *source, *other, {from, distance}).unsupported, "");
+	// The way back runs on what the Dread Cavalry move left, which the forecast does not follow.
+	source->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT, BonusType::RETURN_AFTER_STRIKE,
+		BonusSource::OTHER, 0, BonusSourceID()));
+	EXPECT_EQ(battle::engagement::meleeEngagement(*battle(), *source, *other, {from, distance}).unsupported,
+		"strike and return after a Dread Cavalry move");
 }

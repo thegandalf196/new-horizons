@@ -8,6 +8,7 @@
 #include "NewHorizonsFrozen.h"
 #include "TimedEffectValueTransitions.h"
 #include "CUnitState.h"
+#include "UnitHotStatsQuery.h"
 #include "PhysicalAffliction.h"
 #include "NewHorizonsCombatSkills.h"
 #include "BattleAttackInfo.h"
@@ -39,6 +40,7 @@ const JsonNode * creatureAbilities(const JsonNode & rules)
 			return nullptr;
 	return &data;
 }
+}
 
 bool isMarker(const Bonus * bonus)
 {
@@ -48,6 +50,28 @@ bool isMarker(const Bonus * bonus)
 	const auto metadata = physicalAfflictions::markerMetadata(*bonus);
 	return metadata && metadata->kind == "frozen";
 }
+
+void validateRules(const JsonNode & rules, int version)
+{
+	if(!rules.Struct().contains("creatureAbilities"))
+		return;
+	const auto require = [](bool condition, const std::string & message)
+	{
+		if(!condition)
+			throw std::runtime_error("Unsupported New Horizons magic rules: " + message);
+	};
+	const auto wholeNumber = [](const JsonNode & node, int minimum, int maximum)
+	{
+		return node.getType() == JsonNode::JsonType::DATA_INTEGER && node.Integer() >= minimum && node.Integer() <= maximum;
+	};
+	require(version == newHorizonsMagic::CURRENT_RULESET_VERSION, "Creature abilities require magic rules v3");
+	const auto & abilities = rules["creatureAbilities"];
+	require(abilities.isStruct(), "Creature abilities object");
+	for(const auto & [key, value] : abilities.Struct())
+		require(key == "rulesetVersion" || key == "freezingTouchChancePercent" || key == "shatterBonusPercent", "unknown field " + key);
+	require(wholeNumber(abilities["rulesetVersion"], 1, 1), "Creature abilities rulesetVersion");
+	for(const auto * key : {"freezingTouchChancePercent", "shatterBonusPercent"})
+		require(wholeNumber(abilities[key], 0, 100), std::string("Creature abilities ") + key);
 }
 
 bool enabled(const JsonNode & rules)
@@ -145,7 +169,10 @@ std::optional<int32_t> markerApplicationRound(const Bonus & bonus)
 
 bool isFrozen(const battle::Unit & unit)
 {
-	return unit.mayHaveBonusType(BonusType::PHYSICAL_AFFLICTION) && unit.hasBonus(CSelector(isMarker));
+	return battle::hotStat(unit, battle::HotStat::FROZEN, [&unit]()
+	{
+		return unit.mayHaveBonusType(BonusType::PHYSICAL_AFFLICTION) && unit.hasBonus(CSelector(isMarker));
+	}) != 0;
 }
 
 bool canApply(const battle::CUnitState & unit, int32_t round)

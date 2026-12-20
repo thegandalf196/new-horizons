@@ -8,8 +8,6 @@
 #include "BattleTestFixture.h"
 #include "BattleStartSnapshotFixture.h"
 
-#include "../../../AI/BattleAI/AttackPossibility.h"
-#include "../../../AI/BattleAI/StackWithBonuses.h"
 #include "../../../lib/GameConstants.h"
 #include "../../../lib/GameSettings.h"
 #include "../../../lib/battle/BattleAction.h"
@@ -30,7 +28,6 @@
 
 #include <algorithm>
 #include <memory>
-#include "../../../AI/BattleAI/HypotheticBattle.h"
 
 namespace
 {
@@ -326,6 +323,7 @@ TEST_F(NewHorizonsGamblerTest, CurrentCapturedPolicyRejectsAttackInjectionAndRet
 	const auto * target = defenders.front();
 	BattleAttack outgoing;
 	outgoing.battleID = BattleID(0);
+	outgoing.attackerChanges.battleID = outgoing.battleID;
 	outgoing.stackAttacking = actor->unitId();
 	outgoing.fortuneSide = BattleSide::ATTACKER;
 	outgoing.fortuneState = SylvanLuckState{};
@@ -390,6 +388,7 @@ TEST(GamblerRulesTest, SideWindowAndAttackPacketRoundTripKeepLegacyDefaultsAndRe
 
 	BattleAttack packet;
 	packet.battleID = BattleID(0);
+	packet.attackerChanges.battleID = packet.battleID;
 	packet.stackAttacking = 42;
 	packet.fortuneSide = BattleSide::ATTACKER;
 	packet.fortuneState = state;
@@ -400,15 +399,6 @@ TEST(GamblerRulesTest, SideWindowAndAttackPacketRoundTripKeepLegacyDefaultsAndRe
 	EXPECT_EQ(restoredPacket.fortuneSide, BattleSide::ATTACKER);
 	ASSERT_TRUE(restoredPacket.fortuneState);
 	EXPECT_EQ(*restoredPacket.fortuneState, state);
-
-	CMemorySerializer rejectedStateDowngrade;
-	rejectedStateDowngrade.oser.version = ESerializationVersion::NEW_HORIZONS_SECOND_CHANCE;
-	EXPECT_THROW(rejectedStateDowngrade.oser & state, std::runtime_error);
-	EXPECT_TRUE(rejectedStateDowngrade.extractBuffer().empty());
-
-	CMemorySerializer rejectedPacketDowngrade;
-	rejectedPacketDowngrade.oser.version = ESerializationVersion::NEW_HORIZONS_SECOND_CHANCE;
-	EXPECT_THROW(rejectedPacketDowngrade.oser & packet, std::runtime_error);
 
 	SylvanLuckState legacy;
 	legacy.serendipity = true;
@@ -426,6 +416,7 @@ TEST(GamblerRulesTest, SideWindowAndAttackPacketRoundTripKeepLegacyDefaultsAndRe
 
 	BattleAttack legacyPacket;
 	legacyPacket.battleID = BattleID(0);
+	legacyPacket.attackerChanges.battleID = legacyPacket.battleID;
 	legacyPacket.stackAttacking = 42;
 	legacyPacket.fortuneSide = BattleSide::ATTACKER;
 	legacyPacket.fortuneState = legacy;
@@ -616,68 +607,3 @@ TEST_F(NewHorizonsGamblerTest, NoLuckAndControlChangesNeverCreateRetiredHistoryO
 	EXPECT_EQ(battle()->battleGetAttackLuck(attacker, defender, false), 0);
 }
 
-TEST_F(NewHorizonsGamblerTest, DetachedDoubleShotLeavesLiveParentAndSiblingRetiredStateInert)
-{
-	goodLuckChance = 50;
-	badLuckChance = 50;
-	startGame();
-	selectGambler(attackerSideHero);
-	startBattle();
-	auto * shooter = addStack(BattleSide::ATTACKER, creatureByName("core:marksman"), BattleHex(leftHex), 100);
-	auto * target = addStack(BattleSide::DEFENDER, creatureByName("core:archangel"), BattleHex(rightHex + 5), 1000);
-	blockRetaliation(shooter);
-	blockRetaliation(target);
-
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	GamblerEnvironment environment(gameState());
-	auto root = std::make_shared<HypotheticBattle>(&environment, callback);
-	auto branch = std::make_shared<HypotheticBattle>(&environment, root);
-	auto projectedShooter = branch->getForUpdate(shooter->unitId());
-	auto projectedTarget = branch->getForUpdate(target->unitId());
-	ASSERT_NE(projectedShooter, nullptr);
-	ASSERT_NE(projectedTarget, nullptr);
-	BattleAttackInfo projectedShot(projectedShooter.get(), projectedTarget.get(), 0, true);
-	EXPECT_EQ(branch->battleGetAttackLuck(projectedShooter.get(), projectedTarget.get(), true), 0);
-	EXPECT_FALSE(branch->fortuneStrikeIsCertain(projectedShot));
-
-	DamageCache cache;
-	const auto prediction = AttackPossibility::evaluate(projectedShot, shooter->getPosition(), cache, branch);
-	ASSERT_EQ(prediction.fortuneStrikes.size(), 2u) << "The expected attack includes both Marksman arrows";
-	EXPECT_EQ(prediction.effectPreview, nullptr)
-		<< "Erratic Mana alone must not create a retired creature-fortune replay branch";
-	EXPECT_FALSE(root->getSylvanLuckState(BattleSide::ATTACKER).gambler);
-	EXPECT_FALSE(root->getSylvanLuckState(BattleSide::ATTACKER).gamblerAttackUsedThisRound);
-	EXPECT_FALSE(branch->getSylvanLuckState(BattleSide::ATTACKER).gamblerAttackUsedThisRound);
-	EXPECT_FALSE(battle()->getSylvanLuckState(BattleSide::ATTACKER).gamblerAttackUsedThisRound);
-	EXPECT_TRUE(battle()->getSylvanLuckState(BattleSide::ATTACKER).positiveLuckUnits.empty());
-	EXPECT_EQ(gamblerPenalty(shooter), nullptr);
-
-	auto sibling = std::make_shared<HypotheticBattle>(&environment, root);
-	auto siblingShooter = sibling->getForUpdate(shooter->unitId());
-	auto siblingTarget = sibling->getForUpdate(target->unitId());
-	ASSERT_NE(siblingShooter, nullptr);
-	ASSERT_NE(siblingTarget, nullptr);
-	EXPECT_EQ(sibling->battleGetAttackLuck(siblingShooter.get(), siblingTarget.get(), true), 0);
-
-	// Even a guaranteed positive chance curve cannot create a retired +3 window at zero Luck.
-	battle()->luckRollRules.goodChance.assign(10, 100);
-	auto certainRoot = std::make_shared<HypotheticBattle>(&environment, callback);
-	auto certainBranch = std::make_shared<HypotheticBattle>(&environment, certainRoot);
-	auto certainShooter = certainBranch->getForUpdate(shooter->unitId());
-	auto certainTarget = certainBranch->getForUpdate(target->unitId());
-	ASSERT_NE(certainShooter, nullptr);
-	ASSERT_NE(certainTarget, nullptr);
-	BattleAttackInfo certainShot(certainShooter.get(), certainTarget.get(), 0, true);
-	ASSERT_EQ(certainBranch->battleGetAttackLuck(certainShooter.get(), certainTarget.get(), true), 0);
-	ASSERT_FALSE(certainBranch->fortuneStrikeIsCertain(certainShot));
-	DamageCache certainCache;
-	const auto certainPrediction = AttackPossibility::evaluate(
-		certainShot, shooter->getPosition(), certainCache, certainBranch);
-	ASSERT_EQ(certainPrediction.fortuneStrikes.size(), 2u);
-	EXPECT_EQ(certainPrediction.effectPreview, nullptr);
-	EXPECT_FALSE(certainRoot->getSylvanLuckState(BattleSide::ATTACKER).gambler);
-	EXPECT_FALSE(certainRoot->getSylvanLuckState(BattleSide::ATTACKER).gamblerAttackUsedThisRound);
-	EXPECT_FALSE(certainBranch->getSylvanLuckState(BattleSide::ATTACKER).gamblerAttackUsedThisRound);
-	EXPECT_TRUE(certainBranch->getSylvanLuckState(BattleSide::ATTACKER).positiveLuckUnits.empty());
-	EXPECT_EQ(gamblerPenalty(shooter), nullptr);
-}

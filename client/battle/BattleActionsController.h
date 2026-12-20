@@ -11,7 +11,8 @@
 
 #include "../../lib/battle/CBattleInfoCallback.h"
 #include "../../lib/battle/NewHorizonsPuppetMaster.h"
-#include "../../lib/battle/NewHorizonsSoulChain.h"
+#include "BattleActionPreviews.h"
+#include "BattleForecastBadges.h"
 #include "MagicArrowOverchargeWindow.h"
 #include "SelectiveDispelWindow.h"
 #include "ShadowGiftWindow.h"
@@ -35,77 +36,8 @@ enum class Mode;
 }
 
 class BattleInterface;
-
-struct StormOfDaggersTargetPreview
-{
-	uint32_t unitId = 0;
-	std::string name;
-	std::optional<int64_t> projectedDamage;
-};
-
-struct TeleportPreviewCasterIdentity
-{
-	const spells::Caster * caster = nullptr;
-	PlayerColor actionController = PlayerColor::CANNOT_DETERMINE;
-	int32_t treeVersion = -1;
-};
-
-struct StormOfDaggersSelectionPreview
-{
-	int32_t selectedTargetCount = 0;
-	int32_t maximumTargetCount = 5;
-	int64_t totalDamagePool = 0;
-	int64_t rawDamagePerTarget = 0;
-	bool poolAvailable = false;
-	bool canConfirm = false;
-	std::string status;
-	std::vector<StormOfDaggersTargetPreview> targets;
-};
-
-struct SoulChainTargetPreview
-{
-	uint32_t unitId = 0;
-	std::string name;
-};
-
-struct SoulChainSelectionPreview
-{
-	int32_t selectedTargetCount = 0;
-	int32_t maximumTargetCount = newHorizonsSoulChain::MAX_TARGETS;
-	bool canConfirm = false;
-	std::string status;
-	std::vector<SoulChainTargetPreview> targets;
-};
-
-struct ChainLightningRecipientPreview
-{
-	int32_t hopNumber = 0;
-	uint32_t unitId = 0;
-	BattleHex position = BattleHex::INVALID;
-	BattleHex occupiedHex = BattleHex::INVALID;
-	int64_t cumulativeDamage = 0;
-	int64_t projectedDamage = 0;
-	int64_t projectedHealing = 0;
-	bool friendly = false;
-	int64_t estimatedKills = 0;
-};
-
-struct ChainLightningPreview
-{
-	bool active = false;
-	bool assumesNoResistance = false;
-	BattleHex aimedHex = BattleHex::INVALID;
-	SpellID spell = SpellID::NONE;
-	uint64_t castingSession = 0;
-	std::vector<ChainLightningRecipientPreview> recipients;
-	std::string consoleText;
-};
-
-struct PhantomArmyPlacementPreview
-{
-	BattleHex landingHex = BattleHex::INVALID;
-	BattleHexArray footprint;
-};
+class BattleTentTargeting;
+class PrayerRecipientTargeting;
 
 using MagicArrowOverchargeFactory = std::function<std::optional<MagicArrowOverchargeContext>(
 	const BattleAction &, const BattleHex &, const CStack *)>;
@@ -121,6 +53,7 @@ class BattleActionsController
 {
 	BattleInterface & owner;
 	
+	std::unique_ptr<BattleTentTargeting> tentTargeting;
 	/// all actions possible to call at the moment by player
 	std::vector<PossiblePlayerBattleAction> possibleActions;
 
@@ -135,7 +68,6 @@ class BattleActionsController
 	SelectiveDispelFactory selectiveDispelFactory;
 	/// Optional post-center Purify effect-group picker.
 	PurifyPicker purifyPicker;
-	std::function<bool(const BattleAction &, const CStack *)> cureAfflictionPicker;
 	uint64_t castingSession = 0;
 	/// Weak callbacks from the friendly-fire dialog use this token before
 	/// accessing the controller, so closing a battle invalidates queued callbacks.
@@ -178,6 +110,10 @@ class BattleActionsController
 		bool operator==(const ChainLightningPreviewCacheKey &) const = default;
 	};
 	std::optional<ChainLightningPreviewCacheKey> chainLightningPreviewCacheKey;
+
+	/// The casualty badges of the hovered action, filled from the forecasts
+	/// that also write the status bar.
+	battleForecastBadges::State forecastBadges;
 
 	/// if true, active stack could possibly cast some target spell
 	std::vector<const CSpell *> creatureSpells;
@@ -245,6 +181,8 @@ class BattleActionsController
 	/// again for every hover/click and the submitted action contains only the
 	/// selected unit identities.
 	std::optional<HeroCommand> selectedHeroOrderCommand;
+	/// The same selector choosing the optional prayer recipient of a Chosen Prayers Order or Sermon.
+	std::shared_ptr<PrayerRecipientTargeting> prayerRecipientTargeting;
 	std::optional<uint32_t> heroOrderTargetingFirst;
 	BattleID heroOrderTargetingBattleID;
 	BattleSide heroOrderTargetingSide = BattleSide::NONE;
@@ -270,6 +208,8 @@ class BattleActionsController
 	void invalidateSkirmisherFiringCache();
 	void updateChainLightningPreview(PossiblePlayerBattleAction action, const BattleHex & hoveredHex);
 	void invalidateChainLightningPreview();
+	/// The kills badges of a damaging spell aimed at the hex, one per stack it hurts.
+	void refreshSpellForecastBadges(PossiblePlayerBattleAction action, const BattleHex & hoveredHex);
 
 	bool isCastingPossibleHere (const CSpell * spell, const CStack *shere, const BattleHex & myNumber);
 	std::vector<PossiblePlayerBattleAction> getPossibleActionsForStack (const CStack *stack) const; //called when stack gets its turn
@@ -291,6 +231,25 @@ class BattleActionsController
 	std::string actionGetStatusMessageBlocked(PossiblePlayerBattleAction action, const BattleHex & hoveredHex);
 
 	void actionRealize(PossiblePlayerBattleAction action, const BattleHex & hoveredHex);
+
+	uint8_t spellActionPriority(const PossiblePlayerBattleAction & item,
+		const CStack * stack, const CStack * targetStack);
+	bool shotIsLegal(const BattleHex & targetHex, const CStack * targetStack);
+	std::string shotStatusMessage(const BattleHex & targetHex, const CStack * targetStack);
+	std::string mirrorScalesStatusText(const CSpell * spell, const CStack & bearer, const CStack & receiver, bool brief);
+	std::string aimedSpellStatusMessage(const PossiblePlayerBattleAction & action,
+		const BattleHex & targetHex, const CStack * targetStack);
+	std::string catapultStatusMessage(const BattleHex & targetHex);
+	void realizeSkirmisher(const BattleHex & targetHex);
+	void realizeTargetedSpell(const PossiblePlayerBattleAction & action,
+		const BattleHex & targetHex, const CStack * targetStack);
+
+	static std::string meleeAttackStatusMessage(BattleInterface & owner, PossiblePlayerBattleAction action,
+		const BattleHex & targetHex, const CStack * targetStack);
+	static std::string prepareSpellEffectText(int gnrlTextID, const spells::effects::SpellEffectValue & value,
+		const std::string & spellName, const std::string & targetName);
+	static std::string prepareTransfigureMatterText(const CSpell * spell, const spells::effects::SpellEffectValue & value);
+	static std::string prepareSummonTrollsText(const CSpell * spell, const spells::effects::SpellEffectValue & value);
 
 	PossiblePlayerBattleAction selectAction(const BattleHex & myNumber);
 
@@ -389,7 +348,7 @@ public:
 	const StormOfDaggersSelectionPreview * getStormOfDaggersRenderPreview() const;
 	void confirmStormOfDaggersTargets();
 	void undoStormOfDaggersTarget();
-	/// Soul Chain selects an ordered primary followed by up to two secondary IDs.
+	/// Soul Chain selects an ordered primary followed by the captured caster's allowed secondary IDs.
 	bool soulChainTargetSelectionModeActive() const;
 	const std::vector<uint32_t> & soulChainSelectedTargetIds() const;
 	int soulChainSelectionOrder(uint32_t unitId) const;
@@ -401,6 +360,7 @@ public:
 	void undoRealityWarpTarget();
 	/// Read-only presentation data for the currently hovered saved-v3 Chain Lightning cast.
 	const ChainLightningPreview & getChainLightningPreview() const;
+	const battleForecastBadges::State & getForecastBadges() const { return forecastBadges; }
 
 	/// True only for the saved-ruleset canonical Fire Wall selector.
 	bool fireWallPlacementModeActive() const;
@@ -422,9 +382,9 @@ public:
 	/// Start/cancel the direct battlefield selector used by targeted Orders.
 	/// No battle state is changed until the callback receives the final action.
 	bool beginHeroOrderTargeting(HeroCommand command);
+	/// Prayer recipient phase: cancelling it still sends the Order or spell, without the prayer.
+	bool beginPrayerRecipientTargeting(std::shared_ptr<PrayerRecipientTargeting> targeting);
 	bool heroOrderTargetingModeActive() const;
-	HeroCommand heroOrderTargetingCommand() const;
-	bool heroOrderTargetingFirstSelected() const;
 	BattleHexArray getHeroOrderTargetingLegalHexes() const;
 	BattleHexArray getHeroOrderTargetingSelectedHexes() const;
 	std::optional<newHorizonsProtectLink::Link> getProposedProtectLink(const BattleHex & hoveredHex) const;
@@ -464,7 +424,6 @@ public:
 	void setShadowGiftFactory(ShadowGiftFactory factory);
 	void setSelectiveDispelFactory(SelectiveDispelFactory factory);
 	void setPurifyPicker(PurifyPicker picker);
-	void setCureAfflictionPicker(std::function<bool(const BattleAction &, const CStack *)> picker);
 	uint64_t getCastingSession() const { return castingSession; }
 	void setTemporalFieldFactory(TemporalFieldFactory factory);
 
@@ -534,16 +493,12 @@ public:
 	std::optional<newHorizonsBlink::Preview> getBlinkDestinationPreview(
 		const CSpell * spell, const BattleHex & targetHex);
 
-	/// methods to work with array of possible actions, needed to control special creatures abilities
 	const std::vector<PossiblePlayerBattleAction> & getPossibleActions() const;
-	
-	/// sets list of high-priority actions that should be selected before any other actions
 	void setPriorityActions(const std::vector<PossiblePlayerBattleAction> &);
 	void selectDemonicGatingCreature(CreatureID creature);
 	bool skirmisherActionModeActive() const;
 	const BattleHexArray & getSkirmisherLegalTargetHexes() const;
 	const BattleHexArray & getSkirmisherLegalFiringHexes() const;
-
-	/// resets possible actions to original state
 	void resetCurrentStackPossibleActions();
+	std::pair<BattleHexArray, BattleHexArray> getTentTargetingHighlights(const BattleHex & hoveredHex) const;
 };

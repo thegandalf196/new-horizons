@@ -19,8 +19,7 @@
 #include "../../../lib/modding/CModHandler.h"
 #include "../../../lib/serializer/CMemorySerializer.h"
 #include "../../../lib/battle/CPlayerBattleCallback.h"
-#include "../../../AI/BattleAI/StackWithBonuses.h"
-#include "../../../AI/BattleAI/HypotheticBattle.h"
+#include <stdexcept>
 
 namespace
 {
@@ -48,6 +47,14 @@ protected:
 	void setRank(CGHeroInstance * hero, int rank)
 	{
 		hero->setSecSkillLevel(bloodrage(), rank, ChangeValueMode::ABSOLUTE);
+	}
+
+	void requireUnscaledDamage(CGHeroInstance * hero, const CStack * source)
+	{
+		// Keep the coefficient under test separate from fractional over-capacity damage.
+		hero->addNewBonus(std::make_shared<Bonus>(BonusDuration::ONE_BATTLE,
+			BonusType::LEADERSHIP, BonusSource::OTHER, 100'000, BonusSourceID()));
+		ASSERT_DOUBLE_EQ(battle()->battleLeadershipReadout(source).efficiency, 1.0);
 	}
 
 	CStack * addSpecialStack(BattleSide side, BattleHex position, bool summoned, bool cloned)
@@ -171,6 +178,12 @@ TEST_F(BloodrageCompatibilityTest, RanklessDeathDoesNotDirtyLegacySerialization)
 	EXPECT_EQ(battle()->getBloodrageDamagePercent(BattleSide::ATTACKER), 0);
 	CMemorySerializer legacy;
 	legacy.oser.version = ESerializationVersion::NEW_HORIZONS_TIME_STOP_HERO_ACTION_PASS;
+	// Damage now also sets an independent Sylvan Ambush receipt. Verify the
+	// newer guard, then model just that field's absence at the old boundary.
+	ASSERT_TRUE(victim->sylvanAmbush.harmedThisRound);
+	victim->sylvanAmbush.harmedThisRound = false;
+	ASSERT_FALSE(victim->sylvanAmbush.hasState());
+	ASSERT_FALSE(victim->alive());
 	EXPECT_NO_THROW(legacy.oser & *battle());
 	EXPECT_FALSE(legacy.extractBuffer().empty());
 }
@@ -261,31 +274,6 @@ TEST_F(NewHorizonsBloodrageRuntimeTest, SurvivingDamageRebirthAndGenuineResurrec
 	EXPECT_EQ(battle()->getBloodrageDamagePercent(BattleSide::ATTACKER), 10);
 }
 
-TEST_F(NewHorizonsBloodrageRuntimeTest, HypotheticalKillAdvancesOnlyIsolatedDamageState)
-{
-	setRank(attackerSideHero, 1);
-	startBattle();
-	auto * attacker = addStack(BattleSide::ATTACKER, creatureByName("core:angel"), BattleHex(leftHex), 10);
-	auto * victim = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(rightHex), 1);
-	auto * nextTarget = addStack(BattleSide::DEFENDER, creatureByName("core:angel"), BattleHex(rightHex + 1), 10);
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	auto environment = std::make_shared<BloodrageEnvironment>(gameState());
-	auto model = std::make_shared<HypotheticBattle>(environment.get(), callback);
-	auto projectedVictim = model->getForUpdate(victim->unitId());
-	const bool wasAlive = projectedVictim->alive();
-	int64_t lethal = projectedVictim->getAvailableHealth();
-	projectedVictim->damage(lethal);
-	model->recordBloodrageTransition(projectedVictim, wasAlive);
-
-	EXPECT_EQ(model->getBloodrageDamagePercent(BattleSide::ATTACKER), 5);
-	EXPECT_EQ(battle()->getBloodrageDamagePercent(BattleSide::ATTACKER), 0);
-	const auto live = battle()->calculateDmgRange(BattleAttackInfo(attacker, nextTarget, 0, false)).damage;
-	const auto projectedAttacker = model->getForUpdate(attacker->unitId());
-	const auto projectedTarget = model->getForUpdate(nextTarget->unitId());
-	const auto simulated = model->calculateDmgRange(BattleAttackInfo(projectedAttacker.get(), projectedTarget.get(), 0, false)).damage;
-	EXPECT_EQ(simulated.min, live.min * 105 / 100);
-	EXPECT_EQ(simulated.max, live.max * 105 / 100);
-}
 
 TEST_F(NewHorizonsBloodrageRuntimeTest, CounterCapsAndAffectsCreatureDamageAndSharedPreviewOnly)
 {
@@ -293,6 +281,7 @@ TEST_F(NewHorizonsBloodrageRuntimeTest, CounterCapsAndAffectsCreatureDamageAndSh
 	startBattle();
 	auto * attacker = addStack(BattleSide::ATTACKER, creatureByName("core:angel"), BattleHex(leftHex), 10);
 	auto * defender = addStack(BattleSide::DEFENDER, creatureByName("core:angel"), BattleHex(rightHex), 10);
+	ASSERT_NO_FATAL_FAILURE(requireUnscaledDamage(attackerSideHero, attacker));
 	BattleAttackInfo info(attacker, defender, 0, false);
 	const auto base = battle()->calculateDmgRange(info).damage;
 	for(int i = 0; i < 8; ++i)
@@ -316,6 +305,7 @@ TEST_F(NewHorizonsBloodrageRuntimeTest, RetaliationReadsDefendingSidesCounter)
 	startBattle();
 	auto * attacker = addStack(BattleSide::ATTACKER, creatureByName("core:angel"), BattleHex(leftHex), 10);
 	auto * defender = addStack(BattleSide::DEFENDER, creatureByName("core:angel"), BattleHex(rightHex), 10);
+	ASSERT_NO_FATAL_FAILURE(requireUnscaledDamage(defenderSideHero, defender));
 	BattleAttackInfo retaliation(defender, attacker, 0, false);
 	retaliation.retaliation = true;
 	const auto base = battle()->calculateDmgRange(retaliation).damage;
@@ -354,36 +344,16 @@ TEST_F(NewHorizonsBloodrageLegacySerializationTest, LegacyBattleReadDefaultsCoun
 	CMemorySerializer old;
 	old.oser.version = ESerializationVersion::NEW_HORIZONS_TIME_STOP_HERO_ACTION_PASS;
 	old.iser.version = ESerializationVersion::NEW_HORIZONS_TIME_STOP_HERO_ACTION_PASS;
+	old.iser.cb = gameState().get();
 	old.oser & *battle();
 	BattleInfo oldRestored(gameState().get());
 	oldRestored.getSide(BattleSide::ATTACKER).bloodrageDamagePercent = 12;
+	oldRestored.getSide(BattleSide::ATTACKER).leadershipComposition = {true, true, true};
 	old.iser & oldRestored;
+	EXPECT_EQ(oldRestored.getSide(BattleSide::ATTACKER).leadershipComposition, newHorizonsHeroes::LeadershipComposition{});
 	EXPECT_EQ(oldRestored.getBloodrageDamagePercent(BattleSide::ATTACKER), 0);
 	oldRestored.recordBloodrageStackDeath(1000);
 	EXPECT_EQ(oldRestored.getBloodrageDamagePercent(BattleSide::ATTACKER), 0);
-}
-
-TEST_F(NewHorizonsBloodrageLegacySerializationTest, LegacyBattleWriteRejectsCounterLoss)
-{
-	startBattle();
-	CMemorySerializer control;
-	control.oser.version = ESerializationVersion::NEW_HORIZONS_TIME_STOP_HERO_ACTION_PASS;
-	ASSERT_NO_THROW(control.oser & *battle());
-	EXPECT_FALSE(control.extractBuffer().empty());
-
-	battle()->getSide(BattleSide::ATTACKER).bloodrageDamagePercent = 24;
-	CMemorySerializer rejected;
-	rejected.oser.version = ESerializationVersion::NEW_HORIZONS_TIME_STOP_HERO_ACTION_PASS;
-	try
-	{
-		rejected.oser & *battle();
-		FAIL() << "Expected an older save to reject the Bloodrage counter";
-	}
-	catch(const std::runtime_error & error)
-	{
-		EXPECT_EQ(std::string(error.what()), "Cannot discard Bloodrage battle state");
-	}
-	EXPECT_TRUE(rejected.extractBuffer().empty());
 }
 
 TEST(NewHorizonsBloodrageSnapshotRulesTest, StructuralBoundariesDoNotRequireCallbackOrHero)

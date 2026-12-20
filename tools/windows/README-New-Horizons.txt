@@ -22,7 +22,23 @@ for trying experimental changes. It keeps its own saves, settings, cache, logs
 and imported game files below %LOCALAPPDATA%\NewHorizons-Beta\, so stable saves
 are never touched. On its first Play, Beta copies the stable imported game
 files; use Original game files while Beta is selected to choose another folder.
-Installing a beta never changes the stable version.
+The first time that folder is created, Beta also starts with a copy of your
+stable saves (betas read older saves); the stable saves stay where they are.
+Installing a beta never changes the stable version. Beta offers only betas
+and release candidates (0.94.0-beta.3 shows as 0.94.0 Beta 3, 0.94.0-rc.1 as
+0.94.0 Release Candidate 1): a stable release, even one promoted from a beta,
+appears on the Stable track only, and a beta player waits for the next beta.
+Launchers of 0.93.x and older cannot see suffixed versions; download
+0.94.0-beta.1 once by hand to move to them.
+
+A beta download (a GitHub prerelease) opens on the Beta track and checks for
+newer betas. Its Stable track starts empty and offers the latest stable
+release, even when that is older than the beta; installing it leaves the beta
+unchanged. Setup.exe of a beta download chooses the beta's game files.
+
+What's new shows the release notes of the installed version on the selected
+track and of the update on offer, as plain text. It reuses the update check;
+offline it shows the notes in CHANGELOG-New-Horizons.md beside the game.
 
 To select or reselect assets, use Original game files in the launcher or open
 Setup.exe beside new-horizons.exe. Setup opens the folder picker and returns
@@ -80,7 +96,7 @@ Paste that line into File Explorer's address bar to find:
   content\Data, content\Maps, content\Mp3   private copies of your assets
   config\                                  New Horizons settings
   cache\                                   generated/extracted resources
-  logs\                                    diagnostics
+  logs\                                    diagnostics, including launcher.log
 
 Before the game window opens, the root launcher displays "Preparing game
 artwork and starting New Horizons" while the engine checks NewHorizons.nhart.

@@ -2,9 +2,11 @@
 #include "StdInc.h"
 #include "NewHorizonsSpecialtyProcFixture.h"
 #include "../../../lib/battle/NewHorizonsAttackControllers.h"
+#include "../../../lib/battle/engagement/Engagement.h"
 #include "../../../lib/battle/PhysicalAffliction.h"
 #include "../../../lib/spells/CurePhysicalAffliction.h"
 #include "../../../server/battles/BattleSpecialtyAttackControllers.h"
+#include <string_view>
 namespace
 {
 class NewHorizonsAttackControllerTest : public NewHorizonsSpecialtyProcFixture
@@ -12,7 +14,19 @@ class NewHorizonsAttackControllerTest : public NewHorizonsSpecialtyProcFixture
 protected:
 	void shooting(const char * hero, const char * creature, int count = 20)
 	{
-		prepare(hero, creature, count);
+		// The tiny map rejects a Ballista in an ordinary army slot. Keep a
+		// legal troop and install the requested machine through a battle ADD.
+		const bool machine = std::string_view(creature) == "core:ballista";
+		ASSERT_NO_FATAL_FAILURE(prepare(hero, machine ? "core:pikeman" : creature, count));
+		if(machine)
+		{
+			const auto from = actor->getPosition();
+			actor->setPosition(BattleHex(3, 2));
+			actor = addStack(BattleSide::ATTACKER, creatureByName(creature), from, count);
+			ASSERT_NE(actor, nullptr);
+			ASSERT_TRUE(actor->isBallista());
+			ASSERT_EQ(battle()->battleGetOwnerHero(actor), attackerSideHero);
+		}
 		enemy->setPosition(BattleHex(10, 5));
 		noMorale(*actor); noMorale(*enemy);
 		forceMaximumDamage(actor);
@@ -21,6 +35,29 @@ protected:
 	{
 		beginCombat();
 		ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), BattleAction::makeShotAttack(actor, enemy)));
+	}
+	/// The forecast of the shot holds what the server deals and takes, and its high walk
+	/// (damage is at its maximum) makes as many shots as the server.
+	void expectForecastCovers()
+	{
+		namespace engagement = battle::engagement;
+		beginCombat();
+		const auto description = engagement::rangedEngagement(*battle(), *actor, *enemy);
+		ASSERT_TRUE(description.supported()) << description.unsupported;
+		const auto shown = engagement::forecast(*battle(), description, *actor, *enemy);
+		const auto high = engagement::walk(*battle(), description, *actor, *enemy, engagement::Roll::HIGH);
+		const auto walkedShots = std::ranges::count_if(high.blows, [this](const engagement::BlowOutcome & made)
+			{ return made.blow.actor == actor->unitId(); });
+		const auto enemyHealth = enemy->getAvailableHealth();
+		const auto actorHealth = actor->getAvailableHealth();
+		ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), BattleAction::makeShotAttack(actor, enemy)));
+		const auto dealt = enemyHealth - enemy->getAvailableHealth();
+		const auto taken = actorHealth - actor->getAvailableHealth();
+		EXPECT_GE(dealt, shown.dealt.damage.min);
+		EXPECT_LE(dealt, shown.dealt.damage.max);
+		EXPECT_GE(taken, shown.taken.damage.min);
+		EXPECT_LE(taken, shown.taken.damage.max);
+		EXPECT_EQ(shots(), walkedShots);
 	}
 	int shots() const
 	{
@@ -91,6 +128,31 @@ TEST_F(NewHorizonsAttackControllerTest, ArcherKillRepeatsOneSequenceAtHalfDamage
 	EXPECT_LE(repeat, first / 2 + 1);
 	EXPECT_GT(repeat, 0);
 }
+TEST_F(NewHorizonsAttackControllerTest, BarrageIsForecastWithItsRepeatsAndAnswers)
+{
+	shooting("core:valeska", "core:marksman", 10);
+	expectForecastCovers();
+	EXPECT_EQ(shots(), 4);
+}
+TEST_F(NewHorizonsAttackControllerTest, BarrageForecastFollowsARangedAnswerAndSpentAmmunition)
+{
+	shooting("core:valeska", "core:archer", 20);
+	battle()->removeUnit(enemy->unitId());
+	enemy = addStack(BattleSide::DEFENDER, creatureByName("core:archer"), BattleHex(10, 5), 60);
+	noMorale(*enemy);
+	for(const auto type : {BonusType::RANGED_RETALIATION, BonusType::UNLIMITED_RETALIATIONS})
+		enemy->addNewBonus(std::make_shared<Bonus>(BonusDuration::ONE_BATTLE, type, BonusSource::OTHER, 1, BonusSourceID()));
+	expectForecastCovers();
+	EXPECT_EQ(shots(), 2);
+}
+TEST_F(NewHorizonsAttackControllerTest, SequenceWithoutCasualtiesIsForecastWithoutRepeats)
+{
+	shooting("core:valeska", "core:archer", 1);
+	enemy->addNewBonus(std::make_shared<Bonus>(BonusDuration::ONE_BATTLE, BonusType::STACK_HEALTH,
+		BonusSource::OTHER, 10000, BonusSourceID(), BonusSubtypeID(), BonusValueType::INDEPENDENT_MAX));
+	expectForecastCovers();
+	EXPECT_EQ(shots(), 1);
+}
 TEST_F(NewHorizonsAttackControllerTest, MarksmanKillRepeatsBothNativeShots)
 {
 	shooting("core:valeska", "core:marksman", 10);
@@ -118,6 +180,7 @@ TEST_F(NewHorizonsAttackControllerTest, SequenceWithoutCasualtiesDoesNotRepeat)
 TEST_F(NewHorizonsAttackControllerTest, DestroyedPrimaryNeverRetargetsAnotherEnemy)
 {
 	shooting("core:valeska", "core:archer", 10000);
+	enemy->setPosition(BattleHex(6, 5));
 	const auto * other = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(12, 5), 100);
 	const auto health = other->getAvailableHealth();
 	shoot();
@@ -128,10 +191,10 @@ TEST_F(NewHorizonsAttackControllerTest, ChristianDoublesPhysicalBallistaAndRetai
 {
 	shooting("core:christian", "core:ballista", 1);
 	EXPECT_EQ(newHorizonsAttackControllers::ballistaPhysicalDamagePercent(*battle(), *actor), 200);
-	EXPECT_FALSE(actor->hasBonusOfType(BonusType::LIMITED_SHOOTING_RANGE));
-	enemy->setPosition(BattleHex(13, 5));
+	EXPECT_EQ(actor->getShootingRangeDistance(), 16);
+	enemy->setPosition(BattleHex(11, 5));
 	EXPECT_FALSE(battle()->battleHasDistancePenalty(actor, actor->getPosition(), enemy->getPosition()));
-	enemy->setPosition(BattleHex(14, 5));
+	enemy->setPosition(BattleHex(12, 5));
 	EXPECT_TRUE(battle()->battleHasDistancePenalty(actor, actor->getPosition(), enemy->getPosition()));
 }
 TEST_F(NewHorizonsAttackControllerTest, GerwulfRequiresActualDamageAndRefreshesExactlyOneCripplePair)
@@ -199,7 +262,7 @@ TEST_F(NewHorizonsAttackControllerTest, FireballRemembersImpactHexAfterThePrimar
 	const auto health = neighbor->getAvailableHealth();
 	StacksInjured death; death.battleID = BattleID(0);
 	BattleStackAttacked injury; injury.stackAttacked = enemy->unitId(); injury.damageAmount = enemy->getAvailableHealth();
-	CStack::prepareAttacked(injury, gameHandler->getRandomGenerator(), enemy->acquireState());
+	CStack::prepareAttacked(injury, gameHandler->getRandomGenerator(), enemy->acquireState(), battle::DamageKind::UNCLASSIFIED);
 	death.stacks.push_back(injury); gameHandler->sendAndApply(death);
 	ASSERT_FALSE(enemy->alive());
 	battleSpecialtyAttackControllers::apply(*gameHandler, *battle(), plan);
@@ -233,38 +296,32 @@ TEST_F(NewHorizonsAttackControllerTest, OgreBloodlustIncludesSelfAndOnlyCurrentL
 	hit.secondaryAttack = true;
 	EXPECT_FALSE(newHorizonsAttackControllers::captureStrike(*battle(), hit, 1).bloodlust);
 }
-TEST_F(NewHorizonsAttackControllerTest, CrippleCopiesAndCurrentPacketRoundtripsButOldWriterRefusesBeforePrefix)
-{
-	shooting("core:gerwulf", "core:ballista", 1);
-	const auto plan = newHorizonsAttackControllers::captureStrike(*battle(), BattleAttackInfo(actor, enemy, 0, true), 1);
-	SetStackEffect packet; packet.battleID = BattleID(0); packet.toAdd.emplace_back(enemy->unitId(), plan.cripple.add);
-	CMemorySerializer current; packet.serialize(current.oser);
-	SetStackEffect restored; restored.serialize(current.iser);
-	ASSERT_EQ(restored.toAdd.size(), 1); ASSERT_EQ(restored.toAdd.front().second.size(), 2);
-	for(size_t i = 0; i < 2; ++i)
-		EXPECT_EQ(restored.toAdd.front().second[i].toJsonNode(), packet.toAdd.front().second[i].toJsonNode());
-	battlePrimaryStrikeAftermath::applyOrdinaryEffect(*gameHandler, *battle(), plan.cripple);
-	auto copy = enemy->acquireState();
-	EXPECT_EQ(newHorizonsAttackControllers::crippleRemoval(*copy).size(), 2);
-	CMemorySerializer old; old.oser.version = ESerializationVersion::NEW_HORIZONS_FACTION_SKILL_REVISIONS;
-	EXPECT_THROW(packet.serialize(old.oser), std::runtime_error);
-	EXPECT_TRUE(old.extractBuffer().empty());
-}
 TEST_F(NewHorizonsAttackControllerTest, ForgedCurrentCrippleRejectsBeforeDirectAndPacketPrefixes)
 {
 	shooting("core:gerwulf", "core:ballista", 1);
 	auto plan = newHorizonsAttackControllers::captureStrike(*battle(), BattleAttackInfo(actor, enemy, 0, true), 1);
 	ASSERT_EQ(plan.cripple.add.size(), 2);
 	auto forged = plan.cripple.add.front();
-	forged.val = -4;
-	CMemorySerializer direct;
-	EXPECT_THROW(direct.oser & forged, std::runtime_error);
-	EXPECT_TRUE(direct.extractBuffer().empty());
-	SetStackEffect packet; packet.battleID = BattleID(0);
-	packet.toAdd.emplace_back(enemy->unitId(), std::vector<Bonus>{forged});
-	CMemorySerializer enclosing;
-	EXPECT_THROW(packet.serialize(enclosing.oser), std::runtime_error);
-	EXPECT_TRUE(enclosing.extractBuffer().empty());
+	// Gerwulf's level scaling admits -3 through -5 inclusive. The codec
+	// receives no hero level, so forge values beyond both valid endpoints.
+	for(const int supported : {-3, -4, -5})
+	{
+		forged.val = supported;
+		ASSERT_TRUE(newHorizonsAttackControllers::isCripple(&forged));
+	}
+	for(const int invalid : {-2, -6})
+	{
+		SCOPED_TRACE(invalid);
+		forged.val = invalid;
+		CMemorySerializer direct;
+		EXPECT_THROW(direct.oser & forged, std::runtime_error);
+		EXPECT_TRUE(direct.extractBuffer().empty());
+		SetStackEffect packet; packet.battleID = BattleID(0);
+		packet.toAdd.emplace_back(enemy->unitId(), std::vector<Bonus>{forged});
+		CMemorySerializer enclosing;
+		EXPECT_THROW(packet.serialize(enclosing.oser), std::runtime_error);
+		EXPECT_TRUE(enclosing.extractBuffer().empty());
+	}
 }
 TEST_F(NewHorizonsAttackControllerTest, PreemptiveCollateralAndSpellLikeShotsDoNotCreateMachineSpellReceipts)
 {
@@ -284,7 +341,7 @@ TEST_F(NewHorizonsAttackControllerTest, AcceptedOgreBloodlustPrecedesLethalFireS
 	passiveCast(SpellID(SpellID::FIRE_SHIELD), *enemy, *enemy);
 	auto state = actor->acquireState();
 	int64_t wound = state->getAvailableHealth() - 1;
-	state->health.damage(wound);
+	state->editHealth()->damage(wound);
 	publish(*state);
 	const auto actorId = actor->unitId();
 	beginCombat();

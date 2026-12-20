@@ -6,6 +6,7 @@
 #include "../../lib/mapObjects/CGMarket.h"
 #include "../../lib/mapObjects/CGTownInstance.h"
 #include "../../lib/mapObjects/EstatesArtifactQuote.h"
+#include "../../lib/mapObjects/HouseOfWisdomStock.h"
 
 namespace NK2AI
 {
@@ -43,7 +44,7 @@ void AIGateway::purchaseTownArtifacts(const CGTownInstance * town, HeroPtr heroP
 		const auto spell = offer.as<SpellID>();
 		if(!spell.hasValue())
 			continue;
-		const auto scroll = quoteFor(newHorizonsHouseOfWisdom::price(spell));
+		const auto scroll = newHorizonsHouseOfWisdom::scrollQuote(spell, hero, reservedHoarderPurchaseHeroes.contains(hero->id));
 		if(!availableResources.canAfford(scroll.cost))
 			continue;
 		if(ArtifactUtils::getArtAnyPosition(hero, ArtifactID::SPELL_SCROLL) == ArtifactPosition::PRE_FIRST)

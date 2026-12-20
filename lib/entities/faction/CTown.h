@@ -34,12 +34,16 @@ struct DLL_LINKAGE CStructure
 	std::string identifier;
 
 	bool hiddenUpgrade; // used only if "building" is upgrade, if true - structure on town screen will behave exactly like parent (mouse clicks, hover texts, etc)
+
+	/// Town screen draws only the current animation frame, not the first frame of its range beneath it.
+	/// For animations whose every frame is complete; the original DEFs paint frames as patches over frame 0.
+	bool currentFrameOnly = false;
 };
 
 class DLL_LINKAGE CTown : boost::noncopyable
 {
 	friend class CTownHandler;
-	size_t namesCount = 0;
+	std::vector<std::string> authoredRandomNames;
 
 public:
 	CTown();
@@ -52,6 +56,7 @@ public:
 
 	std::string getRandomNameTextID(size_t index) const;
 	size_t getRandomNamesCount() const;
+	const std::string & getAuthoredRandomName(size_t index) const { return authoredRandomNames.at(index); }
 
 	CFaction * faction;
 

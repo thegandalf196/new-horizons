@@ -17,6 +17,8 @@
 
 #include "CComponent.h"
 #include "Images.h"
+#include "TextControls.h"
+#include "../render/Colors.h"
 
 #include "../CPlayerInterface.h"
 
@@ -111,6 +113,7 @@ void CArtPlace::setArtifact(const SpellID & newSpellId)
 
 void CArtPlace::setArtifact(const ArtifactID & newArtId, const SpellID & newSpellId)
 {
+	setIconOverlay({}, Colors::WHITE);
 	artId = newArtId;
 	if(artId == ArtifactID::NONE)
 	{
@@ -283,6 +286,31 @@ void CArtPlace::addChargedArtInfo(const uint16_t charges)
 	info.appendRawString(" %d");
 	info.replaceNumber(charges);
 	text += info.toString(&GAME->translator());
+}
+
+void CArtPlace::setIconOverlay(const std::string & overlayText, const ColorRGBA & color)
+{
+	if(overlayText.empty())
+	{
+		if(iconOverlay)
+		{
+			iconOverlayShadow->disable();
+			iconOverlay->disable();
+		}
+		return;
+	}
+	if(!iconOverlay)
+	{
+		OBJECT_CONSTRUCTION;
+		// A dark copy one pixel down-right keeps the count legible over light artwork.
+		iconOverlayShadow = std::make_shared<CLabel>(pos.w - 1, pos.h, FONT_TINY, ETextAlignment::BOTTOMRIGHT, Colors::BLACK, overlayText);
+		iconOverlay = std::make_shared<CLabel>(pos.w - 2, pos.h - 1, FONT_TINY, ETextAlignment::BOTTOMRIGHT, color, overlayText);
+	}
+	iconOverlayShadow->setText(overlayText);
+	iconOverlay->setColor(color);
+	iconOverlay->setText(overlayText);
+	iconOverlayShadow->enable();
+	iconOverlay->enable();
 }
 
 CSecSkillPlace::CSecSkillPlace(const Point & position, const ImageSize & imageSize, const SecondarySkill & newSkillId, const uint8_t level)

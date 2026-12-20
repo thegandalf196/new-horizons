@@ -17,6 +17,7 @@ class PathfinderConfig;
 class CGWhirlpool;
 class TurnInfo;
 class CGTeleport;
+class CGHeroInstance;
 struct PathfinderOptions;
 
 using FowTilesType = std::set<int3>;
@@ -38,7 +39,8 @@ public:
 		const IGameInfoCallback & gameInfo,
 		std::shared_ptr<PathfinderConfig> config);
 
-	void calculatePaths(); //calculates possible paths for hero, uses current hero position and movement left; returns pointer to newly allocated CPath or nullptr if path does not exists
+	/// Fills the configured node storage, optionally stopping when a target tile is settled.
+	void calculatePaths(std::optional<int3> stopAt = std::nullopt);
 
 private:
 	const IGameInfoCallback & gameInfo;
@@ -58,6 +60,8 @@ private:
 	bool isDestinationGuardian() const;
 
 	void initializeGraph();
+	void expandNeighbours(std::vector<CGPathNode *> & neighbourNodes, CPathfinderHelper * helper,
+		uint8_t turn, int movement, float cost);
 
 	inline
 	void push(CGPathNode * node);
@@ -66,12 +70,27 @@ private:
 	CGPathNode * topAndPop();
 };
 
+/// Rule facts and hole tiles read once per helper. Every pathfinder run makes its
+/// own helpers, so a hole dug or a game loaded afterwards is seen by the next run.
+/// Never saved. An unset flag means the rules did not validate: each use re-reads
+/// them and throws exactly as before.
+struct DLL_LINKAGE PathfinderRuleSnapshot
+{
+	bool holesBlockDisembark = false;
+	std::vector<int3> holes; ///< Sorted Obj::HOLE anchors, collected only when holes block.
+	std::optional<bool> protectedMobility;
+	std::optional<bool> tracksFlight;
+	PathfinderRuleSnapshot() = default; ///< Land-only routing has no hero travel state to capture.
+	PathfinderRuleSnapshot(const IGameInfoCallback & gameInfo, const CGHeroInstance & hero);
+};
+
 class DLL_LINKAGE CPathfinderHelper : boost::noncopyable
 {
 	/// returns base movement cost for movement between specific tiles. Does not accounts for diagonal movement or last tile exception
 	ui32 getTileMovementCost(const TerrainTile & dest, const TerrainTile & from, const TurnInfo * ti) const;
 
 	const IGameInfoCallback & gameInfo;
+	const PathfinderRuleSnapshot ruleSnapshot;
 	std::optional<newHorizonsTravel::Plan> planWaterLanding(const int3 & source, int movement) const;
 	std::optional<newHorizonsTravel::Plan> planAirLanding(const int3 & source, int movement, bool ordinary) const;
 public:
@@ -93,6 +112,8 @@ public:
 	bool whirlpoolProtection;
 
 	CPathfinderHelper(const IGameInfoCallback & gameInfo, const CGHeroInstance * Hero, const PathfinderOptions & Options);
+	/// Land-only profile for rule sets that supply their own movement and object access rules.
+	CPathfinderHelper(const IGameInfoCallback & gameInfo, PlayerColor owner, const PathfinderOptions & options);
 	virtual ~CPathfinderHelper();
 	void initializePatrol();
 	bool isHeroPatrolLocked() const;
@@ -144,7 +165,11 @@ public:
 	bool passOneTurnLimitCheck(const PathNodeInfo & source) const;
 
 	int getGuardiansCount(int3 tile) const;
+	/// Same answer as getTileDigStatus(tile) == TILE_OCCUPIED, without scanning the map.
 	bool isTileBlockedByHole(const int3 & tile) const;
+	/// newHorizonsProtectedMobility::enabled / tracksFlight for this hero's rules.
+	bool protectedMobilityEnabled() const;
+	bool tracksProtectedFlight() const;
 
 	/// Read-only reserve check: ordinary visible, unguarded land reachable today.
 	/// Uses this helper's captured day/cost context; never casts or advances a day.

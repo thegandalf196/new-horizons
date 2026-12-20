@@ -11,6 +11,8 @@
 #include "../../spells/HistoricalCrusadeRules.h"
 #include "../../../lib/spells/CurePhysicalAffliction.h"
 #include "../../../lib/battle/NewHorizonsGraveDust.h"
+#include "../../../lib/battle/PhysicalAffliction.h"
+#include "../../../lib/callback/GameRandomizer.h"
 
 #include "BattleStartSnapshotFixture.h"
 #include "../../../lib/gameState/CGameState.h"
@@ -111,6 +113,7 @@ protected:
 
 	void SetUp() override
 	{
+		useRevisedOrders = true; // Current combat environment; spell/specialty captures stay suite-specific.
 		HeroCommandFixture::SetUp();
 		if(!vstd::contains(LIBRARY->modh->getActiveMods(), GameConstants::NEW_HORIZONS_MOD_SCOPE))
 			GTEST_SKIP() << "Requires separate native curated preset";
@@ -143,16 +146,31 @@ protected:
 	}
 
 	void prepare(int spellPower = 20, const std::string & creature = "core:pikeman", int count = 100,
-		int poisonEnemyCount = 1)
+		int poisonEnemyCount = 1, bool originalPatient = false, int defenderKnowledge = 0)
 	{
 		startGame();
 		giveArtifact(attackerSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
 		attackerSideHero->addSpellToSpellbook(SpellID::CURE);
 		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, spellPower, ChangeValueMode::ABSOLUTE);
 		setTestSpellPointTotal(attackerSideHero, 100);
+		if(defenderKnowledge > 0)
+		{
+			defenderSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, defenderKnowledge, ChangeValueMode::ABSOLUTE);
+			setTestSpellPointTotal(defenderSideHero, 1000);
+		}
+		if(originalPatient)
+		{
+			attackerSideHero->clearSlots();
+			ASSERT_TRUE(attackerSideHero->setCreature(SlotID(0), creatureByName(creature), count));
+		}
 		startBattle();
-		removeDeployedUnits();
-		target = addStack(BattleSide::ATTACKER, creatureByName(creature), BattleHex(3, 5), count);
+		if(originalPatient)
+			ASSERT_NO_FATAL_FAILURE(retainOriginalPatient());
+		else
+		{
+			removeDeployedUnits();
+			target = addStack(BattleSide::ATTACKER, creatureByName(creature), BattleHex(3, 5), count);
+		}
 		poisonEnemy = addStack(BattleSide::DEFENDER, creatureByName("core:peasant"), BattleHex(12, 5), poisonEnemyCount);
 		if(deployOriginalCureActor)
 		{
@@ -163,13 +181,26 @@ protected:
 		ASSERT_NE(poisonEnemy, nullptr);
 	}
 
-	void removeDeployedUnits()
+	void removeDeployedUnits(const CStack * retained = nullptr)
 	{
 		BattleUnitsChanged remove;
 		remove.battleID = BattleID(0);
 		for(const auto * unit : battle()->battleGetAllUnits(false))
-			remove.changedStacks.emplace_back(unit->unitId(), UnitChanges::EOperation::REMOVE);
+			if(unit != retained)
+				remove.changedStacks.emplace_back(unit->unitId(), UnitChanges::EOperation::REMOVE);
 		gameHandler->sendAndApply(remove);
+	}
+
+	void retainOriginalPatient()
+	{
+		const auto originals = battle()->getStacksIf([](const CStack * unit)
+		{
+			return unit->unitSide() == BattleSide::ATTACKER && unit->unitSlot() == SlotID(0);
+		});
+		ASSERT_EQ(originals.size(), 1u);
+		target = const_cast<CStack *>(originals.front());
+		ASSERT_FALSE(target->isSummoned());
+		removeDeployedUnits(target);
 	}
 
 	void injure(int64_t damage, CStack * stack = nullptr)
@@ -254,9 +285,9 @@ protected:
 		return result;
 	}
 
-	void preparePaidPuppetControl()
+	void preparePaidPuppetControl(int defenderKnowledge = 0)
 	{
-		ASSERT_NO_FATAL_FAILURE(prepare(100, "core:pikeman", 1, 100));
+		ASSERT_NO_FATAL_FAILURE(prepare(100, "core:pikeman", 1, 100, false, defenderKnowledge));
 		giveArtifact(defenderSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
 		const SpellID puppet(SpellID::decode(std::string(newHorizonsPuppetMaster::SPELL_ID)));
 		defenderSideHero->addSpellToSpellbook(puppet);
@@ -344,7 +375,7 @@ TEST_F(NewHorizonsCureTest, OriginalAllyCureRemovesPhysicalPoisonButPreservesPai
 	ASSERT_NE(battle()->battleActiveUnit(), nullptr);
 	ASSERT_EQ(battle()->battleGetActionController(battle()->battleActiveUnit()), attackerSideHero->getOwner());
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), attackerSideHero->getOwner(),
-		cureAction(target, SpellID::POISON)));
+		cureAction(target)));
 	EXPECT_EQ(target->physicalPoisonBaseDamage, 0);
 	EXPECT_EQ(target->physicalPoisonActivationsRemaining, 0);
 	EXPECT_EQ(target->getAvailableHealth(), health);
@@ -422,7 +453,6 @@ TEST_F(NewHorizonsCureTest, OriginalAllyCureFrozenPreservesPaidPuppetControlAndS
 	const auto casts = battle()->battleCastSpells(BattleSide::ATTACKER);
 	const auto allowances = battle()->getHeroActionAllowances(BattleSide::ATTACKER);
 	auto action = cureAction(target);
-	action.spellCurePhysicalAffliction = "frozen";
 	ASSERT_EQ(action.spellCureAffliction, SpellID::NONE);
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), attackerSideHero->getOwner(), action));
 	EXPECT_FALSE(newHorizonsFrozen::isFrozen(*target));
@@ -501,7 +531,6 @@ TEST_F(NewHorizonsCureTest, PaidPuppetActiveAndCureCleansedFrozenReceiptsSurvive
 	const auto mana = attackerSideHero->getManaAvailable();
 	const auto casts = battle()->battleCastSpells(BattleSide::ATTACKER);
 	auto action = cureAction(target);
-	action.spellCurePhysicalAffliction = "frozen";
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), attackerSideHero->getOwner(), action));
 	ASSERT_FALSE(newHorizonsFrozen::isFrozen(*target));
 	ASSERT_LT(attackerSideHero->getManaAvailable(), mana);
@@ -513,7 +542,7 @@ TEST_F(NewHorizonsCureTest, PaidPuppetActiveAndCureCleansedFrozenReceiptsSurvive
 TEST_F(NewHorizonsCureTest, PaidPuppetFrozenCurePacketsReconstructDamagedBattleAndValidateNextActivation)
 {
 	deployOriginalCureActor = true;
-	ASSERT_NO_FATAL_FAILURE(preparePaidPuppetControl());
+	ASSERT_NO_FATAL_FAILURE(preparePaidPuppetControl(40));
 	ASSERT_NO_FATAL_FAILURE(injure(3));
 	ASSERT_NO_FATAL_FAILURE(injure(7, poisonEnemy));
 	ASSERT_NO_FATAL_FAILURE(addFrozen());
@@ -522,7 +551,6 @@ TEST_F(NewHorizonsCureTest, PaidPuppetFrozenCurePacketsReconstructDamagedBattleA
 	const auto manaBeforeCure = attackerSideHero->getManaAvailable();
 	const auto castsBeforeCure = battle()->battleCastSpells(BattleSide::ATTACKER);
 	auto cure = cureAction(target);
-	cure.spellCurePhysicalAffliction = "frozen";
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), attackerSideHero->getOwner(), cure));
 	ASSERT_GT(target->getAvailableHealth(), damagedTargetHealth);
 	ASSERT_FALSE(target->isNewHorizonsFrozen());
@@ -550,6 +578,9 @@ TEST_F(NewHorizonsCureTest, PaidPuppetFrozenCurePacketsReconstructDamagedBattleA
 	const auto initialDefenderMana = battle()->getSide(BattleSide::DEFENDER).initialNormalSpellPoints;
 	const auto initialAttackerBuffer = battle()->getSide(BattleSide::ATTACKER).initialBufferSpellPoints;
 	const auto initialDefenderBuffer = battle()->getSide(BattleSide::DEFENDER).initialBufferSpellPoints;
+	ASSERT_EQ(defenderSideHero->manaLimit(), 40);
+	ASSERT_EQ(initialDefenderMana, 40);
+	ASSERT_EQ(initialDefenderBuffer, 960);
 	const auto restoredId = gameState()->nextBattleID;
 
 	// Composed packet reconstruction, NOT an emitted resume protocol or a world
@@ -652,7 +683,6 @@ TEST_F(NewHorizonsCureTest, FrozenPhysicalChoiceCleansesFullHealthAndPreservesRe
 		BonusSource::CREATURE_ABILITY, 1, BonusSourceID(ice)));
 	const int manaBefore = attackerSideHero->getManaAvailable();
 	auto action = cureAction(target);
-	action.spellCurePhysicalAffliction = "frozen";
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), attackerSideHero->tempOwner, action));
 	EXPECT_FALSE(newHorizonsFrozen::isFrozen(*target));
 	EXPECT_EQ(target->getAvailableHealth(), healthBefore);
@@ -669,18 +699,27 @@ TEST_F(NewHorizonsCureTest, FrozenPhysicalChoiceCleansesFullHealthAndPreservesRe
 	EXPECT_EQ(target->frozenLastAppliedRound(), roundBefore);
 }
 
-TEST_F(NewHorizonsCureTest, FrozenPhysicalChoiceLeavesPoisonAndDiseaseUnchanged)
+TEST_F(NewHorizonsCureTest, RandomCureRemovesExactlyOneLogicalAffliction)
 {
+	// Keep the Frozen recipient off the active turn: an independently expired
+	// activation must not be mistaken for a second cleanse by this cast.
+	deployOriginalCureActor = true;
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	addPoison();
 	addDisease();
 	ASSERT_NO_FATAL_FAILURE(addFrozen());
+	const auto before = spells::curePhysical::eligibleKinds(battle()->getMagicRules(), target);
+	ASSERT_EQ(before.size(), 3u);
 	auto action = cureAction(target);
-	action.spellCurePhysicalAffliction = "frozen";
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), attackerSideHero->tempOwner, action));
-	EXPECT_FALSE(newHorizonsFrozen::isFrozen(*target));
-	EXPECT_TRUE(hasSource(SpellID::POISON));
-	EXPECT_TRUE(hasSource(SpellID::DISEASE));
+	const auto after = spells::curePhysical::eligibleKinds(battle()->getMagicRules(), target);
+	EXPECT_EQ(after.size(), 2u);
+	EXPECT_TRUE(std::ranges::includes(before, after));
+	// Disease's Attack and Defense records form one outcome and disappear together.
+	EXPECT_EQ(target->hasBonus(Selector::source(BonusSource::SPELL_EFFECT, BonusSourceID(SpellID(SpellID::DISEASE)))
+		.And(Selector::subtype()(BonusSubtypeID(PrimarySkill::ATTACK)))),
+		target->hasBonus(Selector::source(BonusSource::SPELL_EFFECT, BonusSourceID(SpellID(SpellID::DISEASE)))
+			.And(Selector::subtype()(BonusSubtypeID(PrimarySkill::DEFENSE)))));
 }
 
 TEST_F(NewHorizonsCureTest, FrozenPhysicalChoiceRejectsMissingUnknownAndConflictingSelectionWithoutSpending)
@@ -707,7 +746,6 @@ TEST_F(NewHorizonsCureTest, FrozenPhysicalChoiceRequiresCapturedCreatureRulesBut
 	EXPECT_EQ(newHorizonsFrozen::chancePercent(battle()->getMagicRules()), 0);
 	ASSERT_NO_FATAL_FAILURE(addFrozen());
 	auto action = cureAction(target);
-	action.spellCurePhysicalAffliction = "frozen";
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), attackerSideHero->tempOwner, action));
 	EXPECT_FALSE(newHorizonsFrozen::isFrozen(*target));
 }
@@ -719,7 +757,6 @@ TEST_F(NewHorizonsCureTest, FrozenPhysicalChoiceRejectsAbsentSavedRulesWithoutSp
 	ASSERT_NO_FATAL_FAILURE(addFrozen());
 	const auto manaBefore = attackerSideHero->getManaAvailable();
 	auto action = cureAction(target);
-	action.spellCurePhysicalAffliction = "frozen";
 	EXPECT_FALSE(gameHandler->battles->makePlayerBattleAction(BattleID(0), attackerSideHero->tempOwner, action));
 	EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBefore);
 	EXPECT_TRUE(newHorizonsFrozen::isFrozen(*target));
@@ -1120,12 +1157,12 @@ TEST_F(NewHorizonsCureTest, OptedInDescriptionExplainsReworkedCure)
 	ASSERT_TRUE(newHorizonsMagic::cureEnabled(attackerSideHero->getMagicRules(), spell->getId()));
 	const auto description = newHorizonsMagic::spellDescriptionForHero(attackerSideHero, spell, 0);
 
-	EXPECT_NE(description.find("one friendly living stack"), std::string::npos);
+	EXPECT_NE(description.find("a friendly surviving stack"), std::string::npos);
 	EXPECT_NE(description.find("25 + 1.5"), std::string::npos);
-	EXPECT_NE(description.find("without restoring dead creatures"), std::string::npos);
-	EXPECT_NE(description.find("Poison or Disease"), std::string::npos);
-	EXPECT_NE(description.find("one physical affliction"), std::string::npos);
-	EXPECT_NE(description.find("Magical effects remain."), std::string::npos);
+	EXPECT_NE(description.find("permanently"), std::string::npos);
+	EXPECT_NE(description.find("at random"), std::string::npos);
+	EXPECT_NE(description.find("one eligible physical affliction"), std::string::npos);
+	EXPECT_NE(description.find("restore eligible original casualties"), std::string::npos);
 	EXPECT_NE(description, spell->getDescriptionTranslated(0));
 }
 
@@ -1170,11 +1207,6 @@ TEST_F(NewHorizonsCureTest, BattleActionSelectionRoundTripsAndCannotBeDiscardedB
 	BattleAction restored;
 	ASSERT_NO_THROW(current.iser & restored);
 	EXPECT_EQ(restored.spellCureAffliction, SpellID::DISEASE);
-
-	CMemorySerializer old;
-	old.oser.version = ESerializationVersion::NEW_HORIZONS_CHAIN_GATE;
-	EXPECT_THROW(old.oser & action, std::runtime_error);
-	EXPECT_TRUE(old.extractBuffer().empty());
 }
 
 TEST_F(NewHorizonsCureTest, HealsByTwentyFivePlusFloorOnePointFiveSpellPower)
@@ -1236,7 +1268,7 @@ TEST_F(NewHorizonsCureTest, HealerPerkRaisesOnlyCuresSpellPowerHealing)
 		<< "Only the 34 HP Spell Power-derived component gains 20%; the fixed 25 stays 25";
 }
 
-TEST_F(NewHorizonsCureTest, FullHealthTargetCanBeCleansedBySelectingPoison)
+TEST_F(NewHorizonsCureTest, FullHealthTargetCleansesSolePoison)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare(0, "core:pikeman", 1));
 	addPoison();
@@ -1245,13 +1277,13 @@ TEST_F(NewHorizonsCureTest, FullHealthTargetCanBeCleansedBySelectingPoison)
 	const auto mana = attackerSideHero->getManaAvailable();
 
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0),
-		cureAction(target, SpellID::POISON)));
+		cureAction(target)));
 	EXPECT_FALSE(hasSource(SpellID::POISON));
 	EXPECT_EQ(target->getAvailableHealth(), health);
 	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - 4);
 }
 
-TEST_F(NewHorizonsCureTest, CureSelectsAndRemovesPhysicalOnlyPoison)
+TEST_F(NewHorizonsCureTest, CureRemovesSolePhysicalPoison)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare(0, "core:pikeman", 1));
 	addPhysicalPoison(5, 2);
@@ -1268,7 +1300,7 @@ TEST_F(NewHorizonsCureTest, CureSelectsAndRemovesPhysicalOnlyPoison)
 	EXPECT_EQ(battle()->battleCastSpells(BattleSide::ATTACKER), 0);
 
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0),
-		cureAction(target, SpellID::POISON)));
+		cureAction(target)));
 	EXPECT_EQ(target->physicalPoisonBaseDamage, 0);
 	EXPECT_EQ(target->physicalPoisonActivationsRemaining, 0);
 	EXPECT_EQ(target->physicalPoisonSourceStackId, -1);
@@ -1276,7 +1308,7 @@ TEST_F(NewHorizonsCureTest, CureSelectsAndRemovesPhysicalOnlyPoison)
 	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - 4);
 }
 
-TEST_F(NewHorizonsCureTest, CureRemovesBothMagicalAndPhysicalPoisonWhenSelected)
+TEST_F(NewHorizonsCureTest, CureRemovesEveryPartOfTheSolePoisonAffliction)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare(0, "core:pikeman", 1));
 	addPoison();
@@ -1284,7 +1316,7 @@ TEST_F(NewHorizonsCureTest, CureRemovesBothMagicalAndPhysicalPoisonWhenSelected)
 	const auto mana = attackerSideHero->getManaAvailable();
 
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0),
-		cureAction(target, SpellID::POISON)));
+		cureAction(target)));
 	EXPECT_FALSE(hasSource(SpellID::POISON));
 	EXPECT_EQ(target->physicalPoisonBaseDamage, 0);
 	EXPECT_EQ(target->physicalPoisonActivationsRemaining, 0);
@@ -1292,36 +1324,18 @@ TEST_F(NewHorizonsCureTest, CureRemovesBothMagicalAndPhysicalPoisonWhenSelected)
 	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - 4);
 }
 
-TEST_F(NewHorizonsCureTest, FullHealthSurvivorIsNotHealableForItsCasualties)
+TEST_F(NewHorizonsCureTest, FullHealthSurvivorCanRestoreOriginalCasualties)
 {
-	ASSERT_NO_FATAL_FAILURE(prepare(0, "core:pikeman", 2));
-	CStack * casualtyStack = target;
-	ASSERT_NO_FATAL_FAILURE(injure(casualtyStack->getMaxHealth()));
-	ASSERT_EQ(casualtyStack->getCount(), 1);
-	ASSERT_EQ(casualtyStack->getFirstHPleft(), casualtyStack->getMaxHealth());
-	ASSERT_LT(casualtyStack->getAvailableHealth(), casualtyStack->getTotalHealth());
-
-	auto * injuredAlly = addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), BattleHex(4, 5), 1);
-	ASSERT_NE(injuredAlly, nullptr);
-	ASSERT_NO_FATAL_FAILURE(injure(2, injuredAlly));
-
-	const auto * cure = SpellID(SpellID::CURE).toSpell();
-	ASSERT_NE(cure, nullptr);
-	spells::BattleCast cast(battle(), attackerSideHero, spells::Mode::HERO, cure);
-	const auto mechanics = cure->battleMechanics(&cast);
-	spells::detail::ProblemImpl problem;
-	ASSERT_TRUE(mechanics->canBeCast(problem));
+	ASSERT_NO_FATAL_FAILURE(prepare(0, "core:pikeman", 2, 1, true));
+	ASSERT_NO_FATAL_FAILURE(injure(target->getMaxHealth()));
+	ASSERT_EQ(target->getCount(), 1);
+	ASSERT_EQ(target->getFirstHPleft(), target->getMaxHealth());
 	const auto mana = attackerSideHero->getManaAvailable();
-
-	EXPECT_FALSE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0),
-		cureAction(casualtyStack)));
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana);
-	EXPECT_EQ(battle()->battleCastSpells(BattleSide::ATTACKER), 0);
-	EXPECT_EQ(casualtyStack->getCount(), 1);
-	EXPECT_EQ(casualtyStack->getFirstHPleft(), casualtyStack->getMaxHealth());
+	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), cureAction(target)));
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - 4);
+	EXPECT_EQ(target->getCount(), 2);
+	EXPECT_EQ(target->getFirstHPleft(), target->getMaxHealth());
 }
-
-
 
 TEST_F(NewHorizonsCureTest, OrdinaryDispelDoesNotRemovePhysicalPoison)
 {
@@ -1348,8 +1362,7 @@ TEST_F(NewHorizonsCureTest, PoisonHealthReductionIsRemovedBeforeHealing)
 	addPoison(true);
 	const auto poisonedTotalHealth = target->getTotalHealth();
 	ASSERT_LT(poisonedTotalHealth, fullTotalHealth);
-	// Keep all ten pikemen alive. Cure's ordinary HEAL effect cannot resurrect
-	// casualties and can only fill the wound on the first surviving creature.
+	// Keep all ten pikemen alive to isolate surviving wounds from casualty recovery.
 	ASSERT_NO_FATAL_FAILURE(injure(8));
 	const auto healthBeforeCure = target->getAvailableHealth();
 	ASSERT_LT(target->getAvailableHealth(), target->getTotalHealth());
@@ -1358,7 +1371,7 @@ TEST_F(NewHorizonsCureTest, PoisonHealthReductionIsRemovedBeforeHealing)
 	ASSERT_EQ(target->getFirstHPleft(), 2);
 
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0),
-		cureAction(target, SpellID::POISON)));
+		cureAction(target)));
 	EXPECT_FALSE(hasSource(SpellID::POISON));
 	EXPECT_EQ(target->getTotalHealth(), fullTotalHealth);
 	EXPECT_EQ(target->getCount(), 10);
@@ -1369,21 +1382,14 @@ TEST_F(NewHorizonsCureTest, PoisonHealthReductionIsRemovedBeforeHealing)
 	EXPECT_EQ(target->getAvailableHealth() - healthBeforeCure, 17);
 }
 
-TEST_F(NewHorizonsCureTest, SelectedDiseaseRemovesItsWholeGroupAndLeavesPoisonAlone)
+TEST_F(NewHorizonsCureTest, SoleDiseaseRemovesItsWholeLogicalGroup)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare(0, "core:pikeman", 1));
-	addPoison();
 	addDisease();
-	const auto afflictions = newHorizonsMagic::cureAfflictions(
-		battle()->getBattle()->getMagicRules(), target);
-	ASSERT_EQ(afflictions.size(), 2u);
-	EXPECT_EQ(afflictions[0], SpellID::POISON);
-	EXPECT_EQ(afflictions[1], SpellID::DISEASE);
-
-	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0),
-		cureAction(target, SpellID::DISEASE)));
+	ASSERT_EQ(spells::curePhysical::eligibleKinds(battle()->getMagicRules(), target),
+		std::vector<std::string>{"disease"});
+	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), cureAction(target)));
 	EXPECT_FALSE(hasSource(SpellID::DISEASE));
-	EXPECT_TRUE(hasSource(SpellID::POISON));
 }
 
 TEST_F(NewHorizonsCureTest, MagicalConditionsAreNotCureAfflictions)
@@ -1412,7 +1418,7 @@ TEST_F(NewHorizonsCureTest, SuccessfulCurePreservesStoneGazeAndOtherMagicalCondi
 	const auto mana = attackerSideHero->getManaAvailable();
 
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0),
-		cureAction(target, SpellID::POISON)));
+		cureAction(target)));
 	EXPECT_FALSE(hasSource(SpellID::POISON));
 	for(const auto spell : {SpellID::STONE_GAZE, SpellID::CURSE, SpellID::SLOW, SpellID::BERSERK})
 		EXPECT_TRUE(hasSource(spell));
@@ -1437,17 +1443,15 @@ TEST_F(NewHorizonsCureTest, StaleSelectorIsRejectedBeforeManaAndHeroActionAreSpe
 	EXPECT_EQ(battle()->battleCastSpells(BattleSide::ATTACKER), 0);
 }
 
-TEST_F(NewHorizonsCureTest, HealOnlySelectorCannotBypassARequiredAfflictionChoice)
+TEST_F(NewHorizonsCureTest, StackOnlyActionCleansesAndHealsWithoutASelection)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	addPoison();
 	ASSERT_NO_FATAL_FAILURE(injure(2));
 	const auto mana = attackerSideHero->getManaAvailable();
-
-	EXPECT_FALSE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0),
-		cureAction(target)));
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana);
-	EXPECT_TRUE(hasSource(SpellID::POISON));
+	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), cureAction(target)));
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - 4);
+	EXPECT_FALSE(hasSource(SpellID::POISON));
 }
 
 TEST_F(NewHorizonsCureTest, NonCureSpellRejectsCureSelectorBeforeSpendingMana)
@@ -1463,12 +1467,12 @@ TEST_F(NewHorizonsCureTest, NonCureSpellRejectsCureSelectorBeforeSpendingMana)
 	EXPECT_EQ(battle()->battleCastSpells(BattleSide::ATTACKER), 0);
 }
 
-
 TEST_F(NewHorizonsCureTest, LegacyCureRejectsAfflictionSelectorBeforeSpendingMana)
 {
 	optIntoNewCure = false;
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	ASSERT_NO_FATAL_FAILURE(injure(2));
+
 	const auto legacyMana = attackerSideHero->getManaAvailable();
 	EXPECT_FALSE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0),
 		cureAction(target, SpellID::POISON)));
@@ -1484,7 +1488,7 @@ TEST_F(NewHorizonsCureTest, EnemyAndUndeadTargetsAreRejectedWithoutSpendingMana)
 	auto * enemy = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(13, 5), 1);
 	enemy->addNewBonus(spellEffect(SpellID::POISON, BonusType::POISON, 30));
 	EXPECT_FALSE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0),
-		cureAction(enemy, SpellID::POISON)));
+		cureAction(enemy)));
 	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana);
 	EXPECT_FALSE(enemy->getBonuses(Selector::source(BonusSource::SPELL_EFFECT,
 		BonusSourceID(SpellID(SpellID::POISON))))->empty());
@@ -1495,7 +1499,7 @@ TEST_F(NewHorizonsCureTest, EnemyAndUndeadTargetsAreRejectedWithoutSpendingMana)
 	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana);
 }
 
-TEST_F(NewHorizonsCureTest, ExpertCureStaysSingleTargetAndNeverResurrects)
+TEST_F(NewHorizonsCureTest, ExpertCureStaysSingleTargetWhileRestoringOriginalCasualties)
 {
 	ASSERT_NO_FATAL_FAILURE(startGame());
 	const auto lightMagic = SecondarySkill::decode("new-horizons:lightMagic");
@@ -1506,16 +1510,17 @@ TEST_F(NewHorizonsCureTest, ExpertCureStaysSingleTargetAndNeverResurrects)
 	setTestSpellPointTotal(attackerSideHero, 100);
 	giveArtifact(attackerSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
 	attackerSideHero->addSpellToSpellbook(SpellID::CURE);
+	attackerSideHero->clearSlots();
+	ASSERT_TRUE(attackerSideHero->setCreature(SlotID(0), creatureByName("core:pikeman"), 2));
 	startBattle();
-	removeDeployedUnits();
-	target = addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), BattleHex(3, 5), 2);
+	ASSERT_NO_FATAL_FAILURE(retainOriginalPatient());
 	auto * other = addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), BattleHex(4, 5), 1);
 	addStack(BattleSide::DEFENDER, creatureByName("core:peasant"), BattleHex(12, 5), 1);
 	beginCombat();
 	addPoison();
 	other->addNewBonus(spellEffect(SpellID::POISON, BonusType::POISON, 30));
 	const auto otherHealth = other->getAvailableHealth();
-	ASSERT_NO_FATAL_FAILURE(injure(16)); // one casualty; the remaining living creature can be healed, not resurrected
+	ASSERT_NO_FATAL_FAILURE(injure(16)); // One original casualty and a surviving wound share Cure's pool.
 	ASSERT_EQ(target->getCount(), 1);
 
 	const auto * spell = SpellID(SpellID::CURE).toSpell();
@@ -1523,8 +1528,8 @@ TEST_F(NewHorizonsCureTest, ExpertCureStaysSingleTargetAndNeverResurrects)
 	const auto mechanics = spell->battleMechanics(&parameters);
 	EXPECT_EQ(mechanics->getRangeLevel(), 0);
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0),
-		cureAction(target, SpellID::POISON)));
-	EXPECT_EQ(target->getCount(), 1);
+		cureAction(target)));
+	EXPECT_EQ(target->getCount(), 2);
 	EXPECT_FALSE(hasSource(SpellID::POISON));
 	EXPECT_TRUE(!other->getBonuses(Selector::source(BonusSource::SPELL_EFFECT,
 		BonusSourceID(SpellID(SpellID::POISON))))->empty());
@@ -1585,4 +1590,76 @@ TEST_F(NewHorizonsCureTest, GraveDustChoiceDoesNotActivateOnHistoricalCureSnapsh
 	cast.setCurePhysicalAffliction("graveDust");
 	EXPECT_FALSE(cure->battleMechanics(&cast)->canBeCastAt({spells::Destination(target)}));
 	EXPECT_EQ(spells::curePhysical::graveDustRemoval(*target).size(), 2u);
+}
+
+TEST_F(NewHorizonsCureTest, MultipleKindsUseOneUniformRollPerAcceptedCast)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare(0, "core:pikeman", 10));
+	setTestSpellPointTotal(attackerSideHero, 10000);
+	std::array<int, 3> draws{};
+	// Adjacent seeds bias their first bounded sample; exercise one real stream.
+	CRandomGenerator expected(1);
+	gameHandler->randomizer->setSeed(1);
+	for(unsigned sample = 0; sample < 96; ++sample)
+	{
+		if(sample)
+		{
+			BattleNextRound next;
+			next.battleID = BattleID(0);
+			gameHandler->sendAndApply(next);
+		}
+		addPoison();
+		addDisease();
+		battle()->addUnitBonus(target->unitId(), newHorizonsGraveDust::records(5000, PlayerColor(1)));
+		const auto kinds = spells::curePhysical::eligibleKinds(battle()->getMagicRules(), target);
+		ASSERT_EQ(kinds, (std::vector<std::string>{"disease", "graveDust", "poison"}));
+		const auto chosen = expected.nextInt(0, 2);
+		ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), cureAction(target)));
+		const auto remaining = spells::curePhysical::eligibleKinds(battle()->getMagicRules(), target);
+		ASSERT_EQ(remaining.size(), 2u);
+		EXPECT_EQ(std::ranges::find(remaining, kinds[chosen]), remaining.end());
+		EXPECT_EQ(gameHandler->getRandomGenerator().nextInt(), expected.nextInt());
+		++draws[chosen];
+		SetStackEffect clear;
+		clear.battleID = BattleID(0);
+		std::vector<Bonus> removed;
+		for(const auto & affliction : physicalAfflictions::enumerate(*target))
+		{
+			const auto records = physicalAfflictions::removalPlan(*target, affliction);
+			removed.insert(removed.end(), records.begin(), records.end());
+		}
+		clear.toRemove.emplace_back(target->unitId(), std::move(removed));
+		gameHandler->sendAndApply(clear);
+	}
+	for(const auto count : draws)
+	{
+		EXPECT_GT(count, 16);
+		EXPECT_LT(count, 48);
+	}
+}
+
+TEST_F(NewHorizonsCureTest, SoleLogicalPoisonHasNoSelectionDrawAndClearsAllItsParts)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare(0, "core:pikeman", 10));
+	addPoison();
+	addPhysicalPoison();
+	const auto kinds = spells::curePhysical::eligibleKinds(battle()->getMagicRules(), target);
+	ASSERT_EQ(kinds, std::vector<std::string>{"poison"});
+	CRandomGenerator expected(seed);
+	gameHandler->randomizer->setSeed(seed);
+	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), cureAction(target)));
+	EXPECT_TRUE(spells::curePhysical::eligibleKinds(battle()->getMagicRules(), target).empty());
+	EXPECT_EQ(gameHandler->getRandomGenerator().nextInt(), expected.nextInt());
+}
+
+TEST_F(NewHorizonsCureTest, NoRecoveryAndNoCleanseIsRejectedWithoutRandomDraw)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare(0, "core:pikeman", 10));
+	const auto mana = attackerSideHero->getManaAvailable();
+	CRandomGenerator expected(seed);
+	gameHandler->randomizer->setSeed(seed);
+	EXPECT_FALSE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), cureAction(target)));
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana);
+	EXPECT_EQ(battle()->battleCastSpells(BattleSide::ATTACKER), 0);
+	EXPECT_EQ(gameHandler->getRandomGenerator().nextInt(), expected.nextInt());
 }

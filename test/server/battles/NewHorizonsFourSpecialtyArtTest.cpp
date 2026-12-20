@@ -36,7 +36,8 @@ protected:
 		EXPECT_EQ(view.animation(true).getOriginalName(), stem + "/32");
 		EXPECT_EQ(view.frame(), 0u);
 		EXPECT_EQ(view.name, metadata.name);
-		EXPECT_EQ(view.description, metadata.description);
+		EXPECT_EQ(view.description, metadata.summary.empty() ? metadata.description : metadata.summary);
+		EXPECT_EQ(view.details, metadata.summary.empty() ? "" : metadata.description);
 	}
 };
 TEST_P(NewHorizonsFourSpecialtyArtTest, CurrentPolicySelectsExactNativePair)
@@ -47,12 +48,26 @@ TEST_P(NewHorizonsFourSpecialtyArtTest, CurrentPolicySelectsExactNativePair)
 TEST_P(NewHorizonsFourSpecialtyArtTest, ZeroCapturedCoefficientKeepsSelectedPair)
 {
 	JsonNode rules(JsonPath::builtin("config/newHorizonsHeroes"));
+	const std::string_view key = std::get<1>(GetParam());
+	// The earlier Pasis coefficient cannot coexist with her prepared native row.
+	if(key == "prismaticScreenReductionPercent")
+		rules["additionalSpecialties"]["preparedCreatureSpecialties"]["heroes"].Struct().erase("core:pasis");
 	rules["additionalSpecialties"]["ordinaryCreatureSpecialties"][std::get<1>(GetParam())].Integer() = 0;
-	expectSelected(rules);
+	if(key == "risingTideCreaturesPerRound" || key == "evasiveFlightReductionPercentPerHex")
+	{
+		// The native event requires a fixed, nonzero coefficient before artwork lookup.
+		EXPECT_THROW(newHorizonsHeroes::resolveSpecialtyPresentation(prototype(), rules, JsonNode(), std::nullopt),
+			std::runtime_error);
+	}
+	else
+		expectSelected(rules);
 }
 TEST_P(NewHorizonsFourSpecialtyArtTest, MissingCapturedCoefficientRetainsHistoricalPresentation)
 {
 	JsonNode rules(JsonPath::builtin("config/newHorizonsHeroes"));
+	// Remove the prepared successor in both halves of the historical comparison.
+	rules["additionalSpecialties"]["preparedCreatureSpecialties"]["heroes"].Struct().erase("core:pasis");
+	rules["revisedSpecialties"].Struct().erase("risingTideGrowth");
 	rules["additionalSpecialties"]["ordinaryCreatureSpecialties"].Struct().erase(std::get<1>(GetParam()));
 	const auto metadata = newHorizonsHeroes::resolveSpecialtyPresentation(prototype(), rules, JsonNode(), std::nullopt);
 	rules["additionalSpecialties"].Struct().erase("ordinaryCreatureSpecialties");

@@ -5,6 +5,7 @@
  * Full text of license available in license.txt file, in main folder
  */
 #include "StdInc.h"
+#include "NewHorizonsCartEffects.h"
 #include "NewHorizonsSylvanTactics.h"
 #include "UnitEnvironmentQueries.h"
 #include "UnitOwnershipQuery.h"
@@ -29,17 +30,16 @@ bool battle::UnitEnvironmentQueries::unitHasAmmoCart(const Unit * unit) const
 	if(!context.available() || !unit)
 		return false;
 	context.requireSubject(*unit);
+	const auto side = context.ownership().playerToSide(context.ownership().owner(*unit));
+	if(side == BattleSide::NONE || !context.sideHasAmmoArtifact(side))
+		return false;
+	// The equipped Cart supplies ammunition until its battlefield unit is destroyed. The first
+	// matching Cart unit, dead or alive, decides; a battle without one reads the artifact alone.
 	const auto carts = context.unitsIf([this, unit](const Unit * candidate)
 	{
 		return candidate->isAmmoCart() && context.ownership().matches(*candidate, *unit, true);
 	});
-	// Preserve first matching cart, including a dead cart; never sort/filter alive.
-	if(!carts.empty())
-		return carts.front()->alive();
-	const auto side = context.ownership().playerToSide(context.ownership().owner(*unit));
-	if(side == BattleSide::NONE)
-		return false;
-	return context.sideHasAmmoArtifact(side);
+	return carts.empty() || carts.front()->alive();
 }
 
 PlayerColor battle::UnitEnvironmentQueries::unitEffectiveOwner(const Unit * unit) const
@@ -66,7 +66,8 @@ int battle::UnitEnvironmentQueries::unitSylvanTacticsSpeed(const Unit * unit, in
 	context.requireSubject(*unit);
 	const auto side = context.ownership().playerToSide(context.ownership().owner(*unit));
 	if(side != BattleSide::ATTACKER && side != BattleSide::DEFENDER) return 0;
-	return context.fortune(side).tactics.speedBonus(unit->unitId(), turn);
+	// Policy 6 Fleetfoot follows the stack's own Waiting flag until its resumed activation begins.
+	return context.fortune(side).tactics.speedBonus(unit->unitId(), turn, unit->waited(turn));
 }
 int battle::UnitEnvironmentQueries::unitSylvanTacticsInitiativePercent(const Unit * unit) const
 {
@@ -209,4 +210,18 @@ newHorizonsElementalAttunement::UnitPassives battle::UnitEnvironmentQueries::uni
 		return newHorizonsElementalAttunement::passivesForCreatureKey(profile, mask,
 			resolver->encode(unit->creatureId().getNum()));
 	return newHorizonsElementalAttunement::passivesForCreature(profile, mask, unit->creatureId());
+}
+
+
+newHorizonsCartEffects::UnitPassives battle::UnitEnvironmentQueries::unitCartPassives(const Unit * unit) const
+{
+	if(!context.available() || !unit) return {};
+	context.requireSubject(*unit);
+	const auto side = context.ownership().playerToSide(context.ownership().owner(*unit));
+	if((side != BattleSide::ATTACKER && side != BattleSide::DEFENDER) || side != unit->unitSide() || !unit->unitType()
+		|| unit->isTurret() || unit->hasBonusOfType(BonusType::SIEGE_WEAPON)
+		|| unit->unitSlot() == SlotID::COMMANDER_SLOT_PLACEHOLDER
+		|| unit->isClone() || unit->getPhantomInitialIntegrity() > 0)
+		return {};
+	return newHorizonsCartEffects::passives(context.cartProfile(side), *unit);
 }

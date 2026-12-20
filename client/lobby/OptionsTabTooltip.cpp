@@ -34,13 +34,12 @@ std::vector<size_t> associatedCreatureLevels(const CTown & town)
 			levels.push_back(level);
 	};
 
-	// Castle's construction order can differ from its stable recruitment indices.
-	if(town.faction->getId() == FactionID::CASTLE)
-		for(const auto & row : town.clientInfo.hallSlots)
-			for(const auto & slot : row)
-				for(const auto building : slot)
-					if(building.isDwelling())
-						append(BuildingID::getLevelIndexFromDwelling(building));
+	// Follow each town's hallSlots rank order (e.g. Castle and Conflux Wisps) before any remaining levels.
+	for(const auto & row : town.clientInfo.hallSlots)
+		for(const auto & slot : row)
+			for(const auto building : slot)
+				if(building.isDwelling())
+					append(BuildingID::getLevelIndexFromDwelling(building));
 
 	for(size_t level = 0; level < town.creatures.size(); ++level)
 		append(level);

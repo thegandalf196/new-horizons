@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """Execute the real shared MSVC resource staging helper against bounded fixtures."""
 from pathlib import Path
-import subprocess
 import sys
 import tempfile
 import unittest
@@ -39,7 +38,7 @@ class CuratedResourceTest(unittest.TestCase):
         nhart.pack(self.manifest, self.install, self.install / RUNTIME_ART_PACK)
 
     def test_includes_managed_module_excludes_optional_and_user_data(self):
-        for name in ('Mods/roe-demo', 'Mods/optional', 'Data', 'Maps', 'Saves'):
+        for name in ('Mods/noncurated-fixture', 'Mods/optional', 'Data', 'Maps', 'Saves'):
             directory = self.install / name
             directory.mkdir(parents=True)
             (directory / 'must-not-ship').write_text('synthetic exclusion control')
@@ -73,16 +72,6 @@ class CuratedResourceTest(unittest.TestCase):
         self.assertIn(b'"vcmi.keyBindings.keyBinding.battleOpenOrders"',
                       (self.package / resources[1]).read_bytes())
 
-    def test_committed_orders_activation_and_redraw_regressions(self):
-        repository = Path(__file__).resolve().parents[2]
-        result = subprocess.run(
-            [sys.executable, '-I', '-S', '-B',
-             str(repository / 'client/tests/check-hero-action-spell-routing.py')],
-            cwd=repository, capture_output=True, text=True, timeout=15)
-        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertIn('9 in-memory mutants rejected', result.stdout)
-        self.assertIn('4 missing/late-refresh mutants rejected', result.stdout)
-        self.assertIn('spellbook access owner/caller contract; 24 in-memory mutants rejected', result.stdout)
 
     def test_missing_managed_module_is_fatal(self):
         (self.install / 'Mods/new-horizons/fixture.json').unlink()

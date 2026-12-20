@@ -2,9 +2,344 @@
 
 ## Current save boundary
 
-Consecrated Arms and the replacement Metamagic profile require a new game. Both
-the minimum accepted format and the current writer are **1164**,
-`NEW_HORIZONS_CONSECRATED_ARMS`. Format 1163 introduced the shared captured-rule
+The current writer uses format **1209**, `NEW_HORIZONS_RESISTANCE_RULES`, and it
+is also the minimum accepted format. Every new game captures the Resistance block
+of the magic rules, so no save written before it loads: the loader refuses it and
+asks for a new game. Format 1208, `NEW_HORIZONS_CLEAVE_STATE`: a binary
+stack descriptor carries the unit's Cleave use of its current activation; read
+from an older format it is unused, and an older writer refuses a unit that has
+used Cleave. Format 1207, `NEW_HORIZONS_MAGIC_SHOT_AND_GROUNDING`, admitted the
+`MAGIC_SHOT` and `SPELL_GROUNDING` bonus types, as format 1206,
+`NEW_HORIZONS_RESISTANCE`, admitted `RESISTANCE` and `RESISTANCE_PENETRATION`:
+a writer of an older format refuses a bonus of a type its format does not know,
+and in-process owned copies use the matching `magicShotAndGrounding` or
+`resistanceBonuses` profile. `BattleStackAttacked` carries the damage
+kind named by its producer; read from an older format it is unclassified, and
+a value that names no kind is refused. Every supported save now starts at a
+format that knows these types, so `Bonus::serialize` no longer guards bonus
+types by format.
+
+Format 1205 is `NEW_HORIZONS_REINFORCED_MACHINES`. Heroes captured from the installed perk
+rules carry `supportMachinePolicy` 2 (doubled Cart and Tent hit markers, two
+per melee strike) and `sylvanTacticsPolicy` 6 (Fleetfoot after each Wait).
+`SylvanTacticsState` gains `fleetfootAfterWait`, `fleetfootActivation` (the
+stack whose activation resumed from a Wait) and `fleetfootResumed` (the stacks
+whose Wait already resumed this round); older saves load them empty and
+keep their captured marker and first-activation Fleetfoot rules. An older
+writer refuses either capture or a set Fleetfoot field, and an older reader
+rejects the captures. Format **1204**,
+`NEW_HORIZONS_TOWN_NAME_SPECIALIZATIONS`, added per-town specialization name
+provenance and weekly visit tracking for Heroes V–model town-name
+specializations across all 144 town names (supported older saves retain their
+captured specialization state). Format **1203**,
+`NEW_HORIZONS_ON_HIT_CART_EFFECTS`, added per-unit `CartIgnitionState` for
+Inferno's Hellforge burning-hex effect (hex, damage, source, armed). Older
+stack descriptors and unit updates reject active ignition state and clear it
+on load. Format **1202**, `NEW_HORIZONS_ELEMENTAL_TIDES`, adds no field:
+heroes captured from the installed perk rules carry `elementalAttunementPolicy`
+version 2 (Elemental Tides) and its perk roster; saves before 1202 keep version
+1, the spell-cast Attunement and its perks. Tide bonuses, the Water slow and
+Swell use existing bonus types and temporary hit points. An older writer refuses
+a version 2 capture before writing the world, and an older reader rejects one.
+
+Format **1201**,
+`NEW_HORIZONS_TENT_ACTIONS`. A stack's Tent state (`TentRiderState`) is now the
+Shaman's Yurt tonic: its share of removed HP in basis points, its HP cap and
+whether the recipient's current normal activation armed it (unit-state JSON keys
+`tentTonicBP`, `tentTonicCapHP`, `tentTonicArmed`). Formats 1177 to 1200 stored
+seven faction Tent riders and their clocks; a reader discards them (their
+mechanics are retired), and an older writer emits that empty layout and refuses
+a held tonic. Unit-update packets with a tonic refuse older formats.
+
+Format **1200**,
+`NEW_HORIZONS_GOVERNOR_FACTION_PROGRAMS`. It adds eleven faction-program
+project types (Post Horses, Royal Stables, Fountain Pilgrimage, Order of Fire
+Adepts, Infernal Pact, Amplifier Attunement, Portal Attunement, War Seminars,
+Ballista Crews, Blood Rites and Phoenix Rookery) to project and track keys, and
+War Seminars receipts to the weekly allowances. The captured
+`towns.governorRules.projectExpansionVersion` value 2 enables them and retires
+Relay Stables, Gate Relay, Desert Waystations, Snow Roads, Brimstone
+Stormclouds and Deep Portal from new matches; saves with value 1 or no marker
+keep every project they offered. An older writer refuses value 2, its quote
+rows, the new types or their receipts before writing the world, start, lobby
+or map-information prefix. Fountain Pilgrimage stores its remaining combats in
+the existing bonus `turnsRemain` field, so bonuses need no new field.
+
+Format **1199**,
+`NEW_HORIZONS_HOUSE_OF_WISDOM_REFRESH`. It appends each town's House of Wisdom refresh
+month (the calendar month whose first day produced the current stock, 1 for the initial
+stock) after the Elemental Nexus state, and a `refreshMonth` field to
+`SetHouseOfWisdomScrolls` (-1 for a purchase or another stock change). Saves before 1199
+load with month 0, so their first monthly refresh happens at the next month start. An older
+writer drops the month without loss, because refreshes only happen on a month's first day,
+and refuses a refresh packet.
+
+Format **1198**,
+`NEW_HORIZONS_STANDING_CART_EFFECTS`. It adds no saved field. The battle side's
+Cart state (in `BattleStart`) carries the Soul Reliquary's souls and battle-start
+Spell Power instead of the retired Quiver and Capacitor round receipts and the
+Reliquary's restored-victim set; an older `BattleStart` is read with those
+receipts discarded and an empty Reliquary. The Arcane Capacitor's shred travels
+in the unit-state JSON with a default of 0.
+
+Format **1197**,
+`NEW_HORIZONS_GOVERNOR_ONLY_STEWARDS`. It adds no wire field: it protects
+captured rule changes of 2026-12-07. Estates policy 3 (`estatesPolicyVersion`
+in the perk rules) marks the Town Development package: stewards exist only as
+governors, so a match with Town Development off has none and no active town
+specialization, and the Stewardship perk raises Hall Gold by 20%. Clavius's
+`graveProfiteer` hero-rule row replaces `lordOfTheCrypts`. The captured-rule
+table refuses to write either to an older format and rejects an older format
+that claims them. Saves before 1197 keep Estates policy 2 and Lord of the
+Crypts: any hero may steward and specializations stay active, except in a beta
+match of formats 1190 to 1196 started with an explicit Governors-off request,
+which has no stewards and no specializations either.
+
+Format **1196**,
+`NEW_HORIZONS_SUPPORT_MACHINE_MARKERS`, adds no saved field. Ammo Carts and
+First Aid Tents count hit markers (their creature Health was 2 until format
+1205 doubled it; a capture without `supportMachinePolicy` is normalized back to
+its original capacity at battle start, and a battle in progress in a save below
+1205 has its capacity bonus rebased on load), and the
+battle-only Spare Parts flag travels in the unit-state JSON with a default. A
+`BattleStart` read from an older format drops the retired Reinforced Pavilion
+Tent Health bonus, so an older replay's Tent has the base 2 markers. On load, a
+world or hero whose captured Quartermaster table is the original one (its first
+perk named Surgeon) takes the shipped names and texts; the revised table keeps
+every perk identifier at its tier, so selections stay valid.
+
+Format **1195**,
+`NEW_HORIZONS_ELEMENTAL_NEXUS`, adds each town's Elemental Nexus state (the
+growth mode, a validated wire value 0-4 for Rainbow, Air, Water, Fire and Earth,
+and the absolute week of its last change, -1 for never) after the town's
+specialization, plus the `ChangeElementalNexusMode` request (type 330) and the
+`SetElementalNexusMode` update (type 329). Saves before 1195 load every town with Rainbow
+and no change this week. An older writer refuses a town whose Nexus state is not
+the default, and both packs refuse older formats.
+
+Format **1194**,
+`NEW_HORIZONS_SECRET_TUNNEL`, adds no field. Towns loaded from an older format
+rebuild their building bonuses once, so a Stronghold Secret Tunnel grants its
+sorties instead of the Escape Tunnel's retreat.
+
+Format **1193**,
+`NEW_HORIZONS_GOVERNOR_PROJECT_EXPANSION`. It adds the seven new Governor
+project types (Tax Reform, Public Works, Commodity Exchange, Forestry, Armory
+Drills, Scriptorium and Ossuary Rites) to project and track keys, and appends
+the per-town weekly allowance receipts (Public Works orders, Armory drills and
+Ossuary hit points) to the Governor
+administration state after the Foundry receipts. The captured
+`towns.governorRules.projectExpansionVersion` marker and its rule keys enable
+the projects and the growth Fishery; saves before 1193 have no marker, offer
+none of the new projects and keep the Gold Fishery. An older writer refuses
+captured expansion rules, new project types or allowance receipts before
+writing the world, start, lobby or map-information prefix. The
+`GovernorAllowanceSpent` pack (type 328) requires this format.
+
+Format **1192**,
+`NEW_HORIZONS_CARAVANS_OPTION`, appends an optional new-game Caravans
+request to `ExtraOptionsInfo` after the Day's March request. The world needs
+no new field: initialization writes an off request into the captured
+`caravans::Settings::enabled` flag, which every caravan format since 1181
+carries. Loading never re-reads the request, so older saves keep their captured
+rule (on unless the installed rules disabled caravans). An older writer refuses
+a Caravans-off request before writing the world, start, lobby or
+map-information prefix; on is the meaning of the absent field.
+
+Format **1191**,
+`NEW_HORIZONS_DAYS_MARCH_OPTION`, adds the match-wide Day's March switch
+(a validated boolean, on by default) to the world header after the Leadership
+mode, and an optional new-game request to `ExtraOptionsInfo` after the
+Governors request. The host captures the request into the world during
+initialization; loading never re-reads it. Saves before 1191 load with Day's
+March on. An older writer refuses Day's March off in the world or a request
+before writing the world, start, lobby or map-information prefix; on is the
+meaning of the absent field. Stack march-left state keeps its 1168 encoding.
+
+Format **1190**,
+`NEW_HORIZONS_GOVERNORS_OPTION`, appends an optional new-game Governors
+request (wire values 0 for off and 1 for on) to `ExtraOptionsInfo` after the
+Leadership mode request. The world needs no new field: the host writes the
+request into the map's existing `towns.governors` setting before map objects
+initialize, and saves have carried that captured setting since 1183. Loading
+never re-reads the request, so every older save keeps its captured value
+(Beta 14 and later saves are on). Readers reject unknown request values. An
+older writer refuses an off request before writing the start, lobby,
+map-information or world prefix; on is the meaning of the absent field.
+
+Format **1189**, `NEW_HORIZONS_LEADERSHIP_MODES`, adds the match-wide Leadership mode
+(No, Soft or Hard; wire values 0, 1 and 2) to the world header after the
+Leadership bypass, and an optional new-game request to `ExtraOptionsInfo`
+after the neutral army start option. The host captures the request into the
+world before map and hero initialization; loading never re-reads it. Readers
+reject unknown mode values. Saves before 1189 load as Soft, so a 1188 save
+with the bypass on loads as Soft plus its saved bypass. An older writer
+refuses a non-Soft world mode or request before writing the world, start,
+lobby or map-information prefix; Soft is the meaning of the absent field.
+
+The published Beta 17 writer uses format **1188**,
+`NEW_HORIZONS_LEADERSHIP_BYPASS`. It appends a default-off match-wide
+Leadership efficiency bypass to the world header after the day. Supported
+older saves load with the bypass disabled. An older writer refuses an
+enabled bypass before writing the world prefix.
+
+The existing `PlayerCheated` packet carries an optional bypass value at
+1188. Absence leaves the match setting unchanged, and explicit false turns
+the bypass off. Older packet readers clear this field. Older packet writers
+reject any explicit bypass value before writing the packet payload. Both
+endpoints must use the same format. The issuer retains the ordinary cheated
+score flag even after disabling the bypass.
+
+The published Beta 16 writer uses format **1187**,
+`NEW_HORIZONS_GOVERNOR_TERRAIN_PROTOTYPES`. It captures terrain provisioning
+rules and persists each Foundry's weekly Stores receipt. Foundries use the
+existing project and Cart Stores packet IDs. The Cart Stores packet carries
+the Foundry receipt and applies it with the refill. Earlier saves retain their
+captured Cistern recovery and have no Foundry receipt. Earlier writers reject
+enabled provisioning rules and Foundry state before the relevant prefix.
+The Foundry has since been retired with Stores: saved ranks and receipts load,
+save and keep their format guards, but no longer have an effect.
+JSON map format 10 can capture these rules in `newHorizonsGovernorRules`.
+
+Format **1186**, `NEW_HORIZONS_TOWN_SPECIALIZATIONS`, saves each town's
+specialization ID and captures the definitions, development-based governor XP
+coefficients and construction prerequisite rule in game settings. Town
+level is derived from the existing building set. Earlier saves start without a
+specialization and retain their captured governor XP and construction rules.
+The format adds no network packet IDs. Both formats retain the 1177 semantic
+codec for owned Bonus copies.
+
+The published Beta 15 writer uses format **1185**,
+`NEW_HORIZONS_FIRST_TAVERN_HIRE`.
+It appends each player's remaining first paid Tavern hire availability. Fresh
+players receive one 1,000 Gold hire. Successful Tavern recruitment consumes it
+on both simulation and client state. Starting heroes, free grants and changes
+in the owned hero roster do not consume or renew it. Earlier saves load with
+this availability disabled. An older writer refuses an available discount
+before writing a player or world prefix. Owned Bonus copies retain the 1177
+semantic codec.
+
+The published Beta 14 writer uses format **1184**,
+`NEW_HORIZONS_GOVERNOR_PROJECT_TRACKS`. It retains five-rank regional and
+faction programs, commissioned land targets, salted land, project focus and
+Governor caravan dispatch reservations. Earlier supported saves keep the rules
+captured in their own format.
+
+Format **1183** introduced Governor administration as
+`NEW_HORIZONS_GOVERNORS`. It captures Governor rules, persistent jurisdiction
+claims, project progress and completed development, absolute appointment
+deadlines, and any improved maximum wall or gate HP captured by an active
+siege. Projects add packet IDs 326 and 327. Earlier saves retain their captured
+rules, including the separate 1182 research preview.
+
+The local Beta 13 Governor research preview uses format **1182**,
+`NEW_HORIZONS_GOVERNOR_RESEARCH`. It captures the opt-in governor rules
+and persists active and completed spell research on each town. Earlier saves
+load with the preview rules disabled and no research. The preview appends
+packet IDs 324 and 325 for research updates and commission requests.
+
+The Beta 13 public writer uses format **1181**,
+`NEW_HORIZONS_CARAVANS`, appending captured settings, the next journey ID and
+active journeys with detached cargo. Earlier supported worlds load with caravans
+disabled and an empty list. Earlier writers reject enabled rules and issued
+journeys. Packet IDs 322 and 323 append caravan commands and updates. This is the Beta 13 save boundary.
+
+The preceding public writer uses format **1180**, `NEW_HORIZONS_BATTLE_STALEMATE`. It adds
+the battle's stalemate window (stalled full rounds, each side's lowest creature
+health and the units alive at the last round boundary) so the round limit keeps
+counting across save and load. Earlier battles start a new window at the next
+round boundary. Owned Bonus copies keep the 1177 semantic codec.
+
+Format 1179, `NEW_HORIZONS_QUARTERMASTER`, captures the Quartermaster roster
+(`quartermasterPolicy` in the perk and hero
+rules, the 34th Skill) and appends five round receipts to each side's Cart
+effect state after every older field: Supply Line's second Quiver shot and
+Capacitor refund, the first Ballista hit (Mana Bolts, Spell Conduit), a pending
+Spell Conduit reduction and Arcane Volley. Older writers reject a Quartermaster
+capture or a populated receipt before writing a prefix; older readers refuse a
+capture that claims it. On load the server upgrades Beta 12 equipment captures
+(Warcasting roster with War Machines Triage) to the Quartermaster roster: moved
+Tent and Cart perks and their tiers follow the hero, and older historical captures
+keep their recorded War Machines perks.
+
+Format 1178, `NEW_HORIZONS_CART_STORES`, appends each artifact instance's
+Ammo Cart Stores after every older field, with -1 meaning a
+full Cart for whichever hero holds it. Owned Bonus copies keep the 1177
+semantic codec. Stores have since been removed: the byte is still written as -1
+and a saved value is validated and discarded. The retired `SetCartStores` packet
+(type 320, format 1178) stays registered so older streams deserialize, and
+applying it changes nothing.
+
+Format 1177, `NEW_HORIZONS_FACTION_SUPPORT_EQUIPMENT`, preserves local equipment
+shops, passive Cart and Tent rider state, and spell-effect application chronology. Owned Bonus copies use the 1177 semantic
+codec so chronology survives detached ownership. Earlier writers reject nonzero
+chronology before writing a prefix.
+
+Format 1176, `NEW_HORIZONS_ACTIVATION_INPUT_READY`, makes a battle activation
+first apply its ordinary lifecycle and start effects, then release the surviving
+actor to its controller through an input-only readiness receipt. The receipt
+validates the current actor and activation serial and consumes a pending serial
+once. Replay snapshots retain that scalar so an activation boundary never repeats
+its lifecycle on replay. Format 1176 contains no equipment fields.
+
+Public readers support format 1209 only. Format 1175 identified the separate
+equipment preview layout and is rejected before save, replay-payload or
+connection decoding. The version checks for formats older than 1209 remain in
+the code until the post-release cleanup and are no longer reachable from a save.
+
+Historical notes on earlier formats follow. Format
+**1174**, `NEW_HORIZONS_CONFLUX_SPECIALTIES`, captures the Conflux
+revised hero rules and starting books, Brissa's awarded Battle-Tested progression,
+spell-learning Gold rewards and Storm Herald's ranged-chain origin metadata.
+Supported older saves retain their captured rules and initialize omitted new state
+to zero or its empty sentinel. Older writers reject captured Conflux rules,
+revised starting books and populated new state before discarding it. Historical
+owned Bonus copies retain their selected semantic codec.
+
+Format 1173, `NEW_HORIZONS_FORTRESS_SPECIALTIES`, captures Fortress hero rules
+and starting books. Its scaled Poison and stronger Cripple effects use existing
+Bonus fields, with validation that rejects their new values in older formats.
+
+Format 1172, `NEW_HORIZONS_STRONGHOLD_SPECIALTIES`, preserves Staffbreaker
+stacks and Order bonuses, Stronghold combat progress, and fractional outgoing
+damage bonuses. Retained Stronghold growth additionally requires that hero's
+explicit true entry in captured `revisedSpecialties.strongholdLevelScaling`,
+the captured generic scaling policy and its own ordinary specialty. Each entry
+is independent. Missing entries retain preceding formulas on load and re-save.
+Presence of this map requires 1172 even when empty or malformed; normal rule
+admission rejects unknown heroes and values other than true.
+
+Format 1171, `NEW_HORIZONS_DUNGEON_SPECIALTIES`, records Running Start's
+combat-entry snapshot and the actual Mana refunded during combat. Supported
+older saves initialize these fields to zero. Older writers refuse captured
+Dungeon specialty rules and the revised Alamar, Jeddite and Deemer starting books.
+
+Format 1170, `NEW_HORIZONS_NECROPOLIS_SPECIALTIES`, records Residual Life's
+combat progress and tracks creatures restored by Eternal Servitude until battle
+cleanup. Earlier supported saves start with zero progress and no creatures
+marked for permanent restoration.
+
+Format 1169, `NEW_HORIZONS_MARCH_LEFT`, adds each army stack's
+Day's March state (its day and that day's share of the march left), the
+movement-limit flag of `SetMovePoints` and the `LowerStackMarchLeft` packet.
+Older saves load with every stack's march full; writing an older format drops
+only today's march. 1168, `NEW_HORIZONS_WARCAST`, protects the captured
+`warcastPolicy` marker (the 33-Skill roster with Warcasting, `new-horizons:warcast`,
+in both the perk and the hero rules) and each Order's Warcasting snapshot
+(warcast recipients and shares, riders, Commander's Meditation and the Unbroken
+Command carry). Older formats load the snapshot inert and refuse to write either.
+A 32-Skill capture keeps `new-horizons:warcasting` with its rules; admission only
+renames its displayed Skill name from Warcasting to Spell-Forge.
+1167, `NEW_HORIZONS_SYLVAN_AMBUSH`, protects captured Sylvan
+Tactics policy 5 and each battle unit's Ambush state (Concealment, pending
+strike, approach record and victim marks). Older formats load that state inert
+and refuse to write it. 1166, `NEW_HORIZONS_REVISED_SPECIALTIES`, protects captured
+revised specialties, core Stewardship (Estates policy 2) and Spellcraft policy 2.
+1165, `NEW_HORIZONS_DOUBLE_CAST_CHOSEN_PRAYERS`, added Double Cast offer/use state
+and chosen prayer action fields. 1164 and 1165 saves load with their captured rules. On load (and when a tavern hero
+is recruited), heroes whose captured specialty rules lack their passive creature
+bonuses regain only the missing rows; this repairs Windows 0.93.0 saves, where
+Stonecaller, Archshaman and Gold Standard were never installed. Format 1163 introduced the shared captured-rule
 table but predates the replacement faction perk identities and prayer state.
 The unpublished 1162 feature layout is also rejected. `CLoadFile` rejects earlier formats before
 reading their payload. Retired spell and Metamagic state is not converted or
@@ -37,7 +372,8 @@ components own their lifetimes independently of a live world. Native prepared
 pointers and dense runtime perk handles are reconstructed, never persisted.
 
 Connection admission independently validates the fixed protocol header before
-packet interpretation, including the first packet. See
+packet interpretation, including the first packet. Live gameplay peers require
+matching protocol versions for the caravan commands and state updates. See
 [Networking](Networking.md#gameplay-communication). A save-format minimum alone
 does not protect this boundary.
 
@@ -302,6 +638,14 @@ paths use the same selector. Spirit Teacher scales a separate raw Mentor award,
 revalidated before granting XP. The existing 250/500 authorization coefficient and
 weekly recipient receipts are unchanged; recipient XP modifiers apply once.
 Historical row absence retains the former mechanics and specialty presentation.
+
+The extended ordinary creature coefficients (format 1153 and later) are shipped
+from 0.93.1 for every extended row whose accepted design is unchanged; new games
+capture them, while 1164 and 1165 captures keep their absence and the generic
+creature-line rider. Lorelei's and Alkin's rows stay absent until their revised
+designs are implemented. The eleven Rampart rows shipped from 0.94.0-beta.1 add no saved
+state: a 1166 capture made before them, such as a 0.93.1 save, has no Rampart
+rows and keeps every historical Rampart specialty.
 
 ## Captured recovery specialties
 
@@ -749,18 +1093,17 @@ BattleInfo, BattleStart and deployment-change packet reject before their payload
 Grand Tactics resolves this field during battle setup; it adds no separate action
 or duplicated client-side deployment allowance.
 
-## New Horizons Portal of Summoning source
+## New Horizons Portal of Summoning source (retired)
 
 `NEW_HORIZONS_PORTAL_SOURCE` appends the town's external source-dwelling ID and
-last successful selection absolute week. Troop stock remains on the dwelling;
-the town serializes only the link and quota marker. Old town records default to
-no source and week -1; populated state cannot be written to an older format.
-The new SelectPortalDwelling and SetPortalDwellingSource packets have appended
-polymorphic type IDs. RecruitCreatures appends optional Portal-town context;
-ordinary older records default to none, while a populated context fails closed
-on an older writer before its payload. Authoritative recruitment validates the
-owned built Portal, matching selected still-owned source, and town-associated
-destination before charging resources or deducting the source's real stock.
+last successful selection absolute week. The Dungeon Portal of Summoning now
+teleports between owned Dungeon towns through the Castle Gate machinery and no
+longer recruits from external dwellings. The fields, the SelectPortalDwelling and
+SetPortalDwellingSource packet type IDs, and RecruitCreatures' optional
+Portal-town context remain serialized so older saves and records load; they have
+no gameplay effect. The server rejects SelectPortalDwelling, and recruitment
+ignores the stored source. Older Dungeon towns' extra legacy Portal creature row
+is dropped in `postDeserialize`.
 
 ## Reserved Double Command continuation fields
 

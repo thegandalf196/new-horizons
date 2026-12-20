@@ -34,7 +34,9 @@ def validate_force_lance(wave, entries, reader, selection_bytes):
     lookup = {entry['resource']: entry for entry in entries}
     if len(lookup) != len(entries) or selection['entries'] != row['sourceEntries']:
         raise ValueError('Force Lance selected inventory changed')
-    if [entry for entry in entries if entry['family'] == 'force-lance-provisional-effects'] != row['sourceEntries']:
+    # Beta 14 sorted the manifest by resource. The selection stays in animation order.
+    expected = sorted(row['sourceEntries'], key=lambda entry: entry['resource'].encode())
+    if [entry for entry in entries if entry['family'] == 'force-lance-provisional-effects'] != expected:
         raise ValueError('Force Lance family contains unselected resources')
     for entry in row['sourceEntries']:
         name = entry['resource']

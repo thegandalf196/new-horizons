@@ -4,17 +4,43 @@
  * License: GNU General Public License v2.0 or later; see license.txt.
  */
 #include "StdInc.h"
+#include "AttackForecastScope.h"
 #include "CBattleInfoEssentials.h"
 #include "IBattleState.h"
 #include "CPlayerBattleCallback.h"
 #include "BattleInfo.h"
 #include <typeinfo>
 
+namespace
+{
+thread_local int attackForecastDepth = 0;
+}
+
+AttackForecastScope::AttackForecastScope()
+{
+	++attackForecastDepth;
+}
+
+AttackForecastScope::~AttackForecastScope()
+{
+	--attackForecastDepth;
+}
+
+bool AttackForecastScope::active()
+{
+	return attackForecastDepth > 0;
+}
+
 bool CBattleInfoEssentials::battleDoWeKnowAbout(BattleSide side) const
 {
 	RETURN_IF_NOT_BATTLE(false);
 	auto p = battleGetMySide();
 	return p == BattleSide::ALL_KNOWING || p == side;
+}
+
+bool CBattleInfoEssentials::battleReadsHeroOf(BattleSide side) const
+{
+	return battleDoWeKnowAbout(side) || AttackForecastScope::active();
 }
 
 const CGHeroInstance * CBattleInfoEssentials::battleGetFightingHero(BattleSide side) const
@@ -26,7 +52,7 @@ const CGHeroInstance * CBattleInfoEssentials::battleGetFightingHero(BattleSide s
 		return nullptr;
 	}
 
-	if(!battleDoWeKnowAbout(side))
+	if(!battleReadsHeroOf(side))
 	{
 		// A player-scoped callback is expected to query hidden sides while
 		// evaluating battle state. Keep the visibility check, but do not turn
@@ -41,7 +67,7 @@ VisibleHeroPolicy CBattleInfoEssentials::battleGetVisibleHeroPolicy(BattleSide s
 {
 	if(!getBattle() || (side != BattleSide::ATTACKER && side != BattleSide::DEFENDER))
 		return {side, VisibleHeroPolicy::Knowledge::UNAVAILABLE, nullptr};
-	if(!battleDoWeKnowAbout(side))
+	if(!battleReadsHeroOf(side))
 	{
 		// Native battle Hero presence is already public through battleHasHero.
 		// Certify absence only in that exact source domain; a custom callback's

@@ -69,21 +69,10 @@ struct DLL_LINKAGE ReducedExtraActivationState
 	template <typename Handler>
 	void serialize(Handler & h)
 	{
-		const auto feature = Handler::Version::NEW_HORIZONS_REDUCED_EXTRA_ACTIVATION;
-		if(h.saving && !h.hasFeature(feature) && *this != ReducedExtraActivationState{})
-			throw std::runtime_error("Cannot discard reduced extra activation state");
-
-		if(h.hasFeature(feature))
-		{
-			h & enabled;
-			h & used;
-			h & activeUnitId;
-			h & outputPercent;
-		}
-		else if(!h.saving)
-		{
-			*this = {};
-		}
+		h & enabled;
+		h & used;
+		h & activeUnitId;
+		h & outputPercent;
 
 		if(!h.saving)
 			validateShape();

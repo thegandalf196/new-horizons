@@ -10,6 +10,7 @@
 #include "../../networkPacks/SetStackEffect.h"
 #include "../../spells/CSpell.h"
 #include "../../spells/NewHorizonsMetamagicOverflow.h"
+#include "../../battle/resistance/DamageClassification.h"
 
 namespace nativeEvents
 {
@@ -27,7 +28,9 @@ std::pair<int64_t, int64_t> damage(const Context & context, const battle::Unit &
 	const auto healthBefore = witness ? unit.getAvailableHealth() : 0;
 	int64_t postShield = 0;
 	auto state = unit.acquireState();
-	CStack::prepareAttacked(hit, *context.server.getRNG(), state, destroyRemains, false,
+	// A spell or magical effect is magic; an effect that is neither names its class in the context.
+	const auto kind = damageContext ? battle::damageKind(*damageContext) : battle::spellDamageKind(magical || spell);
+	CStack::prepareAttacked(hit, *context.server.getRNG(), state, kind, destroyRemains, false,
 		magical || spell ? battle::DamageProvenance::SPELL : battle::DamageProvenance::OTHER, witness ? &postShield : nullptr, damageContext);
 	if(secondary) hit.flags |= BattleStackAttacked::SECONDARY;
 	if(spell)

@@ -1,5 +1,6 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #pragma once
+#include "../ElementalAttunementHistoricalRules.h"
 #include "../../lib/GameSettings.h"
 #include "../../lib/json/JsonNode.h"
 #include "../../lib/mapping/CMap.h"
@@ -163,7 +164,7 @@ inline constexpr std::string_view LEGACY_ESTATES_SKILL = R"estates(
 
 inline JsonNode legacyEstatesPerks()
 {
-	JsonNode rules(JsonPath::builtin("config/newHorizonsPerks"));
+	JsonNode rules = elementalAttunementHistoricalRules();
 	rules.Struct().erase("estatesPolicyVersion");
 	rules.Struct().erase("fourOfferProgressionVersion");
 	rules["unifiedSkillProgressionVersion"].Integer() = 1;
@@ -356,6 +357,30 @@ inline JsonNode legacyEstatesHeroes()
 	// Current skills-only profiles forbid both startingPerks fields and tables.
 	auto & starts = heroes["startingSkills"];
 	starts["startingPerksPolicyVersion"].Integer() = 2;
+	// Captures of this policy predate the 2026-11-20 Castle starts: Cuthbert had
+	// two Skills and the starting book table had no Cuthbert or Loynis row.
+	auto & cuthbert = starts["startingDevelopmentProfiles"]["core:cuthbert"]["skills"].Vector();
+	if(cuthbert.size() == 3)
+	{
+		cuthbert.pop_back();
+		cuthbert.back()["skill"].String() = "new-horizons:spellcraft";
+	}
+	for(const auto * hero : {"core:cuthbert", "core:loynis"})
+		starts["startingBookReplacements"].Struct().erase(hero);
+	// Historical Target Caller and Pathfinding require the parents captured
+	// before Jabarkas and Dessa replaced them with Offense in the Stronghold revision.
+	starts["startingDevelopmentProfiles"]["core:jabarkas"]["skills"].Vector().at(1)["skill"].String() = "new-horizons:archery";
+	starts["startingDevelopmentProfiles"]["core:dessa"]["skills"].Vector().at(1)["skill"].String() = "new-horizons:logistics";
+	// The same capture predates Conflux replacing these generic parents.
+	starts["startingDevelopmentProfiles"]["core:brissa"]["skills"].Vector().at(1)["skill"].String() = "new-horizons:natureMagic";
+	starts["startingDevelopmentProfiles"]["core:gelare"]["skills"].Vector().at(1)["skill"].String() = "new-horizons:estates";
+	// It also predates Nagash starting with Basic Sorcery instead of Estates,
+	// and the Faction-Skill-first order: Estates, then Necromancy.
+	starts["startingDevelopmentProfiles"]["core:nagash"]["skills"].Vector().at(0)["skill"].String() = "new-horizons:estates";
+	starts["startingDevelopmentProfiles"]["core:nagash"]["skills"].Vector().at(1)["skill"].String() = "new-horizons:necromancy";
+	// It also predates Vulnavia, the fresh default-roster replacement for Septienna.
+	starts["startingDevelopmentProfiles"].Struct().erase("new-horizons:vulnavia");
+	starts["startingPerkProfiles"].Struct().erase("new-horizons:vulnavia");
 	const auto perks = legacyEstatesPerks();
 	for(auto & [identity, profile] : starts["startingDevelopmentProfiles"].Struct())
 	{
@@ -377,14 +402,24 @@ inline JsonNode legacyEstatesHeroes()
 			if(key != own) profile["startingPerks"].Vector().push_back(choice);
 		}
 	}
+	// The perk registry here is the installed one, where Surgeon belongs to
+	// Quartermaster: Rion, Gem and Verdish keep Surgeon under its current parent.
+	const auto currentParent = [](const HistoricalGenericStart & authored)
+	{
+		const std::string_view perk(authored.perk);
+		return perk == "new-horizons:warMachines.surgeon"
+			? std::pair<std::string, std::string>{"new-horizons:quartermaster", "new-horizons:quartermaster.surgeon"}
+			: std::pair<std::string, std::string>{authored.skill, authored.perk};
+	};
 	for(const auto & authored : HISTORICAL_GENERIC_STARTS)
 	{
+		const auto [skill, perk] = currentParent(authored);
 		JsonNode choice;
-		choice["skill"].String() = authored.skill;
-		choice["perk"].String() = authored.perk;
+		choice["skill"].String() = skill;
+		choice["perk"].String() = perk;
 		starts["startingDevelopmentProfiles"][authored.hero]["startingPerks"].Vector() = {choice};
 		for(auto & candidate : starts["startingPerkProfiles"][authored.hero].Vector())
-			if(candidate["skill"].String() == authored.skill) candidate = choice;
+			if(candidate["skill"].String() == skill) candidate = choice;
 	}
 	constexpr std::array<const char *, 7> prosperity = {"core:rissa", "core:calid", "core:sephinroth",
 		"core:saurug", "core:grindan", "core:mutare", "core:mutareDrake"};
@@ -402,6 +437,9 @@ inline JsonNode legacyEstatesHeroes()
 	for(const auto * hero : prosperity)
 		restore(hero, "new-horizons:estates.prosperity");
 	restore("core:jenova", "new-horizons:estates.landSurveyor");
+	// Replace, not merge: a merge over the installed rules would restore the
+	// erased Vulnavia rows with their current single-perk profile.
+	heroes.setOverrideFlag(true);
 	return heroes;
 }
 

@@ -3,12 +3,15 @@
  * License: GNU General Public License v2.0 or later; see license.txt.
  */
 #include "StdInc.h"
+#include "../battle/NewHorizonsCartEffects.h"
 #include "SpellEffectPreview.h"
 #include "HeroSpellCastContext.h"
 #include "CSpell.h"
 #include "ISpellMechanics.h"
 #include "NewHorizonsMagic.h"
+#include "NewHorizonsShadowMagnitudes.h"
 #include "NewHorizonsMetamagicEffects.h"
+#include "../battle/MetamagicDoubleCast.h"
 #include "NewHorizonsWisdom.h"
 #include "NewHorizonsCureHealing.h"
 #include "NewHorizonsBlink.h"
@@ -57,7 +60,9 @@ void adjustFactionDamagePreview(SpellEffectPreview & result, const CGHeroInstanc
 int initialSpellPower(const CGHeroInstance & hero, const CSpell & spell, const CBattleInfoCallback * callback)
 {
 	const int power = std::max(0, hero.getEffectPower(&spell));
-	return power + (callback ? brimstoneSpellPowerBonus(hero, *callback) : 0);
+	return power + (callback ? brimstoneSpellPowerBonus(hero, *callback)
+		+ metamagicDoubleCast::crescendoSpellPower(hero, *callback)
+		+ newHorizonsCartEffects::reliquarySpellPower(*callback, hero) : 0);
 }
 
 
@@ -116,9 +121,10 @@ static SpellEffectPreview resolveSpellEffectPreview(const CGHeroInstance & hero,
 	const auto captured = newHorizonsHeroes::captureSpellcraftContext(rules, &hero, spell.getId(), true);
 	const auto coefficient = [&](newHorizonsHeroes::SpellcraftComponent component)
 	{
-		if(captured.factors)
-			return newHorizonsHeroes::composeSpellcraftCoefficient(*captured.factors, component, context.componentBonusPercent());
-		return ordinarySpellPowerCoefficientBasisPoints(rules, &hero, spell.getId(), context.componentBonusPercent());
+		const int ordinary = captured.factors
+			? newHorizonsHeroes::composeSpellcraftCoefficient(*captured.factors, component, context.componentBonusPercent())
+			: ordinarySpellPowerCoefficientBasisPoints(rules, &hero, spell.getId(), context.componentBonusPercent());
+		return static_cast<int>(static_cast<int64_t>(ordinary) * (10000 + context.kindling) / 10000);
 	};
 	const int numerical = coefficient(newHorizonsHeroes::SpellcraftComponent::NUMERICAL);
 	const int empower = empowerSpellBonusPercent(rules, &hero, spell.getId());
@@ -183,6 +189,8 @@ SpellEffectPreview spellEffectPreview(const CGHeroInstance & hero, const CSpell 
 	auto result = resolveSpellEffectPreview(hero, spell, callback);
 	adjustTargetFreePreview(result, hero, spell, callback);
 	adjustFactionDamagePreview(result, hero, spell, callback && callback->getBattle() ? callback->getBattle()->getMagicRules() : hero.getMagicRules());
+	if(result.primary && spell.getJsonKey() == SHADOW_LIFE_DRAIN_SPELL)
+		result.primary->value = lifeDrainDamageWithSpecialty(&hero, result.primary->value);
 	if(!result.compactLabelKey.empty())
 		result.narrowLabelKey = result.compactLabelKey + ".narrow";
 	return result;

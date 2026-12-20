@@ -16,7 +16,9 @@
 #include "../../widgets/TextControls.h"
 #include "../../widgets/GraphicalPrimitiveCanvas.h"
 #include "render/Colors.h"
+#include "../../CPlayerInterface.h"
 #include "../../GameEngine.h"
+#include "../../GameInstance.h"
 #include "../../gui/WindowHandler.h"
 #include "render/IRenderHandler.h"
 #include "../InfoWindows.h"
@@ -26,6 +28,8 @@
 #include "../../../lib/GameLibrary.h"
 #include "../../../lib/CCreatureHandler.h"
 #include "../../../lib/CSkillHandler.h"
+#include "../../../lib/callback/CCallback.h"
+#include "../../../lib/entities/hero/LeadershipModeContent.h"
 #include "../../../lib/spells/CSpellHandler.h"
 #include "../../../lib/TerrainHandler.h"
 #include "../../../lib/entities/faction/CFaction.h"
@@ -366,8 +370,10 @@ std::vector<std::shared_ptr<CIntObject>> buildModContent(
 	// ── Skills ────────────────────────────────────────────────────────
 	{
 		std::vector<const CSkill *> entries;
+		const auto mode = GAME->interface() && GAME->interface()->cb
+			? GAME->interface()->cb->getLeadershipMode() : leadershipModes::DEFAULT;
 		for(const auto & obj : LIBRARY->skillh->objects)
-			if(obj && isEntityOfMod(obj->getModScope(), modId))
+			if(obj && isEntityOfMod(obj->getModScope(), modId) && !leadershipModeContent::hidesSkill(mode, obj->getId()))
 				entries.push_back(obj.get());
 
 		if(!entries.empty())

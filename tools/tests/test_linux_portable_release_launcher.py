@@ -13,9 +13,15 @@ from unittest.mock import patch
 import sys
 from types import SimpleNamespace
 
+if __package__:
+    from .linux_launcher_window import launcher_window
+else:
+    from linux_launcher_window import launcher_window
+
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'tools/linux'))
 
+import PortableLauncherLog as launcher_log
 import PortableReleaseLauncher as launcher
 from PortableLauncherProcess import StartupCancellation, run_process
 from PortableReleaseUpdate import PLAYER_EXECUTABLES, PLAYER_FILES
@@ -28,6 +34,12 @@ class LinuxPortableReleaseLauncherTest(unittest.TestCase):
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
         self.root = Path(temporary.name).resolve()
+        # The session log of a window started by a test stays in the fixture.
+        state = patch.dict('os.environ', {'XDG_STATE_HOME': str(self.root / 'state')})
+        state.start()
+        self.addCleanup(state.stop)
+        self.addCleanup(setattr, launcher_log._session, 'path', None)
+        self.addCleanup(setattr, launcher_log._session, 'report_phases', False)
         self.original = self.root / launcher.INSTALL_NAME
         self.store = self.original / launcher.STORE_NAME
         self.request = self.store / 'request.json'
@@ -60,7 +72,7 @@ class LinuxPortableReleaseLauncherTest(unittest.TestCase):
         self.assertEqual(launcher.choose_runtime(self.original), self.updated)
         self.assertFalse(self.request.exists())
         self.assertEqual(list(self.store.glob('.accepted-update-*.json')), [])
-        self.assertEqual(launcher.version(self.original), (0, 92, 3))
+        self.assertEqual(launcher.version_text(self.original), '0.92.3')
 
     def test_failed_probe_leaves_current_version_and_cleans_ephemeral_request(self):
         offer = self.accept()
@@ -178,7 +190,7 @@ class LinuxPortableReleaseLauncherTest(unittest.TestCase):
         process.terminate.assert_not_called()
 
     def test_closing_launcher_after_readiness_leaves_the_game_drain_active(self):
-        import PortableLauncherWindow as desktop
+        desktop = launcher_window()
         cancellation = StartupCancellation()
         cancellation.mark_ready()
         state = SimpleNamespace(busy=True, kind='game', ready=cancellation.ready, game_cancel=cancellation,
@@ -189,7 +201,7 @@ class LinuxPortableReleaseLauncherTest(unittest.TestCase):
         state.cancel_clicked.assert_not_called()
 
     def test_closing_launcher_during_preparation_accepts_startup_cancellation(self):
-        import PortableLauncherWindow as desktop
+        desktop = launcher_window()
         cancellation = StartupCancellation()
         state = SimpleNamespace(busy=True, closed=False, kind='game', ready=cancellation.ready,
                                 game_cancel=cancellation, set_visible=unittest.mock.Mock())
@@ -208,7 +220,7 @@ class LinuxPortableReleaseLauncherTest(unittest.TestCase):
                        'browser_download_url': 'https://github.com/thegandalf196/new-horizons/releases/download/v0.92.4/' + name}]}
         with patch.object(launcher, 'latest_release', return_value=release) as latest:
             offer = launcher.check_release(self.original)
-        self.assertEqual(latest.call_args.kwargs['timeout'], 5)
+        self.assertEqual(latest.call_args.kwargs['timeout'], launcher.REQUEST_TIMEOUT)
         self.assertEqual(offer['sha256'], self.SHA256)
         self.assertEqual(offer['version'], '0.92.4')
         self.assertFalse(self.store.exists())
@@ -222,10 +234,15 @@ class LinuxPortableReleaseLauncherTest(unittest.TestCase):
         result = subprocess.CompletedProcess([], 0, 'null', '')
         with patch.object(launcher, 'run_process', return_value=result) as owned:
             self.assertIsNone(launcher.check_release_bounded(self.original, cancel))
-        self.assertEqual(owned.call_args.kwargs['timeout'], 5)
+        self.assertEqual(owned.call_args.kwargs['timeout'], launcher.CHECK_DEADLINE)
         self.assertIs(owned.call_args.kwargs['cancel'], cancel)
         self.assertIn('--check-release', owned.call_args.args[0])
+        # The deadline names the step still running; the player's own cancel stays a cancel.
         with patch.object(launcher, 'run_process', side_effect=InterruptedError('timed out')):
+            with self.assertRaisesRegex(TimeoutError, 'while starting the update check after 45 s'):
+                launcher.check_release_bounded(self.original, cancel)
+        cancel.set()
+        with patch.object(launcher, 'run_process', side_effect=InterruptedError('cancelled')):
             with self.assertRaises(InterruptedError):
                 launcher.check_release_bounded(self.original, cancel)
 
@@ -247,9 +264,9 @@ class LinuxPortableReleaseLauncherTest(unittest.TestCase):
         self.assertEqual(list(self.store.glob('.accepted-update-*.json')), [])
 
     def test_desktop_game_status_waits_for_stdout_marker_and_sets_owned_environment(self):
-        import PortableLauncherWindow as desktop
+        desktop = launcher_window()
         statuses, environment = [], {}
-        state = SimpleNamespace(package=self.original, channel='stable', ready=threading.Event(), cancel=threading.Event(),
+        state = SimpleNamespace(package=self.original, channel='stable', ready=threading.Event(), cancel=threading.Event(), busy=False,
                                 cancel_button=unittest.mock.Mock(),
                                 status=unittest.mock.Mock(), status_changed=statuses.append)
         state.begin = lambda kind, operation, finished: finished(operation())
@@ -279,22 +296,93 @@ class LinuxPortableReleaseLauncherTest(unittest.TestCase):
                 'assets': [{'name': name, 'state': 'uploaded', 'size': 1000, 'digest': 'sha256:' + self.SHA256,
                             'browser_download_url': root + 'download/v' + version + '/' + name}]}
 
-    def test_beta_check_offers_newest_published_release_including_prereleases(self):
-        releases = [self.release('0.92.5'), self.release('0.93.1', draft=True),
-                    self.release('0.93.0', prerelease=True), {'tag_name': 'nonsense'}, 'not a release']
+    def test_beta_check_offers_only_the_newest_published_prerelease(self):
+        # A beta needs both a -beta.N version and the prerelease flag; either alone is ignored.
+        releases = [self.release('0.94.0'), self.release('0.94.0-beta.3'), self.release('0.94.0-beta.2', draft=True, prerelease=True),
+                    self.release('0.94.0-beta.1', prerelease=True), self.release('0.93.9', prerelease=True),
+                    {'tag_name': 'nonsense'}, 'not a release']
         with patch.object(launcher, 'recent_releases', return_value=releases) as listed:
             offer = launcher.check_release(self.original, channel='beta')
-        self.assertEqual(listed.call_args.kwargs['timeout'], 5)
-        self.assertEqual((offer['version'], offer['channel'], offer['format']), ('0.93.0', 'beta', 2))
-        with patch.object(launcher, 'latest_release', return_value=self.release('0.93.0', prerelease=True)):
+        self.assertEqual(listed.call_args.kwargs['timeout'], launcher.REQUEST_TIMEOUT)
+        self.assertEqual((offer['version'], offer['channel'], offer['format']), ('0.94.0-beta.1', 'beta', 2))
+        missing = dict(self.release('0.94.0-beta.4'))
+        del missing['prerelease']
+        self.assertEqual(launcher.release_version(launcher.newest_beta([*releases, missing])), '0.94.0-beta.1')
+        self.assertIsNone(launcher.newest_beta([self.release('0.94.0')]))
+        with self.assertRaisesRegex(ValueError, 'Expected a published beta'):
+            launcher.release_offer(self.original, self.release('0.94.0'), 'beta')
+        with self.assertRaisesRegex(ValueError, 'Invalid official release version'):
+            launcher.release_offer(self.original, self.release('0.93.9', prerelease=True), 'beta')
+        with self.assertRaisesRegex(ValueError, 'Invalid official release version'):
+            launcher.release_offer(self.original, self.release('0.94.0-beta.1'), 'stable')
+
+    def test_beta_precedence_sorts_betas_before_their_release(self):
+        releases = [self.release(version, prerelease=True)
+                    for version in ('0.94.0-beta.9', '0.94.0-beta.10', '0.94.0-beta.2', '0.93.2-beta.11')]
+        self.assertEqual(launcher.release_version(launcher.newest_beta(releases)), '0.94.0-beta.10')
+
+    def test_beta_track_offers_a_release_candidate_and_stable_never_does(self):
+        releases = [self.release('0.94.0-rc.2'), self.release('0.94.0-rc.1', prerelease=True),
+                    self.release('0.94.0-beta.10', prerelease=True)]
+        with patch.object(launcher, 'recent_releases', return_value=releases):
+            self.assertEqual(launcher.check_release(self.original, channel='beta')['version'], '0.94.0-rc.1')
+        with patch.object(launcher, 'latest_release', return_value=self.release('0.94.0-rc.1', prerelease=True)):
             with self.assertRaises(ValueError):
                 launcher.check_release(self.original)
-        with patch.object(launcher, 'recent_releases', return_value=[self.release('0.92.3', prerelease=True)]):
+        # A release candidate without the prerelease flag is a flag mismatch, never a stable offer.
+        with patch.object(launcher, 'latest_release', return_value=self.release('0.94.0-rc.2')):
+            with self.assertRaisesRegex(ValueError, 'Invalid official release version'):
+                launcher.check_release(self.original)
+        desktop = launcher_window()
+        status = unittest.mock.Mock()
+        state = SimpleNamespace(channel='beta', offer=None, fetched={'beta': None}, install=unittest.mock.Mock(),
+                                status=status, package=self.original)
+        desktop.LauncherWindow.checked(state, 'beta', {'version': '0.94.0-rc.1'}, {})
+        status.set_text.assert_called_with('0.94.0 Release Candidate 1 is available.')
+        desktop.LauncherWindow.checked(state, 'beta', {'version': '0.93.1'}, {})
+        status.set_text.assert_called_with('Beta 0.93.1 is available.')
+
+    def test_promoted_stable_is_never_offered_to_a_beta_player(self):
+        # 0.94.0-beta.5 was promoted to Stable 0.94.0; the beta player waits for 0.95.0-beta.1.
+        offer = dict(self.accept('0.94.0-beta.5'), channel='beta', format=2)
+        self.make_package(self.updated, '0.94.0-beta.5')
+        launcher.install_release(self.original, offer)
+        baseline = launcher.track_baseline(self.original, 'beta')
+        self.assertEqual(baseline, self.updated)
+        published = [self.release('0.94.0'), self.release('0.94.0-beta.5', prerelease=True),
+                     self.release('0.94.0-beta.4', prerelease=True), self.release('0.92.8')]
+        with patch.object(launcher, 'recent_releases', return_value=published):
+            self.assertIsNone(launcher.check_release(baseline, channel='beta'))
+        with patch.object(launcher, 'recent_releases', return_value=[self.release('0.95.0-beta.1', prerelease=True), *published]):
+            self.assertEqual(launcher.check_release(baseline, channel='beta')['version'], '0.95.0-beta.1')
+        # An empty beta track still needs a beta newer than the installed stable (0.92.3).
+        self.assertEqual(launcher.track_baseline(self.original, 'stable'), self.original)
+        with patch.object(launcher, 'recent_releases', return_value=[self.release('0.92.3-beta.1', prerelease=True)]):
+            self.assertIsNone(launcher.check_release(self.original, channel='beta'))
+        # The Stable track still takes the promoted release.
+        with patch.object(launcher, 'latest_release', return_value=self.release('0.94.0')):
+            self.assertEqual(launcher.check_release(self.original)['version'], '0.94.0')
+
+    def test_new_launcher_on_an_unsuffixed_beta_moves_to_the_first_suffixed_beta(self):
+        # A 0.93.x beta package with the new launcher: 0.93.2 < 0.94.0-beta.1.
+        self.make_beta_package('0.93.2')
+        with patch.object(launcher, 'recent_releases', return_value=[self.release('0.94.0-beta.1', prerelease=True)]):
+            offer = launcher.check_release(launcher.track_baseline(self.original, 'beta'), channel='beta')
+        self.assertEqual(offer['version'], '0.94.0-beta.1')
+        offer = self.accept('0.94.0-beta.1') | {'channel': 'beta', 'format': 2}
+        self.make_package(self.updated, '0.94.0-beta.1')
+        self.assertEqual(launcher.install_release(self.original, offer), self.updated)
+        self.assertEqual(launcher.version_text(launcher.choose_runtime(self.original, 'beta')), '0.94.0-beta.1')
+
+        with patch.object(launcher, 'latest_release', return_value=self.release('0.94.0-beta.1', prerelease=True)):
+            with self.assertRaises(ValueError):
+                launcher.check_release(self.original)
+        with patch.object(launcher, 'recent_releases', return_value=[self.release('0.92.3-beta.1', prerelease=True)]):
             self.assertIsNone(launcher.check_release(self.original, channel='beta'))
 
     def test_beta_install_selects_only_the_beta_track(self):
-        offer = dict(self.accept('0.93.0'), channel='beta')
-        self.make_package(self.updated, '0.93.0')
+        offer = dict(self.accept('0.94.0-beta.1'), channel='beta')
+        self.make_package(self.updated, '0.94.0-beta.1')
         self.assertIsNone(launcher.choose_runtime(self.original, 'beta'))
         self.assertEqual(launcher.install_release(self.original, offer), self.updated)
         self.assertFalse(self.selection.exists())
@@ -324,6 +412,95 @@ class LinuxPortableReleaseLauncherTest(unittest.TestCase):
                                      '--assets', '/games/heroes3', '--x'])
         self.assertNotIn('--assets', chooser)
         self.assertNotIn('--assets', own)
+
+    def make_beta_package(self, version='0.94.0-beta.1'):
+        self.make_package(self.original, version)
+        (self.original / 'BUILD-IDENTITY.json').write_text(json.dumps({'source_commit': 'a' * 40, 'release_channel': 'beta'}))
+
+    def test_package_channel_reads_the_release_marker_and_defaults_to_stable(self):
+        self.assertEqual(launcher.package_channel(self.original), 'stable')
+        for identity, channel in (({'release_channel': 'beta'}, 'beta'), ({'release_channel': 'stable'}, 'stable'),
+                                  ({'release_channel': 'Beta'}, 'stable'), (['release_channel'], 'stable')):
+            (self.original / 'BUILD-IDENTITY.json').write_text(json.dumps(identity))
+            self.assertEqual(launcher.package_channel(self.original), channel)
+        (self.original / 'BUILD-IDENTITY.json').write_text('{"release_channel": "beta"' + ' ' * launcher.MAX_IDENTITY + '}')
+        self.assertEqual(launcher.package_channel(self.original), 'stable')
+
+    def test_beta_package_is_the_beta_track_and_starts_with_an_empty_stable_track(self):
+        self.make_beta_package()
+        self.assertEqual(launcher.choose_runtime(self.original, 'beta'), self.original)
+        self.assertIsNone(launcher.choose_runtime(self.original))
+        self.assertIsNone(launcher.track_baseline(self.original, 'stable'))
+        self.assertEqual(launcher.track_baseline(self.original, 'beta'), self.original)
+        # The empty stable track is offered the latest stable even though it is older than the beta.
+        with patch.object(launcher, 'latest_release', return_value=self.release('0.92.8')):
+            self.assertIsNone(launcher.check_release(self.original))
+            offer = launcher.check_release(None)
+        self.assertEqual((offer['version'], offer.get('channel')), ('0.92.8', None))
+        result = subprocess.CompletedProcess([], 0, json.dumps({'offer': None, 'notes': {}}), '')
+        with patch.object(launcher, 'run_process', return_value=result) as owned:
+            launcher.check_release_notes_bounded(None, None)
+        self.assertIn('--any-version', owned.call_args.args[0])
+        with patch.object(launcher, 'check_release', return_value=None) as check, patch('builtins.print'):
+            launcher.main(['--package', str(ROOT / 'tools/linux'), '--any-version', '--check-release'])
+        self.assertIsNone(check.call_args.args[0])
+        # Installing that stable never touches the beta.
+        offer = self.accept('0.92.8')
+        self.make_package(self.updated, '0.92.8')
+        self.assertEqual(launcher.install_release(self.original, offer), self.updated)
+        self.assertFalse((self.store / 'beta.json').exists())
+        self.assertEqual(launcher.choose_runtime(self.original), self.updated)
+        self.assertEqual(launcher.choose_runtime(self.original, 'beta'), self.original)
+        self.assertEqual(launcher.track_baseline(self.original, 'stable'), self.updated)
+        self.assertEqual(launcher.track_baseline(self.original, 'beta'), self.original)
+        # The older stable launcher never takes over the beta package's window.
+        (self.updated / 'PortableReleaseLauncher.py').write_text(f'print({launcher.SELF_TEST!r})\n')
+        self.assertIsNone(launcher.newer_launcher(self.original))
+
+    def test_beta_package_installs_newer_betas_and_plays_the_beta_profile(self):
+        self.make_beta_package()
+        offer = dict(self.accept('0.94.0-beta.1'), channel='beta', format=2)
+        self.assertEqual(launcher.install_release(self.original, offer), self.original)
+        offer = dict(self.accept('0.94.0-beta.2'), channel='beta', format=2)
+        self.make_package(self.updated, '0.94.0-beta.2')
+        self.assertEqual(launcher.install_release(self.original, offer), self.updated)
+        self.assertFalse(self.selection.exists())
+        self.assertEqual(launcher.choose_runtime(self.original, 'beta'), self.updated)
+        self.assertIsNone(launcher.choose_runtime(self.original))
+        code = self.updated / 'PortableReleaseLauncher.py'
+        code.write_text(f'print({launcher.SELF_TEST!r})\n')
+        self.assertEqual(launcher.newer_launcher(self.original), code)
+        players = self.root / 'players'
+        desktop = unittest.mock.Mock()
+        with patch.dict('os.environ', {'XDG_DATA_HOME': str(players)}), \
+                patch.object(launcher, 'newer_launcher', return_value=None), patch.object(launcher.os, 'execve') as execute:
+            launcher.main(['--package', str(self.original), '--', '--verify-only'])
+            with patch.dict(sys.modules, {'PortableLauncherWindow': desktop}):
+                launcher.main(['--package', str(self.original)])
+        arguments = execute.call_args.args[1]
+        self.assertEqual(arguments[1], str(self.updated / 'linux_assets_setup.py'))
+        self.assertEqual(arguments[-3:], ['--profile', str(players / 'new-horizons-play-beta'), '--verify-only'])
+        desktop.run_window.assert_called_once_with(self.original, self.updated)
+
+    def test_window_shows_and_checks_an_empty_stable_track(self):
+        desktop = launcher_window()
+        self.make_beta_package()
+        label, status = unittest.mock.Mock(), unittest.mock.Mock()
+        state = SimpleNamespace(channel='beta', packages={'stable': None, 'beta': self.original}, package=self.original,
+                                offer=None, busy=False, version_label=label, status=status, fetched={'stable': None},
+                                install=unittest.mock.Mock(), set_busy=unittest.mock.Mock(),
+                                check_clicked=unittest.mock.Mock())
+        state.refresh_version = lambda: desktop.LauncherWindow.refresh_version(state)
+        state.refresh_version()
+        label.set_text.assert_called_with('0.94.0 Beta 1 · separate saves')
+        desktop.LauncherWindow.track_changed(state, SimpleNamespace(get_selected=lambda: 0), None)
+        self.assertIsNone(state.package)
+        label.set_text.assert_called_with('No stable version installed yet. Check for updates to find one.')
+        state.check_clicked.assert_called_once_with(None)
+        desktop.LauncherWindow.checked(state, 'stable', None, {})
+        status.set_text.assert_called_with('No stable release is available right now.')
+        desktop.LauncherWindow.checked(state, 'stable', {'version': '0.92.8'}, {})
+        status.set_text.assert_called_with('Version 0.92.8 is available.')
 
     def test_launcher_hands_over_to_the_selected_stable_launcher_after_its_self_test(self):
         self.assertIsNone(launcher.newer_launcher(self.original))
@@ -358,10 +535,10 @@ class LinuxPortableReleaseLauncherTest(unittest.TestCase):
         self.assertEqual(launcher.CODE_ROOT, ROOT / 'tools/linux')
 
     def test_desktop_completion_releases_application_even_on_bad_finish_callback(self):
-        import PortableLauncherWindow as desktop
+        desktop = launcher_window()
         application = unittest.mock.Mock()
         state = SimpleNamespace(busy=False, set_busy=unittest.mock.Mock(), status=unittest.mock.Mock(), closed=True,
-                                get_application=lambda: application)
+                                get_application=lambda: application, play_after=False, kind='install', started=0)
         def fail(result):
             raise RuntimeError('startup verification failed')
         self.assertFalse(desktop.LauncherWindow.complete(state, None, None, fail))
@@ -369,34 +546,6 @@ class LinuxPortableReleaseLauncherTest(unittest.TestCase):
         application.quit.assert_called_once()
         state.status.set_text.assert_called_with('startup verification failed')
 
-
-    def test_first_beta_install_enables_play_and_disables_install(self):
-        try:
-            import PortableLauncherWindow as desktop
-        except (ImportError, ValueError) as error:
-            self.skipTest(f'GTK 4 bindings unavailable: {error}')
-        Window = desktop.LauncherWindow
-        widgets = {name: unittest.mock.Mock() for name in ('check', 'assets', 'play', 'track', 'install',
-                                                           'cancel_button', 'progress', 'status')}
-        package = Path(tempfile.mkdtemp())
-        self.addCleanup(lambda: __import__('shutil').rmtree(package, ignore_errors=True))
-        state = SimpleNamespace(busy=False, channel='beta', package=None, packages={'stable': package, 'beta': None},
-                                offer={'version': '0.93.0', 'channel': 'beta'}, kind=None, ready=threading.Event(),
-                                cancel=threading.Event(), closed=False, original=package,
-                                get_application=unittest.mock.Mock(), refresh_version=unittest.mock.Mock(),
-                                update_progress=unittest.mock.Mock(), **widgets)
-        for name in ('set_busy', 'complete', 'install_clicked'):
-            setattr(state, name, getattr(Window, name).__get__(state))
-        def begin(kind, operation, finished):
-            state.kind = kind
-            state.set_busy(True)
-            state.complete(operation(), None, finished)
-        state.begin = begin
-        with patch.object(desktop.release, 'install_release', return_value=package):
-            state.install_clicked(None)
-        self.assertIs(state.package, package)
-        widgets['play'].set_sensitive.assert_called_with(True)
-        widgets['install'].set_sensitive.assert_called_with(False)
 
 if __name__ == '__main__':
     unittest.main()

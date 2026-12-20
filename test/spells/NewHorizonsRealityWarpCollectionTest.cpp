@@ -155,7 +155,7 @@ TEST_F(NewHorizonsRealityWarpCollectionTest, ReciprocalGuardianPoolsTravelWithou
 
 
 
-TEST_F(NewHorizonsRealityWarpCollectionTest, FocusMagicRebindsLuaNumericBeneficiaryWithoutRecastingStrength)
+TEST_F(NewHorizonsRealityWarpCollectionTest, FocusMagicKeepsItsOriginalBeneficiaryAndStrength)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare(true));
 	const SpellID focus(SpellID::decode("new-horizons:focusMagic"));
@@ -168,15 +168,18 @@ TEST_F(NewHorizonsRealityWarpCollectionTest, FocusMagicRebindsLuaNumericBenefici
 	const auto result = preview();
 	ASSERT_TRUE(result.exchange);
 	ASSERT_EQ(result.previews.size(), 1u);
-	ASSERT_EQ(result.previews.front().reason, newHorizonsRealityWarp::StayReason::MOVED);
-	ASSERT_EQ(result.exchange->endpoints[1].replacement.effects.size(), 1u);
-	const auto & moved = result.exchange->endpoints[1].replacement.effects.front();
-	EXPECT_EQ(moved.val, 1345);
-	EXPECT_EQ(moved.turnsRemain, 3);
-	EXPECT_EQ(moved.spellCasterOwner, PlayerColor(0));
-	ASSERT_TRUE(moved.parameters);
-	const auto & parameters = moved.parameters->toCustom<JsonNode>();
-	EXPECT_EQ(parameters["beneficiarySide"].Integer(), static_cast<int>(BattleSide::DEFENDER));
+	ASSERT_EQ(result.previews.front().reason, newHorizonsRealityWarp::StayReason::UNSUPPORTED_CONDITION);
+	EXPECT_TRUE(result.exchange->endpoints[1].replacement.effects.empty());
+	ASSERT_EQ(result.exchange->endpoints[0].replacement.effects.size(), 1u);
+	const auto & retained = result.exchange->endpoints[0].replacement.effects.front();
+	EXPECT_EQ(retained.val, 1345);
+	EXPECT_EQ(retained.turnsRemain, 3);
+	EXPECT_EQ(retained.spellCasterOwner, PlayerColor(0));
+	ASSERT_TRUE(retained.parameters);
+	const auto & parameters = retained.parameters->toCustom<JsonNode>();
+	ASSERT_EQ(parameters["beneficiarySide"].getType(), JsonNode::JsonType::DATA_FLOAT);
+	EXPECT_EQ(parameters["beneficiarySide"].Float(), 0.0);
+	EXPECT_EQ(parameters, captured);
 	EXPECT_TRUE(parameters["arcaneAcquisition"].Bool());
 }
 

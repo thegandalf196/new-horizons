@@ -1,5 +1,6 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
+#include "../OriginalDataRequirement.h"
 #include "../../lib/battle/OwnedUnitEnvironment.h"
 #include "../../lib/battle/OwnedUnitCreatureResolver.h"
 #include "../../lib/bonuses/BonusList.h"
@@ -73,8 +74,11 @@ std::shared_ptr<Bonus> bonus(BonusType type, int value)
 	return std::make_shared<Bonus>(BonusDuration::PERMANENT, type, BonusSource::OTHER, value, BonusSourceID());
 }
 }
-TEST(OwnedUnitEnvironmentTest, FirstMatchingDeadCartAndOccurrenceOrderRemainAuthoritative)
+TEST(OwnedUnitEnvironmentTest, EquippedCartSuppliesAmmunitionUntilTheFirstMatchingCartUnitFalls)
 {
+	// The equipped Cart supplies ammunition; the first matching Cart unit, dead or alive, decides
+	// whether it still stands (siege machine rework, 2026-12-08).
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	Resolver types({creature(false), creature(true)});
 	auto subject = std::make_shared<OwnedFixtureUnit>(1, BattleSide::ATTACKER, types.creature(CreatureID(1)));
 	auto dead = std::make_shared<OwnedFixtureUnit>(2, BattleSide::ATTACKER, types.creature(CreatureID(3))); dead->living = false;
@@ -84,24 +88,32 @@ TEST(OwnedUnitEnvironmentTest, FirstMatchingDeadCartAndOccurrenceOrderRemainAuth
 	WithoutLibrary absent;
 	EXPECT_FALSE(deadFirst.unitHasAmmoCart(subject.get()));
 	EXPECT_TRUE(liveFirst.unitHasAmmoCart(subject.get()));
+	auto unequipped = facts();
+	Environment withoutArtifact({subject, live}, unequipped);
+	EXPECT_FALSE(withoutArtifact.unitHasAmmoCart(subject.get()));
 }
-TEST(OwnedUnitEnvironmentTest, EffectiveOwnerTransfersButAmmoTargetOriginalArmyRuleStaysAsymmetric)
+TEST(OwnedUnitEnvironmentTest, EffectiveOwnerTransfersCohesionAndEquippedCartAmmunition)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	Resolver types({creature(false), creature(true)});
 	auto subject = std::make_shared<OwnedFixtureUnit>(1, BattleSide::ATTACKER, types.creature(CreatureID(1)));
 	auto cart = std::make_shared<OwnedFixtureUnit>(2, BattleSide::ATTACKER, types.creature(CreatureID(3)));
 	auto values = facts(); values.inputs.at(BattleSide::DEFENDER)->veteranCohesion = true;
+	values.inputs.at(BattleSide::ATTACKER)->ammoArtifact = true;
 	Environment env({subject, cart}, values);
 	WithoutLibrary absent;
 	EXPECT_EQ(env.unitEffectiveOwner(subject.get()), PlayerColor(0));
 	EXPECT_FALSE(env.unitHasVeteranCohesion(subject.get()));
+	EXPECT_TRUE(env.unitHasAmmoCart(subject.get()));
 	subject->hypnotized = true;
 	EXPECT_EQ(env.unitEffectiveOwner(subject.get()), PlayerColor(1));
 	EXPECT_TRUE(env.unitHasVeteranCohesion(subject.get()));
-	EXPECT_TRUE(env.unitHasAmmoCart(subject.get())); // cart owner compared with target ORIGINAL side.
+	// The controlling side's equipped Cart supplies ammunition; the Cart unit beside the original army does not.
+	EXPECT_FALSE(env.unitHasAmmoCart(subject.get()));
 }
 TEST(OwnedUnitEnvironmentTest, CopiedFortuneAndBloodrageUseCanonicalCurrentStateFormulas)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	Resolver types({creature(false)});
 	auto subject = std::make_shared<OwnedFixtureUnit>(17, BattleSide::ATTACKER, types.creature(CreatureID(1)));
 	auto values = facts(); auto & input = *values.inputs.at(BattleSide::ATTACKER);
@@ -122,6 +134,7 @@ TEST(OwnedUnitEnvironmentTest, CopiedFortuneAndBloodrageUseCanonicalCurrentState
 }
 TEST(OwnedUnitEnvironmentTest, ResistanceReevaluatesOwnedRawValuesAndCopiedRulesWithoutLibrary)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	Resolver types({creature(false)});
 	auto subject = std::make_shared<OwnedFixtureUnit>(1, BattleSide::ATTACKER, types.creature(CreatureID(1)), 93);
 	auto aura = std::make_shared<OwnedFixtureUnit>(2, BattleSide::ATTACKER, types.creature(CreatureID(1)), 94);
@@ -138,6 +151,7 @@ TEST(OwnedUnitEnvironmentTest, ResistanceReevaluatesOwnedRawValuesAndCopiedRules
 }
 TEST(OwnedUnitEnvironmentTest, UnknownPolicyDoesNotTurnIntoZeroAndNativeEarlyReturnsRemainLazy)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	Resolver types({creature(false)});
 	auto subject = std::make_shared<OwnedFixtureUnit>(1, BattleSide::ATTACKER, types.creature(CreatureID(1)));
 	auto values = facts(); values.inputs.at(BattleSide::ATTACKER).reset();
@@ -154,6 +168,7 @@ TEST(OwnedUnitEnvironmentTest, UnknownPolicyDoesNotTurnIntoZeroAndNativeEarlyRet
 }
 TEST(OwnedUnitEnvironmentTest, RetainedUnitOwnerAndRequiredRulesPreventDanglingOrUnknownConstruction)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	Resolver types({creature(false)});
 	auto unit = std::make_shared<OwnedFixtureUnit>(1, BattleSide::ATTACKER, types.creature(CreatureID(1)));
 	std::weak_ptr<OwnedFixtureUnit> weak = unit;
@@ -168,6 +183,7 @@ TEST(OwnedUnitEnvironmentTest, RetainedUnitOwnerAndRequiredRulesPreventDanglingO
 }
 TEST(OwnedUnitEnvironmentTest, CanonicalCopiedFamilyDelegateNeedsNoLibraryAndRetainsUnknownShortcuts)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	auto base = creature(false); base.id = CreatureID::SKELETON; base.key = "owned:skeleton";
 	auto upgraded = creature(false); upgraded.id = CreatureID(200); upgraded.key = "owned:upgrade";
 	auto unrelated = creature(false); unrelated.id = CreatureID(201); unrelated.key = "owned:other";
@@ -222,6 +238,7 @@ TEST(OwnedUnitEnvironmentTest, AffiliationPresenceDistinguishesMissingFromActual
 
 TEST(OwnedUnitEnvironmentTest, KnownAttunementUsesOwnedCreatureKeysWithoutGlobalLibrary)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	auto fire = creature(false); fire.key = "core:fireElemental";
 	Resolver types({fire});
 	auto subject = std::make_shared<OwnedFixtureUnit>(17, BattleSide::ATTACKER, types.creature(CreatureID(1)));
@@ -249,6 +266,7 @@ TEST(OwnedUnitEnvironmentTest, KnownAttunementUsesOwnedCreatureKeysWithoutGlobal
 }
 TEST(OwnedUnitEnvironmentTest, GenericFactsCannotInventObservedHiddenUnitEffects)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	Resolver types({creature(false)});
 	auto subject = std::make_shared<OwnedFixtureUnit>(17, BattleSide::ATTACKER, types.creature(CreatureID(1)));
 	auto sameIdForeign = std::make_shared<OwnedFixtureUnit>(17, BattleSide::ATTACKER, types.creature(CreatureID(1)));

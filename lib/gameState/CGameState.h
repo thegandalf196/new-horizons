@@ -37,8 +37,11 @@
 #include "../bonuses/CBonusSystemNode.h"
 #include "../callback/CNonConstInfoCallback.h"
 #include "../callback/GameCallbackHolder.h"
+#include "../caravan/Caravan.h"
+#include "GovernorInterregnum.h"
 #include "../entities/artifact/EArtifactClass.h"
 #include "../LoadProgress.h"
+#include "../LeadershipMode.h"
 
 #include "GameStatistics.h"
 #include "NewHorizonsAstrology.h"
@@ -109,6 +112,14 @@ class DLL_LINKAGE CGameState : public CNonConstInfoCallback, public Serializeabl
 	std::unique_ptr<scripting::MapEventDispatcher> mapEventDispatcher;
 
 public:
+	bool leadershipBypass = false;
+	/// Admitted match-wide Leadership rule, captured from the new-game request before
+	/// map and hero initialization. Saves before format 1189 load as Soft.
+	LeadershipMode leadershipMode = leadershipModes::DEFAULT;
+	/// Captured match-wide Day's March rule (on by default). Off removes march left,
+	/// its movement limit, warnings and AI planning. Saves before format 1191 load as on.
+	bool daysMarchEnabled = true;
+
 	/// List of currently ongoing battles
 	std::vector<std::unique_ptr<BattleInfo>> currentBattles;
 	/// ID that can be allocated to next battle
@@ -122,10 +133,8 @@ public:
 
 	CGameState();
 	virtual ~CGameState();
-
 	CGameState & gameState() final { return *this; }
 	const CGameState & gameState() const final { return *this; }
-
 	void preInit(Services * services);
 
 	void init(const IMapService * mapService, StartInfo * si, IGameRandomizer & gameRandomizer, Load::ProgressAccumulator &, bool allowSavingRandomMap = true);
@@ -137,6 +146,13 @@ public:
 	/// the week boundary or after save/load.
 	AstrologyWeek nextAstrologyWeek;
 	std::map<PlayerColor, PlayerState> players;
+	std::map<uint32_t, caravans::Caravan> caravans;
+	caravans::GovernorDispatchState caravanGovernorDispatches;
+	newHorizonsGovernors::InterregnumState governorInterregnum;
+	uint32_t nextCaravanId = 1;
+	const caravans::Settings & getCaravanSettings() const { return caravanSettings; }
+	void validateCaravanState() const;
+	void suspendCaravansTo(ObjectInstanceID town);
 	std::map<TeamID, TeamState> teams;
 	CBonusSystemNode globalEffects;
 	RumorState currentRumor;
@@ -146,6 +162,10 @@ public:
 
 	// NOTE: effectively AI mutex, only used by adventure map AI
 	static std::shared_mutex mutex;
+	/// Moves whenever any game state is built, reloaded or has a pack applied (before and after):
+	/// what was computed from a game state at one value may be stale at another.
+	static uint64_t stateChanges();
+	static void noteStateReplaced();
 
 	void updateEntity(Metatype metatype, int32_t index, const JsonNode & data) override;
 
@@ -202,6 +222,14 @@ public:
 	}
 	/// Replace the world default capture without reinterpreting existing heroes.
 	void replaceCapturedPerkRules(JsonNode rules);
+	/// Server load: upgrade Beta 12 equipment captures to the Quartermaster roster
+	/// (newHorizonsQuartermaster::needsRosterMigration). All documents are validated
+	/// before any hero changes; a failure leaves the game on its recorded rules.
+	void migrateQuartermasterRoster();
+	/// Same upgrade from explicit shipped perk and hero rules (tests supply them directly).
+	void migrateQuartermasterRoster(const JsonNode & shippedPerks, const JsonNode & shippedHeroes);
+	/// Load: original-table captures take the revised Quartermaster names and texts (needsPerkTableRefresh).
+	void refreshQuartermasterPerkTable(const JsonNode & shippedPerks);
 	const newHorizonsCreatures::CreatureCategoryRules & getCreatureCategoryRules() const override { return creatureCategoryRules; }
 	const std::set<ArtifactID> & getRandomArtifactPoolExclusions() const override { return randomArtifactPoolExclusions; }
 
@@ -266,18 +294,18 @@ public:
 	void loadFromMemory(std::vector<std::byte> data);
 	/// Historical replay bytes require proven per-payload provenance.
 	void loadReplaySnapshot(ReplayPayload payload);
-	void validateCrossSchoolFormulaSerialization(bool supported) const;
-	void validateOpportunistSerialization(bool supported) const;
+	void validateCrossSchoolFormulaSerialization() const;
+	void validateOpportunistSerialization() const;
 	void validateNewHorizonsProspectorSerialization(bool supported) const;
-	void validateNewHorizonsScholarSerialization(bool supported) const;
-	void validateProtectedAdventureMobilitySerialization(bool supported) const;
-	void validateNewHorizonsRecruitersContactsSerialization(bool supported) const;
+	void validateNewHorizonsScholarSerialization() const;
+	void validateProtectedAdventureMobilitySerialization() const;
+	void validateNewHorizonsRecruitersContactsSerialization() const;
 	void validatePlagueRulesSerialization(bool supported) const;
-	void validateNewHorizonsLegendaryReputationSerialization(bool supported) const;
-	void validateRecruitmentTrainingSerialization(bool supported, bool cohortsSupported = true) const;
-	void validateExtendSpellSerialization(bool supported) const;
-	void validateNewHorizonsSageSerialization(bool supported) const;
-	void validateNewHorizonsMagnateSerialization(bool supported) const;
+	void validateNewHorizonsLegendaryReputationSerialization() const;
+	void validateRecruitmentTrainingSerialization() const;
+	void validateExtendSpellSerialization() const;
+	void validateNewHorizonsSageSerialization() const;
+	void validateNewHorizonsMagnateSerialization() const;
 	void validateNewHorizonsHasteSpecialtySerialization(bool supported) const;
 	void validateNewHorizonsThantReanimateSerialization(bool supported) const;
 	void validateNewHorizonsFrailtySpecialtySerialization(bool supported) const;
@@ -286,10 +314,10 @@ public:
 	void validateNewHorizonsOffensiveStartSpecialtySerialization(bool supported) const;
 	void validateNewHorizonsRemainingSpellSpecialtySerialization(bool supported) const;
 	void validateNewHorizonsLighthouseSerialization(bool supported) const;
-	void validateNewHorizonsNecromancyPolicySerialization(bool supportsV1, bool supportsV2) const;
+	void validateNewHorizonsNecromancyPolicySerialization() const;
 	void validateNewHorizonsWeightedPerkSerialization(bool supported, bool r2Supported = false, bool strictSupported = false, bool optionalRerollSupported = false, bool passiveFactionSupported = false) const;
-	void validateNativePilotSerialization(bool supported) const;
-	void validateCommandSerialization(bool supported, bool leadershipSupported = false, bool fourOfferSupported = false, bool estatesSupported = false) const;
+	void validateNativePilotSerialization() const;
+	void validateCommandSerialization() const;
 	void validateNewHorizonsDruidSpecialtySerialization(bool supported) const;
 	void validateNewHorizonsSpecialtySerialization(const newHorizonsHeroes::SpecialtySerializationContext & context) const;
 	void validateOwnedBonusSerialization(BonusSerializationContext context) const;
@@ -301,400 +329,53 @@ public:
 	void validateNewHorizonsGlyphsOfFearSerialization(bool supported) const;
 	void validateNewHorizonsStartingDevelopmentSerialization(bool supported) const;
 	void validateNavigationStartSerialization(bool supported) const;
-	void validateDefaultCreatureLineSerialization(bool supported) const;
+	void validateDefaultCreatureLineSerialization() const;
 	void validateNewHorizonsStartingBookSerialization(bool supported) const;
 	void validateNewHorizonsRemainingStartSerialization(bool supported) const;
 	void validateNewHorizonsTravelDayEndSerialization(bool waterWalkSupported, bool flySupported) const;
 	void validateCanonicalSpellClausesSerialization(bool supported, bool sorcerySupported = false) const;
 	void validateCombatScalarSerialization(bool finalLuckSupported, bool moraleSupported) const;
-	void validateNeutralArmySizeSerialization(bool supported) const;
 	void validateNeutralLeadershipCalibrationSerialization(bool supported) const;
-	void validateNeutralArmyStartOptionSerialization(bool supported) const;
-	void validateRecruitmentGrowthSerialization(bool supported) const;
+	/// Admits the new-game Leadership request into the world (host initialization only).
+	void captureLeadershipMode();
+	/// Admits the new-game Day's March request into the world (host initialization only).
+	void captureDaysMarch();
 	void validateNewHorizonsCoroniusHolyWrathSerialization(bool supported) const;
 	void validateSylvanTacticsSerialization(bool supported) const;
-	void validateCrisisCommandSerialization(bool supported) const;
+	void validateGovernorResearchSerialization(bool supported) const;
+	void validateGovernorJurisdictionSerialization(bool supported) const;
+	void validateGovernorExpansionSerialization(int formatLevel) const;
+	void validateGovernorProjectTracksSerialization(bool supported) const;
+	void validateGovernorFoundrySerialization(bool supported) const;
+	void validateTownDevelopmentSerialization(bool supported, bool nameModeSupported = true) const;
+	void validateFirstTavernHireSerialization(bool supported) const;
 
-	template <typename Handler> void serialize(Handler &h)
-	{
-		nhLoadProfile::Phase phase(h.saving ? "unclassified-world-write" : "unclassified-world-read");
-		nhLoadProfile::Scope measured(h.saving ? nhLoadProfile::Metric::WorldWrite : nhLoadProfile::Metric::WorldRead);
-		if(h.saving)
-			validateNeutralArmyStartOptionSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_NEUTRAL_ARMY_START_OPTION));
-		if(h.saving)
-			validateNeutralArmySizeSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_NEUTRAL_ARMY_SIZE));
-		if(h.saving)
-			validateNeutralLeadershipCalibrationSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_LEADERSHIP_NEUTRAL_CALIBRATION));
-		if(h.saving)
-			validateRecruitmentGrowthSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_RECRUITMENT_GROWTH));
-		if(h.saving)
-			replayLog.validateSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_REPLAY_PAYLOAD_VERSIONS),
-				h.hasFeature(Handler::Version::NEW_HORIZONS_SHARED_CAPTURED_RULES));
-		if(h.saving)
-			validateCombatScalarSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_FINAL_LUCK),
-				h.hasFeature(Handler::Version::NEW_HORIZONS_MORALE_EXTRA_DAMAGE));
-		if(h.saving)
-			validateCanonicalSpellClausesSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_IMPLOSION),
-				h.hasFeature(Handler::Version::NEW_HORIZONS_SORCERY_REVISION));
-		if(h.saving) validatePlagueRulesSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_PLAGUEBEARER));
-		if(h.saving) validateSylvanTacticsSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_SYLVAN_TACTICS));
-		if(h.saving) validateCrisisCommandSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_CRISIS_COMMAND));
-		if(h.saving)
-			validateProtectedAdventureMobilitySerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_PROTECTED_ADVENTURE_BARRIERS));
-		if(h.saving)
-			validateRecruitmentTrainingSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_RECRUITMENT_TRAINING), h.hasFeature(Handler::Version::NEW_HORIZONS_DIPLOMACY_COHORTS));
-		if(h.saving)
-			validateNewHorizonsFrailtySpecialtySerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_FRAILTY_SPECIALTIES));
-		if(h.saving)
-			validateNewHorizonsAenainFrailtySpecialtySerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_AENAIN_FRAILTY_SPECIALTY));
-		if(h.saving)
-			validateNewHorizonsDefensiveStartSpecialtySerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_DEFENSIVE_START_SPECIALTIES));
-		if(h.saving)
-			validateNewHorizonsOffensiveStartSpecialtySerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_OFFENSIVE_START_SPECIALTIES));
-		if(h.saving)
-			validateNewHorizonsRemainingSpellSpecialtySerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_REMAINING_SPELL_SPECIALTIES));
-		if(h.saving)
-			validateNewHorizonsLighthouseSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_LIGHTHOUSE_DEPARTURE));
-		if(h.saving)
-			validateNewHorizonsNecromancyPolicySerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_SKELETON_NECROMANCY),
-				h.hasFeature(Handler::Version::NEW_HORIZONS_NECROMANCY_POLICY_V2));
-		if(h.saving)
-			validateNewHorizonsWeightedPerkSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_WEIGHTED_PERKS_AND_DRUID_SPECIALTIES),
-				h.hasFeature(Handler::Version::NEW_HORIZONS_R2_PERK_OFFERS),
-				h.hasFeature(Handler::Version::NEW_HORIZONS_STRICT_PERK_PROGRESSION),
-				h.hasFeature(Handler::Version::NEW_HORIZONS_OPTIONAL_QUICK_STUDY),
-				h.hasFeature(Handler::Version::NEW_HORIZONS_PASSIVE_FACTION_SKILLS));
-		if(h.saving)
-			validateNewHorizonsDruidSpecialtySerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_WEIGHTED_PERKS_AND_DRUID_SPECIALTIES));
-		if(h.saving)
-			validateNewHorizonsSpecialtySerialization(
-				newHorizonsHeroes::SpecialtySerializationContext::fromHandler(h));
-		if(h.saving)
-			validateNewHorizonsBottomlessMindSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_BOTTOMLESS_MIND));
-		if(h.saving)
-			validateNewHorizonsMasterSpellwardSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_MASTER_SPELLWARD));
-		if(h.saving)
-			validateNewHorizonsRemainingStartSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_REMAINING_START_REPLACEMENTS));
-		if(h.saving)
-			validateOpportunistSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_OPPORTUNIST));
-		if(h.saving)
-			validateCrossSchoolFormulaSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_CROSS_SCHOOL_FORMULA));
-		if(h.saving)
-			validateNewHorizonsArtifactManaRegenerationSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_ARTIFACT_MANA_REGENERATION));
-		if(h.saving)
-			validateNewHorizonsGlyphsOfFearSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_GLYPHS_OF_FEAR_AURA));
-		if(h.saving)
-			validateNewHorizonsStartingDevelopmentSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_STARTING_DEVELOPMENT_PROFILES));
-		if(h.saving)
-			validateNavigationStartSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_NAVIGATION_START_REPLACEMENTS));
-		if(h.saving)
-			validateDefaultCreatureLineSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_DEFAULT_CREATURE_LINE_SUCCESSORS));
-		if(h.saving)
-			validateNewHorizonsStartingBookSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_STARTING_BOOK_REPLACEMENTS));
-		if(h.saving)
-			validateNewHorizonsTravelDayEndSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_WATER_WALK_DAY_END),
-				h.hasFeature(Handler::Version::NEW_HORIZONS_FLY_DAY_END));
-		if(h.saving)
-			validateNewHorizonsCoroniusHolyWrathSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_CORONIUS_HOLY_WRATH));
-		if(h.saving)
-			validateNewHorizonsThantReanimateSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_THANT_REANIMATE));
-		if(h.saving)
-			validateNewHorizonsHasteSpecialtySerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_HASTE_SPECIALTIES));
-		if(h.saving)
-			validateNewHorizonsMagnateSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_MAGNATE));
-		if(h.saving)
-			validateNewHorizonsProspectorSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_PROSPECTOR));
-		if(h.saving)
-			validateNewHorizonsScholarSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_LEARNING_SCHOLAR));
-		if(h.saving)
-			validateNewHorizonsRecruitersContactsSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_RECRUITERS_CONTACTS));
-		if(h.saving)
-			validateNewHorizonsLegendaryReputationSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_LEGENDARY_REPUTATION));
-		if(h.saving)
-			validateExtendSpellSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_SPELLCRAFT_TARGET_DURATION));
-		if(h.saving)
-			validateNewHorizonsSageSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_SAGE_GUILD_VISITS));
-		if(h.saving && !h.hasFeature(Handler::Version::NEW_HORIZONS_FROZEN)
-			&& magicRules.isStruct() && magicRules.Struct().count("creatureAbilities") != 0)
-			throw std::runtime_error("Cannot discard captured creature ability rules in an older world format");
-		if(h.saving)
-		{
-			validateNativePilotSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_NATIVE_RULES_REDESIGN));
-			validateCommandSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_COMMAND_AUTHORITY),
-				h.hasFeature(Handler::Version::NEW_HORIZONS_LEADERSHIP_EFFICIENCY),
-				h.hasFeature(Handler::Version::NEW_HORIZONS_FOUR_OFFER_PROGRESSION), h.hasFeature(Handler::Version::NEW_HORIZONS_ESTATES));
-			newHorizonsCommand::validateRulesSerialization(heroCommandRules,
-				h.hasFeature(Handler::Version::NEW_HORIZONS_NATIVE_RULES_REDESIGN));
-			newHorizonsElementalAttunement::validateSpellMetadataSerialization(magicRules,
-				h.hasFeature(Handler::Version::NEW_HORIZONS_NATIVE_RULES_REDESIGN));
-			newHorizonsMagic::validateMagicArrowChargeSerialization(magicRules,
-				h.hasFeature(Handler::Version::NEW_HORIZONS_NATIVE_RULES_REDESIGN));
-			heroCommands::validateRules(heroCommandRules);
-			if(!h.hasFeature(Handler::Version::NEW_HORIZONS_TARGETED_COMMANDS)
-				&& heroCommands::supportedByRules(heroCommandRules, HeroCommand::FOCUS_FIRE))
-				throw std::runtime_error("Cannot discard New Horizons targeted world rules");
-		}
-		if(h.saving)
-			validateOwnedBonusSerialization(BonusSerializationContext::fromHandler(h));
-		h & scenarioOps;
-		std::optional<nativeRules::CapturedRuleWireScope<Handler>> rulesScope;
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_SHARED_CAPTURED_RULES))
-		{
-			if(h.saving) prepareCapturedRulePool();
-			h & capturedRulePool;
-			rulesScope.emplace(h, capturedRulePool);
-		}
-		h & initialOpts;
-		h & actingPlayers;
-		h & day;
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_ASTROLOGY_PREVIEW))
-			h & nextAstrologyWeek;
-		else if(h.saving && nextAstrologyWeek.known())
-			throw std::runtime_error("Cannot write New Horizons Astrology preview to an older format");
-		else if(!h.saving)
-			nextAstrologyWeek = AstrologyWeek();
-		h & map;
-		if(!h.saving)
-			validateNewHorizonsLegendaryReputationSerialization(true);
-		h & players;
-		h & teams;
-		h & *heroesPool;
-		h & globalEffects;
-		h & currentRumor;
-		h & campaign;
+	template <typename Handler> void validateWorldWriteCompatibility(Handler & h) const;
 
-		if(h.hasFeature(Handler::Version::GAME_REPLAY_RECORDING))
-		{
-			// battles never survive a day boundary, but the counter must - a recorded
-			// BattleStart carries the ID the server had handed out when it was recorded
-			h & nextBattleID;
-			h & replayLog;
-		}
-
-		if(h.hasFeature(Handler::Version::HERO_COMMANDS))
-		{
-			if(h.saving)
-				heroCommands::validateRevisedRulesSerialization(heroCommandRules,
-					h.hasFeature(Handler::Version::NEW_HORIZONS_REVISED_ORDERS));
-			h & heroCommandRules;
-			if(!h.saving)
-			{
-				heroCommands::validateRevisedRulesSerialization(heroCommandRules,
-					h.hasFeature(Handler::Version::NEW_HORIZONS_REVISED_ORDERS));
-				newHorizonsCommand::validateRulesSerialization(heroCommandRules,
-				h.hasFeature(Handler::Version::NEW_HORIZONS_NATIVE_RULES_REDESIGN));
-				newHorizonsWarfare::validateRulesSerialization(heroCommandRules,
-					h.hasFeature(Handler::Version::NEW_HORIZONS_COMMAND_AUTHORITY));
-			newHorizonsElementalAttunement::validateSpellMetadataSerialization(magicRules,
-				h.hasFeature(Handler::Version::NEW_HORIZONS_NATIVE_RULES_REDESIGN));
-			newHorizonsMagic::validateMagicArrowChargeSerialization(magicRules,
-				h.hasFeature(Handler::Version::NEW_HORIZONS_NATIVE_RULES_REDESIGN));
-			heroCommands::validateRules(heroCommandRules);
-				if(!h.hasFeature(Handler::Version::NEW_HORIZONS_TARGETED_COMMANDS)
-					&& heroCommands::supportedByRules(heroCommandRules, HeroCommand::FOCUS_FIRE))
-					throw std::runtime_error("Targeted world rules require the new save format");
-			}
-		}
-		else if(!h.saving)
-		{
-			heroCommandRules = JsonNode();
-		}
-
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_MAGIC))
-		{
-			if(h.saving)
-				newHorizonsTheChosen::validateSerialization(magicRules,
-					h.hasFeature(Handler::Version::NEW_HORIZONS_REVISED_ORDERS));
-			h & magicRules;
-			if(!h.saving)
-				newHorizonsTheChosen::validateSerialization(magicRules,
-					h.hasFeature(Handler::Version::NEW_HORIZONS_REVISED_ORDERS));
-			if(!h.saving)
-				newHorizonsMagic::validateCanonicalSpellClausesSerialization(magicRules,
-					h.hasFeature(Handler::Version::NEW_HORIZONS_IMPLOSION),
-				h.hasFeature(Handler::Version::NEW_HORIZONS_SORCERY_REVISION));
-			if(!h.saving)
-			{
-				newHorizonsMagic::validateTravelDayEndSerialization(magicRules,
-				h.hasFeature(Handler::Version::NEW_HORIZONS_WATER_WALK_DAY_END),
-				h.hasFeature(Handler::Version::NEW_HORIZONS_FLY_DAY_END));
-				newHorizonsProtectedMobility::validateRulesSerialization(magicRules,
-					h.hasFeature(Handler::Version::NEW_HORIZONS_PROTECTED_ADVENTURE_BARRIERS));
-				validateProtectedAdventureMobilitySerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_PROTECTED_ADVENTURE_BARRIERS));
-				newHorizonsPlague::validateRuleSerialization(magicRules,
-					h.hasFeature(Handler::Version::NEW_HORIZONS_PLAGUEBEARER));
-				newHorizonsMagic::validateRules(magicRules);
-			}
-		}
-		else if(!h.saving)
-			magicRules = JsonNode();
-
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_HERO_GROWTH))
-		{
-			if(h.saving)
-				h & heroDevelopmentRules;
-			else
-			{
-				nativeRules::CapturedRuleRef<nativeRules::CapturedRuleKind::WorldDevelopment> candidate;
-				h & candidate;
-				nativeRules::validatePilotCreatures(candidate, h.hasFeature(Handler::Version::NEW_HORIZONS_NATIVE_RULES_REDESIGN));
-				heroDevelopmentRules = std::move(candidate);
-			}
-			if(!h.saving) newHorizonsHeroes::validateNavigationStartSerialization(heroDevelopmentRules,
-				h.hasFeature(Handler::Version::NEW_HORIZONS_NAVIGATION_START_REPLACEMENTS));
-			if(!h.saving) newHorizonsHeroes::validateDefaultCreatureLineSerialization(heroDevelopmentRules,
-				h.hasFeature(Handler::Version::NEW_HORIZONS_DEFAULT_CREATURE_LINE_SUCCESSORS));
-			if(!h.saving)
-			{
-				newHorizonsHeroes::validateStartingDevelopmentSerialization(heroDevelopmentRules,
-					h.hasFeature(Handler::Version::NEW_HORIZONS_STARTING_DEVELOPMENT_PROFILES));
-				newHorizonsHeroes::validateStartingBookSerialization(heroDevelopmentRules,
-					h.hasFeature(Handler::Version::NEW_HORIZONS_STARTING_BOOK_REPLACEMENTS));
-				newHorizonsHeroes::startingBookReplacement(heroDevelopmentRules, magicRules,
-					HeroTypeID::NONE, SpellID::NONE);
-			}
-			if(!h.saving)
-				newHorizonsHeroes::validateCoroniusHolyWrathSerialization(heroDevelopmentRules,
-					h.hasFeature(Handler::Version::NEW_HORIZONS_CORONIUS_HOLY_WRATH));
-			if(!h.saving)
-			{
-				newHorizonsHeroes::validateFrailtySpecialtySerialization(heroDevelopmentRules,
-					h.hasFeature(Handler::Version::NEW_HORIZONS_FRAILTY_SPECIALTIES));
-				newHorizonsHeroes::validateAenainFrailtySpecialtySerialization(heroDevelopmentRules,
-					h.hasFeature(Handler::Version::NEW_HORIZONS_AENAIN_FRAILTY_SPECIALTY));
-				newHorizonsHeroes::validateDefensiveStartSpecialtySerialization(heroDevelopmentRules,
-					h.hasFeature(Handler::Version::NEW_HORIZONS_DEFENSIVE_START_SPECIALTIES));
-				newHorizonsHeroes::validateOffensiveStartSpecialtySerialization(heroDevelopmentRules,
-					h.hasFeature(Handler::Version::NEW_HORIZONS_OFFENSIVE_START_SPECIALTIES));
-				newHorizonsHeroes::validateRemainingSpellSpecialtySerialization(heroDevelopmentRules,
-					h.hasFeature(Handler::Version::NEW_HORIZONS_REMAINING_SPELL_SPECIALTIES));
-				newHorizonsLighthouse::validateRulesSerialization(heroDevelopmentRules,
-					h.hasFeature(Handler::Version::NEW_HORIZONS_LIGHTHOUSE_DEPARTURE));
-				newHorizonsHeroes::validateDruidSpecialtySerialization(heroDevelopmentRules,
-					h.hasFeature(Handler::Version::NEW_HORIZONS_WEIGHTED_PERKS_AND_DRUID_SPECIALTIES));
-				newHorizonsHeroes::validateCapturedSpecialtiesSerialization(heroDevelopmentRules,
-				newHorizonsHeroes::SpecialtySerializationContext::fromHandler(h));
-				newHorizonsHeroes::validateBottomlessMindSerialization(heroDevelopmentRules,
-					h.hasFeature(Handler::Version::NEW_HORIZONS_BOTTOMLESS_MIND));
-				newHorizonsHeroes::validateMasterSpellwardSerialization(heroDevelopmentRules,
-					h.hasFeature(Handler::Version::NEW_HORIZONS_MASTER_SPELLWARD));
-				newHorizonsHeroes::validateRemainingStartSerialization(heroDevelopmentRules,
-					h.hasFeature(Handler::Version::NEW_HORIZONS_REMAINING_START_REPLACEMENTS));
-				newHorizonsHeroes::validateReanimateSpecialtySerialization(heroDevelopmentRules,
-					h.hasFeature(Handler::Version::NEW_HORIZONS_THANT_REANIMATE));
-				newHorizonsHeroes::validateHasteSpecialtySerialization(heroDevelopmentRules,
-					h.hasFeature(Handler::Version::NEW_HORIZONS_HASTE_SPECIALTIES));
-				newHorizonsHeroes::validateHeroRules(heroDevelopmentRules, false);
-			}
-		}
-		else if(!h.saving)
-			heroDevelopmentRules = JsonNode();
-
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_CAPABILITIES))
-		{
-			if(h.saving)
-				h & heroCapabilityRules;
-			else
-			{
-				nativeRules::CapturedRuleRef<nativeRules::CapturedRuleKind::WorldCapability> candidate;
-				h & candidate;
-				newHorizonsHeroes::validateArmyCommandSerialization(candidate,
-					h.hasFeature(Handler::Version::NEW_HORIZONS_COMMAND_AUTHORITY));
-				newHorizonsHeroes::validateLeadershipEfficiencySerialization(candidate,
-					h.hasFeature(Handler::Version::NEW_HORIZONS_LEADERSHIP_EFFICIENCY));
-				newHorizonsHeroes::validateArtifactManaRegenerationSerialization(candidate,
-					h.hasFeature(Handler::Version::NEW_HORIZONS_ARTIFACT_MANA_REGENERATION));
-				newHorizonsHeroes::validateGlyphsOfFearSerialization(candidate,
-					h.hasFeature(Handler::Version::NEW_HORIZONS_GLYPHS_OF_FEAR_AURA));
-				newHorizonsHeroes::validateCapabilityRules(candidate, false);
-				heroCapabilityRules = std::move(candidate);
-			}
-		}
-		else if(!h.saving)
-			heroCapabilityRules = JsonNode();
-
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_MASTERIES))
-		{
-			h & heroMasteryRules;
-			if(!h.saving)
-				newHorizonsHeroes::validateMasteryRules(heroMasteryRules);
-		}
-		else if(!h.saving)
-			heroMasteryRules = JsonNode();
-
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_PERKS))
-		{
-			if(h.saving)
-				h & heroPerkRules;
-			else
-			{
-				nativeRules::CapturedRuleRef<nativeRules::CapturedRuleKind::Perks> candidate;
-				h & candidate;
-				nativeRules::validatePilotPerks(candidate, h.hasFeature(Handler::Version::NEW_HORIZONS_NATIVE_RULES_REDESIGN));
-				newHorizonsHeroes::validateCommandPerkSerialization(candidate,
-					h.hasFeature(Handler::Version::NEW_HORIZONS_COMMAND_AUTHORITY),
-					h.hasFeature(Handler::Version::NEW_HORIZONS_LEADERSHIP_EFFICIENCY),
-					h.hasFeature(Handler::Version::NEW_HORIZONS_FOUR_OFFER_PROGRESSION), h.hasFeature(Handler::Version::NEW_HORIZONS_ESTATES));
-				heroPerkRules = std::move(candidate);
-			}
-			if(!h.saving) newHorizonsNecromancy::validatePolicySerialization(heroPerkRules,
-				h.hasFeature(Handler::Version::NEW_HORIZONS_SKELETON_NECROMANCY),
-				h.hasFeature(Handler::Version::NEW_HORIZONS_NECROMANCY_POLICY_V2));
-			if(!h.saving) newHorizonsHeroes::validateWeightedPerkSerialization(heroPerkRules,
-				h.hasFeature(Handler::Version::NEW_HORIZONS_WEIGHTED_PERKS_AND_DRUID_SPECIALTIES), h.hasFeature(Handler::Version::NEW_HORIZONS_R2_PERK_OFFERS),
-				h.hasFeature(Handler::Version::NEW_HORIZONS_STRICT_PERK_PROGRESSION),
-				h.hasFeature(Handler::Version::NEW_HORIZONS_OPTIONAL_QUICK_STUDY),
-				h.hasFeature(Handler::Version::NEW_HORIZONS_PASSIVE_FACTION_SKILLS));
-			if(!h.saving) newHorizonsHeroes::validateSylvanTacticsSerialization(heroPerkRules,
-				h.hasFeature(Handler::Version::NEW_HORIZONS_SYLVAN_TACTICS));
-			if(!h.saving) newHorizonsHeroes::validateCrisisCommandProfileSerialization(heroPerkRules,
-				h.hasFeature(Handler::Version::NEW_HORIZONS_CRISIS_COMMAND));
-			if(!h.saving)
-				newHorizonsHeroes::validatePerkRules(heroPerkRules);
-		}
-		else
-		{
-			if(h.saving && newHorizonsHeroes::usesPerkRules(heroPerkRules))
-				throw std::runtime_error("New Horizons perk world rules require the new save format");
-			if(!h.saving)
-				heroPerkRules = JsonNode();
-		}
-
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_CREATURE_CATEGORIES))
-		{
-			if(h.saving)
-				h & creatureCategoryRules;
-			else
-			{
-				newHorizonsCreatures::CreatureCategoryRules candidate;
-				h & candidate;
-				newHorizonsCreatures::validateCreatureCategoryEntities(candidate);
-				creatureCategoryRules = std::move(candidate);
-			}
-		}
-		else if(!h.saving)
-			creatureCategoryRules = newHorizonsCreatures::CreatureCategoryRules();
-
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_RANDOM_ARTIFACT_POOL))
-		{
-			if(h.saving)
-				artifactRandomPool::validateExclusions(randomArtifactPoolExclusions);
-			h & randomArtifactPoolExclusions;
-			if(!h.saving)
-				artifactRandomPool::validateExclusions(randomArtifactPoolExclusions);
-		}
-		else if(h.saving && !randomArtifactPoolExclusions.empty())
-			throw std::runtime_error("Random artifact pool exclusions require the new save format");
-		else if(!h.saving)
-			randomArtifactPoolExclusions.clear();
-
-		if(!h.saving && h.loadingGamestate)
-			restoreBonusSystemTree();
-	}
+	template <typename Handler> void serialize(Handler &h);
 
 private:
+	template <typename Handler> void validateMatchOptionsWriteCompatibility(Handler & h) const;
+	template <typename Handler> void validateWorldRulesWriteCompatibility(Handler & h) const;
+	template <typename Handler> void validateWorldSpecialtiesWriteCompatibility(Handler & h) const;
+	template <typename Handler> void validateWorldHeroProgressionWriteCompatibility(Handler & h) const;
+	template <typename Handler> void validateWorldTownWriteCompatibility(Handler & h) const;
+	template <typename Handler> void serializeWorldOptions(Handler & h);
+	template <typename Handler> void serializeWorldMapAndReplay(Handler & h);
+	template <typename Handler> void serializeWorldCommandRules(Handler & h);
+	template <typename Handler> void serializeWorldMagicRules(Handler & h);
+	template <typename Handler> void serializeWorldDevelopmentRules(Handler & h);
+	template <typename Handler> void serializeWorldCapabilitiesAndMasteries(Handler & h);
+	template <typename Handler> void serializeWorldPerks(Handler & h);
+	template <typename Handler> void serializeWorldCreatureAndArtifactRules(Handler & h);
+	template <typename Handler> void serializeWorldGovernors(Handler & h);
+
+	caravans::Settings caravanSettings;
+	void initCaravans();
+	void validateCaravanSerialization(bool supported, bool governorSupported) const;
 	// Mutable only at authoritative capture/load admission, never by rule queries.
 	mutable nativeRules::CapturedRulePool capturedRulePool;
+	void captureFreshWorldRules();
 	void admitWorldRuleDocuments();
 	void prepareCapturedRulePool();
 	JsonNode heroCommandRules;
@@ -754,3 +435,6 @@ private:
 	friend class CMapHandler;
 	friend class CGameHandler;
 };
+
+#include "CGameStateWriteCompatibility.h"
+#include "CGameStateSerialization.h"

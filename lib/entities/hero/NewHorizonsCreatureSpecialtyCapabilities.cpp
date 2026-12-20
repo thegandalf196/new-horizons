@@ -1,6 +1,7 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "NewHorizonsCreatureSpecialtyCapabilities.h"
+#include "NewHorizonsStrongholdSpecialties.h"
 #include "CHero.h"
 #include "../../mapObjects/CGHeroInstance.h"
 #include "../../battle/NewHorizonsCreatureSpecialtyCapabilities.h"
@@ -9,7 +10,8 @@
 #include "../../bonuses/BonusParameters.h"
 #include "../../bonuses/Limiters.h"
 #include "../../nativeRules/NativeRulePilots.h"
-#include <string_view>
+#include "../../nativeRules/CompiledDevelopmentRules.h"
+#include <string>
 namespace newHorizonsHeroes
 {
 namespace
@@ -41,11 +43,11 @@ Bundle stonecaller(const CGHeroInstance & hero)
 	family->add(std::make_shared<CCreatureTypeLimiter>(*earth.toCreature(), false));
 	family->add(std::make_shared<CCreatureTypeLimiter>(*magma.toCreature(), false));
 	Bundle result;
-	for(const auto & row : {std::pair{BonusType::SHOOTER, 1}, {BonusType::SHOTS, STONECALLER_BASE_AMMUNITION},
-		{BonusType::NO_MELEE_PENALTY, 1}})
+	// Earth Elementals have no separate Ranged Attack, so they shoot with their Attack.
+	for(const auto & row : {std::pair{BonusType::SHOOTER, 1}, {BonusType::SHOTS, STONECALLER_BASE_AMMUNITION}})
 	{
 		auto bonus = familyBonus(hero, earth, row.first, row.second,
-			row.first == BonusType::SHOOTER ? "stonecallerShooter" : row.first == BonusType::SHOTS ? "stonecallerAmmo" : "stonecallerMelee");
+			row.first == BonusType::SHOOTER ? "stonecallerShooter" : "stonecallerAmmo");
 		bonus->limiter = family;
 		bonus->subtype = subtype;
 		if(row.first == BonusType::SHOOTER)
@@ -66,7 +68,9 @@ Bundle archshaman(const CGHeroInstance & hero)
 		bonus->subtype = BonusSubtypeID(spell);
 		result.push_back(std::move(bonus));
 	}
-	// CASTS and CREATURE_ENCHANT_POWER remain the creature's existing shared pool.
+	if(strongholdLevelScalingEnabled(hero, "core:vey"))
+		result.push_back(familyBonus(hero, mage, BonusType::CASTS, static_cast<int>(hero.level) / 10, "archshamanCharges"));
+	// The native three CASTS remain the shared base, with one extra per ten levels.
 	return result;
 }
 Bundle goldStandard(const CGHeroInstance & hero)
@@ -85,7 +89,8 @@ std::vector<std::shared_ptr<Bonus>> creatureSpecialtyCapabilityBonuses(const CGH
 	if(!hero.getHeroType())
 		return {};
 	const auto * policy = hero.compiledDevelopment();
-	const std::string_view identity = hero.getHeroType()->getJsonKey();
+	// getJsonKey returns by value: a string_view of it dangles, and MSVC clears the buffer.
+	const std::string identity = hero.getHeroType()->getJsonKey();
 	if(identity == "core:thunar" && policy->hasOrdinaryField("stonecallerAmmunition"))
 		return stonecaller(hero);
 	if(identity == "core:vey" && policy->hasOrdinaryField("archshamanSpellMastery"))

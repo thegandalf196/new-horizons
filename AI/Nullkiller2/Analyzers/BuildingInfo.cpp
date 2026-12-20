@@ -2,9 +2,10 @@
 #include "../StdInc.h"
 #include "BuildAnalyzer.h"
 #include "ArmyManager.h"
-#include "../../../lib/callback/IGameInfoCallback.h"
+#include "../../../lib/callback/CCallback.h"
 #include "../../../lib/entities/faction/CTown.h"
 #include "../../../lib/mapObjects/CGTownInstance.h"
+#include "../../../lib/mapObjects/GovernorHallEconomy.h"
 #include "../../../lib/mapObjects/NewHorizonsRecruitmentGrowth.h"
 
 namespace NK2AI
@@ -58,7 +59,7 @@ BuildingInfo::BuildingInfo(
 	id = building->bid;
 	buildCost = town->getBuildingCost(id);
 	buildCostWithPrerequisites = buildCost;
-	dailyIncome = building->produce;
+	dailyIncome = newHorizonsGovernors::buildingIncome(*town, id);
 	isBuilt = town->hasBuilt(id);
 	prerequisitesCount = 1;
 	name = building->getNameTranslated();
@@ -74,6 +75,35 @@ BuildingInfo::BuildingInfo(
 		armyStrength = armyManager->evaluateStackPower(creature, creatureGrowth);
 		armyCost = creatureUnitCost * creatureGrowth;
 	}
+}
+
+void BuildAnalyzer::addTownDevelopmentFallback(TownDevelopmentInfo & townInfo,
+	std::unique_ptr<ArmyManager> & armyManager, std::shared_ptr<CCallback> & cc)
+{
+	if(!townInfo.hasLevelBlockedBuilding || !townInfo.toBuild.empty())
+		return;
+
+	const auto * town = townInfo.town;
+	BuildingID best = BuildingID::NONE;
+	std::pair<bool, double> bestScore{false, 0.0};
+	for(const auto & [id, building] : town->getTown()->buildings)
+	{
+		if(building->mode != CBuilding::BUILD_NORMAL || building->developmentPoints <= 0)
+			continue;
+		const auto state = cc->canBuildStructure(town, id);
+		if(state != EBuildingState::ALLOWED && state != EBuildingState::NO_RESOURCES)
+			continue;
+		const auto cost = town->getBuildingCost(id).marketValue();
+		const auto score = std::pair{state == EBuildingState::ALLOWED,
+			building->developmentPoints / std::max(1.0, static_cast<double>(cost))};
+		if(score > bestScore)
+		{
+			best = id;
+			bestScore = score;
+		}
+	}
+	if(best.hasValue())
+		townInfo.addBuildingToBuild(BuildAnalyzer::getBuildingOrPrerequisite(town, best, armyManager, cc));
 }
 
 std::string BuildingInfo::toString() const

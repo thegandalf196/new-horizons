@@ -3,6 +3,7 @@
 #include "GameStatePackVisitor.h"
 #include "CGameState.h"
 #include "../CPlayerState.h"
+#include "../mapObjects/GovernorAppointments.h"
 
 void GameStatePackVisitor::visitEstatesKingdomChanged(EstatesKingdomChanged & pack)
 {
@@ -20,9 +21,12 @@ void GameStatePackVisitor::visitEstatesKingdomChanged(EstatesKingdomChanged & pa
 		throw std::runtime_error("Unaffordable Estates purchase payment");
 	if(!state.validStewardAssignments(pack.after))
 		throw std::runtime_error("Invalid Estates steward appointment");
+	if(!newHorizonsGovernors::validAppointmentTransition(state, pack.after))
+		throw std::runtime_error("Governor appointment violates residency or interregnum");
 	for(size_t resource = 0; resource < pack.after.recruitmentBaseCost.size(); ++resource)
 		if(pack.after.recruitmentBaseCost[resource] < pack.before.recruitmentBaseCost[resource])
 			throw std::runtime_error("Conscription cumulative ledger cannot decrease");
+	newHorizonsGovernors::applyAppointmentInterregnums(state, pack.after);
 	state.resources -= pack.payment;
 	state.estates = pack.after;
 }

@@ -190,7 +190,7 @@
 					],
 					"requires" : [ "fort" ]
 				},
-				"special3":       { "type" : "castleGate", "requires" : [ "citadel" ] },
+				"special3":       { "requires" : [ "citadel" ] },
 				"special4":       {
 					"requires" : [ "mageGuild1" ],
 					"configuration" : {

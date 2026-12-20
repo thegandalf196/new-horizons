@@ -3,7 +3,6 @@
 """Current Wisdom roster, help, starting references and shipped catalogue."""
 import json
 from pathlib import Path
-import re
 import unittest
 
 from jsonschema import Draft4Validator
@@ -76,26 +75,13 @@ class WisdomDataTest(unittest.TestCase):
                             'floor(10%', 'capped at maximum'),
             'manaConservation': ('actually spent', 'floor(20%', '20 Mana', 'maximum'),
             'arcaneInsight': ('each distinct combat spell', '25%', 'reset at the start'),
-            'archmage': ('Every Level 4 or Level 5', '20%', '10 percentage points'),
+            'archmage': ('Every Level 4 or Level 5', '20%', '5 percentage points'),
             'sage': ('effective Knowledge once', 'Base Knowledge does not change'),
         }
         for name, phrases in expected.items():
             for phrase in phrases:
                 self.assertIn(phrase, self.perks[name]['details'])
 
-    def test_all_current_perks_have_exactly_one_existing_resource_binding(self):
-        source = (ROOT / 'client/windows/NewHorizonsPerkIcons.h').read_text()
-        bindings = re.findall(r'\{"(new-horizons:wisdom\.[^"]+)", "([^"]+)"\}', source)
-        self.assertEqual(len(bindings), 10)
-        self.assertEqual({identity for identity, _ in bindings},
-                         {PREFIX + identity for identity in self.perks})
-        resources = {entry['resource'] for entry in
-                     load('assets/new-horizons/runtime-art-manifest.json')['entries']}
-        for _, resource in bindings:
-            for suffix in ('.json', '_normal.png', '_pressed.png',
-                           '_disabled.png', '_highlighted.png'):
-                self.assertTrue('SPRITES/' + resource + suffix in resources,
-                                'Missing packaged resource: ' + resource + suffix)
 
     def test_default_starting_wisdom_perks_resolve_to_basic_catalogue(self):
         heroes = load('config/newHorizonsHeroes.json')

@@ -20,12 +20,13 @@ void CUnitState::localInit(const IUnitEnvironment * env_)
 {
 	bindStateEnvironment(env_);
 	reset();
-	health.init();
+	editHealth()->init();
 }
 
 void CUnitState::reset()
 {
 	forestAmbush = {};
+	sylvanAmbush = {};
 	heroicSpiritRetaliation = false;
 	heroicSpiritMoralePending = false;
 	confusionState = {};
@@ -36,17 +37,20 @@ void CUnitState::reset()
 	battlecraftOverwatchUsedRound = -1;
 	cloned = false;
 	personalBloodrageIncrement = 0;
+	opportunityAttacksUsed = 0;
 	veteranCohesionEarned = false;
 	ordinarySpecialtyLastRound = -1;
 	activationMovementBonus = 0;
 	defending = false;
+	movedDefendStance = false;
+	movedThisActivation = false;
 	drainedMana = false;
 	fear = false;
 	hadMorale = false;
 	moraleExtraActivation = false;
 	castSpellThisTurn = false;
-	ghost = false;
-	ghostPending = false;
+	setGhost(false);
+	setGhostPending(false);
 	movedThisRound = false;
 	completedActionThisRound = false;
 	rangedFollowUpDamagePercent = 0;
@@ -76,20 +80,24 @@ void CUnitState::reset()
 	bulwarkImmovableRound = -1;
 	armorerBastionRound = -1;
 	bulwarkToxicSpinesRound = -1;
+	equipmentPoison = false;
 	physicalPoisonBaseDamage = 0;
 	physicalPoisonActivationsRemaining = 0;
 	physicalPoisonSourceStackId = -1;
 	physicalPoisonSpellSide = BattleSide::NONE;
 	physicalPoisonDescriptor.reset();
 	redemptionShield.clear();
+	arcaneWard.clear();
+	tentRiders.clear();
+	cartIgnition.clear();
 	guardianSpiritHitPoints = 0;
 	guardianSpiritRoundsRemaining = 0;
 	phantomInitialIntegrity = 0;
-	phantomIntegrity = 0;
+	setPhantomIntegrity(0);
 	phantomRoundsRemaining = 0;
 	phantomShadowGiftMaximumHealthLost = 0;
 	capacityHealthReferenceMax = 0;
-	battleFormOriginalHealth.reset();
+	editOriginalHealth()->reset();
 	battleFormCreatureId = CreatureID(-1);
 	battleFormOriginalCreatureId = CreatureID(-1);
 	battleFormRoundsRemaining = 0;
@@ -103,12 +111,12 @@ void CUnitState::reset()
 
 	casts.reset();
 	counterAttacks.reset();
-	health.reset();
+	editHealth()->reset();
 	shots.reset();
 
 	cloneID = -1;
 
-	position = BattleHex::INVALID;
+	setPosition(BattleHex::INVALID);
 	archeryCounterfireRound = -1;
 	archeryDeadeyeRound = -1;
 	archerySuppressionActivationSerial = -1;
@@ -121,10 +129,11 @@ void CUnitState::reset()
 void CUnitState::afterAttack(bool ranged, bool counter, bool physical)
 {
 	forestAmbush.finishStrike(ranged, physical);
+	sylvanAmbush.finishAttack(counter);
 	if(counter)
 		counterAttacks.use();
 
-	if(ranged && !newHorizonsFocusMagic::converted(*this))
+	if(ranged && !(newHorizonsFocusMagic::converted(*this) && newHorizonsFocusMagic::charges(*this) > 0))
 		shots.use();
 
 	finishOrdinaryAttackFlags(waitedThisTurn, physical,
@@ -149,14 +158,18 @@ void CUnitState::afterWait()
 void CUnitState::afterNewRound(bool isFirstRound, bool deferBattleFormRestoration)
 {
 	completedActionThisRound = false;
+	arcaneWard.clear(); // Arcane Ward lasts until the start of the next round.
 	forestAmbush = {};
+	sylvanAmbush.newRound(); // Round markers outlive the round; Concealment does not.
 	moraleExtraActivation = false;
 	battlecraftOverwatchReadyRound = -1;
 	battlecraftOverwatchUsedRound = -1;
+	opportunityAttacksUsed = 0;
 	if(!isFirstRound && hasBattleForm())
 	{
 		// The preserved initiative only represents the remainder of the round
 		// in which the form was cast.
+		const StateRevisionScope formRounds(stateRevision);
 		battleFormInitiativeSnapshotActive = false;
 		if(battleFormRoundsRemaining <= 1)
 		{
@@ -183,6 +196,7 @@ void CUnitState::afterNewRound(bool isFirstRound, bool deferBattleFormRestoratio
 	// stack's next activation, so retain the captured stance values here.
 	resetOrdinaryRoundFlags(defending, waiting, waitedThisTurn, movedThisRound, hadMorale,
 		battlecraftWaitBonusUsed, battlecraftWaitMasteryDoubled);
+	movedThisActivation = false;
 	activationMovementBonus = 0;
 	bulwarkPreemptiveUsed = false;
 	pursuitMovementRemaining = 0;
@@ -207,6 +221,8 @@ void CUnitState::afterGetsTurn(BattleUnitTurnReason reason)
 	// never survive merely because another temporary bonus used the same
 	// duration.
 	defending = false;
+	movedDefendStance = false;
+	movedThisActivation = false;
 	defensiveStanceMeleeBonus = 0;
 	defensiveStanceRangedBonus = 0;
 	battlecraftDefendMasteryDoubled = false;
@@ -229,6 +245,7 @@ void CUnitState::afterGetsTurn(BattleUnitTurnReason reason)
 void CUnitState::makeGhost()
 {
 	forestAmbush.retire();
+	sylvanAmbush.retire();
 	dreadCavalryState.retirePending();
 	summonRoundsRemaining = 0;
 	moraleExtraActivation = false;
@@ -247,14 +264,17 @@ void CUnitState::makeGhost()
 	armorerLastStandDefending = false;
 	veteranPhysicalDamageSinceActivation = 0;
 	redemptionShield.clear();
+	arcaneWard.clear();
+	tentRiders.clear();
+	cartIgnition.clear();
 	guardianSpiritHitPoints = 0;
 	guardianSpiritRoundsRemaining = 0;
-	phantomIntegrity = 0;
+	setPhantomIntegrity(0);
 	phantomRoundsRemaining = 0;
 	capacityHealthReferenceMax = 0;
 	capacityRegenerationRemainderTenths = 0;
-	health.reset();
-	ghostPending = true;
+	editHealth()->reset();
+	setGhostPending(true);
 }
 
 void CUnitState::onRemoved()
@@ -275,16 +295,19 @@ void CUnitState::onRemoved()
 	// Ghost stacks can be removed from the battlefield before the final result
 	// is assembled; clearing the ledger here would make those direct-hit
 	// casualties look like ordinary Necromancy-eligible deaths.
-	health.reset(false);
+	editHealth()->reset(false);
 	capacityHealthReferenceMax = 0;
 	capacityRegenerationRemainderTenths = 0;
 	redemptionShield.clear();
+	arcaneWard.clear();
+	tentRiders.clear();
+	cartIgnition.clear();
 	guardianSpiritHitPoints = 0;
 	guardianSpiritRoundsRemaining = 0;
-	phantomIntegrity = 0;
+	setPhantomIntegrity(0);
 	phantomRoundsRemaining = 0;
-	ghostPending = false;
-	ghost = true;
+	setGhostPending(false);
+	setGhost(true);
 }
 void CUnitState::clearDeadUnitTransientState()
 {
@@ -296,6 +319,9 @@ void CUnitState::clearDeadUnitTransientState()
 	pursuitMovementRemaining = 0;
 	veteranPhysicalDamageSinceActivation = 0;
 	redemptionShield.clear();
+	arcaneWard.clear();
+	tentRiders.clear();
+	cartIgnition.clear();
 	guardianSpiritHitPoints = 0;
 	guardianSpiritRoundsRemaining = 0;
 	// Marks belong to surviving wounds only and must never carry through death.

@@ -50,7 +50,7 @@ engine="$tmp/engine with spaces"
 assets="$tmp/purchaser's installation"
 profile="$tmp/NH writable profile"
 mkdir -p -- "$engine/config" "$engine/scripts/damage" "$engine/Mods/vcmi" \
-	"$engine/Mods/unwanted" "$assets/dAtA" "$assets/MAPS" "$assets/mp3" \
+	"$engine/Mods/unwanted" "$engine/Mods/noncurated-fixture" "$assets/dAtA" "$assets/MAPS" "$assets/mp3" \
 	"$assets/Mods/unwanted" "$tmp/inherited/vcmi/Mods/unwanted"
 touch -- "$engine/config/filesystem.json" "$engine/scripts/damage/damageCalculator.lua" \
 	"$engine/Mods/vcmi/mod.json" "$engine/libvcmi.so" \
@@ -104,7 +104,7 @@ if [[ ${EXPECTED_SCRIPTS:-1} == 1 ]]; then
 else
 	[[ ! -e scripts && ! -L scripts ]]
 fi
-[[ -e Mods/vcmi/mod.json && ! -e Mods/unwanted && ! -e Mods/roe-demo ]]
+[[ -e Mods/vcmi/mod.json && ! -e Mods/unwanted && ! -e Mods/noncurated-fixture ]]
 if [[ ${EXPECTED_COMMANDS:-0} == 1 ]]; then
 	[[ -e Mods/new-horizons/mod.json && -d Mods/new-horizons/Images ]]
 	[[ $(readlink -- Mods/new-horizons) == "$EXPECTED_ENGINE/Mods/new-horizons" ]]
@@ -632,6 +632,36 @@ debug_status=0
 PATH=$debug_path STUB_EXIT=23 bash "$launcher" "${args[@]}" --debugger-log "$profile/nonzero-debug.log" > "$tmp/output" || debug_status=$?
 [[ $debug_status == 23 ]]
 [[ -z $(find "$profile" -maxdepth 1 -name 'runtime.*' -print) ]]
+# A launch keeps the previous session's client log; only the ten newest stay.
+logs="$profile/cache/vcmi"
+mkdir -p -- "$logs"
+for session in $(seq 1 12); do
+	printf 'session %s\n' "$session" > "$logs/VCMI_Client_log.txt"
+	touch -d "2026-01-01 00:00:$(printf %02d "$session") UTC" -- "$logs/VCMI_Client_log.txt"
+	bash "$launcher" "${args[@]}" > "$tmp/output"
+	[[ ! -e $logs/VCMI_Client_log.txt ]]
+done
+kept=("$logs/previous-logs"/VCMI_Client_log-*.txt)
+[[ ${#kept[@]} == 10 && $(stat -c %a "$logs/previous-logs") == 700 ]]
+[[ ${kept[0]} == "$logs/previous-logs/VCMI_Client_log-20260101-000003.txt" ]]
+grep -qx 'session 3' "${kept[0]}"
+grep -qx 'session 12' "${kept[9]}"
+# Same-second logs never overwrite each other.
+printf 'twin\n' > "$logs/VCMI_Client_log.txt"
+touch -d '2026-01-01 00:00:12 UTC' -- "$logs/VCMI_Client_log.txt"
+bash "$launcher" "${args[@]}" > "$tmp/output"
+grep -qx twin "$logs/previous-logs/VCMI_Client_log-20260101-000012-1.txt"
+grep -qx 'session 12' "$logs/previous-logs/VCMI_Client_log-20260101-000012.txt"
+kept=("$logs/previous-logs"/VCMI_Client_log-*.txt)
+[[ ${#kept[@]} == 10 && ! -e $logs/previous-logs/VCMI_Client_log-20260101-000003.txt ]]
+# Path checks and empty logs leave everything in place.
+printf 'current\n' > "$logs/VCMI_Client_log.txt"
+bash "$launcher" "${args[@]}" --verify-only > "$tmp/output"
+grep -qx current "$logs/VCMI_Client_log.txt"
+: > "$logs/VCMI_Client_log.txt"
+bash "$launcher" "${args[@]}" > "$tmp/output"
+[[ -e $logs/VCMI_Client_log.txt && $(ls -- "$logs/previous-logs" | wc -l) == 10 ]]
+rm -rf -- "$logs/previous-logs" "$logs/VCMI_Client_log.txt"
 mkdir -- "$profile/data/vcmi/Mods"
 expect_fail "${args[@]}" --verify-only
 rmdir -- "$profile/data/vcmi/Mods"

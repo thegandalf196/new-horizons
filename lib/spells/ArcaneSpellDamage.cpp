@@ -4,6 +4,7 @@
 #include "ISpellMechanics.h"
 #include "NewHorizonsMagic.h"
 #include "ObstacleCasterProxy.h"
+#include "SpellBonusProvenance.h"
 #include "../battle/ArcaneInspiration.h"
 #include "../battle/CBattleInfoCallback.h"
 #include "../battle/IBattleState.h"
@@ -37,7 +38,8 @@ void publishSpellDamage(ServerCallback & server, const CBattleInfoCallback & bat
 		const auto previousEffects = unit->getUnstackedBonuses(CSelector(isSpellshock));
 		for(const auto & effect : *previousEffects) previous.push_back(*effect);
 		if(!previous.empty()) packet.toRemove.emplace_back(unit->unitId(), std::move(previous));
-		packet.toAdd.emplace_back(unit->unitId(), std::vector<Bonus>{spellshockMarker(owner, battle.battleGetRound())});
+		const auto percent = spells::resistedMarkPercent(battle, *unit, owner, "spellshock", SPELLSHOCK_PERCENT);
+		packet.toAdd.emplace_back(unit->unitId(), std::vector<Bonus>{spellshockMarker(owner, battle.battleGetRound(), percent)});
 	}
 	if(!packet.toAdd.empty())
 	{

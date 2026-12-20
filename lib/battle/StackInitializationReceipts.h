@@ -22,9 +22,12 @@ class DLL_LINKAGE StackInitializationReceipts final
 	bool restoredCompletedAction;
 	creatureAbility::Descriptor restoredPoisonDescriptor;
 	ConfusionState restoredConfusionState;
+	TentRiderState restoredTentRiders;
 	bool restoredDemonicGateOpened;
+	bool restoredEquipmentPoison;
 	std::tuple<int64_t, int32_t, int32_t, BattleSide> restoredPhysicalPoison;
 	ForestAmbushState restoredForestAmbush;
+	SylvanAmbushState restoredSylvanAmbush;
 	DreadCavalryState restoredDreadCavalry;
 	int32_t restoredOverwatchReadyRound;
 	int32_t restoredPetrifyingBloodRound;
@@ -38,6 +41,8 @@ class DLL_LINKAGE StackInitializationReceipts final
 	int32_t restoredFrozenAppliedRound;
 	int64_t restoredVeteranDamageHistory;
 	int32_t restoredNoQuarterLifetime;
+	bool restoredMovedDefendStance;
+	bool restoredMovedThisActivation;
 public:
 	explicit StackInitializationReceipts(const CUnitState & state);
 	void initialize(CUnitState & state, const IUnitEnvironment * environment, const BattleHex & initialPosition) const;

@@ -20,6 +20,7 @@
 #include "../spells/NewHorizonsSpellAvailability.h"
 
 #include <vcmi/spells/Spell.h>
+#include "../entities/hero/LeadershipModeContent.h"
 
 MapInfoCallback::~MapInfoCallback() = default;
 
@@ -95,6 +96,8 @@ bool MapInfoCallback::isAllowed(ArtifactID id) const
 
 bool MapInfoCallback::isAllowed(SecondarySkill id) const
 {
+	if(leadershipModeContent::hidesSkill(getLeadershipMode(), id))
+		return false;
 	return newHorizonsMagic::skillAllowed(getMagicRules(), id, getMapConstPtr()->allowedAbilities);
 }
 

@@ -8,7 +8,10 @@
  *
  */
 #include "StdInc.h"
+#include "../entities/hero/NewHorizonsQuartermaster.h"
+#include "NewHorizonsRunningStart.h"
 #include "ConsecratedArmsOrder.h"
+#include "MetamagicDoubleCast.h"
 #include "TimedEffectValueTransitions.h"
 #include "BattleRecallAnchors.h"
 #include "NewHorizonsCommandResources.h"
@@ -19,6 +22,8 @@
 #include "NewHorizonsDivineMandate.h"
 #include "NewHorizonsIronWill.h"
 #include "BattleInfo.h"
+#include "NewHorizonsCartEffects.h"
+#include "../mapObjects/GovernorProjects.h"
 #include "BattleEntryEffects.h"
 #include "NewHorizonsSerpentsEmbrace.h"
 #include "NewHorizonsParalyzingGaze.h"
@@ -71,7 +76,6 @@
 
 namespace
 {
-
 
 std::optional<SpellID> entangleSpellId()
 {
@@ -206,13 +210,6 @@ bool BattleInfo::hasBattlecraftMasteryMarkers() const
 	});
 }
 
-bool BattleInfo::hasBattlecraftMasteryState() const
-{
-	return sides[BattleSide::ATTACKER].battlecraftMasteryAwardRound >= 0
-		|| sides[BattleSide::DEFENDER].battlecraftMasteryAwardRound >= 0
-		|| hasBattlecraftMasteryMarkers();
-}
-
 void BattleInfo::validateBattlecraftMasteryState() const
 {
 	for(const auto side : {BattleSide::ATTACKER, BattleSide::DEFENDER})
@@ -225,7 +222,7 @@ void BattleInfo::validateBattlecraftMasteryState() const
 	{
 		if(stack && stack->battlecraftWaitMasteryDoubled && !stack->battlecraftWaitBonusAvailable())
 			throw std::runtime_error("Battlefield Mastery Wait marker has no available Wait bonus");
-		if(stack && stack->battlecraftDefendMasteryDoubled && !stack->defended())
+		if(stack && stack->battlecraftDefendMasteryDoubled && !stack->holding())
 			throw std::runtime_error("Battlefield Mastery Defend marker has no active defensive stance");
 	}
 }
@@ -275,13 +272,6 @@ bool BattleInfo::hasArmorerLastStandTransientUnitState() const
 		const auto state = stack->acquireState();
 		return state->armorerLastStandEndedActivation || state->armorerLastStandDefending;
 	});
-}
-
-bool BattleInfo::hasArmorerLastStandState() const
-{
-	return sides[BattleSide::ATTACKER].armorerLastStandUsed
-		|| sides[BattleSide::DEFENDER].armorerLastStandUsed
-		|| hasArmorerLastStandTransientUnitState();
 }
 
 void BattleInfo::consumeArmorerLastStand(BattleSide side)
@@ -625,10 +615,10 @@ void BattleInfo::localInit()
 	exportBonuses();
 	for(auto & stack : stacks)
 		stack->captureBattleStartMaximumAggregateHP();
+	supportMachineMarkers::armSpareParts(*this);
 	// Decoding admitted descriptor references only; live anchor health is now initialized.
 	crisisCommand.validate(*this);
 }
-
 
 //RNG that works like H3 one
 struct RandGen
@@ -733,6 +723,7 @@ std::unique_ptr<BattleInfo> BattleInfo::setupBattle(IGameInfoCallback *cb, const
 	for(auto i : { BattleSide::LEFT_SIDE, BattleSide::RIGHT_SIDE})
 	{
 		currentBattle->sides[i].init(heroes[i], armies[i], i == BattleSide::RIGHT_SIDE ? town : nullptr);
+		newHorizonsRunningStart::capture(currentBattle->sides[i], heroes[i], i == BattleSide::ATTACKER);
 		if(heroes[i] && currentDay >= 0
 			&& heroes[i]->getNewHorizonsForcedMarchPenaltyDay() == currentDay)
 			currentBattle->sides[i].firstRoundMoraleModifier = -1;
@@ -762,8 +753,7 @@ std::unique_ptr<BattleInfo> BattleInfo::setupBattle(IGameInfoCallback *cb, const
 				"new-horizons:discipline", "new-horizons:discipline.unbreakable");
 			currentBattle->sides[i].rapidResponse.enabled = heroes[i]->hasActivePerk(
 				"new-horizons:battlecraft", std::string(newHorizonsRapidResponse::PERK_KEY));
-			currentBattle->sides[i].reducedExtraActivation.enabled = heroes[i]->hasActivePerk(
-				"new-horizons:warMachines", "new-horizons:warMachines.quartermaster");
+			currentBattle->sides[i].cartEffects = newHorizonsCartEffects::battleStart(heroes[i]);
 			auto & fortune = currentBattle->sides[i].sylvanLuck;
 			fortune.secondChance = heroes[i]->hasActivePerk("new-horizons:luck", "new-horizons:luck.secondChance");
 			fortune.gambler = false;
@@ -802,7 +792,6 @@ std::unique_ptr<BattleInfo> BattleInfo::setupBattle(IGameInfoCallback *cb, const
 		currentBattle->si.canonicalStructuralHP = canonicalSiege;
 
 		currentBattle->si.gateState = EGateState::CLOSED;
-
 		currentBattle->si.wallState[EWallPart::GATE] = EWallState::INTACT;
 
 		for(const auto wall : {EWallPart::BOTTOM_WALL, EWallPart::BELOW_GATE, EWallPart::OVER_GATE, EWallPart::UPPER_WALL})
@@ -818,9 +807,7 @@ std::unique_ptr<BattleInfo> BattleInfo::setupBattle(IGameInfoCallback *cb, const
 			currentBattle->si.wallState[EWallPart::BOTTOM_TOWER] = static_cast<EWallState>(fortification.lowerTowerHealth);
 
 		if(canonicalSiege)
-			for(const auto & [part, state] : currentBattle->si.wallState)
-				if(state != EWallState::NONE)
-					currentBattle->si.structuralHP[part] = SiegeInfo::maximumStructuralHP(part);
+			currentBattle->si.initializeStructuralHP(newHorizonsGovernors::fortificationHitPointsBonus(*town));
 	}
 
 	//randomize obstacles
@@ -1220,7 +1207,6 @@ battle::Units BattleInfo::getUnitsIf(const battle::UnitFilter & predicate) const
 	return ret;
 }
 
-
 BattleField BattleInfo::getBattlefieldType() const
 {
 	return battlefieldType;
@@ -1291,27 +1277,6 @@ const CGTownInstance * BattleInfo::getDefendedTown() const
 	return nullptr;
 }
 
-EWallState BattleInfo::getWallState(EWallPart partOfWall) const
-{
-	if(si.canonicalStructuralHP)
-		if(const auto it = si.structuralHP.find(partOfWall); it != si.structuralHP.end())
-		{
-			if(it->second == SiegeInfo::maximumStructuralHP(partOfWall))
-				return si.wallState.at(partOfWall); // preserve full-strength REINFORCED visuals
-			return SiegeInfo::stateFromStructuralHP(partOfWall, it->second);
-		}
-	return si.wallState.at(partOfWall);
-}
-
-int32_t BattleInfo::getWallStructuralHP(EWallPart partOfWall) const
-{
-	if(!si.canonicalStructuralHP)
-		return 0;
-	if(const auto it = si.structuralHP.find(partOfWall); it != si.structuralHP.end())
-		return it->second;
-	return 0;
-}
-
 EGateState BattleInfo::getGateState() const
 {
 	return si.gateState;
@@ -1375,8 +1340,7 @@ void BattleInfo::nextRound()
 			? HeroCommand::NONE : sides.at(i).orderStates.back().command;
 		if(!sides.at(i).findOrder(HeroCommand::FOCUS_FIRE))
 			sides.at(i).focusFire.reset();
-		// Unspent round-long Metamagic Spell grants expire below; the per-combat
-		// Metamagic and Grand/Formula budgets remain.
+		// Round-long Spell grants (including Double Cast offers) expire below.
 		vstd::amax(--sides.at(i).enchanterCounter, 0);
 	}
 	// first round starts right after pre-battle effects (built-in enchants, OPENING_BATTLE_SPELL)
@@ -1393,6 +1357,7 @@ void BattleInfo::nextRound()
 		if(heroCommands::supportedByRules(heroCommandRules, HeroCommand::CHARGE))
 			sides.at(side).heroActionAllowances.resetForRound(round);
 	}
+	metamagicDoubleCast::startRound(*this, round);
 
 	const auto roundTimedEffects = battle::roundTimedBonuses(magicRules);
 	std::vector<uint32_t> expiringBattleForms;
@@ -1400,6 +1365,8 @@ void BattleInfo::nextRound()
 	{
 		if(!isFirstRound && s->hasBattleForm() && s->getBattleFormRoundsRemaining() <= 1)
 			expiringBattleForms.push_back(s->unitId());
+		if(isFirstRound)
+			newHorizonsRunningStart::apply(*s, sides.at(s->unitSide()));
 		// new turn effects
 		if(!isFirstRound)
 		{
@@ -1428,20 +1395,6 @@ void BattleInfo::nextRound()
 			stack->removeBonusesRecursive(CSelector(battle::isPolymorphMarker));
 }
 
-void BattleInfo::validateCrisisCommandProfiles(bool supported) const
-{
-	for(const auto side : {BattleSide::ATTACKER, BattleSide::DEFENDER})
-		if(const auto * hero = getSideHero(side))
-			newHorizonsCrisisCommand::validateProfileSerialization(hero->getPerkState().getRules(), supported);
-}
-
-bool BattleInfo::hasPursuitState() const
-{
-	return std::any_of(stacks.begin(), stacks.end(), [](const auto & stack)
-	{
-		return stack && stack->pursuitMovementRemaining > 0;
-	});
-}
 
 bool BattleInfo::hasCleaveState() const
 {
@@ -1468,7 +1421,7 @@ bool BattleInfo::hasNoQuarterState() const
 	});
 }
 
-void BattleInfo::validateNoQuarterLifetimeSerialization(bool supported) const
+void BattleInfo::validateNoQuarterLifetimeSerialization() const
 {
 	std::set<uint32_t> ids;
 	for(const auto & stack : stacks)
@@ -1489,24 +1442,22 @@ void BattleInfo::validateNoQuarterLifetimeSerialization(bool supported) const
 		if(remaining < 0 || remaining > 2 || (remaining > 0) != hasPenalty
 			|| (hasPenalty && penaltyCount != 1))
 			throw std::runtime_error("Ambiguous No Quarter Morale activation lifetime");
-		if(!supported && remaining != 0)
-			throw std::runtime_error("Cannot discard No Quarter Morale activation lifetime");
 	}
 }
 
-void BattleInfo::validateVeteranDamageHistorySerialization(bool supported) const
+void BattleInfo::validateVeteranDamageHistorySerialization() const
 {
 	for(const auto & stack : stacks)
 	{
 		if(!stack)
 			throw std::runtime_error("Null unit in Veteran snapshot context");
-		stack->validateVeteranDamageHistorySerialization(supported);
+		stack->validateVeteranDamageHistorySerialization();
 	}
 }
 
 std::map<uint32_t, int32_t> BattleInfo::collectNoQuarterLifetimes() const
 {
-	validateNoQuarterLifetimeSerialization(true);
+	validateNoQuarterLifetimeSerialization();
 	std::map<uint32_t, int32_t> result;
 	for(const auto & stack : stacks)
 		if(stack->noQuarterMoraleActivationsRemaining > 0
@@ -1546,17 +1497,6 @@ void BattleInfo::restoreNoQuarterLifetimes(const std::map<uint32_t, int32_t> & l
 	}
 }
 
-bool BattleInfo::hasRageThroughPainState() const
-{
-	if(sides[BattleSide::ATTACKER].bloodragePainIncrement != 0
-		|| sides[BattleSide::DEFENDER].bloodragePainIncrement != 0)
-		return true;
-	return std::ranges::any_of(stacks, [](const auto & stack)
-	{
-		return stack && stack->getPersonalBloodrageIncrement() != 0;
-	});
-}
-
 bool BattleInfo::hasConfusionState() const
 {
 	return std::ranges::any_of(stacks, [](const auto & stack)
@@ -1582,14 +1522,6 @@ bool BattleInfo::hasCasualtyProvenanceState() const
 	});
 }
 
-bool BattleInfo::hasElementalRebirthBasisState() const
-{
-	return std::ranges::any_of(stacks, [](const auto & stack)
-	{
-		return stack && stack->getBattleStartMaximumAggregateHP() > 0;
-	});
-}
-
 void BattleInfo::setRebirthChainUsed(BattleSide side, bool used)
 {
 	if(side != BattleSide::ATTACKER && side != BattleSide::DEFENDER)
@@ -1606,14 +1538,6 @@ void BattleInfo::setPhoenixSparkUsed(BattleSide side, bool used)
 	sides.at(side).phoenixSparkUsed = used;
 }
 
-bool BattleInfo::hasRebirthOutputOriginalHPState() const
-{
-	return std::ranges::any_of(stacks, [](const auto & stack)
-	{
-		return stack && stack->getRebirthOriginalAggregateHP() > 0;
-	});
-}
-
 void BattleInfo::moveUnit(uint32_t id, const BattleHex & destination)
 {
 	auto * sta = getStack(id);
@@ -1624,6 +1548,7 @@ void BattleInfo::moveUnit(uint32_t id, const BattleHex & destination)
 	}
 	if(sta->getPosition() != destination)
 	{
+		sta->sylvanAmbush.reveal(); // Being moved by any effect ends Sylvan Concealment.
 		// Entangle is a position effect: an accepted forced move or teleport
 		// removes only Entangle's own root marker. Unrelated BIND_EFFECT sources
 		// (including classic Bind) keep their original lifecycle.
@@ -1646,7 +1571,7 @@ void BattleInfo::moveUnit(uint32_t id, const BattleHex & destination)
 			}
 		}
 	}
-	sta->position = destination;
+	sta->setPosition(destination);
 	expireSeparatedHeroOrderProtect();
 	//Bonuses can be limited by unit placement, so, change tree version
 	//to force updating a bonus. TODO: update version only when such bonuses are present
@@ -1732,21 +1657,6 @@ void BattleInfo::exchangeBattleEffects(const battle::BattleEffectExchange & exch
 uint32_t BattleInfo::nextUnitId() const
 {
 	return battle::nextUnitAdditionId(stacks.size(), heroCommandRules);
-}
-
-void BattleInfo::setWallState(EWallPart partOfWall, EWallState state)
-{
-	si.wallState[partOfWall] = state;
-	if(si.canonicalStructuralHP && state == EWallState::DESTROYED)
-		si.structuralHP[partOfWall] = 0;
-}
-
-void BattleInfo::setWallStructuralHP(EWallPart partOfWall, int32_t hp)
-{
-	if(!si.canonicalStructuralHP)
-		return;
-	si.structuralHP[partOfWall] = std::clamp(hp, 0, SiegeInfo::maximumStructuralHP(partOfWall));
-	si.wallState[partOfWall] = SiegeInfo::stateFromStructuralHP(partOfWall, si.structuralHP[partOfWall]);
 }
 
 void BattleInfo::addObstacle(const ObstacleChanges & changes)
@@ -1860,6 +1770,8 @@ void BattleInfo::normalizeLegacyHeroCommandState()
 
 void BattleInfo::postDeserialize()
 {
+	for(const auto side : {BattleSide::ATTACKER, BattleSide::DEFENDER})
+		getSide(side).validateResidualLifeSerialization(getSideHero(side));
 	for (const auto & unit : stacks)
 		unit->postDeserialize(getSideArmy(unit->unitSide()));
 
@@ -1902,8 +1814,8 @@ void BattleInfo::postDeserialize()
 				|| getActiveStackID() < 0 || unit->unitId() != static_cast<uint32_t>(getActiveStackID())))
 			throw std::runtime_error("Held lucky attack requires its active pending ranged sequence");
 
-	validateDreadCavalryStateSerialization(true);
-	validateOpportunistSerialization(true);
+	validateDreadCavalryStateSerialization();
+	validateOpportunistSerialization();
 	uint32_t pendingFollowUps = 0;
 	for(const auto & unit : stacks)
 	{
@@ -1942,32 +1854,22 @@ bool BattleInfo::hasReserveMovementState() const
 	});
 }
 
-void BattleInfo::validateOpportunistSerialization(bool supported) const
+void BattleInfo::validateOpportunistSerialization() const
 {
 	for(const auto & stack : stacks)
 	{
 		if(stack && (stack->pursuitMovementRemaining < 0
 			|| (stack->pursuitMovementRemaining > 0
-				&& (!supported || getActiveStackID() < 0
+				&& (getActiveStackID() < 0
 					|| stack->unitId() != static_cast<uint32_t>(getActiveStackID())))))
 			throw std::runtime_error("Cannot discard or accept invalid post-attack movement state");
 		if(stack && stack->luckyOwnAttackSequence)
 		{
-			if(!supported)
-				throw std::runtime_error("Cannot discard an earned own lucky attack sequence");
 			if(!stack->isBallista() || stack->rangedFollowUpDamagePercent <= 0
 				|| getActiveStackID() < 0 || stack->unitId() != static_cast<uint32_t>(getActiveStackID()))
 				throw std::runtime_error("Held lucky attack requires its active pending ranged sequence");
 		}
 	}
-}
-
-bool BattleInfo::hasRangedFollowUpState() const
-{
-	return std::any_of(stacks.begin(), stacks.end(), [](const auto & stack)
-	{
-		return stack && stack->rangedFollowUpDamagePercent != 0;
-	});
 }
 
 std::map<uint32_t, int32_t> BattleInfo::collectReserveMovementBonuses() const

@@ -177,8 +177,7 @@ public:
 	template <typename Handler> void serialize(Handler & h)
 	{
 		h & static_cast<IUpdater &>(*this);
-		if(h.hasFeature(Handler::Version::HERO_SPECIALTY_ROUNDING))
-			h & heroLevel;
+		h & heroLevel;
 	}
 };
 

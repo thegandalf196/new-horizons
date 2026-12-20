@@ -31,6 +31,8 @@ set(Nullkiller2_SRCS
 		Analyzers/ArmyLeadershipEvaluation.cpp
 		Helpers/LeadershipEvaluation.cpp
 		Helpers/RecruitmentRowPlan.cpp
+		Helpers/TreasureChestChoice.cpp
+		Helpers/MarchLeftTransfer.cpp
 		Analyzers/ArmyRecruitmentForecast.cpp
 		Analyzers/HeroManager.cpp
 		Engine/Settings.cpp
@@ -47,6 +49,7 @@ set(Nullkiller2_SRCS
 		Goals/Trade.cpp
 		Goals/CaptureObject.cpp
 		Goals/RecruitHero.cpp
+		Goals/DispatchCaravan.cpp
 		Goals/DigAtTile.cpp
 		Goals/ExecuteHeroChain.cpp
 		Goals/ExchangeSwapTownHeroes.cpp
@@ -62,6 +65,11 @@ set(Nullkiller2_SRCS
 		Engine/TaskExecution.cpp
 		Engine/DeepDecomposer.cpp
 		Engine/PriorityEvaluator.cpp
+		Engine/TownDefenceEvaluation.cpp
+		Engine/TownSpecializationValuation.cpp
+		Engine/TownSpecializationValuation.h
+		Engine/AdventureSpecialtyRewards.cpp
+		Engine/ConfluxAdventureRewards.cpp
 		Engine/SkillRewardEvaluator.cpp
 		Engine/ResourceTrader.cpp
 		Analyzers/DangerHitMapAnalyzer.cpp
@@ -71,8 +79,10 @@ set(Nullkiller2_SRCS
 		Behaviors/CaptureObjectsBehavior.cpp
 		Behaviors/RecruitHeroBehavior.cpp
 		Behaviors/BuyArmyBehavior.cpp
+		Behaviors/CaravanReinforcement.cpp
 		Behaviors/TownGarrisonAdmission.cpp
 		Behaviors/DefenceBehavior.cpp
+		Behaviors/DefenceBehaviorUtils.cpp
 		Behaviors/EscapeBehavior.cpp
 		Behaviors/StartupBehavior.cpp
 		Behaviors/BuildingBehavior.cpp
@@ -91,12 +101,24 @@ set(Nullkiller2_SRCS
 		Helpers/ExplorationHelper.cpp
 		Helpers/DwellingGrowthValue.cpp
 		AIGateway.cpp
+		AIStatus.cpp
 		AIGatewayLevelUp.cpp
 		WarMachinePurchasing.cpp
 		TownArtifactPurchasing.cpp
 		Engine/VisitResourceValue.cpp
 		EstatesAdministration.cpp
 		EstatesAdministration.h
+		ElementalNexusAI.cpp
+		ElementalNexusAI.h
+		GovernorAdministrationAI.cpp
+		GovernorAdministrationAI.h
+		GovernorProjectAI.cpp
+		GovernorProjectValuation.cpp
+		GovernorRecruitmentAI.cpp
+		GovernorRecruitmentAI.h
+		GovernorProjectAI.h
+		GovernorExpansionAI.h
+		GovernorFactionProgramAI.h
 		EstatesArmyEvaluation.cpp
 		AIGatewayLevelUpChoice.cpp
 		AIGatewayFourOfferLevelUp.cpp
@@ -135,6 +157,8 @@ set(Nullkiller2_HEADERS
 		AIUtility.h
 		Helpers/LeadershipEvaluation.h
 		Helpers/RecruitmentRowPlan.h
+		Helpers/TreasureChestChoice.h
+		Helpers/MarchLeftTransfer.h
 		pforeach.h
 		Analyzers/ArmyManager.h
 		Analyzers/HeroManager.h
@@ -154,6 +178,7 @@ set(Nullkiller2_HEADERS
 		Goals/Trade.h
 		Goals/CaptureObject.h
 		Goals/RecruitHero.h
+		Goals/DispatchCaravan.h
 		Goals/DigAtTile.h
 		Goals/ExecuteHeroChain.h
 		Goals/ExchangeSwapTownHeroes.h
@@ -172,6 +197,8 @@ set(Nullkiller2_HEADERS
 		Engine/TaskExecution.h
 		Engine/DeepDecomposer.h
 		Engine/PriorityEvaluator.h
+		Engine/AdventureSpecialtyRewards.h
+		Engine/ConfluxAdventureRewards.h
 		Engine/ResourceTrader.h
 		Analyzers/DangerHitMapAnalyzer.h
 		Analyzers/BuildAnalyzer.h
@@ -179,9 +206,11 @@ set(Nullkiller2_HEADERS
 		Behaviors/CaptureObjectsBehavior.h
 		Behaviors/RecruitHeroBehavior.h
 		Behaviors/BuyArmyBehavior.h
+		Behaviors/CaravanReinforcement.h
 		Behaviors/TownGarrisonAdmission.h
 		Behaviors/DefenceBehavior.h
 		Behaviors/DefenceBehaviorUtils.h
+		Engine/TownDefenceEvaluation.h
 		Behaviors/EscapeBehavior.h
 		Behaviors/StartupBehavior.h
 		Behaviors/BuildingBehavior.h
@@ -213,3 +242,4 @@ target_link_libraries(Nullkiller2 PUBLIC vcmiMain TBB::tbb)
 
 vcmi_set_output_dir(Nullkiller2 "AI")
 enable_pch(Nullkiller2)
+nh_enable_test_unity_build(Nullkiller2)

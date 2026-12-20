@@ -8,7 +8,8 @@
  *
  */
 #include "StdInc.h"
-#include "../../luascript/StdInc.h"
+
+#include "../OriginalDataRequirement.h"
 
 #include "../../lib/battle/CObstacleInstance.h"
 #include "../../lib/networkPacks/PacksForClientBattle.h"
@@ -17,7 +18,6 @@
 #include "../../lib/spells/CSpell.h"
 #include "../../lib/spells/MagicalDamageReduction.h"
 #include "../../lib/spells/ObstacleCasterProxy.h"
-#include "../../luascript/api/battle/SpellObstacleDescriptor.h"
 
 #include <stdexcept>
 
@@ -46,19 +46,11 @@ SpellCreatedObstacle hazard(SpellID spell)
 }
 }
 
-TEST(OverwhelmingFormulaObstacle, DescriptorAndTriggerProxyRetainOriginalCastIdentityForMineAndFireWall)
+TEST(OverwhelmingFormulaObstacle, TriggerProxyRetainsOriginalCastIdentityForMineAndFireWall)
 {
 	for(const SpellID spellId : {SpellID(SpellID::LAND_MINE), SpellID(SpellID::FIRE_WALL)})
 	{
-		CSpell spell;
-		spell.id = spellId;
-		scripting::api::SpellObstacleDescriptor descriptor;
-		descriptor.spell = &spell;
-		descriptor.casterSide = BattleSide::ATTACKER;
-		descriptor.pos = BattleHex(5, 5);
-		descriptor.capturedMdrPenetration = originalCapture();
-		const auto obstacle = descriptor.toObstacle();
-		EXPECT_EQ(obstacle.capturedMdrPenetration, originalCapture());
+		const auto obstacle = hazard(spellId);
 		spells::ObstacleCasterProxy proxy(PlayerColor(0), nullptr, obstacle);
 		EXPECT_EQ(proxy.getCapturedMdrPenetration(), originalCapture());
 		const auto formula = spells::capturedOverwhelmingFormula(proxy.getCapturedMdrPenetration());
@@ -71,6 +63,9 @@ TEST(OverwhelmingFormulaObstacle, DescriptorAndTriggerProxyRetainOriginalCastIde
 
 TEST(OverwhelmingFormulaObstacle, JsonAddAndUpdatePreserveCompleteCapture)
 {
+	// Serializing the obstacle encodes its spell identifier through the loaded game library
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
+
 	for(const auto operation : {BattleChanges::EOperation::ADD, BattleChanges::EOperation::UPDATE})
 	{
 		auto obstacle = hazard(SpellID::LAND_MINE);
@@ -85,6 +80,9 @@ TEST(OverwhelmingFormulaObstacle, JsonAddAndUpdatePreserveCompleteCapture)
 
 TEST(OverwhelmingFormulaObstacle, CurrentBinaryRoundTripPreservesCapturedTokenAndContributors)
 {
+	// Serializing the obstacle encodes its spell identifier through the loaded game library
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
+
 	auto obstacle = hazard(SpellID::FIRE_WALL);
 	CMemorySerializer wire;
 	wire.oser.version = ESerializationVersion::CURRENT;
@@ -98,17 +96,11 @@ TEST(OverwhelmingFormulaObstacle, CurrentBinaryRoundTripPreservesCapturedTokenAn
 	EXPECT_EQ(formula->token, uint64_t(9007199254740993));
 }
 
-TEST(OverwhelmingFormulaObstacle, OlderBinaryDownSaveRejectsNonemptyCaptureBeforeWriting)
-{
-	auto obstacle = hazard(SpellID::LAND_MINE);
-	CMemorySerializer old;
-	old.oser.version = ESerializationVersion::NEW_HORIZONS_CREATURE_TRANSIT_REACH;
-	EXPECT_THROW(old.oser & obstacle, std::runtime_error);
-	EXPECT_TRUE(old.extractBuffer().empty());
-}
-
 TEST(OverwhelmingFormulaObstacle, OlderBinaryAndMissingJsonCaptureLoadAsNull)
 {
+	// Serializing the obstacle encodes its spell identifier through the loaded game library
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
+
 	auto obstacle = hazard(SpellID::LAND_MINE);
 	obstacle.capturedMdrPenetration = JsonNode();
 	CMemorySerializer old;

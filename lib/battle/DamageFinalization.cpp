@@ -8,9 +8,12 @@
  *
  */
 #include "StdInc.h"
+#include "NewHorizonsCartEffects.h"
+#include "NewHorizonsIronAndShadow.h"
 #include "../combatScripts/NativeDamageFacts.h"
 #include <cmath>
 #include "NewHorizonsSpecialtyEvents.h"
+#include "OrdinarySpecialtyDamage.h"
 #include "NewHorizonsAttackControllers.h"
 #include "ArcaneInspiration.h"
 #include "NewHorizonsSylvanTactics.h"
@@ -22,8 +25,14 @@
 #include "NewHorizonsWarfare.h"
 #include "NewHorizonsFrozen.h"
 #include "NewHorizonsReactiveDefense.h"
+#include "NewHorizonsRampartSpecialties.h"
+#include "NewHorizonsAcademySpecialties.h"
+#include "NewHorizonsStrongholdCombatSpecialties.h"
+#include "NewHorizonsConfluxCombatSpecialties.h"
 #include "NewHorizonsCoordinatedMarks.h"
 #include "NewHorizonsChargeSpecialties.h"
+#include "NewHorizonsElementalTides.h"
+#include "resistance/ResistanceAttackPreparation.h"
 #include "../GameLibrary.h"
 #include "../IGameSettings.h"
 #include "../combatScripts/IDamageCalculatorScript.h"
@@ -43,15 +52,14 @@ constexpr int FORTIFICATION_ENGINEER_SIEGE_PERCENT = 125;
 void CBattleInfoCallback::finalizeDamagePayload(const BattleAttackInfo & info,
 	DamageAttackInfo & payload, const IBattleInfo * currentBattle) const
 {
+	payload.equipmentDefenseIgnoreBasisPoints = newHorizonsCartEffects::rangedPenetration(*this, info);
 	const auto attunement = info.attacker->elementalAttunementPassives();
 	payload.elementalAttunementDamagePercent = info.shooting
 		? attunement.rangedDamagePercent : attunement.meleeDamagePercent;
 	payload.stoneboundPhysicalReductionBasisPoints = info.physicalDamage && info.defender
 		? info.defender->elementalAttunementPassives().physicalReductionBasisPoints : 0;
-	payload.intrinsicPhysicalDamageReductionPercent = info.physicalDamage && info.defender
-		? info.defender->intrinsicPhysicalDamageReductionPercent()
-			+ newHorizonsHeroes::ordinaryCreatureProtectionPercent(*this, info)
-			+ newHorizonsSpecialtyEvents::retaliationReduction(*this, info) : 0;
+	payload.intrinsicPhysicalDamageReductionPercent = resistance::intrinsicProtectionPercent(*this, info, payload.resistanceFacts);
+	resistance::finishAttackFacts(info, payload.resistanceFacts);
 	const auto coordinatedPenetration = newHorizonsCoordinatedMarks::penetration(*this, info);
 	payload.coordinatedMeleeDefenseIgnorePercent = coordinatedPenetration.creatureDefensePercent;
 	payload.coordinatedPhysicalProtectionIgnorePercent = coordinatedPenetration.physicalProtectionPercent;
@@ -59,7 +67,7 @@ void CBattleInfoCallback::finalizeDamagePayload(const BattleAttackInfo & info,
 	const auto inspiration = arcaneInspiration::attackPlan(*this, info);
 	payload.arcaneInspirationDamageBonusPercent = inspiration.damageBonusPercent;
 	payload.spellshockOutputPenaltyPercent = inspiration.outputPenaltyPercent;
-	payload.arcaneInspirationDefenseIgnorePercent = inspiration.defenseIgnorePercent;
+	payload.arcaneInspirationDefenseIgnorePercent = std::min(100, payload.arcaneInspirationDefenseIgnorePercent + inspiration.defenseIgnorePercent); // + Enchanted Steel
 	payload.arcaneBulwarkReductionPercent = inspiration.physicalReductionPercent;
 	if(info.physicalDamage)
 		payload.physicalDamageReductionIgnorePercent = std::min(100,
@@ -70,6 +78,14 @@ void CBattleInfoCallback::finalizeDamagePayload(const BattleAttackInfo & info,
 			+ coordinatedPenetration.physicalProtectionPercent);
 	payload.runicEnduranceReductionPercent = 0; // Reserved numeric envelope; the retired specialty has no producer.
 	payload.ironHideReductionPercent = newHorizonsReactiveDefense::ironHidePercent(*this, info);
+	payload.useTheGroundReductionBasisPoints = newHorizonsRampart::useTheGroundBasisPoints(*this, info);
+	// Compose the revised faction-specialty factors at the common damage boundary.
+	payload.rampartSpecialtyDamageMultiplier = newHorizonsRampart::attackDamageMultiplier(*this, info)
+		* newHorizonsAcademy::attackDamageMultiplier(*this, info, !(payload.resistanceFacts.prepared && info.physicalDamage))
+		* newHorizonsIronAndShadow::attackDamageMultiplier(*this, info)
+		* newHorizonsStrongholdCombat::strongmanMultiplier(*this, info)
+		* newHorizonsStrongholdCombat::vendettaMultiplier(*this, info)
+		* newHorizonsConfluxCombat::damageMultiplier(*this, info);
 	payload.legacyPhysicalDamageReductionIgnorePercent = existingProtectionIgnore;
 	const bool finalLuckPolicy = getBattle()->getRawFinalDirectPhysicalLuckPolicy();
 	const bool luckEligible = newHorizonsCombatSkills::isPhysicalCreatureLuckAttack(info.attacker, info.physicalDamage);
@@ -88,13 +104,7 @@ void CBattleInfoCallback::finalizeDamagePayload(const BattleAttackInfo & info,
 	}
 	newHorizonsSylvanTactics::finalizeDamage(*this, info, payload);
 	payload.unluckyStrike = info.unluckyStrike && (!finalLuckPolicy || luckEligible);
-	payload.ordinaryCreatureSpecialtyDamagePercent = newHorizonsHeroes::ordinaryCreatureDamageMultiplier(*this, info)
-		* newHorizonsSpecialtyEvents::firstStrikeFinalMultiplier(*this, info) / 100;
-	if(info.physicalDamage && info.shooting && !info.secondaryAttack)
-		payload.ordinaryCreatureSpecialtyDamagePercent = payload.ordinaryCreatureSpecialtyDamagePercent
-			* newHorizonsAttackControllers::ballistaPhysicalDamagePercent(*this, *info.attacker) / 100;
-	payload.ordinaryCreatureSpecialtyDamagePercent = payload.ordinaryCreatureSpecialtyDamagePercent
-		* (100 + newHorizonsPrismaticVanguard::activeDamagePercent(info)) / 100;
+	payload.ordinaryCreatureSpecialtyDamagePercent = newHorizonsPassiveSpecialties::ordinarySpecialtyDamagePercent(*this, info);
 	payload.deathBlow = info.deathBlow;
 	payload.doubleDamage = info.doubleDamage;
 	if(!info.attacker->hasBonusOfType(BonusType::SIEGE_WEAPON))
@@ -118,7 +128,9 @@ void CBattleInfoCallback::finalizeDamagePayload(const BattleAttackInfo & info,
 				if(capabilityRules["rulesetVersion"].Integer() >= 3)
 				{
 					if(info.attacker->isBallista())
+					{
 						payload.machineBaseDamage = siege->ballistaDamage;
+					}
 					else if(info.attacker->isTurret())
 					{
 						int towerSiegeRating = siege->siegeRating;

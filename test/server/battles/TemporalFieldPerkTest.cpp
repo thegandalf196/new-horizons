@@ -38,7 +38,15 @@ protected:
 		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS,
 			JsonNode(JsonPath::builtin("config/newHorizonsPerks")));
 		JsonNode legacyMagicRules(JsonPath::builtin("config/newHorizonsMagic"));
+		// Exercise the original initiative-only Slow with the separate variant absent.
+		auto & slow = legacyMagicRules["spells"]["core:slow"];
+		slow.Struct().erase("slow");
+		slow["level"].Integer() = 1;
+		slow["costs"].Vector().clear();
+		for(const auto cost : {4, 4, 3, 3})
+			slow["costs"].Vector().emplace_back(cost);
 		legacyMagicRules["spells"].Struct().erase("new-horizons:massSlow");
+		legacyMagicRules.setOverrideFlag(true);
 		loaded->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, legacyMagicRules);
 	}
 
@@ -64,6 +72,7 @@ protected:
 		enemyB = addStack(BattleSide::DEFENDER, creatureByName("core:archer"), BattleHex(12, 5), 10);
 		beginCombat();
 		ASSERT_EQ(battle()->getMagicRules()["rulesetVersion"].Integer(), 3);
+		ASSERT_FALSE(battle()->getMagicRules()["spells"]["core:slow"].Struct().contains("slow"));
 		ASSERT_EQ(attackerSideHero->hasActivePerk(sorcerySkill, temporalFieldPerk), selectPerk);
 	}
 

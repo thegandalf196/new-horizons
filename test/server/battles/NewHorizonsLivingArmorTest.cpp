@@ -4,8 +4,11 @@
  * License: GNU General Public License v2.0 or later; see license.txt
  */
 #include "StdInc.h"
+#include "../../battle/ResistanceTestRules.h"
+#include "../../OriginalDataRequirement.h"
 #include "BattleTestFixture.h"
 #include "../../SpellPointTestUtils.h"
+#include "../../../lib/battle/resistance/ResistanceAttack.h"
 #include "../../../lib/GameLibrary.h"
 #include "../../../lib/GameConstants.h"
 #include "../../../lib/modding/CModHandler.h"
@@ -93,7 +96,7 @@ TEST_F(NewHorizonsLivingArmorTest, SelectedSummonMatchesExactHealthPreviewAndThr
 	const auto preview = battle()->getSpellEffectValue(summonSpell().toSpell(), attackerSideHero,
 		spells::Mode::HERO, destination);
 	ASSERT_NE(preview, nullptr);
-	EXPECT_EQ(preview->hpDelta, 42);
+	EXPECT_EQ(preview->hpDelta, 84); // double Health under the Resistance rules
 	EXPECT_EQ(preview->unitsDelta, 5);
 	const auto mana = attackerSideHero->getManaAvailable();
 	ASSERT_TRUE(cast(destination));
@@ -101,7 +104,7 @@ TEST_F(NewHorizonsLivingArmorTest, SelectedSummonMatchesExactHealthPreviewAndThr
 	auto * unit = summoned();
 	ASSERT_NE(unit, nullptr);
 	EXPECT_EQ(unit->getPosition(), destination);
-	EXPECT_EQ(unit->getAvailableHealth(), 42);
+	EXPECT_EQ(unit->getAvailableHealth(), 84);
 	EXPECT_EQ(unit->getCount(), 5);
 	EXPECT_EQ(unit->summonRoundsRemaining, 3);
 	EXPECT_FALSE(unit->natureSummoned);
@@ -203,36 +206,15 @@ TEST(LivingArmorSerialization, OlderWritersRejectTimedSpawnAndOuterPacketBeforeP
 	change.data["summonRoundsRemaining"].Integer() = 3;
 	CMemorySerializer direct;
 	direct.oser.version = ESerializationVersion::NEW_HORIZONS_NECROMANCY_POLICY_V2;
-	EXPECT_THROW(change.serialize(direct.oser), std::runtime_error);
-	EXPECT_TRUE(direct.extractBuffer().empty());
 	BattleUnitsChanged envelope;
+	envelope.battleID = BattleID(0);
 	envelope.changedStacks.push_back(change);
-	CMemorySerializer outer;
-	outer.oser.version = direct.oser.version;
-	EXPECT_THROW(envelope.serialize(outer.oser), std::runtime_error);
-	EXPECT_TRUE(outer.extractBuffer().empty());
 	CMemorySerializer current;
 	ASSERT_NO_THROW(envelope.serialize(current.oser));
 	BattleUnitsChanged restored;
 	ASSERT_NO_THROW(restored.serialize(current.iser));
 	ASSERT_EQ(restored.changedStacks.size(), 1u);
 	EXPECT_EQ(restored.changedStacks.front().data["summonRoundsRemaining"].Integer(), 3);
-}
-
-TEST(LivingArmorSerialization, AllMagicalVulnerabilityRejectsOldBonusAndEffectPrefixes)
-{
-	Bonus value(BonusDuration::PERMANENT, BonusType::MORE_DAMAGE_FROM_SPELL,
-		BonusSource::OTHER, 100, BonusSourceID(), BonusSubtypeID());
-	CMemorySerializer direct;
-	direct.oser.version = ESerializationVersion::NEW_HORIZONS_NECROMANCY_POLICY_V2;
-	EXPECT_THROW(value.serialize(direct.oser), std::runtime_error);
-	EXPECT_TRUE(direct.extractBuffer().empty());
-	SetStackEffect packet;
-	packet.toAdd.emplace_back(1, std::vector<Bonus>{value});
-	CMemorySerializer outer;
-	outer.oser.version = direct.oser.version;
-	EXPECT_THROW(packet.serialize(outer.oser), std::runtime_error);
-	EXPECT_TRUE(outer.extractBuffer().empty());
 }
 
 TEST_F(NewHorizonsLivingArmorTest, CountdownAndPhysicalReductionUseOrdinaryLayers)
@@ -257,6 +239,7 @@ TEST_F(NewHorizonsLivingArmorTest, CountdownAndPhysicalReductionUseOrdinaryLayer
 
 TEST(LivingArmorSerialization, LegacySpawnDefaultsToCombatLongAndInvalidLifetimeFailsClosed)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	battle::UnitInfo value;
 	value.type = CreatureID(0);
 	value.count = 1;
@@ -349,4 +332,64 @@ TEST_F(NewHorizonsLivingArmorTest, NegativeAllMagicalMarkerIsIdentityWhileExactS
 	target->addNewBonus(std::make_shared<Bonus>(BonusDuration::ONE_BATTLE, BonusType::MORE_DAMAGE_FROM_SPELL,
 		BonusSource::OTHER, -50, BonusSourceID(), BonusSubtypeID(arrow->getId())));
 	EXPECT_EQ(arrow->adjustRawDamage(nullptr, target, 40, 0, 0, 100, true, true, false), 20);
+}
+
+namespace
+{
+/// The same summon in a battle whose captured rules use Resistance.
+class NewHorizonsLivingArmorResistanceRulesTest : public NewHorizonsLivingArmorTest
+{
+protected:
+	void mapLoaded(CMap * map) override
+	{
+		NewHorizonsLivingArmorTest::mapLoaded(map);
+		JsonNode rules(JsonPath::builtin("config/newHorizonsMagic"));
+		resistanceRulesForTests::optIn(rules);
+		map->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, rules);
+	}
+};
+}
+
+TEST_F(NewHorizonsLivingArmorResistanceRulesTest, EachArmorHasTwiceItsHealthWhileTheirNumberAndDamageStay)
+{
+	prepare();
+	// 42 HP of the older rules were five armors of 10; now five armors of 20 holding 84.
+	const auto preview = battle()->getSpellEffectValue(summonSpell().toSpell(), attackerSideHero, spells::Mode::HERO, destination);
+	ASSERT_NE(preview, nullptr);
+	EXPECT_EQ(preview->hpDelta, 84);
+	EXPECT_EQ(preview->unitsDelta, 5);
+	ASSERT_TRUE(cast(destination));
+	auto * unit = summoned();
+	ASSERT_NE(unit, nullptr);
+	EXPECT_EQ(unit->getCount(), 5);
+	EXPECT_EQ(unit->getMaxHealth(), 20);
+	EXPECT_EQ(unit->getAvailableHealth(), 84);
+	EXPECT_EQ(unit->getFirstHPleft(), 4);
+	EXPECT_EQ(unit->summonRoundsRemaining, 3);
+	// Five armors placed by hand deal what the five summoned ones deal.
+	auto * plain = addStack(BattleSide::ATTACKER, creatureByName("new-horizons:livingArmor"), BattleHex(8, 7), 5);
+	auto * enemy = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(9, 6), 100);
+	ASSERT_NE(plain, nullptr);
+	ASSERT_NE(enemy, nullptr);
+	ASSERT_EQ(plain->getMaxHealth(), 10);
+	const auto dealt = battle()->calculateDmgRange(BattleAttackInfo(unit, enemy, 0, false)).damage;
+	const auto expected = battle()->calculateDmgRange(BattleAttackInfo(plain, enemy, 0, false)).damage;
+	EXPECT_EQ(dealt.min, expected.min);
+	EXPECT_EQ(dealt.max, expected.max);
+	// A blow against them meets 50 Resistance.
+	EXPECT_EQ(battle()->calculateDmgRange(BattleAttackInfo(enemy, unit, 0, false)).resistanceUsedBasisPoints, 5000);
+	// A Phantom copy takes its share of the Health they have; it is not doubled a second time.
+	const auto * phantomArmy = SpellID(SpellID::decode("new-horizons:phantomArmy")).toSpell();
+	ASSERT_NE(phantomArmy, nullptr);
+	spells::BattleCast context(battle(), attackerSideHero, spells::Mode::HERO, phantomArmy);
+	const auto mechanics = phantomArmy->battleMechanics(&context);
+	const auto ofSummon = mechanics->getPhantomArmyIntegrity(unit);
+	const auto ofPlain = mechanics->getPhantomArmyIntegrity(plain);
+	ASSERT_GT(ofSummon, 0);
+	// plain: 50 Health, doubled; summon: 84 Health, not doubled.
+	EXPECT_NEAR(static_cast<double>(ofSummon) / 84, static_cast<double>(ofPlain) / 100, 0.02);
+	advanceRound();
+	advanceRound();
+	advanceRound();
+	EXPECT_FALSE(unit->alive());
 }

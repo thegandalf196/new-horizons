@@ -1,0 +1,619 @@
+{
+  "format": 1,
+  "selection": "Owner-chosen Elemental Tides battle indicator (via the coordinator), 2026-12-08: the floating battlefield-sky tide orb from the A-orb masters and the B-emblem turn-queue badges; artist exports orb-export/final delivered 2026-12-08",
+  "selectedBy": "owner (indicator direction, relayed by the coordinator)",
+  "selectedOn": "2026-12-08",
+  "approval": "Provisional, not Final: integration-ready artist exports for the owner-decided indicator direction, exact exported hashes; owner visual approval and rendered in-game acceptance pending",
+  "design": "Elemental Tides indicator, final direction (owner, 2026-12-08): floating tide orb in the battlefield sky, engine-side hover pulse and swirl, cross-fade on round change; 16 px tide emblems on turn-queue cards of stacks in tide",
+  "binding": "The client loads the stems NH_battle_elemental_tide_orb_<element> and NH_status_elemental_tide_<element>_16 (config/widgets/elementalTides.json); while a stem is missing the stock Heroes III school icon is shown",
+  "placement": {
+    "orb": "battlefield sky, top-centre, behind creatures, about 64 px",
+    "badge": "StackQueueLarge card queueDefend/queueWait slot, box + (60,66), 16x16"
+  },
+  "origin": "Codex artist role image generation (codex-cli built-in image generation, owner-approved painting step), then local export processing; no glow baked into the orbs",
+  "license": "Original artwork generated for New Horizons at the owner's direction; reference images (stock style samples, Elemental Nexus orb colours) were used for style only and are not shipped; no blanket license claim",
+  "keyColours": "RGBA with full alpha; no renderer key colour applies, and tools/check_nhart_key_colours.py reports no failure",
+  "provenanceRecordSha256": "d34b9ef234d65b5f8ae9efd73e18d246258ee93b6e1a26b5daf5d4d07c435f0a",
+  "tides": [
+    {
+      "tide": "fire",
+      "entries": [
+        {
+          "resource": "SPRITES/NH_battle_elemental_tide_orb_fire.png",
+          "role": "battlefield tide orb 64x64",
+          "dimensions": [
+            64,
+            64
+          ],
+          "mode": "RGBA",
+          "sha256": "8c78c30085f9d5f5582242f5801302e588e1b83d16fc411083aab6a410a47dea",
+          "origin": "Codex artist role image generation (call 1, master tide_fire_orb_raw), then local processing: alpha clean, bbox crop, premultiplied LANCZOS contain 62 in a 64x64 RGBA canvas, no glow (the engine adds the hover pulse), no grade; no key colours",
+          "master": "tide_fire_orb_raw.png",
+          "masterSha256": "27321dfcfe508eb40309ffa7efd4df4fc4e8b0c7737e2294719668c7a5a200e3",
+          "masterCrop": [
+            80,
+            23,
+            923,
+            991
+          ],
+          "alphaBBox": [
+            5,
+            1,
+            59,
+            63
+          ]
+        },
+        {
+          "resource": "SPRITES/NH_status_elemental_tide_fire_16.png",
+          "role": "turn-queue tide badge 16x16",
+          "dimensions": [
+            16,
+            16
+          ],
+          "mode": "RGBA",
+          "sha256": "1c82f4348e0d7b2134b5bb6c47e18511995c5ee5af8b0b18ba5a9371de4794d0",
+          "origin": "Codex artist role image generation (call 2, master tide_fire_emblem_raw), then local processing: emblem fit 14 top-aligned in a 16x16 RGBA canvas, light grade (brightness x1.22), 1 px soft dark contact edge like the stock queueDefend/queueWait, rows 0-14 only; no key colours",
+          "master": "tide_fire_emblem_raw.png",
+          "masterSha256": "3e669615735da6c299d3fe6591c08f504d405b5575595800a33f116df6e7c4d9",
+          "masterCrop": [
+            172,
+            51,
+            852,
+            973
+          ],
+          "alphaBBox": [
+            2,
+            0,
+            14,
+            15
+          ]
+        }
+      ]
+    },
+    {
+      "tide": "air",
+      "entries": [
+        {
+          "resource": "SPRITES/NH_battle_elemental_tide_orb_air.png",
+          "role": "battlefield tide orb 64x64",
+          "dimensions": [
+            64,
+            64
+          ],
+          "mode": "RGBA",
+          "sha256": "c5ee403c56cd65ead8a6c2a652402b8725c19dd48b318bfac48bcc01ff3307b1",
+          "origin": "Codex artist role image generation (call 1, master tide_air_orb_raw), then local processing: alpha clean, bbox crop, premultiplied LANCZOS contain 62 in a 64x64 RGBA canvas, no glow (the engine adds the hover pulse), no grade; no key colours",
+          "master": "tide_air_orb_raw.png",
+          "masterSha256": "3b0df04d3250add9947780924a9e1d49f12ff64deab1827fc8a235b71234defd",
+          "masterCrop": [
+            49,
+            45,
+            950,
+            980
+          ],
+          "alphaBBox": [
+            2,
+            1,
+            62,
+            63
+          ]
+        },
+        {
+          "resource": "SPRITES/NH_status_elemental_tide_air_16.png",
+          "role": "turn-queue tide badge 16x16",
+          "dimensions": [
+            16,
+            16
+          ],
+          "mode": "RGBA",
+          "sha256": "fd7265668ec917898fd225993ed6f9d6c1dc1a43dd57a5ab491679db84131811",
+          "origin": "Codex artist role image generation (call 2, master tide_air_emblem_raw), then local processing: emblem fit 14 top-aligned in a 16x16 RGBA canvas, light grade, 1 px soft dark contact edge like the stock queueDefend/queueWait, rows 0-14 only; no key colours",
+          "master": "tide_air_emblem_raw.png",
+          "masterSha256": "5f0b9167f9d87e44fa1945ff9e81a2b0bbe4e0456939882bccc358854083da1c",
+          "masterCrop": [
+            69,
+            51,
+            956,
+            974
+          ],
+          "alphaBBox": [
+            0,
+            0,
+            15,
+            15
+          ]
+        }
+      ]
+    },
+    {
+      "tide": "water",
+      "entries": [
+        {
+          "resource": "SPRITES/NH_battle_elemental_tide_orb_water.png",
+          "role": "battlefield tide orb 64x64",
+          "dimensions": [
+            64,
+            64
+          ],
+          "mode": "RGBA",
+          "sha256": "ab804bf74d8029f0ddc6ff2e907ff74886a1ea25f30b2df664dd763fe1791e9a",
+          "origin": "Codex artist role image generation (call 1, master tide_water_orb_raw), then local processing: alpha clean, bbox crop, premultiplied LANCZOS contain 62 in a 64x64 RGBA canvas, no glow (the engine adds the hover pulse), no grade; no key colours",
+          "master": "tide_water_orb_raw.png",
+          "masterSha256": "820c21293471d992f651a2a717c9c56c868f909a66486ef85a2cdeeccf2788e4",
+          "masterCrop": [
+            66,
+            46,
+            937,
+            985
+          ],
+          "alphaBBox": [
+            3,
+            1,
+            61,
+            63
+          ]
+        },
+        {
+          "resource": "SPRITES/NH_status_elemental_tide_water_16.png",
+          "role": "turn-queue tide badge 16x16",
+          "dimensions": [
+            16,
+            16
+          ],
+          "mode": "RGBA",
+          "sha256": "f97ff35e86313aca89e002282b86548fd87a601611d1edc1003241a67943821f",
+          "origin": "Codex artist role image generation (call 2, master tide_water_emblem_raw), then local processing: emblem fit 14 top-aligned in a 16x16 RGBA canvas, light grade, 1 px soft dark contact edge like the stock queueDefend/queueWait, rows 0-14 only; no key colours",
+          "master": "tide_water_emblem_raw.png",
+          "masterSha256": "e9fc5ef16d2354a7ac72bd5a5a3410b63e42328941a7be49887bc81fd1b4cbfc",
+          "masterCrop": [
+            51,
+            59,
+            973,
+            966
+          ],
+          "alphaBBox": [
+            0,
+            0,
+            16,
+            15
+          ]
+        }
+      ]
+    },
+    {
+      "tide": "earth",
+      "entries": [
+        {
+          "resource": "SPRITES/NH_battle_elemental_tide_orb_earth.png",
+          "role": "battlefield tide orb 64x64",
+          "dimensions": [
+            64,
+            64
+          ],
+          "mode": "RGBA",
+          "sha256": "01c593aef9b24bbed39b71d0f43429a049a3ff5c6e342ca0ed398853076d78f6",
+          "origin": "Codex artist role image generation (call 1, master tide_earth_orb_raw), then local processing: alpha clean, bbox crop, premultiplied LANCZOS contain 62 in a 64x64 RGBA canvas, no glow (the engine adds the hover pulse), no grade; no key colours",
+          "master": "tide_earth_orb_raw.png",
+          "masterSha256": "ad8eea1cc94bd5b32193494b312efe37c759cc5ef1c495161cfb6ec5266e4260",
+          "masterCrop": [
+            55,
+            74,
+            944,
+            980
+          ],
+          "alphaBBox": [
+            1,
+            1,
+            62,
+            63
+          ]
+        },
+        {
+          "resource": "SPRITES/NH_status_elemental_tide_earth_16.png",
+          "role": "turn-queue tide badge 16x16",
+          "dimensions": [
+            16,
+            16
+          ],
+          "mode": "RGBA",
+          "sha256": "7bbd897938a98cb778581d70e6204c16727b81edb10f5c252018d6b5d1c6c505",
+          "origin": "Codex artist role image generation (call 2, master tide_earth_emblem_raw), then local processing: emblem fit 14 top-aligned in a 16x16 RGBA canvas, light grade, 1 px soft dark contact edge like the stock queueDefend/queueWait, rows 0-14 only; no key colours",
+          "master": "tide_earth_emblem_raw.png",
+          "masterSha256": "7fc85aea40060225e1c9c68a4c14ebb6a7e32177d81e27244a4737e0dc899e16",
+          "masterCrop": [
+            126,
+            50,
+            897,
+            974
+          ],
+          "alphaBBox": [
+            1,
+            0,
+            15,
+            15
+          ]
+        }
+      ]
+    }
+  ],
+  "perks": {
+    "selection": "Elemental Tides perk icons, 2026-12-08: the owner delegated the choice to Claude, who chose option A for Gale Strike, Spirit Current and Bedrock; the other seven Tides perks reuse retiring Elemental Attunement icons (reuse mapping proposal of 2026-12-08)",
+    "selectedBy": "Claude, by owner delegation",
+    "selectedOn": "2026-12-08",
+    "delegation": "The owner delegated the Elemental Tides perk icon choice to Claude on 2026-12-08; option A was chosen for each of the three newly painted perks",
+    "approval": "Provisional, not Final: selected provisional runtime art; owner visual approval and rendered in-game acceptance pending",
+    "mappingRationale": "Gale Strike and Spirit Current had no fitting retiring Attunement icon and Bedrock only a weak one, so they take new paintings; Ember Wake, Riptide, Confluence, Ebb, Swell, Phoenix Tide and Lingering Tide reuse retiring Attunement icons by fit (reuse mapping proposal, 2026-12-08)",
+    "reusedBindings": {
+      "new-horizons:elementalRebirth.emberWake": "NH_perk_primal_burst",
+      "new-horizons:elementalRebirth.riptide": "NH_perk_rebirth_chain",
+      "new-horizons:elementalRebirth.confluence": "NH_perk_adaptive_element",
+      "new-horizons:elementalRebirth.ebb": "NH_perk_swift_rebirth",
+      "new-horizons:elementalRebirth.swell": "NH_perk_elemental_ward",
+      "new-horizons:elementalRebirth.phoenixTide": "NH_perk_phoenix_spark",
+      "new-horizons:elementalRebirth.lingeringTide": "NH_perk_elemental_memory"
+    },
+    "buttonStates": "tools/import_new_horizons_perk_art.py recipe: normal = native 44 RGBA, pressed brightness 0.82, disabled colour 0.15 then brightness 0.65, highlighted brightness 1.13",
+    "icons": [
+      {
+        "id": "new-horizons:elementalRebirth.galeStrike",
+        "name": "Gale Strike",
+        "stem": "NH_perk_elemental_tides_gale_strike",
+        "option": "A",
+        "master": "gale_strike_a_raw.png",
+        "masterSha256": "39c012652cf33fba8f726030ea4ec05250b25658c44a292360ce0b1639fe150d",
+        "masterCrop": [
+          41,
+          54,
+          982,
+          974
+        ],
+        "origin": "Codex artist role image generation (call 3, option A master gale_strike_a_raw), then local processing: transparent RGBA native exports 44x44 (fit 40) and 32x32 (fit 28); four 44 px button states and their descriptor derived with the perk importer recipe (tools/import_new_horizons_perk_art.py); no key colours",
+        "entries": [
+          {
+            "resource": "SPRITES/NH_perk_elemental_tides_gale_strike.png",
+            "sha256": "8382be01d112a85b8f279b78328493e3334d30206dafb54a8e0f467c82701654",
+            "dimensions": [
+              44,
+              44
+            ],
+            "mode": "RGBA",
+            "alphaBBox": [
+              2,
+              2,
+              42,
+              41
+            ],
+            "role": "native 44 px perk icon",
+            "fitBox": 40
+          },
+          {
+            "resource": "SPRITES/NH_perk_elemental_tides_gale_strike_32.png",
+            "sha256": "2df62a3d13c1f02e0088038df958d4594ab59e004c78bf60323efdfa70e22074",
+            "dimensions": [
+              32,
+              32
+            ],
+            "mode": "RGBA",
+            "alphaBBox": [
+              2,
+              2,
+              30,
+              29
+            ],
+            "role": "native 32 px perk icon",
+            "fitBox": 28
+          },
+          {
+            "resource": "SPRITES/NH_perk_elemental_tides_gale_strike.json",
+            "sha256": "f5c7932acc8dde2c25c4c204450136e64b6fdb566b55ffebb2df843fcae05115",
+            "role": "four-state 44 px button descriptor"
+          },
+          {
+            "resource": "SPRITES/NH_perk_elemental_tides_gale_strike_normal.png",
+            "sha256": "b8872604524909d15373efb41df2f196d69dedcdd4a66e90084b3f5853ff9853",
+            "dimensions": [
+              44,
+              44
+            ],
+            "mode": "RGBA",
+            "alphaBBox": [
+              2,
+              2,
+              42,
+              41
+            ],
+            "role": "derived 44 px button state normal"
+          },
+          {
+            "resource": "SPRITES/NH_perk_elemental_tides_gale_strike_pressed.png",
+            "sha256": "a11b4f1f72a1023e9332d7a1872b8ea0429598396ea52f94d9d5615a243b6e4d",
+            "dimensions": [
+              44,
+              44
+            ],
+            "mode": "RGBA",
+            "alphaBBox": [
+              2,
+              2,
+              42,
+              41
+            ],
+            "role": "derived 44 px button state pressed"
+          },
+          {
+            "resource": "SPRITES/NH_perk_elemental_tides_gale_strike_disabled.png",
+            "sha256": "edd126775ac52967c85fbc5379405b37c32c211e47f5563070e168e2a8bbba7b",
+            "dimensions": [
+              44,
+              44
+            ],
+            "mode": "RGBA",
+            "alphaBBox": [
+              2,
+              2,
+              42,
+              41
+            ],
+            "role": "derived 44 px button state disabled"
+          },
+          {
+            "resource": "SPRITES/NH_perk_elemental_tides_gale_strike_highlighted.png",
+            "sha256": "a967dc40241c38edd6a06056eb07a7fca4c46d976c627e2ba5583c34bd7cfd77",
+            "dimensions": [
+              44,
+              44
+            ],
+            "mode": "RGBA",
+            "alphaBBox": [
+              2,
+              2,
+              42,
+              41
+            ],
+            "role": "derived 44 px button state highlighted"
+          }
+        ]
+      },
+      {
+        "id": "new-horizons:elementalRebirth.spiritCurrent",
+        "name": "Spirit Current",
+        "stem": "NH_perk_elemental_tides_spirit_current",
+        "option": "A",
+        "master": "spirit_current_a_raw.png",
+        "masterSha256": "86d6c253c2b2f35a8674072dd4e5dd22e83a6046c771a21c651cd674ae898b71",
+        "masterCrop": [
+          41,
+          44,
+          982,
+          985
+        ],
+        "origin": "Codex artist role image generation (call 3, option A master spirit_current_a_raw), then local processing: transparent RGBA native exports 44x44 (fit 40) and 32x32 (fit 28); four 44 px button states and their descriptor derived with the perk importer recipe (tools/import_new_horizons_perk_art.py); no key colours",
+        "entries": [
+          {
+            "resource": "SPRITES/NH_perk_elemental_tides_spirit_current.png",
+            "sha256": "1bc7eed99a3d21406258a1f94100148629245492f3c120293d3ca025538bb690",
+            "dimensions": [
+              44,
+              44
+            ],
+            "mode": "RGBA",
+            "alphaBBox": [
+              2,
+              2,
+              42,
+              42
+            ],
+            "role": "native 44 px perk icon",
+            "fitBox": 40
+          },
+          {
+            "resource": "SPRITES/NH_perk_elemental_tides_spirit_current_32.png",
+            "sha256": "8ae73404cdc6d0b6a1d71fc5fba0392ee08df4a7db7d82067b3860fba9f3bd9a",
+            "dimensions": [
+              32,
+              32
+            ],
+            "mode": "RGBA",
+            "alphaBBox": [
+              2,
+              2,
+              30,
+              30
+            ],
+            "role": "native 32 px perk icon",
+            "fitBox": 28
+          },
+          {
+            "resource": "SPRITES/NH_perk_elemental_tides_spirit_current.json",
+            "sha256": "7f479deb46eebede7ac01530aab2001088615d55e86ed1b9915bf9c4f2cb11cf",
+            "role": "four-state 44 px button descriptor"
+          },
+          {
+            "resource": "SPRITES/NH_perk_elemental_tides_spirit_current_normal.png",
+            "sha256": "5aacd17e20db53063f7e5bcc5cae0982eaae6c68c66f093a1ee2d699e80bb590",
+            "dimensions": [
+              44,
+              44
+            ],
+            "mode": "RGBA",
+            "alphaBBox": [
+              2,
+              2,
+              42,
+              42
+            ],
+            "role": "derived 44 px button state normal"
+          },
+          {
+            "resource": "SPRITES/NH_perk_elemental_tides_spirit_current_pressed.png",
+            "sha256": "7c3d2f79b0d770860c4d76b902c0eaae75829666d81436971183d7c8cab11522",
+            "dimensions": [
+              44,
+              44
+            ],
+            "mode": "RGBA",
+            "alphaBBox": [
+              2,
+              2,
+              42,
+              42
+            ],
+            "role": "derived 44 px button state pressed"
+          },
+          {
+            "resource": "SPRITES/NH_perk_elemental_tides_spirit_current_disabled.png",
+            "sha256": "dcff17f5b74098a7cd5db8a33e6ac0ca70ca4aa255b5c2a8a2bee55e6d67b6b3",
+            "dimensions": [
+              44,
+              44
+            ],
+            "mode": "RGBA",
+            "alphaBBox": [
+              2,
+              2,
+              42,
+              42
+            ],
+            "role": "derived 44 px button state disabled"
+          },
+          {
+            "resource": "SPRITES/NH_perk_elemental_tides_spirit_current_highlighted.png",
+            "sha256": "976ee89e84b8a91c2324a615da477de97f3fc003c148cf77ac649269e4df232a",
+            "dimensions": [
+              44,
+              44
+            ],
+            "mode": "RGBA",
+            "alphaBBox": [
+              2,
+              2,
+              42,
+              42
+            ],
+            "role": "derived 44 px button state highlighted"
+          }
+        ]
+      },
+      {
+        "id": "new-horizons:elementalRebirth.bedrock",
+        "name": "Bedrock",
+        "stem": "NH_perk_elemental_tides_bedrock",
+        "option": "A",
+        "master": "bedrock_a_raw.png",
+        "masterSha256": "5cafcd49c4fa7038472232205f5f31f0e83d5a5592573c3d44b9e5318d48dff3",
+        "masterCrop": [
+          46,
+          140,
+          981,
+          845
+        ],
+        "origin": "Codex artist role image generation (call 3, option A master bedrock_a_raw), then local processing: transparent RGBA native exports 44x44 (fit 40) and 32x32 (fit 28); four 44 px button states and their descriptor derived with the perk importer recipe (tools/import_new_horizons_perk_art.py); no key colours",
+        "entries": [
+          {
+            "resource": "SPRITES/NH_perk_elemental_tides_bedrock.png",
+            "sha256": "a57eae40335adf09cb711c0b0e10bae2376b26db418122b9884363178a62f40a",
+            "dimensions": [
+              44,
+              44
+            ],
+            "mode": "RGBA",
+            "alphaBBox": [
+              2,
+              7,
+              42,
+              37
+            ],
+            "role": "native 44 px perk icon",
+            "fitBox": 40
+          },
+          {
+            "resource": "SPRITES/NH_perk_elemental_tides_bedrock_32.png",
+            "sha256": "bab2b5f5594a92a44b1ee521f55dd04a04d671f106df91926bd94e494fccc06d",
+            "dimensions": [
+              32,
+              32
+            ],
+            "mode": "RGBA",
+            "alphaBBox": [
+              2,
+              5,
+              30,
+              26
+            ],
+            "role": "native 32 px perk icon",
+            "fitBox": 28
+          },
+          {
+            "resource": "SPRITES/NH_perk_elemental_tides_bedrock.json",
+            "sha256": "d1c26e7ef4fa464eec794f6067e0f647313dc6ed6175dab0aaf71a473ece53d4",
+            "role": "four-state 44 px button descriptor"
+          },
+          {
+            "resource": "SPRITES/NH_perk_elemental_tides_bedrock_normal.png",
+            "sha256": "f63cbd9b2a5f2ad6150ed0f4b0d721c96125166d7bae400480f24e9ae9311236",
+            "dimensions": [
+              44,
+              44
+            ],
+            "mode": "RGBA",
+            "alphaBBox": [
+              2,
+              7,
+              42,
+              37
+            ],
+            "role": "derived 44 px button state normal"
+          },
+          {
+            "resource": "SPRITES/NH_perk_elemental_tides_bedrock_pressed.png",
+            "sha256": "45d135a994441709c38610ce07a710daf50c065600771060ca97d3a1d1331483",
+            "dimensions": [
+              44,
+              44
+            ],
+            "mode": "RGBA",
+            "alphaBBox": [
+              2,
+              7,
+              42,
+              37
+            ],
+            "role": "derived 44 px button state pressed"
+          },
+          {
+            "resource": "SPRITES/NH_perk_elemental_tides_bedrock_disabled.png",
+            "sha256": "1015f291c738ab781621d81ab9490bf7b7a58bbc662a8b2f914ddc7225895e0d",
+            "dimensions": [
+              44,
+              44
+            ],
+            "mode": "RGBA",
+            "alphaBBox": [
+              2,
+              7,
+              42,
+              37
+            ],
+            "role": "derived 44 px button state disabled"
+          },
+          {
+            "resource": "SPRITES/NH_perk_elemental_tides_bedrock_highlighted.png",
+            "sha256": "6795feda328c8444db8ef2f381de9e6e2884dae7ee7202593ba833c89bb67b2c",
+            "dimensions": [
+              44,
+              44
+            ],
+            "mode": "RGBA",
+            "alphaBBox": [
+              2,
+              7,
+              42,
+              37
+            ],
+            "role": "derived 44 px button state highlighted"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -509,6 +509,36 @@ Controls whether affected hero can surrender. Works in the same way as `BATTLE_C
 
 - val: see `BATTLE_CAN_FLEE`
 
+### SIEGE_SORTIE
+
+Town building bonus (New Horizons Secret Tunnel). During a siege of the town, a defending melee stack that does not fly and starts inside the walls may attack from a hex outside them. Its path passes the wall line, gate and moat, costs normal movement, and the stack returns to its starting hex after the attack. Ordinary movement is unaffected.
+
+### RESISTANCE
+
+Grants Melee, Ranged or Magic Resistance. All sources of the same Resistance add up and the total is capped at 50%. No damage calculation reads this bonus yet.
+
+- subtype: `resistanceMelee`, `resistanceRanged` or `resistanceMagic`
+- val: Resistance in basis points (`2500` is 25%)
+- valueType: only `ADDITIVE_VALUE` (the default). A Resistance bonus with another value type or with an `effectRange` is reported as an error and not loaded.
+
+### RESISTANCE_PENETRATION
+
+Damage dealt by the affected unit or hero ignores part of the target's Resistance of the given kind. The amount is subtracted after the 50% cap on Resistance; the total applied to one damage instance is limited by the game rules. No damage calculation reads this bonus yet.
+
+- subtype: `resistanceMelee`, `resistanceRanged` or `resistanceMagic`
+- val: ignored Resistance in basis points (`1000` is 10 percentage points)
+- valueType: only `ADDITIVE_VALUE`, without `effectRange`, as for `RESISTANCE`
+
+### MAGIC_SHOT
+
+Marks a shooter whose shots are magical: under the Resistance rules they are measured against a reference Defense and meet the target's Magic Resistance. No shipped creature has this bonus yet and no damage calculation reads it.
+
+### SPELL_GROUNDING
+
+Hero spells of the given New Horizons spell level or lower deal no damage to the affected unit. It is not an immunity: the other effects of the spell still apply. No shipped creature has this bonus yet and no damage calculation reads it.
+
+- val: highest spell level that deals no damage. Several sources do not add up: the largest value applies.
+
 ### NEGATE_ALL_NATURAL_IMMUNITIES
 
 Negates all natural immunities for affected stacks. (Orb of Vulnerability)
@@ -667,7 +697,7 @@ Affected unit will deal more damage based on movement distance (Champions)
 
 ### VULNERABLE_FROM_BACK
 
-DEPRECATED. Mods should instead define similar bonus on their own and provide script identical or similar to `damage/vulnerableFromBack.lua`
+DEPRECATED. The core `damage/vulnerableFromBack` damage calculator patch implements it.
 
 When affected unit is attacked from behind, it will receive more damage when attacked and will not turn around to face the attacker
 
@@ -682,7 +712,7 @@ Affected unit will deal more damage when attacking specific creature
 
 ### HATES_TRAIT
 
-DEPRECATED. Mods should instead define similar bonus on their own and provide script identical or similar to `damage/hatesTrait.lua`
+DEPRECATED. The core `damage/hatesTrait` damage calculator patch implements it.
 
 Affected unit will deal more damage when attacking unit that has specific bonus. Note that this bonus has no assigned description. To make it visible in creature window UI, make sure to provide custom description for such bonus.
 
@@ -793,7 +823,7 @@ Affected units will receive reduced damage from attacks by other units
 
 ### DAMAGE_RECEIVED_CAP
 
-DEPRECATED. Mods should instead define similar bonus on their own and provide script identical or similar to `damage/damageReceivedCap.lua`
+DEPRECATED. The core `damage/damageReceivedCap` damage calculator patch implements it.
 
 Limits maximal damage received by affected units based on max hp (HotA war machines)
 
@@ -946,7 +976,7 @@ Affected unit will attack additional times if killed creatures in target unit du
 
 ### ENEMY_ATTACK_REDUCTION
 
-DEPRECATED. Mods should instead define similar bonus on their own and provide script identical or similar to `damage/enemyAttackReduction.lua`
+DEPRECATED. The core `damage/enemyAttackReduction` damage calculator patch implements it.
 
 Affected unit will ignore specified percentage of attacked unit attack (Nix)
 
@@ -954,7 +984,7 @@ Affected unit will ignore specified percentage of attacked unit attack (Nix)
 
 ### REVENGE
 
-DEPRECATED. Mods should instead define similar bonus on their own and provide script identical or similar to `damage/revenge.lua`
+DEPRECATED. The core `damage/revenge` damage calculator patch implements it.
 
 Affected unit will deal more damage based on percentage of self health lost compared to amount on start of battle (formula: `square_root((total_unit_count + 1) * 1_creature_max_health / (current_whole_unit_health + 1_creature_max_health) - 1)`. Result is then multiplied separately by min and max base damage of unit and result is additive bonus to total damage at end of calculation)
 

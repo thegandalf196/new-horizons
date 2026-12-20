@@ -18,7 +18,7 @@ protected:
 		if(captureMode == 2) policy[key].Integer() = 0;
 		if(!keepMasterGunner)
 		{
-			auto & perks = rules["startingSkills"]["startingDevelopmentProfiles"][preparingHero]["startingPerks"].Vector();
+			auto & perks = rules["startingSkills"]["startingPerkProfiles"][preparingHero].Vector();
 			for(auto & row : perks)
 				if(row["perk"].String() == "new-horizons:warMachines.masterGunner")
 					row["perk"].String() = "new-horizons:warMachines.precisionBombardment";

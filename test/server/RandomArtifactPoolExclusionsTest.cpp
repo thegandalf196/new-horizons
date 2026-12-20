@@ -4,6 +4,7 @@
  * License: GNU General Public License v2.0 or later
  */
 #include "StdInc.h"
+#include "../serializer/PreCaravanWorldFixture.h"
 
 #include <gtest/gtest.h>
 
@@ -136,9 +137,15 @@ protected:
 	bool hasMapOverride = false;
 	JsonNode mapOverride;
 
+	bool plainWorld = false;
 	void mapLoaded(CMap * loaded) override
 	{
 		TinyMapGameTest::mapLoaded(loaded);
+		if(plainWorld)
+		{
+			historicalWorldTest::preparePlainWorld(*loaded);
+			return;
+		}
 		if(hasMapOverride)
 			loaded->overrideGameSetting(EGameSettings::ARTIFACTS_RANDOM_POOL_EXCLUSIONS, mapOverride);
 	}
@@ -335,10 +342,12 @@ TEST_F(RandomArtifactPoolExclusionsTest, NonemptyPolicyCannotBeDowngraded)
 
 TEST_F(RandomArtifactPoolExclusionsTest, OldSaveDefaultsCapturedPolicyToEmpty)
 {
+	plainWorld = true;
 	const auto oldVersion = static_cast<ESerializationVersion>(
 		static_cast<int32_t>(ESerializationVersion::NEW_HORIZONS_RANDOM_ARTIFACT_POOL) - 1);
 	InstalledArtifactPoolSetting emptyBase(settingFor(ArtifactSet{}));
 	startGame();
+	useHistoricalTavernPrices();
 	CMemorySerializer writer;
 	writer.oser.version = oldVersion;
 	writer.oser & *gameState();

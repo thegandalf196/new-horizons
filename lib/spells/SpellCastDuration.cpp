@@ -28,7 +28,6 @@ void BaseMechanics::initializeEffectDuration(const IBattleCast * event)
 	if(!value.has_value())
 	{
 		const auto * heroCaster = caster->getHeroCaster();
-		const auto * defendedTown = cb->battleGetDefendedTown();
 		const auto * battleState = cb->getBattle();
 		const SpellID familyID = battleState
 			? newHorizonsMagic::spellVariantBase(battleState->getMagicRules(), owner->getId())
@@ -64,12 +63,6 @@ void BaseMechanics::initializeEffectDuration(const IBattleCast * event)
 			&& cb->getBattle() && newHorizonsMagic::rulesActive(cb->getBattle()->getMagicRules())
 			&& cb->getBattle()->getMagicRules()["rulesetVersion"].Integer()
 				== newHorizonsMagic::SCHOOL_RANK_POWER_COEFFICIENT_RULESET_VERSION;
-		const bool infernoDurationBonus = heroCaster
-			&& newHorizonsMagic::rulesActive(heroCaster->getMagicRules()) && defendedTown
-			&& defendedTown->getFactionID() == FactionID::INFERNO
-			&& defendedTown->hasBuilt(BuildingID::SPECIAL_2)
-			&& cb->battleGetFightingHero(BattleSide::DEFENDER) == heroCaster;
-
 		const int bonus = newHorizonsMagic::spellDurationBonus(
 			dynamic_cast<const CGHeroInstance *>(caster), familyID);
 		if(v3Slow)
@@ -79,8 +72,6 @@ void BaseMechanics::initializeEffectDuration(const IBattleCast * event)
 			duration += heroCaster->valOfBonuses(BonusType::SPELL_DURATION,
 				BonusSubtypeID(SpellID(SpellID::SLOW)));
 			duration += bonus;
-			if(infernoDurationBonus)
-				duration += 20;
 			effectDuration = static_cast<decltype(effectDuration)>(std::clamp<int64_t>(duration, 0,
 				std::numeric_limits<decltype(effectDuration)>::max()));
 		}
@@ -89,12 +80,10 @@ void BaseMechanics::initializeEffectDuration(const IBattleCast * event)
 			const auto ordinary = newHorizonsMagic::blessOrdinaryDuration(effectPower,
 				getSpellPowerCoefficientBasisPoints(), getEmpowerSpellBonusPercent(),
 				heroCaster->getNonDamageSpellSpecialtyBonusPercent(familyID));
-			effectDuration = newHorizonsMagic::blessCasterDuration(*heroCaster, ordinary, infernoDurationBonus);
+			effectDuration = newHorizonsMagic::blessCasterDuration(*heroCaster, ordinary);
 		}
 		else
 		{
-			if(infernoDurationBonus && effectDuration <= std::numeric_limits<decltype(effectDuration)>::max() - 20)
-				effectDuration += 20;
 			if(effectDuration <= std::numeric_limits<decltype(effectDuration)>::max() - bonus)
 				effectDuration += bonus;
 		}

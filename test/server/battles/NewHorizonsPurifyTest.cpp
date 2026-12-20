@@ -4,9 +4,11 @@
  * License: GNU General Public License v2.0 or later; see license.txt.
  */
 #include "StdInc.h"
+#include "../../OriginalDataRequirement.h"
 
 #include "HeroCommandFixture.h"
 #include "../../HistoricalFactionPerkRules.h"
+#include "../../hero/PinnedStartingPerks.h"
 #include "../../battleAI/PurifyRuleFixtures.h"
 #include "../../../lib/spells/CurePhysicalAffliction.h"
 #include "../../../lib/battle/NewHorizonsGraveDust.h"
@@ -67,8 +69,9 @@ protected:
 		HeroCommandFixture::mapLoaded(map);
 		// These Purify regressions retain the captured paired Divine Mandate
 		// rules; current passive automatic-Purify behavior has its own fixture.
-		map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS,
-			historicalFactionPerkRules());
+		const auto perks = historicalFactionPerkRules();
+		map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, heroesForPinnedPerks(perks));
+		map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS, perks);
 		JsonNode rules(JsonPath::builtin("config/newHorizonsMagic"));
 		if(magicVersion != newHorizonsMagic::CURRENT_RULESET_VERSION)
 		{
@@ -577,6 +580,7 @@ TEST_F(NewHorizonsPurifyTest, MandateDiseaseGroupRemovalDoesNotUnlockAnotherAffl
 
 TEST(NewHorizonsPurifyHelpersTest, ActionRoundTripsAndOlderProtocolRejectsOnlyPopulatedPurifyChoices)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	BattleAction action;
 	action.actionType = EActionType::HERO_SPELL;
 	action.side = BattleSide::ATTACKER;
@@ -595,10 +599,6 @@ TEST(NewHorizonsPurifyHelpersTest, ActionRoundTripsAndOlderProtocolRejectsOnlyPo
 	ASSERT_EQ(restored.target.size(), 1u);
 	EXPECT_EQ(restored.target.front().hexValue, BattleHex(3, 5));
 
-	CMemorySerializer legacy;
-	legacy.oser.version = ESerializationVersion::NEW_HORIZONS_SHADOW_GIFT;
-	EXPECT_THROW(legacy.oser & action, std::runtime_error);
-	EXPECT_TRUE(legacy.extractBuffer().empty());
 
 	BattleAction ordinary;
 	ordinary.actionType = EActionType::HERO_SPELL;

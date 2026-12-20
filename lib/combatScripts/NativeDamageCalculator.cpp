@@ -4,7 +4,11 @@
 #include "../battle/CBattleInfoCallback.h"
 #include "NativeDamageFacts.h"
 #include "NativeDamageFactors.h"
+#include "NativeHellfireBatteryDamage.h"
 #include "../battle/DamageInteger.h"
+#include "../battle/IBattleState.h"
+#include "../battle/resistance/ResistanceAttack.h"
+#include "../spells/IncomingMagicalDamage.h"
 
 #include <cmath>
 
@@ -12,17 +16,14 @@ namespace nativeDamage
 {
 namespace
 {
-double nonnegativePercent(double value) { return std::max(0.0, value / 100); }
-
-double multiplyPercents(const std::vector<int> & values)
+double apply(double base, double factor, double cap, bool stabilize = false, int resisted = 0, int vulnerablePercent = 0)
 {
-	double result = 1.0;
-	for(const auto value : values) result *= nonnegativePercent(value);
-	return result;
-}
-
-double apply(double base, double factor, double cap, bool stabilize = false)
-{
+	// Resistance removes its share from the whole damage number, in integers,
+	// before the minimum of one and the cap on damage received. What a magical
+	// attack gains from the target's vulnerability it gains before that.
+	if(resisted > 0 || vulnerablePercent > 0)
+		return std::min(cap, std::max(1.0, static_cast<double>(resistance::applyToDamage(spells::scaleIncomingMagicalDamage(
+			damageInteger::boundedNonnegative(std::floor(base * factor)), vulnerablePercent), resisted))));
 	double damage = base * factor;
 	if(stabilize)
 	{
@@ -42,75 +43,64 @@ double casualties(const UnitFacts & defender, double damage)
 }
 }
 
-DamageEstimation calculate(const DamageAttackInfo & info, const Facts & facts)
+DamageEstimation calculateAttack(const DamageAttackInfo & info, const Facts & facts,
+	const CBattleInfoCallback * callback, int firePermille)
 {
 	const bool usesStage = hasPhysicalDamageReductionStage(info);
 	const bool penetratesLegacy = info.physicalDamage && !usesStage && info.coordinatedPhysicalProtectionIgnorePercent > 0;
-	double legacyMultiplier = 1.0;
 	const auto [baseMin, baseMax] = baseDamage(info, facts);
-	double raising = 1.0;
-	double lowering = 1.0;
-	const double heroOrder = info.heroOrderFinalDamageMultipliers.empty()
-		? nonnegativePercent(info.heroOrderFinalDamageMultiplier) : multiplyPercents(info.heroOrderFinalDamageMultipliers);
-	const double preemptive = nonnegativePercent(info.preemptiveDamageMultiplier);
-	const double cleave = nonnegativePercent(info.cleaveFinalDamageMultiplier);
-	const double archery = nonnegativePercent(info.archeryRangedDamageMultiplierPercent);
-	const double followUp = nonnegativePercent(info.rangedFollowUpDamagePercent);
-	const double activation = nonnegativePercent(info.activationOutputPercent);
-	const double sylvan = multiplyPercents(info.sylvanAttackMultipliers);
-	const double sylvanDefense = multiplyPercents(info.sylvanDefenseMultipliers)
-		* nonnegativePercent(info.commandBeneficiaryDamageMultiplierPercent);
-	const double specialty = static_cast<double>(info.ordinaryCreatureSpecialtyDamagePercent) / 100;
-	double finalLuck = 1.0;
-	if(info.newHorizonsFinalLuck && info.luckyStrike)
-		finalLuck = 2.0 + facts.attacker.value(BonusType::LUCKY_STRIKE_DAMAGE_PERCENTAGE) / 100;
-	if(info.luckyStrike && info.sylvanLuckyStrikeTotalPercent > 0)
-		finalLuck = static_cast<double>(info.sylvanLuckyStrikeTotalPercent) / 100;
-	const double phantom = facts.defender.phantomIntegrity > 0 ? (info.physicalDamage ? 0.25 : 2.0) : 1.0;
-	const double immovable = nonnegativePercent(info.bulwarkImmovableFinalDamageMultiplier);
-	const double bastion = nonnegativePercent(info.armorerBastionFinalDamageMultiplier);
-	const double counterBattery = nonnegativePercent(info.counterBatteryFinalDamageMultiplier);
-	const double protection = usesStage ? physicalDamageReductionFactor(info, facts.physicalProtection) : 1.0;
-	const auto allFactors = factors(info, facts);
-	for(size_t index = 0; index < allFactors.size(); ++index)
-	{
-		const double factor = allFactors[index];
-		if(factor > 0) raising += factor;
-		else if(factor < 0)
-		{
-			if(penetratesLegacy && index >= 8 && index <= 12)
-				legacyMultiplier *= 1 + std::max(-1.0, factor);
-			else lowering *= 1 + std::max(-1.0, factor);
-		}
-	}
+	const auto modifiers = foldDamageModifiers(info, facts, firePermille > 0);
+	const auto final = finalDamageFactors(info, facts);
+	// A magical attack meets the Magic Resistance its preparation resolved; a
+	// physical one the Melee or Ranged Resistance of the payload.
+	const int resisted = usesResistance(info) ? info.resistanceUsedBasisPoints
+		: !info.physicalDamage && info.resistanceFacts.prepared ? std::max(0, info.resistanceFacts.magicUsedBasisPoints) : 0;
+	const bool magical = !info.physicalDamage && info.resistanceFacts.prepared;
+	const int vulnerable = magical ? std::max(0, info.resistanceFacts.magicVulnerabilityPercent) : 0;
+	const double protection = usesStage && !usesResistance(info) ? physicalDamageReductionFactor(info, facts.physicalProtection) : 1.0;
 	double cap = std::numeric_limits<double>::infinity();
 	const double capPercent = facts.defender.value(BonusType::DAMAGE_RECEIVED_CAP);
 	if(capPercent > 0) cap = std::floor(facts.defender.maxHealth * capPercent / 100);
-	const double inspiration = (100.0 + info.arcaneInspirationDamageBonusPercent) / 100
-		* (100.0 - info.spellshockOutputPenaltyPercent) / 100;
-	double damageFactor = raising * lowering * protection * inspiration
-		* heroOrder * preemptive * cleave * archery * followUp
-		* activation * sylvan * sylvanDefense * phantom * immovable * bastion * counterBattery
-		* (static_cast<double>(info.frozenShatterFinalDamageMultiplier) / 100) * specialty * finalLuck;
-	damageFactor = applyLegacyPhysicalProtection(info, damageFactor, usesStage, penetratesLegacy, legacyMultiplier);
+	double damageFactor = finalDamageFactor(final, modifiers.raising * modifiers.lowering * protection, true);
+	damageFactor = applyLegacyPhysicalProtection(info, damageFactor, usesStage, penetratesLegacy, modifiers.legacyProtection);
 	const bool stabilize = usesStage && protection < 1;
-	const double low = apply(baseMin, damageFactor, cap, stabilize);
-	const double high = apply(baseMax, damageFactor, cap, stabilize);
-	const double beforeDefense = raising * heroOrder * preemptive * cleave * followUp * activation
-		* sylvan * specialty * finalLuck * inspiration;
+	const double beforeDefense = modifiers.raising * final.heroOrder * final.preemptive * final.cleave * final.followUp * final.activation
+		* final.sylvan * final.specialty * final.luck * final.inspiration;
+	if(callback && firePermille > 0)
+		return hellfireBattery::calculate(*callback, info, facts, damageFactor, beforeDefense, firePermille,
+			commonDamageFactor(final, modifiers), resisted);
+	const double low = apply(baseMin, damageFactor, cap, stabilize, resisted, vulnerable);
+	const double high = apply(baseMax, damageFactor, cap, stabilize, resisted, vulnerable);
 	return DamageEstimation{
 		{damageInteger::boundedNonnegative(low), damageInteger::boundedNonnegative(high)},
 		{damageInteger::boundedNonnegative(casualties(facts.defender, low)), damageInteger::boundedNonnegative(casualties(facts.defender, high))},
 		{damageInteger::boundedNonnegative(apply(baseMin, beforeDefense, cap)), damageInteger::boundedNonnegative(apply(baseMax, beforeDefense, cap))}
 	};
 }
+
+DamageEstimation calculate(const DamageAttackInfo & info, const Facts & facts)
+{
+	return calculateAttack(info, facts, nullptr, 0);
+}
 }
 
 DamageEstimation NativeDamageCalculator::calculate(const CBattleInfoCallback & battle, DamageAttackInfo & info) const
 {
+	// Resolved here, once per calculation, so that every caller of the calculator
+	// (a dealt blow, a preview, the AI) reads the same number.
+	if(const auto * state = battle.getBattle())
+		info.resistanceUsedBasisPoints = resistance::usedForAttack(info, state->getMagicRules());
 	const auto * attacker = battle.preparedUnitDamageFacts(*info.attacker, info.shooting);
 	const auto * defender = battle.preparedUnitDamageFacts(*info.defender, info.shooting);
-	return nativeDamage::calculate(info, attacker && defender
+	auto result = nativeDamage::calculateAttack(info, attacker && defender
 		? nativeDamage::capturePrepared(battle, info, *attacker, *defender)
-		: nativeDamage::capture(battle, info));
+		: nativeDamage::capture(battle, info), &battle, nativeDamage::hellfireBattery::firePermille(battle, info));
+	// Under the Resistance rules a weakened retaliation is one factor of the
+	// calculation above; the number tells later steps not to weaken it again.
+	result.resistanceUsedBasisPoints = info.resistanceUsedBasisPoints;
+	// A magical attack reports the Magic Resistance it met the same way: its
+	// vulnerability and its weakened retaliation were taken above as well.
+	if(!info.physicalDamage && info.resistanceFacts.prepared)
+		result.resistanceUsedBasisPoints = std::max(0, info.resistanceFacts.magicUsedBasisPoints);
+	return result;
 }

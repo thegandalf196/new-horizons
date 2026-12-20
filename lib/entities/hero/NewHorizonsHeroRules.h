@@ -42,6 +42,7 @@ struct DLL_LINKAGE SpecialtyPresentation
 	std::optional<std::string> artwork;
 	// Optional plain effect summary; description retains the complete explanation.
 	std::string summary;
+	std::optional<PrimarySkill> primarySkill;
 };
 
 DLL_LINKAGE SpecialtyPresentation resolveSpecialtyPresentation(const CHero & hero,
@@ -49,10 +50,11 @@ DLL_LINKAGE SpecialtyPresentation resolveSpecialtyPresentation(const CHero & her
 	const CGHeroInstance * capturedHero = nullptr);
 
 constexpr int HERO_RULESET_VERSION = 1;
-/// The current offer table covers 32 Skills; the explicit policy marker selects it.
+/// The current offer table covers 34 Skills (32 plus Warcasting and Quartermaster);
+/// the explicit policy markers select it.
 /// Keep this count beside the runtime validator
 /// so an incomplete table cannot silently fall back to legacy chances.
-constexpr size_t HERO_SKILL_OFFER_COUNT = 32;
+constexpr size_t HERO_SKILL_OFFER_COUNT = 34;
 
 struct DLL_LINKAGE SkillGrowthChance
 {
@@ -227,7 +229,7 @@ DLL_LINKAGE std::optional<StartingDevelopmentProfile> startingDevelopmentProfile
 DLL_LINKAGE void validateStartingDevelopmentSerialization(const JsonNode & rules, bool supported);
 DLL_LINKAGE bool usesNavigationStartReplacement(const JsonNode & rules);
 DLL_LINKAGE void validateNavigationStartSerialization(const JsonNode & rules, bool supported);
-DLL_LINKAGE void validateDefaultCreatureLineSerialization(const JsonNode & rules, bool supported);
+DLL_LINKAGE void validateDefaultCreatureLineSerialization(const JsonNode & rules);
 DLL_LINKAGE std::optional<CreatureID> defaultCreatureLineTarget(const JsonNode & rules, HeroTypeID hero);
 DLL_LINKAGE void validateStartingBookSerialization(const JsonNode & rules, bool supported);
 DLL_LINKAGE std::optional<SpellID> startingBookReplacement(

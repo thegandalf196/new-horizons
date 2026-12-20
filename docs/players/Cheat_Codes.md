@@ -6,6 +6,13 @@ Similar to H3, VCMI provides cheat codes to make testing game more convenient.
 
 To use cheat code, press `Tab` key or click/tap on status bar to open game chat and enter code. Most cheat codes have several alternative names, including name of this cheat code in H3:SoD, H3:AB and H3:RoE
 
+### Leadership in New Horizons
+
+- `nhnoleadership` toggles the Leadership efficiency penalty for the whole
+  match. Enter it during your single-player adventure turn. While the bypass is
+  active, both sides fight at 100% Leadership efficiency. The toggle is saved
+  with the match. Enter the code again to restore the usual damage rules.
+
 ### Spells
 
 - `nwcthereisnospoon`, `nwcmidichlorians`, `nwctim`, `vcmiistari` or `vcmispells` - give a spell book, all spells and 999 mana to currently selected hero. Also allows casting spell up to 100 times per combat round
@@ -162,7 +169,6 @@ Below a list of supported commands, with their arguments wrapped in `<>`
 
 #### AI commands
 
-- `setBattleAI <ai name>` - change battle AI used by neutral creatures to the one specified, persists through game quit
 - `gosolo` - AI takes over until the end of turn (unlike original H3 currently causes AI to take over until typed again)
 - `controlai <[red][blue][tan][green][orange][purple][teal][pink]>` - gives you control over specified AI player. If none is specified gives you control over all AI players
 - `autoskip` - Toggles autoskip mode on and off. In this mode, player turns are automatically skipped and only AI moves. However, GUI is still present and allows to observe AI moves. After this option is activated, you need to end first turn manually. Press `[Shift]` before your turn starts to not skip it

@@ -32,14 +32,6 @@
 #include "../../../lib/spells/effects/Effect.h"
 #include "../../../server/CGameHandler.h"
 #include "../../../server/battles/BattleProcessor.h"
-#ifdef ENABLE_BATTLE_AI
-#include "../../../AI/BattleAI/BattleEvaluator.h"
-#include "../../../AI/BattleAI/HeroActionSelection.h"
-#include "../../../AI/BattleAI/SpellTargetsEvaluator.h"
-#include "../../../AI/BattleAI/StackWithBonuses.h"
-#include "../../../lib/battle/CPlayerBattleCallback.h"
-#include "../../../lib/callback/CBattleCallback.h"
-#endif
 
 #include <array>
 #include <memory>
@@ -47,7 +39,6 @@
 #include <stdexcept>
 #include <string>
 #include <string_view>
-#include "../../../AI/BattleAI/HypotheticBattle.h"
 
 namespace
 {
@@ -55,86 +46,6 @@ constexpr std::string_view RESURRECTION_KEY = "core:resurrection";
 constexpr int LEGACY_RESURRECTION_LEVEL = 3;
 constexpr std::array<int, 4> LEGACY_RESURRECTION_COSTS = {12, 12, 10, 10};
 
-#ifdef ENABLE_BATTLE_AI
-class MiracleWorkerEnvironment final : public Environment
-{
-	std::shared_ptr<CGameState> state;
-public:
-	explicit MiracleWorkerEnvironment(std::shared_ptr<CGameState> value) : state(std::move(value)) {}
-	const Services * services() const override { return LIBRARY; }
-	const BattleCb * battle(const BattleID & id) const override { return state->getBattle(id); }
-	const GameCb * game() const override { return state.get(); }
-};
-
-class MiracleWorkerCallback final : public CBattleCallback
-{
-public:
-	std::vector<BattleAction> submitted;
-	MiracleWorkerCallback() : CBattleCallback(PlayerColor(0), nullptr) {}
-	void battleMakeSpellAction(const BattleID &, const BattleAction & action) override { submitted.push_back(action); }
-};
-
-class MiracleWorkerSelectionObserver final : public heroActionSelection::Observer
-{
-	struct Record
-	{
-		bool present = false;
-		heroActionSelection::CandidateValue value{};
-		std::array<uint32_t, 2> targets{HeroOrderState::INVALID_UNIT_ID, HeroOrderState::INVALID_UNIT_ID};
-		size_t targetCount = 0;
-	};
-	std::array<Record, 128> records;
-	std::optional<heroActionSelection::SelectionValue> selection;
-public:
-	bool overflow = false;
-	void candidate(heroActionSelection::CandidateValue value) noexcept override
-	{
-		if(value.ordinal >= records.size())
-		{
-			overflow = true;
-			return;
-		}
-		records[value.ordinal].present = true;
-		records[value.ordinal].value = value;
-	}
-	bool observeIdentity() const noexcept override { return true; }
-	void candidateIdentity(size_t ordinal, heroActionSelection::CandidateIdentity identity) noexcept override
-	{
-		if(ordinal >= records.size())
-		{
-			overflow = true;
-			return;
-		}
-		auto & record = records[ordinal];
-		const auto & commandTargets = std::get<2>(identity.options);
-		record.targetCount = identity.targets.empty() ? commandTargets.size() : identity.targets.size();
-		for(size_t index = 0; index < std::min(record.targets.size(), record.targetCount); ++index)
-			record.targets[index] = identity.targets.empty() ? commandTargets[index]
-				: identity.targets[index].unitId.value_or(HeroOrderState::INVALID_UNIT_ID);
-		overflow |= record.targetCount > record.targets.size();
-	}
-	void selected(heroActionSelection::SelectionValue value) noexcept override { selection = value; }
-	std::string report() const
-	{
-		std::ostringstream output;
-		output << "Hero-action observation: overflow=" << overflow;
-		if(selection)
-			output << " selected=" << selection->ordinal << " baseline=" << selection->baseline
-				<< " disposition=" << static_cast<int>(selection->disposition);
-		for(const auto & record : records)
-			if(record.present)
-			{
-				const auto & value = record.value;
-				output << "\n#" << value.ordinal << " order=" << heroCommands::key(value.command)
-					<< " spell=" << value.spell.getNum() << " value=" << value.value
-					<< " targets=" << record.targetCount;
-				for(size_t index = 0; index < std::min(record.targets.size(), record.targetCount); ++index)
-					output << " " << record.targets[index];
-			}
-		return output.str();
-	}
-};
-#endif
 
 HeroTypeID heroType(std::string_view identifier)
 {
@@ -316,7 +227,7 @@ protected:
 		int64_t appliedDamage = requestedDamage;
 		// A live Clone disappears on its first hit. Copying an already-wounded source
 		// produces the same valid injured-Clone state without exercising that lifecycle.
-		state->health.damage(appliedDamage);
+		state->editHealth()->damage(appliedDamage);
 		UnitChanges change(stack->unitId(), UnitChanges::EOperation::UPDATE);
 		change.data = state->save();
 		change.healthDelta = -appliedDamage;
@@ -393,7 +304,7 @@ protected:
 		EXPECT_EQ(target->getAvailableHealth() - before, expectedHP);
 		EXPECT_EQ(target->getCount() - countBefore, forecast.unitsDelta);
 		EXPECT_EQ(manaBefore - attackerSideHero->getManaAvailable(), cost);
-		EXPECT_EQ(target->health.getResurrected(), 0);
+		EXPECT_EQ(target->getHealth().getResurrected(), 0);
 		EXPECT_LE(target->getCount(), target->unitBaseAmount());
 		EXPECT_FALSE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), resurrectionAction(target)));
 	}
@@ -538,7 +449,7 @@ TEST_F(NewHorizonsResurrectionFoundationTest, AcceptedCastMatchesLuaForecastAndP
 	EXPECT_EQ(friendly->getCount() - countBefore, forecast.unitsDelta);
 	EXPECT_EQ(friendly->getCount(), 3);
 	EXPECT_LE(friendly->getCount(), friendly->unitBaseAmount()) << "Resurrection cannot exceed its battle-start count";
-	EXPECT_EQ(friendly->health.getResurrected(), 0) << "Restored creatures are real, not one-battle casualties";
+	EXPECT_EQ(friendly->getHealth().getResurrected(), 0) << "Restored creatures are real, not one-battle casualties";
 	EXPECT_EQ(manaBefore - attackerSideHero->getManaAvailable(), 22);
 	EXPECT_TRUE(battle()->hasCompletedHeroSpellCast(BattleSide::ATTACKER));
 	EXPECT_TRUE(friendly->hasBonus(Selector::source(BonusSource::SPELL_EFFECT,
@@ -598,7 +509,7 @@ TEST_F(NewHorizonsResurrectionFoundationTest, TemporaryStacksAreRejectedButAcces
 	EXPECT_EQ(friendly->getAvailableHealth(), forecast.hpDelta);
 	EXPECT_EQ(friendly->getPosition(), corpsePosition);
 	EXPECT_LE(friendly->getCount(), friendly->unitBaseAmount());
-	EXPECT_EQ(friendly->health.getResurrected(), 0);
+	EXPECT_EQ(friendly->getHealth().getResurrected(), 0);
 }
 
 TEST_F(NewHorizonsResurrectionFoundationTest, SmallWoundNeedsNoFullCreatureThreshold)
@@ -629,7 +540,7 @@ TEST_F(NewHorizonsResurrectionFoundationTest, SmallWoundNeedsNoFullCreatureThres
 	EXPECT_EQ(friendly->getAvailableHealth() - woundedHealth, forecast.hpDelta);
 	EXPECT_EQ(friendly->getAvailableHealth(), healthBeforeDamage);
 	EXPECT_EQ(friendly->getCount(), friendly->unitBaseAmount());
-	EXPECT_EQ(friendly->health.getResurrected(), 0);
+	EXPECT_EQ(friendly->getHealth().getResurrected(), 0);
 	EXPECT_EQ(manaBefore - attackerSideHero->getManaAvailable(), 22);
 }
 
@@ -749,72 +660,3 @@ TEST_F(NewHorizonsResurrectionFoundationTest, MiracleWorkerStillRejectsSummonsCl
 		expectRejected(temporary);
 }
 
-#ifdef ENABLE_BATTLE_AI
-TEST_F(NewHorizonsResurrectionFoundationTest, MiracleWorkerDetachedProjectionMatchesPaidCastWithoutMutatingLiveState)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare(0, 5));
-	ASSERT_NO_FATAL_FAILURE(selectMiracleWorker());
-	ASSERT_NO_FATAL_FAILURE(damage(friendly, 2 * friendly->getMaxHealth() + 3));
-	auto callback = std::make_shared<MiracleWorkerCallback>();
-	callback->onBattleStarted(battle());
-	MiracleWorkerEnvironment environment(gameState());
-	HypotheticBattle projected(&environment, callback->getBattle(BattleID(0)));
-	const auto before = friendly->getAvailableHealth();
-	const auto mana = attackerSideHero->getManaAvailable();
-	CMemorySerializer rngBefore;
-	rngBefore.oser & *gameHandler->randomizer;
-	spells::BattleCast cast(&projected, attackerSideHero, spells::Mode::HERO, resurrection());
-	const auto mechanics = resurrection()->battleMechanics(&cast);
-	const auto candidates = SpellTargetEvaluator::getViableTargets(mechanics.get());
-	ASSERT_TRUE(std::ranges::any_of(candidates, [this](const spells::Target & target)
-	{
-		return target.size() == 1 && target.front().unitValue
-			&& target.front().unitValue->unitId() == friendly->unitId();
-	}));
-	mechanics->castEval(projected.getServerCallback(),
-		{spells::Destination(projected.battleGetUnitByID(friendly->unitId()))});
-	EXPECT_EQ(friendly->getAvailableHealth(), before);
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana);
-	CMemorySerializer rngAfter;
-	rngAfter.oser & *gameHandler->randomizer;
-	EXPECT_EQ(rngBefore.extractBuffer(), rngAfter.extractBuffer());
-	ASSERT_NO_FATAL_FAILURE(expectPaidRestoration(friendly, 124));
-	EXPECT_EQ(friendly->getAvailableHealth(), projected.battleGetUnitByID(friendly->unitId())->getAvailableHealth());
-}
-
-TEST_F(NewHorizonsResurrectionFoundationTest, MiracleWorkerActualAIChoosesPaidRestorationWithOrdersCompeting)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare(100, 20, 1000));
-	ASSERT_NO_FATAL_FAILURE(selectMiracleWorker());
-	attackerSideHero->removeAllSpells();
-	attackerSideHero->addSpellToSpellbook(SpellID::RESURRECTION);
-	ASSERT_NO_FATAL_FAILURE(damage(friendly, 19 * friendly->getMaxHealth()));
-	Bonus immobilized;
-	immobilized.type = BonusType::STACKS_SPEED;
-	immobilized.duration = BonusDuration::ONE_BATTLE;
-	immobilized.val = -survivingAlly->getMovementRange();
-	survivingAlly->addNewBonus(std::make_shared<Bonus>(immobilized));
-	ASSERT_NO_FATAL_FAILURE(activate(survivingAlly));
-	auto callback = std::make_shared<MiracleWorkerCallback>();
-	callback->onBattleStarted(battle());
-	auto environment = std::make_shared<MiracleWorkerEnvironment>(gameState());
-	BattleEvaluator evaluator(environment, callback, survivingAlly, PlayerColor(0), BattleID(0), BattleSide::ATTACKER, 1.0f, 2);
-	evaluator.selectStackAction(survivingAlly);
-	const auto before = friendly->getAvailableHealth();
-	const auto mana = attackerSideHero->getManaAvailable();
-	MiracleWorkerSelectionObserver observed;
-	const bool selected = evaluator.attemptCastingSpell(survivingAlly, true, &observed);
-	SCOPED_TRACE(observed.report());
-	ASSERT_FALSE(observed.overflow);
-	ASSERT_TRUE(selected);
-	ASSERT_EQ(callback->submitted.size(), 1u);
-	const auto & action = callback->submitted.front();
-	ASSERT_EQ(action.actionType, EActionType::HERO_SPELL);
-	ASSERT_EQ(action.spell, SpellID::RESURRECTION);
-	EXPECT_EQ(friendly->getAvailableHealth(), before);
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana);
-	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), action));
-	EXPECT_GT(friendly->getAvailableHealth(), before);
-	EXPECT_EQ(mana - attackerSideHero->getManaAvailable(), 22);
-}
-#endif

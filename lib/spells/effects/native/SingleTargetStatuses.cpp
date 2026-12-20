@@ -1,5 +1,7 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
+#include "../../../entities/hero/NewHorizonsDungeonSpecialties.h"
+#include "../../../battle/NewHorizonsSoulChain.h"
 #include "UnitEffect.h"
 #include "StatusHelpers.h"
 #include "../../ISpellMechanics.h"
@@ -9,6 +11,7 @@
 #include "../../../scripting/ScriptTypeDescription.h"
 #include "../../../texts/MetaString.h"
 #include <vcmi/spells/Spell.h>
+#include <algorithm>
 
 namespace spells::effects::native
 {
@@ -91,8 +94,12 @@ void SingleStatus::applyDoom(const nativeEvents::Context & context, const Mechan
 		MetaString message;
 		message.appendTextID(refreshed ? "new-horizons.combat.doom.refreshed" : "new-horizons.combat.doom.applied");
 		message.replaceTextID(nativeEvents::creatureName(&unit, unit.getCount()));
-		message.replaceNumber(duration);
-		message.replaceNumber(penalty);
+		// The rounds and the penalty the stack holds, after its Magic Resistance.
+		const auto * live = context.battle.battleGetUnitByID(unit.unitId());
+		const auto held = live ? status::previous(*live, BonusType::GENERAL_ATTACK_REDUCTION, key) : BonusList();
+		const bool known = !held.empty() && held.front();
+		message.replaceNumber(known ? held.front()->turnsRemain : duration);
+		message.replaceNumber(known ? held.front()->val : penalty);
 		nativeEvents::log(context, message);
 	}
 }
@@ -120,11 +127,10 @@ class SoulChain final : public UnitEffect
 	}
 	bool valid(const Mechanics * mechanics, const Target & target) const
 	{
-		if(!mechanics->usesNewHorizonsMagicV3() || target.empty() || target.size() > 3) return false;
-		std::unordered_set<uint32_t> seen;
-		for(const auto & destination : target)
-			if(!enemy(mechanics, destination.unitValue) || !seen.insert(destination.unitValue->unitId()).second) return false;
-		return true;
+		if(!mechanics->usesNewHorizonsMagicV3()
+			|| !newHorizonsSoulChain::validEnemyTargetSet(*mechanics->battle(), mechanics->getCasterSide(), target)) return false;
+		return std::ranges::all_of(target, [&](const auto & destination)
+			{ return enemy(mechanics, destination.unitValue); });
 	}
 public:
 	bool applicableGeneral(Problem & problem, const Mechanics * mechanics) const override
@@ -138,7 +144,7 @@ public:
 	}
 	Target transformTarget(const Mechanics * mechanics, const Target & aim, const Target &) const override
 	{
-		return mechanics->usesNewHorizonsMagicV3() && !aim.empty() && aim.size() <= 3 ? aim : Target{};
+		return valid(mechanics, aim) ? aim : Target{};
 	}
 	void apply(ServerCallback * server, const Mechanics * mechanics, const Target & target) const override
 	{
@@ -154,7 +160,8 @@ public:
 			status::refresh(context, *unit, BonusType::COMBAT_EVENT_TRIGGER, key, "core:soulChainStatus");
 			auto record = status::bonus("COMBAT_EVENT_TRIGGER", mechanics->getRecipientSoulChainEchoBasisPoints(unit), key, duration, "core:soulChainStatus", true);
 			record["addInfo"]["mdrPenetration"] = mechanics->getCapturedMdrPenetration();
-			record["addInfo"]["damageMultiplierPercent"].Integer() = mechanics->getHeroLuckDamageMultiplierPercent();
+			record["addInfo"]["damageMultiplierPercent"].Integer() = mechanics->getHeroLuckDamageMultiplierPercent()
+				* (100 + newHorizonsHeroes::soulBinderEchoPercent(mechanics->getHeroCaster())) / 100;
 			record["addInfo"]["primaryUnitId"].Integer() = primary->unitId();
 			record["addInfo"]["casterSide"].Integer() = static_cast<int>(mechanics->getCasterSide());
 			record["description"].String() = "New Horizons: Soul Chain";

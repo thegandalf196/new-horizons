@@ -1,0 +1,580 @@
+{
+ "comment": "Faction First Aid Tent recolour recipe. Applied at load time to the player's installed original First Aid Tent; holds only New Horizons colours and flag rows, never original pixels. The banner is the original banner in the faction's flag colour, with no symbol.",
+ "standingFlag": {
+  "top": 150,
+  "bottom": 163,
+  "left": 185,
+  "rightEdge": [
+   [
+    150,
+    205
+   ],
+   [
+    162,
+    205
+   ]
+  ]
+ },
+ "deathFlags": [
+  {
+   "top": 161,
+   "bottom": 179,
+   "left": 188,
+   "rightEdge": [
+    [
+     161,
+     199
+    ],
+    [
+     163,
+     202
+    ],
+    [
+     167,
+     204
+    ],
+    [
+     178,
+     204
+    ]
+   ]
+  },
+  {
+   "top": 171,
+   "bottom": 192,
+   "left": 188,
+   "rightEdge": [
+    [
+     171,
+     201
+    ],
+    [
+     177,
+     201
+    ],
+    [
+     181,
+     203
+    ],
+    [
+     191,
+     204
+    ]
+   ]
+  }
+ ],
+ "edgeOnDeathFlags": [
+  {
+   "top": 188,
+   "bottom": 205,
+   "left": 188,
+   "rightEdge": [
+    [
+     188,
+     205
+    ],
+    [
+     195,
+     206
+    ],
+    [
+     204,
+     205
+    ]
+   ]
+  },
+  {
+   "top": 195,
+   "bottom": 214,
+   "left": 188,
+   "rightEdge": [
+    [
+     195,
+     209
+    ],
+    [
+     204,
+     208
+    ],
+    [
+     213,
+     206
+    ]
+   ]
+  },
+  {
+   "top": 200,
+   "bottom": 218,
+   "left": 188,
+   "rightEdge": [
+    [
+     200,
+     211
+    ],
+    [
+     208,
+     210
+    ],
+    [
+     217,
+     209
+    ]
+   ]
+  },
+  {
+   "top": 202,
+   "bottom": 220,
+   "left": 188,
+   "rightEdge": [
+    [
+     202,
+     212
+    ],
+    [
+     210,
+     212
+    ],
+    [
+     219,
+     210
+    ]
+   ]
+  }
+ ],
+ "factions": {
+  "castle": {
+   "clothMid": [
+    154,
+    153,
+    137
+   ],
+   "clothLight": [
+    248,
+    237,
+    200
+   ],
+   "trim": [
+    42,
+    66,
+    102
+   ],
+   "flag": [
+    39,
+    57,
+    86
+   ],
+   "keepIvoryCloth": true
+  },
+  "rampart": {
+   "clothMid": [
+    84,
+    119,
+    67
+   ],
+   "clothLight": [
+    168,
+    194,
+    127
+   ],
+   "trim": [
+    58,
+    76,
+    39
+   ],
+   "flag": [
+    38,
+    73,
+    38
+   ],
+   "keepIvoryCloth": false
+  },
+  "tower": {
+   "clothMid": [
+    76,
+    132,
+    127
+   ],
+   "clothLight": [
+    155,
+    215,
+    203
+   ],
+   "trim": [
+    54,
+    78,
+    95
+   ],
+   "flag": [
+    27,
+    82,
+    91
+   ],
+   "keepIvoryCloth": false
+  },
+  "inferno": {
+   "clothMid": [
+    138,
+    58,
+    43
+   ],
+   "clothLight": [
+    223,
+    123,
+    75
+   ],
+   "trim": [
+    76,
+    44,
+    26
+   ],
+   "flag": [
+    113,
+    36,
+    27
+   ],
+   "keepIvoryCloth": false
+  },
+  "necropolis": {
+   "clothMid": [
+    57,
+    60,
+    64
+   ],
+   "clothLight": [
+    113,
+    118,
+    122
+   ],
+   "trim": [
+    120,
+    104,
+    78
+   ],
+   "flag": [
+    37,
+    40,
+    42
+   ],
+   "keepIvoryCloth": false
+  },
+  "dungeon": {
+   "clothMid": [
+    113,
+    97,
+    123
+   ],
+   "clothLight": [
+    204,
+    186,
+    210
+   ],
+   "trim": [
+    103,
+    87,
+    72
+   ],
+   "flag": [
+    65,
+    43,
+    89
+   ],
+   "keepIvoryCloth": false
+  },
+  "stronghold": {
+   "clothMid": [
+    142,
+    103,
+    58
+   ],
+   "clothLight": [
+    223,
+    185,
+    111
+   ],
+   "trim": [
+    114,
+    56,
+    38
+   ],
+   "flag": [
+    113,
+    68,
+    35
+   ],
+   "keepIvoryCloth": false
+  },
+  "fortress": {
+   "clothMid": [
+    113,
+    113,
+    69
+   ],
+   "clothLight": [
+    197,
+    188,
+    127
+   ],
+   "trim": [
+    73,
+    71,
+    38
+   ],
+   "flag": [
+    79,
+    81,
+    45
+   ],
+   "keepIvoryCloth": false
+  },
+  "conflux": {
+   "clothMid": [
+    76,
+    132,
+    127
+   ],
+   "clothLight": [
+    155,
+    215,
+    203
+   ],
+   "trim": [
+    95,
+    77,
+    79
+   ],
+   "flag": [
+    56,
+    48,
+    61
+   ],
+   "keepIvoryCloth": false,
+   "panels": [
+    [
+     154,
+     80,
+     69
+    ],
+    [
+     167,
+     110,
+     64
+    ],
+    [
+     170,
+     141,
+     77
+    ],
+    [
+     101,
+     136,
+     78
+    ],
+    [
+     75,
+     120,
+     153
+    ],
+    [
+     129,
+     98,
+     146
+    ]
+   ]
+  }
+ },
+ "icons": {
+  "portraitPolygon": [
+   [
+    26,
+    12
+   ],
+   [
+    28,
+    16
+   ],
+   [
+    30,
+    20
+   ],
+   [
+    37,
+    27
+   ],
+   [
+    37,
+    31
+   ],
+   [
+    35,
+    33
+   ],
+   [
+    35,
+    41
+   ],
+   [
+    35,
+    46
+   ],
+   [
+    40,
+    51
+   ],
+   [
+    47,
+    55
+   ],
+   [
+    46,
+    56
+   ],
+   [
+    44,
+    58
+   ],
+   [
+    41,
+    58
+   ],
+   [
+    37,
+    54
+   ],
+   [
+    32,
+    47
+   ],
+   [
+    30,
+    43
+   ],
+   [
+    30,
+    49
+   ],
+   [
+    26,
+    53
+   ],
+   [
+    23,
+    59
+   ],
+   [
+    15,
+    60
+   ],
+   [
+    13,
+    58
+   ],
+   [
+    13,
+    53
+   ],
+   [
+    15,
+    47
+   ],
+   [
+    16,
+    41
+   ],
+   [
+    17,
+    34
+   ],
+   [
+    16,
+    31
+   ],
+   [
+    16,
+    27
+   ],
+   [
+    20,
+    22
+   ],
+   [
+    24,
+    17
+   ]
+  ],
+  "portraitPole": [
+   25,
+   0,
+   4,
+   14
+  ],
+  "portraitFlag": [
+   16,
+   4,
+   10,
+   8
+  ],
+  "smallFlag": [
+   5,
+   0,
+   7,
+   5
+  ],
+  "inventoryFlag": [
+   30,
+   3,
+   7,
+   5
+  ],
+  "inventoryTentSeed": [
+   35,
+   30
+  ],
+  "portraitBackdropFraming": {
+   "castle": [
+    1.5,
+    68,
+    0
+   ],
+   "rampart": [
+    1.08,
+    0,
+    8
+   ],
+   "tower": [
+    0.58,
+    0,
+    6
+   ],
+   "inferno": [
+    1.6,
+    70,
+    17
+   ],
+   "necropolis": [
+    1.6,
+    65,
+    51
+   ],
+   "dungeon": [
+    1.58,
+    65,
+    127
+   ],
+   "stronghold": [
+    1.2,
+    60,
+    0
+   ],
+   "fortress": [
+    1.14,
+    19,
+    0
+   ],
+   "conflux": [
+    1.6,
+    5,
+    0
+   ]
+  }
+ }
+}

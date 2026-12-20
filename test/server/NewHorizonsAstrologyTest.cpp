@@ -5,6 +5,7 @@
  * Full text of license available in license.txt file in main folder
  */
 #include "StdInc.h"
+#include "../OriginalDataRequirement.h"
 
 #include "../../lib/GameConstants.h"
 #include "../../lib/GameLibrary.h"
@@ -184,6 +185,7 @@ void assertWeekAppliedAndForecastAdvanced(
 
 TEST(NewHorizonsAstrologyWire, PreviewResultRoundTripsWithTheNewSaveFeature)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	NewTurn outgoing;
 	outgoing.nextAstrologyWeek = {
 		EWeekType::BONUS_GROWTH,
@@ -201,22 +203,9 @@ TEST(NewHorizonsAstrologyWire, PreviewResultRoundTripsWithTheNewSaveFeature)
 	EXPECT_EQ(incoming.nextAstrologyWeek, outgoing.nextAstrologyWeek);
 }
 
-TEST(NewHorizonsAstrologyWire, OlderFormatsRejectAnAuthoredPreviewInsteadOfDiscardingIt)
-{
-	NewTurn outgoing;
-	outgoing.nextAstrologyWeek = {
-		EWeekType::PLAGUE,
-		CreatureID::NONE,
-		0
-	};
-
-	CMemorySerializer old;
-	old.oser.version = ESerializationVersion::NEW_HORIZONS_MYSTIC_POND_RESULTS;
-	EXPECT_THROW(old.oser & outgoing, std::runtime_error);
-}
-
 TEST(NewHorizonsAstrologyWire, ConstructionPreviewRoundTripsAndOlderFormatsRemainEmpty)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	NewStructures outgoing;
 	outgoing.tid = ObjectInstanceID(42);
 	outgoing.bid.insert(BuildingID::SPECIAL_2);
@@ -238,10 +227,6 @@ TEST(NewHorizonsAstrologyWire, ConstructionPreviewRoundTripsAndOlderFormatsRemai
 
 	const auto previousFormat = ESerializationVersion::NEW_HORIZONS_REBIRTH_OUTPUT_ORIGINAL_HP;
 	NewStructures unsupported = outgoing;
-	CMemorySerializer oldWriter;
-	oldWriter.oser.version = previousFormat;
-	EXPECT_THROW(oldWriter.oser & unsupported, std::runtime_error);
-	EXPECT_TRUE(oldWriter.extractBuffer().empty());
 
 	NewStructures legacyOutgoing;
 	legacyOutgoing.tid = ObjectInstanceID(7);

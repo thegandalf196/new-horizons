@@ -13,12 +13,17 @@ function Read-NHSmallUpdateJson([string]$Path) {
     return [IO.File]::ReadAllText($Path, [Text.Encoding]::UTF8) | ConvertFrom-Json
 }
 
-function Get-NHProductVersion([string]$Runtime) {
+function Get-NHProductVersionText([string]$Runtime) {
     $metadata = Read-NHSmallUpdateJson (Join-Path $Runtime 'config\newHorizonsVersion.json')
-    if ($metadata.version -isnot [string] -or $metadata.version -cnotmatch '^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$') {
+    if ($metadata.version -isnot [string] -or $null -eq (ConvertTo-NHReleaseVersion $metadata.version)) {
         throw 'Invalid New Horizons product version.'
     }
-    return [Version]$metadata.version
+    return $metadata.version
+}
+
+function Get-NHProductVersion([string]$Runtime) {
+    # The installed version's precedence key (ConvertTo-NHReleaseVersion); display Get-NHProductVersionText.
+    return ConvertTo-NHReleaseVersion (Get-NHProductVersionText $Runtime)
 }
 
 function Get-NHSelectedUpdateRuntime([string]$Store, $Selection) {
@@ -26,7 +31,7 @@ function Get-NHSelectedUpdateRuntime([string]$Store, $Selection) {
         throw 'Invalid installed update selection.'
     }
     $runtime = Join-Path (Join-Path (Join-Path $Store 'r') ($Selection.sha256.Substring(0,24))) 'runtime'
-    if ((Get-NHProductVersion $runtime).ToString() -cne $Selection.version) {
+    if ((Get-NHProductVersionText $runtime) -cne $Selection.version) {
         throw 'Installed update version differs from its selection.'
     }
     foreach ($name in @('new-horizons.exe','VCMI_lib.dll','Start-New-Horizons.ps1','BUILD-IDENTITY.json',
@@ -51,12 +56,16 @@ function Test-NHUpdatedClient([string]$Runtime) {
     $start.UseShellExecute = $false
     $start.CreateNoWindow = $true
     $process = [Diagnostics.Process]::Start($start)
+    $clock = [Diagnostics.Stopwatch]::StartNew()
     try {
-        if (-not $process.WaitForExit(20000)) {
+        # The first start of a new executable can wait for an antivirus scan.
+        if (-not $process.WaitForExit(60000)) {
             $process.Kill()
             $null = $process.WaitForExit(5000)
+            Write-UpdateLog 'The new client --version check timed out after 60 s'
             throw 'The new client did not finish its startup check.'
         }
+        Write-UpdateLog ('The new client --version check exited with code ' + $process.ExitCode + ' in ' + $clock.ElapsedMilliseconds + ' ms')
         if ($process.ExitCode -ne 0) { throw 'The new client failed its startup check.' }
     } finally {
         $process.Dispose()
@@ -96,16 +105,15 @@ function Set-NHUpdateSelection([string]$Store, $Selection, [string]$Name = 'curr
 function Install-NHRequestedRelease([string]$Original, [string]$Current, [string]$Store, [string]$Request,
     [string]$StatusPath, [string]$CodeRoot = '') {
     $wanted = Read-NHSmallUpdateJson $Request
-    if ($wanted.version -isnot [string] -or $wanted.version -cnotmatch '^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$') {
+    if ($wanted.version -isnot [string] -or $null -eq (ConvertTo-NHReleaseVersion $wanted.version)) {
         throw 'Invalid requested update version.'
     }
     $channel = Get-UpdateRequestChannel $wanted
-    if ($channel -ceq 'beta') {
-        # A beta replaces the installed beta; with none it must still be newer than stable.
-        $beta = Get-NHTrackRuntime $Original 'beta'
-        if ($beta) { $Current = $beta }
-    }
-    if ([Version]$wanted.version -le (Get-NHProductVersion $Current)) { return $Current }
+    # A release replaces its own track's runtime. An empty beta track must still
+    # be newer than stable; an empty stable track (a beta package) takes any stable.
+    $track = Get-NHTrackRuntime $Original $channel
+    if ($track) { $Current = $track } elseif ($channel -ceq 'stable') { $Current = '' }
+    if ($Current -and (ConvertTo-NHReleaseVersion $wanted.version) -le (Get-NHProductVersion $Current)) { return $Current }
     # A launcher handed over from an older original runs its own update worker.
     $workerRoot = $Original
     if ($CodeRoot) { $workerRoot = $CodeRoot }
@@ -122,13 +130,30 @@ function Install-NHRequestedRelease([string]$Original, [string]$Current, [string
     return $updated
 }
 
+function Get-NHPackageChannel([string]$Runtime) {
+    # The release track a package was published on. Packages without the
+    # marker predate it and are stable; any doubt is stable too.
+    try {
+        $path = Join-Path $Runtime 'BUILD-IDENTITY.json'
+        Assert-PlainPath $path
+        $file = New-Object IO.FileInfo($path)
+        if (-not $file.Exists -or $file.Length -gt 2097152) { return 'stable' }
+        $identity = [IO.File]::ReadAllText($path, [Text.Encoding]::UTF8) | ConvertFrom-Json
+        $marker = $identity.PSObject.Properties['release_channel']
+        if ($null -ne $marker -and $marker.Value -ceq 'beta') { return 'beta' }
+    } catch { }
+    return 'stable'
+}
+
 function Get-NHTrackRuntime([string]$Original, [string]$Channel) {
-    # Stable falls back to the original installation; an empty beta track has no package.
+    # A track plays its selected update, else the original installation when it
+    # was published on that track. The other track starts empty.
     $name = Get-NHTrackSelectionName $Channel
-    if ($Channel -ceq 'stable') { return (Select-NHPortableRelease $Original $false).runtime }
+    $fallback = $null
+    if ((Get-NHPackageChannel $Original) -ceq $Channel) { $fallback = $Original }
     try {
         Assert-PlainPath $Original
-        if (-not (Test-Path -LiteralPath (Join-Path $Original 'BUILD-IDENTITY.json') -PathType Leaf)) { return $null }
+        if (-not (Test-Path -LiteralPath (Join-Path $Original 'BUILD-IDENTITY.json') -PathType Leaf)) { return $fallback }
         $store = Get-NHUpdateStore $Original
         Assert-PlainPath $store
         $selection = Join-Path $store $name
@@ -136,33 +161,22 @@ function Get-NHTrackRuntime([string]$Original, [string]$Channel) {
             return Get-NHSelectedUpdateRuntime $store (Read-NHSmallUpdateJson $selection)
         }
     } catch {
-        [Console]::Error.WriteLine('New Horizons: Selected beta update is unavailable.')
+        [Console]::Error.WriteLine('New Horizons: The selected ' + $Channel + ' update is unavailable.')
     }
-    return $null
+    return $fallback
 }
 
 function Select-NHPortableRelease([string]$Original, [bool]$ApplyRequest = $false) {
-    # Read-only selection. Retired in-game request.json files are never consumed.
-    $result = [PSCustomObject]@{ runtime = $Original; request = $null }
-    try {
-        Assert-PlainPath $Original
-        if (-not (Test-Path -LiteralPath (Join-Path $Original 'BUILD-IDENTITY.json') -PathType Leaf)) { return $result }
-        $store = Get-NHUpdateStore $Original
-        Assert-PlainPath $store
-        $selection = Join-Path $store 'current.json'
-        if (Test-Path -LiteralPath $selection -PathType Leaf) {
-            $result.runtime = Get-NHSelectedUpdateRuntime $store (Read-NHSmallUpdateJson $selection)
-        }
-    } catch {
-        [Console]::Error.WriteLine('New Horizons: Selected update is unavailable. Using the original installation.')
-    }
-    return $result
+    # Read-only selection of the original's own track. Retired in-game request.json
+    # files are never consumed.
+    return [PSCustomObject]@{ runtime = (Get-NHTrackRuntime $Original (Get-NHPackageChannel $Original)); request = $null }
 }
 
 # The selected package's launcher prints this token when its code loads.
 $script:NHLauncherSelfTestToken = 'NH_WINDOWS_PORTABLE_LAUNCHER_V2'
 
-function Test-NHLauncherSelfTest([string]$Runtime, [int]$TimeoutMilliseconds = 10000) {
+# A cold Windows PowerShell start with antivirus scans can take many seconds.
+function Test-NHLauncherSelfTest([string]$Runtime, [int]$TimeoutMilliseconds = 30000) {
     $operation = Join-Path $Runtime 'Player-Launcher-Operation.ps1'
     Assert-PlainPath $operation
     if (-not [IO.File]::Exists($operation)) { return $false }
@@ -180,33 +194,40 @@ function Test-NHLauncherSelfTest([string]$Runtime, [int]$TimeoutMilliseconds = 1
         $info.EnvironmentVariables.Remove($name)
     }
     $process = [Diagnostics.Process]::Start($info)
+    $clock = [Diagnostics.Stopwatch]::StartNew()
     try {
         $output = $process.StandardOutput.ReadToEndAsync()
         $null = $process.StandardError.ReadToEndAsync()
         if (-not $process.WaitForExit($TimeoutMilliseconds)) {
             try { $process.Kill() } catch { } # It may exit between the wait and the kill.
             $null = $process.WaitForExit(5000)
+            Write-UpdateLog ('Launcher self-test of ' + $Runtime + ' timed out after ' + $TimeoutMilliseconds + ' ms')
             return $false
         }
         $process.WaitForExit()
-        if ($process.ExitCode -ne 0 -or -not $output.Wait(5000)) { return $false }
-        return $output.Result.Trim() -ceq $script:NHLauncherSelfTestToken
+        $passed = $process.ExitCode -eq 0 -and $output.Wait(5000) -and $output.Result.Trim() -ceq $script:NHLauncherSelfTestToken
+        Write-UpdateLog ('Launcher self-test of ' + $Runtime + ' exited with code ' + $process.ExitCode + ' in ' +
+            $clock.ElapsedMilliseconds + ' ms; ' + $(if ($passed) { 'passed' } else { 'failed' }))
+        return $passed
     } finally {
         $process.Dispose()
     }
 }
 
 function Get-NHNewerLauncher([string]$Original) {
-    # Hand over to the launcher inside the selected stable update, so launcher
-    # improvements arrive with updates. Any doubt keeps this launcher.
+    # Hand over to the launcher inside the selected update of the original's own
+    # track, so launcher improvements arrive with updates. Any doubt keeps this
+    # launcher; an older release on the other track never takes over.
     try {
         $runtime = (Select-NHPortableRelease $Original $false).runtime
         if ($runtime -ieq $Original -or (Get-NHProductVersion $runtime) -le (Get-NHProductVersion $Original)) { return $null }
         $entry = Join-Path $runtime 'Start-New-Horizons.ps1'
         Assert-PlainPath $entry
         if (-not [IO.File]::Exists($entry) -or -not (Test-NHLauncherSelfTest $runtime)) { return $null }
+        Write-UpdateLog ('Handing over to the launcher of the selected update ' + (Get-NHProductVersionText $runtime))
         return $entry
     } catch {
+        Write-UpdateLog 'The selected update launcher is unavailable; keeping this launcher' $_
         return $null
     }
 }

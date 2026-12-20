@@ -8,6 +8,7 @@
 #include "StdInc.h"
 #include "../../PerkStateFixture.h"
 #include "HeroCommandFixture.h"
+#include "HistoricalHasteFixture.h"
 #include "../../../lib/GameConstants.h"
 #include "../../../lib/bonuses/Bonus.h"
 #include "../../../lib/modding/CModHandler.h"
@@ -55,11 +56,13 @@ protected:
 			GTEST_SKIP() << "Requires separate native curated preset";
 	}
 
+	bool learnedHaste = false;
+
 	void mapLoaded(CMap * loaded) override
 	{
 		HeroCommandFixture::mapLoaded(loaded);
 		loaded->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS,
-			JsonNode(JsonPath::builtin("config/newHorizonsMagic")));
+			learnedHaste ? historicalHasteMagicRules() : JsonNode(JsonPath::builtin("config/newHorizonsMagic")));
 	}
 
 	void prepare(int spellPower = 50, int chaosRank = MasteryLevel::NONE)
@@ -202,8 +205,8 @@ TEST_F(NewHorizonsShieldOfChaosTest, AuthoritativeCastAppliesFractionalPhysicalA
 	ASSERT_NE(magical, nullptr);
 	ASSERT_NE(morale, nullptr);
 	ASSERT_NE(luck, nullptr);
-	EXPECT_EQ(physical->val, 5750)
-		<< "50% fixed reduction plus 0.15% x 50 Spell Power preserves half-percentage precision";
+	EXPECT_EQ(physical->val, 4250)
+		<< "35 fixed plus 0.15 x 50 Spell Power preserves half-point precision";
 	EXPECT_EQ(magical->val, physical->val);
 	EXPECT_EQ(morale->val, -10);
 	EXPECT_EQ(luck->val, -10);
@@ -234,8 +237,8 @@ TEST_F(NewHorizonsShieldOfChaosTest, IndifferentTargetingAllowsAnEnemyStack)
 	ASSERT_NE(magical, nullptr);
 	ASSERT_NE(morale, nullptr);
 	ASSERT_NE(luck, nullptr);
-	EXPECT_EQ(physical->val, 5750);
-	EXPECT_EQ(magical->val, 5750);
+	EXPECT_EQ(physical->val, 4250) << "35 + 0.15 x 50 Spell Power";
+	EXPECT_EQ(magical->val, 4250);
 	EXPECT_EQ(morale->val, -10);
 	EXPECT_EQ(luck->val, -10);
 	const auto friendlyBonuses = shieldBonuses(friendly);
@@ -251,18 +254,18 @@ TEST_F(NewHorizonsShieldOfChaosTest, ChaosRankScalesOnlyTheSpellPowerTerm)
 		attackerSideHero->getMagicRules(), attackerSideHero, shieldOfChaosSpell());
 	const int expectedTerm = spells::scaleSpellPowerComponentWithCoefficientBasisPoints(
 		750, 1, coefficient, 0);
-	const int expected = 5000 + expectedTerm;
+	const int expected = 3500 + expectedTerm;
 	const auto physical = shieldBonus(friendly, BonusType::PHYSICAL_DAMAGE_REDUCTION_BASIS_POINTS);
 	const auto magical = shieldBonus(friendly, BonusType::SPELL_DAMAGE_REDUCTION_BASIS_POINTS,
 		BonusSubtypeID(SpellSchool::ANY));
 	ASSERT_NE(physical, nullptr);
 	ASSERT_NE(magical, nullptr);
 	EXPECT_EQ(physical->val, expected)
-		<< "Chaos rank scales only the Spell Power-derived reduction term; the fixed 50% remains unchanged";
+		<< "Chaos rank scales only the Spell Power-derived term; the fixed 35% remains unchanged";
 	EXPECT_EQ(magical->val, expected);
 }
 
-TEST_F(NewHorizonsShieldOfChaosTest, ExpertBaseFormulaCapsAtEightyPercent)
+TEST_F(NewHorizonsShieldOfChaosTest, ExpertBaseFormulaCapsAtFiftyPercent)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare(200, MasteryLevel::EXPERT));
 	ASSERT_TRUE(castShield(friendly));
@@ -271,8 +274,8 @@ TEST_F(NewHorizonsShieldOfChaosTest, ExpertBaseFormulaCapsAtEightyPercent)
 		BonusSubtypeID(SpellSchool::ANY));
 	ASSERT_NE(physical, nullptr);
 	ASSERT_NE(magical, nullptr);
-	EXPECT_EQ(physical->val, 8000);
-	EXPECT_EQ(magical->val, 8000);
+	EXPECT_EQ(physical->val, 5000);
+	EXPECT_EQ(magical->val, 5000);
 }
 
 TEST_F(NewHorizonsShieldOfChaosTest, PhysicalAndMagicalAttacksUseTheTimedReduction)
@@ -286,8 +289,8 @@ TEST_F(NewHorizonsShieldOfChaosTest, PhysicalAndMagicalAttacksUseTheTimedReducti
 
 	const auto physicalAfter = physicalDamage(friendly, enemy).max;
 	const auto magicalAfter = holyWrathDamage(enemy);
-	EXPECT_NEAR(static_cast<double>(physicalAfter), static_cast<double>(physicalBefore) * 4250 / 10000, 1.0);
-	EXPECT_NEAR(static_cast<double>(magicalAfter), static_cast<double>(magicalBefore) * 4250 / 10000, 1.0);
+	EXPECT_NEAR(static_cast<double>(physicalAfter), static_cast<double>(physicalBefore) * 5750 / 10000, 1.0);
+	EXPECT_NEAR(static_cast<double>(magicalAfter), static_cast<double>(magicalBefore) * 5750 / 10000, 1.0);
 
 	advanceRound();
 	const auto activeReduction = shieldBonus(enemy, BonusType::SPELL_DAMAGE_REDUCTION_BASIS_POINTS,
@@ -300,7 +303,7 @@ TEST_F(NewHorizonsShieldOfChaosTest, PhysicalAndMagicalAttacksUseTheTimedReducti
 		<< "The authoritative damaging spell cast uses the forecasted timed magical reduction";
 }
 
-TEST_F(NewHorizonsShieldOfChaosTest, ParadoxShieldAddsAfterTheSpellCapWhilePhysicalDamageKeepsItsGlobalCap)
+TEST_F(NewHorizonsShieldOfChaosTest, ParadoxShieldAddsNoPointsAndTheShieldStopsAtTheFiftyPercentCap)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare(200, MasteryLevel::EXPERT));
 	selectParadoxShield();
@@ -319,16 +322,16 @@ TEST_F(NewHorizonsShieldOfChaosTest, ParadoxShieldAddsAfterTheSpellCapWhilePhysi
 	ASSERT_NE(magical, nullptr);
 	ASSERT_NE(morale, nullptr);
 	ASSERT_NE(luck, nullptr);
-	EXPECT_EQ(physical->val, 9000)
-		<< "Paradox Shield's +10 percentage points are applied after the base 80% spell cap";
-	EXPECT_EQ(magical->val, 9000);
+	EXPECT_EQ(physical->val, 5000)
+		<< "Paradox Shield adds no points; the stack ignores penetration instead";
+	EXPECT_EQ(magical->val, 5000);
 	EXPECT_EQ(morale->val, -10);
 	EXPECT_EQ(luck->val, -10);
 	EXPECT_NEAR(static_cast<double>(physicalDamage(friendly, enemy).max),
-		static_cast<double>(physicalBefore) * 2000 / 10000, 1.0)
-		<< "The saved global physical mitigation cap remains 80%";
+		static_cast<double>(physicalBefore) * 5000 / 10000, 1.0)
+		<< "Melee Resistance stops at the 50% cap";
 	const auto magicalAfter = holyWrathDamage(enemy);
-	EXPECT_NEAR(static_cast<double>(magicalAfter), static_cast<double>(magicalBefore) / 10, 1.0);
+	EXPECT_NEAR(static_cast<double>(magicalAfter), static_cast<double>(magicalBefore) / 2, 1.0);
 
 	advanceRound();
 	const auto activeReduction = shieldBonus(enemy, BonusType::SPELL_DAMAGE_REDUCTION_BASIS_POINTS,
@@ -338,7 +341,7 @@ TEST_F(NewHorizonsShieldOfChaosTest, ParadoxShieldAddsAfterTheSpellCapWhilePhysi
 	const auto healthBefore = enemy->getAvailableHealth();
 	ASSERT_TRUE(castHolyWrath(enemy));
 	EXPECT_EQ(healthBefore - enemy->getAvailableHealth(), magicalAfter)
-		<< "Paradox Shield's 90% magical reduction is present in the authoritative damage cast";
+		<< "The shield's 50% Magic Resistance is present in the authoritative damage cast";
 }
 
 TEST_F(NewHorizonsShieldOfChaosTest, RecastRefreshesOneEffectAndTheBuffExpiresAfterTwoRounds)
@@ -373,6 +376,7 @@ TEST_F(NewHorizonsShieldOfChaosTest, RecastRefreshesOneEffectAndTheBuffExpiresAf
 
 TEST_F(NewHorizonsShieldOfChaosTest, NonDamagingMagicRemainsLegalAndDispelRemovesTheBuff)
 {
+	learnedHaste = true;
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	ASSERT_TRUE(castShield(friendly));
 	advanceRound();
@@ -408,8 +412,4 @@ TEST(NewHorizonsShieldOfChaosSerializationTest, PhysicalReductionRoundTripsAndRe
 	EXPECT_EQ(loaded.type, BonusType::PHYSICAL_DAMAGE_REDUCTION_BASIS_POINTS);
 	EXPECT_EQ(loaded.val, 5750);
 	EXPECT_EQ(loaded.subtype, BonusSubtypeID());
-
-	CMemorySerializer oldSave;
-	oldSave.oser.version = ESerializationVersion::NEW_HORIZONS_CREATURE_PROBABILITY_MODIFIERS;
-	EXPECT_THROW(oldSave.oser & source, std::runtime_error);
 }

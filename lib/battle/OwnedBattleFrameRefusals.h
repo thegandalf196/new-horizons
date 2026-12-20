@@ -26,6 +26,7 @@ public:
 	const CGTownInstance * getDefendedTown() const override { throw std::logic_error("Owned battle query is outside its captured scope: getDefendedTown"); }
 	EWallState getWallState(EWallPart partOfWall) const override { throw std::logic_error("Owned battle query is outside its captured scope: getWallState"); }
 	int32_t getWallStructuralHP(EWallPart partOfWall) const override { throw std::logic_error("Owned battle query is outside its captured scope: getWallStructuralHP"); }
+	int32_t getWallStructuralMaximumHP(EWallPart partOfWall) const override { throw std::logic_error("Owned battle query is outside its captured scope: getWallStructuralMaximumHP"); }
 	EGateState getGateState() const override { throw std::logic_error("Owned battle query is outside its captured scope: getGateState"); }
 	PlayerColor getSidePlayer(BattleSide side) const override { throw std::logic_error("Owned battle query is outside its captured scope: getSidePlayer"); }
 	const CArmedInstance * getSideArmy(BattleSide side) const override { throw std::logic_error("Owned battle query is outside its captured scope: getSideArmy"); }
@@ -39,6 +40,7 @@ public:
 	const newHorizonsCreatures::CreatureCategoryRules & getCreatureCategoryRules() const override { throw std::logic_error("Owned battle query is outside its captured scope: getCreatureCategoryRules"); }
 	bool getHeroCommandUsed(BattleSide side) const override { throw std::logic_error("Owned battle query is outside its captured scope: getHeroCommandUsed"); }
 	const HeroActionAllowanceState & getHeroActionAllowances(BattleSide side) const override { throw std::logic_error("Owned battle query is outside its captured scope: getHeroActionAllowances"); }
+	const MetamagicDoubleCastState & getMetamagicDoubleCastState(BattleSide side) const override { throw std::logic_error("Owned battle query is outside its captured scope: getMetamagicDoubleCastState"); }
 	const DoubleCommandState & getDoubleCommandState(BattleSide side) const override { throw std::logic_error("Owned battle query is outside its captured scope: getDoubleCommandState"); }
 	const PreCombatOrderState & getPreCombatOrderState(BattleSide side) const override { throw std::logic_error("Owned battle query is outside its captured scope: getPreCombatOrderState"); }
 	const BattleDeploymentState & getDeploymentState() const override { throw std::logic_error("Owned battle query is outside its captured scope: getDeploymentState"); }
@@ -53,6 +55,7 @@ public:
 	bool hasCompletedHeroSpellCast(BattleSide side) const override { throw std::logic_error("Owned battle query is outside its captured scope: hasCompletedHeroSpellCast"); }
 	int32_t getExtendSpellLastRound(BattleSide) const override { throw std::logic_error("Owned battle query is outside its captured scope: getExtendSpellLastRound"); }
 	bool hasCompletedHeroSpellLevel(BattleSide side, int32_t level) const override { throw std::logic_error("Owned battle query is outside its captured scope: hasCompletedHeroSpellLevel"); }
+	uint8_t getStaffbreakerStacks(BattleSide side) const override { throw std::logic_error("Owned battle query is outside its captured scope: getStaffbreakerStacks"); }
 	const newHorizonsCrossSchoolFormula::State & getCrossSchoolFormulaState(BattleSide side) const override { throw std::logic_error("Owned battle query is outside its captured scope: getCrossSchoolFormulaState"); }
 	int32_t getCastSpells(BattleSide side) const override { throw std::logic_error("Owned battle query is outside its captured scope: getCastSpells"); }
 	int32_t getEnchanterCounter(BattleSide side) const override { throw std::logic_error("Owned battle query is outside its captured scope: getEnchanterCounter"); }

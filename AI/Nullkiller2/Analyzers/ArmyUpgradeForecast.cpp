@@ -2,6 +2,7 @@
 #include "../StdInc.h"
 #include "ArmyManager.h"
 #include "../Helpers/LeadershipEvaluation.h"
+#include "../../../lib/entities/hero/HardLeadershipAdmission.h"
 #include "../../../lib/entities/hero/NewHorizonsLeadership.h"
 #include "../../../lib/mapObjects/CGHeroInstance.h"
 #include "../../../lib/mapObjects/CGDwelling.h"
@@ -10,9 +11,22 @@ namespace NK2AI
 {
 namespace
 {
-bool acceptsUpgrade(const CGHeroInstance * hero, SlotID slot, CreatureID creature, int count)
+bool acceptsUpgrade(const CGHeroInstance * hero, const CCreatureSet & army, SlotID slot, CreatureID creature, int count)
 {
-	return !hero || newHorizonsHeroes::armySlotAccepts(hero, slot, creature, count);
+	if(!hero)
+		return true;
+	if(!newHorizonsHeroes::armySlotAccepts(hero, slot, creature, count))
+		return false;
+	if(!newHorizonsHeroes::hardLeadership::active(*hero))
+		return true;
+
+	// The supplied army can be a planned transfer. Check its actual composition
+	// and preserve the server's distinction between existing and new overflow.
+	const auto before = newHorizonsHeroes::hardLeadership::slotsOf(army);
+	auto after = before;
+	std::erase_if(after, [slot](const auto & entry) { return entry.slot == slot; });
+	after.push_back({slot, creature, count});
+	return newHorizonsHeroes::hardLeadership::evaluate(*hero, before, after).accepted();
 }
 }
 
@@ -23,7 +37,7 @@ std::vector<StackUpgradeInfo> ArmyManager::getHillFortUpgrades(const CCreatureSe
 	{
 		const auto initial = stack->getCreatureID();
 		auto upgrades = initial.toCreature()->upgrades;
-		std::erase_if(upgrades, [&](CreatureID target) { return !acceptsUpgrade(carrier, slot, target, stack->getCount()); });
+		std::erase_if(upgrades, [&](CreatureID target) { return !acceptsUpgrade(carrier, *army, slot, target, stack->getCount()); });
 		if(upgrades.empty()) continue;
 		const auto strongest = *vstd::maxElementByFun(upgrades, [&](CreatureID id)
 			{ return leadershipAI::stackPower(carrier, id, stack->getCount(), army); });
@@ -47,7 +61,7 @@ std::vector<StackUpgradeInfo> ArmyManager::getDwellingUpgrades(const CCreatureSe
 		auto upgrades = initial.toCreature()->upgrades;
 		std::erase_if(upgrades, [&](CreatureID target)
 		{
-			return !acceptsUpgrade(carrier, slot, target, stack->getCount())
+			return !acceptsUpgrade(carrier, *army, slot, target, stack->getCount())
 				|| !std::ranges::any_of(dwelling->creatures, [target](const auto & row) { return vstd::contains(row.second, target); });
 		});
 		if(upgrades.empty()) continue;

@@ -3,6 +3,7 @@
  * License: GNU General Public License v2.0 or later; see license.txt.
  */
 #include "StdInc.h"
+#include "../OriginalDataRequirement.h"
 #include "../../lib/bonuses/BonusParameters.h"
 #include "../../lib/bonuses/Limiters.h"
 #include "../../lib/bonuses/Propagators.h"
@@ -180,43 +181,6 @@ TEST(NewHorizonsRealityWarpPlannerTest, RecalculatesKnownCasterHostilityAndPrese
 		<< "Planning must not rewrite the source snapshot's target-relative hostility";
 }
 
-TEST(NewHorizonsRealityWarpPlannerTest, BonusCasterOwnerSerializationIsVersionedAndRejectsLossyDownsave)
-{
-	Bonus source(BonusDuration::N_TURNS, BonusType::MORALE, BonusSource::SPELL_EFFECT,
-		-3, BonusSourceID(SpellID(SpellID::SORROW)));
-	source.turnsRemain = 2;
-	source.appliedByEnemy = true;
-	source.spellCasterOwner = PlayerColor(1);
-
-	CMemorySerializer current;
-	current.oser.version = ESerializationVersion::CURRENT;
-	current.iser.version = ESerializationVersion::CURRENT;
-	current.oser & source;
-	Bonus currentCopy;
-	current.iser & currentCopy;
-	EXPECT_EQ(currentCopy.spellCasterOwner, PlayerColor(1));
-	EXPECT_TRUE(currentCopy.appliedByEnemy);
-	EXPECT_EQ(currentCopy.turnsRemain, 2);
-
-	Bonus legacySource(BonusDuration::N_TURNS, BonusType::MORALE, BonusSource::SPELL_EFFECT,
-		-1, BonusSourceID(SpellID(SpellID::SORROW)));
-	legacySource.turnsRemain = 4;
-	legacySource.appliedByEnemy = true;
-	CMemorySerializer previous;
-	previous.oser.version = ESerializationVersion::NEW_HORIZONS_RECRUITMENT_PACT_STATE;
-	previous.iser.version = ESerializationVersion::NEW_HORIZONS_RECRUITMENT_PACT_STATE;
-	previous.oser & legacySource;
-	Bonus previousCopy;
-	previous.iser & previousCopy;
-	EXPECT_EQ(previousCopy.spellCasterOwner, PlayerColor::CANNOT_DETERMINE);
-	EXPECT_TRUE(previousCopy.appliedByEnemy);
-	EXPECT_EQ(previousCopy.turnsRemain, 4);
-
-	CMemorySerializer unsupportedDownsave;
-	unsupportedDownsave.oser.version = ESerializationVersion::NEW_HORIZONS_RECRUITMENT_PACT_STATE;
-	EXPECT_THROW(unsupportedDownsave.oser & source, std::runtime_error);
-	EXPECT_TRUE(unsupportedDownsave.extractBuffer().empty());
-}
 
 namespace
 {
@@ -231,6 +195,7 @@ JsonNode hypnotizedBonusConfig()
 
 TEST(NewHorizonsRealityWarpPlannerTest, HypnotizeHealthCeilingSurvivesParserJsonAndCurrentWireRoundTrip)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	constexpr int64_t capturedHealthCeiling = 9007199254740993LL;
 	auto config = hypnotizedBonusConfig();
 	config["addInfo"]["maximumTargetHealth"].Integer() = capturedHealthCeiling;
@@ -264,6 +229,7 @@ TEST(NewHorizonsRealityWarpPlannerTest, HypnotizeHealthCeilingSurvivesParserJson
 
 TEST(NewHorizonsRealityWarpPlannerTest, HypnotizeParserRejectsMalformedCapturedHealthCeilings)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	auto floatingCeiling = hypnotizedBonusConfig();
 	floatingCeiling["addInfo"]["maximumTargetHealth"].Float() = 9007199254740992.0;
 	EXPECT_THROW(JsonUtils::parseBonus(floatingCeiling), std::runtime_error);
@@ -279,6 +245,7 @@ TEST(NewHorizonsRealityWarpPlannerTest, HypnotizeParserRejectsMalformedCapturedH
 
 TEST(NewHorizonsRealityWarpPlannerTest, LegacyHypnotizeWithoutHealthCeilingRemainsReadable)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	const auto legacy = JsonUtils::parseBonus(hypnotizedBonusConfig());
 	ASSERT_NE(legacy, nullptr);
 	ASSERT_EQ(legacy->type, BonusType::HYPNOTIZED);

@@ -15,10 +15,6 @@
 #include "IMapRendererContext.h"
 #include "mapHandler.h"
 
-#include "../CPlayerInterface.h"
-#include "../CServerHandler.h"
-#include "../GameInstance.h"
-#include "../Client.h"
 #include "../GameEngine.h"
 #include "render/CAnimation.h"
 #include "render/Canvas.h"
@@ -191,9 +187,9 @@ void MapRendererTerrain::renderTile(IMapRendererContext & context, Canvas & targ
 {
 	const TerrainTile & mapTile = context.getMapTile(coordinates);
 
-	int32_t terrainIndex = mapTile.getTerrainID().getNum();
-	int32_t imageIndex = mapTile.terView;
-	int32_t rotationIndex = mapTile.extTileFlags % 4;
+	const int32_t terrainIndex = mapTile.getTerrainID().getNum();
+	const int32_t imageIndex = mapTile.terView;
+	const int32_t rotationIndex = mapTile.extTileFlags % 4;
 
 	int groupCount = storage.groupCount(terrainIndex, rotationIndex, imageIndex);
 	const auto & image = storage.find(terrainIndex, rotationIndex, imageIndex, groupCount > 1 ? context.terrainImageIndex(groupCount) : 0);
@@ -692,76 +688,6 @@ uint8_t MapRendererObjects::checksum(IMapRendererContext & context, const int3 &
 	return result;
 }
 
-MapRendererOverlay::MapRendererOverlay()
-	: imageGrid(ENGINE->renderHandler().loadImage(ImagePath::builtin("debug/grid"), EImageBlitMode::COLORKEY))
-	, imageBlocked(ENGINE->renderHandler().loadImage(ImagePath::builtin("debug/blocked"), EImageBlitMode::COLORKEY))
-	, imageVisitable(ENGINE->renderHandler().loadImage(ImagePath::builtin("debug/visitable"), EImageBlitMode::COLORKEY))
-	, imageSpellRange(ENGINE->renderHandler().loadImage(ImagePath::builtin("debug/spellRange"), EImageBlitMode::COLORKEY))
-	, imageEvent(ENGINE->renderHandler().loadAnimation(AnimationPath::builtin("AVZevnt0"), EImageBlitMode::COLORKEY)->getImage(0))
-	, imageGrail(ENGINE->renderHandler().loadAnimation(AnimationPath::builtin("AVZgrail"), EImageBlitMode::COLORKEY)->getImage(0))
-	, grailPos(GAME->server().client->gameState().getMap().grailPos)
-{
-}
-
-void MapRendererOverlay::renderTile(IMapRendererContext & context, Canvas & target, const int3 & coordinates)
-{
-	if(context.showGrid())
-		target.draw(imageGrid, Point(0,0));
-
-	if(GAME->interface()->cb->getStartInfo()->extraOptionsInfo.cheatsAllowed && (context.showVisitable() || context.showBlocked() || context.showInvisible()))
-	{
-		bool blocking = false;
-		bool visitable = false;
-
-		for(const auto & objectID : context.getObjects(coordinates))
-		{
-			const auto * object = context.getObject(objectID);
-
-			if(object->ID == Obj::EVENT && context.showInvisible())
-				target.draw(imageEvent, Point(0,0));
-			
-			if(grailPos == coordinates && context.showInvisible())
-				target.draw(imageGrail, Point(0,0));
-
-			if(context.objectTransparency(objectID, coordinates) > 0 && !context.isActiveHero(object))
-			{
-				visitable |= object->visitableAt(coordinates);
-				blocking |= object->blockingAt(coordinates);
-			}
-		}
-
-		if (context.showBlocked() && blocking)
-			target.draw(imageBlocked, Point(0,0));
-		if (context.showVisitable() && visitable)
-			target.draw(imageVisitable, Point(0,0));
-	}
-
-	if (context.showSpellRange(coordinates))
-		target.draw(imageSpellRange, Point(0,0));
-}
-
-uint8_t MapRendererOverlay::checksum(IMapRendererContext & context, const int3 & coordinates)
-{
-	uint8_t result = 0;
-
-	if (context.showVisitable())
-		result += 1;
-
-	if (context.showBlocked())
-		result += 2;
-
-	if (context.showGrid())
-		result += 4;
-
-	if (context.showSpellRange(coordinates))
-		result += 8;
-
-	if (context.showInvisible())
-		result += 16;
-
-	return result;
-}
-
 MapRendererPath::MapRendererPath()
 	: pathNodes(ENGINE->renderHandler().loadAnimation(AnimationPath::builtin("ADAG"), EImageBlitMode::SIMPLE))
 {
@@ -887,6 +813,7 @@ void MapRenderer::prepareFrame(IMapRendererContext & context)
 {
 	rendererPath.prepareFrame(context);
 	rendererObjects.prepareFrame();
+	governorBorder.prepareFrame(context);
 }
 
 MapRenderer::TileChecksum MapRenderer::getTileChecksum(IMapRendererContext & context, const int3 & coordinates)
@@ -903,6 +830,7 @@ MapRenderer::TileChecksum MapRenderer::getTileChecksum(IMapRendererContext & con
 	}
 
 	const bool visible = context.isVisible(coordinates);
+	result[8] = governorBorder.checksum(coordinates);
 
 	// Neighbour visibility costs eight queries and is only consulted for hidden tiles, so it is
 	// skipped for the common case of a visible one - which the old code built and discarded.
@@ -962,8 +890,9 @@ void MapRenderer::renderTile(IMapRendererContext & context, Canvas & target, con
 		rendererObjects.renderTile(context, target, coordinates);
 		rendererPath.renderTile(context, target, coordinates);
 		rendererOverlay.renderTile(context, target, coordinates);
-
 		if(!visible)
 			rendererFow.renderTile(context, target, coordinates, *neighborInfo);
 	}
+	// Own jurisdiction is a surface overlay; fog still hides terrain and objects.
+	governorBorder.draw(target, coordinates);
 }

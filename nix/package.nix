@@ -114,7 +114,6 @@ in {
       tbb
       vulkan-headers
       libxkbcommon
-      onnxruntime
       python3
       pkg-config
       libsquish

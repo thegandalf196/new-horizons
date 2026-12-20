@@ -11,7 +11,9 @@
 #include "../battle/CBattleInfoCallback.h"
 #include "../battle/IBattleState.h"
 #include "../battle/ConsecratedArms.h"
+#include "../battle/resistance/ResistanceAttack.h"
 #include "../mapObjects/CGHeroInstance.h"
+#include "../entities/hero/NewHorizonsAcademySpecialties.h"
 namespace newHorizonsMetamagic
 {
 namespace
@@ -92,11 +94,12 @@ bool hasResistibleCreatureAffliction(const spells::Mechanics & mechanics)
 		&& mechanics.getSpell() && !mechanics.getSpell()->isDamage();
 }
 
-int normalResistanceBasisPoints(const spells::Mechanics & mechanics, const battle::Unit * recipient)
+namespace
 {
-	if(!recipient || !mechanics.battle() || explicitlyIrresistible(mechanics)) return 0;
+int combinedResistanceBasisPoints(const spells::Mechanics & mechanics, const battle::Unit * recipient)
+{
 	const auto * callback = mechanics.battle();
-	const int base = std::clamp(callback->battleGetMagicResistance(recipient), 0, 100) * 100;
+	const int base = std::clamp(callback->battleGetMagicResistanceBasisPoints(recipient), 0, 10000);
 	const auto * spell = mechanics.getSpell();
 	if(hasResistibleCreatureAffliction(mechanics)
 		&& callback->battleGetOwner(recipient) != callback->sideToPlayer(mechanics.getEffectCasterSide()))
@@ -110,6 +113,40 @@ int normalResistanceBasisPoints(const spells::Mechanics & mechanics, const battl
 		|| callback->battleGetOwner(recipient) == callback->sideToPlayer(mechanics.getEffectCasterSide())) return base;
 	const auto prayer = consecratedArms::prayerValues(*recipient, consecratedArms::Prayer::STEADFAST_SOUL);
 	return prayer.resistanceBP > 0 && base < 7500 ? std::min(7500, base + prayer.resistanceBP) : base;
+}
+
+/// Spellcraft policy 2 Precise Casting: the caster's own hostile hero spells halve the
+/// single combined resistance chance. A complete resistance remains a targeting ban.
+bool halvedByPreciseCasting(const spells::Mechanics & mechanics, const battle::Unit & recipient)
+{
+	const auto * hero = mechanics.getHeroCaster();
+	const auto * spell = mechanics.getSpell();
+	return hero && spell && !spell->isCreatureAbility() && mechanics.isGenuineHeroCast()
+		&& !mechanics.isRunicReflectionShare()
+		&& mechanics.battle()->battleGetOwner(&recipient) != mechanics.battle()->sideToPlayer(mechanics.getEffectCasterSide())
+		&& newHorizonsHeroes::usesResistancePreciseCasting(hero->getPerkState().getRules())
+		&& hero->hasActivePerk(std::string(newHorizonsMagic::SPELLCRAFT_SKILL),
+			std::string(newHorizonsMagic::SPELLCRAFT_PRECISE_CASTING));
+}
+}
+
+int halvedResistanceBasisPoints(int resistanceBP)
+{
+	if(resistanceBP <= 0 || resistanceBP >= 10000) return resistanceBP;
+	// Whole-percent chances stay whole percents so the ordinary d100 roll and
+	// Runic reflection bands keep their native granularity; halves round down.
+	return resistanceBP % 100 == 0 ? resistanceBP / 200 * 100 : resistanceBP / 2;
+}
+
+int normalResistanceBasisPoints(const spells::Mechanics & mechanics, const battle::Unit * recipient)
+{
+	if(!recipient || !mechanics.battle() || explicitlyIrresistible(mechanics)) return 0;
+	// Under the Resistance rules nothing is rejected by chance, so the prayers
+	// that add to the chance add to nothing either.
+	if(const auto * state = mechanics.battle()->getBattle(); state && resistance::rulesActive(state->getMagicRules()))
+		return 0;
+	const int combined = combinedResistanceBasisPoints(mechanics, recipient);
+	return halvedByPreciseCasting(mechanics, *recipient) ? halvedResistanceBasisPoints(combined) : combined;
 }
 
 int normalResistancePercent(const spells::Mechanics & mechanics, const battle::Unit * recipient)
@@ -172,7 +209,10 @@ int friendlyDamagePercent(const spells::Mechanics & mechanics)
 	{
 		if(nativeRules::hasMetamagicPerk(hero, nativeRules::MetamagicPerk::SpellSculpting)) return 0;
 		const auto * rules = nativeRules::metamagicRules(hero);
-		const int reduction = rules ? rules->friendlyReductionPercent(nativeRules::metamagicSkillRank(hero)) : 0;
+		// The retired Metamagic core's rank value or Astral's Spell Sculptor level curve; a
+		// world never captures both, and the larger reduction applies.
+		const int reduction = std::max(rules ? rules->friendlyReductionPercent(nativeRules::metamagicSkillRank(hero)) : 0,
+			newHorizonsHeroes::spellSculptorPercent(hero));
 		if(reduction > 0 && ((spell->isDamage() && !singleTargetSpell(mechanics)) || spell->isPersistent()
 			|| newHorizonsMagic::isLandMine(spell->getId()) || newHorizonsMagic::isFireWall(spell->getId())))
 			return 100 - reduction;
@@ -181,9 +221,9 @@ int friendlyDamagePercent(const spells::Mechanics & mechanics)
 	{
 		const auto captured = mechanics.getCapturedMdrPenetration();
 		if(captured["spellSculpting"].isBool() && captured["spellSculpting"].Bool()) return 0;
+		// Metamagic ranks retain 70/55/40; Spell Sculptor retains 50-90 (10-50% reduction).
 		const auto & factor = captured["metamagicFriendlyDamagePercent"];
-		if(factor.getType() == JsonNode::JsonType::DATA_INTEGER
-			&& (factor.Integer() == 70 || factor.Integer() == 55 || factor.Integer() == 40))
+		if(factor.getType() == JsonNode::JsonType::DATA_INTEGER && factor.Integer() >= 40 && factor.Integer() <= 99)
 			return static_cast<int>(factor.Integer());
 	}
 	return 100;

@@ -96,6 +96,12 @@ class BattleWindow : public InterfaceObjectConfigurable
 	void toggleStickyQuickSpellVisibility();
 	void createStickyHeroInfoWindows();
 	void refreshHeroBattleStatus(BattleSide side);
+	/// Double Cast follow-up cue: spellbook button highlight and one log line per offer.
+	void updateDoubleCastCue();
+	uint32_t announcedDoubleCastOffer = 0;
+	bool doubleCastCueShown = false;
+	bool ambushWaitArtShown = false; ///< Sylvan Ambush Wait button art is loaded.
+	bool holdingDefendArtShown = false; ///< Holding battlement Defend button art is loaded.
 	int heroBattleStatusHeight(BattleSide side) const;
 	void createQuickSpellWindow();
 	void createTimerInfoWindows();
@@ -157,6 +163,8 @@ public:
 
 	/// Get mouse-hovered battle queue unit ID if any found
 	std::optional<uint32_t> getQueueHoveredUnitId();
+	/// Height the embedded queue covers at the top of the battlefield, or 0
+	int embeddedQueueHeight() const;
 
 	void activate() override;
 	void deactivate() override;
@@ -185,4 +193,13 @@ public:
 
 	/// ends battle with autocombat
 	void endWithAutocombat();
+	/// Hands a confirmed early end-with-autocombat request over at the player's activation.
+	void resumeEndWithAutocombat();
+
+private:
+	/// Confirms ending with autocombat; a confirmation made before the player's turn waits for it.
+	void confirmEndWithAutocombat();
+	void startEndWithAutocombat();
+	void endOpeningWithKey(EShortcut key);
+	bool endWithAutocombatPending = false;
 };

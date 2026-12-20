@@ -13,6 +13,9 @@
 #include "../bonuses/BonusSelector.h"
 void BattleInfo::nextTurn(uint32_t unitId, BattleUnitTurnReason reason)
 {
+	if(reason == BattleUnitTurnReason::ACTIVATION_READY)
+		return;
+	pendingActivationInputSerial = -1;
 	retireRelinquishedDreadCavalry(unitId, reason);
 	activeStack = unitId;
 	if(reason == BattleUnitTurnReason::CRISIS_ORDER || reason == BattleUnitTurnReason::CRISIS_RESUME)
@@ -20,6 +23,7 @@ void BattleInfo::nextTurn(uint32_t unitId, BattleUnitTurnReason reason)
 	if(reason == BattleUnitTurnReason::ACTION_REJECTED
 		|| reason == BattleUnitTurnReason::MASTER_GATE_CONTINUATION
 		|| reason == BattleUnitTurnReason::PURSUIT_CONTINUATION
+		|| reason == BattleUnitTurnReason::POST_MOVE_CONTINUATION
 		|| reason == BattleUnitTurnReason::DREAD_CAVALRY_CONTINUATION
 		|| reason == BattleUnitTurnReason::RANGED_ATTACK_CONTINUATION)
 		return;
@@ -27,9 +31,11 @@ void BattleInfo::nextTurn(uint32_t unitId, BattleUnitTurnReason reason)
 	CStack * st = getStack(activeStack);
 	if(battleBeginsActivation(st, reason))
 	{
-		const bool sylvanRedeploy = st->defended() && !st->armorerLastStandDefending;
+		const bool sylvanRedeploy = st->holding() && !st->armorerLastStandDefending;
 		newHorizonsSerpentsEmbrace::releaseBindings(*this, unitId);
-		st->moraleExtraActivation = moraleExtraDamagePercent != 100 && reason == BattleUnitTurnReason::MORALE;
+		// Second Wind can interrupt an earned Morale action before the unit spends it.
+		const bool resumingMorale = reason == BattleUnitTurnReason::TURN_QUEUE && st->moraleExtraActivation && !st->movedThisRound;
+		st->moraleExtraActivation = moraleExtraDamagePercent != 100 && (reason == BattleUnitTurnReason::MORALE || resumingMorale);
 		newHorizonsHeroicSpirit::beginActivation(*st, reason);
 		const auto vanguard = newHorizonsPrismaticVanguard::activationPlan(*this, *st, reason);
 		if(!vanguard.remove.empty()) st->removeBonuses(CSelector(newHorizonsPrismaticVanguard::isEffect));
@@ -91,4 +97,22 @@ void BattleInfo::nextTurn(uint32_t unitId, BattleUnitTurnReason reason)
 			battleGetOwnerHero(st), st, reason));
 
 	st->afterGetsTurn(reason);
+}
+
+
+void BattleInfo::prepareActivationInput()
+{
+	const auto * actor = battleGetUnitByID(activeStack);
+	if(pendingActivationInputSerial >= 0 || !actor || !actor->alive() || actor->isGhost())
+		throw std::runtime_error("Invalid activation input preparation");
+	pendingActivationInputSerial = activationSerial;
+}
+
+void BattleInfo::completeActivationInput(uint32_t unitId, int32_t expectedSerial)
+{
+	const auto * unit = battleGetUnitByID(unitId);
+	if(activeStack != unitId || !unit || !unit->alive() || unit->isGhost()
+		|| expectedSerial != activationSerial || pendingActivationInputSerial != expectedSerial)
+		throw std::runtime_error("Stale activation input readiness");
+	pendingActivationInputSerial = -1;
 }

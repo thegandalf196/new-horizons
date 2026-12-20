@@ -75,7 +75,7 @@ TEST_F(NewHorizonsReclaimerFixture, CompleteOrdinaryHeroBatchWinsBeforeEnhancedO
 }
 TEST_F(NewHorizonsReclaimerFixture, EnhancedNearestOssuaryIsChosenOnlyWhenHeroCannotAcceptEitherBatch)
 {
-	fullArmy(*attackerSideHero, false);
+	ASSERT_NO_FATAL_FAILURE(fullArmy(*attackerSideHero, false));
 	const auto selected = newHorizonsNecromancy::selectRaisedArmyDelivery(*attackerSideHero, owner(), plans());
 	ASSERT_TRUE(selected);
 	EXPECT_EQ(selected->army, nearTown->getUpperArmy());
@@ -84,7 +84,7 @@ TEST_F(NewHorizonsReclaimerFixture, EnhancedNearestOssuaryIsChosenOnlyWhenHeroCa
 }
 TEST_F(NewHorizonsReclaimerFixture, OssuaryOrdinaryFallbackKeepsEntireRemainderAndDoesNotSearchFarther)
 {
-	fullArmy(*attackerSideHero, false);
+	ASSERT_NO_FATAL_FAILURE(fullArmy(*attackerSideHero, false));
 	fullArmy(*nearTown, true); // Town Skeleton count is unbounded; it has no free Zombie slot.
 	const auto ordinary = newHorizonsNecromancy::selectRaisedArmyDelivery(*attackerSideHero, owner(), plans());
 	ASSERT_TRUE(ordinary);
@@ -112,6 +112,9 @@ TEST_F(NewHorizonsReclaimerFixture, ActualOssuaryPerkIsRequiredByAuthoritativePr
 	EXPECT_FALSE(attackerSideHero->hasActivePerk(newHorizonsNecromancy::SKILL_ID,
 		newHorizonsNecromancy::DARK_CONVERSION_ID));
 	EXPECT_FALSE(attackerSideHero->hasActivePerk(newHorizonsNecromancy::SKILL_ID,
+		newHorizonsNecromancy::OSSUARY_ID));
+	// Vidomina's accepted Corpse Preservation start cannot authorize Ossuary delivery.
+	EXPECT_TRUE(attackerSideHero->hasActivePerk(newHorizonsNecromancy::SKILL_ID,
 		newHorizonsNecromancy::CORPSE_PRESERVATION_ID));
 }
 TEST_F(NewHorizonsReclaimerFixture, BothZombieSourcesHaveDistinctActualExplanationCounts)

@@ -5,7 +5,6 @@
 #include "StdInc.h"
 #include "../../PerkTestSetup.h"
 #include "BattleTestFixture.h"
-#include "../../../AI/BattleAI/StackWithBonuses.h"
 #include "../../../lib/CSkillHandler.h"
 #include "../../../lib/GameConstants.h"
 #include "../../../lib/GameLibrary.h"
@@ -22,7 +21,6 @@
 #include "../../../server/CGameHandler.h"
 #include "../../../server/battles/BattleProcessor.h"
 #include <vcmi/Environment.h>
-#include "../../../AI/BattleAI/HypotheticBattle.h"
 
 namespace
 {
@@ -233,30 +231,6 @@ TEST_F(NewHorizonsEncircledDoomTest, UnselectedAndNonFlankCategoriesNeverGainPre
 	EXPECT_TRUE(checkedFront);
 }
 
-TEST_F(NewHorizonsEncircledDoomTest, DetachedContactMovementChangesActualDamageOnlyInBranch)
-{
-	prepare();
-	addFlanker();
-	second = contact(0);
-	ASSERT_NE(second, nullptr);
-	EncircledDoomEnvironment environment(gameState());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	auto parent = std::make_shared<HypotheticBattle>(&environment, callback);
-	auto branch = std::make_shared<HypotheticBattle>(&environment, parent);
-	BattleAttackInfo attack(branch->getForUpdate(first->unitId()).get(),
-		branch->getForUpdate(target->unitId()).get(), 0, false);
-	const auto enhanced = branch->calculateDmgRange(attack).damage;
-	ASSERT_EQ(branch->battleEncircledDoomDamagePercent(attack), 10);
-	branch->getForUpdate(second->unitId())->setPosition(BattleHex(20));
-	EXPECT_EQ(branch->battleEncircledDoomDamagePercent(attack), 0);
-	const auto ordinary = branch->calculateDmgRange(attack).damage;
-	EXPECT_GT(enhanced.min, ordinary.min);
-	EXPECT_GT(enhanced.max, ordinary.max);
-	BattleAttackInfo parentAttack(parent->getForUpdate(first->unitId()).get(),
-		parent->getForUpdate(target->unitId()).get(), 0, false);
-	EXPECT_EQ(parent->battleEncircledDoomDamagePercent(parentAttack), 10);
-	EXPECT_EQ(battle()->battleEncircledDoomDamagePercent(flank()), 10);
-}
 
 TEST_F(NewHorizonsEncircledDoomTest, HostileControlAndFormationFightingRemoveQualification)
 {

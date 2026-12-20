@@ -1,6 +1,8 @@
 /* Part of VCMI / New Horizons. GPL v2.0 or later; see license.txt. */
 #pragma once
 #include "../../lib/battle/NewHorizonsSylvanTactics.h"
+#include "../../lib/battle/NewHorizonsSylvanTacticsRevision.h"
+#include "../../lib/battle/NewHorizonsSylvanAmbush.h"
 #include "../../lib/battle/CPlayerBattleCallback.h"
 #include "../../lib/battle/IBattleState.h"
 #include "../../lib/CStack.h"
@@ -56,14 +58,16 @@ inline newHorizonsBattleStatus::SylvanLuckStackStatus currentSylvanLuckStatus(
 inline std::vector<std::string> formatCurrentRows(
 	const std::vector<std::pair<std::string, int>> & observedProtection,
 	const std::vector<std::pair<std::string, int>> & ownerSpeed,
-	bool ownerPerksVisible, int initiative)
+	bool ownerPerksVisible, int initiative, bool fleetfootAfterWait = false)
 {
 	std::vector<std::string> result;
 	for(const auto & [name, percent] : observedProtection)
-		result.push_back(name + ": " + std::to_string(percent) + "% ranged creature-damage protection (current).");
+		result.push_back(name + ": +" + std::to_string(percent) + "% Ranged Resistance (current).");
 	if(ownerPerksVisible)
 		for(const auto & [name, speed] : ownerSpeed)
-			result.push_back(name + ": +" + std::to_string(speed) + " Speed (current).");
+			result.push_back(name + ": +" + std::to_string(speed)
+				+ (name == "Fleetfoot" && fleetfootAfterWait
+					? " Speed after Waiting, until this stack's resumed activation ends." : " Speed (current)."));
 	if(initiative < 0)
 		result.push_back("Disruptive Strike: " + std::to_string(initiative)
 			+ "% Initiative until this stack's next activation.");
@@ -80,6 +84,7 @@ inline std::vector<std::string> currentRows(const CPlayerBattleCallback & battle
 	const auto observedProtection = newHorizonsSylvanTactics::rangedProtectionContributions(battle, unit);
 	std::vector<std::pair<std::string, int>> ownerSpeed;
 	bool ownerPerksVisible = false;
+	bool fleetfootAfterWait = false;
 	const auto side = battle.playerToSide(battle.battleGetOwner(unit));
 	if(side == BattleSide::ATTACKER || side == BattleSide::DEFENDER)
 	{
@@ -87,9 +92,20 @@ inline std::vector<std::string> currentRows(const CPlayerBattleCallback & battle
 		const auto * hero = battle.battleGetFightingHero(side);
 		ownerPerksVisible = newHorizonsSylvanTactics::enabled(hero);
 		if(ownerPerksVisible)
+		{
 			ownerSpeed = newHorizonsSylvanTactics::speedContributions(battle, unit);
+			fleetfootAfterWait = battle.getBattle()->getSylvanLuckState(side).tactics.fleetfootAfterWait;
+		}
 	}
-	return formatCurrentRows(observedProtection, ownerSpeed, ownerPerksVisible,
-		battle.battleSylvanTacticsInitiativePercent(unit));
+	auto rows = formatCurrentRows(observedProtection, ownerSpeed, ownerPerksVisible,
+		battle.battleSylvanTacticsInitiativePercent(unit), fleetfootAfterWait);
+	if(const int rounds = newHorizonsSylvanAmbush::huntingPackRoundsRemaining(battle, unit))
+		// Four lines of the status cell: keep it under about 100 characters.
+		rows.push_back("Hunting Pack: the ambusher's Rampart creatures deal +15% damage to this stack "
+			+ std::string(rounds == 1 ? "this round." : "this round and the next."));
+	// Policy 4 effects are observed recipient markers, like Covering Fire.
+	for(auto & row : newHorizonsSylvanTacticsRevision::statusRows(unit))
+		rows.push_back(std::move(row));
+	return rows;
 }
 }

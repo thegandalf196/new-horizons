@@ -17,6 +17,8 @@
 #include "../bonuses/BonusSelector.h"
 #include "../spells/MagicalDamageReduction.h"
 #include "../spells/IncomingMagicalDamage.h"
+#include "../spells/MagicHitForCast.h"
+#include "resistance/ResistanceMath.h"
 #include <limits>
 #include <stdexcept>
 
@@ -26,6 +28,11 @@ int64_t adjustDamage(const CBattleInfoCallback & battle, const battle::Unit & ta
 {
 	if(rawDamage <= 0)
 		return 0;
+
+	// Under the Resistance rules the one Magic Resistance replaces every
+	// reduction below; the vulnerability stays, and Resistance comes last.
+	if(const auto resisted = resistance::magicResistanceForAbility(battle, target))
+		return resistance::applyToDamage(spells::applyIncomingMagicalDamageModifier(target, rawDamage), *resisted);
 
 	if(!battle.battleUsesNewHorizonsMultiplicativeMDR())
 		return spells::adjustUnmitigatedMagicalDamage(target, rawDamage);
@@ -65,14 +72,22 @@ int64_t adjustDamage(const CBattleInfoCallback & battle, const battle::Unit & ta
 	if(perkReduction > 0)
 		reductionSourcesBasisPoints.push_back(perkReduction);
 
-	const auto mitigated = spells::calculateMagicalDamageReductionBasisPoints(
-		rawDamage, reductionSourcesBasisPoints, spells::targetMdrPenetrations(target)).damageWithPenetration;
+	const auto mitigated = spells::applyMagicalProtectionShred(target, rawDamage, spells::calculateMagicalDamageReductionBasisPoints(
+		rawDamage, reductionSourcesBasisPoints, spells::targetMdrPenetrations(target)).damageWithPenetration);
 	return spells::applyIncomingMagicalDamageModifier(target, mitigated);
+}
+int64_t adjustIntrinsicOnlyDamage(const CBattleInfoCallback & battle, const battle::Unit & target, int64_t rawDamage)
+{
+	if(const auto resisted = resistance::magicResistanceForAbility(battle, target))
+		return rawDamage <= 0 ? 0 : resistance::applyToDamage(spells::applyIncomingMagicalDamageModifier(target, rawDamage), *resisted);
+	// Without the Resistance rules the older call answers, whatever the amount.
+	return spells::adjustUnmitigatedMagicalDamage(target, rawDamage);
 }
 bool fireImmune(const battle::Unit & target)
 {
 	const BonusSubtypeID fire(SpellSchool::FIRE);
-	if(target.hasBonusOfType(BonusType::SPELL_SCHOOL_IMMUNITY, fire)
+	if(spells::immuneToElementDamage(target, SpellDamageElement::FIRE)
+		|| target.hasBonusOfType(BonusType::SPELL_SCHOOL_IMMUNITY, fire)
 		|| target.hasBonusOfType(BonusType::NEGATIVE_EFFECTS_IMMUNITY, fire)
 		|| target.hasBonusOfType(BonusType::NEGATIVE_EFFECTS_IMMUNITY, BonusSubtypeID(SpellSchool::ANY)))
 		return true;
@@ -94,9 +109,14 @@ int64_t adjustFireDamage(const FireDamageContext & context, const battle::Unit &
 		throw std::runtime_error("Creature burn requires captured multiplicative magical damage reduction");
 	if(target.isInvincible() || fireImmune(target))
 		return 0;
+	// Under the Resistance rules the one Magic Resistance replaces the older
+	// reductions and is applied last, just before the cap.
+	const auto resisted = context.magicResistanceBasisPoints(target);
 	std::vector<int> reductions;
 	for(const auto school : {SpellSchool::FIRE, SpellSchool::ANY})
 	{
+		if(resisted)
+			break;
 		const auto percentReductions = target.getBonusesOfType(BonusType::SPELL_DAMAGE_REDUCTION, BonusSubtypeID(school));
 		for(const auto & bonus : *percentReductions)
 			if(bonus->val > 0)
@@ -106,18 +126,21 @@ int64_t adjustFireDamage(const FireDamageContext & context, const battle::Unit &
 			if(bonus->val > 0)
 				reductions.push_back(std::clamp(bonus->val, 0, 10'000));
 	}
-	for(const int value : {target.intrinsicMagicalDamageReductionPercent() * 100,
-		context.holdTheLineReductionBasisPoints(target),
-		context.perkReductionBasisPoints(target)})
-		if(value > 0)
-			reductions.push_back(std::clamp(value, 0, 10'000));
-	int64_t result = spells::calculateMagicalDamageReductionBasisPoints(rawDamage, reductions,
-		spells::targetMdrPenetrations(target)).damageWithPenetration;
+	if(!resisted)
+		for(const int value : {target.intrinsicMagicalDamageReductionPercent() * 100,
+			context.holdTheLineReductionBasisPoints(target),
+			context.perkReductionBasisPoints(target)})
+			if(value > 0)
+				reductions.push_back(std::clamp(value, 0, 10'000));
+	int64_t result = resisted ? rawDamage : spells::applyMagicalProtectionShred(target, rawDamage, spells::calculateMagicalDamageReductionBasisPoints(
+		rawDamage, reductions, spells::targetMdrPenetrations(target)).damageWithPenetration);
 	if(target.getPhantomIntegrity() > 0)
 		result = result > std::numeric_limits<int64_t>::max() / 2
 			? std::numeric_limits<int64_t>::max() : result * 2;
-	result = spells::applyIncomingElementalDamageModifier(target, SpellDamageElement::FIRE, result);
+	result = spells::applyIncomingElementalDamageModifier(target, SpellDamageElement::FIRE, result, resisted.has_value());
 	result = spells::applyIncomingMagicalDamageModifier(target, result);
+	if(resisted)
+		result = resistance::applyToDamage(result, *resisted);
 	const int cap = target.valOfBonuses(BonusType::DAMAGE_RECEIVED_CAP);
 	return cap > 0 ? std::min<int64_t>(result, static_cast<int64_t>(target.getMaxHealth()) * cap / 100) : result;
 }
@@ -139,6 +162,10 @@ int64_t adjustFireDamage(const CBattleInfoCallback & battle, const battle::Unit 
 		int perkReductionBasisPoints(const battle::Unit & unit) const override
 		{
 			return callback.battleGetPerkMagicalReductionBasisPoints(&unit);
+		}
+		std::optional<int32_t> magicResistanceBasisPoints(const battle::Unit & unit) const override
+		{
+			return resistance::magicResistanceForAbility(callback, unit, SpellDamageElement::FIRE);
 		}
 	};
 	const CallbackContext context(battle);

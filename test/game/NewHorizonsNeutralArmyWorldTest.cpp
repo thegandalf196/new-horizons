@@ -3,12 +3,13 @@
  * License: GNU General Public License v2.0 or later; see license.txt
  */
 #include "StdInc.h"
+#include "../OriginalDataRequirement.h"
 #include "../mock/TinyMapGameTest.h"
-#include "../HistoricalFactionPerkRules.h"
 #include "../hero/HistoricalCapabilityRules.h"
 #include "../mock/GameHandlerTestServer.h"
 #include "../server/battles/FullGameSnapshotTypes.h"
 #include "../../lib/GameSettings.h"
+#include "../../lib/caravan/Caravan.h"
 #include "../../lib/bonuses/NativeBonusGraphAccess.h"
 #include "../../lib/GameLibrary.h"
 #include "../../lib/gameState/QuestInfo.h"
@@ -49,23 +50,6 @@ auto bytes(const Value & value)
 	return memory.extractBuffer();
 }
 
-template<typename Value>
-void rejectsOldPrefix(const Value & value)
-{
-	CMemorySerializer memory;
-	memory.oser.version = ESerializationVersion::NEW_HORIZONS_SORCERY_REVISION;
-	try
-	{
-		memory.oser & value;
-		FAIL() << "Expected neutral-size compatibility rejection";
-	}
-	catch(const std::runtime_error & error)
-	{
-		EXPECT_NE(std::string(error.what()).find("Reduced neutral army size"), std::string::npos);
-	}
-	EXPECT_TRUE(memory.extractBuffer().empty());
-}
-
 std::shared_ptr<CGameState> restoredWorld(std::vector<std::byte> saved)
 {
 	auto result = std::make_shared<CGameState>();
@@ -78,7 +62,7 @@ class NewHorizonsNeutralArmyWorldTest : public TinyMapGameTest
 {
 protected:
 	int percent = 50;
-	bool historicalPerkPolicy = false;
+	bool historicalWorld = false;
 	Services * gameServices() override { return LIBRARY; }
 	void configureWorldInitialization(StartInfo &, GameRandomizer & rng) const override { rng.setSeed(1337); }
 	void mapLoaded(CMap * loaded) override
@@ -88,13 +72,25 @@ protected:
 		loaded->overrideGameSetting(EGameSettings::CREATURES_RECRUITMENT_GROWTH_PERCENT, JsonNode(100));
 		loaded->overrideGameSetting(option, JsonNode(percent));
 		loaded->overrideGameSetting(EGameSettings::CREATURES_NEUTRAL_LEADERSHIP_CALIBRATION, JsonNode());
-		if(historicalPerkPolicy)
+		if(historicalWorld)
 		{
-			// Explicit authored raw-1151 fixture: no later faction/reroll policies.
-			auto perks = historicalFactionPerkRules(loaded->getSettings().getValue(EGameSettings::HEROES_NEW_HORIZONS_PERKS));
-			perks.Struct().erase("connoisseurPolicy");
-			perks.setOverrideFlag(true);
-			loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS, perks);
+			// Keep the actual 1151 writer independent of later command, perk and town policies.
+			loaded->overrideGameSetting(EGameSettings::COMBAT_HERO_COMMANDS, JsonNode());
+			loaded->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, JsonNode());
+			loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, JsonNode());
+			loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS, JsonNode());
+			loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_CAPABILITIES, historicalCapabilityRulesV4());
+			loaded->overrideGameSetting(EGameSettings::TOWNS_GOVERNORS, JsonNode(false));
+			loaded->overrideGameSetting(EGameSettings::TOWNS_DEVELOPMENT_PREREQUISITES, JsonNode(false));
+			JsonNode emptyRules;
+			emptyRules.Struct();
+			loaded->overrideGameSetting(EGameSettings::TOWNS_GOVERNOR_RULES, emptyRules);
+			loaded->overrideGameSetting(EGameSettings::TOWNS_SPECIALIZATIONS, emptyRules);
+			// An explicit new-game Caravans request would itself need a newer format.
+			JsonNode rules;
+			rules["enabled"].Bool() = false;
+			rules["dailyMovement"].Integer() = caravans::DEFAULT_DAILY_MOVEMENT;
+			loaded->overrideGameSetting(EGameSettings::CARAVANS_RULES, rules);
 		}
 		for(auto * pile : loaded->getObjects<CGResource>())
 			for(int slot = 0; slot < 7; ++slot)
@@ -111,6 +107,11 @@ protected:
 			.town({25, 25, 0}, FactionID::CASTLE, PlayerColor::NEUTRAL).townGarrison({{troop(), 7}})
 			.dwelling({8, 17, 0}, MapObjectSubID(56), PlayerColor::NEUTRAL);
 		startWithMap(std::move(builder));
+		if(historicalWorld)
+		{
+			ASSERT_FALSE(gameState()->getCaravanSettings().enabled);
+			useHistoricalTavernPrices();
+		}
 	}
 	template<typename Army>
 	std::shared_ptr<Army> initialArmy(CMap & isolated, PlayerColor owner, int count)
@@ -187,16 +188,10 @@ TEST_F(NewHorizonsNeutralArmyWorldTest, InitialTaxonomyPreservesPlayerPrisonerRe
 	EXPECT_EQ(bytes(dynamic_cast<CRandomGenerator &>(*getRNG())), rngBefore);
 }
 
-TEST_F(NewHorizonsNeutralArmyWorldTest, SaveReloadResaveDoesNotHalveAgainAndOldEnvelopesRejectBeforePrefix)
+TEST_F(NewHorizonsNeutralArmyWorldTest, SaveReloadResaveDoesNotHalveAgain)
 {
-	historicalPerkPolicy = true; // Unrelated later policies must not mask the neutral-size guard.
+	historicalWorld = true;
 	ASSERT_NO_FATAL_FAILURE(prepare());
-	rejectsOldPrefix(dynamic_cast<const GameSettings &>(map()->getSettings()));
-	rejectsOldPrefix(*map());
-	rejectsOldPrefix(*gameState());
-	LobbyStartGame start;
-	start.initializedGameState = gameState();
-	rejectsOldPrefix(start);
 	auto restored = restoredWorld(gameState()->saveToMemory());
 	EXPECT_EQ(newHorizonsNeutralArmies::percentage(restored->getSettings()), 50);
 	const auto * monster = restored->getMap().getObjects<CGCreature>().front();
@@ -207,12 +202,41 @@ TEST_F(NewHorizonsNeutralArmyWorldTest, SaveReloadResaveDoesNotHalveAgainAndOldE
 	EXPECT_EQ(reread->getMap().getObjects<CGResource>().front()->getStackCount(SlotID(0)), 4);
 }
 
-TEST(NewHorizonsNeutralArmySerialization, DefaultWorldAndUninitializedLobbyWritersAcceptOldAndCurrentFormats)
+using NewHorizonsNeutralArmySerialization = vcmiTestData::OriginalDataTest;
+
+TEST_F(NewHorizonsNeutralArmySerialization, DefaultWorldAndUninitializedLobbyWritersAcceptOldAndCurrentFormats)
 {
 	for(const auto version : {ESerializationVersion::NEW_HORIZONS_SORCERY_REVISION, ESerializationVersion::CURRENT})
 	{
+		const auto readMissingCaravans = [version](CGameState & state)
+		{
+			// Only mutable, test-owned empty worlds reach this helper. Their public getter
+			// exposes a read-only view, even to the historical field reader.
+			CMemorySerializer historical;
+			historical.iser.version = version;
+			auto & settings = const_cast<caravans::Settings &>(state.getCaravanSettings());
+			caravans::serializeState(historical.iser, settings, state.nextCaravanId,
+				state.caravans, state.caravanGovernorDispatches);
+			ASSERT_FALSE(state.getCaravanSettings().enabled);
+		};
 		CGameState empty;
-		EXPECT_NO_THROW(empty.validateNeutralArmySizeSerialization(false));
+		if(version < ESerializationVersion::NEW_HORIZONS_CARAVANS)
+		{
+			ASSERT_TRUE(empty.getCaravanSettings().enabled);
+			CMemorySerializer incompatible;
+			incompatible.oser.version = version;
+			try
+			{
+				incompatible.oser & empty;
+				FAIL() << "Expected present-day caravan defaults to reject the old format";
+			}
+			catch(const std::runtime_error & error)
+			{
+				EXPECT_STREQ(error.what(), "Cannot discard caravan state in an older world format");
+			}
+			EXPECT_TRUE(incompatible.extractBuffer().empty());
+			ASSERT_NO_FATAL_FAILURE(readMissingCaravans(empty));
+		}
 		CMemorySerializer worldBytes;
 		worldBytes.oser.version = version;
 		EXPECT_NO_THROW(worldBytes.oser & empty);
@@ -225,7 +249,8 @@ TEST(NewHorizonsNeutralArmySerialization, DefaultWorldAndUninitializedLobbyWrite
 
 		LobbyStartGame uninitialized;
 		uninitialized.initializedGameState = std::make_shared<CGameState>();
-		EXPECT_NO_THROW(uninitialized.validateNeutralArmySizeSerialization(false));
+		if(version < ESerializationVersion::NEW_HORIZONS_CARAVANS)
+			ASSERT_NO_FATAL_FAILURE(readMissingCaravans(*uninitialized.initializedGameState));
 		CMemorySerializer lobbyBytes;
 		lobbyBytes.oser.version = version;
 		EXPECT_NO_THROW(lobbyBytes.oser & uninitialized);
@@ -571,7 +596,7 @@ TEST_F(NewHorizonsNeutralCalibrationWorldTest, RefillUsesCapturedCurveAndPreserv
 
 TEST_F(NewHorizonsNeutralArmyWorldTest, LegacyDisabledWorldKeepsPercentageAndOrdinaryGrowthAfterResave)
 {
-	historicalPerkPolicy = true;
+	historicalWorld = true;
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	auto restored = calibratedRoundTrip(*gameState(), ESerializationVersion::NEW_HORIZONS_ORDINARY_COMBAT_SPECIALTIES);
 	auto reread = calibratedRoundTrip(*restored);
@@ -616,7 +641,7 @@ TEST_F(NewHorizonsNeutralCalibrationWorldTest, HundredPercentUsesCalibratedBasel
 
 TEST_F(NewHorizonsNeutralArmyWorldTest, HistoricalWireAbsenceResavesAndRefillsWithoutCalibration)
 {
-	historicalPerkPolicy = true;
+	historicalWorld = true;
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	// A null override is omitted from the settings payload. This is actual wire
 	// absence, distinct from an explicitly captured disabled calibration row.
@@ -817,7 +842,7 @@ TEST_F(NewHorizonsNeutralCalibrationWorldTest, CurrentReplaySnapshotKeepsVersion
 TEST_F(NewHorizonsNeutralArmyWorldTest, HistoricalReplayOriginRejectsWhileCurrentDisabledCaptureResavesUnchanged)
 {
 	ASSERT_GE(ESerializationVersion::CURRENT, ESerializationVersion::NEW_HORIZONS_LEADERSHIP_NEUTRAL_CALIBRATION);
-	historicalPerkPolicy = true;
+	historicalWorld = true;
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	// Current disabled captures and installed defaults both use stock counts.
 	// The raw old payload has its true origin and must fail replay admission.

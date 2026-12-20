@@ -3,6 +3,7 @@
  * License: GNU General Public License v2.0 or later; see license.txt
  */
 #include "StdInc.h"
+#include "NewHorizonsDungeonCreatureSpecialties.h"
 #include "NewHorizonsAerialSupremacy.h"
 #include "NewHorizonsParalyzingGaze.h"
 #include "Unit.h"
@@ -98,7 +99,8 @@ std::optional<Bonus> pending(const battle::Unit & target)
 bool qualifiesAttack(const CBattleInfoCallback & battle, const battle::Unit * source,
 	const battle::Unit * primary, bool ranged, bool physical, bool secondary)
 {
-	if(!source || !primary || !ranged || !physical || secondary || !source->creatureId().hasValue())
+	if(!source || !primary || (!ranged && !newHorizonsDungeonCreatures::mutatedBrood(battle, *source))
+		|| !physical || secondary || !source->creatureId().hasValue())
 		return false;
 	const auto key = source->unitType()->getJsonKey();
 	if((key != "core:beholder" && key != "core:evilEye")

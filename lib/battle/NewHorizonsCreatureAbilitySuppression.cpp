@@ -9,6 +9,7 @@
  */
 #include "StdInc.h"
 #include "NewHorizonsCreatureAbilitySuppression.h"
+#include "UnitHotStatsQuery.h"
 #include "../bonuses/BonusList.h"
 #include "../bonuses/BonusSelector.h"
 
@@ -59,6 +60,7 @@ bool isBaseSuppressedType(const BonusType type)
 		case BonusType::HP_REGENERATION:
 		case BonusType::LONG_WEAPON:
 		case BonusType::MAGIC_MIRROR:
+		case BonusType::MAGIC_SHOT:
 		case BonusType::MANA_CHANNELING:
 		case BonusType::MANA_DRAIN:
 		case BonusType::MULTIHEX_ENEMY_ATTACK:
@@ -98,7 +100,6 @@ bool isMindbreakerSuppressedType(const BonusType type)
 		case BonusType::HATES_TRAIT:
 		case BonusType::JOUSTING:
 		case BonusType::NO_DISTANCE_PENALTY:
-		case BonusType::NO_MELEE_PENALTY:
 		case BonusType::NO_WALL_PENALTY:
 		case BonusType::PERCENTAGE_DAMAGE_BOOST:
 		case BonusType::REVENGE:
@@ -108,9 +109,8 @@ bool isMindbreakerSuppressedType(const BonusType type)
 			return false;
 	}
 }
-}
 
-int32_t suppressionLevel(const battle::Unit & unit)
+int32_t computeSuppressionLevel(const battle::Unit & unit)
 {
 	if(!unit.mayHaveBonusType(BonusType::CREATURE_ABILITY_SUPPRESSION)) return 0;
 	static const CSelector markerSelector = Selector::type()(BonusType::CREATURE_ABILITY_SUPPRESSION);
@@ -132,6 +132,16 @@ int32_t suppressionLevel(const battle::Unit & unit)
 	}
 
 	return level;
+}
+}
+
+int32_t suppressionLevel(const battle::Unit & unit)
+{
+	// Every status and bonus query of a unit starts here; reuse the answer.
+	return battle::hotStat(unit, battle::HotStat::SUPPRESSION_LEVEL, [&unit]()
+	{
+		return computeSuppressionLevel(unit);
+	});
 }
 
 bool isSuppressed(const Bonus & bonus, const int32_t level)

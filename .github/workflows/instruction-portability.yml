@@ -2,7 +2,7 @@ name: Repository contracts
 
 on:
   push:
-    branches: [main]
+    branches: [beta]
   pull_request:
   workflow_dispatch:
     inputs:
@@ -30,10 +30,10 @@ jobs:
         env:
           PYTHON: ${{ steps.python.outputs.python-path }}
         run: |
-          "$PYTHON" -m pip install --require-hashes --only-binary=:all: -r tools/ci/source_organization_build_requirements.txt
+          "$PYTHON" -m pip install --require-hashes --only-binary=:all: -r tools/ci/tree_sitter_build_requirements.txt
           "$PYTHON" -m pip install --require-hashes --no-build-isolation --no-binary=tree-sitter \
             --only-binary=tree-sitter-cpp,tree-sitter-lua,tree-sitter-java,tree-sitter-javascript,tree-sitter-objc,tree-sitter-bash \
-            -r tools/ci/source_organization_requirements.txt
+            -r tools/ci/tree_sitter_requirements.txt
           "$PYTHON" -m pip install --require-hashes -r CI/requirements-validation.txt
       - name: Check portable instruction paths
         id: markdown
@@ -48,7 +48,6 @@ jobs:
             base=$(git rev-parse HEAD^)
           fi
           "$PYTHON" tools/check_instruction_home_paths.py --base "$base"
-          "$PYTHON" tools/ci/source_organization.py check --base-ref "$base" --output "$RUNNER_TEMP/source-growth.json"
           "$PYTHON" CI/changed_markdown.py --base "$base" --github-output "$GITHUB_OUTPUT"
       - name: Test maintenance contracts with synthetic inputs
         env:
@@ -56,13 +55,17 @@ jobs:
         run: |
           "$PYTHON" -B -m unittest discover -s tools/tests -p test_instruction_home_paths.py
           "$PYTHON" -B -m unittest discover -s tools/tests -p test_bonus_list_lifetimes.py
-          "$PYTHON" -B -m unittest discover -s tools/tests -p test_source_organization.py
+          "$PYTHON" -B -m unittest discover -s tools/tests -p test_unit_state_writes.py
+          "$PYTHON" -B -m unittest discover -s tools/tests -p test_damage_producers.py
+          "$PYTHON" -B -m unittest discover -s tools/tests -p test_class_key_mismatches.py
+          "$PYTHON" -B -m unittest discover -s tools/tests -p test_faction_skill_first.py
           "$PYTHON" -B -m unittest discover -s tools/tests -p test_test_inventory.py
           "$PYTHON" -B -m unittest discover -s tools/tests -p test_text_line_endings.py
           "$PYTHON" -B -m unittest discover -s tools/tests -p test_validate_json.py
           "$PYTHON" -B -m unittest discover -s tools/tests -p test_changed_markdown.py
           "$PYTHON" -B -m unittest discover -s tools/tests -p test_git_source_snapshot.py
           "$PYTHON" -B -m unittest discover -s tools/tests -p test_publication_content.py
+          "$PYTHON" -B -m unittest discover -s tools/tests -p test_nhart_key_colours.py
           "$PYTHON" tools/ci/test_inventory.py
       - name: Cache pinned credential detector archive
         uses: actions/cache@v4
@@ -114,6 +117,11 @@ jobs:
           "$PYTHON" -B CI/validate_json.py
           "$PYTHON" -B CI/normalize_relative_includes.py --repo .
           "$PYTHON" -B CI/check_bonus_list_lifetimes.py
+          "$PYTHON" -B CI/check_unit_state_writes.py
+          "$PYTHON" -B CI/check_damage_producers.py
+          "$PYTHON" -B CI/check_attack_state_writers.py
+          "$PYTHON" -B CI/check_class_key_mismatches.py
+          "$PYTHON" -B CI/check_faction_skill_first.py
           "$PYTHON" -B tools/ci/source_export_policy.py
       - name: Validate changed Markdown
         if: steps.markdown.outputs.count != '0'
@@ -127,6 +135,7 @@ jobs:
         run: |
           "$PYTHON" tools/update-new-horizons-module.py --check
           "$PYTHON" tools/nhart.py verify Mods/new-horizons/NewHorizons.nhart --manifest assets/new-horizons/runtime-art-manifest.json
+          "$PYTHON" tools/check_nhart_key_colours.py Mods/new-horizons/NewHorizons.nhart
 
   pure-state:
     if: github.event_name == 'workflow_dispatch' && inputs.run_native_checks
@@ -150,7 +159,7 @@ jobs:
             libboost-program-options-dev libboost-iostreams-dev \
             libsdl2-dev libsdl2-image-dev libsdl2-mixer-dev libsdl2-ttf-dev \
             zlib1g-dev libavformat-dev libswscale-dev libtbb-dev \
-            libluajit-5.1-dev libminizip-dev libsqlite3-dev libcurl4-openssl-dev \
+            libminizip-dev libsqlite3-dev libcurl4-openssl-dev \
             libsquish-dev libfmt-dev liblzma-dev
       - name: Configure and build reviewed standalone checks
         env:

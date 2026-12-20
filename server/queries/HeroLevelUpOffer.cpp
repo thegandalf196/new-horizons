@@ -27,11 +27,19 @@
 #include "HeroLevelUpOffer.h"
 #include "../../lib/callback/GameRandomizer.h"
 
-CHeroLevelUpDialogQuery::CHeroLevelUpDialogQuery(CGameHandler * owner, const HeroLevelUp & Hlu, const CGHeroInstance * Hero):
+CHeroLevelUpDialogQuery::CHeroLevelUpDialogQuery(CGameHandler * owner, const HeroLevelUp & Hlu,
+	const CGHeroInstance * Hero, bool generatedLevelUp):
 	CDialogQuery(owner, TYPE), hero(Hero)
 {
 	hlu = Hlu;
 	addPlayer(hero->tempOwner);
+	const auto & rules = hero->getPerkState().getRules();
+	if(generatedLevelUp && newHorizonsHeroes::usesPerkRules(rules)
+		&& !newHorizonsHeroes::usesPersistentHeroProgression(rules) && hasOptionalPolicy()
+		&& !hlu.skills.empty() && hlu.perks.empty() && hlu.perkOfferSeed == 0
+		&& !hlu.perkOnly && !hlu.restoredOffer && hlu.fourOffers.empty() && hlu.replacesQueryID == QueryID::NONE
+		&& hlu.heroId == hero->id && hlu.player == hero->getOwner() && hlu.reachedLevel == hero->level + 1)
+		issuedSkillCards = hlu.skills;
 	if(newHorizonsHeroes::usesPersistentHeroProgression(hero->getPerkState().getRules()))
 	{
 		hlu.queryID = queryID;
@@ -93,6 +101,13 @@ bool CHeroLevelUpDialogQuery::hasValidOffer() const
 			&& hlu.perks == hero->getPerkState().nextRequiredPerkOffer([this](const std::string & skill)
 				{ return hero->getPerkSkillRank(skill); });
 	}
+	// The server prepared a skill-only transaction. A fresh lottery here
+	// could invent perks which were never offered and reject a valid reply.
+	if(issuedSkillCards)
+		return !issuedSkillCards->empty() && hlu.skills == *issuedSkillCards
+			&& hlu.perks.empty() && hlu.perkOfferSeed == 0 && hlu.fourOffers.empty()
+			&& !hlu.perkOnly && !hlu.restoredOffer && hlu.replacesQueryID == QueryID::NONE
+			&& hlu.heroId == hero->id && hlu.player == hero->getOwner() && hlu.queryID == queryID;
 	return hlu.perks == hero->getPerkState().prepareOffer([this](const std::string & skill)
 		{ return hero->getPerkSkillRank(skill); }, hlu.perkOfferSeed, perkWeightContext());
 }
@@ -172,6 +187,8 @@ bool CHeroLevelUpDialogQuery::requestReroll(PlayerColor player, size_t skillInde
 	replacement.queryID = ++gh->QID;
 	queryID = replacement.queryID;
 	hlu = std::move(replacement);
+	if(issuedSkillCards)
+		*issuedSkillCards = hlu.skills;
 	gh->sendAndApply(hlu);
 	gh->rememberHeroProgressionOffer(hlu);
 	hlu.replacesQueryID = QueryID::NONE;
@@ -215,10 +232,13 @@ void CHeroLevelUpDialogQuery::refreshChoicesBeforePrompt()
 			&& (!rerollCandidates(0).empty() || !rerollCandidates(1).empty());
 		return; // Keep the original four draws; inspection never rerolls a group.
 	}
-	std::erase_if(hlu.skills, [this](SecondarySkill skill)
+	const auto invalidSkill = [this](SecondarySkill skill)
 	{
 		return !newHorizonsHeroes::isValidLevelUpSkillChoice(gh->gameInfo(), hero, skill);
-	});
+	};
+	std::erase_if(hlu.skills, invalidSkill);
+	if(issuedSkillCards)
+		std::erase_if(*issuedSkillCards, invalidSkill);
 
 	if(newHorizonsHeroes::usesPerkRules(hero->getPerkState().getRules()))
 	{

@@ -8,75 +8,12 @@
  */
 #include "StdInc.h"
 #include "HeroCommandFixture.h"
+#include "HistoricalBattleSpellRoster.h"
 #include "../../../lib/modding/CModHandler.h"
 #include "../../../lib/spells/BattleSpellMechanics.h"
 #include "../../../lib/spells/CSpell.h"
 #include "../../../lib/spells/ISpellMechanics.h"
 #include "../../../lib/spells/NewHorizonsMagic.h"
-
-namespace
-{
-JsonNode magicRulesForVersion(int version)
-{
-	JsonNode rules(JsonPath::builtin("config/newHorizonsMagic"));
-	if(version == newHorizonsMagic::CURRENT_RULESET_VERSION)
-		return rules;
-
-	rules["rulesetVersion"].Integer() = version;
-	rules.Struct().erase("schoolRankPowerCoefficientPercent");
-	rules.Struct().erase("spellcraftEfficiencyPercent");
-	for(auto & [name, spell] : rules["spells"].Struct())
-	{
-		(void)name;
-		spell.Struct().erase("selectedPlacement");
-		spell.Struct().erase("rawSpellPowerPerPatch");
-		spell.Struct().erase("earthquake");
-		spell.Struct().erase("structures");
-		spell.Struct().erase("heroAccess");
-		spell.Struct().erase("restoration");
-		if(spell.Struct().contains("variant"))
-		{
-			spell.Struct().erase("variant");
-			spell["active"].Bool() = false;
-		}
-	}
-	if(version == newHorizonsMagic::DIRECT_DAMAGE_RULESET_VERSION)
-	{
-		newHorizonsMagic::validateRules(rules);
-		return rules;
-	}
-
-	rules.Struct().erase("spellPoints");
-	rules.Struct().erase("mageGuildGeneration");
-	rules.Struct().erase("physicalDamageReductionCapPercent");
-	rules.Struct().erase("warcasting");
-	auto & spells = rules["spells"].Struct();
-	for(auto it = spells.begin(); it != spells.end();)
-	{
-		if(it->first.starts_with(GameConstants::NEW_HORIZONS_MOD_SCOPE + ':'))
-			it = spells.erase(it);
-		else
-			++it;
-	}
-	for(auto & [factionId, faction] : rules["factions"].Struct())
-	{
-		(void)factionId;
-		faction["major"] = faction["preferredA"];
-		faction["minor"] = faction["preferredB"];
-		faction.Struct().erase("preferredA");
-		faction.Struct().erase("preferredB");
-	}
-	for(auto & [name, spell] : rules["spells"].Struct())
-	{
-		(void)name;
-		spell.Struct().erase("active");
-		spell.Struct().erase("directDamage");
-		spell.Struct().erase("cureAfflictions");
-	}
-	newHorizonsMagic::validateRules(rules);
-	return rules;
-}
-}
 
 class NewHorizonsBerserkProfileTest : public HeroCommandFixture
 {
@@ -97,7 +34,9 @@ protected:
 	void mapLoaded(CMap * map) override
 	{
 		HeroCommandFixture::mapLoaded(map);
-		map->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, magicRulesForVersion(magicVersion));
+		const auto rules = historicalBattleSpells::savedRoster(*map, magicVersion);
+		ASSERT_NO_THROW(newHorizonsMagic::validateRules(rules));
+		map->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, rules);
 	}
 
 	void prepare()

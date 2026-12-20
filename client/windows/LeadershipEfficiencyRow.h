@@ -30,14 +30,25 @@ inline std::string percentText(double efficiency)
 	return oneDecimal(percent) + "%";
 }
 
+/// The same percentage without its decimal, for a row too narrow for it;
+/// rounded down, so a value below full efficiency still never reads 100%.
+inline std::string wholePercentText(double efficiency)
+{
+	if(efficiency >= 1.0)
+		return "100%";
+	return std::to_string(std::clamp(static_cast<int>(std::floor(efficiency * 100.0)), 0, 99)) + "%";
+}
+
 struct Row
 {
 	std::string value;
 	std::string help;
 };
 
-inline Row describe(int64_t count, int64_t capacity, double efficiency)
+inline Row describe(int64_t count, int64_t capacity, double efficiency, bool bypassed = false)
 {
+	if(bypassed)
+		return {"100%", "{Leadership bypass is enabled.}\n\nAll creatures contribute their full damage regardless of stack size."};
 	if(efficiency >= 1.0 || count <= capacity)
 	{
 		return {"100%",
@@ -58,5 +69,13 @@ inline Row describe(int64_t count, int64_t capacity, double efficiency)
 		+ " creatures' worth of damage.\n\n"
 		"{Result:} " + oneDecimal(total) + " creatures' worth of damage. {" + percent + " efficiency} compares that with what all "
 		+ std::to_string(count) + " would deal at full strength. Adding creatures still increases total damage and health."};
+}
+
+/// The value of the Hard Leadership "Maximum Stack" row: the stack's count of
+/// its maximum, "5/8", also over the limit; the bare maximum when the window
+/// shows a creature without an army stack, such as a recruit view.
+inline std::string hardMaximumText(int64_t count, int64_t maximum, bool hasStack)
+{
+	return hasStack ? std::to_string(count) + "/" + std::to_string(maximum) : std::to_string(maximum);
 }
 }

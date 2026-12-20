@@ -77,8 +77,14 @@
 			"image": "AdvMap.pcx",
 			"area": {
 				"left": 7,
-				"bottom": 0,
+				"bottom": 12,
 				"width": 44,
+				"height": 47
+			},
+			"sourceArea": {
+				"left": 0,
+				"bottom": 0,
+				"right": 0,
 				"height": 47
 			}
 		},
@@ -88,8 +94,14 @@
 			"image": "AdvMap.pcx",
 			"area": {
 				"left": 51,
-				"bottom": 0,
+				"bottom": 12,
 				"right": 244,
+				"height": 47
+			},
+			"sourceArea": {
+				"left": 51,
+				"bottom": 0,
+				"width": 100,
 				"height": 47
 			}
 		},
@@ -98,6 +110,12 @@
 			"name": "backgroundBottomRight",
 			"image": "AdvMap.pcx",
 			"area": {
+				"width": 45,
+				"bottom": 12,
+				"right": 199,
+				"height": 47
+			},
+			"sourceArea": {
 				"width": 45,
 				"bottom": 0,
 				"right": 199,
@@ -142,7 +160,7 @@
 			"name": "mapView",
 			"area": {
 				"top": 7,
-				"bottom": 47,
+				"bottom": 59,
 				"left": 7,
 				"right": 199
 			}
@@ -1561,7 +1579,7 @@
 			"image": "DiBoxBck.pcx",
 			"area": {
 				"left": 8,
-				"bottom": 26,
+				"bottom": 38,
 				"right": 199,
 				"height": 18
 			}
@@ -1571,9 +1589,9 @@
 			"name": "resourceAdditional",
 			"area": {
 				"left": 3,
-				"bottom": 4,
+				"bottom": 3,
 				"right": 797,
-				"height": 21
+				"height": 34
 			}
 		},
 		{
@@ -1581,10 +1599,10 @@
 			"name": "resourceDataBar",
 			"image": "AResBar.pcx",
 			"area": {
+				"left": 3,
 				"bottom": 3,
 				"right": 3,
-				"height": 22,
-				"width": 794
+				"height": 34
 			},
 			"wood": {
 				"x": 37,
@@ -1627,7 +1645,7 @@
 				"top": 195,
 				"right": 3,
 				"width": 190,
-				"bottom": 26
+				"bottom": 38
 			},
 			"items": [
 				{
@@ -2248,7 +2266,7 @@
 			"overlay": true,
 			"area": {
 				"left": 6,
-				"bottom": 46,
+				"bottom": 37,
 				"width": 46,
 				"height": 46
 			},
@@ -2274,7 +2292,7 @@
 			"overlay": true,
 			"area": {
 				"right": 198,
-				"bottom": 46,
+				"bottom": 37,
 				"width": 46,
 				"height": 46
 			},

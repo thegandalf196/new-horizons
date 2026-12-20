@@ -6,8 +6,8 @@
 #include "StdInc.h"
 #include "../../PerkTestSetup.h"
 #include "HeroCommandFixture.h"
+#include "../../spells/HistoricalCrusadeRules.h"
 
-#include "../../../AI/BattleAI/StackWithBonuses.h"
 #include "../../../lib/GameConstants.h"
 #include "../../../lib/CStack.h"
 #include "../../../lib/bonuses/Bonus.h"
@@ -28,7 +28,6 @@
 #include <set>
 #include <string>
 #include <utility>
-#include "../../../AI/BattleAI/HypotheticBattle.h"
 
 namespace
 {
@@ -57,38 +56,14 @@ SpellID massSorrowSpell()
 JsonNode olderMagicSnapshotWithoutMassVariants()
 {
 	JsonNode rules(JsonPath::builtin("config/newHorizonsMagic"));
-	rules["rulesetVersion"].Integer() = newHorizonsMagic::DIRECT_DAMAGE_RULESET_VERSION;
-	rules.Struct().erase("schoolRankPowerCoefficientPercent");
-	rules.Struct().erase("spellcraftEfficiencyPercent");
-	for(const auto * key : {"protectedAdventureBarriers", "creatureAbilities", "morale"})
-		rules.Struct().erase(key);
-	rules["spells"]["core:curse"].Struct().erase("schoolRankDurations");
-	rules["spells"]["core:implosion"].Struct().erase("implosion");
-	rules["spells"]["core:teleport"].Struct().erase("ignoreInterveningBarriers");
-	rules["spells"]["core:dispel"].Struct().erase("temporaryMagicalEffectsOnly");
-	rules["spells"]["core:fireWall"].Struct().erase("burnGroundedFlyers");
-	for(auto & [identity, row] : rules["spells"].Struct())
+	// The old capture predates all variants, including disabled spell rows.
+	std::erase_if(rules["spells"].Struct(), [](const auto & row)
 	{
-		(void)identity;
-		if(row.isStruct())
-		{
-			row.Struct().erase("selectedPlacement");
-			row.Struct().erase("rawSpellPowerPerPatch");
-			row.Struct().erase("earthquake");
-			row.Struct().erase("structures");
-			row.Struct().erase("heroAccess");
-			row.Struct().erase("restoration");
-			row.Struct().erase("propagationLimit");
-		}
-	}
-	for(auto it = rules["spells"].Struct().begin(); it != rules["spells"].Struct().end();)
-	{
-		if(it->second.Struct().contains("variant"))
-			it = rules["spells"].Struct().erase(it);
-		else
-			++it;
-	}
+		return row.second.Struct().contains("variant");
+	});
+	rules = historicalCrusadeRules(std::move(rules), newHorizonsMagic::DIRECT_DAMAGE_RULESET_VERSION);
 	newHorizonsMagic::validateRules(rules);
+	rules.setOverrideFlag(true);
 	return rules;
 }
 
@@ -150,6 +125,13 @@ protected:
 		else
 			magicRules["spells"]["core:curse"].Struct().erase("schoolRankDurations");
 		loaded->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, magicRules);
+		if(oldSnapshot)
+		{
+			auto heroes = loaded->getSettings().getValue(EGameSettings::HEROES_NEW_HORIZONS);
+			heroes["startingSkills"].Struct().erase("startingBookReplacements");
+			heroes.setOverrideFlag(true);
+			loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, heroes);
+		}
 
 		JsonNode perkRules(JsonPath::builtin("config/newHorizonsPerks"));
 		for(auto & perk : perkRules["skills"][shadowSkillKey]["perks"].Vector())
@@ -318,45 +300,6 @@ protected:
 		EXPECT_EQ(manaCost, expectedWisdomCost);
 
 		const auto realManaBefore = attackerSideHero->getManaAvailable();
-		auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-		MassShadowPredictionEnvironment environment(gameState());
-		HypotheticBattle projected(&environment, callback);
-		const auto * projectedSpell = spell.toSpell();
-		spells::BattleCast projectedCast(&projected, attackerSideHero, spells::Mode::HERO, projectedSpell);
-		auto projectedMechanics = projectedSpell->battleMechanics(&projectedCast);
-		ASSERT_TRUE(projectedMechanics->isMassive());
-		Bonus priorFamilyEffect(BonusDuration::N_TURNS, type, BonusSource::SPELL_EFFECT,
-			type == BonusType::MORALE ? -1 : 0, BonusSourceID(family));
-		priorFamilyEffect.turnsRemain = 1;
-		projected.addUnitBonus(firstEnemy->unitId(), {priorFamilyEffect});
-		const auto aim = massAim();
-		projectedMechanics->castEval(projected.getServerCallback(), aim);
-
-		const auto * projectedFriendly = projected.battleGetUnitByID(friendly->unitId());
-		const auto * projectedFirstEnemy = projected.battleGetUnitByID(firstEnemy->unitId());
-		const auto * projectedSecondEnemy = projected.battleGetUnitByID(secondEnemy->unitId());
-		const auto * projectedImmuneEnemy = projected.battleGetUnitByID(immuneEnemy->unitId());
-		const auto * projectedMassImmuneEnemy = projected.battleGetUnitByID(massImmuneEnemy->unitId());
-		ASSERT_NE(projectedFriendly, nullptr);
-		ASSERT_NE(projectedFirstEnemy, nullptr);
-		ASSERT_NE(projectedSecondEnemy, nullptr);
-		ASSERT_NE(projectedImmuneEnemy, nullptr);
-		ASSERT_NE(projectedMassImmuneEnemy, nullptr);
-		EXPECT_EQ(effect(projectedFriendly, family, type), nullptr);
-		EXPECT_EQ(effect(projectedImmuneEnemy, family, type), nullptr);
-		EXPECT_EQ(effect(projectedMassImmuneEnemy, family, type), nullptr);
-		const auto * forecastFirst = effect(projectedFirstEnemy, family, type);
-		const auto * forecastSecond = effect(projectedSecondEnemy, family, type);
-		ASSERT_NE(forecastFirst, nullptr);
-		ASSERT_NE(forecastSecond, nullptr);
-		EXPECT_EQ(familyEffectCount(projectedFirstEnemy, family, type), 1u)
-			<< "The family-scoped forecast replaces its previous effect rather than stacking a duplicate";
-		EXPECT_EQ(forecastFirst->val, expectedValue);
-		EXPECT_EQ(forecastSecond->val, expectedValue);
-		EXPECT_EQ(forecastFirst->turnsRemain, expectedDuration);
-		EXPECT_EQ(forecastSecond->turnsRemain, expectedDuration);
-		EXPECT_EQ(attackerSideHero->getManaAvailable(), realManaBefore)
-			<< "Detached forecast must not spend the real hero's Mana";
 
 		ASSERT_TRUE(castSpell(spell));
 		EXPECT_EQ(attackerSideHero->getManaAvailable(), realManaBefore - expectedWisdomCost);
@@ -367,8 +310,6 @@ protected:
 		{
 			const auto * applied = effect(target, family, type);
 			ASSERT_NE(applied, nullptr);
-			EXPECT_EQ(applied->val, forecastFirst->val);
-			EXPECT_EQ(applied->turnsRemain, forecastFirst->turnsRemain);
 			EXPECT_EQ(applied->val, expectedValue);
 			EXPECT_EQ(applied->turnsRemain, expectedDuration);
 		}
@@ -379,7 +320,7 @@ class NewHorizonsCurseSchoolDurationTest : public NewHorizonsMassShadowTest,
 	public ::testing::WithParamInterface<std::pair<int, int>>
 {};
 
-TEST_P(NewHorizonsCurseSchoolDurationTest, RegisteredSingleCastMatchesDetachedDurationWithoutAdditionalTargets)
+TEST_P(NewHorizonsCurseSchoolDurationTest, RegisteredSingleCastAppliesExpectedDurationWithoutAdditionalTargets)
 {
 	rankedCurseDuration = true;
 	const auto [rank, expected] = GetParam();
@@ -390,21 +331,6 @@ TEST_P(NewHorizonsCurseSchoolDurationTest, RegisteredSingleCastMatchesDetachedDu
 	EXPECT_NE(description.find("3/4/4/5"), std::string::npos);
 	EXPECT_EQ(description.find("Malediction extends"), std::string::npos);
 	EXPECT_FALSE(attackerSideHero->canCastThisSpell(massCurseSpell().toSpell()));
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	MassShadowPredictionEnvironment environment(gameState());
-	HypotheticBattle projected(&environment, callback);
-	spells::BattleCast preview(&projected, attackerSideHero, spells::Mode::HERO, SpellID(SpellID::CURSE).toSpell());
-	auto mechanics = SpellID(SpellID::CURSE).toSpell()->battleMechanics(&preview);
-	ASSERT_FALSE(mechanics->isMassive());
-	mechanics->castEval(projected.getServerCallback(), {spells::Destination(firstEnemy, firstEnemy->getPosition())});
-	const auto * forecast = effect(projected.battleGetUnitByID(firstEnemy->unitId()), SpellID::CURSE,
-		BonusType::ALWAYS_MINIMUM_DAMAGE);
-	ASSERT_NE(forecast, nullptr);
-	EXPECT_EQ(forecast->turnsRemain, expected);
-	EXPECT_EQ(forecast->val, 0);
-	EXPECT_EQ(effect(firstEnemy, SpellID::CURSE, BonusType::ALWAYS_MINIMUM_DAMAGE), nullptr);
-	EXPECT_EQ(effect(projected.battleGetUnitByID(secondEnemy->unitId()), SpellID::CURSE,
-		BonusType::ALWAYS_MINIMUM_DAMAGE), nullptr);
 	const auto mana = attackerSideHero->getManaAvailable();
 	const auto cost = battle()->battleGetSpellCost(SpellID(SpellID::CURSE).toSpell(), attackerSideHero);
 	ASSERT_TRUE(castSpell(SpellID::CURSE, firstEnemy));

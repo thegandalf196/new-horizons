@@ -1,4 +1,5 @@
 #include "StdInc.h"
+#include "../../OriginalDataRequirement.h"
 #include "../../PerkStateFixture.h"
 #include "../../hero/HistoricalLevelOfferFixture.h"
 
@@ -152,6 +153,12 @@ protected:
 	GameHandlerTestServer server;
 	CGameHandler gh{server};
 	QueriesProcessor & queries = *gh.queries;
+
+	void SetUp() override
+	{
+		// This query-only fixture has no game state for the turn-start scheduler.
+		queries.setListener(nullptr);
+	}
 };
 
 class NeutralDwellingBattleQueryTest : public TinyMapGameTest
@@ -172,6 +179,19 @@ protected:
 	}
 };
 
+// Authority needs a positive captured weight even in an isolated offer pool.
+constexpr auto AUTHORITY_SKILL = "new-horizons:authority";
+
+void excludeAuthorityFromMap(CGameState & game, CGHeroInstance * hero)
+{
+	const SecondarySkill authority(SecondarySkill::decode(AUTHORITY_SKILL));
+	ASSERT_GE(authority.getNum(), 0);
+	ASSERT_GT(newHorizonsHeroes::skillOfferWeight(hero->getPrimaryGrowthRules(), authority).value_or(0), 0);
+	ASSERT_EQ(hero->getSecSkillLevel(authority), MasteryLevel::NONE);
+	game.getMap().allowedAbilities.erase(authority);
+	ASSERT_FALSE(hero->canLearnSkill(authority));
+}
+
 class NewHorizonsFactionSkillQueryTest : public TinyMapGameTest
 {
 protected:
@@ -187,6 +207,20 @@ protected:
 		TinyMapGameTest::mapLoaded(loaded);
 		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS,
 			JsonNode(JsonPath::builtin("config/newHorizonsHeroes")));
+	}
+
+	void prepareBasicUpgrade(CGHeroInstance * hero, SecondarySkill skill)
+	{
+		auto & state = const_cast<newHorizonsHeroes::PerkState &>(hero->getPerkState());
+		state.replaceRules(historicalLevelOffer::beforeRerolls());
+		const auto id = SecondarySkill::encode(skill.getNum());
+		if(!state.hasPerkForTier(id, 1))
+		{
+			const auto choices = state.candidatesForSkillTier(id, 1);
+			ASSERT_FALSE(choices.empty());
+			hero->applyPerkSelection(choices.front().selection);
+		}
+		ASSERT_TRUE(state.canAdvanceSkillNormally(id, MasteryLevel::BASIC));
 	}
 
 	void startGame(HeroTypeID heroType = HeroTypeID(16))
@@ -246,8 +280,10 @@ protected:
 		// registry and every key in the captured parent-weight reference table.
 		auto growth = hero->getPrimaryGrowthRules();
 		for(auto & [skillId, weight] : growth["skillOfferWeights"].Struct())
-			weight.Integer() = 0;
+			if(skillId != AUTHORITY_SKILL)
+				weight.Integer() = 0;
 		hero->replaceCapturedPrimaryGrowthRules(growth);
+		ASSERT_NO_FATAL_FAILURE(excludeAuthorityFromMap(*gameState(), hero));
 	}
 
 	std::tuple<int, bool, std::string> answerPerkQuery(CGameHandler & handler,
@@ -474,7 +510,7 @@ protected:
 		ASSERT_EQ(state.getRules(), expectedRules);
 		const JsonNode heroRules(JsonPath::builtin("config/newHorizonsHeroes"));
 		const auto initialWeights = hero->getPrimaryGrowthRules()["skillOfferWeights"];
-		ASSERT_EQ(initialWeights.Struct().size(), newHorizonsHeroes::PERK_CANONICAL_SKILL_COUNT);
+		ASSERT_EQ(initialWeights.Struct().size(), newHorizonsHeroes::PERK_QUARTERMASTER_SKILL_COUNT);
 		ASSERT_EQ(initialWeights, heroRules["skillOfferWeights"][classId]);
 		ASSERT_EQ(state.getSelected().size(), 1u);
 		EXPECT_EQ(state.getSelected().front().perkId, heroId == "core:solmyr"
@@ -647,6 +683,13 @@ TEST_F(NeutralDwellingBattleQueryTest, heroLevelUpRejectsForgedChoiceIndicesBefo
 	levelUp.player = PlayerColor(0);
 	levelUp.heroId = hero->id;
 	levelUp.skills = {SecondarySkill::ARCHERY, SecondarySkill::LOGISTICS};
+	if(newHorizonsHeroes::usesPerkRules(hero->getPerkState().getRules()))
+	{
+		auto & state = const_cast<newHorizonsHeroes::PerkState &>(hero->getPerkState());
+		state.replaceRules(historicalLevelOffer::beforeRerolls());
+		levelUp.skills = {SecondarySkill(SecondarySkill::decode("new-horizons:archery")),
+			SecondarySkill(SecondarySkill::decode("new-horizons:logistics"))};
+	}
 	CHeroLevelUpDialogQuery query(&gh, levelUp, hero);
 
 	EXPECT_FALSE(query.isValidReply(std::nullopt));
@@ -655,11 +698,13 @@ TEST_F(NeutralDwellingBattleQueryTest, heroLevelUpRejectsForgedChoiceIndicesBefo
 	EXPECT_TRUE(query.isValidReply(1));
 	EXPECT_FALSE(query.isValidReply(2));
 	const int archeryBefore = hero->getSecSkillLevel(SecondarySkill::ARCHERY);
+	const int offeredBefore = hero->getSecSkillLevel(levelUp.skills.front());
 	auto liveQuery = std::make_shared<CHeroLevelUpDialogQuery>(&gh, levelUp, hero);
 	gh.queries->addQuery(liveQuery);
 	EXPECT_FALSE(gh.queryReply(liveQuery->queryID, 2, PlayerColor(0)));
 	EXPECT_EQ(gh.queries->topQuery(PlayerColor(0)), liveQuery);
 	EXPECT_EQ(hero->getSecSkillLevel(SecondarySkill::ARCHERY), archeryBefore);
+	EXPECT_EQ(hero->getSecSkillLevel(levelUp.skills.front()), offeredBefore);
 
 	levelUp.skills.clear();
 	CHeroLevelUpDialogQuery emptyQuery(&gh, levelUp, hero);
@@ -689,6 +734,7 @@ TEST_F(NewHorizonsFactionSkillQueryTest, factionSkillRankUpIsAuthoritativeAndExc
 		hero->setSecSkillLevel(SecondarySkill(index), MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);
 	hero->setSecSkillLevel(*ownFactionSkill, MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
 	hero->setSecSkillLevel(*foreignFactionSkill, MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
+	ASSERT_NO_FATAL_FAILURE(prepareBasicUpgrade(hero, *ownFactionSkill));
 	(void)gameHandler.randomizer->rollPrimarySkillForLevelup(hero); // seed the hero-specific RNG
 	const auto choices = gameHandler.randomizer->rollSecondarySkills(hero);
 	ASSERT_LE(choices.size(), 2u);
@@ -756,13 +802,16 @@ TEST_F(NewHorizonsFactionSkillQueryTest, canonicalSkillOfferWeightsDriveSelectio
 	// cannot repeat the first one.
 	auto rules = hero->getPrimaryGrowthRules();
 	for(auto & [skill, weight] : rules["skillOfferWeights"].Struct())
-		weight.Integer() = 0;
+		if(skill != AUTHORITY_SKILL)
+			weight.Integer() = 0;
 	rules["skillOfferWeights"][SecondarySkill::encode(offense.getNum())].Integer() = 4;
 	rules["skillOfferWeights"][SecondarySkill::encode(spellcraft.getNum())].Integer() = 3;
 	hero->replaceCapturedPrimaryGrowthRules(rules);
 	for(int index = 0; index < LIBRARY->skillh->size(); ++index)
 		hero->setSecSkillLevel(SecondarySkill(index), MasteryLevel::NONE, ChangeValueMode::ABSOLUTE);
 	hero->setSecSkillLevel(offense, MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
+	ASSERT_NO_FATAL_FAILURE(excludeAuthorityFromMap(*gameState(), hero));
+	ASSERT_NO_FATAL_FAILURE(prepareBasicUpgrade(hero, offense));
 	(void)randomizer.rollPrimarySkillForLevelup(hero); // seed the hero-specific RNG
 	const auto combined = randomizer.rollSecondarySkills(hero);
 	ASSERT_EQ(combined.size(), 2u);
@@ -810,6 +859,7 @@ TEST_F(NewHorizonsFactionSkillQueryTest, duplicateLegacyAliasUsesFirstSavedFacti
 		hero->setSecSkillLevel(SecondarySkill(index), MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);
 	hero->setSecSkillLevel(*canonical, MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
 	hero->setSecSkillLevel(SecondarySkill::NECROMANCY, MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
+	ASSERT_NO_FATAL_FAILURE(prepareBasicUpgrade(hero, *canonical));
 	(void)gameHandler.randomizer->rollPrimarySkillForLevelup(hero);
 	const auto choices = gameHandler.randomizer->rollSecondarySkills(hero);
 	ASSERT_EQ(std::count(choices.begin(), choices.end(), *canonical), 1);
@@ -842,13 +892,16 @@ TEST_F(NeutralDwellingBattleQueryTest, heroLevelUpValidatesAndAppliesOnlyTheStor
 	gh.changeSecSkill(hero, skill, 1, ChangeValueMode::ABSOLUTE);
 	auto & state = const_cast<newHorizonsHeroes::PerkState &>(hero->getPerkState());
 	state.replaceSelected({});
-	state.replaceRules(historicalLevelOffer::perks());
+	state.replaceRules(historicalLevelOffer::beforeRerolls());
 	state.validate();
 
 	HeroLevelUp levelUp;
 	levelUp.player = PlayerColor(0);
 	levelUp.heroId = hero->id;
-	levelUp.skills = {SecondarySkill::ARCHERY};
+	const SecondarySkill archery(SecondarySkill::decode("new-horizons:archery"));
+	ASSERT_GE(archery.getNum(), 0);
+	gh.changeSecSkill(hero, archery, MasteryLevel::NONE, ChangeValueMode::ABSOLUTE);
+	levelUp.skills = {archery};
 	levelUp.perkOfferSeed = 42;
 	levelUp.perks = state.prepareOffer([hero](const std::string & id)
 	{
@@ -897,7 +950,7 @@ TEST_F(NeutralDwellingBattleQueryTest, heroLevelUpReplicatesPerkChoiceBeforeReso
 	gh.changeSecSkill(hero, skill, 1, ChangeValueMode::ABSOLUTE);
 	auto & state = const_cast<newHorizonsHeroes::PerkState &>(hero->getPerkState());
 	state.replaceSelected({});
-	state.replaceRules(historicalLevelOffer::perks());
+	state.replaceRules(historicalLevelOffer::beforeRerolls());
 	state.validate();
 
 	HeroLevelUp levelUp;
@@ -1048,16 +1101,17 @@ TEST_F(NewHorizonsPerkAITest, rampartAIChoosesActiveFactionPerkThenFactionSkillR
 	const auto firstSelection = chosenPerk.selection;
 
 	// Second level-up: isolate the AI's faction-skill rank decision from the
-	// Ranger's weighted new-skill pool. Sylvan Luck is a positive-weight choice,
+	// The Warden's (core:ranger) weighted new-skill pool. Sylvan Luck is a positive-weight choice,
 	// but its configured weight does not guarantee that a random offer includes
 	// it when many other skills are learnable.
 	auto skillOfferRules = hero->getPrimaryGrowthRules();
 	const auto sylvanLuckId = SecondarySkill::encode(sylvanLuck.getNum());
 	ASSERT_GT(newHorizonsHeroes::skillOfferWeight(hero->getPrimaryGrowthRules(), sylvanLuck).value_or(0), 0);
 	for(auto & [skillId, weight] : skillOfferRules["skillOfferWeights"].Struct())
-		if(skillId != sylvanLuckId)
+		if(skillId != sylvanLuckId && skillId != AUTHORITY_SKILL)
 			weight.Integer() = 0;
 	hero->replaceCapturedPrimaryGrowthRules(skillOfferRules);
+	ASSERT_NO_FATAL_FAILURE(excludeAuthorityFromMap(*gameState(), hero));
 
 	// R2 still offers unselected Basic perks alongside the faction Skill rank-up.
 	// The AI must choose the rank rather than fill another Basic slot.
@@ -1367,6 +1421,7 @@ TEST_F(NewHorizonsPerkAIJourneyTest, ChristianRatioThreeSeed17LevelsOneThroughTw
 
 TEST_F(QueriesProcessorTest, popIfTop_removesTopQuery)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	auto query = std::make_shared<TestQuery>(&gh, PlayerColor(1), QueryType::HeroMovement);
 
 	queries.addQuery(query);
@@ -1400,6 +1455,7 @@ TEST_F(QueriesProcessorTest, popIfTop_doesNothingWhenQueryIsNotPresent)
 
 TEST_F(QueriesProcessorTest, popIfTop_skipsWhenNestedQueryIsAbove_andLaterSucceedsAfterUnwind)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	auto movementQuery = std::make_shared<TestQuery>(&gh, PlayerColor(1), QueryType::HeroMovement);
 	auto visitQuery = std::make_shared<TestQuery>(&gh, PlayerColor(1), QueryType::MapObjectVisit);
 
@@ -1463,6 +1519,7 @@ TEST_F(QueriesProcessorTest, popIfTop_exposesQueryBelowWithRemovedQueryAsArgumen
 
 TEST_F(QueriesProcessorTest, popIfTop_allowsExposedQueryToPopItself)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	auto bottomQuery = std::make_shared<TestQuery>(&gh, PlayerColor(1), QueryType::HeroMovement);
 	auto topQuery = std::make_shared<TestQuery>(&gh, PlayerColor(1), QueryType::MapObjectVisit);
 
@@ -1498,6 +1555,7 @@ TEST_F(QueriesProcessorTest, popIfTop_allowsExposedQueryToPopItself)
 
 TEST_F(QueriesProcessorTest, popIfTop_removesMultiPlayerQueryOnlyWhereItIsTop)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	auto sharedQuery = std::make_shared<TestQuery>(
 		&gh,
 		std::initializer_list<PlayerColor>{PlayerColor(0), PlayerColor(1)},
@@ -1520,6 +1578,7 @@ TEST_F(QueriesProcessorTest, popIfTop_removesMultiPlayerQueryOnlyWhereItIsTop)
 
 TEST_F(QueriesProcessorTest, popIfTop_removesMultiPlayerQueryAfterItBecomesTopAgain)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	auto sharedQuery = std::make_shared<TestQuery>(
 		&gh,
 		std::initializer_list<PlayerColor>{PlayerColor(0), PlayerColor(1)},
@@ -1559,6 +1618,7 @@ TEST_F(QueriesProcessorTest, popIfTop_removesMultiPlayerQueryAfterItBecomesTopAg
 
 TEST_F(QueriesProcessorTest, popQuery_removesMultiPlayerQueryOnlyWhereItIsTop)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	auto sharedQuery = std::make_shared<TestQuery>(
 		&gh,
 		std::initializer_list<PlayerColor>{PlayerColor(0), PlayerColor(1)},
@@ -1579,6 +1639,7 @@ TEST_F(QueriesProcessorTest, popQuery_removesMultiPlayerQueryOnlyWhereItIsTop)
 
 TEST_F(QueriesProcessorTest, popQuery_removesRemainingMultiPlayerQueryAfterItBecomesTop)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	auto sharedQuery = std::make_shared<TestQuery>(
 		&gh,
 		std::initializer_list<PlayerColor>{PlayerColor(0), PlayerColor(1)},
@@ -1740,6 +1801,7 @@ TEST_F(QueriesProcessorTest, getQuery_returnsNullForUnknownQueryId)
 
 TEST_F(QueriesProcessorTest, getQuery_returnsAddedQueryAndNullAfterRemoval)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	auto query = std::make_shared<TestQuery>(&gh, PlayerColor(1), QueryType::HeroMovement);
 
 	queries.addQuery(query);
@@ -1758,6 +1820,7 @@ TEST_F(QueriesProcessorTest, countQuery_returnsZeroForNullptr)
 
 TEST_F(QueriesProcessorTest, foreignPlayerCannotPreseedReplyOnAnotherPlayersNonTopQuery)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	std::optional<int32_t> captured;
 	auto ownTop = std::make_shared<CGenericQuery>(&gh, PlayerColor(0), [](std::optional<int32_t>) {});
 	auto foreign = std::make_shared<CGenericQuery>(&gh, PlayerColor(1), [&](std::optional<int32_t> reply)
@@ -1774,6 +1837,7 @@ TEST_F(QueriesProcessorTest, foreignPlayerCannotPreseedReplyOnAnotherPlayersNonT
 
 TEST_F(QueriesProcessorTest, necromancyReplyCanBeDeferredUntilItsQueryIsExposed)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	const auto firstChoice = CreatureID(1);
 	const auto secondChoice = CreatureID(2);
 	std::optional<CreatureID> selected;
@@ -1805,6 +1869,7 @@ TEST_F(QueriesProcessorTest, necromancyReplyCanBeDeferredUntilItsQueryIsExposed)
 
 TEST_F(QueriesProcessorTest, invalidBuriedNecromancyReplyDoesNotCompleteOnExposure)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	int callbackCount = 0;
 	auto necromancy = std::make_shared<CNecromancyQuery>(&gh, PlayerColor(0),
 		std::vector<CreatureID>{CreatureID(1), CreatureID(2)}, [&](std::optional<CreatureID>)
@@ -1828,6 +1893,7 @@ TEST_F(QueriesProcessorTest, invalidBuriedNecromancyReplyDoesNotCompleteOnExposu
 
 TEST_F(QueriesProcessorTest, foreignPlayerCannotPreseedNecromancyAndOtherBuriedRepliesKeepLegacyBehavior)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	int necromancyCallbackCount = 0;
 	auto necromancy = std::make_shared<CNecromancyQuery>(&gh, PlayerColor(0),
 		std::vector<CreatureID>{CreatureID(1), CreatureID(2)}, [&](std::optional<CreatureID>)

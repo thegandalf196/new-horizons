@@ -32,6 +32,8 @@ class WindowsDecoderRecipeTest(unittest.TestCase):
 
     def test_notice_consumer_preserves_upstream_requirements_without_mutating_default(self):
         class Base:
+            options = {"with_onnxruntime": [True, False], "with_ffmpeg": [True, False]}
+            default_options = {"with_onnxruntime": True, "with_ffmpeg": True}
             requires = ['zlib/1', 'sdl_image/[^3.4.4]', 'sdl_mixer/3']
             requirements = mock.Mock()
         dependency = types.ModuleType('dependencies.conanfile')
@@ -41,6 +43,8 @@ class WindowsDecoderRecipeTest(unittest.TestCase):
                               {'dependencies.conanfile': dependency})
         self.assertIs(module.NoticeRepack.requires, Base.requires)
         self.assertIs(module.NoticeRepack.requirements, Base.requirements)
+        self.assertEqual(module.NoticeRepack.options["with_onnxruntime"], [False])
+        self.assertFalse(module.NoticeRepack.default_options["with_onnxruntime"])
         self.assertIn('sdl_image/3.4.4@newhorizons/patched', module.root_recipe.VCMIApp.requires)
         self.assertEqual(Base.requires, ['zlib/1', 'sdl_image/[^3.4.4]', 'sdl_mixer/3'])
 

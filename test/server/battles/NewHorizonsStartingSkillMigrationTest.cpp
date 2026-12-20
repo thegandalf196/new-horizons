@@ -50,8 +50,19 @@ protected:
 	void mapLoaded(CMap * loaded) override
 	{
 		TinyMapGameTest::mapLoaded(loaded);
-		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS,
-			canonicalRules ? JsonNode(JsonPath::builtin("config/newHorizonsHeroes")) : JsonNode());
+		if(canonicalRules)
+		{
+			loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS,
+				JsonNode(JsonPath::builtin("config/newHorizonsHeroes")));
+			return;
+		}
+
+		// The original roster predates weighted offers, expanded ratings and Orders.
+		JsonNode legacy;
+		legacy.setOverrideFlag(true);
+		for(const auto setting : {EGameSettings::HEROES_NEW_HORIZONS, EGameSettings::HEROES_NEW_HORIZONS_PERKS,
+			EGameSettings::HEROES_NEW_HORIZONS_CAPABILITIES, EGameSettings::COMBAT_HERO_COMMANDS})
+			loaded->overrideGameSetting(setting, legacy);
 	}
 };
 
@@ -59,9 +70,13 @@ TEST_F(NewHorizonsStartingSkillMigrationTest, CanonicalInitializationMigratesYog
 {
 	TinyH3M::TinyH3MBuilder builder(EMapFormat::SOD);
 	builder.size(36, false).playerActive(PlayerColor(0))
+		// Scenario-authored legacy slots take the migration path before faction replacement.
 		.hero({5, 5, 0}, HeroTypeID(HeroTypeID::decode("yog")), PlayerColor(0))
+		.heroSecondarySkills({{SecondarySkill::OFFENCE, MasteryLevel::BASIC}, {SecondarySkill::BALLISTICS, MasteryLevel::BASIC}})
 		.hero({7, 5, 0}, HeroTypeID(HeroTypeID::decode("jenova")), PlayerColor(0))
-		.hero({9, 5, 0}, HeroTypeID(HeroTypeID::decode("orrin")), PlayerColor(0));
+		.heroSecondarySkills({{SecondarySkill::ARCHERY, MasteryLevel::ADVANCED}})
+		.hero({9, 5, 0}, HeroTypeID(HeroTypeID::decode("orrin")), PlayerColor(0))
+		.heroSecondarySkills({{SecondarySkill::LEADERSHIP, MasteryLevel::BASIC}, {SecondarySkill::ARCHERY, MasteryLevel::BASIC}});
 	startWithMap(std::move(builder));
 
 	auto * yog = findHeroAt({5, 5, 0});
@@ -144,7 +159,8 @@ TEST_F(NewHorizonsStartingSkillMigrationTest, OldResolvedSnapshotWithoutMigratio
 {
 	TinyH3M::TinyH3MBuilder builder(EMapFormat::SOD);
 	builder.size(36, false).playerActive(PlayerColor(0))
-		.hero({5, 5, 0}, HeroTypeID(HeroTypeID::decode("orrin")), PlayerColor(0));
+		.hero({5, 5, 0}, HeroTypeID(HeroTypeID::decode("orrin")), PlayerColor(0))
+		.heroSecondarySkills({{SecondarySkill::LEADERSHIP, MasteryLevel::BASIC}, {SecondarySkill::ARCHERY, MasteryLevel::BASIC}});
 	startWithMap(std::move(builder));
 
 	auto * original = findHeroAt({5, 5, 0});

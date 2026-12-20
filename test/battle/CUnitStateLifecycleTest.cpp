@@ -4,6 +4,7 @@
  * License: GNU General Public License v2.0 or later; see license.txt.
  */
 #include "StdInc.h"
+#include "../OriginalDataRequirement.h"
 
 #include "mock/mock_BonusBearer.h"
 #include "mock/mock_UnitEnvironment.h"
@@ -55,6 +56,7 @@ public:
 class UnitLifecycleTest : public Test
 {
 protected:
+	static void SetUpTestSuite() { VCMI_TEST_REQUIRE_ORIGINAL_DATA(); }
 	UnitInfoMock info;
 	UnitEnvironmentMock environment;
 	BonusBearerMock bonuses;
@@ -71,7 +73,7 @@ protected:
 		add(BonusType::SHOTS, 5);
 		add(BonusType::CASTS, 3);
 		unit.localInit(&environment);
-		unit.position = BattleHex(5, 5);
+		unit.setPosition(BattleHex(5, 5));
 	}
 
 	void add(BonusType type, int value)
@@ -243,8 +245,8 @@ TEST_F(UnitLifecycleTest, removalPreservesDestroyedRemainsWhileClearingTransient
 	unit.guardianSpiritHitPoints = 17;
 	unit.guardianSpiritRoundsRemaining = 2;
 	unit.onRemoved();
-	EXPECT_TRUE(unit.ghost);
-	EXPECT_FALSE(unit.ghostPending);
+	EXPECT_TRUE(unit.isGhost());
+	EXPECT_FALSE(unit.isGhostPending());
 	EXPECT_EQ(unit.getAvailableHealth(), 0);
 	EXPECT_EQ(unit.getUnusableRemains(), 2);
 	EXPECT_EQ(unit.getGuardianSpiritHitPoints(), 0);
@@ -255,29 +257,29 @@ TEST_F(UnitLifecycleTest, ghostTransitionSeparatesPendingFromActualRemoval)
 {
 	seed();
 	unit.makeGhost();
-	EXPECT_TRUE(unit.ghostPending);
-	EXPECT_FALSE(unit.ghost);
+	EXPECT_TRUE(unit.isGhostPending());
+	EXPECT_FALSE(unit.isGhost());
 	EXPECT_FALSE(unit.moraleExtraActivation);
 	EXPECT_EQ(unit.pursuitMovementRemaining, 0);
 	EXPECT_FALSE(unit.cleaveUsedThisActivation);
 	EXPECT_EQ(unit.getActivationMovementBonus(), 0);
 	EXPECT_EQ(unit.getAvailableHealth(), 0);
 	unit.onRemoved();
-	EXPECT_TRUE(unit.ghost);
-	EXPECT_FALSE(unit.ghostPending);
+	EXPECT_TRUE(unit.isGhost());
+	EXPECT_FALSE(unit.isGhostPending());
 }
 
 TEST_F(UnitLifecycleTest, roundGhostsUnmarkedCloneButRetainsMarkedClone)
 {
 	unit.cloned = true;
 	unit.afterNewRound();
-	EXPECT_TRUE(unit.ghostPending);
+	EXPECT_TRUE(unit.isGhostPending());
 	unit.localInit(&environment);
 	unit.cloned = true;
 	bonuses.addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT,
 		BonusType::NONE, BonusSource::SPELL_EFFECT, 0, BonusSourceID(SpellID(SpellID::CLONE))));
 	unit.afterNewRound();
-	EXPECT_FALSE(unit.ghostPending);
+	EXPECT_FALSE(unit.isGhostPending());
 	EXPECT_TRUE(unit.alive());
 }
 
@@ -302,10 +304,17 @@ TEST_F(UnitLifecycleTest, genericProviderDelegatesKeyAndRawModeAndObservesLaterM
 	ASSERT_EQ(raw->size(), 1u);
 	EXPECT_EQ(raw->front(), marker);
 	EXPECT_EQ(provider.unstacked, 1);
+	const auto before = view.getTreeVersion();
+	const auto providerBefore = provider.getTreeVersion();
+	EXPECT_EQ(view.getTreeVersion(), before);
 	provider.addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT,
 		BonusType::LUCK, BonusSource::OTHER, 3, BonusSourceID()));
 	EXPECT_EQ(view.valOfBonuses(BonusType::LUCK), 5);
-	EXPECT_EQ(view.getTreeVersion(), provider.getTreeVersion());
+	// The detached key includes provider membership but owns its revision counter.
+	EXPECT_NE(provider.getTreeVersion(), providerBefore);
+	const auto after = view.getTreeVersion();
+	EXPECT_EQ(after, before + 1);
+	EXPECT_EQ(view.getTreeVersion(), after);
 }
 
 TEST_F(UnitLifecycleTest, bothAcquireEntrypointsRetainProviderChainsAndIndependentState)

@@ -1,0 +1,951 @@
+{
+  "schema": 1,
+  "wave": "beta19-support-and-quartermaster-artwork-20261209",
+  "selection": "Owner-approved Beta 19 faction Cart queue/portrait icons (9 factions) and 6 reworked Quartermaster perk icons (2026-12-09)",
+  "approval": "Owner-approved 2026-12-09 from provisory review sheets (beta19-faction-cart-icons-20261209 and beta19-quartermaster-perks-20261209)",
+  "cartIcons": [
+    {
+      "faction": "castle",
+      "small": "nh/support-review/faction-carts/castle/icons/small-32.png",
+      "large": "nh/support-review/faction-carts/castle/icons/portrait-58x64.png"
+    },
+    {
+      "faction": "rampart",
+      "small": "nh/support-review/faction-carts/rampart/icons/small-32.png",
+      "large": "nh/support-review/faction-carts/rampart/icons/portrait-58x64.png"
+    },
+    {
+      "faction": "tower",
+      "small": "nh/support-review/faction-carts/tower/icons/small-32.png",
+      "large": "nh/support-review/faction-carts/tower/icons/portrait-58x64.png"
+    },
+    {
+      "faction": "inferno",
+      "small": "nh/support-review/faction-carts/inferno/icons/small-32.png",
+      "large": "nh/support-review/faction-carts/inferno/icons/portrait-58x64.png"
+    },
+    {
+      "faction": "necropolis",
+      "small": "nh/support-review/faction-carts/necropolis/icons/small-32.png",
+      "large": "nh/support-review/faction-carts/necropolis/icons/portrait-58x64.png"
+    },
+    {
+      "faction": "dungeon",
+      "small": "nh/support-review/faction-carts/dungeon/icons/small-32.png",
+      "large": "nh/support-review/faction-carts/dungeon/icons/portrait-58x64.png"
+    },
+    {
+      "faction": "stronghold",
+      "small": "nh/support-review/faction-carts/stronghold/icons/small-32.png",
+      "large": "nh/support-review/faction-carts/stronghold/icons/portrait-58x64.png"
+    },
+    {
+      "faction": "fortress",
+      "small": "nh/support-review/faction-carts/fortress/icons/small-32.png",
+      "large": "nh/support-review/faction-carts/fortress/icons/portrait-58x64.png"
+    },
+    {
+      "faction": "conflux",
+      "small": "nh/support-review/faction-carts/conflux/icons/small-32.png",
+      "large": "nh/support-review/faction-carts/conflux/icons/portrait-58x64.png"
+    }
+  ],
+  "perkBindings": [
+    {
+      "id": "new-horizons:quartermaster.surgeon",
+      "name": "Contacts",
+      "icon44": "NH_perk_contacts"
+    },
+    {
+      "id": "new-horizons:quartermaster.battlefieldMedic",
+      "name": "Medical Supplies",
+      "icon44": "NH_perk_medical_supplies"
+    },
+    {
+      "id": "new-horizons:quartermaster.fieldWorkshop",
+      "name": "Salvage Crew",
+      "icon44": "NH_perk_salvage_crew"
+    },
+    {
+      "id": "new-horizons:quartermaster.readyReserves",
+      "name": "Spare Parts",
+      "icon44": "NH_perk_spare_parts"
+    },
+    {
+      "id": "new-horizons:quartermaster.forager",
+      "name": "Ordnance Supplies",
+      "icon44": "NH_perk_ordnance_supplies"
+    },
+    {
+      "id": "new-horizons:quartermaster.triage",
+      "name": "Recovery Teams",
+      "icon44": "NH_perk_recovery_teams"
+    }
+  ],
+  "entries": [
+    {
+      "resource": "SPRITES/NH_perk_contacts.json",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "perkId": "new-horizons:quartermaster.surgeon",
+      "perkName": "Contacts",
+      "stem": "NH_perk_contacts",
+      "dimensions": null,
+      "mode": null,
+      "sha256": "d3aaf2490503a7423b753e33da32293cdd9bfd3435ca5470e49752e8a16a9a53",
+      "size": 401,
+      "sourceMasterSha256": "ee103f36ad529355aeac308cfa09c5d92acaadb56e083eabb7352badd00b81b0"
+    },
+    {
+      "resource": "SPRITES/NH_perk_contacts.png",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "perkId": "new-horizons:quartermaster.surgeon",
+      "perkName": "Contacts",
+      "stem": "NH_perk_contacts",
+      "dimensions": [
+        44,
+        44
+      ],
+      "mode": "RGB",
+      "sha256": "98f7307924090a6b90e99d26a9c6f3d4c347f624012b294d7ee8650e28904b91",
+      "size": 4513,
+      "sourceMasterSha256": "ee103f36ad529355aeac308cfa09c5d92acaadb56e083eabb7352badd00b81b0"
+    },
+    {
+      "resource": "SPRITES/NH_perk_contacts_32.png",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "perkId": "new-horizons:quartermaster.surgeon",
+      "perkName": "Contacts",
+      "stem": "NH_perk_contacts",
+      "dimensions": [
+        32,
+        32
+      ],
+      "mode": "RGB",
+      "sha256": "b089106140b9c0604a69d265f29bc057a833bd416227d181c99cdeefcbc3097e",
+      "size": 2566,
+      "sourceMasterSha256": "ee103f36ad529355aeac308cfa09c5d92acaadb56e083eabb7352badd00b81b0"
+    },
+    {
+      "resource": "SPRITES/NH_perk_contacts_disabled.png",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "perkId": "new-horizons:quartermaster.surgeon",
+      "perkName": "Contacts",
+      "stem": "NH_perk_contacts",
+      "dimensions": [
+        44,
+        44
+      ],
+      "mode": "RGBA",
+      "sha256": "f32d761c575d7946d551ef12bc098504ef1beb70063deb2ab51d5a905561aa3f",
+      "size": 4400,
+      "sourceMasterSha256": "ee103f36ad529355aeac308cfa09c5d92acaadb56e083eabb7352badd00b81b0"
+    },
+    {
+      "resource": "SPRITES/NH_perk_contacts_highlighted.png",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "perkId": "new-horizons:quartermaster.surgeon",
+      "perkName": "Contacts",
+      "stem": "NH_perk_contacts",
+      "dimensions": [
+        44,
+        44
+      ],
+      "mode": "RGBA",
+      "sha256": "7f6fda408a6d2f4f7464a3fc1290723eca51d2202623be449532390199e92fa8",
+      "size": 5197,
+      "sourceMasterSha256": "ee103f36ad529355aeac308cfa09c5d92acaadb56e083eabb7352badd00b81b0"
+    },
+    {
+      "resource": "SPRITES/NH_perk_contacts_normal.png",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "perkId": "new-horizons:quartermaster.surgeon",
+      "perkName": "Contacts",
+      "stem": "NH_perk_contacts",
+      "dimensions": [
+        44,
+        44
+      ],
+      "mode": "RGBA",
+      "sha256": "468ff4b1b9948822f51069370c87a886a82c34f4191c3f8d320c41dfa9b13197",
+      "size": 5100,
+      "sourceMasterSha256": "ee103f36ad529355aeac308cfa09c5d92acaadb56e083eabb7352badd00b81b0"
+    },
+    {
+      "resource": "SPRITES/NH_perk_contacts_pressed.png",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "perkId": "new-horizons:quartermaster.surgeon",
+      "perkName": "Contacts",
+      "stem": "NH_perk_contacts",
+      "dimensions": [
+        44,
+        44
+      ],
+      "mode": "RGBA",
+      "sha256": "5251e60ae66ee87070c703d8d53550902909f6ac552ef5bb705ff9a94dccea82",
+      "size": 4863,
+      "sourceMasterSha256": "ee103f36ad529355aeac308cfa09c5d92acaadb56e083eabb7352badd00b81b0"
+    },
+    {
+      "resource": "SPRITES/NH_perk_medical_supplies.json",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "perkId": "new-horizons:quartermaster.battlefieldMedic",
+      "perkName": "Medical Supplies",
+      "stem": "NH_perk_medical_supplies",
+      "dimensions": null,
+      "mode": null,
+      "sha256": "8ba51d9bb71bb021fd702a2d1cae07f870ed768a3e8eda0304d86428df6b13ac",
+      "size": 433,
+      "sourceMasterSha256": "94d101c1d78160db30cbb7525a9b430c8ab084bbb23b2ebfc3321010eda1c7ff"
+    },
+    {
+      "resource": "SPRITES/NH_perk_medical_supplies.png",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "perkId": "new-horizons:quartermaster.battlefieldMedic",
+      "perkName": "Medical Supplies",
+      "stem": "NH_perk_medical_supplies",
+      "dimensions": [
+        44,
+        44
+      ],
+      "mode": "RGB",
+      "sha256": "7164d6d77d07fcb7218b37592cfd7dddac31e2ed9ed738423520c8be98db5b3e",
+      "size": 4543,
+      "sourceMasterSha256": "94d101c1d78160db30cbb7525a9b430c8ab084bbb23b2ebfc3321010eda1c7ff"
+    },
+    {
+      "resource": "SPRITES/NH_perk_medical_supplies_32.png",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "perkId": "new-horizons:quartermaster.battlefieldMedic",
+      "perkName": "Medical Supplies",
+      "stem": "NH_perk_medical_supplies",
+      "dimensions": [
+        32,
+        32
+      ],
+      "mode": "RGB",
+      "sha256": "a226b9c8ffce0e0c2450040e7b0d8b24ee4786c41ac7ccd4aaf996320fc5e7c8",
+      "size": 2526,
+      "sourceMasterSha256": "94d101c1d78160db30cbb7525a9b430c8ab084bbb23b2ebfc3321010eda1c7ff"
+    },
+    {
+      "resource": "SPRITES/NH_perk_medical_supplies_disabled.png",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "perkId": "new-horizons:quartermaster.battlefieldMedic",
+      "perkName": "Medical Supplies",
+      "stem": "NH_perk_medical_supplies",
+      "dimensions": [
+        44,
+        44
+      ],
+      "mode": "RGBA",
+      "sha256": "e3c80d7b7229cb85bcd379250b7ad7d1932aee79d6ea11fd00c2de4982f05262",
+      "size": 4509,
+      "sourceMasterSha256": "94d101c1d78160db30cbb7525a9b430c8ab084bbb23b2ebfc3321010eda1c7ff"
+    },
+    {
+      "resource": "SPRITES/NH_perk_medical_supplies_highlighted.png",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "perkId": "new-horizons:quartermaster.battlefieldMedic",
+      "perkName": "Medical Supplies",
+      "stem": "NH_perk_medical_supplies",
+      "dimensions": [
+        44,
+        44
+      ],
+      "mode": "RGBA",
+      "sha256": "239dfa9ddeffadc221ea505a546689e8a3cfb021c43596334fe35d95bdb260ef",
+      "size": 5307,
+      "sourceMasterSha256": "94d101c1d78160db30cbb7525a9b430c8ab084bbb23b2ebfc3321010eda1c7ff"
+    },
+    {
+      "resource": "SPRITES/NH_perk_medical_supplies_normal.png",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "perkId": "new-horizons:quartermaster.battlefieldMedic",
+      "perkName": "Medical Supplies",
+      "stem": "NH_perk_medical_supplies",
+      "dimensions": [
+        44,
+        44
+      ],
+      "mode": "RGBA",
+      "sha256": "16e0710ae6badc62f2cf9acc74a2f979b43496e0c5d0126272fd9498a0b09ef8",
+      "size": 5177,
+      "sourceMasterSha256": "94d101c1d78160db30cbb7525a9b430c8ab084bbb23b2ebfc3321010eda1c7ff"
+    },
+    {
+      "resource": "SPRITES/NH_perk_medical_supplies_pressed.png",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "perkId": "new-horizons:quartermaster.battlefieldMedic",
+      "perkName": "Medical Supplies",
+      "stem": "NH_perk_medical_supplies",
+      "dimensions": [
+        44,
+        44
+      ],
+      "mode": "RGBA",
+      "sha256": "7358621bf909cbf842186536e7605697964d494b7d92810d67ada5c90c1d4564",
+      "size": 4934,
+      "sourceMasterSha256": "94d101c1d78160db30cbb7525a9b430c8ab084bbb23b2ebfc3321010eda1c7ff"
+    },
+    {
+      "resource": "SPRITES/NH_perk_ordnance_supplies.json",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "perkId": "new-horizons:quartermaster.forager",
+      "perkName": "Ordnance Supplies",
+      "stem": "NH_perk_ordnance_supplies",
+      "dimensions": null,
+      "mode": null,
+      "sha256": "794db19b2ad1c70f3b375a23029b6052597b2970b4d8864c4d46c0420b777f1a",
+      "size": 437,
+      "sourceMasterSha256": "589d74e840fa127be8302a6a491d949c7f9566f0b8a30f5c8c02f26cfde5f75d"
+    },
+    {
+      "resource": "SPRITES/NH_perk_ordnance_supplies.png",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "perkId": "new-horizons:quartermaster.forager",
+      "perkName": "Ordnance Supplies",
+      "stem": "NH_perk_ordnance_supplies",
+      "dimensions": [
+        44,
+        44
+      ],
+      "mode": "RGB",
+      "sha256": "d900b33f7d7a8f39e9540b118d65879dcfc7ccf2ed9885078a7e833ac1d481a9",
+      "size": 4457,
+      "sourceMasterSha256": "589d74e840fa127be8302a6a491d949c7f9566f0b8a30f5c8c02f26cfde5f75d"
+    },
+    {
+      "resource": "SPRITES/NH_perk_ordnance_supplies_32.png",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "perkId": "new-horizons:quartermaster.forager",
+      "perkName": "Ordnance Supplies",
+      "stem": "NH_perk_ordnance_supplies",
+      "dimensions": [
+        32,
+        32
+      ],
+      "mode": "RGB",
+      "sha256": "89e5865145cf3083373109062e4faf8a88f9495ff3082462d3f8d03f69ff634f",
+      "size": 2427,
+      "sourceMasterSha256": "589d74e840fa127be8302a6a491d949c7f9566f0b8a30f5c8c02f26cfde5f75d"
+    },
+    {
+      "resource": "SPRITES/NH_perk_ordnance_supplies_disabled.png",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "perkId": "new-horizons:quartermaster.forager",
+      "perkName": "Ordnance Supplies",
+      "stem": "NH_perk_ordnance_supplies",
+      "dimensions": [
+        44,
+        44
+      ],
+      "mode": "RGBA",
+      "sha256": "04f5760fb79e28963f246cec83989002e47ec3eee7d44c3e51a830bc4941e6b1",
+      "size": 4330,
+      "sourceMasterSha256": "589d74e840fa127be8302a6a491d949c7f9566f0b8a30f5c8c02f26cfde5f75d"
+    },
+    {
+      "resource": "SPRITES/NH_perk_ordnance_supplies_highlighted.png",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "perkId": "new-horizons:quartermaster.forager",
+      "perkName": "Ordnance Supplies",
+      "stem": "NH_perk_ordnance_supplies",
+      "dimensions": [
+        44,
+        44
+      ],
+      "mode": "RGBA",
+      "sha256": "94e997ab79d80c4628134aa8527c274e240a5c36bcfead61807f892d9ab669ab",
+      "size": 5206,
+      "sourceMasterSha256": "589d74e840fa127be8302a6a491d949c7f9566f0b8a30f5c8c02f26cfde5f75d"
+    },
+    {
+      "resource": "SPRITES/NH_perk_ordnance_supplies_normal.png",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "perkId": "new-horizons:quartermaster.forager",
+      "perkName": "Ordnance Supplies",
+      "stem": "NH_perk_ordnance_supplies",
+      "dimensions": [
+        44,
+        44
+      ],
+      "mode": "RGBA",
+      "sha256": "2900e4aec85def5f03261f3349229c308d02ba798e6d9378ce199a5d135f48b0",
+      "size": 5065,
+      "sourceMasterSha256": "589d74e840fa127be8302a6a491d949c7f9566f0b8a30f5c8c02f26cfde5f75d"
+    },
+    {
+      "resource": "SPRITES/NH_perk_ordnance_supplies_pressed.png",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "perkId": "new-horizons:quartermaster.forager",
+      "perkName": "Ordnance Supplies",
+      "stem": "NH_perk_ordnance_supplies",
+      "dimensions": [
+        44,
+        44
+      ],
+      "mode": "RGBA",
+      "sha256": "03fd41195ecc90f2e7288c8d6224551476000711238643bbcac80d038bb5480e",
+      "size": 4831,
+      "sourceMasterSha256": "589d74e840fa127be8302a6a491d949c7f9566f0b8a30f5c8c02f26cfde5f75d"
+    },
+    {
+      "resource": "SPRITES/NH_perk_recovery_teams.json",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "perkId": "new-horizons:quartermaster.triage",
+      "perkName": "Recovery Teams",
+      "stem": "NH_perk_recovery_teams",
+      "dimensions": null,
+      "mode": null,
+      "sha256": "82f61cbb37060f588b4f92e41d8900a4f5699b6939e37d10eeeb6298d61350d2",
+      "size": 425,
+      "sourceMasterSha256": "e6fb29ae3212917a2999cc70adc01a1d67a6ff7291c3f82c47a1a8c98f784aae"
+    },
+    {
+      "resource": "SPRITES/NH_perk_recovery_teams.png",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "perkId": "new-horizons:quartermaster.triage",
+      "perkName": "Recovery Teams",
+      "stem": "NH_perk_recovery_teams",
+      "dimensions": [
+        44,
+        44
+      ],
+      "mode": "RGB",
+      "sha256": "e6de60924b3767c7a265e2012b2e8c3dad781fe9b346ca7beffbb4732202b367",
+      "size": 4240,
+      "sourceMasterSha256": "e6fb29ae3212917a2999cc70adc01a1d67a6ff7291c3f82c47a1a8c98f784aae"
+    },
+    {
+      "resource": "SPRITES/NH_perk_recovery_teams_32.png",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "perkId": "new-horizons:quartermaster.triage",
+      "perkName": "Recovery Teams",
+      "stem": "NH_perk_recovery_teams",
+      "dimensions": [
+        32,
+        32
+      ],
+      "mode": "RGB",
+      "sha256": "cfaf5249ceeea9444febb8619a6c0f528cb19f21dd53cea8437b9cb36661eace",
+      "size": 2374,
+      "sourceMasterSha256": "e6fb29ae3212917a2999cc70adc01a1d67a6ff7291c3f82c47a1a8c98f784aae"
+    },
+    {
+      "resource": "SPRITES/NH_perk_recovery_teams_disabled.png",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "perkId": "new-horizons:quartermaster.triage",
+      "perkName": "Recovery Teams",
+      "stem": "NH_perk_recovery_teams",
+      "dimensions": [
+        44,
+        44
+      ],
+      "mode": "RGBA",
+      "sha256": "2e0e2fe06e15b82746140fe04cea595f49e899028fe0cada87ca48afbdc46e79",
+      "size": 4077,
+      "sourceMasterSha256": "e6fb29ae3212917a2999cc70adc01a1d67a6ff7291c3f82c47a1a8c98f784aae"
+    },
+    {
+      "resource": "SPRITES/NH_perk_recovery_teams_highlighted.png",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "perkId": "new-horizons:quartermaster.triage",
+      "perkName": "Recovery Teams",
+      "stem": "NH_perk_recovery_teams",
+      "dimensions": [
+        44,
+        44
+      ],
+      "mode": "RGBA",
+      "sha256": "77233647bbe0419ebbebf0d2f0e5779aba708cf14e041a148c7a6223374a9a13",
+      "size": 4985,
+      "sourceMasterSha256": "e6fb29ae3212917a2999cc70adc01a1d67a6ff7291c3f82c47a1a8c98f784aae"
+    },
+    {
+      "resource": "SPRITES/NH_perk_recovery_teams_normal.png",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "perkId": "new-horizons:quartermaster.triage",
+      "perkName": "Recovery Teams",
+      "stem": "NH_perk_recovery_teams",
+      "dimensions": [
+        44,
+        44
+      ],
+      "mode": "RGBA",
+      "sha256": "d58cb75212144a8b623a23f06b2fa68e37191bc35a3cd507166a21baf7b33faa",
+      "size": 4850,
+      "sourceMasterSha256": "e6fb29ae3212917a2999cc70adc01a1d67a6ff7291c3f82c47a1a8c98f784aae"
+    },
+    {
+      "resource": "SPRITES/NH_perk_recovery_teams_pressed.png",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "perkId": "new-horizons:quartermaster.triage",
+      "perkName": "Recovery Teams",
+      "stem": "NH_perk_recovery_teams",
+      "dimensions": [
+        44,
+        44
+      ],
+      "mode": "RGBA",
+      "sha256": "0bedc805960c5c12ec8dbc061559e7ec9744d4a73a56aec976a3512bfb2e3655",
+      "size": 4617,
+      "sourceMasterSha256": "e6fb29ae3212917a2999cc70adc01a1d67a6ff7291c3f82c47a1a8c98f784aae"
+    },
+    {
+      "resource": "SPRITES/NH_perk_salvage_crew.json",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "perkId": "new-horizons:quartermaster.fieldWorkshop",
+      "perkName": "Salvage Crew",
+      "stem": "NH_perk_salvage_crew",
+      "dimensions": null,
+      "mode": null,
+      "sha256": "403f722dfd2073622997b53febe4c04c6c2c6459f1096b58ba4ed7c77a67bcd1",
+      "size": 417,
+      "sourceMasterSha256": "804390e3e40663c0c870ce579103a2d1bb16892e1399fe44f3c59c1e6f1d8ad1"
+    },
+    {
+      "resource": "SPRITES/NH_perk_salvage_crew.png",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "perkId": "new-horizons:quartermaster.fieldWorkshop",
+      "perkName": "Salvage Crew",
+      "stem": "NH_perk_salvage_crew",
+      "dimensions": [
+        44,
+        44
+      ],
+      "mode": "RGB",
+      "sha256": "7e714cad0143413cb32b6967162d07135cdb159589c4035cbafcfa9a3b2e5d16",
+      "size": 4626,
+      "sourceMasterSha256": "804390e3e40663c0c870ce579103a2d1bb16892e1399fe44f3c59c1e6f1d8ad1"
+    },
+    {
+      "resource": "SPRITES/NH_perk_salvage_crew_32.png",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "perkId": "new-horizons:quartermaster.fieldWorkshop",
+      "perkName": "Salvage Crew",
+      "stem": "NH_perk_salvage_crew",
+      "dimensions": [
+        32,
+        32
+      ],
+      "mode": "RGB",
+      "sha256": "0a1eecb1a298cbee00aae591a44e7fcfa3debc8bf1f0741ad016c754d47e86e5",
+      "size": 2584,
+      "sourceMasterSha256": "804390e3e40663c0c870ce579103a2d1bb16892e1399fe44f3c59c1e6f1d8ad1"
+    },
+    {
+      "resource": "SPRITES/NH_perk_salvage_crew_disabled.png",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "perkId": "new-horizons:quartermaster.fieldWorkshop",
+      "perkName": "Salvage Crew",
+      "stem": "NH_perk_salvage_crew",
+      "dimensions": [
+        44,
+        44
+      ],
+      "mode": "RGBA",
+      "sha256": "2564ad813a4ba53dfb0345956d00fb339a80b975251ea3fda4922224068956f1",
+      "size": 4546,
+      "sourceMasterSha256": "804390e3e40663c0c870ce579103a2d1bb16892e1399fe44f3c59c1e6f1d8ad1"
+    },
+    {
+      "resource": "SPRITES/NH_perk_salvage_crew_highlighted.png",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "perkId": "new-horizons:quartermaster.fieldWorkshop",
+      "perkName": "Salvage Crew",
+      "stem": "NH_perk_salvage_crew",
+      "dimensions": [
+        44,
+        44
+      ],
+      "mode": "RGBA",
+      "sha256": "73821da0f476758cb6cafe5dba1ae9876e2638b3a2fa1fb2ad5868eb03382f87",
+      "size": 5375,
+      "sourceMasterSha256": "804390e3e40663c0c870ce579103a2d1bb16892e1399fe44f3c59c1e6f1d8ad1"
+    },
+    {
+      "resource": "SPRITES/NH_perk_salvage_crew_normal.png",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "perkId": "new-horizons:quartermaster.fieldWorkshop",
+      "perkName": "Salvage Crew",
+      "stem": "NH_perk_salvage_crew",
+      "dimensions": [
+        44,
+        44
+      ],
+      "mode": "RGBA",
+      "sha256": "426b90b77c9cac0c9527eba0f2ad2de11c0749957d1b7cae0585fd63c03fac74",
+      "size": 5261,
+      "sourceMasterSha256": "804390e3e40663c0c870ce579103a2d1bb16892e1399fe44f3c59c1e6f1d8ad1"
+    },
+    {
+      "resource": "SPRITES/NH_perk_salvage_crew_pressed.png",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "perkId": "new-horizons:quartermaster.fieldWorkshop",
+      "perkName": "Salvage Crew",
+      "stem": "NH_perk_salvage_crew",
+      "dimensions": [
+        44,
+        44
+      ],
+      "mode": "RGBA",
+      "sha256": "e1300c4f42257a1c9474938072f5402bafad8d23e960b34d567ffd61f2a25120",
+      "size": 5005,
+      "sourceMasterSha256": "804390e3e40663c0c870ce579103a2d1bb16892e1399fe44f3c59c1e6f1d8ad1"
+    },
+    {
+      "resource": "SPRITES/NH_perk_spare_parts.json",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "perkId": "new-horizons:quartermaster.readyReserves",
+      "perkName": "Spare Parts",
+      "stem": "NH_perk_spare_parts",
+      "dimensions": null,
+      "mode": null,
+      "sha256": "da1f578e1c481bae702e4671aef06dafc1f33a6de833f350974816694b006fca",
+      "size": 413,
+      "sourceMasterSha256": "d50f396f29fec9464ca4b40ce28a9e6d02668bbe2cb3a095259e022dd4c267a4"
+    },
+    {
+      "resource": "SPRITES/NH_perk_spare_parts.png",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "perkId": "new-horizons:quartermaster.readyReserves",
+      "perkName": "Spare Parts",
+      "stem": "NH_perk_spare_parts",
+      "dimensions": [
+        44,
+        44
+      ],
+      "mode": "RGB",
+      "sha256": "dc54153e166a77fc63da88e4039c9a509e8d4da60ef3fcff0cc609c357554de0",
+      "size": 4546,
+      "sourceMasterSha256": "d50f396f29fec9464ca4b40ce28a9e6d02668bbe2cb3a095259e022dd4c267a4"
+    },
+    {
+      "resource": "SPRITES/NH_perk_spare_parts_32.png",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "perkId": "new-horizons:quartermaster.readyReserves",
+      "perkName": "Spare Parts",
+      "stem": "NH_perk_spare_parts",
+      "dimensions": [
+        32,
+        32
+      ],
+      "mode": "RGB",
+      "sha256": "70654f9e1fb83e29ea3546a598aadae4ef09b10a7106cbb0aa3c5e05a990de76",
+      "size": 2548,
+      "sourceMasterSha256": "d50f396f29fec9464ca4b40ce28a9e6d02668bbe2cb3a095259e022dd4c267a4"
+    },
+    {
+      "resource": "SPRITES/NH_perk_spare_parts_disabled.png",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "perkId": "new-horizons:quartermaster.readyReserves",
+      "perkName": "Spare Parts",
+      "stem": "NH_perk_spare_parts",
+      "dimensions": [
+        44,
+        44
+      ],
+      "mode": "RGBA",
+      "sha256": "4d09d62ea213ed86b2e320f47819fd8a36766160f662a4bc507da8fa9e609942",
+      "size": 4491,
+      "sourceMasterSha256": "d50f396f29fec9464ca4b40ce28a9e6d02668bbe2cb3a095259e022dd4c267a4"
+    },
+    {
+      "resource": "SPRITES/NH_perk_spare_parts_highlighted.png",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "perkId": "new-horizons:quartermaster.readyReserves",
+      "perkName": "Spare Parts",
+      "stem": "NH_perk_spare_parts",
+      "dimensions": [
+        44,
+        44
+      ],
+      "mode": "RGBA",
+      "sha256": "c62e461508f19a8c32a837169fcf0f905a5286d3ade62e297e7314416d1ffba1",
+      "size": 5314,
+      "sourceMasterSha256": "d50f396f29fec9464ca4b40ce28a9e6d02668bbe2cb3a095259e022dd4c267a4"
+    },
+    {
+      "resource": "SPRITES/NH_perk_spare_parts_normal.png",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "perkId": "new-horizons:quartermaster.readyReserves",
+      "perkName": "Spare Parts",
+      "stem": "NH_perk_spare_parts",
+      "dimensions": [
+        44,
+        44
+      ],
+      "mode": "RGBA",
+      "sha256": "f6659b7c7e8c4d11e402b58825139bef5b2e79ad54a6f3048096154cca39b9c2",
+      "size": 5178,
+      "sourceMasterSha256": "d50f396f29fec9464ca4b40ce28a9e6d02668bbe2cb3a095259e022dd4c267a4"
+    },
+    {
+      "resource": "SPRITES/NH_perk_spare_parts_pressed.png",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "perkId": "new-horizons:quartermaster.readyReserves",
+      "perkName": "Spare Parts",
+      "stem": "NH_perk_spare_parts",
+      "dimensions": [
+        44,
+        44
+      ],
+      "mode": "RGBA",
+      "sha256": "e1d2e17e9d32d69871f987c3be303aabd6715bbded8ccb002fbbb2bde787f871",
+      "size": 4950,
+      "sourceMasterSha256": "d50f396f29fec9464ca4b40ce28a9e6d02668bbe2cb3a095259e022dd4c267a4"
+    },
+    {
+      "resource": "SPRITES/nh/support-review/faction-carts/castle/icons/portrait-58x64.png",
+      "family": "support-equipment-cart-icons",
+      "faction": "castle",
+      "role": "creatureIconLarge",
+      "dimensions": [
+        58,
+        64
+      ],
+      "mode": "RGBA",
+      "sha256": "73f0b9cbe8d3dc6c7c4a191b2b5fe108df1dd6bb0a25f3db0d1fbd745b5ab661",
+      "size": 9859,
+      "backdropMasterSha256": "9048c32bc553fbe888fa5811b0652d51ac338f3dec776e20dd770c091166126e"
+    },
+    {
+      "resource": "SPRITES/nh/support-review/faction-carts/castle/icons/small-32.png",
+      "family": "support-equipment-cart-icons",
+      "faction": "castle",
+      "role": "creatureIconSmall",
+      "dimensions": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "sha256": "ae83623b80b4bd2125abd6ed354985032e8c2d819bee7393e328ac4057640576",
+      "size": 2705,
+      "backdropMasterSha256": null
+    },
+    {
+      "resource": "SPRITES/nh/support-review/faction-carts/conflux/icons/portrait-58x64.png",
+      "family": "support-equipment-cart-icons",
+      "faction": "conflux",
+      "role": "creatureIconLarge",
+      "dimensions": [
+        58,
+        64
+      ],
+      "mode": "RGBA",
+      "sha256": "e71370afaddd1270bea74f332a6b3c2d22468aa7c259b3dd166d9a423604a163",
+      "size": 8941,
+      "backdropMasterSha256": "9048c32bc553fbe888fa5811b0652d51ac338f3dec776e20dd770c091166126e"
+    },
+    {
+      "resource": "SPRITES/nh/support-review/faction-carts/conflux/icons/small-32.png",
+      "family": "support-equipment-cart-icons",
+      "faction": "conflux",
+      "role": "creatureIconSmall",
+      "dimensions": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "sha256": "f3c99e751b0fd0f08bafb42b5a0e9615af61fd2cc0fe162826cf7c6855a79d5a",
+      "size": 2000,
+      "backdropMasterSha256": null
+    },
+    {
+      "resource": "SPRITES/nh/support-review/faction-carts/dungeon/icons/portrait-58x64.png",
+      "family": "support-equipment-cart-icons",
+      "faction": "dungeon",
+      "role": "creatureIconLarge",
+      "dimensions": [
+        58,
+        64
+      ],
+      "mode": "RGBA",
+      "sha256": "6c52aea34f80229543422ac80c7bc0cfc529d7b8471f8e6c25769bbccdf0f0fa",
+      "size": 9045,
+      "backdropMasterSha256": "9048c32bc553fbe888fa5811b0652d51ac338f3dec776e20dd770c091166126e"
+    },
+    {
+      "resource": "SPRITES/nh/support-review/faction-carts/dungeon/icons/small-32.png",
+      "family": "support-equipment-cart-icons",
+      "faction": "dungeon",
+      "role": "creatureIconSmall",
+      "dimensions": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "sha256": "8f65e235a91a11e2ec44b92a8031fd61289cbb0853d7db48ba3ea6c64a791e6a",
+      "size": 2183,
+      "backdropMasterSha256": null
+    },
+    {
+      "resource": "SPRITES/nh/support-review/faction-carts/fortress/icons/portrait-58x64.png",
+      "family": "support-equipment-cart-icons",
+      "faction": "fortress",
+      "role": "creatureIconLarge",
+      "dimensions": [
+        58,
+        64
+      ],
+      "mode": "RGBA",
+      "sha256": "7f1b80f70cdd6e0bb025ba40303e3521bd79737433a2b4dcebdffeddf79c6d71",
+      "size": 8854,
+      "backdropMasterSha256": "9048c32bc553fbe888fa5811b0652d51ac338f3dec776e20dd770c091166126e"
+    },
+    {
+      "resource": "SPRITES/nh/support-review/faction-carts/fortress/icons/small-32.png",
+      "family": "support-equipment-cart-icons",
+      "faction": "fortress",
+      "role": "creatureIconSmall",
+      "dimensions": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "sha256": "3472ea6d3db42e36a10a30d97e37bb4951e4f1e7ed2c95cabf06917a0f31f6b4",
+      "size": 2621,
+      "backdropMasterSha256": null
+    },
+    {
+      "resource": "SPRITES/nh/support-review/faction-carts/inferno/icons/portrait-58x64.png",
+      "family": "support-equipment-cart-icons",
+      "faction": "inferno",
+      "role": "creatureIconLarge",
+      "dimensions": [
+        58,
+        64
+      ],
+      "mode": "RGBA",
+      "sha256": "d52787fea3aa7cac4a0d8f2ba2035df8bbdaf5e2240da86fecea7e96c7b7955f",
+      "size": 8805,
+      "backdropMasterSha256": "9048c32bc553fbe888fa5811b0652d51ac338f3dec776e20dd770c091166126e"
+    },
+    {
+      "resource": "SPRITES/nh/support-review/faction-carts/inferno/icons/small-32.png",
+      "family": "support-equipment-cart-icons",
+      "faction": "inferno",
+      "role": "creatureIconSmall",
+      "dimensions": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "sha256": "bdd8f9b4e0b3541b57f4b37e21decb487adf2dcd925c0795e599a41edfb9c669",
+      "size": 2517,
+      "backdropMasterSha256": null
+    },
+    {
+      "resource": "SPRITES/nh/support-review/faction-carts/necropolis/icons/portrait-58x64.png",
+      "family": "support-equipment-cart-icons",
+      "faction": "necropolis",
+      "role": "creatureIconLarge",
+      "dimensions": [
+        58,
+        64
+      ],
+      "mode": "RGBA",
+      "sha256": "6b001db3eceae246c7849bec3593aac7e9c096026312bfa3f2764886568a9d78",
+      "size": 9593,
+      "backdropMasterSha256": "9048c32bc553fbe888fa5811b0652d51ac338f3dec776e20dd770c091166126e"
+    },
+    {
+      "resource": "SPRITES/nh/support-review/faction-carts/necropolis/icons/small-32.png",
+      "family": "support-equipment-cart-icons",
+      "faction": "necropolis",
+      "role": "creatureIconSmall",
+      "dimensions": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "sha256": "46bed07a685d4d062d3a77ea1e5640b5dbd2e64e74c20fe5d23fa7eae3f0654e",
+      "size": 2575,
+      "backdropMasterSha256": null
+    },
+    {
+      "resource": "SPRITES/nh/support-review/faction-carts/rampart/icons/portrait-58x64.png",
+      "family": "support-equipment-cart-icons",
+      "faction": "rampart",
+      "role": "creatureIconLarge",
+      "dimensions": [
+        58,
+        64
+      ],
+      "mode": "RGBA",
+      "sha256": "818894ef761b9e719f5d5471ac582fc4d41e080db1f8242ab83ea75fbff6b2f1",
+      "size": 8717,
+      "backdropMasterSha256": "9048c32bc553fbe888fa5811b0652d51ac338f3dec776e20dd770c091166126e"
+    },
+    {
+      "resource": "SPRITES/nh/support-review/faction-carts/rampart/icons/small-32.png",
+      "family": "support-equipment-cart-icons",
+      "faction": "rampart",
+      "role": "creatureIconSmall",
+      "dimensions": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "sha256": "2e094d5d8ccc157f3ee55e528f5b0b23f3bdfc90e1408a1e5efbcc6ca8137869",
+      "size": 2185,
+      "backdropMasterSha256": null
+    },
+    {
+      "resource": "SPRITES/nh/support-review/faction-carts/stronghold/icons/portrait-58x64.png",
+      "family": "support-equipment-cart-icons",
+      "faction": "stronghold",
+      "role": "creatureIconLarge",
+      "dimensions": [
+        58,
+        64
+      ],
+      "mode": "RGBA",
+      "sha256": "9558361148d37a4bbcd357139407f0d11270f213d832d05cd98d511266a026df",
+      "size": 9293,
+      "backdropMasterSha256": "9048c32bc553fbe888fa5811b0652d51ac338f3dec776e20dd770c091166126e"
+    },
+    {
+      "resource": "SPRITES/nh/support-review/faction-carts/stronghold/icons/small-32.png",
+      "family": "support-equipment-cart-icons",
+      "faction": "stronghold",
+      "role": "creatureIconSmall",
+      "dimensions": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "sha256": "475075155aa092146e8ff8e1c4ce83b0ef471d6d2f21a61623b7123a5e1954ae",
+      "size": 2760,
+      "backdropMasterSha256": null
+    },
+    {
+      "resource": "SPRITES/nh/support-review/faction-carts/tower/icons/portrait-58x64.png",
+      "family": "support-equipment-cart-icons",
+      "faction": "tower",
+      "role": "creatureIconLarge",
+      "dimensions": [
+        58,
+        64
+      ],
+      "mode": "RGBA",
+      "sha256": "39f945f0c4e0785cfee4c5cd99f832ffd3b1c27ec66865219e1e966cb0e55eb8",
+      "size": 9476,
+      "backdropMasterSha256": "9048c32bc553fbe888fa5811b0652d51ac338f3dec776e20dd770c091166126e"
+    },
+    {
+      "resource": "SPRITES/nh/support-review/faction-carts/tower/icons/small-32.png",
+      "family": "support-equipment-cart-icons",
+      "faction": "tower",
+      "role": "creatureIconSmall",
+      "dimensions": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "sha256": "eebdb24e7f0c3564f55895458ce45217ff12e5cdac25c43a50b2040d26b45746",
+      "size": 2540,
+      "backdropMasterSha256": null
+    }
+  ]
+}

@@ -13,6 +13,7 @@
 #include "../constants/EntityIdentifiers.h"
 #include "../constants/Enumerations.h"
 #include "../int3.h"
+#include "../LeadershipMode.h"
 #include "Calendar.h"
 #include "../entities/creature/NewHorizonsCreatureCategoryRules.h"
 
@@ -47,6 +48,8 @@ class IMarket;
 
 using FowTilesType = std::set<int3>;
 
+namespace newHorizonsGovernors { enum class ProjectType : int8_t; struct ProjectState; }
+
 namespace scripting
 {
 class Pool;
@@ -74,6 +77,10 @@ public:
 
 	/// Returns Calendar wrapper for current in-game date.
 	virtual Calendar getCalendar() const = 0;
+	virtual newHorizonsGovernors::ProjectState getGovernorProject(ObjectInstanceID town) const;
+	virtual int getGovernorDevelopmentLevel(ObjectInstanceID target) const { return 0; }
+	virtual int getGovernorProjectRank(newHorizonsGovernors::ProjectType type, ObjectInstanceID target) const { return 0; }
+	virtual int getGovernorLastServiceDay(ObjectInstanceID town) const { return 0; }
 
 	/// Returns Calendar wrapper for arbitrary day count, interpreted using current game settings.
 	Calendar getCalendar(int day) const { return Calendar(getSettings(), day); }
@@ -99,6 +106,12 @@ public:
 
 	//// Returns game settings for current map
 	virtual const IGameSettings & getSettings() const = 0;
+	/// Administrative information is restricted to owned towns and visible tiles.
+	virtual ObjectInstanceID getGovernorJurisdictionTown(const int3 & tile) const { return ObjectInstanceID::NONE; }
+	virtual ObjectInstanceID getGovernorJurisdictionObject(ObjectInstanceID object) const { return ObjectInstanceID::NONE; }
+	virtual std::vector<int3> getGovernorJurisdictionTiles(ObjectInstanceID town) const { return {}; }
+	virtual int getGovernorJurisdictionExpansion(ObjectInstanceID town) const { return -1; }
+	virtual bool canGovernorJurisdictionClaimNext(ObjectInstanceID town, ObjectInstanceID object) const { return false; }
 	/// Artifacts excluded from generated random pools in this saved world. Empty for legacy contexts.
 	virtual const std::set<ArtifactID> & getRandomArtifactPoolExclusions() const;
 	/// Saved ruleset snapshot, not the currently loaded mod defaults. Empty means legacy.
@@ -107,6 +120,17 @@ public:
 	virtual std::shared_ptr<const nativeRules::CapturedRuleDocument> getCapturedMagicRules() const { return {}; }
 	virtual const JsonNode & getHeroDevelopmentRules() const;
 	virtual const JsonNode & getHeroCapabilityRules() const;
+	virtual bool isLeadershipBypassed() const { return false; }
+	/// Captured match-wide Leadership rule; contexts without a world use the historical Soft rule.
+	virtual LeadershipMode getLeadershipMode() const { return leadershipModes::DEFAULT; }
+	/// Captured match-wide Governors rule (the map's towns.governors setting). When off,
+	/// towns use Core Stewardship and vanilla Hall values; no governor system exists.
+	bool areGovernorsEnabled() const;
+	/// Captured match-wide Day's March rule; contexts without a world keep it on.
+	virtual bool isDaysMarchEnabled() const { return true; }
+	/// Captured match-wide Caravans rule. Off: no dispatch, Caravan UI or caravan-support
+	/// projects for anyone. Contexts without a world keep it on.
+	virtual bool areCaravansEnabled() const { return true; }
 	virtual const JsonNode & getHeroMasteryRules() const;
 	virtual const JsonNode & getHeroPerkRules() const;
 	/// Authoritative initialization/import admission only. Queries use immutable
@@ -137,6 +161,10 @@ public:
 	virtual const TeamState * getPlayerTeam(PlayerColor color) const = 0;
 	/// Returns current state of a specific player. Player must be valid
 	virtual const PlayerState * getPlayerState(PlayerColor color, bool verbose = true) const = 0;
+	/// Gold price for the next successful Tavern hire by this player.
+	int getHeroRecruitmentGoldCost(PlayerColor player) const;
+	/// Gold price for the next successful Tavern hire by this player at a specific town (if any).
+	int getHeroRecruitmentGoldCost(PlayerColor player, const CGTownInstance * town) const;
 	/// Returns starting settings of a specified player. Player must be valid
 	virtual const PlayerSettings * getPlayerSettings(PlayerColor color) const = 0;
 	/// Returns relations (allies, enemies, etc) of two specified, valid players

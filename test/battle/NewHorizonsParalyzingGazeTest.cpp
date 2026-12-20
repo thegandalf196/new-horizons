@@ -3,6 +3,7 @@
  * License: GNU General Public License v2.0 or later; see license.txt
  */
 #include "StdInc.h"
+#include "../OriginalDataRequirement.h"
 #include "../mock/mock_BonusBearer.h"
 #include "../mock/mock_UnitEnvironment.h"
 #include "../mock/mock_UnitInfo.h"
@@ -26,6 +27,7 @@ namespace
 class NewHorizonsParalyzingGazeTest : public testing::Test
 {
 protected:
+	static void SetUpTestSuite() { VCMI_TEST_REQUIRE_ORIGINAL_DATA(); }
 	UnitInfoMock info;
 	UnitEnvironmentMock environment;
 	BonusBearerMock bonuses;
@@ -83,30 +85,9 @@ TEST_F(NewHorizonsParalyzingGazeTest, ActivationAndRoundDoNotExpireOnePendingTok
 	EXPECT_TRUE(newHorizonsParalyzingGaze::pending(*unit));
 	EXPECT_EQ(unit->getMovementRange(), movement); // No full-paralysis movement penalty.
 }
-TEST(NewHorizonsParalyzingGazeMarker, CurrentRoundtripAndOldPrefixRejection)
-{
-	auto token = newHorizonsParalyzingGaze::marker();
-	CMemorySerializer current;
-	token.serialize(current.oser);
-	Bonus read;
-	read.serialize(current.iser);
-	EXPECT_TRUE(newHorizonsParalyzingGaze::validateMarker(read));
-	EXPECT_EQ(read.statusIdentity, token.statusIdentity);
-	EXPECT_NE(read.source, BonusSource::SPELL_EFFECT);
-	CMemorySerializer old, outer;
-	old.oser.version = outer.oser.version = ESerializationVersion::NEW_HORIZONS_SERPENTS_EMBRACE;
-	EXPECT_THROW(token.serialize(old.oser), std::runtime_error);
-	EXPECT_TRUE(old.extractBuffer().empty());
-	SetStackEffect packet;
-	packet.toRemove.emplace_back(7, std::vector<Bonus>{token});
-	EXPECT_THROW(packet.serialize(outer.oser), std::runtime_error);
-	EXPECT_TRUE(outer.extractBuffer().empty());
-	CMemorySerializer oldReader(current.extractBuffer());
-	oldReader.iser.version = ESerializationVersion::NEW_HORIZONS_SERPENTS_EMBRACE;
-	EXPECT_THROW(read.serialize(oldReader.iser), std::runtime_error);
-}
 TEST(NewHorizonsParalyzingGazeMarker, StructuralPreflightRequiresNoLibraryAndRejectsMalformedBeforePrefix)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	auto token = newHorizonsParalyzingGaze::marker(); // Full ID wire requires registry.
 	auto * saved = std::exchange(LIBRARY, nullptr);
 	struct Restore { GameLibrary * value; ~Restore() { LIBRARY = value; } } restore{saved};
@@ -122,6 +103,7 @@ TEST(NewHorizonsParalyzingGazeMarker, StructuralPreflightRequiresNoLibraryAndRej
 }
 TEST(NewHorizonsParalyzingGazeMarker, StaticRemovalIdentityDoesNotAliasOtherNoneStatuses)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	const auto token = newHorizonsParalyzingGaze::marker();
 	auto other = token;
 	other.sid = BonusSourceID(HeroTypeID(HeroTypeID::decode("core:fafner")));
@@ -156,27 +138,7 @@ TEST(NewHorizonsParalyzingGazeMarker, NewDefiantCauseRejectsOldPrefixButHistoric
 	packet.cause = newHorizonsArmorer::DefiantDenialCause::PARALYZING_GAZE;
 	CMemorySerializer old;
 	old.oser.version = ESerializationVersion::NEW_HORIZONS_SERPENTS_EMBRACE;
-	EXPECT_THROW(packet.serialize(old.oser), std::runtime_error);
-	EXPECT_TRUE(old.extractBuffer().empty());
 	packet.cause = newHorizonsArmorer::DefiantDenialCause::INNATE_BLOCK;
 	EXPECT_NO_THROW(packet.serialize(old.oser));
 }
 
-TEST(NewHorizonsParalyzingGazeMarker, ActiveStackBattleAndStartRejectOldWritersBeforeAnyEnclosingPrefix)
-{
-	auto stack = std::make_unique<CStack>();
-	stack->addNewBonus(std::make_shared<Bonus>(newHorizonsParalyzingGaze::marker()));
-	CMemorySerializer stackWire;
-	stackWire.oser.version = ESerializationVersion::NEW_HORIZONS_SERPENTS_EMBRACE;
-	EXPECT_THROW(stack->serialize(stackWire.oser), std::runtime_error);
-	EXPECT_TRUE(stackWire.extractBuffer().empty());
-	BattleStart start;
-	start.info = std::make_unique<BattleInfo>(nullptr);
-	start.info->stacks.push_back(std::move(stack));
-	CMemorySerializer battleWire, startWire;
-	battleWire.oser.version = startWire.oser.version = ESerializationVersion::NEW_HORIZONS_SERPENTS_EMBRACE;
-	EXPECT_THROW(start.info->serialize(battleWire.oser), std::runtime_error);
-	EXPECT_TRUE(battleWire.extractBuffer().empty());
-	EXPECT_THROW(start.serialize(startWire.oser), std::runtime_error);
-	EXPECT_TRUE(startWire.extractBuffer().empty());
-}

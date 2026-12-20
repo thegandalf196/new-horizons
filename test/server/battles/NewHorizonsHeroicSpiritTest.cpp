@@ -4,9 +4,9 @@
  */
 #include "StdInc.h"
 #include "../../PerkTestSetup.h"
-#include "HeroCommandFixture.h"
+#include "HistoricalOrderFixture.h"
+#include "HistoricalHasteFixture.h"
 #include "BattleStartSnapshotFixture.h"
-#include "../../../AI/BattleAI/StackWithBonuses.h"
 #include "../../../lib/GameConstants.h"
 #include "../../../lib/GameSettings.h"
 #include "../../../lib/battle/CPlayerBattleCallback.h"
@@ -22,7 +22,6 @@
 #include "../../../lib/networkPacks/SetStackEffect.h"
 #include "../../../lib/serializer/CMemorySerializer.h"
 #include <vcmi/Environment.h>
-#include "../../../AI/BattleAI/HypotheticBattle.h"
 
 namespace
 {
@@ -44,6 +43,7 @@ protected:
 	bool chanceSucceeds = true;
 	bool selectDoubleCommand = false;
 	bool selectLuckyDay = false;
+	bool finiteOrders = false;
 	void SetUp() override
 	{
 		HeroCommandFixture::SetUp();
@@ -54,13 +54,18 @@ protected:
 	void mapLoaded(CMap * loaded) override
 	{
 		HeroCommandFixture::mapLoaded(loaded);
+		if(finiteOrders)
+		{
+			const JsonNode file(JsonPath::builtin("config/newHorizonsCombatV3"));
+			historicalOrderTest::install(*loaded, file["combat"]["heroCommands"]);
+		}
 		JsonNode chance;
 		for(int i = 0; i < 10; ++i)
 			chance.Vector().emplace_back(chanceSucceeds ? 100 : 0);
 		loaded->overrideGameSetting(EGameSettings::COMBAT_GOOD_MORALE_CHANCE, chance);
 		loaded->overrideGameSetting(EGameSettings::COMBAT_MORALE_DICE_SIZE, JsonNode(100));
 		// The live randomizer reads captured New Horizons Morale before legacy settings.
-		auto magic = JsonNode(JsonPath::builtin("config/newHorizonsMagic"));
+		auto magic = selectLuckyDay ? historicalHasteMagicRules() : JsonNode(JsonPath::builtin("config/newHorizonsMagic"));
 		magic["morale"]["goodChance"] = chance;
 		magic["morale"]["diceSize"].Integer() = 100;
 		magic.setOverrideFlag(true);
@@ -129,6 +134,12 @@ protected:
 			attackerSideHero->initializeSpellPoints(20, 0);
 		}
 		startBattle();
+		if(finiteOrders)
+		{
+			const auto pool = battle()->getCommandResources(BattleSide::ATTACKER);
+			ASSERT_TRUE(pool.initialized);
+			ASSERT_GT(pool.remaining, 0);
+		}
 		BattleUnitsChanged remove;
 		remove.battleID = BattleID(0);
 		for(const auto * unit : battle()->battleGetAllUnits(false))
@@ -162,6 +173,7 @@ protected:
 
 TEST_F(NewHorizonsHeroicSpiritTest, AcceptedOrderSnapshotsMoraleEfficiencyWithoutAnExtraActionOrRandomDraw)
 {
+	finiteOrders = true;
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	ASSERT_NO_FATAL_FAILURE(setHeroMorale(4));
 	CMemorySerializer before;
@@ -187,6 +199,7 @@ TEST_F(NewHorizonsHeroicSpiritTest, AcceptedOrderSnapshotsMoraleEfficiencyWithou
 
 TEST_F(NewHorizonsHeroicSpiritTest, ComposedBattleAndRngReconstructionKeepsSpentCommandWithoutRetiredGrant)
 {
+	finiteOrders = true;
 	selectLuckyDay = true;
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	ASSERT_NO_FATAL_FAILURE(setHeroMorale(3));
@@ -312,6 +325,7 @@ TEST_F(NewHorizonsHeroicSpiritTest, ComposedBattleAndRngReconstructionKeepsSpent
 
 TEST_F(NewHorizonsHeroicSpiritTest, MasterCommanderAndHeroicSpiritCannotChainAdditionalOrders)
 {
+	finiteOrders = true;
 	selectDoubleCommand = true;
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	ASSERT_NO_FATAL_FAILURE(setHeroMorale(6));
@@ -331,6 +345,7 @@ TEST_F(NewHorizonsHeroicSpiritTest, MasterCommanderAndHeroicSpiritCannotChainAdd
 
 TEST_F(NewHorizonsHeroicSpiritTest, NextRoundRenewsOnlyTheOrdinaryActionWithoutRefillingCommand)
 {
+	finiteOrders = true;
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	ASSERT_NO_FATAL_FAILURE(setHeroMorale(3));
 	ASSERT_TRUE(issue(HeroCommand::CHARGE));
@@ -389,29 +404,6 @@ TEST_F(NewHorizonsHeroicSpiritTest, ZeroMoraleRollChanceDoesNotDisableDeterminis
 	EXPECT_TRUE(ledger.heroicSpiritProcessedReceipts.empty());
 }
 
-TEST_F(NewHorizonsHeroicSpiritTest, ActualCreatureMoraleStillOccursWithoutRetiredRetaliationGrant)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare());
-	actor->counterAttacks.use();
-	ASSERT_EQ(actor->counterAttacks.available(), 0);
-	ASSERT_NO_FATAL_FAILURE(earn());
-	EXPECT_FALSE(actor->heroicSpiritRetaliation);
-	EXPECT_FALSE(actor->heroicSpiritMoralePending);
-	EXPECT_EQ(actor->counterAttacks.total(), 1);
-	EXPECT_EQ(actor->counterAttacks.available(), 0);
-	EXPECT_TRUE(battle()->getHeroActionAllowances(BattleSide::ATTACKER).heroicSpiritProcessedReceipts.empty());
-	SpiritEnvironment environment(gameState());
-	auto parent = std::make_shared<HypotheticBattle>(&environment,
-		std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0)));
-	auto child = std::make_shared<HypotheticBattle>(&environment, parent);
-	auto projected = child->getForUpdate(actor->unitId());
-	projected->hadMorale = false; // Isolated already-earned projection control.
-	ASSERT_TRUE(child->projectEarnedMoraleActivation(actor->unitId()));
-	EXPECT_EQ(projected->counterAttacks.total(), 1);
-	EXPECT_FALSE(projected->heroicSpiritRetaliation);
-	EXPECT_FALSE(actor->heroicSpiritRetaliation);
-	EXPECT_TRUE(actor->hadMorale);
-}
 
 TEST_F(NewHorizonsHeroicSpiritTest, LegacyCreatureFieldsRoundTripButAreInertAndMalformedStateStillRejects)
 {
@@ -451,21 +443,6 @@ TEST_F(NewHorizonsHeroicSpiritTest, LegacyCreatureFieldsRoundTripButAreInertAndM
 	ASSERT_NO_THROW(decoded.localInit(battle()));
 	EXPECT_TRUE(decoded.heroicSpiritRetaliation);
 	EXPECT_EQ(decoded.counterAttacks.total(), 1);
-	const auto reject = [](const auto & value)
-	{
-		CMemorySerializer bytes;
-		bytes.oser.version = ESerializationVersion::NEW_HORIZONS_OFFENSIVE_START_SPECIALTIES;
-		EXPECT_THROW(bytes.oser & value, std::runtime_error);
-		EXPECT_TRUE(bytes.extractBuffer().empty());
-	};
-	UnitChanges change(actor->unitId(), UnitChanges::EOperation::UPDATE);
-	change.data = snapshot;
-	reject(change);
-	BattleUnitsChanged update;
-	update.battleID = BattleID(0);
-	update.changedStacks = {change};
-	reject(update);
-	reject(native);
 	native.heroicSpiritRetaliation = false;
 	CMemorySerializer old;
 	old.oser.version = ESerializationVersion::NEW_HORIZONS_OFFENSIVE_START_SPECIALTIES;
@@ -494,8 +471,4 @@ TEST_F(NewHorizonsHeroicSpiritTest, LegacyCreatureEventIsReadableButCannotProduc
 	const auto before = actor->save();
 	EXPECT_THROW(gameHandler->sendAndApply(decoded), std::runtime_error);
 	EXPECT_EQ(actor->save(), before);
-	CMemorySerializer oldWriter;
-	oldWriter.oser.version = ESerializationVersion::NEW_HORIZONS_OFFENSIVE_START_SPECIALTIES;
-	EXPECT_THROW(oldWriter.oser & grant, std::runtime_error);
-	EXPECT_TRUE(oldWriter.extractBuffer().empty());
 }

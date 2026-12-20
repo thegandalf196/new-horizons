@@ -1,5 +1,6 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
+#include "../OriginalDataRequirement.h"
 #include "../../lib/network/NetworkInterface.h"
 #include "../../lib/serializer/GameConnection.h"
 #include "../../lib/networkPacks/PacksForClient.h"
@@ -20,13 +21,17 @@ public:
 }
 TEST(GameConnectionSourceCapabilitiesTest, ActualCurrentCapabilityLeavesDefaultCloneAndPersistenceEpochUntouched)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	auto endpoint = std::make_shared<Endpoint>(); GameConnection connection(endpoint);
 	const auto profile = OwnedBonusCaptureCodec::current().version();
 	ESerializationVersion observed = ESerializationVersion::NONE;
 	const auto capabilities = connection.captureSpecialtySerializationContext(endpoint, &observed);
 	EXPECT_EQ(observed, ESerializationVersion::CURRENT);
 	EXPECT_TRUE(capabilities.passiveFactionSkills);
-	EXPECT_EQ(profile, ESerializationVersion::NEW_HORIZONS_LEADERSHIP_EFFICIENCY);
+	EXPECT_EQ(profile, ESerializationVersion::NEW_HORIZONS_MAGIC_SHOT_AND_GROUNDING);
+	EXPECT_TRUE(capabilities.spellGroupChronology);
+	EXPECT_TRUE(capabilities.resistanceBonuses);
+	EXPECT_TRUE(capabilities.magicShotAndGrounding);
 	EXPECT_EQ(OwnedBonusCaptureCodec::fromSourceEpoch(observed, capabilities).version(), profile);
 	EXPECT_EQ(OwnedBonusCaptureCodec::fromSourceCapabilities(capabilities).version(), profile);
 	PlayerStartsTurn turn; turn.player = PlayerColor(2);
@@ -111,6 +116,7 @@ TEST(GameConnectionSourceCapabilitiesTest, UnsupportedLiveEpochRejectsBeforeChan
 
 TEST(GameConnectionSourceCapabilitiesTest, IndependentCurrentWriterReaderKeepWireAndBonusProfilesSeparate)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	auto sending = std::make_shared<Endpoint>(), receiving = std::make_shared<Endpoint>();
 	GameConnection writer(sending), reader(receiving);
 	writer.setSerializationVersion(ESerializationVersion::CURRENT);
@@ -123,8 +129,8 @@ TEST(GameConnectionSourceCapabilitiesTest, IndependentCurrentWriterReaderKeepWir
 	auto decoded = reader.retrievePack(bytes);
 	const auto target = reader.captureSpecialtySerializationContext(receiving, &after);
 	EXPECT_EQ(before, ESerializationVersion::CURRENT); EXPECT_EQ(after, ESerializationVersion::CURRENT);
-	EXPECT_EQ(OwnedBonusCaptureCodec::fromSourceEpoch(before, source).version(), ESerializationVersion::NEW_HORIZONS_LEADERSHIP_EFFICIENCY);
-	EXPECT_EQ(OwnedBonusCaptureCodec::fromSourceEpoch(after, target).version(), ESerializationVersion::NEW_HORIZONS_LEADERSHIP_EFFICIENCY);
+	EXPECT_EQ(OwnedBonusCaptureCodec::fromSourceEpoch(before, source).version(), ESerializationVersion::NEW_HORIZONS_MAGIC_SHOT_AND_GROUNDING);
+	EXPECT_EQ(OwnedBonusCaptureCodec::fromSourceEpoch(after, target).version(), ESerializationVersion::NEW_HORIZONS_MAGIC_SHOT_AND_GROUNDING);
 	EXPECT_EQ(source, target);
 	const auto * restored = dynamic_cast<const HeroLevelUp *>(decoded.get());
 	ASSERT_NE(restored, nullptr);

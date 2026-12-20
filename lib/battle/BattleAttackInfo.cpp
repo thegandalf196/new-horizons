@@ -22,10 +22,9 @@ BattleAttackInfo::BattleAttackInfo(const battle::Unit * Attacker, const battle::
 	chargeDistance(chargeDistance)
 {
 	dreadCavalryDamagePercent = dreadCavalryPercent;
-	// Spell-like creature shots (Liches, Magogs, and modded equivalents) are
-	// magical attacks even when AI and preview callers construct the attack
-	// directly rather than going through the authoritative packet path.
-	physicalDamage = newHorizonsCombatSkills::isPhysicalAttackDamage(attacker, shooting);
+	// Only a Magic Shot is magical; every other blow or shot is physical.
+	magicShot = newHorizonsCombatSkills::isMagicShot(attacker, shooting);
+	physicalDamage = !magicShot;
 }
 
 BattleAttackInfo BattleAttackInfo::reverse() const

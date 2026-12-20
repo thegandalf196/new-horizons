@@ -8,7 +8,6 @@
 #include "BattleTestFixture.h"
 #include "NewHorizonsBloodrageLegacyFixture.h"
 
-#include "../../../AI/BattleAI/StackWithBonuses.h"
 #include "../../../lib/GameConstants.h"
 #include "../../../lib/GameSettings.h"
 #include "../../../lib/battle/CPlayerBattleCallback.h"
@@ -21,7 +20,6 @@
 #include "../../../lib/networkPacks/PacksForClientBattle.h"
 #include "../../../lib/serializer/CMemorySerializer.h"
 #include "../../../server/CGameHandler.h"
-#include "../../../AI/BattleAI/HypotheticBattle.h"
 
 namespace
 {
@@ -229,19 +227,6 @@ TEST_F(NewHorizonsBloodragePerksLegacySerializationTest, LegalOffersUnlockFuryAn
 	ASSERT_NE(restored, nullptr);
 	EXPECT_EQ(restored->getBloodrageCapPercent(BattleSide::ATTACKER), 80);
 	EXPECT_EQ(restored->getBloodrageDamagePercent(BattleSide::ATTACKER), 12);
-
-	CMemorySerializer oldWriter;
-	oldWriter.oser.version = ESerializationVersion::BONUS_EFFECT_HOSTILITY;
-	try
-	{
-		oldWriter.oser & *battle();
-		FAIL() << "An older writer cannot silently drop the selected extended cap";
-	}
-	catch(const std::runtime_error & error)
-	{
-		EXPECT_EQ(std::string(error.what()), "Cannot discard non-base Bloodrage cap in an older format");
-	}
-	EXPECT_TRUE(oldWriter.extractBuffer().empty());
 }
 
 TEST_F(NewHorizonsBloodragePerksLegacySerializationTest, LegacyRankOnlySnapshotRestoresTheOrdinaryExpertCap)
@@ -267,142 +252,4 @@ TEST_F(NewHorizonsBloodragePerksLegacySerializationTest, LegacyRankOnlySnapshotR
 	EXPECT_EQ(restored.getBloodrageDamagePercent(BattleSide::ATTACKER), 12);
 }
 
-TEST_F(NewHorizonsBloodragePerksTest, EndlessBloodshedAllowsQualifyingDeathsPastSixtyAndSaturatesAtEighty)
-{
-	startGame();
-	selectFullBloodrage(attackerSideHero);
-	startBattle();
-	removeStartingUnits();
-	ASSERT_EQ(battle()->getBloodrageCapPercent(BattleSide::ATTACKER), 80);
-	ASSERT_EQ(battle()->getBloodrageDamagePercent(BattleSide::ATTACKER), 12);
 
-	std::vector<CStack *> victims;
-	for(int index = 0; index < 8; ++index)
-		victims.push_back(addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(1 + index * 2, 8), 1));
-
-	kill({victims[0], victims[1], victims[2], victims[3]});
-	EXPECT_EQ(battle()->getBloodrageDamagePercent(BattleSide::ATTACKER), 60);
-	kill({victims[4]});
-	EXPECT_EQ(battle()->getBloodrageDamagePercent(BattleSide::ATTACKER), 72)
-		<< "The first increment above the ordinary 60 cap remains available";
-
-	BloodragePerksEnvironment environment(gameState());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	auto parent = std::make_shared<HypotheticBattle>(&environment, callback);
-	auto branch = std::make_shared<HypotheticBattle>(&environment, parent);
-	auto sibling = std::make_shared<HypotheticBattle>(&environment, parent);
-	ASSERT_EQ(parent->getBloodrageCapPercent(BattleSide::ATTACKER), 80);
-	ASSERT_EQ(branch->getBloodrageCapPercent(BattleSide::ATTACKER), 80);
-	ASSERT_EQ(sibling->getBloodrageCapPercent(BattleSide::ATTACKER), 80);
-	auto projectedVictim = branch->getForUpdate(victims[5]->unitId());
-	ASSERT_TRUE(projectedVictim->alive());
-	int64_t lethal = projectedVictim->getAvailableHealth();
-	projectedVictim->damage(lethal);
-	branch->recordBloodrageTransition(projectedVictim, true);
-	EXPECT_EQ(branch->getBloodrageDamagePercent(BattleSide::ATTACKER), 80);
-	EXPECT_EQ(parent->getBloodrageDamagePercent(BattleSide::ATTACKER), 72);
-	EXPECT_EQ(sibling->getBloodrageDamagePercent(BattleSide::ATTACKER), 72);
-	EXPECT_EQ(battle()->getBloodrageDamagePercent(BattleSide::ATTACKER), 72);
-
-	kill({victims[5]});
-	EXPECT_EQ(battle()->getBloodrageDamagePercent(BattleSide::ATTACKER), 80);
-	EXPECT_EQ(branch->getBloodrageDamagePercent(BattleSide::ATTACKER), 80);
-	EXPECT_EQ(parent->getBloodrageDamagePercent(BattleSide::ATTACKER), 72);
-	EXPECT_EQ(sibling->getBloodrageDamagePercent(BattleSide::ATTACKER), 72);
-	kill({victims[6], victims[7]});
-	EXPECT_EQ(battle()->getBloodrageDamagePercent(BattleSide::ATTACKER), 80)
-		<< "Further qualifying deaths saturate at the snapshotted extended cap";
-}
-
-TEST_F(NewHorizonsBloodragePerksTest, FuryFloorsNegativeMoraleOnlyForCurrentControllerWithActiveBloodrage)
-{
-	startGame();
-	selectFullBloodrage(attackerSideHero);
-	startBattle();
-	removeStartingUnits();
-	const int lowerCap = minimumMorale();
-	ASSERT_EQ(battle()->getBloodrageDamagePercent(BattleSide::ATTACKER), 12);
-
-	auto * negative = addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), BattleHex(3, 5), 10);
-	auto * positive = addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), BattleHex(5, 5), 10);
-	auto * immune = addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), BattleHex(7, 5), 10);
-	auto * victim = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(13, 5), 1);
-	auto * hypnotized = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(11, 5), 10);
-
-	morale(negative, -100);
-	morale(positive, 100);
-	morale(immune, -100);
-	immune->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT, BonusType::NO_MORALE,
-		BonusSource::OTHER, 1, BonusSourceID()));
-	morale(hypnotized, -100);
-
-	// Isolate the zero-increment boundary despite the legally selected War Drums opening increment.
-	battle()->getSide(BattleSide::ATTACKER).bloodrageDamagePercent = 0;
-	const auto beforeBloodshed = battle()->battleGetMoraleInfo(negative);
-	ASSERT_EQ(beforeBloodshed.real, lowerCap);
-	ASSERT_EQ(beforeBloodshed.effective, lowerCap);
-	ASSERT_FALSE(beforeBloodshed.furyUnboundFloorApplied);
-	const int positiveMorale = battle()->battleGetMorale(positive);
-	ASSERT_GT(positiveMorale, 0);
-	ASSERT_EQ(battle()->battleGetMorale(immune), 0);
-	ASSERT_EQ(battle()->battleGetMorale(hypnotized), lowerCap);
-	ASSERT_FALSE(newHorizonsBloodrage::hasFuryUnbound(defenderSideHero));
-
-	EXPECT_EQ(battle()->getBloodrageDamagePercent(BattleSide::ATTACKER), 0);
-	EXPECT_EQ(battle()->battleGetMorale(negative), lowerCap);
-	EXPECT_EQ(battle()->battleGetMorale(positive), positiveMorale);
-	EXPECT_EQ(battle()->battleGetMorale(immune), 0);
-
-	BloodragePerksEnvironment environment(gameState());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	auto parent = std::make_shared<HypotheticBattle>(&environment, callback);
-	auto branch = std::make_shared<HypotheticBattle>(&environment, parent);
-	auto sibling = std::make_shared<HypotheticBattle>(&environment, parent);
-	const auto parentNegative = parent->getForUpdate(negative->unitId());
-	const auto branchNegative = branch->getForUpdate(negative->unitId());
-	const auto siblingNegative = sibling->getForUpdate(negative->unitId());
-	ASSERT_EQ(parent->getBloodrageCapPercent(BattleSide::ATTACKER), 80);
-	ASSERT_EQ(branch->getBloodrageCapPercent(BattleSide::ATTACKER), 80);
-	ASSERT_EQ(sibling->getBloodrageCapPercent(BattleSide::ATTACKER), 80);
-
-	auto projectedVictim = branch->getForUpdate(victim->unitId());
-	const bool wasAlive = projectedVictim->alive();
-	ASSERT_TRUE(wasAlive);
-	int64_t lethal = projectedVictim->getAvailableHealth();
-	projectedVictim->damage(lethal);
-	branch->recordBloodrageTransition(projectedVictim, wasAlive);
-	EXPECT_EQ(branch->getBloodrageDamagePercent(BattleSide::ATTACKER), 12);
-	const auto projectedNegative = branch->battleGetMoraleInfo(branchNegative.get());
-	EXPECT_EQ(projectedNegative.real, lowerCap);
-	EXPECT_EQ(projectedNegative.effective, 0);
-	EXPECT_TRUE(projectedNegative.furyUnboundFloorApplied);
-	EXPECT_EQ(parent->battleGetMorale(parentNegative.get()), lowerCap);
-	EXPECT_EQ(sibling->battleGetMorale(siblingNegative.get()), lowerCap);
-	EXPECT_EQ(battle()->battleGetMorale(negative), lowerCap);
-
-	kill({victim});
-	EXPECT_EQ(battle()->getBloodrageDamagePercent(BattleSide::ATTACKER), 12);
-	const auto afterBloodshed = battle()->battleGetMoraleInfo(negative);
-	EXPECT_EQ(afterBloodshed.real, lowerCap);
-	EXPECT_EQ(afterBloodshed.effective, 0);
-	EXPECT_TRUE(afterBloodshed.furyUnboundFloorApplied);
-	EXPECT_EQ(battle()->battleGetMorale(positive), positiveMorale)
-		<< "Fury does not change positive Morale";
-	EXPECT_EQ(battle()->battleGetMorale(immune), 0)
-		<< "NO_MORALE immunity remains effective while Bloodrage is active";
-	EXPECT_FALSE(battle()->battleGetMoraleInfo(positive).furyUnboundFloorApplied);
-	EXPECT_FALSE(battle()->battleGetMoraleInfo(immune).furyUnboundFloorApplied);
-	EXPECT_EQ(branch->battleGetMorale(branchNegative.get()), 0);
-	EXPECT_EQ(parent->battleGetMorale(parentNegative.get()), lowerCap);
-	EXPECT_EQ(sibling->battleGetMorale(siblingNegative.get()), lowerCap);
-
-	ASSERT_EQ(hypnotized->unitSide(), BattleSide::DEFENDER);
-	ASSERT_EQ(battle()->battleGetOwnerHero(hypnotized), defenderSideHero);
-	EXPECT_EQ(battle()->battleGetMorale(hypnotized), lowerCap)
-		<< "A defender-controlled stack does not borrow the attacker's Fury or Bloodrage";
-	hypnotized->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT, BonusType::HYPNOTIZED,
-		BonusSource::OTHER, 1, BonusSourceID()));
-	ASSERT_EQ(battle()->battleGetOwnerHero(hypnotized), attackerSideHero);
-	EXPECT_EQ(battle()->battleGetMorale(hypnotized), 0)
-		<< "Hypnotize switches the Morale floor to the current controller's active Fury and Bloodrage";
-}

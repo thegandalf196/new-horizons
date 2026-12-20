@@ -127,7 +127,7 @@ std::optional<Bonus> elementalWardBonus(const ActiveProfile & profile)
 		BonusSource::SECONDARY_SKILL, ELEMENTAL_WARD_REDUCTION_BASIS_POINTS,
 		BonusSourceID(skill), BonusSubtypeID(SpellSchool::ANY));
 	bonus.stacking = std::string(ELEMENTAL_WARD_ID);
-	bonus.description.appendRawString("Elemental Ward: 20% magical damage reduction");
+	bonus.description.appendRawString("Elemental Ward: +20% Magic Resistance");
 	return bonus;
 }
 

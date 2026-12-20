@@ -1,0 +1,145 @@
+{
+	"_comment": "Elemental Attunement as installed with elementalAttunementPolicy 1 (spell-cast Attunement), before Elemental Tides; historical captures keep this roster.",
+	"skill": {
+		"id": "new-horizons:elementalRebirth",
+		"name": "Elemental Attunement",
+		"domain": "Faction",
+		"availability": "Conflux heroes only",
+		"description": "Casting an elemental hero spell Attunes matching Elementals, Firebirds and Phoenixes for the remainder of combat.",
+		"ranks": {
+			"basic": {
+				"description": "Attuned creatures deal +20% attack damage for the remainder of combat.",
+				"effect": {
+					"status": "active",
+					"description": "Attuned creatures deal +20% attack damage for the remainder of combat."
+				},
+				"details": "Successfully casting a Fire, Water, Air or Earth hero spell Attunes the corresponding Elemental family. Firebirds and Phoenixes qualify for any element. Attunement applies to melee attacks, ranged attacks and retaliations, and never stacks."
+			},
+			"advanced": {
+				"description": "Attuned creatures deal +30% attack damage for the remainder of combat.",
+				"effect": {
+					"status": "active",
+					"description": "Attuned creatures deal +30% attack damage for the remainder of combat."
+				},
+				"details": "Successfully casting a Fire, Water, Air or Earth hero spell Attunes the corresponding Elemental family. Firebirds and Phoenixes qualify for any element. Attunement applies to melee attacks, ranged attacks and retaliations, and never stacks."
+			},
+			"expert": {
+				"description": "Attuned creatures deal +40% attack damage for the remainder of combat.",
+				"effect": {
+					"status": "active",
+					"description": "Attuned creatures deal +40% attack damage for the remainder of combat."
+				},
+				"details": "Successfully casting a Fire, Water, Air or Earth hero spell Attunes the corresponding Elemental family. Firebirds and Phoenixes qualify for any element. Attunement applies to melee attacks, ranged attacks and retaliations, and never stacks."
+			}
+		},
+		"perks": [
+			{
+				"id": "new-horizons:elementalRebirth.elementalAttunement",
+				"name": "Magma Weapons",
+				"requires": "basic",
+				"description": "Attuned creatures deal an additional +20 percentage points of melee attack and retaliation damage.",
+				"effect": {
+					"status": "active",
+					"description": "Attuned creatures deal an additional +20 percentage points of melee attack and retaliation damage."
+				}
+			},
+			{
+				"id": "new-horizons:elementalRebirth.swiftRebirth",
+				"name": "Storm Bolts",
+				"requires": "basic",
+				"description": "Attuned creatures deal an additional +20 percentage points of ranged attack damage.",
+				"effect": {
+					"status": "active",
+					"description": "Attuned creatures deal an additional +20 percentage points of ranged attack damage."
+				}
+			},
+			{
+				"id": "new-horizons:elementalRebirth.elementalConduit",
+				"name": "Elemental Conduit",
+				"requires": "basic",
+				"description": "Your hero's damaging spells deal 15% more damage.",
+				"effect": {
+					"status": "active",
+					"description": "Your hero's damaging spells deal 15% more damage."
+				}
+			},
+			{
+				"id": "new-horizons:elementalRebirth.primalBurst",
+				"name": "Water Veil",
+				"requires": "basic",
+				"description": "Attuned creatures take 20% less magical damage from spells.",
+				"effect": {
+					"status": "active",
+					"description": "Attuned creatures take 20% less magical damage from spells."
+				}
+			},
+			{
+				"id": "new-horizons:elementalRebirth.greaterEssence",
+				"name": "Greater Essence",
+				"requires": "advanced",
+				"description": "Your Elementals, Firebirds and Phoenixes gain 25% maximum HP.",
+				"effect": {
+					"status": "active",
+					"description": "Your Elementals, Firebirds and Phoenixes gain 25% maximum HP."
+				}
+			},
+			{
+				"id": "new-horizons:elementalRebirth.adaptiveElement",
+				"name": "Stonebound Magic",
+				"requires": "advanced",
+				"description": "All friendly creatures take 0.25% less physical damage per point of your hero's final Spell Power, capped at 15%.",
+				"effect": {
+					"status": "active",
+					"description": "All friendly creatures take 0.25% less physical damage per point of your hero's final Spell Power, capped at 15%."
+				},
+				"details": "Physical reduction is min(1500, 25 × final hero Spell Power) basis points, independent of Skill rank and Attunement. Apply only to physical damage components and multiply with independent protection. Perfect Convergence contributes through actual Spell Power."
+			},
+			{
+				"id": "new-horizons:elementalRebirth.rebirthChain",
+				"name": "Primal Vigilance",
+				"requires": "advanced",
+				"description": "Attuned creatures gain one additional retaliation per round.",
+				"effect": {
+					"status": "active",
+					"description": "Attuned creatures gain one additional retaliation per round."
+				},
+				"details": "Increase the normal retaliation allowance by one while Attuned, preserving retaliations already spent. Repeated elemental casts do not replenish the allowance; normal round resets and retaliation restrictions still apply."
+			},
+			{
+				"id": "new-horizons:elementalRebirth.elementalCataclysm",
+				"name": "Elemental Cataclysm",
+				"requires": "advanced",
+				"description": "Your hero's elemental area-damage spells deal 25% more damage.",
+				"effect": {
+					"status": "active",
+					"description": "Your hero's elemental area-damage spells deal 25% more damage."
+				},
+				"details": "Requires both an elemental spell tag and explicit area-damage eligibility. Chain and other multi-target spells do not automatically qualify. Adds to Elemental Conduit for +40% spell damage when both apply."
+			},
+			{
+				"id": "new-horizons:elementalRebirth.phoenixSpark",
+				"name": "Primordial Host",
+				"requires": "expert",
+				"description": "Your Elementals, Firebirds and Phoenixes deal +15% direct creature-attack and retaliation damage.",
+				"effect": {
+					"status": "active",
+					"description": "Your Elementals, Firebirds and Phoenixes deal +15% direct creature-attack and retaliation damage.",
+					"parameters": {
+						"directAttackDamagePercent": 15
+					}
+				},
+				"details": "A standing damage bonus independent of Elemental Attunement. Includes melee, ranged and retaliation attacks, including magical creature attacks. Excludes hero spells, healing, reflection, damage-over-time and unrelated triggered damage; this does not create a slot permission or change creature tiers."
+			},
+			{
+				"id": "new-horizons:elementalRebirth.perfectConvergence",
+				"name": "Perfect Convergence",
+				"requires": "expert",
+				"description": "Increase your hero's actual Spell Power by 25%.",
+				"effect": {
+					"status": "active",
+					"description": "Increase your hero's actual Spell Power by 25%."
+				}
+			}
+		]
+	}
+}

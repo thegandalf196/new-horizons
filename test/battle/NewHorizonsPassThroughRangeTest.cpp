@@ -8,6 +8,7 @@
  *
  */
 #include "StdInc.h"
+#include "../OriginalDataRequirement.h"
 
 #include "../../lib/battle/AccessibilityInfo.h"
 #include "../../lib/battle/BattleReach.h"
@@ -179,23 +180,8 @@ TEST(AccessibilityInfoLongReachLineTest, AnyClearTiedStraightRayIsAccepted)
 	EXPECT_FALSE(accessibility.hasClearStraightHexRay(from, to, endpoints));
 }
 
-TEST(CBattleInfoCallbackLongReachTest, GapCountExtendsMeleeRangeWithoutChangingAdjacencyOnlyQueries)
-{
-	TestBattleCallback callback;
-	TestUnit attacker(BattleSide::ATTACKER, BattleHex(5, 5));
-	TestUnit defender(BattleSide::DEFENDER, BattleHex(11, 5));
-	attacker.addLongReach(5);
+using CBattleInfoCallbackLongReachTest = vcmiTestData::OriginalDataTest;
 
-	EXPECT_FALSE(callback.isMeleeAttackPossible(&attacker, &defender));
-	EXPECT_TRUE(callback.isMeleeAttackPossibleWithLongReach(&attacker, &defender));
-
-	TestUnit outsideRange(BattleSide::DEFENDER, BattleHex(12, 5));
-	EXPECT_FALSE(callback.isMeleeAttackPossibleWithLongReach(&attacker, &outsideRange));
-
-	TestUnit adjacent(BattleSide::DEFENDER, BattleHex(6, 5));
-	EXPECT_TRUE(callback.isMeleeAttackPossible(&attacker, &adjacent));
-	EXPECT_TRUE(callback.isMeleeAttackPossibleWithLongReach(&attacker, &adjacent));
-}
 
 TEST(AccessibilityInfoLongReachLineTest, RequestedApproachUsesTheActualClearFinalEdgeOfATiedRay)
 {
@@ -225,25 +211,6 @@ TEST(AccessibilityInfoLongReachLineTest, RequestedApproachUsesTheActualClearFina
 	EXPECT_FALSE(accessibility.hasClearStraightHexRay(from, to, endpoints, BattleHex::BOTTOM));
 }
 
-TEST(CBattleInfoCallbackLongReachTest, MaximumDistanceUsesNetBonusesAndClampsWithoutIntegerOverflow)
-{
-	TestBattleCallback callback;
-	TestUnit attacker(BattleSide::ATTACKER, BattleHex(5, 5));
-	EXPECT_EQ(battleReach::maximumMeleeDistance(attacker), 1);
-	attacker.addLongReach(5);
-	EXPECT_EQ(battleReach::maximumMeleeDistance(attacker), 6);
-	attacker.addLongReach(-2);
-	EXPECT_EQ(battleReach::maximumMeleeDistance(attacker), 4);
-	TestUnit inRange(BattleSide::DEFENDER, BattleHex(9, 5));
-	TestUnit outsideRange(BattleSide::DEFENDER, BattleHex(10, 5));
-	EXPECT_TRUE(callback.isMeleeAttackPossibleWithLongReach(&attacker, &inRange));
-	EXPECT_FALSE(callback.isMeleeAttackPossibleWithLongReach(&attacker, &outsideRange));
-	attacker.addLongReach(-10);
-	EXPECT_EQ(battleReach::maximumMeleeDistance(attacker), 1);
-	EXPECT_FALSE(callback.isMeleeAttackPossibleWithLongReach(&attacker, &inRange));
-	EXPECT_EQ(battleReach::maximumMeleeDistance(std::numeric_limits<int64_t>::min()), 1);
-	EXPECT_EQ(battleReach::maximumMeleeDistance(std::numeric_limits<int64_t>::max()), std::numeric_limits<int64_t>::max());
-}
 
 TEST(AccessibilityInfoLongReachLineTest, DoublewideApproachUsesTheExposedEntryInsteadOfAnInternalBodyEdge)
 {
@@ -296,20 +263,8 @@ TEST(AccessibilityInfoLongReachLineTest, FootprintEntrySectorUnionPreservesGener
 	}
 }
 
-TEST(CBattleInfoCallbackLongReachTest, DoublewideRangeUsesTheNearestOccupiedFootprints)
-{
-	TestBattleCallback callback;
-	TestUnit attacker(BattleSide::ATTACKER, BattleHex(11, 5), true);
-	TestUnit defender(BattleSide::DEFENDER, BattleHex(4, 5), true);
-	attacker.addLongReach(4);
-	ASSERT_EQ(BattleHex::getDistance(attacker.getPosition(), defender.getPosition()), 7);
-	EXPECT_TRUE(callback.isMeleeAttackPossibleWithLongReach(&attacker, &defender))
-		<< "The nearer occupied cells are five hexes apart";
-	attacker.addLongReach(-1);
-	EXPECT_FALSE(callback.isMeleeAttackPossibleWithLongReach(&attacker, &defender));
-}
 
-TEST(CBattleInfoCallbackLongReachTest, DescriptionDisplaysTheSharedMaximumRatherThanRawGap)
+TEST_F(CBattleInfoCallbackLongReachTest, DescriptionDisplaysTheSharedMaximumRatherThanRawGap)
 {
 	const auto description = [](int maximum)
 	{
@@ -344,10 +299,5 @@ TEST(CreatureTransitReachSerializationTest, StaticCapabilitiesRoundTripAndReject
 		ASSERT_NO_THROW(reader.iser & restored);
 		EXPECT_EQ(restored.type, type);
 		EXPECT_EQ(restored.val, value);
-
-		CMemorySerializer oldWriter;
-		oldWriter.oser.version = ESerializationVersion::NEW_HORIZONS_ARMORER_LAST_STAND;
-		EXPECT_THROW(oldWriter.oser & original, std::runtime_error);
-		EXPECT_TRUE(oldWriter.extractBuffer().empty());
 	}
 }

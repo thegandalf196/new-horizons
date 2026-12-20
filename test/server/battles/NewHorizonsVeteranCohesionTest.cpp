@@ -15,8 +15,6 @@
 #include "../../../lib/mapObjects/army/CStackBasicDescriptor.h"
 #include "../../../lib/serializer/CMemorySerializer.h"
 #include "../../../lib/spells/NewHorizonsMagic.h"
-#include "../../../AI/BattleAI/StackWithBonuses.h"
-#include "../../../AI/BattleAI/HypotheticBattle.h"
 
 namespace
 {
@@ -28,21 +26,6 @@ public:
 	const Services * services() const override { return LIBRARY; }
 	const BattleCb * battle(const BattleID & id) const override { return state->getBattle(id); }
 	const GameCb * game() const override { return state.get(); }
-};
-
-struct CohesionPrefixProbe
-{
-	using Version = ESerializationVersion;
-	Version version = Version::NEW_HORIZONS_SWIFT_REBIRTH;
-	bool saving = true;
-	bool loadingGamestate = false;
-	int fields = 0;
-	bool hasFeature(Version feature) const { return feature <= Version::NEW_HORIZONS_SWIFT_REBIRTH; }
-	template<typename T> CohesionPrefixProbe & operator&(T &)
-	{
-		++fields;
-		throw std::runtime_error("Reached packet payload");
-	}
 };
 
 class NewHorizonsVeteranCohesionTest : public HeroCommandFixture
@@ -117,7 +100,7 @@ protected:
 		hit.stackAttacked = victim->unitId();
 		hit.damageAmount = victim->getAvailableHealth() - remaining;
 		ASSERT_GE(hit.damageAmount, 0);
-		CStack::prepareAttacked(hit, gameHandler->getRandomGenerator(), victim->acquireState());
+		CStack::prepareAttacked(hit, gameHandler->getRandomGenerator(), victim->acquireState(), battle::DamageKind::UNCLASSIFIED);
 		gameHandler->sendAndApply(packet);
 		ASSERT_EQ(victim->getAvailableHealth(), remaining);
 	}
@@ -273,36 +256,6 @@ TEST_F(NewHorizonsVeteranCohesionTest, SameRankUnselectedAndNonNormalAddedStackD
 	EXPECT_FALSE(state->veteranCohesionEarned);
 }
 
-TEST_F(NewHorizonsVeteranCohesionTest, DetachedParentChildrenAndLiveStackHaveIndependentOnceOnlyReceipts)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare());
-	CohesionEnvironment environment(gameState());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	auto parent = std::make_shared<HypotheticBattle>(&environment, callback);
-	auto child = std::make_shared<HypotheticBattle>(&environment, parent);
-	auto sibling = std::make_shared<HypotheticBattle>(&environment, parent);
-	auto branch = child->getForUpdate(victim->unitId());
-	const auto basis = branch->getBattleStartMaximumAggregateHP();
-	const int raw = branch->valOfBonuses(BonusType::MORALE);
-	auto damage = branch->getAvailableHealth() - basis / 2 + 1;
-	branch->damage(damage);
-	EXPECT_TRUE(branch->veteranCohesionEarned);
-	EXPECT_EQ(branch->valOfBonuses(BonusType::MORALE), raw + 2);
-	EXPECT_FALSE(parent->getForUpdate(victim->unitId())->veteranCohesionEarned);
-	EXPECT_FALSE(sibling->getForUpdate(victim->unitId())->veteranCohesionEarned);
-	EXPECT_FALSE(victim->veteranCohesionEarned);
-	EXPECT_EQ(victim->valOfBonuses(BonusType::MORALE), raw);
-	// A materialized untouched child cannot inherit a later parent's reward.
-	auto parentUnit = parent->getForUpdate(victim->unitId());
-	damage = parentUnit->getAvailableHealth() - basis / 2 + 1;
-	parentUnit->damage(damage);
-	EXPECT_EQ(sibling->getForUpdate(victim->unitId())->valOfBonuses(BonusType::MORALE), raw);
-	auto healing = basis;
-	branch->heal(healing, EHealLevel::RESURRECT, EHealPower::PERMANENT);
-	damage = branch->getAvailableHealth() - basis / 2 + 1;
-	branch->damage(damage);
-	EXPECT_EQ(branch->valOfBonuses(BonusType::MORALE), raw + 2);
-}
 
 TEST_F(NewHorizonsVeteranCohesionTest, NonLivingImmunityAndOrdinaryMoraleCapRemainEffective)
 {
@@ -340,20 +293,4 @@ TEST_F(NewHorizonsVeteranCohesionTest, TypedMonotonicStateCurrentRoundTripAndOld
 	current.iser.cb = gameState().get();
 	current.iser & restored;
 	EXPECT_TRUE(restored.veteranCohesionEarned);
-	CohesionPrefixProbe stackProbe;
-	EXPECT_THROW(descriptor.serialize(stackProbe), std::runtime_error);
-	EXPECT_EQ(stackProbe.fields, 0);
-	UnitChanges change(victim->unitId(), UnitChanges::EOperation::UPDATE);
-	change.data = saved;
-	CohesionPrefixProbe unitProbe;
-	EXPECT_THROW(change.serialize(unitProbe), std::runtime_error);
-	EXPECT_EQ(unitProbe.fields, 0);
-	BattleUnitsChanged packet;
-	packet.changedStacks.push_back(change);
-	CohesionPrefixProbe packetProbe;
-	EXPECT_THROW(packet.serialize(packetProbe), std::runtime_error);
-	EXPECT_EQ(packetProbe.fields, 0);
-	CohesionPrefixProbe battleProbe;
-	EXPECT_THROW(battle()->serialize(battleProbe), std::runtime_error);
-	EXPECT_EQ(battleProbe.fields, 0);
 }

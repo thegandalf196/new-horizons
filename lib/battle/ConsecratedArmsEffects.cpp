@@ -2,6 +2,7 @@
 #include "StdInc.h"
 #include "ConsecratedArms.h"
 #include "Unit.h"
+#include "UnitHotStatsQuery.h"
 #include "../bonuses/Bonus.h"
 #include "../bonuses/BonusList.h"
 #include "../bonuses/BonusParameters.h"
@@ -40,11 +41,11 @@ std::optional<Prayer> identity(const Bonus * bonus)
 	return std::nullopt;
 }
 
-PrayerSnapshot activePrayers(const battle::Unit & unit)
+namespace
+{
+PrayerSnapshot scanPrayers(const battle::Unit & unit)
 {
 	PrayerSnapshot result;
-	if(!unit.mayHaveBonusType(BonusType::NONE))
-		return result;
 	const auto markers = unit.getUnstackedBonuses(CSelector([](const Bonus * bonus)
 	{
 		return bonus->type == BonusType::NONE && bonus->turnsRemain > 0 && identity(bonus).has_value();
@@ -74,6 +75,28 @@ PrayerSnapshot activePrayers(const battle::Unit & unit)
 		result.at(static_cast<size_t>(prayer)) = ActivePrayer{prayer, marker.val, marker.turnsRemain, policy};
 	}
 	return result;
+}
+}
+
+PrayerSnapshot activePrayers(const battle::Unit & unit)
+{
+	if(!unit.mayHaveBonusType(BonusType::NONE))
+		return {};
+	// Strike projections ask every unit for its prayers; most have none, so
+	// remember which prayers a unit holds and scan its markers only for those.
+	std::optional<PrayerSnapshot> scanned;
+	const auto held = battle::hotStat(unit, battle::HotStat::CONSECRATED_PRAYERS, [&unit, &scanned]()
+	{
+		scanned = scanPrayers(unit);
+		int32_t mask = 0;
+		for(size_t index = 0; index < scanned->size(); ++index)
+			if((*scanned)[index])
+				mask |= 1 << index;
+		return mask;
+	});
+	if(held == 0)
+		return {};
+	return scanned ? *scanned : scanPrayers(unit);
 }
 
 std::optional<ActivePrayer> activePrayer(const battle::Unit & unit, Prayer prayer)

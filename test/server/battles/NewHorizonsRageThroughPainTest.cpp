@@ -9,8 +9,6 @@
 #include "BattleTestFixture.h"
 #include "BattleStartSnapshotFixture.h"
 
-#include "../../../AI/BattleAI/AttackPossibility.h"
-#include "../../../AI/BattleAI/StackWithBonuses.h"
 #include "../../../lib/CSkillHandler.h"
 #include "../../../lib/GameConstants.h"
 #include "../../../lib/GameSettings.h"
@@ -30,7 +28,6 @@
 #include "../../../lib/serializer/CMemorySerializer.h"
 #include "../../../lib/serializer/ESerializationVersion.h"
 #include "../../../server/CGameHandler.h"
-#include "../../../AI/BattleAI/HypotheticBattle.h"
 
 namespace
 {
@@ -109,6 +106,9 @@ protected:
 	{
 		for(const auto & bonus : hero->getHeroType()->specialty)
 			hero->removeBonus(bonus);
+		// Match BattleTestFixture::makeNeutral before a new Basic perk is offered.
+		const_cast<newHorizonsHeroes::PerkState &>(hero->getPerkState()).replaceSelected({});
+		ASSERT_TRUE(hero->getPerkState().getSelected().empty());
 		for(int i = 0; i < LIBRARY->skillh->size(); ++i)
 			hero->setSecSkillLevel(SecondarySkill(i), 0, ChangeValueMode::ABSOLUTE);
 		for(auto skill : {PrimarySkill::ATTACK, PrimarySkill::DEFENSE, PrimarySkill::SPELL_POWER, PrimarySkill::KNOWLEDGE})
@@ -399,45 +399,6 @@ TEST_F(NewHorizonsRageThroughPainTest, SeparateStacksEarnOnceAndHealingDoesNotRe
 		<< "Only the two first per-stack grants produce feedback";
 }
 
-TEST_F(NewHorizonsRageThroughPainTest, DetachedAttackProjectionAwardsOnlyItsOwnBelowHalfCrossing)
-{
-	readyFixtureBattle();
-	auto * victim = addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), BattleHex(81), 1);
-	auto * hitter = addAdjacentEnemy(victim);
-	ASSERT_NE(hitter, nullptr);
-	blockRetaliation(hitter);
-	beginCombat();
-	setAvailableHealth(victim, 5);
-	ASSERT_EQ(victim->getPersonalBloodrageIncrement(), 0);
-
-	RageThroughPainEnvironment environment(gameState());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	auto parent = std::make_shared<HypotheticBattle>(&environment, callback);
-	auto branch = std::make_shared<HypotheticBattle>(&environment, parent);
-	auto sibling = std::make_shared<HypotheticBattle>(&environment, parent);
-	const auto parentVictim = parent->getForUpdate(victim->unitId());
-	const auto siblingVictim = sibling->getForUpdate(victim->unitId());
-	auto branchAttacker = branch->getForUpdate(hitter->unitId());
-	auto branchVictim = branch->getForUpdate(victim->unitId());
-	ASSERT_NE(branchAttacker, nullptr);
-	ASSERT_NE(branchVictim, nullptr);
-	battle()->activeStack = hitter->unitId();
-	DamageCache cache;
-	cache.buildDamageCache(branch, BattleSide::DEFENDER);
-	const auto projected = AttackPossibility::evaluate(BattleAttackInfo(
-		branchAttacker.get(), branchVictim.get(), 0, false), hitter->getPosition(), cache, branch);
-	ASSERT_NE(projected.effectPreview, nullptr);
-	auto projectedVictim = projected.effectPreview->getForUpdate(victim->unitId());
-	ASSERT_NE(projectedVictim, nullptr);
-	EXPECT_EQ(projectedVictim->getPersonalBloodrageIncrement(), 5);
-	EXPECT_EQ(projected.effectPreview->battleGetBloodrageDamagePercent(projectedVictim.get()),
-		std::min(battle()->getBloodrageCapPercent(BattleSide::ATTACKER),
-			battle()->getBloodrageDamagePercent(BattleSide::ATTACKER) + 5));
-	EXPECT_EQ(parentVictim->getPersonalBloodrageIncrement(), 0);
-	EXPECT_EQ(siblingVictim->getPersonalBloodrageIncrement(), 0);
-	EXPECT_EQ(victim->getPersonalBloodrageIncrement(), 0)
-		<< "The AI's projected hit cannot mutate the live stack or sibling forecast";
-}
 
 TEST_F(NewHorizonsRageThroughPainTest, PersonalIncrementPersistsInJsonAndNarrowStackBinaryState)
 {
@@ -478,12 +439,6 @@ TEST_F(NewHorizonsRageThroughPainTest, PersonalIncrementPersistsInJsonAndNarrowS
 	current.iser.cb = gameState().get();
 	current.iser & currentRestored;
 	EXPECT_EQ(currentRestored.getPersonalBloodrageIncrement(), 5);
-
-	CMemorySerializer olderWriter;
-	olderWriter.oser.version = ESerializationVersion::BATTLE_INITIAL_ARMY_VALUE;
-	EXPECT_THROW(olderWriter.oser & descriptor, std::runtime_error);
-	EXPECT_TRUE(olderWriter.extractBuffer().empty())
-		<< "A writer without Rage Through Pain state rejects loss before writing a descriptor payload";
 
 	descriptor.personalBloodrageIncrement = 0;
 	CMemorySerializer legacy;

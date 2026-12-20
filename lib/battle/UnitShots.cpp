@@ -2,6 +2,7 @@
 #include "StdInc.h"
 #include "CUnitState.h"
 #include "NewHorizonsFocusMagic.h"
+#include "NewHorizonsDungeonCreatureSpecialties.h"
 #include "../bonuses/Bonus.h"
 
 namespace battle
@@ -27,7 +28,9 @@ CShots & CShots::operator=(const CShots & other)
 
 bool CShots::isLimited() const
 {
-	if(newHorizonsFocusMagic::converted(*owner) || disruptedSupply.hasBonus())
+	if(env && env->unitCartPassives(owner).obeliskRangedGaze)
+		return false;
+	if(disruptedSupply.hasBonus())
 		return true;
 	return !shooter.hasBonus() || !env->unitHasAmmoCart(owner);
 }
@@ -39,9 +42,6 @@ void CShots::setEnv(const IUnitEnvironment * env_) noexcept
 
 int32_t CShots::total() const
 {
-	if(newHorizonsFocusMagic::converted(*owner))
-		return static_cast<int32_t>(std::min<int64_t>(std::numeric_limits<int32_t>::max(),
-			static_cast<int64_t>(used) + newHorizonsFocusMagic::charges(*owner)));
 	if(shooter.hasBonus())
 		return CAmmo::total();
 	else

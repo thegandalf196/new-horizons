@@ -1,6 +1,7 @@
 {
 	"core:airElemental": {
-		"abilities": {"assimilation": {"type": "ASSIMILATION"}},
+		"shots": 12,
+		"abilities": {"assimilation": {"type": "ASSIMILATION"}, "shooter": {"type": "SHOOTER"}},
 		"cost": {
 			"gold": 550
 		},
@@ -155,6 +156,51 @@
 	"core:pixie": {
 		"upgrades": ["core:sprite"]
 	},
+	"core:sprite": {
+		"upgrades": ["new-horizons:faerie"]
+	},
+	"faerie": {
+		"name": {"singular": "Faerie", "plural": "Faeries"},
+		"description": "Faerie Dust: each attack has a 20% chance to Blind the target for 1 round.",
+		"faction": "core:conflux",
+		"level": 1,
+		"upgrades": [],
+		"cost": {"gold": 60},
+		"speed": 10,
+		"hitPoints": 4,
+		"attack": 3,
+		"defense": 3,
+		"damage": {"min": 2, "max": 3},
+		"fightValue": 80,
+		"aiValue": 140,
+		"growth": 14,
+		"horde": 4,
+		"advMapAmount": {"min": 20, "max": 50},
+		"abilities": {
+			"canFly": {"type": "FLYING"},
+			"noRetaliation": {"type": "BLOCKS_RETALIATION"},
+			"faerieDust": {"type": "SPELL_AFTER_ATTACK", "subtype": "core:blind", "val": 20, "addInfo": [3, 0],
+				"description": "{Faerie Dust}\nEach attack has a 20% chance to Blind the target for 1 round."},
+			"faerieDustDuration": {"type": "CREATURE_ENCHANT_POWER", "val": 1}
+		},
+		"graphics": {
+			"animation": "FARYBAT.DEF",
+			"map": "FARYMAP.DEF",
+			"mapAttackFromLeft": "newHorizons/creatures/FaerieMapAttackLeft.png",
+			"mapAttackFromRight": "newHorizons/creatures/FaerieMapAttackRight.png",
+			"iconLarge": "newHorizons/creatures/FaerieLarge.png",
+			"iconSmall": "newHorizons/creatures/FaerieSmall.png",
+			"animationTime": {"attack": 1.0, "walk": 1.0, "idle": 10.0},
+			"timeBetweenFidgets": 1.0
+		},
+		"sound": {
+			"attack": "SPRTATTK.wav",
+			"defend": "SPRTDFND.wav",
+			"killed": "SPRTKILL.wav",
+			"move": "SPRTMOVE.wav",
+			"wince": "SPRTWNCE.wav"
+		}
+	},
 	"wisp": {
 		"name": {"singular": "Wisp", "plural": "Wisps"},
 		"faction": "core:conflux",
@@ -172,10 +218,15 @@
 		"growth": 8,
 		"advMapAmount": {"min": 8, "max": 16},
 		"doubleWide": false,
+		"shots": 12,
 		"abilities": {
 			"passThrough": {"type": "PASS_THROUGH"},
-			"longReach": {"type": "LONG_REACH", "val": 5},
-			"magicProtection": {"type": "SPELL_DAMAGE_REDUCTION_BASIS_POINTS", "subtype": "any", "val": 9500},
+			"shooter": {"type": "SHOOTER"},
+			"shootingRange": {"type": "LIMITED_SHOOTING_RANGE", "val": 6},
+			"magicProtection": {"type": "RESISTANCE", "subtype": "resistanceMagic", "val": 5000, "valueType": "ADDITIVE_VALUE",
+				"description": "{Body of Light}\n+50% Magic Resistance."},
+			"spellGrounding": {"type": "SPELL_GROUNDING", "val": 2,
+				"description": "{Spell Grounding 2}\nTakes no damage from hero spells of level 2 or lower. Their other effects still apply."},
 			"noRetaliation": {"type": "BLOCKS_RETALIATION"}
 		},
 		"graphics": {
@@ -186,7 +237,13 @@
 			"iconLarge": "Wisp/icons/wisp-icon-58x64.png",
 			"iconSmall": "Wisp/icons/wisp-icon-32.png",
 			"animationTime": {"attack": 1.0, "walk": 0.75, "idle": 1.0},
-			"timeBetweenFidgets": 1.0
+			"timeBetweenFidgets": 1.0,
+			"missile": {
+				"projectile": "WispProjectile.json",
+				"frameAngles": [90, 45, 0, -45, -90],
+				"attackClimaxFrame": 3,
+				"offset": {"upperX": 20, "upperY": -60, "middleX": 35, "middleY": -40, "lowerX": 25, "lowerY": -20}
+			}
 		},
 		"sound": {
 			"attack": "MAGICBLT.wav",
@@ -211,10 +268,15 @@
 		"growth": 8,
 		"advMapAmount": {"min": 8, "max": 16},
 		"doubleWide": false,
+		"shots": 16,
 		"abilities": {
 			"passThrough": {"type": "PASS_THROUGH"},
-			"longReach": {"type": "LONG_REACH", "val": 5},
-			"magicProtection": {"type": "SPELL_DAMAGE_REDUCTION_BASIS_POINTS", "subtype": "any", "val": 9500},
+			"shooter": {"type": "SHOOTER"},
+			"shootingRange": {"type": "LIMITED_SHOOTING_RANGE", "val": 6},
+			"magicProtection": {"type": "RESISTANCE", "subtype": "resistanceMagic", "val": 5000, "valueType": "ADDITIVE_VALUE",
+				"description": "{Body of Light}\n+50% Magic Resistance."},
+			"spellGrounding": {"type": "SPELL_GROUNDING", "val": 3,
+				"description": "{Spell Grounding 3}\nTakes no damage from hero spells of level 3 or lower. Their other effects still apply."},
 			"noRetaliation": {"type": "BLOCKS_RETALIATION"}
 		},
 		"graphics": {
@@ -225,7 +287,13 @@
 			"iconLarge": "WispUpgrade/icons/icon-58x64.png",
 			"iconSmall": "WispUpgrade/icons/icon-32x32.png",
 			"animationTime": {"attack": 1.0, "walk": 0.75, "idle": 1.0},
-			"timeBetweenFidgets": 1.0
+			"timeBetweenFidgets": 1.0,
+			"missile": {
+				"projectile": "WispUpgradeProjectile.json",
+				"frameAngles": [90, 45, 0, -45, -90],
+				"attackClimaxFrame": 3,
+				"offset": {"upperX": 20, "upperY": -60, "middleX": 35, "middleY": -40, "lowerX": 25, "lowerY": -20}
+			}
 		},
 		"sound": {
 			"attack": "MAGICBLT.wav",

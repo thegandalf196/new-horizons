@@ -14,7 +14,7 @@
 #include "../../../lib/spells/CSpell.h"
 #include "../../../lib/spells/NewHorizonsSpellAvailability.h"
 
-// Independent future guard test: NONE-only tests cannot discriminate the level
+// NONE-only tests cannot discriminate the level
 // check, because roster admission already rejects NONE before that check.
 class NewHorizonsGuildLevelZeroTest : public HeroCommandFixture
 {

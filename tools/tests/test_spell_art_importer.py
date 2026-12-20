@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'tools'))
 import nhart
 import import_new_horizons_spell_art as importer
-from .test_perk_art_importer import snapshot
+from tools.tests.test_perk_art_importer import snapshot
 
 
 class SpellArtImporterTest(unittest.TestCase):

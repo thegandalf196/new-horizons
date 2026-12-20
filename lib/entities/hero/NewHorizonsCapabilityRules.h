@@ -38,6 +38,10 @@ struct DLL_LINKAGE SiegeCapabilities
 	int catapultStructuralDamage = 100;
 	int firstAidHealing = 75;
 	int defensiveTowerDamage = 60;
+	// Quartermaster captures: Supply scales the Tent and Cart, and Quartermaster
+	// Basic grants Tent control. Older captures project Supply from Siege.
+	int quartermasterRank = 0;
+	int supplyRating = 0;
 };
 
 struct DLL_LINKAGE LeadershipSlotCapacity
@@ -59,7 +63,11 @@ DLL_LINKAGE bool usesLegacyLeadership(const JsonNode & rules);
 /// New efficiency policy is validated on capture/load, not on each attack.
 DLL_LINKAGE void validateLeadershipEfficiencyPolicy(const JsonNode & leadership, bool resolved);
 DLL_LINKAGE JsonNode resolveLeadershipEfficiencyMetadata(const JsonNode & leadership);
-DLL_LINKAGE void validateLeadershipEfficiencySerialization(const JsonNode & rules, bool supported);
+/// Load-time repair of the derived Leadership tables in a resolved capture: recomputed from the
+/// captured authored inputs and the current creature library. Throws when a saved row disagrees
+/// with that derivation or names an unknown creature. Adding a creature keeps old saves loadable.
+DLL_LINKAGE JsonNode refreshLeadershipEfficiencyMetadata(const JsonNode & leadership);
+DLL_LINKAGE JsonNode refreshResolvedCapabilityRules(JsonNode rules);
 /// Distinguishes world tables from resolved hero captures, including V5 without classProfiles.
 DLL_LINKAGE bool isWorldCapabilityRules(const JsonNode & rules);
 

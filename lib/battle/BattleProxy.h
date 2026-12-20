@@ -42,6 +42,9 @@ public:
 	PlayerColor getSidePlayer(BattleSide side) const override;
 	const CArmedInstance * getSideArmy(BattleSide side) const override;
 	const CGHeroInstance * getSideHero(BattleSide side) const override;
+	/// A hidden side's stack is read through the subject, which this view's hero access would not allow.
+	newHorizonsHeroes::LeadershipStackReadout battleLeadershipReadout(const battle::Unit * unit) const override;
+	int64_t getResidualLifeDamage(BattleSide side) const override { return subject->getBattle()->getResidualLifeDamage(side); }
 	int32_t getTemporaryBufferRemaining(BattleSide side) const override
 	{
 		return subject->getBattle()->getTemporaryBufferRemaining(side);
@@ -59,12 +62,14 @@ public:
 	const CGTownInstance * getDefendedTown() const override;
 	EWallState getWallState(EWallPart partOfWall) const override;
 	int32_t getWallStructuralHP(EWallPart partOfWall) const override;
+	int32_t getWallStructuralMaximumHP(EWallPart partOfWall) const override;
 	EGateState getGateState() const override;
 
 	const JsonNode & getHeroCommandRules() const override { return subject->getBattle()->getHeroCommandRules(); }
 	const JsonNode & getMagicRules() const override { return subject->getBattle()->getMagicRules(); }
 	std::shared_ptr<const nativeRules::CapturedRuleDocument> getCapturedMagicRules() const override { return subject->getBattle()->getCapturedMagicRules(); }
 	const SeizeInitiativeState & getSeizeInitiativeState() const override { return subject->getBattle()->getSeizeInitiativeState(); }
+	const battleStalemate::State & getStalemateState() const override { return subject->getBattle()->getStalemateState(); }
 	const newHorizonsCrisisCommand::State & getCrisisCommandState() const override
 	{
 		return subject->getBattle()->getCrisisCommandState();
@@ -81,6 +86,10 @@ public:
 	{
 		return subject->getBattle()->hasCompletedHeroSpellLevel(side, level);
 	}
+	uint8_t getStaffbreakerStacks(BattleSide side) const override
+	{
+		return subject->getBattle()->getStaffbreakerStacks(side);
+	}
 	const newHorizonsCrossSchoolFormula::State & getCrossSchoolFormulaState(BattleSide side) const override
 	{
 		return subject->getBattle()->getCrossSchoolFormulaState(side);
@@ -88,6 +97,10 @@ public:
 	const HeroActionAllowanceState & getHeroActionAllowances(BattleSide side) const override
 	{
 		return subject->getBattle()->getHeroActionAllowances(side);
+	}
+	const MetamagicDoubleCastState & getMetamagicDoubleCastState(BattleSide side) const override
+	{
+		return subject->getBattle()->getMetamagicDoubleCastState(side);
 	}
 	const DoubleCommandState & getDoubleCommandState(BattleSide side) const override
 	{
@@ -164,6 +177,10 @@ public:
 	const RapidResponseState & getRapidResponseState(BattleSide side) const override
 	{
 		return subject->getBattle()->getRapidResponseState(side);
+	}
+	const newHorizonsCartEffects::State & getCartEffectState(BattleSide side) const override
+	{
+		return subject->getBattle()->getCartEffectState(side);
 	}
 	const ReducedExtraActivationState & getReducedExtraActivationState(BattleSide side) const override
 	{

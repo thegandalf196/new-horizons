@@ -10,6 +10,7 @@
 #include "../../lib/serializer/CMemorySerializer.h"
 #include <limits>
 #include <stdexcept>
+#include <utility>
 
 namespace
 {
@@ -199,4 +200,21 @@ TEST(NewHorizonsRecruitmentGrowth, LargeTuningRejectsStorageNarrowingInsteadOfWr
 	info.entries.clear();
 	info.entries.emplace_back(std::numeric_limits<int>::max() / 2, "unsupported display output");
 	EXPECT_THROW(info.totalGrowth(), std::overflow_error);
+}
+
+TEST(NewHorizonsRecruitmentGrowth, LobbyPercentagesRoundUpOnceAndSurviveAnotherProfile)
+{
+	for(const auto & [percent, expected] : {std::pair{50, 4}, std::pair{75, 6}, std::pair{100, 7}})
+	{
+		GameSettings original;
+		original.loadBase(growthSetting(50));
+		original.addOverride(option, JsonNode(percent));
+		CMemorySerializer wire;
+		wire.oser & original;
+		GameSettings loaded;
+		loaded.loadBase(growthSetting(37));
+		wire.iser & loaded;
+		EXPECT_EQ(newHorizonsRecruitmentGrowth::percentage(loaded), percent);
+		EXPECT_EQ(newHorizonsRecruitmentGrowth::generatedAmount(7, loaded), expected);
+	}
 }

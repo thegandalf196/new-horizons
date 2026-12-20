@@ -64,24 +64,17 @@ struct DLL_LINKAGE LuckSerendipityState
 	template<typename Handler> void validateSerialization(Handler & h) const
 	{
 		validate();
-		if(!h.hasFeature(Handler::Version::NEW_HORIZONS_LUCK_SERENDIPITY) && *this != LuckSerendipityState{})
-			throw std::runtime_error("Cannot discard Luck Serendipity round history");
 	}
 	template<typename Handler> void serialize(Handler & h)
 	{
 		if(h.saving)
 			validateSerialization(h);
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_LUCK_SERENDIPITY))
-		{
-			h & enabled;
-			h & round;
-			h & previousRoundPositiveLuck;
-			h & currentRoundPositiveLuck;
-			h & firstAttackUsed;
-			if(!h.saving)
-				validate();
-		}
-		else if(!h.saving)
-			*this = {};
+		h & enabled;
+		h & round;
+		h & previousRoundPositiveLuck;
+		h & currentRoundPositiveLuck;
+		h & firstAttackUsed;
+		if(!h.saving)
+			validate();
 	}
 };

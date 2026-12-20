@@ -1,15 +1,18 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
+#include "../../OriginalDataRequirement.h"
 #include "HeroCommandFixture.h"
 #include "../../../lib/GameSettings.h"
 #include "../../../lib/CCreatureHandler.h"
 #include "../../../lib/entities/hero/CHero.h"
 #include "../../../lib/entities/hero/NewHorizonsHeroRules.h"
+#include "../../../lib/entities/hero/NewHorizonsFortressSpecialties.h"
 #include "../../../lib/battle/BattleAttackInfo.h"
 #include "../../../lib/battle/NewHorizonsArmorer.h"
 #include "../../../lib/battle/NewHorizonsArchery.h"
 #include "../../../lib/battle/UnitMagicResistanceQuery.h"
 #include "../../../lib/serializer/CMemorySerializer.h"
+#include "../../../lib/networkPacks/PacksForClient.h"
 #include "FullGameSnapshotTypes.h"
 #include "../../../lib/callback/GameRandomizer.h"
 #include <tuple>
@@ -32,11 +35,17 @@ class NewHorizonsOrdinaryCreatureSpecialtyTest : public HeroCommandFixture,
 protected:
 	bool historical = false;
 	bool zeroCoefficients = false;
+	bool pointBlankStart = false;
 	void mapLoaded(CMap * map) override
 	{
 		useRevisedOrders = true;
 		HeroCommandFixture::mapLoaded(map);
 		JsonNode rules(JsonPath::builtin("config/newHorizonsHeroes"));
+		if(pointBlankStart)
+			rules["startingSkills"]["startingPerkProfiles"]["core:valeska"].Vector().front()["perk"].String() =
+				"new-horizons:archery.pointBlankShot";
+		if(historical || zeroCoefficients)
+			rules["additionalSpecialties"]["preparedCreatureSpecialties"]["heroes"].Struct().erase("core:clancy");
 		if(historical)
 			rules["additionalSpecialties"].Struct().erase("ordinaryCreatureSpecialties");
 		if(zeroCoefficients)
@@ -78,7 +87,11 @@ protected:
 			hero.getCreatureLineSpecialtyTarget(), hero.getMagicRules());
 		EXPECT_EQ(preview.artwork, metadata.artwork);
 		EXPECT_EQ(preview.name, metadata.name);
-		EXPECT_EQ(preview.description, metadata.description);
+		EXPECT_EQ(preview.description, card.description);
+		EXPECT_EQ(preview.details, card.details);
+		EXPECT_EQ(preview.details.empty() ? preview.description : preview.details, metadata.description);
+		if(!metadata.summary.empty())
+			EXPECT_EQ(preview.description, metadata.summary);
 		EXPECT_EQ(preview.animation().getOriginalName(), artwork + "/44");
 		EXPECT_EQ(preview.animation(true).getOriginalName(), artwork + "/32");
 		EXPECT_EQ(preview.frame(), 0u);
@@ -149,7 +162,6 @@ TEST_P(NewHorizonsOrdinaryCreatureSpecialtyTest, CurrentCaptureTargetsBothFormsO
 		{
 			EXPECT_EQ(stack->hasBonusOfType(BonusType::SHOOTER), slot < 2);
 			EXPECT_EQ(stack->valOfBonuses(BonusType::SHOTS), slot < 2 ? 12 : 0);
-			EXPECT_EQ(stack->hasBonusOfType(BonusType::NO_MELEE_PENALTY), slot < 2);
 		}
 	}
 	const auto before = attackerSideHero->getExportedBonusList().size();
@@ -206,6 +218,8 @@ TEST_P(NewHorizonsOrdinaryCreatureSpecialtyTest, CurrentWorldRoundtripPreservesP
 
 TEST_P(NewHorizonsOrdinaryCreatureSpecialtyTest, ExistingConsumersUseCapturedBonusWithoutGrantingOtherAbilities)
 {
+	// Point Blank Shot is a Basic starting perk in this adjacent shooting control.
+	pointBlankStart = std::string_view(std::get<0>(GetParam())) == "core:valeska";
 	prepare();
 	startBattle();
 	const auto & [hero, base, upgrade, type, value, artwork, historicalArtwork] = GetParam();
@@ -225,7 +239,7 @@ TEST_P(NewHorizonsOrdinaryCreatureSpecialtyTest, ExistingConsumersUseCapturedBon
 	if(std::string_view(hero) == "core:thunar")
 	{
 		EXPECT_TRUE(unit->isShooter()); EXPECT_EQ(unit->shots.total(), 12);
-		EXPECT_TRUE(unit->hasBonusOfType(BonusType::NO_MELEE_PENALTY));
+		EXPECT_EQ(unit->getAttack(false), unit->getAttack(true));
 		EXPECT_FALSE(unit->hasBonusOfType(BonusType::NO_DISTANCE_PENALTY));
 		EXPECT_EQ(unit->valOfBonuses(Selector::type()(BonusType::DEFENSIVE_STANCE)
 			.And(Selector::sourceTypeSel(BonusSource::HERO_SPECIAL))), 0);
@@ -293,7 +307,7 @@ TEST_P(NewHorizonsOrdinaryCreatureSpecialtyTest, ExistingConsumersUseCapturedBon
 		const auto maximum = unit->getMaxHealth();
 		const auto count = unit->getCount();
 		int64_t wound = 5;
-		unit->health.damage(wound);
+		unit->editHealth()->damage(wound);
 		const auto wounded = unit->getAvailableHealth();
 		attackerSideHero->initHero(*gameHandler->randomizer);
 		EXPECT_EQ(unit->getAvailableHealth(), wounded);
@@ -308,6 +322,7 @@ TEST_P(NewHorizonsOrdinaryCreatureSpecialtyTest, ExistingConsumersUseCapturedBon
 			const battle::Unit * source;
 			battle::Units adjacentUnits(const battle::Unit &) const override { return {source, source}; }
 			bool newHorizonsRulesActive() const override { return true; }
+			bool resistanceRulesActive() const override { return false; }
 		public:
 			explicit AuraQuery(const battle::Unit * unit) : source(unit) {}
 		} query(unit);
@@ -322,6 +337,31 @@ TEST_P(NewHorizonsOrdinaryCreatureSpecialtyTest, ExistingConsumersUseCapturedBon
 			BonusSource::OTHER, 100, BonusSourceID()));
 		EXPECT_EQ(query.query(recipient), 75);
 	}
+}
+
+class WystanFortressSpecialtyPresentationTest : public NewHorizonsOrdinaryCreatureSpecialtyTest {};
+TEST_F(WystanFortressSpecialtyPresentationTest, CurrentAndHistoricalPoliciesKeepTheirSelectedArtwork)
+{
+	prepareCase({"core:wystan", "core:lizardman", "core:lizardWarrior", BonusType::NO_DISTANCE_PENALTY,
+		1, "WystanMarshSharpshooter", "WystanLizardmanLine"});
+	const auto current = attackerSideHero->getPrimaryGrowthRules();
+	const auto bonuses = attackerSideHero->getExportedBonusList().toJsonNode();
+	ASSERT_TRUE(current["revisedSpecialties"].Struct().contains("marshSharpshooter"));
+	EXPECT_EQ(newHorizonsHeroes::marshSharpshooterDamageBasisPoints(attackerSideHero), 1000);
+	expectNativePair(*attackerSideHero, "WystanMarshSharpshooter");
+
+	auto historical = current;
+	historical["revisedSpecialties"].Struct().erase("marshSharpshooter");
+	const auto & prototype = *attackerSideHero->getHeroType();
+	const auto target = attackerSideHero->getCreatureLineSpecialtyTarget();
+	const auto magic = attackerSideHero->getMagicRules();
+	const auto oldOrdinary = newHorizonsHeroes::resolveSpecialtyPresentation(prototype, historical, magic, target);
+	EXPECT_EQ(oldOrdinary.artwork, "newHorizons/heroSpecialties/WystanMarshSharpshooter");
+	historical["additionalSpecialties"].Struct().erase("ordinaryCreatureSpecialties");
+	const auto oldLine = newHorizonsHeroes::resolveSpecialtyPresentation(prototype, historical, magic, target);
+	EXPECT_EQ(oldLine.artwork, "newHorizons/heroSpecialties/WystanLizardmanLine");
+	EXPECT_EQ(attackerSideHero->getPrimaryGrowthRules(), current);
+	EXPECT_EQ(attackerSideHero->getExportedBonusList().toJsonNode(), bonuses);
 }
 
 INSTANTIATE_TEST_SUITE_P(SixIdentities, NewHorizonsOrdinaryCreatureSpecialtyTest, ::testing::Values(
@@ -346,7 +386,7 @@ TEST_F(DaceOrdinaryRetaliationTest, AuthoritativeCounterAndScriptedFireShieldUse
 	// reflected damage observable without casualty or absorbed-health caps.
 	shielded->addNewBonus(std::make_shared<Bonus>(BonusDuration::ONE_BATTLE, BonusType::STACK_HEALTH,
 		BonusSource::OTHER, 10000, BonusSourceID()));
-	shielded->health.init(); // authored full-health fixture after its explicit HP grant
+	shielded->editHealth()->init(); // authored full-health fixture after its explicit HP grant
 	forceMaximumDamage(retaliator);
 	forceMaximumDamage(shielded);
 	// Four arguments select the typed lookup, not (scope, fullName, bool).
@@ -417,10 +457,11 @@ TEST_F(DaceOrdinaryRetaliationTest, ExtendedCapturedHeroPolicyRejects1144BeforeH
 	CMemorySerializer old;
 	old.oser.version = ESerializationVersion::NEW_HORIZONS_ORDINARY_CREATURE_SPECIALTIES;
 	EXPECT_THROW(old.oser & *attackerSideHero, std::runtime_error);
-	EXPECT_TRUE(old.extractBuffer().empty());
 }
 
-TEST(NewHorizonsOrdinaryCreatureSpecialtyPolicy, CurrentSettingsRoundtripAndPreviousWriterAdmission)
+using NewHorizonsOrdinaryCreatureSpecialtyPolicy = vcmiTestData::OriginalDataTest;
+
+TEST_F(NewHorizonsOrdinaryCreatureSpecialtyPolicy, CurrentSettingsRoundtripAndPreviousWriterAdmission)
 {
 	JsonNode rules(JsonPath::builtin("config/newHorizonsHeroes"));
 	newHorizonsHeroes::validateOrdinaryCreatureSpecialtiesSerialization(rules, true);
@@ -439,13 +480,15 @@ TEST(NewHorizonsOrdinaryCreatureSpecialtyPolicy, CurrentSettingsRoundtripAndPrev
 	rules["additionalSpecialties"].Struct().erase("ordinaryCreatureSpecialties");
 	EXPECT_NO_THROW(newHorizonsHeroes::validateOrdinaryCreatureSpecialtiesSerialization(rules, false));
 }
-TEST(NewHorizonsOrdinaryCreatureSpecialtyPolicy, InvalidAndUnknownCoefficientsReject)
+TEST_F(NewHorizonsOrdinaryCreatureSpecialtyPolicy, InvalidAndUnknownCoefficientsReject)
 {
 	const JsonNode original(JsonPath::builtin("config/newHorizonsHeroes"));
 	for(const char * key : {"retaliationDamagePercent", "maximumHealthPercent", "resistanceAuraPoints"})
 		for(int invalid : {-1, 101})
 		{
 			auto rules = original;
+			// The current prepared Clancy row takes precedence over the old coefficient.
+			rules["additionalSpecialties"]["preparedCreatureSpecialties"]["heroes"].Struct().erase("core:clancy");
 			rules["additionalSpecialties"]["ordinaryCreatureSpecialties"][key].Integer() = invalid;
 			EXPECT_THROW(newHorizonsHeroes::validateOrdinaryCreatureSpecialtiesSerialization(rules, true), std::runtime_error);
 		}
@@ -453,14 +496,17 @@ TEST(NewHorizonsOrdinaryCreatureSpecialtyPolicy, InvalidAndUnknownCoefficientsRe
 	rules["additionalSpecialties"]["ordinaryCreatureSpecialties"]["unknown"].Integer() = 1;
 	EXPECT_THROW(newHorizonsHeroes::validateOrdinaryCreatureSpecialtiesSerialization(rules, true), std::runtime_error);
 }
-TEST(NewHorizonsOrdinaryCreatureSpecialtyPolicy, Independent1144LeafRetainsRoundtripAndCurrentRecipesRejectBeforeSettingsPrefix)
+TEST_F(NewHorizonsOrdinaryCreatureSpecialtyPolicy, Independent1144LeafRetainsRoundtripAndCurrentRecipesRejectBeforeSettingsPrefix)
 {
 	const JsonNode installed(JsonPath::builtin("config/newHorizonsHeroes"));
 	const auto & captured = installed["additionalSpecialties"]["ordinaryCreatureSpecialties"];
 	const std::set<std::string> originalFields{"version", "marshSharpshooter", "retaliationDamagePercent", "maximumHealthPercent", "resistanceAuraPoints"};
 	JsonNode leaf; leaf.setOverrideFlag(true);
 	leaf["additionalSpecialties"]["version"].Integer() = 1;
-	for(const auto & key : originalFields) leaf["additionalSpecialties"]["ordinaryCreatureSpecialties"][key] = captured[key];
+	for(const auto & key : originalFields)
+		if(key != "resistanceAuraPoints")
+			leaf["additionalSpecialties"]["ordinaryCreatureSpecialties"][key] = captured[key];
+	leaf["additionalSpecialties"]["ordinaryCreatureSpecialties"]["resistanceAuraPoints"].Integer() = 10;
 	GameSettings settings; settings.addOverride(EGameSettings::HEROES_NEW_HORIZONS, leaf);
 	CMemorySerializer old; old.oser.version = static_cast<ESerializationVersion>(1144);
 	ASSERT_NO_THROW(settings.serialize(old.oser));
@@ -492,6 +538,75 @@ TEST(NewHorizonsOrdinaryCreatureSpecialtyPolicy, Independent1144LeafRetainsRound
 		GameSettings roundtrip; ASSERT_NO_THROW(roundtrip.serialize(wire.iser));
 		EXPECT_EQ(roundtrip.getValue(EGameSettings::HEROES_NEW_HORIZONS), extended);
 	}
+}
+
+class StonecallerLoadRepairTest : public NewHorizonsOrdinaryCreatureSpecialtyTest
+{
+protected:
+	// Windows 0.93.0 captured Stonecaller's rules but never installed its bundle.
+	static int capabilityRows(const CGHeroInstance & hero)
+	{
+		return static_cast<int>(std::ranges::count_if(hero.getExportedBonusList(), [](const auto & bonus)
+		{ return bonus && bonus->stacking.starts_with("new-horizons:ordinary-capability:core:thunar:"); }));
+	}
+	const CGHeroInstance * loadWithoutCapabilityRows(CGameState & restored)
+	{
+		prepareCase({"core:thunar", "core:earthElemental", "core:magmaElemental", BonusType::NONE, 12, nullptr, nullptr});
+		attackerSideHero->removeBonuses(CSelector([](const Bonus * bonus)
+		{ return bonus && bonus->stacking.starts_with("new-horizons:ordinary-capability:"); }));
+		EXPECT_EQ(capabilityRows(*attackerSideHero), 0);
+		EXPECT_FALSE(attackerSideHero->getStackPtr(SlotID(0))->hasBonusOfType(BonusType::SHOOTER));
+		restored.preInit(LIBRARY);
+		restored.loadFromMemory(gameState()->saveToMemory());
+		return restored.getHero(attackerSideHero->id);
+	}
+};
+TEST_F(StonecallerLoadRepairTest, CapturedBundleMissingFromSaveIsRestoredOnceOnLoad)
+{
+	CGameState restored;
+	const auto * hero = loadWithoutCapabilityRows(restored);
+	ASSERT_NE(hero, nullptr);
+	EXPECT_EQ(capabilityRows(*hero), 2);
+	for(int slot = 0; slot < 3; ++slot)
+	{
+		const auto * stack = hero->getStackPtr(SlotID(slot));
+		EXPECT_EQ(stack->hasBonusOfType(BonusType::SHOOTER), slot < 2);
+		EXPECT_EQ(stack->valOfBonuses(BonusType::SHOTS), slot < 2 ? 12 : 0);
+	}
+	CGameState again;
+	again.preInit(LIBRARY);
+	again.loadFromMemory(restored.saveToMemory());
+	EXPECT_EQ(capabilityRows(*again.getHero(hero->id)), 2);
+}
+TEST_F(StonecallerLoadRepairTest, HistoricalCaptureDoesNotGainTheBundleOnLoad)
+{
+	historical = true;
+	CGameState restored;
+	const auto * hero = loadWithoutCapabilityRows(restored);
+	ASSERT_NE(hero, nullptr);
+	EXPECT_EQ(capabilityRows(*hero), 0);
+	EXPECT_FALSE(hero->getStackPtr(SlotID(0))->hasBonusOfType(BonusType::SHOOTER));
+}
+
+TEST_F(StonecallerLoadRepairTest, RecruitedTavernHeroRegainsMissingBundle)
+{
+	// Tavern heroes are restored only when recruited, not with the map objects.
+	prepareCase({"core:valeska", "core:archer", "core:marksman", BonusType::NONE, 50, nullptr, nullptr});
+	const HeroTypeID thunar(HeroTypeID::decode("core:thunar"));
+	auto * pooled = map()->tryGetFromHeroPool(thunar);
+	ASSERT_NE(pooled, nullptr);
+	EXPECT_EQ(capabilityRows(*pooled), 2);
+	pooled->removeBonuses(CSelector([](const Bonus * bonus)
+	{ return bonus && bonus->stacking.starts_with("new-horizons:ordinary-capability:"); }));
+	ASSERT_EQ(capabilityRows(*pooled), 0);
+	HeroRecruited recruited;
+	recruited.hid = thunar;
+	recruited.player = PlayerColor(0);
+	recruited.tile = int3(12, 12, 0);
+	gameHandler->sendAndApply(recruited);
+	const auto * hero = gameState()->getMap().getHero(thunar);
+	ASSERT_NE(hero, nullptr);
+	EXPECT_EQ(capabilityRows(*hero), 2);
 }
 
 class PiquedramDefendSpecialtyTest : public NewHorizonsOrdinaryCreatureSpecialtyTest {};

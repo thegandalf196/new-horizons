@@ -6,6 +6,7 @@
  * License: GNU General Public License v2.0 or later; see license.txt file, in main folder
  */
 #include "StdInc.h"
+#include "../../OriginalDataRequirement.h"
 #include "../../spells/HistoricalCrusadeRules.h"
 #include "HeroCommandFixture.h"
 #include "../../SpellPointTestUtils.h"
@@ -257,9 +258,10 @@ TEST_F(NewHorizonsCrusadeTest, AuthoritativeCastEmpowersAlliesAndUsesOneHeroActi
 		+ spells::scaleSpellPowerComponentWithCoefficientBasisPoints(spellPower, 75, coefficient, 0));
 	const auto expectedInitiative = std::min<int64_t>(3, 1
 		+ spells::scaleSpellPowerComponentWithCoefficientBasisPoints(spellPower, 100, coefficient, 0));
-	const auto expectedMDR = std::min<int64_t>(2500, 1200
-		+ spells::scaleSpellPowerComponentWithCoefficientBasisPoints(13 * spellPower, 2, coefficient, 0));
-	EXPECT_EQ(expectedMDR, 1525) << "The unranked SP 50 profile matches the canonical 15.25% example";
+	// Magic Resistance min(20, 10 + 0.05 x Spell Power).
+	const auto expectedMDR = std::min<int64_t>(2000, 1000
+		+ spells::scaleSpellPowerComponentWithCoefficientBasisPoints(5 * spellPower, 1, coefficient, 0));
+	EXPECT_EQ(expectedMDR, 1250) << "The unranked SP 50 profile gives 12.5%";
 
 	for(const auto * unit : {friendly, otherFriendly})
 	{
@@ -302,7 +304,7 @@ TEST_F(NewHorizonsCrusadeTest, SpellPowerTableAndSchoolRankScaleOnlyDerivedTerms
 		BonusSubtypeID(PrimarySkill::DEFENSE))->val, 4);
 	EXPECT_EQ(bonusOfType(friendly, BonusType::STACKS_INITIATIVE_FLAT)->val, 2);
 	EXPECT_EQ(bonusOfType(friendly, BonusType::SPELL_DAMAGE_REDUCTION_BASIS_POINTS,
-		BonusSubtypeID(SpellSchool::ANY))->val, 1850);
+		BonusSubtypeID(SpellSchool::ANY))->val, 1500);
 }
 
 TEST_F(NewHorizonsCrusadeTest, AuthoredAttackDefenseInitiativeAndReductionCapsAreEnforced)
@@ -315,7 +317,7 @@ TEST_F(NewHorizonsCrusadeTest, AuthoredAttackDefenseInitiativeAndReductionCapsAr
 		BonusSubtypeID(PrimarySkill::DEFENSE))->val, 6);
 	EXPECT_EQ(bonusOfType(friendly, BonusType::STACKS_INITIATIVE_FLAT)->val, 3);
 	EXPECT_EQ(bonusOfType(friendly, BonusType::SPELL_DAMAGE_REDUCTION_BASIS_POINTS,
-		BonusSubtypeID(SpellSchool::ANY))->val, 2500);
+		BonusSubtypeID(SpellSchool::ANY))->val, 2000);
 }
 
 TEST_F(NewHorizonsCrusadeTest, BasicLightScalesOnlyTheSpellPowerReductionTerm)
@@ -323,8 +325,8 @@ TEST_F(NewHorizonsCrusadeTest, BasicLightScalesOnlyTheSpellPowerReductionTerm)
 	ASSERT_NO_FATAL_FAILURE(prepare(50, MasteryLevel::BASIC));
 	ASSERT_TRUE(castCrusade());
 	EXPECT_EQ(bonusOfType(friendly, BonusType::SPELL_DAMAGE_REDUCTION_BASIS_POINTS,
-		BonusSubtypeID(SpellSchool::ANY))->val, 1573)
-		<< "Basic Light's 115% coefficient scales only 0.065% x Spell Power; the 12% base is fixed";
+		BonusSubtypeID(SpellSchool::ANY))->val, 1287)
+		<< "Basic Light's 115% coefficient scales only 0.05% x Spell Power; the 10% base is fixed";
 }
 
 TEST_F(NewHorizonsCrusadeTest, ExpertLightScalesOnlyTheSpellPowerReductionTerm)
@@ -332,8 +334,8 @@ TEST_F(NewHorizonsCrusadeTest, ExpertLightScalesOnlyTheSpellPowerReductionTerm)
 	ASSERT_NO_FATAL_FAILURE(prepare(50, MasteryLevel::EXPERT));
 	ASSERT_TRUE(castCrusade());
 	EXPECT_EQ(bonusOfType(friendly, BonusType::SPELL_DAMAGE_REDUCTION_BASIS_POINTS,
-		BonusSubtypeID(SpellSchool::ANY))->val, 1671)
-		<< "Expert Light's 145% coefficient retains the fractional 471.25-basis-point term until its final floor";
+		BonusSubtypeID(SpellSchool::ANY))->val, 1362)
+		<< "Expert Light's 145% coefficient retains the fractional 362.5-basis-point term until its final floor";
 }
 
 TEST_F(NewHorizonsCrusadeTest, CrusaderExtendsEveryAppliedBonusToFourRounds)
@@ -437,23 +439,5 @@ TEST_F(NewHorizonsCrusadeTest, VersionTwoSavedRulesDoNotGainCrusade)
 	EXPECT_TRUE(crusadeBonuses(friendly)->empty());
 }
 
-TEST(NewHorizonsCrusadeSerializationTest, FractionalReductionRoundTripsInCurrentSavesAndRejectsDownsave)
-{
-	const Bonus source(BonusDuration::N_TURNS, BonusType::SPELL_DAMAGE_REDUCTION_BASIS_POINTS,
-		BonusSource::SPELL_EFFECT, 1573, BonusSourceID(crusadeSpell()), BonusSubtypeID(SpellSchool::ANY));
-	CMemorySerializer current;
-	current.oser.version = ESerializationVersion::CURRENT;
-	current.oser & source;
+using NewHorizonsCrusadeSerializationTest = vcmiTestData::OriginalDataTest;
 
-	CMemorySerializer restored(current.extractBuffer());
-	restored.iser.version = ESerializationVersion::CURRENT;
-	Bonus loaded;
-	restored.iser & loaded;
-	EXPECT_EQ(loaded.type, BonusType::SPELL_DAMAGE_REDUCTION_BASIS_POINTS);
-	EXPECT_EQ(loaded.val, 1573);
-	EXPECT_EQ(loaded.subtype, BonusSubtypeID(SpellSchool::ANY));
-
-	CMemorySerializer oldSave;
-	oldSave.oser.version = ESerializationVersion::NEW_HORIZONS_PURIFY;
-	EXPECT_THROW(oldSave.oser & source, std::runtime_error);
-}

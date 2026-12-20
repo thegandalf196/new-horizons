@@ -42,7 +42,7 @@ std::optional<PreparedUnit> prepareOwnedBonuses(const BonusList & effective,
 		if(facts.has(type)) return {};
 	result.shooting = shooting;
 	for(const auto type : {BonusType::ALWAYS_MAXIMUM_DAMAGE, BonusType::ALWAYS_MINIMUM_DAMAGE,
-		BonusType::IN_FRENZY, BonusType::KING, BonusType::GENERAL_DAMAGE_PREMY,
+		BonusType::IN_FRENZY, BonusType::KING, BonusType::GENERAL_DAMAGE_PREMY, BonusType::GENERAL_DAMAGE_PREMY_PERMILLE,
 		BonusType::JOUSTING, BonusType::FORGETFULL, BonusType::LEVEL_SPELL_IMMUNITY,
 		BonusType::VULNERABLE_FROM_BACK, BonusType::DAMAGE_RECEIVED_CAP,
 		BonusType::LUCKY_STRIKE_DAMAGE_PERCENTAGE})
@@ -57,7 +57,8 @@ std::optional<PreparedUnit> prepareOwnedBonuses(const BonusList & effective,
 	if(facts.minDamage > facts.maxDamage) return {};
 	if(changed(BonusType::PRIMARY_SKILL))
 	{
-		facts.attack = ordinaryStatWithWarfare(amount(shooting ? UnitBonusValuesProxy::ATTACK_RANGED : UnitBonusValuesProxy::ATTACK_MELEE), warfare);
+		facts.attack = ordinaryStatWithWarfare(amount(shooting ? UnitBonusValuesProxy::ATTACK_RANGED : UnitBonusValuesProxy::ATTACK_MELEE),
+			warfare + result.cartAttack);
 		facts.defense = ordinaryStatWithWarfare(amount(shooting ? UnitBonusValuesProxy::DEFENCE_RANGED : UnitBonusValuesProxy::DEFENCE_MELEE), warfare);
 	}
 	if(changed(BonusType::PHYSICAL_DEFENSE))

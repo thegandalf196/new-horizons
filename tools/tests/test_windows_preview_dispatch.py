@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[2]
 BRANCH = 'refs/heads/performance/quick-combat-and-ci'
 CONTROLS = {'preflight_only': False, 'use_precompiled_headers': True,
             'use_hot_header_pch': False, 'build_jobs': 4,
-            'pch_off_cache_seed': '', 'repack_run_id': '', 'use_unity_build': False,
+            'pch_off_cache_seed': '', 'repack_run_id': '', 'release_channel': '', 'use_unity_build': False,
             'skip_pch_cache_save': False}
 
 
@@ -53,11 +53,10 @@ class WindowsPreviewDispatchTest(unittest.TestCase):
                 self.assertFalse(report.exists())
             return result, summary.read_text() if summary.exists() else ''
 
-    def test_only_main_release_tags_and_exact_manual_branch_are_admitted(self):
+    def test_only_beta_release_tags_and_exact_manual_branch_are_admitted(self):
         self.assertEqual(' '.join(self.job['if'].split()),
                          "github.repository == 'thegandalf196/new-horizons' && "
-                         "(github.ref == 'refs/heads/main' || "
-                         "(github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/tags/v')) || "
+                         "(github.ref == 'refs/heads/beta' || startsWith(github.ref, 'refs/tags/v') || "
                          "(github.event_name == 'workflow_dispatch' && github.ref == '" + BRANCH + "'))")
         self.assertEqual(self.steps['Validate matched performance preview controls']['if'], "github.ref == '" + BRANCH + "'")
         self.assertEqual(self.workflow['permissions'], {'contents': 'read', 'actions': 'read'})
@@ -82,7 +81,7 @@ class WindowsPreviewDispatchTest(unittest.TestCase):
             result, summary = self.run_controls(raw)
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertIn(json.dumps(dict(CONTROLS, use_unity_build=unity), sort_keys=True), summary)
-        for omitted in ('pch_off_cache_seed', 'repack_run_id'):
+        for omitted in ('pch_off_cache_seed', 'repack_run_id', 'release_channel'):
             raw = dict(CONTROLS)
             del raw[omitted]
             result, _ = self.run_controls(raw)
@@ -110,7 +109,8 @@ class WindowsPreviewDispatchTest(unittest.TestCase):
     def test_bad_types_and_noncanonical_values_are_not_coerced(self):
         invalid = {'build_jobs': [4.0, 6.0, True, False, None, 0, 5, 10, '04', '06', '4.0', '+4', ' 4', '4 ', [], {}],
                    'pch_off_cache_seed': [None, False, 0, [], 'cold'],
-                   'repack_run_id': [None, False, 0, [], '123']}
+                   'repack_run_id': [None, False, 0, [], '123'],
+                   'release_channel': [None, False, 0, [], 'beta', 'stable']}
         for name in ('preflight_only', 'use_precompiled_headers', 'use_hot_header_pch',
                      'skip_pch_cache_save', 'use_unity_build'):
             invalid[name] = [0, 1, 'true', 'false', None]
@@ -134,7 +134,7 @@ class WindowsPreviewDispatchTest(unittest.TestCase):
             self.assertEqual(summary, '')
 
     def test_helper_rejects_nonmanual_or_other_branch_execution(self):
-        for environment in ({'GITHUB_REF': 'refs/heads/main'}, {'GITHUB_REF': BRANCH + '-other'},
+        for environment in ({'GITHUB_REF': 'refs/heads/beta'}, {'GITHUB_REF': BRANCH + '-other'},
                             {'GITHUB_EVENT_NAME': 'push'}, {'GITHUB_EVENT_NAME': ''}):
             result, summary = self.run_controls(CONTROLS, environment=environment)
             self.assertNotEqual(result.returncode, 0)
@@ -156,8 +156,38 @@ class WindowsPreviewDispatchTest(unittest.TestCase):
         self.assertIs(inputs['use_unity_build']['default'], True)
         for name in ('use_hot_header_pch', 'skip_pch_cache_save'):
             self.assertIs(inputs[name]['default'], False)
-        for name in ('pch_off_cache_seed', 'repack_run_id'):
+        for name in ('pch_off_cache_seed', 'repack_run_id', 'release_channel'):
             self.assertEqual(inputs[name]['default'], '')
+            self.assertEqual(inputs[name]['type'], 'string')
+
+    def test_release_tags_must_name_their_track_before_any_dependency_build(self):
+        step = self.steps['Select the package release track']
+        self.assertEqual(step['env'], {'RELEASE_CHANNEL': '${{ inputs.release_channel }}'})
+        self.assertEqual(step['run'], 'python tools/ci/release_channel.py')
+        names = [row.get('name') for row in self.job['steps']]
+        self.assertLess(names.index('Select the package release track'),
+                        names.index('Install upstream MSVC v142 toolset'))
+        cases = (('refs/tags/v0.94.0-beta.1', 'beta', 'beta'), ('refs/tags/v0.94.0-rc.2', 'beta', 'beta'),
+                 ('refs/tags/v0.94.0', 'stable', 'stable'), ('refs/heads/beta', '', ''),
+                 ('refs/heads/beta', 'beta', 'beta'), ('refs/tags/v0.94.0-beta.1', '', None),
+                 ('refs/heads/beta', 'nightly', None), ('refs/tags/v0.94.0-beta.1', 'Beta', None),
+                 # The tag's version decides its track: suffixed tags are beta, plain ones stable.
+                 ('refs/tags/v0.94.0-rc.1', 'stable', None), ('refs/tags/v0.94.0', 'beta', None),
+                 ('refs/tags/v0.94.0-alpha.1', 'beta', None))
+        for ref, channel, recorded in cases:
+            with self.subTest(ref=ref, channel=channel), tempfile.TemporaryDirectory() as temporary:
+                environment = Path(temporary) / 'env'
+                result = subprocess.run([sys.executable, '-B', str(ROOT / 'tools/ci/release_channel.py')],
+                                        text=True, capture_output=True, check=False,
+                                        env=dict(os.environ, GITHUB_REF=ref, RELEASE_CHANNEL=channel,
+                                                 GITHUB_ENV=str(environment)))
+                if recorded is None:
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertIn('::error::', result.stdout)
+                    self.assertFalse(environment.exists())
+                else:
+                    self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                    self.assertEqual(environment.read_text(), 'NH_RELEASE_CHANNEL=' + recorded + '\n')
 
     def test_unmatched_controls_fail_before_any_dependency_build(self):
         changes = {'preflight_only': True, 'use_precompiled_headers': False,

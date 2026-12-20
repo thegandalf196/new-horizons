@@ -4,6 +4,7 @@
  */
 #include "StdInc.h"
 #include "HeroCommandFixture.h"
+#include "HistoricalHasteFixture.h"
 #include "../../../lib/battle/CObstacleInstance.h"
 #include "../../../lib/battle/NewHorizonsPlague.h"
 #include "../../../lib/entities/hero/NewHorizonsHeroRules.h"
@@ -21,12 +22,13 @@ class NewHorizonsSchoolSpellcraftConsumerTest : public HeroCommandFixture
 {
 protected:
 	bool capturePolicy = true;
+	bool historicalHaste = false;
 	CStack * ally = nullptr;
 	CStack * enemy = nullptr;
 	void mapLoaded(CMap * map) override
 	{
 		HeroCommandFixture::mapLoaded(map);
-		JsonNode magic(JsonPath::builtin("config/newHorizonsMagic"));
+		auto magic = historicalHaste ? historicalHasteMagicRules() : JsonNode(JsonPath::builtin("config/newHorizonsMagic"));
 		magic.setOverrideFlag(true);
 		ASSERT_EQ(magic["schoolSkills"].Struct().size(), 6u);
 		ASSERT_NO_THROW(newHorizonsMagic::validateRules(magic));
@@ -182,6 +184,7 @@ TEST_F(NewHorizonsSchoolSpellcraftConsumerTest, CopiedOriginalCastKeepsFactorsAn
 
 TEST_F(NewHorizonsSchoolSpellcraftConsumerTest, SandroPaidHasteUsesFullSpellcraftDurationWithoutChangingFixedSpeed)
 {
+	historicalHaste = true;
 	const SpellID spell(SpellID::HASTE);
 	ASSERT_NO_FATAL_FAILURE(prepare("core:sandro", spell));
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), action(spell, ally)));

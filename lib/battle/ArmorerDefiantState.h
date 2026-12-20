@@ -54,18 +54,13 @@ struct DLL_LINKAGE ArmorerDefiantState
 	template <typename Handler> void validateSerialization(Handler & h) const
 	{
 		validate();
-		if(lastConsumedRound >= 0 && !h.hasFeature(Handler::Version::NEW_HORIZONS_ARMORER_DEFIANT))
-			throw std::runtime_error("Cannot discard Defiant consumption history");
 	}
 
 	template <typename Handler> void serialize(Handler & h)
 	{
 		if(h.saving)
 			validateSerialization(h);
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_ARMORER_DEFIANT))
-			h & lastConsumedRound;
-		else if(!h.saving)
-			*this = {};
+		h & lastConsumedRound;
 		validate();
 	}
 };

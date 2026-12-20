@@ -267,10 +267,6 @@ void CTownHandler::loadBuilding(CTown * town, const std::string & stringID, cons
 	if (ret->bid == BuildingID::NONE)
 		logMod->error("Building '%s' isn't recognized and won't work properly. Correct the typo or update VCMI.", stringID);
 
-	ret->mode = ret->bid == BuildingID::GRAIL
-		? CBuilding::BUILD_GRAIL
-		: vstd::find_or(CBuilding::MODES, source["mode"].String(), CBuilding::BUILD_NORMAL);
-
 	ret->identifier = stringID;
 	ret->modScope = source.getModScope();
 	ret->town = town;
@@ -279,32 +275,7 @@ void CTownHandler::loadBuilding(CTown * town, const std::string & stringID, cons
 	LIBRARY->generaltexth->registerString(source.getModScope(), ret->getDescriptionTextID(), source["description"]);
 
 	ret->subId = vstd::find_or(MappedKeys::SPECIAL_BUILDINGS, source["type"].String(), BuildingSubID::NONE);
-	ret->resources.resolveFromJson(source["cost"]);
-
-	//MODS COMPATIBILITY FOR pre-1.6
-	bool produceEmpty = true;
-	for(auto & res : source["produce"].Struct())
-		if(res.second.Integer() != 0)
-			produceEmpty = false;
-	if(!produceEmpty)
-		ret->produce.resolveFromJson(source["produce"]); // non legacy
-	else if(ret->bid == BuildingID::RESOURCE_SILO)
-	{
-		logGlobal->warn("Resource silo in town '%s' does not produce any resources!", ret->town->faction->getJsonKey());
-		switch (ret->town->primaryRes.toEnum())
-		{
-			case EGameResID::GOLD:
-				ret->produce[ret->town->primaryRes] = 500;
-				break;
-			case EGameResID::WOOD_AND_ORE:
-				ret->produce[EGameResID::WOOD] = 1;
-				ret->produce[EGameResID::ORE] = 1;
-				break;
-			default:
-				ret->produce[ret->town->primaryRes] = 1;
-				break;
-		}
-	}
+	ret->loadConstructionData(source);
 
 	ret->manualHeroVisit = source["manualHeroVisit"].Bool();
 	ret->upgradeReplacesBonuses = source["upgradeReplacesBonuses"].Bool();
@@ -440,14 +411,7 @@ void CTownHandler::loadStructure(CTown &town, const std::string & stringID, cons
 		ret->building = town.buildings[BuildingID(identifier)].get();
 	});
 
-	if (source["builds"].isNull())
-	{
-		LIBRARY->identifiers()->tryRequestIdentifier( source.getModScope(), "building." + town.faction->getJsonKey(), stringID, [=, &town](si32 identifier) mutable
-		{
-			ret->building = town.buildings[BuildingID(identifier)].get();
-		});
-	}
-	else
+	if (!source["builds"].isNull())
 	{
 		LIBRARY->identifiers()->requestIdentifier("building." + town.faction->getJsonKey(), source["builds"], [=, &town](si32 identifier) mutable
 		{
@@ -461,6 +425,7 @@ void CTownHandler::loadStructure(CTown &town, const std::string & stringID, cons
 	ret->pos.z = static_cast<si32>(source["z"].Float());
 
 	ret->hiddenUpgrade = source["hidden"].Bool();
+	ret->currentFrameOnly = source["currentFrameOnly"].Bool();
 	ret->defName = AnimationPath::fromJson(source["animation"]);
 	ret->borderName = ImagePath::fromJson(source["border"]);
 	ret->campaignBonus = ImagePath::fromJson(source["campaignBonus"]);
@@ -658,11 +623,11 @@ void CTownHandler::loadTown(CTown * town, const JsonNode & source)
 
 	town->mageLevel = static_cast<ui32>(source["mageGuild"].Float());
 
-	town->namesCount = 0;
+	town->authoredRandomNames.clear();
 	for(const auto & name : source["names"].Vector())
 	{
-		LIBRARY->generaltexth->registerString(town->faction->modScope, town->getRandomNameTextID(town->namesCount), name);
-		town->namesCount += 1;
+		LIBRARY->generaltexth->registerString(town->faction->modScope, town->getRandomNameTextID(town->getRandomNamesCount()), name);
+		town->authoredRandomNames.push_back(name.String());
 	}
 
 	if (!source["moatAbility"].isNull()) // VCMI 1.2 compatibility code

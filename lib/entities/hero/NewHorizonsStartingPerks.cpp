@@ -76,7 +76,8 @@ void validateBasicSkillProfiles(const JsonNode & starts, bool singlePerk)
 			"canonical installed skills-only hero");
 		fields(profile, {"skills"});
 		const auto & skills = profile["skills"];
-		require(skills.isVector() && skills.Vector().size() == 2, "exactly two skills-only starting parents");
+		require(skills.isVector() && (skills.Vector().size() == 2 || (singlePerk && usesThreeSkillStart(starts, identity))),
+			"exactly two skills-only starting parents");
 		std::set<std::string> parents;
 		for(const auto & skill : skills.Vector())
 		{
@@ -103,7 +104,10 @@ void validateSinglePerkProfiles(const JsonNode & starts)
 	{
 		const auto found = choices.Struct().find(hero);
 		require(found != choices.Struct().end() && found->second.isVector()
-			&& found->second.Vector().size() == 1, "exactly one authored starting perk per hero");
+			&& (found->second.Vector().size() == 1 || usesThreeSkillStart(starts, hero)),
+			"exactly one authored starting perk per hero");
+		if(found->second.Vector().empty())
+			continue;
 		const auto & choice = found->second.Vector().front();
 		fields(choice, {"skill", "perk"});
 		require(choice["skill"].isString() && choice["perk"].isString(), "single starting perk identifiers");
@@ -149,7 +153,7 @@ void validateHistoricalStartingPerkProfiles(const JsonNode & starts)
 		require(HeroTypeID::encode(id) == hero && heroes.insert(id).second,
 			"canonical unique starting perk hero");
 		require(choices.isVector() && !choices.Vector().empty()
-			&& choices.Vector().size() <= PERK_CANONICAL_SKILL_COUNT * PERK_MAX_PERKS_PER_SKILL,
+			&& choices.Vector().size() <= PERK_MAX_SKILL_COUNT * PERK_MAX_PERKS_PER_SKILL,
 			"bounded authored starting perk choices");
 		if(basic)
 			require(choices.Vector().size() == 2 && development.Struct().contains(hero),
@@ -198,8 +202,11 @@ void validateHistoricalStartingPerkProfiles(const JsonNode & starts)
 void initializeSingleStartingPerk(PerkState & state, const JsonNode & development, HeroTypeID hero,
 	const std::function<int(const std::string &)> & rank)
 {
-	// Existing authored or earned choices are never completed or replaced.
-	if(!state.getSelected().empty()) return;
+	// Existing authored or earned choices are never completed or replaced, and an
+	// explicitly empty three-Skill profile grants no perk.
+	if(!state.getSelected().empty()
+		|| (hero != HeroTypeID::NONE && usesThreeSkillStart(development["startingSkills"], HeroTypeID::encode(hero.getNum()))))
+		return;
 	auto proposed = state;
 	{
 		PerkSelectionOperation operation(proposed);
@@ -257,6 +264,15 @@ bool usesSingleStartingPerkProfiles(const JsonNode & starts)
 		&& starts["startingPerksPolicyVersion"].Integer() == 4;
 }
 
+bool usesThreeSkillStart(const JsonNode & starts, const std::string & hero)
+{
+	if(!usesSingleStartingPerkProfiles(starts))
+		return false;
+	const auto & perks = starts["startingPerkProfiles"][hero];
+	const auto & skills = starts["startingDevelopmentProfiles"][hero]["skills"];
+	return perks.isVector() && perks.Vector().empty() && skills.isVector() && skills.Vector().size() == 3;
+}
+
 void validateStartingPerkProfiles(const JsonNode & starts)
 {
 	nhLoadProfile::Scope measured(nhLoadProfile::Metric::ProfileValidation);
@@ -307,7 +323,7 @@ void initializeStartingHeroPerks(PerkState & state, const JsonNode & development
 		appendPreferences(preferred, operation.definitions(), prototype);
 		appendPreferences(preferred, operation.definitions(), profile);
 		appendPreferences(preferred, operation.definitions(), defaultsFor(development, hero));
-		for(size_t count = 0; count < PERK_CANONICAL_SKILL_COUNT * PERK_MAX_PERKS_PER_SKILL; ++count)
+		for(size_t count = 0; count < PERK_MAX_SKILL_COUNT * PERK_MAX_PERKS_PER_SKILL; ++count)
 		{
 			const auto offer = operation.next(rank);
 			if(offer.empty())

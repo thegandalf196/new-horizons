@@ -40,6 +40,19 @@ To load the map, press open and select map file from the browser.
 
 You can load both *.h3m and*.vmap formats but for saving *.vmap is allowed only.
 
+### Authored town specializations
+
+In a version 9 `.vmap`, set `specialization` in a town's entry under
+`options` in `objects.json`. For example, `"specialization": "civicAcademy"`
+assigns Civic Academy to the town. A town without the field has no
+specialization. The ID must refer to a definition eligible for that faction.
+
+The built-in definitions live under `towns.specializations` in
+`config/gameConfig.json`. A map can provide its own definition set and random
+weights in `newHorizonsTownSpecializations` in `header.json`. The
+[`townSpecializations` schema](../../config/schemas/townSpecializations.json)
+defines the available effects and data fields.
+
 ## Views
 
 There are 3 buttons switching views <img width="131" alt="Снимок экрана 2022-09-07 в 06 48 08" src="https://user-images.githubusercontent.com/9308612/188777527-b7106146-0d8c-4f14-b78d-f13512bc7bad.png">

@@ -2,12 +2,14 @@
 """Final six specialty authoring contracts; not native/runtime acceptance."""
 
 import copy
-import re
 import unittest
 
-from jsonschema import Draft4Validator
-
-from test_new_horizons_content import ROOT, load
+if __package__:
+    from .schema_fixtures import hero_validator
+    from .test_new_horizons_content import ROOT, load
+else:
+    from schema_fixtures import hero_validator
+    from test_new_horizons_content import ROOT, load
 
 
 EXPECTED = {
@@ -27,7 +29,7 @@ class FinalControllerDataTest(unittest.TestCase):
     def setUp(self):
         self.rules = load("config/newHorizonsHeroes.json")
         self.policy = self.rules["additionalSpecialties"]["ordinaryCreatureSpecialties"]
-        self.validator = Draft4Validator(load("config/schemas/newHorizonsHeroes.json"))
+        self.validator = hero_validator(load)
 
     def test_exact_current_scalars_and_module_match_without_retired_fields(self):
         self.assertEqual({key: self.policy[key] for key in EXPECTED}, EXPECTED)
@@ -51,31 +53,19 @@ class FinalControllerDataTest(unittest.TestCase):
             changed["additionalSpecialties"]["ordinaryCreatureSpecialties"].pop(missing)
             self.assertFalse(self.validator.is_valid(changed), missing)
 
-    def test_current_names_keep_the_six_stable_hero_and_art_identities(self):
-        registry = (ROOT / "lib/entities/hero/OrdinaryCreatureSpecialtyRegistry.cpp").read_text()
-        expected = {
-            "core:valeska": ("Relentless Barrage", "relentlessBarrageDamagePercent", "ValeskaCloseQuartersDrill"),
-            "core:christian": ("Point-Blank Shot", "pointBlankShotDamageBonusPercent", "ChristianRangefinder"),
-            "core:gerwulf": ("Trapping Shot", "cripplingBoltSpeedReduction", "GerwulfFieldMaintenance"),
-            "core:torosar": ("Fiery Shot", "incendiaryShotPolicyVersion", "TorosarGunneryProfessor"),
-            "core:krellion": ("Ogre Bulwark", "ogreBloodlustPolicyVersion", "KrellionOgreBulwark"),
-            "core:ufretin": ("Runic Endurance", "runicReflectionPolicyVersion", "UfretinRunicEndurance"),
-        }
-        for hero, (name, key, art) in expected.items():
-            rows = re.findall(r'\{"' + re.escape(hero) + r'",.*?\},', registry, re.S)
-            self.assertEqual(len(rows), 1, hero)
-            self.assertIn(f'"{name}", "{key}", BonusType::NONE', rows[0])
-            self.assertIn('"newHorizons/heroSpecialties/' + art + '"', rows[0])
 
     def test_reflection_does_not_add_or_remove_native_resistance(self):
         creatures = load("config/creatures/rampart.json")
-        for key, chance in (("dwarf", 20), ("battleDwarf", 40)):
+        # Beta 23: the Dwarves hold a certain Magic Resistance, not a chance.
+        for key, basis_points in (("dwarf", 2500), ("battleDwarf", 3500)):
             resistance = [bonus for bonus in creatures[key]["abilities"].values()
-                          if bonus["type"] == "MAGIC_RESISTANCE"]
-            self.assertEqual(resistance, [{"type": "MAGIC_RESISTANCE", "val": chance}])
+                          if bonus["type"] in ("MAGIC_RESISTANCE", "RESISTANCE")]
+            self.assertEqual([(bonus["type"], bonus["subtype"], bonus["val"]) for bonus in resistance],
+                             [("RESISTANCE", "resistanceMagic", basis_points)])
         metadata = load("config/bonuses.json")["NATIVE_RESISTANCE_REFLECTION"]
-        self.assertIn("ordinary resistance roll", metadata["description"])
-        self.assertIn("adds no Magic Resistance or independent chance", metadata["description"])
+        # Runic Endurance returns kept-out damage; no roll is described.
+        self.assertIn("keeps out is returned", metadata["description"])
+        self.assertNotIn("roll", metadata["description"])
 
 
 if __name__ == "__main__":

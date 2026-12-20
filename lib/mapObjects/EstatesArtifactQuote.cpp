@@ -8,17 +8,15 @@
 
 namespace newHorizonsEstates
 {
-void validateHoarderReceipt(int32_t lastWeek, bool supported)
+void validateHoarderReceipt(int32_t lastWeek)
 {
 	if(lastWeek < -1)
 		throw std::runtime_error("Invalid Hoarder weekly receipt");
-	if(!supported && lastWeek != -1)
-		throw std::runtime_error("Hoarder weekly receipt requires revised Estates format");
 }
 
 TResource hoarderGoldCost(TResource baseGold, bool eligible, int32_t lastWeek, int32_t currentWeek)
 {
-	validateHoarderReceipt(lastWeek, true);
+	validateHoarderReceipt(lastWeek);
 	if(baseGold < 0 || currentWeek < 0)
 		throw std::runtime_error("Invalid artifact purchase quote");
 	if(!eligible || lastWeek >= currentWeek)

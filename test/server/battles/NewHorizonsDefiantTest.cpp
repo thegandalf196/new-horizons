@@ -6,18 +6,16 @@
 #include "../../PerkTestSetup.h"
 #include "HeroCommandFixture.h"
 
-#include "../../../AI/BattleAI/AttackPossibility.h"
-#include "../../../AI/BattleAI/BattleExchangeVariant.h"
-#include "../../../AI/BattleAI/StackWithBonuses.h"
 #include "../../../lib/battle/ArmorerDefiantState.h"
 #include "../../../lib/battle/BattleAttackInfo.h"
 #include "../../../lib/battle/CPlayerBattleCallback.h"
 #include "../../../lib/battle/NewHorizonsArmorer.h"
+#include "../../../lib/battle/NewHorizonsCoordinatedMarks.h"
 #include "../../../lib/battle/NewHorizonsOffense.h"
 #include "../../../lib/battle/NewHorizonsShroud.h"
+#include "../../../lib/bonuses/BonusParameters.h"
 #include "../../../lib/bonuses/BonusSelector.h"
 #include "../../../lib/serializer/CMemorySerializer.h"
-#include "../../../AI/BattleAI/HypotheticBattle.h"
 
 namespace
 {
@@ -282,47 +280,6 @@ TEST_F(NewHorizonsDefiantTest, UnselectedArmorerDoesNotOverrideInnateDenial)
 	EXPECT_EQ(battle()->getArmorerDefiantState(BattleSide::DEFENDER).lastConsumedRound, -1);
 }
 
-TEST_F(NewHorizonsDefiantTest, DetachedCandidateAndReplayConsumeOnlyTheirOwnSideState)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare());
-	auto * source = unit(BattleSide::ATTACKER, 92);
-	auto * target = unit(BattleSide::DEFENDER, 93, 1000);
-	blockRetaliation(source);
-	beginCombat();
-	DefiantEnvironment environment(gameState());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	auto model = std::make_shared<HypotheticBattle>(&environment, callback);
-	auto sibling = std::make_shared<HypotheticBattle>(&environment, model);
-	const auto original = battle()->getArmorerDefiantState(BattleSide::DEFENDER);
-	const auto healthBefore = target->getAvailableHealth();
-	DamageCache cache;
-	const auto prediction = AttackPossibility::evaluate(BattleAttackInfo(
-		model->getForUpdate(source->unitId()).get(), model->getForUpdate(target->unitId()).get(), 0, false),
-		source->getPosition(), cache, model);
-	ASSERT_NE(prediction.effectPreview, nullptr);
-	EXPECT_EQ(prediction.effectPreview->getArmorerDefiantState(BattleSide::DEFENDER).lastConsumedRound,
-		battle()->getRound());
-	EXPECT_TRUE(std::ranges::any_of(prediction.fortuneStrikes, [](const auto & strike)
-	{
-		return strike.retaliation;
-	}));
-	EXPECT_EQ(model->getArmorerDefiantState(BattleSide::DEFENDER), original);
-	EXPECT_EQ(sibling->getArmorerDefiantState(BattleSide::DEFENDER), original);
-	EXPECT_EQ(battle()->getArmorerDefiantState(BattleSide::DEFENDER), original);
-	EXPECT_EQ(target->getAvailableHealth(), healthBefore);
-	BattleExchangeVariant exchange;
-	exchange.trackAttack(prediction, model, cache);
-	EXPECT_EQ(model->getArmorerDefiantState(BattleSide::DEFENDER).lastConsumedRound, battle()->getRound());
-	EXPECT_EQ(sibling->getArmorerDefiantState(BattleSide::DEFENDER), original);
-	EXPECT_EQ(battle()->getArmorerDefiantState(BattleSide::DEFENDER), original);
-	const auto projectedHealth = model->battleGetUnitByID(target->unitId())->getAvailableHealth();
-	server.attacks.clear();
-	ASSERT_TRUE(strike(source, target));
-	EXPECT_EQ(counters(target), 1);
-	EXPECT_EQ(target->getAvailableHealth(), projectedHealth);
-	EXPECT_EQ(battle()->getArmorerDefiantState(BattleSide::DEFENDER), model->getArmorerDefiantState(BattleSide::DEFENDER));
-	EXPECT_EQ(sibling->getArmorerDefiantState(BattleSide::DEFENDER), original);
-}
 
 TEST_F(NewHorizonsDefiantTest, CurrentStateAndConsumptionPacketRejectLossyOldSerialization)
 {
@@ -361,17 +318,6 @@ TEST_F(NewHorizonsDefiantTest, CurrentStateAndConsumptionPacketRejectLossyOldSer
 	sideWire.iser & restoredSide;
 	EXPECT_EQ(restoredSide.armorerDefiant, packet.state);
 	const auto old = static_cast<ESerializationVersion>(static_cast<int>(ESerializationVersion::NEW_HORIZONS_ARMORER_DEFIANT) - 1);
-	CMemorySerializer oldState;
-	oldState.oser.version = old;
-	EXPECT_THROW(oldState.oser & packet.state, std::runtime_error);
-	EXPECT_TRUE(oldState.extractBuffer().empty());
-	CMemorySerializer oldPacket;
-	oldPacket.oser.version = old;
-	EXPECT_THROW(oldPacket.oser & packet, std::runtime_error);
-	EXPECT_TRUE(oldPacket.extractBuffer().empty());
-	CMemorySerializer oldSide;
-	oldSide.oser.version = old;
-	EXPECT_THROW(oldSide.oser & battle()->getSide(BattleSide::DEFENDER), std::runtime_error);
 	CMemorySerializer legacy;
 	legacy.oser.version = legacy.iser.version = old;
 	ArmorerDefiantState unused;
@@ -382,4 +328,67 @@ TEST_F(NewHorizonsDefiantTest, CurrentStateAndConsumptionPacketRejectLossyOldSer
 	ArmorerDefiantState invalid;
 	invalid.lastConsumedRound = -2;
 	EXPECT_THROW(invalid.validate(), std::runtime_error);
+}
+
+TEST_F(NewHorizonsDefiantTest, ASpellEffectBlockBesideAnInnateOneKeepsDefiantUnspent)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare());
+	auto * source = unit(BattleSide::ATTACKER, 92);
+	auto * target = unit(BattleSide::DEFENDER, 93, 1000);
+	blockRetaliation(source);
+	source->addNewBonus(std::make_shared<Bonus>(BonusDuration::ONE_BATTLE,
+		BonusType::BLOCKS_RETALIATION, BonusSource::SPELL_EFFECT, 1, BonusSourceID(SpellID(SpellID::HYPNOTIZE))));
+	beginCombat();
+	// Defiant lifts only the innate block; the answer stays denied, so Defiant is not used up.
+	ASSERT_TRUE(battle()->battleCanUseDefiant(BattleAttackInfo(source, target, 0, false), Cause::INNATE_BLOCK));
+	server.attacks.clear();
+	ASSERT_TRUE(strike(source, target));
+	EXPECT_EQ(counters(target), 0);
+	EXPECT_EQ(battle()->getArmorerDefiantState(BattleSide::DEFENDER).lastConsumedRound, -1);
+}
+
+TEST_F(NewHorizonsDefiantTest, AnAnswerCoordinatedMarksDenyKeepsDefiantUnspent)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare());
+	auto * source = unit(BattleSide::ATTACKER, 92);
+	auto * target = unit(BattleSide::DEFENDER, 93, 1000);
+	auto * marker = unit(BattleSide::ATTACKER, 126);
+	blockRetaliation(source);
+	// Feathered Feint's denial, left on the target by another attacking stack.
+	auto denial = std::make_shared<Bonus>(BonusDuration::N_TURNS, BonusType::NONE, BonusSource::HERO_SPECIAL, 1,
+		BonusSourceID(HeroTypeID(HeroTypeID::decode("core:lorelei"))), BonusSubtypeID(), BonusValueType::BASE_NUMBER);
+	denial->turnsRemain = 1;
+	denial->stacking = "new-horizons:ordinary-creature-specialty:core:lorelei:featheredFeintDenial";
+	denial->statusIdentity = "featheredFeintDenial";
+	denial->statusTags = {BonusStatusTag::DEBUFF, BonusStatusTag::NON_TRANSFERABLE};
+	denial->parameters = std::make_shared<BonusParameters>(std::vector<int32_t>{
+		static_cast<int32_t>(BattleSide::ATTACKER), static_cast<int32_t>(marker->unitId())});
+	target->addNewBonus(denial);
+	beginCombat();
+	const BattleAttackInfo attack(source, target, 0, false);
+	ASSERT_TRUE(newHorizonsCoordinatedMarks::deniesRetaliation(*battle(), attack));
+	ASSERT_TRUE(battle()->battleCanUseDefiant(attack, Cause::INNATE_BLOCK));
+	server.attacks.clear();
+	ASSERT_TRUE(strike(source, target));
+	EXPECT_EQ(counters(target), 0);
+	EXPECT_EQ(battle()->getArmorerDefiantState(BattleSide::DEFENDER).lastConsumedRound, -1);
+}
+
+TEST_F(NewHorizonsDefiantTest, AnInnateBlockWithAnExpertShroudFlankKeepsDefiantUnspent)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare(true, false, true));
+	auto * target = unit(BattleSide::DEFENDER, 81, 1000);
+	auto * rear = unit(BattleSide::ATTACKER, 82);
+	unit(BattleSide::ATTACKER, 80);
+	blockRetaliation(rear);
+	beginCombat();
+	// Defiant would lift the attacker's own block, but the flank still denies the answer, and
+	// Defiant lifts only one of them: it is not used up on an answer that stays denied.
+	const BattleAttackInfo rearAttack(rear, target, 0, false);
+	ASSERT_TRUE(battle()->battleShroudDeniesRetaliation(rearAttack));
+	ASSERT_TRUE(battle()->battleCanUseDefiant(rearAttack, Cause::INNATE_BLOCK));
+	server.attacks.clear();
+	ASSERT_TRUE(strike(rear, target));
+	EXPECT_EQ(counters(target), 0);
+	EXPECT_EQ(battle()->getArmorerDefiantState(BattleSide::DEFENDER).lastConsumedRound, -1);
 }

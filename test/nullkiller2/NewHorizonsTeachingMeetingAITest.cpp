@@ -121,11 +121,6 @@ protected:
 	}
 	void select(const std::string & perk)
 	{
-		if(perk == "masterTeacher")
-		{
-			traveler->applyPerkSelection({LEARNING, LEARNING + ".eagleEye"});
-			traveler->applyPerkSelection({LEARNING, LEARNING + ".fieldStudy"});
-		}
 		traveler->applyPerkSelection({LEARNING, LEARNING + "." + perk});
 		ASSERT_TRUE(traveler->hasActivePerk(LEARNING, LEARNING + "." + perk));
 	}
@@ -194,8 +189,10 @@ TEST_F(NewHorizonsTeachingMeetingAITest, ScholarPlannerExecutesUsefulSpellOnlyMe
 	EXPECT_TRUE(traveler->spellbookContainsSpell(arrow()));
 	EXPECT_EQ(snapshotArmy(traveler), travelerArmy);
 	EXPECT_EQ(snapshotArmy(partner), partnerArmy);
-	EXPECT_TRUE(traveler->hasNewHorizonsScholarMeeting(partner->id, week()));
-	EXPECT_TRUE(partner->hasNewHorizonsScholarMeeting(traveler->id, week()));
+	// An ordinary Scholar exchange exhausts unknown spells without adding weekly receipts.
+	EXPECT_FALSE(traveler->hasNewHorizonsScholarMeeting(partner->id, week()));
+	EXPECT_FALSE(partner->hasNewHorizonsScholarMeeting(traveler->id, week()));
+	EXPECT_FALSE(traveler->canExchangeNewHorizonsScholarWith(*partner, week()));
 	EXPECT_FALSE(NK2AI::shouldVisit(gateway->nullkiller.get(), traveler, partner));
 	EXPECT_EQ(selectedPlan(), nullptr);
 }
@@ -219,15 +216,42 @@ TEST_F(NewHorizonsTeachingMeetingAITest, MentorPlannerExecutesExperienceOnlyMeet
 TEST_F(NewHorizonsTeachingMeetingAITest, MasterTeacherUsesStandaloneExpertEligibilityAndLeavesOnlyDistinctSecondRecipient)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare());
-	ASSERT_NO_FATAL_FAILURE(select("masterTeacher"));
+	traveler->applyPerkSelection({LEARNING, LEARNING + ".eagleEye"});
+	traveler->applyPerkSelection({LEARNING, LEARNING + ".fieldStudy"});
+	const auto selected = traveler->getPerkState().getSelected();
+	EXPECT_THROW(traveler->applyPerkSelection({LEARNING, LEARNING + ".masterTeacher"}), std::runtime_error);
+	EXPECT_EQ(traveler->getPerkState().getSelected(), selected);
+	ASSERT_NO_FATAL_FAILURE(select("philosopher"));
 	ASSERT_FALSE(traveler->hasActivePerk(LEARNING, LEARNING + ".mentor"));
 	traveler->level = 2; partner->level = 1; third->level = 1;
+	EXPECT_EQ(traveler->getNewHorizonsLearningMentorExperiencePerLevel(), 0);
+	EXPECT_EQ(NK2AI::teachingMeetingReward(gateway->nullkiller.get(), traveler, partner), 0);
+	EXPECT_EQ(selectedPlan(), nullptr);
+	EXPECT_TRUE(client->movements.empty());
+}
+
+TEST_F(NewHorizonsTeachingMeetingAITest, ExpertMentorUsesOneRecipientAndRenewsNextWeek)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare());
+	ASSERT_NO_FATAL_FAILURE(select("mentor"));
+	ASSERT_NO_FATAL_FAILURE(select("fieldStudy"));
+	ASSERT_NO_FATAL_FAILURE(select("philosopher"));
+	traveler->level = 2; partner->level = 1; third->level = 1;
+	ASSERT_EQ(traveler->getNewHorizonsLearningMentorExperiencePerLevel(), 250);
 	const auto before = partner->exp;
-	const auto expected = partner->calculateXp(500 * traveler->level);
+	const auto expected = partner->calculateXp(250 * traveler->level);
 	auto goal = selectedPlan(); ASSERT_NE(goal, nullptr);
 	ASSERT_NO_THROW(execute(goal));
 	EXPECT_EQ(partner->exp, before + expected);
 	EXPECT_FALSE(NK2AI::shouldVisit(gateway->nullkiller.get(), traveler, partner));
+	EXPECT_EQ(traveler->getNewHorizonsLearningMentorRecipients()[0], partner->id);
+	EXPECT_EQ(NK2AI::teachingMeetingReward(gateway->nullkiller.get(), traveler, third), 0);
+	// Day zero and the last day of the first week both belong to week zero.
+	const auto usedWeek = week();
+	ASSERT_FALSE(traveler->canGrantNewHorizonsLearningMentorTo(*third, usedWeek));
+	gameState()->day = (usedWeek + 1) * gateway->cc->getCalendar().getDaysInWeek() + 1;
+	ASSERT_EQ(week(), usedWeek + 1);
+	ASSERT_TRUE(traveler->canGrantNewHorizonsLearningMentorTo(*third, week()));
 	EXPECT_GT(NK2AI::teachingMeetingReward(gateway->nullkiller.get(), traveler, third), 0);
 	EXPECT_EQ(traveler->getNewHorizonsLearningMentorRecipients()[1], ObjectInstanceID::NONE);
 }
@@ -251,6 +275,13 @@ TEST_F(NewHorizonsTeachingMeetingAITest, ConsumedScholarPlanRejectsBeforeMovemen
 	auto goal = selectedPlan(); ASSERT_NE(goal, nullptr);
 	traveler->markNewHorizonsScholarMeeting(partner->id, week());
 	partner->markNewHorizonsScholarMeeting(traveler->id, week());
+	EXPECT_TRUE(traveler->hasNewHorizonsScholarMeeting(partner->id, week()));
+	EXPECT_TRUE(partner->hasNewHorizonsScholarMeeting(traveler->id, week()));
+	ASSERT_TRUE(traveler->canExchangeNewHorizonsScholarWith(*partner, week()));
+	// Historical receipt data cannot exhaust today's exchange. Losing the
+	// only teachable spell must still invalidate a previously useful plan.
+	handler->changeSpells(partner, false, {arrow()});
+	ASSERT_FALSE(traveler->canExchangeNewHorizonsScholarWith(*partner, week()));
 	EXPECT_THROW(execute(goal), NK2AI::cannotFulfillGoalException);
 	EXPECT_TRUE(client->movements.empty());
 	const auto paths = gateway->nullkiller->pathfinder->getPathInfo(partner->visitablePos());

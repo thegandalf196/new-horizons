@@ -327,7 +327,9 @@ void validateHeroRules(const JsonNode & rules, bool requireAllClasses)
 	if(!usesRules(rules))
 		return;
 	usesCommandAuthorityPolicy(rules);
-	fields(rules, {"schemaVersion", "rulesetVersion", "powerDivisor", "maxPrimary", "classProfiles", "skillOfferWeights", "excludedSkills", "extraGrowth", "startingSkills", "creatureLineSpecialties", "damageSpellSpecialties", "nonDamageSpellSpecialties", "skillSpecialties", "druidSpecialties", "remainingSpellSpecialtyReplacements", "lighthouseDeparture", "defaultCreatureLineReplacements", "fortuneChildSpecialty", "arcanePreparationSpecialty", "bottomlessMindSpecialty", "masterSpellwardSpecialty", "individualSpecialties", "schoolSpellcraftSpecialties", "additionalSpecialties", "recoverySpecialties", "learningExchangeSpecialties", "swampSeerSpecialty", "reclamationSpecialty", "ghostSpecialty", "petrifyingBloodSpecialty", "livingInfernoSpecialty", "dreadCavalrySpecialty", "genieSageSpecialties", "chosenSpecialties", "commandAuthorityPolicy", "skillOfferLayoutVersion", "dailyMovement"});
+	usesWarcastPolicy(rules);
+	usesQuartermasterPolicy(rules);
+	fields(rules, {"schemaVersion", "rulesetVersion", "powerDivisor", "maxPrimary", "classProfiles", "skillOfferWeights", "excludedSkills", "extraGrowth", "startingSkills", "creatureLineSpecialties", "damageSpellSpecialties", "nonDamageSpellSpecialties", "skillSpecialties", "druidSpecialties", "remainingSpellSpecialtyReplacements", "lighthouseDeparture", "defaultCreatureLineReplacements", "fortuneChildSpecialty", "arcanePreparationSpecialty", "bottomlessMindSpecialty", "masterSpellwardSpecialty", "individualSpecialties", "schoolSpellcraftSpecialties", "additionalSpecialties", "recoverySpecialties", "learningExchangeSpecialties", "swampSeerSpecialty", "reclamationSpecialty", "ghostSpecialty", "petrifyingBloodSpecialty", "livingInfernoSpecialty", "dreadCavalrySpecialty", "genieSageSpecialties", "chosenSpecialties", "revisedSpecialties", "commandAuthorityPolicy", "warcastPolicy", "quartermasterPolicy", "skillOfferLayoutVersion", "dailyMovement"});
 	validateCurrentSpecialtyRules(rules);
 	validateOptionalBottomlessMindSpecialtyRules(rules);
 	validateOptionalMasterSpellwardSpecialtyRules(rules);
@@ -339,7 +341,7 @@ void validateHeroRules(const JsonNode & rules, bool requireAllClasses)
 	validateOptionalSkillSpecialtyRules(rules);
 	validateDruidSpecialtySerialization(rules, true);
 	validateRemainingSpellSpecialtySerialization(rules, true);
-	validateDefaultCreatureLineSerialization(rules, true);
+	validateDefaultCreatureLineSerialization(rules);
 	if(rules.Struct().contains("defaultCreatureLineReplacements"))
 		require(creatureLineSpecialtyRules(rules).has_value(), "default successor needs creature-line coefficients");
 	validateExcludedSkills(rules["excludedSkills"]);
@@ -372,7 +374,9 @@ void validateResolvedHeroRules(const JsonNode & rules)
 	if(!usesRules(rules))
 		return;
 	usesCommandAuthorityPolicy(rules);
-	fields(rules, {"schemaVersion", "rulesetVersion", "powerDivisor", "maxPrimary", "profile", "skillOfferWeights", "excludedSkills", "extraGrowth", "startingSkills", "creatureLineSpecialties", "damageSpellSpecialties", "nonDamageSpellSpecialties", "skillSpecialties", "druidSpecialties", "remainingSpellSpecialtyReplacements", "lighthouseDeparture", "defaultCreatureLineReplacements", "creatureLineSpecialtyTarget", "fortuneChildSpecialty", "arcanePreparationSpecialty", "bottomlessMindSpecialty", "masterSpellwardSpecialty", "individualSpecialties", "schoolSpellcraftSpecialties", "additionalSpecialties", "recoverySpecialties", "learningExchangeSpecialties", "swampSeerSpecialty", "reclamationSpecialty", "ghostSpecialty", "petrifyingBloodSpecialty", "livingInfernoSpecialty", "dreadCavalrySpecialty", "genieSageSpecialties", "chosenSpecialties", "commandAuthorityPolicy", "skillOfferLayoutVersion", "dailyMovement"});
+	usesWarcastPolicy(rules);
+	usesQuartermasterPolicy(rules);
+	fields(rules, {"schemaVersion", "rulesetVersion", "powerDivisor", "maxPrimary", "profile", "skillOfferWeights", "excludedSkills", "extraGrowth", "startingSkills", "creatureLineSpecialties", "damageSpellSpecialties", "nonDamageSpellSpecialties", "skillSpecialties", "druidSpecialties", "remainingSpellSpecialtyReplacements", "lighthouseDeparture", "defaultCreatureLineReplacements", "creatureLineSpecialtyTarget", "fortuneChildSpecialty", "arcanePreparationSpecialty", "bottomlessMindSpecialty", "masterSpellwardSpecialty", "individualSpecialties", "schoolSpellcraftSpecialties", "additionalSpecialties", "recoverySpecialties", "learningExchangeSpecialties", "swampSeerSpecialty", "reclamationSpecialty", "ghostSpecialty", "petrifyingBloodSpecialty", "livingInfernoSpecialty", "dreadCavalrySpecialty", "genieSageSpecialties", "chosenSpecialties", "revisedSpecialties", "commandAuthorityPolicy", "warcastPolicy", "quartermasterPolicy", "skillOfferLayoutVersion", "dailyMovement"});
 	validateCurrentSpecialtyRules(rules);
 	validateOptionalBottomlessMindSpecialtyRules(rules);
 	validateOptionalMasterSpellwardSpecialtyRules(rules);
@@ -384,7 +388,7 @@ void validateResolvedHeroRules(const JsonNode & rules)
 	validateOptionalSkillSpecialtyRules(rules);
 	validateDruidSpecialtySerialization(rules, true);
 	validateRemainingSpellSpecialtySerialization(rules, true);
-	validateDefaultCreatureLineSerialization(rules, true);
+	validateDefaultCreatureLineSerialization(rules);
 	if(rules.Struct().contains("defaultCreatureLineReplacements"))
 		require(creatureLineSpecialtyRules(rules).has_value(), "default successor needs creature-line coefficients");
 	validateExcludedSkills(rules["excludedSkills"]);
@@ -402,6 +406,10 @@ JsonNode resolveHeroRules(const JsonNode & rules, HeroClassID heroClass)
 	JsonNode result;
 	if(rules.Struct().contains("commandAuthorityPolicy"))
 		result["commandAuthorityPolicy"] = rules["commandAuthorityPolicy"];
+	if(rules.Struct().contains("warcastPolicy"))
+		result["warcastPolicy"] = rules["warcastPolicy"];
+	if(rules.Struct().contains("quartermasterPolicy"))
+		result["quartermasterPolicy"] = rules["quartermasterPolicy"];
 	if(rules.Struct().contains("skillOfferLayoutVersion"))
 		result["skillOfferLayoutVersion"] = rules["skillOfferLayoutVersion"];
 	for(const auto * key : {"schemaVersion", "rulesetVersion", "powerDivisor", "maxPrimary", "extraGrowth"})
@@ -698,14 +706,12 @@ void validateCoroniusHolyWrathSerialization(const JsonNode & rules, bool support
 		throw std::runtime_error("Coronius Holy Wrath replacement rules require the new save format");
 }
 
-void validateDefaultCreatureLineSerialization(const JsonNode & rules, bool supported)
+void validateDefaultCreatureLineSerialization(const JsonNode & rules)
 {
 	if(!rules.isStruct())
 		return;
 	const bool table = rules.Struct().contains("defaultCreatureLineReplacements");
 	const bool target = rules.Struct().contains("creatureLineSpecialtyTarget");
-	if(!supported && (table || target))
-		throw std::runtime_error("Default creature-line successor requires the new save format");
 	if(table)
 	{
 		const auto & replacements = rules["defaultCreatureLineReplacements"];
@@ -724,7 +730,7 @@ void validateDefaultCreatureLineSerialization(const JsonNode & rules, bool suppo
 
 std::optional<CreatureID> defaultCreatureLineTarget(const JsonNode & rules, HeroTypeID hero)
 {
-	validateDefaultCreatureLineSerialization(rules, true);
+	validateDefaultCreatureLineSerialization(rules);
 	if(!rules.isStruct() || !rules.Struct().contains("defaultCreatureLineReplacements"))
 		return std::nullopt;
 	require(creatureLineSpecialtyRules(rules).has_value(), "default successor needs creature-line coefficients");

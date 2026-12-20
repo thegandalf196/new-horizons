@@ -28,6 +28,7 @@ public:
 	virtual const UnitOwnershipQuery & ownership() const = 0;
 	virtual Units unitsIf(const UnitFilter & predicate) const = 0;
 	virtual bool sideHasAmmoArtifact(BattleSide side) const = 0;
+	virtual newHorizonsCartEffects::Profile cartProfile(BattleSide) const { return {}; }
 	virtual bool sideHasVeteranCohesion(BattleSide side) const = 0;
 	virtual SylvanLuckState fortune(BattleSide side) const = 0;
 	virtual int bloodrageDamage(BattleSide side) const = 0;
@@ -56,6 +57,7 @@ class DLL_LINKAGE UnitEnvironmentQueries final : public IUnitEnvironment
 public:
 	explicit UnitEnvironmentQueries(const UnitEnvironmentContext & context);
 	bool unitHasAmmoCart(const Unit * unit) const override;
+	newHorizonsCartEffects::UnitPassives unitCartPassives(const Unit * unit) const override;
 	PlayerColor unitEffectiveOwner(const Unit * unit) const override;
 	std::optional<int> unitMagicResistance(const Unit * unit) const override;
 	int unitSylvanTacticsSpeed(const Unit * unit, int turn = 0) const override;

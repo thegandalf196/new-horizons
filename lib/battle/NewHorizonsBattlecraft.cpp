@@ -56,8 +56,12 @@ int overwatchRange(const battle::Unit * shooter)
 {
 	if(!shooter)
 		return 0;
-	const auto limited = shooter->getBonus(Selector::type()(BonusType::LIMITED_SHOOTING_RANGE));
-	return limited ? std::clamp(static_cast<int>(limited->val), 0, OVERWATCH_RANGE) : OVERWATCH_RANGE;
+	if(const auto * state = dynamic_cast<const battle::CUnitState *>(shooter))
+		return std::clamp(static_cast<int>(state->getShootingRangeDistance()), 0, OVERWATCH_RANGE);
+	int result = OVERWATCH_RANGE;
+	for(const auto bonuses = shooter->getBonusesOfType(BonusType::LIMITED_SHOOTING_RANGE); const auto & bonus : *bonuses)
+		result = std::min(result, std::max(0, static_cast<int>(bonus->val)));
+	return result;
 }
 
 bool hasBattlefieldMastery(const CGHeroInstance * hero)
@@ -84,7 +88,7 @@ bool canAwardBattlefieldMastery(const CGHeroInstance * hero, const battle::Unit 
 	case BattlecraftMasteryAction::WAIT:
 		return state->waitedThisTurn;
 	case BattlecraftMasteryAction::DEFEND:
-		return stack->defended();
+		return stack->holding();
 	}
 	return false;
 }
@@ -99,7 +103,7 @@ int waitDamagePercent(const CGHeroInstance * hero, const battle::CUnitState * st
 int defendReductionPercent(const CGHeroInstance * hero, const battle::CUnitState * stack)
 {
 	const int rankBonus = rankPercent(rank(hero));
-	const int reduction = stack && stack->defended() && stack->battlecraftDefendMasteryDoubled
+	const int reduction = stack && stack->holding() && stack->battlecraftDefendMasteryDoubled
 		? rankBonus * 2 : rankBonus;
 	return reduction > 0 ? reduction + (hasEntrench(hero) ? 5 : 0) : 0;
 }
@@ -114,7 +118,7 @@ int preemptiveStrikeDamagePercent(const CGHeroInstance * defenderHero,
 	const battle::Unit * defender, int32_t round)
 {
 	if(round < 0 || !hasPreemptiveStrike(defenderHero) || !defender || !defender->canMove()
-		|| !defender->defended() || !newHorizonsCombatSkills::isOrdinaryCreatureAttacker(defender))
+		|| !defender->holding() || !newHorizonsCombatSkills::isOrdinaryCreatureAttacker(defender))
 		return 0;
 	const auto * state = dynamic_cast<const battle::CUnitState *>(defender);
 	if(!state || state->battlecraftPreemptiveStrikeRound == round)

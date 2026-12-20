@@ -260,22 +260,17 @@ protected:
 		ASSERT_NO_THROW(packet.serialize(writer.oser));
 		const auto firstWire = writer.extractBuffer();
 		EXPECT_FALSE(firstWire.empty());
-		std::array<JsonNode, 2> expectedAfterWriter = beforeWriter;
-		for(size_t index = 0; index < expectedAfterWriter.size(); ++index)
-		{
-			// Exact existing producer mutation, NOT canonicalization of arbitrary keys.
-			expectedAfterWriter[index]["state"].Struct().emplace("activationMovementBonus", JsonNode());
-			expectedAfterWriter[index]["state"].Struct().emplace("veteranPhysicalDamageSinceActivation", JsonNode());
-			EXPECT_EQ(packet.changedStacks[index].data, expectedAfterWriter[index])
-				<< jsonDiagnostic(packet.changedStacks[index].data, expectedAfterWriter[index]);
-		}
+		// Prefix validation reads absent fields through the const JSON accessor.
+		for(size_t index = 0; index < beforeWriter.size(); ++index)
+			EXPECT_EQ(packet.changedStacks[index].data, beforeWriter[index])
+				<< jsonDiagnostic(packet.changedStacks[index].data, beforeWriter[index]);
 		CMemorySerializer repeatedWriter;
 		repeatedWriter.oser.version = ESerializationVersion::CURRENT;
 		ASSERT_NO_THROW(packet.serialize(repeatedWriter.oser));
 		EXPECT_EQ(repeatedWriter.extractBuffer(), firstWire);
-		for(size_t index = 0; index < expectedAfterWriter.size(); ++index)
-			EXPECT_EQ(packet.changedStacks[index].data, expectedAfterWriter[index])
-				<< jsonDiagnostic(packet.changedStacks[index].data, expectedAfterWriter[index]);
+		for(size_t index = 0; index < beforeWriter.size(); ++index)
+			EXPECT_EQ(packet.changedStacks[index].data, beforeWriter[index])
+				<< jsonDiagnostic(packet.changedStacks[index].data, beforeWriter[index]);
 	}
 
 	void expectRejected(BattleUnitsChanged & packet, const std::string & text)

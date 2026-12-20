@@ -11,6 +11,7 @@
 #include "../server/battles/BattleTestFixture.h"
 #include "../server/battles/BattleStartSnapshotFixture.h"
 #include "HistoricalHeroEpochFixture.h"
+#include "HistoricalLevelOfferFixture.h"
 #include "../spells/HistoricalCrusadeRules.h"
 #include "../server/battles/HistoricalNecromancyFixture.h"
 
@@ -185,6 +186,27 @@ protected:
 		return false;
 	}
 
+	// Battle setup clears starting perks. Select Intelligence on the captured
+	// hero and leave it dormant until the test restores the Wisdom rank.
+	void selectDormantIntelligence()
+	{
+		setCapturedWisdomRank(MasteryLevel::BASIC);
+		ASSERT_TRUE(selectWisdomPerkThroughLegalOffer(attackerSideHero, INTELLIGENCE_PERK_ID));
+		setCapturedWisdomRank(MasteryLevel::NONE);
+		ASSERT_TRUE(attackerSideHero->getPerkState().hasSelection(WISDOM_SKILL_ID, INTELLIGENCE_PERK_ID));
+		ASSERT_FALSE(attackerSideHero->hasActivePerk(WISDOM_SKILL_ID, INTELLIGENCE_PERK_ID));
+	}
+
+	void setCapturedWisdomRank(int32_t value)
+	{
+		SetSecSkill rank;
+		rank.id = attackerSideHero->id;
+		rank.which = SecondarySkill(SecondarySkill::decode(WISDOM_SKILL_ID));
+		rank.val = value;
+		rank.mode = ChangeValueMode::ABSOLUTE;
+		gameState()->apply(rank);
+	}
+
 	bool advanceWisdomAndSelectPerkThroughLegalOffers(CGHeroInstance * hero,
 		const std::string & basicPerkId, const std::string & advancedPerkId)
 	{
@@ -356,7 +378,8 @@ protected:
 		builder.size(36, false).name("Bottomless Mind")
 			.playerActive(PlayerColor(0)).playerActive(PlayerColor(1))
 			.hero({5, 5, 0}, HeroTypeID(HeroTypeID::decode("core:andra")), PlayerColor(0))
-			.hero({7, 7, 0}, HeroTypeID(HeroTypeID::decode("core:serena")), PlayerColor(1));
+			// Ayden still starts with Intelligence. Preserve Serena in the historical world.
+			.hero({7, 7, 0}, HeroTypeID(HeroTypeID::decode(captureBottomlessMind() ? "core:ayden" : "core:serena")), PlayerColor(1));
 		startWithMap(std::move(builder));
 		server.gameState = gameState();
 		gameHandler = std::make_shared<CGameHandler>(server, gameState());
@@ -421,15 +444,21 @@ protected:
 			if(auto * hero = dynamic_cast<CGHeroInstance *>(object.get()); hero && hero->getOwner() == PlayerColor(0))
 				hero->setHeroType(HeroTypeID(HeroTypeID::decode("core:serena")));
 	}
+	void SetUp() override
+	{
+		SpellPointCapacityTest::SetUp();
+		if(HasFatalFailure() || IsSkipped())
+			return;
+
+		ASSERT_NE(attackerSideHero, nullptr);
+		ASSERT_EQ(attackerSideHero->getHeroType()->getJsonKey(), "core:serena");
+		ASSERT_NO_FATAL_FAILURE(selectDormantIntelligence());
+	}
+
 	void activateIntelligence()
 	{
 		ASSERT_TRUE(attackerSideHero->getPerkState().hasSelection(WISDOM_SKILL_ID, INTELLIGENCE_PERK_ID));
-		SetSecSkill rank;
-		rank.id = attackerSideHero->id;
-		rank.which = SecondarySkill(SecondarySkill::decode(WISDOM_SKILL_ID));
-		rank.val = MasteryLevel::BASIC;
-		rank.mode = ChangeValueMode::ABSOLUTE;
-		gameState()->apply(rank);
+		setCapturedWisdomRank(MasteryLevel::BASIC);
 		ASSERT_TRUE(attackerSideHero->hasActivePerk(WISDOM_SKILL_ID, INTELLIGENCE_PERK_ID));
 	}
 };
@@ -448,7 +477,10 @@ protected:
 	void mapLoaded(CMap * loaded) override
 	{
 		SpellPointCapacityTest::mapLoaded(loaded);
-		JsonNode development(JsonPath::builtin("config/newHorizonsHeroes"));
+		// Unweighted offers predate persistent Skill progression. Pair the flat
+		// offer roster with its own starts, retaining the explicit rejection below.
+		JsonNode development = useHistoricalHighLoreCapture() ? JsonNode(JsonPath::builtin("config/newHorizonsHeroes"))
+			: historicalLevelOffer::heroes();
 		ASSERT_TRUE(development["druidSpecialties"].isStruct());
 		// Isolate Druid capacity; incompatible original captures are tested separately.
 		development.Struct().erase("fortuneChildSpecialty");
@@ -461,16 +493,18 @@ protected:
 		// Capacity does not depend on offer weighting or progression. The original
 		// historical case retains its existing Necromancy capture wrapper.
 		JsonNode perks = useHistoricalHighLoreCapture() ? necromancyTest::historicalRules()
-			: JsonNode(JsonPath::builtin("config/newHorizonsPerks"));
+			: historicalLevelOffer::perks();
 		perks.Struct().erase("offerWeightPolicyVersion");
 		perks.Struct().erase("perkOfferNormalization");
 		perks.Struct().erase("perkProgressionPolicyVersion");
+		perks.Struct().erase("fourOfferProgressionVersion");
 		perks.setOverrideFlag(true);
 		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS, perks);
 		if(useHistoricalHighLoreCapture())
 		{
+			// Only the starting profiles are historical. Keep valid current Orders
+			// so their admission cannot mask the incompatible perk catalogue.
 			development = historicalHeroFixture::rules(ESerializationVersion::NEW_HORIZONS_HERO_LUCK);
-			captureHistoricalWorldRules(*loaded);
 		}
 		else if(!captureHighLore())
 			development.Struct().erase("druidSpecialties");
@@ -480,16 +514,20 @@ protected:
 			if(auto * hero = dynamic_cast<CGHeroInstance *>(object.get()); hero && hero->getOwner() == PlayerColor(0))
 				hero->setHeroType(HeroTypeID(HeroTypeID::decode("core:elleshar")));
 	}
+	void SetUp() override
+	{
+		SpellPointCapacityTest::SetUp();
+		if(HasFatalFailure() || IsSkipped())
+			return;
+		ASSERT_NE(attackerSideHero, nullptr);
+		ASSERT_EQ(attackerSideHero->getHeroType()->getJsonKey(), "core:elleshar");
+		ASSERT_NO_FATAL_FAILURE(selectDormantIntelligence());
+	}
 	void activateDefaultIntelligence()
 	{
 		ASSERT_EQ(attackerSideHero->getHeroType()->getJsonKey(), "core:elleshar");
 		ASSERT_TRUE(attackerSideHero->getPerkState().hasSelection(WISDOM_SKILL_ID, INTELLIGENCE_PERK_ID));
-		SetSecSkill rank;
-		rank.id = attackerSideHero->id;
-		rank.which = SecondarySkill(SecondarySkill::decode(WISDOM_SKILL_ID));
-		rank.val = MasteryLevel::BASIC;
-		rank.mode = ChangeValueMode::ABSOLUTE;
-		gameState()->apply(rank);
+		setCapturedWisdomRank(MasteryLevel::BASIC);
 		ASSERT_TRUE(attackerSideHero->hasActivePerk(WISDOM_SKILL_ID, INTELLIGENCE_PERK_ID));
 	}
 };
@@ -520,15 +558,20 @@ protected:
 	{
 		SpellPointCapacityWizardTest::mapLoaded(loaded);
 		// A planned perk cannot remain an active starting selection elsewhere in
-		// the initialized hero pool. Change only this fixture's five conflicting
+		// the initialized hero pool. Change only this fixture's four conflicting
 		// captured starts; Solmyr/Aine, all skills and weighted tables stay current.
 		JsonNode development(JsonPath::builtin("config/newHorizonsHeroes"));
-		auto & profiles = development["startingSkills"]["startingDevelopmentProfiles"].Struct();
-		const std::array<std::string, 5> mysticismStarts = {
-			"core:jaegar", "core:thant", "core:axsis", "core:ingham", "core:rosic"};
+		auto & profiles = development["startingSkills"]["startingPerkProfiles"].Struct();
+		const std::array<std::string, 4> mysticismStarts = {
+			"core:jaegar", "core:thant", "core:axsis", "core:rosic"};
+		ASSERT_TRUE(profiles.contains("core:ingham"));
+		const auto & ingham = profiles.at("core:ingham").Vector();
+		ASSERT_EQ(ingham.size(), 1);
+		ASSERT_EQ(ingham.front()["skill"].String(), "new-horizons:divineMandate");
+		ASSERT_EQ(ingham.front()["perk"].String(), "new-horizons:divineMandate.enduringPrayer");
 		size_t conflicts = 0;
 		for(const auto & [hero, profile] : profiles)
-			for(const auto & start : profile["startingPerks"].Vector())
+			for(const auto & start : profile.Vector())
 				if(start["perk"].String() == MYSTICISM_PERK_ID)
 				{
 					ASSERT_NE(std::find(mysticismStarts.begin(), mysticismStarts.end(), hero), mysticismStarts.end());
@@ -538,7 +581,7 @@ protected:
 		for(const auto & hero : mysticismStarts)
 		{
 			ASSERT_TRUE(profiles.contains(hero));
-			auto & starts = profiles.at(hero)["startingPerks"].Vector();
+			auto & starts = profiles.at(hero).Vector();
 			ASSERT_EQ(starts.size(), 1);
 			ASSERT_EQ(starts.front()["skill"].String(), WISDOM_SKILL_ID);
 			ASSERT_EQ(starts.front()["perk"].String(), MYSTICISM_PERK_ID);
@@ -1508,30 +1551,6 @@ TEST_F(SpellPointCapacityTest, LegacyHeroSerializationDoesNotManufactureBuffer)
 	EXPECT_EQ(restored->getBufferSpellPoints(), 0);
 }
 
-TEST_F(SpellPointCapacityTest, LegacyHeroSerializationRejectsLossOfBuffer)
-{
-	auto legacyHero = std::make_unique<CGHeroInstance>(nullptr);
-	legacyHero->setHeroType(attackerSideHero->getHeroTypeID());
-	legacyHero->pushPrimSkill(PrimarySkill::KNOWLEDGE, 100);
-	ASSERT_TRUE(legacyHero->getMagicRules().isNull());
-	ASSERT_TRUE(legacyHero->getPerkState().getRules().isNull());
-	ASSERT_TRUE(legacyHero->getPrimaryGrowthRules().isNull());
-	legacyHero->initializeSpellPoints(30, 50);
-	CMemorySerializer memory;
-	memory.oser.version = ESerializationVersion::NEW_HORIZONS_RANDOM_ARTIFACT_POOL;
-	try
-	{
-		memory.oser & legacyHero;
-		FAIL() << "An older format must not discard Buffer Spell Points";
-	}
-	catch(const std::runtime_error & error)
-	{
-		EXPECT_STREQ(error.what(), "Cannot discard Buffer Spell Points in an older save format");
-	}
-	EXPECT_EQ(legacyHero->getNormalSpellPoints(), 30);
-	EXPECT_EQ(legacyHero->getBufferSpellPoints(), 50);
-}
-
 TEST_F(SpellPointCapacityTest, BufferGrantedDuringCombatPreservesNormalAndTemporaryProvenance)
 {
 	setKnowledge(attackerSideHero, 10);
@@ -1598,6 +1617,7 @@ TEST_F(BottomlessMindCapacityTest, ActualAndraAddsFlatLevelCapacityWithoutRefill
 		expectPools(attackerSideHero, 10, 17, 130 + 2 * level);
 	}
 	EXPECT_EQ(rngBytes(), beforeQueries);
+	ASSERT_EQ(defenderSideHero->getHeroType()->getJsonKey(), "core:ayden");
 	ASSERT_TRUE(defenderSideHero->hasActivePerk(WISDOM_SKILL_ID, INTELLIGENCE_PERK_ID));
 	EXPECT_EQ(defenderSideHero->getBottomlessMindManaBonus(), 0);
 	// This follows the existing capacity contract, not multiplicative artifact
@@ -1649,6 +1669,7 @@ TEST_F(BottomlessMindAbsentCapacityTest, PreviousCapturedAbsenceStaysInertThroug
 	grantBuffer(attackerSideHero, 17);
 	EXPECT_EQ(attackerSideHero->getBottomlessMindManaBonus(), 0);
 	expectPools(attackerSideHero, 10, 17, 130);
+	useHistoricalTavernPrices();
 	CMemorySerializer wire;
 	wire.oser.version = ESerializationVersion::NEW_HORIZONS_FORTUNE_CHILD_AND_ARCANE_PREPARATION;
 	wire.iser.version = wire.oser.version;

@@ -7,6 +7,7 @@
 #include "CGHeroInstance.h"
 #include "CGTownInstance.h"
 #include "../entities/hero/NewHorizonsHeroRules.h"
+#include "../entities/hero/NewHorizonsHoardedPower.h"
 #include "../entities/hero/NewHorizonsRecoverySpecialties.h"
 #include "../bonuses/BonusList.h"
 si32 CGHeroInstance::manaRegain() const
@@ -41,20 +42,5 @@ si32 CGHeroInstance::manaRegain() const
 
 si32 CGHeroInstance::getManaNewTurn(bool completedDay, std::optional<int>) const
 {
-	const int32_t normal = getNormalSpellPoints();
-	const int32_t maximumMana = manaLimit();
-	if(getVisitedTown() && getVisitedTown()->hasBuilt(BuildingID::MAGES_GUILD_1))
-	{
-		//if hero starts turn in town with mage guild - restore Normal to capacity
-		return std::max(normal, maximumMana);
-	}
-	int64_t regeneration = manaRegain();
-	const auto mysticism = newHorizonsHeroes::enhancedMysticismRecovery(*this, completedDay);
-	if(mysticism > 0)
-		regeneration = std::max(regeneration, mysticism);
-	int64_t res = static_cast<int64_t>(normal) + regeneration;
-	res = std::min<int64_t>(res, maximumMana);
-	res = std::max<int64_t>(res, normal);
-	res = std::max<int64_t>(res, 0);
-	return static_cast<si32>(std::min<int64_t>(res, std::numeric_limits<si32>::max()));
+	return newHorizonsHeroes::dailySpellPointRecovery(*this, completedDay).normal;
 }

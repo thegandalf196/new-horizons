@@ -1,5 +1,7 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
+#include "../OriginalDataRequirement.h"
+#include "../OverkillRandomPrayerRules.h"
 #include "../../client/battle/CurrentFactionSkillPresentation.h"
 #include "../../lib/nativeRules/CapturedPerkRules.h"
 #include "../../lib/nativeRules/CompiledMetamagicRules.h"
@@ -21,17 +23,22 @@ TEST(CurrentFactionSkillPresentation, ShippingSkillsHaveExplicitRoutesWithoutLeg
 
 TEST(CurrentFactionSkillPresentation, CapturedCoreUsesCurrentRankNumbersWithoutCounters)
 {
-	const auto owner = nativeRules::CapturedPerkRules::compile(JsonNode(JsonPath::builtin("config/newHorizonsPerks")));
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
+	// Overflow status text belongs to captured policy 6; Double Cast status is Phase 2 UI.
+	const auto owner = nativeRules::CapturedPerkRules::compile(overkillRandomPrayerRules());
 	const auto & rules = owner->metamagic();
 	for(int rank = 1; rank <= 3; ++rank)
 	{
+		// The Insistent Formula floors of the Resistance rules: 65 / 75 / 85 by rank.
+		const int floor = std::array{65, 75, 85}[rank - 1];
 		const auto text = metamagicText({rank, rules.overflowPercent(rank), rules.friendlyReductionPercent(rank),
-			rules.debuffRetryPercent(rank), std::nullopt, std::nullopt});
+			floor, std::nullopt, std::nullopt});
 		ASSERT_TRUE(text);
 		const int percent = std::array{30, 45, 60}[rank - 1];
 		EXPECT_EQ(text->value, std::to_string(percent) + "%");
 		EXPECT_NE(text->details.find(std::to_string(100 - percent) + "% damage to friendly"), std::string::npos);
-		EXPECT_NE(text->details.find(std::to_string(percent) + "% chance to retry"), std::string::npos);
+		EXPECT_NE(text->details.find("below " + std::to_string(floor) + "% of their full value"), std::string::npos);
+		EXPECT_EQ(text->details.find("retry"), std::string::npos);
 		EXPECT_EQ(text->details.find("remove each"), std::string::npos);
 		EXPECT_EQ(text->details.find("points"), std::string::npos);
 		EXPECT_TRUE(text->replacesProviderDescription);

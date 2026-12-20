@@ -1,6 +1,7 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "HeroCommandFixture.h"
+#include "HistoricalHasteFixture.h"
 #include "../../../lib/battle/NewHorizonsGraveDust.h"
 #include "../../../lib/battle/HealingReceipt.h"
 #include "../../../lib/bonuses/BonusList.h"
@@ -81,7 +82,15 @@ TEST_F(GraveDustActivationTest, InactiveStackRefusalLeavesDustAndActivation)
 	EXPECT_EQ(battle()->getRound(), round);
 	EXPECT_EQ(reduction(id), 5000);
 }
-class GraveDustHeroContinuationTest : public GraveDustActivationTest, public ::testing::WithParamInterface<int> {};
+class GraveDustHeroContinuationTest : public GraveDustActivationTest, public ::testing::WithParamInterface<int>
+{
+	void mapLoaded(CMap * map) override
+	{
+		GraveDustActivationTest::mapLoaded(map);
+		if(GetParam() == 0)
+			map->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, historicalHasteMagicRules());
+	}
+};
 TEST_P(GraveDustHeroContinuationTest, HeroActionDoesNotEndAnchoredUnitDust)
 {
 	const auto id = prepareDust();

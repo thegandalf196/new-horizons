@@ -28,6 +28,7 @@
 			},
 			"description" : "Additional identifiers that may refer to this object, to provide compatibility after object has been renamed"
 		},
+		"manufacturedBy": { "type": "string", "description": "Faction that makes this war machine variant." },
 		"warMachine" :
 		{
 			"type" : "string",
@@ -105,6 +106,9 @@
 					"description" : "Base image for this artifact, used for example in hero screen",
 					"format" : "imageFile"
 				},
+				"battleAnimation": { "type": "string", "description": "Battle animation of this deployed machine variant." },
+				"creatureIconSmall": { "type": "string", "description": "32x32 creature queue icon of this deployed machine variant.", "format" : "imageFile" },
+				"creatureIconLarge": { "type": "string", "description": "58x64 creature portrait of this deployed machine variant.", "format" : "imageFile" },
 				"scenarioBonus" : {
 					"type" : "string",
 					"description" : "Image 58x64 in size, for use as campaign scenario starting bonus selection",
@@ -112,8 +116,8 @@
 				},
 				"map" : {
 					"type" : "string",
-					"description" : ".def file for adventure map",
-					"format" : "animationFile"
+					"description" : ".def file for adventure map; empty for an artifact with no adventure map object",
+					"anyOf" : [ { "enum" : [ "" ] }, { "format" : "animationFile" } ]
 				}
 			}
 		},

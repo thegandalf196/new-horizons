@@ -31,6 +31,17 @@
 #include "lib/CAndroidVMHelper.h"
 #endif
 
+namespace
+{
+size_t labelTextWidth(EFonts font, const IFont & fontObject, const std::string & text)
+{
+	const auto width = fontObject.getStringWidth(text);
+	if(text.find("{yellowBold|") == std::string::npos)
+		return width;
+	return std::max(0, static_cast<int>(width) - CTextContainer::getDelimitersWidth(font, text));
+}
+}
+
 std::string CLabel::visibleText()
 {
 	return text;
@@ -59,7 +70,7 @@ CLabel::CLabel(int x, int y, EFonts Font, ETextAlignment Align, const ColorRGBA 
 	if(alignment == ETextAlignment::TOPLEFT) // causes issues for MIDDLE
 	{
 		const auto & fontPtr = ENGINE->renderHandler().loadFont(font);
-		pos.w = fontPtr->getStringWidth(visibleText().c_str());
+		pos.w = labelTextWidth(font, *fontPtr, visibleText());
 		pos.h = fontPtr->getLineHeight();
 	}
 }
@@ -120,7 +131,7 @@ void CLabel::trimText()
 	{
 		const auto & fontPtr = ENGINE->renderHandler().loadFont(font);
 
-		while (fontPtr->getStringWidth(visibleText().c_str()) > maxWidth)
+		while (labelTextWidth(font, *fontPtr, visibleText()) > maxWidth)
 			TextOperations::trimRightUnicode(text);
 	}
 }
@@ -140,7 +151,7 @@ void CLabel::setColor(const ColorRGBA & Color)
 size_t CLabel::getWidth()
 {
 	const auto & fontPtr = ENGINE->renderHandler().loadFont(font);
-	return fontPtr->getStringWidth(visibleText());
+	return labelTextWidth(font, *fontPtr, visibleText());
 }
 
 CMultiLineLabel::CMultiLineLabel(Rect position, EFonts Font, ETextAlignment Align, const ColorRGBA & Color, const std::string & Text) :
@@ -200,8 +211,13 @@ int CTextContainer::getDelimitersWidth(EFonts font, std::string text)
 	while(std::regex_search(searchStart, text.cend(), match, expr))
 	{
 		std::string colorText = match[1].str();
-		if(auto c = Colors::parseColor(colorText))
+		if(colorText == "yellowBold" || Colors::parseColor(colorText))
+		{
 			delimitersWidth += f->getStringWidth(colorText + "|");
+			// The second native-pixel pass extends a nonempty bold span by one pixel.
+			if(colorText == "yellowBold" && match.suffix().first != text.cend() && *match.suffix().first != '}')
+				--delimitersWidth;
+		}
 		searchStart = match.suffix().first;
 	}
 
@@ -246,28 +262,31 @@ void CTextContainer::blitLine(Canvas & to, Rect destRect, std::string what)
 		{
 			std::string toPrint = what.substr(begin, end - begin);
 
-			if(currDelimiter % 2) // Enclosed in {} text - set to yellow or defined color
+			ColorRGBA textColor = color;
+			bool bold = false;
+			if(currDelimiter % 2) // Enclosed text defaults to yellow.
 			{
-				std::smatch match;
-   				std::regex expr("^(.*?)\\|");
-				if(std::regex_search(toPrint, match, expr))
+				textColor = Colors::YELLOW;
+				auto separator = toPrint.find('|');
+				if(separator != std::string::npos)
 				{
-					std::string colorText = match[1].str();
-					
-					if(auto color = Colors::parseColor(colorText))
+					auto format = toPrint.substr(0, separator);
+					bold = format == "yellowBold";
+					auto explicitColor = Colors::parseColor(format);
+					if(bold || explicitColor)
 					{
-						toPrint = toPrint.substr(colorText.length() + 1, toPrint.length() - colorText.length());
-						to.drawText(where, font, *color, ETextAlignment::TOPLEFT, toPrint);
+						toPrint.erase(0, separator + 1);
+						if(explicitColor)
+							textColor = *explicitColor;
 					}
-					else
-						to.drawText(where, font, Colors::YELLOW, ETextAlignment::TOPLEFT, toPrint);
 				}
-				else
-					to.drawText(where, font, Colors::YELLOW, ETextAlignment::TOPLEFT, toPrint);
 			}
-			else // Non-enclosed text, use default color
-				to.drawText(where, font, color, ETextAlignment::TOPLEFT, toPrint);
-
+			to.drawText(where, font, textColor, ETextAlignment::TOPLEFT, toPrint);
+			if(bold && !toPrint.empty())
+			{
+				to.drawText(where + Point(1, 0), font, textColor, ETextAlignment::TOPLEFT, toPrint);
+				++where.x;
+			}
 			begin = end;
 
 			where.x += (int)f->getStringWidth(toPrint);
@@ -332,7 +351,7 @@ void CMultiLineLabel::splitText(const std::string & Txt, bool redrawAfter)
 	textSize.y = lineHeight * (int)lines.size();
 	textSize.x = 0;
 	for(const std::string & line : lines)
-		vstd::amax(textSize.x, fontPtr->getStringWidth(line.c_str()));
+		vstd::amax(textSize.x, labelTextWidth(font, *fontPtr, line));
 	if(redrawAfter)
 		redraw();
 }

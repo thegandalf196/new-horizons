@@ -8,6 +8,7 @@
  *
  */
 #include "StdInc.h"
+#include "../../OriginalDataRequirement.h"
 
 #include "EffectFixture.h"
 #include "../../../lib/spells/CSpell.h"
@@ -31,6 +32,7 @@ using namespace ::testing;
 class TimedApplyTest : public TestWithParam<bool>, public EffectFixture
 {
 public:
+	static void SetUpTestSuite() { VCMI_TEST_REQUIRE_ORIGINAL_DATA(); }
 	bool cumulative = false;
 
 	// Use a real game spell so SpellID::encode() round-trips correctly.
@@ -51,6 +53,7 @@ public:
 		ASSERT_EQ(actualSpell->getJsonKey(), SpellID::encode(testSpellId.getNum()));
 		EXPECT_CALL(mechanicsMock, getSpell()).WillRepeatedly(Return(actualSpell));
 		EXPECT_CALL(mechanicsMock, usesNewHorizonsMagicV3()).WillRepeatedly(Return(false));
+		EXPECT_CALL(mechanicsMock, getSpellId()).Times(AtLeast(1)).WillRepeatedly(Return(testSpellId));
 		EXPECT_CALL(mechanicsMock, getEffectDuration()).WillRepeatedly(Return(duration));
 		EXPECT_CALL(serverMock, describeChanges()).WillRepeatedly(Return(false));
 	}
@@ -137,6 +140,7 @@ INSTANTIATE_TEST_SUITE_P
 class TimedTest : public Test, public EffectFixture
 {
 public:
+	static void SetUpTestSuite() { VCMI_TEST_REQUIRE_ORIGINAL_DATA(); }
 	const SpellID testSpellId = SpellID::CURSE;
 
 	TimedTest()
@@ -161,6 +165,8 @@ TEST_F(TimedTest, ApplySkipsDeadUnit)
 	setupEffect(options);
 
 	EXPECT_CALL(mechanicsMock, getSpell()).WillRepeatedly(Return(&spellStub));
+	EXPECT_CALL(mechanicsMock, usesNewHorizonsMagicV3()).Times(AtLeast(1)).WillRepeatedly(Return(false));
+	EXPECT_CALL(spellStub, getId()).WillRepeatedly(Return(testSpellId));
 	EXPECT_CALL(spellStub, getJsonKey()).WillRepeatedly(Return(SpellID::encode(testSpellId.getNum())));
 	EXPECT_CALL(mechanicsMock, getEffectDuration()).WillRepeatedly(Return(1));
 	EXPECT_CALL(serverMock, describeChanges()).WillRepeatedly(Return(false));
@@ -201,6 +207,8 @@ TEST_F(TimedTest, ApplyMultipleTargets)
 	unitsFake.setDefaultBonusExpectations();
 
 	EXPECT_CALL(mechanicsMock, getSpell()).WillRepeatedly(Return(&spellStub));
+	EXPECT_CALL(mechanicsMock, usesNewHorizonsMagicV3()).Times(AtLeast(1)).WillRepeatedly(Return(false));
+	EXPECT_CALL(spellStub, getId()).WillRepeatedly(Return(testSpellId));
 	EXPECT_CALL(spellStub, getJsonKey()).WillRepeatedly(Return(SpellID::encode(testSpellId.getNum())));
 	EXPECT_CALL(mechanicsMock, getEffectDuration()).WillRepeatedly(Return(1));
 	EXPECT_CALL(serverMock, describeChanges()).WillRepeatedly(Return(false));
@@ -278,6 +286,7 @@ TEST_F(TimedTest, ConvertBonusKeepsExplicitTurnsRemain)
 	ASSERT_EQ(actualSpell->getJsonKey(), SpellID::encode(testSpellId.getNum()));
 	EXPECT_CALL(mechanicsMock, getSpell()).WillRepeatedly(Return(actualSpell));
 	EXPECT_CALL(mechanicsMock, usesNewHorizonsMagicV3()).WillRepeatedly(Return(false));
+	EXPECT_CALL(mechanicsMock, getSpellId()).Times(AtLeast(1)).WillRepeatedly(Return(testSpellId));
 	EXPECT_CALL(mechanicsMock, getEffectDuration()).WillRepeatedly(Return(57)); // different from customDuration
 	EXPECT_CALL(serverMock, describeChanges()).WillRepeatedly(Return(false));
 
@@ -309,6 +318,8 @@ TEST_F(TimedTest, ConvertBonusInvertsShieldDamageReduction)
 	unitsFake.setDefaultBonusExpectations();
 
 	EXPECT_CALL(mechanicsMock, getSpell()).WillRepeatedly(Return(&spellStub));
+	EXPECT_CALL(mechanicsMock, usesNewHorizonsMagicV3()).Times(AtLeast(1)).WillRepeatedly(Return(false));
+	EXPECT_CALL(spellStub, getId()).WillRepeatedly(Return(SpellID(SpellID::SHIELD)));
 	EXPECT_CALL(spellStub, getJsonKey()).WillRepeatedly(Return(SpellID::encode(SpellID(SpellID::SHIELD).getNum())));
 	EXPECT_CALL(mechanicsMock, getEffectDuration()).WillRepeatedly(Return(1));
 	EXPECT_CALL(serverMock, describeChanges()).WillRepeatedly(Return(false));
@@ -375,6 +386,7 @@ TEST_F(TimedTest, ConvertBonusBindSetsCasterUnitId)
 class TimedHeroSpecialtyTest : public Test, public EffectFixture
 {
 public:
+	static void SetUpTestSuite() { VCMI_TEST_REQUIRE_ORIGINAL_DATA(); }
 	std::unique_ptr<CGHeroInstance> hero;
 	const SpellID testSpellId = SpellID::BLESS;
 
@@ -391,7 +403,9 @@ protected:
 		mechanicsMock.caster = hero.get();
 		EXPECT_CALL(mechanicsMock, getHeroCaster()).WillRepeatedly(Return(hero.get()));
 		EXPECT_CALL(mechanicsMock, getSpell()).WillRepeatedly(Return(&spellStub));
+		EXPECT_CALL(spellStub, getId()).WillRepeatedly(Return(testSpellId));
 		EXPECT_CALL(spellStub, getJsonKey()).WillRepeatedly(Return(SpellID::encode(testSpellId.getNum())));
+		EXPECT_CALL(mechanicsMock, usesNewHorizonsMagicV3()).WillRepeatedly(Return(false));
 	}
 
 	void setupSingleBonusEffect(int val = 10)

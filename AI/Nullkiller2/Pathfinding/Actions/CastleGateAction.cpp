@@ -16,6 +16,7 @@
 #include "../AINodeStorage.h"
 #include "../../../../lib/mapObjects/CGHeroInstance.h"
 #include "../../../../lib/mapObjects/CGTownInstance.h"
+#include "../../../../lib/mapObjects/GovernorFactionPrograms.h"
 #include "../../../../lib/spells/NewHorizonsMagic.h"
 
 namespace NK2AI::AIPathfinding
@@ -41,11 +42,9 @@ namespace NK2AI::AIPathfinding
 		if(!newHorizonsMagic::rulesActive(aiNk->cc->getMagicRules())
 			|| source->coord != sourceTown->visitablePos()
 			|| sourceTown->getOwner() != hero->getOwner()
-			|| sourceTown->getFactionID() != FactionID::INFERNO
-			|| !sourceTown->hasBuilt(BuildingSubID::CASTLE_GATE)
+			|| !newHorizonsTownGate::connects(*sourceTown)
 			|| destinationTown->getOwner() != hero->getOwner()
-			|| destinationTown->getFactionID() != FactionID::INFERNO
-			|| !destinationTown->hasBuilt(BuildingSubID::CASTLE_GATE)
+			|| !newHorizonsTownGate::connects(*destinationTown)
 			|| destinationTown->getVisitingHero()
 			|| destinationTown == sourceTown)
 			return false;
@@ -62,11 +61,9 @@ namespace NK2AI::AIPathfinding
 		if(!aiGw || !aiGw->cc || !hero || !sourceTown || !destinationTown
 			|| hero->getVisitedTown() != sourceTown
 			|| sourceTown->getOwner() != hero->getOwner()
-			|| sourceTown->getFactionID() != FactionID::INFERNO
-			|| !sourceTown->hasBuilt(BuildingSubID::CASTLE_GATE)
+			|| !newHorizonsTownGate::connects(*sourceTown)
 			|| destinationTown->getOwner() != hero->getOwner()
-			|| destinationTown->getFactionID() != FactionID::INFERNO
-			|| !destinationTown->hasBuilt(BuildingSubID::CASTLE_GATE)
+			|| !newHorizonsTownGate::connects(*destinationTown)
 			|| destinationTown->getVisitingHero()
 			|| destinationTown == sourceTown)
 			throw cannotFulfillGoalException("Castle Gate route is no longer valid.");
@@ -75,12 +72,13 @@ namespace NK2AI::AIPathfinding
 		if(hero->hasUsedNewHorizonsCastleGateToday(currentDay))
 			throw cannotFulfillGoalException("Hero has already used a Castle Gate today.");
 
+		const int keptMovement = newHorizonsGovernors::portalKeptMovement(*hero);
 		if(!aiGw->cc->teleportHero(hero, destinationTown))
 			throw cannotFulfillGoalException("Castle Gate teleport request was rejected.");
 
 		aiGw->waitTillFree();
 		if(hero->getVisitedTown() != destinationTown
-			|| hero->movementPointsRemaining() != 0
+			|| hero->movementPointsRemaining() != keptMovement
 			|| !hero->hasUsedNewHorizonsCastleGateToday(aiGw->cc->getCalendar().getCurrentDay()))
 			throw cannotFulfillGoalException("Castle Gate teleport did not complete.");
 	}

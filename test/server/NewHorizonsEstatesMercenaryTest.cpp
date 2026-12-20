@@ -3,10 +3,13 @@
 #include "NewHorizonsEstatesFixture.h"
 #include "../../lib/entities/hero/NewHorizonsLeadership.h"
 
+// The tests live in the fixture namespace instead of importing it with a using-directive,
+// which would make its PLAYER and creature() ambiguous in a shared Unity batch.
+namespace estatesTest
+{
 namespace
 {
 class NewHorizonsEstatesMercenaryTest : public estatesTest::Fixture {};
-using namespace estatesTest;
 }
 
 TEST_F(NewHorizonsEstatesMercenaryTest, WeekStartSnapshotsLevelsAcrossActiveHoldersAndAllOwnedMines)
@@ -128,3 +131,4 @@ TEST_F(NewHorizonsEstatesMercenaryTest, WrongTypedAndNegativeReplicatedDebtRejec
     gameState()->apply(*copied);
     EXPECT_EQ(mine->getPendingMercenaries(), 11);
 }
+} // namespace estatesTest

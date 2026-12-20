@@ -22,6 +22,10 @@ private:
 	std::vector<int> supportedScaling;
 	std::vector<int> longTouchDurations;
 
+	void registerPlaybackAndDisplayCallbacks();
+	void registerPreferenceCallbacks();
+	void initializePreferenceCheckboxes();
+
 	void setFullscreenMode( bool on, bool exclusive);
 
 	void selectGameResolution();

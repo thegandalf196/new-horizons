@@ -6,7 +6,7 @@
 
 #include "../server/battles/HeroCommandFixture.h"
 #include "hero/HistoricalCapabilityRules.h"
-#include "AI/BattleAI/BattleAI.h"
+#include "AI/HorizonsBattleAI/HorizonsBattleAI.h"
 #include "AI/Nullkiller2/AIGateway.h"
 #include "AI/Nullkiller2/Engine/Nullkiller.h"
 #include "lib/CPlayerState.h"
@@ -121,7 +121,7 @@ protected:
 		capabilities["leadership"]["creatureRequirements"]["core:gog"] = JsonNode(1000);
 		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_CAPABILITIES, capabilities);
 		// Only Demonic Gating belongs to this historical reserve snapshot.
-		// Keep current authored starting perks (including Christian's Shield of Faith).
+		// Keep Christian's current authored Precision Bombardment.
 		auto perks = JsonNode(JsonPath::builtin("config/newHorizonsPerks"));
 		const JsonNode historical(JsonPath::builtin("test/newHorizonsHistoricalFactionPerks"));
 		perks["skills"][GATING] = historical["skills"][GATING];
@@ -154,7 +154,9 @@ protected:
 		ASSERT_NE(attackerSideHero, nullptr);
 		ASSERT_NE(town, nullptr);
 		ASSERT_NE(defenderSideHero, nullptr);
-		ASSERT_TRUE(defenderSideHero->hasActivePerk("new-horizons:divineMandate",
+		ASSERT_TRUE(defenderSideHero->hasActivePerk("new-horizons:warMachines",
+			"new-horizons:warMachines.precisionBombardment"));
+		ASSERT_FALSE(defenderSideHero->hasActivePerk("new-horizons:divineMandate",
 			"new-horizons:divineMandate.shieldOfFaith"));
 		town->setVisitingHero(attackerSideHero);
 		attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode(GATING)),
@@ -240,7 +242,7 @@ TEST_F(NewHorizonsDemonicReserveAITest, OrdinaryRecruitedNonduplicateArmyProduce
 	auto environment = std::make_shared<ReserveEnvironment>(gameState());
 	auto combatCallback = std::make_shared<ReserveBattleCallback>();
 	combatCallback->onBattleStarted(battle());
-	CBattleAI ai;
+	HorizonsBattleAI ai;
 	ai.initBattleInterface(environment, combatCallback);
 	ai.battleStart(BattleID(0), attackerSideHero, defenderSideHero, int3(4, 4, 0),
 		attackerSideHero, defenderSideHero, BattleSide::ATTACKER, false);

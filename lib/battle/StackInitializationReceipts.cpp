@@ -15,11 +15,14 @@ battle::StackInitializationReceipts::StackInitializationReceipts(const CUnitStat
 	restoredVeteranCohesion = state.veteranCohesionEarned;
 	restoredCompletedAction = state.completedActionThisRound;
 	restoredPoisonDescriptor = state.physicalPoisonDescriptor;
+	restoredEquipmentPoison = state.equipmentPoison;
 	restoredConfusionState = state.confusionState;
+	restoredTentRiders = state.tentRiders;
 	restoredDemonicGateOpened = state.demonicGateOpened;
 	restoredPhysicalPoison = std::make_tuple(state.physicalPoisonBaseDamage, state.physicalPoisonActivationsRemaining,
 		state.physicalPoisonSourceStackId, state.physicalPoisonSpellSide);
 	restoredForestAmbush = state.forestAmbush;
+	restoredSylvanAmbush = state.sylvanAmbush;
 	restoredDreadCavalry = state.dreadCavalryState;
 	restoredOverwatchReadyRound = state.battlecraftOverwatchReadyRound;
 	restoredPetrifyingBloodRound = state.petrifyingBloodRound;
@@ -33,6 +36,8 @@ battle::StackInitializationReceipts::StackInitializationReceipts(const CUnitStat
 	restoredFrozenAppliedRound = state.frozenLastAppliedRound();
 	restoredVeteranDamageHistory = state.veteranPhysicalDamageSinceActivation;
 	restoredNoQuarterLifetime = state.noQuarterMoraleActivationsRemaining;
+	restoredMovedDefendStance = state.movedDefendStance;
+	restoredMovedThisActivation = state.movedThisActivation;
 
 }
 
@@ -47,14 +52,19 @@ void battle::StackInitializationReceipts::initialize(CUnitState & state,
 	state.personalBloodrageIncrement = restoredPersonalBloodrageIncrement;
 	state.veteranCohesionEarned = restoredVeteranCohesion;
 	state.completedActionThisRound = restoredCompletedAction;
+	state.movedDefendStance = restoredMovedDefendStance;
+	state.movedThisActivation = restoredMovedThisActivation;
 	state.physicalPoisonDescriptor = restoredPoisonDescriptor;
+	state.equipmentPoison = restoredEquipmentPoison;
 	// Binary stack descriptors carry pending Confusion and target history too;
 	// rebinding the stack to the battle must not consume either value.
 	state.confusionState = restoredConfusionState;
+	state.tentRiders = restoredTentRiders;
 	state.demonicGateOpened = restoredDemonicGateOpened;
 	std::tie(state.physicalPoisonBaseDamage, state.physicalPoisonActivationsRemaining,
 		state.physicalPoisonSourceStackId, state.physicalPoisonSpellSide) = restoredPhysicalPoison;
 	state.forestAmbush = restoredForestAmbush;
+	state.sylvanAmbush = restoredSylvanAmbush;
 	state.dreadCavalryState = restoredDreadCavalry;
 	state.battlecraftOverwatchReadyRound = restoredOverwatchReadyRound;
 	state.petrifyingBloodRound = restoredPetrifyingBloodRound;
@@ -68,5 +78,5 @@ void battle::StackInitializationReceipts::initialize(CUnitState & state,
 	state.noQuarterMoraleActivationsRemaining = restoredNoQuarterLifetime;
 	state.luckyOwnAttackSequence = restoredLuckyOwnAttackSequence;
 	state.pursuitMovementRemaining = restoredPostAttackMovement;
-	state.position = initialPosition;
+	state.setPosition(initialPosition);
 }

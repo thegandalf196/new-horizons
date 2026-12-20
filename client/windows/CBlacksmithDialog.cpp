@@ -16,10 +16,14 @@
 #include "../widgets/Images.h"
 #include "../widgets/MiscWidgets.h"
 #include "../widgets/TextControls.h"
+#include "../widgets/SupportEquipmentPresentation.h"
+#include "WarMachineShopRowLayout.h"
+#include "../../lib/entities/hero/NewHorizonsQuartermaster.h"
 #include "../../lib/CCreatureHandler.h"
 #include "../../lib/GameLibrary.h"
 #include "../../lib/callback/CCallback.h"
 #include "../../lib/entities/artifact/CArtifact.h"
+#include "../../lib/entities/artifact/CArtifactInstance.h"
 #include "../../lib/entities/creature/NewHorizonsMusterRules.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
 #include "../../lib/mapObjects/CGTownInstance.h"
@@ -38,6 +42,16 @@ std::string hoarderWeekStatus(const CGHeroInstance * hero)
 	return hero->getNewHorizonsHoarderLastWeek() == week
 		? "Hoarder: this week's discount has been used."
 		: "Hoarder: first purchase this week costs 50% less Gold.";
+}
+
+/// The Gold coin and, after it, the offer's quoted price.
+void addOfferPrice(std::vector<std::shared_ptr<CIntObject>> & elements, int labelLeft, int contentTop, TResource price)
+{
+	const auto layout = warMachineShopRow::priceLayout(labelLeft, contentTop);
+	elements.push_back(std::make_shared<CAnimImage>(AnimationPath::builtin("RESOURCE"),
+		GameResID(EGameResID::GOLD).getNum(), 0, layout.coin.x, layout.coin.y));
+	elements.push_back(std::make_shared<CLabel>(layout.price.x, layout.price.y, FONT_SMALL,
+		ETextAlignment::TOPLEFT, Colors::WHITE, std::to_string(price), 120));
 }
 }
 
@@ -72,7 +86,7 @@ CBlacksmithDialog::CBlacksmithDialog(bool possible, ArtifactID aid, ArtifactID e
 
 	const auto * hero = GAME->interface()->cb->getHero(hid);
 	ResourceSet baseCost;
-	baseCost[EGameResID::GOLD] = aid.toEntity(LIBRARY)->getPrice();
+	baseCost[EGameResID::GOLD] = static_cast<int>(newHorizonsQuartermaster::machinePrice(hero, aid, aid.toEntity(LIBRARY)->getPrice()));
 	const auto quote = newHorizonsEstates::artifactPurchaseQuote(baseCost, hero);
 	std::string costString = std::to_string(quote.cost[EGameResID::GOLD]);
 
@@ -155,7 +169,7 @@ CBlacksmithDialog::CBlacksmithDialog(ObjectInstanceID townId, ObjectInstanceID h
 		{
 			const auto & offer = offers[static_cast<size_t>(index)];
 			ResourceSet baseCost;
-			baseCost[EGameResID::GOLD] = offer.price;
+			baseCost[EGameResID::GOLD] = static_cast<int>(newHorizonsQuartermaster::machinePrice(hero, offer.artifact, offer.price));
 			const auto quote = newHorizonsEstates::artifactPurchaseQuote(baseCost, hero);
 			const auto price = quote.cost[EGameResID::GOLD];
 			const int rowTop = firstRowTop + index * rowHeight;
@@ -164,17 +178,14 @@ CBlacksmithDialog::CBlacksmithDialog(ObjectInstanceID townId, ObjectInstanceID h
 			if(!artifact)
 				continue;
 
-			auto icon = std::make_shared<CAnimImage>(AnimationPath::builtin("artifact"), offer.artifact.getNum(),
+			auto icon = std::make_shared<CAnimImage>(AnimationPath::builtin("artifact"), warMachineShopRow::iconFrame(*artifact),
 				Rect(iconLeft, contentTop + 20, 52, 52));
 			elements.push_back(icon);
 
 			const std::string machineName = artifact->getNameTranslated();
 			elements.push_back(std::make_shared<CLabel>(labelLeft, contentTop + 12, FONT_MEDIUM,
 				ETextAlignment::TOPLEFT, Colors::YELLOW, machineName, 392));
-			elements.push_back(std::make_shared<CAnimImage>(AnimationPath::builtin("RESOURCE"),
-				GameResID(EGameResID::GOLD).getNum(), 0, labelLeft, contentTop + 42));
-			elements.push_back(std::make_shared<CLabel>(labelLeft + 28, contentTop + 44, FONT_SMALL,
-				ETextAlignment::TOPLEFT, Colors::WHITE, std::to_string(price), 120));
+			addOfferPrice(elements, labelLeft, contentTop, price);
 
 			const ArtifactID existingArtifact = hero ? hero->getReplacedWarMachine(offer.artifact) : ArtifactID::NONE;
 			const bool alreadyEquipped = existingArtifact.hasValue() && existingArtifact == offer.artifact;
@@ -184,7 +195,7 @@ CBlacksmithDialog::CBlacksmithDialog(ObjectInstanceID townId, ObjectInstanceID h
 				: (!hero ? "No visiting hero" : (canAfford ? "Ready to buy" : "Not enough Gold"));
 			const ColorRGBA availabilityColor = alreadyEquipped ? Colors::YELLOW
 				: (hero && canAfford ? Colors::GREEN : Colors::WHITE);
-			elements.push_back(std::make_shared<CLabel>(labelLeft, contentTop + 68, FONT_TINY,
+			elements.push_back(std::make_shared<CLabel>(labelLeft, contentTop + warMachineShopRow::AVAILABILITY_TOP, FONT_TINY,
 				ETextAlignment::TOPLEFT, availabilityColor,
 				availability + (quote.usesHoarder ? " — Hoarder price" : ""), 300));
 
@@ -224,7 +235,7 @@ CBlacksmithDialog::CBlacksmithDialog(ObjectInstanceID townId, ObjectInstanceID h
 				buyButton->block(true);
 			elements.push_back(buyButton);
 
-			const std::string help = artifact->getDescriptionTranslated() + "\n\nTown price: "
+			const std::string help = supportEquipmentPresentation::description(*artifact, hero) + "\n\nTown price: "
 				+ std::to_string(price) + " Gold. " + availability + "."
 				+ (quote.usesHoarder ? " Hoarder applies 50% less Gold to this first purchase of the week." : "");
 			elements.push_back(std::make_shared<LRClickableAreaWText>(Rect(iconLeft, rowTop + 4, 472, rowHeight - 8),
@@ -240,9 +251,8 @@ CBlacksmithDialog::CBlacksmithDialog(ObjectInstanceID townId, ObjectInstanceID h
 	elements.push_back(std::make_shared<CLabel>(20, 443, FONT_TINY, ETextAlignment::TOPLEFT,
 		Colors::WHITE, weeklyStatus.empty()
 			? "Prices use the lowest configured town offer; duplicate machines appear once." : weeklyStatus, 510));
-	cancel = std::make_shared<CButton>(Point(555, 433), AnimationPath::builtin("NH_cancel_button"),
+	cancel = std::make_shared<CButton>(Point(pos.w - 72, pos.h - 38), AnimationPath::builtin("ICANCEL"),
 		CButton::tooltip("Close", "Return to the town."), [this]() { close(); }, EShortcut::GLOBAL_CANCEL);
-	cancel->setHoverable(true);
 	elements.push_back(cancel);
 
 	Rect barRect(8, pos.h - 21, pos.w - 120, 18);

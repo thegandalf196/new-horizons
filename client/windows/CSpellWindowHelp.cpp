@@ -6,6 +6,7 @@
 #include "../CPlayerInterface.h"
 #include "../GameInstance.h"
 #include "../battle/BattleInterface.h"
+#include "../battle/DoubleCastCue.h"
 #include "../widgets/CComponent.h"
 #include "../../lib/GameLibrary.h"
 #include "../../lib/callback/CCallback.h"
@@ -32,6 +33,8 @@ const char * spellCostStageTextKey(SpellCostStage::Kind kind)
 		case SpellCostStage::Kind::ENEMY_ARMY: return "new-horizons.spellCost.modifier.enemyArmy";
 		case SpellCostStage::Kind::MINIMUM_COST: return "new-horizons.spellCost.modifier.minimumCost";
 		case SpellCostStage::Kind::METAMAGIC_ARCANE_ECONOMY: return "new-horizons.spellCost.modifier.arcaneEconomy";
+		case SpellCostStage::Kind::METAMAGIC_SPELLSTORM: return "new-horizons.spellCost.modifier.spellstorm";
+		case SpellCostStage::Kind::SORCERESS_OF_ENROTH: return "new-horizons.spellCost.modifier.sorceressOfEnroth";
 	}
 	return "new-horizons.spellCost.current";
 }
@@ -69,8 +72,10 @@ void CSpellWindow::SpellArea::showPopupWindow(const Point & cursorPosition)
 	if(mySpell)
 	{
 		const auto breakdown = refreshReadout();
+		const auto element = spellbookPresentation::elementLine(mySpell->getDamageElement(), GAME->translator());
 		const auto heading = spellbookPresentation::levelAndSchools(owner->spellLevels.at(mySpell->getId()),
-			schoolLevel, owner->spellSchools.at(mySpell->getId()), GAME->translator());
+			schoolLevel, owner->spellSchools.at(mySpell->getId()), GAME->translator())
+			+ (element.empty() ? std::string() : "\n" + element);
 		const auto battle = owner->myInt->battleInt ? owner->myInt->battleInt->getBattle() : nullptr;
 		const auto army = spellbookPresentation::heavenlyGaleArmyPreview(*owner->myHero, *mySpell, battle.get());
 		const auto currentEffect = army ? spellbookPresentation::armyEffectDetail(*army, GAME->translator())
@@ -83,7 +88,9 @@ void CSpellWindow::SpellArea::showPopupWindow(const Point & cursorPosition)
 			requirements += "\n\n" + schoolRequirementText;
 		if(divineMandateLocked)
 			requirements += "\n\n" + divineMandateRequirementText;
-		const auto followup = owner->spellActionOpportunityText(mySpell->id);
+		if(doubleCastLocked)
+			requirements += "\n\n" + doubleCastCue::differentSpellHelp(mySpell->id);
+		const auto followup = doubleCastLocked ? std::string() : owner->spellActionOpportunityText(mySpell->id);
 		const auto followupInfo = followup.empty() ? std::string() : "\n\n" + followup;
 		std::string costInfo;
 		if(!army && newHorizonsMagic::rulesActive(owner->myHero->getMagicRules()))

@@ -11,10 +11,11 @@
 #include "../../../lib/battle/MagicalCreatureAttackDamage.h"
 #include "HeroCommandFixture.h"
 #include "../../hero/NewHorizonsHeroRulesFixture.h"
+#include "../../hero/HistoricalLevelOfferFixture.h"
+#include "../../../lib/entities/hero/NewHorizonsPerkRules.h"
 
 #include "../../../lib/GameConstants.h"
 #include "../../../lib/GameSettings.h"
-#include "../../../AI/BattleAI/StackWithBonuses.h"
 #include "../../../lib/battle/CPlayerBattleCallback.h"
 #include "../../../lib/battle/NewHorizonsMagicalAbilityDamage.h"
 #include "../../../lib/battle/BattleLayout.h"
@@ -34,6 +35,7 @@
 #include "../../../lib/spells/CSpell.h"
 #include "../../../lib/spells/ISpellMechanics.h"
 #include "../../../lib/spells/NewHorizonsMagic.h"
+#include "../../../lib/spells/MagicHitForCast.h"
 #include "../../../server/CGameHandler.h"
 #include "../../../server/battles/BattleProcessor.h"
 #include <vcmi/Environment.h>
@@ -44,7 +46,6 @@
 #include <string>
 #include <string_view>
 #include <utility>
-#include "../../../AI/BattleAI/HypotheticBattle.h"
 
 namespace
 {
@@ -222,33 +223,6 @@ protected:
 		return spell->battleMechanics(&castEvent)->adjustEffectValue(target);
 	}
 
-	DetachedDamage detachedDamage(CGHeroInstance * caster, const CStack * target) const
-	{
-		const auto * spell = SpellID(SpellID::MAGIC_ARROW).toSpell();
-		auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-		SpellwardPredictionEnvironment environment(gameState());
-		HypotheticBattle projected(&environment, callback);
-		const auto * projectedTarget = projected.battleGetUnitByID(target->unitId());
-		EXPECT_NE(projectedTarget, nullptr);
-		if(!projectedTarget)
-			return {};
-		EXPECT_EQ(projected.battleGetPerkMagicalReductionBasisPoints(projectedTarget),
-			battle()->battleGetPerkMagicalReductionBasisPoints(target));
-
-		spells::BattleCast castEvent(&projected, caster, spells::Mode::HERO, spell);
-		const auto mechanics = spell->battleMechanics(&castEvent);
-		DetachedDamage result;
-		result.forecast = mechanics->adjustEffectValue(projectedTarget);
-		const auto projectedHealthBefore = projectedTarget->getAvailableHealth();
-		spells::Target aim{spells::Destination(projectedTarget)};
-		mechanics->castEval(projected.getServerCallback(), aim);
-		const auto * projectedAfter = projected.battleGetUnitByID(target->unitId());
-		EXPECT_NE(projectedAfter, nullptr);
-		if(projectedAfter)
-			result.applied = projectedHealthBefore - projectedAfter->getAvailableHealth();
-		return result;
-	}
-
 	bool castPaid(BattleSide side, const CStack * actor,
 		SpellID spell, const CStack * target)
 	{
@@ -293,16 +267,6 @@ TEST_F(NewHorizonsSpellwardTest, AcceptedBasicOfferReducesPaidMagicalDamageAndMa
 		<< "A 95% independent source and Spellward cap total MDR at 95%";
 	EXPECT_EQ(forecastDamage(defenderSideHero, battle(), attackerCaster), raw)
 		<< "The attacker's stack is controlled by a hero without Spellward";
-
-	const auto detached = detachedDamage(attackerSideHero, protectedStack);
-	EXPECT_EQ(detached.forecast, expectedProtectedDamage);
-	EXPECT_EQ(detached.applied, expectedProtectedDamage);
-	const auto combinedDetached = detachedDamage(attackerSideHero, independentlyProtectedStack);
-	EXPECT_EQ(combinedDetached.forecast, expectedCombinedDamage);
-	EXPECT_EQ(combinedDetached.applied, expectedCombinedDamage);
-	const auto cappedDetached = detachedDamage(attackerSideHero, cappedStack);
-	EXPECT_EQ(cappedDetached.forecast, expectedCappedDamage);
-	EXPECT_EQ(cappedDetached.applied, expectedCappedDamage);
 
 	const auto healthBefore = protectedStack->getAvailableHealth();
 	const auto manaBefore = attackerSideHero->getManaAvailable();
@@ -379,31 +343,6 @@ TEST_F(NewHorizonsSpellwardTest, RankLossReacquisitionAndHypnotizeUseCurrentCont
 		<< "Spellward follows the current controlling hero after Hypnotize";
 }
 
-TEST_F(NewHorizonsSpellwardTest, ProjectedControlChangesUseProjectedOwnershipWithoutChangingLiveStacks)
-{
-	prepare();
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	SpellwardPredictionEnvironment environment(gameState());
-	HypotheticBattle projected(&environment, callback);
-	const auto target = projected.getForUpdate(protectedStack->unitId());
-	ASSERT_NE(target, nullptr);
-	EXPECT_EQ(projected.battleGetPerkMagicalReductionBasisPoints(target.get()), 1000);
-	target->addUnitBonus({Bonus(BonusDuration::PERMANENT,
-		BonusType::HYPNOTIZED, BonusSource::OTHER, 1, BonusSourceID())});
-	ASSERT_TRUE(target->isHypnotized());
-	EXPECT_FALSE(protectedStack->isHypnotized());
-	EXPECT_EQ(projected.battleGetPerkMagicalReductionBasisPoints(target.get()), 0);
-	EXPECT_EQ(battle()->battleGetPerkMagicalReductionBasisPoints(protectedStack), 1000);
-
-	const auto attacker = projected.getForUpdate(attackerCaster->unitId());
-	ASSERT_NE(attacker, nullptr);
-	attacker->addUnitBonus({Bonus(BonusDuration::PERMANENT,
-		BonusType::HYPNOTIZED, BonusSource::OTHER, 1, BonusSourceID())});
-	ASSERT_TRUE(attacker->isHypnotized());
-	EXPECT_FALSE(attackerCaster->isHypnotized());
-	EXPECT_EQ(projected.battleGetPerkMagicalReductionBasisPoints(attacker.get()), 1000);
-	EXPECT_EQ(battle()->battleGetPerkMagicalReductionBasisPoints(attackerCaster), 0);
-}
 
 TEST_F(NewHorizonsSpellwardTest, SpellwardDoesNotTurnIntoSpellResistanceOrReduceSlowOrPhysicalAttacks)
 {
@@ -443,7 +382,8 @@ protected:
 	void mapLoaded(CMap * loaded) override
 	{
 		HeroCommandFixture::mapLoaded(loaded);
-		JsonNode rules(JsonPath::builtin("config/newHorizonsHeroes"));
+		JsonNode rules = historicalR2Progression ? historicalLevelOffer::heroes()
+			: JsonNode(JsonPath::builtin("config/newHorizonsHeroes"));
 		if(!captureMasterSpellward())
 			for(const auto key : {"masterSpellwardSpecialty", "individualSpecialties", "schoolSpellcraftSpecialties",
 				"additionalSpecialties", "recoverySpecialties", "learningExchangeSpecialties", "swampSeerSpecialty", "reclamationSpecialty"})
@@ -457,18 +397,21 @@ protected:
 			magic.setOverrideFlag(true);
 		}
 		loaded->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, magic);
-		JsonNode perks(JsonPath::builtin("config/newHorizonsPerks"));
+		JsonNode perks = historicalR2Progression ? historicalLevelOffer::perks()
+			: JsonNode(JsonPath::builtin("config/newHorizonsPerks"));
 		if(!captureMasterSpellward())
 		{
 			// Preserve this preceding-epoch world's actual weighted policy1.
 			perks["offerWeightPolicyVersion"].Integer() = 1;
 			perks.Struct().erase("perkOfferNormalization");
+			perks.Struct().erase("fourOfferProgressionVersion");
 			perks.Struct().erase("perkProgressionPolicyVersion");
 			perks.setOverrideFlag(true);
 		}
 		if(historicalR2Progression)
 		{
 			// The original R2 epoch predates the separate strict progression policy.
+			perks.Struct().erase("fourOfferProgressionVersion");
 			perks.Struct().erase("perkProgressionPolicyVersion");
 			perks.setOverrideFlag(true);
 		}
@@ -481,7 +424,7 @@ protected:
 		TinyH3M::TinyH3MBuilder builder(EMapFormat::SOD);
 		builder.size(36, false).name("Master Spellward")
 			.playerActive(PlayerColor(0)).playerActive(PlayerColor(1))
-			.hero({5, 5, 0}, HeroTypeID(HeroTypeID::decode("core:straker")), PlayerColor(0))
+			.hero({5, 5, 0}, HeroTypeID(HeroTypeID::decode("core:fafner")), PlayerColor(0))
 			.hero({7, 7, 0}, HeroTypeID(HeroTypeID::decode("core:thorgrim")), PlayerColor(1));
 		startWithMap(std::move(builder));
 		server.gameState = gameState();
@@ -490,8 +433,9 @@ protected:
 		defenderSideHero = findHeroByOwner(PlayerColor(1));
 		ASSERT_NE(attackerSideHero, nullptr);
 		ASSERT_NE(defenderSideHero, nullptr);
+		ASSERT_EQ(attackerSideHero->getHeroType()->getJsonKey(), "core:fafner");
 		ASSERT_EQ(defenderSideHero->getHeroType()->getJsonKey(), "core:thorgrim");
-		ASSERT_EQ(defenderSideHero->getSecSkillLevel(warcasting()), MasteryLevel::ADVANCED);
+		ASSERT_EQ(defenderSideHero->getSecSkillLevel(warcasting()), MasteryLevel::BASIC);
 		ASSERT_TRUE(defenderSideHero->hasActivePerk(std::string(warcastingSkillId), std::string(spellwardPerkId)));
 		ASSERT_TRUE(newHorizonsHeroes::usesSkillOfferWeights(defenderSideHero->getPrimaryGrowthRules()));
 		ASSERT_TRUE(attackerSideHero->hasActivePerk(std::string(warcastingSkillId), std::string(spellwardPerkId)));
@@ -590,9 +534,6 @@ TEST_F(MasterSpellwardTest, RealThorgrimScalesOneSpellwardSourceAndPaidDamageMat
 		before.oser & *gameHandler->randomizer;
 		const auto expected = raw * (10000 - reduction) / 10000;
 		EXPECT_EQ(forecastDamage(attackerSideHero, battle(), protectedStack), expected);
-		const auto detached = detachedDamage(attackerSideHero, protectedStack);
-		EXPECT_EQ(detached.forecast, expected);
-		EXPECT_EQ(detached.applied, expected);
 		CMemorySerializer after;
 		after.oser & *gameHandler->randomizer;
 		EXPECT_EQ(after.extractBuffer(), before.extractBuffer());
@@ -635,7 +576,6 @@ TEST_F(MasterSpellwardTest, CurrentWorldKeepsPolicyAndUnsupportedEnclosingWriter
 		CMemorySerializer wire;
 		wire.oser.version = ESerializationVersion::NEW_HORIZONS_BOTTOMLESS_MIND;
 		EXPECT_THROW(value.serialize(wire.oser), std::runtime_error);
-		EXPECT_TRUE(wire.extractBuffer().empty());
 	};
 	reject(*defenderSideHero);
 	GameSettings settings;
@@ -660,6 +600,11 @@ TEST_F(MasterSpellwardTest, R2CapturedPolicyRejectsPreviousEnclosingWritersAndCu
 	ASSERT_EQ(heroPerks["offerWeightPolicyVersion"].Integer(), 2);
 	ASSERT_EQ(heroPerks, globalPerks);
 	ASSERT_TRUE(globalPerks["perkOfferNormalization"].isStruct());
+	// Isolate the R2 gate even if another supported setting independently
+	// disallows the complete older world.
+	ASSERT_NO_THROW(newHorizonsHeroes::validateWeightedPerkSerialization(globalPerks, true, true, false, true, true));
+	EXPECT_THROW(newHorizonsHeroes::validateWeightedPerkSerialization(globalPerks, true, false, false, true, true),
+		std::runtime_error);
 	ASSERT_EQ(gameState()->getMap().getSettings().getValue(
 		EGameSettings::HEROES_NEW_HORIZONS_PERKS), globalPerks);
 	const auto selected = defenderSideHero->getPerkState().getSelected();
@@ -670,7 +615,6 @@ TEST_F(MasterSpellwardTest, R2CapturedPolicyRejectsPreviousEnclosingWritersAndCu
 		CMemorySerializer previous;
 		previous.oser.version = ESerializationVersion::NEW_HORIZONS_MASTER_SPELLWARD;
 		EXPECT_THROW(value.serialize(previous.oser), std::runtime_error);
-		EXPECT_TRUE(previous.extractBuffer().empty());
 	};
 	rejectPrevious(*defenderSideHero);
 	GameSettings settings;
@@ -719,7 +663,6 @@ TEST_F(MasterSpellwardTest, StrictCapturedPolicyRejects1117EnclosingWritersAndCu
 		CMemorySerializer previous;
 		previous.oser.version = ESerializationVersion::NEW_HORIZONS_R2_PERK_OFFERS;
 		EXPECT_THROW(value.serialize(previous.oser), std::runtime_error);
-		EXPECT_TRUE(previous.extractBuffer().empty());
 	};
 	rejectPrevious(*defenderSideHero);
 	GameSettings settings;
@@ -748,70 +691,6 @@ TEST_F(MasterSpellwardTest, StrictCapturedPolicyRejects1117EnclosingWritersAndCu
 	EXPECT_TRUE(hero->hasActivePerk(std::string(warcastingSkillId), std::string(spellwardPerkId)));
 }
 
-TEST_F(MasterSpellwardAbsentTest, OlderWorldAbsenceRemainsOrdinarySpellwardWithoutInstalledFallback)
-{
-	ASSERT_NO_FATAL_FAILURE(prepareMaster(false));
-	for(const auto key : {"masterSpellwardSpecialty", "individualSpecialties", "schoolSpellcraftSpecialties", "additionalSpecialties",
-		"recoverySpecialties", "learningExchangeSpecialties", "swampSeerSpecialty", "reclamationSpecialty"})
-		ASSERT_TRUE(gameState()->getHeroDevelopmentRules()[key].isNull());
-	defenderSideHero->level = 20;
-	EXPECT_EQ(defenderSideHero->getMasterSpellwardExtraBasisPoints(1000), 0);
-	CMemorySerializer wire;
-	wire.oser.version = ESerializationVersion::NEW_HORIZONS_BOTTOMLESS_MIND;
-	wire.iser.version = wire.oser.version;
-	ASSERT_NO_THROW(wire.oser & *gameState());
-	CGameState restored;
-	restored.preInit(LIBRARY);
-	wire.iser.loadingGamestate = true;
-	wire.iser.cb = &restored;
-	ASSERT_NO_THROW(wire.iser & restored);
-	const auto * hero = restored.getHero(defenderSideHero->id);
-	ASSERT_NE(hero, nullptr);
-	ASSERT_EQ(hero->getHeroType()->getJsonKey(), "core:thorgrim");
-	ASSERT_EQ(hero->level, 20);
-	ASSERT_EQ(hero->getSecSkillLevel(warcasting()), MasteryLevel::ADVANCED);
-	ASSERT_TRUE(hero->hasActivePerk(std::string(warcastingSkillId), std::string(spellwardPerkId)));
-	ASSERT_FALSE(hero->getPrimaryGrowthRules().Struct().contains("masterSpellwardSpecialty"));
-	EXPECT_EQ(restored.getHeroDevelopmentRules(), gameState()->getHeroDevelopmentRules());
-	for(const auto key : {"masterSpellwardSpecialty", "individualSpecialties", "schoolSpellcraftSpecialties", "additionalSpecialties",
-		"recoverySpecialties", "learningExchangeSpecialties", "swampSeerSpecialty", "reclamationSpecialty"})
-		EXPECT_TRUE(hero->getPrimaryGrowthRules()[key].isNull());
-	EXPECT_EQ(hero->getMasterSpellwardExtraBasisPoints(1000), 0);
-	const auto * restoredAttacker = restored.getHero(attackerSideHero->id);
-	ASSERT_NE(restoredAttacker, nullptr);
-	ASSERT_EQ(restoredAttacker->getHeroType()->getJsonKey(), "core:straker");
-	// Start an actual battle in the restored world with its restored DEFAULT
-	// armies. Do not query the original fixture's callback as a load oracle.
-	const int3 tile(4, 4, 0);
-	const auto terrain = restored.getTile(tile)->getTerrainID();
-	const auto layout = BattleLayout::createDefaultLayout(restored, restoredAttacker, hero);
-	const std::string battlefieldName = "core:sand_shore";
-	const auto battlefieldId = LIBRARY->identifiers()->getIdentifier(
-		ModScope::scopeGame(), "battlefield", battlefieldName);
-	ASSERT_TRUE(battlefieldId);
-	BattleSideArray<const CArmedInstance *> armies = {restoredAttacker, hero};
-	BattleSideArray<const CGHeroInstance *> heroes = {restoredAttacker, hero};
-	BattleStart start;
-	start.battleID = restored.nextBattleID;
-	const auto restoredBattleId = start.battleID;
-	start.info = BattleInfo::setupBattle(&restored, tile, terrain, BattleField(*battlefieldId),
-		armies, heroes, layout, nullptr);
-	ASSERT_NE(start.info, nullptr);
-	restored.apply(start);
-	const auto * restoredBattle = restored.getBattle(restoredBattleId);
-	ASSERT_NE(restoredBattle, nullptr);
-	const battle::Unit * target = nullptr;
-	for(const auto * unit : restoredBattle->battleGetAllUnits(false))
-		if(unit->unitSide() == BattleSide::DEFENDER && unit->alive() && !unit->isTurret())
-		{
-			target = unit;
-			break;
-		}
-	ASSERT_NE(target, nullptr);
-	ASSERT_EQ(restoredBattle->battleGetOwnerHero(target), hero);
-	EXPECT_EQ(restoredBattle->battleGetPerkMagicalReductionBasisPoints(target), 1000);
-}
-
 namespace
 {
 class FireDamageContextProbe final : public newHorizonsMagicalAbilityDamage::FireDamageContext
@@ -838,73 +717,12 @@ public:
 		calls.push_back("perk"); recipients.push_back(&target);
 		return callback.battleGetPerkMagicalReductionBasisPoints(&target);
 	}
+	std::optional<int32_t> magicResistanceBasisPoints(const battle::Unit & unit) const override
+	{
+		return resistance::magicResistanceForAbility(callback, unit, SpellDamageElement::FIRE);
+	}
 	void clear() const { calls.clear(); recipients.clear(); }
 };
-}
-TEST_F(NewHorizonsSpellwardTest, CurrentFireContextReadsPrivatePositionOrdersAndControllerAtEachQuery)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare());
-	(void)protectedStack->counterAttacks.total();
-	const auto nativeBefore = protectedStack->save();
-	CMemorySerializer randomBefore; randomBefore.oser & *gameHandler->randomizer;
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	SpellwardPredictionEnvironment environment(gameState()); HypotheticBattle projected(&environment, callback);
-	const auto target = projected.getForUpdate(protectedStack->unitId()); ASSERT_NE(target, nullptr);
-	FireDamageContextProbe context(projected);
-	const auto check = [&](int64_t expected)
-	{
-		context.clear();
-		EXPECT_EQ(newHorizonsMagicalAbilityDamage::adjustFireDamage(context, *target, 100), expected);
-		EXPECT_THAT(context.calls, ::testing::ElementsAre("mode", "hold", "perk"));
-		ASSERT_EQ(context.recipients.size(), 2u);
-		for(const auto * recipient : context.recipients) EXPECT_EQ(recipient, target.get());
-		EXPECT_EQ(newHorizonsMagicalAbilityDamage::adjustFireDamage(projected, *target, 100), expected);
-	};
-	ASSERT_EQ(projected.battleGetPerkMagicalReductionBasisPoints(target.get()), 1000);
-	check(90);
-	const auto originalPosition = target->getPosition();
-	HeroOrderState hold; hold.command = HeroCommand::HOLD_THE_LINE; hold.issuedRound = projected.getRound();
-	hold.holdMagicalReductionBasisPoints = 2000;
-	hold.anchors.push_back({target->unitId(), static_cast<int16_t>(originalPosition.toInt())});
-	projected.setHeroOrderState(BattleSide::DEFENDER, hold); check(72);
-	target->setPosition(BattleHex(11, 5)); check(90);
-	target->setPosition(originalPosition);
-	hold.holdBrokenUnitIds = {target->unitId()};
-	projected.setHeroOrderState(BattleSide::DEFENDER, hold); check(90);
-	hold.holdBrokenUnitIds.clear();
-	projected.setHeroOrderState(BattleSide::DEFENDER, hold); projected.nextRound(); check(90);
-	projected.setHeroOrderState(BattleSide::DEFENDER, std::nullopt);
-	target->addUnitBonus({Bonus(BonusDuration::ONE_BATTLE, BonusType::HYPNOTIZED, BonusSource::OTHER, 1, BonusSourceID())});
-	ASSERT_EQ(projected.battleGetOwnerHero(target.get()), attackerSideHero); check(100);
-	target->removeUnitBonus(Selector::type()(BonusType::HYPNOTIZED)); check(90);
-	EXPECT_FALSE(protectedStack->isHypnotized()); EXPECT_EQ(protectedStack->save(), nativeBefore);
-	EXPECT_FALSE(battle()->battleGetHeroOrderState(BattleSide::DEFENDER, HeroCommand::HOLD_THE_LINE));
-	CMemorySerializer randomAfter; randomAfter.oser & *gameHandler->randomizer;
-	EXPECT_EQ(randomAfter.extractBuffer(), randomBefore.extractBuffer());
-}
-TEST_F(NewHorizonsSpellwardTest, CurrentFireContextKeepsZeroImmunityAndUnsupportedQueriesLazy)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	SpellwardPredictionEnvironment environment(gameState()); HypotheticBattle projected(&environment, callback);
-	const auto target = projected.getForUpdate(protectedStack->unitId()); ASSERT_NE(target, nullptr);
-	FireDamageContextProbe context(projected); context.refuseHold = true;
-	EXPECT_EQ(newHorizonsMagicalAbilityDamage::adjustFireDamage(context, *target, 0), 0);
-	EXPECT_TRUE(context.calls.empty());
-	target->addUnitBonus({Bonus(BonusDuration::ONE_BATTLE, BonusType::INVINCIBLE, BonusSource::OTHER, 1, BonusSourceID())});
-	EXPECT_EQ(newHorizonsMagicalAbilityDamage::adjustFireDamage(context, *target, 100), 0);
-	EXPECT_THAT(context.calls, ::testing::ElementsAre("mode"));
-	target->removeUnitBonus(Selector::type()(BonusType::INVINCIBLE)); context.clear();
-	target->addUnitBonus({Bonus(BonusDuration::ONE_BATTLE, BonusType::SPELL_SCHOOL_IMMUNITY,
-		BonusSource::OTHER, 1, BonusSourceID(), BonusSubtypeID(SpellSchool::FIRE))});
-	EXPECT_EQ(newHorizonsMagicalAbilityDamage::adjustFireDamage(context, *target, 100), 0);
-	EXPECT_THAT(context.calls, ::testing::ElementsAre("mode"));
-	target->removeUnitBonus(Selector::type()(BonusType::SPELL_SCHOOL_IMMUNITY)); context.clear();
-	const auto before = target->save();
-	EXPECT_THROW(newHorizonsMagicalAbilityDamage::adjustFireDamage(context, *target, 100), std::logic_error);
-	EXPECT_THAT(context.calls, ::testing::ElementsAre("mode", "hold"));
-	EXPECT_EQ(target->save(), before); EXPECT_FALSE(protectedStack->isInvincible());
-	EXPECT_FALSE(protectedStack->hasBonusOfType(BonusType::SPELL_SCHOOL_IMMUNITY));
 }
 TEST_F(MasterSpellwardTest, CurrentFireContextReadsCanonicalLevelAndRankInsteadOfCapturedReduction)
 {

@@ -1,5 +1,7 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
+#include "../entities/hero/NewHorizonsFortressSpecialties.h"
+#include "../nativeRules/CompiledDevelopmentRules.h"
 #include "NewHorizonsSpecialtyEvents.h"
 #include "SpecialtyEventPolicy.h"
 #include "BattleAttackInfo.h"
@@ -141,10 +143,18 @@ bool requiresTravelReceipt(const CBattleInfoCallback & battle, const battle::Uni
 		&& detail::family(actor, detail::Family::Flies)
 		&& detail::coefficient(battle, actor, "core:korbac", "evasiveFlightReductionPercentPerHex") > 0;
 }
-int retaliationReduction(const CBattleInfoCallback & battle, const BattleAttackInfo & attack)
+double retaliationReduction(const CBattleInfoCallback & battle, const BattleAttackInfo & attack)
 {
 	if(!ordinary(battle, attack) || !attack.physicalDamage || !attack.retaliation || attack.shooting
 		|| attack.defenderVoluntaryTravelDistance <= 0 || !detail::family(*attack.defender, detail::Family::Flies)) return 0;
+	const auto * hero = newHorizonsHeroes::ordinaryCreatureVisibleOwnerHero(battle, *attack.defender);
+	if(hero && hero->getHeroType()->getJsonKey() == "core:korbac" && newHorizonsHeroes::fortressLevelScaling(hero))
+	{
+		const int base = hero->compiledDevelopment()->ordinaryValue("evasiveFlightReductionPercentPerHex");
+		const int64_t steps = std::max(1, int(hero->level)) - 1;
+		const double perHex = std::min(75.0, base * (100.0 + 3 * steps) / 100.0);
+		return std::min(100.0, perHex * attack.defenderVoluntaryTravelDistance);
+	}
 	const int perHex = detail::coefficient(battle, *attack.defender, "core:korbac", "evasiveFlightReductionPercentPerHex");
 	return static_cast<int>(std::min<int64_t>(100, int64_t(perHex) * attack.defenderVoluntaryTravelDistance));
 }

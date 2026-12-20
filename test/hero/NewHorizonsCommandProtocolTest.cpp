@@ -4,61 +4,18 @@
 #include "../../lib/entities/hero/NewHorizonsCommandAdmission.h"
 #include "../../lib/networkPacks/PacksForClient.h"
 #include "../../lib/networkPacks/PacksForServer.h"
-#include "../../lib/GameSettings.h"
 #include "../../lib/serializer/CMemorySerializer.h"
 
-namespace
-{
-template<typename Packet> void rejectsBeforePrefix(Packet & packet)
-{
-	CMemorySerializer memory;
-	memory.oser.version = ESerializationVersion::NEW_HORIZONS_NATIVE_RULES_REDESIGN;
-	EXPECT_THROW(packet.serialize(memory.oser), std::runtime_error);
-	EXPECT_TRUE(memory.extractBuffer().empty());
-}
-}
-
-TEST(NewHorizonsCommandProtocol, AllDedicatedPacketsRejectThePreviousEpochBeforeTheirPrefix)
-{
-	HeroCommandProgression event;
-	HeroCommandEnhancementDialog dialog;
-	HeroCommandEnhancementChosen chosen;
-	HeroCommandEnhancementReply reply;
-	rejectsBeforePrefix(event);
-	rejectsBeforePrefix(dialog);
-	rejectsBeforePrefix(chosen);
-	rejectsBeforePrefix(reply);
-}
-
-TEST(NewHorizonsCommandProtocol, MissingCrossoverHistoryAndUnsupportedCapturesCannotBeDiscarded)
+TEST(NewHorizonsCommandProtocol, MissingCrossoverHistoryCannotBeDiscarded)
 {
 	using namespace newHorizonsHeroes;
 	JsonNode hero;
 	hero["capabilityRules"] = commandTest::capabilities();
-	EXPECT_THROW(validateCommandCrossover(hero, true), std::runtime_error);
+	EXPECT_THROW(validateCommandCrossover(hero), std::runtime_error);
 	CommandState state;
 	state.capture(commandTest::rules(), 16, 0);
 	hero["commandProgression"] = state.toJson(commandTest::rules());
-	EXPECT_NO_THROW(validateCommandCrossover(hero, true));
-	EXPECT_THROW(validateCommandCrossover(hero, false), std::runtime_error);
-	JsonNode warfare;
-	warfare["warfarePolicyVersion"].Integer() = 1;
-	EXPECT_THROW(validateCommandCaptures(JsonNode(), warfare, JsonNode(), false), std::runtime_error);
-	EXPECT_THROW(validateCommandCaptures(JsonNode(), JsonNode(), warfare, false), std::runtime_error);
-}
-
-TEST(NewHorizonsCommandProtocol, UnsupportedCombatOverrideReadLeavesSettingsUnchanged)
-{
-	GameSettings settings;
-	const auto before = settings.getFullConfig();
-	JsonNode incoming;
-	incoming["combat"]["heroCommands"]["warfarePolicyVersion"].Integer() = 1;
-	CMemorySerializer memory;
-	memory.oser.version = ESerializationVersion::NEW_HORIZONS_NATIVE_RULES_REDESIGN;
-	memory.iser.version = memory.oser.version;
-	memory.oser & incoming;
-	EXPECT_THROW(settings.serialize(memory.iser), std::runtime_error);
-	EXPECT_EQ(settings.getFullConfig(), before);
+	EXPECT_NO_THROW(validateCommandCrossover(hero));
 }
 
 TEST(NewHorizonsCommandProtocol, NineValuedOptionsRetainAcquisitionLevelAfterLaterAdvancement)

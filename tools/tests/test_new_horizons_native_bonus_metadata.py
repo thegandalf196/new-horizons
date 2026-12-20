@@ -25,7 +25,7 @@ class NativeBonusMetadataTest(unittest.TestCase):
                       bonuses["CREATURE_ATTACK_TARGET_PROTECTION"]["description"])
         self.assertIn("retaliations", bonuses["CASUALTY_DAMAGE_PERCENTAGE"]["description"])
         self.assertIn("does not reduce magical damage", bonuses["PHYSICAL_DEFENSE"]["description"])
-        self.assertIn("adds no Magic Resistance or independent chance",
+        self.assertIn("A returned hit is never returned again",
                       bonuses["NATIVE_RESISTANCE_REFLECTION"]["description"])
 
     def test_dynamic_dependency_marker_is_hidden_and_does_not_propagate_help(self):

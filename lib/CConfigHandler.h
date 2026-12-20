@@ -48,6 +48,9 @@ public:
 	SettingsStorage();
 	~SettingsStorage();
 	void init(const std::string & dataFilename, const std::string & schema);
+
+	/// Apply legacy settings migrations and schema defaults before validation.
+	static void normalize(JsonNode & data, const std::string & schemaName);
 	
 	// Get write access to config node at path
 	const NodeAccessor<Settings> write;

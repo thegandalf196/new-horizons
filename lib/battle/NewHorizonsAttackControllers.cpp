@@ -1,5 +1,8 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
+#include "../entities/hero/NewHorizonsFortressSpecialties.h"
+#include "../mapObjects/CGHeroInstance.h"
+#include "engagement/Engagement.h"
 #include "NewHorizonsAttackControllers.h"
 #include "SpecialtyEventPolicy.h"
 #include "NewHorizonsCombatSkills.h"
@@ -12,6 +15,8 @@
 #include "../bonuses/BonusList.h"
 #include "../bonuses/BonusParameters.h"
 #include "../mapObjects/CGHeroInstance.h"
+#include "../entities/hero/NewHorizonsStrongholdSpecialties.h"
+#include "../nativeRules/CompiledDevelopmentRules.h"
 #include "../spells/AbilityCaster.h"
 #include "../spells/CSpell.h"
 #include "../spells/ISpellMechanics.h"
@@ -34,10 +39,16 @@ int value(const CBattleInfoCallback & battle, const battle::Unit & unit, const c
 	return newHorizonsSpecialtyEvents::detail::coefficient(battle, unit, hero, key);
 }
 }
-std::vector<Bonus> bloodlustBonusPlan()
+int bloodlustLevel(const CBattleInfoCallback & battle, const battle::Unit & source)
+{
+	const auto * hero = battle.battleGetOwnerHero(&source);
+	return hero && newHorizonsHeroes::strongholdLevelScalingEnabled(*hero, "core:krellion")
+		&& hero->level >= 10 ? 3 : BLOODLUST_LEVEL;
+}
+std::vector<Bonus> bloodlustBonusPlan(int level)
 {
 	std::vector<Bonus> result;
-	SpellID(SpellID::BLOODLUST).toSpell()->getEffects(result, BLOODLUST_LEVEL, false, BLOODLUST_DURATION);
+	SpellID(SpellID::BLOODLUST).toSpell()->getEffects(result, level, false, BLOODLUST_DURATION);
 	return result;
 }
 bool barrageKillQualifies(const CBattleInfoCallback & battle, const battle::Unit & source,
@@ -63,11 +74,7 @@ int barrageDamagePercent(const CBattleInfoCallback & battle, const battle::Unit 
 int barrageShots(const CBattleInfoCallback & battle, const battle::Unit & unit)
 {
 	if(!family(unit, Family::Archer)) return 0;
-	int result = unit.getTotalAttacks(true);
-	const auto visible = battle.battleGetVisibleHeroPolicy(battle.playerToSide(battle.battleGetOwner(&unit)));
-	if(visible.kind() == VisibleHeroPolicy::Knowledge::VISIBLE_HERO)
-		result += visible.legacyHero()->valOfBonuses(BonusType::HERO_GRANTS_ATTACKS, BonusSubtypeID(unit.creatureId()));
-	return result;
+	return battle::engagement::blowCount(battle, unit, battle::engagement::blowSide(battle, unit), true);
 }
 int ballistaPhysicalDamagePercent(const CBattleInfoCallback & battle, const battle::Unit & unit)
 {
@@ -84,7 +91,7 @@ bool isCripple(const Bonus * bonus)
 		|| bonus->sid != BonusSourceID(HeroTypeID(HeroTypeID::decode("core:gerwulf")))
 		|| (!marker && bonus->type != BonusType::STACKS_MOVEMENT_RANGE) || bonus->subtype != BonusSubtypeID()
 		|| bonus->duration != BonusDuration::N_TURNS || bonus->turnsRemain < 0 || bonus->turnsRemain > 3
-		|| bonus->val != (marker ? 0 : -3)
+		|| (marker ? bonus->val != 0 : (bonus->val < -5 || bonus->val > -3))
 		|| bonus->valType != (marker ? BonusValueType::BASE_NUMBER : BonusValueType::ADDITIVE_VALUE)
 		|| (marker && (!metadata || metadata->kind != "cripple"))
 		|| bonus->statusIdentity != "cripple" || bonus->statusTags != std::vector<BonusStatusTag>{BonusStatusTag::DEBUFF, BonusStatusTag::NON_TRANSFERABLE}
@@ -118,16 +125,18 @@ Strike captureStrike(const CBattleInfoCallback & battle, const BattleAttackInfo 
 		if(damage > 0 && battle.battleGetOwner(&source) != battle.battleGetOwner(attack.defender)
 			&& value(battle, source, "core:gerwulf", "cripplingBoltSpeedReduction") == 3)
 		{
-			result.cripple.target = result.target;
+			const auto * hero = battle.battleGetOwnerHero(&source);
+   const int penalty = newHorizonsHeroes::fortressLevelScaling(hero) ? 3 + std::min(2, static_cast<int>(hero->level) / 10) : 3;
+   result.cripple.target = result.target;
 			result.cripple.remove = crippleRemoval(*attack.defender);
 			Bonus effect(BonusDuration::N_TURNS, BonusType::STACKS_MOVEMENT_RANGE, BonusSource::HERO_SPECIAL,
-				-3, BonusSourceID(HeroTypeID(HeroTypeID::decode("core:gerwulf"))), BonusSubtypeID(), BonusValueType::ADDITIVE_VALUE);
+				-penalty, BonusSourceID(HeroTypeID(HeroTypeID::decode("core:gerwulf"))), BonusSubtypeID(), BonusValueType::ADDITIVE_VALUE);
 			effect.turnsRemain = value(battle, source, "core:gerwulf", "cripplingBoltDuration");
 			effect.stacking = CRIPPLE; effect.statusIdentity = "cripple";
 			effect.statusTags = {BonusStatusTag::DEBUFF, BonusStatusTag::NON_TRANSFERABLE};
 			effect.abilityDescriptor = creatureAbility::nativeAffliction(creatureAbility::Native::CRIPPLE,
 				creatureAbility::Family::CREATURE_ABILITY, battle.battleGetOwner(&source));
-			effect.description.appendRawString("Cripple: -3 Speed for 3 rounds.");
+			effect.description.appendRawString("Cripple: -" + std::to_string(penalty) + " Speed for 3 rounds.");
 			result.cripple.add.push_back(effect);
 			effect.type = BonusType::PHYSICAL_AFFLICTION; effect.val = 0; effect.valType = BonusValueType::BASE_NUMBER;
 			JsonNode metadata; metadata["kind"].String() = "cripple"; metadata["applicationOrder"].Integer() = 0;
@@ -148,9 +157,10 @@ PlayerColor BallistaCaster::getCasterOwner() const { return source.getCasterOwne
 void BallistaCaster::spendMana(ServerCallback *, int32_t) const {}
 std::vector<uint32_t> bloodlustRecipients(const CBattleInfoCallback & battle, const battle::Unit & source)
 {
-	spells::AbilityCaster caster(&source, BLOODLUST_LEVEL);
+	const auto level = bloodlustLevel(battle, source);
+	spells::AbilityCaster caster(&source, level);
 	spells::BattleCast cast(&battle, &caster, spells::Mode::PASSIVE, SpellID(SpellID::BLOODLUST).toSpell());
-	cast.setSpellLevel(BLOODLUST_LEVEL);
+	cast.setSpellLevel(level);
 	cast.setEffectDuration(BLOODLUST_DURATION);
 	std::vector<uint32_t> result;
 	for(const auto * unit : battle.battleGetAllUnits())

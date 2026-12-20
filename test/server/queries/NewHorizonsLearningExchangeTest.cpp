@@ -51,6 +51,9 @@ public:
 class NewHorizonsLearningExchangeTest : public TinyMapGameTest
 {
 protected:
+	/// The world's random starting skills, artifacts and town specializations
+	/// are pinned, so the exact rates and costs below do not depend on the clock.
+	void configureWorldInitialization(StartInfo &, GameRandomizer & rng) const override { rng.setSeed(1337); }
 	bool captured = true;
 	bool legacyMagic = false;
 	int learningPercentPerLevel = 5;
@@ -70,7 +73,17 @@ protected:
 	{
 		TinyMapGameTest::mapLoaded(map);
 		JsonNode rules(JsonPath::builtin("config/newHorizonsHeroes"));
+		// The two exchange partners start with Eagle Eye. Only Vidomina teaches.
+		auto & starts = rules["startingSkills"]["startingPerkProfiles"];
+		ASSERT_EQ(starts["core:geon"].Vector().size(), 1u);
+		ASSERT_EQ(starts["core:vidomina"].Vector().size(), 1u);
+		starts["core:geon"].Vector().front()["perk"].String() = "new-horizons:learning.eagleEye";
+		auto & teacher = starts["core:vidomina"].Vector().front();
+		teacher["skill"].String() = "new-horizons:learning";
+		teacher["perk"].String() = "new-horizons:learning.scholar";
 		rules.setOverrideFlag(true);
+		// Sanya's Ecumenical Scholar predates Quick Study.
+		rules["revisedSpecialties"].Struct().erase("quickStudy");
 		rules.Struct().erase("learningExchangeSpecialties");
 		if(captured)
 		{

@@ -12,6 +12,7 @@
 #include "IBattleState.h"
 #include "CBattleInfoCallback.h"
 #include "../entities/hero/NewHorizonsSerpentsEmbrace.h"
+#include "CreatureAbility.h"
 #include "../bonuses/BonusParameters.h"
 #include "../bonuses/BonusSelector.h"
 #include "../bonuses/BonusList.h"
@@ -150,6 +151,19 @@ void releaseDeathBindings(IBattleState & battle, const battle::CUnitState & sour
 	releaseBindings(battle, source.unitId());
 	if(source.cloneID >= 0 && static_cast<uint32_t>(source.cloneID) != source.unitId())
 		releaseBindings(battle, static_cast<uint32_t>(source.cloneID));
+}
+
+std::optional<Bonus> bindingAfterHit(const CBattleInfoCallback & battle, const battle::Unit * source,
+	const battle::Unit * target, Bonus restraint)
+{
+	if(!qualifiesAttack(battle, source, target, false, true, false))
+		return std::nullopt;
+	// There is no potency or round timer to refresh before this source next acts.
+	if(!releasePlan(*target, source->unitId()).empty())
+		return std::nullopt;
+	restraint.abilityDescriptor = creatureAbility::nativeAffliction(creatureAbility::Native::SERPENTS_EMBRACE,
+		creatureAbility::Family::CREATURE_ABILITY, battle.battleGetOwner(source));
+	return restraint;
 }
 
 }

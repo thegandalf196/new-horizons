@@ -372,7 +372,7 @@
 		"levels": {
 			"none": {
 				"range": "X",
-				"description": "Apply Regeneration to every eligible friendly living stack. For 3 rounds, mark 25% + 0.15% x Spell Power of damage suffered by surviving creatures as Regenerable, up to 50%; Nature Magic rank scales only the Spell Power term and Herbalist adds 10 percentage points before the cap. Restore marked health at the start of the stack's next activation; casualties cannot be restored. Granted only by Verdant Communion; costs three times Regeneration's listed Mana cost before Wisdom.",
+				"description": "Apply Regeneration to every eligible friendly living stack. For 3 rounds, mark 25% + 0.15% x Spell Power of the creature health each stack loses, including health lost with casualties, as Regenerable, up to 50%; Nature Magic rank scales only the Spell Power term and Herbalist adds 10 percentage points before the cap. At the start of the stack's next activation, the marked health heals wounds first, then permanently restores fallen creatures, up to the stack's size at the start of combat. Summoned stacks only heal wounds; a destroyed stack keeps nothing. Granted only by Verdant Communion; costs three times Regeneration's listed Mana cost before Wisdom.",
 				"cost": 12,
 				"power": 0,
 				"battleEffects": {
@@ -392,7 +392,7 @@
 			},
 			"basic": {
 				"range": "X",
-				"description": "Apply Regeneration to every eligible friendly living stack. For 3 rounds, mark 25% + 0.15% x Spell Power of damage suffered by surviving creatures as Regenerable, up to 50%; Nature Magic rank scales only the Spell Power term and Herbalist adds 10 percentage points before the cap. Restore marked health at the start of the stack's next activation; casualties cannot be restored. Granted only by Verdant Communion; costs three times Regeneration's listed Mana cost before Wisdom.",
+				"description": "Apply Regeneration to every eligible friendly living stack. For 3 rounds, mark 25% + 0.15% x Spell Power of the creature health each stack loses, including health lost with casualties, as Regenerable, up to 50%; Nature Magic rank scales only the Spell Power term and Herbalist adds 10 percentage points before the cap. At the start of the stack's next activation, the marked health heals wounds first, then permanently restores fallen creatures, up to the stack's size at the start of combat. Summoned stacks only heal wounds; a destroyed stack keeps nothing. Granted only by Verdant Communion; costs three times Regeneration's listed Mana cost before Wisdom.",
 				"cost": 12,
 				"power": 0,
 				"battleEffects": {
@@ -412,7 +412,7 @@
 			},
 			"advanced": {
 				"range": "X",
-				"description": "Apply Regeneration to every eligible friendly living stack. For 3 rounds, mark 25% + 0.15% x Spell Power of damage suffered by surviving creatures as Regenerable, up to 50%; Nature Magic rank scales only the Spell Power term and Herbalist adds 10 percentage points before the cap. Restore marked health at the start of the stack's next activation; casualties cannot be restored. Granted only by Verdant Communion; costs three times Regeneration's listed Mana cost before Wisdom.",
+				"description": "Apply Regeneration to every eligible friendly living stack. For 3 rounds, mark 25% + 0.15% x Spell Power of the creature health each stack loses, including health lost with casualties, as Regenerable, up to 50%; Nature Magic rank scales only the Spell Power term and Herbalist adds 10 percentage points before the cap. At the start of the stack's next activation, the marked health heals wounds first, then permanently restores fallen creatures, up to the stack's size at the start of combat. Summoned stacks only heal wounds; a destroyed stack keeps nothing. Granted only by Verdant Communion; costs three times Regeneration's listed Mana cost before Wisdom.",
 				"cost": 12,
 				"power": 0,
 				"battleEffects": {
@@ -432,7 +432,7 @@
 			},
 			"expert": {
 				"range": "X",
-				"description": "Apply Regeneration to every eligible friendly living stack. For 3 rounds, mark 25% + 0.15% x Spell Power of damage suffered by surviving creatures as Regenerable, up to 50%; Nature Magic rank scales only the Spell Power term and Herbalist adds 10 percentage points before the cap. Restore marked health at the start of the stack's next activation; casualties cannot be restored. Granted only by Verdant Communion; costs three times Regeneration's listed Mana cost before Wisdom.",
+				"description": "Apply Regeneration to every eligible friendly living stack. For 3 rounds, mark 25% + 0.15% x Spell Power of the creature health each stack loses, including health lost with casualties, as Regenerable, up to 50%; Nature Magic rank scales only the Spell Power term and Herbalist adds 10 percentage points before the cap. At the start of the stack's next activation, the marked health heals wounds first, then permanently restores fallen creatures, up to the stack's size at the start of combat. Summoned stacks only heal wounds; a destroyed stack keeps nothing. Granted only by Verdant Communion; costs three times Regeneration's listed Mana cost before Wisdom.",
 				"cost": 12,
 				"power": 0,
 				"battleEffects": {

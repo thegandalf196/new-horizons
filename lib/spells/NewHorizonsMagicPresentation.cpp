@@ -98,7 +98,7 @@ bool describeMisfortune(std::string & result, const CGHeroInstance * hero, const
 		result = "Target one enemy stack. Positive Luck cannot trigger; negative Luck is unchanged. "
 			"Favorable random creature abilities use max(25%, 75% - 0.25% x scaled Spell Power) "
 			"of their normal probability. Deterministic abilities remain deterministic. "
-			"Ordinary duration is min(4, 2 + floor(scaled Spell Power / 80)) rounds, "
+			"Ordinary duration is min(4, 3 + floor(scaled Spell Power / 80)) rounds, "
 			"before eligible cast-specific duration extensions. School rank and Spellcraft scale "
 			"only the Spell Power terms, not the fixed base or the 25% floor.";
 		if(hero->hasActivePerk("new-horizons:chaosMagic", "new-horizons:chaosMagic.misfortuneWeaver"))
@@ -330,6 +330,33 @@ void applyBaseDescription(std::string & result, const CGHeroInstance * hero, con
 
 namespace newHorizonsMagic
 {
+namespace presentation
+{
+void appendSpellTraits(std::string & result, const spells::Spell * spell)
+{
+	const auto * own = dynamic_cast<const CSpell *>(spell);
+	if(!own || (own->getMagicPenetration() <= 0 && !own->piercesImmunities()))
+		return;
+	const auto text = [](const char * key) { return LIBRARY->generaltexth->translate(key); };
+	std::string traits;
+	std::string help;
+	if(own->getMagicPenetration() > 0)
+	{
+		traits = text("new-horizons.spellBook.magicPenetration");
+		boost::replace_first(traits, "%VALUE%", std::to_string(own->getMagicPenetration()));
+		help = text("new-horizons.spellBook.magicPenetration.help");
+	}
+	if(own->piercesImmunities())
+	{
+		traits += (traits.empty() ? "" : " ") + text("new-horizons.spellBook.piercesImmunities");
+		help += (help.empty() ? "" : "\n") + text("new-horizons.spellBook.piercesImmunities.help");
+	}
+	// The traits open the text, where a popup that cannot scroll still shows
+	// them; their explanation closes it.
+	result = traits + (result.empty() ? "" : "\n\n" + result) + "\n\n" + help;
+}
+}
+
 namespace
 {
 // Effect summaries only. Values, duration calculations and exceptions stay in
@@ -342,8 +369,8 @@ constexpr std::pair<std::string_view, std::string_view> spellSummaries[] = {
 	{"core:chainLightning", "Strike one stack with lightning that jumps to nearby creatures, including allies, weakening with each jump."},
 	{"new-horizons:masterChainLightning", "Strike up to four stacks with lightning that jumps between nearby creatures, including allies, weakening with each jump."},
 	{"new-horizons:frailty", "Reduce one enemy stack's Creature Defense for the rest of battle; repeated casts strengthen the reduction."},
-	{"new-horizons:summonLivingArmor", "Summon temporary Living Armor that resists physical damage but takes extra magical damage."},
-	{"new-horizons:focusMagic", "Enchant one friendly stack with 3 hard ranged-strike charges. Nonshooters gain physical ranged attacks; native shooters gain enhanced ranged damage. Recasting resets charges; Ammo Cart cannot replenish them."},
+	{"new-horizons:summonLivingArmor", "Summon temporary Living Armor with high Melee and Ranged Resistance that takes extra magical damage."},
+	{"new-horizons:focusMagic", "Enchant one friendly stack with +6/8/10 Ranged Attack, 3/4/5 ordinary ammo (Ammo Cart refills), Range 6 if it has none, and Magic Shot. On a unit that already has Magic Shot, upgrades it to Superior Magic Shot (+15% Magic Penetration)."},
 	{"new-horizons:hexOfPain", "Curse one enemy stack to suffer Shadow damage after each attack or retaliation it makes."},
 	{"new-horizons:plague", "Afflict one stack with recurring magical damage that spreads to adjacent creatures, including allies."},
 	{"new-horizons:soulChain", "Link enemy stacks so damage to the secondary targets also harms the primary target."},
@@ -371,16 +398,16 @@ constexpr std::pair<std::string_view, std::string_view> spellSummaries[] = {
 	{"new-horizons:hydrasVitality", "Temporarily increase one friendly living stack's maximum health and regenerate surviving creatures each activation, without restoring casualties."},
 	{"new-horizons:verdantPrison", "Surround one enemy stack with temporary Dendroid Guards on available adjacent hexes."},
 	{"new-horizons:vengefulVines", "Damage enemies across three connected hexes and reduce their movement Speed for two rounds; allies are unharmed."},
-	{"new-horizons:theChosen", "Empower one friendly living stack with extra attacks, unlimited retaliations, Flying and Jousting; only one stack per army can be Chosen."},
+	{"new-horizons:theChosen", "Empower one friendly living stack with extra attacks, unlimited retaliations, Flying and creature Charge; only one stack per army can be Chosen."},
 	{"new-horizons:purify", "Remove selected temporary magical debuffs from friendly stacks in an area; this spell does not heal."},
 	{"new-horizons:sanctuary", "Protect one friendly stack from deliberate attacks and hostile single-target spells until it moves or acts offensively; area effects still apply."},
 	{"new-horizons:guardianSpirit", "Give one friendly stack temporary protective health that absorbs physical creature damage; spells bypass it."},
-	{"new-horizons:lifeDrain", "Damage one enemy stack and heal surviving creatures in one friendly stack according to the damage actually dealt."},
+	{"new-horizons:lifeDrain", "Damage an enemy and use a share of its actual HP loss to heal a surviving ally, then permanently restore eligible original casualties."},
 	{"new-horizons:stormOfDaggers", "Divide magical damage among one to five selected enemy stacks; selecting more targets increases the total damage pool."},
-	{"new-horizons:phantomArmy", "Temporarily copy one friendly stack; the phantom deals normal damage, resists physical damage and is vulnerable to magic."},
-	{"new-horizons:regeneration", "Restore part of surviving creatures' recent damage at their next activation for three rounds; fallen creatures stay dead."},
-	{"new-horizons:massRegeneration", "Give all eligible friendly living stacks Regeneration for three rounds, healing surviving creatures without restoring casualties."},
-	{"core:cure", "Heal one friendly stack and remove physical afflictions; fallen creatures stay dead."},
+	{"new-horizons:phantomArmy", "Temporarily copy one friendly stack; the phantom deals normal damage, has high Melee and Ranged Resistance and is vulnerable to magic."},
+	{"new-horizons:regeneration", "For three rounds, mark part of the health a stack loses and restore it at its next activation: wounds first, then fallen creatures."},
+	{"new-horizons:massRegeneration", "Give all eligible friendly living stacks Regeneration for three rounds, healing wounds and then restoring fallen creatures."},
+	{"core:cure", "Remove one eligible physical affliction at random. Heal the surviving friendly stack and permanently restore eligible casualties with the remaining HP."},
 	{"core:curse", "Make one enemy stack always roll its minimum creature damage."},
 	{"new-horizons:massCurse", "Make all eligible enemy stacks always roll their minimum creature damage."},
 	{"new-horizons:massSorrow", "Temporarily reduce the Morale of all eligible enemy stacks."},

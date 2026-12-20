@@ -6,6 +6,7 @@
 #include "../battle/BattleInfo.h"
 #include "../battle/IBattleState.h"
 #include "../battle/Unit.h"
+#include "../battle/SpellGroupChronology.h"
 #include "../battle/CUnitState.h"
 #include "../battle/UnitShieldState.h"
 #include "../battle/NewHorizonsSerpentsEmbrace.h"
@@ -40,6 +41,7 @@ void BattleStatePackVisitor::visitSetStackEffect(SetStackEffect & pack)
 		for(const auto & [target, bonuses] : *changes)
 			for(const auto & bonus : bonuses)
 				newHorizonsSerpentsEmbrace::validateApplication(battleState, target, bonus);
+	battle::stampSpellGroupChronology(battleState, pack);
 	const auto hydrasVitalitySource = newHorizonsMagic::hydrasVitalitySource(battleState.getMagicRules());
 	std::set<uint32_t> capacityAffectedStacks;
 	auto collectCapacityChanges = [&capacityAffectedStacks, &hydrasVitalitySource](const auto & changes)
@@ -77,7 +79,7 @@ void BattleStatePackVisitor::visitSetStackEffect(SetStackEffect & pack)
 		}))
 	{
 		auto state = unit->acquireState();
-		if(!state->health.isCapacityHealthTracking())
+		if(!state->getHealth().isCapacityHealthTracking())
 			continue;
 		state->normalizeCapacityHealth();
 		if(!unit->hasBonus(hydrasCapacity) && !unit->hasBonus(hydrasRegeneration))

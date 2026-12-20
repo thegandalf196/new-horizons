@@ -27,6 +27,7 @@ class DLL_LINKAGE CompiledCapabilityRules final
 	std::optional<newHorizonsHeroes::GlyphsOfFearAura> fearAura;
 	std::optional<int> skeletonHealthPercent;
 	std::vector<ArtifactID> shopInventory;
+	std::map<FactionID, std::vector<ArtifactID>> localShopInventories;
 	std::map<FactionID, ArtifactID> favoredMachines;
 	int shopDiscountPercent = 100;
 	int shopRoundingGold = 1;
@@ -42,7 +43,8 @@ public:
 	std::optional<int> artifactManaRegeneration(ArtifactID artifact, int maximumMana) const;
 	std::optional<newHorizonsHeroes::GlyphsOfFearAura> glyphsOfFearAura() const { return fearAura; }
 	std::optional<int> skeletonTransformerHealthPercent() const { return skeletonHealthPercent; }
-	const std::vector<ArtifactID> & warMachineShopInventory() const { return shopInventory; }
+	const std::vector<ArtifactID> & warMachineShopInventory(FactionID faction = FactionID::NONE) const;
+	bool hasFactionEquipmentShops() const { return !localShopInventories.empty(); }
 	std::optional<int> warMachineShopPrice(FactionID faction, ArtifactID artifact, int ordinaryPrice) const;
 	bool hasSiege() const { return policy >= 3; }
 	int ballistaDamageMultiplier(int rank) const;

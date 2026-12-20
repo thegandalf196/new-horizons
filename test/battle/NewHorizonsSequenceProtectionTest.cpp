@@ -11,14 +11,6 @@
 #include "../../lib/CRandomGenerator.h"
 #include "../../lib/serializer/CMemorySerializer.h"
 #include "../../lib/networkPacks/SetStackEffect.h"
-#if ENABLE_BATTLE_AI
-#include "../../AI/BattleAI/HypotheticBattle.h"
-#include "../../AI/BattleAI/StackWithBonuses.h"
-#include "../../AI/BattleAI/AttackPossibility.h"
-#include "../../AI/BattleAI/AttackPreviewHitContext.h"
-#include "../../lib/GameLibrary.h"
-#include <vcmi/Environment.h>
-#endif
 namespace
 {
 class NewHorizonsSequenceProtectionTest : public HeroCommandFixture
@@ -91,17 +83,6 @@ template<typename Random> auto randomBytes(Random & random)
 	memory.oser & random;
 	return memory.extractBuffer();
 }
-#if ENABLE_BATTLE_AI
-class SequenceEnvironment final : public Environment
-{
-	std::shared_ptr<CGameState> state;
-public:
-	explicit SequenceEnvironment(std::shared_ptr<CGameState> value) : state(std::move(value)) {}
-	const Services * services() const override { return LIBRARY; }
-	const BattleCb * battle(const BattleID & id) const override { return state->getBattle(id); }
-	const GameCb * game() const override { return state.get(); }
-};
-#endif
 }
 
 TEST_F(NewHorizonsSequenceProtectionTest, AuthoritativeWolfRaiderSequenceHasNoRetiredAdditionalHitProtection)
@@ -167,128 +148,16 @@ TEST_F(NewHorizonsSequenceProtectionTest, SeparatelySelectedMasterGunnerShotStar
 	server.attacks.clear();
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), BattleAction::makeShotAttack(source, target)));
 	ASSERT_EQ(server.attacks.size(), 1u);
-	EXPECT_EQ(before - target->getAvailableHealth(), expected.min);
+	// Torosar's Fiery Shot follows each shot with a Fireball. Whether it also damages the target
+	// depends on the target's Magic Resistance roll, so only the shot's own hit is exact.
+	ASSERT_EQ(server.attacks[0].bsa.size(), 1u);
+	EXPECT_EQ(server.attacks[0].bsa[0].stackAttacked, target->unitId());
+	EXPECT_EQ(server.attacks[0].bsa[0].damageAmount, expected.min);
+	EXPECT_GE(before - target->getAvailableHealth(), expected.min);
 	EXPECT_EQ(source->shots.available(), shots - 1);
 	EXPECT_FALSE(battle()->battleHasPendingRangedFollowUp(source));
 }
 
-#if ENABLE_BATTLE_AI
-
-TEST_F(NewHorizonsSequenceProtectionTest, VictimMetadataPhasePreservesPrimaryCollateralAndFreshActionContext)
-{
-	prepare(false);
-	FortuneStrikeProjection strike;
-	strike.protectIntercepted = true;
-	strike.perfectMoment = true;
-	for(int index : {0, 1, 2})
-		for(bool followUp : {false, true})
-		{
-			BattleAttackInfo hit(source, target, 5, false);
-			hit.unluckyStrike = true;
-			AttackPreviewHitContext::prepareVictimStrike(hit, *battle(), {strike, *target, *target, index, 15, followUp});
-			EXPECT_FALSE(hit.secondaryAttack); EXPECT_TRUE(hit.protectIntercepted);
-			EXPECT_EQ(hit.ordinaryAttackIndex, followUp ? 0 : index);
-			EXPECT_EQ(hit.chargeDistance, index == 0 ? 5 : 0);
-			EXPECT_EQ(hit.relentlessAssaultDamagePercent, 15);
-			EXPECT_TRUE(hit.luckyStrike); EXPECT_FALSE(hit.unluckyStrike);
-			EXPECT_EQ(hit.defenderPos, target->getPosition());
-		}
-	auto * other = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(5, 4), 10);
-	BattleAttackInfo collateral(source, target, 3, false);
-	AttackPreviewHitContext::prepareVictimStrike(collateral, *battle(), {strike, *other, *target, 1, 0, false});
-	EXPECT_TRUE(collateral.secondaryAttack); EXPECT_FALSE(collateral.protectIntercepted);
-	EXPECT_EQ(collateral.ordinaryAttackIndex, 1);
-	EXPECT_EQ(collateral.luckyStrike, battle()->getLuckRollRules().affectsAllTargets);
-	EXPECT_EQ(collateral.chargeDistance, 0);
-}
-
-TEST_F(NewHorizonsSequenceProtectionTest, ProjectedSequenceMatchesNativeAndPreservesLiveStateAndRng)
-{
-	prepare(false); beginCombat();
-	const auto health = target->getAvailableHealth();
-	const auto sourceShots = source->shots.available();
-	auto * rng = dynamic_cast<CRandomGenerator *>(&gameHandler->getRandomGenerator());
-	ASSERT_NE(rng, nullptr);
-	const auto random = randomBytes(*rng);
-	const auto rolls = randomBytes(*gameHandler->randomizer);
-	SequenceEnvironment env(gameState());
-	// Full native damage parity requires the same explicitly all-knowing policy.
-	const std::shared_ptr<CBattleInfoCallback> authority(gameState(), battle());
-	ASSERT_EQ(authority->battleGetMySide(), BattleSide::ALL_KNOWING);
-	ASSERT_EQ(authority->battleGetVisibleHeroPolicy(BattleSide::DEFENDER).legacyHero(), defenderSideHero);
-	auto branch = std::make_shared<HypotheticBattle>(&env, authority);
-	DamageCache cache;
-	BattleAttackInfo hit(source, target, 0, false);
-	const auto expectedFirst = battle()->calculateDmgRange(hit).damage.min;
-	hit.ordinaryAttackIndex = 1;
-	const auto expectedSecond = battle()->calculateDmgRange(hit).damage.min;
-	hit.ordinaryAttackIndex = 0;
-	const auto projected = AttackPossibility::evaluate(hit, source->getPosition(), cache, branch);
-	const auto victim = std::ranges::find_if(projected.affectedUnits,
-		[this](const auto & unit) { return unit->unitId() == target->unitId(); });
-	ASSERT_NE(victim, projected.affectedUnits.end());
-	EXPECT_EQ(health - (*victim)->getAvailableHealth(), expectedFirst + expectedSecond);
-	EXPECT_EQ(target->getAvailableHealth(), health);
-	EXPECT_EQ(source->shots.available(), sourceShots);
-	EXPECT_EQ(randomBytes(*rng), random);
-	EXPECT_EQ(randomBytes(*gameHandler->randomizer), rolls);
-}
-
-TEST_F(NewHorizonsSequenceProtectionTest, ProjectedRepeatedCollateralRetainsStrikePosition)
-{
-	prepare(false);
-	source->addNewBonus(std::make_shared<Bonus>(BonusDuration::ONE_BATTLE,
-		BonusType::ATTACKS_ALL_ADJACENT, BonusSource::OTHER, 1, BonusSourceID()));
-	auto * primary = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(5, 4), 1000);
-	beginCombat();
-	BattleAttackInfo collateral(source, target, 0, false); collateral.secondaryAttack = true;
-	const auto first = battle()->calculateDmgRange(collateral).damage.min;
-	collateral.ordinaryAttackIndex = 1;
-	const auto second = battle()->calculateDmgRange(collateral).damage.min;
-	const auto health = target->getAvailableHealth();
-	SequenceEnvironment env(gameState());
-	// Full native damage parity requires the same explicitly all-knowing policy.
-	const std::shared_ptr<CBattleInfoCallback> authority(gameState(), battle());
-	ASSERT_EQ(authority->battleGetMySide(), BattleSide::ALL_KNOWING);
-	ASSERT_EQ(authority->battleGetVisibleHeroPolicy(BattleSide::DEFENDER).legacyHero(), defenderSideHero);
-	auto branch = std::make_shared<HypotheticBattle>(&env, authority);
-	DamageCache cache;
-	const auto projected = AttackPossibility::evaluate(BattleAttackInfo(source, primary, 0, false), source->getPosition(), cache, branch);
-	const auto victim = std::ranges::find_if(projected.affectedUnits,
-		[this](const auto & unit) { return unit->unitId() == target->unitId(); });
-	ASSERT_NE(victim, projected.affectedUnits.end());
-	EXPECT_EQ(health - (*victim)->getAvailableHealth(), first + second);
-	EXPECT_EQ(target->getAvailableHealth(), health);
-}
-
-TEST_F(NewHorizonsSequenceProtectionTest, ProjectedSelectedMasterGunnerShotResetsLegacyEventIndex)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare(false, true));
-	ASSERT_NO_FATAL_FAILURE(beginCombat());
-	ASSERT_EQ(battle()->battleActiveUnit(), source);
-	ASSERT_TRUE(attackerSideHero->hasActivePerk("new-horizons:warMachines", "new-horizons:warMachines.masterGunner"));
-	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), BattleAction::makeShotAttack(source, target)));
-	ASSERT_TRUE(battle()->battleHasPendingRangedFollowUp(source));
-	BattleAttackInfo selected(source, target, 0, true);
-	const auto expected = battle()->battleExpectedLuckDamage(selected);
-	const auto health = target->getAvailableHealth();
-	SequenceEnvironment env(gameState());
-	// Full native damage parity requires the same explicitly all-knowing policy.
-	const std::shared_ptr<CBattleInfoCallback> authority(gameState(), battle());
-	ASSERT_EQ(authority->battleGetMySide(), BattleSide::ALL_KNOWING);
-	ASSERT_EQ(authority->battleGetVisibleHeroPolicy(BattleSide::DEFENDER).legacyHero(), defenderSideHero);
-	auto branch = std::make_shared<HypotheticBattle>(&env, authority);
-	DamageCache cache;
-	const auto projected = AttackPossibility::evaluate(selected, source->getPosition(), cache, branch);
-	const auto victim = std::ranges::find_if(projected.affectedUnits,
-		[this](const auto & unit) { return unit->unitId() == target->unitId(); });
-	ASSERT_NE(victim, projected.affectedUnits.end());
-	EXPECT_EQ(health - (*victim)->getAvailableHealth(), expected);
-	EXPECT_EQ(target->getAvailableHealth(), health);
-	EXPECT_TRUE(battle()->battleHasPendingRangedFollowUp(source));
-}
-
-#endif
 
 TEST_F(NewHorizonsSequenceProtectionTest, YogNoLongerPenetratesIndependentProtectionOrChangesDefenseAndRange)
 {
@@ -384,23 +253,3 @@ TEST_F(NewHorizonsSequenceProtectionTest, CurrentNumericRunicEffectIsPublicWhile
 	auto * foreign = addStack(BattleSide::ATTACKER, creatureByName("core:dwarf"), BattleHex(4, 6), 10);
 	EXPECT_EQ(newHorizonsRunicReflection::nativeChance(*foreign), 0);
 }
-#if ENABLE_BATTLE_AI
-TEST_F(NewHorizonsSequenceProtectionTest, UnknownRunicProjectionKeepsNumericNativeShareWithoutPromotingHeroKnowledge)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare(false));
-	SequenceEnvironment env(gameState());
-	const auto view = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	auto parent = std::make_shared<HypotheticBattle>(&env, view);
-	auto child = std::make_shared<HypotheticBattle>(&env, parent);
-	auto sibling = std::make_shared<HypotheticBattle>(&env, parent);
-	const auto before = target->save();
-	for(const auto & branch : {parent, child, sibling})
-	{
-		ASSERT_EQ(branch->battleGetVisibleHeroPolicy(BattleSide::DEFENDER).kind(), VisibleHeroPolicy::Knowledge::HIDDEN_UNKNOWN);
-		const auto victim = branch->getForUpdate(target->unitId());
-		EXPECT_EQ(newHorizonsRunicReflection::nativeChance(*victim), 40);
-		EXPECT_EQ(victim->magicResistance(), 40);
-	}
-	EXPECT_EQ(target->save(), before);
-}
-#endif

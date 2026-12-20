@@ -27,11 +27,8 @@
                 "ENABLE_SDL3": "OFF",
                 "ENABLE_VIDEO": "ON",
                 "ENABLE_NULLKILLER2_AI": "ON",
-                "ENABLE_BATTLE_AI": "ON",
                 "ENABLE_NH_COMPACT_FORECAST": "OFF",
                 "ENABLE_STUPID_AI": "ON",
-                "ENABLE_MMAI": "OFF",
-                "ENABLE_DISCORD": "OFF",
                 "ENABLE_TEST": "OFF",
                 "ENABLE_CCACHE": "OFF",
                 "ENABLE_PCH": "ON",
@@ -86,11 +83,8 @@
                 "ENABLE_SDL3": "ON",
                 "ENABLE_VIDEO": "ON",
                 "ENABLE_NULLKILLER2_AI": "ON",
-                "ENABLE_BATTLE_AI": "ON",
                 "ENABLE_NH_COMPACT_FORECAST": "OFF",
                 "ENABLE_STUPID_AI": "ON",
-                "ENABLE_MMAI": "OFF",
-                "ENABLE_DISCORD": "OFF",
                 "ENABLE_TEST": "OFF",
                 "ENABLE_PCH": "ON",
                 "ENABLE_STRICT_COMPILATION": "OFF",
@@ -146,8 +140,7 @@
             "inherits" : "default-release",
             "hidden": true,
             "cacheVariables": {
-                "CMAKE_INSTALL_PREFIX" : "/usr/local",
-                "ONNXRUNTIME_ROOT": "/opt/onnxruntime"
+                "CMAKE_INSTALL_PREFIX" : "/usr/local"
             }
         },
         {
@@ -166,8 +159,7 @@
             "inherits": "linux-release",
             "cacheVariables": {
                 "CMAKE_C_COMPILER": "clang",
-                "CMAKE_CXX_COMPILER": "clang++",
-                "ENABLE_DISCORD": "OFF"
+                "CMAKE_CXX_COMPILER": "clang++"
             }
         },
         {
@@ -176,8 +168,7 @@
             "description": "VCMI Linux Clang with ccache",
             "inherits": "linux-release",
             "cacheVariables": {
-                "ENABLE_CCACHE": "ON",
-                "ENABLE_DISCORD": "OFF"
+                "ENABLE_CCACHE": "ON"
             }
         },
         {
@@ -255,8 +246,7 @@
             "cacheVariables": {
                 "CMAKE_BUILD_TYPE": "Debug",
                 "CMAKE_C_COMPILER": "clang",
-                "CMAKE_CXX_COMPILER": "clang++",
-                "ENABLE_DISCORD": "OFF"
+                "CMAKE_CXX_COMPILER": "clang++"
             }
         },
         {
@@ -266,8 +256,7 @@
             "inherits": "linux-test",
             "cacheVariables": {
                 "CMAKE_C_COMPILER": "clang",
-                "CMAKE_CXX_COMPILER": "clang++",
-                "ENABLE_DISCORD": "OFF"
+                "CMAKE_CXX_COMPILER": "clang++"
             }
         },
         {
@@ -515,7 +504,7 @@
         {
             "name": "new-horizons-linux-test",
             "configurePreset": "new-horizons-linux-test",
-            "targets": ["nhHeroDevelopmentNavigationTest", "nhHeroMasteryDialogStateTest", "nhExchangeSecondarySkillSlotsTest", "nhStackInfoPanelHoverStateTest", "nhFrozenApplicationFeedbackTest", "nhBattleStackColorPresentationTest", "nhProjectileFlightLifecycleTest", "nhWindowSceneRedrawTest", "nhMapTransitionSnapshotTest", "nhBattleEndDispatchTest", "nhHeroPositiveProcPresentationTest", "nhAnimationPhaseStartTest", "nhCureAfflictionSessionTest", "nhBugReportDraftTest", "nhBugReportDataTest"],
+            "targets": ["nhHeroDevelopmentNavigationTest", "nhHeroMasteryDialogStateTest", "nhCommandEnhancementDialogStateTest", "nhExchangeSecondarySkillSlotsTest", "nhStackInfoPanelHoverStateTest", "nhFrozenApplicationFeedbackTest", "nhBattleStackColorPresentationTest", "nhBattleTacticalIndicatorsTest", "nhProjectileFlightLifecycleTest", "nhWindowSceneRedrawTest", "nhMapTransitionSnapshotTest", "nhBattleEndDispatchTest", "nhBattleCallbackRegistryTest", "nhBattleActivationInputDispatchTest", "nhHeroPositiveProcPresentationTest", "nhAnimationPhaseStartTest", "nhTideOrbTimelineTest", "nhBugReportDraftTest", "nhBugReportDataTest", "nhSupportTentArtTest"],
             "jobs": 10
         },
         {

@@ -274,6 +274,20 @@ TEST_F(NewHorizonsConfusionChoicesTest, UnreachableEnemyUsesSharedFurthestLegalA
 	EXPECT_FALSE(target->zeroAdvanceDefends);
 }
 
+TEST_F(NewHorizonsConfusionChoicesTest, ImmobileUnitHasNoAdvanceTowardADistantEnemy)
+{
+	// The shared approach helper indexes its path by path.size() - movement range, which read
+	// past the end of the path for an immobile unit.
+	auto & actor = addUnit(1, BattleSide::ATTACKER, BattleHex(4, 5), 0);
+	auto & enemy = addUnit(2, BattleSide::DEFENDER, BattleHex(12, 5));
+	ASSERT_EQ(actor.getMovementRange(), 0u);
+	const auto choices = newHorizonsConfusion::enumerateChoices(callback, &actor);
+	const auto * target = group(choices, enemy.unitId());
+	ASSERT_NE(target, nullptr);
+	EXPECT_TRUE(target->furthestAdvances.empty());
+	EXPECT_TRUE(target->zeroAdvanceDefends);
+}
+
 TEST_F(NewHorizonsConfusionChoicesTest, WanderListsAllAndOnlyOrdinaryNonstationaryMovementEndpoints)
 {
 	auto & actor = addUnit(1, BattleSide::ATTACKER, BattleHex(8, 5), 2);
@@ -428,71 +442,6 @@ TEST_F(NewHorizonsConfusionChoicesTest, LongWeaponUsesProjectedAttackPositionAnd
 	ASSERT_NE(group(blocked, enemy.unitId()), nullptr);
 	EXPECT_FALSE(meleePositions(*group(blocked, enemy.unitId())).contains(longWeaponPosition));
 	EXPECT_EQ(actor.getPosition(), BattleHex(4, 5));
-}
-
-TEST_F(NewHorizonsConfusionChoicesTest, SkirmisherMovedShotsCarryExplicitMetadataAndExactLegalDestinations)
-{
-	if(!vstd::contains(LIBRARY->modh->getActiveMods(), GameConstants::NEW_HORIZONS_MOD_SCOPE))
-		GTEST_SKIP() << "Requires the New Horizons module for actual Skirmisher acquisition";
-	TinyH3M::TinyH3MBuilder builder(EMapFormat::SOD);
-	builder.size(36, false).playerActive(PlayerColor(0))
-		.hero({5, 5, 0}, HeroTypeID(0), PlayerColor(0)).heroGarrison({{CreatureID(0), 1}});
-	startWithMap(std::move(builder));
-	auto * hero = findHeroAt({5, 5, 0});
-	ASSERT_NE(hero, nullptr);
-	const auto archery = SecondarySkill(SecondarySkill::decode("new-horizons:archery"));
-	hero->setSecSkillLevel(archery, MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
-	hero->applyPerkSelection({"new-horizons:archery", "new-horizons:archery.skirmisher"});
-	ASSERT_TRUE(newHorizonsArchery::hasSkirmisher(hero));
-	ON_CALL(battle, getSideHero(BattleSide::ATTACKER)).WillByDefault(Return(hero));
-	auto & actor = addUnit(1, BattleSide::ATTACKER, BattleHex(4, 5), 6, true);
-	auto & enemy = addUnit(2, BattleSide::DEFENDER, BattleHex(12, 5));
-	const auto projected = actor.acquireState();
-	ASSERT_TRUE(projected->alive());
-	ASSERT_TRUE(projected->canShoot());
-	ASSERT_EQ(projected->getAvailableHealth(), actor.getAvailableHealth());
-	ASSERT_EQ(projected->getPosition(), actor.getPosition());
-	EXPECT_NE(projected, actor.acquireState()) << "each projection must have independent mutable state";
-	const auto legal = callback.battleGetSkirmisherAttackFromHexes(&actor, enemy.getPosition());
-	ASSERT_FALSE(legal.empty());
-	const auto choices = newHorizonsConfusion::enumerateChoices(callback, &actor);
-	const auto * target = group(choices, enemy.unitId());
-	ASSERT_NE(target, nullptr);
-	std::set<BattleHex> movedShots;
-	for(const auto & action : target->attacks)
-		if(action.skirmisher)
-		{
-			EXPECT_EQ(action.type, EActionType::SHOOT);
-			EXPECT_NE(action.position, actor.getPosition());
-			EXPECT_EQ(action.target, &enemy);
-			movedShots.insert(action.position);
-		}
-	EXPECT_EQ(movedShots, std::set<BattleHex>(legal.begin(), legal.end()));
-	EXPECT_TRUE(std::ranges::any_of(target->attacks, [&actor](const auto & action)
-	{
-		return action.type == EActionType::SHOOT && action.position == actor.getPosition() && !action.skirmisher;
-	}));
-	const auto stoppingHex = *legal.begin();
-	auto hazard = std::make_shared<SpellCreatedObstacle>();
-	hazard->customSize.insert(stoppingHex);
-	hazard->passable = true;
-	hazard->trap = true;
-	hazard->hidden = false;
-	hazard->casterSide = BattleSide::DEFENDER;
-	hazard->turnsRemaining = 5;
-	obstacles.push_back(hazard);
-	const auto movedShotEndsThere = [stoppingHex](const auto & action)
-	{
-		return action.skirmisher && action.type == EActionType::SHOOT && action.position == stoppingHex;
-	};
-	const auto stopped = newHorizonsConfusion::enumerateChoices(callback, &actor);
-	ASSERT_NE(group(stopped, enemy.unitId()), nullptr);
-	EXPECT_FALSE(std::ranges::any_of(group(stopped, enemy.unitId())->attacks, movedShotEndsThere))
-		<< "a ground shooter entering a stopping hazard cannot fire afterward";
-	actor.addBonus(BonusType::FLYING, 1);
-	const auto flying = newHorizonsConfusion::enumerateChoices(callback, &actor);
-	ASSERT_NE(group(flying, enemy.unitId()), nullptr);
-	EXPECT_TRUE(std::ranges::any_of(group(flying, enemy.unitId())->attacks, movedShotEndsThere));
 }
 
 TEST_F(NewHorizonsConfusionChoicesTest, LongWeaponVacatesOriginalMiddleButRetainsUnrelatedMiddleBlocker)

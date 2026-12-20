@@ -1,5 +1,6 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
+#include "../../../entities/hero/NewHorizonsConfluxSpellSpecialties.h"
 #include "ObstaclePlacement.h"
 #include "../../ISpellMechanics.h"
 #include "../../../combatScripts/NativeJsonParameters.h"
@@ -117,7 +118,7 @@ SpellCreatedObstacle ObstaclePlacement::descriptor(const Mechanics & mechanics, 
 		result.capturedMdrPenetration = nativeRules::capturedParameters(penetration);
 	result.minimalDamage = snapshot ? mechanics.scaleHeroLuckDamage(mechanics.getEffectValue()) : parameters["minimalDamage"].Integer();
 	result.damageSnapshot = snapshot;
-	result.turnsRemaining = fireWall(mechanics) ? mechanics.adjustMetamagicDuration(mechanics.adjustEffectDuration(3), nullptr)
+	result.turnsRemaining = fireWall(mechanics) ? mechanics.adjustMetamagicDuration(mechanics.adjustEffectDuration(3 + newHorizonsHeroes::wallOfFlameExtraRounds(mechanics.getHeroCaster())), nullptr)
 		: nativeEvents::number(parameters, "turnsRemaining", -1);
 	result.hidden = selected || parameters["hidden"].Bool();
 	result.passable = parameters["passable"].Bool();

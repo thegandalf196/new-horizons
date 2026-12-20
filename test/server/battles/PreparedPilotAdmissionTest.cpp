@@ -1,5 +1,6 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
+#include "../../OriginalDataRequirement.h"
 #include "../../PerkStateFixture.h"
 #include "PreparedPilotFixture.h"
 #include "../../../lib/GameSettings.h"
@@ -143,7 +144,9 @@ TEST_F(PreparedPilotFixture, PerkReaderRejectsMalformedDefinitionWithoutReplacin
 	EXPECT_EQ(target.toJson(), before);
 	EXPECT_EQ(prepared, previous);
 }
-TEST(PreparedPilotSettings, MergedAdmissionIsAtomicAndValidPartialRowsRoundTrip)
+using PreparedPilotSettings = vcmiTestData::OriginalDataTest;
+
+TEST_F(PreparedPilotSettings, MergedAdmissionIsAtomicAndValidPartialRowsRoundTrip)
 {
 	GameSettings settings;
 	ASSERT_NO_THROW(settings.loadBase(LIBRARY->settingsHandler->getFullConfig()));
@@ -180,7 +183,7 @@ TEST(PreparedPilotSettings, MergedAdmissionIsAtomicAndValidPartialRowsRoundTrip)
 	EXPECT_THROW(settings.serialize(unsupported.oser), std::runtime_error);
 	EXPECT_TRUE(unsupported.extractBuffer().empty());
 }
-TEST(PreparedPilotSettings, PartialPerkOverridePersistsItsFragmentAndRejectsUnsupportedPolicyBeforePrefix)
+TEST_F(PreparedPilotSettings, PartialPerkOverridePersistsItsFragmentAndRejectsUnsupportedPolicyBeforePrefix)
 {
 	GameSettings settings;
 	ASSERT_NO_THROW(settings.loadBase(LIBRARY->settingsHandler->getFullConfig()));
@@ -208,7 +211,7 @@ TEST(PreparedPilotSettings, PartialPerkOverridePersistsItsFragmentAndRejectsUnsu
 	EXPECT_EQ(settings.getFullConfig(), before);
 }
 
-TEST(PreparedPilotSettings, ReadValidationPreservesMissingAndExplicitNullCaptureKeysAcrossResaves)
+TEST_F(PreparedPilotSettings, ReadValidationPreservesMissingAndExplicitNullCaptureKeysAcrossResaves)
 {
 	for(const bool explicitNull : {false, true})
 	{
@@ -276,7 +279,7 @@ TEST_F(PreparedPilotFixture, WholeWorldReadKeepsAbsentMapMagicOverrideAndCapture
 			gameHandler->randomizer->rollPrimarySkillsForLevelup(attackerSideHero));
 }
 
-TEST(PreparedPilotSettings, ExplicitNullFiniteCommandMarkerRejectsBeforeReplacingCurrentAuthority)
+TEST_F(PreparedPilotSettings, ExplicitNullFiniteCommandMarkerRejectsBeforeReplacingCurrentAuthority)
 {
 	GameSettings settings;
 	ASSERT_NO_THROW(settings.loadBase(LIBRARY->settingsHandler->getFullConfig()));
@@ -303,7 +306,6 @@ TEST_F(PreparedPilotFixture, PartialPerkOverrideEnclosingMapRejectsUnsupportedPo
 	basicMechanics(partial)["version"].Integer() = 1;
 	ASSERT_NO_THROW(isolated.overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS, partial));
 	// These are the public preflights used by enclosing persistence owners.
-	EXPECT_THROW(isolated.validateCommandSerialization(false), std::runtime_error);
 	EXPECT_THROW(isolated.validateSylvanTacticsSerialization(false), std::runtime_error);
 	CMemorySerializer unsupported;
 	unsupported.oser.version = ESerializationVersion::NEW_HORIZONS_R2_PERK_OFFERS;
@@ -316,7 +318,7 @@ TEST_F(PreparedPilotFixture, PartialPerkOverrideEnclosingMapRejectsUnsupportedPo
 		gameState()->getSettings().getValue(EGameSettings::HEROES_NEW_HORIZONS_PERKS));
 }
 
-TEST(PreparedPilotSettings, CompleteCapturedPerkOverrideDoesNotInheritInstalledTierPolicy)
+TEST_F(PreparedPilotSettings, CompleteCapturedPerkOverrideDoesNotInheritInstalledTierPolicy)
 {
 	GameSettings settings;
 	ASSERT_NO_THROW(settings.loadBase(LIBRARY->settingsHandler->getFullConfig()));
@@ -334,7 +336,7 @@ TEST(PreparedPilotSettings, CompleteCapturedPerkOverrideDoesNotInheritInstalledT
 	EXPECT_EQ(restored.getValue(EGameSettings::HEROES_NEW_HORIZONS_PERKS)["perkProgressionPolicyVersion"].Integer(), 1);
 }
 
-TEST(PreparedPilotSettings, InvalidMergedPartialPerkPolicyReaderCannotReplaceAdmittedOverrides)
+TEST_F(PreparedPilotSettings, InvalidMergedPartialPerkPolicyReaderCannotReplaceAdmittedOverrides)
 {
 	GameSettings settings;
 	ASSERT_NO_THROW(settings.loadBase(LIBRARY->settingsHandler->getFullConfig()));
@@ -370,7 +372,7 @@ TEST(PreparedPilotSettings, InvalidMergedPartialPerkPolicyReaderCannotReplaceAdm
 	}
 }
 
-TEST(PreparedPilotSettings, MalformedRawFragmentCannotReplaceExistingOverrides)
+TEST_F(PreparedPilotSettings, MalformedRawFragmentCannotReplaceExistingOverrides)
 {
 	GameSettings settings;
 	ASSERT_NO_THROW(settings.loadBase(LIBRARY->settingsHandler->getFullConfig()));
@@ -416,7 +418,7 @@ TEST_F(PreparedPilotFixture, WorldPilotPreflightRejectsEitherSerializedCampaignB
 	ASSERT_NE(initial, nullptr);
 	ASSERT_EQ(scenario->campState, nullptr);
 	ASSERT_EQ(initial->campState, nullptr);
-	ASSERT_NO_THROW(gameState()->validateNativePilotSerialization(true));
+	ASSERT_NO_THROW(gameState()->validateNativePilotSerialization());
 	CampaignState empty;
 	auto captured = pilotCampaign(empty.crossoverSerialize(attackerSideHero));
 	ASSERT_EQ(captured->getHeroesByPower(CampaignScenarioID(0)).size(), 1u);
@@ -425,7 +427,7 @@ TEST_F(PreparedPilotFixture, WorldPilotPreflightRejectsEitherSerializedCampaignB
 	for(auto * start : {scenario, initial})
 	{
 		start->campState = captured;
-		EXPECT_THROW(gameState()->validateNativePilotSerialization(true), std::runtime_error);
+		EXPECT_THROW(gameState()->validateNativePilotSerialization(), std::runtime_error);
 		CMemorySerializer world;
 		EXPECT_THROW(gameState()->serialize(world.oser), std::runtime_error);
 		EXPECT_TRUE(world.extractBuffer().empty());
@@ -446,7 +448,7 @@ TEST_F(PreparedPilotFixture, SharedCampaignPilotPreflightPreservesSerializedPool
 	CMemorySerializer before;
 	ASSERT_NO_THROW(captured->serialize(before.oser));
 	const auto expected = before.extractBuffer();
-	ASSERT_NO_THROW(gameState()->validateNativePilotSerialization(true));
+	ASSERT_NO_THROW(gameState()->validateNativePilotSerialization());
 	EXPECT_EQ(scenario->campState, captured);
 	EXPECT_EQ(initial->campState, captured);
 	CMemorySerializer after;

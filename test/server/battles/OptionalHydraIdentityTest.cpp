@@ -12,7 +12,6 @@
 #include "../../../lib/modding/ModScope.h"
 #include "../../../lib/spells/NewHorizonsSorcery.h"
 #include "../../../lib/spells/NewHorizonsDivineRetribution.h"
-#include "../../../AI/BattleAI/HypotheticBattle.h"
 #include "../../../lib/battle/NewHorizonsPlague.h"
 #include "../../../lib/battle/NewHorizonsSoulChain.h"
 #include "../../../lib/bonuses/BonusParameters.h"

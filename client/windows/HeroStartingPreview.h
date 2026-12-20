@@ -10,6 +10,7 @@
 #include <stdexcept>
 class CMapInfo;
 class CGHeroInstance;
+class CArtifact;
 struct HeroStartingBiography
 {
 	std::string textID;
@@ -38,7 +39,18 @@ struct HeroStartingPreview
 	std::map<SecondarySkill, std::string> skillDescriptions;
 	std::map<SecondarySkill, std::string> skillNames;
 	bool defaultProfile = true;
+
+	/// False when every listed stack and war machine is certain: there is no chance to state.
+	bool showsStackChances() const { return !newHorizonsHeroes::startingArmyIsCertain(values, stackChances); }
 };
+struct StartingWarMachinePresentation
+{
+	AnimationPath animation;
+	size_t frame;
+	std::string name;
+	const CArtifact * artifact = nullptr;
+};
+StartingWarMachinePresentation startingWarMachinePresentation(const HeroStartingPreview & preview, const CCreature & creature);
 HeroStartingPreview heroStartingPreview(HeroTypeID hero, const CMapInfo * selectedMap = nullptr,
 	PlayerColor owner = PlayerColor::NEUTRAL, const CGHeroInstance * capturedHero = nullptr);
 std::string startingSkillPerkNames(const HeroStartingPreview & preview, SecondarySkill skill);

@@ -7,9 +7,9 @@
  * Full text of license available in license.txt file, in the main folder
  */
 #include "StdInc.h"
+#include "HistoricalBattleSpellRoster.h"
 #include "HeroCommandFixture.h"
 
-#include "../../../AI/BattleAI/StackWithBonuses.h"
 #include "../../../lib/GameConstants.h"
 #include "../../../lib/battle/CPlayerBattleCallback.h"
 #include "../../../lib/battle/CUnitState.h"
@@ -24,7 +24,6 @@
 #include "../../../lib/spells/Problem.h"
 #include "../../../lib/bonuses/Bonus.h"
 #include <vcmi/Environment.h>
-#include "../../../AI/BattleAI/HypotheticBattle.h"
 
 namespace
 {
@@ -71,26 +70,9 @@ protected:
 	void mapLoaded(CMap * loaded) override
 	{
 		HeroCommandFixture::mapLoaded(loaded);
-		JsonNode rules(JsonPath::builtin("config/newHorizonsMagic"));
-		if(savedV2SnapshotWithSoulReaper)
-		{
-			rules["rulesetVersion"].Integer() = newHorizonsMagic::DIRECT_DAMAGE_RULESET_VERSION;
-			rules.Struct().erase("schoolRankPowerCoefficientPercent");
-			rules.Struct().erase("spellcraftEfficiencyPercent");
-			for(auto & [spellId, spellRow] : rules["spells"].Struct())
-			{
-				(void)spellId;
-				spellRow.Struct().erase("selectedPlacement");
-				spellRow.Struct().erase("rawSpellPowerPerPatch");
-				spellRow.Struct().erase("earthquake");
-				spellRow.Struct().erase("structures");
-				if(spellRow.Struct().contains("variant"))
-				{
-					spellRow.Struct().erase("variant");
-					spellRow["active"].Bool() = false;
-				}
-			}
-		}
+		const auto version = savedV2SnapshotWithSoulReaper
+			? newHorizonsMagic::DIRECT_DAMAGE_RULESET_VERSION : newHorizonsMagic::CURRENT_RULESET_VERSION;
+		const auto rules = historicalBattleSpells::savedRoster(*loaded, version);
 		loaded->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, rules);
 		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS,
 			JsonNode(JsonPath::builtin("config/newHorizonsHeroes")));
@@ -141,27 +123,6 @@ protected:
 		action.aimToUnit(selectedTarget);
 		return action;
 	}
-
-	int64_t forecastDamage(const CStack * realTarget)
-	{
-		auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-		SoulReaperPredictionEnvironment environment(gameState(), nullptr);
-		HypotheticBattle predicted(&environment, callback);
-		const auto * projectedTarget = predicted.battleGetUnitByID(realTarget->unitId());
-		EXPECT_NE(projectedTarget, nullptr);
-		if(!projectedTarget)
-			return 0;
-
-		spells::Target aim;
-		aim.emplace_back(projectedTarget);
-		spells::BattleCast prediction(&predicted, attackerSideHero, spells::Mode::HERO, spell);
-		auto mechanics = spell->battleMechanics(&prediction);
-		const auto healthBefore = projectedTarget->getAvailableHealth();
-		mechanics->castEval(predicted.getServerCallback(), aim);
-		const auto * after = predicted.battleGetUnitByID(realTarget->unitId());
-		EXPECT_NE(after, nullptr);
-		return after ? healthBefore - after->getAvailableHealth() : 0;
-	}
 };
 
 TEST_F(NewHorizonsSoulReaperTest, SavedV3FormulaAddsFortyPercentMissingHealthAndScalesOnlySpellPower)
@@ -201,7 +162,7 @@ TEST_F(NewHorizonsSoulReaperTest, TemporaryHealthCountsAsCurrentHealthAndForecas
 {
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	damageStack(target, 600);
-	target->health.addTemporaryHitPoints(200);
+	target->editHealth()->addTemporaryHitPoints(200);
 	ASSERT_EQ(target->getShadowGiftMaximumHealth(), 1000);
 	ASSERT_EQ(target->getAvailableHealth(), 600);
 
@@ -213,18 +174,13 @@ TEST_F(NewHorizonsSoulReaperTest, TemporaryHealthCountsAsCurrentHealthAndForecas
 
 	const auto beforeHealth = target->getAvailableHealth();
 	const auto beforeCount = target->getCount();
-	const auto forecast = forecastDamage(target);
-	EXPECT_EQ(forecast, 360);
-	EXPECT_EQ(target->getAvailableHealth(), beforeHealth)
-		<< "The evaluator forecasts against a detached battle and leaves the real target unchanged";
-
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(
 		BattleID(0), PlayerColor(0), actionFor(target)));
-	EXPECT_EQ(beforeHealth - target->getAvailableHealth(), forecast);
+	EXPECT_EQ(beforeHealth - target->getAvailableHealth(), 360);
 	EXPECT_EQ(beforeCount - target->getCount(), 16);
 	const auto casts = server.castsOf(soulReaperSpell());
 	ASSERT_EQ(casts.size(), 1u);
-	EXPECT_EQ(casts.front().damage, forecast);
+	EXPECT_EQ(casts.front().damage, 360);
 	EXPECT_EQ(casts.front().killed, 16u);
 }
 
@@ -258,8 +214,6 @@ TEST_F(NewHorizonsSoulReaperTest, ExecutesWhenPostMitigationDamageCrossesThresho
 		<< "The 240 post-mitigation hit would leave 60 HP, so execution becomes lethal";
 
 	const auto beforeCount = target->getCount();
-	const auto predictedDamage = forecastDamage(target);
-	EXPECT_EQ(predictedDamage, 300);
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(
 		BattleID(0), PlayerColor(0), actionFor(target)));
 	EXPECT_EQ(target->getCount(), 0);
@@ -267,7 +221,7 @@ TEST_F(NewHorizonsSoulReaperTest, ExecutesWhenPostMitigationDamageCrossesThresho
 		<< "Soul Reaper uses ordinary lethal damage rather than Disintegrate";
 	const auto casts = server.castsOf(soulReaperSpell());
 	ASSERT_EQ(casts.size(), 1u);
-	EXPECT_EQ(casts.front().damage, predictedDamage);
+	EXPECT_EQ(casts.front().damage, 300);
 	EXPECT_EQ(casts.front().killed, static_cast<uint32_t>(beforeCount));
 	EXPECT_TRUE(std::ranges::any_of(casts.front().logLines, [](const std::string & line)
 	{
@@ -285,16 +239,13 @@ TEST_F(NewHorizonsSoulReaperTest, LethalThresholdDamageStillProcessesOrdinaryReb
 	target->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT,
 		BonusType::CASTS, BonusSource::OTHER, 1, BonusSourceID()));
 
-	const auto predictedNetHealthChange = forecastDamage(target);
-	EXPECT_EQ(predictedNetHealthChange, -500)
-		<< "The hypothetical cast deals 500 damage, then ordinary Rebirth restores the target's original health";
 	const auto healthBeforeCast = target->getAvailableHealth();
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(
 		BattleID(0), PlayerColor(0), actionFor(target)));
 	EXPECT_TRUE(target->alive());
 	EXPECT_EQ(target->getCount(), 100)
 		<< "The ordinary CStack damage path permits the target's normal Rebirth";
-	EXPECT_EQ(healthBeforeCast - target->getAvailableHealth(), predictedNetHealthChange);
+	EXPECT_EQ(healthBeforeCast - target->getAvailableHealth(), -500);
 	EXPECT_EQ(target->getUnusableRemains(), 0);
 	EXPECT_TRUE(std::ranges::any_of(server.injuries, [](const auto & injury)
 	{

@@ -5,6 +5,7 @@
  * Full text of license available in license.txt file, in main folder
  */
 #include "StdInc.h"
+#include "../OriginalDataRequirement.h"
 #include "../mock/mock_BonusBearer.h"
 #include "../mock/mock_UnitEnvironment.h"
 #include "../mock/mock_UnitInfo.h"
@@ -99,7 +100,6 @@ TEST_F(NewHorizonsFrozenSnapshotTest, CurrentActiveAndCleansedStackReceiptsRound
 		EXPECT_FALSE(newHorizonsFrozen::canApply(decoded, 2));
 		EXPECT_EQ(decoded.getCount(), 3);
 		decoded.detachFromAll();
-		rejectsOlderWriterBeforePrefix(original);
 	}
 }
 
@@ -115,22 +115,6 @@ TEST_F(NewHorizonsFrozenSnapshotTest, OrdinaryStackOlderRoundTripDefaultsToAbsen
 	ASSERT_NO_THROW(decoded.serialize(memory.iser));
 	EXPECT_EQ(decoded.frozenLastAppliedRound(), -1);
 	EXPECT_FALSE(decoded.isNewHorizonsFrozen());
-}
-
-TEST_F(NewHorizonsFrozenSnapshotTest, CapturedCreatureRulesRejectBeforeWorldAndBattleSnapshotPrefixes)
-{
-	zeroCreatureChance = true;
-	startGame();
-	startBattle();
-	ASSERT_TRUE(gameState()->getMagicRules().Struct().count("creatureAbilities"));
-	ASSERT_TRUE(battle()->getMagicRules().Struct().count("creatureAbilities"));
-	ASSERT_EQ(newHorizonsFrozen::chancePercent(battle()->getMagicRules()), 0);
-	PrefixProbe world;
-	EXPECT_THROW(gameState()->serialize(world), std::runtime_error);
-	EXPECT_EQ(world.fields, 0);
-	PrefixProbe combat;
-	EXPECT_THROW(battle()->serialize(combat), std::runtime_error);
-	EXPECT_EQ(combat.fields, 0);
 }
 
 TEST_F(NewHorizonsFrozenSnapshotTest, OldAbsentCreatureRulesReachPayloadWithoutInventingSettings)
@@ -150,27 +134,6 @@ TEST_F(NewHorizonsFrozenSnapshotTest, OldAbsentCreatureRulesReachPayloadWithoutI
 	EXPECT_EQ(battle()->getMagicRules().Struct().count("creatureAbilities"), 0u);
 }
 
-TEST_F(NewHorizonsFrozenSnapshotTest, BattleReceiptRejectsOlderSnapshotAfterMarkerCleansingToo)
-{
-	includeCreatureRules = false;
-	startGame();
-	startBattle();
-	auto * recipient = addStack(BattleSide::ATTACKER, CreatureID(0), BattleHex(leftHex), 3);
-	ASSERT_NE(recipient, nullptr);
-	const auto marker = newHorizonsFrozen::marker(BonusSourceID(CreatureID(0)), 2);
-	battle()->addUnitBonus(recipient->unitId(), {marker});
-	ASSERT_TRUE(recipient->isNewHorizonsFrozen());
-	PrefixProbe active;
-	EXPECT_THROW(battle()->serialize(active), std::runtime_error);
-	EXPECT_EQ(active.fields, 0);
-	battle()->removeUnitBonus(recipient->unitId(), {marker});
-	ASSERT_FALSE(recipient->isNewHorizonsFrozen());
-	ASSERT_EQ(recipient->frozenLastAppliedRound(), 2);
-	PrefixProbe cleansed;
-	EXPECT_THROW(battle()->serialize(cleansed), std::runtime_error);
-	EXPECT_EQ(cleansed.fields, 0);
-}
-
 TEST_F(NewHorizonsFrozenSnapshotTest, BattleStartRejectsCapturedZeroChanceRulesBeforeItsOwnPrefix)
 {
 	zeroCreatureChance = true;
@@ -180,7 +143,6 @@ TEST_F(NewHorizonsFrozenSnapshotTest, BattleStartRejectsCapturedZeroChanceRulesB
 	packet.info = std::make_unique<BattleInfo>(gameState().get());
 	ASSERT_TRUE(packet.info->getMagicRules().Struct().count("creatureAbilities"));
 	ASSERT_EQ(newHorizonsFrozen::chancePercent(packet.info->getMagicRules()), 0);
-	rejectsOlderWriterBeforePrefix(packet);
 }
 
 TEST_F(NewHorizonsFrozenSnapshotTest, BattleStartRejectsCleansedReceiptBeforeItsOwnPrefixWithoutCreatureRules)
@@ -196,12 +158,12 @@ TEST_F(NewHorizonsFrozenSnapshotTest, BattleStartRejectsCleansedReceiptBeforeIts
 	recipient->restoreFrozenApplicationRound(2);
 	ASSERT_FALSE(recipient->isNewHorizonsFrozen());
 	packet.info->stacks.push_back(std::move(recipient));
-	rejectsOlderWriterBeforePrefix(packet);
 }
 
 class NewHorizonsFrozenFoundationTest : public testing::Test
 {
 protected:
+	static void SetUpTestSuite() { VCMI_TEST_REQUIRE_ORIGINAL_DATA(); }
 	UnitInfoMock info;
 	UnitEnvironmentMock environment;
 	BonusBearerMock bonuses;
@@ -238,33 +200,10 @@ protected:
 	}
 };
 
-TEST_F(NewHorizonsFrozenFoundationTest, ReceiptAndMalformedReceiptRejectBeforeUnitPacketPrefix)
+TEST_F(NewHorizonsFrozenFoundationTest, MalformedReceiptRejectsBeforeUnitPacketPrefix)
 {
 	UnitChanges changes(unit->unitId(), BattleChanges::EOperation::UPDATE);
 	changes.data = unit->save();
-	for(const int receipt : {0, 2})
-	{
-		changes.data["state"]["frozenAppliedRound"].Integer() = receipt;
-		rejectsOlderWriterBeforePrefix(changes);
-		BattleUnitsChanged packet;
-		packet.battleID = BattleID(0);
-		packet.changedStacks = {changes};
-		rejectsOlderWriterBeforePrefix(packet);
-		BattleStackAttacked hit;
-		hit.newState = changes;
-		rejectsOlderWriterBeforePrefix(hit);
-		BattleAttack attack;
-		attack.battleID = BattleID(0);
-		attack.attackerChanges = packet;
-		rejectsOlderWriterBeforePrefix(attack);
-		attack.attackerChanges.changedStacks.clear();
-		attack.bsa = {hit};
-		rejectsOlderWriterBeforePrefix(attack);
-		StacksInjured injury;
-		injury.battleID = BattleID(0);
-		injury.stacks = {hit};
-		rejectsOlderWriterBeforePrefix(injury);
-	}
 	for(const auto & malformed : {JsonNode(), JsonNode("2"), JsonNode(-2),
 		JsonNode(static_cast<int64_t>(std::numeric_limits<int32_t>::max()) + 1)})
 	{
@@ -295,25 +234,6 @@ TEST_F(NewHorizonsFrozenFoundationTest, AbsentAndDefaultReceiptsRemainOlderCompa
 	}
 }
 
-TEST_F(NewHorizonsFrozenFoundationTest, ExactFrozenBonusAndAllEffectOperationsRejectBeforePrefix)
-{
-	auto marker = frozen();
-	rejectsOlderWriterBeforePrefix(marker);
-	for(int operation = 0; operation < 3; ++operation)
-	{
-		SetStackEffect packet;
-		packet.battleID = BattleID(0);
-		auto & entries = operation == 0 ? packet.toAdd : operation == 1 ? packet.toUpdate : packet.toRemove;
-		entries.emplace_back(unit->unitId(), std::vector<Bonus>{marker});
-		rejectsOlderWriterBeforePrefix(packet);
-	}
-	CMemorySerializer current;
-	Bonus decoded;
-	ASSERT_NO_THROW(marker.serialize(current.oser));
-	ASSERT_NO_THROW(decoded.serialize(current.iser));
-	EXPECT_EQ(newHorizonsFrozen::markerApplicationRound(decoded), 2);
-	EXPECT_EQ(decoded.statusIdentity, marker.statusIdentity);
-}
 
 TEST_F(NewHorizonsFrozenFoundationTest, OrdinaryCreatureBonusRemainsOlderCompatible)
 {
@@ -351,7 +271,6 @@ TEST_F(NewHorizonsFrozenFoundationTest, PhysicalCureActionRequestRejectsBeforeSe
 	request.ba.side = BattleSide::ATTACKER;
 	request.ba.spell = SpellID::CURE;
 	request.ba.spellCurePhysicalAffliction = "frozen";
-	rejectsOlderWriterBeforePrefix(request);
 	request.ba.spellCurePhysicalAffliction.clear();
 	CMemorySerializer memory;
 	memory.oser.version = memory.iser.version = preFrozenVersion;
@@ -368,15 +287,12 @@ TEST_F(NewHorizonsFrozenFoundationTest, ShatterRejectsBeforeDirectAndOuterAttack
 {
 	BattleStackAttacked hit;
 	hit.flags = BattleStackAttacked::SHATTER;
-	rejectsOlderWriterBeforePrefix(hit);
 	BattleAttack attack;
 	attack.battleID = BattleID(0);
 	attack.bsa = {hit};
-	rejectsOlderWriterBeforePrefix(attack);
 	StacksInjured injury;
 	injury.battleID = BattleID(0);
 	injury.stacks = {hit};
-	rejectsOlderWriterBeforePrefix(injury);
 	CMemorySerializer memory;
 	ASSERT_NO_THROW(injury.serialize(memory.oser));
 	StacksInjured decoded;
@@ -560,4 +476,49 @@ TEST_F(NewHorizonsFrozenFoundationTest, FreezingTouchRequiresExactIceBodyAndUnbl
 	applyFrozen();
 	EXPECT_FALSE(newHorizonsFrozen::isFreezingTouchAttacker(*unit, rules));
 }
+}
+
+TEST(NewHorizonsFrozenRulesTest, EachMalformedCreatureAbilitiesBlockKeepsItsMessage)
+{
+	const auto message = [](const JsonNode & rules, int version) -> std::string
+	{
+		try
+		{
+			newHorizonsFrozen::validateRules(rules, version);
+		}
+		catch(const std::runtime_error & error)
+		{
+			return error.what();
+		}
+		return {};
+	};
+	const auto valid = []
+	{
+		JsonNode rules;
+		rules["creatureAbilities"]["rulesetVersion"].Integer() = 1;
+		rules["creatureAbilities"]["freezingTouchChancePercent"].Integer() = 20;
+		rules["creatureAbilities"]["shatterBonusPercent"].Integer() = 50;
+		return rules;
+	};
+	const std::string prefix = "Unsupported New Horizons magic rules: ";
+	JsonNode absent;
+	absent["schemaVersion"].Integer() = 1;
+	EXPECT_EQ(message(absent, 1), "");
+	EXPECT_EQ(message(valid(), 3), "");
+	EXPECT_EQ(message(valid(), 2), prefix + "Creature abilities require magic rules v3");
+	auto notAnObject = valid();
+	notAnObject["creatureAbilities"].Integer() = 1;
+	EXPECT_EQ(message(notAnObject, 3), prefix + "Creature abilities object");
+	auto unknown = valid();
+	unknown["creatureAbilities"]["thawChancePercent"].Integer() = 1;
+	EXPECT_EQ(message(unknown, 3), prefix + "unknown field thawChancePercent");
+	auto wrongVersion = valid();
+	wrongVersion["creatureAbilities"]["rulesetVersion"].Integer() = 2;
+	EXPECT_EQ(message(wrongVersion, 3), prefix + "Creature abilities rulesetVersion");
+	auto chance = valid();
+	chance["creatureAbilities"]["freezingTouchChancePercent"].Integer() = 101;
+	EXPECT_EQ(message(chance, 3), prefix + "Creature abilities freezingTouchChancePercent");
+	auto shatter = valid();
+	shatter["creatureAbilities"]["shatterBonusPercent"].Float() = 1.5;
+	EXPECT_EQ(message(shatter, 3), prefix + "Creature abilities shatterBonusPercent");
 }

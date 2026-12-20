@@ -3,6 +3,7 @@
  * License: GNU General Public License v2.0 or later; see license.txt
  */
 #include "StdInc.h"
+#include "../OriginalDataRequirement.h"
 #include "../server/battles/FullGameSnapshotTypes.h"
 #include "../../lib/battle/DreadCavalryState.h"
 #include "../../lib/CStack.h"
@@ -66,10 +67,6 @@ TEST(DreadCavalryState, CurrentWireRoundTripAndOldWriterRefusesBeforePrefix)
 	battle::DreadCavalryState decoded;
 	bytes.iser & decoded;
 	EXPECT_EQ(decoded, state);
-	CMemorySerializer old;
-	old.oser.version = ESerializationVersion::NEW_HORIZONS_RECRUITMENT_GROWTH;
-	EXPECT_THROW(old.oser & state, std::runtime_error);
-	EXPECT_TRUE(old.extractBuffer().empty());
 }
 TEST(DreadCavalryState, ReverseAttackDoesNotInheritAcceptedActionOutput)
 {
@@ -78,30 +75,6 @@ TEST(DreadCavalryState, ReverseAttackDoesNotInheritAcceptedActionOutput)
 	const auto reversed = attack.reverse();
 	EXPECT_TRUE(reversed.retaliation);
 	EXPECT_EQ(reversed.dreadCavalryDamagePercent, 100);
-}
-
-TEST(DreadCavalryState, OldReaderClearsPreviouslyUsedDestination)
-{
-	battle::DreadCavalryState neutral;
-	CMemorySerializer bytes;
-	bytes.oser.version = ESerializationVersion::NEW_HORIZONS_RECRUITMENT_GROWTH;
-	bytes.iser.version = bytes.oser.version;
-	bytes.oser & neutral;
-	auto decoded = grant();
-	bytes.iser & decoded;
-	EXPECT_FALSE(decoded.hasState());
-}
-TEST(DreadCavalryState, UnitAndOuterPacketPreflightRejectOldWriterBeforePrefix)
-{
-	UnitChanges change(3, UnitChanges::EOperation::UPDATE);
-	change.data["state"]["dreadCavalry"] = grant().toJson();
-	BattleUnitsChanged packet;
-	packet.battleID = BattleID(0);
-	packet.changedStacks.push_back(change);
-	CMemorySerializer bytes;
-	bytes.oser.version = ESerializationVersion::NEW_HORIZONS_RECRUITMENT_GROWTH;
-	EXPECT_THROW(bytes.oser & packet, std::runtime_error);
-	EXPECT_TRUE(bytes.extractBuffer().empty());
 }
 
 namespace
@@ -137,33 +110,28 @@ BattleStart dreadBattleEntry(bool pending)
 }
 TEST(DreadCavalryState, BattleStartUsedOnlyRejects1139BeforeAnyOuterPrefix)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	auto entry = dreadBattleEntry(false);
 	const auto before = entry.info->stacks.front()->dreadCavalryState;
 	ASSERT_TRUE(before.usedThisActivation);
 	ASSERT_FALSE(before.pending);
-	ASSERT_NO_THROW(entry.info->validateDreadCavalryStateSerialization(true));
-	CMemorySerializer old;
-	old.oser.version = ESerializationVersion::NEW_HORIZONS_AERIAL_SUPREMACY;
-	EXPECT_THROW(entry.serialize(old.oser), std::runtime_error);
-	EXPECT_TRUE(old.extractBuffer().empty());
+	ASSERT_NO_THROW(entry.info->validateDreadCavalryStateSerialization());
 	EXPECT_EQ(entry.info->stacks.front()->dreadCavalryState, before);
 }
 TEST(DreadCavalryState, BattleStartPendingActiveOwnerAndVictimReject1139BeforeAnyOuterPrefix)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	auto entry = dreadBattleEntry(true);
 	const auto before = entry.info->stacks.front()->dreadCavalryState;
 	ASSERT_TRUE(before.pending);
 	ASSERT_EQ(entry.info->getActiveStackID(), 41);
 	ASSERT_NE(entry.info->getStack(before.victimId, false), nullptr);
-	ASSERT_NO_THROW(entry.info->validateDreadCavalryStateSerialization(true));
-	CMemorySerializer old;
-	old.oser.version = ESerializationVersion::NEW_HORIZONS_AERIAL_SUPREMACY;
-	EXPECT_THROW(entry.serialize(old.oser), std::runtime_error);
-	EXPECT_TRUE(old.extractBuffer().empty());
+	ASSERT_NO_THROW(entry.info->validateDreadCavalryStateSerialization());
 	EXPECT_EQ(entry.info->stacks.front()->dreadCavalryState, before);
 }
 TEST(DreadCavalryState, BattleStartSupportedCurrentWritesBothPendingAndUsedOnly)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	for(const bool pending : {false, true})
 	{
 		auto entry = dreadBattleEntry(pending);
@@ -176,6 +144,7 @@ TEST(DreadCavalryState, BattleStartSupportedCurrentWritesBothPendingAndUsedOnly)
 }
 TEST(DreadCavalryState, BattleStartDefaultAndNullInfoRemainWritableAt1139)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	for(const bool withInfo : {false, true})
 	{
 		BattleStart entry;

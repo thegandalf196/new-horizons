@@ -1,5 +1,6 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
+#include "../OriginalDataRequirement.h"
 #include "CapturedSpecialtySnapshotFixture.h"
 #include "CurrentOrdinaryOwnerFixture.h"
 #include "../server/battles/HeroCommandFixture.h"
@@ -33,20 +34,22 @@ void install(JsonNode & rules, const MachinePolicy & row, int value)
 	policy(rules)[row.key].Integer() = value;
 }
 
-JsonNode priorRules(bool includeFour = false)
+JsonNode priorRules()
 {
-	JsonNode rules(JsonPath::builtin("config/newHorizonsHeroes"));
-	historicalHeroRulesTest::omitPost1152OrdinarySpecialties(rules);
-	for(const char * key : {"shieldAndSwordPhysicalReductionPercent", "undyingHealingHP", "cyclopeanBreachIgnorePercent", "runicEnduranceReductionPercent"})
-		policy(rules).Struct().erase(key);
-	for(const auto & entry : machinePolicies) policy(rules).Struct().erase(entry.key);
-	if(!includeFour)
-		for(const char * key : {"prismaticScreenReductionPercent", "evasiveFlightReductionPercentPerHex",
-			"ridersExploitDamagePercent", "risingTideCreaturesPerRound"}) policy(rules).Struct().erase(key);
-	// Redesigned fixed-value recipes are covered separately at CURRENT.
-	for(const char * key : {"packPursuitSpeed", "undertowDefensePerAttack", "goblinFrenzyDamagePercent",
-		"evasiveFlightReductionPercentPerHex", "risingTideCreaturesPerRound", "undyingHealingHP"})
-		policy(rules).Struct().erase(key);
+	// Author a 1145 leaf. Today's prepared creature rows and the later
+	// faction captures would reject a historical writer before this check.
+	JsonNode rules;
+	rules["additionalSpecialties"]["version"].Integer() = 1;
+	auto & prior = policy(rules);
+	prior["version"].Integer() = 1;
+	prior["marshSharpshooter"].Integer() = 1;
+	prior["resistanceAuraPoints"].Integer() = 10;
+	// Two 1145 extensions witness the adjacency boundary. Chilling Presence
+	// now requires a later passive recipe, which this writer cannot carry.
+	const JsonNode installed(JsonPath::builtin("config/newHorizonsHeroes"));
+	for(const auto * key : {"retaliationDamagePercent", "maximumHealthPercent",
+		"massedSpearsDamagePercent", "stoneSentinelReductionPercent"})
+		prior[key] = policy(installed)[key];
 	rules.setOverrideFlag(true);
 	return rules;
 }
@@ -84,6 +87,7 @@ template<class T> void expectOldOwner(T & owner, bool reject)
 }
 TEST(OrdinaryMachineAdmission, NamedFlagAndExplicitZeroRemainStrictTo1150)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	static_assert(static_cast<int>(machineEpoch) == 1150);
 	static_assert(Version::CURRENT >= machineEpoch);
 	EXPECT_FALSE(newHorizonsHeroes::SpecialtySerializationContext{}.ordinaryMachineSpecialties);
@@ -105,6 +109,7 @@ TEST(OrdinaryMachineAdmission, NamedFlagAndExplicitZeroRemainStrictTo1150)
 
 TEST(OrdinaryMachineAdmission, UnchangedPriorPoliciesKeepTheirOwnBoundaries)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	auto rules = priorRules();
 	EXPECT_THROW(newHorizonsHeroes::validateCapturedSpecialtiesSerialization(rules, context(static_cast<Version>(1144))), std::runtime_error);
 	ASSERT_NO_THROW(newHorizonsHeroes::validateCapturedSpecialtiesSerialization(rules, context(static_cast<Version>(1145))));
@@ -161,6 +166,7 @@ TEST(OrdinaryMachineAdmission, CurrentStillRejectsBadMachineShapesAndUnknownKey)
 
 TEST(OrdinaryMachineAdmission, SettingsCurrentKeepsZeroAndOldReadRejectsBeforeInstalling)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	for(const auto & row : machinePolicies)
 	{
 		auto rules = priorRules();

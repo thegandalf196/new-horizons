@@ -46,6 +46,9 @@
 #include "../mock/GameHandlerTestServer.h"
 #include "../mock/TinyH3MBuilder.h"
 #include "../mock/TinyMapGameTest.h"
+#include "../hero/HistoricalCapabilityRules.h"
+#include "../../lib/StartInfo.h"
+#include "../../lib/LeadershipMode.h"
 
 namespace
 {
@@ -102,9 +105,17 @@ protected:
 			GTEST_SKIP() << "Requires the New Horizons module";
 	}
 
+	bool exerciseHardMerge = false;
+
+	void configureWorldInitialization(StartInfo & info, GameRandomizer &) const override
+	{
+		info.extraOptionsInfo.leadershipMode = LeadershipMode::HARD;
+	}
+
 	void mapLoaded(CMap * loaded) override
 	{
 		TinyMapGameTest::mapLoaded(loaded);
+		loaded->overrideGameSetting(EGameSettings::CREATURES_NEUTRAL_ARMY_SIZE_PERCENT, JsonNode(100));
 		const JsonNode perks(JsonPath::builtin("config/newHorizonsPerks"));
 		for(const auto id : {newHorizonsTraining::MERCENARY_CAPTAIN, newHorizonsTraining::LOYAL_MERCENARIES})
 		{
@@ -119,14 +130,19 @@ protected:
 		}
 		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS,
 			JsonNode(JsonPath::builtin("config/newHorizonsHeroes")));
-		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_CAPABILITIES,
-			JsonNode(JsonPath::builtin("config/newHorizonsCapabilities")));
 		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS,
 			JsonNode(JsonPath::builtin("config/newHorizonsPerks")));
 
 		// Force a narrow Leadership ceiling so an accepted whole-stack offer
 		// exercises the existing partial-transfer admission path deterministically.
-		auto capabilities = JsonNode(JsonPath::builtin("config/newHorizonsCapabilities"));
+		auto capabilities = historicalCapabilityRulesV4();
+		if(exerciseHardMerge)
+		{
+			// The partial merge needs Hard admission with the same historical 17-unit ceiling.
+			auto current = JsonNode(JsonPath::builtin("config/newHorizonsCapabilities"));
+			current["classProfiles"]["core:knight"] = capabilities["classProfiles"]["core:knight"];
+			capabilities = std::move(current);
+		}
 		capabilities["leadership"]["creatureRequirements"]["core:pikeman"] = JsonNode(60);
 		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_CAPABILITIES, capabilities);
 	}
@@ -361,8 +377,11 @@ TEST_F(NewHorizonsMercenaryAdmissionTest, ActualPaidPartialJoinTagsOnlyAdmittedP
 	gameHandler->objectVisited(neutral, hero);
 	ASSERT_EQ(server->blockingDialogs.size(), 1u);
 	ASSERT_TRUE(gameHandler->queryReply(server->blockingDialogs.back().queryID, 1, PLAYER));
-	EXPECT_EQ(hero->getStackCount(SlotID(0)), 17);
-	EXPECT_EQ(neutral->getStackCount(SlotID(0)), 1);
+	ASSERT_EQ(hero->getStackCount(SlotID(0)), 17);
+	// A full intake removes the neutral. Resolve it again before checking the remainder.
+	neutral = findFirst<CGCreature>();
+	ASSERT_NE(neutral, nullptr);
+	ASSERT_EQ(neutral->getStackCount(SlotID(0)), 1);
 	EXPECT_TRUE(hero->getStackPtr(SlotID(0))->getTrainingReceipt().recruitedBy(hero->id, true));
 	EXPECT_TRUE(neutral->getStackPtr(SlotID(0))->getTrainingReceipt().mercenaryOrigins.empty());
 	EXPECT_EQ(gameState()->getPlayerState(PLAYER)->resources[EGameResID::GOLD], before - forecast.normalGoldCost);
@@ -480,7 +499,16 @@ TEST_F(NewHorizonsMercenaryAdmissionTest, PublicRoundTripOfUnofferedNeutralSlotD
 
 TEST_F(NewHorizonsMercenaryAdmissionTest, PublicOfferedStackRelocationStillTagsActualIntake)
 {
+	exerciseHardMerge = true;
 	startGame(16, 20, CGCreature::Character::COMPLIANT);
+	// The automatic intake can otherwise use an empty slot for the remaining offer.
+	const auto capacity = hero->getLeadershipSlotCapacity(creature("core:pikeman"));
+	ASSERT_TRUE(capacity);
+	ASSERT_EQ(capacity->maximum - hero->getStackCount(SlotID(0)), 1);
+	for(int i = 1; i < GameConstants::ARMY_SIZE; ++i)
+	{
+		ASSERT_TRUE(hero->setCreature(SlotID(i), creature("core:peasant"), 1));
+	}
 	gameHandler->objectVisited(neutral, hero);
 	ASSERT_TRUE(gameHandler->queryReply(server->blockingDialogs.back().queryID, 1, PLAYER));
 	ASSERT_EQ(server->garrisonDialogs.size(), 1u);

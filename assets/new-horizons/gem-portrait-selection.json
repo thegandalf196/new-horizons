@@ -1,0 +1,97 @@
+{
+  "format": 1,
+  "hero": "core:gem",
+  "heroName": "Gem",
+  "heroClass": "core:druid",
+  "selection": "Owner-selected Gem (Rampart Druid) portrait, option C, 2026-12-08",
+  "approval": "Owner-selected for shipping 2026-12-08: option C over A, accepting that the Codex repaint changed her face; exact candidate hashes; rendered check recorded separately",
+  "renderedCheck": "Rendered 2026-12-08 from the rebuilt pack with the Beta head client (11e1ac5dae, code-identical to dc573aae66), 800x600 at 100% scale, on a private display with dummy audio: the fourteen portraits of the seven graded heroes (Vulnavia's unchanged large portrait included) and the new Gem pair match the selected PNGs pixel for pixel in pregame hero selection (starting-hero row 48x32, Starting Hero overview 58x64; the Conflux, Necropolis and Rampart faction grids match apart from the cell frame and name label), the hero window (58x64 and its 48x32 hero list), the adventure hero list (48x32) and the hero info panel (58x64); Solmyr's specialty icon matches every opaque pixel in the hero window (44 px) and the Kingdom Overview (32 px); no outgoing portrait or icon was drawn (158 exact matches over 39 captures).",
+  "origin": "Owner-supplied Gem reference portrait, edited with built-in image generation (portrait study, then a woodland background), then a Codex three-quarter repaint matched to the stock Druid portraits, then a local tempering grade (option C); independent 58:64 and 48:32 crops, LANCZOS reduction, adaptive MEDIANCUT palette of at most 245 colours without dithering, opaque RGB, no key colours",
+  "binding": "Gem keeps images large HPL027DR / small HPS027DR; the NHART PNGs take precedence over the external original resources, which stay unchanged",
+  "alternatives": "Options A and B and the earlier woodland and portrait studies were reviewed and not selected; they stay in private art storage",
+  "provenance": {
+    "ownerSuppliedReferenceSha256": "812b7f0155be253af6f6ad9eb074655a2a1ed6bdcbafdcddb4e105799f9b96d5",
+    "portraitStudyMasterSha256": "5710169f0dc423e2f3f88ec3da7888de53297de18bd514c0fb7db9682d758afb",
+    "woodlandMasterSha256": "806e8e0c3fcf7630690e719e6dbbe151ba2b393542b28ce9e66cc93e6de65eaf",
+    "codexRepaintSha256": "44f3126079edf6e81757c5c16360bb0f48acb8013a5c9bb365ce0165a3e83d3f",
+    "codexRenderCount": 1,
+    "codexCorrectionCount": 0,
+    "styleReferenceSha256": "d769ec0ab6dd7093e2966dd4f3e64e24da633a844ff79b4b8e3ee3fdaa7e818f",
+    "gradedMasterSha256": "04485f7296f27a74214351168ddbc16491b02837f722ee73e1517ab502bada2b"
+  },
+  "gradeParameters": {
+    "face": [
+      520,
+      620,
+      200,
+      300
+    ],
+    "terminator_x": 560,
+    "terminator_tilt": 0,
+    "softness": 60,
+    "key_gain": 0.0,
+    "shadow_gain": 0.0,
+    "key_warm": 0.0,
+    "shadow_cool": 0.0,
+    "face_dodge": 0.12,
+    "face_shadow": 0.0,
+    "violet_keep": 0.6,
+    "violet_chroma": 1.0,
+    "violet_lift": 0.0,
+    "skin_hue_shift": 4,
+    "skin_chroma": 0.95,
+    "global_chroma": 0.86,
+    "black": 0.0,
+    "contrast": 0.88,
+    "pivot": 0.3,
+    "hi_knee": 0.8,
+    "hi_gain": 1.0,
+    "clarity": 0.0,
+    "spec_thresh": 0.03,
+    "spec_gain": 0.2,
+    "clarity_sigma": 14
+  },
+  "processing": "Independent large and small crops, LANCZOS reduction, MEDIANCUT <=245 colours, no dithering, opaque RGB; 4x NEAREST; renderer key colours checked absent.",
+  "license": "Owner-supplied reference used at the owner's direction; no blanket license claim",
+  "keyColours": "No pixel uses a Heroes III/VCMI transparency or shadow key colour (tools/check_nhart_key_colours.py)",
+  "entries": [
+    {
+      "resource": "DATA/hpl027dr.png",
+      "role": "hero portrait 58x64 large",
+      "stockResource": "HPL027DR",
+      "stockPayloadSha256": "cdd8c09b22ea9c4adfb605ca89bf31eaebfaaa6a10332e9f707cc3e100b1fd7a",
+      "dimensions": [
+        58,
+        64
+      ],
+      "mode": "RGB",
+      "sha256": "c3ea873d50c4c160a2de923cb9c16aab5813322694597e01e39826114ff08f82",
+      "distinctColours": 245,
+      "masterCropBox": [
+        146,
+        113,
+        934,
+        983
+      ]
+    },
+    {
+      "resource": "DATA/hps027dr.png",
+      "role": "hero portrait 48x32 small",
+      "stockResource": "HPS027DR",
+      "stockPayloadSha256": "491aac0f7c00fdfc17744a241bcb4062ce9120183707c0718019402199411fd1",
+      "dimensions": [
+        48,
+        32
+      ],
+      "mode": "RGB",
+      "sha256": "be0199ffcb1886e11a578ad587b61e3c179a5f861b7f98ac045b6b4c322a751e",
+      "distinctColours": 243,
+      "masterCropBox": [
+        138,
+        331,
+        933,
+        861
+      ]
+    }
+  ]
+}

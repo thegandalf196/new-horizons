@@ -26,8 +26,12 @@ protected:
 		if(historical)
 		{
 			rules.Struct().erase("genieSageSpecialties");
-			rules["startingSkills"]["startingDevelopmentProfiles"]["core:thane"]["startingPerks"].Vector()[0]["perk"].String()
-				= "new-horizons:learning.scholar";
+			// The later Academy row also supplies the Sage presentation.
+			rules["revisedSpecialties"].Struct().erase("sageOfTheAges");
+			auto & starts = rules["startingSkills"]["startingPerkProfiles"]["core:thane"].Vector();
+			ASSERT_EQ(starts.size(), 1u);
+			ASSERT_EQ(starts.front()["skill"].String(), "new-horizons:learning");
+			starts.front()["perk"].String() = "new-horizons:learning.scholar";
 		}
 		rules.setOverrideFlag(true);
 		map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, rules);

@@ -12,7 +12,6 @@
 #include "NewHorizonsFocusMagic.h"
 #include "NewHorizonsSpecialtyRoundEffects.h"
 #include "NewHorizonsAerialSupremacy.h"
-
 #include "CUnitState.h"
 #include "OwnedUnitStateLoanSource.h"
 #include "UnitStateEffectReceipts.h"
@@ -22,14 +21,13 @@
 #include "NewHorizonsDiscipline.h"
 #include "NewHorizonsCreatureAbilitySuppression.h"
 #include "NewHorizonsFrozen.h"
-
+#include "SupportMachineMarkers.h"
 #include <vcmi/spells/Spell.h>
 
 #include "../CStack.h"
 #include "../CCreatureHandler.h"
 #include "../mapObjects/army/CArmedInstance.h"
 #include "../spells/CSpell.h"
-
 #include "../bonuses/BonusParameters.h"
 #include "../spells/NewHorizonsMagic.h"
 #include "../spells/NewHorizonsSorcery.h"
@@ -325,7 +323,8 @@ void CHealth::swapPreparedContents(CHealth & prepared) noexcept
 
 void CUnitState::commitPreparedCapacityHealth(CUnitState & prepared) noexcept
 {
-	health.swapPreparedContents(prepared.health);
+	const StateRevisionScope preparedChange(prepared.stateRevision);
+	editHealth()->swapPreparedContents(prepared.health);
 	capacityHealthReferenceMax = prepared.capacityHealthReferenceMax;
 }
 
@@ -394,7 +393,8 @@ void CHealth::validateCasualtyProvenanceLedger() const
 	{
 		const auto rawProvenance = static_cast<int64_t>(cohort.provenance);
 		if(cohort.count <= 0 || cohort.temporarilyRestored < 0
-			|| cohort.temporarilyRestored > cohort.count || !validDamageProvenance(rawProvenance))
+			|| cohort.temporarilyRestored > cohort.count || cohort.eternalServitudeRestored < 0
+			|| cohort.eternalServitudeRestored > cohort.temporarilyRestored || !validDamageProvenance(rawProvenance))
 			throw std::runtime_error("Invalid casualty provenance cohort state");
 		temporaryCount += cohort.temporarilyRestored;
 	}
@@ -458,6 +458,7 @@ void CHealth::replaceNewestTemporaryCasualties(const int32_t amount,
 	{
 		auto & cohort = casualtyProvenance[index - 1];
 		const int32_t selected = std::min(remaining, cohort.temporarilyRestored);
+		cohort.eternalServitudeRestored -= std::min(selected, cohort.eternalServitudeRestored);
 		cohort.temporarilyRestored -= selected;
 		cohort.count -= selected;
 		remaining -= selected;
@@ -589,87 +590,6 @@ void CHealth::damage(int64_t & amount, const bool destroyRemains, const bool byp
 		addUnusableRemains(killed);
 }
 
-HealInfo CHealth::heal(int64_t & amount, EHealLevel level, EHealPower power,
-	const bool trackCasualtyProvenance)
-{
-	if(trackCasualtyProvenance && level != EHealLevel::HEAL)
-		ensureCasualtyProvenanceLedger();
-	const int32_t unitHealth = maximumPerCreature();
-	const int32_t oldCount = getCount();
-
-	int64_t maxHeal = std::numeric_limits<int64_t>::max();
-
-	switch(level)
-	{
-	case EHealLevel::HEAL:
-		maxHeal = capacityHealthTracking
-			? static_cast<int64_t>(getCount()) * unitHealth - creatureHealthAvailable()
-			: (getCount() > 0 ? std::max(0, unitHealth - firstHPleft) : 0);
-		if(shadowGiftMaximumHealthLost > 0)
-			maxHeal = std::min(maxHeal, total() - creatureHealthAvailable());
-		break;
-	case EHealLevel::RESURRECT:
-		maxHeal = total() - creatureHealthAvailable();
-		maxHeal -= static_cast<int64_t>(unusableRemains) * unitHealth;
-		break;
-	default:
-		assert(level == EHealLevel::OVERHEAL);
-		// Preserve legacy Overheal behaviour for ordinary units. Once Shadow Gift
-		// has reduced this stack's battle cap, healing cannot grow it past that cap.
-		if(shadowGiftMaximumHealthLost > 0)
-			maxHeal = total() - creatureHealthAvailable();
-		break;
-	}
-
-	vstd::amax(maxHeal, 0);
-	vstd::abetween(amount, int64_t(0), maxHeal);
-
-	if(amount == 0)
-		return {};
-	if(capacityHealthTracking)
-	{
-		healCapacityHealth(amount, level);
-		const int32_t restored = std::max(0, getCount() - oldCount);
-		if(power == EHealPower::ONE_BATTLE)
-		{
-			addResurrected(restored);
-			if(trackCasualtyProvenance && level != EHealLevel::HEAL && restored > 0)
-				removeNewestUsableCasualties(restored, true, level == EHealLevel::OVERHEAL);
-		}
-		else
-		{
-			if(trackCasualtyProvenance && level != EHealLevel::HEAL && restored > 0)
-				removeNewestUsableCasualties(restored, false, level == EHealLevel::OVERHEAL);
-			assert(power == EHealPower::PERMANENT);
-		}
-		if(trackCasualtyProvenance)
-			validateCasualtyProvenanceLedger();
-		return HealInfo(amount, getCount() - oldCount);
-	}
-
-	int64_t availableHealth = creatureHealthAvailable();
-
-	availableHealth	+= amount;
-	setFromTotal(availableHealth);
-	const int32_t restored = std::max(0, getCount() - oldCount);
-
-	if(power == EHealPower::ONE_BATTLE)
-	{
-		addResurrected(restored);
-		if(trackCasualtyProvenance && level != EHealLevel::HEAL && restored > 0)
-			removeNewestUsableCasualties(restored, true, level == EHealLevel::OVERHEAL);
-	}
-	else
-	{
-		if(trackCasualtyProvenance && level != EHealLevel::HEAL && restored > 0)
-			removeNewestUsableCasualties(restored, false, level == EHealLevel::OVERHEAL);
-		assert(power == EHealPower::PERMANENT);
-	}
-	if(trackCasualtyProvenance)
-		validateCasualtyProvenanceLedger();
-
-	return HealInfo(amount, getCount() - oldCount);
-}
 
 void CHealth::setFromTotal(const int64_t totalHealth)
 {
@@ -706,7 +626,10 @@ void CHealth::reset(bool clearUnusableRemains)
 		// The stack is being removed after death. Any remaining temporary
 		// Resurrection cohort has now expired, but its original death cause stays.
 		for(auto & cohort : casualtyProvenance)
+		{
 			cohort.temporarilyRestored = 0;
+			cohort.eternalServitudeRestored = 0;
+		}
 	}
 	if(clearUnusableRemains)
 		unusableRemains = 0;
@@ -751,7 +674,8 @@ int32_t CHealth::getCasualtyCount(const DamageProvenance provenance) const
 bool CHealth::hasCasualtyProvenanceState() const
 {
 	return getCasualtyCount(DamageProvenance::SPELL) > 0
-		|| getCasualtyCount(DamageProvenance::MAGICAL_CREATURE) > 0;
+		|| getCasualtyCount(DamageProvenance::MAGICAL_CREATURE) > 0
+		|| std::ranges::any_of(casualtyProvenance, [](const auto & cohort) { return cohort.eternalServitudeRestored > 0; });
 }
 
 int64_t CHealth::getTemporaryHitPoints() const
@@ -896,7 +820,10 @@ void CHealth::takeResurrected()
 		}
 		resurrected = 0;
 		for(auto & cohort : casualtyProvenance)
+		{
 			cohort.temporarilyRestored = 0;
+			cohort.eternalServitudeRestored = 0;
+		}
 		validateCasualtyProvenanceLedger();
 	}
 }
@@ -1112,17 +1039,17 @@ void CHealth::addCapacityHealthHealing(const int32_t perCreatureHeal)
 	normalizeCapacityHealthCohorts();
 }
 
-void CHealth::healCapacityHealth(int64_t & amount, const EHealLevel level)
+void CHealth::healCapacityHealth(int64_t & amount, const EHealLevel level, const bool healSurvivingWounds)
 {
 	const int32_t maximum = maximumPerCreature();
 	int64_t remaining = amount;
-	if(firstHPleft > 0 && remaining > 0)
+	if(healSurvivingWounds && firstHPleft > 0 && remaining > 0)
 	{
 		const int32_t healed = static_cast<int32_t>(std::min<int64_t>(remaining, maximum - firstHPleft));
 		firstHPleft += healed;
 		remaining -= healed;
 	}
-	if(remaining > 0)
+	if(healSurvivingWounds && remaining > 0)
 	{
 		std::vector<CapacityHealthCohort> updated;
 		updated.reserve(capacityHealthCohorts.size() + 1);
@@ -1197,6 +1124,7 @@ void CHealth::CasualtyProvenanceCohort::serializeJson(JsonSerializeFormat & hand
 	int32_t rawProvenance = static_cast<int32_t>(provenance);
 	handler.serializeInt("provenance", rawProvenance);
 	handler.serializeInt("temporarilyRestored", temporarilyRestored);
+	handler.serializeInt("eternalServitudeRestored", eternalServitudeRestored, 0);
 	if(rawProvenance < static_cast<int32_t>(DamageProvenance::OTHER)
 		|| rawProvenance > static_cast<int32_t>(DamageProvenance::MAGICAL_CREATURE))
 		throw std::runtime_error("Invalid casualty provenance kind");
@@ -1209,6 +1137,9 @@ CUnitState::CUnitState():
 	battleFormOriginalHealth(this),
 	cloned(false),
 	defending(false),
+	movedDefendStance(false),
+	movedThisActivation(false),
+	opportunityAttacksUsed(0),
 	drainedMana(false),
 	fear(false),
 	hadMorale(false),
@@ -1374,11 +1305,6 @@ bool CUnitState::alive() const
 	return health.getCount() > 0;
 }
 
-bool CUnitState::isGhost() const
-{
-	return ghost;
-}
-
 bool CUnitState::isFrozen() const
 {
 	return hasBonus(Selector::source(BonusSource::SPELL_EFFECT, BonusSourceID(SpellID(SpellID::STONE_GAZE))));
@@ -1504,14 +1430,14 @@ void CUnitState::addShadowGiftMaximumHealthLoss(const int64_t amount)
 	if(battleFormOriginalHealth.isBattleFormProvenance())
 	{
 		const int64_t oldLoss = battleFormOriginalHealth.getShadowGiftMaximumHealthLost();
-		battleFormOriginalHealth.addShadowGiftMaximumHealthLoss(amount);
+		editOriginalHealth()->addShadowGiftMaximumHealthLoss(amount);
 		const int64_t addedLoss = battleFormOriginalHealth.getShadowGiftMaximumHealthLost() - oldLoss;
 		if(addedLoss > 0)
-			health.addShadowGiftMaximumHealthLoss(addedLoss);
+			editHealth()->addShadowGiftMaximumHealthLoss(addedLoss);
 	}
 	else
 	{
-		health.addShadowGiftMaximumHealthLoss(amount);
+		editHealth()->addShadowGiftMaximumHealthLoss(amount);
 	}
 }
 
@@ -1545,7 +1471,7 @@ void CUnitState::initializePhantomProfile(int64_t integrity, int32_t duration)
 		throw std::invalid_argument("Invalid Phantom Army profile");
 
 	phantomInitialIntegrity = integrity;
-	phantomIntegrity = integrity;
+	setPhantomIntegrity(integrity);
 	phantomRoundsRemaining = duration;
 }
 
@@ -1593,6 +1519,7 @@ void CUnitState::beginBattleForm(const CreatureID creature, const int32_t rounds
 	const bool wasActive = hasBattleForm();
 	const int32_t currentInitiative = getInitiative(0);
 	const int64_t currentCreatureHealth = health.getCreatureHealthAvailable();
+	const StateRevisionScope changing(stateRevision);
 	if(!battleFormOriginalHealth.isBattleFormProvenance())
 	{
 		if(!battleFormOriginalCreatureId.hasValue())
@@ -1601,9 +1528,10 @@ void CUnitState::beginBattleForm(const CreatureID creature, const int32_t rounds
 		battleFormOriginalCount = unitBaseAmount();
 		battleFormOriginalCapacityHealthReferenceMax = capacityHealthReferenceMax;
 		battleFormOriginalCapacityRegenerationRemainderTenths = capacityRegenerationRemainderTenths;
-		battleFormOriginalHealth = health;
-		battleFormOriginalHealth.setTemporaryHitPoints(0);
-		battleFormOriginalHealth.preserveBattleFormProvenance(battleFormOriginalMaxHealth);
+		CHealth source = health; // The swap moves ledger contents only, as assignment would.
+		editOriginalHealth()->swapPreparedContents(source);
+		editOriginalHealth()->setTemporaryHitPoints(0);
+		editOriginalHealth()->preserveBattleFormProvenance(battleFormOriginalMaxHealth);
 	}
 
 	if(health.getCreatureHealthAvailable() != battleFormOriginalHealth.getCreatureHealthAvailable())
@@ -1614,12 +1542,11 @@ void CUnitState::beginBattleForm(const CreatureID creature, const int32_t rounds
 	battleFormRestorationPending = false;
 	battleFormInitiativeSnapshot = currentInitiative;
 	battleFormInitiativeSnapshotActive = true;
-	capacityHealthReferenceMax = 0;
-	capacityRegenerationRemainderTenths = 0;
+	capacityHealthReferenceMax = 0; capacityRegenerationRemainderTenths = 0; cartIgnition.clear();
 	if(!wasActive || previousForm != creature)
 	{
 		onBattleFormChanged();
-		health.repartitionForBattleForm(static_cast<int32_t>(getMaxHealth()),
+		editHealth()->repartitionForBattleForm(static_cast<int32_t>(getMaxHealth()),
 			battleFormOriginalHealth.total(), currentCreatureHealth);
 	}
 }
@@ -1639,6 +1566,7 @@ void CUnitState::endBattleForm()
 	const int32_t activeInitiativeSnapshot = battleFormInitiativeSnapshot;
 	const bool activeInitiativeSnapshotEnabled = battleFormInitiativeSnapshotActive;
 	const int64_t temporaryHitPoints = health.getTemporaryHitPoints();
+	const StateRevisionScope changing(stateRevision);
 	battleFormCreatureId = CreatureID(-1);
 	battleFormRoundsRemaining = 0;
 	battleFormRestorationPending = false;
@@ -1660,27 +1588,29 @@ void CUnitState::endBattleForm()
 		throw std::logic_error("Restoring a battle form changed source-species HP");
 	}
 
-	health = restoredHealth;
+	setHealth(restoredHealth);
 	capacityHealthReferenceMax = battleFormOriginalCapacityHealthReferenceMax;
 	capacityRegenerationRemainderTenths = battleFormOriginalCapacityRegenerationRemainderTenths;
-	battleFormOriginalHealth.reset();
+	editOriginalHealth()->reset();
 	battleFormOriginalMaxHealth = 0;
 	battleFormOriginalCount = 0;
 	battleFormOriginalCapacityHealthReferenceMax = 0;
 	battleFormOriginalCapacityRegenerationRemainderTenths = 0;
+	cartIgnition.clear();
 }
-
 void CUnitState::deferBattleFormRestoration()
 {
 	if(!hasBattleForm())
 		return;
 	battleFormRoundsRemaining = 1;
 	battleFormRestorationPending = true;
+	stateRevision.bump();
 }
 
 void CUnitState::onBattleFormChanged()
 {
 	++battleFormViewRevision;
+	stateRevision.bump();
 }
 
 int32_t CUnitState::getBattleFormViewRevision() const
@@ -1689,23 +1619,13 @@ int32_t CUnitState::getBattleFormViewRevision() const
 }
 
 
-BattleHex CUnitState::getPosition() const
-{
-	return position;
-}
-
-void CUnitState::setPosition(const BattleHex & hex)
-{
-	position = hex;
-}
-
 int32_t CUnitState::getInitiative(int turn) const
 {
 	if(turn == 0 && hasBattleForm() && battleFormInitiativeSnapshotActive)
 		return battleFormInitiativeSnapshot;
-	const int64_t speed = stackSpeedPerTurn.getValue(turn)
+	const int64_t wagon = cartPassives().speed, speed = stackSpeedPerTurn.getValue(turn) // Wagon: Initiative once
 		+ (turn == 0 && env ? env->unitFortuneSpeed(this) : 0)
-		+ (env ? env->unitSpeedBonus(this) : 0);
+		+ (env ? env->unitSpeedBonus(this) : 0) + wagon;
 	const bool explicitBase = initiativeBasePresencePerTurn.getValue(turn);
 	int64_t baseInitiative = explicitBase ? initiativeBasePerTurn.getValue(turn) : speed;
 	if(!explicitBase && env)
@@ -1717,7 +1637,8 @@ int32_t CUnitState::getInitiative(int turn) const
 	}
 	const int64_t percent = std::max<int64_t>(0, 100 + initiativePercentPerTurn.getValue(turn)
 		+ (turn == 0 && env ? env->unitSylvanTacticsInitiativePercent(this) : 0));
-	return static_cast<int32_t>(baseInitiative * percent / 100 + initiativeFlatPerTurn.getValue(turn));
+	return static_cast<int32_t>(std::clamp<int64_t>(baseInitiative * percent / 100 + initiativeFlatPerTurn.getValue(turn)
+		+ (explicitBase ? wagon : 0), 0, std::numeric_limits<int32_t>::max()));
 }
 
 ui32 CUnitState::getMovementRange(int turn) const
@@ -1731,7 +1652,7 @@ ui32 CUnitState::getMovementRange(int turn) const
 	const int64_t movementRange = stackSpeedPerTurn.getValue(0) + movementRangePerTurn.getValue(0)
 		+ (env ? env->unitFortuneSpeed(this) : 0)
 		+ (env ? env->unitSpeedBonus(this) : 0)
-		+ (env ? env->unitNecromancyPassives(this).movementSpeed : 0)
+		+ (env ? env->unitNecromancyPassives(this).movementSpeed : 0) + cartPassives().speed
 		+ (turn == 0 ? activationMovementBonus : 0)
 		+ (env ? env->unitSylvanTacticsSpeed(this, turn) : 0);
 	return static_cast<ui32>(std::max<int64_t>(0, movementRange));
@@ -1759,6 +1680,11 @@ ui32 CUnitState::getMovementRange() const
 bool CUnitState::defended(int turn) const
 {
 	return !turn && (defending || hasBonusOfType(BonusType::UNIT_DEFENDING));
+}
+
+bool CUnitState::holding(int turn) const
+{
+	return defended(turn) && !movedDefendStance;
 }
 
 bool CUnitState::moved(int turn) const
@@ -1871,185 +1797,6 @@ std::shared_ptr<CUnitState> CUnitState::acquireState() const
 	return ret;
 }
 
-void CUnitState::serializeJson(JsonSerializeFormat & handler)
-{
-	if(heroicSpiritMoralePending && !heroicSpiritRetaliation)
-		throw std::runtime_error("Invalid pending Heroic Spirit receipt");
-	JsonNode dreadCavalry;
-	if(handler.saving)
-		dreadCavalry = dreadCavalryState.toJson();
-	if(!handler.saving || dreadCavalryState.hasState())
-		handler.serializeRaw("dreadCavalry", dreadCavalry, std::nullopt);
-	if(!handler.saving)
-		dreadCavalryState = DreadCavalryState::fromJson(dreadCavalry);
-	JsonNode confusion;
-	if(handler.saving)
-		confusion = confusionState.toJson();
-	handler.serializeRaw("confusion", confusion, std::nullopt);
-	if(!handler.saving)
-		confusionState = ConfusionState::fromJson(confusion);
-	serializePassiveFactionUnitState(handler, demonicGateOpened, physicalPoisonSpellSide);
-	handler.serializeBool("cloned", cloned);
-	handler.serializeBool("defending", defending);
-	handler.serializeBool("drainedMana", drainedMana);
-	handler.serializeBool("fear", fear);
-	handler.serializeBool("hadMorale", hadMorale);
-	handler.serializeBool("moraleExtraActivation", moraleExtraActivation);
-	handler.serializeBool("heroicSpiritRetaliation", heroicSpiritRetaliation);
-	handler.serializeBool("heroicSpiritMoralePending", heroicSpiritMoralePending);
-	handler.serializeBool("castSpellThisTurn", castSpellThisTurn);
-	handler.serializeBool("ghost", ghost);
-	handler.serializeBool("ghostPending", ghostPending);
-	handler.serializeBool("moved", movedThisRound);
-	handler.serializeInt("pursuitMovementRemaining", pursuitMovementRemaining, 0);
-	if(pursuitMovementRemaining < 0)
-		throw std::runtime_error("Invalid negative Pursuit movement allowance");
-	handler.serializeBool("luckyOwnAttackSequence", luckyOwnAttackSequence);
-	handler.serializeBool("cleaveUsedThisActivation", cleaveUsedThisActivation);
-	handler.serializeInt("rangedFollowUpDamagePercent", rangedFollowUpDamagePercent, 0);
-	if(rangedFollowUpDamagePercent < 0 || rangedFollowUpDamagePercent > 100)
-		throw std::runtime_error("Invalid saved ranged follow-up state");
-	handler.serializeInt("archeryCounterfireRound", archeryCounterfireRound, -1);
-	handler.serializeInt("aerialRetaliationRound", aerialRetaliationRound, -1);
-	if(aerialRetaliationRound < -1)
-		throw std::runtime_error("Invalid Aerial Supremacy round marker");
-	handler.serializeInt("archeryDeadeyeRound", archeryDeadeyeRound, -1);
-	handler.serializeInt("archerySuppressionActivationSerial", archerySuppressionActivationSerial, -1);
-	handler.serializeInt("archeryRainOfArrowsActivationSerial", archeryRainOfArrowsActivationSerial, -1);
-	handler.serializeInt("archeryCrossfireRound", archeryCrossfireRound, -1);
-	handler.enterArray("archeryCrossfireAttackers").serializeArray(archeryCrossfireAttackers);
-	handler.enterArray("archeryCrossfireDefenders").serializeArray(archeryCrossfireDefenders);
-	handler.serializeInt("noQuarterMoraleActivationsRemaining", noQuarterMoraleActivationsRemaining, 0);
-	if(noQuarterMoraleActivationsRemaining < 0 || noQuarterMoraleActivationsRemaining > 2)
-		throw std::runtime_error("Invalid No Quarter morale lifetime");
-	handler.serializeInt("personalBloodrageIncrement", personalBloodrageIncrement, 0);
-	handler.serializeBool("veteranCohesionEarned", veteranCohesionEarned);
-	if(!newHorizonsBloodrage::isValidPersonalIncrement(personalBloodrageIncrement))
-		throw std::runtime_error("Invalid personal Bloodrage increment");
-	handler.serializeInt("capacityRegenerationRemainderTenths", capacityRegenerationRemainderTenths, 0);
-	if(capacityRegenerationRemainderTenths < 0 || capacityRegenerationRemainderTenths > 9)
-		throw std::runtime_error("Invalid capacity regeneration remainder");
-	handler.serializeInt("regenerationRateMillionths", regenerationRateMillionths, 0);
-	handler.serializeInt("regenerationPendingMicroHealth", regenerationPendingMicroHealth, 0);
-	if(regenerationRateMillionths < 0
-		|| regenerationRateMillionths > newHorizonsMagic::REGENERATION_MAX_RATE_MILLIONTHS
-		|| regenerationPendingMicroHealth < 0)
-		throw std::runtime_error("Invalid saved Regeneration state");
-	handler.serializeBool("summoned", summoned);
-	handler.serializeBool("natureSummoned", natureSummoned);
-	serializeWaitActionState(handler);
-	serializeJsonRoundReceipts(handler);
-	handler.serializeInt("activationMovementBonus", activationMovementBonus, 0);
-	handler.serializeInt("frozenAppliedRound", frozenAppliedRound, -1);
-	if(frozenAppliedRound < -1)
-		throw std::runtime_error("Invalid Frozen application round");
-	if(activationMovementBonus < 0)
-		throw std::runtime_error("Invalid negative activation movement bonus");
-	handler.serializeInt("defensiveStanceMeleeBonus", defensiveStanceMeleeBonus, 0);
-	handler.serializeInt("defensiveStanceRangedBonus", defensiveStanceRangedBonus, 0);
-	handler.serializeBool("battlecraftDefendMasteryDoubled", battlecraftDefendMasteryDoubled);
-	handler.serializeBool("armorerLastStandEndedActivation", armorerLastStandEndedActivation);
-	handler.serializeBool("armorerLastStandDefending", armorerLastStandDefending);
-	handler.serializeBool("bulwarkPreemptiveUsed", bulwarkPreemptiveUsed);
-	handler.serializeBool("bulwarkMireGripApplied", bulwarkMireGripApplied);
-	handler.serializeInt("bulwarkDefendPhysicalDamage", bulwarkDefendPhysicalDamage, 0);
-	if(bulwarkDefendPhysicalDamage < 0)
-		throw std::runtime_error("Invalid negative Bulwark damage accumulator");
-	handler.serializeInt("veteranPhysicalDamageSinceActivation", veteranPhysicalDamageSinceActivation, 0);
-	if(veteranPhysicalDamageSinceActivation < 0)
-		throw std::runtime_error("Invalid negative Veteran damage accumulator");
-	handler.serializeInt("bulwarkImmovableRound", bulwarkImmovableRound, -1);
-	if(bulwarkImmovableRound < -1)
-		throw std::runtime_error("Invalid Bulwark perk round marker");
-	handler.serializeInt("armorerBastionRound", armorerBastionRound, -1);
-	if(armorerBastionRound < -1)
-		throw std::runtime_error("Invalid Armorer Bastion round marker");
-	handler.serializeInt("bulwarkToxicSpinesRound", bulwarkToxicSpinesRound, -1);
-	if(bulwarkToxicSpinesRound < -1)
-		throw std::runtime_error("Invalid Toxic Spines round marker");
-	handler.serializeInt("physicalPoisonBaseDamage", physicalPoisonBaseDamage, 0);
-	handler.serializeInt("physicalPoisonActivationsRemaining", physicalPoisonActivationsRemaining, 0);
-	handler.serializeInt("physicalPoisonSourceStackId", physicalPoisonSourceStackId, -1);
-	if(!validPhysicalPoisonSpellOrigin(physicalPoisonSpellSide)
-		|| (physicalPoisonSpellSide != BattleSide::NONE && physicalPoisonBaseDamage == 0)
-		|| physicalPoisonBaseDamage < 0 || physicalPoisonActivationsRemaining < 0
-		|| physicalPoisonActivationsRemaining > 3
-		|| ((physicalPoisonBaseDamage == 0) != (physicalPoisonActivationsRemaining == 0)))
-		throw std::runtime_error("Invalid physical Poison state");
-	serializePhysicalPoisonDescriptor(handler, *this);
-	redemptionShield.serializeJson(handler);
-	handler.serializeBool("completedActionThisRound", completedActionThisRound);
-	handler.serializeInt("guardianSpiritHitPoints", guardianSpiritHitPoints, 0);
-	handler.serializeInt("guardianSpiritRoundsRemaining", guardianSpiritRoundsRemaining, 0);
-	if(guardianSpiritHitPoints < 0 || guardianSpiritRoundsRemaining < 0
-		|| ((guardianSpiritHitPoints == 0) != (guardianSpiritRoundsRemaining == 0)))
-		throw std::runtime_error("Invalid Guardian Spirit state");
-	handler.serializeInt("summonRoundsRemaining", summonRoundsRemaining, 0);
-	if(summonRoundsRemaining < 0 || (summonRoundsRemaining > 0 && (!summoned || cloned)))
-		throw std::runtime_error("Invalid saved temporary summon lifetime");
-	handler.serializeInt("phantomInitialIntegrity", phantomInitialIntegrity, 0);
-	handler.serializeInt("phantomIntegrity", phantomIntegrity, 0);
-	handler.serializeInt("phantomRoundsRemaining", phantomRoundsRemaining, 0);
-	handler.serializeInt("phantomShadowGiftMaximumHealthLost", phantomShadowGiftMaximumHealthLost, 0);
-	if(phantomShadowGiftMaximumHealthLost < 0
-		|| phantomShadowGiftMaximumHealthLost > phantomInitialIntegrity)
-		throw std::runtime_error("Invalid Phantom Army Shadow Gift cap loss");
-
-	handler.serializeStruct("casts", casts);
-	handler.serializeStruct("counterAttacks", counterAttacks);
-	handler.serializeStruct("shots", shots);
-	handler.serializeInt("capacityHealthReferenceMax", capacityHealthReferenceMax, 0);
-	handler.serializeInt("cloneID", cloneID);
-	serializeStateCreature(handler, "battleFormCreature", battleFormCreatureId);
-	serializeStateCreature(handler, "battleFormOriginalCreature", battleFormOriginalCreatureId);
-	handler.serializeInt("battleFormRoundsRemaining", battleFormRoundsRemaining, 0);
-	handler.serializeBool("battleFormRestorationPending", battleFormRestorationPending, false);
-	handler.serializeInt("battleFormOriginalMaxHealth", battleFormOriginalMaxHealth, 0);
-	handler.serializeInt("battleFormOriginalCount", battleFormOriginalCount, 0);
-	handler.serializeInt("battleFormInitiativeSnapshot", battleFormInitiativeSnapshot, 0);
-	handler.serializeBool("battleFormInitiativeSnapshotActive", battleFormInitiativeSnapshotActive, false);
-	handler.serializeInt("battleFormOriginalCapacityHealthReferenceMax", battleFormOriginalCapacityHealthReferenceMax, 0);
-	handler.serializeInt("battleFormOriginalCapacityRegenerationRemainderTenths", battleFormOriginalCapacityRegenerationRemainderTenths, 0);
-	handler.serializeStruct("battleFormOriginalHealth", battleFormOriginalHealth);
-	if(!handler.saving && hasBattleFormState())
-		onBattleFormChanged();
-	handler.serializeStruct("health", health);
-	if(capacityHealthReferenceMax < 0
-		|| (capacityHealthReferenceMax > 0 && !health.isCapacityHealthTracking())
-		|| (capacityHealthReferenceMax == 0 && capacityRegenerationRemainderTenths != 0))
-		throw std::runtime_error("Invalid capacity health reference state");
-	if(battleFormRoundsRemaining < 0 || battleFormOriginalMaxHealth < 0 || battleFormOriginalCount < 0
-		|| battleFormOriginalCapacityHealthReferenceMax < 0
-		|| battleFormOriginalCapacityRegenerationRemainderTenths < 0
-		|| battleFormOriginalCapacityRegenerationRemainderTenths > 9)
-		throw std::runtime_error("Invalid battle-form metadata");
-	if(hasBattleForm())
-	{
-		if((battleFormRestorationPending && battleFormRoundsRemaining != 1)
-			|| !battleFormOriginalCreatureId.hasValue()
-			|| battleFormOriginalMaxHealth <= 0 || battleFormOriginalCount != unitBaseAmount()
-			|| !battleFormOriginalHealth.isBattleFormProvenance()
-			|| battleFormOriginalHealth.getTemporaryHitPoints() != 0
-			|| capacityHealthReferenceMax != 0 || capacityRegenerationRemainderTenths != 0
-			|| health.total() != battleFormOriginalHealth.total()
-			|| health.getCreatureHealthAvailable() != battleFormOriginalHealth.getCreatureHealthAvailable())
-			throw std::runtime_error("Invalid active battle-form health state");
-	}
-	else if(battleFormCreatureId.hasValue() || battleFormRoundsRemaining != 0
-		|| battleFormRestorationPending
-		|| battleFormInitiativeSnapshotActive
-		|| battleFormOriginalMaxHealth != 0 || battleFormOriginalCount != 0
-		|| battleFormOriginalCapacityHealthReferenceMax != 0
-		|| battleFormOriginalCapacityRegenerationRemainderTenths != 0
-		|| battleFormOriginalHealth.isBattleFormProvenance()
-		|| health.getTotalHealthOverride() != 0)
-		throw std::runtime_error("Invalid inactive battle-form state");
-
-	si16 posValue = position.toInt();
-	handler.serializeInt("position", posValue);
-	position = posValue;
-}
-
 bool CUnitState::archeryCrossfireAvailable(BattleSide side, uint32_t currentShooter, int32_t round) const
 {
 	if(archeryCrossfireRound != round || (side != BattleSide::ATTACKER && side != BattleSide::DEFENDER))
@@ -2122,6 +1869,7 @@ void CUnitState::load(const JsonNode & data)
 		}
 	}
 	forestAmbushStateFromUnitJson(data);
+	sylvanAmbushStateFromUnitJson(data);
 	hasOverwatchState(data);
 	newHorizonsAerialSupremacy::hasRoundState(data);
 	hasHeroicSpiritState(data);
@@ -2132,6 +1880,7 @@ void CUnitState::load(const JsonNode & data)
 		&& data["state"]["redemptionShieldCapacity"].Integer() != getBattleStartMaximumAggregateHP() / 5)
 		throw std::runtime_error("Redemption shield capacity disagrees with captured combat-start HP");
 
+	const auto incomingTentRiders = parseTentRiderUnitState(data);
 	const auto incomingActivation = parseUnitStateEffectReceipts(data);
 	const bool previousBattleFormState = hasBattleFormState();
 	reset();
@@ -2144,6 +1893,7 @@ void CUnitState::load(const JsonNode & data)
 	veteranCohesionEarned = retainedVeteranCohesion;
 	confusionState = incomingActivation.confusion;
 	demonicGateOpened = incomingActivation.demonicGateOpened;
+	tentRiders = incomingTentRiders;
 	physicalPoisonSpellSide = incomingActivation.physicalPoisonSpellSide;
 	dreadCavalryState = incomingActivation.dreadCavalry;
 	if(phantomInitialIntegrity < 0 || phantomIntegrity < 0 || phantomRoundsRemaining < 0
@@ -2190,6 +1940,10 @@ void CUnitState::damageInternal(int64_t & amount, bool destroyRemains, bool bypa
 {
 	if(postShieldBeforeCasualties)
 		*postShieldBeforeCasualties = 0;
+	if(amount > 0 && supportMachineMarkers::isMarkerMachine(*this)) // hit markers: the single damage seam
+		supportMachineMarkers::absorbHit(amount, sparePartReady, context, env && env->unitMarkedThisAction(this));
+	if(amount > 0)
+		sylvanAmbush.harm(); // Any incoming damage reveals Sylvan Concealment.
 	const int64_t maximumHealthBefore = battle::getMaximumHealth(*this);
 	const int64_t availableHealthBefore = getAvailableHealth();
 	const auto cohesionBasis = getBattleStartMaximumAggregateHP();
@@ -2207,9 +1961,8 @@ void CUnitState::damageInternal(int64_t & amount, bool destroyRemains, bool bypa
 		if(!newHorizonsBloodrage::isValidPersonalIncrement(eligiblePainIncrement))
 			throw std::logic_error("Invalid Rage Through Pain increment from unit environment");
 	}
-	const int32_t firstHPleftBefore = health.getFirstHPleft();
 	const int32_t countBefore = health.getCount();
-	const int32_t maximumCreatureHealth = getMaxHealth();
+	int64_t creatureHealthLost = 0;
 	absorbShields(amount, provenance, bypassTemporaryHitPoints, context);
 	if(postShieldBeforeCasualties)
 		*postShieldBeforeCasualties = amount;
@@ -2224,21 +1977,21 @@ void CUnitState::damageInternal(int64_t & amount, bool destroyRemains, bool bypa
 			// before clearing health so a temporary form cannot retain a stale HP
 			// provenance ledger through ghosting, removal, or result processing.
 			endBattleForm();
-			health.reset();
+			editHealth()->reset();
 		}
 	}
 	else if(phantomInitialIntegrity > 0)
 	{
 		amount = std::clamp<int64_t>(amount, 0, phantomIntegrity);
-		phantomIntegrity -= amount;
+		setPhantomIntegrity(phantomIntegrity - amount);
 		if(phantomIntegrity == 0)
 		{
 			// Integrity is independent of the copied offensive body. Clear that
 			// body's form provenance before its normal terminal health reset.
 			endBattleForm();
 			phantomRoundsRemaining = 0;
-			health.reset();
-			ghostPending = true;
+			editHealth()->reset();
+			setGhostPending(true);
 		}
 	}
 	else
@@ -2247,18 +2000,19 @@ void CUnitState::damageInternal(int64_t & amount, bool destroyRemains, bool bypa
 		if(postShieldBeforeCasualties) *postShieldBeforeCasualties = amount;
 		const int64_t creatureHealthBefore = health.getCreatureHealthAvailable();
 		const bool activeBattleForm = battleFormOriginalHealth.isBattleFormProvenance();
-		health.damage(amount, activeBattleForm ? false : destroyRemains, bypassTemporaryHitPoints,
+		editHealth()->damage(amount, activeBattleForm ? false : destroyRemains, bypassTemporaryHitPoints,
 			provenance, !activeBattleForm);
 		normalizeCapacityHealth();
 		if(context && context->vow && context->damageClass != DamageClass::HEALTH_COST)
 			context->vow->consume(countBefore, health.getCount());
 		const int64_t creatureHealthAfter = health.getCreatureHealthAvailable();
+		creatureHealthLost = std::max<int64_t>(0, creatureHealthBefore - creatureHealthAfter);
 		if(activeBattleForm)
 		{
 			if(creatureHealthAfter < creatureHealthBefore)
 			{
 				int64_t provenanceDamage = creatureHealthBefore - creatureHealthAfter;
-				battleFormOriginalHealth.damage(provenanceDamage, destroyRemains, true, provenance, true);
+				editOriginalHealth()->damage(provenanceDamage, destroyRemains, true, provenance, true);
 				if(provenanceDamage != creatureHealthBefore - creatureHealthAfter)
 					throw std::logic_error("Battle-form source HP provenance rejected applied damage");
 			}
@@ -2280,7 +2034,7 @@ void CUnitState::damageInternal(int64_t & amount, bool destroyRemains, bool bypa
 
 	bool disintegrate = hasBonusOfType(BonusType::DISINTEGRATE);
 	if(health.available() <= 0 && (cloned || summoned || disintegrate))
-		ghostPending = true;
+		setGhostPending(true);
 
 	const int64_t availableHealthAfter = getAvailableHealth();
 	if(eligibleCohesion && availableHealthAfter < availableHealthBefore
@@ -2297,65 +2051,7 @@ void CUnitState::damageInternal(int64_t & amount, bool destroyRemains, bool bypa
 		clearDeadUnitTransientState();
 		return;
 	}
-	const bool previousTopCreatureDied = health.getCount() < countBefore;
-	if(previousTopCreatureDied)
-	{
-		// Previously marked wounds belonged to the old top creature. If it dies,
-		// those marks cannot transfer to the next survivor, even after the spell
-		// duration has expired.
-		regenerationPendingMicroHealth = 0;
-	}
-
-	if(regenerationRateMillionths <= 0 || maximumCreatureHealth <= 0)
-		return;
-	static const SpellID regenerationSpell(SpellID::decode(std::string(newHorizonsMagic::NATURE_REGENERATION_SPELL)));
-	const auto regenerationMarker = Selector::source(BonusSource::SPELL_EFFECT, BonusSourceID(regenerationSpell))
-		.And(Selector::type()(BonusType::HP_REGENERATION));
-	if(!hasBonus(regenerationMarker))
-		return;
-
-	const int64_t woundsBefore = std::max<int64_t>(0,
-		static_cast<int64_t>(maximumCreatureHealth) - firstHPleftBefore);
-	const int64_t woundsAfter = std::max<int64_t>(0,
-		static_cast<int64_t>(maximumCreatureHealth) - health.getFirstHPleft());
-	// If the previous top creature died, its old wound count is irrelevant to
-	// the new top survivor: all of this survivor's current missing HP came from
-	// this hit. Otherwise only the increase in its existing wound is eligible.
-	const int64_t newlyWoundedHealth = previousTopCreatureDied
-		? woundsAfter
-		: std::max<int64_t>(0, woundsAfter - woundsBefore);
-	if(newlyWoundedHealth > 0)
-		recordRegenerationWounds(newlyWoundedHealth);
-}
-
-int64_t CUnitState::regenerationProjectedHeal() const
-{
-	const int64_t survivingWounds = alive()
-		? std::max<int64_t>(0, static_cast<int64_t>(getMaxHealth()) - health.getFirstHPleft())
-		: 0;
-	return newHorizonsMagic::regenerationHealAmount(regenerationPendingMicroHealth, survivingWounds);
-}
-
-void CUnitState::recordRegenerationWounds(const int64_t newWoundHealth)
-{
-	if(newWoundHealth <= 0 || regenerationRateMillionths <= 0)
-		return;
-	const int64_t maximum = std::numeric_limits<int64_t>::max();
-	const int64_t rate = std::min<int64_t>(regenerationRateMillionths,
-		newHorizonsMagic::REGENERATION_MAX_RATE_MILLIONTHS);
-	const int64_t marked = newWoundHealth > maximum / rate
-		? maximum
-		: newWoundHealth * rate;
-	regenerationPendingMicroHealth = regenerationPendingMicroHealth > maximum - marked
-		? maximum
-		: regenerationPendingMicroHealth + marked;
-}
-
-int64_t CUnitState::consumeRegenerationMarks()
-{
-	const int64_t result = regenerationProjectedHeal();
-	regenerationPendingMicroHealth = 0;
-	return result;
+	markRegenerationDamage(creatureHealthLost);
 }
 
 void CUnitState::preserveCreatureHealthOnCapacityIncrease()
@@ -2365,12 +2061,12 @@ void CUnitState::preserveCreatureHealthOnCapacityIncrease()
 		capacityHealthReferenceMax = static_cast<int32_t>(getMaxHealth());
 		capacityRegenerationRemainderTenths = 0;
 	}
-	health.preserveCapacityHealth();
+	editHealth()->preserveCapacityHealth();
 }
 
 void CUnitState::normalizeCapacityHealth()
 {
-	health.normalizeCapacityHealth(capacityHealthReferenceMax > 0);
+	editHealth()->normalizeCapacityHealth(capacityHealthReferenceMax > 0);
 }
 
 int32_t CUnitState::getCapacityHealthReferenceMax() const

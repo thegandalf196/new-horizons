@@ -38,6 +38,7 @@ public:
 	bool isBuilt = false;
 	bool isBuildable = false;
 	bool isMissingResources = false;
+	bool isTownLevelRequired = false;
 
 	BuildingInfo();
 
@@ -61,6 +62,7 @@ public:
 	TResources requiredResources;
 	TResources armyCost;
 	uint64_t armyStrength = 0;
+	bool hasLevelBlockedBuilding = false;
 
 	TownDevelopmentInfo(const CGTownInstance * town) : town(town) {}
 	TownDevelopmentInfo() : TownDevelopmentInfo(nullptr) {}
@@ -98,6 +100,8 @@ public:
 	static float calculateGoldPressure(TResource lockedGold, float armyCostGold, float economyDevelopmentCost, float freeGold, float dailyIncomeGold);
 	static TResources calculateDailyIncome(const std::vector<const CGObjectInstance *> & objects, const std::vector<const CGTownInstance *> & townInfos);
 	static void updateDwellings(TownDevelopmentInfo& developmentInfo, std::unique_ptr<ArmyManager>& armyManager, std::shared_ptr<CCallback>& cc);
+	static void addTownDevelopmentFallback(TownDevelopmentInfo & townInfo,
+		std::unique_ptr<ArmyManager> & armyManager, std::shared_ptr<CCallback> & cc);
 	static void updateOtherBuildings(TownDevelopmentInfo& developmentInfo, std::unique_ptr<ArmyManager>& armyManager, std::shared_ptr<CCallback>& cc);
 	static BuildingInfo getBuildingOrPrerequisite(
 		const CGTownInstance* town,

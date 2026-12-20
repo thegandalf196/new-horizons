@@ -38,6 +38,9 @@ public:
 	static const int VERSION_MAJOR_WITHOUT_MAGIC_OVERRIDE;
 	static const int VERSION_MAJOR_WITH_MAGIC_OVERRIDE;
 	static const int VERSION_MAJOR_WITH_PROTECTED_MOBILITY;
+	static const int VERSION_MAJOR_WITH_GOVERNOR_RESEARCH;
+	static const int VERSION_MAJOR_WITH_TOWN_SPECIALIZATIONS;
+	static const int VERSION_MAJOR_WITH_GOVERNOR_TERRAIN_PROTOTYPES;
 	static const int VERSION_MINOR;
 
 	static const std::string HEADER_FILE_NAME;
@@ -241,6 +244,8 @@ public:
 	JsonNode getFromArchive(const std::string & archiveFilename);
 
 private:
+	void readMapLayers(JsonDeserializer & handler);
+
 	CInputStream * buffer;
 	std::shared_ptr<CIOApi> ioApi;
 

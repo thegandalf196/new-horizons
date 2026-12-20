@@ -56,6 +56,48 @@
 		"blockDescriptionPropagation": true
 	},
 
+	"SIEGE_SORTIE":
+	{
+		"blockDescriptionPropagation": true
+	},
+
+	"RESISTANCE":
+	{
+		"graphics": {"subtypeIcons": {
+			"bonusSubtype.resistanceMelee": "NH_perk_shield_master_normal.png",
+			"bonusSubtype.resistanceRanged": "NH_perk_shield_master_normal.png",
+			"bonusSubtype.resistanceMagic": "NH_status_resistance_50.png"
+		}},
+		"description" : "Resistance ${val.signedBasisPoints}",
+		"subtypeDescriptions" : {
+			"bonusSubtype.resistanceMelee" : "Melee Resistance ${val.signedBasisPoints}",
+			"bonusSubtype.resistanceRanged" : "Ranged Resistance ${val.signedBasisPoints}",
+			"bonusSubtype.resistanceMagic" : "Magic Resistance ${val.signedBasisPoints}"
+		}
+	},
+
+	"RESISTANCE_PENETRATION":
+	{
+		"description" : "Resistance penetration ${val.signedBasisPoints}",
+		"subtypeDescriptions" : {
+			"bonusSubtype.resistanceMelee" : "Melee Resistance penetration ${val.signedBasisPoints}",
+			"bonusSubtype.resistanceRanged" : "Ranged Resistance penetration ${val.signedBasisPoints}",
+			"bonusSubtype.resistanceMagic" : "Magic Resistance penetration ${val.signedBasisPoints}"
+		}
+	},
+
+	"MAGIC_SHOT":
+	{
+		"graphics": {"icon": "NH_ability_magic_shot.png"},
+		"description" : "Magic Shot"
+	},
+
+	"SPELL_GROUNDING":
+	{
+		"graphics": {"icon": "NH_ability_spell_grounding.png"},
+		"description" : "Spell Grounding ${val}"
+	},
+
 	"BEFORE_BATTLE_REPOSITION":
 	{
 		"blockDescriptionPropagation": true
@@ -270,7 +312,7 @@
 	
 	"JOUSTING":
 	{
-		"graphics": {"icon": "NH_charge_icon.png"}
+		"graphics": {"icon": "NH_ability_charge.png"}
 	},
 
 	"KING":
@@ -533,7 +575,7 @@
 		"graphics": {"subtypeIcons": {
 			"spell.acidBreath": "NH_ability_acid_breath.png",
 			"spell.acidBreathDamage": "NH_ability_acid_breath.png",
-			"spell.dispelHelpful": "SPELLS.def:0:35"
+			"spell.dispelHelpful": "SPELLINT.def:0:36"
 		}}
 	},
 
@@ -559,7 +601,7 @@
 	"SPELL_LIKE_ATTACK":
 	{
 		"graphics": {"subtypeIcons": {
-			"spell.fireballAbility": "SPELLS.def:0:21"
+			"spell.fireballAbility": "SPELLINT.def:0:22"
 		}}
 	},
 
@@ -793,12 +835,13 @@
 	"MINIMUM_MORALE" : {},
 	"SPELL_DAMAGE_REDUCTION_BASIS_POINTS" : {
 		"graphics": {"icon": "NH_ability_magical_protection.png"},
-		"description" : "Magical Protection: ${val.basisPoints} less magical damage."
+		"description" : "{Magical Damage Reduction}\n${val.basisPoints} Magical Damage Reduction. Non-damaging magical effects still apply."
 	},
 	"PHYSICAL_DAMAGE_REDUCTION_BASIS_POINTS" : {
-		"description" : "Physical resistance: ${val.basisPoints} less physical damage."
+		"description" : "{Melee and Ranged Resistance}\n${val.basisPoints} Melee and Ranged Resistance."
 	},
 	"MAGICAL_DAMAGE_IMMUNITY": {
+		"graphics": {"icon": "NH_ability_spell_immunity.png"},
 		"description": "{Magical Damage Immunity}\nThis unit is immune to magical damage. Non-damaging magical effects remain applicable unless another ability prevents them."
 	},
 	"CANNOT_SHOOT": {
@@ -818,6 +861,7 @@
 		"description": "{Physical Defense}\nThis unit gains ${val} Creature Defense against physical attacks. This bonus does not reduce magical damage."
 	},
 	"NATIVE_RESISTANCE_REFLECTION": {
-		"description": "{Native Resistance Reflection}\nOn the ordinary resistance roll, this unit's native ${val}% Magic Resistance outcome is replaced by hostile-spell reflection, subject to normal eligibility and caps. This adds no Magic Resistance or independent chance. Illegal reflection is resisted; reflected spells cannot reflect again."
+		"graphics": {"icon": "NH_ability_magic_mirror.png"},
+		"description": "{Runic Endurance}\nHostile spell damage this stack's Magic Resistance keeps out is returned to the nearest enemy stack as magical damage, which that stack's Magic Resistance reduces. A returned hit is never returned again."
 	}
 }

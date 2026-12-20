@@ -36,6 +36,7 @@ private:
 	std::set<ObjectInstanceID> spellPointHeroes;
 	bool spellPointBonusGraphChanged = false;
 
+	void removeDefeatedHero(CGObjectInstance * obj, PlayerColor initiator);
 	void applyPrevalidatedRebalanceStacks(RebalanceStacks & pack);
 
 public:
@@ -52,6 +53,13 @@ public:
 
 	void visitSetResources(SetResources & pack) override;
 	void visitEstatesKingdomChanged(EstatesKingdomChanged & pack) override;
+	void visitRecordResidualLife(RecordResidualLife & pack) override;
+	void visitSetNewHorizonsSpellPractice(SetNewHorizonsSpellPractice & pack) override;
+	void visitCaravanUpdate(CaravanUpdate & pack) override;
+	void visitGovernorResearchChanged(GovernorResearchChanged & pack) override;
+	void visitGovernorProjectChanged(GovernorProjectChanged & pack) override;
+	void visitGovernorAllowanceSpent(GovernorAllowanceSpent & pack) override;
+	void visitSetElementalNexusMode(SetElementalNexusMode & pack) override;
 	void visitSetPrimarySkill(SetPrimarySkill & pack) override;
 	void visitSetHeroExperience(SetHeroExperience & pack) override;
 	void visitGiveStackExperience(GiveStackExperience & pack) override;
@@ -128,6 +136,7 @@ public:
 	void visitSetNewHorizonsSageGuildVisit(SetNewHorizonsSageGuildVisit & pack) override;
 	void visitSetNewHorizonsDiplomacyState(SetNewHorizonsDiplomacyState & pack) override;
 	void visitSetNewHorizonsDemonicReserve(SetNewHorizonsDemonicReserve & pack) override;
+	void visitLowerStackMarchLeft(LowerStackMarchLeft & pack) override;
 	void visitSetPortalDwellingSource(SetPortalDwellingSource & pack) override;
 	void visitEntitiesChanged(EntitiesChanged & pack) override;
 	void visitSetCommanderProperty(SetCommanderProperty & pack) override;
@@ -153,6 +162,8 @@ public:
 	void visitBattleAdverseRerollStateChanged(BattleAdverseRerollStateChanged & pack) override;
 	void visitBattleMoraleSuppressionStateChanged(BattleMoraleSuppressionStateChanged & pack) override;
 	void visitBattleRapidResponseStateChanged(BattleRapidResponseStateChanged & pack) override;
+	void visitBattleCartEffectStateChanged(BattleCartEffectStateChanged & pack) override;
+	void visitBattleStalemateStateChanged(BattleStalemateStateChanged & pack) override;
 	void visitBattleReducedExtraActivationStateChanged(BattleReducedExtraActivationStateChanged & pack) override;
 	void visitSetElementalAttunementState(SetElementalAttunementState & pack) override;
 	void visitSetSpellResponseState(SetSpellResponseState & pack) override;
@@ -175,7 +186,7 @@ class DLL_LINKAGE BattleStatePackVisitor final : public ICPackVisitor
 	IBattleState & battleState;
 public:
 	void visitBattleNormalActivationCompleted(BattleNormalActivationCompleted & pack) override;
-	BattleStatePackVisitor(IBattleState & battleState)
+	explicit BattleStatePackVisitor(IBattleState & battleState)
 		:battleState(battleState)
 	{}
 
@@ -191,6 +202,8 @@ public:
 	void visitBattleAdverseRerollStateChanged(BattleAdverseRerollStateChanged & pack) override;
 	void visitBattleMoraleSuppressionStateChanged(BattleMoraleSuppressionStateChanged & pack) override;
 	void visitBattleRapidResponseStateChanged(BattleRapidResponseStateChanged & pack) override;
+	void visitBattleCartEffectStateChanged(BattleCartEffectStateChanged & pack) override;
+	void visitBattleStalemateStateChanged(BattleStalemateStateChanged & pack) override;
 	void visitBattleReducedExtraActivationStateChanged(BattleReducedExtraActivationStateChanged & pack) override;
 	void visitSetElementalAttunementState(SetElementalAttunementState & pack) override;
 	void visitSetSpellResponseState(SetSpellResponseState & pack) override;

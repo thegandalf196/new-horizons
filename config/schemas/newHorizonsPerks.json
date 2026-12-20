@@ -51,7 +51,7 @@
 	"oneOf": [
 		{
 			"required": ["commandPolicyVersion"],
-			"not": {"anyOf": [{"required": ["commandAuthorityPolicy"]}, {"required": ["warfarePolicyVersion"]}]},
+			"not": {"anyOf": [{"required": ["commandAuthorityPolicy"]}, {"required": ["warfarePolicyVersion"]}, {"required": ["warcastPolicy"]}, {"required": ["quartermasterPolicy"]}]},
 			"properties": {
 				"skills": {"minProperties": 31, "maxProperties": 31, "not": {"required": ["new-horizons:authority"]}},
 				"necromancyPolicy": {"not": {"properties": {"version": {"enum": [3]}}}}
@@ -59,26 +59,45 @@
 		},
 		{
 			"required": ["commandAuthorityPolicy", "warfarePolicyVersion", "necromancyPolicy"],
+			"not": {"anyOf": [{"required": ["commandPolicyVersion"]}, {"required": ["warcastPolicy"]}, {"required": ["quartermasterPolicy"]}]},
+			"properties": {
+				"skills": {"minProperties": 32, "maxProperties": 32, "required": ["new-horizons:authority"], "not": {"required": ["new-horizons:warcast"]}},
+				"necromancyPolicy": {"properties": {"version": {"enum": [2, 3, 4]}}}
+			}
+		},
+		{
+			"required": ["commandAuthorityPolicy", "warcastPolicy", "warfarePolicyVersion", "necromancyPolicy"],
+			"not": {"anyOf": [{"required": ["commandPolicyVersion"]}, {"required": ["quartermasterPolicy"]}]},
+			"properties": {
+				"skills": {"minProperties": 33, "maxProperties": 33, "required": ["new-horizons:authority", "new-horizons:warcast"], "not": {"required": ["new-horizons:quartermaster"]}},
+				"necromancyPolicy": {"properties": {"version": {"enum": [2, 3, 4]}}}
+			}
+		},
+		{
+			"required": ["commandAuthorityPolicy", "warcastPolicy", "quartermasterPolicy", "warfarePolicyVersion", "necromancyPolicy"],
 			"not": {"required": ["commandPolicyVersion"]},
 			"properties": {
-				"skills": {"minProperties": 32, "maxProperties": 32, "required": ["new-horizons:authority"]},
+				"skills": {"minProperties": 34, "maxProperties": 34, "required": ["new-horizons:authority", "new-horizons:warcast", "new-horizons:quartermaster"]},
 				"necromancyPolicy": {"properties": {"version": {"enum": [2, 3, 4]}}}
 			}
 		}
 	],
 	"properties": {
 		"fourOfferProgressionVersion": {"type": "integer", "enum": [1], "description": "Four fixed weighted groups offer a Skill or a perk using raw class weights. Perk progression policy 2 requires one Basic, one Advanced and one Expert perk in order. Historical policy 1 retains its original tier eligibility."},
-		"estatesPolicyVersion": {"type": "integer", "enum": [1], "description": "Revised Estates catalogue and captured economy effects; absence retains the entire historical catalogue and effects."},
+		"spellcraftPolicyVersion": {"type": "integer", "enum": [2], "description": "Captured2 makes Precise Casting halve the target's resistance chance; absence retains the historical friendly area-centre protection."},
+		"estatesPolicyVersion": {"type": "integer", "enum": [1, 2, 3], "description": "Revised Estates catalogue and captured economy effects; 2 additionally lets every owned hero act as a 500 Gold steward (1,000 with Stewardship); 3 keeps stewards only as governors (none without Governors) and makes Stewardship raise Hall Gold by 20%. Absence retains the entire historical catalogue and effects."},
 		"commandAuthorityPolicy": {"$ref": "#/definitions/commandAuthorityPolicy"},
+		"warcastPolicy": {"type": "object", "additionalProperties": false, "required": ["version"], "properties": {"version": {"type": "integer", "enum": [1]}}, "description": "Captured1 adds the Warcasting Skill (new-horizons:warcast) as the 33rd Skill. Absence keeps the 32-Skill roster; never inject it into an old capture."},
+		"quartermasterPolicy": {"type": "object", "additionalProperties": false, "required": ["version"], "properties": {"version": {"type": "integer", "enum": [1]}}, "description": "Captured1 adds the Quartermaster Skill (new-horizons:quartermaster) as the 34th Skill, with Supply scaling the Tent and Cart. Absence keeps the 33-Skill roster; only the load-time Beta 12 upgrade adds it to an old capture."},
 		"warfarePolicyVersion": {"type": "integer", "enum": [1]},
 		"unifiedSkillProgressionVersion": {"type": "integer", "enum": [1], "description": "One full eligible tier choice immediately follows every acquired Skill rank. Historical random perk-offer limits do not truncate that pool."},
-		"elementalAttunementPolicy": {"type": "object", "additionalProperties": false, "required": ["version"], "properties": {"version": {"type": "integer", "enum": [1]}}, "description": "Current deterministic Conflux Attunement and revised perk meanings; a full active registry requires version 1."},
+		"elementalAttunementPolicy": {"type": "object", "additionalProperties": false, "required": ["version"], "properties": {"version": {"type": "integer", "enum": [1, 2]}}, "description": "Conflux faction Skill meanings: 1 is spell-cast Attunement, 2 is Elemental Tides; a full active registry requires a version."},
 		"commandPolicyVersion": {"type": "integer", "enum": [1], "description": "Current finite-Command perk meanings; a full active registry must carry version 1."},
 		"metamagicPolicy": {
-			"oneOf": [{"$ref": "#/definitions/metamagicPolicyV3"}, {"$ref": "#/definitions/metamagicPolicyV4"}, {"$ref": "#/definitions/metamagicPolicyV5"}, {"$ref": "#/definitions/metamagicPolicyV6"}]
+			"oneOf": [{"$ref": "#/definitions/metamagicPolicyV3"}, {"$ref": "#/definitions/metamagicPolicyV4"}, {"$ref": "#/definitions/metamagicPolicyV5"}, {"$ref": "#/definitions/metamagicPolicyV6"}, {"$ref": "#/definitions/metamagicPolicyV7"}]
 		},
 		"divineMandatePolicy": {
-			"oneOf": [{"$ref": "#/definitions/passiveFactionSkillPolicyV2"}, {"$ref": "#/definitions/consecratedArmsPolicyV3"}]
+			"oneOf": [{"$ref": "#/definitions/passiveFactionSkillPolicyV2"}, {"$ref": "#/definitions/consecratedArmsPolicyV3"}, {"$ref": "#/definitions/consecratedArmsPolicyV4"}]
 		},
 		"demonicGatingPolicy": {"$ref": "#/definitions/passiveFactionSkillPolicyV2"},
 		"bloodragePolicy": {"$ref": "#/definitions/passiveFactionSkillPolicyV2"},
@@ -91,7 +110,8 @@
 		"rulesetVersion": {"type": "integer", "enum": [1, 2]},
 		"offerWeightPolicyVersion": {"type": "integer", "enum": [1, 2], "description": "Captured weighting:1 full per-perk raw weights;2 normalized parent-first offers. Without an independent progression marker,2 retains historical same-tier selections."},
 		"perkProgressionPolicyVersion": {"type": "integer", "enum": [1, 2], "not": {"type": "null"}, "description": "Captured1 preserves historical four-offer eligibility. Captured2 requires exactly one Basic, Advanced and Expert perk in order, including four-offer choices. Both require weight policy2 and one offered alternative per parent. Absence preserves historical progression."},
-		"sylvanTacticsPolicy": {"type": "integer", "enum": [1, 2, 3], "not": {"type": "null"}, "description": "Captured1 retains the movement/Waiting Sylvan Tactics pool;2 selects the Rampart creature-family pool;3 selects the mixed tactical pool. Absence preserves historical Sylvan Luck definitions and effects; never inject installed defaults into an old capture."},
+		"supportMachinePolicy": {"type": "integer", "enum": [2], "not": {"type": "null"}, "description": "Captured policy 2 doubles Cart and Tent hit markers and removes two per melee strike or one per ranged strike or direct damaging spell. Absence preserves historical marker rules."},
+		"sylvanTacticsPolicy": {"type": "integer", "enum": [1, 2, 3, 4, 5, 6], "not": {"type": "null"}, "description": "Captured policy 1 retains movement and Waiting tactics. Policy 2 selects the Rampart creature-family pool. Policy 3 selects the mixed tactical pool. Policy 4 revises Dappled Cover, Quick Redeployment and Hunting Pack. Policy 5 selects the Ambush roster with Concealment on Wait, Forest Cover, Startle and Apex Predator. Policy 6 keeps that roster and grants Fleetfoot after each Wait, through the resumed activation. Absence preserves historical Sylvan Luck definitions and effects. Never inject installed defaults into an old capture."},
 		"necromancyPolicy": {"$ref": "#/definitions/necromancyPolicy"},
 		"perkOfferNormalization": {
 			"type": "object", "not": {"type": "null"}, "additionalProperties": false,
@@ -110,7 +130,7 @@
 		"skills": {
 			"type": "object",
 			"minProperties": 31,
-			"maxProperties": 32,
+			"maxProperties": 34,
 			"additionalProperties": {"$ref": "#/definitions/skill"},
 			"properties": {
 				"new-horizons:discipline": {
@@ -237,6 +257,7 @@
 											"description": {"type": "string", "minLength": 1},
 											"details": {"type": "string", "minLength": 1},
 											"effect": {"$ref": "#/definitions/effect"},
+											"effects": {"$ref": "#/definitions/perkEffects"},
 											"mechanics": {
 												"type": "object",
 												"additionalProperties": false,
@@ -274,7 +295,8 @@
 											"requires": {"type": "string", "enum": ["basic", "advanced", "expert"]},
 											"description": {"type": "string", "minLength": 1},
 											"details": {"type": "string", "minLength": 1},
-											"effect": {"$ref": "#/definitions/effect"}
+											"effect": {"$ref": "#/definitions/effect"},
+											"effects": {"$ref": "#/definitions/perkEffects"}
 										},
 										"not": {"required": ["id"], "properties": {"id": {"enum": ["new-horizons:chaosMagic.mindbreaker"]}}}
 									}
@@ -407,6 +429,7 @@
 											"description": {"type": "string", "minLength": 1},
 											"details": {"type": "string", "minLength": 1},
 											"effect": {"$ref": "#/definitions/effect"},
+											"effects": {"$ref": "#/definitions/perkEffects"},
 											"mechanics": {
 												"type": "object",
 												"additionalProperties": false,
@@ -444,7 +467,8 @@
 											"requires": {"type": "string", "enum": ["basic", "advanced", "expert"]},
 											"description": {"type": "string", "minLength": 1},
 											"details": {"type": "string", "minLength": 1},
-											"effect": {"$ref": "#/definitions/effect"}
+											"effect": {"$ref": "#/definitions/effect"},
+											"effects": {"$ref": "#/definitions/perkEffects"}
 										},
 										"not": {"required": ["id"], "properties": {"id": {"enum": ["new-horizons:lightMagic.sanctuaryKeeper"]}}}
 									}
@@ -458,6 +482,14 @@
 	},
 	"definitions": {
 		"commandAuthorityPolicy": {
+			"type": "object", "additionalProperties": false,
+			"required": ["version"], "properties": {"version": {"type": "integer", "enum": [1]}}
+		},
+		"warcastPolicy": {
+			"type": "object", "additionalProperties": false,
+			"required": ["version"], "properties": {"version": {"type": "integer", "enum": [1]}}
+		},
+		"quartermasterPolicy": {
 			"type": "object", "additionalProperties": false,
 			"required": ["version"], "properties": {"version": {"type": "integer", "enum": [1]}}
 		},
@@ -746,7 +778,18 @@
 				"requires": {"type": "string", "enum": ["basic", "advanced", "expert"]},
 				"description": {"type": "string", "minLength": 1},
 				"details": {"type": "string", "minLength": 1},
-				"effect": {"$ref": "#/definitions/effect"}
+				"effect": {"$ref": "#/definitions/effect"},
+				"effects": {"$ref": "#/definitions/perkEffects"}
+			}
+		},
+		"perkEffects": {
+			"type": "object",
+			"additionalProperties": {
+				"type": "object",
+				"required": ["type"],
+				"properties": {
+					"type": { "type": "string", "minLength": 1 }
+				}
 			}
 		},
 		"skill": {
@@ -842,6 +885,8 @@
 		"metamagicPolicyV4": {"type": "object", "additionalProperties": false, "required": ["version", "removalChancePercent", "damagePerMana", "restorationPerMana", "halonRemovalChanceBonusPercent"], "properties": {"version": {"type": "integer", "enum": [4]}, "removalChancePercent": {"type": "array", "minItems": 4, "maxItems": 4, "additionalItems": false, "items": [{"type": "integer", "enum": [0]}, {"type": "integer", "enum": [20]}, {"type": "integer", "enum": [30]}, {"type": "integer", "enum": [40]}]}, "damagePerMana": {"type": "integer", "enum": [10]}, "restorationPerMana": {"type": "integer", "enum": [15]}, "halonRemovalChanceBonusPercent": {"type": "integer", "enum": [5]}}},
 		"metamagicPolicyV5": {"type": "object", "additionalProperties": false, "required": ["version", "removalChancePercent", "damagePerMana", "restorationPerMana", "halonRemovalChanceBonusPercent", "arcaneOverflowPercentByRank"], "properties": {"version": {"type": "integer", "enum": [5]}, "removalChancePercent": {"type": "array", "minItems": 4, "maxItems": 4, "additionalItems": false, "items": [{"type": "integer", "enum": [0]}, {"type": "integer", "enum": [20]}, {"type": "integer", "enum": [30]}, {"type": "integer", "enum": [40]}]}, "damagePerMana": {"type": "integer", "enum": [10]}, "restorationPerMana": {"type": "integer", "enum": [15]}, "halonRemovalChanceBonusPercent": {"type": "integer", "enum": [5]}, "arcaneOverflowPercentByRank": {"type": "array", "minItems": 4, "maxItems": 4, "additionalItems": false, "description": "Arcane Overflow percentage by Skill rank: none, Basic, Advanced, Expert.", "items": [{"type": "integer", "enum": [0]}, {"type": "integer", "enum": [25]}, {"type": "integer", "enum": [50]}, {"type": "integer", "enum": [75]}]}}},
 		"metamagicPolicyV6": {"type": "object", "additionalProperties": false, "required": ["version", "removalChancePercent", "damagePerMana", "restorationPerMana", "halonRemovalChanceBonusPercent", "arcaneOverflowPercentByRank", "friendlyDamageReductionPercentByRank", "debuffRetryChancePercentByRank"], "properties": {"version": {"type": "integer", "enum": [6]}, "removalChancePercent": {"type": "array", "minItems": 4, "maxItems": 4, "additionalItems": false, "items": [{"type": "integer", "enum": [0]}, {"type": "integer", "enum": [20]}, {"type": "integer", "enum": [30]}, {"type": "integer", "enum": [40]}]}, "damagePerMana": {"type": "integer", "enum": [10]}, "restorationPerMana": {"type": "integer", "enum": [15]}, "halonRemovalChanceBonusPercent": {"type": "integer", "enum": [5]}, "arcaneOverflowPercentByRank": {"type": "array", "minItems": 4, "maxItems": 4, "additionalItems": false, "items": [{"type": "integer", "enum": [0]}, {"type": "integer", "enum": [30]}, {"type": "integer", "enum": [45]}, {"type": "integer", "enum": [60]}]}, "friendlyDamageReductionPercentByRank": {"type": "array", "minItems": 4, "maxItems": 4, "additionalItems": false, "items": [{"type": "integer", "enum": [0]}, {"type": "integer", "enum": [30]}, {"type": "integer", "enum": [45]}, {"type": "integer", "enum": [60]}]}, "debuffRetryChancePercentByRank": {"type": "array", "minItems": 4, "maxItems": 4, "additionalItems": false, "items": [{"type": "integer", "enum": [0]}, {"type": "integer", "enum": [30]}, {"type": "integer", "enum": [45]}, {"type": "integer", "enum": [60]}]}}},
-		"consecratedArmsPolicyV3": {"type": "object", "additionalProperties": false, "required": ["version", "potencyFaithBonusByRank", "ferventInvocationAdditionalFaith"], "properties": {"version": {"type": "integer", "enum": [3]}, "potencyFaithBonusByRank": {"type": "array", "minItems": 4, "maxItems": 4, "additionalItems": false, "items": [{"type": "integer", "enum": [0]}, {"type": "integer", "enum": [0]}, {"type": "integer", "enum": [50]}, {"type": "integer", "enum": [100]}]}, "ferventInvocationAdditionalFaith": {"type": "integer", "enum": [100]}}}
+		"metamagicPolicyV7": {"type": "object", "additionalProperties": false, "description": "Metamagic 6 (Double Cast). Values are authored data; admission also requires non-decreasing ranked uses.", "required": ["version", "usesPerCombatByRank", "followUpMustDiffer", "halonAdditionalUses", "arcaneWardSpellPowerMultiplier", "manaSiphonMana", "deepReservesAdditionalUses", "formulaReserveMana", "arcaneCycleRoundInterval", "afterglowAdditionalRounds", "crescendoSpellPowerPerSpentUse", "cleansingWeaveEffects", "grandWeavingAdditionalUses", "spellstormManaReductionPercent", "spellstormDoubleCastThreshold"], "properties": {"version": {"type": "integer", "enum": [7]}, "usesPerCombatByRank": {"type": "array", "minItems": 4, "maxItems": 4, "additionalItems": false, "description": "Double-cast uses per combat: none, Basic, Advanced, Expert.", "items": [{"type": "integer", "enum": [0]}, {"type": "integer", "minimum": 1, "maximum": 5}, {"type": "integer", "minimum": 1, "maximum": 5}, {"type": "integer", "minimum": 1, "maximum": 5}]}, "followUpMustDiffer": {"type": "boolean"}, "halonAdditionalUses": {"type": "integer", "minimum": 0, "maximum": 3}, "arcaneWardSpellPowerMultiplier": {"type": "integer", "minimum": 0, "maximum": 20}, "manaSiphonMana": {"type": "integer", "minimum": 0, "maximum": 20}, "deepReservesAdditionalUses": {"type": "integer", "minimum": 0, "maximum": 3}, "formulaReserveMana": {"type": "integer", "minimum": 0, "maximum": 20}, "arcaneCycleRoundInterval": {"type": "integer", "minimum": 1, "maximum": 10}, "afterglowAdditionalRounds": {"type": "integer", "minimum": 0, "maximum": 3}, "crescendoSpellPowerPerSpentUse": {"type": "integer", "minimum": 0, "maximum": 20}, "cleansingWeaveEffects": {"type": "integer", "minimum": 0, "maximum": 5}, "grandWeavingAdditionalUses": {"type": "integer", "minimum": 0, "maximum": 5}, "spellstormManaReductionPercent": {"type": "integer", "minimum": 0, "maximum": 90}, "spellstormDoubleCastThreshold": {"type": "integer", "minimum": 1, "maximum": 10}}},
+		"consecratedArmsPolicyV3": {"type": "object", "additionalProperties": false, "required": ["version", "potencyFaithBonusByRank", "ferventInvocationAdditionalFaith"], "properties": {"version": {"type": "integer", "enum": [3]}, "potencyFaithBonusByRank": {"type": "array", "minItems": 4, "maxItems": 4, "additionalItems": false, "items": [{"type": "integer", "enum": [0]}, {"type": "integer", "enum": [0]}, {"type": "integer", "enum": [50]}, {"type": "integer", "enum": [100]}]}, "ferventInvocationAdditionalFaith": {"type": "integer", "enum": [100]}}},
+		"consecratedArmsPolicyV4": {"type": "object", "additionalProperties": false, "description": "Consecrated Arms 4 (Chosen Prayers): version 3 values plus the chosen-prayer marker.", "required": ["version", "potencyFaithBonusByRank", "ferventInvocationAdditionalFaith", "chosen"], "properties": {"version": {"type": "integer", "enum": [4]}, "potencyFaithBonusByRank": {"type": "array", "minItems": 4, "maxItems": 4, "additionalItems": false, "items": [{"type": "integer", "enum": [0]}, {"type": "integer", "enum": [0]}, {"type": "integer", "enum": [50]}, {"type": "integer", "enum": [100]}]}, "ferventInvocationAdditionalFaith": {"type": "integer", "enum": [100]}, "chosen": {"type": "boolean", "enum": [true]}}}
 	}
 }

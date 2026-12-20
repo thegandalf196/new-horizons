@@ -4,6 +4,11 @@
  */
 #include "StdInc.h"
 #include "NewHorizonsAerialSupremacyFixture.h"
+#include "../../../lib/battle/AttackForecastScope.h"
+#include "../../../lib/battle/CObstacleInstance.h"
+#include "../../../lib/battle/CPlayerBattleCallback.h"
+#include "../../../lib/battle/engagement/Engagement.h"
+#include "../../../lib/networkPacks/PacksForClientBattle.h"
 
 TEST_F(NewHorizonsAerialSupremacyBattleTest, OrdinaryCounterKeepsOriginAndUsesOneExistingRetaliation)
 {
@@ -141,4 +146,89 @@ TEST_F(NewHorizonsAerialSupremacyBattleTest, ShooterFootprintMustBeWithinRangeEv
 	ASSERT_TRUE(reach.accessibility.accessibleForMovementEndpoint(adjacent, griffin->doubleWide(), griffin->unitSide()));
 	EXPECT_FALSE(newHorizonsAerialSupremacy::prepare(*battle(), griffin, shooter));
 	EXPECT_EQ(griffin->aerialRetaliationRound, -1);
+}
+
+TEST_F(NewHorizonsAerialSupremacyBattleTest, AVolleyForecastReadsNoHiddenObstacleAndKeepsTheFlightsPlace)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare());
+	const CPlayerBattleCallback view(battle(), PlayerColor(0));
+	const auto before = battle::engagement::rangedEngagement(view, *shooter, *griffin);
+	// The Griffins' side lays hidden Quicksand beside the archer, where a flight could land.
+	SpellCreatedObstacle quicksand;
+	quicksand.uniqueID = 7101;
+	quicksand.ID = SpellID::QUICKSAND;
+	quicksand.pos = BattleHex(6, 5);
+	quicksand.casterSide = BattleSide::DEFENDER;
+	quicksand.turnsRemaining = 3;
+	quicksand.spellLevel = 1;
+	quicksand.casterSpellPower = 1;
+	quicksand.casterPowerDivisor = 1;
+	quicksand.passable = true;
+	quicksand.trap = true;
+	quicksand.hidden = true;
+	quicksand.customSize.insert(quicksand.pos);
+	BattleObstaclesChanged packet;
+	packet.battleID = battle()->getBattleID();
+	packet.change = ObstacleChanges(quicksand.uniqueID, BattleChanges::EOperation::ADD);
+	quicksand.toInfo(packet.change);
+	gameHandler->sendAndApply(packet);
+	const auto after = battle::engagement::rangedEngagement(view, *shooter, *griffin);
+	EXPECT_EQ(after.blows, before.blows);
+	EXPECT_EQ(after.unsupported, before.unsupported);
+	// Inside a forecast the archer's player still reaches the Griffins' moves from its own side,
+	// so it neither reads their hidden obstacles nor asks for them (which would log a warning).
+	{
+		const AttackForecastScope forecastScope;
+		EXPECT_EQ(view.getReachability(griffin).params.perspective, BattleSide::ATTACKER);
+	}
+	// The flight keeps its place in the volley even where it cannot fly yet: a shot may clear
+	// its way. Such a volley is not walked.
+	EXPECT_EQ(after.unsupported, "Aerial Supremacy");
+	EXPECT_TRUE(std::ranges::any_of(after.blows, [this](const auto & blow)
+		{ return blow.role == battle::engagement::BlowRole::RANGED_RETALIATION && blow.actor == griffin->unitId(); }));
+}
+
+TEST_F(NewHorizonsAerialSupremacyBattleTest, AFlightTheOpeningShotClearsStillAnswersIt)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare());
+	// Magogs ringed by their own stacks, one of them a single Peasant. Their fireball at Griffins
+	// two hexes away burns the Peasant, and the Griffins fly in where it stood.
+	BattleUnitsChanged swap;
+	swap.battleID = battle()->getBattleID();
+	swap.changedStacks.emplace_back(shooter->unitId(), UnitChanges::EOperation::REMOVE);
+	gameHandler->sendAndApply(swap);
+	const BattleHex centre(5, 5);
+	const BattleHex landing(6, 5);
+	shooter = addStack(BattleSide::ATTACKER, creatureByName("core:magog"), centre, 20);
+	ASSERT_TRUE(shooter);
+	forceMaximumDamage(shooter);
+	shooter->addNewBonus(std::make_shared<Bonus>(BonusDuration::ONE_BATTLE,
+		BonusType::NO_MORALE, BonusSource::OTHER, 1, BonusSourceID()));
+	battle()->moveUnit(griffin->unitId(), BattleHex(7, 5));
+	ASSERT_EQ(BattleHex::getDistance(griffin->getPosition(), centre), 2);
+	for(const auto & hex : centre.getNeighbouringTiles())
+		if(hex != landing)
+			ASSERT_TRUE(addStack(BattleSide::ATTACKER, creatureByName("core:swordsman"), hex, 500));
+	const auto open = newHorizonsAerialSupremacy::prepare(*battle(), griffin, shooter);
+	ASSERT_TRUE(open) << "the Griffins could fly to the one free side";
+	ASSERT_EQ(open->landing, landing);
+	const auto * peasant = addStack(BattleSide::ATTACKER, creatureByName("core:peasant"), landing, 1);
+	ASSERT_TRUE(peasant);
+	ASSERT_FALSE(newHorizonsAerialSupremacy::prepare(*battle(), griffin, shooter)) << "no free side before the shot";
+	// The volley keeps the flight's place, though it cannot fly yet.
+	const auto described = battle::engagement::rangedEngagement(*battle(), *shooter, *griffin);
+	EXPECT_TRUE(std::ranges::any_of(described.blows, [this](const auto & blow)
+		{ return blow.role == battle::engagement::BlowRole::RANGED_RETALIATION && blow.actor == griffin->unitId(); }));
+	const auto origin = griffin->getPosition();
+	ASSERT_TRUE(shoot());
+	EXPECT_FALSE(peasant->alive());
+	ASSERT_EQ(server.attacks.size(), 2u);
+	EXPECT_TRUE(server.attacks.front().shot());
+	EXPECT_EQ(server.attacks.front().stackAttacking, shooter->unitId());
+	const auto & answer = server.attacks.back();
+	EXPECT_TRUE(answer.counter());
+	EXPECT_EQ(answer.stackAttacking, griffin->unitId());
+	ASSERT_TRUE(answer.aerialExcursion);
+	EXPECT_EQ(answer.aerialExcursion->landing, landing);
+	EXPECT_EQ(griffin->getPosition(), origin);
 }

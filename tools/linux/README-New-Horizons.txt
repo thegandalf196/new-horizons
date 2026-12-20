@@ -17,8 +17,27 @@ Version track chooses between Stable and Beta. Beta installs experimental
 releases (GitHub prereleases) beside the stable version; Play then starts the
 beta. Beta keeps its own profile, new-horizons-play-beta, so its saves and
 settings never mix with stable ones. It uses your stable Heroes III folder
-until you choose another one for beta with Original game files. Switch back to
-Stable at any time; the stable version and its saves are unchanged.
+until you choose another one for beta with Original game files. Its first
+start copies your stable saves into the new beta profile (betas read older
+saves); the stable saves stay where they are. Switch back to Stable at any
+time; the stable version and its saves are unchanged. Beta offers only betas
+and release candidates (0.94.0-beta.3 shows as 0.94.0 Beta 3, 0.94.0-rc.1 as
+0.94.0 Release Candidate 1): a stable release, even one promoted from a beta,
+appears on the Stable track only, and a beta player waits for the next beta.
+Launchers of 0.93.x and older cannot see suffixed versions; download
+0.94.0-beta.1 once by hand to move to them.
+
+A beta download (a GitHub prerelease) opens on the Beta track, plays the beta
+profile and checks for newer betas. Its Stable track starts empty and offers
+the latest stable release, even when that is older than the beta; installing
+it leaves the beta unchanged.
+
+What's new shows the release notes of the installed version on the selected
+track and of the update on offer, as plain text. It reuses the update check;
+offline it shows the notes in CHANGELOG-New-Horizons.md beside the game.
+
+The launcher writes a diagnostic session log to
+~/.local/state/new-horizons/launcher.log; failed checks name it in the status.
 
 The declared SDL3/image/mixer/ttf providers are included beside the executable
 under their incoming SONAME filenames. BUILD-IDENTITY.json records their exact
@@ -79,10 +98,9 @@ Saves are stored in <profile>/data/new-horizons/Saves. Earlier releases used
 <profile>/data/vcmi/Saves; those files are not moved or deleted.
 
 SAVE COMPATIBILITY
-The current and minimum accepted save format is 1164. Earlier saves are rejected before payload
-loading, not converted, rewritten or deleted. Keep your old save files and backups;
-use the matching older version to continue those games. Copying an old save into
-the new directory does not make it compatible.
+The current save format is 1165 and the minimum accepted format is 1164. A 1164
+world starts with an empty caravan list when loaded. To continue a save from an
+earlier format, keep the original file and use the matching older game version.
 
 Consult the release notes for acceptance evidence and known limitations.
 Numerical balance remains provisional; Linux checks do not establish native

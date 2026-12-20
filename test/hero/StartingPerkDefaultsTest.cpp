@@ -1,5 +1,7 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
+#include "../OriginalDataRequirement.h"
+#include "../server/LegacyEstatesCapture.h"
 #include "../PerkStateFixture.h"
 #include "../mock/TinyMapGameTest.h"
 #include "../../lib/entities/hero/HeroStartingProjection.h"
@@ -11,6 +13,7 @@
 #include "../../lib/serializer/CMemorySerializer.h"
 #include "../../lib/gameState/TavernHeroesPool.h"
 #include <map>
+#include <tuple>
 
 namespace
 {
@@ -24,9 +27,17 @@ PerkState freshPerks()
 	return result;
 }
 JsonNode development() { return JsonNode(JsonPath::builtin("config/newHorizonsHeroes")); }
+// Policies before version 4 predate Cuthbert's three-Skill Castle start.
+void restoreTwoSkillCuthbert(JsonNode & starts)
+{
+	auto & skills = starts["startingDevelopmentProfiles"]["core:cuthbert"]["skills"].Vector();
+	skills.pop_back();
+	skills.back()["skill"].String() = "new-horizons:spellcraft";
+}
 JsonNode skillsOnlyDevelopment()
 {
 	auto result = development();
+	restoreTwoSkillCuthbert(result["startingSkills"]);
 	result["startingSkills"]["startingPerksPolicyVersion"].Integer() = 3;
 	result["startingSkills"].Struct().erase("startingPerkProfiles");
 	return result;
@@ -48,6 +59,7 @@ JsonNode historicalDevelopment(int version)
 {
 	auto result = development();
 	auto & starts = result["startingSkills"];
+	restoreTwoSkillCuthbert(starts);
 	starts["startingPerksPolicyVersion"].Integer() = version;
 	starts.Struct().erase("startingPerkProfiles");
 	const auto perks = freshPerks().getRules();
@@ -80,6 +92,7 @@ protected:
 
 TEST(StartingPerkDefaults, SkillsOnlyCustomRanksNeverBackfillAnyTier)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	auto perks = freshPerks();
 	initializeStartingHeroPerks(perks, skillsOnlyDevelopment(), HeroTypeID::NONE, {}, {}, authorityExpert);
 	EXPECT_TRUE(perks.getSelected().empty());
@@ -89,6 +102,7 @@ TEST(StartingPerkDefaults, SkillsOnlyCustomRanksNeverBackfillAnyTier)
 
 TEST(StartingPerkDefaults, SkillsOnlyCreationIgnoresPrototypeAndProfilePerkPreferences)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	auto perks = freshPerks();
 	const auto pool = perks.candidatesForSkillTier(AUTHORITY, 1);
 	ASSERT_GE(pool.size(), 2);
@@ -99,6 +113,7 @@ TEST(StartingPerkDefaults, SkillsOnlyCreationIgnoresPrototypeAndProfilePerkPrefe
 
 TEST(StartingPerkDefaults, SkillsOnlyInitializationNeverChangesEarnedSelections)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	auto perks = freshPerks();
 	const auto choice = perks.candidatesForSkillTier(AUTHORITY, 1).front().selection;
 	perks.select(choice.skillId, choice.perkId, 1);
@@ -114,6 +129,7 @@ TEST(StartingPerkDefaults, SkillsOnlyInitializationNeverChangesEarnedSelections)
 
 TEST(StartingPerkDefaults, HistoricalPoliciesRetainExplicitCompletionAndCodecIdentity)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	for(int version : {1, 2})
 	{
 		auto rules = historicalDevelopment(version);
@@ -134,20 +150,28 @@ TEST(StartingPerkDefaults, HistoricalPoliciesRetainExplicitCompletionAndCodecIde
 
 TEST(StartingPerkDefaults, EveryRegisteredAuthoredProjectionHasTwoBasicSkillsOnePerkAndSpellbook)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	const auto configured = context();
 	const auto & profiles = configured.development["startingSkills"]["startingDevelopmentProfiles"].Struct();
-	ASSERT_EQ(profiles.size(), 163);
+	ASSERT_EQ(profiles.size(), 164);
 	for(const auto & [identity, authored] : profiles)
 	{
 		SCOPED_TRACE(identity);
 		const auto * hero = HeroTypeID(HeroTypeID::decode(identity)).toHeroType();
 		ASSERT_NE(hero, nullptr);
 		const auto projection = projectStartingHero(*hero, configured);
-		ASSERT_EQ(projection.skills.size(), 2);
+		const bool threeSkills = usesThreeSkillStart(configured.development["startingSkills"], identity);
+		EXPECT_EQ(threeSkills, identity == "core:cuthbert"); // The one deliberate exception.
+		ASSERT_EQ(projection.skills.size(), threeSkills ? 3 : 2);
 		EXPECT_NE(projection.skills[0].first, projection.skills[1].first);
 		for(const auto & [skill, rank] : projection.skills) EXPECT_EQ(rank, MasteryLevel::BASIC);
-		ASSERT_EQ(projection.perks.size(), 1);
 		EXPECT_TRUE(projection.spellBook);
+		if(threeSkills)
+		{
+			EXPECT_TRUE(projection.perks.empty());
+			continue;
+		}
+		ASSERT_EQ(projection.perks.size(), 1);
 		const auto & expected = configured.development["startingSkills"]["startingPerkProfiles"][identity].Vector().front();
 		EXPECT_EQ(projection.perks.front().skillId, expected["skill"].String());
 		EXPECT_EQ(projection.perks.front().perkId, expected["perk"].String());
@@ -156,17 +180,20 @@ TEST(StartingPerkDefaults, EveryRegisteredAuthoredProjectionHasTwoBasicSkillsOne
 
 TEST(StartingPerkDefaults, AstralHasBasicSpellcraftMetamagicAndOneAuthoredPerk)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	const auto id = HeroTypeID(HeroTypeID::decode("core:astral"));
 	const auto view = projectStartingHero(*id.toHeroType(), context());
+	// The Faction Skill (Metamagic) is listed first.
 	EXPECT_EQ(view.skills, (std::vector<std::pair<SecondarySkill, ui8>>{
-		{SecondarySkill(SecondarySkill::decode("new-horizons:spellcraft")), MasteryLevel::BASIC},
-		{SecondarySkill(SecondarySkill::decode("new-horizons:metamagic")), MasteryLevel::BASIC}}));
+		{SecondarySkill(SecondarySkill::decode("new-horizons:metamagic")), MasteryLevel::BASIC},
+		{SecondarySkill(SecondarySkill::decode("new-horizons:spellcraft")), MasteryLevel::BASIC}}));
 	ASSERT_EQ(view.perks.size(), 1);
 	EXPECT_TRUE(view.spellBook);
 }
 
 TEST(StartingPerkDefaults, SkillsOnlyPolicyRejectsIncompleteRepeatedNonBasicAndPerkBearingDefaults)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	const auto reject = [](const std::function<void(JsonNode &)> & corrupt)
 	{
 		auto starts = skillsOnlyDevelopment()["startingSkills"];
@@ -181,11 +208,13 @@ TEST(StartingPerkDefaults, SkillsOnlyPolicyRejectsIncompleteRepeatedNonBasicAndP
 	reject([](auto & starts) { starts["startingDevelopmentProfiles"]["core:astral"]["skills"].Vector().back()["rank"].Integer() = 2; });
 	reject([](auto & starts) { starts["startingPerkProfiles"].Struct(); });
 	reject([](auto & starts) { starts["startingDevelopmentProfiles"]["core:astral"]["startingPerks"].Vector(); });
-	reject([](auto & starts) { starts["startingDevelopmentProfiles"]["core:astral"]["skills"].Vector().back()["skill"].String() = AUTHORITY; });
+	// Replacing the Faction Skill, listed first, leaves the profile without it.
+	reject([](auto & starts) { starts["startingDevelopmentProfiles"]["core:astral"]["skills"].Vector().front()["skill"].String() = AUTHORITY; });
 }
 
 TEST(StartingPerkDefaults, MalformedSkillsOnlyTypesRejectWithoutMutatingEarnedState)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	auto perks = freshPerks();
 	const auto before = perks.toJson();
 	auto rules = skillsOnlyDevelopment();
@@ -196,6 +225,7 @@ TEST(StartingPerkDefaults, MalformedSkillsOnlyTypesRejectWithoutMutatingEarnedSt
 
 TEST(StartingPerkDefaults, SkillsOnlyProfileDoesNotReadThePerkCatalogue)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	const auto id = HeroTypeID(HeroTypeID::decode("core:astral"));
 	PerkState unavailable;
 	ASSERT_EQ(unavailable.compiledCatalogue(), nullptr); // No capture is needed for skills-only starts.
@@ -208,6 +238,7 @@ TEST(StartingPerkDefaults, SkillsOnlyProfileDoesNotReadThePerkCatalogue)
 
 TEST(StartingPerkDefaults, SkillsOnlyProfilesAreIndependentOfHistoricalNavigationMarker)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	for(const auto * identity : {"core:sylvia", "core:voy"})
 	{
 		const auto id = HeroTypeID(HeroTypeID::decode(identity));
@@ -252,7 +283,7 @@ TEST_F(FreshHeroInitializationTest, EveryRegisteredCoreHeroActuallyStartsWithTwo
 		builder.hero(position, id, PlayerColor(0)).heroExperience(0);
 		expected.emplace_back(id, position);
 	}
-	ASSERT_EQ(expected.size(), 163);
+	ASSERT_EQ(expected.size(), 164);
 	startWithMap(std::move(builder));
 	GameRandomizer randomizer(*gameState());
 	randomizer.setSeed(196);
@@ -262,17 +293,19 @@ TEST_F(FreshHeroInitializationTest, EveryRegisteredCoreHeroActuallyStartsWithTwo
 		auto * hero = findHeroAt(position);
 		ASSERT_NE(hero, nullptr);
 		EXPECT_EQ(hero->getHeroTypeID(), id);
-		ASSERT_EQ(hero->secSkills.size(), 2);
+		const bool threeSkills = usesThreeSkillStart(configured["startingSkills"], HeroTypeID::encode(id.getNum()));
+		const size_t perks = threeSkills ? 0 : 1;
+		ASSERT_EQ(hero->secSkills.size(), threeSkills ? 3 : 2);
 		EXPECT_NE(hero->secSkills[0].first, hero->secSkills[1].first);
 		for(const auto & [skill, rank] : hero->secSkills) EXPECT_EQ(rank, MasteryLevel::BASIC);
-		ASSERT_EQ(hero->getPerkState().getSelected().size(), 1);
+		ASSERT_EQ(hero->getPerkState().getSelected().size(), perks);
 		EXPECT_TRUE(hero->hasSpellbook());
 		const auto before = hero->secSkills;
 		const auto book = hero->getArtID(ArtifactPosition::SPELLBOOK);
 		hero->initHero(randomizer);
 		EXPECT_EQ(hero->secSkills, before);
 		EXPECT_EQ(hero->getArtID(ArtifactPosition::SPELLBOOK), book);
-		ASSERT_EQ(hero->getPerkState().getSelected().size(), 1);
+		ASSERT_EQ(hero->getPerkState().getSelected().size(), perks);
 		EXPECT_TRUE(hero->hasSpellbook());
 	}
 	// Earned state is serialized and reinitialized without retroactive default grants.
@@ -296,6 +329,7 @@ TEST_F(FreshHeroInitializationTest, EveryRegisteredCoreHeroActuallyStartsWithTwo
 
 TEST(StartingPerkDefaults, SinglePerkScenarioFallbackDoesNotBackfillAdvancedRanks)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	auto perks = freshPerks();
 	initializeStartingHeroPerks(perks, development(), HeroTypeID(HeroTypeID::decode("core:astral")), {}, {}, authorityExpert);
 	ASSERT_EQ(perks.getSelected().size(), 1);
@@ -308,6 +342,7 @@ TEST(StartingPerkDefaults, SinglePerkScenarioFallbackDoesNotBackfillAdvancedRank
 
 TEST(StartingPerkDefaults, SinglePerkRejectsMissingDuplicateForeignParentAndAdvancedChoicesAtomically)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	const auto corruptAndReject = [](const std::function<void(JsonNode &)> & corrupt)
 	{
 		auto rules = development();
@@ -384,4 +419,100 @@ TEST_F(FreshHeroInitializationTest, RemovedUniversalBookIsNotRegrantedDuringRein
 	GameRandomizer resumed(restored);
 	reloaded->initHero(resumed);
 	EXPECT_FALSE(reloaded->hasSpellbook());
+}
+
+TEST(StartingPerkDefaults, HistoricalConfluxCaptureRestoresParentsWithoutChangingCurrentDefaults)
+{
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
+	const auto current = development();
+	const auto captured = estatesTest::legacyEstatesHeroes();
+	EXPECT_NO_THROW(validateHeroRules(current, false));
+	EXPECT_NO_THROW(validateHeroRules(captured, false));
+	for(const auto & [hero, oldParent, newParent] : {
+		std::tuple{"core:brissa", "new-horizons:natureMagic", "new-horizons:havocMagic"},
+		std::tuple{"core:gelare", "new-horizons:estates", "new-horizons:learning"}})
+	{
+		SCOPED_TRACE(hero);
+		const auto & oldProfile = captured["startingSkills"]["startingDevelopmentProfiles"][hero];
+		const auto & newProfile = current["startingSkills"]["startingDevelopmentProfiles"][hero];
+		EXPECT_EQ(oldProfile["skills"].Vector().at(1)["skill"].String(), oldParent);
+		EXPECT_EQ(newProfile["skills"].Vector().at(1)["skill"].String(), newParent);
+		EXPECT_EQ(oldProfile["startingPerks"].Vector().front()["skill"].String(), oldParent);
+		EXPECT_FALSE(newProfile.Struct().contains("startingPerks"));
+	}
+	EXPECT_EQ(development(), current);
+}
+
+TEST(StartingPerkDefaults, HistoricalConfluxPerkWithReplacedParentStillRejectsWithoutMutation)
+{
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
+	for(const auto & [hero, currentParent] : {
+		std::pair{"core:brissa", "new-horizons:havocMagic"},
+		std::pair{"core:gelare", "new-horizons:learning"}})
+	{
+		SCOPED_TRACE(hero);
+		auto malformed = estatesTest::legacyEstatesHeroes();
+		malformed["startingSkills"]["startingDevelopmentProfiles"][hero]["skills"].Vector().at(1)["skill"].String() = currentParent;
+		const auto before = malformed;
+		EXPECT_THROW(validateHeroRules(malformed, false), std::runtime_error);
+		EXPECT_EQ(malformed, before);
+	}
+}
+
+TEST(StartingPerkDefaults, NagashFreshStartHasSorceryNecromancyAndSoulDrinker)
+{
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
+	const auto * hero = HeroTypeID(HeroTypeID::decode("core:nagash")).toHeroType();
+	ASSERT_NE(hero, nullptr);
+	const auto view = projectStartingHero(*hero, context());
+	// The Faction Skill (Necromancy) is listed first.
+	const std::vector<std::pair<SecondarySkill, ui8>> expected{
+		{SecondarySkill(SecondarySkill::decode("new-horizons:necromancy")), MasteryLevel::BASIC},
+		{SecondarySkill(SecondarySkill::decode("new-horizons:sorceryMagic")), MasteryLevel::BASIC}};
+	EXPECT_EQ(view.skills, expected);
+	ASSERT_EQ(view.perks.size(), 1);
+	EXPECT_EQ(view.perks.front().skillId, "new-horizons:necromancy");
+	EXPECT_EQ(view.perks.front().perkId, "new-horizons:necromancy.blackHarvest");
+}
+
+TEST(StartingPerkDefaults, NagashCapturedEstatesStartSurvivesCodecWithoutNewSorcery)
+{
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
+	const auto * hero = HeroTypeID(HeroTypeID::decode("core:nagash")).toHeroType();
+	ASSERT_NE(hero, nullptr);
+	auto captured = context();
+	captured.development = resolveHeroRules(captured.development, hero->heroClass->getId());
+	captured.capabilities = resolveCapabilityRules(captured.capabilities, hero->heroClass->getId());
+	captured.resolved = true;
+	// The captured profile predates Sorcery and the Faction-Skill-first order: Estates, then Necromancy.
+	auto & capturedSkills = captured.development["startingSkills"]["startingDevelopmentProfiles"]["core:nagash"]
+		["skills"].Vector();
+	capturedSkills.front()["skill"].String() = "new-horizons:estates";
+	capturedSkills.back()["skill"].String() = "new-horizons:necromancy";
+	const auto before = captured.development;
+	CMemorySerializer bytes;
+	bytes.oser & captured.development;
+	JsonNode restored;
+	bytes.iser & restored;
+	EXPECT_EQ(restored, before);
+	captured.development = restored;
+	const auto view = projectStartingHero(*hero, captured);
+	ASSERT_EQ(view.skills.size(), 2);
+	EXPECT_EQ(view.skills.front().first, SecondarySkill(SecondarySkill::decode("new-horizons:estates")));
+	EXPECT_EQ(view.skills.front().second, MasteryLevel::BASIC);
+	ASSERT_EQ(view.perks.size(), 1);
+	EXPECT_EQ(view.perks.front().perkId, "new-horizons:necromancy.blackHarvest");
+}
+
+TEST(StartingPerkDefaults, NagashExplicitMapSkillsOverrideNewDefault)
+{
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
+	StartingHeroOverrides authored;
+	authored.skills = std::vector<std::pair<SecondarySkill, ui8>>{
+		{SecondarySkill(SecondarySkill::decode("new-horizons:estates")), MasteryLevel::ADVANCED},
+		{SecondarySkill(SecondarySkill::decode("new-horizons:necromancy")), MasteryLevel::EXPERT}};
+	const auto * hero = HeroTypeID(HeroTypeID::decode("core:nagash")).toHeroType();
+	ASSERT_NE(hero, nullptr);
+	const auto view = projectStartingHero(*hero, context(), authored);
+	EXPECT_EQ(view.skills, *authored.skills);
 }

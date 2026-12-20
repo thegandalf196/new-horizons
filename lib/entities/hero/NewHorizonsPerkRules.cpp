@@ -31,11 +31,6 @@ bool crisisCommandProfileActive(const JsonNode &)
 	return false;
 }
 
-void validateCrisisCommandProfileSerialization(const JsonNode & rules, bool supported)
-{
-	if(crisisCommandProfileActive(rules) && !supported)
-		throw std::runtime_error("Cannot serialize active Crisis Command profile to an older format");
-}
 
 namespace
 {
@@ -153,7 +148,17 @@ void validateRank(const JsonNode & rank, const std::string & context)
 void validatePerk(const JsonNode & node, const std::string & skillId, const std::string & context,
 	std::set<std::string> & identities)
 {
-	fields(node, {"id", "name", "requires", "description", "details", "effect", "mechanics", "legacyIdentity"});
+	fields(node, {"id", "name", "requires", "description", "details", "effect", "effects", "mechanics", "legacyIdentity"});
+	if(node.Struct().contains("effects"))
+	{
+		require(node["effects"].isStruct(), context + " effects object");
+		for(const auto & [effectKey, effectNode] : node["effects"].Struct())
+		{
+			require(!effectKey.empty() && effectNode.isStruct()
+				&& effectNode["type"].isString() && !effectNode["type"].String().empty(),
+				context + " effect " + effectKey);
+		}
+	}
 	if(node.Struct().contains("legacyIdentity"))
 	{
 		const auto & legacy = node["legacyIdentity"];
@@ -193,8 +198,55 @@ bool usesCommandAuthorityPolicy(const JsonNode & rules)
 	return true;
 }
 
+bool usesWarcastPolicy(const JsonNode & rules)
+{
+	if(!rules.isStruct() || !rules.Struct().contains("warcastPolicy"))
+		return false;
+	const auto & policy = rules["warcastPolicy"];
+	fields(policy, {"version"});
+	require(policy["version"].getType() == JsonNode::JsonType::DATA_INTEGER
+		&& policy["version"].Integer() == 1, "warcastPolicy version");
+	require(usesCommandAuthorityPolicy(rules), "Warcasting requires the Command/Authority policy");
+	return true;
+}
+
+bool usesQuartermasterPolicy(const JsonNode & rules)
+{
+	if(!rules.isStruct() || !rules.Struct().contains("quartermasterPolicy"))
+		return false;
+	const auto & policy = rules["quartermasterPolicy"];
+	fields(policy, {"version"});
+	require(policy["version"].getType() == JsonNode::JsonType::DATA_INTEGER
+		&& policy["version"].Integer() == 1, "quartermasterPolicy version");
+	require(usesWarcastPolicy(rules), "Quartermaster requires the Warcasting policy");
+	return true;
+}
+
+bool requiresQuartermasterFormat(const JsonNode & rules)
+{
+	// Never throw for unrelated documents: callers scan every captured kind.
+	return rules.isStruct() && rules.Struct().contains("quartermasterPolicy");
+}
+
+bool requiresWarcastFormat(const JsonNode & rules)
+{
+	// Never throw for unrelated documents: callers scan every captured kind.
+	return rules.isStruct() && rules.Struct().contains("warcastPolicy");
+}
+
+void validateQuartermasterFormat(const JsonNode & perks, const JsonNode & heroes, bool supported, bool saving)
+{
+	if(!supported && (requiresQuartermasterFormat(perks) || requiresQuartermasterFormat(heroes)))
+		throw std::runtime_error(saving ? "Cannot write Quartermaster rules to an older format"
+			: "Older format claims Quartermaster rules");
+}
+
 size_t canonicalSkillCount(const JsonNode & rules)
 {
+	if(usesQuartermasterPolicy(rules))
+		return PERK_QUARTERMASTER_SKILL_COUNT;
+	if(usesWarcastPolicy(rules))
+		return PERK_WARCAST_SKILL_COUNT;
 	return usesCommandAuthorityPolicy(rules) ? PERK_CANONICAL_SKILL_COUNT : PERK_LEGACY_SKILL_COUNT;
 }
 
@@ -204,6 +256,10 @@ void validateSkillOfferWeightRow(const JsonNode & classWeights, const JsonNode &
 		"complete policy-specific skill offer table required");
 	require(classWeights.Struct().contains("new-horizons:authority") == usesCommandAuthorityPolicy(rules),
 		"Authority offer row requires the Command/Authority policy");
+	require(classWeights.Struct().contains("new-horizons:warcast") == usesWarcastPolicy(rules),
+		"Warcasting offer row requires the Warcasting policy");
+	require(classWeights.Struct().contains("new-horizons:quartermaster") == usesQuartermasterPolicy(rules),
+		"Quartermaster offer row requires the Quartermaster policy");
 
 	std::set<int> seenSkills;
 	for(const auto & [skill, weight] : classWeights.Struct())
@@ -237,6 +293,14 @@ std::optional<int> quickStudyRerollInterval(const JsonNode & rules)
 	return 1;
 }
 
+bool usesResistancePreciseCasting(const JsonNode & rules)
+{
+	if(!rules.isStruct() || !rules.Struct().contains("spellcraftPolicyVersion"))
+		return false;
+	require(integer(rules["spellcraftPolicyVersion"], 2, 2), "spellcraftPolicyVersion");
+	return true;
+}
+
 
 static void validatePerkRulesImpl(const JsonNode & rules, nativeRules::PreparedPilotPerks * collector);
 void validatePerkRules(const JsonNode & rules)
@@ -256,9 +320,13 @@ static void validatePerkRulesImpl(const JsonNode & rules, nativeRules::PreparedP
 	if(!usesPerkRules(rules))
 		return;
 	fields(rules, {"schemaVersion", "rulesetVersion", "sourceDocument", "sourceSha256",
-		"maxSkillChoices", "maxPerkChoices", "maxPerksPerSkill", "skills", "offerWeightPolicyVersion",
+		"maxSkillChoices", "maxPerkChoices", "maxPerksPerSkill", "skills", "offerWeightPolicyVersion", "supportMachinePolicy",
 		"perkOfferNormalization", "perkProgressionPolicyVersion", "necromancyPolicy", "sylvanTacticsPolicy", "commandPolicyVersion", "elementalAttunementPolicy", "connoisseurPolicy",
-		"metamagicPolicy", "divineMandatePolicy", "demonicGatingPolicy", "bloodragePolicy", "commandAuthorityPolicy", "warfarePolicyVersion", "unifiedSkillProgressionVersion", "fourOfferProgressionVersion", "estatesPolicyVersion"});
+		"metamagicPolicy", "divineMandatePolicy", "demonicGatingPolicy", "bloodragePolicy", "commandAuthorityPolicy", "warcastPolicy", "quartermasterPolicy", "warfarePolicyVersion", "unifiedSkillProgressionVersion", "fourOfferProgressionVersion", "estatesPolicyVersion", "spellcraftPolicyVersion"});
+	if(rules.Struct().contains("supportMachinePolicy"))
+		require(rules["supportMachinePolicy"].getType() == JsonNode::JsonType::DATA_INTEGER
+			&& rules["supportMachinePolicy"].Integer() == 2, "supportMachinePolicy");
+	usesResistancePreciseCasting(rules);
 	newHorizonsEstates::validateRevisedPolicy(rules);
 	validatePassiveFactionPolicies(rules);
 	newHorizonsWarfare::validatePolicy(rules);
@@ -321,6 +389,9 @@ static void validatePerkRulesImpl(const JsonNode & rules, nativeRules::PreparedP
 		"complete skill coverage required");
 	require(rules["skills"].Struct().contains("new-horizons:authority") == usesCommandAuthorityPolicy(rules),
 		"Authority requires the Command/Authority policy");
+	require(rules["skills"].Struct().contains("new-horizons:warcast") == usesWarcastPolicy(rules), "Warcasting requires the Warcasting policy");
+	require(rules["skills"].Struct().contains("new-horizons:quartermaster") == usesQuartermasterPolicy(rules),
+		"Quartermaster requires the Quartermaster policy");
 	std::set<std::string> skills;
 	std::set<std::string> identities;
 	if(nhLoadProfile::active())
@@ -427,6 +498,10 @@ void validateWeightedPerkCapture(const JsonNode & development, const JsonNode & 
 	require(development["skillOfferWeights"].isStruct(), "weighted perk capture requires the full skill offer table");
 	require(usesCommandAuthorityPolicy(development) == usesCommandAuthorityPolicy(perks),
 		"hero and perk Command/Authority markers must agree");
+	require(usesWarcastPolicy(development) == usesWarcastPolicy(perks),
+		"hero and perk Warcasting markers must agree");
+	require(usesQuartermasterPolicy(development) == usesQuartermasterPolicy(perks),
+		"hero and perk Quartermaster markers must agree");
 }
 
 

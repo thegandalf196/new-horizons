@@ -18,10 +18,6 @@
 #include "../../../lib/gameState/GameStatePackVisitor.h"
 #include "../../../lib/modding/CModHandler.h"
 #include "../../../lib/serializer/CMemorySerializer.h"
-#ifdef ENABLE_BATTLE_AI
-#include "../../../AI/BattleAI/StackWithBonuses.h"
-#include "../../../AI/BattleAI/HypotheticBattle.h"
-#endif
 
 namespace
 {
@@ -97,9 +93,12 @@ protected:
 		ASSERT_TRUE(vstd::contains(LIBRARY->modh->getActiveMods(), GameConstants::NEW_HORIZONS_MOD_SCOPE));
 		TinyH3M::TinyH3MBuilder builder(EMapFormat::SOD);
 		const CreatureID token(0);
+		// Bron already owns Thick Hide. Drakon can still learn Mireborn at Basic.
+		const auto trainee = useDeep ? HeroTypeID(HeroTypeID::decode("core:drakon")) : fortressHero();
 		builder.size(36, false).playerActive(PlayerColor(0)).playerActive(PlayerColor(1))
-			.hero({5, 5, 0}, fortressHero(), PlayerColor(0)).heroGarrison({{token, 1}})
-			.hero({7, 7, 0}, fortressHero(), PlayerColor(1)).heroGarrison({{token, 1}});
+			.hero({5, 5, 0}, ownAttacker ? trainee : fortressHero(), PlayerColor(0)).heroGarrison({{token, 1}})
+			.hero({7, 7, 0}, ownAttacker ? fortressHero() : trainee, PlayerColor(1))
+			.heroGarrison({{token, 1}});
 		startWithMap(std::move(builder));
 		server.gameState = gameState();
 		gameHandler = std::make_shared<CGameHandler>(server, gameState());
@@ -110,6 +109,8 @@ protected:
 		ASSERT_NE(defenderSideHero, nullptr);
 		auto * hero = ownAttacker ? attackerSideHero : defenderSideHero;
 		const std::string skill = useDeep ? bulwark : armorer;
+		if(useDeep)
+			ASSERT_FALSE(hero->getPerkState().hasPerkForTier(skill, MasteryLevel::BASIC));
 		hero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode(skill)), MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
 		if(selectPerk)
 		{
@@ -287,18 +288,12 @@ TEST(NewHorizonsForcedDisplacementProtocolTest, CurrentCauseRoundTripsAndLegacyD
 	EXPECT_EQ(decoded.displacementCause, BattleDisplacementCause::NONE);
 }
 
-TEST(NewHorizonsForcedDisplacementProtocolTest, NondefaultAndMalformedCauseRejectBeforePrefix)
+TEST(NewHorizonsForcedDisplacementProtocolTest, MalformedCauseRejectsBeforePrefix)
 {
 	BattleStackMoved packet;
 	packet.battleID = BattleID(0);
 	packet.stack = 4;
 	packet.tilesToMove.insert(BattleHex(80));
-	packet.displacementCause = physical;
-	CMemorySerializer old;
-	old.oser.version = static_cast<ESerializationVersion>(
-		static_cast<int>(ESerializationVersion::NEW_HORIZONS_FORCED_DISPLACEMENT) - 1);
-	EXPECT_THROW(packet.serialize(old.oser), std::runtime_error);
-	EXPECT_TRUE(old.extractBuffer().empty());
 	for(const auto malformed : {static_cast<BattleDisplacementCause>(3), static_cast<BattleDisplacementCause>(255)})
 	{
 		packet.displacementCause = malformed;
@@ -324,32 +319,3 @@ TEST(NewHorizonsForcedDisplacementProtocolTest, CurrentRawUnknownCauseIsRejected
 	EXPECT_THROW(restored.serialize(memory.iser), std::runtime_error);
 }
 
-#ifdef ENABLE_BATTLE_AI
-TEST_F(NewHorizonsForcedDisplacementTest, DetachedSharedPacketAdmissionAndSiblingIsolation)
-{
-	prepare(true);
-	defend();
-	class ProjectionEnvironment final : public Environment
-	{
-		std::shared_ptr<CGameState> state;
-	public:
-		explicit ProjectionEnvironment(std::shared_ptr<CGameState> value) : state(std::move(value)) {}
-		const Services * services() const override { return LIBRARY; }
-		const BattleCb * battle(const BattleID & id) const override { return state->getBattle(id); }
-		const GameCb * game() const override { return state.get(); }
-	} environment(gameState());
-	std::shared_ptr<CBattleInfoCallback> callback(gameState(), battle());
-	auto parent = std::make_shared<HypotheticBattle>(&environment, callback);
-	auto child = std::make_shared<HypotheticBattle>(&environment, parent);
-	auto sibling = std::make_shared<HypotheticBattle>(&environment, parent);
-	auto rejected = movePacket(target, BattleHex(11, 5), physical);
-	EXPECT_THROW(child->getServerCallback()->apply(rejected), std::runtime_error);
-	EXPECT_EQ(child->battleGetUnitByID(target->unitId())->getPosition(), target->getPosition());
-	auto allowed = movePacket(target, BattleHex(11, 5), magical);
-	ASSERT_NO_THROW(child->getServerCallback()->apply(allowed));
-	EXPECT_EQ(child->battleGetUnitByID(target->unitId())->getPosition(), BattleHex(11, 5));
-	EXPECT_EQ(parent->battleGetUnitByID(target->unitId())->getPosition(), BattleHex(10, 5));
-	EXPECT_EQ(sibling->battleGetUnitByID(target->unitId())->getPosition(), BattleHex(10, 5));
-	EXPECT_EQ(target->getPosition(), BattleHex(10, 5));
-}
-#endif

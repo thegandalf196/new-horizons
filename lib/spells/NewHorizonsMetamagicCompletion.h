@@ -9,6 +9,7 @@ class ServerCallback;
 class CSpell;
 struct BattleStackAttacked;
 namespace spells { class Mechanics; }
+namespace battle { class Unit; }
 
 namespace newHorizonsMetamagic
 {
@@ -37,6 +38,13 @@ struct DLL_LINKAGE ManaPayment
 	int32_t temporaryBuffer = 0;
 	int64_t total() const { return static_cast<int64_t>(normal) + permanentBuffer + temporaryBuffer; }
 };
+/// Ends an ordinary Defend stance (Disruptive Casting, Alagar's Brittle); Armorer's
+/// Last Stand and stacks that are not Defending are left unchanged.
+DLL_LINKAGE void cancelDefend(ServerCallback &, const CBattleInfoCallback &, const battle::Unit &);
+/// What a discharge of this pool deals to the unit, for the server and for the
+/// AI's value alike: the target's defenses only, no Spell Power or other caster
+/// scaling. Arcane Rupture bypasses it at each caller.
+DLL_LINKAGE int64_t dischargeDamage(const CBattleInfoCallback &, const CSpell &, const battle::Unit &, int64_t pool);
 DLL_LINKAGE RecipientSnapshots captureRecipients(const CBattleInfoCallback &, const spells::Mechanics &);
 DLL_LINKAGE bool singleTargetFormula(const CSpell &, int32_t mastery);
 /// Guaranteed consequences are shared by authoritative and detached castEval paths.
@@ -49,5 +57,5 @@ DLL_LINKAGE CompletionReceipt completeCast(ServerCallback &, const CBattleInfoCa
 /// Call only after actual Mana payment and previously awarded refund accounting.
 DLL_LINKAGE int32_t refundCast(ServerCallback &, const CBattleInfoCallback &, const spells::Mechanics &,
 	const CompletionReceipt &, const ManaPayment & actualPaid, const ManaPayment & alreadyRefunded,
-	bool validSingleTarget, bool completelyResisted);
+	const battle::Unit * singleTarget, bool completelyResisted);
 }

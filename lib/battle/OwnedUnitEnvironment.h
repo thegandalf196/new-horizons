@@ -40,6 +40,7 @@ public:
 	~OwnedUnitEnvironment();
 	ProjectedUnitEnvironmentState::SideState & state(BattleSide side);
 	bool unitHasAmmoCart(const Unit * unit) const override;
+	newHorizonsCartEffects::UnitPassives unitCartPassives(const Unit * unit) const override;
 	PlayerColor unitEffectiveOwner(const Unit * unit) const override;
 	std::optional<int> unitMagicResistance(const Unit * unit) const override;
 	int unitSylvanTacticsSpeed(const Unit * unit, int turn = 0) const override;

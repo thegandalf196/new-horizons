@@ -3,6 +3,7 @@
  * License: GNU General Public License v2.0 or later; see license.txt.
  */
 #include "StdInc.h"
+#include "../OriginalDataRequirement.h"
 #include "../server/battles/FullGameSnapshotTypes.h"
 #include "../../lib/StartInfo.h"
 #include "../hero/NewHorizonsHeroRulesFixture.h"
@@ -41,10 +42,9 @@ std::vector<std::byte> encode(NecromancyResult value, Version version = Version:
 	value.serialize(wire.oser);
 	return wire.extractBuffer();
 }
-void rejectsBeforePrefixes(NecromancyResult value, Version version)
+void rejectsBeforePrefixes(NecromancyResult value)
 {
 	CMemorySerializer direct, enclosing;
-	direct.oser.version = enclosing.oser.version = version;
 	EXPECT_THROW(value.serialize(direct.oser), std::runtime_error);
 	EXPECT_TRUE(direct.extractBuffer().empty());
 	BattleResultsApplied packet;
@@ -66,12 +66,6 @@ TEST(NewHorizonsReclaimerSerialization, CurrentResultRoundtripAndCopyRetainTyped
 	auto sibling = decoded;
 	decoded.reclaimerZombiesRaised = 1;
 	EXPECT_EQ(sibling.reclaimerZombiesRaised, 2);
-}
-TEST(NewHorizonsReclaimerSerialization, OldDirectAndBattleResultsAppliedWritersRejectBeforeAnyPrefix)
-{
-	for(const auto epoch : {Version::NEW_HORIZONS_ADDITIONAL_SPECIALTIES,
-		Version::NEW_HORIZONS_REPLAY_PAYLOAD_VERSIONS, Version::NEW_HORIZONS_RECOVERY_SPECIALTIES})
-		rejectsBeforePrefixes(result(), epoch);
 }
 TEST(NewHorizonsReclaimerSerialization, HistoricalReadResetsReusedSubsetWithoutChangingLegacySummary)
 {
@@ -109,7 +103,7 @@ TEST(NewHorizonsReclaimerSerialization, InvalidNegativeOverflowConservationAndFl
 		case 6: bad.darkConversionChosen = false; break;
 		case 7: bad.wightsRaised = std::numeric_limits<int32_t>::max(); break;
 		}
-		rejectsBeforePrefixes(bad, Version::CURRENT);
+		rejectsBeforePrefixes(bad);
 	}
 }
 TEST(NewHorizonsReclaimerSerialization, WideNearMaximumConservationIsValidWithoutNarrowing)
@@ -155,6 +149,7 @@ TEST(NewHorizonsReclaimerSerialization, CurrentBattleResultsAppliedRoundtripReta
 }
 TEST(NewHorizonsReclaimerSerialization, GlobalAndResolvedPolicyCapturePreserveZeroAndAbsence)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	auto source = policy();
 	ASSERT_NO_THROW(newHorizonsHeroes::validateHeroRules(source, true));
 	const auto captured = newHorizonsHeroes::resolveHeroRules(source, HeroClassID(0));
@@ -167,6 +162,7 @@ TEST(NewHorizonsReclaimerSerialization, GlobalAndResolvedPolicyCapturePreserveZe
 }
 TEST(NewHorizonsReclaimerSerialization, PolicySettingsCurrentRoundtripAndOldPrefixRefusal)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	GameSettings source;
 	source.addOverride(EGameSettings::HEROES_NEW_HORIZONS, policy());
 	CMemorySerializer old;

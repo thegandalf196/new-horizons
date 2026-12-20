@@ -25,6 +25,23 @@ TEST_F(NewHorizonsPetrifyingBloodBattleTest, FirstDamagingMeleeUsesNativePetrifi
 TEST_F(NewHorizonsPetrifyingBloodBattleTest, GreaterBasiliskUsesSameCapturedPolicyAndNativeChance)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare(true));
+	ASSERT_EQ(attackerSideHero->level, 1);
+	EXPECT_EQ(newHorizonsPetrifyingBlood::chanceBasisPoints(*battle(), *basilisk, *enemy), 2100);
+	attackerSideHero->level = 10;
+	EXPECT_EQ(newHorizonsPetrifyingBlood::chanceBasisPoints(*battle(), *basilisk, *enemy), 3000);
+	attackerSideHero->level = 30;
+	EXPECT_EQ(newHorizonsPetrifyingBlood::chanceBasisPoints(*battle(), *basilisk, *enemy), 4000);
+	addChance(80);
+	ASSERT_TRUE(attack(enemy, basilisk->getPosition()));
+	EXPECT_TRUE(petrified(*enemy));
+}
+
+TEST_F(NewHorizonsPetrifyingBloodBattleTest, HistoricalFortressCaptureKeepsNativeChanceWithoutLevelGrowth)
+{
+	fortressScaling = false;
+	ASSERT_NO_FATAL_FAILURE(prepare(true));
+	EXPECT_EQ(newHorizonsPetrifyingBlood::chanceBasisPoints(*battle(), *basilisk, *enemy), 2000);
+	attackerSideHero->level = 30;
 	EXPECT_EQ(newHorizonsPetrifyingBlood::chanceBasisPoints(*battle(), *basilisk, *enemy), 2000);
 	addChance(80);
 	ASSERT_TRUE(attack(enemy, basilisk->getPosition()));
@@ -191,7 +208,7 @@ TEST_F(NewHorizonsPetrifyingBloodBattleTest, LaterOrdinaryDamageUsesNativeWakeCl
 	ASSERT_TRUE(attack(enemy, basilisk->getPosition()));
 	ASSERT_TRUE(petrified(*enemy));
 	battle()->moveUnit(enemy->unitId(), BattleHex(12, 6));
-	auto * shooter = addStack(BattleSide::ATTACKER, CreatureID(CreatureID::ARCHER), BattleHex(3, 6), 1);
+	auto * shooter = addStack(BattleSide::ATTACKER, CreatureID(CreatureID::ARCHER), BattleHex(6, 6), 1);
 	battle()->activeStack = shooter->unitId();
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0),
 		BattleAction::makeShotAttack(shooter, enemy)));

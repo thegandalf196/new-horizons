@@ -6,11 +6,14 @@
 #include "../../ISpellMechanics.h"
 #include "../../CSpell.h"
 #include "../../NewHorizonsImplosion.h"
+#include "../../NewHorizonsInfernoSpecialties.h"
+#include "../../RunicReturn.h"
 #include "../../../battle/CUnitState.h"
 #include "../../../combatScripts/nativeEvents/NativeEventCommon.h"
 #include "../../../mapObjects/CGHeroInstance.h"
 #include "../../../networkPacks/PacksForClientBattle.h"
 #include "../../../texts/MetaString.h"
+#include "../../SpellHitNotes.h"
 #include "../../../texts/CGeneralTextHandler.h"
 #include "../../../texts/Languages.h"
 #include "../../../GameLibrary.h"
@@ -28,9 +31,17 @@ void implosionPull(const nativeEvents::Context & context, const Mechanics & mech
 	for(const auto pulled : newHorizonsImplosion::pullOrder(context.battle, id, origin, profile->pullRadius))
 	{
 		const auto * unit = context.battle.battleGetUnitByID(pulled);
-		if(!unit) continue;
+		if(!unit || !unit->alive() || unit->isGhost()) continue;
 		const auto destination = newHorizonsImplosion::pullDestination(context.battle, *unit, origin);
 		if(!destination) continue;
+		const BattleHex fromPos = unit->getPosition();
+		std::set<uint32_t> alreadyStruck;
+		if(!context.server.resolveOpportunityAttacksOnLeave(
+			context.battle.getBattle()->getBattleID(), pulled, fromPos.toInt(), destination->toInt(), alreadyStruck))
+			continue;
+		const auto * afterStrike = context.battle.battleGetUnitByID(pulled);
+		if(!afterStrike || !afterStrike->alive() || afterStrike->hasBonusOfType(BonusType::BIND_EFFECT))
+			continue;
 		BattleStackMoved move;
 		move.battleID = context.battle.getBattle()->getBattleID();
 		move.stack = pulled;
@@ -141,14 +152,26 @@ void Damage::apply(ServerCallback * server, const Mechanics * mechanics, const T
 	{
 		const auto * unit = target[index].unitValue;
 		if(!unit || !unit->alive()) continue;
+		if(infernoSpellSpecialties::bloodfireProtects(*mechanics, *unit))
+		{
+			infernoSpellSpecialties::applyFireballRider(*server, *mechanics, *unit);
+			continue;
+		}
 		const auto id = unit->unitId();
 		server->recordResolvedSpellRecipient(id);
 		const auto origin = unit->getPosition();
 		const auto amount = damageForTarget(index, mechanics, unit);
+		const bool killBy = parameters["killByPercentage"].Bool() || parameters["killByCount"].Bool();
+		std::optional<newHorizonsRunicReturn::Pending> runicReturn;
+		if(!killBy)
+			runicReturn = newHorizonsRunicReturn::prepare(*mechanics, *unit, amount);
 		const auto baseline = describeChanges && reaper ? beforeExecution(*mechanics, *unit) : std::pair<int64_t, int64_t>{};
 		newHorizonsMetamagic::OverflowPrimaryDamage witness;
 		const auto damageContext = mechanics->spellDamageContext(*unit);
 		const auto [damage, killed] = nativeEvents::damage(context, *unit, amount, mechanics->getUnitCaster(), true, nullptr, parameters["destroyRemains"].Bool(), false, &witness, &damageContext);
+		infernoSpellSpecialties::applyFireballRider(*server, *mechanics, *unit);
+		if(runicReturn)
+			newHorizonsRunicReturn::deal(context, *mechanics, *unit, *runicReturn);
 		if(!indirect && mechanics->isGenuineHeroCast() && !mechanics->isRunicReflectionShare())
 			server->recordMetamagicOverflowPrimary(witness);
 		if(mechanics->getSpell()->isMagical() && !indirect)
@@ -159,6 +182,9 @@ void Damage::apply(ServerCallback * server, const Mechanics * mechanics, const T
 		const auto extra = parameters["handOfFate"].Bool() && !mechanics->isRunicReflectionShare()
 			? collateral(context, mechanics, unit, damage) : std::pair<int64_t, int64_t>{};
 		if(!describeChanges) continue;
+		if(damage == 0 && extra.first == 0)
+			if(const auto reason = spellHitNotes::zeroDamage(*mechanics, *unit); reason.any())
+				nativeEvents::log(context, spellHitNotes::logLine(reason, *unit));
 		if(daggers)
 		{
 			MetaString message;

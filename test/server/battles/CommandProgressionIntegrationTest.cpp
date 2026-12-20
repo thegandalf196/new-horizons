@@ -1,6 +1,8 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "BattleTestFixture.h"
+#include "../../hero/HistoricalCapabilityRules.h"
+#include "../../hero/HistoricalLevelOfferFixture.h"
 #include "../../../server/CGameHandler.h"
 #include "../../../server/queries/MapQueries.h"
 #include "../../../server/queries/QueriesProcessor.h"
@@ -34,6 +36,14 @@ template<typename Packet> Packet wire(const Packet & outgoing)
 class CommandProgressionIntegrationTest : public BattleTestFixture
 {
 protected:
+	void mapLoaded(CMap * map) override
+	{
+		BattleTestFixture::mapLoaded(map);
+		// V5 awards use the original flat hero level choice alongside Command.
+		map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_CAPABILITIES, historicalCapabilityRulesV5());
+		map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, historicalLevelOffer::heroes());
+		map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS, historicalLevelOffer::beforeRerolls());
+	}
 	SecondarySkill authority() const { return SecondarySkill(SecondarySkill::decode("new-horizons:authority")); }
 	SecondarySkill learning() const { return SecondarySkill(SecondarySkill::decode("new-horizons:learning")); }
 	void prepare()
@@ -96,6 +106,27 @@ protected:
 		}
 		ASSERT_EQ(attackerSideHero->level, level);
 		ASSERT_FALSE(gameHandler->queries->topQuery(PlayerColor(0)));
+	}
+
+	void preparePendingAward(bool ready)
+	{
+		// Match AuthorityDuringOrdinaryChoice. A post-level rank grant
+		// pushes its ordinary perk prompts above the existing Command query.
+		ASSERT_NO_FATAL_FAILURE(advanceTo(6));
+		gameHandler->giveExperience(attackerSideHero,
+			static_cast<TExpType>(LIBRARY->heroh->reqExp(7)) - attackerSideHero->exp);
+		ASSERT_EQ(attackerSideHero->level, 7u);
+		ASSERT_TRUE(attackerSideHero->hasPendingCommandLevelEvent());
+		gameHandler->changeSecSkill(attackerSideHero, authority(), 3, ChangeValueMode::ABSOLUTE);
+		ASSERT_EQ(attackerSideHero->getSecSkillLevel(authority()), 3);
+		ASSERT_FALSE(attackerSideHero->getCommandState().nextPending());
+		// The ordinary prompt has already been shown. The Command offer
+		// created by its accepted reply must observe the new readiness.
+		if(!ready)
+			gameHandler->uiReadyForDialogs.erase(PlayerColor(0));
+		ASSERT_NO_FATAL_FAILURE(answerOrdinary());
+		ASSERT_FALSE(attackerSideHero->hasPendingCommandLevelEvent());
+		ASSERT_TRUE(attackerSideHero->getCommandState().nextPending());
 	}
 };
 }
@@ -165,10 +196,12 @@ TEST_F(CommandProgressionIntegrationTest, AuthorityDuringOrdinaryChoiceIsCapture
 TEST_F(CommandProgressionIntegrationTest, PendingAwardSurvivesHeroAndCampaignRoundtripsAndResumesFromSavedValues)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare());
-	ASSERT_NO_FATAL_FAILURE(advanceTo(7));
-	gameHandler->changeSecSkill(attackerSideHero, authority(), 3, ChangeValueMode::ABSOLUTE);
+	ASSERT_NO_FATAL_FAILURE(preparePendingAward(true));
 	const auto original = std::dynamic_pointer_cast<CommandEnhancementQuery>(gameHandler->queries->topQuery(PlayerColor(0)));
 	ASSERT_TRUE(original);
+	ASSERT_TRUE(original->wasPrompted());
+	ASSERT_EQ(original->offer.milestone, 6);
+	ASSERT_EQ(original->offer.acquisitionLevel, 7u);
 	const auto copiedHero = CMemorySerializer::deepCopy(*attackerSideHero, gameState().get());
 	ASSERT_TRUE(copiedHero);
 	EXPECT_EQ(copiedHero->getCommandState(), attackerSideHero->getCommandState());
@@ -225,9 +258,7 @@ TEST_F(CommandProgressionIntegrationTest, CoherentEventWireRejectsWrongLevelAndD
 TEST_F(CommandProgressionIntegrationTest, RestoredOfferCannotBeAnsweredBeforeReadinessAndRemainsMandatoryWhenCovered)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare());
-	ASSERT_NO_FATAL_FAILURE(advanceTo(7));
-	gameHandler->uiReadyForDialogs.erase(PlayerColor(0));
-	gameHandler->changeSecSkill(attackerSideHero, authority(), 3, ChangeValueMode::ABSOLUTE);
+	ASSERT_NO_FATAL_FAILURE(preparePendingAward(false));
 	const auto query = std::dynamic_pointer_cast<CommandEnhancementQuery>(gameHandler->queries->topQuery(PlayerColor(0)));
 	ASSERT_TRUE(query);
 	ASSERT_FALSE(query->wasPrompted());

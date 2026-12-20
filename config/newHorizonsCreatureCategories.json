@@ -135,6 +135,7 @@
 		"core:chaosHydra": "champion",
 		"core:pixie": "core",
 		"core:sprite": "core",
+		"new-horizons:faerie": "core",
 		"core:airElemental": "elite",
 		"core:stormElemental": "elite",
 		"core:waterElemental": "elite",
@@ -198,7 +199,7 @@
 		"core:pixie": {
 			"weeklyBaseGrowth": 14,
 			"hordeGrowthOverride": 4,
-			"members": ["core:pixie", "core:sprite"]
+			"members": ["core:pixie", "core:sprite", "new-horizons:faerie"]
 		},
 		"new-horizons:wisp": {
 			"weeklyBaseGrowth": 8,

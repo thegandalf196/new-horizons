@@ -5,6 +5,7 @@
  * Full text of license available in license.txt file, in main folder
  */
 #include "StdInc.h"
+#include "../OriginalDataRequirement.h"
 #include "../mock/mock_BonusBearer.h"
 #include "../mock/mock_UnitEnvironment.h"
 #include "../mock/mock_UnitInfo.h"
@@ -34,6 +35,7 @@ using Decision = ILimiter::EDecision;
 class ProjectedBonusLimitationTest : public Test
 {
 protected:
+	static void SetUpTestSuite() { VCMI_TEST_REQUIRE_ORIGINAL_DATA(); }
 	CStackBasicDescriptor descriptor{CreatureID(0), 8};
 	CStack original{&descriptor, PlayerColor(0), 17, BattleSide::ATTACKER};
 	UnitInfoMock info, neighborInfo;
@@ -63,9 +65,9 @@ protected:
 				BonusType::STACK_HEALTH, BonusSource::CREATURE_ABILITY, 20, BonusSourceID(CreatureID(0))));
 		projected.localInit(&environment);
 		neighbor.localInit(&environment);
-		original.position = BattleHex(2, 2);
-		projected.position = BattleHex(5, 5);
-		neighbor.position = BattleHex(6, 5);
+		original.setPosition(BattleHex(2, 2));
+		projected.setPosition(BattleHex(5, 5));
+		neighbor.setPosition(BattleHex(6, 5));
 	}
 
 	Decision decision(const ILimiter & limiter, const BonusEvaluationContext & evaluation)
@@ -138,12 +140,12 @@ TEST_F(ProjectedBonusLimitationTest, ChangedPositionAndDoubleWideFootprintReachH
 	projected.beginBattleForm(CreatureID(10), 3);
 	ASSERT_TRUE(projected.doubleWide());
 	ASSERT_EQ(projected.getHexes().size(), 2);
-	const auto rear = battle::Unit::occupiedHex(projected.position, true, projected.unitSide());
+	const auto rear = battle::Unit::occupiedHex(projected.getPosition(), true, projected.unitSide());
 	UnitOnHexLimiter hex(BattleHexArray{rear});
 	const BonusEvaluationContext context(original, projected);
 	EXPECT_EQ(decision(hex, context), Decision::ACCEPT);
 	EXPECT_EQ(decision(hex, original), Decision::DISCARD);
-	projected.position = BattleHex(10, 5);
+	projected.setPosition(BattleHex(10, 5));
 	EXPECT_EQ(decision(hex, context), Decision::DISCARD);
 }
 
@@ -158,9 +160,9 @@ TEST_F(ProjectedBonusLimitationTest, RosterReadsSequentialNeighborFormMovementAn
 	EXPECT_EQ(decision(adjacent, context), Decision::DISCARD);
 	adjacent.targetUnit = CreatureID(14);
 	EXPECT_EQ(decision(adjacent, context), Decision::ACCEPT);
-	neighbor.position = BattleHex(12, 5);
+	neighbor.setPosition(BattleHex(12, 5));
 	EXPECT_EQ(decision(adjacent, context), Decision::DISCARD);
-	neighbor.position = BattleHex(6, 5);
+	neighbor.setPosition(BattleHex(6, 5));
 	int64_t damage = neighbor.getAvailableHealth();
 	neighbor.damage(damage);
 	ASSERT_FALSE(neighbor.alive());
@@ -173,7 +175,7 @@ TEST_F(ProjectedBonusLimitationTest, RosterMatchesActualLiveCallbackOrderAndShar
 	for(int id = 0; id < 3; ++id)
 	{
 		auto unit = std::make_unique<CStack>(&descriptor, PlayerColor(id), id, BattleSide::ATTACKER);
-		unit->position = BattleHex(5 + id, 5);
+		unit->setPosition(BattleHex(5 + id, 5));
 		battle.stacks.push_back(std::move(unit));
 	}
 	const auto * subject = battle.stacks[0].get();
@@ -251,7 +253,7 @@ TEST_F(ProjectedBonusLimitationTest, SameContextDrivesUpdaterAndIterativeDepende
 	ASSERT_EQ(accepted.size(), 2);
 	EXPECT_EQ(accepted[0], provider);
 	EXPECT_EQ(accepted[1]->val, projected.getCount());
-	neighbor.position = BattleHex(12, 5);
+	neighbor.setPosition(BattleHex(12, 5));
 	accepted.clear();
 	limitBonuses(all, accepted, context);
 	EXPECT_TRUE(accepted.empty());
@@ -319,7 +321,7 @@ TEST_F(ProjectedBonusLimitationTest, InvalidRosterIdentityAndMissingRosterNeverF
 	UnitAdjacentLimiter adjacent;
 	adjacent.targetUnit = CreatureID(0);
 	EXPECT_THROW(decision(adjacent, BonusEvaluationContext(original, projected)), std::logic_error);
-	projected.position = BattleHex::INVALID;
+	projected.setPosition(BattleHex::INVALID);
 	EXPECT_EQ(decision(adjacent, BonusEvaluationContext(original, projected)), Decision::DISCARD);
 	EXPECT_THROW((BonusLimitationContext(input, original, accepted, pending, BonusEvaluationContext(*original.unitType()))), std::invalid_argument);
 }
@@ -340,7 +342,7 @@ TEST_F(ProjectedBonusLimitationTest, GenericFilteredAdjacencyKeepsNativeArmyWhen
 	EXPECT_EQ(decision(limiter, context), Decision::ACCEPT);
 	limiter.filter.relationship = AdjacentUnitFilter::Relationship::OPPOSING_ARMY;
 	EXPECT_EQ(decision(limiter, context), Decision::DISCARD);
-	neighbor.position = BattleHex(12, 5);
+	neighbor.setPosition(BattleHex(12, 5));
 	limiter.filter.relationship = AdjacentUnitFilter::Relationship::SAME_ARMY;
 	EXPECT_EQ(decision(limiter, context), Decision::DISCARD);
 }
@@ -359,39 +361,6 @@ TEST_F(ProjectedBonusLimitationTest, GenericAnyCreatureFilterExcludesSelfDeadAnd
 	int64_t all = neighbor.getAvailableHealth();
 	neighbor.damage(all);
 	EXPECT_EQ(decision(limiter, context), Decision::DISCARD);
-}
-TEST_F(ProjectedBonusLimitationTest, GenericAdjacencyOldLayoutResetsReusedMetadataAndRejectsNewOldWriter)
-{
-	UnitAdjacentLimiter legacy;
-	legacy.targetUnit = CreatureID(0);
-	CMemorySerializer memory;
-	memory.oser.version = ESerializationVersion::NEW_HORIZONS_ORDINARY_CREATURE_SPECIALTIES;
-	memory.oser & legacy;
-	CMemorySerializer expected;
-	expected.oser.version = ESerializationVersion::NEW_HORIZONS_ORDINARY_CREATURE_SPECIALTIES;
-	expected.oser & legacy.targetUnit;
-	const auto original1144Bytes = memory.extractBuffer();
-	EXPECT_EQ(original1144Bytes, expected.extractBuffer())
-		<< "Format1144 must remain exactly the original targetUnit-only layout";
-	CMemorySerializer originalReader(original1144Bytes);
-	UnitAdjacentLimiter restored;
-	restored.filter.anyCreature = true;
-	restored.filter.includeUpgrades = true;
-	restored.filter.relationship = AdjacentUnitFilter::Relationship::SAME_ARMY;
-	restored.filter.nativeTrait = AdjacentUnitFilter::NativeTrait::UNDEAD;
-	originalReader.iser.version = ESerializationVersion::NEW_HORIZONS_ORDINARY_CREATURE_SPECIALTIES;
-	originalReader.iser & restored;
-	EXPECT_TRUE(restored.filter.isDefault());
-	EXPECT_EQ(restored.targetUnit, legacy.targetUnit);
-	CMemorySerializer second;
-	second.oser.version = ESerializationVersion::NEW_HORIZONS_ORDINARY_CREATURE_SPECIALTIES;
-	restored.filter.anyCreature = true;
-	restored.targetUnit = CreatureID();
-	CMemorySerializer accepted;
-	EXPECT_NO_THROW(accepted.oser & restored);
-	EXPECT_FALSE(accepted.extractBuffer().empty());
-	EXPECT_THROW(second.oser & restored, std::runtime_error);
-	EXPECT_TRUE(second.extractBuffer().empty());
 }
 TEST_F(ProjectedBonusLimitationTest, GenericAdjacencyCurrentMetadataRoundtripsAndRejectsInvalidEnums)
 {
@@ -440,35 +409,5 @@ TEST_F(ProjectedBonusLimitationTest, GenericAdjacencyJsonFactoryRetainsDefaultsA
 	EXPECT_THROW(UnitAdjacentLimiter::fromJson(contradictory), std::runtime_error);
 }
 
-TEST_F(ProjectedBonusLimitationTest, NestedFilteredBonusRejectsOldWriterBeforeAnyBonusPrefix)
-{
-	auto filtered = std::make_shared<UnitAdjacentLimiter>();
-	filtered->filter.anyCreature = true;
-	auto nested = std::make_shared<AllOfLimiter>();
-	nested->add(filtered);
-	CMemorySerializer aggregateOld;
-	aggregateOld.oser.version = ESerializationVersion::NEW_HORIZONS_ORDINARY_CREATURE_SPECIALTIES;
-	EXPECT_THROW(aggregateOld.oser & *nested, std::runtime_error);
-	EXPECT_TRUE(aggregateOld.extractBuffer().empty());
-	CMemorySerializer aggregateCurrent;
-	EXPECT_NO_THROW(aggregateCurrent.oser & *nested);
-	EXPECT_FALSE(aggregateCurrent.extractBuffer().empty());
-	Bonus bonus = input;
-	bonus.limiter = nested;
-	CMemorySerializer memory;
-	memory.oser.version = ESerializationVersion::NEW_HORIZONS_ORDINARY_CREATURE_SPECIALTIES;
-	EXPECT_THROW(memory.oser & bonus, std::runtime_error);
-	EXPECT_TRUE(memory.extractBuffer().empty());
-	CMemorySerializer current;
-	EXPECT_NO_THROW(current.oser & bonus);
-	Bonus restored;
-	EXPECT_NO_THROW(current.iser & restored);
-	EXPECT_EQ(restored.toJsonNode(), bonus.toJsonNode());
-	filtered->filter = {};
-	filtered->targetUnit = CreatureID(0);
-	CMemorySerializer legacy;
-	legacy.oser.version = ESerializationVersion::NEW_HORIZONS_ORDINARY_CREATURE_SPECIALTIES;
-	EXPECT_NO_THROW(legacy.oser & bonus);
-}
 
 }

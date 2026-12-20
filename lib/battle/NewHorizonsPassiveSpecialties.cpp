@@ -4,7 +4,7 @@
 #include "BattleAttackInfo.h"
 #include "CBattleInfoCallback.h"
 #include "NewHorizonsCombatSkills.h"
-#include "Unit.h"
+#include "UnitHotStatsQuery.h"
 #include "../bonuses/Bonus.h"
 #include "../bonuses/BonusSelector.h"
 #include "../bonuses/BonusList.h"
@@ -56,16 +56,19 @@ bool hasDynamicDamagePassive(const battle::Unit & unit)
 {
 	// Raw absence is authoritative, while presence still needs the effective,
 	// limiter- and suppression-aware query (including zero-valued bonuses).
-	return (unit.mayHaveBonusType(BonusType::CASUALTY_DAMAGE_PERCENTAGE)
-			&& unit.hasBonusOfType(BonusType::CASUALTY_DAMAGE_PERCENTAGE))
-		|| (unit.mayHaveBonusType(BonusType::MAGICAL_DAMAGE_IMMUNITY)
-			&& unit.hasBonusOfType(BonusType::MAGICAL_DAMAGE_IMMUNITY))
-		|| (unit.mayHaveBonusType(BonusType::CREATURE_ATTACK_TARGET_PROTECTION)
-			&& unit.hasBonusOfType(BonusType::CREATURE_ATTACK_TARGET_PROTECTION))
-		|| (unit.mayHaveBonusType(BonusType::DYNAMIC_CREATURE_DAMAGE)
-			&& unit.hasBonusOfType(BonusType::DYNAMIC_CREATURE_DAMAGE));
+	return battle::hotStat(unit, battle::HotStat::DYNAMIC_DAMAGE_PASSIVE, [&unit]()
+	{
+		return (unit.mayHaveBonusType(BonusType::CASUALTY_DAMAGE_PERCENTAGE)
+				&& unit.hasBonusOfType(BonusType::CASUALTY_DAMAGE_PERCENTAGE))
+			|| (unit.mayHaveBonusType(BonusType::MAGICAL_DAMAGE_IMMUNITY)
+				&& unit.hasBonusOfType(BonusType::MAGICAL_DAMAGE_IMMUNITY))
+			|| (unit.mayHaveBonusType(BonusType::CREATURE_ATTACK_TARGET_PROTECTION)
+				&& unit.hasBonusOfType(BonusType::CREATURE_ATTACK_TARGET_PROTECTION))
+			|| (unit.mayHaveBonusType(BonusType::DYNAMIC_CREATURE_DAMAGE)
+				&& unit.hasBonusOfType(BonusType::DYNAMIC_CREATURE_DAMAGE));
+	}) != 0;
 }
-int casualtyDamagePercent(const BattleAttackInfo & attack)
+int casualtyDamagePermille(const BattleAttackInfo & attack)
 {
 	if(!attack.physicalDamage || attack.shooting || attack.secondaryAttack
 		|| attack.bracePreemptive || attack.preemptiveDamagePercent > 0 || attack.cleaveDamagePercent > 0
@@ -76,16 +79,22 @@ int casualtyDamagePercent(const BattleAttackInfo & attack)
 	const auto bonuses = attack.attacker->getBonuses(Selector::type()(BonusType::CASUALTY_DAMAGE_PERCENTAGE));
 	for(const auto & bonus : *bonuses)
 	{
-		if(bonus->subtype.getNum() != 0 && bonus->subtype.getNum() != 1)
+		if(bonus->subtype.getNum() != 0 && bonus->subtype.getNum() != 1 && bonus->subtype.getNum() != 2)
 			continue;
-		const bool targetDeficit = bonus->subtype.getNum() == 1;
+		const bool targetDeficit = bonus->subtype.getNum() != 0;
 		if(targetDeficit && !attack.defender->isLiving())
 			continue;
 		const auto * subject = targetDeficit ? attack.defender : attack.attacker;
-		result = std::max(result, std::min(std::clamp(bonus->val, 0, 100),
-			casualtyPercent(subject->unitBaseAmount(), subject->getCurrentOriginalCreatureCount())));
+		const int capPermille = bonus->subtype.getNum() == 2
+			? std::clamp(bonus->val, 0, 1000) : std::clamp(bonus->val, 0, 100) * 10;
+		result = std::max(result, std::min(capPermille,
+			casualtyPercent(subject->unitBaseAmount(), subject->getCurrentOriginalCreatureCount()) * 10));
 	}
 	return result;
+}
+int casualtyDamagePercent(const BattleAttackInfo & attack)
+{
+	return casualtyDamagePermille(attack) / 10;
 }
 bool permitsCreatureAttackTarget(const CBattleInfoCallback & callback,
 	const battle::Unit * attacker, const battle::Unit * target)

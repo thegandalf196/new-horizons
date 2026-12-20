@@ -31,6 +31,7 @@ public:
 		int32_t count = 0;
 		DamageProvenance provenance = DamageProvenance::OTHER;
 		int32_t temporarilyRestored = 0;
+		int32_t eternalServitudeRestored = 0;
 
 		void serializeJson(JsonSerializeFormat & handler);
 	};
@@ -62,7 +63,8 @@ public:
 	/// temporary hit points. Other damage paths retain their normal semantics.
 	void damage(int64_t & amount, bool destroyRemains, bool bypassTemporaryHitPoints,
 		DamageProvenance provenance = DamageProvenance::OTHER, bool trackCasualtyProvenance = true);
-	HealInfo heal(int64_t & amount, EHealLevel level, EHealPower power, bool trackCasualtyProvenance = true);
+	HealInfo heal(int64_t & amount, EHealLevel level, EHealPower power, bool trackCasualtyProvenance = true,
+		bool healSurvivingWounds = true);
 
 	int32_t getCount() const;
 	/// Largest body damage that kills at most this many current creatures, including wounded cohorts.
@@ -99,6 +101,11 @@ public:
 	/// returns total initial health
 	int64_t total() const;
 
+	/// Tag only members newly restored since the supplied pre-heal ledger.
+	CHealth prepareEternalServitudeRestoration();
+	void markEternalServitudeRestoration(const CHealth & previous);
+	/// Retain the fraction of tagged members still alive, before temporary expiry.
+	int32_t retainEternalServitude(int32_t percent);
 	void takeResurrected();
 
 	void preserveCapacityHealth();
@@ -126,7 +133,7 @@ private:
 	void addCapacityHealth(int32_t hitPoints, int32_t count);
 	void normalizeCapacityHealthCohorts();
 	void promoteCapacityHealthFront();
-	void healCapacityHealth(int64_t & amount, EHealLevel level);
+	void healCapacityHealth(int64_t & amount, EHealLevel level, bool healSurvivingWounds);
 	void addCapacityHealthHealing(int32_t perCreatureHeal);
 	int32_t maximumPerCreature() const;
 	int32_t baseAmount() const;

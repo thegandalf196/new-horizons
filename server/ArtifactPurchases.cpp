@@ -9,6 +9,8 @@
 #include "../lib/mapObjects/CGMarket.h"
 #include "../lib/mapObjects/IMarket.h"
 #include "../lib/mapObjects/EstatesArtifactQuote.h"
+#include "../lib/entities/hero/NewHorizonsQuartermaster.h"
+#include "../lib/mapObjects/HouseOfWisdomStock.h"
 #include "../lib/entities/artifact/CArtifact.h"
 #include "../lib/entities/artifact/CArtifactInstance.h"
 #include "../lib/entities/artifact/ArtifactUtils.h"
@@ -72,7 +74,8 @@ bool CGameHandler::buyArtifact(ObjectInstanceID hid, ArtifactID aid)
 		const auto offer = std::find_if(offers.begin(), offers.end(), [aid](const auto & entry)
 			{ return entry.artifact == aid; });
 		COMPLAIN_RET_FALSE_IF(offer == offers.end(), "This machine is unavailable here!");
-		const auto quote = newHorizonsEstates::artifactPurchaseQuote(goldPrice(offer->price), hero);
+		const auto quote = newHorizonsEstates::artifactPurchaseQuote(goldPrice(static_cast<int>(
+			newHorizonsQuartermaster::machinePrice(hero, aid, offer->price))), hero);
 		const int price = quote.cost[EGameResID::GOLD];
 		COMPLAIN_RET_FALSE_IF(gameInfo().getPlayerState(hero->getOwner())->resources[EGameResID::GOLD] < price, "Not enough gold!");
 
@@ -183,7 +186,7 @@ bool CGameHandler::buyHouseOfWisdomScroll(const IMarket *m, const CGHeroInstance
 	COMPLAIN_RET_FALSE_IF(!newHorizonsMagic::spellAvailableForOrdinaryAcquisition(gameInfo().getMagicRules(), spell),
 		"That spell is not available for ordinary acquisition!");
 
-	const auto quote = newHorizonsEstates::artifactPurchaseQuote(newHorizonsHouseOfWisdom::price(spell), h);
+	const auto quote = newHorizonsHouseOfWisdom::scrollQuote(spell, h);
 	const auto & price = quote.cost;
 	const auto & resources = gameInfo().getPlayerState(h->tempOwner)->resources;
 	COMPLAIN_RET_FALSE_IF(!resources.canAfford(price), "You can't afford to buy this spell scroll!");

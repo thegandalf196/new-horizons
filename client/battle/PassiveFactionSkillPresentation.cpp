@@ -6,6 +6,7 @@
 #include "../../lib/battle/CBattleInfoCallback.h"
 #include "../../lib/battle/IBattleState.h"
 #include "../../lib/battle/PassiveDivineMandate.h"
+#include "../../lib/battle/resistance/ResistanceRulesBlock.h"
 #include "../../lib/battle/NewHorizonsElementalAttunement.h"
 #include <array>
 #include <bit>
@@ -92,8 +93,11 @@ std::optional<SkillStatusText> metamagic(const CGHeroInstance & hero)
 	if(!rules || !rules->policy() || !rules->policy()->optionalRemoval || rank <= 0)
 		return std::nullopt;
 	using Perk = nativeRules::MetamagicPerk;
+	// Insistent Formula replaced the rank's retry of a resisted debuff; the same rank gate applies.
+	const auto floors = resistance::MagicRules::fromCapturedRules(hero.getMagicRules()).insistentFloorPercentByRank;
+	const int floor = rules->debuffRetryPercent(rank) > 0 && rank < static_cast<int>(floors.size()) ? floors[rank] : 0;
 	MetamagicReadout input{rank, rules->overflowPercent(rank), rules->friendlyReductionPercent(rank),
-		rules->debuffRetryPercent(rank), std::nullopt, std::nullopt};
+		floor, std::nullopt, std::nullopt};
 	input.arcaneCascade = nativeRules::hasMetamagicPerk(&hero, Perk::ArcaneCascade);
 	if(nativeRules::hasMetamagicPerk(&hero, Perk::SpellSculpting))
 		input.friendlyReductionPercent = 100;

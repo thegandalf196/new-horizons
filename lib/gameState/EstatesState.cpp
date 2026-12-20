@@ -26,10 +26,4 @@ void KingdomState::validate() const
 			throw std::runtime_error("Invalid Estates steward assignment");
 }
 
-void KingdomState::validateSerialization(bool supported) const
-{
-	validate();
-	if(!supported && !empty())
-		throw std::runtime_error("Estates kingdom state requires the revised Estates format");
-}
 }

@@ -19,18 +19,9 @@
 
 namespace battleConsecratedArms
 {
-battle::DamageContext damageContext(AttackContext & attack, const battle::Unit & target, bool physical)
+battle::DamageContext damageContext(AttackContext & attack, const battle::Unit & target, battle::DamageClass strikeClass)
 {
-	battle::VowCasualtyQuota * quota = nullptr;
-	if(consecratedArms::activePrayer(target, consecratedArms::Prayer::UNBROKEN_VOW))
-	{
-		const auto [entry, inserted] = attack.vow.try_emplace(target.unitId(),
-			battle::VowCasualtyQuota::capture(target.unitId(), target.getCount(),
-				consecratedArms::prayerValues(target, consecratedArms::Prayer::UNBROKEN_VOW).casualtyCeilingBP));
-		quota = &entry->second;
-	}
-	return {physical ? battle::DamageClass::PHYSICAL : battle::DamageClass::MAGICAL,
-		battle::DamageOrigin::CREATURE_STRIKE, quota};
+	return consecratedArms::strikeDamageContext(attack.vow, target, strikeClass);
 }
 
 std::vector<Judgment> prepareJudgment(const CBattleInfoCallback & battle,
@@ -48,7 +39,7 @@ std::vector<Judgment> prepareJudgment(const CBattleInfoCallback & battle,
 		if(!target || !target->alive() || !before || hit.damageAmount <= 0
 			|| battle.battleGetOwner(target) == battle.battleGetOwner(&source))
 			continue;
-		const int64_t bodyLoss = battle::bodyHealthLoss(hit.damageAmount, before->health.getTemporaryHitPoints());
+		const int64_t bodyLoss = battle::bodyHealthLoss(hit.damageAmount, before->getHealth().getTemporaryHitPoints());
 		const int64_t raw = consecratedArms::judgmentRawDamage(potency, *target, bodyLoss);
 		if(raw > 0)
 		{
@@ -82,7 +73,7 @@ void applyJudgment(CGameHandler & handler, const CBattleInfoCallback & battle,
 		auto state = target->acquireState();
 		const battle::DamageContext context{battle::DamageClass::MAGICAL,
 			battle::DamageOrigin::CREATURE_ABILITY, judgment.vow};
-		CStack::prepareAttacked(hit, handler.getRandomGenerator(), state, false, false,
+		CStack::prepareAttacked(hit, handler.getRandomGenerator(), state, battle::damageKind(context), false, false,
 			battle::DamageProvenance::MAGICAL_CREATURE, nullptr, &context);
 		injuries.stacks.push_back(std::move(hit));
 	}

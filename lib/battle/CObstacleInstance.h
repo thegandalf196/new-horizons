@@ -142,30 +142,10 @@ struct DLL_LINKAGE SpellCreatedObstacle : CObstacleInstance
 
 	template <typename Handler> void serialize(Handler &h)
 	{
-		if(h.saving && !h.hasFeature(Handler::Version::NEW_HORIZONS_LIVING_INFERNO) && renderAtEachHex)
-			throw std::runtime_error("Cannot discard per-hex obstacle presentation in an older protocol");
-		if(h.saving && !h.hasFeature(Handler::Version::NEW_HORIZONS_OVERWHELMING_FORMULA)
-			&& !capturedMdrPenetration.isNull()
-			&& !(capturedMdrPenetration.isStruct() && capturedMdrPenetration.Struct().empty()))
-			throw std::runtime_error("Cannot discard obstacle cast penetration in an older protocol");
-		if(h.saving && !h.hasFeature(Handler::Version::NEW_HORIZONS_OBSTACLE_MOVEMENT_COST)
-			&& movementCost != 0)
-			throw std::runtime_error("Cannot discard spell obstacle movement cost in an older protocol");
-
-		if(h.saving && !h.hasFeature(Handler::Version::NEW_HORIZONS_LAND_MINE)
-			&& (removeOnTrigger || revealed || damageSnapshot))
-			throw std::runtime_error("Cannot discard obstacle trigger state in an older protocol");
-		if(h.saving && !h.hasFeature(Handler::Version::NEW_HORIZONS_FIRE_WALL)
-			&& (lastTriggerUnit != -1 || lastTriggerActivation != -1))
-			throw std::runtime_error("Cannot discard Fire Wall activation state in an older protocol");
-
 		h & static_cast<CObstacleInstance&>(*this);
 		h & turnsRemaining;
 		h & casterSpellPower;
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_HERO_GROWTH))
-			h & casterPowerDivisor;
-		else if(!h.saving)
-			casterPowerDivisor = 1;
+		h & casterPowerDivisor;
 		if(!h.saving && casterPowerDivisor <= 0)
 			throw std::runtime_error("Invalid saved obstacle power divisor");
 		h & spellLevel;
@@ -177,44 +157,18 @@ struct DLL_LINKAGE SpellCreatedObstacle : CObstacleInstance
 		h & trigger;
 		h & minimalDamage;
 		h & trap;
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_LAND_MINE))
-		{
-			h & removeOnTrigger;
-			h & revealed;
-			h & damageSnapshot;
-		}
-		else if(!h.saving)
-		{
-			removeOnTrigger = false;
-			revealed = false;
-			damageSnapshot = false;
-		}
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_FIRE_WALL))
-		{
-			h & lastTriggerUnit;
-			h & lastTriggerActivation;
-		}
-		else if(!h.saving)
-		{
-			lastTriggerUnit = -1;
-			lastTriggerActivation = -1;
-		}
+		h & removeOnTrigger;
+		h & revealed;
+		h & damageSnapshot;
+		h & lastTriggerUnit;
+		h & lastTriggerActivation;
 
 		h & customSize;
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_OBSTACLE_MOVEMENT_COST))
-			h & movementCost;
-		else if(!h.saving)
-			movementCost = 0;
+		h & movementCost;
 
 		if(movementCost < 0 || movementCost > MAX_MOVEMENT_COST)
 			throw std::runtime_error("Invalid spell obstacle movement cost");
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_OVERWHELMING_FORMULA))
-			h & capturedMdrPenetration;
-		else if(!h.saving)
-			capturedMdrPenetration = JsonNode();
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_LIVING_INFERNO))
-			h & renderAtEachHex;
-		else if(!h.saving)
-			renderAtEachHex = false;
+		h & capturedMdrPenetration;
+		h & renderAtEachHex;
 	}
 };

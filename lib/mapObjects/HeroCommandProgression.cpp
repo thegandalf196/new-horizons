@@ -251,7 +251,7 @@ void CGHeroInstance::selectCommandEnhancement(int64_t milestone, newHorizonsHero
 
 JsonNode CGHeroInstance::commandProgressionToJson() const
 {
-	validateCommandSerialization(true, true, true, true);
+	validateCommandSerialization();
 	return commandState.toJson(getArmyCommandRules());
 }
 
@@ -266,21 +266,13 @@ void CGHeroInstance::restoreCommandProgression(const JsonNode & node)
 	nodeHasChanged();
 }
 
-void CGHeroInstance::validateCommandSerialization(bool supported, bool leadershipSupported, bool fourOfferSupported, bool estatesSupported) const
+void CGHeroInstance::validateCommandSerialization() const
 {
-	newHorizonsEstates::validateHoarderReceipt(newHorizonsHoarderLastWeek, estatesSupported);
+	newHorizonsEstates::validateHoarderReceipt(newHorizonsHoarderLastWeek);
 	if(commandLevelEventPending)
 		throw std::runtime_error("Cannot save an unfinished ordinary level choice");
-	if(!(supported && leadershipSupported && fourOfferSupported && estatesSupported))
-	{
-		newHorizonsHeroes::validateLeadershipEfficiencySerialization(capabilityRules, leadershipSupported);
-		newHorizonsHeroes::validateUnifiedSkillProgressionSerialization(perkState.getRules(), leadershipSupported);
-		newHorizonsNecromancy::validateLeadershipPolicySerialization(perkState.getRules(), leadershipSupported);
-		newHorizonsHeroes::validateCommandPerkSerialization(perkState.getRules(), supported, leadershipSupported, fourOfferSupported, estatesSupported);
-		newHorizonsHeroes::validateArmyCommandSerialization(capabilityRules, supported);
-	}
 	const auto rules = getArmyCommandRules();
-	commandState.validateSerialization(rules, supported);
+	commandState.validate(rules);
 	validateCommandHeroHistory(commandState, rules, level,
 		rules && !commandState.empty() ? getPerkSkillRank("new-horizons:authority") : 0);
 }
@@ -294,7 +286,7 @@ void CGHeroInstance::levelUpAutomatically(IGameRandomizer & gameRandomizer)
 	const auto completePerks = [this, unified]()
 	{
 		if(!unified) return;
-		for(size_t count = 0; count < newHorizonsHeroes::PERK_CANONICAL_SKILL_COUNT * newHorizonsHeroes::PERK_MAX_PERKS_PER_SKILL; ++count)
+		for(size_t count = 0; count < newHorizonsHeroes::PERK_MAX_SKILL_COUNT * newHorizonsHeroes::PERK_MAX_PERKS_PER_SKILL; ++count)
 		{
 			const auto offer = perkState.nextRequiredPerkOffer([this](const std::string & skill) { return getPerkSkillRank(skill); });
 			if(offer.empty()) return;

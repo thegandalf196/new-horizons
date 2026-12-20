@@ -17,6 +17,16 @@ else:
 ROOT = Path(__file__).resolve().parents[2]
 RANKS = ("basic", "advanced", "expert")
 ACTIVE_PERKS = {
+    "new-horizons:warcast.fieldEnchanter",
+    "new-horizons:warcast.kindledEdge",
+    "new-horizons:warcast.commandersMeditation",
+    "new-horizons:warcast.layeredEnchantment",
+    "new-horizons:warcast.sustainingCommand",
+    "new-horizons:warcast.opening",
+    "new-horizons:warcast.wardedRanks",
+    "new-horizons:warcast.enchantedSteel",
+    "new-horizons:warcast.grandConvergence",
+    "new-horizons:warcast.unbrokenCommand",
     "new-horizons:command.battlePlan",
     "new-horizons:command.veteranCommander",
     "new-horizons:command.decisiveOrders",
@@ -25,9 +35,9 @@ ACTIVE_PERKS = {
         "officerCorps", "missileCommand", "regimentalOrganization", "combinedArms",
         "grandMarshal", "masterOfLegions")},
     *{"new-horizons:metamagic." + key for key in (
-        "conservedFormula", "disruptiveCasting", "unravelingMagic",
-        "reconstitutingMagic", "spellSculpting", "widenSpells", "levitation",
-        "arcaneBallistics", "arcaneCascade", "empoweredSpells")},
+        "arcaneWard", "manaSiphon", "deepReserves", "formulaRecovery",
+        "arcaneCycle", "afterglow", "crescendo", "cleansingWeave",
+        "grandWeaving", "spellstorm")},
     *{"new-horizons:divineMandate." + key for key in (
         "enduringPrayer", "joyfulDevotion", "fearlessAdvance", "unshakableFaith",
         "communionOfSaints", "righteousSentence", "ferventInvocation",
@@ -68,7 +78,7 @@ ACTIVE_PERKS = {
     "new-horizons:spellcraft.concentration",
     "new-horizons:spellcraft.extendSpell",
     "new-horizons:recruitment.recruiterSContacts",
-    "new-horizons:elementalRebirth.phoenixSpark",
+    "new-horizons:elementalRebirth.phoenixTide",
     "new-horizons:wisdom.spellFamiliarity",
     "new-horizons:learning.prodigy",
     "new-horizons:wisdom.sage",
@@ -80,10 +90,10 @@ ACTIVE_PERKS = {
     "new-horizons:shroudOfMalassa.vanish",
     "new-horizons:estates.alchemist",
     "new-horizons:learning.seasonedAdventurer",
-    "new-horizons:elementalRebirth.elementalConduit",
+    "new-horizons:elementalRebirth.emberWake",
     "new-horizons:discipline.veteranCohesion",
     "new-horizons:estates.stewardship",
-    "new-horizons:elementalRebirth.swiftRebirth",
+    "new-horizons:elementalRebirth.galeStrike",
     "new-horizons:estates.supervisor",
     "new-horizons:estates.merchantPrince",
     "new-horizons:bloodrage.firstBlood",
@@ -99,18 +109,18 @@ ACTIVE_PERKS = {
     "new-horizons:natureMagic.worldroot",
     "new-horizons:natureMagic.mireShaper",
     "new-horizons:chaosMagic.confounder",
-    "new-horizons:elementalRebirth.rebirthChain",
-    "new-horizons:elementalRebirth.elementalAttunement",
-    "new-horizons:elementalRebirth.adaptiveElement",
-    "new-horizons:elementalRebirth.perfectConvergence",
+    "new-horizons:elementalRebirth.riptide",
+    "new-horizons:elementalRebirth.bedrock",
+    "new-horizons:elementalRebirth.spiritCurrent",
+    "new-horizons:elementalRebirth.lingeringTide",
     "new-horizons:natureMagic.elementalConjurer",
     "new-horizons:discipline.espritDeCorps",
     "new-horizons:luck.serendipity",
     "new-horizons:battlecraft.preEmptiveStrike",
     "new-horizons:chaosMagic.frenziedCurse",
-    "new-horizons:elementalRebirth.primalBurst",
-    "new-horizons:elementalRebirth.greaterEssence",
-    "new-horizons:elementalRebirth.elementalCataclysm",
+    "new-horizons:elementalRebirth.confluence",
+    "new-horizons:elementalRebirth.ebb",
+    "new-horizons:elementalRebirth.swell",
     "new-horizons:chaosMagic.mindbreaker",
     "new-horizons:diplomacy.recruitmentPact",
     "new-horizons:diplomacy.envoy",
@@ -142,13 +152,26 @@ ACTIVE_PERKS = {
     "new-horizons:havocMagic.pyromancer",
     "new-horizons:havocMagic.cryomancer",
     "new-horizons:havocMagic.controlledBlast",
-    "new-horizons:warMachines.quartermaster",
     "new-horizons:warMachines.masterGunner",
-    "new-horizons:warMachines.surgeon",
     "new-horizons:warMachines.piercingBolts",
-    "new-horizons:warMachines.fortificationEngineer",
     "new-horizons:warMachines.counterBattery",
-    "new-horizons:warMachines.battlefieldMedic",
+    # Ballista spell perks (quartermaster-skill-20261130.md, section 3).
+    "new-horizons:warMachines.spellMarkedQuarry",
+    "new-horizons:warMachines.spellConduit",
+    "new-horizons:warMachines.manaBolts",
+    "new-horizons:warMachines.runicBolts",
+    "new-horizons:warMachines.arcaneVolley",
+    # Quartermaster pool: identifiers kept at their tiers by the revised table (2026-12-08).
+    "new-horizons:quartermaster.surgeon",
+    "new-horizons:quartermaster.swiftOrderlies",
+    "new-horizons:quartermaster.reinforcedPavilion",
+    "new-horizons:quartermaster.wellStocked",
+    "new-horizons:quartermaster.battlefieldMedic",
+    "new-horizons:quartermaster.fieldWorkshop",
+    "new-horizons:quartermaster.readyReserves",
+    "new-horizons:quartermaster.forager",
+    "new-horizons:quartermaster.triage",
+    "new-horizons:quartermaster.supplyLine",
     "new-horizons:spellcraft.counterpressure",
     "new-horizons:spellcraft.arcaneFocus",
     "new-horizons:spellcraft.grandFormula",
@@ -292,11 +315,11 @@ ACTIVE_PERKS = {
     "new-horizons:sylvanLuck.serendipity",
     "new-horizons:sylvanLuck.luckyRecovery",
     "new-horizons:sylvanLuck.sharedFortune",
-    "new-horizons:sylvanLuck.natureSProvidence",
+    "new-horizons:sylvanLuck.forestCover",
     "new-horizons:sylvanLuck.fortunateAim",
-    "new-horizons:sylvanLuck.wildChance",
+    "new-horizons:sylvanLuck.startle",
     "new-horizons:sylvanLuck.perfectMoment",
-    "new-horizons:sylvanLuck.cascadingFortune",
+    "new-horizons:sylvanLuck.apexPredator",
     "new-horizons:necromancy.boneCollector",
     "new-horizons:necromancy.corpsePreservation",
     "new-horizons:necromancy.darkConversion",
@@ -321,6 +344,8 @@ ACTIVE_PERKS = {
     "new-horizons:havocMagic.annihilator",
 }
 ACTIVE_RANK_SKILLS = {
+    "new-horizons:warcast",
+    "new-horizons:quartermaster",
     "new-horizons:elementalRebirth",
     "new-horizons:divineMandate",
     "new-horizons:diplomacy",
@@ -385,6 +410,8 @@ EXPECTED_SKILLS = (
     "new-horizons:bloodrage",
     "new-horizons:bulwarkOfTheMire",
     "new-horizons:elementalRebirth",
+    "new-horizons:warcast",
+    "new-horizons:quartermaster",
 )
 
 
@@ -443,10 +470,10 @@ class NewHorizonsPerkDataTest(unittest.TestCase):
             ('offense', 'encirclement', 'Spearhead', 'basic',
              'Charge! grants an additional +5 percentage points of damage.'),
             ('armorer', 'shieldMaster', 'Shield Master', 'basic',
-             'Hold the Line! grants an additional +5 percentage points of physical damage reduction.'),
+             'Hold the Line! grants an additional +5% Melee and Ranged Resistance, and its ceiling rises to 20%.'),
             ('command', 'combinedArms', 'Combined Arms', 'advanced',
              'Focus Fire! grants friendly melee attacks 50% of its damage bonus against the designated target. '
-             'Feint! grants an additional +5 percentage points of retaliation damage reduction, up to its final 60% cap.'),
+             'Feint! grants an additional +5 percentage points of retaliation damage reduction, up to 50%.'),
             ('lightMagic', 'crusader', 'Exalted Champion', 'expert',
              'The Chosen lasts 1 additional round, added after its nominal duration cap.'),
         )
@@ -467,12 +494,12 @@ class NewHorizonsPerkDataTest(unittest.TestCase):
         perks = {p['id'].split('.', 1)[1]: p for p in skill['perks']}
         expected = (
             ('graveKnowledge', 'Grave Knowledge', 'basic', "restore 35% of this hero's own eligible fallen"),
-            ('darkConversion', 'Boneward', 'basic', '50% Magic Resistance'),
+            ('darkConversion', 'Boneward', 'basic', '+30% Magic Resistance'),
             ('blackHarvest', 'Soul Drinker', 'basic', 'recover 1 Mana for each new Skeleton or Skeleton Warrior'),
             ('corpsePreservation', 'Death March', 'basic', '+2 Speed. Initiative is unchanged.'),
             ('masterOfBones', 'Bone and Steel', 'advanced', 'upgraded form'),
             ('boneCollector', 'Bone Collector', 'advanced', '25% more new Skeletons and Skeleton Warriors'),
-            ('deathLord', 'Graveplate', 'advanced', '20% less physical damage'),
+            ('deathLord', 'Graveplate', 'advanced', '+20% Melee and Ranged Resistance'),
             ('ossuary', "Dead Man's Luck", 'advanced', '+3 Luck'),
             ('soulHarvester', 'Tomb Guard', 'expert', 'strike twice'),
             ('lordOfTheDead', 'Lord of the Dead', 'expert', '90% total Leadership Requirement reduction'),
@@ -486,7 +513,7 @@ class NewHorizonsPerkDataTest(unittest.TestCase):
                 self.assertEqual(perk['effect'], {
                     'status': 'active', 'description': perk['description'],
                     **({'parameters': {'skeletonRequirementDiscountPercent': 90}} if identity == 'lordOfTheDead' else {})})
-        self.assertIn('not damage reduction', perks['darkConversion']['details'])
+        self.assertIn('never rejects a spell', perks['darkConversion']['details'])
         self.assertIn('Retaliations are unchanged', perks['soulHarvester']['details'])
         self.assertIn('Multiple Double Strike effects do not add more strikes', perks['soulHarvester']['details'])
         self.assertIn('up to 30 Mana per battle', perks['blackHarvest']['details'])
@@ -531,6 +558,10 @@ class NewHorizonsPerkDataTest(unittest.TestCase):
         absent = json.loads(json.dumps(strict_legacy))
         del absent['necromancyPolicy']
         self.assertFalse(validator.is_valid(absent))
+        absent.pop('quartermasterPolicy')
+        absent['skills'].pop('new-horizons:quartermaster')
+        absent.pop('warcastPolicy')
+        absent['skills'].pop('new-horizons:warcast')
         absent.pop('commandAuthorityPolicy')
         absent.pop('warfarePolicyVersion')
         absent.pop('unifiedSkillProgressionVersion')
@@ -611,9 +642,9 @@ class NewHorizonsPerkDataTest(unittest.TestCase):
         self.assertEqual(self.rules["maxPerkChoices"], 2)
         self.assertEqual(self.rules["maxPerksPerSkill"], 3)
 
-    def test_current_32_skill_roster(self):
+    def test_current_34_skill_roster(self):
         self.assertEqual(tuple(self.rules["skills"]), EXPECTED_SKILLS)
-        self.assertEqual(len(self.rules["skills"]), 32)
+        self.assertEqual(len(self.rules["skills"]), 34)
 
     def test_cleave_is_active_advanced_offense_perk(self):
         cleave = next(
@@ -752,8 +783,8 @@ class NewHorizonsPerkDataTest(unittest.TestCase):
                     self.assertTrue(perk["description"])
                     all_perk_ids.append(perk["id"])
 
-        self.assertEqual(len(all_perk_ids), 320)
-        self.assertEqual(len(set(all_perk_ids)), 320)
+        self.assertEqual(len(all_perk_ids), 340)
+        self.assertEqual(len(set(all_perk_ids)), 340)
 
     def test_historical_metamagic_text_describes_round_long_optional_spell_actions(self):
         metamagic = self.historical["skills"]["new-horizons:metamagic"]
@@ -810,15 +841,14 @@ class NewHorizonsPerkDataTest(unittest.TestCase):
     def test_current_faction_policies_are_strict(self):
         validator = Draft4Validator(self.schema)
         for key, expected in (
-            ('metamagicPolicy', {'version': 6, 'removalChancePercent': [0, 20, 30, 40],
-                                 'damagePerMana': 10, 'restorationPerMana': 15,
-                                 'halonRemovalChanceBonusPercent': 5,
-                                 'arcaneOverflowPercentByRank': [0, 30, 45, 60],
-                                 'friendlyDamageReductionPercentByRank': [0, 30, 45, 60],
-                                 'debuffRetryChancePercentByRank': [0, 30, 45, 60]}),
-            ('divineMandatePolicy', {'version': 3,
-                                     'potencyFaithBonusByRank': [0, 0, 50, 100],
-                                     'ferventInvocationAdditionalFaith': 100}),
+            ('metamagicPolicy', {
+                'version': 7, 'usesPerCombatByRank': [0, 1, 2, 3], 'followUpMustDiffer': True, 'halonAdditionalUses': 1,
+                'arcaneWardSpellPowerMultiplier': 5, 'manaSiphonMana': 4, 'deepReservesAdditionalUses': 1,
+                'formulaReserveMana': 3, 'arcaneCycleRoundInterval': 3, 'afterglowAdditionalRounds': 1,
+                'crescendoSpellPowerPerSpentUse': 5, 'cleansingWeaveEffects': 1, 'grandWeavingAdditionalUses': 2,
+                'spellstormManaReductionPercent': 25, 'spellstormDoubleCastThreshold': 3}),
+            ('divineMandatePolicy', {'version': 4, 'potencyFaithBonusByRank': [0, 0, 50, 100],
+                                     'ferventInvocationAdditionalFaith': 100, 'chosen': True}),
             ('demonicGatingPolicy', {'version': 2}),
         ):
             with self.subTest(policy=key):
@@ -835,78 +865,10 @@ class NewHorizonsPerkDataTest(unittest.TestCase):
                         {'version': 3, 'adeptAdditionalPoints': 1.5}):
             self.assertTrue(list(validator.iter_errors({**self.rules, 'metamagicPolicy': invalid})))
 
-    def test_metamagic_overflow_policy_preserves_captured_countermagic(self):
-        validator = Draft4Validator(self.schema)
-        current = self.rules['metamagicPolicy']
-        historical = {
-            'version': 4, 'removalChancePercent': [0, 20, 30, 40],
-            'damagePerMana': 10, 'restorationPerMana': 15,
-            'halonRemovalChanceBonusPercent': 5,
-        }
-        overflow = {
-            'version': 5, 'removalChancePercent': [0, 20, 30, 40],
-            'damagePerMana': 10, 'restorationPerMana': 15,
-            'halonRemovalChanceBonusPercent': 5,
-            'arcaneOverflowPercentByRank': [0, 25, 50, 75],
-        }
-        for policy in (historical, overflow):
-            validator.validate({**self.rules, 'metamagicPolicy': policy})
-        for policy in (historical, overflow):
-            for field in ('friendlyDamageReductionPercentByRank',
-                          'debuffRetryChancePercentByRank'):
-                invalid_policy = {**policy, field: [0, 30, 45, 60]}
-                self.assertTrue(list(validator.iter_errors(
-                    {**self.rules, 'metamagicPolicy': invalid_policy})))
-        invalid = (
-            {**historical, 'arcaneOverflowPercentByRank': [0, 25, 50, 75]},
-            {**historical, 'version': 5},
-            *({**policy, 'arcaneOverflowPercentByRank': values}
-              for policy in (overflow, current)
-              for values in ([0, 25, 50, 100], [0, True, 50, 75], [0, 25, 50])),
-        )
-        for policy in invalid:
-            with self.subTest(policy=policy):
-                self.assertTrue(list(validator.iter_errors({**self.rules, 'metamagicPolicy': policy})))
-
-    def test_current_metamagic_describes_three_core_channels_and_ten_perks(self):
-        skill = self.rules['skills']['new-horizons:metamagic']
-        entities = load('config/newHorizonsSkills.json')['metamagic']
-        for rank, percent, friendly in zip(RANKS, (30, 45, 60), (70, 55, 40)):
-            row = skill['ranks'][rank]
-            self.assertIn(f'Arcane Overflow transfers {percent}%', row['description'])
-            self.assertIn('primary single-target spell overkill', row['description'])
-            self.assertIn('nearest other enemy', row['description'])
-            self.assertIn(f'area, chain and global spells deal {friendly}% friendly damage',
-                          row['description'])
-            self.assertIn(f'single-target debuffs have a {percent}% chance to retry once',
-                          row['description'])
-            self.assertIn('normal resistance', row['description'])
-            self.assertEqual(row['description'], row['effect']['description'])
-            self.assertEqual(row['description'], entities[rank]['description'])
-            self.assertIn('damage only and cannot recurse', row['details'])
-            self.assertIn('Each secondary keeps normal magical defenses', row['details'])
-            self.assertIn('immunity is not a resisted debuff', row['details'])
-            self.assertIn('No extra Mana, Hero Action or manual secondary target', row['details'])
-            self.assertIn('Unraveling and reconstitution require their respective perks',
-                          row['details'])
-        template = load('config/newHorizonsCombatTexts.json')['new-horizons.metamagic.arcaneOverflow.preview']
-        self.assertEqual(template, ' | Arcane Overflow: %s, %s potential damage')
-        self.assertEqual(tuple(p['id'].split('.')[-1] for p in skill['perks']), (
-            'conservedFormula', 'disruptiveCasting', 'unravelingMagic',
-            'reconstitutingMagic', 'spellSculpting', 'widenSpells', 'levitation',
-            'arcaneBallistics', 'arcaneCascade', 'empoweredSpells'))
-        perks = {p['id'].split('.')[-1]: p for p in skill['perks']}
-        for key in ('unravelingMagic', 'reconstitutingMagic'):
-            self.assertEqual(perks[key]['requires'], 'basic')
-            self.assertIn('20/30/40%', perks[key]['description'])
-        self.assertIn('10 magical damage', perks['unravelingMagic']['description'])
-        self.assertIn('15 shared healing and resurrection HP',
-                      perks['reconstitutingMagic']['description'])
-
     def test_current_dungeon_and_conflux_replacements_keep_other_perks(self):
         expected = {
             'shroudOfMalassa': ('shadowHex', 'exposedWeakness', 'ambusher', 'nightProwler'),
-            'elementalRebirth': ('elementalConduit', 'elementalCataclysm', 'elementalMemory', 'elementalWard'),
+            'elementalRebirth': ('emberWake', 'swell', 'elementalConduit', 'elementalCataclysm'),
         }
         for skill, (basic, advanced, removed_basic, removed_advanced) in expected.items():
             pool = {p['id'].split('.')[-1]: p for p in self.rules['skills']['new-horizons:' + skill]['perks']}
@@ -917,16 +879,17 @@ class NewHorizonsPerkDataTest(unittest.TestCase):
             self.assertEqual(len(pool), 10)
             self.assertEqual([sum(p['requires'] == rank for p in pool.values()) for rank in RANKS], [4, 4, 2])
 
-    def test_current_consecrated_arms_describes_random_prayers_and_faith(self):
+    def test_current_consecrated_arms_describes_chosen_prayers_and_faith(self):
         skill = self.rules['skills']['new-horizons:divineMandate']
         entities = load('config/newHorizonsSkills.json')['divineMandate']
         self.assertEqual(skill['name'], 'Consecrated Arms')
-        self.assertIn('Each committed Order grants one uniformly random prayer',
+        self.assertIn('Each committed Order grants one chosen prayer to one chosen recipient stack',
                       skill['description'])
+        self.assertNotIn('random', json.dumps(skill))
         self.assertIn('Faith is Spell Power plus Knowledge', skill['description'])
         for rank, faith in zip(RANKS, (0, 50, 100)):
             row = skill['ranks'][rank]
-            self.assertIn('one uniformly random prayer', row['description'])
+            self.assertIn('one chosen prayer to one chosen recipient', row['description'])
             self.assertIn(f'Prayer potency uses Spell Power + Knowledge + {faith} Faith',
                           row['description'])
             self.assertIn('duration uses actual Spell Power + Knowledge', row['description'])
@@ -948,9 +911,9 @@ class NewHorizonsPerkDataTest(unittest.TestCase):
         self.assertIn('100 additional Faith', perks['ferventInvocation']['description'])
         self.assertIn('Duration still uses actual Spell Power plus Knowledge',
                       perks['ferventInvocation']['details'])
-        self.assertIn('two different uniformly random prayers',
+        self.assertIn('two different chosen prayers to the chosen stack',
                       perks['antiphonalPrayer']['description'])
-        self.assertIn('Sample without replacement', perks['antiphonalPrayer']['details'])
+        self.assertIn('same chosen recipient', perks['antiphonalPrayer']['details'])
         self.assertIn('refreshes all existing Consecrated Arms prayers',
                       perks['livingLiturgy']['description'])
         self.assertIn('Preserve existing Redemption shield without refill',
@@ -1006,7 +969,7 @@ class NewHorizonsPerkDataTest(unittest.TestCase):
 
     def test_default_module_carries_canonical_registry(self):
         module = load("Mods/new-horizons/mod.json")
-        self.assertEqual(module["version"], load("config/newHorizonsVersion.json")["version"])
+        self.assertEqual(module["version"], load("config/newHorizonsVersion.json")["version"].split("-", 1)[0])
         self.assertEqual(module["settings"]["heroes"]["newHorizonsPerks"], self.rules)
 
 

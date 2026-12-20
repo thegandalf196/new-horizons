@@ -4,13 +4,14 @@
  */
 #include "StdInc.h"
 #include "HeroCommandFixture.h"
-#include "HistoricalNecromancyFixture.h"
+#include "HistoricalNecromancyRecovery.h"
 #include "../../../lib/entities/hero/CHero.h"
 #include "../../../lib/entities/hero/NewHorizonsHeroRules.h"
 #include "../../../lib/entities/hero/NewHorizonsNecromancyPolicy.h"
 #include "../../../lib/spells/CSpell.h"
 #include "../../../lib/spells/ISpellMechanics.h"
 #include "../../../lib/spells/NewHorizonsMagic.h"
+#include "../../../lib/spells/NewHorizonsMagicArrow.h"
 #include "../../../lib/gameState/CGameState.h"
 #include "../../../lib/json/JsonUtils.h"
 #include "../../../server/queries/QueriesProcessor.h"
@@ -45,7 +46,10 @@ protected:
 	void mapLoaded(CMap * map) override
 	{
 		HeroCommandFixture::mapLoaded(map);
-		JsonNode rules(JsonPath::builtin("config/newHorizonsHeroes"));
+		if(historicalNecromancy)
+			necromancyRecoveryTest::install(*map, necromancyRecoveryTest::Capture::UNVERSIONED);
+		auto rules = historicalNecromancy ? map->getSettings().getValue(EGameSettings::HEROES_NEW_HORIZONS)
+			: JsonNode(JsonPath::builtin("config/newHorizonsHeroes"));
 		rules.setOverrideFlag(true);
 		rules.Struct().erase("individualSpecialties");
 		if(capturedPolicy)
@@ -58,8 +62,6 @@ protected:
 			row["warlocksFormula"]["maximumPercent"].Integer() = 100;
 		}
 		map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, rules);
-		if(historicalNecromancy)
-			map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS, necromancyTest::historicalRules());
 	}
 
 	void prepare(const char * name, int level)
@@ -162,6 +164,24 @@ TEST_F(NewHorizonsIndividualSpecialtyConsumerTest, MagicArrowKeepsItsFixedBaseAn
 	setRank("new-horizons:spellcraft", MasteryLevel::BASIC);
 	ASSERT_NO_FATAL_FAILURE(prepareCast());
 	const auto * spell = SpellID(SpellID::MAGIC_ARROW).toSpell();
+	const auto & rules = gameState()->getMagicRules();
+	const auto & arrow = rules["spells"]["core:magicArrow"];
+	ASSERT_EQ(arrow["directDamage"]["base"].Integer(), 20);
+	ASSERT_EQ(arrow["directDamage"]["powerCoefficient"].Integer(), 10);
+	auto retired = arrow;
+	retired.Struct().erase("magicArrow");
+	retired["directDamage"]["powerCoefficient"].Integer() = 20;
+	EXPECT_THROW(newHorizonsMagic::validateMagicArrowSpellRow(rules, "core:magicArrow", retired), std::runtime_error);
+
+	// Test the original 200 Spell Power input under the admitted charge profile.
+	spells::BattleCast current(battle(), attackerSideHero, spells::Mode::HERO, spell);
+	spells::BattleCast currentPassive(battle(), attackerSideHero, spells::Mode::PASSIVE, spell);
+	EXPECT_EQ(spell->battleMechanics(&current)->getEffectValue(), 20 + 221);
+	EXPECT_EQ(spell->battleMechanics(&currentPassive)->getEffectValue(), 20 + 220);
+	EXPECT_EQ(spell->calculateDamage(attackerSideHero), 20 + 221);
+
+	// Keep the original two-point specialty delta at the halved coefficient.
+	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 400, ChangeValueMode::ABSOLUTE);
 	spells::BattleCast direct(battle(), attackerSideHero, spells::Mode::HERO, spell);
 	const auto mechanics = spell->battleMechanics(&direct);
 	EXPECT_EQ(mechanics->getSpellPowerCoefficientBasisPoints(), 11000);

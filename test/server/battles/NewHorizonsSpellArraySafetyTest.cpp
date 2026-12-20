@@ -13,6 +13,8 @@
 #include "../../../lib/GameSettings.h"
 #include "../../../lib/json/JsonRandom.h"
 #include "../../../lib/spells/CSpell.h"
+#include "../../../lib/spells/NewHorizonsMagic.h"
+#include <limits>
 #include "../../../lib/spells/NewHorizonsSpellAvailability.h"
 #include <stdexcept>
 #include "../../../lib/modding/ModScope.h"
@@ -163,21 +165,34 @@ TEST_F(NewHorizonsSpellArraySafetyTest, UnavailableVariableFailsBeforePublicatio
 class NewHorizonsGuildArraySafetyTest : public HeroCommandFixture
 {
 protected:
+	bool fixedSchools = false;
+	const SpellID invalidHigh{std::numeric_limits<int32_t>::max()};
+
 	void mapLoaded(CMap * map) override
 	{
 		HeroCommandFixture::mapLoaded(map);
+		if(!fixedSchools)
+		{
+			// The legacy mandatory-spell override predates fixed schools and the new starting books.
+			JsonNode heroes(JsonPath::builtin("config/newHorizonsHeroes"));
+			heroes["startingSkills"].Struct().erase("startingBookReplacements");
+			heroes.setOverrideFlag(true);
+			map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, heroes);
+			map->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, JsonNode());
+		}
 		map->allowedSpells.erase(SpellID(SpellID::MAGIC_ARROW));
 		for(auto * town : map->getObjects<CGTownInstance>())
 		{
-			town->obligatorySpells = {SpellID(SpellID::NONE), SpellID(SpellID::MAGIC_ARROW)};
-			town->possibleSpells = {SpellID(SpellID::NONE)};
+			town->obligatorySpells = {SpellID(SpellID::NONE), invalidHigh, SpellID(SpellID::MAGIC_ARROW)};
+			town->possibleSpells = {SpellID(SpellID::NONE), invalidHigh};
 		}
 	}
 };
 
 TEST_F(NewHorizonsGuildArraySafetyTest, InvalidMandatoryAndPossibleIdsCannotIndexBucketsButLegacyMandatoryBanOverrideRemains)
 {
-	startGame(true);
+	ASSERT_NO_FATAL_FAILURE(startGame(true));
+	ASSERT_FALSE(newHorizonsMagic::mageGuildGenerationActive(gameState()->getMagicRules()));
 	ASSERT_FALSE(gameState()->getMap().getAllTowns().empty());
 	for(const auto townId : gameState()->getMap().getAllTowns())
 	{
@@ -186,8 +201,29 @@ TEST_F(NewHorizonsGuildArraySafetyTest, InvalidMandatoryAndPossibleIdsCannotInde
 		for(const auto & level : town->spells)
 		{
 			EXPECT_FALSE(vstd::contains(level, SpellID(SpellID::NONE)));
+			EXPECT_FALSE(vstd::contains(level, invalidHigh));
 			found |= vstd::contains(level, SpellID(SpellID::MAGIC_ARROW));
 		}
 		EXPECT_TRUE(found);
+	}
+}
+
+TEST_F(NewHorizonsGuildArraySafetyTest, FixedSchoolsRejectInvalidIndicesAndHonorTheMapBan)
+{
+	fixedSchools = true;
+	ASSERT_NO_FATAL_FAILURE(startGame(true));
+	ASSERT_TRUE(newHorizonsMagic::mageGuildGenerationActive(gameState()->getMagicRules()));
+	ASSERT_FALSE(gameState()->getMap().getAllTowns().empty());
+	for(const auto townId : gameState()->getMap().getAllTowns())
+	{
+		const auto * town = gameState()->getTown(townId);
+		ASSERT_NE(town, nullptr);
+		ASSERT_EQ(town->spells.size(), GameConstants::SPELL_LEVELS);
+		for(const auto & level : town->spells)
+		{
+			EXPECT_FALSE(vstd::contains(level, SpellID(SpellID::NONE)));
+			EXPECT_FALSE(vstd::contains(level, invalidHigh));
+			EXPECT_FALSE(vstd::contains(level, SpellID(SpellID::MAGIC_ARROW)));
+		}
 	}
 }

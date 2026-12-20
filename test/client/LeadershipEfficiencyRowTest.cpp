@@ -32,3 +32,28 @@ TEST(LeadershipEfficiencyRow, SingularWording)
 	const auto row = leadershipEfficiencyRow::describe(2, 1, newHorizonsHeroes::squareRootLeadershipEfficiency(2, 1));
 	EXPECT_NE(row.help.find("The first creature deals full damage. The 1 above capacity adds another"), std::string::npos);
 }
+
+TEST(LeadershipEfficiencyRow, BypassedOverCapacityStackExplainsFullDamage)
+{
+	const auto row = leadershipEfficiencyRow::describe(10000, 10, 1.0, true);
+	EXPECT_EQ(row.value, "100%");
+	EXPECT_NE(row.help.find("Leadership bypass is enabled."), std::string::npos);
+	EXPECT_EQ(row.help.find("within capacity"), std::string::npos);
+}
+
+TEST(LeadershipEfficiencyRow, HardMaximumShowsTheCountOfAStack)
+{
+	EXPECT_EQ(leadershipEfficiencyRow::hardMaximumText(5, 8, true), "5/8");
+	EXPECT_EQ(leadershipEfficiencyRow::hardMaximumText(120, 250, true), "120/250");
+	EXPECT_EQ(leadershipEfficiencyRow::hardMaximumText(20, 14, true), "20/14");
+	// A creature seen without an army stack has no count to show.
+	EXPECT_EQ(leadershipEfficiencyRow::hardMaximumText(1, 8, false), "8");
+}
+
+TEST(LeadershipEfficiencyRow, WholePercentDropsTheDecimalAndNeverReadsFull)
+{
+	EXPECT_EQ(leadershipEfficiencyRow::wholePercentText(0.604), "60%");
+	EXPECT_EQ(leadershipEfficiencyRow::wholePercentText(0.9996), "99%");
+	EXPECT_EQ(leadershipEfficiencyRow::wholePercentText(1.0), "100%");
+	EXPECT_EQ(leadershipEfficiencyRow::wholePercentText(0.0), "0%");
+}

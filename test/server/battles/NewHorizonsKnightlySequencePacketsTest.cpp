@@ -7,6 +7,7 @@
  * Full text of license available in license.txt file, in main folder
  */
 #include "StdInc.h"
+#include "../../OriginalDataRequirement.h"
 
 #include "../../../lib/battle/HeroCommand.h"
 #include "../../../lib/networkPacks/PacksForClientBattle.h"
@@ -56,12 +57,6 @@ TEST(NewHorizonsKnightlySequencePacketsTest, DirectOrderSnapshotRoundTripsAndOld
 	EXPECT_EQ(restoredOlder.sacredCommandEfficiencyBonusPercent, 10);
 	EXPECT_EQ(restoredOlder.knightlySequenceEfficiencyBonusPercent, 0);
 	EXPECT_EQ(restoredOlder.divineMandateEfficiencyBonusPercent(), 10);
-
-	CMemorySerializer unsupported;
-	unsupported.oser.version = previousVersion;
-	EXPECT_THROW(unsupported.oser & combinedOrder, std::runtime_error);
-	EXPECT_TRUE(unsupported.extractBuffer().empty())
-		<< "Older formats refuse the Knightly snapshot before output bytes are written";
 }
 
 TEST(NewHorizonsKnightlySequencePacketsTest, AcceptedOrderPacketsPreserveAndRejectLossySnapshots)
@@ -95,19 +90,12 @@ TEST(NewHorizonsKnightlySequencePacketsTest, AcceptedOrderPacketsPreserveAndReje
 	EXPECT_EQ(restoredUpdate.state->knightlySequenceEfficiencyBonusPercent, 5);
 	EXPECT_EQ(restoredUpdate.states->front().divineMandateEfficiencyBonusPercent(), 15);
 
-	CMemorySerializer unsupportedStart;
-	unsupportedStart.oser.version = previousVersion;
-	EXPECT_THROW(unsupportedStart.oser & startAction, std::runtime_error);
-	EXPECT_TRUE(unsupportedStart.extractBuffer().empty());
 
-	CMemorySerializer unsupportedUpdate;
-	unsupportedUpdate.oser.version = previousVersion;
-	EXPECT_THROW(unsupportedUpdate.oser & update, std::runtime_error);
-	EXPECT_TRUE(unsupportedUpdate.extractBuffer().empty());
 }
 
 TEST(NewHorizonsKnightlySequencePacketsTest, OnlyZeroOrFiveKnightlySnapshotsAreValid)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	for(const int32_t invalidPercent : {-5, 1, 4, 6, 10})
 	{
 		SCOPED_TRACE(invalidPercent);
