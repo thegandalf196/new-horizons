@@ -2318,39 +2318,38 @@ bool CBattleInfoCallback::battleCanShootUnit(const battle::Unit * attacker, cons
 	bool attackerIsBerserk = attacker->hasBonusOfType(BonusType::ATTACKS_NEAREST_CREATURE);
 	if(emptyHexAreaAttack || (defender->alive() && (attackerIsBerserk || battleMatchOwner(attacker, defender))))
 	{
-		const bool pointBlankAdjacentShot = defender && attacker->isShooter() && attacker->canShoot()
-			&& newHorizonsCombatSkills::isOrdinaryCreatureAttacker(attacker)
-			&& newHorizonsArchery::hasPointBlankShot(battleGetOwnerHero(attacker))
-			&& battleMatchOwner(attacker, defender)
-			&& isMeleeAttackPossible(attacker, defender);
-		// Point-Blank Shot is the sole exception to the blocked-shooter gate,
-		// and only for an adjacent enemy that can actually be hit as a ranged shot.
-		if(battleCanShoot(attacker) || pointBlankAdjacentShot)
-		{
-			// e.g. Steel Elves - unit shoots freely while blocked, but adjacent units can only be attacked in melee
-			if(defender && !canShootAdjacentUnits(attacker) && isMeleeAttackPossible(attacker, defender)
-				&& !pointBlankAdjacentShot)
-				return false;
-
-			if(attacker->isTurret())
-				return true;
-
-			auto limitedRangeBonus = newHorizonsRangefinder::legalRangeBonus(*attacker);
-			if(limitedRangeBonus == nullptr)
-			{
-				return true;
-			}
-
-			int shootingRange = limitedRangeBonus->val;
-
-			if(defender)
-				return isEnemyUnitWithinSpecifiedRange(attacker->getPosition(), defender, shootingRange);
-			else
-				return isHexWithinSpecifiedRange(attacker->getPosition(), dest, shootingRange);
-		}
+		const BattleHexArray emptyTarget{dest};
+		return battleShotReaches(attacker, defender ? defender->getHexes() : emptyTarget,
+			defender && battleMatchOwner(attacker, defender),
+			defender && isMeleeAttackPossible(attacker, defender), battleCanShoot(attacker));
 	}
 
 	return false;
+}
+
+bool CBattleInfoCallback::battleShotReaches(const battle::Unit * attacker, const BattleHexArray & targetHexes,
+	bool hostileTarget, bool adjacentTarget, bool shooterFree) const
+{
+	const bool pointBlankAdjacentShot = hostileTarget && adjacentTarget && attacker->isShooter() && attacker->canShoot()
+		&& newHorizonsCombatSkills::isOrdinaryCreatureAttacker(attacker)
+		&& newHorizonsArchery::hasPointBlankShot(battleGetOwnerHero(attacker));
+	// Point-Blank Shot is the sole exception to the blocked-shooter gate,
+	// and only for an adjacent enemy that can actually be hit as a ranged shot.
+	if(!shooterFree && !pointBlankAdjacentShot)
+		return false;
+	// e.g. Steel Elves - unit shoots freely while blocked, but adjacent units can only be attacked in melee
+	if(adjacentTarget && !canShootAdjacentUnits(attacker) && !pointBlankAdjacentShot)
+		return false;
+	if(attacker->isTurret())
+		return true;
+	const auto limitedRangeBonus = newHorizonsRangefinder::legalRangeBonus(*attacker);
+	if(!limitedRangeBonus)
+		return true;
+	// Any hex of the target within Range will do.
+	return std::ranges::any_of(targetHexes, [this, attacker, &limitedRangeBonus](const BattleHex & hex)
+	{
+		return isHexWithinSpecifiedRange(attacker->getPosition(), hex, limitedRangeBonus->val);
+	});
 }
 
 bool CBattleInfoCallback::battleCanShootAction(const battle::Unit * attacker, const BattleHex & dest) const
@@ -2384,29 +2383,10 @@ bool CBattleInfoCallback::battleCanShootActionWithoutCounterBatteryRestriction(
 
 	if(emptyHexAreaAttack || (defender->alive() && battleMatchActionController(attacker, defender, false)))
 	{
-		const bool pointBlankAdjacentShot = defender && attacker->isShooter() && attacker->canShoot()
-			&& newHorizonsCombatSkills::isOrdinaryCreatureAttacker(attacker)
-			&& newHorizonsArchery::hasPointBlankShot(battleGetOwnerHero(attacker))
-			&& battleMatchActionController(attacker, defender, false)
-			&& isMeleeAttackPossible(attacker, defender);
-		if(battleCanShoot(attacker) || pointBlankAdjacentShot)
-		{
-			if(defender && !canShootAdjacentUnits(attacker) && isMeleeAttackPossible(attacker, defender)
-				&& !pointBlankAdjacentShot)
-				return false;
-
-			if(attacker->isTurret())
-				return true;
-
-			const auto limitedRangeBonus = newHorizonsRangefinder::legalRangeBonus(*attacker);
-			if(!limitedRangeBonus)
-				return true;
-
-			const int shootingRange = limitedRangeBonus->val;
-			if(defender)
-				return isEnemyUnitWithinSpecifiedRange(attacker->getPosition(), defender, shootingRange);
-			return isHexWithinSpecifiedRange(attacker->getPosition(), dest, shootingRange);
-		}
+		const BattleHexArray emptyTarget{dest};
+		return battleShotReaches(attacker, defender ? defender->getHexes() : emptyTarget,
+			defender && battleMatchActionController(attacker, defender, false),
+			defender && isMeleeAttackPossible(attacker, defender), battleCanShoot(attacker));
 	}
 	return false;
 }
@@ -3240,10 +3220,11 @@ battle::Units CBattleInfoCallback::battleAdjacentUnits(const battle::Unit * unit
 {
 	RETURN_IF_NOT_BATTLE({});
 
+	// A detached state previewing another position must not meet its own live body.
 	const auto & hexes = unit->getSurroundingHexes();
-	return battleGetUnitsIf([&hexes](const battle::Unit * testedUnit)
+	return battleGetUnitsIf([&hexes, unit](const battle::Unit * testedUnit)
 	{
-		return battle::isAdjacentLivingUnit(hexes, *testedUnit);
+		return testedUnit->unitId() != unit->unitId() && battle::isAdjacentLivingUnit(hexes, *testedUnit);
 	});
 }
 

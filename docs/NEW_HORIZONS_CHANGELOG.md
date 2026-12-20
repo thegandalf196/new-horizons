@@ -7,6 +7,22 @@ and revisions as the game develops.
 For individual perk effects, spell formulas, creature statistics and Order rules,
 read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 
+## 0.94.1
+
+0.94.1 is a Stable update of 0.94.0. It keeps save format 1211, so 0.94.0
+saves and saves from Beta 23 to Beta 26 load.
+
+- **Firing marks replace the range outlines.** Each hex the active shooter
+  could shoot at carries a small bow on a faint tint: green for a
+  full-strength shot, yellow for a reduced one, grey and struck through where
+  no shot is possible. The marks come from the shot rules themselves, so
+  Range, the distance penalty, walls, an adjacent target, engagement and
+  perks such as Point-Blank Shot all count. Pointing at a hex the shooter can
+  move to shows the marks from there, since it may still shoot after the
+  move. Pointing at another shooter, yours or the enemy's, shows what it can
+  shoot from where it stands. The dashed red outlines for attacks of
+  opportunity are unchanged.
+
 ## 0.94.0-beta.26 — Released 2026-12-19
 
 **Beta 23, Beta 24, and Beta 25 saves load.** Beta 26 writes save format 1211 while keeping minimum accepted save format 1209. Saves from Beta 22 and earlier still cannot be loaded.

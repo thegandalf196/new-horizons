@@ -39,5 +39,26 @@ int main()
 	for(unsigned state = 0; state < 16; ++state)
 		require(showOrdinaryIndicators(state & 1, state & 2, state & 4, state & 8) == (state == 0),
 			"Tactics and all spell or Order targeting suppress ordinary tactical contours");
+
+	using Preview = battle::RangedShotPreview;
+	int evaluated = 0;
+	const auto preview = [&evaluated](Preview result)
+	{
+		return [&evaluated, result]() { ++evaluated; return result; };
+	};
+	require(firingMark(true, false, false, true, preview(Preview::FULL)) == FiringMark::FULL, "A full shot is green");
+	require(firingMark(true, false, true, true, preview(Preview::REDUCED)) == FiringMark::HALF, "A reduced shot is yellow");
+	require(firingMark(true, false, false, true, preview(Preview::IMPOSSIBLE)) == FiringMark::BLOCKED,
+		"An impossible shot is grey");
+	require(firingMark(true, false, true, false, preview(Preview::IMPOSSIBLE)) == FiringMark::BLOCKED,
+		"A hostile unit beyond Range is marked grey");
+	evaluated = 0;
+	require(firingMark(true, false, false, false, preview(Preview::FULL)) == FiringMark::NONE,
+		"An empty hex beyond Range carries no mark");
+	require(firingMark(false, false, false, true, preview(Preview::FULL)) == FiringMark::NONE,
+		"An obstacle carries no mark");
+	require(firingMark(true, true, true, true, preview(Preview::FULL)) == FiringMark::NONE,
+		"The shooter's allies carry no mark");
+	require(evaluated == 0, "Unmarked hexes are never evaluated");
 	return EXIT_SUCCESS;
 }

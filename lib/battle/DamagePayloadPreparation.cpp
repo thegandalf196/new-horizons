@@ -116,33 +116,12 @@ void CBattleInfoCallback::prepareAttackDamageContext(const BattleAttackInfo & in
 		p.causes.attackerOrderCause = HeroCommand::FOCUS_FIRE;
 		p.causes.attackerOrderCauses.push_back(HeroCommand::FOCUS_FIRE);
 	}
-	if(info.shooting && (info.physicalDamage || info.magicShot) && info.attacker && info.defender)
+	if(info.shooting && (info.physicalDamage || info.magicShot) && info.attacker)
 	{
-		const auto & adjacentHexes = info.attacker->getSurroundingHexes(p.payload.attackerHex);
-		const auto & targetHexes = info.defender->getHexes(p.payload.defenderHex);
-		p.payload.archeryAdjacentRangedTarget = std::ranges::any_of(targetHexes, [&adjacentHexes](BattleHex hex)
-		{
-			return adjacentHexes.contains(hex);
-		});
-		p.payload.archeryIgnoreAdjacentRangedPenalty = p.payload.archeryAdjacentRangedTarget
-			&& newHorizonsArchery::hasPointBlankShot(p.readAttackerHero(*this, info));
-		if(p.payload.archeryIgnoreAdjacentRangedPenalty && p.currentBattle)
-		{
-			const auto & rules = p.currentBattle->getMagicRules();
-			if(newHorizonsMagic::rulesActive(rules)
-				&& rules["rulesetVersion"].Integer() == newHorizonsMagic::CURRENT_RULESET_VERSION)
-			{
-				const auto & precedence = rules["pointBlankPreservesAdjacentExemption"];
-				p.payload.pointBlankPreservesAdjacentExemption = precedence.getType() == JsonNode::JsonType::DATA_BOOL && precedence.Bool();
-			}
-		}
-	}
-	if(p.payload.targetedRangedCommand && (info.physicalDamage || info.magicShot)
-		&& newHorizonsCombatSkills::isOrdinaryCreatureAttacker(info.attacker)
-		&& newHorizonsArchery::hasTargetCaller(p.readAttackerHero(*this, info)))
-	{
-		p.payload.targetedRangedCommandPercent += newHorizonsArchery::TARGET_CALLER_DAMAGE_PERCENT;
-		p.payload.archeryIgnoreObstaclePenalty = true;
+		const BattleHexArray noTarget;
+		const auto & targetHexes = info.defender ? info.defender->getHexes(p.payload.defenderHex) : noTarget;
+		if(prepareRangedPenaltyFlags(*info.attacker, p.readAttackerHero(*this, info), targetHexes, p.payload))
+			p.payload.targetedRangedCommandPercent += newHorizonsArchery::TARGET_CALLER_DAMAGE_PERCENT;
 	}
 	const auto * archeryHero = info.attacker ? p.readAttackerHero(*this, info) : nullptr;
 	if(info.physicalDamage && info.shooting
@@ -165,10 +144,6 @@ void CBattleInfoCallback::prepareAttackDamageContext(const BattleAttackInfo & in
 	{
 		if(newHorizonsArchery::hasArmorPiercingShot(archeryHero))
 			p.payload.archeryRangedDefenseIgnorePercent += newHorizonsArchery::ARMOR_PIERCING_DEFENSE_IGNORE_PERCENT;
-		p.payload.archeryHighArc = newHorizonsArchery::hasHighArc(archeryHero);
-		if(p.payload.archeryHighArc)
-			p.payload.archeryIgnoreObstaclePenalty = true;
-
 		if(newHorizonsArchery::hasDeadeye(archeryHero))
 		{
 			const auto attackerState = info.attacker->acquireState();
@@ -190,6 +165,40 @@ void CBattleInfoCallback::prepareAttackDamageContext(const BattleAttackInfo & in
 	}
 	if(p.payload.targetedRangedCommand && p.payload.targetedRangedCommandPercent > 0)
 		p.causes.attackerOrderCause = HeroCommand::FOCUS_FIRE;
+}
+
+bool CBattleInfoCallback::prepareRangedPenaltyFlags(const battle::Unit & attacker, const CGHeroInstance * hero,
+	const BattleHexArray & targetHexes, DamageAttackInfo & payload) const
+{
+	const auto & adjacentHexes = attacker.getSurroundingHexes(payload.attackerHex);
+	payload.archeryAdjacentRangedTarget = std::ranges::any_of(targetHexes, [&adjacentHexes](BattleHex hex)
+	{
+		return adjacentHexes.contains(hex);
+	});
+	payload.archeryIgnoreAdjacentRangedPenalty = payload.archeryAdjacentRangedTarget
+		&& newHorizonsArchery::hasPointBlankShot(hero);
+	if(payload.archeryIgnoreAdjacentRangedPenalty && getBattle())
+	{
+		const auto & rules = getBattle()->getMagicRules();
+		if(newHorizonsMagic::rulesActive(rules)
+			&& rules["rulesetVersion"].Integer() == newHorizonsMagic::CURRENT_RULESET_VERSION)
+		{
+			const auto & precedence = rules["pointBlankPreservesAdjacentExemption"];
+			payload.pointBlankPreservesAdjacentExemption = precedence.getType() == JsonNode::JsonType::DATA_BOOL && precedence.Bool();
+		}
+	}
+	const bool targetCaller = payload.targetedRangedCommand
+		&& newHorizonsCombatSkills::isOrdinaryCreatureAttacker(&attacker)
+		&& newHorizonsArchery::hasTargetCaller(hero);
+	if(targetCaller)
+		payload.archeryIgnoreObstaclePenalty = true;
+	if(hero && newHorizonsArchery::isOrdinaryPhysicalShooter(&attacker))
+	{
+		payload.archeryHighArc = newHorizonsArchery::hasHighArc(hero);
+		if(payload.archeryHighArc)
+			payload.archeryIgnoreObstaclePenalty = true;
+	}
+	return targetCaller;
 }
 
 void CBattleInfoCallback::preparePhysicalDamageModifiers(const BattleAttackInfo & info,

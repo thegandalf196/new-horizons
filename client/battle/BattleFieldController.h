@@ -10,6 +10,7 @@
 #pragma once
 
 #include "BattleFieldReachability.h"
+#include "BattleTacticalIndicators.h"
 #include "../../lib/Point.h"
 #include "../gui/CIntObject.h"
 
@@ -36,8 +37,8 @@ class BattleFieldController : public CIntObject
 	std::shared_ptr<IImage> cellUnitMovementHighlight;
 	std::shared_ptr<IImage> cellUnitMaxMovementHighlight;
 	std::shared_ptr<IImage> cellShade;
-	std::shared_ptr<CAnimation> rangedFullDamageLimitImages;
-	std::shared_ptr<CAnimation> shootingRangeLimitImages;
+	/// Full, half and blocked firing marks, in battleTacticalIndicators::FiringMark order.
+	std::array<std::shared_ptr<IImage>, 3> firingMarkImages;
 	std::vector<std::shared_ptr<IImage>> demonicGateReservationFlameFrames;
 	float demonicGateAnimationTime = 0.f;
 
@@ -100,28 +101,6 @@ class BattleFieldController : public CIntObject
 	BattleHexArray getHighlightedHexesForSpellRange();
 	BattleHexArray getHighlightedHexesForMovementTarget();
 
-	// Range limit highlight helpers
-
-	/// get all hexes within a certain distance of given hex
-	BattleHexArray getRangeHexes(const BattleHex & sourceHex, uint8_t distance) const;
-
-	/// get only hexes at the limit of a range
-	BattleHexArray getRangeLimitHexes(const BattleHex & hoveredHex, const BattleHexArray & hexRange, uint8_t distanceToLimit) const;
-
-	/// calculate if a hex is in range limit and return its index in range
-	bool isHexInRangeLimit(const BattleHex & hex, const BattleHexArray & rangeLimitHexes, int * hexIndexInRangeLimit) const;
-
-	/// get an array that has for each hex in range, an array with all directions where an outside neighbour hex exists
-	std::vector<std::vector<BattleHex::EDir>> getOutsideNeighbourDirectionsForLimitHexes(const BattleHexArray & rangeHexes, const BattleHexArray & rangeLimitHexes) const;
-
-	/// calculates what image to use as range limit, depending on the direction of neighbours
-	/// a mask is used internally to mark the directions of all neighbours
-	/// based on this mask the corresponding image is selected
-	std::vector<std::shared_ptr<IImage>> calculateRangeLimitHighlightImages(std::vector<std::vector<BattleHex::EDir>> hexesNeighbourDirections, std::shared_ptr<CAnimation> limitImages);
-
-	/// calculates all hexes for a range limit and what images to be shown as highlight for each of the hexes
-	void calculateRangeLimitAndHighlightImages(uint8_t distance, std::shared_ptr<CAnimation> rangeLimitImages, BattleHexArray & rangeLimitHexes, std::vector<std::shared_ptr<IImage>> & rangeLimitHexesHighlights);
-
 	void showBackground(Canvas & canvas);
 	void showBackgroundImage(Canvas & canvas);
 	void showBackgroundImageWithHexes(Canvas & canvas);
@@ -133,9 +112,25 @@ class BattleFieldController : public CIntObject
 	void updateTacticalIndicators();
 	void showTacticalIndicators(Canvas & canvas);
 	void showHexOutline(Canvas & canvas, const BattleHexArray & region, BattleHex hex, const ColorRGBA & color, bool dashed);
-	BattleHexArray fullDamageHexes;
-	BattleHexArray halfDamageHexes;
 	BattleHexArray opportunityThreatHexes;
+
+	/// The effective firing marks of one shooter from one origin, recomputed only when the
+	/// shooter, the origin or the battle changes rather than on every frame.
+	struct FiringOverlay
+	{
+		bool valid = false;
+		uint32_t shooter = 0;
+		BattleHex origin;
+		uint64_t signature = 0;
+		std::array<battleTacticalIndicators::FiringMark, GameConstants::BFIELD_SIZE> marks{};
+	};
+	FiringOverlay firingOverlay;
+	/// Bumped by every battlefield refresh, which follows each state change.
+	uint64_t firingOverlayEpoch = 0;
+	/// The shooter whose shots are shown and the hex it would shoot from, or null.
+	const CStack * firingOverlayShooter(BattleHex & origin);
+	void updateFiringOverlay();
+	void showFiringOverlay(Canvas & canvas);
 	void updateAccessibleHexes();
 
 	BattleHex getHexAtPosition(Point hoverPosition);
