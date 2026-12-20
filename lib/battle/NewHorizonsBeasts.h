@@ -95,6 +95,13 @@ DLL_LINKAGE Bonus parasitePoolRecord(const battle::Unit & unit, int64_t total, C
 /// Leeching Parasites' damage at the victim's activation.
 DLL_LINKAGE int64_t leechingDamage(const battle::Unit & unit);
 
+/// Natural Venom: poison the hero's creatures inflict is 25% stronger, both stored physical
+/// Poison and Wyvern venom (10 / 30 becomes 12 / 37).
+inline constexpr int32_t NATURAL_VENOM_PERCENT = 125;
+DLL_LINKAGE bool naturalVenom(const battle::Unit & poisoner);
+/// `value` made 25% stronger, rounded toward zero, when `poisoner` has Natural Venom.
+DLL_LINKAGE int64_t withNaturalVenom(const battle::Unit & poisoner, int64_t value);
+
 /// Living Stone: creatures of the petrified target that die at once,
 /// min(floor(Basilisks x 8 x potency / 100 / target Health), ceil(20% of the target)), and one
 /// creature always stays, petrified.

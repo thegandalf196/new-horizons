@@ -2,6 +2,7 @@
 #include "StdInc.h"
 #include "../entities/hero/NewHorizonsFortressSpecialties.h"
 #include "NewHorizonsSpecialtyProcs.h"
+#include "NewHorizonsBeasts.h"
 #include "NewHorizonsStun.h"
 #include "NewHorizonsCreatureAbilitySuppression.h"
 #include "SpecialtyEventPolicy.h"
@@ -39,6 +40,24 @@ void scaleFortressVenom(JsonMap & bonuses, const CGHeroInstance * hero, int mult
    bonus["stacking"].String() = SCALED_VENOM;
    bonus["addInfo"].Integer() = step;
   }
+}
+
+/// Natural Venom on native poison: the loss and its cap 25% stronger, kept as a scaled venom
+/// whose step is the strengthened loss per turn (10 / 30 becomes 12 / 37).
+void scaleNaturalVenom(JsonMap & bonuses, const battle::Unit & caster)
+{
+	if(!hazardousBeasts::naturalVenom(caster))
+		return;
+	for(auto & [name, bonus] : bonuses)
+		if(bonus["type"].String() == "POISON" || bonus["type"].String() == "STACK_HEALTH")
+		{
+			const auto stacking = bonus["stacking"].String();
+			const int64_t step = stacking == SCALED_VENOM ? bonus["addInfo"].Integer() : stacking == VENOM ? 20 : 10;
+			const auto value = static_cast<int64_t>(bonus["val"].Float());
+			bonus["val"].Integer() = std::clamp<int64_t>(hazardousBeasts::withNaturalVenom(caster, value), -100, 100);
+			bonus["stacking"].String() = SCALED_VENOM;
+			bonus["addInfo"].Integer() = std::clamp<int64_t>(hazardousBeasts::withNaturalVenom(caster, step), 1, 100);
+		}
 }
 
 bool broghild(const CBattleInfoCallback & battle, const battle::Unit & unit)
@@ -127,6 +146,7 @@ void scaleNativePoisonForCast(const spells::Mechanics & mechanics, JsonMap & bon
   const auto * hero = mechanics.battle()->battleGetOwnerHero(caster);
   if(broghild(*mechanics.battle(), *caster))
    scaleFortressVenom(bonuses, hero, poisonPotencyMultiplier(*mechanics.battle(), *caster));
+  scaleNaturalVenom(bonuses, *caster);
  }
 }
 bool isStrongWyvernPoisonCast(const spells::Mechanics & mechanics)
@@ -151,6 +171,7 @@ std::vector<Bonus> poisonBonusPlan(const CBattleInfoCallback & battle, const bat
  const auto * hero = battle.battleGetOwnerHero(&caster);
  if(broghild(battle, caster))
   scaleFortressVenom(descriptors, hero, poisonPotencyMultiplier(battle, caster));
+	scaleNaturalVenom(descriptors, caster);
 	std::vector<Bonus> result;
 	for(auto & [name, descriptor] : descriptors)
 	{

@@ -88,7 +88,7 @@ TEST_F(NewHorizonsHazardousBeastsTest, StartedGameTakesTheNewSkillsRefundsBulwar
 	EXPECT_EQ(gameState()->getHeroDevelopmentRules()["startingSkills"]["startingPerkProfiles"]["core:bron"]
 		.Vector().front()["perk"].String(), "new-horizons:bulwarkOfTheMire.healthySpecimens");
 	EXPECT_EQ(gameState()->getHeroDevelopmentRules()["startingSkills"]["startingPerkProfiles"]["core:broghild"]
-		.Vector().front()["perk"].String(), "new-horizons:bulwarkOfTheMire.animalInstinct");
+		.Vector().front()["perk"].String(), "new-horizons:bulwarkOfTheMire.naturalVenom");
 	for(auto * hero : {attackerSideHero, defenderSideHero})
 	{
 		EXPECT_TRUE(newHorizonsHeroes::usesHazardousBeastsPolicy(hero->getPerkState().getRules()));

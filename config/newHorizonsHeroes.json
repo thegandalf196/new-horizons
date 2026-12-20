@@ -546,7 +546,7 @@
 			"core:alkin": [{"skill": "new-horizons:offense", "perk": "new-horizons:offense.shockAssault"}],
 			"core:korbac": [{"skill": "new-horizons:logistics", "perk": "new-horizons:logistics.pathfinding"}],
 			"core:gerwulf": [{"skill": "new-horizons:warMachines", "perk": "new-horizons:warMachines.masterGunner"}],
-			"core:broghild": [{"skill": "new-horizons:bulwarkOfTheMire", "perk": "new-horizons:bulwarkOfTheMire.animalInstinct"}],
+			"core:broghild": [{"skill": "new-horizons:bulwarkOfTheMire", "perk": "new-horizons:bulwarkOfTheMire.naturalVenom"}],
 			"core:verdish": [{"skill": "new-horizons:quartermaster", "perk": "new-horizons:quartermaster.reinforcedPavilion"}],
 			"core:merist": [{"skill": "new-horizons:natureMagic", "perk": "new-horizons:natureMagic.herbalist"}],
 			"core:styg": [{"skill": "new-horizons:spellcraft", "perk": "new-horizons:spellcraft.spellPenetration"}],
