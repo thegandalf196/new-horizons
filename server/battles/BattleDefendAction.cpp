@@ -1,6 +1,7 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "BattleActionProcessor.h"
+#include "../../lib/battle/HoldingStance.h"
 #include "BattleMaintenanceRecovery.h"
 #include "BattlecraftMasteryAward.h"
 #include "../CGameHandler.h"
@@ -239,9 +240,9 @@ void BattleActionProcessor::finishUnifiedWalkActivation(const CBattleInfoCallbac
 		gameHandler->sendAndApply(stateChanged);
 		return;
 	}
-	// No closing action other than Defend (or forced/automatic move): end in basic Defend.
-	// Brittle units fail defendStance() cleanly and finish with no stance.
-	applyDefendStance(battle, movedStack, true, false);
+	// No closing action other than Defend (or forced/automatic move): end in basic Defend, or
+	// Holding under Patient Stalkers. Brittle units fail defendStance() cleanly with no stance.
+	applyDefendStance(battle, movedStack, true, holdingStance::holdsOnDefend(*movedStack, true));
 }
 
 void BattleActionProcessor::clearMovedThisActivation(const CBattleInfoCallback & battle, uint32_t stackNumber)
