@@ -16,16 +16,6 @@ ColorRGBA mutatedBroodRayColor(const ColorRGBA & original)
 	return ColorRGBA(brightness, brightness, static_cast<uint8_t>(brightness / 5), original.a);
 }
 
-std::vector<RayColor> obeliskGazeRayColors()
-{
-	return {
-		{ColorRGBA(110, 155, 120, 255), ColorRGBA(110, 155, 120, 64)},
-		{ColorRGBA(165, 215, 175, 255), ColorRGBA(165, 215, 175, 136)},
-		{ColorRGBA(225, 245, 228, 255), ColorRGBA(225, 245, 228, 255)},
-		{ColorRGBA(165, 215, 175, 255), ColorRGBA(165, 215, 175, 136)},
-		{ColorRGBA(110, 155, 120, 255), ColorRGBA(110, 155, 120, 64)},
-	};
-}
 }
 
 void BattleProjectileController::createProjectile(const CStack * shooter, Point from, Point dest, bool focusMagicRanged, bool mutatedBroodReach, bool obeliskGaze)
@@ -42,7 +32,7 @@ void BattleProjectileController::createProjectile(const CStack * shooter, Point 
 	{
 		auto rayProjectile = new ProjectileRay();
 		projectile.reset(rayProjectile);
-		rayProjectile->rayConfig = obeliskGazeRayColors();
+		// The gaze has no visible projectile; the empty ray only keeps the shot's timing.
 		rayProjectile->linger    = 0.08f;
 		rayProjectile->speed     = computeProjectileFlightTime(from, dest, AnimationControls::getRayProjectileSpeed());
 	}
