@@ -151,13 +151,36 @@ TEST(OwnedBonusCaptureCodecTest, MagicShotAndGroundingEpochRequiresItsOwnNamedPr
 	ASSERT_FALSE(capabilities(previous).magicShotAndGrounding);
 	EXPECT_EQ(OwnedBonusCaptureCodec::fromSourceEpoch(epoch, current).version(), epoch);
 	EXPECT_EQ(OwnedBonusCaptureCodec::fromSourceCapabilities(current).version(), epoch);
-	EXPECT_EQ(OwnedBonusCaptureCodec::current().version(), epoch);
 	EXPECT_THROW(OwnedBonusCaptureCodec::fromSourceEpoch(epoch, capabilities(previous)), std::invalid_argument);
 	EXPECT_THROW(OwnedBonusCaptureCodec::fromSourceEpoch(previous, current), std::invalid_argument);
 	for(const auto type : {BonusType::MAGIC_SHOT, BonusType::SPELL_GROUNDING})
 	{
 		const auto bonus = std::make_shared<Bonus>(BonusDuration::PERMANENT, type, BonusSource::OTHER, 2, BonusSourceID());
 		EXPECT_NO_THROW(ownedBonusPayloads::copy({bonus}));
+	}
+}
+
+TEST(OwnedBonusCaptureCodecTest, HazardousBeastsEpochRequiresItsOwnNamedProfile)
+{
+	const auto epoch = Version::NEW_HORIZONS_HAZARDOUS_BEASTS;
+	const auto previous = Version::NEW_HORIZONS_OPPORTUNITY_ATTACK;
+	const auto current = capabilities(epoch);
+	ASSERT_TRUE(current.hazardousBeastsBonuses);
+	ASSERT_TRUE(current.magicShotAndGrounding);
+	ASSERT_FALSE(capabilities(previous).hazardousBeastsBonuses);
+	EXPECT_EQ(OwnedBonusCaptureCodec::fromSourceEpoch(epoch, current).version(), epoch);
+	EXPECT_EQ(OwnedBonusCaptureCodec::fromSourceCapabilities(current).version(), epoch);
+	EXPECT_EQ(OwnedBonusCaptureCodec::current().version(), epoch);
+	EXPECT_EQ(OwnedBonusCaptureCodec::fromSourceEpoch(previous, capabilities(previous)).version(),
+		Version::NEW_HORIZONS_MAGIC_SHOT_AND_GROUNDING);
+	EXPECT_THROW(OwnedBonusCaptureCodec::fromSourceEpoch(epoch, capabilities(previous)), std::invalid_argument);
+	EXPECT_THROW(OwnedBonusCaptureCodec::fromSourceEpoch(previous, current), std::invalid_argument);
+	for(const auto type : {BonusType::BEAST_ABILITY, BonusType::IGNORES_OPPORTUNITY_ATTACKS})
+	{
+		const auto bonus = std::make_shared<Bonus>(BonusDuration::PERMANENT, type, BonusSource::OTHER, 100, BonusSourceID());
+		EXPECT_NO_THROW(ownedBonusPayloads::copy({bonus}));
+		EXPECT_THROW(ownedBonusPayloads::copy({bonus}, OwnedBonusCaptureCodec::fromSourceEpoch(previous,
+			capabilities(previous))), std::runtime_error);
 	}
 }
 
@@ -302,7 +325,7 @@ TEST(OwnedBonusCaptureCodecTest, Revision1156SourceUses1155BonusOnlyProfileAndDe
 	ASSERT_EQ(revised, passive);
 	const auto codec = OwnedBonusCaptureCodec::fromSourceEpoch(Version::NEW_HORIZONS_FACTION_SKILL_REVISIONS, revised);
 	EXPECT_EQ(codec.version(), Version::NEW_HORIZONS_PASSIVE_FACTION_SKILLS);
-	EXPECT_EQ(OwnedBonusCaptureCodec::current().version(), Version::NEW_HORIZONS_MAGIC_SHOT_AND_GROUNDING);
+	EXPECT_EQ(OwnedBonusCaptureCodec::current().version(), Version::NEW_HORIZONS_HAZARDOUS_BEASTS);
 	EXPECT_THROW(OwnedBonusCaptureCodec::fromSourceEpoch(Version::NEW_HORIZONS_FACTION_SKILL_REVISIONS,
 		capabilities(Version::NEW_HORIZONS_EXTENDED_ORDINARY_SPECIALTIES)), std::invalid_argument);
 	EXPECT_THROW(OwnedBonusCaptureCodec::fromSourceEpoch(Version::NEW_HORIZONS_FACTION_SKILL_REVISIONS,
@@ -335,7 +358,7 @@ TEST(OwnedBonusCaptureCodecTest, Historical1157And1158ProfilesRemainSeparateFrom
 	EXPECT_EQ(OwnedBonusCaptureCodec::fromSourceEpoch(Version::NEW_HORIZONS_NATIVE_RULES_REDESIGN,
 		capabilities(Version::NEW_HORIZONS_NATIVE_RULES_REDESIGN)).version(), Version::NEW_HORIZONS_NATIVE_RULES_REDESIGN);
 	EXPECT_EQ(codec.version(), Version::NEW_HORIZONS_COMMAND_AUTHORITY);
-	EXPECT_EQ(OwnedBonusCaptureCodec::current().version(), Version::NEW_HORIZONS_MAGIC_SHOT_AND_GROUNDING);
+	EXPECT_EQ(OwnedBonusCaptureCodec::current().version(), Version::NEW_HORIZONS_HAZARDOUS_BEASTS);
 	EXPECT_NE(OwnedBonusCaptureCodec::current().version(), codec.version());
 	EXPECT_THROW(OwnedBonusCaptureCodec::fromSourceEpoch(Version::NEW_HORIZONS_COMMAND_AUTHORITY,
 		capabilities(Version::NEW_HORIZONS_EXTENDED_ORDINARY_SPECIALTIES)), std::invalid_argument);

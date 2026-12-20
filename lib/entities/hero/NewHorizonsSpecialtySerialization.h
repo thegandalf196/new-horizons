@@ -54,6 +54,8 @@ struct SpecialtySerializationContext
 	bool resistanceBonuses = false;
 	/// Owned copies may carry the MAGIC_SHOT and SPELL_GROUNDING bonus types.
 	bool magicShotAndGrounding = false;
+	/// Owned copies may carry the BEAST_ABILITY and IGNORES_OPPORTUNITY_ATTACKS bonus types.
+	bool hazardousBeastsBonuses = false;
 
 	bool operator==(const SpecialtySerializationContext &) const = default;
 
@@ -62,6 +64,7 @@ struct SpecialtySerializationContext
 	{
 		SpecialtySerializationContext result;
 		result.magicShotAndGrounding = h.hasFeature(Handler::Version::NEW_HORIZONS_MAGIC_SHOT_AND_GROUNDING);
+		result.hazardousBeastsBonuses = h.hasFeature(Handler::Version::NEW_HORIZONS_HAZARDOUS_BEASTS);
 		result.resistanceBonuses = h.hasFeature(Handler::Version::NEW_HORIZONS_RESISTANCE);
 		result.spellGroupChronology = h.hasFeature(Handler::Version::NEW_HORIZONS_FACTION_SUPPORT_EQUIPMENT);
 		result.preciseDamagePremium = h.hasFeature(Handler::Version::NEW_HORIZONS_STRONGHOLD_SPECIALTIES);

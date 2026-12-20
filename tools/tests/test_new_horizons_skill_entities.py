@@ -162,6 +162,7 @@ RUNTIME_ACTIVE_RANKS = {
     "bloodrage",
     "spellcraft",
     "diplomacy",
+    "bulwarkOfTheMire",
 }
 ACTIVE_GENERAL_GAIN_SKILLS = set(SCHOOL_SKILLS) | {"offense"}
 NO_OP = {

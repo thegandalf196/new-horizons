@@ -22,6 +22,8 @@ inline void useReleasedEstatesAndSpecialties(CMap & map)
 	perks["estatesPolicyVersion"].Integer() = 2;
 	// Reinforced machines and Fleetfoot after Wait came with format 1205.
 	perks.Struct().erase("supportMachinePolicy");
+	// Handling of Hazardous Beasts and its marker came with format 1212.
+	perks.Struct().erase("hazardousBeastsPolicy");
 	if(perks.Struct().contains("sylvanTacticsPolicy"))
 		perks["sylvanTacticsPolicy"].Integer() = 5;
 	perks.setOverrideFlag(true);

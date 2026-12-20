@@ -15,6 +15,7 @@
 #include "ModScope.h"
 
 #include "../GameLibrary.h"
+#include "../battle/BeastAbility.h"
 #include "../constants/NumericConstants.h"
 #include "../constants/StringConstants.h"
 #include "../json/JsonNode.h"
@@ -60,6 +61,8 @@ CIdentifierStorage::CIdentifierStorage()
 	registerObject(ModScope::scopeBuiltin(), "bonusSubtype", "resistanceMelee", 0); // resistance::Kind, in its order
 	registerObject(ModScope::scopeBuiltin(), "bonusSubtype", "resistanceRanged", 1);
 	registerObject(ModScope::scopeBuiltin(), "bonusSubtype", "resistanceMagic", 2);
+	for(size_t ability = 0; ability < beastAbility::identifiers().size(); ++ability)
+		registerObject(ModScope::scopeBuiltin(), "bonusSubtype", beastAbility::identifiers()[ability], static_cast<int>(ability));
 	registerObject(ModScope::scopeBuiltin(), "bonusSubtype", "spellLevel1", 1);
 	registerObject(ModScope::scopeBuiltin(), "bonusSubtype", "spellLevel2", 2);
 	registerObject(ModScope::scopeBuiltin(), "bonusSubtype", "spellLevel3", 3);

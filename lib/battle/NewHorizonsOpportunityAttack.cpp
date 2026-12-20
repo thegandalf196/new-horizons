@@ -76,6 +76,10 @@ bool moverExempt(const CBattleInfoCallback & battle, const battle::Unit & mover,
 {
 	if(creatureExempt(mover))
 		return true;
+	// Permanent Shadow and any other source of the marker.
+	if(mover.mayHaveBonusType(BonusType::IGNORES_OPPORTUNITY_ATTACKS)
+		&& mover.hasBonusOfType(BonusType::IGNORES_OPPORTUNITY_ATTACKS))
+		return true;
 	const auto * hero = battle.battleGetOwnerHero(&mover);
 	if(mover.isShooter() && newHorizonsArchery::hasSkirmisher(hero))
 		return true;

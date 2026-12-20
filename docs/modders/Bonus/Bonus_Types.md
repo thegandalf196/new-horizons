@@ -539,6 +539,17 @@ Hero spells of the given New Horizons spell level or lower deal no damage to the
 
 - val: highest spell level that deals no damage. Several sources do not add up: the largest value applies.
 
+### BEAST_ABILITY
+
+An ability or perk of the Fortress Skill Handling of Hazardous Beasts. The Skill ranks grant the abilities to their creature lines with creature limiters, and perks strengthen them. The rules read only the total potency (`lib/battle/BeastAbility.h`); below 100 the ability is absent.
+
+- subtype: `cannibalism`, `caudalAutotomy`, `parasitism`, `livingStone`, `deathIncarnate`, `oviposition`, `immortalFlesh`, `patientStalkers`, `leechingParasites`, `naturalVenom`, `domestication` or `survivalOfTheFittest`
+- val: potency in percent. The unlocking rank or perk gives 100; a strengthening perk adds to it (+50 is one and a half times the effect).
+
+### IGNORES_OPPORTUNITY_ATTACKS
+
+The unit's moves never provoke attacks of opportunity. Overwatch and the rule that a shooter next to an enemy cannot shoot are unchanged. (Permanent Shadow gives it to Dungeon creatures.)
+
 ### NEGATE_ALL_NATURAL_IMMUNITIES
 
 Negates all natural immunities for affected stacks. (Orb of Vulnerability)

@@ -99,6 +99,7 @@ ACTIVE_PERKS = {
     "new-horizons:chaosMagic.realityBreaker",
     "new-horizons:luck.luckyRecovery",
     "new-horizons:shroudOfMalassa.veiledMovement",
+    "new-horizons:shroudOfMalassa.permanentShadow",
     "new-horizons:bloodrage.avatarOfRage",
     "new-horizons:chaosMagic.shapeshifter",
     "new-horizons:chaosMagic.fateDealer",
@@ -335,6 +336,7 @@ ACTIVE_PERKS = {
     "new-horizons:havocMagic.annihilator",
 }
 ACTIVE_RANK_SKILLS = {
+    "new-horizons:bulwarkOfTheMire",
     "new-horizons:warcast",
     "new-horizons:quartermaster",
     "new-horizons:elementalRebirth",
@@ -731,6 +733,27 @@ class NewHorizonsPerkDataTest(unittest.TestCase):
         shroud = {perk["id"]: perk for perk in self.rules["skills"]["new-horizons:shroudOfMalassa"]["perks"]}
         self.assertNotIn("new-horizons:shroudOfMalassa.vanish", shroud)
         self.assertEqual(shroud["new-horizons:shroudOfMalassa.permanentShadow"]["requires"], "expert")
+        self.assertEqual(shroud["new-horizons:shroudOfMalassa.permanentShadow"]["effects"]["permanentShadow"]["limiters"],
+                         [{"type": "FACTION_LIMITER", "faction": "dungeon"}])
+
+    def test_hazardous_beasts_ranks_unlock_each_creature_line_once(self):
+        skills = json.loads((ROOT / "config" / "newHorizonsSkills.json").read_text(encoding="utf-8"))
+        # Skill entities name no scope; the mod resolves these in its core dependency.
+        lines = {"cannibalism": "gnoll", "caudalAutotomy": "lizardman", "parasitism": "serpentFly",
+                 "livingStone": "basilisk", "deathIncarnate": "gorgon", "oviposition": "wyvern",
+                 "immortalFlesh": "hydra"}
+        unlocked = {"basic": ["cannibalism", "caudalAutotomy", "parasitism"],
+                    "advanced": ["livingStone", "deathIncarnate", "oviposition"], "expert": ["immortalFlesh"]}
+        expected = []
+        for rank in RANKS:
+            expected += unlocked[rank]
+            effects = skills["bulwarkOfTheMire"][rank]["effects"]
+            with self.subTest(rank=rank):
+                self.assertEqual(sorted(effects), sorted(expected))
+                for ability, row in effects.items():
+                    self.assertEqual((row["type"], row["subtype"], row["val"]), ("BEAST_ABILITY", ability, 100))
+                    self.assertEqual(row["limiters"], [{"type": "CREATURE_TYPE_LIMITER", "creature": lines[ability],
+                                                        "includeUpgrades": True}])
 
     def test_each_skill_has_ranked_effects_and_4_4_2_perks(self):
         all_perk_ids = []

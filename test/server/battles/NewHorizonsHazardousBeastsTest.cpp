@@ -4,6 +4,8 @@
 #include "StdInc.h"
 #include "HeroCommandFixture.h"
 #include "../../../lib/CStack.h"
+#include "../../../lib/battle/BeastAbility.h"
+#include "../../../lib/battle/NewHorizonsOpportunityAttack.h"
 #include "../../../lib/entities/hero/NewHorizonsPerkRules.h"
 #include "../../../lib/gameState/CGameState.h"
 #include "../../../lib/mapObjects/CGHeroInstance.h"
@@ -97,14 +99,84 @@ TEST_F(NewHorizonsHazardousBeastsTest, StartedGameTakesTheNewSkillsRefundsBulwar
 	EXPECT_FALSE(attackerSideHero->getPerkState().hasPerkForTier(BEASTS, 1));
 	EXPECT_FALSE(attackerSideHero->getPerkState().hasPerkForTier(BEASTS, 2));
 	EXPECT_TRUE(attackerSideHero->getPerkState().canAcquirePerk(BEASTS, "new-horizons:bulwarkOfTheMire.healthySpecimens", 3));
-	// Vanish is gone; the other Shroud perks stay.
+	// Vanish became Permanent Shadow; the other Shroud perks stay.
 	EXPECT_FALSE(defenderSideHero->hasActivePerk(SHROUD, "new-horizons:shroudOfMalassa.vanish"));
+	EXPECT_TRUE(defenderSideHero->hasActivePerk(SHROUD, "new-horizons:shroudOfMalassa.permanentShadow"));
 	EXPECT_TRUE(defenderSideHero->hasActivePerk(SHROUD, "new-horizons:shroudOfMalassa.backstab"));
 	EXPECT_TRUE(defenderSideHero->hasActivePerk(SHROUD, "new-horizons:shroudOfMalassa.deepFlank"));
 	// A second load finds nothing to convert.
 	gameState()->migrateHazardousBeasts(JsonNode(JsonPath::builtin("config/newHorizonsPerks")),
 		JsonNode(JsonPath::builtin("config/newHorizonsHeroes")));
 	EXPECT_TRUE(defenderSideHero->hasActivePerk(SHROUD, "new-horizons:shroudOfMalassa.deepFlank"));
+	EXPECT_TRUE(defenderSideHero->hasActivePerk(SHROUD, "new-horizons:shroudOfMalassa.permanentShadow"));
+}
+
+TEST_F(NewHorizonsHazardousBeastsTest, EachMasteryUnlocksItsCreatureLinesAndKeepsTheLowerOnes)
+{
+	using beastAbility::Ability;
+	startGame();
+	const std::vector<std::tuple<const char *, Ability, int>> lines{
+		{"core:gnollMarauder", Ability::CANNIBALISM, 1},
+		{"core:lizardWarrior", Ability::CAUDAL_AUTOTOMY, 1}, {"core:fireDragonFly", Ability::PARASITISM, 1},
+		{"core:greaterBasilisk", Ability::LIVING_STONE, 2}, {"core:mightyGorgon", Ability::DEATH_INCARNATE, 2},
+		{"core:wyvernMonarch", Ability::OVIPOSITION, 2}, {"core:chaosHydra", Ability::IMMORTAL_FLESH, 3}};
+	attackerSideHero->clearSlots();
+	int slot = 0;
+	for(const auto & [creature, ability, rank] : lines)
+		ASSERT_TRUE(attackerSideHero->setCreature(SlotID(slot++), creatureByName(creature), 10));
+	defenderSideHero->clearSlots();
+	ASSERT_TRUE(defenderSideHero->setCreature(SlotID(0), creatureByName("core:hydra"), 10));
+	ASSERT_TRUE(defenderSideHero->setCreature(SlotID(1), creatureByName("core:pikeman"), 10));
+	for(int mastery = 0; mastery <= 3; ++mastery)
+	{
+		attackerSideHero->setSecSkillLevel(skillNamed(BEASTS), mastery, ChangeValueMode::ABSOLUTE);
+		defenderSideHero->setSecSkillLevel(skillNamed(BEASTS), mastery, ChangeValueMode::ABSOLUTE);
+		for(const auto & [creature, ability, rank] : lines)
+		{
+			for(const auto & [slotId, stack] : attackerSideHero->Slots())
+			{
+				if(stack->getCreatureID() != creatureByName(creature))
+					continue;
+				SCOPED_TRACE(std::string(creature) + " at mastery " + std::to_string(mastery));
+				EXPECT_EQ(beastAbility::potency(*stack, ability), mastery >= rank ? 100 : 0);
+				// One line, one ability.
+				for(int other = 0; other < static_cast<int>(Ability::IMMORTAL_FLESH) + 1; ++other)
+					if(static_cast<Ability>(other) != ability)
+						EXPECT_FALSE(beastAbility::has(*stack, static_cast<Ability>(other)));
+			}
+		}
+		for(const auto & [slotId, stack] : defenderSideHero->Slots())
+		{
+			const bool hydra = stack->getCreatureID() == creatureByName("core:hydra");
+			EXPECT_EQ(beastAbility::has(*stack, Ability::IMMORTAL_FLESH), hydra && mastery == 3);
+		}
+	}
+}
+
+TEST_F(NewHorizonsHazardousBeastsTest, PermanentShadowFreesOnlyDungeonCreaturesFromAttacksOfOpportunity)
+{
+	startGame();
+	defenderSideHero->setSecSkillLevel(skillNamed(SHROUD), 3, ChangeValueMode::ABSOLUTE);
+	defenderSideHero->applyPerkSelection({SHROUD, "new-horizons:shroudOfMalassa.backstab"});
+	defenderSideHero->applyPerkSelection({SHROUD, "new-horizons:shroudOfMalassa.deepFlank"});
+	defenderSideHero->applyPerkSelection({SHROUD, "new-horizons:shroudOfMalassa.permanentShadow"});
+	ASSERT_TRUE(defenderSideHero->hasActivePerk(SHROUD, "new-horizons:shroudOfMalassa.permanentShadow"));
+	defenderSideHero->clearSlots();
+	ASSERT_TRUE(defenderSideHero->setCreature(SlotID(0), creatureByName("core:minotaur"), 10));
+	ASSERT_TRUE(defenderSideHero->setCreature(SlotID(1), creatureByName("core:pikeman"), 10));
+	attackerSideHero->clearSlots();
+	ASSERT_TRUE(attackerSideHero->setCreature(SlotID(0), creatureByName("core:minotaur"), 10));
+	startBattle();
+	const auto * shadowed = stackOf(BattleSide::DEFENDER, "core:minotaur");
+	const auto * pikeman = stackOf(BattleSide::DEFENDER, "core:pikeman");
+	const auto * enemyMinotaur = stackOf(BattleSide::ATTACKER, "core:minotaur");
+	ASSERT_NE(shadowed, nullptr);
+	ASSERT_NE(pikeman, nullptr);
+	ASSERT_NE(enemyMinotaur, nullptr);
+	EXPECT_TRUE(shadowed->hasBonusOfType(BonusType::IGNORES_OPPORTUNITY_ATTACKS));
+	EXPECT_TRUE(newHorizonsOpportunityAttack::moverExempt(*battle(), *shadowed, false));
+	EXPECT_FALSE(newHorizonsOpportunityAttack::moverExempt(*battle(), *pikeman, false));
+	EXPECT_FALSE(newHorizonsOpportunityAttack::moverExempt(*battle(), *enemyMinotaur, false));
 }
 
 TEST_F(NewHorizonsHazardousBeastsTest, HealthySpecimensAndAnimalInstinctReachOnlyFortressCreatures)

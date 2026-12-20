@@ -1780,10 +1780,44 @@
 				"scenarioBonus": "NH_bulwarkOfTheMire_rankart_v2_basic_scenarioBonus.png"
 			},
 			"effects": {
-				"newHorizonsPlaceholder": {
-					"type": "MORALE",
+				"cannibalism": {
+					"type": "BEAST_ABILITY",
+					"subtype": "cannibalism",
+					"val": 100,
 					"valueType": "BASE_NUMBER",
-					"val": 0
+					"limiters": [
+						{
+							"type": "CREATURE_TYPE_LIMITER",
+							"creature": "gnoll",
+							"includeUpgrades": true
+						}
+					]
+				},
+				"caudalAutotomy": {
+					"type": "BEAST_ABILITY",
+					"subtype": "caudalAutotomy",
+					"val": 100,
+					"valueType": "BASE_NUMBER",
+					"limiters": [
+						{
+							"type": "CREATURE_TYPE_LIMITER",
+							"creature": "lizardman",
+							"includeUpgrades": true
+						}
+					]
+				},
+				"parasitism": {
+					"type": "BEAST_ABILITY",
+					"subtype": "parasitism",
+					"val": 100,
+					"valueType": "BASE_NUMBER",
+					"limiters": [
+						{
+							"type": "CREATURE_TYPE_LIMITER",
+							"creature": "serpentFly",
+							"includeUpgrades": true
+						}
+					]
 				}
 			}
 		},
@@ -1796,10 +1830,83 @@
 				"scenarioBonus": "NH_bulwarkOfTheMire_rankart_v2_advanced_scenarioBonus.png"
 			},
 			"effects": {
-				"newHorizonsPlaceholder": {
-					"type": "MORALE",
+				"cannibalism": {
+					"type": "BEAST_ABILITY",
+					"subtype": "cannibalism",
+					"val": 100,
 					"valueType": "BASE_NUMBER",
-					"val": 0
+					"limiters": [
+						{
+							"type": "CREATURE_TYPE_LIMITER",
+							"creature": "gnoll",
+							"includeUpgrades": true
+						}
+					]
+				},
+				"caudalAutotomy": {
+					"type": "BEAST_ABILITY",
+					"subtype": "caudalAutotomy",
+					"val": 100,
+					"valueType": "BASE_NUMBER",
+					"limiters": [
+						{
+							"type": "CREATURE_TYPE_LIMITER",
+							"creature": "lizardman",
+							"includeUpgrades": true
+						}
+					]
+				},
+				"parasitism": {
+					"type": "BEAST_ABILITY",
+					"subtype": "parasitism",
+					"val": 100,
+					"valueType": "BASE_NUMBER",
+					"limiters": [
+						{
+							"type": "CREATURE_TYPE_LIMITER",
+							"creature": "serpentFly",
+							"includeUpgrades": true
+						}
+					]
+				},
+				"livingStone": {
+					"type": "BEAST_ABILITY",
+					"subtype": "livingStone",
+					"val": 100,
+					"valueType": "BASE_NUMBER",
+					"limiters": [
+						{
+							"type": "CREATURE_TYPE_LIMITER",
+							"creature": "basilisk",
+							"includeUpgrades": true
+						}
+					]
+				},
+				"deathIncarnate": {
+					"type": "BEAST_ABILITY",
+					"subtype": "deathIncarnate",
+					"val": 100,
+					"valueType": "BASE_NUMBER",
+					"limiters": [
+						{
+							"type": "CREATURE_TYPE_LIMITER",
+							"creature": "gorgon",
+							"includeUpgrades": true
+						}
+					]
+				},
+				"oviposition": {
+					"type": "BEAST_ABILITY",
+					"subtype": "oviposition",
+					"val": 100,
+					"valueType": "BASE_NUMBER",
+					"limiters": [
+						{
+							"type": "CREATURE_TYPE_LIMITER",
+							"creature": "wyvern",
+							"includeUpgrades": true
+						}
+					]
 				}
 			}
 		},
@@ -1812,10 +1919,96 @@
 				"scenarioBonus": "NH_bulwarkOfTheMire_rankart_v2_expert_scenarioBonus.png"
 			},
 			"effects": {
-				"newHorizonsPlaceholder": {
-					"type": "MORALE",
+				"cannibalism": {
+					"type": "BEAST_ABILITY",
+					"subtype": "cannibalism",
+					"val": 100,
 					"valueType": "BASE_NUMBER",
-					"val": 0
+					"limiters": [
+						{
+							"type": "CREATURE_TYPE_LIMITER",
+							"creature": "gnoll",
+							"includeUpgrades": true
+						}
+					]
+				},
+				"caudalAutotomy": {
+					"type": "BEAST_ABILITY",
+					"subtype": "caudalAutotomy",
+					"val": 100,
+					"valueType": "BASE_NUMBER",
+					"limiters": [
+						{
+							"type": "CREATURE_TYPE_LIMITER",
+							"creature": "lizardman",
+							"includeUpgrades": true
+						}
+					]
+				},
+				"parasitism": {
+					"type": "BEAST_ABILITY",
+					"subtype": "parasitism",
+					"val": 100,
+					"valueType": "BASE_NUMBER",
+					"limiters": [
+						{
+							"type": "CREATURE_TYPE_LIMITER",
+							"creature": "serpentFly",
+							"includeUpgrades": true
+						}
+					]
+				},
+				"livingStone": {
+					"type": "BEAST_ABILITY",
+					"subtype": "livingStone",
+					"val": 100,
+					"valueType": "BASE_NUMBER",
+					"limiters": [
+						{
+							"type": "CREATURE_TYPE_LIMITER",
+							"creature": "basilisk",
+							"includeUpgrades": true
+						}
+					]
+				},
+				"deathIncarnate": {
+					"type": "BEAST_ABILITY",
+					"subtype": "deathIncarnate",
+					"val": 100,
+					"valueType": "BASE_NUMBER",
+					"limiters": [
+						{
+							"type": "CREATURE_TYPE_LIMITER",
+							"creature": "gorgon",
+							"includeUpgrades": true
+						}
+					]
+				},
+				"oviposition": {
+					"type": "BEAST_ABILITY",
+					"subtype": "oviposition",
+					"val": 100,
+					"valueType": "BASE_NUMBER",
+					"limiters": [
+						{
+							"type": "CREATURE_TYPE_LIMITER",
+							"creature": "wyvern",
+							"includeUpgrades": true
+						}
+					]
+				},
+				"immortalFlesh": {
+					"type": "BEAST_ABILITY",
+					"subtype": "immortalFlesh",
+					"val": 100,
+					"valueType": "BASE_NUMBER",
+					"limiters": [
+						{
+							"type": "CREATURE_TYPE_LIMITER",
+							"creature": "hydra",
+							"includeUpgrades": true
+						}
+					]
 				}
 			}
 		}
