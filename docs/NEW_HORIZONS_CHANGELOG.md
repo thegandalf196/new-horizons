@@ -13,6 +13,8 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
   Beta, that you last pressed Play on, as long as that track is installed.
   Selecting a track without playing changes nothing; with nothing remembered
   it opens on the download's own track as before.
+- **Medusae gazing through the Umbral Obelisk no longer draw a pale line to
+  the target.** The shot's timing is unchanged.
 
 ## 0.94.1
 
