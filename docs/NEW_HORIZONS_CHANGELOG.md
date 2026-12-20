@@ -7,7 +7,7 @@ and revisions as the game develops.
 For individual perk effects, spell formulas, creature statistics and Order rules,
 read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 
-## 0.94.1
+## 0.94.1 — Released 2026-12-20
 
 0.94.1 is a Stable update of 0.94.0. It keeps save format 1211, so 0.94.0
 saves and saves from Beta 23 to Beta 26 load.
