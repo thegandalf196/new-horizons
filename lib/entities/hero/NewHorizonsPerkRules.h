@@ -143,6 +143,12 @@ DLL_LINKAGE bool usesQuartermasterPolicy(const JsonNode & rules);
 /// A Quartermaster capture needs NEW_HORIZONS_QUARTERMASTER; older formats cannot hold it.
 DLL_LINKAGE bool requiresQuartermasterFormat(const JsonNode & rules);
 DLL_LINKAGE void validateQuartermasterFormat(const JsonNode & perks, const JsonNode & heroes, bool supported, bool saving);
+/// Strict captured {version:1} marker: the Fortress Skill new-horizons:bulwarkOfTheMire is
+/// Handling of Hazardous Beasts and Shroud of Nighon has Permanent Shadow. Captures without it
+/// are converted on load (NewHorizonsHazardousBeastsMigration.h).
+DLL_LINKAGE bool usesHazardousBeastsPolicy(const JsonNode & rules);
+/// A Hazardous Beasts capture needs NEW_HORIZONS_HAZARDOUS_BEASTS; older formats cannot hold it.
+DLL_LINKAGE bool requiresHazardousBeastsFormat(const JsonNode & rules);
 /// Which roster and policy formats a stream can hold.
 struct RosterFormatSupport
 {
@@ -150,10 +156,12 @@ struct RosterFormatSupport
 	bool warcast = false;
 	bool quartermaster = false;
 	bool reinforcedMachines = false;
+	bool hazardousBeasts = false;
 	template<typename Handler> static RosterFormatSupport of(const Handler & h)
 	{
 		return {h.hasFeature(Handler::Version::NEW_HORIZONS_SYLVAN_AMBUSH), h.hasFeature(Handler::Version::NEW_HORIZONS_WARCAST),
-			h.hasFeature(Handler::Version::NEW_HORIZONS_QUARTERMASTER), h.hasFeature(Handler::Version::NEW_HORIZONS_REINFORCED_MACHINES)};
+			h.hasFeature(Handler::Version::NEW_HORIZONS_QUARTERMASTER), h.hasFeature(Handler::Version::NEW_HORIZONS_REINFORCED_MACHINES),
+			h.hasFeature(Handler::Version::NEW_HORIZONS_HAZARDOUS_BEASTS)};
 	}
 };
 /// The one save/load guard for those formats. Game settings pass the perk and hero

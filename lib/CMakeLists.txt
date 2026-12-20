@@ -838,6 +838,7 @@ set(lib_MAIN_SRCS
 	entities/hero/NewHorizonsPerkState.cpp
 	entities/hero/NewHorizonsQuartermaster.cpp
 	entities/hero/NewHorizonsQuartermasterMigration.cpp
+	entities/hero/NewHorizonsHazardousBeastsMigration.cpp
 	entities/hero/NewHorizonsNecromancy.cpp
 	entities/hero/NewHorizonsNecromancyPolicy.cpp
 		entities/hero/NewHorizonsNecromancyFamily.cpp
@@ -2010,6 +2011,7 @@ set(lib_MAIN_HEADERS
 	entities/hero/NewHorizonsPerkState.h
 	entities/hero/NewHorizonsQuartermaster.h
 	entities/hero/NewHorizonsQuartermasterMigration.h
+	entities/hero/NewHorizonsHazardousBeastsMigration.h
 	entities/hero/NewHorizonsPerkOperation.h
 	entities/hero/NewHorizonsNecromancy.h
 	entities/hero/NewHorizonsNecromancyPolicy.h

@@ -241,6 +241,23 @@ void validateQuartermasterFormat(const JsonNode & perks, const JsonNode & heroes
 			: "Older format claims Quartermaster rules");
 }
 
+bool usesHazardousBeastsPolicy(const JsonNode & rules)
+{
+	if(!rules.isStruct() || !rules.Struct().contains("hazardousBeastsPolicy"))
+		return false;
+	const auto & policy = rules["hazardousBeastsPolicy"];
+	fields(policy, {"version"});
+	require(policy["version"].getType() == JsonNode::JsonType::DATA_INTEGER
+		&& policy["version"].Integer() == 1, "hazardousBeastsPolicy version");
+	return true;
+}
+
+bool requiresHazardousBeastsFormat(const JsonNode & rules)
+{
+	// Never throw for unrelated documents: callers scan every captured kind.
+	return rules.isStruct() && rules.Struct().contains("hazardousBeastsPolicy");
+}
+
 size_t canonicalSkillCount(const JsonNode & rules)
 {
 	if(usesQuartermasterPolicy(rules))
@@ -322,11 +339,12 @@ static void validatePerkRulesImpl(const JsonNode & rules, nativeRules::PreparedP
 	fields(rules, {"schemaVersion", "rulesetVersion", "sourceDocument", "sourceSha256",
 		"maxSkillChoices", "maxPerkChoices", "maxPerksPerSkill", "skills", "offerWeightPolicyVersion", "supportMachinePolicy",
 		"perkOfferNormalization", "perkProgressionPolicyVersion", "necromancyPolicy", "sylvanTacticsPolicy", "commandPolicyVersion", "elementalAttunementPolicy", "connoisseurPolicy",
-		"metamagicPolicy", "divineMandatePolicy", "demonicGatingPolicy", "bloodragePolicy", "commandAuthorityPolicy", "warcastPolicy", "quartermasterPolicy", "warfarePolicyVersion", "unifiedSkillProgressionVersion", "fourOfferProgressionVersion", "estatesPolicyVersion", "spellcraftPolicyVersion"});
+		"metamagicPolicy", "divineMandatePolicy", "demonicGatingPolicy", "bloodragePolicy", "commandAuthorityPolicy", "warcastPolicy", "quartermasterPolicy", "hazardousBeastsPolicy", "warfarePolicyVersion", "unifiedSkillProgressionVersion", "fourOfferProgressionVersion", "estatesPolicyVersion", "spellcraftPolicyVersion"});
 	if(rules.Struct().contains("supportMachinePolicy"))
 		require(rules["supportMachinePolicy"].getType() == JsonNode::JsonType::DATA_INTEGER
 			&& rules["supportMachinePolicy"].Integer() == 2, "supportMachinePolicy");
 	usesResistancePreciseCasting(rules);
+	usesHazardousBeastsPolicy(rules);
 	newHorizonsEstates::validateRevisedPolicy(rules);
 	validatePassiveFactionPolicies(rules);
 	newHorizonsWarfare::validatePolicy(rules);

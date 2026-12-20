@@ -5,6 +5,7 @@
 #include "../mapObjects/CGHeroInstance.h"
 #include "../mapObjects/TownSpecialization.h"
 #include "../entities/hero/NewHorizonsQuartermasterMigration.h"
+#include "../entities/hero/NewHorizonsHazardousBeastsMigration.h"
 #include "../IGameSettings.h"
 #include "../entities/hero/LeadershipModeContent.h"
 #include "../battle/NewHorizonsDebuffStatuses.h"
@@ -263,4 +264,87 @@ void CGameState::migrateQuartermasterRoster(const JsonNode & shippedPerks, const
 	prepareCapturedRulePool();
 	logGlobal->info("Quartermaster roster migration: %d heroes upgraded, %d gained Quartermaster, %d perks refunded",
 		plans.size(), moved, refunded);
+}
+
+void CGameState::migrateHazardousBeasts()
+{
+	if(map && newHorizonsBeastsMigration::needsMigration(heroPerkRules.document()))
+		migrateHazardousBeasts(getSettings().getValue(EGameSettings::HEROES_NEW_HORIZONS_PERKS),
+			getSettings().getValue(EGameSettings::HEROES_NEW_HORIZONS));
+}
+
+void CGameState::migrateHazardousBeasts(const JsonNode & shippedPerks, const JsonNode & shippedHeroes)
+{
+	using nativeRules::CapturedRuleDocument;
+	using nativeRules::CapturedRuleKind;
+	if(!map || !newHorizonsBeastsMigration::needsMigration(heroPerkRules.document()))
+		return;
+	struct HeroPlan
+	{
+		CGHeroInstance * hero;
+		std::shared_ptr<const CapturedRuleDocument> perks;
+		std::shared_ptr<const CapturedRuleDocument> growth;
+		newHorizonsBeastsMigration::SelectionMigration selections;
+	};
+	std::vector<HeroPlan> plans;
+	std::shared_ptr<const CapturedRuleDocument> worldPerks;
+	std::shared_ptr<const CapturedRuleDocument> worldDevelopment;
+	try
+	{
+		worldPerks = CapturedRuleDocument::compile(CapturedRuleKind::Perks,
+			newHorizonsBeastsMigration::migratedPerkRules(heroPerkRules.document(), shippedPerks));
+		worldDevelopment = CapturedRuleDocument::compile(CapturedRuleKind::WorldDevelopment,
+			newHorizonsBeastsMigration::migratedDevelopment(heroDevelopmentRules.document(), shippedHeroes));
+		std::map<const JsonNode *, std::shared_ptr<const CapturedRuleDocument>> perkDocuments;
+		std::map<const JsonNode *, std::shared_ptr<const CapturedRuleDocument>> growthDocuments;
+		const auto plan = [&](CGHeroInstance * hero)
+		{
+			const auto & perks = hero->getPerkState().getRules();
+			if(!newHorizonsBeastsMigration::needsMigration(perks))
+				return;
+			auto & perkDocument = perkDocuments[&perks];
+			if(!perkDocument)
+				perkDocument = CapturedRuleDocument::compile(CapturedRuleKind::Perks,
+					newHorizonsBeastsMigration::migratedPerkRules(perks, shippedPerks));
+			const auto & growth = hero->getPrimaryGrowthRules();
+			auto & growthDocument = growthDocuments[&growth];
+			if(!growthDocument)
+				growthDocument = CapturedRuleDocument::compile(CapturedRuleKind::ResolvedDevelopment,
+					newHorizonsBeastsMigration::migratedDevelopment(growth, shippedHeroes));
+			auto selections = newHorizonsBeastsMigration::migratedSelections(hero->getPerkState().getSelected());
+			selections.refunded += keepLegalQuartermasterMigrationPrefix(perkDocument->perks(), selections.selections);
+			// Validate the complete hero result before any hero changes.
+			newHorizonsHeroes::PerkState candidate;
+			candidate.bindCapturedRules(perkDocument->perks());
+			candidate.replaceSelected(selections.selections);
+			plans.push_back({hero, perkDocument, growthDocument, std::move(selections)});
+		};
+		for(const auto & object : map->objects)
+			if(auto * hero = dynamic_cast<CGHeroInstance *>(object.get()))
+				plan(hero);
+		for(const auto identity : map->getHeroesInPool())
+			if(auto * hero = map->tryGetFromHeroPool(identity))
+				plan(hero);
+	}
+	catch(const std::exception & error)
+	{
+		logGlobal->error("Hazardous Beasts migration skipped; the game keeps its recorded rules: %s", error.what());
+		return;
+	}
+	int refunded = 0;
+	int mapped = 0;
+	for(auto & entry : plans)
+	{
+		refunded += entry.selections.refunded;
+		mapped += entry.selections.mapped;
+		entry.hero->adoptQuartermasterMigration(entry.perks, entry.growth, std::move(entry.selections.selections), 0);
+		// Rank and perk bonuses follow the new Skill block.
+		entry.hero->recreateSecondarySkillsBonuses();
+	}
+	heroPerkRules.bind(worldPerks);
+	heroDevelopmentRules.bind(worldDevelopment);
+	capturedRulePool = nativeRules::CapturedRulePool();
+	prepareCapturedRulePool();
+	logGlobal->info("Hazardous Beasts migration: %d heroes upgraded, %d Bulwark perks refunded, %d Vanish perks became Permanent Shadow",
+		plans.size(), refunded, mapped);
 }

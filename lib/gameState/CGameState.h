@@ -230,6 +230,12 @@ public:
 	void migrateQuartermasterRoster(const JsonNode & shippedPerks, const JsonNode & shippedHeroes);
 	/// Load: original-table captures take the revised Quartermaster names and texts (needsPerkTableRefresh).
 	void refreshQuartermasterPerkTable(const JsonNode & shippedPerks);
+	/// Server load: captures from before Handling of Hazardous Beasts take the shipped Fortress and
+	/// Shroud Skills (newHorizonsBeastsMigration). All documents are validated before any hero
+	/// changes; a failure leaves the game on its recorded rules.
+	void migrateHazardousBeasts();
+	/// Same upgrade from explicit shipped perk and hero rules (tests supply them directly).
+	void migrateHazardousBeasts(const JsonNode & shippedPerks, const JsonNode & shippedHeroes);
 	const newHorizonsCreatures::CreatureCategoryRules & getCreatureCategoryRules() const override { return creatureCategoryRules; }
 	const std::set<ArtifactID> & getRandomArtifactPoolExclusions() const override { return randomArtifactPoolExclusions; }
 
