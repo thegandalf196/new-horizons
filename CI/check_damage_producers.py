@@ -75,6 +75,9 @@ PRODUCERS = {
     "server/battles/BattleActivationEffects.cpp": [
         (UNCLASSIFIED, "physical poison tick: a physical condition, neither a blow nor a shot"),
     ],
+    "server/battles/BattleBeastEffects.cpp": [
+        (UNCLASSIFIED, "Leeching Parasites' bleed: a periodic condition, neither a blow nor a shot"),
+    ],
     "server/battles/BattleCartIgnition.cpp": [(MAGIC, "Cart ignition")],
     "server/battles/BattleConsecratedArms.cpp": [(MAGIC, "Consecrated judgment")],
     "server/battles/BattleCreatureBurn.cpp": [(MAGIC, "creature Burn")],

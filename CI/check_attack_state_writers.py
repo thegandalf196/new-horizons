@@ -118,9 +118,12 @@ WRITERS = {
     "BattleBeastCasualties.cpp": {
         "record": (1, REMAINING, "Cannibalism's feast after a damage packet; the Gnolls digest it only at their "
                    "next activation, so nothing an attack's forecast shows changes", []),
+        "recordParasites": (1, REMAINING, "Parasitism's pool on the infested dead after a damage packet; the flies "
+                            "hatch only at the next activation, so nothing an attack's forecast shows changes", []),
     },
     "BattleBeastEffects.cpp": {
         "digest": (2, OUTSIDE, "activation", []),
+        "bleed": (1, OUTSIDE, "activation (Leeching Parasites)", []),
         "send": (1, REMAINING, "Oviposition's hidden records; a clutch laid by a Last Stand Hold inside an attack "
                  "hatches only at the next activation, so nothing an attack's forecast shows changes", []),
     },
