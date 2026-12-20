@@ -7,6 +7,34 @@ and revisions as the game develops.
 For individual perk effects, spell formulas, creature statistics and Order rules,
 read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 
+## 0.94.0 — Released 2026-12-20
+
+0.94.0 is a Stable release. It promotes the whole beta series since 0.92.8
+to Stable: 0.93.0 Beta, 0.93.1 Beta and 0.94.0-beta.1 to 0.94.0-beta.26,
+described in the entries below, together with the fixes listed here.
+
+**Saves from 0.92.x cannot be loaded; start a new game.** 0.94.0 writes save
+format 1211 and accepts format 1209 and later. Stable 0.92.8 wrote format 1164,
+so its saves are refused, without conversion. Saves from Beta 23 to Beta 26 load;
+saves from Beta 22 and earlier do not.
+
+- **Red Plasma Elementals everywhere.** The red Plasma Elemental artwork now
+  ships in the art pack, so it shows on every platform whatever the colors in
+  the original game files.
+- **After a move, only legal actions are offered.** When a unit has moved and
+  keeps its activation, only its remaining actions are shaded and clickable: a
+  second move or a walk-and-attack is no longer offered.
+- **Range and threat outlines.** The active shooter's full-damage hexes are
+  outlined in green and its half-damage hexes in yellow. Hexes where leaving
+  draws an attack of opportunity are outlined in dashed red. The outlines are
+  two pixels wide and hidden while a spell, ability, Order or tactics target is
+  chosen.
+- **Priestess and Archpriestess raise the sword to shoot.**
+- **Mutated Brood text corrected.** Ajit's specialty now describes the Beta 26
+  rule: his Beholders fly and shoot at Range 2.
+- **Warden in biographies.** Inherited hero biographies say Warden where they
+  said Ranger.
+
 ## 0.94.0-beta.26 — Released 2026-12-19
 
 **Beta 23, Beta 24, and Beta 25 saves load.** Beta 26 writes save format 1211 while keeping minimum accepted save format 1209. Saves from Beta 22 and earlier still cannot be loaded.
