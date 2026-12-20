@@ -45,8 +45,8 @@ bool dungeonCreaturePresentation(const std::string & key, const DungeonSpecialty
 		const int value = std::min(row.maximumAttackDefense, row.attackDefense + level / row.levelsPerAdditionalPoint);
 		result.name = "Mutated Brood";
 		result.creature = CreatureID(CreatureID::decode("core:beholder"));
-		result.description = "Beholders and Evil Eyes become flying melee fighters with Reach " + std::to_string(row.reach)
-			+ " and no ammunition. Their reach attack hits one target and receives no ordinary retaliation. "
+		result.description = "Beholders and Evil Eyes gain Flying and shoot at Range " + std::to_string(row.reach)
+			+ " instead of their usual Range. "
 			"Paralyzing Gaze still suppresses the victim's next ordinary retaliation. They gain +" + std::to_string(value)
 			+ " Attack and Defense, starting at +" + std::to_string(row.attackDefense) + ", plus 1 per "
 			+ std::to_string(row.levelsPerAdditionalPoint) + " hero levels, capped at +" + std::to_string(row.maximumAttackDefense) + ".";

@@ -946,20 +946,23 @@ void BattleFieldController::showHexOutline(Canvas & canvas, const BattleHexArray
 		const Point to = bounds.topLeft() + corners[(edge + 1) % corners.size()];
 		const Point delta = to - from;
 		const ColorRGBA backing(28, 20, 12, 220);
+		// Two coloured pixels over a dark one keep the contour readable on bright terrain.
+		const Point step = std::abs(delta.x) < std::abs(delta.y) ? Point(1, 0) : Point(0, 1);
+		const auto stroke = [&](const Point & start, const Point & end)
+		{
+			canvas.drawLine(start + step * 2, end + step * 2, backing, backing);
+			canvas.drawLine(start + step, end + step, color, color);
+			canvas.drawLine(start, end, color, color);
+		};
 		if(dashed)
 		{
 			for(int part : {0, 2})
-			{
-				const Point start = from + Point(delta.x * part / 3, delta.y * part / 3);
-				const Point end = from + Point(delta.x * (part + 1) / 3, delta.y * (part + 1) / 3);
-				canvas.drawLine(start + Point(0, 1), end + Point(0, 1), backing, backing);
-				canvas.drawLine(start, end, color, color);
-			}
+				stroke(from + Point(delta.x * part / 3, delta.y * part / 3),
+					from + Point(delta.x * (part + 1) / 3, delta.y * (part + 1) / 3));
 		}
 		else
 		{
-			canvas.drawLine(from + Point(0, 1), to + Point(0, 1), backing, backing);
-			canvas.drawLine(from, to, color, color);
+			stroke(from, to);
 		}
 	}
 }
@@ -974,11 +977,11 @@ void BattleFieldController::showTacticalIndicators(Canvas & canvas)
 		owner.actionsController->heroOrderTargetingModeActive(), owner.getBattle()->battleTacticDist() != 0))
 		return;
 	for(const auto hex : fullDamageHexes)
-		showHexOutline(canvas, fullDamageHexes, hex, ColorRGBA(88, 184, 88, 205), false);
+		showHexOutline(canvas, fullDamageHexes, hex, ColorRGBA(96, 208, 96, 235), false);
 	for(const auto hex : halfDamageHexes)
-		showHexOutline(canvas, halfDamageHexes, hex, ColorRGBA(222, 184, 70, 205), false);
+		showHexOutline(canvas, halfDamageHexes, hex, ColorRGBA(240, 200, 64, 235), false);
 	for(const auto hex : opportunityThreatHexes)
-		showHexOutline(canvas, opportunityThreatHexes, hex, ColorRGBA(174, 79, 57, 220), true);
+		showHexOutline(canvas, opportunityThreatHexes, hex, ColorRGBA(224, 72, 48, 240), true);
 }
 
 void BattleFieldController::showHighlightedHexes(Canvas & canvas)

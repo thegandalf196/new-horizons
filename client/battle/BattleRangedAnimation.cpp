@@ -30,7 +30,12 @@ ECreatureAnimType shootingGroup(const CBattleInfoCallback & callback, const CSta
 			: requested == ECreatureAnimType::SHOOT_DOWN ? ECreatureAnimType::ATTACK_DOWN : ECreatureAnimType::ATTACK_FRONT;
 		return animation.framesInGroup(attack) != 0 ? attack : ECreatureAnimType::ATTACK_FRONT;
 	}
-	return thunarRangedPresentation::shootingGroup(stack, animation, requested);
+	const auto group = thunarRangedPresentation::shootingGroup(stack, animation, requested);
+	// A shooter without native shooting frames (Priestess, Archpriestess) casts its
+	// shot with the flourish pose, in which the rider raises her sword.
+	if(animation.framesInGroup(group) == 0 && animation.framesInGroup(ECreatureAnimType::MOUSEON) > 0)
+		return ECreatureAnimType::MOUSEON;
+	return group;
 }
 }
 
