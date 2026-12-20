@@ -1,6 +1,8 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #pragma once
 
+#include "BeastAbility.h"
+
 #include <cstdint>
 #include <optional>
 
@@ -43,6 +45,27 @@ DLL_LINKAGE int64_t feast(const battle::Unit & gnolls);
 DLL_LINKAGE int64_t feastShare(const battle::Unit & gnolls, const battle::Unit & dead, int64_t deaths);
 /// The hidden battle-long record holding a feast of `total` thousandths of Health.
 DLL_LINKAGE Bonus feastRecord(const battle::Unit & gnolls, int64_t total);
+
+/// Oviposition: Wyverns that Hold lay a clutch, and at their next activation max(1, 10% of the
+/// stack) Wyverns hatch beside them, at most half the battle-start count over the battle. Prolific
+/// Brood raises both through potency (15%, 75%). The hatched brood is a temporary stack that
+/// merges later hatchings and lays no eggs itself.
+inline constexpr int32_t OVIPOSITION_HATCH_PERCENT = 10;
+inline constexpr int32_t OVIPOSITION_CAP_PERCENT = 50;
+/// Alive Wyverns of an army (not summoned, not a clone) with Oviposition.
+DLL_LINKAGE bool laysEggs(const battle::Unit & wyverns);
+DLL_LINKAGE bool clutchPending(const battle::Unit & wyverns);
+/// Wyverns hatched from `wyverns` this battle.
+DLL_LINKAGE int64_t hatched(const battle::Unit & wyverns);
+/// Wyverns the next hatching yields; 0 once the battle's limit is reached or without the ability.
+DLL_LINKAGE int64_t hatchCount(const battle::Unit & wyverns);
+/// The key of a brood's hidden `marker` record (Oviposition: the parent's unit id); none when
+/// `unit` is not such a brood.
+DLL_LINKAGE std::optional<uint32_t> broodKey(const battle::Unit & unit, beastAbility::Ability marker);
+/// The hidden battle-long records of the rules above.
+DLL_LINKAGE Bonus clutchRecord(const battle::Unit & wyverns);
+DLL_LINKAGE Bonus hatchedRecord(const battle::Unit & wyverns, int64_t total);
+DLL_LINKAGE Bonus broodRecord(const battle::Unit & brood, beastAbility::Ability marker, uint32_t key);
 
 /// Living Stone: creatures of the petrified target that die at once,
 /// min(floor(Basilisks x 8 x potency / 100 / target Health), ceil(20% of the target)), and one

@@ -217,6 +217,7 @@ ACTIVE_PERKS = {
     "new-horizons:bulwarkOfTheMire.patientStalkers",
     "new-horizons:bulwarkOfTheMire.lethalSecretions",
     "new-horizons:bulwarkOfTheMire.frenziedAppetite",
+    "new-horizons:bulwarkOfTheMire.prolificBrood",
     "new-horizons:logistics.pathfinding",
     "new-horizons:logistics.forcedMarch",
     "new-horizons:logistics.navigation",

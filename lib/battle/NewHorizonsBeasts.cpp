@@ -22,6 +22,30 @@ bool adjacent(const battle::Unit & one, const battle::Unit & other)
 			return true;
 	return false;
 }
+
+int64_t recorded(const battle::Unit & unit, beastAbility::Ability record)
+{
+	if(!unit.mayHaveBonusType(BonusType::BEAST_ABILITY))
+		return 0;
+	return unit.valOfBonuses(BonusType::BEAST_ABILITY, beastAbility::subtypeFor(record));
+}
+
+/// A hidden battle-long BEAST_ABILITY record. Records are not abilities: nothing reads their
+/// potency, only their value.
+Bonus hiddenRecord(const battle::Unit & unit, beastAbility::Ability record, int64_t value)
+{
+	Bonus result(BonusDuration::ONE_BATTLE, BonusType::BEAST_ABILITY, BonusSource::CREATURE_ABILITY,
+		static_cast<int32_t>(std::clamp<int64_t>(value, 0, std::numeric_limits<int32_t>::max())),
+		BonusSourceID(unit.creatureId()), beastAbility::subtypeFor(record));
+	result.hidden = true;
+	return result;
+}
+
+bool armyUnit(const battle::Unit & unit)
+{
+	const auto * state = dynamic_cast<const battle::CUnitState *>(&unit);
+	return !unit.isClone() && !(state ? state->summoned : unit.isSummoned());
+}
 }
 
 bool livingBody(const battle::Unit & unit)
@@ -32,9 +56,7 @@ bool livingBody(const battle::Unit & unit)
 
 bool organic(const battle::Unit & unit)
 {
-	// The summoned flag, not the summoned slot: it says the stack was not part of an army.
-	const auto * state = dynamic_cast<const battle::CUnitState *>(&unit);
-	return livingBody(unit) && !unit.isClone() && !(state ? state->summoned : unit.isSummoned());
+	return livingBody(unit) && armyUnit(unit);
 }
 
 int32_t deathIncarnatePermille(const battle::Unit & unit)
@@ -65,9 +87,7 @@ std::optional<Bonus> deathIncarnateGain(const battle::Unit & actor, int64_t kill
 
 int64_t feast(const battle::Unit & gnolls)
 {
-	if(!gnolls.mayHaveBonusType(BonusType::BEAST_ABILITY))
-		return 0;
-	return gnolls.valOfBonuses(BonusType::BEAST_ABILITY, beastAbility::subtypeFor(beastAbility::Ability::CANNIBALISM_FEAST));
+	return recorded(gnolls, beastAbility::Ability::CANNIBALISM_FEAST);
 }
 
 int64_t feastShare(const battle::Unit & gnolls, const battle::Unit & dead, int64_t deaths)
@@ -81,11 +101,59 @@ int64_t feastShare(const battle::Unit & gnolls, const battle::Unit & dead, int64
 
 Bonus feastRecord(const battle::Unit & gnolls, int64_t total)
 {
-	Bonus record(BonusDuration::ONE_BATTLE, BonusType::BEAST_ABILITY, BonusSource::CREATURE_ABILITY,
-		static_cast<int32_t>(std::clamp<int64_t>(total, 0, std::numeric_limits<int32_t>::max())),
-		BonusSourceID(gnolls.creatureId()), beastAbility::subtypeFor(beastAbility::Ability::CANNIBALISM_FEAST));
-	record.hidden = true;
-	return record;
+	return hiddenRecord(gnolls, beastAbility::Ability::CANNIBALISM_FEAST, total);
+}
+
+bool laysEggs(const battle::Unit & wyverns)
+{
+	return wyverns.alive() && armyUnit(wyverns) && beastAbility::has(wyverns, beastAbility::Ability::OVIPOSITION);
+}
+
+bool clutchPending(const battle::Unit & wyverns)
+{
+	return recorded(wyverns, beastAbility::Ability::OVIPOSITION_CLUTCH) > 0;
+}
+
+int64_t hatched(const battle::Unit & wyverns)
+{
+	return recorded(wyverns, beastAbility::Ability::OVIPOSITION_HATCHED);
+}
+
+int64_t hatchCount(const battle::Unit & wyverns)
+{
+	if(!laysEggs(wyverns))
+		return 0;
+	const int64_t limit = beastAbility::scaled(wyverns, beastAbility::Ability::OVIPOSITION,
+		static_cast<int64_t>(wyverns.unitBaseAmount()) * OVIPOSITION_CAP_PERCENT) / 100;
+	const int64_t room = limit - hatched(wyverns);
+	const int64_t growth = std::max<int64_t>(1, beastAbility::scaled(wyverns, beastAbility::Ability::OVIPOSITION,
+		static_cast<int64_t>(wyverns.getCount()) * OVIPOSITION_HATCH_PERCENT) / 100);
+	return std::clamp<int64_t>(growth, 0, std::max<int64_t>(0, room));
+}
+
+std::optional<uint32_t> broodKey(const battle::Unit & unit, beastAbility::Ability marker)
+{
+	if(!unit.mayHaveBonusType(BonusType::BEAST_ABILITY))
+		return std::nullopt;
+	const auto record = unit.getBonus(Selector::typeSubtype(BonusType::BEAST_ABILITY, beastAbility::subtypeFor(marker)));
+	if(!record)
+		return std::nullopt;
+	return static_cast<uint32_t>(record->val);
+}
+
+Bonus clutchRecord(const battle::Unit & wyverns)
+{
+	return hiddenRecord(wyverns, beastAbility::Ability::OVIPOSITION_CLUTCH, 1);
+}
+
+Bonus hatchedRecord(const battle::Unit & wyverns, int64_t total)
+{
+	return hiddenRecord(wyverns, beastAbility::Ability::OVIPOSITION_HATCHED, total);
+}
+
+Bonus broodRecord(const battle::Unit & brood, beastAbility::Ability marker, uint32_t key)
+{
+	return hiddenRecord(brood, marker, key);
 }
 
 int64_t livingStoneKills(const battle::Unit & basilisks, const battle::Unit & target)

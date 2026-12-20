@@ -1,6 +1,7 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "BattleActionProcessor.h"
+#include "BattleBeastEffects.h"
 #include "../../lib/battle/HoldingStance.h"
 #include "BattleMaintenanceRecovery.h"
 #include "BattlecraftMasteryAward.h"
@@ -136,6 +137,7 @@ bool BattleActionProcessor::applyDefendStance(const CBattleInfoCallback & battle
 		return true;
 
 	battleMaintenanceRecovery::onDefend(*gameHandler, battle, *stack, voluntary && voluntaryMovementAction);
+	battleBeastEffects::onHold(*gameHandler, battle, *stack);
 
 	if(voluntary)
 		battlecraftMasteryAward::apply(*gameHandler, battle, stack, BattlecraftMasteryAction::DEFEND);
