@@ -4939,10 +4939,19 @@
 					"requires": "expert",
 					"description": "After victory, recover 20% of fallen Fortress creatures.",
 					"effect": {
-						"status": "planned",
+						"status": "active",
 						"description": "After victory, recover 20% of fallen Fortress creatures."
 					},
-					"details": "After a victory, 20% of this hero's fallen Fortress creatures return, rounded down separately for each creature type, to the stacks that lost them. Summoned and hatched creatures do not count."
+					"details": "After a victory, 20% of this hero's fallen Fortress creatures return, rounded down separately for each creature type, to the stacks that lost them. Summoned and hatched creatures do not count.",
+					"effects": {
+						"survivalOfTheFittest": {
+							"type": "BEAST_ABILITY",
+							"subtype": "survivalOfTheFittest",
+							"val": 100,
+							"valueType": "BASE_NUMBER",
+							"hidden": true
+						}
+					}
 				}
 			]
 		},
