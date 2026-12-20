@@ -120,6 +120,7 @@ void validateCurrentSpecialtyRules(const JsonNode & development)
 	current.spellGroupChronology = true;
 	current.resistanceBonuses = true;
 	current.magicShotAndGrounding = true;
+	current.hazardousBeastsBonuses = true;
 	current.fortressSpecialties = true;
 	current.ordinaryCreatureSpecialties = true;
 	current.adjacencyFilters = true;

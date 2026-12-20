@@ -247,6 +247,11 @@ struct DLL_LINKAGE Bonus : public std::enable_shared_from_this<Bonus>, public Se
 
 	template <typename Handler> void serialize(Handler &h)
 	{
+		// The Hazardous Beasts types came after the oldest supported format: a writer of an
+		// older one refuses them rather than give its reader a number it takes for another type.
+		if(h.saving && !h.hasFeature(Handler::Version::NEW_HORIZONS_HAZARDOUS_BEASTS)
+			&& (type == BonusType::BEAST_ABILITY || type == BonusType::IGNORES_OPPORTUNITY_ATTACKS))
+			throw std::runtime_error("Cannot write this bonus type in an older format");
 		validateWriteSerialization(h);
 		h & duration;
 		h & type;

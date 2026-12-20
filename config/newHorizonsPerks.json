@@ -4023,8 +4023,21 @@
 					"requires": "expert",
 					"description": "Your Dungeon creatures ignore enemy zones of control: moving away from an enemy never provokes an attack of opportunity.",
 					"effect": {
-						"status": "planned",
+						"status": "active",
 						"description": "Your Dungeon creatures ignore enemy zones of control: moving away from an enemy never provokes an attack of opportunity."
+					},
+					"effects": {
+						"permanentShadow": {
+							"type": "IGNORES_OPPORTUNITY_ATTACKS",
+							"val": 1,
+							"valueType": "BASE_NUMBER",
+							"limiters": [
+								{
+									"type": "FACTION_LIMITER",
+									"faction": "dungeon"
+								}
+							]
+						}
 					},
 					"details": "Dungeon creatures in this hero's army never provoke attacks of opportunity, so Dendroid roots never stop them either. Overwatch and the rule that a shooter next to an enemy cannot shoot are unchanged."
 				}
@@ -4537,7 +4550,7 @@
 				"basic": {
 					"description": "Gnolls feed on the fallen, Lizardmen shed their tails to escape once, and Dragon Flies infest their prey.",
 					"effect": {
-						"status": "planned",
+						"status": "active",
 						"description": "Gnolls feed on the fallen, Lizardmen shed their tails to escape once, and Dragon Flies infest their prey."
 					},
 					"details": "Cannibalism (Gnolls and Gnoll Marauders): each organic creature that dies next to the Gnolls, friend or foe, adds 15% of its Health to their feeding pool. At the Gnolls' next activation the pool heals them and restores fallen Gnolls, up to the number that started the battle; the rest is lost. Caudal Autotomy (Lizardmen and Lizard Warriors): once per battle, the first move that would provoke attacks of opportunity provokes none. Parasitism (Serpent Flies and Dragon Flies): a melee hit that damages an organic enemy infests that stack for the battle; Cure removes it. When infested creatures die, 10% of their Health for each infesting stack, at most three, gathers in a brood; at the next activation it hatches as flies of the strongest infesting kind beside the victim, for this battle only."
@@ -4545,7 +4558,7 @@
 				"advanced": {
 					"description": "Also: Basilisk petrification kills part of the stack, Gorgons grow deadlier with each death stare kill, and Wyverns breed while they Hold.",
 					"effect": {
-						"status": "planned",
+						"status": "active",
 						"description": "Also: Basilisk petrification kills part of the stack, Gorgons grow deadlier with each death stare kill, and Wyverns breed while they Hold."
 					},
 					"details": "Living Stone (Basilisks and Greater Basilisks): when their petrification takes hold, floor(8 x Basilisks / the target's Health) creatures of the target die at once, at most 20% of the target stack, rounded up; their remains are destroyed. Death Incarnate (Gorgons and Mighty Gorgons): each creature a stack's death stare kills gives it +2% damage for the rest of the battle, up to +40%. Oviposition (Wyverns and Wyvern Monarchs): when a Wyvern stack Holds, 10% of it, at least 1, hatch at its next activation, up to half its starting number per battle. They form one new stack beside it, which cannot breed and leaves after the battle."
@@ -4553,7 +4566,7 @@
 				"expert": {
 					"description": "Also: Hydras regenerate every wound that kills none of them.",
 					"effect": {
-						"status": "planned",
+						"status": "active",
 						"description": "Also: Hydras regenerate every wound that kills none of them."
 					},
 					"details": "Immortal Flesh (Hydras and Chaos Hydras): after each instance of damage, the topmost surviving Hydra heals to full Health. Damage that kills no Hydra is undone; only blows large enough to kill make progress."

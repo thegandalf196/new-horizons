@@ -113,6 +113,7 @@ static bool bonusSubtypeIsBuiltinIdentifier(BonusType type)
 		case BonusType::ON_COMBAT_EVENT:
 		case BonusType::RESISTANCE:
 		case BonusType::RESISTANCE_PENETRATION:
+		case BonusType::BEAST_ABILITY:
 		case BonusType::FREE_SHOOTING:
 		case BonusType::ALIGNMENT_MIX: // alignment
 			return true;

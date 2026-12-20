@@ -12,6 +12,9 @@ marker, from format 1211 or earlier, is converted when the server loads it
 Skill blocks and Bron's and Broghild's starting perk rows take the shipped ones,
 Bulwark perks are refunded so their tiers reopen as offers, and Vanish becomes
 Permanent Shadow. A failed conversion leaves the game on its recorded rules.
+Format 1212 also admits the `BEAST_ABILITY` and `IGNORES_OPPORTUNITY_ATTACKS`
+bonus types: `Bonus::serialize` refuses them for a writer of an older format,
+and in-process owned copies use the matching `hazardousBeastsBonuses` profile.
 Format 1211, `NEW_HORIZONS_OPPORTUNITY_ATTACK`, added the per-round attacks of
 opportunity counter; format 1210, `NEW_HORIZONS_UNIFIED_ACTIVATION`, the Holding
 stance and the moved-this-activation state.
