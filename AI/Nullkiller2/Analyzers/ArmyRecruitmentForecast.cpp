@@ -51,9 +51,9 @@ std::shared_ptr<CCreatureSet> ArmyManager::getArmyAvailableToBuyAsCCreatureSet(
 
 		army->setCreature(dst, ci.creID, ci.count);
 		availableRes -= dwelling->getTotalRecruitmentCost(ci.creID, ci.count, buyer, &prices.current());
-		if(newHorizonsEstates::usesConscriptionLedger(buyer, ci.creID))
-			prices.accept(newHorizonsEstates::quoteRecruitment(dwelling->getRecruitmentCost(ci.creID), ci.count,
-				prices.current(), true));
+		if(newHorizonsEstates::usesRecruitmentLedger(buyer, ci.creID))
+			prices.accept(newHorizonsEstates::quoteFor(dwelling->getRecruitmentCost(ci.creID), ci.count,
+				prices.current(), buyer, ci.creID));
 	}
 
 	return army;

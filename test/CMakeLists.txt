@@ -1204,6 +1204,7 @@ set(test_SRCS
 		server/queries/NewHorizonsGlyphsOfFearTest.cpp
 		server/NewHorizonsEconomyTest.cpp
 		server/NewHorizonsEstatesPricesTest.cpp
+		server/NewHorizonsDomesticationTest.cpp
 		hero/HistoricalLevelOfferFixture.h
 		hero/PinnedStartingPerks.h
 		PerkTestSetup.h

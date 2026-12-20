@@ -2,6 +2,7 @@
 #include "StdInc.h"
 #include "../OriginalDataRequirement.h"
 #include "../../lib/mapObjects/EstatesRecruitmentQuote.h"
+#include "../../lib/serializer/CMemorySerializer.h"
 
 #include <limits>
 
@@ -111,4 +112,73 @@ TEST(EstatesKingdomState, StewardAssignmentsAreOneToOne)
 	EXPECT_NO_THROW(state.validate());
 	state.stewards.emplace(ObjectInstanceID(3), ObjectInstanceID(2));
 	EXPECT_THROW(state.validate(), std::runtime_error);
+}
+
+namespace
+{
+newHorizonsEstates::RecruitmentSpecialtyDiscount domesticated()
+{
+	newHorizonsEstates::RecruitmentSpecialtyDiscount result;
+	result.domestication = true;
+	return result;
+}
+}
+
+TEST(EstatesRecruitmentQuote, DomesticationCountsItsOwnGoldSoOneAndOneCostTheSameAsTwo)
+{
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
+	const auto together = quoteRecruitment(price(325, 1), 2, {}, false, domesticated());
+	EXPECT_EQ(together.cost[EGameResID::GOLD], 585);
+	EXPECT_EQ(together.cost[EGameResID::GEMS], 2) << "Gold only";
+	const auto first = quoteRecruitment(price(325, 1), 1, {}, false, domesticated());
+	const auto second = quoteRecruitment(price(325, 1), 1, first.after, false, domesticated());
+	EXPECT_EQ(first.cost[EGameResID::GOLD], 293);
+	EXPECT_EQ(second.cost[EGameResID::GOLD], 292);
+	EXPECT_EQ(second.after, together.after);
+	EXPECT_EQ(second.after[DOMESTICATION_GOLD], 650);
+	EXPECT_EQ(second.after[6], 0) << "Conscription's Gold is untouched without Conscription";
+
+	ConscriptionLedger ledger{};
+	int64_t paid = 0;
+	for(int i = 0; i < 10; ++i)
+	{
+		const auto quote = quoteRecruitment(price(75), 1, ledger, false, domesticated());
+		paid += quote.cost[EGameResID::GOLD];
+		ledger = quote.after;
+	}
+	EXPECT_EQ(paid, 675) << "ten 75-Gold creatures cost 675";
+}
+
+TEST(EstatesRecruitmentQuote, DomesticationAddsToConscription)
+{
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
+	const auto first = quoteRecruitment(price(75), 1, {}, true, domesticated());
+	EXPECT_EQ(first.cost[EGameResID::GOLD], 61);
+	const auto second = quoteRecruitment(price(75), 1, first.after, true, domesticated());
+	EXPECT_EQ(second.cost[EGameResID::GOLD], 59);
+	EXPECT_EQ(second.after[6], 150);
+	EXPECT_EQ(second.after[DOMESTICATION_GOLD], 150);
+}
+
+TEST(EstatesKingdomState, AFormerKingdomLedgerLoadsWithAnEmptyDomesticationSlot)
+{
+	CMemorySerializer wire;
+	std::array<int64_t, CONSCRIPTION_RESOURCES> former{1, 2, 3, 4, 5, 6, 75};
+	std::map<ObjectInstanceID, ObjectInstanceID> stewards;
+	wire.oser & former;
+	wire.oser & stewards;
+	wire.iser.version = ESerializationVersion::NEW_HORIZONS_OPPORTUNITY_ATTACK;
+	KingdomState loaded;
+	wire.iser & loaded;
+	EXPECT_EQ(loaded.recruitmentBaseCost[6], 75);
+	EXPECT_EQ(loaded.recruitmentBaseCost[DOMESTICATION_GOLD], 0);
+
+	CMemorySerializer current;
+	KingdomState state;
+	state.recruitmentBaseCost[DOMESTICATION_GOLD] = 650;
+	current.oser & state;
+	current.iser.version = ESerializationVersion::CURRENT;
+	KingdomState restored;
+	current.iser & restored;
+	EXPECT_EQ(restored, state);
 }

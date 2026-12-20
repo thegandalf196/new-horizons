@@ -17,9 +17,9 @@ void pricePlan(RecruitmentRowPlan & result, RecruitmentProjection & projection,
 	const CGDwelling & source, const CGHeroInstance * buyer, CreatureID creature, int count)
 {
 	result.cost = source.getTotalRecruitmentCost(creature, count, buyer, &*projection.recruitmentLedger);
-	if(newHorizonsEstates::usesConscriptionLedger(buyer, creature))
-		projection.recruitmentLedger = newHorizonsEstates::quoteRecruitment(source.getRecruitmentCost(creature), count,
-			*projection.recruitmentLedger, true).after;
+	if(newHorizonsEstates::usesRecruitmentLedger(buyer, creature))
+		projection.recruitmentLedger = newHorizonsEstates::quoteFor(source.getRecruitmentCost(creature), count,
+			*projection.recruitmentLedger, buyer, creature).after;
 	result.projection = std::move(projection);
 }
 std::optional<RecruitmentRowPlan> planChoice(const CCreatureSet & army,

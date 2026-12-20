@@ -69,9 +69,9 @@ TResources CGDwelling::getTotalRecruitmentCost(CreatureID creature, int32_t amou
 	const int townDiscount = townRecruitGoldDiscountPercent(*this, definition);
 	const auto specialty = newHorizonsEstates::recruitmentSpecialtyDiscount(buyer, creature);
 	TResources cost;
-	if(newHorizonsEstates::usesConscriptionLedger(buyer, creature))
-		cost = newHorizonsEstates::quoteRecruitment(getRecruitmentCost(creature), amount,
-			projectedLedger ? *projectedLedger : newHorizonsEstates::recruitmentLedger(buyer), true, specialty).cost;
+	if(newHorizonsEstates::usesRecruitmentLedger(buyer, creature))
+		cost = newHorizonsEstates::quoteFor(getRecruitmentCost(creature), amount,
+			projectedLedger ? *projectedLedger : newHorizonsEstates::recruitmentLedger(buyer), buyer, creature).cost;
 	else if(specialty.permille > 0)
 		cost = newHorizonsEstates::quoteRecruitment(getRecruitmentCost(creature), amount, {}, false, specialty).cost;
 	else
@@ -107,9 +107,10 @@ int32_t CGDwelling::getRecruitmentAmount(CreatureID creature, const ResourceSet 
 		return low;
 	}
 	const auto specialty = newHorizonsEstates::recruitmentSpecialtyDiscount(buyer, creature);
-	if(newHorizonsEstates::usesConscriptionLedger(buyer, creature))
+	if(newHorizonsEstates::usesRecruitmentLedger(buyer, creature))
 		return newHorizonsEstates::affordableRecruitment(getRecruitmentCost(creature), resources, available,
-			projectedLedger ? *projectedLedger : newHorizonsEstates::recruitmentLedger(buyer), true, specialty);
+			projectedLedger ? *projectedLedger : newHorizonsEstates::recruitmentLedger(buyer),
+			newHorizonsEstates::usesConscriptionLedger(buyer, creature), specialty);
 	if(specialty.permille > 0)
 		return newHorizonsEstates::affordableRecruitment(getRecruitmentCost(creature), resources, available, {}, false,
 			specialty);
