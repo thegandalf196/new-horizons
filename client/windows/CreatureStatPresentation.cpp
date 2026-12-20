@@ -5,6 +5,7 @@
 #include "CreatureDefensePresentation.h"
 #include "CreatureDamagePresentation.h"
 #include "CreatureSupplementalStats.h"
+#include "CreatureRangeText.h"
 #include "../GameEngine.h"
 #include "../GameInstance.h"
 #include "../render/IFont.h"
@@ -185,6 +186,15 @@ void CStackWindow::MainSection::addDefenseReadout(const AFactionMember & creatur
 		physical + "\n" + magical + "\n\nPhysical-only Defense bonuses do not apply against magical creature attacks.");
 }
 
+void CStackWindow::MainSection::addRangeReadout(const battle::ShootingRange & range)
+{
+	const auto translate = [](const std::string & id) { return LIBRARY->generaltexth->translate(id); };
+	addStatLabel(EStat::RANGE, creatureRangeText::format(range, translate("new-horizons.creature.stat.range.unlimited")));
+	rangeArea = std::make_shared<LRClickableAreaWText>(
+		Rect(114, 30 + static_cast<int>(statRow(EStat::RANGE)) * creatureStatLayout::ROW_HEIGHT, 194, 20),
+		statNames[static_cast<size_t>(EStat::RANGE)], translate("new-horizons.creature.stat.range.help"));
+}
+
 void CStackWindow::MainSection::addDamageReadout(int64_t minimum, int64_t maximum, const CStack & battleStack)
 {
 	const auto attunement = battleStack.alive() ? battleStack.elementalAttunementPassives()
@@ -224,7 +234,8 @@ void CStackWindow::MainSection::initializeStatMetadata()
 		"Leadership Cost",
 		"Leadership Efficiency",
 		"Rank",
-		LIBRARY->generaltexth->translate("new-horizons.combat.stat.rangedAttack")
+		LIBRARY->generaltexth->translate("new-horizons.combat.stat.rangedAttack"),
+		LIBRARY->generaltexth->translate("new-horizons.creature.stat.range")
 	};
 
 	statFormats =
@@ -246,7 +257,8 @@ void CStackWindow::MainSection::initializeStatMetadata()
 		"%s",
 		"%s",
 		"%s",
-		"%d (%d)"
+		"%d (%d)",
+		"%s"
 	};
 }
 
@@ -260,10 +272,13 @@ void CStackWindow::MainSection::initializeStatIcons(bool showLeadership, bool sh
 	for(size_t i = 0; i < baseIconNames.size(); i++)
 		if(shown(static_cast<EStat>(i)))
 			statIcons[i] = std::make_shared<CPicture>(ImagePath::builtin(baseIconNames[i]), 117, statIconY(static_cast<EStat>(i)));
-	// Ranged Attack shares the Attack icon.
+	// Ranged Attack shares the Attack icon, and Range the Shots icon.
 	if(showNewHorizonsStats && shown(EStat::RANGED_ATTACK))
 		statIcons[static_cast<size_t>(EStat::RANGED_ATTACK)] = std::make_shared<CPicture>(
 			ImagePath::builtin(baseIconNames[0]), 117, statIconY(EStat::RANGED_ATTACK));
+	if(showNewHorizonsStats && shown(EStat::RANGE))
+		statIcons[static_cast<size_t>(EStat::RANGE)] = std::make_shared<CPicture>(
+			ImagePath::builtin(baseIconNames[2]), 117, statIconY(EStat::RANGE));
 
 
 	if(showNewHorizonsStats)
@@ -313,6 +328,14 @@ void CStackWindow::MainSection::addUnitStats(const CCreature & creature, const C
 			addStatLabel(EStat::SHOTS, showNewHorizonsStats
 				? creatureSupplementalStats::remainingOfTotal(battleStack->shots.available(), battleStack->shots.total())
 				: std::to_string(battleStack->shots.total()) + " (" + std::to_string(battleStack->shots.available()) + ")");
+		if(showNewHorizonsStats)
+		{
+			const auto * battleInfo = battleStack->getBattle();
+			const auto liveBattle = battleInfo && GAME->interface() && GAME->interface()->cb
+				? GAME->interface()->cb->getBattle(battleInfo->getBattleID()) : nullptr;
+			addRangeReadout(liveBattle ? liveBattle->battleShootingRange(battleStack)
+				: battle::shootingRange(*battleStack, battleStack->isShooter()));
+		}
 		if(battleStack->isCaster())
 			addStatLabel(EStat::MANA, showNewHorizonsStats
 				? creatureSupplementalStats::remainingOfTotal(battleStack->casts.available(), battleStack->casts.total())
@@ -350,6 +373,8 @@ void CStackWindow::MainSection::addUnitStats(const CCreature & creature, const C
 
 		if(shooter)
 			addStatLabel(EStat::SHOTS, armyStack.valOfBonuses(BonusType::SHOTS));
+		if(showNewHorizonsStats)
+			addRangeReadout(battle::shootingRange(armyStack, shooter));
 		if(caster)
 			addStatLabel(EStat::MANA, armyStack.valOfBonuses(BonusType::CASTS));
 

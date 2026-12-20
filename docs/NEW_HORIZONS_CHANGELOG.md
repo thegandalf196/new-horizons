@@ -22,6 +22,11 @@ saves and saves from Beta 23 to Beta 26 load.
   move. Pointing at another shooter, yours or the enemy's, shows what it can
   shoot from where it stands. The dashed red outlines for attacks of
   opportunity are unchanged.
+- **Range is a creature statistic.** The creature window and the wiki show
+  a Range row below Shots instead of a Range ability card. `8/4` means the
+  creature shoots up to 8 hexes away and at full strength up to 4; a single
+  number means no distance penalty anywhere within Range; `-` means no
+  ranged attack. In battle the row includes hero, perk and spell effects.
 
 ## 0.94.0 — Released 2026-12-20
 

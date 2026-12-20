@@ -21,6 +21,7 @@
 #include "../../GameEngine.h"
 #include "../../gui/WindowHandler.h"
 #include "../CCreatureWindow.h"
+#include "../CreatureRangeText.h"
 #include "../NewHorizonsCreatureAbilityHelp.h"
 #include "../../CPlayerInterface.h"
 #include "../../battle/BattleInterface.h"
@@ -188,6 +189,9 @@ std::vector<std::shared_ptr<CIntObject>> buildCreatureContent( // NOSONAR (compl
 		const int baseShots = fakeStack.valOfBonuses(BonusType::SHOTS);
 		if(baseShots > 0)
 			stats.push_back({tr("vcmi.wiki.creature.stat.shots"),      std::to_string(baseShots)});
+		if(showNewHorizonsStats)
+			stats.push_back({tr("new-horizons.creature.stat.range"), creatureRangeText::format(
+				battle::shootingRange(fakeStack, shooter), tr("new-horizons.creature.stat.range.unlimited"))});
 		const int baseCasts = fakeStack.valOfBonuses(BonusType::CASTS);
 		if(baseCasts > 0)
 			stats.push_back({tr("core.genrltxt.387"), std::to_string(baseCasts)});

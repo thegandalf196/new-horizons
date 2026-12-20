@@ -360,6 +360,7 @@
 
 	"LIMITED_SHOOTING_RANGE":
 	{
+		"hidden": true
 	},
 	
 	"LIVING":

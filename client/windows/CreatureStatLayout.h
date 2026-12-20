@@ -25,6 +25,7 @@ enum class Stat : size_t
 	LEADERSHIP_EFFICIENCY, // New Horizons only; the classic layout keeps its rows
 	RANK,
 	RANGED_ATTACK, // New Horizons with the Resistance rules: a shooter's second Attack row
+	RANGE, // New Horizons only: Maximum Range / Full-Strength Range, below Shots
 	AFTER_LAST
 };
 
@@ -46,7 +47,7 @@ constexpr size_t row(Stat stat, bool newHorizons, bool leadership = true)
 
 /// The New Horizons window lists only the rows a creature uses, in this order.
 inline constexpr std::array<Stat, STAT_COUNT> NEW_HORIZONS_ORDER{
-	Stat::ATTACK, Stat::RANGED_ATTACK, Stat::DEFENCE, Stat::SHOTS, Stat::DAMAGE, Stat::HEALTH, Stat::HEALTH_LEFT,
+	Stat::ATTACK, Stat::RANGED_ATTACK, Stat::DEFENCE, Stat::SHOTS, Stat::RANGE, Stat::DAMAGE, Stat::HEALTH, Stat::HEALTH_LEFT,
 	Stat::SPEED, Stat::INITIATIVE, Stat::RETALIATIONS, Stat::PHYSICAL_PROTECTION, Stat::MAGICAL_PROTECTION,
 	Stat::MAGICAL_RESISTANCE, Stat::MANA, Stat::LEADERSHIP, Stat::LEADERSHIP_EFFICIENCY, Stat::RANK};
 
@@ -78,7 +79,7 @@ constexpr int iconY(Stat stat, bool newHorizons, bool leadership = true)
 }
 
 /// `extraRows` makes room for a creature that uses more rows than the panel
-/// normally holds: a shooter that also casts, in battle.
+/// normally holds: a shooter in battle, or one that also casts.
 constexpr int panelRows(bool newHorizons, bool rank, bool leadership = true, int extraRows = 0)
 {
 	return (newHorizons ? (leadership ? 15 : 13) : 9) + (rank ? 1 : 0) + extraRows;
