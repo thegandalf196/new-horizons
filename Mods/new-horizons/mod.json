@@ -4903,7 +4903,7 @@
 						"core:broghild": [
 							{
 								"skill": "new-horizons:bulwarkOfTheMire",
-								"perk": "new-horizons:bulwarkOfTheMire.animalInstinct"
+								"perk": "new-horizons:bulwarkOfTheMire.naturalVenom"
 							}
 						],
 						"core:verdish": [
@@ -12356,10 +12356,19 @@
 								"requires": "basic",
 								"description": "Poison inflicted by your creatures deals 25% more damage.",
 								"effect": {
-									"status": "planned",
+									"status": "active",
 									"description": "Poison inflicted by your creatures deals 25% more damage."
 								},
-								"details": "Stored poison applied by this hero's creatures deals 25% more damage, and Wyvern venom is 25% stronger."
+								"details": "Stored poison applied by this hero's creatures deals 25% more damage, and Wyvern venom is 25% stronger.",
+								"effects": {
+									"naturalVenom": {
+										"type": "BEAST_ABILITY",
+										"subtype": "naturalVenom",
+										"val": 100,
+										"valueType": "BASE_NUMBER",
+										"hidden": true
+									}
+								}
 							},
 							{
 								"id": "new-horizons:bulwarkOfTheMire.frenziedAppetite",

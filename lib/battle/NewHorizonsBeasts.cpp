@@ -277,6 +277,16 @@ int64_t leechingDamage(const battle::Unit & unit)
 	return std::min<int64_t>(flies, unit.getAvailableHealth() * LEECHING_CAP_PERCENT / 100);
 }
 
+bool naturalVenom(const battle::Unit & poisoner)
+{
+	return beastAbility::has(poisoner, beastAbility::Ability::NATURAL_VENOM);
+}
+
+int64_t withNaturalVenom(const battle::Unit & poisoner, int64_t value)
+{
+	return naturalVenom(poisoner) ? value * NATURAL_VENOM_PERCENT / 100 : value;
+}
+
 int64_t livingStoneKills(const battle::Unit & basilisks, const battle::Unit & target)
 {
 	// Lethal Secretions adds potency to every Fortress creature; only Basilisks have the ability.

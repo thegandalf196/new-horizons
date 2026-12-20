@@ -5,6 +5,8 @@
 #include "../../../lib/bonuses/BonusParameters.h"
 #include "../../../lib/json/JsonBonus.h"
 #include "../../../lib/entities/hero/NewHorizonsFortressSpecialties.h"
+#include "../../../lib/battle/BeastAbility.h"
+#include "../../../lib/battle/NewHorizonsBeasts.h"
 class NewHorizonsSpecialtyProcTest : public NewHorizonsSpecialtyProcFixture
 {
 protected:
@@ -19,10 +21,18 @@ protected:
 		heroes.setOverrideFlag(true);
 		map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, heroes);
 	}
+	/// Broghild starts with Natural Venom; these tests measure the specialty alone.
+	void withoutStartingVenom()
+	{
+		attackerSideHero->removeBonuses(Selector::typeSubtype(BonusType::BEAST_ABILITY,
+			beastAbility::subtypeFor(beastAbility::Ability::NATURAL_VENOM)));
+		ASSERT_FALSE(hazardousBeasts::naturalVenom(*actor));
+	}
 };
 TEST_F(NewHorizonsSpecialtyProcTest, BaseWyvernReceivesExactlyNativeMonarchChanceWithoutChangingPotency)
 {
 	prepare("core:broghild", "core:wyvern");
+	withoutStartingVenom();
 	const auto chance = newHorizonsSpecialtyProcs::attackSpellChance(*battle(), *actor, SpellID(SpellID::POISON), false);
 	ASSERT_TRUE(chance); EXPECT_EQ(*chance, 30);
 	EXPECT_EQ(newHorizonsSpecialtyProcs::additionalAttackSpells(*battle(), *actor, false), std::vector<SpellID>{SpellID(SpellID::POISON)});
@@ -35,6 +45,7 @@ TEST_F(NewHorizonsSpecialtyProcTest, BaseWyvernReceivesExactlyNativeMonarchChanc
 TEST_F(NewHorizonsSpecialtyProcTest, MonarchNativePoisonDoublesInitialRampAndCapButPreservesDuration)
 {
 	prepare("core:broghild", "core:wyvernMonarch");
+	withoutStartingVenom();
 	EXPECT_EQ(newHorizonsSpecialtyProcs::poisonPotencyMultiplier(*battle(), *actor), 2);
 	passiveCast(SpellID(SpellID::POISON), *actor, *enemy);
 	ASSERT_FALSE(server.casts.empty()); EXPECT_TRUE(server.casts.back().announcement.strongWyvernPoison);
@@ -51,6 +62,17 @@ TEST_F(NewHorizonsSpecialtyProcTest, MonarchNativePoisonDoublesInitialRampAndCap
 	ramp.val = -40; EXPECT_EQ(newHorizonsSpecialtyProcs::poisonRampValue(*enemy, ramp), -60);
 	ramp.val = -60; EXPECT_EQ(newHorizonsSpecialtyProcs::poisonRampValue(*enemy, ramp), -60);
 	EXPECT_GE(enemy->getMaxHealth(), 1u);
+}
+TEST_F(NewHorizonsSpecialtyProcTest, BroghildsStartingNaturalVenomStrengthensTheDoubledMonarchVenomByAQuarter)
+{
+	prepare("core:broghild", "core:wyvernMonarch");
+	ASSERT_TRUE(hazardousBeasts::naturalVenom(*actor));
+	passiveCast(SpellID(SpellID::POISON), *actor, *enemy);
+	const auto cap = enemy->getFirstBonus(Selector::type()(BonusType::POISON));
+	const auto health = enemy->getFirstBonus(Selector::type()(BonusType::STACK_HEALTH));
+	ASSERT_NE(cap, nullptr); ASSERT_NE(health, nullptr);
+	EXPECT_EQ(cap->val, 75); EXPECT_EQ(health->val, -25);
+	EXPECT_EQ(newHorizonsSpecialtyProcs::poisonRampValue(*enemy, *health), -50);
 }
 TEST_F(NewHorizonsSpecialtyProcTest, OtherHeroMonarchRetainsNativePoisonAndDetachedPlanMatchesNativeMagnitude)
 {
@@ -69,6 +91,7 @@ TEST_F(NewHorizonsSpecialtyProcTest, OtherHeroMonarchRetainsNativePoisonAndDetac
 TEST_F(NewHorizonsSpecialtyProcTest, PoisonUpgradesExistingNativeStatusAndWeakReapplicationNeverDowngradesItsRamp)
 {
 	prepare("core:broghild", "core:wyvernMonarch");
+	withoutStartingVenom();
 	auto * base = addStack(BattleSide::ATTACKER, creatureByName("core:wyvern"), BattleHex(8, 5), 5);
 	passiveCast(SpellID(SpellID::POISON), *base, *enemy);
 	passiveCast(SpellID(SpellID::POISON), *actor, *enemy);
@@ -98,6 +121,7 @@ TEST_F(NewHorizonsSpecialtyProcTest, HistoricalBroghildKeepsNativeRampAndFreshBa
 {
 	historicalBroghild = true;
 	prepare("core:broghild", "core:wyvernMonarch");
+	withoutStartingVenom();
 	ASSERT_FALSE(newHorizonsHeroes::fortressLevelScaling(attackerSideHero));
 	passiveCast(SpellID(SpellID::POISON), *actor, *enemy);
 	const auto health = enemy->getFirstBonus(Selector::type()(BonusType::STACK_HEALTH));
@@ -120,6 +144,7 @@ TEST_F(NewHorizonsSpecialtyProcTest, HistoricalBroghildKeepsNativeRampAndFreshBa
 TEST_F(NewHorizonsSpecialtyProcTest, CurrentBroghildLevelElevenScalesInitialRampAndCapWithoutExtendingDuration)
 {
 	prepare("core:broghild", "core:wyvernMonarch");
+	withoutStartingVenom();
 	ASSERT_TRUE(newHorizonsHeroes::fortressLevelScaling(attackerSideHero));
 	attackerSideHero->level = 11;
 	passiveCast(SpellID(SpellID::POISON), *actor, *enemy);
