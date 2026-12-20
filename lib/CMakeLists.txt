@@ -421,6 +421,7 @@ set(lib_MAIN_SRCS
 	battle/PhysicalPoison.cpp
 	battle/BeastAbility.cpp
 	battle/HoldingStance.cpp
+	battle/NewHorizonsBeasts.cpp
 	battle/UnitImmortalFlesh.cpp
 	battle/PhysicalPoisonSpellOrigin.cpp
 	battle/UnitStateEffectReceipts.cpp
@@ -1714,6 +1715,7 @@ set(lib_MAIN_HEADERS
 	battle/PhysicalPoison.h
 	battle/BeastAbility.h
 	battle/HoldingStance.h
+	battle/NewHorizonsBeasts.h
 	battle/UnitImmortalFlesh.h
 	battle/PhysicalPoisonSpellOrigin.h
 	battle/UnitStateEffectReceipts.h

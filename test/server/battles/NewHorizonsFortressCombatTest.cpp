@@ -21,12 +21,14 @@
 #include "../../../lib/spells/NewHorizonsTimedMagnitudes.h"
 #include "../../../server/battles/BattleFortressSpecialties.h"
 #include "../../../lib/battle/BeastAbility.h"
+#include "../../../lib/battle/NewHorizonsBeasts.h"
 
 namespace
 {
 class FortressCombatTest : public CastleSpecialtyTest
 {
 protected:
+
 	void arena(const char * hero, int level = 1)
 	{
 		ASSERT_NO_FATAL_FAILURE(specialist(hero, level, false));
@@ -137,6 +139,52 @@ TEST_F(FortressCombatTest, MeristsHydrasHaveImmortalFleshAtAdvancedAndHydraKeepe
 	hit->damage(scratch);
 	EXPECT_EQ(hit->getCount(), 9);
 	EXPECT_EQ(hit->getAvailableHealth(), 9 * 175);
+}
+TEST_F(FortressCombatTest, DeathIncarnateGrowsTwoPercentPerStareKillUpToFortyForTheBattle)
+{
+	ASSERT_NO_FATAL_FAILURE(arena("core:alkin", 2));
+	const SecondarySkill beasts(SecondarySkill::decode("new-horizons:bulwarkOfTheMire"));
+	attackerSideHero->setSecSkillLevel(beasts, 2, ChangeValueMode::ABSOLUTE);
+	auto * actor = place(BattleSide::ATTACKER, "core:mightyGorgon", BattleHex(3, 5), 100, 100);
+	auto * target = place(BattleSide::DEFENDER, "core:pikeman", BattleHex(12, 5), 100000, 10);
+	ASSERT_TRUE(actor && target);
+	ASSERT_TRUE(beastAbility::has(*actor, beastAbility::Ability::DEATH_INCARNATE));
+	ASSERT_NO_FATAL_FAILURE(beginCombat());
+	BattleActionProcessor events(gameHandler->battles.get(), gameHandler.get());
+	int64_t slain = 0;
+	for(int stare = 0; stare < 40 && hazardousBeasts::deathIncarnatePermille(*actor) < hazardousBeasts::DEATH_INCARNATE_CAP_PERMILLE; ++stare)
+	{
+		const auto before = target->getCount();
+		events.processBattleEventTriggers(*battle(), CombatEventType::AFTER_ATTACK, actor, target);
+		slain += before - target->getCount();
+		EXPECT_EQ(hazardousBeasts::deathIncarnatePermille(*actor),
+			std::min<int64_t>(hazardousBeasts::DEATH_INCARNATE_CAP_PERMILLE, slain * hazardousBeasts::DEATH_INCARNATE_PERMILLE_PER_KILL));
+	}
+	ASSERT_GT(slain, 20);
+	EXPECT_EQ(hazardousBeasts::deathIncarnatePermille(*actor), hazardousBeasts::DEATH_INCARNATE_CAP_PERMILLE);
+	EXPECT_EQ(actor->valOfBonuses(BonusType::GENERAL_DAMAGE_PREMY_PERMILLE), hazardousBeasts::DEATH_INCARNATE_CAP_PERMILLE);
+	const auto gains = actor->getBonusesOfType(BonusType::GENERAL_DAMAGE_PREMY_PERMILLE);
+	for(const auto & gain : *gains)
+		EXPECT_EQ(gain->duration, BonusDuration::ONE_BATTLE) << "lasts for the rest of the battle";
+	EXPECT_NE(std::find_if(server.battleLogLines.begin(), server.battleLogLines.end(), [](const std::string & line)
+		{ return line.find("Death Incarnate") != std::string::npos; }), server.battleLogLines.end());
+}
+
+TEST_F(FortressCombatTest, DeathIncarnateNeedsAdvancedHandlingOfHazardousBeasts)
+{
+	ASSERT_NO_FATAL_FAILURE(arena("core:alkin", 2));
+	attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode("new-horizons:bulwarkOfTheMire")), 1,
+		ChangeValueMode::ABSOLUTE);
+	auto * actor = place(BattleSide::ATTACKER, "core:mightyGorgon", BattleHex(3, 5), 100, 100);
+	auto * target = place(BattleSide::DEFENDER, "core:pikeman", BattleHex(12, 5), 100000, 10);
+	ASSERT_TRUE(actor && target);
+	ASSERT_NO_FATAL_FAILURE(beginCombat());
+	BattleActionProcessor events(gameHandler->battles.get(), gameHandler.get());
+	const auto before = target->getCount();
+	for(int stare = 0; stare < 10; ++stare)
+		events.processBattleEventTriggers(*battle(), CombatEventType::AFTER_ATTACK, actor, target);
+	ASSERT_LT(target->getCount(), before);
+	EXPECT_EQ(hazardousBeasts::deathIncarnatePermille(*actor), 0);
 }
 TEST_F(FortressCombatTest, WitheringHexExpandsOnceAndHalvesAdjacentMagnitude)
 {

@@ -3,6 +3,7 @@
 #include "NativeEventCommon.h"
 #include "../NativeAttackEventRules.h"
 #include "../../entities/hero/NewHorizonsFortressSpecialties.h"
+#include "../../battle/NewHorizonsBeasts.h"
 #include "../../CCreatureHandler.h"
 #include "../../GameLibrary.h"
 #include "../../bonuses/BonusFilter.h"
@@ -45,7 +46,21 @@ void deathStare(const Context & context)
 	if(killed <= 0) return;
 	const auto * sourceSpell = spell(string(context.parameters, "spell", "core:deathStare"));
 	if(!sourceSpell) throw std::runtime_error("Unknown death stare spell");
+	const int64_t countBefore = target->getCount();
 	cast(context, actor, *sourceSpell, {target}, static_cast<int64_t>(killed));
+	// Death Incarnate: every creature the stare kills empowers this stack for the battle.
+	const int64_t slain = countBefore - (target->alive() ? target->getCount() : 0);
+	if(const auto gain = hazardousBeasts::deathIncarnateGain(actor, slain))
+	{
+		addBonus(context, actor, *gain, true);
+		MetaString line;
+		line.appendRawString("Death Incarnate: %s now deal ");
+		line.replaceTextID(creatureName(&actor, actor.getCount()));
+		line.appendRawString("+");
+		line.appendNumber(gain->val / 10);
+		line.appendRawString("% damage for the rest of the battle.");
+		log(context, line);
+	}
 }
 
 void destruction(const Context & context)
