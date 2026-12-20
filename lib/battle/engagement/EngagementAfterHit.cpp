@@ -9,7 +9,9 @@
 #include "../CreatureAbilityChance.h"
 #include "../CUnitState.h"
 #include "../IBattleState.h"
+#include "../NewHorizonsBeasts.h"
 #include "../NewHorizonsCartEffects.h"
+#include "../NewHorizonsPetrifyingBlood.h"
 #include "../NewHorizonsFrozen.h"
 #include "../NewHorizonsSpecialtyProcs.h"
 #include "../UnitShieldState.h"
@@ -117,12 +119,13 @@ std::vector<Bonus> finishedCurse(const CBattleInfoCallback & battle, const spell
 
 /// Adds a timed effect as Timed::apply does: Poison refreshes its family, an effect that is
 /// not cumulative refreshes its own earlier one, a cumulative one adds to it.
-void landTimed(const spells::effects::native::Timed & timed, const spells::Mechanics & mechanics, SpellID spell,
+/// Whether anything landed.
+bool landTimed(const spells::effects::native::Timed & timed, const spells::Mechanics & mechanics, SpellID spell,
 	WalkedUnit & victim)
 {
 	auto bonuses = timed.landedBonuses(&mechanics, &victim.state());
-	if(!bonuses)
-		return;
+	if(!bonuses || bonuses->empty())
+		return false;
 	stampDescriptor(mechanics, *bonuses);
 	if(spell == SpellID::POISON)
 	{
@@ -131,10 +134,11 @@ void landTimed(const spells::effects::native::Timed & timed, const spells::Mecha
 			.And(Selector::type()(BonusType::POISON).Or(Selector::type()(BonusType::STACK_HEALTH))));
 		for(const auto & bonus : plan.add)
 			victim.add(bonus);
-		return;
+		return true;
 	}
 	for(const auto & bonus : *bonuses)
 		victim.add(bonus, !timed.cumulative());
+	return true;
 }
 
 /// Lands an after-hit spell's own damage as nativeEvents::damage does, and ends what it ends.
@@ -261,13 +265,15 @@ void land(const CBattleInfoCallback & battle, const Roll & roll, const CUnitStat
 	AfterHitCast cast(battle, *spell, roll.level, actor, victim.state());
 	if(!cast.mechanics)
 		return;
+	const bool wasPetrified = roll.spell == SpellID::STONE_GAZE && newHorizonsPetrifyingBlood::isPetrified(victim.state());
+	bool timedLanded = false;
 	cast.mechanics->forEachEffect([&](const spells::effects::Effect & effect)
 	{
 		if(effect.indirect || !victim.state().alive())
 			return false;
 		const auto acting = afterHitEffect(effect, *cast.mechanics);
 		if(acting.timed)
-			landTimed(*acting.timed, *cast.mechanics, roll.spell, victim);
+			timedLanded = landTimed(*acting.timed, *cast.mechanics, roll.spell, victim) || timedLanded;
 		else if(acting.damage)
 			landDamage(*cast.mechanics, acting.damage->damageForTarget(0, cast.mechanics.get(), &victim.state()),
 				victim, spell->isMagical());
@@ -283,6 +289,14 @@ void land(const CBattleInfoCallback & battle, const Roll & roll, const CUnitStat
 		}
 		return false;
 	});
+	// Living Stone, as battleLivingStone::afterPetrify lands it on the server.
+	if(roll.spell == SpellID::STONE_GAZE && !wasPetrified && timedLanded)
+		if(const auto kills = hazardousBeasts::livingStoneKills(actor, victim.state()); kills > 0)
+		{
+			const battle::DamageContext context{DamageClass::UNCLASSIFIED, DamageOrigin::CREATURE_ABILITY};
+			int64_t amount = hazardousBeasts::livingStoneHealth(victim.state(), kills);
+			victim.state().damageWithContext(amount, true, DamageProvenance::OTHER, context);
+		}
 }
 
 std::string name(const Roll & roll)

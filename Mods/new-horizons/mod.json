@@ -12389,10 +12389,25 @@
 								"requires": "advanced",
 								"description": "Living Stone kills 25% more creatures.",
 								"effect": {
-									"status": "planned",
+									"status": "active",
 									"description": "Living Stone kills 25% more creatures."
 								},
-								"details": "Living Stone kills 25% more creatures before its limit of 20% of the target stack applies."
+								"details": "Living Stone kills 25% more creatures before its limit of 20% of the target stack applies.",
+								"effects": {
+									"lethalSecretions": {
+										"type": "BEAST_ABILITY",
+										"subtype": "livingStone",
+										"val": 25,
+										"valueType": "BASE_NUMBER",
+										"limiters": [
+											{
+												"type": "FACTION_LIMITER",
+												"faction": "fortress"
+											}
+										],
+										"hidden": true
+									}
+								}
 							},
 							{
 								"id": "new-horizons:bulwarkOfTheMire.prolificBrood",
