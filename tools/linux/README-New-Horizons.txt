@@ -32,6 +32,12 @@ profile and checks for newer betas. Its Stable track starts empty and offers
 the latest stable release, even when that is older than the beta; installing
 it leaves the beta unchanged.
 
+The launcher remembers the track you last pressed Play on and opens on it
+next time, if that track is installed; merely selecting a track is not
+remembered. The choice is kept in
+~/.local/state/new-horizons/launcher-track.json; delete that file to open on
+the download's own track again.
+
 What's new shows the release notes of the installed version on the selected
 track and of the update on offer, as plain text. It reuses the update check;
 offline it shows the notes in CHANGELOG-New-Horizons.md beside the game.

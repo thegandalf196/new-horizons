@@ -66,10 +66,22 @@ workflow for a release tag with `release_channel` set to `beta` for a `-beta.N`
 or `-rc.N` prerelease or `stable` for a plain version (tag builds without it or
 with the other value fail), and pass the
 same value to `tools/ci/stage_linux_client.py --release-channel`. Publish the
-GitHub release with the matching prerelease flag. A beta package opens on the
-Beta track and plays it from its own folder with the beta profile; its Stable
-track starts empty and offers the latest stable release even when it is older.
-Hand-over only follows the installation's own track.
+GitHub release with the matching prerelease flag. A beta package plays the
+Beta track from its own folder with the beta profile; its Stable track starts
+empty and offers the latest stable release even when it is older. Hand-over
+only follows the installation's own track.
+
+The launcher window opens on the track the player last pressed **Play** on,
+when that track is installed in this installation; otherwise, and when nothing
+usable is remembered, it opens on the package's own track. Selecting a track
+without playing is not remembered. The launchers keep this per user, for all
+installations and both tracks, in `launcher-track.json`
+(`{"format":1,"track":"stable"}` or `"beta"`): on Windows in
+`%LOCALAPPDATA%\NH\`, beside the update stores, and on Linux beside the
+launcher log in `$XDG_STATE_HOME/new-horizons/` (default
+`~/.local/state/new-horizons/`). They write it atomically and ignore a file
+that is larger than 256 bytes, linked, malformed or names another value. A
+failure to read or write it never stops the launcher or the game.
 
 ### Promoting a beta to Stable
 

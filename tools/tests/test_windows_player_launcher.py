@@ -12,6 +12,21 @@ ROOT = Path(__file__).resolve().parents[2]
 PS = os.environ.get('NH_TEST_POWERSHELL') or shutil.which('powershell') or shutil.which('pwsh')
 
 
+class PlayerLauncherTrackMemorySourceTest(unittest.TestCase):
+    """Runs without PowerShell; the fixtures below and Player-View-Smoke.ps1 execute the logic."""
+    def test_window_opens_on_the_remembered_track_and_only_playing_writes_it(self):
+        source = (ROOT / 'tools/windows/Player-Launcher.ps1').read_text(encoding='ascii')
+        show = source[source.index('function Show-NHPlayerLauncher'):]
+        self.assertIn('$opening = Get-NHOpeningTrack $own $runtimes', show)
+        self.assertIn('New-NHPlayerView $runtimes $CodeRoot $own $opening', show)
+        self.assertIn('Test-NHLauncherAutoCheck $opening', show)
+        self.assertNotIn('Test-NHLauncherAutoCheck $own', show)
+        game = source[source.index('function Invoke-NHPlayerGame'):source.index('function New-NHPlayerButton')]
+        self.assertIn('if (-not $Setup) { Save-NHRememberedTrack $View.State.Track }', game)
+        self.assertEqual(source.count('Save-NHRememberedTrack '), 1)  # only the game start writes it
+        self.assertIn("'launcher-track.json'", source)
+
+
 @unittest.skipUnless(PS, 'Set NH_TEST_POWERSHELL for offline launcher checks')
 class PlayerLauncherTest(unittest.TestCase):
     def execute(self, body):
@@ -420,6 +435,58 @@ Require ($view.State.ExitCode -eq 37) 'Exit status lost'
 Invoke-NHPlayerGame $view $true
 Require ($script:Launches -eq 2 -and $view.Form.Hidden -eq 2 -and $view.Form.Shown -eq 2) 'Duplicate or hidden child'
 Require (-not $view.State.Busy -and $view.Play.Enabled) 'Game controls not restored'
+''')
+
+    def test_launcher_reopens_on_the_track_last_played(self):
+        self.execute(r'''
+$memory=Join-Path ([IO.Path]::GetFullPath($env:LOCALAPPDATA)) 'NH\launcher-track.json'
+Require ((Get-NHTrackMemoryPath) -ceq $memory) 'Wrong memory path'
+Require ((Get-NHRememberedTrack) -ceq '') 'Remembered without a file'
+$both=@{stable=$runtime;beta=$runtime}
+Require ((Get-NHOpeningTrack 'stable' $both) -ceq 'stable') 'Opened away from the package track'
+$script:Games=0
+function New-NHPlayerProcess($Runtime,$Script,$Arguments,$LocalData){
+    $script:Games++
+    $p=[PSCustomObject]@{Id=4242}
+    $p|Add-Member ScriptMethod Dispose {}
+    return $p
+}
+function Wait-NHPlayerProcess { return 0 }
+function Invoke-NHPlayerUpdate($View,$Original,$Install){ }
+$view=New-FixtureView
+$view.State.Runtimes=$both
+# Selecting a track or choosing game files is not remembered; starting the game is.
+Set-NHPlayerTrack $view $runtime 1
+Require (-not [IO.File]::Exists($memory)) 'Selecting a track was remembered'
+Invoke-NHPlayerGame $view $true
+Require (-not [IO.File]::Exists($memory)) 'Choosing game files was remembered'
+Invoke-NHPlayerGame $view $false
+Require ([IO.File]::ReadAllText($memory) -ceq '{"format":1,"track":"beta"}') 'Beta play not remembered'
+Require (@(Get-ChildItem -LiteralPath (Split-Path $memory) -Filter '.launcher-track-*' -Force).Count -eq 0) 'Temporary file left'
+Require ((Get-NHRememberedTrack) -ceq 'beta') 'Beta not read back'
+Require ((Get-NHOpeningTrack 'stable' $both) -ceq 'beta') 'Did not reopen on beta'
+Require ((Get-NHOpeningTrack 'stable' @{stable=$runtime;beta=$null}) -ceq 'stable') 'Opened on a track not installed here'
+Set-NHPlayerTrack $view $runtime 0
+Invoke-NHPlayerGame $view $false
+Require ((Get-NHRememberedTrack) -ceq 'stable') 'Stable play not remembered'
+Require ((Get-NHOpeningTrack 'beta' $both) -ceq 'stable') 'A beta package did not reopen on stable'
+foreach ($text in @('', 'beta', '"beta"', 'null', '[1,2]', '{"format":1,"track":"Beta"}', '{"format":1,"Track":"beta"}',
+    '{"Format":1,"track":"beta"}', '{"format":2,"track":"beta"}', '{"format":"1","track":"beta"}',
+    '{"format":true,"track":"beta"}', '{"format":1.5,"track":"beta"}', '{"format":1,"track":["beta"]}',
+    '{"format":1,"track":"nightly"}', '{"format":1,"track":"beta","x":0}', ('{"format":1,"track":"beta"' + (' '*300) + '}'))) {
+    [IO.File]::WriteAllText($memory, $text)
+    Require ((Get-NHRememberedTrack) -ceq '') ('Accepted ' + $text)
+    Require ((Get-NHOpeningTrack 'stable' $both) -ceq 'stable') ('Opened elsewhere for ' + $text)
+}
+# An unwritable memory never stops the game.
+[IO.File]::Delete($memory)
+$null=[IO.Directory]::CreateDirectory($memory)
+$view.State.Track='beta'
+$view.State.Runtime=$runtime
+Invoke-NHPlayerGame $view $false
+Require ($script:Games -eq 4 -and $view.State.ExitCode -eq 0 -and $view.Status.Text -ceq 'Ready to play.') 'Memory failure stopped the game'
+Require ((Get-NHRememberedTrack) -ceq '') 'A folder was read as a memory'
+Save-NHRememberedTrack 'nightly'
 ''')
 
     def test_child_environment_is_isolated_and_suppresses_legacy_update(self):

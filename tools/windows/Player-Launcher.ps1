@@ -8,6 +8,9 @@
 # Covers a cold PowerShell start, antivirus scans and one GitHub request that has
 # its own 20-second bound. Play never waits for it.
 $script:NHCheckDeadlineSeconds = 45
+# The track the player last started the game on. It sits beside the per-installation
+# update stores: shared by both tracks, outside every profile and outside the package.
+$script:NHTrackMemoryName = 'launcher-track.json'
 
 function New-NHPlayerProcess([string]$Runtime, [string]$Script, [string[]]$Arguments = @(), [string]$LocalData = '') {
     $info = New-Object Diagnostics.ProcessStartInfo
@@ -28,6 +31,70 @@ function New-NHPlayerProcess([string]$Runtime, [string]$Script, [string[]]$Argum
     # dirs.json expands %LOCALAPPDATA%; a track root moves the whole profile and saves.
     if ($LocalData) { $info.EnvironmentVariables['LOCALAPPDATA'] = $LocalData }
     return [Diagnostics.Process]::Start($info)
+}
+
+function Get-NHTrackMemoryPath {
+    $local = [Environment]::GetEnvironmentVariable('LOCALAPPDATA', 'Process')
+    if ([string]::IsNullOrWhiteSpace($local) -or -not [IO.Path]::IsPathRooted($local)) { return '' }
+    return Join-Path (Join-Path ([IO.Path]::GetFullPath($local)) 'NH') $script:NHTrackMemoryName
+}
+
+function Get-NHRememberedTrack {
+    # 'stable', 'beta' or '' for nothing usable. The file's contents are never trusted.
+    try {
+        $path = Get-NHTrackMemoryPath
+        if (-not $path -or -not [IO.File]::Exists($path)) { return '' }
+        Assert-PlainPath $path
+        if ((New-Object IO.FileInfo($path)).Length -gt 256) { return '' }
+        $value = [IO.File]::ReadAllText($path, [Text.Encoding]::UTF8) | ConvertFrom-Json
+        if ($null -eq $value) { return '' }
+        # Property names are case-insensitive in PowerShell: compare them exactly.
+        $names = @($value.PSObject.Properties | ForEach-Object { [string]$_.Name } | Sort-Object)
+        if ($names.Count -ne 2 -or $names[0] -cne 'format' -or $names[1] -cne 'track') { return '' }
+        $format = $value.PSObject.Properties['format'].Value
+        $remembered = $value.PSObject.Properties['track'].Value
+        if (($format -isnot [int] -and $format -isnot [long]) -or $format -ne 1 -or $remembered -isnot [string]) { return '' }
+        if ($remembered -ceq 'stable' -or $remembered -ceq 'beta') { return $remembered }
+    } catch { } # An unreadable memory opens on the package's own track.
+    return ''
+}
+
+function Save-NHRememberedTrack([string]$Name) {
+    # Called once the game has started; a failure only loses the memory.
+    $temporary = ''
+    try {
+        if ($Name -cne 'stable' -and $Name -cne 'beta') { throw 'Unknown release track.' }
+        $path = Get-NHTrackMemoryPath
+        if (-not $path) { throw 'LOCALAPPDATA is unavailable.' }
+        $directory = [IO.Path]::GetDirectoryName($path)
+        Assert-PlainPath $path
+        $null = [IO.Directory]::CreateDirectory($directory)
+        $temporary = Join-Path $directory ('.launcher-track-' + [Guid]::NewGuid().ToString('N'))
+        $stream = [IO.File]::Open($temporary, [IO.FileMode]::CreateNew)
+        try {
+            $bytes = [Text.Encoding]::ASCII.GetBytes('{"format":1,"track":"' + $Name + '"}')
+            $stream.Write($bytes, 0, $bytes.Length)
+            $stream.Flush($true)
+        } finally { $stream.Dispose() }
+        if ([IO.File]::Exists($path)) { [IO.File]::Replace($temporary, $path, [NullString]::Value) }
+        else { [IO.File]::Move($temporary, $path) }
+    } catch {
+        Write-NHLauncherLog ('Could not remember the ' + $Name + ' track: ' + (Format-NHLogError $_))
+    } finally {
+        try { if ($temporary -and [IO.File]::Exists($temporary)) { [IO.File]::Delete($temporary) } } catch { }
+    }
+}
+
+function Get-NHOpeningTrack([string]$Own, $Runtimes) {
+    # The track last played when this installation has it, else the package's own track.
+    $remembered = Get-NHRememberedTrack
+    if (-not $remembered -or $remembered -ceq $Own) { return $Own }
+    if ($null -eq $Runtimes[$remembered]) {
+        Write-NHLauncherLog ('The remembered ' + $remembered + ' track is not installed here; opening on ' + $Own)
+        return $Own
+    }
+    Write-NHLauncherLog ('Opening on the remembered ' + $remembered + ' track')
+    return $remembered
 }
 
 function Update-NHPlayerStatus($View, [string]$StatusPath, [string]$Phase) {
@@ -279,6 +346,8 @@ function Invoke-NHPlayerGame($View, [bool]$Setup) {
         $process = New-NHPlayerProcess $runtime $script $arguments $localData
         $kind = if ($Setup) { 'Original game file selection' } else { 'Game' }
         Write-NHLauncherLog ($kind + ' pid ' + $process.Id + ' started: ' + $View.State.Track + ' track, ' + $runtime)
+        # Only starting the game is remembered; choosing a track or game files is not.
+        if (-not $Setup) { Save-NHRememberedTrack $View.State.Track }
         $View.Form.Hide()
         $code = Wait-NHPlayerProcess $process $View $null
         Write-NHLauncherLog ($kind + ' exited with code ' + $code + ' after ' + [int]$clock.Elapsed.TotalSeconds + ' s')
@@ -342,9 +411,11 @@ function New-NHPlayerTrack($Form, [string]$Track) {
     return $list
 }
 
-function New-NHPlayerView($Runtimes, [string]$CodeRoot, [string]$Own = 'stable') {
+function New-NHPlayerView($Runtimes, [string]$CodeRoot, [string]$Own = 'stable', [string]$Opening = '') {
     # Same rows as the Linux launcher: title, track, version and notes, a
     # wrapping status, progress, then Play and the other actions two by two.
+    # Opening is the selected track; Own, the package's, chooses game files for an empty track.
+    if ($Opening -cne 'stable' -and $Opening -cne 'beta') { $Opening = $Own }
     Initialize-NHWindowsLook
     $form = New-Object Windows.Forms.Form
     Start-NHFormLook $form 560 336
@@ -353,7 +424,7 @@ function New-NHPlayerView($Runtimes, [string]$CodeRoot, [string]$Own = 'stable')
     $form.FormBorderStyle = 'FixedDialog'
     $form.MaximizeBox = $false
     New-NHPlayerTitle $form
-    $track = New-NHPlayerTrack $form $Own
+    $track = New-NHPlayerTrack $form $Opening
     $version = New-NHPlayerLabel $form '' 22 108 396 32
     $notes = New-NHPlayerButton $form "What's new" 428 106 110
     $status = New-NHPlayerLabel $form 'Ready to play.' 22 150 516 54
@@ -372,8 +443,8 @@ function New-NHPlayerView($Runtimes, [string]$CodeRoot, [string]$Own = 'stable')
         Install=(New-NHPlayerButton $form 'Install update' 22 278 253);
         Assets=(New-NHPlayerButton $form 'Original game files' 285 278 253);
         Notes=$notes;
-        State=[PSCustomObject]@{Runtime=$Runtimes[$Own];Offer=$null;Busy=$false;ExitCode=0;
-            Track=$Own;Own=$Own;Runtimes=$Runtimes;Code=$CodeRoot;Notes=@{};Checking=$false;PlayRequested=$false;
+        State=[PSCustomObject]@{Runtime=$Runtimes[$Opening];Offer=$null;Busy=$false;ExitCode=0;
+            Track=$Opening;Own=$Own;Runtimes=$Runtimes;Code=$CodeRoot;Notes=@{};Checking=$false;PlayRequested=$false;
             CloseRequested=$false;Launches=0}}
     $view.Install.Enabled = $false
     Update-NHPlayerVersion $view
@@ -408,13 +479,15 @@ function Show-NHPlayerLauncher([string]$Original, [string]$CodeRoot = '') {
     # CodeRoot is this launcher's own package; it differs from Original after a hand-over.
     if (-not $CodeRoot) { $CodeRoot = $Original }
     Start-NHLauncherSession $CodeRoot
-    # The launcher opens on the track the installation was published on.
+    # The launcher opens on the track the player last started the game on when this
+    # installation has it, else on the track the installation was published on.
     $own = Get-NHPackageChannel $Original
     $runtimes = @{stable=(Get-NHTrackRuntime $Original 'stable'); beta=(Get-NHTrackRuntime $Original 'beta')}
     $plays = { param($track) if ($runtimes[$track]) { 'plays ' + $runtimes[$track] } else { 'not installed' } }
     Write-NHLauncherLog ('Installation ' + $Original + ' (' + $own + ' package); stable ' + (& $plays 'stable') +
         '; beta ' + (& $plays 'beta'))
-    $view = New-NHPlayerView $runtimes $CodeRoot $own
+    $opening = Get-NHOpeningTrack $own $runtimes
+    $view = New-NHPlayerView $runtimes $CodeRoot $own $opening
     try {
         $view.Form.add_FormClosing({ param($sender,$event) Request-NHPlayerClose $view $event })
         $view.Play.add_Click({ Request-NHPlayerGame $view })
@@ -423,7 +496,7 @@ function Show-NHPlayerLauncher([string]$Original, [string]$CodeRoot = '') {
         $view.Install.add_Click({ Invoke-NHPlayerUpdate $view $Original $true })
         $view.Notes.add_Click({ Show-NHPlayerNotes $view $Original })
         $view.Track.add_SelectedIndexChanged({ Set-NHPlayerTrack $view $Original $view.Track.SelectedIndex })
-        $view.Form.add_Shown({ if (Test-NHLauncherAutoCheck $own) { Invoke-NHPlayerUpdate $view $Original $false } })
+        $view.Form.add_Shown({ if (Test-NHLauncherAutoCheck $opening) { Invoke-NHPlayerUpdate $view $Original $false } })
         $null = $view.Form.ShowDialog()
         Write-NHLauncherLog ('Launcher window closed; exit code ' + $view.State.ExitCode)
         return [int]$view.State.ExitCode
