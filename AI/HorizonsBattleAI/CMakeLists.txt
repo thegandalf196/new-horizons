@@ -1,4 +1,4 @@
-add_library(HorizonsBattleAI OBJECT HorizonsBattleAI.cpp AttackForecast.cpp AttackForecast.h HeroActions.cpp SupportMachines.cpp Deployment.cpp
+add_library(HorizonsBattleAI OBJECT HorizonsBattleAI.cpp AttackForecast.cpp AttackForecast.h HeroActions.cpp SupportMachines.cpp Deployment.cpp BeastValuations.cpp BeastValuations.h
 	RejectionRecovery.cpp RejectionRecovery.h HorizonsBattleAI.h HeroActions.h SupportMachines.h StdInc.h)
 target_compile_definitions(HorizonsBattleAI PRIVATE VCMI_DLL=1)
 target_link_libraries(HorizonsBattleAI PRIVATE vcmiMain)

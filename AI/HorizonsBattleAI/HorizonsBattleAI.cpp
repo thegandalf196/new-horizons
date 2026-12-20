@@ -2,6 +2,7 @@
 #include "HorizonsBattleAI.h"
 #include "HeroActions.h"
 #include "SupportMachines.h"
+#include "BeastValuations.h"
 #include "../../lib/CStack.h"
 #include "../../lib/CCreatureHandler.h"
 #include "../../lib/battle/CPlayerBattleCallback.h"
@@ -40,7 +41,7 @@ double damageValue(const battle::Unit & unit, const DamageRange & damage)
 
 double enemyDamageValue(const battle::Unit & unit, const DamageRange & damage)
 {
-	const double value = damageValue(unit, damage);
+	const double value = damageValue(unit, horizonsCombat::lastingDamage(unit, damage));
 	// Blind and petrification end on a physical hit. A lethal attack is still
 	// worth its full value, while a scratch can return a powerful stack to play.
 	static const auto persistsAfterHit = Selector::type()(BonusType::NOT_ACTIVE).And(CSelector(Bonus::UntilBeingAttacked).Not());
@@ -357,7 +358,8 @@ BattleAction chooseStackAction(const CPlayerBattleCallback & battle, const CStac
 				const auto damage = horizonsBattleForecast::forecast(battle, info, meleeStrikes, true);
 				double value = enemyDamageValue(*target, damage.damage) - damageValue(actor, damage.counter)
 					- opportunityLeaveCost(battle, actor, from);
-				value += sharedValue(battle, actor, damage);
+				value += sharedValue(battle, actor, damage)
+					+ horizonsCombat::parasitismValue(info, std::midpoint(damage.damage.min, damage.damage.max));
 				const auto finalHex = actor.hasBonusOfType(BonusType::RETURN_AFTER_STRIKE) ? actor.getPosition() : from;
 				const double survivors = std::max(0.0, 1.0 - (damage.damage.min * 0.5 + damage.damage.max * 0.5) / target->getAvailableHealth());
 				value -= 0.60 * (exposure(replies, actor, finalHex, target, survivors) - standingRisk);
@@ -405,6 +407,10 @@ BattleAction chooseStackAction(const CPlayerBattleCallback & battle, const CStac
 	if(movedThisAct)
 		return attack.action.actionType != EActionType::NO_ACTION && attack.score >= 0
 			? attack.action : BattleAction::makeDefend(&actor);
+	// Unthreatened Wyverns Hold to lay eggs unless an attack is worth more.
+	if(!continuation && !hasEnemyShooting && standingRisk == 0
+		&& horizonsCombat::clutchValue(actor) > std::max(0.0, attack.score))
+		return BattleAction::makeDefend(&actor);
 	if(attack.action.actionType != EActionType::NO_ACTION
 		&& (attack.score >= 0 || continuation || !waitForApproach || (actor.waitedThisTurn && !hasFriendlyShooting)))
 		return attack.action;
