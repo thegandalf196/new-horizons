@@ -2381,6 +2381,8 @@ void CGameHandler::load(const StartInfo &info)
 	gs->updateOnLoad(info);
 	// Beta 12 equipment captures adopt the Quartermaster roster before any client sees the state.
 	gs->migrateQuartermasterRoster();
+	// Captures from before Handling of Hazardous Beasts take the new Fortress and Shroud Skills.
+	gs->migrateHazardousBeasts();
 	auto * startInfo = gs->getStartInfo();
 	if(startInfo->campState && startInfo->campState->getStartTime() == 0)
 		startInfo->campState->setStartTime(startInfo->startTime);

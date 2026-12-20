@@ -2,8 +2,21 @@
 
 ## Current save boundary
 
-The current writer uses format **1209**, `NEW_HORIZONS_RESISTANCE_RULES`, and it
-is also the minimum accepted format. Every new game captures the Resistance block
+The current writer uses format **1212**, `NEW_HORIZONS_HAZARDOUS_BEASTS`; the
+minimum accepted format stays **1209**. Perk captures carry the
+`hazardousBeastsPolicy` marker: the Fortress Skill `new-horizons:bulwarkOfTheMire`
+is Handling of Hazardous Beasts and Shroud of Nighon has Permanent Shadow. An older
+writer refuses the marker and an older reader rejects it. A capture without the
+marker, from format 1211 or earlier, is converted when the server loads it
+(`CGameState::migrateHazardousBeasts`, `NewHorizonsHazardousBeastsMigration.h`): both
+Skill blocks and Bron's and Broghild's starting perk rows take the shipped ones,
+Bulwark perks are refunded so their tiers reopen as offers, and Vanish becomes
+Permanent Shadow. A failed conversion leaves the game on its recorded rules.
+Format 1211, `NEW_HORIZONS_OPPORTUNITY_ATTACK`, added the per-round attacks of
+opportunity counter; format 1210, `NEW_HORIZONS_UNIFIED_ACTIVATION`, the Holding
+stance and the moved-this-activation state.
+
+Format **1209**, `NEW_HORIZONS_RESISTANCE_RULES`, is the minimum accepted format. Every new game captures the Resistance block
 of the magic rules, so no save written before it loads: the loader refuses it and
 asks for a new game. Format 1208, `NEW_HORIZONS_CLEAVE_STATE`: a binary
 stack descriptor carries the unit's Cleave use of its current activation; read

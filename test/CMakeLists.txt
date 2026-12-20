@@ -136,6 +136,7 @@ set(test_SRCS
 		hero/SplitSkillOfferIntegrationTest.cpp
 		hero/SkillOfferLayoutTest.cpp
 		hero/StartingPerkDefaultsTest.cpp
+		hero/HazardousBeastsMigrationTest.cpp
 		hero/CastleStartingProfilesTest.cpp
 		hero/UnifiedSkillProgressionTest.cpp
 		server/UnifiedHeroProgressionTest.cpp

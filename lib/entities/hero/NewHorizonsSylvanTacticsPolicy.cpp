@@ -68,6 +68,9 @@ void validateRosterPolicyFormats(const JsonNode & perks, const JsonNode & heroes
 	if(!supported.reinforcedMachines && requiresReinforcedMachinesFormat(perks))
 		throw std::runtime_error(saving ? "Cannot write reinforced machine or Sylvan Tactics 6 rules to an older format"
 			: "Older format claims reinforced machine or Sylvan Tactics 6 rules");
+	if(!supported.hazardousBeasts && requiresHazardousBeastsFormat(perks))
+		throw std::runtime_error(saving ? "Cannot write Hazardous Beasts rules to an older format"
+			: "Older format claims Hazardous Beasts rules");
 }
 void validateSylvanTacticsSerialization(const JsonNode & rules, bool supported)
 {

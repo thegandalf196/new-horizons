@@ -108,6 +108,7 @@ OwnedBonusCaptureCodec OwnedBonusCaptureCodec::fromSourceEpoch(ESerializationVer
 	case Version::NEW_HORIZONS_RESISTANCE_RULES: // Minimum format raised only; no new wire field.
 	case Version::NEW_HORIZONS_UNIFIED_ACTIVATION: // CStack unified activation fields only; bonus profile unchanged.
 	case Version::NEW_HORIZONS_OPPORTUNITY_ATTACK: // CStack opportunityAttacksUsed only; bonus profile unchanged.
+	case Version::NEW_HORIZONS_HAZARDOUS_BEASTS: // Captured rules and unit state; bonus profile unchanged so far.
 	case Version::NEW_HORIZONS_CLEAVE_STATE: // Unit Cleave use only; the Magic Shot and Grounding bonus profile.
 	case Version::NEW_HORIZONS_MAGIC_SHOT_AND_GROUNDING: // The Magic Shot and Spell Grounding bonus types, refused by older writers.
 		profile = Version::NEW_HORIZONS_MAGIC_SHOT_AND_GROUNDING;
