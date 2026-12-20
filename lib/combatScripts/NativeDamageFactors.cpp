@@ -112,6 +112,8 @@ double attackDefenseFactor(const DamageAttackInfo & info, const Facts & facts)
 	return 0;
 }
 
+}
+
 double rangeFactor(const DamageAttackInfo & info, const Facts & facts)
 {
 	if(info.shooting)
@@ -132,6 +134,16 @@ double rangeFactor(const DamageAttackInfo & info, const Facts & facts)
 	// A shooter in melee strikes with its Melee Attack; there is no fixed penalty.
 	return 0;
 }
+
+double wallFactor(const DamageAttackInfo & info, const Facts & facts)
+{
+	return (info.shooting && !info.archeryIgnoreObstaclePenalty && !info.archeryHighArc && facts.wallPenalty)
+		? (info.targetedRangedCommand ? -0.25 : -0.5) : 0.0;
+}
+
+bool rangedPenaltyApplies(const DamageAttackInfo & info, const Facts & facts)
+{
+	return rangeFactor(info, facts) < 0 || wallFactor(info, facts) < 0;
 }
 
 std::pair<double, double> baseDamage(const DamageAttackInfo & info, const Facts & facts)
@@ -217,12 +229,11 @@ std::array<double, 24> factors(const DamageAttackInfo & info, const Facts & fact
 	if(!meetsMagicResistanceAlone(info))
 		std::copy(protections.begin(), protections.end(), result.begin() + 8);
 	result[13] = rangeFactor(info, facts);
-	const double wallFactor = (info.shooting && !info.archeryIgnoreObstaclePenalty && !info.archeryHighArc && facts.wallPenalty)
-		? (info.targetedRangedCommand ? -0.25 : -0.5) : 0.0;
+	const double wall = wallFactor(info, facts);
 	// Distance and wall penalties never stack to a quarter: half is the floor.
-	if(result[13] < 0 && wallFactor < 0)
-		result[13] = std::min(result[13], wallFactor);
-	result[14] = (facts.wallPenalty && result[13] >= 0) ? wallFactor : 0.0;
+	if(result[13] < 0 && wall < 0)
+		result[13] = std::min(result[13], wall);
+	result[14] = (facts.wallPenalty && result[13] >= 0) ? wall : 0.0;
 	result[15] = -facts.attackerAttackReduction / 100;
 	result[16] = info.unluckyStrike ? -0.5 : 0;
 	if(info.shooting && attacker.has(BonusType::FORGETFULL))

@@ -165,10 +165,7 @@ void captureOrdinaryFactors(const CBattleInfoCallback & battle, const DamageAtta
 			if(const int prism = defender.cartPassives().vulnerabilitySuppressionBasisPoints; prism > 0)
 				facts.hatedCreature = facts.hatedCreature * (10000 - std::min(10000, prism)) / 10000.0;
 	}
-	if(info.shooting && !info.archeryAdjacentRangedTarget)
-		facts.distancePenalty = battle.battleHasDistancePenalty(&attacker, info.attackerHex, info.defenderHex);
-	if(info.shooting && !info.archeryIgnoreObstaclePenalty && !info.archeryHighArc)
-		facts.wallPenalty = battle.battleHasWallPenalty(&attacker, info.attackerHex, info.defenderHex);
+	captureRangePenalties(battle, info, facts);
 	facts.attackerAttackReduction = rangedValue(attacker, facts.attacker, BonusType::GENERAL_ATTACK_REDUCTION, info.shooting);
 	if(info.shooting) value(attacker, facts.attacker, BonusType::FORGETFULL);
 	if(facts.defender.has(BonusType::GENERAL_DAMAGE_REDUCTION))
@@ -207,6 +204,14 @@ void captureAdditionalFactors(const CBattleInfoCallback & battle, const DamageAt
 		facts.attacker.availableHealth = static_cast<double>(attacker.getAvailableHealth());
 	}
 }
+}
+
+void captureRangePenalties(const CBattleInfoCallback & battle, const DamageAttackInfo & info, Facts & facts)
+{
+	if(info.shooting && !info.archeryAdjacentRangedTarget)
+		facts.distancePenalty = battle.battleHasDistancePenalty(info.attacker, info.attackerHex, info.defenderHex);
+	if(info.shooting && !info.archeryIgnoreObstaclePenalty && !info.archeryHighArc)
+		facts.wallPenalty = battle.battleHasWallPenalty(info.attacker, info.attackerHex, info.defenderHex);
 }
 
 std::optional<PreparedUnit> prepareUnit(const battle::Unit & unit, bool shooting)
@@ -255,10 +260,7 @@ Facts capturePrepared(const CBattleInfoCallback & battle, const DamageAttackInfo
 	facts.physicalProtection = capturePhysicalProtection(info,
 		facts.defender.has(BonusType::GENERAL_DAMAGE_REDUCTION),
 		facts.defender.has(BonusType::PHYSICAL_DAMAGE_REDUCTION_BASIS_POINTS));
-	if(info.shooting && !info.archeryAdjacentRangedTarget)
-		facts.distancePenalty = battle.battleHasDistancePenalty(info.attacker, info.attackerHex, info.defenderHex);
-	if(info.shooting && !info.archeryIgnoreObstaclePenalty && !info.archeryHighArc)
-		facts.wallPenalty = battle.battleHasWallPenalty(info.attacker, info.attackerHex, info.defenderHex);
+	captureRangePenalties(battle, info, facts);
 	if(facts.defender.value(BonusType::VULNERABLE_FROM_BACK) != 0)
 		facts.toReverse = battle.isToReverse(info.attacker, info.defender, info.attackerHex, info.defenderHex);
 	// Fresh capture only observes these conditional values when they can apply.

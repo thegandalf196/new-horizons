@@ -67,6 +67,8 @@ struct Facts
 
 /// Capture fresh engine observations. The calculator below does not access
 /// DamageAttackInfo's unit pointers or bonus maps; it reads only its modifiers.
+/// The distance and wall penalties of a shot, as every capture observes them.
+DLL_LINKAGE void captureRangePenalties(const CBattleInfoCallback & battle, const DamageAttackInfo & info, Facts & facts);
 DLL_LINKAGE std::optional<PreparedUnit> prepareUnit(const battle::Unit & unit, bool shooting);
 DLL_LINKAGE Facts capturePrepared(const CBattleInfoCallback & battle, const DamageAttackInfo & info,
 	const PreparedUnit & attacker, const PreparedUnit & defender);

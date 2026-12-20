@@ -26,8 +26,6 @@
 #include "BattleWindow.h"
 #include "NewHorizonsProtectLink.h"
 #include "NewHorizonsHoldAnchor.h"
-#include "../../lib/battle/NewHorizonsBattlecraft.h"
-#include "../../lib/battle/NewHorizonsArchery.h"
 #include "../../lib/battle/NewHorizonsOpportunityAttack.h"
 #include "../../lib/battle/BattleMovementQuery.h"
 
@@ -56,49 +54,6 @@
 #include "../../lib/spells/Problem.h"
 #include "../../lib/spells/CSpell.h"
 
-namespace HexMasks
-{
-	// mask definitions that has set to 1 the edges present in the hex edges highlight image
-	/*
-	    /\
-	   0  1
-	  /    \
-	 |      |
-	 5      2
-	 |      |
-	  \    /
-	   4  3
-	    \/
-	*/
-	enum HexEdgeMasks {
-		empty                 = 0b000000, // empty used when wanting to keep indexes the same but no highlight should be displayed
-		topLeft               = 0b000001,
-		topRight              = 0b000010,
-		right                 = 0b000100,
-		bottomRight           = 0b001000,
-		bottomLeft            = 0b010000,
-		left                  = 0b100000,
-						  
-		top                   = 0b000011,
-		bottom                = 0b011000,
-		topRightHalfCorner    = 0b000110,
-		bottomRightHalfCorner = 0b001100,
-		bottomLeftHalfCorner  = 0b110000,
-		topLeftHalfCorner     = 0b100001,
-
-		rightTopAndBottom     = 0b001010, // special case, right half can be drawn instead of only top and bottom
-		leftTopAndBottom      = 0b010001, // special case, left half can be drawn instead of only top and bottom
-						  
-		rightHalf             = 0b001110,
-		leftHalf              = 0b110001,
-						  
-		topRightCorner        = 0b000111,
-		bottomRightCorner     = 0b011100,
-		bottomLeftCorner      = 0b111000,
-		topLeftCorner         = 0b100011
-	};
-}
-
 /// predefined offsets for earthquake screen shake, matching H3 behavior
 static const std::array<Point, 17> earthquakeShakeOffsets = {{
 	{ 0,  0},
@@ -120,31 +75,6 @@ static const std::array<Point, 17> earthquakeShakeOffsets = {{
 	{-2, -3},
 }};
 
-static const std::map<int, int> hexEdgeMaskToFrameIndex =
-{
-    { HexMasks::empty, 0 },
-    { HexMasks::topLeft, 1 },
-    { HexMasks::topRight, 2 },
-    { HexMasks::right, 3 },
-    { HexMasks::bottomRight, 4 },
-    { HexMasks::bottomLeft, 5 },
-    { HexMasks::left, 6 },
-    { HexMasks::top, 7 },
-    { HexMasks::bottom, 8 },
-    { HexMasks::topRightHalfCorner, 9 },
-    { HexMasks::bottomRightHalfCorner, 10 },
-    { HexMasks::bottomLeftHalfCorner, 11 },
-    { HexMasks::topLeftHalfCorner, 12 },
-    { HexMasks::rightTopAndBottom, 13 },
-    { HexMasks::leftTopAndBottom, 14 },
-    { HexMasks::rightHalf, 13 },
-    { HexMasks::leftHalf, 14 },
-    { HexMasks::topRightCorner, 15 },
-    { HexMasks::bottomRightCorner, 16 },
-    { HexMasks::bottomLeftCorner, 17 },
-    { HexMasks::topLeftCorner, 18 }
-};
-
 BattleFieldController::BattleFieldController(BattleInterface & owner):
 	owner(owner)
 {
@@ -157,8 +87,10 @@ BattleFieldController::BattleFieldController(BattleInterface & owner):
 	cellUnitMovementHighlight = ENGINE->renderHandler().loadImage(ImagePath::builtin("UnitMovementHighlight.PNG"), EImageBlitMode::COLORKEY);
 	cellUnitMaxMovementHighlight = ENGINE->renderHandler().loadImage(ImagePath::builtin("UnitMaxMovementHighlight.PNG"), EImageBlitMode::COLORKEY);
 
-	rangedFullDamageLimitImages = ENGINE->renderHandler().loadAnimation(AnimationPath::builtin("battle/rangeHighlights/rangeHighlightsGreen.json"), EImageBlitMode::COLORKEY);
-	shootingRangeLimitImages = ENGINE->renderHandler().loadAnimation(AnimationPath::builtin("battle/rangeHighlights/rangeHighlightsRed.json"), EImageBlitMode::COLORKEY);
+	firingMarkImages = {
+		ENGINE->renderHandler().loadImage(ImagePath::builtin("NH_firing_range_full"), EImageBlitMode::SIMPLE),
+		ENGINE->renderHandler().loadImage(ImagePath::builtin("NH_firing_range_half"), EImageBlitMode::SIMPLE),
+		ENGINE->renderHandler().loadImage(ImagePath::builtin("NH_firing_range_blocked"), EImageBlitMode::SIMPLE)};
 	const auto gateReservationFlames = ENGINE->renderHandler().loadAnimation(AnimationPath::builtin("C07SPF61"), EImageBlitMode::SIMPLE);
 	if(gateReservationFlames)
 	{
@@ -544,6 +476,7 @@ void BattleFieldController::redrawBackgroundWithHexes()
 	// Only marks the background stale - callers are netpack handlers on the network thread,
 	// which must not take the GL context away from the rendering thread.
 	backgroundNeedsRebuild = true;
+	++firingOverlayEpoch;
 	reachability.invalidate();
 	meleeReachability.invalidate();
 	teleportPreviewNeedsRefresh = true;
@@ -767,163 +700,124 @@ BattleHexArray BattleFieldController::getHighlightedHexesForMovementTarget()
 		return {toHex};
 }
 
-// Range limit highlight helpers
-
-BattleHexArray BattleFieldController::getRangeHexes(const BattleHex & sourceHex, uint8_t distance) const
-{
-	BattleHexArray rangeHexes;
-
-	if (!settings["battle"]["rangeLimitHighlightOnHover"].Bool() && !ENGINE->isKeyboardShiftDown())
-		return rangeHexes;
-
-	// get only battlefield hexes that are within the given distance
-	for(auto i = 0; i < GameConstants::BFIELD_SIZE; i++)
-	{
-		BattleHex hex(i);
-		if(hex.isAvailable() && BattleHex::getDistance(sourceHex, hex) <= distance)
-			rangeHexes.insert(hex);
-	}
-
-	return rangeHexes;
-}
-
-BattleHexArray BattleFieldController::getRangeLimitHexes(const BattleHex & sourceHex, const BattleHexArray & rangeHexes, uint8_t distanceToLimit) const
-{
-	BattleHexArray rangeLimitHexes;
-
-	// from range hexes get only the ones at the limit
-	for(auto & hex : rangeHexes)
-	{
-		if(BattleHex::getDistance(sourceHex, hex) == distanceToLimit)
-			rangeLimitHexes.insert(hex);
-	}
-
-	return rangeLimitHexes;
-}
-
-bool BattleFieldController::isHexInRangeLimit(const BattleHex & hex, const BattleHexArray & rangeLimitHexes, int * hexIndexInRangeLimit) const
-{
-	bool  hexInRangeLimit = false;
-
-	if(!rangeLimitHexes.empty())
-	{
-		auto pos = std::find(rangeLimitHexes.begin(), rangeLimitHexes.end(), hex);
-		*hexIndexInRangeLimit = std::distance(rangeLimitHexes.begin(), pos);
-		hexInRangeLimit = pos != rangeLimitHexes.end();
-	}
-
-	return hexInRangeLimit;
-}
-
-std::vector<std::vector<BattleHex::EDir>> BattleFieldController::getOutsideNeighbourDirectionsForLimitHexes(
-	const BattleHexArray & wholeRangeHexes, const BattleHexArray & rangeLimitHexes) const
-{
-	std::vector<std::vector<BattleHex::EDir>> output;
-
-	if(wholeRangeHexes.empty())
-		return output;
-
-	for(const auto & hex : rangeLimitHexes)
-	{
-		// get all neighbours and their directions
-		
-		const BattleHexArray & neighbouringTiles = hex.getAllNeighbouringTiles();
-
-		std::vector<BattleHex::EDir> outsideNeighbourDirections;
-
-		// for each neighbour add to output only the valid ones and only that are not found in range Hexes
-		for(auto direction = 0; direction < 6; direction++)
-		{
-			if(!neighbouringTiles[direction].isAvailable())
-				continue;
-
-			if(!wholeRangeHexes.contains(neighbouringTiles[direction]))
-				outsideNeighbourDirections.push_back(BattleHex::EDir(direction)); // push direction
-		}
-
-		output.push_back(outsideNeighbourDirections);
-	}
-
-	return output;
-}
-
-std::vector<std::shared_ptr<IImage>> BattleFieldController::calculateRangeLimitHighlightImages(std::vector<std::vector<BattleHex::EDir>> hexesNeighbourDirections, std::shared_ptr<CAnimation> limitImages)
-{
-	std::vector<std::shared_ptr<IImage>> output; // if no image is to be shown an empty image is still added to help with traverssing the range
-
-	if(hexesNeighbourDirections.empty())
-		return output;
-
-	for(auto & directions : hexesNeighbourDirections)
-	{
-		std::bitset<6> mask;
-		
-		// convert directions to mask
-		for(auto direction : directions)
-			mask.set(direction);
-
-		uint8_t imageKey = static_cast<uint8_t>(mask.to_ulong());
-		output.push_back(limitImages->getImage(hexEdgeMaskToFrameIndex.at(imageKey)));
-	}
-
-	return output;
-}
-
-void BattleFieldController::calculateRangeLimitAndHighlightImages(uint8_t distance, std::shared_ptr<CAnimation> rangeLimitImages, BattleHexArray & rangeLimitHexes, std::vector<std::shared_ptr<IImage>> & rangeLimitHexesHighlights)
-{
-		BattleHexArray rangeHexes = getRangeHexes(hoveredHex, distance);
-		rangeLimitHexes = getRangeLimitHexes(hoveredHex, rangeHexes, distance);
-		std::vector<std::vector<BattleHex::EDir>> rangeLimitNeighbourDirections = getOutsideNeighbourDirectionsForLimitHexes(rangeHexes, rangeLimitHexes);
-		rangeLimitHexesHighlights = calculateRangeLimitHighlightImages(rangeLimitNeighbourDirections, rangeLimitImages);
-}
-
 void BattleFieldController::updateTacticalIndicators()
 {
-	fullDamageHexes.clear();
-	halfDamageHexes.clear();
 	opportunityThreatHexes.clear();
 	const auto * active = owner.stacksController->getActiveStack();
 	const auto battle = owner.getBattle();
 	if(!active || !active->alive() || !active->getPosition().isAvailable() || battle->battleTacticDist())
 		return;
 
-	const bool canShoot = active->canShoot();
-	const bool canShootEmptyRange = battle->battleCanShoot(active);
-	const auto * hero = battle->battleGetOwnerHero(active);
-	const bool highArc = newHorizonsArchery::isOrdinaryPhysicalShooter(active)
-		&& newHorizonsArchery::hasHighArc(hero);
 	const bool canMove = active->canMove()
 		&& (!active->hasMovedThisActivation() || active->pursuitMovementRemaining > 0 || active->dreadCavalryState.pending)
 		&& !newHorizonsOpportunityAttack::moverExempt(*battle, *active, false);
+	if(!canMove)
+		return;
 	const auto threats = battle->battleAliveUnits();
 	for(int index = 0; index < GameConstants::BFIELD_SIZE; ++index)
 	{
 		const BattleHex hex(index);
 		if(!hex.isAvailable())
 			continue;
-		const auto * target = battle->battleGetUnitByPos(hex, true);
-		const bool inRange = BattleHex::getDistance(active->getPosition(), hex) <= active->getShootingRangeDistance();
-		if(canShoot && (target ? battle->battleCanShootAction(active, hex) : (canShootEmptyRange && inRange)))
+		for(const auto * threat : threats)
 		{
-			const bool adjacent = target && battle->isMeleeAttackPossible(active, target);
-			const bool targetCaller = target && newHorizonsArchery::hasTargetCaller(hero)
-				&& battle->battleIsTargetedRangedCommand(active, target, true, false);
-			const bool penalty = (adjacent && !newHorizonsArchery::hasPointBlankShot(hero))
-				|| (!adjacent && battle->battleHasDistancePenalty(active, active->getPosition(), hex))
-				|| (!highArc && !targetCaller && battle->battleHasWallPenalty(active, active->getPosition(), hex));
-			(penalty ? halfDamageHexes : fullDamageHexes).insert(hex);
-		}
-		if(canMove)
-		{
-			for(const auto * threat : threats)
+			if(threat && newHorizonsOpportunityAttack::threatensFrom(*battle, *threat, *active, hex))
 			{
-				if(threat && newHorizonsOpportunityAttack::threatensFrom(*battle, *threat, *active, hex))
-				{
-					opportunityThreatHexes.insert(hex);
-					break;
-				}
+				opportunityThreatHexes.insert(hex);
+				break;
 			}
 		}
+	}
+}
+
+const CStack * BattleFieldController::firingOverlayShooter(BattleHex & origin)
+{
+	const auto battle = owner.getBattle();
+	const auto * active = owner.stacksController->getActiveStack();
+	// A hovered shooter other than the active unit shows its own threat from where it stands.
+	if(const auto * hovered = getHoveredStack(); hovered && hovered != active && hovered->isShooter())
+	{
+		origin = hovered->getPosition();
+		return hovered->alive() && hovered->canShoot() ? hovered : nullptr;
+	}
+	if(!active || !active->alive() || !active->isShooter() || !active->canShoot()
+		|| active->pursuitMovementRemaining > 0 || active->dreadCavalryState.pending)
+		return nullptr;
+	origin = active->getPosition();
+	// Over a legal move destination, preview the shot from there: a move keeps the shot open.
+	const auto hovered = getHoveredHex();
+	const auto & actions = owner.actionsController->getPossibleActions();
+	if(hovered.isAvailable() && !battle->battleGetUnitByPos(hovered, true)
+		&& std::ranges::any_of(actions, [](const PossiblePlayerBattleAction & action)
+		{
+			return action.get() == PossiblePlayerBattleAction::MOVE_STACK;
+		}))
+	{
+		const auto destination = battle->toWhichHexMove(getAvailableHexes(), active, hovered);
+		if(destination.isAvailable())
+			origin = destination;
+	}
+	return active;
+}
+
+void BattleFieldController::updateFiringOverlay()
+{
+	BattleHex origin;
+	const auto * shooter = firingOverlayShooter(origin);
+	if(!shooter || !origin.isAvailable())
+	{
+		firingOverlay.valid = false;
+		return;
+	}
+	const auto battle = owner.getBattle();
+	const auto units = battle->battleAliveUnits();
+	// Units moving, dying or changing count invalidate the marks even without a background refresh.
+	uint64_t signature = firingOverlayEpoch * 1000003ULL + battle->battleGetRound();
+	for(const auto * unit : units)
+		signature = signature * 1099511628211ULL ^ (static_cast<uint64_t>(unit->unitId()) << 32
+			^ static_cast<uint64_t>(unit->getPosition().toInt()) << 16 ^ static_cast<uint64_t>(unit->getCount()));
+	if(firingOverlay.valid && firingOverlay.shooter == shooter->unitId() && firingOverlay.origin == origin
+		&& firingOverlay.signature == signature)
+		return;
+
+	firingOverlay.valid = true;
+	firingOverlay.shooter = shooter->unitId();
+	firingOverlay.origin = origin;
+	firingOverlay.signature = signature;
+	const auto accessibility = battle->getAccessibility();
+	const int range = shooter->getShootingRangeDistance();
+	const auto shooterHexes = shooter->getHexes(origin);
+	for(int index = 0; index < GameConstants::BFIELD_SIZE; ++index)
+	{
+		const BattleHex hex(index);
+		auto & mark = firingOverlay.marks[index];
+		mark = battleTacticalIndicators::FiringMark::NONE;
+		if(!hex.isAvailable() || shooterHexes.contains(hex))
+			continue;
+		const auto * unit = battle->battleGetUnitByPos(hex, true);
+		if(unit && unit->unitId() == shooter->unitId())
+			unit = nullptr; // a hex the shooter would leave
+		const bool standable = unit || accessibility[index] == EAccessibility::ACCESSIBLE
+			|| (accessibility[index] == EAccessibility::ALIVE_STACK && !unit);
+		mark = battleTacticalIndicators::firingMark(standable, unit && unit->unitSide() == shooter->unitSide(),
+			unit != nullptr, BattleHex::getDistance(origin, hex) <= range,
+			[&]() { return battle->battleRangedShotPreview(*shooter, origin, hex); });
+	}
+}
+
+void BattleFieldController::showFiringOverlay(Canvas & canvas)
+{
+	updateFiringOverlay();
+	if(!firingOverlay.valid)
+		return;
+	for(int index = 0; index < GameConstants::BFIELD_SIZE; ++index)
+	{
+		const auto mark = firingOverlay.marks[index];
+		if(mark == battleTacticalIndicators::FiringMark::NONE)
+			continue;
+		const auto & image = firingMarkImages[static_cast<size_t>(mark) - 1];
+		if(image)
+			canvas.draw(image, hexPositionLocal(BattleHex(index)).topLeft());
 	}
 }
 
@@ -976,10 +870,7 @@ void BattleFieldController::showTacticalIndicators(Canvas & canvas)
 		owner.actionsController->creatureSpellcastingModeActive(),
 		owner.actionsController->heroOrderTargetingModeActive(), owner.getBattle()->battleTacticDist() != 0))
 		return;
-	for(const auto hex : fullDamageHexes)
-		showHexOutline(canvas, fullDamageHexes, hex, ColorRGBA(96, 208, 96, 235), false);
-	for(const auto hex : halfDamageHexes)
-		showHexOutline(canvas, halfDamageHexes, hex, ColorRGBA(240, 200, 64, 235), false);
+	showFiringOverlay(canvas);
 	for(const auto hex : opportunityThreatHexes)
 		showHexOutline(canvas, opportunityThreatHexes, hex, ColorRGBA(224, 72, 48, 240), true);
 }
@@ -1115,12 +1006,6 @@ void BattleFieldController::showHighlightedHexes(Canvas & canvas)
 
 	showTacticalIndicators(canvas);
 
-	BattleHexArray rangedFullDamageLimitHexes;
-	BattleHexArray shootingRangeLimitHexes;
-
-	std::vector<std::shared_ptr<IImage>> rangedFullDamageLimitHexesHighlights;
-	std::vector<std::shared_ptr<IImage>> shootingRangeLimitHexesHighlights;
-
 	BattleHexArray hoveredStackMovementRangeHexes = getMovementRangeForHoveredStack();
 	BattleHexArray hoveredSpellHexes = getHighlightedHexesForSpellRange();
 	BattleHexArray hoveredMoveHexes  = getHighlightedHexesForMovementTarget();
@@ -1131,19 +1016,6 @@ void BattleFieldController::showHighlightedHexes(Canvas & canvas)
 	const CStack * hoveredStack = getHoveredStack();
 	if(!hoveredStack && hoveredHex == BattleHex::INVALID)
 		return;
-
-	// skip range limit calculations if unit hovered is not a shooter
-	if(hoveredStack && hoveredStack->isShooter() && hoveredStack != owner.stacksController->getActiveStack())
-	{
-		// calculate array with highlight images for ranged full damage limit
-		auto rangedFullDamageDistance = hoveredStack->getRangedFullDamageDistance();
-		calculateRangeLimitAndHighlightImages(rangedFullDamageDistance, rangedFullDamageLimitImages, rangedFullDamageLimitHexes, rangedFullDamageLimitHexesHighlights);
-
-		// calculate array with highlight images for shooting range limit
-		auto shootingRangeDistance = owner.getBattle()->battleOverwatchReady(hoveredStack)
-			? newHorizonsBattlecraft::overwatchRange(hoveredStack) : hoveredStack->getShootingRangeDistance();
-		calculateRangeLimitAndHighlightImages(shootingRangeDistance, shootingRangeLimitImages, shootingRangeLimitHexes, shootingRangeLimitHexesHighlights);
-	}
 
 	bool useSpellRangeForMouse = hoveredHex != BattleHex::INVALID
 		&& (owner.actionsController->currentActionSpellcasting(getHoveredHex())
@@ -1172,14 +1044,6 @@ void BattleFieldController::showHighlightedHexes(Canvas & canvas)
 		bool stackMovement = hoveredStackMovementRangeHexes.contains(hex);
 		bool mouse = hoveredMouseHexes.contains(hex);
 
-		// calculate if hex is Ranged Full Damage Limit and its position in highlight array
-		int hexIndexInRangedFullDamageLimit = 0;
-		bool hexInRangedFullDamageLimit = isHexInRangeLimit(hex, rangedFullDamageLimitHexes, &hexIndexInRangedFullDamageLimit);
-
-		// calculate if hex is Shooting Range Limit and its position in highlight array
-		int hexIndexInShootingRangeLimit = 0;
-		bool hexInShootingRangeLimit = isHexInRangeLimit(hex, shootingRangeLimitHexes, &hexIndexInShootingRangeLimit);
-
 		if(stackMovement && mouse) // area where hovered stackMovement can move shown with highlight. Because also affected by mouse cursor, shade as well
 		{
 			showHighlightedHex(canvas, cellUnitMovementHighlight, hex, false);
@@ -1192,14 +1056,6 @@ void BattleFieldController::showHighlightedHexes(Canvas & canvas)
 		if(stackMovement && !mouse) // hexes where hovered stackMovement can move shown with highlight
 		{
 			showHighlightedHex(canvas, cellUnitMovementHighlight, hex, false);
-		}
-		if(hexInRangedFullDamageLimit)
-		{
-			showHighlightedHex(canvas, rangedFullDamageLimitHexesHighlights[hexIndexInRangedFullDamageLimit], hex, false);
-		}
-		if(hexInShootingRangeLimit)
-		{
-			showHighlightedHex(canvas, shootingRangeLimitHexesHighlights[hexIndexInShootingRangeLimit], hex, false);
 		}
 	}
 }

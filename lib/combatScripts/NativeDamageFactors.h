@@ -10,6 +10,11 @@ namespace nativeDamage
 struct Facts;
 std::pair<double, double> baseDamage(const DamageAttackInfo &, const Facts &);
 std::array<double, 24> factors(const DamageAttackInfo &, const Facts &);
+/// A shot's distance or adjacent-target factor, and its wall (obstacle) factor: 0, -0.25 or -0.5.
+DLL_LINKAGE double rangeFactor(const DamageAttackInfo &, const Facts &);
+DLL_LINKAGE double wallFactor(const DamageAttackInfo &, const Facts &);
+/// Whether either factor reduces the shot.
+DLL_LINKAGE bool rangedPenaltyApplies(const DamageAttackInfo &, const Facts &);
 struct DamageModifierTotals
 {
 	double raising = 1.0;

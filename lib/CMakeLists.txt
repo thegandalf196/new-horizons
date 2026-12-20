@@ -559,6 +559,7 @@ set(lib_MAIN_SRCS
 	battle/NewHorizonsMaintenanceSpecialties.cpp
 	battle/NewHorizonsMachineSpecialties.cpp
 	battle/NewHorizonsRunningStart.cpp
+	battle/BattleRangedShotPreview.cpp
 	battle/BattleShootingRange.cpp
 	battle/UnitShootingRange.cpp
 	battle/UnitRetaliations.cpp
@@ -1786,6 +1787,8 @@ set(lib_MAIN_HEADERS
 	battle/PossiblePlayerBattleAction.h
 	battle/ReachabilityInfo.h
 	battle/BattleMovementQuery.h
+	battle/BattleRangedShotPreview.h
+	battle/ShootingRange.h
 	battle/MovementSolver.h
 	battle/WisdomCombatState.h
 	spells/NewHorizonsWisdom.h

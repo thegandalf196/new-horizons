@@ -28,6 +28,8 @@
 #include "ArmorerDefiantState.h"
 #include "NewHorizonsWarMachines.h"
 #include "BattleDisplacementCause.h"
+#include "BattleRangedShotPreview.h"
+#include "ShootingRange.h"
 #include "../entities/creature/NewHorizonsCreatureCategoryRules.h"
 #include "../spells/SpellCostBreakdown.h"
 #include "../bonuses/Bonus.h"
@@ -410,6 +412,14 @@ public:
 	/// Direct player shot legality, using the action controller rather than changing damage/effect relationships.
 	bool battleCanShootAction(const battle::Unit * attacker, const BattleHex & dest) const;
 	bool battleCanShoot(const battle::Unit * attacker) const; //determines if stack with given ID shoot in principle
+	/// What an ordinary shot by `shooter`, standing at `origin`, would do to a unit on `target`:
+	/// full strength, reduced by the distance, wall or adjacent-target rules exactly as the damage
+	/// calculation reduces it, or impossible. `origin` may be a hex the shooter has not moved to:
+	/// a detached copy stands there and the battle is not changed; the hexes the shooter would
+	/// leave count as empty. An empty `target` holds a hypothetical single-hex hostile unit with
+	/// no protection of its own, which engages the shooter if it stands adjacent.
+	battle::RangedShotPreview battleRangedShotPreview(const battle::Unit & shooter, const BattleHex & origin,
+		const BattleHex & target) const;
 	bool isLongWeaponAttack(const battle::Unit * attacker, const battle::Unit * defender) const;
 	/// Forecast a moved actor without treating its vacated footprint as a corridor blocker.
 	bool isLongWeaponAttack(const battle::Unit * attacker, const battle::Unit * defender,
@@ -460,6 +470,10 @@ public:
 	bool battleIsInsideWalls(const BattleHex & from) const;
 	bool battleHasPenaltyOnLine(const BattleHex & from, const BattleHex & dest, bool checkWall, bool checkMoat) const;
 	bool battleHasDistancePenalty(const IBonusBearer * shooter, const BattleHex & shooterPosition, const BattleHex & destHex) const;
+	/// The distance up to which a shot by `shooter` has no distance penalty in this battle.
+	int battlePenaltyFreeDistance(const IBonusBearer * shooter) const;
+	/// The live Range of a unit in this battle, with its hero's and the battle's modifiers.
+	battle::ShootingRange battleShootingRange(const battle::Unit * shooter) const;
 	bool battleHasWallPenalty(const IBonusBearer * shooter, const BattleHex & shooterPosition, const BattleHex & destHex) const;
 	bool battleHasShootingPenalty(const battle::Unit * shooter, const BattleHex & destHex) const;
 
@@ -559,6 +573,19 @@ private:
 		BattleHex::EDir direction, const BattleHexArray & availableHexes, const ReachabilityInfo * cache) const;
 
 	void prepareAttackDamageContext(const BattleAttackInfo &, DamagePayloadPreparation &) const;
+	/// The payload flags behind a shot's range penalties: an adjacent target and Point-Blank Shot,
+	/// Target Caller and High Arc. For a physical shot or a Magic Shot; reads attackerHex and
+	/// targetedRangedCommand. Returns whether Target Caller applies, whose damage the caller adds.
+	bool prepareRangedPenaltyFlags(const battle::Unit & attacker, const CGHeroInstance * hero,
+		const BattleHexArray & targetHexes, DamageAttackInfo & payload) const;
+	/// Whether the damage calculation reduces the shot of `shooter`, at its position, at a unit on
+	/// `targetHex` (`target` when a real unit stands there) for distance, walls or an adjacent target.
+	bool battleRangedShotPenalised(const battle::Unit & shooter, const battle::Unit * target,
+		const BattleHex & targetHex) const;
+	/// The tail of ordinary shot legality shared by real and hypothetical targets: the blocked-shooter
+	/// gate with its Point-Blank Shot exception, the adjacent-target restriction and Range.
+	bool battleShotReaches(const battle::Unit * attacker, const BattleHexArray & targetHexes,
+		bool hostileTarget, bool adjacentTarget, bool shooterFree) const;
 	void preparePhysicalDamageModifiers(const BattleAttackInfo &, DamagePayloadPreparation &) const;
 	void prepareDamageOrders(const BattleAttackInfo &, DamagePayloadPreparation &) const;
 	void prepareAttackerDamageOrders(const BattleAttackInfo &, DamagePayloadPreparation &, const JsonNode &,
