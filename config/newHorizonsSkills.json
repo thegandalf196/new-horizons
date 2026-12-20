@@ -1762,7 +1762,7 @@
 		}
 	},
 	"bulwarkOfTheMire": {
-		"name": "Bulwark of the Mire",
+		"name": "Handling of Hazardous Beasts",
 		"specialty": [],
 		"tags": {
 			"special": true
@@ -1772,7 +1772,7 @@
 			"magic": 0
 		},
 		"basic": {
-			"description": "Defending stacks gain Melee and Ranged Resistance based on your hero’s Defense, up to 10%, and strike the first melee attacker for 50% damage.",
+			"description": "Gnolls feed on the fallen, Lizardmen shed their tails to escape once, and Dragon Flies infest their prey.",
 			"images": {
 				"small": "NH_bulwarkOfTheMire_rankart_v2_basic_small.png",
 				"medium": "NH_bulwarkOfTheMire_rankart_v2_basic_medium.png",
@@ -1788,7 +1788,7 @@
 			}
 		},
 		"advanced": {
-			"description": "Defending stacks gain Melee and Ranged Resistance based on your hero’s Defense, up to 15%, and strike the first melee attacker for 75% damage while reflecting 25% of melee damage received.",
+			"description": "Also: Basilisk petrification kills part of the stack, Gorgons grow deadlier with each death stare kill, and Wyverns breed while they Hold.",
 			"images": {
 				"small": "NH_bulwarkOfTheMire_rankart_v2_advanced_small.png",
 				"medium": "NH_bulwarkOfTheMire_rankart_v2_advanced_medium.png",
@@ -1804,7 +1804,7 @@
 			}
 		},
 		"expert": {
-			"description": "Defending stacks gain Melee and Ranged Resistance based on your hero’s Defense, up to 20%, and strike the first melee attacker for 100% damage while reflecting 50% of melee damage received.",
+			"description": "Also: Hydras regenerate every wound that kills none of them.",
 			"images": {
 				"small": "NH_bulwarkOfTheMire_rankart_v2_expert_small.png",
 				"medium": "NH_bulwarkOfTheMire_rankart_v2_expert_medium.png",

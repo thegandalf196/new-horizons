@@ -61,7 +61,6 @@ ACTIVE_PERKS = {
     "new-horizons:command.crisisCommand",
     "new-horizons:shadowMagic.plaguebearer",
     "new-horizons:armorer.unyielding",
-    "new-horizons:bulwarkOfTheMire.deepBulwark",
     "new-horizons:havocMagic.demolitionist",
     "new-horizons:havocMagic.meteorologist",
     "new-horizons:havocMagic.cataclysm",
@@ -87,7 +86,6 @@ ACTIVE_PERKS = {
     "new-horizons:learning.duelLessons",
     "new-horizons:shroudOfMalassa.deepFlank",
     "new-horizons:shroudOfMalassa.encircledDoom",
-    "new-horizons:shroudOfMalassa.vanish",
     "new-horizons:estates.alchemist",
     "new-horizons:learning.seasonedAdventurer",
     "new-horizons:elementalRebirth.emberWake",
@@ -213,15 +211,8 @@ ACTIVE_PERKS = {
     "new-horizons:spellcraft.spellPenetration",
     "new-horizons:spellcraft.overwhelmingFormula",
     "new-horizons:natureMagic.herbalist",
-    "new-horizons:bulwarkOfTheMire.mireborn",
-    "new-horizons:bulwarkOfTheMire.thickHide",
-    "new-horizons:bulwarkOfTheMire.bogAmbush",
-    "new-horizons:bulwarkOfTheMire.toxicSpines",
-    "new-horizons:bulwarkOfTheMire.swampRenewal",
-    "new-horizons:bulwarkOfTheMire.mireGrip",
-    "new-horizons:bulwarkOfTheMire.sharedCover",
-    "new-horizons:bulwarkOfTheMire.immovable",
-    "new-horizons:bulwarkOfTheMire.vengefulMire",
+    "new-horizons:bulwarkOfTheMire.healthySpecimens",
+    "new-horizons:bulwarkOfTheMire.animalInstinct",
     "new-horizons:logistics.pathfinding",
     "new-horizons:logistics.forcedMarch",
     "new-horizons:logistics.navigation",
@@ -374,7 +365,6 @@ ACTIVE_RANK_SKILLS = {
     "new-horizons:necromancy",
     "new-horizons:bloodrage",
     "new-horizons:metamagic",
-    "new-horizons:bulwarkOfTheMire",
     "new-horizons:shroudOfMalassa",
 }
 EXPECTED_SKILLS = (
@@ -729,30 +719,18 @@ class NewHorizonsPerkDataTest(unittest.TestCase):
                 self.assertEqual(perks[perk_id]["requires"], rank)
                 self.assertEqual(perks[perk_id]["effect"]["status"], "active")
 
-    def test_seven_implemented_bulwark_perks_including_deep_bulwark_are_active(self):
+    def test_hazardous_beasts_keeps_the_fortress_skill_id_and_its_4_4_2_perks(self):
         skill = self.rules["skills"]["new-horizons:bulwarkOfTheMire"]
-        perks = {perk["id"]: perk for perk in skill["perks"]}
-        canonical = {
-            "new-horizons:bulwarkOfTheMire.toxicSpines": "basic",
-            "new-horizons:bulwarkOfTheMire.swampRenewal": "advanced",
-            "new-horizons:bulwarkOfTheMire.mireGrip": "advanced",
-            "new-horizons:bulwarkOfTheMire.sharedCover": "advanced",
-            "new-horizons:bulwarkOfTheMire.immovable": "expert",
-            "new-horizons:bulwarkOfTheMire.vengefulMire": "expert",
-        }
-        self.assertEqual(set(canonical) | {"new-horizons:bulwarkOfTheMire.deepBulwark"}
-                         | {
-                             "new-horizons:bulwarkOfTheMire.mireborn",
-                             "new-horizons:bulwarkOfTheMire.thickHide",
-                             "new-horizons:bulwarkOfTheMire.bogAmbush",
-                         }, set(perks))
-        for perk_id, rank in canonical.items():
-            with self.subTest(perk=perk_id):
-                self.assertEqual(perks[perk_id]["requires"], rank)
-                self.assertEqual(perks[perk_id]["effect"]["status"], "active")
-        deep_bulwark = perks["new-horizons:bulwarkOfTheMire.deepBulwark"]
-        self.assertEqual(deep_bulwark["requires"], "advanced")
-        self.assertEqual(deep_bulwark["effect"]["status"], "active")
+        self.assertEqual(skill["name"], "Handling of Hazardous Beasts")
+        self.assertEqual(self.rules["hazardousBeastsPolicy"], {"version": 1})
+        tiers = {perk["id"].split(".", 1)[1]: perk["requires"] for perk in skill["perks"]}
+        self.assertEqual(tiers, {
+            "domestication": "basic", "healthySpecimens": "basic", "animalInstinct": "basic", "naturalVenom": "basic",
+            "frenziedAppetite": "advanced", "leechingParasites": "advanced", "lethalSecretions": "advanced",
+            "prolificBrood": "advanced", "patientStalkers": "expert", "survivalOfTheFittest": "expert"})
+        shroud = {perk["id"]: perk for perk in self.rules["skills"]["new-horizons:shroudOfMalassa"]["perks"]}
+        self.assertNotIn("new-horizons:shroudOfMalassa.vanish", shroud)
+        self.assertEqual(shroud["new-horizons:shroudOfMalassa.permanentShadow"]["requires"], "expert")
 
     def test_each_skill_has_ranked_effects_and_4_4_2_perks(self):
         all_perk_ids = []

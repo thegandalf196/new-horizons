@@ -47,13 +47,7 @@ class PlainHelpTest(unittest.TestCase):
     def test_precise_rounding_and_lifecycle_rules_remain_in_details(self):
         perks = {p['id'].split(':')[1]: p for s in self.rules['skills'].values()
                  for p in s['perks']}
-        self.assertIn('floor(actual reflected HP damage / 4)',
-                      perks['bulwarkOfTheMire.toxicSpines']['details'])
-        self.assertIn('Cure removes it; Dispel does not',
-                      perks['bulwarkOfTheMire.toxicSpines']['details'])
         self.assertIn('cannot trigger itself', perks['offense.cleave']['details'])
-        self.assertIn('restarts its duration',
-                      perks['bulwarkOfTheMire.toxicSpines']['details'])
         self.assertIn('Count each spell independently',
                       perks['wisdom.spellFamiliarity']['details'])
 

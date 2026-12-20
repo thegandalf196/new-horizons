@@ -1,0 +1,277 @@
+{
+	"description": "Fortress Skill and Shroud of Nighon perk blocks as format 1211 captured them, before Handling of Hazardous Beasts; load-time migration fixture.",
+	"new-horizons:bulwarkOfTheMire": {
+		"id": "new-horizons:bulwarkOfTheMire",
+		"name": "Bulwark of the Mire",
+		"domain": "Faction",
+		"availability": "Fortress heroes only",
+		"description": "Defending stacks use your hero’s Defense to gain protection, pre-emptive retaliation and damage reflection.",
+		"ranks": {
+			"basic": {
+				"description": "Defending stacks gain Melee and Ranged Resistance based on your hero’s Defense, up to 10%, and strike the first melee attacker for 50% damage.",
+				"effect": {
+					"status": "active",
+					"description": "Defending stacks gain Melee and Ranged Resistance based on your hero’s Defense, up to 10%, and strike the first melee attacker for 50% damage."
+				},
+				"details": "While a friendly stack Defends, it gains Melee and Ranged Resistance equal to 5% + 0.10% × Hero Defense, at most 10%, until its next activation. The first melee attacker is struck pre-emptively for 50% normal damage."
+			},
+			"advanced": {
+				"description": "Defending stacks gain Melee and Ranged Resistance based on your hero’s Defense, up to 15%, and strike the first melee attacker for 75% damage while reflecting 25% of melee damage received.",
+				"effect": {
+					"status": "active",
+					"description": "Defending stacks gain Melee and Ranged Resistance based on your hero’s Defense, up to 15%, and strike the first melee attacker for 75% damage while reflecting 25% of melee damage received."
+				},
+				"details": "Bulwark Resistance becomes 7.5% + 0.15% × Hero Defense, at most 15%; pre-emptive damage becomes 75%; the stack reflects 25% of actual melee physical damage received after reductions."
+			},
+			"expert": {
+				"description": "Defending stacks gain Melee and Ranged Resistance based on your hero’s Defense, up to 20%, and strike the first melee attacker for 100% damage while reflecting 50% of melee damage received.",
+				"effect": {
+					"status": "active",
+					"description": "Defending stacks gain Melee and Ranged Resistance based on your hero’s Defense, up to 20%, and strike the first melee attacker for 100% damage while reflecting 50% of melee damage received."
+				},
+				"details": "Bulwark Resistance becomes 10% + 0.20% × Hero Defense, at most 20%; pre-emptive damage becomes 100%; melee reflection becomes 50%."
+			}
+		},
+		"perks": [
+			{
+				"id": "new-horizons:bulwarkOfTheMire.mireborn",
+				"name": "Mireborn",
+				"requires": "basic",
+				"description": "On swamp or rough terrain, Bulwark grants an additional +5% Melee and Ranged Resistance.",
+				"effect": {
+					"status": "active",
+					"description": "On swamp or rough terrain, Bulwark grants an additional +5% Melee and Ranged Resistance."
+				}
+			},
+			{
+				"id": "new-horizons:bulwarkOfTheMire.thickHide",
+				"name": "Thick Hide",
+				"requires": "basic",
+				"description": "Bulwark's damage reflection also applies to ranged physical creature damage at half its normal reflection percentage.",
+				"effect": {
+					"status": "active",
+					"description": "Bulwark's damage reflection also applies to ranged physical creature damage at half its normal reflection percentage."
+				}
+			},
+			{
+				"id": "new-horizons:bulwarkOfTheMire.bogAmbush",
+				"name": "Bog Ambush",
+				"requires": "basic",
+				"description": "Bulwark's pre-emptive attack gains +25 percentage points of normal damage, capped at 100%.",
+				"effect": {
+					"status": "active",
+					"description": "Bulwark's pre-emptive attack gains +25 percentage points of normal damage, capped at 100%."
+				}
+			},
+			{
+				"id": "new-horizons:bulwarkOfTheMire.toxicSpines",
+				"name": "Toxic Spines",
+				"requires": "basic",
+				"description": "Once per Defending stack each round, reflected melee damage poisons the attacker for three activations with increasing damage.",
+				"effect": {
+					"status": "active",
+					"description": "Once per Defending stack each round, reflected melee damage poisons the attacker for three activations with increasing damage."
+				},
+				"details": "Once per Defending Bulwark stack per round, the first melee attacker to suffer Bulwark reflection from that stack receives a physical Poison affliction. Base damage = max(1, floor(actual reflected HP damage / 4)). The affliction ticks on the target's next 3 real activations for base damage, floor(1.5 × base damage), and 2 × base damage. An equal- or stronger-damage reapplication replaces the affliction and restarts its duration; a weaker reapplication is ignored. Cure removes it; Dispel does not."
+			},
+			{
+				"id": "new-horizons:bulwarkOfTheMire.deepBulwark",
+				"name": "Deep Bulwark",
+				"requires": "advanced",
+				"description": "A stack currently benefiting from Bulwark cannot be forcibly displaced by non-magical effects.",
+				"effect": {
+					"status": "active",
+					"description": "A stack currently benefiting from Bulwark cannot be forcibly displaced by non-magical effects."
+				}
+			},
+			{
+				"id": "new-horizons:bulwarkOfTheMire.swampRenewal",
+				"name": "Swamp Renewal",
+				"requires": "advanced",
+				"description": "After Defending, surviving Bulwark stacks recover 10% of physical creature damage suffered while Defending at their next activation, without restoring casualties.",
+				"effect": {
+					"status": "active",
+					"description": "After Defending, surviving Bulwark stacks recover 10% of physical creature damage suffered while Defending at their next activation, without restoring casualties."
+				},
+				"details": "At the beginning of the next activation after Defending, a surviving Bulwark stack restores 10% of physical creature damage suffered while Defending; casualties are not restored."
+			},
+			{
+				"id": "new-horizons:bulwarkOfTheMire.mireGrip",
+				"name": "Mire Grip",
+				"requires": "advanced",
+				"description": "A melee attacker that damages a Bulwark stack loses 2 Speed until its next activation.",
+				"effect": {
+					"status": "active",
+					"description": "A melee attacker that damages a Bulwark stack loses 2 Speed until its next activation."
+				}
+			},
+			{
+				"id": "new-horizons:bulwarkOfTheMire.sharedCover",
+				"name": "Shared Cover",
+				"requires": "advanced",
+				"description": "Adjacent friendly stacks that are also Defending gain half of this hero's Bulwark Resistance, up to 10%.",
+				"effect": {
+					"status": "active",
+					"description": "Adjacent friendly stacks that are also Defending gain half of this hero's Bulwark Resistance, up to 10%."
+				}
+			},
+			{
+				"id": "new-horizons:bulwarkOfTheMire.immovable",
+				"name": "Immovable",
+				"requires": "expert",
+				"description": "While Defending, each Bulwark stack gains +10% Melee and Ranged Resistance against the first creature attack it receives each round.",
+				"effect": {
+					"status": "active",
+					"description": "While Defending, each Bulwark stack gains +10% Melee and Ranged Resistance against the first creature attack it receives each round."
+				}
+			},
+			{
+				"id": "new-horizons:bulwarkOfTheMire.vengefulMire",
+				"name": "Vengeful Mire",
+				"requires": "expert",
+				"description": "Increase Bulwark's melee damage-reflection percentage by +25 percentage points, to a maximum of 75%.",
+				"effect": {
+					"status": "active",
+					"description": "Increase Bulwark's melee damage-reflection percentage by +25 percentage points, to a maximum of 75%."
+				}
+			}
+		]
+	},
+	"new-horizons:shroudOfMalassa": {
+		"id": "new-horizons:shroudOfMalassa",
+		"name": "Shroud of Nighon",
+		"domain": "Faction",
+		"availability": "Dungeon heroes only",
+		"description": "Friendly stacks move through occupied creature hexes and deal more melee damage when flanking.",
+		"ranks": {
+			"basic": {
+				"description": "Friendly stacks move through occupied hexes and deal +25% flanking melee damage.",
+				"effect": {
+					"status": "active",
+					"description": "Friendly stacks move through occupied hexes and deal +25% flanking melee damage."
+				},
+				"details": "Friendly stacks gain Ghost Walk: they may move through occupied creature hexes but may not end movement on an occupied hex. Flanking melee attacks deal +25% damage."
+			},
+			"advanced": {
+				"description": "Friendly stacks move through occupied hexes and deal +40% flanking melee damage.",
+				"effect": {
+					"status": "active",
+					"description": "Friendly stacks move through occupied hexes and deal +40% flanking melee damage."
+				},
+				"details": "Ghost Walk remains active. Flanking melee bonus becomes +40%."
+			},
+			"expert": {
+				"description": "Friendly stacks move through occupied hexes and deal +60% flanking melee damage; flanking prevents normal retaliation.",
+				"effect": {
+					"status": "active",
+					"description": "Friendly stacks move through occupied hexes and deal +60% flanking melee damage; flanking prevents normal retaliation."
+				},
+				"details": "Ghost Walk remains active. Flanking melee bonus becomes +60%, and flanking melee attacks deny normal retaliation."
+			}
+		},
+		"perks": [
+			{
+				"id": "new-horizons:shroudOfMalassa.veiledMovement",
+				"name": "Veiled Movement",
+				"requires": "basic",
+				"description": "Moves that pass through an occupied hex do not provoke attacks of opportunity or Overwatch.",
+				"effect": {
+					"status": "active",
+					"description": "Moves that pass through an occupied hex do not provoke attacks of opportunity or Overwatch."
+				}
+			},
+			{
+				"id": "new-horizons:shroudOfMalassa.backstab",
+				"name": "Backstab",
+				"requires": "basic",
+				"description": "A melee attack from the target's rear-facing side gains an additional +15% damage.",
+				"effect": {
+					"status": "active",
+					"description": "A melee attack from the target's rear-facing side gains an additional +15% damage."
+				}
+			},
+			{
+				"id": "new-horizons:shroudOfMalassa.shadowHex",
+				"name": "Shadow Hex",
+				"requires": "basic",
+				"description": "Your hero deals +15% spell damage to flanked enemies.",
+				"effect": {
+					"status": "active",
+					"description": "Your hero deals +15% spell damage to flanked enemies."
+				},
+				"details": "Your hero gains +15% spell damage against each enemy that is currently flanked. Count the condition once, regardless of how many friendly stacks flank the target. The target's Magic Resistance weakens the mark."
+			},
+			{
+				"id": "new-horizons:shroudOfMalassa.shadowAssault",
+				"name": "Shadow Assault",
+				"requires": "basic",
+				"description": "The first flanking attack against each enemy stack ignores 25% Creature Defense.",
+				"effect": {
+					"status": "active",
+					"description": "The first flanking attack against each enemy stack ignores 25% Creature Defense."
+				}
+			},
+			{
+				"id": "new-horizons:shroudOfMalassa.noEscape",
+				"name": "No Escape",
+				"requires": "advanced",
+				"description": "After suffering a flanking melee attack, the target loses 2 Speed until its next activation.",
+				"effect": {
+					"status": "active",
+					"description": "After suffering a flanking melee attack, the target loses 2 Speed until its next activation."
+				}
+			},
+			{
+				"id": "new-horizons:shroudOfMalassa.evasiveShroud",
+				"name": "Evasive Shroud",
+				"requires": "advanced",
+				"description": "After making a flanking attack, the attacker gains +15% Melee and Ranged Resistance until its next activation.",
+				"effect": {
+					"status": "active",
+					"description": "After making a flanking attack, the attacker gains +15% Melee and Ranged Resistance until its next activation."
+				}
+			},
+			{
+				"id": "new-horizons:shroudOfMalassa.deepFlank",
+				"name": "Deep Flank",
+				"requires": "advanced",
+				"description": "Friendly ranged attacks against a target currently attacked from at least two distinct melee sides gain half the Shroud's current flanking damage bonus.",
+				"effect": {
+					"status": "active",
+					"description": "Friendly ranged attacks against a target currently attacked from at least two distinct melee sides gain half the Shroud's current flanking damage bonus."
+				}
+			},
+			{
+				"id": "new-horizons:shroudOfMalassa.exposedWeakness",
+				"name": "Exposed Weakness",
+				"requires": "advanced",
+				"description": "Flanking melee hits make enemies take +20% damage from your hero’s spells until their next activation; this adds to Shadow Hex.",
+				"effect": {
+					"status": "active",
+					"description": "Flanking melee hits make enemies take +20% damage from your hero’s spells until their next activation; this adds to Shadow Hex."
+				},
+				"details": "A flanking melee hit makes its target take 20 additional percentage points of damage from this hero’s spells until the target’s next activation. Reapplication refreshes the duration rather than stacking. Add this bonus to Shadow Hex when both apply. The target's Magic Resistance weakens the mark."
+			},
+			{
+				"id": "new-horizons:shroudOfMalassa.encircledDoom",
+				"name": "Encircled Doom",
+				"requires": "expert",
+				"description": "Each additional distinct melee attack side beyond the first adds +10% damage to the Shroud flanking attack.",
+				"effect": {
+					"status": "active",
+					"description": "Each additional distinct melee attack side beyond the first adds +10% damage to the Shroud flanking attack."
+				}
+			},
+			{
+				"id": "new-horizons:shroudOfMalassa.vanish",
+				"name": "Vanish",
+				"requires": "expert",
+				"description": "After destroying an enemy with a flanking melee attack, the attacker may move up to half its Speed. It gains no additional attack.",
+				"effect": {
+					"status": "active",
+					"description": "After destroying an enemy with a flanking melee attack, the attacker may move up to half its Speed. It gains no additional attack."
+				}
+			}
+		]
+	}
+}

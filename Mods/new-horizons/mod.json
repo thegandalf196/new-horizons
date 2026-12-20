@@ -4861,7 +4861,7 @@
 						"core:bron": [
 							{
 								"skill": "new-horizons:bulwarkOfTheMire",
-								"perk": "new-horizons:bulwarkOfTheMire.thickHide"
+								"perk": "new-horizons:bulwarkOfTheMire.healthySpecimens"
 							}
 						],
 						"core:drakon": [
@@ -4903,7 +4903,7 @@
 						"core:broghild": [
 							{
 								"skill": "new-horizons:bulwarkOfTheMire",
-								"perk": "new-horizons:bulwarkOfTheMire.toxicSpines"
+								"perk": "new-horizons:bulwarkOfTheMire.animalInstinct"
 							}
 						],
 						"core:verdish": [
@@ -7584,6 +7584,9 @@
 					"version": 1
 				},
 				"quartermasterPolicy": {
+					"version": 1
+				},
+				"hazardousBeastsPolicy": {
 					"version": 1
 				},
 				"warfarePolicyVersion": 1,
@@ -11583,21 +11586,23 @@
 								"id": "new-horizons:shroudOfMalassa.encircledDoom",
 								"name": "Encircled Doom",
 								"requires": "expert",
-								"description": "Each additional distinct melee attack side beyond the first adds +10% damage to the Shroud flanking attack.",
+								"description": "Flanking attacks deal +10% damage for each further side of the target that your melee creatures are touching.",
 								"effect": {
 									"status": "active",
-									"description": "Each additional distinct melee attack side beyond the first adds +10% damage to the Shroud flanking attack."
-								}
+									"description": "Flanking attacks deal +10% damage for each further side of the target that your melee creatures are touching."
+								},
+								"details": "Count the sides of the target that have one of your melee creatures next to them, including the attacker. Two sides give +10%, three +20%, up to +50% when the target is surrounded on all six. Several creatures on the same side count once. The bonus adds to the Shroud's flanking bonus."
 							},
 							{
-								"id": "new-horizons:shroudOfMalassa.vanish",
-								"name": "Vanish",
+								"id": "new-horizons:shroudOfMalassa.permanentShadow",
+								"name": "Permanent Shadow",
 								"requires": "expert",
-								"description": "After destroying an enemy with a flanking melee attack, the attacker may move up to half its Speed. It gains no additional attack.",
+								"description": "Your Dungeon creatures ignore enemy zones of control: moving away from an enemy never provokes an attack of opportunity.",
 								"effect": {
-									"status": "active",
-									"description": "After destroying an enemy with a flanking melee attack, the attacker may move up to half its Speed. It gains no additional attack."
-								}
+									"status": "planned",
+									"description": "Your Dungeon creatures ignore enemy zones of control: moving away from an enemy never provokes an attack of opportunity."
+								},
+								"details": "Dungeon creatures in this hero's army never provoke attacks of opportunity, so Dendroid roots never stop them either. Overwatch and the rule that a shooter next to an enemy cannot shoot are unchanged."
 							}
 						]
 					},
@@ -12100,138 +12105,314 @@
 					},
 					"new-horizons:bulwarkOfTheMire": {
 						"id": "new-horizons:bulwarkOfTheMire",
-						"name": "Bulwark of the Mire",
+						"name": "Handling of Hazardous Beasts",
 						"domain": "Faction",
 						"availability": "Fortress heroes only",
-						"description": "Defending stacks use your hero’s Defense to gain protection, pre-emptive retaliation and damage reflection.",
+						"description": "Fortress creatures use dangerous abilities of their own; each mastery adds more.",
 						"ranks": {
 							"basic": {
-								"description": "Defending stacks gain Melee and Ranged Resistance based on your hero’s Defense, up to 10%, and strike the first melee attacker for 50% damage.",
+								"description": "Gnolls feed on the fallen, Lizardmen shed their tails to escape once, and Dragon Flies infest their prey.",
 								"effect": {
-									"status": "active",
-									"description": "Defending stacks gain Melee and Ranged Resistance based on your hero’s Defense, up to 10%, and strike the first melee attacker for 50% damage."
+									"status": "planned",
+									"description": "Gnolls feed on the fallen, Lizardmen shed their tails to escape once, and Dragon Flies infest their prey."
 								},
-								"details": "While a friendly stack Defends, it gains Melee and Ranged Resistance equal to 5% + 0.10% × Hero Defense, at most 10%, until its next activation. The first melee attacker is struck pre-emptively for 50% normal damage."
+								"details": "Cannibalism (Gnolls and Gnoll Marauders): each organic creature that dies next to the Gnolls, friend or foe, adds 15% of its Health to their feeding pool. At the Gnolls' next activation the pool heals them and restores fallen Gnolls, up to the number that started the battle; the rest is lost. Caudal Autotomy (Lizardmen and Lizard Warriors): once per battle, the first move that would provoke attacks of opportunity provokes none. Parasitism (Serpent Flies and Dragon Flies): a melee hit that damages an organic enemy infests that stack for the battle; Cure removes it. When infested creatures die, 10% of their Health for each infesting stack, at most three, gathers in a brood; at the next activation it hatches as flies of the strongest infesting kind beside the victim, for this battle only."
 							},
 							"advanced": {
-								"description": "Defending stacks gain Melee and Ranged Resistance based on your hero’s Defense, up to 15%, and strike the first melee attacker for 75% damage while reflecting 25% of melee damage received.",
+								"description": "Also: Basilisk petrification kills part of the stack, Gorgons grow deadlier with each death stare kill, and Wyverns breed while they Hold.",
 								"effect": {
-									"status": "active",
-									"description": "Defending stacks gain Melee and Ranged Resistance based on your hero’s Defense, up to 15%, and strike the first melee attacker for 75% damage while reflecting 25% of melee damage received."
+									"status": "planned",
+									"description": "Also: Basilisk petrification kills part of the stack, Gorgons grow deadlier with each death stare kill, and Wyverns breed while they Hold."
 								},
-								"details": "Bulwark Resistance becomes 7.5% + 0.15% × Hero Defense, at most 15%; pre-emptive damage becomes 75%; the stack reflects 25% of actual melee physical damage received after reductions."
+								"details": "Living Stone (Basilisks and Greater Basilisks): when their petrification takes hold, floor(8 x Basilisks / the target's Health) creatures of the target die at once, at most 20% of the target stack, rounded up; their remains are destroyed. Death Incarnate (Gorgons and Mighty Gorgons): each creature a stack's death stare kills gives it +2% damage for the rest of the battle, up to +40%. Oviposition (Wyverns and Wyvern Monarchs): when a Wyvern stack Holds, 10% of it, at least 1, hatch at its next activation, up to half its starting number per battle. They form one new stack beside it, which cannot breed and leaves after the battle."
 							},
 							"expert": {
-								"description": "Defending stacks gain Melee and Ranged Resistance based on your hero’s Defense, up to 20%, and strike the first melee attacker for 100% damage while reflecting 50% of melee damage received.",
+								"description": "Also: Hydras regenerate every wound that kills none of them.",
 								"effect": {
-									"status": "active",
-									"description": "Defending stacks gain Melee and Ranged Resistance based on your hero’s Defense, up to 20%, and strike the first melee attacker for 100% damage while reflecting 50% of melee damage received."
+									"status": "planned",
+									"description": "Also: Hydras regenerate every wound that kills none of them."
 								},
-								"details": "Bulwark Resistance becomes 10% + 0.20% × Hero Defense, at most 20%; pre-emptive damage becomes 100%; melee reflection becomes 50%."
+								"details": "Immortal Flesh (Hydras and Chaos Hydras): after each instance of damage, the topmost surviving Hydra heals to full Health. Damage that kills no Hydra is undone; only blows large enough to kill make progress."
 							}
 						},
 						"perks": [
 							{
-								"id": "new-horizons:bulwarkOfTheMire.mireborn",
-								"name": "Mireborn",
+								"id": "new-horizons:bulwarkOfTheMire.domestication",
+								"name": "Domestication",
 								"requires": "basic",
-								"description": "On swamp or rough terrain, Bulwark grants an additional +5% Melee and Ranged Resistance.",
+								"description": "Fortress creatures cost 10% less Gold.",
 								"effect": {
-									"status": "active",
-									"description": "On swamp or rough terrain, Bulwark grants an additional +5% Melee and Ranged Resistance."
-								}
-							},
-							{
-								"id": "new-horizons:bulwarkOfTheMire.thickHide",
-								"name": "Thick Hide",
-								"requires": "basic",
-								"description": "Bulwark's damage reflection also applies to ranged physical creature damage at half its normal reflection percentage.",
-								"effect": {
-									"status": "active",
-									"description": "Bulwark's damage reflection also applies to ranged physical creature damage at half its normal reflection percentage."
-								}
-							},
-							{
-								"id": "new-horizons:bulwarkOfTheMire.bogAmbush",
-								"name": "Bog Ambush",
-								"requires": "basic",
-								"description": "Bulwark's pre-emptive attack gains +25 percentage points of normal damage, capped at 100%.",
-								"effect": {
-									"status": "active",
-									"description": "Bulwark's pre-emptive attack gains +25 percentage points of normal damage, capped at 100%."
-								}
-							},
-							{
-								"id": "new-horizons:bulwarkOfTheMire.toxicSpines",
-								"name": "Toxic Spines",
-								"requires": "basic",
-								"description": "Once per Defending stack each round, reflected melee damage poisons the attacker for three activations with increasing damage.",
-								"effect": {
-									"status": "active",
-									"description": "Once per Defending stack each round, reflected melee damage poisons the attacker for three activations with increasing damage."
+									"status": "planned",
+									"description": "Fortress creatures cost 10% less Gold."
 								},
-								"details": "Once per Defending Bulwark stack per round, the first melee attacker to suffer Bulwark reflection from that stack receives a physical Poison affliction. Base damage = max(1, floor(actual reflected HP damage / 4)). The affliction ticks on the target's next 3 real activations for base damage, floor(1.5 × base damage), and 2 × base damage. An equal- or stronger-damage reapplication replaces the affliction and restarts its duration; a weaker reapplication is ignored. Cure removes it; Dispel does not."
+								"details": "Recruiting Fortress creatures into this hero's army costs 10% less Gold. The saving is counted over everything the hero recruits, so buying creatures one at a time costs the same as buying them together. It adds to Conscription; town discounts apply afterwards."
 							},
 							{
-								"id": "new-horizons:bulwarkOfTheMire.deepBulwark",
-								"name": "Deep Bulwark",
-								"requires": "advanced",
-								"description": "A stack currently benefiting from Bulwark cannot be forcibly displaced by non-magical effects.",
+								"id": "new-horizons:bulwarkOfTheMire.healthySpecimens",
+								"name": "Healthy Specimens",
+								"requires": "basic",
+								"description": "Fortress creatures gain +10% Health.",
 								"effect": {
 									"status": "active",
-									"description": "A stack currently benefiting from Bulwark cannot be forcibly displaced by non-magical effects."
-								}
-							},
-							{
-								"id": "new-horizons:bulwarkOfTheMire.swampRenewal",
-								"name": "Swamp Renewal",
-								"requires": "advanced",
-								"description": "After Defending, surviving Bulwark stacks recover 10% of physical creature damage suffered while Defending at their next activation, without restoring casualties.",
-								"effect": {
-									"status": "active",
-									"description": "After Defending, surviving Bulwark stacks recover 10% of physical creature damage suffered while Defending at their next activation, without restoring casualties."
+									"description": "Fortress creatures gain +10% Health."
 								},
-								"details": "At the beginning of the next activation after Defending, a surviving Bulwark stack restores 10% of physical creature damage suffered while Defending; casualties are not restored."
+								"details": "Each Fortress creature gains 10% of its Health, rounded up: Gnolls +1, Lizardmen +2, Serpent and Dragon Flies +2, Basilisks +4, Gorgons and Wyverns +7, Hydras +18, Chaos Hydras +25.",
+								"effects": {
+									"healthySpecimens_gnoll": {
+										"type": "STACK_HEALTH",
+										"val": 1,
+										"valueType": "ADDITIVE_VALUE",
+										"limiters": [
+											{
+												"type": "CREATURE_TYPE_LIMITER",
+												"creature": "core:gnoll"
+											}
+										]
+									},
+									"healthySpecimens_gnollMarauder": {
+										"type": "STACK_HEALTH",
+										"val": 1,
+										"valueType": "ADDITIVE_VALUE",
+										"limiters": [
+											{
+												"type": "CREATURE_TYPE_LIMITER",
+												"creature": "core:gnollMarauder"
+											}
+										]
+									},
+									"healthySpecimens_lizardman": {
+										"type": "STACK_HEALTH",
+										"val": 2,
+										"valueType": "ADDITIVE_VALUE",
+										"limiters": [
+											{
+												"type": "CREATURE_TYPE_LIMITER",
+												"creature": "core:lizardman"
+											}
+										]
+									},
+									"healthySpecimens_lizardWarrior": {
+										"type": "STACK_HEALTH",
+										"val": 2,
+										"valueType": "ADDITIVE_VALUE",
+										"limiters": [
+											{
+												"type": "CREATURE_TYPE_LIMITER",
+												"creature": "core:lizardWarrior"
+											}
+										]
+									},
+									"healthySpecimens_serpentFly": {
+										"type": "STACK_HEALTH",
+										"val": 2,
+										"valueType": "ADDITIVE_VALUE",
+										"limiters": [
+											{
+												"type": "CREATURE_TYPE_LIMITER",
+												"creature": "core:serpentFly"
+											}
+										]
+									},
+									"healthySpecimens_fireDragonFly": {
+										"type": "STACK_HEALTH",
+										"val": 2,
+										"valueType": "ADDITIVE_VALUE",
+										"limiters": [
+											{
+												"type": "CREATURE_TYPE_LIMITER",
+												"creature": "core:fireDragonFly"
+											}
+										]
+									},
+									"healthySpecimens_basilisk": {
+										"type": "STACK_HEALTH",
+										"val": 4,
+										"valueType": "ADDITIVE_VALUE",
+										"limiters": [
+											{
+												"type": "CREATURE_TYPE_LIMITER",
+												"creature": "core:basilisk"
+											}
+										]
+									},
+									"healthySpecimens_greaterBasilisk": {
+										"type": "STACK_HEALTH",
+										"val": 4,
+										"valueType": "ADDITIVE_VALUE",
+										"limiters": [
+											{
+												"type": "CREATURE_TYPE_LIMITER",
+												"creature": "core:greaterBasilisk"
+											}
+										]
+									},
+									"healthySpecimens_gorgon": {
+										"type": "STACK_HEALTH",
+										"val": 7,
+										"valueType": "ADDITIVE_VALUE",
+										"limiters": [
+											{
+												"type": "CREATURE_TYPE_LIMITER",
+												"creature": "core:gorgon"
+											}
+										]
+									},
+									"healthySpecimens_mightyGorgon": {
+										"type": "STACK_HEALTH",
+										"val": 7,
+										"valueType": "ADDITIVE_VALUE",
+										"limiters": [
+											{
+												"type": "CREATURE_TYPE_LIMITER",
+												"creature": "core:mightyGorgon"
+											}
+										]
+									},
+									"healthySpecimens_wyvern": {
+										"type": "STACK_HEALTH",
+										"val": 7,
+										"valueType": "ADDITIVE_VALUE",
+										"limiters": [
+											{
+												"type": "CREATURE_TYPE_LIMITER",
+												"creature": "core:wyvern"
+											}
+										]
+									},
+									"healthySpecimens_wyvernMonarch": {
+										"type": "STACK_HEALTH",
+										"val": 7,
+										"valueType": "ADDITIVE_VALUE",
+										"limiters": [
+											{
+												"type": "CREATURE_TYPE_LIMITER",
+												"creature": "core:wyvernMonarch"
+											}
+										]
+									},
+									"healthySpecimens_hydra": {
+										"type": "STACK_HEALTH",
+										"val": 18,
+										"valueType": "ADDITIVE_VALUE",
+										"limiters": [
+											{
+												"type": "CREATURE_TYPE_LIMITER",
+												"creature": "core:hydra"
+											}
+										]
+									},
+									"healthySpecimens_chaosHydra": {
+										"type": "STACK_HEALTH",
+										"val": 25,
+										"valueType": "ADDITIVE_VALUE",
+										"limiters": [
+											{
+												"type": "CREATURE_TYPE_LIMITER",
+												"creature": "core:chaosHydra"
+											}
+										]
+									}
+								}
 							},
 							{
-								"id": "new-horizons:bulwarkOfTheMire.mireGrip",
-								"name": "Mire Grip",
+								"id": "new-horizons:bulwarkOfTheMire.animalInstinct",
+								"name": "Animal Instinct",
+								"requires": "basic",
+								"description": "Fortress creatures gain +2 Initiative.",
+								"effect": {
+									"status": "active",
+									"description": "Fortress creatures gain +2 Initiative."
+								},
+								"effects": {
+									"animalInstinctInitiative": {
+										"type": "STACKS_INITIATIVE_FLAT",
+										"val": 2,
+										"valueType": "ADDITIVE_VALUE",
+										"limiters": [
+											{
+												"type": "FACTION_LIMITER",
+												"faction": "fortress"
+											}
+										]
+									}
+								}
+							},
+							{
+								"id": "new-horizons:bulwarkOfTheMire.naturalVenom",
+								"name": "Natural Venom",
+								"requires": "basic",
+								"description": "Poison inflicted by your creatures deals 25% more damage.",
+								"effect": {
+									"status": "planned",
+									"description": "Poison inflicted by your creatures deals 25% more damage."
+								},
+								"details": "Stored poison applied by this hero's creatures deals 25% more damage, and Wyvern venom is 25% stronger."
+							},
+							{
+								"id": "new-horizons:bulwarkOfTheMire.frenziedAppetite",
+								"name": "Frenzied Appetite",
 								"requires": "advanced",
-								"description": "A melee attacker that damages a Bulwark stack loses 2 Speed until its next activation.",
+								"description": "Cannibalism recovers 50% more Gnolls.",
 								"effect": {
-									"status": "active",
-									"description": "A melee attacker that damages a Bulwark stack loses 2 Speed until its next activation."
-								}
+									"status": "planned",
+									"description": "Cannibalism recovers 50% more Gnolls."
+								},
+								"details": "Each organic creature that dies next to the Gnolls adds 22.5% of its Health to their feeding pool instead of 15%."
 							},
 							{
-								"id": "new-horizons:bulwarkOfTheMire.sharedCover",
-								"name": "Shared Cover",
+								"id": "new-horizons:bulwarkOfTheMire.leechingParasites",
+								"name": "Leeching Parasites",
 								"requires": "advanced",
-								"description": "Adjacent friendly stacks that are also Defending gain half of this hero's Bulwark Resistance, up to 10%.",
+								"description": "Infested enemies bleed at each activation, more for each infesting fly.",
 								"effect": {
-									"status": "active",
-									"description": "Adjacent friendly stacks that are also Defending gain half of this hero's Bulwark Resistance, up to 10%."
-								}
+									"status": "planned",
+									"description": "Infested enemies bleed at each activation, more for each infesting fly."
+								},
+								"details": "At each of its activations an infested stack takes 1 physical damage for each fly that infests it (counted at the flies' latest hit), at most 10% of its current Health."
 							},
 							{
-								"id": "new-horizons:bulwarkOfTheMire.immovable",
-								"name": "Immovable",
-								"requires": "expert",
-								"description": "While Defending, each Bulwark stack gains +10% Melee and Ranged Resistance against the first creature attack it receives each round.",
+								"id": "new-horizons:bulwarkOfTheMire.lethalSecretions",
+								"name": "Lethal Secretions",
+								"requires": "advanced",
+								"description": "Living Stone kills 25% more creatures.",
 								"effect": {
-									"status": "active",
-									"description": "While Defending, each Bulwark stack gains +10% Melee and Ranged Resistance against the first creature attack it receives each round."
-								}
+									"status": "planned",
+									"description": "Living Stone kills 25% more creatures."
+								},
+								"details": "Living Stone kills 25% more creatures before its limit of 20% of the target stack applies."
 							},
 							{
-								"id": "new-horizons:bulwarkOfTheMire.vengefulMire",
-								"name": "Vengeful Mire",
-								"requires": "expert",
-								"description": "Increase Bulwark's melee damage-reflection percentage by +25 percentage points, to a maximum of 75%.",
+								"id": "new-horizons:bulwarkOfTheMire.prolificBrood",
+								"name": "Prolific Brood",
+								"requires": "advanced",
+								"description": "Oviposition hatches 50% more Wyverns.",
 								"effect": {
-									"status": "active",
-									"description": "Increase Bulwark's melee damage-reflection percentage by +25 percentage points, to a maximum of 75%."
-								}
+									"status": "planned",
+									"description": "Oviposition hatches 50% more Wyverns."
+								},
+								"details": "Oviposition hatches 15% of the Wyvern stack instead of 10%, up to three quarters of its starting number per battle."
+							},
+							{
+								"id": "new-horizons:bulwarkOfTheMire.patientStalkers",
+								"name": "Patient Stalkers",
+								"requires": "expert",
+								"description": "Fortress creatures Hold even after moving.",
+								"effect": {
+									"status": "planned",
+									"description": "Fortress creatures Hold even after moving."
+								},
+								"details": "When a Fortress creature Defends after moving, it Holds instead: hold-your-ground effects, such as Oviposition, apply as if it had not moved."
+							},
+							{
+								"id": "new-horizons:bulwarkOfTheMire.survivalOfTheFittest",
+								"name": "Survival of the Fittest",
+								"requires": "expert",
+								"description": "After victory, recover 20% of fallen Fortress creatures.",
+								"effect": {
+									"status": "planned",
+									"description": "After victory, recover 20% of fallen Fortress creatures."
+								},
+								"details": "After a victory, 20% of this hero's fallen Fortress creatures return, rounded down separately for each creature type, to the stacks that lost them. Summoned and hatched creatures do not count."
 							}
 						]
 					},
@@ -15177,7 +15358,7 @@
 			}
 		},
 		"bulwarkOfTheMire": {
-			"name": "Bulwark of the Mire",
+			"name": "Handling of Hazardous Beasts",
 			"specialty": [],
 			"tags": {
 				"special": true
@@ -15187,7 +15368,7 @@
 				"magic": 0
 			},
 			"basic": {
-				"description": "Defending stacks gain Melee and Ranged Resistance based on your hero’s Defense, up to 10%, and strike the first melee attacker for 50% damage.",
+				"description": "Gnolls feed on the fallen, Lizardmen shed their tails to escape once, and Dragon Flies infest their prey.",
 				"images": {
 					"small": "NH_bulwarkOfTheMire_rankart_v2_basic_small.png",
 					"medium": "NH_bulwarkOfTheMire_rankart_v2_basic_medium.png",
@@ -15203,7 +15384,7 @@
 				}
 			},
 			"advanced": {
-				"description": "Defending stacks gain Melee and Ranged Resistance based on your hero’s Defense, up to 15%, and strike the first melee attacker for 75% damage while reflecting 25% of melee damage received.",
+				"description": "Also: Basilisk petrification kills part of the stack, Gorgons grow deadlier with each death stare kill, and Wyverns breed while they Hold.",
 				"images": {
 					"small": "NH_bulwarkOfTheMire_rankart_v2_advanced_small.png",
 					"medium": "NH_bulwarkOfTheMire_rankart_v2_advanced_medium.png",
@@ -15219,7 +15400,7 @@
 				}
 			},
 			"expert": {
-				"description": "Defending stacks gain Melee and Ranged Resistance based on your hero’s Defense, up to 20%, and strike the first melee attacker for 100% damage while reflecting 50% of melee damage received.",
+				"description": "Also: Hydras regenerate every wound that kills none of them.",
 				"images": {
 					"small": "NH_bulwarkOfTheMire_rankart_v2_expert_small.png",
 					"medium": "NH_bulwarkOfTheMire_rankart_v2_expert_medium.png",
