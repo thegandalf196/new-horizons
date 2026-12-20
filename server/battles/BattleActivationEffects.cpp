@@ -13,6 +13,7 @@
 #include "../../lib/battle/IBattleState.h"
 #include "../../lib/battle/NewHorizonsCombatSkills.h"
 #include "../../lib/battle/NewHorizonsBulwark.h"
+#include "../../lib/battle/PhysicalPoison.h"
 #include "../../lib/battle/NewHorizonsElementalAttunement.h"
 #include "../../lib/spells/NewHorizonsMagic.h"
 #include "../../lib/spells/HydrasVitalityIdentity.h"
@@ -127,7 +128,7 @@ void applyExistingRecovery(CGameHandler * gameHandler, const CBattleInfoCallback
 void applyPhysicalPoison(CGameHandler * gameHandler, const CBattleInfoCallback & battle, const CStack * creatureStack,
 	std::shared_ptr<battle::CUnitState> & state)
 {
-	const int64_t rawPoisonTick = newHorizonsBulwark::physicalPoisonTickDamage(state.get());
+	const int64_t rawPoisonTick = physicalPoison::tickDamage(state.get());
 	int64_t poisonTick = rawPoisonTick;
 	if(state && (state->physicalPoisonSpellOrigin() == BattleSide::ATTACKER
 		|| state->physicalPoisonSpellOrigin() == BattleSide::DEFENDER))
@@ -141,7 +142,7 @@ void applyPhysicalPoison(CGameHandler * gameHandler, const CBattleInfoCallback &
 		const int64_t guardianSpiritBefore = state->guardianSpiritHitPoints;
 		const auto poisonSourceStackId = state->physicalPoisonSourceStackId;
 		const auto spellOrigin = state->physicalPoisonSpellOrigin();
-		newHorizonsBulwark::advancePhysicalPoison(state.get());
+		physicalPoison::advance(state.get());
 		BattleStackAttacked hit;
 		hit.attackerID = poisonSourceStackId >= 0
 			? static_cast<ui32>(poisonSourceStackId) : creatureStack->unitId();
@@ -157,7 +158,7 @@ void applyPhysicalPoison(CGameHandler * gameHandler, const CBattleInfoCallback &
 			? std::max<int64_t>(0, poisonTick - guardianSpiritAbsorbed) : 0;
 		if(!state->alive())
 		{
-			newHorizonsBulwark::clearPhysicalPoison(state.get());
+			physicalPoison::clear(state.get());
 			hit.newState.data = state->save();
 		}
 		StacksInjured injury;

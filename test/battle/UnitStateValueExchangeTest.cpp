@@ -18,7 +18,7 @@
 #include "../../lib/battle/UnitStateValueFields.h"
 #include "../../lib/bonuses/ProjectedBonusView.h"
 #include "../../lib/battle/StackInitializationReceipts.h"
-#include "../../lib/battle/NewHorizonsBulwark.h"
+#include "../../lib/battle/PhysicalPoison.h"
 #include "../../lib/spells/NewHorizonsPurify.h"
 #include "../../lib/CStack.h"
 #include "../../lib/ScopeGuard.h"
@@ -305,11 +305,11 @@ TEST_F(UnitStateValueExchangeTest, PassiveFactionReceiptsSurviveNativeRebindingA
 
 TEST_F(UnitStateValueExchangeTest, PoisonReplacementAndPurifyClearOnlySuccessfulSpellProvenance)
 {
-	ASSERT_TRUE(newHorizonsBulwark::applyPhysicalPoison(&first, 10, -1));
+	ASSERT_TRUE(physicalPoison::apply(&first, 10, -1));
 	first.physicalPoisonSpellSide = BattleSide::DEFENDER;
-	EXPECT_FALSE(newHorizonsBulwark::applyPhysicalPoison(&first, 5, 8));
+	EXPECT_FALSE(physicalPoison::apply(&first, 5, 8));
 	EXPECT_EQ(first.physicalPoisonSpellOrigin(), BattleSide::DEFENDER);
-	EXPECT_TRUE(newHorizonsBulwark::applyPhysicalPoison(&first, 10, 8));
+	EXPECT_TRUE(physicalPoison::apply(&first, 10, 8));
 	EXPECT_EQ(first.physicalPoisonSpellOrigin(), BattleSide::NONE);
 	first.physicalPoisonSpellSide = BattleSide::ATTACKER;
 	EXPECT_TRUE(newHorizonsPurify::clearPhysicalPoison(&first));

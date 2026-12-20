@@ -30,7 +30,7 @@
 #include "../../../lib/spells/NewHorizonsMagic.h"
 #include "../../../lib/spells/NewHorizonsSpellAvailability.h"
 #include "../../../lib/spells/NewHorizonsSorcery.h"
-#include "../../../lib/battle/NewHorizonsBulwark.h"
+#include "../../../lib/battle/PhysicalPoison.h"
 #include "../../../lib/battle/NewHorizonsFrozen.h"
 #include "../../../lib/battle/NewHorizonsPuppetMaster.h"
 #include "../../../lib/networkPacks/SetStackEffect.h"
@@ -979,7 +979,7 @@ TEST_F(NewHorizonsCureTest, V3PoisonUsesTheComposedSchoolAndSpellcraftCoefficien
 	EXPECT_EQ(poisonEnemy->physicalPoisonBaseDamage, 83);
 	EXPECT_EQ(poisonEnemy->physicalPoisonActivationsRemaining, 3);
 	EXPECT_EQ(poisonEnemy->physicalPoisonSourceStackId, -1);
-	EXPECT_EQ(newHorizonsBulwark::physicalPoisonTickDamage(poisonEnemy->acquireState().get()), 83);
+	EXPECT_EQ(physicalPoison::tickDamage(poisonEnemy->acquireState().get()), 83);
 	EXPECT_TRUE(poisonEnemy->getBonuses(Selector::source(BonusSource::SPELL_EFFECT,
 		BonusSourceID(poison)))->empty());
 	EXPECT_EQ(poisonEnemy->getAvailableHealth(), healthBefore);

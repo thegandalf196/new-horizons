@@ -7,7 +7,7 @@
 #include "../../lib/CStack.h"
 #include "../../lib/battle/BattleInfo.h"
 #include "../../lib/battle/NewHorizonsFocusMagic.h"
-#include "../../lib/battle/NewHorizonsBulwark.h"
+#include "../../lib/battle/PhysicalPoison.h"
 #include "../../lib/battle/tentActions/TentMultiTargetPlan.h"
 #include "../../lib/battle/CPlayerBattleCallback.h"
 #include "../../lib/callback/CBattleCallback.h"
@@ -456,7 +456,7 @@ TEST_F(HorizonsSupportMachineTest, LizardmenWithAVenomCauldronPoisonAFreshTarget
 	auto * shooter = addStack(BattleSide::ATTACKER, creatureByName("core:lizardman"), BattleHex(4, 5), 40);
 	auto * poisoned = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(7, 4), 100);
 	auto * fresh = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(7, 6), 100);
-	ASSERT_TRUE(newHorizonsBulwark::applyPhysicalPoison(poisoned, 150, shooter->unitId()));
+	ASSERT_TRUE(physicalPoison::apply(poisoned, 150, shooter->unitId()));
 	ASSERT_TRUE(battle()->battleCanShootAction(shooter, poisoned->getPosition()));
 	ASSERT_TRUE(battle()->battleCanShootAction(shooter, fresh->getPosition()));
 	const auto previousHP = fresh->getAvailableHealth();

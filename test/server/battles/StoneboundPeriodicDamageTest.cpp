@@ -5,7 +5,7 @@
 #include "../../../lib/GameConstants.h"
 #include "../../../lib/battle/NewHorizonsElementalAttunement.h"
 #include "../../../lib/battle/NewHorizonsCommandResources.h"
-#include "../../../lib/battle/NewHorizonsBulwark.h"
+#include "../../../lib/battle/PhysicalPoison.h"
 #include "../../../lib/modding/CModHandler.h"
 #include "../../../lib/networkPacks/SetStackEffect.h"
 #include "../../../server/battles/BattleActivationEffects.h"
@@ -82,7 +82,7 @@ protected:
 	void applyCreaturePoison(int base)
 	{
 		auto state = victim->acquireState();
-		ASSERT_TRUE(newHorizonsBulwark::applyPhysicalPoison(state.get(), base, actor->unitId()));
+		ASSERT_TRUE(physicalPoison::apply(state.get(), base, actor->unitId()));
 		BattleUnitsChanged update; update.battleID = BattleID(0);
 		update.changedStacks.emplace_back(victim->unitId(), UnitChanges::EOperation::UPDATE);
 		update.changedStacks.back().data = state->save();

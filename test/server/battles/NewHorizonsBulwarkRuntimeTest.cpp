@@ -11,6 +11,7 @@
 #include "../../../lib/StartInfo.h"
 #include "../../../lib/bonuses/Bonus.h"
 #include "../../../lib/battle/NewHorizonsBulwark.h"
+#include "../../../lib/battle/PhysicalPoison.h"
 #include "../../../lib/filesystem/ResourcePath.h"
 #include "../../../lib/mapObjects/CGHeroInstance.h"
 #include "../../../lib/modding/CModHandler.h"
@@ -497,7 +498,7 @@ TEST_F(NewHorizonsBulwarkPerkRuntimeTest, ToxicSpinesPoisonsTheFirstReflectedMel
 	ASSERT_TRUE(attack(attacker, defender->getPosition()));
 	const auto actualReflectedLoss = attackerHealthBefore - attacker->getAvailableHealth();
 	ASSERT_GT(actualReflectedLoss, 0);
-	const auto poisonBase = newHorizonsBulwark::toxicSpinesPoisonBase(actualReflectedLoss);
+	const auto poisonBase = physicalPoison::baseFromHealthLoss(actualReflectedLoss);
 	EXPECT_EQ(attacker->physicalPoisonBaseDamage, poisonBase);
 	EXPECT_EQ(attacker->physicalPoisonActivationsRemaining, 3);
 	EXPECT_EQ(attacker->physicalPoisonSourceStackId, static_cast<int32_t>(defender->unitId()));
@@ -514,28 +515,28 @@ TEST_F(NewHorizonsBulwarkPerkRuntimeTest, PhysicalPoisonRefreshesOnlyForEqualOrG
 	startBattle();
 	auto * stack = addStack(BattleSide::DEFENDER, creatureByName("core:angel"), BattleHex(rightHex), 10);
 	auto state = stack->acquireState();
-	EXPECT_TRUE(newHorizonsBulwark::applyPhysicalPoison(state.get(), 5, 7));
-	EXPECT_EQ(newHorizonsBulwark::physicalPoisonTickDamage(state.get()), 5);
-	newHorizonsBulwark::advancePhysicalPoison(state.get());
-	EXPECT_EQ(newHorizonsBulwark::physicalPoisonTickDamage(state.get()), 7);
-	EXPECT_FALSE(newHorizonsBulwark::applyPhysicalPoison(state.get(), 4, 8));
+	EXPECT_TRUE(physicalPoison::apply(state.get(), 5, 7));
+	EXPECT_EQ(physicalPoison::tickDamage(state.get()), 5);
+	physicalPoison::advance(state.get());
+	EXPECT_EQ(physicalPoison::tickDamage(state.get()), 7);
+	EXPECT_FALSE(physicalPoison::apply(state.get(), 4, 8));
 	EXPECT_EQ(state->physicalPoisonActivationsRemaining, 2);
-	EXPECT_TRUE(newHorizonsBulwark::applyPhysicalPoison(state.get(), 5, 9));
+	EXPECT_TRUE(physicalPoison::apply(state.get(), 5, 9));
 	EXPECT_EQ(state->physicalPoisonActivationsRemaining, 3);
 	EXPECT_EQ(state->physicalPoisonSourceStackId, 9);
-	newHorizonsBulwark::advancePhysicalPoison(state.get());
-	newHorizonsBulwark::advancePhysicalPoison(state.get());
-	EXPECT_EQ(newHorizonsBulwark::physicalPoisonTickDamage(state.get()), 10);
-	newHorizonsBulwark::advancePhysicalPoison(state.get());
+	physicalPoison::advance(state.get());
+	physicalPoison::advance(state.get());
+	EXPECT_EQ(physicalPoison::tickDamage(state.get()), 10);
+	physicalPoison::advance(state.get());
 	EXPECT_EQ(state->physicalPoisonBaseDamage, 0);
 	EXPECT_EQ(state->physicalPoisonSourceStackId, -1);
 
-	EXPECT_TRUE(newHorizonsBulwark::applyPhysicalPoison(state.get(), 10, 4));
-	EXPECT_TRUE(newHorizonsBulwark::applyPhysicalPoison(state.get(), 20, 5));
+	EXPECT_TRUE(physicalPoison::apply(state.get(), 10, 4));
+	EXPECT_TRUE(physicalPoison::apply(state.get(), 20, 5));
 	EXPECT_EQ(state->physicalPoisonBaseDamage, 20);
 	EXPECT_EQ(state->physicalPoisonActivationsRemaining, 3);
-	newHorizonsBulwark::clearPhysicalPoison(state.get());
-	EXPECT_EQ(newHorizonsBulwark::physicalPoisonTickDamage(state.get()), 0);
+	physicalPoison::clear(state.get());
+	EXPECT_EQ(physicalPoison::tickDamage(state.get()), 0);
 }
 
 TEST_F(NewHorizonsBulwarkPerkRuntimeTest, PhysicalPoisonTicksOnTheNextRealStackActivation)
@@ -545,7 +546,7 @@ TEST_F(NewHorizonsBulwarkPerkRuntimeTest, PhysicalPoisonTicksOnTheNextRealStackA
 	auto * poisoned = addStack(BattleSide::ATTACKER, creatureByName("core:phoenix"), BattleHex(leftHex), 10);
 	const auto healthBefore = poisoned->getAvailableHealth();
 	auto state = poisoned->acquireState();
-	ASSERT_TRUE(newHorizonsBulwark::applyPhysicalPoison(state.get(), 7,
+	ASSERT_TRUE(physicalPoison::apply(state.get(), 7,
 		static_cast<int32_t>(poisoned->unitId())));
 	BattleUnitsChanged update;
 	update.battleID = BattleID(0);
@@ -569,7 +570,7 @@ TEST_F(NewHorizonsBulwarkPerkRuntimeTest, PhysicalPoisonTicksOnAnAutomaticCreatu
 	makeAutomaticallyControlled(poisoned);
 	const auto healthBefore = poisoned->getAvailableHealth();
 	auto state = poisoned->acquireState();
-	ASSERT_TRUE(newHorizonsBulwark::applyPhysicalPoison(state.get(), 7,
+	ASSERT_TRUE(physicalPoison::apply(state.get(), 7,
 		static_cast<int32_t>(poisoned->unitId())));
 	BattleUnitsChanged update;
 	update.battleID = BattleID(0);
@@ -601,7 +602,7 @@ TEST_F(NewHorizonsBulwarkPerkRuntimeTest, LethalPhysicalPoisonStopsAnAutomaticCr
 	makeAutomaticallyControlled(poisoned);
 	setAvailableHealth(poisoned, 1);
 	auto state = poisoned->acquireState();
-	ASSERT_TRUE(newHorizonsBulwark::applyPhysicalPoison(state.get(), 5,
+	ASSERT_TRUE(physicalPoison::apply(state.get(), 5,
 		static_cast<int32_t>(poisoned->unitId())));
 	BattleUnitsChanged update;
 	update.battleID = BattleID(0);
@@ -629,7 +630,7 @@ TEST_F(NewHorizonsBulwarkPerkRuntimeTest, LethalPhysicalPoisonTickSavesTheConsum
 	auto * enemy = addStack(BattleSide::DEFENDER, creatureByName("core:peasant"), BattleHex(rightHex), 1);
 	setAvailableHealth(poisoned, 1);
 	auto state = poisoned->acquireState();
-	ASSERT_TRUE(newHorizonsBulwark::applyPhysicalPoison(state.get(), 5, static_cast<int32_t>(enemy->unitId())));
+	ASSERT_TRUE(physicalPoison::apply(state.get(), 5, static_cast<int32_t>(enemy->unitId())));
 	BattleUnitsChanged update;
 	update.battleID = BattleID(0);
 	UnitChanges change(poisoned->unitId(), UnitChanges::EOperation::UPDATE);

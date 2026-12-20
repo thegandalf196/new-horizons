@@ -11,6 +11,7 @@
 #include "IBattleState.h"
 #include "NewHorizonsArchery.h"
 #include "NewHorizonsBulwark.h"
+#include "PhysicalPoison.h"
 #include "NewHorizonsElementalTides.h"
 #include "NewHorizonsCombatSkills.h"
 #include "NewHorizonsForestAmbush.h"
@@ -235,7 +236,7 @@ bool applyToxicSpines(const CBattleInfoCallback & battle, battle::CUnitState & a
 	battle::CUnitState & defender, int64_t reflectedLoss)
 {
 	defender.bulwarkToxicSpinesRound = battle.battleGetRound();
-	if(!newHorizonsBulwark::applyPhysicalPoison(&attacker, newHorizonsBulwark::toxicSpinesPoisonBase(reflectedLoss),
+	if(!physicalPoison::apply(&attacker, physicalPoison::baseFromHealthLoss(reflectedLoss),
 		static_cast<int32_t>(defender.unitId())))
 		return false;
 	attacker.physicalPoisonDescriptor = creatureAbility::nativeAffliction(creatureAbility::Native::PHYSICAL_POISON,

@@ -4,7 +4,7 @@
 #include "BattleAttackInfo.h"
 #include "CBattleInfoCallback.h"
 #include "CUnitState.h"
-#include "NewHorizonsBulwark.h"
+#include "PhysicalPoison.h"
 #include "NewHorizonsCombatSkills.h"
 #include "NewHorizonsDungeonCreatureSpecialties.h"
 #include "../CCreatureHandler.h"
@@ -50,12 +50,12 @@ std::optional<Plan> prepare(const CBattleInfoCallback & battle, const BattleAtta
 	if(attack.attacker->unitId() > static_cast<uint32_t>(std::numeric_limits<int32_t>::max()))
 		throw std::runtime_error("Toxic Sting source exceeds physical Poison provenance range");
 	return Plan{attack.attacker->unitId(), attack.defender->unitId(), chance,
-		newHorizonsBulwark::toxicSpinesPoisonBase(primaryBodyHealthLoss)};
+		physicalPoison::baseFromHealthLoss(primaryBodyHealthLoss)};
 }
 bool apply(const Plan & plan, battle::CUnitState & target)
 {
 	if(plan.target != target.unitId() || !livingTarget(target))
 		return false;
-	return newHorizonsBulwark::applyPhysicalPoison(&target, plan.baseDamage, static_cast<int32_t>(plan.source));
+	return physicalPoison::apply(&target, plan.baseDamage, static_cast<int32_t>(plan.source));
 }
 }

@@ -5,7 +5,7 @@
 #include "../battle/CBattleInfoCallback.h"
 #include "../battle/IBattleState.h"
 #include "../battle/CUnitState.h"
-#include "../battle/NewHorizonsBulwark.h"
+#include "../battle/PhysicalPoison.h"
 #include "../networkPacks/SetStackEffect.h"
 #include "../networkPacks/PacksForClientBattle.h"
 #include "../texts/MetaString.h"
@@ -109,7 +109,7 @@ void applyRemoval(ServerCallback & server, const CBattleInfoCallback & battle,
 	if(clearStoredPoison)
 	{
 		auto state = unit.acquireState();
-		newHorizonsBulwark::clearPhysicalPoison(state.get());
+		physicalPoison::clear(state.get());
 		BattleUnitsChanged changed;
 		changed.battleID = battle.getBattle()->getBattleID();
 		UnitChanges update(unit.unitId(), UnitChanges::EOperation::UPDATE);

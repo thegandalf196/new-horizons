@@ -15,7 +15,7 @@
 #include "../../../lib/spells/CSpell.h"
 #include "../../../lib/spells/BattleSpellMechanics.h"
 #include "../../../lib/spells/SpellEffectPreview.h"
-#include "../../../lib/battle/NewHorizonsBulwark.h"
+#include "../../../lib/battle/PhysicalPoison.h"
 #include "../../../lib/battle/NewHorizonsPuppetMaster.h"
 #include "../../../lib/battle/NewHorizonsPlague.h"
 #include "../../../lib/battle/NewHorizonsSoulChain.h"
@@ -312,15 +312,15 @@ TEST_F(ElementalAttunementCombatTest, PhysicalHeroPoisonCapturesConduitButCreatu
 	auto heroPoison = target->acquireState();
 	for(const int64_t expected : {23, 34, 46})
 	{
-		EXPECT_EQ(newHorizonsBulwark::physicalPoisonTickDamage(heroPoison.get()), expected);
-		newHorizonsBulwark::advancePhysicalPoison(heroPoison.get());
+		EXPECT_EQ(physicalPoison::tickDamage(heroPoison.get()), expected);
+		physicalPoison::advance(heroPoison.get());
 	}
 	EXPECT_EQ(heroPoison->physicalPoisonBaseDamage, 0);
 	auto creaturePoison = target->acquireState();
-	newHorizonsBulwark::clearPhysicalPoison(creaturePoison.get());
-	ASSERT_TRUE(newHorizonsBulwark::applyPhysicalPoison(creaturePoison.get(), 20, 7));
+	physicalPoison::clear(creaturePoison.get());
+	ASSERT_TRUE(physicalPoison::apply(creaturePoison.get(), 20, 7));
 	EXPECT_EQ(creaturePoison->physicalPoisonSpellOrigin(), BattleSide::NONE);
-	EXPECT_EQ(newHorizonsBulwark::physicalPoisonTickDamage(creaturePoison.get()), 20);
+	EXPECT_EQ(physicalPoison::tickDamage(creaturePoison.get()), 20);
 	EXPECT_EQ(battle()->getElementalAttunementMask(BattleSide::ATTACKER), 0);
 }
 

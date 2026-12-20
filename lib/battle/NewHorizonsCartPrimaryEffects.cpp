@@ -8,7 +8,7 @@
 #include "NewHorizonsCombatSkills.h"
 #include "NewHorizonsMagicalAbilityDamage.h"
 #include "NewHorizonsToxicSting.h"
-#include "NewHorizonsBulwark.h"
+#include "PhysicalPoison.h"
 #include <algorithm>
 
 namespace newHorizonsCartEffects
@@ -63,7 +63,7 @@ int64_t hellforgeDamage(const CBattleInfoCallback & battle, const battle::Unit &
 bool applyPoison(battle::CUnitState & target, const PrimaryHit & prepared, PlayerColor sourceOwner)
 {
 	if(prepared.poison <= 0 || target.unitId() != prepared.target || !newHorizonsToxicSting::livingTarget(target)
-		|| prepared.poison < newHorizonsBulwark::physicalPoisonTickDamage(&target))
+		|| prepared.poison < physicalPoison::tickDamage(&target))
 		return false;
 	if(prepared.source > static_cast<uint32_t>(std::numeric_limits<int32_t>::max()))
 		throw std::runtime_error("Equipment Poison source exceeds unit identity range");

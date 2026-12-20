@@ -5,6 +5,7 @@
 #include "StdInc.h"
 
 #include "../../../lib/battle/NewHorizonsBulwark.h"
+#include "../../../lib/battle/PhysicalPoison.h"
 
 TEST(NewHorizonsBulwarkRules, RankFormulasUseExactBasisPoints)
 {
@@ -103,8 +104,8 @@ TEST(NewHorizonsBulwarkRules, ReflectedDamageUsesActualHealthLossAndClampsItsPer
 
 TEST(NewHorizonsBulwarkRules, ToxicSpinesPoisonBaseUsesAQuarterAndMinimumOneAfterAnyReflection)
 {
-	EXPECT_EQ(newHorizonsBulwark::toxicSpinesPoisonBase(0), 0);
-	EXPECT_EQ(newHorizonsBulwark::toxicSpinesPoisonBase(1), 1);
-	EXPECT_EQ(newHorizonsBulwark::toxicSpinesPoisonBase(3), 1);
-	EXPECT_EQ(newHorizonsBulwark::toxicSpinesPoisonBase(8), 2);
+	EXPECT_EQ(physicalPoison::baseFromHealthLoss(0), 0);
+	EXPECT_EQ(physicalPoison::baseFromHealthLoss(1), 1);
+	EXPECT_EQ(physicalPoison::baseFromHealthLoss(3), 1);
+	EXPECT_EQ(physicalPoison::baseFromHealthLoss(8), 2);
 }

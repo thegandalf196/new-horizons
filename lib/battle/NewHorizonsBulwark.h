@@ -55,9 +55,4 @@ DLL_LINKAGE int resistanceBasisPoints(int rank, int heroDefense);
 /// Consume accumulated Defend damage and heal only the surviving unit's current HP.
 DLL_LINKAGE int64_t applySwampRenewal(battle::CUnitState * stack, const CGHeroInstance * hero);
 DLL_LINKAGE int64_t reflectedDamage(int64_t actualHealthLoss, int reflectionBasisPoints);
-DLL_LINKAGE int64_t toxicSpinesPoisonBase(int64_t actualReflectedHealthLoss);
-DLL_LINKAGE bool applyPhysicalPoison(battle::CUnitState * target, int64_t baseDamage, int32_t sourceStackId);
-DLL_LINKAGE int64_t physicalPoisonTickDamage(const battle::CUnitState * target);
-DLL_LINKAGE void advancePhysicalPoison(battle::CUnitState * target);
-DLL_LINKAGE void clearPhysicalPoison(battle::CUnitState * target);
 }

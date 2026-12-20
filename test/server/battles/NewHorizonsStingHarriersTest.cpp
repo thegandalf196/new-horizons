@@ -12,7 +12,7 @@
 #include "../../../lib/battle/BattleLayout.h"
 #include "../../../lib/battle/BattleAttackInfo.h"
 #include "../../../lib/battle/CPlayerBattleCallback.h"
-#include "../../../lib/battle/NewHorizonsBulwark.h"
+#include "../../../lib/battle/PhysicalPoison.h"
 #include "../../../lib/battle/NewHorizonsGnollHarriers.h"
 #include "../../../lib/battle/NewHorizonsToxicSting.h"
 #include "../../../lib/battle/NewHorizonsDungeonCreatureSpecialties.h"
@@ -172,15 +172,15 @@ TEST_F(NewHorizonsStingHarriersTest, SyncaUsesCapturedTwentyPercentAndOrdinaryRe
 	const auto plan = sting::prepare(*battle(), hit, 19); ASSERT_TRUE(plan);
 	EXPECT_EQ(plan->chancePercent, 20); EXPECT_EQ(plan->baseDamage, 4);
 	auto state = victim->acquireState(); ASSERT_TRUE(sting::apply(*plan, *state));
-	EXPECT_EQ(newHorizonsBulwark::physicalPoisonTickDamage(state.get()), 4);
-	newHorizonsBulwark::advancePhysicalPoison(state.get());
-	EXPECT_EQ(newHorizonsBulwark::physicalPoisonTickDamage(state.get()), 6);
+	EXPECT_EQ(physicalPoison::tickDamage(state.get()), 4);
+	physicalPoison::advance(state.get());
+	EXPECT_EQ(physicalPoison::tickDamage(state.get()), 6);
 	EXPECT_TRUE(sting::apply(*plan, *state)); EXPECT_EQ(state->physicalPoisonActivationsRemaining, 3);
 	auto weaker = *plan; weaker.baseDamage = 3;
 	EXPECT_FALSE(sting::apply(weaker, *state)); EXPECT_EQ(state->physicalPoisonBaseDamage, 4);
-	newHorizonsBulwark::advancePhysicalPoison(state.get()); newHorizonsBulwark::advancePhysicalPoison(state.get());
-	EXPECT_EQ(newHorizonsBulwark::physicalPoisonTickDamage(state.get()), 8);
-	newHorizonsBulwark::clearPhysicalPoison(state.get()); EXPECT_EQ(state->physicalPoisonActivationsRemaining, 0);
+	physicalPoison::advance(state.get()); physicalPoison::advance(state.get());
+	EXPECT_EQ(physicalPoison::tickDamage(state.get()), 8);
+	physicalPoison::clear(state.get()); EXPECT_EQ(state->physicalPoisonActivationsRemaining, 0);
 }
 TEST_F(NewHorizonsStingHarriersTest, SyncaRejectsNonlivingZeroBodyAndNonordinaryPrimaryFacts)
 {

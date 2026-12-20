@@ -12,7 +12,7 @@
 #include "../../../lib/battle/CPlayerBattleCallback.h"
 #include "../../../lib/battle/NewHorizonsConfusionControl.h"
 #include "../../../lib/battle/NewHorizonsConfusionResolution.h"
-#include "../../../lib/battle/NewHorizonsBulwark.h"
+#include "../../../lib/battle/PhysicalPoison.h"
 #include "../../../lib/bonuses/BonusParameters.h"
 #include "../../../lib/modding/CModHandler.h"
 #include "../../../lib/networkPacks/SetStackEffect.h"
@@ -365,7 +365,7 @@ TEST_F(NewHorizonsConfusionApplicationTest, StartupPoisonDeathConsumesPendingWit
 	history(battle::ConfusionBehavior::ATTACK);
 	ASSERT_TRUE(cast(confusion(), target));
 	auto state = target->acquireState();
-	ASSERT_TRUE(newHorizonsBulwark::applyPhysicalPoison(state.get(), 100, friendly->unitId()));
+	ASSERT_TRUE(physicalPoison::apply(state.get(), 100, friendly->unitId()));
 	BattleUnitsChanged poison;
 	poison.battleID = BattleID(0);
 	UnitChanges change(target->unitId(), UnitChanges::EOperation::UPDATE);
@@ -387,7 +387,7 @@ TEST_F(NewHorizonsConfusionApplicationTest, ManaDrainAndPhysicalPoisonRunOnceOnF
 	target->addNewBonus(std::make_shared<Bonus>(BonusDuration::ONE_BATTLE, BonusType::MANA_DRAIN,
 		BonusSource::OTHER, 7, BonusSourceID()));
 	auto state = target->acquireState();
-	ASSERT_TRUE(newHorizonsBulwark::applyPhysicalPoison(state.get(), 2, friendly->unitId()));
+	ASSERT_TRUE(physicalPoison::apply(state.get(), 2, friendly->unitId()));
 	BattleUnitsChanged poison;
 	poison.battleID = BattleID(0);
 	UnitChanges change(target->unitId(), UnitChanges::EOperation::UPDATE);
