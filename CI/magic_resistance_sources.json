@@ -1954,6 +1954,11 @@
 				"status": "outside",
 				"reason": "refresh of an effect already applied: the larger duration is kept, the reduced one was decided when it was applied"
 			},
+			"lib/combatScripts/nativeEvents/NativeAttackEvents.cpp": {
+				"count": 1,
+				"status": "outside",
+				"reason": "Death Incarnate's battle-long damage premium on the Gorgons themselves; Magic Resistance shrinks only hostile effects"
+			},
 			"lib/combatScripts/nativeEvents/NativeEventCommon.h": {
 				"count": 1,
 				"status": "outside",
