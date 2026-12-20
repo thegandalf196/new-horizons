@@ -9,7 +9,7 @@
 #include "../../../server/battles/BattleCartIgnition.h"
 #include "../../../lib/battle/NewHorizonsSupportEquipment.h"
 #include "../../../lib/battle/SupportMachineMarkers.h"
-#include "../../../lib/battle/NewHorizonsBulwark.h"
+#include "../../../lib/battle/PhysicalPoison.h"
 #include "../../../lib/battle/BattleAttackInfo.h"
 #include "../../../lib/battle/CUnitState.h"
 #include "../../../lib/battle/ProjectedUnitEnvironmentState.h"
@@ -320,11 +320,11 @@ TEST_F(CartIntegration, CauldronPoisonAppliesOnlyToLizardmenAndWeakerApplication
 	auto poisoned = battle()->battleGetUnitByID(id)->acquireState();
 	ASSERT_TRUE(poisoned->equipmentPoison);
 	EXPECT_EQ(poisoned->physicalPoisonActivationsRemaining, 2);
-	EXPECT_EQ(newHorizonsBulwark::physicalPoisonTickDamage(poisoned.get()), 8);
-	newHorizonsBulwark::advancePhysicalPoison(poisoned.get());
-	EXPECT_EQ(newHorizonsBulwark::physicalPoisonTickDamage(poisoned.get()), 8);
-	newHorizonsBulwark::advancePhysicalPoison(poisoned.get());
-	EXPECT_EQ(newHorizonsBulwark::physicalPoisonTickDamage(poisoned.get()), 0);
+	EXPECT_EQ(physicalPoison::tickDamage(poisoned.get()), 8);
+	physicalPoison::advance(poisoned.get());
+	EXPECT_EQ(physicalPoison::tickDamage(poisoned.get()), 8);
+	physicalPoison::advance(poisoned.get());
+	EXPECT_EQ(physicalPoison::tickDamage(poisoned.get()), 0);
 	EXPECT_FALSE(poisoned->equipmentPoison);
 	newHorizonsCartEffects::PrimaryHit weaker;
 	weaker.source = archer->unitId();

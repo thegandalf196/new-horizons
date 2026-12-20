@@ -21,6 +21,7 @@
 #include "../../../lib/GameSettings.h"
 #include "../../../lib/battle/CPlayerBattleCallback.h"
 #include "../../../lib/battle/NewHorizonsBulwark.h"
+#include "../../../lib/battle/PhysicalPoison.h"
 #include "../../../lib/bonuses/Bonus.h"
 #include "../../../lib/gameState/CGameState.h"
 #include "../../../lib/mapObjects/CGHeroInstance.h"
@@ -398,7 +399,7 @@ TEST_F(NewHorizonsVenomancerTest, ToxicSpinesStillUsesActualReflectedDamageWithV
 	const int64_t actualReflectedLoss = attackerHealthBefore - attacker->getAvailableHealth();
 	ASSERT_GT(actualReflectedLoss, 0);
 	EXPECT_EQ(attacker->physicalPoisonBaseDamage,
-		newHorizonsBulwark::toxicSpinesPoisonBase(actualReflectedLoss));
+		physicalPoison::baseFromHealthLoss(actualReflectedLoss));
 	EXPECT_EQ(attacker->physicalPoisonActivationsRemaining, 3);
 }
 

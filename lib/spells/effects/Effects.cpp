@@ -26,7 +26,7 @@
 #include "../../battle/CUnitState.h"
 #include "../../battle/NewHorizonsConfusionControl.h"
 #include "../../battle/NewHorizonsPuppetMaster.h"
-#include "../../battle/NewHorizonsBulwark.h"
+#include "../../battle/PhysicalPoison.h"
 #include "../../json/JsonNode.h"
 #include "../../mapObjects/CGHeroInstance.h"
 #include "../../modding/IdentifierStorage.h"
@@ -428,7 +428,7 @@ public:
 			server->recordResolvedSpellRecipient(unit->unitId());
 			const int64_t recipientDamage = newHorizonsMetamagic::outgoingDamageMagnitude(
 				baseDamage, mechanics->getMetamagicCastProfile(), unit);
-			const bool applied = newHorizonsBulwark::applyPhysicalPoison(state.get(), recipientDamage, -1);
+			const bool applied = physicalPoison::apply(state.get(), recipientDamage, -1);
 			if(applied)
 			{
 				state->physicalPoisonSpellSide = mechanics->getEffectCasterSide();

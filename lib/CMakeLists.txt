@@ -419,6 +419,7 @@ set(lib_MAIN_SRCS
 	battle/NewHorizonsConfusionResolution.cpp
 	battle/NewHorizonsConfusionControl.cpp
 	battle/NewHorizonsConfusionState.cpp
+	battle/PhysicalPoison.cpp
 	battle/PhysicalPoisonSpellOrigin.cpp
 	battle/UnitStateEffectReceipts.cpp
 	battle/PassiveFactionStateSerialization.cpp
@@ -1708,6 +1709,7 @@ set(lib_MAIN_HEADERS
 	spells/RecipientSpellEffectPreview.h
 	spells/RecipientTimedSpellEffectPreview.h
 	spells/NewHorizonsRegeneration.h
+	battle/PhysicalPoison.h
 	battle/PhysicalPoisonSpellOrigin.h
 	battle/UnitStateEffectReceipts.h
 	battle/NewHorizonsDemonicGating.h

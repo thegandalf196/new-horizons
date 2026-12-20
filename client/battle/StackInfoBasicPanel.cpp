@@ -9,6 +9,7 @@
  */
 #include "StdInc.h"
 #include "../../lib/battle/NewHorizonsFocusMagic.h"
+#include "../../lib/battle/PhysicalPoison.h"
 #include "../../lib/entities/hero/NewHorizonsGenieSage.h"
 #include "../windows/SylvanFactionStatusPresentation.h"
 #include "StackInfoBasicPanel.h"
@@ -377,7 +378,7 @@ newHorizonsBattleStatus::StackInfoStatusSnapshot currentStackInfoStatus(
 		result.physicalPoison = newHorizonsBattleStatus::makePhysicalPoisonStatus(
 			stack->physicalPoisonBaseDamage,
 			stack->physicalPoisonActivationsRemaining,
-			newHorizonsBulwark::physicalPoisonTickDamage(stack));
+			physicalPoison::tickDamage(stack));
 		result.guardianSpirit = {stack->guardianSpiritHitPoints,
 			stack->guardianSpiritRoundsRemaining};
 		for(const auto effect : stack->activeSpells())

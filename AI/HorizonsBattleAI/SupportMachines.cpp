@@ -4,7 +4,7 @@
 #include "../../lib/CStack.h"
 #include "../../lib/battle/CPlayerBattleCallback.h"
 #include "../../lib/battle/FirstAidTargeting.h"
-#include "../../lib/battle/NewHorizonsBulwark.h"
+#include "../../lib/battle/PhysicalPoison.h"
 #include "../../lib/battle/NewHorizonsCartEffects.h"
 #include "../../lib/battle/tentActions/TentMultiTargetPlan.h"
 #include <numeric>
@@ -88,7 +88,7 @@ double horizonsCombat::venomShotValue(const CPlayerBattleCallback & battle, cons
 	if(hit.poison <= 0)
 		return 0;
 	auto after = shot.defender->acquireState();
-	const auto existingTick = newHorizonsBulwark::physicalPoisonTickDamage(after.get());
+	const auto existingTick = physicalPoison::tickDamage(after.get());
 	if(!newHorizonsCartEffects::applyPoison(*after, hit, battle.battleGetOwner(shot.attacker)))
 		return 0;
 	// Credit only the improvement on the first pending tick. Another shot or cleanse
