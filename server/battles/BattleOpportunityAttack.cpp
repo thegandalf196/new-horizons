@@ -21,6 +21,27 @@ bool isStepStopped(const CStack * mover)
 		|| mover->armorerLastStandEndedActivation;
 }
 
+/// Caudal Autotomy: the stack spends its one exemption on this activation's movement.
+void shedTail(CGameHandler & gameHandler, const CBattleInfoCallback & battle, const CStack & mover)
+{
+	auto state = mover.acquireState();
+	state->caudalAutotomyActivationSerial = battle.getBattle()->getActivationSerial();
+	BattleUnitsChanged changed;
+	changed.battleID = battle.getBattle()->getBattleID();
+	UnitChanges unitChange(mover.unitId(), UnitChanges::EOperation::UPDATE);
+	unitChange.data = state->save();
+	changed.changedStacks.push_back(std::move(unitChange));
+	gameHandler.sendAndApply(changed);
+
+	BattleLogMessage message;
+	message.battleID = battle.getBattle()->getBattleID();
+	MetaString line;
+	line.appendRawString("Caudal Autotomy: %s shed their tails and slip away without attacks of opportunity.");
+	mover.addNameReplacement(line, mover.getCount());
+	message.lines.push_back(std::move(line));
+	gameHandler.sendAndApply(message);
+}
+
 BattleHex nextStepToward(const CBattleInfoCallback & battle, const CStack * mover,
 	BattleHex from, BattleHex target, BattleDisplacementCause cause)
 {
@@ -100,6 +121,8 @@ bool BattleActionProcessor::resolveForcedDisplacementSteps(const CBattleInfoCall
 		const BattleHex next = nextStepToward(battle, liveMover, current, destination, cause);
 		if(!next.isAvailable())
 			break;
+		if(liveMover && newHorizonsOpportunityAttack::shedsTail(battle, *liveMover, current, next, alreadyStruck, false))
+			shedTail(*gameHandler, battle, *liveMover);
 		if(!resolveOpportunityAttacksOnLeave(battle, liveMover, current, next, alreadyStruck, false))
 			return movedAny;
 		BattleStackMoved step;
@@ -201,6 +224,9 @@ bool BattleActionProcessor::commitWalkSegmentWithOpportunityAttacks(const CBattl
 			const bool cursorOccupiedByOther = cursorOccupant && cursorOccupant->unitId() != currentUnit->unitId();
 			const auto provokers = newHorizonsOpportunityAttack::provokersOnLeave(
 				battle, *currentUnit, cursor, stepHex, alreadyStruck, crossesOccupied);
+			if(provokers.empty() && !cursorOccupiedByOther && newHorizonsOpportunityAttack::shedsTail(
+				battle, *currentUnit, cursor, stepHex, alreadyStruck, crossesOccupied))
+				shedTail(*gameHandler, battle, *currentUnit);
 			if(!provokers.empty() && !cursorOccupiedByOther)
 			{
 				if(!flushBatch(batch))

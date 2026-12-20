@@ -110,6 +110,8 @@ public:
 	/// Earned personal Bloodrage percentage: historical one-increment crossing or revised two-increment first damage.
 	int32_t personalBloodrageIncrement = 0;
 	int32_t opportunityAttacksUsed = 0;
+	/// Caudal Autotomy: activation serial in which the stack shed its tail; -1 while unspent.
+	int32_t caudalAutotomyActivationSerial = -1;
 	/// Battle-long one-shot receipt; healing, death and round changes never rearm it.
 	bool veteranCohesionEarned = false;
 	int32_t ordinarySpecialtyLastRound = -1;
