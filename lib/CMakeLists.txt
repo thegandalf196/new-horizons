@@ -420,6 +420,7 @@ set(lib_MAIN_SRCS
 	battle/NewHorizonsConfusionState.cpp
 	battle/PhysicalPoison.cpp
 	battle/BeastAbility.cpp
+	battle/UnitImmortalFlesh.cpp
 	battle/PhysicalPoisonSpellOrigin.cpp
 	battle/UnitStateEffectReceipts.cpp
 	battle/PassiveFactionStateSerialization.cpp
@@ -1711,6 +1712,7 @@ set(lib_MAIN_HEADERS
 	spells/NewHorizonsRegeneration.h
 	battle/PhysicalPoison.h
 	battle/BeastAbility.h
+	battle/UnitImmortalFlesh.h
 	battle/PhysicalPoisonSpellOrigin.h
 	battle/UnitStateEffectReceipts.h
 	battle/NewHorizonsDemonicGating.h

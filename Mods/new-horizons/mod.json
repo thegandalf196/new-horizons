@@ -15427,6 +15427,13 @@
 								"includeUpgrades": true
 							}
 						]
+					},
+					"hazardousBeastsRank": {
+						"type": "BEAST_ABILITY",
+						"subtype": "hazardousBeastsRank",
+						"val": 1,
+						"valueType": "BASE_NUMBER",
+						"hidden": true
 					}
 				}
 			},
@@ -15516,6 +15523,13 @@
 								"includeUpgrades": true
 							}
 						]
+					},
+					"hazardousBeastsRank": {
+						"type": "BEAST_ABILITY",
+						"subtype": "hazardousBeastsRank",
+						"val": 2,
+						"valueType": "BASE_NUMBER",
+						"hidden": true
 					}
 				}
 			},
@@ -15618,6 +15632,13 @@
 								"includeUpgrades": true
 							}
 						]
+					},
+					"hazardousBeastsRank": {
+						"type": "BEAST_ABILITY",
+						"subtype": "hazardousBeastsRank",
+						"val": 3,
+						"valueType": "BASE_NUMBER",
+						"hidden": true
 					}
 				}
 			}

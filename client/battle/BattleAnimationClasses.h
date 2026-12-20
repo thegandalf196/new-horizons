@@ -14,6 +14,7 @@
 #include "../../lib/Color.h"
 #include "BattleConstants.h"
 #include "HeroPositiveProcPresentation.h"
+#include "../render/ColorFilter.h"
 #include <optional>
 
 class CStack;
@@ -331,6 +332,7 @@ class EffectAnimation : public BattleAnimation
 	bool midpointReached = false;
 	bool reversed;
 	std::optional<heroPositiveProcPresentation::TraceContext> heroCueTrace;
+	std::optional<ColorFilter> tint;
 
 	std::shared_ptr<CAnimation>	animation;
 	std::vector<Point> positions;
@@ -369,6 +371,11 @@ public:
 	void setHeroCueTrace(const std::optional<heroPositiveProcPresentation::TraceContext> & trace)
 	{
 		heroCueTrace = trace;
+	}
+	/// Recolour this effect's own frames; the animation is loaded per effect, so no other user sees it.
+	void setTint(const ColorFilter & filter)
+	{
+		tint = filter;
 	}
 
 	/// invoked once when the animation reaches its last frame, before the effect is removed

@@ -17,7 +17,7 @@ const std::array<const char *, static_cast<size_t>(Ability::COUNT)> & identifier
 	static constexpr std::array<const char *, static_cast<size_t>(Ability::COUNT)> names{
 		"cannibalism", "caudalAutotomy", "parasitism", "livingStone", "deathIncarnate", "oviposition",
 		"immortalFlesh", "patientStalkers", "leechingParasites", "naturalVenom", "domestication",
-		"survivalOfTheFittest"};
+		"survivalOfTheFittest", "hazardousBeastsRank"};
 	return names;
 }
 

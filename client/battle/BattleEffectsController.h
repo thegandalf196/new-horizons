@@ -17,6 +17,7 @@
 #include "HeroPositiveProcPresentation.h"
 #include "ForceLancePresentation.h"
 #include "BattleCartEffectsPresentation.h"
+#include "../render/ColorFilter.h"
 #include <optional>
 
 class BattleAction;
@@ -66,6 +67,15 @@ class BattleEffectsController
 	std::vector<BattleEffect> battleEffects;
 
 	std::map<std::string, ColorMuxerEffect> colorMuxerEffects;
+
+	/// A server-named effect that replays a stock animation recoloured (config/battleEffects.json).
+	struct AnimationTint
+	{
+		AnimationPath source;
+		ColorFilter filter;
+		bool blocking = true;
+	};
+	std::map<std::string, AnimationTint> animationTints;
 
 	void loadColorMuxers();
 public:

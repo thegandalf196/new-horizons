@@ -70,6 +70,8 @@ public:
 	/// Largest body damage that kills at most this many current creatures, including wounded cohorts.
 	int64_t maximumDamageForCasualties(int32_t casualties) const;
 	int32_t getFirstHPleft() const;
+	/// Health the topmost surviving creature lacks; 0 when none is wounded or none survives.
+	int32_t topCreatureMissingHealth() const;
 	int32_t getResurrected() const;
 	/// Number of casualties whose remains cannot be restored or harvested.
 	int32_t getUnusableRemains() const;

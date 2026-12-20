@@ -745,10 +745,15 @@ class NewHorizonsPerkDataTest(unittest.TestCase):
         unlocked = {"basic": ["cannibalism", "caudalAutotomy", "parasitism"],
                     "advanced": ["livingStone", "deathIncarnate", "oviposition"], "expert": ["immortalFlesh"]}
         expected = []
-        for rank in RANKS:
+        for index, rank in enumerate(RANKS):
             expected += unlocked[rank]
-            effects = skills["bulwarkOfTheMire"][rank]["effects"]
+            effects = dict(skills["bulwarkOfTheMire"][rank]["effects"])
+            # A hidden rank marker (1 to 3) that Merist's early Immortal Flesh reads.
+            marker = effects.pop("hazardousBeastsRank")
             with self.subTest(rank=rank):
+                self.assertEqual((marker["type"], marker["subtype"], marker["val"], marker["hidden"]),
+                                 ("BEAST_ABILITY", "hazardousBeastsRank", index + 1, True))
+                self.assertNotIn("limiters", marker)
                 self.assertEqual(sorted(effects), sorted(expected))
                 for ability, row in effects.items():
                     self.assertEqual((row["type"], row["subtype"], row["val"]), ("BEAST_ABILITY", ability, 100))

@@ -9,6 +9,8 @@
 #include "../../../lib/battle/CUnitState.h"
 #include "../../../lib/battle/tentActions/TentActionPlan.h"
 #include "../../../lib/battle/tentActions/WitchHutSpells.h"
+#include "../../../lib/battle/BeastAbility.h"
+#include "../../../lib/spells/CSpell.h"
 #include "../../../lib/bonuses/BonusList.h"
 #include "../../../lib/entities/artifact/CArtifact.h"
 #include "../../../lib/mapObjects/CGHeroInstance.h"
@@ -227,6 +229,26 @@ TEST_F(TentActionTest, WitchHutOnAHealthyStackStillGrantsABuffItLacks)
 	ASSERT_TRUE(treat());
 	EXPECT_TRUE(hasSpell(patient, pool.front())) << "The only buff the stack lacks";
 	EXPECT_FALSE(battle()->battleCanHealWithFirstAidTent(tent, patient)) << "Healthy and holding every buff";
+}
+
+TEST_F(TentActionTest, WitchHutTreatsImmortalFleshAsAlreadyRegenerating)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare("new-horizons:witchDoctorsHut", "core:chaosHydra"));
+	const auto pool = tentActions::witchHutSpellPool();
+	ASSERT_EQ(pool.size(), 3u);
+	const auto regeneration = pool.front();
+	ASSERT_EQ(regeneration.toSpell()->getJsonKey(), "new-horizons:regeneration");
+	injure(patient, 100);
+	const SecondarySkill beasts(SecondarySkill::decode("new-horizons:bulwarkOfTheMire"));
+	attackerSideHero->setSecSkillLevel(beasts, 2, ChangeValueMode::ABSOLUTE);
+	const auto context = tentActions::context(*battle(), tent);
+	ASSERT_TRUE(context);
+	EXPECT_TRUE(vstd::contains(tentActions::plan(*context, *patient).buffs, regeneration));
+	attackerSideHero->setSecSkillLevel(beasts, 3, ChangeValueMode::ABSOLUTE);
+	ASSERT_TRUE(beastAbility::has(*patient, beastAbility::Ability::IMMORTAL_FLESH));
+	const auto offered = tentActions::plan(*context, *patient).buffs;
+	EXPECT_FALSE(vstd::contains(offered, regeneration));
+	EXPECT_EQ(offered.size(), 2u) << "Hydra's Vitality or Vampirism instead";
 }
 
 TEST_F(TentActionTest, YurtTonicRestoresItsShareOfMeleeDamageAndLeftoverRestoresCasualties)

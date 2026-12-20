@@ -6,6 +6,7 @@
 #include "../mapObjects/TownSpecialization.h"
 #include "../entities/hero/NewHorizonsQuartermasterMigration.h"
 #include "../entities/hero/NewHorizonsHazardousBeastsMigration.h"
+#include "../entities/hero/NewHorizonsFortressSpecialties.h"
 #include "../IGameSettings.h"
 #include "../entities/hero/LeadershipModeContent.h"
 #include "../battle/NewHorizonsDebuffStatuses.h"
@@ -338,8 +339,9 @@ void CGameState::migrateHazardousBeasts(const JsonNode & shippedPerks, const Jso
 		refunded += entry.selections.refunded;
 		mapped += entry.selections.mapped;
 		entry.hero->adoptQuartermasterMigration(entry.perks, entry.growth, std::move(entry.selections.selections), 0);
-		// Rank and perk bonuses follow the new Skill block.
+		// Rank and perk bonuses follow the new Skill block; Merist's Hydras gain Immortal Flesh early.
 		entry.hero->recreateSecondarySkillsBonuses();
+		newHorizonsHeroes::installFortressSpecialtyBonuses(*entry.hero);
 	}
 	heroPerkRules.bind(worldPerks);
 	heroDevelopmentRules.bind(worldDevelopment);

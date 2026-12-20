@@ -1045,6 +1045,7 @@ void CGHeroInstance::initHero(IGameRandomizer & gameRandomizer, bool isFake)
 		refreshCreatureLineSpecialtyBonuses(true);
 	newHorizonsHeroes::refreshWheelOfFortune(*this);
 	newHorizonsHeroes::installCastleSpecialtyBonuses(*this);
+	newHorizonsHeroes::installFortressSpecialtyBonuses(*this);
 
 	//initialize bonuses
 	recreateSecondarySkillsBonuses();
