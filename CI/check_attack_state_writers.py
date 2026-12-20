@@ -112,6 +112,9 @@ WRITERS = {
     "BattleConsecratedArms.cpp": {
         "applyJudgment": (1, REFUSED, "Consecrated Arms judgment damage", ["a Consecrated Arms judgment"]),
     },
+    "BattleLivingStone.cpp": {
+        "afterPetrify": (1, WALKED, "Living Stone's kills after a Basilisk's petrify lands", ["hazardousBeasts::livingStoneKills"]),
+    },
     "BattleCreatureBurn.cpp": {
         "onActivation": (2, OUTSIDE, "activation", []),
     },

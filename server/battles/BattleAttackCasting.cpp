@@ -2,6 +2,8 @@
 #include "StdInc.h"
 #include "BattleActionProcessor.h"
 #include "BattleProcessor.h"
+#include "BattleLivingStone.h"
+#include "../../lib/battle/NewHorizonsPetrifyingBlood.h"
 #include "../CGameHandler.h"
 #include "../../lib/CStack.h"
 #include "../../lib/battle/AttackAbilityQueries.h"
@@ -107,12 +109,15 @@ void BattleActionProcessor::attackCasting(const CBattleInfoCallback & battle, bo
 		if(!rollSpellAfterAttack(*gameHandler, *owner, battle, ownerArmy, *attacker, *defender, *spell,
 			castMe, specialtyChance.value_or(ability.chance), obeliskGaze, obeliskChanceBP))
 			continue;
+		const bool wasPetrified = spellID == SpellID::STONE_GAZE && newHorizonsPetrifyingBlood::isPetrified(*defender);
 		parameters.cast(gameHandler->spellcastEnvironment(), target);
 		const auto * current = gameHandler->gameState().getBattle(nativeBattleId);
 		if(!current || current != nativeOwner) return;
 		attacker = current->battleGetStackByID(sourceId, false);
 		defender = current->battleGetStackByID(targetId, false);
 		if(!attacker || !defender) return;
+		if(spellID == SpellID::STONE_GAZE && !wasPetrified && newHorizonsPetrifyingBlood::isPetrified(*defender))
+			battleLivingStone::afterPetrify(*gameHandler, battle, *attacker, *defender);
 	}
 }
 

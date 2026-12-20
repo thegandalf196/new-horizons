@@ -2,6 +2,7 @@
 #include "StdInc.h"
 #include "NewHorizonsBeasts.h"
 #include "BeastAbility.h"
+#include "CUnitState.h"
 #include "Unit.h"
 #include "../bonuses/Bonus.h"
 #include "../bonuses/BonusSelector.h"
@@ -13,6 +14,19 @@ namespace hazardousBeasts
 namespace
 {
 const std::string DEATH_INCARNATE_STACKING = "new-horizons:hazardous-beasts:death-incarnate";
+}
+
+bool livingBody(const battle::Unit & unit)
+{
+	return !unit.hasBonusOfType(BonusType::UNDEAD) && !unit.hasBonusOfType(BonusType::NON_LIVING)
+		&& !unit.hasBonusOfType(BonusType::MECHANICAL) && !unit.hasBonusOfType(BonusType::SIEGE_WEAPON);
+}
+
+bool organic(const battle::Unit & unit)
+{
+	// The summoned flag, not the summoned slot: it says the stack was not part of an army.
+	const auto * state = dynamic_cast<const battle::CUnitState *>(&unit);
+	return livingBody(unit) && !unit.isClone() && !(state ? state->summoned : unit.isSummoned());
 }
 
 int32_t deathIncarnatePermille(const battle::Unit & unit)
@@ -39,6 +53,28 @@ std::optional<Bonus> deathIncarnateGain(const battle::Unit & actor, int64_t kill
 	gain.stacking = DEATH_INCARNATE_STACKING;
 	gain.description.appendRawString("Death Incarnate");
 	return gain;
+}
+
+int64_t livingStoneKills(const battle::Unit & basilisks, const battle::Unit & target)
+{
+	// Lethal Secretions adds potency to every Fortress creature; only Basilisks have the ability.
+	if(!beastAbility::has(basilisks, beastAbility::Ability::LIVING_STONE))
+		return 0;
+	const int32_t potency = beastAbility::potency(basilisks, beastAbility::Ability::LIVING_STONE);
+	const int64_t health = target.getMaxHealth();
+	const int64_t count = target.getCount();
+	if(potency <= 0 || health <= 0 || count <= 0 || !basilisks.alive() || !target.alive() || !livingBody(target))
+		return 0;
+	const int64_t kills = static_cast<int64_t>(basilisks.getCount()) * LIVING_STONE_HEALTH_PER_BASILISK * potency
+		/ (100 * health);
+	// At least one creature stays, petrified: Living Stone thins a petrified stack, never ends it.
+	const int64_t cap = std::min((count * LIVING_STONE_CAP_PERCENT + 99) / 100, count - 1);
+	return std::min(kills, cap);
+}
+
+int64_t livingStoneHealth(const battle::Unit & target, int64_t kills)
+{
+	return kills > 0 ? kills * target.getMaxHealth() : 0;
 }
 }
 

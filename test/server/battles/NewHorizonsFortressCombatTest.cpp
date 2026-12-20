@@ -22,13 +22,21 @@
 #include "../../../server/battles/BattleFortressSpecialties.h"
 #include "../../../lib/battle/BeastAbility.h"
 #include "../../../lib/battle/NewHorizonsBeasts.h"
+#include "../../../lib/battle/NewHorizonsPetrifyingBlood.h"
 
 namespace
 {
+const std::string BEASTS_SKILL = "new-horizons:bulwarkOfTheMire";
+
 class FortressCombatTest : public CastleSpecialtyTest
 {
 protected:
-
+	/// Basilisks whose petrify always lands, so the Living Stone that follows it can be measured.
+	void certainGaze(const CStack * basilisks)
+	{
+		effect(basilisks, Bonus(BonusDuration::ONE_BATTLE, BonusType::SPELL_AFTER_ATTACK, BonusSource::OTHER, 100,
+			BonusSourceID(), BonusSubtypeID(SpellID(SpellID::STONE_GAZE))));
+	}
 	void arena(const char * hero, int level = 1)
 	{
 		ASSERT_NO_FATAL_FAILURE(specialist(hero, level, false));
@@ -140,6 +148,59 @@ TEST_F(FortressCombatTest, MeristsHydrasHaveImmortalFleshAtAdvancedAndHydraKeepe
 	EXPECT_EQ(hit->getCount(), 9);
 	EXPECT_EQ(hit->getAvailableHealth(), 9 * 175);
 }
+TEST_F(FortressCombatTest, LivingStoneKillsByBasiliskCountUpToAFifthOfTheTarget)
+{
+	ASSERT_NO_FATAL_FAILURE(arena("core:wystan", 1));
+	attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode(BEASTS_SKILL)), 2, ChangeValueMode::ABSOLUTE);
+	auto * few = place(BattleSide::ATTACKER, "core:basilisk", BattleHex(3, 3), 10, 100);
+	auto * many = place(BattleSide::ATTACKER, "core:basilisk", BattleHex(3, 7), 500, 100);
+	auto * pikemen = place(BattleSide::DEFENDER, "core:pikeman", BattleHex(12, 3), 100, 10);
+	auto * skeletons = place(BattleSide::DEFENDER, "core:skeleton", BattleHex(12, 7), 100, 10);
+	ASSERT_TRUE(few && many && pikemen && skeletons);
+	const int64_t health = pikemen->getMaxHealth();
+	EXPECT_EQ(hazardousBeasts::livingStoneKills(*few, *pikemen), 10 * 8 / health);
+	EXPECT_EQ(hazardousBeasts::livingStoneKills(*many, *pikemen), 20) << "a fifth of the target, rounded up";
+	EXPECT_EQ(hazardousBeasts::livingStoneKills(*many, *skeletons), 0) << "the undead are not flesh";
+	attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode(BEASTS_SKILL)), 1, ChangeValueMode::ABSOLUTE);
+	EXPECT_EQ(hazardousBeasts::livingStoneKills(*many, *pikemen), 0) << "Living Stone needs Advanced";
+}
+
+TEST_F(FortressCombatTest, LivingStoneTurnsPartOfAPetrifiedStackToStoneForGood)
+{
+	ASSERT_NO_FATAL_FAILURE(arena("core:wystan", 1));
+	auto * basilisks = place(BattleSide::ATTACKER, "core:basilisk", BattleHex(3, 5), 10, 100);
+	auto * enemy = place(BattleSide::DEFENDER, "core:pikeman", BattleHex(8, 5), 200, 10);
+	ASSERT_TRUE(basilisks && enemy);
+	attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode(BEASTS_SKILL)), 2, ChangeValueMode::ABSOLUTE);
+	certainGaze(basilisks);
+	const int64_t expected = 10 * 8 / static_cast<int64_t>(enemy->getMaxHealth());
+	ASSERT_GT(expected, 0);
+	ASSERT_NO_FATAL_FAILURE(beginCombat());
+	ASSERT_TRUE(submit(BattleAction::makeMeleeAttack(basilisks, enemy, BattleHex(7, 5))));
+	ASSERT_TRUE(newHorizonsPetrifyingBlood::isPetrified(*enemy));
+	const auto line = std::find_if(server.battleLogLines.begin(), server.battleLogLines.end(), [](const std::string & text)
+		{ return text.find("Living Stone: ") != std::string::npos; });
+	ASSERT_NE(line, server.battleLogLines.end());
+	EXPECT_NE(line->find("Living Stone: " + std::to_string(expected) + " "), std::string::npos) << *line;
+	EXPECT_GE(enemy->getUnusableRemains(), expected) << "the stone dead leave no remains";
+}
+
+TEST_F(FortressCombatTest, LethalSecretionsMakesLivingStoneKillAQuarterMore)
+{
+	ASSERT_NO_FATAL_FAILURE(arena("core:wystan", 1));
+	ASSERT_NO_FATAL_FAILURE(selectPerk(attackerSideHero, BEASTS_SKILL, BEASTS_SKILL + ".healthySpecimens", MasteryLevel::BASIC));
+	ASSERT_NO_FATAL_FAILURE(selectPerk(attackerSideHero, BEASTS_SKILL, BEASTS_SKILL + ".lethalSecretions", MasteryLevel::ADVANCED));
+	auto * basilisks = place(BattleSide::ATTACKER, "core:basilisk", BattleHex(3, 5), 40, 100);
+	auto * enemy = place(BattleSide::DEFENDER, "core:pikeman", BattleHex(12, 5), 1000, 10);
+	ASSERT_TRUE(basilisks && enemy);
+	EXPECT_EQ(beastAbility::potency(*basilisks, beastAbility::Ability::LIVING_STONE), 125);
+	const int64_t health = enemy->getMaxHealth();
+	EXPECT_EQ(hazardousBeasts::livingStoneKills(*basilisks, *enemy), 40 * 8 * 125 / (100 * health));
+	auto * gorgons = place(BattleSide::ATTACKER, "core:gorgon", BattleHex(3, 7), 40, 100);
+	ASSERT_TRUE(gorgons);
+	EXPECT_EQ(hazardousBeasts::livingStoneKills(*gorgons, *enemy), 0) << "the perk alone grants no Living Stone";
+}
+
 TEST_F(FortressCombatTest, DeathIncarnateGrowsTwoPercentPerStareKillUpToFortyForTheBattle)
 {
 	ASSERT_NO_FATAL_FAILURE(arena("core:alkin", 2));
