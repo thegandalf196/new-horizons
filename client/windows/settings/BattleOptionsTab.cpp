@@ -44,6 +44,10 @@ BattleOptionsTab::BattleOptionsTab(BattleInterface * owner)
 	{
 		rangeLimitHighlightOnHoverChangedCallback(value, owner);
 	});
+	addCallback("opportunityAttackOutlinesChanged", [this, owner](bool value)
+	{
+		opportunityAttackOutlinesChangedCallback(value, owner);
+	});
 	addCallback("mouseShadowChanged", [this](bool value)
 	{
 		mouseShadowChangedCallback(value);
@@ -111,6 +115,9 @@ BattleOptionsTab::BattleOptionsTab(BattleInterface * owner)
 
 	std::shared_ptr<CToggleButton> rangeLimitHighlightOnHoverCheckbox = widget<CToggleButton>("rangeLimitHighlightOnHoverCheckbox");
 	rangeLimitHighlightOnHoverCheckbox->setSelected(settings["battle"]["rangeLimitHighlightOnHover"].Bool());
+
+	std::shared_ptr<CToggleButton> opportunityAttackOutlinesCheckbox = widget<CToggleButton>("opportunityAttackOutlinesCheckbox");
+	opportunityAttackOutlinesCheckbox->setSelected(settings["battle"]["opportunityAttackOutlines"].Bool());
 
 	std::shared_ptr<CToggleButton> showStickyHeroInfoWindowsCheckbox = widget<CToggleButton>("showStickyHeroInfoWindowsCheckbox");
 	showStickyHeroInfoWindowsCheckbox->setSelected(settings["battle"]["stickyHeroInfoWindows"].Bool());
@@ -220,6 +227,14 @@ void BattleOptionsTab::rangeLimitHighlightOnHoverChangedCallback(bool value, Bat
 {
 	Settings stackRange = settings.write["battle"]["rangeLimitHighlightOnHover"];
 	stackRange->Bool() = value;
+	if(parentBattleInterface)
+		parentBattleInterface->redrawBattlefield();
+}
+
+void BattleOptionsTab::opportunityAttackOutlinesChangedCallback(bool value, BattleInterface * parentBattleInterface)
+{
+	Settings outlines = settings.write["battle"]["opportunityAttackOutlines"];
+	outlines->Bool() = value;
 	if(parentBattleInterface)
 		parentBattleInterface->redrawBattlefield();
 }

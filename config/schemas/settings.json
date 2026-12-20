@@ -518,7 +518,7 @@
 			"type" : "object",
 			"additionalProperties" : false,
 			"default" : {},
-			"required" : [ "speedFactor", "mouseShadow", "cellBorders", "stackRange", "movementHighlightOnHover", "rangeLimitHighlightOnHover", "showQueue", "swipeAttackDistance", "queueSize", "stickyHeroInfoWindows", "stackInfoBasicPanel", "enableAutocombatSpells", "enableAutocombatTactics", "endWithAutocombat", "queueSmallSlots", "queueSmallOutside", "enableQuickSpellPanel", "showHealthBar", "showLeadershipEfficiency" ],
+			"required" : [ "speedFactor", "mouseShadow", "cellBorders", "stackRange", "movementHighlightOnHover", "rangeLimitHighlightOnHover", "opportunityAttackOutlines", "showQueue", "swipeAttackDistance", "queueSize", "stickyHeroInfoWindows", "stackInfoBasicPanel", "enableAutocombatSpells", "enableAutocombatTactics", "endWithAutocombat", "queueSmallSlots", "queueSmallOutside", "enableQuickSpellPanel", "showHealthBar", "showLeadershipEfficiency" ],
 			"properties" : {
 				"speedFactor" : {
 					"type" : "number",
@@ -541,8 +541,13 @@
 					"default" : true
 				},
 				"rangeLimitHighlightOnHover" : {
+					// Shows the firing range overlay; the key predates the overlay.
 					"type" : "boolean",
-					"default" : false
+					"default" : true
+				},
+				"opportunityAttackOutlines" : {
+					"type" : "boolean",
+					"default" : true
 				},
 				"showQueue" : {
 					"type" : "boolean",

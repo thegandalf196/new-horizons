@@ -63,6 +63,17 @@ int main()
 		"The shooter's allies carry no mark");
 	require(evaluated == 0, "Unmarked hexes are never evaluated");
 
+	for(unsigned state = 0; state < 8; ++state)
+	{
+		const bool ordinary = state & 1;
+		const bool firingOption = state & 2;
+		const bool opportunityOption = state & 4;
+		const auto visible = overlayVisibility(ordinary, firingOption, opportunityOption);
+		require(visible.firing == (ordinary && firingOption), "The firing option hides only the firing overlay");
+		require(visible.opportunity == (ordinary && opportunityOption),
+			"The attack of opportunity option hides only the dashed outlines");
+	}
+
 	// The cell geometry follows the stock grid line: tips, slanted edges and sides.
 	const std::array<std::pair<int, int>, 10> gridLine{{{19, 0}, {25, 0}, {22, 0}, {17, 1}, {1, 9}, {0, 10},
 		{0, 25}, {44, 25}, {22, 51}, {44, 41}}};

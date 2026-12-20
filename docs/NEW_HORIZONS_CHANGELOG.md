@@ -22,6 +22,10 @@ saves and saves from Beta 23 to Beta 26 load.
   it may still shoot after the move. Pointing at another shooter, yours or
   the enemy's, shows what it can shoot from where it stands. The dashed red
   outlines for attacks of opportunity are unchanged.
+- **Two battle options for the overlays.** Show firing range (which replaces
+  the old Show range limits for shooters option) and Show attacks of
+  opportunity turn the firing marks and the dashed red outlines on or off
+  separately. Both are on by default and change no rule.
 - **Range is a creature statistic.** The creature window and the wiki show
   a Range row below Shots instead of a Range ability card. `8/4` means the
   creature shoots up to 8 hexes away and at full strength up to 4; a single
