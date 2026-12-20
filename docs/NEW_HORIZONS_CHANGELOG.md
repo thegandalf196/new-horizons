@@ -27,6 +27,8 @@ saves and saves from Beta 23 to Beta 26 load.
   creature shoots up to 8 hexes away and at full strength up to 4; a single
   number means no distance penalty anywhere within Range; `-` means no
   ranged attack. In battle the row includes hero, perk and spell effects.
+- **Priestess and Archpriestess sound like Monks when they shoot.** The
+  Priestess uses the Monk's shot sound and the Archpriestess the Zealot's.
 
 ## 0.94.0-beta.26 — Released 2026-12-19
 

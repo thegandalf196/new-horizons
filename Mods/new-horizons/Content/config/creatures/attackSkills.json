@@ -54,6 +54,8 @@
 			"shootingRange": {"type": "LIMITED_SHOOTING_RANGE", "val": 3},
 			"magicShot": {"type": "MAGIC_SHOT"}
 		},
+		// The Monk and Zealot shot sound; her other sounds stay.
+		"sound": {"shoot": "MONKSHOT.wav"},
 		"graphics": {
 			"missile": {
 				"projectile": "NH_PriestessBolt.def",
@@ -73,6 +75,8 @@
 			"shootingRange": {"type": "LIMITED_SHOOTING_RANGE", "val": 3},
 			"magicShot": {"type": "MAGIC_SHOT"}
 		},
+		// The Monk and Zealot shot sound; her other sounds stay.
+		"sound": {"shoot": "ZELTSHOT.wav"},
 		"graphics": {
 			"missile": {
 				"projectile": "NH_PriestessBolt.def",
