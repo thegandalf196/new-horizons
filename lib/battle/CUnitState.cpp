@@ -1146,6 +1146,7 @@ CUnitState::CUnitState():
 	movedDefendStance(false),
 	movedThisActivation(false),
 	opportunityAttacksUsed(0),
+	caudalAutotomyActivationSerial(-1),
 	drainedMana(false),
 	fear(false),
 	hadMorale(false),

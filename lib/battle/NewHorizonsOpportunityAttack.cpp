@@ -1,6 +1,8 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "NewHorizonsOpportunityAttack.h"
+#include "BeastAbility.h"
+#include "IBattleState.h"
 #include "CBattleInfoCallback.h"
 #include "CUnitState.h"
 #include "NewHorizonsArchery.h"
@@ -72,20 +74,33 @@ bool canThreaten(const CBattleInfoCallback & battle, const battle::Unit & threat
 	return true;
 }
 
-bool moverExempt(const CBattleInfoCallback & battle, const battle::Unit & mover, bool crossesOccupiedHex)
+Exemption exemption(const CBattleInfoCallback & battle, const battle::Unit & mover, bool crossesOccupiedHex)
 {
 	if(creatureExempt(mover))
-		return true;
+		return Exemption::ALWAYS;
 	// Permanent Shadow and any other source of the marker.
 	if(mover.mayHaveBonusType(BonusType::IGNORES_OPPORTUNITY_ATTACKS)
 		&& mover.hasBonusOfType(BonusType::IGNORES_OPPORTUNITY_ATTACKS))
-		return true;
+		return Exemption::ALWAYS;
 	const auto * hero = battle.battleGetOwnerHero(&mover);
 	if(mover.isShooter() && newHorizonsArchery::hasSkirmisher(hero))
-		return true;
+		return Exemption::ALWAYS;
 	if(crossesOccupiedHex && newHorizonsShroud::hasVeiledMovement(hero))
-		return true;
-	return false;
+		return Exemption::ALWAYS;
+	const auto * state = dynamic_cast<const battle::CUnitState *>(&mover);
+	if(state && beastAbility::has(mover, beastAbility::Ability::CAUDAL_AUTOTOMY))
+	{
+		if(state->caudalAutotomyActivationSerial < 0)
+			return Exemption::TAIL;
+		if(battle.getBattle() && state->caudalAutotomyActivationSerial == battle.getBattle()->getActivationSerial())
+			return Exemption::ALWAYS; // The move that shed the tail stays free to its end.
+	}
+	return Exemption::NONE;
+}
+
+bool moverExempt(const CBattleInfoCallback & battle, const battle::Unit & mover, bool crossesOccupiedHex)
+{
+	return exemption(battle, mover, crossesOccupiedHex) != Exemption::NONE;
 }
 
 bool pathCrossesOccupiedHex(const CBattleInfoCallback & battle, const battle::Unit & mover,
@@ -116,15 +131,14 @@ bool threatensFrom(const CBattleInfoCallback & battle, const battle::Unit & thre
 	return footprintsAdjacent(threatener.getHexes(), mover.getHexes(moverPos));
 }
 
-std::vector<const battle::Unit *> provokersOnLeave(const CBattleInfoCallback & battle,
-	const battle::Unit & mover, BattleHex fromPos, BattleHex toPos,
-	const std::set<uint32_t> & alreadyStruck, bool crossesOccupiedHex)
+namespace
+{
+std::vector<const battle::Unit *> threatenersOnLeave(const CBattleInfoCallback & battle,
+	const battle::Unit & mover, BattleHex fromPos, BattleHex toPos, const std::set<uint32_t> & alreadyStruck)
 {
 	std::vector<const battle::Unit *> result;
 	if(!fromPos.isAvailable() || !toPos.isAvailable() || fromPos == toPos
 		|| !mover.alive() || mover.isGhost() || mover.isInvincible())
-		return result;
-	if(moverExempt(battle, mover, crossesOccupiedHex))
 		return result;
 	for(const auto * unit : battle.battleAliveUnits())
 	{
@@ -160,6 +174,23 @@ std::vector<const battle::Unit *> provokersOnLeave(const CBattleInfoCallback & b
 		return a->unitId() < b->unitId();
 	});
 	return result;
+}
+}
+
+std::vector<const battle::Unit *> provokersOnLeave(const CBattleInfoCallback & battle,
+	const battle::Unit & mover, BattleHex fromPos, BattleHex toPos,
+	const std::set<uint32_t> & alreadyStruck, bool crossesOccupiedHex)
+{
+	if(moverExempt(battle, mover, crossesOccupiedHex))
+		return {};
+	return threatenersOnLeave(battle, mover, fromPos, toPos, alreadyStruck);
+}
+
+bool shedsTail(const CBattleInfoCallback & battle, const battle::Unit & mover, BattleHex fromPos,
+	BattleHex toPos, const std::set<uint32_t> & alreadyStruck, bool crossesOccupiedHex)
+{
+	return exemption(battle, mover, crossesOccupiedHex) == Exemption::TAIL
+		&& !threatenersOnLeave(battle, mover, fromPos, toPos, alreadyStruck).empty();
 }
 }
 

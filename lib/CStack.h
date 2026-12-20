@@ -393,6 +393,14 @@ public:
 			opportunityAttacksUsed = 0;
 		if(!h.saving && opportunityAttacksUsed < 0)
 			throw std::runtime_error("Invalid saved opportunity attacks counter");
+		if(h.version >= ESerializationVersion::NEW_HORIZONS_HAZARDOUS_BEASTS)
+			h & caudalAutotomyActivationSerial;
+		else if(h.saving && caudalAutotomyActivationSerial >= 0)
+			throw std::runtime_error("Cannot write a shed Caudal Autotomy tail to an older format");
+		else if(!h.saving)
+			caudalAutotomyActivationSerial = -1;
+		if(!h.saving && caudalAutotomyActivationSerial < -1)
+			throw std::runtime_error("Invalid saved Caudal Autotomy activation");
 		if(!h.saving && movedDefendStance && !defended())
 			throw std::runtime_error("Invalid saved basic Defend stance without Defending state");
 		if(!h.saving) battle::validatePhysicalPoisonSerialization(*this);

@@ -116,6 +116,7 @@ void CUnitState::reset()
 	archeryDeadeyeRound = -1;
 	archerySuppressionActivationSerial = -1;
 	archeryRainOfArrowsActivationSerial = -1;
+	caudalAutotomyActivationSerial = -1;
 	archeryCrossfireRound = -1;
 	archeryCrossfireAttackers.clear();
 	archeryCrossfireDefenders.clear();
