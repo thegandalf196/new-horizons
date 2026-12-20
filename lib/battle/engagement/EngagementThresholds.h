@@ -8,7 +8,7 @@
 VCMI_LIB_NAMESPACE_BEGIN
 
 /// Where the attacker's first blow, within its range, kills one more creature of any unit it or
-/// what it sends back strikes (Fire Shield, Bulwark, Arcane Reprisal): the blows after it can
+/// what it sends back strikes (Fire Shield, Arcane Reprisal): the blows after it can
 /// turn there. Each walk's thresholds are found in its own state, on walks that end with the blow.
 namespace battle::engagement::thresholds
 {

@@ -2,7 +2,6 @@
 #include "StdInc.h"
 #include "EngagementChecks.h"
 #include "EngagementAfterHit.h"
-#include "EngagementReactions.h"
 #include "../NewHorizonsArchery.h"
 #include "EngagementWalkParts.h"
 
@@ -108,14 +107,12 @@ std::string reactions(const CBattleInfoCallback & battle, Engagement & engagemen
 		add(blow.ward);
 		const auto * actor = battle.battleGetUnitByID(blow.actor);
 		const auto * victim = battle.battleGetUnitByID(blow.victim);
-		if(actor && victim && (reactions::bulwarkReflection(battle, *actor, *victim, blow.ranged) > 0
-			|| arcaneInspiration::captureReprisal(battle, BattleAttackInfo(actor, victim, 0, blow.ranged), 1000)))
+		if(actor && victim && arcaneInspiration::captureReprisal(battle, BattleAttackInfo(actor, victim, 0, blow.ranged), 1000))
 			engagement.coupled = true;
 	}
 	const auto sendsBack = [&battle](const Unit & striker, const Unit & struck, bool ranged)
 	{
-		return reactions::bulwarkReflection(battle, striker, struck, ranged) > 0
-			|| arcaneInspiration::captureReprisal(battle, BattleAttackInfo(&striker, &struck, 0, ranged), 1000).has_value()
+		return arcaneInspiration::captureReprisal(battle, BattleAttackInfo(&striker, &struck, 0, ranged), 1000).has_value()
 			|| (!ranged && walking::engagementFacts(battle, struck).reacts);
 	};
 	bool hasJump = false;
@@ -160,8 +157,7 @@ std::string reactions(const CBattleInfoCallback & battle, Engagement & engagemen
 			}))
 		{
 			add(unit->unitId());
-			if(attacker && (reactions::bulwarkReflection(battle, *attacker, *unit, false) > 0
-				|| arcaneInspiration::captureReprisal(battle, BattleAttackInfo(attacker, unit, 0, hasJump), 1000)
+			if(attacker && (arcaneInspiration::captureReprisal(battle, BattleAttackInfo(attacker, unit, 0, hasJump), 1000)
 				|| (hasCleave && walking::engagementFacts(battle, *unit).reacts)))
 			{
 				engagement.coupled = true;

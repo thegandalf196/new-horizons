@@ -44,7 +44,10 @@ DLL_LINKAGE void validateFortressSpecialtyRows(const JsonNode &);
 DLL_LINKAGE FortressSpecialtyRules fortressSpecialtyRules(const JsonNode &);
 DLL_LINKAGE const FortressSpecialtyRules * fortressRules(const CGHeroInstance *, const char *);
 DLL_LINKAGE bool fortressSpecialtyRetiresHistorical(const CGHeroInstance &);
-DLL_LINKAGE int holdoutProtectionBasisPoints(const CGHeroInstance *, int);
+/// Tazar's Holdout: Melee and Ranged Resistance of his Holding stacks, 5% plus 1% per 4 hero
+/// levels, at most 10%; 0 for any other hero.
+constexpr int HOLDOUT_MAX_BASIS_POINTS = 1000;
+DLL_LINKAGE int holdoutResistanceBasisPoints(const CGHeroInstance *);
 DLL_LINKAGE void validateFortressBonusSerialization(const Bonus &, BonusSerializationContext);
 DLL_LINKAGE bool fortressLevelScaling(const CGHeroInstance *);
 DLL_LINKAGE int stoneGazeBonusBasisPoints(const CGHeroInstance *);

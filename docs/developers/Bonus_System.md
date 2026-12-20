@@ -70,7 +70,7 @@ The sources of the attack come from two places:
   producer grants `RESISTANCE` itself and the bridge is removed.
 
 Under the block the older protection stage is not read, and the protections
-that were multipliers of their own (Immovable, Bastion, ranged cover, Crisis
+that were multipliers of their own (Bastion, ranged cover, Crisis
 Command, a Phantom's physical factor, petrification) are sources inside the
 cap, as is Hardened. What makes a target take more damage stays a separate
 multiplier. A retaliation weakened by Feint, Evasive Flight, Startle or

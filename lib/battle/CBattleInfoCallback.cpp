@@ -50,7 +50,6 @@
 #include "BattleInfo.h"
 #include "CObstacleInstance.h"
 #include "CUnitState.h"
-#include "NewHorizonsBulwark.h"
 #include "NewHorizonsBattlecraft.h"
 #include "NewHorizonsArchery.h"
 #include "NewHorizonsCombatSkills.h"
@@ -1143,13 +1142,8 @@ bool CBattleInfoCallback::battleIsForcedDisplacementImmune(const battle::Unit * 
 	const auto side = playerToSide(battleGetOwner(unit));
 	const auto hold = battleGetHeroOrderState(side, HeroCommand::HOLD_THE_LINE);
 	const bool effectiveHold = hold && battleIsHoldTheLineRecipient(*hold, unit);
-	if(hero->hasActivePerk("new-horizons:armorer", "new-horizons:armorer.unyielding")
-		&& (unit->holding() || effectiveHold))
-		return true;
-	// This is the same ordinary Defending recipient gate and positive ranked
-	// Bulwark benefit as the physical damage payload, not merely a selected perk.
-	return unit->holding() && newHorizonsBulwark::rank(hero) > 0
-		&& newHorizonsBulwark::hasDeepBulwark(hero);
+	return hero->hasActivePerk("new-horizons:armorer", "new-horizons:armorer.unyielding")
+		&& (unit->holding() || effectiveHold);
 }
 
 bool CBattleInfoCallback::battleCanForciblyDisplace(const battle::Unit * unit,

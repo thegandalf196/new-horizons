@@ -158,7 +158,7 @@ Forecast forecast(const CBattleInfoCallback & battle, const Engagement & engagem
 	};
 	reached(Roll::LOW, 0u, low);
 	reached(Roll::HIGH, 0u, high);
-	// What a side's blows send back to it (Bulwark, Fire Shield) or heal it (Life Drain) adds a
+	// What a side's blows send back to it (Fire Shield, Arcane Reprisal) or heal it (Life Drain) adds a
 	// part the other side's rolls drive to its own: both sides' blows are also walked at one end.
 	std::vector<Roll> ends{Roll::LOW, Roll::HIGH};
 	if(engagement.coupled)

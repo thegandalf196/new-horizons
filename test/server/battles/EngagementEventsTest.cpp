@@ -4,7 +4,6 @@
 #include "EngagementForecastFixture.h"
 
 #include "../../../lib/battle/BattleInfo.h"
-#include "../../../lib/battle/NewHorizonsBulwark.h"
 #include "../../../lib/modding/IdentifierStorage.h"
 #include "../../../lib/modding/ModScope.h"
 
@@ -147,30 +146,6 @@ TEST_F(EngagementEventsTest, LifeDrainHealsTheVampiresByWhatTheyDealt)
 	verifyPair("core:vampireLord", "core:swordsman", {{10, 30}, {30, 10}}, {}, 10);
 	// The drain heals the defender's answer too, after the vampires' blow is struck back.
 	verifyPair("core:swordsman", "core:vampireLord", {{20, 10}}, hurt, 10);
-}
-
-TEST_F(EngagementEventsTest, ReflectionAndTheAnswerAreBothSpanned)
-{
-	startGame();
-	const int bulwark = SecondarySkill::decode("new-horizons:bulwarkOfTheMire");
-	ASSERT_GE(bulwark, 0);
-	defenderSideHero->setSecSkillLevel(SecondarySkill(bulwark), MasteryLevel::ADVANCED, ChangeValueMode::ABSOLUTE);
-	startBattle();
-	beginCombat();
-	const auto defending = [this](CStack *, CStack * defender)
-	{
-		spend(defender, [](battle::CUnitState & state) { state.defending = true; });
-	};
-	auto * attacker = addStack(BattleSide::ATTACKER, creatureByName("core:swordsman"), BattleHex(5, 5), 20);
-	auto * defender = addStack(BattleSide::DEFENDER, creatureByName("core:swordsman"), BattleHex(6, 5), 20);
-	calm(attacker, defender);
-	defending(attacker, defender);
-	const auto description = battle::engagement::meleeEngagement(*battle(), *attacker, *defender, {attacker->getPosition()});
-	ASSERT_TRUE(description.supported()) << description.unsupported;
-	EXPECT_TRUE(description.coupled) << "reflection comes back to the side that struck";
-	remove(attacker, defender);
-	verifyPair("core:swordsman", "core:swordsman", {{10, 30}, {20, 20}, {30, 10}}, defending, 12);
-	verifyPair("core:crusader", "core:swordsman", {{10, 20}, {20, 10}}, defending, 12);
 }
 
 TEST_F(EngagementEventsTest, AnUnfollowedAttackEventIsRefusedByName)

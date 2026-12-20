@@ -8,9 +8,7 @@
 #include "../ConsecratedArms.h"
 #include "../HealingReceipt.h"
 #include "../IBattleState.h"
-#include "EngagementReactions.h"
 #include "../NewHorizonsArmorer.h"
-#include "../NewHorizonsBulwark.h"
 #include "../NewHorizonsCombatSkills.h"
 #include "../NewHorizonsOffense.h"
 #include "../NewHorizonsPetrifyingBlood.h"
@@ -51,10 +49,10 @@ void engagementAttackerFields(const CBattleInfoCallback & battle, EngagementPart
 	std::vector<strikeAftermath::Hit> landed;
 	for(const auto & target : spent.targets)
 		landed.push_back({target.unit, target.damage});
-	const auto [suppressed, mireGrip] = strikeAftermath::attackerFields(battle, actor, actor,
+	const auto suppressed = strikeAftermath::attackerFields(battle, actor, actor,
 		{.ranged = blow.ranged, .counter = answer, .retaliation = answer, .counterfire = blow.role == BlowRole::COUNTERFIRE,
 			.overwatch = blow.role == BlowRole::OVERWATCH, .brace = blow.preempt == Preempt::BRACE,
-			.bulwarkPreemptive = blow.preempt == Preempt::BULWARK, .cleaveFollowup = blow.cleavePercent > 0,
+			.cleaveFollowup = blow.cleavePercent > 0,
 			.lucky = info.luckyStrike, .spellLike = blow.ranged && actor.hasBonusOfType(BonusType::SPELL_LIKE_ATTACK),
 			.rainOfArrows = std::ranges::any_of(party.engagement.shares, [](const Share & share)
 			{
@@ -62,9 +60,9 @@ void engagementAttackerFields(const CBattleInfoCallback & battle, EngagementPart
 			}),
 			// The attack a walk forecasts is its attacker's own activation.
 			.activeUnit = party.engagement.attacker},
-		landed);
-	// The effects the server sends once the packet is over: the Shroud's on a flank, Mire Grip's,
-	// then Suppression's.
+		landed).suppressed;
+	// The effects the server sends once the packet is over: the Shroud's on a flank, then
+	// Suppression's.
 	const bool counter = answer && blow.preempt != Preempt::BRACE && blow.preemptivePercent <= 0;
 	const auto flank = strikeAftermath::flankEffects(battle, actor, victim, info.chargeDistance, blow.ranged, counter);
 	if(flank.ambusher)
@@ -83,8 +81,6 @@ void engagementAttackerFields(const CBattleInfoCallback & battle, EngagementPart
 		victimUnit.remove(slowed);
 		victimUnit.add(newHorizonsShroud::noEscapeSpeedPenalty());
 	}
-	if(mireGrip && actor.alive())
-		actorUnit.add(strikeAftermath::mireGripSlow());
 	const auto tides = strikeAftermath::tideDebuffs(battle, actor, &victim, landed, !blow.ranged, answer,
 		[&party](uint32_t unit) -> const battle::Unit *
 		{
@@ -335,32 +331,6 @@ void engagementReprisals(const CBattleInfoCallback & battle, EngagementParty & p
 			countBefore - state.getCount());
 	}
 }
-}
-
-/// Bulwark sends part of what a Defending victim's hit took back at its striker, once the blow's
-/// packet is over and before the spells after the attack.
-void engagementReflect(const CBattleInfoCallback & battle, const Engagement & engagement, const Blow & blow,
-	const BattleAttackInfo & info, CUnitState & actor, CUnitState & victim, const std::vector<EngagementTarget> & targets,
-	bool attackersBlow, Outcome & outcome)
-{
-	const auto hit = std::ranges::find(targets, victim.unitId(), &EngagementTarget::unit);
-	const auto received = hit == targets.end() ? 0 : std::min(hit->damage, hit->healthBefore);
-	if(received <= 0 || !actor.alive() || !newHorizonsCombatSkills::isPhysicalCreatureAttack(&actor, info.physicalDamage))
-		return;
-	int64_t reflected = newHorizonsBulwark::reflectedDamage(received,
-		reactions::bulwarkReflection(battle, actor, victim, blow.ranged));
-	if(reflected <= 0)
-		return;
-	const auto countBefore = actor.getCount();
-	const auto healthBefore = actor.getAvailableHealth();
-	const bool spines = strikeAftermath::toxicSpinesReady(battle, victim, blow.ranged);
-	actor.damage(reflected, false, DamageProvenance::PHYSICAL_CREATURE);
-	if(!actor.alive() && walkRises(actor))
-		outcome.rose = true;
-	if(spines && reflected > 0)
-		strikeAftermath::applyToxicSpines(battle, actor, victim, reflected);
-	walkRecord(engagement, outcome, actor.unitId(), !attackersBlow, healthBefore - actor.getAvailableHealth(),
-		countBefore - actor.getCount());
 }
 
 void engagementAftermath(const CBattleInfoCallback & battle, EngagementParty & party, const Blow & blow,

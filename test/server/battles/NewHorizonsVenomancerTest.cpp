@@ -20,7 +20,6 @@
 #include "../../../lib/serializer/CMemorySerializer.h"
 #include "../../../lib/GameSettings.h"
 #include "../../../lib/battle/CPlayerBattleCallback.h"
-#include "../../../lib/battle/NewHorizonsBulwark.h"
 #include "../../../lib/battle/PhysicalPoison.h"
 #include "../../../lib/bonuses/Bonus.h"
 #include "../../../lib/gameState/CGameState.h"
@@ -363,45 +362,6 @@ TEST_F(NewHorizonsVenomancerTest, SavedV2RosterCannotAcquireTheV3PoisonOrVenoman
 	EXPECT_EQ(poisonTarget->physicalPoisonActivationsRemaining, 0);
 }
 
-
-TEST_F(NewHorizonsVenomancerTest, ToxicSpinesStillUsesActualReflectedDamageWithVenomancerOnTheAttacker)
-{
-	startGame();
-	attackerSideHero->setSecSkillLevel(natureMagic(), MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
-	acceptPerkThroughOffer(attackerSideHero, natureMagicSkillKey,
-		venomancerPerkKey, MasteryLevel::BASIC);
-	const SecondarySkill bulwark(SecondarySkill::decode(std::string(newHorizonsBulwark::SKILL_ID)));
-	ASSERT_TRUE(bulwark.hasValue());
-	defenderSideHero->setSecSkillLevel(bulwark, MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
-	acceptPerkThroughOffer(defenderSideHero, newHorizonsBulwark::SKILL_ID,
-		newHorizonsBulwark::TOXIC_SPINES_ID, MasteryLevel::BASIC);
-	defenderSideHero->setSecSkillLevel(bulwark, MasteryLevel::ADVANCED, ChangeValueMode::ABSOLUTE);
-	ASSERT_TRUE(defenderSideHero->hasActivePerk(std::string(newHorizonsBulwark::SKILL_ID),
-		std::string(newHorizonsBulwark::TOXIC_SPINES_ID)));
-	ASSERT_GT(newHorizonsBulwark::reflectionBasisPoints(
-		static_cast<int>(defenderSideHero->getSecSkillLevel(bulwark)), false, false), 0);
-
-	startBattle();
-	auto * attacker = addStack(BattleSide::ATTACKER, creatureByName("core:angel"), BattleHex(80), 100);
-	auto * defender = addStack(BattleSide::DEFENDER, creatureByName("core:angel"), BattleHex(81), 100);
-	ASSERT_NE(attacker, nullptr);
-	ASSERT_NE(defender, nullptr);
-	forceMaximumDamage(attacker);
-	blockRetaliation(attacker);
-	blockRetaliation(defender);
-	const auto attackerHealthBefore = attacker->getAvailableHealth();
-	beginCombat();
-	defender->defending = true;
-	defender->bulwarkPreemptiveUsed = true;
-
-	BattleAction melee = BattleAction::makeMeleeAttack(attacker, defender->getPosition(), attacker->getPosition());
-	ASSERT_TRUE(act(attacker, melee));
-	const int64_t actualReflectedLoss = attackerHealthBefore - attacker->getAvailableHealth();
-	ASSERT_GT(actualReflectedLoss, 0);
-	EXPECT_EQ(attacker->physicalPoisonBaseDamage,
-		physicalPoison::baseFromHealthLoss(actualReflectedLoss));
-	EXPECT_EQ(attacker->physicalPoisonActivationsRemaining, 3);
-}
 
 namespace
 {

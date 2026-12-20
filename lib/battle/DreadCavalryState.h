@@ -22,6 +22,7 @@ struct DLL_LINKAGE DreadCavalryState
 	int32_t remainingMovement = 0;
 	int32_t damagePercent = 100;
 	int32_t sharedTailCap = 0;
+	/// Retired Vanish grant: 0 since Permanent Shadow replaced it; kept for saved battles.
 	int32_t independentVanish = 0;
 	bool operator==(const DreadCavalryState &) const = default;
 	bool hasState() const;

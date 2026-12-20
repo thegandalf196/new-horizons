@@ -42,6 +42,7 @@
 #include "../../lib/battle/NewHorizonsSoulChain.h"
 #include "../../lib/battle/NewHorizonsCombatSkills.h"
 #include "../../lib/callback/CCallback.h"
+#include "../../lib/entities/hero/NewHorizonsFortressSpecialties.h"
 #include "../../lib/entities/hero/NewHorizonsHeroRules.h"
 #include "../../lib/spells/CSpell.h"
 #include "../../lib/texts/CGeneralTextHandler.h"
@@ -154,29 +155,7 @@ newHorizonsBattleStatus::DefendStatus currentDefendStatus(
 	if(usesNewHorizonsBattleRules(hero))
 		result.battlecraftReductionPercent = newHorizonsBattlecraft::defendReductionPercent(hero);
 
-	const int rank = newHorizonsBulwark::rank(hero);
-	if(rank <= 0)
-		return result;
-
-	const auto terrain = stack->getCurrentTerrain();
-	const bool mirebornTerrain = newHorizonsBulwark::hasMireborn(hero)
-		&& (terrain == TerrainId::SWAMP || terrain == TerrainId::ROUGH);
-	bool sharedCoverApplies = false;
-	if(newHorizonsBulwark::hasSharedCover(hero))
-	{
-		const auto adjacentUnits = battleCallback->battleAdjacentUnits(stack);
-		const auto stackSide = stack->unitSide();
-		sharedCoverApplies = std::any_of(adjacentUnits.begin(), adjacentUnits.end(), [stackSide](const auto * adjacent)
-		{
-			return adjacent->unitSide() == stackSide && adjacent->holding()
-				&& newHorizonsCombatSkills::isOrdinaryCreatureAttacker(adjacent);
-		});
-	}
-	result.bulwark = newHorizonsBattleStatus::makeBulwarkStatus(rank,
-		hero->getPrimSkillLevel(PrimarySkill::DEFENSE), mirebornTerrain,
-		newHorizonsBulwark::hasBogAmbush(hero), newHorizonsBulwark::hasThickHide(hero),
-		stack->bulwarkPreemptiveUsed, sharedCoverApplies,
-		newHorizonsBulwark::hasVengefulMire(hero));
+	result.holdoutBasisPoints = newHorizonsHeroes::holdoutResistanceBasisPoints(hero);
 	return result;
 }
 

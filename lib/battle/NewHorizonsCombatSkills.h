@@ -65,7 +65,7 @@ DLL_LINKAGE int archeryDamagePercent(int rank);
 /// Returns Archery's core ranged-damage contribution after its saved Skill specialty, if present.
 DLL_LINKAGE int archeryDamagePercent(const CGHeroInstance * hero);
 /// Apply Countercharge to Brace's Order-snapshot coefficient only. Other
-/// pre-emptive damage, including Bulwark, is intentionally outside this rule.
+/// pre-emptive damage is intentionally outside this rule.
 DLL_LINKAGE int bracePreemptivePercent(int basePercent, bool hasCountercharge);
 DLL_LINKAGE int bracePreemptivePercent(int basePercent, const CGHeroInstance * hero);
 }

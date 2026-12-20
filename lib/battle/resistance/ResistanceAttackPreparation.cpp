@@ -14,7 +14,7 @@
 #include "../IBattleState.h"
 #include "../NewHorizonsAcademySpecialties.h"
 #include "../NewHorizonsBattlecraft.h"
-#include "../NewHorizonsBulwark.h"
+#include "../NewHorizonsCombatSkills.h"
 #include "../NewHorizonsElementalTides.h"
 #include "../NewHorizonsPassiveSpecialties.h"
 #include "../NewHorizonsSpecialtyEvents.h"
@@ -74,31 +74,6 @@ int64_t magicPenetrationOfTheAttack(const CBattleInfoCallback & battle, const Ba
 	return arcaneInspiration::attackPlan(battle, attack).protectionIgnorePercent > 0 ? 1000 : 0;
 }
 
-/// Bulwark of the Mire with its final values: the rank formula under its
-/// ceiling of 10 / 15 / 20, Mireborn +5, Tazar's Holdout as flat points
-/// (5, +1 per 4 hero levels, at most 10) and Shared Cover as half of the
-/// Bulwark value. The trigger is the older one: the payload carries a Bulwark
-/// reduction, and Shared Cover raised it.
-void resistanceBulwarkFacts(const CBattleInfoCallback & battle, const CGHeroInstance * hero,
-	const DamageAttackInfo & payload, AttackFacts & facts)
-{
-	if(payload.bulwarkDamageReductionBasisPoints <= 0 || !hero)
-		return;
-	const int rank = std::clamp(newHorizonsBulwark::rank(hero), 0, 3);
-	const int defense = hero->getPrimSkillLevel(PrimarySkill::DEFENSE);
-	const auto terrain = battle.getBattle()->getTerrainType();
-	const bool mire = newHorizonsBulwark::hasMireborn(hero) && (terrain == TerrainId::SWAMP || terrain == TerrainId::ROUGH);
-	const int bulwark = newHorizonsBulwark::resistanceBasisPoints(rank, defense);
-	facts.bulwarkBasisPoints = static_cast<int16_t>(bulwark);
-	facts.mirebornBasisPoints = mire ? 500 : 0;
-	const int older = newHorizonsBulwark::reductionBasisPoints(rank, defense, mire);
-	const int olderWithHoldout = newHorizonsHeroes::holdoutProtectionBasisPoints(hero, older);
-	if(olderWithHoldout != older)
-		facts.holdoutBasisPoints = static_cast<int16_t>(std::min(1000, 500 + 100 * (std::max(1, int(hero->level)) / 4)));
-	if(payload.bulwarkDamageReductionBasisPoints > olderWithHoldout)
-		facts.sharedCoverBasisPoints = static_cast<int16_t>(std::min(1000, bulwark / 2));
-}
-
 }
 
 int64_t magicShotShareDamage(const battle::Unit & target, int64_t share)
@@ -148,9 +123,12 @@ void prepareAttackFacts(const CBattleInfoCallback & battle, const BattleAttackIn
 	const auto & payload = p.payload;
 	// The hero is asked for only when a number of the payload needs its origin.
 	const bool heroBorne = facts.holdTheLinePercent > 0 || payload.newHorizonsArmorerReductionPercent > 0
-		|| payload.battlecraftDefendReductionPercent > 0 || payload.bulwarkDamageReductionBasisPoints > 0;
+		|| payload.battlecraftDefendReductionPercent > 0;
 	const auto * hero = p.readDefenderHero(battle, attack);
 	facts.defenderHeroLevel = hero ? static_cast<int16_t>(std::clamp<int>(hero->level, 1, 1000)) : 0;
+	if(hero && p.defenderHolding(attack) && newHorizonsCombatSkills::isOrdinaryCreatureAttacker(attack.defender)
+		&& newHorizonsCombatSkills::isOrdinaryCreatureAttacker(attack.attacker))
+		facts.holdoutBasisPoints = static_cast<int16_t>(newHorizonsHeroes::holdoutResistanceBasisPoints(hero));
 	if(!heroBorne || !hero)
 		return;
 	facts.shieldMaster = facts.holdTheLinePercent > 0
@@ -165,7 +143,6 @@ void prepareAttackFacts(const CBattleInfoCallback & battle, const BattleAttackIn
 		if(stack && stack->holding() && stack->battlecraftDefendMasteryDoubled)
 			facts.masteryDefense = MASTERY_DEFENSE;
 	}
-	resistanceBulwarkFacts(battle, hero, payload, facts);
 }
 
 double intrinsicProtectionPercent(const CBattleInfoCallback & battle, const BattleAttackInfo & attack, AttackFacts & facts)

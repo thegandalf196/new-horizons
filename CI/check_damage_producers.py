@@ -70,7 +70,6 @@ PRODUCERS = {
         (UNCLASSIFIED, "Shadow Gift: a health cost, not a hit"),
         (MAGIC, "Rain of Arrows on the second target after a Magic Shot"),
         (RANGED, "Rain of Arrows on the second target after a physical shot"),
-        (UNCLASSIFIED, "Bulwark reflection: a share of damage that was already resolved"),
         (ATTACK, "every attack, retaliation, war machine and tower shot"),
     ],
     "server/battles/BattleActivationEffects.cpp": [
@@ -115,8 +114,8 @@ DIRECT_HEALTH = {
     "lib/battle/engagement/EngagementForecast.cpp": (1, "kills of a summed melee or volley fallback estimate on a detached state"),
     "lib/battle/ObstacleTriggerQueries.cpp": (1, "plays an obstacle's spell damage on a forecast's detached state"),
     "lib/battle/engagement/EngagementEvents.cpp": (2, "plays a forecast's Fire Shield and Death Stare on detached states"),
-    "lib/battle/engagement/EngagementWalkAftermath.cpp": (2, "plays what Bulwark reflects and Arcane Reprisal's strike "
-                                                         "back in a forecast on detached states"),
+    "lib/battle/engagement/EngagementWalkAftermath.cpp": (1, "plays Arcane Reprisal's strike back in a forecast "
+                                                         "on a detached state"),
     "lib/battle/engagement/EngagementWalkShares.cpp": (2, "plays a forecast's further hits and Rain of Arrows on "
                                                        "detached states"),
     "lib/battle/BodyHealthLoss.cpp": (1, "casualty preview on a copy of the health"),

@@ -163,7 +163,6 @@ double physicalDamageReductionFactor(const DamageAttackInfo & info, const Physic
 	reduce(info.paviseDamageReductionPercent, 100);
 	const double defend = defendRemaining(info);
 	reduce(info.battlecraftDefendReductionPercent * defend, 100);
-	reduce(info.bulwarkDamageReductionBasisPoints * defend, 10000);
 	if(!info.heroOrderDamageReductionPercents.empty())
 		for(const auto value : info.heroOrderDamageReductionPercents) reduce(value, 100);
 	else reduce(info.heroOrderDamageReductionPercent, 100);
@@ -180,8 +179,7 @@ std::array<double, 5> legacyPhysicalProtectionFactors(const DamageAttackInfo & i
 		return {};
 	const double defend = defendRemaining(info);
 	return {
-		-(facts.legacyGeneralReduction + info.heroOrderDamageReductionPercent) / 100
-			- (info.bulwarkDamageReductionBasisPoints * defend / 10000),
+		-(facts.legacyGeneralReduction + info.heroOrderDamageReductionPercent) / 100,
 		-static_cast<double>(info.newHorizonsArmorerReductionPercent) / 100,
 		-static_cast<double>(info.paviseDamageReductionPercent) / 100,
 		-static_cast<double>(info.battlecraftDefendReductionPercent) * defend / 100,

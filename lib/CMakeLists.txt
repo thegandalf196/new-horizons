@@ -412,7 +412,6 @@ set(lib_MAIN_SRCS
 	battle/NewHorizonsMagicalAbilityDamage.cpp
 	battle/NewHorizonsNecromancyCombat.cpp
 	battle/NewHorizonsCreatureAbilitySuppression.cpp
-	battle/NewHorizonsBulwark.cpp
 	battle/NewHorizonsBerserk.cpp
 	battle/NewHorizonsConfusion.cpp
 	battle/NewHorizonsDebuffStatuses.cpp
@@ -1667,7 +1666,6 @@ set(lib_MAIN_HEADERS
 	battle/NewHorizonsMagicalAbilityDamage.h
 	battle/NewHorizonsNecromancyCombat.h
 	battle/NewHorizonsCreatureAbilitySuppression.h
-	battle/NewHorizonsBulwark.h
 	battle/NewHorizonsBerserk.h
 	battle/NewHorizonsConfusion.h
 	battle/NewHorizonsDebuffStatuses.h

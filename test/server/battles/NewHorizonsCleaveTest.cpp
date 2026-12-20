@@ -11,7 +11,6 @@
 #include "../../../lib/CSkillHandler.h"
 #include "../../../lib/battle/BattleAttackInfo.h"
 #include "../../../lib/battle/CPlayerBattleCallback.h"
-#include "../../../lib/battle/NewHorizonsBulwark.h"
 #include "../../../lib/battle/NewHorizonsOffense.h"
 #include "../../../lib/mapObjects/CGHeroInstance.h"
 #include "../../../lib/modding/CModHandler.h"
@@ -329,13 +328,16 @@ TEST_F(NewHorizonsCleaveTest, CounterattackKillDoesNotTriggerCleave)
 	EXPECT_FALSE(defender->cleaveUsedThisActivation);
 }
 
-TEST_F(NewHorizonsCleaveTest, BulwarkPreemptiveKillDoesNotTriggerCleave)
+TEST_F(NewHorizonsCleaveTest, BattlecraftPreemptiveKillDoesNotTriggerCleave)
 {
 	startBattleWithCleave(BattleSide::DEFENDER);
-	const int decodedBulwark = SecondarySkill::decode(std::string(newHorizonsBulwark::SKILL_ID));
-	ASSERT_GE(decodedBulwark, 0);
-	defenderSideHero->setSecSkillLevel(SecondarySkill(decodedBulwark), MasteryLevel::BASIC,
+	const int battlecraft = SecondarySkill::decode("new-horizons:battlecraft");
+	ASSERT_GE(battlecraft, 0);
+	defenderSideHero->setSecSkillLevel(SecondarySkill(battlecraft), MasteryLevel::ADVANCED,
 		ChangeValueMode::ABSOLUTE);
+	defenderSideHero->applyPerkSelection({"new-horizons:battlecraft", "new-horizons:battlecraft.entrench"});
+	defenderSideHero->applyPerkSelection({"new-horizons:battlecraft", "new-horizons:battlecraft.preEmptiveStrike"});
+	ASSERT_TRUE(defenderSideHero->hasActivePerk("new-horizons:battlecraft", "new-horizons:battlecraft.preEmptiveStrike"));
 	auto * attacker = addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), BattleHex(92), 1);
 	auto * defender = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(93), 100);
 	auto * cleaveCandidate = addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), BattleHex(75), 100);

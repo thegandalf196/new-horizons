@@ -62,11 +62,7 @@ void resistanceSetToday(ResistanceSourceId id, DamageAttackInfo & p)
 		p.battlecraftDefendReductionPercent = 35;
 		p.resistanceFacts.battlecraftDefendPercent = 20;
 		break;
-	case ResistanceSourceId::BULWARK: p.resistanceFacts.bulwarkBasisPoints = 1600; break;
-	case ResistanceSourceId::MIREBORN: p.resistanceFacts.mirebornBasisPoints = 500; break;
-	case ResistanceSourceId::SHARED_COVER: p.resistanceFacts.sharedCoverBasisPoints = 800; break;
 	case ResistanceSourceId::HOLDOUT: p.resistanceFacts.holdoutBasisPoints = 1000; break;
-	case ResistanceSourceId::IMMOVABLE: p.bulwarkImmovableFinalDamageMultiplier = 75; break;
 	case ResistanceSourceId::HOLD_THE_LINE: p.resistanceFacts.holdTheLinePercent = 16; break;
 	case ResistanceSourceId::RIPOSTE: p.resistanceFacts.ripostePercent = 13; break;
 	case ResistanceSourceId::PROTECT: p.resistanceFacts.protectPercent = 17; break;
@@ -99,11 +95,7 @@ const std::vector<ResistanceSourceCase> RESISTANCE_SOURCE_CASES{
 	{ResistanceSourceId::PAVISE, 0, 1500},
 	{ResistanceSourceId::BASTION, 1500, 1500},
 	{ResistanceSourceId::BATTLECRAFT_DEFEND, 2000, 2000},
-	{ResistanceSourceId::BULWARK, 1600, 1600},
-	{ResistanceSourceId::MIREBORN, 500, 500},
-	{ResistanceSourceId::SHARED_COVER, 800, 800},
 	{ResistanceSourceId::HOLDOUT, 1000, 1000},
-	{ResistanceSourceId::IMMOVABLE, 1000, 1000},
 	{ResistanceSourceId::HOLD_THE_LINE, 1500, 1500},
 	{ResistanceSourceId::RIPOSTE, 1000, 0},
 	{ResistanceSourceId::PROTECT, 1500, 1500},
@@ -219,12 +211,12 @@ TEST(ResistanceSources, StanceSourcesAskOnePredicate)
 		shot.paviseDamageReductionPercent = 25;
 		shot.battlecraftDefendReductionPercent = 15;
 		shot.resistanceFacts.battlecraftDefendPercent = 15;
-		shot.resistanceFacts.bulwarkBasisPoints = 1600;
+		shot.resistanceFacts.holdoutBasisPoints = 1000;
 		shot.resistanceFacts.stoneSentinelPercent = 20;
 		shot.resistanceFacts.defenderHeroLevel = 20;
 		shot.newHorizonsArmorerReductionPercent = 15;
 		EXPECT_EQ(resistance::countsAsDefending(shot), defending);
-		EXPECT_EQ(resistanceOf(shot, resistance::Kind::RANGED), defending ? 1500 + 1500 + 1600 + 1500 + 1500 : 1500);
+		EXPECT_EQ(resistanceOf(shot, resistance::Kind::RANGED), defending ? 1500 + 1500 + 1000 + 1500 + 1500 : 1500);
 	}
 }
 
@@ -299,14 +291,14 @@ TEST(ResistanceSources, ProtectionThatWasAMultiplierOfItsOwnNoLongerMultiplies)
 	facts.attacker.count = 1000;
 	facts.defender.count = 1000;
 	facts.defender.maxHealth = facts.defender.firstHealth = 10;
-	auto blow = resistanceWith(false, {ResistanceSourceId::BASTION, ResistanceSourceId::IMMOVABLE, ResistanceSourceId::CRISIS_COMMAND});
+	auto blow = resistanceWith(false, {ResistanceSourceId::BASTION, ResistanceSourceId::CRISIS_COMMAND});
 	blow.sylvanDefenseMultipliers = {80, 85};
 	const auto older = nativeDamage::calculate(blow, facts).damage.min;
-	EXPECT_EQ(older, 285); // 0.70 x 0.75 x 0.80 x 0.80 x 0.85
+	EXPECT_EQ(older, 380); // 0.70 x 0.80 x 0.80 x 0.85
 	blow.resistanceUsedBasisPoints = resistance::usedBasisPoints(
 		resistance::effectiveBasisPoints(resistanceOf(blow, resistance::Kind::MELEE)), 0);
-	EXPECT_EQ(blow.resistanceUsedBasisPoints, 3500);
-	EXPECT_EQ(nativeDamage::calculate(blow, facts).damage.min, 650);
+	EXPECT_EQ(blow.resistanceUsedBasisPoints, 2500);
+	EXPECT_EQ(nativeDamage::calculate(blow, facts).damage.min, 750);
 	// A Phantom: 50 inside the cap instead of a quarter outside it.
 	auto phantom = resistanceWith(false, {ResistanceSourceId::PHANTOM_FORM});
 	facts.defender.phantomIntegrity = 100000;
@@ -413,8 +405,8 @@ const std::vector<ResistanceOverflowRow> RESISTANCE_OVERFLOW_ROWS{
 	{"Shield of Chaos (SP 100)", resistance::Kind::MELEE, {50}, 50, 50},
 	{"Armorer + Formation + Defend/Entrench + Hold the Line", resistance::Kind::MELEE, {15, 5, 20, 20}, 60, 50},
 	{"same + Bastion, first hit", resistance::Kind::MELEE, {15, 5, 20, 20, 15}, 75, 50},
-	{"Fortress: Bulwark + Mireborn + Armorer + Defend + Immovable", resistance::Kind::MELEE, {16, 5, 15, 15, 10}, 61, 50},
-	{"Tazar: Bulwark + Holdout + Armorer", resistance::Kind::MELEE, {16, 5, 10, 15}, 46, 46},
+	{"Tazar: Holdout + Armorer + Defend", resistance::Kind::MELEE, {10, 15, 15}, 40, 40},
+	{"Tazar first hit: Holdout + Armorer + Defend/Entrench + Bastion", resistance::Kind::MELEE, {10, 15, 20, 15}, 60, 50},
 	{"Conflux: Earth tide + Bedrock + Stonebound + Armorer", resistance::Kind::MELEE, {20, 10, 10, 15}, 55, 50},
 	{"Sorsha Shield and Sword + Armorer", resistance::Kind::MELEE, {25, 15}, 40, 40},
 	{"Skeletons: Graveplate + Iron Marrow + Armorer", resistance::Kind::MELEE, {20, 15, 15}, 50, 50},
@@ -456,13 +448,13 @@ TEST(ResistanceOverflow, ThePhysicalCombinationsComeOutOfTheTableWithTheSameTota
 	EXPECT_EQ(melee(line), 6000);
 	line.armorerBastionFinalDamageMultiplier = 70;
 	EXPECT_EQ(melee(line), 7500);
-	// Fortress first hit: Bulwark 16 + Mireborn 5 + Armorer 15 + Defend 15 + Immovable 10.
-	auto fortress = resistanceWith(false, {BULWARK, MIREBORN, ARMORER, IMMOVABLE});
-	fortress.battlecraftDefendReductionPercent = 15;
-	fortress.resistanceFacts.battlecraftDefendPercent = 15;
-	EXPECT_EQ(melee(fortress), 6100);
-	// Tazar: Bulwark 16 + Mireborn 5 + Holdout 10 + Armorer 15 stays under the cap.
-	EXPECT_EQ(melee(resistanceWith(false, {BULWARK, MIREBORN, HOLDOUT, ARMORER})), 4600);
+	// Tazar first hit: Holdout 10 + Armorer 15 + Defend 15 + Bastion 15.
+	auto tazar = resistanceWith(false, {HOLDOUT, ARMORER, BASTION});
+	tazar.battlecraftDefendReductionPercent = 15;
+	tazar.resistanceFacts.battlecraftDefendPercent = 15;
+	EXPECT_EQ(melee(tazar), 5500);
+	// Tazar: Holdout 10 + Armorer 15 stays under the cap.
+	EXPECT_EQ(melee(resistanceWith(false, {HOLDOUT, ARMORER})), 2500);
 	// Skeletons: three sources reach exactly 50.
 	EXPECT_EQ(melee(resistanceWith(false, {GRAVEPLATE, UNYIELDING_BONES, ARMORER})), 5000);
 	EXPECT_EQ(ranged(resistanceWith(true, {HEAVENLY_GALE})), 3500);

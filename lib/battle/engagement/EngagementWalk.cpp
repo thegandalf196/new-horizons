@@ -14,7 +14,6 @@
 #include "../ConsecratedArms.h"
 #include "../IBattleState.h"
 #include "../NewHorizonsArmorer.h"
-#include "../NewHorizonsBulwark.h"
 #include "../NewHorizonsCombatSkills.h"
 #include "../NewHorizonsFrozen.h"
 #include "../NewHorizonsOffense.h"
@@ -311,8 +310,6 @@ BlowOutcome engagementStrike(const CBattleInfoCallback & battle, EngagementParty
 		newHorizonsCombatSkills::isPhysicalAttackDamage(&actorUnit.state(), blow.ranged));
 	engagementFocusPaid(blow, actorUnit);
 	engagementEndEffects(blow, actorUnit, victimUnit, consumed.shatter, result.damage > 0);
-	engagementReflect(battle, engagement, blow, info, actorUnit.state(), victimUnit.state(), spent.targets, attackersBlow,
-		outcome);
 	// Cleave's blow casts no spell after the attack.
 	if(blow.cleavePercent == 0)
 		engagementAfterHit(battle, party, blow, info, actorUnit, victimUnit, consumed.frozen, attackersBlow, spent, outcome);
@@ -369,14 +366,11 @@ bool engagementPreempts(const CBattleInfoCallback & battle, EngagementParty & pa
 			continue;
 		auto & actor = actorUnit->state();
 		const auto & victim = victimUnit->state();
-		const bool unspent = blow.preempt == Preempt::BATTLECRAFT ? reactions::battlecraftPreemptive(battle, victim, actor) > 0
-			: blow.preempt != Preempt::BULWARK || reactions::bulwarkPreemptive(battle, victim, actor) > 0;
+		const bool unspent = blow.preempt != Preempt::BATTLECRAFT || reactions::battlecraftPreemptive(battle, victim, actor) > 0;
 		if(!unspent || !actor.alive() || !victim.alive() || newHorizonsFrozen::isFrozen(actor))
 			continue;
 		if(blow.preempt == Preempt::BATTLECRAFT)
 			actor.battlecraftPreemptiveStrikeRound = battle.battleGetRound();
-		if(blow.preempt == Preempt::BULWARK)
-			actor.bulwarkPreemptiveUsed = true;
 		auto result = engagementStrike(battle, party, blow, index, *actorUnit, *victimUnit, roll, chances, spent, outcome);
 		walkRecord(engagement, outcome, blow.victim, attackersBlow, result.damage, result.kills);
 		outcome.blows.push_back(std::move(result));

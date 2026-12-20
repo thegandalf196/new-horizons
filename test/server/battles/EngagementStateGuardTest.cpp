@@ -477,44 +477,6 @@ TEST_F(EngagementStateGuardTest, CrossfireAndRainOfArrowsLeaveTheUnitsAsTheServe
 	EXPECT_EQ(tally.guarded, 2);
 }
 
-TEST_F(EngagementStateGuardTest, BulwarkPerksLeaveTheUnitsAsTheServerDoes)
-{
-	startGame();
-	ASSERT_NO_FATAL_FAILURE(train(defenderSideHero, "bulwarkOfTheMire", {"thickHide", "mireGrip", "immovable"}));
-	startBattle();
-	beginCombat();
-	// Immovable and Mire Grip answer only a stack that defends.
-	const auto defending = [this](CStack *, CStack * defender)
-	{
-		spend(defender, [](battle::CUnitState & state) { state.defending = true; });
-	};
-	for(const auto * striker : {"core:swordsman", "core:crusader"})
-	{
-		SCOPED_TRACE(striker);
-		ASSERT_NO_FATAL_FAILURE(guardMelee(striker, "core:swordsman", 10, 300, defending));
-	}
-	EXPECT_EQ(tally.guarded, 2);
-}
-
-TEST_F(EngagementStateGuardTest, ToxicSpinesLeaveTheUnitsAsTheServerDoes)
-{
-	startGame();
-	ASSERT_NO_FATAL_FAILURE(train(defenderSideHero, "bulwarkOfTheMire", {"toxicSpines", "sharedCover", "vengefulMire"}));
-	startBattle();
-	beginCombat();
-	// The reflection of a Defending stack poisons its melee attacker.
-	const auto defending = [this](CStack *, CStack * defender)
-	{
-		spend(defender, [](battle::CUnitState & state) { state.defending = true; });
-	};
-	for(const auto * striker : {"core:swordsman", "core:crusader"})
-	{
-		SCOPED_TRACE(striker);
-		ASSERT_NO_FATAL_FAILURE(guardMelee(striker, "core:swordsman", 10, 300, defending));
-	}
-	EXPECT_EQ(tally.guarded, 2);
-}
-
 TEST_F(EngagementStateGuardTest, LastStandsDefendStanceMeetsTheSecondBlow)
 {
 	startGame();
@@ -662,13 +624,14 @@ struct PerkHalf
 class EngagementPerkGuardTest : public EngagementStateGuardTest, public testing::WithParamInterface<PerkHalf>
 {
 protected:
-	/// The perks of `rank` in config order; the deployment perks (Tactics, Redeployment, Grand
-	/// Tactics) open a deployment phase, which no attack of this sweep plays.
+	/// The active perks of `rank` in config order; the deployment perks (Tactics, Redeployment,
+	/// Grand Tactics) open a deployment phase, which no attack of this sweep plays.
 	static std::vector<std::string> perksOf(const JsonNode & skill, const std::string & rank)
 	{
 		std::vector<std::string> result;
 		for(const auto & perk : skill["perks"].Vector())
-			if(perk["requires"].String() == rank && !perk["id"].String().ends_with("actics")
+			if(perk["requires"].String() == rank && perk["effect"]["status"].String() == "active"
+				&& !perk["id"].String().ends_with("actics")
 				&& !perk["id"].String().ends_with(".redeployment"))
 				result.push_back(perk["id"].String().substr(perk["id"].String().find('.') + 1));
 		return result;
@@ -724,7 +687,7 @@ INSTANTIATE_TEST_SUITE_P(CombatSkills, EngagementPerkGuardTest, testing::ValuesI
 	{"offense", 0}, {"offense", 1}, {"armorer", 0}, {"armorer", 1}, {"archery", 0}, {"archery", 1},
 	{"battlecraft", 0}, {"battlecraft", 1}, {"discipline", 0}, {"discipline", 1}, {"command", 0}, {"command", 1},
 	{"luck", 0}, {"luck", 1}, {"sylvanLuck", 0}, {"sylvanLuck", 1}, {"shroudOfMalassa", 0}, {"shroudOfMalassa", 1},
-	{"bloodrage", 0}, {"bloodrage", 1}, {"bulwarkOfTheMire", 0}, {"bulwarkOfTheMire", 1}, {"divineMandate", 0},
+	{"bloodrage", 0}, {"bloodrage", 1}, {"divineMandate", 0},
 	{"divineMandate", 1}, {"warcasting", 0}, {"warcasting", 1}, {"warcast", 0}, {"warcast", 1},
 	{"elementalRebirth", 0}, {"elementalRebirth", 1}}),
 	[](const testing::TestParamInfo<PerkHalf> & info) { return std::string(info.param.skill) + std::to_string(info.param.half); });

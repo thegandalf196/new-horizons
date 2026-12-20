@@ -27,7 +27,7 @@ bool abandonsPendingOnActorHandoff(const IBattleInfo & battle, uint32_t nextActo
 }
 std::optional<battle::DreadCavalryState> grantAfterMelee(const CBattleInfoCallback & battle,
 	const battle::Unit * source, uint32_t firstVictim, BattleSide originalController,
-	int remaining, int sharedCap, int vanish)
+	int remaining, int sharedCap)
 {
 	if(firstVictim == battle::DreadCavalryState::NO_VICTIM)
 		return std::nullopt;
@@ -39,7 +39,8 @@ std::optional<battle::DreadCavalryState> grantAfterMelee(const CBattleInfoCallba
 		|| originalController != battle.playerToSide(battle.battleGetActionController(source)))
 		return std::nullopt;
 	battle::DreadCavalryState result;
-	result.arm(firstVictim, originalController, remaining, *percent, sharedCap, vanish);
+	// Vanish, the independent half-Speed grant, was retired with Permanent Shadow.
+	result.arm(firstVictim, originalController, remaining, *percent, sharedCap, 0);
 	return result;
 }
 bool acceptedBlowStillLegal(const CBattleInfoCallback & battle, const battle::Unit * source,

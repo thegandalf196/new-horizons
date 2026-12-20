@@ -288,14 +288,13 @@ DamageModifierTotals foldDamageModifiers(const DamageAttackInfo & info, const Fa
 }
 
 /// Under the Resistance rules every protection that was a multiplier of its own
-/// (ranged cover, Crisis Command, Immovable, Bastion, a Phantom's physical
+/// (ranged cover, Crisis Command, Bastion, a Phantom's physical
 /// quarter) is a Resistance source inside the cap, so none multiplies here. What
 /// makes a target take more (a Phantom against magic, Shatter) stays. A weakened
 /// retaliation is a modifier of the attacker's output with a factor of its own.
 static void applyResistanceRulesToFinalFactors(const DamageAttackInfo & info, FinalDamageFactors & result)
 {
 	result.sylvanDefense = 1.0;
-	result.immovable = 1.0;
 	result.bastion = 1.0;
 	result.phantom = 1.0;
 	result.weakenedRetaliation = (10000.0 - resistance::weakenedRetaliationBasisPoints(info)) / 10000;
@@ -334,7 +333,6 @@ FinalDamageFactors finalDamageFactors(const DamageAttackInfo & info, const Facts
 	if(info.luckyStrike && info.sylvanLuckyStrikeTotalPercent > 0)
 		result.luck = static_cast<double>(info.sylvanLuckyStrikeTotalPercent) / 100;
 	result.phantom = facts.defender.phantomIntegrity > 0 ? (info.physicalDamage ? 0.25 : 2.0) : 1.0;
-	result.immovable = nonnegativePercent(info.bulwarkImmovableFinalDamageMultiplier);
 	result.bastion = nonnegativePercent(info.armorerBastionFinalDamageMultiplier);
 	result.counterBattery = nonnegativePercent(info.counterBatteryFinalDamageMultiplier)
 		* nonnegativePercent(info.warMachinesSpellMarkedQuarryPercent)
@@ -346,10 +344,9 @@ FinalDamageFactors finalDamageFactors(const DamageAttackInfo & info, const Facts
 		applyResistanceRulesToFinalFactors(info, result);
 	else if(meetsMagicResistanceAlone(info))
 	{
-		// Ranged cover, Crisis Command, Immovable and Bastion are protections of
-		// the physical class. A Phantom still takes double from magic.
+		// Ranged cover, Crisis Command and Bastion are protections of the
+		// physical class. A Phantom still takes double from magic.
 		result.sylvanDefense = 1.0;
-		result.immovable = 1.0;
 		result.bastion = 1.0;
 		result.weakenedRetaliation = (10000.0 - resistance::weakenedRetaliationBasisPoints(info)) / 10000;
 	}
@@ -364,7 +361,7 @@ double finalDamageFactor(const FinalDamageFactors & final, double baseFactor, bo
 		* final.heroOrder * final.preemptive * final.cleave * final.archery * final.followUp
 		* final.activation * final.sylvan * final.sylvanDefense;
 	if(physicalDefenses)
-		damage = damage * final.phantom * final.immovable * final.bastion;
+		damage = damage * final.phantom * final.bastion;
 	damage *= final.counterBattery * final.weakenedRetaliation;
 	if(physicalDefenses)
 		damage *= final.shatter;

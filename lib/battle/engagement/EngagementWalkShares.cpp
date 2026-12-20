@@ -64,11 +64,7 @@ void walkWatchHit(const CBattleInfoCallback & battle, const EngagementWatch & wa
 		const auto fortune = battle.getBattle()->getSylvanLuckState(side);
 		heals = heals || (fortune.active() && fortune.luckyRecovery && !fortune.tactics.enabled);
 	}
-	bool burns = !spent.reprisals.empty() || reactions::bulwarkReflection(battle, actor, victim, blow.ranged) > 0;
-	for(const auto & target : spent.targets)
-		if(target.unit != victim.unitId())
-			if(const auto * other = battle.battleGetUnitByID(target.unit))
-				burns = burns || reactions::bulwarkReflection(battle, actor, *other, blow.ranged) > 0;
+	bool burns = !spent.reprisals.empty();
 	for(const auto & reaction : spent.reactions)
 	{
 		const auto kind = reaction.held.kind;
@@ -195,12 +191,9 @@ EngagementHit engagementHit(const CBattleInfoCallback & battle, const Engagement
 	result.kills = countBefore - victim.getCount();
 	if(hit.consumed.bastion)
 		victim.armorerBastionRound = battle.battleGetRound();
-	const auto side = battle.playerToSide(battle.battleGetOwner(&victim));
-	strikeAftermath::victimAfterHit(battle, {.attacker = info.attacker, .victim = &victim,
-		.victimHero = side == BattleSide::ATTACKER || side == BattleSide::DEFENDER ? battle.battleGetFightingHero(side) : nullptr,
-		.physical = info.physicalDamage, .shot = blow.ranged,
+	strikeAftermath::victimAfterHit(battle, {.attacker = info.attacker, .victim = &victim, .shot = blow.ranged,
 		.spellLike = blow.ranged && info.attacker->hasBonusOfType(BonusType::SPELL_LIKE_ATTACK), .damage = struck,
-		.postShield = postShield, .healthBefore = healthBefore}, victim);
+		.postShield = postShield}, victim);
 	hit.stand = stand.has_value();
 	if(hit.stand)
 	{

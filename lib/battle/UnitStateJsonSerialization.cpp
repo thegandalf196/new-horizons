@@ -108,23 +108,12 @@ void CUnitState::serializeJsonDefenseState(JsonSerializeFormat & handler)
 	handler.serializeBool("battlecraftDefendMasteryDoubled", battlecraftDefendMasteryDoubled);
 	handler.serializeBool("armorerLastStandEndedActivation", armorerLastStandEndedActivation);
 	handler.serializeBool("armorerLastStandDefending", armorerLastStandDefending);
-	handler.serializeBool("bulwarkPreemptiveUsed", bulwarkPreemptiveUsed);
-	handler.serializeBool("bulwarkMireGripApplied", bulwarkMireGripApplied);
-	handler.serializeInt("bulwarkDefendPhysicalDamage", bulwarkDefendPhysicalDamage, 0);
-	if(bulwarkDefendPhysicalDamage < 0)
-		throw std::runtime_error("Invalid negative Bulwark damage accumulator");
 	handler.serializeInt("veteranPhysicalDamageSinceActivation", veteranPhysicalDamageSinceActivation, 0);
 	if(veteranPhysicalDamageSinceActivation < 0)
 		throw std::runtime_error("Invalid negative Veteran damage accumulator");
-	handler.serializeInt("bulwarkImmovableRound", bulwarkImmovableRound, -1);
-	if(bulwarkImmovableRound < -1)
-		throw std::runtime_error("Invalid Bulwark perk round marker");
 	handler.serializeInt("armorerBastionRound", armorerBastionRound, -1);
 	if(armorerBastionRound < -1)
 		throw std::runtime_error("Invalid Armorer Bastion round marker");
-	handler.serializeInt("bulwarkToxicSpinesRound", bulwarkToxicSpinesRound, -1);
-	if(bulwarkToxicSpinesRound < -1)
-		throw std::runtime_error("Invalid Toxic Spines round marker");
 }
 
 void CUnitState::serializeJsonRecoveryState(JsonSerializeFormat & handler)

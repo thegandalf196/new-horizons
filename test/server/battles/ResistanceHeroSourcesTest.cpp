@@ -8,7 +8,6 @@
 
 #include "../../../lib/CSkillHandler.h"
 #include "../../../lib/battle/NewHorizonsBattlecraft.h"
-#include "../../../lib/battle/NewHorizonsBulwark.h"
 #include "../../../lib/battle/resistance/ResistanceAttack.h"
 #include "../../../lib/battle/resistance/ResistanceSources.h"
 #include "../../../lib/entities/hero/CHero.h"
@@ -126,34 +125,30 @@ TEST_P(ResistanceHoldTheLineCeilingTest, ShieldMasterLiftsTheCeilingOfHoldTheLin
 
 INSTANTIATE_TEST_SUITE_P(WithAndWithoutShieldMaster, ResistanceHoldTheLineCeilingTest, testing::Bool());
 
-TEST_F(ResistanceHeroSourcesTest, BulwarkOfTheMireGivesItsRankValueUnderTheCeilingOfTheRank)
+TEST_F(ResistanceHeroSourcesTest, TazarsHoldoutGivesHoldingStacksFlatResistance)
 {
-	// Mireborn, Holdout and Shared Cover are perks; their split is measured on the
-	// table (ResistanceSourcesTest), this is the part a hero has by rank alone.
 	startGame();
 	strip(attackerSideHero);
 	strip(defenderSideHero);
-	defenderSideHero->setSecSkillLevel(skill("new-horizons:bulwarkOfTheMire"), MasteryLevel::ADVANCED, ChangeValueMode::ABSOLUTE);
-	defenderSideHero->setPrimarySkill(PrimarySkill::DEFENSE, 60, ChangeValueMode::ABSOLUTE);
+	defenderSideHero->setHeroType(HeroTypeID(HeroTypeID::decode("core:tazar")));
+	defenderSideHero->level = 11;
 	startBattle();
 	auto * enemy = addStack(BattleSide::ATTACKER, creatureByName("core:angel"), BattleHex(leftHex), 100);
 	auto * defender = addStack(BattleSide::DEFENDER, creatureByName("core:angel"), BattleHex(rightHex), 100);
-	// Not Defending: Bulwark gives nothing.
+	// Not Holding: Holdout gives nothing.
 	EXPECT_EQ(met(enemy, defender), 0);
 	defender->defending = true;
-	defender->bulwarkPreemptiveUsed = true;
-	// The older rules: 750 + 15 x 60 = 16.5%. Now the Advanced rank stops at 15.
-	ASSERT_EQ(newHorizonsBulwark::reductionBasisPoints(2, 60, false), 1650);
-	EXPECT_EQ(met(enemy, defender), 1500);
-	// Below the ceiling the rank formula stands: 750 + 15 x 20.
-	defenderSideHero->setPrimarySkill(PrimarySkill::DEFENSE, 20, ChangeValueMode::ABSOLUTE);
-	EXPECT_EQ(met(enemy, defender), 1050);
+	// 5% plus 1% per 4 hero levels: level 11 gives 7%.
+	EXPECT_EQ(met(enemy, defender), 700);
+	defenderSideHero->level = 30;
+	EXPECT_EQ(met(enemy, defender), 1000);
+	defenderSideHero->level = 11;
 	// Battlefield Mastery: a doubled Defend reads the rank value and gives Defense instead.
 	defenderSideHero->setSecSkillLevel(skill("new-horizons:battlecraft"), MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
 	const auto plain = battle()->calculateDmgRange(BattleAttackInfo(enemy, defender, 0, false));
-	EXPECT_EQ(plain.resistanceUsedBasisPoints, 1050 + 500);
+	EXPECT_EQ(plain.resistanceUsedBasisPoints, 700 + 500);
 	defender->battlecraftDefendMasteryDoubled = true;
 	const auto doubled = battle()->calculateDmgRange(BattleAttackInfo(enemy, defender, 0, false));
-	EXPECT_EQ(doubled.resistanceUsedBasisPoints, 1050 + 500);
+	EXPECT_EQ(doubled.resistanceUsedBasisPoints, 700 + 500);
 	EXPECT_LT(doubled.damage.min, plain.damage.min);
 }

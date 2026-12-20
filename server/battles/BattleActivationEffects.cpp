@@ -12,7 +12,6 @@
 #include "../../lib/battle/CBattleInfoCallback.h"
 #include "../../lib/battle/IBattleState.h"
 #include "../../lib/battle/NewHorizonsCombatSkills.h"
-#include "../../lib/battle/NewHorizonsBulwark.h"
 #include "../../lib/battle/PhysicalPoison.h"
 #include "../../lib/battle/NewHorizonsElementalAttunement.h"
 #include "../../lib/spells/NewHorizonsMagic.h"
@@ -200,60 +199,6 @@ void applyPhysicalPoison(CGameHandler * gameHandler, const CBattleInfoCallback &
 		state = creatureStack->acquireState();
 	}
 }
-void applyBulwarkCleanup(CGameHandler * gameHandler, const CBattleInfoCallback & battle, const CStack * creatureStack,
-	const CGHeroInstance * hero, std::shared_ptr<battle::CUnitState> & state)
-{
-	if(state && state->bulwarkMireGripApplied)
-	{
-		const int skillId = SecondarySkill::decode(std::string(newHorizonsBulwark::SKILL_ID));
-		const auto sourceId = BonusSourceID(SecondarySkill(skillId));
-		const auto penalties = creatureStack->getAllBonuses(Selector::source(BonusSource::OTHER, sourceId));
-		if(penalties && !penalties->empty())
-		{
-			std::vector<Bonus> toRemove;
-			toRemove.reserve(penalties->size());
-			for(const auto & bonus : *penalties)
-				toRemove.push_back(*bonus);
-			SetStackEffect remove;
-			remove.battleID = battle.getBattle()->getBattleID();
-			remove.toRemove.emplace_back(creatureStack->unitId(), std::move(toRemove));
-			gameHandler->sendAndApply(remove);
-		}
-		state->bulwarkMireGripApplied = false;
-		UnitChanges update(state->unitId(), UnitChanges::EOperation::UPDATE);
-		update.data = state->save();
-		BattleUnitsChanged changed;
-		changed.battleID = battle.getBattle()->getBattleID();
-		changed.changedStacks.push_back(std::move(update));
-		gameHandler->sendAndApply(changed);
-	}
-	if(creatureStack->alive() && state && state->bulwarkDefendPhysicalDamage > 0
-		&& newHorizonsBulwark::hasSwampRenewal(hero))
-	{
-		const int64_t healing = newHorizonsBulwark::applySwampRenewal(state.get(), hero);
-
-		UnitChanges update(state->unitId(), UnitChanges::EOperation::UPDATE);
-		update.data = state->save();
-		update.healthDelta = healing;
-		BattleUnitsChanged changed;
-		changed.battleID = battle.getBattle()->getBattleID();
-		changed.changedStacks.push_back(std::move(update));
-		gameHandler->sendAndApply(changed);
-
-		if(healing > 0)
-		{
-			BattleLogMessage message;
-			message.battleID = battle.getBattle()->getBattleID();
-			MetaString line;
-			line.appendRawString("Swamp Renewal restores %s ");
-			creatureStack->addNameReplacement(line, creatureStack->getCount());
-			line.appendNumber(healing);
-			line.appendRawString(" Health.");
-			message.lines.push_back(std::move(line));
-			gameHandler->sendAndApply(message);
-		}
-	}
-}
 }
 void apply(CGameHandler * gameHandler, const CBattleInfoCallback & battle, const battle::Unit * stack, BattleUnitTurnReason reason)
 {
@@ -268,7 +213,6 @@ void apply(CGameHandler * gameHandler, const CBattleInfoCallback & battle, const
 	applyPhysicalPoison(gameHandler, battle, creatureStack, state);
 	if(battleCreatureBurn::onActivation(*gameHandler, battle, *creatureStack, reason))
 		state = creatureStack->acquireState();
-	applyBulwarkCleanup(gameHandler, battle, creatureStack, hero, state);
 	battleElementalTides::onActivation(*gameHandler, battle, *creatureStack);
 }
 }

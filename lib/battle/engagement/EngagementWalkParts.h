@@ -122,10 +122,6 @@ bool engagementGateHolds(const CBattleInfoCallback & battle, const Blow & blow, 
 	const CUnitState & victim, int64_t previousDamage, bool answersLost, int64_t killed);
 /// A stack the server leaves to rise again (Rebirth) once it is destroyed.
 bool walkRises(const CUnitState & unit);
-/// Bulwark sends part of what a Defending victim's hit took back at its striker.
-void engagementReflect(const CBattleInfoCallback & battle, const Engagement & engagement, const Blow & blow,
-	const BattleAttackInfo & info, CUnitState & actor, CUnitState & victim, const std::vector<EngagementTarget> & targets,
-	bool attackersBlow, Outcome & outcome);
 /// What the walk reads around one blow to tell a forecast it cannot span the outcome (Outcome::unshown).
 struct EngagementWatch
 {
@@ -208,7 +204,7 @@ struct EngagementHit
 EngagementHit engagementHit(const CBattleInfoCallback & battle, const Engagement & engagement, const Blow & blow,
 	const BattleAttackInfo & info, WalkedUnit & victimUnit, Roll roll, bool attackersBlow, EngagementSpent & spent);
 /// Strikes one admitted blow as makeAttack does: its own hit, the further hits of the same packet,
-/// what the blow ends and uses up, Bulwark's reflection, the spells after the attack, then the
+/// what the blow ends and uses up, the spells after the attack, then the
 /// attack-event reactions. `index`: the blow's place in the description, -1 for a blow the walk
 /// made up (a pre-emptive strike on a ward, Cleave). Returns the blow's own hit.
 BlowOutcome engagementStrike(const CBattleInfoCallback & battle, EngagementParty & party, const Blow & blow, int index,

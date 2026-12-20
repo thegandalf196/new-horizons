@@ -37,7 +37,6 @@ struct Strike
 	bool counterfire = false;
 	bool overwatch = false;
 	bool brace = false;
-	bool bulwarkPreemptive = false;
 	bool cleaveFollowup = false;
 	bool aerialExcursion = false;
 	bool lucky = false;
@@ -57,12 +56,11 @@ struct Hit
 struct AttackerFields
 {
 	std::optional<uint32_t> suppressed; ///< the unit Suppression marks (suppressionSlow)
-	bool mireGrip = false; ///< Mire Grip slows the attacker (mireGripSlow)
 };
 
 /// The fields of the attacker's own state a landed blow sets: Opportunist's lucky sequence,
-/// Deadeye's round, Rain of Arrows' and Suppression's activations, Mire Grip and an Aerial
-/// Supremacy answer's round. `attacker` is the striking unit; `state` the state it goes on with.
+/// Deadeye's round, Rain of Arrows' and Suppression's activations and an Aerial Supremacy
+/// answer's round. `attacker` is the striking unit; `state` the state it goes on with.
 DLL_LINKAGE AttackerFields attackerFields(const CBattleInfoCallback & battle, const battle::Unit & attacker,
 	battle::CUnitState & state, const Strike & strike, const std::vector<Hit> & hits);
 /// The attacker starts its action, as StartAction leaves it: no longer waiting, and moved this round.
@@ -76,16 +74,13 @@ struct VictimHit
 {
 	const battle::Unit * attacker = nullptr; ///< the striker as it struck
 	const battle::Unit * victim = nullptr; ///< the victim as it was before the hit
-	const CGHeroInstance * victimHero = nullptr; ///< the hero fighting for the victim's side
-	bool physical = false; ///< the attack's physical damage flag (BattleAttackInfo::physicalDamage)
 	bool shot = false;
 	bool spellLike = false;
 	int64_t damage = 0; ///< what the hit took, after shields
 	int64_t postShield = 0; ///< the damage after shields, before casualties
-	int64_t healthBefore = 0;
 };
-/// What a struck victim keeps of the hit: Immovable's round, Swamp Renewal's damage, the Crossfire
-/// record and Disarming Shot's retaliations. True when it changed the victim's state.
+/// What a struck victim keeps of the hit: the Crossfire record and Disarming Shot's retaliations.
+/// True when it changed the victim's state.
 DLL_LINKAGE bool victimAfterHit(const CBattleInfoCallback & battle, const VictimHit & hit, battle::CUnitState & victim);
 
 /// What a blow that struck its own target from the flank leaves for the Shroud of Malassa, in the
@@ -152,8 +147,6 @@ DLL_LINKAGE std::vector<Bonus> noQuarterEffects();
 
 /// Suppression's effect on the unit it marks, while that unit lives: Speed -1 until it next acts.
 DLL_LINKAGE Bonus suppressionSlow();
-/// Mire Grip's effect on a living attacker it caught: Speed -2 for the battle.
-DLL_LINKAGE Bonus mireGripSlow();
 
 /// The Defend stance `unit` takes, by its own Defend or after Last Stand saved it: its effects,
 /// the Defense it adds and Hold Fast's Morale floor. None for a dead unit or one Brittle keeps
@@ -161,13 +154,6 @@ DLL_LINKAGE Bonus mireGripSlow();
 DLL_LINKAGE std::optional<newHorizonsArmorer::DefendStance> defendStance(const CBattleInfoCallback & battle,
 	const battle::Unit & unit, bool holding = true);
 
-/// Whether the defender's Toxic Spines (Bulwark) still answer a reflection this round.
-DLL_LINKAGE bool toxicSpinesReady(const CBattleInfoCallback & battle, const battle::CUnitState & defender, bool ranged);
-/// Toxic Spines on a reflection that took `reflectedLoss` health from the attacker: the defender
-/// spends them for the round and the attacker takes their physical poison. Returns whether the
-/// poison took hold.
-DLL_LINKAGE bool applyToxicSpines(const CBattleInfoCallback & battle, battle::CUnitState & attacker,
-	battle::CUnitState & defender, int64_t reflectedLoss);
 
 /// Whether a primary melee blow spends the attacker's Charge Order (travel >= 3, eligible unit).
 DLL_LINKAGE bool chargeConsumedByBlow(const battle::Unit & attacker, int travel, bool ranged, bool counter);

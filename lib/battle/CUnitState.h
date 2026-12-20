@@ -65,7 +65,7 @@ public:
 	bool demonicGateOpened = false;
 	bool hasOpenedDemonicGate() const override { return demonicGateOpened; }
 	DreadCavalryState dreadCavalryState;
-	/// Movement still available during a Pursuit/Vanish movement-only continuation.
+	/// Movement still available during a Pursuit/Opportunist movement-only continuation.
 	/// A positive value means this unit is in the movement-only tail of its
 	/// current activation; it must never grant another attack.
 	int32_t pursuitMovementRemaining;
@@ -132,7 +132,7 @@ public:
 	/// The normal Wait lifetime remains authoritative; this only doubles its rank term.
 	bool battlecraftWaitMasteryDoubled = false;
 	/// Round in which this stack received Battlecraft's Pre-emptive Strike.
-	/// Unlike Bulwark's Defend-scoped marker, this is not reset by Defend.
+	/// It is not reset by Defend.
 	int32_t battlecraftPreemptiveStrikeRound = -1;
 	int32_t petrifyingBloodRound = -1;
 	/// Temporary Speed granted only for this unit's delayed activation after Waiting.
@@ -156,21 +156,10 @@ public:
 	/// A passive Last Stand Defend stance has transient CUnitState provenance
 	/// which compact binary BattleInfo stack descriptors do not preserve.
 	bool armorerLastStandDefending = false;
-	/// Whether this Defend stance has already spent Bulwark's first-melee-attack reaction.
-	bool bulwarkPreemptiveUsed;
-	/// Whether Mire Grip has already applied its activation-scoped Speed penalty.
-	bool bulwarkMireGripApplied;
-	/// Physical creature damage received while Defending, pending Swamp Renewal.
-	/// Preserved across round boundaries until the stack's next activation.
-	int64_t bulwarkDefendPhysicalDamage;
 	/// Actual creature HP lost to physical creature damage since this stack's last activation.
 	int64_t veteranPhysicalDamageSinceActivation = 0;
-	/// Round in which this stack first received Immovable's Defend reduction.
-	int32_t bulwarkImmovableRound;
 	/// Round in which this stack first received Armorer Bastion's physical-attack reduction.
 	int32_t armorerBastionRound;
-	/// Round in which this Defending stack first reflected a melee hit for Toxic Spines.
-	int32_t bulwarkToxicSpinesRound;
 	/// Saved physical Poison potency and remaining real-activation ticks (not SPELL_EFFECT bonuses).
 	bool equipmentPoison = false;
 	int64_t physicalPoisonBaseDamage;

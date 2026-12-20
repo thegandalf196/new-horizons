@@ -7,7 +7,6 @@
 #include "../../lib/battle/NewHorizonsMagicalAbilityDamage.h"
 #include "../../lib/battle/NewHorizonsCombatSkills.h"
 #include "../../lib/battle/NewHorizonsToxicSting.h"
-#include "../../lib/battle/NewHorizonsBulwark.h"
 #include "../../lib/battle/UnitShieldState.h"
 #include "../../lib/CStack.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"

@@ -25,8 +25,6 @@ constexpr auto physical = BattleDisplacementCause::NON_MAGICAL;
 constexpr auto magical = BattleDisplacementCause::MAGICAL;
 constexpr auto armorer = "new-horizons:armorer";
 constexpr auto unyielding = "new-horizons:armorer.unyielding";
-constexpr auto bulwark = "new-horizons:bulwarkOfTheMire";
-constexpr auto deep = "new-horizons:bulwarkOfTheMire.deepBulwark";
 
 BattleStackMoved movePacket(const battle::Unit * unit, BattleHex endpoint, BattleDisplacementCause cause)
 {
@@ -87,17 +85,15 @@ protected:
 		FAIL() << "Required active perk was not legally offered";
 	}
 
-	void prepare(bool selectPerk = false, bool useDeep = false, bool ownAttacker = false,
+	void prepare(bool selectPerk = false, bool ownAttacker = false,
 		const std::string & creature = "core:pikeman")
 	{
 		ASSERT_TRUE(vstd::contains(LIBRARY->modh->getActiveMods(), GameConstants::NEW_HORIZONS_MOD_SCOPE));
 		TinyH3M::TinyH3MBuilder builder(EMapFormat::SOD);
 		const CreatureID token(0);
-		// Bron already owns Thick Hide. Drakon can still learn Mireborn at Basic.
-		const auto trainee = useDeep ? HeroTypeID(HeroTypeID::decode("core:drakon")) : fortressHero();
 		builder.size(36, false).playerActive(PlayerColor(0)).playerActive(PlayerColor(1))
-			.hero({5, 5, 0}, ownAttacker ? trainee : fortressHero(), PlayerColor(0)).heroGarrison({{token, 1}})
-			.hero({7, 7, 0}, ownAttacker ? fortressHero() : trainee, PlayerColor(1))
+			.hero({5, 5, 0}, fortressHero(), PlayerColor(0)).heroGarrison({{token, 1}})
+			.hero({7, 7, 0}, fortressHero(), PlayerColor(1))
 			.heroGarrison({{token, 1}});
 		startWithMap(std::move(builder));
 		server.gameState = gameState();
@@ -108,15 +104,13 @@ protected:
 		ASSERT_NE(attackerSideHero, nullptr);
 		ASSERT_NE(defenderSideHero, nullptr);
 		auto * hero = ownAttacker ? attackerSideHero : defenderSideHero;
-		const std::string skill = useDeep ? bulwark : armorer;
-		if(useDeep)
-			ASSERT_FALSE(hero->getPerkState().hasPerkForTier(skill, MasteryLevel::BASIC));
+		const std::string skill = armorer;
 		hero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode(skill)), MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
 		if(selectPerk)
 		{
-			select(hero, skill, useDeep ? "new-horizons:bulwarkOfTheMire.mireborn" : "new-horizons:armorer.shieldMaster");
+			select(hero, skill, "new-horizons:armorer.shieldMaster");
 			hero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode(skill)), MasteryLevel::ADVANCED, ChangeValueMode::ABSOLUTE);
-			select(hero, skill, useDeep ? deep : unyielding);
+			select(hero, skill, unyielding);
 		}
 		startBattle(); // Fixture setup publishes BattleStart; round-dependent cases also begin combat.
 		target = addStack(ownAttacker ? BattleSide::ATTACKER : BattleSide::DEFENDER,
@@ -169,16 +163,6 @@ TEST_F(NewHorizonsForcedDisplacementTest, UnyieldingAcceptedDefendRejectsBeforeA
 	EXPECT_EQ(randomState(), random);
 }
 
-TEST_F(NewHorizonsForcedDisplacementTest, DeepBulwarkNeedsActualDefendingBenefit)
-{
-	prepare(true, true);
-	EXPECT_FALSE(battle()->battleIsForcedDisplacementImmune(target, physical));
-	defend();
-	EXPECT_TRUE(battle()->battleIsForcedDisplacementImmune(target, physical));
-	EXPECT_FALSE(displace(BattleHex(11, 5)));
-	EXPECT_TRUE(target->defended());
-}
-
 TEST_F(NewHorizonsForcedDisplacementTest, RejectionPreservesEntangleWhileAcceptedMagicalMoveClearsOnlyItsMarker)
 {
 	prepare(true);
@@ -210,7 +194,7 @@ TEST_F(NewHorizonsForcedDisplacementTest, UnselectedDefendDoesNotInventProtectio
 
 TEST_F(NewHorizonsForcedDisplacementTest, EffectiveHoldProtectsUntilItsActualAnchorBreaks)
 {
-	prepare(true, false, true);
+	prepare(true, true);
 	beginCombat();
 	ASSERT_GE(battle()->battleGetRound(), 1);
 	battle()->activeStack = target->unitId();
@@ -252,7 +236,7 @@ TEST_F(NewHorizonsForcedDisplacementTest, ExplicitMagicalCauseAndOrdinaryMovemen
 
 TEST_F(NewHorizonsForcedDisplacementTest, FullDoubleWideFootprintAndNoopRejectBeforePublication)
 {
-	prepare(false, false, false, "core:phoenix");
+	prepare(false, false, "core:phoenix");
 	ASSERT_TRUE(target->doubleWide());
 	// Defender Phoenix tail is anchor+1. The anchor itself remains free.
 	ASSERT_NE(addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), BattleHex(13, 5), 1), nullptr);
