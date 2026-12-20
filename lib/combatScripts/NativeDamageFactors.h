@@ -28,7 +28,7 @@ struct FinalDamageFactors
 	double heroOrder = 1.0, preemptive = 1.0, cleave = 1.0, archery = 1.0;
 	double followUp = 1.0, activation = 1.0, sylvan = 1.0, sylvanDefense = 1.0;
 	double specialty = 1.0, luck = 1.0, phantom = 1.0;
-	double immovable = 1.0, bastion = 1.0, counterBattery = 1.0, inspiration = 1.0, shatter = 1.0;
+	double bastion = 1.0, counterBattery = 1.0, inspiration = 1.0, shatter = 1.0;
 	/// Output of a weakened retaliation (the strongest of Feint, Evasive Flight,
 	/// Startle and Dauntless Assault); Resistance rules only.
 	double weakenedRetaliation = 1.0;

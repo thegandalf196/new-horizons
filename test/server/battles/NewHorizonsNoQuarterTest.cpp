@@ -15,7 +15,7 @@
 #include "../../../lib/CSkillHandler.h"
 #include "../../../lib/battle/BattleAttackInfo.h"
 #include "../../../lib/battle/CPlayerBattleCallback.h"
-#include "../../../lib/battle/NewHorizonsBulwark.h"
+#include "../../../lib/battle/NewHorizonsBattlecraft.h"
 #include "../../../lib/battle/NewHorizonsOffense.h"
 #include "../../../lib/bonuses/Bonus.h"
 #include "../../../lib/bonuses/BonusSelector.h"
@@ -677,14 +677,17 @@ TEST_F(NewHorizonsNoQuarterTest, CleaveHitCanTriggerNoQuarter)
 	EXPECT_TRUE(hasNoQuarterMorale(cleaveTarget));
 }
 
-TEST_F(NewHorizonsNoQuarterTest, BulwarkPreemptivePhysicalHitCanTriggerNoQuarter)
+TEST_F(NewHorizonsNoQuarterTest, BattlecraftPreemptivePhysicalHitCanTriggerNoQuarter)
 {
 	startGame();
 	enableNoQuarter(BattleSide::DEFENDER);
-	const int decodedBulwark = SecondarySkill::decode(std::string(newHorizonsBulwark::SKILL_ID));
-	ASSERT_GE(decodedBulwark, 0);
-	defenderSideHero->setSecSkillLevel(SecondarySkill(decodedBulwark), MasteryLevel::BASIC,
+	const int battlecraft = SecondarySkill::decode("new-horizons:battlecraft");
+	ASSERT_GE(battlecraft, 0);
+	defenderSideHero->setSecSkillLevel(SecondarySkill(battlecraft), MasteryLevel::ADVANCED,
 		ChangeValueMode::ABSOLUTE);
+	defenderSideHero->applyPerkSelection({"new-horizons:battlecraft", "new-horizons:battlecraft.entrench"});
+	defenderSideHero->applyPerkSelection({"new-horizons:battlecraft", "new-horizons:battlecraft.preEmptiveStrike"});
+	ASSERT_TRUE(defenderSideHero->hasActivePerk("new-horizons:battlecraft", "new-horizons:battlecraft.preEmptiveStrike"));
 	startBattle();
 	auto * attacker = addStack(BattleSide::ATTACKER, creatureByName("core:angel"), BattleHex(80), 100);
 	auto * defender = addStack(BattleSide::DEFENDER, creatureByName("core:angel"), BattleHex(81), 100);
@@ -700,7 +703,9 @@ TEST_F(NewHorizonsNoQuarterTest, BulwarkPreemptivePhysicalHitCanTriggerNoQuarter
 	ASSERT_TRUE(defender->defended());
 	ASSERT_EQ(battle()->battleActiveUnit(), attacker);
 	BattleAttackInfo preemptive(defender, attacker, 0, false);
-	preemptive.preemptiveDamagePercent = newHorizonsBulwark::preemptivePercent(1);
+	preemptive.preemptiveDamagePercent = newHorizonsBattlecraft::preemptiveStrikeDamagePercent(defenderSideHero,
+		defender, battle()->battleGetRound());
+	ASSERT_GT(preemptive.preemptiveDamagePercent, 0);
 	const int64_t preemptiveDamage = battle()->calculateDmgRange(preemptive).damage.max;
 	ASSERT_GT(preemptiveDamage, 0);
 	setAvailableHealth(attacker, attacker->getTotalHealth() / 4 + preemptiveDamage - 1);

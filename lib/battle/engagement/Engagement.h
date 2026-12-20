@@ -43,8 +43,7 @@ enum class Preempt : uint8_t
 {
 	NONE,
 	BRACE, ///< the Brace Order: not a retaliation, at full damage
-	BATTLECRAFT, ///< Battlecraft's Pre-emptive Strike: once a round for a Defending stack
-	BULWARK ///< Bulwark's pre-emptive strike: once for a Defending stack
+	BATTLECRAFT ///< Battlecraft's Pre-emptive Strike: once a round for a Defending stack
 };
 
 struct Blow
@@ -70,7 +69,7 @@ struct Blow
 	bool barrage = false;
 	int damagePercent = 100; ///< the shot's own multiplier, such as Relentless Barrage's
 	Preempt preempt = Preempt::NONE;
-	int preemptivePercent = 0; ///< a Battlecraft or Bulwark pre-emptive strike's damage percent
+	int preemptivePercent = 0; ///< a Battlecraft pre-emptive strike's damage percent
 	/// An answer the attacker's retaliation block would deny: made only while the answering
 	/// side's Armorer Defiant is unused, which it then spends.
 	bool defiant = false;
@@ -206,7 +205,7 @@ struct Engagement
 	/// strike, `relentlessTarget`; a blow on any other unit adds none.
 	int relentlessPercent = 0;
 	uint32_t relentlessTarget = 0;
-	/// What a side's blows deal may come back to it or heal it: Bulwark's reflection, Fire Shield
+	/// What a side's blows deal may come back to it or heal it: Fire Shield, Arcane Reprisal
 	/// or Life Drain. The forecast then also walks both sides' blows at the same end.
 	bool coupled = false;
 

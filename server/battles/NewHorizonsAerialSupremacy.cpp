@@ -29,7 +29,7 @@ bool BattleActionProcessor::admitAttack(const CBattleInfoCallback & battle, cons
 		return false;
 	if(attack.aerialExcursion && !newHorizonsAerialSupremacy::matches(battle, *attack.aerialExcursion))
 		return false;
-	if(attack.counter && !attack.brace && !attack.bulwarkPreemptive
+	if(attack.counter && !attack.brace
 		&& attack.preemptiveDamagePercent <= 0 && !attack.archeryCounterfire
 		&& !attack.battlecraftOverwatch && defender
 		&& newHorizonsParalyzingGaze::consumeRetaliation(*gameHandler, battle, *attacker, *defender, attack.ranged,

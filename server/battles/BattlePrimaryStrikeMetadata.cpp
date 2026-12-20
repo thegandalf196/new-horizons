@@ -20,7 +20,7 @@ battlePrimaryStrikeAftermath::Prepared BattleActionProcessor::preparePrimaryStri
 	primaryStrike.equipmentPoisonAvailable = attack.equipmentPoisonSpent
 		? !*attack.equipmentPoisonSpent : primaryStrike.equipmentAttackIndex == 0;
 	primaryStrike.retaliation = attack.retaliation;
-	primaryStrike.secondaryAttack = attack.cleaveFollowup || attack.brace || attack.bulwarkPreemptive
+	primaryStrike.secondaryAttack = attack.cleaveFollowup || attack.brace
 		|| attack.preemptiveDamagePercent > 0 || attack.archeryCounterfire || attack.battlecraftOverwatch;
 	return battlePrimaryStrikeAftermath::prepare(battle, primaryStrike, packet.bsa);
 }

@@ -65,12 +65,9 @@ struct AttackFacts
 	/// basis points as the prayer carries it; not a Resistance.
 	int16_t dauntlessBasisPoints = 0;
 
-	// Bulwark of the Mire, final values in basis points; all zero unless the
-	// older Bulwark reduction applies to this attack.
-	int16_t bulwarkBasisPoints = 0;
-	int16_t mirebornBasisPoints = 0;
+	/// Tazar's Holdout in basis points: a Holding ordinary stack's Melee and
+	/// Ranged Resistance against an ordinary creature's attack.
 	int16_t holdoutBasisPoints = 0;
-	int16_t sharedCoverBasisPoints = 0;
 
 	// Sylvan ranged cover, final values in basis points.
 	int16_t coveringFireBasisPoints = 0;

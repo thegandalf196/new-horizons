@@ -1228,7 +1228,7 @@ TEST_F(CounterchargeTest, UnselectedCounterchargeDoesNotEmpowerBrace)
 		<< "Basic Armorer without the selected Countercharge perk keeps ordinary Brace damage";
 }
 
-TEST_F(CounterchargeTest, CounterchargeDoesNotBuffBulwarkOrOrdinaryRetaliations)
+TEST_F(CounterchargeTest, CounterchargeDoesNotBuffOtherPreemptiveStrikesOrOrdinaryRetaliations)
 {
 	prepareCountercharge(true);
 	auto * braced = addStack(BattleSide::ATTACKER, creatureByName("core:angel"), BattleHex(70), 100);
@@ -1236,10 +1236,10 @@ TEST_F(CounterchargeTest, CounterchargeDoesNotBuffBulwarkOrOrdinaryRetaliations)
 	const auto normal = battle()->calculateDmgRange(BattleAttackInfo(braced, target, 0, false));
 	ASSERT_TRUE(issue(HeroCommand::BRACE));
 
-	BattleAttackInfo bulwarkPreemptive(braced, target, 0, false);
-	bulwarkPreemptive.preemptiveDamagePercent = 50;
-	EXPECT_EQ(battle()->calculateDmgRange(bulwarkPreemptive).damage.min, normal.damage.min / 2)
-		<< "The separate Bulwark pre-emptive multiplier is not a Brace pre-emptive hit";
+	BattleAttackInfo otherPreemptive(braced, target, 0, false);
+	otherPreemptive.preemptiveDamagePercent = 50;
+	EXPECT_EQ(battle()->calculateDmgRange(otherPreemptive).damage.min, normal.damage.min / 2)
+		<< "The separate pre-emptive multiplier is not a Brace pre-emptive hit";
 
 	BattleAttackInfo retaliation(braced, target, 0, false);
 	retaliation.retaliation = true;

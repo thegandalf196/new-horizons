@@ -15,14 +15,14 @@ namespace newHorizonsDreadCavalry
 /// subsequent resurrection never revokes it. Caller owns that event qualification.
 /// Pure proposal from the current resolved world. remaining is original allowance
 /// minus actual committed cost; sharedCap is remaining for Pursuit, 2 for
-/// Opportunist-only, otherwise0. Vanish is an independent half-Speed grant.
+/// Opportunist-only, otherwise 0.
 /// Read-only actor-handoff eligibility. The caller owns previous-unit lookup,
 /// pending-state checks and mutation; no new battle interface or lifecycle.
 DLL_LINKAGE bool abandonsPendingOnActorHandoff(const IBattleInfo & battle,
 	uint32_t nextActor, BattleUnitTurnReason reason);
 DLL_LINKAGE std::optional<battle::DreadCavalryState> grantAfterMelee(
 	const CBattleInfoCallback & battle, const battle::Unit * source, uint32_t firstVictim,
-	BattleSide originalController, int remaining, int sharedCap, int vanish);
+	BattleSide originalController, int remaining, int sharedCap);
 /// Revalidates an already admitted action without requiring its retired pending
 /// marker (native Rebirth may clear it between ordinary multiple attacks).
 DLL_LINKAGE bool acceptedBlowStillLegal(const CBattleInfoCallback & battle,

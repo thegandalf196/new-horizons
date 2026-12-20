@@ -17,7 +17,6 @@ protected:
 		startGame();
 		ASSERT_NO_FATAL_FAILURE(train(attackerSideHero, "luck", {"secondChance", "serendipity"}));
 		ASSERT_NO_FATAL_FAILURE(train(defenderSideHero, "armorer", {"shieldMaster", "veteran", "bastion"}));
-		ASSERT_NO_FATAL_FAILURE(train(defenderSideHero, "bulwarkOfTheMire", {"thickHide", "swampRenewal", "immovable"}));
 		startBattle();
 	}
 
@@ -25,7 +24,6 @@ protected:
 	{
 		target->defending = true;
 		ASSERT_TRUE(battle()->battleHasBastionProtection(target));
-		ASSERT_EQ(target->bulwarkImmovableRound, -1);
 		const auto round = battle()->battleGetRound();
 		ASSERT_GE(round, 1);
 		const auto before = target->getAvailableHealth();
@@ -43,23 +41,18 @@ protected:
 		EXPECT_TRUE(battle()->getLuckSerendipityState(BattleSide::ATTACKER).firstAttackUsed);
 
 		const auto & hit = packet.bsa.front();
-		// Read the accepted strike before a following activation can cash in Swamp Renewal.
+		// Read the accepted strike before a following activation changes it.
 		auto struck = target->acquireState();
 		struck->load(hit.newState.data);
 		const auto lost = before - struck->getAvailableHealth();
 		ASSERT_EQ(lost, hit.damageAmount);
 		ASSERT_GE(lost, 10);
 		EXPECT_EQ(battle()->battleHasBastionProtection(struck.get()), !physical);
-		EXPECT_EQ(struck->bulwarkImmovableRound, physical ? round : -1);
 		EXPECT_EQ(struck->armorerBastionRound, physical ? round : -1);
-		EXPECT_EQ(struck->bulwarkDefendPhysicalDamage, physical ? lost : 0);
-		EXPECT_EQ(sourceHealth - source->getAvailableHealth(), physical ? lost / 4 : 0);
-		for(const auto prefix : {"Immovable reduces", "Armorer Bastion reduces"})
-		{
-			const auto count = std::ranges::count_if(server.battleLogLines,
-				[prefix](const auto & line) { return line.starts_with(prefix); });
-			EXPECT_EQ(count, physical ? 1 : 0) << prefix;
-		}
+		EXPECT_EQ(sourceHealth - source->getAvailableHealth(), 0) << "nothing is sent back at the shooter";
+		const auto bastionLines = std::ranges::count_if(server.battleLogLines,
+			[](const auto & line) { return line.starts_with("Armorer Bastion reduces"); });
+		EXPECT_EQ(bastionLines, physical ? 1 : 0);
 	}
 
 	static void checkNoQuarter(const CStack * unit, bool applies)
@@ -92,7 +85,7 @@ TEST_F(MagicShotStrikeTest, ASpellLikeAndAConvertedShooterKeepTheirPhysicalStrik
 	EXPECT_EQ(converted->shots.available(), 2);
 }
 
-TEST_F(MagicShotStrikeTest, AMagicShotDoesNotTriggerBastionOrImmovable)
+TEST_F(MagicShotStrikeTest, AMagicShotDoesNotTriggerBastion)
 {
 	ASSERT_NO_FATAL_FAILURE(prepareProtection());
 	auto * mage = addStack(BattleSide::ATTACKER, creatureByName("core:mage"), BattleHex(leftHex - 5), 100);

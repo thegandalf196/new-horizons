@@ -33,14 +33,17 @@ protected:
 	}
 };
 }
-TEST_F(FortressCombatTest, HoldoutScalesOnlyBulwarkAndKeepsOrdinaryCap)
+TEST_F(FortressCombatTest, HoldoutGivesFlatResistanceGrowingWithLevelUpToTen)
 {
 	ASSERT_NO_FATAL_FAILURE(arena("core:tazar"));
-	EXPECT_EQ(newHorizonsHeroes::holdoutProtectionBasisPoints(attackerSideHero, 1000), 1200);
+	EXPECT_EQ(newHorizonsHeroes::holdoutResistanceBasisPoints(attackerSideHero), 500);
 	attackerSideHero->level = 11;
-	EXPECT_EQ(newHorizonsHeroes::holdoutProtectionBasisPoints(attackerSideHero, 1000), 1260);
-	EXPECT_EQ(newHorizonsHeroes::holdoutProtectionBasisPoints(attackerSideHero, 7400), 7500);
-	EXPECT_EQ(newHorizonsHeroes::holdoutProtectionBasisPoints(defenderSideHero, 1000), 1000);
+	EXPECT_EQ(newHorizonsHeroes::holdoutResistanceBasisPoints(attackerSideHero), 700);
+	attackerSideHero->level = 20;
+	EXPECT_EQ(newHorizonsHeroes::holdoutResistanceBasisPoints(attackerSideHero), 1000);
+	attackerSideHero->level = 40;
+	EXPECT_EQ(newHorizonsHeroes::holdoutResistanceBasisPoints(attackerSideHero), 1000);
+	EXPECT_EQ(newHorizonsHeroes::holdoutResistanceBasisPoints(defenderSideHero), 0);
 }
 TEST_F(FortressCombatTest, StoneGazeRetainsHalfPercentagePoints)
 {

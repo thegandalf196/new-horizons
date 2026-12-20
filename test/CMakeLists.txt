@@ -990,8 +990,6 @@ set(test_SRCS
 		server/battles/NewHorizonsBloodrageThresholdTest.cpp
 		server/battles/NewHorizonsDemonicGatingTest.cpp
 		server/battles/NewHorizonsTemporaryDemonicGatingTest.cpp
-		server/battles/NewHorizonsBulwarkRulesTest.cpp
-		server/battles/NewHorizonsBulwarkRuntimeTest.cpp
 		server/battles/NewHorizonsBattlecraftTest.cpp
 		server/battles/NewHorizonsBattlecraftPreemptiveStrikeTest.cpp
 		server/battles/NewHorizonsOverwatchTest.cpp
@@ -1368,7 +1366,6 @@ list(APPEND test_SRCS
 	server/battles/NewHorizonsRoyalStandardTest.cpp
 	server/battles/NewHorizonsDeepFlankTest.cpp
 	server/battles/NewHorizonsEncircledDoomTest.cpp
-	server/battles/NewHorizonsVanishTest.cpp
 	server/battles/NewHorizonsThantReanimateSpecialtyTest.cpp
 	server/battles/NewHorizonsSharedPurposeTest.cpp
 	server/battles/NewHorizonsFrailtySpecialtyTest.cpp

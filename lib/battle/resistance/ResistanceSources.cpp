@@ -22,11 +22,7 @@ constexpr std::array<PhysicalSourceRow, static_cast<size_t>(PhysicalSource::COUN
 	{PhysicalSource::PAVISE, "armorer.pavise", "Pavise", RESISTANCE_ROLE_GIVES, false, true, true},
 	{PhysicalSource::BASTION, "armorer.bastion", "Bastion", RESISTANCE_ROLE_GIVES, true, true, false},
 	{PhysicalSource::BATTLECRAFT_DEFEND, "battlecraft.defend", "Battlecraft", RESISTANCE_ROLE_GIVES, true, true, true},
-	{PhysicalSource::BULWARK, "bulwark", "Bulwark of the Mire", RESISTANCE_ROLE_GIVES, true, true, true},
-	{PhysicalSource::MIREBORN, "bulwark.mireborn", "Mireborn", RESISTANCE_ROLE_GIVES, true, true, true},
-	{PhysicalSource::SHARED_COVER, "bulwark.sharedCover", "Shared Cover", RESISTANCE_ROLE_GIVES, true, true, true},
 	{PhysicalSource::HOLDOUT, "tazar.holdout", "Holdout", RESISTANCE_ROLE_GIVES, true, true, true},
-	{PhysicalSource::IMMOVABLE, "bulwark.immovable", "Immovable", RESISTANCE_ROLE_GIVES, true, true, false},
 	{PhysicalSource::HOLD_THE_LINE, "order.holdTheLine", "Hold the Line!", RESISTANCE_ROLE_GIVES, true, true, false},
 	{PhysicalSource::RIPOSTE, "order.riposte", "Riposte", RESISTANCE_ROLE_GIVES, true, false, false},
 	{PhysicalSource::PROTECT, "order.protect", "Protect", RESISTANCE_ROLE_GIVES, true, true, false},
@@ -81,11 +77,7 @@ void resistanceVisitSources(const DamageAttackInfo & attack, Kind kind, SourceRo
 	// The rank value with Entrench; Battlefield Mastery gives Defense instead of doubling it.
 	give(BATTLECRAFT_DEFEND, attack.battlecraftDefendReductionPercent > 0
 		? upTo(2000, resistanceSourcePercent(facts.battlecraftDefendPercent)) : 0);
-	give(BULWARK, facts.bulwarkBasisPoints);
-	give(MIREBORN, facts.mirebornBasisPoints);
-	give(SHARED_COVER, facts.sharedCoverBasisPoints);
 	give(HOLDOUT, facts.holdoutBasisPoints);
-	give(IMMOVABLE, attack.bulwarkImmovableFinalDamageMultiplier < 100 ? 1000 : 0);
 	give(HOLD_THE_LINE, upTo(facts.shieldMaster ? 2000 : 1500, resistanceSourcePercent(facts.holdTheLinePercent)));
 	give(RIPOSTE, upTo(1000, resistanceSourcePercent(facts.ripostePercent)));
 	give(PROTECT, upTo(1500, resistanceSourcePercent(facts.protectPercent)));

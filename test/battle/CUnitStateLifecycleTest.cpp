@@ -161,7 +161,7 @@ TEST_F(UnitLifecycleTest, newRoundClearsRoundFieldsButPreservesCapturedStanceHis
 	seed();
 	auto expected = unit.save();
 	auto & state = expected["state"];
-	for(const auto * name : {"moraleExtraActivation", "defending", "bulwarkPreemptiveUsed", "waiting",
+	for(const auto * name : {"moraleExtraActivation", "defending", "waiting",
 		"waitedThisTurn", "battlecraftWaitBonusUsed", "battlecraftWaitMasteryDoubled", "timeStopTurnConsumed",
 		"moved", "cleaveUsedThisActivation", "luckyOwnAttackSequence", "hadMorale", "castSpellThisTurn",
 		"fear", "drainedMana"})

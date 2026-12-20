@@ -22,7 +22,6 @@ struct Context
 	int movementSpent = 0;
 	int newAllowance = 0;
 	int sharedTailCap = 0;
-	int vanish = 0;
 	bool enabled = false;
 };
 Context begin(const CBattleInfoCallback & battle, const CStack * source, bool allowContinuation);

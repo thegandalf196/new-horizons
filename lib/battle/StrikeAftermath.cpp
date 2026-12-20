@@ -10,8 +10,6 @@
 #include "NewHorizonsRampartSpecialties.h"
 #include "IBattleState.h"
 #include "NewHorizonsArchery.h"
-#include "NewHorizonsBulwark.h"
-#include "PhysicalPoison.h"
 #include "NewHorizonsElementalTides.h"
 #include "NewHorizonsCombatSkills.h"
 #include "NewHorizonsForestAmbush.h"
@@ -37,7 +35,7 @@ AttackerFields attackerFields(const CBattleInfoCallback & battle, const battle::
 	const int round = battle.battleGetRound();
 	const auto * hero = battle.battleGetOwnerHero(&attacker);
 	if(strike.lucky && !strike.counter && !strike.retaliation && !strike.counterfire && !strike.overwatch && !strike.brace
-		&& !strike.bulwarkPreemptive && strike.activeUnit == attacker.unitId()
+		&& strike.activeUnit == attacker.unitId()
 		&& newHorizonsOpportunist::hasPerk(battle, &attacker))
 		state.luckyOwnAttackSequence = true;
 	const bool archeryShot = strike.ranged && !strike.brace && !strike.cleaveFollowup
@@ -46,22 +44,7 @@ AttackerFields attackerFields(const CBattleInfoCallback & battle, const battle::
 		state.archeryDeadeyeRound = round;
 	if(archeryShot && !strike.counter && strike.rainOfArrows && state.archeryRainOfArrowsActivationSerial != activation)
 		state.archeryRainOfArrowsActivationSerial = activation;
-	const bool mireGrip = !strike.ranged && !strike.spellLike && newHorizonsCombatSkills::isOrdinaryCreatureAttacker(&attacker)
-		&& !state.bulwarkMireGripApplied && std::ranges::any_of(hits, [&battle](const Hit & hit)
-		{
-			if(hit.damage <= 0)
-				return false;
-			const auto * target = battle.battleGetUnitByID(hit.victim);
-			const auto * targetHero = target && target->holding() ? battle.battleGetOwnerHero(target) : nullptr;
-			return target && newHorizonsCombatSkills::isOrdinaryCreatureAttacker(target)
-				&& newHorizonsBulwark::hasMireGrip(targetHero);
-		});
 	AttackerFields result;
-	if(mireGrip)
-	{
-		state.bulwarkMireGripApplied = true;
-		result.mireGrip = true;
-	}
 	if(archeryShot && !strike.counter && hero && newHorizonsArchery::hasSuppression(hero)
 		&& state.archerySuppressionActivationSerial != activation)
 	{
@@ -92,24 +75,6 @@ void victimBeforeHit(const CBattleInfoCallback & battle, const BattleAttackInfo 
 bool victimAfterHit(const CBattleInfoCallback & battle, const VictimHit & hit, battle::CUnitState & victim)
 {
 	bool changed = false;
-	const bool ordinaryAttacker = newHorizonsCombatSkills::isOrdinaryCreatureAttacker(hit.attacker);
-	const bool ordinaryVictim = newHorizonsCombatSkills::isOrdinaryCreatureAttacker(hit.victim);
-	if(hit.physical && ordinaryAttacker && hit.victim->holding() && ordinaryVictim
-		&& newHorizonsBulwark::hasImmovable(hit.victimHero) && victim.bulwarkImmovableRound != battle.battleGetRound())
-	{
-		victim.bulwarkImmovableRound = battle.battleGetRound();
-		changed = true;
-	}
-	if(hit.damage > 0 && hit.physical && hit.victim->holding() && ordinaryVictim && ordinaryAttacker
-		&& newHorizonsBulwark::hasSwampRenewal(hit.victimHero))
-	{
-		const auto loss = std::min(hit.damage, hit.healthBefore);
-		if(loss > 0 && victim.bulwarkDefendPhysicalDamage <= std::numeric_limits<int64_t>::max() - loss)
-			victim.bulwarkDefendPhysicalDamage += loss;
-		else if(loss > 0)
-			victim.bulwarkDefendPhysicalDamage = std::numeric_limits<int64_t>::max();
-		changed = true;
-	}
 	if(hit.spellLike && !newHorizonsCombatSkills::isMagicShot(hit.attacker, hit.shot))
 		return changed;
 	if(hit.damage > 0 && newHorizonsArchery::isOrdinaryPhysicalShooter(hit.attacker))
@@ -200,13 +165,6 @@ std::vector<TideDebuff> tideDebuffs(const CBattleInfoCallback & battle, const ba
 	return result;
 }
 
-Bonus mireGripSlow()
-{
-	const int skill = SecondarySkill::decode(std::string(newHorizonsBulwark::SKILL_ID));
-	return Bonus(BonusDuration::ONE_BATTLE, BonusType::STACKS_SPEED, BonusSource::OTHER, -2,
-		BonusSourceID(SecondarySkill(skill)));
-}
-
 Bonus suppressionSlow()
 {
 	return Bonus(BonusDuration::UNTIL_NEXT_CREATURE_ACTIVATION, BonusType::STACKS_SPEED, BonusSource::OTHER, -1,
@@ -224,24 +182,6 @@ std::optional<newHorizonsArmorer::DefendStance> defendStance(const CBattleInfoCa
 		&& newHorizonsCombatSkills::isOrdinaryCreatureAttacker(&unit)
 		&& newHorizonsDiscipline::hasHoldFast(battle.battleGetOwnerHero(&unit));
 	return newHorizonsArmorer::buildDefendStance(&unit, holdFastApplies);
-}
-
-bool toxicSpinesReady(const CBattleInfoCallback & battle, const battle::CUnitState & defender, bool ranged)
-{
-	return !ranged && newHorizonsBulwark::hasToxicSpines(battle.battleGetOwnerHero(&defender))
-		&& defender.bulwarkToxicSpinesRound != battle.battleGetRound();
-}
-
-bool applyToxicSpines(const CBattleInfoCallback & battle, battle::CUnitState & attacker,
-	battle::CUnitState & defender, int64_t reflectedLoss)
-{
-	defender.bulwarkToxicSpinesRound = battle.battleGetRound();
-	if(!physicalPoison::apply(&attacker, physicalPoison::baseFromHealthLoss(reflectedLoss),
-		static_cast<int32_t>(defender.unitId())))
-		return false;
-	attacker.physicalPoisonDescriptor = creatureAbility::nativeAffliction(creatureAbility::Native::PHYSICAL_POISON,
-		creatureAbility::Family::SKILL, battle.battleGetOwner(&defender));
-	return true;
 }
 
 bool chargeConsumedByBlow(const battle::Unit & attacker, int travel, bool ranged, bool counter)

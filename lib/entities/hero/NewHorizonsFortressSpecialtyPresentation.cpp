@@ -31,9 +31,8 @@ bool fortressCombatPresentation(const std::string & key, const FortressSpecialty
 	{
 		const int bonus = std::min(10, 5 + std::max(1, level) / 4);
 		result.name = "Holdout";
-		result.description = "Bulwark of the Mire grants Tazar's Defending stacks an additional +" + std::to_string(bonus)
-			+ "% Melee and Ranged Resistance. Starts at 5%, plus 1% per 4 hero levels, up to 10%. "
-			"Pre-emptive strikes and reflection retain their ordinary values.";
+		result.description = "Tazar's Holding stacks gain +" + std::to_string(bonus)
+			+ "% Melee and Ranged Resistance. Starts at 5%, plus 1% per 4 hero levels, up to 10%.";
 	}
 	else if(key == "core:alkin" && rules.stoneGaze)
 	{

@@ -12,7 +12,7 @@ BattleAttackInfo blowInfo(const Blow & blow, const Unit & actor, const Unit & vi
 {
 	// A counter-path blow never charges; only the mover's own blow carries its travel.
 	const bool answer = blow.role != BlowRole::PRIMARY;
-	// Brace is no retaliation; the pre-emptive strikes of Battlecraft and Bulwark travel as one.
+	// Brace is no retaliation; Battlecraft's pre-emptive strike travels as one.
 	const bool brace = blow.preempt == Preempt::BRACE;
 	const bool retaliation = answer && !brace;
 	BattleAttackInfo info(&actor, &victim, answer ? 0 : blow.travel, blow.ranged);

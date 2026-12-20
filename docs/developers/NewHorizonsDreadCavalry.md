@@ -23,10 +23,11 @@ and resume preserve it. Pending state saves the original controller, victim,
 remaining movement, output percentage and existing post-attack movement provenance.
 The saved owner must be active or named by a validated Crisis return frame.
 
-Pursuit and Opportunist share the original unused movement. Vanish supplies its
-independent existing allowance. After spending movement on the charge, the retained
-tail is the maximum of independent Vanish, the shared remainder and any genuinely
-new native grant. These allowances are never added or refilled. Skipping the charge
+Pursuit and Opportunist share the original unused movement. After spending movement
+on the charge, the retained tail is the maximum of the shared remainder and any
+genuinely new native grant; the independent allowance once supplied by the retired
+Vanish perk is always 0 and is kept only in saved state. These allowances are never
+added or refilled. Skipping the charge
 leaves the separately earned ordinary movement tail available.
 
 The accepted attack carries an ephemeral output snapshot through `AttackDescriptor`

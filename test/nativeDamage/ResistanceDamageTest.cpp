@@ -176,9 +176,6 @@ TEST(ResistanceDamage, AMagicalAttackMeetsMagicResistanceAloneAndNoProtectionOfT
 	auto command = shot;
 	command.commandBeneficiaryDamageMultiplierPercent = 80;
 	expectUntouched("Crisis Command", command, facts);
-	auto immovable = shot;
-	immovable.bulwarkImmovableFinalDamageMultiplier = 50;
-	expectUntouched("Immovable", immovable, facts);
 	auto bastion = shot;
 	bastion.armorerBastionFinalDamageMultiplier = 50;
 	expectUntouched("Bastion", bastion, facts);

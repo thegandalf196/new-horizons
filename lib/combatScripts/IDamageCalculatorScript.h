@@ -171,11 +171,6 @@ struct DLL_LINKAGE DamageAttackInfo final : public scripting::ApiSerializable<Da
 	int heroOrderDamageReductionPercent = 0;
 	/// Independent canonical Order reductions, each multiplied before the shared cap.
 	std::vector<int> heroOrderDamageReductionPercents;
-	/// Bulwark reduction in basis points (one hundredth of one percentage point).
-	/// This preserves Advanced's half-percent base and 0.15% Defense coefficient.
-	int bulwarkDamageReductionBasisPoints = 0;
-	/// Immovable's post-reduction physical damage multiplier; 100 is neutral.
-	int bulwarkImmovableFinalDamageMultiplier = 100;
 	/// Armorer Bastion's once-per-round post-reduction physical damage multiplier; 100 is neutral.
 	int armorerBastionFinalDamageMultiplier = 100;
 	/// Fraction of the explicit Defend-state defense contribution ignored by a melee blow.
@@ -189,7 +184,7 @@ struct DLL_LINKAGE DamageAttackInfo final : public scripting::ApiSerializable<Da
 	int heroOrderFinalDamageMultiplier = 100;
 	/// Independent final multipliers supplied by all applicable canonical Orders.
 	std::vector<int> heroOrderFinalDamageMultipliers;
-	/// Final multiplier for a non-Order pre-emptive attack such as Bulwark.
+	/// Final multiplier for a non-Order pre-emptive attack such as Battlecraft's.
 	/// Kept separate from Order multipliers so neither source overwrites the other.
 	int preemptiveDamageMultiplier = 100;
 	/// Independent final multiplier for an automatic Cleave strike. This composes
@@ -336,10 +331,6 @@ struct DLL_LINKAGE DamageAttackInfo final : public scripting::ApiSerializable<Da
 			"Physical damage reduction supplied by the defending canonical Order.");
 		s("heroOrderDamageReductionPercents", heroOrderDamageReductionPercents,
 			"Independent physical damage reductions supplied by all applicable canonical Orders.");
-		s("bulwarkDamageReductionBasisPoints", bulwarkDamageReductionBasisPoints,
-			"Bulwark physical damage reduction in basis points.");
-		s("bulwarkImmovableFinalDamageMultiplier", bulwarkImmovableFinalDamageMultiplier,
-			"Immovable final physical damage multiplier; 100 is neutral.");
 		s("armorerBastionFinalDamageMultiplier", armorerBastionFinalDamageMultiplier,
 			"Armorer Bastion final physical damage multiplier; 100 is neutral.");
 		s("defensiveStanceDamageReductionIgnorePercent", defensiveStanceDamageReductionIgnorePercent,

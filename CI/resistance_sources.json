@@ -21,15 +21,6 @@
 			"status": "migrated",
 			"source": "battlecraft.defend"
 		},
-		"bulwarkDamageReductionBasisPoints": {
-			"status": "migrated",
-			"source": "bulwark",
-			"readIn": "lib/battle/resistance/ResistanceAttackPreparation.cpp"
-		},
-		"bulwarkImmovableFinalDamageMultiplier": {
-			"status": "migrated",
-			"source": "bulwark.immovable"
-		},
 		"heroOrderDamageReductionPercents": {
 			"status": "migrated",
 			"source": "order.holdTheLine",
@@ -264,7 +255,6 @@
 		"shatter": "vulnerability",
 		"weakenedRetaliation": "weakenedRetaliation",
 		"sylvanDefense": "neutralised",
-		"immovable": "neutralised",
 		"bastion": "neutralised",
 		"phantom": "neutralised"
 	},

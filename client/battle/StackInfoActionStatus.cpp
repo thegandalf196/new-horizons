@@ -14,7 +14,6 @@ void StackInfoBasicPanel::appendActionStatus()
 	if(displayedStatus.defend.defending)
 	{
 		const auto badge = !pack.empty() ? translate("new-horizons.combat.sylvanAmbush.huntingPack.badge")
-			: displayedStatus.defend.bulwark ? "BULWARK"
 			: displayedStatus.defend.holding ? "HOLDING" : "DEFEND";
 		auto tooltip = newHorizonsBattleStatus::defendStatusTooltip(displayedStatus.defend);
 		if(displayedStatus.battlecraftWait)

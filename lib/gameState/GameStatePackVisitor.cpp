@@ -2596,7 +2596,6 @@ void GameStatePackVisitor::visitStartAction(StartAction & pack)
 				st->defending = true;
 				st->movedDefendStance = st->movedThisActivation;
 				st->movedThisActivation = false;
-				st->bulwarkPreemptiveUsed = false;
 				st->waiting = false;
 				break;
 			}

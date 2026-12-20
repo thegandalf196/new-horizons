@@ -386,50 +386,6 @@ TEST_F(NewHorizonsSoulHarvestTest, RevertedBattleFormRetainsIdentityThroughCodec
 	EXPECT_EQ(ghost->getCount(), 11);
 	EXPECT_EQ(ghost->getHealth().getResurrected(), 1);
 }
-TEST_F(NewHorizonsSoulHarvestTest, BulwarkPreemptiveGhostKillAgreesInPreviewSelectedReplayAndNative)
-{
-	attackerBulwark = MasteryLevel::EXPERT;
-	ASSERT_NO_FATAL_FAILURE(prepare());
-	ghost->defending = true;
-	ASSERT_FALSE(ghost->bulwarkPreemptiveUsed);
-	ASSERT_TRUE(attack(target, ghost->getPosition()));
-	EXPECT_FALSE(target->alive());
-	EXPECT_TRUE(ghost->bulwarkPreemptiveUsed);
-	EXPECT_EQ(ghost->getCount(), 11);
-	EXPECT_EQ(ghost->getHealth().getResurrected(), 1);
-}
-TEST_F(NewHorizonsSoulHarvestTest, SoulHarvestGainCannotMaskBulwarkReflectedLossInSelectedReplay)
-{
-	defenderBulwark = MasteryLevel::ADVANCED;
-	ASSERT_NO_FATAL_FAILURE(prepare());
-	target->defending = true;
-	target->bulwarkPreemptiveUsed = true;
-	const auto before = ghost->getAvailableHealth();
-	ASSERT_TRUE(attack(ghost, target->getPosition()));
-	EXPECT_FALSE(target->alive());
-	EXPECT_EQ(ghost->getCount(), 11);
-	EXPECT_EQ(ghost->getHealth().getResurrected(), 1);
-	EXPECT_LT(ghost->getAvailableHealth(), before + ghost->getMaxHealth());
-	EXPECT_GT(ghost->getAvailableHealth(), before);
-}
-
-TEST_F(NewHorizonsSoulHarvestTest, SuppressedGhostKeepsZeroGrowthAndOrdinaryReflectedDamageAccounting)
-{
-	prepareForgetfulness = true;
-	defenderBulwark = MasteryLevel::ADVANCED;
-	ASSERT_NO_FATAL_FAILURE(prepare());
-	ASSERT_TRUE(castOn(defenderSideHero, SpellID::FORGETFULNESS, ghost));
-	ASSERT_EQ(newHorizonsCreatureAbilitySuppression::suppressionLevel(*ghost), 1);
-	target->defending = true;
-	target->bulwarkPreemptiveUsed = true;
-	const auto before = ghost->getAvailableHealth();
-	ASSERT_TRUE(attack(ghost, target->getPosition()));
-	EXPECT_FALSE(target->alive());
-	EXPECT_EQ(ghost->getCount(), 10);
-	EXPECT_EQ(ghost->getHealth().getResurrected(), 0);
-	EXPECT_LT(ghost->getAvailableHealth(), before);
-}
-
 TEST_F(NewHorizonsSoulHarvestTest, DestroyingThreeCreaturesAddsThreeTemporaryGhosts)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare(10, 3));

@@ -73,13 +73,8 @@ void CUnitState::reset()
 	battlecraftDefendMasteryDoubled = false;
 	armorerLastStandEndedActivation = false;
 	armorerLastStandDefending = false;
-	bulwarkPreemptiveUsed = false;
-	bulwarkMireGripApplied = false;
-	bulwarkDefendPhysicalDamage = 0;
 	veteranPhysicalDamageSinceActivation = 0;
-	bulwarkImmovableRound = -1;
 	armorerBastionRound = -1;
-	bulwarkToxicSpinesRound = -1;
 	equipmentPoison = false;
 	physicalPoisonBaseDamage = 0;
 	physicalPoisonActivationsRemaining = 0;
@@ -198,7 +193,6 @@ void CUnitState::afterNewRound(bool isFirstRound, bool deferBattleFormRestoratio
 		battlecraftWaitBonusUsed, battlecraftWaitMasteryDoubled);
 	movedThisActivation = false;
 	activationMovementBonus = 0;
-	bulwarkPreemptiveUsed = false;
 	pursuitMovementRemaining = 0;
 	cleaveUsedThisActivation = false;
 	rangedFollowUpDamagePercent = 0;

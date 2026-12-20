@@ -16,8 +16,6 @@ protected:
 	bool vidomina = true;
 	bool prepareForgetfulness = false;
 	bool useVulnerabilityOrb = true;
-	int attackerBulwark = 0;
-	int defenderBulwark = 0;
 	CStack * ghost = nullptr;
 	CStack * target = nullptr;
 	CStack * spare = nullptr;
@@ -50,9 +48,6 @@ protected:
 	void prepare(int count = 10, int victims = 1)
 	{
 		startGame();
-		const auto bulwark = SecondarySkill(SecondarySkill::decode("new-horizons:bulwarkOfTheMire"));
-		attackerSideHero->setSecSkillLevel(bulwark, attackerBulwark, ChangeValueMode::ABSOLUTE);
-		defenderSideHero->setSecSkillLevel(bulwark, defenderBulwark, ChangeValueMode::ABSOLUTE);
 		if(prepareForgetfulness)
 		{
 			giveArtifact(defenderSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);

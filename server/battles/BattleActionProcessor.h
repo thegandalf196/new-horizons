@@ -161,7 +161,6 @@ class BattleActionProcessor : boost::noncopyable
 		bool archeryCounterfire = false;
 		bool battlecraftOverwatch = false;
 		bool brace = false;
-		bool bulwarkPreemptive = false;
 		int preemptiveDamagePercent = 0;
 		bool cleaveFollowup = false;
 		int cleaveDamagePercent = 0;
@@ -246,7 +245,7 @@ class BattleActionProcessor : boost::noncopyable
 	void makeAttack(const CBattleInfoCallback & battle, const CStack * attacker, const CStack * defender,
 		const AttackDescriptor & attack, bool * destroyedEnemyOut = nullptr,
 		RelentlessAssaultActionContext * relentlessAssault = nullptr,
-		RainOfArrowsAction * rainOfArrows = nullptr, bool * vanishKillOut = nullptr,
+		RainOfArrowsAction * rainOfArrows = nullptr,
 		dreadCavalryAction::Context * dreadCavalry = nullptr, std::optional<uint32_t> * primaryMeleeTarget = nullptr);
 	RainOfArrowsAction beginRainOfArrows(const CBattleInfoCallback & battle,
 		const CStack * attacker, const CStack * primaryTarget) const;
@@ -341,7 +340,7 @@ class BattleActionProcessor : boost::noncopyable
 	MeleeReturnResult returnAfterMeleeStrike(const CBattleInfoCallback & battle, const BattleAction & ba, const CStack * stack,
 		const battle::Target & target, BattleHex startingPos, int beforeAttackSpeed, int movementSpent, bool reducedBudget, const battle::Unit * victim);
 	void finishMeleeMovement(const CBattleInfoCallback & battle, const BattleAction & ba,
-		int beforeAttackSpeed, int movementSpent, bool destroyedEnemy, bool vanishKill,
+		int beforeAttackSpeed, int movementSpent, bool destroyedEnemy,
 		bool allowPursuitContinuation, dreadCavalryAction::Context & dreadCavalry);
 	bool doWalkAndSpellcastAction(const CBattleInfoCallback & battle, const BattleAction & ba);
 	bool doShootAction(const CBattleInfoCallback & battle, const BattleAction & ba, bool allowPursuitContinuation);

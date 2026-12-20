@@ -54,14 +54,10 @@ protected:
 	}
 };
 
-TEST_F(EngagementReactionsTest, BattlecraftAndBulwarkStrikeBeforeTheBlowTheyAnswer)
+TEST_F(EngagementReactionsTest, BattlecraftStrikesBeforeTheBlowItAnswers)
 {
 	startGame();
 	ASSERT_NO_FATAL_FAILURE(train(defenderSideHero, "battlecraft", {"entrench", "preEmptiveStrike"}));
-	// Bulwark's strike and reflection come with its rank alone.
-	const int bulwark = SecondarySkill::decode("new-horizons:bulwarkOfTheMire");
-	ASSERT_GE(bulwark, 0);
-	defenderSideHero->setSecSkillLevel(SecondarySkill(bulwark), MasteryLevel::ADVANCED, ChangeValueMode::ABSOLUTE);
 	startBattle();
 	beginCombat();
 	const auto prepare = [this](CStack *, CStack * defender) { defending(defender); };
@@ -72,9 +68,7 @@ TEST_F(EngagementReactionsTest, BattlecraftAndBulwarkStrikeBeforeTheBlowTheyAnsw
 	const auto description = battle::engagement::meleeEngagement(*battle(), *attacker, *defender, {attacker->getPosition()});
 	ASSERT_TRUE(description.supported()) << description.unsupported;
 	EXPECT_TRUE(has(description, battle::engagement::Preempt::BATTLECRAFT));
-	EXPECT_TRUE(has(description, battle::engagement::Preempt::BULWARK));
 	remove(attacker, defender);
-	// The second rank of Bulwark also sends part of each blow back.
 	verifyPair("core:crusader", "core:swordsman", {{10, 30}, {20, 20}, {40, 10}}, prepare, 8);
 }
 
@@ -279,10 +273,9 @@ TEST_F(EngagementReactionsTest, AWardWhoseProtectorDiedMeetsItsOwnPreemptiveStri
 {
 	historicalOrders = true;
 	startGame();
-	// Bulwark's strike comes once per defending stack: the protector's, then the ward's own.
-	const int bulwark = SecondarySkill::decode("new-horizons:bulwarkOfTheMire");
-	ASSERT_GE(bulwark, 0);
-	defenderSideHero->setSecSkillLevel(SecondarySkill(bulwark), MasteryLevel::ADVANCED, ChangeValueMode::ABSOLUTE);
+	// Battlecraft's Pre-emptive Strike comes once a round per defending stack: the protector's,
+	// then the ward's own.
+	ASSERT_NO_FATAL_FAILURE(train(defenderSideHero, "battlecraft", {"entrench", "preEmptiveStrike"}));
 	startBattle();
 	beginCombat();
 	for(int seedValue = 1; seedValue <= 8; ++seedValue)

@@ -56,7 +56,6 @@ TEST(HellfireBatteryDamage, SharedBudgetExcludesPhysicalDefenseAndPhantomProtect
 	DamageAttackInfo info;
 	info.physicalDamageReductionCapPercent = 75;
 	info.intrinsicPhysicalDamageReductionPercent = 75;
-	info.bulwarkImmovableFinalDamageMultiplier = 75;
 	info.armorerBastionFinalDamageMultiplier = 75;
 	info.frozenShatterFinalDamageMultiplier = 125;
 	nativeDamage::Facts facts;

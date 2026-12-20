@@ -66,7 +66,7 @@ TEST(BattlecraftStatusPresentationTest, WaitReadbackPreservesOrdinaryAndDoubledS
 	EXPECT_FALSE(makeBattlecraftWaitStatus(30, false).has_value());
 }
 
-TEST(BattlecraftStatusPresentationTest, DefendReadbackComposesBattlecraftEntrenchAndBulwark)
+TEST(BattlecraftStatusPresentationTest, DefendReadbackComposesBattlecraftEntrenchAndHoldout)
 {
 	DefendStatus inactive;
 	inactive.battlecraftReductionPercent = 20;
@@ -76,17 +76,12 @@ TEST(BattlecraftStatusPresentationTest, DefendReadbackComposesBattlecraftEntrenc
 	defended.defending = true;
 	// Expert Battlecraft (15%) plus Entrench's additional five percentage points.
 	defended.battlecraftReductionPercent = newHorizonsBattlecraft::rankPercent(3) + 5;
-	BulwarkStatus bulwark;
-	bulwark.damageReductionBasisPoints = 650;
-	bulwark.preemptiveDamagePercent = 50;
-	bulwark.preemptiveReady = true;
-	defended.bulwark = bulwark;
+	defended.holdoutBasisPoints = 600;
 
 	const auto tooltip = defendStatusTooltip(defended);
 	EXPECT_NE(tooltip.find("until its next normal Creature Activation"), std::string::npos);
 	EXPECT_NE(tooltip.find("Battlecraft: +20% Melee and Ranged Resistance"), std::string::npos);
-	EXPECT_NE(tooltip.find("Melee and Ranged Resistance from Bulwark: +6.5%"), std::string::npos);
-	EXPECT_NE(tooltip.find("Pre-emptive strike: 50% normal damage"), std::string::npos);
+	EXPECT_NE(tooltip.find("Holdout: +6% Melee and Ranged Resistance"), std::string::npos);
 
 	StackInfoStatusSnapshot basic;
 	basic.defend = defended;
@@ -105,6 +100,6 @@ TEST(BattlecraftStatusPresentationTest, OrdinaryDefendHasNoInertBattlecraftClaim
 	EXPECT_NE(tooltip.find("Defend"), std::string::npos);
 	EXPECT_NE(tooltip.find("until its next normal Creature Activation"), std::string::npos);
 	EXPECT_EQ(tooltip.find("Battlecraft: +"), std::string::npos);
-	EXPECT_EQ(tooltip.find("Bulwark"), std::string::npos);
+	EXPECT_EQ(tooltip.find("Holdout"), std::string::npos);
 	EXPECT_EQ(tooltip.find("through the end of the current battle round"), std::string::npos);
 }

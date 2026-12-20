@@ -553,41 +553,7 @@ TEST_F(EngagementContainmentSweepTest, TargetedReviewShapes)
 			checkCase(c);
 		}
 
-	// 3. Bulwark reflection (Defending, preemptive spent & unspent), 1-blow and 2-blow, with/without retal
-	{
-		const int bulwark = SecondarySkill::decode("new-horizons:bulwarkOfTheMire");
-		ASSERT_GE(bulwark, 0);
-		defenderSideHero->setSecSkillLevel(SecondarySkill(bulwark), MasteryLevel::ADVANCED, ChangeValueMode::ABSOLUTE);
-		defenderSideHero->setPrimarySkill(PrimarySkill::DEFENSE, 20, ChangeValueMode::ABSOLUTE);
-		for(const auto * striker : {"core:swordsman", "core:crusader"})
-			for(const bool noRetal : {false, true})
-				for(const bool spentPreempt : {false, true})
-				{
-					ContainmentCase c;
-					c.label = std::string("Bulwark: ") + striker + (noRetal ? " noRetal" : " retal")
-						+ (spentPreempt ? " preemptSpent" : " preemptReady");
-					c.attacker = striker;
-					c.defender = "core:swordsman";
-					c.attackers = 15;
-					c.defenders = 20;
-					c.seeds = 300;
-					c.prepare = [this, noRetal, spentPreempt](CStack * a, CStack * d, const std::vector<CStack *> &)
-					{
-						if(noRetal)
-							blockRetaliation(a);
-						battle()->activeStack = d->unitId();
-						EXPECT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0),
-							battle()->sideToPlayer(BattleSide::DEFENDER), BattleAction::makeDefend(d)));
-						if(spentPreempt)
-							spend(d, [](battle::CUnitState & st) { st.bulwarkPreemptiveUsed = true; });
-					};
-					checkCase(c);
-				}
-		defenderSideHero->setSecSkillLevel(SecondarySkill(bulwark), 0, ChangeValueMode::ABSOLUTE);
-		defenderSideHero->setPrimarySkill(PrimarySkill::DEFENSE, 0, ChangeValueMode::ABSOLUTE);
-	}
-
-	// 4. S1: Charge + Knightly Valor on an area attacker (Chaos Hydras moving 3+ hexes)
+	// 3. S1: Charge + Knightly Valor on an area attacker (Chaos Hydras moving 3+ hexes)
 	{
 		ContainmentCase c;
 		c.label = "S1 Charge+KnightlyValor 1 ChaosHydra area";
@@ -621,7 +587,7 @@ TEST_F(EngagementContainmentSweepTest, TargetedReviewShapes)
 		checkCase(c2);
 	}
 
-	// 5. S2a: No Quarter (25% HP point) + Fire Shield spell / creature
+	// 4. S2a: No Quarter (25% HP point) + Fire Shield spell / creature
 	{
 		ASSERT_NO_FATAL_FAILURE(learn(attackerSideHero, newHorizonsOffense::SKILL,
 			{"new-horizons:offense.shockAssault", newHorizonsOffense::VENGEANCE, newHorizonsOffense::NO_QUARTER}));
@@ -674,7 +640,7 @@ TEST_F(EngagementContainmentSweepTest, TargetedReviewShapes)
 		const_cast<newHorizonsHeroes::PerkState &>(attackerSideHero->getPerkState()).replaceSelected({});
 	}
 
-	// 6. S2b: Rage Through Pain (50% HP step on defender) - uncoupled and coupled
+	// 5. S2b: Rage Through Pain (50% HP step on defender) - uncoupled and coupled
 	{
 		for(const bool withFireShield : {false, true})
 			for(const auto * striker : {"core:swordsman", "core:crusader"})
@@ -717,7 +683,7 @@ TEST_F(EngagementContainmentSweepTest, TargetedReviewShapes)
 		checkCase(rtpPeak);
 	}
 
-	// 7. S4: Ferocity with an after-hit caster (interior kill count triggers Ferocity + after-hit roll)
+	// 6. S4: Ferocity with an after-hit caster (interior kill count triggers Ferocity + after-hit roll)
 	{
 		for(const auto * caster : {"core:unicorn", "core:thunderbird", "core:scorpicore"})
 		{
@@ -751,7 +717,7 @@ TEST_F(EngagementContainmentSweepTest, TargetedReviewShapes)
 		checkCase(fc);
 	}
 
-	// 8. S5: Share victims with returning damage (Reprisal / Bulwark / Fire Shield on bystander)
+	// 7. S5: Share victims with returning damage (Reprisal / Fire Shield on bystander)
 	{
 		// (a) Green Dragon breath hitting Swordsman (retaliates!) with Arcane Reprisal bystander behind it
 		// Because coupled is false (bystander not checked), BOTH_HIGH is never walked -> taken exceeds shown!
@@ -787,7 +753,7 @@ TEST_F(EngagementContainmentSweepTest, TargetedReviewShapes)
 		checkCase(s5c);
 	}
 
-	// 9. S7: Lucky Recovery (Sylvan Luck heal before Fire Shield) + Fire Shield
+	// 8. S7: Lucky Recovery (Sylvan Luck heal before Fire Shield) + Fire Shield
 	{
 		fortune = Fortune::LUCKY;
 		for(const auto * striker : {"core:swordsman", "core:crusader"})
@@ -926,7 +892,7 @@ TEST_F(EngagementContainmentSweepTest, TargetedReviewShapes)
 
 	const double elapsed = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
 	std::cerr << tally.summary(elapsed);
-	EXPECT_GE(tally.described, 30);
+	EXPECT_GE(tally.described, 29); // Bulwark's Defend reflection case left with its Skill.
 	EXPECT_EQ(tally.failedCases, 0);
 }
 

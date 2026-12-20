@@ -864,7 +864,7 @@ in UP244.
 in which this stack dispatched the Battlecraft reaction. Missing older JSON
 defaults to `-1`, and values below `-1` are invalid. State copies retain the
 stamp. Another Defend or round rollover does not reset it: availability compares
-the current round, independently of Bulwark's Defend-scoped marker.
+the current round.
 
 Populated unsupported direct `UnitChanges` and enclosing `BattleUnitsChanged`,
 `BattleStackAttacked`, `BattleAttack` and `StacksInjured` writers reject before

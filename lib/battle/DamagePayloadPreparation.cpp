@@ -17,7 +17,6 @@
 #include "NewHorizonsBattlecraft.h"
 #include "NewHorizonsShroud.h"
 #include "NewHorizonsBloodrage.h"
-#include "NewHorizonsBulwark.h"
 #include "../entities/hero/NewHorizonsNecropolisCombatSpecialties.h"
 #include "../spells/NewHorizonsMagic.h"
 
@@ -288,39 +287,6 @@ void CBattleInfoCallback::preparePhysicalDamageModifiers(const BattleAttackInfo 
 			p.payload.shroudFlankingDamagePercent += battleEncircledDoomDamagePercent(info);
 			p.payload.meleeDefenseIgnorePercent += newHorizonsShroud::shadowAssaultDefenseIgnorePercent(
 				attackerHero, info.defender, playerToSide(p.readAttackerOwner(*this, info)));
-		}
-		if(info.defender && p.defenderHolding(info) && ordinaryCreatureAttack
-			&& newHorizonsCombatSkills::isOrdinaryCreatureAttacker(info.defender)
-			&& !info.magicShot)
-		{
-			const auto reductionForHero = [this](const CGHeroInstance * hero)
-			{
-				const auto terrain = getBattle()->getTerrainType();
-				const bool mireTerrain = newHorizonsBulwark::hasMireborn(hero)
-					&& (terrain == TerrainId::SWAMP || terrain == TerrainId::ROUGH);
-				return newHorizonsHeroes::holdoutProtectionBasisPoints(hero, newHorizonsBulwark::reductionBasisPoints(
-					newHorizonsBulwark::rank(hero), hero ? hero->getPrimSkillLevel(PrimarySkill::DEFENSE) : 0, mireTerrain));
-			};
-			const auto * hero = p.readDefenderHero(*this, info);
-			const int baseReduction = reductionForHero(hero);
-			const auto defenderState = info.defender->acquireState();
-			if(newHorizonsBulwark::hasImmovable(hero) && defenderState
-				&& defenderState->bulwarkImmovableRound != battleGetRound())
-				p.payload.bulwarkImmovableFinalDamageMultiplier = 75;
-			p.payload.bulwarkDamageReductionBasisPoints = baseReduction;
-			if(baseReduction > 0 && newHorizonsBulwark::hasSharedCover(hero))
-			{
-				const auto friends = battleAdjacentUnits(info.defender);
-				for(const auto * friendUnit : friends)
-				{
-					if(friendUnit->unitSide() != info.defender->unitSide() || !friendUnit->holding()
-						|| !newHorizonsCombatSkills::isOrdinaryCreatureAttacker(friendUnit))
-						continue;
-					p.payload.bulwarkDamageReductionBasisPoints = std::min(10000,
-						baseReduction + newHorizonsBulwark::sharedCoverBasisPoints(baseReduction));
-					break;
-				}
-			}
 		}
 	}
 	p.payload.shroudDeepFlankDamagePercent = battleDeepFlankDamagePercent(info);

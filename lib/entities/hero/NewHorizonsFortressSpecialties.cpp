@@ -108,12 +108,11 @@ bool fortressSpecialtyRetiresHistorical(const CGHeroInstance & hero)
 		|| (key == "core:voy" && rules->windWitch) || (key == "core:verdish" && rules->mending)
 		|| (key == "core:tiva" && rules->diligentStudent);
 }
-int holdoutProtectionBasisPoints(const CGHeroInstance * hero, int ordinary)
+int holdoutResistanceBasisPoints(const CGHeroInstance * hero)
 {
 	const auto * rules = fortressRules(hero, "core:tazar");
-	if(!rules || !rules->holdout) return ordinary;
-	const int64_t bonus = int64_t{*rules->holdout} * (100 + 3LL * (std::max(1, int(hero->level)) - 1)) / 100;
-	return static_cast<int>(std::min<int64_t>(7500, int64_t{ordinary} * (1000 + bonus) / 1000));
+	if(!rules || !rules->holdout) return 0;
+	return std::min(HOLDOUT_MAX_BASIS_POINTS, 500 + 100 * (std::max(1, int(hero->level)) / 4));
 }
 void validateFortressBonusSerialization(const Bonus & bonus, BonusSerializationContext context)
 {

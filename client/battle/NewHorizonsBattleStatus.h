@@ -12,7 +12,6 @@
 
 #include "../../lib/battle/BattleSide.h"
 #include "../../lib/texts/PercentageFormatting.h"
-#include "../../lib/battle/NewHorizonsBulwark.h"
 #include "../../lib/battle/NewHorizonsConfusionControl.h"
 #include "../../lib/battle/NewHorizonsConfusionState.h"
 #include "../../lib/battle/SylvanLuckState.h"
@@ -737,22 +736,6 @@ inline std::string regenerationTooltip(std::string_view spellDescription, const 
 	return result;
 }
 
-struct BulwarkStatus
-{
-	int32_t damageReductionBasisPoints = 0;
-	int32_t preemptiveDamagePercent = 0;
-	int32_t meleeReflectionBasisPoints = 0;
-	int32_t rangedReflectionBasisPoints = 0;
-	bool mirebornTerrainBonus = false;
-	bool bogAmbush = false;
-	bool preemptiveReady = false;
-	bool sharedCoverApplied = false;
-	int32_t sharedCoverAdjustmentBasisPoints = 0;
-	int32_t vengefulMireBonusBasisPoints = 0;
-
-	bool operator==(const BulwarkStatus &) const = default;
-};
-
 struct BattlecraftWaitStatus
 {
 	int32_t damageBonusPercent = 0;
@@ -778,41 +761,13 @@ inline std::string battlecraftWaitTooltip(const BattlecraftWaitStatus & status)
 		+ std::to_string(status.damageBonusPercent) + "% physical damage.";
 }
 
-inline std::optional<BulwarkStatus> makeBulwarkStatus(int rank, int heroDefense, bool mirebornTerrain,
-	bool bogAmbush, bool thickHide, bool preemptiveUsed, bool sharedCoverApplies = false,
-	bool vengefulMire = false)
-{
-	if(rank < 1 || rank > 3)
-		return std::nullopt;
-
-	// The values the Resistance rules use: Bulwark by rank, +5 from Mireborn, half of Bulwark (at most 10) from Shared Cover.
-	const int bulwarkResistance = newHorizonsBulwark::resistanceBasisPoints(rank, heroDefense);
-	const int baseReduction = bulwarkResistance + (mirebornTerrain ? 500 : 0);
-	const bool applySharedCover = sharedCoverApplies && bulwarkResistance > 0;
-	const int effectiveReduction = applySharedCover ? baseReduction + std::min(1000, bulwarkResistance / 2) : baseReduction;
-	const int baseMeleeReflection = newHorizonsBulwark::reflectionBasisPoints(rank, false, thickHide, false);
-	const int effectiveMeleeReflection = newHorizonsBulwark::reflectionBasisPoints(rank, false, thickHide, vengefulMire);
-
-	BulwarkStatus result;
-	result.damageReductionBasisPoints = effectiveReduction;
-	result.preemptiveDamagePercent = newHorizonsBulwark::preemptivePercent(rank, bogAmbush);
-	result.meleeReflectionBasisPoints = effectiveMeleeReflection;
-	result.rangedReflectionBasisPoints = newHorizonsBulwark::reflectionBasisPoints(rank, true, thickHide, vengefulMire);
-	result.mirebornTerrainBonus = mirebornTerrain;
-	result.bogAmbush = bogAmbush;
-	result.preemptiveReady = !preemptiveUsed;
-	result.sharedCoverApplied = applySharedCover;
-	result.sharedCoverAdjustmentBasisPoints = effectiveReduction - baseReduction;
-	result.vengefulMireBonusBasisPoints = effectiveMeleeReflection - baseMeleeReflection;
-	return result;
-}
-
 struct DefendStatus
 {
 	bool defending = false;
 	bool holding = false;
 	int32_t battlecraftReductionPercent = 0;
-	std::optional<BulwarkStatus> bulwark;
+	/// Tazar's Holdout, in basis points of Melee and Ranged Resistance.
+	int32_t holdoutBasisPoints = 0;
 
 	bool operator==(const DefendStatus &) const = default;
 };
@@ -1037,8 +992,7 @@ inline std::string defendStatusTooltip(const DefendStatus & status)
 	if(!status.defending)
 		return {};
 
-	std::string result = status.bulwark ? "Bulwark of the Mire - Holding\n"
-		: status.holding ? "Holding\n" : "Defend\n";
+	std::string result = status.holding ? "Holding\n" : "Defend\n";
 	result += status.holding
 		? "This stack is Holding until its next normal Creature Activation."
 		: "This stack remains Defending (+20% Defense) until its next normal Creature Activation.";
@@ -1049,33 +1003,8 @@ inline std::string defendStatusTooltip(const DefendStatus & status)
 			+ "% Melee and Ranged Resistance until this stack's next normal Creature Activation.";
 	}
 
-	if(!status.bulwark)
-		return result;
-
-	const auto & bulwark = *status.bulwark;
-	result += "\nMelee and Ranged Resistance from Bulwark: +" + formatBasisPoints(bulwark.damageReductionBasisPoints) + ".";
-	if(bulwark.mirebornTerrainBonus)
-		result += " Includes Mireborn's +5% on swamp or rough terrain.";
-	if(bulwark.sharedCoverApplied)
-	{
-		if(bulwark.sharedCoverAdjustmentBasisPoints > 0)
-			result += "\nShared Cover adds +" + formatPercentagePoints(bulwark.sharedCoverAdjustmentBasisPoints)
-				+ " (half of Bulwark, up to 10%) while an adjacent friendly creature stack is also Defending.";
-	}
-	result += "\nPre-emptive strike: " + std::to_string(bulwark.preemptiveDamagePercent)
-		+ "% normal damage against the first qualifying melee attacker; ";
-	result += bulwark.preemptiveReady ? "ready." : "already triggered during this Defend stance.";
-	if(bulwark.bogAmbush)
-		result += " Bog Ambush is included above (+25 percentage points, capped at 100%).";
-	if(bulwark.meleeReflectionBasisPoints > 0)
-		result += "\nMelee reflection: " + formatBasisPoints(bulwark.meleeReflectionBasisPoints)
-			+ " of actual physical health loss after reductions.";
-	if(bulwark.vengefulMireBonusBasisPoints > 0)
-		result += " Includes Vengeful Mire (adds +" + formatPercentagePoints(bulwark.vengefulMireBonusBasisPoints)
-			+ " to melee reflection only, up to 75%).";
-	if(bulwark.rangedReflectionBasisPoints > 0)
-		result += "\nRanged reflection: " + formatBasisPoints(bulwark.rangedReflectionBasisPoints)
-			+ " of actual ranged physical health loss after reductions (Thick Hide).";
+	if(status.holdoutBasisPoints > 0)
+		result += "\nHoldout: +" + formatBasisPoints(status.holdoutBasisPoints) + " Melee and Ranged Resistance.";
 	return result;
 }
 

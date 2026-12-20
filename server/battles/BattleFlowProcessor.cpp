@@ -54,7 +54,6 @@
 #include "../../lib/battle/NewHorizonsConfusionResolution.h"
 #include "../../lib/battle/NewHorizonsDiscipline.h"
 #include "../../lib/battle/NewHorizonsPuppetMaster.h"
-#include "../../lib/battle/NewHorizonsBulwark.h"
 #include "../../lib/battle/NewHorizonsPlague.h"
 #include "../../lib/spells/NewHorizonsSorcery.h"
 #include "../../lib/spells/HydrasVitalityIdentity.h"

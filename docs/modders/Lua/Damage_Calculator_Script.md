@@ -39,7 +39,7 @@ For opted-in physical attacks, explicit reduction sources multiply separately,
 then their combined reduction is capped before final damage rounding. Creature
 Defense, petrification, range/obstacle/melee penalties, outgoing damage penalties,
 and Phantom Army's damage profile remain outside this cap. Armorer, Battlecraft
-Defend, Bulwark, defensive Orders and applicable Shield-type effects contribute
+Defend, Tazar's Holdout, defensive Orders and applicable Shield-type effects contribute
 to this stage instead of also contributing to the old reduction factors.
 
 Generic reduction bonus contributions are grouped by source and source ID within

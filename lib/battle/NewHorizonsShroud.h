@@ -30,7 +30,6 @@ constexpr std::string_view EVASIVE_SHROUD_PERK_ID = "new-horizons:shroudOfMalass
 constexpr std::string_view NIGHT_PROWLER_PERK_ID = "new-horizons:shroudOfMalassa.nightProwler";
 constexpr std::string_view DEEP_FLANK_PERK_ID = "new-horizons:shroudOfMalassa.deepFlank";
 constexpr std::string_view ENCIRCLED_DOOM_PERK_ID = "new-horizons:shroudOfMalassa.encircledDoom";
-constexpr std::string_view VANISH_PERK_ID = "new-horizons:shroudOfMalassa.vanish";
 constexpr std::string_view AMBUSHER_STACKING_KEY = "new-horizons:shroudOfMalassa.ambusherSpent";
 constexpr std::string_view NIGHT_PROWLER_MELEE_STACKING_KEY = "new-horizons:shroudOfMalassa.nightProwler.melee";
 constexpr std::string_view NIGHT_PROWLER_RANGED_STACKING_KEY = "new-horizons:shroudOfMalassa.nightProwler.ranged";
@@ -50,8 +49,6 @@ DLL_LINKAGE bool hasDeepFlank(const CGHeroInstance * hero);
 DLL_LINKAGE double deepFlankDamagePercent(int rank);
 DLL_LINKAGE bool hasEncircledDoom(const CGHeroInstance * hero);
 DLL_LINKAGE int encircledDoomDamagePercent(int distinctSides);
-DLL_LINKAGE bool hasVanish(const CGHeroInstance * hero);
-DLL_LINKAGE int vanishMovementAllowance(int speed);
 DLL_LINKAGE int backstabDamagePercent(const CGHeroInstance * hero);
 DLL_LINKAGE bool hasAmbusher(const CGHeroInstance * hero);
 DLL_LINKAGE int ambusherDamagePercent(const CGHeroInstance * hero, const battle::Unit * unit);

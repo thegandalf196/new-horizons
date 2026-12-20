@@ -12,7 +12,6 @@
 #include "../../../lib/battle/BattleMovementQuery.h"
 #include "../../../lib/battle/CPlayerBattleCallback.h"
 #include "../../../lib/battle/NewHorizonsBattlecraft.h"
-#include "../../../lib/battle/NewHorizonsBulwark.h"
 #include "../../../lib/battle/NewHorizonsRampartSpecialties.h"
 #include "../../../lib/battle/engagement/Engagement.h"
 #include "../../../lib/bonuses/Bonus.h"

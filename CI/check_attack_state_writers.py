@@ -68,11 +68,9 @@ WRITERS = {
         "applyShadowGiftSacrifice": (1, OUTSIDE, "Shadow Gift's health cost, paid by a spell cast", []),
         "BattleActionProcessor::doHealAction": (4, OUTSIDE, "the heal action", []),
         "BattleActionProcessor::finalizeOpportunistSequence": (1, AFTER, "Opportunist's sequence, after the action", []),
-        "BattleActionProcessor::makeAttack": (11, SHARED, "pre-emptive strike rounds, Shroud flank markers, Mire Grip, "
-                                              "Suppression, Bulwark reflection and Toxic Spines, Counterfire round",
-                                              ["strikeAftermath::flankEffects", "strikeAftermath::mireGripSlow",
-                                               "strikeAftermath::suppressionSlow", "strikeAftermath::toxicSpinesReady",
-                                               "strikeAftermath::applyToxicSpines"]),
+        "BattleActionProcessor::makeAttack": (7, SHARED, "pre-emptive strike rounds, Shroud flank markers, "
+                                              "Suppression, Counterfire round",
+                                              ["strikeAftermath::flankEffects", "strikeAftermath::suppressionSlow"]),
         "BattleActionProcessor::removeBonuses": (1, WALKED, "effects that end on being struck or after the sequence",
                                                  ["untilTakingIndirectDamage"]),
         "BattleActionProcessor::resolveOverwatch": (1, MOVEMENT, "Overwatch's shot on a voluntary move", []),
@@ -92,7 +90,6 @@ WRITERS = {
         "BattleActionProcessor::resolveOpportunityAttacksOnLeave": (1, MOVEMENT, "per-round opportunityAttacksUsed update before strike", []),
     },
     "BattleActivationEffects.cpp": {
-        "applyBulwarkCleanup": (3, OUTSIDE, "activation", []),
         "applyExistingRecovery": (2, OUTSIDE, "activation", []),
         "applyPhysicalPoison": (1, OUTSIDE, "activation", []),
         "applyRegeneration": (1, OUTSIDE, "activation", []),

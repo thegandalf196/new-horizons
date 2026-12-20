@@ -85,7 +85,7 @@ void complete(CGameHandler & handler, const CBattleInfoCallback & battle, const 
 		return;
 	}
 	const auto grant = newHorizonsDreadCavalry::grantAfterMelee(battle, source, context.firstVictim,
-		context.controller, std::max(0, context.movementBudget - context.movementSpent), context.sharedTailCap, context.vanish);
+		context.controller, std::max(0, context.movementBudget - context.movementSpent), context.sharedTailCap);
 	if(!grant)
 		return;
 	state->dreadCavalryState = *grant;
