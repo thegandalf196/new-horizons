@@ -2,10 +2,12 @@
 #include "StdInc.h"
 #include "NewHorizonsBeasts.h"
 #include "BeastAbility.h"
+#include "BattleAttackInfo.h"
 #include "CUnitState.h"
 #include "Unit.h"
 #include "../bonuses/Bonus.h"
 #include "../bonuses/BonusSelector.h"
+#include "../CCreatureHandler.h"
 
 VCMI_LIB_NAMESPACE_BEGIN
 
@@ -154,6 +156,125 @@ Bonus hatchedRecord(const battle::Unit & wyverns, int64_t total)
 Bonus broodRecord(const battle::Unit & brood, beastAbility::Ability marker, uint32_t key)
 {
 	return hiddenRecord(brood, marker, key);
+}
+
+namespace
+{
+const std::string PARASITISM_STACKING = "new-horizons:hazardous-beasts:parasitism:";
+
+bool infests(const battle::Unit & flies, const battle::Unit & target)
+{
+	return flies.alive() && armyUnit(flies) && beastAbility::has(flies, beastAbility::Ability::PARASITISM)
+		&& target.alive() && organic(target) && flies.unitSide() != target.unitSide();
+}
+
+CSelector infestationSelector()
+{
+	return Selector::typeSubtype(BonusType::BEAST_ABILITY, beastAbility::subtypeFor(beastAbility::Ability::PARASITISM_INFESTATION))
+		.Or(Selector::typeSubtype(BonusType::BEAST_ABILITY, beastAbility::subtypeFor(beastAbility::Ability::PARASITISM_LEECH)));
+}
+}
+
+newHorizonsOrdinaryStrike::EffectPlan infestation(const BattleAttackInfo & attack, int64_t damage)
+{
+	newHorizonsOrdinaryStrike::EffectPlan plan;
+	if(!attack.attacker || !attack.defender || attack.shooting || damage <= 0 || !infests(*attack.attacker, *attack.defender))
+		return plan;
+	const auto & flies = *attack.attacker;
+	const auto & target = *attack.defender;
+	plan.target = target.unitId();
+	const std::string tag = PARASITISM_STACKING + std::to_string(flies.unitId());
+	std::set<std::string> others;
+	for(const auto & held : infestationRecords(target))
+	{
+		if(held.stacking == tag)
+			plan.remove.push_back(held);
+		else
+			others.insert(held.stacking);
+	}
+	if(plan.remove.empty() && static_cast<int>(others.size()) >= PARASITISM_MAX_STACKS)
+		return {};
+	auto record = hiddenRecord(target, beastAbility::Ability::PARASITISM_INFESTATION, flies.getCount());
+	record.sid = BonusSourceID(flies.creatureId());
+	record.stacking = tag;
+	plan.add.push_back(record);
+	if(beastAbility::has(flies, beastAbility::Ability::LEECHING_PARASITES))
+	{
+		auto leech = record;
+		leech.subtype = beastAbility::subtypeFor(beastAbility::Ability::PARASITISM_LEECH);
+		plan.add.push_back(leech);
+	}
+	return plan;
+}
+
+std::vector<Bonus> infestationRecords(const battle::Unit & unit)
+{
+	std::vector<Bonus> result;
+	if(!unit.mayHaveBonusType(BonusType::BEAST_ABILITY))
+		return result;
+	for(const auto held = unit.getBonuses(infestationSelector()); const auto & bonus : *held)
+		result.push_back(*bonus);
+	return result;
+}
+
+int infestingStacks(const battle::Unit & unit)
+{
+	std::set<std::string> stacks;
+	for(const auto & record : infestationRecords(unit))
+		stacks.insert(record.stacking);
+	return static_cast<int>(stacks.size());
+}
+
+int64_t parasitePoolShare(int64_t creatureHealth, int64_t deaths, int stacks)
+{
+	return deaths > 0 && stacks > 0 ? deaths * creatureHealth * PARASITISM_POOL_PERMILLE * stacks : 0;
+}
+
+int64_t parasitePool(const battle::Unit & unit)
+{
+	return recorded(unit, beastAbility::Ability::PARASITISM_POOL);
+}
+
+std::vector<Bonus> parasitePoolRecords(const battle::Unit & unit)
+{
+	std::vector<Bonus> result;
+	if(!unit.mayHaveBonusType(BonusType::BEAST_ABILITY))
+		return result;
+	const auto held = unit.getBonuses(Selector::typeSubtype(BonusType::BEAST_ABILITY,
+		beastAbility::subtypeFor(beastAbility::Ability::PARASITISM_POOL)));
+	for(const auto & bonus : *held)
+		result.push_back(*bonus);
+	return result;
+}
+
+CreatureID broodType(const battle::Unit & unit)
+{
+	CreatureID best;
+	for(const auto & record : infestationRecords(unit))
+	{
+		const auto type = record.sid.as<CreatureID>();
+		const auto * candidate = type.toCreature();
+		const auto * current = best.hasValue() ? best.toCreature() : nullptr;
+		if(candidate && (!current || candidate->getLevel() > current->getLevel()
+			|| (candidate->getLevel() == current->getLevel() && type.getNum() > best.getNum())))
+			best = type;
+	}
+	return best;
+}
+
+Bonus parasitePoolRecord(const battle::Unit & unit, int64_t total, CreatureID flies)
+{
+	auto record = hiddenRecord(unit, beastAbility::Ability::PARASITISM_POOL, total);
+	record.sid = BonusSourceID(flies);
+	return record;
+}
+
+int64_t leechingDamage(const battle::Unit & unit)
+{
+	if(!unit.alive() || !unit.mayHaveBonusType(BonusType::BEAST_ABILITY))
+		return 0;
+	const int64_t flies = recorded(unit, beastAbility::Ability::PARASITISM_LEECH);
+	return std::min<int64_t>(flies, unit.getAvailableHealth() * LEECHING_CAP_PERCENT / 100);
 }
 
 int64_t livingStoneKills(const battle::Unit & basilisks, const battle::Unit & target)

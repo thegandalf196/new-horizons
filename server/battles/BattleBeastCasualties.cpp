@@ -14,11 +14,12 @@ namespace battleBeastCasualties
 {
 namespace
 {
-bool anyFeeder(const BattleInfo & battle)
+bool anyBeastWatching(const BattleInfo & battle)
 {
 	return !battle.battleGetUnitsIf([](const battle::Unit * unit)
 	{
-		return unit->alive() && beastAbility::has(*unit, beastAbility::Ability::CANNIBALISM);
+		return unit->alive() && (beastAbility::has(*unit, beastAbility::Ability::CANNIBALISM)
+			|| hazardousBeasts::infestingStacks(*unit) > 0);
 	}).empty();
 }
 
@@ -26,7 +27,7 @@ void watchDeaths(const CGameState & state, BattleID battleID, const std::vector<
 	std::vector<Watched> & into)
 {
 	const auto * battle = state.getBattle(battleID);
-	if(!battle || hits.empty() || !anyFeeder(*battle))
+	if(!battle || hits.empty() || !anyBeastWatching(*battle))
 		return;
 	for(const auto & hit : hits)
 	{
@@ -34,8 +35,31 @@ void watchDeaths(const CGameState & state, BattleID battleID, const std::vector<
 		if(!unit || !unit->alive())
 			continue;
 		if(std::none_of(into.begin(), into.end(), [&hit](const Watched & w) { return w.unit == hit.stackAttacked; }))
-			into.push_back({battleID, hit.stackAttacked, unit->getCount()});
+			into.push_back({battleID, hit.stackAttacked, unit->getCount(), hazardousBeasts::infestingStacks(*unit),
+				hazardousBeasts::broodType(*unit)});
 	}
+}
+
+void recordParasites(CGameHandler & handler, const BattleInfo & battle, const std::vector<Watched> & watched)
+{
+	SetStackEffect pools;
+	pools.battleID = watched.front().battle;
+	for(const auto & entry : watched)
+	{
+		const auto * dead = battle.battleGetStackByID(entry.unit, false);
+		if(!dead || entry.infesting <= 0 || !entry.flies.hasValue())
+			continue;
+		const int64_t deaths = entry.countBefore - (dead->alive() ? dead->getCount() : 0);
+		const int64_t share = hazardousBeasts::parasitePoolShare(dead->getMaxHealth(), deaths, entry.infesting);
+		if(share <= 0)
+			continue;
+		const int64_t held = hazardousBeasts::parasitePool(*dead);
+		if(auto earlier = hazardousBeasts::parasitePoolRecords(*dead); !earlier.empty())
+			pools.toRemove.push_back({entry.unit, std::move(earlier)});
+		pools.toAdd.push_back({entry.unit, {hazardousBeasts::parasitePoolRecord(*dead, held + share, entry.flies)}});
+	}
+	if(!pools.toAdd.empty())
+		handler.sendAndApply(pools);
 }
 }
 
@@ -69,6 +93,7 @@ void record(CGameHandler & handler, const std::vector<Watched> & watched)
 			if(const auto share = hazardousBeasts::feastShare(*gnolls, *dead, deaths); share > 0)
 				eaten[gnolls->unitId()] += share;
 	}
+	recordParasites(handler, *battle, watched);
 	if(eaten.empty())
 		return;
 	SetStackEffect feasts;

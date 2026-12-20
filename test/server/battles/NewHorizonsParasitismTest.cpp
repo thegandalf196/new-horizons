@@ -1,0 +1,169 @@
+/* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
+// Parasitism, a Basic ability of Handling of Hazardous Beasts (Serpent Flies and Dragon Flies):
+// a damaging melee hit infests an organic enemy for the battle; Cure removes it; each fly stack
+// counts once, at most three. Infested dead feed a pool, 10% of their Health per infesting stack,
+// that hatches whole flies into their side's brood at the next activation. Leeching Parasites:
+// the infested bleed 1 Health per infesting fly at their activation, at most 10% of their Health.
+#include "StdInc.h"
+#include "CastleSpecialtyFixture.h"
+#include "../../../lib/CStack.h"
+#include "../../../lib/battle/BattleAttackInfo.h"
+#include "../../../lib/battle/BeastAbility.h"
+#include "../../../lib/battle/NewHorizonsBeasts.h"
+#include "../../../lib/battle/UnitShieldState.h"
+#include "../../../lib/battle/resistance/DamageClassification.h"
+#include "../../../lib/networkPacks/SetStackEffect.h"
+#include "../../../lib/spells/CurePhysicalAffliction.h"
+#include "../../../server/battles/BattleActivationEffects.h"
+
+namespace
+{
+const std::string BEASTS = "new-horizons:bulwarkOfTheMire";
+
+class NewHorizonsParasitismTest : public CastleSpecialtyTest
+{
+protected:
+	void arena(int rank)
+	{
+		ASSERT_NO_FATAL_FAILURE(specialist("core:wystan", 1, false));
+		ASSERT_NO_FATAL_FAILURE(emptyField());
+		attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode(BEASTS)), rank, ChangeValueMode::ABSOLUTE);
+	}
+
+	void activate(const CStack * unit)
+	{
+		battleActivationEffects::apply(gameHandler.get(), *battle(), unit, BattleUnitTurnReason::TURN_QUEUE);
+	}
+
+	/// Lands what a damaging melee hit of `flies` on `target` would leave, as the server sends it.
+	void infest(const CStack * flies, const CStack * target)
+	{
+		BattleAttackInfo attack(flies, target, 0, false);
+		const auto plan = hazardousBeasts::infestation(attack, 10);
+		if(plan.add.empty())
+			return;
+		SetStackEffect sent;
+		sent.battleID = battle()->getBattle()->getBattleID();
+		if(!plan.remove.empty())
+			sent.toRemove.push_back({plan.target, plan.remove});
+		sent.toAdd.push_back({plan.target, plan.add});
+		gameHandler->sendAndApply(sent);
+	}
+
+	void kill(CStack * victim, int creatures)
+	{
+		BattleStackAttacked hit;
+		hit.attackerID = victim->unitId();
+		hit.stackAttacked = victim->unitId();
+		hit.damageAmount = static_cast<int64_t>(creatures) * victim->getMaxHealth();
+		const battle::DamageContext context{battle::DamageClass::UNCLASSIFIED, battle::DamageOrigin::OTHER};
+		CStack::prepareAttacked(hit, gameHandler->getRandomGenerator(), victim->acquireState(),
+			battle::DamageKind::UNCLASSIFIED, false, false, battle::DamageProvenance::OTHER, nullptr, &context);
+		StacksInjured injury;
+		injury.battleID = battle()->getBattle()->getBattleID();
+		injury.stacks.push_back(hit);
+		gameHandler->sendAndApply(injury);
+	}
+
+	const battle::Unit * brood(BattleSide side) const
+	{
+		for(const auto * unit : battle()->battleGetAllUnits(false))
+			if(const auto key = hazardousBeasts::broodKey(*unit, beastAbility::Ability::PARASITISM_BROOD);
+				key && *key == static_cast<uint32_t>(side) && unit->alive())
+				return unit;
+		return nullptr;
+	}
+};
+}
+
+TEST_F(NewHorizonsParasitismTest, AMeleeHitOfTheFliesInfestsAnOrganicEnemy)
+{
+	ASSERT_NO_FATAL_FAILURE(arena(1));
+	auto * flies = place(BattleSide::ATTACKER, "core:fireDragonFly", BattleHex(3, 5), 12, 100);
+	auto * enemy = place(BattleSide::DEFENDER, "core:pikeman", BattleHex(8, 5), 100, 10);
+	ASSERT_TRUE(flies && enemy);
+	ASSERT_TRUE(beastAbility::has(*flies, beastAbility::Ability::PARASITISM));
+	ASSERT_NO_FATAL_FAILURE(beginCombat());
+	ASSERT_TRUE(submit(BattleAction::makeMeleeAttack(flies, enemy, BattleHex(7, 5))));
+	ASSERT_EQ(hazardousBeasts::infestingStacks(*enemy), 1);
+	EXPECT_EQ(hazardousBeasts::broodType(*enemy), flies->creatureId());
+	EXPECT_EQ(hazardousBeasts::leechingDamage(*enemy), 0) << "no bleeding without Leeching Parasites";
+	ASSERT_NO_FATAL_FAILURE(infest(flies, enemy));
+	EXPECT_EQ(hazardousBeasts::infestingStacks(*enemy), 1) << "each fly stack counts once";
+}
+
+TEST_F(NewHorizonsParasitismTest, AtMostThreeStacksInfestAndNeitherTheUndeadNorTheBroodTakePart)
+{
+	ASSERT_NO_FATAL_FAILURE(arena(1));
+	std::vector<CStack *> swarms;
+	for(int row : {1, 3, 5, 7})
+		swarms.push_back(place(BattleSide::ATTACKER, "core:serpentFly", BattleHex(3, row), 10, 100));
+	auto * enemy = place(BattleSide::DEFENDER, "core:pikeman", BattleHex(8, 5), 100, 10);
+	auto * skeletons = place(BattleSide::DEFENDER, "core:skeleton", BattleHex(8, 9), 100, 10);
+	ASSERT_TRUE(enemy && skeletons && std::ranges::all_of(swarms, [](const CStack * s) { return s != nullptr; }));
+	ASSERT_NO_FATAL_FAILURE(beginCombat());
+	for(const auto * swarm : swarms)
+		ASSERT_NO_FATAL_FAILURE(infest(swarm, enemy));
+	EXPECT_EQ(hazardousBeasts::infestingStacks(*enemy), 3);
+	ASSERT_NO_FATAL_FAILURE(infest(swarms.front(), skeletons));
+	EXPECT_EQ(hazardousBeasts::infestingStacks(*skeletons), 0) << "the undead are not organic";
+
+	// Cure takes the parasites away.
+	const auto kinds = spells::curePhysical::eligibleKinds(battle()->getBattle()->getMagicRules(), enemy);
+	ASSERT_NE(std::ranges::find(kinds, std::string("parasites")), kinds.end());
+	spells::curePhysical::applyRemoval(*gameHandler->spellcastEnvironment(), *battle(), *enemy, "parasites");
+	EXPECT_EQ(hazardousBeasts::infestingStacks(*enemy), 0);
+}
+
+TEST_F(NewHorizonsParasitismTest, InfestedDeadHatchFliesIntoOneBroodAtTheNextActivation)
+{
+	ASSERT_NO_FATAL_FAILURE(arena(1));
+	auto * serpents = place(BattleSide::ATTACKER, "core:serpentFly", BattleHex(3, 3), 10, 100);
+	auto * dragons = place(BattleSide::ATTACKER, "core:fireDragonFly", BattleHex(3, 7), 10, 90);
+	auto * ogres = place(BattleSide::DEFENDER, "core:ogre", BattleHex(10, 5), 100, 10);
+	ASSERT_TRUE(serpents && dragons && ogres);
+	ASSERT_NO_FATAL_FAILURE(beginCombat());
+	ASSERT_NO_FATAL_FAILURE(infest(serpents, ogres));
+	ASSERT_NO_FATAL_FAILURE(infest(dragons, ogres));
+	ASSERT_EQ(hazardousBeasts::infestingStacks(*ogres), 2);
+	const int64_t ogreHealth = ogres->getMaxHealth();
+	ASSERT_NO_FATAL_FAILURE(kill(ogres, 10));
+	EXPECT_EQ(hazardousBeasts::parasitePool(*ogres), 10 * ogreHealth * 100 * 2) << "10% per infesting stack";
+	EXPECT_EQ(brood(BattleSide::ATTACKER), nullptr) << "nothing hatches before the next activation";
+
+	ASSERT_NO_FATAL_FAILURE(activate(serpents));
+	const auto * hatched = brood(BattleSide::ATTACKER);
+	ASSERT_NE(hatched, nullptr);
+	EXPECT_EQ(hatched->creatureId(), dragons->creatureId()) << "the best infesting type";
+	const int64_t flyHealth = dragons->creatureId().toCreature()->getMaxHealth();
+	EXPECT_EQ(hatched->getCount(), 10 * ogreHealth * 2 / 10 / flyHealth);
+	EXPECT_TRUE(hatched->acquireState()->summoned);
+	EXPECT_EQ(hazardousBeasts::parasitePool(*ogres), 0);
+	BattleAttackInfo broodHit(hatched, ogres, 0, false);
+	EXPECT_TRUE(hazardousBeasts::infestation(broodHit, 10).add.empty()) << "brood flies do not infest";
+
+	const auto first = hatched->getCount();
+	ASSERT_NO_FATAL_FAILURE(kill(ogres, 10));
+	ASSERT_NO_FATAL_FAILURE(activate(serpents));
+	EXPECT_EQ(brood(BattleSide::ATTACKER), hatched) << "one brood stack per side";
+	EXPECT_EQ(hatched->getCount(), 2 * first);
+}
+
+TEST_F(NewHorizonsParasitismTest, LeechingParasitesBleedOnePerFlyUpToATenthOfTheHealth)
+{
+	ASSERT_NO_FATAL_FAILURE(arena(2));
+	ASSERT_NO_FATAL_FAILURE(selectPerk(attackerSideHero, BEASTS, BEASTS + ".healthySpecimens", MasteryLevel::BASIC));
+	ASSERT_NO_FATAL_FAILURE(selectPerk(attackerSideHero, BEASTS, BEASTS + ".leechingParasites", MasteryLevel::ADVANCED));
+	auto * flies = place(BattleSide::ATTACKER, "core:serpentFly", BattleHex(3, 3), 30, 100);
+	auto * ogres = place(BattleSide::DEFENDER, "core:ogre", BattleHex(10, 5), 20, 10);
+	auto * pikeman = place(BattleSide::DEFENDER, "core:pikeman", BattleHex(10, 9), 1, 10);
+	ASSERT_TRUE(flies && ogres && pikeman);
+	ASSERT_NO_FATAL_FAILURE(beginCombat());
+	ASSERT_NO_FATAL_FAILURE(infest(flies, ogres));
+	ASSERT_NO_FATAL_FAILURE(infest(flies, pikeman));
+	EXPECT_EQ(hazardousBeasts::leechingDamage(*ogres), 30) << "one per infesting fly";
+	const auto before = ogres->getAvailableHealth();
+	ASSERT_NO_FATAL_FAILURE(activate(ogres));
+	EXPECT_EQ(before - ogres->getAvailableHealth(), 30);
+	EXPECT_EQ(hazardousBeasts::leechingDamage(*pikeman), pikeman->getAvailableHealth() / 10) << "at most a tenth";
+}

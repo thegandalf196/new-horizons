@@ -126,7 +126,7 @@ struct PrimaryHit
 };
 /// The effect plans a primary strike leaves, in the order the server sends them: the specialty
 /// events (Undertow, Goblin Frenzy, Vendetta and the like), the ordinary strike, Lance Formation,
-/// Grave Dust, Exposed Weakness, Opening, Quick Redeployment and Crippling Bolt.
+/// Grave Dust, Exposed Weakness, Opening, Quick Redeployment, Crippling Bolt and Parasitism.
 DLL_LINKAGE std::vector<newHorizonsOrdinaryStrike::EffectPlan> primaryPlans(const CBattleInfoCallback & battle,
 	const BattleAttackInfo & attack, const PrimaryHit & hit);
 /// What of `plan` reaches `recipient`: all of it while the unit stands, else its receipts and marks.

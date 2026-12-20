@@ -4,6 +4,7 @@
 
 #include "BattleAttackInfo.h"
 #include "BodyHealthLoss.h"
+#include "NewHorizonsBeasts.h"
 #include "CBattleInfoCallback.h"
 #include "IBattleState.h"
 #include "NewHorizonsAcademySpecialties.h"
@@ -87,6 +88,7 @@ std::vector<EffectPlan> primaryPlans(const CBattleInfoCallback & battle, const B
 			result.push_back(warcastOpeningPlan(battle, attack));
 		result.push_back(newHorizonsSylvanTacticsRevision::quickRedeployment(battle, attack));
 		result.push_back(newHorizonsAttackControllers::captureStrike(battle, attack, hit.damage).cripple);
+		result.push_back(hazardousBeasts::infestation(attack, hit.damage));
 	}
 	return result;
 }

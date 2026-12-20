@@ -12393,10 +12393,25 @@
 								"requires": "advanced",
 								"description": "Infested enemies bleed at each activation, more for each infesting fly.",
 								"effect": {
-									"status": "planned",
+									"status": "active",
 									"description": "Infested enemies bleed at each activation, more for each infesting fly."
 								},
-								"details": "At each of its activations an infested stack takes 1 physical damage for each fly that infests it (counted at the flies' latest hit), at most 10% of its current Health."
+								"details": "At each of its activations an infested stack takes 1 physical damage for each fly that infests it (counted at the flies' latest hit), at most 10% of its current Health.",
+								"effects": {
+									"leechingParasites": {
+										"type": "BEAST_ABILITY",
+										"subtype": "leechingParasites",
+										"val": 100,
+										"valueType": "BASE_NUMBER",
+										"limiters": [
+											{
+												"type": "FACTION_LIMITER",
+												"faction": "fortress"
+											}
+										],
+										"hidden": true
+									}
+								}
 							},
 							{
 								"id": "new-horizons:bulwarkOfTheMire.lethalSecretions",
