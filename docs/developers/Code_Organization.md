@@ -10,14 +10,76 @@ Before implementing a feature, find the existing owner of its rules, state,
 authoritative execution, presentation and AI valuation. Extend that component,
 or add a small separate one, rather than growing a central file.
 
-Do not add to the largest functions, such as the attack resolution and the AI's
-attack evaluation, when a rule can be data or a small separate unit. A planned
-consolidation will shrink them; new special cases there make that harder.
+Do not add to the largest functions, the attack resolution
+(`BattleActionProcessor::makeAttack`) and the AI's attack evaluation. They are
+the remaining debt after the attack-code consolidation; new special cases there
+undo it. Use the extension points below instead.
 
 Shared deterministic rules belong in the shared library layer, so the
 simulation, the AI and the interface ask one place. Authoritative RNG and state
 changes stay in simulation execution. The interface owns interaction and
 presentation; the AI owns candidate policies and utility.
+
+## Perks and Skill ranks as data
+
+A Skill rank or perk says what it grants in content; native code reads the
+granted bonus, never the perk's name.
+
+- **Perk rows** in `config/newHorizonsPerks.json` carry an `effects` map of
+  bonus JSON. `validatePilotPerkRow` (`lib/nativeRules/PreparedPilotRules.cpp`)
+  checks and prepares them, and `CGHeroInstance::updateSkillBonus`
+  (`lib/mapObjects/CGHeroSkillBonuses.cpp`) grants them while the perk is
+  active. Necromancy's Boneward and Graveplate are examples.
+- **Skill rank rows** in `config/newHorizonsSkills.json` carry `effects` the same
+  way. List an unlocked ability at every rank that has it.
+- **Limiters** choose the creatures: `CREATURE_TYPE_LIMITER` with
+  `includeUpgrades`, `FACTION_LIMITER`.
+- **Generic bonus types.** When a rule needs native code, give it one bonus
+  type whose subtype names the ability and whose value is its strength. Perks
+  that strengthen it add to the same bonus. The rule reads
+  `unit.valOfBonuses(type, subtype)`; it does not ask which perk the hero has.
+- **Presentation.** Creature-window cards and their icons come from
+  `config/bonuses.json` (`subtypeDescriptions`, `subtypeIcons`).
+- Content is authored in `config/` and regenerated into
+  `Mods/new-horizons/mod.json` with `tools/update-new-horizons-module.py`.
+
+## Combat extension points
+
+| Need | Where |
+| --- | --- |
+| Which blows an attack makes, and their order | `lib/battle/engagement/Engagement.h` and the engagement description |
+| A reaction after a blow lands (Death Stare, Life Drain) | an `ON_COMBAT_EVENT` script row, run in `lib/combatScripts/nativeEvents/NativeAttackEvents.cpp`, followed by the walk in `engagement/EngagementEvents.cpp` |
+| A chance rolled after a hit (after-hit spells) | `engagement/EngagementAfterHit.cpp` |
+| State a landed blow leaves on attacker or victim | `strikeAftermath` (`lib/battle/StrikeAftermath.h`), including `primaryPlans` effect plans |
+| Attacks of opportunity | `lib/battle/NewHorizonsOpportunityAttack.cpp` (`moverExempt`, `provokersOnLeave`); the server, the forecast, the AI and the outlines all read it |
+| Health lost by a unit | `CUnitState::damage` (`lib/battle/CUnitState.cpp`); the walk and the AI forecast call it too |
+| Creatures that died | the casualty seam in `lib/gameState/GameStatePackVisitor.cpp` (see `StrongholdArmyCasualties.h`) |
+| Something at the start of an activation | `server/battles/BattleActivationEffects.cpp` |
+
+A shared rule lives once in `lib/`; the server executes it, and the walk, the
+AI and the interface ask the same function.
+
+## Legacy patterns not to copy
+
+- A perk check inside attack resolution: the Defend checks inside `makeAttack`
+  in `server/battles/BattleActionProcessor.cpp`.
+- A field in the damage payload per feature: per-perk fields of
+  `DamageAttackInfo` in `lib/combatScripts/IDamageCalculatorScript.h`.
+- A unit-state field per perk: the perk counters in `lib/battle/CUnitState.h`.
+- Hard-coded creature keys: `maxPerRound` in
+  `lib/battle/NewHorizonsOpportunityAttack.cpp`.
+- A perk looked up by string where it is used: the Conscription check in
+  `lib/mapObjects/DwellingRecruitmentCost.cpp`.
+- Perk gating inside battle-result processing: the Necromancy flags in
+  `server/battles/BattleResultProcessor.cpp`.
+- A `has*()` function per perk: `hasSkirmisher` in `lib/battle/NewHorizonsArchery.h`.
+- The interface recomputing a rule: a status panel repeating a formula the
+  library owns.
+- A Skill whitelist in a loader: `validatePilotRankRow` accepts `mechanics` only
+  for two named Skills.
+- A discount rounded per purchase: `applyRecruitGoldDiscount` in
+  `DwellingRecruitmentCost.cpp`; a cumulative ledger, as Conscription's
+  `quoteRecruitment`, makes buying one and then one cost the same as two.
 
 ## Changing existing code
 
