@@ -12,6 +12,12 @@
 #include "../../../lib/battle/resistance/DamageClassification.h"
 #include "../../../lib/spells/CSpell.h"
 #include "../../../lib/spells/ISpellMechanics.h"
+#include "../../../lib/networkPacks/PacksForClientBattle.h"
+#include "../../../server/CGameHandler.h"
+#include "../../../server/battles/BattleProcessor.h"
+#include "../../../server/battles/BattleResultProcessor.h"
+#include "../../../server/queries/BattleQueries.h"
+#include "../../../server/queries/QueriesProcessor.h"
 
 namespace
 {
@@ -46,6 +52,21 @@ protected:
 		injury.battleID = battle()->getBattle()->getBattleID();
 		injury.stacks.push_back(hit);
 		gameHandler->sendAndApply(injury);
+	}
+
+	/// Devours `corpse` through the spell effect itself (the action's reach is tested elsewhere).
+	void devourNow(const CStack * gnolls, const CStack * corpse)
+	{
+		spells::BattleCast cast(battle(), gnolls, spells::Mode::CREATURE_ACTIVE, devour().toSpell());
+		cast.cast(gameHandler->spellEnv.get(), battle::Target{spells::Destination(corpse)});
+	}
+
+	CStack * troop(BattleSide side, SlotID slot)
+	{
+		for(auto * stack : battle()->getStacksIf([](const CStack *) { return true; }))
+			if(stack->unitSide() == side && stack->unitSlot() == slot)
+				return const_cast<CStack *>(stack);
+		return nullptr;
 	}
 
 	bool eat(const CStack * gnolls, BattleHex from, const CStack * corpse)
@@ -208,4 +229,59 @@ TEST_F(NewHorizonsCannibalismTest, PolymorphedGnollsKeepTheActionOnlyInAGnollFor
 	EXPECT_NO_THROW(EXPECT_TRUE(eat(gnolls, gnolls->getPosition(), more)));
 	EXPECT_TRUE(more->isGhost());
 	EXPECT_GE(gnolls->getAvailableHealth(), before);
+}
+
+TEST_F(NewHorizonsCannibalismTest, EatenEnemiesStillCountAsCasualtiesButNotForNecromancy)
+{
+	ASSERT_NO_FATAL_FAILURE(arena(1));
+	auto * gnolls = place(BattleSide::ATTACKER, "core:gnoll", BattleHex(5, 5), 30, 100);
+	auto * eaten = place(BattleSide::DEFENDER, "core:pikeman", BattleHex(6, 5), 10, 80);
+	auto * left = place(BattleSide::DEFENDER, "core:pikeman", BattleHex(14, 9), 6, 70);
+	ASSERT_TRUE(gnolls && eaten && left);
+	ASSERT_NO_FATAL_FAILURE(beginCombat());
+	ASSERT_NO_FATAL_FAILURE(kill(gnolls, 10));
+	ASSERT_NO_FATAL_FAILURE(kill(eaten, 10));
+	ASSERT_NO_FATAL_FAILURE(kill(left, 6));
+	ASSERT_NO_FATAL_FAILURE(devourNow(gnolls, eaten));
+	ASSERT_TRUE(eaten->isGhost());
+	EXPECT_EQ(eaten->getUnusableRemains(), 10) << "all its dead at the moment it was eaten";
+
+	auto query = std::make_shared<CBattleQuery>(gameHandler.get(), battle());
+	gameHandler->queries->addQuery(query);
+	gameHandler->battles->cheatBattleVictory(PlayerColor(0));
+	ASSERT_TRUE(query->result.has_value());
+	const auto & result = *query->result;
+	const auto pikeman = CreatureID(CreatureID::decode("core:pikeman"));
+	// The field may hold other Pikemen of the defending army; the eaten ten are the difference.
+	const int32_t fallen = result.casualties[BattleSide::DEFENDER].at(pikeman);
+	EXPECT_GE(fallen, 16) << "the eaten are still casualties";
+	ASSERT_TRUE(result.necromancyEligibilityCaptured);
+	const auto & eligible = result.necromancyEligibleCasualties[BattleSide::DEFENDER];
+	EXPECT_EQ(fallen - (eligible.contains(pikeman) ? eligible.at(pikeman) : 0), 10) << "only the uneaten can be raised";
+}
+
+TEST_F(NewHorizonsCannibalismTest, SurvivalOfTheFittestStillRestoresTheFortressDeadTheGnollsAte)
+{
+	ASSERT_NO_FATAL_FAILURE(specialist("core:wystan", 1, false));
+	attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode(BEASTS)), 3, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT, BonusType::BEAST_ABILITY,
+		BonusSource::SECONDARY_SKILL, 100, BonusSourceID(),
+		beastAbility::subtypeFor(beastAbility::Ability::SURVIVAL_OF_THE_FITTEST)));
+	attackerSideHero->clearSlots();
+	ASSERT_TRUE(attackerSideHero->setCreature(SlotID(0), creatureByName("core:gnoll"), 30));
+	ASSERT_TRUE(attackerSideHero->setCreature(SlotID(1), creatureByName("core:lizardman"), 10));
+	ASSERT_NO_FATAL_FAILURE(startBattle());
+	auto * gnolls = troop(BattleSide::ATTACKER, SlotID(0));
+	auto * lizards = troop(BattleSide::ATTACKER, SlotID(1));
+	ASSERT_TRUE(gnolls && lizards);
+	ASSERT_NO_FATAL_FAILURE(kill(gnolls, 10));
+	ASSERT_NO_FATAL_FAILURE(kill(lizards, 10));
+	ASSERT_NO_FATAL_FAILURE(devourNow(gnolls, lizards));
+	ASSERT_TRUE(lizards->isGhost());
+	CasualtiesAfterBattle victory(*battle(), BattleSide::ATTACKER, true);
+	int restored = -1;
+	for(const auto & [location, amount] : victory.newStackCounts)
+		if(location.slot == SlotID(1))
+			restored = amount;
+	EXPECT_EQ(restored, 2) << "a fifth of the ten eaten Lizardmen still return";
 }

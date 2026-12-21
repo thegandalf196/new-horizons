@@ -342,6 +342,16 @@ void CHealth::addResurrected(int32_t amount)
 	vstd::amax(resurrected, 0);
 }
 
+void CHealth::destroyAllRemains()
+{
+	// As a destroying blow does: the casualties leave the usable ledger and become
+	// unusable remains together, so the ledger keeps matching the health state.
+	const int32_t wanted = std::min(usableCasualtyDebt(), baseAmount() - unusableRemains);
+	if(wanted <= 0)
+		return;
+	addUnusableRemains(removeNewestUsableCasualties(wanted, false, true));
+}
+
 void CHealth::addUnusableRemains(int32_t amount)
 {
 	if(amount <= 0)

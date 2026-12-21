@@ -75,6 +75,8 @@ public:
 	int32_t getResurrected() const;
 	/// Number of casualties whose remains cannot be restored or harvested.
 	int32_t getUnusableRemains() const;
+	/// The remains of every casualty so far are gone (devoured): none can be restored or harvested.
+	void destroyAllRemains();
 	int32_t getCasualtyCount(DamageProvenance provenance) const;
 	bool hasCasualtyProvenanceState() const;
 	/// Battle-only hit points consumed before the stack's creature health.

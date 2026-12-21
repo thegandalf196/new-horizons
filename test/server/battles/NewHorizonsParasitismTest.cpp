@@ -261,3 +261,36 @@ TEST_F(NewHorizonsParasitismTest, TheInfestedCardShowsTheStacksTheBroodAndTheBle
 	ASSERT_EQ(rows.size(), 1u);
 	EXPECT_NE(rows.front().text.find(" hatch"), std::string::npos) << rows.front().text;
 }
+
+TEST_F(NewHorizonsParasitismTest, DevouringAnInfestedCorpseKeepsItsBrood)
+{
+	// The brood belongs to the flies, not to the corpse: Gnolls eating the infested dead before
+	// the next activation do not take the unhatched flies with it.
+	ASSERT_NO_FATAL_FAILURE(arena(1));
+	auto * serpents = place(BattleSide::ATTACKER, "core:serpentFly", BattleHex(3, 3), 10, 100);
+	auto * gnolls = place(BattleSide::ATTACKER, "core:gnoll", BattleHex(9, 5), 30, 90);
+	auto * ogres = place(BattleSide::DEFENDER, "core:ogre", BattleHex(10, 5), 10, 10);
+	ASSERT_TRUE(serpents && gnolls && ogres);
+	ASSERT_NO_FATAL_FAILURE(beginCombat());
+	ASSERT_NO_FATAL_FAILURE(infest(serpents, ogres));
+	// The flies end their turn, so the Gnolls are active before anything dies.
+	ASSERT_TRUE(submit(BattleAction::makeDefend(serpents)));
+	ASSERT_NO_FATAL_FAILURE(kill(gnolls, 10));
+	ASSERT_NO_FATAL_FAILURE(kill(ogres, 10));
+	ASSERT_TRUE(ogres->isDead());
+	const int64_t pool = hazardousBeasts::parasitePool(*ogres);
+	ASSERT_GT(pool, 0);
+	const int64_t expected = pool / 1000 / serpents->getMaxHealth();
+	ASSERT_GT(expected, 0);
+
+	const SpellID devour(SpellID::decode(hazardousBeasts::DEVOUR_SPELL));
+	ASSERT_TRUE(submit(BattleAction::makeWalkAndCast(gnolls, gnolls->getPosition(), ogres, devour)));
+	ASSERT_TRUE(ogres->isGhost()) << "the corpse is consumed";
+	EXPECT_EQ(brood(BattleSide::ATTACKER), nullptr) << "nothing hatches before the next activation";
+
+	ASSERT_NO_FATAL_FAILURE(activate(serpents));
+	const auto * hatched = brood(BattleSide::ATTACKER);
+	ASSERT_NE(hatched, nullptr) << "the flies still burst where the corpse lay";
+	EXPECT_EQ(hatched->getCount(), expected);
+	EXPECT_TRUE(ogres->coversPos(hatched->getPosition()) || BattleHex::getDistance(ogres->getPosition(), hatched->getPosition()) == 1);
+}

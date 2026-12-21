@@ -64,6 +64,8 @@ void hatch(CGameHandler & handler, const CBattleInfoCallback & battle, const CSt
 void hatchParasites(CGameHandler & handler, const CBattleInfoCallback & battle)
 {
 	const auto battleID = battle.getBattle()->getBattleID();
+	// The query includes consumed corpses: the brood belongs to the flies, so a corpse the Gnolls
+	// devoured still hatches its flies beside where it lay.
 	for(const auto * victim : battle.battleGetUnitsIf([](const battle::Unit * unit) { return hazardousBeasts::parasitePool(*unit) > 0; }))
 	{
 		const auto records = hazardousBeasts::parasitePoolRecords(*victim);

@@ -23,7 +23,9 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
   Gnoll's wounds, then fallen Gnolls, never above their starting number.
   The corpse is consumed, so it cannot be devoured, raised or resurrected
   again. Hovering a corpse shows what devouring it restores. The passive
-  feast at the next activation is gone.
+  feast at the next activation is gone. An eaten corpse cannot be raised after
+  the battle either, though Survival of the Fittest still counts your own eaten
+  creatures, and flies brooding in an eaten corpse still hatch.
 - Wyverns with a clutch about to hatch show it on their creature cards. In
   battle, Caudal Autotomy's card says whether the tail is ready or used,
   Oviposition's how many Wyverns have hatched of the battle's limit, and
@@ -38,6 +40,8 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 - The battle Orders window is a framed dialog with recessed Order cards. On
   the battle bar, the old console divider no longer shows around the Orders
   button, and the button's top edge no longer has a stray gold speck.
+- The ability cards of Hazardous Beasts open with a short line that fits the
+  card; right-click shows the whole text.
 - Fortress's Tent, the Witch's Hut, is renamed **Mire Coven Lodge**, so it is
   no longer confused with the adventure-map Witch Hut. Its effects are unchanged.
 - **The launcher has a new look.** It opens on the release artwork with the
