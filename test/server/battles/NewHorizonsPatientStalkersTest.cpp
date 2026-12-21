@@ -92,3 +92,24 @@ TEST_F(NewHorizonsPatientStalkersTest, MovingThenDefendingHoldsForTheStalkerOnly
 	EXPECT_TRUE(plain->defended());
 	EXPECT_FALSE(plain->holding());
 }
+
+TEST_F(NewHorizonsPatientStalkersTest, AStalkerRootedAtItsStartingHexStillHolds)
+{
+	prepare();
+	// A Dendroid Guard's attack of opportunity roots the mover where it stood; without the perk
+	// that walk ends in a basic Defend (NewHorizonsOpportunityAttackTest), with it in Holding.
+	// Enough Gnolls to survive the Guards' strike.
+	auto * stalker = addStack(BattleSide::ATTACKER, creatureByName("core:gnoll"), BattleHex(5, 5), 100);
+	ASSERT_TRUE(stalker);
+	stalker->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT, BonusType::BEAST_ABILITY,
+		BonusSource::OTHER, 100, BonusSourceID(), beastAbility::subtypeFor(beastAbility::Ability::PATIENT_STALKERS)));
+	auto * dendroid = place(BattleSide::DEFENDER, "core:dendroidGuard", BattleHex(6, 5), false);
+	ASSERT_TRUE(stalker && dendroid);
+	const BattleHex start = stalker->getPosition();
+	activate(stalker);
+	ASSERT_TRUE(act(stalker, BattleAction::makeMove(stalker, BattleHex(3, 5))));
+	ASSERT_TRUE(stalker->hasBonusOfType(BonusType::BIND_EFFECT));
+	ASSERT_EQ(stalker->getPosition(), start);
+	EXPECT_TRUE(stalker->defended());
+	EXPECT_TRUE(stalker->holding());
+}

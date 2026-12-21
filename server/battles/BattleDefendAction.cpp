@@ -226,8 +226,9 @@ void BattleActionProcessor::finishUnifiedWalkActivation(const CBattleInfoCallbac
 	}
 	if(movedStack->getPosition() == startingPosition)
 	{
-		// Stopped at starting hex (e.g. Dendroid root AoO or obstacle): basic Defend, not Holding.
-		applyDefendStance(battle, movedStack, true, false);
+		// Stopped at starting hex (e.g. Dendroid root AoO or obstacle): basic Defend, not Holding,
+		// unless the stack Holds even after moving (Patient Stalkers).
+		applyDefendStance(battle, movedStack, true, holdingStance::holdsOnDefend(*movedStack, true));
 		return;
 	}
 	if(allowContinuation && hasPostMoveClosingAction(battle, movedStack))
