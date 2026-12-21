@@ -28,6 +28,16 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
   battle, Caudal Autotomy's card says whether the tail is ready or used,
   Oviposition's how many Wyverns have hatched of the battle's limit, and
   Cannibalism's how much Health the Gnolls can still regain.
+- **The hero exchange window shows both heroes in full.** On screens of
+  1216×714 or larger it lays out each hero as the hero window does: primary
+  skills with their growth, specialty, experience, Morale and Luck, the
+  Leadership, Mana, Movement, Vision, Siege and Supply readouts, skills with
+  their learned perks, equipment, backpack and army. A column between them
+  swaps or moves troops, equipped artifacts, all artifacts or backpacks in
+  one click. Smaller screens keep the original window.
+- The battle Orders window is a framed dialog with recessed Order cards. On
+  the battle bar, the old console divider no longer shows around the Orders
+  button, and the button's top edge no longer has a stray gold speck.
 
 ## 0.94.2 — Released 2026-12-21
 
