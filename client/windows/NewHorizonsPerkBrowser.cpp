@@ -14,6 +14,7 @@
 #include "../GameEngine.h"
 #include "../GameInstance.h"
 #include "../gui/Shortcut.h"
+#include "../gui/WindowHandler.h"
 #include "../render/Colors.h"
 #include "../render/IFont.h"
 #include "../render/IRenderHandler.h"
@@ -24,6 +25,7 @@
 #include "../widgets/MiscWidgets.h"
 #include "../widgets/TextControls.h"
 
+#include "../../lib/CSkillHandler.h"
 #include "../../lib/entities/hero/NewHorizonsPerkRules.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
 
@@ -249,4 +251,15 @@ NewHorizonsPerkBrowser::NewHorizonsPerkBrowser(const CGHeroInstance & hero, cons
 		[this] { close(); }, EShortcut::GLOBAL_RETURN);
 	updateShadow();
 	center();
+}
+
+bool openNewHorizonsPerkBrowser(const CGHeroInstance & hero, std::size_t skillIndex)
+{
+	if(skillIndex >= hero.secSkills.size())
+		return false;
+	const std::string skillId = hero.secSkills[skillIndex].first.toSkill()->getJsonKey();
+	if(!newHorizonsPerkHelp::skillDefinition(&hero, skillId))
+		return false;
+	ENGINE->windows().createAndPushWindow<NewHorizonsPerkBrowser>(hero, skillId);
+	return true;
 }

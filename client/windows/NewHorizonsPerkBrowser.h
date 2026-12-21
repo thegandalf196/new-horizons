@@ -23,3 +23,7 @@ class NewHorizonsPerkBrowser : public CWindowObject
 public:
 	NewHorizonsPerkBrowser(const CGHeroInstance & hero, const std::string & skillId);
 };
+
+/// Opens the browser for the hero's learned Skill at `skillIndex` when that Skill
+/// has saved perks. Returns false otherwise, so the caller keeps its own info dialog.
+bool openNewHorizonsPerkBrowser(const CGHeroInstance & hero, std::size_t skillIndex);

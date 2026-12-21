@@ -8,6 +8,7 @@
 #include "HeroWindowLabelText.h"
 #include "SpellPointPresentation.h"
 #include "HeroCapabilityText.h"
+#include "HeroReadouts.h"
 
 #include "../GameEngine.h"
 #include "../GameInstance.h"
@@ -209,28 +210,17 @@ void CHeroWindow::createHeroStatLabels()
 void CHeroWindow::refreshPrimarySkills()
 {
 	//primary skills support
-	const auto growth = curHero->getPrimaryGrowthView();
+	const bool hasGrowthView = curHero->getPrimaryGrowthView().has_value();
 	for(size_t g=0; g<primSkillAreas.size(); ++g)
 	{
-		int value = curHero->getPrimSkillLevel(static_cast<PrimarySkill>(g));
-		primSkillAreas[g]->component.value = value;
-		primSkillValues[g]->setText(std::to_string(value));
-		if(growth)
+		const auto readout = heroReadouts::primary(*curHero, static_cast<int>(g), newHorizonsLayout);
+		primSkillAreas[g]->component.value = curHero->getPrimSkillLevel(static_cast<PrimarySkill>(g));
+		primSkillValues[g]->setText(readout.value);
+		if(hasGrowthView)
 		{
-			const auto attribute = static_cast<PrimarySkill>(g);
-			if(attribute == PrimarySkill::ATTACK || attribute == PrimarySkill::DEFENSE)
-				primSkillAreas[g]->text = "This hero rating affects command strength. It is not added directly to creature Attack or Defense.";
-			else if(attribute == PrimarySkill::SPELL_POWER)
-				primSkillAreas[g]->text = "Spell Power uses a scaling divisor of " + std::to_string(growth->powerDivisor) + ". Consult spell descriptions and costs in the spellbook.";
-			else if(attribute == PrimarySkill::KNOWLEDGE)
-				primSkillAreas[g]->text = "Knowledge supplies base mana directly. Skills and artifacts modify the final mana limit shown on this hero screen.";
+			primSkillAreas[g]->text = readout.help;
 			if(newHorizonsLayout)
-			{
-				growthValues[g]->setText("+" + std::to_string(growth->profile.growth[g] + growth->fixedSpecialtyGrowth[g]));
-				primSkillAreas[g]->text += " Saved class growth per level: +" + std::to_string(growth->profile.growth[g])
-					+ "; specialty growth: +" + std::to_string(growth->fixedSpecialtyGrowth[g])
-					+ ". Before caps and extra Skill rolls. Open Hero development for actual last-level gains.";
-			}
+				growthValues[g]->setText(readout.growth);
 		}
 	}
 }

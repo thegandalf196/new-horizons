@@ -15,6 +15,7 @@
 
 class CGarrisonSlot;
 class CMultiLineLabel;
+class ExchangeHeroPanel;
 class LRClickableAreaWText;
 
 class CExchangeWindow : public CStatusbarWindow, public IGarrisonHolder, public CWindowWithArtifacts
@@ -59,6 +60,16 @@ class CExchangeWindow : public CStatusbarWindow, public IGarrisonHolder, public 
 	std::shared_ptr<CButton> backpackButtonRight;
 	CExchangeController controller;
 
+	/// New Horizons layout: two hero panels and a column of transfer buttons.
+	bool newHorizonsLayout = false;
+	std::array<std::shared_ptr<ExchangeHeroPanel>, 2> heroPanels;
+	std::vector<std::shared_ptr<CIntObject>> transferControls;
+	void createNewHorizonsLayout(QueryID queryID);
+	void createTransferColumn();
+	void createClassicLayout(QueryID queryID);
+	void createArtifacts(int side, Point position);
+	void createQuitButton(Point position, QueryID queryID);
+
 	void creatureArrowButtonCallback(bool leftToRight, SlotID slotID);
 	void moveArtifactsCallback(bool leftToRight);
 	void swapArtifactsCallback();
@@ -73,6 +84,8 @@ class CExchangeWindow : public CStatusbarWindow, public IGarrisonHolder, public 
 
 public:
 	CExchangeWindow(ObjectInstanceID hero1, ObjectInstanceID hero2, QueryID queryID);
+	/// Whether both heroes fit the New Horizons layout on the current screen.
+	static bool useNewHorizonsLayout(const std::array<const CGHeroInstance *, 2> & heroes);
 
 	void keyPressed(EShortcut key) override;
 
