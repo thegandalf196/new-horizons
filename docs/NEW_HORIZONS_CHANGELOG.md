@@ -25,7 +25,9 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
   again. Hovering a corpse shows what devouring it restores. The passive
   feast at the next activation is gone. An eaten corpse cannot be raised after
   the battle either, though Survival of the Fittest still counts your own eaten
-  creatures, and flies brooding in an eaten corpse still hatch.
+  creatures, and flies brooding in an eaten corpse still hatch. The battle log
+  shows one Cannibalism line per meal, and the combat AI devours the corpse
+  worth the most.
 - Wyverns with a clutch about to hatch show it on their creature cards. In
   battle, Caudal Autotomy's card says whether the tail is ready or used,
   Oviposition's how many Wyverns have hatched of the battle's limit, and
@@ -39,7 +41,14 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
   one click. Smaller screens keep the original window.
 - The battle Orders window is a framed dialog with recessed Order cards. On
   the battle bar, the old console divider no longer shows around the Orders
-  button, and the button's top edge no longer has a stray gold speck.
+  button, and the button's top edge no longer has a stray gold speck. The
+  active Order is marked by its card's gold frame alone.
+- **The combat AI counts every attack of opportunity on its way.** It used to
+  price only the strike drawn by leaving its starting hex, so it often walked
+  through an enemy's reach to attack from the far side. It now subtracts each
+  blow it would draw along the path, stops an advance before a costly step,
+  and a shooter held in melee steps away when it can reach a hex no enemy can
+  close on again and still fire next turn.
 - **Capped Leadership is the default for new games** (it was Restrained).
   Saved games keep the mode they were started with.
 - The Leadership modes have new names: Off is now **Unlimited**, Soft is
