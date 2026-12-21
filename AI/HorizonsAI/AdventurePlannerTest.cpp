@@ -3,6 +3,7 @@
 #include "AdventurePlanner.h"
 #include "Reinforcements.h"
 #include "GuardForecast.h"
+#include "Marketplace.h"
 #include "../../test/mock/TinyMapGameTest.h"
 #include "../../lib/GameLibrary.h"
 #include "../../lib/callback/CCallback.h"
@@ -220,4 +221,95 @@ TEST(HorizonsAdventureStakes, aVeteranEnemyHeroCountsForMoreThanANovice)
 	EXPECT_DOUBLE_EQ(horizons::enemyHeroFactor(5), 1.25);
 	EXPECT_GT(horizons::enemyHeroFactor(15), horizons::enemyHeroFactor(5));
 	EXPECT_DOUBLE_EQ(horizons::enemyHeroFactor(60), 2.0);
+}
+
+namespace
+{
+ResourceSet stock(int wood, int ore, int gems, int gold)
+{
+	ResourceSet result;
+	result[GameResID::WOOD] = wood;
+	result[GameResID::ORE] = ore;
+	result[GameResID::GEMS] = gems;
+	result[GameResID::GOLD] = gold;
+	return result;
+}
+const std::vector<GameResID> marketGoods{GameResID::WOOD, GameResID::ORE, GameResID::GEMS, GameResID::GOLD};
+/// One marketplace: ten of a common resource, five gems or 2500 gold for one wood or ore.
+std::optional<horizons::MarketRate> singleMarket(GameResID sell, GameResID buy)
+{
+	if(buy == GameResID::GOLD || buy == GameResID::GEMS)
+		return std::nullopt;
+	if(sell == GameResID::GOLD)
+		return horizons::MarketRate{2500, 1};
+	return horizons::MarketRate{sell == GameResID::GEMS ? 5 : 10, 1};
+}
+int bought(const std::vector<horizons::Exchange> & plan, GameResID resource)
+{
+	int total = 0;
+	for(const auto & step : plan)
+		total += step.buy == resource ? step.received : 0;
+	return total;
+}
+int sold(const std::vector<horizons::Exchange> & plan, GameResID resource)
+{
+	int total = 0;
+	for(const auto & step : plan)
+		total += step.sell == resource ? step.units : 0;
+	return total;
+}
+}
+
+TEST(HorizonsMarketplace, onlyTheShortfallIsBoughtAndTheBuildingsOwnStockIsNotSold)
+{
+	// The structure costs ten wood, ten ore and 5000 gold; two wood are in the treasury.
+	const auto plan = horizons::planExchanges(stock(2,80,0,10000), stock(10,10,0,5000), {}, marketGoods, singleMarket);
+	EXPECT_EQ(bought(plan,GameResID::WOOD), 8) << "exactly the eight missing wood";
+	EXPECT_EQ(sold(plan,GameResID::ORE), 70) << "the ten ore the structure needs stay";
+	EXPECT_EQ(sold(plan,GameResID::GOLD), 2500) << "gold covers the wood the ore could not";
+	EXPECT_EQ(bought(plan,GameResID::ORE), 0);
+}
+
+TEST(HorizonsMarketplace, nothingIsTradedWhenTheStructureIsAlreadyPayable)
+{
+	EXPECT_TRUE(horizons::planExchanges(stock(10,80,0,10000), stock(10,10,0,5000), {}, marketGoods, singleMarket).empty());
+}
+
+TEST(HorizonsMarketplace, stockAnotherPlannedStructureNeedsIsNeverSold)
+{
+	// Another open structure counts on sixty of the ore and the hall reserve on 5000 gold.
+	const auto keep = stock(0,60,0,5000);
+	EXPECT_TRUE(horizons::planExchanges(stock(2,80,0,10000), stock(10,10,0,5000), keep, marketGoods, singleMarket).empty())
+		<< "ten spare ore buy one wood of eight: a partial purchase is not made";
+	const auto plan = horizons::planExchanges(stock(2,80,35,10000), stock(10,10,0,5000), keep, marketGoods, singleMarket);
+	EXPECT_EQ(bought(plan,GameResID::WOOD), 8);
+	EXPECT_EQ(sold(plan,GameResID::ORE), 10) << "only the ore beyond both structures";
+	EXPECT_EQ(sold(plan,GameResID::GEMS), 35);
+	EXPECT_EQ(sold(plan,GameResID::GOLD), 0) << "the reserved gold stays";
+}
+
+TEST(HorizonsMarketplace, aGoldShortageIsNotTradedFor)
+{
+	EXPECT_TRUE(horizons::planExchanges(stock(2,200,0,4000), stock(10,10,0,5000), {}, marketGoods, singleMarket).empty());
+}
+
+TEST(HorizonsMarketplace, withoutAQuoteThereIsNoTrade)
+{
+	const auto closed = [](GameResID, GameResID) -> std::optional<horizons::MarketRate> { return std::nullopt; };
+	EXPECT_TRUE(horizons::planExchanges(stock(2,80,0,10000), stock(10,10,0,5000), {}, marketGoods, closed).empty());
+}
+
+TEST(HorizonsMarketplace, afterTheTradeThereIsNothingLeftToTradeBack)
+{
+	auto treasury = stock(2,80,0,10000);
+	const auto cost = stock(10,10,0,5000);
+	for(const auto & step : horizons::planExchanges(treasury, cost, {}, marketGoods, singleMarket))
+	{
+		treasury[step.sell] -= step.units;
+		treasury[step.buy] += step.received;
+	}
+	EXPECT_TRUE(treasury.canAfford(cost));
+	EXPECT_TRUE(horizons::planExchanges(treasury, cost, {}, marketGoods, singleMarket).empty());
+	// The wood just bought is the structure's own: no later plan may sell it for the ore of another one.
+	EXPECT_TRUE(horizons::planExchanges(treasury, stock(0,40,0,1000), cost, marketGoods, singleMarket).empty());
 }

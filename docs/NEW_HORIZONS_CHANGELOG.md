@@ -9,6 +9,9 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 
 ## Unreleased
 
+- **Computer players trade at their marketplace.** When a building is held up
+  only by wood, ore or another resource while gold and other stock sit unused,
+  the computer now buys what is missing, at the same rates you get, and builds.
 - **Computer heroes no longer keep returning to a Keymaster's Tent.** Once one
   of a computer player's heroes had visited a tent, all of them still walked
   back to it day after day instead of doing something useful.

@@ -2,6 +2,8 @@
 #include "StdInc.h"
 #include "AdventurePlanner.h"
 #include "Reinforcements.h"
+#include "Marketplace.h"
+#include "TownPlan.h"
 #include "../../lib/callback/CCallback.h"
 #include "../../lib/IGameSettings.h"
 #include "../../lib/entities/faction/CTown.h"
@@ -209,14 +211,12 @@ std::vector<BuildingID> missingFor(const CGTownInstance & town, BuildingID goal)
 		[&](const BuildingID & id){ return town.hasBuilt(id); });
 }
 
-bool build(CCallback & cb, const CGTownInstance & town, Attempts & attempts, int reserve)
+/// The highest-ranked structure of the build order whose state is `wanted`.
+BuildingWish bestBuilding(CCallback & cb, const CGTownInstance & town, int reserve, BuildingID hall, EBuildingState wanted)
 {
-	if(attempts.contains({town.id,-3})) return false;
-	const auto hall = nextHall(cb,town);
 	const int spare = cb.getResourceAmount(GameResID::GOLD) - reserve;
 	const auto needed = missingFor(town,hall);
-	BuildingID best = BuildingID::NONE;
-	int score = 0;
+	BuildingWish best;
 	for(const auto & [id, building] : town.getTown()->buildings)
 	{
 		if(building->mode != CBuilding::BUILD_NORMAL && (building->mode != CBuilding::BUILD_GRAIL
@@ -225,17 +225,22 @@ bool build(CCallback & cb, const CGTownInstance & town, Attempts & attempts, int
 		const int priority = buildingPriority(id, towardsHall);
 		// While the next step towards a hall is being saved for, nothing else may spend its gold.
 		if(!towardsHall && town.getBuildingCost(id)[GameResID::GOLD] > spare) continue;
-		if(priority > score && cb.canBuildStructure(&town,id) == EBuildingState::ALLOWED)
-		{
-			best = id;
-			score = priority;
-		}
+		if(priority > best.priority && cb.canBuildStructure(&town,id) == wanted)
+			best = {id, priority, towardsHall};
 	}
-	logAi->debug("HorizonsAI town %d builds %d towards hall %d with %d gold, %d reserved", town.id.getNum(), best.getNum(),
+	return best;
+}
+
+bool build(CCallback & cb, const CGTownInstance & town, Attempts & attempts, int reserve)
+{
+	if(attempts.contains({town.id,-3})) return false;
+	const auto hall = nextHall(cb,town);
+	const auto best = bestBuilding(cb, town, reserve, hall, EBuildingState::ALLOWED);
+	logAi->debug("HorizonsAI town %d builds %d towards hall %d with %d gold, %d reserved", town.id.getNum(), best.id.getNum(),
 		hall.getNum(), cb.getResourceAmount(GameResID::GOLD), reserve);
-	if(score == 0) return false;
+	if(best.priority == 0) return false;
 	attempts.emplace(town.id,-3);
-	return cb.buildBuilding(&town,best);
+	return cb.buildBuilding(&town,best.id);
 }
 
 /// Gold the towns keep back for the next affordable step towards a hall upgrade: the hall itself,
@@ -266,6 +271,15 @@ int hallReserve(CCallback & cb)
 	}
 	return reserve;
 }
+}
+
+BuildingWish blockedBuilding(CCallback & cb, const CGTownInstance & town, int reserve)
+{
+	const auto hall = nextHall(cb,town);
+	const auto blocked = bestBuilding(cb, town, reserve, hall, EBuildingState::NO_RESOURCES);
+	if(blocked.priority <= bestBuilding(cb, town, reserve, hall, EBuildingState::ALLOWED).priority)
+		return {};
+	return blocked;
 }
 
 int buildingPriority(BuildingID id, bool towardsHall)
@@ -320,6 +334,8 @@ bool developTowns(CCallback & cb, std::set<std::pair<ObjectInstanceID,int>> & at
 				return true;
 			}
 		}
+		// A structure held up only by resources is traded for first, then built in the same turn.
+		if(!attempts.contains({town->id,-3}) && tradeForBuilding(cb,*town,reserve,attempts)) return true;
 		// Build before recruiting: recruitment would otherwise spend the gold of every hall upgrade.
 		if(build(cb,*town,attempts,reserve)) return true;
 		const CArmedInstance * destination = town->getVisitingHero();
