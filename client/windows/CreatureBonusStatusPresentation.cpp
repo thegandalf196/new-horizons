@@ -14,6 +14,7 @@
 #include "../battle/ArcaneInspirationPresentation.h"
 #include "../battle/CurrentFactionSkillPresentation.h"
 #include "../../lib/CStack.h"
+#include "../../lib/battle/Unit.h"
 #include "../../lib/bonuses/BonusParameters.h"
 #include "../../lib/GameLibrary.h"
 #include "../../lib/texts/CGeneralTextHandler.h"
@@ -155,6 +156,13 @@ std::vector<Row> visibleRows(const IBonusBearer & bonusSource, const CStackInsta
 			row.description = LIBRARY->generaltexth->translate(prefix + ".compact");
 			row.tooltip = LIBRARY->generaltexth->translate(prefix + ".help");
 		}
+		if(const auto * unit = dynamic_cast<const battle::Unit *>(&bonusSource); unit && !row.description.empty())
+			if(const auto state = beastStatusPresentation::abilityState(*unit, *bonus); !state.empty())
+			{
+				// The state goes first, right under the ability's name, so a short card still shows it.
+				const auto body = row.description.find("}\n");
+				row.description.insert(body == std::string::npos ? 0 : body + 2, state + " ");
+			}
 		if(!row.description.empty() && !bonus->hidden)
 			rows.push_back(std::move(row));
 	}

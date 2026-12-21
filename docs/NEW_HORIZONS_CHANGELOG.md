@@ -17,7 +17,9 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
   their Health per infesting stack (was 10%), and the creatures the
   infesting hit itself kills count.
 - Gnolls with an undigested feast and Wyverns with a clutch about to hatch
-  show it on their creature cards.
+  show it on their creature cards. In battle, Caudal Autotomy's card says
+  whether the tail is ready or used, and Oviposition's how many Wyverns have
+  hatched of the battle's limit.
 
 ## 0.94.2 — Released 2026-12-21
 

@@ -10,6 +10,7 @@
 #include "../../../lib/battle/NewHorizonsBeasts.h"
 #include "../../../server/battles/BattleActivationEffects.h"
 #include "../../../server/battles/BattleBeastEffects.h"
+#include "../../../client/windows/BeastStatusPresentation.h"
 
 namespace
 {
@@ -87,7 +88,17 @@ TEST_F(NewHorizonsOvipositionTest, LaterClutchesJoinTheBroodUpToHalfTheStartingC
 	auto * enemy = place(BattleSide::DEFENDER, "core:pikeman", BattleHex(14, 9), 10, 10);
 	ASSERT_TRUE(wyverns && enemy);
 	ASSERT_NO_FATAL_FAILURE(beginCombat());
-	for(int cycle = 0; cycle < 8; ++cycle)
+	const auto ability = wyverns->getBonus(Selector::typeSubtype(BonusType::BEAST_ABILITY,
+		beastAbility::subtypeFor(beastAbility::Ability::OVIPOSITION)));
+	ASSERT_TRUE(ability);
+	EXPECT_EQ(beastStatusPresentation::abilityState(*wyverns, *ability), "Hatched 0 of 10 this battle.");
+	ASSERT_NO_FATAL_FAILURE(hold(wyverns));
+	const auto pending = beastStatusPresentation::rows(*wyverns);
+	ASSERT_EQ(pending.size(), 1u);
+	EXPECT_EQ(pending.front().text.rfind("{Clutch}\n2 eggs hatch", 0), 0u) << pending.front().text;
+	ASSERT_NO_FATAL_FAILURE(activate(wyverns));
+	EXPECT_EQ(beastStatusPresentation::abilityState(*wyverns, *ability), "Hatched 2 of 10 this battle.");
+	for(int cycle = 1; cycle < 8; ++cycle)
 	{
 		ASSERT_NO_FATAL_FAILURE(hold(wyverns));
 		ASSERT_NO_FATAL_FAILURE(activate(wyverns));
