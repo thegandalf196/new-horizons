@@ -9,6 +9,7 @@
 #include "../../lib/mapObjects/CGHeroInstance.h"
 #include "../../lib/mapObjects/CGCreature.h"
 #include "../../lib/mapObjects/CGTownInstance.h"
+#include "../../lib/networkPacks/PacksForClient.h"
 #include "../../lib/pathfinder/NewHorizonsMarchLeft.h"
 
 class HorizonsAdventurePlanner : public TinyMapGameTest
@@ -61,6 +62,37 @@ TEST_F(HorizonsAdventurePlanner, anIdleHeroClearsTheCheapestBeatableGuardInstead
 	EXPECT_GT(0.8 * static_cast<double>(advance->loss),400.0) << "The scenario must reproduce a non-positive score";
 	ASSERT_FALSE(advance->steps.empty());
 	EXPECT_TRUE(hero->visitablePos().areNeighbours(advance->steps.front()));
+}
+
+TEST_F(HorizonsAdventurePlanner, aKeymastersTentIsAGoalOnlyUntilThePlayerHasVisitedIt)
+{
+	// A tent remembers the player, not the hero. Asked about the hero it always answered
+	// "not visited", so every hero of a computer player walked back to it day after day.
+	const PlayerColor player(0);
+	TinyH3M::TinyH3MBuilder map(EMapFormat::SOD);
+	map.size(36,false).playerActive(player).playerActive(PlayerColor(1))
+		.hero({10,10,0},HeroTypeID(0),player).heroGarrison({{CreatureID::ARCHER,5}})
+		.keymaster({15,10,0},0);
+	startWithMap(std::move(map));
+	revealMap(player); // Nothing to scout: the tent is the only goal.
+	auto * hero = findHeroByOwner(player);
+	ASSERT_NE(hero,nullptr);
+	hero->setMovementPoints(2000);
+	const auto * tent = findObjectAt({15,10,0});
+	ASSERT_NE(tent,nullptr);
+	auto cb = makeCallback(player);
+	const auto first = horizons::planAdventure(*cb,*hero,{});
+	ASSERT_TRUE(first);
+	EXPECT_EQ(first->objective.object,tent->id);
+
+	ChangeObjectVisitors visit;
+	visit.mode = ChangeObjectVisitors::VISITOR_ADD_PLAYER;
+	visit.hero = hero->id;
+	visit.object = tent->id;
+	apply(visit);
+	ASSERT_TRUE(tent->wasVisited(player));
+	const auto again = horizons::planAdventure(*cb,*hero,{});
+	EXPECT_TRUE(!again || again->objective.object != tent->id) << "The visited tent must not draw the hero back";
 }
 
 TEST_F(HorizonsAdventurePlanner, consumedDirectedEdgeCannotSpendMovementAgain)

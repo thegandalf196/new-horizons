@@ -1,6 +1,7 @@
 /* Part of New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "HorizonsAI.h"
+#include "KingdomReport.h"
 #include "Governance.h"
 #include "../../lib/CPlayerState.h"
 #include "../../lib/ScopeGuard.h"
@@ -47,6 +48,7 @@ void HorizonsAI::yourTurn(QueryID id)
 		campaign.exhausted.clear();
 		campaign.crossed.clear();
 	}
+	horizons::reportKingdom(*cb, "start");
 	reply(id, 0);
 	if(pending.empty())
 		advance();
@@ -227,6 +229,7 @@ void HorizonsAI::advance()
 	}
 	if(landTraveler())
 		return;
+	horizons::reportKingdom(*cb, "end");
 	ending = true;
 	sent.reset();
 	cb->endTurn();
@@ -266,6 +269,7 @@ bool HorizonsAI::commandHero()
 		route = horizons::planAdventure(*cb, *hero, campaign);
 		if(!route)
 		{
+			logAi->debug("HorizonsAI hero %d rests with %d movement: nothing worth a move", hero->id.getNum(), hero->movementPointsRemaining());
 			resting.insert(hero->id);
 			continue;
 		}

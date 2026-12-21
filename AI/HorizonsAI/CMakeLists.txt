@@ -1,5 +1,5 @@
 add_library(HorizonsAI OBJECT HorizonsAI.cpp HorizonQueries.cpp AdventurePlanner.cpp TownDevelopment.cpp
-	Exploration.cpp GuardForecast.cpp Governance.cpp Reinforcements.cpp)
+	Exploration.cpp GuardForecast.cpp Governance.cpp Reinforcements.cpp KingdomReport.cpp)
 target_compile_definitions(HorizonsAI PRIVATE VCMI_DLL=1)
 target_link_libraries(HorizonsAI PRIVATE vcmiMain)
 vcmi_set_output_dir(HorizonsAI "AI")

@@ -202,7 +202,9 @@ double objectiveReward(const CGObjectInstance & obj, const CGHeroInstance & hero
 		return allied ? 0 : 2500;
 	case Obj::SUBTERRANEAN_GATE:
 		return unexploredGate(obj, cb, hero, campaign) ? unexploredGateReward : 0;
-	case Obj::KEYMASTER: case Obj::STABLES: case Obj::MERCENARY_CAMP:
+	// A tent records the visiting player, not the hero: one visit opens its gates for all of them.
+	case Obj::KEYMASTER: return obj.wasVisited(hero.getOwner()) ? 0 : 1100;
+	case Obj::STABLES: case Obj::MERCENARY_CAMP:
 	case Obj::STAR_AXIS: case Obj::GARDEN_OF_REVELATION: return obj.wasVisited(&hero) ? 0 : 1100;
 	default: return 0;
 	}
@@ -296,8 +298,8 @@ std::optional<Candidate> objectCandidate(const CGObjectInstance & obj, double re
 	const double ratio = danger / heroPower;
 	const double loss = std::min(strength, strength * ratio * ratio * factor);
 	if(danger > 0)
-		logAi->debug("HorizonsAI guard choice hero %d objective %d danger %.0f projected loss %.0f safety ratio %.2f",
-			hero.id.getNum(),obj.id.getNum(),danger,loss,ratio);
+		logAi->debug("HorizonsAI guard choice hero %d objective %d kind %d at %s reward %.0f days %.2f danger %.0f projected loss %.0f safety ratio %.2f",
+			hero.id.getNum(),obj.id.getNum(),obj.ID.getNum(),pos.toString(),reward,path.lastNode().getCost(),danger,loss,ratio);
 	if(ratio >= battleLimit) return {};
 	const double travel = path.lastNode().getCost();
 	const double score = (reward - 0.8 * loss) / (0.6 + travel);
