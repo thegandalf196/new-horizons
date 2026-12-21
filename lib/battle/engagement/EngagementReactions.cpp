@@ -7,6 +7,7 @@
 #include "../CBattleInfoCallback.h"
 #include "../NewHorizonsBattlecraft.h"
 #include "../NewHorizonsCombatSkills.h"
+#include "../Unit.h"
 
 VCMI_LIB_NAMESPACE_BEGIN
 

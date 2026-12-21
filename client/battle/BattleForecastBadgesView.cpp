@@ -15,6 +15,7 @@
 #include "render/IRenderHandler.h"
 #include "../../lib/CStack.h"
 #include "../../lib/battle/CPlayerBattleCallback.h"
+#include "../../lib/battle/PossiblePlayerBattleAction.h"
 #include "../../lib/spells/CSpell.h"
 #include "../../lib/spells/effects/Effect.h"
 

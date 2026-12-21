@@ -9,6 +9,7 @@
 #include "../../lib/battle/CPlayerBattleCallback.h"
 #include "../../lib/battle/CUnitState.h"
 #include "../../lib/battle/IBattleState.h"
+#include "../../lib/battle/PossiblePlayerBattleAction.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
 #include "../../lib/spells/CSpell.h"
 #include "../../lib/spells/ChainHopForecast.h"
