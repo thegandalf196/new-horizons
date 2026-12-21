@@ -256,6 +256,7 @@ function Write-NHLinkButton($Button, $Paint) {
             $format.Alignment = 'Center'
             $format.LineAlignment = 'Center'
             $format.HotkeyPrefix = 'None'
+            $format.FormatFlags = [Drawing.StringFormatFlags]::NoWrap
             $graphics.DrawString($Button.Text, $Button.Font, $brush, [Drawing.RectangleF]$Button.ClientRectangle, $format)
         } finally { $brush.Dispose(); $format.Dispose() }
         if ($Button.Focused) { [Windows.Forms.ControlPaint]::DrawFocusRectangle($graphics, $Button.ClientRectangle) }
