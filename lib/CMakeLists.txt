@@ -50,6 +50,7 @@ set(lib_SRCS
 
 	CConfigHandler.cpp
 	CConsoleHandler.cpp
+	CrashLocation.cpp
 	CThreadHelper.cpp
 	ExceptionsCommon.cpp
 	VCMIDirs.cpp
@@ -1424,6 +1425,7 @@ set(lib_HEADERS
 
 	CConfigHandler.h
 	CConsoleHandler.h
+	CrashLocation.h
 	CThreadHelper.h
 	VCMIDirs.h
 )
