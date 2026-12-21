@@ -66,6 +66,10 @@ try {
         Assert-ViewCheck ($null -ne (Get-NHLookSerifFamily $true)) 'the packaged serif is loaded privately'
         Assert-ViewCheck ($view.Play.Text -ceq 'Play' -and $view.Play.TabIndex -eq 0) 'Play keeps its name and comes first'
         Assert-ViewCheck ($view.Track.AccessibleName -ceq 'Version track') 'the track list is named for screen readers'
+        Assert-ViewCheck ($view.Discord.Text -ceq 'Discord' -and $view.Discord.TabIndex -eq 3) 'Discord is a named link after the other two'
+        Assert-ViewCheck ($view.Notes.Right -le $view.Assets.Left -and $view.Assets.Right -le $view.Discord.Left -and
+            $view.Discord.Right -le $view.Check.Left - 20) 'the three links fit under Play without overlapping'
+        Assert-ViewCheck ($script:NHDiscordInvite -ceq 'https://discord.gg/SqYw5DEvsf') 'the Discord invite is the fixed https address'
         Assert-ViewCheck ($view.Dot.Tag -ceq 'ready') 'the status dot starts ready'
         Assert-ViewCheck ($view.Version.Text -ceq 'Installed version: 0.94.2') 'the version line shows the installed version'
         Save-ViewDrawing $view 'ready'
@@ -105,7 +109,7 @@ try {
             Assert-ViewCheck ($view.Track.Items.Count -eq 2) ($own + ': the track list offers Stable and Beta')
             Assert-ViewCheck ($view.Track.SelectedIndex -eq [int]($own -ceq 'beta')) ($own + ': the track list selects its own track')
             Assert-ViewCheck ($view.Track.DropDownStyle -eq 'DropDownList') ($own + ': the track list cannot be typed into')
-            foreach ($name in @('Play', 'Check', 'Install', 'Assets', 'Notes')) {
+            foreach ($name in @('Play', 'Check', 'Install', 'Assets', 'Notes', 'Discord')) {
                 Assert-ViewCheck ($view.$name -is [Windows.Forms.Button]) ($own + ': ' + $name + ' is a button')
             }
             Assert-ViewCheck ($view.Version.Text.Length -gt 0) ($own + ': the version line has text')

@@ -25,6 +25,8 @@ def beta_name(version):
 
 
 READY = 'NH_LAUNCHER_READY_V1'
+# The project's permanent Discord invite; opened only as this fixed https address.
+DISCORD = 'https://discord.gg/SqYw5DEvsf'
 PREPARING = 'NH_LAUNCHER_PREPARING_ART_V1'
 CODE = Path(__file__).absolute().parent
 # The game's own freely licensed serif (SIL Open Font License), shipped in every package.
@@ -44,7 +46,6 @@ window { background: #120e0a; color: #efe3c4; font-family: "Noto Serif", serif; 
 .busy { color: #d9a441; }
 .offer { color: #e3c060; }
 .error { color: #d0614a; }
-.band { background: #1a140e; border-top: 1px solid #5c4a2c; }
 .panel { background-image: linear-gradient(to bottom, #221a12, #17120c); border: 1px solid #8c7446;
          border-radius: 5px; box-shadow: inset 0 0 0 2px #17120c, inset 0 0 0 3px rgba(140, 116, 70, 0.35); }
 .section { color: #d8b867; font-size: 13px; letter-spacing: 2px; }
@@ -61,7 +62,7 @@ button:focus-visible { outline: 2px solid #f6e2a6; outline-offset: 1px; }
 .play:disabled { background-image: linear-gradient(to bottom, #6f6352, #574c3e); color: #2f2a23; border-color: #6d604c; }
 .play label { font-size: 28px; font-weight: bold; letter-spacing: 2px; }
 .play .play-icon { font-size: 22px; }
-button.link { background: none; background-image: none; border: none; color: #e6d3a3; padding: 2px 6px; }
+button.link { background: none; background-image: none; border: none; color: #e6d3a3; padding: 2px 3px; font-size: 13px; }
 button.link label { text-decoration-line: underline; text-decoration-color: #8c7446; }
 button.link:hover { color: #fff0c8; }
 button.link:disabled { color: #6f6656; }
@@ -131,7 +132,7 @@ class LauncherWindow(Gtk.ApplicationWindow):
         for side in ('top', 'bottom', 'start', 'end'):
             getattr(frame, 'set_margin_' + side)(6)
         self.set_child(frame)
-        path, self.titled = release.launcher_banner(CODE, self.installed_version(self.channel))
+        path = release.launcher_banner(CODE, self.installed_version(self.channel))
         frame.append(self.banner_view(path))
         frame.append(self.controls())
         self.refresh_version()
@@ -141,8 +142,7 @@ class LauncherWindow(Gtk.ApplicationWindow):
             GLib.idle_add(self.check_clicked, None)
 
     def banner_view(self, path):
-        """The release artwork. Over a text-free banner the launcher draws the title and the
-        status; a banner that carries its own title keeps the status in a band below it."""
+        """The text-free release artwork with the title and the status drawn over its dark left side."""
         height = BANNER_HEIGHT
         try:  # On a small screen the artwork is cropped so the controls stay visible.
             monitor = self.get_display().get_monitors().get_item(0)
@@ -156,22 +156,14 @@ class LauncherWindow(Gtk.ApplicationWindow):
         self.art.set_content_height(height)
         self.art.update_property([Gtk.AccessibleProperty.LABEL], ['New Horizons release artwork'])
         self.art.set_draw_func(self.draw_banner)
-        self.show_banner(path, self.titled)
+        self.show_banner(path)
         overlay = Gtk.Overlay()
         overlay.set_child(self.art)
         status = self.status_column()
-        if self.titled:
-            status.set_halign(Gtk.Align.START)
-            status.set_valign(Gtk.Align.END)
-            overlay.add_overlay(status)
-            return overlay
-        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
-        box.append(overlay)
-        band = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
-        band.add_css_class('band')
-        band.append(status)
-        box.append(band)
-        return box
+        status.set_halign(Gtk.Align.START)
+        status.set_valign(Gtk.Align.END)
+        overlay.add_overlay(status)
+        return overlay
 
     def status_column(self):
         column = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
@@ -181,7 +173,7 @@ class LauncherWindow(Gtk.ApplicationWindow):
         dot = Gtk.Label(label='●', valign=Gtk.Align.START)
         dot.add_css_class('dot')
         dot.set_accessible_role(Gtk.AccessibleRole.PRESENTATION)
-        label = Gtk.Label(label='Ready to play.', xalign=0, wrap=True, max_width_chars=40 if self.titled else 76)
+        label = Gtk.Label(label='Ready to play.', xalign=0, wrap=True, max_width_chars=40)
         label.add_css_class('status')
         row.append(dot)
         row.append(label)
@@ -220,13 +212,13 @@ class LauncherWindow(Gtk.ApplicationWindow):
         self.play.update_property([Gtk.AccessibleProperty.LABEL], ['Play'])
         self.play.connect('clicked', self.play_clicked)
         left.append(self.play)
-        links = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8, halign=Gtk.Align.CENTER)
+        links = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=1, halign=Gtk.Align.CENTER)
         self.notes = self.link(links, "What's new", self.notes_clicked)
-        bar = Gtk.Label(label='|')
-        bar.add_css_class('muted')
-        bar.set_accessible_role(Gtk.AccessibleRole.PRESENTATION)
-        links.append(bar)
+        self.separator(links)
         self.assets = self.link(links, 'Original game files', self.assets_clicked)
+        self.separator(links)
+        self.discord = self.link(links, 'Discord', self.discord_clicked)
+        self.discord.set_tooltip_text('Join the New Horizons Discord server in your browser')
         left.append(links)
         panel.append(left)
         divider = Gtk.Box(margin_top=16, margin_bottom=16)
@@ -254,6 +246,12 @@ class LauncherWindow(Gtk.ApplicationWindow):
         panel.append(right)
         return panel
 
+    def separator(self, box):
+        bar = Gtk.Label(label='|')
+        bar.add_css_class('muted')
+        bar.set_accessible_role(Gtk.AccessibleRole.PRESENTATION)
+        box.append(bar)
+
     def link(self, box, label, callback):
         button = Gtk.Button(label=label)
         button.add_css_class('link')
@@ -261,9 +259,9 @@ class LauncherWindow(Gtk.ApplicationWindow):
         box.append(button)
         return button
 
-    def show_banner(self, path, titled):
-        """Show verified artwork in the current layout; a file that does not decode keeps the artwork shown."""
-        if path is None or titled != self.titled:
+    def show_banner(self, path):
+        """Show verified artwork; a file that does not decode keeps the artwork shown."""
+        if path is None:
             return False
         try:
             import cairo
@@ -290,7 +288,7 @@ class LauncherWindow(Gtk.ApplicationWindow):
             return
         def work():
             try:
-                GLib.idle_add(self.show_banner, release.download_banner(banner), True)
+                GLib.idle_add(self.show_banner, release.download_banner(banner))
             except Exception as error:
                 launcher_log.write(f'Banner of {banner["version"]} not used: {launcher_log.describe_error(error)}')
         threading.Thread(target=work, daemon=True).start()
@@ -315,8 +313,6 @@ class LauncherWindow(Gtk.ApplicationWindow):
         shade.add_color_stop_rgba(1, 0.05, 0.04, 0.03, 0.75)
         context.set_source(shade)
         context.paint()
-        if not self.titled:
-            return
         side = cairo.LinearGradient(0, 0, width, 0)
         for stop, alpha in ((0, 0.86), (0.30, 0.62), (0.52, 0.18), (0.66, 0)):
             side.add_color_stop_rgba(stop, 0.04, 0.03, 0.02, alpha)
@@ -568,6 +564,24 @@ class LauncherWindow(Gtk.ApplicationWindow):
         package, channel = self.package or self.packages['stable'] or self.packages['beta'], self.channel
         self.begin('assets', lambda: run_process(release.setup_command(package, ('--select-assets', '--setup-only'), channel),
                                                cancel=self.cancel), selected)
+
+    def discord_clicked(self, button):
+        """The Discord invite in the default browser, through GTK's portal-aware launcher."""
+        try:
+            Gtk.UriLauncher.new(DISCORD).launch(self, None, self.discord_opened)
+        except Exception as error:
+            self.discord_failed(error)
+
+    def discord_opened(self, launcher, result):
+        try:
+            launcher.launch_finish(result)
+            launcher_log.write('Discord invite opened')
+        except Exception as error:
+            self.discord_failed(error)
+
+    def discord_failed(self, error):
+        launcher_log.write(f'Could not open the Discord invite: {launcher_log.describe_error(error)}')
+        self.status.set_text('Could not open your browser. The Discord invite is ' + DISCORD)
 
     def play_clicked(self, button):
         if self.package is None:

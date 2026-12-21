@@ -658,6 +658,7 @@ def main():
             "Third-party references, license texts and upstream homepages are in DEPENDENCIES.json and licenses/.\n"
             f"Dependency sources and exact Conan recipes/patches accompany this ZIP as {dependency_source_name}.\n"
             "Embedded xBRZ has GPLv3 terms and attribution in licenses/xBRZ; root license alone is not the entire inventory.\n"
+            "Bundled Noto Sans and Noto Serif fonts are under the SIL Open Font License 1.1; its text is Mods/vcmi/Content/Data/Noto-OFL.txt.\n"
             "MSVC/UCRT runtime files are Microsoft redistributables; installed redistribution terms are in licenses/Microsoft.\n"
             "MEDIA-RUNTIME.json records conservative dynamic-codec retention; runtime media behavior remains unverified.\n"
             "An original Heroes III Complete installation is required; unchanged original archives are not bundled.\n"

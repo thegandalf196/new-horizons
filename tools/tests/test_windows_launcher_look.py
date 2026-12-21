@@ -94,9 +94,27 @@ class WindowsLauncherLookSourceTest(unittest.TestCase):
         self.assertIn("'launcher-banner.jpg'", (ROOT / 'tools/linux/PortableReleaseLauncher.py').read_text())
         self.assertIn("'NEW HORIZONS'", linux)
         self.assertIn("'VERSION TRACK'", linux)
-        for label in ("'Play'", "'Check for updates'", "'Install update'", "'Original game files'", '"What\'s new"'):
+        for label in ("'Play'", "'Check for updates'", "'Install update'", "'Original game files'", '"What\'s new"',
+                      "'Discord'"):
             self.assertIn(label, launcher)
             self.assertIn(label.strip('\'"'), linux)
+
+    def test_discord_opens_one_fixed_https_invite_without_a_command_line(self):
+        invite = "'https://discord.gg/SqYw5DEvsf'"
+        windows = (WINDOWS / 'Player-Launcher.ps1').read_text()
+        linux = (ROOT / 'tools/linux/PortableLauncherWindow.py').read_text()
+        self.assertIn('$script:NHDiscordInvite = ' + invite, windows)
+        self.assertIn('DISCORD = ' + invite, linux)
+        for source in (windows, linux):
+            self.assertEqual(source.count('discord.gg'), 1)
+        body = functions(windows)['Open-NHPlayerDiscord']
+        for required in ('$info.FileName = $script:NHDiscordInvite', '$info.UseShellExecute = $true',
+                         '[Diagnostics.Process]::Start($info)', "Write-NHLauncherLog 'Discord invite opened'"):
+            self.assertIn(required, body)
+        self.assertNotIn('Arguments', body)
+        self.assertIn('$view.Discord.add_Click({ Open-NHPlayerDiscord $view })', windows)
+        # Busy work never disables it: opening a browser does not touch the installation.
+        self.assertNotIn('Discord', functions(windows)['Set-NHPlayerBusy'])
 
     def test_launcher_art_is_optional_and_never_blocks_the_window(self):
         # The serif and the artwork come from the package; either may be missing or bad.
@@ -118,6 +136,16 @@ class WindowsLauncherLookSourceTest(unittest.TestCase):
         self.assertEqual(art[:3], b'\xff\xd8\xff')
         self.assertIn(b'\xff\xc0', art)
         self.assertLessEqual(len(art), 256 * 1024)
+        # The launcher serif ships with its SIL OFL 1.1 text, named by both packages' notices.
+        fonts = ROOT / 'Mods/vcmi/Content/Data'
+        licence = (fonts / 'Noto-OFL.txt').read_text(encoding='ascii')
+        self.assertTrue(licence.startswith('Copyright 2022 The Noto Project Authors'))
+        self.assertIn('SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007', licence)
+        for name in ('NotoSerif-Medium.ttf', 'NotoSerif-Bold.ttf'):
+            self.assertTrue((fonts / name).is_file())
+        for notice in ('tools/linux/LEGAL-New-Horizons.txt', 'tools/windows/README-New-Horizons.txt',
+                       'tools/ci/package_new_horizons_windows.py'):
+            self.assertIn('Noto-OFL.txt', (ROOT / notice).read_text(encoding='utf-8'), notice)
         # Test doubles without a status dot still work.
         self.assertIn("if (-not $View.PSObject.Properties['Dot'] -or $null -eq $View.Dot) { return }",
                       functions_['Set-NHPlayerTone'])

@@ -53,7 +53,7 @@ MAX_TRACK_MEMORY = 256
 # text-free launcher variant, over which the window draws the title and status, or else the
 # release banner itself, which carries its own title. A newer offered release may publish
 # its launcher variant as BANNER_ASSET; it is verified like the package and cached per version.
-BANNERS = (('launcher-banner.jpg', True), ('release-banner.jpg', False))
+BANNER = 'launcher-banner.jpg'
 BANNER_ASSET = 'new-horizons-{}-launcher-banner.png'
 BANNER_CACHE = 'launcher-banners'
 MAX_BANNER_BYTES = 4 * 1024 * 1024
@@ -352,8 +352,8 @@ def cached_file(path):
 
 
 def launcher_banner(code, installed):
-    """The artwork the window opens with and whether it is text-free: a cached banner of a release
-    newer than the opening track's installed version, else the package's own. Missing art is None."""
+    """The text-free artwork the window opens with: a cached banner of a release newer than the
+    opening track's installed version, else the package's own. Missing art is None."""
     newest = None
     try:
         for path in plain(banner_cache(), directory=True).iterdir():
@@ -368,13 +368,11 @@ def launcher_banner(code, installed):
     except OSError:
         pass
     if newest is not None:
-        return newest, True
-    for name, titled in BANNERS:
-        try:
-            return plain(code / name), titled
-        except OSError:
-            continue
-    return None, True
+        return newest
+    try:
+        return plain(code / BANNER)
+    except OSError:
+        return None
 
 
 def release_offer(current, release, channel):

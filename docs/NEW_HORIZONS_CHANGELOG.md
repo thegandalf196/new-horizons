@@ -40,6 +40,12 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
   button, and the button's top edge no longer has a stray gold speck.
 - Fortress's Tent, the Witch's Hut, is renamed **Mire Coven Lodge**, so it is
   no longer confused with the adventure-map Witch Hut. Its effects are unchanged.
+- **The launcher has a new look.** It opens on the release artwork with the
+  title and status over it. Below are a large gold Play button with What's new
+  and Original game files, and the version track with the update buttons. On
+  Linux, when an update is found, the launcher shows that release's artwork.
+- New Horizons has a Discord server. The launcher's **Discord** link, beside
+  What's new, opens the invitation in your browser.
 
 ## 0.94.2 — Released 2026-12-21
 
