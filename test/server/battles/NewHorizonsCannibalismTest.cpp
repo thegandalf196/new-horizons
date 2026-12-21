@@ -6,6 +6,7 @@
 #include "CastleSpecialtyFixture.h"
 #include "../../../lib/CStack.h"
 #include "../../../lib/battle/BeastAbility.h"
+#include "../../../lib/battle/CUnitState.h"
 #include "../../../lib/battle/NewHorizonsBeasts.h"
 #include "../../../lib/battle/UnitShieldState.h"
 #include "../../../lib/battle/resistance/DamageClassification.h"
@@ -113,4 +114,33 @@ TEST_F(NewHorizonsCannibalismTest, CannibalismNeedsTheSkillAndFrenziedAppetiteEa
 	ASSERT_NO_FATAL_FAILURE(selectPerk(attackerSideHero, BEASTS, BEASTS + ".frenziedAppetite", MasteryLevel::ADVANCED));
 	EXPECT_EQ(beastAbility::potency(*gnolls, beastAbility::Ability::CANNIBALISM), 150);
 	EXPECT_EQ(hazardousBeasts::feastShare(*gnolls, *foes, 10), 10 * static_cast<int64_t>(foes->getMaxHealth()) * 225);
+}
+
+TEST_F(NewHorizonsCannibalismTest, APolymorphedGnollStackDigestsItsFeastOnlyOnce)
+{
+	ASSERT_NO_FATAL_FAILURE(arena(1));
+	auto * gnolls = place(BattleSide::ATTACKER, "core:gnoll", BattleHex(5, 5), 30, 100);
+	auto * foes = place(BattleSide::DEFENDER, "core:pikeman", BattleHex(6, 5), 50, 80);
+	ASSERT_TRUE(gnolls && foes);
+	ASSERT_NO_FATAL_FAILURE(beginCombat());
+	ASSERT_NO_FATAL_FAILURE(kill(gnolls, 10));
+	ASSERT_NO_FATAL_FAILURE(kill(foes, 6));
+	ASSERT_GT(hazardousBeasts::feast(*gnolls), 0);
+
+	// A battle form changes the stack's creature, which the feast record must not depend on.
+	auto state = gnolls->acquireState();
+	state->beginBattleForm(creatureByName("core:gnollMarauder"), 2);
+	BattleUnitsChanged change;
+	change.battleID = battle()->getBattle()->getBattleID();
+	change.changedStacks.emplace_back(gnolls->unitId(), UnitChanges::EOperation::UPDATE);
+	change.changedStacks.back().data = state->save();
+	gameHandler->sendAndApply(change);
+	ASSERT_TRUE(gnolls->creatureId() != creatureByName("core:gnoll"));
+	ASSERT_TRUE(beastAbility::has(*gnolls, beastAbility::Ability::CANNIBALISM));
+
+	ASSERT_NO_FATAL_FAILURE(activate(gnolls));
+	EXPECT_EQ(hazardousBeasts::feast(*gnolls), 0) << "the feast is spent";
+	const auto after = gnolls->getAvailableHealth();
+	ASSERT_NO_FATAL_FAILURE(activate(gnolls));
+	EXPECT_EQ(gnolls->getAvailableHealth(), after) << "and not digested again";
 }

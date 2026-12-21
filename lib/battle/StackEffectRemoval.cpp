@@ -7,6 +7,7 @@
 #include "StackEffectRemoval.h"
 #include "ArcaneInspiration.h"
 #include "ConsecratedArms.h"
+#include "NewHorizonsBeasts.h"
 #include "NewHorizonsSerpentsEmbrace.h"
 #include "../bonuses/Bonus.h"
 namespace battle
@@ -20,6 +21,8 @@ bool matchesStackEffectRemoval(const Bonus & selected, const Bonus & candidate)
 			&& selected.stacking == candidate.stacking && selected.spellCasterOwner == candidate.spellCasterOwner
 			&& selected.duration == candidate.duration && selected.type == candidate.type
 			&& selected.val == candidate.val && selected.subtype == candidate.subtype;
+	if(hazardousBeasts::isRecord(selected) || hazardousBeasts::isRecord(candidate))
+		return hazardousBeasts::sameRecord(selected, candidate);
 	const bool legacyMatch = selected.duration == candidate.duration
 		&& selected.type == candidate.type
 		&& selected.subtype == candidate.subtype

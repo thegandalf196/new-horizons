@@ -167,3 +167,20 @@ TEST_F(NewHorizonsParasitismTest, LeechingParasitesBleedOnePerFlyUpToATenthOfThe
 	EXPECT_EQ(before - ogres->getAvailableHealth(), 30);
 	EXPECT_EQ(hazardousBeasts::leechingDamage(*pikeman), pikeman->getAvailableHealth() / 10) << "at most a tenth";
 }
+
+TEST_F(NewHorizonsParasitismTest, TwoEqualFlyStacksRefreshingKeepEachOthersInfestation)
+{
+	ASSERT_NO_FATAL_FAILURE(arena(1));
+	auto * first = place(BattleSide::ATTACKER, "core:serpentFly", BattleHex(3, 3), 10, 100);
+	auto * second = place(BattleSide::ATTACKER, "core:serpentFly", BattleHex(3, 7), 10, 100);
+	auto * enemy = place(BattleSide::DEFENDER, "core:pikeman", BattleHex(8, 5), 100, 10);
+	ASSERT_TRUE(first && second && enemy);
+	ASSERT_NO_FATAL_FAILURE(beginCombat());
+	ASSERT_NO_FATAL_FAILURE(infest(first, enemy));
+	ASSERT_NO_FATAL_FAILURE(infest(second, enemy));
+	ASSERT_EQ(hazardousBeasts::infestingStacks(*enemy), 2);
+	// Same type and count, so the two records differ only in which stack infested.
+	ASSERT_NO_FATAL_FAILURE(infest(first, enemy));
+	EXPECT_EQ(hazardousBeasts::infestingStacks(*enemy), 2) << "refreshing one infestation keeps the other";
+	EXPECT_EQ(hazardousBeasts::infestationRecords(*enemy).size(), 2u);
+}
