@@ -48,6 +48,8 @@ Two headless benchmarks measure the controllers against the older ones. Record b
 - **Battles.** [`headless_duel.py`](../../tools/tests/headless_duel.py) plays one battle-only map with `--battle-ai` per side. A suite plays every position and seed twice with the controllers' sides exchanged. Most positions are decided by the armies, so compare the surviving-value margin and the positions lost from both sides, not only the win count.
 - **Campaigns.** [`ai_campaign_match.py`](../../tools/tests/ai_campaign_match.py) plays an AI-only match on a real map with `--ai` and `--battle-ai` per colour, up to a fixed day. The server logs one `Standing` line per player and day (towns, heroes, army strength, best hero level, experience, income), and the driver sums the last standing per adventure controller. Play each map and seed twice with the seats exchanged. The headless client ends a test game when red wins or loses.
 
+- **Scorecard.** [`adventure_ai_scorecard.py`](../../tools/tests/adventure_ai_scorecard.py) reads the client logs of headless games and prints, for a chosen day, towns, heroes, hero level, experience, army, income and explored share, the time each turn took with and without its battles, the battles by opponent (neutral guard, hero, town) and every hero lost with the day and what beat it. It reads only lines the engine writes for every seat: `Standing`, the turn hand-overs, and the headless `Battle N side ...` lines. So it scores `HorizonsAI`, another controller or a person the same way. Idle hero-turns and mines still come from `HorizonsAI`'s own kingdom report and exist only for its seats.
+
 The driver's `--trace` option logs the adventure decisions and every request.
 
 ### Controller selection

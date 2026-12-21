@@ -815,6 +815,15 @@ void ApplyFirstClientNetPackVisitor::visitBattleResult(BattleResult & pack)
 		{
 			const auto winner = pack.winner == BattleSide::NONE ? std::string("draw") : battle->getSide(pack.winner).color.toString();
 			logNetwork->debug("Battle %d at %s ended with winner %s", pack.battleID.getNum(), battle->tile.toString(), winner);
+			// Who fought whom: lets a log reader tell a neutral guard from a hero or a town, and how a hero was lost.
+			for(const auto side : {BattleSide::ATTACKER, BattleSide::DEFENDER})
+			{
+				const auto * army = battle->getSideArmy(side);
+				const auto * hero = battle->getSideHero(side);
+				logNetwork->debug("Battle %d side %d owner %s object kind %d hero %d result %d", pack.battleID.getNum(),
+					static_cast<int>(side), battle->getSide(side).color.toString(), army ? army->ID.getNum() : -1,
+					hero ? hero->id.getNum() : -1, static_cast<int>(pack.result));
+			}
 			if(gs.getMap().battleOnly)
 			{
 				for(const auto * unit : battle->battleGetAllUnits(false))
