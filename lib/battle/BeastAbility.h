@@ -35,7 +35,8 @@ enum class Ability : int32_t
 	SURVIVAL_OF_THE_FITTEST,
 	/// Hidden marker on the hero: the Skill's rank, 1 to 3. Not an ability; limiters read it.
 	SKILL_RANK,
-	/// Hidden battle record on Gnolls: thousandths of Health eaten and not yet digested.
+	/// Retired (Cannibalism became an action): no longer recorded; kept so later subtypes keep
+	/// their numbers.
 	CANNIBALISM_FEAST,
 	/// Hidden battle record on Wyverns that Held: eggs to hatch at their next activation.
 	OVIPOSITION_CLUTCH,

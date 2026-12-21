@@ -1,0 +1,14 @@
+{
+	"devour": {
+		"implements": "spellEffect",
+		"script": "spells/devour",
+		"patches": [],
+		"schema": {
+			"type": "object",
+			"properties": {
+				"type": {}
+			},
+			"additionalProperties": false
+		}
+	}
+}

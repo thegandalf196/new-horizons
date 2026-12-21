@@ -11,6 +11,7 @@
 VCMI_LIB_NAMESPACE_BEGIN
 
 struct Bonus;
+class CBattleInfoCallback;
 
 namespace battle
 {
@@ -36,17 +37,30 @@ DLL_LINKAGE int32_t deathIncarnatePermille(const battle::Unit & unit);
 /// stare killing `killed` creatures adds to `actor`; none without the ability, kills or room.
 DLL_LINKAGE std::optional<Bonus> deathIncarnateGain(const battle::Unit & actor, int64_t killed);
 
-/// Cannibalism: Gnolls eat 15% of the maximum Health of each organic creature that dies in a
-/// stack next to them, friend or foe, and digest it at their next activation, restoring fallen
-/// Gnolls up to the battle-start count. Frenzied Appetite raises the share through potency.
-inline constexpr int32_t CANNIBALISM_FEAST_PERMILLE = 150;
-/// Thousandths of Health `gnolls` have eaten and not yet digested.
-DLL_LINKAGE int64_t feast(const battle::Unit & gnolls);
-/// Thousandths of Health `gnolls` eat from `deaths` creatures of `dead`; 0 unless the Gnolls are
-/// alive, have Cannibalism, are another stack and stand next to it, and `dead` is organic.
-DLL_LINKAGE int64_t feastShare(const battle::Unit & gnolls, const battle::Unit & dead, int64_t deaths);
-/// The hidden battle-long record holding a feast of `total` thousandths of Health.
-DLL_LINKAGE Bonus feastRecord(const battle::Unit & gnolls, int64_t total);
+/// Cannibalism, an action: on its turn a Gnoll stack may devour the corpse of an organic stack,
+/// friend or foe, standing next to it or walking next to it first (the spell `DEVOUR_SPELL`, cast
+/// with ADJACENT_SPELLCASTER). It regains 30% of the dead stack's Health, healing the top Gnoll
+/// and then bringing back fallen ones, never above the battle-start count; Frenzied Appetite
+/// raises the share through potency (45%). The corpse is consumed: removed from the battlefield,
+/// so nothing can devour, raise or resurrect it again.
+inline constexpr int32_t DEVOUR_PERMILLE = 300;
+inline constexpr const char * DEVOUR_SPELL = "new-horizons:devour";
+/// Whether `corpse` can be devoured: a dead, organic, uncovered stack that is not a ghost.
+DLL_LINKAGE bool devourable(const CBattleInfoCallback & battle, const battle::Unit & corpse);
+/// Health `gnolls` would eat from `corpse`: the share of its battle-start count's Health, before
+/// the Gnolls' own battle-start cap.
+DLL_LINKAGE int64_t devourHealth(const battle::Unit & gnolls, const battle::Unit & corpse);
+/// What devouring `corpse` would give `gnolls`: Health healed (fallen ones included) and the
+/// number of fallen Gnolls back on their feet. Zero when they have nothing to regain.
+struct DevourGain
+{
+	int64_t health = 0;
+	int64_t returned = 0;
+};
+DLL_LINKAGE DevourGain devourGain(const battle::Unit & gnolls, const battle::Unit & corpse);
+/// Health the Gnolls lack, fallen ones up to the battle-start count included: 0 when nothing
+/// could be regained, so they cannot devour.
+DLL_LINKAGE int64_t hunger(const battle::Unit & gnolls);
 
 /// Oviposition: Wyverns that Hold lay a clutch, and at their next activation max(1, 10% of the
 /// stack) Wyverns hatch beside them, at most half the battle-start count over the battle. Prolific

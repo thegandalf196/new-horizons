@@ -11,7 +11,9 @@
 #include "../../lib/CStack.h"
 #include "../../lib/battle/CPlayerBattleCallback.h"
 #include "../../lib/battle/BattleReach.h"
+#include "../../lib/battle/NewHorizonsBeasts.h"
 #include "../../lib/battle/PossiblePlayerBattleAction.h"
+#include "../../lib/spells/CSpell.h"
 
 namespace
 {
@@ -88,9 +90,18 @@ void BattleActionsController::actionSetCursor(PossiblePlayerBattleAction action,
 			ENGINE->cursor().set(Cursor::Spellcast::SPELL);
 			return;
 
+		case PossiblePlayerBattleAction::WALK_AND_SPELLCAST:
+			// Cannibalism's Devour takes a corpse, as Sacrifice does.
+			if(const auto * spell = getStackSpellToCast(targetHex); spell && spell->getJsonKey() == hazardousBeasts::DEVOUR_SPELL)
+			{
+				ENGINE->cursor().set(Cursor::Combat::SACRIFICE);
+				return;
+			}
+			ENGINE->cursor().set(Cursor::Spellcast::SPELL);
+			return;
+
 		case PossiblePlayerBattleAction::AIMED_SPELL_CREATURE:
 		case PossiblePlayerBattleAction::ANY_LOCATION:
-		case PossiblePlayerBattleAction::WALK_AND_SPELLCAST:
 		case PossiblePlayerBattleAction::RANDOM_GENIE_SPELL:
 		case PossiblePlayerBattleAction::FREE_LOCATION:
 		case PossiblePlayerBattleAction::OBSTACLE:

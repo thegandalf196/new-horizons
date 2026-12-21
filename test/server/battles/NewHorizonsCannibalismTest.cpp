@@ -1,20 +1,24 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
-// Cannibalism, a Basic ability of Handling of Hazardous Beasts (Gnolls and Gnoll Marauders):
-// organic creatures dying next to the Gnolls feed them 15% of their maximum Health, digested
-// at the Gnolls' next activation up to their battle-start count. Frenzied Appetite: 22.5%.
+// Cannibalism, a Basic ability of Handling of Hazardous Beasts (Gnolls and Gnoll Marauders): as
+// their action the Gnolls devour the corpse of an organic stack in reach, regaining 30% of its
+// Health (45% with Frenzied Appetite) up to their battle-start count. The corpse is consumed.
 #include "StdInc.h"
 #include "CastleSpecialtyFixture.h"
+#include "../../../client/windows/BeastStatusPresentation.h"
 #include "../../../lib/CStack.h"
 #include "../../../lib/battle/BeastAbility.h"
 #include "../../../lib/battle/CUnitState.h"
 #include "../../../lib/battle/NewHorizonsBeasts.h"
-#include "../../../lib/battle/UnitShieldState.h"
 #include "../../../lib/battle/resistance/DamageClassification.h"
-#include "../../../server/battles/BattleActivationEffects.h"
 
 namespace
 {
 const std::string BEASTS = "new-horizons:bulwarkOfTheMire";
+
+SpellID devour()
+{
+	return SpellID(SpellID::decode(hazardousBeasts::DEVOUR_SPELL));
+}
 
 class NewHorizonsCannibalismTest : public CastleSpecialtyTest
 {
@@ -42,9 +46,18 @@ protected:
 		gameHandler->sendAndApply(injury);
 	}
 
-	void activate(const CStack * unit)
+	bool eat(const CStack * gnolls, BattleHex from, const CStack * corpse)
 	{
-		battleActivationEffects::apply(gameHandler.get(), *battle(), unit, BattleUnitTurnReason::TURN_QUEUE);
+		return submit(BattleAction::makeWalkAndCast(gnolls, from, corpse, devour()));
+	}
+
+	/// Resurrection, Animate Dead and the other raising spells find their corpses through these
+	/// queries; a consumed corpse is in neither.
+	bool findable(const CStack * corpse) const
+	{
+		const auto dead = battle()->battleGetUnitsIf([](const battle::Unit * unit) { return unit->isDead(); });
+		return std::find(dead.begin(), dead.end(), corpse) != dead.end()
+			&& battle()->battleGetUnitByPos(corpse->getPosition(), false) == corpse;
 	}
 
 	bool logged(const std::string & text) const
@@ -52,95 +65,138 @@ protected:
 		return std::any_of(server.battleLogLines.begin(), server.battleLogLines.end(),
 			[&text](const std::string & line) { return line.find(text) != std::string::npos; });
 	}
+
+	void becomeForm(CStack * stack, const std::string & creature)
+	{
+		auto state = stack->acquireState();
+		state->beginBattleForm(creatureByName(creature), 2);
+		BattleUnitsChanged change;
+		change.battleID = battle()->getBattle()->getBattleID();
+		change.changedStacks.emplace_back(stack->unitId(), UnitChanges::EOperation::UPDATE);
+		change.changedStacks.back().data = state->save();
+		gameHandler->sendAndApply(change);
+	}
 };
 }
 
-TEST_F(NewHorizonsCannibalismTest, AdjacentFriendAndFoeDeathsFeedTheGnollsAtTheirNextActivation)
+TEST_F(NewHorizonsCannibalismTest, TheGnollsDevourAnAdjacentFriendlyCorpseWhichCannotBeResurrectedAfterwards)
 {
 	ASSERT_NO_FATAL_FAILURE(arena(1));
 	auto * gnolls = place(BattleSide::ATTACKER, "core:gnoll", BattleHex(5, 5), 30, 100);
-	auto * friends = place(BattleSide::ATTACKER, "core:pikeman", BattleHex(5, 4), 50, 90);
-	auto * foes = place(BattleSide::DEFENDER, "core:pikeman", BattleHex(6, 5), 50, 80);
-	auto * far = place(BattleSide::DEFENDER, "core:pikeman", BattleHex(12, 9), 50, 70);
-	ASSERT_TRUE(gnolls && friends && foes && far);
+	// A friendly corpse: the Gnolls eat their allies too, and the hero could resurrect it.
+	auto * foes = place(BattleSide::ATTACKER, "core:pikeman", BattleHex(6, 5), 10, 80);
+	auto * others = place(BattleSide::DEFENDER, "core:pikeman", BattleHex(14, 9), 10, 70);
+	ASSERT_TRUE(gnolls && foes && others);
 	ASSERT_TRUE(beastAbility::has(*gnolls, beastAbility::Ability::CANNIBALISM));
+	ASSERT_NE(devour(), SpellID::NONE);
 	ASSERT_NO_FATAL_FAILURE(beginCombat());
 	ASSERT_NO_FATAL_FAILURE(kill(gnolls, 10));
-	EXPECT_EQ(hazardousBeasts::feast(*gnolls), 0) << "the Gnolls do not eat their own";
-	const int64_t pikemanHealth = friends->getMaxHealth();
-	ASSERT_NO_FATAL_FAILURE(kill(friends, 4));
-	ASSERT_NO_FATAL_FAILURE(kill(foes, 6));
-	ASSERT_NO_FATAL_FAILURE(kill(far, 20));
-	EXPECT_EQ(hazardousBeasts::feast(*gnolls), 10 * pikemanHealth * 150) << "15% of each fallen neighbour";
+	ASSERT_NO_FATAL_FAILURE(kill(foes, 10));
+	ASSERT_TRUE(foes->isDead());
+	EXPECT_TRUE(hazardousBeasts::devourable(*battle(), *foes));
+	EXPECT_TRUE(findable(foes)) << "an ordinary corpse can be found for resurrection";
 
-	const auto before = gnolls->getAvailableHealth();
-	ASSERT_NO_FATAL_FAILURE(activate(gnolls));
-	EXPECT_EQ(gnolls->getAvailableHealth() - before, 10 * pikemanHealth * 150 / 1000);
-	EXPECT_EQ(hazardousBeasts::feast(*gnolls), 0) << "digested once";
+	// 30% of ten Pikemen's Health brings back five Gnolls.
+	const int64_t health = 10 * static_cast<int64_t>(foes->getMaxHealth()) * 300 / 1000;
+	const auto gain = hazardousBeasts::devourGain(*gnolls, *foes);
+	EXPECT_EQ(gain.health, health);
+	EXPECT_EQ(gain.returned, health / gnolls->getMaxHealth());
+	EXPECT_EQ(beastStatusPresentation::devourText(*gnolls, *foes),
+		"Devour Pikemen: restores " + std::to_string(health) + " Health, " + std::to_string(gain.returned) + " Gnolls return");
+
+	ASSERT_TRUE(eat(gnolls, gnolls->getPosition(), foes));
+	EXPECT_EQ(gnolls->getCount(), 20 + gain.returned);
+	EXPECT_TRUE(foes->isGhost()) << "the corpse is consumed";
+	EXPECT_FALSE(hazardousBeasts::devourable(*battle(), *foes));
+	EXPECT_FALSE(findable(foes)) << "nor can it be found to resurrect or raise";
 	EXPECT_TRUE(logged("Cannibalism: "));
-	const auto after = gnolls->getAvailableHealth();
-	ASSERT_NO_FATAL_FAILURE(activate(gnolls));
-	EXPECT_EQ(gnolls->getAvailableHealth(), after);
 }
 
-TEST_F(NewHorizonsCannibalismTest, TheUndeadFeedNobodyAndTheBattleStartCountCaps)
+TEST_F(NewHorizonsCannibalismTest, TheGnollsWalkToACorpseInReachButNotToOneBeyondIt)
+{
+	ASSERT_NO_FATAL_FAILURE(arena(1));
+	auto * gnolls = place(BattleSide::ATTACKER, "core:gnoll", BattleHex(3, 5), 30, 100);
+	auto * near = place(BattleSide::DEFENDER, "core:pikeman", BattleHex(6, 5), 10, 80);
+	auto * far = place(BattleSide::DEFENDER, "core:pikeman", BattleHex(15, 9), 10, 70);
+	auto * living = place(BattleSide::DEFENDER, "core:pikeman", BattleHex(15, 1), 10, 60);
+	ASSERT_TRUE(gnolls && near && far && living);
+	ASSERT_NO_FATAL_FAILURE(beginCombat());
+	ASSERT_NO_FATAL_FAILURE(kill(gnolls, 10));
+	ASSERT_NO_FATAL_FAILURE(kill(near, 10));
+	ASSERT_NO_FATAL_FAILURE(kill(far, 10));
+	EXPECT_FALSE(eat(gnolls, BattleHex(14, 9), far)) << "too far to walk";
+	EXPECT_FALSE(far->isGhost());
+	EXPECT_FALSE(eat(gnolls, gnolls->getPosition(), living)) << "only corpses are devoured";
+	ASSERT_TRUE(eat(gnolls, BattleHex(5, 5), near));
+	EXPECT_EQ(gnolls->getPosition(), BattleHex(5, 5));
+	EXPECT_TRUE(near->isGhost());
+	EXPECT_GT(gnolls->getCount(), 20);
+}
+
+TEST_F(NewHorizonsCannibalismTest, NeverAboveTheStartingNumberAndNotAtFullStrengthOrOnTheUndead)
 {
 	ASSERT_NO_FATAL_FAILURE(arena(1));
 	auto * gnolls = place(BattleSide::ATTACKER, "core:gnoll", BattleHex(5, 5), 4, 100);
-	auto * skeletons = place(BattleSide::DEFENDER, "core:skeleton", BattleHex(6, 5), 50, 80);
-	auto * ogres = place(BattleSide::DEFENDER, "core:ogre", BattleHex(5, 6), 100, 70);
-	ASSERT_TRUE(gnolls && skeletons && ogres);
+	auto * ogres = place(BattleSide::DEFENDER, "core:ogre", BattleHex(6, 5), 20, 80);
+	auto * skeletons = place(BattleSide::DEFENDER, "core:skeleton", BattleHex(5, 6), 20, 70);
+	auto * pikemen = place(BattleSide::DEFENDER, "core:pikeman", BattleHex(4, 4), 10, 60);
+	ASSERT_TRUE(gnolls && ogres && skeletons && pikemen);
 	ASSERT_NO_FATAL_FAILURE(beginCombat());
-	ASSERT_NO_FATAL_FAILURE(kill(skeletons, 30));
-	EXPECT_EQ(hazardousBeasts::feast(*gnolls), 0) << "the undead are not organic";
+	ASSERT_NO_FATAL_FAILURE(kill(ogres, 20));
+	ASSERT_NO_FATAL_FAILURE(kill(skeletons, 20));
+	ASSERT_NO_FATAL_FAILURE(kill(pikemen, 10));
+	EXPECT_EQ(hazardousBeasts::hunger(*gnolls), 0);
+	EXPECT_EQ(hazardousBeasts::devourGain(*gnolls, *ogres).health, 0) << "nothing to regain at full strength";
+	EXPECT_FALSE(eat(gnolls, gnolls->getPosition(), ogres));
+
 	ASSERT_NO_FATAL_FAILURE(kill(gnolls, 2));
-	ASSERT_NO_FATAL_FAILURE(kill(ogres, 50));
-	ASSERT_GT(hazardousBeasts::feast(*gnolls) / 1000, 2 * gnolls->getMaxHealth());
-	ASSERT_NO_FATAL_FAILURE(activate(gnolls));
+	EXPECT_FALSE(hazardousBeasts::devourable(*battle(), *skeletons)) << "the undead are not organic";
+	EXPECT_FALSE(eat(gnolls, gnolls->getPosition(), skeletons));
+	EXPECT_FALSE(skeletons->isGhost());
+	ASSERT_GT(hazardousBeasts::devourHealth(*gnolls, *ogres), 2 * gnolls->getMaxHealth());
+	ASSERT_TRUE(eat(gnolls, gnolls->getPosition(), ogres));
 	EXPECT_EQ(gnolls->getCount(), 4) << "no more Gnolls than the battle began with";
 	EXPECT_EQ(gnolls->getAvailableHealth(), 4 * gnolls->getMaxHealth());
-	EXPECT_EQ(hazardousBeasts::feast(*gnolls), 0) << "the rest is lost";
 }
 
 TEST_F(NewHorizonsCannibalismTest, CannibalismNeedsTheSkillAndFrenziedAppetiteEatsHalfAgainAsMuch)
 {
 	ASSERT_NO_FATAL_FAILURE(arena(0));
 	auto * gnolls = place(BattleSide::ATTACKER, "core:gnoll", BattleHex(5, 5), 30, 100);
-	auto * foes = place(BattleSide::DEFENDER, "core:pikeman", BattleHex(6, 5), 50, 80);
+	auto * foes = place(BattleSide::DEFENDER, "core:pikeman", BattleHex(6, 5), 10, 80);
 	ASSERT_TRUE(gnolls && foes);
 	EXPECT_FALSE(beastAbility::has(*gnolls, beastAbility::Ability::CANNIBALISM));
-	EXPECT_EQ(hazardousBeasts::feastShare(*gnolls, *foes, 10), 0);
+	EXPECT_FALSE(gnolls->hasBonusOfType(BonusType::ADJACENT_SPELLCASTER)) << "no action without the Skill";
+	EXPECT_EQ(hazardousBeasts::devourHealth(*gnolls, *foes), 0);
 	ASSERT_NO_FATAL_FAILURE(selectPerk(attackerSideHero, BEASTS, BEASTS + ".healthySpecimens", MasteryLevel::BASIC));
+	EXPECT_TRUE(gnolls->hasBonusOfType(BonusType::ADJACENT_SPELLCASTER));
+	EXPECT_EQ(hazardousBeasts::devourHealth(*gnolls, *foes), 10 * static_cast<int64_t>(foes->getMaxHealth()) * 300 / 1000);
 	ASSERT_NO_FATAL_FAILURE(selectPerk(attackerSideHero, BEASTS, BEASTS + ".frenziedAppetite", MasteryLevel::ADVANCED));
 	EXPECT_EQ(beastAbility::potency(*gnolls, beastAbility::Ability::CANNIBALISM), 150);
-	EXPECT_EQ(hazardousBeasts::feastShare(*gnolls, *foes, 10), 10 * static_cast<int64_t>(foes->getMaxHealth()) * 225);
+	EXPECT_EQ(hazardousBeasts::devourHealth(*gnolls, *foes), 10 * static_cast<int64_t>(foes->getMaxHealth()) * 450 / 1000);
 }
 
-TEST_F(NewHorizonsCannibalismTest, APolymorphedGnollStackDigestsItsFeastOnlyOnce)
+TEST_F(NewHorizonsCannibalismTest, PolymorphedGnollsKeepTheActionOnlyInAGnollForm)
 {
 	ASSERT_NO_FATAL_FAILURE(arena(1));
 	auto * gnolls = place(BattleSide::ATTACKER, "core:gnoll", BattleHex(5, 5), 30, 100);
-	auto * foes = place(BattleSide::DEFENDER, "core:pikeman", BattleHex(6, 5), 50, 80);
-	ASSERT_TRUE(gnolls && foes);
+	auto * foes = place(BattleSide::DEFENDER, "core:pikeman", BattleHex(6, 5), 10, 80);
+	auto * more = place(BattleSide::DEFENDER, "core:pikeman", BattleHex(5, 6), 10, 70);
+	ASSERT_TRUE(gnolls && foes && more);
 	ASSERT_NO_FATAL_FAILURE(beginCombat());
 	ASSERT_NO_FATAL_FAILURE(kill(gnolls, 10));
-	ASSERT_NO_FATAL_FAILURE(kill(foes, 6));
-	ASSERT_GT(hazardousBeasts::feast(*gnolls), 0);
+	ASSERT_NO_FATAL_FAILURE(kill(foes, 10));
+	ASSERT_NO_FATAL_FAILURE(kill(more, 10));
 
-	// A battle form changes the stack's creature, which the feast record must not depend on.
-	auto state = gnolls->acquireState();
-	state->beginBattleForm(creatureByName("core:gnollMarauder"), 2);
-	BattleUnitsChanged change;
-	change.battleID = battle()->getBattle()->getBattleID();
-	change.changedStacks.emplace_back(gnolls->unitId(), UnitChanges::EOperation::UPDATE);
-	change.changedStacks.back().data = state->save();
-	gameHandler->sendAndApply(change);
-	ASSERT_TRUE(gnolls->creatureId() != creatureByName("core:gnoll"));
+	ASSERT_NO_FATAL_FAILURE(becomeForm(gnolls, "core:pikeman"));
+	ASSERT_FALSE(beastAbility::has(*gnolls, beastAbility::Ability::CANNIBALISM));
+	EXPECT_NO_THROW(EXPECT_FALSE(eat(gnolls, gnolls->getPosition(), foes))) << "a Pikeman form cannot devour";
+	EXPECT_FALSE(foes->isGhost());
+
+	ASSERT_NO_FATAL_FAILURE(becomeForm(gnolls, "core:gnollMarauder"));
 	ASSERT_TRUE(beastAbility::has(*gnolls, beastAbility::Ability::CANNIBALISM));
-
-	ASSERT_NO_FATAL_FAILURE(activate(gnolls));
-	EXPECT_EQ(hazardousBeasts::feast(*gnolls), 0) << "the feast is spent";
-	const auto after = gnolls->getAvailableHealth();
-	ASSERT_NO_FATAL_FAILURE(activate(gnolls));
-	EXPECT_EQ(gnolls->getAvailableHealth(), after) << "and not digested again";
+	const auto before = gnolls->getAvailableHealth();
+	EXPECT_NO_THROW(EXPECT_TRUE(eat(gnolls, gnolls->getPosition(), more)));
+	EXPECT_TRUE(more->isGhost());
+	EXPECT_GE(gnolls->getAvailableHealth(), before);
 }

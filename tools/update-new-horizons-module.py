@@ -212,7 +212,7 @@ def base_metadata(settings, schools, skills, module_version):
                       'config/artifacts/ammoCartPrice.json'],
         'factions': faction_patch_files,
         'objects': ['config/objects/magicSpring.json', 'config/objects/primaryRewards.json'],
-        'scripts': ['config/scripts/cabirRepair.json', 'config/scripts/genieLuck.json', 'config/scripts/frostMantle.json'],
+        'scripts': ['config/scripts/cabirRepair.json', 'config/scripts/genieLuck.json', 'config/scripts/frostMantle.json', 'config/scripts/devour.json'],
         'spells': [
             'config/spells/newHorizons.json',
             'config/spells/summonLivingArmor.json',
@@ -222,6 +222,7 @@ def base_metadata(settings, schools, skills, module_version):
             'config/spells/cabirRepair.json',
             'config/spells/genieLuck.json',
             'config/spells/infernoSpecialties.json',
+            'config/spells/devour.json',
         ],
         'spellSchools': schools,
         'skills': skills,

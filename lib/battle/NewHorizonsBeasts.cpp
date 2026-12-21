@@ -3,6 +3,7 @@
 #include "NewHorizonsBeasts.h"
 #include "BeastAbility.h"
 #include "BattleAttackInfo.h"
+#include "CBattleInfoCallback.h"
 #include "CUnitState.h"
 #include "Unit.h"
 #include "../bonuses/Bonus.h"
@@ -101,23 +102,44 @@ std::optional<Bonus> deathIncarnateGain(const battle::Unit & actor, int64_t kill
 	return gain;
 }
 
-int64_t feast(const battle::Unit & gnolls)
+bool devourable(const CBattleInfoCallback & battle, const battle::Unit & corpse)
 {
-	return recorded(gnolls, beastAbility::Ability::CANNIBALISM_FEAST);
+	if(!corpse.isDead() || corpse.isGhost() || corpse.getPhantomInitialIntegrity() > 0 || !organic(corpse))
+		return false;
+	// A body under a standing unit cannot be reached; the cursor picks the living one.
+	for(const auto & hex : corpse.getHexes())
+		if(!battle.battleGetUnitsIf([&hex](const battle::Unit * other) { return other->alive() && other->coversPos(hex); }).empty())
+			return false;
+	return true;
 }
 
-int64_t feastShare(const battle::Unit & gnolls, const battle::Unit & dead, int64_t deaths)
+int64_t devourHealth(const battle::Unit & gnolls, const battle::Unit & corpse)
 {
-	if(deaths <= 0 || !gnolls.alive() || gnolls.unitId() == dead.unitId() || !organic(dead)
-		|| !beastAbility::has(gnolls, beastAbility::Ability::CANNIBALISM) || !adjacent(gnolls, dead))
+	if(!beastAbility::has(gnolls, beastAbility::Ability::CANNIBALISM))
 		return 0;
 	return beastAbility::scaled(gnolls, beastAbility::Ability::CANNIBALISM,
-		deaths * dead.getMaxHealth() * CANNIBALISM_FEAST_PERMILLE);
+		static_cast<int64_t>(corpse.unitBaseAmount()) * corpse.getMaxHealth() * DEVOUR_PERMILLE) / 1000;
 }
 
-Bonus feastRecord(const battle::Unit & gnolls, int64_t total)
+DevourGain devourGain(const battle::Unit & gnolls, const battle::Unit & corpse)
 {
-	return hiddenRecord(gnolls, beastAbility::Ability::CANNIBALISM_FEAST, total);
+	if(!gnolls.alive() || !armyUnit(gnolls) || gnolls.unitId() == corpse.unitId())
+		return {};
+	int64_t amount = devourHealth(gnolls, corpse);
+	if(amount <= 0)
+		return {};
+	auto copy = gnolls.acquireState();
+	const auto healed = copy->heal(amount, EHealLevel::RESURRECT, EHealPower::PERMANENT);
+	return {healed.healedHealthPoints, healed.resurrectedCount};
+}
+
+int64_t hunger(const battle::Unit & gnolls)
+{
+	if(!gnolls.alive())
+		return 0;
+	int64_t amount = static_cast<int64_t>(std::max(gnolls.unitBaseAmount(), gnolls.getCount())) * gnolls.getMaxHealth();
+	auto copy = gnolls.acquireState();
+	return copy->heal(amount, EHealLevel::RESURRECT, EHealPower::PERMANENT).healedHealthPoints;
 }
 
 bool laysEggs(const battle::Unit & wyverns)

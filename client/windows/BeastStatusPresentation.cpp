@@ -64,20 +64,6 @@ std::optional<Row> infested(const battle::Unit & unit)
 	return row;
 }
 
-std::optional<Row> feast(const battle::Unit & unit)
-{
-	const int64_t health = hazardousBeasts::feast(unit) / 1000;
-	if(health <= 0)
-		return std::nullopt;
-	Row row;
-	row.image = "NH_ability_cannibalism.png";
-	row.text = "{Feast}\n" + std::to_string(health) + " Health of the fallen to digest at the next activation.";
-	row.help = "{Feast}\nCannibalism: the organic fallen next to this stack left " + std::to_string(health)
-		+ " Health. At its next activation it heals the stack and brings back fallen creatures, up to the number that"
-		  " began the battle; the rest is lost.";
-	return row;
-}
-
 std::optional<Row> clutch(const battle::Unit & unit)
 {
 	if(!hazardousBeasts::clutchPending(unit))
@@ -97,6 +83,8 @@ std::string abilityState(const battle::Unit & unit, const Bonus & ability)
 {
 	if(ability.type != BonusType::BEAST_ABILITY || ability.hidden)
 		return {};
+	if(ability.subtype == beastAbility::subtypeFor(beastAbility::Ability::CANNIBALISM))
+		return hazardousBeasts::hunger(unit) > 0 ? "Can devour a corpse as its action." : "At full strength: nothing to regain.";
 	if(ability.subtype == beastAbility::subtypeFor(beastAbility::Ability::CAUDAL_AUTOTOMY))
 		return hazardousBeasts::tailShed(unit) ? "Used this battle." : "Ready.";
 	if(ability.subtype == beastAbility::subtypeFor(beastAbility::Ability::OVIPOSITION) && hazardousBeasts::laysEggs(unit))
@@ -110,9 +98,23 @@ std::vector<Row> rows(const battle::Unit & unit)
 	std::vector<Row> result;
 	if(!unit.alive() || !unit.mayHaveBonusType(BonusType::BEAST_ABILITY))
 		return result;
-	for(auto row : {infested(unit), feast(unit), clutch(unit)})
+	for(auto row : {infested(unit), clutch(unit)})
 		if(row)
 			result.push_back(std::move(*row));
 	return result;
+}
+
+std::string devourText(const battle::Unit & gnolls, const battle::Unit & corpse)
+{
+	const auto gain = hazardousBeasts::devourGain(gnolls, corpse);
+	std::string text = "Devour " + plural(corpse.creatureId()) + ": restores " + std::to_string(gain.health) + " Health";
+	if(gain.returned > 0)
+	{
+		const auto * creature = gnolls.creatureId().toCreature();
+		const std::string name = !creature ? std::string("Gnolls") : gain.returned == 1
+			? creature->getNameSingularTranslated() : creature->getNamePluralTranslated();
+		text += ", " + std::to_string(gain.returned) + " " + name + (gain.returned == 1 ? " returns" : " return");
+	}
+	return text;
 }
 }

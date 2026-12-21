@@ -111,7 +111,7 @@
 		}},
 		"description" : "{Hazardous Beast}\nAn ability of Handling of Hazardous Beasts.",
 		"subtypeDescriptions" : {
-			"bonusSubtype.cannibalism" : "{Cannibalism}\nOrganic creatures that die next to this stack feed it: at its next activation it heals and restores fallen creatures, up to its starting number.",
+			"bonusSubtype.cannibalism" : "{Cannibalism}\nAs its action, this stack can devour the corpse of an organic stack in reach, friend or foe: it regains part of the dead stack's Health, healing and bringing back fallen creatures up to its starting number. The corpse is consumed.",
 			"bonusSubtype.caudalAutotomy" : "{Caudal Autotomy}\nOnce per battle, the first move that would provoke attacks of opportunity provokes none: the stack sheds its tail.",
 			"bonusSubtype.parasitism" : "{Parasitism}\nA melee hit that damages an organic enemy infests it. When infested creatures die, 30% of their Health becomes flies of this kind that hatch beside them for the rest of the battle.",
 			"bonusSubtype.livingStone" : "{Living Stone}\nWhen this stack's petrification takes hold, some of the petrified creatures die at once.",

@@ -12124,12 +12124,12 @@
 						"description": "Fortress creatures use dangerous abilities of their own; each mastery adds more.",
 						"ranks": {
 							"basic": {
-								"description": "Gnolls feed on the fallen, Lizardmen shed their tails to escape once, and Dragon Flies infest their prey.",
+								"description": "Gnolls devour the fallen, Lizardmen shed their tails to escape once, and Dragon Flies infest their prey.",
 								"effect": {
 									"status": "active",
-									"description": "Gnolls feed on the fallen, Lizardmen shed their tails to escape once, and Dragon Flies infest their prey."
+									"description": "Gnolls devour the fallen, Lizardmen shed their tails to escape once, and Dragon Flies infest their prey."
 								},
-								"details": "Cannibalism (Gnolls and Gnoll Marauders): each organic creature that dies next to the Gnolls, friend or foe, adds 15% of its Health to their feeding pool. At the Gnolls' next activation the pool heals them and restores fallen Gnolls, up to the number that started the battle; the rest is lost. Caudal Autotomy (Lizardmen and Lizard Warriors): once per battle, the first move that would provoke attacks of opportunity provokes none. Parasitism (Serpent Flies and Dragon Flies): a melee hit that damages an organic enemy infests that stack for the battle; Cure removes it. An infested stack shows as Infested on its creature card. When infested creatures die, including those the infesting hit kills, 30% of their Health for each infesting stack, at most three, gathers in a brood; at the next activation it hatches as flies of the strongest infesting kind beside the victim, for this battle only."
+								"details": "Cannibalism (Gnolls and Gnoll Marauders): as their action the Gnolls devour the corpse of an organic stack, friend or foe, next to them or after walking next to it. They regain 30% of the dead stack's Health, healing the top Gnoll first and then bringing back fallen Gnolls, never above the number that started the battle. The corpse is consumed: it cannot be devoured, raised or resurrected again. Caudal Autotomy (Lizardmen and Lizard Warriors): once per battle, the first move that would provoke attacks of opportunity provokes none. Parasitism (Serpent Flies and Dragon Flies): a melee hit that damages an organic enemy infests that stack for the battle; Cure removes it. An infested stack shows as Infested on its creature card. When infested creatures die, including those the infesting hit kills, 30% of their Health for each infesting stack, at most three, gathers in a brood; at the next activation it hatches as flies of the strongest infesting kind beside the victim, for this battle only."
 							},
 							"advanced": {
 								"description": "Also: Basilisk petrification kills part of the stack, Gorgons grow deadlier with each death stare kill, and Wyverns breed while they Hold.",
@@ -12388,7 +12388,7 @@
 									"status": "active",
 									"description": "Cannibalism recovers 50% more Gnolls."
 								},
-								"details": "Each organic creature that dies next to the Gnolls adds 22.5% of its Health to their feeding pool instead of 15%.",
+								"details": "Devouring a corpse regains 45% of the dead stack's Health instead of 30%.",
 								"effects": {
 									"frenziedAppetite": {
 										"type": "BEAST_ABILITY",
@@ -13659,7 +13659,8 @@
 	"scripts": [
 		"config/scripts/cabirRepair.json",
 		"config/scripts/genieLuck.json",
-		"config/scripts/frostMantle.json"
+		"config/scripts/frostMantle.json",
+		"config/scripts/devour.json"
 	],
 	"spells": [
 		"config/spells/newHorizons.json",
@@ -13669,7 +13670,8 @@
 		"config/spells/immunityPiercing.json",
 		"config/spells/cabirRepair.json",
 		"config/spells/genieLuck.json",
-		"config/spells/infernoSpecialties.json"
+		"config/spells/infernoSpecialties.json",
+		"config/spells/devour.json"
 	],
 	"spellSchools": {
 		"light": {
@@ -15483,7 +15485,7 @@
 				"magic": 0
 			},
 			"basic": {
-				"description": "Gnolls feed on the fallen, Lizardmen shed their tails to escape once, and Dragon Flies infest their prey.",
+				"description": "Gnolls devour the fallen, Lizardmen shed their tails to escape once, and Dragon Flies infest their prey.",
 				"images": {
 					"small": "NH_hazardousBeasts_rankart_v1_basic_small.png",
 					"medium": "NH_hazardousBeasts_rankart_v1_basic_medium.png",
@@ -15495,6 +15497,31 @@
 						"type": "BEAST_ABILITY",
 						"subtype": "cannibalism",
 						"val": 100,
+						"valueType": "BASE_NUMBER",
+						"limiters": [
+							{
+								"type": "CREATURE_TYPE_LIMITER",
+								"creature": "gnoll",
+								"includeUpgrades": true
+							}
+						]
+					},
+					"devourAction": {
+						"type": "ADJACENT_SPELLCASTER",
+						"subtype": "new-horizons:devour",
+						"val": 0,
+						"valueType": "BASE_NUMBER",
+						"limiters": [
+							{
+								"type": "CREATURE_TYPE_LIMITER",
+								"creature": "gnoll",
+								"includeUpgrades": true
+							}
+						]
+					},
+					"devourUses": {
+						"type": "CASTS",
+						"val": 99,
 						"valueType": "BASE_NUMBER",
 						"limiters": [
 							{
@@ -15552,6 +15579,31 @@
 						"type": "BEAST_ABILITY",
 						"subtype": "cannibalism",
 						"val": 100,
+						"valueType": "BASE_NUMBER",
+						"limiters": [
+							{
+								"type": "CREATURE_TYPE_LIMITER",
+								"creature": "gnoll",
+								"includeUpgrades": true
+							}
+						]
+					},
+					"devourAction": {
+						"type": "ADJACENT_SPELLCASTER",
+						"subtype": "new-horizons:devour",
+						"val": 0,
+						"valueType": "BASE_NUMBER",
+						"limiters": [
+							{
+								"type": "CREATURE_TYPE_LIMITER",
+								"creature": "gnoll",
+								"includeUpgrades": true
+							}
+						]
+					},
+					"devourUses": {
+						"type": "CASTS",
+						"val": 99,
 						"valueType": "BASE_NUMBER",
 						"limiters": [
 							{
@@ -15648,6 +15700,31 @@
 						"type": "BEAST_ABILITY",
 						"subtype": "cannibalism",
 						"val": 100,
+						"valueType": "BASE_NUMBER",
+						"limiters": [
+							{
+								"type": "CREATURE_TYPE_LIMITER",
+								"creature": "gnoll",
+								"includeUpgrades": true
+							}
+						]
+					},
+					"devourAction": {
+						"type": "ADJACENT_SPELLCASTER",
+						"subtype": "new-horizons:devour",
+						"val": 0,
+						"valueType": "BASE_NUMBER",
+						"limiters": [
+							{
+								"type": "CREATURE_TYPE_LIMITER",
+								"creature": "gnoll",
+								"includeUpgrades": true
+							}
+						]
+					},
+					"devourUses": {
+						"type": "CASTS",
+						"val": 99,
 						"valueType": "BASE_NUMBER",
 						"limiters": [
 							{

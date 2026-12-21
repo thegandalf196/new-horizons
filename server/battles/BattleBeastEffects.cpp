@@ -18,49 +18,6 @@ namespace battleBeastEffects
 {
 namespace
 {
-void digest(CGameHandler & handler, const CBattleInfoCallback & battle, const CStack & gnolls)
-{
-	const int64_t eaten = hazardousBeasts::feast(gnolls);
-	if(eaten <= 0)
-		return;
-	const auto battleID = battle.getBattle()->getBattleID();
-	SetStackEffect spent;
-	spent.battleID = battleID;
-	spent.toRemove.push_back({gnolls.unitId(), {hazardousBeasts::feastRecord(gnolls, eaten)}});
-	handler.sendAndApply(spent);
-
-	int64_t health = eaten / 1000;
-	auto state = gnolls.acquireState();
-	const int32_t before = state->getCount();
-	state->heal(health, EHealLevel::RESURRECT, EHealPower::PERMANENT);
-	if(health <= 0)
-		return;
-	UnitChanges update(state->unitId(), UnitChanges::EOperation::UPDATE);
-	update.data = state->save();
-	update.healthDelta = health;
-	BattleUnitsChanged changed;
-	changed.battleID = battleID;
-	changed.changedStacks.push_back(std::move(update));
-	handler.sendAndApply(changed);
-
-	BattleLogMessage message;
-	message.battleID = battleID;
-	MetaString line;
-	line.appendRawString(gnolls.getCount() == 1 ? "Cannibalism: %s devours the fallen and regains " : "Cannibalism: %s devour the fallen and regain ");
-	gnolls.addNameReplacement(line, gnolls.getCount());
-	line.appendNumber(health);
-	line.appendRawString(" Health");
-	if(const int32_t restored = state->getCount() - before; restored > 0)
-	{
-		line.appendRawString(", ");
-		line.appendNumber(restored);
-		line.appendRawString(" of them back on their feet");
-	}
-	line.appendRawString(".");
-	message.lines.push_back(std::move(line));
-	handler.sendAndApply(message);
-}
-
 void send(CGameHandler & handler, BattleID battleID, uint32_t unit, std::vector<Bonus> add, std::vector<Bonus> remove)
 {
 	SetStackEffect records;
@@ -192,7 +149,6 @@ void onActivation(CGameHandler & handler, const CBattleInfoCallback & battle, co
 	hatchParasites(handler, battle);
 	if(!stack.alive())
 		return;
-	digest(handler, battle, stack);
 	hatch(handler, battle, stack);
 	bleed(handler, battle, stack);
 }

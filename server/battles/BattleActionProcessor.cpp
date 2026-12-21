@@ -318,6 +318,25 @@ static bool creatureSpellDirectlyTargetsSanctified(const CBattleInfoCallback & b
 	return mechanics && spells::targetsSanctifiedStackDirectly(*mechanics, target);
 }
 
+/// A walk-and-cast is rejected before the walk when the creature cannot cast now or the spell
+/// cannot take that target (a living stack for a corpse spell, nothing to gain), so a refused
+/// cast never spends the move or the turn.
+static bool walkAndCastTargetValid(const CBattleInfoCallback & battle, const CStack & caster,
+	const Bonus & ability, const battle::Target & target)
+{
+	const CSpell * spell = ability.subtype.as<SpellID>().toSpell();
+	if(!spell || !caster.canCast())
+		return false;
+	newHorizonsPuppetMaster::ActionControllerCaster actionCaster(&caster, battle.battleGetActionController(&caster));
+	spells::BattleCast cast(&battle, &actionCaster, spells::Mode::CREATURE_ACTIVE, spell);
+	int32_t spellLevel = std::max(0, ability.val);
+	if(spell->getLevel() > 0)
+		vstd::amax(spellLevel, caster.valOfBonuses(BonusType::MAGIC_SCHOOL_SKILL, BonusSubtypeID(SpellSchool::ANY)));
+	cast.setSpellLevel(spellLevel);
+	const auto mechanics = spell->battleMechanics(&cast);
+	return mechanics && mechanics->canBeCastAt(target);
+}
+
 static bool actionDirectlyTargetsSanctified(const CBattleInfoCallback & battle,
 	const BattleAction & action, const CStack * stack)
 {
@@ -1681,6 +1700,11 @@ bool BattleActionProcessor::doWalkAndSpellcastAction(const CBattleInfoCallback &
 		BonusType::ADJACENT_SPELLCASTER))
 	{
 		gameHandler->complain("A protected stack cannot be selected by a hostile single-target spell.");
+		return false;
+	}
+	if(!walkAndCastTargetValid(battle, *stack, *bonus, spellTarget))
+	{
+		gameHandler->complain("Invalid target for walk and spellcast");
 		return false;
 	}
 

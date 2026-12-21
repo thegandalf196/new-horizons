@@ -1,5 +1,6 @@
 #include "StdInc.h"
 #include "HeroActions.h"
+#include "BeastValuations.h"
 #include "RejectionRecovery.h"
 #include "FocusMagicTactics.h"
 #include "../../lib/CStack.h"
@@ -470,6 +471,8 @@ std::optional<BattleAction> horizonsCombat::creatureAction(const CPlayerBattleCa
 			choices.consider(BattleAction::makeCreatureSpellcast(&actor, aim, id), value);
 		}
 	}
+	if(auto devour = devourChoice(battle, actor))
+		choices.consider(std::move(devour->first), devour->second);
 	return choices.best;
 }
 
