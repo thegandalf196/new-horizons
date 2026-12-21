@@ -1013,6 +1013,7 @@ set(test_SRCS
 		server/battles/NewHorizonsGuardianSpiritTest.cpp
 		server/battles/NewHorizonsCommandTest.cpp
 		server/battles/HeroOrderTargetRejectionTest.cpp
+		server/battles/HeroOrderLifetimeUpdateTest.cpp
 		server/battles/NewHorizonsCombatSkillsTest.cpp
 		server/battles/NewHorizonsFormationFightingTest.cpp
 		server/battles/NewHorizonsArmorerVeteranTest.cpp

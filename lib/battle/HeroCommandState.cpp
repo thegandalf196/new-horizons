@@ -175,6 +175,15 @@ void HeroOrderState::validateWarcastShape() const
 		throw std::runtime_error("Invalid Warcasting Order riders");
 }
 
+bool HeroOrderState::standsInRound(int32_t currentRound) const
+{
+	if(issuedRound > currentRound)
+		return false;
+	if(command == HeroCommand::VANGUARD)
+		return hasScheduledRecipients(currentRound);
+	return issuedRound == currentRound || !divineDisciplineRecipientUnitIds.empty();
+}
+
 bool HeroOrderState::completeDisciplineActivation(uint32_t unitId, int32_t currentRound)
 {
 	// Native multi-round Orders can be scheduled without any Divine carry.

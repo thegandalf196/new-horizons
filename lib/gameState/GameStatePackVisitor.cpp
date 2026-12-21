@@ -2684,8 +2684,7 @@ void GameStatePackVisitor::visitBattleHeroOrderStateChanged(BattleHeroOrderState
 		for(const auto & order : *pack.states)
 		{
 			order.validateShape();
-			if((order.issuedRound != battle->getRound() && order.divineDisciplineRecipientUnitIds.empty())
-				|| order.issuedRound > battle->getRound()
+			if(!order.standsInRound(battle->getRound())
 				|| !heroCommands::supportedByRules(battle->getHeroCommandRules(), order.command))
 				throw std::runtime_error("Canonical Hero Order state update does not match battle context");
 		}
@@ -3304,8 +3303,7 @@ void BattleStatePackVisitor::visitBattleHeroOrderStateChanged(BattleHeroOrderSta
 	for(const auto & order : *pack.states)
 	{
 		order.validateShape();
-		if((order.issuedRound != battleState.getRound() && order.divineDisciplineRecipientUnitIds.empty())
-				|| order.issuedRound > battleState.getRound()
+		if(!order.standsInRound(battleState.getRound())
 			|| !heroCommands::supportedByRules(battleState.getHeroCommandRules(), order.command))
 			throw std::runtime_error("Canonical Hero Order state update does not match battle context");
 	}

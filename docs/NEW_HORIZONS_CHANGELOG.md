@@ -9,6 +9,10 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 
 ## Unreleased
 
+- **Vanguard no longer crashes a battle in a later round.** When a hero's
+  Vanguard lasted two or three rounds and that side then used another Order,
+  such as Charge or Hold the Line, the battle could stop with an error as soon
+  as a stack acted on it. This could happen to you or to a computer player.
 - **A Wyvern stack too small to breed now says so.** Oviposition hatches at most
   half the stack's starting number per battle, rounded down, so a single Wyvern
   never hatches any. Its card now tells you that, and the Skill, perk and
