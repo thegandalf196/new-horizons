@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
-# Windows PowerShell 5.1 smoke: build the real player launcher window (never shown)
+# Windows PowerShell 5.1 smoke: build the real player launcher window (off screen)
 # for both tracks and check its controls. Catches errors that only appear when the
 # window is constructed, such as a control replaced by a string. Also opens the
 # window on a remembered track and checks the memory file is read defensively.
@@ -26,9 +26,19 @@ function Assert-ViewCheck([bool]$Condition, [string]$Message) {
 }
 
 function Save-ViewDrawing($View, [string]$Name) {
-    # Draws the never-shown window the way it paints on screen and checks no drawing step failed.
+    # Draws the window the way it paints on screen and checks no drawing step failed.
+    # A window that was never shown draws only its frame, so it is opened once far
+    # off the screen, without a taskbar entry and without taking the focus.
     $script:NHLook['Fault'] = $null
+    if (-not $View.Form.Visible) {
+        $View.Form.StartPosition = 'Manual'
+        $View.Form.Location = New-Object Drawing.Point(-30000, -30000)
+        $View.Form.ShowInTaskbar = $false
+        $View.Form.Show()
+    }
     $View.Form.PerformLayout()
+    $View.Form.Refresh()
+    [Windows.Forms.Application]::DoEvents()
     $image = New-Object Drawing.Bitmap($View.Form.Width, $View.Form.Height)
     try {
         $View.Form.DrawToBitmap($image, (New-Object Drawing.Rectangle(0, 0, $View.Form.Width, $View.Form.Height)))
@@ -79,8 +89,7 @@ try {
         Save-ViewDrawing $view 'update-available'
         Set-NHPlayerBusy $view $true
         $view.Status.Text = 'Downloading and verifying accepted update...'
-        # The window is never shown here, so a control's Visible reads false; the busy state is the record.
-        Assert-ViewCheck ($view.Dot.Tag -ceq 'busy' -and $view.State.Busy -and -not $view.Notes.Enabled) 'busy marks the status and dims the links'
+        Assert-ViewCheck ($view.Dot.Tag -ceq 'busy' -and $view.State.Busy -and $view.Bar.Visible -and -not $view.Notes.Enabled) 'busy shows progress and dims the links'
         Save-ViewDrawing $view 'downloading'
         try { throw 'Could not reach the release server' } catch { Show-NHPlayerUpdateFailure $view 'Check' $_ }
         Set-NHPlayerBusy $view $false
