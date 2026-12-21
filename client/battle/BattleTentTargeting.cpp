@@ -11,6 +11,7 @@
 #include "../../lib/CStack.h"
 #include "../../lib/battle/BattleAction.h"
 #include "../../lib/battle/CBattleInfoCallback.h"
+#include "../../lib/battle/CPlayerBattleCallback.h"
 #include "../../lib/battle/tentActions/TentMultiTargetPlan.h"
 #include "../../lib/texts/CGeneralTextHandler.h"
 #include "../../lib/texts/MetaString.h"

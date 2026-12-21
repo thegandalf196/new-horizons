@@ -2,6 +2,7 @@
 #include "StdInc.h"
 #include "HoldingStance.h"
 #include "BeastAbility.h"
+#include "Unit.h"
 
 VCMI_LIB_NAMESPACE_BEGIN
 

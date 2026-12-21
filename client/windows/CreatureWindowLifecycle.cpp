@@ -22,6 +22,7 @@
 #include "../GameInstance.h"
 
 #include "../../lib/CStack.h"
+#include "../../lib/ConditionalWait.h"
 #include "../../lib/GameLibrary.h"
 #include "../../lib/battle/BattleInfo.h"
 #include "../../lib/battle/CPlayerBattleCallback.h"

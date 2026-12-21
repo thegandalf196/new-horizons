@@ -1,6 +1,7 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "SpellBonusProvenance.h"
+#include "../GameLibrary.h"
 #include "ISpellMechanics.h"
 #include "../battle/CBattleInfoCallback.h"
 #include "../networkPacks/SetStackEffect.h"
