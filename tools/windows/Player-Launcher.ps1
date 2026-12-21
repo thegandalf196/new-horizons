@@ -597,7 +597,6 @@ function New-NHPlayerTrack($Form, [string]$Track, [int]$Top) {
     $heading.BackColor = Get-NHLookColor 'Panel'
     $list = New-Object Windows.Forms.ComboBox
     Set-NHComboLook $list
-    $list.UseCompatibleTextRendering = $true
     $list.Font = New-NHLookSerif 10
     $list.ItemHeight = 24
     $list.AccessibleName = 'Version track'

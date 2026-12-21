@@ -303,9 +303,14 @@ function Write-NHComboItem($Combo, $Item) {
         if ($Combo.Enabled) { $text = 'ButtonText' }
         $row = $Item.Bounds
         $bounds = New-Object Drawing.Rectangle(($row.X + 4), $row.Y, [Math]::Max(0, $row.Width - 8), $row.Height)
-        $flags = [Windows.Forms.TextFormatFlags]'Left,VerticalCenter,SingleLine,EndEllipsis,NoPrefix'
-        [Windows.Forms.TextRenderer]::DrawText($Item.Graphics, [string]$Combo.Items[$Item.Index], $Combo.Font, $bounds,
-            (Get-NHLookColor $text), $flags)
+        # GDI+ drawing: GDI's TextRenderer does not see the launcher's private font.
+        $format = New-Object Drawing.StringFormat([Drawing.StringFormatFlags]::NoWrap)
+        $format.LineAlignment = [Drawing.StringAlignment]::Center
+        $format.Trimming = [Drawing.StringTrimming]::EllipsisCharacter
+        $ink = New-Object Drawing.SolidBrush((Get-NHLookColor $text))
+        try {
+            $Item.Graphics.DrawString([string]$Combo.Items[$Item.Index], $Combo.Font, $ink, [Drawing.RectangleF]$bounds, $format)
+        } finally { $ink.Dispose(); $format.Dispose() }
     } catch { Write-NHLookFault $_ } # Presentation only.
 }
 
