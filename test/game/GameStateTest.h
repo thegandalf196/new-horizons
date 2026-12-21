@@ -109,6 +109,9 @@ public:
 		si.mapname = mapName;
 		si.difficulty = 0;
 		si.mode = EStartMode::NEW_GAME;
+		// The game's default is Capped (Hard) since 2026-12-21. Fixtures were written for the
+		// Restrained (Soft) rules, so they keep them unless a test requests another mode.
+		si.extraOptionsInfo.leadershipMode = LeadershipMode::SOFT;
 
 		std::unique_ptr<CMapHeader> header = mapService.loadMapHeader(ResourcePath(si.mapname));
 		ASSERT_NE(header.get(), nullptr) << "Failed to load map header for: " << mapName;

@@ -28,7 +28,7 @@ struct DLL_LINKAGE ExtraOptionsInfo
 	/// the effective recruitment percentage in the map's game settings.
 	static constexpr std::array<int32_t, 3> RECRUITMENT_GROWTH_CHOICES{50, 75, 100};
 	std::optional<int32_t> recruitmentGrowthPercent;
-	/// Fresh-world Leadership mode request; absence means the default (Soft).
+	/// Fresh-world Leadership mode request; absence means leadershipModes::DEFAULT (Hard).
 	/// The host captures the admitted mode into the world before initialization.
 	std::optional<LeadershipMode> leadershipMode;
 	/// Fresh-world Governors request; absence keeps the authored map/installed rule (On).

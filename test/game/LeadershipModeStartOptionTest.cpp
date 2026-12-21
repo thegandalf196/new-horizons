@@ -41,7 +41,7 @@ protected:
 			.hero({8, 8, 0}, HeroTypeID(1), PlayerColor(1)).heroGarrison({{CreatureID(0), 7}});
 		startWithMap(std::move(builder));
 	}
-	LeadershipMode expected() const { return GetParam().value_or(LeadershipMode::SOFT); }
+	LeadershipMode expected() const { return GetParam().value_or(LeadershipMode::HARD); }
 };
 
 std::string requestName(const ::testing::TestParamInfo<std::optional<LeadershipMode>> & info)
@@ -90,7 +90,7 @@ TEST(LeadershipModePolicy, WireValuesAreStableAndUnknownValuesAreRejected)
 		EXPECT_EQ(leadershipModes::fromWire(leadershipModes::toWire(mode)), mode);
 	for(const int32_t value : {-1, 3, 7, 127, 255})
 		EXPECT_THROW(leadershipModes::fromWire(value), std::runtime_error);
-	EXPECT_EQ(leadershipModes::DEFAULT, LeadershipMode::SOFT);
+	EXPECT_EQ(leadershipModes::DEFAULT, LeadershipMode::HARD) << "Capped is the default (owner, 2026-12-21)";
 	EXPECT_EQ(leadershipModes::nameTextId(LeadershipMode::HARD), "vcmi.optionsTab.leadershipMode.hard");
 }
 

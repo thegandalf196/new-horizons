@@ -12,6 +12,8 @@
 
 /// Match-wide Leadership rule, chosen before a fresh world starts and captured
 /// by the authoritative host. Wire values are stable save data.
+/// Players see the modes as Unlimited (NO), Restrained (SOFT) and Capped (HARD); the
+/// enum names, keys ("no", "soft", "hard") and wire values are stable and unchanged.
 enum class LeadershipMode : int8_t
 {
 	NO = 0,   ///< Leadership has no gameplay effect; every stack fights at full strength.
@@ -21,8 +23,9 @@ enum class LeadershipMode : int8_t
 
 namespace leadershipModes
 {
-/// Default for fresh worlds and the rule of every save written before format 1189.
-constexpr LeadershipMode DEFAULT = LeadershipMode::SOFT;
+/// Default for fresh worlds (owner decision 2026-12-21; it was Soft). Every loadable save
+/// stores its own mode, so changing this never changes a running match.
+constexpr LeadershipMode DEFAULT = LeadershipMode::HARD;
 
 constexpr int32_t toWire(LeadershipMode mode) { return static_cast<int32_t>(mode); }
 /// Throws std::runtime_error for values outside the three supported modes.

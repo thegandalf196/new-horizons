@@ -9,7 +9,7 @@ namespace
 newHorizonsLobbyDefaults::Values lobbyDefaultsTestValues()
 {
 	newHorizonsLobbyDefaults::Values values;
-	values.leadershipMode = LeadershipMode::HARD;
+	values.leadershipMode = LeadershipMode::SOFT;
 	values.neutralArmySizePercent = 60;
 	values.recruitmentGrowthPercent = 75;
 	values.governors = false;
@@ -32,7 +32,7 @@ TEST(NewHorizonsLobbyDefaults, StoredDefaultsAreRequestedOnceWhenTheLobbyOpens)
 	const auto opened = session.update(lobby, stored);
 	ASSERT_TRUE(opened.request);
 	EXPECT_FALSE(opened.store);
-	EXPECT_EQ(opened.request->leadershipMode, LeadershipMode::HARD);
+	EXPECT_EQ(opened.request->leadershipMode, LeadershipMode::SOFT);
 	EXPECT_EQ(opened.request->neutralArmySizePercent, 60);
 	EXPECT_EQ(opened.request->recruitmentGrowthPercent, 75);
 	EXPECT_EQ(opened.request->governors, false);
@@ -177,7 +177,7 @@ TEST(NewHorizonsLobbyDefaults, UncheckingClearsTheStoredDefault)
 {
 	const JsonNode cleared = newHorizonsLobbyDefaults::cleared();
 	EXPECT_FALSE(newHorizonsLobbyDefaults::read(cleared));
-	EXPECT_EQ(cleared["leadershipMode"].String(), "soft");
+	EXPECT_EQ(cleared["leadershipMode"].String(), "hard");
 	EXPECT_EQ(cleared["neutralArmySizePercent"].Integer(), 0);
 	EXPECT_EQ(cleared["recruitmentGrowthPercent"].Integer(), 0);
 	EXPECT_TRUE(cleared["governors"].Bool());
@@ -190,7 +190,7 @@ TEST(NewHorizonsLobbyDefaults, UncheckingClearsTheStoredDefault)
 	const auto opened = session.update(lobby, newHorizonsLobbyDefaults::read(cleared));
 	EXPECT_FALSE(opened.request);
 	EXPECT_FALSE(opened.store);
-	lobby.leadershipMode = LeadershipMode::HARD;
+	lobby.leadershipMode = LeadershipMode::SOFT;
 	const auto changed = session.update(lobby, newHorizonsLobbyDefaults::read(cleared));
 	EXPECT_FALSE(changed.request);
 	EXPECT_FALSE(changed.store);

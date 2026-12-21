@@ -319,7 +319,7 @@ if __name__ == "__main__":
     parser.add_argument("output", type=Path)
     parser.add_argument("--adventure", choices=["Nullkiller2", "HorizonsAI"], default="Nullkiller2")
     parser.add_argument("--combat", choices=["BattleAI", "HorizonsBattleAI"], default="BattleAI")
-    parser.add_argument("--leadership", choices=["default", "no", "soft", "hard"], default="soft")
+    parser.add_argument("--leadership", choices=["default", "no", "soft", "hard"], default="hard")
     parser.add_argument("--seed", type=int, default=1337)
     parser.add_argument("--seconds", type=int, default=240)
     args = parser.parse_args()

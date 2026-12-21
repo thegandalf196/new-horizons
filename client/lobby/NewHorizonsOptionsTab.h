@@ -48,7 +48,8 @@ public:
 	NewHorizonsOptionsTab();
 	void recreate(bool campaign = false) override;
 
-	/// Modes offered on the New Game slider, left to right: Off, Soft, Hard.
+	/// Modes offered on the New Game slider, left to right: Unlimited, Restrained, Capped
+	/// (NO, SOFT, HARD).
 	static std::vector<LeadershipMode> selectableModes();
 	/// Headless/test starts: `--leadership-mode=no|soft|hard` (session.leadershipMode),
 	/// `--governors=on|off` (session.governors), `--days-march=on|off`

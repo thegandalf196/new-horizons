@@ -40,6 +40,10 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 - The battle Orders window is a framed dialog with recessed Order cards. On
   the battle bar, the old console divider no longer shows around the Orders
   button, and the button's top edge no longer has a stray gold speck.
+- **Capped Leadership is the default for new games** (it was Restrained).
+  Saved games keep the mode they were started with.
+- The Leadership modes have new names: Off is now **Unlimited**, Soft is
+  **Restrained** and Hard is **Capped**. The rules are unchanged.
 - The ability cards of Hazardous Beasts open with a short line that fits the
   card; right-click shows the whole text.
 - Fortress's Tent, the Witch's Hut, is renamed **Mire Coven Lodge**, so it is

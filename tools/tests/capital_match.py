@@ -184,7 +184,7 @@ def main():
     parser.add_argument("--seed", type=int, default=1337)
     parser.add_argument("--days", type=int, default=28)
     parser.add_argument("--seconds", type=int, default=600)
-    parser.add_argument("--leadership", choices=["no", "soft", "hard"], default="soft")
+    parser.add_argument("--leadership", choices=["no", "soft", "hard"], default="hard")
     parser.add_argument("--governors", choices=["on", "off"], default="on")
     parser.add_argument("--march", choices=["on", "off"], default="on")
     parser.add_argument("--red", nargs=2, default=["HorizonsAI", "HorizonsBattleAI"], metavar=("ADVENTURE", "COMBAT"))
