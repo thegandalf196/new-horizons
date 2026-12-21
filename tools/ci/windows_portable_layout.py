@@ -166,6 +166,11 @@ def stage_frontend(root, helpers, package):
     if changelog.exists():
         raise RuntimeError('Frontend helper collides with package file: ' + changelog.name)
     shutil.copyfile(root / 'docs/NEW_HORIZONS_CHANGELOG.md', changelog)
+    # The release artwork the launcher window opens with (optional to the launcher).
+    banner = package / 'launcher-banner.jpg'
+    if banner.exists():
+        raise RuntimeError('Frontend helper collides with package file: ' + banner.name)
+    shutil.copyfile(root / 'tools/launcher-art/launcher-banner.jpg', banner)
     for filename in ('license.txt', 'AUTHORS.h'):
         shutil.copyfile(root / filename, package / filename)
     embedded = package / 'licenses' / 'xBRZ'

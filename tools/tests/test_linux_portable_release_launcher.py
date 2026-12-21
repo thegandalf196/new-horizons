@@ -337,7 +337,7 @@ class LinuxPortableReleaseLauncherTest(unittest.TestCase):
         desktop = launcher_window()
         status = unittest.mock.Mock()
         state = SimpleNamespace(channel='beta', offer=None, fetched={'beta': None}, install=unittest.mock.Mock(),
-                                status=status, package=self.original)
+                                status=status, package=self.original, fetch_banner=unittest.mock.Mock())
         desktop.LauncherWindow.checked(state, 'beta', {'version': '0.94.0-rc.1'}, {})
         status.set_text.assert_called_with('0.94.0 Release Candidate 1 is available.')
         desktop.LauncherWindow.checked(state, 'beta', {'version': '0.93.1'}, {})
@@ -490,7 +490,7 @@ class LinuxPortableReleaseLauncherTest(unittest.TestCase):
         state = SimpleNamespace(channel='beta', packages={'stable': None, 'beta': self.original}, package=self.original,
                                 offer=None, busy=False, version_label=label, status=status, fetched={'stable': None},
                                 install=unittest.mock.Mock(), set_busy=unittest.mock.Mock(),
-                                check_clicked=unittest.mock.Mock())
+                                check_clicked=unittest.mock.Mock(), fetch_banner=unittest.mock.Mock())
         state.refresh_version = lambda: desktop.LauncherWindow.refresh_version(state)
         state.refresh_version()
         label.set_text.assert_called_with('0.94.0 Beta 1 · separate saves')
@@ -672,6 +672,158 @@ class LinuxPortableReleaseLauncherTest(unittest.TestCase):
         application.release.assert_called_once()
         application.quit.assert_called_once()
         state.status.set_text.assert_called_with('startup verification failed')
+
+
+def png(width=1280, height=640, colour=6):
+    """A PNG signature and header; the launcher reads only these before GDK decodes the file."""
+    import struct
+    import zlib
+    header = struct.pack('>IIBBBBB', width, height, 8, colour, 0, 0, 0)
+    return (b'\x89PNG\r\n\x1a\n' + struct.pack('>I', 13) + b'IHDR' + header
+            + struct.pack('>I', zlib.crc32(b'IHDR' + header)) + b'\0' * 64)
+
+
+class LauncherBannerTest(unittest.TestCase):
+    """A newer release's launcher artwork: its own asset only, verified, cached, optional."""
+
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.root = Path(temporary.name).resolve()
+        environment = patch.dict('os.environ', {'XDG_STATE_HOME': str(self.root / 'state'),
+                                                'XDG_CACHE_HOME': str(self.root / 'cache')})
+        environment.start()
+        self.addCleanup(environment.stop)
+        self.data = png()
+
+    def asset(self, version='0.94.3', **changes):
+        import hashlib
+        name = f'new-horizons-{version}-launcher-banner.png'
+        asset = {'name': name, 'state': 'uploaded', 'size': len(self.data),
+                 'digest': 'sha256:' + hashlib.sha256(self.data).hexdigest(),
+                 'browser_download_url': launcher.RELEASE_ROOT + f'download/v{version}/{name}'}
+        asset.update(changes)
+        return asset
+
+    def opener(self, data=None, url=None):
+        calls = []
+
+        def open_(request, timeout):
+            calls.append(request.full_url)
+            response = io.BytesIO(self.data if data is None else data)
+            response.status, response.headers = 200, {}
+            response.geturl = lambda: url or request.full_url
+            return response
+        return open_, calls
+
+    def test_only_the_offered_releases_own_uploaded_asset_is_accepted(self):
+        banner = launcher.release_banner({'assets': [self.asset()]}, '0.94.3')
+        self.assertEqual(set(banner), {'version', 'url', 'bytes', 'sha256'})
+        self.assertTrue(launcher.valid_banner(banner))
+        for changes in ({'state': 'new'}, {'digest': None}, {'digest': 'md5:' + 'a' * 64}, {'size': 0},
+                        {'size': launcher.MAX_BANNER_BYTES + 1}, {'size': '100'},
+                        {'browser_download_url': 'https://example.org/new-horizons-0.94.3-launcher-banner.png'},
+                        {'browser_download_url': launcher.RELEASE_ROOT + 'download/v0.94.2/'
+                         'new-horizons-0.94.3-launcher-banner.png'}):
+            with self.subTest(changes=changes):
+                self.assertIsNone(launcher.release_banner({'assets': [self.asset(**changes)]}, '0.94.3'))
+        # Another release's banner, two assets of one name, or no assets give none.
+        self.assertIsNone(launcher.release_banner({'assets': [self.asset('0.94.2')]}, '0.94.3'))
+        self.assertIsNone(launcher.release_banner({'assets': [self.asset(), self.asset()]}, '0.94.3'))
+        self.assertIsNone(launcher.release_banner({'assets': None}, '0.94.3'))
+        self.assertIsNone(launcher.release_banner([], '0.94.3'))
+
+    def test_only_plain_png_images_of_banner_proportions_pass(self):
+        self.assertEqual(launcher.png_size(png()), (1280, 640))
+        self.assertEqual(launcher.png_size(png(2560, 1280, 2)), (2560, 1280))
+        for data in (b'', b'GIF89a' + b'\0' * 40, png(640, 640), png(8192, 4096), png(320, 160), png(1280, 640, 3),
+                     png()[:20]):
+            with self.subTest(size=len(data)):
+                with self.assertRaises(ValueError):
+                    launcher.png_size(data)
+
+    def test_download_checks_size_digest_and_format_then_caches_privately(self):
+        banner = launcher.release_banner({'assets': [self.asset()]}, '0.94.3')
+        opener, calls = self.opener()
+        path = launcher.download_banner(banner, opener)
+        self.assertEqual(path.read_bytes(), self.data)
+        self.assertEqual(path.parent, self.root / 'cache/new-horizons/launcher-banners')
+        self.assertEqual(path.stat().st_mode & 0o777, 0o600)
+        self.assertEqual(path.parent.stat().st_mode & 0o777, 0o700)
+        self.assertEqual(calls, [banner['url']])
+        # A cached banner is checked again and used without a request.
+        self.assertEqual(launcher.download_banner(banner, self.opener()[0]), path)
+        path.write_bytes(self.data[:-1] + b'x')
+        opener, calls = self.opener()
+        self.assertEqual(launcher.download_banner(banner, opener).read_bytes(), self.data)
+        self.assertEqual(len(calls), 1)
+
+    def test_download_refuses_changed_or_foreign_content(self):
+        banner = launcher.release_banner({'assets': [self.asset()]}, '0.94.3')
+        for data, url in ((self.data[:-1] + b'x', None), (self.data + b'x', None), (self.data[:-1], None),
+                          (self.data, 'https://example.org/banner.png')):
+            with self.subTest(length=len(data), url=url):
+                with self.assertRaises(Exception):
+                    launcher.download_banner(banner, self.opener(data, url)[0])
+        self.assertEqual(list((self.root / 'cache').rglob('*.png')), [])
+        # A digest that matches content which is not a PNG is still refused.
+        import hashlib
+        self.data = b'not an image' * 8
+        banner = dict(banner, bytes=len(self.data), sha256=hashlib.sha256(self.data).hexdigest())
+        with self.assertRaises(ValueError):
+            launcher.download_banner(banner, self.opener()[0])
+        with self.assertRaises(ValueError):
+            launcher.download_banner(dict(banner, url='http://github.com/x.png'), self.opener()[0])
+
+    def test_window_opens_with_the_newest_cached_banner_else_the_packages_own(self):
+        code = self.root / 'package'
+        code.mkdir()
+        self.assertEqual(launcher.launcher_banner(code, '0.94.2'), (None, True))
+        (code / 'release-banner.jpg').write_bytes(b'art')
+        self.assertEqual(launcher.launcher_banner(code, '0.94.2'), (code / 'release-banner.jpg', False))
+        (code / 'launcher-banner.jpg').write_bytes(b'art')
+        self.assertEqual(launcher.launcher_banner(code, '0.94.2'), (code / 'launcher-banner.jpg', True))
+        paths = {}
+        for version in ('0.94.2', '0.94.3', '0.95.0-beta.1'):
+            banner = launcher.release_banner({'assets': [self.asset(version)]}, version)
+            paths[version] = launcher.download_banner(banner, self.opener()[0])
+        self.assertEqual(launcher.launcher_banner(code, '0.94.2'), (paths['0.95.0-beta.1'], True))
+        # Art of an installed version is pruned: the package now ships it.
+        self.assertFalse(paths['0.94.2'].exists())
+        self.assertEqual(launcher.launcher_banner(code, '0.95.0-beta.1'), (code / 'launcher-banner.jpg', True))
+        self.assertFalse(paths['0.94.3'].exists())
+        # A changed cached file is never shown.
+        banner = launcher.release_banner({'assets': [self.asset('0.96.0')]}, '0.96.0')
+        launcher.download_banner(banner, self.opener()[0]).write_bytes(b'changed')
+        self.assertEqual(launcher.launcher_banner(code, '0.95.0-beta.1'), (code / 'launcher-banner.jpg', True))
+
+    def test_bounded_check_keeps_only_the_offers_valid_banner(self):
+        banner = launcher.release_banner({'assets': [self.asset()]}, '0.94.3')
+        offer = {'version': '0.94.3'}
+        for answer, expected in (({'offer': offer, 'notes': {}, 'banner': banner}, banner),
+                                 ({'offer': offer, 'notes': {}, 'banner': dict(banner, bytes=0)}, None),
+                                 ({'offer': {'version': '0.94.4'}, 'notes': {}, 'banner': banner}, None),
+                                 ({'offer': offer, 'notes': {}}, None)):
+            with self.subTest(answer=answer):
+                with patch.object(launcher, 'bounded_check', return_value=answer):
+                    retained = launcher.check_release_notes_bounded(self.root, '0.94.2', threading.Event(), 'stable')
+                self.assertEqual(retained[2], expected)
+
+    def test_a_check_with_an_offer_fetches_its_banner_in_the_background(self):
+        banner = launcher.release_banner({'assets': [self.asset()]}, '0.94.3')
+        window = launcher_window()
+        fetched = []
+        state = SimpleNamespace(installed_version=lambda channel: '0.94.2', channel='stable',
+                                show_banner=unittest.mock.Mock())
+        with patch.object(window.threading, 'Thread') as thread, \
+                patch.object(window.release, 'download_banner', side_effect=lambda b: fetched.append(b) or Path('x')), \
+                patch.object(window.GLib, 'idle_add', create=True):
+            window.LauncherWindow.fetch_banner(state, banner)
+            thread.call_args.kwargs['target']()
+            window.LauncherWindow.fetch_banner(state, None)
+            window.LauncherWindow.fetch_banner(state, dict(banner, version='0.94.2'))
+        self.assertEqual(fetched, [banner])
+        self.assertEqual(thread.call_count, 1)
 
 
 if __name__ == '__main__':

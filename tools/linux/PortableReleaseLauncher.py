@@ -16,9 +16,11 @@ import tempfile
 import time
 
 from PortableReleaseUpdate import (ASSET_NAME, CHANNELS, MAX_ARCHIVE_BYTES, PACKAGE_ROOT as INSTALL_NAME,
-                                   ReleaseRedirects, is_beta_version, latest_release, private_directory,
-                                   recent_releases, release_version, validate_release_metadata,
+                                   RELEASE_ROOT, ReleaseRedirects, is_beta_version, latest_release, open_https,
+                                   private_directory, recent_releases, release_version, validate_release_metadata,
                                    verify_player_files, version_key)
+import hashlib
+import struct
 from urllib.request import build_opener
 from PortableLauncherProcess import run_process
 import PortableLauncherLog as launcher_log
@@ -47,6 +49,15 @@ CHECK_PHASES = {'launch': 'starting the update check', 'request': 'contacting Gi
 # both tracks and outside the package, which an update replaces and may be read-only.
 TRACK_MEMORY = 'launcher-track.json'
 MAX_TRACK_MEMORY = 256
+# The window shows the newest release banner it can verify. Each package ships its own: a
+# text-free launcher variant, over which the window draws the title and status, or else the
+# release banner itself, which carries its own title. A newer offered release may publish
+# its launcher variant as BANNER_ASSET; it is verified like the package and cached per version.
+BANNERS = (('launcher-banner.jpg', True), ('release-banner.jpg', False))
+BANNER_ASSET = 'new-horizons-{}-launcher-banner.png'
+BANNER_CACHE = 'launcher-banners'
+MAX_BANNER_BYTES = 4 * 1024 * 1024
+PNG_SIGNATURE = b'\x89PNG\r\n\x1a\n'
 
 
 def plain(path, directory=False):
@@ -230,9 +241,10 @@ def newest_beta(releases):
     return max(candidates, key=lambda release: version_key(release_version(release)), default=None)
 
 
-def check_release(current, opener=None, channel='stable', notes=None):
+def check_release(current, opener=None, channel='stable', notes=None, banners=None):
     """notes, when given, maps wanted versions to None. The same response fills
-    it with the plain notes of those versions and of the offer."""
+    it with the plain notes of those versions and of the offer, and banners, when
+    given, with the offer's launcher banner asset."""
     opener = opener or build_opener(ReleaseRedirects()).open
     launcher_log.phase('request')
     if channel == 'beta':
@@ -246,7 +258,123 @@ def check_release(current, opener=None, channel='stable', notes=None):
     if notes is not None:
         launcher_log.phase('notes')
         notes.update(release_notes.retained(releases, {*notes, offer and offer['version']}))
+    if banners is not None and offer:
+        banners.update(release_banner(release, offer['version']) or {})
     return offer
+
+
+def release_banner(release, version):
+    """The offered release's launcher banner asset, held to the package's URL, size and digest rules; else None."""
+    name = BANNER_ASSET.format(version)
+    assets = release.get('assets') if isinstance(release, dict) else None
+    found = [asset for asset in assets if isinstance(asset, dict) and asset.get('name') == name] \
+        if isinstance(assets, list) else []
+    if len(found) != 1:
+        return None
+    asset = found[0]
+    digest, size = asset.get('digest'), asset.get('size')
+    banner = {'version': version, 'url': asset.get('browser_download_url'), 'bytes': size,
+              'sha256': digest[7:] if isinstance(digest, str) and digest.startswith('sha256:') else None}
+    return banner if asset.get('state') == 'uploaded' and valid_banner(banner) else None
+
+
+def valid_banner(banner):
+    return (isinstance(banner, dict) and set(banner) == {'version', 'url', 'bytes', 'sha256'}
+            and isinstance(banner['version'], str) and version_key(banner['version']) is not None
+            and banner['url'] == RELEASE_ROOT + 'download/v' + banner['version'] + '/'
+            + BANNER_ASSET.format(banner['version'])
+            and type(banner['bytes']) is int and 0 < banner['bytes'] <= MAX_BANNER_BYTES
+            and isinstance(banner['sha256'], str) and DIGEST.fullmatch(banner['sha256']) is not None)
+
+
+def png_size(data):
+    """Width and height of a plain 8-bit RGB or RGBA PNG of banner proportions; raises otherwise."""
+    if len(data) < 33 or data[:8] != PNG_SIGNATURE or data[12:16] != b'IHDR':
+        raise ValueError('The banner is not a PNG image')
+    width, height = struct.unpack('>II', data[16:24])
+    depth, colour, compression, filtering, interlace = data[24:29]
+    if (depth != 8 or colour not in (2, 6) or compression or filtering or interlace not in (0, 1)
+            or not (640 <= width <= 4096 and 320 <= height <= 2048 and 1.5 <= width / height <= 2.5)):
+        raise ValueError('Unexpected banner image format')
+    return width, height
+
+
+def banner_cache():
+    root = os.environ.get('XDG_CACHE_HOME', '')
+    return (Path(root) if root.startswith('/') else Path.home() / '.cache') / 'new-horizons' / BANNER_CACHE
+
+
+def download_banner(banner, opener=None):
+    """Fetch a release's launcher banner from its own release asset, verify it and cache it."""
+    if not valid_banner(banner):
+        raise ValueError('Invalid banner asset')
+    cache = banner_cache()
+    target = cache / f"{banner['version']}-{banner['sha256']}.png"
+    try:
+        return cached_file(target)
+    except OSError:
+        pass
+    opener = opener or build_opener(ReleaseRedirects()).open
+    with open_https(banner['url'], opener, timeout=REQUEST_TIMEOUT) as response:
+        data = response.read(banner['bytes'] + 1)
+    if len(data) != banner['bytes'] or hashlib.sha256(data).hexdigest() != banner['sha256']:
+        raise ValueError('The banner differs from its published digest')
+    png_size(data)
+    cache.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    private_directory(cache)
+    descriptor, filename = tempfile.mkstemp(prefix='.banner-', dir=cache)
+    staging = Path(filename)
+    try:
+        with os.fdopen(descriptor, 'wb') as stream:
+            stream.write(data)
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(staging, target)
+    finally:
+        staging.unlink(missing_ok=True)
+    return target
+
+
+def cached_file(path):
+    """A cached banner whose name holds its version and digest; checked again on every use."""
+    name = re.fullmatch(r'(.+)-([0-9a-f]{64})\.png', path.name)
+    if name is None or version_key(name.group(1)) is None:
+        raise OSError('Not a cached banner')
+    with plain(path).open('rb') as source:
+        data = source.read(MAX_BANNER_BYTES + 1)
+    try:
+        if len(data) > MAX_BANNER_BYTES or hashlib.sha256(data).hexdigest() != name.group(2):
+            raise ValueError('Cached banner changed')
+        png_size(data)
+    except ValueError as error:
+        raise OSError(str(error)) from None
+    return path
+
+
+def launcher_banner(code, installed):
+    """The artwork the window opens with and whether it is text-free: a cached banner of a release
+    newer than the opening track's installed version, else the package's own. Missing art is None."""
+    newest = None
+    try:
+        for path in plain(banner_cache(), directory=True).iterdir():
+            try:
+                version_text = cached_file(path).name.rsplit('-', 1)[0]
+            except OSError:
+                continue
+            if installed and version_key(version_text) <= version_key(installed):
+                path.unlink(missing_ok=True)  # The installed package now ships this art.
+            elif newest is None or version_key(version_text) > version_key(newest.name.rsplit('-', 1)[0]):
+                newest = path
+    except OSError:
+        pass
+    if newest is not None:
+        return newest, True
+    for name, titled in BANNERS:
+        try:
+            return plain(code / name), titled
+        except OSError:
+            continue
+    return None, True
 
 
 def release_offer(current, release, channel):
@@ -289,16 +417,18 @@ def check_release_bounded(current, cancel=None, channel='stable'):
 
 
 def check_release_notes_bounded(current, installed, cancel=None, channel='stable'):
-    """The same check, also returning plain release notes of the installed and offered versions."""
+    """The same check, also returning plain release notes of the installed and offered versions
+    and the offered release's launcher banner asset, or None."""
     wanted = [installed] if installed else []
     result = bounded_check(current, cancel, channel, ('--notes-for', *wanted), MAX_NOTES_RESPONSE)
-    if not isinstance(result, dict) or set(result) != {'offer', 'notes'}:
+    if not isinstance(result, dict) or set(result) - {'banner'} != {'offer', 'notes'}:
         raise ValueError('Invalid update-check response')
-    offer, notes = result['offer'], result['notes']
+    offer, notes, banner = result['offer'], result['notes'], result.get('banner')
     if offer is not None and not isinstance(offer, dict) or not isinstance(notes, dict):
         raise ValueError('Invalid update-check response')
+    banner = banner if offer and valid_banner(banner) and banner['version'] == offer.get('version') else None
     return offer, {key: value for key, value in notes.items() if version_key(key) is not None
-                   and isinstance(value, str) and len(value) <= release_notes.MAX_CHARS + 64}
+                   and isinstance(value, str) and len(value) <= release_notes.MAX_CHARS + 64}, banner
 
 
 def bounded_check(current, cancel, channel, extra, limit, deadline=CHECK_DEADLINE):
@@ -533,9 +663,11 @@ def check_child(original, channel, notes_for):
         if notes_for is None:
             answer = check_release(original, channel=channel)
         else:
-            notes = dict.fromkeys(notes_for)
-            offer = check_release(original, channel=channel, notes=notes)
+            notes, banner = dict.fromkeys(notes_for), {}
+            offer = check_release(original, channel=channel, notes=notes, banners=banner)
             answer = {'offer': offer, 'notes': {key: value for key, value in notes.items() if value}}
+            if banner:
+                answer['banner'] = banner
     except Exception as error:
         launcher_log.write(f'Check failed after {int((time.monotonic() - started) * 1000)} ms: '
                            f'{launcher_log.describe_error(error)}')

@@ -47,6 +47,9 @@ class LinuxStageTest(unittest.TestCase):
             # The launcher's offline What's new text is the player changelog.
             self.assertEqual((package / 'CHANGELOG-New-Horizons.md').read_bytes(),
                              b'packaging-revision:docs/NEW_HORIZONS_CHANGELOG.md')
+            # The launcher window's release artwork.
+            self.assertEqual((package / 'launcher-banner.jpg').read_bytes(),
+                             b'packaging-revision:tools/launcher-art/launcher-banner.jpg')
             verify_candidate(package)
 
     def test_legacy_diagnostic_stage_can_explicitly_omit_desktop_modules(self):
@@ -55,6 +58,7 @@ class LinuxStageTest(unittest.TestCase):
             fixture.run(main, options=('--legacy-core-only',))
             package = fixture.arguments['output'] / 'New-Horizons-Linux-x64'
             self.assertFalse((package / 'PortableReleaseLauncher.py').exists())
+            self.assertFalse((package / 'launcher-banner.jpg').exists())
             verify_candidate(package)
 
     def add_product_version(self, version):

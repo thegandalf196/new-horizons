@@ -80,16 +80,47 @@ class WindowsLauncherLookSourceTest(unittest.TestCase):
     def test_launcher_mirrors_the_linux_window(self):
         linux = (ROOT / 'tools/linux/PortableLauncherWindow.py').read_text()
         palette = dict(re.findall(r"(\w+)='(#[0-9a-f]{6})'", self.progress))
-        for name, css in (('Window', 'window { background: '), ('Title', '.title { color: '),
+        for name, css in (('Window', 'window { background: '), ('Text', '.status { color: '),
                           ('Version', '.version { color: '), ('Beta', '.beta { color: '),
-                          ('Play', '.play { background: ')):
+                          ('Play', '.play { background: '), ('Frame', '.frame { border: 1px solid '),
+                          ('Section', '.section { color: '), ('Ready', '.ready { color: '),
+                          ('Busy', '.busy { color: '), ('Offer', '.offer { color: '), ('Error', '.error { color: ')):
             with self.subTest(color=name):
                 self.assertIn(css + palette[name], linux)
         launcher = (WINDOWS / 'Player-Launcher.ps1').read_text()
-        self.assertIn("$title.Text = 'NEW HORIZONS'", launcher)
+        # Both draw the title over the package's text-free release artwork.
+        for text in ("'NEW HORIZONS'", "'VERSION TRACK'", "'launcher-banner.jpg'", "'New Horizons release artwork'"):
+            self.assertIn(text, launcher)
+        self.assertIn("'launcher-banner.jpg'", (ROOT / 'tools/linux/PortableReleaseLauncher.py').read_text())
+        self.assertIn("'NEW HORIZONS'", linux)
+        self.assertIn("'VERSION TRACK'", linux)
         for label in ("'Play'", "'Check for updates'", "'Install update'", "'Original game files'", '"What\'s new"'):
             self.assertIn(label, launcher)
             self.assertIn(label.strip('\'"'), linux)
+
+    def test_launcher_art_is_optional_and_never_blocks_the_window(self):
+        # The serif and the artwork come from the package; either may be missing or bad.
+        serif = self.look['Get-NHLookSerifFamily']
+        self.assertIn("'Mods\\vcmi\\Content\\Data\\'", serif)
+        self.assertIn('PrivateFontCollection', serif)
+        self.assertIn("'Georgia'", self.look['New-NHLookSerif'])
+        functions_ = functions((WINDOWS / 'Player-Launcher.ps1').read_text())
+        banner = functions_['Read-NHPlayerBanner']
+        for required in ('Assert-PlainPath $path', '-gt 4194304', '[Drawing.Image]::FromStream($stream, $false, $true)',
+                         "Write-NHLauncherLog ('Banner not shown: '", 'return $null'):
+            self.assertIn(required, banner)
+        for name in ('Write-NHPlayerBanner', 'Write-NHPlayerFrame'):
+            self.assertIn('} catch { Write-NHLookFault $_ } # Presentation only', functions_[name])
+        for name in ('Write-NHPlayButton', 'Write-NHLinkButton', 'Write-NHStatusDot', 'Write-NHDisabledButton'):
+            self.assertIn('} catch { Write-NHLookFault $_ } # Presentation only', self.look[name])
+        # The packaged artwork stays a small baseline JPEG both toolkits decode.
+        art = (ROOT / 'tools/launcher-art/launcher-banner.jpg').read_bytes()
+        self.assertEqual(art[:3], b'\xff\xd8\xff')
+        self.assertIn(b'\xff\xc0', art)
+        self.assertLessEqual(len(art), 256 * 1024)
+        # Test doubles without a status dot still work.
+        self.assertIn("if (-not $View.PSObject.Properties['Dot'] -or $null -eq $View.Dot) { return }",
+                      functions_['Set-NHPlayerTone'])
 
     def test_track_list_and_notes_scroll_bars_use_the_dark_theme(self):
         theme = self.look['Set-NHControlTheme']
@@ -114,6 +145,7 @@ class WindowsLauncherLookSourceTest(unittest.TestCase):
 
 @unittest.skipUnless(PS, 'Set NH_TEST_POWERSHELL for offline launcher checks')
 class WindowsLauncherLookPowerShellTest(unittest.TestCase):
+    # A cold Windows PowerShell start on a busy release runner has taken over 30 s.
     def test_native_calls_are_defined_in_memory_once_and_survive_reloading(self):
         with tempfile.TemporaryDirectory() as temporary:
             harness = Path(temporary) / 'look.ps1'
@@ -132,7 +164,7 @@ $methods=@($first.GetMethods() | Where-Object { $_.DeclaringType -eq $first } | 
 ''', encoding='ascii')
             result = subprocess.run([PS, '-NoProfile', '-NonInteractive', '-File', str(harness)],
                                     env=dict(os.environ, SOURCE=str(ROOT)), text=True, capture_output=True,
-                                    timeout=30, check=False)
+                                    timeout=180, check=False)
         self.assertEqual(result.returncode, 0, result.stderr + result.stdout)
         self.assertEqual(json.loads(result.stdout), {
             'methods': ['DwmSetWindowAttribute:True:True', 'SetProcessDPIAware:True:True', 'SetWindowTheme:True:True'],

@@ -57,6 +57,8 @@ class PortableLayoutTest(unittest.TestCase):
             self.assertEqual((frontend / name).read_bytes(), (helpers / name).read_bytes())
         self.assertEqual((frontend / 'CHANGELOG-New-Horizons.md').read_bytes(),
                          (repository / 'docs/NEW_HORIZONS_CHANGELOG.md').read_bytes())
+        self.assertEqual((frontend / 'launcher-banner.jpg').read_bytes(),
+                         (repository / 'tools/launcher-art/launcher-banner.jpg').read_bytes())
 
     def test_release_identity_records_the_dispatched_track_and_requires_it_for_tags(self):
         run = {'GITHUB_RUN_ID': '7', 'GITHUB_RUN_ATTEMPT': '1'}

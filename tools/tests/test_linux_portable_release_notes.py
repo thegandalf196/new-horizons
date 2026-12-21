@@ -197,7 +197,7 @@ class CheckNotesTest(unittest.TestCase):
         self.assertIn('Version 0.94.0 (installed)', composed)
 
     def test_check_worker_prints_offer_and_notes_only_when_asked(self):
-        def check(original, channel, notes=None):
+        def check(original, channel, notes=None, banners=None):
             notes.update({'0.92.7': 'Text', '0.92.6': None})
             return None
         with patch.object(launcher, 'check_release', side_effect=check), patch('builtins.print') as output:
@@ -210,11 +210,11 @@ class CheckNotesTest(unittest.TestCase):
     def test_bounded_notes_check_validates_its_child_response(self):
         response = json.dumps({'offer': {'version': '0.93.0'}, 'notes': {'0.93.0': 'Text', 'bad': 'x', '0.92.7': 5}})
         with patch.object(launcher, 'run_process', return_value=subprocess.CompletedProcess([], 0, response, '')) as owned:
-            offer, retained = launcher.check_release_notes_bounded(self.package, '0.92.7', threading.Event(), 'beta')
+            offer, retained, banner = launcher.check_release_notes_bounded(self.package, '0.92.7', threading.Event(), 'beta')
         command = owned.call_args.args[0]
         self.assertEqual(command[command.index('--notes-for') + 1:], ['0.92.7'])
         self.assertEqual(owned.call_args.kwargs['timeout'], launcher.CHECK_DEADLINE)
-        self.assertEqual((offer, retained), ({'version': '0.93.0'}, {'0.93.0': 'Text'}))
+        self.assertEqual((offer, retained, banner), ({'version': '0.93.0'}, {'0.93.0': 'Text'}, None))
         with patch.object(launcher, 'run_process', return_value=subprocess.CompletedProcess([], 0, 'null', '')):
             with self.assertRaises(ValueError):
                 launcher.check_release_notes_bounded(self.package, None)
@@ -240,7 +240,8 @@ class WindowNotesTest(unittest.TestCase):
         Window = self.desktop.LauncherWindow
         state = SimpleNamespace(busy=False, channel='stable', offer=None, original=self.package,
                                 packages={'stable': self.package, 'beta': None}, cancel=threading.Event(),
-                                fetched={'stable': None, 'beta': None}, status=Mock(), install=Mock(), shown=[])
+                                fetched={'stable': None, 'beta': None}, status=Mock(), install=Mock(), shown=[],
+                                fetch_banner=Mock())
         for name in ('notes_clicked', 'track_check', 'installed_version', 'checked'):
             setattr(state, name, getattr(Window, name).__get__(state))
         state.show_notes = lambda channel: state.shown.append(notes.compose(

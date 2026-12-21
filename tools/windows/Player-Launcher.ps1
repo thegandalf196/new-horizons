@@ -154,6 +154,8 @@ function Set-NHPlayerBusy($View, [bool]$Busy, [bool]$Checking = $false) {
         $null -ne $View.State.Runtime
     $View.Install.Enabled = -not $Busy -and $null -ne $View.State.Offer
     $View.Bar.Visible = $Busy
+    if ($Busy) { Set-NHPlayerTone $View 'busy' }
+    elseif ($View.PSObject.Properties['Dot'] -and $null -ne $View.Dot -and $View.Dot.Tag -ceq 'busy') { Set-NHPlayerTone $View 'ready' }
 }
 
 function Update-NHPlayerVersion($View) {
@@ -206,6 +208,7 @@ function Set-NHPlayerTrack($View, [string]$Original, [int]$Index) {
     } else {
         $View.Status.Text = 'Ready to play.'
     }
+    Set-NHPlayerTone $View 'ready'
     # An empty track looks for its first release.
     if ($null -eq $View.State.Runtime) { Invoke-NHPlayerUpdate $View $Original $false }
 }
@@ -214,6 +217,7 @@ function Complete-NHPlayerCheck($View, $Offer) {
     $beta = $View.State.Track -ceq 'beta'
     if ($null -ne $Offer -and (ConvertTo-NHReleaseVersion $Offer.version) -gt (Get-NHTrackBaseline $View)) {
         $View.State.Offer = $Offer
+        Set-NHPlayerTone $View 'offer'
         if ($beta) {
             $View.Status.Text = (Get-NHBetaName $Offer.version) + ' is available.'
         } else {
@@ -239,6 +243,7 @@ function Show-NHPlayerUpdateFailure($View, [string]$Operation, $Failure) {
     Write-NHLauncherLog ($Operation + ' failed: ' + (Format-NHLogError $Failure))
     # Play or closing the window stopped the check on purpose.
     if ($exception -is [OperationCanceledException]) { return }
+    Set-NHPlayerTone $View 'error'
     $hint = Get-NHLauncherLogHint
     if ($exception -is [TimeoutException]) { $View.Status.Text = $exception.Message + $hint; return }
     $message = ([string]$exception.Message).Trim()
@@ -353,9 +358,11 @@ function Invoke-NHPlayerGame($View, [bool]$Setup) {
         Write-NHLauncherLog ($kind + ' exited with code ' + $code + ' after ' + [int]$clock.Elapsed.TotalSeconds + ' s')
         $View.State.ExitCode = $code
         $View.Status.Text = if ($code -eq 0) { 'Ready to play.' } else { 'New Horizons exited with status ' + $code + '.' }
+        Set-NHPlayerTone $View $(if ($code -eq 0) { 'ready' } else { 'error' })
     } catch {
         Write-NHLauncherLog ('Could not start: ' + (Format-NHLogError $_))
         $View.Status.Text = 'Could not start: ' + $_.Exception.Message + (Get-NHLauncherLogHint)
+        Set-NHPlayerTone $View 'error'
         $View.State.ExitCode = 1
     } finally {
         if ($null -ne $process) { $process.Dispose() }
@@ -364,14 +371,20 @@ function Invoke-NHPlayerGame($View, [bool]$Setup) {
     }
 }
 
-function New-NHPlayerButton($Form, [string]$Text, [int]$X, [int]$Y, [int]$Width, [string]$Face = 'Button') {
+function New-NHPlayerButton($Form, [string]$Text, [int]$X, [int]$Y, [int]$Width, [int]$Height = 40) {
     $button = New-Object Windows.Forms.Button
     $button.Text = $Text
     $button.Location = New-Object Drawing.Point($X,$Y)
-    $button.Size = New-Object Drawing.Size($Width,36)
-    Set-NHButtonLook $button $Face
-    if ($Face -ceq 'Play') { $button.Font = New-Object Drawing.Font($Form.Font, [Drawing.FontStyle]::Bold) }
+    $button.Size = New-Object Drawing.Size($Width,$Height)
+    Set-NHButtonLook $button
     $Form.Controls.Add($button)
+    return $button
+}
+
+function New-NHPlayerLink($Form, [string]$Text, [int]$X, [int]$Y, [int]$Width) {
+    # A button drawn as an underlined text link: it keeps Tab, Enter and Space and its name.
+    $button = New-NHPlayerButton $Form $Text $X $Y $Width 26
+    Set-NHLinkButtonLook $button
     return $button
 }
 
@@ -380,30 +393,199 @@ function New-NHPlayerLabel($Form, [string]$Text, [int]$X, [int]$Y, [int]$Width, 
     $label.Location = New-Object Drawing.Point($X,$Y)
     $label.Size = New-Object Drawing.Size($Width,$Height)
     $label.TextAlign = 'MiddleLeft'
+    $label.UseCompatibleTextRendering = $true
+    $label.UseMnemonic = $false
     $label.Text = $Text
     $Form.Controls.Add($label)
     return $label
 }
 
-function New-NHPlayerTitle($Form) {
-    # The Linux launcher's serif title; Georgia ships with Windows 10 and 11.
-    $title = New-Object Windows.Forms.Label
-    $title.AutoSize = $true
-    $title.Location = New-Object Drawing.Point(18,16)
-    $title.Font = New-NHLookFont 'Georgia' 20 'Bold'
-    $title.ForeColor = Get-NHLookColor 'Title'
-    $title.UseMnemonic = $false
-    $title.Text = 'NEW HORIZONS'
-    $Form.Controls.Add($title)
+function Set-NHPlayerTone($View, [string]$Tone) {
+    # The status dot: green ready, amber working, gold for an update, red for a failure.
+    if (-not $View.PSObject.Properties['Dot'] -or $null -eq $View.Dot) { return }
+    try {
+        $View.Dot.Tag = $Tone
+        $View.Dot.ForeColor = Get-NHLookColor (@{ready='Ready';busy='Busy';offer='Offer';error='Error'}[$Tone])
+    } catch { Write-NHLookFault $_ } # Presentation only.
 }
 
-function New-NHPlayerTrack($Form, [string]$Track) {
+function Read-NHPlayerBanner([string]$CodeRoot) {
+    # The package's own text-free release artwork; $null keeps the plain dark backdrop.
+    try {
+        $path = Join-Path $CodeRoot 'launcher-banner.jpg'
+        if (-not [IO.File]::Exists($path)) { return $null }
+        Assert-PlainPath $path
+        $length = (New-Object IO.FileInfo($path)).Length
+        if ($length -le 0 -or $length -gt 4194304) { throw 'The banner file is too large.' }
+        $stream = New-Object IO.MemoryStream(,[IO.File]::ReadAllBytes($path))
+        try {
+            $image = [Drawing.Image]::FromStream($stream, $false, $true)
+            try {
+                if ($image.Width -lt 640 -or $image.Height -lt 320 -or $image.Width -gt 4096 -or $image.Height -gt 2048) {
+                    throw 'The banner has unexpected dimensions.'
+                }
+                return (New-Object Drawing.Bitmap($image))
+            } finally { $image.Dispose() }
+        } finally { $stream.Dispose() }
+    } catch { Write-NHLauncherLog ('Banner not shown: ' + $_.Exception.Message) }
+    return $null
+}
+
+function Write-NHPlayerBanner($Banner, $Paint) {
+    # The artwork cropped to fill the banner, darkened behind the text, and the gold title.
+    try {
+        $graphics = $Paint.Graphics
+        $graphics.SmoothingMode = 'AntiAlias'
+        $graphics.InterpolationMode = 'HighQualityBicubic'
+        $width = [single]$Banner.ClientSize.Width
+        $height = [single]$Banner.ClientSize.Height
+        if ($width -lt 8 -or $height -lt 8) { return }
+        $graphics.Clear((Get-NHLookColor 'Panel'))
+        $image = $Banner.Tag
+        if ($image -is [Drawing.Image]) {
+            $scale = [Math]::Max($width / $image.Width, $height / $image.Height)
+            $graphics.DrawImage($image, [single](($width - $image.Width * $scale) / 2),
+                [single](($height - $image.Height * $scale) / 2), [single]($image.Width * $scale), [single]($image.Height * $scale))
+        }
+        $shade = New-Object Drawing.RectangleF(0, ($height * 0.55), $width, ($height * 0.45 + 1))
+        $brush = New-Object Drawing.Drawing2D.LinearGradientBrush($shade, [Drawing.Color]::FromArgb(0, 13, 10, 8),
+            [Drawing.Color]::FromArgb(190, 13, 10, 8), [single]90)
+        try { $graphics.FillRectangle($brush, $shade) } finally { $brush.Dispose() }
+        $side = New-Object Drawing.RectangleF(0, 0, ($width * 0.66 + 1), $height)
+        $brush = New-Object Drawing.Drawing2D.LinearGradientBrush($side, [Drawing.Color]::Black, [Drawing.Color]::Black, [single]0)
+        try {
+            $blend = New-Object Drawing.Drawing2D.ColorBlend(4)
+            $blend.Colors = [Drawing.Color[]]@([Drawing.Color]::FromArgb(219, 10, 8, 5), [Drawing.Color]::FromArgb(158, 10, 8, 5),
+                [Drawing.Color]::FromArgb(46, 10, 8, 5), [Drawing.Color]::FromArgb(0, 10, 8, 5))
+            $blend.Positions = [single[]]@(0, 0.455, 0.788, 1)
+            $brush.InterpolationColors = $blend
+            $graphics.FillRectangle($brush, $side)
+        } finally { $brush.Dispose() }
+        $family = Get-NHLookSerifFamily $true
+        if ($null -eq $family) { $family = (New-NHLookFont 'Georgia' 12 'Bold').FontFamily }
+        $size = [single][Math]::Min($width / 15.5, $height / 7.6)
+        $left = [single]($width * 0.042)
+        $top = [single]($height * 0.16)
+        $path = New-Object Drawing.Drawing2D.GraphicsPath
+        $shadow = New-Object Drawing.Drawing2D.GraphicsPath
+        try {
+            $format = [Drawing.StringFormat]::GenericTypographic
+            $path.AddString('NEW HORIZONS', $family, [int][Drawing.FontStyle]::Bold, $size, (New-Object Drawing.PointF($left, $top)), $format)
+            $shadow.AddString('NEW HORIZONS', $family, [int][Drawing.FontStyle]::Bold, $size,
+                (New-Object Drawing.PointF(($left + 2), ($top + 3))), $format)
+            $dark = New-Object Drawing.SolidBrush([Drawing.Color]::FromArgb(166, 0, 0, 0))
+            try { $graphics.FillPath($dark, $shadow) } finally { $dark.Dispose() }
+            $ink = $path.GetBounds()
+            $gold = New-Object Drawing.Drawing2D.LinearGradientBrush((New-Object Drawing.RectangleF($ink.X, ($ink.Y - 1), $ink.Width, ($ink.Height + 2))),
+                [Drawing.Color]::Black, [Drawing.Color]::Black, [single]90)
+            try {
+                $blend = New-Object Drawing.Drawing2D.ColorBlend(4)
+                $blend.Colors = [Drawing.Color[]]@([Drawing.Color]::FromArgb(255, 241, 176), [Drawing.Color]::FromArgb(240, 196, 92),
+                    [Drawing.Color]::FromArgb(214, 156, 52), [Drawing.Color]::FromArgb(150, 88, 22))
+                $blend.Positions = [single[]]@(0, 0.45, 0.55, 1)
+                $gold.InterpolationColors = $blend
+                $graphics.FillPath($gold, $path)
+            } finally { $gold.Dispose() }
+            $edge = New-Object Drawing.Pen([Drawing.Color]::FromArgb(230, 38, 20, 5), [single]1.2)
+            try { $graphics.DrawPath($edge, $path) } finally { $edge.Dispose() }
+            # A thin gold rule with a diamond under the title.
+            $rule = [single]($ink.Bottom + 14)
+            $line = New-Object Drawing.RectangleF($left, ($rule - 1), ($ink.Right - $left + 1), 2)
+            $brush = New-Object Drawing.Drawing2D.LinearGradientBrush($line, [Drawing.Color]::Black, [Drawing.Color]::Black, [single]0)
+            try {
+                $blend = New-Object Drawing.Drawing2D.ColorBlend(4)
+                $blend.Colors = [Drawing.Color[]]@([Drawing.Color]::FromArgb(0, 204, 168, 97), [Drawing.Color]::FromArgb(217, 204, 168, 97),
+                    [Drawing.Color]::FromArgb(217, 204, 168, 97), [Drawing.Color]::FromArgb(0, 204, 168, 97))
+                $blend.Positions = [single[]]@(0, 0.15, 0.85, 1)
+                $brush.InterpolationColors = $blend
+                $pen = New-Object Drawing.Pen($brush, [single]1)
+                try { $graphics.DrawLine($pen, $left, $rule, $ink.Right, $rule) } finally { $pen.Dispose() }
+            } finally { $brush.Dispose() }
+            $middle = [single](($left + $ink.Right) / 2)
+            $diamond = [Drawing.PointF[]]@((New-Object Drawing.PointF($middle, ($rule - 5))), (New-Object Drawing.PointF(($middle + 5), $rule)),
+                (New-Object Drawing.PointF($middle, ($rule + 5))), (New-Object Drawing.PointF(($middle - 5), $rule)))
+            $fill = New-Object Drawing.SolidBrush((Get-NHLookColor 'Panel'))
+            $pen = New-Object Drawing.Pen((Get-NHLookColor 'Title'))
+            try { $graphics.FillPolygon($fill, $diamond); $graphics.DrawPolygon($pen, $diamond) } finally { $fill.Dispose(); $pen.Dispose() }
+        } finally { $path.Dispose(); $shadow.Dispose() }
+    } catch { Write-NHLookFault $_ } # Presentation only: the status text and controls stay usable.
+}
+
+function Write-NHPlayerFrame($Form, $Paint) {
+    # The thin gold frame of the window and the framed panel of controls.
+    try {
+        $graphics = $Paint.Graphics
+        $layout = $Form.Tag
+        if ($null -eq $layout) { return }
+        $size = $Form.ClientSize
+        $frame = New-Object Drawing.Pen((Get-NHLookColor 'Frame'))
+        $dark = New-Object Drawing.Pen([Drawing.Color]::FromArgb(70, 56, 36))
+        $fill = New-Object Drawing.SolidBrush((Get-NHLookColor 'Panel'))
+        try {
+            $graphics.DrawRectangle($frame, 3, 3, ($size.Width - 7), ($size.Height - 7))
+            $graphics.DrawRectangle($dark, 5, 5, ($size.Width - 11), ($size.Height - 11))
+            $panel = $layout.Panel.Panel
+            $graphics.FillRectangle($fill, $panel)
+            $graphics.DrawRectangle($frame, $panel.X, $panel.Y, $panel.Width, $panel.Height)
+            $graphics.DrawRectangle($dark, ($panel.X + 2), ($panel.Y + 2), ($panel.Width - 4), ($panel.Height - 4))
+            $divider = $layout.Panel.Divider
+            $graphics.DrawLine($dark, $divider.X, $divider.Y, $divider.X, $divider.Bottom)
+        } finally { $frame.Dispose(); $dark.Dispose(); $fill.Dispose() }
+    } catch { Write-NHLookFault $_ } # Presentation only.
+}
+
+function Get-NHPlayerLayout([single]$Scale) {
+    # 96-DPI layout of the Linux window: the banner, then the framed panel of controls.
+    # On a short screen the artwork is cropped so the controls stay visible.
+    $banner = 352
+    try {
+        $available = [int]([Windows.Forms.Screen]::PrimaryScreen.WorkingArea.Height / $Scale)
+        $banner = [Math]::Max(200, [Math]::Min(352, $available - 240))
+    } catch { }
+    $top = 7 + $banner + 11
+    return [PSCustomObject]@{Banner=$banner; Top=$top; Height=($top + 150 + 14); Panel=[PSCustomObject]@{
+        Panel=(New-Object Drawing.Rectangle(20, $top, 680, 150)); Divider=(New-Object Drawing.Rectangle(333, ($top + 16), 1, 118))}}
+}
+
+function New-NHPlayerBanner($Form, $Layout, [string]$CodeRoot) {
+    $banner = New-Object Windows.Forms.Panel
+    $banner.Location = New-Object Drawing.Point(7,7)
+    $banner.Size = New-Object Drawing.Size(706,$Layout.Banner)
+    $banner.BackColor = Get-NHLookColor 'Panel'
+    $banner.AccessibleRole = 'Graphic'
+    $banner.AccessibleName = 'New Horizons release artwork'
+    try { # Double buffering stops the artwork flickering behind the status text.
+        [Windows.Forms.Control].GetProperty('DoubleBuffered', [Reflection.BindingFlags]'Instance,NonPublic').SetValue($banner, $true, $null)
+    } catch { }
+    $banner.Tag = Read-NHPlayerBanner $CodeRoot
+    $banner.add_Paint({ param($sender, $e) Write-NHPlayerBanner $sender $e })
+    $banner.add_Disposed({ param($sender, $e) if ($sender.Tag -is [IDisposable]) { $sender.Tag.Dispose() } })
+    $Form.Controls.Add($banner)
+    return $banner
+}
+
+function New-NHPlayerOverlay($Banner, [string]$Text, [int]$X, [int]$Y, [int]$Width, [int]$Height, [single]$Size) {
+    # Text over the artwork: a transparent label paints the banner behind it.
+    $label = New-NHPlayerLabel $Banner $Text $X $Y $Width $Height
+    $label.BackColor = [Drawing.Color]::Transparent
+    $label.Font = New-NHLookSerif $Size
+    return $label
+}
+
+function New-NHPlayerTrack($Form, [string]$Track, [int]$Top) {
     # PowerShell names are case-insensitive: $track would be the [string] parameter $Track.
-    $null = New-NHPlayerLabel $Form 'Version track' 22 70 104 26
+    $heading = New-NHPlayerLabel $Form 'VERSION TRACK' 354 ($Top + 14) 300 20
+    $heading.Font = New-NHLookSerif 9
+    $heading.ForeColor = Get-NHLookColor 'Section'
+    $heading.BackColor = Get-NHLookColor 'Panel'
     $list = New-Object Windows.Forms.ComboBox
     Set-NHComboLook $list
-    $list.Location = New-Object Drawing.Point(132,71)
-    $list.Size = New-Object Drawing.Size(406,24)
+    $list.UseCompatibleTextRendering = $true
+    $list.Font = New-NHLookSerif 10
+    $list.ItemHeight = 24
+    $list.AccessibleName = 'Version track'
+    $list.Location = New-Object Drawing.Point(354,($Top + 38))
+    $list.Size = New-Object Drawing.Size(326,30)
     $null = $list.Items.Add('Stable')
     $null = $list.Items.Add('Beta (experimental, separate saves)')
     $list.SelectedIndex = [int]($Track -ceq 'beta')
@@ -412,41 +594,63 @@ function New-NHPlayerTrack($Form, [string]$Track) {
 }
 
 function New-NHPlayerView($Runtimes, [string]$CodeRoot, [string]$Own = 'stable', [string]$Opening = '') {
-    # Same rows as the Linux launcher: title, track, version and notes, a
-    # wrapping status, progress, then Play and the other actions two by two.
+    # The Linux launcher's window: release artwork with the title, status and version,
+    # then a framed panel with Play and its links beside the track and update buttons.
     # Opening is the selected track; Own, the package's, chooses game files for an empty track.
     if ($Opening -cne 'stable' -and $Opening -cne 'beta') { $Opening = $Own }
     Initialize-NHWindowsLook
+    $scale = [single]1
+    try { $screen = [Drawing.Graphics]::FromHwnd([IntPtr]::Zero); try { $scale = $screen.DpiY / 96 } finally { $screen.Dispose() } } catch { }
+    $layout = Get-NHPlayerLayout $scale
     $form = New-Object Windows.Forms.Form
-    Start-NHFormLook $form 560 336
+    Start-NHFormLook $form 720 $layout.Height
     $form.Text = 'New Horizons'
     $form.StartPosition = 'CenterScreen'
     $form.FormBorderStyle = 'FixedDialog'
     $form.MaximizeBox = $false
-    New-NHPlayerTitle $form
-    $track = New-NHPlayerTrack $form $Opening
-    $version = New-NHPlayerLabel $form '' 22 108 396 32
-    $notes = New-NHPlayerButton $form "What's new" 428 106 110
-    $status = New-NHPlayerLabel $form 'Ready to play.' 22 150 516 54
-    $status.TextAlign = 'TopLeft'
+    $form.Tag = $layout
+    $form.add_Paint({ param($sender, $e) Write-NHPlayerFrame $sender $e })
+    $banner = New-NHPlayerBanner $form $layout $CodeRoot
+    $bottom = $layout.Banner
+    $dot = New-NHPlayerOverlay $banner '' 30 ($bottom - 74) 14 20 11
+    $dot.AccessibleRole = 'None'
+    $dot.add_Paint({ param($sender, $e) Write-NHStatusDot $sender $e })
+    $status = New-NHPlayerOverlay $banner 'Ready to play.' 52 ($bottom - 146) 400 94 12
+    $status.TextAlign = 'BottomLeft'
     $status.AutoEllipsis = $true
+    $status.ForeColor = Get-NHLookColor 'Text'
+    $version = New-NHPlayerOverlay $banner '' 53 ($bottom - 50) 420 20 9.5
     $bar = New-Object Windows.Forms.ProgressBar
-    $bar.Location = New-Object Drawing.Point(22,208)
-    $bar.Size = New-Object Drawing.Size(516,12)
+    $bar.Location = New-Object Drawing.Point(55,($bottom - 24))
+    $bar.Size = New-Object Drawing.Size(220,10)
     $bar.Style = 'Marquee'
     $bar.MarqueeAnimationSpeed = 30
     $bar.Visible = $false
-    $form.Controls.Add($bar)
-    $view = [PSCustomObject]@{Form=$form;Version=$version;Status=$status;Bar=$bar;Track=$track;
-        Play=(New-NHPlayerButton $form 'Play' 22 232 253 'Play');
-        Check=(New-NHPlayerButton $form 'Check for updates' 285 232 253);
-        Install=(New-NHPlayerButton $form 'Install update' 22 278 253);
-        Assets=(New-NHPlayerButton $form 'Original game files' 285 278 253);
+    $banner.Controls.Add($bar)
+    $top = $layout.Top
+    $play = New-NHPlayerButton $form 'Play' 40 ($top + 18) 272 60
+    Set-NHPlayButtonLook $play
+    $notes = New-NHPlayerLink $form "What's new" 52 ($top + 92) 92
+    $separator = New-NHPlayerLabel $form '|' 148 ($top + 92) 12 26
+    $separator.ForeColor = Get-NHLookColor 'DisabledText'
+    $separator.BackColor = Get-NHLookColor 'Panel'
+    $separator.AccessibleRole = 'None'
+    $assets = New-NHPlayerLink $form 'Original game files' 162 ($top + 92) 148
+    $track = New-NHPlayerTrack $form $Opening $top
+    $view = [PSCustomObject]@{Form=$form;Banner=$banner;Dot=$dot;Version=$version;Status=$status;Bar=$bar;Track=$track;
+        Play=$play;
+        Check=(New-NHPlayerButton $form 'Check for updates' 354 ($top + 90) 158);
+        Install=(New-NHPlayerButton $form 'Install update' 522 ($top + 90) 158);
+        Assets=$assets;
         Notes=$notes;
         State=[PSCustomObject]@{Runtime=$Runtimes[$Opening];Offer=$null;Busy=$false;ExitCode=0;
             Track=$Opening;Own=$Own;Runtimes=$Runtimes;Code=$CodeRoot;Notes=@{};Checking=$false;PlayRequested=$false;
             CloseRequested=$false;Launches=0}}
     $view.Install.Enabled = $false
+    # Tab order follows the reading order: Play, its links, then the track and update buttons.
+    $order = 0
+    foreach ($control in @($play,$notes,$assets,$track,$view.Check,$view.Install)) { $control.TabIndex = $order++ }
+    Set-NHPlayerTone $view 'ready'
     Update-NHPlayerVersion $view
     Complete-NHFormLook $form
     # Focus Play, as the Linux window shows no selected text field.

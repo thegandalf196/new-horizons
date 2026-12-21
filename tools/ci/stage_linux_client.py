@@ -22,6 +22,8 @@ from stage_runtime_libraries import admit_runtime_libraries, relocate_runtime_ev
 PORTABLE_LAUNCHER_MODULES = ('PortableReleaseLauncher.py', 'PortableReleaseUpdate.py', 'PortableLauncherWindow.py',
                              'PortableLauncherProcess.py', 'PortableLauncherUpgrade.py', 'PortableReleaseNotes.py',
                              'PortableLauncherLog.py')
+# The release artwork the desktop launcher opens with (optional to the launcher; see NH_RELEASE_UPDATES.md).
+PORTABLE_LAUNCHER_ART = (('tools/launcher-art/launcher-banner.jpg', 'launcher-banner.jpg'),)
 # Player entry points and texts copied from the packaging revision as (source, package name).
 PLAYER_SUPPORT_FILES = (('tools/Play-New-Horizons.sh', 'Play-New-Horizons.sh'),
                         ('tools/new-horizons-launch.sh', 'new-horizons-launch.sh'),
@@ -100,6 +102,7 @@ def copy_player_files(root, package, revision, portable_updates):
     player_files = list(PLAYER_SUPPORT_FILES)
     if portable_updates:
         player_files.extend((f'tools/linux/{name}', name) for name in PORTABLE_LAUNCHER_MODULES)
+        player_files.extend(PORTABLE_LAUNCHER_ART)
     for source, name in player_files:
         data = subprocess.check_output(['git', '-C', str(root), 'show', revision + ':' + source])
         if (package / name).exists():
