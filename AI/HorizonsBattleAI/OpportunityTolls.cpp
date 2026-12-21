@@ -10,30 +10,35 @@
 #include "../../lib/battle/ReachabilityInfo.h"
 #include "../../lib/battle/Unit.h"
 #include <algorithm>
+#include <cstddef>
 #include <numeric>
+#include <vector>
 
 namespace horizonsCombat
 {
 OpportunityTolls::OpportunityTolls(const CPlayerBattleCallback & battle, const battle::Unit & mover, const ReachabilityInfo & reach)
-	: battle(battle)
+	: view(battle)
 	, mover(mover)
 	, reach(reach)
 {
-	free = !mover.getPosition().isAvailable() || newHorizonsOpportunityAttack::moverExempt(battle, mover, false);
-	if(free)
+	unstruck = !mover.getPosition().isAvailable() || newHorizonsOpportunityAttack::moverExempt(battle, mover, false);
+	if(unstruck)
 		return;
 	freeAcrossUnits = (reach.params.passThrough || reach.params.ghostWalk || reach.params.friendlyTransit.any())
 		&& newHorizonsOpportunityAttack::moverExempt(battle, mover, true);
 	for(const auto * unit : battle.battleAliveUnits())
 		if(unit && unit->unitId() != mover.unitId() && unit->getPosition().isAvailable())
+		{
+			auto & hexes = beside.emplace_back();
 			for(const auto hex : unit->getSurroundingHexes())
 				if(hex.isValid())
-					contact.set(hex.toInt());
+					hexes.set(hex.toInt());
+		}
 }
 
 const OpportunityToll & OpportunityTolls::to(BattleHex destination)
 {
-	if(free || !destination.isAvailable() || destination == mover.getPosition())
+	if(unstruck || !destination.isAvailable() || destination == mover.getPosition())
 		return nothing;
 	return way(destination).toll;
 }
@@ -60,7 +65,7 @@ const OpportunityTolls::Way & OpportunityTolls::way(BattleHex destination)
 	{
 		steps.push_back(hex);
 		hex = reach.predecessors[hex.toInt()];
-		if(!hex.isValid() || steps.size() > GameConstants::BFIELD_SIZE)
+		if(!hex.isValid() || steps.size() > static_cast<size_t>(GameConstants::BFIELD_SIZE))
 		{
 			asked.known = true; // No walk leads there: nothing to price.
 			return asked;
@@ -81,7 +86,7 @@ const OpportunityTolls::Way & OpportunityTolls::way(BattleHex destination)
 			reached.struck = ways[hex.toInt()].struck;
 		}
 		// A step out of a hex shared with another unit draws nothing, as on the server.
-		const auto * under = passesUnits ? battle.battleGetUnitByPos(hex, true) : nullptr;
+		const auto * under = passesUnits ? view.battleGetUnitByPos(hex, true) : nullptr;
 		if(!under || under->unitId() == mover.unitId())
 			for(const auto & [enemy, damage] : strikesOnLeaving(hex, *next))
 				if(std::find(reached.struck.begin(), reached.struck.end(), enemy) == reached.struck.end())
@@ -100,25 +105,33 @@ bool OpportunityTolls::crossesAnotherUnit(BattleHex destination) const
 {
 	BattleHexArray tiles;
 	const auto start = mover.getPosition();
-	for(BattleHex hex = destination; hex.isValid() && hex != start && tiles.size() < GameConstants::BFIELD_SIZE;
+	for(BattleHex hex = destination; hex.isValid() && hex != start && tiles.size() < static_cast<size_t>(GameConstants::BFIELD_SIZE);
 		hex = reach.predecessors[hex.toInt()])
 		tiles.insert(hex);
-	return newHorizonsOpportunityAttack::pathCrossesOccupiedHex(battle, mover, tiles);
+	return newHorizonsOpportunityAttack::pathCrossesOccupiedHex(view, mover, tiles);
 }
 
-const std::vector<OpportunityTolls::Strike> & OpportunityTolls::strikesOnLeaving(BattleHex from, BattleHex next)
+std::vector<OpportunityTolls::Strike> OpportunityTolls::strikesOnLeaving(BattleHex from, BattleHex next)
 {
-	auto & found = strikes[from.toInt()];
-	if(strikesKnown.test(from.toInt()))
-		return found;
-	strikesKnown.set(from.toInt());
+	// The units touched at the hex, one bit each; a field of more units than bits is asked every time.
+	const bool remembered = beside.size() <= 64;
+	uint64_t touched = 0;
 	const auto & footprint = mover.getHexes(from);
-	if(std::none_of(footprint.begin(), footprint.end(), [&](BattleHex hex) { return hex.isValid() && contact.test(hex.toInt()); }))
-		return found;
-	// Who strikes a step out of this hex does not depend on where the step leads.
-	for(const auto * enemy : newHorizonsOpportunityAttack::provokersOnLeave(battle, mover, from, next, {}, false))
+	for(size_t unit = 0; unit < beside.size(); ++unit)
+		if(std::any_of(footprint.begin(), footprint.end(), [&](BattleHex hex) { return hex.isValid() && beside[unit].test(hex.toInt()); }))
+			touched |= uint64_t(1) << (unit % 64);
+	if(touched == 0)
+		return {};
+	if(remembered)
+		for(const auto & known : strikes)
+			if(known.first == touched)
+				return known.second;
+	std::vector<Strike> found;
+	for(const auto * enemy : newHorizonsOpportunityAttack::provokersOnLeave(view, mover, from, next, {}, false))
 		if(enemy)
 			found.emplace_back(enemy->unitId(), blow(*enemy));
+	if(remembered)
+		strikes.emplace_back(touched, found);
 	return found;
 }
 
@@ -130,7 +143,7 @@ int64_t OpportunityTolls::blow(const battle::Unit & enemy)
 	// The strike the server makes: one blow at full strength that draws no retaliation.
 	BattleAttackInfo strike(&enemy, &mover, 0, false);
 	strike.preemptiveDamagePercent = 100;
-	const auto expected = battle.battleEstimateDamage(strike).damage;
+	const auto expected = view.battleEstimateDamage(strike).damage;
 	blows.emplace_back(enemy.unitId(), std::midpoint(expected.min, expected.max));
 	return blows.back().second;
 }

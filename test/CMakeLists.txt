@@ -814,6 +814,7 @@ set(test_SRCS
 		server/battles/NewHorizonsNaturalVenomTest.cpp
 		server/battles/NewHorizonsSurvivalOfTheFittestTest.cpp
 		battleAI/NewHorizonsBeastValuationsTest.cpp
+		battleAI/NewHorizonsOpportunityCostAITest.cpp
 		server/battles/NewHorizonsPatientStalkersTest.cpp
 		server/battles/NewHorizonsUnifiedActivationTest.cpp
 		server/battles/NewHorizonsRangeAndFocusMagicTest.cpp

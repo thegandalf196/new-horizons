@@ -4,6 +4,7 @@
 #include "../../lib/battle/BattleHex.h"
 #include <array>
 #include <bitset>
+#include <cstddef>
 #include <cstdint>
 #include <utility>
 #include <vector>
@@ -27,8 +28,9 @@ struct OpportunityToll
 
 /// Prices, for one activation, the way the server walks the mover to each hex: every step out
 /// of an enemy's reach draws that enemy's strike once (newHorizonsOpportunityAttack). A walker
-/// follows its predecessor chain; a flyer is struck only where it takes off. The strikes at a
-/// hex and each enemy's blow are found once and shared by every hex the choice loop asks about.
+/// follows its predecessor chain; a flyer is struck only where it takes off. Who strikes a step
+/// depends only on which units the mover touches before it, so the rule is asked once for each
+/// such group, and each enemy's blow is forecast once.
 class OpportunityTolls
 {
 public:
@@ -48,23 +50,23 @@ private:
 		OpportunityToll toll;
 	};
 
-	const std::vector<Strike> & strikesOnLeaving(BattleHex from, BattleHex next);
+	std::vector<Strike> strikesOnLeaving(BattleHex from, BattleHex next);
 	int64_t blow(const battle::Unit & enemy);
 	const Way & way(BattleHex destination);
 	bool crossesAnotherUnit(BattleHex destination) const;
 	OpportunityToll price(int64_t lost) const;
 
-	const CPlayerBattleCallback & battle;
+	const CPlayerBattleCallback & view;
 	const battle::Unit & mover;
 	const ReachabilityInfo & reach;
 	/// Nothing can strike: the mover ignores these attacks, or sheds its tail at the first one.
-	bool free = false;
+	bool unstruck = false;
 	/// Veiled Movement: a way that crosses another unit draws nothing.
 	bool freeAcrossUnits = false;
-	/// Hexes beside some other unit; a strike can only come where the mover touches one.
-	std::bitset<GameConstants::BFIELD_SIZE> contact;
-	std::array<std::vector<Strike>, GameConstants::BFIELD_SIZE> strikes;
-	std::bitset<GameConstants::BFIELD_SIZE> strikesKnown;
+	/// The hexes beside each other unit; a strike can only come where the mover touches one.
+	std::vector<std::bitset<GameConstants::BFIELD_SIZE>> beside;
+	/// The strikes drawn by a step, by the group of units touched before it.
+	std::vector<std::pair<uint64_t, std::vector<Strike>>> strikes;
 	std::vector<Strike> blows;
 	std::array<Way, GameConstants::BFIELD_SIZE> ways;
 	const OpportunityToll nothing;
