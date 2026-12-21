@@ -9,6 +9,7 @@
 #include "../../../lib/json/JsonNode.h"
 #include "../../../lib/modding/CModHandler.h"
 #include "../../../lib/serializer/CMemorySerializer.h"
+#include "../../../client/windows/BeastStatusPresentation.h"
 
 namespace
 {
@@ -75,9 +76,15 @@ TEST_F(NewHorizonsCaudalAutotomyTest, TheFirstProvokingMoveIsFreeAndSpendsTheTai
 	EXPECT_TRUE(newHorizonsOpportunityAttack::provokersOnLeave(*battle(), *lizards, BattleHex(6, 5), BattleHex(5, 5), {}, false).empty());
 	EXPECT_TRUE(newHorizonsOpportunityAttack::shedsTail(*battle(), *lizards, BattleHex(6, 5), BattleHex(5, 5), {}, false));
 
+	const auto ability = lizards->getBonus(Selector::typeSubtype(BonusType::BEAST_ABILITY,
+		beastAbility::subtypeFor(beastAbility::Ability::CAUDAL_AUTOTOMY)));
+	ASSERT_TRUE(ability);
+	EXPECT_EQ(beastStatusPresentation::abilityState(*lizards, *ability), "Ready.");
+
 	const auto before = lizards->getAvailableHealth();
 	ASSERT_TRUE(move(lizards, BattleHex(3, 5)));
 	EXPECT_EQ(lizards->getAvailableHealth(), before);
+	EXPECT_EQ(beastStatusPresentation::abilityState(*lizards, *ability), "Used this battle.") << "the card says so";
 	EXPECT_EQ(pikemen->opportunityAttacksUsed, 0);
 	EXPECT_GE(lizards->caudalAutotomyActivationSerial, 0);
 

@@ -93,6 +93,18 @@ std::optional<Row> clutch(const battle::Unit & unit)
 }
 }
 
+std::string abilityState(const battle::Unit & unit, const Bonus & ability)
+{
+	if(ability.type != BonusType::BEAST_ABILITY || ability.hidden)
+		return {};
+	if(ability.subtype == beastAbility::subtypeFor(beastAbility::Ability::CAUDAL_AUTOTOMY))
+		return hazardousBeasts::tailShed(unit) ? "Used this battle." : "Ready.";
+	if(ability.subtype == beastAbility::subtypeFor(beastAbility::Ability::OVIPOSITION) && hazardousBeasts::laysEggs(unit))
+		return "Hatched " + std::to_string(hazardousBeasts::hatched(unit)) + " of "
+			+ std::to_string(hazardousBeasts::hatchLimit(unit)) + " this battle.";
+	return {};
+}
+
 std::vector<Row> rows(const battle::Unit & unit)
 {
 	std::vector<Row> result;

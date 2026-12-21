@@ -59,6 +59,8 @@ DLL_LINKAGE bool laysEggs(const battle::Unit & wyverns);
 DLL_LINKAGE bool clutchPending(const battle::Unit & wyverns);
 /// Wyverns hatched from `wyverns` this battle.
 DLL_LINKAGE int64_t hatched(const battle::Unit & wyverns);
+/// The most Wyverns `wyverns` may hatch this battle (half its starting number, more with Prolific Brood).
+DLL_LINKAGE int64_t hatchLimit(const battle::Unit & wyverns);
 /// Wyverns the next hatching yields; 0 once the battle's limit is reached or without the ability.
 DLL_LINKAGE int64_t hatchCount(const battle::Unit & wyverns);
 /// The key of a brood's hidden `marker` record (Oviposition: the parent's unit id); none when
@@ -75,6 +77,9 @@ DLL_LINKAGE bool sameRecord(const Bonus & selected, const Bonus & candidate);
 DLL_LINKAGE Bonus clutchRecord(const battle::Unit & wyverns);
 DLL_LINKAGE Bonus hatchedRecord(const battle::Unit & wyverns, int64_t total);
 DLL_LINKAGE Bonus broodRecord(const battle::Unit & brood, beastAbility::Ability marker, uint32_t key);
+
+/// Caudal Autotomy: whether the stack has already shed its tail this battle.
+DLL_LINKAGE bool tailShed(const battle::Unit & lizardmen);
 
 /// Parasitism: a damaging melee hit by flies with the ability infests an organic enemy for the
 /// battle (Cure removes it). Each fly stack counts once, at most three. When infested creatures

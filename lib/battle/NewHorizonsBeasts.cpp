@@ -135,13 +135,17 @@ int64_t hatched(const battle::Unit & wyverns)
 	return recorded(wyverns, beastAbility::Ability::OVIPOSITION_HATCHED);
 }
 
+int64_t hatchLimit(const battle::Unit & wyverns)
+{
+	return beastAbility::scaled(wyverns, beastAbility::Ability::OVIPOSITION,
+		static_cast<int64_t>(wyverns.unitBaseAmount()) * OVIPOSITION_CAP_PERCENT) / 100;
+}
+
 int64_t hatchCount(const battle::Unit & wyverns)
 {
 	if(!laysEggs(wyverns))
 		return 0;
-	const int64_t limit = beastAbility::scaled(wyverns, beastAbility::Ability::OVIPOSITION,
-		static_cast<int64_t>(wyverns.unitBaseAmount()) * OVIPOSITION_CAP_PERCENT) / 100;
-	const int64_t room = limit - hatched(wyverns);
+	const int64_t room = hatchLimit(wyverns) - hatched(wyverns);
 	const int64_t growth = std::max<int64_t>(1, beastAbility::scaled(wyverns, beastAbility::Ability::OVIPOSITION,
 		static_cast<int64_t>(wyverns.getCount()) * OVIPOSITION_HATCH_PERCENT) / 100);
 	return std::clamp<int64_t>(growth, 0, std::max<int64_t>(0, room));
@@ -303,6 +307,12 @@ int64_t leechingDamage(const battle::Unit & unit)
 		return 0;
 	const int64_t flies = recorded(unit, beastAbility::Ability::PARASITISM_LEECH);
 	return std::min<int64_t>(flies, unit.getAvailableHealth() * LEECHING_CAP_PERCENT / 100);
+}
+
+bool tailShed(const battle::Unit & lizardmen)
+{
+	const auto * state = dynamic_cast<const battle::CUnitState *>(&lizardmen);
+	return state && state->caudalAutotomyActivationSerial >= 0;
 }
 
 bool naturalVenom(const battle::Unit & poisoner)

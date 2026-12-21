@@ -9,6 +9,7 @@
 
 class BattleInterface;
 class CButton;
+class CGStatusBar;
 class CLabel;
 class CMultiLineLabel;
 class CGHeroInstance;
@@ -18,6 +19,24 @@ namespace HeroCommandUI
 {
 std::string name(HeroCommand command);
 }
+
+/// Recessed leather panel of the Orders window, drawn with the hero window's bevel
+/// colours over the dialog leather. A titled panel is one Order's card: its name
+/// band and frame show whether the Order is ready, active or unavailable.
+class BattleOrderPanel final : public CIntObject
+{
+public:
+	enum class State { READY, ACTIVE, UNAVAILABLE };
+
+	BattleOrderPanel(const Rect & area, const std::string & title);
+	void setState(State next);
+	State getState() const { return state; }
+	void showAll(Canvas & to) override;
+
+private:
+	State state = State::READY;
+	std::shared_ptr<CLabel> titleLabel;
+};
 
 /// One authoritative hero action: an existing spell or an Order.
 class BattleHeroActionWindow final : public CWindowObject
@@ -32,6 +51,8 @@ class BattleHeroActionWindow final : public CWindowObject
 	std::shared_ptr<CLabel> state;
 	std::vector<std::shared_ptr<CIntObject>> labels;
 	std::vector<std::shared_ptr<CMultiLineLabel>> effectLabels;
+	std::vector<std::shared_ptr<BattleOrderPanel>> orderCards; // parallel to commands (Orders layout only)
+	std::shared_ptr<CGStatusBar> statusbar;
 
 	std::shared_ptr<BattleInterface> currentBattle() const;
 	void refresh();
