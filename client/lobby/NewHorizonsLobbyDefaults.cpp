@@ -90,6 +90,21 @@ void apply(const Values & values, ExtraOptionsInfo & info)
 		info.caravans = values.caravans;
 }
 
+void restoreBuiltIn(ExtraOptionsInfo & info)
+{
+	info.leadershipMode.reset();
+	info.neutralArmySizePercent.reset();
+	info.recruitmentGrowthPercent.reset();
+	info.governors.reset();
+	info.daysMarch.reset();
+	info.caravans.reset();
+}
+
+bool isBuiltIn(const ExtraOptionsInfo & info)
+{
+	return capture(info) == Values();
+}
+
 std::optional<Values> read(const JsonNode & stored)
 {
 	if(!stored.isStruct() || !stored["enabled"].isBool() || !stored["enabled"].Bool())

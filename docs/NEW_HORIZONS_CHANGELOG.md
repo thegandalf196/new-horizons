@@ -44,6 +44,8 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
   Saved games keep the mode they were started with.
 - The Leadership modes have new names: Off is now **Unlimited**, Soft is
   **Restrained** and Hard is **Capped**. The rules are unchanged.
+- The NH Options tab of the New Game screen has a **Restore defaults** button
+  that sets every NH option back to the game's default.
 - The ability cards of Hazardous Beasts open with a short line that fits the
   card; right-click shows the whole text.
 - Fortress's Tent, the Witch's Hut, is renamed **Mire Coven Lodge**, so it is

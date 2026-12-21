@@ -246,3 +246,30 @@ TEST(NewHorizonsLobbyDefaults, SettingsSchemaDeclaresEveryStoredOptionWithItsBui
 		EXPECT_EQ(declared["properties"][name]["default"], value) << name;
 	}
 }
+
+TEST(NewHorizonsLobbyDefaults, RestoringDefaultsDropsEveryRequestAndKeepsOtherTabs)
+{
+	ExtraOptionsInfo lobby;
+	lobby.cheatsAllowed = false;
+	lobby.unlimitedReplay = true;
+	EXPECT_TRUE(newHorizonsLobbyDefaults::isBuiltIn(lobby));
+	newHorizonsLobbyDefaults::apply(lobbyDefaultsTestValues(), lobby);
+	ASSERT_FALSE(newHorizonsLobbyDefaults::isBuiltIn(lobby));
+
+	newHorizonsLobbyDefaults::restoreBuiltIn(lobby);
+	// The single source: what the lobby reads after restoring is the built-in Values{}.
+	EXPECT_EQ(newHorizonsLobbyDefaults::capture(lobby), newHorizonsLobbyDefaults::Values());
+	EXPECT_TRUE(newHorizonsLobbyDefaults::isBuiltIn(lobby));
+	EXPECT_EQ(lobby.requestedLeadershipMode(), LeadershipMode::HARD) << "Capped is the default";
+	// No explicit request survives, so a map's own rule applies again.
+	EXPECT_FALSE(lobby.leadershipMode || lobby.neutralArmySizePercent || lobby.recruitmentGrowthPercent
+		|| lobby.governors || lobby.daysMarch || lobby.caravans);
+	EXPECT_FALSE(lobby.cheatsAllowed);
+	EXPECT_TRUE(lobby.unlimitedReplay);
+
+	// Explicit requests that equal the defaults read as built-in too: nothing to restore.
+	ExtraOptionsInfo explicitDefaults;
+	explicitDefaults.leadershipMode = LeadershipMode::HARD;
+	explicitDefaults.daysMarch = true;
+	EXPECT_TRUE(newHorizonsLobbyDefaults::isBuiltIn(explicitDefaults));
+}

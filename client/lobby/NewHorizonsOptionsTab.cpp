@@ -12,6 +12,8 @@
 #include "../CServerHandler.h"
 #include "../CPlayerInterface.h"
 #include "../GameInstance.h"
+#include "../render/Colors.h"
+#include "../widgets/Buttons.h"
 #include "../widgets/Images.h"
 #include "../../lib/CConfigHandler.h"
 #include "../../lib/GameLibrary.h"
@@ -137,6 +139,7 @@ void NewHorizonsOptionsTab::buildRows()
 	addCaravansRow();
 	// Not a match rule: the player's own default for the rows above. Keep it last.
 	addDefaultsRow();
+	addRestoreButton();
 }
 
 template<typename Row, typename Definition>
@@ -354,6 +357,20 @@ void NewHorizonsOptionsTab::addDefaultsRow()
 	defaultsRow->disable();
 }
 
+void NewHorizonsOptionsTab::addRestoreButton()
+{
+	OBJECT_CONSTRUCTION;
+	// Centred under the rows, a little apart from the "Use as default" checkbox.
+	constexpr int BUTTON_WIDTH = 190;
+	const Point origin(NewHorizonsOptionsRow::LEFT + (NewHorizonsOptionsRow::WIDTH - BUTTON_WIDTH) / 2, nextRowY + 8);
+	restoreButton = std::make_shared<CButton>(origin, AnimationPath::builtin("settingsWindow/button190"),
+		CButton::tooltipLocalized("vcmi.optionsTab.newHorizonsRestore"),
+		[]() { NewHorizonsOptionsRow::submit(newHorizonsLobbyDefaults::restoreBuiltIn); });
+	restoreButton->setTextOverlay(nhOptionsText("vcmi.optionsTab.newHorizonsRestore.hover"), FONT_SMALL, Colors::YELLOW);
+	// Like "Use as default": hidden where the options cannot be changed.
+	restoreButton->disable();
+}
+
 void NewHorizonsOptionsTab::synchronizeLobbyDefaults(const StartInfo & start)
 {
 	const auto step = lobbyDefaults.update(start.extraOptionsInfo, storedLobbyDefaults());
@@ -376,4 +393,7 @@ void NewHorizonsOptionsTab::recreate(bool campaign)
 	for(const auto & row : rows)
 		row->refresh(*start, editable);
 	defaultsRow->setEnabled(editable);
+	restoreButton->setEnabled(editable);
+	// Nothing to restore: the button stays visible but cannot be pressed.
+	restoreButton->block(newHorizonsLobbyDefaults::isBuiltIn(start->extraOptionsInfo));
 }

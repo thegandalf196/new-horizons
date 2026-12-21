@@ -20,7 +20,7 @@ class JsonNode;
 /// The stored node is `settings["newHorizons"]["lobbyDefaults"]`.
 ///
 /// To add a match rule: add its field to Values, then extend capture(), apply(),
-/// read() and write() here and the schema entry in config/schemas/settings.json.
+/// restoreBuiltIn(), read() and write() here and the schema entry in config/schemas/settings.json.
 namespace newHorizonsLobbyDefaults
 {
 /// Stored neutral army size meaning "keep the map/installed percentage".
@@ -48,6 +48,14 @@ Values capture(const ExtraOptionsInfo & info);
 /// Request `values` in `info`. Options that already read as wanted keep their
 /// request untouched, so a built-in default never becomes an explicit request.
 void apply(const Values & values, ExtraOptionsInfo & info);
+
+/// Drop every NH Options request, so each option reads as its built-in default
+/// (Values{}); a map's own authored rule applies again where the map has one.
+/// Options of the other lobby tabs stay as they are.
+void restoreBuiltIn(ExtraOptionsInfo & info);
+
+/// True when every NH option already reads as its built-in default.
+bool isBuiltIn(const ExtraOptionsInfo & info);
 
 /// The stored default, or nothing when the player keeps none. Each unknown,
 /// mistyped or out-of-range option falls back to its built-in default alone.
