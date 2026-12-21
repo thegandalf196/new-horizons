@@ -129,3 +129,29 @@ TEST_F(NewHorizonsOvipositionTest, OvipositionNeedsAdvancedAndProlificBroodHatch
 	EXPECT_EQ(beastAbility::potency(*wyverns, beastAbility::Ability::OVIPOSITION), 150);
 	EXPECT_EQ(hazardousBeasts::hatchCount(*wyverns), 15) << "15% of 100";
 }
+
+TEST_F(NewHorizonsOvipositionTest, ALoneWyvernCannotBreedAndItsCardSaysSo)
+{
+	ASSERT_NO_FATAL_FAILURE(arena(2));
+	auto * lone = place(BattleSide::ATTACKER, "core:wyvern", BattleHex(5, 5), 1, 100);
+	auto * pair = place(BattleSide::ATTACKER, "core:wyvern", BattleHex(5, 9), 2, 100);
+	ASSERT_TRUE(lone && pair);
+	const auto state = [](const CStack * stack)
+	{
+		const auto ability = stack->getBonus(Selector::typeSubtype(BonusType::BEAST_ABILITY,
+			beastAbility::subtypeFor(beastAbility::Ability::OVIPOSITION)));
+		return ability ? beastStatusPresentation::abilityState(*stack, *ability) : std::string();
+	};
+	const std::string tooFew = "Too few to breed: needs at least 2 Wyverns at the start of battle.";
+	EXPECT_EQ(hazardousBeasts::hatchLimit(*lone), 0);
+	EXPECT_EQ(state(lone), tooFew);
+	EXPECT_EQ(state(pair), "Hatched 0 of 1 this battle.");
+	ASSERT_NO_FATAL_FAILURE(hold(lone));
+	EXPECT_FALSE(hazardousBeasts::clutchPending(*lone)) << "no minimum hatch (owner decision)";
+
+	// Three quarters of one still rounds down to none.
+	ASSERT_NO_FATAL_FAILURE(selectPerk(attackerSideHero, BEASTS, BEASTS + ".healthySpecimens", MasteryLevel::BASIC));
+	ASSERT_NO_FATAL_FAILURE(selectPerk(attackerSideHero, BEASTS, BEASTS + ".prolificBrood", MasteryLevel::ADVANCED));
+	EXPECT_EQ(hazardousBeasts::hatchLimit(*lone), 0);
+	EXPECT_EQ(state(lone), tooFew);
+}

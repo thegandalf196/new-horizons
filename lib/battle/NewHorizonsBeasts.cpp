@@ -157,10 +157,22 @@ int64_t hatched(const battle::Unit & wyverns)
 	return recorded(wyverns, beastAbility::Ability::OVIPOSITION_HATCHED);
 }
 
+static int64_t hatchLimitFrom(const battle::Unit & wyverns, int64_t startingNumber)
+{
+	return beastAbility::scaled(wyverns, beastAbility::Ability::OVIPOSITION, startingNumber * OVIPOSITION_CAP_PERCENT) / 100;
+}
+
 int64_t hatchLimit(const battle::Unit & wyverns)
 {
-	return beastAbility::scaled(wyverns, beastAbility::Ability::OVIPOSITION,
-		static_cast<int64_t>(wyverns.unitBaseAmount()) * OVIPOSITION_CAP_PERCENT) / 100;
+	return hatchLimitFrom(wyverns, wyverns.unitBaseAmount());
+}
+
+int64_t smallestBreedingStack(const battle::Unit & wyverns)
+{
+	int64_t number = 1;
+	while(number < 100 && hatchLimitFrom(wyverns, number) < 1)
+		++number;
+	return number;
 }
 
 int64_t hatchCount(const battle::Unit & wyverns)

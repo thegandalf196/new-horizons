@@ -4561,7 +4561,7 @@
 						"status": "active",
 						"description": "Also: Basilisk petrification kills part of the stack, Gorgons grow deadlier with each death stare kill, and Wyverns breed while they Hold."
 					},
-					"details": "Living Stone (Basilisks and Greater Basilisks): when their petrification takes hold, floor(8 x Basilisks / the target's Health) creatures of the target die at once, at most 20% of the target stack, rounded up; their remains are destroyed. Death Incarnate (Gorgons and Mighty Gorgons): each creature a stack's death stare kills gives it +2% damage for the rest of the battle, up to +40%. Oviposition (Wyverns and Wyvern Monarchs): when a Wyvern stack Holds, 10% of it, at least 1, hatch at its next activation, up to half its starting number per battle. They form one new stack beside it, which cannot breed and leaves after the battle."
+					"details": "Living Stone (Basilisks and Greater Basilisks): when their petrification takes hold, floor(8 x Basilisks / the target's Health) creatures of the target die at once, at most 20% of the target stack, rounded up; their remains are destroyed. Death Incarnate (Gorgons and Mighty Gorgons): each creature a stack's death stare kills gives it +2% damage for the rest of the battle, up to +40%. Oviposition (Wyverns and Wyvern Monarchs): when a Wyvern stack Holds, 10% of it, at least 1, hatch at its next activation, at most half its starting number per battle, rounded down, so a single Wyvern cannot breed. They form one new stack beside it, which cannot breed and leaves after the battle."
 				},
 				"expert": {
 					"description": "Also: Hydras regenerate every wound that kills none of them.",
@@ -4890,7 +4890,7 @@
 						"status": "active",
 						"description": "Oviposition hatches 50% more Wyverns."
 					},
-					"details": "Oviposition hatches 15% of the Wyvern stack instead of 10%, up to three quarters of its starting number per battle.",
+					"details": "Oviposition hatches 15% of the Wyvern stack instead of 10%, at most three quarters of its starting number per battle, rounded down.",
 					"effects": {
 						"prolificBrood": {
 							"type": "BEAST_ABILITY",

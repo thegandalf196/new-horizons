@@ -9,6 +9,10 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 
 ## Unreleased
 
+- **A Wyvern stack too small to breed now says so.** Oviposition hatches at most
+  half the stack's starting number per battle, rounded down, so a single Wyvern
+  never hatches any. Its card now tells you that, and the Skill, perk and
+  ability descriptions state the limit. The rule itself is unchanged.
 - **Devour works when several stacks died on the same spot.** The Gnolls could
   be refused the corpse they aimed at when another one lay on the same hex,
   and a computer player's Gnolls then lost their action.

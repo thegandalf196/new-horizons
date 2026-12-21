@@ -793,6 +793,16 @@ class NewHorizonsPerkDataTest(unittest.TestCase):
         fittest = perks["new-horizons:bulwarkOfTheMire.survivalOfTheFittest"]
         self.assertIn("Creatures whose corpse was devoured still count.", fittest["description"])
 
+    def test_oviposition_texts_state_the_battle_limit(self):
+        card = next(line for line in (ROOT / "config" / "bonuses.json").read_text(encoding="utf-8").splitlines()
+                    if '"bonusSubtype.oviposition" : "{Oviposition}' in line)
+        self.assertIn("at most half the stack's starting number per battle, rounded down", card)
+        skill = self.rules["skills"]["new-horizons:bulwarkOfTheMire"]
+        self.assertIn("at most half its starting number per battle, rounded down",
+                      skill["ranks"]["advanced"]["details"])
+        prolific = next(perk for perk in skill["perks"] if perk["id"].endswith(".prolificBrood"))
+        self.assertIn("at most three quarters of its starting number per battle, rounded down", prolific["details"])
+
     def test_each_skill_has_ranked_effects_and_4_4_2_perks(self):
         all_perk_ids = []
         for skill_id, skill in self.rules["skills"].items():
