@@ -79,6 +79,13 @@ try {
         Assert-ViewCheck ($view.Discord.Text -ceq 'Discord' -and $view.Discord.TabIndex -eq 3) 'Discord is a named link after the other two'
         Assert-ViewCheck ($view.Notes.Right -le $view.Assets.Left -and $view.Assets.Right -le $view.Discord.Left -and
             $view.Discord.Right -le $view.Check.Left - 20) 'the three links fit under Play without overlapping'
+        $fits = $true
+        $probe = [Drawing.Graphics]::FromImage((New-Object Drawing.Bitmap(1, 1)))
+        foreach ($link in @($view.Notes, $view.Assets, $view.Discord)) {
+            if ($probe.MeasureString($link.Text, $link.Font).Width -gt $link.Width) { $fits = $false }
+        }
+        $probe.Dispose()
+        Assert-ViewCheck $fits 'each link is wide enough for its text on one line'
         Assert-ViewCheck ($script:NHDiscordInvite -ceq 'https://discord.gg/SqYw5DEvsf') 'the Discord invite is the fixed https address'
         Assert-ViewCheck ($view.Dot.Tag -ceq 'ready') 'the status dot starts ready'
         Assert-ViewCheck ($view.Version.Text -ceq 'Installed version: 0.94.2') 'the version line shows the installed version'

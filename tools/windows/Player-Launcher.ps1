@@ -405,6 +405,45 @@ function New-NHPlayerLink($Form, [string]$Text, [int]$X, [int]$Y, [int]$Width) {
     return $button
 }
 
+function Set-NHPlayerLinkRow($Links, $Separators, [int]$Left, [int]$Right) {
+    # Sizes each link to its measured text and spreads the row between Left and Right,
+    # so no label wraps whatever the font's real widths are on this system.
+    try {
+        $image = New-Object Drawing.Bitmap(1, 1)
+        $graphics = [Drawing.Graphics]::FromImage($image)
+        try {
+            $graphics.TextRenderingHint = 'AntiAliasGridFit'
+            $span = $Right - $Left
+            $gap = 12 * $Separators.Count
+            $size = [single]$Links[0].Font.SizeInPoints
+            $widths = @()
+            while ($true) {
+                $widths = @()
+                foreach ($link in $Links) {
+                    $font = New-Object Drawing.Font($link.Font.FontFamily, $size, [Drawing.FontStyle]::Underline)
+                    $widths += [int][Math]::Ceiling($graphics.MeasureString($link.Text, $font).Width) + 4
+                    $link.Font = $font
+                }
+                $total = ($widths | Measure-Object -Sum).Sum
+                if ($total + $gap -le $span -or $size -le 7) { break }
+                $size = [single]($size - 0.5)
+            }
+            $spare = [Math]::Max(0, $span - $total - $gap)
+            $between = 12 + [int][Math]::Floor($spare / [Math]::Max(1, $Separators.Count))
+            $x = $Left
+            for ($i = 0; $i -lt $Links.Count; $i++) {
+                $Links[$i].Left = $x
+                $Links[$i].Width = $widths[$i]
+                $x += $widths[$i]
+                if ($i -lt $Separators.Count) {
+                    $Separators[$i].Left = $x + [int](($between - $Separators[$i].Width) / 2)
+                    $x += $between
+                }
+            }
+        } finally { $graphics.Dispose(); $image.Dispose() }
+    } catch { Write-NHLookFault $_ } # Presentation only.
+}
+
 function New-NHPlayerLabel($Form, [string]$Text, [int]$X, [int]$Y, [int]$Width, [int]$Height) {
     $label = New-Object Windows.Forms.Label
     $label.Location = New-Object Drawing.Point($X,$Y)
@@ -650,13 +689,16 @@ function New-NHPlayerView($Runtimes, [string]$CodeRoot, [string]$Own = 'stable',
     $assets = New-NHPlayerLink $form 'Original game files' 124 ($top + 92) 130
     $discord = New-NHPlayerLink $form 'Discord' 266 ($top + 92) 58
     $discord.AccessibleDescription = 'Join the New Horizons Discord server in your browser'
+    $separators = @()
     foreach ($x in @(112, 254)) {
         $separator = New-NHPlayerLabel $form '|' $x ($top + 92) 12 26
         $separator.TextAlign = 'MiddleCenter'
         $separator.ForeColor = Get-NHLookColor 'DisabledText'
         $separator.BackColor = Get-NHLookColor 'Panel'
         $separator.AccessibleRole = 'None'
+        $separators += $separator
     }
+    Set-NHPlayerLinkRow @($notes, $assets, $discord) $separators 28 342
     $track = New-NHPlayerTrack $form $Opening $top
     $view = [PSCustomObject]@{Form=$form;Banner=$banner;Dot=$dot;Version=$version;Status=$status;Bar=$bar;Track=$track;
         Play=$play;
