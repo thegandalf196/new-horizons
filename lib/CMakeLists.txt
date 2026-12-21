@@ -156,6 +156,7 @@ set(lib_MAIN_SRCS
 	spells/effects/native/NativeSummon.cpp
 	spells/effects/native/NativeTimedSummons.cpp
 	spells/effects/native/NativeDemonSummon.cpp
+	spells/effects/native/NativeDevour.cpp
 	spells/effects/native/NativeReanimate.cpp
 	spells/effects/native/NativeSacrifice.cpp
 	spells/effects/native/NativeNatureHealth.cpp

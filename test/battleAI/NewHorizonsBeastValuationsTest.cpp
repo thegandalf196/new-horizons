@@ -8,6 +8,7 @@
 #include "../../lib/battle/BattleAttackInfo.h"
 #include "../../lib/battle/BeastAbility.h"
 #include "../../lib/battle/NewHorizonsBeasts.h"
+#include "../../lib/battle/resistance/DamageClassification.h"
 #include "../../lib/callback/AIFactory.h"
 #include "../../lib/callback/CBattleCallback.h"
 #include "../../lib/callback/CBattleGameInterface.h"
@@ -117,4 +118,42 @@ TEST_F(NewHorizonsBeastValuationsTest, UnthreatenedWyvernsHoldToLayEggsOnlyWhenT
 
 	attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode(BEASTS)), 1, ChangeValueMode::ABSOLUTE);
 	EXPECT_EQ(horizonsCombat::clutchValue(*wyverns), 0) << "Oviposition needs Advanced";
+}
+
+TEST_F(NewHorizonsBeastValuationsTest, WoundedGnollsDevourTheCorpseThatRestoresTheMost)
+{
+	ASSERT_NO_FATAL_FAILURE(arena(1));
+	auto * gnolls = place(BattleSide::ATTACKER, "core:gnoll", BattleHex(3, 5), 30, 100);
+	auto * small = place(BattleSide::DEFENDER, "core:pikeman", BattleHex(4, 4), 2, 80);
+	auto * large = place(BattleSide::DEFENDER, "core:pikeman", BattleHex(6, 5), 10, 70);
+	auto * far = place(BattleSide::DEFENDER, "core:pikeman", BattleHex(15, 9), 10, 10);
+	ASSERT_TRUE(gnolls && small && large && far);
+	ASSERT_NO_FATAL_FAILURE(beginCombat());
+	const auto wound = [this](CStack * victim, int creatures)
+	{
+		StacksInjured injury;
+		injury.battleID = battle()->getBattle()->getBattleID();
+		BattleStackAttacked hit;
+		hit.attackerID = victim->unitId();
+		hit.stackAttacked = victim->unitId();
+		hit.damageAmount = static_cast<int64_t>(creatures) * victim->getMaxHealth();
+		const battle::DamageContext context{battle::DamageClass::UNCLASSIFIED, battle::DamageOrigin::OTHER};
+		CStack::prepareAttacked(hit, gameHandler->getRandomGenerator(), victim->acquireState(),
+			battle::DamageKind::UNCLASSIFIED, false, false, battle::DamageProvenance::OTHER, nullptr, &context);
+		injury.stacks.push_back(hit);
+		gameHandler->sendAndApply(injury);
+	};
+	wound(small, 2);
+	wound(large, 10);
+	EXPECT_FALSE(horizonsCombat::devourChoice(*battle(), *gnolls).has_value()) << "nothing to regain yet";
+
+	wound(gnolls, 10);
+	EXPECT_GT(horizonsCombat::devourValue(*gnolls, *large), horizonsCombat::devourValue(*gnolls, *small));
+	const auto chosen = decide(gnolls);
+	ASSERT_TRUE(chosen);
+	EXPECT_EQ(chosen->actionType, EActionType::WALK_AND_CAST);
+	EXPECT_EQ(chosen->spell, SpellID(SpellID::decode(hazardousBeasts::DEVOUR_SPELL)));
+	const auto target = chosen->getTarget(battle());
+	ASSERT_EQ(target.size(), 2u);
+	EXPECT_EQ(target.at(1).hexValue, large->getPosition()) << "the larger corpse restores more";
 }

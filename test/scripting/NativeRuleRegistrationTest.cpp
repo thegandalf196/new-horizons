@@ -29,7 +29,8 @@ constexpr CatalogueFile catalogueFiles[] = {
 	{"config/scriptsCombat.json", "core", 15},
 	{"Mods/new-horizons/Content/config/scripts/cabirRepair.json", "new-horizons", 1},
 	{"Mods/new-horizons/Content/config/scripts/genieLuck.json", "new-horizons", 1},
-	{"Mods/new-horizons/Content/config/scripts/frostMantle.json", "new-horizons", 1}};
+	{"Mods/new-horizons/Content/config/scripts/frostMantle.json", "new-horizons", 1},
+	{"Mods/new-horizons/Content/config/scripts/devour.json", "new-horizons", 1}};
 
 ScriptKind declaredKind(const std::string & value)
 {
@@ -41,7 +42,7 @@ ScriptKind declaredKind(const std::string & value)
 
 // This reproduces ScriptHandler's description construction, without its resource
 // loader, text registration, identifier registration or global game library.
-// Opening the five source files with standard streams makes this executable on
+// Opening the six source files with standard streams makes this executable on
 // a source checkout without original Heroes III assets or a Lua runtime.
 std::vector<ScriptTypeDescription> loadShippedDescriptions()
 {
@@ -116,7 +117,7 @@ Coverage expectedCoverage()
 		"plagueStatus", "soulChainStatus", "shadowGift", "vampirism"})
 		expected.emplace(std::string("core:") + id, std::make_pair(ScriptKind::COMBAT_EVENT, std::string("combat/") + id));
 	expected.emplace("core:damageCalculator", std::make_pair(ScriptKind::DAMAGE_CALCULATOR, "damage/damageCalculator"));
-	for(const auto * id : {"cabirRepair", "genieLuck"})
+	for(const auto * id : {"cabirRepair", "genieLuck", "devour"})
 		expected.emplace(std::string("new-horizons:") + id, std::make_pair(ScriptKind::SPELL_EFFECT, std::string("spells/") + id));
 	expected.emplace("new-horizons:frostMantle", std::make_pair(ScriptKind::COMBAT_EVENT, "combat/frostMantle"));
 	return expected;
@@ -146,7 +147,7 @@ TEST(NativeRuleRegistrationTest, EveryShippedDefinitionInitializesAndCreatesItsD
 {
 	std::vector<ScriptTypeDescription> descriptions;
 	ASSERT_NO_THROW(descriptions = loadShippedDescriptions());
-	ASSERT_EQ(descriptions.size(), 58u);
+	ASSERT_EQ(descriptions.size(), 59u);
 	NativeScriptFactory factory;
 	Coverage actual;
 	std::array<size_t, 3> counts{};
@@ -164,7 +165,7 @@ TEST(NativeRuleRegistrationTest, EveryShippedDefinitionInitializesAndCreatesItsD
 		ASSERT_NO_FATAL_FAILURE(expectCreation(factory, description));
 	}
 	EXPECT_EQ(actual, expectedCoverage());
-	EXPECT_EQ(counts[static_cast<size_t>(ScriptKind::SPELL_EFFECT)], 42u);
+	EXPECT_EQ(counts[static_cast<size_t>(ScriptKind::SPELL_EFFECT)], 43u);
 	EXPECT_EQ(counts[static_cast<size_t>(ScriptKind::COMBAT_EVENT)], 15u);
 	EXPECT_EQ(counts[static_cast<size_t>(ScriptKind::DAMAGE_CALCULATOR)], 1u);
 	const std::set<std::string> expectedPatched{"core:timed", "core:deathStare", "core:damageCalculator"};

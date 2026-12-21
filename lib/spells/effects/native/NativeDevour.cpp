@@ -1,0 +1,107 @@
+/* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
+#include "StdInc.h"
+#include "UnitEffect.h"
+#include "StatusHelpers.h"
+#include "../../ISpellMechanics.h"
+#include "../../../battle/CBattleInfoCallback.h"
+#include "../../../battle/NewHorizonsBeasts.h"
+#include "../../../battle/Unit.h"
+#include "../../../GameLibrary.h"
+#include "../../../CCreatureHandler.h"
+#include "../../../scripting/ScriptTypeDescription.h"
+#include "../../../texts/MetaString.h"
+
+namespace spells::effects::native
+{
+namespace
+{
+/// Cannibalism's action: the casting Gnolls eat one organic corpse (hazardousBeasts::devourGain)
+/// and the corpse leaves the battlefield, like the bodies Pit Lords turn into demons.
+class Devour final : public UnitEffect
+{
+	static const battle::Unit * gnolls(const Mechanics * mechanics)
+	{
+		const auto * caster = mechanics->getUnitCaster();
+		return caster && caster->alive() ? caster : nullptr;
+	}
+	bool targetValid(const Mechanics * mechanics, const Target & target) const
+	{
+		return target.size() == 1 && isValidTarget(mechanics, target.front().unitValue);
+	}
+protected:
+	bool isValidTarget(const Mechanics * mechanics, const battle::Unit * unit) const override
+	{
+		const auto * eater = gnolls(mechanics);
+		return eater && unit && hazardousBeasts::devourable(*mechanics->battle(), *unit)
+			&& hazardousBeasts::devourGain(*eater, *unit).health > 0;
+	}
+public:
+	bool applicableGeneral(Problem & problem, const Mechanics * mechanics) const override
+	{
+		if(!gnolls(mechanics))
+			return status::reject(mechanics, &problem);
+		const auto corpses = mechanics->battle()->battleGetUnitsIf([](const battle::Unit * unit) { return unit->isDead(); });
+		for(const auto * corpse : corpses)
+			if(isValidTarget(mechanics, corpse))
+				return true;
+		return status::reject(mechanics, &problem);
+	}
+	bool applicableTarget(Problem & problem, const Mechanics * mechanics, const Target & target) const override
+	{
+		return targetValid(mechanics, target) || status::reject(mechanics, &problem);
+	}
+	Target transformTarget(const Mechanics *, const Target & aim, const Target &) const override
+	{
+		return aim.size() == 1 && aim.front().unitValue ? aim : Target{};
+	}
+	SpellEffectValue getHealthChange(const Mechanics * mechanics, const Target & target) const override
+	{
+		SpellEffectValue result;
+		if(!targetValid(mechanics, target))
+			return result;
+		const auto * eater = gnolls(mechanics);
+		const auto gain = hazardousBeasts::devourGain(*eater, *target.front().unitValue);
+		result.hpDelta = gain.health;
+		result.unitsDelta = gain.returned;
+		result.unitType = eater->creatureId().toEntity(LIBRARY);
+		return result;
+	}
+	void apply(ServerCallback * server, const Mechanics * mechanics, const Target & target) const override
+	{
+		if(!targetValid(mechanics, target))
+			return;
+		const auto * eater = gnolls(mechanics);
+		const auto * corpse = target.front().unitValue;
+		const nativeEvents::Context context{*server, *mechanics->battle(), nullptr, nullptr, parameters, {}};
+		const int32_t before = eater->getCount();
+		const auto [healed, restored] = nativeEvents::heal(context, *eater,
+			hazardousBeasts::devourHealth(*eater, *corpse), EHealLevel::RESURRECT, EHealPower::PERMANENT);
+		nativeEvents::removeUnit(context, *corpse);
+
+		MetaString line;
+		line.appendRawString(before == 1 ? "Cannibalism: %s devours the fallen %s and regains " : "Cannibalism: %s devour the fallen %s and regain ");
+		eater->addNameReplacement(line, before);
+		corpse->addNameReplacement(line, 2);
+		line.appendNumber(healed);
+		line.appendRawString(" Health");
+		if(restored > 0)
+		{
+			line.appendRawString(", ");
+			line.appendNumber(restored);
+			line.appendRawString(" of them back on their feet");
+		}
+		line.appendRawString(".");
+		nativeEvents::log(context, line);
+	}
+};
+}
+}
+
+namespace nativeSpells
+{
+std::shared_ptr<spells::effects::Effect> createDevourEffect(const std::string & path)
+{
+	if(path == "spells/devour") return std::make_shared<spells::effects::native::Devour>();
+	return {};
+}
+}

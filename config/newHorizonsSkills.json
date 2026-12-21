@@ -1772,7 +1772,7 @@
 			"magic": 0
 		},
 		"basic": {
-			"description": "Gnolls feed on the fallen, Lizardmen shed their tails to escape once, and Dragon Flies infest their prey.",
+			"description": "Gnolls devour the fallen, Lizardmen shed their tails to escape once, and Dragon Flies infest their prey.",
 			"images": {
 				"small": "NH_hazardousBeasts_rankart_v1_basic_small.png",
 				"medium": "NH_hazardousBeasts_rankart_v1_basic_medium.png",
@@ -1784,6 +1784,31 @@
 					"type": "BEAST_ABILITY",
 					"subtype": "cannibalism",
 					"val": 100,
+					"valueType": "BASE_NUMBER",
+					"limiters": [
+						{
+							"type": "CREATURE_TYPE_LIMITER",
+							"creature": "gnoll",
+							"includeUpgrades": true
+						}
+					]
+				},
+				"devourAction": {
+					"type": "ADJACENT_SPELLCASTER",
+					"subtype": "new-horizons:devour",
+					"val": 0,
+					"valueType": "BASE_NUMBER",
+					"limiters": [
+						{
+							"type": "CREATURE_TYPE_LIMITER",
+							"creature": "gnoll",
+							"includeUpgrades": true
+						}
+					]
+				},
+				"devourUses": {
+					"type": "CASTS",
+					"val": 99,
 					"valueType": "BASE_NUMBER",
 					"limiters": [
 						{
@@ -1841,6 +1866,31 @@
 					"type": "BEAST_ABILITY",
 					"subtype": "cannibalism",
 					"val": 100,
+					"valueType": "BASE_NUMBER",
+					"limiters": [
+						{
+							"type": "CREATURE_TYPE_LIMITER",
+							"creature": "gnoll",
+							"includeUpgrades": true
+						}
+					]
+				},
+				"devourAction": {
+					"type": "ADJACENT_SPELLCASTER",
+					"subtype": "new-horizons:devour",
+					"val": 0,
+					"valueType": "BASE_NUMBER",
+					"limiters": [
+						{
+							"type": "CREATURE_TYPE_LIMITER",
+							"creature": "gnoll",
+							"includeUpgrades": true
+						}
+					]
+				},
+				"devourUses": {
+					"type": "CASTS",
+					"val": 99,
 					"valueType": "BASE_NUMBER",
 					"limiters": [
 						{
@@ -1937,6 +1987,31 @@
 					"type": "BEAST_ABILITY",
 					"subtype": "cannibalism",
 					"val": 100,
+					"valueType": "BASE_NUMBER",
+					"limiters": [
+						{
+							"type": "CREATURE_TYPE_LIMITER",
+							"creature": "gnoll",
+							"includeUpgrades": true
+						}
+					]
+				},
+				"devourAction": {
+					"type": "ADJACENT_SPELLCASTER",
+					"subtype": "new-horizons:devour",
+					"val": 0,
+					"valueType": "BASE_NUMBER",
+					"limiters": [
+						{
+							"type": "CREATURE_TYPE_LIMITER",
+							"creature": "gnoll",
+							"includeUpgrades": true
+						}
+					]
+				},
+				"devourUses": {
+					"type": "CASTS",
+					"val": 99,
 					"valueType": "BASE_NUMBER",
 					"limiters": [
 						{

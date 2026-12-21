@@ -6,6 +6,14 @@
 #include "../../lib/battle/BeastAbility.h"
 #include "../../lib/battle/NewHorizonsBeasts.h"
 #include "../../lib/battle/Unit.h"
+#include "../../lib/CStack.h"
+#include "../../lib/battle/BattleMovementQuery.h"
+#include "../../lib/battle/CPlayerBattleCallback.h"
+#include "../../lib/battle/NewHorizonsPuppetMaster.h"
+#include "../../lib/spells/CSpell.h"
+#include "../../lib/spells/CSpellHandler.h"
+#include "../../lib/spells/ISpellMechanics.h"
+#include "../../lib/GameLibrary.h"
 
 namespace
 {
@@ -51,4 +59,50 @@ double horizonsCombat::clutchValue(const battle::Unit & wyverns)
 	const auto count = hazardousBeasts::hatchCount(wyverns);
 	// The brood leaves after the battle, so it is worth half of a lasting stack.
 	return count > 0 ? 0.5 * healthValue(wyverns, static_cast<double>(count) * wyverns.getMaxHealth()) : 0;
+}
+
+double horizonsCombat::devourValue(const battle::Unit & gnolls, const battle::Unit & corpse)
+{
+	const auto gain = hazardousBeasts::devourGain(gnolls, corpse);
+	return gain.health > 0 ? healthValue(gnolls, static_cast<double>(gain.health)) : 0;
+}
+
+std::optional<std::pair<BattleAction, double>> horizonsCombat::devourChoice(const CBattleInfoCallback & battle, const CStack & gnolls)
+{
+	const auto ability = gnolls.getBonus(Selector::type()(BonusType::ADJACENT_SPELLCASTER));
+	if(!ability || !gnolls.canCast() || hazardousBeasts::hunger(gnolls) <= 0)
+		return std::nullopt;
+	const auto spellID = ability->subtype.as<SpellID>();
+	const auto * spell = spellID.hasValue() ? spellID.toSpell() : nullptr;
+	if(!spell || spell->getJsonKey() != hazardousBeasts::DEVOUR_SPELL)
+		return std::nullopt;
+	newHorizonsPuppetMaster::ActionControllerCaster caster(&gnolls, battle.battleGetActionController(&gnolls));
+	spells::BattleCast cast(&battle, &caster, spells::Mode::CREATURE_ACTIVE, spell);
+	cast.setSpellLevel(std::max(0, ability->val));
+	const auto mechanics = spell->battleMechanics(&cast);
+	const auto available = battle::availableMovementActionHexes(battle, gnolls);
+	std::optional<std::pair<BattleAction, double>> best;
+	for(const auto * corpse : battle.battleGetUnitsIf([](const battle::Unit * unit) { return unit->isDead(); }))
+	{
+		const double value = devourValue(gnolls, *corpse);
+		if(value <= 0 || (best && value <= best->second) || !mechanics->canBeCastAt({battle::Destination(corpse)}))
+			continue;
+		// Eat in place when already beside it; otherwise walk the shortest way there.
+		BattleHex from;
+		for(int direction = 0; direction < 8; ++direction)
+		{
+			const auto side = static_cast<BattleHex::EDir>(direction);
+			if(!battle.battleCanAttackHex(available, &gnolls, corpse->getPosition(), side))
+				continue;
+			const auto hex = battle.fromWhichHexAttack(&gnolls, corpse->getPosition(), side, false);
+			if(!hex.isValid() || (hex != gnolls.getPosition() && !available.contains(hex)))
+				continue;
+			if(!from.isValid() || hex == gnolls.getPosition()
+				|| (from != gnolls.getPosition() && BattleHex::getDistance(gnolls.getPosition(), hex) < BattleHex::getDistance(gnolls.getPosition(), from)))
+				from = hex;
+		}
+		if(from.isValid())
+			best = std::make_pair(BattleAction::makeWalkAndCast(&gnolls, from, corpse, spellID), value);
+	}
+	return best;
 }

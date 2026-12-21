@@ -13,7 +13,6 @@ class CGameHandler;
 /// Deaths the Handling of Hazardous Beasts abilities feed on. A damage packet is watched before
 /// it applies (the counts of the stacks it hits) and read after (who died); the abilities' records
 /// are then written as ordinary effect packets, so they need no unit field and save as bonuses.
-/// Cannibalism: adjacent Gnolls eat a share of the organic fallen (hazardousBeasts::feastShare).
 /// Parasitism: an infested stack's dead fill its pool of flies (hazardousBeasts::parasitePoolShare),
 /// counting the hit that infests it; that hit and a refused fourth stack are written to the battle log.
 namespace battleBeastCasualties

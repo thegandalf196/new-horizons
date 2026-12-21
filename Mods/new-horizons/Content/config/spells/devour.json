@@ -1,0 +1,43 @@
+{
+	"devour": {
+		"name": "Devour",
+		"type": "ability",
+		"school": {},
+		"level": 0,
+		"power": 0,
+		"defaultGainChance": 0,
+		"gainChance": {},
+		"targetType": "CREATURE",
+		"graphics": {
+			"iconEffect": "NH_ability_cannibalism.png"
+		},
+		"animation": {
+			"affect": [{ "defName": "C01SPE0", "transparency": 0.5 }]
+		},
+		"sounds": {
+			"cast": "SACRIF1"
+		},
+		"levels": {
+			"base": {
+				"range": "0",
+				"description": "The Gnolls devour the corpse of an organic stack, friend or foe, next to them or after walking next to it. They regain 30% of the dead stack's Health, 45% with Frenzied Appetite: first the top Gnoll's wounds, then fallen Gnolls, never above the battle-start count. The corpse is consumed and cannot be devoured, raised or resurrected again.",
+				"cost": 0,
+				"power": 0,
+				"targetModifier": { "smart": true },
+				"battleEffects": {
+					"devour": { "type": "new-horizons:devour" }
+				}
+			},
+			"none": {},
+			"basic": {},
+			"advanced": {},
+			"expert": {}
+		},
+		"flags": {
+			"positive": true,
+			"nonMagical": true,
+			"special": true
+		},
+		"targetCondition": {}
+	}
+}

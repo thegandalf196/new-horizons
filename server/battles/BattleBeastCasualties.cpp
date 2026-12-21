@@ -20,8 +20,7 @@ bool anyBeastWatching(const BattleInfo & battle, const battle::Unit * striker)
 		return true;
 	return !battle.battleGetUnitsIf([](const battle::Unit * unit)
 	{
-		return unit->alive() && (beastAbility::has(*unit, beastAbility::Ability::CANNIBALISM)
-			|| hazardousBeasts::infestingStacks(*unit) > 0);
+		return unit->alive() && hazardousBeasts::infestingStacks(*unit) > 0;
 	}).empty();
 }
 
@@ -132,32 +131,6 @@ void record(CGameHandler & handler, const std::vector<Watched> & watched)
 		return;
 	for(const auto & entry : watched)
 		logInfestation(handler, *battle, entry);
-	std::map<uint32_t, int64_t> eaten;
-	for(const auto & entry : watched)
-	{
-		const auto * dead = battle->battleGetStackByID(entry.unit, false);
-		if(!dead)
-			continue;
-		const int64_t deaths = entry.countBefore - (dead->alive() ? dead->getCount() : 0);
-		if(deaths <= 0)
-			continue;
-		for(const auto * gnolls : battle->battleGetUnitsIf([](const battle::Unit * unit) { return unit->alive(); }))
-			if(const auto share = hazardousBeasts::feastShare(*gnolls, *dead, deaths); share > 0)
-				eaten[gnolls->unitId()] += share;
-	}
 	recordParasites(handler, *battle, watched);
-	if(eaten.empty())
-		return;
-	SetStackEffect feasts;
-	feasts.battleID = watched.front().battle;
-	for(const auto & [id, share] : eaten)
-	{
-		const auto * gnolls = battle->battleGetUnitByID(id);
-		const auto held = hazardousBeasts::feast(*gnolls);
-		if(held > 0)
-			feasts.toRemove.push_back({id, {hazardousBeasts::feastRecord(*gnolls, held)}});
-		feasts.toAdd.push_back({id, {hazardousBeasts::feastRecord(*gnolls, held + share)}});
-	}
-	handler.sendAndApply(feasts);
 }
 }

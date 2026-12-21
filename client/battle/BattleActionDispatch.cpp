@@ -17,12 +17,14 @@
 #include "../GameInstance.h"
 #include "../gui/CursorHandler.h"
 #include "../gui/WindowHandler.h"
+#include "../windows/BeastStatusPresentation.h"
 #include "../windows/CCreatureWindow.h"
 
 #include "../../lib/CStack.h"
 #include "../../lib/GameLibrary.h"
 #include "../../lib/battle/BattleAction.h"
 #include "../../lib/battle/BattleMovementQuery.h"
+#include "../../lib/battle/NewHorizonsBeasts.h"
 #include "../../lib/battle/CPlayerBattleCallback.h"
 #include "../../lib/battle/PossiblePlayerBattleAction.h"
 #include "../../lib/callback/CCallback.h"
@@ -276,6 +278,9 @@ std::string BattleActionsController::actionGetStatusMessage(PossiblePlayerBattle
 		{
 			const CSpell * spell = getStackSpellToCast(targetHex);
 			assert(spell);
+
+			if(spell->getJsonKey() == hazardousBeasts::DEVOUR_SPELL && owner.stacksController->getActiveStack())
+				return beastStatusPresentation::devourText(*owner.stacksController->getActiveStack(), *targetStack);
 
 			auto spellEffectValue =
 					owner.getBattle()->getSpellEffectValue(spell, getCurrentSpellcaster(), getCurrentCastMode(), targetHex);

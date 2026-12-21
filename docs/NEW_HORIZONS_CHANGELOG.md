@@ -16,10 +16,18 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
   and when a fourth fly stack is refused. The infested dead now give 30% of
   their Health per infesting stack (was 10%), and the creatures the
   infesting hit itself kills count.
-- Gnolls with an undigested feast and Wyverns with a clutch about to hatch
-  show it on their creature cards. In battle, Caudal Autotomy's card says
-  whether the tail is ready or used, and Oviposition's how many Wyverns have
-  hatched of the battle's limit.
+- **Cannibalism is an action.** On their turn Gnolls can devour the corpse
+  of an organic stack, friend or foe, next to them or after walking next
+  to it (the move provokes attacks of opportunity as usual). They regain
+  30% of the dead stack's Health, 45% with Frenzied Appetite: first the top
+  Gnoll's wounds, then fallen Gnolls, never above their starting number.
+  The corpse is consumed, so it cannot be devoured, raised or resurrected
+  again. Hovering a corpse shows what devouring it restores. The passive
+  feast at the next activation is gone.
+- Wyverns with a clutch about to hatch show it on their creature cards. In
+  battle, Caudal Autotomy's card says whether the tail is ready or used,
+  Oviposition's how many Wyverns have hatched of the battle's limit, and
+  Cannibalism's whether the Gnolls have anything to regain.
 
 ## 0.94.2 — Released 2026-12-21
 

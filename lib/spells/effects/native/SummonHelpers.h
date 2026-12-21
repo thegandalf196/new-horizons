@@ -64,6 +64,7 @@ std::shared_ptr<spells::effects::Effect> createPhantomArmyEffect(const std::stri
 std::shared_ptr<spells::effects::Effect> createSummonEffect(const std::string &);
 std::shared_ptr<spells::effects::Effect> createTimedSummonEffect(const std::string &);
 std::shared_ptr<spells::effects::Effect> createDemonSummonEffect(const std::string &);
+std::shared_ptr<spells::effects::Effect> createDevourEffect(const std::string &);
 std::shared_ptr<spells::effects::Effect> createReanimateEffect(const std::string &);
 std::shared_ptr<spells::effects::Effect> createSacrificeEffect(const std::string &);
 std::shared_ptr<spells::effects::Effect> createNatureHealthEffect(const std::string &);

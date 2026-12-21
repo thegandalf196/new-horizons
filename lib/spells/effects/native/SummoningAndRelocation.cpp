@@ -11,7 +11,7 @@ std::shared_ptr<spells::effects::Effect> createSummoningAndRelocationEffect(cons
 	if(description.kind != ScriptKind::SPELL_EFFECT || !description.patches.empty()) return {};
 	using Factory = std::shared_ptr<spells::effects::Effect> (*)(const std::string &);
 	for(const Factory factory : {createRelocationEffect, createPhantomArmyEffect, createSummonEffect,
-		createTimedSummonEffect, createDemonSummonEffect, createReanimateEffect, createSacrificeEffect,
+		createTimedSummonEffect, createDemonSummonEffect, createDevourEffect, createReanimateEffect, createSacrificeEffect,
 		createNatureHealthEffect, createOrderedNatureEffect, createVerdantPrisonEffect, createTransfigureMatterEffect})
 		if(auto result = factory(description.sourcePath)) return result;
 	return {};
