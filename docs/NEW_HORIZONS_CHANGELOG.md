@@ -9,6 +9,9 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 
 ## Unreleased
 
+- **Computer heroes no longer keep returning to a Keymaster's Tent.** Once one
+  of a computer player's heroes had visited a tent, all of them still walked
+  back to it day after day instead of doing something useful.
 - **A crash report now says where the game crashed.** The game records the
   kind of fault, the place in the program and the calls that led there, on
   Windows and on Linux. The report's title is written from that, for example
