@@ -141,12 +141,13 @@ TEST_F(FortressCombatTest, MeristsHydrasHaveImmortalFleshAtAdvancedAndHydraKeepe
 	EXPECT_EQ(hydra->getAvailableHealth(), 1487);
 	EXPECT_EQ(hydra->getCount(), 9);
 	EXPECT_EQ(hydra->getFirstHPleft(), 87);
-	// The next hit that kills none makes that Hydra whole: the heal was worth a full Hydra.
+	// A hit that kills none is undone, but Immortal Flesh never gives back more than a hit took:
+	// the raised Hydra keeps the 87 Health the heal was worth.
 	auto hit = hydra->acquire();
 	int64_t scratch = 10;
 	hit->damage(scratch);
 	EXPECT_EQ(hit->getCount(), 9);
-	EXPECT_EQ(hit->getAvailableHealth(), 9 * 175);
+	EXPECT_EQ(hit->getAvailableHealth(), 1487);
 }
 TEST_F(FortressCombatTest, LivingStoneKillsByBasiliskCountUpToAFifthOfTheTarget)
 {

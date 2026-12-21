@@ -1,6 +1,7 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 // Immortal Flesh, the Expert ability of Handling of Hazardous Beasts: after every instance of
-// damage the topmost surviving Hydra heals to full Health; fallen Hydras stay dead.
+// damage the topmost surviving Hydra heals to full Health, regaining at most what that damage
+// took; fallen Hydras stay dead.
 #include "StdInc.h"
 #include "HeroCommandFixture.h"
 #include "../../../lib/CStack.h"
@@ -8,6 +9,7 @@
 #include "../../../lib/battle/CUnitState.h"
 #include "../../../lib/mapObjects/CGHeroInstance.h"
 #include "../../../lib/modding/CModHandler.h"
+#include "../../../lib/networkPacks/PacksForClientBattle.h"
 
 namespace
 {
@@ -38,6 +40,17 @@ protected:
 		ASSERT_NE(pikemen, nullptr);
 		ASSERT_NE(hydra, nullptr);
 		ASSERT_EQ(hydra->getMaxHealth(), 250u);
+	}
+
+	void update(CStack * stack, const std::function<void(battle::CUnitState &)> & mutate)
+	{
+		auto state = stack->acquireState();
+		mutate(*state);
+		BattleUnitsChanged change;
+		change.battleID = BattleID(0);
+		change.changedStacks.emplace_back(stack->unitId(), UnitChanges::EOperation::UPDATE);
+		change.changedStacks.back().data = state->save();
+		gameHandler->sendAndApply(change);
 	}
 };
 
@@ -120,4 +133,46 @@ TEST_F(NewHorizonsImmortalFleshTest, WithoutTheAbilityTheServerShowsNoRegenerati
 	EXPECT_TRUE(std::none_of(server.battleAnimations.begin(), server.battleAnimations.end(),
 		[](const BattleAnimationPlayed & pack)
 		{ return pack.animation.getName() == AnimationPath::builtin("NH_IMMORTAL_FLESH").getName(); }));
+}
+
+TEST_F(NewHorizonsImmortalFleshTest, AnAlreadyWoundedTopHydraRegainsOnlyWhatTheHitTook)
+{
+	prepare(2);
+	update(hydra, [](battle::CUnitState & state) { int64_t amount = 100; state.damage(amount); });
+	ASSERT_EQ(hydra->getFirstHPleft(), 150);
+	defenderSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode(BEASTS)), 3, ChangeValueMode::ABSOLUTE);
+	ASSERT_TRUE(beastAbility::has(*hydra, beastAbility::Ability::IMMORTAL_FLESH));
+	auto state = hydra->acquireState();
+	int64_t amount = 20;
+	state->damage(amount);
+	EXPECT_EQ(state->getCount(), 10);
+	EXPECT_EQ(state->getFirstHPleft(), 150); // undone, never above where the hit found it
+	EXPECT_EQ(state->getAvailableHealth(), 2400);
+}
+
+TEST_F(NewHorizonsImmortalFleshTest, APolymorphedHydraFormWithAWoundedTopTakesASmallHitWithoutThrowing)
+{
+	prepare(3);
+	// Sixty Pikemen of the Hydras' side become Chaos Hydras: their 600 Health makes a wounded top.
+	CStack * morphed = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(115), 60);
+	ASSERT_NE(morphed, nullptr);
+	update(morphed, [this](battle::CUnitState & state) { state.beginBattleForm(creatureByName("core:chaosHydra"), 2); });
+	ASSERT_EQ(morphed->getMaxHealth(), 250u);
+	ASSERT_LT(morphed->getFirstHPleft(), 250);
+	// The form's ability: while a Chaos Hydra, the stack has Immortal Flesh.
+	ASSERT_TRUE(beastAbility::has(*morphed, beastAbility::Ability::IMMORTAL_FLESH));
+	const int64_t before = morphed->getAvailableHealth();
+	const int32_t topBefore = morphed->getFirstHPleft();
+
+	auto state = morphed->acquireState();
+	int64_t amount = 20;
+	EXPECT_NO_THROW(state->damage(amount));
+	EXPECT_EQ(state->getAvailableHealth(), before);
+	EXPECT_EQ(state->getFirstHPleft(), topBefore);
+
+	// The forecasts damage a copy of the same state.
+	blockRetaliation(morphed);
+	beginCombat();
+	EXPECT_NO_THROW(battle()->calculateDmgRange(BattleAttackInfo(pikemen, morphed, 0, false)));
+	EXPECT_NO_THROW(battle()->battleEstimateDamage(BattleAttackInfo(pikemen, morphed, 0, false)));
 }

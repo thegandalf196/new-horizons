@@ -21,8 +21,9 @@ namespace immortalFlesh
 {
 /// Health to give back to `unit` after it lost `creatureHealthLost` in one instance of damage:
 /// what its top creature now lacks (`topCreatureMissing`, read from its health ledger so a
-/// changed per-creature capacity heals only that creature). 0 without the ability, when it
-/// died, lost nothing, or the damage was a Health cost it paid.
+/// changed per-creature capacity heals only that creature), but never more than this instance
+/// took. 0 without the ability, when it died, lost nothing, or the damage was a Health cost it
+/// paid.
 DLL_LINKAGE int64_t restoration(const battle::Unit & unit, int64_t creatureHealthLost, int64_t topCreatureMissing,
 	const battle::DamageContext * context);
 }

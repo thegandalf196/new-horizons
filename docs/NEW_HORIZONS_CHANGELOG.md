@@ -36,8 +36,8 @@ Shadow.
     at their next activation, up to half their starting number per battle;
     the hatchlings stay for the battle only and do not lay.
   - Expert. *Immortal Flesh*: after each instance of damage the topmost
-    surviving Hydra heals to full; fallen Hydras stay dead, so only damage
-    that kills makes progress. A dark-green drain-style glow shows it.
+    surviving Hydra heals to full, regaining at most what that damage took;
+    fallen Hydras stay dead, so only damage that kills makes progress. A dark-green drain-style glow shows it.
 - **Its perks.** Basic: Domestication (Fortress creatures cost 10% less
   Gold, counted over everything recruited, so one at a time costs what a
   batch does; it adds to Conscription), Healthy Specimens (+10% Health,

@@ -12145,7 +12145,7 @@
 									"status": "active",
 									"description": "Also: Hydras regenerate every wound that kills none of them."
 								},
-								"details": "Immortal Flesh (Hydras and Chaos Hydras): after each instance of damage, the topmost surviving Hydra heals to full Health. Damage that kills no Hydra is undone; only blows large enough to kill make progress."
+								"details": "Immortal Flesh (Hydras and Chaos Hydras): after each instance of damage, the topmost surviving Hydra heals to full Health, regaining at most what that damage took. Damage that kills no Hydra is undone; only blows large enough to kill make progress."
 							}
 						},
 						"perks": [
