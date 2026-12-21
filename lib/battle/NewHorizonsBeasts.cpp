@@ -50,6 +50,18 @@ bool armyUnit(const battle::Unit & unit)
 }
 }
 
+bool isRecord(const Bonus & bonus)
+{
+	return bonus.type == BonusType::BEAST_ABILITY && bonus.hidden && bonus.source == BonusSource::CREATURE_ABILITY
+		&& bonus.duration == BonusDuration::ONE_BATTLE;
+}
+
+bool sameRecord(const Bonus & selected, const Bonus & candidate)
+{
+	return isRecord(selected) && isRecord(candidate) && selected.subtype == candidate.subtype
+		&& selected.stacking == candidate.stacking;
+}
+
 bool livingBody(const battle::Unit & unit)
 {
 	return !unit.hasBonusOfType(BonusType::UNDEAD) && !unit.hasBonusOfType(BonusType::NON_LIVING)

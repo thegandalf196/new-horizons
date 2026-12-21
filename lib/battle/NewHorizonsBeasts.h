@@ -64,6 +64,13 @@ DLL_LINKAGE int64_t hatchCount(const battle::Unit & wyverns);
 /// The key of a brood's hidden `marker` record (Oviposition: the parent's unit id); none when
 /// `unit` is not such a brood.
 DLL_LINKAGE std::optional<uint32_t> broodKey(const battle::Unit & unit, beastAbility::Ability marker);
+/// Whether `bonus` is one of the hidden battle-long records of this file.
+DLL_LINKAGE bool isRecord(const Bonus & bonus);
+/// Whether removing `selected` removes `candidate`: records are matched by kind (subtype) and
+/// the infesting stack (stacking) on the unit that holds them, not by their source id or
+/// value: a Polymorph changes the holder's creature, and two equal fly stacks leave equal
+/// values.
+DLL_LINKAGE bool sameRecord(const Bonus & selected, const Bonus & candidate);
 /// The hidden battle-long records of the rules above.
 DLL_LINKAGE Bonus clutchRecord(const battle::Unit & wyverns);
 DLL_LINKAGE Bonus hatchedRecord(const battle::Unit & wyverns, int64_t total);
