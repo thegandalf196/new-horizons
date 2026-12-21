@@ -10,6 +10,8 @@
 #include "../../../lib/battle/CUnitState.h"
 #include "../../../lib/battle/NewHorizonsBeasts.h"
 #include "../../../lib/battle/resistance/DamageClassification.h"
+#include "../../../lib/spells/CSpell.h"
+#include "../../../lib/spells/ISpellMechanics.h"
 
 namespace
 {
@@ -104,6 +106,12 @@ TEST_F(NewHorizonsCannibalismTest, TheGnollsDevourAnAdjacentFriendlyCorpseWhichC
 	EXPECT_EQ(beastStatusPresentation::devourText(*gnolls, *foes),
 		"Devour Pikemen: restores " + std::to_string(health) + " Health, " + std::to_string(gain.returned) + " Gnolls return");
 
+	{
+		// The battlefield cursor aims at the corpse's hex, not at the unit.
+		const auto * spell = devour().toSpell();
+		spells::BattleCast cast(battle(), gnolls, spells::Mode::CREATURE_ACTIVE, spell);
+		EXPECT_TRUE(spell->battleMechanics(&cast)->canBeCastAt({battle::Destination(foes->getPosition())}));
+	}
 	ASSERT_TRUE(eat(gnolls, gnolls->getPosition(), foes));
 	EXPECT_EQ(gnolls->getCount(), 20 + gain.returned);
 	EXPECT_TRUE(foes->isGhost()) << "the corpse is consumed";

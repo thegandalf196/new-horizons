@@ -24,9 +24,26 @@ class Devour final : public UnitEffect
 		const auto * caster = mechanics->getUnitCaster();
 		return caster && caster->alive() ? caster : nullptr;
 	}
+	/// The corpse aimed at: the unit itself, or the dead stack on the aimed hex (the cursor aims
+	/// at hexes).
+	static const battle::Unit * corpseAt(const Mechanics * mechanics, const Target & target)
+	{
+		if(target.size() != 1)
+			return nullptr;
+		if(target.front().unitValue)
+			return target.front().unitValue;
+		const auto hex = target.front().hexValue;
+		if(!hex.isValid())
+			return nullptr;
+		const auto dead = mechanics->battle()->battleGetUnitsIf([&hex](const battle::Unit * unit)
+		{
+			return unit->isDead() && unit->coversPos(hex);
+		});
+		return dead.empty() ? nullptr : dead.front();
+	}
 	bool targetValid(const Mechanics * mechanics, const Target & target) const
 	{
-		return target.size() == 1 && isValidTarget(mechanics, target.front().unitValue);
+		return isValidTarget(mechanics, corpseAt(mechanics, target));
 	}
 protected:
 	bool isValidTarget(const Mechanics * mechanics, const battle::Unit * unit) const override
@@ -50,9 +67,10 @@ public:
 	{
 		return targetValid(mechanics, target) || status::reject(mechanics, &problem);
 	}
-	Target transformTarget(const Mechanics *, const Target & aim, const Target &) const override
+	Target transformTarget(const Mechanics * mechanics, const Target & aim, const Target &) const override
 	{
-		return aim.size() == 1 && aim.front().unitValue ? aim : Target{};
+		const auto * corpse = corpseAt(mechanics, aim);
+		return corpse ? Target{battle::Destination(corpse)} : Target{};
 	}
 	SpellEffectValue getHealthChange(const Mechanics * mechanics, const Target & target) const override
 	{
@@ -60,7 +78,7 @@ public:
 		if(!targetValid(mechanics, target))
 			return result;
 		const auto * eater = gnolls(mechanics);
-		const auto gain = hazardousBeasts::devourGain(*eater, *target.front().unitValue);
+		const auto gain = hazardousBeasts::devourGain(*eater, *corpseAt(mechanics, target));
 		result.hpDelta = gain.health;
 		result.unitsDelta = gain.returned;
 		result.unitType = eater->creatureId().toEntity(LIBRARY);
@@ -71,7 +89,7 @@ public:
 		if(!targetValid(mechanics, target))
 			return;
 		const auto * eater = gnolls(mechanics);
-		const auto * corpse = target.front().unitValue;
+		const auto * corpse = corpseAt(mechanics, target);
 		const nativeEvents::Context context{*server, *mechanics->battle(), nullptr, nullptr, parameters, {}};
 		const int32_t before = eater->getCount();
 		const auto [healed, restored] = nativeEvents::heal(context, *eater,
