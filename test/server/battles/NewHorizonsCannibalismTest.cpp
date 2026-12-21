@@ -163,6 +163,30 @@ TEST_F(NewHorizonsCannibalismTest, TheGnollsWalkToACorpseInReachButNotToOneBeyon
 	EXPECT_GT(gnolls->getCount(), 20);
 }
 
+TEST_F(NewHorizonsCannibalismTest, TheCorpseThatCanBeEatenIsChosenWhenAnotherLiesOnTheSameHex)
+{
+	// Several stacks can die on one hex. The request used to be answered for the first stack found
+	// there, here the bones nobody can eat, and the Gnolls lost their action.
+	ASSERT_NO_FATAL_FAILURE(arena(1));
+	auto * gnolls = place(BattleSide::ATTACKER, "core:gnoll", BattleHex(5, 5), 30, 100);
+	auto * bones = place(BattleSide::DEFENDER, "core:skeleton", BattleHex(6, 5), 10, 80);
+	auto * meat = place(BattleSide::DEFENDER, "core:pikeman", BattleHex(8, 5), 10, 70);
+	auto * living = place(BattleSide::DEFENDER, "core:pikeman", BattleHex(15, 1), 10, 60);
+	ASSERT_TRUE(gnolls && bones && meat && living);
+	ASSERT_NO_FATAL_FAILURE(beginCombat());
+	ASSERT_NO_FATAL_FAILURE(kill(gnolls, 10));
+	ASSERT_NO_FATAL_FAILURE(kill(bones, 10));
+	ASSERT_NO_FATAL_FAILURE(kill(meat, 10));
+	meat->setPosition(bones->getPosition());
+	ASSERT_EQ(battle()->battleGetStackByPos(bones->getPosition(), false), bones) << "the bones are found first on the shared hex";
+	ASSERT_FALSE(hazardousBeasts::devourable(*battle(), *bones));
+	ASSERT_TRUE(hazardousBeasts::devourable(*battle(), *meat));
+
+	ASSERT_TRUE(eat(gnolls, gnolls->getPosition(), meat)) << "the request names the Pikemen";
+	EXPECT_TRUE(meat->isGhost());
+	EXPECT_FALSE(bones->isGhost());
+}
+
 TEST_F(NewHorizonsCannibalismTest, NeverAboveTheStartingNumberAndNotAtFullStrengthOrOnTheUndead)
 {
 	ASSERT_NO_FATAL_FAILURE(arena(1));
