@@ -7,6 +7,18 @@ and revisions as the game develops.
 For individual perk effects, spell formulas, creature statistics and Order rules,
 read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 
+## 0.94.3 — Unreleased
+
+- **Parasitism is visible and hatches flies in ordinary fights.** An
+  infested stack shows *Infested* on its creature card: which flies infest
+  it, how many stacks of three, how much of the next fly has gathered and
+  Leeching Parasites' bleed. The battle log says when a hit infests a stack
+  and when a fourth fly stack is refused. The infested dead now give 30% of
+  their Health per infesting stack (was 10%), and the creatures the
+  infesting hit itself kills count.
+- Gnolls with an undigested feast and Wyverns with a clutch about to hatch
+  show it on their creature cards.
+
 ## 0.94.2 — Released 2026-12-21
 
 0.94.2 writes save format 1212. Saves from 0.94.1 (format 1211) load: a

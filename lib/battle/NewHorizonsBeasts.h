@@ -78,13 +78,21 @@ DLL_LINKAGE Bonus broodRecord(const battle::Unit & brood, beastAbility::Ability 
 
 /// Parasitism: a damaging melee hit by flies with the ability infests an organic enemy for the
 /// battle (Cure removes it). Each fly stack counts once, at most three. When infested creatures
-/// die, 10% of their maximum Health per infesting stack goes to a pool, and at the next activation
+/// die, 30% of their maximum Health per infesting stack goes to a pool (the infesting hit's own
+/// kills included), and at the next activation
 /// floor(pool / fly Health) flies of the best infesting type hatch into their side's brood beside
 /// the victim. Brood flies do not infest. Leeching Parasites: at each of its activations an infested
 /// stack takes 1 damage per infesting fly (as counted at their latest hit), at most 10% of its Health.
 inline constexpr int32_t PARASITISM_MAX_STACKS = 3;
-inline constexpr int32_t PARASITISM_POOL_PERMILLE = 100;
+inline constexpr int32_t PARASITISM_POOL_PERMILLE = 300;
 inline constexpr int32_t LEECHING_CAP_PERCENT = 10;
+/// What a hit does to its target's infestation: nothing, a new infestation, a refresh of this
+/// fly stack's own, or a refusal because three other stacks already infest it.
+enum class Infestation : uint8_t { NONE, NEW, REFRESHED, REFUSED };
+/// The single rule behind infestation(), the casualty watch and the battle log: a damaging
+/// (`damage` > 0) melee hit of `flies` on `target`.
+DLL_LINKAGE Infestation infestationOutcome(const battle::Unit & flies, const battle::Unit & target, bool shooting,
+	int64_t damage);
 /// The records a hit of `attack` leaves on its target: a new or refreshed infestation, nothing
 /// when the hit does not infest. `damage` is what the hit dealt.
 DLL_LINKAGE newHorizonsOrdinaryStrike::EffectPlan infestation(const BattleAttackInfo & attack, int64_t damage);
@@ -98,6 +106,8 @@ DLL_LINKAGE int64_t parasitePool(const battle::Unit & unit);
 DLL_LINKAGE std::vector<Bonus> parasitePoolRecords(const battle::Unit & unit);
 /// The best fly type infesting `unit`: the highest level, then the higher type id.
 DLL_LINKAGE CreatureID broodType(const battle::Unit & unit);
+/// The better of two fly types by the same order as broodType.
+DLL_LINKAGE CreatureID betterBrood(CreatureID one, CreatureID other);
 DLL_LINKAGE Bonus parasitePoolRecord(const battle::Unit & unit, int64_t total, CreatureID flies);
 /// Leeching Parasites' damage at the victim's activation.
 DLL_LINKAGE int64_t leechingDamage(const battle::Unit & unit);

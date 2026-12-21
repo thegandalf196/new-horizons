@@ -126,6 +126,7 @@ set(test_SRCS
 		server/battles/SethMummyCombatTest.cpp
 		server/NewHorizonsSethRecruitmentTest.cpp
 		../client/windows/CreatureSupplementalStats.cpp
+		../client/windows/BeastStatusPresentation.cpp
 		../client/tests/LeadershipEfficiencyBadgeTest.cpp
 		../client/tests/CreaturePreviewFitTest.cpp
 		../client/tests/ReachCursorTest.cpp

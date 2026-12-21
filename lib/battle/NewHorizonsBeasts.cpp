@@ -189,25 +189,36 @@ CSelector infestationSelector()
 }
 }
 
-newHorizonsOrdinaryStrike::EffectPlan infestation(const BattleAttackInfo & attack, int64_t damage)
+Infestation infestationOutcome(const battle::Unit & flies, const battle::Unit & target, bool shooting, int64_t damage)
 {
-	newHorizonsOrdinaryStrike::EffectPlan plan;
-	if(!attack.attacker || !attack.defender || attack.shooting || damage <= 0 || !infests(*attack.attacker, *attack.defender))
-		return plan;
-	const auto & flies = *attack.attacker;
-	const auto & target = *attack.defender;
-	plan.target = target.unitId();
+	if(shooting || damage <= 0 || !infests(flies, target))
+		return Infestation::NONE;
 	const std::string tag = PARASITISM_STACKING + std::to_string(flies.unitId());
 	std::set<std::string> others;
 	for(const auto & held : infestationRecords(target))
 	{
 		if(held.stacking == tag)
-			plan.remove.push_back(held);
-		else
-			others.insert(held.stacking);
+			return Infestation::REFRESHED;
+		others.insert(held.stacking);
 	}
-	if(plan.remove.empty() && static_cast<int>(others.size()) >= PARASITISM_MAX_STACKS)
-		return {};
+	return static_cast<int>(others.size()) >= PARASITISM_MAX_STACKS ? Infestation::REFUSED : Infestation::NEW;
+}
+
+newHorizonsOrdinaryStrike::EffectPlan infestation(const BattleAttackInfo & attack, int64_t damage)
+{
+	newHorizonsOrdinaryStrike::EffectPlan plan;
+	if(!attack.attacker || !attack.defender)
+		return plan;
+	const auto outcome = infestationOutcome(*attack.attacker, *attack.defender, attack.shooting, damage);
+	if(outcome != Infestation::NEW && outcome != Infestation::REFRESHED)
+		return plan;
+	const auto & flies = *attack.attacker;
+	const auto & target = *attack.defender;
+	plan.target = target.unitId();
+	const std::string tag = PARASITISM_STACKING + std::to_string(flies.unitId());
+	for(const auto & held : infestationRecords(target))
+		if(held.stacking == tag)
+			plan.remove.push_back(held);
 	auto record = hiddenRecord(target, beastAbility::Ability::PARASITISM_INFESTATION, flies.getCount());
 	record.sid = BonusSourceID(flies.creatureId());
 	record.stacking = tag;
@@ -261,18 +272,21 @@ std::vector<Bonus> parasitePoolRecords(const battle::Unit & unit)
 	return result;
 }
 
+CreatureID betterBrood(CreatureID one, CreatureID other)
+{
+	const auto * candidate = other.hasValue() ? other.toCreature() : nullptr;
+	const auto * current = one.hasValue() ? one.toCreature() : nullptr;
+	if(candidate && (!current || candidate->getLevel() > current->getLevel()
+		|| (candidate->getLevel() == current->getLevel() && other.getNum() > one.getNum())))
+		return other;
+	return one;
+}
+
 CreatureID broodType(const battle::Unit & unit)
 {
 	CreatureID best;
 	for(const auto & record : infestationRecords(unit))
-	{
-		const auto type = record.sid.as<CreatureID>();
-		const auto * candidate = type.toCreature();
-		const auto * current = best.hasValue() ? best.toCreature() : nullptr;
-		if(candidate && (!current || candidate->getLevel() > current->getLevel()
-			|| (candidate->getLevel() == current->getLevel() && type.getNum() > best.getNum())))
-			best = type;
-	}
+		best = betterBrood(best, record.sid.as<CreatureID>());
 	return best;
 }
 
