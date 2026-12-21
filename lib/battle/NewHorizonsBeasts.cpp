@@ -83,7 +83,9 @@ std::optional<Bonus> deathIncarnateGain(const battle::Unit & actor, int64_t kill
 	// Each gain is a new record carrying the running total; records sharing a stacking tag do
 	// not add up, the largest counts, so the stack holds exactly the total earned.
 	gain.stacking = DEATH_INCARNATE_STACKING;
-	gain.description.appendRawString("Death Incarnate");
+	// Its card names the ability and shows its icon; the running total is in the battle log.
+	gain.description.appendRawString("{Death Incarnate}\nThe death stare's kills have raised this stack's damage for the rest of the battle.");
+	gain.customIconPath = ImagePath::builtin("NH_ability_death_incarnate.png");
 	return gain;
 }
 
