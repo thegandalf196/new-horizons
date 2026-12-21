@@ -31,6 +31,9 @@ jobs:
 
       - name: Windows PowerShell 5.1 launcher setup smoke (no game or GUI)
         shell: powershell
+        env:
+          # The window smoke saves its drawings of the launcher states here.
+          NH_LAUNCHER_CAPTURE: ${{ runner.temp }}\launcher-window
         run: |
           $ErrorActionPreference = 'Stop'
           powershell.exe -NoProfile -File tools/windows/tests/Setup-Smoke.ps1
@@ -39,3 +42,12 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "Managed preset smoke failed: $LASTEXITCODE" }
           powershell.exe -NoProfile -File tools/windows/tests/Player-View-Smoke.ps1
           if ($LASTEXITCODE -ne 0) { throw "Player view smoke failed: $LASTEXITCODE" }
+
+      - name: Keep the launcher window drawings
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: launcher-window-drawings
+          path: ${{ runner.temp }}/launcher-window
+          if-no-files-found: warn
+          retention-days: 14

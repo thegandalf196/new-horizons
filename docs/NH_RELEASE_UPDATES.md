@@ -31,6 +31,25 @@ profile settings to disable the automatic check. **Check for updates** remains
 available in the launcher. The standalone engine retains its older browser
 notification for direct starts.
 
+## Launcher artwork
+
+The launcher window opens with release artwork. Each package carries
+`launcher-banner.jpg` from `tools/launcher-art/`, a text-free crop of the
+release banner. The launcher draws the title and status over it. The window
+works without it and shows a dark backdrop. Its text uses the packaged Noto
+Serif from `Mods/vcmi/Content/Data/`, loaded for the launcher process only.
+
+When a Linux update check offers a newer release, the launcher can also show
+that release's artwork. It reads the release asset
+`new-horizons-<version>-launcher-banner.png`. The asset must be uploaded and at
+most 4 MiB. Its URL must be the release's own download URL. Its GitHub SHA-256
+digest is required, with the same trust as the package. The launcher checks the
+size and digest after download. It accepts only an 8-bit RGB or RGBA PNG of
+640 to 4096 by 320 to 2048 pixels, two times wider than high within 25%. The
+image is cached per version and digest in `~/.cache/new-horizons/launcher-banners/`,
+or `$XDG_CACHE_HOME/new-horizons/launcher-banners/`, and checked again on every use. Art of an installed version is removed. The
+download runs in the background. A failure leaves the package's artwork.
+
 ## Launcher log
 
 Each launcher window writes one plain-text session log, `launcher.log`, and

@@ -3,11 +3,15 @@
 # for both tracks and check its controls. Catches errors that only appear when the
 # window is constructed, such as a control replaced by a string. Also opens the
 # window on a remembered track and checks the memory file is read defensively.
+# Draws the window with release artwork in each state; with NH_LAUNCHER_CAPTURE set
+# to a folder it saves those drawings as PNG files (the workflow keeps them).
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Windows.Forms
 Add-Type -AssemblyName System.Drawing
 $sourceDir = Split-Path -Parent $PSScriptRoot
 . (Join-Path $sourceDir 'Player-Launcher.ps1')
+# The installed-version line reads package metadata through the update scripts.
+. (Join-Path $sourceDir 'Portable-Release-Launcher.ps1')
 # Start-New-Horizons.ps1 defines this for the real launcher.
 function Assert-PlainPath([string]$Path) {
     if ((Test-Path -LiteralPath $Path) -and ((Get-Item -LiteralPath $Path -Force).Attributes -band [IO.FileAttributes]::ReparsePoint)) {
@@ -21,9 +25,79 @@ function Assert-ViewCheck([bool]$Condition, [string]$Message) {
     else { Write-Output ('FAIL: ' + $Message); $script:failures++ }
 }
 
+function Save-ViewDrawing($View, [string]$Name) {
+    # Draws the never-shown window the way it paints on screen and checks no drawing step failed.
+    $script:NHLook['Fault'] = $null
+    $View.Form.PerformLayout()
+    $image = New-Object Drawing.Bitmap($View.Form.Width, $View.Form.Height)
+    try {
+        $View.Form.DrawToBitmap($image, (New-Object Drawing.Rectangle(0, 0, $View.Form.Width, $View.Form.Height)))
+        Assert-ViewCheck ($null -eq $script:NHLook['Fault']) ($Name + ': the window draws without a fault ' + [string]$script:NHLook['Fault'])
+        if ($env:NH_LAUNCHER_CAPTURE) {
+            $null = [IO.Directory]::CreateDirectory($env:NH_LAUNCHER_CAPTURE)
+            $image.Save((Join-Path $env:NH_LAUNCHER_CAPTURE ('launcher-' + $Name + '.png')), [Drawing.Imaging.ImageFormat]::Png)
+        }
+    } finally { $image.Dispose() }
+}
+
 $codeRoot = Join-Path ([IO.Path]::GetTempPath()) ('NH-player-view-' + [guid]::NewGuid().ToString('N'))
 $null = [IO.Directory]::CreateDirectory($codeRoot)
 try {
+    # A package with a version, the game's serif and a stand-in for the release artwork.
+    $null = [IO.Directory]::CreateDirectory((Join-Path $codeRoot 'config'))
+    [IO.File]::WriteAllText((Join-Path $codeRoot 'config\newHorizonsVersion.json'), '{"version":"0.94.2"}')
+    $fonts = Join-Path $sourceDir '..\..\Mods\vcmi\Content\Data'
+    $packageFonts = Join-Path $codeRoot 'Mods\vcmi\Content\Data'
+    $null = [IO.Directory]::CreateDirectory($packageFonts)
+    foreach ($name in @('NotoSerif-Medium.ttf', 'NotoSerif-Bold.ttf')) {
+        if ([IO.File]::Exists((Join-Path $fonts $name))) { [IO.File]::Copy((Join-Path $fonts $name), (Join-Path $packageFonts $name)) }
+    }
+    $script:NHLook['Root'] = $codeRoot
+    $art = Join-Path $sourceDir '..\launcher-art\launcher-banner.jpg'
+    if ([IO.File]::Exists($art)) { [IO.File]::Copy($art, (Join-Path $codeRoot 'launcher-banner.jpg')) }
+    else {
+        $stand = New-Object Drawing.Bitmap(1280, 640)
+        try { $stand.Save((Join-Path $codeRoot 'launcher-banner.jpg'), [Drawing.Imaging.ImageFormat]::Jpeg) } finally { $stand.Dispose() }
+    }
+    $installed = @{stable=$codeRoot; beta=$codeRoot}
+    $view = New-NHPlayerView $installed $codeRoot 'stable'
+    try {
+        Assert-ViewCheck ($view.Banner.Tag -is [Drawing.Bitmap] -and $view.Banner.Tag.Width -eq 1280) 'the package artwork is shown'
+        Assert-ViewCheck ($null -ne (Get-NHLookSerifFamily $true)) 'the packaged serif is loaded privately'
+        Assert-ViewCheck ($view.Play.Text -ceq 'Play' -and $view.Play.TabIndex -eq 0) 'Play keeps its name and comes first'
+        Assert-ViewCheck ($view.Track.AccessibleName -ceq 'Version track') 'the track list is named for screen readers'
+        Assert-ViewCheck ($view.Dot.Tag -ceq 'ready') 'the status dot starts ready'
+        Assert-ViewCheck ($view.Version.Text -ceq 'Installed version: 0.94.2') 'the version line shows the installed version'
+        Save-ViewDrawing $view 'ready'
+        Complete-NHPlayerCheck $view ([PSCustomObject]@{version='0.94.3'})
+        Set-NHPlayerBusy $view $false
+        Assert-ViewCheck ($view.Dot.Tag -ceq 'offer' -and $view.Install.Enabled) 'an offer enables Install update'
+        Save-ViewDrawing $view 'update-available'
+        Set-NHPlayerBusy $view $true
+        $view.Status.Text = 'Downloading and verifying accepted update...'
+        Assert-ViewCheck ($view.Dot.Tag -ceq 'busy' -and $view.Bar.Visible -and -not $view.Notes.Enabled) 'busy shows progress and dims the links'
+        Save-ViewDrawing $view 'downloading'
+        try { throw 'Could not reach the release server' } catch { Show-NHPlayerUpdateFailure $view 'Check' $_ }
+        Set-NHPlayerBusy $view $false
+        Assert-ViewCheck ($view.Dot.Tag -ceq 'error' -and $view.Status.Text.StartsWith('Update unavailable')) 'a failure is shown in red'
+        Save-ViewDrawing $view 'error'
+        $view.Track.SelectedIndex = 1
+        Set-NHPlayerTrack $view $codeRoot 1
+        Assert-ViewCheck ($view.Dot.Tag -ceq 'ready' -and $view.Version.ForeColor.ToArgb() -eq (Get-NHLookColor 'Beta').ToArgb()) 'the beta track is ready and blue'
+        Save-ViewDrawing $view 'beta'
+    } finally {
+        $view.Form.Dispose()
+    }
+    [IO.File]::WriteAllBytes((Join-Path $codeRoot 'launcher-banner.jpg'), [Text.Encoding]::ASCII.GetBytes('not an image'))
+    $view = New-NHPlayerView $installed $codeRoot 'stable'
+    try {
+        Assert-ViewCheck ($null -eq $view.Banner.Tag) 'a damaged artwork file leaves the plain backdrop'
+        Save-ViewDrawing $view 'no-artwork'
+    } finally {
+        $view.Form.Dispose()
+    }
+    [IO.File]::Delete((Join-Path $codeRoot 'launcher-banner.jpg'))
+    [IO.File]::Delete((Join-Path $codeRoot 'config\newHorizonsVersion.json'))
     foreach ($own in @('stable', 'beta')) {
         $view = New-NHPlayerView @{} $codeRoot $own
         try {
