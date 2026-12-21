@@ -1,6 +1,6 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 // Faction Tent actions of slice C1: the Hospitaller Pavilion, the Arcane Ward Tent,
-// the Witch's Hut and the Shaman's Yurt tonic, through the server's validated action.
+// the Mire Coven Lodge and the Shaman's Yurt tonic, through the server's validated action.
 #include "StdInc.h"
 #include "HeroCommandFixture.h"
 #include "../../../lib/battle/NewHorizonsTentRiders.h"
@@ -316,6 +316,10 @@ TEST_F(TentActionTest, CombatTitleNamesTheDeployedVariantForEveryFactionTent)
 	ASSERT_NE(attackerSideHero->getFactionID(), FactionID::STRONGHOLD);
 	giveArtifact(attackerSideHero, ArtifactID(ArtifactID::decode("new-horizons:shamansYurt")), ArtifactPosition::MACH3);
 	EXPECT_EQ(newHorizonsEquipment::deployedMachineName(attackerSideHero, *tent), "Shaman's Yurt");
+	// Fortress's Tent is the Mire Coven Lodge (renamed from Witch's Hut, the adventure-map Witch Hut's
+	// name); its identifier is unchanged so saves keep it.
+	giveArtifact(attackerSideHero, ArtifactID(ArtifactID::decode("new-horizons:witchDoctorsHut")), ArtifactPosition::MACH3);
+	EXPECT_EQ(newHorizonsEquipment::deployedMachineName(attackerSideHero, *tent), "Mire Coven Lodge");
 	EXPECT_EQ(newHorizonsEquipment::deployedMachineName(attackerSideHero, *patient), "");
 	giveArtifact(attackerSideHero, ArtifactID(ArtifactID::FIRST_AID_TENT), ArtifactPosition::MACH3);
 	EXPECT_EQ(newHorizonsEquipment::deployedMachineName(attackerSideHero, *tent), "") << "A plain Tent keeps the creature name";

@@ -100,7 +100,7 @@ struct DLL_LINKAGE FirstAidHealingPreview
 	/// Arcane Ward Tent: removes a harmful spell effect and returns this much Mana.
 	bool intrinsicCleanse = false;
 	int32_t mana = 0;
-	/// Witch's Hut buff or Shaman's Yurt tonic.
+	/// Mire Coven Lodge buff or Shaman's Yurt tonic.
 	bool usefulRider = false;
 
 	int64_t totalHealedHP() const

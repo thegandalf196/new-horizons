@@ -26,7 +26,7 @@ enum class Kind : uint8_t
 	SHADOW_APOTHECARY,
 	/// Stronghold Shaman's Yurt: a tonic restoring a share of the HP its next melee strike removes.
 	SHAMAN_TONIC,
-	/// Fortress Witch's Hut: 30 + S HP and one random Nature or Shadow buff at Spell Power S.
+	/// Fortress Mire Coven Lodge: 30 + S HP and one random Nature or Shadow buff at Spell Power S.
 	WITCH_HUT,
 	/// Conflux Elemental Sanctuary: 40 + 1.5S HP to selected Elemental + 30 + 1.25S split to non-opposing allies.
 	ELEMENTAL_SANCTUARY

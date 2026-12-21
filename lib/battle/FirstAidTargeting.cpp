@@ -27,7 +27,7 @@ bool savesActivation(const battle::Unit & patient, const tentActions::Plan & pla
 }
 
 /// HP-equivalent value of the parts that restore no HP: a removed harmful effect,
-/// returned Mana, the expected Witch's Hut buff and the tonic's reachable restoration.
+/// returned Mana, the expected Mire Coven Lodge buff and the tonic's reachable restoration.
 int64_t supportValue(const tentActions::Plan & plan)
 {
 	int64_t value = plan.tonicValue + plan.mana * 10;
