@@ -1012,6 +1012,8 @@
 	"vcmi.optionsTab.caravans.help": "Off: no one can send caravans, and the town Caravans button is gone. Heroes carry troops as in Heroes III.",
 	"vcmi.optionsTab.newHorizonsDefaults.title": "Use as default",
 	"vcmi.optionsTab.newHorizonsDefaults.help": "New matches start with these options.",
+	"vcmi.optionsTab.newHorizonsRestore.hover": "Restore defaults",
+	"vcmi.optionsTab.newHorizonsRestore.help": "{Restore defaults}\n\nSets every NH option back to the game's default. A map that sets its own rule keeps it.",
 	"vcmi.optionsTab.simturns.blocked1": "Simturns: 1 week, contacts blocked",
 	"vcmi.optionsTab.simturns.blocked2": "Simturns: 2 weeks, contacts blocked",
 	"vcmi.optionsTab.simturns.blocked4": "Simturns: 1 month, contacts blocked",

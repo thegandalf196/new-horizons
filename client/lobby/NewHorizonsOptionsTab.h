@@ -11,6 +11,7 @@
 #include "NewHorizonsLobbyDefaults.h"
 #include "../../lib/LeadershipMode.h"
 
+class CButton;
 class NewHorizonsOptionsRow;
 struct StartInfo;
 
@@ -29,6 +30,8 @@ class NewHorizonsOptionsTab : public OptionsTabBase
 	std::vector<std::shared_ptr<NewHorizonsOptionsRow>> rows;
 	/// "Use as default" checkbox; shown only where the options can be changed.
 	std::shared_ptr<NewHorizonsOptionsRow> defaultsRow;
+	/// "Restore defaults": drops every request, so each row shows its built-in default.
+	std::shared_ptr<CButton> restoreButton;
 	newHorizonsLobbyDefaults::LobbySession lobbyDefaults;
 
 	void buildRows();
@@ -41,6 +44,7 @@ class NewHorizonsOptionsTab : public OptionsTabBase
 	void addMarchRow();
 	void addCaravansRow();
 	void addDefaultsRow();
+	void addRestoreButton();
 	/// Request the stored default once per lobby, then keep it equal to the admitted options.
 	void synchronizeLobbyDefaults(const StartInfo & start);
 
