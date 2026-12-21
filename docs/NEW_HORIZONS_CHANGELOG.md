@@ -9,6 +9,60 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 
 ## 0.94.2 — Unreleased
 
+0.94.2 writes save format 1212. Saves from 0.94.1 (format 1211) load: a
+started game takes the new Fortress Skill on load, refunds Bulwark of the
+Mire perks so their tiers are offered again, and turns Vanish into Permanent
+Shadow.
+
+- **Handling of Hazardous Beasts replaces Bulwark of the Mire** as the
+  Fortress Skill. Each rank teaches Fortress creatures abilities, shown on
+  their creature cards:
+  - Basic. *Cannibalism*: organic creatures that die next to Gnolls feed
+    them 15% of their Health; at the Gnolls' next activation it heals them
+    and brings back fallen Gnolls, up to their starting number. *Caudal
+    Autotomy*: once per battle, a Lizardman stack's first move that would
+    provoke attacks of opportunity provokes none. *Parasitism*: a damaging
+    melee hit by Serpent or Dragon Flies infests an organic enemy (at most
+    three fly stacks per host; Cure removes it). When infested creatures
+    die, 10% of their Health per infesting stack becomes flies that hatch
+    beside them at the next activation, into one brood stack per side that
+    leaves after the battle and does not infest.
+  - Advanced. *Living Stone*: when a Basilisk's petrification takes hold,
+    part of the petrified stack dies at once: 8 Health per Basilisk, in
+    whole creatures, at most a fifth of the stack and never all of it.
+    *Death Incarnate*: each creature a Gorgon's death stare kills gives the
+    stack +2% damage for the battle, up to +40%. *Oviposition*: when
+    Wyverns Hold, a tenth of the stack (at least one) hatches beside them
+    at their next activation, up to half their starting number per battle;
+    the hatchlings stay for the battle only and do not lay.
+  - Expert. *Immortal Flesh*: after each instance of damage the topmost
+    surviving Hydra heals to full; fallen Hydras stay dead, so only damage
+    that kills makes progress. A dark-green drain-style glow shows it.
+- **Its perks.** Basic: Domestication (Fortress creatures cost 10% less
+  Gold, counted over everything recruited, so one at a time costs what a
+  batch does; it adds to Conscription), Healthy Specimens (+10% Health,
+  rounded up), Animal Instinct (+2 Initiative) and Natural Venom (poison
+  your creatures inflict is 25% stronger; Wyvern venom 12 / 37). Advanced:
+  Frenzied Appetite (Cannibalism 22.5%), Leeching Parasites (the infested
+  lose 1 Health per infesting fly at each activation, at most 10%), Lethal
+  Secretions (Living Stone kills 25% more) and Prolific Brood (Oviposition
+  15%, up to three quarters). Expert: Patient Stalkers (Fortress creatures
+  that Defend after moving Hold instead) and Survival of the Fittest (after
+  a victory a fifth of each Fortress type's fallen return, rounded down per
+  type).
+- **Fortress heroes.** Bron starts with Healthy Specimens and Broghild with
+  Natural Venom. Merist's Hydras have Immortal Flesh from Advanced, and
+  Hydra Keeper's healing goes into bringing fallen Hydras back. Tazar's
+  Holdout gives Holding stacks 5% Melee and Ranged Resistance, +1% per 4
+  levels, up to 10%. The Witch's Hut treats Immortal Flesh as
+  Regeneration; the Regeneration spell can still be cast on such Hydras.
+- **Shroud of Nighon.** Permanent Shadow replaces Vanish: Dungeon creatures
+  in the hero's army never provoke attacks of opportunity. Encircled Doom's
+  text now says plainly how the sides around the target count.
+- **The combat AI** counts only the kills when it attacks a Hydra with
+  Immortal Flesh, sends flies at fresh organic hosts, and lets unthreatened
+  Wyverns Hold to lay.
+
 - **The launcher remembers your track.** It opens on the track, Stable or
   Beta, that you last pressed Play on, as long as that track is installed.
   Selecting a track without playing changes nothing; with nothing remembered
