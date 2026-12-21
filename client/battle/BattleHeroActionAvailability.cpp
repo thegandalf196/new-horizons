@@ -85,9 +85,14 @@ bool BattleHeroActionWindow::refreshCommandButtons(const std::shared_ptr<BattleI
 			+ formationFormulaHelp(rules, entry.first)
 			+ combinedArmsHelp(rules, entry.first, hero)
 			+ "\nUses the shared Hero Action; no Mana or Command is spent." + coverage));
+		const bool active = callback->battleGetHeroOrderState(side, entry.first).has_value();
 		entry.second->setBorderColor(protectPairUnavailable ? std::optional<ColorRGBA>(Colors::ORANGE)
-			: callback->battleGetHeroOrderState(side, entry.first) ? std::optional<ColorRGBA>(Colors::YELLOW)
+			: active ? std::optional<ColorRGBA>(Colors::YELLOW)
 			: std::nullopt);
+		if(i < orderCards.size())
+			orderCards[i]->setState(active ? BattleOrderPanel::State::ACTIVE
+				: available || protectPairUnavailable ? BattleOrderPanel::State::READY
+				: BattleOrderPanel::State::UNAVAILABLE);
 	}
 	return anyCommand;
 }
@@ -108,6 +113,8 @@ void BattleHeroActionWindow::refresh()
 			entry.second->setHelp(CButton::tooltip(HeroCommandUI::name(entry.first),
 				"Battle no longer available. Close this window."));
 		}
+		for(auto & card : orderCards)
+			card->setState(BattleOrderPanel::State::UNAVAILABLE);
 		if(targetReadback && targetReadback->getText() != "Battle no longer available")
 			targetReadback->setText("Battle no longer available");
 		setStateText("Battle no longer available. Close this window.");

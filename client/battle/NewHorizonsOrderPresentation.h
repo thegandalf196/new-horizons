@@ -308,7 +308,7 @@ inline RevisedOrderPreview revisedOrderPreview(const CPlayerBattleCallback & cal
 		? "Retaliation taken -" + std::to_string(snapshot.feintReductionPercent) + "%"
 		: "A/D/M +" + std::to_string(snapshot.vanguardStatBonus)
 			+ "; Init +" + std::to_string(snapshot.vanguardInitiativePercent) + "%\n"
-			+ std::to_string(remaining) + " rounds (incl. now)";
+			+ std::to_string(remaining) + (remaining == 1 ? " round" : " rounds") + " (incl. now)";
 	return {label, std::string(preview ? "\n\nPreview without a Lucky Day proc: " : "\n\nActive effect: ")
 		+ revisedSnapshotText(*prepared, callback.battleGetRound())
 		+ (command == HeroCommand::VANGUARD ? ". Stack badges show remaining duration, in rounds." : ".")};
