@@ -161,8 +161,10 @@ class WindowsLauncherLookSourceTest(unittest.TestCase):
                          "add_HandleCreated({ param($sender, $e) Set-NHControlTheme $sender 'DarkMode_CFD' })"):
             self.assertIn(required, combo)
         item = self.look['Write-NHComboItem']
-        for face in ("'Field'", "'Button'", "'Hover'", "'ButtonText'", "'DisabledText'", 'ComboBoxEdit', 'NoPrefix'):
+        for face in ("'Field'", "'Button'", "'Hover'", "'ButtonText'", "'DisabledText'", 'ComboBoxEdit', 'DrawString'):
             self.assertIn(face, item)
+        # GDI+ rows: the private font is drawn, and '&' in a name stays literal.
+        self.assertNotIn('TextRenderer]::DrawText', item)
         self.assertNotIn('SystemColors', item)
         launcher = functions((WINDOWS / 'Player-Launcher.ps1').read_text())['New-NHPlayerTrack']
         self.assertIn('Set-NHComboLook $list', launcher)
