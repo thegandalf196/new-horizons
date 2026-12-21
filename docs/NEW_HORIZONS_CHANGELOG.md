@@ -27,7 +27,7 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 - Wyverns with a clutch about to hatch show it on their creature cards. In
   battle, Caudal Autotomy's card says whether the tail is ready or used,
   Oviposition's how many Wyverns have hatched of the battle's limit, and
-  Cannibalism's whether the Gnolls have anything to regain.
+  Cannibalism's how much Health the Gnolls can still regain.
 
 ## 0.94.2 — Released 2026-12-21
 

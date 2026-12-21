@@ -84,7 +84,10 @@ std::string abilityState(const battle::Unit & unit, const Bonus & ability)
 	if(ability.type != BonusType::BEAST_ABILITY || ability.hidden)
 		return {};
 	if(ability.subtype == beastAbility::subtypeFor(beastAbility::Ability::CANNIBALISM))
-		return hazardousBeasts::hunger(unit) > 0 ? "Can devour a corpse as its action." : "At full strength: nothing to regain.";
+	{
+		const auto hunger = hazardousBeasts::hunger(unit);
+		return hunger > 0 ? "Hungry: " + std::to_string(hunger) + " Health to regain." : "At full strength: nothing to regain.";
+	}
 	if(ability.subtype == beastAbility::subtypeFor(beastAbility::Ability::CAUDAL_AUTOTOMY))
 		return hazardousBeasts::tailShed(unit) ? "Used this battle." : "Ready.";
 	if(ability.subtype == beastAbility::subtypeFor(beastAbility::Ability::OVIPOSITION) && hazardousBeasts::laysEggs(unit))
