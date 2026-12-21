@@ -135,7 +135,8 @@ GitHub. There is no local-save step in this form.
 The game writes a few INFO records for a later report (`client/bugreport/BugReportTrail.h`):
 `Report context: Key: value` for the map (or random-map template) and its size,
 players, the rules in force (Leadership mode, Town Development, March, Caravans,
-neutral army size, recruitment growth), screen size and date, and
+neutral army size, recruitment growth) under the names the NH Options tab
+shows, read from the same text IDs, screen size and date, and
 `Report action: phrase` for a game opening or loading, quickload and quicksave, turn
 start and end, and battle start and end. They are ordinary log records, so a
 retained session carries them through a crash without any other state.
@@ -179,10 +180,13 @@ first are return addresses: the call is the instruction before them.
 The Windows package workflow keeps the linker's PDBs for the shipped modules as
 the artifact `New-Horizons-Windows-x64-symbols-COMMIT`, with `SYMBOLS.json`
 naming each module's SHA-256 and symbol identity. It is separate from the
-player package and kept for 90 days, the longest GitHub allows for an artifact;
-download it for a release that will be supported longer. To resolve a frame,
-take the artifact of the commit named in the report's `Source:` line and run,
-with the PDB beside the module from that release:
+player package and kept for 90 days, the longest GitHub allows for an artifact.
+Each release also carries them for as long as it exists, as the asset
+`New-Horizons-Windows-x64-REVISION-symbols.zip`; see
+[Publishing a release's debug symbols](../NH_RELEASE_UPDATES.md#publishing-a-releases-debug-symbols).
+To resolve a frame, take that asset from the release whose revision the
+report's `Source:` line names (or the artifact of that commit) and run, with
+the PDB beside the module from that release:
 
 ```sh
 llvm-symbolizer --relative-address --obj=new-horizons.exe 0x1a2b3c

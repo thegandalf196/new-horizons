@@ -92,6 +92,43 @@ Each release with a banner also does the following:
    Linux players on an older version see it as soon as their launcher finds
    the update.
 
+## Publishing a release's debug symbols
+
+A crash report names where the game failed as a module and an offset. Only the
+debug symbols written when that Windows build was linked turn the offset into a
+function, so each release keeps them as an asset of its own,
+`New-Horizons-Windows-x64-<revision>-symbols.zip`. It is for developers. It is
+not part of the player archive, and no launcher downloads or installs it.
+
+1. Download the artifact `New-Horizons-Windows-x64-symbols-<commit>` of the
+   Windows package run that built the release's player archive. The run summary
+   says whether the symbols were retained; a release whose run did not retain
+   them is built again before it is published.
+2. Pack it beside the other staged assets:
+
+   ```sh
+   "$NH_PYTHON" -B tools/ci/package_windows_symbols.py --symbols-dir <artifact> \
+     --player-archive <staging>/New-Horizons-Windows-x64-<revision>.zip --output-dir <staging>
+   ```
+
+   The tool refuses an artifact that is incomplete or changed, one whose
+   modules differ from those inside the player archive, and any symbol file
+   that names a home or profile folder other than the hosted build account's.
+   It prints the asset's line for `SHA256SUMS.txt`.
+3. Add that line to `SHA256SUMS.txt` and upload the asset with the others.
+   Leave it out of `update-manifest.json`, which lists only the two player
+   archives.
+
+Symbol files contain the build machine's source and dependency paths. On the
+hosted runner these are the workspace and the runner's service account, which
+name no person. A build made on a personal machine is never published this way.
+
+The launchers take as the update only the one asset named exactly
+`New-Horizons-Windows-x64-<12 hex digits>.zip` or
+`New-Horizons-Linux-x64-<12 hex digits>.tar.gz`; a release with two such assets
+is refused. The symbols asset and the source archives do not match, which
+`tools/tests/test_release_symbols_asset.py` checks against both launchers.
+
 ## Launcher log
 
 Each launcher window writes one plain-text session log, `launcher.log`, and
