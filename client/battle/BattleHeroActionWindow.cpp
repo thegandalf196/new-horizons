@@ -18,9 +18,10 @@
 #include "../gui/WindowHandler.h"
 #include "../gui/Shortcut.h"
 #include "../widgets/Buttons.h"
-#include "../widgets/GraphicalPrimitiveCanvas.h"
+#include "../widgets/Images.h"
 #include "../widgets/TextControls.h"
 #include "../windows/InfoWindows.h"
+#include "render/Canvas.h"
 #include "../render/Colors.h"
 #include "../../lib/battle/BattleAction.h"
 #include "../../lib/battle/CPlayerBattleCallback.h"
@@ -51,16 +52,76 @@ std::string HeroCommandUI::name(HeroCommand command)
 	}
 }
 
-BattleHeroActionWindow::BattleHeroActionWindow(const std::shared_ptr<BattleInterface> & owner, bool ordersOnlyMode)
-	: CWindowObject(ordersOnlyMode ? SHADOW_DISABLED : 0,
-		ordersOnlyMode ? ImagePath::builtin("newHorizonsOrdersBackground.png") : ImagePath::builtin("NH_hero_actions_back")), battle(owner), ordersOnly(ordersOnlyMode)
+namespace
 {
-	if(ordersOnly)
+// Bevel colours shared with the generated New Horizons hero window panels.
+const ColorRGBA panelShade(45, 31, 20);
+const ColorRGBA panelLight(174, 139, 82);
+const ColorRGBA panelInner(99, 72, 43);
+const ColorRGBA unavailableTitle(150, 140, 120);
+
+constexpr int orderCardWidth = 148;
+constexpr int orderCardHeight = 132;
+constexpr int orderCardStride = 156;
+constexpr int orderCardsLeft = 22;
+constexpr int orderCardsTop = 94;
+constexpr int orderTitleBand = 20;
+
+/// Generated dialog background sized for two or three rows of Order cards.
+ImagePath ordersBackground(const std::shared_ptr<BattleInterface> & owner)
+{
+	const JsonNode * rules = owner ? &owner->getBattle()->getBattle()->getHeroCommandRules() : nullptr;
+	const int rows = static_cast<int>((visibleCommandDisplays(rules).size() + 3) / 4);
+	return ImagePath::builtin("newHorizonsOrdersWindowBackground" + std::to_string(std::clamp(rows, 2, 3)) + ".png");
+}
+}
+
+BattleOrderPanel::BattleOrderPanel(const Rect & area, const std::string & title)
+	: CIntObject(0, area.topLeft())
+{
+	pos.w = area.w;
+	pos.h = area.h;
+	setRedrawParent(true);
+	OBJECT_CONSTRUCTION;
+	if(!title.empty())
+		titleLabel = std::make_shared<CLabel>(pos.w / 2, orderTitleBand / 2 + 1, FONT_SMALL, ETextAlignment::CENTER, Colors::YELLOW, title);
+}
+
+void BattleOrderPanel::setState(State next)
+{
+	if(state == next)
+		return;
+	state = next;
+	if(titleLabel)
+		titleLabel->setColor(state == State::UNAVAILABLE ? unavailableTitle : Colors::YELLOW);
+	// The frame sits beneath the Order's icon and texts, so repaint the whole window.
+	redraw();
+}
+
+void BattleOrderPanel::showAll(Canvas & to)
+{
+	const Rect r = pos;
+	// Recess: darkened leather inside a shade-over-light bevel, like the hero window's panels.
+	to.drawColorBlended(Rect(r.x + 1, r.y + 1, r.w - 2, r.h - 2), ColorRGBA(0, 0, 0, state == State::UNAVAILABLE ? 150 : 96));
+	if(titleLabel)
 	{
-		pos.w = 640;
-		pos.h = 500;
-		pos = center();
+		to.drawColorBlended(Rect(r.x + 2, r.y + 2, r.w - 4, orderTitleBand - 2), ColorRGBA(0, 0, 0, 72));
+		to.drawLine(Point(r.x + 2, r.y + orderTitleBand), Point(r.x + r.w - 3, r.y + orderTitleBand), panelInner, panelInner);
 	}
+	to.drawLine(Point(r.x, r.y), Point(r.x + r.w - 1, r.y), panelShade, panelShade);
+	to.drawLine(Point(r.x, r.y), Point(r.x, r.y + r.h - 1), panelShade, panelShade);
+	to.drawLine(Point(r.x, r.y + r.h - 1), Point(r.x + r.w - 1, r.y + r.h - 1), panelLight, panelLight);
+	to.drawLine(Point(r.x + r.w - 1, r.y), Point(r.x + r.w - 1, r.y + r.h - 1), panelLight, panelLight);
+	to.drawBorder(Rect(r.x + 1, r.y + 1, r.w - 2, r.h - 2), state == State::ACTIVE ? Colors::METALLIC_GOLD : panelInner);
+	if(state == State::ACTIVE)
+		to.drawBorder(Rect(r.x + 2, r.y + 2, r.w - 4, r.h - 4), Colors::YELLOW);
+	CIntObject::showAll(to);
+}
+
+BattleHeroActionWindow::BattleHeroActionWindow(const std::shared_ptr<BattleInterface> & owner, bool ordersOnlyMode)
+	: CWindowObject(ordersOnlyMode ? (PLAYER_COLORED_BORDERED_STATUSBAR | SHADOW_DISABLED) : 0,
+		ordersOnlyMode ? ordersBackground(owner) : ImagePath::builtin("NH_hero_actions_back")), battle(owner), ordersOnly(ordersOnlyMode)
+{
 	OBJECT_CONSTRUCTION;
 	if(ordersOnly)
 	{
@@ -111,26 +172,21 @@ BattleHeroActionWindow::BattleHeroActionWindow(const std::shared_ptr<BattleInter
 
 void BattleHeroActionWindow::createOrdersLayout()
 {
-	// Orders share the native 64px four-state button contract.
-	labels.push_back(std::make_shared<CLabel>(320, 27, FONT_BIG, ETextAlignment::CENTER, Colors::YELLOW, "Orders"));
-	labels.push_back(std::make_shared<CLabel>(320, 53, FONT_SMALL, ETextAlignment::CENTER, Colors::WHITE, "Orders use the shared Hero Action; no Mana or Command is spent."));
-	state = std::make_shared<CLabel>(320, 78, FONT_SMALL, ETextAlignment::CENTER, Colors::YELLOW, "");
-	const int orderWidth = 148;
-	const int orderHeight = 126;
-	const int orderStride = 156;
-	const int orderTop = 93;
+	// Stock dialog chrome: DIALGBOX frame and status bar come with the background;
+	// each Order sits in its own recessed card and keeps the native 64px four-state button.
+	labels.push_back(std::make_shared<CLabel>(pos.w / 2, 34, FONT_BIG, ETextAlignment::CENTER, Colors::YELLOW, "Orders"));
+	labels.push_back(std::make_shared<CLabel>(pos.w / 2, 60, FONT_SMALL, ETextAlignment::CENTER, Colors::WHITE, "Orders use the shared Hero Action; no Mana or Command is spent."));
+	state = std::make_shared<CLabel>(pos.w / 2, 80, FONT_SMALL, ETextAlignment::CENTER, Colors::YELLOW, "");
 	const auto battleOwner = currentBattle();
 	const auto visible = visibleCommandDisplays(battleOwner ? &battleOwner->getBattle()->getBattle()->getHeroCommandRules() : nullptr);
 	for(size_t i = 0; i < visible.size(); ++i)
 	{
 		const auto & display = visible[i];
 		const auto command = display.command;
-		const int left = 8 + orderStride * static_cast<int>(i % 4);
-		const int top = orderTop + 140 * static_cast<int>(i / 4);
-		const Rect card(left, top, orderWidth, orderHeight);
-		labels.push_back(std::make_shared<TransparentFilledRectangle>(card, ColorRGBA(35, 46, 56, 255), ColorRGBA(99, 111, 122, 255)));
-		labels.push_back(std::make_shared<CLabel>(left + orderWidth / 2, top + 10, FONT_SMALL, ETextAlignment::CENTER, Colors::WHITE, display.name));
-		const Point icon(left + (orderWidth - 64) / 2, top + 27);
+		const int left = orderCardsLeft + orderCardStride * static_cast<int>(i % 4);
+		const int top = orderCardsTop + (orderCardHeight + 8) * static_cast<int>(i / 4);
+		orderCards.push_back(std::make_shared<BattleOrderPanel>(Rect(left, top, orderCardWidth, orderCardHeight), display.name));
+		const Point icon(left + (orderCardWidth - 64) / 2, top + orderTitleBand + 4);
 		auto button = std::make_shared<CButton>(icon, AnimationPath::builtin(display.image),
 			CButton::tooltip(display.name, display.description), [this, command]
 			{
@@ -141,22 +197,27 @@ void BattleHeroActionWindow::createOrdersLayout()
 			});
 		button->setHoverable(true);
 		commands.emplace_back(command, button);
-		effectLabels.push_back(std::make_shared<CMultiLineLabel>(Rect(left + 6, top + 92, orderWidth - 12, 28), FONT_SMALL,
-			ETextAlignment::TOPLEFT, Colors::WHITE, ""));
-		addOrderDetailsButton(command, Point(left + orderWidth - 22, top + 5), button, effectLabels.back());
+		// Two lines of the small font fit below the icon without touching the card's bevel.
+		effectLabels.push_back(std::make_shared<CMultiLineLabel>(Rect(left + 4, top + orderTitleBand + 72, orderCardWidth - 8, 34), FONT_SMALL,
+			ETextAlignment::TOPCENTER, Colors::WHITE, ""));
+		addOrderDetailsButton(command, Point(left + orderCardWidth - 20, top + 3), button, effectLabels.back());
 	}
-	targetReadback = std::make_shared<CMultiLineLabel>(Rect(16, 378, 516, 30), FONT_SMALL, ETextAlignment::TOPLEFT, Colors::WHITE, "");
+	const int cardsBottom = orderCardsTop + (orderCardHeight + 8) * static_cast<int>((visible.size() + 3) / 4) - 8;
+	const Rect notes(orderCardsLeft, cardsBottom + 8, 4 * orderCardStride - 8, 80);
+	labels.push_back(std::make_shared<BattleOrderPanel>(notes, ""));
+	targetReadback = std::make_shared<CMultiLineLabel>(Rect(notes.x + 8, notes.y + 5, notes.w - 16, 34), FONT_SMALL, ETextAlignment::TOPLEFT, Colors::WHITE, "");
 	labels.push_back(targetReadback);
-	orderInstructions = std::make_shared<CMultiLineLabel>(Rect(16, 412, 516, 45), FONT_SMALL, ETextAlignment::TOPLEFT, Colors::WHITE,
+	orderInstructions = std::make_shared<CMultiLineLabel>(Rect(notes.x + 8, notes.y + 41, notes.w - 16, 34), FONT_SMALL, ETextAlignment::TOPLEFT, Colors::WHITE,
 		"Targeted Orders select stacks directly on the battlefield.\nRight-click/Escape cancels without spending an action.");
 	const auto footer = battleOwner && heroCommands::isRevisedRules(
 		battleOwner->getBattle()->getBattle()->getHeroCommandRules())
-		? "Most Orders end this round; Vanguard uses displayed duration"
-		: "Orders end with this round";
-	labels.push_back(std::make_shared<CLabel>(320, 463, FONT_SMALL, ETextAlignment::CENTER, Colors::YELLOW, footer));
-	// Cancelling the choice uses the original framed cancel button.
-	cancel = std::make_shared<CButton>(Point(pos.w - 72, pos.h - 38), AnimationPath::builtin("ICANCEL"),
+		? "Most Orders end this round; Vanguard uses the displayed duration."
+		: "Orders end with this round.";
+	// Cancelling the choice uses the original framed cancel button, above the status bar.
+	cancel = std::make_shared<CButton>(Point(pos.w - orderCardsLeft - 64, pos.h - 26 - 8 - 30), AnimationPath::builtin("ICANCEL"),
 		CButton::tooltip("Cancel", "Return to battle without spending an action."), [this] { cancelSelection(); }, EShortcut::GLOBAL_CANCEL);
+	labels.push_back(std::make_shared<CLabel>(orderCardsLeft + 4, pos.h - 26 - 8 - 15, FONT_SMALL, ETextAlignment::CENTERLEFT, Colors::YELLOW, footer));
+	statusbar = CGStatusBar::create(std::make_shared<CPicture>(background->getSurface(), Rect(8, pos.h - 26, pos.w - 16, 19), 8, pos.h - 26));
 }
 
 void BattleHeroActionWindow::cancelSelection()

@@ -215,6 +215,10 @@ void AssetGenerator::registerDialogAssets()
 	imageFiles[ImagePath::builtin("newHorizonsHeroBackgroundNoLeadership.png")] = [this](){ return createNewHorizonsHeroBackground(false); };
 	imageFiles[ImagePath::builtin("newHorizonsLevelUpBackground.png")] = [this](){ return createNewHorizonsLevelUpBackground(); };
 	addDialogBackground("newHorizonsOrdersBackground.png", Point(640, 500));
+	// Battle Orders window: 660 wide for four 148px cards; 140px per extra row of cards.
+	for(int rows : {2, 3})
+		imageFiles[ImagePath::builtin("newHorizonsOrdersWindowBackground" + std::to_string(rows) + ".png")] =
+			[this, rows](){ return createDialogBackground(Point(660, 530 + 140 * (rows - 2)), true); };
 	addDialogBackground("newHorizonsAdventureGuildBackground.png", Point(640, 440));
 	for(PlayerColor color(0); color < PlayerColor::PLAYER_LIMIT; ++color)
 	{
