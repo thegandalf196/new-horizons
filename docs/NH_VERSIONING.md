@@ -72,6 +72,11 @@ Beta track from its own folder with the beta profile; its Stable track starts
 empty and offers the latest stable release even when it is older. Hand-over
 only follows the installation's own track.
 
+Title every GitHub release by one scheme: `New Horizons 0.94.1` for a Stable
+release and `New Horizons 0.94.0 Beta 26` for a beta. Delete a draft release
+that will not be published (its tag stays), and check the releases page for
+leftover drafts after publishing: drafts are listed first for maintainers.
+
 The launcher window opens on the track the player last pressed **Play** on,
 when that track is installed in this installation; otherwise, and when nothing
 usable is remembered, it opens on the package's own track. Selecting a track
