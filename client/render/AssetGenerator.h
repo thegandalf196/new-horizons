@@ -154,6 +154,8 @@ private:
 	CanvasPtr createDialogBackground(const Point & size, bool withStatusBar = false) const;
 	CanvasPtr createSplitDialogBackground(PlayerColor color) const;
 	CanvasPtr createNewHorizonsHeroBackground(bool leadership = true) const;
+	/// Exchange window background, see client/windows/ExchangeWindowLayout.h.
+	CanvasPtr createNewHorizonsExchangeBackground(bool leadership) const;
 	CanvasPtr createOrdersBattleBar(const PlayerColor & player) const;
 	CanvasPtr createNewHorizonsLevelUpBackground() const;
 	CanvasPtr createStackExperienceDialogBackground(const Point & size, int rowCount) const;
@@ -168,6 +170,8 @@ private:
 	AnimationLayoutMap createGSPButtonClear();
 	AnimationLayoutMap createGSPButton2Arrow();
 	AnimationLayoutMap createNewHorizonsOrdersButton();
+	/// Framed 48x30 transfer button: `arrows` -1 points left, 1 right, 2 both ways.
+	AnimationLayoutMap createExchangeTransferButton(int arrows);
 	CanvasPtr createGateListColored(PlayerColor color, PlayerColor backColor) const;
 	CanvasPtr createHeroSlotsColored(PlayerColor backColor) const;
 	CanvasPtr createStackArtifactIndicator(const Point & size) const;

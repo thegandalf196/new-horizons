@@ -462,17 +462,8 @@ void CHeroWindow::createHeroSkillSlots(const CGHeroInstance * hero)
 				return;
 
 			const size_t offset = secSkillSlider ? static_cast<size_t>(secSkillSlider->getValue()) * 2 : 0;
-			const size_t skillIndex = i + offset;
-			if(skillIndex < curHero->secSkills.size())
-			{
-				const auto & skill = curHero->secSkills[skillIndex].first;
-				const std::string skillId = skill.toSkill()->getJsonKey();
-				if(newHorizonsPerkHelp::skillDefinition(curHero, skillId))
-				{
-					ENGINE->windows().createAndPushWindow<NewHorizonsPerkBrowser>(*curHero, skillId);
-					return;
-				}
-			}
+			if(openNewHorizonsPerkBrowser(*curHero, i + offset))
+				return;
 
 			// Preserve the standard learned-skill info dialog for legacy Skills
 			// and for heroes without a saved New Horizons perk catalogue.

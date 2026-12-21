@@ -12,6 +12,8 @@
 #include "HeroSpecialtyPresentation.h"
 #include "HeroWindowLabelText.h"
 #include "HeroClassLeanIndicator.h"
+#include "HeroPerkSlotPresentation.h"
+#include "HeroReadouts.h"
 #include "NewHorizonsSylvanHybridPerkIcons.h"
 #include "NewHorizonsPerkHelp.h"
 #include "NewHorizonsPerkAvailability.h"
@@ -59,7 +61,7 @@ namespace
 {
 bool heroWindowShowsLeadership(const CGHeroInstance * hero)
 {
-	return !hero || !hero->cb || leadershipModes::hasLeadership(hero->cb->getLeadershipMode());
+	return heroReadouts::showsLeadership(hero);
 }
 
 bool useNewHorizonsHeroLayout(const CGHeroInstance * hero)
@@ -67,58 +69,12 @@ bool useNewHorizonsHeroLayout(const CGHeroInstance * hero)
 	// Centered body plus native 14px frame and 8px shadow on each side.
 	// Never force a global resolution or hide skills/optional Commander mechanics.
 	const auto viewport = ENGINE->screenDimensions();
-	const bool hasNewHorizonsView = hero && (hero->getPrimaryGrowthView().has_value()
-		|| hero->getArmyCommand().has_value() || hero->getSiegeCapabilities().has_value()
-		|| newHorizonsHeroes::usesPerkRules(hero->getPerkState().getRules()));
-	return hasNewHorizonsView && !ENGINE->isRoeData()
+	return hero && heroReadouts::hasNewHorizonsView(*hero) && !ENGINE->isRoeData()
 		&& settings["general"]["enableUiEnhancements"].Bool()
 		&& !hero->getCommander() && hero->secSkills.size() <= 8
 		&& viewport.x >= 844 && viewport.y >= 668;
 }
 
-std::string tierSlotText(const newHorizonsPerkAvailability::TierSlot & slot, std::string_view skillName)
-{
-	newHorizonsPerkAvailability::Evaluation evaluation{slot.status, slot.reason, slot.requiredRank};
-	return "Tier: " + newHorizonsPerkAvailability::tierName(slot.requiredRank)
-		+ "\nStatus: " + newHorizonsPerkAvailability::statusName(slot.status)
-		+ "\n" + newHorizonsPerkAvailability::explanation(evaluation, skillName);
-}
-
-void setHeroPerkCaptions(const newHorizonsPerkAvailability::TierSlot & slot,
-	const std::vector<std::shared_ptr<CLabel>> & cellLabels, size_t labelIndex)
-{
-	if(slot.selectedPerk)
-	{
-		const auto & perk = *slot.selectedPerk;
-		const auto & perkName = perk.name;
-		const auto spacePos = perkName.find(' ');
-		if(spacePos != std::string::npos && perkName.length() > 8)
-		{
-			cellLabels.at(labelIndex)->setText("");
-			cellLabels.at(labelIndex + 1)->setText(perkName.substr(0, spacePos));
-			cellLabels.at(labelIndex + 2)->setText(perkName.substr(spacePos + 1));
-		}
-		else
-		{
-			cellLabels.at(labelIndex)->setText(perkName);
-			cellLabels.at(labelIndex + 1)->setText("");
-			cellLabels.at(labelIndex + 2)->setText("");
-		}
-	}
-	else
-	{
-		if(slot.status == newHorizonsPerkAvailability::Status::AVAILABLE)
-			cellLabels.at(labelIndex)->setText("Available");
-		else if(slot.status == newHorizonsPerkAvailability::Status::LOCKED)
-			cellLabels.at(labelIndex)->setText("Locked");
-		else
-			cellLabels.at(labelIndex)->setText(newHorizonsPerkAvailability::statusName(slot.status));
-		cellLabels.at(labelIndex + 1)->setText("");
-		cellLabels.at(labelIndex + 2)->setText("");
-	}
-	for(size_t label = 0; label < 3; ++label)
-		cellLabels.at(labelIndex + label)->setEnabled(!cellLabels.at(labelIndex + label)->getText().empty());
-}
 }
 
 void CHeroSwitcher::clickPressed(const Point & cursorPosition)
@@ -335,65 +291,24 @@ void CHeroWindow::refreshPerkRow(size_t g, int offset)
 	// Keep all reserved cells visible, but bind them to the hero's saved
 	// perk selections when a row has a New Horizons skill.  This is a
 	// presentation-only readback: selecting a cell never changes state.
-	const bool learnedSkill = g + offset < curHero->secSkills.size();
-	const auto & perkState = curHero->getPerkState();
-	const std::string skillId = learnedSkill
-		? curHero->secSkills[g + offset].first.toSkill()->getJsonKey() : std::string();
-	const auto skillDefinition = learnedSkill
-		? newHorizonsPerkHelp::skillDefinition(curHero, skillId) : std::nullopt;
-	const int skillRank = learnedSkill ? curHero->getPerkSkillRank(skillId) : 0;
 	for(size_t ability = 0; ability < 3; ++ability)
 	{
-		const auto areaIndex = g * 3 + ability;
-		const auto & area = provisionalAbilityAreas.at(areaIndex);
+		const auto & area = provisionalAbilityAreas.at(g * 3 + ability);
 		const auto & cellLabels = provisionalAbilityLabels[g];
 		const auto labelIndex = ability * 3;
+		const auto slot = heroPerkSlotView(*curHero, g + offset, ability);
 		for(size_t label = 0; label < 3; ++label)
 		{
-			cellLabels.at(labelIndex + label)->setText("");
-			cellLabels.at(labelIndex + label)->setEnabled(false);
+			cellLabels.at(labelIndex + label)->setText(slot.captions[label]);
+			cellLabels.at(labelIndex + label)->setEnabled(!slot.captions[label].empty());
 		}
-		area->text.clear();
-		area->details.clear();
-		area->hoverText.clear();
-		area->disable();
-		provisionalAbilityIcons[g][ability]->disable();
-		if(!learnedSkill || !skillDefinition)
-			continue;
-
-		const bool selectionSlots = newHorizonsPerkAvailability::usesSelectionSlots(perkState);
-		const auto slot = selectionSlots
-			? newHorizonsPerkAvailability::evaluateSelectionSlot(perkState, skillId, skillRank, ability)
-			: newHorizonsPerkAvailability::evaluateTier(
-				perkState, skillId, skillRank, static_cast<int>(ability + 1));
-		setHeroPerkCaptions(slot, cellLabels, labelIndex);
-		if(slot.selectedPerk)
-		{
-			const auto & perk = *slot.selectedPerk;
-			const auto iconKey = newHorizonsHybridCapturedPerkIcon(perk.id, perk.name, perkState.getRules());
-			provisionalAbilityIcons[g][ability]->setAnimationPath(AnimationPath::builtin(iconKey), 0);
-			provisionalAbilityIcons[g][ability]->enable();
-			const auto details = newHorizonsPerkHelp::format(curHero, skillId,
-				perk.name, newHorizonsPerkAvailability::tierName(slot.requiredRank), perk.description)
-				+ "\n\n" + newHorizonsPerkAvailability::explanation(
-					{slot.status, slot.reason, slot.requiredRank}, newHorizonsPerkHelp::skillName(curHero, skillId));
-			area->text = details;
-			area->details = perk.details;
-			area->hoverText = details;
-		}
-		else
-		{
-			const auto details = (selectionSlots
-				? "An unfilled perk slot. Each Skill permits at most three selected perks.\n"
-					+ newHorizonsPerkAvailability::explanation(
-						{slot.status, slot.reason, slot.requiredRank}, newHorizonsPerkHelp::skillName(curHero, skillId))
-				: tierSlotText(slot, newHorizonsPerkHelp::skillName(curHero, skillId)))
-				+ "\nClick the Skill to browse its ten perks; browsing never acquires a perk.";
-			area->text = details;
-			area->details.clear();
-			area->hoverText = details;
-		}
-		area->enable();
+		area->text = slot.text;
+		area->details = slot.details;
+		area->hoverText = slot.text;
+		area->setEnabled(slot.shown);
+		if(slot.icon)
+			provisionalAbilityIcons[g][ability]->setAnimationPath(AnimationPath::builtin(*slot.icon), 0);
+		provisionalAbilityIcons[g][ability]->setEnabled(slot.icon.has_value());
 	}
 }
 

@@ -14,6 +14,9 @@
 #include "NewHorizonsPerkHelp.h"
 
 #include "CHeroBackpackWindow.h"
+#include "ExchangeHeroPanel.h"
+#include "ExchangeWindowLayout.h"
+#include "HeroReadouts.h"
 
 #include "../CPlayerInterface.h"
 
@@ -30,6 +33,7 @@
 
 #include "render/IRenderHandler.h"
 
+#include "../../lib/CConfigHandler.h"
 #include "../../lib/CSkillHandler.h"
 #include "../../lib/GameLibrary.h"
 #include "../../lib/callback/CCallback.h"
@@ -55,17 +59,69 @@ static std::string exchangeHeroTitle(const CGHeroInstance * hero)
 	return title.toString(&GAME->translator());
 }
 
+static std::array<const CGHeroInstance *, 2> exchangeHeroes(ObjectInstanceID hero1, ObjectInstanceID hero2)
+{
+	return {GAME->interface()->cb->getHero(hero1), GAME->interface()->cb->getHero(hero2)};
+}
+
+static ImagePath exchangeBackground(ObjectInstanceID hero1, ObjectInstanceID hero2)
+{
+	const auto heroes = exchangeHeroes(hero1, hero2);
+	if(CExchangeWindow::useNewHorizonsLayout(heroes))
+		return ImagePath::builtin(heroReadouts::showsLeadership(heroes[0])
+			? "newHorizonsExchangeBackground" : "newHorizonsExchangeBackgroundNoLeadership");
+	return ImagePath::builtin(isQuickExchangeLayoutAvailable() ? QUICK_EXCHANGE_BG : (ENGINE->isRoeData() ? "TRADE" : "TRADE2"));
+}
+
+bool CExchangeWindow::useNewHorizonsLayout(const std::array<const CGHeroInstance *, 2> & heroes)
+{
+	// The same development readouts as the hero window, for two heroes side by side:
+	// below this viewport (1216x714) the original layout stays in use.
+	const auto viewport = ENGINE->screenDimensions();
+	for(const auto * hero : heroes)
+		if(!hero || !heroReadouts::hasNewHorizonsView(*hero) || hero->secSkills.size() > exchangeLayout::SKILL_ROWS)
+			return false;
+	return !ENGINE->isRoeData() && settings["general"]["enableUiEnhancements"].Bool()
+		&& viewport.x >= exchangeLayout::MIN_VIEWPORT_WIDTH && viewport.y >= exchangeLayout::MIN_VIEWPORT_HEIGHT;
+}
+
 CExchangeWindow::CExchangeWindow(ObjectInstanceID hero1, ObjectInstanceID hero2, QueryID queryID)
-	: CWindowObject(PLAYER_COLORED | BORDERED, ImagePath::builtin(isQuickExchangeLayoutAvailable() ? QUICK_EXCHANGE_BG : (ENGINE->isRoeData() ? "TRADE" : "TRADE2"))),
+	: CWindowObject(useNewHorizonsLayout(exchangeHeroes(hero1, hero2)) ? BORDERED : PLAYER_COLORED | BORDERED, exchangeBackground(hero1, hero2)),
 	controller(hero1, hero2)
 {
-	const bool qeLayout = isQuickExchangeLayoutAvailable();
-
 	OBJECT_CONSTRUCTION;
 	addUsedEvents(KEYBOARD);
 
-	heroInst[0] = GAME->interface()->cb->getHero(hero1);
-	heroInst[1] = GAME->interface()->cb->getHero(hero2);
+	heroInst = exchangeHeroes(hero1, hero2);
+	newHorizonsLayout = useNewHorizonsLayout(heroInst);
+	if(newHorizonsLayout)
+		createNewHorizonsLayout(queryID);
+	else
+		createClassicLayout(queryID);
+
+	CExchangeWindow::updateArtifacts();
+}
+
+void CExchangeWindow::createArtifacts(int side, Point position)
+{
+	artifs[side] = std::make_shared<CArtifactsOfHeroMain>(position);
+	artifs[side]->clickPressedCallback = [this, hero = heroInst[side]](const CArtPlace & artPlace, const Point & cursorPosition){clickPressedOnArtPlace(hero, artPlace.slot, true, false, false, cursorPosition);};
+	artifs[side]->showPopupCallback = [this, heroArts = artifs[side]](CArtPlace & artPlace, const Point & cursorPosition){showArtifactPopup(*heroArts, artPlace, cursorPosition);};
+	artifs[side]->gestureCallback = [this, hero = heroInst[side]](const CArtPlace & artPlace, const Point & cursorPosition){showQuickBackpackWindow(hero, artPlace.slot, cursorPosition);};
+	artifs[side]->setHero(heroInst[side]);
+	addSet(artifs[side]);
+}
+
+void CExchangeWindow::createQuitButton(Point position, QueryID queryID)
+{
+	quit = std::make_shared<CButton>(position, AnimationPath::builtin("IOKAY.DEF"), LIBRARY->generaltexth->zelp[600], std::bind(&CExchangeWindow::close, this), EShortcut::GLOBAL_ACCEPT);
+	if(queryID.getNum() > 0)
+		quit->addCallback([=](){ GAME->interface()->cb->selectionMade(0, queryID); });
+}
+
+void CExchangeWindow::createClassicLayout(QueryID queryID)
+{
+	const bool qeLayout = isQuickExchangeLayoutAvailable();
 
 	titles[0] = std::make_shared<CLabel>(147, qeLayout ? 21 : 25, FONT_SMALL, ETextAlignment::CENTER, Colors::WHITE, exchangeHeroTitle(heroInst[0]));
 	titles[1] = std::make_shared<CLabel>(653, qeLayout ? 21 : 25, FONT_SMALL, ETextAlignment::CENTER, Colors::WHITE, exchangeHeroTitle(heroInst[1]));
@@ -101,20 +157,8 @@ CExchangeWindow::CExchangeWindow(ObjectInstanceID hero1, ObjectInstanceID hero2,
 		manaValues[leftRight] = std::make_shared<CLabel>(155 + 490 * leftRight, qeLayout ? 66 : 71, FONT_SMALL, ETextAlignment::CENTER, Colors::WHITE);
 	}
 
-	artifs[0] = std::make_shared<CArtifactsOfHeroMain>(Point(-334, 151));
-	artifs[0]->clickPressedCallback = [this, hero = heroInst[0]](const CArtPlace & artPlace, const Point & cursorPosition){clickPressedOnArtPlace(hero, artPlace.slot, true, false, false, cursorPosition);};
-	artifs[0]->showPopupCallback = [this, heroArts = artifs[0]](CArtPlace & artPlace, const Point & cursorPosition){showArtifactPopup(*heroArts, artPlace, cursorPosition);};
-	artifs[0]->gestureCallback = [this, hero = heroInst[0]](const CArtPlace & artPlace, const Point & cursorPosition){showQuickBackpackWindow(hero, artPlace.slot, cursorPosition);};
-	artifs[0]->setHero(heroInst[0]);
-	artifs[1] = std::make_shared<CArtifactsOfHeroMain>(Point(98, 151));
-	artifs[1]->clickPressedCallback = [this, hero = heroInst[1]](const CArtPlace & artPlace, const Point & cursorPosition){clickPressedOnArtPlace(hero, artPlace.slot, true, false, false, cursorPosition);};
-	artifs[1]->showPopupCallback = [this, heroArts = artifs[1]](CArtPlace & artPlace, const Point & cursorPosition){showArtifactPopup(*heroArts, artPlace, cursorPosition);};
-	artifs[1]->gestureCallback = [this, hero = heroInst[1]](const CArtPlace & artPlace, const Point & cursorPosition){showQuickBackpackWindow(hero, artPlace.slot, cursorPosition);};
-	artifs[1]->setHero(heroInst[1]);
-
-
-	addSet(artifs[0]);
-	addSet(artifs[1]);
+	createArtifacts(0, Point(-334, 151));
+	createArtifacts(1, Point(98, 151));
 
 	for(int g=0; g<4; ++g)
 	{
@@ -170,9 +214,7 @@ CExchangeWindow::CExchangeWindow(ObjectInstanceID hero1, ObjectInstanceID hero2,
 		luck[b] = std::make_shared<MoraleLuckBox>(false,  Rect(Point(212 + 490 * b, 39), Point(32, 32)), true);
 	}
 
-	quit = std::make_shared<CButton>(Point(732, 567), AnimationPath::builtin("IOKAY.DEF"), LIBRARY->generaltexth->zelp[600], std::bind(&CExchangeWindow::close, this), EShortcut::GLOBAL_ACCEPT);
-	if(queryID.getNum() > 0)
-		quit->addCallback([=](){ GAME->interface()->cb->selectionMade(0, queryID); });
+	createQuitButton(Point(732, 567), queryID);
 
 	questlogButton[0] = std::make_shared<CButton>(Point( qeLayout ? 8 : 10, qeLayout ? 39 : 44), AnimationPath::builtin("hsbtns4.def"), CButton::tooltip(LIBRARY->generaltexth->translate("core.heroscrn.0")), std::bind(&CExchangeWindow::questLogShortcut, this));
 	questlogButton[1] = std::make_shared<CButton>(Point(740, qeLayout ? 39 : 44), AnimationPath::builtin("hsbtns4.def"), CButton::tooltip(LIBRARY->generaltexth->translate("core.heroscrn.0")), std::bind(&CExchangeWindow::questLogShortcut, this));
@@ -273,8 +315,6 @@ CExchangeWindow::CExchangeWindow(ObjectInstanceID hero1, ObjectInstanceID hero2,
 			moveUnitFromLeftToRightButtons.back()->block(leftHeroBlock);
 		}
 	}
-
-	CExchangeWindow::updateArtifacts();
 }
 
 void CExchangeWindow::creatureArrowButtonCallback(bool leftToRight, SlotID slotId)
@@ -395,6 +435,12 @@ void CExchangeWindow::updateArtifacts()
 	OBJECT_CONSTRUCTION;
 
 	CWindowWithArtifacts::updateArtifacts();
+	if(newHorizonsLayout)
+	{
+		for(const auto & panel : heroPanels)
+			panel->refresh();
+		return;
+	}
 
 	for(size_t leftRight : {0, 1})
 	{

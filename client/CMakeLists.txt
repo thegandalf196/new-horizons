@@ -180,6 +180,7 @@ set(vcmiclientcommon_SRCS
 	replay/ReplaySelectionWindow.cpp
 
 	render/AssetGenerator.cpp
+	render/AssetGeneratorExchange.cpp
 	render/AssetGeneratorAdventureMap.cpp
 	render/AssetGeneratorCreaturePanel.cpp
 	render/AssetGeneratorSupportTents.cpp
@@ -263,6 +264,7 @@ set(vcmiclientcommon_SRCS
 	windows/CreatureUpgradeConfirmation.cpp
 	windows/CStackExperienceDetailsWindow.cpp
 	windows/CExchangeWindow.cpp
+	windows/CExchangeWindowNewHorizons.cpp
 	windows/CHeroOverview.cpp
 	windows/HeroStartingPreview.cpp
 	windows/CHeroWindow.cpp
@@ -272,6 +274,9 @@ set(vcmiclientcommon_SRCS
 	windows/HeroExperienceBar.cpp
 	windows/HeroWindowCommandReadout.cpp
 	windows/HeroWindowStatRow.cpp
+	windows/HeroReadouts.cpp
+	windows/HeroPerkSlotPresentation.cpp
+	windows/ExchangeHeroPanel.cpp
 	windows/SpellSchoolBadge.cpp
 	windows/CHeroDemonicReserve.cpp
 	windows/HeroGrowthWindow.cpp
@@ -613,6 +618,7 @@ set(vcmiclientcommon_HEADERS
 	replay/ReplaySelectionWindow.h
 
 	render/AssetGenerator.h
+	render/AssetGeneratorPanels.h
 	render/SupportTentArt.h
 	render/SupportTentFrameLayers.h
 	render/SupportTentIconArt.h
@@ -701,6 +707,10 @@ set(vcmiclientcommon_HEADERS
 	windows/CreatureUpgradeConfirmation.h
 	windows/CStackExperienceDetailsWindow.h
 	windows/CExchangeWindow.h
+	windows/ExchangeHeroPanel.h
+	windows/ExchangeWindowLayout.h
+	windows/HeroReadouts.h
+	windows/HeroPerkSlotPresentation.h
 	windows/ExchangeSecondarySkillSlots.h
 	windows/CHeroOverview.h
 	windows/HeroStartingPreview.h

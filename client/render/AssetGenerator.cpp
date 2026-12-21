@@ -13,6 +13,7 @@
 #include "../GameEngine.h"
 #include "../battle/BattleConstants.h"
 #include "../windows/HeroStatRowLayout.h"
+#include "AssetGeneratorPanels.h"
 #include "render/IImage.h"
 #include "IImageLoader.h"
 #include "render/Canvas.h"
@@ -213,6 +214,8 @@ void AssetGenerator::registerDialogAssets()
 	addBackpackBackground("heroBackpackDialog", Point(426, 465));
 	imageFiles[ImagePath::builtin("newHorizonsHeroBackground.png")] = [this](){ return createNewHorizonsHeroBackground(); };
 	imageFiles[ImagePath::builtin("newHorizonsHeroBackgroundNoLeadership.png")] = [this](){ return createNewHorizonsHeroBackground(false); };
+	imageFiles[ImagePath::builtin("newHorizonsExchangeBackground.png")] = [this](){ return createNewHorizonsExchangeBackground(true); };
+	imageFiles[ImagePath::builtin("newHorizonsExchangeBackgroundNoLeadership.png")] = [this](){ return createNewHorizonsExchangeBackground(false); };
 	imageFiles[ImagePath::builtin("newHorizonsLevelUpBackground.png")] = [this](){ return createNewHorizonsLevelUpBackground(); };
 	addDialogBackground("newHorizonsOrdersBackground.png", Point(640, 500));
 	// Battle Orders window: 660 wide for four 148px cards; 140px per extra row of cards.
@@ -243,21 +246,10 @@ void AssetGenerator::registerDialogAssets()
 
 static void drawAssetGeneratorHeroBorders(Canvas & canvas, bool leadership)
 {
-	const ColorRGBA edge(128, 100, 75);
+	const ColorRGBA edge = assetGeneratorPanels::EDGE;
 	const auto recessed = [&canvas](const Rect & rect, bool section)
 	{
-		const ColorRGBA shade(45, 31, 20);
-		const ColorRGBA light = section ? ColorRGBA(174, 139, 82) : ColorRGBA(128, 100, 75);
-		const Point topLeft(rect.x, rect.y);
-		const Point topRight(rect.x + rect.w - 1, rect.y);
-		const Point bottomLeft(rect.x, rect.y + rect.h - 1);
-		const Point bottomRight(rect.x + rect.w - 1, rect.y + rect.h - 1);
-		canvas.drawLine(topLeft, topRight, shade, shade);
-		canvas.drawLine(topLeft, bottomLeft, shade, shade);
-		canvas.drawLine(bottomLeft, bottomRight, light, light);
-		canvas.drawLine(topRight, bottomRight, light, light);
-		if(section)
-			canvas.drawBorder(Rect(rect.x + 1, rect.y + 1, rect.w - 2, rect.h - 2), ColorRGBA(99, 72, 43));
+		assetGeneratorPanels::drawRecessed(canvas, rect, section);
 	};
 	const int skillRows = heroStatRow::SKILLS_TOP + 18;
 	for(int row = 0; row < 8; ++row)
@@ -352,6 +344,9 @@ void AssetGenerator::initialize()
 	animationFiles[AnimationPath::builtin("SPRITES/GSPButtonClear")] = createGSPButtonClear();
 	animationFiles[AnimationPath::builtin("SPRITES/GSPButton2Arrow")] = createGSPButton2Arrow();
 	animationFiles[AnimationPath::builtin("SPRITES/NH_orders_gauntlet_framed")] = createNewHorizonsOrdersButton();
+	animationFiles[AnimationPath::builtin("SPRITES/NH_exchangeLeft")] = createExchangeTransferButton(-1);
+	animationFiles[AnimationPath::builtin("SPRITES/NH_exchangeRight")] = createExchangeTransferButton(1);
+	animationFiles[AnimationPath::builtin("SPRITES/NH_exchangeSwap")] = createExchangeTransferButton(2);
 	for(PlayerColor color(0); color < PlayerColor::PLAYER_LIMIT; ++color)
 		imageFiles[ImagePath::builtin("NH_battleBarOrders-" + color.toString() + ".png")] = [this, color](){ return createOrdersBattleBar(color); };
 
@@ -2102,21 +2097,7 @@ AssetGenerator::CanvasPtr AssetGenerator::createNewHorizonsHeroBackground(bool l
 
 	// Both regions share one texture origin. Cell shading must not restart its phase.
 	for(const Rect region : {Rect(12, 544, 720, 64), Rect(734, 12, 58, 596)})
-	{
-		for(int y = region.y; y < region.y + region.h;)
-		{
-			const int sourceY = y % blue->height();
-			const int height = std::min(blue->height() - sourceY, region.y + region.h - y);
-			for(int x = region.x; x < region.x + region.w;)
-			{
-				const int sourceX = x % blue->width();
-				const int width = std::min(blue->width() - sourceX, region.x + region.w - x);
-				canvas.draw(blue, Point(x, y), Rect(sourceX, sourceY, width, height));
-				x += width;
-			}
-			y += height;
-		}
-	}
+		assetGeneratorPanels::drawAnchoredTexture(canvas, blue, region);
 
 	// Translate the native equipment panel and slot silhouettes without scaling.
 	// Purchaser resource stays external; controls/artifacts are drawn by the consumer.
