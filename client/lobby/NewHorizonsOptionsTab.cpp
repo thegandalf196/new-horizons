@@ -338,6 +338,7 @@ void NewHorizonsOptionsTab::addCaravansRow()
 
 void NewHorizonsOptionsTab::addDefaultsRow()
 {
+	defaultsRowY = nextRowY;
 	NewHorizonsToggleRow::Definition row;
 	row.titleTextId = "vcmi.optionsTab.newHorizonsDefaults.title";
 	row.helpTextId = "vcmi.optionsTab.newHorizonsDefaults.help";
@@ -360,10 +361,10 @@ void NewHorizonsOptionsTab::addDefaultsRow()
 void NewHorizonsOptionsTab::addRestoreButton()
 {
 	OBJECT_CONSTRUCTION;
-	// Centred under the rows, a little apart from the "Use as default" checkbox.
-	constexpr int BUTTON_WIDTH = 190;
-	const Point origin(NewHorizonsOptionsRow::LEFT + (NewHorizonsOptionsRow::WIDTH - BUTTON_WIDTH) / 2, nextRowY + 8);
-	restoreButton = std::make_shared<CButton>(origin, AnimationPath::builtin("settingsWindow/button190"),
+	// Right end of the "Use as default" line: the tab has no free line below it.
+	constexpr int BUTTON_WIDTH = 108; // config/widgets/buttons/nhOptionsRestore.json
+	const Point origin(NewHorizonsOptionsRow::LEFT + NewHorizonsOptionsRow::WIDTH - BUTTON_WIDTH, defaultsRowY - 3);
+	restoreButton = std::make_shared<CButton>(origin, AnimationPath::builtin("nhOptionsRestore"),
 		CButton::tooltipLocalized("vcmi.optionsTab.newHorizonsRestore"),
 		[]() { NewHorizonsOptionsRow::submit(newHorizonsLobbyDefaults::restoreBuiltIn); });
 	restoreButton->setTextOverlay(nhOptionsText("vcmi.optionsTab.newHorizonsRestore.hover"), FONT_SMALL, Colors::YELLOW);

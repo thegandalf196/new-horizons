@@ -30,6 +30,7 @@ class NewHorizonsOptionsTab : public OptionsTabBase
 	std::vector<std::shared_ptr<NewHorizonsOptionsRow>> rows;
 	/// "Use as default" checkbox; shown only where the options can be changed.
 	std::shared_ptr<NewHorizonsOptionsRow> defaultsRow;
+	int defaultsRowY = FIRST_ROW_Y;
 	/// "Restore defaults": drops every request, so each row shows its built-in default.
 	std::shared_ptr<CButton> restoreButton;
 	newHorizonsLobbyDefaults::LobbySession lobbyDefaults;
