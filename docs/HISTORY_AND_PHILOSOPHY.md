@@ -48,7 +48,7 @@ I’ve also changed how the attributes themselves work. Hero Attack and Defense 
 
 Class growth is predictable. A Knight develops Defense most strongly, followed by Attack. A Wizard develops Spell Power and Knowledge equally, with very little natural martial growth. Skills provide room for individual development while the class continues to have a recognizable direction.
 
-There’s room for heroes who work across the divide, too.
+There’s room for heroes who work across the divide, too. Warcasting makes a hero’s Orders stronger on troops that already carry one of that hero’s beneficial spells, so a battle mage has a reason to cast first and command second.
 
 ### And what’s the difference between 2 Knights?
 
