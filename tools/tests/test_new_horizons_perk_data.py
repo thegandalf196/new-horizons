@@ -758,7 +758,13 @@ class NewHorizonsPerkDataTest(unittest.TestCase):
             effects = dict(skills["bulwarkOfTheMire"][rank]["effects"])
             # A hidden rank marker (1 to 3) that Merist's early Immortal Flesh reads.
             marker = effects.pop("hazardousBeastsRank")
+            # Cannibalism is an action: the Devour spell, cast after walking next to a corpse.
+            action, uses = effects.pop("devourAction"), effects.pop("devourUses")
             with self.subTest(rank=rank):
+                gnolls = [{"type": "CREATURE_TYPE_LIMITER", "creature": "gnoll", "includeUpgrades": True}]
+                self.assertEqual((action["type"], action["subtype"], action["limiters"]),
+                                 ("ADJACENT_SPELLCASTER", "new-horizons:devour", gnolls))
+                self.assertEqual((uses["type"], uses["val"], uses["limiters"]), ("CASTS", 99, gnolls))
                 self.assertEqual((marker["type"], marker["subtype"], marker["val"], marker["hidden"]),
                                  ("BEAST_ABILITY", "hazardousBeastsRank", index + 1, True))
                 self.assertNotIn("limiters", marker)
