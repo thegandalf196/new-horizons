@@ -9,6 +9,24 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 
 ## Unreleased
 
+- **A crash report now says where the game crashed.** The game records the
+  kind of fault, the place in the program and the calls that led there, on
+  Windows and on Linux. The report's title is written from that, for example
+  "Crash: access violation in new-horizons.exe+0x1a2b3c after quickload".
+- **Reports keep the useful lines of the log.** Before, any line with a file
+  path or the word "player" was removed whole, and only the end of the log was
+  sent. Now your account name and personal folders are replaced inside the
+  line and the rest stays; every error and warning of the session is kept,
+  with the last moments in full; and the report says how many lines it left
+  out. Passwords, tokens, addresses and chat are still removed. You still
+  review the text before anything is shared.
+- **Reports describe the game you were playing.** Map and size, date, the New
+  Horizons options in force, screen size, whether a battle was open and your
+  last few actions are added. **Details** in the report window shows them.
+- **The report window tells you which files help.** After a crash, **Details**
+  shows where the crash dump and the save you loaded are, and how to attach
+  them on GitHub. The game uploads nothing by itself.
+
 - **The newest launcher you have installed is the one that opens.** Until now
   the launcher only moved on to updates of the track your package came from,
   so a Beta package kept an older window after a newer Stable was installed,

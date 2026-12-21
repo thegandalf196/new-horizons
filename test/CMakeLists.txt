@@ -1844,7 +1844,10 @@ if(ENABLE_NH_BUG_REPORT_REGRESSION)
 	add_test(NAME nhBugReportDraftTest COMMAND nhBugReportDraftTest)
 	add_executable(nhBugReportDataTest
 		../client/tests/BugReportDataTest.cpp
-		../client/bugreport/BugReportData.cpp)
+		../client/bugreport/BugReportContext.cpp
+		../client/bugreport/BugReportData.cpp
+		../client/bugreport/BugReportLogSelection.cpp
+		../client/bugreport/BugReportSanitizer.cpp)
 	target_link_libraries(nhBugReportDataTest PRIVATE vcmi)
 	set_target_properties(nhBugReportDataTest PROPERTIES
 		RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")

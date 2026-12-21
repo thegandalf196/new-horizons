@@ -312,8 +312,12 @@ set(vcmiclientcommon_SRCS
 	windows/wiki/WikiArtifactContent.cpp
 	windows/wiki/WikiModContent.cpp
 	windows/wiki/WikiTownContent.cpp
+	bugreport/BugReportContext.cpp
 	bugreport/BugReportData.cpp
 	bugreport/BugReportDraft.cpp
+	bugreport/BugReportLogSelection.cpp
+	bugreport/BugReportSanitizer.cpp
+	bugreport/BugReportTrail.cpp
 	windows/BugReportWindow.cpp
 	windows/BugReportNoticeWindow.cpp
 	windows/BugReportLogWindow.cpp
@@ -776,8 +780,12 @@ set(vcmiclientcommon_HEADERS
 	windows/wiki/WikiArtifactContent.h
 	windows/wiki/WikiModContent.h
 	windows/wiki/WikiTownContent.h
+	bugreport/BugReportContext.h
 	bugreport/BugReportData.h
 	bugreport/BugReportDraft.h
+	bugreport/BugReportLogSelection.h
+	bugreport/BugReportSanitizer.h
+	bugreport/BugReportTrail.h
 	windows/BugReportWindow.h
 	windows/BugReportNoticeWindow.h
 	windows/BugReportLogWindow.h

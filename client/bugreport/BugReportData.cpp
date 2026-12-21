@@ -5,52 +5,17 @@
  */
 #include "../StdInc.h"
 #include "BugReportData.h"
+#include "BugReportLogSelection.h"
 #include <boost/filesystem.hpp>
 #include <boost/filesystem/fstream.hpp>
 #include <boost/interprocess/sync/file_lock.hpp>
 #include <algorithm>
 #include <cctype>
-#include <cstdlib>
-#include <regex>
-#include <sstream>
 
 namespace bugReport
 {
-std::string sanitizeLog(const std::string & text)
+static std::string readTail(const boost::filesystem::path & file, std::size_t maxBytes)
 {
-	// Drop whole potentially sensitive records, including full settings dumps.
-	const std::regex sensitive("token|password|passwd|secret|authorization|cookie|bearer|gh[pousr]_|github_pat_|private.key|api[_ -]?key|settings[ ]*=|environment|username|user_name|email|player|lobby|uuid|hostname|host.name|client[ ]+[0-9]+|[0-9a-f]{8}-[0-9a-f]{4}-|[0-9a-f]{32,}", std::regex::icase);
-	const std::regex pathOrNetwork(R"((?:[A-Za-z]:[\\/]|/)[^\s\"<>]*|\\\\[^\s\"<>]+|[A-Za-z][A-Za-z0-9+.-]*://[^\s]+|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+|\b(?:[0-9]{1,3}\.){3}[0-9]{1,3}\b|\b[0-9A-Fa-f]{0,4}:[0-9A-Fa-f:]+\b)");
-	const char * login = std::getenv("USER");
-	if(!login)
-		login = std::getenv("USERNAME");
-	const std::regex timestamp(R"(^\[[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2}\.[0-9]{3}\])");
-	const std::regex hostname(R"(\b[A-Za-z][A-Za-z0-9-]*(?:\.[A-Za-z0-9-]+)+\b)");
-	std::istringstream input(text);
-	std::ostringstream output;
-	std::string line;
-	while(std::getline(input, line))
-	{
-		if(output.tellp() >= 60 * 1024)
-		{
-			output << "[sanitized preview truncated]\n";
-			break;
-		}
-		const auto content = std::regex_replace(line, timestamp, std::string());
-		if(line.size() > 4096 || (!line.empty() && line.front() != '[')
-			|| std::regex_search(content, sensitive) || std::regex_search(content, pathOrNetwork)
-			|| std::regex_search(content, hostname)
-			|| (login && *login && line.find(login) != std::string::npos))
-			output << "[potentially sensitive record removed]\n";
-		else
-			output << line << '\n';
-	}
-	return output.str();
-}
-
-static std::string readTail(const boost::filesystem::path & file)
-{
-	constexpr std::size_t maxBytes = 60 * 1024;
 	if(boost::filesystem::is_symlink(file) || !boost::filesystem::is_regular_file(file))
 		throw std::runtime_error("Report log is unavailable");
 	boost::filesystem::ifstream input(file, std::ios::binary);
@@ -60,28 +25,104 @@ static std::string readTail(const boost::filesystem::path & file)
 		throw std::runtime_error("Report log could not be read");
 	const auto offset = size > static_cast<std::streamoff>(maxBytes) ? size - static_cast<std::streamoff>(maxBytes) : std::streamoff(0);
 	input.seekg(offset);
-	std::string text(maxBytes, '\0');
-	input.read(text.data(), text.size());
-	text.resize(input.gcount());
+	std::string text(static_cast<std::size_t>(size - offset), '\0');
+	input.read(text.data(), static_cast<std::streamsize>(text.size()));
+	text.resize(static_cast<std::size_t>(input.gcount()));
 	if(offset != 0)
 	{
+		// The first line is cut somewhere in its middle.
 		const auto newline = text.find('\n');
 		text = newline == std::string::npos ? std::string() : text.substr(newline + 1);
-		text.insert(0, "[log truncated to final 60 KiB]\n");
 	}
 	return text;
 }
 
+std::string readSessionLog(const boost::filesystem::path & file)
+{
+	constexpr std::size_t maxBytes = 4 * 1024 * 1024;
+	auto text = readTail(file, maxBytes);
+	const auto previous = file.parent_path() / "client.previous.log";
+	if(file.filename() == "client.log" && boost::filesystem::is_regular_file(previous))
+		text = readTail(previous, maxBytes) + text;
+	return text;
+}
+
+std::string readSanitizedLog(const boost::filesystem::path & file, const PrivateTerms & terms)
+{
+	return selectLog(readSessionLog(file), terms).text;
+}
+
 std::string readSanitizedLog(const boost::filesystem::path & file)
 {
-	constexpr std::size_t maxBytes = 60 * 1024;
-	auto text = readTail(file);
-	const auto previous = file.parent_path() / "client.previous.log";
-	if(file.filename() == "client.log" && text.size() < maxBytes && boost::filesystem::is_regular_file(previous))
-		text = readTail(previous) + text;
-	if(text.size() > maxBytes)
-		text.erase(0, text.size() - maxBytes);
-	return sanitizeLog(text);
+	return readSanitizedLog(file, environmentPrivateTerms());
+}
+
+Attachments findAttachments(const boost::filesystem::path & logsDirectory, const boost::filesystem::path & savesDirectory,
+	const SessionFacts & facts, std::int64_t notBeforeSeconds)
+{
+	Attachments result;
+	boost::system::error_code error;
+	std::time_t newest = 0;
+	if(boost::filesystem::is_directory(logsDirectory, error))
+	{
+		for(boost::filesystem::directory_iterator it(logsDirectory, error), end; !error && it != end; it.increment(error))
+		{
+			const auto name = it->path().filename().string();
+			const std::string suffix = "_crashinfo.dmp";
+			if(name.size() <= suffix.size() || name.compare(name.size() - suffix.size(), suffix.size(), suffix) != 0)
+				continue;
+			boost::system::error_code fileError;
+			if(!boost::filesystem::is_regular_file(it->path(), fileError) || boost::filesystem::file_size(it->path(), fileError) == 0)
+				continue;
+			const auto written = boost::filesystem::last_write_time(it->path(), fileError);
+			if(fileError || static_cast<std::int64_t>(written) < notBeforeSeconds || written < newest)
+				continue;
+			newest = written;
+			result.crashDump = it->path();
+		}
+	}
+	// The game names a save "Saves/<game>/<name>"; anything else is not a path to follow.
+	const std::string root = "saves/";
+	bool namedByGame = facts.loadedSave.size() > root.size() && facts.loadedSave.find("..") == std::string::npos
+		&& facts.loadedSave.find_first_of("<>:\\") == std::string::npos;
+	for(std::size_t i = 0; namedByGame && i < root.size(); ++i)
+		namedByGame = std::tolower(static_cast<unsigned char>(facts.loadedSave[i])) == root[i];
+	if(namedByGame)
+	{
+		const auto save = savesDirectory / (facts.loadedSave.substr(root.size()) + ".vsgm1");
+		if(boost::filesystem::is_regular_file(save, error))
+			result.save = save;
+		else if(boost::filesystem::is_directory(save.parent_path(), error))
+			result.save = save.parent_path();
+	}
+	return result;
+}
+
+std::string attachmentText(const Attachments & attachments, const std::string & homeDirectory)
+{
+	const auto shown = [&homeDirectory](const boost::filesystem::path & path)
+	{
+		const auto text = path.string();
+		const bool underHome = homeDirectory.size() > 3 && text.size() > homeDirectory.size()
+			&& text.compare(0, homeDirectory.size(), homeDirectory) == 0
+			&& (text[homeDirectory.size()] == '/' || text[homeDirectory.size()] == '\\');
+		if(!underHome)
+			return text;
+		return (homeDirectory.find('\\') != std::string::npos ? "%USERPROFILE%" : "~") + text.substr(homeDirectory.size());
+	};
+	std::string result;
+	if(!attachments.crashDump.empty())
+		result += "A crash dump was saved:\n" + shown(attachments.crashDump) + "\n\n";
+	if(!attachments.save.empty())
+		result += "The save this game was loaded from:\n" + shown(attachments.save) + "\n\n";
+	if(result.empty())
+		return result;
+	result += "This helps find the cause. Nothing is uploaded from here.";
+	if(!attachments.crashDump.empty())
+		result += " On GitHub, drag the crash dump into the issue text.";
+	if(!attachments.save.empty())
+		result += " Put the save into a ZIP and drag that into the issue text; GitHub accepts a save only that way.";
+	return result;
 }
 
 bool dismissSession(const boost::filesystem::path & directory)

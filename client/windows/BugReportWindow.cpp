@@ -2,6 +2,7 @@
 #include "../StdInc.h"
 #include "BugReportWindow.h"
 #include "BugReportLogWindow.h"
+#include "BugReportNoticeWindow.h"
 #include "BugReportTextInput.h"
 #include "CMessage.h"
 #include "../GameEngine.h"
@@ -12,12 +13,16 @@
 #include "../widgets/Images.h"
 #include "../widgets/TextControls.h"
 #include "events/InputHandler.h"
+#include "../../lib/CConfigHandler.h"
 #include "../../lib/VCMIDirs.h"
 #include "../../lib/json/JsonNode.h"
 #include <boost/filesystem/fstream.hpp>
+#include <ctime>
 
-BugReportWindow::BugReportWindow(bugReport::Draft initial, boost::filesystem::path source, std::function<void()> onClose)
-	: CWindowObject(0), draft(std::move(initial)), logSource(std::move(source)), afterClose(std::move(onClose))
+BugReportWindow::BugReportWindow(bugReport::Draft initial, boost::filesystem::path source, bugReport::PrivateTerms terms,
+	std::string reportDetails, bool filesToAttach, std::function<void()> onClose)
+	: CWindowObject(0), draft(std::move(initial)), logSource(std::move(source)), privateTerms(std::move(terms)),
+	details(std::move(reportDetails)), afterClose(std::move(onClose))
 {
 	pos.w = 620;
 	pos.h = 556;
@@ -74,11 +79,18 @@ BugReportWindow::BugReportWindow(bugReport::Draft initial, boost::filesystem::pa
 		[this] { copyReport(); });
 	copyButton->setTextOverlay("Copy full report", FONT_SMALL, Colors::WHITE);
 	decorations.push_back(copyButton);
+	detailsButton = button(Point(517, 445), "Details", [this]
+	{
+		ENGINE->windows().createAndPushWindow<BugReportNoticeWindow>(details, "Report details", 540);
+	});
+	detailsButton->block(details.empty());
 	reviewButton->block(true);
 	addLogButton->block(true);
 	copyButton->block(false);
 	status = std::make_shared<CMultiLineLabel>(Rect(28, 480, 564, 32), FONT_SMALL,
-		ETextAlignment::TOPLEFT, Colors::YELLOW, "No diagnostic log will be included.");
+		ETextAlignment::TOPLEFT, Colors::YELLOW, filesToAttach
+			? "Details shows which files from that game help, and how to attach them."
+			: "No diagnostic log will be included.");
 	decorations.push_back(std::make_shared<CLabel>(28, 521, FONT_TINY, ETextAlignment::TOPLEFT, Colors::WHITE,
 		"thegandalf196/new-horizons"));
 	button(Point(425, 512), "Continue", [this] { openGitHub(); });
@@ -92,7 +104,7 @@ void BugReportWindow::reviewLog()
 		return;
 	try
 	{
-		const auto text = reviewed ? reviewedLog : bugReport::readSanitizedLog(logSource);
+		const auto text = reviewed ? reviewedLog : bugReport::readSanitizedLog(logSource, privateTerms);
 		if(text.empty() || text.size() > 65536)
 		{
 			status->setText("No reviewable log is available (64 KiB maximum).");
@@ -240,6 +252,51 @@ void BugReportWindow::openSession(const std::string & directory, std::function<v
 			// Reporting remains available even when capture metadata is incomplete.
 		}
 	}
+	// What the session's own log says about the game and its end. The log is
+	// read here only to derive these facts; its text is shared only after review.
+	auto terms = bugReport::environmentPrivateTerms();
+	if(const std::string playerName = settings["general"]["playerName"].String(); !playerName.empty() && playerName != "Player")
+		terms.names.push_back(playerName);
+	std::string details;
+	std::string attachmentText;
+	try
+	{
+		const auto facts = bugReport::readSessionFacts(bugReport::readSessionLog(source), terms);
+		initial.context = bugReport::contextText(facts);
+		// A manual report has no session start: only a dump from the last day can belong to it.
+		std::int64_t sessionStart = static_cast<std::int64_t>(std::time(nullptr)) - 24 * 60 * 60;
+		if(!directory.empty())
+		{
+			initial.fields[0] = bugReport::suggestedTitle(facts);
+			if(const auto kind = bugReport::crashKind(facts); !kind.empty())
+			{
+				initial.crashSummary = kind + (facts.crashLocation.empty() ? std::string() : " in " + facts.crashLocation);
+				initial.fields[1] = "The previous session crashed (" + initial.crashSummary + ").";
+			}
+			boost::filesystem::ifstream created(boost::filesystem::path(directory) / "created");
+			if(created >> sessionStart)
+				sessionStart /= 1000000000;
+		}
+		const auto attachments = bugReport::findAttachments(VCMIDirs::get().userLogsPath(), VCMIDirs::get().userSavePath(), facts, sessionStart);
+		attachmentText = bugReport::attachmentText(attachments, terms.homeDirectory);
+		if(!attachments.crashDump.empty())
+			initial.attachmentNote = "A crash dump (" + attachments.crashDump.filename().string()
+				+ ") exists on the reporter's machine; the reporter was asked to attach it.";
+	}
+	catch(const std::exception &)
+	{
+		// The form stays usable when the log cannot be read.
+	}
+	if(!initial.context.empty())
+	{
+		// The stack is one long line of addresses; it goes into the report, not onto this screen.
+		auto shown = initial.context;
+		if(const auto stack = shown.find("Crash stack: "); stack != std::string::npos)
+			shown.replace(stack, shown.find('\n', stack) - stack, "Crash stack: (addresses, in the report)");
+		details = "This report adds what the game knows about the session:\n" + shown;
+	}
+	if(!attachmentText.empty())
+		details += (details.empty() ? "" : "\n") + attachmentText;
 	auto callback = [directory, onClose = std::move(onClose)]
 	{
 		if(!directory.empty())
@@ -256,5 +313,6 @@ void BugReportWindow::openSession(const std::string & directory, std::function<v
 		if(onClose)
 			onClose();
 	};
-	ENGINE->windows().createAndPushWindow<BugReportWindow>(std::move(initial), source, std::move(callback));
+	ENGINE->windows().createAndPushWindow<BugReportWindow>(std::move(initial), source, std::move(terms), std::move(details),
+		!attachmentText.empty(), std::move(callback));
 }

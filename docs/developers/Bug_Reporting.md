@@ -10,6 +10,8 @@ The Adventure Map and Settings callbacks open the same SDL `BugReportWindow`.
 The manual form runs in the existing client and does not submit gameplay commands.
 The additional Adventure Map row is size-gated; Settings provides access at the
 minimum supported viewport. Both the form and diagnostic editor are 620×556.
+**Details** in the form opens a notice with the game context the report adds
+and the local files worth attaching; it is disabled when there is neither.
 
 The launcher can start a separate client process with
 `--nointro --report-bug SESSION_DIRECTORY` after an eligible unexpected exit.
@@ -52,8 +54,8 @@ and a deterministic path tie-break select the newest eligible report.
 Store, active-session and review locks protect retention and review. A second
 active capture or a report currently under review prevents conflicting capture
 cleanup. Active or already reviewed-in-another-process sessions are not eligible
-for fallback selection. This is bounded diagnostic retention, not save recovery
-or a minidump facility; it installs no signal handler to recover gameplay state.
+for fallback selection. This is bounded diagnostic retention, not save recovery;
+nothing here tries to recover gameplay state after a fault.
 
 `report.json` captures engine version, source identity, OS and product version.
 The product version is recorded when its runtime configuration becomes readable.
@@ -72,18 +74,123 @@ adding it again. Unchecking inclusion removes the reviewed log and any remembere
 clipboard body. With inclusion checked, **Continue** requires a nonempty added
 log. The editor can be canceled independently.
 
-The initial excerpt uses a bounded tail of the captured segments or the ordinary
-manual-report log. Automatic sanitization removes records matching sensitive
-data, paths and network identifiers; it is deliberately conservative and can
-also discard useful diagnostics. It cannot guarantee that arbitrary log text is
-safe to publish. The editable review is therefore part of the contract, not a
-substitute for review by the person sharing the report.
+The initial excerpt is chosen from the whole session: both captured segments, or
+the final 4 MiB of the ordinary log for a manual report. `selectLog`
+(`client/bugreport/BugReportLogSelection.cpp`) fills a 48 KiB budget in this
+order: the last 150 records as written; every ERROR and WARN of the session (a
+message that repeats is kept three times); INFO, start-up first; then older
+DEBUG and TRACE whose message does not repeat through the session. The first
+line states how many lines the session had, how many were kept and how many of
+each level were left out, and every gap carries its own count by level. GitHub
+refuses an issue body over 65,536 characters; 48 KiB leaves room for the five
+fields, the context section and the wrapping.
+
+Sanitization (`client/bugreport/BugReportSanitizer.cpp`) redacts the private
+fragment and keeps the rest of the record:
+
+| Found | Becomes |
+| --- | --- |
+| Home or profile directory at the start of a path (this machine's, or any per-user folder of Linux, macOS or Windows) | `~` or `%USERPROFILE%`, the rest of the path kept |
+| Any other absolute path | `<path>` followed by the part from the first game folder (`Mods`, `config`, `Data`, `Saves`...), or only the file name |
+| Network share | `<network-path>` |
+| URL, e-mail address, IPv4 or IPv6 address | `<url>`, `<email>`, `<ip>` |
+| UUID, or 32 and more hexadecimal digits | `<id>` |
+| A quoted value after `name=`, and the name after `Client N player:` | `<name>` |
+| Host name or `host:port` in a record about a connection | `<host>` |
+| This machine's account name, computer name and configured player name, as whole words | `<user>` |
+
+A path outside quotes runs to the end of the line or to the next path, because
+account and folder names may contain spaces. Relative resource paths
+(`Sprites/x.def`, `./config/x.json`) and type names (`struct PlayerEndsTurn`)
+are not private and stay.
+
+A whole record, with its continuation lines, is still removed when it carries a
+credential or account key followed by a value (`token`, `password`, `secret`,
+`authorization`, `cookie`, `api key`, `private key`, `username`, `login`,
+`e-mail`, `hostname`), a bearer or GitHub token, an environment value
+(`USERPROFILE=`, `PATH=`, `*_PROXY=`, or `=` on a line that mentions the
+environment), a settings dump, proxy, global lobby or chat text, or when it is
+longer than 4,096 bytes or too complex to judge. Consecutive removals are
+written as one counted mark.
+
+Player-entered names are handled by where they can appear. The configured
+player name is replaced wherever it stands, and so is any quoted `name=` value.
+Hero names and save names are kept: a save is named after its map and date by
+the game, and a report about a hero or a failed load cannot be read without
+them. A player who renamed a hero or typed a private save name sees it in the
+review and can remove it there.
+
+Filtering cannot guarantee that arbitrary log text is safe to publish. The
+editable review is therefore part of the contract, not a substitute for review
+by the person sharing the report.
 
 The added log appears in a collapsible **Reviewed diagnostic log** section of the
 issue body. Its code-block delimiter is longer than every backtick sequence in
 the log. **Continue** opens a draft for `thegandalf196/new-horizons`; the game does
 not submit an issue or upload an attachment. The user reviews and submits on
 GitHub. There is no local-save step in this form.
+
+## Game context, title and attachments
+
+The game writes a few INFO records for a later report (`client/bugreport/BugReportTrail.h`):
+`Report context: Key: value` for the map (or random-map template) and its size,
+players, the rules in force (Leadership mode, Town Development, March, Caravans,
+neutral army size, recruitment growth), screen size and date, and
+`Report action: phrase` for a game opening or loading, quickload and quicksave, turn
+start and end, and battle start and end. They are ordinary log records, so a
+retained session carries them through a crash without any other state.
+
+`readSessionFacts` (`client/bugreport/BugReportContext.cpp`) reads them back,
+with the renderer and the crash record, and sanitizes every value. The report
+gains a **Game context** section with the latest value of each key, whether a
+battle was open, the crash stack and the last eight actions. For a retained
+session the title is proposed from the same facts, for example
+`Crash: access violation in new-horizons.exe+0x1a2b3c after quickload`, or
+`Unexpected session exit after turn start` when no crash was recorded.
+
+`findAttachments` looks for a crash dump (`*_crashinfo.dmp` in the logs folder,
+written after the session started) and the save the session last loaded. The
+form only shows their paths, in **Details**, with how to attach them: GitHub
+accepts a dragged `.dmp`, and a save inside a ZIP. A path under the home
+directory is written from `~` or `%USERPROFILE%`. Nothing is read or uploaded.
+The report body mentions only the dump's file name.
+
+## Crash location and symbols
+
+The crash handlers in `lib/CConsoleHandler.cpp` (release builds) write, before
+the process ends:
+
+```text
+Crash: EXCEPTION_ACCESS_VIOLATION (0xC0000005)
+Attempt to read from 0x0000000000000000
+Crash location: new-horizons.exe+0x1a2b3c
+Crash stack: new-horizons.exe+0x1a2b3c VCMI_lib.dll+0x55e21 KERNEL32.DLL+0x17374
+```
+
+Each frame is the module's file name and the offset from its load address
+(`lib/CrashLocation.h`), so it is the same on every machine and needs no symbols
+at run time. On Windows the stack is walked from the exception's register
+context with the system unwinder (x64). On Linux a handler for SIGSEGV, SIGBUS,
+SIGILL, SIGFPE and SIGABRT writes the same records from `backtrace`, then lets
+the signal end the process as before; if writing cannot finish within three
+seconds the process ends with the original signal anyway. Frames after the
+first are return addresses: the call is the instruction before them.
+
+The Windows package workflow keeps the linker's PDBs for the shipped modules as
+the artifact `New-Horizons-Windows-x64-symbols-COMMIT`, with `SYMBOLS.json`
+naming each module's SHA-256 and symbol identity. It is separate from the
+player package and kept for 90 days, the longest GitHub allows for an artifact;
+download it for a release that will be supported longer. To resolve a frame,
+take the artifact of the commit named in the report's `Source:` line and run,
+with the PDB beside the module from that release:
+
+```sh
+llvm-symbolizer --relative-address --obj=new-horizons.exe 0x1a2b3c
+```
+
+WinDbg does the same with `ln new-horizons+0x1a2b3c` after loading the module
+or the dump with the PDB on its symbol path. For a Linux frame, use the binary
+of that build: `addr2line -Cfie libvcmi.so 0x55e21`.
 
 When the encoded URL is at most 7,000 bytes, the complete body, including any
 added log, is prefilled through the browser URL. Longer reports require **Copy
@@ -95,7 +202,7 @@ the title-only handoff. The browser handoff does not silently truncate content.
 
 Title and description are required. Limits are 120 bytes for the title, 1,200
 bytes per description field, 64 KiB for the reviewed log, and 64 KiB for the
-complete wrapped issue body. The complete-body bound applies to both handoff
+complete wrapped issue body (GitHub's own limit is 65,536 characters). The complete-body bound applies to both handoff
 routes. User-edited log text still requires the user's privacy review.
 
 Canceling the report closes the form. For a retained report, dismissal marks the
@@ -128,7 +235,9 @@ The CPU capture regression starts owned synthetic children that exit uncleanly,
 then checks active/review locking, segment rotation, bounded retention, newest
 selection and clean-session removal. Draft/data regressions check issue encoding,
 validation, version distinction, inline log fencing, URL/complete-body bounds,
-exact copied-body freshness, sanitization and the retained local-export helper.
+exact copied-body freshness, each sanitization rule, log selection and its
+omission counts, session facts and titles, crash-location text, attachment
+lookup and the retained local-export helper.
 The local-export helper is not a form control. These tests do not launch the
 actual graphical client into a crash, establish
 correct SDL transitions, or prove Windows process/renderer behavior.

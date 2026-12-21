@@ -22,6 +22,7 @@
 #include "adventureMap/CList.h"
 
 #include "battle/BattleEffectsController.h"
+#include "bugreport/BugReportTrail.h"
 #include "battle/BattleFieldController.h"
 #include "battle/BattleInterface.h"
 #include "battle/BattleResultWindow.h"
@@ -170,6 +171,7 @@ void CPlayerInterface::initGameInterface(std::shared_ptr<Environment> ENV, std::
 {
 	cb = CB;
 	env = ENV;
+	bugReport::noteGame(*cb);
 	hasQuickSave = checkQuickLoadingGame();
 
 	pathfinderCache = std::make_unique<PathfinderCache>(cb.get(), PathfinderOptions(*cb));
@@ -229,6 +231,7 @@ void CPlayerInterface::playerEndsTurn(PlayerColor player)
 	EVENT_HANDLER_CALLED_BY_CLIENT;
 	if (player == playerID)
 	{
+		bugReport::noteAction("turn end");
 		makingTurn = false;
 		delayQueuedDialogsUntilInputSettles = false;
 		levelUpChainPendingContinuation = false;
@@ -286,6 +289,8 @@ void CPlayerInterface::yourTurn(QueryID queryID)
 	CTutorialWindow::openWindowFirstTime(TutorialMode::TOUCH_ADVENTUREMAP);
 
 	EVENT_HANDLER_CALLED_BY_CLIENT;
+	bugReport::noteAction("turn start");
+	bugReport::noteDate(*cb);
 
 	int humanPlayersCount = 0;
 	for(const auto & info : cb->getStartInfo()->playerInfos)
@@ -639,6 +644,7 @@ void CPlayerInterface::battleStartBefore(const BattleID & battleID, const CCreat
 void CPlayerInterface::battleStart(const BattleID & battleID, const CCreatureSet *army1, const CCreatureSet *army2, int3 tile, const CGHeroInstance *hero1, const CGHeroInstance *hero2, BattleSide side, bool replayAllowed)
 {
 	EVENT_HANDLER_CALLED_BY_CLIENT;
+	bugReport::noteAction("battle start");
 
 	const bool automatic = battleAISelection::automaticBattle(true, replayAllowed,
 		settings["adventure"]["quickCombat"].Bool(), GAME->map().getMap()->battleOnly,
@@ -809,6 +815,7 @@ void CPlayerInterface::activeStack(const BattleID & battleID, const CStack * sta
 void CPlayerInterface::battleEnd(const BattleID & battleID, const BattleResult *br, QueryID queryID)
 {
 	EVENT_HANDLER_CALLED_BY_CLIENT;
+	bugReport::noteAction("battle end");
 	if(isAutoFightOn || autofightingAI)
 	{
 		isAutoFightOn = false;
@@ -2045,6 +2052,7 @@ void CPlayerInterface::quickSaveGame()
 	txt.appendTextID("vcmi.adventureMap.savingQuickSave");
 	txt.replaceRawString(quickSavePath);
 	GAME->server().getGameChat().sendMessageGameplay(txt.toString(&GAME->translator()));
+	bugReport::noteAction("quicksave");
 	GAME->interface()->cb->save(quickSavePath, false);
 }
 
@@ -2085,6 +2093,7 @@ void CPlayerInterface::proposeQuickLoadingGame()
 	const std::string quickSavePath = getQuickSavePath();
 	auto onYes = [quickSavePath]() -> void
 	{
+		bugReport::noteAction("quickload " + quickSavePath);
 		GAME->server().quickLoadGame(quickSavePath);
 	};
 
