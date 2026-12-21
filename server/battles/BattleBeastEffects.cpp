@@ -46,7 +46,7 @@ void digest(CGameHandler & handler, const CBattleInfoCallback & battle, const CS
 	BattleLogMessage message;
 	message.battleID = battleID;
 	MetaString line;
-	line.appendRawString("Cannibalism: %s devour the fallen and regain ");
+	line.appendRawString(gnolls.getCount() == 1 ? "Cannibalism: %s devours the fallen and regains " : "Cannibalism: %s devour the fallen and regain ");
 	gnolls.addNameReplacement(line, gnolls.getCount());
 	line.appendNumber(health);
 	line.appendRawString(" Health");
@@ -98,7 +98,7 @@ void hatch(CGameHandler & handler, const CBattleInfoCallback & battle, const CSt
 	MetaString line;
 	line.appendRawString("Oviposition: ");
 	line.appendNumber(count);
-	line.appendRawString(" %s hatch beside their parents.");
+	line.appendRawString(count == 1 ? " %s hatches beside its parents." : " %s hatch beside their parents.");
 	wyverns.addNameReplacement(line, count);
 	message.lines.push_back(std::move(line));
 	handler.sendAndApply(message);
@@ -128,7 +128,7 @@ void hatchParasites(CGameHandler & handler, const CBattleInfoCallback & battle)
 		MetaString line;
 		line.appendRawString("Parasitism: ");
 		line.appendNumber(count);
-		line.appendRawString(" %s burst from the infested dead.");
+		line.appendRawString(count == 1 ? " %s bursts from the infested dead." : " %s burst from the infested dead.");
 		line.replaceName(flies, count);
 		message.lines.push_back(std::move(line));
 		handler.sendAndApply(message);
@@ -158,7 +158,7 @@ void bleed(CGameHandler & handler, const CBattleInfoCallback & battle, const CSt
 	BattleLogMessage message;
 	message.battleID = battle.getBattle()->getBattleID();
 	MetaString line;
-	line.appendRawString("Leeching Parasites: %s bleed ");
+	line.appendRawString(victim.getCount() == 1 ? "Leeching Parasites: %s bleeds " : "Leeching Parasites: %s bleed ");
 	victim.addNameReplacement(line, victim.getCount());
 	line.appendNumber(hit.damageAmount);
 	line.appendRawString(" Health.");
@@ -176,7 +176,8 @@ void onHold(CGameHandler & handler, const CBattleInfoCallback & battle, const CS
 	BattleLogMessage message;
 	message.battleID = battleID;
 	MetaString line;
-	line.appendRawString("Oviposition: %s lay eggs; they hatch at their next activation.");
+	line.appendRawString(stack.getCount() == 1 ? "Oviposition: %s lays eggs; they hatch at its next activation."
+		: "Oviposition: %s lay eggs; they hatch at their next activation.");
 	stack.addNameReplacement(line);
 	message.lines.push_back(std::move(line));
 	handler.sendAndApply(message);

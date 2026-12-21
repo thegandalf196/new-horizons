@@ -36,7 +36,9 @@ void shedTail(CGameHandler & gameHandler, const CBattleInfoCallback & battle, co
 	BattleLogMessage message;
 	message.battleID = battle.getBattle()->getBattleID();
 	MetaString line;
-	line.appendRawString("Caudal Autotomy: %s shed their tails and slip away without attacks of opportunity.");
+	line.appendRawString(mover.getCount() == 1
+		? "Caudal Autotomy: %s sheds its tail and slips away without attacks of opportunity."
+		: "Caudal Autotomy: %s shed their tails and slip away without attacks of opportunity.");
 	mover.addNameReplacement(line, mover.getCount());
 	message.lines.push_back(std::move(line));
 	gameHandler.sendAndApply(message);

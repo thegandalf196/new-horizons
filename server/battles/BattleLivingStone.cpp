@@ -38,7 +38,7 @@ void afterPetrify(CGameHandler & game, const CBattleInfoCallback & battle, const
 	MetaString line;
 	line.appendRawString("Living Stone: ");
 	line.appendNumber(killed);
-	line.appendRawString(" %s turn to stone for good.");
+	line.appendRawString(killed == 1 ? " %s turns to stone for good." : " %s turn to stone for good.");
 	target.addNameReplacement(line, killed);
 	message.lines.push_back(std::move(line));
 	game.sendAndApply(message);
