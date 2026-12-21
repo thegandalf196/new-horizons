@@ -106,3 +106,29 @@ def validate_named_spell_subtypes(bonuses, recorded):
     }
     if {row['pointer']: row['icon'] for row in named} != expected:
         raise ValueError('Original typed spell icons or new explicit ability identities changed')
+
+
+# Handling of Hazardous Beasts creature abilities (2026-12-20 wave, nhart_hazardous_beasts_art.py):
+# BEAST_ABILITY cards resolve their icon by typed bonusSubtype identifier, like RESISTANCE.
+BEAST_ABILITY_ICONS = {
+    'bonusSubtype.cannibalism': 'NH_ability_cannibalism.png',
+    'bonusSubtype.caudalAutotomy': 'NH_ability_caudal_autotomy.png',
+    'bonusSubtype.parasitism': 'NH_ability_parasitism.png',
+    'bonusSubtype.livingStone': 'NH_ability_living_stone.png',
+    'bonusSubtype.deathIncarnate': 'NH_ability_death_incarnate.png',
+    'bonusSubtype.oviposition': 'NH_ability_oviposition.png',
+    'bonusSubtype.immortalFlesh': 'NH_ability_immortal_flesh.png',
+}
+
+
+def validate_beast_ability_icons(bonuses, packed):
+    """Each described Hazardous Beasts ability has its own packed icon and nothing else is bound."""
+    beast = bonuses['BEAST_ABILITY']
+    icons = beast.get('graphics', {}).get('subtypeIcons', {})
+    if icons != BEAST_ABILITY_ICONS or 'icon' in beast.get('graphics', {}):
+        raise ValueError('BEAST_ABILITY subtype icons changed')
+    if set(icons) != set(beast.get('subtypeDescriptions', {})) or len(set(icons.values())) != len(icons):
+        raise ValueError('A described BEAST_ABILITY card lacks its own icon')
+    missing = [icon for icon in icons.values() if ('SPRITES/' + icon).casefold() not in packed]
+    if missing:
+        raise ValueError('BEAST_ABILITY icon is not packed: ' + ', '.join(missing))

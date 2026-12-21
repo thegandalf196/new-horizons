@@ -2,6 +2,7 @@
 import json
 from pathlib import Path
 import unittest
+from tools.tests.nhart_skill_rank_art import CURRENT_RANK_STEMS, current_rank_images
 from tools.tests.nhart_test_resources import open_image, resource_names
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -26,12 +27,19 @@ class SkillRankArtworkTest(unittest.TestCase):
         bound = set()
         for skill in SKILLS:
             for rank in RANKS:
-                expected = {size: f'NH_{skill}_rankart_v2_{rank}_{size}.png' for size in SIZES}
+                expected = current_rank_images(skill, rank)
                 self.assertEqual(self.canonical[skill][rank]['images'], expected)
                 self.assertEqual(self.module['skills'][skill][rank]['images'], expected)
                 bound.update(expected.values())
         self.assertEqual(len(bound), 132)
         self.assertTrue({'SPRITES/' + name for name in bound} <= resource_names())
+
+    def test_superseded_v2_rank_art_stays_packed_but_unbound(self):
+        text = json.dumps(self.canonical) + json.dumps(self.module['skills']) + json.dumps(self.heroes)
+        for skill in CURRENT_RANK_STEMS:
+            self.assertNotIn(f'NH_{skill}_rankart_v2_', text)
+            self.assertTrue({f'SPRITES/NH_{skill}_rankart_v2_{rank}_{role}.png' for rank in RANKS for role in SIZES}
+                            <= resource_names())
 
     def test_rank_art_has_native_dimensions_and_distinct_subject_areas(self):
         for skill in SKILLS:
@@ -54,8 +62,9 @@ class SkillRankArtworkTest(unittest.TestCase):
 
     def test_skill_specialty_aliases_use_current_basic_art(self):
         aliases = []
-        prefixes = tuple('NH_' + skill + '_rankart_v2_' for skill in SKILLS)
-        obsolete = tuple('NH_' + skill + '_' + rank + '_' for skill in SKILLS for rank in RANKS)
+        prefixes = tuple(current_rank_images(skill, 'basic')['small'].removesuffix('basic_small.png') for skill in SKILLS)
+        obsolete = (tuple('NH_' + skill + '_' + rank + '_' for skill in SKILLS for rank in RANKS)
+                    + tuple('NH_' + skill + '_rankart_v2_' for skill in CURRENT_RANK_STEMS))
         for hero, definition in self.heroes.items():
             images = definition.get('images', {})
             for role, value in images.items():

@@ -15485,10 +15485,10 @@
 			"basic": {
 				"description": "Gnolls feed on the fallen, Lizardmen shed their tails to escape once, and Dragon Flies infest their prey.",
 				"images": {
-					"small": "NH_bulwarkOfTheMire_rankart_v2_basic_small.png",
-					"medium": "NH_bulwarkOfTheMire_rankart_v2_basic_medium.png",
-					"large": "NH_bulwarkOfTheMire_rankart_v2_basic_large.png",
-					"scenarioBonus": "NH_bulwarkOfTheMire_rankart_v2_basic_scenarioBonus.png"
+					"small": "NH_hazardousBeasts_rankart_v1_basic_small.png",
+					"medium": "NH_hazardousBeasts_rankart_v1_basic_medium.png",
+					"large": "NH_hazardousBeasts_rankart_v1_basic_large.png",
+					"scenarioBonus": "NH_hazardousBeasts_rankart_v1_basic_scenarioBonus.png"
 				},
 				"effects": {
 					"cannibalism": {
@@ -15542,10 +15542,10 @@
 			"advanced": {
 				"description": "Also: Basilisk petrification kills part of the stack, Gorgons grow deadlier with each death stare kill, and Wyverns breed while they Hold.",
 				"images": {
-					"small": "NH_bulwarkOfTheMire_rankart_v2_advanced_small.png",
-					"medium": "NH_bulwarkOfTheMire_rankart_v2_advanced_medium.png",
-					"large": "NH_bulwarkOfTheMire_rankart_v2_advanced_large.png",
-					"scenarioBonus": "NH_bulwarkOfTheMire_rankart_v2_advanced_scenarioBonus.png"
+					"small": "NH_hazardousBeasts_rankart_v1_advanced_small.png",
+					"medium": "NH_hazardousBeasts_rankart_v1_advanced_medium.png",
+					"large": "NH_hazardousBeasts_rankart_v1_advanced_large.png",
+					"scenarioBonus": "NH_hazardousBeasts_rankart_v1_advanced_scenarioBonus.png"
 				},
 				"effects": {
 					"cannibalism": {
@@ -15638,10 +15638,10 @@
 			"expert": {
 				"description": "Also: Hydras regenerate every wound that kills none of them.",
 				"images": {
-					"small": "NH_bulwarkOfTheMire_rankart_v2_expert_small.png",
-					"medium": "NH_bulwarkOfTheMire_rankart_v2_expert_medium.png",
-					"large": "NH_bulwarkOfTheMire_rankart_v2_expert_large.png",
-					"scenarioBonus": "NH_bulwarkOfTheMire_rankart_v2_expert_scenarioBonus.png"
+					"small": "NH_hazardousBeasts_rankart_v1_expert_small.png",
+					"medium": "NH_hazardousBeasts_rankart_v1_expert_medium.png",
+					"large": "NH_hazardousBeasts_rankart_v1_expert_large.png",
+					"scenarioBonus": "NH_hazardousBeasts_rankart_v1_expert_scenarioBonus.png"
 				},
 				"effects": {
 					"cannibalism": {

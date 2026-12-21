@@ -1801,6 +1801,26 @@
       "source": "Mods/new-horizons/Images/NH_ability_blocks_ranged_retaliation.png"
     },
     {
+      "approval": "Owner-selected 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet); rendered check recorded separately",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original Codex CLI built-in imagegen painting (gpt-6-luna), local reduction: flood-fill black key, premultiplied LANCZOS into a transparent 44x44 RGBA emblem; renderer key colours nudged",
+      "resource": "SPRITES/NH_ability_cannibalism.png",
+      "selection": "Handling of Hazardous Beasts creature-ability icons v1 (BEAST_ABILITY subtypes), owner selection 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet)",
+      "sha256": "a249f71e2c7a8479f4e7a51c6885b25167524f8f59312b2f6b2799aaafe7c11f",
+      "size": 4590,
+      "source": "Mods/new-horizons/Images/NH_ability_cannibalism.png"
+    },
+    {
+      "approval": "Owner-selected 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet); rendered check recorded separately",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original Codex CLI built-in imagegen painting (gpt-6-luna), local reduction: flood-fill black key, premultiplied LANCZOS into a transparent 44x44 RGBA emblem; renderer key colours nudged",
+      "resource": "SPRITES/NH_ability_caudal_autotomy.png",
+      "selection": "Handling of Hazardous Beasts creature-ability icons v1 (BEAST_ABILITY subtypes), owner selection 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet)",
+      "sha256": "87aafc96f38c4123133112fa2ab81c3cf77619729b4eaea0cdc05fc1f083dfb5",
+      "size": 3580,
+      "source": "Mods/new-horizons/Images/NH_ability_caudal_autotomy.png"
+    },
+    {
       "approval": "Selected for shipping 2026-12-08 under the owner's delegation: round 2 candidate B; exact candidate hash; rendered check recorded separately",
       "family": "builtin-skills-perks-orders-and-ui",
       "origin": "Codex artist role, round 2 of the Charge creature-ability icon (one render call for three candidates; candidate B, uncorrected), then local reduction: alpha-bbox crop, premultiplied LANCZOS contain to 40 px, centred 44x44 RGBA, no key colours",
@@ -1819,6 +1839,16 @@
       "sha256": "d8c89fbe660c11b2d454e56c9fe7f42361417b8f9b3028a4f8616444a7468faf",
       "size": 4073,
       "source": "Mods/new-horizons/Images/NH_ability_death_blow.png"
+    },
+    {
+      "approval": "Owner-selected 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet); rendered check recorded separately",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original Codex CLI built-in imagegen painting (gpt-6-luna), local reduction: flood-fill black key, premultiplied LANCZOS into a transparent 44x44 RGBA emblem; renderer key colours nudged",
+      "resource": "SPRITES/NH_ability_death_incarnate.png",
+      "selection": "Handling of Hazardous Beasts creature-ability icons v1 (BEAST_ABILITY subtypes), owner selection 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet)",
+      "sha256": "759947f26c341f2e789536ce49982e34c38f04e10b4792a612619b5506e655ba",
+      "size": 4601,
+      "source": "Mods/new-horizons/Images/NH_ability_death_incarnate.png"
     },
     {
       "approval": "Selected provisional runtime; not Final; rendered acceptance pending",
@@ -1901,6 +1931,16 @@
       "source": "Mods/new-horizons/Images/NH_ability_gargoyle_construct.png"
     },
     {
+      "approval": "Owner-selected 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet); rendered check recorded separately",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original Codex CLI built-in imagegen painting (gpt-6-luna), local reduction: flood-fill black key, premultiplied LANCZOS into a transparent 44x44 RGBA emblem; renderer key colours nudged",
+      "resource": "SPRITES/NH_ability_immortal_flesh.png",
+      "selection": "Handling of Hazardous Beasts creature-ability icons v1 (BEAST_ABILITY subtypes), owner selection 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet)",
+      "sha256": "2054062755d3f2247d43abbce295f6ea4d23eac2d0b71aab012bbd5c754482b7",
+      "size": 4141,
+      "source": "Mods/new-horizons/Images/NH_ability_immortal_flesh.png"
+    },
+    {
       "approval": "User-directed provisional selection; not Final; rendered acceptance pending",
       "family": "builtin-skills-perks-orders-and-ui",
       "origin": "Original built-in imagegen foreground",
@@ -1909,6 +1949,16 @@
       "sha256": "c7bb38c3ef7c9c7431111224fae9bf06378d21b1e6d24ea832490b6d8c4b083e",
       "size": 3556,
       "source": "Mods/new-horizons/Images/NH_ability_jousting_immunity.png"
+    },
+    {
+      "approval": "Owner-selected 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet); rendered check recorded separately",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original Codex CLI built-in imagegen painting (gpt-6-luna), local reduction: flood-fill black key, premultiplied LANCZOS into a transparent 44x44 RGBA emblem; renderer key colours nudged",
+      "resource": "SPRITES/NH_ability_living_stone.png",
+      "selection": "Handling of Hazardous Beasts creature-ability icons v1 (BEAST_ABILITY subtypes), owner selection 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet)",
+      "sha256": "7cf548ab48764359800ad11c1b664dfeb34c4401a9def7567928944b573c8171",
+      "size": 4063,
+      "source": "Mods/new-horizons/Images/NH_ability_living_stone.png"
     },
     {
       "approval": "Selected provisional runtime; not Final; rendered acceptance pending",
@@ -2019,6 +2069,26 @@
       "sha256": "b47c305d2ec8c4b5664bd3c0d19b3bbad4dbcdcf984b701769aa447d148cbdb4",
       "size": 3723,
       "source": "Mods/new-horizons/Images/NH_ability_non_living.png"
+    },
+    {
+      "approval": "Owner-selected 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet); rendered check recorded separately",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original Codex CLI built-in imagegen painting (gpt-6-luna), local reduction: flood-fill black key, premultiplied LANCZOS into a transparent 44x44 RGBA emblem; renderer key colours nudged",
+      "resource": "SPRITES/NH_ability_oviposition.png",
+      "selection": "Handling of Hazardous Beasts creature-ability icons v1 (BEAST_ABILITY subtypes), owner selection 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet)",
+      "sha256": "0dc48523908f33af261fae6caac0b457b21cfc38e065137f54235d7653630231",
+      "size": 3449,
+      "source": "Mods/new-horizons/Images/NH_ability_oviposition.png"
+    },
+    {
+      "approval": "Owner-selected 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet); rendered check recorded separately",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original Codex CLI built-in imagegen painting (gpt-6-luna), local reduction: flood-fill black key, premultiplied LANCZOS into a transparent 44x44 RGBA emblem; renderer key colours nudged",
+      "resource": "SPRITES/NH_ability_parasitism.png",
+      "selection": "Handling of Hazardous Beasts creature-ability icons v1 (BEAST_ABILITY subtypes), owner selection 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet)",
+      "sha256": "13c4c54b08ea41958980712632bd423e9264a6d427ac7fe9fbdca3ddc88baab8",
+      "size": 3673,
+      "source": "Mods/new-horizons/Images/NH_ability_parasitism.png"
     },
     {
       "approval": "Selected provisional runtime; not Final; rendered acceptance pending",
@@ -10349,6 +10419,126 @@
       "sha256": "a4e5d5a558a676736c5d34de86e1585e251d963e6aa9a012b6f835cda83741cf",
       "size": 408,
       "source": "Mods/new-horizons/Images/NH_havoc_spellBorders.json"
+    },
+    {
+      "approval": "Owner-approved 2026-12-20 (approval relayed by the orchestrator); built from the owner's own concept image keyed onto the pinned templates; rendered check recorded separately",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "The owner's own concept image, no image generation: creature keyed off the painted backdrop, open mouths restored with hand-placed polygons, premultiplied LANCZOS composite on pinned Various modder-tools-pack native template; inherited CC BY-SA 4.0 and mixed original-game dependency retained",
+      "resource": "SPRITES/NH_hazardousBeasts_rankart_v1_advanced_large.png",
+      "selection": "Handling of Hazardous Beasts rank art v3 (new-horizons:bulwarkOfTheMire), Basic, Advanced and Expert in the four secondary-skill roles, 2026-12-20",
+      "sha256": "ee9ce8b095d468bb9e9f7cfc1ff3c08d98ede3e359b1015e4527b693cb181cae",
+      "size": 18478,
+      "source": "Mods/new-horizons/Images/NH_hazardousBeasts_rankart_v1_advanced_large.png"
+    },
+    {
+      "approval": "Owner-approved 2026-12-20 (approval relayed by the orchestrator); built from the owner's own concept image keyed onto the pinned templates; rendered check recorded separately",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "The owner's own concept image, no image generation: creature keyed off the painted backdrop, open mouths restored with hand-placed polygons, premultiplied LANCZOS composite on pinned Various modder-tools-pack native template; inherited CC BY-SA 4.0 and mixed original-game dependency retained",
+      "resource": "SPRITES/NH_hazardousBeasts_rankart_v1_advanced_medium.png",
+      "selection": "Handling of Hazardous Beasts rank art v3 (new-horizons:bulwarkOfTheMire), Basic, Advanced and Expert in the four secondary-skill roles, 2026-12-20",
+      "sha256": "70ec9f1337318ab6c3af40c2268c27ed99a3b4ac97e181d03254e3e21d1ba3bc",
+      "size": 5404,
+      "source": "Mods/new-horizons/Images/NH_hazardousBeasts_rankart_v1_advanced_medium.png"
+    },
+    {
+      "approval": "Owner-approved 2026-12-20 (approval relayed by the orchestrator); built from the owner's own concept image keyed onto the pinned templates; rendered check recorded separately",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "The owner's own concept image, no image generation: creature keyed off the painted backdrop, open mouths restored with hand-placed polygons, premultiplied LANCZOS composite on pinned Various modder-tools-pack native template; inherited CC BY-SA 4.0 and mixed original-game dependency retained",
+      "resource": "SPRITES/NH_hazardousBeasts_rankart_v1_advanced_scenarioBonus.png",
+      "selection": "Handling of Hazardous Beasts rank art v3 (new-horizons:bulwarkOfTheMire), Basic, Advanced and Expert in the four secondary-skill roles, 2026-12-20",
+      "sha256": "9db9cc86f7896d37abb41435ca06e3af13a0112a4fb6aa59773ae7e433762308",
+      "size": 10339,
+      "source": "Mods/new-horizons/Images/NH_hazardousBeasts_rankart_v1_advanced_scenarioBonus.png"
+    },
+    {
+      "approval": "Owner-approved 2026-12-20 (approval relayed by the orchestrator); built from the owner's own concept image keyed onto the pinned templates; rendered check recorded separately",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "The owner's own concept image, no image generation: creature keyed off the painted backdrop, open mouths restored with hand-placed polygons, premultiplied LANCZOS composite on pinned Various modder-tools-pack native template; inherited CC BY-SA 4.0 and mixed original-game dependency retained",
+      "resource": "SPRITES/NH_hazardousBeasts_rankart_v1_advanced_small.png",
+      "selection": "Handling of Hazardous Beasts rank art v3 (new-horizons:bulwarkOfTheMire), Basic, Advanced and Expert in the four secondary-skill roles, 2026-12-20",
+      "sha256": "af4538037566fb6390fd86a1d9bc256f3b6eca9e6cd1768171e9ab43aeb9adb2",
+      "size": 2945,
+      "source": "Mods/new-horizons/Images/NH_hazardousBeasts_rankart_v1_advanced_small.png"
+    },
+    {
+      "approval": "Owner-approved 2026-12-20 (approval relayed by the orchestrator); built from the owner's own concept image keyed onto the pinned templates; rendered check recorded separately",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "The owner's own concept image, no image generation: creature keyed off the painted backdrop, open mouths restored with hand-placed polygons, premultiplied LANCZOS composite on pinned Various modder-tools-pack native template; inherited CC BY-SA 4.0 and mixed original-game dependency retained",
+      "resource": "SPRITES/NH_hazardousBeasts_rankart_v1_basic_large.png",
+      "selection": "Handling of Hazardous Beasts rank art v3 (new-horizons:bulwarkOfTheMire), Basic, Advanced and Expert in the four secondary-skill roles, 2026-12-20",
+      "sha256": "4aade524f1d4a7bb173fadaf9e5c8821daa3d313e67cba2e91997f2623d881ee",
+      "size": 16630,
+      "source": "Mods/new-horizons/Images/NH_hazardousBeasts_rankart_v1_basic_large.png"
+    },
+    {
+      "approval": "Owner-approved 2026-12-20 (approval relayed by the orchestrator); built from the owner's own concept image keyed onto the pinned templates; rendered check recorded separately",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "The owner's own concept image, no image generation: creature keyed off the painted backdrop, open mouths restored with hand-placed polygons, premultiplied LANCZOS composite on pinned Various modder-tools-pack native template; inherited CC BY-SA 4.0 and mixed original-game dependency retained",
+      "resource": "SPRITES/NH_hazardousBeasts_rankart_v1_basic_medium.png",
+      "selection": "Handling of Hazardous Beasts rank art v3 (new-horizons:bulwarkOfTheMire), Basic, Advanced and Expert in the four secondary-skill roles, 2026-12-20",
+      "sha256": "e61779bdb1d70ce148825722ce46a402019423dfebc5a2b2761369dc4be0a622",
+      "size": 5334,
+      "source": "Mods/new-horizons/Images/NH_hazardousBeasts_rankart_v1_basic_medium.png"
+    },
+    {
+      "approval": "Owner-approved 2026-12-20 (approval relayed by the orchestrator); built from the owner's own concept image keyed onto the pinned templates; rendered check recorded separately",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "The owner's own concept image, no image generation: creature keyed off the painted backdrop, open mouths restored with hand-placed polygons, premultiplied LANCZOS composite on pinned Various modder-tools-pack native template; inherited CC BY-SA 4.0 and mixed original-game dependency retained",
+      "resource": "SPRITES/NH_hazardousBeasts_rankart_v1_basic_scenarioBonus.png",
+      "selection": "Handling of Hazardous Beasts rank art v3 (new-horizons:bulwarkOfTheMire), Basic, Advanced and Expert in the four secondary-skill roles, 2026-12-20",
+      "sha256": "63a6c5725c42bca2e6f5b85efec77b563d003ec168cfb3a2c0c0dc91d5a27a3c",
+      "size": 10063,
+      "source": "Mods/new-horizons/Images/NH_hazardousBeasts_rankart_v1_basic_scenarioBonus.png"
+    },
+    {
+      "approval": "Owner-approved 2026-12-20 (approval relayed by the orchestrator); built from the owner's own concept image keyed onto the pinned templates; rendered check recorded separately",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "The owner's own concept image, no image generation: creature keyed off the painted backdrop, open mouths restored with hand-placed polygons, premultiplied LANCZOS composite on pinned Various modder-tools-pack native template; inherited CC BY-SA 4.0 and mixed original-game dependency retained",
+      "resource": "SPRITES/NH_hazardousBeasts_rankart_v1_basic_small.png",
+      "selection": "Handling of Hazardous Beasts rank art v3 (new-horizons:bulwarkOfTheMire), Basic, Advanced and Expert in the four secondary-skill roles, 2026-12-20",
+      "sha256": "c8b73925aca723321325a4d7e042019753296486ba6bed9e64f7278371c7f096",
+      "size": 2925,
+      "source": "Mods/new-horizons/Images/NH_hazardousBeasts_rankart_v1_basic_small.png"
+    },
+    {
+      "approval": "Owner-approved 2026-12-20 (approval relayed by the orchestrator); built from the owner's own concept image keyed onto the pinned templates; rendered check recorded separately",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "The owner's own concept image, no image generation: creature keyed off the painted backdrop, open mouths restored with hand-placed polygons, premultiplied LANCZOS composite on pinned Various modder-tools-pack native template; inherited CC BY-SA 4.0 and mixed original-game dependency retained",
+      "resource": "SPRITES/NH_hazardousBeasts_rankart_v1_expert_large.png",
+      "selection": "Handling of Hazardous Beasts rank art v3 (new-horizons:bulwarkOfTheMire), Basic, Advanced and Expert in the four secondary-skill roles, 2026-12-20",
+      "sha256": "fa681630a9ef52eb845559dac45f929fed2ff5d8a38090176873adcb00ae5a05",
+      "size": 17754,
+      "source": "Mods/new-horizons/Images/NH_hazardousBeasts_rankart_v1_expert_large.png"
+    },
+    {
+      "approval": "Owner-approved 2026-12-20 (approval relayed by the orchestrator); built from the owner's own concept image keyed onto the pinned templates; rendered check recorded separately",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "The owner's own concept image, no image generation: creature keyed off the painted backdrop, open mouths restored with hand-placed polygons, premultiplied LANCZOS composite on pinned Various modder-tools-pack native template; inherited CC BY-SA 4.0 and mixed original-game dependency retained",
+      "resource": "SPRITES/NH_hazardousBeasts_rankart_v1_expert_medium.png",
+      "selection": "Handling of Hazardous Beasts rank art v3 (new-horizons:bulwarkOfTheMire), Basic, Advanced and Expert in the four secondary-skill roles, 2026-12-20",
+      "sha256": "95ae785e2bf8c07bb5efaaabfad2bbb826d0c84e0549b5b4c2252df3813a21f0",
+      "size": 5352,
+      "source": "Mods/new-horizons/Images/NH_hazardousBeasts_rankart_v1_expert_medium.png"
+    },
+    {
+      "approval": "Owner-approved 2026-12-20 (approval relayed by the orchestrator); built from the owner's own concept image keyed onto the pinned templates; rendered check recorded separately",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "The owner's own concept image, no image generation: creature keyed off the painted backdrop, open mouths restored with hand-placed polygons, premultiplied LANCZOS composite on pinned Various modder-tools-pack native template; inherited CC BY-SA 4.0 and mixed original-game dependency retained",
+      "resource": "SPRITES/NH_hazardousBeasts_rankart_v1_expert_scenarioBonus.png",
+      "selection": "Handling of Hazardous Beasts rank art v3 (new-horizons:bulwarkOfTheMire), Basic, Advanced and Expert in the four secondary-skill roles, 2026-12-20",
+      "sha256": "a4d3ad88624bd215562b5da32b71b9df05d1e4fed5f32a2c28ac269aad033e37",
+      "size": 10092,
+      "source": "Mods/new-horizons/Images/NH_hazardousBeasts_rankart_v1_expert_scenarioBonus.png"
+    },
+    {
+      "approval": "Owner-approved 2026-12-20 (approval relayed by the orchestrator); built from the owner's own concept image keyed onto the pinned templates; rendered check recorded separately",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "The owner's own concept image, no image generation: creature keyed off the painted backdrop, open mouths restored with hand-placed polygons, premultiplied LANCZOS composite on pinned Various modder-tools-pack native template; inherited CC BY-SA 4.0 and mixed original-game dependency retained",
+      "resource": "SPRITES/NH_hazardousBeasts_rankart_v1_expert_small.png",
+      "selection": "Handling of Hazardous Beasts rank art v3 (new-horizons:bulwarkOfTheMire), Basic, Advanced and Expert in the four secondary-skill roles, 2026-12-20",
+      "sha256": "0a32d5ffbf29efbfcd312ca0c4596e0744fd8a6f39401d73a221d5f3d6789bd8",
+      "size": 2944,
+      "source": "Mods/new-horizons/Images/NH_hazardousBeasts_rankart_v1_expert_small.png"
     },
     {
       "approval": "user-selected-runtime-art-bundle-2026-10-08; not blanket-original-archive-authorization",
@@ -21141,6 +21331,76 @@
       "source": "Mods/new-horizons/Images/NH_perk_ambusher_pressed.png"
     },
     {
+      "approval": "Owner-selected 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet); rendered check recorded separately",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original Codex CLI built-in imagegen painting (gpt-6-luna), opaque full-bleed vignette; centre-crop LANCZOS native export, button states from the perk importer recipe",
+      "resource": "SPRITES/NH_perk_animal_instinct.json",
+      "selection": "Handling of Hazardous Beasts perks (Patient Stalkers v2, others v1) and Permanent Shadow v1, full bleed, owner selection 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet)",
+      "sha256": "f3ab2ed894ebaedfd2bcfe10af380a42f2ea2a4d477406fe932f0bd8644437e6",
+      "size": 429,
+      "source": "Mods/new-horizons/Images/NH_perk_animal_instinct.json"
+    },
+    {
+      "approval": "Owner-selected 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet); rendered check recorded separately",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original Codex CLI built-in imagegen painting (gpt-6-luna), opaque full-bleed vignette; centre-crop LANCZOS native export, button states from the perk importer recipe",
+      "resource": "SPRITES/NH_perk_animal_instinct.png",
+      "selection": "Handling of Hazardous Beasts perks (Patient Stalkers v2, others v1) and Permanent Shadow v1, full bleed, owner selection 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet)",
+      "sha256": "741a2074ec2cd45d741f94c868aea5b9275e060f7167e91abfa94dcfd3cf5d67",
+      "size": 4801,
+      "source": "Mods/new-horizons/Images/NH_perk_animal_instinct.png"
+    },
+    {
+      "approval": "Owner-selected 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet); rendered check recorded separately",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original Codex CLI built-in imagegen painting (gpt-6-luna), opaque full-bleed vignette; centre-crop LANCZOS native export, button states from the perk importer recipe",
+      "resource": "SPRITES/NH_perk_animal_instinct_32.png",
+      "selection": "Handling of Hazardous Beasts perks (Patient Stalkers v2, others v1) and Permanent Shadow v1, full bleed, owner selection 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet)",
+      "sha256": "787504d83637900e113f9a63892262a64f34b5d38c4bb4fe821d3645337e7d7b",
+      "size": 2619,
+      "source": "Mods/new-horizons/Images/NH_perk_animal_instinct_32.png"
+    },
+    {
+      "approval": "Owner-selected 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet); rendered check recorded separately",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original Codex CLI built-in imagegen painting (gpt-6-luna), opaque full-bleed vignette; centre-crop LANCZOS native export, button states from the perk importer recipe",
+      "resource": "SPRITES/NH_perk_animal_instinct_disabled.png",
+      "selection": "Handling of Hazardous Beasts perks (Patient Stalkers v2, others v1) and Permanent Shadow v1, full bleed, owner selection 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet)",
+      "sha256": "224ad0407bb77071b1737defb6422e58e1bc404f793942a2dcdb9db208327ad7",
+      "size": 4928,
+      "source": "Mods/new-horizons/Images/NH_perk_animal_instinct_disabled.png"
+    },
+    {
+      "approval": "Owner-selected 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet); rendered check recorded separately",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original Codex CLI built-in imagegen painting (gpt-6-luna), opaque full-bleed vignette; centre-crop LANCZOS native export, button states from the perk importer recipe",
+      "resource": "SPRITES/NH_perk_animal_instinct_highlighted.png",
+      "selection": "Handling of Hazardous Beasts perks (Patient Stalkers v2, others v1) and Permanent Shadow v1, full bleed, owner selection 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet)",
+      "sha256": "7681c2ec7bc97f678105063a10069c543d97e459f62d0995a5943dc2193f3e3c",
+      "size": 5585,
+      "source": "Mods/new-horizons/Images/NH_perk_animal_instinct_highlighted.png"
+    },
+    {
+      "approval": "Owner-selected 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet); rendered check recorded separately",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original Codex CLI built-in imagegen painting (gpt-6-luna), opaque full-bleed vignette; centre-crop LANCZOS native export, button states from the perk importer recipe",
+      "resource": "SPRITES/NH_perk_animal_instinct_normal.png",
+      "selection": "Handling of Hazardous Beasts perks (Patient Stalkers v2, others v1) and Permanent Shadow v1, full bleed, owner selection 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet)",
+      "sha256": "b23e5c925875fba63643352a150573aca16af25ea0bbc0501b4588fc31fa1213",
+      "size": 5455,
+      "source": "Mods/new-horizons/Images/NH_perk_animal_instinct_normal.png"
+    },
+    {
+      "approval": "Owner-selected 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet); rendered check recorded separately",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original Codex CLI built-in imagegen painting (gpt-6-luna), opaque full-bleed vignette; centre-crop LANCZOS native export, button states from the perk importer recipe",
+      "resource": "SPRITES/NH_perk_animal_instinct_pressed.png",
+      "selection": "Handling of Hazardous Beasts perks (Patient Stalkers v2, others v1) and Permanent Shadow v1, full bleed, owner selection 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet)",
+      "sha256": "85a67c6fc9d0ae98551c89baf15c53cd0f2de82dce13580a5d89cc7d0f2a4a6c",
+      "size": 5234,
+      "source": "Mods/new-horizons/Images/NH_perk_animal_instinct_pressed.png"
+    },
+    {
       "approval": "user-selected-runtime-art-bundle-2026-10-08; not blanket-original-archive-authorization",
       "family": "builtin-skills-perks-orders-and-ui",
       "origin": "selected-mixed-original-based-UI-and-independently-authored-icons",
@@ -27321,6 +27581,76 @@
       "source": "Mods/new-horizons/Images/NH_perk_divine_discipline_pressed.png"
     },
     {
+      "approval": "Owner-selected 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet); rendered check recorded separately",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original Codex CLI built-in imagegen painting (gpt-6-luna), opaque full-bleed vignette; centre-crop LANCZOS native export, button states from the perk importer recipe",
+      "resource": "SPRITES/NH_perk_domestication.json",
+      "selection": "Handling of Hazardous Beasts perks (Patient Stalkers v2, others v1) and Permanent Shadow v1, full bleed, owner selection 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet)",
+      "sha256": "d0eea9210241320ad48f692315be149bbd17b69f61916aea7abde7edb170c066",
+      "size": 421,
+      "source": "Mods/new-horizons/Images/NH_perk_domestication.json"
+    },
+    {
+      "approval": "Owner-selected 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet); rendered check recorded separately",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original Codex CLI built-in imagegen painting (gpt-6-luna), opaque full-bleed vignette; centre-crop LANCZOS native export, button states from the perk importer recipe",
+      "resource": "SPRITES/NH_perk_domestication.png",
+      "selection": "Handling of Hazardous Beasts perks (Patient Stalkers v2, others v1) and Permanent Shadow v1, full bleed, owner selection 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet)",
+      "sha256": "4621fce6c84e4be780ce2f7d725381a250b39ffda4a374af3ba0a5390dd75065",
+      "size": 4714,
+      "source": "Mods/new-horizons/Images/NH_perk_domestication.png"
+    },
+    {
+      "approval": "Owner-selected 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet); rendered check recorded separately",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original Codex CLI built-in imagegen painting (gpt-6-luna), opaque full-bleed vignette; centre-crop LANCZOS native export, button states from the perk importer recipe",
+      "resource": "SPRITES/NH_perk_domestication_32.png",
+      "selection": "Handling of Hazardous Beasts perks (Patient Stalkers v2, others v1) and Permanent Shadow v1, full bleed, owner selection 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet)",
+      "sha256": "8f1313f08b96540c296ce2d19df00c5aef47ace071663ab37a078cd6f08b07e3",
+      "size": 2599,
+      "source": "Mods/new-horizons/Images/NH_perk_domestication_32.png"
+    },
+    {
+      "approval": "Owner-selected 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet); rendered check recorded separately",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original Codex CLI built-in imagegen painting (gpt-6-luna), opaque full-bleed vignette; centre-crop LANCZOS native export, button states from the perk importer recipe",
+      "resource": "SPRITES/NH_perk_domestication_disabled.png",
+      "selection": "Handling of Hazardous Beasts perks (Patient Stalkers v2, others v1) and Permanent Shadow v1, full bleed, owner selection 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet)",
+      "sha256": "b5a9d68aab2dc695a96d9b4a34ad0a07b1cab682142dfa6f1c0f54ab587ca535",
+      "size": 4801,
+      "source": "Mods/new-horizons/Images/NH_perk_domestication_disabled.png"
+    },
+    {
+      "approval": "Owner-selected 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet); rendered check recorded separately",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original Codex CLI built-in imagegen painting (gpt-6-luna), opaque full-bleed vignette; centre-crop LANCZOS native export, button states from the perk importer recipe",
+      "resource": "SPRITES/NH_perk_domestication_highlighted.png",
+      "selection": "Handling of Hazardous Beasts perks (Patient Stalkers v2, others v1) and Permanent Shadow v1, full bleed, owner selection 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet)",
+      "sha256": "50d7a8dcf50f1878c251f0c15e43af2e78700b00ed543814e5130b9378aa6764",
+      "size": 5496,
+      "source": "Mods/new-horizons/Images/NH_perk_domestication_highlighted.png"
+    },
+    {
+      "approval": "Owner-selected 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet); rendered check recorded separately",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original Codex CLI built-in imagegen painting (gpt-6-luna), opaque full-bleed vignette; centre-crop LANCZOS native export, button states from the perk importer recipe",
+      "resource": "SPRITES/NH_perk_domestication_normal.png",
+      "selection": "Handling of Hazardous Beasts perks (Patient Stalkers v2, others v1) and Permanent Shadow v1, full bleed, owner selection 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet)",
+      "sha256": "7268c898893a2a5d1423a5a305ad5e05d29598718f9702cf1632046c412e0604",
+      "size": 5379,
+      "source": "Mods/new-horizons/Images/NH_perk_domestication_normal.png"
+    },
+    {
+      "approval": "Owner-selected 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet); rendered check recorded separately",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original Codex CLI built-in imagegen painting (gpt-6-luna), opaque full-bleed vignette; centre-crop LANCZOS native export, button states from the perk importer recipe",
+      "resource": "SPRITES/NH_perk_domestication_pressed.png",
+      "selection": "Handling of Hazardous Beasts perks (Patient Stalkers v2, others v1) and Permanent Shadow v1, full bleed, owner selection 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet)",
+      "sha256": "55ff9118967ada69f48bf19baa819ef53df7485cc76e70b0260d4c66fafceaa8",
+      "size": 5142,
+      "source": "Mods/new-horizons/Images/NH_perk_domestication_pressed.png"
+    },
+    {
       "approval": "Provisional; no Final approval",
       "family": "builtin-skills-perks-orders-and-ui",
       "origin": "independently-authored-built-in-generation-or-targeted-own-draft-edit",
@@ -30231,6 +30561,76 @@
       "source": "Mods/new-horizons/Images/NH_perk_fortunes_favor_pressed.png"
     },
     {
+      "approval": "Owner-selected 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet); rendered check recorded separately",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original Codex CLI built-in imagegen painting (gpt-6-luna), opaque full-bleed vignette; centre-crop LANCZOS native export, button states from the perk importer recipe",
+      "resource": "SPRITES/NH_perk_frenzied_appetite.json",
+      "selection": "Handling of Hazardous Beasts perks (Patient Stalkers v2, others v1) and Permanent Shadow v1, full bleed, owner selection 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet)",
+      "sha256": "d11d63351ca5a004fc1ca4a4748f2c0a067f239f7c65d49d50ae7d5dff7ac2b2",
+      "size": 437,
+      "source": "Mods/new-horizons/Images/NH_perk_frenzied_appetite.json"
+    },
+    {
+      "approval": "Owner-selected 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet); rendered check recorded separately",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original Codex CLI built-in imagegen painting (gpt-6-luna), opaque full-bleed vignette; centre-crop LANCZOS native export, button states from the perk importer recipe",
+      "resource": "SPRITES/NH_perk_frenzied_appetite.png",
+      "selection": "Handling of Hazardous Beasts perks (Patient Stalkers v2, others v1) and Permanent Shadow v1, full bleed, owner selection 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet)",
+      "sha256": "020bcebd138019b94a146e87d7b42f282feb16f2e4c90544ef31a10dcd18f351",
+      "size": 4940,
+      "source": "Mods/new-horizons/Images/NH_perk_frenzied_appetite.png"
+    },
+    {
+      "approval": "Owner-selected 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet); rendered check recorded separately",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original Codex CLI built-in imagegen painting (gpt-6-luna), opaque full-bleed vignette; centre-crop LANCZOS native export, button states from the perk importer recipe",
+      "resource": "SPRITES/NH_perk_frenzied_appetite_32.png",
+      "selection": "Handling of Hazardous Beasts perks (Patient Stalkers v2, others v1) and Permanent Shadow v1, full bleed, owner selection 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet)",
+      "sha256": "da6b19164d5c2ff93c2103c6640bbc058d46f3494334d029c65ade6b31cc6f73",
+      "size": 2741,
+      "source": "Mods/new-horizons/Images/NH_perk_frenzied_appetite_32.png"
+    },
+    {
+      "approval": "Owner-selected 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet); rendered check recorded separately",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original Codex CLI built-in imagegen painting (gpt-6-luna), opaque full-bleed vignette; centre-crop LANCZOS native export, button states from the perk importer recipe",
+      "resource": "SPRITES/NH_perk_frenzied_appetite_disabled.png",
+      "selection": "Handling of Hazardous Beasts perks (Patient Stalkers v2, others v1) and Permanent Shadow v1, full bleed, owner selection 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet)",
+      "sha256": "ce757961882d5726f960ed3a580f49ea5808a3bf6428af9f0a80059f7acb7dfe",
+      "size": 5095,
+      "source": "Mods/new-horizons/Images/NH_perk_frenzied_appetite_disabled.png"
+    },
+    {
+      "approval": "Owner-selected 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet); rendered check recorded separately",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original Codex CLI built-in imagegen painting (gpt-6-luna), opaque full-bleed vignette; centre-crop LANCZOS native export, button states from the perk importer recipe",
+      "resource": "SPRITES/NH_perk_frenzied_appetite_highlighted.png",
+      "selection": "Handling of Hazardous Beasts perks (Patient Stalkers v2, others v1) and Permanent Shadow v1, full bleed, owner selection 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet)",
+      "sha256": "877689c77d2e37c06912611ef7de9d1878cb1a187184db506c37b4b347b75f07",
+      "size": 5741,
+      "source": "Mods/new-horizons/Images/NH_perk_frenzied_appetite_highlighted.png"
+    },
+    {
+      "approval": "Owner-selected 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet); rendered check recorded separately",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original Codex CLI built-in imagegen painting (gpt-6-luna), opaque full-bleed vignette; centre-crop LANCZOS native export, button states from the perk importer recipe",
+      "resource": "SPRITES/NH_perk_frenzied_appetite_normal.png",
+      "selection": "Handling of Hazardous Beasts perks (Patient Stalkers v2, others v1) and Permanent Shadow v1, full bleed, owner selection 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet)",
+      "sha256": "597cbe1dd7997265a6d586b9ddeb222af62ee6102dadccc4f275646e57a2023f",
+      "size": 5624,
+      "source": "Mods/new-horizons/Images/NH_perk_frenzied_appetite_normal.png"
+    },
+    {
+      "approval": "Owner-selected 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet); rendered check recorded separately",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original Codex CLI built-in imagegen painting (gpt-6-luna), opaque full-bleed vignette; centre-crop LANCZOS native export, button states from the perk importer recipe",
+      "resource": "SPRITES/NH_perk_frenzied_appetite_pressed.png",
+      "selection": "Handling of Hazardous Beasts perks (Patient Stalkers v2, others v1) and Permanent Shadow v1, full bleed, owner selection 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet)",
+      "sha256": "2976f6660b6617cc6508479cce6c503fad7771642353df49125f4421fe16d05f",
+      "size": 5399,
+      "source": "Mods/new-horizons/Images/NH_perk_frenzied_appetite_pressed.png"
+    },
+    {
       "approval": "Provisional; no Final approval",
       "family": "builtin-skills-perks-orders-and-ui",
       "origin": "independently-authored-built-in-generation-or-targeted-own-draft-edit",
@@ -31049,6 +31449,76 @@
       "sha256": "c02d51a45d8c8af0f6fdab5b2530d2d27deee692ed99d17735cac2012418fe04",
       "size": 5082,
       "source": "Mods/new-horizons/Images/NH_perk_healer_pressed.png"
+    },
+    {
+      "approval": "Owner-selected 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet); rendered check recorded separately",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original Codex CLI built-in imagegen painting (gpt-6-luna), opaque full-bleed vignette; centre-crop LANCZOS native export, button states from the perk importer recipe",
+      "resource": "SPRITES/NH_perk_healthy_specimens.json",
+      "selection": "Handling of Hazardous Beasts perks (Patient Stalkers v2, others v1) and Permanent Shadow v1, full bleed, owner selection 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet)",
+      "sha256": "380d7bee6f7839fdc6dbcf95775a3f63d6c7158ec8aa995b9ad777e72d724347",
+      "size": 437,
+      "source": "Mods/new-horizons/Images/NH_perk_healthy_specimens.json"
+    },
+    {
+      "approval": "Owner-selected 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet); rendered check recorded separately",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original Codex CLI built-in imagegen painting (gpt-6-luna), opaque full-bleed vignette; centre-crop LANCZOS native export, button states from the perk importer recipe",
+      "resource": "SPRITES/NH_perk_healthy_specimens.png",
+      "selection": "Handling of Hazardous Beasts perks (Patient Stalkers v2, others v1) and Permanent Shadow v1, full bleed, owner selection 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet)",
+      "sha256": "14a2a39b73dc10355ee5b17cef37df37124ec1fd0be4c50b057aefd693cb8acf",
+      "size": 4594,
+      "source": "Mods/new-horizons/Images/NH_perk_healthy_specimens.png"
+    },
+    {
+      "approval": "Owner-selected 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet); rendered check recorded separately",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original Codex CLI built-in imagegen painting (gpt-6-luna), opaque full-bleed vignette; centre-crop LANCZOS native export, button states from the perk importer recipe",
+      "resource": "SPRITES/NH_perk_healthy_specimens_32.png",
+      "selection": "Handling of Hazardous Beasts perks (Patient Stalkers v2, others v1) and Permanent Shadow v1, full bleed, owner selection 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet)",
+      "sha256": "e6d2d5637d3d3c5f737f5e6332b5e47e7d77a6fd9ff16e8537060971a9e72a55",
+      "size": 2544,
+      "source": "Mods/new-horizons/Images/NH_perk_healthy_specimens_32.png"
+    },
+    {
+      "approval": "Owner-selected 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet); rendered check recorded separately",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original Codex CLI built-in imagegen painting (gpt-6-luna), opaque full-bleed vignette; centre-crop LANCZOS native export, button states from the perk importer recipe",
+      "resource": "SPRITES/NH_perk_healthy_specimens_disabled.png",
+      "selection": "Handling of Hazardous Beasts perks (Patient Stalkers v2, others v1) and Permanent Shadow v1, full bleed, owner selection 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet)",
+      "sha256": "e688b4460699caeae932ce27c0a9115e1f51b0d230e422352421d97a2fc0bdf6",
+      "size": 4733,
+      "source": "Mods/new-horizons/Images/NH_perk_healthy_specimens_disabled.png"
+    },
+    {
+      "approval": "Owner-selected 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet); rendered check recorded separately",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original Codex CLI built-in imagegen painting (gpt-6-luna), opaque full-bleed vignette; centre-crop LANCZOS native export, button states from the perk importer recipe",
+      "resource": "SPRITES/NH_perk_healthy_specimens_highlighted.png",
+      "selection": "Handling of Hazardous Beasts perks (Patient Stalkers v2, others v1) and Permanent Shadow v1, full bleed, owner selection 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet)",
+      "sha256": "e3c1c0cd4844dece071712c3276479280d2f2426b855f736a270e4d8556ad4b1",
+      "size": 5346,
+      "source": "Mods/new-horizons/Images/NH_perk_healthy_specimens_highlighted.png"
+    },
+    {
+      "approval": "Owner-selected 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet); rendered check recorded separately",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original Codex CLI built-in imagegen painting (gpt-6-luna), opaque full-bleed vignette; centre-crop LANCZOS native export, button states from the perk importer recipe",
+      "resource": "SPRITES/NH_perk_healthy_specimens_normal.png",
+      "selection": "Handling of Hazardous Beasts perks (Patient Stalkers v2, others v1) and Permanent Shadow v1, full bleed, owner selection 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet)",
+      "sha256": "e602b80f6963b007c12cb4e8e763843fdc8e8a398758a9cb318b5c7df971f026",
+      "size": 5219,
+      "source": "Mods/new-horizons/Images/NH_perk_healthy_specimens_normal.png"
+    },
+    {
+      "approval": "Owner-selected 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet); rendered check recorded separately",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original Codex CLI built-in imagegen painting (gpt-6-luna), opaque full-bleed vignette; centre-crop LANCZOS native export, button states from the perk importer recipe",
+      "resource": "SPRITES/NH_perk_healthy_specimens_pressed.png",
+      "selection": "Handling of Hazardous Beasts perks (Patient Stalkers v2, others v1) and Permanent Shadow v1, full bleed, owner selection 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet)",
+      "sha256": "add459ca0364727352256dc5b31e5edcc42482949cc3d5ea7b1f3f8486ea56f1",
+      "size": 4988,
+      "source": "Mods/new-horizons/Images/NH_perk_healthy_specimens_pressed.png"
     },
     {
       "approval": "user-selected-runtime-art-bundle-2026-10-08; not blanket-original-archive-authorization",
@@ -32191,6 +32661,76 @@
       "source": "Mods/new-horizons/Images/NH_perk_learning_sage_pressed.png"
     },
     {
+      "approval": "Owner-selected 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet); rendered check recorded separately",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original Codex CLI built-in imagegen painting (gpt-6-luna), opaque full-bleed vignette; centre-crop LANCZOS native export, button states from the perk importer recipe",
+      "resource": "SPRITES/NH_perk_leeching_parasites.json",
+      "selection": "Handling of Hazardous Beasts perks (Patient Stalkers v2, others v1) and Permanent Shadow v1, full bleed, owner selection 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet)",
+      "sha256": "f89385c38c7eff929e67e157b96298d9f7e1025d0523c90873bda516b71707da",
+      "size": 441,
+      "source": "Mods/new-horizons/Images/NH_perk_leeching_parasites.json"
+    },
+    {
+      "approval": "Owner-selected 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet); rendered check recorded separately",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original Codex CLI built-in imagegen painting (gpt-6-luna), opaque full-bleed vignette; centre-crop LANCZOS native export, button states from the perk importer recipe",
+      "resource": "SPRITES/NH_perk_leeching_parasites.png",
+      "selection": "Handling of Hazardous Beasts perks (Patient Stalkers v2, others v1) and Permanent Shadow v1, full bleed, owner selection 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet)",
+      "sha256": "d697307596820c64aeb2d51b4150b9518d81a9f1324ae06f2b9280cc311ff72e",
+      "size": 4882,
+      "source": "Mods/new-horizons/Images/NH_perk_leeching_parasites.png"
+    },
+    {
+      "approval": "Owner-selected 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet); rendered check recorded separately",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original Codex CLI built-in imagegen painting (gpt-6-luna), opaque full-bleed vignette; centre-crop LANCZOS native export, button states from the perk importer recipe",
+      "resource": "SPRITES/NH_perk_leeching_parasites_32.png",
+      "selection": "Handling of Hazardous Beasts perks (Patient Stalkers v2, others v1) and Permanent Shadow v1, full bleed, owner selection 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet)",
+      "sha256": "144d4456cab7512577b423996ff840232009f0b6bf41bcbf89d9fe14c043596f",
+      "size": 2666,
+      "source": "Mods/new-horizons/Images/NH_perk_leeching_parasites_32.png"
+    },
+    {
+      "approval": "Owner-selected 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet); rendered check recorded separately",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original Codex CLI built-in imagegen painting (gpt-6-luna), opaque full-bleed vignette; centre-crop LANCZOS native export, button states from the perk importer recipe",
+      "resource": "SPRITES/NH_perk_leeching_parasites_disabled.png",
+      "selection": "Handling of Hazardous Beasts perks (Patient Stalkers v2, others v1) and Permanent Shadow v1, full bleed, owner selection 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet)",
+      "sha256": "8ad10872a87c1d6eb6231d97646e3e5dbd6882cf0453d127cb467c60d97bf85d",
+      "size": 5028,
+      "source": "Mods/new-horizons/Images/NH_perk_leeching_parasites_disabled.png"
+    },
+    {
+      "approval": "Owner-selected 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet); rendered check recorded separately",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original Codex CLI built-in imagegen painting (gpt-6-luna), opaque full-bleed vignette; centre-crop LANCZOS native export, button states from the perk importer recipe",
+      "resource": "SPRITES/NH_perk_leeching_parasites_highlighted.png",
+      "selection": "Handling of Hazardous Beasts perks (Patient Stalkers v2, others v1) and Permanent Shadow v1, full bleed, owner selection 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet)",
+      "sha256": "24eddabb1f04f7c39b9eeebaf66d5aa9737d6dd1783cba818636e2728641bc95",
+      "size": 5656,
+      "source": "Mods/new-horizons/Images/NH_perk_leeching_parasites_highlighted.png"
+    },
+    {
+      "approval": "Owner-selected 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet); rendered check recorded separately",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original Codex CLI built-in imagegen painting (gpt-6-luna), opaque full-bleed vignette; centre-crop LANCZOS native export, button states from the perk importer recipe",
+      "resource": "SPRITES/NH_perk_leeching_parasites_normal.png",
+      "selection": "Handling of Hazardous Beasts perks (Patient Stalkers v2, others v1) and Permanent Shadow v1, full bleed, owner selection 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet)",
+      "sha256": "6928e0edb62fe2cab0b9723b6a8441e4d18d8cb8b9cfd35c57f4fff2d869050a",
+      "size": 5537,
+      "source": "Mods/new-horizons/Images/NH_perk_leeching_parasites_normal.png"
+    },
+    {
+      "approval": "Owner-selected 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet); rendered check recorded separately",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original Codex CLI built-in imagegen painting (gpt-6-luna), opaque full-bleed vignette; centre-crop LANCZOS native export, button states from the perk importer recipe",
+      "resource": "SPRITES/NH_perk_leeching_parasites_pressed.png",
+      "selection": "Handling of Hazardous Beasts perks (Patient Stalkers v2, others v1) and Permanent Shadow v1, full bleed, owner selection 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet)",
+      "sha256": "b3a18a727b5f92129cb7149f61d34aac2d234ce18016e11b8560a7f5cb4ce01e",
+      "size": 5292,
+      "source": "Mods/new-horizons/Images/NH_perk_leeching_parasites_pressed.png"
+    },
+    {
       "approval": "Provisional; no Final approval",
       "family": "builtin-skills-perks-orders-and-ui",
       "origin": "independently-authored-built-in-generation-or-targeted-own-draft-edit",
@@ -32259,6 +32799,76 @@
       "sha256": "df1857ddf18b314182ca34b26ce9793ac36ea16ce52726fb42c789257b0b3318",
       "size": 5130,
       "source": "Mods/new-horizons/Images/NH_perk_legendary_reputation_pressed.png"
+    },
+    {
+      "approval": "Owner-selected 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet); rendered check recorded separately",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original Codex CLI built-in imagegen painting (gpt-6-luna), opaque full-bleed vignette; centre-crop LANCZOS native export, button states from the perk importer recipe",
+      "resource": "SPRITES/NH_perk_lethal_secretions.json",
+      "selection": "Handling of Hazardous Beasts perks (Patient Stalkers v2, others v1) and Permanent Shadow v1, full bleed, owner selection 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet)",
+      "sha256": "5251c0420654498fb2c0db69074ebb23337942cb897b98df4b2fb034bb8d6e90",
+      "size": 437,
+      "source": "Mods/new-horizons/Images/NH_perk_lethal_secretions.json"
+    },
+    {
+      "approval": "Owner-selected 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet); rendered check recorded separately",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original Codex CLI built-in imagegen painting (gpt-6-luna), opaque full-bleed vignette; centre-crop LANCZOS native export, button states from the perk importer recipe",
+      "resource": "SPRITES/NH_perk_lethal_secretions.png",
+      "selection": "Handling of Hazardous Beasts perks (Patient Stalkers v2, others v1) and Permanent Shadow v1, full bleed, owner selection 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet)",
+      "sha256": "fb5d4b64caa9d92ec84f2e5ce268db141cb97628ef3050b0b650dcb3aa5acfde",
+      "size": 4834,
+      "source": "Mods/new-horizons/Images/NH_perk_lethal_secretions.png"
+    },
+    {
+      "approval": "Owner-selected 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet); rendered check recorded separately",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original Codex CLI built-in imagegen painting (gpt-6-luna), opaque full-bleed vignette; centre-crop LANCZOS native export, button states from the perk importer recipe",
+      "resource": "SPRITES/NH_perk_lethal_secretions_32.png",
+      "selection": "Handling of Hazardous Beasts perks (Patient Stalkers v2, others v1) and Permanent Shadow v1, full bleed, owner selection 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet)",
+      "sha256": "3d056085b6b66333eb07f6780911aa7f76a6e8c1e4f628a610127887e746a806",
+      "size": 2657,
+      "source": "Mods/new-horizons/Images/NH_perk_lethal_secretions_32.png"
+    },
+    {
+      "approval": "Owner-selected 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet); rendered check recorded separately",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original Codex CLI built-in imagegen painting (gpt-6-luna), opaque full-bleed vignette; centre-crop LANCZOS native export, button states from the perk importer recipe",
+      "resource": "SPRITES/NH_perk_lethal_secretions_disabled.png",
+      "selection": "Handling of Hazardous Beasts perks (Patient Stalkers v2, others v1) and Permanent Shadow v1, full bleed, owner selection 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet)",
+      "sha256": "22ec65831db99f299e96db2a1818cd4e700daeae430c51199757e3a32217d923",
+      "size": 4970,
+      "source": "Mods/new-horizons/Images/NH_perk_lethal_secretions_disabled.png"
+    },
+    {
+      "approval": "Owner-selected 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet); rendered check recorded separately",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original Codex CLI built-in imagegen painting (gpt-6-luna), opaque full-bleed vignette; centre-crop LANCZOS native export, button states from the perk importer recipe",
+      "resource": "SPRITES/NH_perk_lethal_secretions_highlighted.png",
+      "selection": "Handling of Hazardous Beasts perks (Patient Stalkers v2, others v1) and Permanent Shadow v1, full bleed, owner selection 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet)",
+      "sha256": "62eddd8e87a549b456392b69175b20e05f8944950216c8ac01f389b1af49296c",
+      "size": 5617,
+      "source": "Mods/new-horizons/Images/NH_perk_lethal_secretions_highlighted.png"
+    },
+    {
+      "approval": "Owner-selected 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet); rendered check recorded separately",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original Codex CLI built-in imagegen painting (gpt-6-luna), opaque full-bleed vignette; centre-crop LANCZOS native export, button states from the perk importer recipe",
+      "resource": "SPRITES/NH_perk_lethal_secretions_normal.png",
+      "selection": "Handling of Hazardous Beasts perks (Patient Stalkers v2, others v1) and Permanent Shadow v1, full bleed, owner selection 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet)",
+      "sha256": "2025bd65b8cd9dd35a04a4c8d03e7de6f27f704d60efddd9e692fb6ff1e21548",
+      "size": 5495,
+      "source": "Mods/new-horizons/Images/NH_perk_lethal_secretions_normal.png"
+    },
+    {
+      "approval": "Owner-selected 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet); rendered check recorded separately",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original Codex CLI built-in imagegen painting (gpt-6-luna), opaque full-bleed vignette; centre-crop LANCZOS native export, button states from the perk importer recipe",
+      "resource": "SPRITES/NH_perk_lethal_secretions_pressed.png",
+      "selection": "Handling of Hazardous Beasts perks (Patient Stalkers v2, others v1) and Permanent Shadow v1, full bleed, owner selection 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet)",
+      "sha256": "5fc9b95c5e745ac58731cb628989656a0c8ad95d624f088c4c02a54d7b1cb2c3",
+      "size": 5254,
+      "source": "Mods/new-horizons/Images/NH_perk_lethal_secretions_pressed.png"
     },
     {
       "approval": "Provisional; no Final approval",
@@ -35411,6 +36021,76 @@
       "source": "Mods/new-horizons/Images/NH_perk_mysticism_pressed.png"
     },
     {
+      "approval": "Owner-selected 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet); rendered check recorded separately",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original Codex CLI built-in imagegen painting (gpt-6-luna), opaque full-bleed vignette; centre-crop LANCZOS native export, button states from the perk importer recipe",
+      "resource": "SPRITES/NH_perk_natural_venom.json",
+      "selection": "Handling of Hazardous Beasts perks (Patient Stalkers v2, others v1) and Permanent Shadow v1, full bleed, owner selection 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet)",
+      "sha256": "be43526876524bf338efa523a33fc59f79480f04f9b3598e9d99b02dc8bd1a0a",
+      "size": 421,
+      "source": "Mods/new-horizons/Images/NH_perk_natural_venom.json"
+    },
+    {
+      "approval": "Owner-selected 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet); rendered check recorded separately",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original Codex CLI built-in imagegen painting (gpt-6-luna), opaque full-bleed vignette; centre-crop LANCZOS native export, button states from the perk importer recipe",
+      "resource": "SPRITES/NH_perk_natural_venom.png",
+      "selection": "Handling of Hazardous Beasts perks (Patient Stalkers v2, others v1) and Permanent Shadow v1, full bleed, owner selection 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet)",
+      "sha256": "a67e5009783a55e21c5c8682823903d82c741f9f0fcf544f0118a4f0d6feb33d",
+      "size": 4909,
+      "source": "Mods/new-horizons/Images/NH_perk_natural_venom.png"
+    },
+    {
+      "approval": "Owner-selected 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet); rendered check recorded separately",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original Codex CLI built-in imagegen painting (gpt-6-luna), opaque full-bleed vignette; centre-crop LANCZOS native export, button states from the perk importer recipe",
+      "resource": "SPRITES/NH_perk_natural_venom_32.png",
+      "selection": "Handling of Hazardous Beasts perks (Patient Stalkers v2, others v1) and Permanent Shadow v1, full bleed, owner selection 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet)",
+      "sha256": "b370af8be4df70215e91ca447c9f9a9754ca5e04a7cb523aa289f163a16714cf",
+      "size": 2703,
+      "source": "Mods/new-horizons/Images/NH_perk_natural_venom_32.png"
+    },
+    {
+      "approval": "Owner-selected 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet); rendered check recorded separately",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original Codex CLI built-in imagegen painting (gpt-6-luna), opaque full-bleed vignette; centre-crop LANCZOS native export, button states from the perk importer recipe",
+      "resource": "SPRITES/NH_perk_natural_venom_disabled.png",
+      "selection": "Handling of Hazardous Beasts perks (Patient Stalkers v2, others v1) and Permanent Shadow v1, full bleed, owner selection 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet)",
+      "sha256": "3def03d81cc71bfd549cb649533557869dfb1680fa231b699c37da6d88002264",
+      "size": 5036,
+      "source": "Mods/new-horizons/Images/NH_perk_natural_venom_disabled.png"
+    },
+    {
+      "approval": "Owner-selected 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet); rendered check recorded separately",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original Codex CLI built-in imagegen painting (gpt-6-luna), opaque full-bleed vignette; centre-crop LANCZOS native export, button states from the perk importer recipe",
+      "resource": "SPRITES/NH_perk_natural_venom_highlighted.png",
+      "selection": "Handling of Hazardous Beasts perks (Patient Stalkers v2, others v1) and Permanent Shadow v1, full bleed, owner selection 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet)",
+      "sha256": "dd2184fcec301d7b8ea389c2fbe584e2b89e0ab831a8e55acab50999806cc78c",
+      "size": 5692,
+      "source": "Mods/new-horizons/Images/NH_perk_natural_venom_highlighted.png"
+    },
+    {
+      "approval": "Owner-selected 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet); rendered check recorded separately",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original Codex CLI built-in imagegen painting (gpt-6-luna), opaque full-bleed vignette; centre-crop LANCZOS native export, button states from the perk importer recipe",
+      "resource": "SPRITES/NH_perk_natural_venom_normal.png",
+      "selection": "Handling of Hazardous Beasts perks (Patient Stalkers v2, others v1) and Permanent Shadow v1, full bleed, owner selection 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet)",
+      "sha256": "579efce94acac35cf73acaa6f01a937c5c88809465d09fd791340ff73e7226ca",
+      "size": 5597,
+      "source": "Mods/new-horizons/Images/NH_perk_natural_venom_normal.png"
+    },
+    {
+      "approval": "Owner-selected 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet); rendered check recorded separately",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original Codex CLI built-in imagegen painting (gpt-6-luna), opaque full-bleed vignette; centre-crop LANCZOS native export, button states from the perk importer recipe",
+      "resource": "SPRITES/NH_perk_natural_venom_pressed.png",
+      "selection": "Handling of Hazardous Beasts perks (Patient Stalkers v2, others v1) and Permanent Shadow v1, full bleed, owner selection 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet)",
+      "sha256": "67c5c0f06d17d9ab07d66e504a727018e29a723b0c838851f034ee2e3d461e1c",
+      "size": 5352,
+      "source": "Mods/new-horizons/Images/NH_perk_natural_venom_pressed.png"
+    },
+    {
       "approval": "user-selected-runtime-art-bundle-2026-10-08; not blanket-original-archive-authorization",
       "family": "builtin-skills-perks-orders-and-ui",
       "origin": "selected-mixed-original-based-UI-and-independently-authored-icons",
@@ -36601,6 +37281,76 @@
       "source": "Mods/new-horizons/Images/NH_perk_pathfinding_pressed.png"
     },
     {
+      "approval": "Owner-selected 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet); rendered check recorded separately",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original Codex CLI built-in imagegen painting (gpt-6-luna), opaque full-bleed vignette; centre-crop LANCZOS native export, button states from the perk importer recipe",
+      "resource": "SPRITES/NH_perk_patient_stalkers.json",
+      "selection": "Handling of Hazardous Beasts perks (Patient Stalkers v2, others v1) and Permanent Shadow v1, full bleed, owner selection 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet)",
+      "sha256": "e7926512179acda63859f6fcd6a87089e126bfc26119b2bc341f447e87f6ee04",
+      "size": 433,
+      "source": "Mods/new-horizons/Images/NH_perk_patient_stalkers.json"
+    },
+    {
+      "approval": "Owner-selected 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet); rendered check recorded separately",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original Codex CLI built-in imagegen painting (gpt-6-luna), opaque full-bleed vignette; centre-crop LANCZOS native export, button states from the perk importer recipe",
+      "resource": "SPRITES/NH_perk_patient_stalkers.png",
+      "selection": "Handling of Hazardous Beasts perks (Patient Stalkers v2, others v1) and Permanent Shadow v1, full bleed, owner selection 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet)",
+      "sha256": "36ca17a4ea61e31fa0aa4e408ae2e556f73ee4ee75abf4185a97d41b6d974afb",
+      "size": 4586,
+      "source": "Mods/new-horizons/Images/NH_perk_patient_stalkers.png"
+    },
+    {
+      "approval": "Owner-selected 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet); rendered check recorded separately",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original Codex CLI built-in imagegen painting (gpt-6-luna), opaque full-bleed vignette; centre-crop LANCZOS native export, button states from the perk importer recipe",
+      "resource": "SPRITES/NH_perk_patient_stalkers_32.png",
+      "selection": "Handling of Hazardous Beasts perks (Patient Stalkers v2, others v1) and Permanent Shadow v1, full bleed, owner selection 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet)",
+      "sha256": "845727261b25e71ce053e0666350d6bc7e0d7f5deabe690cfd965f3864e8cb37",
+      "size": 2511,
+      "source": "Mods/new-horizons/Images/NH_perk_patient_stalkers_32.png"
+    },
+    {
+      "approval": "Owner-selected 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet); rendered check recorded separately",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original Codex CLI built-in imagegen painting (gpt-6-luna), opaque full-bleed vignette; centre-crop LANCZOS native export, button states from the perk importer recipe",
+      "resource": "SPRITES/NH_perk_patient_stalkers_disabled.png",
+      "selection": "Handling of Hazardous Beasts perks (Patient Stalkers v2, others v1) and Permanent Shadow v1, full bleed, owner selection 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet)",
+      "sha256": "aa0e45efbd1b00347510b0541bb45b36e42e92c7a2994161533f2216850e9e95",
+      "size": 4680,
+      "source": "Mods/new-horizons/Images/NH_perk_patient_stalkers_disabled.png"
+    },
+    {
+      "approval": "Owner-selected 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet); rendered check recorded separately",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original Codex CLI built-in imagegen painting (gpt-6-luna), opaque full-bleed vignette; centre-crop LANCZOS native export, button states from the perk importer recipe",
+      "resource": "SPRITES/NH_perk_patient_stalkers_highlighted.png",
+      "selection": "Handling of Hazardous Beasts perks (Patient Stalkers v2, others v1) and Permanent Shadow v1, full bleed, owner selection 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet)",
+      "sha256": "033c84531710609a6c4e449537ab48b6b0d029f1369e2fb8a976c366994219df",
+      "size": 5320,
+      "source": "Mods/new-horizons/Images/NH_perk_patient_stalkers_highlighted.png"
+    },
+    {
+      "approval": "Owner-selected 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet); rendered check recorded separately",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original Codex CLI built-in imagegen painting (gpt-6-luna), opaque full-bleed vignette; centre-crop LANCZOS native export, button states from the perk importer recipe",
+      "resource": "SPRITES/NH_perk_patient_stalkers_normal.png",
+      "selection": "Handling of Hazardous Beasts perks (Patient Stalkers v2, others v1) and Permanent Shadow v1, full bleed, owner selection 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet)",
+      "sha256": "62760bf83d50f4a44c225b44da314be900b038f56e58f43fe389014147781d07",
+      "size": 5197,
+      "source": "Mods/new-horizons/Images/NH_perk_patient_stalkers_normal.png"
+    },
+    {
+      "approval": "Owner-selected 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet); rendered check recorded separately",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original Codex CLI built-in imagegen painting (gpt-6-luna), opaque full-bleed vignette; centre-crop LANCZOS native export, button states from the perk importer recipe",
+      "resource": "SPRITES/NH_perk_patient_stalkers_pressed.png",
+      "selection": "Handling of Hazardous Beasts perks (Patient Stalkers v2, others v1) and Permanent Shadow v1, full bleed, owner selection 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet)",
+      "sha256": "a3b9574d4223314dd29cde862afe6406bfe43551697a8586fb0bfa9130352f3d",
+      "size": 4947,
+      "source": "Mods/new-horizons/Images/NH_perk_patient_stalkers_pressed.png"
+    },
+    {
       "approval": "user-selected-runtime-art-bundle-2026-10-08; not blanket-original-archive-authorization",
       "family": "builtin-skills-perks-orders-and-ui",
       "origin": "selected-mixed-original-based-UI-and-independently-authored-icons",
@@ -37029,6 +37779,76 @@
       "sha256": "d113a1076a7ea6da6e8a71564979acb2eea8b12ba49211ff2b5a56393c6836e6",
       "size": 4464,
       "source": "Mods/new-horizons/Images/NH_perk_perfect_sequence_pressed.png"
+    },
+    {
+      "approval": "Owner-selected 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet); rendered check recorded separately",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original Codex CLI built-in imagegen painting (gpt-6-luna), opaque full-bleed vignette; centre-crop LANCZOS native export, button states from the perk importer recipe",
+      "resource": "SPRITES/NH_perk_permanent_shadow.json",
+      "selection": "Handling of Hazardous Beasts perks (Patient Stalkers v2, others v1) and Permanent Shadow v1, full bleed, owner selection 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet)",
+      "sha256": "0c4c6280b913a148bd676b42ce82cdcc8f806af5925aa27e89f91d7209a4deac",
+      "size": 433,
+      "source": "Mods/new-horizons/Images/NH_perk_permanent_shadow.json"
+    },
+    {
+      "approval": "Owner-selected 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet); rendered check recorded separately",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original Codex CLI built-in imagegen painting (gpt-6-luna), opaque full-bleed vignette; centre-crop LANCZOS native export, button states from the perk importer recipe",
+      "resource": "SPRITES/NH_perk_permanent_shadow.png",
+      "selection": "Handling of Hazardous Beasts perks (Patient Stalkers v2, others v1) and Permanent Shadow v1, full bleed, owner selection 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet)",
+      "sha256": "8f2e9f0ce99d64fd79aa76d9cf66bd1618b102cd301d1306744a127afc535455",
+      "size": 4658,
+      "source": "Mods/new-horizons/Images/NH_perk_permanent_shadow.png"
+    },
+    {
+      "approval": "Owner-selected 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet); rendered check recorded separately",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original Codex CLI built-in imagegen painting (gpt-6-luna), opaque full-bleed vignette; centre-crop LANCZOS native export, button states from the perk importer recipe",
+      "resource": "SPRITES/NH_perk_permanent_shadow_32.png",
+      "selection": "Handling of Hazardous Beasts perks (Patient Stalkers v2, others v1) and Permanent Shadow v1, full bleed, owner selection 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet)",
+      "sha256": "f687e82b6763f7c3284168a3f672f7ff24f39022642c01e5241fae7225305e85",
+      "size": 2606,
+      "source": "Mods/new-horizons/Images/NH_perk_permanent_shadow_32.png"
+    },
+    {
+      "approval": "Owner-selected 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet); rendered check recorded separately",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original Codex CLI built-in imagegen painting (gpt-6-luna), opaque full-bleed vignette; centre-crop LANCZOS native export, button states from the perk importer recipe",
+      "resource": "SPRITES/NH_perk_permanent_shadow_disabled.png",
+      "selection": "Handling of Hazardous Beasts perks (Patient Stalkers v2, others v1) and Permanent Shadow v1, full bleed, owner selection 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet)",
+      "sha256": "25195d34da4c56438951b9bbf9f2d1c294abbdd0b26733f74caa75e00e3f2eec",
+      "size": 4593,
+      "source": "Mods/new-horizons/Images/NH_perk_permanent_shadow_disabled.png"
+    },
+    {
+      "approval": "Owner-selected 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet); rendered check recorded separately",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original Codex CLI built-in imagegen painting (gpt-6-luna), opaque full-bleed vignette; centre-crop LANCZOS native export, button states from the perk importer recipe",
+      "resource": "SPRITES/NH_perk_permanent_shadow_highlighted.png",
+      "selection": "Handling of Hazardous Beasts perks (Patient Stalkers v2, others v1) and Permanent Shadow v1, full bleed, owner selection 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet)",
+      "sha256": "8c7762cb696c17ef63898b3bde80286e6f3fbab4b3f4c4fe4f4f4564d860462f",
+      "size": 5420,
+      "source": "Mods/new-horizons/Images/NH_perk_permanent_shadow_highlighted.png"
+    },
+    {
+      "approval": "Owner-selected 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet); rendered check recorded separately",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original Codex CLI built-in imagegen painting (gpt-6-luna), opaque full-bleed vignette; centre-crop LANCZOS native export, button states from the perk importer recipe",
+      "resource": "SPRITES/NH_perk_permanent_shadow_normal.png",
+      "selection": "Handling of Hazardous Beasts perks (Patient Stalkers v2, others v1) and Permanent Shadow v1, full bleed, owner selection 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet)",
+      "sha256": "3475aeee235861e6a7be2bb912ecf1f4ee7a820130d23c67302141c7055f5d46",
+      "size": 5295,
+      "source": "Mods/new-horizons/Images/NH_perk_permanent_shadow_normal.png"
+    },
+    {
+      "approval": "Owner-selected 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet); rendered check recorded separately",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original Codex CLI built-in imagegen painting (gpt-6-luna), opaque full-bleed vignette; centre-crop LANCZOS native export, button states from the perk importer recipe",
+      "resource": "SPRITES/NH_perk_permanent_shadow_pressed.png",
+      "selection": "Handling of Hazardous Beasts perks (Patient Stalkers v2, others v1) and Permanent Shadow v1, full bleed, owner selection 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet)",
+      "sha256": "e155bd8d24e851e5fd90d0c559755cf3bd6087d5bac312cc171f6603f595f29e",
+      "size": 5076,
+      "source": "Mods/new-horizons/Images/NH_perk_permanent_shadow_pressed.png"
     },
     {
       "approval": "Provisional; no Final approval",
@@ -37639,6 +38459,76 @@
       "sha256": "a77415ab09853ec379951cb6cb41b55604c307749f9db039331fbba8fb05782a",
       "size": 5038,
       "source": "Mods/new-horizons/Images/NH_perk_primal_burst_pressed.png"
+    },
+    {
+      "approval": "Owner-selected 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet); rendered check recorded separately",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original Codex CLI built-in imagegen painting (gpt-6-luna), opaque full-bleed vignette; centre-crop LANCZOS native export, button states from the perk importer recipe",
+      "resource": "SPRITES/NH_perk_prolific_brood.json",
+      "selection": "Handling of Hazardous Beasts perks (Patient Stalkers v2, others v1) and Permanent Shadow v1, full bleed, owner selection 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet)",
+      "sha256": "8bcd3ac25db772a90c28608429a1ebedf19f57add22b91be62a624896f6877a5",
+      "size": 425,
+      "source": "Mods/new-horizons/Images/NH_perk_prolific_brood.json"
+    },
+    {
+      "approval": "Owner-selected 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet); rendered check recorded separately",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original Codex CLI built-in imagegen painting (gpt-6-luna), opaque full-bleed vignette; centre-crop LANCZOS native export, button states from the perk importer recipe",
+      "resource": "SPRITES/NH_perk_prolific_brood.png",
+      "selection": "Handling of Hazardous Beasts perks (Patient Stalkers v2, others v1) and Permanent Shadow v1, full bleed, owner selection 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet)",
+      "sha256": "f4ea72c1af049d89c872bddf979638de1b7a0745337bff69c12d6dc310d89c2e",
+      "size": 4825,
+      "source": "Mods/new-horizons/Images/NH_perk_prolific_brood.png"
+    },
+    {
+      "approval": "Owner-selected 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet); rendered check recorded separately",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original Codex CLI built-in imagegen painting (gpt-6-luna), opaque full-bleed vignette; centre-crop LANCZOS native export, button states from the perk importer recipe",
+      "resource": "SPRITES/NH_perk_prolific_brood_32.png",
+      "selection": "Handling of Hazardous Beasts perks (Patient Stalkers v2, others v1) and Permanent Shadow v1, full bleed, owner selection 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet)",
+      "sha256": "2b036057061622c24dbefa11d7df0756c1a140090c42c74cbc8ccdaac6031220",
+      "size": 2652,
+      "source": "Mods/new-horizons/Images/NH_perk_prolific_brood_32.png"
+    },
+    {
+      "approval": "Owner-selected 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet); rendered check recorded separately",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original Codex CLI built-in imagegen painting (gpt-6-luna), opaque full-bleed vignette; centre-crop LANCZOS native export, button states from the perk importer recipe",
+      "resource": "SPRITES/NH_perk_prolific_brood_disabled.png",
+      "selection": "Handling of Hazardous Beasts perks (Patient Stalkers v2, others v1) and Permanent Shadow v1, full bleed, owner selection 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet)",
+      "sha256": "c2ef74ec5e1cbb95f590afa33aaeae7e26516a1cbe7d0b982f90f405232ddf95",
+      "size": 5042,
+      "source": "Mods/new-horizons/Images/NH_perk_prolific_brood_disabled.png"
+    },
+    {
+      "approval": "Owner-selected 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet); rendered check recorded separately",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original Codex CLI built-in imagegen painting (gpt-6-luna), opaque full-bleed vignette; centre-crop LANCZOS native export, button states from the perk importer recipe",
+      "resource": "SPRITES/NH_perk_prolific_brood_highlighted.png",
+      "selection": "Handling of Hazardous Beasts perks (Patient Stalkers v2, others v1) and Permanent Shadow v1, full bleed, owner selection 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet)",
+      "sha256": "c72f6993bb192ff31a41e46b6a6896bfd9131b156649521f4b9950bc1c84af3f",
+      "size": 5640,
+      "source": "Mods/new-horizons/Images/NH_perk_prolific_brood_highlighted.png"
+    },
+    {
+      "approval": "Owner-selected 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet); rendered check recorded separately",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original Codex CLI built-in imagegen painting (gpt-6-luna), opaque full-bleed vignette; centre-crop LANCZOS native export, button states from the perk importer recipe",
+      "resource": "SPRITES/NH_perk_prolific_brood_normal.png",
+      "selection": "Handling of Hazardous Beasts perks (Patient Stalkers v2, others v1) and Permanent Shadow v1, full bleed, owner selection 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet)",
+      "sha256": "9ab7c736adc98c591ac93dd2196acd7fd187d52751ce5db5cf47a5a992fb173f",
+      "size": 5521,
+      "source": "Mods/new-horizons/Images/NH_perk_prolific_brood_normal.png"
+    },
+    {
+      "approval": "Owner-selected 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet); rendered check recorded separately",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original Codex CLI built-in imagegen painting (gpt-6-luna), opaque full-bleed vignette; centre-crop LANCZOS native export, button states from the perk importer recipe",
+      "resource": "SPRITES/NH_perk_prolific_brood_pressed.png",
+      "selection": "Handling of Hazardous Beasts perks (Patient Stalkers v2, others v1) and Permanent Shadow v1, full bleed, owner selection 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet)",
+      "sha256": "57e22e2ec541d384f93385993aba1163824d282673c23623e60cf3b8f3d43ff8",
+      "size": 5272,
+      "source": "Mods/new-horizons/Images/NH_perk_prolific_brood_pressed.png"
     },
     {
       "approval": "Provisional; no Final approval",
@@ -42239,6 +43129,76 @@
       "sha256": "356203ac7075e0f2158a2bf156bd45ae26426ad18fbbea4789b5624e3716a094",
       "size": 4893,
       "source": "Mods/new-horizons/Images/NH_perk_surgeon_pressed.png"
+    },
+    {
+      "approval": "Owner-selected 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet); rendered check recorded separately",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original Codex CLI built-in imagegen painting (gpt-6-luna), opaque full-bleed vignette; centre-crop LANCZOS native export, button states from the perk importer recipe",
+      "resource": "SPRITES/NH_perk_survival_of_the_fittest.json",
+      "selection": "Handling of Hazardous Beasts perks (Patient Stalkers v2, others v1) and Permanent Shadow v1, full bleed, owner selection 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet)",
+      "sha256": "586c264593c3699f6f2699ca0a3c48d00dcaf2ce1c176473d2570054ad5777ea",
+      "size": 461,
+      "source": "Mods/new-horizons/Images/NH_perk_survival_of_the_fittest.json"
+    },
+    {
+      "approval": "Owner-selected 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet); rendered check recorded separately",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original Codex CLI built-in imagegen painting (gpt-6-luna), opaque full-bleed vignette; centre-crop LANCZOS native export, button states from the perk importer recipe",
+      "resource": "SPRITES/NH_perk_survival_of_the_fittest.png",
+      "selection": "Handling of Hazardous Beasts perks (Patient Stalkers v2, others v1) and Permanent Shadow v1, full bleed, owner selection 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet)",
+      "sha256": "8c8249133253addc0c6c926d2f6772732d79d811c1dddb8ae276d371e8997295",
+      "size": 4958,
+      "source": "Mods/new-horizons/Images/NH_perk_survival_of_the_fittest.png"
+    },
+    {
+      "approval": "Owner-selected 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet); rendered check recorded separately",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original Codex CLI built-in imagegen painting (gpt-6-luna), opaque full-bleed vignette; centre-crop LANCZOS native export, button states from the perk importer recipe",
+      "resource": "SPRITES/NH_perk_survival_of_the_fittest_32.png",
+      "selection": "Handling of Hazardous Beasts perks (Patient Stalkers v2, others v1) and Permanent Shadow v1, full bleed, owner selection 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet)",
+      "sha256": "cba2d8f86471ba88ab35814d86514675ba8aab705adea6d3be0c69c1daf867a8",
+      "size": 2745,
+      "source": "Mods/new-horizons/Images/NH_perk_survival_of_the_fittest_32.png"
+    },
+    {
+      "approval": "Owner-selected 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet); rendered check recorded separately",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original Codex CLI built-in imagegen painting (gpt-6-luna), opaque full-bleed vignette; centre-crop LANCZOS native export, button states from the perk importer recipe",
+      "resource": "SPRITES/NH_perk_survival_of_the_fittest_disabled.png",
+      "selection": "Handling of Hazardous Beasts perks (Patient Stalkers v2, others v1) and Permanent Shadow v1, full bleed, owner selection 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet)",
+      "sha256": "298a9ed62a5aa0e38a5b48a2179762bcae8a35556c2e99879196d68a07dd9618",
+      "size": 5071,
+      "source": "Mods/new-horizons/Images/NH_perk_survival_of_the_fittest_disabled.png"
+    },
+    {
+      "approval": "Owner-selected 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet); rendered check recorded separately",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original Codex CLI built-in imagegen painting (gpt-6-luna), opaque full-bleed vignette; centre-crop LANCZOS native export, button states from the perk importer recipe",
+      "resource": "SPRITES/NH_perk_survival_of_the_fittest_highlighted.png",
+      "selection": "Handling of Hazardous Beasts perks (Patient Stalkers v2, others v1) and Permanent Shadow v1, full bleed, owner selection 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet)",
+      "sha256": "b4531ab3794d7fdf08584e2bfb3a535bbc1dc512ae17e37ab68f6113aa50f816",
+      "size": 5711,
+      "source": "Mods/new-horizons/Images/NH_perk_survival_of_the_fittest_highlighted.png"
+    },
+    {
+      "approval": "Owner-selected 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet); rendered check recorded separately",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original Codex CLI built-in imagegen painting (gpt-6-luna), opaque full-bleed vignette; centre-crop LANCZOS native export, button states from the perk importer recipe",
+      "resource": "SPRITES/NH_perk_survival_of_the_fittest_normal.png",
+      "selection": "Handling of Hazardous Beasts perks (Patient Stalkers v2, others v1) and Permanent Shadow v1, full bleed, owner selection 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet)",
+      "sha256": "137b928d4bdbf81bf498c0562615bb94867162b338cec3749dec0f5d7a2bb047",
+      "size": 5611,
+      "source": "Mods/new-horizons/Images/NH_perk_survival_of_the_fittest_normal.png"
+    },
+    {
+      "approval": "Owner-selected 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet); rendered check recorded separately",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original Codex CLI built-in imagegen painting (gpt-6-luna), opaque full-bleed vignette; centre-crop LANCZOS native export, button states from the perk importer recipe",
+      "resource": "SPRITES/NH_perk_survival_of_the_fittest_pressed.png",
+      "selection": "Handling of Hazardous Beasts perks (Patient Stalkers v2, others v1) and Permanent Shadow v1, full bleed, owner selection 2026-12-20 (\"All is fine save for the skill itself\", PICKS sheet)",
+      "sha256": "61b67442f81887afbbeadc5c387802226ff74215a17c72278830b9cd262e8f16",
+      "size": 5380,
+      "source": "Mods/new-horizons/Images/NH_perk_survival_of_the_fittest_pressed.png"
     },
     {
       "approval": "Provisional; no Final approval",
@@ -73962,7 +74922,7 @@
   "requiredFamilyCounts": {
     "academy-town-and-portrait-ui": 463,
     "bug-report-interface-icon": 1,
-    "builtin-skills-perks-orders-and-ui": 4033,
+    "builtin-skills-perks-orders-and-ui": 4129,
     "cabir-and-master": 218,
     "casting-glows": 864,
     "conflux-faerie-and-elemental-nexus": 115,

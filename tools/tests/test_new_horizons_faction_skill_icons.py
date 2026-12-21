@@ -38,6 +38,10 @@ SKILLS = (
     "elementalRebirth",
 )
 GENERATED_SKILLS = tuple(skill for skill in SKILLS if skill != "necromancy")
+# Handling of Hazardous Beasts kept the stable bulwarkOfTheMire key; its current rank art is the
+# separate 2026-12-20 wave (nhart_hazardous_beasts_art.py). The manifest below keeps the
+# historical Bulwark of the Mire source, whose packed exports remain.
+CURRENT_RANK_STEMS = {"bulwarkOfTheMire": "NH_hazardousBeasts_rankart_v1"}
 NECROMANCY_FRAMES = {"basic": 39, "advanced": 40, "expert": 41}
 
 
@@ -85,9 +89,8 @@ class NewHorizonsFactionSkillIconAudit(unittest.TestCase):
                             size: f"NH_metamagic_handcasting_{rank}_{size}.png" for size in SIZES
                         }
                     else:
-                        expected = {
-                            size: f"NH_{skill}_rankart_v2_{rank}_{size}.png" for size in SIZES
-                        }
+                        stem = CURRENT_RANK_STEMS.get(skill, f"NH_{skill}_rankart_v2")
+                        expected = {size: f"{stem}_{rank}_{size}.png" for size in SIZES}
                     self.assertEqual(images, expected)
                     self.assertNotIn("NH_lightMagic_", json.dumps(images))
 

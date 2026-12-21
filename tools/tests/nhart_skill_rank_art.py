@@ -12,6 +12,15 @@ SKILLS = ('battlecraft', 'recruitment', 'authority', 'warcasting', 'divineMandat
 RANKS = ('basic', 'advanced', 'expert')
 SIZES = {'small': (32, 32), 'medium': (44, 44),
          'large': (82, 93), 'scenarioBonus': (58, 64)}
+# The pinned wave above keeps its 132 v2 exports packed. A later separate wave gives a
+# family new current rank art: bulwarkOfTheMire now shows Handling of Hazardous Beasts
+# (nhart_hazardous_beasts_art.py). Every other family shows its v2 export.
+CURRENT_RANK_STEMS = {'bulwarkOfTheMire': 'NH_hazardousBeasts_rankart_v1'}
+
+
+def current_rank_images(skill, rank):
+    stem = CURRENT_RANK_STEMS.get(skill, f'NH_{skill}_rankart_v2')
+    return {role: f'{stem}_{rank}_{role}.png' for role in SIZES}
 
 
 def skill_rank_wave(waves):

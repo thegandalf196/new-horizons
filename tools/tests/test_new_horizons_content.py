@@ -1486,8 +1486,11 @@ class NewHorizonsContentTest(unittest.TestCase):
                     self.assertTrue((ART /
                                      expected_large).is_file())
                 else:
-                    expected_small = 'NH_' + icon_stem + '_rankart_v2_basic_small.png'
-                    expected_large = 'NH_' + icon_stem + '_rankart_v2_basic_medium.png'
+                    # Handling of Hazardous Beasts keeps the bulwarkOfTheMire key with new rank art.
+                    stem = {'bulwarkOfTheMire': 'NH_hazardousBeasts_rankart_v1'}.get(
+                        icon_stem, 'NH_' + icon_stem + '_rankart_v2')
+                    expected_small = stem + '_basic_small.png'
+                    expected_large = stem + '_basic_medium.png'
                     self.assertTrue((ART /
                                      expected_small).is_file())
                     self.assertTrue((ART /
