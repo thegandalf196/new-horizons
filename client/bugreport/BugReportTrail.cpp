@@ -11,9 +11,12 @@
 #include "../../lib/StartInfo.h"
 #include "../../lib/callback/CCallback.h"
 #include "../../lib/callback/Calendar.h"
+#include "../../lib/GameLibrary.h"
+#include "../../lib/mapObjects/NewHorizonsRecruitmentGrowth.h"
 #include "../../lib/mapping/CMapHeader.h"
 #include "../../lib/rmg/CMapGenOptions.h"
 #include "../../lib/rmg/CRmgTemplate.h"
+#include "../../lib/texts/CGeneralTextHandler.h"
 
 namespace bugReport
 {
@@ -71,13 +74,19 @@ void noteGame(const CCallback & game)
 	noteContext("Players", std::string(humans > 1 ? "hot seat, " : "single-player, ") + std::to_string(humans) + " human, "
 		+ std::to_string(computers) + " computer");
 
+	// The names are the ones the NH Options tab shows, from the same text IDs.
+	const auto shown = [](const std::string & textId) { return LIBRARY->generaltexth->translate(textId); };
+	const auto toggle = [&shown](const char * option, bool value)
+	{
+		return ", " + shown(std::string("vcmi.optionsTab.") + option + ".title") + (value ? " on" : " off");
+	};
 	const auto & settings = game.getSettings();
-	noteContext("Options", std::string("Leadership ") + leadershipModes::key(game.getLeadershipMode())
-		+ ", Town Development " + onOff(settings.getBoolean(EGameSettings::TOWNS_GOVERNORS))
-		+ ", March " + onOff(game.isDaysMarchEnabled())
-		+ ", Caravans " + onOff(game.caravansEnabled())
-		+ ", neutral armies " + std::to_string(settings.getInteger(EGameSettings::CREATURES_NEUTRAL_ARMY_SIZE_PERCENT)) + "%"
-		+ ", recruitment growth " + std::to_string(settings.getInteger(EGameSettings::CREATURES_RECRUITMENT_GROWTH_PERCENT)) + "%");
+	noteContext("Options", shown("vcmi.optionsTab.leadershipMode.title") + " " + shown(leadershipModes::nameTextId(game.getLeadershipMode()))
+		+ toggle("governors", game.areGovernorsEnabled())
+		+ toggle("daysMarch", game.isDaysMarchEnabled())
+		+ toggle("caravans", game.areCaravansEnabled())
+		+ ", " + shown("vcmi.optionsTab.neutralArmySize.title") + " " + std::to_string(settings.getInteger(EGameSettings::CREATURES_NEUTRAL_ARMY_SIZE_PERCENT)) + "%"
+		+ ", " + shown("vcmi.optionsTab.recruitmentGrowth.title") + " " + std::to_string(newHorizonsRecruitmentGrowth::percentage(settings)) + "%");
 
 	const auto screen = ENGINE->screenDimensions();
 	noteContext("Screen", std::to_string(screen.x) + "x" + std::to_string(screen.y));

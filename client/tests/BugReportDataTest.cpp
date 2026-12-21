@@ -258,7 +258,7 @@ void factsAndTitle()
 	std::string session = record(0, "INFO", "Created renderer direct3d11");
 	session += record(1, "INFO", "Report action: game opened");
 	session += record(1, "INFO", "Report context: Map: All for One, 72x72, one level");
-	session += record(1, "INFO", "Report context: Options: Leadership hard, Town Development on, March on, Caravans on, neutral armies 100%, recruitment growth 100%");
+	session += record(1, "INFO", "Report context: Options: Leadership Capped, Town Development on, March on, Caravans on, Neutral army size 100%, Recruitment growth 100%");
 	session += record(1, "INFO", "Report context: Screen: 1280x720");
 	session += record(2, "INFO", "Report action: turn start");
 	session += record(2, "INFO", "Report context: Date: month 1, week 1, day 1 (day 1)");
