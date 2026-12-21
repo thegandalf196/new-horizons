@@ -561,20 +561,26 @@ Require (Test-NHLauncherAutoCheck) 'Opt in ignored'
 
 
 class PlayerLauncherHandOverSourceTest(unittest.TestCase):
-    def test_original_entry_hands_over_once_to_the_self_tested_selected_launcher(self):
+    def test_entry_hands_over_to_a_strictly_newer_self_tested_selected_launcher(self):
         source = (ROOT / 'tools/windows/Start-New-Horizons.ps1').read_text()
         ui = source[source.index("$env:NH_WINDOWS_BOOTSTRAP_UI -eq '1' -and $gameArguments.Count -eq 0"):]
         ui = ui[:ui.index('$selectedRelease = Select-NHPortableRelease')]
-        # The delegated flag is consumed before any routing, so a copy never hands over again.
+        # The delegated flag is consumed before any routing, so an update child never sees it.
         self.assertLess(source.index('$env:NH_WINDOWS_LAUNCHER_DELEGATED = $null'), source.index('if (-not $portableChild)'))
         self.assertIn('$launcherOriginal = Resolve-NHLauncherOriginal $packageRoot $delegatedOriginal', ui)
-        handover = ui[ui.index('if ($launcherOriginal -ceq $packageRoot)'):ui.index('$playerLauncher =')]
-        self.assertIn('$newerLauncher = Get-NHNewerLauncher $packageRoot', handover)
-        self.assertIn('$env:NH_WINDOWS_LAUNCHER_DELEGATED = $packageRoot', handover)
+        handover = ui[ui.index('$launcherOriginal = '):ui.index('$playerLauncher =')]
+        # A copy looks again against its own version, always for the player's installation.
+        self.assertIn('$newerLauncher = Get-NHNewerLauncher $launcherOriginal $packageRoot', handover)
+        self.assertIn('$env:NH_WINDOWS_LAUNCHER_DELEGATED = $launcherOriginal', handover)
         # Same owned process: no new child outlives the bootstrap's exact wait.
         self.assertIn('& $newerLauncher', handover)
         self.assertNotIn('Process]::Start', handover)
         self.assertIn('exit (Show-NHPlayerLauncher $launcherOriginal $packageRoot)', ui)
+        selector = (ROOT / 'tools/windows/Portable-Release-Launcher.ps1').read_text()
+        newer = selector[selector.index('function Get-NHNewerLauncher'):selector.index('function Resolve-NHLauncherOriginal')]
+        self.assertIn('if ($version -gt $running)', newer)
+        # A launcher of the other track must say that it accepts such an installation.
+        self.assertIn("if ($candidate.track -ceq $own) { 'SelfTest' } else { 'OtherTrackSelfTest' }", newer)
         launcher = (ROOT / 'tools/windows/Player-Launcher.ps1').read_text()
         self.assertIn("Join-Path $View.State.Code 'Player-Launcher-Operation.ps1'", launcher)
         operation = (ROOT / 'tools/windows/Player-Launcher-Operation.ps1').read_text()

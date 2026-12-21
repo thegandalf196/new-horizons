@@ -132,8 +132,9 @@ the head of `beta` while an experiment is still in beta.
   `main` into `beta`.
 
 From 0.92.6 the launcher extracted by the player hands over to the launcher in
-the selected stable update after a self-test, so launcher changes reach existing
-installations through ordinary updates. Launchers extracted before 0.92.6
+its selected update after a self-test, so launcher changes reach existing
+installations through ordinary updates. See
+[Launcher hand-over](NH_RELEASE_UPDATES.md#launcher-hand-over) for the rule. Launchers extracted before 0.92.6
 cannot hand over; from 0.92.7 the selected update's game setup step, which they
 do run on Play, replaces their launcher scripts once (backup kept in the update
 store, restored if the new launcher fails its self-test).

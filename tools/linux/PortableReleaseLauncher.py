@@ -604,13 +604,14 @@ def main(argv=None):
     if args.delegated:
         global CODE_ROOT
         CODE_ROOT = Path(__file__).absolute().parent
-    else:
-        newer = newer_launcher(original)
-        if newer:
-            environment = launcher_log.child_environment()
-            environment.pop('NH_PORTABLE_UPDATE_REQUEST', None)
-            os.execve(sys.executable, [sys.executable, '-B', str(newer), '--package', str(original),
-                                       '--delegated', '--', *forward], environment)
+    # A handed-over launcher looks again, because an older original knows only its own
+    # track. Each step must be strictly newer, so the chain ends.
+    newer = newer_launcher(original, CODE_ROOT or original)
+    if newer:
+        environment = launcher_log.child_environment()
+        environment.pop('NH_PORTABLE_UPDATE_REQUEST', None)
+        os.execve(sys.executable, [sys.executable, '-B', str(newer), '--package', str(original),
+                                   '--delegated', '--', *forward], environment)
     # An installation plays its own track: a beta package plays the beta profile.
     own = package_channel(original)
     package = choose_runtime(original, own)
@@ -630,24 +631,52 @@ def launcher_version(code):
         return 'unknown'
 
 
-def newer_launcher(original):
-    """Hand over to the launcher inside the selected update of the installation's own
-    track, so launcher improvements arrive with updates. Any doubt keeps this launcher."""
-    package = choose_runtime(original, package_channel(original))
-    if package == original:
+def newer_launcher(original, current=None):
+    """Hand over to the launcher inside the newest selected update of either track, so
+    launcher improvements arrive with any update. current is the running launcher's package;
+    only a strictly newer one takes over. A candidate with any doubt is passed over."""
+    current = current or original
+    try:
+        running = version(current)
+    except (OSError, ValueError, KeyError, TypeError) as error:
+        launcher_log.write(f'This launcher has no readable version; keeping it: {launcher_log.describe_error(error)}')
         return None
+    candidates = []
+    for channel in CHANNELS:
+        package = choose_runtime(original, channel)
+        if package is None or package in (original, current):
+            continue
+        try:
+            precedence = version(package)
+        except (OSError, ValueError, KeyError, TypeError) as error:
+            launcher_log.write(f'The selected {channel} update launcher is unavailable: '
+                               f'{launcher_log.describe_error(error)}')
+            continue
+        if precedence > running:
+            candidates.append((precedence, channel, package))
+    for _, channel, package in sorted(candidates, reverse=True):
+        code = package / 'PortableReleaseLauncher.py'
+        if launcher_self_test(original, package, code):
+            launcher_log.write(f'Handing over to the launcher of the selected {channel} update {launcher_version(package)}')
+            return code
+        launcher_log.write(f'Not handing over to the {channel} update launcher: its self-test did not pass')
+    if candidates:
+        launcher_log.write('No newer launcher is usable; keeping this launcher')
+    return None
+
+
+def launcher_self_test(original, package, code):
     started = time.monotonic()
     try:
-        code = plain(package / 'PortableReleaseLauncher.py')
-        result = subprocess.run([sys.executable, '-B', str(code), '--package', str(original), '--self-test'],
+        result = subprocess.run([sys.executable, '-B', str(plain(code)), '--package', str(original), '--self-test'],
                                 cwd=package, capture_output=True, text=True, timeout=10, check=False)
     except (OSError, subprocess.SubprocessError) as error:
         launcher_log.write(f'Launcher self-test of {package} failed: {launcher_log.describe_error(error)}')
-        return None
+        return False
     passed = result.returncode == 0 and result.stdout.strip() == SELF_TEST
     launcher_log.write(f'Launcher self-test of {package} exited with code {result.returncode} in '
                        f'{int((time.monotonic() - started) * 1000)} ms; {"passed" if passed else "failed"}')
-    return code if passed else None
+    return passed
 
 
 def check_child(original, channel, notes_for):

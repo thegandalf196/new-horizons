@@ -207,15 +207,14 @@ try {
                 . (Join-Path $packageRoot 'Player-Launcher-Log.ps1')
                 Start-NHLauncherSession $packageRoot
                 $launcherOriginal = Resolve-NHLauncherOriginal $packageRoot $delegatedOriginal
-                if ($launcherOriginal -ceq $packageRoot) {
-                    # Run the self-tested launcher of the selected stable update in
-                    # this same owned process, once; it never hands over again.
-                    $newerLauncher = Get-NHNewerLauncher $packageRoot
-                    if ($newerLauncher) {
-                        $env:NH_WINDOWS_LAUNCHER_DELEGATED = $packageRoot
-                        & $newerLauncher
-                        exit $LASTEXITCODE
-                    }
+                # Run the self-tested launcher of the newest selected update in this same
+                # owned process. A handed-over launcher looks again, because an older
+                # original knows only its own track; each step must be strictly newer.
+                $newerLauncher = Get-NHNewerLauncher $launcherOriginal $packageRoot
+                if ($newerLauncher) {
+                    $env:NH_WINDOWS_LAUNCHER_DELEGATED = $launcherOriginal
+                    & $newerLauncher
+                    exit $LASTEXITCODE
                 }
                 $playerLauncher = Join-Path $packageRoot 'Player-Launcher.ps1'
                 Assert-PlainPath $playerLauncher

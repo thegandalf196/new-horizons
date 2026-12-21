@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 # System-only Windows PowerShell 5.1 background work for the player launcher.
 [CmdletBinding()]
-param([ValidateSet('Check','Install','SelfTest')][string]$Operation, [string]$Original,
+param([ValidateSet('Check','Install','SelfTest','OtherTrackSelfTest')][string]$Operation, [string]$Original,
     [string]$Output, [string]$Request, [string]$StatusPath,
     [ValidateSet('stable','beta')][string]$Channel = 'stable', [string]$NotesOutput = '', [string]$NotesFor = '',
     [string]$LogPath = '')
@@ -152,6 +152,7 @@ function Test-NHPlayerLauncherCode {
 }
 
 if ($MyInvocation.InvocationName -ne '.') {
-    if ($Operation -ceq 'SelfTest') { exit (Test-NHPlayerLauncherCode) }
+    # OtherTrackSelfTest also says this launcher accepts an installation of the other track.
+    if ($Operation -cin @('SelfTest','OtherTrackSelfTest')) { exit (Test-NHPlayerLauncherCode) }
     exit (Invoke-NHPlayerOperation)
 }

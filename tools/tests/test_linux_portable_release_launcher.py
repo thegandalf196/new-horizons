@@ -6,6 +6,7 @@ import io
 import json
 import os
 from pathlib import Path
+import shutil
 import tempfile
 import subprocess
 import threading
@@ -644,7 +645,75 @@ class LinuxPortableReleaseLauncherTest(unittest.TestCase):
                     run.side_effect = launcher.subprocess.TimeoutExpired('launcher', 10)
                 self.assertIsNone(launcher.newer_launcher(self.original))
 
-    def test_original_launcher_hands_over_once_and_delegated_launcher_runs_its_own_code(self):
+    def select_track(self, channel, version, code=None):
+        """An installed update of a track, whose launcher passes its self-test by default."""
+        digest = {'stable': 'd', 'beta': 'e'}[channel] * 64
+        package = self.store / 'releases' / digest / launcher.INSTALL_NAME
+        self.store.mkdir(mode=0o700, exist_ok=True)
+        self.make_package(package, version)
+        (package / 'PortableReleaseLauncher.py').write_text(code or f'print({launcher.SELF_TEST!r})\n')
+        launcher.atomic_selection(self.store, {'format': 1, 'version': version, 'sha256': digest},
+                                  launcher.SELECTIONS[channel])
+        return package
+
+    def test_beta_package_hands_over_to_a_newer_stable_launcher(self):
+        self.make_beta_package('0.94.0-beta.19')
+        beta = self.select_track('beta', '0.94.0-beta.26')
+        stable = self.select_track('stable', '0.94.3')
+        launcher_log.start_session()
+        self.assertEqual(launcher.newer_launcher(self.original), stable / 'PortableReleaseLauncher.py')
+        self.assertIn('Handing over to the launcher of the selected stable update 0.94.3',
+                      launcher_log._session.path.read_text())
+        # An older original reaches its own track first; that launcher passes on, then the chain ends.
+        self.assertEqual(launcher.newer_launcher(self.original, beta), stable / 'PortableReleaseLauncher.py')
+        self.assertIsNone(launcher.newer_launcher(self.original, stable))
+        # The hand-over changes neither the installed versions nor the remembered track.
+        launcher.remember_track('beta')
+        state, label = self.opened(launcher_window())
+        self.assertEqual((state.channel, state.package), ('beta', beta))
+        self.assertEqual(state.packages, {'stable': stable, 'beta': beta})
+        label.set_text.assert_called_with('0.94.0 Beta 26 · separate saves')
+
+    def test_stable_package_hands_over_only_to_a_newer_beta_launcher(self):
+        self.make_package(self.original, '0.94.3')
+        self.select_track('beta', '0.94.0-beta.26')
+        with patch.object(launcher.subprocess, 'run') as run:
+            self.assertIsNone(launcher.newer_launcher(self.original))
+        run.assert_not_called()
+        beta = self.select_track('beta', '0.95.0-beta.1')
+        self.assertEqual(launcher.newer_launcher(self.original), beta / 'PortableReleaseLauncher.py')
+
+    def test_other_track_launcher_with_any_doubt_is_passed_over(self):
+        self.make_beta_package('0.94.0-beta.19')
+        beta = self.select_track('beta', '0.94.0-beta.26')
+        self.select_track('stable', '0.94.3', 'raise SystemExit(3)\n')
+        self.assertEqual(launcher.newer_launcher(self.original), beta / 'PortableReleaseLauncher.py')
+        (self.store / 'beta.json').unlink()
+        self.assertIsNone(launcher.newer_launcher(self.original))
+        stable = self.select_track('stable', '0.94.3')
+        code = stable / 'PortableReleaseLauncher.py'
+        self.assertEqual(launcher.newer_launcher(self.original), code)
+        # A version that differs from the selection, a linked launcher and a linked package.
+        (stable / 'config/newHorizonsVersion.json').write_text(json.dumps({'version': '0.94.4'}))
+        with patch('sys.stderr'):
+            self.assertIsNone(launcher.newer_launcher(self.original))
+        (stable / 'config/newHorizonsVersion.json').write_text(json.dumps({'version': '0.94.3'}))
+        copy = self.root / 'copy.py'
+        shutil.copyfile(code, copy)
+        code.unlink()
+        code.symlink_to(copy)
+        with patch('sys.stderr'):
+            self.assertIsNone(launcher.newer_launcher(self.original))
+        code.unlink()
+        shutil.copyfile(copy, code)
+        self.assertEqual(launcher.newer_launcher(self.original), code)
+        moved = self.root / 'moved'
+        stable.rename(moved)
+        stable.symlink_to(moved)
+        with patch('sys.stderr'):
+            self.assertIsNone(launcher.newer_launcher(self.original))
+
+    def test_original_launcher_hands_over_and_delegated_launcher_runs_its_own_code(self):
         self.addCleanup(setattr, launcher, 'CODE_ROOT', None)
         offer = self.accept()
         self.make_package(self.updated, '0.92.4')
@@ -655,9 +724,11 @@ class LinuxPortableReleaseLauncherTest(unittest.TestCase):
             launcher.main(['--package', str(self.original), '--', '--verify-only'])
         self.assertEqual(execute.call_args_list[0].args[1][2:],
                          [str(newer), '--package', str(self.original), '--delegated', '--', '--verify-only'])
-        with patch.object(launcher, 'newer_launcher') as newer_check, patch.object(launcher.os, 'execve') as execute:
+        # A handed-over launcher looks again, against its own version.
+        with patch.object(launcher, 'newer_launcher', return_value=None) as newer_check, \
+                patch.object(launcher.os, 'execve') as execute:
             launcher.main(['--package', str(self.original), '--delegated', '--', '--verify-only'])
-        newer_check.assert_not_called()
+        newer_check.assert_called_once_with(self.original, ROOT / 'tools/linux')
         self.assertEqual(execute.call_args.args[1][1], str(self.updated / 'linux_assets_setup.py'))
         self.assertEqual(launcher.CODE_ROOT, ROOT / 'tools/linux')
 

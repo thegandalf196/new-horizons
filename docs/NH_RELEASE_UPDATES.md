@@ -32,6 +32,32 @@ profile settings to disable the automatic check. **Check for updates** remains
 available in the launcher. The standalone engine retains its older browser
 notification for direct starts.
 
+## Launcher hand-over
+
+The launcher that the player starts may be older than the updates it installed.
+Before it opens a window it looks at the selected update of both tracks and
+hands over to the launcher inside the newest one:
+
+- Only a strictly newer version takes over. Versions follow the release order:
+  0.94.3 is above 0.94.0 Beta 26, and 0.95.0 Beta 1 is above 0.94.3.
+- The update must be the verified selection of its track in this installation's
+  own store, without links, and its launcher must pass a self-test.
+- A candidate that fails any check is passed over for the next newest. If none
+  is left, the running launcher stays. `launcher.log` names each decision.
+
+The new launcher still manages the original installation: it opens on the track
+last played and shows each track's own installed version. It also applies the
+rule again to its own version, because an older original only knows its own
+track. Each step is strictly newer, so the chain ends.
+
+On Windows the receiving launcher checks independently that it is a selected
+update of the installation it was given. Launchers up to 0.94.3 and 0.94.0
+Beta 26 accept only their own track there, so a hand-over to the other track
+uses a separate self-test (`OtherTrackSelfTest`) that they do not know and
+therefore fail. An original launcher up to those versions hands over within its
+own track only; it follows the new rule once that track has a newer update with
+this behaviour.
+
 ## Launcher artwork
 
 The launcher window opens with release artwork. Each package carries

@@ -7,7 +7,17 @@ and revisions as the game develops.
 For individual perk effects, spell formulas, creature statistics and Order rules,
 read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 
-## 0.94.3 — Unreleased
+## Unreleased
+
+- **The newest launcher you have installed is the one that opens.** Until now
+  the launcher only moved on to updates of the track your package came from,
+  so a Beta package kept an older window after a newer Stable was installed,
+  and a Stable package did the same with a newer Beta. Both tracks count now.
+  The window still opens on the track you last played, and each track keeps
+  its own installed version. An existing installation gains this with the next
+  update of its own track.
+
+## 0.94.3 — Released 2026-12-21
 
 - **Parasitism is visible and hatches flies in ordinary fights.** An
   infested stack shows *Infested* on its creature card: which flies infest
