@@ -1,0 +1,19 @@
+/* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
+#pragma once
+#include <string>
+#include <vector>
+namespace battle { class Unit; }
+/// Creature-window rows for what the Handling of Hazardous Beasts abilities keep in hidden
+/// battle records: an infested stack ("Infested", with the brood growing in it and Leeching
+/// Parasites' bleed), the Gnolls' undigested feast and a Wyvern clutch about to hatch.
+/// The records themselves stay hidden; each state shows as one row.
+namespace beastStatusPresentation
+{
+struct Row
+{
+	std::string text; ///< "{Title}\nshort text", as a card shows it
+	std::string image;
+	std::string help;
+};
+std::vector<Row> rows(const battle::Unit & unit);
+}

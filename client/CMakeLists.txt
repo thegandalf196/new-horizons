@@ -318,6 +318,7 @@ set(vcmiclientcommon_SRCS
 	windows/NewHorizonsCreatureAbilityHelp.cpp
 	windows/CreatureBonusStatusPresentation.cpp
 	windows/TentStatusPresentation.cpp
+	windows/BeastStatusPresentation.cpp
 	windows/CreatureOrderStatusPresentation.cpp
 	windows/GUIClasses.cpp
 	windows/CTavernWindow.cpp
@@ -728,6 +729,7 @@ set(vcmiclientcommon_HEADERS
 	windows/SylvanFactionStatusPresentation.h
 	windows/CreatureBonusStatusPresentation.h
 	windows/TentStatusPresentation.h
+	windows/BeastStatusPresentation.h
 	windows/CreatureDefensePresentation.h
 	windows/CreatureRangeText.h
 	windows/CreatureStatLayout.h

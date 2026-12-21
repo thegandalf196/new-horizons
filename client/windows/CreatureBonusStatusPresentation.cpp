@@ -6,6 +6,7 @@
 #include "SylvanAmbushStatusPresentation.h"
 #include "WarcastStatusPresentation.h"
 #include "TentStatusPresentation.h"
+#include "BeastStatusPresentation.h"
 #include "CreatureAbilityGrouping.h"
 #include "../../lib/CCreatureHandler.h"
 #include "../../lib/spells/CSpellHandler.h"
@@ -205,6 +206,8 @@ std::vector<Row> supplementalRows(const CStack * battleStack, const CStackInstan
 		}
 	}
 	appendPrayerRows(*battleStack, rows);
+	for(auto & row : beastStatusPresentation::rows(*battleStack))
+		rows.push_back({std::move(row.text), ImagePath::builtin(row.image), BonusSource::CREATURE_ABILITY, std::move(row.help)});
 
 	if(battleStack->getBattle() && callback)
 	{

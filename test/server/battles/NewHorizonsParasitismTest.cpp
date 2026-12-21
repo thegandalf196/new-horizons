@@ -15,6 +15,7 @@
 #include "../../../lib/networkPacks/SetStackEffect.h"
 #include "../../../lib/spells/CurePhysicalAffliction.h"
 #include "../../../server/battles/BattleActivationEffects.h"
+#include "../../../client/windows/BeastStatusPresentation.h"
 
 namespace
 {
@@ -63,6 +64,12 @@ protected:
 		injury.battleID = battle()->getBattle()->getBattleID();
 		injury.stacks.push_back(hit);
 		gameHandler->sendAndApply(injury);
+	}
+
+	bool logged(const std::string & text) const
+	{
+		return std::any_of(server.battleLogLines.begin(), server.battleLogLines.end(),
+			[&text](const std::string & line) { return line.find(text) != std::string::npos; });
 	}
 
 	const battle::Unit * brood(BattleSide side) const
@@ -128,7 +135,7 @@ TEST_F(NewHorizonsParasitismTest, InfestedDeadHatchFliesIntoOneBroodAtTheNextAct
 	ASSERT_EQ(hazardousBeasts::infestingStacks(*ogres), 2);
 	const int64_t ogreHealth = ogres->getMaxHealth();
 	ASSERT_NO_FATAL_FAILURE(kill(ogres, 10));
-	EXPECT_EQ(hazardousBeasts::parasitePool(*ogres), 10 * ogreHealth * 100 * 2) << "10% per infesting stack";
+	EXPECT_EQ(hazardousBeasts::parasitePool(*ogres), 10 * ogreHealth * 300 * 2) << "30% per infesting stack";
 	EXPECT_EQ(brood(BattleSide::ATTACKER), nullptr) << "nothing hatches before the next activation";
 
 	ASSERT_NO_FATAL_FAILURE(activate(serpents));
@@ -136,7 +143,7 @@ TEST_F(NewHorizonsParasitismTest, InfestedDeadHatchFliesIntoOneBroodAtTheNextAct
 	ASSERT_NE(hatched, nullptr);
 	EXPECT_EQ(hatched->creatureId(), dragons->creatureId()) << "the best infesting type";
 	const int64_t flyHealth = dragons->creatureId().toCreature()->getMaxHealth();
-	EXPECT_EQ(hatched->getCount(), 10 * ogreHealth * 2 / 10 / flyHealth);
+	EXPECT_EQ(hatched->getCount(), 10 * ogreHealth * 2 * 3 / 10 / flyHealth);
 	EXPECT_TRUE(hatched->acquireState()->summoned);
 	EXPECT_EQ(hazardousBeasts::parasitePool(*ogres), 0);
 	BattleAttackInfo broodHit(hatched, ogres, 0, false);
@@ -183,4 +190,74 @@ TEST_F(NewHorizonsParasitismTest, TwoEqualFlyStacksRefreshingKeepEachOthersInfes
 	ASSERT_NO_FATAL_FAILURE(infest(first, enemy));
 	EXPECT_EQ(hazardousBeasts::infestingStacks(*enemy), 2) << "refreshing one infestation keeps the other";
 	EXPECT_EQ(hazardousBeasts::infestationRecords(*enemy).size(), 2u);
+}
+
+TEST_F(NewHorizonsParasitismTest, TheInfestingHitsOwnKillsFeedTheBroodAndTheLogSaysSo)
+{
+	ASSERT_NO_FATAL_FAILURE(arena(1));
+	auto * flies = place(BattleSide::ATTACKER, "core:serpentFly", BattleHex(3, 5), 40, 100);
+	auto * gnolls = place(BattleSide::DEFENDER, "core:gnoll", BattleHex(8, 5), 60, 10);
+	ASSERT_TRUE(flies && gnolls);
+	ASSERT_NO_FATAL_FAILURE(beginCombat());
+	ASSERT_TRUE(submit(BattleAction::makeMeleeAttack(flies, gnolls, BattleHex(7, 5))));
+	ASSERT_EQ(hazardousBeasts::infestingStacks(*gnolls), 1);
+	const int64_t killed = 60 - gnolls->getCount();
+	ASSERT_GT(killed, 0);
+	// The creatures the infesting hit killed count; the next activation (the Gnolls') may
+	// already have hatched them.
+	const int64_t share = killed * gnolls->getMaxHealth() * 300;
+	const int64_t flyHealth = flies->getMaxHealth();
+	if(share / 1000 >= flyHealth)
+	{
+		const auto * hatched = brood(BattleSide::ATTACKER);
+		ASSERT_NE(hatched, nullptr);
+		EXPECT_EQ(hatched->getCount(), share / 1000 / flyHealth);
+		EXPECT_TRUE(logged("bursts from the infested dead") || logged("burst from the infested dead"));
+	}
+	else
+		EXPECT_EQ(hazardousBeasts::parasitePool(*gnolls), share);
+	EXPECT_TRUE(logged("Parasitism: ")) << "the log says the hit infested";
+	EXPECT_TRUE(logged(" infest "));
+}
+
+TEST_F(NewHorizonsParasitismTest, AFourthStackIsRefusedAndTheLogSaysSo)
+{
+	ASSERT_NO_FATAL_FAILURE(arena(1));
+	std::vector<CStack *> swarms;
+	for(int row : {1, 3, 5, 9})
+		swarms.push_back(place(BattleSide::ATTACKER, "core:serpentFly", BattleHex(3, row), 10, 100));
+	auto * ogres = place(BattleSide::DEFENDER, "core:ogre", BattleHex(8, 5), 100, 10);
+	ASSERT_TRUE(ogres && std::ranges::all_of(swarms, [](const CStack * s) { return s != nullptr; }));
+	ASSERT_NO_FATAL_FAILURE(beginCombat());
+	for(size_t i = 0; i < 3; ++i)
+		ASSERT_NO_FATAL_FAILURE(infest(swarms[i], ogres));
+	EXPECT_EQ(hazardousBeasts::infestationOutcome(*swarms[3], *ogres, false, 10), hazardousBeasts::Infestation::REFUSED);
+	EXPECT_EQ(hazardousBeasts::infestationOutcome(*swarms[0], *ogres, false, 10), hazardousBeasts::Infestation::REFRESHED);
+	ASSERT_TRUE(submit(BattleAction::makeMeleeAttack(swarms[3], ogres, BattleHex(7, 5))));
+	EXPECT_EQ(hazardousBeasts::infestingStacks(*ogres), 3);
+	EXPECT_TRUE(logged("cannot infest"));
+}
+
+TEST_F(NewHorizonsParasitismTest, TheInfestedCardShowsTheStacksTheBroodAndTheBleed)
+{
+	ASSERT_NO_FATAL_FAILURE(arena(2));
+	ASSERT_NO_FATAL_FAILURE(selectPerk(attackerSideHero, BEASTS, BEASTS + ".healthySpecimens", MasteryLevel::BASIC));
+	ASSERT_NO_FATAL_FAILURE(selectPerk(attackerSideHero, BEASTS, BEASTS + ".leechingParasites", MasteryLevel::ADVANCED));
+	auto * flies = place(BattleSide::ATTACKER, "core:serpentFly", BattleHex(3, 3), 10, 100);
+	auto * ogres = place(BattleSide::DEFENDER, "core:ogre", BattleHex(10, 5), 50, 10);
+	ASSERT_TRUE(flies && ogres);
+	ASSERT_NO_FATAL_FAILURE(beginCombat());
+	EXPECT_TRUE(beastStatusPresentation::rows(*ogres).empty());
+	ASSERT_NO_FATAL_FAILURE(infest(flies, ogres));
+	auto rows = beastStatusPresentation::rows(*ogres);
+	ASSERT_EQ(rows.size(), 1u) << "one visible status; the records stay hidden";
+	EXPECT_EQ(rows.front().text.rfind("{Infested}\n1 of 3 fly stacks", 0), 0u) << rows.front().text;
+	EXPECT_NE(rows.front().text.find("bleeds 10"), std::string::npos) << rows.front().text;
+	EXPECT_NE(rows.front().help.find("Cure removes"), std::string::npos);
+	EXPECT_NE(rows.front().help.find("Serpent Flies"), std::string::npos) << rows.front().help;
+	EXPECT_EQ(rows.front().image, "NH_ability_parasitism.png");
+	ASSERT_NO_FATAL_FAILURE(kill(ogres, 2));
+	rows = beastStatusPresentation::rows(*ogres);
+	ASSERT_EQ(rows.size(), 1u);
+	EXPECT_NE(rows.front().text.find(" hatch"), std::string::npos) << rows.front().text;
 }

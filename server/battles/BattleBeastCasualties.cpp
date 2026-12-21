@@ -14,8 +14,10 @@ namespace battleBeastCasualties
 {
 namespace
 {
-bool anyBeastWatching(const BattleInfo & battle)
+bool anyBeastWatching(const BattleInfo & battle, const battle::Unit * striker)
 {
+	if(striker && beastAbility::has(*striker, beastAbility::Ability::PARASITISM))
+		return true;
 	return !battle.battleGetUnitsIf([](const battle::Unit * unit)
 	{
 		return unit->alive() && (beastAbility::has(*unit, beastAbility::Ability::CANNIBALISM)
@@ -23,21 +25,65 @@ bool anyBeastWatching(const BattleInfo & battle)
 	}).empty();
 }
 
+/// `striker` is the attacker of a melee BattleAttack: its primary hit may infest the target, and
+/// the creatures that very hit kills already feed the new brood.
 void watchDeaths(const CGameState & state, BattleID battleID, const std::vector<BattleStackAttacked> & hits,
-	std::vector<Watched> & into)
+	const battle::Unit * striker, bool shooting, std::vector<Watched> & into)
 {
 	const auto * battle = state.getBattle(battleID);
-	if(!battle || hits.empty() || !anyBeastWatching(*battle))
+	if(!battle || hits.empty() || !anyBeastWatching(*battle, striker))
 		return;
 	for(const auto & hit : hits)
 	{
 		const auto * unit = battle->battleGetStackByID(hit.stackAttacked, false);
 		if(!unit || !unit->alive())
 			continue;
-		if(std::none_of(into.begin(), into.end(), [&hit](const Watched & w) { return w.unit == hit.stackAttacked; }))
-			into.push_back({battleID, hit.stackAttacked, unit->getCount(), hazardousBeasts::infestingStacks(*unit),
-				hazardousBeasts::broodType(*unit)});
+		if(std::any_of(into.begin(), into.end(), [&hit](const Watched & w) { return w.unit == hit.stackAttacked; }))
+			continue;
+		Watched entry{battleID, hit.stackAttacked, unit->getCount(), hazardousBeasts::infestingStacks(*unit),
+			hazardousBeasts::broodType(*unit)};
+		if(striker && !hit.isSecondary())
+		{
+			entry.infestation = hazardousBeasts::infestationOutcome(*striker, *unit, shooting, hit.damageAmount);
+			entry.infester = striker->unitId();
+			if(entry.infestation == hazardousBeasts::Infestation::NEW)
+			{
+				entry.infesting += 1;
+				entry.flies = hazardousBeasts::betterBrood(entry.flies, striker->creatureId());
+			}
+		}
+		into.push_back(entry);
 	}
+}
+
+void logInfestation(CGameHandler & handler, const BattleInfo & battle, const Watched & entry)
+{
+	if(entry.infestation != hazardousBeasts::Infestation::NEW && entry.infestation != hazardousBeasts::Infestation::REFUSED)
+		return;
+	const auto * flies = battle.battleGetStackByID(entry.infester, false);
+	const auto * target = battle.battleGetStackByID(entry.unit, false);
+	if(!flies || !target || !target->alive())
+		return;
+	MetaString line;
+	line.appendRawString("Parasitism: ");
+	if(entry.infestation == hazardousBeasts::Infestation::NEW)
+	{
+		line.appendRawString(flies->getCount() == 1 ? "%s infests " : "%s infest ");
+		flies->addNameReplacement(line, flies->getCount());
+		line.appendRawString("%s.");
+		target->addNameReplacement(line, target->getCount());
+	}
+	else
+	{
+		line.appendRawString("%s already ");
+		target->addNameReplacement(line, target->getCount());
+		line.appendRawString(target->getCount() == 1 ? "carries three broods; %s cannot infest it." : "carry three broods; %s cannot infest them.");
+		flies->addNameReplacement(line, flies->getCount());
+	}
+	BattleLogMessage message;
+	message.battleID = entry.battle;
+	message.lines.push_back(std::move(line));
+	handler.sendAndApply(message);
 }
 
 void recordParasites(CGameHandler & handler, const BattleInfo & battle, const std::vector<Watched> & watched)
@@ -67,9 +113,13 @@ std::vector<Watched> watch(const CGameState & state, const CPackForClient & pack
 {
 	std::vector<Watched> result;
 	if(const auto * attack = dynamic_cast<const BattleAttack *>(&pack))
-		watchDeaths(state, attack->battleID, attack->bsa, result);
+	{
+		const auto * battle = state.getBattle(attack->battleID);
+		const auto * striker = battle && !attack->shot() ? battle->battleGetStackByID(attack->stackAttacking, false) : nullptr;
+		watchDeaths(state, attack->battleID, attack->bsa, striker, attack->shot(), result);
+	}
 	else if(const auto * injured = dynamic_cast<const StacksInjured *>(&pack))
-		watchDeaths(state, injured->battleID, injured->stacks, result);
+		watchDeaths(state, injured->battleID, injured->stacks, nullptr, false, result);
 	return result;
 }
 
@@ -80,6 +130,8 @@ void record(CGameHandler & handler, const std::vector<Watched> & watched)
 	const auto * battle = handler.gameState().getBattle(watched.front().battle);
 	if(!battle)
 		return;
+	for(const auto & entry : watched)
+		logInfestation(handler, *battle, entry);
 	std::map<uint32_t, int64_t> eaten;
 	for(const auto & entry : watched)
 	{
