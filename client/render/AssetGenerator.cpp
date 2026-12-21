@@ -352,6 +352,8 @@ void AssetGenerator::initialize()
 	animationFiles[AnimationPath::builtin("SPRITES/GSPButtonClear")] = createGSPButtonClear();
 	animationFiles[AnimationPath::builtin("SPRITES/GSPButton2Arrow")] = createGSPButton2Arrow();
 	animationFiles[AnimationPath::builtin("SPRITES/NH_orders_gauntlet_framed")] = createNewHorizonsOrdersButton();
+	for(PlayerColor color(0); color < PlayerColor::PLAYER_LIMIT; ++color)
+		imageFiles[ImagePath::builtin("NH_battleBarOrders-" + color.toString() + ".png")] = [this, color](){ return createOrdersBattleBar(color); };
 
 	for (PlayerColor color(-1); color < PlayerColor::PLAYER_LIMIT; ++color)
 	{
@@ -2121,6 +2123,23 @@ AssetGenerator::CanvasPtr AssetGenerator::createNewHorizonsHeroBackground(bool l
 	canvas.draw(equipment, Point(434, 89), Rect(304, 15, 296, 390));
 
 	drawAssetGeneratorHeroBorders(canvas, leadership);
+	return image;
+}
+
+AssetGenerator::CanvasPtr AssetGenerator::createOrdersBattleBar(const PlayerColor & player) const
+{
+	// Native CBAR with the console's right end moved one 51px button pitch left:
+	// its frame edge, the double gold divider and the arrow column (x 610-643)
+	// shift to 559-592, and x 593-643 becomes a copy of the native Cast Spell slot
+	// (x 644-694) for the Orders button. Nothing of the stock divider stays behind it.
+	auto bar = ENGINE->renderHandler().loadImage(ImageLocator(ImagePath::builtin("CBAR"), EImageBlitMode::OPAQUE));
+	bar->playerColored(player);
+	auto image = ENGINE->renderHandler().createImage(bar->dimensions(), CanvasScalingPolicy::IGNORE);
+	Canvas canvas = image->getCanvas();
+	const int height = bar->height();
+	canvas.draw(bar, Point(0, 0));
+	canvas.draw(bar, Point(559, 0), Rect(610, 0, 34, height));
+	canvas.draw(bar, Point(593, 0), Rect(644, 0, 51, height));
 	return image;
 }
 

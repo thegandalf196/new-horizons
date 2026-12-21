@@ -154,6 +154,7 @@ private:
 	CanvasPtr createDialogBackground(const Point & size, bool withStatusBar = false) const;
 	CanvasPtr createSplitDialogBackground(PlayerColor color) const;
 	CanvasPtr createNewHorizonsHeroBackground(bool leadership = true) const;
+	CanvasPtr createOrdersBattleBar(const PlayerColor & player) const;
 	CanvasPtr createNewHorizonsLevelUpBackground() const;
 	CanvasPtr createStackExperienceDialogBackground(const Point & size, int rowCount) const;
 	CanvasPtr createRecruitmentDialogBackground(const Point & size) const;

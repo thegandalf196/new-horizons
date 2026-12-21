@@ -75,6 +75,22 @@
 namespace
 {
 constexpr int ordersControlPitch = 51;
+
+/// With Orders, the console and its arrows move one button pitch left. The stock bar
+/// still paints the console frame and its double divider at their old places, where
+/// they peeked out above and below the Orders button; use the generated bar that
+/// moves them too and gives Orders a native button slot.
+void useOrdersBattleBar(JsonNode & config)
+{
+	const auto player = GAME->interface() ? GAME->interface()->playerID : PlayerColor(1);
+	for(auto & item : config["items"].Vector())
+	{
+		if(item["name"].String() != "menuBattle")
+			continue;
+		item["image"].String() = "NH_battleBarOrders-" + (player.isValidPlayer() ? player : PlayerColor(1)).toString() + ".png";
+		item["playerColored"].Bool() = false; // the generated bar is already in the player's colour
+	}
+}
 // StackInfoBasicPanel's tallest child is the CCRPOP background at y=37 with
 // height 286. Keep the outside hero/status/stack column inside short screens.
 constexpr int outsideStackInfoPanelExtent = 37 + 286;
@@ -141,7 +157,9 @@ BattleWindow::BattleWindow(BattleInterface & Owner)
 
 	REGISTER_BUILDER("battleConsole", &BattleWindow::buildBattleConsole);
 	
-	const JsonNode config(JsonPath::builtin("config/widgets/BattleWindow2.json"));
+	JsonNode config(JsonPath::builtin("config/widgets/BattleWindow2.json"));
+	if(owner.getBattle()->battleUsesHeroCommands())
+		useOrdersBattleBar(config);
 	
 	addShortcut(EShortcut::BATTLE_TOGGLE_QUICKSPELL, [this](){ this->toggleStickyQuickSpellVisibility();});
 	addShortcut(EShortcut::BATTLE_SPELL_SHORTCUT_0,  [this](){ useSpellIfPossible(0);  });
