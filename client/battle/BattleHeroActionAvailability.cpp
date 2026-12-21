@@ -86,8 +86,9 @@ bool BattleHeroActionWindow::refreshCommandButtons(const std::shared_ptr<BattleI
 			+ combinedArmsHelp(rules, entry.first, hero)
 			+ "\nUses the shared Hero Action; no Mana or Command is spent." + coverage));
 		const bool active = callback->battleGetHeroOrderState(side, entry.first).has_value();
+		// With Order cards, the card's gold frame alone marks the active Order.
 		entry.second->setBorderColor(protectPairUnavailable ? std::optional<ColorRGBA>(Colors::ORANGE)
-			: active ? std::optional<ColorRGBA>(Colors::YELLOW)
+			: active && orderCards.empty() ? std::optional<ColorRGBA>(Colors::YELLOW)
 			: std::nullopt);
 		if(i < orderCards.size())
 			orderCards[i]->setState(active ? BattleOrderPanel::State::ACTIVE
