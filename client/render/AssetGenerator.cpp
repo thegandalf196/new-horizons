@@ -1561,7 +1561,9 @@ AssetGenerator::AnimationLayoutMap AssetGenerator::createNewHorizonsOrdersButton
 			// Runtime art is already authored as a border-safe 48x36 state. A
 			// second reduction made the previous glyph read as a clipped fragment.
 			canvas.draw(commandIcon, Point(0, 0));
-			auto classic = ENGINE->renderHandler().loadAnimation(AnimationPath::builtin("ICM005"), EImageBlitMode::OPAQUE);
+			// The bevel strips come from the console button: its icon stays clear of
+			// the frame in every state, unlike the spellbook whose sparkles touch it.
+			auto classic = ENGINE->renderHandler().loadAnimation(AnimationPath::builtin("ICM003"), EImageBlitMode::OPAQUE);
 			auto frame = classic->getImage(state);
 			canvas.draw(frame, Point(0, 0), Rect(0, 0, width, border));
 			canvas.draw(frame, Point(0, height - border), Rect(0, height - border, width, border));
