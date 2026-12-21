@@ -7,7 +7,7 @@ and revisions as the game develops.
 For individual perk effects, spell formulas, creature statistics and Order rules,
 read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 
-## 0.94.2 — Unreleased
+## 0.94.2 — Released 2026-12-21
 
 0.94.2 writes save format 1212. Saves from 0.94.1 (format 1211) load: a
 started game takes the new Fortress Skill on load, refunds Bulwark of the
