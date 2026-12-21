@@ -900,7 +900,7 @@
 						"leadershipMode" : {
 							"description" : "no, soft or hard.",
 							"type" : "string",
-							"default" : "soft"
+							"default" : "hard"
 						},
 						"neutralArmySizePercent" : {
 							"description" : "1-100, or 0 to keep the map/installed percentage.",

@@ -26,6 +26,13 @@ class NewHorizonsOptionsRowsTest(unittest.TestCase):
         for wording in ["maps may override", "round up", "existing saves"]:
             self.assertIn(wording, self.text["vcmi.optionsTab.neutralArmySize.help"])
 
+    def test_leadership_modes_show_their_player_names(self):
+        # Owner decision 2026-12-21: the keys stay no/soft/hard, players read these names.
+        self.assertEqual(self.text["vcmi.optionsTab.leadershipMode.no"], "Unlimited")
+        self.assertEqual(self.text["vcmi.optionsTab.leadershipMode.soft"], "Restrained")
+        self.assertEqual(self.text["vcmi.optionsTab.leadershipMode.hard"], "Capped")
+        self.assertTrue(self.text["vcmi.optionsTab.leadershipMode.hard.help"].startswith("The default."))
+
 
 if __name__ == "__main__":
     unittest.main()
