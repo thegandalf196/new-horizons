@@ -36,7 +36,8 @@
 		"flags": {
 			"positive": true,
 			"nonMagical": true,
-			"special": true
+			"special": true,
+			"silentCast": true
 		},
 		"targetCondition": {}
 	}

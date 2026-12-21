@@ -1877,24 +1877,26 @@ void BattleSpellMechanics::cast(ServerCallback * server, const Target & target)
 	BattleLogMessage castDescription;
 	castDescription.battleID = battle()->getBattle()->getBattleID();
 
-	switch (mode)
-	{
-	case Mode::CREATURE_ACTIVE:
-	case Mode::ENCHANTER:
-	case Mode::HERO:
-	case Mode::PASSIVE:
-	case Mode::MAGIC_MIRROR:
+	// A silent spell's effect logs its own outcome, so the stock "X casts Y" line is left out.
+	if(!owner->isSilentCast())
+		switch (mode)
 		{
-			MetaString line;
-			caster->getCastDescription(owner, affectedUnits, line);
-			if(!line.empty())
-				castDescription.lines.push_back(line);
-		}
-		break;
+		case Mode::CREATURE_ACTIVE:
+		case Mode::ENCHANTER:
+		case Mode::HERO:
+		case Mode::PASSIVE:
+		case Mode::MAGIC_MIRROR:
+			{
+				MetaString line;
+				caster->getCastDescription(owner, affectedUnits, line);
+				if(!line.empty())
+					castDescription.lines.push_back(line);
+			}
+			break;
 
-	default:
-		break;
-	}
+		default:
+			break;
+		}
 
 	const auto acceptedSpellId = owner->getId();
 	const auto effectSpellId = newHorizonsMagic::spellVariantBase(

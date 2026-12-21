@@ -202,6 +202,8 @@ public:
 	bool isOffensive() const override;
 
 	bool isSpecial() const override;
+	/// The cast adds no stock "X casts Y" log line: the spell's effect writes its own.
+	bool isSilentCast() const { return silentCast; }
 	bool isCommonHeroSpell() const override;
 
 	bool isAdventure() const override;
@@ -281,6 +283,7 @@ private:
 	bool offensive;
 	bool special;
 	bool nonMagical; //For creature abilities like bind
+	bool silentCast = false;
 	bool persistent;
 	SpellDamageElement damageElement = SpellDamageElement::NONE;
 	int32_t magicPenetration = 0;
