@@ -1,6 +1,7 @@
 /* Part of New Horizons. GPL-2.0-or-later; see license.txt. */
 #pragma once
 #include "../../lib/constants/EntityIdentifiers.h"
+#include <vector>
 
 class CCallback;
 class CGTownInstance;
@@ -14,7 +15,7 @@ struct BuildingWish
 	int priority = 0;
 	bool towardsHall = false;
 };
-/// The structure the town would build before anything it can pay today, held up only by resources.
-/// None when the best payable structure ranks at least as high, or the town has built today.
-BuildingWish blockedBuilding(CCallback & cb, const CGTownInstance & town, int reserve);
+/// The structures the town would build before anything it can pay today, held up only by
+/// resources, highest rank first. Empty when the best payable structure ranks at least as high.
+std::vector<BuildingWish> blockedBuildings(CCallback & cb, const CGTownInstance & town, int reserve);
 }

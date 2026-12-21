@@ -59,28 +59,25 @@ std::vector<Exchange> planExchanges(const ResourceSet & treasury, const Resource
 
 namespace
 {
-/// Non-gold stock the player's other open structures and waiting recruits count on, and the gold
-/// held back for the hall.
-ResourceSet plannedNeeds(CCallback & cb, const CGTownInstance & builder, BuildingID wanted, bool towardsHall, int reserve)
+/// What all the player's open structures and waiting recruits cost together.
+ResourceSet openNeeds(CCallback & cb)
 {
-	ResourceSet keep;
+	ResourceSet needs;
 	for(const auto * town : cb.getTownsInfo())
 	{
 		for(const auto & [id, building] : town->getTown()->buildings)
 		{
-			if(building->mode != CBuilding::BUILD_NORMAL || town->hasBuilt(id) || (town == &builder && id == wanted))
+			if(building->mode != CBuilding::BUILD_NORMAL || town->hasBuilt(id))
 				continue;
 			const auto state = cb.canBuildStructure(town, id);
 			if(state == EBuildingState::ALLOWED || state == EBuildingState::NO_RESOURCES || state == EBuildingState::CANT_BUILD_TODAY)
-				keep += town->getBuildingCost(id);
+				needs += town->getBuildingCost(id);
 		}
 		for(const auto & [amount, creatures] : town->creatures)
 			if(amount && !creatures.empty())
-				keep += creatures.back().toCreature()->getFullRecruitCost() * static_cast<int>(amount);
+				needs += creatures.back().toCreature()->getFullRecruitCost() * static_cast<int>(amount);
 	}
-	// The reserve is the price of the next step towards a hall: that step may spend it.
-	keep[GameResID::GOLD] = towardsHall ? 0 : reserve;
-	return keep;
+	return needs;
 }
 
 const CGTownInstance * ownMarket(CCallback & cb, const CGTownInstance & preferred)
@@ -97,15 +94,21 @@ const CGTownInstance * ownMarket(CCallback & cb, const CGTownInstance & preferre
 bool tradeForBuilding(CCallback & cb, const CGTownInstance & town, int reserve,
 	std::set<std::pair<ObjectInstanceID,int>> & attempts)
 {
-	const auto wish = blockedBuilding(cb, town, reserve);
-	if(wish.id == BuildingID::NONE)
-		return false;
 	const auto * market = ownMarket(cb, town);
 	if(!market)
 		return false;
 	std::vector<GameResID> tradeable;
 	for(const auto & item : market->availableItemsIds(EMarketMode::RESOURCE_RESOURCE))
 		tradeable.push_back(item.as<GameResID>());
+	// The towns are asked after every step a hero takes. A treasury that offered no trade this
+	// turn will not offer one until it changes, so the build order is not walked again for it.
+	const auto treasury = cb.getResourceAmount();
+	uint64_t seen = 0;
+	for(const auto resource : tradeable)
+		seen = seen * 1000003u + static_cast<uint64_t>(treasury[resource]);
+	const std::pair<ObjectInstanceID,int> fruitless(town.id, -3000 - static_cast<int>(seen % 1000000007u));
+	if(attempts.contains(fruitless))
+		return false;
 	const auto quote = [market](GameResID sell, GameResID buy) -> std::optional<MarketRate>
 	{
 		MarketRate rate;
@@ -113,15 +116,37 @@ bool tradeForBuilding(CCallback & cb, const CGTownInstance & town, int reserve,
 			return std::nullopt;
 		return rate;
 	};
-	const auto plan = planExchanges(cb.getResourceAmount(), town.getBuildingCost(wish.id),
-		plannedNeeds(cb, town, wish.id, wish.towardsHall, reserve), tradeable, quote);
+	// The first choice may be out of reach of today's stock while a lesser structure needs one
+	// load of wood: go down the build order. Whatever the structures passed over cost stays kept.
+	const auto needs = openNeeds(cb);
+	BuildingWish wish;
+	std::vector<Exchange> plan;
+	for(const auto & candidate : blockedBuildings(cb, town, reserve))
+	{
+		const auto cost = town.getBuildingCost(candidate.id);
+		auto keep = needs;
+		for(const auto resource : tradeable)
+			keep[resource] = std::max(0, keep[resource] - cost[resource]);
+		// The reserve is the price of the next step towards a hall: that step may spend it.
+		keep[GameResID::GOLD] = candidate.towardsHall ? 0 : reserve;
+		plan = planExchanges(treasury, cost, keep, tradeable, quote);
+		wish = candidate;
+		if(!plan.empty())
+			break;
+	}
 	if(plan.empty())
+	{
+		attempts.insert(fruitless);
 		return false;
+	}
 	// A pair already sent this turn was refused or did not help: do not send it again.
 	const auto key = [&](const Exchange & step) { return std::pair(market->id, -2000 - step.sell.getNum() * 64 - step.buy.getNum()); };
 	for(const auto & step : plan)
 		if(attempts.contains(key(step)))
+		{
+			attempts.insert(fruitless);
 			return false;
+		}
 	const auto & step = plan.front();
 	attempts.insert(key(step));
 	logAi->debug("HorizonsAI town %d trades %d of resource %d for %d of resource %d towards building %d",

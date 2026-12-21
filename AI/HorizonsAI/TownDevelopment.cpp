@@ -211,23 +211,32 @@ std::vector<BuildingID> missingFor(const CGTownInstance & town, BuildingID goal)
 		[&](const BuildingID & id){ return town.hasBuilt(id); });
 }
 
-/// The highest-ranked structure of the build order whose state is `wanted`.
-BuildingWish bestBuilding(CCallback & cb, const CGTownInstance & town, int reserve, BuildingID hall, EBuildingState wanted)
+/// Every structure of the build order the town may consider today, with its rank and state.
+template<typename Visitor>
+void forEachWish(CCallback & cb, const CGTownInstance & town, int reserve, BuildingID hall, Visitor && visit)
 {
 	const int spare = cb.getResourceAmount(GameResID::GOLD) - reserve;
 	const auto needed = missingFor(town,hall);
-	BuildingWish best;
 	for(const auto & [id, building] : town.getTown()->buildings)
 	{
 		if(building->mode != CBuilding::BUILD_NORMAL && (building->mode != CBuilding::BUILD_GRAIL
 			|| !town.getVisitingHero() || !town.getVisitingHero()->hasArt(ArtifactID::GRAIL))) continue;
 		const bool towardsHall = id == hall || vstd::contains(needed,id);
-		const int priority = buildingPriority(id, towardsHall);
 		// While the next step towards a hall is being saved for, nothing else may spend its gold.
 		if(!towardsHall && town.getBuildingCost(id)[GameResID::GOLD] > spare) continue;
-		if(priority > best.priority && cb.canBuildStructure(&town,id) == wanted)
-			best = {id, priority, towardsHall};
+		visit(BuildingWish{id, buildingPriority(id, towardsHall), towardsHall}, cb.canBuildStructure(&town,id));
 	}
+}
+
+/// The highest-ranked structure of the build order that can be paid today.
+BuildingWish bestBuilding(CCallback & cb, const CGTownInstance & town, int reserve, BuildingID hall)
+{
+	BuildingWish best;
+	forEachWish(cb, town, reserve, hall, [&](const BuildingWish & wish, EBuildingState state)
+	{
+		if(wish.priority > best.priority && state == EBuildingState::ALLOWED)
+			best = wish;
+	});
 	return best;
 }
 
@@ -235,7 +244,7 @@ bool build(CCallback & cb, const CGTownInstance & town, Attempts & attempts, int
 {
 	if(attempts.contains({town.id,-3})) return false;
 	const auto hall = nextHall(cb,town);
-	const auto best = bestBuilding(cb, town, reserve, hall, EBuildingState::ALLOWED);
+	const auto best = bestBuilding(cb, town, reserve, hall);
 	logAi->debug("HorizonsAI town %d builds %d towards hall %d with %d gold, %d reserved", town.id.getNum(), best.id.getNum(),
 		hall.getNum(), cb.getResourceAmount(GameResID::GOLD), reserve);
 	if(best.priority == 0) return false;
@@ -273,12 +282,19 @@ int hallReserve(CCallback & cb)
 }
 }
 
-BuildingWish blockedBuilding(CCallback & cb, const CGTownInstance & town, int reserve)
+std::vector<BuildingWish> blockedBuildings(CCallback & cb, const CGTownInstance & town, int reserve)
 {
-	const auto hall = nextHall(cb,town);
-	const auto blocked = bestBuilding(cb, town, reserve, hall, EBuildingState::NO_RESOURCES);
-	if(blocked.priority <= bestBuilding(cb, town, reserve, hall, EBuildingState::ALLOWED).priority)
-		return {};
+	int payable = 0;
+	std::vector<BuildingWish> blocked;
+	forEachWish(cb, town, reserve, nextHall(cb,town), [&](const BuildingWish & wish, EBuildingState state)
+	{
+		if(state == EBuildingState::ALLOWED)
+			payable = std::max(payable, wish.priority);
+		else if(state == EBuildingState::NO_RESOURCES)
+			blocked.push_back(wish);
+	});
+	std::erase_if(blocked, [payable](const BuildingWish & wish) { return wish.priority <= payable; });
+	std::ranges::stable_sort(blocked, std::ranges::greater{}, &BuildingWish::priority);
 	return blocked;
 }
 
