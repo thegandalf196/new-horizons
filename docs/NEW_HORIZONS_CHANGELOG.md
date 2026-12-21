@@ -9,6 +9,9 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 
 ## Unreleased
 
+- **Devour works when several stacks died on the same spot.** The Gnolls could
+  be refused the corpse they aimed at when another one lay on the same hex,
+  and a computer player's Gnolls then lost their action.
 - **Computer heroes join forces instead of standing still.** When none of a
   computer player's heroes can find anything to do, the weaker armies now walk
   to the strongest one and hand over what it is allowed to lead, and it tries
