@@ -8,6 +8,7 @@
 #include "../../../battle/Unit.h"
 #include "../../../GameLibrary.h"
 #include "../../../CCreatureHandler.h"
+#include "../../../battle/CUnitState.h"
 #include "../../../scripting/ScriptTypeDescription.h"
 #include "../../../texts/MetaString.h"
 
@@ -94,6 +95,11 @@ public:
 		const int32_t before = eater->getCount();
 		const auto [healed, restored] = nativeEvents::heal(context, *eater,
 			hazardousBeasts::devourHealth(*eater, *corpse), EHealLevel::RESURRECT, EHealPower::PERMANENT);
+		// Eaten remains can not be raised after the battle either: Necromancy skips unusable
+		// remains, while the casualties still count (Survival of the Fittest keeps its own fallen).
+		auto remains = corpse->acquireState();
+		remains->editHealth()->destroyAllRemains();
+		nativeEvents::changeUnit(context, *remains);
 		nativeEvents::removeUnit(context, *corpse);
 
 		MetaString line;

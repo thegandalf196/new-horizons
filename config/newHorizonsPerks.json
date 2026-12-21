@@ -4553,7 +4553,7 @@
 						"status": "active",
 						"description": "Gnolls devour the fallen, Lizardmen shed their tails to escape once, and Dragon Flies infest their prey."
 					},
-					"details": "Cannibalism (Gnolls and Gnoll Marauders): as their action the Gnolls devour the corpse of an organic stack, friend or foe, next to them or after walking next to it. They regain 30% of the dead stack's Health, healing the top Gnoll first and then bringing back fallen Gnolls, never above the number that started the battle. The corpse is consumed: it cannot be devoured, raised or resurrected again. Caudal Autotomy (Lizardmen and Lizard Warriors): once per battle, the first move that would provoke attacks of opportunity provokes none. Parasitism (Serpent Flies and Dragon Flies): a melee hit that damages an organic enemy infests that stack for the battle; Cure removes it. An infested stack shows as Infested on its creature card. When infested creatures die, including those the infesting hit kills, 30% of their Health for each infesting stack, at most three, gathers in a brood; at the next activation it hatches as flies of the strongest infesting kind beside the victim, for this battle only."
+					"details": "Cannibalism (Gnolls and Gnoll Marauders): as their action the Gnolls devour the corpse of an organic stack, friend or foe, next to them or after walking next to it. They regain 30% of the dead stack's Health, healing the top Gnoll first and then bringing back fallen Gnolls, never above the number that started the battle. The corpse is consumed: it cannot be devoured, raised or resurrected again, in or after the battle, though Survival of the Fittest still counts your own eaten creatures. An unhatched brood of flies in the corpse still hatches. Caudal Autotomy (Lizardmen and Lizard Warriors): once per battle, the first move that would provoke attacks of opportunity provokes none. Parasitism (Serpent Flies and Dragon Flies): a melee hit that damages an organic enemy infests that stack for the battle; Cure removes it. An infested stack shows as Infested on its creature card. When infested creatures die, including those the infesting hit kills, 30% of their Health for each infesting stack, at most three, gathers in a brood; at the next activation it hatches as flies of the strongest infesting kind beside the victim, for this battle only."
 				},
 				"advanced": {
 					"description": "Also: Basilisk petrification kills part of the stack, Gorgons grow deadlier with each death stare kill, and Wyverns breed while they Hold.",
@@ -4937,12 +4937,12 @@
 					"id": "new-horizons:bulwarkOfTheMire.survivalOfTheFittest",
 					"name": "Survival of the Fittest",
 					"requires": "expert",
-					"description": "After victory, recover 20% of fallen Fortress creatures.",
+					"description": "After victory, recover 20% of fallen Fortress creatures. Creatures whose corpse was devoured still count.",
 					"effect": {
 						"status": "active",
-						"description": "After victory, recover 20% of fallen Fortress creatures."
+						"description": "After victory, recover 20% of fallen Fortress creatures. Creatures whose corpse was devoured still count."
 					},
-					"details": "After a victory, 20% of this hero's fallen Fortress creatures return, rounded down separately for each creature type, to the stacks that lost them. Summoned and hatched creatures do not count.",
+					"details": "After a victory, 20% of this hero's fallen Fortress creatures return, rounded down separately for each creature type, to the stacks that lost them. Summoned and hatched creatures do not count. Creatures whose corpse was devoured still count.",
 					"effects": {
 						"survivalOfTheFittest": {
 							"type": "BEAST_ABILITY",

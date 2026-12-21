@@ -774,6 +774,25 @@ class NewHorizonsPerkDataTest(unittest.TestCase):
                     self.assertEqual(row["limiters"], [{"type": "CREATURE_TYPE_LIMITER", "creature": lines[ability],
                                                         "includeUpgrades": True}])
 
+    def test_the_devour_plumbing_stays_off_the_card_and_the_card_says_the_corpse_is_gone(self):
+        skills = json.loads((ROOT / "config" / "newHorizonsSkills.json").read_text(encoding="utf-8"))
+        for rank in RANKS:
+            effects = skills["bulwarkOfTheMire"][rank]["effects"]
+            with self.subTest(rank=rank):
+                self.assertTrue(effects["devourAction"]["hidden"])
+                self.assertTrue(effects["devourUses"]["hidden"])
+        # bonuses.json is relaxed JSON; the card text is one line of it.
+        card = next(line for line in (ROOT / "config" / "bonuses.json").read_text(encoding="utf-8").splitlines()
+                    if '"bonusSubtype.cannibalism" : "{Cannibalism}' in line)
+        self.assertIn("The corpse cannot be raised afterwards, in or after the battle.", card)
+        spell = json.loads((ROOT / "Mods" / "new-horizons" / "Content" / "config" / "spells" / "devour.json")
+                           .read_text(encoding="utf-8"))
+        self.assertTrue(spell["devour"]["flags"]["silentCast"])
+        # Owner decision 2026-12-21: Survival of the Fittest counts devoured Fortress creatures, and says so.
+        perks = {perk["id"]: perk for perk in self.rules["skills"]["new-horizons:bulwarkOfTheMire"]["perks"]}
+        fittest = perks["new-horizons:bulwarkOfTheMire.survivalOfTheFittest"]
+        self.assertIn("Creatures whose corpse was devoured still count.", fittest["description"])
+
     def test_each_skill_has_ranked_effects_and_4_4_2_perks(self):
         all_perk_ids = []
         for skill_id, skill in self.rules["skills"].items():
