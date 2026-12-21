@@ -386,7 +386,7 @@
 		"warMachine": "core:firstAidTent",
 		"manufacturedBy": "core:fortress",
 		"text": {
-			"name": "Witch's Hut",
+			"name": "Mire Coven Lodge",
 			"description": "Treats one ally for 30 + 1 HP per Supply, then casts one random Regeneration, Hydra's Vitality or Vampirism that the ally lacks, at Basic mastery with Spell Power equal to Supply. Restored HP heals surviving wounds first, then restores fallen creatures. This Tent has 4 hit markers plus 2 per 20 Supply and Initiative 5, with one normal activation each round. Supply comes from its current hero. Each landed melee strike removes 2 hit markers, a ranged strike or direct damaging spell removes 1, and Counter-Battery removes 2. Periodic damage removes none.",
 			"event": ""
 		},

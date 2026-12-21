@@ -42,7 +42,7 @@ struct DLL_LINKAGE Plan
 	SpellID cleansedSpell = SpellID::NONE;
 	std::vector<Bonus> cleansedBonuses;
 	int32_t mana = 0;
-	/// Witch's Hut: the spells the random buff may pick.
+	/// Mire Coven Lodge: the spells the random buff may pick.
 	std::vector<SpellID> buffs;
 	/// Shaman's Yurt: the recipient's tonic after the grant.
 	battle::TentRiderState tonic;
@@ -56,7 +56,7 @@ struct DLL_LINKAGE Plan
 DLL_LINKAGE Plan plan(const Context & context, const battle::Unit & patient);
 /// 100 plus the hero's direct Tent restoration specialties (Rion, Verdish, Gem, Vulnavia).
 DLL_LINKAGE int restorationPercent(const Context & context, const battle::Unit & patient);
-/// The budget of a kind with its own formula (Hospitaller, Witch's Hut), else nullopt.
+/// The budget of a kind with its own formula (Hospitaller, Mire Coven Lodge), else nullopt.
 DLL_LINKAGE std::optional<int64_t> ownTreatmentBudget(const Context & context, const battle::Unit & patient);
 /// The Arcane Ward cleanse: the oldest eligible harmful spell effect group.
 DLL_LINKAGE std::pair<SpellID, std::vector<Bonus>> arcaneWardCleanse(const CBattleInfoCallback & battle,

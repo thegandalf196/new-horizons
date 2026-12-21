@@ -8,7 +8,7 @@ class CBattleInfoCallback;
 class CGHeroInstance;
 namespace battle { class Unit; }
 
-/// The Witch's Hut buff (owner answer Q8, 2026-12-08): one random beneficial
+/// The Mire Coven Lodge buff (owner answer Q8, 2026-12-08): one random beneficial
 /// single-target Nature or Shadow spell the patient can receive and does not
 /// already have, cast at Basic mastery with Spell Power equal to Supply.
 namespace tentActions
@@ -21,7 +21,7 @@ DLL_LINKAGE void configureWitchHutCast(spells::BattleCast & cast, int spellPower
 DLL_LINKAGE std::vector<SpellID> witchHutBuffs(const CBattleInfoCallback & battle,
 	const battle::Unit & healer, const battle::Unit & patient, int spellPower);
 /// Regeneration and Hydra's Vitality are otherwise hero-only spells: a hero's cast,
-/// or the Witch's Hut casting them as a passive Tent ability.
+/// or the Mire Coven Lodge casting them as a passive Tent ability.
 DLL_LINKAGE bool heroOrWitchHutCast(const CBattleInfoCallback & battle, spells::Mode mode,
 	const spells::Caster * caster, const CGHeroInstance * castingHero);
 }

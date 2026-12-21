@@ -38,6 +38,8 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 - The battle Orders window is a framed dialog with recessed Order cards. On
   the battle bar, the old console divider no longer shows around the Orders
   button, and the button's top edge no longer has a stray gold speck.
+- Fortress's Tent, the Witch's Hut, is renamed **Mire Coven Lodge**, so it is
+  no longer confused with the adventure-map Witch Hut. Its effects are unchanged.
 
 ## 0.94.2 — Released 2026-12-21
 
