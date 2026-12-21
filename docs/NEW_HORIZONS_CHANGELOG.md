@@ -7,7 +7,7 @@ and revisions as the game develops.
 For individual perk effects, spell formulas, creature statistics and Order rules,
 read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 
-## 0.94.3 — Unreleased
+## 0.94.3 — Released 2026-12-21
 
 - **Parasitism is visible and hatches flies in ordinary fights.** An
   infested stack shows *Infested* on its creature card: which flies infest
