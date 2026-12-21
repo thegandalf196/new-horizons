@@ -1,11 +1,19 @@
 # Launcher artwork
 
-`launcher-banner.jpg` is the artwork both desktop launchers open with
-(1280x640 JPEG, under 256 KiB). It is the current release banner without its
-text. The launcher draws the **NEW HORIZONS** title and the status over the dark
-left side. Packaging copies it beside the launcher scripts; the launcher runs
-without it. See [Launcher artwork](../../docs/NH_RELEASE_UPDATES.md#launcher-artwork).
+`launcher-banner.jpg` is the artwork both desktop launchers open with. It is a
+1280x640 baseline JPEG under 256 KiB. It is the current release banner without
+its text. The launcher draws the **NEW HORIZONS** title and the status over the
+dark left side. Packaging copies it beside the launcher scripts. The launcher
+runs without it.
 
-Replace it with each release's text-free banner. Keep the left third dark and
-free of detail, use original New Horizons art only, and keep the file a
-baseline JPEG of the same size.
+Runtime artwork normally lives in `Mods/new-horizons/NewHorizons.nhart`. This
+file is an accepted exception. The launchers run before the game and without
+it: the Windows launcher is a PowerShell script and cannot read the pack, and
+neither launcher should depend on the game's art cache. A plain JPEG is the one
+format both GTK and WinForms decode natively.
+
+Replace it with each release's text-free banner, and upload the same artwork as
+`new-horizons-<version>-launcher-banner.png` to the release. See
+[Launcher artwork](../../docs/NH_RELEASE_UPDATES.md#launcher-artwork). Keep the
+left third dark and free of detail, use original New Horizons art only, and
+keep the size and format.

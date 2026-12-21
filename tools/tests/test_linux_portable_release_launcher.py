@@ -778,24 +778,22 @@ class LauncherBannerTest(unittest.TestCase):
     def test_window_opens_with_the_newest_cached_banner_else_the_packages_own(self):
         code = self.root / 'package'
         code.mkdir()
-        self.assertEqual(launcher.launcher_banner(code, '0.94.2'), (None, True))
-        (code / 'release-banner.jpg').write_bytes(b'art')
-        self.assertEqual(launcher.launcher_banner(code, '0.94.2'), (code / 'release-banner.jpg', False))
+        self.assertIsNone(launcher.launcher_banner(code, '0.94.2'))
         (code / 'launcher-banner.jpg').write_bytes(b'art')
-        self.assertEqual(launcher.launcher_banner(code, '0.94.2'), (code / 'launcher-banner.jpg', True))
+        self.assertEqual(launcher.launcher_banner(code, '0.94.2'), code / 'launcher-banner.jpg')
         paths = {}
         for version in ('0.94.2', '0.94.3', '0.95.0-beta.1'):
             banner = launcher.release_banner({'assets': [self.asset(version)]}, version)
             paths[version] = launcher.download_banner(banner, self.opener()[0])
-        self.assertEqual(launcher.launcher_banner(code, '0.94.2'), (paths['0.95.0-beta.1'], True))
+        self.assertEqual(launcher.launcher_banner(code, '0.94.2'), paths['0.95.0-beta.1'])
         # Art of an installed version is pruned: the package now ships it.
         self.assertFalse(paths['0.94.2'].exists())
-        self.assertEqual(launcher.launcher_banner(code, '0.95.0-beta.1'), (code / 'launcher-banner.jpg', True))
+        self.assertEqual(launcher.launcher_banner(code, '0.95.0-beta.1'), code / 'launcher-banner.jpg')
         self.assertFalse(paths['0.94.3'].exists())
         # A changed cached file is never shown.
         banner = launcher.release_banner({'assets': [self.asset('0.96.0')]}, '0.96.0')
         launcher.download_banner(banner, self.opener()[0]).write_bytes(b'changed')
-        self.assertEqual(launcher.launcher_banner(code, '0.95.0-beta.1'), (code / 'launcher-banner.jpg', True))
+        self.assertEqual(launcher.launcher_banner(code, '0.95.0-beta.1'), code / 'launcher-banner.jpg')
 
     def test_bounded_check_keeps_only_the_offers_valid_banner(self):
         banner = launcher.release_banner({'assets': [self.asset()]}, '0.94.3')
@@ -824,6 +822,44 @@ class LauncherBannerTest(unittest.TestCase):
             window.LauncherWindow.fetch_banner(state, dict(banner, version='0.94.2'))
         self.assertEqual(fetched, [banner])
         self.assertEqual(thread.call_count, 1)
+
+
+
+class LauncherDiscordTest(unittest.TestCase):
+    """The Discord link opens one fixed https invite through GTK; a failure only names it."""
+
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        environment = patch.dict('os.environ', {'XDG_STATE_HOME': temporary.name})
+        environment.start()
+        self.addCleanup(environment.stop)
+        self.window = launcher_window()
+        self.state = SimpleNamespace(status=unittest.mock.Mock())
+        for name in ('discord_opened', 'discord_failed'):
+            setattr(self.state, name, getattr(self.window.LauncherWindow, name).__get__(self.state))
+
+    def test_the_link_opens_the_fixed_invite(self):
+        self.assertEqual(self.window.DISCORD, 'https://discord.gg/SqYw5DEvsf')
+        with patch.object(self.window.Gtk, 'UriLauncher', create=True) as uri:
+            self.window.LauncherWindow.discord_clicked(self.state, None)
+        uri.new.assert_called_once_with('https://discord.gg/SqYw5DEvsf')
+        uri.new.return_value.launch.assert_called_once_with(self.state, None, self.state.discord_opened)
+        opened = unittest.mock.Mock()
+        self.state.discord_opened(opened, 'result')
+        opened.launch_finish.assert_called_once_with('result')
+        self.state.status.set_text.assert_not_called()
+
+    def test_a_missing_browser_names_the_invite(self):
+        with patch.object(self.window.Gtk, 'UriLauncher', create=True) as uri:
+            uri.new.side_effect = RuntimeError('no portal')
+            self.window.LauncherWindow.discord_clicked(self.state, None)
+        failed = unittest.mock.Mock()
+        failed.launch_finish.side_effect = RuntimeError('no handler')
+        self.state.discord_opened(failed, 'result')
+        self.assertEqual(self.state.status.set_text.call_args_list,
+                         [unittest.mock.call('Could not open your browser. The Discord invite is '
+                                             'https://discord.gg/SqYw5DEvsf')] * 2)
 
 
 if __name__ == '__main__':

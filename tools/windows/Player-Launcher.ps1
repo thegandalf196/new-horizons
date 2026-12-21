@@ -11,6 +11,8 @@ $script:NHCheckDeadlineSeconds = 45
 # The track the player last started the game on. It sits beside the per-installation
 # update stores: shared by both tracks, outside every profile and outside the package.
 $script:NHTrackMemoryName = 'launcher-track.json'
+# The project's permanent Discord invite; opened only as this fixed https address.
+$script:NHDiscordInvite = 'https://discord.gg/SqYw5DEvsf'
 
 function New-NHPlayerProcess([string]$Runtime, [string]$Script, [string[]]$Arguments = @(), [string]$LocalData = '') {
     $info = New-Object Diagnostics.ProcessStartInfo
@@ -316,6 +318,21 @@ function Request-NHPlayerGame($View) {
     $View.State.PlayRequested = $true
     $View.Play.Enabled = $false
     $View.Status.Text = 'Stopping the update check and starting New Horizons...'
+}
+
+function Open-NHPlayerDiscord($View) {
+    # The default browser opens the fixed invite through the shell's https handler; no command line is built.
+    try {
+        $info = New-Object Diagnostics.ProcessStartInfo
+        $info.FileName = $script:NHDiscordInvite
+        $info.UseShellExecute = $true
+        $process = [Diagnostics.Process]::Start($info)
+        if ($null -ne $process) { $process.Dispose() }
+        Write-NHLauncherLog 'Discord invite opened'
+    } catch {
+        Write-NHLauncherLog ('Could not open the Discord invite: ' + (Format-NHLogError $_))
+        $View.Status.Text = 'Could not open your browser. The Discord invite is ' + $script:NHDiscordInvite
+    }
 }
 
 function Request-NHPlayerClose($View, $Closing) {
@@ -630,12 +647,17 @@ function New-NHPlayerView($Runtimes, [string]$CodeRoot, [string]$Own = 'stable',
     $top = $layout.Top
     $play = New-NHPlayerButton $form 'Play' 40 ($top + 18) 272 60
     Set-NHPlayButtonLook $play
-    $notes = New-NHPlayerLink $form "What's new" 52 ($top + 92) 92
-    $separator = New-NHPlayerLabel $form '|' 148 ($top + 92) 12 26
-    $separator.ForeColor = Get-NHLookColor 'DisabledText'
-    $separator.BackColor = Get-NHLookColor 'Panel'
-    $separator.AccessibleRole = 'None'
-    $assets = New-NHPlayerLink $form 'Original game files' 162 ($top + 92) 148
+    $notes = New-NHPlayerLink $form "What's new" 28 ($top + 92) 84
+    $assets = New-NHPlayerLink $form 'Original game files' 124 ($top + 92) 130
+    $discord = New-NHPlayerLink $form 'Discord' 266 ($top + 92) 58
+    $discord.AccessibleDescription = 'Join the New Horizons Discord server in your browser'
+    foreach ($x in @(112, 254)) {
+        $separator = New-NHPlayerLabel $form '|' $x ($top + 92) 12 26
+        $separator.TextAlign = 'MiddleCenter'
+        $separator.ForeColor = Get-NHLookColor 'DisabledText'
+        $separator.BackColor = Get-NHLookColor 'Panel'
+        $separator.AccessibleRole = 'None'
+    }
     $track = New-NHPlayerTrack $form $Opening $top
     $view = [PSCustomObject]@{Form=$form;Banner=$banner;Dot=$dot;Version=$version;Status=$status;Bar=$bar;Track=$track;
         Play=$play;
@@ -643,13 +665,14 @@ function New-NHPlayerView($Runtimes, [string]$CodeRoot, [string]$Own = 'stable',
         Install=(New-NHPlayerButton $form 'Install update' 522 ($top + 90) 158);
         Assets=$assets;
         Notes=$notes;
+        Discord=$discord;
         State=[PSCustomObject]@{Runtime=$Runtimes[$Opening];Offer=$null;Busy=$false;ExitCode=0;
             Track=$Opening;Own=$Own;Runtimes=$Runtimes;Code=$CodeRoot;Notes=@{};Checking=$false;PlayRequested=$false;
             CloseRequested=$false;Launches=0}}
     $view.Install.Enabled = $false
     # Tab order follows the reading order: Play, its links, then the track and update buttons.
     $order = 0
-    foreach ($control in @($play,$notes,$assets,$track,$view.Check,$view.Install)) { $control.TabIndex = $order++ }
+    foreach ($control in @($play,$notes,$assets,$discord,$track,$view.Check,$view.Install)) { $control.TabIndex = $order++ }
     Set-NHPlayerTone $view 'ready'
     Update-NHPlayerVersion $view
     Complete-NHFormLook $form
@@ -699,6 +722,7 @@ function Show-NHPlayerLauncher([string]$Original, [string]$CodeRoot = '') {
         $view.Check.add_Click({ Invoke-NHPlayerUpdate $view $Original $false })
         $view.Install.add_Click({ Invoke-NHPlayerUpdate $view $Original $true })
         $view.Notes.add_Click({ Show-NHPlayerNotes $view $Original })
+        $view.Discord.add_Click({ Open-NHPlayerDiscord $view })
         $view.Track.add_SelectedIndexChanged({ Set-NHPlayerTrack $view $Original $view.Track.SelectedIndex })
         $view.Form.add_Shown({ if (Test-NHLauncherAutoCheck $opening) { Invoke-NHPlayerUpdate $view $Original $false } })
         $null = $view.Form.ShowDialog()

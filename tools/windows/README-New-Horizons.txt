@@ -233,6 +233,8 @@ LICENSE / SOURCE / ORIGINAL ASSETS
 ---------------------------------
 New Horizons is a VCMI fork. Preserve the included VCMI/GPL license and copyright
 notices and dependency licenses. These setup scripts are GPL-2.0-or-later.
+The bundled Noto Sans and Noto Serif fonts are under the SIL Open Font License
+1.1; its text is runtime\Mods\vcmi\Content\Data\Noto-OFL.txt.
 Corresponding source for the exact published revision and dependency provenance
 must accompany or be linked by the release; see the release's source/notice
 files and GitHub source download. Do not redistribute a binary-only package

@@ -7,6 +7,8 @@ and the oneTBB headers use Apache-2.0 (not an assumed LLVM exception). Retain th
 full GPLv3 text and all applicable component notices alongside the original core
 license.txt. New Horizons-authored geometry/icons remain CC0. Purchaser-supplied
 Heroes III art/content is external and is not relicensed or redistributed.
+The bundled Noto Sans and Noto Serif fonts are under the SIL Open Font License
+1.1; its full text is Mods/vcmi/Content/Data/Noto-OFL.txt beside the fonts.
 
 The package contains the project client and facade plus the exact declared
 SDL3/image/mixer/ttf runtime providers recorded in BUILD-IDENTITY.json. Their
