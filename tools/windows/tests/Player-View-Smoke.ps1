@@ -79,7 +79,8 @@ try {
         Save-ViewDrawing $view 'update-available'
         Set-NHPlayerBusy $view $true
         $view.Status.Text = 'Downloading and verifying accepted update...'
-        Assert-ViewCheck ($view.Dot.Tag -ceq 'busy' -and $view.Bar.Visible -and -not $view.Notes.Enabled) 'busy shows progress and dims the links'
+        # The window is never shown here, so a control's Visible reads false; the busy state is the record.
+        Assert-ViewCheck ($view.Dot.Tag -ceq 'busy' -and $view.State.Busy -and -not $view.Notes.Enabled) 'busy marks the status and dims the links'
         Save-ViewDrawing $view 'downloading'
         try { throw 'Could not reach the release server' } catch { Show-NHPlayerUpdateFailure $view 'Check' $_ }
         Set-NHPlayerBusy $view $false
