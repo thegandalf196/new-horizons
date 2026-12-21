@@ -698,7 +698,7 @@ function New-NHPlayerView($Runtimes, [string]$CodeRoot, [string]$Own = 'stable',
         $separator.AccessibleRole = 'None'
         $separators += $separator
     }
-    Set-NHPlayerLinkRow @($notes, $assets, $discord) $separators 28 342
+    Set-NHPlayerLinkRow @($notes, $assets, $discord) $separators 28 322
     $track = New-NHPlayerTrack $form $Opening $top
     $view = [PSCustomObject]@{Form=$form;Banner=$banner;Dot=$dot;Version=$version;Status=$status;Bar=$bar;Track=$track;
         Play=$play;
