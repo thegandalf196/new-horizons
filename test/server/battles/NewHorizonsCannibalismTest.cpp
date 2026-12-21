@@ -118,6 +118,7 @@ TEST_F(NewHorizonsCannibalismTest, TheGnollsDevourAnAdjacentFriendlyCorpseWhichC
 	EXPECT_FALSE(hazardousBeasts::devourable(*battle(), *foes));
 	EXPECT_FALSE(findable(foes)) << "nor can it be found to resurrect or raise";
 	EXPECT_TRUE(logged("Cannibalism: "));
+	EXPECT_FALSE(logged("casts")) << "Devour is a silent cast: only the Cannibalism line is logged";
 }
 
 TEST_F(NewHorizonsCannibalismTest, TheGnollsWalkToACorpseInReachButNotToOneBeyondIt)

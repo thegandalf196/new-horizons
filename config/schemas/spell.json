@@ -479,6 +479,10 @@
 				"nonMagical" : {
 					"type" : "boolean",
 					"description" : "Non-magical ability. Usually used by some creatures. Should not be affected by sorcery and generic magic resistance. School resistances apply. Examples: dendroid bind, efreet fire shield."
+				},
+				"silentCast" : {
+					"type" : "boolean",
+					"description" : "The cast writes no generic 'X casts Y' battle log line, because the spell's effect logs its own outcome."
 				}
 			}
 		},

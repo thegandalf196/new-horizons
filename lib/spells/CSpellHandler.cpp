@@ -346,6 +346,7 @@ std::shared_ptr<CSpell> CSpellHandler::loadFromJson(const std::string & scope, c
 	}
 
 	spell->special = flags["special"].Bool();
+	spell->silentCast = flags["silentCast"].Bool();
 
 	spell->onlyOnWaterMap = json["onlyOnWaterMap"].Bool();
 
