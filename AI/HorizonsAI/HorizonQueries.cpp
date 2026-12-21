@@ -251,11 +251,14 @@ void HorizonsAI::heroExchangeStarted(ObjectInstanceID left, ObjectInstanceID rig
 	const auto * receiver = movingHero == left ? cb->getHero(right) : cb->getHero(left);
 	if(route && courier && receiver && receiver->id == route->objective.object && (left == movingHero || right == movingHero))
 	{
-		if(const auto delivery = horizons::planDelivery(*courier,*receiver,cb->getCalendar().getCurrentDay()))
+		const auto purpose = pooling ? horizons::Handover::POOLING : horizons::Handover::COURIER;
+		if(const auto delivery = horizons::planDelivery(*courier,*receiver,cb->getCalendar().getCurrentDay(),std::nullopt,purpose))
 		{
 			// BulkMoveArmy returns a status. The queued dialog reply below
 			// is the FIFO barrier for both the transfer and the visit.
 			cb->bulkMoveArmy(courier->id,receiver->id,delivery->keep);
+			// The stronger army may reach what it could not before: everyone looks again today.
+			if(pooling) resting.clear();
 		}
 	}
 	reply(id,0);

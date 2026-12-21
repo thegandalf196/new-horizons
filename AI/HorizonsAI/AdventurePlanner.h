@@ -39,6 +39,9 @@ struct Advance
 	SpellID spell = SpellID::NONE;
 };
 DLL_LINKAGE std::optional<Advance> planAdventure(CCallback & cb, const CGHeroInstance & hero, const HeroCampaign & campaign);
+/// Today's leg of the walk to another hero of the same player, for a meeting the planner itself did not choose.
+DLL_LINKAGE std::optional<Advance> planRendezvous(CCallback & cb, const CGHeroInstance & hero, const CGHeroInstance & other,
+	const HeroCampaign & campaign);
 /// Multiplier on an enemy hero's visible army: its level stands in for its hidden skills.
 DLL_LINKAGE double enemyHeroFactor(int level);
 /// Value of beating an enemy hero or taking an enemy town that fields `defeatedStrength`.

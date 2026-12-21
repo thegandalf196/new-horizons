@@ -2,6 +2,7 @@
 #include "StdInc.h"
 #include "HorizonsAI.h"
 #include "KingdomReport.h"
+#include "Reinforcements.h"
 #include "Governance.h"
 #include "../../lib/CPlayerState.h"
 #include "../../lib/ScopeGuard.h"
@@ -42,6 +43,8 @@ void HorizonsAI::yourTurn(QueryID id)
 	fieldReceipt.reset();
 	skipGovernors = false;
 	resting.clear();
+	pooled.clear();
+	pooling = false;
 	townAttempts.clear();
 	for(auto & [hero, campaign] : campaigns)
 	{
@@ -274,21 +277,59 @@ bool HorizonsAI::commandHero()
 			continue;
 		}
 		campaign.objective = route->objective;
-		origin = hero->visitablePos();
-		movingHero = hero->id;
-		std::vector<int3> path;
-		for(const auto & tile : route->steps)
-			path.push_back(hero->convertFromVisitablePos(tile));
-		logAi->debug("HorizonsAI hero %d objective %d at %s, utility %f estimated loss %llu",
-			hero->id.getNum(), route->objective.object.getNum(), route->objective.tile.toString(), route->utility, route->loss);
-		sent.reset();
-		if(route->spell != SpellID::NONE)
-			cb->castSpell(hero,route->spell,route->steps.front());
-		else if(route->activateTeleport)
-			cb->moveHero(hero,hero->pos,false,route->layer);
-		else
-			cb->moveHero(hero, path, route->layer == EPathfindingLayer::AIR || route->layer == EPathfindingLayer::WATER, route->layer);
-		fieldReceipt = sent;
+		pooling = false;
+		dispatch(*hero);
+		return true;
+	}
+	return poolArmies();
+}
+
+void HorizonsAI::dispatch(const CGHeroInstance & hero)
+{
+	origin = hero.visitablePos();
+	movingHero = hero.id;
+	std::vector<int3> path;
+	for(const auto & tile : route->steps)
+		path.push_back(hero.convertFromVisitablePos(tile));
+	logAi->debug("HorizonsAI hero %d objective %d at %s, utility %f estimated loss %llu",
+		hero.id.getNum(), route->objective.object.getNum(), route->objective.tile.toString(), route->utility, route->loss);
+	sent.reset();
+	if(route->spell != SpellID::NONE)
+		cb->castSpell(&hero,route->spell,route->steps.front());
+	else if(route->activateTeleport)
+		cb->moveHero(&hero,hero.pos,false,route->layer);
+	else
+		cb->moveHero(&hero, path, route->layer == EPathfindingLayer::AIR || route->layer == EPathfindingLayer::WATER, route->layer);
+	fieldReceipt = sent;
+}
+
+bool HorizonsAI::poolArmies()
+{
+	// Nobody found anything worth a move. Two armies that are each too weak for the guards around
+	// them may be strong enough as one: the weaker field armies walk to the strongest and give it
+	// what its stack limits still admit. A governor away from its town is a field hero like any
+	// other here; its office does not depend on where it stands.
+	std::vector<const CGHeroInstance *> field;
+	for(const auto * hero : cb->getHeroesInfo())
+		if(!hero->isGarrisoned() && !(hero->getVisitedTown() && newHorizonsEstates::stewardedTown(*hero) == hero->getVisitedTown()))
+			field.push_back(hero);
+	const CGHeroInstance * carrier = nullptr;
+	for(const auto * hero : field)
+		if(!carrier || horizons::poolsInto(*carrier,*hero))
+			carrier = hero;
+	const int day = cb->getCalendar().getCurrentDay();
+	for(const auto * donor : field)
+	{
+		if(donor == carrier || donor->movementPointsRemaining() <= 0 || pooled.contains(donor->id)
+			|| !horizons::planDelivery(*donor,*carrier,day,std::nullopt,horizons::Handover::POOLING))
+			continue;
+		pooled.insert(donor->id);
+		route = horizons::planRendezvous(*cb,*donor,*carrier,campaigns[donor->id]);
+		if(!route)
+			continue;
+		logAi->debug("HorizonsAI hero %d pools its army into hero %d", donor->id.getNum(), carrier->id.getNum());
+		pooling = true;
+		dispatch(*donor);
 		return true;
 	}
 	return false;

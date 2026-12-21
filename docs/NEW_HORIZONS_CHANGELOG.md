@@ -9,6 +9,10 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 
 ## Unreleased
 
+- **Computer heroes join forces instead of standing still.** When none of a
+  computer player's heroes can find anything to do, the weaker armies now walk
+  to the strongest one and hand over what it is allowed to lead, and it tries
+  its targets again the same day.
 - **Computer players trade at their marketplace.** When a building is held up
   only by wood, ore or another resource while gold and other stock sit unused,
   the computer now buys what is missing, at the same rates you get, and builds.

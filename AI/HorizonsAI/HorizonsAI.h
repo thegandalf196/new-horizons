@@ -29,6 +29,9 @@ class HorizonsAI final : public CAdventureAI
 	std::set<std::pair<ObjectInstanceID,int>> townAttempts;
 	std::map<ObjectInstanceID,horizons::HeroCampaign> campaigns;
 	std::set<ObjectInstanceID> resting;
+	/// Heroes already sent to hand their army over today, and whether the hero now walking is one.
+	std::set<ObjectInstanceID> pooled;
+	bool pooling = false;
 	ObjectInstanceID movingHero = ObjectInstanceID::NONE;
 	std::optional<horizons::Advance> route;
 	int3 origin;
@@ -39,6 +42,8 @@ class HorizonsAI final : public CAdventureAI
 	void settleEndTurn(bool accepted);
 	void settleCommand(int request, bool accepted);
 	bool commandHero();
+	bool poolArmies();
+	void dispatch(const CGHeroInstance & hero);
 	bool landTraveler();
 	void reconcileMove();
 public:

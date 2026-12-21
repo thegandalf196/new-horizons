@@ -12,6 +12,8 @@
 #include "../../lib/mapObjects/CGTownInstance.h"
 #include "../../lib/networkPacks/PacksForClient.h"
 #include "../../lib/pathfinder/NewHorizonsMarchLeft.h"
+#include "../../lib/entities/hero/HardLeadershipAdmission.h"
+#include "../../lib/StartInfo.h"
 
 class HorizonsAdventurePlanner : public TinyMapGameTest
 {
@@ -178,6 +180,74 @@ TEST_F(HorizonsAdventurePlanner, courierDeliveryPricesTheRecipientsLostMarch)
 	const auto day = gameState()->getCalendar().getCurrentDay();
 	ASSERT_TRUE(horizons::planDelivery(*courier,*receiver,day,full));
 	EXPECT_EQ(horizons::planDelivery(*courier,*receiver,day,0).has_value(),!newHorizonsMarchLeft::appliesTo(*receiver));
+}
+
+TEST_F(HorizonsAdventurePlanner, equalArmiesNeverMergeAsCouriersButPoolOneWayWhenEveryoneWouldRest)
+{
+	const PlayerColor player(0);
+	TinyH3M::TinyH3MBuilder scenario(EMapFormat::SOD);
+	scenario.size(36,false).playerActive(player)
+		.hero({8,8,0},HeroTypeID(0),player).heroGarrison({{CreatureID::ARCHER,50}})
+		.hero({11,8,0},HeroTypeID(1),player).heroGarrison({{CreatureID::ARCHER,50}});
+	startWithMap(std::move(scenario));
+	auto * first = findHeroAt({8,8,0});
+	auto * second = findHeroAt({11,8,0});
+	ASSERT_TRUE(first && second);
+	ASSERT_EQ(first->getArmyStrength(),second->getArmyStrength());
+	const auto day = gameState()->getCalendar().getCurrentDay();
+	EXPECT_FALSE(horizons::planDelivery(*first,*second,day)) << "A courier feeds a clearly stronger army only";
+	EXPECT_FALSE(horizons::planDelivery(*second,*first,day));
+	const auto * donor = first->id > second->id ? first : second;
+	const auto * carrier = donor == first ? second : first;
+	const auto pooled = horizons::planDelivery(*donor,*carrier,day,std::nullopt,horizons::Handover::POOLING);
+	ASSERT_TRUE(pooled) << "Two equal armies that would both rest become one";
+	EXPECT_GT(pooled->value,0);
+	EXPECT_FALSE(horizons::planDelivery(*carrier,*donor,day,std::nullopt,horizons::Handover::POOLING))
+		<< "Only one of them gives, or they would trade armies back and forth";
+	// Day's March: the carrier would rest anyway, so a tired donor does not cancel the pooling.
+	EXPECT_TRUE(horizons::planDelivery(*donor,*carrier,day,0,horizons::Handover::POOLING));
+}
+
+namespace
+{
+class HorizonsCappedPlanner : public TinyMapGameTest
+{
+	Services * gameServices() override { return LIBRARY; }
+	void configureWorldInitialization(StartInfo & info, GameRandomizer &) const override
+	{
+		info.extraOptionsInfo.leadershipMode = LeadershipMode::HARD;
+	}
+};
+}
+
+TEST_F(HorizonsCappedPlanner, poolingGivesTheCarrierOnlyWhatItsStackLimitsAdmit)
+{
+	namespace hard = newHorizonsHeroes::hardLeadership;
+	const PlayerColor player(0);
+	const CreatureID cavalier(CreatureID::decode("core:cavalier"));
+	TinyH3M::TinyH3MBuilder scenario(EMapFormat::SOD);
+	// The carrier's seven slots are taken, so Archers can only join its Archers.
+	scenario.size(36,false).playerActive(player)
+		.hero({8,8,0},HeroTypeID(0),player).heroGarrison({{CreatureID::ARCHER,300}})
+		.hero({11,8,0},HeroTypeID(1),player).heroGarrison({{CreatureID::ARCHER,2},{cavalier,40},
+			{CreatureID(CreatureID::decode("core:pikeman")),1},{CreatureID(CreatureID::decode("core:griffin")),1},
+			{CreatureID(CreatureID::decode("core:swordsman")),1},{CreatureID(CreatureID::decode("core:monk")),1},
+			{CreatureID(CreatureID::decode("core:angel")),1}});
+	startWithMap(std::move(scenario));
+	auto * donor = findHeroAt({8,8,0});
+	auto * carrier = findHeroAt({11,8,0});
+	ASSERT_TRUE(donor && carrier);
+	ASSERT_TRUE(hard::active(*carrier));
+	ASSERT_EQ(carrier->stacksCount(),7);
+	ASSERT_TRUE(horizons::poolsInto(*donor,*carrier));
+	const auto limit = hard::maximum(*carrier,CreatureID::ARCHER,hard::slotsOf(*carrier));
+	ASSERT_GT(limit,2);
+	ASSERT_LT(limit,300) << "The scenario must offer more Archers than the carrier may command";
+	const auto pooled = horizons::planDelivery(*donor,*carrier,gameState()->getCalendar().getCurrentDay(),
+		std::nullopt,horizons::Handover::POOLING);
+	ASSERT_TRUE(pooled);
+	const double archer = CreatureID(CreatureID::ARCHER).toCreature()->getAIValue();
+	EXPECT_DOUBLE_EQ(pooled->value,static_cast<double>(limit - 2) * archer) << "Up to the Archers' limit and not one more";
 }
 
 TEST(HorizonsTownEconomy, hallUpgradesAndTheirRequirementsAreBuiltFirst)

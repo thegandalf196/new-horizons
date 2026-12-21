@@ -418,6 +418,23 @@ std::optional<Advance> advanceToward(CCallback & cb, const CGHeroInstance & hero
 	return result.steps.empty() ? std::nullopt : std::optional<Advance>(std::move(result));
 }
 
+std::optional<Advance> planRendezvous(CCallback & cb, const CGHeroInstance & hero, const CGHeroInstance & other,
+	const HeroCampaign & campaign)
+{
+	CPathsInfo paths(cb.getMapSize(), &hero);
+	auto config = std::make_shared<SingleHeroPathfinderConfig>(paths, cb, &hero);
+	config->options.turnLimit = 5;
+	cb.calculatePaths(config);
+	const Destination goal{other.id, other.visitablePos()};
+	CGPath path;
+	if(!paths.getPath(path, goal.tile) || !routeAllowed(path, campaign))
+		return std::nullopt;
+	for(const auto & node : path.nodes)
+		if(node.action == EPathNodeAction::BATTLE || node.action == EPathNodeAction::TELEPORT_BATTLE)
+			return std::nullopt;
+	return advanceToward(cb, hero, Candidate{goal, std::move(path), 0, 0, 0, 1}, campaign);
+}
+
 /// Every reward and frontier this side of the remaining guards is used up. Resting would
 /// repeat daily: the guards grow and keep their projected loss above their own reward.
 /// The cheapest beatable one is cleared instead.
