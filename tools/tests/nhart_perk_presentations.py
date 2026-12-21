@@ -55,6 +55,36 @@ REWORKED_PERK_REBINDINGS = {
 }
 
 
+# Handling of Hazardous Beasts (2026-12-20 wave, nhart_hazardous_beasts_art.py): the same stable
+# IDs now show newly selected icons. The previous icons stay packed; this exact finite table
+# reverses only these presentation edits.
+HAZARDOUS_BEASTS_ICON_REPLACEMENTS = {
+    'new-horizons:bulwarkOfTheMire.domestication': ('NH_perk_shared_cover', 'NH_perk_domestication'),
+    'new-horizons:bulwarkOfTheMire.healthySpecimens': ('NH_perk_thick_hide', 'NH_perk_healthy_specimens'),
+    'new-horizons:bulwarkOfTheMire.animalInstinct': ('NH_perk_mireborn', 'NH_perk_animal_instinct'),
+    'new-horizons:bulwarkOfTheMire.naturalVenom': ('NH_perk_toxic_spines', 'NH_perk_natural_venom'),
+    'new-horizons:bulwarkOfTheMire.frenziedAppetite': ('NH_perk_bog_ambush', 'NH_perk_frenzied_appetite'),
+    'new-horizons:bulwarkOfTheMire.leechingParasites': ('NH_perk_mire_grip', 'NH_perk_leeching_parasites'),
+    'new-horizons:bulwarkOfTheMire.lethalSecretions': ('NH_perk_vengeful_mire', 'NH_perk_lethal_secretions'),
+    'new-horizons:bulwarkOfTheMire.prolificBrood': ('NH_perk_deep_bulwark', 'NH_perk_prolific_brood'),
+    'new-horizons:bulwarkOfTheMire.patientStalkers': ('NH_perk_immovable', 'NH_perk_patient_stalkers'),
+    'new-horizons:bulwarkOfTheMire.survivalOfTheFittest': ('NH_perk_swamp_renewal', 'NH_perk_survival_of_the_fittest'),
+    'new-horizons:shroudOfMalassa.permanentShadow': ('NH_perk_vanish', 'NH_perk_permanent_shadow'),
+}
+
+
+def header_before_icon_replacements(header, replacements=HAZARDOUS_BEASTS_ICON_REPLACEMENTS):
+    """Restore each stable ID's previous icon; any other edit to these rows is rejected."""
+    historical = header
+    for identity, (previous, current) in replacements.items():
+        before = '{"' + identity + '", "' + previous + '"}'
+        after = '{"' + identity + '", "' + current + '"}'
+        if historical.count(after) != 1 or historical.count('"' + identity + '"') != 1:
+            raise ValueError('Current selected perk icon replacement changed')
+        historical = historical.replace(after, before, 1)
+    return historical
+
+
 def _header_before_rebindings(header, bindings, description):
     """Reverse a finite exact alias set without hiding any unrelated header edit."""
     historical = header

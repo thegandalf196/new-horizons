@@ -43,6 +43,10 @@ PROVISIONAL_SKILL_FAMILIES = (
     "shroudOfMalassa", "bloodrage", "bulwarkOfTheMire",
     "elementalRebirth",
 )
+# Separately waved current rank art whose family no longer uses the historical names
+# above. bulwarkOfTheMire keeps its historical PNGs packed but now shows Handling of
+# Hazardous Beasts (nhart_hazardous_beasts_art.py owns its provenance and pixels).
+CURRENT_RANK_ART = ("NH_hazardousBeasts_rankart_v1",)
 PROVISIONAL_SKILL_PNG = re.compile(
     r"^NH_(?:" + "|".join(map(re.escape, PROVISIONAL_SKILL_FAMILIES)) +
     r")_(?:basic|advanced|expert)_(?:small|medium|large|scenarioBonus)\.png$"
@@ -195,6 +199,12 @@ def audit(reproduce, hero_growth=False, authoring_root=None):
             require(image.size == (160, 96), f"Wrong school header size: {school}")
             require(image.getchannel("A").crop((0, 0, 160, 28)).getextrema() == (0, 0),
                     f"Nontransparent top28 header rows: {school}")
+    for stem in CURRENT_RANK_ART:
+        for rank_name in ("basic", "advanced", "expert"):
+            for size_name, size in SKILL_SIZES.items():
+                with (images / f"{stem}_{rank_name}_{size_name}.png").open_image() as image:
+                    require(image.size == size and image.mode == "RGBA",
+                            f"Wrong current rank art canvas: {stem}_{rank_name}_{size_name}")
     for glyph in HERO_GLYPHS:
         with (images / f"NH_hero_{glyph}_32.png").open_image() as image:
             require(image.size == (32, 32), f"Wrong hero display glyph size: {glyph}/32")

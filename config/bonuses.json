@@ -100,6 +100,15 @@
 
 	"BEAST_ABILITY":
 	{
+		"graphics": {"subtypeIcons": {
+			"bonusSubtype.cannibalism": "NH_ability_cannibalism.png",
+			"bonusSubtype.caudalAutotomy": "NH_ability_caudal_autotomy.png",
+			"bonusSubtype.parasitism": "NH_ability_parasitism.png",
+			"bonusSubtype.livingStone": "NH_ability_living_stone.png",
+			"bonusSubtype.deathIncarnate": "NH_ability_death_incarnate.png",
+			"bonusSubtype.oviposition": "NH_ability_oviposition.png",
+			"bonusSubtype.immortalFlesh": "NH_ability_immortal_flesh.png"
+		}},
 		"description" : "{Hazardous Beast}\nAn ability of Handling of Hazardous Beasts.",
 		"subtypeDescriptions" : {
 			"bonusSubtype.cannibalism" : "{Cannibalism}\nOrganic creatures that die next to this stack feed it: at its next activation it heals and restores fallen creatures, up to its starting number.",

@@ -52,6 +52,20 @@ class CreatureAbilityArtTest(unittest.TestCase):
         for icon in icons.values():
             self.assertIn(("SPRITES/" + icon).casefold(), index, icon)
 
+    def test_hazardous_beast_abilities_have_their_selected_icons(self):
+        import copy
+        from tools.tests.nhart_creature_ability_art import BEAST_ABILITY_ICONS, validate_beast_ability_icons
+        from tools.tests.nhart_test_resources import verified_index
+        index = {name.casefold() for name in verified_index()}
+        validate_beast_ability_icons(self.bonuses, index)
+        self.assertEqual(len(BEAST_ABILITY_ICONS), 7)
+        changed = copy.deepcopy(self.bonuses)
+        del changed["BEAST_ABILITY"]["graphics"]["subtypeIcons"]["bonusSubtype.oviposition"]
+        with self.assertRaises(ValueError):
+            validate_beast_ability_icons(changed, index)
+        with self.assertRaises(ValueError):
+            validate_beast_ability_icons(self.bonuses, index - {"sprites/nh_ability_parasitism.png"})
+
     def test_existing_reuses_are_selected_shipping_resources(self):
         from tools.tests.nhart_test_resources import verified_index
         index = {name.casefold() for name in verified_index()}
