@@ -15,6 +15,11 @@ Permanent Shadow. A failed conversion leaves the game on its recorded rules.
 Format 1212 also admits the `BEAST_ABILITY` and `IGNORES_OPPORTUNITY_ATTACKS`
 bonus types: `Bonus::serialize` refuses them for a writer of an older format,
 and in-process owned copies use the matching `hazardousBeastsBonuses` profile.
+The kingdom's recruitment ledger (`newHorizonsEstates::KingdomState`) gains an
+eighth slot, Domestication's cumulative Gold; a format 1211 or earlier ledger
+loads its seven Conscription slots and an empty eighth. Battle state of the
+Hazardous Beasts abilities lives in hidden one-battle `BEAST_ABILITY` records on
+the stacks, so it needs no unit-state fields.
 Format 1211, `NEW_HORIZONS_OPPORTUNITY_ATTACK`, added the per-round attacks of
 opportunity counter; format 1210, `NEW_HORIZONS_UNIFIED_ACTIVATION`, the Holding
 stance and the moved-this-activation state.
