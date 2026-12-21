@@ -69,7 +69,7 @@ void present(CGameHandler & handler, const std::vector<Watched> & watched)
 		BattleLogMessage log;
 		log.battleID = entry.battle;
 		MetaString line;
-		line.appendRawString("Immortal Flesh: %s regenerate ");
+		line.appendRawString(unit->getCount() == 1 ? "Immortal Flesh: %s regenerates " : "Immortal Flesh: %s regenerate ");
 		unit->addNameReplacement(line, unit->getCount());
 		line.appendNumber(restored);
 		line.appendRawString(" Health.");

@@ -54,7 +54,7 @@ void deathStare(const Context & context)
 	{
 		addBonus(context, actor, *gain, true);
 		MetaString line;
-		line.appendRawString("Death Incarnate: %s now deal ");
+		line.appendRawString(actor.getCount() == 1 ? "Death Incarnate: %s now deals " : "Death Incarnate: %s now deal ");
 		line.replaceTextID(creatureName(&actor, actor.getCount()));
 		line.appendRawString("+");
 		line.appendNumber(gain->val / 10);
