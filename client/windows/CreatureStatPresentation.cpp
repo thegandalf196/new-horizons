@@ -27,6 +27,17 @@
 #include "../widgets/TextControls.h"
 #include "../../lib/texts/MetaString.h"
 
+namespace
+{
+/// Casts granted only as an implementation seam (hidden bonuses, e.g. the Gnolls' Devour action)
+/// are not a creature's spell charges: they get no Casts row.
+bool showsCasts(const IBonusBearer & bearer)
+{
+	const auto casts = bearer.getBonuses(Selector::type()(BonusType::CASTS));
+	return std::any_of(casts->begin(), casts->end(), [](const auto & bonus) { return !bonus->hidden && bonus->val > 0; });
+}
+}
+
 void CStackWindow::MainSection::addStatLabel(EStat index, int64_t value1, int64_t value2)
 {
 	const auto title = statNames.at(static_cast<size_t>(index));
@@ -147,7 +158,7 @@ std::array<bool, creatureStatLayout::STAT_COUNT> CStackWindow::MainSection::used
 	const auto * armyStack = owner->info->stackNode;
 	const bool shooter = battleStack ? battleStack->isShooter()
 		: armyStack && armyStack->hasBonusOfType(BonusType::SHOOTER) && armyStack->valOfBonuses(BonusType::SHOTS);
-	const bool caster = battleStack ? battleStack->isCaster() : armyStack && armyStack->valOfBonuses(BonusType::CASTS);
+	const bool caster = battleStack ? battleStack->isCaster() && showsCasts(*battleStack) : armyStack && showsCasts(*armyStack);
 	const auto set = [&used](EStat stat, bool value) { used[static_cast<size_t>(stat)] = value; };
 	set(EStat::RANGED_ATTACK, shooter && resistance::rulesActive(statMagicRules(battleStack, owner->info->owner)));
 	set(EStat::SHOTS, shooter);
@@ -336,7 +347,7 @@ void CStackWindow::MainSection::addUnitStats(const CCreature & creature, const C
 			addRangeReadout(liveBattle ? liveBattle->battleShootingRange(battleStack)
 				: battle::shootingRange(*battleStack, battleStack->isShooter()));
 		}
-		if(battleStack->isCaster())
+		if(battleStack->isCaster() && showsCasts(*battleStack))
 			addStatLabel(EStat::MANA, showNewHorizonsStats
 				? creatureSupplementalStats::remainingOfTotal(battleStack->casts.available(), battleStack->casts.total())
 				: std::to_string(battleStack->casts.total()) + " (" + std::to_string(battleStack->casts.available()) + ")");
@@ -361,7 +372,7 @@ void CStackWindow::MainSection::addUnitStats(const CCreature & creature, const C
 	else
 	{
 		const bool shooter = armyStack.hasBonusOfType(BonusType::SHOOTER) && armyStack.valOfBonuses(BonusType::SHOTS);
-		const bool caster = armyStack.valOfBonuses(BonusType::CASTS);
+		const bool caster = showsCasts(armyStack);
 
 		addAttackReadout(creature, armyStack, shooter);
 		addDefenseReadout(creature, armyStack, shooter);
