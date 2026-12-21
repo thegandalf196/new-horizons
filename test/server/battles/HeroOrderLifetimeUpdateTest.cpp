@@ -167,3 +167,32 @@ TEST_F(HeroOrderLifetimeUpdateTest, VanguardStandsBesideACarriedOrderButAnExpire
 	EXPECT_NO_THROW(gameHandler->sendAndApply(carried));
 	EXPECT_NO_THROW(detached.visitBattleHeroOrderStateChanged(carried));
 }
+
+/// Needs no game data, so it also runs where the battle tests above are skipped.
+TEST(HeroOrderLifetimeRule, VanguardStandsUntilItsExpiryAndOtherOrdersOnlyWithCarryRecipients)
+{
+	HeroOrderState vanguard;
+	vanguard.command = HeroCommand::VANGUARD;
+	vanguard.issuedRound = 2;
+	vanguard.revision.emplace();
+	vanguard.revision->expiresAfterRound = 4;
+	EXPECT_FALSE(vanguard.standsInRound(1));
+	for(const int round : {2, 3, 4})
+		EXPECT_TRUE(vanguard.standsInRound(round)) << round;
+	EXPECT_FALSE(vanguard.standsInRound(5));
+
+	for(const auto command : heroCommands::CANONICAL_COMMANDS)
+	{
+		if(command == HeroCommand::VANGUARD)
+			continue;
+		HeroOrderState order;
+		order.command = command;
+		order.issuedRound = 2;
+		EXPECT_FALSE(order.standsInRound(1));
+		EXPECT_TRUE(order.standsInRound(2));
+		EXPECT_FALSE(order.standsInRound(3));
+		order.divineDisciplineRecipientUnitIds = {7};
+		EXPECT_FALSE(order.standsInRound(1));
+		EXPECT_TRUE(order.standsInRound(3));
+	}
+}
