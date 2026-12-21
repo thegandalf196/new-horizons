@@ -16,6 +16,8 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
   The window still opens on the track you last played, and each track keeps
   its own installed version. An existing installation gains this with the next
   update of its own track.
+- **No dark line over the launcher artwork.** On Windows a thin vertical line
+  crossed the picture where its left shade ends.
 
 ## 0.94.3 — Released 2026-12-21
 

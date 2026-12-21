@@ -180,6 +180,18 @@ function Set-NHButtonLook($Button, [string]$Face = 'Button') {
     $Button.add_Paint({ param($sender, $e) Write-NHDisabledButton $sender $e })
 }
 
+function New-NHGradient($Bounds, $Colors, $Positions, [single]$Angle) {
+    # A gradient brush repeats from its first color at the far edge by default, which
+    # paints a hard line of that color there. Mirroring it keeps the last color instead.
+    $brush = New-Object Drawing.Drawing2D.LinearGradientBrush([Drawing.RectangleF]$Bounds, [Drawing.Color]::Black, [Drawing.Color]::Black, $Angle)
+    $blend = New-Object Drawing.Drawing2D.ColorBlend(@($Colors).Count)
+    $blend.Colors = [Drawing.Color[]]@($Colors)
+    $blend.Positions = [single[]]@($Positions)
+    $brush.InterpolationColors = $blend
+    $brush.WrapMode = [Drawing.Drawing2D.WrapMode]::TileFlipXY
+    return $brush
+}
+
 function Write-NHPlayButton($Button, $Paint) {
     # The large gold Play button of the Linux launcher, drawn here in full.
     try {
@@ -195,14 +207,8 @@ function Write-NHPlayButton($Button, $Paint) {
         if (-not $Button.Enabled) { $names = @('PlayOff', 'PlayOff', 'DisabledBorder', 'DisabledBorder') }
         $colors = @($names | ForEach-Object { Get-NHLookColor $_ })
         if ($hot) { $colors = @($colors | ForEach-Object { [Windows.Forms.ControlPaint]::Light($_, [single]0.25) }) }
-        $brush = New-Object Drawing.Drawing2D.LinearGradientBrush($face, $colors[0], $colors[2], [single]90)
-        try {
-            $blend = New-Object Drawing.Drawing2D.ColorBlend(4)
-            $blend.Colors = [Drawing.Color[]]$colors
-            $blend.Positions = [single[]]@(0, 0.46, 0.54, 1)
-            $brush.InterpolationColors = $blend
-            $graphics.FillRectangle($brush, $face)
-        } finally { $brush.Dispose() }
+        $brush = New-NHGradient $face $colors @(0, 0.46, 0.54, 1) 90
+        try { $graphics.FillRectangle($brush, $face) } finally { $brush.Dispose() }
         $outer = New-Object Drawing.Pen((Get-NHLookColor 'Window'))
         $inner = New-Object Drawing.Pen([Drawing.Color]::FromArgb(230, 246, 226, 166))
         try {

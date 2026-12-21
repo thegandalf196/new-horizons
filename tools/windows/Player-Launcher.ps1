@@ -504,19 +504,12 @@ function Write-NHPlayerBanner($Banner, $Paint) {
                 [single](($height - $image.Height * $scale) / 2), [single]($image.Width * $scale), [single]($image.Height * $scale))
         }
         $shade = New-Object Drawing.RectangleF(0, ($height * 0.55), $width, ($height * 0.45 + 1))
-        $brush = New-Object Drawing.Drawing2D.LinearGradientBrush($shade, [Drawing.Color]::FromArgb(0, 13, 10, 8),
-            [Drawing.Color]::FromArgb(190, 13, 10, 8), [single]90)
+        $brush = New-NHGradient $shade @([Drawing.Color]::FromArgb(0, 13, 10, 8), [Drawing.Color]::FromArgb(190, 13, 10, 8)) @(0, 1) 90
         try { $graphics.FillRectangle($brush, $shade) } finally { $brush.Dispose() }
         $side = New-Object Drawing.RectangleF(0, 0, ($width * 0.66 + 1), $height)
-        $brush = New-Object Drawing.Drawing2D.LinearGradientBrush($side, [Drawing.Color]::Black, [Drawing.Color]::Black, [single]0)
-        try {
-            $blend = New-Object Drawing.Drawing2D.ColorBlend(4)
-            $blend.Colors = [Drawing.Color[]]@([Drawing.Color]::FromArgb(219, 10, 8, 5), [Drawing.Color]::FromArgb(158, 10, 8, 5),
-                [Drawing.Color]::FromArgb(46, 10, 8, 5), [Drawing.Color]::FromArgb(0, 10, 8, 5))
-            $blend.Positions = [single[]]@(0, 0.455, 0.788, 1)
-            $brush.InterpolationColors = $blend
-            $graphics.FillRectangle($brush, $side)
-        } finally { $brush.Dispose() }
+        $brush = New-NHGradient $side @([Drawing.Color]::FromArgb(219, 10, 8, 5), [Drawing.Color]::FromArgb(158, 10, 8, 5),
+            [Drawing.Color]::FromArgb(46, 10, 8, 5), [Drawing.Color]::FromArgb(0, 10, 8, 5)) @(0, 0.455, 0.788, 1) 0
+        try { $graphics.FillRectangle($brush, $side) } finally { $brush.Dispose() }
         $family = Get-NHLookSerifFamily $true
         if ($null -eq $family) { $family = (New-NHLookFont 'Georgia' 12 'Bold').FontFamily }
         $size = [single][Math]::Min($width / 15.5, $height / 7.6)
@@ -532,28 +525,18 @@ function Write-NHPlayerBanner($Banner, $Paint) {
             $dark = New-Object Drawing.SolidBrush([Drawing.Color]::FromArgb(166, 0, 0, 0))
             try { $graphics.FillPath($dark, $shadow) } finally { $dark.Dispose() }
             $ink = $path.GetBounds()
-            $gold = New-Object Drawing.Drawing2D.LinearGradientBrush((New-Object Drawing.RectangleF($ink.X, ($ink.Y - 1), $ink.Width, ($ink.Height + 2))),
-                [Drawing.Color]::Black, [Drawing.Color]::Black, [single]90)
-            try {
-                $blend = New-Object Drawing.Drawing2D.ColorBlend(4)
-                $blend.Colors = [Drawing.Color[]]@([Drawing.Color]::FromArgb(255, 241, 176), [Drawing.Color]::FromArgb(240, 196, 92),
-                    [Drawing.Color]::FromArgb(214, 156, 52), [Drawing.Color]::FromArgb(150, 88, 22))
-                $blend.Positions = [single[]]@(0, 0.45, 0.55, 1)
-                $gold.InterpolationColors = $blend
-                $graphics.FillPath($gold, $path)
-            } finally { $gold.Dispose() }
+            $gold = New-NHGradient (New-Object Drawing.RectangleF($ink.X, ($ink.Y - 1), $ink.Width, ($ink.Height + 2))) @(
+                [Drawing.Color]::FromArgb(255, 241, 176), [Drawing.Color]::FromArgb(240, 196, 92),
+                [Drawing.Color]::FromArgb(214, 156, 52), [Drawing.Color]::FromArgb(150, 88, 22)) @(0, 0.45, 0.55, 1) 90
+            try { $graphics.FillPath($gold, $path) } finally { $gold.Dispose() }
             $edge = New-Object Drawing.Pen([Drawing.Color]::FromArgb(230, 38, 20, 5), [single]1.2)
             try { $graphics.DrawPath($edge, $path) } finally { $edge.Dispose() }
             # A thin gold rule with a diamond under the title.
             $rule = [single]($ink.Bottom + 14)
             $line = New-Object Drawing.RectangleF($left, ($rule - 1), ($ink.Right - $left + 1), 2)
-            $brush = New-Object Drawing.Drawing2D.LinearGradientBrush($line, [Drawing.Color]::Black, [Drawing.Color]::Black, [single]0)
+            $brush = New-NHGradient $line @([Drawing.Color]::FromArgb(0, 204, 168, 97), [Drawing.Color]::FromArgb(217, 204, 168, 97),
+                [Drawing.Color]::FromArgb(217, 204, 168, 97), [Drawing.Color]::FromArgb(0, 204, 168, 97)) @(0, 0.15, 0.85, 1) 0
             try {
-                $blend = New-Object Drawing.Drawing2D.ColorBlend(4)
-                $blend.Colors = [Drawing.Color[]]@([Drawing.Color]::FromArgb(0, 204, 168, 97), [Drawing.Color]::FromArgb(217, 204, 168, 97),
-                    [Drawing.Color]::FromArgb(217, 204, 168, 97), [Drawing.Color]::FromArgb(0, 204, 168, 97))
-                $blend.Positions = [single[]]@(0, 0.15, 0.85, 1)
-                $brush.InterpolationColors = $blend
                 $pen = New-Object Drawing.Pen($brush, [single]1)
                 try { $graphics.DrawLine($pen, $left, $rule, $ink.Right, $rule) } finally { $pen.Dispose() }
             } finally { $brush.Dispose() }
