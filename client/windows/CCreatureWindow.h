@@ -130,6 +130,7 @@ class CStackWindow : public CWindowObject, public IHeroChoiceWindow
 		std::shared_ptr<CButton> encyclopedia;
 		std::array<std::shared_ptr<CButton>, 3> upgrade;// no more than 3 buttons - space limit
 		std::shared_ptr<CButton> exit;
+		std::shared_ptr<CButton> later;
 	public:
 		ButtonsSection(CStackWindow * owner, int yOffset);
 	};
@@ -286,6 +287,7 @@ public:
 	void updateCommanderLevelUpData(const CCommanderInstance * commander, std::vector<ui32> & skills, const std::function<void(ui32)> & callback);
 	void setCloseOnSelection(bool value);
 	void setChoiceID(QueryID id) { choice = id; }
+	void postponeChoice();
 	QueryID choiceID() const override { return choice; }
 	void withdraw() override { CWindowObject::close(); }
 	bool isCommanderLevelUpDialog() const;

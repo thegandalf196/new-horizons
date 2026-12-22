@@ -115,8 +115,8 @@ void CLevelWindow::createLevelUpControls(PrimarySkill pskill)
 	portrait = std::make_shared<CHeroArea>(297, 66, hero);
 	portrait->addClickCallback(nullptr);
 	portrait->addRClickCallback([hero = hero](){ ENGINE->windows().createAndPushWindow<CRClickPopupInt>(std::make_shared<CHeroWindow>(hero)); });
-	ok = std::make_shared<CButton>(Point(288, 516), AnimationPath::builtin("IOKAY"), CButton::tooltip(), std::bind(&CLevelWindow::submitSelection, this), EShortcut::GLOBAL_ACCEPT);
-	later = std::make_shared<CButton>(Point(552, 516), AnimationPath::builtin("ICANCEL"),
+	ok = std::make_shared<CButton>(Point(heroChoiceButtons::confirmX(640), 516), AnimationPath::builtin("IOKAY"), CButton::tooltip(), std::bind(&CLevelWindow::submitSelection, this), EShortcut::GLOBAL_ACCEPT);
+	later = std::make_shared<CButton>(Point(heroChoiceButtons::laterX(640), 516), AnimationPath::builtin("ICANCEL"),
 		CButton::tooltip(GAME->translator().translate("new-horizons.heroChoice.later"), GAME->translator().translate("new-horizons.heroChoice.later.help")),
 		[this] { GAME->interface()->postponeHeroChoice(levelQuery); }, EShortcut::GLOBAL_CANCEL);
 	if(skills.empty() && !perks.empty())

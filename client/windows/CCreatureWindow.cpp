@@ -356,8 +356,16 @@ CStackWindow::ButtonsSection::ButtonsSection(CStackWindow * owner, int yOffset)
 		parent->switchButtons[parent->activeTab]->disable();
 	}
 
-	exit = std::make_shared<CButton>(Point(382, 5), AnimationPath::builtin("hsbtns.def"), LIBRARY->generaltexth->zelp[447], [this](){ parent->submitSelection(); },
-		parent->info->levelupInfo ? EShortcut::GLOBAL_ACCEPT : EShortcut::GLOBAL_RETURN);
+	if(parent->info->levelupInfo)
+	{
+		exit = std::make_shared<CButton>(Point(heroChoiceButtons::confirmX(pos.w), 8), AnimationPath::builtin("IOKAY"),
+			LIBRARY->generaltexth->zelp[447], [this](){ parent->submitSelection(); }, EShortcut::GLOBAL_ACCEPT);
+		later = std::make_shared<CButton>(Point(heroChoiceButtons::laterX(pos.w), 8), AnimationPath::builtin("ICANCEL"),
+			CButton::tooltip(GAME->translator().translate("new-horizons.heroChoice.later"), GAME->translator().translate("new-horizons.heroChoice.later.help")),
+			[this](){ parent->postponeChoice(); }, EShortcut::GLOBAL_CANCEL);
+		return;
+	}
+	exit = std::make_shared<CButton>(Point(382, 5), AnimationPath::builtin("hsbtns.def"), LIBRARY->generaltexth->zelp[447], [this](){ parent->submitSelection(); }, EShortcut::GLOBAL_RETURN);
 }
 
 CStackWindow::CommanderMainSection::CommanderMainSection(CStackWindow * owner, int yOffset)
@@ -729,13 +737,14 @@ void CStackWindow::init()
 	addUsedEvents(KEYBOARD);
 }
 
+void CStackWindow::postponeChoice()
+{
+	if(choice.hasValue() && !selectionSubmitted)
+		GAME->interface()->postponeHeroChoice(choice);
+}
+
 void CStackWindow::keyPressed(EShortcut key)
 {
-	if(key == EShortcut::GLOBAL_CANCEL && choice.hasValue() && !selectionSubmitted)
-	{
-		GAME->interface()->postponeHeroChoice(choice);
-		return;
-	}
 	if(key == EShortcut::ADVENTURE_OPEN_WIKI && !info->commander && isWikiCreatureVisible(info->creature))
 		ENGINE->windows().createAndPushWindow<WikiWindow>(
 			WikiWindow::Style::BROWN,

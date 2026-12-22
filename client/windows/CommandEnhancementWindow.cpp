@@ -72,12 +72,11 @@ CommandEnhancementWindow::CommandEnhancementWindow(CommandEnhancementOfferView s
 	status = std::make_shared<CLabel>(320, 433, FONT_SMALL, ETextAlignment::CENTER,
 		Colors::WHITE, LIBRARY->generaltexth->translate("new-horizons.command.selector.status.initial"), 600);
 	auto confirmChoice = [this]() { confirmSelection(); };
-	confirm = std::make_shared<CButton>(Point(225, 457), AnimationPath::builtin("settingsWindow/button190"),
+	confirm = std::make_shared<CButton>(Point(heroChoiceButtons::confirmX(640), 452), AnimationPath::builtin("IOKAY"),
 		CButton::tooltip(LIBRARY->generaltexth->translate("new-horizons.command.selector.confirm"),
 			LIBRARY->generaltexth->translate("new-horizons.command.selector.confirm.help")),
 		confirmChoice, EShortcut::GLOBAL_ACCEPT);
-	confirm->setTextOverlay(LIBRARY->generaltexth->translate("new-horizons.command.selector.confirm"), FONT_SMALL, Colors::YELLOW);
-	later = std::make_shared<CButton>(Point(564, 452), AnimationPath::builtin("ICANCEL"),
+	later = std::make_shared<CButton>(Point(heroChoiceButtons::laterX(640), 452), AnimationPath::builtin("ICANCEL"),
 		CButton::tooltip(GAME->translator().translate("new-horizons.heroChoice.later"), GAME->translator().translate("new-horizons.heroChoice.later.help")),
 		[this] { GAME->interface()->postponeHeroChoice(choice); }, EShortcut::GLOBAL_CANCEL);
 	refreshControls();

@@ -101,8 +101,8 @@ void CLevelWindow::createRerollControls()
 			AnimationPath::builtin("settingsWindow/button80"),
 			CButton::tooltip("Reroll", "Reroll this skill once. The other skill offer remains unchanged."),
 			[this, originalIndex] { requestReroll(originalIndex); });
-		// Keep every perk preview clear. A lone card leaves space for central OK.
-		const int buttonX = skillCardBounds.size() == 1 ? card.x + 10 : card.x + (card.w - button->pos.w) / 2;
+		// Keep every perk preview clear. Below a lone card is the pair of OK and Cancel.
+		const int buttonX = skillCardBounds.size() == 1 ? pos.x + heroChoiceButtons::confirmX(640) - heroChoiceButtons::DISTANCE - button->pos.w : card.x + (card.w - button->pos.w) / 2;
 		button->moveTo(Point(buttonX, card.y + card.h + 14));
 		button->setTextOverlay("Reroll", FONT_SMALL, Colors::YELLOW);
 		rerollButtons.emplace_back(originalIndex, std::move(button));
