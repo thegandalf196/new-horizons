@@ -43,14 +43,22 @@
 	// Share of it for a hero other than the strongest.
 	"escortExperience" : 0.35,
 	// Creatures that as guards fight above or below their AI value, as a multiple of it. Measured on about
-	// 2000 headless fights: the square root of the actual over the projected loss, drawn towards 1 where
+	// 2000 headless fights on three maps: the square root of the actual over the projected loss, drawn towards 1 where
 	// the fights are few. The upgraded creature stands in the same guard and shares the entry's reasoning.
 	"guardStrength" : {
-		"core:griffin" : 2.0,
-		"core:royalGriffin" : 2.2,
+		"core:griffin" : 2.3,
+		"core:royalGriffin" : 2.7,
 		"core:fireElemental" : 2.5,
 		"core:energyElemental" : 2.8,
 		"core:waterElemental" : 3.0,
+		"core:earthElemental" : 2.1,
+		"core:magmaElemental" : 2.1,
+		"core:airElemental" : 1.85,
+		"core:stormElemental" : 1.7,
+		"core:iceElemental" : 1.6,
+		"core:primitiveLizardman" : 1.2,
+		"core:lizardWarrior" : 1.2,
+		"core:hornedDemon" : 1.25,
 		"core:dendroidGuard" : 1.85,
 		"core:dendroidSoldier" : 1.8,
 		"core:ogre" : 1.6,
@@ -72,7 +80,7 @@
 		"core:dreadKnight" : 1.25,
 		"core:unicorn" : 1.15,
 		"core:archer" : 0.75,
-		"core:marksman" : 0.75,
+		"core:marksman" : 0.9,
 		"core:woodElf" : 0.7,
 		"core:grandElf" : 1.0,
 		"core:battleDwarf" : 0.8,
