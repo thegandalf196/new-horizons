@@ -1,6 +1,7 @@
 #pragma once
 #include "../../lib/callback/CBattleGameInterface.h"
 #include "../../lib/battle/BattleAction.h"
+#include "DecisionCensus.h"
 
 class CPlayerBattleCallback;
 
@@ -35,5 +36,6 @@ private:
 	int rejections = 0;
 	std::optional<HeroCommand> lastOrder;
 	std::set<HeroCommand> refusedOrders;
+	horizonsCombat::DecisionCensus census;
 	void recoverFromRejection(const BattleID &, const CPlayerBattleCallback &, const CStack &);
 };

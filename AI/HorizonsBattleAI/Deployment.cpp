@@ -33,6 +33,7 @@ void HorizonsBattleAI::yourTacticPhase(const BattleID & battleID, int)
 	const auto side = state->battleGetMySide();
 	if(state->battleGetTacticDist() <= 0 || side != state->battleGetTacticsSide())
 		return;
+	logAi->debug("HorizonsBattleAI deployment battle=%d side=%d distance=%d", battleID.getNum(), static_cast<int>(side), static_cast<int>(state->battleGetTacticDist()));
 	const auto enemies = state->battleAliveUnits(CBattleInfoEssentials::otherSide(side));
 	const bool finalRelocation = state->getBattle()->getDeploymentState().isFinalRelocation();
 	BattleAction best = BattleAction::makeEndOFTacticPhase(side);

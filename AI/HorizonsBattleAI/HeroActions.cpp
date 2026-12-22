@@ -1,5 +1,6 @@
 #include "StdInc.h"
 #include "HeroActions.h"
+#include "DecisionCensus.h"
 #include "BeastValuations.h"
 #include "RejectionRecovery.h"
 #include "FocusMagicTactics.h"
@@ -33,11 +34,14 @@ struct Offer
 	std::optional<BattleAction> best;
 	double score = 0;
 	const std::set<HeroCommand> * refusedOrders = nullptr;
+	horizonsCombat::DecisionCensus * census = nullptr;
 
 	void consider(BattleAction action, double value)
 	{
 		if(refusedOrders && action.actionType == EActionType::HERO_COMMAND && refusedOrders->contains(action.command))
 			return;
+		if(census)
+			census->scored(action, value);
 		if(value > score)
 		{
 			score = value;
@@ -45,6 +49,10 @@ struct Offer
 		}
 	}
 };
+
+/// Every Order an older or current rule set can offer, for the debug record.
+constexpr std::array LISTED_ORDERS{HeroCommand::CHARGE, HeroCommand::HOLD_THE_LINE, HeroCommand::FOCUS_FIRE, HeroCommand::RIPOSTE,
+	HeroCommand::BRACE, HeroCommand::FEINT, HeroCommand::VANGUARD, HeroCommand::SECOND_WIND, HeroCommand::PROTECT, HeroCommand::FLANK};
 
 double strength(const battle::Unit & unit)
 {
@@ -56,6 +64,10 @@ void orders(Offer & result, const CPlayerBattleCallback & battle, const CStack &
 	if(!battle.battleUsesHeroCommands())
 		return;
 	const auto side = battle.battleGetMySide();
+	if(result.census && result.census->enabled())
+		for(const auto command : LISTED_ORDERS)
+			if(battle.battleCanBeginHeroCommand(side, command))
+				result.census->reached("order:" + heroCommands::key(command), horizonsCombat::DecisionCensus::LEGAL);
 	const bool striking = stackAction.actionType == EActionType::WALK_AND_ATTACK;
 	const bool shooting = stackAction.actionType == EActionType::SHOOT;
 	const bool advancing = stackAction.actionType == EActionType::WALK;
@@ -320,6 +332,9 @@ void spellsForHero(Offer & result, const CPlayerBattleCallback & battle, const C
 		const auto * spell = registered.get();
 		if(!spell || !spell->isCombat() || !hero.canCastThisSpell(spell))
 			continue;
+		if(result.census && result.census->enabled())
+			result.census->reached(spell->getJsonKey(), spell->canBeCast(&battle, spells::Mode::HERO, &hero)
+				? horizonsCombat::DecisionCensus::LEGAL : horizonsCombat::DecisionCensus::KNOWN);
 		const auto id = spell->getId();
 		const auto & rules = battle.getBattle()->getMagicRules();
 		if(spell->getJsonKey() == newHorizonsShadowGift::SPELL_ID && newHorizonsMagic::shadowGiftEnabled(rules, id))
@@ -484,17 +499,22 @@ bool horizonsCombat::orderRequired(const CPlayerBattleCallback & battle)
 }
 
 std::optional<BattleAction> horizonsCombat::heroAction(const CPlayerBattleCallback & battle, const CStack & actor,
-	const BattleAction & stackAction, bool useSpells)
+	const BattleAction & stackAction, bool useSpells, DecisionCensus * census)
 {
 	const auto * hero = battle.battleGetMyHero();
 	if(!hero)
 		return std::nullopt;
 	Offer choices;
+	choices.census = census;
+	if(census)
+		census->openHeroPrompt();
 	if(orderRequired(battle))
 		choices.score = -std::numeric_limits<double>::infinity();
 	orders(choices, battle, actor, stackAction);
 	if(useSpells && !orderRequired(battle))
 		spellsForHero(choices, battle, *hero, actor);
+	if(census)
+		census->closeHeroPrompt(choices.best ? &*choices.best : nullptr);
 	if(choices.best)
 	{
 		const auto request = consecratedArms::choiceRequest(battle, *choices.best);

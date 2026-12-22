@@ -471,19 +471,22 @@ void HorizonsBattleAI::activeStack(const BattleID & battleID, const CStack * sta
 		recoverFromRejection(battleID, *battle, *stack);
 		return;
 	}
+	census.begin(battleID, battle->battleGetMySide());
 	const auto selected = chooseStackAction(*battle, *stack);
 	const auto prompt = std::make_tuple(battleID, battle->battleGetRound(), battle->getBattle()->getActivationSerial(), stack->unitId());
 	const bool required = horizonsCombat::orderRequired(*battle);
 	lastOrder.reset();
 	if(required || (lastHeroOffer != prompt && !stack->dreadCavalryState.pending))
-		if(auto hero = horizonsCombat::heroAction(*battle, *stack, selected, preferences.enableSpellsUsage))
+		if(auto hero = horizonsCombat::heroAction(*battle, *stack, selected, preferences.enableSpellsUsage, &census))
 		{
+			census.submitted();
 			lastHeroOffer = prompt;
 			if(hero->actionType == EActionType::HERO_COMMAND)
 				lastOrder = hero->command;
 			cb->battleMakeSpellAction(battleID, *hero);
 			return;
 		}
+	census.submitted();
 	if(required && battle->getBattle()->getCrisisCommandState().chooser() == battle->battleGetMySide())
 	{
 		// No Order is worth issuing: decline the Crisis choice. A creature action is refused here.
