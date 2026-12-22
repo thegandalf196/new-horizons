@@ -14,7 +14,21 @@ Earlier save formats are rejected without conversion or modification. See the
 
 Product version, VCMI engine revision, save-schema version and Git commit are separate identities. Save epochs change only for actual compatibility boundaries. Source-matched Windows/Linux packages must record the same full source revision; selected playable promotion is a separate validated operation.
 
-Before 1.0 use `0.MINOR.PATCH`: meaningful player capability checkpoints increase MINOR/reset PATCH; fixes/compatibility/packaging increase PATCH. Reserve 1.0 for explicit scope and delivery acceptance, not the value alone. The menu label uses native small yellow text anchored within the loaded menu background.
+Before 1.0 use `0.MINOR.PATCH`: meaningful player capability checkpoints increase MINOR/reset PATCH; fixes and packaging increase PATCH. Reserve 1.0 for explicit scope and delivery acceptance, not the value alone. The menu label uses native small yellow text anchored within the loaded menu background.
+
+### Choosing the number
+
+- **The number follows the content.** Raise the last digit for fixes only. Raise
+  the middle digit for new features, or for a save format the previous version
+  cannot open.
+- **A beta always previews the next Stable.** When Stable ships a version, the
+  beta line moves above it at once.
+- **A beta series may raise its number.** If the work outgrows the planned
+  version, the next beta takes the higher number.
+- **The beta counter restarts with each version**, at `-beta.1`.
+
+These rules apply from 0.95.0-beta.1. Before them, 0.94.1 and 0.94.2 carried new
+features although only the last digit changed.
 
 ### Version numbers
 
