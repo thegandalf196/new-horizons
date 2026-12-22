@@ -22,13 +22,13 @@ void consumeAcceptedStrike(ServerCallback & server, const CBattleInfoCallback & 
 {
 	if(!attack.focusMagicRanged)
 		return;
+	logGlobal->debug("Battle %d unit %d Magic Shot spent", attack.battleID.getNum(), attack.stackAttacking);
 	const auto * attacker = battle.battleGetUnitByID(attack.stackAttacking);
 	if(!attacker || !attacker->alive() || attacker->isGhost())
 		return;
 	const auto plan = newHorizonsFocusMagic::consume(*attacker);
 	if(plan.remove.empty())
 		return;
-	logGlobal->debug("Battle %d unit %d Magic Shot spent", attack.battleID.getNum(), attacker->unitId());
 	SetStackEffect payment;
 	payment.battleID = attack.battleID;
 	payment.toRemove.emplace_back(attacker->unitId(), plan.remove);
