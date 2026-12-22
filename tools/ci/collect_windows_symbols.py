@@ -49,10 +49,15 @@ def codeview(binary):
     return None
 
 
+def files_below(root, pattern='*'):
+    """Paths below root in one order everywhere: Windows sorts Path objects without regard to case."""
+    return sorted(Path(root).rglob(pattern), key=lambda path: path.relative_to(root).as_posix())
+
+
 def find_symbols(build_root, excluded):
     """Map a lower-case module stem to its PDB under the build tree."""
     found = {}
-    for pdb in sorted(Path(build_root).rglob('*.pdb')):
+    for pdb in files_below(build_root, '*.pdb'):
         if any(parent in pdb.parents for parent in excluded) or pdb.is_symlink() or not pdb.is_file():
             continue
         # The linker's PDB sits beside its module; a compiler's vc*.pdb does not carry the name.
@@ -67,7 +72,7 @@ def collect(build_root, install_dir, output_dir, source_revision):
     output_dir.mkdir(parents=True, exist_ok=True)
     by_name = find_symbols(build_root, (install_dir, output_dir))
     modules, without = [], []
-    for binary in sorted(install_dir.rglob('*')):
+    for binary in files_below(install_dir):
         if binary.suffix.lower() not in ('.exe', '.dll') or binary.is_symlink() or not binary.is_file():
             continue
         record = codeview(binary)

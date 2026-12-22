@@ -5,7 +5,8 @@ import json
 import sys
 import tempfile
 import unittest
-from pathlib import Path
+from pathlib import Path, PurePath
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import collect_windows_symbols
@@ -54,6 +55,16 @@ class CollectWindowsSymbolsTest(unittest.TestCase):
         self.assertTrue(all(len(entry['moduleSha256']) == 64 for entry in manifest['modules']))
         self.assertEqual(manifest['modules'][2]['symbolIdentity'], '000102030405060708090A0B0C0D0E0F3')
         self.assertEqual((output / 'new-horizons.pdb').read_bytes(), b'symbols bin/new-horizons.pdb')
+
+    def test_manifest_order_does_not_depend_on_how_the_platform_compares_paths(self):
+        # Windows compares paths without regard to case; other platforms do not.
+        orders = {'windows': lambda path, other: str(path).lower() < str(other).lower(),
+                  'posix': lambda path, other: str(path) < str(other)}
+        for name, less in orders.items():
+            with self.subTest(order=name), mock.patch.object(PurePath, '__lt__', less):
+                manifest = collect_windows_symbols.collect(self.root, self.install, self.root.parent / name, 'abc123')
+                self.assertEqual([entry['module'] for entry in manifest['modules']],
+                                 ['AI/HorizonsAI.dll', 'VCMI_lib.dll', 'new-horizons.exe'])
 
     def test_module_names_its_own_symbols_among_same_named_files(self):
         self.module('new-horizons.exe', self.root / 'bootstrap' / 'new-horizons.pdb')
