@@ -131,7 +131,7 @@ void Threats::look(CCallback & cb)
 	{
 		const auto * witness = heroes.empty() ? enemy : heroes.front();
 		const double strength = assessOpposition(*enemy, *witness, cb).expected;
-		sightings[enemy->id] = {enemy->visitablePos(), today, enemy->level, strength};
+		sightings[enemy->id] = {enemy->visitablePos(), today, static_cast<int>(enemy->level), strength};
 		auto & rival = rivals[enemy->getOwner()];
 		rival = {today, rival.day == today ? std::max(rival.strength, strength) : strength};
 		seen.insert(enemy->id);
