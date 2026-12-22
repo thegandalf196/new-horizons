@@ -26,6 +26,19 @@ TEST_F(NewHorizonsRunicReflectionCombatTest, KeptOutDamageReturnsWithOnePaymentA
 	EXPECT_EQ(wire(*gameHandler->randomizer), generator);
 }
 
+// Elemental Conduit raises the arrow from 20 to 23 after Magic Resistance, and so the return from 7 to 8.
+TEST_F(NewHorizonsRunicReflectionCombatTest, TheReturnTakesTheMultipliersOfTheFinalDamage)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare(0, false, true));
+	const auto * arrow = SpellID(SpellID::MAGIC_ARROW).toSpell();
+	auto * plain = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(16, 9), 100);
+	spells::BattleCast open(battle(), attackerSideHero, spells::Mode::HERO, arrow);
+	ASSERT_EQ(arrow->battleMechanics(&open)->adjustEffectValue(plain), 23);
+	const auto ownHealth = casterArmy->getAvailableHealth();
+	ASSERT_TRUE(castArrow());
+	EXPECT_EQ(casterArmy->getAvailableHealth(), ownHealth - 8);
+}
+
 TEST_F(NewHorizonsRunicReflectionCombatTest, EverySourceOfMagicResistanceCountsTowardTheReturn)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare(15));

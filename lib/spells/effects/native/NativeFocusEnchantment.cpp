@@ -44,7 +44,8 @@ public:
 			if(bonus->sid == BonusSourceID(mechanics->getSpellId())) previous.push_back(*bonus);
 		if(!previous.empty()) pack.toRemove.emplace_back(unit.unitId(), std::move(previous));
 		pack.toAdd.emplace_back(unit.unitId(), newHorizonsFocusMagic::magicShotEnchantment(
-			unit, mechanics->getSpellId(), mechanics->getEffectLevel()));
+			unit, mechanics->getSpellId(), mechanics->getEffectLevel(), newHorizonsSorceryRevision::focusRangedAttack(
+				mechanics->getHeroCaster(), mechanics->getSpellId(), mechanics->getEffectLevel())));
 		server->apply(pack);
 		auto state = unit.acquireState();
 		if(state->shots.total() - state->shots.available() != spentShots)

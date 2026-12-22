@@ -130,13 +130,18 @@ int64_t BaseMechanics::adjustEffectValueImpl(const battle::Unit * target, const 
 		holdReductionBasisPoints, finalDamageMultiplierPercent, useIndependentMagicalDamageReduction,
 		usesNewHorizonsMagicV3(), true, perkReductionBasisPoints,
 		useIndependentMagicalDamageReduction ? penetrations : std::vector<int>{}, hit ? &*hit : nullptr);
-	// What Spell Grounding stopped is not Magic Resistance's.
+	const auto multiplied = [&](int64_t damage)
+	{
+		if(hero && target && cb)
+			damage = newHorizonsRampart::holyWrathDamage(*cb, hero, *owner, *target, damage);
+		return newHorizonsMetamagic::spellDamage(damage, getMetamagicCastProfile(), *cb,
+			target, cb->sideToPlayer(getEffectCasterSide()), magicalHpDamage, hit.has_value());
+	};
+	// What was kept out is worth what it would have dealt, so it takes the same
+	// multipliers as the rest. What Spell Grounding stopped is not Magic Resistance's.
 	if(prevented && hit && !hit->grounded)
-		*prevented = hit->prevented;
-	if(hero && target && cb)
-		adjustedDamage = newHorizonsRampart::holyWrathDamage(*cb, hero, *owner, *target, adjustedDamage);
-	adjustedDamage = newHorizonsMetamagic::spellDamage(adjustedDamage, getMetamagicCastProfile(), *cb,
-		target, cb->sideToPlayer(getEffectCasterSide()), magicalHpDamage, hit.has_value());
+		*prevented = multiplied(hit->prevented);
+	adjustedDamage = multiplied(adjustedDamage);
 	if(applyExecution && target && soulReaper)
 		adjustedDamage = newHorizonsMagic::soulReaperDamageAfterExecution(
 			target->getShadowGiftMaximumHealth(), target->getAvailableHealth(), adjustedDamage);

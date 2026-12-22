@@ -81,6 +81,11 @@ int ammoForRank(int effectLevel)
 
 std::vector<Bonus> magicShotEnchantment(const battle::Unit & unit, SpellID spell, int effectLevel)
 {
+	return magicShotEnchantment(unit, spell, effectLevel, rangedAttackBonusForRank(effectLevel));
+}
+
+std::vector<Bonus> magicShotEnchantment(const battle::Unit & unit, SpellID spell, int effectLevel, int rangedAttack)
+{
 	bool nativeShooter = false;
 	for(const auto bonuses = unit.getBonusesOfType(BonusType::SHOOTER); const auto & bonus : *bonuses)
 		if(!isEnchantmentRecord(*bonus)) nativeShooter = true;
@@ -101,7 +106,7 @@ std::vector<Bonus> magicShotEnchantment(const battle::Unit & unit, SpellID spell
 		return b;
 	};
 
-	result.push_back(make(BonusType::PRIMARY_SKILL, rangedAttackBonusForRank(effectLevel),
+	result.push_back(make(BonusType::PRIMARY_SKILL, rangedAttack,
 		BonusSubtypeID(PrimarySkill::ATTACK), BonusLimitEffect::ONLY_DISTANCE_FIGHT));
 	result.push_back(make(BonusType::SHOTS, ammoForRank(effectLevel)));
 	if(!nativeShooter)

@@ -60,7 +60,8 @@ std::optional<RecipientSpellEffectPreview> recipientSpellEffectPreview(
 	{
 		const int level = mechanics.getEffectLevel();
 		const int ammo = newHorizonsFocusMagic::ammoForRank(level);
-		const int attack = newHorizonsFocusMagic::rangedAttackBonusForRank(level);
+		const int attack = newHorizonsSorceryRevision::focusRangedAttack(
+			mechanics.getHeroCaster(), family->getId(), level);
 		bool alreadyMagicShot = false;
 		for(const auto bonuses = recipient->getBonusesOfType(BonusType::MAGIC_SHOT); const auto & bonus : *bonuses)
 			if(!newHorizonsFocusMagic::isEnchantmentRecord(*bonus)) alreadyMagicShot = true;

@@ -29,6 +29,25 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 - **Casting Focus Magic again refills its Magic Shots.** A second cast on the
   same stack cost full Mana and gave back none of the shots already used. Now
   the stack has the full number of your rank again. It never goes above it.
+- **Overwhelming Formula belongs to the spells you cast.** A Fire Wall, a Land
+  Mine, a Plague or a Soul Chain could use up the perk's once-per-battle bonus
+  without gaining anything from it. Now only a spell cast directly at the enemy
+  uses it and has it, and the damage preview shows it, which it did not before.
+- **Arcane Arsenal and Cyra's Arcane Aim work again.** Since Focus Magic changed
+  to Magic Shots, both did nothing. Arcane Arsenal now makes your Focus Magic
+  grant 4 more Ranged Attack. Cyra's grants 2 more, 3 from hero level 11 and 4
+  from level 21. The two add up. A game saved earlier keeps its old perk rules,
+  so Arcane Arsenal works only in new games; Cyra's works in both.
+- **Geon no longer learns faster than his card says.** He kept the experience
+  bonus of his former specialty beside Mindtap.
+- **Runic Endurance returns its full share and respects immunity.** The damage
+  returned now grows with the same bonuses as the spell itself, such as
+  Elemental Conduit. A stack that is immune to the spell, or protected from it
+  by Spell Grounding, takes none of it.
+- **Mirror Scales and Storm of Daggers.** With one target chosen, the preview
+  said the scales would turn the Storm, and they never did. The preview is
+  right now, and the card says that area spells and Storm of Daggers are never
+  turned. Computer heroes made the same mistake.
 - **A hero who cannot lead a town's garrison can still be given part of it.**
   With Capped Leadership, moving a visiting hero into the garrison was refused
   when the town's troops were more than the hero can lead. The army window

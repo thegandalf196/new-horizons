@@ -46,7 +46,7 @@ std::optional<SpellEffectPreview> knownUtilitySpellEffectPreview(const CGHeroIns
 		const int rank = hero.getEffectLevel(&spell);
 		auto result = quantity("focusConverted", newHorizonsFocusMagic::ammoForRank(rank));
 		result.secondary = SpellEffectPreview::Quantity{
-			newHorizonsFocusMagic::rangedAttackBonusForRank(rank), 1, "new-horizons.spellbook.unit.number"};
+			newHorizonsSorceryRevision::focusRangedAttack(&hero, spell.getId(), rank), 1, "new-horizons.spellbook.unit.number"};
 		result.qualificationKey = "new-horizons.spellbook.focusRecipient";
 		return result;
 	}

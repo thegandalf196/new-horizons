@@ -567,6 +567,23 @@ TEST_F(NewHorizonsStormOfDaggersTest, MirrorScalesDoNotTurnTheStormAndStayReady)
 	ASSERT_NO_FATAL_FAILURE(verifyStormCase({.mirrorScales = true}));
 }
 
+// One selected stack does not make it a single-target spell; the hover, the
+// friendly-fire warning and the AI ask the same function as the cast.
+TEST_F(NewHorizonsStormOfDaggersTest, AStormOfOneTargetIsNeitherTurnedNorForecastAsTurned)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare());
+	auto * bearer = addStack(BattleSide::DEFENDER, creatureByName("core:fairieDragon"), BattleHex(10, 9), 50);
+	ASSERT_NE(bearer, nullptr);
+	ASSERT_TRUE(newHorizonsMirrorScales::ready(*bearer));
+	const auto * spell = stormOfDaggersSpell().toSpell();
+	spells::BattleCast cast(battle(), attackerSideHero, spells::Mode::HERO, spell);
+	EXPECT_EQ(newHorizonsMirrorScales::turnedTo(*spell->battleMechanics(&cast), *bearer), nullptr);
+	const auto before = bearer->getAvailableHealth();
+	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), action({bearer})));
+	EXPECT_LT(bearer->getAvailableHealth(), before);
+	EXPECT_TRUE(newHorizonsMirrorScales::ready(*bearer));
+}
+
 TEST_F(NewHorizonsStormOfDaggersTest, MagicResistanceReducesOnlyTheShareOfItsBearer)
 {
 	ASSERT_NO_FATAL_FAILURE(verifyStormCase({.resistance = true}));

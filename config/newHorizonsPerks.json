@@ -2087,10 +2087,18 @@
 					"id": "new-horizons:sorceryMagic.countermage",
 					"name": "Arcane Arsenal",
 					"requires": "advanced",
-					"description": "Focus Magic grants an additional 20 percentage points of ranged damage: +40% for native shooters and +20% for converted nonshooters.",
+					"description": "Your Focus Magic grants 4 more Ranged Attack.",
 					"effect": {
 						"status": "active",
-						"description": "Focus Magic grants an additional 20 percentage points of ranged damage: +40% for native shooters and +20% for converted nonshooters."
+						"description": "Your Focus Magic grants 4 more Ranged Attack."
+					},
+					"effects": {
+						"arcaneArsenal": {
+							"type": "SPECIAL_SPELL_LEV",
+							"subtype": "new-horizons:focusMagic",
+							"val": 20,
+							"valueType": "ADDITIVE_VALUE"
+						}
 					}
 				},
 				{

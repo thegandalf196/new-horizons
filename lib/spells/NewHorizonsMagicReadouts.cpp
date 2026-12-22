@@ -207,7 +207,7 @@ void appendCapturedReadouts(std::string & result, const CGHeroInstance * hero, c
 void appendFocusReadout(std::string & result, const CGHeroInstance * hero, const spells::Spell * spell)
 {
 	const int rank = hero->getEffectLevel(spell);
-	result += "\n\nAt your rank: +" + std::to_string(newHorizonsFocusMagic::rangedAttackBonusForRank(rank))
+	result += "\n\nAt your rank: +" + std::to_string(newHorizonsSorceryRevision::focusRangedAttack(hero, spell->getId(), rank))
 		+ " Ranged Attack and +" + std::to_string(newHorizonsFocusMagic::ammoForRank(rank))
 		+ " ammo. Casting it again on the same stack refills the ammo from this spell; it does not add more.";
 }

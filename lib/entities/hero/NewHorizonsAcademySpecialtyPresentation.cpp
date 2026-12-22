@@ -10,6 +10,7 @@
 #include "NewHorizonsRevisedSpecialties.h"
 #include "CHero.h"
 #include "../../mapObjects/CGHeroInstance.h"
+#include "../../spells/NewHorizonsSorceryRevision.h"
 
 namespace newHorizonsHeroes
 {
@@ -119,11 +120,13 @@ bool academyChangedPresentation(const std::string & key, const AcademySpecialtyR
 		result.name = "Arcane Aim";
 		result.spell = spell;
 		result.artwork = detail::resolvedSpecialtyArtwork(key, Family::Spell, "core:haste");
-		result.summary = "Focus Magic grants " + std::to_string(focus.at(level) / 10)
-			+ " more percentage points of ranged damage; its three charges are unchanged.";
-		result.description = "Focus Magic cast by this hero grants +" + std::to_string(focus.at(level) / 10)
-			+ " additional percentage points of ranged damage (10 at hero level 1, +0.5 per further level, rounded down, "
-			"up to " + std::to_string(focus.maximum / 10) + "). This stacks with Arcane Arsenal.";
+		constexpr int PERMILLE_PER_ATTACK = newHorizonsSorceryRevision::FOCUS_PERCENT_PER_RANGED_ATTACK * 10;
+		const auto attack = std::to_string(focus.at(level) / PERMILLE_PER_ATTACK);
+		result.summary = "Focus Magic grants " + attack + " more Ranged Attack.";
+		result.description = "Focus Magic cast by this hero grants " + attack + " more Ranged Attack ("
+			+ std::to_string(focus.base / PERMILLE_PER_ATTACK) + " at hero level 1, +1 every "
+			+ std::to_string(PERMILLE_PER_ATTACK / std::max(1, focus.perLevel)) + " further levels, up to "
+			+ std::to_string(focus.maximum / PERMILLE_PER_ATTACK) + "). This stacks with Arcane Arsenal.";
 		return true;
 	}
 	return false;

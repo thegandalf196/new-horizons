@@ -26,7 +26,7 @@ inline double focusMagicValue(const CPlayerBattleCallback & battle, const CGHero
 	const bool nativeShooter = recipient.isShooter();
 	const int effectLevel = hero.getSpellSchoolLevel(spell.toSpell());
 	const int ammo = newHorizonsFocusMagic::ammoForRank(effectLevel);
-	const int attackBonus = newHorizonsFocusMagic::rangedAttackBonusForRank(effectLevel);
+	const int attackBonus = newHorizonsSorceryRevision::focusRangedAttack(&hero, spell, effectLevel);
 	const double boostFactor = 1.0 + attackBonus * 0.05;
 	const auto rangeLimit = newHorizonsRangefinder::legalRangeBonus(recipient);
 	const int effectiveRange = nativeShooter ? (rangeLimit ? rangeLimit->val : recipient.getShootingRangeDistance())

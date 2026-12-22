@@ -891,6 +891,6 @@
 	},
 	"NATIVE_RESISTANCE_REFLECTION": {
 		"graphics": {"icon": "NH_ability_magic_mirror.png"},
-		"description": "{Runic Endurance}\nHostile spell damage this stack's Magic Resistance keeps out is returned to the nearest enemy stack as magical damage, which that stack's Magic Resistance reduces. A returned hit is never returned again."
+		"description": "{Runic Endurance}\nHostile spell damage this stack's Magic Resistance keeps out is returned to the nearest enemy stack as magical damage, which that stack's Magic Resistance reduces. A stack immune to the spell takes none of it. A returned hit is never returned again."
 	}
 }

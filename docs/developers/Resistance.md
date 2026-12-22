@@ -73,11 +73,14 @@ hostile timed spell has no row.
 - **Mirror Scales** (any `MAGIC_MIRROR` bearer, `lib/spells/MirrorScales`): once
   per battle, the first hostile single-target hero spell cast on the bearer is
   turned onto the nearest enemy stack of the bearer (ties: lower unit id; war
-  machines skipped). A battle-long marker records the spent use.
+  machines skipped). Area spells and Storm of Daggers are not turned, even when
+  the bearer is the only stack they strike. A battle-long marker records the
+  spent use.
 - **Runic return** (`NATIVE_RESISTANCE_REFLECTION`, `lib/spells/RunicReturn`): the
-  spell damage a bearer's Magic Resistance kept out is dealt to the nearest
-  enemy stack as magical damage, reduced by that stack's Magic Resistance and
-  never returned again.
+  spell damage a bearer's Magic Resistance kept out, after every multiplier of
+  the cast, is dealt to the nearest enemy stack as magical damage, reduced by
+  that stack's Magic Resistance and never returned again. A stack the same cast
+  could not hurt (an immunity or Spell Grounding) takes none of it.
 - **Mana refund** (Conserved Formula, `lib/spells/ResistanceManaRefund`): a
   single-target cast returns the mana paid times the Magic Resistance it met,
   in percent, divided by `refundDivisor` (a quarter at the 50% cap), bounded by
