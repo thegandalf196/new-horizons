@@ -1023,6 +1023,7 @@
 			"missing": "Under the Resistance rules the chance is none: UnitMagicResistanceQuery::queryBasisPoints answers 0 in the live, projected, owned and forecast environments, no rejection is drawn and nobody resists (see rolls.offSwitch). This reader then says that the spell lands. Remaining until the flip: remove the dead chance arithmetic and show Magic Resistance instead where it is displayed.",
 			"files": {
 				"AI/HorizonsBattleAI/HeroActions.cpp": 1,
+				"AI/HorizonsBattleAI/SpellForecast.cpp": 1,
 				"lib/battle/CBattleInfoCallback.h": 2,
 				"lib/battle/LiveUnitEnvironmentContext.cpp": 1,
 				"lib/battle/StackUnitEnvironment.cpp": 1,
@@ -1206,6 +1207,7 @@
 			"status": "migrated",
 			"files": {
 				"AI/HorizonsBattleAI/HeroActions.cpp": 1,
+				"AI/HorizonsBattleAI/SpellForecast.cpp": 1,
 				"client/battle/BattleMagicArrowUI.cpp": 1,
 				"client/windows/CreatureSupplementalStats.cpp": 2,
 				"lib/spells/MagicHitForCast.cpp": 2,

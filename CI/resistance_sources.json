@@ -259,6 +259,11 @@
 		"phantom": "neutralised"
 	},
 	"codeFiles": {
+		"AI/HorizonsBattleAI/SpellForecast.cpp": {
+			"status": "outside",
+			"count": 1,
+			"reason": "Reads only: the computer player's estimate of how long a raised or summoned creature lasts. No damage passes through it."
+		},
 		"lib/battle/HeroCommand.cpp": {
 			"status": "migrated",
 			"count": 1,
