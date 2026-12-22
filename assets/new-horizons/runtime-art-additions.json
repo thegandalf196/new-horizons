@@ -28480,6 +28480,27 @@
         }
       ],
       "approval": "Owner-approved 2026-12-22; rendered check recorded separately."
+    },
+    {
+      "baselineArchiveSha256": "19f69a9cfb0515ce0dfb5078747d9356377469670aa8de81de08a2c5004e0d6b",
+      "baselineManifestSha256": "bdc625b29887b4d1eb3070a44f18e466da4053f729b443e40b65514490d0b298",
+      "baselineEntriesSha256": "3e212854defc93fd9c117e41c58632333ef4dcbfd67800a0224d412a70138ff7",
+      "baselineHeaderSha256": "dcf6939b3f8c077563910c4b4cc66dc0fa8a4e89a2a97ca44005ef9c7dd3b856",
+      "baselineCount": 7642,
+      "entryCount": 7643,
+      "newArchiveSha256": "8c75c9f6bf5c44f2a43a379e406ecaf62c0014bd83433fc30d5fd9822d8dc9ec",
+      "resources": [
+        "SPRITES/NH_heroChoice_arrow.png"
+      ],
+      "replacedEntries": [],
+      "perks": [],
+      "statuses": [],
+      "heroChoiceMarkerArtwork": {
+        "resources": [
+          "SPRITES/NH_heroChoice_arrow.png"
+        ]
+      },
+      "approval": "Owner-approved 2026-12-22 as rendered; rendered check recorded separately."
     }
   ]
 }

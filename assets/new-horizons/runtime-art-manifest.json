@@ -10618,6 +10618,16 @@
       "source": "Mods/new-horizons/Images/NH_hazardousBeasts_rankart_v1_expert_small.png"
     },
     {
+      "approval": "Owner-approved 2026-12-22 as rendered (approval relayed by the orchestrator); rendered check recorded separately.",
+      "family": "hero-choice-marker",
+      "origin": "Original New Horizons pixel artwork (13x14 RGBA, transparent background), drawn in the gold tones of the stock interface arrows. No third-party pixels.",
+      "resource": "SPRITES/NH_heroChoice_arrow.png",
+      "selection": "Owner-selected 2026-12-22. Marks a hero portrait with level-up choices that wait.",
+      "sha256": "246d00be8d7293a5518521dd5a16d996922a8d84c6b24ac619aef0e5e3a51f2e",
+      "size": 201,
+      "source": "Mods/new-horizons/HeroChoice/NH_heroChoice_arrow.png"
+    },
+    {
       "approval": "user-selected-runtime-art-bundle-2026-10-08; not blanket-original-archive-authorization",
       "family": "builtin-skills-perks-orders-and-ui",
       "origin": "selected-mixed-original-based-UI-and-independently-authored-icons",
