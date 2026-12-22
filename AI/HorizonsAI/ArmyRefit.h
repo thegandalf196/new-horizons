@@ -1,6 +1,7 @@
 /* Part of New Horizons. GPL-2.0-or-later; see license.txt. */
 #pragma once
 #include "../../lib/constants/EntityIdentifiers.h"
+#include <limits>
 #include <map>
 #include <optional>
 #include <set>
@@ -26,8 +27,9 @@ struct Refit
 };
 /// The exchanges that make the hero's army strongest, best first. A hero with seven weak stacks can
 /// recruit nothing, however much gold and stock wait, and under Capped Leadership a stack that
-/// is full never grows: only a better creature in its slot does.
-DLL_LINKAGE std::vector<Refit> planRefits(CCallback & cb, const CGTownInstance & town, const CGHeroInstance & hero, int reserve);
+/// is full never grows: only a better creature in its slot does. The army gains no more than `room`.
+DLL_LINKAGE std::vector<Refit> planRefits(CCallback & cb, const CGTownInstance & town, const CGHeroInstance & hero, int reserve,
+	double room = std::numeric_limits<double>::max());
 
 /// The summed gain of `planRefits` without a reserve, kept while neither army, the stock nor the
 /// treasury changed that day: every hero's plan asks for every town.
@@ -43,7 +45,11 @@ public:
 	double gain(CCallback & cb, const CGTownInstance & town, const CGHeroInstance & hero);
 };
 /// Sends the next command of the best exchange for the hero visiting `town`.
-bool refitVisitor(CCallback & cb, const CGTownInstance & town, std::set<std::pair<ObjectInstanceID,int>> & attempts, int reserve);
+bool refitVisitor(CCallback & cb, const CGTownInstance & town, std::set<std::pair<ObjectInstanceID,int>> & attempts, int reserve,
+	double room = std::numeric_limits<double>::max());
+/// The hero visiting `town` leaves its strongest stack there that the garrison has a slot for. It keeps a creature
+/// of its last one. `surplus` is what it carries too much.
+bool stationTroops(CCallback & cb, const CGTownInstance & town, std::set<std::pair<ObjectInstanceID,int>> & attempts, double surplus);
 
 struct Upgrade
 {

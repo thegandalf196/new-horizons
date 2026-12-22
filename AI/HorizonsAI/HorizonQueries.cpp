@@ -1,6 +1,7 @@
 /* Part of New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "HorizonsAI.h"
+#include "Artifacts.h"
 #include "Reinforcements.h"
 #include "RewardRows.h"
 #include "../CommandEnhancementChoice.h"
@@ -287,6 +288,8 @@ void HorizonsAI::heroExchangeStarted(ObjectInstanceID left, ObjectInstanceID rig
 			// The stronger army may reach what it could not before: everyone looks again today.
 			if(pooling) resting.clear();
 		}
+		const bool back = strategy.commands(*courier) && !strategy.commands(*receiver);
+		horizons::equip(*cb, back ? *courier : *receiver, back ? receiver : courier);
 	}
 	reply(id,0);
 }

@@ -88,10 +88,19 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 - **Computer players wage war more carefully and more often.** They attack the
   town of a weak neighbour or a hero that threatens their own, keep collectors
   further away from strong armies, and flee from a battle they cannot win.
+- **Computer players gather their troops.** Heroes that only collect and scout
+  leave their troops in the nearest town instead of losing them on the road,
+  caravans bring them to the leading hero or to a threatened town, and once the
+  towns hold enough, a second hero leads an army of its own.
+- **Computer heroes use what their towns and artifacts offer.** They visit the
+  town buildings that train them, learn new guild spells there, and hand the
+  better artifacts to the leading hero.
 - **Computer players upgrade their troops.** A hero that visits a town with the
   upgraded dwelling now has its older creatures upgraded there.
 - **Computer players build boats.** When land or a town lies across the water,
   they order a boat at a shipyard, sail there and pick up what floats by.
+  They fight for a guarded shipyard when it opens the sea, and the strongest army
+  sails itself.
 - **Computer heroes grow faster.** They seek out the experience of guards they
   can beat safely, visit Learning Stones, Arenas, windmills and similar places
   they used to pass by, and keep away from elementals that would beat them.

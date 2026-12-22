@@ -152,11 +152,16 @@ void Threats::lookAtTowns(CCallback & cb, const KnownMap & known)
 		return;
 	const auto heroes = cb.getHeroesInfo();
 	const int march = assumedMarch(1);
+	// Nobody seen is not nobody there.
+	double own = 0;
+	for(const auto * hero : heroes)
+		own = std::max(own, fieldPower(*hero));
+	const double unseen = adventureSettings().safety.unseenShare * own;
 	for(const auto * object : cb.getAllVisitableObjs())
 	{
 		const auto place = object->visitablePos();
 		const double strength = object->ID == Obj::TOWN && object->getOwner().isValidPlayer()
-			&& cb.getPlayerRelations(object->getOwner(), *cb.getPlayerID()) == PlayerRelations::ENEMIES ? strongestOf(object->getOwner()) : 0;
+			&& cb.getPlayerRelations(object->getOwner(), *cb.getPlayerID()) == PlayerRelations::ENEMIES ? std::max(unseen, strongestOf(object->getOwner())) : 0;
 		if(strength <= 0 || std::ranges::none_of(heroes, [&](const CGHeroInstance * hero) { return days(hero->visitablePos(), place) <= 2; }))
 			continue;
 		// It counts as two days away at the rim, so only heroes who keep that far from any army mind it.

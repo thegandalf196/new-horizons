@@ -7,6 +7,7 @@
 #include "RewardRows.h"
 #include "Strategy.h"
 #include "TownPlan.h"
+#include "TownVisits.h"
 #include "../../lib/callback/CCallback.h"
 #include "../../lib/IGameSettings.h"
 #include "../../lib/entities/faction/CTown.h"
@@ -178,13 +179,17 @@ RecruitChoice nextRecruit(CCallback & cb, const CGDwelling & dwelling, const CAr
 
 double reinforcementValue(CCallback & cb, const CGDwelling & dwelling, const CGHeroInstance & hero, const Strategy & strategy)
 {
-	if(const auto * town = dynamic_cast<const CGTownInstance *>(&dwelling); town && !town->getGarrisonHero())
+	const auto * town = dynamic_cast<const CGTownInstance *>(&dwelling);
+	const double room = town ? strategy.troopRoom(cb, hero) : 0;
+	if(room < 0)
+		return 0;
+	if(town && !town->getGarrisonHero())
 	{
 		double gain = strategy.refitGain(cb, *town, hero);
 		if(const auto delivery = planDelivery(*town, hero, cb.getCalendar().getCurrentDay()))
 			gain = std::max(gain, delivery->value);
 		if(gain > 0)
-			return std::min(6000.0, gain);
+			return std::min({6000.0, room, gain});
 	}
 	// A visit may refill an empty external dwelling. Never create stock here.
 	// The server grant must arrive before recruitAt can spend real resources.
@@ -404,7 +409,11 @@ bool developTowns(CCallback & cb, std::set<std::pair<ObjectInstanceID,int>> & at
 		const int troopReserve = threatened ? 0 : kept;
 		if(threatened && recruitAt(cb,*town,*town->getUpperArmy(),attempts,-1,0)) return true;
 		if(!needs.exposed.contains(town->id) && hire(cb,*town,attempts,troopReserve)) return true;
-		if(const auto * visitor = town->getVisitingHero(); visitor && !town->getGarrisonHero() && town->stacksCount()
+		const auto * guest = town->getVisitingHero();
+		const auto escort = guest ? needs.escorts.find(guest->id) : needs.escorts.end();
+		const bool supplied = escort == needs.escorts.end();
+		if(!supplied && escort->second < 0 && !needs.exposed.contains(town->id) && !threatened && stationTroops(cb,*town,attempts,-escort->second)) return true;
+		if(const auto * visitor = guest; visitor && supplied && !town->getGarrisonHero() && town->stacksCount()
 			&& attempts.emplace(town->id,-2).second)
 		{
 			if(const auto delivery = planDelivery(*town,*visitor,cb.getCalendar().getCurrentDay()))
@@ -417,10 +426,13 @@ bool developTowns(CCallback & cb, std::set<std::pair<ObjectInstanceID,int>> & at
 		if(!attempts.contains({town->id,-3}) && tradeForBuilding(cb,*town,reserve,attempts,ledger)) return true;
 		// Build before recruiting: recruitment would otherwise spend the gold of every hall upgrade.
 		if(build(cb,*town,attempts,reserve,ledger,needs.harbours.contains(town->id))) return true;
-		const CArmedInstance * destination = town->getVisitingHero();
+		const CArmedInstance * destination = supplied ? guest : nullptr;
 		if(!destination) destination = town->getUpperArmy();
 		if(destination && recruitAt(cb,*town,*destination,attempts,-1,troopReserve)) return true;
-		if(refitVisitor(cb,*town,attempts,troopReserve) || upgradeVisitor(cb,*town,attempts,troopReserve)) return true;
+		if(supplied || escort->second > 0)
+			if(refitVisitor(cb,*town,attempts,troopReserve,supplied ? std::numeric_limits<double>::max() : escort->second)) return true;
+		if(supplied && upgradeVisitor(cb,*town,attempts,troopReserve)) return true;
+		if(useBuilding(cb,*town,attempts)) return true;
 		if(const auto * visitor = town->getVisitingHero(); visitor && visitor->getOwner() == town->getOwner()
 			&& buySupportMachine(cb, *town, *visitor, attempts, reserve)) return true;
 	}

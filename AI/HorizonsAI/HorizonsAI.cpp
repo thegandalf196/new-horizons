@@ -1,6 +1,8 @@
 /* Part of New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "HorizonsAI.h"
+#include "Artifacts.h"
+#include "Caravans.h"
 #include "GuardForecast.h"
 #include "KingdomReport.h"
 #include "Reinforcements.h"
@@ -219,7 +221,7 @@ void HorizonsAI::heroMoved(const TryMoveHero & move, bool)
 	const auto from = hero->convertToVisitablePos(move.start);
 	const auto to = hero->visitablePos();
 	campaigns[move.id].crossed.emplace(from,to);
-	logAi->debug("HorizonsAI traversed player %s day %d hero %d from %s to %s",
+	logAi->trace("HorizonsAI traversed player %s day %d hero %d from %s to %s",
 		playerID.toString(),cb->getCalendar().getCurrentDay(),move.id.getNum(),from.toString(),to.toString());
 }
 
@@ -296,9 +298,31 @@ bool HorizonsAI::developTowns()
 	for(const auto & voyage : strategy.voyages())
 		if(!voyage.built && voyage.boat == ObjectInstanceID::NONE)
 			needs.harbours.insert(voyage.yard);
-	if(horizons::developTowns(*cb, townAttempts, spending(), needs, ledger))
+	for(const auto * town : towns)
+		if(const auto * visitor = town->getVisitingHero(); visitor && !strategy.commands(*visitor))
+			needs.escorts.emplace(visitor->id, strategy.troopRoom(*cb, *visitor));
+	if(horizons::developTowns(*cb, townAttempts, spending(), needs, ledger) || shareArtifacts()
+		|| horizons::sendCaravan(*cb, strategy, townAttempts, spending() == horizons::Spending::GROWTH ? horizons::hallReserve(*cb, ledger) : 0))
 		return true;
 	settledTowns = townOutlook();
+	return false;
+}
+
+bool HorizonsAI::shareArtifacts()
+{
+	for(const auto * hero : cb->getHeroesInfo())
+		if(!hero->artifactsInBackpack.empty() && townAttempts.emplace(hero->id, -9).second && horizons::equip(*cb, *hero, nullptr))
+			return true;
+	for(const auto * town : cb->getTownsInfo())
+	{
+		const auto * guest = town->getVisitingHero();
+		const auto * resident = town->getGarrisonHero();
+		if(!guest || !resident || guest->getOwner() != playerID)
+			continue;
+		const auto * wearer = resident->id == strategy.leader() || horizons::poolsInto(*guest, *resident) ? resident : guest;
+		if(townAttempts.emplace(town->id, -9).second && horizons::equip(*cb, *wearer, wearer == guest ? resident : guest))
+			return true;
+	}
 	return false;
 }
 
@@ -366,17 +390,26 @@ bool HorizonsAI::commandHero()
 	// A hero that cannot pay for a straight step on a road is done for the day.
 	static const int cheapestStep = newHorizonsMovement::stepCost(false, true, false, true, false, false, true);
 	const auto heroes = cb->getHeroesInfo();
-	double fieldStrength = 0;
+	// A hero's strength is looked up in many rules: ask for each once.
+	double fieldStrength = 0, reserveStrength = -1;
+	const CGHeroInstance * reserve = nullptr;
 	for(const auto * hero : heroes)
+	{
+		const auto strength = static_cast<double>(hero->getTotalStrength());
 		if(!hero->isGarrisoned() && !horizons::governorAtHome(*hero))
-			fieldStrength = std::max(fieldStrength,static_cast<double>(hero->getTotalStrength()));
+			fieldStrength = std::max(fieldStrength, strength);
+		if(strength > reserveStrength)
+		{
+			reserveStrength = strength;
+			reserve = hero;
+		}
+	}
 	// A spare governor may accumulate several weeks of recruits. Keep a
 	// comparable field army in charge, but let a substantially stronger
 	// reserve lead a campaign while its former commander can handle raids.
-	const auto reserve = std::ranges::max_element(heroes,{},&CGHeroInstance::getTotalStrength);
 	for(const auto * hero : heroes)
 	{
-		const bool mobilize = hero == *reserve && hero->getTotalStrength() > 1.5 * fieldStrength;
+		const bool mobilize = hero == reserve && reserveStrength > 1.5 * fieldStrength;
 		if(hero->isGarrisoned())
 		{
 			const auto * town = hero->getVisitedTown();
@@ -393,7 +426,7 @@ bool HorizonsAI::commandHero()
 		pooling = (route && route->handover) || (!horizons::keepsHome(*cb, *hero) && gatherForGoal(*hero));
 		if(!route)
 		{
-			logAi->debug("HorizonsAI hero %d rests with %d movement: nothing worth a move", hero->id.getNum(), hero->movementPointsRemaining());
+			logAi->trace("HorizonsAI hero %d rests with %d movement: nothing worth a move", hero->id.getNum(), hero->movementPointsRemaining());
 			resting.insert(hero->id);
 			continue;
 		}
@@ -412,7 +445,7 @@ void HorizonsAI::dispatch(const CGHeroInstance & hero)
 	std::vector<int3> path;
 	for(const auto & tile : route->steps)
 		path.push_back(hero.convertFromVisitablePos(tile));
-	logAi->debug("HorizonsAI hero %d objective %d at %s, utility %f estimated loss %llu",
+	logAi->trace("HorizonsAI hero %d objective %d at %s, utility %f estimated loss %llu",
 		hero.id.getNum(), route->objective.object.getNum(), route->objective.tile.toString(), route->utility, route->loss);
 	sent.reset();
 	if(route->spell != SpellID::NONE)
@@ -519,12 +552,10 @@ bool HorizonsAI::launchBoat()
 {
 	for(const auto & voyage : strategy.voyages())
 	{
-		if(strategy.boatWorth(*cb, voyage.yard) <= 0)
-			continue;
 		const auto * yard = cb->getObj(voyage.yard, false);
 		const auto heroes = cb->getHeroesInfo();
 		const bool manned = yard && std::ranges::any_of(heroes, [&](const CGHeroInstance * hero)
-			{ return !hero->isGarrisoned() && hero->visitablePos() == yard->visitablePos(); });
+			{ return !hero->isGarrisoned() && hero->visitablePos() == yard->visitablePos() && strategy.boatWorth(*cb, *hero, voyage.yard) > 0; });
 		if(!manned || !townAttempts.emplace(voyage.yard,-7).second)
 			continue;
 		logAi->debug("HorizonsAI player %s day %d builds a boat at %s, worth %.0f", playerID.toString(), cb->getCalendar().getCurrentDay(),

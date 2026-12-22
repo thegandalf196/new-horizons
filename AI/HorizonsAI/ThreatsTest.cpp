@@ -193,7 +193,7 @@ TEST_F(HorizonsThreats, theNearestSufficientArmyIsCalledToAThreatenedTown)
 
 /// Red's only town stands empty at (20,20) with one weak hero beside it, and a much stronger blue
 /// army is walking towards it. It needs two days, so nothing is in its reach next turn.
-TEST_F(HorizonsThreats, theLastTownIsNeverLeftWhileAnEnemyInSightCanReachIt)
+TEST_F(HorizonsThreats, theLastTownIsLeftOnlyUntilTheEveningWhileAnEnemyInSightCanReachIt)
 {
 	TinyH3M::TinyH3MBuilder scenario(EMapFormat::SOD);
 	scenario.size(72, false).playerActive(red).playerActive(blue)
@@ -206,7 +206,7 @@ TEST_F(HorizonsThreats, theLastTownIsNeverLeftWhileAnEnemyInSightCanReachIt)
 	auto * hero = findHeroByOwner(red);
 	auto * town = findFirst<CGTownInstance>();
 	if(!town->getVisitingHero()) town->setVisitingHero(hero);
-	hero->setMovementPoints(2000);
+	hero->setMovementPoints(100);
 	const auto cb = makeCallback(red);
 	horizons::Strategy strategy;
 	strategy.reconsider(*cb);
@@ -214,7 +214,12 @@ TEST_F(HorizonsThreats, theLastTownIsNeverLeftWhileAnEnemyInSightCanReachIt)
 	const auto & invasions = strategy.threats().invasions();
 	ASSERT_EQ(invasions.count(town->id), 1u);
 	EXPECT_EQ(invasions.at(town->id).defender, hero->id) << "too weak to hold it, but the only one there is";
-	EXPECT_FALSE(horizons::planAdventure(*cb, *hero, {}, strategy)) << "it stays, whatever lies outside";
+	EXPECT_FALSE(horizons::planAdventure(*cb, *hero, {}, strategy)) << "it would be away over night";
+	hero->setMovementPoints(2000);
+	strategy.forgetRoutes();
+	const auto errand = horizons::planAdventure(*cb, *hero, {}, strategy);
+	ASSERT_TRUE(errand) << "it is back by the evening";
+	EXPECT_EQ(errand->objective.object, findObjectAt({17, 26, 0})->id);
 }
 
 TEST_F(HorizonsThreats, theLastTownCallsItsHeroBack)

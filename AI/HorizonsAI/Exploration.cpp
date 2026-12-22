@@ -93,6 +93,8 @@ std::optional<Frontier> exploreFrontiers(CCallback & cb, const CGHeroInstance & 
 	const auto size = cb.getMapSize();
 	const auto here = hero.visitablePos();
 	const int radius = hero.getSightRadius();
+	// Nobody knows what waits beyond the fog: an escort does not carry an army into it for a look around.
+	const double risk = strategy.commands(hero) ? 0 : settings.armyRisk * hero.getArmyStrength();
 	std::optional<Frontier> best;
 	// Prefer this level on a tie. Known gates may connect to unexplored land
 	// beyond an already revealed exit, even when this level is fully mapped.
@@ -108,7 +110,7 @@ std::optional<Frontier> exploreFrontiers(CCallback & cb, const CGHeroInstance & 
 					|| node->accessible != EPathAccessibility::ACCESSIBLE || !cb.isVisible(pos))
 					continue;
 				const int hidden = hiddenSamples(cb, pos, radius);
-				const double score = hidden ? (sample * hidden + strategy.leadWorth(pos, radius)) / (0.6 + node->cost) : 0;
+				const double score = hidden ? (sample * hidden + strategy.leadWorth(pos, radius) - risk) / (0.6 + node->cost) : 0;
 				const Destination goal{ObjectInstanceID::NONE, pos};
 				if(score <= (best ? best->score : 0) || campaign.exhausted.contains(goal))
 					continue;

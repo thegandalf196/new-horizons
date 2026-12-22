@@ -69,6 +69,7 @@ DLL_LINKAGE bool developTowns(CCallback & cb, std::set<std::pair<ObjectInstanceI
 struct TownNeeds
 {
 	std::set<ObjectInstanceID> besieged, exposed, harbours;
+	std::map<ObjectInstanceID,double> escorts; ///< visiting heroes that carry only a small army, with the room left in it
 };
 bool developTowns(CCallback & cb, std::set<std::pair<ObjectInstanceID,int>> & attempts, Spending spending,
 	const TownNeeds & needs, TownLedger & ledger);

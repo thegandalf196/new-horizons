@@ -59,6 +59,11 @@ AdventureSettings::AdventureSettings(const JsonNode & node)
 	heroes.seatWorth = tavern["seatWorth"].Float();
 	heroes.goldWorth = tavern["goldWorth"].Float();
 	heroes.commandWorth = tavern["commandWorth"].Float();
+	heroes.escortArmy = tavern["escortArmy"].Float();
+	heroes.escortTroops = tavern["escortTroops"].Float();
+	heroes.secondArmy = tavern["secondArmy"].Float();
+	heroes.stationShare = tavern["stationShare"].Float();
+	heroes.artifactShare = tavern["artifactShare"].Float();
 	const auto & caution = node["safety"];
 	safety.reachMargin = caution["reachMargin"].Float();
 	safety.escortReach = caution["escortReach"].Float();
@@ -66,6 +71,8 @@ AdventureSettings::AdventureSettings(const JsonNode & node)
 	safety.fleeRatio = caution["fleeRatio"].Float();
 	safety.fleeLevel = static_cast<int>(caution["fleeLevel"].Integer());
 	safety.hireDays = caution["hireDays"].Float();
+	safety.unseenShare = caution["unseenShare"].Float();
+	safety.homeDays = caution["homeDays"].Float();
 	safety.townReach = caution["townReach"].Float();
 	safety.boldScore = caution["boldScore"].Float();
 	const auto & war = node["attacks"];
@@ -75,11 +82,25 @@ AdventureSettings::AdventureSettings(const JsonNode & node)
 	const auto & sea = node["boats"];
 	boats.fleet = static_cast<int>(sea["fleet"].Integer());
 	boats.nearby = static_cast<int>(sea["nearby"].Integer());
+	boats.reserved = static_cast<int>(sea["reserved"].Integer());
 	boats.escortShare = sea["escortShare"].Float();
+	const auto & road = node["caravans"];
+	caravans.minimumStrength = road["minimumStrength"].Float();
+	caravans.maximumDays = static_cast<int>(road["maximumDays"].Integer());
+	caravans.detour = road["detour"].Float();
+	for(const auto & [name, worth] : node["projects"].Struct())
+		projects.emplace(name, worth.Float());
+	const auto & schooling = node["visits"];
+	visits.primaryPoint = schooling["primaryPoint"].Float();
+	visits.training = schooling["training"].Float();
+	visits.blessing = schooling["blessing"].Float();
+	visits.spellPoint = schooling["spellPoint"].Float();
+	visits.spellLevel = schooling["spellLevel"].Float();
 	const auto & scouting = node["exploration"];
 	exploration.sample = scouting["sample"].Float();
 	exploration.townlessFactor = scouting["townlessFactor"].Float();
 	exploration.tile = scouting["tile"].Float();
+	exploration.armyRisk = scouting["armyRisk"].Float();
 }
 
 int HeroSettings::target(int day, int towns) const

@@ -70,6 +70,8 @@ class HorizonsAI final : public CAdventureAI
 	/// What the towns' decisions rest on: treasury, garrisons and the heroes standing in them.
 	std::vector<int64_t> townOutlook() const;
 	bool developTowns();
+	/// Has a hero put on what it carries about, and what a hero in the same town can spare it.
+	bool shareArtifacts();
 	void dispatch(const CGHeroInstance & hero);
 	bool landTraveler();
 	/// Orders a boat where a hero stands in the yard that is worth one, or in an own town with a shipyard.

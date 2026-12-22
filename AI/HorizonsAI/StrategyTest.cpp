@@ -6,6 +6,7 @@
 #include "RewardRows.h"
 #include "Strategy.h"
 #include "Voyages.h"
+#include "../../test/mock/GameHandlerTestServer.h"
 #include "../../test/mock/TinyMapGameTest.h"
 #include "../../lib/GameLibrary.h"
 #include "../../lib/callback/CCallback.h"
@@ -15,6 +16,7 @@
 #include "../../lib/mapObjects/IObjectInterface.h"
 #include "../../lib/mapping/TerrainTile.h"
 #include "../../lib/networkPacks/PacksForClient.h"
+#include "../../server/CGameHandler.h"
 
 namespace
 {
@@ -355,13 +357,15 @@ TEST_F(HorizonsCappedRefit, theVisitorsTroopsAreUpgradedWhereItsTownTrainsBetter
 class HorizonsVoyage : public HorizonsStrategy
 {
 protected:
-	std::shared_ptr<CCallback> startAtTheCoast()
+	std::shared_ptr<CCallback> startAtTheCoast(bool scoutAcross = false)
 	{
 		TinyH3M::TinyH3MBuilder scenario(EMapFormat::SOD);
 		scenario.size(36, false).playerActive(player).playerActive(PlayerColor(1))
 			.town({12, 10, 0}, FactionID::CASTLE, player).townGarrison({})
 			.hero({12, 10, 0}, HeroTypeID(0), player).heroGarrison({{CreatureID::ARCHER, 50}})
 			.town({30, 20, 0}, FactionID::CASTLE, PlayerColor(1)).townGarrison({});
+		if(scoutAcross)
+			scenario.hero({28, 25, 0}, HeroTypeID(1), player).heroGarrison({{CreatureID::ARCHER, 1}});
 		startWithMap(std::move(scenario));
 		for(int y = 0; y < 36; ++y)
 			for(int x = 14; x < 20; ++x)
@@ -393,7 +397,81 @@ TEST_F(HorizonsVoyage, aTownAcrossTheWaterNeedsABoatFromTheYardThatReachesIt)
 	ASSERT_NE(goal, nullptr);
 	EXPECT_EQ(goal->status, Goal::Status::NEEDS_BOAT);
 	EXPECT_EQ(goal->awaited, town->id.getNum());
-	EXPECT_GT(strategy.boatWorth(*cb, town->id), 0);
+	const auto & hero = *cb->getHeroesInfo().front();
+	EXPECT_GT(strategy.boatWorth(*cb, hero, town->id), 0);
 	grantResources(player, GameResID::WOOD, -cb->getResourceAmount(GameResID::WOOD));
-	EXPECT_EQ(strategy.boatWorth(*cb, town->id), 0) << "no wood to build it with";
+	EXPECT_EQ(strategy.boatWorth(*cb, hero, town->id), 0) << "no wood to build it with";
+}
+
+TEST_F(HorizonsVoyage, aScoutAshoreLeavesTheLandWorthAVoyageForTheArmy)
+{
+	const auto cb = startAtTheCoast(true);
+	auto * town = gameState()->getTown(cb->getTownsInfo().front()->id);
+	town->addBuilding(BuildingID::SHIPYARD);
+	Strategy strategy;
+	strategy.reconsider(*cb);
+	ASSERT_FALSE(strategy.voyages().empty());
+	const auto & voyage = strategy.voyages().front();
+	EXPECT_FALSE(voyage.coasts.empty()) << "the scout is there, the army is not";
+	EXPECT_GT(voyage.worth, voyage.scouting) << "another scout has nothing to add";
+	const auto heroes = cb->getHeroesInfo();
+	ASSERT_EQ(heroes.size(), 2u);
+	const auto [scout, army] = std::ranges::minmax(heroes, {}, [](const CGHeroInstance * hero) { return hero->getArmyStrength(); });
+	EXPECT_GT(strategy.boatWorth(*cb, *army, town->id), strategy.boatWorth(*cb, *scout, town->id));
+	EXPECT_EQ(strategy.landingCost(*army, town->visitablePos()), 0) << "it is not at sea";
+}
+
+TEST_F(HorizonsVoyage, onlyABoatAtItsOwnShoreSavesTheYardAnother)
+{
+	const auto cb = startAtTheCoast(true);
+	auto * town = gameState()->getTown(cb->getTownsInfo().front()->id);
+	town->addBuilding(BuildingID::SHIPYARD);
+	GameHandlerTestServer server(gameState(), player);
+	CGameHandler handler(server, gameState());
+	const auto heroes = cb->getHeroesInfo();
+	ASSERT_EQ(heroes.size(), 2u);
+	const auto [scout, army] = std::ranges::minmax(heroes, {}, [](const CGHeroInstance * hero) { return hero->getArmyStrength(); });
+
+	handler.createBoat({19, 9, 0}, BoatId::CASTLE, player);
+	Strategy strategy;
+	strategy.reconsider(*cb);
+	ASSERT_FALSE(strategy.voyages().empty());
+	EXPECT_EQ(strategy.voyages().front().boat, ObjectInstanceID::NONE) << "nobody at the yard gets to the far shore";
+	EXPECT_GT(strategy.boatWorth(*cb, *army, town->id), 0);
+
+	handler.createBoat({14, 9, 0}, BoatId::CASTLE, player);
+	strategy.reconsider(*cb);
+	ASSERT_FALSE(strategy.voyages().empty());
+	const auto waiting = strategy.voyages().front().boat;
+	ASSERT_NE(waiting, ObjectInstanceID::NONE);
+	EXPECT_EQ(strategy.boatWorth(*cb, *army, town->id), 0) << "one waits already";
+	EXPECT_GT(strategy.boardingWorth(*army, waiting), 0);
+	EXPECT_EQ(strategy.boardingWorth(*scout, waiting), 0) << "the army is near enough to sail itself";
+}
+
+TEST_F(HorizonsStrategy, aGuardBeforeTheOnlyShipyardIsWorthTheVoyage)
+{
+	auto scenario = field(400);
+	scenario.monster(door, CreatureID::ARCHER, 30).town({33, 20, 0}, FactionID::CASTLE, PlayerColor(1)).townGarrison({});
+	const auto cb = startWalled(std::move(scenario));
+	for(int y = 0; y < 36; ++y)
+		for(int x = 22; x < 28; ++x)
+			map()->getTile(int3(x, y, 0)).terrainType = ETerrainId::WATER;
+	Strategy strategy;
+	strategy.reconsider(*cb);
+	const auto * guard = strategy.goalFor(findObjectAt(door)->id);
+	ASSERT_NE(guard, nullptr);
+	const double withoutYard = guard->value;
+
+	GameHandlerTestServer server(gameState(), player);
+	CGameHandler handler(server, gameState());
+	NewObject placed;
+	placed.newObject = handler.createNewObject({21, 10, 0}, Obj::SHIPYARD, MapObjectSubID(0));
+	placed.initiator = player;
+	gameState()->apply(placed);
+	strategy.reconsider(*cb);
+	guard = strategy.goalFor(findObjectAt(door)->id);
+	ASSERT_NE(guard, nullptr);
+	EXPECT_GT(guard->value, 2 * withoutYard) << "a town lies across the water";
+	EXPECT_TRUE(strategy.voyages().empty()) << "nobody gets to the yard yet";
 }

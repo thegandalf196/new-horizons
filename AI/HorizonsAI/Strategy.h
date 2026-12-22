@@ -47,6 +47,7 @@ struct Goal
 	double held = 0;     ///< the carrier's power now
 	ObjectInstanceID carrier;
 	int awaited = -1;
+	int3 key = int3(-1); ///< where the tent that opens the lock stands, once seen
 	bool overdue = false; ///< accepted, if at all, only because it was refused for so long
 	bool operator==(const Goal &) const = default;
 };
@@ -97,6 +98,13 @@ public:
 	/// experience counts in full for this hero and at a share for the others.
 	ObjectInstanceID leader() const { return leading; }
 	double experienceWorth(const CGHeroInstance & hero) const;
+	/// Whether this is the leading hero, the strongest one or the one appointed to a second army.
+	bool commands(const CGHeroInstance & hero) const;
+	/// How much more army this hero should carry: without limit for the leading and the strongest one. Below
+	/// zero it carries too much about, and leaves so much in a town.
+	double troopRoom(CCallback & cb, const CGHeroInstance & hero) const;
+	/// Worth of leaving what it carries too much in this town.
+	double stationWorth(CCallback & cb, const CGHeroInstance & hero, const CGTownInstance & town) const;
 	/// How far around an enemy this hero does not end its day, in days of the enemy's assumed walking.
 	double caution(const CGHeroInstance & hero) const;
 	/// Worth of looking around from this tile: a foreign town seen across unexplored land nearby.
@@ -109,9 +117,12 @@ public:
 	double threatWorth(CCallback & cb, ObjectInstanceID enemy) const;
 	/// Boats worth building, and what the one at this yard opens beyond its price; 0 when it is not wanted or affordable.
 	const std::vector<Voyage> & voyages() const { return crossings; }
-	double boatWorth(CCallback & cb, ObjectInstanceID yard) const;
+	double boatWorth(CCallback & cb, const CGHeroInstance & hero, ObjectInstanceID yard) const;
 	/// What going aboard this empty boat opens; most of it for the army that can take what lies ahead.
 	double boardingWorth(const CGHeroInstance & hero, ObjectInstanceID boat) const;
+	/// What a hero at sea gives up by going ashore at this tile: all that the voyage still opens where the land is
+	/// already open to the player's strongest army, nothing on a coast that the voyage was for.
+	double landingCost(const CGHeroInstance & hero, const int3 & shore) const;
 	/// Why a hero with nothing worth a move waits: the most valuable goal out of reach.
 	const Goal * obstacle() const;
 
@@ -124,10 +135,13 @@ private:
 	std::vector<Goal> wanted;
 	std::map<ObjectInstanceID,Refusal> refused;
 	ObjectInstanceID leading, strong; ///< the largest command and the strongest army
+	ObjectInstanceID second; ///< leads a second army once the towns hold enough troops the first one has no room for
 	int savings = 0;
 	std::map<int,double> keys;
 	std::map<int3,double> leads; ///< edge of the land the player reaches -> worth of what lies across the fog
 	std::vector<Voyage> crossings;
+	std::vector<bool> beachhead; ///< by tile: land the strongest army or a town of the player gets to
+	double passageWorth(const CGHeroInstance & hero, const Voyage & voyage) const;
 	std::optional<Gathering> gather;
 	KnownMap known{int3(0, 0, 0)};
 	Threats danger;
@@ -139,6 +153,9 @@ private:
 	/// Whether the goal was refused for so long that the expected guard decides, not the largest possible one.
 	bool overdue(CCallback & cb, ObjectInstanceID target) const;
 	void followLeads(CCallback & cb, const Regions & regions, const std::vector<const CGObjectInstance *> & visible, std::vector<double> & worth);
+	void priceKeys(CCallback & cb, const Regions & regions, const std::vector<const CGObjectInstance *> & visible, std::vector<double> & worth);
+	void appointSecond(CCallback & cb, const std::vector<const CGHeroInstance *> & heroes);
+	void planCrossings(CCallback & cb, const Regions & regions, std::vector<double> & worth, const CGHeroInstance * carrier, double power);
 	void remember(CCallback & cb);
 	void planDefence(CCallback & cb);
 	void planGathering(CCallback & cb);

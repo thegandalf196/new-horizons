@@ -64,8 +64,9 @@ std::string describe(const Goal & goal)
 {
 	const char * kind = goal.kind == Goal::Kind::TAKE_TOWN ? "take-town" : goal.kind == Goal::Kind::HOLD_TOWN ? "hold-town"
 		: goal.kind == Goal::Kind::DEFEAT_HERO ? "defeat-hero" : "open-blocker";
-	return boost::str(boost::format("%s %d at %s worth %.0f needs %.0f holds %.0f carrier %d awaits %d: %s")
+	const auto text = boost::str(boost::format("%s %d at %s worth %.0f needs %.0f holds %.0f carrier %d awaits %d: %s")
 		% kind % goal.target.getNum() % goal.tile.toString() % goal.value % goal.required % goal.held % goal.carrier.getNum() % goal.awaited % reason(goal));
+	return goal.status != Goal::Status::NEEDS_KEY || goal.awaited < 0 ? text : text + (goal.key.isValid() ? ", tent at " + goal.key.toString() : ", tent not seen");
 }
 
 bool Strategy::within(const Goal & goal, double power)
@@ -102,10 +103,51 @@ double Strategy::experienceWorth(const CGHeroInstance & hero) const
 	return settings.experiencePoint * (hero.id == leading ? 1 : settings.escortExperience);
 }
 
+bool Strategy::commands(const CGHeroInstance & hero) const
+{
+	return hero.id == leading || hero.id == strong || hero.id == second;
+}
+
+void Strategy::appointSecond(CCallback & cb, const std::vector<const CGHeroInstance *> & heroes)
+{
+	second = ObjectInstanceID::NONE;
+	const auto * strongest = cb.getHero(strong);
+	if(!strongest || leading != strong)
+		return;
+	double reserve = 0;
+	for(const auto * town : cb.getTownsInfo())
+		if(!town->getGarrisonHero())
+			reserve += static_cast<double>(town->getArmyStrength());
+	const CGHeroInstance * best = nullptr;
+	for(const auto * hero : heroes)
+		if(!hero->isGarrisoned() && hero != strongest && (!best || poolsInto(*best, *hero)))
+			best = hero;
+	// Its own army counts, so that it does not lose the command by taking the troops over.
+	if(best && reserve + fieldStrength(*best) >= adventureSettings().heroes.secondArmy * fieldStrength(*strongest))
+		second = best->id;
+}
+
+double Strategy::troopRoom(CCallback & cb, const CGHeroInstance & hero) const
+{
+	const auto * strongest = cb.getHero(strong);
+	if(!strongest || commands(hero))
+		return std::numeric_limits<double>::max();
+	const auto & settings = adventureSettings().heroes;
+	return std::max(settings.escortTroops, settings.escortArmy * fieldStrength(*strongest)) - fieldStrength(hero);
+}
+
+double Strategy::stationWorth(CCallback & cb, const CGHeroInstance & hero, const CGTownInstance & town) const
+{
+	const double room = troopRoom(cb, hero);
+	if(room >= 0 || town.getGarrisonHero() || danger.exposes(town, 2))
+		return 0;
+	return std::min(6000.0, -room * adventureSettings().heroes.stationShare);
+}
+
 double Strategy::caution(const CGHeroInstance & hero) const
 {
 	const auto & safety = adventureSettings().safety;
-	return hero.id == leading || hero.id == strong ? safety.reachMargin : safety.escortReach;
+	return commands(hero) ? safety.reachMargin : safety.escortReach;
 }
 
 double Strategy::leadWorth(const int3 & tile, int sight) const
@@ -143,22 +185,38 @@ double Strategy::threatWorth(CCallback & cb, ObjectInstanceID enemy) const
 	return worth;
 }
 
+double Strategy::passageWorth(const CGHeroInstance & hero, const Voyage & voyage) const
+{
+	return commands(hero) ? voyage.worth : adventureSettings().boats.escortShare * voyage.scouting;
+}
+
 double Strategy::boardingWorth(const CGHeroInstance & hero, ObjectInstanceID boat) const
 {
 	const auto found = std::ranges::find(crossings, boat, &Voyage::boat);
-	return found == crossings.end() ? 0
-		: found->worth * (hero.id == strong || hero.id == leading ? 1 : adventureSettings().boats.escortShare);
+	return found == crossings.end() || ((found->crewed || found->reserved) && !commands(hero)) ? 0 : passageWorth(hero, *found);
 }
 
-double Strategy::boatWorth(CCallback & cb, ObjectInstanceID yard) const
+double Strategy::landingCost(const CGHeroInstance & hero, const int3 & shore) const
+{
+	const auto here = hero.visitablePos();
+	if(!hero.inBoat() || !known.contains(here) || !known.contains(shore) || !beachhead[known.index(shore)])
+		return 0;
+	const auto found = std::ranges::find_if(crossings, [&](const Voyage & voyage) { return voyage.water[known.index(here)]; });
+	return found == crossings.end() ? 0 : passageWorth(hero, *found);
+}
+
+double Strategy::boatWorth(CCallback & cb, const CGHeroInstance & hero, ObjectInstanceID yard) const
 {
 	const auto found = std::ranges::find(crossings, yard, &Voyage::yard);
-	const auto * shipyard = found == crossings.end() || found->boat != ObjectInstanceID::NONE || !found->built ? nullptr : yardAt(cb, yard);
+	const auto * shipyard = found == crossings.end() || found->boat != ObjectInstanceID::NONE || !found->built
+		|| ((found->crewed || found->reserved) && !commands(hero)) ? nullptr : yardAt(cb, yard);
 	if(!shipyard)
 		return 0;
 	ResourceSet price;
 	shipyard->getBoatCost(price);
-	return affords(cb, price) ? std::max(0.0, found->worth - adventureSettings().heroes.goldWorth * price[GameResID::GOLD]) : 0;
+	// The army idle at the shore costs more than the purchase the player is saving for.
+	const bool payable = commands(hero) ? cb.getResourceAmount().canAfford(price) : affords(cb, price);
+	return payable ? std::max(0.0, passageWorth(hero, *found) - adventureSettings().heroes.goldWorth * price[GameResID::GOLD]) : 0;
 }
 
 const Goal * Strategy::obstacle() const
@@ -259,6 +317,63 @@ void Strategy::followLeads(CCallback & cb, const Regions & regions, const std::v
 	}
 }
 
+/// What the locks at the edge of the reached land keep shut makes the land with their tents worth opening.
+void Strategy::priceKeys(CCallback & cb, const Regions & regions, const std::vector<const CGObjectInstance *> & visible, std::vector<double> & worth)
+{
+	keys.clear();
+	const auto * player = cb.getPlayerState(*cb.getPlayerID());
+	for(const int exit : regions.exits())
+	{
+		const auto * lock = cb.getObj(regions.areas()[exit].blocker, false);
+		const auto key = lock ? keyOf(*lock) : std::nullopt;
+		if(key && !player->wasKeymasterVisited(MapObjectSubID(*key)))
+			keys[*key] = std::max(keys[*key], exitWorth(regions, worth, exit));
+	}
+	for(const auto * tent : visible)
+		if(const int area = tent->ID == Obj::KEYMASTER ? regions.areaAt(tent->visitablePos()) : -1; area >= 0)
+			worth[area] += keyWorth(*tent);
+}
+
+void Strategy::planCrossings(CCallback & cb, const Regions & regions, std::vector<double> & worth, const CGHeroInstance * carrier, double power)
+{
+	std::vector<int3> starts;
+	for(const auto * town : cb.getTownsInfo())
+		starts.push_back(town->visitablePos());
+	if(carrier)
+		starts.push_back(carrier->visitablePos());
+	Expedition army{regions.walkable(starts), [&](ObjectInstanceID id)
+	{
+		const auto * blocker = cb.getObj(id, false);
+		if(!blocker || !carrier)
+			return false;
+		if(const auto key = keyOf(*blocker))
+			return cb.getPlayerState(*cb.getPlayerID())->wasKeymasterVisited(MapObjectSubID(*key));
+		return blocker->ID != Obj::QUEST_GUARD && power >= adventureSettings().goals.expectedMargin * assessOpposition(*blocker, *carrier, cb).expected;
+	}};
+	crossings = planVoyages(cb, known, regions, worth, leads, army);
+	// A guard in front of a yard keeps the sea shut, unless another yard leads there already.
+	std::map<int,double> seas;
+	for(const auto & voyage : crossings)
+		if(voyage.shut >= 0 && std::ranges::none_of(crossings, [&](const Voyage & other) { return other.shut < 0 && other.water[known.index(voyage.launch)]; }))
+			seas[voyage.shut] = std::max(seas[voyage.shut], voyage.worth);
+	for(const auto & [area, value] : seas)
+		worth[area] += value;
+	std::erase_if(crossings, [](const Voyage & voyage) { return voyage.shut >= 0; });
+	if(carrier && !carrier->inBoat())
+		for(auto & voyage : crossings)
+			voyage.reserved = voyage.worth > 0 && carrier->visitablePos().z == voyage.launch.z
+				&& carrier->visitablePos().dist2d(voyage.launch) <= adventureSettings().boats.reserved;
+	beachhead.assign(known.tiles.size(), false);
+	if(crossings.empty())
+		return;
+	int3 tile;
+	for(tile.z = 0; tile.z < known.size.z; ++tile.z)
+		for(tile.y = 0; tile.y < known.size.y; ++tile.y)
+			for(tile.x = 0; tile.x < known.size.x; ++tile.x)
+				if(const int area = regions.areaAt(tile); area >= 0)
+					beachhead[known.index(tile)] = army.reached[area];
+}
+
 /// An army at the limit of its hero's command stops growing, so waiting on stops helping.
 bool Strategy::overdue(CCallback & cb, ObjectInstanceID target) const
 {
@@ -292,18 +407,19 @@ void Strategy::reconsider(CCallback & cb)
 		if(!hero->isGarrisoned())
 			if(const auto * leader = cb.getHero(leading); hero != leader && poolsInto(*leader, *hero))
 				leading = hero->id;
+	appointSecond(cb, heroes);
 	known = readKnownMap(cb);
 	const Regions regions(known, starts);
 	const auto visible = cb.getAllVisitableObjs();
 	auto worth = areaWorth(cb, regions, visible);
 	followLeads(cb, regions, visible, worth);
-	crossings = planVoyages(cb, known, regions, worth, leads);
+	priceKeys(cb, regions, visible, worth);
+	planCrossings(cb, regions, worth, carrier, power);
 
 	enemies = Threats::enemyOutlook(cb);
 	danger.reconsider(cb, known);
 
 	wanted.clear();
-	keys.clear();
 	std::map<int,ObjectInstanceID> wayTo; // area behind an exit -> the most valuable exit that leads there
 	std::map<int,double> wayWorth;
 	for(const int exit : regions.exits())
@@ -321,8 +437,9 @@ void Strategy::reconsider(CCallback & cb)
 			const bool open = key && cb.getPlayerState(player)->wasKeymasterVisited(MapObjectSubID(*key));
 			goal.awaited = key.value_or(-1);
 			goal.status = open ? Goal::Status::ACCEPTED : Goal::Status::NEEDS_KEY;
-			if(key && !open)
-				keys[*key] = std::max(keys[*key], goal.value);
+			for(const auto * tent : visible)
+				if(key && tent->ID == Obj::KEYMASTER && tent->subID.getNum() == *key)
+					goal.key = tent->visitablePos();
 		}
 		else
 			demand(cb, goal, *blocker, carrier, power, overdue(cb, goal.target));

@@ -3,7 +3,7 @@
 	"$schema" : "http://json-schema.org/draft-04/schema",
 	"title" : "HorizonsAI adventure settings",
 	"description" : "Object rewards and goal settings of the computer player's adventure controller",
-	"required" : [ "rewards", "experiencePoint", "escortExperience", "guardStrength", "goals", "fights", "heroes", "safety", "attacks", "boats", "exploration" ],
+	"required" : [ "rewards", "experiencePoint", "escortExperience", "guardStrength", "goals", "fights", "heroes", "safety", "attacks", "boats", "caravans", "visits", "projects", "exploration" ],
 	"additionalProperties" : false,
 	"properties" : {
 		"rewards" : {
@@ -63,7 +63,7 @@
 		},
 		"heroes" : {
 			"type" : "object",
-			"required" : [ "targets", "perTown", "dayWorth", "seatWorth", "commandWorth", "goldWorth" ],
+			"required" : [ "targets", "perTown", "dayWorth", "seatWorth", "commandWorth", "goldWorth", "escortArmy", "escortTroops", "secondArmy", "stationShare", "artifactShare" ],
 			"additionalProperties" : false,
 			"properties" : {
 				"targets" : {
@@ -82,12 +82,17 @@
 				"dayWorth" : { "type" : "number", "minimum" : 0 },
 				"seatWorth" : { "type" : "number", "minimum" : 0 },
 				"commandWorth" : { "type" : "number", "minimum" : 0 },
-				"goldWorth" : { "type" : "number", "minimum" : 0 }
+				"goldWorth" : { "type" : "number", "minimum" : 0 },
+				"escortArmy" : { "type" : "number", "minimum" : 0, "maximum" : 1 },
+				"escortTroops" : { "type" : "number", "minimum" : 0 },
+				"secondArmy" : { "type" : "number", "minimum" : 0 },
+				"stationShare" : { "type" : "number", "minimum" : 0 },
+				"artifactShare" : { "type" : "number", "minimum" : 0 }
 			}
 		},
 		"safety" : {
 			"type" : "object",
-			"required" : [ "reachMargin", "escortReach", "townReach", "boldScore", "memoryDays", "fleeRatio", "fleeLevel", "hireDays" ],
+			"required" : [ "reachMargin", "escortReach", "townReach", "boldScore", "memoryDays", "fleeRatio", "fleeLevel", "hireDays", "unseenShare", "homeDays" ],
 			"additionalProperties" : false,
 			"properties" : {
 				"reachMargin" : { "type" : "number", "minimum" : 0, "maximum" : 2 },
@@ -97,7 +102,9 @@
 				"memoryDays" : { "type" : "integer", "minimum" : 0 },
 				"fleeRatio" : { "type" : "number", "minimum" : 0, "maximum" : 1 },
 				"fleeLevel" : { "type" : "integer", "minimum" : 1 },
-				"hireDays" : { "type" : "number", "minimum" : 0, "maximum" : 2 }
+				"hireDays" : { "type" : "number", "minimum" : 0, "maximum" : 2 },
+				"unseenShare" : { "type" : "number", "minimum" : 0, "maximum" : 1 },
+				"homeDays" : { "type" : "number", "minimum" : 0 }
 			}
 		},
 		"attacks" : {
@@ -112,22 +119,71 @@
 		},
 		"boats" : {
 			"type" : "object",
-			"required" : [ "fleet", "nearby", "escortShare" ],
+			"required" : [ "fleet", "nearby", "reserved", "escortShare" ],
 			"additionalProperties" : false,
 			"properties" : {
 				"fleet" : { "type" : "integer", "minimum" : 0 },
 				"nearby" : { "type" : "integer", "minimum" : 0 },
+				"reserved" : { "type" : "integer", "minimum" : 0 },
 				"escortShare" : { "type" : "number", "minimum" : 0, "maximum" : 1 }
+			}
+		},
+		"caravans" : {
+			"type" : "object",
+			"required" : [ "minimumStrength", "maximumDays", "detour" ],
+			"additionalProperties" : false,
+			"properties" : {
+				"minimumStrength" : { "type" : "number", "minimum" : 0 },
+				"maximumDays" : { "type" : "integer", "minimum" : 0 },
+				"detour" : { "type" : "number", "minimum" : 0 }
+			}
+		},
+		"visits" : {
+			"type" : "object",
+			"required" : [ "primaryPoint", "training", "blessing", "spellPoint", "spellLevel" ],
+			"additionalProperties" : false,
+			"properties" : {
+				"primaryPoint" : { "type" : "number", "minimum" : 0 },
+				"training" : { "type" : "number", "minimum" : 0 },
+				"blessing" : { "type" : "number", "minimum" : 0 },
+				"spellPoint" : { "type" : "number", "minimum" : 0 },
+				"spellLevel" : { "type" : "number", "minimum" : 0 }
+			}
+		},
+		"projects" : {
+			"type" : "object",
+			"description" : "Weekly worth of a governor project's effect that its quote does not price",
+			"additionalProperties" : false,
+			"properties" : {
+				"fortifications" : { "type" : "number", "minimum" : 0 },
+				"mineGuards" : { "type" : "number", "minimum" : 0 },
+				"cisterns" : { "type" : "number", "minimum" : 0 },
+				"publicWorks" : { "type" : "number", "minimum" : 0 },
+				"commodityExchange" : { "type" : "number", "minimum" : 0 },
+				"ossuaryRites" : { "type" : "number", "minimum" : 0 },
+				"mysticPond" : { "type" : "number", "minimum" : 0 },
+				"arcaneReservoir" : { "type" : "number", "minimum" : 0 },
+				"armoryDrills" : { "type" : "number", "minimum" : 0 },
+				"postHorses" : { "type" : "number", "minimum" : 0 },
+				"royalStables" : { "type" : "number", "minimum" : 0 },
+				"fountainPilgrimage" : { "type" : "number", "minimum" : 0 },
+				"fireAdepts" : { "type" : "number", "minimum" : 0 },
+				"infernalPact" : { "type" : "number", "minimum" : 0 },
+				"amplifierAttunement" : { "type" : "number", "minimum" : 0 },
+				"warSeminars" : { "type" : "number", "minimum" : 0 },
+				"ballistaCrews" : { "type" : "number", "minimum" : 0 },
+				"bloodRites" : { "type" : "number", "minimum" : 0 }
 			}
 		},
 		"exploration" : {
 			"type" : "object",
-			"required" : [ "sample", "townlessFactor", "tile" ],
+			"required" : [ "sample", "townlessFactor", "tile", "armyRisk" ],
 			"additionalProperties" : false,
 			"properties" : {
 				"sample" : { "type" : "number", "minimum" : 0 },
 				"townlessFactor" : { "type" : "number", "minimum" : 1 },
-				"tile" : { "type" : "number", "minimum" : 0 }
+				"tile" : { "type" : "number", "minimum" : 0 },
+				"armyRisk" : { "type" : "number", "minimum" : 0, "maximum" : 1 }
 			}
 		}
 	}

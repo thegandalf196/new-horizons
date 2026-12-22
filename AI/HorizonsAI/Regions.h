@@ -2,7 +2,9 @@
 #pragma once
 #include "../../lib/int3.h"
 #include "../../lib/constants/EntityIdentifiers.h"
+#include <functional>
 #include <optional>
+#include <set>
 #include <utility>
 #include <vector>
 
@@ -66,6 +68,11 @@ public:
 	std::vector<int> exits() const;
 	/// What passing the exit opens: the tiles it holds first, then every area not reached yet.
 	std::vector<Beyond> beyond(int exit) const;
+	/// The same from other areas, `depth` counting every blocker on the way, for whoever has only `known` so
+	/// far. Blockers that `passable` refuses are left out with what lies behind them.
+	std::vector<Beyond> opened(const std::set<int> & from, const std::vector<bool> & known, const std::function<bool(ObjectInstanceID)> & passable) const;
+	/// The areas an army gets to from these tiles without passing a blocker.
+	std::vector<bool> walkable(const std::vector<int3> & starts) const;
 
 	/// Where the unexplored land around a tile nobody has a known way to most likely leads: the
 	/// nearest tile of an area that an army reaches, or gets to through a blocker, counted over

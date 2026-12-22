@@ -178,3 +178,25 @@ TEST(HorizonsGoals, requiredPowerCoversTheLargestGuardAndAMarginOverTheExpectedO
 	EXPECT_DOUBLE_EQ(horizons::requiredPower(3500, 4900, 1.5, 2), 7350) << "20 to 49 creatures: the top of the band decides";
 	EXPECT_DOUBLE_EQ(horizons::requiredPower(800, 900, 1.5, 2), 1600) << "5 to 9 creatures: a narrow band keeps the margin";
 }
+
+TEST(HorizonsRegions, whatALandingOpensEndsAtAGuardTheArmyCannotBeat)
+{
+	const Regions regions(rooms(), {int3(1, 2, 0)});
+	const int middle = regions.areaAt(int3(9, 0, 0));
+	const int farthest = regions.areaAt(int3(18, 0, 0));
+	const auto home = regions.walkable({int3(1, 2, 0)});
+	const auto opens = [&](std::function<bool(ObjectInstanceID)> passable)
+	{
+		std::map<int,int> depths;
+		for(const auto & [area, depth] : regions.opened({middle}, home, passable))
+			depths[area] = depth;
+		return depths;
+	};
+	const auto strong = opens([](ObjectInstanceID) { return true; });
+	EXPECT_EQ(strong.at(middle), 0);
+	EXPECT_EQ(strong.at(farthest), 1);
+	EXPECT_FALSE(strong.contains(regions.areaAt(int3(0, 0, 0)))) << "home is no gain";
+	const auto weak = opens([](ObjectInstanceID guard) { return guard != farGuard; });
+	EXPECT_EQ(weak.at(middle), 0);
+	EXPECT_FALSE(weak.contains(farthest));
+}

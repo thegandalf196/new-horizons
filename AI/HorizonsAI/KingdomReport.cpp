@@ -65,7 +65,7 @@ void reportTown(CCallback & cb, const CGTownInstance & town, const char * moment
 	}
 	const auto * visitor = town.getVisitingHero();
 	const auto * resident = town.getGarrisonHero();
-	logAi->debug("HorizonsAI kingdom %s town %d %s hall %d fort %d built %d income %d visitor %d resident %d garrison%s | unrecruited%s | buildable (id:state:cost)%s",
+	logAi->trace("HorizonsAI kingdom %s town %d %s hall %d fort %d built %d income %d visitor %d resident %d garrison%s | unrecruited%s | buildable (id:state:cost)%s",
 		moment, town.id.getNum(), town.getFaction()->getJsonKey(), town.hallLevel(), static_cast<int>(town.fortLevel()),
 		static_cast<int>(town.getBuildings().size()), static_cast<int>(town.dailyIncome()[EGameResID::GOLD]),
 		visitor ? visitor->id.getNum() : -1, resident ? resident->id.getNum() : -1,
@@ -89,7 +89,7 @@ void reportUnpriced(CCallback & cb)
 void reportHero(const CGHeroInstance & hero, const char * moment)
 {
 	const auto * home = newHorizonsEstates::stewardedTown(hero);
-	logAi->debug("HorizonsAI kingdom %s hero %d level %d at %s movement %d/%d mana %d/%d army %llu power %.2f garrisoned %d governs %d leadership %lld troops%s",
+	logAi->trace("HorizonsAI kingdom %s hero %d level %d at %s movement %d/%d mana %d/%d army %llu power %.2f garrisoned %d governs %d leadership %lld troops%s",
 		moment, hero.id.getNum(), hero.level, hero.visitablePos().toString(), hero.movementPointsRemaining(),
 		hero.movementPointsLimit(), static_cast<int>(hero.getManaAvailable()), hero.manaLimit(), static_cast<unsigned long long>(hero.getArmyStrength()),
 		hero.getHeroStrength(), hero.isGarrisoned() ? 1 : 0, home ? home->id.getNum() : -1,
@@ -115,6 +115,9 @@ void reportKingdom(CCallback & cb, const char * moment)
 	logAi->debug("HorizonsAI kingdom %s player %s day %d leadership %s resources %s town income %d towns %d heroes %d mines %d explored %d%%",
 		moment, cb.getPlayerID()->toString(), cb.getCalendar().getCurrentDay(), mode, cb.getResourceAmount().toString(), income,
 		static_cast<int>(towns.size()), static_cast<int>(heroes.size()), mines, exploredPercent(cb));
+	// A line for each town and hero twice a turn is for those who study the play.
+	if(!logAi->isTraceEnabled())
+		return;
 	for(const auto * town : towns)
 		reportTown(cb, *town, moment);
 	for(const auto * hero : heroes)

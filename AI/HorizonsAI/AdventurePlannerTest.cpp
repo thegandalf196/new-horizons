@@ -159,7 +159,7 @@ TEST_F(HorizonsAdventurePlanner, residentHoldsLastTownWhenAnInvadingArmyIsTooStr
 	ASSERT_NE(town,nullptr);
 	if(!town->getVisitingHero()) town->setVisitingHero(hero);
 	ASSERT_EQ(hero->getVisitedTown(),town);
-	hero->setMovementPoints(1800);
+	hero->setMovementPoints(40); // out for the gold, but not back
 	auto cb = makeCallback(red);
 	EXPECT_FALSE(horizons::planAdventure(*cb,*hero,{}));
 }

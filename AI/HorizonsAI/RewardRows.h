@@ -58,6 +58,11 @@ struct HeroSettings
 	double seatWorth = 0;      ///< of a governor for a town without one
 	double commandWorth = 0;   ///< of each point of Leadership above the best hero's
 	double goldWorth = 0;      ///< what a gold coin buys in the tavern's competition, the dwellings
+	double escortArmy = 1;     ///< share of the strongest army another hero may carry about
+	double escortTroops = 0;   ///< it may always carry this much
+	double secondArmy = 1;     ///< of the strongest army, in the towns, for another hero to lead an army too
+	double stationShare = 0;   ///< worth of leaving troops above that in a town, as a share of their strength
+	double artifactShare = 0;  ///< of its price, for an artifact handed to the hero it helps more
 	int target(int day, int towns) const;
 };
 
@@ -70,6 +75,8 @@ struct SafetySettings
 	int memoryDays = 0;          ///< an enemy that went out of sight counts for so many days, further away each day
 	double fleeRatio = 0;        ///< a hero flees once its side has less than this share of the enemy's strength
 	int fleeLevel = 0;           ///< from this level on; a new hero costs as much as one hired again
+	double unseenShare = 0;      ///< of our strongest army, for a rival none of whose armies was seen yet
+	double homeDays = 0;         ///< a hero with nothing to do goes home when an own town is so near
 	double hireDays = 0;         ///< no hire while an enemy the town cannot stop is so many days away, except in the last town
 };
 
@@ -84,7 +91,25 @@ struct BoatSettings
 {
 	int fleet = 0;          ///< heroes at sea at the same time on one water
 	int nearby = 0;         ///< a boat within so many tiles of the yard serves instead of a new one
+	int reserved = 0;       ///< within so many tiles of the yard the strongest army takes the boat itself
 	double escortShare = 0; ///< of the voyage's worth for a hero other than the leading and the strongest one
+};
+
+struct CaravanSettings
+{
+	double minimumStrength = 0; ///< a caravan with less is not worth sending
+	int maximumDays = 0;        ///< on the road; 0 sends none
+	double detour = 0;          ///< days the leading hero needs more to the origin than to the destination, at least
+};
+
+/// Worth of what an own town's buildings give a hero that enters it.
+struct VisitSettings
+{
+	double primaryPoint = 0;
+	double training = 0;   ///< another bonus that lasts
+	double blessing = 0;   ///< one that ends
+	double spellPoint = 0; ///< a missing one restored, or one beyond the limit
+	double spellLevel = 0; ///< a new spell, for each level of it
 };
 
 struct ExplorationSettings
@@ -92,6 +117,7 @@ struct ExplorationSettings
 	double sample = 0;       ///< worth of one hidden point on the circle a hero would see
 	double townlessFactor = 1; ///< for a player who knows no town to take
 	double tile = 0;         ///< worth of a hidden tile an observatory shows
+	double armyRisk = 0;     ///< share of an escort's army that a look into the fog must be worth
 };
 
 struct DLL_LINKAGE AdventureSettings
@@ -104,6 +130,9 @@ struct DLL_LINKAGE AdventureSettings
 	SafetySettings safety;
 	BoatSettings boats;
 	AttackSettings attacks;
+	CaravanSettings caravans;
+	VisitSettings visits;
+	std::map<std::string, double> projects; ///< weekly worth of a governor project's effect that its quote does not price
 	std::map<CreatureID,double> guardStrength; ///< multiple of the AI value; 1 for a creature without an entry
 	double experiencePoint = 0; ///< worth of one point of experience from a beaten guard
 	double escortExperience = 1; ///< share of it for a hero other than the strongest, when a reward offers a choice

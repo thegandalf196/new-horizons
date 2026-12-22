@@ -57,7 +57,7 @@ std::vector<Supply> suppliesOf(const CGTownInstance & town)
 }
 }
 
-std::vector<Refit> planRefits(CCallback & cb, const CGTownInstance & town, const CGHeroInstance & hero, int reserve)
+std::vector<Refit> planRefits(CCallback & cb, const CGTownInstance & town, const CGHeroInstance & hero, int reserve, double room)
 {
 	std::vector<Refit> plan;
 	// Slots of a Command army are assigned by their own planner, and a resident hero owns the garrison.
@@ -115,6 +115,8 @@ std::vector<Refit> planRefits(CCallback & cb, const CGTownInstance & town, const
 			}
 			if(capped)
 				count = std::min(count, hard::maximum(hero, supply.creature, others));
+			if(const auto most = (room + present) / std::max(1, supply.creature.toCreature()->getAIValue()); most < static_cast<double>(count))
+				count = static_cast<int64_t>(most);
 			if(count <= 0)
 				continue;
 			const double strength = strengthOf(supply.creature, count);
@@ -139,6 +141,7 @@ std::vector<Refit> planRefits(CCallback & cb, const CGTownInstance & town, const
 		army = others;
 		army.push_back({target, best.creature, best.count});
 		settled.insert(target);
+		room -= best.gain;
 		plan.push_back(best);
 	}
 	return plan;
@@ -166,7 +169,7 @@ double RefitLedger::gain(CCallback & cb, const CGTownInstance & town, const CGHe
 	return entry.gain;
 }
 
-bool refitVisitor(CCallback & cb, const CGTownInstance & town, std::set<std::pair<ObjectInstanceID,int>> & attempts, int reserve)
+bool refitVisitor(CCallback & cb, const CGTownInstance & town, std::set<std::pair<ObjectInstanceID,int>> & attempts, int reserve, double room)
 {
 	const auto * hero = town.getVisitingHero();
 	if(!hero || hero->getOwner() != town.getOwner())
@@ -174,7 +177,7 @@ bool refitVisitor(CCallback & cb, const CGTownInstance & town, std::set<std::pai
 	int step = 0;
 	while(step < maximumRefitCommands && attempts.contains({hero->id, -7000 - step}))
 		++step;
-	const auto plan = step < maximumRefitCommands ? planRefits(cb, town, *hero, reserve) : std::vector<Refit>{};
+	const auto plan = step < maximumRefitCommands ? planRefits(cb, town, *hero, reserve, room) : std::vector<Refit>{};
 	if(plan.empty())
 		return false;
 	const auto & next = plan.front();
@@ -203,6 +206,33 @@ bool refitVisitor(CCallback & cb, const CGTownInstance & town, std::set<std::pai
 		cb.swapCreatures(&town, hero, *next.garrison, next.slot);
 	else
 		cb.splitStack(&town, hero, *next.garrison, next.slot, next.count);
+	return true;
+}
+
+bool stationTroops(CCallback & cb, const CGTownInstance & town, std::set<std::pair<ObjectInstanceID,int>> & attempts, double surplus)
+{
+	const auto * hero = town.getVisitingHero();
+	if(!hero || hero->getOwner() != town.getOwner() || hero->getArmyCommand() || town.getGarrisonHero())
+		return false;
+	SlotID strongest;
+	uint64_t power = 0;
+	for(const auto & [slot, stack] : hero->Slots())
+		if(town.getSlotFor(stack->getCreature()).validSlot() && stack->getPower() > power
+			&& (hero->stacksCount() > 1 || stack->getCount() > 1) && !attempts.contains({hero->id, -7500 - slot.getNum()}))
+		{
+			strongest = slot;
+			power = stack->getPower();
+		}
+	if(!strongest.validSlot())
+		return false;
+	attempts.emplace(hero->id, -7500 - strongest.getNum());
+	attempts.emplace(town.id, -2); // What it leaves must not be handed straight back today.
+	logAi->debug("HorizonsAI hero %d stations %d of creature %d in town %d, %.0f above what it carries about", hero->id.getNum(),
+		hero->getStackCount(strongest), hero->getStack(strongest).getCreatureID().getNum(), town.id.getNum(), surplus);
+	if(hero->stacksCount() > 1)
+		cb.mergeOrSwapStacks(hero, &town, strongest, town.getSlotFor(hero->getStack(strongest).getCreature()));
+	else
+		cb.bulkMoveArmy(hero->id, town.id, strongest);
 	return true;
 }
 

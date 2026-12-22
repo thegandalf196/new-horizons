@@ -198,12 +198,20 @@ Regions::Regions(const KnownMap & map, const std::vector<int3> & starts)
 		if(entrance != unassigned && exit != unassigned && entrance != exit)
 			connect(all[entrance], exit);
 	}
+	const auto reached = walkable(starts);
+	for(size_t area = 0; area < all.size(); ++area)
+		all[area].reached = reached[area];
+}
+
+std::vector<bool> Regions::walkable(const std::vector<int3> & starts) const
+{
+	std::vector<bool> result(all.size());
 	std::vector<int> pending;
 	const auto reach = [&](int area)
 	{
-		if(area == unassigned || all[area].reached || all[area].blocker != ObjectInstanceID::NONE)
+		if(area == unassigned || result[area] || all[area].blocker != ObjectInstanceID::NONE)
 			return;
-		all[area].reached = true;
+		result[area] = true;
 		pending.push_back(area);
 	};
 	for(const auto & start : starts)
@@ -215,6 +223,7 @@ Regions::Regions(const KnownMap & map, const std::vector<int3> & starts)
 		for(const int next : all[area].neighbours)
 			reach(next);
 	}
+	return result;
 }
 
 int Regions::areaAt(const int3 & tile) const
@@ -238,21 +247,37 @@ std::vector<int> Regions::exits() const
 
 std::vector<Regions::Beyond> Regions::beyond(int exit) const
 {
-	std::vector<Beyond> result{{exit, 0}};
-	std::vector<bool> seen(all.size());
-	seen[exit] = true;
+	std::vector<bool> known(all.size());
+	for(size_t area = 0; area < all.size(); ++area)
+		known[area] = all[area].reached;
+	return opened({exit}, known, [](ObjectInstanceID) { return true; });
+}
+
+std::vector<Regions::Beyond> Regions::opened(const std::set<int> & from, const std::vector<bool> & known,
+	const std::function<bool(ObjectInstanceID)> & passable) const
+{
+	std::vector<Beyond> result;
+	auto seen = known;
 	// Areas are taken in order of the blockers before them, so each is met on its easiest way first.
-	std::deque<Beyond> pending{{exit, 0}};
+	std::deque<Beyond> pending;
+	for(const int area : from)
+	{
+		seen[area] = true;
+		result.push_back({area, 0});
+		pending.push_back({area, 0});
+	}
 	while(!pending.empty())
 	{
 		const auto here = pending.front();
 		pending.pop_front();
 		for(const int next : all[here.area].neighbours)
 		{
-			if(seen[next] || all[next].reached)
+			if(seen[next])
 				continue;
 			seen[next] = true;
 			const bool blocked = all[next].blocker != ObjectInstanceID::NONE;
+			if(blocked && !passable(all[next].blocker))
+				continue;
 			const Beyond found{next, here.depth + (blocked ? 1 : 0)};
 			result.push_back(found);
 			blocked ? pending.push_back(found) : pending.push_front(found);
