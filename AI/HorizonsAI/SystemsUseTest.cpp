@@ -13,6 +13,7 @@
 #include "../../lib/callback/CCallback.h"
 #include "../../lib/callback/IClient.h"
 #include "../../lib/battle/BattleAction.h"
+#include "../../lib/entities/artifact/ArtifactUtils.h"
 #include "../../lib/entities/building/CBuilding.h"
 #include "../../lib/entities/faction/CTown.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
@@ -169,6 +170,15 @@ TEST_F(HorizonsSystemsUse, theDearerArtifactIsPutOnAndTheCheaperOneIsNot)
 	{
 		hero.putArtifact(slot, gameState()->createArtifact(id));
 	};
+	// A hero may begin the game with an artifact, and then the plan would hold that one as well.
+	for(auto * hero : {wearer, courier})
+	{
+		while(!hero->artifactsInBackpack.empty())
+			hero->removeArtifact(ArtifactPosition(ArtifactPosition::BACKPACK_START));
+		for(const auto slot : ArtifactUtils::commonWornSlots())
+			if(hero->getArt(slot))
+				hero->removeArtifact(slot);
+	}
 	give(*wearer, poor, ArtifactPosition::RIGHT_HAND);
 	give(*courier, good, ArtifactPosition::RIGHT_HAND);
 	const auto plan = horizons::planArtifacts(*wearer, courier);
