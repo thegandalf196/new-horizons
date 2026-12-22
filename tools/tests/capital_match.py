@@ -38,7 +38,10 @@ def stage(args):
         "default": {"mods": ["vcmi", "core", "new-horizons"], "settings": {}}
     }}))
     settings = {
-        "logging": {"console": {"threshold": "debug", "coloredOutputEnabled": False}},
+        # The movement and packet counts below come from trace lines, which the game leaves out by default.
+        "logging": {"console": {"threshold": "debug", "coloredOutputEnabled": False},
+                    "loggers": [{"domain": "global", "level": "trace"}, {"domain": "rng", "level": "info"},
+                                {"domain": "ai", "level": "trace"}]},
         "server": {"seed": args.seed},
     }
     if not args.defaults:

@@ -141,13 +141,14 @@ TEST_F(WarfarePolicyCaptureTest, eachCaptureKeepsItsOwnParsedPolicy)
 	EXPECT_EQ(nativeRules::CapturedPerkRules::compile(JsonNode())->warfarePolicy(), nullptr);
 }
 
-TEST(AdventureAiLogDefaults, aiFileLoggingDefaultsToDebugWhileGlobalStaysTrace)
+TEST(AdventureAiLogDefaults, fileLoggingDefaultsToDebug)
 {
 	const JsonNode schema(JsonPath::builtin("config/schemas/settings.json"));
 	std::map<std::string, std::string> levels;
 	for(const auto & logger : schema["properties"]["logging"]["properties"]["loggers"]["default"].Vector())
 		levels[logger["domain"].String()] = logger["level"].String();
-	EXPECT_EQ(levels["global"], "trace");
+	EXPECT_EQ(levels["global"], "debug");
+	EXPECT_FALSE(levels.contains("network")) << "packets follow the global level";
 	EXPECT_EQ(levels["rng"], "info");
 	EXPECT_EQ(levels["ai"], "debug");
 

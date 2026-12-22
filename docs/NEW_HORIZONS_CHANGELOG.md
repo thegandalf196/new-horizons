@@ -9,6 +9,11 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 
 ## Unreleased
 
+- **Faster computer turns through less logging.** The game log no longer records
+  every command and every step of the computer players, which took about a fifth
+  of their turn and filled the log with tens of megabytes per game. The Bug
+  Reporting guide says how to switch detailed logging on when you are asked for
+  it. Reports and crash records keep everything they had.
 - **A second caravan no longer crashes the game when it empties a garrison with
   undead.** After one caravan had left a town whose garrison held undead troops,
   a later caravan that took the last of them stopped the game with an error.
