@@ -55,7 +55,9 @@ Two headless benchmarks measure the controllers against the older ones. Record b
 
 - **Scorecard.** [`adventure_ai_scorecard.py`](../../tools/tests/adventure_ai_scorecard.py) reads the client logs of headless games and prints, for a chosen day, towns, heroes, hero level, experience, army, income and explored share, the time each turn took with and without its battles, the battles by opponent (neutral guard, hero, town) every hero lost with the day and what beat it, and how many fled a battle and lost only their army. It reads only lines the engine writes for every seat: `Standing`, the turn hand-overs, and the headless `Battle N side ...` lines. So it scores `HorizonsAI`, another controller or a person the same way. For `HorizonsAI` seats it adds, from that controller's own log lines, mines, idle hero-turns with their reasons, days on which a seat moved nobody, gold left at the end of the turn by week, and projected against actual losses. With `--seats` it prints one line per player from the engine's lines alone, including mines, gold and movement used.
 
-The driver's `--trace` option logs the adventure decisions and every request.
+The driver's `--trace` option sets the `global`, `network` and `ai` loggers to `trace`: every request, every applied packet and every step the controller takes.
+
+By default the game logs `global`, `network` and `ai` at `debug`. `HorizonsAI` then writes a few lines per seat and day (the seat's state, its goals, battles, purchases, refusals) and leaves out the lines there are hundreds of: every step, every hero's chosen objective, every hero and town at the start and end of a turn. Rows of the scorecard that come from those lines (idle hero-turns, days nobody moved) need `--trace`; the engine's own lines do not. Time turns without it. [Bug reporting](../players/Bug_Reporting_Guidelines.md#detailed-log) says how a player switches detailed logging on.
 
 ### Letting another program play a seat
 

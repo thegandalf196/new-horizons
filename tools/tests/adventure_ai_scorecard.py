@@ -199,6 +199,8 @@ def value_rows(number, path, day):
 
 def controller_rows(number, path, day):
     seats = controller(path, day)
+    if seats["mines"] and not seats["turns"]:
+        yield f"{number} | no line per hero: play the game with the `ai` logger at `trace` (the driver's --trace) for these rows"
     for seat in sorted(seats["turns"]):
         weeks = {week: statistics.mean(values) for (who, week), values in seats["gold"].items() if who == seat}
         high = [f"week {week}: {mean:.0f}" for week, mean in sorted(weeks.items()) if mean > UNSPENT_LIMIT]
