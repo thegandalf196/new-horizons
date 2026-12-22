@@ -12,6 +12,7 @@
 #include "../../../lib/callback/GameRandomizer.h"
 #include "../../../lib/entities/hero/CHeroHandler.h"
 #include "../../../lib/entities/hero/NewHorizonsPerkRules.h"
+#include "../../../lib/entities/hero/SkillChoiceEligibility.h"
 #include "../../../lib/gameState/CGameState.h"
 #include "../../../lib/mapObjects/CGHeroInstance.h"
 #include "../../../lib/modding/CModHandler.h"
@@ -22,7 +23,7 @@
 #include "../../../lib/serializer/CTypeList.h"
 #include "../../../server/CGameHandler.h"
 #include "../../../server/queries/QueriesProcessor.h"
-#include "../../../server/queries/MapQueries.h"
+#include "../../HeroLevelUpTestReplies.h"
 #include "../../mock/GameHandlerTestServer.h"
 #include "../../mock/TinyH3MBuilder.h"
 #include "../../mock/TinyMapGameTest.h"
@@ -124,7 +125,7 @@ protected:
 	void finishOrdinarySkill(CGameHandler & handler, CGHeroInstance * hero, SecondarySkill reserved)
 	{
 		const auto owner = hero->getOwner();
-		auto pending = std::dynamic_pointer_cast<CHeroLevelUpDialogQuery>(handler.queries->topQuery(owner));
+		auto pending = openLevelUp(handler, owner);
 		ASSERT_NE(pending, nullptr);
 		const auto & cards = pending->hlu.skills;
 		const auto selected = std::find_if(cards.begin(), cards.end(), [reserved](SecondarySkill card)
@@ -134,29 +135,28 @@ protected:
 		ASSERT_NE(selected, cards.end());
 		const auto other = *selected;
 		const auto level = hero->level;
-		ASSERT_TRUE(handler.queryReply(pending->queryID, static_cast<int>(std::distance(cards.begin(), selected)), owner));
-		pending = std::dynamic_pointer_cast<CHeroLevelUpDialogQuery>(handler.queries->topQuery(owner));
+		ASSERT_TRUE(answerChoice(handler, pending, static_cast<int>(std::distance(cards.begin(), selected))));
+		pending = openLevelUp(handler, owner);
 		ASSERT_NE(pending, nullptr);
 		ASSERT_TRUE(pending->hlu.skills.empty());
 		ASSERT_FALSE(pending->hlu.perks.empty());
 		ASSERT_EQ(pending->hlu.perks, hero->getPerkState().candidatesForSkillTier(
 			SecondarySkill::encode(other.getNum()), hero->getSecSkillLevel(other)));
-		ASSERT_TRUE(handler.queryReply(pending->queryID, 0, owner));
-		ASSERT_FALSE(handler.queries->topQuery(owner));
+		ASSERT_TRUE(answerChoice(handler, pending, 0));
+		ASSERT_FALSE(hasOpenQuestion(handler, owner));
 		ASSERT_EQ(hero->level, level);
 	}
 
 	/// Gains one level, takes the first offered Skill and returns the perk choice its new rank opens.
-	std::shared_ptr<CHeroLevelUpDialogQuery> openPerkChoice(CGameHandler & handler, CGHeroInstance * hero)
+	std::shared_ptr<OpenHeroChoice> openPerkChoice(CGameHandler & handler, CGHeroInstance * hero)
 	{
-		const auto top = [&] { return std::dynamic_pointer_cast<CHeroLevelUpDialogQuery>(handler.queries->topQuery(hero->getOwner())); };
 		hero->setExperience(LIBRARY->heroh->reqExp(hero->level + 1), ChangeValueMode::ABSOLUTE);
-		handler.levelUpHero(hero);
-		const auto skills = top();
+		handler.expGiven(hero);
+		const auto skills = openChoice(hero);
 		if(!skills || skills->hlu.skills.empty() || !skills->hlu.perks.empty()
-			|| !handler.queryReply(skills->queryID, 0, hero->getOwner()))
+			|| !answerChoice(handler, skills, 0))
 			return nullptr;
-		return top();
+		return openChoice(hero);
 	}
 
 	static SecondarySkill skill(const char * id)
@@ -177,7 +177,7 @@ protected:
 };
 }
 
-TEST_F(NewHorizonsPerkVerticalSliceTest, PendingStrictPerkRejectsSaveCommandUntilAuthoritativeReply)
+TEST_F(NewHorizonsPerkVerticalSliceTest, PendingStrictPerkIsPartOfTheSaveAndIsAnsweredOnce)
 {
 	startGame(christianHeroId);
 	auto * hero = findHeroByOwner(PlayerColor(0));
@@ -189,10 +189,9 @@ TEST_F(NewHorizonsPerkVerticalSliceTest, PendingStrictPerkRejectsSaveCommandUnti
 	handler.onAdvInterfaceReady(player);
 	const auto query = openPerkChoice(handler, hero);
 	ASSERT_NE(query, nullptr);
-	ASSERT_TRUE(query->prompted);
 	ASSERT_FALSE(query->hlu.perks.empty());
 	const int choice = static_cast<int>(query->hlu.skills.size());
-	ASSERT_TRUE(query->isValidReply(choice));
+	ASSERT_TRUE(isValidReply(handler, *query, choice));
 	const auto selection = query->hlu.perks.front().selection;
 	const auto tier = query->hlu.perks.front().requiredRank;
 	const auto selectedBefore = hero->getPerkState().getSelected();
@@ -204,52 +203,33 @@ TEST_F(NewHorizonsPerkVerticalSliceTest, PendingStrictPerkRejectsSaveCommandUnti
 		memory.oser & value;
 		return memory.extractBuffer();
 	};
-	const auto worldBefore = gameState()->saveToMemory();
 	const auto rngBefore = snapshot(*handler.randomizer);
-	const auto offerBefore = snapshot(query->hlu);
-	const auto qidBefore = handler.QID;
 	server.events.clear();
 
-	// Exercise the actual command boundary. SaveGame's visitor reports success
-	// even when disk saving throws, so a false ACK proves it was not dispatched.
-	SaveGame save("Saves/PendingStrictPerkMustReject", false);
+	SaveGame save("Saves/PendingStrictPerk", false);
 	save.player = player;
-	save.requestID = 17;
-	handler.handleReceivedPack(GameConnectionID::FIRST_CONNECTION, save);
-	ASSERT_EQ(server.received.size(), 1u);
-	ASSERT_EQ(server.responses.size(), 1u);
-	EXPECT_EQ(server.received.front().requestID, save.requestID);
-	EXPECT_EQ(server.received.front().player, player);
-	EXPECT_EQ(server.received.front().packType, CTypeList::getInstance().getTypeID(&save));
-	EXPECT_EQ(server.responses.front().requestID, save.requestID);
-	EXPECT_EQ(server.responses.front().player, player);
-	EXPECT_EQ(server.responses.front().packType, server.received.front().packType);
-	EXPECT_FALSE(server.responses.front().result);
-	EXPECT_EQ(server.events, (std::vector<std::string>{"rejected"}));
-	EXPECT_EQ(handler.queries->topQuery(player), query);
-	EXPECT_EQ(handler.queries->countQuery(query), 1);
-	EXPECT_TRUE(query->prompted);
-	EXPECT_EQ(snapshot(query->hlu), offerBefore);
-	EXPECT_EQ(handler.QID, qidBefore);
-	EXPECT_EQ(gameState()->saveToMemory(), worldBefore);
+	EXPECT_FALSE(handler.isBlockedByQueries(&save, player));
+	const auto saved = gameState()->saveToMemory();
+	CGameState restored;
+	restored.preInit(LIBRARY);
+	restored.loadFromMemory(saved);
+	EXPECT_EQ(restored.getHero(hero->id)->getChoices(), hero->getChoices());
 	EXPECT_EQ(snapshot(*handler.randomizer), rngBefore);
-	ASSERT_TRUE(query->isValidReply(choice));
+	ASSERT_TRUE(isValidReply(handler, *query, choice));
 
-	QueryReply reply(query->queryID, choice);
-	reply.player = player;
+	auto reply = choiceReply(*query, choice);
 	reply.requestID = 18;
 	handler.handleReceivedPack(GameConnectionID::FIRST_CONNECTION, reply);
-	ASSERT_EQ(server.received.size(), 2u);
-	ASSERT_EQ(server.responses.size(), 2u);
+	ASSERT_EQ(server.received.size(), 1u);
+	ASSERT_EQ(server.responses.size(), 1u);
 	EXPECT_EQ(server.received.back().requestID, reply.requestID);
 	EXPECT_EQ(server.received.back().packType, CTypeList::getInstance().getTypeID(&reply));
 	EXPECT_EQ(server.responses.back().requestID, reply.requestID);
 	EXPECT_EQ(server.responses.back().player, player);
 	EXPECT_EQ(server.responses.back().packType, server.received.back().packType);
 	ASSERT_TRUE(server.responses.back().result);
-	EXPECT_EQ(server.events, (std::vector<std::string>{"rejected", "perk", "resolved", "accepted"}));
-	EXPECT_FALSE(handler.queries->topQuery(player));
-	EXPECT_EQ(handler.queries->countQuery(query), 0);
+	EXPECT_EQ(server.events, (std::vector<std::string>{"perk", "resolved", "accepted"}));
+	EXPECT_FALSE(hasOpenQuestion(handler, player));
 	const auto & state = hero->getPerkState();
 	ASSERT_EQ(state.getSelected().size(), selectedBefore.size() + 1);
 	EXPECT_TRUE(std::equal(selectedBefore.begin(), selectedBefore.end(), state.getSelected().begin()));
@@ -267,9 +247,6 @@ TEST_F(NewHorizonsPerkVerticalSliceTest, PendingStrictPerkRejectsSaveCommandUnti
 	EXPECT_EQ(hero->level, levelBefore);
 	EXPECT_EQ(hero->exp, experienceBefore);
 	EXPECT_EQ(snapshot(*handler.randomizer), rngBefore);
-	// This checks only removal of the query admission blocker. The ordinary disk
-	// save/Quit/reload route is separate; do not dispatch another save in this test.
-	EXPECT_FALSE(handler.isBlockedByQueries(&save, player));
 }
 
 
@@ -298,17 +275,18 @@ TEST_F(NewHorizonsPerkVerticalSliceTest, R2PendingQueryRefreshAndReplyStayDeterm
 	const int choice = static_cast<int>(query->hlu.skills.size());
 	for(int attempt = 0; attempt < 4; ++attempt)
 	{
-		query->onExposure(nullptr); // Actual query lifecycle, not a fabricated offer.
-		EXPECT_EQ(query->hlu.perks, offered);
-		EXPECT_TRUE(query->isValidReply(choice));
+		gameHandler.resumeHeroProgression(hero->getOwner());
+		EXPECT_EQ(openChoice(hero)->hlu.perks, offered);
+		EXPECT_TRUE(isValidReply(gameHandler, *query, choice));
 	}
-	query->hlu.perks.front().description += " forged";
-	EXPECT_FALSE(query->isValidReply(choice));
-	query->hlu.perks = offered;
+	auto & stored = hero->accessChoices().current->perks;
+	stored.front().description += " forged";
+	EXPECT_FALSE(isValidReply(gameHandler, *query, choice));
+	stored = offered;
 	EXPECT_EQ(hero->getPerkState().toJson(), beforePerks);
 	EXPECT_EQ(rng(), beforeRng);
 	const auto selectedBefore = hero->getPerkState().getSelected().size();
-	ASSERT_TRUE(gameHandler.queryReply(query->queryID, choice, hero->getOwner()));
+	ASSERT_TRUE(answerChoice(gameHandler, query, choice));
 	EXPECT_TRUE(hero->getPerkState().hasSelection(selected.skillId, selected.perkId));
 	EXPECT_EQ(hero->getPerkState().getSelected().size(), selectedBefore + 1);
 }
@@ -354,9 +332,8 @@ TEST_F(NewHorizonsPerkVerticalSliceTest, ControlledBlastIsAcceptedThroughAdvance
 
 	const auto firstLevel = hero->level;
 	hero->setExperience(LIBRARY->heroh->reqExp(firstLevel + 1), ChangeValueMode::ABSOLUTE);
-	gameHandler.levelUpHero(hero);
-	auto firstQuery = std::dynamic_pointer_cast<CHeroLevelUpDialogQuery>(
-		gameHandler.queries->topQuery(hero->getOwner()));
+	gameHandler.expGiven(hero);
+	auto firstQuery = openLevelUp(gameHandler, hero->getOwner());
 	ASSERT_NE(firstQuery, nullptr);
 	ASSERT_EQ(firstQuery->hlu.perks, hero->getPerkState().candidatesForSkillTier(havocMagicId, MasteryLevel::BASIC));
 	EXPECT_TRUE(std::none_of(firstQuery->hlu.perks.begin(), firstQuery->hlu.perks.end(), [](const auto & candidate)
@@ -370,8 +347,8 @@ TEST_F(NewHorizonsPerkVerticalSliceTest, ControlledBlastIsAcceptedThroughAdvance
 	ASSERT_NE(stormcaller, firstQuery->hlu.perks.end());
 	const auto stormcallerChoice = static_cast<int>(firstQuery->hlu.skills.size()
 		+ std::distance(firstQuery->hlu.perks.begin(), stormcaller));
-	ASSERT_TRUE(firstQuery->isValidReply(stormcallerChoice));
-	ASSERT_TRUE(gameHandler.queryReply(firstQuery->queryID, stormcallerChoice, hero->getOwner()));
+	ASSERT_TRUE(isValidReply(gameHandler, *firstQuery, stormcallerChoice));
+	ASSERT_TRUE(answerChoice(gameHandler, firstQuery, stormcallerChoice));
 	EXPECT_TRUE(hero->getPerkState().hasSelection(havocMagicId, stormcallerId));
 	EXPECT_TRUE(hero->hasActivePerk(havocMagicId, stormcallerId));
 	EXPECT_TRUE(hero->getPerkState().canAdvanceSkillNormally(havocMagicId, MasteryLevel::BASIC));
@@ -380,7 +357,7 @@ TEST_F(NewHorizonsPerkVerticalSliceTest, ControlledBlastIsAcceptedThroughAdvance
 
 	// Exercise the normal server-validated rank advancement after Stormcaller,
 	// rather than manufacturing an Advanced rank in the saved hero.
-	gameHandler.levelUpHero(hero, havoc, false);
+	gameHandler.levelUpHero(hero, havoc);
 	ASSERT_EQ(hero->getSecSkillLevel(havoc), MasteryLevel::ADVANCED);
 
 	const int controlledBlastRootSeed = findRootSeedForOffer(controlledBlastId, true);
@@ -388,9 +365,8 @@ TEST_F(NewHorizonsPerkVerticalSliceTest, ControlledBlastIsAcceptedThroughAdvance
 	gameHandler.randomizer->setSeed(controlledBlastRootSeed);
 	const auto secondLevel = hero->level;
 	hero->setExperience(LIBRARY->heroh->reqExp(secondLevel + 1), ChangeValueMode::ABSOLUTE);
-	gameHandler.levelUpHero(hero);
-	auto secondQuery = std::dynamic_pointer_cast<CHeroLevelUpDialogQuery>(
-		gameHandler.queries->topQuery(hero->getOwner()));
+	gameHandler.expGiven(hero);
+	auto secondQuery = openLevelUp(gameHandler, hero->getOwner());
 	ASSERT_NE(secondQuery, nullptr);
 	ASSERT_EQ(secondQuery->hlu.perks, hero->getPerkState().candidatesForSkillTier(havocMagicId, MasteryLevel::ADVANCED));
 	const auto controlledBlast = std::find_if(secondQuery->hlu.perks.begin(), secondQuery->hlu.perks.end(), [](const auto & candidate)
@@ -400,8 +376,8 @@ TEST_F(NewHorizonsPerkVerticalSliceTest, ControlledBlastIsAcceptedThroughAdvance
 	ASSERT_NE(controlledBlast, secondQuery->hlu.perks.end());
 	const auto controlledBlastChoice = static_cast<int>(secondQuery->hlu.skills.size()
 		+ std::distance(secondQuery->hlu.perks.begin(), controlledBlast));
-	ASSERT_TRUE(secondQuery->isValidReply(controlledBlastChoice));
-	ASSERT_TRUE(gameHandler.queryReply(secondQuery->queryID, controlledBlastChoice, hero->getOwner()));
+	ASSERT_TRUE(isValidReply(gameHandler, *secondQuery, controlledBlastChoice));
+	ASSERT_TRUE(answerChoice(gameHandler, secondQuery, controlledBlastChoice));
 
 	EXPECT_EQ(hero->level, secondLevel + 1);
 	ASSERT_NO_FATAL_FAILURE(finishOrdinarySkill(gameHandler, hero, havoc));
@@ -446,7 +422,7 @@ TEST_F(NewHorizonsPerkVerticalSliceTest, ScoutingImmediatelyRevealsExpandedSight
 		{
 			if(offer[index].selection.perkId != "new-horizons:logistics.scouting")
 				continue;
-			gameHandler.levelUpHero(hero, offer, index, seed, false);
+			gameHandler.levelUpHero(hero, offer, index, seed);
 			selected = true;
 			break;
 		}
@@ -476,11 +452,8 @@ TEST_F(NewHorizonsPerkVerticalSliceTest, ExternalRankAdvancementKeepsRankAndOffe
 
 	GameHandlerTestServer server(gameState());
 	CGameHandler gameHandler(server, gameState());
-	HeroLevelUp ordinaryRankOffer;
-	ordinaryRankOffer.skills.push_back(sylvanLuck);
-	CHeroLevelUpDialogQuery ordinaryQuery(&gameHandler, ordinaryRankOffer, hero);
-	EXPECT_FALSE(ordinaryQuery.isValidReply(0));
-	EXPECT_THROW(gameHandler.levelUpHero(hero, sylvanLuck, false), std::runtime_error);
+	EXPECT_FALSE(newHorizonsHeroes::isValidLevelUpSkillChoice(*gameState(), hero, sylvanLuck));
+	EXPECT_THROW(gameHandler.levelUpHero(hero, sylvanLuck), std::runtime_error);
 	EXPECT_EQ(hero->getSecSkillLevel(sylvanLuck), MasteryLevel::BASIC);
 
 	gameHandler.changeSecSkill(hero, sylvanLuck, MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);
@@ -601,8 +574,7 @@ TEST_F(NewHorizonsPerkVerticalSliceTest, ExperienceOfferChoiceActivatesEffectAnd
 	const auto nextLevelExperience = LIBRARY->heroh->reqExp(previousLevel + 1);
 	gameHandler.giveExperience(hero, nextLevelExperience - hero->exp);
 
-	const auto query = std::dynamic_pointer_cast<CHeroLevelUpDialogQuery>(
-		gameHandler.queries->topQuery(hero->getOwner()));
+	const auto query = openLevelUp(gameHandler, hero->getOwner());
 	ASSERT_NE(query, nullptr);
 	const auto perk = std::find_if(query->hlu.perks.begin(), query->hlu.perks.end(), [](const auto & candidate)
 	{
@@ -611,8 +583,8 @@ TEST_F(NewHorizonsPerkVerticalSliceTest, ExperienceOfferChoiceActivatesEffectAnd
 	ASSERT_NE(perk, query->hlu.perks.end());
 	const auto perkChoice = static_cast<int>(query->hlu.skills.size()
 		+ std::distance(query->hlu.perks.begin(), perk));
-	ASSERT_TRUE(query->isValidReply(perkChoice));
-	ASSERT_TRUE(gameHandler.queryReply(query->queryID, perkChoice, hero->getOwner()));
+	ASSERT_TRUE(isValidReply(gameHandler, *query, perkChoice));
+	ASSERT_TRUE(answerChoice(gameHandler, query, perkChoice));
 
 	EXPECT_EQ(hero->level, previousLevel + 1);
 	EXPECT_TRUE(hero->getPerkState().hasSelection(sorceryMagicId, overchargerId));
@@ -683,22 +655,20 @@ TEST_F(NewHorizonsPerkVerticalSliceTest, RampartFactionSkillProgressionAndPerkCh
 	// tied to the owning faction rather than to a legacy class table entry.
 	const auto secondLevel = hero->level;
 	hero->setExperience(LIBRARY->heroh->reqExp(secondLevel + 1), ChangeValueMode::ABSOLUTE);
-	gameHandler.levelUpHero(hero);
-	const auto topAfterSecondLevel = gameHandler.queries->topQuery(hero->getOwner());
-	ASSERT_NE(topAfterSecondLevel, nullptr) << "hero level=" << hero->level << " exp=" << hero->exp;
-	auto secondQuery = std::dynamic_pointer_cast<CHeroLevelUpDialogQuery>(topAfterSecondLevel);
-	ASSERT_NE(secondQuery, nullptr);
+	gameHandler.expGiven(hero);
+	const auto secondQuery = openLevelUp(gameHandler, hero->getOwner());
+	ASSERT_NE(secondQuery, nullptr) << "hero level=" << hero->level << " exp=" << hero->exp;
 	const auto factionSkillChoice = std::find(secondQuery->hlu.skills.begin(), secondQuery->hlu.skills.end(), sylvanLuck);
 	ASSERT_NE(factionSkillChoice, secondQuery->hlu.skills.end());
 	const auto factionSkillIndex = static_cast<int>(std::distance(secondQuery->hlu.skills.begin(), factionSkillChoice));
-	ASSERT_TRUE(secondQuery->isValidReply(factionSkillIndex));
-	ASSERT_TRUE(gameHandler.queryReply(secondQuery->queryID, factionSkillIndex, hero->getOwner()));
+	ASSERT_TRUE(isValidReply(gameHandler, *secondQuery, factionSkillIndex));
+	ASSERT_TRUE(answerChoice(gameHandler, secondQuery, factionSkillIndex));
 
-	const auto perkChoice = std::dynamic_pointer_cast<CHeroLevelUpDialogQuery>(gameHandler.queries->topQuery(hero->getOwner()));
+	const auto perkChoice = openLevelUp(gameHandler, hero->getOwner());
 	ASSERT_NE(perkChoice, nullptr);
 	ASSERT_FALSE(perkChoice->hlu.perks.empty());
 	const auto advancedPerk = perkChoice->hlu.perks.front().selection;
-	ASSERT_TRUE(gameHandler.queryReply(perkChoice->queryID, 0, hero->getOwner()));
+	ASSERT_TRUE(answerChoice(gameHandler, perkChoice, 0));
 	EXPECT_TRUE(hero->getPerkState().hasSelection(advancedPerk.skillId, advancedPerk.perkId));
 
 	EXPECT_EQ(hero->level, secondLevel + 1);
@@ -764,9 +734,8 @@ TEST_F(NewHorizonsPerkVerticalSliceTest, ChristianCanChooseInspirationalLeaderAn
 
 	const auto previousLevel = hero->level;
 	hero->setExperience(LIBRARY->heroh->reqExp(previousLevel + 1), ChangeValueMode::ABSOLUTE);
-	gameHandler.levelUpHero(hero);
-	auto query = std::dynamic_pointer_cast<CHeroLevelUpDialogQuery>(
-		gameHandler.queries->topQuery(hero->getOwner()));
+	gameHandler.expGiven(hero);
+	auto query = openLevelUp(gameHandler, hero->getOwner());
 	ASSERT_NE(query, nullptr);
 	const auto perk = std::find_if(query->hlu.perks.begin(), query->hlu.perks.end(),
 		[](const auto & candidate)
@@ -776,8 +745,8 @@ TEST_F(NewHorizonsPerkVerticalSliceTest, ChristianCanChooseInspirationalLeaderAn
 	ASSERT_NE(perk, query->hlu.perks.end());
 	const auto perkChoice = static_cast<int>(query->hlu.skills.size()
 		+ std::distance(query->hlu.perks.begin(), perk));
-	ASSERT_TRUE(query->isValidReply(perkChoice));
-	ASSERT_TRUE(gameHandler.queryReply(query->queryID, perkChoice, hero->getOwner()));
+	ASSERT_TRUE(isValidReply(gameHandler, *query, perkChoice));
+	ASSERT_TRUE(answerChoice(gameHandler, query, perkChoice));
 
 	EXPECT_EQ(hero->level, previousLevel + 1);
 	EXPECT_TRUE(hero->getPerkState().hasSelection(disciplineId, inspirationalLeaderId));

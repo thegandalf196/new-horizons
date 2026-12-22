@@ -25,7 +25,7 @@ TEST_F(NewHorizonsGenieSageTest, ThaneStartsHistorianAndGainsTwoRawRatingsWithou
 		EXPECT_EQ(gains[i], view->profile.growth[i] + (i >= 2 ? 2 : 0));
 	gameHandler->onAdvInterfaceReady(attackerSideHero->getOwner());
 	attackerSideHero->setExperience(LIBRARY->heroh->reqExp(2), ChangeValueMode::ABSOLUTE);
-	gameHandler->levelUpHero(attackerSideHero);
+	gameHandler->expGiven(attackerSideHero);
 	EXPECT_EQ(attackerSideHero->level, 2);
 	for(int i = 0; i < 4; ++i)
 		EXPECT_EQ(attackerSideHero->getBasePrimarySkillValue(PrimarySkill(i)), view->base[i] + gains[i]);
@@ -183,7 +183,7 @@ TEST_F(NewHorizonsGenieSageTest, GainedRatingsSurviveHeroReloadWithoutRetroactiv
 	ASSERT_TRUE(before);
 	gameHandler->onAdvInterfaceReady(attackerSideHero->getOwner());
 	attackerSideHero->setExperience(LIBRARY->heroh->reqExp(2), ChangeValueMode::ABSOLUTE);
-	gameHandler->levelUpHero(attackerSideHero);
+	gameHandler->expGiven(attackerSideHero);
 	// Rebuild exported primary bonuses through the real game-state load path.
 	CMemorySerializer memory;
 	memory.oser & *gameState();

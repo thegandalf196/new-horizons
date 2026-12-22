@@ -44,12 +44,9 @@ TEST_F(QuestSeerTest, Level_passesAtThreshold)
 		GameHandlerTestServer server(gameState(), player);
 		CGameHandler handler(server, gameState());
 		handler.onAdvInterfaceReady(player);
-		for(int answered = 0; answered < 32 && handler.queries->topQuery(player); ++answered)
-		{
-			const auto query = handler.queries->topQuery(player);
-			ASSERT_TRUE(answerOrdinaryLevelUp(handler, query, *gameState(), player));
-		}
-		ASSERT_FALSE(handler.queries->topQuery(player));
+		for(int answered = 0; answered < 32 && openChoice(handler, player); ++answered)
+			ASSERT_TRUE(answerOrdinaryLevelUp(handler, player));
+		ASSERT_FALSE(hasOpenQuestion(handler, player));
 	}
 	ASSERT_FALSE(hero->gainsLevel());
 	ASSERT_LT(hero->level, 10u);

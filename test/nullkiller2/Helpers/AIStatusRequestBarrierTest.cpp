@@ -117,13 +117,13 @@ TEST_F(AIStatusRequestBarrierTest, EveryQueryReplyPackReleasesItsQuery)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	client.battleActionUnanswered = false;
-	HeroMasteryReply mastery;
-	mastery.qid = QueryID(3);
-	HeroCommandEnhancementReply command;
-	command.qid = QueryID(4);
-	gateway->status.addQuery(mastery.qid, "Post-Expert mastery choice");
-	gateway->status.addQuery(command.qid, "Command enhancement choice");
-	answer(mastery, 20);
-	answer(command, 21);
+	QueryReply dialog(QueryID(3), 0);
+	HeroChoiceReply choice;
+	choice.id = QueryID(4);
+	choice.option = 0;
+	gateway->status.addQuery(dialog.qid, "Blocking dialog");
+	gateway->status.addQuery(choice.id, "Hero choice");
+	answer(dialog, 20);
+	answer(choice, 21);
 	EXPECT_EQ(gateway->status.getQueriesCount(), 0);
 }

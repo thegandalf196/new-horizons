@@ -27,7 +27,7 @@
 #include "../../server/CGameHandler.h"
 #include "../../server/GovernorProjectService.h"
 #include "../../server/processors/TurnOrderProcessor.h"
-#include "../../server/queries/MapQueries.h"
+#include "../HeroLevelUpTestReplies.h"
 #include "../../server/queries/QueriesProcessor.h"
 
 namespace
@@ -362,9 +362,8 @@ TEST_F(TownDevelopmentTest, DawnUsesDevelopmentSpecializationAndLearningInTheOrd
 	EXPECT_EQ(governor->exp, before + quote.total);
 
 	handler.onPlayerTurnStarted(developmentOwner);
-	const auto level = std::dynamic_pointer_cast<CHeroLevelUpDialogQuery>(handler.queries->topQuery(developmentOwner));
+	const auto level = openLevelUp(handler, developmentOwner);
 	ASSERT_TRUE(level);
-	EXPECT_TRUE(level->prompted);
 	EXPECT_EQ(level->hero, governor);
 	EXPECT_EQ(governor->level, 2u);
 }

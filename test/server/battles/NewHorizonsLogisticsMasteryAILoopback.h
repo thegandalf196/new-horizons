@@ -35,10 +35,10 @@ public:
 	int sendRequest(const CPackForServer & outgoing, PlayerColor player, bool waitTillRealize) override
 	{
 		constexpr int request = 17;
-		const auto * reply = dynamic_cast<const HeroMasteryReply *>(&outgoing);
+		const auto * reply = dynamic_cast<const HeroChoiceReply *>(&outgoing);
 		if(!reply || reply->player != player || !waitTillRealize)
 			throw std::runtime_error("Unexpected Logistics AI request");
-		HeroMasteryReply pack = *reply;
+		HeroChoiceReply pack = *reply;
 		pack.requestID = request;
 		const auto controller = ai.lock();
 		if(!controller) throw std::runtime_error("Missing Logistics AI controller");
@@ -48,10 +48,10 @@ public:
 		PackageApplied ack;
 		ack.player = player;
 		ack.requestID = request;
-		ack.packType = CTypeList::getInstance().getTypeID<HeroMasteryReply>(nullptr);
+		ack.packType = CTypeList::getInstance().getTypeID<HeroChoiceReply>(nullptr);
 		ack.result = visitor.getResult();
 		controller->requestRealized(&ack);
-		completed.set_value({pack.choice, visitor.getResult()});
+		completed.set_value({pack.option.value(), visitor.getResult()});
 		return request;
 	}
 };

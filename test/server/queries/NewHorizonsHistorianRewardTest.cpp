@@ -132,17 +132,16 @@ TEST_F(NewHorizonsHistorianRewardTest, LearningStonePreviewAndAcceptedVisitUsePr
 		const auto maximumSupportedLevel = LIBRARY->heroh->maxSupportedLevel();
 		for(ui32 resolved = 0; resolved < maximumSupportedLevel; ++resolved)
 		{
-			const auto query = gameHandler.queries->topQuery(PLAYER);
-			if(!query)
-				return true;
-
-			if(query->getType() != QueryType::HeroLevelUpDialog)
+			if(const auto query = gameHandler.queries->topQuery(PLAYER))
 			{
 				ADD_FAILURE() << "Unexpected query while resolving Learning Stone level-ups: "
 					<< static_cast<int>(query->getType());
 				return false;
 			}
-			if(!gameHandler.queryReply(query->queryID, 0, PLAYER))
+			const auto choice = openLevelUp(gameHandler, PLAYER);
+			if(!choice)
+				return true;
+			if(!answerChoice(gameHandler, choice, 0))
 			{
 				ADD_FAILURE() << "Could not accept the first valid level-up choice";
 				return false;
@@ -331,12 +330,11 @@ TEST_F(NewHorizonsHistorianRewardTest, TreePreviewAcceptedRewardAndAIUseTheSameP
 	EXPECT_TRUE(tree->wasVisited(hero));
 	for(ui32 i = 0; i < LIBRARY->heroh->maxSupportedLevel(); ++i)
 	{
-		const auto query = gameHandler.queries->topQuery(PLAYER);
-		if(!query)
+		if(!openChoice(gameHandler, PLAYER))
 			break;
-		ASSERT_TRUE(answerOrdinaryLevelUp(gameHandler, query, *gameState(), PLAYER));
+		ASSERT_TRUE(answerOrdinaryLevelUp(gameHandler, PLAYER));
 	}
-	EXPECT_EQ(gameHandler.queries->topQuery(PLAYER), nullptr);
+	EXPECT_FALSE(hasOpenQuestion(gameHandler, PLAYER));
 	EXPECT_EQ(gameHandler.getVisitingHero(tree), nullptr);
 }
 
@@ -414,12 +412,11 @@ TEST_F(NewHorizonsHistorianRewardTest, FreshClassifiedTreeKeepsLegacyLevelGrantP
 	EXPECT_EQ(hero->exp - before, base);
 	for(ui32 i = 0; i < LIBRARY->heroh->maxSupportedLevel(); ++i)
 	{
-		const auto query = gameHandler.queries->topQuery(PLAYER);
-		if(!query)
+		if(!openChoice(gameHandler, PLAYER))
 			break;
-		ASSERT_TRUE(answerOrdinaryLevelUp(gameHandler, query, *gameState(), PLAYER));
+		ASSERT_TRUE(answerOrdinaryLevelUp(gameHandler, PLAYER));
 	}
-	EXPECT_EQ(gameHandler.queries->topQuery(PLAYER), nullptr);
+	EXPECT_FALSE(hasOpenQuestion(gameHandler, PLAYER));
 }
 
 TEST_F(NewHorizonsHistorianRewardTest, ShippedChestAndTreeClassifyOnlyExperienceOptions)

@@ -812,6 +812,7 @@ set(test_SRCS
 		server/battles/NewHorizonsPursuitMarchTest.cpp
 		server/battles/NewHorizonsCutpurseCompletionTest.cpp
 		server/battles/PostBattleLevelUpOrderTest.cpp
+		server/battles/PendingHeroChoiceTest.cpp
 		server/battles/NewHorizonsRunningStartTest.cpp
 		server/battles/ConfluxAdventureCompletionTest.cpp
 		server/battles/NewHorizonsElementalRebirthTest.cpp

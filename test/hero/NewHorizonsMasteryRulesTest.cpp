@@ -70,11 +70,6 @@ TEST(NewHorizonsMasteryRules, EveryOfferSelectionAndReplySequencePreservesAllUns
 	HeroMasteryChosen chosen;
 	chosen.hero = ObjectInstanceID(7);
 	chosen.choice = 0;
-	HeroMasteryReply reply;
-	reply.hero = ObjectInstanceID(7);
-	reply.player = PlayerColor(0);
-	reply.qid = QueryID(8);
-	reply.choice = 0;
 	for(uint64_t sequence : {uint64_t(0), uint64_t(1), uint64_t(1) << 32,
 		(uint64_t(1) << 63) - 1, uint64_t(1) << 63, std::numeric_limits<uint64_t>::max()})
 	{
@@ -82,7 +77,6 @@ TEST(NewHorizonsMasteryRules, EveryOfferSelectionAndReplySequencePreservesAllUns
 		expectSequenceRoundtrip(offer(), sequence);
 		expectSequenceRoundtrip(selection, sequence);
 		expectSequenceRoundtrip(chosen, sequence);
-		expectSequenceRoundtrip(reply, sequence);
 	}
 }
 

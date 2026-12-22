@@ -17,7 +17,7 @@
 #include "lib/serializer/CTypeList.h"
 #include "server/CGameHandler.h"
 #include "server/ServerNetPackVisitors.h"
-#include "server/queries/MapQueries.h"
+#include "../HeroLevelUpTestReplies.h"
 #include "server/queries/QueriesProcessor.h"
 #include "mock/GameHandlerTestServer.h"
 #include <chrono>
@@ -38,7 +38,7 @@ class QuickStudyClient final : public IClient
 {
 	std::mutex mutex;
 	std::condition_variable ready;
-	std::deque<QueryReply> requests;
+	std::deque<HeroChoiceReply> requests;
 	int sequence = 0;
 	bool invalidRequest = false;
 public:
@@ -47,7 +47,7 @@ public:
 		PlayerColor, const BattleID &, const BattleStateInfoForRetreat &) override { return std::nullopt; }
 	int sendRequest(const CPackForServer & outgoing, PlayerColor player, bool) override
 	{
-		const auto * reply = dynamic_cast<const QueryReply *>(&outgoing);
+		const auto * reply = dynamic_cast<const HeroChoiceReply *>(&outgoing);
 		std::lock_guard lock(mutex);
 		if(!reply || !gateway || reply->player != player)
 		{
@@ -62,7 +62,7 @@ public:
 		ready.notify_all();
 		return copy.requestID;
 	}
-	std::optional<QueryReply> take(std::chrono::milliseconds timeout = std::chrono::seconds(10))
+	std::optional<HeroChoiceReply> take(std::chrono::milliseconds timeout = std::chrono::seconds(10))
 	{
 		std::unique_lock lock(mutex);
 		if(!ready.wait_for(lock, timeout, [this] { return invalidRequest || !requests.empty(); }) || invalidRequest)
@@ -99,7 +99,7 @@ protected:
 	std::unique_ptr<CGameHandler> handler;
 	QuickStudyClient client;
 	std::unique_ptr<NK2AI::AIGateway> gateway;
-	std::shared_ptr<CHeroLevelUpDialogQuery> query;
+	std::shared_ptr<OpenHeroChoice> query;
 	void SetUp() override
 	{
 		NullkillerTest::SetUp();
@@ -140,12 +140,12 @@ protected:
 		gateway->heroGotLevelWithReroll(hero, offer.primskill, skills, offer.perks,
 			offer.queryID, offer.optionalRerollAvailable, offer.replacesQueryID, offer.reachedLevel);
 	}
-	void acknowledge(const QueryReply & request, bool accepted)
+	void acknowledge(const HeroChoiceReply & request, bool accepted)
 	{
 		PackageApplied ack;
 		ack.player = OWNER;
 		ack.requestID = request.requestID;
-		ack.packType = CTypeList::getInstance().getTypeID<QueryReply>(nullptr);
+		ack.packType = CTypeList::getInstance().getTypeID<HeroChoiceReply>(nullptr);
 		ack.result = accepted;
 		gateway->requestRealized(&ack);
 	}
@@ -158,10 +158,10 @@ protected:
 		reference->heroGotLevel(hero, offer.primskill, skills, offer.perks, offer.queryID);
 		const auto reply = referenceClient.take();
 		reference->finish();
-		return reply ? reply->reply : std::nullopt;
+		return reply ? reply->option : std::nullopt;
 	}
 
-	bool process(QueryReply request)
+	bool process(HeroChoiceReply request)
 	{
 		std::unique_lock lock(CGameState::mutex);
 		ApplyGhNetPackVisitor visitor(*handler, GameConnectionID::FIRST_CONNECTION);
@@ -180,7 +180,8 @@ protected:
 			GameRandomizer probe(*gameState());
 			snapshot.iser & probe;
 			probe.rollPrimarySkillsForLevelup(hero);
-			const auto cards = probe.rollSecondarySkills(hero);
+			std::vector<SecondarySkill> cards;
+			probe.withHeroOfferSeed(hero, probe.drawHeroOfferSeed(hero), [&]() { cards = probe.rollSecondarySkills(hero); });
 			if(gateway->nullkiller->heroManager->connoisseurSkillCard(
 				NK2AI::HeroPtr(hero, gateway->cc.get()), cards, hero->level))
 				return true;
@@ -204,11 +205,11 @@ protected:
 		dispatch(tier);
 		const auto choiceRequest = client.take();
 		ASSERT_TRUE(choiceRequest);
-		ASSERT_EQ(choiceRequest->qid, tier.queryID);
-		ASSERT_TRUE(choiceRequest->reply);
-		ASSERT_GE(*choiceRequest->reply, 0);
-		ASSERT_LT(static_cast<size_t>(*choiceRequest->reply), tier.perks.size());
-		const auto selected = tier.perks.at(*choiceRequest->reply).selection;
+		ASSERT_EQ(choiceRequest->id, tier.queryID);
+		ASSERT_TRUE(choiceRequest->option);
+		ASSERT_GE(*choiceRequest->option, 0);
+		ASSERT_LT(static_cast<size_t>(*choiceRequest->option), tier.perks.size());
+		const auto selected = tier.perks.at(*choiceRequest->option).selection;
 		ASSERT_TRUE(process(*choiceRequest));
 		acknowledge(*choiceRequest, true);
 		EXPECT_TRUE(hero->getPerkState().hasSelection(selected.skillId, selected.perkId));
@@ -252,8 +253,8 @@ protected:
 		gateway->nullkiller->heroManager->update();
 		ASSERT_TRUE(chooseWeakInitialSeed()) << "No canonical weak initial offer in bounded test-input search";
 		handler->onAdvInterfaceReady(OWNER);
-		handler->levelUpHero(hero);
-		query = std::dynamic_pointer_cast<CHeroLevelUpDialogQuery>(handler->queries->topQuery(OWNER));
+		handler->expGiven(hero);
+		query = openLevelUp(*handler, OWNER);
 		ASSERT_NE(query, nullptr);
 		ASSERT_FALSE(server->offers.empty());
 		ASSERT_TRUE(query->hlu.optionalRerollAvailable);
@@ -279,8 +280,8 @@ TEST_F(QuickStudyCallbackIntegrationTest, SynchronousRegistrationAndFreshReplace
 	}
 	const auto reroll = client.take();
 	ASSERT_TRUE(reroll);
-	ASSERT_TRUE(reroll->reply);
-	ASSERT_LE(*reroll->reply, -2);
+	ASSERT_TRUE(reroll->option);
+	ASSERT_LE(*reroll->option, -2);
 	EXPECT_EQ(rngBytes(), rng); // The AI decision itself spent no authoritative RNG.
 	ASSERT_TRUE(process(*reroll));
 	ASSERT_EQ(server->offers.size(), 2u);
@@ -289,7 +290,7 @@ TEST_F(QuickStudyCallbackIntegrationTest, SynchronousRegistrationAndFreshReplace
 	EXPECT_EQ(replacement.perks, initial.perks);
 	EXPECT_EQ(replacement.primskill, initial.primskill);
 	EXPECT_EQ(replacement.perkOfferSeed, initial.perkOfferSeed);
-	const auto changed = static_cast<size_t>(-2 - *reroll->reply);
+	const auto changed = static_cast<size_t>(-2 - *reroll->option);
 	ASSERT_LT(changed, initial.skills.size());
 	ASSERT_EQ(replacement.skills.size(), initial.skills.size());
 	for(size_t i = 0; i < initial.skills.size(); ++i)
@@ -307,13 +308,13 @@ TEST_F(QuickStudyCallbackIntegrationTest, SynchronousRegistrationAndFreshReplace
 	EXPECT_EQ(gateway->status.getQueriesCount(), 1);
 	const auto selection = client.take();
 	ASSERT_TRUE(selection);
-	EXPECT_EQ(selection->qid, replacement.queryID);
-	ASSERT_TRUE(selection->reply);
-	EXPECT_GE(*selection->reply, 0);
-	EXPECT_EQ(selection->reply, originalChoice(replacement));
+	EXPECT_EQ(selection->id, replacement.queryID);
+	ASSERT_TRUE(selection->option);
+	EXPECT_GE(*selection->option, 0);
+	EXPECT_EQ(selection->option, originalChoice(replacement));
 	const auto beforeStale = rngBytes();
-	EXPECT_FALSE(handler->queryReply(initial.queryID, 0, OWNER));
-	EXPECT_FALSE(handler->queryReply(initial.queryID, -1, OWNER));
+	EXPECT_FALSE(answerChoice(*handler, query, 0));
+	EXPECT_FALSE(answerChoice(*handler, query, -1));
 	EXPECT_EQ(rngBytes(), beforeStale);
 	// The secondary skill creates its own tier transaction. Dispatch it
 	// after acknowledging this distinct selection.
@@ -321,7 +322,7 @@ TEST_F(QuickStudyCallbackIntegrationTest, SynchronousRegistrationAndFreshReplace
 	ASSERT_TRUE(process(*selection));
 	acknowledge(*selection, true);
 	EXPECT_EQ(gateway->status.getQueriesCount(), 0);
-	ASSERT_NO_FATAL_FAILURE(resolveTier(replacement, *selection->reply));
+	ASSERT_NO_FATAL_FAILURE(resolveTier(replacement, *selection->option));
 	gateway->finish(); // Drain every worker before checking for any extra command.
 	EXPECT_EQ(gateway->status.getQueriesCount(), 0);
 	EXPECT_FALSE(client.take(std::chrono::milliseconds(0)));
@@ -335,11 +336,11 @@ TEST_F(QuickStudyCallbackIntegrationTest, AuthoritativeSameIdConfirmationBeforeF
 	dispatch(initial);
 	const auto reroll = client.take();
 	ASSERT_TRUE(reroll);
-	ASSERT_TRUE(reroll->reply);
-	ASSERT_LE(*reroll->reply, -2);
+	ASSERT_TRUE(reroll->option);
+	ASSERT_LE(*reroll->option, -2);
 	// Explicit test injection of authority-side availability loss after exposure;
 	// no claim that ordinary gameplay currently produces this race.
-	query->hlu.optionalRerollAvailable = false;
+	hero->accessChoices().current->rerollAvailable = false;
 	const auto rng = rngBytes();
 	const auto count = hero->getPerkState().getSelected().size();
 	const auto ranksBefore = hero->secSkills;
@@ -355,10 +356,10 @@ TEST_F(QuickStudyCallbackIntegrationTest, AuthoritativeSameIdConfirmationBeforeF
 	EXPECT_EQ(gateway->status.getQueriesCount(), 1); // No duplicate addQuery.
 	const auto selection = client.take(); // The callback arrived before the false ACK.
 	ASSERT_TRUE(selection);
-	EXPECT_EQ(selection->qid, initial.queryID);
-	ASSERT_TRUE(selection->reply);
-	EXPECT_GE(*selection->reply, 0);
-	EXPECT_EQ(selection->reply, originalChoice(initial));
+	EXPECT_EQ(selection->id, initial.queryID);
+	ASSERT_TRUE(selection->option);
+	EXPECT_GE(*selection->option, 0);
+	EXPECT_EQ(selection->option, originalChoice(initial));
 	dispatch(confirmation);
 	acknowledge(*reroll, false);
 	EXPECT_EQ(gateway->status.getQueriesCount(), 1);
@@ -378,7 +379,7 @@ TEST_F(QuickStudyCallbackIntegrationTest, AuthoritativeSameIdConfirmationBeforeF
 		return total;
 	};
 	EXPECT_EQ(rankSum(hero->secSkills) - rankSum(ranksBefore), countAfter == count ? 1 : 0);
-	ASSERT_NO_FATAL_FAILURE(resolveTier(initial, *selection->reply));
+	ASSERT_NO_FATAL_FAILURE(resolveTier(initial, *selection->option));
 	gateway->finish(); // Drain every worker before checking for any extra command.
 	EXPECT_EQ(gateway->status.getQueriesCount(), 0);
 	EXPECT_FALSE(client.take(std::chrono::milliseconds(0)));
@@ -390,8 +391,8 @@ TEST_F(QuickStudyCallbackIntegrationTest, FailedAckAloneNeverSubmitsAnOldQuerySe
 	dispatch(server->offers.back());
 	const auto reroll = client.take();
 	ASSERT_TRUE(reroll);
-	ASSERT_TRUE(reroll->reply);
-	ASSERT_LE(*reroll->reply, -2);
+	ASSERT_TRUE(reroll->option);
+	ASSERT_LE(*reroll->option, -2);
 	const auto rng = rngBytes();
 	// A synthetic transport ACK intentionally carries no authoritative offer.
 	acknowledge(*reroll, false);

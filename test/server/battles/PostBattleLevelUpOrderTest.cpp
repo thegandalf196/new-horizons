@@ -17,12 +17,12 @@ class PacketOrderServer : public RecordingGameServer
 public:
 	std::vector<std::string> order;
 	size_t capturedArtifacts = 0;
-	/// Reports whether a level-up choice is waiting for either player.
+	/// Reports whether either hero has a level-up choice open.
 	std::function<bool()> levelUpOffered;
 
 	void applyPack(CPackForClient & pack) override
 	{
-		// The offer may travel in any of the level-up packets; its waiting query is the common sign.
+		// The offer may travel in any of the level-up packets; the choice on the hero is the common sign.
 		if(levelUpOffered && levelUpOffered() && !vstd::contains(order, "level"))
 			order.emplace_back("level");
 		if(const auto * applied = dynamic_cast<const BattleResultsApplied *>(&pack))
@@ -45,10 +45,7 @@ protected:
 
 	bool levelUpOffered() const
 	{
-		for(const auto player : {PlayerColor(0), PlayerColor(1)})
-			if(const auto top = gameHandler->queries->topQuery(player); top && top->getType() == QueryType::HeroLevelUpDialog)
-				return true;
-		return false;
+		return attackerSideHero->getChoices().current || defenderSideHero->getChoices().current;
 	}
 
 	void fightAndAccept(bool attackerWins)
@@ -88,7 +85,7 @@ protected:
 }
 
 // The client shows packets in arrival order. A level-up offered before the results
-// left the captured-artifact message queued behind an unanswered query.
+// left the captured-artifact message queued behind an unanswered window.
 TEST_P(PostBattleLevelUpOrderTest, LevelUpIsOfferedAfterTheBattleResultsOfBothPlayersAreApplied)
 {
 	ASSERT_NO_FATAL_FAILURE(fightAndAccept(GetParam()));
@@ -99,6 +96,7 @@ TEST_P(PostBattleLevelUpOrderTest, LevelUpIsOfferedAfterTheBattleResultsOfBothPl
 	EXPECT_EQ(orderServer.order[1], "ended");
 	const auto * winner = GetParam() ? attackerSideHero : defenderSideHero;
 	ASSERT_TRUE(levelUpOffered()) << "the level-up is offered once both players hold the results";
-	EXPECT_EQ(gameHandler->queries->topQuery(winner->getOwner())->getType(), QueryType::HeroLevelUpDialog);
+	EXPECT_TRUE(winner->getChoices().current);
+	EXPECT_FALSE(gameHandler->queries->topQuery(winner->getOwner())) << "the choice opens no query";
 }
 INSTANTIATE_TEST_SUITE_P(EitherWinner, PostBattleLevelUpOrderTest, testing::Bool());

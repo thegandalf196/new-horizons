@@ -31,7 +31,7 @@
 #include "server/CGameHandler.h"
 #include "server/queries/QueriesProcessor.h"
 #include "server/ServerNetPackVisitors.h"
-#include "server/queries/MapQueries.h"
+#include "../HeroLevelUpTestReplies.h"
 #include "mock/GameHandlerTestServer.h"
 #include "mock/TinyH3MBuilder.h"
 #include "nullkiller2/NullkillerTest.h"
@@ -113,11 +113,11 @@ public:
 		constexpr int requestID = 31;
 		try
 		{
-			const auto * reply = dynamic_cast<const QueryReply *>(&outgoing);
+			const auto * reply = dynamic_cast<const HeroChoiceReply *>(&outgoing);
 			if(!reply || reply->player != player || !waitTillRealize)
 				throw std::runtime_error("Unexpected Learning Mentor AI request");
 
-			QueryReply pack = *reply;
+			HeroChoiceReply pack = *reply;
 			pack.requestID = requestID;
 			const auto controller = ai.lock();
 			if(!controller)
@@ -129,10 +129,10 @@ public:
 			PackageApplied ack;
 			ack.player = player;
 			ack.requestID = requestID;
-			ack.packType = CTypeList::getInstance().getTypeID<QueryReply>(nullptr);
+			ack.packType = CTypeList::getInstance().getTypeID<HeroChoiceReply>(nullptr);
 			ack.result = visitor.getResult();
 			controller->requestRealized(&ack);
-			complete({pack.reply.value_or(-1), visitor.getResult(), {}});
+			complete({pack.option.value_or(-1), visitor.getResult(), {}});
 		}
 		catch(const std::exception & error)
 		{
@@ -224,7 +224,7 @@ protected:
 	};
 
 	LevelUpChoice askNullkillerToChoose(CGameHandler & handler, CGHeroInstance * hero,
-		const std::shared_ptr<CHeroLevelUpDialogQuery> & query)
+		const std::shared_ptr<OpenHeroChoice> & query)
 	{
 		auto transport = std::make_shared<MentorQueryLoopback>(handler);
 		const auto callback = makeCallback(AI_PLAYER, transport.get());
@@ -313,8 +313,8 @@ TEST_F(NewHorizonsLearningMentorAITest, NullkillerSelectsMentorAndTheAuthoritati
 
 	const auto initialMentorLevel = mentor->level;
 	mentor->setExperience(LIBRARY->heroh->reqExp(initialMentorLevel + 1), ChangeValueMode::ABSOLUTE);
-	handler.levelUpHero(mentor);
-	auto query = std::dynamic_pointer_cast<CHeroLevelUpDialogQuery>(handler.queries->topQuery(AI_PLAYER));
+	handler.expGiven(mentor);
+	auto query = openLevelUp(handler, AI_PLAYER);
 	ASSERT_NE(query, nullptr);
 	ASSERT_TRUE(query->hlu.perkOnly);
 	ASSERT_TRUE(query->hlu.skills.empty());
@@ -323,7 +323,6 @@ TEST_F(NewHorizonsLearningMentorAITest, NullkillerSelectsMentorAndTheAuthoritati
 	EXPECT_EQ(query->hlu.perks.front().selection.perkId, MENTOR_PERK);
 	EXPECT_EQ(query->hlu.perks.front().requiredRank, 1);
 	handler.onAdvInterfaceReady(AI_PLAYER);
-	ASSERT_TRUE(query->prompted);
 
 	const auto outcome = askNullkillerToChoose(handler, mentor, query);
 	ASSERT_EQ(outcome.status, std::future_status::ready) << "Nullkiller did not answer the Mentor level-up query";
@@ -377,8 +376,8 @@ TEST_F(NewHorizonsLearningMentorAITest, NullkillerSelectsTheLegallyOfferedAdvanc
 
 	const auto initialMentorLevel = mentor->level;
 	mentor->setExperience(LIBRARY->heroh->reqExp(initialMentorLevel + 1), ChangeValueMode::ABSOLUTE);
-	handler.levelUpHero(mentor);
-	auto query = std::dynamic_pointer_cast<CHeroLevelUpDialogQuery>(handler.queries->topQuery(AI_PLAYER));
+	handler.expGiven(mentor);
+	auto query = openLevelUp(handler, AI_PLAYER);
 	ASSERT_NE(query, nullptr);
 	ASSERT_TRUE(query->hlu.perkOnly);
 	ASSERT_TRUE(query->hlu.skills.empty());
@@ -386,7 +385,6 @@ TEST_F(NewHorizonsLearningMentorAITest, NullkillerSelectsTheLegallyOfferedAdvanc
 	EXPECT_EQ(query->hlu.perks.front().selection, legalOffer.front().selection);
 	EXPECT_EQ(query->hlu.perks.front().requiredRank, MasteryLevel::ADVANCED);
 	handler.onAdvInterfaceReady(AI_PLAYER);
-	ASSERT_TRUE(query->prompted);
 
 	const auto outcome = askNullkillerToChoose(handler, mentor, query);
 	ASSERT_EQ(outcome.status, std::future_status::ready) << "Nullkiller did not answer the Field Study level-up query";

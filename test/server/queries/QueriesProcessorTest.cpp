@@ -1,6 +1,7 @@
 #include "StdInc.h"
 #include "../../OriginalDataRequirement.h"
 #include "../../PerkStateFixture.h"
+#include "../../HeroLevelUpTestReplies.h"
 #include "../../hero/HistoricalLevelOfferFixture.h"
 
 #include <gtest/gtest.h>
@@ -262,7 +263,7 @@ protected:
 	}
 
 	std::tuple<int, bool, std::string> answerPerkQuery(CGameHandler & handler,
-		const CGHeroInstance * hero, const std::shared_ptr<CHeroLevelUpDialogQuery> & query);
+		const CGHeroInstance * hero, const std::shared_ptr<OpenHeroChoice> & query);
 
 	void startGame(HeroTypeID heroType = HeroTypeID(0))
 	{
@@ -345,11 +346,11 @@ public:
 		constexpr int request = 17;
 		try
 		{
-			const auto * reply = dynamic_cast<const QueryReply *>(&outgoing);
+			const auto * reply = dynamic_cast<const HeroChoiceReply *>(&outgoing);
 			if(!reply || reply->player != player || !waitTillRealize)
 				throw std::runtime_error("Unexpected perk AI request");
 
-			QueryReply pack = *reply;
+			HeroChoiceReply pack = *reply;
 			pack.requestID = request;
 			const auto controller = ai.lock();
 			if(!controller)
@@ -361,10 +362,10 @@ public:
 			PackageApplied ack;
 			ack.player = player;
 			ack.requestID = request;
-			ack.packType = CTypeList::getInstance().getTypeID<QueryReply>(nullptr);
+			ack.packType = CTypeList::getInstance().getTypeID<HeroChoiceReply>(nullptr);
 			ack.result = visitor.getResult();
 			controller->requestRealized(&ack);
-			complete({pack.reply.value_or(-1), visitor.getResult(), {}});
+			complete({pack.option.value_or(-1), visitor.getResult(), {}});
 		}
 		catch(const std::exception & error)
 		{
@@ -379,7 +380,7 @@ public:
 };
 
 std::tuple<int, bool, std::string> NewHorizonsPerkAITest::answerPerkQuery(CGameHandler & handler,
-	const CGHeroInstance * hero, const std::shared_ptr<CHeroLevelUpDialogQuery> & query)
+	const CGHeroInstance * hero, const std::shared_ptr<OpenHeroChoice> & query)
 {
 	auto transport = std::make_shared<PerkLevelUpLoopback>(handler);
 	const auto callback = makeCallback(hero->getOwner(), transport.get());
@@ -510,7 +511,7 @@ protected:
 		RecordProperty("initialDevelopment", snapshot(*hero, initialWeights).toCompactString());
 		int acceptedDecisions = 0;
 		int automaticLevels = 0;
-		for(int level = 2; level <= 20 || handler.queries->topQuery(hero->getOwner()); ++level)
+		for(int level = 2; level <= 20 || !hero->getChoices().empty(); ++level)
 		{
 			SCOPED_TRACE(level);
 			ASSERT_LE(level, 23) << "Only one authored three-level Prodigy award can extend this journey";
@@ -518,8 +519,7 @@ protected:
 			row["before"] = snapshot(*hero, initialWeights);
 			const auto selectedBefore = state.getSelected();
 			const auto stateBefore = state;
-			auto queued = handler.queries->topQuery(hero->getOwner());
-			if(queued)
+			if(!hero->getChoices().empty())
 			{
 				++automaticLevels;
 				EXPECT_TRUE(state.hasSelection("new-horizons:learning", "new-horizons:learning.prodigy"));
@@ -528,14 +528,11 @@ protected:
 			{
 				ASSERT_EQ(hero->level, level - 1);
 				hero->setExperience(LIBRARY->heroh->reqExp(level), ChangeValueMode::ABSOLUTE);
-				handler.levelUpHero(hero);
-				queued = handler.queries->topQuery(hero->getOwner());
+				handler.expGiven(hero);
 			}
-			auto query = std::dynamic_pointer_cast<CHeroLevelUpDialogQuery>(queued);
+			const auto query = openChoice(hero);
 			ASSERT_NE(query, nullptr);
 			ASSERT_EQ(query->hlu.reachedLevel, level);
-			handler.onAdvInterfaceReady(hero->getOwner());
-			ASSERT_TRUE(query->prompted);
 			recordOffer(row, query->hlu);
 			const auto [choice, accepted, error] = answerPerkQuery(handler, hero, query);
 			row["choice"].Integer() = choice;
@@ -547,14 +544,9 @@ protected:
 			ASSERT_GE(choice, 0);
 			ASSERT_LT(static_cast<size_t>(choice), query->hlu.skills.size() + query->hlu.perks.size());
 			++acceptedDecisions;
-			const auto pending = handler.queries->topQuery(hero->getOwner());
-			EXPECT_EQ(hero->level, level + (pending ? 1 : 0));
-			if(pending)
-			{
-				const auto continuation = std::dynamic_pointer_cast<CHeroLevelUpDialogQuery>(pending);
-				ASSERT_NE(continuation, nullptr);
+			EXPECT_EQ(hero->level, level + hero->getChoices().count()) << "every gained level waits for its choice";
+			if(const auto continuation = openChoice(hero))
 				EXPECT_EQ(continuation->hlu.reachedLevel, level + 1);
-			}
 			ASSERT_NO_THROW(state.validate());
 			EXPECT_EQ(hero->getPrimaryGrowthRules()["skillOfferWeights"], initialWeights);
 			if(static_cast<size_t>(choice) < query->hlu.skills.size())
@@ -590,7 +582,7 @@ protected:
 		EXPECT_EQ(automaticLevels, state.hasSelection("new-horizons:learning", "new-horizons:learning.prodigy") ? 3 : 0);
 		EXPECT_EQ(hero->level, acceptedDecisions + 1);
 		EXPECT_GE(hero->level, 20);
-		EXPECT_FALSE(handler.queries->topQuery(hero->getOwner()));
+		EXPECT_FALSE(hasOpenQuestion(handler, hero->getOwner()));
 		RecordProperty("acceptedDecisions", acceptedDecisions);
 		RecordProperty("automaticProdigyLevels", automaticLevels);
 		RecordProperty("finalRngHex", rngHex()); // Real offers consume RNG; not a zero-draw oracle.
@@ -650,26 +642,24 @@ TEST_F(NeutralDwellingBattleQueryTest, heroLevelUpRejectsForgedChoiceIndicesBefo
 		levelUp.skills = {SecondarySkill(SecondarySkill::decode("new-horizons:archery")),
 			SecondarySkill(SecondarySkill::decode("new-horizons:logistics"))};
 	}
-	CHeroLevelUpDialogQuery query(&gh, levelUp, hero);
+	const auto query = presentOffer(gh, hero, levelUp);
 
-	EXPECT_FALSE(query.isValidReply(std::nullopt));
-	EXPECT_FALSE(query.isValidReply(-1));
-	EXPECT_TRUE(query.isValidReply(0));
-	EXPECT_TRUE(query.isValidReply(1));
-	EXPECT_FALSE(query.isValidReply(2));
+	EXPECT_FALSE(isValidReply(gh, *query, -1));
+	EXPECT_TRUE(isValidReply(gh, *query, 0));
+	EXPECT_TRUE(isValidReply(gh, *query, 1));
+	EXPECT_FALSE(isValidReply(gh, *query, 2));
 	const int archeryBefore = hero->getSecSkillLevel(SecondarySkill::ARCHERY);
 	const int offeredBefore = hero->getSecSkillLevel(levelUp.skills.front());
-	auto liveQuery = std::make_shared<CHeroLevelUpDialogQuery>(&gh, levelUp, hero);
-	gh.queries->addQuery(liveQuery);
-	EXPECT_FALSE(gh.queryReply(liveQuery->queryID, 2, PlayerColor(0)));
-	EXPECT_EQ(gh.queries->topQuery(PlayerColor(0)), liveQuery);
+	const auto liveQuery = presentOffer(gh, hero, levelUp);
+	EXPECT_FALSE(answerChoice(gh, liveQuery, 2));
+	EXPECT_TRUE(hero->getChoices().isCurrent(liveQuery->queryID));
 	EXPECT_EQ(hero->getSecSkillLevel(SecondarySkill::ARCHERY), archeryBefore);
 	EXPECT_EQ(hero->getSecSkillLevel(levelUp.skills.front()), offeredBefore);
 
 	levelUp.skills.clear();
-	CHeroLevelUpDialogQuery emptyQuery(&gh, levelUp, hero);
-	EXPECT_TRUE(emptyQuery.isValidReply(0));
-	EXPECT_FALSE(emptyQuery.isValidReply(1));
+	const auto emptyQuery = presentOffer(gh, hero, levelUp);
+	EXPECT_TRUE(isValidReply(gh, *emptyQuery, 0));
+	EXPECT_FALSE(isValidReply(gh, *emptyQuery, 1));
 }
 
 TEST_F(NewHorizonsFactionSkillQueryTest, factionSkillRankUpIsAuthoritativeAndExcludesForeignSkills)
@@ -705,13 +695,13 @@ TEST_F(NewHorizonsFactionSkillQueryTest, factionSkillRankUpIsAuthoritativeAndExc
 	levelUp.player = PlayerColor(0);
 	levelUp.heroId = hero->id;
 	levelUp.skills = {*ownFactionSkill, *foreignFactionSkill};
-	CHeroLevelUpDialogQuery query(&gameHandler, levelUp, hero);
-	EXPECT_TRUE(query.isValidReply(0));
-	EXPECT_FALSE(query.isValidReply(1));
+	const auto query = presentOffer(gameHandler, hero, levelUp);
+	EXPECT_TRUE(isValidReply(gameHandler, *query, 0));
+	EXPECT_FALSE(isValidReply(gameHandler, *query, 1));
 
 	// A stale reply after another authoritative transition must be rejected.
 	hero->setSecSkillLevel(*ownFactionSkill, MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);
-	EXPECT_FALSE(query.isValidReply(0));
+	EXPECT_FALSE(isValidReply(gameHandler, *query, 0));
 }
 
 TEST_F(NewHorizonsFactionSkillQueryTest, canonicalSkillOfferWeightsDriveSelectionAndRejectZeroWeights)
@@ -829,9 +819,9 @@ TEST_F(NewHorizonsFactionSkillQueryTest, duplicateLegacyAliasUsesFirstSavedFacti
 	levelUp.player = PlayerColor(0);
 	levelUp.heroId = hero->id;
 	levelUp.skills = {*canonical, SecondarySkill::NECROMANCY};
-	CHeroLevelUpDialogQuery query(&gameHandler, levelUp, hero);
-	EXPECT_TRUE(query.isValidReply(0));
-	EXPECT_FALSE(query.isValidReply(1));
+	const auto query = presentOffer(gameHandler, hero, levelUp);
+	EXPECT_TRUE(isValidReply(gameHandler, *query, 0));
+	EXPECT_FALSE(isValidReply(gameHandler, *query, 1));
 }
 
 TEST_F(NeutralDwellingBattleQueryTest, heroLevelUpValidatesAndAppliesOnlyTheStoredPerkOffer)
@@ -869,24 +859,23 @@ TEST_F(NeutralDwellingBattleQueryTest, heroLevelUpValidatesAndAppliesOnlyTheStor
 	}, levelUp.perkOfferSeed, hero->getPerkOfferWeightContext());
 	ASSERT_FALSE(levelUp.perks.empty());
 
-	CHeroLevelUpDialogQuery query(&gh, levelUp, hero);
-	EXPECT_TRUE(query.isValidReply(0));
-	EXPECT_TRUE(query.isValidReply(1));
+	const auto query = presentOffer(gh, hero, levelUp);
+	EXPECT_TRUE(isValidReply(gh, *query, 0));
+	EXPECT_TRUE(isValidReply(gh, *query, 1));
 	levelUp.perkOfferSeed++;
-	CHeroLevelUpDialogQuery wrongSeed(&gh, levelUp, hero);
-	EXPECT_FALSE(wrongSeed.isValidReply(1));
+	const auto wrongSeed = presentOffer(gh, hero, levelUp);
+	EXPECT_FALSE(isValidReply(gh, *wrongSeed, 1));
 	levelUp.perkOfferSeed--;
 	levelUp.perks.front().name += " forged";
-	CHeroLevelUpDialogQuery forged(&gh, levelUp, hero);
-	EXPECT_FALSE(forged.isValidReply(1));
+	const auto forged = presentOffer(gh, hero, levelUp);
+	EXPECT_FALSE(isValidReply(gh, *forged, 1));
 	levelUp.perks = state.prepareOffer([hero](const std::string & id)
 	{
 		return hero->getPerkSkillRank(id);
 	}, levelUp.perkOfferSeed, hero->getPerkOfferWeightContext());
 
-	auto liveQuery = std::make_shared<CHeroLevelUpDialogQuery>(&gh, levelUp, hero);
-	gh.queries->addQuery(liveQuery);
-	ASSERT_TRUE(gh.queryReply(liveQuery->queryID, 1, PlayerColor(0)));
+	const auto liveQuery = presentOffer(gh, hero, levelUp);
+	ASSERT_TRUE(answerChoice(gh, liveQuery, 1));
 	EXPECT_EQ(hero->getPerkState().getSelected().size(), 1u);
 	EXPECT_EQ(hero->getPerkState().getSelected().front(), levelUp.perks.front().selection);
 }
@@ -922,10 +911,9 @@ TEST_F(NeutralDwellingBattleQueryTest, heroLevelUpReplicatesPerkChoiceBeforeReso
 		return hero->getPerkSkillRank(id);
 	}, levelUp.perkOfferSeed, hero->getPerkOfferWeightContext());
 	ASSERT_FALSE(levelUp.perks.empty());
-	auto liveQuery = std::make_shared<CHeroLevelUpDialogQuery>(&gh, levelUp, hero);
-	gh.queries->addQuery(liveQuery);
+	const auto liveQuery = presentOffer(gh, hero, levelUp);
 
-	ASSERT_TRUE(gh.queryReply(liveQuery->queryID, 0, PlayerColor(0)));
+	ASSERT_TRUE(answerChoice(gh, liveQuery, 0));
 	EXPECT_EQ(server.applied, (std::vector<std::string>{"perk", "resolved"}));
 	ASSERT_EQ(hero->getPerkState().getSelected().size(), 1u);
 	EXPECT_EQ(hero->getPerkState().getSelected().front(), levelUp.perks.front().selection);

@@ -7,6 +7,7 @@
 #include "../../mock/TinyMapGameTest.h"
 #include "../../mock/GameHandlerTestServer.h"
 #include "../../../lib/entities/hero/NewHorizonsLearningExchangeSpecialties.h"
+#include "../../../lib/entities/hero/CHero.h"
 #include "../../../lib/entities/hero/NewHorizonsHeroRules.h"
 #include "../../../lib/mapObjects/CGHeroInstance.h"
 #include "../../../lib/modding/CModHandler.h"

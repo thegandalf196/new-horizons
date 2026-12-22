@@ -27,6 +27,7 @@
 #include "lib/serializer/CMemorySerializer.h"
 #include "lib/spells/CSpell.h"
 #include "server/CGameHandler.h"
+#include "server/queries/CQuery.h"
 #include "server/queries/QueriesProcessor.h"
 #include "server/processors/TurnOrderProcessor.h"
 
@@ -112,12 +113,7 @@ public:
 	{
 		const auto * hero = gateway->cc->getHero(pack.heroId);
 		ASSERT_NE(hero, nullptr);
-		if(newHorizonsHeroes::usesFourOfferProgression(hero->getPerkState().getRules()))
-			return gateway->heroGotFourOfferLevel(hero, pack.primskill, pack.fourOffers, pack.queryID,
-				pack.optionalRerollAvailable, pack.replacesQueryID, pack.reachedLevel);
-		auto skills = pack.skills;
-		gateway->heroGotLevelWithReroll(hero, pack.primskill, skills, pack.perks, pack.queryID,
-			pack.optionalRerollAvailable, pack.replacesQueryID, pack.reachedLevel);
+		gateway->heroChoicePending(hero);
 	}
 };
 
@@ -129,7 +125,8 @@ public:
 	explicit LandingClient(CGameHandler & handler) : handler(handler) {}
 	NK2AI::AIGateway * gateway = nullptr;
 	std::mutex transport; // Serializes the AI query worker like one connection.
-	std::vector<QueryReply> replies;
+	std::vector<HeroChoiceReply> replies;
+	std::vector<QueryReply> answers;
 	std::vector<MoveHero> moves;
 	std::vector<CastAdvSpell> casts;
 	int endTurns = 0;
@@ -155,8 +152,10 @@ public:
 		}
 		else if(const auto * cast = dynamic_cast<const CastAdvSpell *>(&request))
 			casts.push_back(*cast);
-		else if(const auto * reply = dynamic_cast<const QueryReply *>(&request))
+		else if(const auto * reply = dynamic_cast<const HeroChoiceReply *>(&request))
 			replies.push_back(*reply);
+		else if(const auto * answer = dynamic_cast<const QueryReply *>(&request))
+			answers.push_back(*answer);
 		else
 			throw std::runtime_error("Landing fixture submitted an unsupported request");
 		auto incoming = CMemorySerializer::deepCopy(request);
@@ -710,7 +709,30 @@ TEST_F(NewHorizonsTravelLandingAITest, AlreadyEarnedForcedMarchDoesNotAnnotateOr
 	EXPECT_FALSE(gateway->status.haveTurn());
 }
 
-TEST_F(NewHorizonsTravelLandingAITest, LevelUpDeliveredAfterTurnDecisionIsAnsweredBeforeEndTurnRetry)
+TEST_F(NewHorizonsTravelLandingAITest, DialogDeliveredAfterTurnDecisionIsAnsweredBeforeEndTurnRetry)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare());
+	client->gateway = gateway.get();
+	client->beforeEndTurn = [&]()
+	{
+		if(client->endTurns != 1)
+			return;
+		// A question that opens after the AI decided to end its turn: the authority reads EndTurn second.
+		const auto dialog = std::make_shared<CGenericQuery>(handler.get(), PLAYER, [](std::optional<int32_t>) {});
+		handler->queries->addQuery(dialog);
+		gateway->showBlockingDialog("", {}, dialog->queryID, 0, false, false, false);
+	};
+	endTurn();
+	EXPECT_EQ(client->endTurns, 2);
+	EXPECT_EQ(client->answers.size(), 1u);
+	EXPECT_EQ(handler->queries->topQuery(PLAYER), nullptr);
+	EXPECT_EQ(gateway->status.getQueriesCount(), 0);
+	EXPECT_FALSE(gateway->status.haveTurn());
+	EXPECT_FALSE(handler->turnOrder->isPlayerMakingTurn(PLAYER));
+	EXPECT_EQ(server->acknowledgements, (std::vector<bool>{false, true, true}));
+}
+
+TEST_F(NewHorizonsTravelLandingAITest, LevelUpDeliveredAfterTurnDecisionNeverRefusesTheEndTurn)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	server->forwardLevelUps = true;
@@ -724,15 +746,20 @@ TEST_F(NewHorizonsTravelLandingAITest, LevelUpDeliveredAfterTurnDecisionIsAnswer
 		// A won battle issues its deferred level-up after BattleEnded: the AI has
 		// already decided to end its turn, and the authority reads EndTurn second.
 		handler->giveExperience(hero, LIBRARY->heroh->reqExp(level + 1) - hero->exp);
-		EXPECT_NE(handler->queries->topQuery(PLAYER), nullptr);
+		EXPECT_TRUE(hero->getChoices().current);
+		EXPECT_EQ(handler->queries->topQuery(PLAYER), nullptr);
 	};
 	endTurn();
-	EXPECT_EQ(client->endTurns, 2);
+	EXPECT_EQ(client->endTurns, 1);
+	// Nothing waits for the choice, so its answer can follow the end of the turn.
+	for(int i = 0; i < 500 && gateway->status.getQueriesCount(); ++i)
+		std::this_thread::sleep_for(std::chrono::milliseconds(10));
 	EXPECT_EQ(client->replies.size(), 1u);
+	EXPECT_TRUE(hero->getChoices().empty());
 	EXPECT_EQ(hero->level, level + 1);
 	EXPECT_EQ(handler->queries->topQuery(PLAYER), nullptr);
 	EXPECT_EQ(gateway->status.getQueriesCount(), 0);
 	EXPECT_FALSE(gateway->status.haveTurn());
 	EXPECT_FALSE(handler->turnOrder->isPlayerMakingTurn(PLAYER));
-	EXPECT_EQ(server->acknowledgements, (std::vector<bool>{false, true, true}));
+	EXPECT_EQ(server->acknowledgements, (std::vector<bool>{true, true}));
 }

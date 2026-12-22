@@ -971,7 +971,7 @@ protected:
 				continue;
 
 			const auto choice = static_cast<size_t>(std::distance(offer.begin(), candidate));
-			gameHandler->levelUpHero(hero, offer, choice, seed, false);
+			gameHandler->levelUpHero(hero, offer, choice, seed);
 			return true;
 		}
 		return false;
@@ -1014,14 +1014,9 @@ protected:
 
 	void resolveLevelUpDialogs()
 	{
-		for(int remainingLevelUps = 10; remainingLevelUps > 0; --remainingLevelUps)
-		{
-			auto followup = gameHandler->queries->topQuery(PlayerColor(0));
-			if(!followup)
-				break;
-			ASSERT_TRUE(answerOrdinaryLevelUp(*gameHandler, followup, *gameState(), PlayerColor(0)));
-		}
-		EXPECT_EQ(gameHandler->queries->topQuery(PlayerColor(0)), nullptr);
+		for(int remainingLevelUps = 10; remainingLevelUps > 0 && openChoice(*gameHandler, PlayerColor(0)); --remainingLevelUps)
+			ASSERT_TRUE(answerOrdinaryLevelUp(*gameHandler, PlayerColor(0)));
+		EXPECT_FALSE(hasOpenQuestion(*gameHandler, PlayerColor(0)));
 	}
 
 	void resolveBattleDialogs()
@@ -1929,14 +1924,9 @@ TEST_F(NewHorizonsNecromancyAITest, ComputerWinnerAutomaticallyConvertsCompleteC
 
 	const auto followup = gameHandler->queries->topQuery(PlayerColor(0));
 	EXPECT_TRUE(!followup || followup->getType() != QueryType::NecromancyChoice);
-	for(int remainingLevelUps = 10; remainingLevelUps > 0; --remainingLevelUps)
-	{
-		auto levelUp = gameHandler->queries->topQuery(PlayerColor(0));
-		if(!levelUp)
-			break;
-		ASSERT_TRUE(answerOrdinaryLevelUp(*gameHandler, levelUp, *gameState(), PlayerColor(0)));
-	}
-	EXPECT_EQ(gameHandler->queries->topQuery(PlayerColor(0)), nullptr);
+	for(int remainingLevelUps = 10; remainingLevelUps > 0 && openChoice(*gameHandler, PlayerColor(0)); --remainingLevelUps)
+		ASSERT_TRUE(answerOrdinaryLevelUp(*gameHandler, PlayerColor(0)));
+	EXPECT_FALSE(hasOpenQuestion(*gameHandler, PlayerColor(0)));
 
 	const auto zombieSlot = attackerSideHero->getSlotFor(zombie);
 	const auto skeletonSlot = attackerSideHero->getSlotFor(skeleton);
@@ -2005,7 +1995,8 @@ TEST_F(NewHorizonsNecromancyAdmissionAITest, PostBattleRaisesSkeletonsInSpareSlo
 		ASSERT_TRUE(capacity);
 		EXPECT_LE(stack->getCount(), capacity->maximum) << "slot " << slot.getNum();
 	}
-	EXPECT_EQ(attackerSideHero->getStackCount(SlotID(0)), 16);
+	// The level won in the battle counts at once, and so does the room it adds to the stack.
+	EXPECT_EQ(attackerSideHero->getStackCount(SlotID(0)), attackerSideHero->getLeadershipSlotCapacity(skeleton)->maximum);
 	EXPECT_EQ(totalSkeletons, 16 + expected.skeletonsRaised);
 	EXPECT_EQ(skeletonStacks, 2);
 	EXPECT_EQ(recordingServer->systemMessages, 0);
@@ -2088,7 +2079,7 @@ TEST_F(NewHorizonsNecromancyAdmissionAITest, DarkConversionAutomaticallyConverts
 	EXPECT_FALSE(necromancyResult.blockedByArmyCapacity);
 	EXPECT_EQ(necromancyResult.skeletonsRaised, 4);
 	EXPECT_EQ(necromancyResult.zombiesRaised, 2);
-	EXPECT_EQ(attackerSideHero->getStackCount(SlotID(0)), 16);
+	EXPECT_EQ(attackerSideHero->getStackCount(SlotID(0)), attackerSideHero->getLeadershipSlotCapacity(skeleton)->maximum);
 	EXPECT_EQ(armyCreatureCount(*attackerSideHero, skeleton), 20);
 	EXPECT_EQ(armyCreatureCount(*attackerSideHero, zombie), 2);
 	EXPECT_EQ(recordingServer->systemMessages, 0);
@@ -2332,8 +2323,10 @@ TEST_F(NewHorizonsNecromancyAdmissionAITest, PostBattleFillsCapacityAcrossDuplic
 	}
 	EXPECT_EQ(skeletonStacks, 2);
 	EXPECT_EQ(totalSkeletons, 2 * capacity->maximum);
-	EXPECT_EQ(attackerSideHero->getStackCount(SlotID(0)), capacity->maximum);
-	EXPECT_EQ(attackerSideHero->getStackCount(SlotID(1)), capacity->maximum);
+	// The level won in the battle counts at once: the first stack has room for more than before.
+	const auto capacityAfter = attackerSideHero->getLeadershipSlotCapacity(skeleton)->maximum;
+	EXPECT_EQ(attackerSideHero->getStackCount(SlotID(0)), capacityAfter);
+	EXPECT_EQ(attackerSideHero->getStackCount(SlotID(1)), 2 * capacity->maximum - capacityAfter);
 	EXPECT_EQ(recordingServer->systemMessages, 0);
 }
 

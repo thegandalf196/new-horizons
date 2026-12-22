@@ -166,7 +166,7 @@ TEST_F(NewHorizonsVersionThreeHeroGrowthTest, GuaranteedConfiguredSkillBonusesRe
 	const auto before = view->base;
 	gameHandler->onAdvInterfaceReady(attackerSideHero->getOwner());
 	attackerSideHero->setExperience(LIBRARY->heroh->reqExp(2), ChangeValueMode::ABSOLUTE);
-	gameHandler->levelUpHero(attackerSideHero);
+	gameHandler->expGiven(attackerSideHero);
 	const auto after = attackerSideHero->getPrimaryGrowthView();
 	ASSERT_TRUE(after);
 	const std::array<int, 4> expected{7, 10, 2, 3};
@@ -273,7 +273,7 @@ public:
 			if(candidate == offer.end())
 				continue;
 			const auto choice = static_cast<size_t>(std::distance(offer.begin(), candidate));
-			gameHandler->levelUpHero(hero, offer, choice, offerSeed, false);
+			gameHandler->levelUpHero(hero, offer, choice, offerSeed);
 			return true;
 		}
 		return false;
@@ -457,7 +457,7 @@ TEST_F(NewHorizonsInstalledSkillGrowthTest, ArcaneInsightUsesLegalWisdomRanksAnd
 
 	ASSERT_TRUE(chooseBasicWisdomPerk(hero)) << "A Basic Wisdom perk should be selectable through the ordinary offer";
 	EXPECT_TRUE(hero->getPerkState().canAdvanceSkillNormally(WISDOM_SKILL_ID, MasteryLevel::BASIC));
-	gameHandler->levelUpHero(hero, wisdom, false);
+	gameHandler->levelUpHero(hero, wisdom);
 	EXPECT_EQ(hero->getPerkSkillRank(WISDOM_SKILL_ID), MasteryLevel::ADVANCED);
 	EXPECT_FALSE(hero->getPerkState().canAdvanceSkillNormally(WISDOM_SKILL_ID, MasteryLevel::ADVANCED));
 
@@ -483,7 +483,7 @@ TEST_F(NewHorizonsInstalledSkillGrowthTest, ArcaneInsightUsesLegalWisdomRanksAnd
 	}
 	EXPECT_EQ(growthChance(*insightView, wisdom), 20);
 
-	gameHandler->levelUpHero(hero, wisdom, false);
+	gameHandler->levelUpHero(hero, wisdom);
 	EXPECT_EQ(hero->getPerkSkillRank(WISDOM_SKILL_ID), MasteryLevel::EXPERT);
 	ASSERT_TRUE(hero->getPrimaryGrowthView());
 	EXPECT_EQ(growthChance(*hero->getPrimaryGrowthView(), wisdom), 30);
@@ -567,7 +567,7 @@ TEST_F(NewHorizonsInstalledSkillGrowthTest, ArcaneInsightPreservesExactTwentyAnd
 	}
 	hero->setSecSkillLevel(wisdom, MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
 	ASSERT_TRUE(chooseBasicWisdomPerk(hero));
-	gameHandler->levelUpHero(hero, wisdom, false);
+	gameHandler->levelUpHero(hero, wisdom);
 	ASSERT_TRUE(chooseArcaneInsight(hero));
 
 	const auto verifyBoundary = [&](int chance, int successfulDraw, int failedDraw)
@@ -599,7 +599,7 @@ TEST_F(NewHorizonsInstalledSkillGrowthTest, ArcaneInsightPreservesExactTwentyAnd
 	};
 
 	verifyBoundary(20, 19, 20);
-	gameHandler->levelUpHero(hero, wisdom, false);
+	gameHandler->levelUpHero(hero, wisdom);
 	verifyBoundary(30, 29, 30);
 }
 
@@ -618,7 +618,7 @@ TEST_F(NewHorizonsInstalledSkillGrowthTest, AuthoritativeLevelUpUsesPreOfferView
 	ASSERT_NE(wisdom, SecondarySkill::NONE);
 	hero->setSecSkillLevel(wisdom, MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
 	ASSERT_TRUE(chooseBasicWisdomPerk(hero));
-	gameHandler->levelUpHero(hero, wisdom, false);
+	gameHandler->levelUpHero(hero, wisdom);
 	ASSERT_TRUE(hero->getPrimaryGrowthView());
 	EXPECT_EQ(growthChance(*hero->getPrimaryGrowthView(), wisdom), 20);
 
@@ -630,9 +630,9 @@ TEST_F(NewHorizonsInstalledSkillGrowthTest, AuthoritativeLevelUpUsesPreOfferView
 	beforeLevelUp.iser & expectedBeforeChoice;
 	const auto expectedPrimaryGains = expectedBeforeChoice.rollPrimarySkillsForLevelup(hero);
 
-	gameHandler->levelUpHero(hero);
+	gameHandler->expGiven(hero);
 	gameHandler->onAdvInterfaceReady(owner);
-	const auto query = std::dynamic_pointer_cast<CHeroLevelUpDialogQuery>(gameHandler->queries->topQuery(owner));
+	const auto query = openLevelUp(*gameHandler, owner);
 	ASSERT_NE(query, nullptr);
 	const auto groups = newHorizonsHeroes::fourOfferPerkGroups(query->hlu.fourOffers,
 		newHorizonsHeroes::fourOfferCandidates(*gameState(), *hero));
@@ -651,7 +651,7 @@ TEST_F(NewHorizonsInstalledSkillGrowthTest, AuthoritativeLevelUpUsesPreOfferView
 	atChoice.oser & *gameHandler->randomizer;
 	GameRandomizer expectedNextRoll(*gameState());
 	atChoice.iser & expectedNextRoll;
-	ASSERT_TRUE(gameHandler->queryReply(query->queryID, *insightReply, owner));
+	ASSERT_TRUE(answerChoice(*gameHandler, query, *insightReply));
 	EXPECT_TRUE(hero->hasActivePerk(WISDOM_SKILL_ID, ARCANE_INSIGHT_ID));
 	ASSERT_TRUE(hero->getPrimaryGrowthView());
 	EXPECT_EQ(growthChance(*hero->getPrimaryGrowthView(), wisdom), 20);
@@ -681,7 +681,7 @@ TEST_F(NewHorizonsInstalledSkillGrowthTest, ArcaneInsightLeavesCustomHundredPerc
 	ASSERT_NE(wisdom, SecondarySkill::NONE);
 	hero->setSecSkillLevel(wisdom, MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
 	ASSERT_TRUE(chooseBasicWisdomPerk(hero));
-	gameHandler->levelUpHero(hero, wisdom, false);
+	gameHandler->levelUpHero(hero, wisdom);
 	ASSERT_TRUE(hero->getPrimaryGrowthView());
 	EXPECT_EQ(growthChance(*hero->getPrimaryGrowthView(), wisdom), 100);
 	ASSERT_TRUE(chooseArcaneInsight(hero));
@@ -702,9 +702,9 @@ TEST_F(NewHorizonsInstalledSkillGrowthTest, SageCurrentWorldRoundtripPreservesBa
 	const auto wisdom = wisdomSkill();
 	hero->setSecSkillLevel(wisdom, MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
 	ASSERT_TRUE(chooseBasicWisdomPerk(hero));
-	gameHandler->levelUpHero(hero, wisdom, false);
+	gameHandler->levelUpHero(hero, wisdom);
 	ASSERT_TRUE(chooseArcaneInsight(hero));
-	gameHandler->levelUpHero(hero, wisdom, false);
+	gameHandler->levelUpHero(hero, wisdom);
 	const auto before = hero->getPrimaryGrowthView();
 	ASSERT_TRUE(before);
 	ASSERT_TRUE(chooseOfferedPerk(hero, [](const auto & candidate)
@@ -776,27 +776,21 @@ protected:
 	{
 		int answered = 0;
 		const PlayerColor owner(0);
-		while(const auto top = gameHandler->queries->topQuery(owner))
+		while(const auto query = openChoice(*gameHandler, owner))
 		{
 			ASSERT_LT(answered++, 2000);
-			if(const auto query = std::dynamic_pointer_cast<CHeroLevelUpDialogQuery>(top))
+			if(query->kind != HeroChoiceKind::MASTERY)
 			{
-				ASSERT_NE(gameState()->getHero(query->hlu.heroId), nullptr);
 				// This fixture measures a fixed authored XP level. Prodigy is
 				// separately tested and intentionally grants three extra levels.
 				const auto reply = ordinaryLevelUpReply(*query, *gameState());
 				ASSERT_TRUE(reply.has_value());
-				ASSERT_TRUE(gameHandler->queryReply(query->queryID, *reply, owner));
+				ASSERT_TRUE(answerChoice(*gameHandler, query, *reply));
 			}
 			else
 			{
-				const auto masteryQuery = std::dynamic_pointer_cast<CHeroMasteryDialogQuery>(top);
-				ASSERT_NE(masteryQuery, nullptr);
-				const auto * hero = gameState()->getHero(masteryQuery->heroId);
-				ASSERT_NE(hero, nullptr);
-				ASSERT_TRUE(hero->getMasteryState().pending);
-				ASSERT_TRUE(gameHandler->heroMasteryReply(masteryQuery->queryID, hero->id,
-					hero->getMasteryState().pending->sequence, 0, owner));
+				ASSERT_TRUE(query->hero->getMasteryState().pending);
+				ASSERT_TRUE(answerChoice(*gameHandler, query, 0));
 			}
 		}
 	}
@@ -846,7 +840,7 @@ TEST_P(NewHorizonsCanonicalClassGrowthTest, InstalledProfilesInitializeAllClasse
 	gameHandler->onAdvInterfaceReady(PlayerColor(0));
 	for(const auto heroId : map()->getHeroesOnMap())
 	{
-		gameHandler->levelUpHero(gameState()->getHero(heroId));
+		gameHandler->expGiven(gameState()->getHero(heroId));
 		ASSERT_NO_FATAL_FAILURE(finishProgressionQueries());
 	}
 	std::set<std::string> seen;
@@ -895,7 +889,7 @@ TEST_P(NewHorizonsCanonicalClassGrowthTest, InstalledProfilesInitializeAllClasse
 			for(const auto & opportunity : before.extraGrowth)
 				++maximumSkillBonus[opportunity.attribute.getNum()];
 			hero->setExperience(LIBRARY->heroh->reqExp(2), ChangeValueMode::ABSOLUTE);
-			gameHandler->levelUpHero(hero);
+			gameHandler->expGiven(hero);
 			ASSERT_EQ(hero->level, 2);
 			ASSERT_TRUE(hero->getPrimaryGrowthView());
 			const auto after = *hero->getPrimaryGrowthView();
@@ -2028,11 +2022,9 @@ TEST_F(NewHorizonsHeroGrowthTest, AuthorityAppliesAndReportsAllFourActualLevelGa
 	const auto before = attackerSideHero->getPrimaryGrowthView()->base;
 	const auto level = attackerSideHero->level;
 	attackerSideHero->setExperience(LIBRARY->heroh->reqExp(level + 1), ChangeValueMode::ABSOLUTE);
-	gameHandler->levelUpHero(attackerSideHero);
-	// Human level-up queries defer their notification until the ordinary
-	// adventure-interface readiness event. Primary packets already applied.
-	EXPECT_EQ(attackerSideHero->level, level);
-	EXPECT_EQ(attackerSideHero->getPrimaryGrowthView()->lastGains, (std::array<int, 4>{0, 0, 0, 0}));
+	gameHandler->expGiven(attackerSideHero);
+	// The level and its attributes never wait for the adventure interface.
+	EXPECT_EQ(attackerSideHero->level, level + 1);
 	gameHandler->onAdvInterfaceReady(attackerSideHero->getOwner());
 	EXPECT_EQ(attackerSideHero->level, level + 1);
 	const auto view = attackerSideHero->getPrimaryGrowthView();
@@ -2064,9 +2056,8 @@ TEST_F(NewHorizonsVersionTwoHeroGrowthTest, VersionTwoRandomizerAndLevelUpUseKni
 	const auto before = attackerSideHero->getPrimaryGrowthView()->base;
 	const auto level = attackerSideHero->level;
 	attackerSideHero->setExperience(LIBRARY->heroh->reqExp(level + 1), ChangeValueMode::ABSOLUTE);
-	gameHandler->levelUpHero(attackerSideHero);
-	EXPECT_EQ(attackerSideHero->level, level);
-	EXPECT_EQ(attackerSideHero->getPrimaryGrowthView()->lastGains, (std::array<int, 4>{0, 0, 0, 0}));
+	gameHandler->expGiven(attackerSideHero);
+	EXPECT_EQ(attackerSideHero->level, level + 1);
 	gameHandler->onAdvInterfaceReady(attackerSideHero->getOwner());
 	EXPECT_EQ(attackerSideHero->level, level + 1);
 	const auto view = attackerSideHero->getPrimaryGrowthView();
@@ -2076,7 +2067,7 @@ TEST_F(NewHorizonsVersionTwoHeroGrowthTest, VersionTwoRandomizerAndLevelUpUseKni
 		EXPECT_EQ(view->base[i] - before[i], view->lastGains[i]);
 }
 
-TEST_F(NewHorizonsHeroGrowthTest, ChainedLevelQueriesReportActualCapClippedGainsIncludingAllZeros)
+TEST_F(NewHorizonsHeroGrowthTest, ChainedLevelChoicesReportActualCapClippedGainsIncludingAllZeros)
 {
 	// Deliberate native cap diagnostic, not the ordinary canonical GUI map.
 	startGame();
@@ -2091,24 +2082,21 @@ TEST_F(NewHorizonsHeroGrowthTest, ChainedLevelQueriesReportActualCapClippedGains
 	const auto owner = attackerSideHero->getOwner();
 	gameHandler->onAdvInterfaceReady(owner);
 	attackerSideHero->setExperience(LIBRARY->heroh->reqExp(4), ChangeValueMode::ABSOLUTE);
-	gameHandler->levelUpHero(attackerSideHero);
-	const auto firstSnapshot = *attackerSideHero->getPrimaryGrowthView();
+	gameHandler->expGiven(attackerSideHero);
+	EXPECT_EQ(attackerSideHero->level, 4) << "every level is applied before the first choice";
 	const std::array<std::array<int, 4>, 3> expected = {{{4, 0, 0, 0}, {1, 0, 0, 0}, {0, 0, 0, 0}}};
 	for(int step = 0; step < 3; ++step)
 	{
 		SCOPED_TRACE(step);
-		const auto query = std::dynamic_pointer_cast<CHeroLevelUpDialogQuery>(gameHandler->queries->topQuery(owner));
+		const auto query = openLevelUp(*gameHandler, owner);
 		ASSERT_NE(query, nullptr);
-		ASSERT_TRUE(query->prompted);
 		ASSERT_TRUE(query->hlu.skills.empty());
-		EXPECT_EQ(attackerSideHero->level, step + 2);
+		EXPECT_EQ(query->hlu.reachedLevel, step + 2);
 		EXPECT_EQ(query->hlu.primaryGains, expected[step]);
-		EXPECT_EQ(attackerSideHero->getPrimaryGrowthView()->lastGains, expected[step]);
-		ASSERT_TRUE(gameHandler->queryReply(query->queryID, 0, owner));
+		ASSERT_TRUE(answerChoice(*gameHandler, query, 0));
 	}
-	EXPECT_EQ(gameHandler->queries->topQuery(owner), nullptr);
-	EXPECT_EQ(firstSnapshot.lastGains, expected[0]);
-	EXPECT_EQ(firstSnapshot.base[0], maximum - 1);
+	EXPECT_FALSE(hasOpenQuestion(*gameHandler, owner));
+	EXPECT_EQ(attackerSideHero->getPrimaryGrowthView()->lastGains, expected[2]);
 	EXPECT_EQ(attackerSideHero->getPrimaryGrowthView()->base, (std::array<int, 4>{maximum, maximum, maximum, maximum}));
 }
 
