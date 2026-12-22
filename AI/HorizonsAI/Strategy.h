@@ -7,6 +7,7 @@
 #include "Regions.h"
 #include "RouteBook.h"
 #include "Threats.h"
+#include "Voyages.h"
 #include <map>
 #include <optional>
 #include <string>
@@ -27,13 +28,14 @@ bool keepsHome(CCallback & cb, const CGHeroInstance & hero);
 /// Something the player as a whole wants, whichever hero carries it out.
 struct Goal
 {
-	enum class Kind { OPEN_BLOCKER, TAKE_TOWN, HOLD_TOWN };
+	enum class Kind { OPEN_BLOCKER, TAKE_TOWN, HOLD_TOWN, DEFEAT_HERO };
 	enum class Status
 	{
 		ACCEPTED,       ///< the strongest hero has the power it requires
 		SHORT_OF_POWER,
 		NEEDS_KEY,      ///< `awaited` is the colour of the tent, or -1 for a quest
 		BEHIND_BLOCKER, ///< `awaited` is the blocker on the way
+		NEEDS_BOAT,     ///< `awaited` is the yard to build it at
 		NO_ROUTE,       ///< no known way by land
 	};
 	Kind kind = Kind::OPEN_BLOCKER;
@@ -95,10 +97,21 @@ public:
 	/// experience counts in full for this hero and at a share for the others.
 	ObjectInstanceID leader() const { return leading; }
 	double experienceWorth(const CGHeroInstance & hero) const;
+	/// How far around an enemy this hero does not end its day, in days of the enemy's assumed walking.
+	double caution(const CGHeroInstance & hero) const;
 	/// Worth of looking around from this tile: a foreign town seen across unexplored land nearby.
 	double leadWorth(const int3 & tile, int sight) const;
 	/// Worth of the locks a keymaster's tent opens for a player who has not visited it.
 	double keyWorth(const CGObjectInstance & tent) const;
+	/// What taking a foreign town brings; more when its owner has little left to win it back with.
+	double conquestWorth(CCallback & cb, const CGObjectInstance & town) const;
+	/// What beating an enemy hero saves: a share of every own town it could take.
+	double threatWorth(CCallback & cb, ObjectInstanceID enemy) const;
+	/// Boats worth building, and what the one at this yard opens beyond its price; 0 when it is not wanted or affordable.
+	const std::vector<Voyage> & voyages() const { return crossings; }
+	double boatWorth(CCallback & cb, ObjectInstanceID yard) const;
+	/// What going aboard this empty boat opens; most of it for the army that can take what lies ahead.
+	double boardingWorth(const CGHeroInstance & hero, ObjectInstanceID boat) const;
 	/// Why a hero with nothing worth a move waits: the most valuable goal out of reach.
 	const Goal * obstacle() const;
 
@@ -114,6 +127,7 @@ private:
 	int savings = 0;
 	std::map<int,double> keys;
 	std::map<int3,double> leads; ///< edge of the land the player reaches -> worth of what lies across the fog
+	std::vector<Voyage> crossings;
 	std::optional<Gathering> gather;
 	KnownMap known{int3(0, 0, 0)};
 	Threats danger;

@@ -3,6 +3,7 @@
 #include "Threats.h"
 #include "GuardForecast.h"
 #include "Regions.h"
+#include "RewardRows.h"
 #include "../../lib/callback/CCallback.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
 #include "../../lib/mapObjects/CGTownInstance.h"
@@ -121,40 +122,90 @@ std::vector<int64_t> Threats::townOutlook(CCallback & cb) const
 	return result;
 }
 
+void Threats::look(CCallback & cb)
+{
+	const int today = cb.getCalendar().getCurrentDay();
+	const auto heroes = cb.getHeroesInfo();
+	std::set<ObjectInstanceID> seen;
+	for(const auto * enemy : visibleEnemies(cb))
+	{
+		const auto * witness = heroes.empty() ? enemy : heroes.front();
+		const double strength = assessOpposition(*enemy, *witness, cb).expected;
+		sightings[enemy->id] = {enemy->visitablePos(), today, enemy->level, strength};
+		auto & rival = rivals[enemy->getOwner()];
+		rival = {today, rival.day == today ? std::max(rival.strength, strength) : strength};
+		seen.insert(enemy->id);
+	}
+	std::erase_if(sightings, [&](const auto & entry)
+	{
+		// Seen earlier today, a hero that is gone now was beaten or moved by ourselves; enemies do not move in our turn.
+		const int age = today - entry.second.day;
+		return !seen.contains(entry.first) && (age <= 0 || age > adventureSettings().safety.memoryDays);
+	});
+}
+
+void Threats::lookAtTowns(CCallback & cb, const KnownMap & known)
+{
+	strongholds.clear();
+	const double reach = adventureSettings().safety.townReach;
+	if(reach <= 0)
+		return;
+	const auto heroes = cb.getHeroesInfo();
+	const int march = assumedMarch(1);
+	for(const auto * object : cb.getAllVisitableObjs())
+	{
+		const auto place = object->visitablePos();
+		const double strength = object->ID == Obj::TOWN && object->getOwner().isValidPlayer()
+			&& cb.getPlayerRelations(object->getOwner(), *cb.getPlayerID()) == PlayerRelations::ENEMIES ? strongestOf(object->getOwner()) : 0;
+		if(strength <= 0 || std::ranges::none_of(heroes, [&](const CGHeroInstance * hero) { return days(hero->visitablePos(), place) <= 2; }))
+			continue;
+		// It counts as two days away at the rim, so only heroes who keep that far from any army mind it.
+		Menace stronghold{object->id, strength, march, marchCosts(known, place, static_cast<int>(reach * march))};
+		for(auto & cost : stronghold.costs)
+			if(cost != beyondReach)
+				cost += static_cast<int>((2 - reach) * march);
+		strongholds.push_back(std::move(stronghold));
+	}
+}
+
 void Threats::reconsider(CCallback & cb, const KnownMap & known)
 {
 	size = known.size;
 	menaces.clear();
 	invaded.clear();
+	look(cb);
+	lookAtTowns(cb, known);
 	const auto heroes = cb.getHeroesInfo();
 	const auto towns = cb.getTownsInfo();
-	auto enemies = visibleEnemies(cb);
-	if(enemies.empty() || (heroes.empty() && towns.empty()))
+	if(sightings.empty() || (heroes.empty() && towns.empty()))
 		return;
-	const auto nearest = [&](const CGHeroInstance * enemy)
+	const int today = cb.getCalendar().getCurrentDay();
+	std::vector<std::pair<int,ObjectInstanceID>> order;
+	for(const auto & [id, sighting] : sightings)
 	{
 		int distance = std::numeric_limits<int>::max();
-		const auto near = [&](const int3 & own) { distance = std::min(distance, days(own, enemy->visitablePos())); };
-		for(const auto * hero : heroes) near(hero->visitablePos());
-		for(const auto * town : towns) near(town->visitablePos());
-		return distance;
-	};
-	std::ranges::sort(enemies, [&](const auto * left, const auto * right)
-	{
-		return std::pair(nearest(left), left->id) < std::pair(nearest(right), right->id);
-	});
-	for(const auto * enemy : enemies)
-	{
+		const auto measure = [&](const int3 & own) { distance = std::min(distance, days(own, sighting.place)); };
+		for(const auto * hero : heroes) measure(hero->visitablePos());
+		for(const auto * town : towns) measure(town->visitablePos());
+		distance -= today - sighting.day;
 		// Further away it reaches neither a hero next turn, wherever that walks today, nor the last town in two.
-		if(menaces.size() == maximumMenaces || nearest(enemy) > 2)
+		if(distance <= 2 && sighting.strength > 0)
+			order.emplace_back(distance, id);
+	}
+	std::ranges::sort(order);
+	for(const auto & [distance, id] : order)
+	{
+		if(menaces.size() == maximumMenaces)
 			break;
-		const auto * witness = heroes.empty() ? enemy : heroes.front();
-		const double strength = assessOpposition(*enemy, *witness, cb).expected;
-		if(strength > 0)
-		{
-			const int march = assumedMarch(enemy->level);
-			menaces.push_back({enemy->id, strength, march, marchCosts(known, enemy->visitablePos(), 2 * march)});
-		}
+		const auto & sighting = sightings.at(id);
+		const int march = assumedMarch(sighting.level);
+		const int walked = (today - sighting.day) * march;
+		Menace menace{id, sighting.strength, march, marchCosts(known, sighting.place, 2 * march + walked)};
+		if(walked)
+			for(auto & cost : menace.costs)
+				if(cost != beyondReach)
+					cost = std::max(0, cost - walked);
+		menaces.push_back(std::move(menace));
 	}
 	reviewTowns(cb);
 }
@@ -199,12 +250,46 @@ void Threats::reviewTowns(CCallback & cb)
 	}
 }
 
-const Menace * Threats::endangers(CCallback & cb, const int3 & tile, double power) const
+bool Threats::exposes(const CGTownInstance & town, double days) const
+{
+	const auto * visitor = town.getVisitingHero();
+	const double held = heldPower(town, visitor ? fieldPower(*visitor) : 0);
+	return std::ranges::any_of(menaces, [&](const Menace & menace) { return menace.strength > held && menace.reaches(index(town.visitablePos()), days); });
+}
+
+double Threats::relief(const int3 & tile, double days, ObjectInstanceID besides) const
+{
+	double strongest = 0;
+	for(const auto & menace : menaces)
+		if(menace.hero != besides && menace.strength > strongest && menace.reaches(index(tile), std::min(2.0, days)))
+			strongest = menace.strength;
+	return strongest;
+}
+
+double Threats::respite(const int3 & tile, double power) const
+{
+	const size_t place = index(tile);
+	double first = 2;
+	for(const auto * group : {&menaces, &strongholds})
+		for(const auto & menace : *group)
+			if(menace.strength > power && place < menace.costs.size())
+				first = std::min(first, static_cast<double>(menace.costs[place]) / menace.march);
+	return first;
+}
+
+double Threats::strongestOf(PlayerColor player) const
+{
+	const auto found = rivals.find(player);
+	return found == rivals.end() ? 0 : found->second.strength;
+}
+
+const Menace * Threats::endangers(CCallback & cb, const int3 & tile, double power, double days) const
 {
 	const Menace * worst = nullptr;
-	for(const auto & menace : menaces)
-		if(menace.reaches(index(tile)) && (!worst || menace.strength > worst->strength))
-			worst = &menace;
+	for(const auto * group : {&menaces, &strongholds})
+		for(const auto & menace : *group)
+			if(menace.reaches(index(tile), days) && (!worst || menace.strength > worst->strength))
+				worst = &menace;
 	if(!worst || power >= worst->strength)
 		return nullptr;
 	for(const auto * object : cb.getVisitableObjs(tile, false))

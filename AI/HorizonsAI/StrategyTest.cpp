@@ -5,12 +5,14 @@
 #include "GuardForecast.h"
 #include "RewardRows.h"
 #include "Strategy.h"
+#include "Voyages.h"
 #include "../../test/mock/TinyMapGameTest.h"
 #include "../../lib/GameLibrary.h"
 #include "../../lib/callback/CCallback.h"
 #include "../../lib/entities/hero/HardLeadershipAdmission.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
 #include "../../lib/mapObjects/CGTownInstance.h"
+#include "../../lib/mapObjects/IObjectInterface.h"
 #include "../../lib/mapping/TerrainTile.h"
 #include "../../lib/networkPacks/PacksForClient.h"
 
@@ -321,4 +323,51 @@ TEST_F(HorizonsCappedRefit, aGarrisonTheHeroMayNotLeadIsNotSwapped)
 	EXPECT_FALSE(horizons::canSwapGarrisonHero(*cb, *town)) << "but the server moves every creature or none";
 	town->eraseStack(town->Slots().begin()->first);
 	EXPECT_TRUE(horizons::canSwapGarrisonHero(*cb, *town));
+}
+
+/// A strait cuts the map in two; the town on the far side is in sight.
+class HorizonsVoyage : public HorizonsStrategy
+{
+protected:
+	std::shared_ptr<CCallback> startAtTheCoast()
+	{
+		TinyH3M::TinyH3MBuilder scenario(EMapFormat::SOD);
+		scenario.size(36, false).playerActive(player).playerActive(PlayerColor(1))
+			.town({12, 10, 0}, FactionID::CASTLE, player).townGarrison({})
+			.hero({12, 10, 0}, HeroTypeID(0), player).heroGarrison({{CreatureID::ARCHER, 50}})
+			.town({30, 20, 0}, FactionID::CASTLE, PlayerColor(1)).townGarrison({});
+		startWithMap(std::move(scenario));
+		for(int y = 0; y < 36; ++y)
+			for(int x = 14; x < 20; ++x)
+				map()->getTile(int3(x, y, 0)).terrainType = ETerrainId::WATER;
+		for(int x = 9; x < 14; ++x)
+			map()->getTile(int3(x, 12, 0)).terrainType = ETerrainId::WATER;
+		revealMap(player);
+		return makeCallback(player);
+	}
+};
+
+TEST_F(HorizonsVoyage, aTownAcrossTheWaterNeedsABoatFromTheYardThatReachesIt)
+{
+	const auto cb = startAtTheCoast();
+	const auto & towns = cb->getTownsInfo();
+	ASSERT_EQ(towns.size(), 1u);
+	auto * town = gameState()->getTown(towns.front()->id);
+	ObjectInstanceID overseas;
+	for(const auto * object : cb->getAllVisitableObjs())
+		if(object->ID == Obj::TOWN && object->getOwner() == PlayerColor(1))
+			overseas = object->id;
+	town->addBuilding(BuildingID::SHIPYARD);
+	ASSERT_EQ(town->shipyardStatus(), IBoatGenerator::GOOD);
+	Strategy strategy;
+	strategy.reconsider(*cb);
+	ASSERT_EQ(strategy.voyages().size(), 1u);
+	EXPECT_EQ(strategy.voyages().front().yard, town->id);
+	const auto * goal = strategy.goalFor(overseas);
+	ASSERT_NE(goal, nullptr);
+	EXPECT_EQ(goal->status, Goal::Status::NEEDS_BOAT);
+	EXPECT_EQ(goal->awaited, town->id.getNum());
+	EXPECT_GT(strategy.boatWorth(*cb, town->id), 0);
+	grantResources(player, GameResID::WOOD, -cb->getResourceAmount(GameResID::WOOD));
+	EXPECT_EQ(strategy.boatWorth(*cb, town->id), 0) << "no wood to build it with";
 }

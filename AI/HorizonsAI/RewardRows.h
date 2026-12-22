@@ -42,6 +42,7 @@ struct GoalSettings
 struct FightSettings
 {
 	double acceptRatio = 0;     ///< the guard's expected strength over the hero's power, at most
+	double lossExponent = 2;    ///< how the projected loss grows with the guard's share of the hero's power
 	double lossShare = 1;       ///< scales the projected loss to the loss measured in headless games
 	double heroFactor = 1;      ///< strength of an enemy hero's army over its troops, at level one
 	double heroLevelFactor = 0; ///< more of it for each further level
@@ -60,6 +61,32 @@ struct HeroSettings
 	int target(int day, int towns) const;
 };
 
+struct SafetySettings
+{
+	double reachMargin = 1;      ///< an enemy is taken to reach so many times the way its assumed movement covers
+	double escortReach = 1;      ///< the same for heroes other than the leading and the strongest one
+	double townReach = 0;        ///< the strongest army of an enemy may come out of its towns and get so many days far
+	double boldScore = 0;        ///< an errand that ends two days from an enemy must be worth so much a day
+	int memoryDays = 0;          ///< an enemy that went out of sight counts for so many days, further away each day
+	double fleeRatio = 0;        ///< a hero flees once its side has less than this share of the enemy's strength
+	int fleeLevel = 0;           ///< from this level on; a new hero costs as much as one hired again
+	double hireDays = 0;         ///< no hire while an enemy the town cannot stop is so many days away, except in the last town
+};
+
+struct AttackSettings
+{
+	double reachDays = 0;      ///< an enemy town or hero further away is left alone
+	double weakOwnerBonus = 0; ///< added to a town's worth, as a share of it, when its owner has no army to speak of
+	double threatShare = 0;    ///< of a town's worth for beating a hero that could take it
+};
+
+struct BoatSettings
+{
+	int fleet = 0;          ///< heroes at sea at the same time on one water
+	int nearby = 0;         ///< a boat within so many tiles of the yard serves instead of a new one
+	double escortShare = 0; ///< of the voyage's worth for a hero other than the leading and the strongest one
+};
+
 struct ExplorationSettings
 {
 	double sample = 0;       ///< worth of one hidden point on the circle a hero would see
@@ -74,6 +101,9 @@ struct DLL_LINKAGE AdventureSettings
 	FightSettings fights;
 	HeroSettings heroes;
 	ExplorationSettings exploration;
+	SafetySettings safety;
+	BoatSettings boats;
+	AttackSettings attacks;
 	std::map<CreatureID,double> guardStrength; ///< multiple of the AI value; 1 for a creature without an entry
 	double experiencePoint = 0; ///< worth of one point of experience from a beaten guard
 	double escortExperience = 1; ///< share of it for a hero other than the strongest, when a reward offers a choice

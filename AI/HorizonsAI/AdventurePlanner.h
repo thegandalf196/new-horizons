@@ -63,9 +63,15 @@ DLL_LINKAGE bool canSwapGarrisonHero(CCallback & cb, const CGTownInstance & town
 /// either, so even the gold kept for the next hall buys troops.
 enum class Spending { GROWTH, POWER, POWER_FIRST };
 DLL_LINKAGE bool developTowns(CCallback & cb, std::set<std::pair<ObjectInstanceID,int>> & attempts, Spending spending = Spending::GROWTH);
-/// `besieged` towns spend on troops first, whatever is being saved for.
+/// Own towns with a need of their own. An enemy in sight could take the `besieged` ones, which spend on
+/// troops first, whatever is being saved for, and the `exposed` ones, which hire no hero. `harbours` lack
+/// a shipyard for a voyage worth its price.
+struct TownNeeds
+{
+	std::set<ObjectInstanceID> besieged, exposed, harbours;
+};
 bool developTowns(CCallback & cb, std::set<std::pair<ObjectInstanceID,int>> & attempts, Spending spending,
-	const std::set<ObjectInstanceID> & besieged, TownLedger & ledger);
+	const TownNeeds & needs, TownLedger & ledger);
 double reinforcementValue(CCallback & cb, const CGDwelling & dwelling, const CGHeroInstance & hero, const Strategy & strategy);
 bool recruitAt(CCallback & cb, const CGDwelling & dwelling, const CArmedInstance & army,
 	std::set<std::pair<ObjectInstanceID,int>> & attempts, int selectedRow = -1, int reserve = 0);

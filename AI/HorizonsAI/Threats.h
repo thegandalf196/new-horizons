@@ -30,7 +30,7 @@ struct Menace
 	int march = 0; ///< movement it is assumed to have in a day
 	std::vector<int> costs;
 
-	bool reaches(size_t tile, int days = 1) const { return tile < costs.size() && costs[tile] <= days * march; }
+	bool reaches(size_t tile, double days = 1) const { return tile < costs.size() && costs[tile] <= days * march; }
 };
 
 /// An own town whose garrison would lose to an enemy that reaches it next turn. The last town is
@@ -49,8 +49,8 @@ struct Invasion
 class DLL_LINKAGE Threats
 {
 public:
-	/// Enemy heroes looked at, nearest to an own hero or town first.
-	static constexpr size_t maximumMenaces = 8;
+	/// Enemy heroes looked at, nearest to an own hero or town first, counting the days since they were seen.
+	static constexpr size_t maximumMenaces = 16;
 
 	/// Works out where the enemies in sight can go, and which towns they threaten.
 	void reconsider(CCallback & cb, const KnownMap & known);
@@ -62,15 +62,44 @@ public:
 	std::vector<int64_t> townOutlook(CCallback & cb) const;
 	/// The strongest enemy that could beat an army of this power left on the tile overnight. In an own
 	/// town, or one the hero is about to take, the garrison and the walls fight with it.
-	const Menace * endangers(CCallback & cb, const int3 & tile, double power) const;
+	const Menace * endangers(CCallback & cb, const int3 & tile, double power, double days = 1) const;
+	/// Days until the first enemy that beats an army of this power gets to the tile, on open ground; two when none does sooner.
+	double respite(const int3 & tile, double power) const;
+	/// Whether an enemy the town cannot stop as it stands now is so many days away at most.
+	bool exposes(const CGTownInstance & town, double days) const;
+	/// The strongest other enemy hero that gets to the tile within so many days, two at most: it would
+	/// stand in the town, or beside the army, before we arrive.
+	double relief(const int3 & tile, double days, ObjectInstanceID besides) const;
+	/// The strongest army seen in that player's hands, 0 before the first one.
+	double strongestOf(PlayerColor player) const;
 	const std::map<ObjectInstanceID,Invasion> & invasions() const { return invaded; }
 	/// Whether the town stands with this much more fighting power inside.
 	static double heldPower(const CGTownInstance & town, double power);
 
 private:
+	/// An enemy hero as last seen. One that went out of sight is still somewhere near.
+	struct Sighting
+	{
+		int3 place;
+		int day = 0, level = 1;
+		double strength = 0;
+	};
+	/// The strongest army a player showed on the last day one was seen.
+	struct Rival
+	{
+		int day = 0;
+		double strength = 0;
+	};
 	size_t index(const int3 & tile) const;
+	void look(CCallback & cb);
+	void lookAtTowns(CCallback & cb, const KnownMap & known);
 
 	int3 size;
+	std::map<ObjectInstanceID,Sighting> sightings;
+	std::map<PlayerColor,Rival> rivals;
+	/// Land around the enemies' towns, where the owner's strongest army may come from out of sight. `hero` is the
+	/// town. It endangers heroes, but no town is defended against it.
+	std::vector<Menace> strongholds;
 	std::vector<Menace> menaces;
 	std::map<ObjectInstanceID,Invasion> invaded;
 };

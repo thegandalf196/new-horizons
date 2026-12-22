@@ -44,6 +44,7 @@ class HorizonsAI final : public CAdventureAI
 	horizons::TownLedger ledger;
 	std::vector<int64_t> settledTowns; ///< the outlook with which the towns last found nothing to do
 	horizons::BattleRecord record;
+	std::set<BattleID> fled; ///< battles in progress a retreat was already asked for in
 	/// Where each hero stood and how far it could walk when the turn began.
 	std::map<ObjectInstanceID,std::pair<int3,int>> dawn;
 	ObjectInstanceID movingHero = ObjectInstanceID::NONE;
@@ -71,6 +72,8 @@ class HorizonsAI final : public CAdventureAI
 	bool developTowns();
 	void dispatch(const CGHeroInstance & hero);
 	bool landTraveler();
+	/// Orders a boat where a hero stands in the yard that is worth one, or in an own town with a shipyard.
+	bool launchBoat();
 	void reconcileMove();
 public:
 	void initGameInterface(std::shared_ptr<Environment>, std::shared_ptr<CCallback>) override;
@@ -81,6 +84,7 @@ public:
 	void requestRealized(PackageApplied *) override;
 	void playerBlocked(int reason, bool start) override;
 	void battleEnded() override;
+	void activeStack(const BattleID &, const CStack *) override;
 	void battleStart(const BattleID &, const CCreatureSet *, const CCreatureSet *, int3, const CGHeroInstance *,
 		const CGHeroInstance *, BattleSide, bool) override;
 	void battleEnd(const BattleID &, const BattleResult *, QueryID) override;

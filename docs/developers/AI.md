@@ -41,6 +41,9 @@ A siege that cannot finish is bounded by the engine, not by the controller: [`Ba
 - **Heroes.** `hireWorth` prices a hire: the troops the hero brings, a share of a day's walking that shrinks with the heroes already there, and a governor's seat if a town has none. The player hires while that is worth the gold and the target count for the day and the number of towns is not reached (`heroes` in the settings). Among the tavern's offers a hero who may command more than the best one at hand ranks higher.
 - **Stakes.** `conquestReward` adds 60% of the defending army's strength to the value of an enemy hero or town, so a large army accepts a costly fight it wins. `enemyHeroFactor` scales an enemy hero's visible army by its level (`fights.heroFactor`, `heroLevelFactor`, `heroFactorLimit`); the level stands in for skills and spells the controller cannot see.
 
+- **Losses.** A fight is refused when the expected guard exceeds `fights.acceptRatio` of the hero's power. Below that the projected loss is `lossShare` times the ratio to the power `lossExponent`, both fitted to logged fights. The `guard choice` lines are written only at trace level: there are hundreds a turn.
+- **Safety.** The `safety` settings hold the reach an unseen movement is given, how long an enemy out of sight is remembered, when a hero flees a battle, and when a tavern is too close to an enemy for hiring. The `attacks` settings limit how far away an enemy town or hero is attacked and what it is worth. The `boats` settings limit how many heroes sail. The [controller's README](../../AI/HorizonsAI/README.md) explains the rules.
+
 The numbers live in [`adventure.json`](../../config/ai/horizons/adventure.json), chosen with the benchmarks below.
 
 ### Strength benchmarks

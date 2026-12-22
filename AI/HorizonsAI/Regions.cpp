@@ -94,9 +94,8 @@ KnownMap readKnownMap(CCallback & cb)
 				if(!tile)
 					continue;
 				auto & kind = known.tiles[known.index(pos)];
-				// Boats are not planned for, so water ends the land.
-				kind = tile->isLand() && tile->entrableTerrain() && (tile->visitable() || !tile->blocked())
-					? KnownMap::Tile::OPEN : KnownMap::Tile::SOLID;
+				const bool free = tile->entrableTerrain() && (tile->visitable() || !tile->blocked());
+				kind = !free ? KnownMap::Tile::SOLID : tile->isLand() ? KnownMap::Tile::OPEN : KnownMap::Tile::WATER;
 				if(kind == KnownMap::Tile::OPEN)
 					known.ground[known.index(pos)] = groundOf(*tile);
 				if(kind != KnownMap::Tile::OPEN || closed.contains(pos))
@@ -262,14 +261,12 @@ std::vector<Regions::Beyond> Regions::beyond(int exit) const
 	return result;
 }
 
-std::optional<Regions::Lead> Regions::leadTo(const KnownMap & map, const int3 & target, int maximumSteps) const
+namespace
 {
-	std::vector<bool> attainable(all.size());
-	for(size_t area = 0; area < all.size(); ++area)
-		attainable[area] = all[area].reached;
-	for(const int exit : exits())
-		for(const auto & found : beyond(exit))
-			attainable[found.area] = true;
+/// Walks from the target over everything not known to be impassable until `arrived` gives an area.
+template<typename Arrived>
+std::optional<Regions::Lead> searchLead(const KnownMap & map, const int3 & target, int maximumSteps, Arrived && arrived)
+{
 	std::vector<bool> seen(map.tiles.size());
 	std::deque<std::pair<int3,int>> pending{{target, 0}};
 	seen[map.index(target)] = true;
@@ -277,9 +274,10 @@ std::optional<Regions::Lead> Regions::leadTo(const KnownMap & map, const int3 & 
 	{
 		const auto [tile, steps] = pending.front();
 		pending.pop_front();
-		if(const int area = areaAt(tile); area != unassigned && attainable[area])
-			return Lead{area, tile, steps};
-		if(steps == maximumSteps)
+		if(const std::optional<int> area = arrived(tile))
+			return Regions::Lead{*area, tile, steps};
+		const auto here = map.tiles[map.index(tile)];
+		if(steps == maximumSteps || here == KnownMap::Tile::WATER)
 			continue;
 		for(const auto & direction : int3::getDirs())
 		{
@@ -291,5 +289,27 @@ std::optional<Regions::Lead> Regions::leadTo(const KnownMap & map, const int3 & 
 		}
 	}
 	return std::nullopt;
+}
+}
+
+std::optional<Regions::Lead> Regions::leadTo(const KnownMap & map, const int3 & target, int maximumSteps) const
+{
+	std::vector<bool> attainable(all.size());
+	for(size_t area = 0; area < all.size(); ++area)
+		attainable[area] = all[area].reached;
+	for(const int exit : exits())
+		for(const auto & found : beyond(exit))
+			attainable[found.area] = true;
+	return searchLead(map, target, maximumSteps, [&](const int3 & tile) -> std::optional<int>
+	{
+		const int area = areaAt(tile);
+		return area != unassigned && attainable[area] ? std::optional(area) : std::nullopt;
+	});
+}
+
+std::optional<Regions::Lead> Regions::leadToWater(const KnownMap & map, const int3 & target, int maximumSteps)
+{
+	return searchLead(map, target, maximumSteps, [&](const int3 & tile)
+		{ return map.tiles[map.index(tile)] == KnownMap::Tile::WATER ? std::optional(unassigned) : std::nullopt; });
 }
 }

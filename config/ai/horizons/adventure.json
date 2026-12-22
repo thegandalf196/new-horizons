@@ -5,7 +5,7 @@
 	// heroes would come back every day. "price": what a visit may cost, spent only beyond the gold saved for the next hall.
 	// "once": "player" - worth nothing after any hero of the player visited it; "hero" - per hero.
 	"rewards" : {
-		"core:hero" : { "value" : 14000 },
+		"core:hero" : { "value" : 5000 },
 		"core:mine" : { "value" : 4200 },
 		"core:artifact" : { "value" : 3000 },
 		"core:creatureGeneratorCommon" : { "value" : 2500 },
@@ -32,6 +32,9 @@
 		"core:leanTo" : { "value" : 400, "once" : "player" },
 		"core:scholar" : { "value" : 800 },
 		"core:resource" : { "value" : 900 },
+		"core:flotsam" : { "value" : 700 },
+		"core:seaChest" : { "value" : 1500 },
+		"core:shipwreckSurvivor" : { "value" : 2500 },
 		"core:campfire" : { "value" : 800 },
 		"core:monster" : { "value" : 400 },
 		"core:garrisonHorizontal" : { "value" : 400 },
@@ -116,7 +119,7 @@
 		// Fighting power a goal requires: a multiple of the largest guard its visible number allows,
 		// and at least a multiple of the expected one.
 		"powerMargin" : 1.0,
-		"expectedMargin" : 1.3,
+		"expectedMargin" : 1.1,
 		// A goal refused for so many days no longer waits for the largest guard, only for the multiple of the expected one.
 		"patienceDays" : 14,
 		// Share of the gold saved for the next hall that stays untouched by recruits and heroes while a goal is short of power.
@@ -130,9 +133,11 @@
 	},
 	"fights" : {
 		// A fight is refused when the guard's expected strength exceeds this share of the hero's power.
-		"acceptRatio" : 0.85,
+		"acceptRatio" : 1.0,
 		// Scales the projected loss. Measured on headless games: fights lose less than the square of the ratio says.
-		"lossShare" : 0.8,
+		"lossShare" : 0.41,
+		// The projected loss grows with this power of the guard's share of the hero's power.
+		"lossExponent" : 1.3,
 		// The experience of a guard counts from this multiple of its strength.
 		"experienceMargin" : 2,
 		// An enemy hero's army counts for this many times its troops at level one, more with each further level up to a limit:
@@ -156,6 +161,40 @@
 		// Of each point of Leadership a hired hero has above every hero the player already leads with.
 		"commandWorth" : 6,
 		"goldWorth" : 1
+	},
+	"safety" : {
+		// An enemy's movement is hidden: it is taken to get so many times as far in a day as a hero without travel skills,
+		// first for the leading and the strongest hero, then for all others.
+		"reachMargin" : 1.2,
+		"escortReach" : 2,
+		// The strongest army an enemy has shown may come out of any of its towns, seen or not, and get so many days far.
+		// All but the leading and the strongest hero count land in that reach as the outer circle.
+		"townReach" : 1,
+		// An errand that ends the day outside the inner but within the outer circle must be worth so much for each day it takes.
+		"boldScore" : 300,
+		// An enemy that went out of sight is still reckoned with for so many days, in a circle that grows every day.
+		"memoryDays" : 2,
+		// A hero of this level or above flees a battle once its side has less than this share of the enemy's strength.
+		// It keeps its experience and artifacts and can be hired again.
+		"fleeRatio" : 0.35,
+		"fleeLevel" : 1,
+		// No hero is hired while an enemy the town cannot stop is so many days away, unless it is the last town.
+		"hireDays" : 2
+	},
+	"attacks" : {
+		// Enemy towns and heroes further away than so many days are left alone.
+		"reachDays" : 7,
+		// A town is worth up to this share more the weaker its owner's strongest known army is next to our own.
+		"weakOwnerBonus" : 0.5,
+		// Beating a hero that could take an own town is worth this share of that town.
+		"threatShare" : 0.5
+	},
+	"boats" : {
+		// Heroes a player sends to sea on one water at a time, and how near the yard an empty boat saves building another.
+		"fleet" : 2,
+		"nearby" : 12,
+		// What the land across the water is worth to a hero other than the leading and the strongest one.
+		"escortShare" : 0.35
 	},
 	"exploration" : {
 		// Worth of each of the eight points on a hero's sight circle that is still hidden, more for a

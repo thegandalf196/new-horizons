@@ -287,13 +287,19 @@ BuildingWish bestBuilding(CCallback & cb, const CGTownInstance & town, int reser
 	return best;
 }
 
-bool build(CCallback & cb, const CGTownInstance & town, Attempts & attempts, int reserve, TownLedger & ledger)
+bool build(CCallback & cb, const CGTownInstance & town, Attempts & attempts, int reserve, TownLedger & ledger, bool harbour)
 {
 	if(attempts.contains({town.id,-3})) return false;
-	const auto best = bestBuilding(cb, town, reserve, ledger);
+	auto best = bestBuilding(cb, town, reserve, ledger);
+	if(harbour && !best.towardsHall)
+		forEachWish(cb, town, reserve, ledger, [&](const BuildingWish & wish, EBuildingState state)
+		{
+			if(wish.id == BuildingID::SHIPYARD && state == EBuildingState::ALLOWED)
+				best = wish;
+		});
+	if(best.priority == 0) return false;
 	logAi->debug("HorizonsAI town %d builds %d towards hall %d with %d gold, %d reserved", town.id.getNum(), best.id.getNum(),
 		ledger.of(cb,town).hall.getNum(), cb.getResourceAmount(GameResID::GOLD), reserve);
-	if(best.priority == 0) return false;
 	attempts.emplace(town.id,-3);
 	return cb.buildBuilding(&town,best.id);
 }
@@ -385,7 +391,7 @@ bool developTowns(CCallback & cb, std::set<std::pair<ObjectInstanceID,int>> & at
 }
 
 bool developTowns(CCallback & cb, std::set<std::pair<ObjectInstanceID,int>> & attempts, Spending spending,
-	const std::set<ObjectInstanceID> & besieged, TownLedger & ledger)
+	const TownNeeds & needs, TownLedger & ledger)
 {
 	const int savings = spending == Spending::POWER_FIRST ? 0 : hallReserve(cb,ledger);
 	// Troops that open the way to more land pay sooner than the hall does.
@@ -393,11 +399,11 @@ bool developTowns(CCallback & cb, std::set<std::pair<ObjectInstanceID,int>> & at
 	for(const auto * town : cb.getTownsInfo())
 	{
 		// Troops hired today still stand on the walls when the enemy comes; a new building does not.
-		const bool threatened = besieged.contains(town->id);
+		const bool threatened = needs.besieged.contains(town->id);
 		const int reserve = threatened ? 0 : savings;
 		const int troopReserve = threatened ? 0 : kept;
 		if(threatened && recruitAt(cb,*town,*town->getUpperArmy(),attempts,-1,0)) return true;
-		if(hire(cb,*town,attempts,troopReserve)) return true;
+		if(!needs.exposed.contains(town->id) && hire(cb,*town,attempts,troopReserve)) return true;
 		if(const auto * visitor = town->getVisitingHero(); visitor && !town->getGarrisonHero() && town->stacksCount()
 			&& attempts.emplace(town->id,-2).second)
 		{
@@ -410,7 +416,7 @@ bool developTowns(CCallback & cb, std::set<std::pair<ObjectInstanceID,int>> & at
 		// A structure held up only by resources is traded for first, then built in the same turn.
 		if(!attempts.contains({town->id,-3}) && tradeForBuilding(cb,*town,reserve,attempts,ledger)) return true;
 		// Build before recruiting: recruitment would otherwise spend the gold of every hall upgrade.
-		if(build(cb,*town,attempts,reserve,ledger)) return true;
+		if(build(cb,*town,attempts,reserve,ledger,needs.harbours.contains(town->id))) return true;
 		const CArmedInstance * destination = town->getVisitingHero();
 		if(!destination) destination = town->getUpperArmy();
 		if(destination && recruitAt(cb,*town,*destination,attempts,-1,troopReserve)) return true;

@@ -4,9 +4,14 @@
 #include "GuardForecast.h"
 #include "KingdomReport.h"
 #include "Reinforcements.h"
+#include "Retreat.h"
+#include "RewardRows.h"
 #include "Governance.h"
 #include "../../lib/CPlayerState.h"
 #include "../../lib/ScopeGuard.h"
+#include "../../lib/battle/BattleAction.h"
+#include "../../lib/battle/CPlayerBattleCallback.h"
+#include "../../lib/callback/CBattleCallback.h"
 #include "../../lib/callback/CCallback.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
 #include "../../lib/mapObjects/CGTownInstance.h"
@@ -166,6 +171,19 @@ void HorizonsAI::battleStart(const BattleID & battle, const CCreatureSet * attac
 	CAdventureAI::battleStart(battle, attacker, defender, tile, attackerHero, defenderHero, side, replayAllowed);
 }
 
+void HorizonsAI::activeStack(const BattleID & battle, const CStack * stack)
+{
+	// Asked once: a refused retreat comes back as a prompt for the battle controller.
+	if(const auto view = cbc->getBattle(battle); !fled.contains(battle) && view && horizons::fleesFrom(*view, !cb->getTownsInfo().empty()))
+	{
+		fled.insert(battle);
+		logAi->debug("HorizonsAI player %s flees from battle %d", playerID.toString(), battle.getNum());
+		cbc->battleMakeUnitAction(battle, BattleAction::makeRetreat(view->battleGetMySide()));
+		return;
+	}
+	CAdventureAI::activeStack(battle, stack);
+}
+
 void HorizonsAI::battleEnded()
 {
 	inCombat = false;
@@ -177,6 +195,7 @@ void HorizonsAI::battleEnded()
 void HorizonsAI::battleEnd(const BattleID & battle, const BattleResult * result, QueryID id)
 {
 	CAdventureAI::battleEnd(battle,result,id);
+	fled.erase(battle);
 	record.end(battle, *result, playerID, cb->getCalendar().getCurrentDay());
 	if(id != QueryID::NONE && cb->getPlayerState(playerID)->isHuman())
 		reply(id,0);
@@ -267,10 +286,17 @@ bool HorizonsAI::developTowns()
 		return false;
 	settledTowns.clear();
 	strategy.saveForHall(horizons::hallReserve(*cb, ledger));
-	std::set<ObjectInstanceID> besieged;
+	horizons::TownNeeds needs;
 	for(const auto & [town, invasion] : strategy.threats().invasions())
-		besieged.insert(town);
-	if(horizons::developTowns(*cb, townAttempts, spending(), besieged, ledger))
+		needs.besieged.insert(town);
+	const auto towns = cb->getTownsInfo();
+	for(const auto * town : towns)
+		if(towns.size() > 1 && strategy.threats().exposes(*town, horizons::adventureSettings().safety.hireDays))
+			needs.exposed.insert(town->id);
+	for(const auto & voyage : strategy.voyages())
+		if(!voyage.built && voyage.boat == ObjectInstanceID::NONE)
+			needs.harbours.insert(voyage.yard);
+	if(horizons::developTowns(*cb, townAttempts, spending(), needs, ledger))
 		return true;
 	settledTowns = townOutlook();
 	return false;
@@ -313,7 +339,7 @@ void HorizonsAI::advance()
 			}
 			skipGovernors = true;
 		}
-		if(commandHero())
+		if(launchBoat() || commandHero())
 			return;
 		if(!powerFirst && strategy.shortOfPower() && everyoneIdle())
 		{
@@ -487,6 +513,28 @@ bool HorizonsAI::poolArmies()
 		if(!carrier || horizons::poolsInto(*carrier,*hero))
 			carrier = hero;
 	return std::ranges::any_of(field, [&](const CGHeroInstance * donor) { return handOver(*donor, *carrier); });
+}
+
+bool HorizonsAI::launchBoat()
+{
+	for(const auto & voyage : strategy.voyages())
+	{
+		if(strategy.boatWorth(*cb, voyage.yard) <= 0)
+			continue;
+		const auto * yard = cb->getObj(voyage.yard, false);
+		const auto heroes = cb->getHeroesInfo();
+		const bool manned = yard && std::ranges::any_of(heroes, [&](const CGHeroInstance * hero)
+			{ return !hero->isGarrisoned() && hero->visitablePos() == yard->visitablePos(); });
+		if(!manned || !townAttempts.emplace(voyage.yard,-7).second)
+			continue;
+		logAi->debug("HorizonsAI player %s day %d builds a boat at %s, worth %.0f", playerID.toString(), cb->getCalendar().getCurrentDay(),
+			yard->visitablePos().toString(), voyage.worth);
+		cb->buildBoat(horizons::yardAt(*cb, voyage.yard));
+		strategyStale = true;
+		resting.clear();
+		return true;
+	}
+	return false;
 }
 
 bool HorizonsAI::landTraveler()

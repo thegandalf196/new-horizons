@@ -3,6 +3,7 @@
 #include "GuardForecast.h"
 #include "Regions.h"
 #include "Strategy.h"
+#include "Voyages.h"
 
 namespace
 {
@@ -47,10 +48,10 @@ TEST(HorizonsRegions, aGuardedDoorCutsTheLandAndIsTheOnlyExit)
 	const Regions regions(rooms(), {int3(1, 2, 0)});
 	const int home = regions.areaAt(int3(0, 0, 0));
 	const int middle = regions.areaAt(int3(9, 0, 0));
-	const int far = regions.areaAt(int3(18, 4, 0));
+	const int farthest = regions.areaAt(int3(18, 4, 0));
 	ASSERT_GE(home, 0);
 	EXPECT_NE(home, middle);
-	EXPECT_NE(middle, far);
+	EXPECT_NE(middle, farthest);
 	EXPECT_TRUE(regions.areas()[home].reached);
 	EXPECT_FALSE(regions.areas()[middle].reached);
 	EXPECT_EQ(regions.areaAt(int3(6, 0, 0)), -1) << "a wall belongs to no area";
@@ -120,11 +121,11 @@ TEST(HorizonsRegions, aPlaceAcrossTheFogLeadsToTheNearestLandAnArmyGetsTo)
 			map.tiles[map.index(int3(x, y, 0))] = KnownMap::Tile::HIDDEN;
 	const int3 town(17, 1, 0);
 	const Regions open(map, {int3(1, 1, 0)});
-	const auto near = open.leadTo(map, town, 16);
-	ASSERT_TRUE(near);
-	EXPECT_TRUE(open.areas()[near->area].reached);
-	EXPECT_EQ(near->tile.x, 9);
-	EXPECT_EQ(near->steps, 8);
+	const auto lead = open.leadTo(map, town, 16);
+	ASSERT_TRUE(lead);
+	EXPECT_TRUE(open.areas()[lead->area].reached);
+	EXPECT_EQ(lead->tile.x, 9);
+	EXPECT_EQ(lead->steps, 8);
 	EXPECT_FALSE(open.leadTo(map, town, 7)) << "further than the limit";
 	map.blockers.push_back({nearGuard, {int3(4, 0, 0), int3(4, 1, 0), int3(4, 2, 0)}});
 	const Regions guarded(map, {int3(1, 1, 0)});
@@ -135,6 +136,41 @@ TEST(HorizonsRegions, aPlaceAcrossTheFogLeadsToTheNearestLandAnArmyGetsTo)
 		map.tiles[map.index(int3(12, y, 0))] = KnownMap::Tile::SOLID;
 	const Regions walled(map, {int3(1, 1, 0)});
 	EXPECT_FALSE(walled.leadTo(map, town, 40)) << "known rock is no way";
+}
+
+TEST(HorizonsRegions, waterEndsTheLandButABoatPutsAshoreOnItsCoasts)
+{
+	// Home, a strait five tiles wide with its far side in the fog, and an island.
+	KnownMap map(int3(20, 5, 1), KnownMap::Tile::OPEN);
+	for(int y = 0; y < 5; ++y)
+		for(int x = 5; x < 10; ++x)
+			map.tiles[map.index(int3(x, y, 0))] = y == 4 ? KnownMap::Tile::HIDDEN : KnownMap::Tile::WATER;
+	const Regions regions(map, {int3(1, 1, 0)});
+	const int home = regions.areaAt(int3(4, 2, 0));
+	const int island = regions.areaAt(int3(10, 2, 0));
+	EXPECT_TRUE(regions.areas()[home].reached);
+	EXPECT_FALSE(regions.areas()[island].reached);
+	const horizons::Waters waters(map, regions, int3(5, 1, 0));
+	EXPECT_EQ(waters.coasts, (std::set<int>{home, island}));
+	EXPECT_EQ(waters.frontier, 5) << "the row next to the fog";
+	EXPECT_TRUE(waters.contains(map, int3(9, 3, 0)));
+	EXPECT_FALSE(waters.contains(map, int3(10, 3, 0)));
+	EXPECT_TRUE(horizons::Waters(map, regions, int3(1, 1, 0)).coasts.empty()) << "no boat is launched on land";
+}
+
+TEST(HorizonsRegions, aPlaceBehindTheSeaLeadsToTheNearestWater)
+{
+	KnownMap map(int3(20, 1, 1), KnownMap::Tile::OPEN);
+	for(int x = 5; x < 10; ++x)
+		map.tiles[map.index(int3(x, 0, 0))] = KnownMap::Tile::WATER;
+	for(int x = 10; x < 14; ++x)
+		map.tiles[map.index(int3(x, 0, 0))] = KnownMap::Tile::HIDDEN;
+	const Regions regions(map, {int3(1, 0, 0)});
+	EXPECT_FALSE(regions.leadTo(map, int3(16, 0, 0), 16)) << "nobody walks across water";
+	const auto shore = Regions::leadToWater(map, int3(16, 0, 0), 16);
+	ASSERT_TRUE(shore);
+	EXPECT_EQ(shore->tile, int3(9, 0, 0));
+	EXPECT_FALSE(Regions::leadToWater(map, int3(16, 0, 0), 6));
 }
 
 TEST(HorizonsGoals, requiredPowerCoversTheLargestGuardAndAMarginOverTheExpectedOne)

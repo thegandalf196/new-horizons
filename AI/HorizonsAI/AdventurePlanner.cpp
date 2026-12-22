@@ -97,13 +97,13 @@ double objectiveReward(const CGObjectInstance & obj, const CGHeroInstance & hero
 	switch(obj.ID.toEnum())
 	{
 	case Obj::TOWN:
-		if(!allied) return townWorth(cb, obj);
+		if(!allied) return strategy.conquestWorth(cb, obj);
 		if(ours && !static_cast<const CGTownInstance &>(obj).getVisitingHero())
 		{
 			if(const auto invasion = invasions.find(obj.id); invasion != invasions.end())
 				return invasion->second.priority;
 			const auto & town = static_cast<const CGTownInstance &>(obj);
-			return reinforcementValue(cb, town, hero, strategy) + gatheringWorth(cb, town, hero, strategy);
+			return reinforcementValue(cb, town, hero, strategy) + gatheringWorth(cb, town, hero, strategy) + strategy.boatWorth(cb, town.id);
 		}
 		return 0;
 	case Obj::HERO:
@@ -122,7 +122,7 @@ double objectiveReward(const CGObjectInstance & obj, const CGHeroInstance & hero
 				if(occupant->ID == Obj::TOWN && occupant->visitablePos() == obj.visitablePos())
 					return 0;
 		}
-		return allied ? 0 : row;
+		return allied ? 0 : row + strategy.threatWorth(cb, obj.id);
 	case Obj::MINE:
 	{
 		if(allied) return 0;
@@ -157,6 +157,8 @@ double objectiveReward(const CGObjectInstance & obj, const CGHeroInstance & hero
 	case Obj::REDWOOD_OBSERVATORY: return hiddenAround(cb, obj.visitablePos()) * adventureSettings().exploration.tile;
 	case Obj::SUBTERRANEAN_GATE:
 		return unexploredGate(obj, cb, hero, campaign) ? row : 0;
+	case Obj::BOAT: return strategy.boardingWorth(hero, obj.id);
+	case Obj::SHIPYARD: return std::max(row, strategy.boatWorth(cb, obj.id));
 	// A tent records the visiting player, not the hero: one visit opens its gates for all of them.
 	case Obj::KEYMASTER: return row > 0 ? std::max(row, strategy.keyWorth(obj)) : 0;
 	default: return row;
@@ -222,12 +224,18 @@ std::optional<Candidate> objectCandidate(const CGObjectInstance & obj, double re
 	const auto & fights = adventureSettings().fights;
 	if(heroPower >= fights.experienceMargin * danger)
 		reward += strategy.experienceWorth(hero) * experience;
-	const double loss = std::min(strength, strength * ratio * ratio * factor * fights.lossShare);
+	const double loss = std::min(strength, strength * std::pow(ratio, fights.lossExponent) * factor * fights.lossShare);
+	// Written only when tracing: there are hundreds a turn, and each line costs a flush.
 	if(danger > 0)
-		logAi->debug("HorizonsAI guard choice hero %d objective %d kind %d at %s reward %.0f days %.2f danger %.0f projected loss %.0f safety ratio %.2f",
+		logAi->trace("HorizonsAI guard choice hero %d objective %d kind %d at %s reward %.0f days %.2f danger %.0f projected loss %.0f safety ratio %.2f",
 			hero.id.getNum(),obj.id.getNum(),obj.ID.getNum(),pos.toString(),reward,path.lastNode().getCost(),danger,loss,ratio);
 	if(ratio >= fights.acceptRatio) return {};
 	const double travel = path.lastNode().getCost();
+	// Whoever gets there first helps the enemy, and a long march ends somewhere else than it was planned for.
+	if(!friendly && obj.getOwner().isValidPlayer() && (obj.ID == Obj::HERO || obj.ID == Obj::TOWN)
+		&& (travel > adventureSettings().attacks.reachDays
+			|| danger + strategy.threats().relief(pos, travel, obj.ID == Obj::HERO ? obj.id : ObjectInstanceID::NONE) >= fights.acceptRatio * heroPower))
+		return {};
 	double score = (reward - 0.8 * loss) / (0.6 + travel);
 	if(score <= 0 && pursued) score = lastResortScore(loss);
 	if(score <= 0) return {};
@@ -387,7 +395,7 @@ std::optional<Advance> planRendezvous(CCallback & cb, const CGHeroInstance & her
 	for(const auto & node : path.nodes)
 		if(node.action == EPathNodeAction::BATTLE || node.action == EPathNodeAction::TELEPORT_BATTLE)
 			return std::nullopt;
-	if(endsInDanger(path, noRefuge, [&](const int3 & tile) { return strategy.threats().endangers(cb, tile, fieldPower(hero)); }))
+	if(endsInDanger(path, noRefuge, [&](const int3 & tile) { return strategy.threats().endangers(cb, tile, fieldPower(hero), strategy.caution(hero)); }))
 		return std::nullopt;
 	const double score = worth / (0.6 + path.lastNode().getCost());
 	return advanceToward(cb, hero, Candidate{goal, std::move(path), worth, 0, 0, score}, campaign);
@@ -411,70 +419,56 @@ bool holdsThreatenedTown(CCallback & cb, const CGHeroInstance & hero, const Stra
 
 namespace
 {
-/// The way out for a hero an enemy army would beat where it stands: the nearest place outside the
-/// enemy's reach, else an own town that holds with it, else a nearby army strong enough with its troops,
-/// else, unless its objective takes it no nearer to the enemy, the place that keeps it furthest away.
+/// A place that keeps the hero further from the enemy must do so by this part of a day to be worth the walk.
+constexpr double worthwhileRespite = 0.05;
+
+/// The way out for a hero an enemy army would beat where it stands: of the places it gets to today the one
+/// the enemy takes longest to reach, up to `wanted` days, and the nearest of those. An own town that holds
+/// with the hero is as good as any. When all are within `least` days, a nearby army strong enough with its troops.
+/// `known` is how long the hero has without this, where it stands or where its errand ends.
 std::optional<Advance> takeShelter(CCallback & cb, const CGHeroInstance & hero, const HeroCampaign & campaign, const CPathsInfo & paths,
-	const Menace & menace, const Candidate * objective, const std::function<bool(const int3 &)> & endangered)
+	const Threats & threats, const Menace & menace, double power, double known, double least, double wanted)
 {
 	const auto here = hero.visitablePos();
 	const auto size = cb.getMapSize();
 	std::optional<Candidate> best;
-	const auto consider = [&](const Destination & goal, double rank)
+	double safest = known + worthwhileRespite;
+	const auto consider = [&](const Destination & goal, double respite)
 	{
 		const auto * node = paths.getPathInfo(goal.tile);
-		const double score = rank / (1 + node->cost);
 		CGPath path;
-		if(!node->reachable() || node->turns || (best && score <= best->score) || !paths.getPath(path, goal.tile)
-			|| !routeAllowed(path, campaign) || std::ranges::any_of(path.nodes, [](const CGPathNode & step)
+		if(!node->reachable() || node->turns || respite < safest || (best && respite < safest + worthwhileRespite && node->cost >= best->path.lastNode().cost)
+			|| !paths.getPath(path, goal.tile) || !routeAllowed(path, campaign) || std::ranges::any_of(path.nodes, [](const CGPathNode & step)
 				{ return step.action == EPathNodeAction::BATTLE || step.action == EPathNodeAction::TELEPORT_BATTLE; }))
 			return;
-		best = Candidate{goal, std::move(path), 0, 0, 0, score};
+		safest = std::max(safest, respite);
+		best = Candidate{goal, std::move(path), 0, 0, 0, 0};
 	};
+	for(const auto * town : cb.getTownsInfo())
+		if(!town->getVisitingHero() && !threats.endangers(cb, town->visitablePos(), power, wanted))
+			consider({town->id, town->visitablePos()}, wanted);
 	int3 tile(0, 0, here.z);
 	for(tile.y = 0; tile.y < size.y; ++tile.y)
 		for(tile.x = 0; tile.x < size.x; ++tile.x)
-			if(const auto * node = paths.getPathInfo(tile); node->reachable() && !node->turns && tile != here
-				&& node->accessible == EPathAccessibility::ACCESSIBLE && !endangered(tile))
-				consider({ObjectInstanceID::NONE, tile}, 4);
-	if(!best)
-		for(const auto * town : cb.getTownsInfo())
-			if(!town->getVisitingHero() && !endangered(town->visitablePos()))
-				consider({town->id, town->visitablePos()}, 4);
+			if(const auto * node = paths.getPathInfo(tile); node->reachable() && !node->turns && tile != here && node->accessible == EPathAccessibility::ACCESSIBLE)
+				consider({ObjectInstanceID::NONE, tile}, std::min(wanted, threats.respite(tile, power)));
 	bool handover = false;
-	if(!best)
+	if(!best || safest <= least)
 		for(const auto * friendHero : cb.getHeroesInfo())
 			if(const auto delivery = friendHero->id == hero.id || friendHero->isGarrisoned() ? std::nullopt
 				: planDelivery(hero, *friendHero, cb.getCalendar().getCurrentDay(), std::nullopt, Handover::POOLING))
 				if((fieldStrength(*friendHero) + delivery->value) * std::max(1.0, friendHero->getHeroStrength()) >= menace.strength)
 				{
-					consider({friendHero->id, friendHero->visitablePos()}, 4);
-					handover = best.has_value();
+					consider({friendHero->id, friendHero->visitablePos()}, wanted);
+					handover = best && best->goal.object == friendHero->id;
 				}
-	const auto away = [&](const int3 & place) { return menace.costs[(static_cast<size_t>(place.z) * size.y + place.y) * size.x + place.x]; };
-	const auto approaches = [&](const CGPath & path)
-	{
-		const auto stop = std::ranges::find(path.nodes, 0, &CGPathNode::turns);
-		return stop != path.nodes.end() && away(stop->coord) < away(here);
-	};
-	if(!best && (!objective || approaches(objective->path)))
-	{
-		int3 remotest = here;
-		for(tile.y = 0; tile.y < size.y; ++tile.y)
-			for(tile.x = 0; tile.x < size.x; ++tile.x)
-				if(const auto * node = paths.getPathInfo(tile); node->reachable() && !node->turns
-					&& node->accessible == EPathAccessibility::ACCESSIBLE && away(tile) > away(remotest))
-					remotest = tile;
-		if(remotest != here)
-			consider({ObjectInstanceID::NONE, remotest}, 4);
-	}
 	if(!best)
 		return std::nullopt;
 	auto result = advanceToward(cb, hero, *best, campaign);
 	if(result)
 		result->handover = handover;
-	logAi->debug("HorizonsAI hero %d takes shelter at %s from hero %d of power %.0f%s", hero.id.getNum(), best->goal.tile.toString(),
-		menace.hero.getNum(), menace.strength, handover ? " with another army" : "");
+	logAi->debug("HorizonsAI hero %d takes shelter at %s from hero %d of power %.0f, %.1f days away%s", hero.id.getNum(), best->goal.tile.toString(),
+		menace.hero.getNum(), menace.strength, safest, handover ? " with another army" : "");
 	return result;
 }
 }
@@ -496,14 +490,19 @@ std::optional<Advance> planAdventure(CCallback & cb, const CGHeroInstance & hero
 	std::map<MapObjectSubID,int> ownedMines;
 	for(const auto * obj : visible)
 		if(obj->ID == Obj::MINE && obj->getOwner() == hero.getOwner()) ++ownedMines[obj->subID];
-	const auto endangered = [&](double loss) -> std::function<bool(const int3 &)>
+	const double wide = strategy.caution(hero);
+	const double narrow = std::min(wide, adventureSettings().safety.reachMargin);
+	const auto endangered = [&](double loss, double days) -> std::function<bool(const int3 &)>
 	{
-		return [&cb, &threats, power = (strength - loss) * multiplier](const int3 & tile) { return threats.endangers(cb, tile, power) != nullptr; };
+		return [&cb, &threats, power = (strength - loss) * multiplier, days](const int3 & tile)
+			{ return threats.endangers(cb, tile, power, days) != nullptr; };
 	};
-	const auto * menace = threats.endangers(cb, hero.visitablePos(), strength * multiplier);
-	const int refuge = menace ? distanceToRefuge(hero, paths, cb.getMapSize(), endangered(0)) : noRefuge;
+	const auto * menace = threats.endangers(cb, hero.visitablePos(), strength * multiplier, wide);
+	const int refuge = menace ? distanceToRefuge(hero, paths, cb.getMapSize(), endangered(0, wide)) : noRefuge;
+	const int nearRefuge = menace && narrow < wide ? distanceToRefuge(hero, paths, cb.getMapSize(), endangered(0, narrow)) : refuge;
 	std::vector<Candidate> options;
-	std::optional<Candidate> risky;
+	// Second choices: `bold` ends the day where an enemy arrives the day after, `risky` where it arrives next turn.
+	std::optional<Candidate> bold, risky;
 	for(const auto * object : visible)
 	{
 		if(defending && !invasions.at(station->id).attackers.contains(object->id)) continue;
@@ -515,17 +514,18 @@ std::optional<Advance> planAdventure(CCallback & cb, const CGHeroInstance & hero
 		{
 			if(defending && (option->path.lastNode().turns || invasions.at(station->id).attackers.size() > 1)) continue;
 			// Whoever is called to hold a town goes there because of the enemy.
-			if(invasions.contains(object->id) || !endsInDanger(option->path, refuge, endangered(option->loss)))
+			if(invasions.contains(object->id) || !endsInDanger(option->path, refuge, endangered(option->loss, wide)))
 				options.push_back(std::move(*option));
-			else if(!risky || option->score > risky->score)
-				risky = std::move(option);
+			else if(auto & second = narrow < wide && !endsInDanger(option->path, nearRefuge, endangered(option->loss, narrow)) ? bold : risky;
+				!second || option->score > second->score)
+				second = std::move(option);
 		}
 	}
 	scoreContinuations(options,strength,multiplier);
 	if(!defending)
 	{
 		if(auto scout = exploreFrontiers(cb, hero, paths, campaign,
-			[&, exposed = endangered(0)](const CGPath & path) { return endsInDanger(path, refuge, exposed); }, strategy))
+			[&, exposed = endangered(0, wide)](const CGPath & path) { return endsInDanger(path, refuge, exposed); }, strategy))
 			options.push_back({scout->goal, std::move(scout->path), 0, 0, 0, scout->score});
 	}
 	const Candidate * best = nullptr;
@@ -541,6 +541,8 @@ std::optional<Advance> planAdventure(CCallback & cb, const CGHeroInstance & hero
 			return visit;
 	if(best)
 		return advanceToward(cb, hero, *best, campaign);
+	if(bold && !defending && bold->score >= adventureSettings().safety.boldScore)
+		return advanceToward(cb, hero, *bold, campaign);
 	if(!menace || defending)
 	{
 		if(risky)
@@ -548,9 +550,22 @@ std::optional<Advance> planAdventure(CCallback & cb, const CGHeroInstance & hero
 				risky->goal.object.getNum(), risky->goal.tile.toString());
 		return std::nullopt;
 	}
-	if(auto shelter = takeShelter(cb, hero, campaign, paths, *menace, risky ? &*risky : nullptr, endangered(0)))
+	const double power = strength * multiplier;
+	double respite = threats.respite(hero.visitablePos(), power);
+	if(risky)
+	{
+		// An errand that ends no nearer to the enemy costs nothing.
+		const auto stop = std::ranges::find(risky->path.nodes, 0, &CGPathNode::turns);
+		if(const double after = stop == risky->path.nodes.end() ? respite : threats.respite(stop->coord, power); after < respite)
+			risky.reset();
+		else
+			respite = after;
+	}
+	if(auto shelter = takeShelter(cb, hero, campaign, paths, threats, *menace, power, respite, narrow, wide))
 		return shelter;
-	logAi->debug("HorizonsAI hero %d accepts the risk of hero %d of power %.0f: no safe place within a day, %s", hero.id.getNum(),
+	if(!threats.endangers(cb, hero.visitablePos(), power, narrow))
+		return std::nullopt;
+	logAi->debug("HorizonsAI hero %d accepts the risk of hero %d of power %.0f: no safer place within a day, %s", hero.id.getNum(),
 		menace->hero.getNum(), menace->strength, risky ? "so it goes on with its objective" : "and nothing else to do");
 	return risky ? advanceToward(cb, hero, *risky, campaign) : std::nullopt;
 }

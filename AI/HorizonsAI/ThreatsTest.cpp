@@ -4,6 +4,7 @@
 #include "GuardForecast.h"
 #include "RewardRows.h"
 #include "Regions.h"
+#include "Retreat.h"
 #include "Strategy.h"
 #include "Threats.h"
 #include "../../test/mock/TinyMapGameTest.h"
@@ -11,6 +12,11 @@
 #include "../../lib/callback/CCallback.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
 #include "../../lib/mapObjects/CGTownInstance.h"
+#include "../../lib/mapping/CMap.h"
+#include "../../lib/mapping/TerrainTile.h"
+#include "../../lib/pathfinder/CGPathNode.h"
+#include "../../lib/pathfinder/CPathfinder.h"
+#include "../../lib/pathfinder/PathfinderOptions.h"
 
 namespace
 {
@@ -265,4 +271,184 @@ TEST_F(HorizonsThreats, aGuardThatFightsAboveItsValueIsForecastStronger)
 	EXPECT_NEAR(strength({14, 10, 0}, CreatureID::ARCHER), horizons::adventureSettings().strengthOf(CreatureID::ARCHER), 0.01);
 	EXPECT_LT(strength({14, 10, 0}, CreatureID::ARCHER), 1.01) << "shooters alone are no better than their value";
 	EXPECT_GT(strength({12, 10, 0}, CreatureID(114)), 1.5);
+}
+
+TEST_F(HorizonsThreats, anArmyWithoutAChanceFleesAndACloseOneFightsOn)
+{
+	const double ratio = horizons::adventureSettings().safety.fleeRatio;
+	const int level = horizons::adventureSettings().safety.fleeLevel;
+	EXPECT_TRUE(horizons::hopeless(0.9 * ratio * 1000, 1000, level));
+	EXPECT_FALSE(horizons::hopeless(1.1 * ratio * 1000, 1000, level));
+	EXPECT_FALSE(horizons::hopeless(1, 1000, level - 1));
+}
+
+/// Blue needs two days to the reward: near enough for a hero whose army is no match for anybody, not for the main one.
+TEST_F(HorizonsThreats, secondariesKeepTwoDaysAwayWhereTheMainArmyKeepsOne)
+{
+	TinyH3M::TinyH3MBuilder scenario(EMapFormat::SOD);
+	scenario.size(72, false).playerActive(red).playerActive(blue)
+		.hero({5, 60, 0}, HeroTypeID(0), red).heroGarrison({{CreatureID::ARCHER, 20}})
+		.hero({5, 5, 0}, HeroTypeID(2), red).heroGarrison({{CreatureID::ARCHER, 1}})
+		.hero({37, 5, 0}, HeroTypeID(1), blue).heroGarrison({{CreatureID::ARCHER, 400}});
+	startWithMap(std::move(scenario));
+	revealMap(red);
+	const auto cb = makeCallback(red);
+	horizons::Strategy strategy;
+	strategy.reconsider(*cb);
+	const auto * scout = findHeroAt({5, 5, 0});
+	const auto * leader = findHeroAt({5, 60, 0});
+	EXPECT_GT(strategy.caution(*scout), strategy.caution(*leader));
+	const int3 between(8, 5, 0);
+	EXPECT_NE(strategy.threats().endangers(*cb, between, 1, strategy.caution(*scout)), nullptr);
+	EXPECT_EQ(strategy.threats().endangers(*cb, between, 1, strategy.caution(*leader)), nullptr);
+}
+
+/// Blue's army has gone far away, but it may come back out of its town. Only heroes that keep two days off mind that.
+TEST_F(HorizonsThreats, theLandAroundAnEnemyTownBelongsToItsStrongestArmy)
+{
+	TinyH3M::TinyH3MBuilder scenario(EMapFormat::SOD);
+	scenario.size(72, false).playerActive(red).playerActive(blue)
+		.hero({10, 10, 0}, HeroTypeID(0), red).heroGarrison({{CreatureID::ARCHER, 20}})
+		.town({20, 10, 0}, FactionID::CASTLE, blue).townGarrison({})
+		.hero({60, 60, 0}, HeroTypeID(1), blue).heroGarrison({{CreatureID::ARCHER, 400}});
+	startWithMap(std::move(scenario));
+	revealMap(red);
+	const auto cb = makeCallback(red);
+	horizons::Strategy strategy;
+	strategy.reconsider(*cb);
+	const auto & threats = strategy.threats();
+	const int3 beside(16, 14, 0);
+	EXPECT_NE(threats.endangers(*cb, beside, 1, 2), nullptr);
+	EXPECT_EQ(threats.endangers(*cb, beside, 1e9, 2), nullptr) << "an army that would win may go there";
+	EXPECT_EQ(threats.endangers(*cb, int3(60, 10, 0), 1, 2), nullptr);
+	EXPECT_LT(threats.respite(beside, 1), 2);
+	EXPECT_TRUE(threats.invasions().empty());
+}
+
+TEST_F(HorizonsThreats, anEnemyThatWentOutOfSightIsReckonedWithForAWhile)
+{
+	startWithMap(meeting(400));
+	revealMap(red);
+	const auto * hero = findHeroAt({10, 10, 0});
+	const auto cb = makeCallback(red);
+	horizons::Strategy strategy;
+	strategy.reconsider(*cb);
+	const auto fog = [&]
+	{
+		setMapVisibility(red, false);
+		auto & seen = gameState()->getPlayerTeam(red)->fogOfWarMap;
+		for(int x = 2; x < 13; ++x)
+			for(int y = 2; y < 20; ++y)
+				seen[int3(x, y, 0)] = 1;
+	};
+	fog();
+	ASSERT_FALSE(cb->isVisible(int3(14, 10, 0)));
+	gameState()->day += 1;
+	strategy.reconsider(*cb);
+	EXPECT_NE(strategy.threats().endangers(*cb, hero->visitablePos(), 1), nullptr);
+	gameState()->day += horizons::adventureSettings().safety.memoryDays;
+	strategy.reconsider(*cb);
+	EXPECT_EQ(strategy.threats().endangers(*cb, hero->visitablePos(), 1), nullptr) << "by now it may be anywhere";
+}
+
+TEST_F(HorizonsThreats, beatingAHeroThatCouldTakeATownIsAGoalOfItsOwn)
+{
+	TinyH3M::TinyH3MBuilder scenario(EMapFormat::SOD);
+	scenario.size(72, false).playerActive(red).playerActive(blue)
+		.town({20, 20, 0}, FactionID::CASTLE, red).townGarrison({})
+		.hero({14, 26, 0}, HeroTypeID(2), red).heroGarrison({{CreatureID::ARCHER, 300}})
+		.hero({28, 20, 0}, HeroTypeID(1), blue).heroGarrison({{CreatureID::ARCHER, 60}})
+		.hero({60, 60, 0}, HeroTypeID(3), blue).heroGarrison({{CreatureID::ARCHER, 60}});
+	startWithMap(std::move(scenario));
+	revealMap(red);
+	const auto cb = makeCallback(red);
+	horizons::Strategy strategy;
+	strategy.reconsider(*cb);
+	const auto raider = findHeroAt({28, 20, 0})->id;
+	const auto * town = findFirst<CGTownInstance>();
+	EXPECT_TRUE(strategy.threats().exposes(*town, 1)) << "no hero is hired into it";
+	EXPECT_DOUBLE_EQ(strategy.threatWorth(*cb, raider), horizons::adventureSettings().attacks.threatShare * horizons::townWorth(*cb, *town));
+	EXPECT_EQ(strategy.threatWorth(*cb, findHeroAt({60, 60, 0})->id), 0);
+	const auto * goal = strategy.goalFor(raider);
+	ASSERT_NE(goal, nullptr);
+	EXPECT_EQ(goal->kind, horizons::Goal::Kind::DEFEAT_HERO);
+	EXPECT_EQ(goal->status, horizons::Goal::Status::ACCEPTED);
+}
+
+class HorizonsAttack : public HorizonsThreats
+{
+protected:
+	/// An army of 100 archers four tiles from an empty blue town, with a blue army of the given size a day behind it.
+	std::optional<horizons::Advance> plan(int relief)
+	{
+		TinyH3M::TinyH3MBuilder scenario(EMapFormat::SOD);
+		scenario.size(72, false).playerActive(red).playerActive(blue)
+			.town({24, 10, 0}, FactionID::CASTLE, blue).townGarrison({})
+			.hero({14, 10, 0}, HeroTypeID(0), red).heroGarrison({{CreatureID::ARCHER, 100}})
+			.hero({30, 10, 0}, HeroTypeID(1), blue).heroGarrison({{CreatureID::ARCHER, static_cast<uint16_t>(relief)}});
+		startWithMap(std::move(scenario));
+		revealMap(red);
+		auto * hero = findHeroByOwner(red);
+		hero->setMovementPoints(200);
+		const auto cb = makeCallback(red);
+		strategy.reconsider(*cb);
+		return horizons::planAdventure(*cb, *hero, {}, strategy);
+	}
+	horizons::Strategy strategy;
+};
+
+TEST_F(HorizonsAttack, anEnemyTownWithoutHelpNearIsTaken)
+{
+	const auto advance = plan(1);
+	ASSERT_TRUE(advance);
+	const auto * town = findFirst<CGTownInstance>();
+	EXPECT_EQ(advance->objective.object, town->id);
+	const auto cb = makeCallback(red);
+	EXPECT_GT(strategy.conquestWorth(*cb, *town), horizons::townWorth(*cb, *town)) << "its owner has no army to win it back";
+}
+
+TEST_F(HorizonsAttack, anEnemyTownAStrongerArmyReachesFirstIsLeftAlone)
+{
+	const auto advance = plan(400);
+	EXPECT_TRUE(!advance || advance->objective.object != findFirst<CGTownInstance>()->id);
+	const auto cb = makeCallback(red);
+	EXPECT_DOUBLE_EQ(strategy.conquestWorth(*cb, *findFirst<CGTownInstance>()), horizons::townWorth(*cb, *findFirst<CGTownInstance>()));
+}
+
+/// The search looks at each tile's guards once and prices each step once. Both must say what a fresh look says.
+TEST_F(HorizonsThreats, everyRouteNodeAgreesWithAFreshLookAtItsStep)
+{
+	startWithMap(meeting(5).monster({20, 20, 0}, CreatureID::ARCHER, 12).monster({12, 14, 0}, CreatureID::ARCHER, 12)
+		.resource({8, 12, 0}, GameResID::GOLD, 10));
+	for(int y = 0; y < 30; ++y)
+		map()->getTile(int3(26, y, 0)).terrainType = TerrainId::ROCK;
+	revealMap(red);
+	auto * hero = findHeroAt({10, 10, 0});
+	hero->setMovementPoints(150);
+	const auto cb = makeCallback(red);
+	CPathsInfo paths(cb->getMapSize(), hero);
+	auto config = std::make_shared<SingleHeroPathfinderConfig>(paths, *cb, hero);
+	config->options.turnLimit = 3;
+	cb->calculatePaths(config);
+	CPathfinderHelper fresh(*cb, hero, config->options);
+	int steps = 0, guarded = 0;
+	for(int x = 0; x < 72; ++x)
+		for(int y = 0; y < 72; ++y)
+		{
+			const auto * node = paths.getNode(int3(x, y, 0), EPathfindingLayer::LAND);
+			if(!node->reachable() || !node->theNodeBefore)
+				continue;
+			const auto & before = *node->theNodeBefore;
+			fresh.updateTurnInfo(node->turns);
+			const int available = node->turns == before.turns ? before.moveRemains : fresh.getMaxMovePoints(EPathfindingLayer::LAND);
+			const int cost = fresh.getMovementCost(before.coord, node->coord, EPathfindingLayer::LAND, available, true, nullptr, nullptr, before.layer);
+			EXPECT_EQ(node->moveRemains, available - cost) << node->coord.toString();
+			const bool held = !cb->getGuardingCreatures(node->coord, hero).empty();
+			EXPECT_EQ(fresh.isTileGuarded(node->coord), held);
+			EXPECT_EQ(node->action == EPathNodeAction::BATTLE, held || node->coord == findHeroByOwner(blue)->visitablePos()) << node->coord.toString();
+			++steps;
+			guarded += held;
+		}
+	EXPECT_GT(steps, 1000);
+	EXPECT_GT(guarded, 5);
 }

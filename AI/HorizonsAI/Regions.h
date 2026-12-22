@@ -13,7 +13,8 @@ namespace horizons
 /// The part of the map a player knows, reduced to what decides where armies can walk.
 struct DLL_LINKAGE KnownMap
 {
-	enum class Tile : uint8_t { HIDDEN, SOLID, OPEN };
+	/// Water ends the land; only a boat crosses it.
+	enum class Tile : uint8_t { HIDDEN, SOLID, OPEN, WATER };
 	/// What a step from the tile costs. A road counts only between two road tiles.
 	enum class Ground : uint8_t { PLAIN, ROUGH, SAND, ROAD };
 	/// Something that stops an army until it is beaten or unlocked, with every tile it holds.
@@ -76,6 +77,8 @@ public:
 		int steps;
 	};
 	std::optional<Lead> leadTo(const KnownMap & map, const int3 & target, int maximumSteps) const;
+	/// The same for a boat: the nearest known water, whichever sea it belongs to. The area is -1.
+	static std::optional<Lead> leadToWater(const KnownMap & map, const int3 & target, int maximumSteps);
 
 private:
 	int3 size;

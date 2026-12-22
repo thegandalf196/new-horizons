@@ -3,7 +3,7 @@
 	"$schema" : "http://json-schema.org/draft-04/schema",
 	"title" : "HorizonsAI adventure settings",
 	"description" : "Object rewards and goal settings of the computer player's adventure controller",
-	"required" : [ "rewards", "experiencePoint", "escortExperience", "guardStrength", "goals", "fights", "heroes", "exploration" ],
+	"required" : [ "rewards", "experiencePoint", "escortExperience", "guardStrength", "goals", "fights", "heroes", "safety", "attacks", "boats", "exploration" ],
 	"additionalProperties" : false,
 	"properties" : {
 		"rewards" : {
@@ -49,11 +49,12 @@
 		},
 		"fights" : {
 			"type" : "object",
-			"required" : [ "acceptRatio", "lossShare", "experienceMargin", "heroFactor", "heroLevelFactor", "heroFactorLimit" ],
+			"required" : [ "acceptRatio", "lossShare", "lossExponent", "experienceMargin", "heroFactor", "heroLevelFactor", "heroFactorLimit" ],
 			"additionalProperties" : false,
 			"properties" : {
 				"acceptRatio" : { "type" : "number", "minimum" : 0 },
 				"lossShare" : { "type" : "number", "minimum" : 0 },
+				"lossExponent" : { "type" : "number", "minimum" : 1 },
 				"experienceMargin" : { "type" : "number", "minimum" : 1 },
 				"heroFactor" : { "type" : "number", "minimum" : 1 },
 				"heroLevelFactor" : { "type" : "number", "minimum" : 0 },
@@ -82,6 +83,41 @@
 				"seatWorth" : { "type" : "number", "minimum" : 0 },
 				"commandWorth" : { "type" : "number", "minimum" : 0 },
 				"goldWorth" : { "type" : "number", "minimum" : 0 }
+			}
+		},
+		"safety" : {
+			"type" : "object",
+			"required" : [ "reachMargin", "escortReach", "townReach", "boldScore", "memoryDays", "fleeRatio", "fleeLevel", "hireDays" ],
+			"additionalProperties" : false,
+			"properties" : {
+				"reachMargin" : { "type" : "number", "minimum" : 0, "maximum" : 2 },
+				"escortReach" : { "type" : "number", "minimum" : 0, "maximum" : 2 },
+				"townReach" : { "type" : "number", "minimum" : 0, "maximum" : 2 },
+				"boldScore" : { "type" : "number", "minimum" : 0 },
+				"memoryDays" : { "type" : "integer", "minimum" : 0 },
+				"fleeRatio" : { "type" : "number", "minimum" : 0, "maximum" : 1 },
+				"fleeLevel" : { "type" : "integer", "minimum" : 1 },
+				"hireDays" : { "type" : "number", "minimum" : 0, "maximum" : 2 }
+			}
+		},
+		"attacks" : {
+			"type" : "object",
+			"required" : [ "reachDays", "weakOwnerBonus", "threatShare" ],
+			"additionalProperties" : false,
+			"properties" : {
+				"reachDays" : { "type" : "number", "minimum" : 0 },
+				"weakOwnerBonus" : { "type" : "number", "minimum" : 0 },
+				"threatShare" : { "type" : "number", "minimum" : 0 }
+			}
+		},
+		"boats" : {
+			"type" : "object",
+			"required" : [ "fleet", "nearby", "escortShare" ],
+			"additionalProperties" : false,
+			"properties" : {
+				"fleet" : { "type" : "integer", "minimum" : 0 },
+				"nearby" : { "type" : "integer", "minimum" : 0 },
+				"escortShare" : { "type" : "number", "minimum" : 0, "maximum" : 1 }
 			}
 		},
 		"exploration" : {

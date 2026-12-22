@@ -63,6 +63,11 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
   turn within reach of a visible army that would beat it when it can get away,
   shelter in a town or join another army, and a threatened town calls a
   defender and buys troops first.
+- **Computer players wage war more carefully and more often.** They attack the
+  town of a weak neighbour or a hero that threatens their own, keep collectors
+  further away from strong armies, and flee from a battle they cannot win.
+- **Computer players build boats.** When land or a town lies across the water,
+  they order a boat at a shipyard, sail there and pick up what floats by.
 - **Computer heroes grow faster.** They seek out the experience of guards they
   can beat safely, visit Learning Stones, Arenas, windmills and similar places
   they used to pass by, and keep away from elementals that would beat them.
