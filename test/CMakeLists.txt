@@ -28,6 +28,13 @@ add_executable(nhMapCacheBandsTest ../client/tests/MapCacheBandsTest.cpp)
 target_link_libraries(nhMapCacheBandsTest PRIVATE vcmi)
 add_test(NAME nhMapCacheBandsTest COMMAND nhMapCacheBandsTest)
 set_tests_properties(nhMapCacheBandsTest PROPERTIES TIMEOUT 30 LABELS "client;render")
+# Evicted assets against their other owners on a second thread; stand-in assets, no SDL.
+add_executable(nhAssetCacheReclaimTest ../client/tests/AssetCacheReclaimTest.cpp)
+target_include_directories(nhAssetCacheReclaimTest PRIVATE "${CMAKE_SOURCE_DIR}/client")
+target_link_libraries(nhAssetCacheReclaimTest PRIVATE Threads::Threads)
+target_compile_features(nhAssetCacheReclaimTest PRIVATE cxx_std_20)
+add_test(NAME nhAssetCacheReclaimTest COMMAND nhAssetCacheReclaimTest)
+set_tests_properties(nhAssetCacheReclaimTest PROPERTIES TIMEOUT 60 LABELS "nh-pure;client;render")
 
 # Pure saved-view navigation state; no renderer or gameplay fixture implied.
 add_executable(nhHeroDevelopmentNavigationTest ../client/tests/HeroDevelopmentNavigationTest.cpp)

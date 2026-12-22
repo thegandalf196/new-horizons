@@ -30,5 +30,6 @@ public:
 	virtual bool capturedAllEvents() = 0;
 
 	/// Returns false if the next frame could only reproduce the current one, so it may be skipped
+	/// Reads interface state, so the caller holds the interface mutex
 	virtual bool wantsFrameRendered() = 0;
 };

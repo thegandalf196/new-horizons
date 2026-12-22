@@ -64,6 +64,8 @@ private:
 	std::chrono::steady_clock::time_point lastFrameRendered = std::chrono::steady_clock::now();
 
 	void updateFrame();
+	/// Asks the game whether the next frame would show anything new, under the interface mutex
+	bool frameWanted();
 	void handleEvents(); //takes events from queue and calls interested objects
 	void drawPerformanceOverlay(); // draws box with additional infos (e.g. fps)
 

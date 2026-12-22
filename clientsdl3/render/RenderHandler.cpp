@@ -72,10 +72,9 @@ uint32_t RenderHandler::getPlaceholderDrawCount() const
 	return placeholderDraws;
 }
 
-void RenderHandler::reclaimEvictedAssets()
+void RenderHandler::reclaimEvictedAssets(const std::scoped_lock<std::mutex> & interfaceLock)
 {
-	for(const auto & asset : retainedAssets.takeEvicted())
-		asset->releaseMemory();
+	retainedAssets.releaseEvicted(interfaceLock);
 }
 
 RenderHandler::RenderHandler()

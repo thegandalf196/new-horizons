@@ -535,7 +535,9 @@ std::shared_ptr<SDLImageShared> SDLImageShared::createScaled(const SDLImageShare
 
 size_t SDLImageShared::bytesUsed() const
 {
-	if(surf == nullptr)
+	// while a worker upscales this image the surface is the worker's to write; the cache
+	// measures again later, once there is something to count
+	if(upscalingInProgress || surf == nullptr)
 		return sizeof(SDLImageShared);
 
 	// a surface can be shared between several images, so split its cost between the holders

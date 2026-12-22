@@ -10,6 +10,7 @@
 #pragma once
 
 #include "MemoryBudgetedCache.h"
+#include "render/ImageLocator.h"
 #include "render/IRenderHandler.h"
 #include "render/CDefFile.h"
 
@@ -33,7 +34,8 @@ class RenderHandler final : public IRenderHandler
 
 	/// The weak maps only find an asset while somebody else still holds it. This keeps the
 	/// most recently used ones alive so they are not decoded again on the next frame.
-	MemoryBudgetedCache retainedAssets;
+	/// Def files and images share one budget, so an asset is identified by either key
+	MemoryBudgetedCache<std::variant<AnimationPath, SharedImageLocator>> retainedAssets;
 	std::map<AnimationPath, AnimationLayoutMap> animationLayouts;
 	std::map<SharedImageLocator, std::weak_ptr<ScalableImageShared>> imageFiles;
 	std::map<EFonts, std::shared_ptr<const IFont>> fonts;
@@ -65,7 +67,7 @@ public:
 	static void notifyPlaceholderDrawn();
 
 	uint32_t getPlaceholderDrawCount() const override;
-	void reclaimEvictedAssets() override;
+	void reclaimEvictedAssets(const std::scoped_lock<std::mutex> & interfaceLock) override;
 
 	RenderHandler();
 	~RenderHandler();

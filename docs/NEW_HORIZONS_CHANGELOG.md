@@ -60,6 +60,11 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
   update of its own track.
 - **No dark line over the launcher artwork.** On Windows a thin vertical line
   crossed the picture where its left shade ends.
+- **One cause of the game closing right after a load is removed.** When
+  memory for pictures ran short, the game could free pictures at the very
+  moment the screen of the loaded game was being built from them, a moment
+  after the turn began. A quickload was the likeliest place to meet it. The
+  two no longer overlap.
 
 ## 0.94.3 — Released 2026-12-21
 

@@ -63,7 +63,9 @@ public:
 	/// whose count did not move was drawn from final images.
 	virtual uint32_t getPlaceholderDrawCount() const = 0;
 
-	/// Hands assets the memory cache gave up back what they can rebuild. Rendering thread only,
-	/// since freeing an image touches the same data a draw would read.
-	virtual void reclaimEvictedAssets() {}
+	/// Frees what the assets the memory cache gave up can rebuild. Rendering thread only, at the
+	/// end of a frame and with the interface mutex held, which the argument is there to show:
+	/// freeing an image touches the same data a draw, or a widget being built on the network
+	/// thread, would read.
+	virtual void reclaimEvictedAssets(const std::scoped_lock<std::mutex> & /*interfaceLock*/) {}
 };
