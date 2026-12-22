@@ -7,6 +7,9 @@ battle packs and the per-battle `side` lines), so two adventure controllers, or
 a controller and a person, are scored the same way.
 
     adventure_ai_scorecard.py --day 41 path/to/VCMI_Client_log.txt [more logs]
+    adventure_ai_scorecard.py --day 28 --seats path/to/VCMI_Client_log.txt
+
+`--seats` prints one line per player instead of one per game.
 
 For seats played by HorizonsAI it adds, from that controller's own lines: mines,
 idle hero-turns with their reason, days on which a seat moved nobody, gold left
@@ -21,7 +24,8 @@ import re
 import statistics
 
 STANDING = re.compile(r"Standing day=(\d+) player=(\w+) status=(\d+) towns=(\d+) heroes=(\d+) army=(\d+) "
-                      r"level=(\d+) experience=(\d+) income=(\d+) explored=(\d+)")
+                      r"level=(\d+) experience=(\d+) income=(\d+) explored=(\d+)"
+                      r"(?: mines=(\d+) gold=(\d+) moved=(\d+))?")
 SIDE = re.compile(r"Battle (\d+) side (\d) owner (\w+) object kind (-?\d+) hero (-?\d+) result (\d+)")
 WINNER = re.compile(r"Battle (\d+) at .*? ended with winner (\w+)")
 KINGDOM = re.compile(r"HorizonsAI kingdom (start|end) player (\w+) day (\d+) .*?resources \[([^\]]*)\].*? mines (\d+)")
@@ -54,7 +58,7 @@ def score(path, day):
                 ended = int(found.group(1))
                 reached, today = max(reached, ended), ended + 1
                 if ended == day:
-                    players[found.group(2)] = [int(value) for value in found.groups()[2:]]
+                    players[found.group(2)] = [None if value is None else int(value) for value in found.groups()[2:]]
             elif found := WINNER.search(line):
                 winners[int(found.group(1))] = (found.group(2), today)
             elif found := SIDE.search(line):
@@ -145,11 +149,29 @@ def controller_rows(number, path, day):
                f"hero lost {sum(fight[6] == 'lost' for fight in chosen)}")
 
 
+def print_seats(number, row):
+    for player, values in row["players"].items():
+        status, towns, heroes, army, level, experience, income, explored, *later = values
+        # Logs of older builds have no mines, gold and movement.
+        print(" | ".join(str(cell) for cell in (
+            number, player, "out" if status else "playing", towns, heroes, level, experience, army, income, explored,
+            *("-" if value is None else value for value in later), row["errors"])))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--day", type=int, default=41)
+    parser.add_argument("--seats", action="store_true", help="one line per player")
     parser.add_argument("logs", nargs="+")
     args = parser.parse_args()
+    if args.seats:
+        print(f"log | player | status on day {args.day} | towns | heroes | hero level | experience | army | gold income | "
+              "explored % | mines | gold | movement used so far | errors in the log")
+        for number, path in enumerate(args.logs, 1):
+            print_seats(number, score(path, args.day))
+        for number, path in enumerate(args.logs, 1):
+            print(f"{number} = {path}")
+        return
     print(f"log | day reached | at day {args.day}: towns | heroes | hero level (mean of players) | experience | army | "
           "gold income | explored % (mean) | players out | adventure ms per turn mean / median / p95 / max | "
           "whole turn ms mean / p95 | battles neutral / hero / town | heroes lost | errors")
