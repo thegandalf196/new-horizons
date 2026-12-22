@@ -1,0 +1,37 @@
+{
+	"type" : "object",
+	"$schema" : "http://json-schema.org/draft-04/schema",
+	"title" : "HorizonsAI adventure settings",
+	"description" : "Object rewards and goal settings of the computer player's adventure controller",
+	"required" : [ "rewards", "goals" ],
+	"additionalProperties" : false,
+	"properties" : {
+		"rewards" : {
+			"type" : "object",
+			"description" : "Expected worth of visiting an object, by object type",
+			"additionalProperties" : {
+				"type" : "object",
+				"required" : [ "value" ],
+				"additionalProperties" : false,
+				"properties" : {
+					"value" : { "type" : "number", "minimum" : 0 },
+					"once" : { "type" : "string", "enum" : [ "hero", "player" ] }
+				}
+			}
+		},
+		"goals" : {
+			"type" : "object",
+			"required" : [ "horizonDays", "townDailyGold", "townWeeklyTroops", "beyondShare", "unexploredTile", "unexploredLimit", "powerMargin" ],
+			"additionalProperties" : false,
+			"properties" : {
+				"horizonDays" : { "type" : "number", "minimum" : 1 },
+				"townDailyGold" : { "type" : "number", "minimum" : 0 },
+				"townWeeklyTroops" : { "type" : "number", "minimum" : 0 },
+				"beyondShare" : { "type" : "number", "minimum" : 0, "maximum" : 1 },
+				"unexploredTile" : { "type" : "number", "minimum" : 0 },
+				"unexploredLimit" : { "type" : "number", "minimum" : 0 },
+				"powerMargin" : { "type" : "number", "minimum" : 1 }
+			}
+		}
+	}
+}

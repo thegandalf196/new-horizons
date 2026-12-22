@@ -1,0 +1,38 @@
+{
+	// What a computer player's hero expects from visiting an object, in creature AI value.
+	// A blocker with a goal is worth what lies behind it instead, and a town what it yields (see "goals").
+	// "once": "player" - worth nothing after any hero of the player visited it; "hero" - per hero.
+	"rewards" : {
+		"core:hero" : { "value" : 14000 },
+		"core:mine" : { "value" : 4200 },
+		"core:artifact" : { "value" : 3000 },
+		"core:creatureGeneratorCommon" : { "value" : 2500 },
+		"core:creatureGeneratorSpecial" : { "value" : 2500 },
+		"core:treasureChest" : { "value" : 1600 },
+		"core:subterraneanGate" : { "value" : 1400 },
+		"core:keymasterTent" : { "value" : 1100, "once" : "player" },
+		"core:stables" : { "value" : 1100, "once" : "hero" },
+		"core:mercenaryCamp" : { "value" : 1100, "once" : "hero" },
+		"core:starAxis" : { "value" : 1100, "once" : "hero" },
+		"core:gardenOfRevelation" : { "value" : 1100, "once" : "hero" },
+		"core:resource" : { "value" : 900 },
+		"core:campfire" : { "value" : 800 },
+		"core:monster" : { "value" : 400 },
+		"core:garrisonHorizontal" : { "value" : 400 },
+		"core:garrisonVertical" : { "value" : 400 }
+	},
+	"goals" : {
+		// Days a captured town is expected to pay, and what it is assumed to earn a day in gold
+		// and a week in troops when the player may not look inside.
+		"horizonDays" : 28,
+		"townDailyGold" : 500,
+		"townWeeklyTroops" : 1500,
+		// Share of its worth land keeps when it lies behind the first blocker, and again behind every further one.
+		"beyondShare" : 0.6,
+		// Worth of each known tile bordering unexplored land behind a blocker, and the most they add up to.
+		"unexploredTile" : 150,
+		"unexploredLimit" : 4000,
+		// Fighting power a goal requires, as a multiple of the largest guard its visible number allows.
+		"powerMargin" : 1.5
+	}
+}
