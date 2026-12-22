@@ -109,11 +109,7 @@ ExpectedOffer prepareExpectedOffer(GameRandomizer & randomizer, const CGHeroInst
 	if(result.skills.size() > maxSkillChoices)
 		result.skills.resize(maxSkillChoices);
 
-	result.perkOfferSeed = static_cast<uint32_t>(randomizer.getDefault().nextInt());
-	result.perks = perkState.prepareOffer([hero](const std::string & skillId)
-	{
-		return hero->getPerkSkillRank(skillId);
-	}, static_cast<uint64_t>(result.perkOfferSeed), hero->getPerkOfferWeightContext());
+	// Perks wait for the chosen rank, so a level draws no perk seed.
 	return result;
 }
 
@@ -241,8 +237,14 @@ protected:
 			expectedRandomizer.getDefault().nextInt());
 
 		ASSERT_FALSE(query->hlu.skills.empty());
-		ASSERT_TRUE(gameHandler->queryReply(query->queryID, 0, owner));
-		ASSERT_TRUE(finishGrantedTier(query->hlu.skills.front()));
+		// Another Skill than Learning, whose next rank could make a redraw available.
+		const auto & offered = query->hlu.skills;
+		const auto chosen = std::ranges::find_if(offered, [](SecondarySkill skill)
+			{ return SecondarySkill::encode(skill.getNum()) != LEARNING_SKILL; });
+		ASSERT_NE(chosen, offered.end());
+		const auto skill = *chosen;
+		ASSERT_TRUE(gameHandler->queryReply(query->queryID, static_cast<int32_t>(chosen - offered.begin()), owner));
+		ASSERT_TRUE(finishGrantedTier(skill));
 	}
 
 	void enableOptionalPolicy(int = 1)
@@ -291,8 +293,13 @@ protected:
 			SecondarySkill::encode(skill.getNum()), hero->getSecSkillLevel(skill));
 		if(query->hlu.perks != expected)
 			return false;
-		const auto selected = expected.front().selection;
-		return gameHandler->queryReply(query->queryID, 0, hero->getOwner())
+		// Prodigy grants a further level, which would disturb the authored level count.
+		const auto ordinary = std::find_if(expected.begin(), expected.end(), [](const auto & candidate)
+			{ return candidate.selection.perkId != "new-horizons:learning.prodigy"; });
+		if(ordinary == expected.end())
+			return false;
+		const auto selected = ordinary->selection;
+		return gameHandler->queryReply(query->queryID, static_cast<int32_t>(ordinary - expected.begin()), hero->getOwner())
 			&& hero->getPerkState().hasSelection(selected.skillId, selected.perkId);
 	}
 

@@ -378,8 +378,8 @@ TEST_F(FourOfferHeroProgressionTest, ZeroWeightExternalSkillHasPerksButNeverOrdi
 	const auto eligibleAfterPerk = fourOfferCandidates(*gameState(), *hero);
 	const auto retained = std::find_if(eligibleAfterPerk.begin(), eligibleAfterPerk.end(), [wisdom](const auto & candidate)
 		{ return candidate.skill == wisdom; });
-	ASSERT_NE(retained, eligibleAfterPerk.end());
-	EXPECT_FALSE(retained->skillEligible);
+	// With its Basic perk filled the Skill offers nothing at all.
+	EXPECT_TRUE(retained == eligibleAfterPerk.end() || (!retained->skillEligible && retained->perks.empty()));
 	EXPECT_EQ(skillOfferWeight(hero->getPrimaryGrowthRules(), wisdom).value_or(-1), 0);
 	EXPECT_FALSE(current());
 }
@@ -492,15 +492,16 @@ TEST_F(FourOfferHeroProgressionTest, ExternalRankAfterExperiencePreservesGroupsA
 	ASSERT_NO_FATAL_FAILURE(gainLevel());
 	const auto query = current();
 	const auto issued = query->hlu.fourOffers;
-	ASSERT_EQ(issued.skills[0], skill("new-horizons:authority"));
-	ASSERT_EQ(issued.targetRanks[0], 3);
+	const auto authority = skill("new-horizons:authority");
+	ASSERT_EQ(issued.skills[0], SecondarySkill::NONE); // The Advanced perk comes before Expert.
+	ASSERT_EQ(issued.perkSkills[0], "new-horizons:authority");
 	ASSERT_EQ(groups(issued)[0].size(), 4);
 	CMemorySerializer before;
 	before.oser & *handler->randomizer;
 	// Native scripted/reward continuations can grant a Skill after an XP
 	// action exposed the query; received-input blocking does not stop them.
-	handler->changeSecSkill(hero, issued.skills[0], 3, ChangeValueMode::ABSOLUTE);
-	EXPECT_FALSE(query->isValidReply(0)); // The captured rank offer is already satisfied.
+	handler->changeSecSkill(hero, authority, 3, ChangeValueMode::ABSOLUTE);
+	EXPECT_FALSE(query->isValidReply(0));
 	EXPECT_EQ(query->hlu.fourOffers, issued);
 	const auto live = groups(issued);
 	ASSERT_EQ(live[0].size(), 4);
@@ -514,7 +515,7 @@ TEST_F(FourOfferHeroProgressionTest, ExternalRankAfterExperiencePreservesGroupsA
 	EXPECT_EQ(before.extractBuffer(), after.extractBuffer());
 	const auto acquired = hero->getPerkState().getSelected().size();
 	ASSERT_TRUE(handler->queryReply(query->queryID, reply, HUMAN));
-	EXPECT_EQ(hero->getSecSkillLevel(issued.skills[0]), 3);
+	EXPECT_EQ(hero->getSecSkillLevel(authority), 3);
 	EXPECT_EQ(hero->getPerkState().getSelected().size(), acquired + 1);
 }
 

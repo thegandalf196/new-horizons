@@ -93,11 +93,18 @@ TEST_F(NewHorizonsPerkRewardContextTest, ExperienceRewardAppliesCapturedWeighted
 	const auto query = std::dynamic_pointer_cast<CHeroLevelUpDialogQuery>(
 		handler.queries->topQuery(hero->getOwner()));
 	ASSERT_NE(query, nullptr);
-	ASSERT_FALSE(query->hlu.perks.empty());
-	EXPECT_EQ(query->hlu.perks, hero->getPerkState().prepareOffer([hero](const std::string & skill)
-	{
-		return hero->getPerkSkillRank(skill);
-	}, query->hlu.perkOfferSeed, hero->getPerkOfferWeightContext()));
+	// A level offers Skills; the chosen rank then opens its own perk choice.
+	ASSERT_FALSE(query->hlu.skills.empty());
+	EXPECT_TRUE(query->hlu.perks.empty());
+	const auto chosen = query->hlu.skills.front();
+	ASSERT_TRUE(handler.queryReply(query->queryID, 0, hero->getOwner()));
+	const auto followup = std::dynamic_pointer_cast<CHeroLevelUpDialogQuery>(
+		handler.queries->topQuery(hero->getOwner()));
+	ASSERT_NE(followup, nullptr);
+	EXPECT_TRUE(followup->hlu.skills.empty());
+	EXPECT_EQ(followup->hlu.perks, hero->getPerkState().candidatesForSkillTier(
+		SecondarySkill::encode(chosen.getNum()), hero->getSecSkillLevel(chosen)));
+	EXPECT_EQ(hero->level, oldLevel + 1);
 }
 
 TEST_F(NewHorizonsPerkRewardContextTest, ForgedWeightedPacketIsRejectedBeforeLevelOrPrimaryMutation)

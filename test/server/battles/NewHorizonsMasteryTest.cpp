@@ -9,7 +9,6 @@
  */
 #include "StdInc.h"
 #include "HeroCommandFixture.h"
-#include "../../hero/HistoricalLevelOfferFixture.h"
 #include "../../../lib/entities/hero/NewHorizonsMasteryEffects.h"
 #include "../../../lib/entities/hero/CHeroHandler.h"
 #include "../../../lib/entities/building/TownFortifications.h"
@@ -50,20 +49,12 @@ class NewHorizonsMasteryTest : public HeroCommandFixture
 {
 protected:
 	bool enabled = true;
-	bool weightedOffers = false;
 
 	void mapLoaded(CMap * map) override
 	{
-		// Only the deferred perk offers require a complete class weight table.
-		useCommands = weightedOffers;
+		useCommands = false;
 		HeroCommandFixture::mapLoaded(map);
-		if(weightedOffers)
-		{
-			map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, historicalLevelOffer::heroes());
-			map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS, historicalLevelOffer::beforeRerolls());
-		}
-		else
-			map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_CAPABILITIES, JsonNode());
+		map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_CAPABILITIES, JsonNode());
 		map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_MASTERIES,
 			enabled ? JsonNode(JsonPath::builtin("config/newHorizonsMasteries")) : JsonNode());
 	}
@@ -316,121 +307,6 @@ TEST_F(NewHorizonsMasteryTest, AlreadyPromptedChoicesKeepTheirIndicesOnReExposur
 
 	ASSERT_TRUE(gameHandler->queryReply(query->queryID, 1, PlayerColor(0)));
 	EXPECT_EQ(attackerSideHero->getSecSkillLevel(SecondarySkill::ARTILLERY), MasteryLevel::EXPERT);
-}
-
-TEST_F(NewHorizonsMasteryTest, DeferredPerkOfferRebuildsFromCurrentTierOccupancyAndSavedSeed)
-{
-	weightedOffers = true;
-	startGame();
-	const std::string offenseId = "new-horizons:offense";
-	const int decodedOffense = SecondarySkill::decode(offenseId);
-	ASSERT_GE(decodedOffense, 0);
-	const SecondarySkill offense(decodedOffense);
-	gameHandler->changeSecSkill(attackerSideHero, offense, MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
-	const std::string warcastingId = "new-horizons:warcasting";
-	const int decodedWarcasting = SecondarySkill::decode(warcastingId);
-	ASSERT_GE(decodedWarcasting, 0);
-	const SecondarySkill warcasting(decodedWarcasting);
-	gameHandler->changeSecSkill(attackerSideHero, warcasting, MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
-
-	auto & state = const_cast<newHorizonsHeroes::PerkState &>(attackerSideHero->getPerkState());
-	state.replaceSelected({});
-	ASSERT_TRUE(newHorizonsHeroes::usesStrictPerkProgression(state.getRules()));
-	state.validate();
-	constexpr uint64_t offerSeed = 42;
-	const auto rankLookup = [this](const std::string & skillId)
-	{
-		return attackerSideHero->getPerkSkillRank(skillId);
-	};
-	const auto originalOffer = state.prepareOffer(rankLookup, offerSeed, attackerSideHero->getPerkOfferWeightContext());
-	ASSERT_FALSE(originalOffer.empty());
-
-	auto offer = makeLevelUpOffer();
-	offer.perkOfferSeed = offerSeed;
-	offer.perks = originalOffer;
-	auto query = std::make_shared<CHeroLevelUpDialogQuery>(gameHandler.get(), offer, attackerSideHero);
-	gameHandler->queries->addQuery(query);
-	ASSERT_FALSE(query->prompted);
-
-	const auto newlySelected = originalOffer.front().selection;
-	gameHandler->levelUpHero(attackerSideHero, originalOffer, 0, offerSeed, false);
-	const auto expectedOffer = state.prepareOffer(rankLookup, offerSeed, attackerSideHero->getPerkOfferWeightContext());
-	ASSERT_FALSE(expectedOffer.empty());
-	EXPECT_NE(expectedOffer, originalOffer);
-	EXPECT_FALSE(std::any_of(expectedOffer.begin(), expectedOffer.end(), [&newlySelected](const auto & candidate)
-	{
-		return candidate.selection == newlySelected;
-	}));
-	EXPECT_FALSE(std::any_of(expectedOffer.begin(), expectedOffer.end(), [&newlySelected, &originalOffer](const auto & candidate)
-	{
-		return candidate.selection.skillId == newlySelected.skillId
-			&& candidate.requiredRank == originalOffer.front().requiredRank;
-	}));
-
-	gameHandler->onAdvInterfaceReady(PlayerColor(0));
-	ASSERT_TRUE(query->prompted);
-	EXPECT_EQ(query->hlu.perks, expectedOffer);
-	EXPECT_EQ(query->hlu.perkOfferSeed, offerSeed);
-	EXPECT_EQ(query->hlu.primskill, offer.primskill);
-	EXPECT_EQ(query->hlu.primaryGains, offer.primaryGains);
-	EXPECT_EQ(query->hlu.artilleryExpertBeforeGain, offer.artilleryExpertBeforeGain);
-	EXPECT_EQ(query->hlu.logisticsExpertBeforeGain, offer.logisticsExpertBeforeGain);
-	ASSERT_TRUE(gameHandler->queryReply(query->queryID, 0, PlayerColor(0)));
-	EXPECT_TRUE(state.hasSelection(expectedOffer.front().selection.skillId, expectedOffer.front().selection.perkId));
-}
-
-TEST_F(NewHorizonsMasteryTest, DeferredEmptyPerkOfferCanBecomeEligibleBeforePrompt)
-{
-	weightedOffers = true;
-	startGame();
-	const std::string offenseId = "new-horizons:offense";
-	const int decodedOffense = SecondarySkill::decode(offenseId);
-	ASSERT_GE(decodedOffense, 0);
-	const SecondarySkill offense(decodedOffense);
-	const std::string warcastingId = "new-horizons:warcasting";
-	const int decodedWarcasting = SecondarySkill::decode(warcastingId);
-	ASSERT_GE(decodedWarcasting, 0);
-	const SecondarySkill warcasting(decodedWarcasting);
-
-	auto & state = const_cast<newHorizonsHeroes::PerkState &>(attackerSideHero->getPerkState());
-	state.replaceSelected({});
-	ASSERT_TRUE(newHorizonsHeroes::usesStrictPerkProgression(state.getRules()));
-	state.validate();
-	for(const auto & skillEntry : state.getRules()["skills"].Struct())
-	{
-		const auto & skillId = skillEntry.first;
-		const int decodedSkill = SecondarySkill::decode(skillId);
-		if(decodedSkill < 0)
-			continue;
-		const SecondarySkill skill(decodedSkill);
-		if(SecondarySkill::encode(skill.getNum()) == skillId)
-			gameHandler->changeSecSkill(attackerSideHero, skill, MasteryLevel::NONE, ChangeValueMode::ABSOLUTE);
-	}
-	constexpr uint64_t offerSeed = 42;
-	const auto rankLookup = [this](const std::string & skillId)
-	{
-		return attackerSideHero->getPerkSkillRank(skillId);
-	};
-	EXPECT_TRUE(state.prepareOffer(rankLookup, offerSeed, attackerSideHero->getPerkOfferWeightContext()).empty());
-
-	auto offer = makeLevelUpOffer();
-	offer.perkOfferSeed = offerSeed;
-	auto query = std::make_shared<CHeroLevelUpDialogQuery>(gameHandler.get(), offer, attackerSideHero);
-	gameHandler->queries->addQuery(query);
-	ASSERT_FALSE(query->prompted);
-	ASSERT_TRUE(query->hlu.perks.empty());
-
-	gameHandler->changeSecSkill(attackerSideHero, offense, MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
-	gameHandler->changeSecSkill(attackerSideHero, warcasting, MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
-	const auto expectedOffer = state.prepareOffer(rankLookup, offerSeed, attackerSideHero->getPerkOfferWeightContext());
-	ASSERT_FALSE(expectedOffer.empty());
-	gameHandler->onAdvInterfaceReady(PlayerColor(0));
-
-	ASSERT_TRUE(query->prompted);
-	EXPECT_EQ(query->hlu.perks, expectedOffer);
-	EXPECT_EQ(query->hlu.perkOfferSeed, offerSeed);
-	ASSERT_TRUE(gameHandler->queryReply(query->queryID, 0, PlayerColor(0)));
-	EXPECT_TRUE(state.hasSelection(expectedOffer.front().selection.skillId, expectedOffer.front().selection.perkId));
 }
 
 TEST_F(NewHorizonsMasteryTest, RankLossIsDormantAndRestorationDoesNotDuplicateChosenBonuses)

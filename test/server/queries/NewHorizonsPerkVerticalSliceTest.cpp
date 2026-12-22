@@ -146,6 +146,19 @@ protected:
 		ASSERT_EQ(hero->level, level);
 	}
 
+	/// Gains one level, takes the first offered Skill and returns the perk choice its new rank opens.
+	std::shared_ptr<CHeroLevelUpDialogQuery> openPerkChoice(CGameHandler & handler, CGHeroInstance * hero)
+	{
+		const auto top = [&] { return std::dynamic_pointer_cast<CHeroLevelUpDialogQuery>(handler.queries->topQuery(hero->getOwner())); };
+		hero->setExperience(LIBRARY->heroh->reqExp(hero->level + 1), ChangeValueMode::ABSOLUTE);
+		handler.levelUpHero(hero);
+		const auto skills = top();
+		if(!skills || skills->hlu.skills.empty() || !skills->hlu.perks.empty()
+			|| !handler.queryReply(skills->queryID, 0, hero->getOwner()))
+			return nullptr;
+		return top();
+	}
+
 	static SecondarySkill skill(const char * id)
 	{
 		const int decoded = SecondarySkill::decode(id);
@@ -174,9 +187,7 @@ TEST_F(NewHorizonsPerkVerticalSliceTest, PendingStrictPerkRejectsSaveCommandUnti
 	PendingPerkCommandServer server(gameState(), player);
 	CGameHandler handler(server, gameState());
 	handler.onAdvInterfaceReady(player);
-	hero->setExperience(LIBRARY->heroh->reqExp(hero->level + 1), ChangeValueMode::ABSOLUTE);
-	handler.levelUpHero(hero);
-	const auto query = std::dynamic_pointer_cast<CHeroLevelUpDialogQuery>(handler.queries->topQuery(player));
+	const auto query = openPerkChoice(handler, hero);
 	ASSERT_NE(query, nullptr);
 	ASSERT_TRUE(query->prompted);
 	ASSERT_FALSE(query->hlu.perks.empty());
@@ -271,9 +282,7 @@ TEST_F(NewHorizonsPerkVerticalSliceTest, R2PendingQueryRefreshAndReplyStayDeterm
 	GameHandlerTestServer server(gameState());
 	CGameHandler gameHandler(server, gameState());
 	gameHandler.onAdvInterfaceReady(hero->getOwner());
-	hero->setExperience(LIBRARY->heroh->reqExp(hero->level + 1), ChangeValueMode::ABSOLUTE);
-	gameHandler.levelUpHero(hero);
-	auto query = std::dynamic_pointer_cast<CHeroLevelUpDialogQuery>(gameHandler.queries->topQuery(hero->getOwner()));
+	const auto query = openPerkChoice(gameHandler, hero);
 	ASSERT_NE(query, nullptr);
 	ASSERT_FALSE(query->hlu.perks.empty());
 	const auto offered = query->hlu.perks;
@@ -664,51 +673,12 @@ TEST_F(NewHorizonsPerkVerticalSliceTest, RampartFactionSkillProgressionAndPerkCh
 	}
 	hero->setSecSkillLevel(sylvanLuck, MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
 
-	const auto rankLookup = [hero](const std::string & skillId)
-	{
-		return hero->getPerkSkillRank(skillId);
-	};
-	int rootSeed = 0;
-	for(int candidateSeed = 1; candidateSeed < 10000; ++candidateSeed)
-	{
-		CRandomGenerator probe(candidateSeed);
-		probe.nextInt(); // hero-specific secondary/primary skill stream seed
-		const auto offerSeed = static_cast<uint64_t>(static_cast<uint32_t>(probe.nextInt()));
-		if(offerContains(hero->getPerkState().prepareOffer(rankLookup, offerSeed, hero->getPerkOfferWeightContext()),
-			"new-horizons:sylvanLuck.elvenPrecision"))
-		{
-			rootSeed = candidateSeed;
-			break;
-		}
-	}
-	ASSERT_NE(rootSeed, 0);
-	gameHandler.randomizer->setSeed(rootSeed);
 	gameHandler.onAdvInterfaceReady(hero->getOwner());
-
-	// The first real level-up presents the active faction perk. Select it via
-	// CHeroLevelUpDialogQuery so validation, HeroPerkChosen replication, and the
-	// query-resolution ordering are all exercised.
-	const auto firstLevel = hero->level;
-	hero->setExperience(LIBRARY->heroh->reqExp(firstLevel + 1), ChangeValueMode::ABSOLUTE);
-	gameHandler.levelUpHero(hero);
-	auto firstQuery = std::dynamic_pointer_cast<CHeroLevelUpDialogQuery>(
-		gameHandler.queries->topQuery(hero->getOwner()));
-	ASSERT_NE(firstQuery, nullptr);
-	const auto firstPerk = std::find_if(firstQuery->hlu.perks.begin(), firstQuery->hlu.perks.end(), [](const auto & candidate)
-	{
-		return candidate.selection.perkId == "new-horizons:sylvanLuck.elvenPrecision";
-	});
-	ASSERT_NE(firstPerk, firstQuery->hlu.perks.end());
-	const auto firstPerkChoice = static_cast<int>(firstQuery->hlu.skills.size()
-		+ std::distance(firstQuery->hlu.perks.begin(), firstPerk));
-	ASSERT_TRUE(firstQuery->isValidReply(firstPerkChoice));
-	ASSERT_TRUE(gameHandler.queryReply(firstQuery->queryID, firstPerkChoice, hero->getOwner()));
-
-	EXPECT_EQ(hero->level, firstLevel + 1);
-	EXPECT_EQ(hero->getSecSkillLevel(sylvanLuck), MasteryLevel::BASIC);
+	EXPECT_FALSE(hero->getPerkState().canAdvanceSkillNormally(sylvanLuckId, MasteryLevel::BASIC));
+	hero->applyPerkSelection({sylvanLuckId, "new-horizons:sylvanLuck.elvenPrecision"});
 	EXPECT_TRUE(hero->hasActivePerk(sylvanLuckId, "new-horizons:sylvanLuck.elvenPrecision"));
 
-	// On the following level-up the faction skill is offered as an upgrade even
+	// With its Basic perk chosen, the faction Skill is offered as an upgrade even
 	// though its legacy gain chance is zero. Selecting it proves progression is
 	// tied to the owning faction rather than to a legacy class table entry.
 	const auto secondLevel = hero->level;
@@ -723,6 +693,13 @@ TEST_F(NewHorizonsPerkVerticalSliceTest, RampartFactionSkillProgressionAndPerkCh
 	const auto factionSkillIndex = static_cast<int>(std::distance(secondQuery->hlu.skills.begin(), factionSkillChoice));
 	ASSERT_TRUE(secondQuery->isValidReply(factionSkillIndex));
 	ASSERT_TRUE(gameHandler.queryReply(secondQuery->queryID, factionSkillIndex, hero->getOwner()));
+
+	const auto perkChoice = std::dynamic_pointer_cast<CHeroLevelUpDialogQuery>(gameHandler.queries->topQuery(hero->getOwner()));
+	ASSERT_NE(perkChoice, nullptr);
+	ASSERT_FALSE(perkChoice->hlu.perks.empty());
+	const auto advancedPerk = perkChoice->hlu.perks.front().selection;
+	ASSERT_TRUE(gameHandler.queryReply(perkChoice->queryID, 0, hero->getOwner()));
+	EXPECT_TRUE(hero->getPerkState().hasSelection(advancedPerk.skillId, advancedPerk.perkId));
 
 	EXPECT_EQ(hero->level, secondLevel + 1);
 	EXPECT_EQ(hero->getSecSkillLevel(sylvanLuck), MasteryLevel::ADVANCED);
