@@ -276,6 +276,8 @@ TEST(HorizonsTownEconomy, theSecondHeroIsHiredAtOnceAndLaterOnesKeepABuildingFun
 	EXPECT_TRUE(horizons::affordsAnotherHero(2,1,6500,2500));
 	EXPECT_FALSE(horizons::affordsAnotherHero(3,1,50000,2500)) << "At most two more heroes than towns";
 	EXPECT_TRUE(horizons::affordsAnotherHero(3,2,50000,2500));
+	EXPECT_TRUE(horizons::affordsAnotherHero(2,2,2500,2500,true)) << "A goal short of power: one hero more than towns, without the fund";
+	EXPECT_FALSE(horizons::affordsAnotherHero(3,2,2500,2500,true));
 }
 
 TEST(HorizonsAdventureStakes, conquestIsWorthMoreTheLargerTheBeatenArmy)

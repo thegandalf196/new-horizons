@@ -2,6 +2,8 @@
 #pragma once
 #include "../../lib/callback/CAdventureAI.h"
 #include "AdventurePlanner.h"
+#include "BattleRecord.h"
+#include "Strategy.h"
 
 class HorizonsAI final : public CAdventureAI
 {
@@ -32,6 +34,16 @@ class HorizonsAI final : public CAdventureAI
 	/// Heroes already sent to hand their army over today, and whether the hero now walking is one.
 	std::set<ObjectInstanceID> pooled;
 	bool pooling = false;
+	/// The player's goals. Worked out again when a battle, a capture or a hand-over changed what they rest on.
+	horizons::Strategy strategy;
+	bool strategyStale = true;
+	double reviewedTroops = 0; ///< the strongest army when the goals were last worked out
+	/// Every hero rests while a goal lacks power: the gold kept for halls buys troops today.
+	bool powerFirst = false;
+	std::vector<int64_t> settledTowns; ///< the outlook with which the towns last found nothing to do
+	horizons::BattleRecord record;
+	/// Where each hero stood and how far it could walk when the turn began.
+	std::map<ObjectInstanceID,std::pair<int3,int>> dawn;
 	ObjectInstanceID movingHero = ObjectInstanceID::NONE;
 	std::optional<horizons::Advance> route;
 	int3 origin;
@@ -42,7 +54,19 @@ class HorizonsAI final : public CAdventureAI
 	void settleEndTurn(bool accepted);
 	void settleCommand(int request, bool accepted);
 	bool commandHero();
+	void reviewStrategy();
+	/// Replaces the donor's route when its troops are worth more to the player's goal.
+	bool gatherForGoal(const CGHeroInstance & donor);
 	bool poolArmies();
+	bool handOver(const CGHeroInstance & donor, const CGHeroInstance & carrier);
+	bool calledOut(const CGHeroInstance & governor) const;
+	bool idle(const CGHeroInstance & hero) const;
+	bool everyoneIdle() const;
+	void reportIdleHeroes();
+	horizons::Spending spending() const;
+	/// What the towns' decisions rest on: treasury, garrisons and the heroes standing in them.
+	std::vector<int64_t> townOutlook() const;
+	bool developTowns();
 	void dispatch(const CGHeroInstance & hero);
 	bool landTraveler();
 	void reconcileMove();
@@ -55,6 +79,8 @@ public:
 	void requestRealized(PackageApplied *) override;
 	void playerBlocked(int reason, bool start) override;
 	void battleEnded() override;
+	void battleStart(const BattleID &, const CCreatureSet *, const CCreatureSet *, int3, const CGHeroInstance *,
+		const CGHeroInstance *, BattleSide, bool) override;
 	void battleEnd(const BattleID &, const BattleResult *, QueryID) override;
 	void playerEndsTurn(PlayerColor p) override;
 	void finish() override;

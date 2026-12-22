@@ -7,6 +7,7 @@
  */
 #include "StdInc.h"
 #include "Exploration.h"
+#include "RewardRows.h"
 #include "../../lib/callback/CCallback.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
 #include "../../lib/mapObjects/MiscObjects.h"
@@ -40,7 +41,7 @@ std::optional<Advance> activateCurrentGate(CCallback & cb, const CGHeroInstance 
 		const Destination entrance{object->id, here};
 		if(campaign.exhausted.contains(entrance) || !unexploredGate(*object, cb, hero, campaign))
 			continue;
-		Advance step{entrance, {here}, EPathfindingLayer::LAND, static_cast<float>(unexploredGateReward), 0,
+		Advance step{entrance, {here}, EPathfindingLayer::LAND, static_cast<float>(adventureSettings().value(Obj::SUBTERRANEAN_GATE)), 0,
 			std::nullopt, true, SpellID::NONE};
 		return step;
 	}

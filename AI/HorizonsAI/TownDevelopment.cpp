@@ -1,6 +1,7 @@
 /* Part of New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "AdventurePlanner.h"
+#include "ArmyRefit.h"
 #include "Reinforcements.h"
 #include "Marketplace.h"
 #include "TownPlan.h"
@@ -71,7 +72,7 @@ bool buySupportMachine(CCallback & cb, const CGTownInstance & town, const CGHero
 	return true;
 }
 
-bool hire(CCallback & cb, const CGTownInstance & town, Attempts & attempts, int reserve)
+bool hire(CCallback & cb, const CGTownInstance & town, Attempts & attempts, int reserve, bool wantsPower)
 {
 	if(!town.hasBuilt(BuildingID::TAVERN)) return false;
 	const auto * visitor = town.getVisitingHero();
@@ -79,7 +80,7 @@ bool hire(CCallback & cb, const CGTownInstance & town, Attempts & attempts, int 
 	const auto heroes = cb.getHeroesInfo();
 	const auto cost = cb.getHeroRecruitmentGoldCost(town.getOwner(), &town);
 	if(!affordsAnotherHero(heroes.size(), cb.getTownsInfo().size(),
-			cb.getResourceAmount(GameResID::GOLD) - (heroes.size() < 2 ? 0 : reserve), cost)
+			cb.getResourceAmount(GameResID::GOLD) - (heroes.size() < 2 ? 0 : reserve), cost, wantsPower)
 		|| cb.howManyHeroes(false) >= cb.getSettings().getInteger(EGameSettings::HEROES_PER_PLAYER_ON_MAP_CAP)
 		|| cb.howManyHeroes(true) >= cb.getSettings().getInteger(EGameSettings::HEROES_PER_PLAYER_TOTAL_CAP))
 		return false;
@@ -165,8 +166,13 @@ double reinforcementValue(CCallback & cb, const CGDwelling & dwelling, const CGH
 {
 	if(const auto * town = dynamic_cast<const CGTownInstance *>(&dwelling); town && !town->getGarrisonHero())
 	{
+		double gain = 0;
+		for(const auto & refit : planRefits(cb, *town, hero, 0))
+			gain += refit.gain;
 		if(const auto delivery = planDelivery(*town, hero, cb.getCalendar().getCurrentDay()))
-			return std::min(6000.0, delivery->value);
+			gain = std::max(gain, delivery->value);
+		if(gain > 0)
+			return std::min(6000.0, gain);
 	}
 	// A visit may refill an empty external dwelling. Never create stock here.
 	// The server grant must arrive before recruitAt can spend real resources.
@@ -311,8 +317,11 @@ int buildingPriority(BuildingID id, bool towardsHall)
 	return 50;
 }
 
-bool affordsAnotherHero(size_t heroes, size_t towns, int gold, int cost)
+bool affordsAnotherHero(size_t heroes, size_t towns, int gold, int cost, bool wantsPower)
 {
+	// With a goal the armies are too weak for, every town gets a hero to lead its troops first.
+	if(wantsPower && heroes < towns + 1)
+		return gold >= cost;
 	// The second hero doubles what one turn can collect and scout, so it is hired at once.
 	// Later heroes wait until the treasury also covers a few days of building.
 	return heroes < towns + 2 && gold >= cost + (heroes < 2 ? 0 : 4000);
@@ -335,12 +344,12 @@ bool canSwapGarrisonHero(CCallback & cb, const CGTownInstance & town)
 	return visitor && resident;
 }
 
-bool developTowns(CCallback & cb, std::set<std::pair<ObjectInstanceID,int>> & attempts)
+bool developTowns(CCallback & cb, std::set<std::pair<ObjectInstanceID,int>> & attempts, Spending spending)
 {
-	const int reserve = hallReserve(cb);
+	const int reserve = spending == Spending::POWER_FIRST ? 0 : hallReserve(cb);
 	for(const auto * town : cb.getTownsInfo())
 	{
-		if(hire(cb,*town,attempts,reserve)) return true;
+		if(hire(cb,*town,attempts,reserve,spending != Spending::GROWTH)) return true;
 		if(const auto * visitor = town->getVisitingHero(); visitor && !town->getGarrisonHero() && town->stacksCount()
 			&& attempts.emplace(town->id,-2).second)
 		{
@@ -357,6 +366,7 @@ bool developTowns(CCallback & cb, std::set<std::pair<ObjectInstanceID,int>> & at
 		const CArmedInstance * destination = town->getVisitingHero();
 		if(!destination) destination = town->getUpperArmy();
 		if(destination && recruitAt(cb,*town,*destination,attempts,-1,reserve)) return true;
+		if(refitVisitor(cb,*town,attempts,reserve)) return true;
 		if(const auto * visitor = town->getVisitingHero(); visitor && visitor->getOwner() == town->getOwner()
 			&& buySupportMachine(cb, *town, *visitor, attempts, reserve)) return true;
 	}

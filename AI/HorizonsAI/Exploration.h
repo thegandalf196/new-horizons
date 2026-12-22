@@ -15,7 +15,6 @@ class CGObjectInstance;
 namespace horizons
 {
 inline constexpr double marchRadius = 9;
-inline constexpr double unexploredGateReward = 1400;
 
 struct Frontier
 {

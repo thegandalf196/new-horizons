@@ -1,0 +1,32 @@
+/* Part of New Horizons. GPL-2.0-or-later; see license.txt. */
+#pragma once
+#include "../../lib/constants/EntityIdentifiers.h"
+#include <optional>
+#include <set>
+#include <vector>
+
+class CCallback;
+class CGHeroInstance;
+class CGTownInstance;
+
+namespace horizons
+{
+/// One stack a hero takes in its own town, from the garrison or from the recruits, into an empty
+/// slot or in place of a weaker stack that stays behind as garrison.
+struct Refit
+{
+	SlotID slot;
+	bool replaces = false;
+	CreatureID creature;
+	int count = 0;
+	std::optional<SlotID> garrison; ///< the garrison stack it comes from; otherwise `row` is recruited
+	int row = -1;
+	double gain = 0; ///< strength the army gains, in creature AI value
+};
+/// The exchanges that make the hero's army strongest, best first. A hero with seven weak stacks can
+/// recruit nothing, however much gold and stock wait, and under Capped Leadership a stack that
+/// is full never grows: only a better creature in its slot does.
+DLL_LINKAGE std::vector<Refit> planRefits(CCallback & cb, const CGTownInstance & town, const CGHeroInstance & hero, int reserve);
+/// Sends the next command of the best exchange for the hero visiting `town`.
+bool refitVisitor(CCallback & cb, const CGTownInstance & town, std::set<std::pair<ObjectInstanceID,int>> & attempts, int reserve);
+}

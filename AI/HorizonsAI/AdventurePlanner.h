@@ -14,6 +14,7 @@ class CGDwelling;
 class CArmedInstance;
 namespace horizons
 {
+class Strategy;
 struct Destination
 {
 	ObjectInstanceID object = ObjectInstanceID::NONE;
@@ -38,24 +39,34 @@ struct Advance
 	bool activateTeleport = false;
 	SpellID spell = SpellID::NONE;
 };
+DLL_LINKAGE std::optional<Advance> planAdventure(CCallback & cb, const CGHeroInstance & hero, const HeroCampaign & campaign,
+	const Strategy & strategy);
+/// The same against goals worked out for this call alone.
 DLL_LINKAGE std::optional<Advance> planAdventure(CCallback & cb, const CGHeroInstance & hero, const HeroCampaign & campaign);
+/// Whether the hero stands in an own town a visible enemy army could take.
+bool holdsThreatenedTown(CCallback & cb, const CGHeroInstance & hero);
 /// Today's leg of the walk to another hero of the same player, for a meeting the planner itself did not choose.
+/// `worth` is what the meeting yields, on the scale of the planner's rewards.
 DLL_LINKAGE std::optional<Advance> planRendezvous(CCallback & cb, const CGHeroInstance & hero, const CGHeroInstance & other,
-	const HeroCampaign & campaign);
+	const HeroCampaign & campaign, double worth = 1);
 /// Multiplier on an enemy hero's visible army: its level stands in for its hidden skills.
 DLL_LINKAGE double enemyHeroFactor(int level);
 /// Value of beating an enemy hero or taking an enemy town that fields `defeatedStrength`.
 DLL_LINKAGE double conquestReward(double base, double defeatedStrength);
 /// Mirrors the server's garrison-swap rule, so a swap it would refuse is never sent.
 DLL_LINKAGE bool canSwapGarrisonHero(CCallback & cb, const CGTownInstance & town);
-DLL_LINKAGE bool developTowns(CCallback & cb, std::set<std::pair<ObjectInstanceID,int>> & attempts);
+/// What the treasury serves today. GROWTH: halls and buildings before heroes. POWER: a goal lacks
+/// strength, so every town gets a hero to lead its troops. POWER_FIRST: no hero found anything to do
+/// either, so even the gold kept for the next hall buys troops.
+enum class Spending { GROWTH, POWER, POWER_FIRST };
+DLL_LINKAGE bool developTowns(CCallback & cb, std::set<std::pair<ObjectInstanceID,int>> & attempts, Spending spending = Spending::GROWTH);
 double reinforcementValue(CCallback & cb, const CGDwelling & dwelling, const CGHeroInstance & hero);
 bool recruitAt(CCallback & cb, const CGDwelling & dwelling, const CArmedInstance & army,
 	std::set<std::pair<ObjectInstanceID,int>> & attempts, int selectedRow = -1, int reserve = 0);
 /// Build order of a town structure. `towardsHall` marks the next hall upgrade and what it still requires.
 DLL_LINKAGE int buildingPriority(BuildingID id, bool towardsHall);
 /// Whether the player hires a further hero now: up to two more heroes than towns.
-DLL_LINKAGE bool affordsAnotherHero(size_t heroes, size_t towns, int gold, int cost);
+DLL_LINKAGE bool affordsAnotherHero(size_t heroes, size_t towns, int gold, int cost, bool wantsPower = false);
 /// Gold recruitment leaves untouched for a hall upgrade that only lacks gold; 0 when it is too far away.
 DLL_LINKAGE int treasuryReserve(int hallCost, int gold, int dailyIncome);
 }

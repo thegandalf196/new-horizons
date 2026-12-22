@@ -1,0 +1,280 @@
+/* Part of New Horizons. GPL-2.0-or-later; see license.txt. */
+#include "StdInc.h"
+#include "Strategy.h"
+#include "AdventurePlanner.h"
+#include "ArmyRefit.h"
+#include "GuardForecast.h"
+#include "Regions.h"
+#include "Reinforcements.h"
+#include "RewardRows.h"
+#include "../../lib/CPlayerState.h"
+#include "../../lib/callback/CCallback.h"
+#include "../../lib/gameState/InfoAboutArmy.h"
+#include "../../lib/mapObjects/CGHeroInstance.h"
+#include "../../lib/mapObjects/CGTownInstance.h"
+#include "../../lib/mapObjects/EstatesStewardship.h"
+#include "../../lib/mapObjects/Quest.h"
+#include <boost/format.hpp>
+#include <cmath>
+
+namespace horizons
+{
+bool governorAtHome(const CGHeroInstance & hero)
+{
+	const auto * town = hero.getVisitedTown();
+	return town && newHorizonsEstates::stewardedTown(hero) == town;
+}
+
+double requiredPower(double expected, double largest, double margin)
+{
+	return std::max(margin * largest, 2 * expected);
+}
+
+double townWorth(CCallback & cb, const CGObjectInstance & town)
+{
+	const auto & settings = adventureSettings().goals;
+	InfoAboutTown info;
+	const bool inside = cb.getTownInfo(&town, info) && info.details;
+	const double gold = inside ? info.details->goldIncome : settings.townDailyGold;
+	return settings.horizonDays * (gold + settings.townWeeklyTroops / 7);
+}
+
+std::string reason(const Goal & goal)
+{
+	switch(goal.status)
+	{
+	case Goal::Status::ACCEPTED: return "accepted";
+	case Goal::Status::SHORT_OF_POWER: return "short-of-power";
+	case Goal::Status::NEEDS_KEY: return goal.awaited < 0 ? "needs-quest" : "needs-key";
+	case Goal::Status::BEHIND_BLOCKER: return "behind-blocker";
+	case Goal::Status::NO_ROUTE: return "no-route";
+	}
+	return "unknown";
+}
+
+std::string describe(const Goal & goal)
+{
+	const char * kind = goal.kind == Goal::Kind::TAKE_TOWN ? "take-town" : "open-blocker";
+	return boost::str(boost::format("%s %d at %s worth %.0f needs %.0f holds %.0f carrier %d awaits %d: %s")
+		% kind % goal.target.getNum() % goal.tile.toString() % goal.value % goal.required % goal.held % goal.carrier.getNum() % goal.awaited % reason(goal));
+}
+
+bool Strategy::within(const Goal & goal, double power)
+{
+	return (goal.status == Goal::Status::ACCEPTED || goal.status == Goal::Status::SHORT_OF_POWER) && power >= goal.required;
+}
+
+const Goal * Strategy::goalFor(ObjectInstanceID target) const
+{
+	const auto found = std::ranges::find(wanted, target, &Goal::target);
+	return found == wanted.end() ? nullptr : &*found;
+}
+
+bool Strategy::shortOfPower() const
+{
+	return std::ranges::any_of(wanted, [](const Goal & goal) { return goal.status == Goal::Status::SHORT_OF_POWER; });
+}
+
+double Strategy::keyWorth(const CGObjectInstance & tent) const
+{
+	const auto found = keys.find(tent.subID.getNum());
+	return found == keys.end() ? 0 : found->second;
+}
+
+const Goal * Strategy::obstacle() const
+{
+	const auto found = std::ranges::find_if(wanted, [](const Goal & goal) { return goal.status != Goal::Status::ACCEPTED; });
+	return found == wanted.end() ? nullptr : &*found;
+}
+
+namespace
+{
+bool friendly(CCallback & cb, const CGObjectInstance & object)
+{
+	return object.getOwner().isValidPlayer()
+		&& cb.getPlayerRelations(object.getOwner(), *cb.getPlayerID()) != PlayerRelations::ENEMIES;
+}
+
+/// What each area holds for the player, whoever collects it.
+std::vector<double> areaWorth(CCallback & cb, const Regions & regions, const std::vector<const CGObjectInstance *> & visible)
+{
+	const auto & settings = adventureSettings();
+	std::vector<double> worth(regions.areas().size());
+	for(const auto * object : visible)
+	{
+		const int area = regions.areaAt(object->visitablePos());
+		// Armies move on, and a blocker is worth what it opens, not itself.
+		if(area < 0 || object->ID == Obj::HERO || object->ID == Obj::MONSTER || object->ID == Obj::GARRISON
+			|| object->ID == Obj::GARRISON2 || friendly(cb, *object))
+			continue;
+		worth[area] += object->ID == Obj::TOWN ? townWorth(cb, *object) : settings.rewardFor(*object, *cb.getPlayerID());
+	}
+	for(size_t area = 0; area < worth.size(); ++area)
+		worth[area] += std::min(settings.goals.unexploredLimit, settings.goals.unexploredTile * regions.areas()[area].frontier);
+	return worth;
+}
+
+double exitWorth(const Regions & regions, const std::vector<double> & worth, int exit)
+{
+	const double share = adventureSettings().goals.beyondShare;
+	double result = 0;
+	for(const auto & [area, depth] : regions.beyond(exit))
+		result += area == exit ? worth[area] : worth[area] * std::pow(share, 1 + depth);
+	return result;
+}
+
+/// The colour of the tent that opens a lock, or nothing for another kind of quest.
+std::optional<int> keyOf(const CGObjectInstance & lock)
+{
+	const auto * source = dynamic_cast<const QuestSource *>(&lock);
+	const auto * quest = source ? source->getActiveQuest() : nullptr;
+	if(!quest || quest->mission.requiredKeys.empty())
+		return std::nullopt;
+	return quest->mission.requiredKeys.front().getNum();
+}
+
+void demand(CCallback & cb, Goal & goal, const CGObjectInstance & object, const CGHeroInstance * carrier)
+{
+	if(!carrier)
+	{
+		goal.status = Goal::Status::SHORT_OF_POWER;
+		goal.required = 1;
+		return;
+	}
+	const auto guard = assessOpposition(object, *carrier, cb);
+	goal.required = requiredPower(guard.expected, guard.largest, adventureSettings().goals.powerMargin);
+	goal.carrier = carrier->id;
+	goal.held = fieldPower(*carrier);
+	goal.status = goal.held >= goal.required ? Goal::Status::ACCEPTED : Goal::Status::SHORT_OF_POWER;
+}
+}
+
+void Strategy::reconsider(CCallback & cb)
+{
+	const auto player = *cb.getPlayerID();
+	const auto heroes = cb.getHeroesInfo();
+	std::vector<int3> starts;
+	const CGHeroInstance * carrier = nullptr;
+	for(const auto * hero : heroes)
+	{
+		starts.push_back(hero->visitablePos());
+		if(!hero->isGarrisoned() && (!carrier || fieldPower(*hero) > fieldPower(*carrier)))
+			carrier = hero;
+	}
+	for(const auto * town : cb.getTownsInfo())
+		starts.push_back(town->visitablePos());
+	const Regions regions(readKnownMap(cb), starts);
+	const auto visible = cb.getAllVisitableObjs();
+	const auto worth = areaWorth(cb, regions, visible);
+
+	wanted.clear();
+	keys.clear();
+	std::map<int,ObjectInstanceID> wayTo; // area behind an exit -> the most valuable exit that leads there
+	std::map<int,double> wayWorth;
+	for(const int exit : regions.exits())
+	{
+		const auto * blocker = cb.getObj(regions.areas()[exit].blocker, false);
+		if(!blocker)
+			continue;
+		Goal goal;
+		goal.target = blocker->id;
+		goal.tile = blocker->visitablePos();
+		goal.value = exitWorth(regions, worth, exit);
+		if(blocker->ID == Obj::BORDERGUARD || blocker->ID == Obj::BORDER_GATE || blocker->ID == Obj::QUEST_GUARD)
+		{
+			const auto key = keyOf(*blocker);
+			const bool open = key && cb.getPlayerState(player)->wasKeymasterVisited(MapObjectSubID(*key));
+			goal.awaited = key.value_or(-1);
+			goal.status = open ? Goal::Status::ACCEPTED : Goal::Status::NEEDS_KEY;
+			if(key && !open)
+				keys[*key] = std::max(keys[*key], goal.value);
+		}
+		else
+			demand(cb, goal, *blocker, carrier);
+		for(const auto & [area, depth] : regions.beyond(exit))
+			if(const auto known = wayWorth.find(area); known == wayWorth.end() || known->second < goal.value)
+			{
+				wayWorth[area] = goal.value;
+				wayTo[area] = goal.target;
+			}
+		wanted.push_back(goal);
+	}
+	for(const auto * object : visible)
+	{
+		if(object->ID != Obj::TOWN || friendly(cb, *object))
+			continue;
+		Goal goal;
+		goal.kind = Goal::Kind::TAKE_TOWN;
+		goal.target = object->id;
+		goal.tile = object->visitablePos();
+		goal.value = townWorth(cb, *object);
+		const int area = regions.areaAt(goal.tile);
+		demand(cb, goal, *object, carrier);
+		if(area >= 0 && !regions.areas()[area].reached)
+		{
+			const auto way = wayTo.find(area);
+			goal.status = way == wayTo.end() ? Goal::Status::NO_ROUTE : Goal::Status::BEHIND_BLOCKER;
+			goal.awaited = way == wayTo.end() ? -1 : way->second.getNum();
+		}
+		else if(area < 0)
+			goal.status = Goal::Status::NO_ROUTE;
+		wanted.push_back(goal);
+	}
+	std::ranges::sort(wanted, [](const Goal & left, const Goal & right)
+	{
+		return left.value != right.value ? left.value > right.value : left.target < right.target;
+	});
+	planGathering(cb);
+	remember(cb);
+}
+
+void Strategy::planGathering(CCallback & cb)
+{
+	gather.reset();
+	const auto goal = std::ranges::find(wanted, Goal::Status::SHORT_OF_POWER, &Goal::status);
+	if(goal == wanted.end() || goal->carrier == ObjectInstanceID::NONE)
+		return;
+	const auto * carrier = cb.getHero(goal->carrier);
+	double reachable = fieldStrength(*carrier);
+	const double leadership = fieldPower(*carrier) / reachable;
+	for(const auto * hero : cb.getHeroesInfo())
+		if(hero != carrier && !hero->isGarrisoned() && !governorAtHome(*hero))
+			if(const auto delivery = planDelivery(*hero, *carrier, cb.getCalendar().getCurrentDay(), std::nullopt, Handover::POOLING))
+				reachable += delivery->value;
+	for(const auto * town : cb.getTownsInfo())
+		for(const auto & refit : planRefits(cb, *town, *carrier, 0))
+			reachable += refit.gain;
+	// The most valuable goal that all this can reach; a stronger one keeps waiting for growth.
+	for(auto candidate = goal; candidate != wanted.end(); ++candidate)
+		if(candidate->status == Goal::Status::SHORT_OF_POWER && candidate->value > 0 && reachable * leadership >= candidate->required)
+		{
+			gather = Gathering{*candidate, (candidate->required - candidate->held) / leadership};
+			return;
+		}
+}
+
+void Strategy::remember(CCallback & cb)
+{
+	const int day = cb.getCalendar().getCurrentDay();
+	const auto name = cb.getPlayerID()->toString();
+	for(const auto & goal : wanted)
+	{
+		if(goal.status == Goal::Status::ACCEPTED)
+		{
+			if(const auto past = refused.extract(goal.target))
+				logAi->debug("HorizonsAI goal player %s day %d %s after %d days, then needing %.0f and holding %.0f", name, day,
+					describe(goal), day - past.mapped().since, past.mapped().required, past.mapped().held);
+			else if(reported != day)
+				logAi->debug("HorizonsAI goal player %s day %d %s", name, day, describe(goal));
+			continue;
+		}
+		const auto [memory, fresh] = refused.try_emplace(goal.target, Refusal{day, goal.required, goal.held});
+		if(fresh || reported != day)
+			logAi->debug("HorizonsAI goal player %s day %d %s, refused since day %d", name, day, describe(goal), memory->second.since);
+	}
+	std::erase_if(refused, [this](const auto & entry) { return !goalFor(entry.first); });
+	if(gather && reported != day)
+		logAi->debug("HorizonsAI gathering player %s day %d for %s", name, day, describe(gather->goal));
+	reported = day;
+}
+}

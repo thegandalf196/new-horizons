@@ -1,0 +1,243 @@
+/* Part of New Horizons. GPL-2.0-or-later; see license.txt. */
+#include "../../test/StdInc.h"
+#include "AdventurePlanner.h"
+#include "ArmyRefit.h"
+#include "GuardForecast.h"
+#include "RewardRows.h"
+#include "Strategy.h"
+#include "../../test/mock/TinyMapGameTest.h"
+#include "../../lib/GameLibrary.h"
+#include "../../lib/callback/CCallback.h"
+#include "../../lib/entities/hero/HardLeadershipAdmission.h"
+#include "../../lib/mapObjects/CGHeroInstance.h"
+#include "../../lib/mapObjects/CGTownInstance.h"
+#include "../../lib/mapping/TerrainTile.h"
+#include "../../lib/networkPacks/PacksForClient.h"
+
+namespace
+{
+using horizons::Goal;
+using horizons::Strategy;
+const PlayerColor player(0);
+const int3 door(18, 10, 0);
+
+class HorizonsStrategy : public TinyMapGameTest
+{
+protected:
+	Services * gameServices() override { return LIBRARY; }
+
+	TinyH3M::TinyH3MBuilder field(int archers)
+	{
+		TinyH3M::TinyH3MBuilder scenario(EMapFormat::SOD);
+		scenario.size(36, false).playerActive(player).playerActive(PlayerColor(1))
+			.hero({10, 10, 0}, HeroTypeID(0), player).heroGarrison({{CreatureID::ARCHER, static_cast<uint16_t>(archers)}});
+		return scenario;
+	}
+
+	/// Starts the scenario with a rock wall between the hero's side and the rest, open only at the door.
+	std::shared_ptr<CCallback> startWalled(TinyH3M::TinyH3MBuilder scenario)
+	{
+		startWithMap(std::move(scenario));
+		for(int y = 0; y < 36; ++y)
+			if(y != door.y)
+				map()->getTile(int3(door.x, y, 0)).terrainType = TerrainId::ROCK;
+		revealMap(player);
+		return makeCallback(player);
+	}
+
+	void setArchers(CGHeroInstance & hero, int count)
+	{
+		hero.setStackCount(SlotID(0), count);
+	}
+
+	Goal goalAtDoor(CCallback & cb)
+	{
+		Strategy strategy;
+		strategy.reconsider(cb);
+		const auto * goal = strategy.goalFor(findObjectAt(door)->id);
+		EXPECT_NE(goal, nullptr);
+		return goal ? *goal : Goal{};
+	}
+};
+}
+
+TEST_F(HorizonsStrategy, aGuardIsWorthWhatLiesBehindIt)
+{
+	const auto cb = startWalled(field(400)
+		.monster(door, CreatureID::ARCHER, 30)
+		.monster({5, 25, 0}, CreatureID::ARCHER, 30)
+		.mine({28, 10, 0}, 6, PlayerColor::NEUTRAL)
+		.artifact({30, 20, 0}, ArtifactID(7)));
+	Strategy strategy;
+	strategy.reconsider(*cb);
+	const auto * exit = strategy.goalFor(findObjectAt(door)->id);
+	const auto * bystander = strategy.goalFor(findObjectAt({5, 25, 0})->id);
+	ASSERT_TRUE(exit && bystander);
+	const auto & settings = horizons::adventureSettings();
+	EXPECT_NEAR(exit->value, settings.goals.beyondShare * (settings.value(Obj::MINE) + settings.value(Obj::ARTIFACT)), 0.01);
+	EXPECT_EQ(bystander->value, 0) << "a guard in the open field opens nothing";
+	const auto advance = horizons::planAdventure(*cb, *findHeroByOwner(player), {}, strategy);
+	ASSERT_TRUE(advance);
+	EXPECT_EQ(advance->objective.object, exit->target);
+}
+
+TEST_F(HorizonsStrategy, aRefusedGoalIsAcceptedOnceTheArmyHasThePower)
+{
+	const auto cb = startWalled(field(20).monster(door, CreatureID::ARCHER, 60).mine({28, 10, 0}, 6, PlayerColor::NEUTRAL));
+	auto * hero = findHeroByOwner(player);
+	Strategy strategy;
+	strategy.reconsider(*cb);
+	const auto target = findObjectAt(door)->id;
+	ASSERT_NE(strategy.goalFor(target), nullptr);
+	const auto refused = *strategy.goalFor(target);
+	EXPECT_EQ(refused.status, Goal::Status::SHORT_OF_POWER);
+	EXPECT_LT(refused.held, refused.required);
+	EXPECT_TRUE(strategy.shortOfPower());
+	ASSERT_NE(strategy.obstacle(), nullptr);
+	EXPECT_EQ(strategy.obstacle()->target, target) << "the reason an idle hero gives";
+	setArchers(*hero, 400);
+	strategy.reconsider(*cb);
+	const auto accepted = *strategy.goalFor(target);
+	EXPECT_EQ(accepted.status, Goal::Status::ACCEPTED);
+	EXPECT_EQ(accepted.required, refused.required) << "the guard did not change";
+	EXPECT_EQ(strategy.obstacle(), nullptr);
+}
+
+TEST_F(HorizonsStrategy, aLargePrizeDoesNotMakeACloseFightAcceptable)
+{
+	const auto cb = startWalled(field(100).monster(door, CreatureID::ARCHER, 60)
+		.town({28, 10, 0}, FactionID::CASTLE, PlayerColor::NEUTRAL).townGarrison({}));
+	auto * hero = findHeroByOwner(player);
+	Strategy strategy;
+	// Between the planner's limit and the power the goal requires.
+	const double each = horizons::fieldPower(*hero) / 100;
+	strategy.reconsider(*cb);
+	const double required = strategy.goalFor(findObjectAt(door)->id)->required;
+	setArchers(*hero, static_cast<int>(0.9 * required / each));
+	strategy.reconsider(*cb);
+	EXPECT_GT(strategy.goalFor(findObjectAt(door)->id)->value, 10000);
+	const auto advance = horizons::planAdventure(*cb, *hero, {}, strategy);
+	EXPECT_TRUE(!advance || advance->objective.object != findObjectAt(door)->id);
+}
+
+TEST_F(HorizonsStrategy, armiesThatAreTooWeakAloneAreGatheredAndThenTheGoalIsAccepted)
+{
+	const auto cb = startWalled(field(50).hero({8, 12, 0}, HeroTypeID(1), player).heroGarrison({{CreatureID::ARCHER, 50}})
+		.monster(door, CreatureID::ARCHER, 30).mine({28, 10, 0}, 6, PlayerColor::NEUTRAL));
+	auto * first = findHeroAt({10, 10, 0});
+	auto * second = findHeroAt({8, 12, 0});
+	ASSERT_TRUE(first && second);
+	const auto required = goalAtDoor(*cb).required;
+	const double each = std::max(horizons::fieldPower(*first), horizons::fieldPower(*second)) / 50;
+	const int half = static_cast<int>(0.7 * required / each);
+	setArchers(*first, half);
+	setArchers(*second, half);
+	Strategy strategy;
+	strategy.reconsider(*cb);
+	const auto target = findObjectAt(door)->id;
+	EXPECT_EQ(strategy.goalFor(target)->status, Goal::Status::SHORT_OF_POWER);
+	ASSERT_TRUE(strategy.gathering());
+	EXPECT_EQ(strategy.gathering()->goal.target, target);
+	auto * carrier = strategy.gathering()->goal.carrier == first->id ? first : second;
+	auto * donor = carrier == first ? second : first;
+	setArchers(*carrier, 2 * half - 1);
+	setArchers(*donor, 1);
+	strategy.reconsider(*cb);
+	EXPECT_EQ(strategy.goalFor(target)->status, Goal::Status::ACCEPTED);
+	EXPECT_FALSE(strategy.gathering());
+}
+
+TEST_F(HorizonsStrategy, aLoadedGameArrivesAtTheSameGoals)
+{
+	const auto cb = startWalled(field(20).monster(door, CreatureID::ARCHER, 60)
+		.monster({5, 25, 0}, CreatureID::ARCHER, 8)
+		.town({28, 10, 0}, FactionID::CASTLE, PlayerColor::NEUTRAL).townGarrison({}));
+	Strategy played;
+	played.reconsider(*cb); // It has a memory of refusals by now.
+	setArchers(*findHeroByOwner(player), 35);
+	played.reconsider(*cb);
+	Strategy loaded;
+	loaded.reconsider(*cb);
+	ASSERT_FALSE(loaded.goals().empty());
+	EXPECT_EQ(played.goals(), loaded.goals());
+	const auto town = std::ranges::find(loaded.goals(), Goal::Kind::TAKE_TOWN, &Goal::kind);
+	ASSERT_NE(town, loaded.goals().end());
+	EXPECT_EQ(town->status, Goal::Status::BEHIND_BLOCKER);
+	EXPECT_EQ(town->awaited, findObjectAt(door)->id.getNum());
+}
+
+TEST_F(HorizonsStrategy, aLockSendsAHeroToItsTentAndThenThroughTheGate)
+{
+	const auto cb = startWalled(field(5).borderGuard(door, 2).keymaster({12, 20, 0}, 2)
+		.town({28, 10, 0}, FactionID::CASTLE, PlayerColor::NEUTRAL).townGarrison({}));
+	auto * hero = findHeroByOwner(player);
+	hero->setMovementPoints(2000);
+	const auto * tent = findObjectAt({12, 20, 0});
+	const auto target = findObjectAt(door)->id;
+	Strategy strategy;
+	strategy.reconsider(*cb);
+	ASSERT_NE(strategy.goalFor(target), nullptr);
+	EXPECT_EQ(strategy.goalFor(target)->status, Goal::Status::NEEDS_KEY);
+	EXPECT_EQ(strategy.goalFor(target)->awaited, 2);
+	EXPECT_DOUBLE_EQ(strategy.keyWorth(*tent), strategy.goalFor(target)->value) << "the tent is worth what its lock keeps shut";
+	const auto toTent = horizons::planAdventure(*cb, *hero, {}, strategy);
+	ASSERT_TRUE(toTent);
+	EXPECT_EQ(toTent->objective.object, tent->id);
+
+	ChangeObjectVisitors visit;
+	visit.mode = ChangeObjectVisitors::VISITOR_ADD_PLAYER;
+	visit.hero = hero->id;
+	visit.object = tent->id;
+	apply(visit);
+	strategy.reconsider(*cb);
+	EXPECT_EQ(strategy.goalFor(target)->status, Goal::Status::ACCEPTED);
+	const auto toGate = horizons::planAdventure(*cb, *hero, {}, strategy);
+	ASSERT_TRUE(toGate);
+	EXPECT_EQ(toGate->objective.object, target);
+}
+
+namespace
+{
+class HorizonsCappedRefit : public TinyMapGameTest
+{
+	Services * gameServices() override { return LIBRARY; }
+	void configureWorldInitialization(StartInfo & info, GameRandomizer &) const override
+	{
+		info.extraOptionsInfo.leadershipMode = LeadershipMode::HARD;
+	}
+};
+}
+
+TEST_F(HorizonsCappedRefit, sevenWeakStacksMakeRoomForTheBestTroopsTheHeroMayLead)
+{
+	namespace hard = newHorizonsHeroes::hardLeadership;
+	const auto creature = [](const char * key) { return CreatureID(CreatureID::decode(key)); };
+	const auto angel = creature("core:angel");
+	TinyH3M::TinyH3MBuilder scenario(EMapFormat::SOD);
+	scenario.size(36, false).playerActive(player)
+		.town({15, 15, 0}, FactionID::CASTLE, player).townGarrison({{angel, 30}})
+		.hero({15, 15, 0}, HeroTypeID(0), player).heroGarrison({{CreatureID::ARCHER, 3}, {creature("core:pikeman"), 2},
+			{creature("core:halberdier"), 3}, {creature("core:marksman"), 3}, {creature("core:goblin"), 3},
+			{creature("core:gnoll"), 3}, {creature("core:skeleton"), 3}});
+	startWithMap(std::move(scenario));
+	revealMap(player);
+	auto * hero = findHeroByOwner(player);
+	auto * town = findFirst<CGTownInstance>();
+	ASSERT_TRUE(hero && town);
+	if(!town->getVisitingHero()) town->setVisitingHero(hero);
+	ASSERT_TRUE(hard::active(*hero));
+	ASSERT_EQ(hero->stacksCount(), 7);
+	const auto cb = makeCallback(player);
+	const auto plan = horizons::planRefits(*cb, *town, *hero, 0);
+	ASSERT_FALSE(plan.empty());
+	const auto & first = plan.front();
+	EXPECT_EQ(first.creature, angel);
+	EXPECT_TRUE(first.replaces);
+	EXPECT_EQ(first.slot, SlotID(1)) << "the two pikemen are the weakest stack";
+	EXPECT_LE(first.count, hard::maximum(*hero, angel, hard::slotsOf(*hero)));
+	EXPECT_GT(first.gain, 0);
+	int angels = 0;
+	for(const auto & refit : plan)
+		angels += refit.creature == angel ? refit.count : 0;
+	EXPECT_LE(angels, 30) << "no more than the garrison has";
+}

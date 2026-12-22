@@ -1,6 +1,7 @@
 /* Part of New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "HorizonsAI.h"
+#include "GuardForecast.h"
 #include "KingdomReport.h"
 #include "Reinforcements.h"
 #include "Governance.h"
@@ -9,7 +10,6 @@
 #include "../../lib/callback/CCallback.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
 #include "../../lib/mapObjects/CGTownInstance.h"
-#include "../../lib/mapObjects/EstatesStewardship.h"
 #include "../../lib/networkPacks/PacksForClient.h"
 #include "../../lib/pathfinder/NewHorizonsTravelSafety.h"
 
@@ -51,6 +51,12 @@ void HorizonsAI::yourTurn(QueryID id)
 		campaign.exhausted.clear();
 		campaign.crossed.clear();
 	}
+	powerFirst = false;
+	settledTowns.clear();
+	strategyStale = true;
+	dawn.clear();
+	for(const auto * hero : cb->getHeroesInfo())
+		dawn[hero->id] = {hero->visitablePos(), hero->movementPointsRemaining()};
 	horizons::reportKingdom(*cb, "start");
 	reply(id, 0);
 	if(pending.empty())
@@ -145,15 +151,28 @@ void HorizonsAI::playerBlocked(int reason, bool start)
 		advance();
 }
 
+void HorizonsAI::battleStart(const BattleID & battle, const CCreatureSet * attacker, const CCreatureSet * defender, int3 tile,
+	const CGHeroInstance * attackerHero, const CGHeroInstance * defenderHero, BattleSide side, bool replayAllowed)
+{
+	std::optional<horizons::Projection> projection;
+	if(playing && route)
+		projection = horizons::Projection{movingHero, route->objective.object, static_cast<double>(route->loss)};
+	const bool attacking = side == BattleSide::ATTACKER;
+	record.start(battle, side, attacking ? attacker : defender, attacking ? attackerHero : defenderHero, projection);
+	CAdventureAI::battleStart(battle, attacker, defender, tile, attackerHero, defenderHero, side, replayAllowed);
+}
+
 void HorizonsAI::battleEnded()
 {
 	inCombat = false;
+	strategyStale = true;
 	advance();
 }
 
 void HorizonsAI::battleEnd(const BattleID & battle, const BattleResult * result, QueryID id)
 {
 	CAdventureAI::battleEnd(battle,result,id);
+	record.end(battle, *result, playerID, cb->getCalendar().getCurrentDay());
 	if(id != QueryID::NONE && cb->getPlayerState(playerID)->isHuman())
 		reply(id,0);
 }
@@ -193,7 +212,56 @@ void HorizonsAI::reconcileMove()
 		if(here == origin || here == route->objective.tile)
 			campaign.exhausted.insert(route->objective);
 	}
+	const auto * objective = cb->getObj(route->objective.object, false);
+	if(objective && (objective->ID == Obj::TOWN || objective->ID == Obj::HERO || objective->ID == Obj::KEYMASTER || objective->ID == Obj::BORDERGUARD))
+		strategyStale = true;
 	route.reset();
+}
+
+void HorizonsAI::reviewStrategy()
+{
+	// Goals compare armies with guards. Recruits and hand-overs matter once they change an army noticeably.
+	double troops = 0;
+	for(const auto * hero : cb->getHeroesInfo())
+		troops = std::max(troops, static_cast<double>(hero->getArmyStrength()));
+	if(!strategyStale && std::abs(troops - reviewedTroops) <= 0.05 * reviewedTroops)
+		return;
+	strategyStale = false;
+	reviewedTroops = troops;
+	strategy.reconsider(*cb);
+}
+
+horizons::Spending HorizonsAI::spending() const
+{
+	return powerFirst ? horizons::Spending::POWER_FIRST
+		: strategy.shortOfPower() ? horizons::Spending::POWER : horizons::Spending::GROWTH;
+}
+
+std::vector<int64_t> HorizonsAI::townOutlook() const
+{
+	std::vector<int64_t> outlook{static_cast<int64_t>(spending()), static_cast<int64_t>(townAttempts.size()), cb->howManyHeroes(false)};
+	for(const auto & resource : cb->getResourceAmount())
+		outlook.push_back(resource);
+	for(const auto * town : cb->getTownsInfo())
+	{
+		outlook.insert(outlook.end(), {town->id.getNum(), static_cast<int64_t>(town->getArmyStrength())});
+		for(const auto * hero : {town->getVisitingHero(), town->getGarrisonHero()})
+			outlook.insert(outlook.end(), {hero ? hero->id.getNum() : -1, hero ? static_cast<int64_t>(hero->getArmyStrength()) : 0,
+				hero ? hero->level : 0});
+	}
+	return outlook;
+}
+
+bool HorizonsAI::developTowns()
+{
+	// Heroes take many steps a turn, and the towns have nothing new to decide after most of them.
+	if(townOutlook() == settledTowns)
+		return false;
+	settledTowns.clear();
+	if(horizons::developTowns(*cb, townAttempts, spending()))
+		return true;
+	settledTowns = townOutlook();
+	return false;
 }
 
 void HorizonsAI::advance()
@@ -219,7 +287,8 @@ void HorizonsAI::advance()
 	}
 	if(++actions <= maximumActions)
 	{
-		if(horizons::developTowns(*cb, townAttempts))
+		reviewStrategy();
+		if(developTowns())
 			return;
 		if(!skipGovernors)
 		{
@@ -229,9 +298,19 @@ void HorizonsAI::advance()
 		}
 		if(commandHero())
 			return;
+		if(!powerFirst && strategy.shortOfPower() && everyoneIdle())
+		{
+			powerFirst = true;
+			if(developTowns())
+			{
+				resting.clear();
+				return;
+			}
+		}
 	}
 	if(landTraveler())
 		return;
+	reportIdleHeroes();
 	horizons::reportKingdom(*cb, "end");
 	ending = true;
 	sent.reset();
@@ -242,13 +321,9 @@ void HorizonsAI::advance()
 bool HorizonsAI::commandHero()
 {
 	const auto heroes = cb->getHeroesInfo();
-	const auto governorAtHome = [](const CGHeroInstance * hero)
-	{
-		return hero->getVisitedTown() && newHorizonsEstates::stewardedTown(*hero) == hero->getVisitedTown();
-	};
 	double fieldStrength = 0;
 	for(const auto * hero : heroes)
-		if(!hero->isGarrisoned() && !governorAtHome(hero))
+		if(!hero->isGarrisoned() && !horizons::governorAtHome(*hero))
 			fieldStrength = std::max(fieldStrength,static_cast<double>(hero->getTotalStrength()));
 	// A spare governor may accumulate several weeks of recruits. Keep a
 	// comparable field army in charge, but let a substantially stronger
@@ -267,17 +342,18 @@ bool HorizonsAI::commandHero()
 			}
 			continue;
 		}
-		if(hero->movementPointsRemaining() <= 0 || resting.contains(hero->id) || (governorAtHome(hero) && !mobilize)) continue;
+		if(hero->movementPointsRemaining() <= 0 || resting.contains(hero->id) || (horizons::governorAtHome(*hero) && !mobilize && !calledOut(*hero))) continue;
 		auto & campaign = campaigns[hero->id];
-		route = horizons::planAdventure(*cb, *hero, campaign);
+		route = horizons::planAdventure(*cb, *hero, campaign, strategy);
+		pooling = !horizons::governorAtHome(*hero) && gatherForGoal(*hero);
 		if(!route)
 		{
 			logAi->debug("HorizonsAI hero %d rests with %d movement: nothing worth a move", hero->id.getNum(), hero->movementPointsRemaining());
 			resting.insert(hero->id);
 			continue;
 		}
-		campaign.objective = route->objective;
-		pooling = false;
+		if(!pooling)
+			campaign.objective = route->objective;
 		dispatch(*hero);
 		return true;
 	}
@@ -303,6 +379,90 @@ void HorizonsAI::dispatch(const CGHeroInstance & hero)
 	fieldReceipt = sent;
 }
 
+bool HorizonsAI::calledOut(const CGHeroInstance & governor) const
+{
+	// The office does not depend on where its holder stands, so a goal it can reach comes first.
+	const auto & gathering = strategy.gathering();
+	const double power = horizons::fieldPower(governor);
+	return (gathering && gathering->goal.carrier == governor.id)
+		|| std::ranges::any_of(strategy.goals(), [power](const horizons::Goal & goal)
+			{ return goal.value > 0 && horizons::Strategy::within(goal, power); });
+}
+
+bool HorizonsAI::idle(const CGHeroInstance & hero) const
+{
+	const auto morning = dawn.find(hero.id);
+	return morning != dawn.end() && !hero.isGarrisoned() && morning->second.first == hero.visitablePos()
+		&& morning->second.second > 0 && hero.movementPointsRemaining() >= 0.9 * morning->second.second;
+}
+
+bool HorizonsAI::everyoneIdle() const
+{
+	const auto heroes = cb->getHeroesInfo();
+	return std::ranges::all_of(heroes, [this](const CGHeroInstance * hero) { return hero->isGarrisoned() || idle(*hero); });
+}
+
+void HorizonsAI::reportIdleHeroes()
+{
+	if(!logAi->isDebugEnabled())
+		return;
+	const auto * obstacle = strategy.obstacle();
+	for(const auto * hero : cb->getHeroesInfo())
+	{
+		if(!idle(*hero))
+			continue;
+		std::string why = "nothing-left";
+		if(horizons::holdsThreatenedTown(*cb, *hero))
+			why = "defends";
+		else if(horizons::governorAtHome(*hero) && !resting.contains(hero->id))
+			why = "governs";
+		else if(!resting.contains(hero->id))
+			why = "turn-cut"; // Refused commands or the decision limit ended the day first.
+		else if(obstacle)
+			why = horizons::reason(*obstacle);
+		logAi->debug("HorizonsAI idle player %s day %d hero %d power %.0f reason %s | %s", playerID.toString(),
+			cb->getCalendar().getCurrentDay(), hero->id.getNum(), horizons::fieldPower(*hero), why,
+			obstacle ? horizons::describe(*obstacle) : "no goal is out of reach");
+	}
+}
+
+bool HorizonsAI::handOver(const CGHeroInstance & donor, const CGHeroInstance & carrier)
+{
+	if(donor.id == carrier.id || donor.movementPointsRemaining() <= 0 || pooled.contains(donor.id)
+		|| !horizons::planDelivery(donor,carrier,cb->getCalendar().getCurrentDay(),std::nullopt,horizons::Handover::POOLING)
+		|| horizons::holdsThreatenedTown(*cb,donor))
+		return false;
+	pooled.insert(donor.id);
+	route = horizons::planRendezvous(*cb,donor,carrier,campaigns[donor.id]);
+	if(!route)
+		return false;
+	logAi->debug("HorizonsAI hero %d pools its army into hero %d", donor.id.getNum(), carrier.id.getNum());
+	pooling = true;
+	dispatch(donor);
+	return true;
+}
+
+bool HorizonsAI::gatherForGoal(const CGHeroInstance & donor)
+{
+	// One goal is out of reach for each army but not for all of them together. Bringing the carrier
+	// troops is worth the share of the shortfall they cover, and competes with the donor's own work.
+	const auto & gathering = strategy.gathering();
+	const auto * carrier = gathering ? cb->getHero(gathering->goal.carrier) : nullptr;
+	if(!carrier || carrier->getOwner() != playerID || carrier->id == donor.id || pooled.contains(donor.id))
+		return false;
+	const auto delivery = horizons::planDelivery(donor,*carrier,cb->getCalendar().getCurrentDay(),std::nullopt,horizons::Handover::POOLING);
+	if(!delivery || horizons::holdsThreatenedTown(*cb,donor))
+		return false;
+	const double worth = gathering->goal.value * std::min(1.0, delivery->value / std::max(1.0, gathering->shortfall));
+	auto meeting = horizons::planRendezvous(*cb,donor,*carrier,campaigns[donor.id],worth);
+	if(!meeting || (route && route->utility >= meeting->utility))
+		return false;
+	logAi->debug("HorizonsAI hero %d brings its army to hero %d", donor.id.getNum(), carrier->id.getNum());
+	pooled.insert(donor.id);
+	route = std::move(meeting);
+	return true;
+}
+
 bool HorizonsAI::poolArmies()
 {
 	// Nobody found anything worth a move. Two armies that are each too weak for the guards around
@@ -311,28 +471,13 @@ bool HorizonsAI::poolArmies()
 	// other here; its office does not depend on where it stands.
 	std::vector<const CGHeroInstance *> field;
 	for(const auto * hero : cb->getHeroesInfo())
-		if(!hero->isGarrisoned() && !(hero->getVisitedTown() && newHorizonsEstates::stewardedTown(*hero) == hero->getVisitedTown()))
+		if(!hero->isGarrisoned() && !horizons::governorAtHome(*hero))
 			field.push_back(hero);
 	const CGHeroInstance * carrier = nullptr;
 	for(const auto * hero : field)
 		if(!carrier || horizons::poolsInto(*carrier,*hero))
 			carrier = hero;
-	const int day = cb->getCalendar().getCurrentDay();
-	for(const auto * donor : field)
-	{
-		if(donor == carrier || donor->movementPointsRemaining() <= 0 || pooled.contains(donor->id)
-			|| !horizons::planDelivery(*donor,*carrier,day,std::nullopt,horizons::Handover::POOLING))
-			continue;
-		pooled.insert(donor->id);
-		route = horizons::planRendezvous(*cb,*donor,*carrier,campaigns[donor->id]);
-		if(!route)
-			continue;
-		logAi->debug("HorizonsAI hero %d pools its army into hero %d", donor->id.getNum(), carrier->id.getNum());
-		pooling = true;
-		dispatch(*donor);
-		return true;
-	}
-	return false;
+	return std::ranges::any_of(field, [&](const CGHeroInstance * donor) { return handOver(*donor, *carrier); });
 }
 
 bool HorizonsAI::landTraveler()
