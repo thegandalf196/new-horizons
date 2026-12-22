@@ -182,6 +182,8 @@ namespace
 {
 constexpr auto WISDOM_SKILL_ID = "new-horizons:wisdom";
 constexpr auto ARCANE_INSIGHT_ID = "new-horizons:wisdom.arcaneInsight";
+constexpr std::array EARLIER_GROWTH_SKILL_IDS = {"new-horizons:offense", "new-horizons:archery",
+	"new-horizons:armorer", "new-horizons:spellcraft", WISDOM_SKILL_ID};
 
 bool setArcaneInsightStatus(JsonNode & rules, std::string_view status)
 {
@@ -212,6 +214,8 @@ public:
 	NewHorizonsInstalledSkillGrowthTest() { useRevisedOrders = true; }
 	protected:
 	bool wisdomGrowthChanceAtHundred = false;
+	/// The Skill rolls these tests cover exist only in games started before 0.95.0-beta.1.
+	bool startedWithSkillGrowth = true;
 
 	void mapLoaded(CMap * map) override
 	{
@@ -219,9 +223,17 @@ public:
 		JsonNode perkRules(JsonPath::builtin("config/newHorizonsPerks"));
 		map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS, perkRules);
 
+		if(startedWithSkillGrowth)
+		{
+			JsonNode growthRules(JsonPath::builtin("config/newHorizonsHeroes"));
+			captureEarlierSkillGrowth(growthRules);
+			growthRules.setOverrideFlag(true);
+			map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, growthRules);
+		}
 		if(wisdomGrowthChanceAtHundred)
 		{
 			JsonNode growthRules(JsonPath::builtin("config/newHorizonsHeroes"));
+			captureEarlierSkillGrowth(growthRules);
 			auto & opportunities = growthRules["extraGrowth"].Vector();
 			const auto wisdom = std::find_if(opportunities.begin(), opportunities.end(), [](const JsonNode & entry)
 			{
@@ -296,7 +308,7 @@ public:
 	}
 };
 
-TEST_F(NewHorizonsInstalledSkillGrowthTest, ScopedSkillRanksUseInstalledGrowthMappings)
+TEST_F(NewHorizonsInstalledSkillGrowthTest, ScopedSkillRanksUseCapturedGrowthMappings)
 {
 	const auto rules = LIBRARY->engineSettings()->getValue(EGameSettings::HEROES_NEW_HORIZONS);
 	if(!newHorizonsHeroes::usesRules(rules))
@@ -340,7 +352,7 @@ TEST_F(NewHorizonsInstalledSkillGrowthTest, ScopedSkillRanksUseInstalledGrowthMa
 			ASSERT_EQ(view->extraGrowth.size(), 1u) << configuredSkills[index].id << " at rank " << rank;
 			EXPECT_EQ(view->extraGrowth.front().skill, skills[index]);
 			EXPECT_EQ(view->extraGrowth.front().attribute, configuredSkills[index].attribute);
-			const auto & authored = rules["extraGrowth"].Vector();
+			const auto & authored = gameState()->getHeroDevelopmentRules()["extraGrowth"].Vector();
 			const auto row = std::find_if(authored.begin(), authored.end(), [&](const auto & entry)
 				{ return entry["skill"].String() == configuredSkills[index].id; });
 			ASSERT_NE(row, authored.end());
@@ -354,6 +366,78 @@ TEST_F(NewHorizonsInstalledSkillGrowthTest, ScopedSkillRanksUseInstalledGrowthMa
 		}
 		hero->setSecSkillLevel(skills[index], 0, ChangeValueMode::ABSOLUTE);
 	}
+}
+
+TEST_F(NewHorizonsInstalledSkillGrowthTest, NewGameHeroNeverGainsMoreThanFixedGrowth)
+{
+	if(!newHorizonsHeroes::usesRules(LIBRARY->engineSettings()->getValue(EGameSettings::HEROES_NEW_HORIZONS)))
+		GTEST_SKIP() << "Requires the activated New Horizons preset";
+
+	startedWithSkillGrowth = false;
+	startGame();
+	auto * hero = attackerSideHero;
+	ASSERT_NE(hero, nullptr);
+	for(const auto * id : EARLIER_GROWTH_SKILL_IDS)
+	{
+		const auto decoded = SecondarySkill::decode(id);
+		ASSERT_GE(decoded, 0) << id;
+		hero->setSecSkillLevel(SecondarySkill(decoded), MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);
+	}
+	const auto view = hero->getPrimaryGrowthView();
+	ASSERT_TRUE(view);
+	ASSERT_EQ(view->profile.progressionVersion, newHorizonsHeroes::PRIMARY_PROFILE_VERSION_TWENTY_POINT);
+	EXPECT_TRUE(view->extraGrowth.empty());
+	ASSERT_EQ(view->fixedSpecialtyGrowth, (std::array<int, GameConstants::PRIMARY_SKILLS>{}));
+	for(int rollSeed = 0; rollSeed < 200; ++rollSeed)
+	{
+		GameRandomizer randomizer(*gameState());
+		randomizer.setSeed(rollSeed);
+		for(int level = 0; level < 20; ++level)
+			ASSERT_EQ(randomizer.rollPrimarySkillsForLevelup(hero), view->profile.growth) << "seed " << rollSeed << " level " << level;
+	}
+}
+
+TEST_F(NewHorizonsInstalledSkillGrowthTest, StartedGameKeepsItsCapturedSkillRollsAfterLoading)
+{
+	const auto installed = LIBRARY->engineSettings()->getValue(EGameSettings::HEROES_NEW_HORIZONS);
+	if(!newHorizonsHeroes::usesRules(installed))
+		GTEST_SKIP() << "Requires the activated New Horizons preset";
+	ASSERT_TRUE(installed["extraGrowth"].Vector().empty());
+
+	startGame();
+	auto * hero = attackerSideHero;
+	ASSERT_NE(hero, nullptr);
+	for(const auto * id : EARLIER_GROWTH_SKILL_IDS)
+	{
+		const auto decoded = SecondarySkill::decode(id);
+		ASSERT_GE(decoded, 0) << id;
+		hero->setSecSkillLevel(SecondarySkill(decoded), MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);
+	}
+	const auto saved = gameState()->saveToMemory();
+	CGameState restored;
+	restored.preInit(LIBRARY);
+	restored.loadFromMemory(saved);
+	const auto * loaded = restored.getHero(hero->id);
+	ASSERT_NE(loaded, nullptr);
+	const auto view = loaded->getPrimaryGrowthView();
+	ASSERT_TRUE(view);
+	ASSERT_EQ(view->extraGrowth.size(), EARLIER_GROWTH_SKILL_IDS.size());
+	for(const auto & opportunity : view->extraGrowth)
+		EXPECT_EQ(opportunity.chancePercent, 30);
+	// Heroes hired later in the loaded game resolve these world rules.
+	EXPECT_EQ(restored.getHeroDevelopmentRules()["extraGrowth"].Vector().size(), EARLIER_GROWTH_SKILL_IDS.size());
+
+	GameRandomizer randomizer(restored);
+	randomizer.setSeed(seed);
+	std::array<int, GameConstants::PRIMARY_SKILLS> bonus{};
+	for(int level = 0; level < 200; ++level)
+	{
+		const auto gains = randomizer.rollPrimarySkillsForLevelup(loaded);
+		for(size_t attribute = 0; attribute < bonus.size(); ++attribute)
+			bonus[attribute] += gains[attribute] - view->profile.growth[attribute];
+	}
+	for(const auto points : bonus)
+		EXPECT_GT(points, 0);
 }
 
 TEST_F(NewHorizonsInstalledSkillGrowthTest, ScopedSkillGrowthRandomizerContinuesAcrossSerialization)

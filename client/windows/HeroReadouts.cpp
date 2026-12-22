@@ -59,7 +59,11 @@ Cell primary(const CGHeroInstance & hero, int skill, bool withGrowth)
 		result.growth = "+" + std::to_string(growth->profile.growth[skill] + growth->fixedSpecialtyGrowth[skill]);
 		result.help += " Saved class growth per level: +" + std::to_string(growth->profile.growth[skill])
 			+ "; specialty growth: +" + std::to_string(growth->fixedSpecialtyGrowth[skill])
-			+ ". Before caps and extra Skill rolls. Open Hero development for actual last-level gains.";
+			+ ". Before caps";
+		// Only games started before 0.95.0-beta.1 saved Skill rolls.
+		if(!hero.getPrimaryGrowthRules()["extraGrowth"].Vector().empty())
+			result.help += " and extra Skill rolls";
+		result.help += ". Open Hero development for actual last-level gains.";
 	}
 	return result;
 }

@@ -251,8 +251,10 @@ void HeroGrowthWindow::refresh(const CGHeroInstance & hero)
 	auto & perkText = sectionTexts[static_cast<size_t>(HeroDevelopmentSection::PERKS)];
 	if(growth)
 	{
-		growthText = "Every level grants the fixed class vector shown above. There is no level-based probability transition.";
-		if(growth->profile.progressionVersion == newHorizonsHeroes::PRIMARY_PROFILE_VERSION_TWENTY_POINT)
+		growthText = "Every level grants the fixed class growth shown above.";
+		// Only games started before 0.95.0-beta.1 saved Skill rolls; current rules have none to explain.
+		if(growth->profile.progressionVersion == newHorizonsHeroes::PRIMARY_PROFILE_VERSION_TWENTY_POINT
+			&& !hero.getPrimaryGrowthRules()["extraGrowth"].Vector().empty())
 		{
 			growthText += "\nLearned skills can independently grant additional primary points on each level-up.";
 			const std::array<std::string, 4> attributeNames{"Attack", "Defense", "Spell Power", "Knowledge"};
@@ -263,8 +265,6 @@ void HeroGrowthWindow::refresh(const CGHeroInstance & hero)
 			if(growth->extraGrowth.empty())
 				growthText += "\nNo skill-based bonus rolls are currently available to this hero.";
 		}
-		else
-			growthText += " This saved growth profile has no skill-based extra points.";
 	}
 	if(siege)
 	{

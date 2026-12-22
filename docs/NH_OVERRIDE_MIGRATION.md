@@ -14,8 +14,8 @@ legacy migration input; its accepted decisions are preserved until incorporated.
 - One ordered Basic, Advanced and Expert perk slot replaces ambiguous multiple
   choices per tier. Exceptional rank advancement does not bypass perk ordering.
 - Class growth uses twenty deterministic points, starting = five times growth,
-  plus the specified independent Skill attribute rolls; older ten/eighteen-point
-  and no-roll proposals are superseded.
+  without Skill attribute rolls since 0.95.0-beta.1; older ten/eighteen-point
+  proposals are superseded.
 - Inscribed eligible combat spells are castable without School rank; ordinary
   acquisition remains gated. Normal/Buffer pools and event-driven capacity follow
   [Spell Point migration](NEW_HORIZONS_SPELL_POINTS.md).

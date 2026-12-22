@@ -252,6 +252,7 @@ TEST_F(PreparedPilotSettings, ReadValidationPreservesMissingAndExplicitNullCaptu
 
 TEST_F(PreparedPilotFixture, WholeWorldReadKeepsAbsentMapMagicOverrideAndCapturedGrowthRandomizer)
 {
+	startedWithSkillGrowth = true;
 	ASSERT_NO_FATAL_FAILURE(prepareWorld());
 	const auto offense = SecondarySkill(SecondarySkill::decode("new-horizons:offense"));
 	ASSERT_NE(offense, SecondarySkill::NONE);

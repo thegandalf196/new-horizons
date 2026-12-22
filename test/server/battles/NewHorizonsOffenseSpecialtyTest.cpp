@@ -6,6 +6,7 @@
 #include "StdInc.h"
 #include "../../OriginalDataRequirement.h"
 #include "HeroCommandFixture.h"
+#include "../../hero/NewHorizonsHeroRulesFixture.h"
 #include "../../hero/HistoricalLevelOfferFixture.h"
 
 #include "../../../lib/GameConstants.h"
@@ -274,6 +275,8 @@ protected:
 				ASSERT_EQ(perk, EXECUTIONER_PERK_ID);
 			}
 		}
+		// The growth rolls that this specialty scales exist only in games started before 0.95.0-beta.1.
+		captureEarlierSkillGrowth(rules);
 		// Both the converted and legacy Offence aliases predate their Stronghold replacements.
 		rules["revisedSpecialties"].Struct().erase("battleHungry");
 		rules["revisedSpecialties"].Struct().erase("victorsMomentum");

@@ -363,7 +363,7 @@ def main():
     economy_translations = canonical('newHorizonsEconomyTexts.json')
     metadata = base_metadata(settings, schools, skills, module_version)
     metadata['description'] += (' Primary growth grants a fixed twenty-point class vector on every level, '
-                                'plus independent configured skill-based bonus rolls. '
+                                'with no bonus rolls from Skills. '
                                 'Future mastery and creature-tier work remains separate.')
     destination = root / 'Mods/new-horizons/mod.json'
     preview_output = args.mastery_preview_output or args.capability_only_control_output or args.capability_preview_output or args.hero_preview_output

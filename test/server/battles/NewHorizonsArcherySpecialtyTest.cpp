@@ -6,6 +6,7 @@
 #include "StdInc.h"
 #include "../../PerkTestSetup.h"
 #include "HeroCommandFixture.h"
+#include "../../hero/NewHorizonsHeroRulesFixture.h"
 
 #include "../../../lib/GameConstants.h"
 #include "../../../lib/GameLibrary.h"
@@ -110,6 +111,8 @@ protected:
 			loaded->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, std::move(magic));
 		}
 		auto rules = JsonNode(JsonPath::builtin("config/newHorizonsHeroes"));
+		// The growth rolls that this specialty scales exist only in games started before 0.95.0-beta.1.
+		captureEarlierSkillGrowth(rules);
 		// Both captured Archery allowlists predate Orrin's Volley Command.
 		rules["revisedSpecialties"].Struct().erase("volleyCommand");
 		if(useOlderSupportedSpecialtyList)

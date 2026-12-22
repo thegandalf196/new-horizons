@@ -398,11 +398,7 @@ TEST(NewHorizonsHeroRulesTest, ActualCanonicalDataHasExactClassProfilesAndSkillO
 	ASSERT_NO_THROW(validateResolvedHeroRules(resolved));
 	ASSERT_TRUE(resolved["skillOfferWeights"].isStruct());
 	EXPECT_EQ(resolved["skillOfferWeights"].Struct().size(), HERO_SKILL_OFFER_COUNT);
-	EXPECT_TRUE(skillGrowthChances(resolved, [](SecondarySkill) { return 0; }).empty());
-	const auto expertChances = skillGrowthChances(resolved, [](SecondarySkill) { return 3; });
-	ASSERT_EQ(expertChances.size(), 5);
-	for(const auto & chance : expertChances)
-		EXPECT_EQ(chance.chancePercent, 30);
+	EXPECT_TRUE(skillGrowthChances(resolved, [](SecondarySkill) { return 3; }).empty());
 	const SecondarySkill offense(SecondarySkill::decode("new-horizons:offense"));
 	const SecondarySkill wisdom(SecondarySkill::decode("new-horizons:wisdom"));
 	EXPECT_TRUE(usesSkillOfferWeights(resolved));

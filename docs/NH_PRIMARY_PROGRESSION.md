@@ -21,8 +21,10 @@ in Attack / Defense / Spell Power / Knowledge order.
   starting + (L − 1) × growth.
 - Version 3 requires starting total100, positive growth totaling20 and
   starting = 5 × growth per attribute, so deterministic base is growth × (L + 4).
-  Configured extraGrowth opportunities are independent of that fixed vector.
-  Skill/rank chance rows come from captured rules, not newly installed defaults.
+  Since 0.95.0-beta.1 the installed extraGrowth list is empty, so no Skill adds
+  a bonus roll in a new game. Games started earlier keep the Skill/rank chance
+  rows and the specialty scaling they captured, independent of the fixed vector;
+  rows always come from captured rules, not newly installed defaults.
 - Unsupported versions and malformed/nonintegral ratings are rejected.
   Calculations use 64-bit intermediates and the existing primary cap when ratings
   are installed. Neither a new mutable counter nor per-update polling is needed.

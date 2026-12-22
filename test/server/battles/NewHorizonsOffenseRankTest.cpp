@@ -9,6 +9,7 @@
  */
 #include "StdInc.h"
 #include "HeroCommandFixture.h"
+#include "../../hero/NewHorizonsHeroRulesFixture.h"
 
 #include "../../../lib/CSkillHandler.h"
 #include "../../../lib/LeadershipMode.h"
@@ -30,7 +31,7 @@ class NewHorizonsOffenseRankTest : public HeroCommandFixture
 protected:
 	bool acquisitionOnly = false;
 	bool perksEnabled = false;
-	bool fixedClassGrowth = false;
+	bool startedWithSkillGrowth = false;
 	bool isolateDamagePercentages = false;
 
 	void configureWorldInitialization(StartInfo & info, GameRandomizer &) const override
@@ -44,10 +45,9 @@ protected:
 	{
 		HeroCommandFixture::mapLoaded(map);
 		auto rules = JsonNode(JsonPath::builtin("config/newHorizonsHeroes"));
-		if(fixedClassGrowth)
+		if(startedWithSkillGrowth)
 		{
-			// Retain the fixed-growth profile for its two historical controls.
-			rules["extraGrowth"].Vector().clear();
+			captureEarlierSkillGrowth(rules);
 			rules.setOverrideFlag(true);
 		}
 		map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, rules);
@@ -246,8 +246,9 @@ TEST_F(NewHorizonsOffenseRankTest, BreakthroughDoesNotPierceUnrelatedTemporaryOr
 	EXPECT_EQ(withBreakthrough.max, withoutBreakthrough.max);
 }
 
-TEST_F(NewHorizonsOffenseRankTest, InstalledOffenseGrowthUsesRankedAttackChances)
+TEST_F(NewHorizonsOffenseRankTest, CapturedOffenseGrowthUsesRankedAttackChances)
 {
+	startedWithSkillGrowth = true;
 	startGame();
 	const auto rules = attackerSideHero->getPrimaryGrowthRules();
 	const auto skill = offense();
@@ -267,7 +268,6 @@ TEST_F(NewHorizonsOffenseRankTest, InstalledOffenseGrowthUsesRankedAttackChances
 
 TEST_F(NewHorizonsOffenseRankTest, CanonicalGrowthHasNoSkillBasedChanceRows)
 {
-	fixedClassGrowth = true;
 	startGame();
 	const auto rules = attackerSideHero->getPrimaryGrowthRules();
 	for(const int rank : {0, 1, 2, 3})
@@ -282,7 +282,6 @@ TEST_F(NewHorizonsOffenseRankTest, CanonicalGrowthHasNoSkillBasedChanceRows)
 
 TEST_F(NewHorizonsOffenseRankTest, SkillChosenAtCurrentLevelKeepsFixedClassGrowth)
 {
-	fixedClassGrowth = true;
 	acquisitionOnly = true;
 	startGame();
 	const auto skill = offense();

@@ -193,7 +193,7 @@ bool academyAdventurePresentation(const std::string & key, const AcademySpecialt
 		result.artwork = detail::identitySpecialtyArtwork(key, "sageOfTheAges");
 		result.skill = SecondarySkill(SecondarySkill::decode("new-horizons:learning"));
 		result.summary = "Gain " + gains + " on each level gained, in addition to ordinary growth.";
-		result.description = "Gain " + gains + " ratings on each level gained, in addition to normal class and Skill growth. "
+		result.description = "Gain " + gains + " ratings on each level gained, in addition to normal class growth. "
 			"No additional ratings are granted at level 1.";
 		return true;
 	}

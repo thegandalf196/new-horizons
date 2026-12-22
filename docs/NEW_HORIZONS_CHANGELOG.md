@@ -141,6 +141,11 @@ open in 0.94.3 or earlier versions.
   wait in the same way.
 - **Several levels at once give all their attribute points first.** Their choices
   then follow one after another, the oldest level first.
+- **Five Skills no longer give a chance of a bonus attribute point at level-up.**
+  Offense and Archery (Attack), Armorer (Defense), Spellcraft (Spell Power) and
+  Wisdom (Knowledge) had a 10%, 20% or 30% chance by rank. In new games a level
+  gives only the hero's fixed growth. A game you have already started keeps the
+  old chance.
 - **Casting Focus Magic again refills its Magic Shots.** A second cast on the
   same stack cost full Mana and gave back none of the shots already used. Now
   the stack has the full number of your rank again. It never goes above it.
