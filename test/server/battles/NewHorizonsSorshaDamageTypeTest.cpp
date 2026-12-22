@@ -52,10 +52,10 @@ protected:
 		EXPECT_EQ(observed.shieldPublications, captureMode == 0 ? 1 : 0);
 		ASSERT_EQ(actor->getUnstackedBonuses(CSelector(newHorizonsShieldAndSword::isProtection))->size(), captureMode == 0 ? 1u : 0u);
 	}
-	void expectNativeHit(const CStack & source, const DamageEstimation & range, bool shot, bool magical, bool secondary)
+	void expectNativeHit(const CStack & source, const DamageEstimation & range, bool shot, bool spellLike, bool secondary)
 	{
 		const auto packet = std::ranges::find(observed.attacks, source.unitId(), &BattleAttack::stackAttacking);
-		ASSERT_NE(packet, observed.attacks.end()); EXPECT_EQ(packet->shot(), shot); EXPECT_EQ(packet->spellLike(), magical);
+		ASSERT_NE(packet, observed.attacks.end()); EXPECT_EQ(packet->shot(), shot); EXPECT_EQ(packet->spellLike(), spellLike);
 		const auto hit = std::ranges::find(packet->bsa, actor->unitId(), &BattleStackAttacked::stackAttacked);
 		ASSERT_NE(hit, packet->bsa.end()); EXPECT_EQ(hit->isSecondary(), secondary);
 		EXPECT_GE(hit->damageAmount, range.damage.min); EXPECT_LE(hit->damageAmount, range.damage.max);
@@ -66,23 +66,29 @@ class SorshaShotDamageTypeTest : public SorshaDamageTypeFixture,
 class SorshaMeleeDamageTypeTest : public SorshaDamageTypeFixture,
 	public ::testing::WithParamInterface<std::tuple<int, int>> {};
 }
-// Beta 23: the Magog's main shot and splash are ordinary ranged hits now; rewrite pending.
-TEST_P(SorshaShotDamageTypeTest, DISABLED_CompletedSequenceGuardDoesNotProtectMagicalMainOrSplashButProtectsPhysicalShots)
+TEST_P(SorshaShotDamageTypeTest, CompletedSequenceGuardDoesNotProtectMagicalMainOrSplashButProtectsPhysicalShots)
 {
 	const auto [kind, policy, captureMode] = GetParam(); physicalPolicy = policy;
 	prepare("core:sorsha", captureMode);
-	const bool magical = kind < 4; const bool secondary = magical && kind % 2 != 0;
+	// Of the two shots that work like a spell only the Lich's is a Magic Shot; the Magog's is physical.
+	const bool spellLike = kind < 4; const bool magical = spellLike && kind >= 2;
+	const bool secondary = spellLike && kind % 2 != 0;
 	const auto key = kind < 2 ? "core:magog" : kind < 4 ? "core:lich" : "core:archer";
 	auto * shooter = addStack(BattleSide::DEFENDER, creatureByName(key), BattleHex(10, 5), 100);
 	auto * other = addStack(BattleSide::ATTACKER, creatureByName("core:swordsman"), BattleHex(3, 4), 100);
 	ASSERT_NE(shooter, nullptr); ASSERT_NE(other, nullptr); controlledSource(*shooter);
 	beginCombat(); ASSERT_EQ(battle()->battleActiveUnit(), actor);
-	ASSERT_EQ(shooter->hasBonusOfType(BonusType::SPELL_LIKE_ATTACK), magical);
+	ASSERT_EQ(shooter->hasBonusOfType(BonusType::SPELL_LIKE_ATTACK), spellLike);
 	BattleAttackInfo shot(shooter, actor, 0, true); shot.secondaryAttack = secondary;
 	ASSERT_EQ(shot.physicalDamage, !magical);
 	const auto plain = battle()->calculateDmgRange(shot);
 	unrelatedGeneralReduction();
-	const auto before = battle()->calculateDmgRange(shot); ASSERT_LT(before.damage.max, plain.damage.max);
+	const auto before = battle()->calculateDmgRange(shot);
+	// A general reduction gives Melee and Ranged Resistance; a Magic Shot meets neither.
+	if(magical)
+		ASSERT_EQ(before.damage.max, plain.damage.max);
+	else
+		ASSERT_LT(before.damage.max, plain.damage.max);
 	ASSERT_NO_FATAL_FAILURE(completeNativeSequence(captureMode));
 	const auto after = battle()->calculateDmgRange(shot);
 	if(magical || captureMode != 0)
@@ -103,7 +109,7 @@ TEST_P(SorshaShotDamageTypeTest, DISABLED_CompletedSequenceGuardDoesNotProtectMa
 	}
 	ASSERT_EQ(battle()->battleActiveUnit(), shooter);
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(1), BattleAction::makeShotAttack(shooter, aim)));
-	ASSERT_NO_FATAL_FAILURE(expectNativeHit(*shooter, after, true, magical, secondary));
+	ASSERT_NO_FATAL_FAILURE(expectNativeHit(*shooter, after, true, spellLike, secondary));
 }
 TEST_P(SorshaMeleeDamageTypeTest, CompletedSequenceGuardRetainsPhysicalMeleeAndOtherGeneralProtection)
 {

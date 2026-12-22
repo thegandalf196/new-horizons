@@ -323,12 +323,11 @@ TEST_F(NewHorizonsDivineRetributionTest, DelayedHolyPayoutUsesRecipientReduction
 	EXPECT_TRUE(judgmentBonuses()->empty());
 }
 
-// Beta 23: magical damage meets one Magic Resistance in place of the older reductions; rewrite pending.
-TEST_F(NewHorizonsDivineRetributionTest, DISABLED_HolyArmorAndCrusadeRecipientSourcesMultiplyBeforeDelayedHpLoss)
+TEST_F(NewHorizonsDivineRetributionTest, HolyArmorAndCrusadeAddBeforeDelayedHpLoss)
 {
 	ASSERT_NO_FATAL_FAILURE(prepareFullDamage(16));
 	for(const auto & [key, value] : std::array<std::pair<const char *, int>, 2>{
-		std::pair{"new-horizons:holyArmor", 5000}, std::pair{"new-horizons:crusade", 2000}})
+		std::pair{"new-horizons:holyArmor", 3000}, std::pair{"new-horizons:crusade", 1000}})
 	{
 		auto reduction = std::make_shared<Bonus>(BonusDuration::N_TURNS,
 			BonusType::SPELL_DAMAGE_REDUCTION_BASIS_POINTS, BonusSource::SPELL_EFFECT,
@@ -338,10 +337,10 @@ TEST_F(NewHorizonsDivineRetributionTest, DISABLED_HolyArmorAndCrusadeRecipientSo
 	}
 	ASSERT_TRUE(castRetribution());
 	ASSERT_TRUE(attack(enemyAttacker, protectedStack->getPosition()));
-	EXPECT_EQ(newHorizonsDivineRetribution::recipientDamage(*battle(), enemyAttacker, 150), 60);
+	EXPECT_EQ(newHorizonsDivineRetribution::recipientDamage(*battle(), enemyAttacker, 150), 90); // 30 and 10 points of Magic Resistance add.
 	const auto enemyHealth = enemyAttacker->getAvailableHealth();
 	endRound();
-	EXPECT_EQ(enemyHealth - enemyAttacker->getAvailableHealth(), 60);
+	EXPECT_EQ(enemyHealth - enemyAttacker->getAvailableHealth(), 90);
 }
 
 TEST_F(NewHorizonsDivineRetributionTest, RetributionistScalesRawCapBeforeRecipientReductionAndDamageReceivedCap)

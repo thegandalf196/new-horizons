@@ -101,15 +101,13 @@ protected:
 		stream.oser & generator;
 		return stream.extractBuffer();
 	}
-	bool publish(const newHorizonsOrdinaryStrike::EffectPlan & plan, int seed)
+	/// Applies the effect and checks that nothing was drawn for it.
+	void publish(const newHorizonsOrdinaryStrike::EffectPlan & plan)
 	{
-		CRandomGenerator expected(seed);
-		const bool resisted = expected.nextInt(9999) < 4000;
-		auto & actual = dynamic_cast<CRandomGenerator &>(gameHandler->getRandomGenerator());
-		actual.setSeed(seed);
+		auto & random = dynamic_cast<CRandomGenerator &>(gameHandler->getRandomGenerator());
+		const auto before = randomBytes(random);
 		battlePrimaryStrikeAftermath::applyOrdinaryEffect(*gameHandler, *battle(), plan);
-		EXPECT_EQ(randomBytes(actual), randomBytes(expected));
-		return resisted;
+		EXPECT_EQ(randomBytes(random), before);
 	}
 };
 
@@ -124,8 +122,7 @@ TEST_F(ConsecratedArmsBurnMarkTest, MissingCapturedBurnCoefficientProducesNoAffl
 	EXPECT_TRUE(plan.remove.empty());
 }
 
-// Beta 23: no rejection or prevention roll under the Resistance rules, so this random stream changes; rewrite pending.
-TEST_F(ConsecratedArmsBurnMarkTest, DISABLED_ActualBurnApplicationIsPreventedOnceWithoutUndoingItsPhysicalHit)
+TEST_F(ConsecratedArmsBurnMarkTest, UnshakableFaithWardsOffOneBurnWithoutUndoingItsPhysicalHit)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	const int64_t loss = physicalHit(100);
@@ -139,9 +136,11 @@ TEST_F(ConsecratedArmsBurnMarkTest, DISABLED_ActualBurnApplicationIsPreventedOnc
 	EXPECT_EQ(std::get<creatureAbility::Native>(descriptor->identity), creatureAbility::Native::ORDINARY_BURN);
 	EXPECT_EQ(descriptor->categories, creatureAbility::DAMAGE | creatureAbility::HOSTILE_AFFLICTION);
 	EXPECT_TRUE(descriptor->interactions & creatureAbility::PREVENTABLE);
-	EXPECT_TRUE(publish(plan, 400));
+	publish(plan);
 	EXPECT_FALSE(recipient->hasBonus(CSelector(burn::isBurn)));
 	EXPECT_EQ(recipient->getAvailableHealth(), afterHit);
+	publish(plan);
+	EXPECT_TRUE(recipient->hasBonus(CSelector(burn::isBurn))) << "One prayer wards off one affliction";
 }
 
 TEST_F(ConsecratedArmsBurnMarkTest, BurnWithoutUnshakableRetainsItsApplicationWithoutAnExtraDraw)
@@ -150,10 +149,7 @@ TEST_F(ConsecratedArmsBurnMarkTest, BurnWithoutUnshakableRetainsItsApplicationWi
 	const int64_t loss = physicalHit(100);
 	const auto plan = burn::plan(*battle(), BattleAttackInfo(source, recipient, 0, false), loss);
 	ASSERT_EQ(plan.add.size(), 1);
-	auto & random = dynamic_cast<CRandomGenerator &>(gameHandler->getRandomGenerator());
-	const auto before = randomBytes(random);
-	battlePrimaryStrikeAftermath::applyOrdinaryEffect(*gameHandler, *battle(), plan);
-	EXPECT_EQ(randomBytes(random), before);
+	publish(plan);
 	EXPECT_TRUE(recipient->hasBonus(CSelector(burn::isBurn)));
 }
 
