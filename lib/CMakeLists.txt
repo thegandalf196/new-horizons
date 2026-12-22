@@ -1082,6 +1082,7 @@ set(lib_MAIN_SRCS
 	pathfinder/PathfinderFrontier.cpp
 	pathfinder/CaravanRouting.cpp
 	pathfinder/NewHorizonsTravelSafety.cpp
+	pathfinder/NeutralEncounter.cpp
 	pathfinder/NewHorizonsElusive.cpp
 	pathfinder/NodeStorage.cpp
 	pathfinder/PathfinderCache.cpp
@@ -2230,6 +2231,7 @@ set(lib_MAIN_HEADERS
 	pathfinder/CPathfinder.h
 	pathfinder/CaravanRouting.h
 	pathfinder/NewHorizonsTravelSafety.h
+	pathfinder/NeutralEncounter.h
 	pathfinder/NewHorizonsElusive.h
 	pathfinder/NodeStorage.h
 	pathfinder/PathfinderCache.h

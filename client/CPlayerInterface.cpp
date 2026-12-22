@@ -647,12 +647,13 @@ void CPlayerInterface::battleStart(const BattleID & battleID, const CCreatureSet
 	bugReport::noteAction("battle start");
 
 	const bool automatic = battleAISelection::automaticBattle(true, replayAllowed,
-		settings["adventure"]["quickCombat"].Bool(), GAME->map().getMap()->battleOnly,
+		wantsQuickCombat(army1, army2), GAME->map().getMap()->battleOnly,
 		settings["adventure"]["forceQuickCombat"].Bool());
 	if(automatic)
 	{
 		prepareAutoFightingAI(battleID, army1, army2, tile, hero1, hero2, side, automatic);
 	}
+	neutralFightChoice.reset();
 
 	waitForAllDialogs();
 
@@ -1304,9 +1305,10 @@ void CPlayerInterface::heroBonusChanged( const CGHeroInstance *hero, const Bonus
 		localState->verifyPath(hero);
 }
 
-void CPlayerInterface::moveHero( const CGHeroInstance *h, const CGPath& path )
+void CPlayerInterface::moveHero(const CGHeroInstance * h, const CGPath & path, const std::optional<neutralEncounter::FightChoice> & choice)
 {
 	LOG_TRACE(logGlobal);
+	neutralFightChoice.reset();
 	if (!GAME->interface()->makingTurn)
 		return;
 
@@ -1323,7 +1325,8 @@ void CPlayerInterface::moveHero( const CGHeroInstance *h, const CGPath& path )
 	if (localState->isHeroSleeping(h))
 		localState->setHeroAwaken(h);
 
-	movementController->requestMovementStart(h, path);
+	neutralFightChoice = choice;
+	movementController->requestMovementStart(h, path, choice ? choice->army : ObjectInstanceID());
 }
 
 void CPlayerInterface::showGarrisonDialog(const CArmedInstance * up, const CGHeroInstance * down, bool removableUnits, QueryID queryID, const MetaString & customTitle)

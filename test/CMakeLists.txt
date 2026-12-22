@@ -1250,6 +1250,7 @@ set(test_SRCS
 		server/GovernorResearchTest.cpp
 		server/ForcedMarchSpecialtyTest.cpp
 		server/RampartAdventureSpecialtyTest.cpp
+		server/NeutralEncounterTest.cpp
 		server/AcademyAdventureSpecialtyTest.cpp
 		server/WellConnectedSpecialtyTest.cpp
 		server/AlmsOfTheFaithfulTest.cpp

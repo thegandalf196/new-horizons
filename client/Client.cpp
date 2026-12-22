@@ -414,9 +414,14 @@ void CClient::battleStarted(const BattleID & battleID)
 		const auto * player = color.isValidPlayer() ? gameInfo().getPlayerState(color, false) : nullptr;
 		return player && player->human;
 	};
+	bool wantsQuickCombat = settings["adventure"]["quickCombat"].Bool();
+	for(const auto & side : {&leftSide, &rightSide})
+		if(const auto found = playerint.find(side->color); found != playerint.end())
+			if(const auto * human = dynamic_cast<const CPlayerInterface *>(found->second.get()))
+				wantsQuickCombat = human->wantsQuickCombat(leftSide.getArmy(), rightSide.getArmy());
 	const bool automatic = battleAISelection::automaticBattle(
 		isHuman(leftSide.color) || isHuman(rightSide.color), info->replayAllowed,
-		settings["adventure"]["quickCombat"].Bool(), gameState().getMap().battleOnly,
+		wantsQuickCombat, gameState().getMap().battleOnly,
 		settings["adventure"]["forceQuickCombat"].Bool());
 	// Neutral controllers would persist between fights. Give each battle a
 	// fresh one before binding this battle's callback.

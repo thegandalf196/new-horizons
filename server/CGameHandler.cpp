@@ -13,7 +13,7 @@
 #include "../lib/battle/NewHorizonsBloodrage.h"
 #include "../lib/pathfinder/NewHorizonsProtectedMobility.h"
 #include "../lib/pathfinder/NewHorizonsLighthouse.h"
-#include "../lib/pathfinder/NewHorizonsElusive.h"
+#include "../lib/pathfinder/NeutralEncounter.h"
 #include "GovernorExpansionService.h"
 #include "TownSpecializationVisit.h"
 #include "../lib/mapObjects/NewHorizonsAcademicStudy.h"
@@ -780,37 +780,20 @@ bool CGameHandler::moveHero(ObjectInstanceID hid, int3 dst, EMovementMode moveme
 
 	const TerrainTile t = *gameInfo().getTile(hmpos);
 	const int3 preferredGuardPos = gameState().guardingCreaturePosition(hmpos);
-	int3 guardPos(-1, -1, -1);
 	const CGObjectInstance * objectToVisit = nullptr;
-	const CGObjectInstance * guardian = nullptr;
+	const CGObjectInstance * guardian = neutralEncounter::attackingGuard(gameState(), *h, hmpos);
+	const int3 guardPos = guardian ? guardian->visitablePos() : int3(-1, -1, -1);
 	const CGObjectInstance * preferredGuardian = nullptr;
 
 	if (!t.visitableObjects.empty())
 		objectToVisit = gameState().getObjInstance(t.visitableObjects.back());
 
-	if(gameState().getMap().isInTheMap(preferredGuardPos))
+	for(const auto * candidate : gameState().guardingCreatures(hmpos))
 	{
-		for(const auto * candidate : gameState().guardingCreatures(hmpos))
+		if(candidate->visitablePos() == preferredGuardPos)
 		{
-			const int3 candidateVisitablePos = candidate->visitablePos();
-			if(candidateVisitablePos == preferredGuardPos)
-				preferredGuardian = candidate;
-
-			if(newHorizonsElusive::ignoresGuard(gameState(), *h, *candidate, hmpos))
-			{
-				if(!candidate->passableFor(h))
-					logGlobal->debug("Elusive: %s moves beside the guard at %s without a fight", h->getNameTextID(), candidate->visitablePos().toString());
-				continue;
-			}
-
-			if(!guardian || candidateVisitablePos == preferredGuardPos)
-			{
-				guardian = candidate;
-				guardPos = candidateVisitablePos;
-			}
-
-			if(candidateVisitablePos == preferredGuardPos)
-				break;
+			preferredGuardian = candidate;
+			break;
 		}
 	}
 

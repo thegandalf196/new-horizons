@@ -25,6 +25,14 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
   a later caravan that took the last of them stopped the game with an error.
   Troops that joined such a garrison after a caravan could also lose the undead
   morale penalty. This could happen in 0.94.3 as well.
+- **See a neutral army before you fight it.** When your hero is about to fight
+  a neutral army on the adventure map, a window shows its stacks with their exact
+  numbers beside your own army. You can **Attack** and fight yourself, use
+  **Quick Combat**, or **Retreat**: the hero stops before the fight and spends no
+  Movement on it. If you do not like the result of the quick combat, replay it
+  and fight yourself. The army may still offer to join you, or flee, after you
+  choose to fight. Turn the window off with "Ask Before Attacking" in the
+  adventure options. "Show Grid" moved to the bottom left of that page.
 - **Escape closes the windows that ignored it.** The hero exchange, garrison,
   Hill Fort, University and House of Wisdom windows closed only with Enter or
   the mouse. So did the statistics, battle log, key bindings and stack

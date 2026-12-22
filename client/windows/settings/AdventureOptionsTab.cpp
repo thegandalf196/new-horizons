@@ -74,6 +74,9 @@ static void initializeAdventureWidgets(
 	std::shared_ptr<CToggleButton> quickCombatCheckbox = findCheckbox("quickCombatCheckbox");
 	quickCombatCheckbox->setSelected(settings["adventure"]["quickCombat"].Bool());
 
+	std::shared_ptr<CToggleButton> askBeforeNeutralFightCheckbox = findCheckbox("askBeforeNeutralFightCheckbox");
+	askBeforeNeutralFightCheckbox->setSelected(settings["adventure"]["askBeforeNeutralFight"].Bool());
+
 	std::shared_ptr<CToggleButton> numericQuantitiesCheckbox = findCheckbox("numericQuantitiesCheckbox");
 	numericQuantitiesCheckbox->setSelected(settings["gameTweaks"]["numericCreaturesQuantities"].Bool());
 
@@ -199,6 +202,10 @@ AdventureOptionsTab::AdventureOptionsTab()
 		return setBoolSetting("adventure", "quickCombat", value);
 	});
 	//settings that do not belong to base game:
+	addCallback("askBeforeNeutralFightChanged", [](bool value)
+	{
+		return setBoolSetting("adventure", "askBeforeNeutralFight", value);
+	});
 	addCallback("numericQuantitiesChanged", [](bool value)
 	{
 		return setBoolSetting("gameTweaks", "numericCreaturesQuantities", value);

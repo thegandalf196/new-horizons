@@ -825,39 +825,16 @@ void CGCreature::joinDecision(IGameEventCallback & gameEvents, const CGHeroInsta
 
 void CGCreature::fight(IGameEventCallback & gameEvents, const CGHeroInstance * h) const
 {
-	//split stacks
-	int stacksCount = getNumberOfStacks(h);
-	//source: http://heroescommunity.com/viewthread.php3?TID=27539&PID=1266335#focus
+	const auto formation = getBattleFormation(h);
+	const SlotID sourceSlot = stacks.begin()->first;
+	for(size_t slot = 1; slot < formation.stacks.size(); ++slot)
+		gameEvents.moveStack(StackLocation(id, sourceSlot), StackLocation(id, SlotID(static_cast<si32>(slot))), formation.stacks[slot]);
 
-	int amount = getStackCount(SlotID(0));
-	int m = amount / stacksCount;
-	int b = stacksCount * (m + 1) - amount;
-	int a = stacksCount - b;
-
-	SlotID sourceSlot = stacks.begin()->first;
-	for (int slotID = 1; slotID < a; ++slotID)
+	if(formation.upgradedStack)
 	{
-		int stackSize = m + 1;
-		gameEvents.moveStack(StackLocation(id, sourceSlot), StackLocation(id, SlotID(slotID)), stackSize);
-	}
-	for (int slotID = a; slotID < stacksCount; ++slotID)
-	{
-		int stackSize = m;
-		if (slotID) //don't do this when a = 0 -> stack is single
-			gameEvents.moveStack(StackLocation(id, sourceSlot), StackLocation(id, SlotID(slotID)), stackSize);
-	}
-	if (stacksCount > 1)
-	{
-		if (containsUpgradedStack()) //upgrade
-		{
-			SlotID slotID = SlotID(static_cast<si32>(std::floor(static_cast<float>(stacks.size()) / 2.0f)));
-			const auto & upgrades = getStack(slotID).getCreature()->upgrades;
-			if(!upgrades.empty())
-			{
-				auto it = RandomGeneratorUtil::nextItem(upgrades, gameEvents.getRandomGenerator());
-				gameEvents.changeStackType(StackLocation(id, slotID), it->toCreature());
-			}
-		}
+		const SlotID slotID(static_cast<si32>(*formation.upgradedStack));
+		auto it = RandomGeneratorUtil::nextItem(getStack(slotID).getCreature()->upgrades, gameEvents.getRandomGenerator());
+		gameEvents.changeStackType(StackLocation(id, slotID), it->toCreature());
 	}
 
 	gameEvents.startBattle(h, this);
@@ -967,6 +944,22 @@ void CGCreature::blockingDialogAnswered(IGameEventCallback & gameEvents, const C
 		fleeDecision(gameEvents, hero, answer);
 	else
 		assert(0);
+}
+
+CGCreature::BattleFormation CGCreature::getBattleFormation(const CGHeroInstance * hero) const
+{
+	//source: http://heroescommunity.com/viewthread.php3?TID=27539&PID=1266335#focus
+	const int stackCount = getNumberOfStacks(hero);
+	const int amount = getStackCount(SlotID(0));
+	const int largerStacks = amount % stackCount;
+
+	BattleFormation result;
+	for(int slot = 0; slot < stackCount; ++slot)
+		result.stacks.push_back(amount / stackCount + (slot < largerStacks ? 1 : 0));
+
+	if(stackCount > 1 && containsUpgradedStack() && !getCreature()->upgrades.empty())
+		result.upgradedStack = static_cast<size_t>(stackCount / 2);
+	return result;
 }
 
 bool CGCreature::containsUpgradedStack() const

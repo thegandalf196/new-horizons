@@ -15,6 +15,7 @@
 
 using TTeleportExitsList = std::vector<std::pair<ObjectInstanceID, int3>>;
 
+class CGCreature;
 class CGHeroInstance;
 class CArmedInstance;
 struct CGPathNode;
@@ -33,10 +34,15 @@ class HeroMovementController
 	bool waitingForQueryApplyReply = false;
 
 	const CGHeroInstance * currentlyMovingHero = nullptr;
+	/// the player already agreed to fight this neutral army during the ongoing movement
+	ObjectInstanceID agreedFight;
 	AudioPath currentMovementSoundName;
 	int currentMovementSoundChannel = -1;
 
 	bool canHeroStopAtNode(const CGPathNode & node) const;
+
+	/// Neutral army that the player must be asked about before the hero leaves `nodes[from]`, if any
+	const CGCreature * armyToAskAbout(const CGHeroInstance * hero, const std::vector<CGPathNode> & nodes, size_t from) const;
 
 	void updatePath(const CGHeroInstance * hero, const TryMoveHero & details);
 
@@ -68,6 +74,6 @@ public:
 	void onTryMoveHero(const CGHeroInstance * hero, const TryMoveHero & details);
 
 	// UI handlers
-	void requestMovementStart(const CGHeroInstance * h, const CGPath & path);
+	void requestMovementStart(const CGHeroInstance * h, const CGPath & path, ObjectInstanceID agreedFight = {});
 	void requestMovementAbort();
 };

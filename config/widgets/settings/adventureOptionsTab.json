@@ -298,7 +298,7 @@
 					"text": "core.genrltxt.574" // quick combat
 				},
 				{
-					"text": "vcmi.adventureOptions.showGrid.hover"
+					"text": "vcmi.adventureOptions.askBeforeNeutralFight.hover"
 				},
 				{
 					"text": "vcmi.adventureOptions.hideBackground.hover"
@@ -336,9 +336,9 @@
 					"callback": "quickCombatChanged"
 				},
 				{
-					"name": "showGridCheckbox",
-					"help": "vcmi.adventureOptions.showGrid",
-					"callback": "showGridChanged"
+					"name": "askBeforeNeutralFightCheckbox",
+					"help": "vcmi.adventureOptions.askBeforeNeutralFight",
+					"callback": "askBeforeNeutralFightChanged"
 				},
 				{
 					"name": "hideBackgroundCheckbox",
@@ -394,6 +394,9 @@
 				},
 				{
 					"text": "vcmi.adventureOptions.smoothDragging.hover"
+				},
+				{
+					"text": "vcmi.adventureOptions.showGrid.hover"
 				}
 			]
 		},
@@ -462,6 +465,11 @@
 					"name": "smoothDraggingCheckbox",
 					"help": "vcmi.adventureOptions.smoothDragging",
 					"callback": "smoothDraggingChanged"
+				},
+				{
+					"name": "showGridCheckbox",
+					"help": "vcmi.adventureOptions.showGrid",
+					"callback": "showGridChanged"
 				}
 			]
 		},

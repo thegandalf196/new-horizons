@@ -79,6 +79,15 @@ public:
 	bool containsUpgradedStack() const;
 	int getNumberOfStacks(const CGHeroInstance *hero) const;
 
+	/// How this army splits up for a fight. Which upgrade the upgraded stack becomes
+	/// is only decided when the fight starts.
+	struct BattleFormation
+	{
+		std::vector<TQuantity> stacks; ///< creature count per slot
+		std::optional<size_t> upgradedStack; ///< slot of the stack that fights upgraded
+	};
+	BattleFormation getBattleFormation(const CGHeroInstance * hero) const;
+
 	template <typename Handler> void serialize(Handler &h)
 	{
 		if(h.saving && !diplomacyEligible

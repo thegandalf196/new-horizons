@@ -350,6 +350,7 @@ set(vcmiclientcommon_SRCS
 	windows/KingdomHeroHelp.cpp
 	windows/CaravanTownButton.cpp
 	windows/TownSpecialBuildingsUI.cpp
+	windows/NeutralArmyWindow.cpp
 	windows/CaravanWindow.cpp
 	windows/CaravanWindowPages.cpp
 	windows/QuickRecruitmentWindow.cpp
@@ -420,6 +421,7 @@ set(vcmiclientcommon_SRCS
 	mapView/MapRendererOverlay.cpp
 	CPlayerInterfaceFourOfferLevel.cpp
 	CPlayerInterfaceDialogGate.cpp
+	CPlayerInterfaceNeutralFight.cpp
 	CPlayerInterfaceLevelDialogs.cpp
 	PlayerLocalState.cpp
 	CServerHandler.cpp
@@ -800,6 +802,7 @@ set(vcmiclientcommon_HEADERS
 	windows/InfoWindows.h
 	windows/CaravanTownButton.h
 	windows/TownSpecialBuildingsUI.h
+	windows/NeutralArmyWindow.h
 	windows/CaravanWindow.h
 	windows/QuickRecruitmentWindow.h
 	windows/CHeroBackpackWindow.h

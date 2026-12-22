@@ -14,6 +14,7 @@
 
 #include "../lib/callback/CGameInterface.h"
 #include "../lib/battle/BattleUnitTurnReason.h"
+#include "../lib/pathfinder/NeutralEncounter.h"
 #include "../lib/gameState/GameStatistics.h"
 #include "../lib/FunctionList.h"
 #include "gui/CIntObject.h"
@@ -86,6 +87,7 @@ class CPlayerInterface : public CGameInterface
 	bool levelUpChainPendingContinuation = false;
 
 	std::unique_ptr<HeroMovementController> movementController;
+	std::optional<neutralEncounter::FightChoice> neutralFightChoice;
 	std::unique_ptr<PathfinderCache> pathfinderCache;
 public: // TODO: make private
 	void queueCommandEnhancement(CommandEnhancementOfferView offer, QueryID query,
@@ -248,7 +250,12 @@ public: // public interface for use by client via GAME->interface() access
 	void showInfoDialogAndWait(std::vector<Component> & components, const MetaString & text);
 	void showYesNoDialog(const std::string &text, CFunctionList<void()> onYes, CFunctionList<void()> onNo, const std::vector<std::shared_ptr<CComponent>> & components = std::vector<std::shared_ptr<CComponent>>());
 
-	void moveHero(const CGHeroInstance *h, const CGPath& path);
+	/// `choice` is the player's answer about a neutral army on this path, if there was a question.
+	void moveHero(const CGHeroInstance * h, const CGPath & path, const std::optional<neutralEncounter::FightChoice> & choice = std::nullopt);
+	/// Shows the neutral army that the hero is about to fight and moves on only if the player wants to.
+	void askBeforeNeutralFight(const CGHeroInstance & hero, const CGCreature & army);
+	/// Quick combat for a battle between these armies: the player's choice for it, or the general setting.
+	bool wantsQuickCombat(const CCreatureSet * army1, const CCreatureSet * army2) const;
 
 	void tryDigging(const CGHeroInstance *h);
 	void showShipyardDialogOrProblemPopup(const IShipyard *obj); //obj may be town or shipyard;
