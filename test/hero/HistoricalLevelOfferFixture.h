@@ -1,6 +1,7 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #pragma once
 #include "../server/LegacyEstatesCapture.h"
+#include "NewHorizonsHeroRulesFixture.h"
 
 namespace historicalLevelOffer
 {
@@ -25,6 +26,7 @@ inline JsonNode heroes()
 	auto rules = estatesTest::legacyEstatesHeroes();
 	rules["startingSkills"].Struct().erase("startingPerksPolicyVersion");
 	rules["startingSkills"].Struct().erase("startingPerkProfiles");
+	captureEarlierSkillGrowth(rules);
 	rules.setOverrideFlag(true);
 	return rules;
 }
