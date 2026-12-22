@@ -9,6 +9,12 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 
 ## Unreleased
 
+- **Every Order has its own look and sound in battle.** Charge, Focus Fire,
+  Riposte, Hold the Line, Brace, Feint, Vanguard and Second Wind used to borrow
+  the effects of spells such as Haste and Shield, so an Order could be mistaken
+  for a spell. Each now has a new animation and a new sound that nothing else
+  uses. Feint no longer makes your creatures play their Defend movement. Charge
+  and Feint face the enemy from either side of the field.
 - **Faster computer turns through less logging.** The game log no longer records
   every command and every step of the computer players, which took about a fifth
   of their turn and filled the log with tens of megabytes per game. The Bug

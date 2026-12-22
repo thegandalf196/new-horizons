@@ -23,6 +23,8 @@ Inspect native parchment/dark-status contrast, alpha, clipping and compact detai
 
 Force Lance selects the supplied transparent160×160 strike, impact, hold and release poses with a common tip anchor(110,138). Its compact strike/impact descriptor has four key-state frames; hold and release descriptors each expose one frame. This provisional selection does not establish smooth finished motion, state-lifecycle rendering, Final visual approval or playable acceptance. Focus Magic's separate blue-energy presentation and sound do not use these spear resources.
 
+The eight current Orders each have one battlefield animation, `NH_order_<order>.json`, and one sound, `Content/Sounds/nh_order_<order>.wav`. The table in `client/battle/BattleOrderPresentation.cpp` binds them. Charge and Feint face the enemy, so they have a `_mirrored` descriptor for the right-hand army that flips the same frames. `CI/check_order_effects.py` keeps these resources out of spells and other Orders. The art pack takes no sounds; `Mods/new-horizons/README.md` credits the recordings.
+
 ## Existing non-raster presentation contracts
 
 The creature encyclopedia shortcut reuses existing button art and resolved scoped identity, preserves the underlying creature window, and excludes ephemeral/Commander/special windows. Bounded Linux Pikeman evidence covers opening/closing and captured Rank/Initiative/Leadership; all custom/upgraded/pregame/Windows breadth is separate.
