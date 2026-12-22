@@ -60,11 +60,13 @@ The driver's `--trace` option logs the adventure decisions and every request.
 
 [`seat_bridge.py`](../../tools/tests/seat_bridge.py) starts a headless game with the bridge as red and owns the connection to it:
 
-    seat_bridge.py run --out RUN --snapshot BUILD --assets ORIGINAL_DATA --days 28 &
-    seat_client.py RUN/seat status
-    seat_client.py RUN/seat ask paths hero=12
-    seat_client.py RUN/seat do move hero=12 object=340 fight=true
-    seat_client.py RUN/seat do end_turn
+```sh
+seat_bridge.py run --out RUN --snapshot BUILD --assets ORIGINAL_DATA --days 28 &
+seat_client.py RUN/seat status
+seat_client.py RUN/seat ask paths hero=12
+seat_client.py RUN/seat do move hero=12 object=340 fight=true
+seat_client.py RUN/seat do end_turn
+```
 
 - **What the player sees.** `RUN/seat` holds only the socket and the transcript. An observation contains what the interface would show that player: explored land, count bands instead of exact numbers, no level of a rival hero. `RUN/private` holds the logs of all seats and must stay out of the player's reach. All reads that depend on visibility are in `AI/BridgeAI/Observation.cpp`; keep them there.
 - **Protocol.** One JSON object per line over a local socket. The game sends `hello`, then a `decision` for each turn or question, with the full observation once a day and otherwise a merge patch (RFC 7396). The controller sends `{"id":N,"cmd":...}` to act or `{"id":N,"ask":...}` to look something up. `seat_client.py SEAT help` lists both with their fields.
