@@ -81,7 +81,7 @@ protected:
 			{
 				if(offers[choice].selection.skillId == commandSkill && offers[choice].selection.perkId == perkId)
 				{
-					gameHandler->levelUpHero(hero, offers, choice, seed, false);
+					gameHandler->levelUpHero(hero, offers, choice, seed);
 					ASSERT_TRUE(hero->hasActivePerk(commandSkill, std::string(perkId)));
 					return;
 				}

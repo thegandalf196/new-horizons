@@ -107,7 +107,7 @@ protected:
 			for(size_t index = 0; index < offers.size(); ++index)
 				if(offers[index].selection.perkId == perk)
 				{
-					gameHandler->levelUpHero(attackerSideHero, offers, index, seed, false);
+					gameHandler->levelUpHero(attackerSideHero, offers, index, seed);
 					ASSERT_TRUE(attackerSideHero->hasActivePerk(newHorizonsTraining::SKILL, perk));
 					return;
 				}

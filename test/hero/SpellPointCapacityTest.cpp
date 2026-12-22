@@ -180,7 +180,7 @@ protected:
 				continue;
 
 			const auto choice = static_cast<size_t>(std::distance(offer.begin(), selected));
-			gameHandler->levelUpHero(hero, offer, choice, seed, false);
+			gameHandler->levelUpHero(hero, offer, choice, seed);
 			return hero->hasActivePerk(WISDOM_SKILL_ID, perkId);
 		}
 		return false;
@@ -218,7 +218,7 @@ protected:
 		if(wisdomId < 0)
 			return false;
 		const auto wisdom = SecondarySkill(wisdomId);
-		gameHandler->levelUpHero(hero, wisdom, false);
+		gameHandler->levelUpHero(hero, wisdom);
 		return hero->getSecSkillLevel(wisdom) == MasteryLevel::ADVANCED
 			&& selectWisdomPerkThroughLegalOffer(hero, advancedPerkId);
 	}
@@ -233,7 +233,7 @@ protected:
 		if(wisdomId < 0)
 			return false;
 		const auto wisdom = SecondarySkill(wisdomId);
-		gameHandler->levelUpHero(hero, wisdom, false);
+		gameHandler->levelUpHero(hero, wisdom);
 		return hero->getSecSkillLevel(wisdom) == MasteryLevel::EXPERT;
 	}
 
@@ -790,9 +790,9 @@ TEST_F(HighLoreCapacityTest, SageKnowledgeParticipatesInHighLoreAndCurrentWorldC
 	grantBuffer(attackerSideHero, 17);
 	ASSERT_NO_FATAL_FAILURE(activateDefaultIntelligence());
 	const SecondarySkill wisdom(SecondarySkill::decode(WISDOM_SKILL_ID));
-	gameHandler->levelUpHero(attackerSideHero, wisdom, false);
+	gameHandler->levelUpHero(attackerSideHero, wisdom);
 	ASSERT_TRUE(selectWisdomPerkThroughLegalOffer(attackerSideHero, SPELL_SCHOLAR_PERK_ID));
-	gameHandler->levelUpHero(attackerSideHero, wisdom, false);
+	gameHandler->levelUpHero(attackerSideHero, wisdom);
 	ASSERT_TRUE(selectWisdomPerkThroughLegalOffer(attackerSideHero, SAGE_PERK_ID));
 	attackerSideHero->level = 10;
 	EXPECT_EQ(attackerSideHero->getHighLoreManaBonus(), 45);
@@ -1619,9 +1619,9 @@ TEST_F(BottomlessMindCapacityTest, ActualAndraAddsFlatLevelCapacityWithoutRefill
 TEST_F(BottomlessMindCapacityTest, SageKnowledgeScalesWithIntelligenceWhileBottomlessMindRemainsFlat)
 {
 	const SecondarySkill wisdom(SecondarySkill::decode(WISDOM_SKILL_ID));
-	gameHandler->levelUpHero(attackerSideHero, wisdom, false);
+	gameHandler->levelUpHero(attackerSideHero, wisdom);
 	ASSERT_TRUE(selectWisdomPerkThroughLegalOffer(attackerSideHero, SPELL_SCHOLAR_PERK_ID));
-	gameHandler->levelUpHero(attackerSideHero, wisdom, false);
+	gameHandler->levelUpHero(attackerSideHero, wisdom);
 	ASSERT_TRUE(selectWisdomPerkThroughLegalOffer(attackerSideHero, SAGE_PERK_ID));
 	attackerSideHero->level = 20;
 	setKnowledge(attackerSideHero, 100);

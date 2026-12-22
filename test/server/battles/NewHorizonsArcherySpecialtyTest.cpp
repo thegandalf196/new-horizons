@@ -193,7 +193,7 @@ protected:
 				if(offers[index].selection.skillId == newHorizonsArchery::SKILL
 					&& offers[index].selection.perkId == newHorizonsArchery::POINT_BLANK_SHOT)
 				{
-					gameHandler->levelUpHero(attackerSideHero, offers, index, offerSeed, false);
+					gameHandler->levelUpHero(attackerSideHero, offers, index, offerSeed);
 					ASSERT_TRUE(newHorizonsArchery::hasPointBlankShot(attackerSideHero));
 					return;
 				}

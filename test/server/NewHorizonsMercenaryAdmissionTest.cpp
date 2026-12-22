@@ -304,7 +304,7 @@ protected:
 					continue;
 				if(offer[index].requiredRank != requiredRank)
 					return false;
-				handler.levelUpHero(candidate, offer, index, seed, false);
+				handler.levelUpHero(candidate, offer, index, seed);
 				return candidate->hasActivePerk(DIPLOMACY_SKILL, std::string(perkId));
 			}
 		}
@@ -321,7 +321,7 @@ protected:
 		const std::array<std::string_view, 3> perks = {basicPerk, advancedPerk, expertPerk};
 		for(int rank = 1; rank <= static_cast<int>(targetRank); ++rank)
 		{
-			gameHandler->levelUpHero(hero, skill, false);
+			gameHandler->levelUpHero(hero, skill);
 			ASSERT_EQ(hero->getSecSkillLevel(skill), rank);
 			if(!perks[static_cast<size_t>(rank - 1)].empty())
 				ASSERT_TRUE(selectOfferedPerk(*gameHandler, hero, perks[static_cast<size_t>(rank - 1)],

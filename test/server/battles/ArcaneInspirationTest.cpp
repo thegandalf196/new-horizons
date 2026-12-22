@@ -313,7 +313,7 @@ TEST_F(ArcaneInspirationBattleTest, SpellshockRequiresPositiveDirectEnemyHeroDam
 		for(size_t i = 0; i < offers.size(); ++i)
 			if(offers[i].selection.perkId == "new-horizons:warcasting.spellshock")
 			{
-				gameHandler->levelUpHero(attackerSideHero, offers, i, seed, false);
+				gameHandler->levelUpHero(attackerSideHero, offers, i, seed);
 				learned = true;
 				break;
 			}

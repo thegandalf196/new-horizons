@@ -167,7 +167,7 @@ protected:
 				for(size_t index = 0; index < offers.size(); ++index)
 					if(offers[index].selection.skillId == skillKey && offers[index].selection.perkId == perkKey)
 					{
-						gameHandler->levelUpHero(defenderSideHero, offers, index, seed, false);
+						gameHandler->levelUpHero(defenderSideHero, offers, index, seed);
 						accepted = true;
 						break;
 					}

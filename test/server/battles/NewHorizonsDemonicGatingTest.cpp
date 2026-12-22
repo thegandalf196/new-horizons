@@ -246,7 +246,7 @@ protected:
 			if(found == offers.end())
 				continue;
 			gameHandler->levelUpHero(attackerSideHero, offers,
-				static_cast<size_t>(std::distance(offers.begin(), found)), seed, false);
+				static_cast<size_t>(std::distance(offers.begin(), found)), seed);
 			ASSERT_TRUE(attackerSideHero->hasActivePerk("new-horizons:demonicGating", perk));
 			return;
 		}

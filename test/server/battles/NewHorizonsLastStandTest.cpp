@@ -106,7 +106,7 @@ protected:
 
 			ASSERT_EQ(selected->requiredRank, static_cast<int>(requiredRank));
 			gameHandler->levelUpHero(hero, offers,
-				static_cast<size_t>(std::distance(offers.begin(), selected)), seed, false);
+				static_cast<size_t>(std::distance(offers.begin(), selected)), seed);
 			ASSERT_TRUE(hero->hasActivePerk(std::string(armorerSkillId), std::string(perkId)));
 			return;
 		}

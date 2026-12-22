@@ -82,7 +82,7 @@ protected:
 				continue;
 			ASSERT_EQ(found->requiredRank, rank);
 			gameHandler->levelUpHero(attackerSideHero, offers,
-				static_cast<size_t>(std::distance(offers.begin(), found)), seed, false);
+				static_cast<size_t>(std::distance(offers.begin(), found)), seed);
 			ASSERT_TRUE(attackerSideHero->hasActivePerk(spellcraft, perk));
 			return;
 		}
@@ -99,9 +99,9 @@ protected:
 		// Real prerequisites, without Spell Penetration's independent 20%.
 		// Their numerical spell bonuses are included in each cast's raw value.
 		ASSERT_NO_FATAL_FAILURE(acquire("new-horizons:spellcraft.arcaneFocus", MasteryLevel::BASIC));
-		gameHandler->levelUpHero(attackerSideHero, skill, false);
+		gameHandler->levelUpHero(attackerSideHero, skill);
 		ASSERT_NO_FATAL_FAILURE(acquire("new-horizons:spellcraft.empowerSpell", MasteryLevel::ADVANCED));
-		gameHandler->levelUpHero(attackerSideHero, skill, false);
+		gameHandler->levelUpHero(attackerSideHero, skill);
 		ASSERT_NO_FATAL_FAILURE(acquire(formula, MasteryLevel::EXPERT));
 		ASSERT_FALSE(attackerSideHero->hasActivePerk(spellcraft, "new-horizons:spellcraft.spellPenetration"));
 		const int fireMagic = SecondarySkill::decode("new-horizons:fireMagic");

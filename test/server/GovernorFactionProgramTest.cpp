@@ -415,7 +415,7 @@ TEST_F(GovernorFactionProgramTest, AmplifierAttunementRaisesTheKingdomAmplifier)
 	ASSERT_GE(necromancyIndex, 0);
 	const SecondarySkill necromancy(necromancyIndex);
 	visitor->setSecSkillLevel(necromancy, MasteryLevel::NONE, ChangeValueMode::ABSOLUTE);
-	handler.levelUpHero(visitor, necromancy, false);
+	handler.levelUpHero(visitor, necromancy);
 	ASSERT_TRUE(visitor->usesNewHorizonsNecromancy());
 	map()->storeGovernorProjectRank(ProjectType::AMPLIFIER_ATTUNEMENT, town->id, 5);
 	// Without an Amplifier the program has nothing to raise.

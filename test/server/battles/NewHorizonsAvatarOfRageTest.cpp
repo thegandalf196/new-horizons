@@ -60,7 +60,7 @@ protected:
 			for(size_t choice = 0; choice < offers.size(); ++choice)
 				if(offers[choice].selection.skillId == SKILL && offers[choice].selection.perkId == id)
 				{
-					gameHandler->levelUpHero(attackerSideHero, offers, choice, seed, false);
+					gameHandler->levelUpHero(attackerSideHero, offers, choice, seed);
 					ASSERT_TRUE(attackerSideHero->hasActivePerk(std::string(SKILL), std::string(id)));
 					return;
 				}

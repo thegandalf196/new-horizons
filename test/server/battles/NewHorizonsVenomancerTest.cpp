@@ -170,7 +170,7 @@ protected:
 
 			ASSERT_EQ(selected->requiredRank, requiredRank);
 			const auto choice = static_cast<size_t>(std::distance(offers.begin(), selected));
-			gameHandler->levelUpHero(hero, offers, choice, seed, false);
+			gameHandler->levelUpHero(hero, offers, choice, seed);
 			ASSERT_TRUE(hero->hasActivePerk(std::string(skillId), std::string(perkId)));
 			return;
 		}

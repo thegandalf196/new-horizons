@@ -117,7 +117,7 @@ protected:
 					continue;
 				if(offer[index].requiredRank != requiredRank)
 					return false;
-				handler.levelUpHero(hero, offer, index, seed, false);
+				handler.levelUpHero(hero, offer, index, seed);
 				return true;
 			}
 		}
@@ -128,15 +128,15 @@ protected:
 	{
 		const auto skill = logisticsSkill();
 		handler.changeSecSkill(hero, skill, MasteryLevel::NONE, ChangeValueMode::ABSOLUTE);
-		handler.levelUpHero(hero, skill, false);
+		handler.levelUpHero(hero, skill);
 		ASSERT_EQ(hero->getPerkSkillRank(LOGISTICS_SKILL), MasteryLevel::BASIC);
 		ASSERT_TRUE(chooseOfferedPerk(handler, hero, SCOUTING_PERK, MasteryLevel::BASIC));
 
-		handler.levelUpHero(hero, skill, false);
+		handler.levelUpHero(hero, skill);
 		ASSERT_EQ(hero->getPerkSkillRank(LOGISTICS_SKILL), MasteryLevel::ADVANCED);
 		ASSERT_TRUE(chooseOfferedPerk(handler, hero, ROADMASTER_PERK, MasteryLevel::ADVANCED));
 
-		handler.levelUpHero(hero, skill, false);
+		handler.levelUpHero(hero, skill);
 		ASSERT_EQ(hero->getPerkSkillRank(LOGISTICS_SKILL), MasteryLevel::EXPERT);
 		ASSERT_TRUE(chooseOfferedPerk(handler, hero, MASTER_LOGISTICIAN, MasteryLevel::EXPERT));
 		ASSERT_TRUE(hero->hasActivePerk(LOGISTICS_SKILL, MASTER_LOGISTICIAN));

@@ -142,7 +142,7 @@ protected:
 		{
 			gameHandler->onAdvInterfaceReady(PlayerColor(0));
 			gameHandler->onAdvInterfaceReady(PlayerColor(1));
-			gameHandler->levelUpHero(attackerSideHero, SecondarySkill(necromancyIndex), false);
+			gameHandler->levelUpHero(attackerSideHero, SecondarySkill(necromancyIndex));
 			ASSERT_EQ(attackerSideHero->getSecSkillLevel(SecondarySkill(necromancyIndex)), MasteryLevel::ADVANCED);
 			acceptPerkThroughOffer(attackerSideHero, std::string(advancedPerkId), MasteryLevel::ADVANCED);
 			RecordProperty(advancedPerkId == newHorizonsNecromancy::DEATH_LORD_ID
@@ -187,7 +187,7 @@ protected:
 					continue;
 
 				ASSERT_EQ(offer[choice].requiredRank, requiredRank);
-				gameHandler->levelUpHero(hero, offer, choice, seed, false);
+				gameHandler->levelUpHero(hero, offer, choice, seed);
 				ASSERT_TRUE(hero->hasActivePerk(newHorizonsNecromancy::SKILL_ID,
 					perkId));
 				return;

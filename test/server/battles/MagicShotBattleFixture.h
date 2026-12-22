@@ -45,7 +45,7 @@ protected:
 			});
 			if(choice == offer.end())
 				continue;
-			gameHandler->levelUpHero(hero, offer, std::distance(offer.begin(), choice), offerSeed, false);
+			gameHandler->levelUpHero(hero, offer, std::distance(offer.begin(), choice), offerSeed);
 			ASSERT_TRUE(hero->hasActivePerk(luckSkill, id));
 			return;
 		}

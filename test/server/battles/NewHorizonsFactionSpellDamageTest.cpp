@@ -49,7 +49,7 @@ protected:
 			for(size_t i = 0; i < offers.size(); ++i)
 				if(offers[i].selection.skillId == skill && offers[i].selection.perkId == perk)
 				{
-					gameHandler->levelUpHero(attackerSideHero, offers, i, seed, false);
+					gameHandler->levelUpHero(attackerSideHero, offers, i, seed);
 					return;
 				}
 		}

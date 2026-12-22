@@ -103,7 +103,7 @@ protected:
 			});
 			if(choice == offer.end())
 				continue;
-			gameHandler->levelUpHero(attackerSideHero, offer, std::distance(offer.begin(), choice), seed, false);
+			gameHandler->levelUpHero(attackerSideHero, offer, std::distance(offer.begin(), choice), seed);
 			ASSERT_TRUE(attackerSideHero->hasActivePerk(skillId, id));
 			return;
 		}
@@ -115,11 +115,11 @@ protected:
 		startGame();
 		const auto skill = SecondarySkill(SecondarySkill::decode(skillId));
 		ASSERT_TRUE(attackerSideHero->getPerkState().canAdvanceSkillNormally(skillId, attackerSideHero->getSecSkillLevel(skill)));
-		gameHandler->levelUpHero(attackerSideHero, skill, false);
+		gameHandler->levelUpHero(attackerSideHero, skill);
 		ASSERT_EQ(attackerSideHero->getPerkSkillRank(skillId), MasteryLevel::BASIC);
 		ASSERT_NO_FATAL_FAILURE(acceptPerk("new-horizons:quartermaster.surgeon"));
 		ASSERT_TRUE(attackerSideHero->getPerkState().canAdvanceSkillNormally(skillId, attackerSideHero->getSecSkillLevel(skill)));
-		gameHandler->levelUpHero(attackerSideHero, skill, false);
+		gameHandler->levelUpHero(attackerSideHero, skill);
 		ASSERT_EQ(attackerSideHero->getPerkSkillRank(skillId), MasteryLevel::ADVANCED);
 		ASSERT_NO_FATAL_FAILURE(acceptPerk(medic ? medicId : "new-horizons:quartermaster.forager"));
 		EXPECT_EQ(attackerSideHero->hasActivePerk(skillId, medicId), medic);

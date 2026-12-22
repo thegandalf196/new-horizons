@@ -83,7 +83,7 @@ protected:
 			});
 			if(choice == offer.end())
 				continue;
-			gameHandler->levelUpHero(hero, offer, std::distance(offer.begin(), choice), seed, false);
+			gameHandler->levelUpHero(hero, offer, std::distance(offer.begin(), choice), seed);
 			ASSERT_TRUE(hero->hasActivePerk(skillId, id));
 			return;
 		}

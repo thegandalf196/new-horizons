@@ -156,7 +156,7 @@ protected:
 					continue;
 				if(offer[index].requiredRank != requiredRank)
 					return false;
-				handler.levelUpHero(hero, offer, index, seed, false);
+				handler.levelUpHero(hero, offer, index, seed);
 				return true;
 			}
 		}
@@ -174,12 +174,12 @@ protected:
 	void advanceToAdvancedEstates(CGameHandler & handler, CGHeroInstance * hero)
 	{
 		const auto estates = estatesSkill();
-		handler.levelUpHero(hero, estates, false);
+		handler.levelUpHero(hero, estates);
 		ASSERT_EQ(hero->getSecSkillLevel(estates), MasteryLevel::BASIC);
 		ASSERT_TRUE(selectOfferedPerk(handler, hero, TAX_COLLECTOR, MasteryLevel::BASIC));
 		ASSERT_TRUE(hero->hasActivePerk(ESTATES_SKILL, TAX_COLLECTOR));
 
-		handler.levelUpHero(hero, estates, false);
+		handler.levelUpHero(hero, estates);
 		ASSERT_EQ(hero->getSecSkillLevel(estates), MasteryLevel::ADVANCED);
 		ASSERT_TRUE(selectOfferedPerk(handler, hero, STEWARDSHIP, MasteryLevel::ADVANCED));
 		ASSERT_TRUE(hero->hasActivePerk(ESTATES_SKILL, STEWARDSHIP));
@@ -188,7 +188,7 @@ protected:
 	void advanceToExpertEstates(CGameHandler & handler, CGHeroInstance * hero)
 	{
 		const auto estates = estatesSkill();
-		handler.levelUpHero(hero, estates, false);
+		handler.levelUpHero(hero, estates);
 		ASSERT_EQ(hero->getSecSkillLevel(estates), MasteryLevel::EXPERT);
 	}
 

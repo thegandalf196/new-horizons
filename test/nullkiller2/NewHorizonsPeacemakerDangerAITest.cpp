@@ -94,9 +94,9 @@ protected:
 		handler = std::make_unique<CGameHandler>(*server, gameState());
 		gameState()->actingPlayers.insert(PLAYER);
 		const auto skill = SecondarySkill(SecondarySkill::decode(DIPLOMACY));
-		handler->levelUpHero(hero, skill, false);
+		handler->levelUpHero(hero, skill);
 		ASSERT_TRUE(selectPerk(PEACEMAKER, MasteryLevel::BASIC));
-		handler->levelUpHero(hero, skill, false);
+		handler->levelUpHero(hero, skill);
 		ASSERT_TRUE(selectPerk(TRIBUTE, MasteryLevel::ADVANCED));
 		neutral->agression = 10;
 		neutral->neverFlees = true;
@@ -114,7 +114,7 @@ protected:
 				if(offer[index].selection.skillId == DIPLOMACY && offer[index].selection.perkId == perk
 					&& offer[index].requiredRank == rank)
 				{
-					handler->levelUpHero(hero, offer, index, seed, false);
+					handler->levelUpHero(hero, offer, index, seed);
 					return hero->hasActivePerk(DIPLOMACY, perk);
 				}
 		}

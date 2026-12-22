@@ -128,7 +128,7 @@ protected:
 		gameState()->actingPlayers.insert(PLAYER);
 		for(int rank = 1; rank <= 3; ++rank)
 		{
-			handler->levelUpHero(hero, SecondarySkill(SecondarySkill::decode(newHorizonsDiplomacy::SKILL_ID)), false);
+			handler->levelUpHero(hero, SecondarySkill(SecondarySkill::decode(newHorizonsDiplomacy::SKILL_ID)));
 			if(rank == 1) select("new-horizons:diplomacy.envoy", MasteryLevel::BASIC);
 			if(rank == 2) select(selectPact ? newHorizonsDiplomacy::RECRUITMENT_PACT_ID : newHorizonsDiplomacy::COMMON_CAUSE_ID, MasteryLevel::ADVANCED);
 			if(rank == 3 && selectLegendary) select(newHorizonsDiplomacy::LEGENDARY_REPUTATION_ID, MasteryLevel::EXPERT);
@@ -145,7 +145,7 @@ protected:
 				if(offer[i].selection.skillId == newHorizonsDiplomacy::SKILL_ID && offer[i].selection.perkId == perk)
 				{
 					ASSERT_EQ(offer[i].requiredRank, rank);
-					handler->levelUpHero(hero, offer, i, seed, false);
+					handler->levelUpHero(hero, offer, i, seed);
 					ASSERT_TRUE(hero->hasActivePerk(newHorizonsDiplomacy::SKILL_ID, std::string(perk)));
 					return;
 				}

@@ -85,7 +85,7 @@ protected:
 			});
 			if(entry == offers.end())
 				continue;
-			handler.levelUpHero(hero, offers, std::distance(offers.begin(), entry), seed, false);
+			handler.levelUpHero(hero, offers, std::distance(offers.begin(), entry), seed);
 			ASSERT_TRUE(newHorizonsDiscipline::hasEspritDeCorps(hero));
 			return;
 		}
@@ -117,7 +117,7 @@ TEST_F(EspritDeCorpsArmySelectionTest, SelectedReceiverChangesBestArmyButSourceO
 	for(auto * hero : {receiver, source})
 	{
 		if(hero->getPerkSkillRank(newHorizonsDiscipline::SKILL) == MasteryLevel::NONE)
-			handler.levelUpHero(hero, discipline, false);
+			handler.levelUpHero(hero, discipline);
 		ASSERT_EQ(hero->getPerkSkillRank(newHorizonsDiscipline::SKILL), MasteryLevel::BASIC);
 		ASSERT_FALSE(newHorizonsDiscipline::hasEspritDeCorps(hero));
 		for(const auto & slot : hero->Slots())

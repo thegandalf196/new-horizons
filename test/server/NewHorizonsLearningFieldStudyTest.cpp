@@ -123,7 +123,7 @@ protected:
 					continue;
 				if(offer[index].requiredRank != requiredRank)
 					return false;
-				handler.levelUpHero(hero, offer, index, seed, false);
+				handler.levelUpHero(hero, offer, index, seed);
 				return true;
 			}
 		}
@@ -135,13 +135,13 @@ protected:
 		ASSERT_NE(hero, nullptr);
 		const auto learning = learningSkill();
 		gameHandler->changeSecSkill(hero, learning, MasteryLevel::NONE, ChangeValueMode::ABSOLUTE);
-		gameHandler->levelUpHero(hero, learning, false);
+		gameHandler->levelUpHero(hero, learning);
 		ASSERT_EQ(hero->getSecSkillLevel(learning), MasteryLevel::BASIC);
 		ASSERT_TRUE(selectOfferedPerk(*gameHandler, hero, LEARNING_MENTOR, MasteryLevel::BASIC))
 			<< "The legal Basic Learning offer must be accepted before advancing";
 		EXPECT_FALSE(hero->hasActivePerk(LEARNING_SKILL, FIELD_STUDY));
 
-		gameHandler->levelUpHero(hero, learning, false);
+		gameHandler->levelUpHero(hero, learning);
 		ASSERT_EQ(hero->getSecSkillLevel(learning), MasteryLevel::ADVANCED);
 		ASSERT_TRUE(selectOfferedPerk(*gameHandler, hero, FIELD_STUDY, MasteryLevel::ADVANCED))
 			<< "Field Study must appear only in a legal Advanced Learning offer";
@@ -153,9 +153,9 @@ protected:
 		ASSERT_NE(hero, nullptr);
 		const auto learning = learningSkill();
 		gameHandler->changeSecSkill(hero, learning, MasteryLevel::NONE, ChangeValueMode::ABSOLUTE);
-		gameHandler->levelUpHero(hero, learning, false);
+		gameHandler->levelUpHero(hero, learning);
 		ASSERT_TRUE(selectOfferedPerk(*gameHandler, hero, LEARNING_MENTOR, MasteryLevel::BASIC));
-		gameHandler->levelUpHero(hero, learning, false);
+		gameHandler->levelUpHero(hero, learning);
 		ASSERT_EQ(hero->getSecSkillLevel(learning), MasteryLevel::ADVANCED);
 		ASSERT_TRUE(selectOfferedPerk(*gameHandler, hero, LEARNING_CONNOISSEUR, MasteryLevel::ADVANCED));
 		EXPECT_FALSE(hero->hasActivePerk(LEARNING_SKILL, FIELD_STUDY));

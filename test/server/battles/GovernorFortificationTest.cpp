@@ -29,7 +29,7 @@ protected:
 		const auto found = std::ranges::find_if(choices,
 			[perk](const auto & entry) { return entry.selection.perkId == perk; });
 		ASSERT_NE(found, choices.end());
-		gameHandler->levelUpHero(defenderSideHero, choices, std::distance(choices.begin(), found), 0, false);
+		gameHandler->levelUpHero(defenderSideHero, choices, std::distance(choices.begin(), found), 0);
 		ASSERT_TRUE(defenderSideHero->hasActivePerk(skill, perk));
 	}
 

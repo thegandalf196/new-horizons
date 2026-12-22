@@ -150,7 +150,7 @@ protected:
 
 			ASSERT_EQ(selected->requiredRank, static_cast<int>(MasteryLevel::BASIC));
 			const auto choice = static_cast<size_t>(std::distance(offers.begin(), selected));
-			gameHandler->levelUpHero(hero, offers, choice, seed, false);
+			gameHandler->levelUpHero(hero, offers, choice, seed);
 			ASSERT_TRUE(hero->hasActivePerk(std::string(warcastingSkillId), std::string(spellwardPerkId)));
 			return;
 		}

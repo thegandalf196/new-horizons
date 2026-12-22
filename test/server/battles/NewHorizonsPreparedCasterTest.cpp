@@ -161,7 +161,7 @@ protected:
 				continue;
 
 			const auto choice = static_cast<size_t>(std::distance(offer.begin(), candidate));
-			gameHandler->levelUpHero(hero, offer, choice, seed, false);
+			gameHandler->levelUpHero(hero, offer, choice, seed);
 			return true;
 		}
 		return false;
@@ -728,7 +728,7 @@ TEST_F(NewHorizonsSpellFamiliarityTest, WizardSelectsSpellFamiliarityThroughTheN
 			continue;
 
 		const auto choice = static_cast<size_t>(std::distance(offer.begin(), prepared));
-		gameHandler->levelUpHero(attackerSideHero, offer, choice, seed, false);
+		gameHandler->levelUpHero(attackerSideHero, offer, choice, seed);
 		selectedThroughOffer = true;
 	}
 	ASSERT_TRUE(selectedThroughOffer) << "Spell Familiarity should be a legal Basic Wisdom perk offer";

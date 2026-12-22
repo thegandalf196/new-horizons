@@ -511,7 +511,7 @@ protected:
 
 			ASSERT_EQ(selected->requiredRank, static_cast<int>(MasteryLevel::BASIC));
 			const auto choice = static_cast<std::size_t>(std::distance(offer.begin(), selected));
-			gameHandler->levelUpHero(hero, offer, choice, seed, false);
+			gameHandler->levelUpHero(hero, offer, choice, seed);
 			ASSERT_TRUE(hero->hasActivePerk(shadowMagicSkillId, bloodDrinkerPerkId));
 			return;
 		}

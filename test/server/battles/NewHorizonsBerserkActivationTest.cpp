@@ -125,7 +125,7 @@ protected:
 				continue;
 
 			const auto choice = static_cast<size_t>(std::distance(offer.begin(), selected));
-			gameHandler->levelUpHero(hero, offer, choice, seed, false);
+			gameHandler->levelUpHero(hero, offer, choice, seed);
 			ASSERT_TRUE(hero->hasActivePerk(CHAOS_MAGIC_SKILL, FRENZIED_CURSE_PERK));
 			return;
 		}

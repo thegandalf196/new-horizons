@@ -1250,7 +1250,7 @@ TEST_F(NewHorizonsMagicStateTest, WizardCanChooseSpellFamiliarityFromTheBasicWis
 			continue;
 
 		const auto choice = static_cast<size_t>(std::distance(offer.begin(), spellFamiliarity));
-		gameHandler->levelUpHero(attackerSideHero, offer, choice, offerSeed, false);
+		gameHandler->levelUpHero(attackerSideHero, offer, choice, offerSeed);
 		selectedThroughOffer = true;
 	}
 	ASSERT_TRUE(selectedThroughOffer) << "Spell Familiarity should be a legal Basic Wisdom perk offer for a Wizard";

@@ -68,7 +68,7 @@ void HeroQueueSelectorTest::selectPerk(CGHeroInstance * hero, const std::string 
 		for(size_t index = 0; index < offers.size(); ++index)
 			if(offers[index].selection.skillId == skill && offers[index].selection.perkId == perk)
 			{
-				gameHandler->levelUpHero(hero, offers, index, offerSeed, false);
+				gameHandler->levelUpHero(hero, offers, index, offerSeed);
 				ASSERT_TRUE(hero->hasActivePerk(skill, perk));
 				return;
 			}
