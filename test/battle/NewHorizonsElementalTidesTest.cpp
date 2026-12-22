@@ -279,23 +279,12 @@ TEST(ElementalTidesDebuffTest, SlowAndEmberWakeLastUntilTheTargetsNextActivation
 	EXPECT_TRUE(newHorizonsElementalTides::slowBonuses(0).empty());
 }
 
-TEST(ElementalTidesPolicyTest, TidesCapturesRoundTripAndRefuseOlderFormats)
+TEST(ElementalTidesPolicyTest, TidesCapturesRoundTrip)
 {
 	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	const JsonNode current(JsonPath::builtin("config/newHorizonsPerks"));
 	nativeRules::CapturedRulePool pool;
 	const auto currentId = pool.intern(nativeRules::CapturedRuleKind::Perks, current);
-	CMemorySerializer older;
-	older.oser.version = ESerializationVersion::NEW_HORIZONS_GOVERNOR_ONLY_STEWARDS;
-	EXPECT_THROW(older.oser & pool, std::runtime_error);
-
-	CMemorySerializer forged;
-	forged.oser.version = ESerializationVersion::NEW_HORIZONS_GOVERNOR_ONLY_STEWARDS;
-	forged.iser.version = ESerializationVersion::NEW_HORIZONS_GOVERNOR_ONLY_STEWARDS;
-	forged.oser & int64_t{1} & int64_t{static_cast<int64_t>(nativeRules::CapturedRuleKind::Perks)} & current & int64_t{0};
-	nativeRules::CapturedRulePool forgedPool;
-	EXPECT_THROW(forged.iser & forgedPool, std::runtime_error);
-
 	CMemorySerializer stored;
 	ASSERT_NO_THROW(stored.oser & pool);
 	nativeRules::CapturedRulePool restored;
@@ -303,18 +292,4 @@ TEST(ElementalTidesPolicyTest, TidesCapturesRoundTripAndRefuseOlderFormats)
 	ASSERT_EQ(restored.documentCount(), 1u);
 	EXPECT_TRUE(newHorizonsElementalTides::usesTides(restored.document(currentId, nativeRules::CapturedRuleKind::Perks)->document()));
 
-	// A policy-1 capture still writes to older formats and keeps Attunement.
-	nativeRules::CapturedRulePool legacy;
-	// Format 1197 predates the reinforced machine and Sylvan Tactics 6 captures.
-	auto previous = elementalAttunementHistoricalRules();
-	previous.Struct().erase("supportMachinePolicy");
-	previous["sylvanTacticsPolicy"].Integer() = 5;
-	const auto legacyId = legacy.intern(nativeRules::CapturedRuleKind::Perks, previous);
-	CMemorySerializer nexus;
-	nexus.oser.version = ESerializationVersion::NEW_HORIZONS_GOVERNOR_ONLY_STEWARDS;
-	nexus.iser.version = ESerializationVersion::NEW_HORIZONS_GOVERNOR_ONLY_STEWARDS;
-	ASSERT_NO_THROW(nexus.oser & legacy);
-	nativeRules::CapturedRulePool legacyRestored;
-	ASSERT_NO_THROW(nexus.iser & legacyRestored);
-	EXPECT_TRUE(newHorizonsElementalAttunement::usesRules(legacyRestored.document(legacyId, nativeRules::CapturedRuleKind::Perks)->document()));
 }

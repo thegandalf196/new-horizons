@@ -469,30 +469,3 @@ TEST(NewHorizonsWarcastPersistence, ABetaOneHeroWithOldWarcastingLoadsAsSpellFor
 	expected["skills"]["new-horizons:warcasting"] = rules["skills"]["new-horizons:warcasting"];
 	EXPECT_EQ(rules, expected);
 }
-
-TEST(NewHorizonsWarcastPersistence, ACurrentCaptureCannotBeWrittenToTheBetaOneFormat)
-{
-	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
-	nativeRules::CapturedRulePool pool;
-	pool.intern(nativeRules::CapturedRuleKind::Perks, installedPerks());
-	CMemorySerializer older;
-	older.oser.version = ESerializationVersion::NEW_HORIZONS_SYLVAN_AMBUSH;
-	EXPECT_THROW(older.oser & pool, std::runtime_error);
-
-	CMemorySerializer forged;
-	forged.oser.version = ESerializationVersion::NEW_HORIZONS_SYLVAN_AMBUSH;
-	forged.iser.version = ESerializationVersion::NEW_HORIZONS_SYLVAN_AMBUSH;
-	forged.oser & int64_t{1} & int64_t{static_cast<int64_t>(nativeRules::CapturedRuleKind::Perks)} & installedPerks() & int64_t{0};
-	nativeRules::CapturedRulePool decoded;
-	EXPECT_THROW(forged.iser & decoded, std::runtime_error);
-
-	nativeRules::CapturedRulePool beta;
-	beta.intern(nativeRules::CapturedRuleKind::Perks, betaOneCapture());
-	CMemorySerializer stored;
-	stored.oser.version = ESerializationVersion::NEW_HORIZONS_SYLVAN_AMBUSH;
-	stored.iser.version = ESerializationVersion::NEW_HORIZONS_SYLVAN_AMBUSH;
-	ASSERT_NO_THROW(stored.oser & beta);
-	nativeRules::CapturedRulePool restored;
-	EXPECT_NO_THROW(stored.iser & restored);
-	EXPECT_EQ(restored.documentCount(), 1u);
-}

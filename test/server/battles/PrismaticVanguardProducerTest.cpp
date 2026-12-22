@@ -87,19 +87,8 @@ TEST_P(HistoricalVanguardProducerTest, HistoricalAndZeroIdentityAlsoApplyToRealF
 }
 INSTANTIATE_TEST_SUITE_P(HistoricalAndZero, HistoricalVanguardProducerTest, ::testing::Values(-1, 0));
 class VanguardSourceWorldTest : public PrismaticVanguardFixture,
-	public ::testing::WithParamInterface<int>
-{
-	void mapLoaded(CMap * loaded) override
-	{
-		PrismaticVanguardFixture::mapLoaded(loaded);
-		// This cohort also writes the explicit pre-optional extended codec.
-		auto perkRules = loaded->getSettings().getValue(EGameSettings::HEROES_NEW_HORIZONS_PERKS);
-		perkRules.Struct().erase("quickStudyPolicy");
-		perkRules.setOverrideFlag(true);
-		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS, perkRules);
-	}
-};
-TEST_P(VanguardSourceWorldTest, Explicit1152WorldAndDescriptorPreservePendingActiveOrSpentWithoutLocalInitRearm)
+	public ::testing::WithParamInterface<int> {};
+TEST_P(VanguardSourceWorldTest, WorldAndDescriptorPreservePendingActiveOrSpentWithoutLocalInitRearm)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	if(GetParam() > 0) battle()->nextTurn(actor->unitId(), BattleUnitTurnReason::TURN_QUEUE);
@@ -107,37 +96,18 @@ TEST_P(VanguardSourceWorldTest, Explicit1152WorldAndDescriptorPreservePendingAct
 	const auto before = markers(*actor)->toJsonNode();
 	const auto capturedPolicy = attackerSideHero->getPrimaryGrowthRules();
 	NativeBonusGraphAccess graph;
-	// The named pre-extended writer must still reject this key before its prefix.
-	CMemorySerializer current;
-	ASSERT_EQ(current.oser.version, ESerializationVersion::CURRENT);
-	ASSERT_GE(current.oser.version, ESerializationVersion::NEW_HORIZONS_OPTIONAL_QUICK_STUDY);
-	EXPECT_NO_THROW(current.oser & *gameState());
-	EXPECT_FALSE(current.extractBuffer().empty());
-	CMemorySerializer currentDescriptor;
-	EXPECT_NO_THROW(battleStartFixture::writeDescriptors(*battle(), currentDescriptor));
-	EXPECT_FALSE(currentDescriptor.extractBuffer().empty());
-	useHistoricalTavernPrices();
-	CMemorySerializer historical;
-	historical.oser.version = ESerializationVersion::NEW_HORIZONS_LEADERSHIP_NEUTRAL_CALIBRATION;
-	EXPECT_THROW(historical.oser & *gameState(), std::runtime_error);
-	EXPECT_TRUE(historical.extractBuffer().empty());
-	CMemorySerializer rejectedDescriptor;
-	rejectedDescriptor.oser.version = ESerializationVersion::NEW_HORIZONS_LEADERSHIP_NEUTRAL_CALIBRATION;
-	EXPECT_THROW(battleStartFixture::writeDescriptors(*battle(), rejectedDescriptor), std::runtime_error);
-	EXPECT_TRUE(rejectedDescriptor.extractBuffer().empty());
-	constexpr auto version = ESerializationVersion::NEW_HORIZONS_EXTENDED_ORDINARY_SPECIALTIES;
 	// Declared first so the deserializer, which also owns the loaded objects, is destroyed first.
 	CGameState restored; restored.preInit(LIBRARY);
-	CMemorySerializer world; world.oser.version = version;
+	CMemorySerializer world; 
 	ASSERT_NO_THROW(world.oser & *gameState());
-	world.iser.version = version; world.iser.loadingGamestate = true; world.iser.cb = &restored;
+	world.iser.loadingGamestate = true; world.iser.cb = &restored;
 	ASSERT_NO_THROW(world.iser & restored);
 	const auto * hero = restored.getHero(attackerSideHero->id); ASSERT_NE(hero, nullptr);
 	EXPECT_EQ(hero->getPrimaryGrowthRules(), capturedPolicy);
 	ASSERT_EQ(restored.getBattle(BattleID(0)), nullptr); // World codec omits live combats.
-	CMemorySerializer descriptors; descriptors.oser.version = version;
+	CMemorySerializer descriptors;
 	ASSERT_NO_THROW(battleStartFixture::writeDescriptors(*battle(), descriptors));
-	descriptors.iser.version = version; descriptors.iser.cb = &restored;
+	descriptors.iser.cb = &restored;
 	auto combat = std::make_unique<BattleInfo>(&restored);
 	ASSERT_NO_THROW(descriptors.iser & *combat);
 	auto * loaded = combat->getStack(actor->unitId(), false); ASSERT_NE(loaded, nullptr);

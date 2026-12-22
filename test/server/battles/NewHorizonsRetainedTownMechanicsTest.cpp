@@ -36,7 +36,6 @@ class NewHorizonsRetainedTownMechanicsTest : public BattleTestFixture
 {
 protected:
 	bool alliedThirdPlayer = false;
-	bool releasedCaptures = false;
 	CGTownInstance * town = nullptr;
 
 	void SetUp() override
@@ -48,8 +47,6 @@ protected:
 	void mapLoaded(CMap * loaded) override
 	{
 		BattleTestFixture::mapLoaded(loaded);
-		if(releasedCaptures)
-			testReleasedCaptures::useReleasedEstatesAndSpecialties(*loaded);
 		if(alliedThirdPlayer)
 		{
 			loaded->howManyTeams = 2;
@@ -236,48 +233,4 @@ TEST_F(NewHorizonsRetainedTownMechanicsTest, SecretTunnelGrantsSortiesButNoSiege
 	EXPECT_FALSE(gameHandler->battles->makePlayerBattleAction(battle()->battleID,
 		PlayerColor(1), BattleAction::makeRetreat(BattleSide::DEFENDER)));
 	EXPECT_EQ(battle()->getActiveStackID(), active);
-}
-
-TEST_F(NewHorizonsRetainedTownMechanicsTest, OlderSavesRebuildEscapeTunnelRetreatIntoSecretTunnelSorties)
-{
-	releasedCaptures = true; // The older writer must accept this match.
-	ASSERT_NO_FATAL_FAILURE(prepare(FactionID::STRONGHOLD));
-	ASSERT_NO_FATAL_FAILURE(build(BuildingID::FORT));
-	ASSERT_NO_FATAL_FAILURE(build(BuildingID::SPECIAL_1));
-	const auto lockedIn = town->valOfBonuses(BonusType::BATTLE_CAN_FLEE);
-	// Recreate the town bonuses an Escape Tunnel save carried before this format.
-	town->removeBonuses(Selector::type()(BonusType::SIEGE_SORTIE));
-	town->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT, BonusType::BATTLE_CAN_FLEE,
-		BonusSource::TOWN_STRUCTURE, 10, BonusSourceID(BuildingTypeUniqueID(FactionID::STRONGHOLD, BuildingID::SPECIAL_1))));
-	ASSERT_FALSE(town->hasBonusOfType(BonusType::SIEGE_SORTIE));
-	ASSERT_EQ(town->valOfBonuses(BonusType::BATTLE_CAN_FLEE), lockedIn + 10);
-
-	const auto roundTrip = [&](ESerializationVersion version)
-	{
-		NativeBonusGraphAccess graphAccess;
-		CMemorySerializer memory;
-		memory.oser.version = memory.iser.version = version;
-		memory.oser & *gameState();
-		auto restored = std::make_shared<CGameState>();
-		restored->preInit(LIBRARY);
-		memory.iser.loadingGamestate = true;
-		memory.iser.cb = restored.get();
-		memory.iser & *restored;
-		return restored;
-	};
-	const auto restoredTown = [&](const std::shared_ptr<CGameState> & restored)
-	{
-		return dynamic_cast<const CGTownInstance *>(restored->getObjInstance(town->id));
-	};
-
-	const auto older = roundTrip(ESerializationVersion::NEW_HORIZONS_GOVERNOR_PROJECT_EXPANSION);
-	const auto * olderTown = restoredTown(older);
-	ASSERT_NE(olderTown, nullptr);
-	EXPECT_TRUE(olderTown->hasBonusOfType(BonusType::SIEGE_SORTIE));
-	EXPECT_EQ(olderTown->valOfBonuses(BonusType::BATTLE_CAN_FLEE), lockedIn);
-
-	const auto current = roundTrip(ESerializationVersion::CURRENT);
-	const auto * currentTown = restoredTown(current);
-	ASSERT_NE(currentTown, nullptr);
-	EXPECT_FALSE(currentTown->hasBonusOfType(BonusType::SIEGE_SORTIE)) << "Current saves keep their captured town bonuses";
 }

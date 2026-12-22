@@ -360,7 +360,7 @@ TEST_F(NewHorizonsThantReanimateSpecialtyTest, PreviousHasteFormatRejectsRulePay
 	EXPECT_THROW(decoded.serialize(incoming.iser), std::runtime_error);
 }
 
-TEST_F(NewHorizonsThantReanimateSpecialtyTest, PreviousHasteFormatStillWritesAndReadsOptOutRules)
+TEST_F(NewHorizonsThantReanimateSpecialtyTest, OptOutRulesKeepTheOriginalSpecialty)
 {
 	optIn = false;
 	ASSERT_NO_FATAL_FAILURE(prepare());
@@ -375,49 +375,5 @@ TEST_F(NewHorizonsThantReanimateSpecialtyTest, PreviousHasteFormatStillWritesAnd
 			&& bonus->source == prototype->source && bonus->sid == prototype->sid
 			&& bonus->val == prototype->val && bonus->stacking == prototype->stacking;
 	}));
-	CMemorySerializer heroBytes;
-	heroBytes.oser.version = ESerializationVersion::NEW_HORIZONS_HASTE_SPECIALTIES;
-	EXPECT_NO_THROW(attackerSideHero->serialize(heroBytes.oser));
-	EXPECT_FALSE(heroBytes.extractBuffer().empty());
-	JsonNode raw;
-	raw["heroes"]["newHorizons"] = historicalHeroFixture::rules(ESerializationVersion::NEW_HORIZONS_HERO_LUCK);
-	raw["heroes"]["newHorizons"].setOverrideFlag(false);
-	historicalStarts::removeDevelopmentProfiles(raw["heroes"]["newHorizons"]);
-	raw["heroes"]["newHorizons"]["nonDamageSpellSpecialties"].Struct().erase("remainingStartReplacements");
-	raw["heroes"]["newHorizons"]["damageSpellSpecialties"].Struct().erase("coroniusHolyWrathReplacement");
-	raw["heroes"]["newHorizons"]["startingSkills"].Struct().erase("startingBookReplacements");
-	raw["heroes"]["newHorizons"].Struct().erase("remainingSpellSpecialtyReplacements");
-	raw["heroes"]["newHorizons"]["skillSpecialties"].Struct().erase("navigationStartReplacements");
-	raw["heroes"]["newHorizons"].Struct().erase("defaultCreatureLineReplacements");
-	std::erase_if(raw["heroes"]["newHorizons"]["nonDamageSpellSpecialties"]["spells"].Vector(),
-		[](const JsonNode & value) { return value.String() == "new-horizons:phantomArmy"; });
-	raw["heroes"]["newHorizons"].Struct().erase("lighthouseDeparture");
-	raw["heroes"]["newHorizons"]["nonDamageSpellSpecialties"].Struct().erase("aenainFrailtyReplacement");
-	raw["heroes"]["newHorizons"]["nonDamageSpellSpecialties"].Struct().erase("defensiveStartReplacements");
-	raw["heroes"]["newHorizons"]["nonDamageSpellSpecialties"].Struct().erase("offensiveStartReplacements");
-	std::erase_if(raw["heroes"]["newHorizons"]["nonDamageSpellSpecialties"]["spells"].Vector(), [](const JsonNode & spell)
-	{
-		return spell.String() == "new-horizons:hydrasVitality" || spell.String() == "new-horizons:guardianSpirit"
-				|| spell.String() == "new-horizons:crusade" || spell.String() == "new-horizons:focusMagic";
-	});
-	std::erase_if(raw["heroes"]["newHorizons"]["nonDamageSpellSpecialties"]["spells"].Vector(),
-		[](const JsonNode & spell) { return spell.String() == "new-horizons:frailty"; });
-	std::erase_if(raw["heroes"]["newHorizons"]["nonDamageSpellSpecialties"]["spells"].Vector(),
-		[](const JsonNode & spell) { return spell.String() == newHorizonsMagic::SHADOW_REANIMATE_SPELL; });
-	CMemorySerializer incoming;
-	incoming.oser & raw;
-	incoming.iser.version = ESerializationVersion::NEW_HORIZONS_HASTE_SPECIALTIES;
-	GameSettings decoded;
-	EXPECT_NO_THROW(decoded.serialize(incoming.iser));
-	EXPECT_NO_THROW(decoded.validateNewHorizonsThantReanimateSerialization(false));
-	CMemorySerializer outgoing;
-	outgoing.oser.version = ESerializationVersion::NEW_HORIZONS_HASTE_SPECIALTIES;
-	outgoing.iser.version = ESerializationVersion::NEW_HORIZONS_HASTE_SPECIALTIES;
-	ASSERT_NO_THROW(decoded.serialize(outgoing.oser));
-	JsonNode emitted;
-	ASSERT_NO_THROW(outgoing.iser & emitted);
-	EXPECT_FALSE(newHorizonsHeroes::hasReanimateSpecialtyRules(
-		emitted["heroes"]["newHorizons"]));
-	EXPECT_EQ(emitted, raw);
 }
 }

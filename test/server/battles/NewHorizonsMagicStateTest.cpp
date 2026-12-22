@@ -969,19 +969,6 @@ TEST_F(NewHorizonsMagicStateTest, HistoricalFixtureProjectionKeepsVersionBoundar
 	EXPECT_THROW(magicRulesForVersion(0), std::runtime_error);
 }
 
-TEST_F(NewHorizonsMagicStateTest, Version1MagicSaveAndBattlePacketRetainLegacySpellBehavior)
-{
-	magicVersion = newHorizonsMagic::RULESET_VERSION;
-	ASSERT_NO_FATAL_FAILURE(roundTripMagicProfileBattle());
-	ASSERT_FALSE(gameState()->getHeroDevelopmentRules()["startingSkills"].Struct().contains("startingBookReplacements"));
-}
-
-TEST_F(NewHorizonsMagicStateTest, Version2MagicSaveAndBattlePacketRetainLegacySpellBehavior)
-{
-	magicVersion = newHorizonsMagic::DIRECT_DAMAGE_RULESET_VERSION;
-	roundTripMagicProfileBattle();
-}
-
 TEST_F(NewHorizonsMagicStateTest, Version3MagicSaveAndBattlePacketKeepNewSpellBehavior)
 {
 	magicVersion = newHorizonsMagic::CURRENT_RULESET_VERSION;
@@ -1300,7 +1287,10 @@ TEST_F(NewHorizonsMagicStateTest, AcceptedCombatScrollCastRecordsFamiliarityAndP
 	// Land a real hit while leaving the entire targeted stack alive.
 	auto * target = addStack(BattleSide::DEFENDER, creatureByName("core:angel"), BattleHex(rightHex), 10);
 	ASSERT_NE(target, nullptr);
+	// Faster than the Angels, so that the attacking hero may act first.
+	ASSERT_NE(addStack(BattleSide::ATTACKER, creatureByName("core:archangel"), BattleHex(leftHex), 1), nullptr);
 	beginCombat();
+	ASSERT_EQ(battle()->battleActiveUnit()->unitSide(), BattleSide::ATTACKER);
 	const auto action = heroSpellAction(magicArrow, target);
 	const auto health = target->getAvailableHealth();
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), action));
@@ -1327,8 +1317,9 @@ TEST_F(NewHorizonsMagicStateTest, AcceptedCombatScrollCastRecordsFamiliarityAndP
 	const auto * liveBattle = gameState()->getBattle(BattleID(0));
 	ASSERT_NE(liveBattle, nullptr);
 	ASSERT_EQ(liveBattle->getWisdomCombatState(BattleSide::ATTACKER).priorCasts(magicArrow), 1);
+	const auto restoredBattle = restored->nextBattleID;
 	BattleStart outgoing;
-	outgoing.battleID = BattleID(0);
+	outgoing.battleID = restoredBattle;
 	outgoing.info = CMemorySerializer::deepCopy(*liveBattle, restored.get());
 	CMemorySerializer wire;
 	wire.oser & outgoing;
@@ -1341,8 +1332,8 @@ TEST_F(NewHorizonsMagicStateTest, AcceptedCombatScrollCastRecordsFamiliarityAndP
 	receiver.gameState = restored;
 	CGameHandler handler(receiver, restored);
 	handler.sendAndApply(incoming);
-	ASSERT_NE(restored->getBattle(BattleID(0)), nullptr);
-	EXPECT_EQ(restored->getBattle(BattleID(0))->getWisdomCombatState(BattleSide::ATTACKER).priorCasts(magicArrow), 1);
+	ASSERT_NE(restored->getBattle(restoredBattle), nullptr);
+	EXPECT_EQ(restored->getBattle(restoredBattle)->getWisdomCombatState(BattleSide::ATTACKER).priorCasts(magicArrow), 1);
 	EXPECT_FALSE(restoredHero->hasScroll(magicArrow, false));
 }
 

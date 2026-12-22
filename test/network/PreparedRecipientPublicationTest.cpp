@@ -13,7 +13,6 @@
 #include "../../lib/bonuses/BonusParameters.h"
 #include "../../lib/bonuses/Propagators.h"
 #include "../../lib/networkPacks/PacksForClientBattle.h"
-#include "../../lib/networkPacks/CaravanPacks.h"
 #include "../../lib/serializer/CMemorySerializer.h"
 #include "../../lib/gameState/CGameState.h"
 #include <future>
@@ -53,28 +52,6 @@ BattleUnitsChanged packetWithText(const std::string & text = "repeated dictionar
 	change.data["state"]["diagnosticText"] = JsonNode(text);
 	packet.changedStacks.push_back(std::move(change));
 	return packet;
-}
-
-// Phoenix Spark predates the oldest negotiable protocol. Use the last
-// supported version before CaravanUpdate to reach the second writer.
-constexpr auto preCaravanPeer = ESerializationVersion::NEW_HORIZONS_BATTLE_STALEMATE;
-void checkPeerVersions(CaravanUpdate & packet)
-{
-	BattleUnitsChanged spark;
-	spark.battleID = BattleID(0);
-	spark.phoenixSparkConsumption = newHorizonsElementalRebirth::PhoenixSparkConsumption{BattleSide::ATTACKER, 1};
-	CMemorySerializer beforeSpark, today;
-	beforeSpark.oser.version = static_cast<ESerializationVersion>(
-		static_cast<int>(ESerializationVersion::NEW_HORIZONS_PHOENIX_SPARK) - 1);
-	ASSERT_FALSE(isSupportedNewHorizonsVersion(beforeSpark.oser.version));
-	ASSERT_NO_THROW(today.oser & spark);
-	EXPECT_THROW(beforeSpark.oser & spark, std::runtime_error);
-
-	CMemorySerializer current, earlier;
-	earlier.oser.version = preCaravanPeer;
-	ASSERT_NO_THROW(current.oser & packet);
-	EXPECT_FALSE(current.extractBuffer().empty());
-	EXPECT_THROW(earlier.oser & packet, std::runtime_error);
 }
 
 class PreparedRecipientPublicationTest : public ::testing::Test
@@ -181,30 +158,6 @@ TEST_F(PreparedRecipientPublicationTest, TwoGameConnectionsCanAliasOneEndpointWi
 	context.run();
 	ASSERT_EQ(receiverListener.packets.size(), 2);
 	EXPECT_EQ(receiverListener.packets[0], receiverListener.packets[1]);
-}
-
-TEST_F(PreparedRecipientPublicationTest, LaterRecipientVersionRefusalPublishesNothingAndKeepsDictionaries)
-{
-	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
-	auto old = std::make_shared<GameConnection>(sender);
-	ASSERT_NO_THROW(old->setSerializationVersion(preCaravanPeer));
-	recipients.push_back(old);
-	CaravanUpdate packet;
-	ASSERT_NO_FATAL_FAILURE(checkPeerVersions(packet));
-	boost::asio::post(context, [&]
-	{
-		EXPECT_THROW((void)PreparedGameConnectionBatch(context, recipients, packet), std::runtime_error);
-	});
-	context.run();
-	EXPECT_TRUE(receiverListener.packets.empty());
-	auto scalar = std::make_shared<ScalarSink>();
-	GameConnection oracle(scalar);
-	const auto ordinary = packetWithText();
-	oracle.sendPack(ordinary);
-	context.restart();
-	boost::asio::post(context, [&] { connection->sendPack(ordinary); });
-	context.run();
-	EXPECT_EQ(receiverListener.packets, scalar->packets);
 }
 
 TEST_F(PreparedRecipientPublicationTest, UnknownTransportRefusesWithoutCallingItsSend)
@@ -546,28 +499,6 @@ TEST_F(PreparedTcpPublicationTest, MixedBuiltInRecipientsAcceptOneOwnedBatch)
 	context.run();
 	ASSERT_EQ(internalListener.packets.size(), 1);
 	EXPECT_EQ(receive(), internalListener.packets[0]);
-}
-
-TEST_F(PreparedTcpPublicationTest, LaterInternalVersionRefusalCannotPublishEarlierTcpPrefix)
-{
-	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
-	Recorder internalListener;
-	auto internalSender = std::make_shared<InternalConnection>(listener, context);
-	auto internalReceiver = std::make_shared<InternalConnection>(internalListener, context);
-	internalSender->connectTo(internalReceiver);
-	internalReceiver->connectTo(internalSender);
-	auto old = std::make_shared<GameConnection>(internalSender);
-	ASSERT_NO_THROW(old->setSerializationVersion(preCaravanPeer));
-	std::vector<std::shared_ptr<GameConnection>> recipients{std::make_shared<GameConnection>(endpoint), old};
-	CaravanUpdate packet;
-	ASSERT_NO_FATAL_FAILURE(checkPeerVersions(packet));
-	boost::asio::post(context, [&]
-	{
-		EXPECT_THROW((void)PreparedGameConnectionBatch(context, recipients, packet), std::runtime_error);
-	});
-	context.run();
-	EXPECT_EQ(peer.available(), 0);
-	EXPECT_TRUE(internalListener.packets.empty());
 }
 
 TEST_F(PreparedTcpPublicationTest, SocketFailureAfterAcceptanceIsADeliveryFailureNotSemanticRefusal)

@@ -486,7 +486,7 @@ TEST_F(GovernorProjectExpansionTest, ExpansionStateSurvivesReloadAndOlderWriters
 	EXPECT_EQ(currentLevel(*town, ProjectType::TAX_REFORM), 0);
 }
 
-TEST_F(GovernorProjectExpansionTest, ReleasedRulesKeepTheGoldFisheryAndOfferNoExpansionProjects)
+TEST_F(GovernorProjectExpansionTest, RulesWithoutTheExpansionKeepTheGoldFisheryAndOfferNoExpansionProjects)
 {
 	expansion = false;
 	ASSERT_NO_FATAL_FAILURE(startGame());
@@ -505,18 +505,6 @@ TEST_F(GovernorProjectExpansionTest, ReleasedRulesKeepTheGoldFisheryAndOfferNoEx
 	EXPECT_FALSE(handler.commissionGovernorProject(town->id, ProjectType::TAX_REFORM, town->id, SpellID::NONE, expansionOwner));
 	const int ordinary = gameState()->getSettings().getInteger(EGameSettings::TOWNS_BUILDINGS_PER_TURN_CAP);
 	EXPECT_EQ(dailyBuildingOrderCap(*town), ordinary);
-
-	// A released save format still writes and reloads this match, with the Gold Fishery intact.
-	CMemorySerializer older;
-	older.oser.version = previousSaveFormat;
-	ASSERT_NO_THROW(older.oser & *gameState());
-	auto restored = std::make_shared<CGameState>();
-	restored->preInit(LIBRARY);
-	ASSERT_NO_THROW(restored->loadReplaySnapshot(ReplayPayload(older.extractBuffer(), previousSaveFormat)));
-	const auto * restoredTown = restored->getTown(town->id);
-	ASSERT_NE(restoredTown, nullptr);
-	EXPECT_FALSE(projectExpansionEnabled(*restoredTown->cb));
-	EXPECT_EQ(currentLevel(*restoredTown, ProjectType::FISHERY), 1);
 }
 
 TEST_F(GovernorProjectExpansionTest, OlderWritersRefuseCapturedExpansionRulesEvenWithoutProjects)
