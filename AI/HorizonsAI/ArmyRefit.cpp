@@ -1,9 +1,12 @@
 /* Part of New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "ArmyRefit.h"
+#include "RewardRows.h"
+#include <map>
 #include "../../lib/CCreatureHandler.h"
 #include "../../lib/callback/CCallback.h"
 #include "../../lib/entities/hero/HardLeadershipAdmission.h"
+#include "../../lib/gameState/UpgradeInfo.h"
 #include "../../lib/entities/hero/NewHorizonsLeadership.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
 #include "../../lib/mapObjects/CGTownInstance.h"
@@ -66,6 +69,16 @@ std::vector<Refit> planRefits(CCallback & cb, const CGTownInstance & town, const
 	auto budget = cb.getResourceAmount();
 	budget[GameResID::GOLD] = std::max(0, budget[GameResID::GOLD] - reserve);
 	std::set<SlotID> settled;
+	// The slots are filled one after another, and most supplies are asked about for each of them again.
+	std::map<std::pair<CreatureID,int64_t>,double> strengths;
+	const auto strengthOf = [&](CreatureID creature, int64_t count)
+	{
+		const auto [known, added] = strengths.try_emplace({creature, count}, 0);
+		if(added)
+			known->second = stackStrength(hero, creature, count);
+		return known->second;
+	};
+	std::map<std::pair<CreatureID,int>,int> affordable; // until the budget changes
 	while(settled.size() < GameConstants::ARMY_SIZE)
 	{
 		// An empty slot is filled first; without one the weakest stack makes room.
@@ -77,7 +90,7 @@ std::vector<Refit> planRefits(CCallback & cb, const CGTownInstance & town, const
 			if(settled.contains(slot))
 				continue;
 			const auto stack = std::ranges::find(army, slot, &newHorizonsHeroes::RecruitmentSlot::slot);
-			const double strength = stack == army.end() ? 0 : stackStrength(hero, stack->creature, stack->count);
+			const double strength = stack == army.end() ? 0 : strengthOf(stack->creature, stack->count);
 			if(strength < present)
 			{
 				present = strength;
@@ -92,13 +105,19 @@ std::vector<Refit> planRefits(CCallback & cb, const CGTownInstance & town, const
 		Supply * source = nullptr;
 		for(auto & supply : supplies)
 		{
-			int64_t count = supply.garrison ? supply.count
-				: town.getRecruitmentAmount(supply.creature, budget, supply.count, &hero);
+			int64_t count = supply.count;
+			if(!supply.garrison)
+			{
+				const auto [known, added] = affordable.try_emplace({supply.creature, supply.count}, 0);
+				if(added)
+					known->second = town.getRecruitmentAmount(supply.creature, budget, supply.count, &hero);
+				count = known->second;
+			}
 			if(capped)
 				count = std::min(count, hard::maximum(hero, supply.creature, others));
 			if(count <= 0)
 				continue;
-			const double strength = stackStrength(hero, supply.creature, count);
+			const double strength = strengthOf(supply.creature, count);
 			if(strength > worthwhile * present && strength - present > best.gain)
 			{
 				best = {target, present > 0, supply.creature, static_cast<int>(count), supply.garrison, supply.row, strength - present};
@@ -113,7 +132,10 @@ std::vector<Refit> planRefits(CCallback & cb, const CGTownInstance & town, const
 		else
 			source->count -= best.count;
 		if(!best.garrison)
+		{
 			budget -= town.getRecruitmentCost(best.creature) * best.count;
+			affordable.clear();
+		}
 		army = others;
 		army.push_back({target, best.creature, best.count});
 		settled.insert(target);
@@ -181,6 +203,52 @@ bool refitVisitor(CCallback & cb, const CGTownInstance & town, std::set<std::pai
 		cb.swapCreatures(&town, hero, *next.garrison, next.slot);
 	else
 		cb.splitStack(&town, hero, *next.garrison, next.slot, next.count);
+	return true;
+}
+
+std::optional<Upgrade> planUpgrade(CCallback & cb, const CGTownInstance & town, int reserve)
+{
+	const auto * hero = town.getVisitingHero();
+	// The slots of a Command army are assigned by their own planner.
+	if(!hero || hero->getOwner() != town.getOwner() || hero->getArmyCommand())
+		return std::nullopt;
+	auto budget = cb.getResourceAmount();
+	budget[GameResID::GOLD] = std::max(0, budget[GameResID::GOLD] - reserve);
+	const double goldWorth = adventureSettings().heroes.goldWorth;
+	std::optional<Upgrade> best;
+	for(const auto & [slot, stack] : hero->Slots())
+	{
+		const int count = stack->getCount();
+		UpgradeInfo offer(stack->getCreatureID());
+		cb.fillUpgradeInfo(hero, slot, offer);
+		for(const auto creature : offer.getAvailableUpgrades())
+		{
+			const auto price = offer.getUpgradeCostsFor(creature) * count;
+			const double gain = stackStrength(*hero, creature, count) - stackStrength(*hero, stack->getCreatureID(), count) - goldWorth * price[GameResID::GOLD];
+			if(gain <= (best ? best->gain : 0) || !budget.canAfford(price))
+				continue;
+			if(hard::active(*hero))
+			{
+				auto others = hard::slotsOf(*hero);
+				std::erase_if(others, [target = slot](const auto & other) { return other.slot == target; });
+				if(hard::maximum(*hero, creature, others) < count)
+					continue;
+			}
+			best = Upgrade{slot, creature, gain};
+		}
+	}
+	return best;
+}
+
+bool upgradeVisitor(CCallback & cb, const CGTownInstance & town, std::set<std::pair<ObjectInstanceID,int>> & attempts, int reserve)
+{
+	const auto upgrade = planUpgrade(cb, town, reserve);
+	if(!upgrade || !attempts.emplace(town.getVisitingHero()->id, -5000 - upgrade->slot.getNum()).second)
+		return false;
+	const auto * hero = town.getVisitingHero();
+	logAi->debug("HorizonsAI hero %d upgrades %d of creature %d to %d, worth %.0f", hero->id.getNum(), hero->getStackCount(upgrade->slot),
+		hero->getStack(upgrade->slot).getCreatureID().getNum(), upgrade->creature.getNum(), upgrade->gain);
+	cb.upgradeCreature(hero, upgrade->slot, upgrade->creature); // Its answer says nothing: wait for the server like any other command.
 	return true;
 }
 }

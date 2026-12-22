@@ -44,4 +44,15 @@ public:
 };
 /// Sends the next command of the best exchange for the hero visiting `town`.
 bool refitVisitor(CCallback & cb, const CGTownInstance & town, std::set<std::pair<ObjectInstanceID,int>> & attempts, int reserve);
+
+struct Upgrade
+{
+	SlotID slot;
+	CreatureID creature;
+	double gain = 0; ///< strength the stack gains beyond what its price would buy elsewhere
+};
+/// The stack of the hero visiting `town` that gains most from an upgrade there: one the hero may still lead
+/// in full, paid from the gold above the reserve and worth it at `goldWorth`.
+DLL_LINKAGE std::optional<Upgrade> planUpgrade(CCallback & cb, const CGTownInstance & town, int reserve);
+bool upgradeVisitor(CCallback & cb, const CGTownInstance & town, std::set<std::pair<ObjectInstanceID,int>> & attempts, int reserve);
 }

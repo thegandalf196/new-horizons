@@ -66,6 +66,8 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 - **Computer players wage war more carefully and more often.** They attack the
   town of a weak neighbour or a hero that threatens their own, keep collectors
   further away from strong armies, and flee from a battle they cannot win.
+- **Computer players upgrade their troops.** A hero that visits a town with the
+  upgraded dwelling now has its older creatures upgraded there.
 - **Computer players build boats.** When land or a town lies across the water,
   they order a boat at a shipyard, sail there and pick up what floats by.
 - **Computer heroes grow faster.** They seek out the experience of guards they

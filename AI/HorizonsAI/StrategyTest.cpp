@@ -325,6 +325,32 @@ TEST_F(HorizonsCappedRefit, aGarrisonTheHeroMayNotLeadIsNotSwapped)
 	EXPECT_TRUE(horizons::canSwapGarrisonHero(*cb, *town));
 }
 
+TEST_F(HorizonsCappedRefit, theVisitorsTroopsAreUpgradedWhereItsTownTrainsBetterOnes)
+{
+	const auto pikeman = CreatureID(CreatureID::decode("core:pikeman"));
+	const auto halberdier = CreatureID(CreatureID::decode("core:halberdier"));
+	TinyH3M::TinyH3MBuilder scenario(EMapFormat::SOD);
+	scenario.size(36, false).playerActive(player)
+		.town({15, 15, 0}, FactionID::CASTLE, player).townGarrison({})
+		.hero({15, 15, 0}, HeroTypeID(0), player).heroGarrison({{pikeman, 10}});
+	startWithMap(std::move(scenario));
+	revealMap(player);
+	auto * hero = findHeroByOwner(player);
+	auto * town = findFirst<CGTownInstance>();
+	ASSERT_TRUE(hero && town);
+	if(!town->getVisitingHero()) town->setVisitingHero(hero);
+	grantResources(player, GameResID::GOLD, 10000);
+	const auto cb = makeCallback(player);
+	town->addBuilding(BuildingID::DWELL_LVL_1);
+	EXPECT_FALSE(horizons::planUpgrade(*cb, *town, 0)) << "the barracks train nothing better";
+	town->addBuilding(BuildingID::DWELL_LVL_1_UP);
+	town->creatures.at(0).second.push_back(halberdier);
+	const auto upgrade = horizons::planUpgrade(*cb, *town, 0);
+	ASSERT_TRUE(upgrade);
+	EXPECT_EQ(upgrade->creature, halberdier);
+	EXPECT_FALSE(horizons::planUpgrade(*cb, *town, cb->getResourceAmount(GameResID::GOLD))) << "all of the gold is spoken for";
+}
+
 /// A strait cuts the map in two; the town on the far side is in sight.
 class HorizonsVoyage : public HorizonsStrategy
 {

@@ -420,7 +420,7 @@ bool developTowns(CCallback & cb, std::set<std::pair<ObjectInstanceID,int>> & at
 		const CArmedInstance * destination = town->getVisitingHero();
 		if(!destination) destination = town->getUpperArmy();
 		if(destination && recruitAt(cb,*town,*destination,attempts,-1,troopReserve)) return true;
-		if(refitVisitor(cb,*town,attempts,troopReserve)) return true;
+		if(refitVisitor(cb,*town,attempts,troopReserve) || upgradeVisitor(cb,*town,attempts,troopReserve)) return true;
 		if(const auto * visitor = town->getVisitingHero(); visitor && visitor->getOwner() == town->getOwner()
 			&& buySupportMachine(cb, *town, *visitor, attempts, reserve)) return true;
 	}
