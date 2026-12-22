@@ -123,6 +123,8 @@ class CHeroList	: public CList
 
 		std::shared_ptr<CIntObject> genSelection() override;
 		void update();
+		/// On a portrait that shows waiting choices, opens the oldest one.
+		void clickPressed(const Point & cursorPosition) override;
 		void select(bool on) override;
 		void open() override;
 		void showTooltip() override;

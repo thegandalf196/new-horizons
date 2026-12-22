@@ -133,9 +133,10 @@ open in 0.94.3 or earlier versions.
   once. The window for the Skill or perk still opens by itself, as soon as it is
   your turn and nothing else is going on. Escape or Cancel closes it without
   choosing. The choice then waits on the hero, and the window does not come back
-  by itself for that level. A small number on the hero's portrait counts the
-  choices that wait: click it to make the oldest one. It shows in the hero list on
-  the map, the hero window and the kingdom overview. You can end the turn, fight,
+  by itself for that level. A golden arrow with a number on the hero's
+  portrait counts the choices that wait: click the portrait to make the oldest
+  one. It shows in the hero list on the map, the hero window and the kingdom
+  overview. You can end the turn, fight,
   save and load meanwhile. The offers of a level stay the same whenever you open
   them, and a Connoisseur reroll stays used. The choices of a Mastery, a Command improvement and a commander's level
   wait in the same way.

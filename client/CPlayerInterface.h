@@ -96,7 +96,8 @@ public: // TODO: make private
 	void heroChoicePending(const CGHeroInstance * hero) override;
 	void heroChoicesChanged(const CGHeroInstance * hero) override;
 	/// Opens the hero's oldest unanswered choice on the player's demand.
-	void openHeroChoice(const CGHeroInstance * hero);
+	/// Returns false if the hero has nothing to choose, or no window can open now.
+	bool openHeroChoice(const CGHeroInstance * hero);
 	/// Closes the window of an open choice. It does not open by itself again.
 	void postponeHeroChoice(QueryID id);
 	std::unique_ptr<ArtifactsUIController> artifactController;

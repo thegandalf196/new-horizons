@@ -68,10 +68,12 @@ void CPlayerInterface::showNewHeroChoice()
 			return;
 }
 
-void CPlayerInterface::openHeroChoice(const CGHeroInstance * hero)
+bool CPlayerInterface::openHeroChoice(const CGHeroInstance * hero)
 {
-	if(hero->getOwner() == playerID && canShowHeroChoice())
-		presentHeroChoice(*this, *hero);
+	if(hero->getOwner() != playerID || !canShowHeroChoice() || !canAnswerHeroChoice(*hero))
+		return false;
+	presentHeroChoice(*this, *hero);
+	return true;
 }
 
 void CPlayerInterface::postponeHeroChoice(QueryID id)
