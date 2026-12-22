@@ -14,7 +14,8 @@
 
 /// Side-owned combat state. Accepted eligible casts receive a stable token,
 /// but the first actual qualifying injury chooses the winning cast. Its later
-/// hits, targets and delayed effects keep the same entitlement.
+/// hits and targets keep the same entitlement. What the cast leaves behind
+/// (hazards, ticks, echoes) neither claims nor has it.
 struct DLL_LINKAGE OverwhelmingFormulaState
 {
 	using CastToken = uint64_t;
@@ -50,6 +51,13 @@ struct DLL_LINKAGE OverwhelmingFormulaState
 	{
 		return isValid() && token != INVALID_CAST_TOKEN && token <= lastCandidateCastToken
 			&& (winningCastToken == INVALID_CAST_TOKEN || winningCastToken == token);
+	}
+
+	/// Whether a cast nobody has accepted yet would penetrate: the forecast's question.
+	bool canNextCastPenetrate() const
+	{
+		auto next = *this;
+		return next.canPenetrate(next.registerAcceptedEligibleCast());
 	}
 
 	/// Called after authoritative injury, using the target's current MDR at

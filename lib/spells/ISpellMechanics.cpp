@@ -1054,6 +1054,14 @@ void BaseMechanics::registerOverwhelmingFormulaCast(ServerCallback * server)
 	overwhelmingFormulaToken = token;
 }
 
+bool BaseMechanics::carriesOverwhelmingFormula() const
+{
+	if(!overwhelmingFormulaEligible || !isGenuineHeroCast() || isRunicReflectionShare() || !cb || !cb->getBattle())
+		return false;
+	const auto & state = cb->getBattle()->getOverwhelmingFormulaState(casterSide);
+	return overwhelmingFormulaToken != 0 ? state.canPenetrate(overwhelmingFormulaToken) : state.canNextCastPenetrate();
+}
+
 
 int64_t Mechanics::adjustDirectCreatureActivationDamage(const int64_t damage) const
 {

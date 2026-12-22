@@ -70,7 +70,6 @@
 #include "../../lib/spells/ISpellMechanics.h"
 #include "../../lib/spells/NewHorizonsMagic.h"
 #include "../../lib/spells/NewHorizonsDivineRetribution.h"
-#include "../../lib/spells/NewHorizonsOverwhelmingFormula.h"
 #include "../../lib/spells/ObstacleCasterProxy.h"
 #include "../../lib/spells/CSpell.h"
 #include "../../lib/battle/CObstacleInstance.h"

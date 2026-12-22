@@ -11,6 +11,7 @@
 #include "../../../lib/GameConstants.h"
 #include "../../../lib/battle/CPlayerBattleCallback.h"
 #include "../../../lib/battle/CObstacleInstance.h"
+#include "../../../lib/battle/NewHorizonsPlague.h"
 #include "../../../lib/bonuses/Bonus.h"
 #include "../../../lib/modding/CModHandler.h"
 #include "../../../lib/spells/CSpell.h"
@@ -213,32 +214,29 @@ protected:
 		event.cast(gameHandler->spellEnv.get(), aim);
 	}
 
-	void checkHazardFriendlyThenHostile(SpellID spell)
+	/// Only a direct cast has the perk: what a hazard deals later neither uses it up nor gains from it.
+	void checkHazardLeavesThePerkAlone(SpellID spell)
 	{
 		ASSERT_NO_FATAL_FAILURE(prepare());
 		const auto obstacle = createHazard(spell);
 		ASSERT_NE(obstacle, nullptr);
 		ASSERT_TRUE(obstacle->damageSnapshot);
-		const auto identity = spells::capturedOverwhelmingFormula(obstacle->capturedMdrPenetration);
-		ASSERT_TRUE(identity.has_value());
-		EXPECT_EQ(identity->side, side);
-		EXPECT_EQ(identity->token, 1u);
-		EXPECT_EQ(battle()->getOverwhelmingFormulaState(side).lastCandidateCastToken, identity->token);
-		EXPECT_EQ(battle()->getOverwhelmingFormulaState(side).winningCastToken, 0u);
-		// Defense is installed AFTER creation: the stored payload is identity,
-		// not a snapshot of a particular target's reduction.
+		// Magic Resistance is installed AFTER creation: the trigger meets the current one.
 		actor->addNewBonus(reduction(50));
 		target->addNewBonus(reduction(80));
-		const auto friendlyBefore = actor->getAvailableHealth();
-		ASSERT_NO_FATAL_FAILURE(trigger(*obstacle, actor));
-		EXPECT_EQ(friendlyBefore - actor->getAvailableHealth(), obstacle->minimalDamage * 50 / 100);
-		EXPECT_EQ(battle()->getOverwhelmingFormulaState(side).winningCastToken, 0u);
-		const auto hostileBefore = target->getAvailableHealth();
-		ASSERT_NO_FATAL_FAILURE(trigger(*obstacle, target));
-		EXPECT_EQ(hostileBefore - target->getAvailableHealth(), obstacle->minimalDamage * 65 / 100);
-		EXPECT_EQ(battle()->getOverwhelmingFormulaState(side).winningCastToken, identity->token);
-		EXPECT_EQ(battle()->getOverwhelmingFormulaState(side).lastCandidateCastToken, identity->token)
-			<< "PASSIVE damage uses the creation token, not another registered Hero cast";
+		for(auto * victim : {actor, target})
+		{
+			const auto before = victim->getAvailableHealth();
+			ASSERT_NO_FATAL_FAILURE(trigger(*obstacle, victim));
+			EXPECT_EQ(before - victim->getAvailableHealth(), obstacle->minimalDamage * 50 / 100);
+			EXPECT_EQ(battle()->getOverwhelmingFormulaState(side).winningCastToken, 0u);
+		}
+		nextHeroAction();
+		const auto raw = rawDamage(SpellID::MAGIC_ARROW);
+		const auto before = target->getAvailableHealth();
+		ASSERT_TRUE(cast(SpellID::MAGIC_ARROW, target));
+		EXPECT_EQ(before - target->getAvailableHealth(), raw * 65 / 100) << "The first direct cast still has the perk";
+		EXPECT_NE(battle()->getOverwhelmingFormulaState(side).winningCastToken, 0u);
 	}
 
 	void checkDirectCastPreemptsPendingHazard(SpellID spell)
@@ -246,8 +244,6 @@ protected:
 		ASSERT_NO_FATAL_FAILURE(prepare());
 		const auto obstacle = createHazard(spell);
 		ASSERT_NE(obstacle, nullptr);
-		const auto identity = spells::capturedOverwhelmingFormula(obstacle->capturedMdrPenetration);
-		ASSERT_TRUE(identity.has_value());
 		EXPECT_EQ(battle()->getOverwhelmingFormulaState(side).winningCastToken, 0u);
 		target->addNewBonus(reduction(50));
 		nextHeroAction();
@@ -256,26 +252,17 @@ protected:
 		ASSERT_TRUE(cast(SpellID::MAGIC_ARROW, target));
 		EXPECT_EQ(directBefore - target->getAvailableHealth(), raw * 65 / 100);
 		const auto winner = battle()->getOverwhelmingFormulaState(side);
-		EXPECT_EQ(winner.winningCastToken, 2u);
-		EXPECT_NE(winner.winningCastToken, identity->token);
+		EXPECT_NE(winner.winningCastToken, 0u);
 		const auto triggerBefore = target->getAvailableHealth();
 		ASSERT_NO_FATAL_FAILURE(trigger(*obstacle, target));
 		EXPECT_EQ(triggerBefore - target->getAvailableHealth(), obstacle->minimalDamage * 50 / 100);
 		EXPECT_EQ(battle()->getOverwhelmingFormulaState(side), winner);
 	}
 
-	void checkDetachedHazard(SpellID spell)
+	int64_t forecast(SpellID spell, const CStack * victim) const
 	{
-		ASSERT_NO_FATAL_FAILURE(prepare());
-		const auto obstacle = createHazard(spell);
-		ASSERT_NE(obstacle, nullptr);
-		const auto pending = battle()->getOverwhelmingFormulaState(side);
-		ASSERT_EQ(pending.winningCastToken, 0u);
-		target->addNewBonus(reduction(80));
-		const auto liveBefore = target->getAvailableHealth();
-		ASSERT_NO_FATAL_FAILURE(trigger(*obstacle, target));
-		EXPECT_EQ(liveBefore - target->getAvailableHealth(), obstacle->minimalDamage * 65 / 100);
-		EXPECT_EQ(battle()->getOverwhelmingFormulaState(side).winningCastToken, pending.lastCandidateCastToken);
+		spells::BattleCast event(battle(), attackerSideHero, spells::Mode::HERO, spell.toSpell());
+		return spell.toSpell()->battleMechanics(&event)->adjustEffectValue(victim);
 	}
 };
 }
@@ -361,16 +348,14 @@ TEST_F(OverwhelmingFormulaTest, WinningAreaCastKeepsItsPenetrationForEveryProtec
 }
 
 
-// Pending a ruling: a hazard trigger spends the perk but gets no penetration (50% instead of 65%).
-TEST_F(OverwhelmingFormulaTest, DISABLED_MineCreationDoesNotConsumeAndPassiveDamageUsesCurrentHostilityAndResistance)
+TEST_F(OverwhelmingFormulaTest, MineNeitherConsumesNorReceivesThePenetration)
 {
-	ASSERT_NO_FATAL_FAILURE(checkHazardFriendlyThenHostile(SpellID::LAND_MINE));
+	ASSERT_NO_FATAL_FAILURE(checkHazardLeavesThePerkAlone(SpellID::LAND_MINE));
 }
 
-// Pending a ruling: a hazard trigger spends the perk but gets no penetration (50% instead of 65%).
-TEST_F(OverwhelmingFormulaTest, DISABLED_FireWallCreationDoesNotConsumeAndPassiveDamageUsesCurrentHostilityAndResistance)
+TEST_F(OverwhelmingFormulaTest, FireWallNeitherConsumesNorReceivesThePenetration)
 {
-	ASSERT_NO_FATAL_FAILURE(checkHazardFriendlyThenHostile(SpellID::FIRE_WALL));
+	ASSERT_NO_FATAL_FAILURE(checkHazardLeavesThePerkAlone(SpellID::FIRE_WALL));
 }
 
 TEST_F(OverwhelmingFormulaTest, DirectProtectedInjuryPreemptsPreviouslyCreatedMine)
@@ -383,14 +368,71 @@ TEST_F(OverwhelmingFormulaTest, DirectProtectedInjuryPreemptsPreviouslyCreatedFi
 	ASSERT_NO_FATAL_FAILURE(checkDirectCastPreemptsPendingHazard(SpellID::FIRE_WALL));
 }
 
-// Pending a ruling: a hazard trigger spends the perk but gets no penetration (50% instead of 65%).
-TEST_F(OverwhelmingFormulaTest, DISABLED_DetachedMineTriggerClaimsOnlyItsOwnStateAndMatchesRealPassiveDamage)
+TEST_F(OverwhelmingFormulaTest, ATriggeredMineDoesNotTakeTheClaimFromAnEarlierCastWithoutProtectedTargets)
 {
-	ASSERT_NO_FATAL_FAILURE(checkDetachedHazard(SpellID::LAND_MINE));
+	ASSERT_NO_FATAL_FAILURE(prepare());
+	const auto obstacle = createHazard(SpellID::LAND_MINE);
+	ASSERT_NE(obstacle, nullptr);
+	nextHeroAction();
+	ASSERT_TRUE(cast(SpellID::MAGIC_ARROW, target)); // No Magic Resistance yet: nothing claimed.
+	target->addNewBonus(reduction(50));
+	ASSERT_NO_FATAL_FAILURE(trigger(*obstacle, target));
+	EXPECT_EQ(battle()->getOverwhelmingFormulaState(side).winningCastToken, 0u);
 }
 
-// Pending a ruling: a hazard trigger spends the perk but gets no penetration (50% instead of 65%).
-TEST_F(OverwhelmingFormulaTest, DISABLED_DetachedFireWallTriggerClaimsOnlyItsOwnStateAndMatchesRealPassiveDamage)
+TEST_F(OverwhelmingFormulaTest, FireWallTriggerAfterTheClaimStaysAtTheFullResistance)
 {
-	ASSERT_NO_FATAL_FAILURE(checkDetachedHazard(SpellID::FIRE_WALL));
+	ASSERT_NO_FATAL_FAILURE(prepare());
+	target->addNewBonus(reduction(50));
+	ASSERT_TRUE(cast(SpellID::MAGIC_ARROW, target));
+	const auto winner = battle()->getOverwhelmingFormulaState(side);
+	ASSERT_NE(winner.winningCastToken, 0u);
+	nextHeroAction();
+	const auto obstacle = createHazard(SpellID::FIRE_WALL);
+	ASSERT_NE(obstacle, nullptr);
+	const auto before = target->getAvailableHealth();
+	ASSERT_NO_FATAL_FAILURE(trigger(*obstacle, target));
+	EXPECT_EQ(before - target->getAvailableHealth(), obstacle->minimalDamage * 50 / 100);
+	EXPECT_EQ(battle()->getOverwhelmingFormulaState(side).winningCastToken, winner.winningCastToken);
+}
+
+TEST_F(OverwhelmingFormulaTest, PlagueTicksNeitherConsumeNorReceiveThePenetration)
+{
+	const SpellID plague(SpellID::decode("new-horizons:plague"));
+	ASSERT_TRUE(plague.hasValue());
+	ASSERT_NO_FATAL_FAILURE(prepare());
+	attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode("new-horizons:shadowMagic")),
+		MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->addSpellToSpellbook(plague);
+	target->addNewBonus(reduction(50));
+	ASSERT_TRUE(cast(plague, target));
+	const auto afterCast = target->getAvailableHealth();
+	const auto winnerAfterCast = battle()->getOverwhelmingFormulaState(side).winningCastToken;
+	EXPECT_EQ(winnerAfterCast, 0u) << "The plague deals its damage later";
+	newHorizonsPlague::completeActivation(*battle(), *gameHandler->spellEnv, target->unitId());
+	ASSERT_LT(target->getAvailableHealth(), afterCast) << "The plague ticked";
+	EXPECT_EQ(battle()->getOverwhelmingFormulaState(side).winningCastToken, 0u);
+	nextHeroAction();
+	EXPECT_EQ(forecast(SpellID::MAGIC_ARROW, target), rawDamage(SpellID::MAGIC_ARROW) * 65 / 100);
+}
+
+TEST_F(OverwhelmingFormulaTest, TheForecastHasThePenetrationExactlyWhenTheCastHasIt)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare());
+	target->addNewBonus(reduction(50));
+	const auto untouched = battle()->getOverwhelmingFormulaState(side);
+	const auto raw = rawDamage(SpellID::MAGIC_ARROW);
+	const auto first = forecast(SpellID::MAGIC_ARROW, target);
+	EXPECT_EQ(first, raw * 65 / 100);
+	EXPECT_EQ(battle()->getOverwhelmingFormulaState(side), untouched) << "Asking spends nothing";
+	auto before = target->getAvailableHealth();
+	ASSERT_TRUE(cast(SpellID::MAGIC_ARROW, target));
+	EXPECT_EQ(before - target->getAvailableHealth(), first);
+
+	nextHeroAction();
+	const auto second = forecast(SpellID::MAGIC_ARROW, target);
+	EXPECT_EQ(second, rawDamage(SpellID::MAGIC_ARROW) * 50 / 100);
+	before = target->getAvailableHealth();
+	ASSERT_TRUE(cast(SpellID::MAGIC_ARROW, target));
+	EXPECT_EQ(before - target->getAvailableHealth(), second);
 }

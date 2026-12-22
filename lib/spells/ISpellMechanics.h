@@ -343,6 +343,11 @@ public:
 	/// Immutable genuine-Hero facts captured once; recipient marks remain live
 	/// in the actual/detached UnitState supplied to this mechanics instance.
 	virtual bool isGenuineHeroCast() const { return false; }
+	/// Overwhelming Formula: this direct hero cast ignores the additional points, or would
+	/// if it were cast now. The cast and every forecast ask this one question.
+	virtual bool carriesOverwhelmingFormula() const { return false; }
+	/// The accepted cast that competes for the side's claim; 0 for a forecast.
+	virtual uint64_t getOverwhelmingFormulaToken() const { return 0; }
 	virtual battle::DamageContext spellDamageContext(const battle::Unit & recipient) const;
 	virtual std::optional<newHorizonsMetamagic::OverflowPreview> metamagicOverflowReceipt() const { return {}; }
 	virtual void setMetamagicOverflowProjectionOutcome(newHorizonsMetamagic::OverflowProjectionOutcome)
@@ -608,6 +613,8 @@ class DLL_LINKAGE BaseMechanics : public Mechanics
 {
 public:
 	bool isGenuineHeroCast() const override { return mode == Mode::HERO && getHeroCaster(); }
+	bool carriesOverwhelmingFormula() const override;
+	uint64_t getOverwhelmingFormulaToken() const override { return overwhelmingFormulaToken; }
 	const newHorizonsMetamagic::CastProfile * getMetamagicCastProfile() const override
 	{
 		return ((mode == Mode::HERO && metamagicCastProfile.hero)

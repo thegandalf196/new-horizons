@@ -26,7 +26,7 @@
 #include "../spells/ISpellMechanics.h"
 #include "../spells/NewHorizonsMagic.h"
 #include "../spells/NewHorizonsSorcery.h"
-#include "../spells/NewHorizonsOverwhelmingFormula.h"
+#include "../networkPacks/PacksForClientBattle.h"
 #include "../networkPacks/SetStackEffect.h"
 #include <vcmi/ServerCallback.h>
 #include "../bonuses/BonusParameters.h"
@@ -295,9 +295,6 @@ void completeActivation(const CBattleInfoCallback & battle, ServerCallback & ser
 		StacksInjured injury;
 		injury.battleID = battle.getBattle()->getBattleID();
 		injury.stacks.push_back(hit);
-		if(auto claim = spells::overwhelmingFormulaClaim(battle, plagueSpellId().toSpell(),
-			parameters["mdrPenetration"], injury.stacks))
-			server.apply(*claim);
 		server.apply(injury);
 		// A detached callback may replace a borrowed source view with its own
 		// post-hit state. Read alive/position/countdown from that current owner.

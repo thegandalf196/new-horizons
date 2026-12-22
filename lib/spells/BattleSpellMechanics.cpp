@@ -551,9 +551,10 @@ private:
 	void record(const StacksInjured & pack)
 	{
 		const auto * spell = dynamic_cast<const CSpell *>(mechanics.getSpell());
-		if(auto claim = overwhelmingFormulaClaim(battle, spell,
-			mechanics.getCapturedMdrPenetration(), pack.stacks))
-			delegate.apply(*claim);
+		if(mechanics.carriesOverwhelmingFormula())
+			if(auto claim = overwhelmingFormulaClaim(battle, spell, mechanics.getCasterSide(),
+				mechanics.getOverwhelmingFormulaToken(), pack.stacks))
+				delegate.apply(*claim);
 		for(const auto & injury : pack.stacks)
 			recordResolvedSpellRecipient(injury.stackAttacked);
 		recordedInjuries.insert(recordedInjuries.end(), pack.stacks.begin(), pack.stacks.end());

@@ -55,6 +55,8 @@ protected:
 	/// are pinned, so the exact rates and costs below do not depend on the clock.
 	void configureWorldInitialization(StartInfo &, GameRandomizer & rng) const override { rng.setSeed(1337); }
 	bool captured = true;
+	/// Keep the shipped Quick Study and Mindtap instead of the specialties before them.
+	bool installedSpecialties = false;
 	bool legacyMagic = false;
 	int learningPercentPerLevel = 5;
 	int learningMaximumPercent = 100;
@@ -82,10 +84,13 @@ protected:
 		teacher["skill"].String() = "new-horizons:learning";
 		teacher["perk"].String() = "new-horizons:learning.scholar";
 		rules.setOverrideFlag(true);
-		// Sanya's Ecumenical Scholar predates Quick Study.
-		rules["revisedSpecialties"].Struct().erase("quickStudy");
-		// Geon's Occult Scholar predates Mindtap.
-		rules["revisedSpecialties"].Struct().erase("mindtap");
+		if(!installedSpecialties)
+		{
+			// Sanya's Ecumenical Scholar predates Quick Study.
+			rules["revisedSpecialties"].Struct().erase("quickStudy");
+			// Geon's Occult Scholar predates Mindtap.
+			rules["revisedSpecialties"].Struct().erase("mindtap");
+		}
 		rules.Struct().erase("learningExchangeSpecialties");
 		if(captured)
 		{
@@ -235,6 +240,18 @@ TEST_F(NewHorizonsLearningExchangeTest, EmptySchoolBookEnemyAndScrollRestriction
 	EXPECT_FALSE(newHorizonsHeroes::prepareScholarExchange(*sanya, *sanya, 0));
 	EXPECT_EQ(sanya->getNewHorizonsScholarWeek(), -1);
 	EXPECT_EQ(server->receipts, 0);
+}
+TEST_F(NewHorizonsLearningExchangeTest, MindtapAndQuickStudyLeaveNoHiddenLearningBonus)
+{
+	installedSpecialties = true;
+	ASSERT_NO_FATAL_FAILURE(prepare());
+	for(auto * hero : {sanya, geon})
+	{
+		EXPECT_FALSE(newHorizonsHeroes::learningExchangeSpecialtyRules(hero)) << hero->getHeroType()->getJsonKey();
+		hero->level = 10;
+		// The rank's own bonus is the same share for every hero.
+		EXPECT_EQ(hero->calculateXp(1000), scholar->calculateXp(1000)) << hero->getHeroType()->getJsonKey();
+	}
 }
 TEST_F(NewHorizonsLearningExchangeTest, AbsentCapturedPolicyKeepsOrdinaryMeetingAndExperience)
 {
