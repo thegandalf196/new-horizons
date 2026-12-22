@@ -29,6 +29,8 @@ public:
 	std::string getBattleAIName() const override { return "HorizonsBattleAI"; }
 	void finish() override;
 
+	void heroChoicePending(const CGHeroInstance * hero) override;
+	HeroChoiceAsker heroChoices;
 	void yourTurn(QueryID id) override;
 	void playerEndsTurn(PlayerColor player) override;
 	void gameOver(PlayerColor player, const EVictoryLossCheckResult & result) override;

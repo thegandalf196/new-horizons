@@ -106,6 +106,13 @@ void BridgeAI::yourTurn(QueryID id)
 	changed.notify_all();
 	channel.wake();
 	pose(bridge::plainQuestion(id, "turn_start"));
+	for(const auto * hero : cb->getHeroesInfo())
+		heroChoices.ask(*this, *hero);
+}
+
+void BridgeAI::heroChoicePending(const CGHeroInstance * hero)
+{
+	heroChoices.ask(*this, *hero);
 }
 
 void BridgeAI::playerEndsTurn(PlayerColor player)
