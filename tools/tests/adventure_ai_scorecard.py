@@ -14,6 +14,13 @@ a controller and a person, are scored the same way.
 Lost heroes are counted three ways: to neutral guards, in a fight the loser began
 against another player, and as the defender in a fight another player began.
 
+What those losses cost is printed by seat. "army lost" is the strength of the
+armies beaten while defending or fleeing, and the casualties of the defences that
+held, as a share of the seat's army on the given day; a seat that is out by then
+has no share. "costly" counts the heroes lost or fled, for whatever cause, whose
+army was at least a tenth of the seat's army on the evening before. The strength
+of an army comes from HorizonsAI's own lines, everything else from the engine's.
+
 For seats played by HorizonsAI it adds, from that controller's own lines: mines,
 the share of the heroes' daily movement that was used,
 idle hero-turns with their reason, days on which a seat moved nobody, gold left
@@ -38,6 +45,7 @@ IDLE = re.compile(r"HorizonsAI idle player (\w+) day (\d+) hero \d+ power \d+ re
 FIGHT = re.compile(r"HorizonsAI battle player (\w+) day (\d+) hero -?\d+ objective -?\d+ strength (\d+) projected loss (\w+) "
                    r"actual loss (\d+) (\w+) hero (\w+)")
 HERO, TOWN = 34, 98
+COSTLY_SHARE = 0.1
 UNSPENT_LIMIT = 15000
 
 
@@ -54,33 +62,40 @@ def score(path, day):
     players, turn, battle, in_battle = {}, None, None, 0.0
     adventure, whole, errors = [], [], 0
     winners, sides = {}, {}
+
+    def close(now):
+        """Ends the running turn. A log without trace lines shows only what follows it."""
+        nonlocal turn
+        if turn is not None and today <= day:
+            whole.append(1000 * (now - turn))
+            adventure.append(1000 * (now - turn - in_battle))
+        turn = None
+
     with open(path, errors="replace") as log:
         for line in log:
             if " ERROR " in line:
                 errors += 1
             if found := STANDING.search(line):
+                close(stamp(line) if turn is not None else 0)
                 ended = int(found.group(1))
                 reached, today = max(reached, ended), ended + 1
                 if ended == day:
                     players[found.group(2)] = [None if value is None else int(value) for value in found.groups()[2:]]
             elif found := WINNER.search(line):
                 winners[int(found.group(1))] = (found.group(2), today)
+                if battle is not None:
+                    in_battle += stamp(line) - battle
+                    battle = None
             elif found := SIDE.search(line):
                 number, side, owner, kind, hero, result = found.groups()
                 sides.setdefault(int(number), {})[int(side)] = (owner, int(kind), int(hero), int(result))
             elif "Server gives turn to" in line:
+                close(stamp(line) if turn is not None else 0)
                 turn, battle, in_battle = stamp(line), None, 0.0
-            elif "Sending to all clients: 11BattleStart" in line and turn is not None:
+            elif turn is not None and battle is None and ("Sending to all clients: 11BattleStart" in line or "Next round starts" in line):
                 battle = stamp(line)
-            elif "Sending to all clients: 12BattleResult" in line and battle is not None:
-                in_battle += stamp(line) - battle
-                battle = None
-            elif "Sending to all clients: 14PlayerEndsTurn" in line and turn is not None:
-                if today <= day:
-                    spent = stamp(line) - turn
-                    whole.append(1000 * spent)
-                    adventure.append(1000 * (spent - in_battle))
-                turn = None
+            elif "Sending to all clients: 14PlayerEndsTurn" in line:
+                close(stamp(line) if turn is not None else 0)
     battles = {"neutral": 0, "hero": 0, "town": 0}
     lost, losses = [], {"neutral": 0, "chosen": 0, "defending": 0, "fled": 0}
     for number, (winner, fought) in winners.items():
@@ -138,6 +153,48 @@ def controller(path, day):
                 fights.append(found.groups())
     return dict(available=available, used=used, mines=mines, gold=gold, turns=turns, idle=idle, reasons=reasons, fights=fights,
                 still=collections.Counter(who for (who, _), any_move in moved.items() if not any_move))
+
+
+def losses_by_value(path, day):
+    """Per HorizonsAI seat: army lost while defending or fleeing, its army on `day` and its costly hero losses."""
+    armies, attackers, seats = collections.defaultdict(dict), {}, {}
+    battle, out = None, set()
+    with open(path, errors="replace") as log:
+        for line in log:
+            if found := STANDING.search(line):
+                ended, seat = int(found.group(1)), found.group(2)
+                armies[seat][ended] = int(found.group(6))
+                if ended == day and found.group(3) != "0":
+                    out.add(seat)
+            elif found := SIDE.search(line):
+                battle = found.group(1)
+                if found.group(2) == "0":
+                    attackers[battle] = found.group(3)
+            elif (found := FIGHT.search(line)) and int(found.group(2)) <= day:
+                seat, fought, strength, _, casualties, outcome, fate = found.groups()
+                entry = seats.setdefault(seat, dict(lost=0, costly=0))
+                fought, strength = int(fought), int(strength)
+                defending = attackers.get(battle) != seat
+                if fate == "escaped" or (defending and outcome != "won"):
+                    entry["lost"] += strength
+                elif defending:
+                    entry["lost"] += int(casualties)
+                if fate in ("lost", "escaped") and strength >= COSTLY_SHARE * armies[seat].get(fought - 1, strength):
+                    entry["costly"] += 1
+    result = {}
+    for seat, by_day in armies.items():
+        entry = seats.get(seat, dict(lost=0, costly=0))
+        result[seat] = dict(entry, army=by_day.get(day, 0), out=seat in out or day not in by_day)
+    return result
+
+
+def value_rows(number, path, day):
+    seats = losses_by_value(path, day)
+    shares = [row["lost"] / row["army"] for row in seats.values() if not row["out"] and row["army"]]
+    if shares:
+        yield (f"{number} | army lost defending or fleeing, mean of {len(shares)} seats: {100 * statistics.mean(shares):.0f}% | "
+               f"costly heroes lost per seat: {sum(row['costly'] for row in seats.values()) / len(seats):.2f} | " + ", ".join(
+                   f"{seat} {row['lost']}/{'out' if row['out'] else row['army']} {row['costly']}" for seat, row in sorted(seats.items())))
 
 
 def controller_rows(number, path, day):
@@ -207,6 +264,10 @@ def main():
           f"weeks above {UNSPENT_LIMIT}")
     for number, path in enumerate(args.logs, 1):
         for line in controller_rows(number, path, args.day):
+            print(line)
+    print("\nlog | losses by value | by seat: army lost / army on the day, costly heroes")
+    for number, path in enumerate(args.logs, 1):
+        for line in value_rows(number, path, args.day):
             print(line)
     for number, path in enumerate(args.logs, 1):
         print(f"{number} = {path}")
