@@ -89,6 +89,7 @@ def workload_sample(plan, prepared, output, selector, clock, args):
         target = output / name
         target.mkdir(mode=0o700)
         candidate['environment'][key] = str(target)
+    candidate['environment']['NH_ISOLATED_PROFILE_ROOT'] = str(output)
     prepare_encounter_preset(candidate['environment'], selector)
     candidate['environment']['NH_BENCHMARK_POLICY'] = args.policy
     candidate['environment']['NH_MAPLOAD_PROFILE'] = '1' if args.diagnostics else '0'

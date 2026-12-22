@@ -29,6 +29,7 @@ on:
       - tools/ci/verify_vendored_dependencies.py
       - tools/ci/conan_stable_deploy.py
       - tools/ci/windows_test_cache.py
+      - tools/tests/test_profile_isolation.py
       - CMakeLists.txt
       - CMakePresets.json
       - conanfile.py
@@ -295,6 +296,12 @@ jobs:
           cases=$(grep -c '^  ' "$LOG_ROOT/vcmitest-cases.txt" || true)
           echo "vcmitest lists $cases cases"
           test "$cases" -gt 0
+
+      - name: Check that vcmitest refuses to use a real profile
+        if: ${{ !cancelled() && steps.vcmitest.outcome == 'success' }}
+        run: |
+          NH_NATIVE_TEST_BINARY="$(cygpath -am "$BUILD_ROOT/bin/vcmitest.exe")" \
+            python -B -m unittest discover -s tools/tests -p test_profile_isolation.py
 
       - name: Run vcmitest without the original Heroes III data
         id: no-data

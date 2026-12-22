@@ -60,6 +60,7 @@ jobs:
           "$PYTHON" -B -m unittest discover -s tools/tests -p test_class_key_mismatches.py
           "$PYTHON" -B -m unittest discover -s tools/tests -p test_faction_skill_first.py
           "$PYTHON" -B -m unittest discover -s tools/tests -p test_test_inventory.py
+          "$PYTHON" -B -m unittest discover -s tools/tests -p test_profile_isolation.py
           "$PYTHON" -B -m unittest discover -s tools/tests -p test_text_line_endings.py
           "$PYTHON" -B -m unittest discover -s tools/tests -p test_validate_json.py
           "$PYTHON" -B -m unittest discover -s tools/tests -p test_changed_markdown.py

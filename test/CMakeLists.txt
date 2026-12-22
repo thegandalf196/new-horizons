@@ -1,4 +1,9 @@
 include(GoogleTest)
+
+# Executables built from main.cpp refuse to run without their own profile (see ProfileIsolation.h).
+set(NH_TEST_PROFILE_ROOT "${CMAKE_BINARY_DIR}/test-profile")
+file(MAKE_DIRECTORY "${NH_TEST_PROFILE_ROOT}")
+set(NH_TEST_PROFILE_ENVIRONMENT "NH_ISOLATED_PROFILE_ROOT=${NH_TEST_PROFILE_ROOT}")
 include(CheckCXXCompilerFlag)
 find_package(Threads REQUIRED)
 
@@ -1808,7 +1813,8 @@ target_include_directories(vcmitest
 # Running tests one by one using ctest not recommended due to vcmi having
 # slow global initialization.
 gtest_discover_tests(vcmitest
-	WORKING_DIRECTORY "${CMAKE_BINARY_DIR}/bin/")
+	WORKING_DIRECTORY "${CMAKE_BINARY_DIR}/bin/"
+	PROPERTIES ENVIRONMENT "${NH_TEST_PROFILE_ENVIRONMENT}")
 
 vcmi_set_output_dir(vcmitest "")
 
@@ -1861,3 +1867,12 @@ include(StartingPerkTests.cmake)
 include(ReplayDayZeroTests.cmake)
 include(SethRoyalTests.cmake)
 include(CreatureProtectionTests.cmake)
+
+# Every other test built from main.cpp. Add new ones here. Their configuration and mods are staged in bin.
+foreach(profile_test IN ITEMS nhCaravanTest nhCaravanAITest nhInitialAutofightTaskTest nhStartingPerkTest
+	nhReplayDayZeroMergeTest nhSethRoyalRecruitmentTest nhCreatureProtectionTest)
+	if(TARGET ${profile_test})
+		set_property(TEST ${profile_test} APPEND PROPERTY ENVIRONMENT "${NH_TEST_PROFILE_ENVIRONMENT}")
+		set_property(TEST ${profile_test} PROPERTY WORKING_DIRECTORY "${CMAKE_BINARY_DIR}/bin/")
+	endif()
+endforeach()

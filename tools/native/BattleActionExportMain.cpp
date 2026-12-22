@@ -6,6 +6,7 @@
 #include "BattleActionExport.h"
 #include "SaveParityInput.h"
 #include "../../lib/GameLibrary.h"
+#include "../../test/ProfileIsolation.h"
 #include "../../lib/bonuses/NativeBonusGraphAccess.h"
 #include "../../lib/filesystem/NhArtSha256.h"
 #include "../../lib/gameState/CGameState.h"
@@ -64,6 +65,8 @@ int main(int argc, char ** argv)
 		if(label.empty() || label.size() > 128)
 			throw std::runtime_error("Source label must contain 1 to 128 bytes");
 		const auto digest = inputDigest(argv[1]);
+		if(const auto refusal = profileIsolation::refusal())
+			throw std::runtime_error(*refusal);
 		NativeBonusGraphAccess graphAccess;
 		auto library = std::make_unique<GameLibrary>();
 		LIBRARY = library.get();

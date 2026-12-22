@@ -72,6 +72,10 @@ class VCMIDirsWIN32 final : public IVCMIDirs
 {
 	public:
 		VCMIDirsWIN32();
+
+		/// Set for test runs: every user directory is then below it.
+		bfs::path placedRoot;
+
 		bfs::path userDataPath() const override;
 		bfs::path userCachePath() const override;
 		bfs::path userConfigPath() const override;
@@ -137,6 +141,9 @@ std::wstring VCMIDirsWIN32::utf8ToWstring(const std::string& str) const
 
 bfs::path VCMIDirsWIN32::getPathFromConfigOrDefault(const std::string& key, const std::function<bfs::path()>& fallbackFunc) const
 {
+	if(!placedRoot.empty())
+		return placedRoot / key;
+
 	if (!dirsConfig || !dirsConfig->isStruct())
 		return fallbackFunc();
 
@@ -588,7 +595,7 @@ bfs::path VCMIDirsXDG::binaryPath() const
 // Getters for interfaces are separated for clarity.
 namespace VCMIDirs
 {
-	const IVCMIDirs& get()
+	static IVCMIDirs & instance()
 	{
 		#ifdef VCMI_WINDOWS
 			static VCMIDirsWIN32 singleton;
@@ -603,9 +610,25 @@ namespace VCMIDirs
 		#elif defined(VCMI_IOS)
 			static VCMIDirsIOS singleton;
 		#endif
-
-		static std::once_flag flag;
-		std::call_once(flag, [] { singleton.init(); });
 		return singleton;
 	}
+
+	const IVCMIDirs& get()
+	{
+		static std::once_flag flag;
+		std::call_once(flag, [] { instance().init(); });
+		return instance();
+	}
+
+	const IVCMIDirs & uncreated()
+	{
+		return instance();
+	}
+
+#ifdef VCMI_WINDOWS
+	void placeUserDirectories(const bfs::path & root)
+	{
+		static_cast<VCMIDirsWIN32 &>(instance()).placedRoot = root;
+	}
+#endif
 }

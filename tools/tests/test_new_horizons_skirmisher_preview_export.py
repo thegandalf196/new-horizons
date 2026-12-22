@@ -24,6 +24,7 @@ class SkirmisherPreviewBootstrapDenialTest(unittest.TestCase):
             save = private / "Saves"
             save.mkdir(parents=True)
             base = {"PATH": os.environ.get("PATH", "/usr/bin:/bin"), "LANG": "C.UTF-8",
+                    "NH_ISOLATED_PROFILE_ROOT": str(root),
                     "HOME": str(root / "home"), "XDG_CONFIG_HOME": str(root / "config"),
                     "XDG_CACHE_HOME": str(root / "cache"), "XDG_DATA_HOME": str(root / "data"),
                     "XDG_STATE_HOME": str(root / "state"), "XDG_RUNTIME_DIR": str(root / "runtime"),

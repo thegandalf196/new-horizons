@@ -340,7 +340,7 @@ perks while retaining the captured rules. Historical duplicate-tier tests must
 explicitly capture that old policy; current strict tests must reject a second
 Basic, Advanced or Expert choice for the same Skill.
 
-With Nullkiller2 enabled, run
+With Nullkiller2 enabled and an [isolated profile](Testing.md), run
 `vcmitest --gtest_filter='NewHorizonsPerkAIJourneyTest.*' --gtest_output=xml:journeys.xml`
 for the bounded sequential-offer pilot. It compares policy2 ratios1/1.5/2/3
 for canonical Solmyr/Christian starting Skills, perks and class weights, using
