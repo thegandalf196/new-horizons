@@ -9,6 +9,11 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 
 ## Unreleased
 
+- **A second caravan no longer crashes the game when it empties a garrison with
+  undead.** After one caravan had left a town whose garrison held undead troops,
+  a later caravan that took the last of them stopped the game with an error.
+  Troops that joined such a garrison after a caravan could also lose the undead
+  morale penalty. This could happen in 0.94.3 as well.
 - **Escape closes the windows that ignored it.** The hero exchange, garrison,
   Hill Fort, University and House of Wisdom windows closed only with Enter or
   the mouse. So did the statistics, battle log, key bindings and stack

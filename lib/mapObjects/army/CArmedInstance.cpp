@@ -12,6 +12,7 @@
 #include "CArmedInstance.h"
 
 #include "CStackInstance.h"
+#include "TroopMorale.h"
 #include "../CGHeroInstance.h"
 
 #include "../../CPlayerState.h"
@@ -72,7 +73,7 @@ void CArmedInstance::updateMoraleBonusFromArmy()
 	if(!validTypes(false)) //object not randomized, don't bother
 		return;
 
-	auto b = getExportedBonusList().getFirst(Selector::sourceType()(BonusSource::ARMY).And(Selector::type()(BonusType::MORALE)));
+	auto b = getExportedBonusList().getFirst(troopMoraleSelector());
 	if(!b)
 	{
 		b = std::make_shared<Bonus>(BonusDuration::PERMANENT, BonusType::MORALE, BonusSource::ARMY, 0, BonusSourceID());

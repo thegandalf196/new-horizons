@@ -2167,6 +2167,7 @@ set(lib_MAIN_HEADERS
 	mapObjects/army/CSimpleArmy.h
 	mapObjects/army/CStackBasicDescriptor.h
 	mapObjects/army/CStackInstance.h
+	mapObjects/army/TroopMorale.h
 
 	mapping/CDrawRoadsOperation.h
 	mapping/CCastleEvent.h
