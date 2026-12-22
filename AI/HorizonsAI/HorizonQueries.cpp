@@ -2,6 +2,7 @@
 #include "StdInc.h"
 #include "HorizonsAI.h"
 #include "Reinforcements.h"
+#include "RewardRows.h"
 #include "../CommandEnhancementChoice.h"
 #include "../PerkChoice.h"
 #include "../../lib/battle/BattleAction.h"
@@ -48,6 +49,8 @@ struct HeroRole
 		else if(key == "logistics") specialty = SecondarySkill::LOGISTICS;
 		double value = 2 + 0.5 * hero.getSecSkillLevel(skill)
 			+ std::min(3.0,hero.getSkillSpecialtyCoreBonusPercent(specialty) / 10.0);
+		// Under hard limits Leadership decides how much of the kingdom's army one hero can lead at all.
+		if(key == "authority" || key.starts_with("authority.")) return value + (horizons::commandCapacity(hero) ? 4 : 1);
 		if(key == "archery") return value + 4 * ranged;
 		if(key == "offense" || key == "offence") return value + 3 * (1-ranged);
 		if(key == "armorer" || key == "battlecraft") return value + 1.75;
@@ -227,7 +230,12 @@ void HorizonsAI::heroGotFourOfferLevel(const CGHeroInstance * hero, PrimarySkill
 void HorizonsAI::showBlockingDialog(const std::string &, const std::vector<Component> & components,
 	QueryID id, int, bool selection, bool cancel, bool)
 {
-	if(selection) { reply(id,components.empty() ? 0 : 1); return; }
+	if(selection)
+	{
+		const auto * hero = movingHero != ObjectInstanceID::NONE ? cb->getHero(movingHero) : nullptr;
+		reply(id, horizons::chooseReward(components, hero ? strategy.experienceWorth(*hero) : 0, horizons::adventureSettings().heroes.goldWorth));
+		return;
+	}
 	if(const auto * hero = movingHero != ObjectInstanceID::NONE ? cb->getHero(movingHero) : nullptr)
 		for(const auto & component : components)
 			if(component.type == ComponentType::SEC_SKILL)

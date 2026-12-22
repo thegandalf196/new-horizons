@@ -1,7 +1,10 @@
 /* Part of New Horizons. GPL-2.0-or-later; see license.txt. */
 #pragma once
 #include "../../lib/constants/EntityIdentifiers.h"
+#include "../../lib/ResourceSet.h"
+#include "../../lib/networkPacks/Component.h"
 #include <map>
+#include <vector>
 
 class CGHeroInstance;
 class CGObjectInstance;
@@ -26,14 +29,52 @@ struct GoalSettings
 	double unexploredTile = 0;
 	double unexploredLimit = 0;
 	double powerMargin = 1;
+	double expectedMargin = 1;
+	double shortHallShare = 1;
+	double hallDays = 0;
+	int leadSteps = 0;
+	double leadShare = 0;
+};
+
+/// How a hero weighs a fight against a guard.
+struct FightSettings
+{
+	double acceptRatio = 0;     ///< the guard's expected strength over the hero's power, at most
+	double lossShare = 1;       ///< scales the projected loss to the loss measured in headless games
+	double heroFactor = 1;      ///< strength of an enemy hero's army over its troops, at level one
+	double heroLevelFactor = 0; ///< more of it for each further level
+	double heroFactorLimit = 1;
+	double experienceMargin = 1; ///< power over the guard's strength from which its experience counts
+};
+
+struct HeroSettings
+{
+	std::map<int,int> targets; ///< from this day on, so many heroes for a player with one town
+	int perTown = 0;           ///< and so many more for each further town
+	double dayWorth = 0;       ///< of one more hero's day of walking, shared by the heroes there are
+	double seatWorth = 0;      ///< of a governor for a town without one
+	double commandWorth = 0;   ///< of each point of Leadership above the best hero's
+	double goldWorth = 0;      ///< what a gold coin buys in the tavern's competition, the dwellings
+	int target(int day, int towns) const;
+};
+
+struct ExplorationSettings
+{
+	double sample = 0;       ///< worth of one hidden point on the circle a hero would see
+	double townlessFactor = 1; ///< for a player who knows no town to take
+	double tile = 0;         ///< worth of a hidden tile an observatory shows
 };
 
 struct DLL_LINKAGE AdventureSettings
 {
 	std::map<MapObjectID,RewardRow> rewards;
 	GoalSettings goals;
+	FightSettings fights;
+	HeroSettings heroes;
+	ExplorationSettings exploration;
 	std::map<CreatureID,double> guardStrength; ///< multiple of the AI value; 1 for a creature without an entry
 	double experiencePoint = 0; ///< worth of one point of experience from a beaten guard
+	double escortExperience = 1; ///< share of it for a hero other than the strongest, when a reward offers a choice
 
 	explicit AdventureSettings(const JsonNode & node);
 	/// The row's value for a player whose heroes have not used the object up; 0 without a row.
@@ -41,6 +82,8 @@ struct DLL_LINKAGE AdventureSettings
 	double value(MapObjectID type) const;
 	double strengthOf(CreatureID creature) const;
 };
+/// The most valuable of the rewards a dialog offers, counted from one as the answer expects.
+DLL_LINKAGE int chooseReward(const std::vector<Component> & offered, double experiencePoint, double goldWorth);
 /// The shipped settings, validated against their schema when first used.
 DLL_LINKAGE const AdventureSettings & adventureSettings();
 }

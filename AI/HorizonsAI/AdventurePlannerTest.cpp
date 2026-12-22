@@ -4,6 +4,7 @@
 #include "Reinforcements.h"
 #include "GuardForecast.h"
 #include "Marketplace.h"
+#include "RewardRows.h"
 #include "../../test/OriginalDataRequirement.h"
 #include "../../test/mock/TinyMapGameTest.h"
 #include "../../lib/GameLibrary.h"
@@ -262,22 +263,60 @@ TEST(HorizonsTownEconomy, hallUpgradesAndTheirRequirementsAreBuiltFirst)
 
 TEST(HorizonsTownEconomy, recruitmentLeavesTheGoldOfANearHallUpgrade)
 {
-	EXPECT_EQ(horizons::treasuryReserve(5000,4000,1000),5000) << "One day short: keep the price";
-	EXPECT_EQ(horizons::treasuryReserve(5000,9000,1000),5000) << "Affordable but not yet built today";
-	EXPECT_EQ(horizons::treasuryReserve(10000,2000,1000),0) << "More than a week away: the army comes first";
-	EXPECT_EQ(horizons::treasuryReserve(0,2000,1000),0);
+	const auto days = static_cast<int>(horizons::adventureSettings().goals.hallDays);
+	ASSERT_GE(days,1);
+	EXPECT_EQ(horizons::treasuryReserve(5000,5000,4000,1000),5000) << "One day short: keep the price";
+	EXPECT_EQ(horizons::treasuryReserve(5000,5000,9000,1000),5000) << "Affordable but not yet built today";
+	EXPECT_EQ(horizons::treasuryReserve(5000,2000 + 1000 * (days + 1),2000,1000),0)
+		<< "The hall and what it still requires are further away than that: dwellings and the army come first";
+	EXPECT_EQ(horizons::treasuryReserve(0,0,2000,1000),0);
 }
 
-TEST(HorizonsTownEconomy, theSecondHeroIsHiredAtOnceAndLaterOnesKeepABuildingFund)
+TEST(HorizonsTownEconomy, aHireIsWorthItsTroopsItsWalkingAndAnEmptyOffice)
 {
-	EXPECT_TRUE(horizons::affordsAnotherHero(1,1,2500,2500));
-	EXPECT_FALSE(horizons::affordsAnotherHero(1,1,2499,2500));
-	EXPECT_FALSE(horizons::affordsAnotherHero(2,1,6000,2500));
-	EXPECT_TRUE(horizons::affordsAnotherHero(2,1,6500,2500));
-	EXPECT_FALSE(horizons::affordsAnotherHero(3,1,50000,2500)) << "At most two more heroes than towns";
-	EXPECT_TRUE(horizons::affordsAnotherHero(3,2,50000,2500));
-	EXPECT_TRUE(horizons::affordsAnotherHero(2,2,2500,2500,true)) << "A goal short of power: one hero more than towns, without the fund";
-	EXPECT_FALSE(horizons::affordsAnotherHero(3,2,2500,2500,true));
+	const auto & settings = horizons::adventureSettings();
+	const double walking = settings.goals.horizonDays * settings.heroes.dayWorth;
+	EXPECT_DOUBLE_EQ(horizons::hireWorth(1200,1,false),1200 + walking);
+	EXPECT_DOUBLE_EQ(horizons::hireWorth(1200,1,true),1200 + walking + settings.heroes.seatWorth);
+	EXPECT_LT(horizons::hireWorth(1200,6,false),horizons::hireWorth(1200,2,false)) << "each further hero finds less to do";
+}
+
+TEST(HorizonsTownEconomy, theWantedNumberOfHeroesGrowsWithTheDaysAndTheTowns)
+{
+	horizons::HeroSettings settings;
+	settings.targets = {{1,2},{7,4}};
+	settings.perTown = 1;
+	EXPECT_EQ(settings.target(1,1),2);
+	EXPECT_EQ(settings.target(6,1),2);
+	EXPECT_EQ(settings.target(7,1),4);
+	EXPECT_EQ(settings.target(30,3),6);
+}
+
+TEST_F(HorizonsCappedPlanner, theHeroWhoMayCommandMoreReceivesTheArmy)
+{
+	const PlayerColor player(0);
+	TinyH3M::TinyH3MBuilder scenario(EMapFormat::SOD);
+	scenario.size(36,false).playerActive(player)
+		.hero({8,8,0},HeroTypeID(0),player).heroGarrison({{CreatureID::ARCHER,2}})
+		.hero({11,8,0},HeroTypeID(8),player).heroGarrison({{CreatureID::ARCHER,9}});
+	startWithMap(std::move(scenario));
+	auto * knight = findHeroAt({8,8,0});
+	auto * cleric = findHeroAt({11,8,0});
+	ASSERT_TRUE(knight && cleric);
+	ASSERT_GT(horizons::commandCapacity(*knight),horizons::commandCapacity(*cleric));
+	EXPECT_TRUE(horizons::poolsInto(*cleric,*knight)) << "even though the cleric's army is the larger one";
+	EXPECT_FALSE(horizons::poolsInto(*knight,*cleric));
+	EXPECT_TRUE(horizons::planDelivery(*cleric,*knight,gameState()->getCalendar().getCurrentDay(),
+		std::nullopt,horizons::Handover::POOLING));
+}
+
+TEST(HorizonsRewards, aChoiceOfRewardsGoesToTheDearerOne)
+{
+	const std::vector<Component> chest{Component(ComponentType::RESOURCE,GameResID(GameResID::GOLD),1500), Component(ComponentType::EXPERIENCE,1000)};
+	EXPECT_EQ(horizons::chooseReward(chest,3,1),2);
+	EXPECT_EQ(horizons::chooseReward(chest,1,1),1);
+	EXPECT_EQ(horizons::chooseReward({},3,1),0) << "nothing offered: the answer that declines";
+	EXPECT_EQ(horizons::chooseReward({Component(ComponentType::ARTIFACT,ArtifactID(7))},3,1),1) << "an offer without a price is still taken";
 }
 
 TEST(HorizonsAdventureStakes, conquestIsWorthMoreTheLargerTheBeatenArmy)
@@ -290,10 +329,10 @@ TEST(HorizonsAdventureStakes, conquestIsWorthMoreTheLargerTheBeatenArmy)
 
 TEST(HorizonsAdventureStakes, aVeteranEnemyHeroCountsForMoreThanANovice)
 {
-	EXPECT_DOUBLE_EQ(horizons::enemyHeroFactor(1), 1.25);
-	EXPECT_DOUBLE_EQ(horizons::enemyHeroFactor(5), 1.25);
+	const auto & fights = horizons::adventureSettings().fights;
+	EXPECT_DOUBLE_EQ(horizons::enemyHeroFactor(1), fights.heroFactor);
 	EXPECT_GT(horizons::enemyHeroFactor(15), horizons::enemyHeroFactor(5));
-	EXPECT_DOUBLE_EQ(horizons::enemyHeroFactor(60), 2.0);
+	EXPECT_DOUBLE_EQ(horizons::enemyHeroFactor(1000), fights.heroFactorLimit);
 }
 
 namespace
@@ -363,9 +402,19 @@ TEST_F(HorizonsMarketplace, stockAnotherPlannedStructureNeedsIsNeverSold)
 	EXPECT_EQ(sold(plan,GameResID::GOLD), 0) << "the reserved gold stays";
 }
 
-TEST_F(HorizonsMarketplace, aGoldShortageIsNotTradedFor)
+TEST_F(HorizonsMarketplace, spareStockIsSoldForMissingGold)
 {
-	EXPECT_TRUE(horizons::planExchanges(stock(2,200,0,4000), stock(10,10,0,5000), {}, marketGoods, singleMarket).empty());
+	EXPECT_TRUE(horizons::planExchanges(stock(10,200,0,4000), stock(10,10,0,5000), {}, marketGoods, singleMarket).empty())
+		<< "this market does not sell gold";
+	const auto forGold = [](GameResID, GameResID buy) -> std::optional<horizons::MarketRate>
+	{
+		return buy == GameResID::GOLD ? std::optional(horizons::MarketRate{1, 25}) : std::nullopt;
+	};
+	const auto plan = horizons::planExchanges(stock(10,200,0,4000), stock(10,10,0,5000), {}, marketGoods, forGold);
+	EXPECT_EQ(sold(plan,GameResID::ORE), 40);
+	EXPECT_EQ(bought(plan,GameResID::GOLD), 1000);
+	EXPECT_TRUE(horizons::planExchanges(stock(10,200,0,4000), stock(10,10,0,5000), stock(0,170,0,0), marketGoods, forGold).empty())
+		<< "twenty ore beyond both structures do not pay for it";
 }
 
 TEST_F(HorizonsMarketplace, withoutAQuoteThereIsNoTrade)

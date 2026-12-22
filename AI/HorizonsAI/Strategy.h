@@ -1,5 +1,6 @@
 /* Part of New Horizons. GPL-2.0-or-later; see license.txt. */
 #pragma once
+#include "../../lib/ResourceSet.h"
 #include "../../lib/int3.h"
 #include "../../lib/constants/EntityIdentifiers.h"
 #include "ArmyRefit.h"
@@ -19,6 +20,9 @@ namespace horizons
 {
 /// A governor standing in the town it stewards. It stays there until a goal calls it out.
 bool governorAtHome(const CGHeroInstance & hero);
+/// A governor at home with a project to work on. Its office and its income do not depend on where it
+/// stands, so without a project it plans and gives its troops like any other hero.
+bool keepsHome(CCallback & cb, const CGHeroInstance & hero);
 
 /// Something the player as a whole wants, whichever hero carries it out.
 struct Goal
@@ -47,8 +51,8 @@ struct Goal
 DLL_LINKAGE std::string reason(const Goal & goal);
 DLL_LINKAGE std::string describe(const Goal & goal);
 /// Power a fight requires before a goal accepts it: the largest guard its visible number allows, with
-/// a margin, and never less than twice the expected one.
-DLL_LINKAGE double requiredPower(double expected, double largest, double margin);
+/// a margin, and never less than a multiple of the expected one.
+DLL_LINKAGE double requiredPower(double expected, double largest, double margin, double expectedMargin);
 /// What a town taken now yields: its gold and its troops over the planning horizon.
 double townWorth(CCallback & cb, const CGObjectInstance & town);
 
@@ -81,6 +85,14 @@ public:
 	static bool within(const Goal & goal, double power);
 	const std::optional<Gathering> & gathering() const { return gather; }
 	bool shortOfPower() const;
+	/// Whether the player knows a town it could take, behind a blocker or not.
+	bool knowsTown() const;
+	/// The hero in the field who may command the largest army. Its level raises that limit, so
+	/// experience counts in full for this hero and at a share for the others.
+	ObjectInstanceID leader() const { return leading; }
+	double experienceWorth(const CGHeroInstance & hero) const;
+	/// Worth of looking around from this tile: a foreign town seen across unexplored land nearby.
+	double leadWorth(const int3 & tile, int sight) const;
 	/// Worth of the locks a keymaster's tent opens for a player who has not visited it.
 	double keyWorth(const CGObjectInstance & tent) const;
 	/// Why a hero with nothing worth a move waits: the most valuable goal out of reach.
@@ -94,7 +106,9 @@ private:
 	};
 	std::vector<Goal> wanted;
 	std::map<ObjectInstanceID,Refusal> refused;
+	ObjectInstanceID leading, strong; ///< the largest command and the strongest army
 	std::map<int,double> keys;
+	std::map<int3,double> leads; ///< edge of the land the player reaches -> worth of what lies across the fog
 	std::optional<Gathering> gather;
 	KnownMap known{int3(0, 0, 0)};
 	Threats danger;
@@ -103,6 +117,7 @@ private:
 	mutable RouteBook routeBook;
 	int reported = 0; ///< day on which the refused goals were last written to the log
 
+	void followLeads(CCallback & cb, const Regions & regions, const std::vector<const CGObjectInstance *> & visible, std::vector<double> & worth);
 	void remember(CCallback & cb);
 	void planDefence(CCallback & cb);
 	void planGathering(CCallback & cb);

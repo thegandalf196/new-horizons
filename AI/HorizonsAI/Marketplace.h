@@ -28,10 +28,9 @@ struct MarketRate
 };
 using MarketQuote = std::function<std::optional<MarketRate>(GameResID sell, GameResID buy)>;
 
-/// The exchanges that make `cost` payable from `treasury`. Only the missing non-gold resources are
-/// bought. A resource is sold only from what remains after `cost` and after `keep`, the stock other
-/// plans count on (for gold, the hall reserve). Empty when nothing is missing, when gold itself is
-/// short, or when the surplus cannot cover the whole shortfall: half a purchase helps nobody.
+/// The exchanges that make `cost` payable from `treasury`. Only the missing resources are
+/// bought, gold among them. A resource is sold only from what remains after `cost` and after `keep`, the stock other
+/// plans count on (for gold, the hall reserve). Empty when nothing is missing or when the surplus cannot cover the whole shortfall: half a purchase helps nobody.
 DLL_LINKAGE std::vector<Exchange> planExchanges(const ResourceSet & treasury, const ResourceSet & cost,
 	const ResourceSet & keep, const std::vector<GameResID> & tradeable, const MarketQuote & quote);
 

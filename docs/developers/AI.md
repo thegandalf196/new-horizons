@@ -20,6 +20,7 @@ The server validates every request and can refuse one. Neither controller may re
 `HorizonsAI` reads `PackageApplied::result` for each request it sent:
 
 - A refused query answer is sent again with a safe legal answer (0, or the first legal level-up reply), at most three sends for one query. Mastery and Command enhancement queries use their dedicated reply packs and always receive an answer, the first choice when the scorer fails.
+- An answer refused because a battle opened on top of its query is kept and sent again after the battle.
 - A refused field command retires that objective for the day. Town attempts are recorded before they are sent. Three refusals in a row end the day's planning.
 - Only an open query or a flying or water-walking hero without a legal landing blocks `EndTurn`. Before `EndTurn` the controller walks `newHorizonsTravel::planRequiredLanding` for each hero. A refused `EndTurn` answers the still-open query once more. After three refusals in a row the controller logs an error and waits; an accepted answer or the next turn resumes it.
 - `horizons::canSwapGarrisonHero` mirrors `CGameHandler::garrisonSwap`, so a garrison swap the server would refuse is never sent.
@@ -35,11 +36,11 @@ A siege that cannot finish is bounded by the engine, not by the controller: [`Ba
 `horizons::developTowns` runs each town in this order: hire, take the garrison's troops, build, recruit, buy a support machine.
 
 - **Build order.** `buildingPriority` ranks the next Town Hall, City Hall or Capitol and every structure it still requires above everything else. Dwellings, fortifications and the remaining structures follow.
-- **Treasury reserve.** While the next step towards a hall only lacks gold and is at most a week of income away, `treasuryReserve` keeps its price back. Recruitment, other structures, support machines and a third or later hero spend only the gold above it. Without the reserve, daily recruitment emptied the treasury and the Town Hall was never built.
-- **Heroes.** `affordsAnotherHero` hires the second hero as soon as it can be paid, and allows two more heroes than towns. Later heroes also need 4000 gold beyond the price.
-- **Stakes.** `conquestReward` adds 60% of the defending army's strength to the value of an enemy hero or town, so a large army accepts a costly fight it wins. `enemyHeroFactor` scales an enemy hero's visible army by its level, from 1.25 up to 2.0, in place of a flat 1.25; the level stands in for skills the controller cannot see.
+- **Treasury reserve.** While the next step towards a hall only lacks gold and everything the hall still needs is at most `goals.hallDays` days of income away, `treasuryReserve` keeps the step's price back. A threatened town ignores the reserve. While a goal is short of power, recruitment ignores all but `goals.shortHallShare` of it. Recruitment, other structures, support machines and a third or later hero spend only the gold above it. Without the reserve, daily recruitment emptied the treasury and the Town Hall was never built.
+- **Heroes.** `hireWorth` prices a hire: the troops the hero brings, a share of a day's walking that shrinks with the heroes already there, and a governor's seat if a town has none. The player hires while that is worth the gold and the target count for the day and the number of towns is not reached (`heroes` in the settings). Among the tavern's offers a hero who may command more than the best one at hand ranks higher.
+- **Stakes.** `conquestReward` adds 60% of the defending army's strength to the value of an enemy hero or town, so a large army accepts a costly fight it wins. `enemyHeroFactor` scales an enemy hero's visible army by its level (`fights.heroFactor`, `heroLevelFactor`, `heroFactorLimit`); the level stands in for skills and spells the controller cannot see.
 
-These weights are implementation assumptions, chosen with the benchmarks below.
+The numbers live in [`adventure.json`](../../config/ai/horizons/adventure.json), chosen with the benchmarks below.
 
 ### Strength benchmarks
 

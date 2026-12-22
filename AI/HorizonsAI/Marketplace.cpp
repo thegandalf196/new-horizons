@@ -16,13 +16,11 @@ std::vector<Exchange> planExchanges(const ResourceSet & treasury, const Resource
 	const ResourceSet & keep, const std::vector<GameResID> & tradeable, const MarketQuote & quote)
 {
 	const GameResID gold = GameResID::GOLD;
-	if(cost[gold] > treasury[gold])
-		return {};
 	std::map<GameResID,int> spare;
 	std::vector<GameResID> missing;
 	for(const auto resource : tradeable)
 	{
-		if(cost[resource] > treasury[resource] && resource != gold)
+		if(cost[resource] > treasury[resource])
 			missing.push_back(resource);
 		else
 			spare[resource] = std::max(0, treasury[resource] - cost[resource] - keep[resource]);

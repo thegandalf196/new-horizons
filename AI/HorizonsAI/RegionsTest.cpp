@@ -111,8 +111,34 @@ TEST(HorizonsRegions, twoGuardsSideBySideAreEachOthersWay)
 	EXPECT_EQ(end->depth, 1);
 }
 
-TEST(HorizonsGoals, requiredPowerCoversTheLargestGuardAndIsNeverBelowTwiceTheExpectedOne)
+TEST(HorizonsRegions, aPlaceAcrossTheFogLeadsToTheNearestLandAnArmyGetsTo)
 {
-	EXPECT_DOUBLE_EQ(horizons::requiredPower(3500, 4900, 1.5), 7350) << "20 to 49 creatures: the top of the band decides";
-	EXPECT_DOUBLE_EQ(horizons::requiredPower(800, 900, 1.5), 1600) << "5 to 9 creatures: a narrow band keeps the old limit";
+	// Reached land, a guarded door, a strip behind it, fog, and an island of known land beyond.
+	KnownMap map(int3(20, 3, 1), KnownMap::Tile::OPEN);
+	for(int y = 0; y < 3; ++y)
+		for(int x = 10; x < 15; ++x)
+			map.tiles[map.index(int3(x, y, 0))] = KnownMap::Tile::HIDDEN;
+	const int3 town(17, 1, 0);
+	const Regions open(map, {int3(1, 1, 0)});
+	const auto near = open.leadTo(map, town, 16);
+	ASSERT_TRUE(near);
+	EXPECT_TRUE(open.areas()[near->area].reached);
+	EXPECT_EQ(near->tile.x, 9);
+	EXPECT_EQ(near->steps, 8);
+	EXPECT_FALSE(open.leadTo(map, town, 7)) << "further than the limit";
+	map.blockers.push_back({nearGuard, {int3(4, 0, 0), int3(4, 1, 0), int3(4, 2, 0)}});
+	const Regions guarded(map, {int3(1, 1, 0)});
+	const auto behind = guarded.leadTo(map, town, 16);
+	ASSERT_TRUE(behind);
+	EXPECT_EQ(behind->area, guarded.areaAt(int3(9, 1, 0))) << "the land behind the guard is what it makes worth opening";
+	for(int y = 0; y < 3; ++y)
+		map.tiles[map.index(int3(12, y, 0))] = KnownMap::Tile::SOLID;
+	const Regions walled(map, {int3(1, 1, 0)});
+	EXPECT_FALSE(walled.leadTo(map, town, 40)) << "known rock is no way";
+}
+
+TEST(HorizonsGoals, requiredPowerCoversTheLargestGuardAndAMarginOverTheExpectedOne)
+{
+	EXPECT_DOUBLE_EQ(horizons::requiredPower(3500, 4900, 1.5, 2), 7350) << "20 to 49 creatures: the top of the band decides";
+	EXPECT_DOUBLE_EQ(horizons::requiredPower(800, 900, 1.5, 2), 1600) << "5 to 9 creatures: a narrow band keeps the margin";
 }

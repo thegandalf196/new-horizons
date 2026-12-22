@@ -36,15 +36,60 @@
 	},
 	// Worth of one point of experience from beating a guard. A level raises a hero's attributes and
 	// what every stack may hold, for the rest of the game.
-	"experiencePoint" : 2,
-	// Creatures that beat stronger armies than their AI value says, as a multiple of that value. Measured
-	// on headless games: the square root of the actual over the projected loss of the fights against them.
+	"experiencePoint" : 4,
+	// Share of it for a hero other than the strongest.
+	"escortExperience" : 0.35,
+	// Creatures that as guards fight above or below their AI value, as a multiple of it. Measured on about
+	// 2000 headless fights: the square root of the actual over the projected loss, drawn towards 1 where
+	// the fights are few. The upgraded creature stands in the same guard and shares the entry's reasoning.
 	"guardStrength" : {
-		"core:fireElemental" : 1.7,
-		"core:energyElemental" : 1.9,
-		"core:waterElemental" : 2.2,
-		"core:dendroidGuard" : 1.45,
-		"core:dendroidSoldier" : 1.45
+		"core:griffin" : 2.0,
+		"core:royalGriffin" : 2.2,
+		"core:fireElemental" : 2.5,
+		"core:energyElemental" : 2.8,
+		"core:waterElemental" : 3.0,
+		"core:dendroidGuard" : 1.85,
+		"core:dendroidSoldier" : 1.8,
+		"core:ogre" : 1.6,
+		"core:ogreMage" : 1.7,
+		"core:mage" : 1.6,
+		"core:archMage" : 1.8,
+		"core:gnoll" : 1.5,
+		"core:cyclop" : 1.45,
+		"core:cyclopKing" : 1.45,
+		"core:minotaur" : 1.2,
+		"core:gremlin" : 1.2,
+		"core:troglodyte" : 1.2,
+		"core:dwarf" : 1.2,
+		"core:pikeman" : 1.3,
+		"core:halberdier" : 1.2,
+		"core:gnollMarauder" : 1.1,
+		"core:skeleton" : 1.15,
+		"core:blackKnight" : 1.2,
+		"core:dreadKnight" : 1.25,
+		"core:unicorn" : 1.15,
+		"core:archer" : 0.75,
+		"core:marksman" : 0.75,
+		"core:woodElf" : 0.7,
+		"core:grandElf" : 1.0,
+		"core:battleDwarf" : 0.8,
+		"core:masterGremlin" : 0.85,
+		"core:obsidianGargoyle" : 0.85,
+		"core:imp" : 0.75,
+		"core:familiar" : 0.7,
+		"core:magog" : 0.85,
+		"core:hellHound" : 0.8,
+		"core:skeletonWarrior" : 0.75,
+		"core:wraith" : 0.8,
+		"core:infernalTroglodyte" : 0.85,
+		"core:harpyHag" : 0.75,
+		"core:goblin" : 0.85,
+		"core:hobgoblin" : 0.7,
+		"core:goblinWolfRider" : 0.9,
+		"core:hobgoblinWolfRider" : 0.9,
+		"core:serpentFly" : 0.8,
+		"core:fireDragonFly" : 0.85,
+		"core:sprite" : 0.7
 	},
 	"goals" : {
 		// Days a captured town is expected to pay, and what it is assumed to earn a day in gold
@@ -57,7 +102,53 @@
 		// Worth of each known tile bordering unexplored land behind a blocker, and the most they add up to.
 		"unexploredTile" : 150,
 		"unexploredLimit" : 4000,
-		// Fighting power a goal requires, as a multiple of the largest guard its visible number allows.
-		"powerMargin" : 1.5
+		// Fighting power a goal requires: a multiple of the largest guard its visible number allows,
+		// and at least a multiple of the expected one.
+		"powerMargin" : 1.0,
+		"expectedMargin" : 1.3,
+		// Share of the gold saved for the next hall that stays untouched by recruits and heroes while a goal is short of power.
+		"shortHallShare" : 0,
+		// Gold is saved for the next hall only when it and all it still requires cost at most so many days of income.
+		"hallDays" : 5,
+		// A town seen without a known way counts for the nearest land an army gets to, so many tiles across the
+		// fog at most, at this share of its worth.
+		"leadSteps" : 16,
+		"leadShare" : 0.5
+	},
+	"fights" : {
+		// A fight is refused when the guard's expected strength exceeds this share of the hero's power.
+		"acceptRatio" : 0.85,
+		// Scales the projected loss. Measured on headless games: fights lose less than the square of the ratio says.
+		"lossShare" : 0.8,
+		// The experience of a guard counts from this multiple of its strength.
+		"experienceMargin" : 2,
+		// An enemy hero's army counts for this many times its troops at level one, more with each further level up to a limit:
+		// its skills, spells and mana are not visible. In headless games such fights cost about three times the loss the troops alone suggest.
+		"heroFactor" : 1.9,
+		"heroLevelFactor" : 0.05,
+		"heroFactorLimit" : 3
+	},
+	"heroes" : {
+		// How many heroes a player with one town wants from a day on, and how many more for each further town.
+		"targets" : [
+			{ "day" : 1, "heroes" : 3 },
+			{ "day" : 7, "heroes" : 4 },
+			{ "day" : 14, "heroes" : 5 }
+		],
+		"perTown" : 1,
+		// A hire is worth its troops, its days of walking over the horizon (shared by the heroes there are),
+		// and a governor where a town has none; it must be worth its price at "goldWorth" for a gold coin.
+		"dayWorth" : 150,
+		"seatWorth" : 1000,
+		// Of each point of Leadership a hired hero has above every hero the player already leads with.
+		"commandWorth" : 6,
+		"goldWorth" : 1
+	},
+	"exploration" : {
+		// Worth of each of the eight points on a hero's sight circle that is still hidden, more for a
+		// player who knows no town to take, and of each hidden tile an observatory shows.
+		"sample" : 180,
+		"townlessFactor" : 1.5,
+		"tile" : 4
 	}
 }

@@ -2,6 +2,7 @@
 #pragma once
 #include "../../lib/int3.h"
 #include "../../lib/constants/EntityIdentifiers.h"
+#include <optional>
 #include <utility>
 #include <vector>
 
@@ -64,6 +65,17 @@ public:
 	std::vector<int> exits() const;
 	/// What passing the exit opens: the tiles it holds first, then every area not reached yet.
 	std::vector<Beyond> beyond(int exit) const;
+
+	/// Where the unexplored land around a tile nobody has a known way to most likely leads: the
+	/// nearest tile of an area that an army reaches, or gets to through a blocker, counted over
+	/// everything not known to be impassable.
+	struct Lead
+	{
+		int area;
+		int3 tile;
+		int steps;
+	};
+	std::optional<Lead> leadTo(const KnownMap & map, const int3 & target, int maximumSteps) const;
 
 private:
 	int3 size;

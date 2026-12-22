@@ -15,6 +15,7 @@ class CGObjectInstance;
 
 namespace horizons
 {
+class Strategy;
 struct Frontier
 {
 	Destination goal;
@@ -26,5 +27,7 @@ bool routeAllowed(const CGPath & path, const HeroCampaign & campaign);
 bool unexploredGate(const CGObjectInstance & obj, CCallback & cb, const CGHeroInstance & hero, const HeroCampaign & campaign);
 std::optional<Advance> activateCurrentGate(CCallback & cb, const CGHeroInstance & hero, const HeroCampaign & campaign);
 std::optional<Frontier> exploreFrontiers(CCallback & cb, const CGHeroInstance & hero,
-	const CPathsInfo & paths, const HeroCampaign & campaign, const std::function<bool(const CGPath &)> & endangered);
+	const CPathsInfo & paths, const HeroCampaign & campaign, const std::function<bool(const CGPath &)> & endangered, const Strategy & strategy);
+/// Hidden tiles an observatory at this place would show.
+int hiddenAround(CCallback & cb, const int3 & center);
 }

@@ -261,4 +261,35 @@ std::vector<Regions::Beyond> Regions::beyond(int exit) const
 	}
 	return result;
 }
+
+std::optional<Regions::Lead> Regions::leadTo(const KnownMap & map, const int3 & target, int maximumSteps) const
+{
+	std::vector<bool> attainable(all.size());
+	for(size_t area = 0; area < all.size(); ++area)
+		attainable[area] = all[area].reached;
+	for(const int exit : exits())
+		for(const auto & found : beyond(exit))
+			attainable[found.area] = true;
+	std::vector<bool> seen(map.tiles.size());
+	std::deque<std::pair<int3,int>> pending{{target, 0}};
+	seen[map.index(target)] = true;
+	while(!pending.empty())
+	{
+		const auto [tile, steps] = pending.front();
+		pending.pop_front();
+		if(const int area = areaAt(tile); area != unassigned && attainable[area])
+			return Lead{area, tile, steps};
+		if(steps == maximumSteps)
+			continue;
+		for(const auto & direction : int3::getDirs())
+		{
+			const int3 next = tile + direction;
+			if(!map.contains(next) || seen[map.index(next)] || map.tiles[map.index(next)] == KnownMap::Tile::SOLID)
+				continue;
+			seen[map.index(next)] = true;
+			pending.emplace_back(next, steps + 1);
+		}
+	}
+	return std::nullopt;
+}
 }

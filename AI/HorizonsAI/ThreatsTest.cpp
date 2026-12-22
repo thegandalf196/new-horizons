@@ -2,6 +2,7 @@
 #include "../../test/StdInc.h"
 #include "AdventurePlanner.h"
 #include "GuardForecast.h"
+#include "RewardRows.h"
 #include "Regions.h"
 #include "Strategy.h"
 #include "Threats.h"
@@ -261,6 +262,7 @@ TEST_F(HorizonsThreats, aGuardThatFightsAboveItsValueIsForecastStronger)
 		const auto forecast = horizons::assessOpposition(*findObjectAt(place), *hero, *cb);
 		return forecast.expected / creature.toCreature()->getAIValue() / CCreature::estimateCreatureCount(3);
 	};
-	EXPECT_NEAR(strength({14, 10, 0}, CreatureID::ARCHER), 1, 0.01);
+	EXPECT_NEAR(strength({14, 10, 0}, CreatureID::ARCHER), horizons::adventureSettings().strengthOf(CreatureID::ARCHER), 0.01);
+	EXPECT_LT(strength({14, 10, 0}, CreatureID::ARCHER), 1.01) << "shooters alone are no better than their value";
 	EXPECT_GT(strength({12, 10, 0}, CreatureID(114)), 1.5);
 }

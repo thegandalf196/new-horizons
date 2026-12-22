@@ -66,6 +66,9 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 - **Computer heroes grow faster.** They seek out the experience of guards they
   can beat safely, visit Learning Stones, Arenas, windmills and similar places
   they used to pass by, and keep away from elementals that would beat them.
+- **Computer players open stronger.** They hire more heroes in the first weeks,
+  build up one leading hero, no longer let the savings for a hall keep them
+  from buying troops they need, and take neutral towns and mines earlier.
 - **Computer players trade at their marketplace.** When a building is held up
   only by wood, ore or another resource while gold and other stock sit unused,
   the computer now buys what is missing, at the same rates you get, and builds.

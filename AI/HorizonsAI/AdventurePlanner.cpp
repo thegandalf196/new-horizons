@@ -33,7 +33,6 @@ struct Candidate
 	double reward, danger, loss, score;
 };
 
-constexpr double battleLimit = 0.85;
 /// Score of an accepted goal whose projected loss exceeds its worth: better than resting, and the
 /// cheaper of two such goals first, but behind everything else a hero can do.
 double lastResortScore(double loss)
@@ -153,6 +152,7 @@ double objectiveReward(const CGObjectInstance & obj, const CGHeroInstance & hero
 			if(const auto * dwelling = dynamic_cast<const CGDwelling *>(&obj))
 				return reinforcementValue(cb, *dwelling, hero, strategy);
 		return allied ? 0 : row;
+	case Obj::REDWOOD_OBSERVATORY: return hiddenAround(cb, obj.visitablePos()) * adventureSettings().exploration.tile;
 	case Obj::SUBTERRANEAN_GATE:
 		return unexploredGate(obj, cb, hero, campaign) ? row : 0;
 	// A tent records the visiting player, not the hero: one visit opens its gates for all of them.
@@ -213,17 +213,18 @@ std::optional<Candidate> objectCandidate(const CGObjectInstance & obj, double re
 	// makes a close fight look acceptable.
 	const auto * goal = strategy.goalFor(obj.id);
 	const bool pursued = goal && goal->kind == Goal::Kind::OPEN_BLOCKER && Strategy::within(*goal, heroPower)
-		&& heroPower >= 2 * danger;
+		&& heroPower >= adventureSettings().goals.expectedMargin * danger;
 	if(pursued)
 		reward = std::max(reward, goal->value);
 	// Experience makes a safe fight more attractive, never a close one acceptable.
-	if(heroPower >= 2 * danger)
-		reward += adventureSettings().experiencePoint * experience;
-	const double loss = std::min(strength, strength * ratio * ratio * factor);
+	const auto & fights = adventureSettings().fights;
+	if(heroPower >= fights.experienceMargin * danger)
+		reward += strategy.experienceWorth(hero) * experience;
+	const double loss = std::min(strength, strength * ratio * ratio * factor * fights.lossShare);
 	if(danger > 0)
 		logAi->debug("HorizonsAI guard choice hero %d objective %d kind %d at %s reward %.0f days %.2f danger %.0f projected loss %.0f safety ratio %.2f",
 			hero.id.getNum(),obj.id.getNum(),obj.ID.getNum(),pos.toString(),reward,path.lastNode().getCost(),danger,loss,ratio);
-	if(ratio >= battleLimit) return {};
+	if(ratio >= fights.acceptRatio) return {};
 	const double travel = path.lastNode().getCost();
 	double score = (reward - 0.8 * loss) / (0.6 + travel);
 	if(score <= 0 && pursued) score = lastResortScore(loss);
@@ -263,7 +264,7 @@ void scoreContinuations(std::vector<Candidate> & options, double strength, doubl
 			const auto & later = options[j];
 			const auto days = first.path.lastNode().cost + connectingDays(first.path, later.path);
 			const auto remaining = strength - first.loss;
-			if(days > 3 || later.danger >= battleLimit * remaining * multiplier) continue;
+			if(days > 3 || later.danger >= adventureSettings().fights.acceptRatio * remaining * multiplier) continue;
 			best = std::max(best, (later.reward - later.loss) * remaining / strength / (1 + days));
 		}
 		first.score += 0.5 * best;
@@ -297,8 +298,9 @@ std::optional<int3> shortcut(CCallback & cb, const CGHeroInstance & hero, const 
 
 double enemyHeroFactor(int level)
 {
-	// An enemy's skills stay hidden; its level stands in for them. Level 5 matches the old flat estimate.
-	return std::clamp(1.1 + 0.03 * level, 1.25, 2.0);
+	// An enemy's skills, spells and mana stay hidden; its level stands in for them.
+	const auto & fights = adventureSettings().fights;
+	return std::min(fights.heroFactor + fights.heroLevelFactor * std::max(0, level - 1), fights.heroFactorLimit);
 }
 
 double conquestReward(double base, double defeatedStrength)
@@ -521,7 +523,7 @@ std::optional<Advance> planAdventure(CCallback & cb, const CGHeroInstance & hero
 	if(!defending)
 	{
 		if(auto scout = exploreFrontiers(cb, hero, paths, campaign,
-			[&, exposed = endangered(0)](const CGPath & path) { return endsInDanger(path, refuge, exposed); }))
+			[&, exposed = endangered(0)](const CGPath & path) { return endsInDanger(path, refuge, exposed); }, strategy))
 			options.push_back({scout->goal, std::move(scout->path), 0, 0, 0, scout->score});
 	}
 	const Candidate * best = nullptr;

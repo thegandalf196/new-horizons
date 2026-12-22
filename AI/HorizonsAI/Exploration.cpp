@@ -8,6 +8,7 @@
 #include "StdInc.h"
 #include "Exploration.h"
 #include "RewardRows.h"
+#include "Strategy.h"
 #include "../../lib/callback/CCallback.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
 #include "../../lib/mapObjects/MiscObjects.h"
@@ -72,9 +73,23 @@ int hiddenSamples(CCallback & cb, const int3 & pos, int radius)
 }
 }
 
-std::optional<Frontier> exploreFrontiers(CCallback & cb, const CGHeroInstance & hero,
-	const CPathsInfo & paths, const HeroCampaign & campaign, const std::function<bool(const CGPath &)> & endangered)
+int hiddenAround(CCallback & cb, const int3 & center)
 {
+	constexpr int radius = 20; // An observatory's sight.
+	constexpr int stride = 4; // One point stands for the tiles around it.
+	int hidden = 0;
+	for(int x = -radius; x <= radius; x += stride)
+		for(int y = -radius; y <= radius; y += stride)
+			if(const int3 tile = center + int3(x, y, 0); x * x + y * y <= radius * radius && cb.isInTheMap(tile) && !cb.isVisible(tile))
+				hidden += stride * stride;
+	return hidden;
+}
+
+std::optional<Frontier> exploreFrontiers(CCallback & cb, const CGHeroInstance & hero,
+	const CPathsInfo & paths, const HeroCampaign & campaign, const std::function<bool(const CGPath &)> & endangered, const Strategy & strategy)
+{
+	const auto & settings = adventureSettings().exploration;
+	const double sample = settings.sample * (strategy.knowsTown() ? 1 : settings.townlessFactor);
 	const auto size = cb.getMapSize();
 	const auto here = hero.visitablePos();
 	const int radius = hero.getSightRadius();
@@ -92,7 +107,8 @@ std::optional<Frontier> exploreFrontiers(CCallback & cb, const CGHeroInstance & 
 				if(!node->reachable() || node->turns > 2 || pos == here
 					|| node->accessible != EPathAccessibility::ACCESSIBLE || !cb.isVisible(pos))
 					continue;
-				const double score = 180 * hiddenSamples(cb, pos, radius) / (0.6 + node->cost);
+				const int hidden = hiddenSamples(cb, pos, radius);
+				const double score = hidden ? (sample * hidden + strategy.leadWorth(pos, radius)) / (0.6 + node->cost) : 0;
 				const Destination goal{ObjectInstanceID::NONE, pos};
 				if(score <= (best ? best->score : 0) || campaign.exhausted.contains(goal))
 					continue;

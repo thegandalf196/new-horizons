@@ -196,6 +196,20 @@ TEST_F(HorizonsStrategy, aLockSendsAHeroToItsTentAndThenThroughTheGate)
 	EXPECT_EQ(toGate->objective.object, target);
 }
 
+TEST_F(HorizonsStrategy, experienceCountsInFullOnlyForTheLeader)
+{
+	const auto cb = startWalled(field(50).hero({8, 12, 0}, HeroTypeID(1), player).heroGarrison({{CreatureID::ARCHER, 5}}));
+	Strategy strategy;
+	strategy.reconsider(*cb);
+	const auto * first = findHeroAt({10, 10, 0});
+	const auto * second = findHeroAt({8, 12, 0});
+	ASSERT_TRUE(first && second);
+	EXPECT_EQ(strategy.leader(), first->id) << "of two equal commanders the one with the stronger army leads";
+	const auto & settings = horizons::adventureSettings();
+	EXPECT_DOUBLE_EQ(strategy.experienceWorth(*first), settings.experiencePoint);
+	EXPECT_DOUBLE_EQ(strategy.experienceWorth(*second), settings.experiencePoint * settings.escortExperience);
+}
+
 namespace
 {
 class HorizonsCappedRefit : public TinyMapGameTest

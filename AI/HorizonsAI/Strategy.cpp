@@ -13,6 +13,7 @@
 #include "../../lib/mapObjects/CGHeroInstance.h"
 #include "../../lib/mapObjects/CGTownInstance.h"
 #include "../../lib/mapObjects/EstatesStewardship.h"
+#include "../../lib/mapObjects/GovernorProjects.h"
 #include "../../lib/mapObjects/Quest.h"
 #include <boost/format.hpp>
 #include <cmath>
@@ -25,9 +26,14 @@ bool governorAtHome(const CGHeroInstance & hero)
 	return town && newHorizonsEstates::stewardedTown(hero) == town;
 }
 
-double requiredPower(double expected, double largest, double margin)
+bool keepsHome(CCallback & cb, const CGHeroInstance & hero)
 {
-	return std::max(margin * largest, 2 * expected);
+	return governorAtHome(hero) && !cb.getGovernorProject(hero.getVisitedTown()->id).empty();
+}
+
+double requiredPower(double expected, double largest, double margin, double expectedMargin)
+{
+	return std::max(margin * largest, expectedMargin * expected);
 }
 
 double townWorth(CCallback & cb, const CGObjectInstance & town)
@@ -73,6 +79,26 @@ const Goal * Strategy::goalFor(ObjectInstanceID target) const
 bool Strategy::shortOfPower() const
 {
 	return std::ranges::any_of(wanted, [](const Goal & goal) { return goal.status == Goal::Status::SHORT_OF_POWER; });
+}
+
+bool Strategy::knowsTown() const
+{
+	return std::ranges::any_of(wanted, [](const Goal & goal) { return goal.kind == Goal::Kind::TAKE_TOWN; });
+}
+
+double Strategy::experienceWorth(const CGHeroInstance & hero) const
+{
+	const auto & settings = adventureSettings();
+	return settings.experiencePoint * (hero.id == leading ? 1 : settings.escortExperience);
+}
+
+double Strategy::leadWorth(const int3 & tile, int sight) const
+{
+	double result = 0;
+	for(const auto & [edge, worth] : leads)
+		if(edge.z == tile.z && std::max(std::abs(edge.x - tile.x), std::abs(edge.y - tile.y)) <= sight)
+			result = std::max(result, worth);
+	return result;
 }
 
 double Strategy::keyWorth(const CGObjectInstance & tent) const
@@ -142,11 +168,33 @@ void demand(CCallback & cb, Goal & goal, const CGObjectInstance & object, const 
 		return;
 	}
 	const auto guard = assessOpposition(object, *carrier, cb);
-	goal.required = requiredPower(guard.expected, guard.largest, adventureSettings().goals.powerMargin);
+	const auto & settings = adventureSettings().goals;
+	goal.required = requiredPower(guard.expected, guard.largest, settings.powerMargin, settings.expectedMargin);
 	goal.carrier = carrier->id;
 	goal.held = fieldPower(*carrier);
 	goal.status = goal.held >= goal.required ? Goal::Status::ACCEPTED : Goal::Status::SHORT_OF_POWER;
 }
+}
+
+/// A town seen without a known way to it stands somewhere behind the fog. It makes the nearest edge
+/// worth exploring, or the land behind the nearest blocker worth opening.
+void Strategy::followLeads(CCallback & cb, const Regions & regions, const std::vector<const CGObjectInstance *> & visible, std::vector<double> & worth)
+{
+	const auto & settings = adventureSettings().goals;
+	leads.clear();
+	for(const auto * object : visible)
+	{
+		if(object->ID != Obj::TOWN || friendly(cb, *object))
+			continue;
+		const auto lead = regions.leadTo(known, object->visitablePos(), settings.leadSteps);
+		if(!lead || lead->steps == 0)
+			continue;
+		const double share = settings.leadShare * townWorth(cb, *object);
+		if(regions.areas()[lead->area].reached)
+			leads[lead->tile] = std::max(leads[lead->tile], share);
+		else
+			worth[lead->area] += share;
+	}
 }
 
 void Strategy::reconsider(CCallback & cb)
@@ -163,10 +211,17 @@ void Strategy::reconsider(CCallback & cb)
 	}
 	for(const auto * town : cb.getTownsInfo())
 		starts.push_back(town->visitablePos());
+	strong = carrier ? carrier->id : ObjectInstanceID::NONE;
+	leading = strong;
+	for(const auto * hero : heroes)
+		if(!hero->isGarrisoned())
+			if(const auto * leader = cb.getHero(leading); hero != leader && poolsInto(*leader, *hero))
+				leading = hero->id;
 	known = readKnownMap(cb);
 	const Regions regions(known, starts);
 	const auto visible = cb.getAllVisitableObjs();
-	const auto worth = areaWorth(cb, regions, visible);
+	auto worth = areaWorth(cb, regions, visible);
+	followLeads(cb, regions, visible, worth);
 
 	wanted.clear();
 	keys.clear();
@@ -272,24 +327,42 @@ void Strategy::planDefence(CCallback & cb)
 void Strategy::planGathering(CCallback & cb)
 {
 	gather.reset();
-	const auto goal = std::ranges::find_if(wanted, [](const Goal & each)
-		{ return each.status == Goal::Status::SHORT_OF_POWER && each.kind != Goal::Kind::HOLD_TOWN; });
-	if(goal == wanted.end() || goal->carrier == ObjectInstanceID::NONE)
+	if(std::ranges::none_of(wanted, [](const Goal & each) { return each.status == Goal::Status::SHORT_OF_POWER && each.kind != Goal::Kind::HOLD_TOWN; }))
 		return;
-	const auto * carrier = cb.getHero(goal->carrier);
-	double reachable = fieldStrength(*carrier);
-	const double leadership = fieldPower(*carrier) / reachable;
-	for(const auto * hero : cb.getHeroesInfo())
-		if(hero != carrier && !hero->isGarrisoned() && !governorAtHome(*hero))
-			if(const auto delivery = planDelivery(*hero, *carrier, cb.getCalendar().getCurrentDay(), std::nullopt, Handover::POOLING))
-				reachable += delivery->value;
-	for(const auto * town : cb.getTownsInfo())
-		reachable += refitGain(cb, *town, *carrier);
-	// The most valuable goal that all this can reach; a stronger one keeps waiting for growth.
-	for(auto candidate = goal; candidate != wanted.end(); ++candidate)
-		if(candidate->status == Goal::Status::SHORT_OF_POWER && candidate->kind != Goal::Kind::HOLD_TOWN && candidate->value > 0 && reachable * leadership >= candidate->required)
+	// The strongest army now, and the hero who may command the largest one: whichever ends up stronger
+	// once everything at hand has joined it.
+	const CGHeroInstance * carrier = nullptr;
+	double leadership = 1, together = 0;
+	const auto * strongest = cb.getHero(strong);
+	const auto * commander = cb.getHero(leading);
+	for(const auto * candidate : {strongest, commander})
+	{
+		if(!candidate || (candidate == carrier))
+			continue;
+		double reachable = fieldStrength(*candidate);
+		const double factor = std::max(1.0, candidate->getHeroStrength());
+		for(const auto * hero : cb.getHeroesInfo())
+			if(hero != candidate && !hero->isGarrisoned() && !keepsHome(cb, *hero))
+				if(const auto delivery = planDelivery(*hero, *candidate, cb.getCalendar().getCurrentDay(), std::nullopt, Handover::POOLING))
+					reachable += delivery->value;
+		for(const auto * town : cb.getTownsInfo())
+			reachable += refitGain(cb, *town, *candidate);
+		if(reachable * factor > together)
 		{
-			gather = Gathering{*candidate, (candidate->required - candidate->held) / leadership};
+			together = reachable * factor;
+			leadership = factor;
+			carrier = candidate;
+		}
+	}
+	if(!carrier)
+		return;
+	// The most valuable goal that all this can reach; a stronger one keeps waiting for growth.
+	for(const auto & candidate : wanted)
+		if(candidate.status == Goal::Status::SHORT_OF_POWER && candidate.kind != Goal::Kind::HOLD_TOWN && candidate.value > 0 && together >= candidate.required)
+		{
+			gather = Gathering{candidate, (candidate.required - fieldPower(*carrier)) / leadership};
+			gather->goal.carrier = carrier->id;
+			gather->goal.held = fieldPower(*carrier);
 			return;
 		}
 }

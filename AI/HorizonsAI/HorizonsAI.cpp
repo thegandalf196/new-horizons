@@ -12,6 +12,7 @@
 #include "../../lib/mapObjects/CGTownInstance.h"
 #include "../../lib/mapObjects/GovernorProjectState.h"
 #include "../../lib/networkPacks/PacksForClient.h"
+#include "../../lib/pathfinder/NewHorizonsMovement.h"
 #include "../../lib/pathfinder/NewHorizonsTravelSafety.h"
 
 namespace
@@ -335,6 +336,8 @@ void HorizonsAI::advance()
 
 bool HorizonsAI::commandHero()
 {
+	// A hero that cannot pay for a straight step on a road is done for the day.
+	static const int cheapestStep = newHorizonsMovement::stepCost(false, true, false, true, false, false, true);
 	const auto heroes = cb->getHeroesInfo();
 	double fieldStrength = 0;
 	for(const auto * hero : heroes)
@@ -357,10 +360,10 @@ bool HorizonsAI::commandHero()
 			}
 			continue;
 		}
-		if(hero->movementPointsRemaining() <= 0 || resting.contains(hero->id) || (horizons::governorAtHome(*hero) && !mobilize && keepsHome(*hero))) continue;
+		if(hero->movementPointsRemaining() < cheapestStep || resting.contains(hero->id) || (!mobilize && horizons::keepsHome(*cb, *hero))) continue;
 		auto & campaign = campaigns[hero->id];
 		route = horizons::planAdventure(*cb, *hero, campaign, strategy);
-		pooling = (route && route->handover) || (!horizons::governorAtHome(*hero) && gatherForGoal(*hero));
+		pooling = (route && route->handover) || (!horizons::keepsHome(*cb, *hero) && gatherForGoal(*hero));
 		if(!route)
 		{
 			logAi->debug("HorizonsAI hero %d rests with %d movement: nothing worth a move", hero->id.getNum(), hero->movementPointsRemaining());
@@ -392,14 +395,6 @@ void HorizonsAI::dispatch(const CGHeroInstance & hero)
 	else
 		cb->moveHero(&hero, path, route->layer == EPathfindingLayer::AIR || route->layer == EPathfindingLayer::WATER, route->layer);
 	fieldReceipt = sent;
-}
-
-bool HorizonsAI::keepsHome(const CGHeroInstance & governor) const
-{
-	// The office and its income do not depend on where the governor stands; only a project needs it
-	// near the town. Otherwise it works like any hero: the planner keeps it home while an enemy in
-	// reach would take the town without it. The garrison stays, the governor leads out its own army only.
-	return !cb->getGovernorProject(governor.getVisitedTown()->id).empty();
 }
 
 bool HorizonsAI::idle(const CGHeroInstance & hero) const

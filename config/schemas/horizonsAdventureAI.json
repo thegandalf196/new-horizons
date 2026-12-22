@@ -3,7 +3,7 @@
 	"$schema" : "http://json-schema.org/draft-04/schema",
 	"title" : "HorizonsAI adventure settings",
 	"description" : "Object rewards and goal settings of the computer player's adventure controller",
-	"required" : [ "rewards", "experiencePoint", "guardStrength", "goals" ],
+	"required" : [ "rewards", "experiencePoint", "escortExperience", "guardStrength", "goals", "fights", "heroes", "exploration" ],
 	"additionalProperties" : false,
 	"properties" : {
 		"rewards" : {
@@ -20,14 +20,15 @@
 			}
 		},
 		"experiencePoint" : { "type" : "number", "minimum" : 0, "description" : "Worth of one point of experience from beating a guard" },
+		"escortExperience" : { "type" : "number", "minimum" : 0, "maximum" : 1, "description" : "Share of it for a hero other than the strongest" },
 		"guardStrength" : {
 			"type" : "object",
-			"description" : "Creatures that fight above their AI value, as a multiple of it",
-			"additionalProperties" : { "type" : "number", "minimum" : 1 }
+			"description" : "Creatures that fight above or below their AI value, as a multiple of it",
+			"additionalProperties" : { "type" : "number", "minimum" : 0.5 }
 		},
 		"goals" : {
 			"type" : "object",
-			"required" : [ "horizonDays", "townDailyGold", "townWeeklyTroops", "beyondShare", "unexploredTile", "unexploredLimit", "powerMargin" ],
+			"required" : [ "horizonDays", "townDailyGold", "townWeeklyTroops", "beyondShare", "unexploredTile", "unexploredLimit", "powerMargin", "expectedMargin", "shortHallShare", "hallDays", "leadSteps", "leadShare" ],
 			"additionalProperties" : false,
 			"properties" : {
 				"horizonDays" : { "type" : "number", "minimum" : 1 },
@@ -36,7 +37,59 @@
 				"beyondShare" : { "type" : "number", "minimum" : 0, "maximum" : 1 },
 				"unexploredTile" : { "type" : "number", "minimum" : 0 },
 				"unexploredLimit" : { "type" : "number", "minimum" : 0 },
-				"powerMargin" : { "type" : "number", "minimum" : 1 }
+				"powerMargin" : { "type" : "number", "minimum" : 1 },
+				"expectedMargin" : { "type" : "number", "minimum" : 1 },
+				"shortHallShare" : { "type" : "number", "minimum" : 0, "maximum" : 1 },
+				"hallDays" : { "type" : "number", "minimum" : 0 },
+				"leadSteps" : { "type" : "integer", "minimum" : 0 },
+				"leadShare" : { "type" : "number", "minimum" : 0, "maximum" : 1 }
+			}
+		},
+		"fights" : {
+			"type" : "object",
+			"required" : [ "acceptRatio", "lossShare", "experienceMargin", "heroFactor", "heroLevelFactor", "heroFactorLimit" ],
+			"additionalProperties" : false,
+			"properties" : {
+				"acceptRatio" : { "type" : "number", "minimum" : 0 },
+				"lossShare" : { "type" : "number", "minimum" : 0 },
+				"experienceMargin" : { "type" : "number", "minimum" : 1 },
+				"heroFactor" : { "type" : "number", "minimum" : 1 },
+				"heroLevelFactor" : { "type" : "number", "minimum" : 0 },
+				"heroFactorLimit" : { "type" : "number", "minimum" : 1 }
+			}
+		},
+		"heroes" : {
+			"type" : "object",
+			"required" : [ "targets", "perTown", "dayWorth", "seatWorth", "commandWorth", "goldWorth" ],
+			"additionalProperties" : false,
+			"properties" : {
+				"targets" : {
+					"type" : "array",
+					"items" : {
+						"type" : "object",
+						"required" : [ "day", "heroes" ],
+						"additionalProperties" : false,
+						"properties" : {
+							"day" : { "type" : "integer", "minimum" : 1 },
+							"heroes" : { "type" : "integer", "minimum" : 0 }
+						}
+					}
+				},
+				"perTown" : { "type" : "integer", "minimum" : 0 },
+				"dayWorth" : { "type" : "number", "minimum" : 0 },
+				"seatWorth" : { "type" : "number", "minimum" : 0 },
+				"commandWorth" : { "type" : "number", "minimum" : 0 },
+				"goldWorth" : { "type" : "number", "minimum" : 0 }
+			}
+		},
+		"exploration" : {
+			"type" : "object",
+			"required" : [ "sample", "townlessFactor", "tile" ],
+			"additionalProperties" : false,
+			"properties" : {
+				"sample" : { "type" : "number", "minimum" : 0 },
+				"townlessFactor" : { "type" : "number", "minimum" : 1 },
+				"tile" : { "type" : "number", "minimum" : 0 }
 			}
 		}
 	}

@@ -13,7 +13,10 @@ struct Delivery { SlotID keep; double value; };
 enum class Handover { COURIER, POOLING };
 DLL_LINKAGE std::optional<Delivery> planDelivery(const CArmedInstance & donor, const CGHeroInstance & receiver,
 	int day, std::optional<int> donorMovementOnArrival = std::nullopt, Handover purpose = Handover::COURIER);
-/// Whether `donor` is the one of the two that gives when their armies are pooled: the weaker
-/// army, and of two equal ones the hero with the higher id, so exactly one direction exists.
+/// How much of an army the hero can command, by its Leadership; 0 where the match has no such limit.
+DLL_LINKAGE int64_t commandCapacity(const CGHeroInstance & hero);
+/// Whether `donor` is the one of the two that gives when their armies are pooled: the hero with the
+/// smaller command, then the weaker army, and of two equal ones the hero with the higher id, so exactly
+/// one direction exists.
 DLL_LINKAGE bool poolsInto(const CGHeroInstance & donor, const CGHeroInstance & receiver);
 }

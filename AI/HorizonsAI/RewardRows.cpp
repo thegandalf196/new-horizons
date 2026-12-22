@@ -33,6 +33,37 @@ AdventureSettings::AdventureSettings(const JsonNode & node)
 	goals.unexploredTile = source["unexploredTile"].Float();
 	goals.unexploredLimit = source["unexploredLimit"].Float();
 	goals.powerMargin = source["powerMargin"].Float();
+	goals.expectedMargin = source["expectedMargin"].Float();
+	goals.shortHallShare = source["shortHallShare"].Float();
+	goals.hallDays = source["hallDays"].Float();
+	goals.leadSteps = static_cast<int>(source["leadSteps"].Integer());
+	goals.leadShare = source["leadShare"].Float();
+	escortExperience = node["escortExperience"].Float();
+	const auto & fight = node["fights"];
+	fights.acceptRatio = fight["acceptRatio"].Float();
+	fights.lossShare = fight["lossShare"].Float();
+	fights.experienceMargin = fight["experienceMargin"].Float();
+	fights.heroFactor = fight["heroFactor"].Float();
+	fights.heroLevelFactor = fight["heroLevelFactor"].Float();
+	fights.heroFactorLimit = fight["heroFactorLimit"].Float();
+	const auto & tavern = node["heroes"];
+	for(const auto & step : tavern["targets"].Vector())
+		heroes.targets[static_cast<int>(step["day"].Integer())] = static_cast<int>(step["heroes"].Integer());
+	heroes.perTown = static_cast<int>(tavern["perTown"].Integer());
+	heroes.dayWorth = tavern["dayWorth"].Float();
+	heroes.seatWorth = tavern["seatWorth"].Float();
+	heroes.goldWorth = tavern["goldWorth"].Float();
+	heroes.commandWorth = tavern["commandWorth"].Float();
+	const auto & scouting = node["exploration"];
+	exploration.sample = scouting["sample"].Float();
+	exploration.townlessFactor = scouting["townlessFactor"].Float();
+	exploration.tile = scouting["tile"].Float();
+}
+
+int HeroSettings::target(int day, int towns) const
+{
+	const auto step = targets.upper_bound(day);
+	return (step == targets.begin() ? 0 : std::prev(step)->second) + perTown * std::max(0, towns - 1);
 }
 
 double AdventureSettings::value(MapObjectID type) const
@@ -55,6 +86,24 @@ double AdventureSettings::rewardFor(const CGObjectInstance & object, PlayerColor
 	const bool used = row->second.once == RewardRow::Once::PLAYER ? object.wasVisited(player)
 		: row->second.once == RewardRow::Once::HERO && hero && object.wasVisited(hero);
 	return used ? 0 : row->second.value;
+}
+
+int chooseReward(const std::vector<Component> & offered, double experiencePoint, double goldWorth)
+{
+	int best = 0;
+	double worth = -1;
+	for(size_t index = 0; index < offered.size(); ++index)
+	{
+		const auto & each = offered[index];
+		const double value = !each.value ? 0 : each.type == ComponentType::EXPERIENCE ? experiencePoint * *each.value
+			: each.type == ComponentType::RESOURCE && each.subType.as<GameResID>() == GameResID::GOLD ? goldWorth * *each.value : 0;
+		if(value > worth)
+		{
+			worth = value;
+			best = static_cast<int>(index) + 1;
+		}
+	}
+	return best;
 }
 
 const AdventureSettings & adventureSettings()

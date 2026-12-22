@@ -31,6 +31,7 @@ struct BuildOrder
 	};
 	std::vector<Entry> entries;
 	int hallGold = 0; ///< price of the cheapest open step towards the next hall; 0 without one
+	int hallTotal = 0; ///< gold the hall and everything it still requires cost together
 	BuildingID hall = BuildingID::NONE;
 };
 
