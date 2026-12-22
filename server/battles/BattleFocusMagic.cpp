@@ -28,6 +28,7 @@ void consumeAcceptedStrike(ServerCallback & server, const CBattleInfoCallback & 
 	const auto plan = newHorizonsFocusMagic::consume(*attacker);
 	if(plan.remove.empty())
 		return;
+	logGlobal->debug("Battle %d unit %d Magic Shot spent", attack.battleID.getNum(), attacker->unitId());
 	SetStackEffect payment;
 	payment.battleID = attack.battleID;
 	payment.toRemove.emplace_back(attacker->unitId(), plan.remove);

@@ -82,19 +82,22 @@ def score(path, day):
                     adventure.append(1000 * (spent - in_battle))
                 turn = None
     battles = {"neutral": 0, "hero": 0, "town": 0}
-    lost, losses = [], {"neutral": 0, "chosen": 0, "defending": 0}
+    lost, losses = [], {"neutral": 0, "chosen": 0, "defending": 0, "fled": 0}
     for number, (winner, fought) in winners.items():
         if fought > day or len(sides.get(number, {})) != 2:
             continue
         attacker, defender = sides[number][0], sides[number][1]
         battles["hero" if defender[1] == HERO else "town" if defender[1] == TOWN else "neutral"] += 1
         for owner, kind, hero, result in (attacker, defender):
-            # Result 0 is a fight to the end: the loser's hero is gone. Fleeing and surrender keep the hero.
+            # Result 0 is a fight to the end: the loser's hero is gone. One that fled (1) lost its army.
+            # Surrender keeps both.
             if hero >= 0 and owner != winner and result == 0:
                 other = defender if (owner, kind, hero, result) == attacker else attacker
                 cause = "neutral guard" if other[0] == "neutral" else f"{other[0]}'s {'town' if other[1] == TOWN else 'hero'}"
                 losses["neutral" if other[0] == "neutral" else "chosen" if hero == attacker[2] else "defending"] += 1
                 lost.append(f"{owner} hero {hero} day {fought} to {cause}")
+            elif hero >= 0 and owner != winner and result == 1:
+                losses["fled"] += 1
     return dict(reached=reached, players=players, adventure=adventure, whole=whole, errors=errors, battles=battles, lost=lost, losses=losses)
 
 
@@ -183,7 +186,7 @@ def main():
         return
     print(f"log | day reached | at day {args.day}: towns | heroes | hero level (mean of players) | experience | army | "
           "gold income | explored % (mean) | players out | adventure ms per turn mean / median / p95 / max | "
-          "whole turn ms mean / p95 | battles neutral / hero / town | heroes lost to guards / in chosen fights / defending | errors")
+          "whole turn ms mean / p95 | battles neutral / hero / town | heroes lost to guards / in chosen fights / defending / fled without their army | errors")
     for number, path in enumerate(args.logs, 1):
         row = score(path, args.day)
         rows = list(row["players"].values())
