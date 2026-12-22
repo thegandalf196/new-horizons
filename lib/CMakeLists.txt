@@ -2549,6 +2549,13 @@ target_include_directories(vcmiMain
 	PUBLIC ${CMAKE_SOURCE_DIR}/include
 )
 
+# Only the factory needs to know: switching the option must not rebuild the tree. A source with its own
+# definitions leaves the unity batches, so keep it out always; otherwise the batches would shift.
+set_property(SOURCE callback/AIFactory.cpp PROPERTY SKIP_UNITY_BUILD_INCLUSION ON)
+if(ENABLE_BRIDGE_AI)
+	set_property(SOURCE callback/AIFactory.cpp APPEND PROPERTY COMPILE_DEFINITIONS ENABLE_BRIDGE_AI)
+endif()
+
 if(MINGW)
 	# Link Windows system libs: WinSock2 (ws2_32) + socket extensions (mswsock) + Debug Help API (dbghelp)
 	target_link_libraries(vcmiMain PRIVATE ws2_32 mswsock dbghelp)

@@ -18,6 +18,9 @@
 #ifdef ENABLE_STUPID_AI
 #  include "../../AI/StupidAI/StupidAI.h"
 #endif
+#ifdef ENABLE_BRIDGE_AI
+#  include "../../AI/BridgeAI/BridgeAI.h"
+#endif
 #include "../../AI/EmptyAI/CEmptyAI.h"
 #include "../../AI/HorizonsAI/HorizonsAI.h"
 #include "../../AI/HorizonsBattleAI/HorizonsBattleAI.h"
@@ -32,6 +35,14 @@ std::shared_ptr<CGlobalAI> AIFactory::createAdventureAI(const std::string & name
 		controller->dllName = name;
 		return controller;
 	}
+#ifdef ENABLE_BRIDGE_AI
+	if(name == "BridgeAI")
+	{
+		auto controller = std::make_shared<BridgeAI>();
+		controller->dllName = name;
+		return controller;
+	}
+#endif
 	if(name == "Nullkiller2")
 	{
 #ifdef ENABLE_NULLKILLER2_AI
@@ -85,6 +96,10 @@ bool AIFactory::isAvailableAdventureAI(const std::string & name)
 {
 	if(name == "EmptyAI" || name == "HorizonsAI")
 		return true;
+#ifdef ENABLE_BRIDGE_AI
+	if(name == "BridgeAI")
+		return true;
+#endif
 #ifdef ENABLE_NULLKILLER2_AI
 	if(name == "Nullkiller2")
 		return true;

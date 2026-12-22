@@ -1566,6 +1566,9 @@ target_sources(vcmitest PRIVATE ../AI/HorizonsAI/AdventurePlannerTest.cpp
 	../AI/HorizonsAI/RegionsTest.cpp ../AI/HorizonsAI/StrategyTest.cpp
 	battleAI/HorizonsBattleAITest.cpp battleAI/HorizonsBattleAIRejectionTest.cpp
 	bonus/TownStructureBonusIdentifierTest.cpp)
+if(ENABLE_BRIDGE_AI)
+	target_sources(vcmitest PRIVATE ../AI/BridgeAI/BridgeAITest.cpp)
+endif()
 nh_enable_test_unity_build(vcmitest)
 
 add_executable(nhIndependentPlannerTest EXCLUDE_FROM_ALL
@@ -1750,7 +1753,7 @@ if(ENABLE_NULLKILLER2_AI)
 	endif()
 	target_sources(vcmitest PRIVATE $<TARGET_OBJECTS:Nullkiller2>)
 	set(vcmitest_LIBS gtest gmock vcmiMain vcmiservercommon TBB::tbb ${SYSTEM_LIBS})
-	foreach(optional_vcmitest_target IN ITEMS EmptyAI HorizonsAI HorizonsBattleAI StupidAI)
+	foreach(optional_vcmitest_target IN ITEMS EmptyAI HorizonsAI HorizonsBattleAI StupidAI BridgeAI)
 		if(TARGET ${optional_vcmitest_target})
 			list(APPEND vcmitest_LIBS ${optional_vcmitest_target})
 		endif()
