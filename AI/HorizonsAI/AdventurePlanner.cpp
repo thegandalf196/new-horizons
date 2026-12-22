@@ -14,7 +14,6 @@
 #include "../../lib/mapObjects/CGTownInstance.h"
 #include "../../lib/mapObjects/MiscObjects.h"
 #include "../../lib/pathfinder/CGPathNode.h"
-#include "../../lib/pathfinder/PathfinderOptions.h"
 #include "../../lib/spells/CSpell.h"
 #include "../../lib/spells/ISpellMechanics.h"
 #include "../../lib/spells/Problem.h"
@@ -374,12 +373,9 @@ bool endsInDanger(const CGPath & path, int refuge, const std::function<bool(cons
 }
 
 std::optional<Advance> planRendezvous(CCallback & cb, const CGHeroInstance & hero, const CGHeroInstance & other,
-	const HeroCampaign & campaign, const Threats & threats, double worth)
+	const HeroCampaign & campaign, const Strategy & strategy, double worth)
 {
-	CPathsInfo paths(cb.getMapSize(), &hero);
-	auto config = std::make_shared<SingleHeroPathfinderConfig>(paths, cb, &hero);
-	config->options.turnLimit = 5;
-	cb.calculatePaths(config);
+	const auto & paths = strategy.routes(cb, hero);
 	const Destination goal{other.id, other.visitablePos()};
 	CGPath path;
 	if(!paths.getPath(path, goal.tile) || !routeAllowed(path, campaign))
@@ -387,7 +383,7 @@ std::optional<Advance> planRendezvous(CCallback & cb, const CGHeroInstance & her
 	for(const auto & node : path.nodes)
 		if(node.action == EPathNodeAction::BATTLE || node.action == EPathNodeAction::TELEPORT_BATTLE)
 			return std::nullopt;
-	if(endsInDanger(path, noRefuge, [&](const int3 & tile) { return threats.endangers(cb, tile, fieldPower(hero)); }))
+	if(endsInDanger(path, noRefuge, [&](const int3 & tile) { return strategy.threats().endangers(cb, tile, fieldPower(hero)); }))
 		return std::nullopt;
 	const double score = worth / (0.6 + path.lastNode().getCost());
 	return advanceToward(cb, hero, Candidate{goal, std::move(path), worth, 0, 0, score}, campaign);
@@ -481,10 +477,7 @@ std::optional<Advance> takeShelter(CCallback & cb, const CGHeroInstance & hero, 
 
 std::optional<Advance> planAdventure(CCallback & cb, const CGHeroInstance & hero, const HeroCampaign & campaign, const Strategy & strategy)
 {
-	CPathsInfo paths(cb.getMapSize(), &hero);
-	auto config = std::make_shared<SingleHeroPathfinderConfig>(paths, cb, &hero);
-	config->options.turnLimit = 5;
-	cb.calculatePaths(config);
+	const auto & paths = strategy.routes(cb, hero);
 	const auto visible = cb.getAllVisitableObjs();
 	const auto strength = fieldStrength(hero);
 	const double multiplier = std::max(1.0, hero.getHeroStrength());

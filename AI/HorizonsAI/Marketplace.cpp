@@ -104,12 +104,15 @@ bool tradeForBuilding(CCallback & cb, const CGTownInstance & town, int reserve,
 	const std::pair<ObjectInstanceID,int> fruitless(town.id, -3000 - static_cast<int>(seen % 1000000007u));
 	if(attempts.contains(fruitless))
 		return false;
-	const auto quote = [market](GameResID sell, GameResID buy) -> std::optional<MarketRate>
+	// An offer counts the player's markets each time it is asked for, and it holds until the next command.
+	std::map<std::pair<GameResID,GameResID>,std::optional<MarketRate>> rates;
+	const auto quote = [market, &rates](GameResID sell, GameResID buy) -> std::optional<MarketRate>
 	{
+		const auto [known, asked] = rates.try_emplace({sell, buy});
 		MarketRate rate;
-		if(sell == buy || !market->getOffer(sell.getNum(), buy.getNum(), rate.give, rate.receive, EMarketMode::RESOURCE_RESOURCE))
-			return std::nullopt;
-		return rate;
+		if(asked && sell != buy && market->getOffer(sell.getNum(), buy.getNum(), rate.give, rate.receive, EMarketMode::RESOURCE_RESOURCE))
+			known->second = rate;
+		return known->second;
 	};
 	// The first choice may be out of reach of today's stock while a lesser structure needs one
 	// load of wood: go down the build order. Whatever the structures passed over cost stays kept.

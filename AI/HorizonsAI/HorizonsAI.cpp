@@ -282,6 +282,7 @@ void HorizonsAI::advance()
 	submittingAdventure = this;
 	const auto reset = vstd::makeScopeGuard([&](){ submittingAdventure = nullptr; submitting = false; });
 	reconcileMove();
+	strategy.forgetRoutes();
 	if(cb->getPlayerStatus(playerID) != EPlayerStatus::INGAME)
 	{
 		playing = false;
@@ -445,7 +446,7 @@ bool HorizonsAI::handOver(const CGHeroInstance & donor, const CGHeroInstance & c
 		|| horizons::holdsThreatenedTown(*cb,donor,strategy))
 		return false;
 	pooled.insert(donor.id);
-	route = horizons::planRendezvous(*cb,donor,carrier,campaigns[donor.id],strategy.threats());
+	route = horizons::planRendezvous(*cb,donor,carrier,campaigns[donor.id],strategy);
 	if(!route)
 		return false;
 	logAi->debug("HorizonsAI hero %d pools its army into hero %d", donor.id.getNum(), carrier.id.getNum());
@@ -466,7 +467,7 @@ bool HorizonsAI::gatherForGoal(const CGHeroInstance & donor)
 	if(!delivery || horizons::holdsThreatenedTown(*cb,donor,strategy))
 		return false;
 	const double worth = gathering->goal.value * std::min(1.0, delivery->value / std::max(1.0, gathering->shortfall));
-	auto meeting = horizons::planRendezvous(*cb,donor,*carrier,campaigns[donor.id],strategy.threats(),worth);
+	auto meeting = horizons::planRendezvous(*cb,donor,*carrier,campaigns[donor.id],strategy,worth);
 	if(!meeting || (route && route->utility >= meeting->utility))
 		return false;
 	logAi->debug("HorizonsAI hero %d brings its army to hero %d", donor.id.getNum(), carrier->id.getNum());

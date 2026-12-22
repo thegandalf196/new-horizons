@@ -15,7 +15,6 @@ class CArmedInstance;
 namespace horizons
 {
 class Strategy;
-class Threats;
 class TownLedger;
 struct Destination
 {
@@ -52,7 +51,7 @@ bool holdsThreatenedTown(CCallback & cb, const CGHeroInstance & hero, const Stra
 /// Today's leg of the walk to another hero of the same player, for a meeting the planner itself did not choose.
 /// `worth` is what the meeting yields, on the scale of the planner's rewards.
 DLL_LINKAGE std::optional<Advance> planRendezvous(CCallback & cb, const CGHeroInstance & hero, const CGHeroInstance & other,
-	const HeroCampaign & campaign, const Threats & threats, double worth = 1);
+	const HeroCampaign & campaign, const Strategy & strategy, double worth = 1);
 /// Multiplier on an enemy hero's visible army: its level stands in for its hidden skills.
 DLL_LINKAGE double enemyHeroFactor(int level);
 /// Value of beating an enemy hero or taking an enemy town that fields `defeatedStrength`.

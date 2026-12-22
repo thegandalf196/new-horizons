@@ -4,6 +4,7 @@
 #include "../../lib/constants/EntityIdentifiers.h"
 #include "ArmyRefit.h"
 #include "Regions.h"
+#include "RouteBook.h"
 #include "Threats.h"
 #include <map>
 #include <optional>
@@ -69,6 +70,9 @@ public:
 	const Threats & threats() const { return danger; }
 	/// What a hero's army would gain from the troops an own town holds or sells.
 	double refitGain(CCallback & cb, const CGTownInstance & town, const CGHeroInstance & hero) const { return refitLedger.gain(cb, town, hero); }
+	/// Where the hero can walk from here, worked out once until the next command changes the map.
+	const CPathsInfo & routes(CCallback & cb, const CGHeroInstance & hero) const { return routeBook.of(cb, hero); }
+	void forgetRoutes() { routeBook.clear(); }
 	/// Most valuable first.
 	const std::vector<Goal> & goals() const { return wanted; }
 	/// The goal that sends a hero to this object from outside: a blocker or a foreign town.
@@ -96,6 +100,7 @@ private:
 	Threats danger;
 	std::vector<int64_t> enemies, towns; ///< what the threats were last worked out for
 	mutable RefitLedger refitLedger;
+	mutable RouteBook routeBook;
 	int reported = 0; ///< day on which the refused goals were last written to the log
 
 	void remember(CCallback & cb);
