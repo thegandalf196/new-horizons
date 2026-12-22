@@ -246,7 +246,10 @@ if ($newer) { $again=Get-NHNewerLauncher $env:TEST_RUNTIME ([IO.Path]::GetDirect
         # A stable launcher that fails its self-test leaves the newer beta one.
         report = self.cross_track(stable, beta, '0.94.3')
         self.assert_entry(report['newer'], beta)
-        self.assertEqual(report['tested'], ['OtherTrackSelfTest 0.94.3', 'SelfTest 0.94.0-beta.26'])
+        # Asked again from the beta launcher, the failing stable one is tried once more and refused.
+        self.assertEqual(report['tested'], ['OtherTrackSelfTest 0.94.3', 'SelfTest 0.94.0-beta.26',
+                                            'OtherTrackSelfTest 0.94.3'])
+        self.assertIsNone(report['again'])
         self.assertIsNone(self.cross_track(stable, beta, '0.94.3,0.94.0-beta.26')['newer'])
 
     def test_stable_package_hands_over_only_to_a_newer_beta_launcher(self):
