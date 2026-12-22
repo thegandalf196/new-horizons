@@ -31,6 +31,16 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
   experience windows, the battle result when it has only an OK button, and the
   drop-down lists and the town, hero and bonus choices in the lobby. Windows
   that need an answer, such as a level-up choice, still wait for one.
+- **Computer heroes use their whole spellbook.** They ignored about half of the
+  spells they knew, among them Confusion, Entangle, Life Drain, Vengeful Vines,
+  Poison, Regeneration, Blink, Sanctuary and Summon Living Armor. They now weigh
+  every combat spell except Earthquake. They also price a summoned stack by what
+  it will do in the rest of the battle, so Summon Trolls no longer comes before
+  almost everything else.
+- **Computer heroes choose Orders by what the Order would do.** Charge counts the
+  stacks that can really charge, Brace the enemies about to run in, and Feint,
+  which they never issued, the answers their attacks will draw. An Order that
+  would help nobody is no longer given.
 - **Vanguard no longer crashes a battle in a later round.** When a hero's
   Vanguard lasted two or three rounds and that side then used another Order,
   such as Charge or Hold the Line, the battle could stop with an error as soon

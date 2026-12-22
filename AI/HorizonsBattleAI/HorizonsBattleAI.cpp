@@ -421,6 +421,11 @@ double horizonsCombat::healthValue(const battle::Unit & unit, double hitPoints)
 	return hitPoints * unit.creatureId().toCreature()->getAIValue() / std::max<int64_t>(1, unit.getMaxHealth());
 }
 
+double horizonsCombat::armyValue(const battle::Unit & unit)
+{
+	return healthValue(unit, static_cast<double>(unit.getAvailableHealth()));
+}
+
 HorizonsBattleAI::~HorizonsBattleAI()
 {
 	if(cb)

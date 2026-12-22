@@ -102,9 +102,18 @@ TEST_F(HorizonsBattleAIRejection, aReturnedPromptGetsDefendThenNoActionAndNeverT
 
 TEST_F(HorizonsBattleAIRejection, aRefusedOrderIsFollowedByDefendWhenNoOrderIsRequired)
 {
-	prepareCommands();
+	startGame();
+	startBattle();
+	const CreatureID swordsman(CreatureID::decode("core:swordsman"));
+	const auto * active = addStack(BattleSide::ATTACKER, swordsman, BattleHex(leftHex - 2), 50);
+	addStack(BattleSide::DEFENDER, swordsman, BattleHex(rightHex), 45);
+	beginCombat();
 	connect();
-	const auto * active = battle()->battleGetStackByID(battle()->battleActiveUnit()->unitId());
+	BattleSetActiveStack activation;
+	activation.battleID = BattleID(0);
+	activation.stack = active->unitId();
+	activation.reason = BattleUnitTurnReason::TURN_QUEUE;
+	gameHandler->sendAndApply(activation);
 	prompt(active, BattleUnitTurnReason::TURN_QUEUE);
 	ASSERT_EQ(callback->sent.size(), 1u);
 	ASSERT_EQ(callback->sent.back().actionType, EActionType::HERO_COMMAND);
