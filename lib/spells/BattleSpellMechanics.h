@@ -15,6 +15,7 @@
 
 #include "effects/Effects.h"
 #include "../battle/RedemptionEvent.h"
+#include "../networkPacks/PacksForClientBattle.h"
 #include <span>
 
 struct BattleSpellCast;
