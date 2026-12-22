@@ -7,8 +7,15 @@ battle packs and the per-battle `side` lines), so two adventure controllers, or
 a controller and a person, are scored the same way.
 
     adventure_ai_scorecard.py --day 41 path/to/VCMI_Client_log.txt [more logs]
+
+For seats played by HorizonsAI it adds, from that controller's own lines: mines,
+idle hero-turns with their reason, days on which a seat moved nobody, gold left
+at the end of a turn by week, and the projected against the actual loss of the
+fights it chose. A hero-turn is idle when the hero ends the turn where it began
+it with at least nine tenths of its movement.
 """
 import argparse
+import collections
 import datetime
 import re
 import statistics
@@ -17,7 +24,13 @@ STANDING = re.compile(r"Standing day=(\d+) player=(\w+) status=(\d+) towns=(\d+)
                       r"level=(\d+) experience=(\d+) income=(\d+) explored=(\d+)")
 SIDE = re.compile(r"Battle (\d+) side (\d) owner (\w+) object kind (-?\d+) hero (-?\d+) result (\d+)")
 WINNER = re.compile(r"Battle (\d+) at .*? ended with winner (\w+)")
+KINGDOM = re.compile(r"HorizonsAI kingdom (start|end) player (\w+) day (\d+) .*?resources \[([^\]]*)\].*? mines (\d+)")
+ROSTER = re.compile(r"HorizonsAI kingdom (start|end) hero (\d+) level \d+ at (\([^)]*\)) movement (\d+)/(\d+).*? garrisoned (\d)")
+IDLE = re.compile(r"HorizonsAI idle player (\w+) day (\d+) hero \d+ power \d+ reason ([\w-]+)")
+FIGHT = re.compile(r"HorizonsAI battle player (\w+) day (\d+) hero -?\d+ objective -?\d+ strength (\d+) projected loss (\w+) "
+                   r"actual loss (\d+) (\w+) hero (\w+)")
 HERO, TOWN = 34, 98
+UNSPENT_LIMIT = 15000
 
 
 def stamp(line):
@@ -76,6 +89,62 @@ def score(path, day):
     return dict(reached=reached, players=players, adventure=adventure, whole=whole, errors=errors, battles=battles, lost=lost)
 
 
+def controller(path, day):
+    """What HorizonsAI's own lines say about its seats up to `day`."""
+    mines, gold = {}, collections.defaultdict(list)
+    turns, idle = collections.Counter(), collections.Counter()
+    moved, reasons, fights = collections.defaultdict(bool), collections.Counter(), []
+    seat, today, dawn = None, 0, {}
+    with open(path, errors="replace") as log:
+        for line in log:
+            if "HorizonsAI " not in line:
+                continue
+            if found := KINGDOM.search(line):
+                moment, seat, today = found.group(1), found.group(2), int(found.group(3))
+                if moment == "start":
+                    dawn = {}
+                elif today <= day:
+                    gold[seat, (today - 1) // 7 + 1].append(int(found.group(4).split(",")[-1]))
+                    mines[seat] = int(found.group(5))
+                    moved[seat, today] |= False
+            elif (found := ROSTER.search(line)) and seat and today <= day:
+                moment, hero, place, movement, limit, garrisoned = found.groups()
+                if moment == "start":
+                    dawn[hero] = place
+                elif garrisoned == "0" and hero in dawn:
+                    turns[seat] += 1
+                    if dawn[hero] == place and int(movement) >= 0.9 * int(limit):
+                        idle[seat] += 1
+            elif "HorizonsAI traversed player" in line and today <= day:
+                moved[seat, today] = True
+            elif (found := IDLE.search(line)) and int(found.group(2)) <= day:
+                reasons[found.group(3)] += 1
+            elif (found := FIGHT.search(line)) and int(found.group(2)) <= day:
+                fights.append(found.groups())
+    return dict(mines=mines, gold=gold, turns=turns, idle=idle, reasons=reasons, fights=fights,
+                still=collections.Counter(who for (who, _), any_move in moved.items() if not any_move))
+
+
+def controller_rows(number, path, day):
+    seats = controller(path, day)
+    for seat in sorted(seats["turns"]):
+        weeks = {week: statistics.mean(values) for (who, week), values in seats["gold"].items() if who == seat}
+        high = [f"week {week}: {mean:.0f}" for week, mean in sorted(weeks.items()) if mean > UNSPENT_LIMIT]
+        turns, idle = seats["turns"][seat], seats["idle"][seat]
+        yield " | ".join(str(cell) for cell in (
+            number, seat, seats["mines"].get(seat, 0), f"{idle}/{turns} ({100 * idle / turns:.0f}%)", seats["still"][seat],
+            " ".join(f"{mean:.0f}" for _, mean in sorted(weeks.items())), "; ".join(high) or "none"))
+    if seats["reasons"]:
+        yield f"{number} | idle by reason | " + ", ".join(f"{name} {count}" for name, count in seats["reasons"].most_common())
+    chosen = [fight for fight in seats["fights"] if fight[3] != "none"]
+    if chosen:
+        strength = max(1, sum(int(fight[2]) for fight in chosen))
+        projected, actual = sum(int(fight[3]) for fight in chosen), sum(int(fight[4]) for fight in chosen)
+        yield (f"{number} | chosen fights {len(chosen)} | projected loss {100 * projected / strength:.0f}% of strength | "
+               f"actual {100 * actual / strength:.0f}% | beaten {sum(fight[5] != 'won' for fight in chosen)} | "
+               f"hero lost {sum(fight[6] == 'lost' for fight in chosen)}")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--day", type=int, default=41)
@@ -100,6 +169,11 @@ def main():
             f"{statistics.mean(whole):.0f} / {percentile(whole, 0.95):.0f}",
             f"{battles['neutral']} / {battles['hero']} / {battles['town']}",
             f"{len(row['lost'])}" + (f" ({'; '.join(row['lost'])})" if row["lost"] else ""), row["errors"])))
+    print("\nHorizonsAI seats: log | seat | mines | idle hero-turns | days nobody moved | gold left at turn end, mean by week | "
+          f"weeks above {UNSPENT_LIMIT}")
+    for number, path in enumerate(args.logs, 1):
+        for line in controller_rows(number, path, args.day):
+            print(line)
     for number, path in enumerate(args.logs, 1):
         print(f"{number} = {path}")
 
