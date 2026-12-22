@@ -60,6 +60,8 @@ agree with its registry rather than silently overriding it with stale settings.
 `fourOfferProgressionVersion: 1` selects four fixed weighted groups and one
 advancement per ordinary level-up. Parent Skill identities are captured with the
 offer; perk alternatives come from the full live eligible pool for that parent.
+The offer waits on the hero until it is answered; see
+[pending hero choices](Serialization.md#pending-hero-choices).
 Draws use raw captured class weights. An externally learned zero-weight Skill
 uses weight1 only for perk-parent selection. Rank and perk prerequisites remain
 separate, accessible earlier tiers may supply additional distinct perks, and the

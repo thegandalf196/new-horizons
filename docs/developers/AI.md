@@ -23,7 +23,8 @@ The server validates every request and can refuse one. Neither controller may re
 
 `HorizonsAI` reads `PackageApplied::result` for each request it sent:
 
-- A refused query answer is sent again with a safe legal answer (0, or the first legal level-up reply), at most three sends for one query. Mastery and Command enhancement queries use their dedicated reply packs and always receive an answer, the first choice when the scorer fails.
+- A refused query answer is sent again with a safe legal answer (0, or the first legal level-up reply), at most three sends for one query.
+- The choice of a gained level, a Mastery, a Command enhancement or a commander's level is no query. It waits on the hero (`CGHeroInstance::getChoices`) and blocks nothing. `heroChoicePending` announces it. A controller answers with `CCallback::chooseForHero`, outside battle and before it plans its turn; every such choice receives an answer, the first option when the scorer fails. See [pending hero choices](Serialization.md#pending-hero-choices).
 - An answer refused because a battle opened on top of its query is kept and sent again after the battle.
 - A refused field command retires that objective for the day. Town attempts are recorded before they are sent. Three refusals in a row end the day's planning.
 - Only an open query or a flying or water-walking hero without a legal landing blocks `EndTurn`. Before `EndTurn` the controller walks `newHorizonsTravel::planRequiredLanding` for each hero. A refused `EndTurn` answers the still-open query once more. After three refusals in a row the controller logs an error and waits; an accepted answer or the next turn resumes it.

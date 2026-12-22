@@ -12,7 +12,7 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 The AI Update
 
 **Saves from 0.94.x and from Beta 23 to Beta 26 load.** 0.95.0-beta.1 writes save
-format 1213 and accepts format 1209 and later. A game saved in it does not
+format 1214 and accepts format 1209 and later. A game saved in it does not
 open in 0.94.3 or earlier versions.
 
 ### Crashes fixed
@@ -71,6 +71,11 @@ open in 0.94.3 or earlier versions.
   (`docs/players/Bug_Reporting_Guidelines.md`) shows the lines to add to
   `settings.json`.
 
+- **A battle no longer interrupts their level-up choice.** When a computer hero
+  gained a level and another player attacked at that moment, its choice was
+  refused and made again after the battle, and its next move or the end of its
+  turn could be refused as well. A level no longer holds up anything.
+
 ### Computer players in battle
 
 - **Computer heroes use their whole spellbook.** They ignored about half of the
@@ -124,6 +129,18 @@ open in 0.94.3 or earlier versions.
 
 ### Spells, Skills and heroes
 
+- **You can put off a level-up choice.** A new level gives its attribute points at
+  once. The window for the Skill or perk still opens by itself, as soon as it is
+  your turn and nothing else is going on. Escape or Cancel closes it without
+  choosing. The choice then waits on the hero, and the window does not come back
+  by itself for that level. A small number on the hero's portrait counts the
+  choices that wait: click it to make the oldest one. It shows in the hero list on
+  the map, the hero window and the kingdom overview. You can end the turn, fight,
+  save and load meanwhile. The offers of a level stay the same whenever you open
+  them, and a Connoisseur reroll stays used. The choices of a Mastery, a Command improvement and a commander's level
+  wait in the same way.
+- **Several levels at once give all their attribute points first.** Their choices
+  then follow one after another, the oldest level first.
 - **Casting Focus Magic again refills its Magic Shots.** A second cast on the
   same stack cost full Mana and gave back none of the shots already used. Now
   the stack has the full number of your rank again. It never goes above it.
@@ -164,7 +181,7 @@ open in 0.94.3 or earlier versions.
   the mouse. So did the statistics, battle log, key bindings and stack
   experience windows, the battle result when it has only an OK button, and the
   drop-down lists and the town, hero and bonus choices in the lobby. Windows
-  that need an answer, such as a level-up choice, still wait for one.
+  that need an answer, such as a treasure chest, still wait for one.
 - **Escape discards the handicap changes in the lobby.** It used to apply them.
   Enter or the button applies them, as before.
 - **A bug report you have started is not lost by accident.** Escape or Cancel

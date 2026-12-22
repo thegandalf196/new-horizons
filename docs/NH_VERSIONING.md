@@ -5,7 +5,7 @@ The single product/module authoring value is [config/newHorizonsVersion.json](..
 Current source metadata targets **0.95.0-beta.1**. Each release tag
 identifies its own source revision.
 
-The current writer is **1213**, while the minimum accepted save format stays **1209**:
+The current writer is **1214**, while the minimum accepted save format stays **1209**:
 Beta 23 to Beta 26 and 0.94.x saves continue to load; games started before
 Handling of Hazardous Beasts are converted on load.
 Earlier save formats are rejected without conversion or modification. See the
