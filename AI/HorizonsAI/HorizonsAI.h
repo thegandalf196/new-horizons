@@ -15,12 +15,11 @@ class HorizonsAI final : public CAdventureAI
 	/// A query answer in flight. A rejected one is sent again with `fallback`.
 	struct Answer
 	{
-		enum class Kind { SELECTION, MASTERY, ENHANCEMENT };
+		enum class Kind { SELECTION, HERO_CHOICE };
 		QueryID query;
 		int choice = 0, fallback = 0;
 		Kind kind = Kind::SELECTION;
 		ObjectInstanceID hero = ObjectInstanceID::NONE;
-		int64_t serial = 0;
 		int sends = 0;
 	};
 	static constexpr int maximumActions = 256, maximumLandings = 32, maximumAnswerSends = 3, maximumRejectedEndTurns = 3, maximumRejectedCommands = 3;
@@ -51,6 +50,11 @@ class HorizonsAI final : public CAdventureAI
 	std::optional<horizons::Advance> route;
 	int3 origin;
 	void advance();
+	HeroChoiceAsker choices;
+	/// Decides what the player's heroes have pending. Returns whether an answer is under way.
+	bool decideHeroChoices();
+	bool isOpenChoice(const Answer & answer) const;
+	void choose(ObjectInstanceID hero, QueryID id, int option, int fallback = 0);
 	void reply(QueryID id, int answer, int fallback = 0);
 	bool submit(Answer answer);
 	void settleAnswer(Answer answer, bool accepted);
@@ -81,6 +85,7 @@ public:
 	void initGameInterface(std::shared_ptr<Environment>, std::shared_ptr<CCallback>) override;
 	std::string getBattleAIName() const override;
 	void yourTurn(QueryID) override;
+	void heroChoicePending(const CGHeroInstance * hero) override;
 	void heroMoved(const TryMoveHero &, bool) override;
 	void requestSent(const CPackForServer *, int id) override;
 	void requestRealized(PackageApplied *) override;

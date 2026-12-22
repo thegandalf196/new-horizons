@@ -90,13 +90,9 @@ void HorizonsAI::reply(QueryID id, int answer, int fallback)
 
 bool HorizonsAI::submit(Answer answer)
 {
-	int receipt = -1;
-	if(answer.kind == Answer::Kind::MASTERY)
-		receipt = cb->chooseHeroMastery(answer.hero,answer.query,static_cast<uint64_t>(answer.serial),answer.choice);
-	else if(answer.kind == Answer::Kind::ENHANCEMENT)
-		receipt = cb->chooseCommandEnhancement(answer.hero,answer.query,answer.serial,answer.choice);
-	else
-		receipt = cb->selectionMade(answer.choice,answer.query);
+	const int receipt = answer.kind == Answer::Kind::HERO_CHOICE
+		? cb->chooseForHero(answer.hero,answer.query,answer.choice)
+		: cb->selectionMade(answer.choice,answer.query);
 	if(receipt < 0)
 	{
 		logAi->error("HorizonsAI player %s: answer %d to query %d could not be sent", playerID.toString(), answer.choice, answer.query.getNum());
@@ -107,6 +103,32 @@ bool HorizonsAI::submit(Answer answer)
 	pending.insert(receipt);
 	answers[receipt] = answer;
 	return true;
+}
+
+void HorizonsAI::heroChoicePending(const CGHeroInstance * hero)
+{
+	// During a battle nothing is sent; battleEnded() looks through the heroes.
+	if(!inCombat)
+		choices.ask(*this,*hero);
+}
+
+bool HorizonsAI::decideHeroChoices()
+{
+	for(const auto * hero : cb->getHeroesInfo())
+		choices.ask(*this,*hero);
+	return !pending.empty();
+}
+
+bool HorizonsAI::isOpenChoice(const Answer & answer) const
+{
+	const auto * hero = cb->getHero(answer.hero);
+	return hero && hero->getOwner() == playerID && hero->getChoices().isCurrent(answer.query);
+}
+
+void HorizonsAI::choose(ObjectInstanceID hero, QueryID id, int option, int fallback)
+{
+	ledger.clear();
+	submit({id,option,fallback,Answer::Kind::HERO_CHOICE,hero});
 }
 
 void HorizonsAI::answerUnresolved()
@@ -128,6 +150,11 @@ void HorizonsAI::settleAnswer(Answer answer, bool accepted)
 			unresolved.reset();
 		else
 			answerUnresolved(); // The query just closed may have lain on top of it.
+		return;
+	}
+	if(answer.kind == Answer::Kind::HERO_CHOICE && !isOpenChoice(answer))
+	{
+		logAi->debug("HorizonsAI player %s: choice %d is gone, nothing to answer", playerID.toString(), answer.query.getNum());
 		return;
 	}
 	if(inCombat)
@@ -162,7 +189,7 @@ void HorizonsAI::heroGotMastery(const newHorizonsHeroes::MasteryOffer & offer, Q
 	{
 		logAi->error("HorizonsAI player %s: Mastery choice failed (%s), taking the first", playerID.toString(), error.what());
 	}
-	submit({id,std::clamp(choice,0,2),0,Answer::Kind::MASTERY,offer.hero,static_cast<int64_t>(offer.sequence)});
+	choose(offer.hero,id,std::clamp(choice,0,2));
 }
 
 void HorizonsAI::heroGotCommandEnhancement(const newHorizonsHeroes::CommandEnhancementOffer & offer, QueryID id)
@@ -180,14 +207,13 @@ void HorizonsAI::heroGotCommandEnhancement(const newHorizonsHeroes::CommandEnhan
 		logAi->error("HorizonsAI player %s: Command enhancement choice failed (%s), taking the first", playerID.toString(), error.what());
 	}
 	const int last = std::max(0,static_cast<int>(offer.options.size()) - 1);
-	submit({id,std::clamp(choice,0,last),0,Answer::Kind::ENHANCEMENT,offer.hero,offer.milestone});
+	choose(offer.hero,id,std::clamp(choice,0,last));
 }
 
 void HorizonsAI::heroGotLevel(const CGHeroInstance * hero, PrimarySkill, std::vector<SecondarySkill> & skills,
 	const std::vector<newHorizonsHeroes::PerkOfferCandidate> & perks, QueryID id)
 {
 	if(!hero) { reply(id,0); return; }
-	ledger.clear();
 	const HeroRole role(*hero);
 	int best = -1;
 	double bestScore = -std::numeric_limits<double>::infinity();
@@ -203,7 +229,7 @@ void HorizonsAI::heroGotLevel(const CGHeroInstance * hero, PrimarySkill, std::ve
 		if(score > bestScore) { bestScore = score; best = static_cast<int>(skills.size()+i); }
 	}
 	// An empty or wholly ineligible offer is closed with 0, the only reply the server accepts.
-	reply(id,std::max(0,best));
+	choose(hero->id,id,std::max(0,best));
 }
 
 void HorizonsAI::heroGotFourOfferLevel(const CGHeroInstance * hero, PrimarySkill,
@@ -225,7 +251,7 @@ void HorizonsAI::heroGotFourOfferLevel(const CGHeroInstance * hero, PrimarySkill
 			: role.skillValue(selection->skill,SecondarySkill::encode(selection->skill.getNum()));
 		if(score > bestScore) { bestScore = score; best = choice; }
 	}
-	reply(id,best,first);
+	choose(hero->id,id,best,first);
 }
 
 void HorizonsAI::showBlockingDialog(const std::string &, const std::vector<Component> & components,

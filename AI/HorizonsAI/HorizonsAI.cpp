@@ -191,6 +191,7 @@ void HorizonsAI::battleEnded()
 	inCombat = false;
 	strategyStale = true;
 	answerUnresolved();
+	decideHeroChoices();
 	advance();
 }
 
@@ -348,6 +349,8 @@ void HorizonsAI::advance()
 				playerID.toString(), maximumRejectedEndTurns);
 		return;
 	}
+	if(decideHeroChoices())
+		return;
 	if(++actions <= maximumActions)
 	{
 		reviewStrategy();

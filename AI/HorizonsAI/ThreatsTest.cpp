@@ -8,6 +8,7 @@
 #include "Strategy.h"
 #include "Threats.h"
 #include "../../test/mock/TinyMapGameTest.h"
+#include "../../lib/CPlayerState.h"
 #include "../../lib/GameLibrary.h"
 #include "../../lib/callback/CCallback.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
