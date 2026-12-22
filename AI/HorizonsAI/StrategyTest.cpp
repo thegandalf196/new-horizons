@@ -241,3 +241,24 @@ TEST_F(HorizonsCappedRefit, sevenWeakStacksMakeRoomForTheBestTroopsTheHeroMayLea
 		angels += refit.creature == angel ? refit.count : 0;
 	EXPECT_LE(angels, 30) << "no more than the garrison has";
 }
+
+TEST_F(HorizonsCappedRefit, aGarrisonTheHeroMayNotLeadIsNotSwapped)
+{
+	const auto angel = CreatureID(CreatureID::decode("core:angel"));
+	TinyH3M::TinyH3MBuilder scenario(EMapFormat::SOD);
+	scenario.size(36, false).playerActive(player)
+		.town({15, 15, 0}, FactionID::CASTLE, player).townGarrison({{angel, 500}})
+		.hero({15, 15, 0}, HeroTypeID(0), player).heroGarrison({{CreatureID::ARCHER, 3}});
+	startWithMap(std::move(scenario));
+	revealMap(player);
+	auto * hero = findHeroByOwner(player);
+	auto * town = findFirst<CGTownInstance>();
+	ASSERT_TRUE(hero && town);
+	if(!town->getVisitingHero()) town->setVisitingHero(hero);
+	ASSERT_TRUE(newHorizonsHeroes::hardLeadership::active(*hero));
+	const auto cb = makeCallback(player);
+	EXPECT_TRUE(hero->canBeMergedWith(*town)) << "there are slots enough";
+	EXPECT_FALSE(horizons::canSwapGarrisonHero(*cb, *town)) << "but the server moves every creature or none";
+	town->eraseStack(town->Slots().begin()->first);
+	EXPECT_TRUE(horizons::canSwapGarrisonHero(*cb, *town));
+}

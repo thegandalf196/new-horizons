@@ -96,7 +96,7 @@ void HorizonsAI::requestRealized(PackageApplied * receipt)
 	else if(endTurnReceipt && *endTurnReceipt == request)
 		settleEndTurn(receipt->result);
 	else
-		settleCommand(request, receipt->result);
+		settleCommand(request, receipt->packType, receipt->result);
 	advance();
 }
 
@@ -122,7 +122,7 @@ void HorizonsAI::settleEndTurn(bool accepted)
 	}
 }
 
-void HorizonsAI::settleCommand(int request, bool accepted)
+void HorizonsAI::settleCommand(int request, int packType, bool accepted)
 {
 	const bool field = fieldReceipt && *fieldReceipt == request;
 	if(field)
@@ -132,6 +132,7 @@ void HorizonsAI::settleCommand(int request, bool accepted)
 		rejectedCommands = 0;
 		return;
 	}
+	logAi->debug("HorizonsAI player %s: the server refused a %s command (pack type %d)", playerID.toString(), field ? "field" : "town", packType);
 	// Town attempts are recorded before they are sent. A refused field command
 	// leaves the hero in place, so retire its objective for the day explicitly.
 	if(field && route)

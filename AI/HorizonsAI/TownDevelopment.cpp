@@ -360,7 +360,7 @@ bool canSwapGarrisonHero(CCallback & cb, const CGTownInstance & town)
 	const auto * visitor = town.getVisitingHero();
 	const auto * resident = town.getGarrisonHero();
 	if(visitor && !resident)
-		return visitor->canBeMergedWith(town); // The town's troops join the hero's army.
+		return newHorizonsHeroes::canMergeArmies(&town, visitor); // All of the town's troops join the hero's army, or none.
 	if(resident && !visitor)
 		return cb.howManyHeroes(false) < cb.getSettings().getInteger(EGameSettings::HEROES_PER_PLAYER_ON_MAP_CAP);
 	return visitor && resident;

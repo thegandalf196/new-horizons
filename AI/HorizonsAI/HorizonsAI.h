@@ -54,7 +54,7 @@ class HorizonsAI final : public CAdventureAI
 	bool submit(Answer answer);
 	void settleAnswer(Answer answer, bool accepted);
 	void settleEndTurn(bool accepted);
-	void settleCommand(int request, bool accepted);
+	void settleCommand(int request, int packType, bool accepted);
 	bool commandHero();
 	void reviewStrategy();
 	/// Replaces the donor's route when its troops are worth more to the player's goal.
