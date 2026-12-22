@@ -284,8 +284,7 @@ void Strategy::planGathering(CCallback & cb)
 			if(const auto delivery = planDelivery(*hero, *carrier, cb.getCalendar().getCurrentDay(), std::nullopt, Handover::POOLING))
 				reachable += delivery->value;
 	for(const auto * town : cb.getTownsInfo())
-		for(const auto & refit : planRefits(cb, *town, *carrier, 0))
-			reachable += refit.gain;
+		reachable += refitGain(cb, *town, *carrier);
 	// The most valuable goal that all this can reach; a stronger one keeps waiting for growth.
 	for(auto candidate = goal; candidate != wanted.end(); ++candidate)
 		if(candidate->status == Goal::Status::SHORT_OF_POWER && candidate->kind != Goal::Kind::HOLD_TOWN && candidate->value > 0 && reachable * leadership >= candidate->required)

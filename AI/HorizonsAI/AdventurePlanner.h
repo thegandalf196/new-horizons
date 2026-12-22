@@ -16,6 +16,7 @@ namespace horizons
 {
 class Strategy;
 class Threats;
+class TownLedger;
 struct Destination
 {
 	ObjectInstanceID object = ObjectInstanceID::NONE;
@@ -62,10 +63,11 @@ DLL_LINKAGE bool canSwapGarrisonHero(CCallback & cb, const CGTownInstance & town
 /// strength, so every town gets a hero to lead its troops. POWER_FIRST: no hero found anything to do
 /// either, so even the gold kept for the next hall buys troops.
 enum class Spending { GROWTH, POWER, POWER_FIRST };
+DLL_LINKAGE bool developTowns(CCallback & cb, std::set<std::pair<ObjectInstanceID,int>> & attempts, Spending spending = Spending::GROWTH);
 /// `besieged` towns spend on troops first, whatever is being saved for.
-DLL_LINKAGE bool developTowns(CCallback & cb, std::set<std::pair<ObjectInstanceID,int>> & attempts, Spending spending = Spending::GROWTH,
-	const std::set<ObjectInstanceID> & besieged = {});
-double reinforcementValue(CCallback & cb, const CGDwelling & dwelling, const CGHeroInstance & hero);
+bool developTowns(CCallback & cb, std::set<std::pair<ObjectInstanceID,int>> & attempts, Spending spending,
+	const std::set<ObjectInstanceID> & besieged, TownLedger & ledger);
+double reinforcementValue(CCallback & cb, const CGDwelling & dwelling, const CGHeroInstance & hero, const Strategy & strategy);
 bool recruitAt(CCallback & cb, const CGDwelling & dwelling, const CArmedInstance & army,
 	std::set<std::pair<ObjectInstanceID,int>> & attempts, int selectedRow = -1, int reserve = 0);
 /// Build order of a town structure. `towardsHall` marks the next hall upgrade and what it still requires.

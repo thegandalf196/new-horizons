@@ -60,19 +60,14 @@ std::vector<Exchange> planExchanges(const ResourceSet & treasury, const Resource
 namespace
 {
 /// What all the player's open structures and waiting recruits cost together.
-ResourceSet openNeeds(CCallback & cb)
+ResourceSet openNeeds(CCallback & cb, TownLedger & ledger)
 {
 	ResourceSet needs;
 	for(const auto * town : cb.getTownsInfo())
 	{
-		for(const auto & [id, building] : town->getTown()->buildings)
-		{
-			if(building->mode != CBuilding::BUILD_NORMAL || town->hasBuilt(id))
-				continue;
-			const auto state = cb.canBuildStructure(town, id);
-			if(state == EBuildingState::ALLOWED || state == EBuildingState::NO_RESOURCES || state == EBuildingState::CANT_BUILD_TODAY)
-				needs += town->getBuildingCost(id);
-		}
+		for(const auto & entry : ledger.of(cb, *town).entries)
+			if(!entry.grail && (entry.state == EBuildingState::ALLOWED || entry.state == EBuildingState::CANT_BUILD_TODAY))
+				needs += entry.cost;
 		for(const auto & [amount, creatures] : town->creatures)
 			if(amount && !creatures.empty())
 				needs += creatures.back().toCreature()->getFullRecruitCost() * static_cast<int>(amount);
@@ -92,7 +87,7 @@ const CGTownInstance * ownMarket(CCallback & cb, const CGTownInstance & preferre
 }
 
 bool tradeForBuilding(CCallback & cb, const CGTownInstance & town, int reserve,
-	std::set<std::pair<ObjectInstanceID,int>> & attempts)
+	std::set<std::pair<ObjectInstanceID,int>> & attempts, TownLedger & ledger)
 {
 	const auto * market = ownMarket(cb, town);
 	if(!market)
@@ -118,10 +113,10 @@ bool tradeForBuilding(CCallback & cb, const CGTownInstance & town, int reserve,
 	};
 	// The first choice may be out of reach of today's stock while a lesser structure needs one
 	// load of wood: go down the build order. Whatever the structures passed over cost stays kept.
-	const auto needs = openNeeds(cb);
+	const auto needs = openNeeds(cb, ledger);
 	BuildingWish wish;
 	std::vector<Exchange> plan;
-	for(const auto & candidate : blockedBuildings(cb, town, reserve))
+	for(const auto & candidate : blockedBuildings(cb, town, reserve, ledger))
 	{
 		const auto cost = town.getBuildingCost(candidate.id);
 		auto keep = needs;

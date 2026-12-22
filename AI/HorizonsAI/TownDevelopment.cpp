@@ -4,6 +4,7 @@
 #include "ArmyRefit.h"
 #include "Reinforcements.h"
 #include "Marketplace.h"
+#include "Strategy.h"
 #include "TownPlan.h"
 #include "../../lib/callback/CCallback.h"
 #include "../../lib/IGameSettings.h"
@@ -162,13 +163,11 @@ RecruitChoice nextRecruit(CCallback & cb, const CGDwelling & dwelling, const CAr
 }
 }
 
-double reinforcementValue(CCallback & cb, const CGDwelling & dwelling, const CGHeroInstance & hero)
+double reinforcementValue(CCallback & cb, const CGDwelling & dwelling, const CGHeroInstance & hero, const Strategy & strategy)
 {
 	if(const auto * town = dynamic_cast<const CGTownInstance *>(&dwelling); town && !town->getGarrisonHero())
 	{
-		double gain = 0;
-		for(const auto & refit : planRefits(cb, *town, hero, 0))
-			gain += refit.gain;
+		double gain = strategy.refitGain(cb, *town, hero);
 		if(const auto delivery = planDelivery(*town, hero, cb.getCalendar().getCurrentDay()))
 			gain = std::max(gain, delivery->value);
 		if(gain > 0)
@@ -217,28 +216,55 @@ std::vector<BuildingID> missingFor(const CGTownInstance & town, BuildingID goal)
 		[&](const BuildingID & id){ return town.hasBuilt(id); });
 }
 
-/// Every structure of the build order the town may consider today, with its rank and state.
-template<typename Visitor>
-void forEachWish(CCallback & cb, const CGTownInstance & town, int reserve, BuildingID hall, Visitor && visit)
+BuildOrder readBuildOrder(CCallback & cb, const CGTownInstance & town)
 {
-	const int spare = cb.getResourceAmount(GameResID::GOLD) - reserve;
-	const auto needed = missingFor(town,hall);
+	BuildOrder order;
+	order.hall = nextHall(cb,town);
+	auto steps = missingFor(town,order.hall);
 	for(const auto & [id, building] : town.getTown()->buildings)
 	{
-		if(building->mode != CBuilding::BUILD_NORMAL && (building->mode != CBuilding::BUILD_GRAIL
-			|| !town.getVisitingHero() || !town.getVisitingHero()->hasArt(ArtifactID::GRAIL))) continue;
-		const bool towardsHall = id == hall || vstd::contains(needed,id);
+		if(building->mode != CBuilding::BUILD_NORMAL && building->mode != CBuilding::BUILD_GRAIL) continue;
+		auto state = cb.canBuildStructure(&town,id);
+		if(state == EBuildingState::NO_RESOURCES)
+			state = EBuildingState::ALLOWED;
+		const bool towardsHall = id == order.hall || vstd::contains(steps,id);
+		order.entries.push_back({{id, buildingPriority(id, towardsHall), towardsHall}, town.getBuildingCost(id), state,
+			building->mode == CBuilding::BUILD_GRAIL});
+	}
+	if(order.hall == BuildingID::NONE)
+		return order;
+	if(steps.empty()) steps.push_back(order.hall);
+	for(const auto & entry : order.entries)
+	{
+		if(!vstd::contains(steps,entry.wish.id) || (entry.state != EBuildingState::ALLOWED && entry.state != EBuildingState::CANT_BUILD_TODAY))
+			continue;
+		const int gold = entry.cost[GameResID::GOLD];
+		if(!order.hallGold || gold < order.hallGold) order.hallGold = gold;
+	}
+	return order;
+}
+
+/// Every structure of the build order the town may consider today, with its rank and state.
+template<typename Visitor>
+void forEachWish(CCallback & cb, const CGTownInstance & town, int reserve, TownLedger & ledger, Visitor && visit)
+{
+	const auto treasury = cb.getResourceAmount();
+	const int spare = treasury[GameResID::GOLD] - reserve;
+	for(const auto & entry : ledger.of(cb,town).entries)
+	{
+		if(entry.grail && (!town.getVisitingHero() || !town.getVisitingHero()->hasArt(ArtifactID::GRAIL))) continue;
 		// While the next step towards a hall is being saved for, nothing else may spend its gold.
-		if(!towardsHall && town.getBuildingCost(id)[GameResID::GOLD] > spare) continue;
-		visit(BuildingWish{id, buildingPriority(id, towardsHall), towardsHall}, cb.canBuildStructure(&town,id));
+		if(!entry.wish.towardsHall && entry.cost[GameResID::GOLD] > spare) continue;
+		visit(entry.wish, entry.state == EBuildingState::ALLOWED && !entry.cost.canBeAfforded(treasury)
+			? EBuildingState::NO_RESOURCES : entry.state);
 	}
 }
 
 /// The highest-ranked structure of the build order that can be paid today.
-BuildingWish bestBuilding(CCallback & cb, const CGTownInstance & town, int reserve, BuildingID hall)
+BuildingWish bestBuilding(CCallback & cb, const CGTownInstance & town, int reserve, TownLedger & ledger)
 {
 	BuildingWish best;
-	forEachWish(cb, town, reserve, hall, [&](const BuildingWish & wish, EBuildingState state)
+	forEachWish(cb, town, reserve, ledger, [&](const BuildingWish & wish, EBuildingState state)
 	{
 		if(wish.priority > best.priority && state == EBuildingState::ALLOWED)
 			best = wish;
@@ -246,13 +272,12 @@ BuildingWish bestBuilding(CCallback & cb, const CGTownInstance & town, int reser
 	return best;
 }
 
-bool build(CCallback & cb, const CGTownInstance & town, Attempts & attempts, int reserve)
+bool build(CCallback & cb, const CGTownInstance & town, Attempts & attempts, int reserve, TownLedger & ledger)
 {
 	if(attempts.contains({town.id,-3})) return false;
-	const auto hall = nextHall(cb,town);
-	const auto best = bestBuilding(cb, town, reserve, hall);
+	const auto best = bestBuilding(cb, town, reserve, ledger);
 	logAi->debug("HorizonsAI town %d builds %d towards hall %d with %d gold, %d reserved", town.id.getNum(), best.id.getNum(),
-		hall.getNum(), cb.getResourceAmount(GameResID::GOLD), reserve);
+		ledger.of(cb,town).hall.getNum(), cb.getResourceAmount(GameResID::GOLD), reserve);
 	if(best.priority == 0) return false;
 	attempts.emplace(town.id,-3);
 	return cb.buildBuilding(&town,best.id);
@@ -260,7 +285,7 @@ bool build(CCallback & cb, const CGTownInstance & town, Attempts & attempts, int
 
 /// Gold the towns keep back for the next affordable step towards a hall upgrade: the hall itself,
 /// or the cheapest structure it still requires that only lacks resources.
-int hallReserve(CCallback & cb)
+int hallReserve(CCallback & cb, TownLedger & ledger)
 {
 	int reserve = 0;
 	const int gold = cb.getResourceAmount(GameResID::GOLD);
@@ -268,31 +293,28 @@ int hallReserve(CCallback & cb)
 	for(const auto * town : cb.getTownsInfo())
 		income += town->dailyIncome()[GameResID::GOLD];
 	for(const auto * town : cb.getTownsInfo())
-	{
-		const auto hall = nextHall(cb,*town);
-		if(hall == BuildingID::NONE) continue;
-		auto steps = missingFor(*town,hall);
-		if(steps.empty()) steps.push_back(hall);
-		int cheapest = 0;
-		for(const auto step : steps)
-		{
-			const auto state = cb.canBuildStructure(town,step);
-			if(state != EBuildingState::NO_RESOURCES && state != EBuildingState::ALLOWED && state != EBuildingState::CANT_BUILD_TODAY)
-				continue;
-			const int cost = town->getBuildingCost(step)[GameResID::GOLD];
-			if(!cheapest || cost < cheapest) cheapest = cost;
-		}
-		reserve = std::max(reserve, treasuryReserve(cheapest, gold, income));
-	}
+		reserve = std::max(reserve, treasuryReserve(ledger.of(cb,*town).hallGold, gold, income));
 	return reserve;
 }
 }
 
-std::vector<BuildingWish> blockedBuildings(CCallback & cb, const CGTownInstance & town, int reserve)
+const BuildOrder & TownLedger::of(CCallback & cb, const CGTownInstance & town)
+{
+	// The number of Capitols is limited for the player, so every town's structures count.
+	std::vector<int64_t> key{town.built, static_cast<int64_t>(town.getBuildings().size())};
+	for(const auto * other : cb.getTownsInfo())
+		key.push_back(other->hasBuilt(BuildingID::CAPITOL));
+	auto & page = pages[town.id];
+	if(page.key != key)
+		page = {std::move(key), readBuildOrder(cb,town)};
+	return page.order;
+}
+
+std::vector<BuildingWish> blockedBuildings(CCallback & cb, const CGTownInstance & town, int reserve, TownLedger & ledger)
 {
 	int payable = 0;
 	std::vector<BuildingWish> blocked;
-	forEachWish(cb, town, reserve, nextHall(cb,town), [&](const BuildingWish & wish, EBuildingState state)
+	forEachWish(cb, town, reserve, ledger, [&](const BuildingWish & wish, EBuildingState state)
 	{
 		if(state == EBuildingState::ALLOWED)
 			payable = std::max(payable, wish.priority);
@@ -344,10 +366,16 @@ bool canSwapGarrisonHero(CCallback & cb, const CGTownInstance & town)
 	return visitor && resident;
 }
 
-bool developTowns(CCallback & cb, std::set<std::pair<ObjectInstanceID,int>> & attempts, Spending spending,
-	const std::set<ObjectInstanceID> & besieged)
+bool developTowns(CCallback & cb, std::set<std::pair<ObjectInstanceID,int>> & attempts, Spending spending)
 {
-	const int savings = spending == Spending::POWER_FIRST ? 0 : hallReserve(cb);
+	TownLedger ledger;
+	return developTowns(cb, attempts, spending, {}, ledger);
+}
+
+bool developTowns(CCallback & cb, std::set<std::pair<ObjectInstanceID,int>> & attempts, Spending spending,
+	const std::set<ObjectInstanceID> & besieged, TownLedger & ledger)
+{
+	const int savings = spending == Spending::POWER_FIRST ? 0 : hallReserve(cb,ledger);
 	for(const auto * town : cb.getTownsInfo())
 	{
 		// Troops hired today still stand on the walls when the enemy comes; a new building does not.
@@ -365,9 +393,9 @@ bool developTowns(CCallback & cb, std::set<std::pair<ObjectInstanceID,int>> & at
 			}
 		}
 		// A structure held up only by resources is traded for first, then built in the same turn.
-		if(!attempts.contains({town->id,-3}) && tradeForBuilding(cb,*town,reserve,attempts)) return true;
+		if(!attempts.contains({town->id,-3}) && tradeForBuilding(cb,*town,reserve,attempts,ledger)) return true;
 		// Build before recruiting: recruitment would otherwise spend the gold of every hall upgrade.
-		if(build(cb,*town,attempts,reserve)) return true;
+		if(build(cb,*town,attempts,reserve,ledger)) return true;
 		const CArmedInstance * destination = town->getVisitingHero();
 		if(!destination) destination = town->getUpperArmy();
 		if(destination && recruitAt(cb,*town,*destination,attempts,-1,reserve)) return true;

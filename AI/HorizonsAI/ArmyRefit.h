@@ -1,6 +1,7 @@
 /* Part of New Horizons. GPL-2.0-or-later; see license.txt. */
 #pragma once
 #include "../../lib/constants/EntityIdentifiers.h"
+#include <map>
 #include <optional>
 #include <set>
 #include <vector>
@@ -27,6 +28,20 @@ struct Refit
 /// recruit nothing, however much gold and stock wait, and under Capped Leadership a stack that
 /// is full never grows: only a better creature in its slot does.
 DLL_LINKAGE std::vector<Refit> planRefits(CCallback & cb, const CGTownInstance & town, const CGHeroInstance & hero, int reserve);
+
+/// The summed gain of `planRefits` without a reserve, kept while neither army, the stock nor the
+/// treasury changed that day: every hero's plan asks for every town.
+class RefitLedger
+{
+	struct Entry
+	{
+		std::vector<int64_t> key;
+		double gain = 0;
+	};
+	std::map<std::pair<ObjectInstanceID,ObjectInstanceID>,Entry> entries;
+public:
+	double gain(CCallback & cb, const CGTownInstance & town, const CGHeroInstance & hero);
+};
 /// Sends the next command of the best exchange for the hero visiting `town`.
 bool refitVisitor(CCallback & cb, const CGTownInstance & town, std::set<std::pair<ObjectInstanceID,int>> & attempts, int reserve);
 }

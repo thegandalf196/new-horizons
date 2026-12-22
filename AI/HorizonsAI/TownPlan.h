@@ -1,6 +1,10 @@
 /* Part of New Horizons. GPL-2.0-or-later; see license.txt. */
 #pragma once
 #include "../../lib/constants/EntityIdentifiers.h"
+#include "../../lib/ResourceSet.h"
+#include "../../lib/constants/Enumerations.h"
+#include <map>
+#include <optional>
 #include <vector>
 
 class CCallback;
@@ -15,7 +19,37 @@ struct BuildingWish
 	int priority = 0;
 	bool towardsHall = false;
 };
+/// What a town could still build and in which order, apart from whether it can be paid.
+struct BuildOrder
+{
+	struct Entry
+	{
+		BuildingWish wish;
+		ResourceSet cost;
+		EBuildingState state = EBuildingState::FORBIDDEN; ///< ALLOWED here means: allowed once it can be paid
+		bool grail = false; ///< only with the Grail in the visiting hero's hands
+	};
+	std::vector<Entry> entries;
+	int hallGold = 0; ///< price of the cheapest open step towards the next hall; 0 without one
+	BuildingID hall = BuildingID::NONE;
+};
+
+/// The build orders of the player's towns. Walking a town's requirements is the dearest part of its
+/// decisions and the towns are asked after every purchase, but it changes only with the structures.
+class TownLedger
+{
+	struct Page
+	{
+		std::vector<int64_t> key;
+		BuildOrder order;
+	};
+	std::map<ObjectInstanceID,Page> pages;
+public:
+	const BuildOrder & of(CCallback & cb, const CGTownInstance & town);
+	/// A new day, a governor's order or a hero's new skill can change costs and permissions.
+	void clear() { pages.clear(); }
+};
 /// The structures the town would build before anything it can pay today, held up only by
 /// resources, highest rank first. Empty when the best payable structure ranks at least as high.
-std::vector<BuildingWish> blockedBuildings(CCallback & cb, const CGTownInstance & town, int reserve);
+std::vector<BuildingWish> blockedBuildings(CCallback & cb, const CGTownInstance & town, int reserve, TownLedger & ledger);
 }

@@ -2,6 +2,7 @@
 #pragma once
 #include "../../lib/int3.h"
 #include "../../lib/constants/EntityIdentifiers.h"
+#include "ArmyRefit.h"
 #include "Regions.h"
 #include "Threats.h"
 #include <map>
@@ -66,6 +67,8 @@ public:
 	/// Looks at the enemy armies again when one appeared, moved or vanished or a town's garrison changed.
 	void watch(CCallback & cb);
 	const Threats & threats() const { return danger; }
+	/// What a hero's army would gain from the troops an own town holds or sells.
+	double refitGain(CCallback & cb, const CGTownInstance & town, const CGHeroInstance & hero) const { return refitLedger.gain(cb, town, hero); }
 	/// Most valuable first.
 	const std::vector<Goal> & goals() const { return wanted; }
 	/// The goal that sends a hero to this object from outside: a blocker or a foreign town.
@@ -92,6 +95,7 @@ private:
 	KnownMap known{int3(0, 0, 0)};
 	Threats danger;
 	std::vector<int64_t> enemies, towns; ///< what the threats were last worked out for
+	mutable RefitLedger refitLedger;
 	int reported = 0; ///< day on which the refused goals were last written to the log
 
 	void remember(CCallback & cb);

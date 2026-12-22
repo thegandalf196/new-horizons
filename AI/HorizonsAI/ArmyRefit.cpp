@@ -122,6 +122,28 @@ std::vector<Refit> planRefits(CCallback & cb, const CGTownInstance & town, const
 	return plan;
 }
 
+double RefitLedger::gain(CCallback & cb, const CGTownInstance & town, const CGHeroInstance & hero)
+{
+	std::vector<int64_t> key{cb.getCalendar().getCurrentDay(), hero.level, town.getGarrisonHero() ? 1 : 0};
+	for(const auto & amount : cb.getResourceAmount())
+		key.push_back(amount);
+	for(const auto * army : {static_cast<const CCreatureSet *>(&town), static_cast<const CCreatureSet *>(&hero)})
+	{
+		key.push_back(-1);
+		for(const auto & [slot, stack] : army->Slots())
+			key.insert(key.end(), {slot.getNum(), stack->getCreatureID().getNum(), stack->getCount()});
+	}
+	for(const auto & [stock, choices] : town.creatures)
+		key.insert(key.end(), {static_cast<int64_t>(stock), static_cast<int64_t>(choices.size())});
+	auto & entry = entries[{town.id, hero.id}];
+	if(entry.key == key)
+		return entry.gain;
+	entry = {std::move(key), 0};
+	for(const auto & refit : planRefits(cb, town, hero, 0))
+		entry.gain += refit.gain;
+	return entry.gain;
+}
+
 bool refitVisitor(CCallback & cb, const CGTownInstance & town, std::set<std::pair<ObjectInstanceID,int>> & attempts, int reserve)
 {
 	const auto * hero = town.getVisitingHero();

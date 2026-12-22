@@ -4,6 +4,7 @@
 #include "AdventurePlanner.h"
 #include "BattleRecord.h"
 #include "Strategy.h"
+#include "TownPlan.h"
 
 class HorizonsAI final : public CAdventureAI
 {
@@ -40,6 +41,7 @@ class HorizonsAI final : public CAdventureAI
 	double reviewedTroops = 0; ///< the strongest army when the goals were last worked out
 	/// Every hero rests while a goal lacks power: the gold kept for halls buys troops today.
 	bool powerFirst = false;
+	horizons::TownLedger ledger;
 	std::vector<int64_t> settledTowns; ///< the outlook with which the towns last found nothing to do
 	horizons::BattleRecord record;
 	/// Where each hero stood and how far it could walk when the turn began.

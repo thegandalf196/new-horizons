@@ -12,6 +12,7 @@ class CGTownInstance;
 
 namespace horizons
 {
+class TownLedger;
 /// One exchange at a marketplace: `units` of `sell` are handed over for `received` of `buy`.
 struct Exchange
 {
@@ -38,5 +39,5 @@ DLL_LINKAGE std::vector<Exchange> planExchanges(const ResourceSet & treasury, co
 /// Uses the player's own marketplace at the rates and through the command any player gets. Each
 /// pair of resources is traded at most once a turn, so a refused exchange is not sent again.
 DLL_LINKAGE bool tradeForBuilding(CCallback & cb, const CGTownInstance & town, int reserve,
-	std::set<std::pair<ObjectInstanceID,int>> & attempts);
+	std::set<std::pair<ObjectInstanceID,int>> & attempts, TownLedger & ledger);
 }

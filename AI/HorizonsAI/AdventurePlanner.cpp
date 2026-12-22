@@ -83,10 +83,7 @@ double gatheringWorth(CCallback & cb, const CGTownInstance & town, const CGHeroI
 	const auto & gathering = strategy.gathering();
 	if(!gathering || gathering->goal.carrier != hero.id || gathering->shortfall <= 0)
 		return 0;
-	double gain = 0;
-	for(const auto & refit : planRefits(cb, town, hero, 0))
-		gain += refit.gain;
-	return gathering->goal.value * std::min(1.0, gain / gathering->shortfall);
+	return gathering->goal.value * std::min(1.0, strategy.refitGain(cb, town, hero) / gathering->shortfall);
 }
 
 double objectiveReward(const CGObjectInstance & obj, const CGHeroInstance & hero, CCallback & cb,
@@ -106,7 +103,7 @@ double objectiveReward(const CGObjectInstance & obj, const CGHeroInstance & hero
 			if(const auto invasion = invasions.find(obj.id); invasion != invasions.end())
 				return invasion->second.priority;
 			const auto & town = static_cast<const CGTownInstance &>(obj);
-			return reinforcementValue(cb, town, hero) + gatheringWorth(cb, town, hero, strategy);
+			return reinforcementValue(cb, town, hero, strategy) + gatheringWorth(cb, town, hero, strategy);
 		}
 		return 0;
 	case Obj::HERO:
@@ -155,7 +152,7 @@ double objectiveReward(const CGObjectInstance & obj, const CGHeroInstance & hero
 	case Obj::CREATURE_GENERATOR3: case Obj::CREATURE_GENERATOR4:
 		if(ours)
 			if(const auto * dwelling = dynamic_cast<const CGDwelling *>(&obj))
-				return reinforcementValue(cb, *dwelling, hero);
+				return reinforcementValue(cb, *dwelling, hero, strategy);
 		return allied ? 0 : row;
 	case Obj::SUBTERRANEAN_GATE:
 		return unexploredGate(obj, cb, hero, campaign) ? row : 0;
@@ -508,6 +505,9 @@ std::optional<Advance> planAdventure(CCallback & cb, const CGHeroInstance & hero
 	for(const auto * object : visible)
 	{
 		if(defending && !invasions.at(station->id).attackers.contains(object->id)) continue;
+		// Rewards look into towns and armies: ask only for what the hero can get to.
+		const auto pos = object->visitablePos();
+		if(!cb.isVisible(pos) || (!paths.getPathInfo(pos)->reachable() && cb.getGuardingCreatures(pos, &hero).empty())) continue;
 		const double reward = objectiveReward(*object, hero, cb, invasions, ownedMines, campaign, strategy);
 		if(auto option = objectCandidate(*object, reward, strength, hero, cb, paths, campaign, strategy))
 		{

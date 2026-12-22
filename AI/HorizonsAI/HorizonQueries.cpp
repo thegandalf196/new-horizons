@@ -165,6 +165,7 @@ void HorizonsAI::heroGotLevel(const CGHeroInstance * hero, PrimarySkill, std::ve
 	const std::vector<newHorizonsHeroes::PerkOfferCandidate> & perks, QueryID id)
 {
 	if(!hero) { reply(id,0); return; }
+	ledger.clear();
 	const HeroRole role(*hero);
 	int best = -1;
 	double bestScore = -std::numeric_limits<double>::infinity();

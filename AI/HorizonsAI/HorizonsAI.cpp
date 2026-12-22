@@ -54,6 +54,7 @@ void HorizonsAI::yourTurn(QueryID id)
 	powerFirst = false;
 	settledTowns.clear();
 	strategyStale = true;
+	ledger.clear();
 	dawn.clear();
 	for(const auto * hero : cb->getHeroesInfo())
 		dawn[hero->id] = {hero->visitablePos(), hero->movementPointsRemaining()};
@@ -264,7 +265,7 @@ bool HorizonsAI::developTowns()
 	std::set<ObjectInstanceID> besieged;
 	for(const auto & [town, invasion] : strategy.threats().invasions())
 		besieged.insert(town);
-	if(horizons::developTowns(*cb, townAttempts, spending(), besieged))
+	if(horizons::developTowns(*cb, townAttempts, spending(), besieged, ledger))
 		return true;
 	settledTowns = townOutlook();
 	return false;
@@ -299,7 +300,11 @@ void HorizonsAI::advance()
 		if(!skipGovernors)
 		{
 			governanceReceipt = horizons::administerGovernors(*cb);
-			if(governanceReceipt) return;
+			if(governanceReceipt)
+			{
+				ledger.clear();
+				return;
+			}
 			skipGovernors = true;
 		}
 		if(commandHero())
