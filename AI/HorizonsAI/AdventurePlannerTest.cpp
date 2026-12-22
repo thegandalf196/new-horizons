@@ -4,6 +4,7 @@
 #include "Reinforcements.h"
 #include "GuardForecast.h"
 #include "Marketplace.h"
+#include "../../test/OriginalDataRequirement.h"
 #include "../../test/mock/TinyMapGameTest.h"
 #include "../../lib/GameLibrary.h"
 #include "../../lib/callback/CCallback.h"
@@ -304,6 +305,8 @@ ResourceSet stock(int wood, int ore, int gems, int gold)
 	result[GameResID::GOLD] = gold;
 	return result;
 }
+/// A treasury is sized by the game's resource types, so these tests need the game library.
+using HorizonsMarketplace = vcmiTestData::OriginalDataTest;
 const std::vector<GameResID> marketGoods{GameResID::WOOD, GameResID::ORE, GameResID::GEMS, GameResID::GOLD};
 /// One marketplace: ten of a common resource, five gems or 2500 gold for one wood or ore.
 std::optional<horizons::MarketRate> singleMarket(GameResID sell, GameResID buy)
@@ -330,7 +333,7 @@ int sold(const std::vector<horizons::Exchange> & plan, GameResID resource)
 }
 }
 
-TEST(HorizonsMarketplace, onlyTheShortfallIsBoughtAndTheBuildingsOwnStockIsNotSold)
+TEST_F(HorizonsMarketplace, onlyTheShortfallIsBoughtAndTheBuildingsOwnStockIsNotSold)
 {
 	// The structure costs ten wood, ten ore and 5000 gold; two wood are in the treasury.
 	const auto plan = horizons::planExchanges(stock(2,80,0,10000), stock(10,10,0,5000), {}, marketGoods, singleMarket);
@@ -340,12 +343,12 @@ TEST(HorizonsMarketplace, onlyTheShortfallIsBoughtAndTheBuildingsOwnStockIsNotSo
 	EXPECT_EQ(bought(plan,GameResID::ORE), 0);
 }
 
-TEST(HorizonsMarketplace, nothingIsTradedWhenTheStructureIsAlreadyPayable)
+TEST_F(HorizonsMarketplace, nothingIsTradedWhenTheStructureIsAlreadyPayable)
 {
 	EXPECT_TRUE(horizons::planExchanges(stock(10,80,0,10000), stock(10,10,0,5000), {}, marketGoods, singleMarket).empty());
 }
 
-TEST(HorizonsMarketplace, stockAnotherPlannedStructureNeedsIsNeverSold)
+TEST_F(HorizonsMarketplace, stockAnotherPlannedStructureNeedsIsNeverSold)
 {
 	// Another open structure counts on sixty of the ore and the hall reserve on 5000 gold.
 	const auto keep = stock(0,60,0,5000);
@@ -358,18 +361,18 @@ TEST(HorizonsMarketplace, stockAnotherPlannedStructureNeedsIsNeverSold)
 	EXPECT_EQ(sold(plan,GameResID::GOLD), 0) << "the reserved gold stays";
 }
 
-TEST(HorizonsMarketplace, aGoldShortageIsNotTradedFor)
+TEST_F(HorizonsMarketplace, aGoldShortageIsNotTradedFor)
 {
 	EXPECT_TRUE(horizons::planExchanges(stock(2,200,0,4000), stock(10,10,0,5000), {}, marketGoods, singleMarket).empty());
 }
 
-TEST(HorizonsMarketplace, withoutAQuoteThereIsNoTrade)
+TEST_F(HorizonsMarketplace, withoutAQuoteThereIsNoTrade)
 {
 	const auto closed = [](GameResID, GameResID) -> std::optional<horizons::MarketRate> { return std::nullopt; };
 	EXPECT_TRUE(horizons::planExchanges(stock(2,80,0,10000), stock(10,10,0,5000), {}, marketGoods, closed).empty());
 }
 
-TEST(HorizonsMarketplace, afterTheTradeThereIsNothingLeftToTradeBack)
+TEST_F(HorizonsMarketplace, afterTheTradeThereIsNothingLeftToTradeBack)
 {
 	auto treasury = stock(2,80,0,10000);
 	const auto cost = stock(10,10,0,5000);
