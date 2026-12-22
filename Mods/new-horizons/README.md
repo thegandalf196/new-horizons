@@ -6,6 +6,13 @@ This is internal edition content, not a player-managed mod collection. Runtime
 artwork is original CC0 geometry; editable sources and provenance are in
 `assets/new-horizons/`. Referenced Heroes III resources remain purchaser-supplied.
 
+## Sound credits
+
+Order sound effects (`Content/Sounds/nh_order_*.wav`) are edited from
+CC0 1.0 recordings (<https://creativecommons.org/publicdomain/zero/1.0/>).
+With thanks to roemergruft for "Viking Horn in D"
+(<https://freesound.org/people/roemergruft/sounds/704440/>), heard in Second Wind.
+
 ## Hero-development preview
 
 New games now snapshot provisional primary profiles for all 18 core classes:
