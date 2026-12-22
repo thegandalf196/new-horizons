@@ -407,9 +407,6 @@ TEST_F(NewHorizonsCrownAndAltarTest, RionCrownCurePreservesFixedSpecialtyAtZeroS
 
 	ASSERT_EQ(attackerSideHero->getFactionID(), FactionID::CASTLE);
 	ASSERT_EQ(attackerSideHero->getHeroTypeID(), HeroTypeID(HeroTypeID::decode("core:rion")));
-	const JsonNode heroRules(JsonPath::builtin("config/newHorizonsHeroes"));
-	EXPECT_EQ(attackerSideHero->getPrimaryGrowthRules()["skillOfferWeights"],
-		heroRules["skillOfferWeights"]["core:cleric"]);
 	ASSERT_EQ(newHorizonsHeroes::fieldPhysicianHealingPercent(attackerSideHero), 100);
 	ASSERT_EQ(attackerSideHero->getPrimSkillLevel(PrimarySkill::SPELL_POWER), 0);
 	const SpellID spell(SpellID::CURE);

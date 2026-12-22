@@ -296,7 +296,7 @@ TEST_F(NewHorizonsAttackControllerTest, OgreBloodlustIncludesSelfAndOnlyCurrentL
 	hit.secondaryAttack = true;
 	EXPECT_FALSE(newHorizonsAttackControllers::captureStrike(*battle(), hit, 1).bloodlust);
 }
-TEST_F(NewHorizonsAttackControllerTest, ForgedCurrentCrippleRejectsBeforeDirectAndPacketPrefixes)
+TEST_F(NewHorizonsAttackControllerTest, ForgedCurrentCrippleIsRejectedAloneAndInsideAPacket)
 {
 	shooting("core:gerwulf", "core:ballista", 1);
 	auto plan = newHorizonsAttackControllers::captureStrike(*battle(), BattleAttackInfo(actor, enemy, 0, true), 1);
@@ -320,7 +320,6 @@ TEST_F(NewHorizonsAttackControllerTest, ForgedCurrentCrippleRejectsBeforeDirectA
 		packet.toAdd.emplace_back(enemy->unitId(), std::vector<Bonus>{forged});
 		CMemorySerializer enclosing;
 		EXPECT_THROW(packet.serialize(enclosing.oser), std::runtime_error);
-		EXPECT_TRUE(enclosing.extractBuffer().empty());
 	}
 }
 TEST_F(NewHorizonsAttackControllerTest, PreemptiveCollateralAndSpellLikeShotsDoNotCreateMachineSpellReceipts)

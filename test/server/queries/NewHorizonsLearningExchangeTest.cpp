@@ -84,6 +84,8 @@ protected:
 		rules.setOverrideFlag(true);
 		// Sanya's Ecumenical Scholar predates Quick Study.
 		rules["revisedSpecialties"].Struct().erase("quickStudy");
+		// Geon's Occult Scholar predates Mindtap.
+		rules["revisedSpecialties"].Struct().erase("mindtap");
 		rules.Struct().erase("learningExchangeSpecialties");
 		if(captured)
 		{
