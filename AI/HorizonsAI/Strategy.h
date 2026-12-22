@@ -87,6 +87,9 @@ public:
 	bool shortOfPower() const;
 	/// Whether the player knows a town it could take, behind a blocker or not.
 	bool knowsTown() const;
+	/// Whether the treasury pays the price without the gold saved for the next hall.
+	bool affords(CCallback & cb, const ResourceSet & price) const;
+	void saveForHall(int gold) { savings = gold; }
 	/// The hero in the field who may command the largest army. Its level raises that limit, so
 	/// experience counts in full for this hero and at a share for the others.
 	ObjectInstanceID leader() const { return leading; }
@@ -107,6 +110,7 @@ private:
 	std::vector<Goal> wanted;
 	std::map<ObjectInstanceID,Refusal> refused;
 	ObjectInstanceID leading, strong; ///< the largest command and the strongest army
+	int savings = 0;
 	std::map<int,double> keys;
 	std::map<int3,double> leads; ///< edge of the land the player reaches -> worth of what lies across the fog
 	std::optional<Gathering> gather;

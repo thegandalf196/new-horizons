@@ -91,7 +91,9 @@ double objectiveReward(const CGObjectInstance & obj, const CGHeroInstance & hero
 	const bool ours = obj.getOwner() == hero.getOwner();
 	const bool allied = obj.getOwner().isValidPlayer()
 		&& cb.getPlayerRelations(obj.getOwner(), hero.getOwner()) != PlayerRelations::ENEMIES;
-	const double row = adventureSettings().rewardFor(obj, hero.getOwner(), &hero);
+	double row = adventureSettings().rewardFor(obj, hero.getOwner(), &hero);
+	if(const auto * price = row > 0 ? adventureSettings().priceOf(obj.ID) : nullptr)
+		row = strategy.affords(cb, *price) ? std::max(0.0, row - adventureSettings().heroes.goldWorth * (*price)[GameResID::GOLD]) : 0;
 	switch(obj.ID.toEnum())
 	{
 	case Obj::TOWN:

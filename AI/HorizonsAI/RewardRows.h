@@ -18,6 +18,7 @@ struct RewardRow
 	enum class Once { NEVER, HERO, PLAYER };
 	double value = 0;
 	Once once = Once::NEVER;
+	ResourceSet price; ///< what the visit may cost; the object is passed by without it
 };
 
 struct GoalSettings
@@ -79,6 +80,8 @@ struct DLL_LINKAGE AdventureSettings
 	explicit AdventureSettings(const JsonNode & node);
 	/// The row's value for a player whose heroes have not used the object up; 0 without a row.
 	double rewardFor(const CGObjectInstance & object, PlayerColor player, const CGHeroInstance * hero = nullptr) const;
+	/// The row's price, or nullptr when a visit is free.
+	const ResourceSet * priceOf(MapObjectID type) const;
 	double value(MapObjectID type) const;
 	double strengthOf(CreatureID creature) const;
 };

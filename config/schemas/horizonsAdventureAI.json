@@ -15,7 +15,8 @@
 				"additionalProperties" : false,
 				"properties" : {
 					"value" : { "type" : "number", "minimum" : 0 },
-					"once" : { "type" : "string", "enum" : [ "hero", "player" ] }
+					"once" : { "type" : "string", "enum" : [ "hero", "player" ] },
+					"price" : { "type" : "object", "description" : "Most a visit may cost, by resource", "additionalProperties" : { "type" : "integer", "minimum" : 1 } }
 				}
 			}
 		},

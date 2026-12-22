@@ -19,7 +19,10 @@ AdventureSettings::AdventureSettings(const JsonNode & node)
 			continue; // The identifier storage has reported the unknown name.
 		const auto & once = row["once"].String();
 		rewards[MapObjectID(*type)] = {row["value"].Float(), once == "hero" ? RewardRow::Once::HERO
-			: once == "player" ? RewardRow::Once::PLAYER : RewardRow::Once::NEVER};
+			: once == "player" ? RewardRow::Once::PLAYER : RewardRow::Once::NEVER, {}};
+		for(const auto & [resource, amount] : row["price"].Struct())
+			if(const auto id = LIBRARY->identifiers()->getIdentifier(ModScope::scopeGame(), "resource", resource))
+				rewards[MapObjectID(*type)].price[GameResID(*id)] = static_cast<int>(amount.Integer());
 	}
 	for(const auto & [name, factor] : node["guardStrength"].Struct())
 		if(const auto creature = LIBRARY->identifiers()->getIdentifier(ModScope::scopeGame(), "creature", name))
@@ -70,6 +73,12 @@ double AdventureSettings::value(MapObjectID type) const
 {
 	const auto row = rewards.find(type);
 	return row == rewards.end() ? 0 : row->second.value;
+}
+
+const ResourceSet * AdventureSettings::priceOf(MapObjectID type) const
+{
+	const auto row = rewards.find(type);
+	return row == rewards.end() || !row->second.price.nonZero() ? nullptr : &row->second.price;
 }
 
 double AdventureSettings::strengthOf(CreatureID creature) const

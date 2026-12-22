@@ -339,6 +339,7 @@ bool HorizonsAI::commandHero()
 	// A hero that cannot pay for a straight step on a road is done for the day.
 	static const int cheapestStep = newHorizonsMovement::stepCost(false, true, false, true, false, false, true);
 	const auto heroes = cb->getHeroesInfo();
+	strategy.saveForHall(horizons::hallReserve(*cb, ledger));
 	double fieldStrength = 0;
 	for(const auto * hero : heroes)
 		if(!hero->isGarrisoned() && !horizons::governorAtHome(*hero))

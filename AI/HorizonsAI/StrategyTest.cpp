@@ -196,6 +196,23 @@ TEST_F(HorizonsStrategy, aLockSendsAHeroToItsTentAndThenThroughTheGate)
 	EXPECT_EQ(toGate->objective.object, target);
 }
 
+TEST_F(HorizonsStrategy, aPaidLessonIsTakenOnlyWithGoldBeyondTheHallSavings)
+{
+	const auto cb = startWalled(field(20));
+	const auto * price = horizons::adventureSettings().priceOf(Obj::SCHOOL_OF_WAR);
+	ASSERT_NE(price, nullptr);
+	EXPECT_EQ(horizons::adventureSettings().priceOf(Obj::ARENA), nullptr) << "a free visit has no price";
+	const int gold = cb->getResourceAmount(GameResID::GOLD);
+	const int fee = (*price)[GameResID::GOLD];
+	ASSERT_GE(gold, fee);
+	Strategy strategy;
+	EXPECT_TRUE(strategy.affords(*cb, *price));
+	strategy.saveForHall(gold - fee);
+	EXPECT_TRUE(strategy.affords(*cb, *price));
+	strategy.saveForHall(gold - fee + 1);
+	EXPECT_FALSE(strategy.affords(*cb, *price));
+}
+
 TEST_F(HorizonsStrategy, experienceCountsInFullOnlyForTheLeader)
 {
 	const auto cb = startWalled(field(50).hero({8, 12, 0}, HeroTypeID(1), player).heroGarrison({{CreatureID::ARCHER, 5}}));

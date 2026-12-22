@@ -86,6 +86,13 @@ bool Strategy::knowsTown() const
 	return std::ranges::any_of(wanted, [](const Goal & goal) { return goal.kind == Goal::Kind::TAKE_TOWN; });
 }
 
+bool Strategy::affords(CCallback & cb, const ResourceSet & price) const
+{
+	auto cost = price;
+	cost[GameResID::GOLD] += savings;
+	return cb.getResourceAmount().canAfford(cost);
+}
+
 double Strategy::experienceWorth(const CGHeroInstance & hero) const
 {
 	const auto & settings = adventureSettings();

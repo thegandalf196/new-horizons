@@ -50,6 +50,9 @@ public:
 	/// A new day, a governor's order or a hero's new skill can change costs and permissions.
 	void clear() { pages.clear(); }
 };
+/// Gold the towns keep back for the next affordable step towards a hall upgrade: the hall itself,
+/// or the cheapest structure it still requires that only lacks resources.
+int hallReserve(CCallback & cb, TownLedger & ledger);
 /// The structures the town would build before anything it can pay today, held up only by
 /// resources, highest rank first. Empty when the best payable structure ranks at least as high.
 std::vector<BuildingWish> blockedBuildings(CCallback & cb, const CGTownInstance & town, int reserve, TownLedger & ledger);

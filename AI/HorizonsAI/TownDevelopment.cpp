@@ -297,9 +297,8 @@ bool build(CCallback & cb, const CGTownInstance & town, Attempts & attempts, int
 	return cb.buildBuilding(&town,best.id);
 }
 
+}
 
-/// Gold the towns keep back for the next affordable step towards a hall upgrade: the hall itself,
-/// or the cheapest structure it still requires that only lacks resources.
 int hallReserve(CCallback & cb, TownLedger & ledger)
 {
 	int reserve = 0;
@@ -310,7 +309,6 @@ int hallReserve(CCallback & cb, TownLedger & ledger)
 	for(const auto * town : cb.getTownsInfo())
 		reserve = std::max(reserve, treasuryReserve(ledger.of(cb,*town).hallGold, ledger.of(cb,*town).hallTotal, gold, income));
 	return reserve;
-}
 }
 
 const BuildOrder & TownLedger::of(CCallback & cb, const CGTownInstance & town)
