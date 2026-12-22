@@ -61,10 +61,12 @@ class TimedSummon final : public SummonEffect
 	{
 		int64_t ordinary;
 		if(kind == SummonKind::LIVING_ARMOR)
-			ordinary = newHorizonsSorceryRevision::livingArmorHitPoints(livingParameter(mechanics, "baseHitPoints"),
-				livingParameter(mechanics, "spellPowerCoefficient"), mechanics->getEffectPower(), mechanics->getEffectPowerDivisor(),
-				mechanics->getSpellPowerCoefficientBasisPoints(), mechanics->getEmpowerSpellBonusPercent())
-				* healthFactor(mechanics);
+		{
+			const auto * state = mechanics->battle()->getBattle();
+			ordinary = state ? newHorizonsSorceryRevision::livingArmorPool(state->getMagicRules(), mechanics->getEffectPower(),
+				mechanics->getEffectPowerDivisor(), mechanics->getSpellPowerCoefficientBasisPoints(),
+				mechanics->getEmpowerSpellBonusPercent()) : 0;
+		}
 		else if(kind == SummonKind::TROLLS)
 			ordinary = newHorizonsMagic::trollSummonHitPoints(mechanics->getEffectPower(), mechanics->getSpellPowerCoefficientBasisPoints(),
 				mechanics->getEmpowerSpellBonusPercent(), summon::perk(mechanics, "new-horizons:natureMagic", "new-horizons:natureMagic.beastcaller"));

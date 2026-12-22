@@ -19,6 +19,10 @@ DLL_LINKAGE int32_t spellbinderBonus(const CGHeroInstance * hero, SpellID spell)
 DLL_LINKAGE int32_t focusAdditionalRangedPercent(const CGHeroInstance * hero, SpellID spell);
 DLL_LINKAGE int64_t livingArmorHitPoints(int64_t baseHitPoints, int64_t powerCoefficient,
 	int32_t power, int32_t divisor, int32_t coefficient, int32_t empower);
+/// The Health a cast of Summon Living Armor brings under these rules, 0 without its row.
+/// The cast, the spellbook and the spell description all read this one number.
+DLL_LINKAGE int64_t livingArmorPool(const JsonNode & magicRules, int32_t power, int32_t divisor,
+	int32_t coefficient, int32_t empower);
 /// Absence preserves historical potency and initiative-only Slow.
 DLL_LINKAGE bool usesFocusEnchantment(const JsonNode & rules);
 DLL_LINKAGE bool slowAffectsSpeed(const JsonNode & rules);

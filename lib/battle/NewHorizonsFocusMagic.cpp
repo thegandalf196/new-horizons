@@ -2,6 +2,7 @@
 #include "StdInc.h"
 #include "NewHorizonsFocusMagic.h"
 #include "FocusMagicValueState.h"
+#include "CUnitState.h"
 #include "UnitHotStatsQuery.h"
 #include "resistance/ResistanceCollect.h"
 #include "../bonuses/BonusList.h"
@@ -124,6 +125,17 @@ std::vector<Bonus> magicShotEnchantment(const battle::Unit & unit, SpellID spell
 		result.push_back(std::move(pen));
 	}
 	return result;
+}
+
+int spentShotsAfterCast(const battle::Unit & unitBeforeCast)
+{
+	int granted = 0;
+	for(const auto & record : nativeRecords(unitBeforeCast))
+		if(record.type == BonusType::SHOTS) granted += record.val;
+	const auto state = unitBeforeCast.acquireState();
+	const int own = std::max(0, state->shots.total() - granted);
+	const int ownLeft = std::clamp(state->shots.available() - granted, 0, own);
+	return own - ownLeft;
 }
 
 Consumption consume(const battle::Unit & unit)

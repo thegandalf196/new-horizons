@@ -9,6 +9,7 @@
 #include "ISpellMechanics.h"
 #include "NewHorizonsSpellAvailability.h"
 #include "CSpell.h"
+#include "../battle/resistance/ResistanceAttack.h"
 #include "../mapObjects/CGHeroInstance.h"
 #include "../entities/hero/NewHorizonsAcademySpecialties.h"
 #include <cmath>
@@ -111,6 +112,15 @@ int64_t livingArmorHitPoints(int64_t baseHitPoints, int64_t powerCoefficient, in
 		return 0;
 	return baseHitPoints + spells::scaleSpellPowerComponentWithCoefficientBasisPoints(
 		powerCoefficient * std::max(0, power), divisor, coefficient, empower);
+}
+
+int64_t livingArmorPool(const JsonNode & magicRules, int32_t power, int32_t divisor, int32_t coefficient, int32_t empower)
+{
+	const auto & row = magicRules["spells"]["new-horizons:summonLivingArmor"]["livingArmor"];
+	if(!row.isStruct() || row["version"].Integer() != 1)
+		return 0;
+	return livingArmorHitPoints(row["baseHitPoints"].Integer(), row["spellPowerCoefficient"].Integer(),
+		power, divisor, coefficient, empower) * resistance::summonHealthFactor(magicRules);
 }
 
 bool usesFocusEnchantment(const JsonNode & rules)

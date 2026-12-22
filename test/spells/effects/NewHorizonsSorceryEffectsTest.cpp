@@ -141,6 +141,13 @@ TEST_F(NewHorizonsSorceryEffects, FocusRecastReplacesTheWholeEnchantmentOnce)
 	ASSERT_EQ(previous.size(), 5);
 	add(target, previous);
 	EXPECT_CALL(target, isShooter()).WillRepeatedly(Return(true));
+	EXPECT_CALL(target, unitBaseAmount()).WillRepeatedly(Return(1));
+	EXPECT_CALL(target, acquireState()).WillRepeatedly(Invoke([&]
+	{
+		auto state = std::make_shared<::battle::CUnitStateDetached>(&target, &target);
+		state->localInit(&environment);
+		return state;
+	}));
 	subject = nativeSpells::createFocusEnchantmentEffect("spells/focusMagicEnchantment");
 	ASSERT_TRUE(subject);
 	subject->init(JsonNode());

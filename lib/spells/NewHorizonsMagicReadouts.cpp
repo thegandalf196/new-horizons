@@ -19,6 +19,7 @@
 #include "../entities/hero/NewHorizonsAdditionalSpecialties.h"
 #include "NewHorizonsSpellAvailability.h"
 #include "NewHorizonsSorcery.h"
+#include "../battle/NewHorizonsFocusMagic.h"
 #include "NewHorizonsSorceryRevision.h"
 #include "CSpell.h"
 #include "ISpellMechanics.h"
@@ -177,7 +178,7 @@ void appendCapturedReadouts(std::string & result, const CGHeroInstance * hero, c
 	const auto rawPower = std::max(0, hero->getEffectPower(spell));
 	if(phantomCoefficient)
 		result += "\nCurrent ordinary Integrity per 10,000 source current HP: "
-			+ std::to_string(newHorizonsSorcery::phantomArmyIntegrityWithModifiers(10000, rawPower,
+			+ std::to_string(newHorizonsSorcery::phantomArmyPool(savedMagicRules, 10000, rawPower,
 				hero->hasActivePerk("new-horizons:sorceryMagic", "new-horizons:sorceryMagic.illusionist"),
 				coefficientBasisPoints, empowerSpellBonusPercent(savedMagicRules, hero, spell->getId()),
 				hero->getNonDamageSpellSpecialtyBonusPercent(spell->getId())))
@@ -195,7 +196,7 @@ void appendCapturedReadouts(std::string & result, const CGHeroInstance * hero, c
 				hero->getDamageSpellSpecialtyBonusPercent(spell->getId())))
 			+ ". Later ticks and child infections reuse this snapshot.";
 	if(phantomCoefficient && hero->getNonDamageSpellSpecialtyBonusPercent(spell->getId()) > 0)
-		result += "\nAstral specialty: +20% to the Spell Power-derived Integrity fraction before the 40% base cap; "
+		result += "\nAstral specialty: +20% to the Spell Power-derived Integrity fraction before its cap and the doubling; "
 			"the fixed 20%, Illusionist multiplier and duration are unchanged.";
 	if((spell->getJsonKey() == "new-horizons:hexOfPain" || spell->getJsonKey() == "new-horizons:plague")
 		&& hero->getDamageSpellSpecialtyBonusPercent(spell->getId()) > 0)
@@ -205,14 +206,10 @@ void appendCapturedReadouts(std::string & result, const CGHeroInstance * hero, c
 
 void appendFocusReadout(std::string & result, const CGHeroInstance * hero, const spells::Spell * spell)
 {
-	const int enhancement = 20 + newHorizonsSorceryRevision::focusAdditionalRangedPercent(hero, spell->getId());
-	result += "\n\nGrants exactly 3 hard ranged-strike charges. Nonshooters gain physical ranged attacks; "
-		"native shooters gain +" + std::to_string(enhancement)
-		+ "% ranged damage while charges remain. Ordinary ranged penalties apply. "
-		"Recasting resets the charges to 3; Ammo Cart cannot replenish them.";
-	const int additional = newHorizonsSorceryRevision::focusAdditionalRangedPercent(hero, spell->getId());
-	if(additional > 0)
-		result += " Converted nonshooters also gain +" + std::to_string(additional) + "% ranged damage.";
+	const int rank = hero->getEffectLevel(spell);
+	result += "\n\nAt your rank: +" + std::to_string(newHorizonsFocusMagic::rangedAttackBonusForRank(rank))
+		+ " Ranged Attack and +" + std::to_string(newHorizonsFocusMagic::ammoForRank(rank))
+		+ " ammo. Casting it again on the same stack refills the ammo from this spell; it does not add more.";
 }
 
 void appendPowerCoefficientReadout(std::string & result, const CGHeroInstance * hero, const spells::Spell * spell)

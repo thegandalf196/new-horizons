@@ -278,18 +278,18 @@ int64_t Mechanics::getPhantomArmyIntegrity(const battle::Unit * source) const
 	if(!source || getSpellId().toSpell()->getJsonKey() != "new-horizons:phantomArmy")
 		return 0;
 	const auto * hero = getHeroCaster();
-	const auto ordinary = std::max<int64_t>(1, newHorizonsSorcery::phantomArmyIntegrityWithModifiers(
-		source->getAvailableHealth(), std::max(0, getEffectPower()),
-		hero && hero->hasActivePerk("new-horizons:sorceryMagic", "new-horizons:sorceryMagic.illusionist"),
-		getSpellPowerCoefficientBasisPoints(), getEmpowerSpellBonusPercent(),
-		hero ? hero->getNonDamageSpellSpecialtyBonusPercent(getSpellId()) : 0));
 	const auto * state = battle() ? battle()->getBattle() : nullptr;
+	static const JsonNode withoutRules;
 	// A copy of a summon whose own Health is already doubled is not doubled again.
-	const bool doubles = state && !source->hasBonus(Selector::type()(BonusType::STACK_HEALTH).And(CSelector([](const Bonus * bonus)
+	const bool alreadyDoubled = source->hasBonus(Selector::type()(BonusType::STACK_HEALTH).And(CSelector([](const Bonus * bonus)
 	{
 		return bonus->stacking == resistance::SUMMON_HEALTH_STACKING;
 	})));
-	return adjustMetamagicMagnitude(ordinary * (doubles ? resistance::summonHealthFactor(state->getMagicRules()) : 1), source);
+	return adjustMetamagicMagnitude(newHorizonsSorcery::phantomArmyPool(state ? state->getMagicRules() : withoutRules,
+		source->getAvailableHealth(), std::max(0, getEffectPower()),
+		hero && hero->hasActivePerk("new-horizons:sorceryMagic", "new-horizons:sorceryMagic.illusionist"),
+		getSpellPowerCoefficientBasisPoints(), getEmpowerSpellBonusPercent(),
+		hero ? hero->getNonDamageSpellSpecialtyBonusPercent(getSpellId()) : 0, alreadyDoubled), source);
 }
 
 int64_t Mechanics::getGuardianSpiritHitPoints(const battle::Unit * target) const

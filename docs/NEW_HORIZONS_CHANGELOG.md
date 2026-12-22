@@ -20,6 +20,15 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 - **Devour works when several stacks died on the same spot.** The Gnolls could
   be refused the corpse they aimed at when another one lay on the same hex,
   and a computer player's Gnolls then lost their action.
+- **The spellbook shows what these spells really do.** Summon Living Armor and
+  Phantom Army showed half the Health and Integrity they give, because the
+  doubled Health of summoned creatures was left out. Focus Magic showed the
+  numbers of its old version instead of the Magic Shots and Ranged Attack of
+  your rank, and Forced Recall showed no effect line. The spells themselves
+  are unchanged.
+- **Casting Focus Magic again refills its Magic Shots.** A second cast on the
+  same stack cost full Mana and gave back none of the shots already used. Now
+  the stack has the full number of your rank again. It never goes above it.
 - **Computer heroes join forces instead of standing still.** When none of a
   computer player's heroes can find anything to do, the weaker armies now walk
   to the strongest one and hand over what it is allowed to lead, and it tries

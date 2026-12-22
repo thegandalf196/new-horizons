@@ -194,7 +194,7 @@ TEST_F(SpellEffectPreviewTest, KnownUtilityFamiliesExposeTheirActualSharedCaster
 	const auto integrity = newHorizonsMagic::spellEffectPreview(hero, phantom);
 	ASSERT_TRUE(integrity.primary);
 	EXPECT_EQ(integrity.primary->scale, 100);
-	EXPECT_EQ(integrity.primary->value, newHorizonsSorcery::phantomArmyIntegrityWithModifiers(10000,
+	EXPECT_EQ(integrity.primary->value, newHorizonsSorcery::phantomArmyPool(callback.rules, 10000,
 		hero.getEffectPower(&phantom), false,
 		newHorizonsMagic::ordinarySpellPowerCoefficientBasisPoints(callback.rules, &hero, phantom.getId()), 0,
 		hero.getNonDamageSpellSpecialtyBonusPercent(phantom.getId())));
@@ -206,24 +206,26 @@ TEST_F(SpellEffectPreviewTest, FocusAndLivingArmorUseSharedAuthorityAndDetailFor
 {
 	const auto & focus = spell("new-horizons:focusMagic");
 	const auto & armor = spell("new-horizons:summonLivingArmor");
-	PreviewTranslator translator;
-	translator.texts.emplace("new-horizons.spellbook.effect.focus", "Shots %s; native ranged +%s%");
-	const auto profile = newHorizonsSorceryRevision::usesFocusEnchantment(callback.rules);
-	ASSERT_TRUE(profile);
-	const auto & savedArmor = callback.rules["spells"][armor.getJsonKey()]["livingArmor"];
+	ASSERT_TRUE(newHorizonsSorceryRevision::usesFocusEnchantment(callback.rules));
 	for(const int power : {1, 100, 250})
 	{
 		hero.setPrimarySkill(PrimarySkill::SPELL_POWER, power, ChangeValueMode::ABSOLUTE);
-		const auto penetration = newHorizonsMagic::spellEffectPreview(hero, focus);
-		ASSERT_TRUE(penetration.primary);
-		EXPECT_EQ(penetration.qualificationKey, "new-horizons.spellbook.focusRecipient");
-		EXPECT_EQ(penetration.primary->value, 3);
-		ASSERT_TRUE(penetration.secondary);
-		EXPECT_EQ(penetration.secondary->value, 20 + newHorizonsSorceryRevision::focusAdditionalRangedPercent(&hero, focus.getId()));
+		for(const auto & [rank, ammo, attack] : {std::array{1, 3, 6}, std::array{2, 4, 8}, std::array{3, 5, 10}})
+		{
+			SCOPED_TRACE(rank);
+			hero.setSecSkillLevel(SecondarySkill(SecondarySkill::decode("new-horizons:sorceryMagic")), rank, ChangeValueMode::ABSOLUTE);
+			const auto shots = newHorizonsMagic::spellEffectPreview(hero, focus);
+			EXPECT_EQ(shots.labelKey, "new-horizons.spellbook.effect.focusConverted");
+			EXPECT_EQ(shots.qualificationKey, "new-horizons.spellbook.focusRecipient");
+			ASSERT_TRUE(shots.primary);
+			EXPECT_EQ(shots.primary->value, ammo);
+			ASSERT_TRUE(shots.secondary);
+			EXPECT_EQ(shots.secondary->value, attack);
+		}
+		hero.setSecSkillLevel(SecondarySkill(SecondarySkill::decode("new-horizons:sorceryMagic")), 0, ChangeValueMode::ABSOLUTE);
 		const auto pool = newHorizonsMagic::spellEffectPreview(hero, armor);
 		ASSERT_TRUE(pool.primary);
-		EXPECT_EQ(pool.primary->value, newHorizonsSorceryRevision::livingArmorHitPoints(
-			savedArmor["baseHitPoints"].Integer(), savedArmor["spellPowerCoefficient"].Integer(), hero.getEffectPower(&armor),
+		EXPECT_EQ(pool.primary->value, newHorizonsSorceryRevision::livingArmorPool(callback.rules, hero.getEffectPower(&armor),
 			hero.getEffectPowerDivisor(&armor), newHorizonsMagic::ordinarySpellPowerCoefficientBasisPoints(callback.rules,
 				&hero, armor.getId()), 0));
 	}
@@ -507,7 +509,8 @@ TEST_F(SpellEffectPreviewTest, EveryCuratedCombatRowHasAnExplicitCurrentEffect)
 	EXPECT_FALSE(newHorizonsMagic::spellAllowedByHeroRoster(callback.rules, SpellID::HASTE));
 	EXPECT_TRUE(newHorizonsMagic::spellAllowedBySavedRoster(callback.rules, SpellID::HASTE));
 	const std::set<std::string> categorical{"new-horizons:sanctuary","core:dispel","core:berserk",
-		"new-horizons:realityWarp","new-horizons:confusion","new-horizons:puppetMaster","core:teleport"};
+		"new-horizons:realityWarp","new-horizons:confusion","new-horizons:puppetMaster","core:teleport",
+		"new-horizons:forcedRecall"};
 	int covered = 0;
 	const auto known = hero.getSpellsInSpellbook();
 	const auto mana = hero.getManaAvailable();

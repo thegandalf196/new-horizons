@@ -24,15 +24,14 @@ bool describeLivingArmor(std::string & result, const CGHeroInstance * hero, cons
 	if(!profile.isStruct())
 		return false;
 	const auto power = static_cast<int64_t>(std::max<int32_t>(0, hero->getEffectPower(spell)));
-	const int64_t pool = newHorizonsSorceryRevision::livingArmorHitPoints(
-		profile["baseHitPoints"].Integer(), profile["spellPowerCoefficient"].Integer(), static_cast<int32_t>(power),
+	const int64_t pool = newHorizonsSorceryRevision::livingArmorPool(rules, static_cast<int32_t>(power),
 		std::max<int32_t>(1, hero->getEffectPowerDivisor(spell)),
 		spellPowerCoefficientBasisPoints(rules, hero, spell->getId()),
 		empowerSpellBonusPercent(rules, hero, spell->getId()));
 	result = "Summon Living Armor on an empty hex. Current pool: " + std::to_string(pool)
 		+ " HP. Lifetime: " + std::to_string(profile["duration"].Integer())
 		+ " rounds, including this round, before eligible Extend Spell, Spellbinder and Wisdom duration modifiers. "
-		"Each creature has twice its listed Health and +50% Melee and Ranged Resistance; takes double magical damage. "
+		"The pool already counts that each creature has twice its listed Health. Each has +50% Melee and Ranged Resistance; takes double magical damage. "
 		"Disappears after combat.";
 	return true;
 }

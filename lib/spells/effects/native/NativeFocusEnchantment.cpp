@@ -35,7 +35,7 @@ public:
 		if(target.size() != 1 || !isValidTarget(mechanics, target.front().unitValue)
 			|| !isReceptive(mechanics, target.front().unitValue)) return;
 		const auto & unit = *target.front().unitValue;
-		const bool wasShooter = unit.isShooter();
+		const int spentShots = newHorizonsFocusMagic::spentShotsAfterCast(unit);
 		SetStackEffect pack;
 		pack.battleID = mechanics->getBattleID();
 		std::vector<Bonus> previous;
@@ -46,10 +46,11 @@ public:
 		pack.toAdd.emplace_back(unit.unitId(), newHorizonsFocusMagic::magicShotEnchantment(
 			unit, mechanics->getSpellId(), mechanics->getEffectLevel()));
 		server->apply(pack);
-		if(!wasShooter)
+		auto state = unit.acquireState();
+		if(state->shots.total() - state->shots.available() != spentShots)
 		{
-			auto state = unit.acquireState();
 			state->shots.reset();
+			state->shots.use(spentShots);
 			BattleUnitsChanged updated;
 			updated.battleID = mechanics->getBattleID();
 			UnitChanges changes(unit.unitId(), UnitChanges::EOperation::UPDATE);

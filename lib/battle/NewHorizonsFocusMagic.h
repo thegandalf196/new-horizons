@@ -23,6 +23,9 @@ DLL_LINKAGE std::vector<Bonus> enchantment(const battle::Unit & unit, SpellID sp
 /// Beta 26 Focus Magic: +6/8/10 Ranged Attack, 3/4/5 ordinary ammo, Range 6 if none,
 /// Magic Shot, and Superior Magic Shot (+15% Magic Penetration) when already bearing Magic Shot.
 DLL_LINKAGE std::vector<Bonus> magicShotEnchantment(const battle::Unit & unit, SpellID spell, int effectLevel);
+/// Shots a stack counts as spent once a new cast replaced its records. Its own ammo is
+/// spent first, so a recast fills up what the last cast gave and never adds to it.
+DLL_LINKAGE int spentShotsAfterCast(const battle::Unit & unitBeforeCast);
 struct DLL_LINKAGE Consumption
 {
 	std::vector<Bonus> remove;

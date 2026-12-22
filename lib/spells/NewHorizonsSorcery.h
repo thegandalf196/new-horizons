@@ -10,6 +10,9 @@
 #pragma once
 
 #include <cstdint>
+
+class JsonNode;
+
 namespace newHorizonsSorcery
 {
 // These identifiers are intentionally kept here, next to the canonical
@@ -45,6 +48,12 @@ DLL_LINKAGE int32_t phantomArmyIntegrityBasisPoints(int32_t spellPower, bool ill
 DLL_LINKAGE int64_t phantomArmyIntegrityWithModifiers(int64_t sourceCurrentHealth, int32_t spellPower,
 	bool illusionist, int32_t coefficientBasisPoints, int32_t empowerPercent,
 	int32_t specialtyPercent);
+/// The Integrity a cast of Phantom Army gives a copy under these rules.
+/// The cast, the spellbook and the spell description all read this one number.
+/// `sourceAlreadyDoubled`: the copied stack is a summon that already has the doubled Health.
+DLL_LINKAGE int64_t phantomArmyPool(const JsonNode & magicRules, int64_t sourceCurrentHealth, int32_t spellPower,
+	bool illusionist, int32_t coefficientBasisPoints, int32_t empowerPercent,
+	int32_t specialtyPercent, bool sourceAlreadyDoubled = false);
 DLL_LINKAGE int64_t phantomArmyIntegrity(int64_t sourceCurrentHealth, int32_t spellPower,
 	bool illusionist = false);
 
