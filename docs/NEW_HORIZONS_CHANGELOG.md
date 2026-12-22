@@ -33,6 +33,10 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
   and fight yourself. The army may still offer to join you, or flee, after you
   choose to fight. Turn the window off with "Ask Before Attacking" in the
   adventure options. "Show Grid" moved to the bottom left of that page.
+- **A neutral army you have faced shows its real numbers.** Once that window has
+  shown you an army, even if you retreated, the status bar and the right-click
+  text on the map name its current numbers instead of "Several" or "Pack". Only
+  you see them, not the other players, and saved games remember it.
 - **A replayed battle keeps its battlefield.** The replay could show another
   background than the first attempt.
 - **Escape closes the windows that ignored it.** The hero exchange, garrison,

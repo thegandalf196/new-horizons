@@ -1683,6 +1683,8 @@ struct DLL_LINKAGE SetObjectProperty : public CPackForClient
 		if(h.saving)
 			validateEstatesProperty();
         validateMercenaryProperty();
+		if(h.saving)
+			validateArmyInspection(h.hasFeature(Handler::Version::NEW_HORIZONS_INSPECTED_NEUTRAL_ARMIES));
         if(h.saving && what == ObjProperty::NEW_HORIZONS_PROSPECTOR_LAST_WEEK
 			&& (identifier != ObjPropertyID(NumericID(identifier.getNum())) || identifier.getNum() < -1))
 			throw std::runtime_error("Invalid or unsupported New Horizons Prospector property");
@@ -1692,6 +1694,7 @@ struct DLL_LINKAGE SetObjectProperty : public CPackForClient
 		validateBattleTestedProperty();
 		validateEstatesProperty();
         validateMercenaryProperty();
+		validateArmyInspection(h.hasFeature(Handler::Version::NEW_HORIZONS_INSPECTED_NEUTRAL_ARMIES));
 		if(what == ObjProperty::NEW_HORIZONS_PROSPECTOR_LAST_WEEK
 			&& (identifier != ObjPropertyID(NumericID(identifier.getNum())) || identifier.getNum() < -1))
 			throw std::runtime_error("Invalid or unsupported New Horizons Prospector property");
@@ -1702,6 +1705,12 @@ private:
 		if(what == ObjProperty::NEW_HORIZONS_BATTLE_TESTED_POWER
 			&& (identifier != ObjPropertyID(NumericID(identifier.getNum())) || identifier.getNum() < 0))
 			throw std::runtime_error("Invalid or unsupported Battle-Tested property");
+	}
+	void validateArmyInspection(bool knownFormat) const
+	{
+		if(what == ObjProperty::NEW_HORIZONS_ARMY_INSPECTED
+			&& (!knownFormat || identifier != ObjPropertyID(PlayerColor(identifier.getNum())) || !PlayerColor(identifier.getNum()).isValidPlayer()))
+			throw std::runtime_error("Invalid or unsupported neutral army inspection");
 	}
 	void validateEstatesProperty() const;
     void validateMercenaryProperty() const

@@ -48,7 +48,7 @@ TEST(CommandArmyBonusSerialization, Current1158ClonesOwnProjectionWithAliasesAnd
 	const auto codec = OwnedBonusCaptureCodec::fromSourceEpoch(Version::NEW_HORIZONS_COMMAND_AUTHORITY,
 		capabilities(Version::NEW_HORIZONS_COMMAND_AUTHORITY));
 	ASSERT_EQ(codec.version(), Version::NEW_HORIZONS_COMMAND_AUTHORITY);
-	ASSERT_EQ(OwnedBonusCaptureCodec::current().version(), Version::CURRENT);
+	ASSERT_EQ(OwnedBonusCaptureCodec::current().version(), Version::NEW_HORIZONS_HAZARDOUS_BEASTS);
 	const auto bonuses = projected();
 	ASSERT_EQ(bonuses.size(), 5u);
 	for(const auto & bonus : bonuses)

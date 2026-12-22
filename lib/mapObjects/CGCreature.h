@@ -56,6 +56,10 @@ public:
 
 	bool refusedJoining = false;
 
+	/// Players who saw the exact numbers in the question before a fight. The adventure
+	/// map shows them this army's current numbers instead of an approximate word.
+	std::set<PlayerColor> inspectedBy;
+
 	void onHeroVisit(IGameEventCallback & gameEvents, const CGHeroInstance * h) const override;
 	MetaString getHoverText(PlayerColor player) const override;
 	MetaString getHoverText(const CGHeroInstance * hero) const override;
@@ -88,11 +92,18 @@ public:
 	};
 	BattleFormation getBattleFormation(const CGHeroInstance * hero) const;
 
+	/// The army's current numbers, such as "343 Pikemen, 57 Halberdiers". Without a hero
+	/// the split is unknown, so an upgraded stack is not told apart.
+	MetaString getExactQuantityText(const CGHeroInstance * hero) const;
+
 	template <typename Handler> void serialize(Handler &h)
 	{
 		if(h.saving && !diplomacyEligible
 			&& !h.hasFeature(Handler::Version::NEW_HORIZONS_DIPLOMACY_ELIGIBILITY))
 			throw std::runtime_error("Cannot write New Horizons Diplomacy eligibility to an older format");
+		if(h.saving && !inspectedBy.empty()
+			&& !h.hasFeature(Handler::Version::NEW_HORIZONS_INSPECTED_NEUTRAL_ARMIES))
+			throw std::runtime_error("Cannot write neutral army inspections to an older format");
 		h & static_cast<CArmedInstance&>(*this);
 		if(h.version >= Handler::Version::HOTA_MAP_FORMAT_EXTENSIONS_2)
 		{
@@ -127,6 +138,10 @@ public:
 			h & diplomacyEligible;
 		else if(!h.saving)
 			diplomacyEligible = true;
+		if(h.hasFeature(Handler::Version::NEW_HORIZONS_INSPECTED_NEUTRAL_ARMIES))
+			h & inspectedBy;
+		else if(!h.saving)
+			inspectedBy.clear();
 	}
 protected:
 	void setPropertyDer(ObjProperty what, ObjPropertyID identifier) override;
@@ -141,6 +156,8 @@ private:
 	int takenAction(const CGHeroInstance *h, bool allowJoin=true) const; //action on confrontation: -2 - fight, -1 - flee, >=0 - will join for given value of gold (may be 0)
 	void giveReward(IGameEventCallback & gameEvents, const CGHeroInstance * h) const;
 	MetaString getMonsterLevelText() const;
+	MetaString getApproximateQuantityText() const;
+	MetaString getQuantityText(PlayerColor player, const CGHeroInstance * hero, bool showInspected) const;
 	int getDefaultNumberOfStacks(const CGHeroInstance * hero) const;
 	int getNumberOfStacksFromBonus(const CGHeroInstance * hero) const;
 	ui32 hashByPosition() const;

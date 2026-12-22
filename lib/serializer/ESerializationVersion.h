@@ -320,8 +320,9 @@ enum class ESerializationVersion : int32_t
 	NEW_HORIZONS_UNIFIED_ACTIVATION = 1210, // Holding stance distinct from basic Defend, and moved-this-activation state
 	NEW_HORIZONS_OPPORTUNITY_ATTACK = 1211, // per-round Attacks of Opportunity counter on battle stacks
 	NEW_HORIZONS_HAZARDOUS_BEASTS = 1212, // Hazardous Beasts captures, BEAST_ABILITY and IGNORES_OPPORTUNITY_ATTACKS, beast unit state
+	NEW_HORIZONS_INSPECTED_NEUTRAL_ARMIES = 1213, // players who saw a neutral army's exact numbers before a fight
 	MINIMAL = NEW_HORIZONS_RESISTANCE_RULES,
-	CURRENT = NEW_HORIZONS_HAZARDOUS_BEASTS,
+	CURRENT = NEW_HORIZONS_INSPECTED_NEUTRAL_ARMIES,
 };
 
 inline bool isSupportedNewHorizonsVersion(ESerializationVersion version)

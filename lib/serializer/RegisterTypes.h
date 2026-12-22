@@ -51,6 +51,7 @@
 #include "../networkPacks/GovernorResearchPacks.h"
 #include "../networkPacks/GovernorProjectPacks.h"
 #include "../networkPacks/ElementalNexusPacks.h"
+#include "../networkPacks/NeutralArmyPacks.h"
 
 /// This method defines all types that are part of Serializeable hieararchy and can be serialized as their base type
 /// Each class is registered with a unique index that is used to determine correct type on deserialization
@@ -379,4 +380,5 @@ void registerTypes(Serializer &s)
 	s.template registerType<GovernorAllowanceSpent>(328);
 	s.template registerType<SetElementalNexusMode>(329);
 	s.template registerType<ChangeElementalNexusMode>(330);
+	s.template registerType<InspectNeutralArmy>(331);
 }

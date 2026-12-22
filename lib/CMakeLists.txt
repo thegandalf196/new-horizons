@@ -978,6 +978,7 @@ set(lib_MAIN_SRCS
 	networkPacks/GovernorResearchPacks.cpp
 	networkPacks/GovernorProjectPacks.cpp
 	networkPacks/ElementalNexusPacks.cpp
+	networkPacks/NeutralArmyPacks.cpp
 	gameState/EstatesPacks.cpp
 	networkPacks/NecropolisSpecialtyPacks.cpp
 	networkPacks/CartStoresPacks.cpp
@@ -2147,6 +2148,7 @@ set(lib_MAIN_HEADERS
 	networkPacks/GovernorResearchPacks.h
 	networkPacks/GovernorProjectPacks.h
 	networkPacks/ElementalNexusPacks.h
+	networkPacks/NeutralArmyPacks.h
 	gameState/EstatesState.h
 	entities/hero/NewHorizonsFourOfferProgression.h
 	mapObjects/Quest.h

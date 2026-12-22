@@ -14,6 +14,7 @@
 #include "../mapObjects/CGHeroInstance.h"
 #include "../mapObjects/CGTownInstance.h"
 #include "../mapping/CMap.h"
+#include "../networkPacks/NeutralArmyPacks.h"
 #include "../networkPacks/PacksForServer.h"
 #include "../networkPacks/SaveLocalState.h"
 
@@ -472,6 +473,13 @@ void CCallback::dig( const CGObjectInstance *hero )
 	DigWithHero dwh;
 	dwh.id = hero->id;
 	sendRequest(dwh);
+}
+
+int CCallback::inspectNeutralArmy(ObjectInstanceID army)
+{
+	InspectNeutralArmy pack;
+	pack.army = army;
+	return sendRequest(pack);
 }
 
 void CCallback::castSpell(const CGHeroInstance *hero, SpellID spellID, const int3 &pos)

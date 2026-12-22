@@ -144,7 +144,10 @@ void consumeRecruitmentPact(IGameEventCallback & gameEvents, const CGHeroInstanc
 }
 }
 
-MetaString CGCreature::getHoverText(PlayerColor player) const
+/// Whether the status bar, like the right-click text, names the numbers of an inspected army.
+static constexpr bool HOVER_SHOWS_INSPECTED_NUMBERS = true;
+
+MetaString CGCreature::getApproximateQuantityText() const
 {
 	if(stacks.empty())
 	{
@@ -166,6 +169,47 @@ MetaString CGCreature::getHoverText(PlayerColor player) const
 	return ms;
 }
 
+MetaString CGCreature::getExactQuantityText(const CGHeroInstance * hero) const
+{
+	const auto * creature = getCreature();
+	const TQuantity total = getStackCount(SlotID(0));
+	TQuantity upgraded = 0;
+	if(hero)
+	{
+		const auto split = getBattleFormation(hero);
+		if(split.upgradedStack)
+			upgraded = split.stacks[*split.upgradedStack];
+	}
+
+	MetaString result;
+	result.appendTextID("vcmi.neutralArmyWindow.troop");
+	result.replaceNumber(total - upgraded);
+	result.replaceName(creature->getId(), total - upgraded);
+	if(upgraded > 0)
+	{
+		// With several possible upgrades the fight itself decides which one it is.
+		const bool known = creature->upgrades.size() == 1;
+		const CreatureID type = known ? *creature->upgrades.begin() : creature->getId();
+		result.appendRawString(", ");
+		result.appendTextID(known ? "vcmi.neutralArmyWindow.troop" : "vcmi.neutralArmyWindow.troopUpgraded");
+		result.replaceNumber(upgraded);
+		result.replaceName(type, upgraded);
+	}
+	return result;
+}
+
+MetaString CGCreature::getQuantityText(PlayerColor player, const CGHeroInstance * hero, bool showInspected) const
+{
+	if(showInspected && !stacks.empty() && inspectedBy.contains(player))
+		return getExactQuantityText(hero);
+	return getApproximateQuantityText();
+}
+
+MetaString CGCreature::getHoverText(PlayerColor player) const
+{
+	return getQuantityText(player, nullptr, HOVER_SHOWS_INSPECTED_NUMBERS);
+}
+
 MetaString CGCreature::getHoverText(const CGHeroInstance * hero) const
 {
 	if(hero->hasVisions(this, BonusCustomSubtype::visionsMonsters))
@@ -178,7 +222,7 @@ MetaString CGCreature::getHoverText(const CGHeroInstance * hero) const
 	}
 	else
 	{
-		return getHoverText(hero->tempOwner);
+		return getQuantityText(hero->tempOwner, hero, HOVER_SHOWS_INSPECTED_NUMBERS);
 	}
 }
 
@@ -221,7 +265,7 @@ MetaString CGCreature::getPopupText(const CGHeroInstance * hero) const
 	}
 	else
 	{
-		hoverName = getHoverText(hero->tempOwner);
+		hoverName = getQuantityText(hero->tempOwner, hero, true);
 		if(canShowEnvoyDiplomacyInformation(*this, *hero))
 		{
 			const auto forecast = getNewHorizonsDiplomacyForecast(*hero);
@@ -259,7 +303,7 @@ MetaString CGCreature::getPopupText(const CGHeroInstance * hero) const
 
 MetaString CGCreature::getPopupText(PlayerColor player) const
 {
-	MetaString hoverName = getHoverText(player);
+	MetaString hoverName = getQuantityText(player, nullptr, true);
 	if (settings["general"]["enableUiEnhancements"].Bool())
 		hoverName.append(getMonsterLevelText());
 	return hoverName;
@@ -619,6 +663,9 @@ void CGCreature::setPropertyDer(ObjProperty what, ObjPropertyID identifier)
 			break;
 		case ObjProperty::MONSTER_REFUSED_JOIN:
 			refusedJoining = identifier.getNum();
+			break;
+		case ObjProperty::NEW_HORIZONS_ARMY_INSPECTED:
+			inspectedBy.insert(identifier.as<PlayerColor>());
 			break;
 	}
 }

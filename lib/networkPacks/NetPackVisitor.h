@@ -25,6 +25,7 @@
 #include "GovernorResearchPacks.h"
 #include "GovernorProjectPacks.h"
 #include "ElementalNexusPacks.h"
+#include "NeutralArmyPacks.h"
 
 class ICPackVisitor
 {
@@ -61,6 +62,7 @@ public:
 	virtual void visitCommissionGovernorProject(CommissionGovernorProject & pack) {}
 	virtual void visitSetElementalNexusMode(SetElementalNexusMode & pack) {}
 	virtual void visitChangeElementalNexusMode(ChangeElementalNexusMode & pack) {}
+	virtual void visitInspectNeutralArmy(InspectNeutralArmy & pack) {}
 	virtual void visitSetPrimarySkill(SetPrimarySkill & pack) {}
 	virtual void visitSetHeroExperience(SetHeroExperience & pack) {}
 	virtual void visitGiveStackExperience(GiveStackExperience & pack) {}

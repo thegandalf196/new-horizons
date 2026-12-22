@@ -13,11 +13,14 @@
 #include "../lib/mapObjects/CGHeroInstance.h"
 #include "../lib/pathfinder/CGPathNode.h"
 
-// The question before a fight with a neutral army on the adventure map. The simulation is not
-// involved: until the player agrees, the step that starts the fight is simply not requested.
+// The question before a fight with a neutral army on the adventure map. Until the player agrees,
+// the step that starts the fight is simply not requested. The server only notes that this player
+// has seen the numbers, whatever the answer is.
 
 void CPlayerInterface::askBeforeNeutralFight(const CGHeroInstance & hero, const CGCreature & army)
 {
+	if(!army.inspectedBy.contains(playerID))
+		cb->inspectNeutralArmy(army.id);
 	ENGINE->windows().createAndPushWindow<NeutralArmyWindow>(hero, army,
 		[this, heroID = hero.id, armyID = army.id](bool quickCombat)
 	{

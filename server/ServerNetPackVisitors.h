@@ -38,6 +38,7 @@ public:
 	void visitCommissionGovernorResearch(CommissionGovernorResearch & pack) override;
 	void visitCommissionGovernorProject(CommissionGovernorProject & pack) override;
 	void visitChangeElementalNexusMode(ChangeElementalNexusMode & pack) override;
+	void visitInspectNeutralArmy(InspectNeutralArmy & pack) override;
 	void visitDismissHero(DismissHero & pack) override;
 	void visitMoveHero(MoveHero & pack) override;
 	void visitCastleTeleportHero(CastleTeleportHero & pack) override;

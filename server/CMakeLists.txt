@@ -164,6 +164,7 @@ set(vcmiservercommon_SRCS
 		GovernorResearchPacks.cpp
 		GovernorProjectPacks.cpp
 		ElementalNexusPacks.cpp
+		NeutralArmyPacks.cpp
 		GovernorProjects.cpp
 		GovernorFactionProjectService.cpp
 		GovernorFactionProjectService.h

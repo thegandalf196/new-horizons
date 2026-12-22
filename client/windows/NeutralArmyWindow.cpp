@@ -22,10 +22,6 @@
 #include "../../lib/mapObjects/CGHeroInstance.h"
 #include "../../lib/texts/CGeneralTextHandler.h"
 
-#include <boost/algorithm/string/replace.hpp>
-
-#include <numeric>
-
 namespace
 {
 constexpr int WINDOW_WIDTH = 548;
@@ -37,14 +33,6 @@ constexpr int BUTTON_WIDTH = 100;
 std::string text(const std::string & key)
 {
 	return LIBRARY->generaltexth->translate("vcmi.neutralArmyWindow." + key);
-}
-
-std::string troopText(const std::string & key, int count, const CCreature & type)
-{
-	std::string result = text(key);
-	boost::replace_first(result, "%d", std::to_string(count));
-	boost::replace_first(result, "%s", count == 1 ? type.getNameSingularTranslated() : type.getNamePluralTranslated());
-	return result;
 }
 }
 
@@ -63,24 +51,14 @@ NeutralArmyWindow::NeutralArmyWindow(const CGHeroInstance & hero, const CGCreatu
 
 	const auto formation = army.getBattleFormation(&hero);
 	const auto * creature = army.getCreature();
-	const auto * upgrade = creature;
-	int upgradedCount = 0;
-	if(formation.upgradedStack)
-	{
-		upgradedCount = formation.stacks[*formation.upgradedStack];
-		// With several possible upgrades the fight itself decides which one it is.
-		if(creature->upgrades.size() == 1)
-			upgrade = creature->upgrades.begin()->toCreature();
-	}
+	// With several possible upgrades the fight itself decides which one it is.
+	const auto * upgrade = creature->upgrades.size() == 1 ? creature->upgrades.begin()->toCreature() : creature;
 
 	std::vector<Entry> enemies;
 	for(size_t slot = 0; slot < formation.stacks.size(); ++slot)
 		enemies.push_back({formation.upgradedStack == slot ? upgrade : creature, formation.stacks[slot]});
 
-	const int total = std::accumulate(formation.stacks.begin(), formation.stacks.end(), 0);
-	std::string title = troopText("troop", total - upgradedCount, *creature);
-	if(upgradedCount > 0)
-		title += ", " + troopText(upgrade == creature ? "troopUpgraded" : "troop", upgradedCount, *upgrade);
+	const auto title = army.getExactQuantityText(&hero).toString(&GAME->translator());
 	controls.push_back(std::make_shared<CLabel>(pos.w / 2, 30, FONT_BIG, ETextAlignment::CENTER, Colors::YELLOW, title, pos.w - 40));
 	addRow(50, enemies);
 

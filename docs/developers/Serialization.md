@@ -2,8 +2,16 @@
 
 ## Current save boundary
 
-The current writer uses format **1212**, `NEW_HORIZONS_HAZARDOUS_BEASTS`; the
-minimum accepted format stays **1209**. Perk captures carry the
+The current writer uses format **1213**, `NEW_HORIZONS_INSPECTED_NEUTRAL_ARMIES`;
+the minimum accepted format stays **1209**. Each neutral wandering army
+(`CGCreature`) stores the set of players who saw its exact numbers in the question
+before a fight (`inspectedBy`). The client reports it with `InspectNeutralArmy`
+(type 331), and the server answers with `SetObjectProperty`
+(`NEW_HORIZONS_ARMY_INSPECTED`, the player). A format 1212 or earlier army loads with
+nobody in the set. An older writer refuses an army with a non-empty set and the
+property update.
+
+Format **1212** is `NEW_HORIZONS_HAZARDOUS_BEASTS`. Perk captures carry the
 `hazardousBeastsPolicy` marker: the Fortress Skill `new-horizons:bulwarkOfTheMire`
 is Handling of Hazardous Beasts and Shroud of Nighon has Permanent Shadow. An older
 writer refuses the marker and an older reader rejects it. A capture without the

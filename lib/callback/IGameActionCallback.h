@@ -52,6 +52,8 @@ public:
 	/// Commission an additive research project in an owned Governor's Mage Guild.
 	virtual int commissionGovernorResearch(ObjectInstanceID town, SpellID spell) { return -1; }
 	/// Request a Conflux Elemental Nexus mode change; the server validates ownership and the weekly limit.
+	/// Records that this player saw the exact numbers of a neutral army.
+	virtual int inspectNeutralArmy(ObjectInstanceID army) { return -1; }
 	virtual int changeElementalNexusMode(ObjectInstanceID town, newHorizonsElementalNexus::Mode mode) { return -1; }
 	virtual int commissionGovernorProject(ObjectInstanceID town, newHorizonsGovernors::ProjectType type,
 		ObjectInstanceID target, SpellID spell = SpellID::NONE, const std::vector<int3> & targetTiles = {},

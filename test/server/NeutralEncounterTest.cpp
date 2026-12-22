@@ -9,10 +9,14 @@
 #include "../../lib/gameState/CGameState.h"
 #include "../../lib/mapObjects/CGCreature.h"
 #include "../../lib/mapping/CMap.h"
+#include "../../lib/networkPacks/NeutralArmyPacks.h"
+#include "../../lib/networkPacks/PacksForClient.h"
 #include "../../lib/pathfinder/CGPathNode.h"
 #include "../../lib/pathfinder/NeutralEncounter.h"
 #include "../../lib/pathfinder/PathfinderCache.h"
 #include "../../lib/pathfinder/PathfinderOptions.h"
+#include "../../lib/serializer/CMemorySerializer.h"
+#include "../../lib/texts/CGeneralTextHandler.h"
 #include "../../server/CGameHandler.h"
 #include "../../server/battles/BattleProcessor.h"
 
@@ -72,6 +76,20 @@ protected:
 	bool step(const CGPathNode & node) const
 	{
 		return handler->moveHero(hero->id, hero->convertFromVisitablePos(node.coord), EMovementMode::STANDARD, false, PLAYER, node.layer);
+	}
+
+	/// Sends the client's report that PLAYER saw the army's numbers; returns whether the server took it.
+	bool inspect(ObjectInstanceID id) const
+	{
+		InspectNeutralArmy pack;
+		pack.player = PLAYER;
+		pack.requestID = 1;
+		pack.army = id;
+		const auto * object = gameState()->getObjInstance(id);
+		const auto * target = dynamic_cast<const CGCreature *>(object);
+		gameState()->actingPlayers.insert(PLAYER);
+		handler->handleReceivedPack(GameConnectionID::FIRST_CONNECTION, pack);
+		return target && target->inspectedBy.contains(PLAYER);
 	}
 
 	/// Walks along the path until the player has to be asked; returns the index of the node the hero stands on.
@@ -247,6 +265,102 @@ TEST_F(NeutralEncounterTest, TheShownArmyIsTheArmyInTheBattle)
 		TearDown();
 		SetUp();
 	}
+}
+
+TEST_F(NeutralEncounterTest, AnInspectedArmyShowsItsCurrentNumbersToThatPlayerOnly)
+{
+	ASSERT_NO_FATAL_FAILURE(start(400));
+	const PlayerColor other(PLAYER.getNum() + 1);
+	const auto shown = [](const MetaString & text) { return text.toString(LIBRARY->staticTexts()); };
+	const auto vague = shown(army->getHoverText(PLAYER));
+	const auto exact = [&] { return shown(army->getExactQuantityText(hero)); };
+	EXPECT_EQ(vague.find("400"), std::string::npos);
+	EXPECT_EQ(shown(army->getHoverText(hero)), vague);
+
+	ASSERT_TRUE(inspect(army->id));
+	EXPECT_EQ(army->inspectedBy, std::set<PlayerColor>{PLAYER});
+	EXPECT_EQ(shown(army->getHoverText(hero)), exact());
+	EXPECT_EQ(shown(army->getPopupText(hero)).find(exact()), 0u);
+	EXPECT_NE(shown(army->getHoverText(PLAYER)).find("400"), std::string::npos);
+	EXPECT_NE(shown(army->getPopupText(PLAYER)).find("400"), std::string::npos);
+	EXPECT_EQ(shown(army->getHoverText(other)), vague);
+	EXPECT_EQ(shown(army->getPopupText(other)).find("400"), std::string::npos);
+
+	// The number follows the army as it grows, and asking twice changes nothing.
+	handler->setObjPropertyValue(army->id, ObjProperty::MONSTER_COUNT, 441);
+	ASSERT_TRUE(inspect(army->id));
+	EXPECT_NE(shown(army->getHoverText(PLAYER)).find("441"), std::string::npos);
+	EXPECT_EQ(shown(army->getHoverText(hero)), exact());
+}
+
+TEST_F(NeutralEncounterTest, TheExactTextTellsTheUpgradedStackApart)
+{
+	ASSERT_NO_FATAL_FAILURE(start(400));
+	const auto text = [&] { return army->getExactQuantityText(hero).toString(LIBRARY->staticTexts()); };
+	army->upgradedStackPresence = CGCreature::UpgradedStackPresence::NEVER;
+	EXPECT_NE(text().find("400"), std::string::npos);
+	EXPECT_EQ(text().find(','), std::string::npos);
+
+	army->upgradedStackPresence = CGCreature::UpgradedStackPresence::ALWAYS;
+	const auto split = army->getBattleFormation(hero);
+	ASSERT_TRUE(split.upgradedStack);
+	const int upgraded = split.stacks[*split.upgradedStack];
+	EXPECT_EQ(text().find(std::to_string(400 - upgraded)), 0u);
+	EXPECT_NE(text().find(", " + std::to_string(upgraded)), std::string::npos);
+}
+
+TEST_F(NeutralEncounterTest, TheServerRefusesToRecordWhatThePlayerCannotSee)
+{
+	ASSERT_NO_FATAL_FAILURE(start());
+	EXPECT_FALSE(inspect(hero->id));
+	EXPECT_FALSE(inspect(ObjectInstanceID::NONE));
+
+	setMapVisibility(PLAYER, false);
+	EXPECT_FALSE(inspect(army->id));
+	EXPECT_TRUE(army->inspectedBy.empty());
+}
+
+TEST_F(NeutralEncounterTest, TheRecordIsSavedAndAnOlderSaveHasNone)
+{
+	ASSERT_NO_FATAL_FAILURE(start());
+	using Version = ESerializationVersion;
+	const auto before = Version::NEW_HORIZONS_HAZARDOUS_BEASTS;
+
+	CMemorySerializer older;
+	older.oser.version = older.iser.version = before;
+	older.oser & *army;
+	CGCreature historical(gameState().get());
+	historical.inspectedBy = {PLAYER};
+	older.iser.cb = gameState().get();
+	older.iser & historical;
+	EXPECT_TRUE(historical.inspectedBy.empty());
+	EXPECT_EQ(historical.getStackCount(SlotID(0)), army->getStackCount(SlotID(0)));
+
+	ASSERT_TRUE(inspect(army->id));
+	CMemorySerializer current;
+	current.oser & *army;
+	CGCreature restored(gameState().get());
+	current.iser.cb = gameState().get();
+	current.iser & restored;
+	EXPECT_EQ(restored.inspectedBy, std::set<PlayerColor>{PLAYER});
+	EXPECT_EQ(restored.getStackCount(SlotID(0)), army->getStackCount(SlotID(0)));
+
+	CMemorySerializer refused;
+	refused.oser.version = before;
+	EXPECT_THROW(refused.oser & *army, std::runtime_error);
+	EXPECT_TRUE(refused.extractBuffer().empty());
+
+	SetObjectProperty update;
+	update.id = army->id;
+	update.what = ObjProperty::NEW_HORIZONS_ARMY_INSPECTED;
+	update.identifier = PlayerColor::NEUTRAL;
+	CMemorySerializer wire;
+	EXPECT_THROW(wire.oser & update, std::runtime_error);
+	update.identifier = PLAYER;
+	EXPECT_NO_THROW(wire.oser & update);
+	CMemorySerializer olderWire;
+	olderWire.oser.version = before;
+	EXPECT_THROW(olderWire.oser & update, std::runtime_error);
 }
 
 TEST_F(NeutralEncounterTest, AReplayKeepsTheBattlefield)

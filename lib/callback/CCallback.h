@@ -50,6 +50,7 @@ public:
 	int chooseCommandEnhancement(ObjectInstanceID hero, QueryID queryID, int64_t milestone, int choice) override;
 	int assignTownSteward(ObjectInstanceID town, ObjectInstanceID hero) override;
 	int commissionGovernorResearch(ObjectInstanceID town, SpellID spell) override;
+	int inspectNeutralArmy(ObjectInstanceID army) override;
 	int changeElementalNexusMode(ObjectInstanceID town, newHorizonsElementalNexus::Mode mode) override;
 	int commissionGovernorProject(ObjectInstanceID town, newHorizonsGovernors::ProjectType type,
 		ObjectInstanceID target, SpellID spell = SpellID::NONE, const std::vector<int3> & targetTiles = {},
