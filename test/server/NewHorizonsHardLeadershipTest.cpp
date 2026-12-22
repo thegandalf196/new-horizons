@@ -16,6 +16,7 @@
 #include "../../lib/gameState/CGameState.h"
 #include "../../lib/bonuses/Bonus.h"
 #include "../../lib/entities/hero/HardLeadershipAdmission.h"
+#include "../../lib/entities/hero/NewHorizonsLeadership.h"
 #include "../../lib/mapObjects/CGCreature.h"
 #include "../../lib/mapObjects/CGDwelling.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
@@ -478,6 +479,43 @@ TEST_F(NewHorizonsHardLeadershipTest, SourcelessRewardPlacesTheLegalPartAndRepor
 	session.handler.giveCreatures(hero, reward);
 	EXPECT_EQ(hero->getStackCount(SlotID(0)), maximum);
 	EXPECT_TRUE(session.infoContains("3"));
+}
+
+TEST_F(NewHorizonsHardLeadershipTest, AnObjectsRewardTooLargeToLeadIsOfferedAndNeverLost)
+{
+	ASSERT_TRUE(startTownMap());
+	auto * hero = recruitmentHero;
+	const auto maximum = maximumFor(*hero, PIKEMAN);
+	for(int slot = 1; slot < GameConstants::ARMY_SIZE; ++slot)
+		ASSERT_TRUE(hero->setCreature(SlotID(slot), ANGEL, 1));
+	ASSERT_TRUE(hero->setCreature(SlotID(0), PIKEMAN, static_cast<TQuantity>(maximum - 2)));
+	recruitmentTown->clearSlots();
+	Session session(gameState());
+	CCreatureSet reward;
+	reward.setCreature(SlotID(0), PIKEMAN, 5);
+	session.handler.giveCreatures(recruitmentTown, hero, reward, false);
+	EXPECT_EQ(hero->getStackCount(SlotID(0)) + recruitmentTown->getStackCount(SlotID(0)), maximum + 3);
+	EXPECT_LE(hero->getStackCount(SlotID(0)), maximum);
+	EXPECT_EQ(session.server.garrisonDialogs, 1);
+}
+
+TEST_F(NewHorizonsHardLeadershipTest, AGarrisonTooLargeToLeadIsKnownBeforeTheSwapIsSent)
+{
+	ASSERT_TRUE(startTownMap());
+	auto * hero = recruitmentHero;
+	const auto maximum = maximumFor(*hero, PIKEMAN);
+	for(int slot = 1; slot < GameConstants::ARMY_SIZE; ++slot)
+		ASSERT_TRUE(hero->setCreature(SlotID(slot), ANGEL, 1));
+	ASSERT_TRUE(hero->setCreature(SlotID(0), PIKEMAN, static_cast<TQuantity>(maximum - 2)));
+	recruitmentTown->clearSlots();
+	ASSERT_TRUE(recruitmentTown->setCreature(SlotID(0), PIKEMAN, 3));
+	Session session(gameState());
+	EXPECT_FALSE(newHorizonsHeroes::canMergeArmies(recruitmentTown, hero));
+	EXPECT_FALSE(session.submit(GarrisonHeroSwap(recruitmentTown->id)));
+	recruitmentTown->setStackCount(SlotID(0), 2);
+	EXPECT_TRUE(newHorizonsHeroes::canMergeArmies(recruitmentTown, hero));
+	EXPECT_TRUE(session.submit(GarrisonHeroSwap(recruitmentTown->id)));
+	EXPECT_EQ(hero->getStackCount(SlotID(0)), maximum);
 }
 
 TEST_F(NewHorizonsHardLeadershipTest, PlannerRespectsZeroAsCannotCommandAndNeverPlacesIntoOverflow)

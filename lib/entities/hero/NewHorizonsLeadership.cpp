@@ -174,6 +174,15 @@ bool canMergeArmies(const CCreatureSet * source, const CCreatureSet * destinatio
 		return false;
 	if(hero && hero->getArmyCommand())
 		return planCommandArmyAddition(*hero, *destination, *source).has_value();
+	if(hero && hardLeadership::active(*hero))
+	{
+		// The plan the server makes for the same transfer: every creature, or none.
+		std::vector<hardLeadership::IntakeRow> rows;
+		for(const auto & [slot, stack] : source->Slots())
+			rows.push_back({stack->getCreatureID(), stack->getCount()});
+		return hardLeadership::planIntake(*hero, hardLeadership::slotsOf(*destination), rows,
+			hardLeadership::IntakeMode::ATOMIC, hardLeadership::Distribution::SPREAD).complete();
+	}
 
 	// Keep the ordinary slot/merge rule identical to garrisonSwap/moveArmy.
 	// Leadership no longer enforces a hard creature cap.

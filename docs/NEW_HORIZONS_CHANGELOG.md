@@ -29,6 +29,10 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 - **Casting Focus Magic again refills its Magic Shots.** A second cast on the
   same stack cost full Mana and gave back none of the shots already used. Now
   the stack has the full number of your rank again. It never goes above it.
+- **A hero who cannot lead a town's garrison can still be given part of it.**
+  With Capped Leadership, moving a visiting hero into the garrison was refused
+  when the town's troops were more than the hero can lead. The army window
+  opens now, as it already did when there were not enough slots.
 - **Computer heroes join forces instead of standing still.** When none of a
   computer player's heroes can find anything to do, the weaker armies now walk
   to the strongest one and hand over what it is allowed to lead, and it tries

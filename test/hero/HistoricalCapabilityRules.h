@@ -1,5 +1,6 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #pragma once
+#include "../../lib/filesystem/ResourcePath.h"
 #include "../../lib/json/JsonNode.h"
 
 /// Frozen V4 fixture, independent of installed current capability defaults.
@@ -74,6 +75,19 @@ inline JsonNode historicalCapabilityRulesV4()
 	})";
 	JsonNode result(text.data(), text.size(), "historical capability V4");
 	result.setOverrideFlag(true); // A whole capture must not merge installed V5 fields.
+	return result;
+}
+
+/// Current capability rules with the V4 class and creature numbers. The Capped
+/// Leadership mode limits stacks only under the current rules; the frozen
+/// numbers keep a test's authored limits independent of balance changes.
+inline JsonNode currentCapabilityRulesWithV4Numbers()
+{
+	JsonNode result(JsonPath::builtin("config/newHorizonsCapabilities"));
+	const auto numbers = historicalCapabilityRulesV4();
+	result["classProfiles"] = numbers["classProfiles"];
+	result["leadership"]["creatureRequirements"] = numbers["leadership"]["creatureRequirements"];
+	result.setOverrideFlag(true);
 	return result;
 }
 
