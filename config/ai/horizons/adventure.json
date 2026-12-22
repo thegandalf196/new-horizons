@@ -1,6 +1,8 @@
 {
 	// What a computer player's hero expects from visiting an object, in creature AI value.
 	// A blocker with a goal is worth what lies behind it instead, and a town what it yields (see "goals").
+	// Leave out what charges gold, what hides its guards and what can be visited again without gain:
+	// a row knows nothing of prices, and heroes would come back every day.
 	// "once": "player" - worth nothing after any hero of the player visited it; "hero" - per hero.
 	"rewards" : {
 		"core:hero" : { "value" : 14000 },
@@ -15,11 +17,34 @@
 		"core:mercenaryCamp" : { "value" : 1100, "once" : "hero" },
 		"core:starAxis" : { "value" : 1100, "once" : "hero" },
 		"core:gardenOfRevelation" : { "value" : 1100, "once" : "hero" },
+		"core:arena" : { "value" : 2500, "once" : "hero" },
+		"core:learningStone" : { "value" : 2000, "once" : "hero" },
+		"core:marlettoTower" : { "value" : 1100, "once" : "hero" },
+		"core:witchHut" : { "value" : 600, "once" : "hero" },
+		"core:waterWheel" : { "value" : 1000, "once" : "player" },
+		"core:windmill" : { "value" : 900, "once" : "player" },
+		"core:mysticalGarden" : { "value" : 900, "once" : "player" },
+		"core:wagon" : { "value" : 500, "once" : "player" },
+		"core:corpse" : { "value" : 400, "once" : "player" },
+		"core:leanTo" : { "value" : 400, "once" : "player" },
+		"core:scholar" : { "value" : 800 },
 		"core:resource" : { "value" : 900 },
 		"core:campfire" : { "value" : 800 },
 		"core:monster" : { "value" : 400 },
 		"core:garrisonHorizontal" : { "value" : 400 },
 		"core:garrisonVertical" : { "value" : 400 }
+	},
+	// Worth of one point of experience from beating a guard. A level raises a hero's attributes and
+	// what every stack may hold, for the rest of the game.
+	"experiencePoint" : 2,
+	// Creatures that beat stronger armies than their AI value says, as a multiple of that value. Measured
+	// on headless games: the square root of the actual over the projected loss of the fights against them.
+	"guardStrength" : {
+		"core:fireElemental" : 1.7,
+		"core:energyElemental" : 1.9,
+		"core:waterElemental" : 2.2,
+		"core:dendroidGuard" : 1.45,
+		"core:dendroidSoldier" : 1.45
 	},
 	"goals" : {
 		// Days a captured town is expected to pay, and what it is assumed to earn a day in gold

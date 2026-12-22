@@ -1,6 +1,7 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "GuardForecast.h"
+#include "RewardRows.h"
 #include "AdventurePlanner.h"
 #include "../../lib/callback/CCallback.h"
 #include "../../lib/entities/hero/NewHorizonsLeadership.h"
@@ -62,7 +63,7 @@ double largestStrength(const ArmyDescriptor & army)
 {
 	double result = 0;
 	for(const auto & [slot, stack] : army)
-		result += static_cast<double>(stack.getCreature()->getAIValue())
+		result += stack.getCreature()->getAIValue() * adventureSettings().strengthOf(stack.getCreature()->getId())
 			* (army.isDetailed ? stack.getCount() : largestCreatureCount(stack.getCount()));
 	return result;
 }
@@ -72,7 +73,7 @@ GuardForecast forecastGuard(const CGHeroInstance & hero, const CCreatureSet & ar
 {
 	const auto attacker = rangedProfile(army, hero);
 	RangedProfile guard;
-	uint64_t visibleStrength = 0;
+	double visibleStrength = 0;
 	const ArmyDescriptor visible(&defender, false);
 	// Neutral hover text identifies the creature and public quantity band.
 	// Use the engine's own midpoint and the creature's public base stats.
@@ -80,14 +81,14 @@ GuardForecast forecastGuard(const CGHeroInstance & hero, const CCreatureSet & ar
 	{
 		const auto * creature = stack.getCreature();
 		const int count = CCreature::estimateCreatureCount(stack.getCount());
-		visibleStrength += static_cast<uint64_t>(count) * creature->getAIValue();
+		visibleStrength += count * creature->getAIValue() * adventureSettings().strengthOf(creature->getId());
 		guard.health += static_cast<double>(count) * creature->getBaseHitPoints();
 		guard.fastestApproach = std::max(guard.fastestApproach, static_cast<double>(creature->getBaseSpeed()));
 		if(creature->getBaseShots() > 0)
 			guard.volleyDamage += count * (0.5 * creature->getBaseDamageMin() + 0.5 * creature->getBaseDamageMax());
 	}
-	return {visibleStrength, 1.0 + openingAttrition(guard, attacker) - openingAttrition(attacker, guard),
-		static_cast<uint64_t>(largestStrength(visible))};
+	return {static_cast<uint64_t>(visibleStrength), 1.0 + openingAttrition(guard, attacker) - openingAttrition(attacker, guard),
+		static_cast<uint64_t>(largestStrength(visible)), guard.health};
 }
 
 Opposition assessOpposition(const CGObjectInstance & obj, const CGHeroInstance & hero, CCallback & cb)
@@ -136,7 +137,8 @@ Opposition assessOpposition(const CGObjectInstance & obj, const CGHeroInstance &
 		if(const auto * guards = dynamic_cast<const CArmedInstance *>(&obj); guards && guards->stacksCount())
 		{
 			const auto forecast = forecastGuard(hero, hero, *guards);
-			return {static_cast<double>(forecast.visibleStrength), static_cast<double>(forecast.largestStrength), forecast.lossFactor};
+			return {static_cast<double>(forecast.visibleStrength), static_cast<double>(forecast.largestStrength),
+				forecast.lossFactor, forecast.health};
 		}
 		break;
 	default:

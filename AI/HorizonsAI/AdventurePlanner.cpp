@@ -180,6 +180,7 @@ std::optional<Candidate> objectCandidate(const CGObjectInstance & obj, double re
 	const auto opposition = friendly ? Opposition{} : assessOpposition(obj, hero, cb);
 	double factor = opposition.lossFactor;
 	double danger = opposition.expected;
+	double experience = opposition.experience;
 	CGPath path;
 	const auto guarding = cb.getGuardingCreatures(pos, &hero);
 	const bool accessible = paths.getPath(path, pos);
@@ -189,6 +190,7 @@ std::optional<Candidate> objectCandidate(const CGObjectInstance & obj, double re
 		if(guard == &obj) continue;
 		const auto stationed = assessOpposition(*guard, hero, cb);
 		const double guardPower = stationed.expected;
+		experience += stationed.experience;
 		if(guardPower > 0) factor = (danger * factor + guardPower * stationed.lossFactor) / (danger + guardPower);
 		danger += guardPower;
 		if(!accessible && path.nodes.empty())
@@ -215,6 +217,9 @@ std::optional<Candidate> objectCandidate(const CGObjectInstance & obj, double re
 		&& heroPower >= 2 * danger;
 	if(pursued)
 		reward = std::max(reward, goal->value);
+	// Experience makes a safe fight more attractive, never a close one acceptable.
+	if(heroPower >= 2 * danger)
+		reward += adventureSettings().experiencePoint * experience;
 	const double loss = std::min(strength, strength * ratio * ratio * factor);
 	if(danger > 0)
 		logAi->debug("HorizonsAI guard choice hero %d objective %d kind %d at %s reward %.0f days %.2f danger %.0f projected loss %.0f safety ratio %.2f",

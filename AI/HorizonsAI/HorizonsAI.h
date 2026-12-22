@@ -61,7 +61,7 @@ class HorizonsAI final : public CAdventureAI
 	bool gatherForGoal(const CGHeroInstance & donor);
 	bool poolArmies();
 	bool handOver(const CGHeroInstance & donor, const CGHeroInstance & carrier);
-	bool calledOut(const CGHeroInstance & governor) const;
+	bool keepsHome(const CGHeroInstance & governor) const;
 	bool idle(const CGHeroInstance & hero) const;
 	bool everyoneIdle() const;
 	void reportIdleHeroes();

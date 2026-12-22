@@ -21,6 +21,10 @@ AdventureSettings::AdventureSettings(const JsonNode & node)
 		rewards[MapObjectID(*type)] = {row["value"].Float(), once == "hero" ? RewardRow::Once::HERO
 			: once == "player" ? RewardRow::Once::PLAYER : RewardRow::Once::NEVER};
 	}
+	for(const auto & [name, factor] : node["guardStrength"].Struct())
+		if(const auto creature = LIBRARY->identifiers()->getIdentifier(ModScope::scopeGame(), "creature", name))
+			guardStrength[CreatureID(*creature)] = factor.Float();
+	experiencePoint = node["experiencePoint"].Float();
 	const auto & source = node["goals"];
 	goals.horizonDays = source["horizonDays"].Float();
 	goals.townDailyGold = source["townDailyGold"].Float();
@@ -35,6 +39,12 @@ double AdventureSettings::value(MapObjectID type) const
 {
 	const auto row = rewards.find(type);
 	return row == rewards.end() ? 0 : row->second.value;
+}
+
+double AdventureSettings::strengthOf(CreatureID creature) const
+{
+	const auto entry = guardStrength.find(creature);
+	return entry == guardStrength.end() ? 1 : entry->second;
 }
 
 double AdventureSettings::rewardFor(const CGObjectInstance & object, PlayerColor player, const CGHeroInstance * hero) const

@@ -3,7 +3,7 @@
 	"$schema" : "http://json-schema.org/draft-04/schema",
 	"title" : "HorizonsAI adventure settings",
 	"description" : "Object rewards and goal settings of the computer player's adventure controller",
-	"required" : [ "rewards", "goals" ],
+	"required" : [ "rewards", "experiencePoint", "guardStrength", "goals" ],
 	"additionalProperties" : false,
 	"properties" : {
 		"rewards" : {
@@ -18,6 +18,12 @@
 					"once" : { "type" : "string", "enum" : [ "hero", "player" ] }
 				}
 			}
+		},
+		"experiencePoint" : { "type" : "number", "minimum" : 0, "description" : "Worth of one point of experience from beating a guard" },
+		"guardStrength" : {
+			"type" : "object",
+			"description" : "Creatures that fight above their AI value, as a multiple of it",
+			"additionalProperties" : { "type" : "number", "minimum" : 1 }
 		},
 		"goals" : {
 			"type" : "object",

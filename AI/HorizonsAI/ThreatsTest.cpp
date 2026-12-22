@@ -229,3 +229,38 @@ TEST_F(HorizonsThreats, theLastTownCallsItsHeroBack)
 	ASSERT_TRUE(advance);
 	EXPECT_EQ(advance->objective.object, findFirst<CGTownInstance>()->id);
 }
+
+TEST_F(HorizonsThreats, experienceDoesNotMakeACloseFightAcceptable)
+{
+	TinyH3M::TinyH3MBuilder scenario(EMapFormat::SOD);
+	scenario.size(72, false).playerActive(red)
+		.hero({10, 10, 0}, HeroTypeID(0), red).heroGarrison({{CreatureID::ARCHER, 30}})
+		.monster({12, 10, 0}, CreatureID::ARCHER, 28);
+	startWithMap(std::move(scenario));
+	revealMap(red);
+	auto * hero = findHeroByOwner(red);
+	hero->setMovementPoints(2000);
+	const auto cb = makeCallback(red);
+	const auto advance = horizons::planAdventure(*cb, *hero, {});
+	EXPECT_TRUE(!advance || advance->objective.object != findObjectAt({12, 10, 0})->id);
+}
+
+/// Elementals beat armies their AI value says they should lose to, so the forecast raises them.
+TEST_F(HorizonsThreats, aGuardThatFightsAboveItsValueIsForecastStronger)
+{
+	TinyH3M::TinyH3MBuilder scenario(EMapFormat::SOD);
+	scenario.size(72, false).playerActive(red)
+		.hero({10, 10, 0}, HeroTypeID(0), red).heroGarrison({{CreatureID::ARCHER, 30}})
+		.monster({12, 10, 0}, CreatureID(114), 12).monster({14, 10, 0}, CreatureID::ARCHER, 12);
+	startWithMap(std::move(scenario));
+	revealMap(red);
+	const auto * hero = findHeroByOwner(red);
+	const auto cb = makeCallback(red);
+	const auto strength = [&](const int3 & place, CreatureID creature)
+	{
+		const auto forecast = horizons::assessOpposition(*findObjectAt(place), *hero, *cb);
+		return forecast.expected / creature.toCreature()->getAIValue() / CCreature::estimateCreatureCount(3);
+	};
+	EXPECT_NEAR(strength({14, 10, 0}, CreatureID::ARCHER), 1, 0.01);
+	EXPECT_GT(strength({12, 10, 0}, CreatureID(114)), 1.5);
+}

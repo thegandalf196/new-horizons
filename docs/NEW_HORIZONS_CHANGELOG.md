@@ -63,6 +63,9 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
   turn within reach of a visible army that would beat it when it can get away,
   shelter in a town or join another army, and a threatened town calls a
   defender and buys troops first.
+- **Computer heroes grow faster.** They seek out the experience of guards they
+  can beat safely, visit Learning Stones, Arenas, windmills and similar places
+  they used to pass by, and keep away from elementals that would beat them.
 - **Computer players trade at their marketplace.** When a building is held up
   only by wood, ore or another resource while gold and other stock sit unused,
   the computer now buys what is missing, at the same rates you get, and builds.

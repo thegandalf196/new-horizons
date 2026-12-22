@@ -32,11 +32,14 @@ struct DLL_LINKAGE AdventureSettings
 {
 	std::map<MapObjectID,RewardRow> rewards;
 	GoalSettings goals;
+	std::map<CreatureID,double> guardStrength; ///< multiple of the AI value; 1 for a creature without an entry
+	double experiencePoint = 0; ///< worth of one point of experience from a beaten guard
 
 	explicit AdventureSettings(const JsonNode & node);
 	/// The row's value for a player whose heroes have not used the object up; 0 without a row.
 	double rewardFor(const CGObjectInstance & object, PlayerColor player, const CGHeroInstance * hero = nullptr) const;
 	double value(MapObjectID type) const;
+	double strengthOf(CreatureID creature) const;
 };
 /// The shipped settings, validated against their schema when first used.
 DLL_LINKAGE const AdventureSettings & adventureSettings();

@@ -1,6 +1,7 @@
 /* Part of New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "KingdomReport.h"
+#include "RewardRows.h"
 #include "../../lib/callback/CCallback.h"
 #include "../../lib/entities/building/CBuilding.h"
 #include "../../lib/entities/faction/CTown.h"
@@ -71,6 +72,20 @@ void reportTown(CCallback & cb, const CGTownInstance & town, const char * moment
 		armyText(*town.getUpperArmy(), nullptr), stock.str(), open.str());
 }
 
+/// Object types in sight that no hero of the player visited and the reward rows do not price: what
+/// the planner cannot want. Once a week.
+void reportUnpriced(CCallback & cb)
+{
+	std::map<std::string,int> types;
+	for(const auto * object : cb.getAllVisitableObjs())
+		if(!object->getOwner().isValidPlayer() && !adventureSettings().rewards.contains(object->ID) && !object->wasVisited(*cb.getPlayerID()))
+			++types[object->getTypeName() + '.' + object->getSubtypeName()];
+	std::ostringstream out;
+	for(const auto & [type, count] : types)
+		out << ' ' << type << ':' << count;
+	logAi->debug("HorizonsAI kingdom end unpriced player %s day %d%s", cb.getPlayerID()->toString(), cb.getCalendar().getCurrentDay(), out.str());
+}
+
 void reportHero(const CGHeroInstance & hero, const char * moment)
 {
 	const auto * home = newHorizonsEstates::stewardedTown(hero);
@@ -86,6 +101,8 @@ void reportKingdom(CCallback & cb, const char * moment)
 {
 	if(!logAi->isDebugEnabled())
 		return;
+	if(cb.getCalendar().getCurrentDay() % 7 == 0 && std::string_view(moment) == "end")
+		reportUnpriced(cb);
 	const auto heroes = cb.getHeroesInfo();
 	const auto towns = cb.getTownsInfo();
 	int mines = 0;

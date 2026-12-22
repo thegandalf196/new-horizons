@@ -10,6 +10,7 @@
 #include "../../lib/callback/CCallback.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
 #include "../../lib/mapObjects/CGTownInstance.h"
+#include "../../lib/mapObjects/GovernorProjectState.h"
 #include "../../lib/networkPacks/PacksForClient.h"
 #include "../../lib/pathfinder/NewHorizonsTravelSafety.h"
 
@@ -353,7 +354,7 @@ bool HorizonsAI::commandHero()
 			}
 			continue;
 		}
-		if(hero->movementPointsRemaining() <= 0 || resting.contains(hero->id) || (horizons::governorAtHome(*hero) && !mobilize && !calledOut(*hero))) continue;
+		if(hero->movementPointsRemaining() <= 0 || resting.contains(hero->id) || (horizons::governorAtHome(*hero) && !mobilize && keepsHome(*hero))) continue;
 		auto & campaign = campaigns[hero->id];
 		route = horizons::planAdventure(*cb, *hero, campaign, strategy);
 		pooling = (route && route->handover) || (!horizons::governorAtHome(*hero) && gatherForGoal(*hero));
@@ -390,14 +391,12 @@ void HorizonsAI::dispatch(const CGHeroInstance & hero)
 	fieldReceipt = sent;
 }
 
-bool HorizonsAI::calledOut(const CGHeroInstance & governor) const
+bool HorizonsAI::keepsHome(const CGHeroInstance & governor) const
 {
-	// The office does not depend on where its holder stands, so a goal it can reach comes first.
-	const auto & gathering = strategy.gathering();
-	const double power = horizons::fieldPower(governor);
-	return (gathering && gathering->goal.carrier == governor.id)
-		|| std::ranges::any_of(strategy.goals(), [power](const horizons::Goal & goal)
-			{ return goal.value > 0 && horizons::Strategy::within(goal, power); });
+	// The office and its income do not depend on where the governor stands; only a project needs it
+	// near the town. Otherwise it works like any hero: the planner keeps it home while an enemy in
+	// reach would take the town without it. The garrison stays, the governor leads out its own army only.
+	return !cb->getGovernorProject(governor.getVisitedTown()->id).empty();
 }
 
 bool HorizonsAI::idle(const CGHeroInstance & hero) const
