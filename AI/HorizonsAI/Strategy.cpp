@@ -166,7 +166,7 @@ std::optional<int> keyOf(const CGObjectInstance & lock)
 	return quest->mission.requiredKeys.front().getNum();
 }
 
-void demand(CCallback & cb, Goal & goal, const CGObjectInstance & object, const CGHeroInstance * carrier, double power)
+void demand(CCallback & cb, Goal & goal, const CGObjectInstance & object, const CGHeroInstance * carrier, double power, bool patient)
 {
 	if(!carrier)
 	{
@@ -176,7 +176,9 @@ void demand(CCallback & cb, Goal & goal, const CGObjectInstance & object, const 
 	}
 	const auto guard = assessOpposition(object, *carrier, cb);
 	const auto & settings = adventureSettings().goals;
-	goal.required = requiredPower(guard.expected, guard.largest, settings.powerMargin, settings.expectedMargin);
+	const double cautious = requiredPower(guard.expected, guard.largest, settings.powerMargin, settings.expectedMargin);
+	goal.required = patient ? settings.expectedMargin * guard.expected : cautious;
+	goal.overdue = patient && power < cautious;
 	goal.carrier = carrier->id;
 	goal.held = power;
 	goal.status = goal.held >= goal.required ? Goal::Status::ACCEPTED : Goal::Status::SHORT_OF_POWER;
@@ -202,6 +204,13 @@ void Strategy::followLeads(CCallback & cb, const Regions & regions, const std::v
 		else
 			worth[lead->area] += share;
 	}
+}
+
+/// An army at the limit of its hero's command stops growing, so waiting on stops helping.
+bool Strategy::overdue(CCallback & cb, ObjectInstanceID target) const
+{
+	const auto past = refused.find(target);
+	return past != refused.end() && cb.getCalendar().getCurrentDay() - past->second.since >= adventureSettings().goals.patienceDays;
 }
 
 void Strategy::reconsider(CCallback & cb)
@@ -259,7 +268,7 @@ void Strategy::reconsider(CCallback & cb)
 				keys[*key] = std::max(keys[*key], goal.value);
 		}
 		else
-			demand(cb, goal, *blocker, carrier, power);
+			demand(cb, goal, *blocker, carrier, power, overdue(cb, goal.target));
 		for(const auto & [area, depth] : regions.beyond(exit))
 			if(const auto known = wayWorth.find(area); known == wayWorth.end() || known->second < goal.value)
 			{
@@ -278,7 +287,7 @@ void Strategy::reconsider(CCallback & cb)
 		goal.tile = object->visitablePos();
 		goal.value = townWorth(cb, *object);
 		const int area = regions.areaAt(goal.tile);
-		demand(cb, goal, *object, carrier, power);
+		demand(cb, goal, *object, carrier, power, overdue(cb, goal.target));
 		if(area >= 0 && !regions.areas()[area].reached)
 		{
 			const auto way = wayTo.find(area);
@@ -388,6 +397,12 @@ void Strategy::remember(CCallback & cb)
 	{
 		if(goal.status == Goal::Status::ACCEPTED)
 		{
+			if(goal.overdue)
+			{
+				if(reported != day)
+					logAi->debug("HorizonsAI goal player %s day %d %s, overdue", name, day, describe(goal));
+				continue; // the refusal is kept, or the goal would be refused again at the next look
+			}
 			if(const auto past = refused.extract(goal.target))
 				logAi->debug("HorizonsAI goal player %s day %d %s after %d days, then needing %.0f and holding %.0f", name, day,
 					describe(goal), day - past.mapped().since, past.mapped().required, past.mapped().held);

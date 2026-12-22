@@ -45,6 +45,7 @@ struct Goal
 	double held = 0;     ///< the carrier's power now
 	ObjectInstanceID carrier;
 	int awaited = -1;
+	bool overdue = false; ///< accepted, if at all, only because it was refused for so long
 	bool operator==(const Goal &) const = default;
 };
 /// One word for the goal's status, the key idle hero-turns are counted by.
@@ -121,6 +122,8 @@ private:
 	mutable RouteBook routeBook;
 	int reported = 0; ///< day on which the refused goals were last written to the log
 
+	/// Whether the goal was refused for so long that the expected guard decides, not the largest possible one.
+	bool overdue(CCallback & cb, ObjectInstanceID target) const;
 	void followLeads(CCallback & cb, const Regions & regions, const std::vector<const CGObjectInstance *> & visible, std::vector<double> & worth);
 	void remember(CCallback & cb);
 	void planDefence(CCallback & cb);

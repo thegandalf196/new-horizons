@@ -37,6 +37,7 @@ AdventureSettings::AdventureSettings(const JsonNode & node)
 	goals.unexploredLimit = source["unexploredLimit"].Float();
 	goals.powerMargin = source["powerMargin"].Float();
 	goals.expectedMargin = source["expectedMargin"].Float();
+	goals.patienceDays = static_cast<int>(source["patienceDays"].Integer());
 	goals.shortHallShare = source["shortHallShare"].Float();
 	goals.hallDays = source["hallDays"].Float();
 	goals.leadSteps = static_cast<int>(source["leadSteps"].Integer());

@@ -31,6 +31,7 @@ struct GoalSettings
 	double unexploredLimit = 0;
 	double powerMargin = 1;
 	double expectedMargin = 1;
+	int patienceDays = 0;       ///< days of refusal after which the expected guard alone decides
 	double shortHallShare = 1;
 	double hallDays = 0;
 	int leadSteps = 0;

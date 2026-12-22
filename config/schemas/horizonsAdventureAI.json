@@ -29,7 +29,7 @@
 		},
 		"goals" : {
 			"type" : "object",
-			"required" : [ "horizonDays", "townDailyGold", "townWeeklyTroops", "beyondShare", "unexploredTile", "unexploredLimit", "powerMargin", "expectedMargin", "shortHallShare", "hallDays", "leadSteps", "leadShare" ],
+			"required" : [ "horizonDays", "townDailyGold", "townWeeklyTroops", "beyondShare", "unexploredTile", "unexploredLimit", "powerMargin", "expectedMargin", "patienceDays", "shortHallShare", "hallDays", "leadSteps", "leadShare" ],
 			"additionalProperties" : false,
 			"properties" : {
 				"horizonDays" : { "type" : "number", "minimum" : 1 },
@@ -40,6 +40,7 @@
 				"unexploredLimit" : { "type" : "number", "minimum" : 0 },
 				"powerMargin" : { "type" : "number", "minimum" : 1 },
 				"expectedMargin" : { "type" : "number", "minimum" : 1 },
+				"patienceDays" : { "type" : "integer", "minimum" : 0 },
 				"shortHallShare" : { "type" : "number", "minimum" : 0, "maximum" : 1 },
 				"hallDays" : { "type" : "number", "minimum" : 0 },
 				"leadSteps" : { "type" : "integer", "minimum" : 0 },

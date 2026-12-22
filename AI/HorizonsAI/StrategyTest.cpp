@@ -103,6 +103,35 @@ TEST_F(HorizonsStrategy, aRefusedGoalIsAcceptedOnceTheArmyHasThePower)
 	EXPECT_EQ(strategy.obstacle(), nullptr);
 }
 
+TEST_F(HorizonsStrategy, aGoalRefusedForLongNoLongerWaitsForTheLargestGuard)
+{
+	const auto cb = startWalled(field(100).monster(door, CreatureID::ARCHER, 30).mine({28, 10, 0}, 6, PlayerColor::NEUTRAL));
+	auto * hero = findHeroByOwner(player);
+	const double cautious = goalAtDoor(*cb).required;
+	const auto shrinkTo = [&](double share)
+	{
+		for(int count = 100; count > 1 && horizons::fieldPower(*hero) > share * cautious; --count)
+			setArchers(*hero, count);
+	};
+	shrinkTo(0.96);
+	Strategy strategy;
+	const auto target = findObjectAt(door)->id;
+	const int patience = horizons::adventureSettings().goals.patienceDays;
+	const auto statusOn = [&](int day)
+	{
+		gameState()->day = day;
+		strategy.reconsider(*cb);
+		return strategy.goalFor(target)->status;
+	};
+	EXPECT_EQ(statusOn(1), Goal::Status::SHORT_OF_POWER);
+	EXPECT_EQ(statusOn(patience), Goal::Status::SHORT_OF_POWER) << "one day early";
+	EXPECT_EQ(statusOn(patience + 1), Goal::Status::ACCEPTED);
+	EXPECT_LT(strategy.goalFor(target)->required, cautious);
+	EXPECT_EQ(statusOn(patience + 1), Goal::Status::ACCEPTED) << "the next look keeps the decision";
+	shrinkTo(0.6);
+	EXPECT_EQ(statusOn(patience + 2), Goal::Status::SHORT_OF_POWER) << "a hopeless fight stays refused";
+}
+
 TEST_F(HorizonsStrategy, aLargePrizeDoesNotMakeACloseFightAcceptable)
 {
 	const auto cb = startWalled(field(100).monster(door, CreatureID::ARCHER, 60)
