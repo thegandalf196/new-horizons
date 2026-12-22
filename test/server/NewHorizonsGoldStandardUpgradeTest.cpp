@@ -1,6 +1,7 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
-#include "../hero/HistoricalCapabilityRules.h"
+#include "../../lib/LeadershipMode.h"
+#include "../../lib/StartInfo.h"
 #include "../../lib/entities/hero/NewHorizonsAcademySpecialties.h"
 #include "../mock/GameHandlerTestServer.h"
 #include "../mock/TinyMapGameTest.h"
@@ -41,13 +42,19 @@ protected:
 	const CreatureID iron{CreatureID::decode("core:stoneGolem")};
 	const CreatureID stone{CreatureID::decode("core:ironGolem")};
 	const CreatureID gold{CreatureID::decode("core:goldGolem")};
+	void configureWorldInitialization(StartInfo & info, GameRandomizer &) const override
+	{
+		if(explicitGoldLeadership)
+			info.extraOptionsInfo.leadershipMode = LeadershipMode::HARD;
+	}
+
 	void mapLoaded(CMap * map) override
 	{
 		TinyMapGameTest::mapLoaded(map);
 		if(explicitGoldLeadership)
 		{
-			auto policy = historicalCapabilityRulesV4();
-			// A captured map policy exercises the existing admission, without inventing
+			JsonNode policy(JsonPath::builtin("config/newHorizonsCapabilities"));
+			// A map policy exercises the existing admission, without inventing
 			// a default Gold Golem balance requirement absent from the authored table.
 			policy["leadership"]["creatureRequirements"]["core:goldGolem"].Integer() = 400;
 			map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_CAPABILITIES, policy);
@@ -164,7 +171,7 @@ TEST_F(GoldStandardUpgradeTest, ExactPaymentBoundaryRejectsAtomicallyThenCharges
 	EXPECT_EQ(server.types, 1);
 	EXPECT_EQ(server.resources, 1);
 }
-TEST_F(GoldStandardUpgradeTest, CapturedGoldLeadershipRejectsBeforePaymentAndAcceptsAtCapacity)
+TEST_F(GoldStandardUpgradeTest, CappedGoldLeadershipRejectsBeforePaymentAndAcceptsAtCapacity)
 {
 	explicitGoldLeadership = true;
 	ASSERT_NO_FATAL_FAILURE(prepare());

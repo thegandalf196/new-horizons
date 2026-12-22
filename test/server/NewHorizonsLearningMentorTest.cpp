@@ -10,7 +10,6 @@
 #include <gtest/gtest.h>
 
 #include "../HeroLevelUpTestReplies.h"
-#include "../hero/HistoricalCapabilityRules.h"
 #include "../hero/HistoricalLevelOfferFixture.h"
 
 #include "../../lib/GameConstants.h"
@@ -22,6 +21,8 @@
 #include "../../lib/mapObjects/CGTownInstance.h"
 #include "../../lib/mapObjects/army/CStackInstance.h"
 #include "../../lib/modding/CModHandler.h"
+#include "../../lib/LeadershipMode.h"
+#include "../../lib/StartInfo.h"
 #include "../../lib/networkPacks/PacksForClient.h"
 #include "../../lib/networkPacks/PacksForServer.h"
 #include "../../lib/serializer/CMemorySerializer.h"
@@ -70,15 +71,21 @@ protected:
 			GTEST_SKIP() << "Requires the New Horizons module";
 	}
 
+	void configureWorldInitialization(StartInfo & info, GameRandomizer &) const override
+	{
+		if(historicalExchange)
+			info.extraOptionsInfo.leadershipMode = LeadershipMode::HARD;
+	}
+
 	void mapLoaded(CMap * loaded) override
 	{
 		TinyMapGameTest::mapLoaded(loaded);
 		// Persistent progression defers earned levels until the exchange closes.
-		// The stacked-dialog and per-slot transfer contracts predate that policy.
+		// The stacked dialogs predate that policy.
 		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, historicalExchange
 			? historicalLevelOffer::heroes() : JsonNode(JsonPath::builtin("config/newHorizonsHeroes")));
-		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_CAPABILITIES, historicalExchange
-			? historicalCapabilityRulesV4() : JsonNode(JsonPath::builtin("config/newHorizonsCapabilities")));
+		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_CAPABILITIES,
+			JsonNode(JsonPath::builtin("config/newHorizonsCapabilities")));
 		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS, historicalExchange
 			? historicalLevelOffer::perks() : JsonNode(JsonPath::builtin("config/newHorizonsPerks")));
 	}

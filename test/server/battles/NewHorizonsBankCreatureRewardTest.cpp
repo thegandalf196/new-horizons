@@ -267,7 +267,7 @@ TEST_F(NewHorizonsBankCreatureRewardTest, PendingLootRejectsUnsupportedWriterBef
 	EXPECT_TRUE(memory.extractBuffer().empty());
 }
 
-TEST_F(NewHorizonsBankCreatureRewardTest, UnclearedBankAndNonbankRewardsKeepOriginalAdmissionRules)
+TEST_F(NewHorizonsBankCreatureRewardTest, UnclearedBankRefusesWhileAnotherRewardSplitsIntoLegalStacks)
 {
 	startGame();
 	const auto wyvern = creatureByName("core:wyvern");
@@ -284,7 +284,13 @@ TEST_F(NewHorizonsBankCreatureRewardTest, UnclearedBankAndNonbankRewardsKeepOrig
 	bank->ID = Obj::PANDORAS_BOX;
 	gameHandler->giveCreatures(bank.get(), attackerSideHero, *troops, false);
 	EXPECT_EQ(bank->stacksCount(), 0);
-	EXPECT_EQ(attackerSideHero->stacksCount(), 0);
+	// Every intake route splits an oversized reward into stacks within the limit.
+	const auto capacity = attackerSideHero->getLeadershipSlotCapacity(wyvern);
+	ASSERT_TRUE(capacity);
+	EXPECT_EQ(total(*attackerSideHero, wyvern), 4);
+	EXPECT_EQ(attackerSideHero->stacksCount(), 2);
+	for(const auto & [slot, stack] : attackerSideHero->Slots())
+		EXPECT_LE(stack->getCount(), capacity->maximum);
 	EXPECT_FALSE(bank->hasPendingBankCreatureReward());
 }
 
