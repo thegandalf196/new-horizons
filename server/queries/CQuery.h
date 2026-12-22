@@ -28,8 +28,8 @@ enum class QueryType : uint8_t
 	BlockingDialog,
 	GarrisonDialog,
 	TeleportDialog,
-	HeroLevelUpDialog,
-	CommanderLevelUpDialog,
+	HeroLevelUpDialog, // Retired: level-up choices wait on the hero.
+	CommanderLevelUpDialog, // Retired, as above.
 	OpenWindow,
 	MapObjectVisit,
 	TownBuildingVisit,
@@ -39,9 +39,9 @@ enum class QueryType : uint8_t
 	TimerPause,
 	Generic,
 	MapEvent, // Retains the historical map-script query ordinal.
-	HeroMasteryDialog,
+	HeroMasteryDialog, // Retired, as above.
 	NecromancyChoice,
-	HeroCommandEnhancement,
+	HeroCommandEnhancement, // Retired, as above.
 	Unknown
 };
 

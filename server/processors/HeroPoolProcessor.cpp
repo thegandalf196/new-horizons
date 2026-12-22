@@ -245,6 +245,7 @@ bool HeroPoolProcessor::hireHero(const ObjectInstanceID & objectID, const HeroTy
 	// apply netpack -> this will remove hired hero from pool
 	gameHandler->sendAndApply(hr);
 	gameHandler->giveResource(player, EGameResID::GOLD, -recruitmentCost);
+	gameHandler->adoptHeroChoices(recruitedHero);
 
 	if(recruitableHeroes[0] == recruitedHero)
 		selectNewHeroForSlot(player, TavernHeroSlot::NATIVE, false, false, nextHero);

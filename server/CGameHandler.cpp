@@ -256,7 +256,6 @@ void CGameHandler::levelUpCommander (const CCommanderInstance * c, int skill)
 			sendAndApply(scp);
 		}
 	}
-	expGiven(hero);
 }
 
 void CGameHandler::levelUpCommander(const CCommanderInstance * c)
@@ -295,19 +294,16 @@ void CGameHandler::levelUpCommander(const CCommanderInstance * c)
 			clu.skills.push_back (i);
 		++i;
 	}
-	if (!hero->getOwner().isValidPlayer()) //choose skill automatically
+	if(isAskedForHeroChoices(hero) && !clu.skills.empty())
 	{
+		clu.queryID = ++QID;
 		sendAndApply(clu);
-		if(clu.skills.empty())
-			levelUpCommander(c);
-		else
-			levelUpCommander(c, *RandomGeneratorUtil::nextItem(clu.skills, getRandomGenerator()));
+		return;
 	}
-	else
-	{
-		auto commanderLevelUp = std::make_shared<CCommanderLevelUpDialogQuery>(this, clu, hero);
-		queries->addQuery(commanderLevelUp);
-	}
+	sendAndApply(clu);
+	if(!clu.skills.empty())
+		levelUpCommander(c, *RandomGeneratorUtil::nextItem(clu.skills, getRandomGenerator()));
+	levelUpCommander(c);
 }
 
 void CGameHandler::giveStackExperience(const CArmedInstance * army, TExpType val)
@@ -568,7 +564,7 @@ void CGameHandler::init(StartInfo *si, Load::ProgressAccumulator & progressTrack
 
 void CGameHandler::onPlayerTurnStarted(PlayerColor which)
 {
-	resumeMasteryQueries(which);
+	resumeHeroProgression(which);
 	turnTimerHandler->onPlayerGetTurn(which);
 	newTurnProcessor->onPlayerTurnStarted(which);
 }
@@ -588,7 +584,7 @@ void CGameHandler::onAdvInterfaceReady(PlayerColor player)
 
 	logGlobal->trace("AdvInterfaceReady received for player %s", player);
 
-	resumeMasteryQueries(player);
+	resumeHeroProgression(player);
 
 	// Kick top query for this player: if it's a dialog query waiting for UI, it should prompt now.
 	auto top = queries->topQuery(player);
@@ -736,15 +732,15 @@ bool CGameHandler::removeObject(const CGObjectInstance * obj, const PlayerColor 
 	}
 
 	const auto * removedHero = dynamic_cast<const CGHeroInstance *>(obj);
-	const auto previousOwner = obj->getOwner();
-	detachHeroProgression(removedHero, true);
+	releaseHeroChoices(removedHero);
+	if(removedHero)
+		pendingProdigyLevels.erase(removedHero->id);
 	RemoveObject ro;
 	ro.objectID = obj->id;
 	ro.initiator = initiator;
 	sendAndApply(ro);
 
 	checkVictoryLossConditionsForAll(); //e.g. if monster escaped (removing objs after battle is done directly by endBattle, not this function)
-	if(removedHero && previousOwner.isValidPlayer()) completeHeroOwnerMutation(previousOwner);
 	return true;
 }
 
@@ -1213,10 +1209,10 @@ void CGameHandler::setOwner(const CGObjectInstance * obj, const PlayerColor owne
 {
 	PlayerColor oldOwner = gameState().getOwner(obj->id);
 	const auto * transferredHero = dynamic_cast<const CGHeroInstance *>(obj);
-	if(oldOwner != owner) detachHeroProgression(transferredHero, false);
+	if(oldOwner != owner) releaseHeroChoices(transferredHero);
 
 	setObjPropertyID(obj->id, ObjProperty::OWNER, owner);
-	if(oldOwner != owner) resumeTransferredHeroProgression(transferredHero, oldOwner);
+	if(oldOwner != owner) adoptHeroChoices(transferredHero);
 
 	std::set<PlayerColor> playerColors = {owner, oldOwner};
 	checkVictoryLossConditions(playerColors);
@@ -1548,6 +1544,7 @@ void CGameHandler::giveHero(ObjectInstanceID id, PlayerColor player, ObjectInsta
 	//Reveal fow around new hero, especially released from Prison
 	const auto * h = gameInfo().getHero(id);
 	changeFogOfWar(h->getSightCenter(), h->getSightRadius(), player, ETileVisibility::REVEALED);
+	adoptHeroChoices(h);
 }
 
 void CGameHandler::changeObjPos(ObjectInstanceID objid, int3 newPos, const PlayerColor & initiator)
@@ -2316,7 +2313,6 @@ bool CGameHandler::save(const std::string & filename, PlayerColor playerToNotify
 	};
 	try
 	{
-		newHorizonsLevelUp::validateNoPendingOptionalOffer(*this);
 		// During simultaneous turns the requester's stack may be clear while
 		// another player is midway through an unserialized town interaction.
 		if(queries->findQuery<VisitQuery>([&](const VisitQuery & visit)
@@ -4131,32 +4127,6 @@ bool CGameHandler::setTownName(ObjectInstanceID tid, std::string & name)
 	return true;
 }
 
-bool CGameHandler::heroMasteryReply(QueryID qid, ObjectInstanceID heroId, uint64_t sequence, int32_t choice, PlayerColor player)
-{
-	using namespace newHorizonsHeroes;
-	COMPLAIN_RET_FALSE_IF(!player.isValidPlayer(), "Invalid mastery reply player");
-	const auto top = queries->topQuery(player);
-	COMPLAIN_RET_FALSE_IF(!top || top->queryID != qid || top->getType() != CHeroMasteryDialogQuery::TYPE,
-		"Mastery reply does not match the current query");
-	auto & query = static_cast<CHeroMasteryDialogQuery &>(*top);
-	COMPLAIN_RET_FALSE_IF(query.accepted || query.heroId != heroId, "Stale or wrong hero mastery query");
-	const auto * hero = gameInfo().getHero(heroId);
-	COMPLAIN_RET_FALSE_IF(!hero || hero->getOwner() != player || !hero->getMasteryState().pending,
-		"Mastery reply does not belong to the pending hero");
-	const auto & offer = *hero->getMasteryState().pending;
-	const auto error = validateMasteryReply(offer, heroId, player, sequence, hero->level,
-		hero->getSecSkillLevel(offer.skill), hero->getMasteryState().hasChoice(offer.skill), choice);
-	COMPLAIN_RET_FALSE_IF(error != MasteryReplyError::NONE, "Invalid mastery selection");
-	HeroMasteryChosen chosen;
-	chosen.hero = heroId;
-	chosen.sequence = sequence;
-	chosen.choice = choice;
-	sendAndApply(chosen); // State and effects precede QueryResolved and the request ACK.
-	query.accepted = true;
-	queries->popQuery(top);
-	return true;
-}
-
 bool CGameHandler::queryReply(QueryID qid, std::optional<int32_t> answer, PlayerColor player)
 {
 	logGlobal->trace("Player %s attempts answering query %d with answer:", player, qid);
@@ -4172,9 +4142,6 @@ bool CGameHandler::queryReply(QueryID qid, std::optional<int32_t> answer, Player
 		auto currentQuery = queries->getQuery(qid);
 
 		if(currentQuery != nullptr && vstd::contains(currentQuery->players, player)
-			&& currentQuery->getType() != CHeroMasteryDialogQuery::TYPE
-			&& !(currentQuery->getType() == CHeroLevelUpDialogQuery::TYPE
-				&& static_cast<const CHeroLevelUpDialogQuery &>(*currentQuery).hasOptionalPolicy())
 			&& currentQuery->endsByPlayerAnswer() && currentQuery->isValidReply(answer))
 		{
 			currentQuery->setReply(answer);
@@ -4186,11 +4153,6 @@ bool CGameHandler::queryReply(QueryID qid, std::optional<int32_t> answer, Player
 
 		COMPLAIN_RET("This player top query has different ID!"); //topQuery->queryID != qid
 	}
-	if(answer && *answer <= CHeroLevelUpDialogQuery::REROLL_REPLY
-		&& topQuery->getType() == CHeroLevelUpDialogQuery::TYPE)
-		return static_cast<CHeroLevelUpDialogQuery &>(*topQuery).requestReroll(player,
-			static_cast<size_t>(-2LL - *answer));
-	COMPLAIN_RET_FALSE_IF(topQuery->getType() == CHeroMasteryDialogQuery::TYPE, "Mastery requires a dedicated validated reply");
 	COMPLAIN_RET_FALSE_IF(!topQuery->endsByPlayerAnswer(), "This query cannot be ended by player's answer!");
 	COMPLAIN_RET_FALSE_IF(!topQuery->isValidReply(answer), "Invalid query reply");
 
@@ -4922,6 +4884,10 @@ bool CGameHandler::isBlockedByQueries(const CPackForServer *pack, PlayerColor pl
 		return false;
 
 	if(dynamic_cast<const AdvInterfaceReady *>(pack) != nullptr)
+		return false;
+
+	// A hero's choice waits on the hero, not on the query stack.
+	if(dynamic_cast<const HeroChoiceReply *>(pack) != nullptr)
 		return false;
 
 	auto query = queries->topQuery(player);

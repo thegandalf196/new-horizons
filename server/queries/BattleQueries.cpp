@@ -112,7 +112,7 @@ void CBattleQuery::onRemoval(PlayerColor color)
 		completeDeferredLevelUps();
 		// Progression that waited for the results of this battle continues for both sides.
 		for(const auto & player : players)
-			gh->resumeMasteryQueries(player);
+			gh->resumeHeroProgression(player);
 	}
 }
 

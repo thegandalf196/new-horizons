@@ -4,7 +4,6 @@ set(vcmiservercommon_SRCS
 		StackPrimitives.cpp
 		HardLeadershipTransfers.cpp
 		LegacyArmyJoin.cpp
-		queries/CommandEnhancementQuery.cpp
 		StdInc.cpp
 
 		battles/BattleActionProcessor.cpp
@@ -177,7 +176,7 @@ set(vcmiservercommon_SRCS
 		GovernorExpansionService.h
 		GovernorFactionService.h
 		TownSpellTeaching.cpp
-		HeroPerkProgression.cpp
+		HeroChoiceProgression.cpp
 		NewHorizonsLearningMentor.cpp
 		NewHorizonsScholar.cpp
 		GlobalLobbyProcessor.cpp

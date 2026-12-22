@@ -73,8 +73,7 @@ public:
 	void visitHireHero(HireHero & pack) override;
 	void visitBuildBoat(BuildBoat & pack) override;
 	void visitQueryReply(QueryReply & pack) override;
-	void visitHeroMasteryReply(HeroMasteryReply & pack) override;
-	void visitHeroCommandEnhancementReply(HeroCommandEnhancementReply & pack) override;
+	void visitHeroChoiceReply(HeroChoiceReply & pack) override;
 	void visitMakeAction(MakeAction & pack) override;
 	void visitDigWithHero(DigWithHero & pack) override;
 	void visitCastAdvSpell(CastAdvSpell & pack) override;

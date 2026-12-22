@@ -4,11 +4,8 @@
  */
 #include "StdInc.h"
 #include "CGameHandler.h"
-#include "queries/MapQueries.h"
 #include "queries/HeroLevelUpOffer.h"
-#include "queries/QueriesProcessor.h"
 #include "../lib/GameLibrary.h"
-#include "../lib/ScopeGuard.h"
 #include "../lib/CSkillHandler.h"
 #include "../lib/CPlayerState.h"
 #include "../lib/callback/GameRandomizer.h"
@@ -22,19 +19,7 @@
 #include "../lib/networkPacks/PacksForClient.h"
 #include "../lib/entities/hero/LeadershipModeContent.h"
 
-namespace
-{
-bool hasHeroLevelQuery(const QueriesProcessor & queries, ObjectInstanceID hero)
-{
-	for(const auto & query : queries.allQueries())
-		if(query->getType() == CHeroLevelUpDialogQuery::TYPE
-			&& static_cast<const CHeroLevelUpDialogQuery &>(*query).hero->id == hero)
-			return true;
-	return false;
-}
-}
-
-void CGameHandler::levelUpHero(const CGHeroInstance * hero, SecondarySkill skill, bool continueProgression)
+void CGameHandler::levelUpHero(const CGHeroInstance * hero, SecondarySkill skill)
 {
 	if(hero && newHorizonsHeroes::usesPerkRules(hero->getPerkState().getRules()))
 	{
@@ -43,14 +28,7 @@ void CGameHandler::levelUpHero(const CGHeroInstance * hero, SecondarySkill skill
 			hero->getSecSkillLevel(skill)))
 			throw std::runtime_error("New Horizons skill advancement requires its preceding perk tier");
 	}
-	{
-		const bool defer = hero && newHorizonsHeroes::usesUnifiedSkillProgression(hero->getPerkState().getRules())
-			&& deferredPerkPrompts.insert(hero->id).second;
-		const auto restore = vstd::makeScopeGuard([&]() { if(defer) deferredPerkPrompts.erase(hero->id); });
-		changeSecSkill(hero, skill, 1, ChangeValueMode::RELATIVE);
-	}
-	if(continueProgression)
-		heroLevelUpChoiceDone(hero);
+	changeSecSkill(hero, skill, 1, ChangeValueMode::RELATIVE);
 }
 
 void CGameHandler::changeSecSkill(const CGHeroInstance * hero, SecondarySkill which, int val, ChangeValueMode mode)
@@ -82,16 +60,19 @@ void CGameHandler::changeSecSkill(const CGHeroInstance * hero, SecondarySkill wh
 	change.mode = four ? ChangeValueMode::ABSOLUTE : mode;
 	sendAndApply(change);
 	const int newRank = hero->getSecSkillLevel(*skill);
-	if(!hero->hasPendingCommandLevelEvent()) offerHeroCommandEnhancement(hero);
 	if(const auto * town = hero->getVisitedTown()) giveSpells(town, hero, hero == town->getVisitingHero());
 	if(hero->getOwner().isValidPlayer())
 		changeFogOfWar(hero->getSightCenter(), hero->getSightRadius(), hero->getOwner(), ETileVisibility::REVEALED);
 	if(newRank > oldRank) newHorizonsLevelUp::completeSkillRank(*this, hero, *skill);
+	if(!decidingHeroes.contains(hero->id))
+	{
+		refreshHeroChoice(hero);
+		openNextHeroChoice(hero);
+	}
 }
 
 void CGameHandler::levelUpHero(const CGHeroInstance * hero,
-	const std::vector<newHorizonsHeroes::PerkOfferCandidate> & offer, size_t choice, uint64_t seed,
-	bool continueProgression)
+	const std::vector<newHorizonsHeroes::PerkOfferCandidate> & offer, size_t choice, uint64_t seed)
 {
 	if(!hero)
 		throw std::runtime_error("Cannot choose a perk for a missing hero");
@@ -114,159 +95,63 @@ void CGameHandler::levelUpHero(const CGHeroInstance * hero,
 		pendingProdigyLevels[hero->id] = 3;
 	if(hero->getOwner().isValidPlayer() && hero->getSightRadius() > previousSight)
 		changeFogOfWar(hero->getSightCenter(), hero->getSightRadius(), hero->getOwner(), ETileVisibility::REVEALED);
-	if(continueProgression)
-		heroLevelUpChoiceDone(hero);
 }
 
-void CGameHandler::heroLevelUpChoiceDone(const CGHeroInstance * hero)
+bool CGameHandler::grantProdigyLevel(const CGHeroInstance * hero)
 {
-	if(newHorizonsHeroes::usesPersistentHeroProgression(hero->getPerkState().getRules()))
-	{
-		if(offerHeroRequiredPerk(hero)) return;
-		if(!offerHeroMastery(hero)) expGiven(hero);
-		resumeMasteryQueries(hero->getOwner());
-		return;
-	}
-	if(hero->hasPendingCommandLevelEvent())
-	{
-		HeroCommandProgression event;
-		event.hero = hero->id;
-		event.level = hero->level;
-		event.authorityRank = hero->getPerkSkillRank("new-horizons:authority");
-		sendAndApply(event);
-	}
-	if(offerHeroCommandEnhancement(hero) || hasHeroLevelQuery(*queries, hero->id))
-		return;
-	if(!offerHeroMastery(hero))
-		expGiven(hero);
-}
-
-bool CGameHandler::offerHeroMastery(const CGHeroInstance * hero)
-{
-	if(!hero->getOwner().isValidPlayer())
+	const auto pending = pendingProdigyLevels.find(hero->id);
+	if(pending == pendingProdigyLevels.end())
 		return false;
-	for(const auto & existing : queries->allQueries())
-		if(existing->getType() == CHeroMasteryDialogQuery::TYPE
-			&& static_cast<const CHeroMasteryDialogQuery &>(*existing).heroId == hero->id)
-			return true;
-	if(const auto offer = hero->prepareMasteryOffer())
+	ui32 maximum = LIBRARY->heroh->maxSupportedLevel();
+	if(gameState().getMap().levelLimit > 0)
+		maximum = std::min<ui32>(maximum, gameState().getMap().levelLimit);
+	if(hero->level >= maximum || pending->second == 0)
 	{
-		if(hero->getSecSkillLevel(offer->skill) != MasteryLevel::EXPERT)
-			return false;
-		HeroMasteryOffer pack;
-		pack.offer = *offer;
+		pendingProdigyLevels.erase(pending);
+		return false;
+	}
+	// Spend before publishing XP: nested progression cannot replay the event.
+	if(--pending->second == 0)
+		pendingProdigyLevels.erase(pending);
+	giveExperienceWithoutLevelUp(hero, static_cast<TExpType>(LIBRARY->heroh->reqExp(hero->level + 1)
+		- LIBRARY->heroh->reqExp(hero->level)));
+	return hero->gainsLevel();
+}
+
+void CGameHandler::gainHeroLevel(const CGHeroInstance * hero)
+{
+	openNextHeroChoice(hero); // What the hero owes already is asked before the new level's choice.
+	if(hero->getChoices().current)
+	{
+		HeroLevelGained pack;
+		pack.hero = hero->id;
+		pack.gained = newHorizonsLevelUp::gainAttributes(*this, hero);
 		sendAndApply(pack);
+		return;
 	}
-	if(!hero->getMasteryState().pending
-		|| hero->getSecSkillLevel(hero->getMasteryState().pending->skill) != MasteryLevel::EXPERT)
-		return false;
-	queries->addQuery(std::make_shared<CHeroMasteryDialogQuery>(this, hero));
-	return true;
-}
-
-void CGameHandler::resumeMasteryQueries(PlayerColor player)
-{
-	if(!player.isValidPlayer() || queries->topQuery(player))
-		return;
-	const auto * state = gameInfo().getPlayerState(player);
-	if(!state || (state->isHuman() && !uiReadyForDialogs.contains(player)))
-		return;
-	// A battle another participant has not accepted yet has not applied its results.
-	// Its query resumes every participant once it has left the last stack.
-	for(const auto & pending : queries->allQueries())
-		if(pending->getType() == QueryType::Battle && vstd::contains(pending->players, player))
-			return;
-	for(const auto * hero : state->getHeroes())
+	auto offer = newHorizonsLevelUp::prepareLevelUp(*this, hero);
+	if(isAskedForHeroChoices(hero))
 	{
-		if(restoreHeroProgressionOffer(hero) || offerHeroRequiredPerk(hero)
-			|| offerHeroCommandEnhancement(hero) || offerHeroMastery(hero))
-			return;
-		if(newHorizonsHeroes::usesPersistentHeroProgression(hero->getPerkState().getRules()) && hero->gainsLevel())
-		{
-			expGiven(hero);
-			if(queries->topQuery(player)) return;
-		}
-	}
-}
-
-void CGameHandler::levelUpHero(const CGHeroInstance * hero)
-{
-	if(hasHeroLevelQuery(*queries, hero->id))
-		return;
-	if(newHorizonsHeroes::usesPersistentHeroProgression(hero->getPerkState().getRules())
-		&& hero->getOwner().isValidPlayer() && queries->topQuery(hero->getOwner()))
-		return; // XP remains pending until the object/battle continuation finishes.
-	if(restoreHeroProgressionOffer(hero) || offerHeroRequiredPerk(hero))
-		return;
-	if(offerHeroCommandEnhancement(hero))
-		return;
-	if(hero->getMasteryState().pending && offerHeroMastery(hero))
-		return;
-	// required exp for at least 1 lvl-up hasn't been reached
-	if (!hero->gainsLevel())
-	{
-		if (hero->getCommander() && hero->getCommander()->gainsLevel())
-			levelUpCommander(hero->getCommander());
+		offer.queryID = ++QID;
+		sendAndApply(offer);
 		return;
 	}
-
-	auto hlu = newHorizonsLevelUp::prepareLevelUp(*this, hero);
-	const auto * player = gameInfo().getPlayerState(hero->getOwner());
-	const bool unifiedNonInteractive = newHorizonsHeroes::usesPersistentHeroProgression(hero->getPerkState().getRules())
-		&& !player;
-	if (!hero->getOwner().isValidPlayer() || unifiedNonInteractive)
-	{
-		sendAndApply(hlu);
-		if(newHorizonsHeroes::usesFourOfferProgression(hero->getPerkState().getRules()))
-		{
-			newHorizonsLevelUp::applyFirstFourOfferChoice(*this, hero, hlu.fourOffers);
-			heroLevelUpChoiceDone(hero);
-		}
-		else if(hlu.skills.empty() && hlu.perks.empty())
-			heroLevelUpChoiceDone(hero);
-		else if(!hlu.skills.empty())
-			levelUpHero(hero, hlu.skills.front());
-		else
-			levelUpHero(hero, hlu.perks, 0, hlu.perkOfferSeed);
-	}
-	else
-	{
-		auto levelUpQuery = std::make_shared<CHeroLevelUpDialogQuery>(this, hlu, hero, true);
-		queries->addQuery(levelUpQuery);
-		//level up will be called on query reply
-	}
+	sendAndApply(offer);
+	if(newHorizonsHeroes::usesFourOfferProgression(hero->getPerkState().getRules()))
+		newHorizonsLevelUp::applyFirstFourOfferChoice(*this, hero, offer.fourOffers);
+	else if(!offer.skills.empty())
+		levelUpHero(hero, offer.skills.front());
+	else if(!offer.perks.empty())
+		levelUpHero(hero, offer.perks, 0, offer.perkOfferSeed);
+	openNextHeroChoice(hero);
 }
 
 void CGameHandler::expGiven(const CGHeroInstance * hero)
 {
-	if(hero->gainsLevel())
-	{
-		levelUpHero(hero);
-		return;
-	}
-	const auto pending = pendingProdigyLevels.find(hero->id);
-	if(pending != pendingProdigyLevels.end())
-	{
-		ui32 maximum = LIBRARY->heroh->maxSupportedLevel();
-		if(gameState().getMap().levelLimit > 0)
-			maximum = std::min<ui32>(maximum, gameState().getMap().levelLimit);
-		if(hero->level < maximum && pending->second > 0)
-		{
-			// Spend before publishing XP: nested progression cannot replay the event.
-			if(--pending->second == 0)
-				pendingProdigyLevels.erase(pending);
-			const auto span = static_cast<TExpType>(LIBRARY->heroh->reqExp(hero->level + 1)
-				- LIBRARY->heroh->reqExp(hero->level));
-			giveExperienceWithoutLevelUp(hero, span);
-			levelUpHero(hero); // Ordinary primary/specialty growth and mandatory choices.
-			return;
-		}
-		pendingProdigyLevels.erase(pending);
-	}
-	if(hero->getCommander() && hero->getCommander()->gainsLevel())
-		levelUpCommander(hero->getCommander());
+	while(hero->gainsLevel() || grantProdigyLevel(hero))
+		gainHeroLevel(hero);
+	openNextHeroChoice(hero);
 }
-
 
 void CGameHandler::validatePendingProdigyLevels() const
 {
