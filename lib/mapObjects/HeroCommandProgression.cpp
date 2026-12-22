@@ -17,11 +17,15 @@
 namespace
 {
 void validateCommandHeroHistory(const newHorizonsHeroes::CommandState & state,
-	const std::optional<newHorizonsHeroes::CommandRules> & rules, uint32_t level, int authorityRank)
+	const std::optional<newHorizonsHeroes::CommandRules> & rules, uint32_t openedLevel, bool levelPending, int authorityRank)
 {
 	state.validate(rules);
-	if(rules && !state.empty() && (state.getLastCaptureLevel() != level
-		|| state.getHighestCommand() < newHorizonsHeroes::commandValue(*rules, level, authorityRank).effective()))
+	if(!rules || state.empty())
+		return;
+	// An opened level earns its Command with the choice it still waits for.
+	if(state.getLastCaptureLevel() != openedLevel - (levelPending ? 1 : 0)
+		|| (!levelPending
+			&& state.getHighestCommand() < newHorizonsHeroes::commandValue(*rules, openedLevel, authorityRank).effective()))
 		throw std::runtime_error("Command history does not describe this hero's completed advancement");
 }
 }
@@ -176,7 +180,7 @@ size_t CGHeroInstance::captureCommandProgression()
 	const auto rules = getArmyCommandRules();
 	if(!rules)
 		return 0;
-	const auto count = commandState.capture(*rules, level, getPerkSkillRank("new-horizons:authority"));
+	const auto count = commandState.capture(*rules, openedLevel(), getPerkSkillRank("new-horizons:authority"));
 	nodeHasChanged();
 	return count;
 }
@@ -230,7 +234,7 @@ void CGHeroInstance::beginCommandLevelEvent()
 void CGHeroInstance::completeCommandLevelEvent(uint32_t acquiredLevel, int authorityRank)
 {
 	const auto rules = getArmyCommandRules();
-	if(!rules || !commandLevelEventPending || acquiredLevel != level
+	if(!rules || !commandLevelEventPending || acquiredLevel != static_cast<uint32_t>(openedLevel())
 		|| authorityRank != getPerkSkillRank("new-horizons:authority"))
 		throw std::runtime_error("Invalid coherent Command level event");
 	auto candidate = commandState;
@@ -259,21 +263,36 @@ void CGHeroInstance::restoreCommandProgression(const JsonNode & node)
 {
 	const auto rules = getArmyCommandRules();
 	auto candidate = newHorizonsHeroes::CommandState::fromJson(node, rules);
-	validateCommandHeroHistory(candidate, rules, level,
+	validateCommandHeroHistory(candidate, rules, openedLevel(), commandLevelEventPending,
 		rules && !candidate.empty() ? getPerkSkillRank("new-horizons:authority") : 0);
 	commandState = std::move(candidate);
-	commandLevelEventPending = false;
 	nodeHasChanged();
+}
+
+JsonNode CGHeroInstance::choicesToJson() const
+{
+	auto node = choices.toJson();
+	node["levelEventPending"].Bool() = commandLevelEventPending;
+	return node;
+}
+
+void CGHeroInstance::restoreChoices(const JsonNode & node)
+{
+	auto restored = HeroChoiceQueue::fromJson(node);
+	restored.validate(static_cast<int32_t>(level));
+	choices = std::move(restored);
+	commandLevelEventPending = node["levelEventPending"].Bool();
 }
 
 void CGHeroInstance::validateCommandSerialization() const
 {
 	newHorizonsEstates::validateHoarderReceipt(newHorizonsHoarderLastWeek);
-	if(commandLevelEventPending)
-		throw std::runtime_error("Cannot save an unfinished ordinary level choice");
+	choices.validate(static_cast<int32_t>(level));
 	const auto rules = getArmyCommandRules();
+	if(commandLevelEventPending && (!rules || !choices.current))
+		throw std::runtime_error("A hero's Command level waits for no choice");
 	commandState.validate(rules);
-	validateCommandHeroHistory(commandState, rules, level,
+	validateCommandHeroHistory(commandState, rules, openedLevel(), commandLevelEventPending,
 		rules && !commandState.empty() ? getPerkSkillRank("new-horizons:authority") : 0);
 }
 

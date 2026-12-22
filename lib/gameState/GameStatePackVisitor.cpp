@@ -85,6 +85,7 @@
 #include "../entities/building/CBuilding.h"
 #include "../entities/faction/CTown.h"
 #include "../mapObjects/CGHeroInstance.h"
+#include "../mapObjects/NewHorizonsLevelUpOffer.h"
 #include "../mapObjects/CGMarket.h"
 #include "../mapObjects/CGTownInstance.h"
 #include "../mapObjects/Quest.h"
@@ -1906,6 +1907,7 @@ void GameStatePackVisitor::visitCommanderLevelUp(CommanderLevelUp & pack)
 	const auto & commander = hero->getCommander();
 	assert(commander);
 	commander->levelUp();
+	newHorizonsHeroes::openDerivedChoice(hero, HeroChoiceKind::COMMANDER, pack.queryID, pack.skills);
 }
 
 void GameStatePackVisitor::visitBattleStart(BattleStart & pack)

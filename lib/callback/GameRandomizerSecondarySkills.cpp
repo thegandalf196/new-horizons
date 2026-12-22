@@ -166,7 +166,7 @@ SecondarySkill GameRandomizer::rollSecondarySkillForLevelup(const CGHeroInstance
 			weights.push_back(1); // H3 behavior - banned skills have minimal (1) chance to be picked
 	}
 
-	int selectedIndex = RandomGeneratorUtil::nextItemWeighted(weights, heroRng.seed);
+	int selectedIndex = RandomGeneratorUtil::nextItemWeighted(weights, heroRng.offerStream());
 	SecondarySkill selectedSkill = skills.at(selectedIndex);
 
 	if((*LIBRARY->skillh)[selectedSkill]->isWisdom()

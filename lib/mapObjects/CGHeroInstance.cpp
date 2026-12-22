@@ -2660,7 +2660,7 @@ std::optional<newHorizonsHeroes::MasteryView> CGHeroInstance::getMasteryView() c
 			|| masteryState.hasChoice(skill) || getSecSkillLevel(skill) != MasteryLevel::EXPERT)
 			continue;
 		const bool eligible = skill == SecondarySkill::ARTILLERY ? masteryState.artilleryEligible : masteryState.logisticsEligible;
-		if(eligible && masteryState.eligibilityLevel == level)
+		if(eligible && masteryState.eligibilityLevel == static_cast<uint32_t>(openedLevel()))
 			view.awaitingChoice.push_back(skill);
 		else
 			view.eligibleNextLevel.push_back(skill);
@@ -2683,12 +2683,12 @@ void CGHeroInstance::captureMasteryEligibility(uint32_t nextLevel, bool artiller
 
 std::optional<newHorizonsHeroes::MasteryOffer> CGHeroInstance::prepareMasteryOffer() const
 {
-	return masteryState.prepareOffer(id, getOwner(), level);
+	return masteryState.prepareOffer(id, getOwner(), static_cast<uint32_t>(openedLevel()));
 }
 
 void CGHeroInstance::applyMasteryOffer(const newHorizonsHeroes::MasteryOffer & offer)
 {
-	if(offer.hero != id || offer.player != getOwner() || offer.level != level
+	if(offer.hero != id || offer.player != getOwner() || offer.level != static_cast<uint32_t>(openedLevel())
 		|| getSecSkillLevel(offer.skill) != MasteryLevel::EXPERT)
 		throw std::runtime_error("Mastery offer does not belong to current Expert hero");
 	masteryState.applyOffer(offer);
@@ -2697,7 +2697,7 @@ void CGHeroInstance::applyMasteryOffer(const newHorizonsHeroes::MasteryOffer & o
 void CGHeroInstance::applyMasteryChoice(uint64_t sequence, int choice)
 {
 	const int rank = masteryState.pending ? getSecSkillLevel(masteryState.pending->skill) : MasteryLevel::NONE;
-	const auto error = masteryState.accept(id, getOwner(), sequence, level, rank, choice);
+	const auto error = masteryState.accept(id, getOwner(), sequence, static_cast<uint32_t>(openedLevel()), rank, choice);
 	if(error != newHorizonsHeroes::MasteryReplyError::NONE)
 		throw std::runtime_error("Invalid authoritative mastery choice");
 	refreshMasteryBonuses();

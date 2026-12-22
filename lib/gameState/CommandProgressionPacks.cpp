@@ -22,19 +22,27 @@ void GameStatePackVisitor::visitSetSecSkill(SetSecSkill & pack)
 
 void GameStatePackVisitor::visitHeroLevelUp(HeroLevelUp & pack)
 {
-	const auto * hero = gs.getHero(pack.heroId);
-	if(hero && (pack.perkOnly || pack.restoredOffer
-		|| (!newHorizonsHeroes::usesUnifiedSkillProgression(hero->getPerkState().getRules())
-			&& pack.skills.empty() && !pack.perks.empty())))
-	{
-		newHorizonsHeroes::applyLevelUpOffer(gs.getHero(pack.heroId), pack);
-		return;
-	}
-	if(hero && pack.replacesQueryID == QueryID::NONE && hero->hasPendingCommandLevelEvent())
-		throw std::runtime_error("Previous ordinary level choice is unfinished");
 	newHorizonsHeroes::applyLevelUpOffer(gs.getHero(pack.heroId), pack);
-	if(pack.replacesQueryID == QueryID::NONE)
-		gs.getHero(pack.heroId)->beginCommandLevelEvent();
+}
+
+void GameStatePackVisitor::visitHeroLevelGained(HeroLevelGained & pack)
+{
+	newHorizonsHeroes::applyGainedLevel(gs.getHero(pack.hero), pack.gained);
+}
+
+void GameStatePackVisitor::visitHeroChoiceUpdate(HeroChoiceUpdate & pack)
+{
+	newHorizonsHeroes::applyChoiceUpdate(gs.getHero(pack.hero), pack);
+}
+
+void GameStatePackVisitor::visitHeroMasteryDialog(HeroMasteryDialog & pack)
+{
+	newHorizonsHeroes::openDerivedChoice(gs.getHero(pack.offer.hero), HeroChoiceKind::MASTERY, pack.queryID);
+}
+
+void GameStatePackVisitor::visitHeroCommandEnhancementDialog(HeroCommandEnhancementDialog & pack)
+{
+	newHorizonsHeroes::openDerivedChoice(gs.getHero(pack.offer.hero), HeroChoiceKind::COMMAND_ENHANCEMENT, pack.queryID);
 }
 
 void GameStatePackVisitor::visitHeroPerkChosen(HeroPerkChosen & pack)

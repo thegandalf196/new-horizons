@@ -77,6 +77,11 @@ public:
 	virtual void trade(const ObjectInstanceID marketId, EMarketMode mode, TradeItemSell id1, TradeItemBuy id2, ui32 val1, const CGHeroInstance * hero)=0; //mode==0: sell val1 units of id1 resource for id2 resiurce
 	virtual void trade(const ObjectInstanceID marketId, EMarketMode mode, const std::vector<TradeItemSell> & id1, const std::vector<TradeItemBuy> & id2, const std::vector<ui32> & val1, const CGHeroInstance * hero)=0;
 
+	/// Answers the open choice of one of the player's heroes; `id` is HeroChoice::id. Possible at any time:
+	/// an answer given during the player's battle is kept and applied after it. Returns request ID, or -1.
+	virtual int chooseForHero(ObjectInstanceID hero, QueryID id, int option) { return -1; }
+	/// The player closed the window without choosing. The choice stays with the hero.
+	virtual int postponeHeroChoice(ObjectInstanceID hero, QueryID id) { return -1; }
 	/// Returns request ID, or -1 without submission. No cancel/default choice.
 	virtual int chooseHeroMastery(ObjectInstanceID hero, QueryID queryID, uint64_t sequence, int choice) { return -1; }
 	virtual int chooseCommandEnhancement(ObjectInstanceID hero, QueryID queryID, int64_t milestone, int choice) { return -1; }

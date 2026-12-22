@@ -726,6 +726,7 @@ set(lib_MAIN_SRCS
 	callback/GameRandomizer.cpp
 	callback/GameRandomizerSecondarySkills.cpp
 	callback/GameRandomizerFourOffers.cpp
+	callback/HeroChoicePresentation.cpp
 	callback/HeroPrimaryGrowth.cpp
 	callback/MapInfoCallback.cpp
 	callback/EditorCallback.cpp
@@ -825,6 +826,7 @@ set(lib_MAIN_SRCS
 	entities/hero/NewHorizonsLegacyPerkOffers.h
 	mapObjects/RecruitmentBasketAdmission.cpp
 	mapObjects/RecruitmentBasketAdmission.h
+	entities/hero/HeroChoices.cpp
 	entities/hero/NewHorizonsFourOfferProgression.cpp
 	entities/hero/NewHorizonsFourOfferCandidates.cpp
 	entities/hero/NewHorizonsDefaultHeroRoster.cpp
@@ -1922,6 +1924,7 @@ set(lib_MAIN_HEADERS
 	callback/IGameInfoCallback.h
 	callback/IGameRandomizer.h
 	callback/GameRandomizer.h
+	callback/HeroChoicePresentation.h
 	callback/SkillOfferLayout.h
 	callback/MapInfoCallback.h
 	callback/EditorCallback.h
@@ -2150,6 +2153,7 @@ set(lib_MAIN_HEADERS
 	networkPacks/ElementalNexusPacks.h
 	networkPacks/NeutralArmyPacks.h
 	gameState/EstatesState.h
+	entities/hero/HeroChoices.h
 	entities/hero/NewHorizonsFourOfferProgression.h
 	mapObjects/Quest.h
 	mapObjects/CRewardableObject.h

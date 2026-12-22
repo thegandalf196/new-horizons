@@ -46,6 +46,8 @@ public:
 	void moveHero(const CGHeroInstance *h, const std::vector<int3> & path, bool transit, const EPathfindingLayer & layer) override;
 	void moveHero(const CGHeroInstance *h, const int3 & destination, bool transit, const EPathfindingLayer & layer = EPathfindingLayer::AUTO) override;
 	bool teleportHero(const CGHeroInstance *who, const CGTownInstance *where);
+	int chooseForHero(ObjectInstanceID hero, QueryID id, int option) override;
+	int postponeHeroChoice(ObjectInstanceID hero, QueryID id) override;
 	int chooseHeroMastery(ObjectInstanceID hero, QueryID queryID, uint64_t sequence, int choice) override;
 	int chooseCommandEnhancement(ObjectInstanceID hero, QueryID queryID, int64_t milestone, int choice) override;
 	int assignTownSteward(ObjectInstanceID town, ObjectInstanceID hero) override;

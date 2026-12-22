@@ -388,6 +388,8 @@ JsonNode CampaignState::crossoverSerialize(CGHeroInstance * hero) const
 		node["primaryGrowthRules"] = hero->primaryGrowthRules;
 	if(newHorizonsHeroes::usesRules(hero->capabilityRules))
 		node["capabilityRules"] = hero->capabilityRules;
+	if(!hero->getChoices().empty())
+		node["pendingChoices"] = hero->choicesToJson();
 	if(hero->getArmyCommandRules())
 		node["commandProgression"] = hero->commandProgressionToJson();
 	if(newHorizonsHeroes::usesRules(hero->masteryState.rules))
@@ -415,6 +417,7 @@ std::shared_ptr<CGHeroInstance> CampaignState::crossoverDeserialize(const JsonNo
 	hero->capabilityRules = newHorizonsHeroes::refreshResolvedCapabilityRules(node["capabilityRules"]);
 	newHorizonsHeroes::validateResolvedCapabilityRules(hero->capabilityRules);
 	hero->capabilityRulesCaptured = true;
+	hero->restoreChoices(node["pendingChoices"]);
 	hero->restoreCommandProgression(node["commandProgression"]);
 	hero->masteryState = newHorizonsHeroes::MasteryState::fromJson(node["masteryState"]);
 	hero->masteryRulesCaptured = true;

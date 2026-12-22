@@ -10,6 +10,7 @@
 #include "StdInc.h"
 #include "CCallback.h"
 
+#include "../CPlayerState.h"
 #include "../gameState/CGameState.h"
 #include "../mapObjects/CGHeroInstance.h"
 #include "../mapObjects/CGTownInstance.h"
@@ -48,13 +49,7 @@ int CCallback::chooseHeroMastery(ObjectInstanceID hero, QueryID queryID, uint64_
 	ASSERT_IF_CALLED_WITH_PLAYER
 	if(queryID == QueryID(-1) || hero.getNum() < 0 || sequence == 0 || choice < 0 || choice >= 3)
 		return -1;
-	HeroMasteryReply pack;
-	pack.qid = queryID;
-	pack.hero = hero;
-	pack.sequence = sequence;
-	pack.choice = choice;
-	pack.player = *getPlayerID();
-	return sendRequest(pack);
+	return chooseForHero(hero, queryID, choice);
 }
 
 int CCallback::chooseCommandEnhancement(ObjectInstanceID hero, QueryID queryID, int64_t milestone, int choice)
@@ -62,17 +57,38 @@ int CCallback::chooseCommandEnhancement(ObjectInstanceID hero, QueryID queryID, 
 	ASSERT_IF_CALLED_WITH_PLAYER
 	if(queryID < 0 || hero.getNum() < 0 || milestone < 6 || choice < 0 || choice >= 9)
 		return -1;
-	HeroCommandEnhancementReply pack;
-	pack.qid = queryID;
-	pack.hero = hero;
-	pack.milestone = milestone;
-	pack.choice = choice;
+	return chooseForHero(hero, queryID, choice);
+}
+
+int CCallback::chooseForHero(ObjectInstanceID hero, QueryID id, int option)
+{
+	ASSERT_IF_CALLED_WITH_PLAYER
+	HeroChoiceReply pack;
 	pack.player = *getPlayerID();
+	pack.hero = hero;
+	pack.id = id;
+	pack.option = option;
+	return sendRequest(pack);
+}
+
+int CCallback::postponeHeroChoice(ObjectInstanceID hero, QueryID id)
+{
+	ASSERT_IF_CALLED_WITH_PLAYER
+	HeroChoiceReply pack;
+	pack.player = *getPlayerID();
+	pack.hero = hero;
+	pack.id = id;
 	return sendRequest(pack);
 }
 
 int CCallback::selectionMade(int selection, QueryID queryID)
 {
+	// Choices of heroes share the numbers of the queries but not their stack.
+	if(const auto player = getPlayerID(); player && queryID.hasValue())
+		if(const auto * state = gameState().getPlayerState(*player))
+			for(const auto * hero : state->getHeroes())
+				if(hero->getChoices().isCurrent(queryID))
+					return chooseForHero(hero->id, queryID, selection);
 	return sendQueryReply(selection, queryID);
 }
 

@@ -11,6 +11,7 @@
 
 #include "../bonuses/BonusSerializationContext.h"
 #include "../pathfinder/NewHorizonsLighthouse.h"
+#include "../entities/hero/HeroChoices.h"
 #include "../entities/hero/NewHorizonsMasteryRules.h"
 #include "../entities/hero/NewHorizonsCommandOffer.h"
 #include "../entities/hero/NewHorizonsLegendaryReputation.h"
@@ -1823,6 +1824,8 @@ struct DLL_LINKAGE HeroLevelUp : public Query
 	bool perkOnly = false;
 	/// Re-expose a saved, already applied level offer without repeating growth.
 	bool restoredOffer = false;
+	/// The number from which the offer was drawn; a reroll draws from it as well.
+	int32_t offerSeed = 0;
 
 	void visitTyped(ICPackVisitor & visitor) override;
 
@@ -1844,6 +1847,53 @@ struct DLL_LINKAGE HeroLevelUp : public Query
 		h & primaryGains;
 		h & artilleryExpertBeforeGain;
 		h & logisticsExpertBeforeGain;
+		if(h.hasFeature(Handler::Version::NEW_HORIZONS_PENDING_HERO_CHOICES))
+			h & offerSeed;
+	}
+};
+
+/// A level gained while an earlier choice is still open: attributes now, its choice later.
+struct DLL_LINKAGE HeroLevelGained : public CPackForClient
+{
+	ObjectInstanceID hero;
+	GainedHeroLevel gained;
+
+	void visitTyped(ICPackVisitor & visitor) override;
+
+	template<typename Handler> void serialize(Handler & h)
+	{
+		h & hero;
+		h & gained;
+	}
+};
+
+/// Everything about a hero's pending choices that does not carry a new offer.
+struct DLL_LINKAGE HeroChoiceUpdate : public CPackForClient
+{
+	enum class Action : uint8_t
+	{
+		RESOLVED, ///< the current choice is made and leaves the queue
+		POSTPONED, ///< the player closed its window; it does not open by itself again
+		ANSWERED, ///< a valid answer waits until the player's battle is over
+		OWED_PERKS, ///< replaces the owed perk tiers
+		RENUMBERED ///< the current choice gets a number of this game
+	};
+
+	ObjectInstanceID hero;
+	Action action = Action::RESOLVED;
+	QueryID id = QueryID::NONE;
+	std::optional<HeroChoiceAnswer> answer;
+	std::vector<OwedPerkTier> owedPerks;
+
+	void visitTyped(ICPackVisitor & visitor) override;
+
+	template<typename Handler> void serialize(Handler & h)
+	{
+		h & hero;
+		h & action;
+		h & id;
+		h & answer;
+		h & owedPerks;
 	}
 };
 

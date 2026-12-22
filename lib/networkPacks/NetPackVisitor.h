@@ -124,6 +124,8 @@ public:
 	virtual void visitChangeObjectVisitors(ChangeObjectVisitors & pack) {}
 	virtual void visitChangeArtifactsCostume(ChangeArtifactsCostume & pack) {}
 	virtual void visitHeroLevelUp(HeroLevelUp & pack) {}
+	virtual void visitHeroLevelGained(HeroLevelGained & pack) {}
+	virtual void visitHeroChoiceUpdate(HeroChoiceUpdate & pack) {}
 	virtual void visitHeroPerkChosen(HeroPerkChosen & pack) {}
 	virtual void visitHeroMasteryOffer(HeroMasteryOffer & pack) {}
 	virtual void visitHeroMasteryDialog(HeroMasteryDialog & pack) {}
@@ -222,8 +224,7 @@ public:
 	virtual void visitHireHero(HireHero & pack) {}
 	virtual void visitBuildBoat(BuildBoat & pack) {}
 	virtual void visitQueryReply(QueryReply & pack) {}
-	virtual void visitHeroMasteryReply(HeroMasteryReply & pack) {}
-	virtual void visitHeroCommandEnhancementReply(HeroCommandEnhancementReply & pack) {}
+	virtual void visitHeroChoiceReply(HeroChoiceReply & pack) {}
 	virtual void visitMakeAction(MakeAction & pack) {}
 	virtual void visitDigWithHero(DigWithHero & pack) {}
 	virtual void visitCastAdvSpell(CastAdvSpell & pack) {}

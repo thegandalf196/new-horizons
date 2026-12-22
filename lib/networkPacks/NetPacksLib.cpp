@@ -417,11 +417,12 @@ void ChangeArtifactsCostume::visitTyped(ICPackVisitor & visitor)
 void HeroMasteryOffer::visitTyped(ICPackVisitor & visitor) { visitor.visitHeroMasteryOffer(*this); }
 void HeroMasteryDialog::visitTyped(ICPackVisitor & visitor) { visitor.visitHeroMasteryDialog(*this); }
 void HeroMasteryChosen::visitTyped(ICPackVisitor & visitor) { visitor.visitHeroMasteryChosen(*this); }
-void HeroMasteryReply::visitTyped(ICPackVisitor & visitor) { visitor.visitHeroMasteryReply(*this); }
+void HeroChoiceReply::visitTyped(ICPackVisitor & visitor) { visitor.visitHeroChoiceReply(*this); }
+void HeroLevelGained::visitTyped(ICPackVisitor & visitor) { visitor.visitHeroLevelGained(*this); }
+void HeroChoiceUpdate::visitTyped(ICPackVisitor & visitor) { visitor.visitHeroChoiceUpdate(*this); }
 void HeroCommandProgression::visitTyped(ICPackVisitor & visitor) { visitor.visitHeroCommandProgression(*this); }
 void HeroCommandEnhancementDialog::visitTyped(ICPackVisitor & visitor) { visitor.visitHeroCommandEnhancementDialog(*this); }
 void HeroCommandEnhancementChosen::visitTyped(ICPackVisitor & visitor) { visitor.visitHeroCommandEnhancementChosen(*this); }
-void HeroCommandEnhancementReply::visitTyped(ICPackVisitor & visitor) { visitor.visitHeroCommandEnhancementReply(*this); }
 void HeroPerkChosen::visitTyped(ICPackVisitor & visitor) { visitor.visitHeroPerkChosen(*this); }
 
 void HeroLevelUp::visitTyped(ICPackVisitor & visitor)

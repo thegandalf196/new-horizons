@@ -13,6 +13,7 @@
 #include "CRandomGenerator.h"
 #include "../battle/NewHorizonsHeroLuck.h"
 
+#include <functional>
 #include <optional>
 
 enum class EGameSettings;
@@ -74,8 +75,12 @@ class DLL_LINKAGE GameRandomizer final : public IGameRandomizer
 		{}
 
 		CRandomGenerator seed;
+		/// Draws the offer of one gained level while it is set; never saved.
+		std::optional<CRandomGenerator> offer;
 		int8_t magicSchoolCounter = 1;
 		int8_t wisdomCounter = 1;
+
+		CRandomGenerator & offerStream() { return offer ? *offer : seed; }
 
 		template<typename Handler>
 		void serialize(Handler & h)
@@ -117,6 +122,11 @@ public:
 	SecondarySkill rollSecondarySkillForLevelup(const CGHeroInstance * hero, const std::set<SecondarySkill> & candidates) override;
 	std::vector<SecondarySkill> rollSecondarySkills(const CGHeroInstance * hero) override;
 	newHorizonsHeroes::FourOfferProgressionOffer rollFourOfferProgression(const CGHeroInstance * hero) override;
+
+	/// Fixes what a level gained now will offer, whenever its choice is opened.
+	int32_t drawHeroOfferSeed(const CGHeroInstance * hero);
+	/// Every offer roll for this hero inside `generate` follows from the seed.
+	void withHeroOfferSeed(const CGHeroInstance * hero, int32_t offerSeed, const std::function<void()> & generate);
 
 	bool rollGoodMorale(ObjectInstanceID actor, int moraleValue);
 	bool rollBadMorale(ObjectInstanceID actor, int moraleValue);
