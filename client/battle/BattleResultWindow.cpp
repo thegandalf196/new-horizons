@@ -62,6 +62,8 @@ BattleResultWindow::BattleResultWindow(const BattleResult & br, CPlayerInterface
 		repeat->setBorderColor(Colors::METALLIC_GOLD);
 		labels.push_back(std::make_shared<CLabel>(232, 520, FONT_MEDIUM, ETextAlignment::CENTER, Colors::WHITE, LIBRARY->generaltexth->translate("vcmi.battleResultsWindow.applyResultsLabel")));
 	}
+	else
+		exit->assignedKey = EShortcut::GLOBAL_RETURN; // the only button: Escape presses it as well
 
 	if(br.winner == BattleSide::ATTACKER)
 	{

@@ -560,11 +560,15 @@ TeamAlignmentsWidget::TeamAlignmentsWidget(RandomMapTab & randomMapTab):
 			ENGINE->windows().popWindow(window);
 	});
 	
-	addCallback("cancel", [&](int)
+	const auto cancel = []()
 	{
 		for(auto & window : ENGINE->windows().findWindows<TeamAlignments>())
 			ENGINE->windows().popWindow(window);
-	});
+	};
+	addCallback("cancel", [cancel](int) { cancel(); });
+	// The layout comes from a mod, so Escape does not depend on its cancel button naming a hotkey
+	addUsedEvents(KEYBOARD);
+	addShortcut(EShortcut::GLOBAL_CANCEL, cancel);
 	
 	build(config);
 	

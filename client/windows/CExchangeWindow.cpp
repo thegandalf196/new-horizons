@@ -114,7 +114,7 @@ void CExchangeWindow::createArtifacts(int side, Point position)
 
 void CExchangeWindow::createQuitButton(Point position, QueryID queryID)
 {
-	quit = std::make_shared<CButton>(position, AnimationPath::builtin("IOKAY.DEF"), LIBRARY->generaltexth->zelp[600], std::bind(&CExchangeWindow::close, this), EShortcut::GLOBAL_ACCEPT);
+	quit = std::make_shared<CButton>(position, AnimationPath::builtin("IOKAY.DEF"), LIBRARY->generaltexth->zelp[600], std::bind(&CExchangeWindow::close, this), EShortcut::GLOBAL_RETURN);
 	if(queryID.getNum() > 0)
 		quit->addCallback([=](){ GAME->interface()->cb->selectionMade(0, queryID); });
 }

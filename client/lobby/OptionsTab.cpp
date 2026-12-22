@@ -338,7 +338,7 @@ std::string OptionsTab::CPlayerSettingsHelper::getDescription()
 OptionsTab::SelectionWindow::SelectionWindow(const PlayerColor & color, SelType _type, int sliderPos)
 	: CWindowObject(BORDERED), color(color)
 {
-	addUsedEvents(LCLICK | SHOW_POPUP);
+	addUsedEvents(LCLICK | SHOW_POPUP | KEYBOARD);
 
 	type = _type;
 
@@ -740,6 +740,12 @@ void OptionsTab::SelectionWindow::sliderMove(int slidPos)
 void OptionsTab::SelectionWindow::notFocusedClick()
 {
 	close();
+}
+
+void OptionsTab::SelectionWindow::keyPressed(EShortcut key)
+{
+	if(key == EShortcut::GLOBAL_CANCEL)
+		close();
 }
 
 void OptionsTab::SelectionWindow::clickReleased(const Point & cursorPosition)

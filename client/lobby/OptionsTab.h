@@ -169,6 +169,7 @@ private:
 		void sliderMove(int slidPos);
 
 		void notFocusedClick() override;
+		void keyPressed(EShortcut key) override;
 		void clickReleased(const Point & cursorPosition) override;
 		void showPopupWindow(const Point & cursorPosition) override;
 

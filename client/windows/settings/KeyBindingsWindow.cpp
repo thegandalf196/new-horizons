@@ -43,7 +43,7 @@ KeyBindingsWindow::KeyBindingsWindow()
 	buttonOk = std::make_shared<CButton>(Point(218, 404), AnimationPath::builtin("IOKAY"), CButton::tooltip(), [this](){
 		close();
 		ENGINE->shortcuts().reloadShortcuts();
-	}, EShortcut::GLOBAL_ACCEPT);
+	}, EShortcut::GLOBAL_RETURN);
 	labelTitle = std::make_shared<CLabel>(
 		pos.w / 2, 20, FONT_BIG, ETextAlignment::CENTER, Colors::YELLOW, MetaString::createFromTextID("vcmi.keyBindings.button.hover").toString(&GAME->translator())
 	);

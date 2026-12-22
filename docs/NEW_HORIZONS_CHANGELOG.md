@@ -9,6 +9,12 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 
 ## Unreleased
 
+- **Escape closes the windows that ignored it.** The hero exchange, garrison,
+  Hill Fort, University and House of Wisdom windows closed only with Enter or
+  the mouse. So did the statistics, battle log, key bindings and stack
+  experience windows, the battle result when it has only an OK button, and the
+  drop-down lists and the town, hero and bonus choices in the lobby. Windows
+  that need an answer, such as a level-up choice, still wait for one.
 - **Vanguard no longer crashes a battle in a later round.** When a hero's
   Vanguard lasted two or three rounds and that side then used another Order,
   such as Charge or Hold the Line, the battle could stop with an error as soon
