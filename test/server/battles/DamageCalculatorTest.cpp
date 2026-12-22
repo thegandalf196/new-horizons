@@ -82,7 +82,7 @@ constexpr int expert = 3;
 /// directly, so that a failure points at the calculator rather than at whatever produced the bonus.
 class DamageCalculatorTestBase : public BattleTestFixture
 {
-	LeadershipMode damageLeadership = leadershipModes::DEFAULT;
+	std::optional<LeadershipMode> damageLeadership;
 
 public:
 	// two free hexes in the middle of the field, and the hex on the far side of the defender, for
@@ -98,8 +98,8 @@ public:
 
 	void configureWorldInitialization(StartInfo & info, GameRandomizer &) const override
 	{
-		if(damageLeadership != leadershipModes::DEFAULT)
-			info.extraOptionsInfo.leadershipMode = damageLeadership;
+		if(damageLeadership)
+			info.extraOptionsInfo.leadershipMode = *damageLeadership;
 	}
 
 	void startDamageBattle(LeadershipMode mode)

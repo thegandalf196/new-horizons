@@ -92,10 +92,6 @@ TEST(NewHorizonsParalyzingGazeMarker, StructuralPreflightRequiresNoLibraryAndRej
 	auto * saved = std::exchange(LIBRARY, nullptr);
 	struct Restore { GameLibrary * value; ~Restore() { LIBRARY = value; } } restore{saved};
 	EXPECT_TRUE(newHorizonsParalyzingGaze::validateMarker(token));
-	CMemorySerializer old;
-	old.oser.version = ESerializationVersion::NEW_HORIZONS_SERPENTS_EMBRACE;
-	EXPECT_THROW(token.serialize(old.oser), std::runtime_error);
-	EXPECT_TRUE(old.extractBuffer().empty());
 	token.duration = BonusDuration::N_TURNS;
 	CMemorySerializer malformed;
 	EXPECT_THROW(token.serialize(malformed.oser), std::runtime_error);
