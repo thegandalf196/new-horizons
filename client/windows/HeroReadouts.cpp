@@ -63,7 +63,7 @@ Cell primary(const CGHeroInstance & hero, int skill, bool withGrowth)
 		// Only games started before 0.95.0-beta.1 saved Skill rolls.
 		if(!hero.getPrimaryGrowthRules()["extraGrowth"].Vector().empty())
 			result.help += " and extra Skill rolls";
-		result.help += ". Open Hero development for actual last-level gains.";
+		result.help += ".";
 	}
 	return result;
 }

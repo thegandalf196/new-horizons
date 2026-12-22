@@ -15,11 +15,9 @@ std::string siege(const CGHeroInstance & hero, const std::optional<newHorizonsHe
 	if(!capabilities)
 		return result + "No saved siege capability rules for this hero.";
 	if(hero.getCapabilityRules()["rulesetVersion"].Integer() >= 3)
-		return result + "War Machines rank: " + std::to_string(capabilities->warMachinesRank)
-			+ ". Open Hero development for saved damage/control details.";
+		return result + "War Machines rank: " + std::to_string(capabilities->warMachinesRank) + ".";
 	return result + "Skill ranks: Artillery " + std::to_string(capabilities->artilleryRank) + ", Ballistics "
-		+ std::to_string(capabilities->ballisticsRank) + ", First Aid " + std::to_string(capabilities->firstAidRank)
-		+ ". Open Hero development for saved damage/control details.";
+		+ std::to_string(capabilities->ballisticsRank) + ", First Aid " + std::to_string(capabilities->firstAidRank) + ".";
 }
 
 std::string supply(const CGHeroInstance & hero, const std::optional<newHorizonsHeroes::SiegeCapabilities> & capabilities)
