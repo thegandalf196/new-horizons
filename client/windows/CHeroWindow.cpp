@@ -34,6 +34,7 @@
 #include "../gui/Shortcut.h"
 #include "../gui/WindowHandler.h"
 #include "../widgets/GraphicalPrimitiveCanvas.h"
+#include "../widgets/HeroChoiceMarker.h"
 #include "../widgets/Images.h"
 #include "../widgets/MiscWidgets.h"
 #include "../widgets/CComponent.h"
@@ -213,8 +214,11 @@ void CHeroWindow::refreshHero(bool refreshArtifactInteraction)
 	portraitArea->hoverText = curHero->getObjectName().toString(&GAME->translator());
 	if(titleElided)
 		portraitArea->hoverText += " / " + fullTitle;
+	portraitArea->hoverText = HeroChoiceMarker::describe(portraitArea->hoverText, *curHero);
 	portraitArea->text = GAME->translator().translate(curHero->getBiographyTextID());
 	portraitImage->setFrame(curHero->getIconIndex());
+	choiceMarker->setHero(curHero);
+	choiceMarker->moveTo(portraitImage->pos.bottomRight() - choiceMarker->pos.dimensions());
 
 	refreshGarrisonAndArtifacts();
 	refreshPrimarySkills();

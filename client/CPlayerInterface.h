@@ -93,6 +93,12 @@ public: // TODO: make private
 	void queueCommandEnhancement(CommandEnhancementOfferView offer, QueryID query,
 		std::function<int(int)> submit);
 	void commandProgressionChanged(ObjectInstanceID hero) override;
+	void heroChoicePending(const CGHeroInstance * hero) override;
+	void heroChoicesChanged(const CGHeroInstance * hero) override;
+	/// Opens the hero's oldest unanswered choice on the player's demand.
+	void openHeroChoice(const CGHeroInstance * hero);
+	/// Closes the window of an open choice. It does not open by itself again.
+	void postponeHeroChoice(QueryID id);
 	std::unique_ptr<ArtifactsUIController> artifactController;
 	std::shared_ptr<Environment> env;
 
@@ -301,6 +307,12 @@ private:
 
 	void heroKilled(const CGHeroInstance* hero);
 	void closeActiveLevelUpDialog();
+	bool canShowHeroChoice() const;
+	void showNewHeroChoice();
+	/// Takes the window away without an answer and without recording that the player declined.
+	void withdrawHeroChoice(QueryID id);
+	void withdrawHeroChoices();
+	void closeWithdrawnHeroChoice();
 	void levelUpRequestApplied(uint32_t requestID, bool success);
 	void levelUpQueryResolved(QueryID queryID);
 	bool drainFourOfferLevelDialogs();

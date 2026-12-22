@@ -16,6 +16,7 @@
 #include "../lib/callback/CGameInterface.h"
 #include "../lib/networkPacks/PacksForClient.h"
 #include "../lib/gameState/CGameState.h"
+#include "../lib/mapObjects/CGHeroInstance.h"
 
 namespace
 {
@@ -30,6 +31,31 @@ void notifyCommandProgression(CClient & client, ObjectInstanceID hero)
 		entry.second->commandProgressionChanged(hero);
 	}
 }
+
+void notifyHeroChoice(CClient & client, ObjectInstanceID id, bool ask)
+{
+	const auto * hero = client.gameInfo().getHero(id);
+	const auto receiver = hero ? client.playerint.find(hero->getOwner()) : client.playerint.end();
+	if(receiver == client.playerint.end())
+		return;
+	if(ask)
+		receiver->second->heroChoicePending(hero);
+	else
+		receiver->second->heroChoicesChanged(hero);
+}
+}
+
+void ApplyClientNetPackVisitor::visitHeroLevelGained(HeroLevelGained & pack)
+{
+	notifyHeroChoice(cl, pack.hero, false);
+}
+
+void ApplyClientNetPackVisitor::visitHeroChoiceUpdate(HeroChoiceUpdate & pack)
+{
+	if(pack.action == HeroChoiceUpdate::Action::POSTPONED)
+		return; // Nothing on the screen depends on it.
+	notifyHeroChoice(cl, pack.hero, pack.action == HeroChoiceUpdate::Action::RENUMBERED
+		|| pack.action == HeroChoiceUpdate::Action::ANSWERED);
 }
 
 void ApplyClientNetPackVisitor::visitHeroPerkChosen(HeroPerkChosen & pack)
@@ -44,9 +70,7 @@ void ApplyClientNetPackVisitor::visitHeroCommandProgression(HeroCommandProgressi
 
 void ApplyClientNetPackVisitor::visitHeroCommandEnhancementDialog(HeroCommandEnhancementDialog & pack)
 {
-	const auto playerInterface = cl.playerint.find(pack.offer.player);
-	if(playerInterface != cl.playerint.end())
-		playerInterface->second->heroGotCommandEnhancement(pack.offer, pack.queryID);
+	notifyHeroChoice(cl, pack.offer.hero, true);
 }
 
 void ApplyClientNetPackVisitor::visitHeroCommandEnhancementChosen(HeroCommandEnhancementChosen & pack)
@@ -65,9 +89,7 @@ void ApplyClientNetPackVisitor::visitHeroMasteryOffer(HeroMasteryOffer & pack)
 
 void ApplyClientNetPackVisitor::visitHeroMasteryDialog(HeroMasteryDialog & pack)
 {
-	const auto playerInterface = cl.playerint.find(pack.offer.player);
-	if(playerInterface != cl.playerint.end())
-		playerInterface->second->heroGotMastery(pack.offer, pack.queryID);
+	notifyHeroChoice(cl, pack.offer.hero, true);
 }
 
 void ApplyClientNetPackVisitor::visitHeroMasteryChosen(HeroMasteryChosen & pack)

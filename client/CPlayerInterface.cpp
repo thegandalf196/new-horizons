@@ -235,6 +235,7 @@ void CPlayerInterface::playerEndsTurn(PlayerColor player)
 		makingTurn = false;
 		delayQueuedDialogsUntilInputSettles = false;
 		levelUpChainPendingContinuation = false;
+		withdrawHeroChoices();
 		closeAllDialogs();
 
 		// remove all pending dialogs that do not expect query answer
@@ -654,6 +655,7 @@ void CPlayerInterface::battleStart(const BattleID & battleID, const CCreatureSet
 		prepareAutoFightingAI(battleID, army1, army2, tile, hero1, hero2, side, automatic);
 	}
 	neutralFightChoice.reset();
+	withdrawHeroChoices();
 
 	waitForAllDialogs();
 
@@ -1369,12 +1371,12 @@ void CPlayerInterface::requestRealized( PackageApplied *pa )
 	// in-flight failure. A successful ACK never closes an enhancement query.
 	for(const auto & window : ENGINE->windows().findWindows<CommandEnhancementWindow>())
 		window->requestApplied(pa->requestID, pa->result);
-	if(pa->packType == CTypeList::getInstance().getTypeID<QueryReply>(nullptr))
+	if(pa->packType == CTypeList::getInstance().getTypeID<HeroChoiceReply>(nullptr))
+	{
 		levelUpRequestApplied(pa->requestID, pa->result);
-
-	if(pa->packType == CTypeList::getInstance().getTypeID<HeroMasteryReply>(nullptr))
 		for(const auto & window : ENGINE->windows().findWindows<HeroMasteryWindow>())
 			window->requestApplied(pa->requestID, pa->result);
+	}
 
 	if(pa->packType == CTypeList::getInstance().getTypeID<MoveHero>(nullptr))
 		movementController->onMoveHeroApplied();
@@ -1621,6 +1623,9 @@ void CPlayerInterface::update()
 	if(!GAME->server().client || !GAME->server().client->pollInitialAutofight())
 		return;
 	tryShowNextPendingDialog();
+	if(!delayQueuedDialogsUntilInputSettles)
+		closeWithdrawnHeroChoice();
+	showNewHeroChoice();
 }
 
 void CPlayerInterface::endNetwork()

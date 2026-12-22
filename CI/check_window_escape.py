@@ -39,9 +39,6 @@ DELEGATES = {
 
 # Windows that Escape deliberately leaves open.
 REVIEWED = {
-    "CLevelWindow": "mandatory level-up choice; the server waits for the answer",
-    "HeroMasteryWindow": "mandatory mastery choice; the server waits for the answer",
-    "CommandEnhancementWindow": "mandatory Command enhancement choice; the server waits for the answer",
     "KeyBindingsEditWindow": "records the next key pressed, and Escape is a key that can be assigned",
     "CHighScoreInputScreen": "any key, Escape included, continues to the name entry",
     "CMenuScreen": "main menu page; its Back and Quit entries have their own shortcuts, which include Escape",

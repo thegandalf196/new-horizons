@@ -10,7 +10,9 @@
 #include "StdInc.h"
 #include "CommandEnhancementWindow.h"
 #include "CommandPresentation.h"
+#include "../CPlayerInterface.h"
 #include "../GameEngine.h"
+#include "../GameInstance.h"
 #include "../gui/WindowHandler.h"
 #include "../gui/Shortcut.h"
 #include "../render/Colors.h"
@@ -25,7 +27,7 @@
 CommandEnhancementWindow::CommandEnhancementWindow(CommandEnhancementOfferView savedOffer,
 	QueryID query, std::function<int(int)> callback)
 	: CWindowObject(BORDERED, ImagePath::builtin("newHorizonsOrdersBackground.png")),
-	offer(std::move(savedOffer)), state(query.getNum()), submit(std::move(callback))
+	offer(std::move(savedOffer)), state(query.getNum()), choice(query), submit(std::move(callback))
 {
 	if(query < 0 || offer.hero == ObjectInstanceID::NONE || !offer.acquisitionLevel || offer.milestone < 6 || !submit
 		|| offer.recipient != newHorizonsHeroes::commandMilestoneRecipient(offer.milestone))
@@ -75,6 +77,9 @@ CommandEnhancementWindow::CommandEnhancementWindow(CommandEnhancementOfferView s
 			LIBRARY->generaltexth->translate("new-horizons.command.selector.confirm.help")),
 		confirmChoice, EShortcut::GLOBAL_ACCEPT);
 	confirm->setTextOverlay(LIBRARY->generaltexth->translate("new-horizons.command.selector.confirm"), FONT_SMALL, Colors::YELLOW);
+	later = std::make_shared<CButton>(Point(564, 452), AnimationPath::builtin("ICANCEL"),
+		CButton::tooltip(GAME->translator().translate("new-horizons.heroChoice.later"), GAME->translator().translate("new-horizons.heroChoice.later.help")),
+		[this] { GAME->interface()->postponeHeroChoice(choice); }, EShortcut::GLOBAL_CANCEL);
 	refreshControls();
 	updateShadow();
 	center();
@@ -92,6 +97,7 @@ void CommandEnhancementWindow::refreshControls()
 		choices[index]->block(state.isWaiting());
 	}
 	confirm->block(state.isWaiting() || state.selected() < 0);
+	later->block(state.isWaiting());
 }
 
 void CommandEnhancementWindow::select(int index)

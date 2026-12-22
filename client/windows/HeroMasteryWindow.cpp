@@ -22,7 +22,7 @@
 #include "../widgets/TextControls.h"
 
 HeroMasteryWindow::HeroMasteryWindow(const newHorizonsHeroes::MasteryOffer & savedOffer, QueryID queryID, std::function<int(int)> callback)
-	: CWindowObject(BORDERED), offer(savedOffer), state(queryID.getNum()), submit(std::move(callback))
+	: CWindowObject(BORDERED), offer(savedOffer), state(queryID.getNum()), submit(std::move(callback)), query(queryID)
 {
 	OBJECT_CONSTRUCTION;
 	pos = Rect(0, 0, 700, 470);
@@ -49,9 +49,12 @@ HeroMasteryWindow::HeroMasteryWindow(const newHorizonsHeroes::MasteryOffer & sav
 		choices[i]->setHoverable(true);
 	}
 	status = std::make_shared<CLabel>(350, 388, FONT_SMALL, ETextAlignment::CENTER, Colors::WHITE, "Choose explicitly using a button or keys 1, 2, 3.", 656);
-	confirm = std::make_shared<CButton>(Point(255, 414), AnimationPath::builtin("settingsWindow/button190"), CButton::tooltip("Confirm mastery", "Send the selected offered choice for authoritative validation. No cancellation or automatic choice."), [this] { confirmSelection(); }, EShortcut::GLOBAL_ACCEPT);
+	confirm = std::make_shared<CButton>(Point(255, 414), AnimationPath::builtin("settingsWindow/button190"), CButton::tooltip("Confirm mastery", "Send the selected offered choice for authoritative validation."), [this] { confirmSelection(); }, EShortcut::GLOBAL_ACCEPT);
 	confirm->setTextOverlay("Confirm mastery", FONT_SMALL, Colors::YELLOW);
 	confirm->setHoverable(true);
+	later = std::make_shared<CButton>(Point(614, 414), AnimationPath::builtin("ICANCEL"),
+		CButton::tooltip(GAME->translator().translate("new-horizons.heroChoice.later"), GAME->translator().translate("new-horizons.heroChoice.later.help")),
+		[this] { GAME->interface()->postponeHeroChoice(query); }, EShortcut::GLOBAL_CANCEL);
 	refreshControls();
 	updateShadow();
 	center();
@@ -67,6 +70,7 @@ void HeroMasteryWindow::refreshControls()
 		choices[i]->block(state.isWaiting());
 	}
 	confirm->block(state.isWaiting() || state.selected() < 0);
+	later->block(state.isWaiting());
 }
 
 void HeroMasteryWindow::select(int index)

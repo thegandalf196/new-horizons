@@ -13,6 +13,7 @@
 #include "../../lib/filesystem/ResourcePath.h"
 #include "../widgets/MiscWidgets.h"
 #include "CWindowObject.h"
+#include "HeroChoiceWindow.h"
 #include "CreatureBonusStatusPresentation.h"
 #include "CreatureStatLayout.h"
 
@@ -61,7 +62,7 @@ public:
 	void show(Canvas &to) override;
 };
 
-class CStackWindow : public CWindowObject
+class CStackWindow : public CWindowObject, public IHeroChoiceWindow
 {
 	using BonusInfo = creatureBonusStatusPresentation::Row;
 
@@ -284,6 +285,9 @@ public:
 	CStackWindow(const CCommanderInstance * commander, std::vector<ui32> &skills, std::function<void(ui32)> callback);
 	void updateCommanderLevelUpData(const CCommanderInstance * commander, std::vector<ui32> & skills, const std::function<void(ui32)> & callback);
 	void setCloseOnSelection(bool value);
+	void setChoiceID(QueryID id) { choice = id; }
+	QueryID choiceID() const override { return choice; }
+	void withdraw() override { CWindowObject::close(); }
 	bool isCommanderLevelUpDialog() const;
 	void close() override;
 
@@ -291,6 +295,8 @@ public:
 	~CStackWindow();
 
 private:
+	/// The hero choice that this window asks for, if it is a level-up dialog.
+	QueryID choice = QueryID::NONE;
 	bool closeOnSelection = true;
 	bool selectionSubmitted = false;
 };

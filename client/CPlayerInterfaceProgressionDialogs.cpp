@@ -55,6 +55,7 @@ void CPlayerInterface::commanderGotLevel(const CCommanderInstance * commander, s
 		closeActiveLevelUpDialog();
 		auto levelWindow = std::make_shared<CStackWindow>(commander, skills, callback);
 		levelWindow->setCloseOnSelection(queryID < 0);
+		levelWindow->setChoiceID(queryID);
 		ENGINE->windows().pushWindow(levelWindow);
 	};
 	createAndQueueDialog(PendingDialog::Type::Blocking, std::move(showCallback), queryID);

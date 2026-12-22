@@ -675,6 +675,14 @@ void ApplyClientNetPackVisitor::visitHeroLevelUp(HeroLevelUp & pack)
 {
 	const CGHeroInstance * hero = cl.gameInfo().getHero(pack.heroId);
 	assert(hero);
+	if(!pack.queryID.hasValue())
+		return;
+	if(pack.replacesQueryID == QueryID::NONE || pack.restoredOffer)
+	{
+		callOnlyThatInterface(cl, pack.player, &CGameInterface::heroChoicePending, hero);
+		return;
+	}
+	// Another card in the window that is open, or in the controller's record of the offer.
 	if(newHorizonsHeroes::usesFourOfferProgression(hero->getPerkState().getRules()))
 	{
 		callOnlyThatInterface(cl, pack.player, &CGameInterface::heroGotFourOfferLevel, hero, pack.primskill, pack.fourOffers,
@@ -689,10 +697,8 @@ void ApplyClientNetPackVisitor::visitCommanderLevelUp(CommanderLevelUp & pack)
 {
 	const CGHeroInstance * hero = cl.gameInfo().getHero(pack.heroId);
 	assert(hero);
-	const auto & commander = hero->getCommander();
-	assert(commander);
-	assert(commander->getArmy()); //is it possible for Commander to exist beyond armed instance?
-	callOnlyThatInterface(cl, pack.player, &CGameInterface::commanderGotLevel, commander, pack.skills, pack.queryID);
+	if(pack.queryID.hasValue())
+		callOnlyThatInterface(cl, pack.player, &CGameInterface::heroChoicePending, hero);
 }
 
 void ApplyClientNetPackVisitor::visitBlockingDialog(BlockingDialog & pack)

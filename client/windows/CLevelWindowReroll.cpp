@@ -38,6 +38,8 @@ void CLevelWindow::refreshRerollControls()
 		button->block(waiting || !rerollAvailable || index >= skills.size());
 	if(ok)
 		ok->block(waiting);
+	if(later)
+		later->block(waiting);
 	if(buttonLeft)
 		buttonLeft->block(waiting);
 	if(buttonRight)

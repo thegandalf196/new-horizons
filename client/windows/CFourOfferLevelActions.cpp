@@ -124,10 +124,12 @@ void CFourOfferLevelWindow::refreshControls()
 		perkBox->setInputEnabled(!blocked);
 	if(confirm)
 		confirm->block(blocked || (!legalReplies.empty() && !(openGroup ? selectedPerk.has_value() : selectedSlot.has_value())));
+	// Escape leaves a perk group first, then the window.
 	back->setEnabled(openGroup.has_value());
+	later->setEnabled(!openGroup);
 	const bool paged = openGroup && perkGroups[*openGroup].size() > 4;
 	previousPage->setEnabled(paged);
 	nextPage->setEnabled(paged);
-	for(const auto & button : {back, previousPage, nextPage})
+	for(const auto & button : {back, later, previousPage, nextPage})
 		button->block(blocked);
 }

@@ -10,6 +10,7 @@
 #pragma once
 
 #include "CWindowObject.h"
+#include "HeroChoiceWindow.h"
 #include "CommandEnhancementDialogState.h"
 #include "../../lib/entities/hero/NewHorizonsCommandRules.h"
 #include <array>
@@ -34,14 +35,16 @@ struct CommandEnhancementOfferView
 	std::array<Option, 9> options;
 };
 
-/// Mandatory Command award selector, separate from ordinary Skill/perk advancement.
-class CommandEnhancementWindow : public CWindowObject
+/// Command award selector, separate from ordinary Skill/perk advancement.
+class CommandEnhancementWindow : public CWindowObject, public IHeroChoiceWindow
 {
 	CommandEnhancementOfferView offer;
 	CommandEnhancementDialogState state;
+	QueryID choice;
 	std::function<int(int)> submit;
 	std::array<std::shared_ptr<CButton>, 9> choices;
 	std::shared_ptr<CButton> confirm;
+	std::shared_ptr<CButton> later;
 	std::shared_ptr<CLabel> status;
 	std::vector<std::shared_ptr<CIntObject>> elements;
 	void select(int index);
@@ -55,5 +58,7 @@ public:
 	ObjectInstanceID heroID() const { return offer.hero; }
 	bool matchesQuery(QueryID query) const { return state.matchesQuery(query.getNum()); }
 	void keyPressed(EShortcut key) override;
+	QueryID choiceID() const override { return choice; }
+	void withdraw() override { CWindowObject::close(); }
 	void close() override;
 };

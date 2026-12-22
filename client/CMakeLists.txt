@@ -225,6 +225,7 @@ set(vcmiclientcommon_SRCS
 	widgets/CTextInput.cpp
 	widgets/GraphicalPrimitiveCanvas.cpp
 	widgets/Images.cpp
+	widgets/HeroChoiceMarker.cpp
 	widgets/MiscWidgets.cpp
 	widgets/BattleMoraleLuckBox.cpp
 	widgets/CreaturePic.cpp
@@ -378,6 +379,7 @@ set(vcmiclientcommon_SRCS
 	ClientRequestSubmission.cpp
 	InitialAutofightTask.cpp
 	battle/BattleWindowAutofight.cpp
+	CPlayerInterfaceHeroChoice.cpp
 	CPlayerInterfaceLevelUp.cpp
 	EstatesNetPacks.cpp
 	widgets/GarrisonBulkTransfer.cpp
@@ -676,6 +678,7 @@ set(vcmiclientcommon_HEADERS
 	widgets/GraphicalPrimitiveCanvas.h
 	widgets/Images.h
 	widgets/CreaturePreviewFit.h
+	widgets/HeroChoiceMarker.h
 	widgets/MiscWidgets.h
 	widgets/NewHorizonsMoraleLuckPresentation.h
 	widgets/CViewport.h
@@ -796,6 +799,7 @@ set(vcmiclientcommon_HEADERS
 	windows/CreaturePurchaseCard.h
 	windows/GUIClasses.h
 	windows/CLevelWindow.h
+	windows/HeroChoiceWindow.h
 	windows/CFourOfferLevelWindow.h
 	windows/LevelUpChoiceCards.h
 	windows/NewHorizonsMusterUI.h

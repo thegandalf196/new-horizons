@@ -16,6 +16,7 @@
 #include <vcmi/FactionMember.h>
 
 class CGHeroInstance;
+class HeroChoiceMarker;
 
 class CButton;
 class CHeroWindow;
@@ -59,6 +60,7 @@ class CHeroWindow : public CStatusbarWindow, public IGarrisonHolder, public CWin
 	std::shared_ptr<LRClickableAreaWText> portraitArea;
 	std::shared_ptr<LRClickableArea>     portraitWikiArea;
 	std::shared_ptr<CAnimImage> portraitImage;
+	std::shared_ptr<HeroChoiceMarker> choiceMarker;
 
 	std::vector<std::shared_ptr<LRClickableAreaWTextComp>> primSkillAreas;
 	std::vector<std::shared_ptr<CAnimImage>> primSkillImages;

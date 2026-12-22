@@ -96,6 +96,9 @@ void CFourOfferLevelWindow::createControls()
 	back = std::make_shared<CButton>(Point(184, y), AnimationPath::builtin("settingsWindow/button80"),
 		CButton::tooltip("Back", "Return to the same four offers without spending this advancement."), [this] { showOffers(); }, EShortcut::GLOBAL_CANCEL);
 	back->setTextOverlay("Back", FONT_SMALL, Colors::YELLOW);
+	later = std::make_shared<CButton>(Point(552, y), AnimationPath::builtin("ICANCEL"),
+		CButton::tooltip(GAME->translator().translate("new-horizons.heroChoice.later"), GAME->translator().translate("new-horizons.heroChoice.later.help")),
+		[this] { GAME->interface()->postponeHeroChoice(query); }, EShortcut::GLOBAL_CANCEL);
 	previousPage = std::make_shared<CButton>(Point(24, y), AnimationPath::builtin("HSBTNS3"),
 		CButton::tooltip("Previous perks", "Inspect the previous page of eligible perks."), [this] { changePage(-1); }, EShortcut::MOVE_LEFT);
 	nextPage = std::make_shared<CButton>(Point(66, y), AnimationPath::builtin("HSBTNS5"),
