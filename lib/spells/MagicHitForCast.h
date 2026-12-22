@@ -59,7 +59,8 @@ DLL_LINKAGE std::optional<MagicHitRecord> magicHitForShare(const CBattleInfoCall
 	const battle::Unit & target);
 
 /// The Runic return of damage a stack's Magic Resistance kept out of a spell:
-/// origin REFLECTED, no penetration, never grounded. The receiver's own Magic
+/// origin REFLECTED, no penetration, never grounded here: RunicReturn leaves out
+/// a receiver the cast itself could not hurt. The receiver's own Magic
 /// Resistance reduces it.
 DLL_LINKAGE std::optional<MagicHitRecord> magicHitForReturn(const CBattleInfoCallback & battle, const CSpell & spell,
 	const battle::Unit & target);

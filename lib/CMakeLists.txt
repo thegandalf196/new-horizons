@@ -1162,12 +1162,10 @@ set(lib_MAIN_SRCS
 	spells/BattleSpellMechanics.cpp
 	spells/BattleSpellTargetProtection.cpp
 	spells/BattleSpellMirror.cpp
-	spells/BattleSpellRunicReflection.cpp
 	spells/NewHorizonsRunicReflection.cpp
 	spells/MirrorScales.cpp
 	spells/SpellHitNotes.cpp
 	spells/RunicReturn.cpp
-	spells/RunicCreatureCaster.cpp
 	spells/BonusCaster.cpp
 	spells/IncomingSpellDamage.cpp
 	spells/ElementalResistanceRows.cpp
@@ -2409,7 +2407,6 @@ set(lib_MAIN_HEADERS
 	spells/RunicReturn.h
 	spells/ResistanceSample.h
 	spells/SpellBonusProvenance.h
-	spells/RunicCreatureCaster.h
 	spells/ObstacleCasterProxy.h
 	spells/Problem.h
 	spells/ProxyCaster.h

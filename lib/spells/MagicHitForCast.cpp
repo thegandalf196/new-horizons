@@ -93,15 +93,6 @@ std::optional<MagicHitRecord> magicHitFor(const CBattleInfoCallback & battle, co
 std::optional<MagicHitRecord> magicHitFor(const CBattleInfoCallback & battle, const CSpell & spell,
 	const spells::Mechanics & mechanics, const battle::Unit & target)
 {
-	if(mechanics.isRunicReflectionShare())
-	{
-		auto hit = magicHitBasisOf(battle, spell, target);
-		if(!hit)
-			return std::nullopt;
-		hit->origin = MagicOrigin::REFLECTED;
-		hit->penetrationOfTheHitBasisPoints = 0;
-		return resolveMagicHit(battle.getBattle()->getMagicRules(), *hit);
-	}
 	const auto * caster = mechanics.caster;
 	const auto mode = mechanics.isGenuineHeroCast() ? spells::Mode::HERO
 		: mechanics.isMagicMirror() ? spells::Mode::MAGIC_MIRROR

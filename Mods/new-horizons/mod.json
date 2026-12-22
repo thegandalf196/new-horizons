@@ -16164,7 +16164,6 @@
 		"new-horizons.command.placement.skeletonTransformer": "The resulting Skeletons cannot all be placed in legal army slots. Free a suitable unlocked slot or change the selected creatures.",
 		"new-horizons.command.order.cost": "Issue this Order using the normal Hero Action. No Mana or consumable Command is spent.",
 		"new-horizons.command.authority.offers": "Authority is available to Might and Magic heroes. Its class offer weight follows physical attribute growth.",
-		"new-horizons.combat.runicEndurance.reflected": "Runic Endurance reflects part of the spell.",
 		"new-horizons.combat.runicEndurance.returned": "Runic Endurance: %s return %d damage to %s.",
 		"new-horizons.combat.dreadCavalry.skip": "Skip charge",
 		"new-horizons.combat.dreadCavalry.skip.help": "Decline the optional Dread Cavalry charge without defending. Any existing Pursuit movement remains.",

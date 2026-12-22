@@ -108,7 +108,6 @@ std::pair<int64_t, int64_t> Damage::collateral(const nativeEvents::Context & con
 	}
 	if(mechanics->wouldResist(recipient))
 	{
-		mechanics->recordResistanceDamageShare(this, recipient, spill);
 		blocked();
 		return {};
 	}
@@ -172,14 +171,14 @@ void Damage::apply(ServerCallback * server, const Mechanics * mechanics, const T
 		infernoSpellSpecialties::applyFireballRider(*server, *mechanics, *unit);
 		if(runicReturn)
 			newHorizonsRunicReturn::deal(context, *mechanics, *unit, *runicReturn);
-		if(!indirect && mechanics->isGenuineHeroCast() && !mechanics->isRunicReflectionShare())
+		if(!indirect && mechanics->isGenuineHeroCast())
 			server->recordMetamagicOverflowPrimary(witness);
 		if(mechanics->getSpell()->isMagical() && !indirect)
 		{
 			if(const auto * current = context.battle.battleGetUnitByID(id)) nativeEvents::clearFrozen(context, *current);
 			implosionPull(context, *mechanics, id, origin);
 		}
-		const auto extra = parameters["handOfFate"].Bool() && !mechanics->isRunicReflectionShare()
+		const auto extra = parameters["handOfFate"].Bool()
 			? collateral(context, mechanics, unit, damage) : std::pair<int64_t, int64_t>{};
 		if(!describeChanges) continue;
 		if(damage == 0 && extra.first == 0)

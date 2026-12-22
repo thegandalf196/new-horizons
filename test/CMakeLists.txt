@@ -637,7 +637,7 @@ set(test_SRCS
 		server/battles/NewHorizonsPassiveSpecialtyTest.cpp
 		server/battles/NewHorizonsSpecialtyProcTest.cpp
 		server/battles/NewHorizonsAttackControllerTest.cpp
-		spells/NewHorizonsRunicReflectionTest.cpp
+		spells/ResistanceSampleTest.cpp
 		server/battles/NewHorizonsRunicReflectionCombatTest.cpp
 		server/battles/NewHorizonsRunicPairedReflectionTest.cpp
 		server/battles/NewHorizonsRunicCasterLifetimeTest.cpp

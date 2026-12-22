@@ -304,7 +304,7 @@ TEST_F(NewHorizonsBattlefieldMasteryTest, DefendAddsFourDefenseBesideTheRankRedu
 	advanceUntilActive(defended);
 	EXPECT_FALSE(defended->battlecraftDefendMasteryDoubled);
 	EXPECT_FALSE(defended->defended());
-	EXPECT_EQ(newHorizonsBattlecraft::defendReductionPercent(attackerSideHero, defended), 20)
+	EXPECT_EQ(newHorizonsBattlecraft::defendReductionPercent(attackerSideHero), 20)
 		<< "At the next queue activation, only the rank bonus and Entrench remain";
 }
 

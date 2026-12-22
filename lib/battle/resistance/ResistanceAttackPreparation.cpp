@@ -137,8 +137,7 @@ void prepareAttackFacts(const CBattleInfoCallback & battle, const BattleAttackIn
 		&& hero->getSkillSpecialtyCoreBonusPercent(SecondarySkill(SecondarySkill::ARMORER)) > 0;
 	if(payload.battlecraftDefendReductionPercent > 0)
 	{
-		// The rank value without a stack is the value before Battlefield Mastery.
-		facts.battlecraftDefendPercent = resistanceFactValue(newHorizonsBattlecraft::defendReductionPercent(hero, nullptr));
+		facts.battlecraftDefendPercent = resistanceFactValue(newHorizonsBattlecraft::defendReductionPercent(hero));
 		const auto * stack = dynamic_cast<const battle::CUnitState *>(attack.defender);
 		if(stack && stack->holding() && stack->battlecraftDefendMasteryDoubled)
 			facts.masteryDefense = MASTERY_DEFENSE;

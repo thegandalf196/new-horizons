@@ -25,7 +25,6 @@ void markRecipients(ServerCallback & server, const CBattleInfoCallback & battle,
 	const auto * state = battle.getBattle();
 	const auto side = mechanics.getEffectCasterSide();
 	if((side != BattleSide::ATTACKER && side != BattleSide::DEFENDER) || percent <= 0 || !hero || !state || !mechanics.isGenuineHeroCast()
-		|| mechanics.isRunicReflectionShare()
 		|| state->getSideHero(mechanics.getEffectCasterSide()) != hero)
 		return;
 	const auto & schools = state->getMagicRules()["spells"][mechanics.getSpell()->getJsonKey()]["schools"].Vector();

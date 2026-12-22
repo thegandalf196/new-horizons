@@ -35,7 +35,6 @@ class Pandemonium final : public Damage
 		return result;
 	}
 public:
-	ResistanceShareKind resistanceShareKind() const override { return ResistanceShareKind::Pandemonium; }
 	ForecastImplementation forecastImplementation(const Mechanics *) const override { return ForecastImplementation::UNKNOWN; }
 	bool applicableGeneral(Problem & problem, const Mechanics * mechanics) const override
 	{ return !mechanics->getPandemoniumTargets().empty() || status::reject(mechanics, &problem); }
@@ -95,7 +94,6 @@ class NaturesWrath final : public Damage
 	int64_t healing(const Mechanics * mechanics, const battle::Unit * unit, size_t index) const
 	{ return mechanics->applySpellBonus(mechanics->getNaturesWrathHopPower(static_cast<int32_t>(index)), unit); }
 public:
-	ResistanceShareKind resistanceShareKind() const override { return ResistanceShareKind::NaturesWrath; }
 	ForecastImplementation forecastImplementation(const Mechanics *) const override { return ForecastImplementation::UNKNOWN; }
 	bool applicableGeneral(Problem & problem, const Mechanics * mechanics) const override
 	{ return !mechanics->battle()->battleGetUnitsIf(valid).empty() || status::reject(mechanics, &problem); }

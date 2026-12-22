@@ -40,7 +40,7 @@ std::optional<Pending> prepare(const spells::Mechanics & cast, const battle::Uni
 	const auto * battle = cast.battle();
 	const auto * state = battle ? battle->getBattle() : nullptr;
 	if(dealt <= 0 || !state || !resistance::rulesActive(state->getMagicRules()) || !magicalSpellOf(cast)
-		|| cast.isRunicReflectionShare() || bearer.valOfBonuses(BonusType::NATIVE_RESISTANCE_REFLECTION) <= 0)
+		|| bearer.valOfBonuses(BonusType::NATIVE_RESISTANCE_REFLECTION) <= 0)
 		return std::nullopt;
 	// Only what an enemy's spell does to the bearer comes back.
 	if(battle->battleGetOwner(&bearer) == battle->sideToPlayer(cast.getEffectCasterSide()))

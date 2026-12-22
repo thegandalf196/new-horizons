@@ -1056,7 +1056,7 @@ void BaseMechanics::registerOverwhelmingFormulaCast(ServerCallback * server)
 
 bool BaseMechanics::carriesOverwhelmingFormula() const
 {
-	if(!overwhelmingFormulaEligible || !isGenuineHeroCast() || isRunicReflectionShare() || !cb || !cb->getBattle())
+	if(!overwhelmingFormulaEligible || !isGenuineHeroCast() || !cb || !cb->getBattle())
 		return false;
 	const auto & state = cb->getBattle()->getOverwhelmingFormulaState(casterSide);
 	return overwhelmingFormulaToken != 0 ? state.canPenetrate(overwhelmingFormulaToken) : state.canNextCastPenetrate();

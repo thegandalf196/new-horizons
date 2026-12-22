@@ -307,7 +307,6 @@ TEST_F(ResistanceProducersTest, AMirrorCopyIsTheHeroSpellOfItsLevelWithoutThePer
 
 	const auto mirrored = heroCast(arrow, spells::Mode::MAGIC_MIRROR);
 	ASSERT_TRUE(mirrored->isMagicMirror());
-	ASSERT_FALSE(mirrored->isRunicReflectionShare());
 	const auto copy = resistance::magicHitFor(*battle(), *arrow, *mirrored, *target);
 	ASSERT_TRUE(copy.has_value());
 	EXPECT_EQ(copy->hit.origin, resistance::MagicOrigin::HERO_SPELL);
@@ -321,32 +320,6 @@ TEST_F(ResistanceProducersTest, AMirrorCopyIsTheHeroSpellOfItsLevelWithoutThePer
 	ground();
 	EXPECT_TRUE(resistance::magicHitFor(*battle(), *arrow, *mirrored, *target)->grounded);
 	EXPECT_EQ(mirrored->adjustRecipientDamage(target, 1000), 0);
-}
-
-TEST_F(ResistanceProducersTest, ARunicShareIsReturnedDamageAndMeetsOnlyMagicResistance)
-{
-	ASSERT_NO_FATAL_FAILURE(arena());
-	ASSERT_NO_FATAL_FAILURE(learn(attackerSideHero, "new-horizons:spellcraft", {"new-horizons:spellcraft.spellPenetration"}));
-	const auto * arrow = spell("core:magicArrow");
-	const auto own = heroCast(arrow);
-	// The share comes back to a stack of the hero who cast the spell.
-	const auto share = own->runicReflectionView();
-	ASSERT_NE(share, nullptr);
-	ASSERT_TRUE(share->isRunicReflectionShare());
-	const auto open = share->adjustRecipientDamage(ours, 1000);
-	ASSERT_GT(open, 0);
-	give(ours, BonusType::RESISTANCE, 4000, resistance::subtypeFor(resistance::Kind::MAGIC));
-	give(ours, BonusType::SPELL_GROUNDING, 5);
-	const auto record = resistance::magicHitFor(*battle(), *arrow, *share, *ours);
-	ASSERT_TRUE(record.has_value());
-	EXPECT_EQ(record->hit.origin, resistance::MagicOrigin::REFLECTED);
-	EXPECT_EQ(record->hit.dealer, nullptr);
-	EXPECT_EQ(record->hit.penetrationOfTheHitBasisPoints, 0);
-	EXPECT_FALSE(record->grounded);
-	EXPECT_EQ(record->usedBasisPoints, 4000);
-	EXPECT_EQ(share->adjustRecipientDamage(ours, 1000), resistance::applyToDamage(open, 4000));
-	// The hero's own cast at the same stack is grounded: the share is not that cast.
-	EXPECT_TRUE(resistance::magicHitFor(*battle(), *arrow, *own, *ours)->grounded);
 }
 
 TEST_F(ResistanceProducersTest, TheForecastTheCopyOfTheAIAndTheRealCastAgreeBehindMagicResistance)
@@ -409,19 +382,6 @@ TEST_F(ResistanceProducersTest, TheReadoutsShowTheMagicResistanceAHitMeets)
 	EXPECT_EQ(spells::spellMagicalProtectionBasisPoints(*battle(), *target), std::optional<int>(5000));
 }
 
-
-TEST_F(ResistanceProducersTest, ARunicShareOnTheMainPathIsReturnedDamageToo)
-{
-	ASSERT_NO_FATAL_FAILURE(arena());
-	// The path a Life Drain share takes: the effect asks the mechanics for its value.
-	const auto share = heroCast(spell("core:magicArrow"))->runicReflectionView();
-	ASSERT_NE(share, nullptr);
-	const auto open = share->adjustEffectValue(ours);
-	ASSERT_GT(open, 0);
-	give(ours, BonusType::RESISTANCE, 4000, resistance::subtypeFor(resistance::Kind::MAGIC));
-	give(ours, BonusType::SPELL_GROUNDING, 5);
-	EXPECT_EQ(share->adjustEffectValue(ours), resistance::applyToDamage(open, 4000));
-}
 
 TEST_F(ResistanceProducersTest, TheFrostMantleCloakRecordsTheHeroWhoseCastLeftIt)
 {

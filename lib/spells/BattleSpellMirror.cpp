@@ -211,8 +211,6 @@ bool BattleSpellMechanics::usesCompoundMirror() const
 
 bool BattleSpellMechanics::ownerMatches(const battle::Unit * unit, bool sameOwner) const
 {
-	if(applyingRunicShare)
-		return unit && ((battle()->battleGetOwner(unit) == battle()->sideToPlayer(effectiveCasterSide())) == sameOwner);
 	if(usesCompoundMirror())
 		return unit && ((battle()->battleGetOwner(unit) == getCasterColor()) == sameOwner);
 	return BaseMechanics::ownerMatches(unit, sameOwner);
@@ -297,7 +295,6 @@ bool BattleSpellMechanics::prepareCompoundMirror(ServerCallback * server, Battle
 		if(damageResisted)
 		{
 			sc.resistedCres.insert(damageTarget->unitId());
-			recordResistanceShares(effectsToApply);
 			for(auto & effect : effectsToApply)
 				vstd::erase_if(effect.second, [damageTarget](const Destination & destination)
 				{
@@ -323,7 +320,7 @@ bool BattleSpellMechanics::isReflected(ServerCallback * server, const battle::Un
 		return false;
 	const std::vector<int> directSpellRange = { 0 };
 	bool isDirectSpell = !isMassive() && owner -> getLevelInfo(getRangeLevel()).range == directSpellRange;
-	bool spellIsReflectable = isDirectSpell && !applyingRunicShare
+	bool spellIsReflectable = isDirectSpell
 		&& (mode == Mode::HERO || mode == Mode::MAGIC_MIRROR) && isNegativeSpell();
 	bool targetCanReflectSpell = spellIsReflectable && unit->getAllBonuses(Selector::type()(BonusType::MAGIC_MIRROR))->size()>0;
 	const bool friendlyBlink = owner->getJsonKey() == newHorizonsBlink::SPELL_ID && unit->unitSide() == casterSide;
