@@ -93,7 +93,9 @@ void CPathfinder::calculatePaths(std::optional<int3> stopAt)
 		if(hlp->hero)
 			source.updateInfo(hlp, gameInfo);
 
+		hlp->beginExpansion(source.node);
 		expandNeighbours(neighbourNodes, hlp, turn, movement, cost);
+		hlp->endExpansion();
 
 		//just add all passable teleport exits
 		hlp = config->getOrCreatePathfinderHelper(source, gameInfo);
@@ -106,8 +108,8 @@ void CPathfinder::calculatePaths(std::optional<int3> stopAt)
 
 		auto teleportationNodes = config->nodeStorage->calculateTeleportations(source, config.get(), hlp);
 		const auto * sourceTown = dynamic_cast<const CGTownInstance *>(source.nodeObject);
-		const bool newHorizonsCastleGate = newHorizonsMagic::rulesActive(gameInfo.getMagicRules())
-			&& sourceTown && newHorizonsTownGate::connects(*sourceTown);
+		const bool newHorizonsCastleGate = sourceTown && newHorizonsMagic::rulesActive(gameInfo.getMagicRules())
+			&& newHorizonsTownGate::connects(*sourceTown);
 		for(CGPathNode * teleportNode : teleportationNodes)
 		{
 			if(teleportNode->locked)

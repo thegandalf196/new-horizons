@@ -90,11 +90,6 @@ int TurnInfo::getMovePointsLimitAir() const
 	return movePointsLimitAir;
 }
 
-bool TurnInfo::usesNewHorizonsMovement() const
-{
-	return target->usesNewHorizonsMovement();
-}
-
 void TurnInfo::initializeMovementLimits(TurnInfoCache * sharedCache, const int turn, const CSelector & daySelector)
 {
 	// Airship movement has its own unchanged limit and no land/sea modifiers.
@@ -143,7 +138,7 @@ TurnInfo::TurnInfo(TurnInfoCache * sharedCache, const CGHeroInstance * target, i
 	, noterrainPenalty(LIBRARY->terrainTypeHandler->size())
 {
 	CSelector daySelector = Selector::days(Turn);
-	const bool newHorizonsMovement = target->usesNewHorizonsMovement();
+	newHorizonsMovement = target->usesNewHorizonsMovement();
 	newHorizonsPathfinding = newHorizonsMovement
 		&& target->hasActivePerk("new-horizons:logistics", "new-horizons:logistics.pathfinding");
 	newHorizonsNavigation = newHorizonsMovement

@@ -275,6 +275,12 @@ struct DLL_LINKAGE CDestinationNodeInfo : public PathNodeInfo
 	bool isGuardianTile;
 	bool lighthouseDeparture = false;
 
+	/// The step's price as the preparation rule worked it out, for the day and movement it holds for.
+	struct Step
+	{
+		int cost = 0, turn = -1, movement = -1;
+	} step;
+
 	CDestinationNodeInfo();
 
 	void setNode(const IGameInfoCallback & gameInfo, CGPathNode * n) override;

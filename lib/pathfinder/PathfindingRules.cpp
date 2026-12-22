@@ -41,6 +41,7 @@ void MovementPreparationRule::process(
 	}
 
 	const int stepCost = pathfinderHelper->getMovementCost(source, destination, destination.movementLeft);
+	destination.step = {stepCost, destination.turn, destination.movementLeft};
 	if(destination.movementLeft < stepCost)
 	{
 		if(!pathfinderHelper->passOneTurnLimitCheck(source)
@@ -82,7 +83,9 @@ void MovementCostRule::process(
 	destination.lighthouseDeparture = sourceDeparture || newDeparture;
 	const int sourceLayerMaxMovePoints = pathfinderHelper->getMaxMovePoints(source.node->layer, sourceDeparture);
 
-	int moveCostPoints = pathfinderHelper->getMovementCost(source, destination, currentMovePointsLeft);
+	const bool priced = destination.step.turn == currentTurnsUsed && destination.step.movement == currentMovePointsLeft;
+	const int moveCostPoints = priced ? destination.step.cost
+		: pathfinderHelper->getMovementCost(source, destination, currentMovePointsLeft);
 	float destinationCost = currentCost;
 	int destTurnsUsed = currentTurnsUsed;
 	int destMovePointsLeft = currentMovePointsLeft;

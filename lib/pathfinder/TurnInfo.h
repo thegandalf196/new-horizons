@@ -66,6 +66,7 @@ private:
 	bool waterWalkingTest;
 	bool flyingMovementTest;
 	bool freeShipBoardingTest;
+	bool newHorizonsMovement;
 	bool newHorizonsPathfinding;
 	bool newHorizonsNavigation;
 	bool newHorizonsRapidEmbarkation;
@@ -87,7 +88,7 @@ public:
 	int getMovePointsLimitWater() const;
 	int getLighthouseSeaMovePoints() const { return lighthouseSeaMovePoints; }
 	int getMovePointsLimitAir() const;
-	bool usesNewHorizonsMovement() const;
+	bool usesNewHorizonsMovement() const { return newHorizonsMovement; }
 	bool hasNewHorizonsPathfinding() const { return newHorizonsPathfinding; }
 	bool hasNewHorizonsNavigation() const { return newHorizonsNavigation; }
 	bool hasNewHorizonsRapidEmbarkation() const { return newHorizonsRapidEmbarkation; }

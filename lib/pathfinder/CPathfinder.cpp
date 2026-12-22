@@ -57,7 +57,41 @@ bool CPathfinderHelper::canMoveFromNode(const PathNodeInfo & source) const
 	return true;
 }
 
+void CPathfinderHelper::beginExpansion(const CGPathNode * node)
+{
+	expandedNode = node;
+	expandedNeighbours.reset();
+}
+
+void CPathfinderHelper::endExpansion()
+{
+	beginExpansion(nullptr);
+}
+
 void CPathfinderHelper::calculateNeighbourTiles(NeighbourTilesVector & result, const PathNodeInfo & source) const
+{
+	if(!expandedNode || source.node != expandedNode)
+	{
+		findNeighbourTiles(result, source);
+		return;
+	}
+	if(!expandedNeighbours)
+		findNeighbourTiles(expandedNeighbours.emplace(), source);
+	result = *expandedNeighbours;
+}
+
+bool CPathfinderHelper::isTileGuarded(const int3 & tile) const
+{
+	const auto size = gameInfo.getMapSize();
+	if(guardedTiles.empty())
+		guardedTiles.resize(static_cast<size_t>(size.x) * size.y * size.z, Guarded::UNKNOWN);
+	auto & known = guardedTiles[(static_cast<size_t>(tile.z) * size.y + tile.y) * size.x + tile.x];
+	if(known == Guarded::UNKNOWN)
+		known = gameInfo.getGuardingCreatures(tile, hero).empty() ? Guarded::NO : Guarded::YES;
+	return known == Guarded::YES;
+}
+
+void CPathfinderHelper::findNeighbourTiles(NeighbourTilesVector & result, const PathNodeInfo & source) const
 {
 	result.clear();
 
@@ -480,10 +514,10 @@ void CPathfinderHelper::getNeighbours(
 	for(const auto & dir : dirs)
 	{
 		const int3 destCoord = srcCoord + dir;
-		if(!gameInfo.isInTheMap(destCoord))
+		const TerrainTile * destTile = gameInfo.getTileUnchecked(destCoord);
+		if(!destTile)
 			continue;
 
-		const TerrainTile * destTile = gameInfo.getTile(destCoord);
 		const TerrainType * destTerrain = destTile->getTerrain();
 		if(!destTerrain->isPassable())
 			continue;
