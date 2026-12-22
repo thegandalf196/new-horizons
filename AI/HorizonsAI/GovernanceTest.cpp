@@ -9,6 +9,7 @@
 #include "../../lib/GameSettings.h"
 #include "../../lib/callback/CCallback.h"
 #include "../../lib/callback/IClient.h"
+#include "../../lib/CPlayerState.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
 #include "../../lib/mapObjects/CGTownInstance.h"
 #include "../../lib/mapObjects/EstatesStewardship.h"
