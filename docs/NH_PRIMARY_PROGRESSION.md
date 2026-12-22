@@ -34,8 +34,9 @@ Do not add current progression or extra-roll policies to historical absent rules
 during reload, campaign crossover or fixture setup. Preserve the serialized
 randomizer and authoritative level-up order; a selected perk must not retroactively
 change a roll taken from the pre-offer view. Every gained level rolls its
-attributes at once, before any of the waiting choices: a Skill rank chosen for an
-earlier level counts from the next level gained.
+attributes at once, before any of the waiting choices. In a game started before
+0.95.0-beta.1, which still rolls for Skills, a Skill rank chosen for an earlier
+level therefore counts from the next level gained.
 
 Class IDs and displayed names are different concerns: Tower core:alchemist is
 Battle Mage, Stronghold core:battlemage is Shaman, Conflux core:planeswalker
