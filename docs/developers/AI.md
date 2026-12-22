@@ -48,9 +48,30 @@ Two headless benchmarks measure the controllers against the older ones. Record b
 - **Battles.** [`headless_duel.py`](../../tools/tests/headless_duel.py) plays one battle-only map with `--battle-ai` per side. A suite plays every position and seed twice with the controllers' sides exchanged. Most positions are decided by the armies, so compare the surviving-value margin and the positions lost from both sides, not only the win count.
 - **Campaigns.** [`ai_campaign_match.py`](../../tools/tests/ai_campaign_match.py) plays an AI-only match on a real map with `--ai` and `--battle-ai` per colour, up to a fixed day. The server logs one `Standing` line per player and day (towns, heroes, army strength, best hero level, experience, income), and the driver sums the last standing per adventure controller. Play each map and seed twice with the seats exchanged. The headless client ends a test game when red wins or loses.
 
-- **Scorecard.** [`adventure_ai_scorecard.py`](../../tools/tests/adventure_ai_scorecard.py) reads the client logs of headless games and prints, for a chosen day, towns, heroes, hero level, experience, army, income and explored share, the time each turn took with and without its battles, the battles by opponent (neutral guard, hero, town) and every hero lost with the day and what beat it. It reads only lines the engine writes for every seat: `Standing`, the turn hand-overs, and the headless `Battle N side ...` lines. So it scores `HorizonsAI`, another controller or a person the same way. For `HorizonsAI` seats it adds, from that controller's own log lines, mines, idle hero-turns with their reasons, days on which a seat moved nobody, gold left at the end of the turn by week, and projected against actual losses.
+- **Scorecard.** [`adventure_ai_scorecard.py`](../../tools/tests/adventure_ai_scorecard.py) reads the client logs of headless games and prints, for a chosen day, towns, heroes, hero level, experience, army, income and explored share, the time each turn took with and without its battles, the battles by opponent (neutral guard, hero, town) and every hero lost with the day and what beat it. It reads only lines the engine writes for every seat: `Standing`, the turn hand-overs, and the headless `Battle N side ...` lines. So it scores `HorizonsAI`, another controller or a person the same way. For `HorizonsAI` seats it adds, from that controller's own log lines, mines, idle hero-turns with their reasons, days on which a seat moved nobody, gold left at the end of the turn by week, and projected against actual losses. With `--seats` it prints one line per player from the engine's lines alone, including mines, gold and movement used.
 
 The driver's `--trace` option logs the adventure decisions and every request.
+
+### Letting another program play a seat
+
+`AI/BridgeAI` is a development tool: a seat whose adventure decisions come from another program, for example a script or a language model, so that the computer players can be measured against other play. Its battles are fought by `HorizonsBattleAI`. It is compiled only with `-DENABLE_BRIDGE_AI=ON`, only on Linux, and the release archiver refuses a library that contains it.
+
+[`seat_bridge.py`](../../tools/tests/seat_bridge.py) starts a headless game with the bridge as red and owns the connection to it:
+
+    seat_bridge.py run --out RUN --snapshot BUILD --assets ORIGINAL_DATA --days 28 &
+    seat_client.py RUN/seat status
+    seat_client.py RUN/seat ask paths hero=12
+    seat_client.py RUN/seat do move hero=12 object=340 fight=true
+    seat_client.py RUN/seat do end_turn
+
+- **What the player sees.** `RUN/seat` holds only the socket and the transcript. An observation contains what the interface would show that player: explored land, count bands instead of exact numbers, no level of a rival hero. `RUN/private` holds the logs of all seats and must stay out of the player's reach. All reads that depend on visibility are in `AI/BridgeAI/Observation.cpp`; keep them there.
+- **Protocol.** One JSON object per line over a local socket. The game sends `hello`, then a `decision` for each turn or question, with the full observation once a day and otherwise a merge patch (RFC 7396). The controller sends `{"id":N,"cmd":...}` to act or `{"id":N,"ask":...}` to look something up. `seat_client.py SEAT help` lists both with their fields.
+- **Refusals.** `bridge` means the request was malformed or not legal for this seat, `not_sent` that the game's callback declined it, and `server` that the server refused it. After the first two the same decision stays open.
+- **Limits.** A decision that takes too long gets the default answer or ends the turn. So do ten refusals in a row and too many commands in one turn. If the controller is lost, the game stops, or with `--on-lost end_turn` the seat only ends its turns. `run.json` marks a game in which the bridge decided anything as not valid.
+- **Replay.** `seat_bridge.py replay --of RUN` sends the recorded requests again and stops at the first observation whose hash differs.
+- **Not covered.** Retreat and surrender, universities, artifact markets, artifact assembly and the spells that show the world map.
+
+[`seat_reference.py`](../../tools/tests/seat_reference.py) plays the seat with a simple greedy player or a seeded random one.
 
 ### Controller selection
 
