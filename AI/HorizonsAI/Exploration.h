@@ -8,14 +8,13 @@
 #pragma once
 
 #include "AdventurePlanner.h"
+#include <functional>
 #include "../../lib/pathfinder/CGPathNode.h"
 
 class CGObjectInstance;
 
 namespace horizons
 {
-inline constexpr double marchRadius = 9;
-
 struct Frontier
 {
 	Destination goal;
@@ -27,5 +26,5 @@ bool routeAllowed(const CGPath & path, const HeroCampaign & campaign);
 bool unexploredGate(const CGObjectInstance & obj, CCallback & cb, const CGHeroInstance & hero, const HeroCampaign & campaign);
 std::optional<Advance> activateCurrentGate(CCallback & cb, const CGHeroInstance & hero, const HeroCampaign & campaign);
 std::optional<Frontier> exploreFrontiers(CCallback & cb, const CGHeroInstance & hero,
-	const CPathsInfo & paths, const HeroCampaign & campaign, const std::vector<int3> & enemies);
+	const CPathsInfo & paths, const HeroCampaign & campaign, const std::function<bool(const CGPath &)> & endangered);
 }

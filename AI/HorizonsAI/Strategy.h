@@ -2,6 +2,8 @@
 #pragma once
 #include "../../lib/int3.h"
 #include "../../lib/constants/EntityIdentifiers.h"
+#include "Regions.h"
+#include "Threats.h"
 #include <map>
 #include <optional>
 #include <string>
@@ -19,7 +21,7 @@ bool governorAtHome(const CGHeroInstance & hero);
 /// Something the player as a whole wants, whichever hero carries it out.
 struct Goal
 {
-	enum class Kind { OPEN_BLOCKER, TAKE_TOWN };
+	enum class Kind { OPEN_BLOCKER, TAKE_TOWN, HOLD_TOWN };
 	enum class Status
 	{
 		ACCEPTED,       ///< the strongest hero has the power it requires
@@ -61,8 +63,12 @@ class DLL_LINKAGE Strategy
 {
 public:
 	void reconsider(CCallback & cb);
+	/// Looks at the enemy armies again when one appeared, moved or vanished or a town's garrison changed.
+	void watch(CCallback & cb);
+	const Threats & threats() const { return danger; }
 	/// Most valuable first.
 	const std::vector<Goal> & goals() const { return wanted; }
+	/// The goal that sends a hero to this object from outside: a blocker or a foreign town.
 	const Goal * goalFor(ObjectInstanceID target) const;
 	/// Whether this hero alone has the power an unlocked goal requires.
 	static bool within(const Goal & goal, double power);
@@ -83,9 +89,13 @@ private:
 	std::map<ObjectInstanceID,Refusal> refused;
 	std::map<int,double> keys;
 	std::optional<Gathering> gather;
+	KnownMap known{int3(0, 0, 0)};
+	Threats danger;
+	std::vector<int64_t> enemies, towns; ///< what the threats were last worked out for
 	int reported = 0; ///< day on which the refused goals were last written to the log
 
 	void remember(CCallback & cb);
+	void planDefence(CCallback & cb);
 	void planGathering(CCallback & cb);
 };
 }

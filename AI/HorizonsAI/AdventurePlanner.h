@@ -15,6 +15,7 @@ class CArmedInstance;
 namespace horizons
 {
 class Strategy;
+class Threats;
 struct Destination
 {
 	ObjectInstanceID object = ObjectInstanceID::NONE;
@@ -38,17 +39,19 @@ struct Advance
 	std::optional<int3> teleportExit;
 	bool activateTeleport = false;
 	SpellID spell = SpellID::NONE;
+	bool handover = false; ///< to an own hero, to give it this army
 };
 DLL_LINKAGE std::optional<Advance> planAdventure(CCallback & cb, const CGHeroInstance & hero, const HeroCampaign & campaign,
 	const Strategy & strategy);
 /// The same against goals worked out for this call alone.
 DLL_LINKAGE std::optional<Advance> planAdventure(CCallback & cb, const CGHeroInstance & hero, const HeroCampaign & campaign);
-/// Whether the hero stands in an own town a visible enemy army could take.
-bool holdsThreatenedTown(CCallback & cb, const CGHeroInstance & hero);
+/// Whether the hero stands in an own town a visible enemy army could take, and staying helps: with it
+/// the town holds, or it is the last one.
+bool holdsThreatenedTown(CCallback & cb, const CGHeroInstance & hero, const Strategy & strategy);
 /// Today's leg of the walk to another hero of the same player, for a meeting the planner itself did not choose.
 /// `worth` is what the meeting yields, on the scale of the planner's rewards.
 DLL_LINKAGE std::optional<Advance> planRendezvous(CCallback & cb, const CGHeroInstance & hero, const CGHeroInstance & other,
-	const HeroCampaign & campaign, double worth = 1);
+	const HeroCampaign & campaign, const Threats & threats, double worth = 1);
 /// Multiplier on an enemy hero's visible army: its level stands in for its hidden skills.
 DLL_LINKAGE double enemyHeroFactor(int level);
 /// Value of beating an enemy hero or taking an enemy town that fields `defeatedStrength`.
@@ -59,7 +62,9 @@ DLL_LINKAGE bool canSwapGarrisonHero(CCallback & cb, const CGTownInstance & town
 /// strength, so every town gets a hero to lead its troops. POWER_FIRST: no hero found anything to do
 /// either, so even the gold kept for the next hall buys troops.
 enum class Spending { GROWTH, POWER, POWER_FIRST };
-DLL_LINKAGE bool developTowns(CCallback & cb, std::set<std::pair<ObjectInstanceID,int>> & attempts, Spending spending = Spending::GROWTH);
+/// `besieged` towns spend on troops first, whatever is being saved for.
+DLL_LINKAGE bool developTowns(CCallback & cb, std::set<std::pair<ObjectInstanceID,int>> & attempts, Spending spending = Spending::GROWTH,
+	const std::set<ObjectInstanceID> & besieged = {});
 double reinforcementValue(CCallback & cb, const CGDwelling & dwelling, const CGHeroInstance & hero);
 bool recruitAt(CCallback & cb, const CGDwelling & dwelling, const CArmedInstance & army,
 	std::set<std::pair<ObjectInstanceID,int>> & attempts, int selectedRow = -1, int reserve = 0);

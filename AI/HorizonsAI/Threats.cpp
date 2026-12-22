@@ -1,0 +1,221 @@
+/* Part of New Horizons. GPL-2.0-or-later; see license.txt. */
+#include "StdInc.h"
+#include "Threats.h"
+#include "GuardForecast.h"
+#include "Regions.h"
+#include "../../lib/callback/CCallback.h"
+#include "../../lib/mapObjects/CGHeroInstance.h"
+#include "../../lib/mapObjects/CGTownInstance.h"
+#include "../../lib/pathfinder/NewHorizonsMovement.h"
+#include <queue>
+
+namespace horizons
+{
+namespace
+{
+/// An enemy's own movement is hidden. It is taken for a hero without travel skills: the daily
+/// allowance every hero has, and one point for each level after the first.
+int assumedMarch(int level)
+{
+	return newHorizonsMovement::BASE_DAILY_MOVEMENT + std::max(0, level - 1);
+}
+
+int days(const int3 & from, const int3 & to)
+{
+	const int straight = std::max(std::abs(from.x - to.x), std::abs(from.y - to.y));
+	return straight * newHorizonsMovement::ORTHOGONAL_STEP_COST / newHorizonsMovement::BASE_DAILY_MOVEMENT;
+}
+
+std::vector<const CGHeroInstance *> visibleEnemies(CCallback & cb)
+{
+	std::vector<const CGHeroInstance *> result;
+	for(const auto * object : cb.getAllVisitableObjs())
+		if(object->ID == Obj::HERO && cb.isVisible(object->visitablePos()) && object->getOwner().isValidPlayer()
+			&& cb.getPlayerRelations(object->getOwner(), *cb.getPlayerID()) == PlayerRelations::ENEMIES)
+			result.push_back(static_cast<const CGHeroInstance *>(object));
+	return result;
+}
+}
+
+std::vector<int> marchCosts(const KnownMap & known, const int3 & from, int movement)
+{
+	std::vector<int> best(known.tiles.size(), beyondReach);
+	if(!known.contains(from))
+		return best;
+	std::vector<bool> closed(known.tiles.size());
+	for(const auto & blocker : known.blockers)
+		for(const auto & tile : blocker.tiles)
+			closed[known.index(tile)] = true;
+	std::multimap<size_t,int3> exits;
+	for(const auto & [entrance, exit] : known.passages)
+		exits.emplace(known.index(entrance), exit);
+	using Step = std::pair<int,size_t>;
+	std::priority_queue<Step,std::vector<Step>,std::greater<>> pending;
+	const auto arrive = [&](const int3 & tile, int spent)
+	{
+		if(!known.contains(tile) || spent > movement)
+			return;
+		const size_t index = known.index(tile);
+		if(known.tiles[index] != KnownMap::Tile::OPEN || closed[index] || spent >= best[index])
+			return;
+		best[index] = spent;
+		pending.emplace(spent, index);
+	};
+	best[known.index(from)] = 0;
+	pending.emplace(0, known.index(from));
+	while(!pending.empty())
+	{
+		const auto [spent, index] = pending.top();
+		pending.pop();
+		if(spent != best[index])
+			continue;
+		const int3 here(static_cast<int>(index % known.size.x), static_cast<int>(index / known.size.x % known.size.y),
+			static_cast<int>(index / known.size.x / known.size.y));
+		for(auto [exit, end] = exits.equal_range(index); exit != end; ++exit)
+			arrive(exit->second, spent);
+		const auto ground = known.ground[index];
+		for(int dx = -1; dx <= 1; ++dx)
+			for(int dy = -1; dy <= 1; ++dy)
+			{
+				const int3 next(here.x + dx, here.y + dy, here.z);
+				if((!dx && !dy) || !known.contains(next))
+					continue;
+				const bool road = ground == KnownMap::Ground::ROAD && known.ground[known.index(next)] == KnownMap::Ground::ROAD;
+				arrive(next, spent + newHorizonsMovement::stepCost(dx && dy, ground != KnownMap::Ground::ROUGH
+					&& ground != KnownMap::Ground::SAND, ground == KnownMap::Ground::SAND, road));
+			}
+	}
+	return best;
+}
+
+size_t Threats::index(const int3 & tile) const
+{
+	return (static_cast<size_t>(tile.z) * size.y + tile.y) * size.x + tile.x;
+}
+
+double Threats::heldPower(const CGTownInstance & town, double power)
+{
+	return (static_cast<double>(town.getUpperArmy()->getArmyStrength()) + power) * (1 + 0.2 * std::max(0, static_cast<int>(town.fortLevel())));
+}
+
+std::vector<int64_t> Threats::enemyOutlook(CCallback & cb)
+{
+	std::vector<int64_t> result;
+	for(const auto * enemy : visibleEnemies(cb))
+	{
+		const auto place = enemy->visitablePos();
+		result.insert(result.end(), {enemy->id.getNum(), place.x, place.y, place.z});
+	}
+	return result;
+}
+
+std::vector<int64_t> Threats::townOutlook(CCallback & cb) const
+{
+	std::vector<int64_t> result;
+	if(menaces.empty())
+		return result; // Without an enemy in reach no garrison is too small.
+	for(const auto * town : cb.getTownsInfo())
+		result.insert(result.end(), {town->id.getNum(), static_cast<int64_t>(town->getUpperArmy()->getArmyStrength())});
+	for(const auto * hero : cb.getHeroesInfo())
+		result.insert(result.end(), {hero->id.getNum(), static_cast<int64_t>(hero->getArmyStrength())});
+	return result;
+}
+
+void Threats::reconsider(CCallback & cb, const KnownMap & known)
+{
+	size = known.size;
+	menaces.clear();
+	invaded.clear();
+	const auto heroes = cb.getHeroesInfo();
+	const auto towns = cb.getTownsInfo();
+	auto enemies = visibleEnemies(cb);
+	if(enemies.empty() || (heroes.empty() && towns.empty()))
+		return;
+	const auto nearest = [&](const CGHeroInstance * enemy)
+	{
+		int distance = std::numeric_limits<int>::max();
+		const auto near = [&](const int3 & own) { distance = std::min(distance, days(own, enemy->visitablePos())); };
+		for(const auto * hero : heroes) near(hero->visitablePos());
+		for(const auto * town : towns) near(town->visitablePos());
+		return distance;
+	};
+	std::ranges::sort(enemies, [&](const auto * left, const auto * right)
+	{
+		return std::pair(nearest(left), left->id) < std::pair(nearest(right), right->id);
+	});
+	for(const auto * enemy : enemies)
+	{
+		// Further away it reaches neither a hero next turn, wherever that walks today, nor the last town in two.
+		if(menaces.size() == maximumMenaces || nearest(enemy) > 2)
+			break;
+		const auto * witness = heroes.empty() ? enemy : heroes.front();
+		const double strength = assessOpposition(*enemy, *witness, cb).expected;
+		if(strength > 0)
+		{
+			const int march = assumedMarch(enemy->level);
+			menaces.push_back({enemy->id, strength, march, marchCosts(known, enemy->visitablePos(), 2 * march)});
+		}
+	}
+	reviewTowns(cb);
+}
+
+void Threats::reviewTowns(CCallback & cb)
+{
+	invaded.clear();
+	const auto heroes = cb.getHeroesInfo();
+	const auto towns = cb.getTownsInfo();
+	for(const auto * town : towns)
+	{
+		const auto pos = town->visitablePos();
+		const double garrison = static_cast<double>(town->getUpperArmy()->getArmyStrength());
+		const bool last = towns.size() == 1;
+		for(const auto & menace : menaces)
+		{
+			if(!menace.reaches(index(pos), last ? 2 : 1) || garrison * 1.3 >= menace.strength)
+				continue;
+			const auto * enemy = cb.getObj(menace.hero, false);
+			const double distance = enemy ? enemy->visitablePos().dist2d(pos) : 0;
+			const double value = 18000 + 3500 * town->hallLevel() + (last ? 12000 : 0);
+			auto & invasion = invaded[town->id];
+			invasion.priority = std::max(invasion.priority, value / (1 + 0.08 * distance));
+			invasion.strength = std::max(invasion.strength, menace.strength);
+			invasion.attackers.insert(menace.hero);
+		}
+		const auto invasion = invaded.find(town->id);
+		if(invasion == invaded.end())
+			continue;
+		double closest = std::numeric_limits<double>::max();
+		for(const auto * hero : heroes)
+		{
+			const double distance = hero->visitablePos().z == pos.z ? hero->visitablePos().dist2d(pos) : 100;
+			if(heldPower(*town, fieldPower(*hero)) >= invasion->second.strength && distance < closest)
+			{
+				closest = distance;
+				invasion->second.defender = hero->id;
+			}
+		}
+		if(last && invasion->second.defender == ObjectInstanceID::NONE && !heroes.empty())
+			invasion->second.defender = (*std::ranges::max_element(heroes, {}, [](const auto * hero) { return fieldPower(*hero); }))->id;
+	}
+}
+
+const Menace * Threats::endangers(CCallback & cb, const int3 & tile, double power) const
+{
+	const Menace * worst = nullptr;
+	for(const auto & menace : menaces)
+		if(menace.reaches(index(tile)) && (!worst || menace.strength > worst->strength))
+			worst = &menace;
+	if(!worst || power >= worst->strength)
+		return nullptr;
+	for(const auto * object : cb.getVisitableObjs(tile, false))
+		if(object->ID == Obj::TOWN && object->visitablePos() == tile)
+		{
+			const auto & town = static_cast<const CGTownInstance &>(*object);
+			// Of a town still to be taken only the walls are left.
+			const bool ours = town.getOwner() == *cb.getPlayerID();
+			const double held = ours ? heldPower(town, power) : power * (1 + 0.2 * std::max(0, static_cast<int>(town.fortLevel())));
+			return held >= worst->strength ? nullptr : worst;
+		}
+	return worst;
+}
+}

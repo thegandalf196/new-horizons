@@ -50,21 +50,6 @@ std::optional<Advance> activateCurrentGate(CCallback & cb, const CGHeroInstance 
 
 namespace
 {
-// Fog alone should not draw a scout closer to an army it would refuse to fight.
-// Use the defense radius as a warning, not an exact enemy movement prediction.
-bool approachesThreat(const int3 & pos, const int3 & here, const std::vector<int3> & enemies)
-{
-	for(const auto & enemy : enemies)
-	{
-		if(enemy.z != pos.z)
-			continue;
-		const auto distance = pos.dist2d(enemy);
-		if(distance <= marchRadius && (here.z != pos.z || distance <= here.dist2d(enemy)))
-			return true;
-	}
-	return false;
-}
-
 bool crossesBattle(const CGPath & path)
 {
 	return std::ranges::any_of(path.nodes, [](const auto & node)
@@ -88,7 +73,7 @@ int hiddenSamples(CCallback & cb, const int3 & pos, int radius)
 }
 
 std::optional<Frontier> exploreFrontiers(CCallback & cb, const CGHeroInstance & hero,
-	const CPathsInfo & paths, const HeroCampaign & campaign, const std::vector<int3> & enemies)
+	const CPathsInfo & paths, const HeroCampaign & campaign, const std::function<bool(const CGPath &)> & endangered)
 {
 	const auto size = cb.getMapSize();
 	const auto here = hero.visitablePos();
@@ -109,11 +94,10 @@ std::optional<Frontier> exploreFrontiers(CCallback & cb, const CGHeroInstance & 
 					continue;
 				const double score = 180 * hiddenSamples(cb, pos, radius) / (0.6 + node->cost);
 				const Destination goal{ObjectInstanceID::NONE, pos};
-				if(score <= (best ? best->score : 0) || campaign.exhausted.contains(goal)
-					|| approachesThreat(pos, here, enemies))
+				if(score <= (best ? best->score : 0) || campaign.exhausted.contains(goal))
 					continue;
 				CGPath route;
-				if(!paths.getPath(route, pos) || !routeAllowed(route, campaign) || crossesBattle(route))
+				if(!paths.getPath(route, pos) || !routeAllowed(route, campaign) || crossesBattle(route) || endangered(route))
 					continue;
 				best = Frontier{goal, std::move(route), score};
 			}

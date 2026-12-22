@@ -1570,7 +1570,7 @@ endif()
 add_executable(vcmitest ${test_SRCS} ${test_HEADERS} ${mock_HEADERS})
 target_sources(vcmitest PRIVATE ../AI/HorizonsAI/AdventurePlannerTest.cpp
 	../AI/HorizonsAI/GovernanceTest.cpp ../AI/HorizonsAI/HorizonsAITest.cpp
-	../AI/HorizonsAI/RegionsTest.cpp ../AI/HorizonsAI/StrategyTest.cpp
+	../AI/HorizonsAI/RegionsTest.cpp ../AI/HorizonsAI/StrategyTest.cpp ../AI/HorizonsAI/ThreatsTest.cpp
 	battleAI/HorizonsBattleAITest.cpp battleAI/HorizonsBattleAIRejectionTest.cpp
 	bonus/TownStructureBonusIdentifierTest.cpp)
 if(ENABLE_BRIDGE_AI)
@@ -1585,7 +1585,7 @@ add_executable(nhIndependentPlannerTest EXCLUDE_FROM_ALL
 	mock/GameHandlerTestServer.cpp server/battles/BattleTestFixture.cpp
 	../AI/HorizonsAI/AdventurePlannerTest.cpp ../AI/HorizonsAI/GovernanceTest.cpp
 	../AI/HorizonsAI/HorizonsAITest.cpp ../AI/HorizonsAI/RegionsTest.cpp
-	../AI/HorizonsAI/StrategyTest.cpp battleAI/HorizonsBattleAITest.cpp
+	../AI/HorizonsAI/StrategyTest.cpp ../AI/HorizonsAI/ThreatsTest.cpp battleAI/HorizonsBattleAITest.cpp
 	battleAI/HorizonsBattleAIRejectionTest.cpp bonus/TownStructureBonusIdentifierTest.cpp)
 target_include_directories(nhIndependentPlannerTest PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
 target_link_libraries(nhIndependentPlannerTest PRIVATE gtest gmock vcmi vcmiservercommon TBB::tbb Threads::Threads ${SYSTEM_LIBS})

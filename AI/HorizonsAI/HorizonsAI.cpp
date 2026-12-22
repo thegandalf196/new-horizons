@@ -225,7 +225,10 @@ void HorizonsAI::reviewStrategy()
 	for(const auto * hero : cb->getHeroesInfo())
 		troops = std::max(troops, static_cast<double>(hero->getArmyStrength()));
 	if(!strategyStale && std::abs(troops - reviewedTroops) <= 0.05 * reviewedTroops)
+	{
+		strategy.watch(*cb);
 		return;
+	}
 	strategyStale = false;
 	reviewedTroops = troops;
 	strategy.reconsider(*cb);
@@ -239,7 +242,7 @@ horizons::Spending HorizonsAI::spending() const
 
 std::vector<int64_t> HorizonsAI::townOutlook() const
 {
-	std::vector<int64_t> outlook{static_cast<int64_t>(spending()), static_cast<int64_t>(townAttempts.size()), cb->howManyHeroes(false)};
+	std::vector<int64_t> outlook{static_cast<int64_t>(strategy.threats().invasions().size()), static_cast<int64_t>(spending()), static_cast<int64_t>(townAttempts.size()), cb->howManyHeroes(false)};
 	for(const auto & resource : cb->getResourceAmount())
 		outlook.push_back(resource);
 	for(const auto * town : cb->getTownsInfo())
@@ -258,7 +261,10 @@ bool HorizonsAI::developTowns()
 	if(townOutlook() == settledTowns)
 		return false;
 	settledTowns.clear();
-	if(horizons::developTowns(*cb, townAttempts, spending()))
+	std::set<ObjectInstanceID> besieged;
+	for(const auto & [town, invasion] : strategy.threats().invasions())
+		besieged.insert(town);
+	if(horizons::developTowns(*cb, townAttempts, spending(), besieged))
 		return true;
 	settledTowns = townOutlook();
 	return false;
@@ -345,7 +351,7 @@ bool HorizonsAI::commandHero()
 		if(hero->movementPointsRemaining() <= 0 || resting.contains(hero->id) || (horizons::governorAtHome(*hero) && !mobilize && !calledOut(*hero))) continue;
 		auto & campaign = campaigns[hero->id];
 		route = horizons::planAdventure(*cb, *hero, campaign, strategy);
-		pooling = !horizons::governorAtHome(*hero) && gatherForGoal(*hero);
+		pooling = (route && route->handover) || (!horizons::governorAtHome(*hero) && gatherForGoal(*hero));
 		if(!route)
 		{
 			logAi->debug("HorizonsAI hero %d rests with %d movement: nothing worth a move", hero->id.getNum(), hero->movementPointsRemaining());
@@ -412,7 +418,7 @@ void HorizonsAI::reportIdleHeroes()
 		if(!idle(*hero))
 			continue;
 		std::string why = "nothing-left";
-		if(horizons::holdsThreatenedTown(*cb, *hero))
+		if(horizons::holdsThreatenedTown(*cb, *hero, strategy))
 			why = "defends";
 		else if(horizons::governorAtHome(*hero) && !resting.contains(hero->id))
 			why = "governs";
@@ -430,10 +436,10 @@ bool HorizonsAI::handOver(const CGHeroInstance & donor, const CGHeroInstance & c
 {
 	if(donor.id == carrier.id || donor.movementPointsRemaining() <= 0 || pooled.contains(donor.id)
 		|| !horizons::planDelivery(donor,carrier,cb->getCalendar().getCurrentDay(),std::nullopt,horizons::Handover::POOLING)
-		|| horizons::holdsThreatenedTown(*cb,donor))
+		|| horizons::holdsThreatenedTown(*cb,donor,strategy))
 		return false;
 	pooled.insert(donor.id);
-	route = horizons::planRendezvous(*cb,donor,carrier,campaigns[donor.id]);
+	route = horizons::planRendezvous(*cb,donor,carrier,campaigns[donor.id],strategy.threats());
 	if(!route)
 		return false;
 	logAi->debug("HorizonsAI hero %d pools its army into hero %d", donor.id.getNum(), carrier.id.getNum());
@@ -451,10 +457,10 @@ bool HorizonsAI::gatherForGoal(const CGHeroInstance & donor)
 	if(!carrier || carrier->getOwner() != playerID || carrier->id == donor.id || pooled.contains(donor.id))
 		return false;
 	const auto delivery = horizons::planDelivery(donor,*carrier,cb->getCalendar().getCurrentDay(),std::nullopt,horizons::Handover::POOLING);
-	if(!delivery || horizons::holdsThreatenedTown(*cb,donor))
+	if(!delivery || horizons::holdsThreatenedTown(*cb,donor,strategy))
 		return false;
 	const double worth = gathering->goal.value * std::min(1.0, delivery->value / std::max(1.0, gathering->shortfall));
-	auto meeting = horizons::planRendezvous(*cb,donor,*carrier,campaigns[donor.id],worth);
+	auto meeting = horizons::planRendezvous(*cb,donor,*carrier,campaigns[donor.id],strategy.threats(),worth);
 	if(!meeting || (route && route->utility >= meeting->utility))
 		return false;
 	logAi->debug("HorizonsAI hero %d brings its army to hero %d", donor.id.getNum(), carrier->id.getNum());

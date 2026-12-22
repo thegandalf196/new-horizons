@@ -344,11 +344,16 @@ bool canSwapGarrisonHero(CCallback & cb, const CGTownInstance & town)
 	return visitor && resident;
 }
 
-bool developTowns(CCallback & cb, std::set<std::pair<ObjectInstanceID,int>> & attempts, Spending spending)
+bool developTowns(CCallback & cb, std::set<std::pair<ObjectInstanceID,int>> & attempts, Spending spending,
+	const std::set<ObjectInstanceID> & besieged)
 {
-	const int reserve = spending == Spending::POWER_FIRST ? 0 : hallReserve(cb);
+	const int savings = spending == Spending::POWER_FIRST ? 0 : hallReserve(cb);
 	for(const auto * town : cb.getTownsInfo())
 	{
+		// Troops hired today still stand on the walls when the enemy comes; a new building does not.
+		const bool threatened = besieged.contains(town->id);
+		const int reserve = threatened ? 0 : savings;
+		if(threatened && recruitAt(cb,*town,*town->getUpperArmy(),attempts,-1,0)) return true;
 		if(hire(cb,*town,attempts,reserve,spending != Spending::GROWTH)) return true;
 		if(const auto * visitor = town->getVisitingHero(); visitor && !town->getGarrisonHero() && town->stacksCount()
 			&& attempts.emplace(town->id,-2).second)

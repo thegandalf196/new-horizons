@@ -54,14 +54,14 @@ std::string reason(const Goal & goal)
 
 std::string describe(const Goal & goal)
 {
-	const char * kind = goal.kind == Goal::Kind::TAKE_TOWN ? "take-town" : "open-blocker";
+	const char * kind = goal.kind == Goal::Kind::TAKE_TOWN ? "take-town" : goal.kind == Goal::Kind::HOLD_TOWN ? "hold-town" : "open-blocker";
 	return boost::str(boost::format("%s %d at %s worth %.0f needs %.0f holds %.0f carrier %d awaits %d: %s")
 		% kind % goal.target.getNum() % goal.tile.toString() % goal.value % goal.required % goal.held % goal.carrier.getNum() % goal.awaited % reason(goal));
 }
 
 bool Strategy::within(const Goal & goal, double power)
 {
-	return (goal.status == Goal::Status::ACCEPTED || goal.status == Goal::Status::SHORT_OF_POWER) && power >= goal.required;
+	return goal.kind != Goal::Kind::HOLD_TOWN && (goal.status == Goal::Status::ACCEPTED || goal.status == Goal::Status::SHORT_OF_POWER) && power >= goal.required;
 }
 
 const Goal * Strategy::goalFor(ObjectInstanceID target) const
@@ -163,7 +163,8 @@ void Strategy::reconsider(CCallback & cb)
 	}
 	for(const auto * town : cb.getTownsInfo())
 		starts.push_back(town->visitablePos());
-	const Regions regions(readKnownMap(cb), starts);
+	known = readKnownMap(cb);
+	const Regions regions(known, starts);
 	const auto visible = cb.getAllVisitableObjs();
 	const auto worth = areaWorth(cb, regions, visible);
 
@@ -220,18 +221,59 @@ void Strategy::reconsider(CCallback & cb)
 			goal.status = Goal::Status::NO_ROUTE;
 		wanted.push_back(goal);
 	}
+	enemies = Threats::enemyOutlook(cb);
+	danger.reconsider(cb, known);
+	planDefence(cb);
+	planGathering(cb);
+	remember(cb);
+}
+
+void Strategy::watch(CCallback & cb)
+{
+	if(auto now = Threats::enemyOutlook(cb); now != enemies)
+	{
+		enemies = std::move(now);
+		known = readKnownMap(cb);
+		danger.reconsider(cb, known);
+	}
+	else if(danger.townOutlook(cb) != towns)
+		danger.reviewTowns(cb);
+	else
+		return;
+	planDefence(cb);
+	remember(cb);
+}
+
+void Strategy::planDefence(CCallback & cb)
+{
+	towns = danger.townOutlook(cb);
+	std::erase_if(wanted, [](const Goal & goal) { return goal.kind == Goal::Kind::HOLD_TOWN; });
+	for(const auto & [id, invasion] : danger.invasions())
+	{
+		const auto * town = cb.getTown(id);
+		Goal goal;
+		goal.kind = Goal::Kind::HOLD_TOWN;
+		goal.target = id;
+		goal.tile = town->visitablePos();
+		goal.value = invasion.priority;
+		goal.required = invasion.strength;
+		goal.carrier = invasion.defender;
+		const auto * defender = cb.getHero(invasion.defender);
+		goal.held = Threats::heldPower(*town, defender ? fieldPower(*defender) : 0);
+		goal.status = defender ? Goal::Status::ACCEPTED : Goal::Status::SHORT_OF_POWER;
+		wanted.push_back(goal);
+	}
 	std::ranges::sort(wanted, [](const Goal & left, const Goal & right)
 	{
 		return left.value != right.value ? left.value > right.value : left.target < right.target;
 	});
-	planGathering(cb);
-	remember(cb);
 }
 
 void Strategy::planGathering(CCallback & cb)
 {
 	gather.reset();
-	const auto goal = std::ranges::find(wanted, Goal::Status::SHORT_OF_POWER, &Goal::status);
+	const auto goal = std::ranges::find_if(wanted, [](const Goal & each)
+		{ return each.status == Goal::Status::SHORT_OF_POWER && each.kind != Goal::Kind::HOLD_TOWN; });
 	if(goal == wanted.end() || goal->carrier == ObjectInstanceID::NONE)
 		return;
 	const auto * carrier = cb.getHero(goal->carrier);
@@ -246,7 +288,7 @@ void Strategy::planGathering(CCallback & cb)
 			reachable += refit.gain;
 	// The most valuable goal that all this can reach; a stronger one keeps waiting for growth.
 	for(auto candidate = goal; candidate != wanted.end(); ++candidate)
-		if(candidate->status == Goal::Status::SHORT_OF_POWER && candidate->value > 0 && reachable * leadership >= candidate->required)
+		if(candidate->status == Goal::Status::SHORT_OF_POWER && candidate->kind != Goal::Kind::HOLD_TOWN && candidate->value > 0 && reachable * leadership >= candidate->required)
 		{
 			gather = Gathering{*candidate, (candidate->required - candidate->held) / leadership};
 			return;

@@ -59,6 +59,10 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 - **Computer players fight their way out.** They now judge a guard by what lies
   behind it, gather enough troops to beat it, and exchange weak stacks for the
   best troops waiting in their towns.
+- **Computer players watch your armies.** A computer hero no longer ends its
+  turn within reach of a visible army that would beat it when it can get away,
+  shelter in a town or join another army, and a threatened town calls a
+  defender and buys troops first.
 - **Computer players trade at their marketplace.** When a building is held up
   only by wood, ore or another resource while gold and other stock sit unused,
   the computer now buys what is missing, at the same rates you get, and builds.

@@ -12,7 +12,7 @@
 namespace horizons
 {
 KnownMap::KnownMap(const int3 & extent, Tile fill)
-	: size(extent), tiles(static_cast<size_t>(extent.x) * extent.y * extent.z, fill)
+	: size(extent), tiles(static_cast<size_t>(extent.x) * extent.y * extent.z, fill), ground(tiles.size(), Ground::PLAIN)
 {
 }
 
@@ -52,6 +52,16 @@ bool closesItsTile(const CGObjectInstance & object, PlayerColor player)
 }
 }
 
+namespace
+{
+KnownMap::Ground groundOf(const TerrainTile & tile)
+{
+	constexpr int plainCost = 100;
+	return tile.hasRoad() ? KnownMap::Ground::ROAD : tile.getTerrainID() == ETerrainId::SAND ? KnownMap::Ground::SAND
+		: tile.getTerrain()->moveCost > plainCost ? KnownMap::Ground::ROUGH : KnownMap::Ground::PLAIN;
+}
+}
+
 KnownMap readKnownMap(CCallback & cb)
 {
 	KnownMap known(cb.getMapSize());
@@ -87,6 +97,8 @@ KnownMap readKnownMap(CCallback & cb)
 				// Boats are not planned for, so water ends the land.
 				kind = tile->isLand() && tile->entrableTerrain() && (tile->visitable() || !tile->blocked())
 					? KnownMap::Tile::OPEN : KnownMap::Tile::SOLID;
+				if(kind == KnownMap::Tile::OPEN)
+					known.ground[known.index(pos)] = groundOf(*tile);
 				if(kind != KnownMap::Tile::OPEN || closed.contains(pos))
 					continue;
 				const auto guard = cb.guardingCreaturePosition(pos);
