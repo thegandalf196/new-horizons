@@ -258,6 +258,7 @@ EShortcut ShortcutHandler::findShortcut(const std::string & identifier ) const
 		{"battleUseCreatureSpell",   EShortcut::BATTLE_USE_CREATURE_SPELL },
 		{"battleSurrender",          EShortcut::BATTLE_SURRENDER          },
 		{"battleRetreat",            EShortcut::BATTLE_RETREAT            },
+		{"battleReplay",             EShortcut::BATTLE_REPLAY             },
 		{"battleAutocombat",         EShortcut::BATTLE_AUTOCOMBAT         },
 		{"battleAutocombatEnd",      EShortcut::BATTLE_END_WITH_AUTOCOMBAT},
 		{"battleCastSpell",          EShortcut::BATTLE_CAST_SPELL         },

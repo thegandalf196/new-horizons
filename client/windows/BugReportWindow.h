@@ -17,6 +17,7 @@ class BugReportWindow final : public CWindowObject
 {
 	bugReport::Draft draft;
 	std::array<std::shared_ptr<BugReportTextInput>, 5> inputs;
+	std::array<std::string, 5> suggestedText; // what the form filled in by itself
 	std::vector<std::shared_ptr<CIntObject>> decorations;
 	std::shared_ptr<CFilledTexture> texture;
 	std::shared_ptr<CToggleButton> includeLog;
@@ -39,6 +40,8 @@ class BugReportWindow final : public CWindowObject
 	void copyReport();
 	void readFields();
 	void openGitHub();
+	bool hasTypedText() const;
+	void cancel();
 	void dismiss();
 public:
 	BugReportWindow(bugReport::Draft draft, boost::filesystem::path logSource, bugReport::PrivateTerms privateTerms,

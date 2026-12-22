@@ -63,6 +63,7 @@ public:
 		std::vector<std::shared_ptr<CButton>> buttons;
 
 		void notFocusedClick() override;
+		void keyPressed(EShortcut key) override;
 	public:
 		HandicapWindow();
 	};

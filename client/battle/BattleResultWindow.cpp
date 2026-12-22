@@ -46,7 +46,7 @@ BattleResultWindow::BattleResultWindow(const BattleResult & br, CPlayerInterface
 	background->setPlayerColor(owner.playerID);
 	pos = center(background->pos);
 
-	exit = std::make_shared<CButton>(Point(384, 505), AnimationPath::builtin("iok6432.def"), std::make_pair("", ""), [this](){ bExitf();}, EShortcut::GLOBAL_ACCEPT);
+	exit = std::make_shared<CButton>(Point(384, 505), AnimationPath::builtin("iok6432.def"), std::make_pair("", ""), [this](){ bExitf();}, EShortcut::GLOBAL_RETURN);
 	exit->setBorderColor(Colors::METALLIC_GOLD);
 
 	auto battle = owner.cb->getBattle(br.battleID);
@@ -58,12 +58,10 @@ BattleResultWindow::BattleResultWindow(const BattleResult & br, CPlayerInterface
 
 	if((allowReplay || owner.cb->getStartInfo()->extraOptionsInfo.unlimitedReplay) && onlyOnePlayerHuman)
 	{
-		repeat = std::make_shared<CButton>(Point(24, 505), AnimationPath::builtin("icn6432.def"), std::make_pair("", ""), [this](){ bRepeatf();}, EShortcut::GLOBAL_CANCEL);
+		repeat = std::make_shared<CButton>(Point(24, 505), AnimationPath::builtin("icn6432.def"), CButton::tooltip("", LIBRARY->generaltexth->translate("vcmi.battleResultsWindow.replay.help")), [this](){ bRepeatf();}, EShortcut::BATTLE_REPLAY);
 		repeat->setBorderColor(Colors::METALLIC_GOLD);
 		labels.push_back(std::make_shared<CLabel>(232, 520, FONT_MEDIUM, ETextAlignment::CENTER, Colors::WHITE, LIBRARY->generaltexth->translate("vcmi.battleResultsWindow.applyResultsLabel")));
 	}
-	else
-		exit->assignedKey = EShortcut::GLOBAL_RETURN; // the only button: Escape presses it as well
 
 	if(br.winner == BattleSide::ATTACKER)
 	{

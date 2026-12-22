@@ -44,6 +44,14 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 - **Computer heroes with Tactics arrange their whole line.** They used to move one
   stack. Now shooters stand back behind other troops, fast troops stand forward
   and slow ones guard the shooters.
+- **Escape accepts a battle result instead of replaying the battle.** When the
+  result of a quick combat offered a replay, Escape started it. Now Escape and
+  Enter both accept the result, and R starts the replay. You can change the key
+  in the key bindings.
+- **Escape discards the handicap changes in the lobby.** It used to apply them.
+  Enter or the button applies them, as before.
+- **A bug report you have started is not lost by accident.** Escape or Cancel
+  now asks before it discards text you typed. An untouched form closes at once.
 - **Vanguard no longer crashes a battle in a later round.** When a hero's
   Vanguard lasted two or three rounds and that side then used another Order,
   such as Charge or Hold the Line, the battle could stop with an error as soon

@@ -773,7 +773,7 @@ OptionsTab::HandicapWindow::HandicapWindow()
 {
 	OBJECT_CONSTRUCTION;
 
-	addUsedEvents(LCLICK);
+	addUsedEvents(LCLICK | KEYBOARD);
 
 	pos = Rect(0, 0, 660, 100 + SEL->getStartInfo()->playerInfos.size() * 30);
 
@@ -865,7 +865,7 @@ OptionsTab::HandicapWindow::HandicapWindow()
 		}
 	    		
 		close();
-	}, EShortcut::GLOBAL_RETURN));
+	}, EShortcut::GLOBAL_ACCEPT));
 
 	updateShadow();
 	center();
@@ -874,6 +874,12 @@ OptionsTab::HandicapWindow::HandicapWindow()
 void OptionsTab::HandicapWindow::notFocusedClick()
 {
 	close();
+}
+
+void OptionsTab::HandicapWindow::keyPressed(EShortcut key)
+{
+	if(key == EShortcut::GLOBAL_CANCEL)
+		close(); // the changes are applied only by the button
 }
 
 OptionsTab::SelectedBox::SelectedBox(Point position, PlayerSettings & playerSettings, SelType type)

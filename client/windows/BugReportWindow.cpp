@@ -5,7 +5,10 @@
 #include "BugReportNoticeWindow.h"
 #include "BugReportTextInput.h"
 #include "CMessage.h"
+#include "InfoWindows.h"
+#include "../CPlayerInterface.h"
 #include "../GameEngine.h"
+#include "../GameInstance.h"
 #include "../bugreport/BugReportData.h"
 #include "../gui/Shortcut.h"
 #include "../gui/WindowHandler.h"
@@ -42,6 +45,7 @@ BugReportWindow::BugReportWindow(bugReport::Draft initial, boost::filesystem::pa
 			ETextAlignment::TOPLEFT, Colors::YELLOW, titles[i]));
 		inputs[i] = std::make_shared<BugReportTextInput>(Rect(28, tops[i], 564, heights[i]), i ? 1200 : 120, i != 0);
 		inputs[i]->setValue(draft.fields[i]);
+		suggestedText[i] = inputs[i]->getText();
 	}
 	includeLog = std::make_shared<CToggleButton>(Point(28, 413), AnimationPath::builtin("SYSOPCHK"),
 		CButton::tooltip("Include a sanitized log"),
@@ -94,7 +98,7 @@ BugReportWindow::BugReportWindow(bugReport::Draft initial, boost::filesystem::pa
 	decorations.push_back(std::make_shared<CLabel>(28, 521, FONT_TINY, ETextAlignment::TOPLEFT, Colors::WHITE,
 		"thegandalf196/new-horizons"));
 	button(Point(425, 512), "Continue", [this] { openGitHub(); });
-	button(Point(517, 512), "Cancel", [this] { dismiss(); }, EShortcut::GLOBAL_CANCEL);
+	button(Point(517, 512), "Cancel", [this] { cancel(); }, EShortcut::GLOBAL_CANCEL);
 	inputs[0]->giveFocus();
 }
 
@@ -188,6 +192,29 @@ void BugReportWindow::openGitHub()
 	else
 		status->setText(url == bugReport::issueURL(draft) ? "Review and submit in GitHub. This form has not posted an issue."
 			: "Paste the copied full report into GitHub's issue description, then review and submit.");
+}
+
+bool BugReportWindow::hasTypedText() const
+{
+	for(size_t index = 0; index < inputs.size(); ++index)
+		if(inputs[index]->getText() != suggestedText[index])
+			return true;
+	return false;
+}
+
+void BugReportWindow::cancel()
+{
+	if(!hasTypedText())
+	{
+		dismiss();
+		return;
+	}
+	const std::string question = "Discard the text of this bug report?";
+	const auto discard = [this] { dismiss(); };
+	if(GAME->interface())
+		GAME->interface()->showYesNoDialog(question, discard, nullptr);
+	else
+		CInfoWindow::showYesNoDialog(question, {}, discard, nullptr);
 }
 
 void BugReportWindow::dismiss()
