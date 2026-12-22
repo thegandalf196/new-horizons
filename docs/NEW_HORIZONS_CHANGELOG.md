@@ -41,6 +41,9 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
   stacks that can really charge, Brace the enemies about to run in, and Feint,
   which they never issued, the answers their attacks will draw. An Order that
   would help nobody is no longer given.
+- **Computer heroes with Tactics arrange their whole line.** They used to move one
+  stack. Now shooters stand back behind other troops, fast troops stand forward
+  and slow ones guard the shooters.
 - **Vanguard no longer crashes a battle in a later round.** When a hero's
   Vanguard lasted two or three rounds and that side then used another Order,
   such as Charge or Hold the Line, the battle could stop with an error as soon

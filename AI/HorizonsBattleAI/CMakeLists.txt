@@ -1,4 +1,4 @@
-add_library(HorizonsBattleAI OBJECT HorizonsBattleAI.cpp DecisionCensus.cpp DecisionCensus.h OrderForecast.cpp OrderForecast.h RoundOutlook.cpp RoundOutlook.h SpellAims.cpp SpellAims.h SpellForecast.cpp SpellForecast.h AttackForecast.cpp AttackForecast.h OpportunityTolls.cpp OpportunityTolls.h ShooterDisengagement.cpp ShooterDisengagement.h HeroActions.cpp SupportMachines.cpp Deployment.cpp BeastValuations.cpp BeastValuations.h
+add_library(HorizonsBattleAI OBJECT HorizonsBattleAI.cpp DecisionCensus.cpp DecisionCensus.h DeploymentPlan.cpp DeploymentPlan.h OrderForecast.cpp OrderForecast.h RoundOutlook.cpp RoundOutlook.h SpellAims.cpp SpellAims.h SpellForecast.cpp SpellForecast.h AttackForecast.cpp AttackForecast.h OpportunityTolls.cpp OpportunityTolls.h ShooterDisengagement.cpp ShooterDisengagement.h HeroActions.cpp SupportMachines.cpp Deployment.cpp BeastValuations.cpp BeastValuations.h
 	RejectionRecovery.cpp RejectionRecovery.h HorizonsBattleAI.h HeroActions.h SupportMachines.h StdInc.h)
 target_compile_definitions(HorizonsBattleAI PRIVATE VCMI_DLL=1)
 target_link_libraries(HorizonsBattleAI PRIVATE vcmiMain)

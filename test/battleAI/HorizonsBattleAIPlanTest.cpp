@@ -103,3 +103,39 @@ TEST_F(HorizonsBattleAIPlan, ChargeCountsALongRunUp)
 	const auto worth = worthOfOrders(cavalry, BattleAction::makeMeleeAttack(cavalry, enemy->getPosition(), BattleHex(9, 5)));
 	EXPECT_GT(worth.at(HeroCommand::CHARGE), 0.0);
 }
+
+TEST_F(HorizonsBattleAIPlan, TheWholeLineDeploysAndThePhaseEnds)
+{
+	useCommands = false;
+	startGame();
+	startBattle();
+	auto * archers = addStack(BattleSide::ATTACKER, CreatureID::ARCHER, BattleHex(5, 2), 60);
+	auto * swordsmen = addStack(BattleSide::ATTACKER, creatureByName("core:swordsman"), BattleHex(1, 9), 40);
+	const auto * hostile = addStack(BattleSide::DEFENDER, creatureByName("core:swordsman"), BattleHex(10, 2), 45);
+	battle()->tacticDistance = 6;
+	battle()->tacticsSide = BattleSide::ATTACKER;
+	watch();
+	const auto controller = AIFactory::createBattleAI("HorizonsBattleAI");
+	controller->initBattleInterface(nullptr, callback);
+	controller->yourTacticPhase(BattleID(0), 6);
+
+	std::set<int32_t> moved;
+	for(size_t index = 0; index < 20 && index < callback->sent.size(); ++index)
+	{
+		const auto action = callback->sent[index];
+		ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), action)) << action.toString();
+		if(action.actionType == EActionType::END_TACTIC_PHASE)
+			break;
+		ASSERT_EQ(action.actionType, EActionType::WALK);
+		EXPECT_TRUE(moved.insert(action.stackNumber).second) << "a stack is moved at most once";
+		controller->actionFinished(BattleID(0), action);
+	}
+	EXPECT_EQ(callback->sent.back().actionType, EActionType::END_TACTIC_PHASE);
+	EXPECT_EQ(battle()->tacticDistance, 0);
+	EXPECT_TRUE(moved.contains(static_cast<int32_t>(archers->unitId())));
+	EXPECT_TRUE(moved.contains(static_cast<int32_t>(swordsmen->unitId())));
+	const BattleHex enemy(10, 2);
+	const int reach = static_cast<int>(hostile->getMovementRange(0)) + 1;
+	EXPECT_GT(static_cast<int>(BattleHex::getDistance(archers->getPosition(), enemy)), reach) << "shooters stand out of the first attack";
+	EXPECT_GE(BattleHex::getDistance(archers->getPosition(), enemy), BattleHex::getDistance(swordsmen->getPosition(), enemy));
+}
