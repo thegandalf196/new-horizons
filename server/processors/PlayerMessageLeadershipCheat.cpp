@@ -28,7 +28,7 @@ bool PlayerMessageProcessor::handleLeadershipCheat(const std::string & cheatName
 	change.leadershipBypass = !state.leadershipBypass;
 	gameHandler->sendAndApply(change);
 	broadcastSystemMessage(*change.leadershipBypass
-		? "Leadership bypass ON: all armies fight at 100% Leadership efficiency."
-		: "Leadership bypass OFF: normal Leadership efficiency applies.");
+		? "Leadership bypass ON: all armies fight at full strength."
+		: "Leadership bypass OFF: the usual Leadership rules apply.");
 	return true;
 }

@@ -91,12 +91,15 @@ Cell leadership(const CGHeroInstance & hero)
 	result.help = commandPresentation::commandHelp(hero);
 	if(newHorizonsHeroes::usesLeadershipEfficiency(hero.getCapabilityRules()))
 	{
-		result.value = std::to_string(newHorizonsHeroes::leadershipHeroReadout(hero).baseLeadership);
+		const auto readout = newHorizonsHeroes::leadershipHeroReadout(hero);
+		result.value = std::to_string(readout.effectiveLeadership);
 		if(const auto * rules = hero.compiledLeadership();
 			rules && hero.level < static_cast<uint32_t>(std::numeric_limits<int>::max()))
 		{
 			const int level = static_cast<int>(hero.level);
-			const int growth = rules->rating(level + 1) - rules->rating(level);
+			// The Authority rank applies to the next level too, so the gain is what the shown value will rise by.
+			const auto growth = newHorizonsHeroes::leadershipWithBonusPercent(readout.baseLeadership
+				+ rules->rating(level + 1) - rules->rating(level), readout.authorityBonusPercent) - readout.effectiveLeadership;
 			result.growth = "+" + std::to_string(growth);
 			result.help += "\nNext level grants +" + std::to_string(growth) + " Leadership.";
 		}

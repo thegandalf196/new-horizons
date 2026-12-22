@@ -52,7 +52,7 @@ void CHeroWindow::refreshLegacyCommandReadout()
 		legacyCommandArea->text = commandPresentation::commandHelp(*curHero);
 		std::string label;
 		if(efficiency)
-			label = std::to_string(newHorizonsHeroes::leadershipHeroReadout(*curHero).baseLeadership);
+			label = std::to_string(newHorizonsHeroes::leadershipHeroReadout(*curHero).effectiveLeadership);
 		else
 		{
 			label = LIBRARY->generaltexth->translate("new-horizons.command.value");

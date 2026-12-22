@@ -179,6 +179,12 @@ open in 0.94.3 or earlier versions.
   With Capped Leadership, moving a visiting hero into the garrison was refused
   when the town's troops were more than the hero can lead. The army window
   opens now, as it already did when there were not enough slots.
+- **Leadership is explained with one word per idea.** The hero and exchange
+  windows show one Leadership number that already includes the hero's Authority
+  rank, and its help says how much of it comes from Authority. Authority's ranks
+  and perks simply say how much Leadership they add. The creature window shows
+  the Leadership for that stack, and under Restrained Leadership its full-strength
+  capacity and how many creatures it fights as. No limit or damage changes.
 
 ### Windows and keys
 

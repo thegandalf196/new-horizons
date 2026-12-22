@@ -8,10 +8,10 @@ To use cheat code, press `Tab` key or click/tap on status bar to open game chat 
 
 ### Leadership in New Horizons
 
-- `nhnoleadership` toggles the Leadership efficiency penalty for the whole
-  match. Enter it during your single-player adventure turn. While the bypass is
-  active, both sides fight at 100% Leadership efficiency. The toggle is saved
-  with the match. Enter the code again to restore the usual damage rules.
+- `nhnoleadership` toggles the Leadership damage penalty for the whole match.
+  Enter it during your single-player adventure turn. While the bypass is
+  active, both sides fight at full strength. The toggle is saved with the match. Enter
+  the code again to restore the usual damage rules.
 
 ### Spells
 

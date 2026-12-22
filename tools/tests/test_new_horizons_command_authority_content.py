@@ -4,6 +4,7 @@
 import copy
 import json
 from pathlib import Path
+import re
 import unittest
 
 from jsonschema import Draft4Validator, Draft7Validator, RefResolver
@@ -116,6 +117,14 @@ class CommandAuthorityContentTest(unittest.TestCase):
                     row["new-horizons:unknown"] = 1
             with self.subTest(change=change):
                 self.assertFalse(self.hero_validator.is_valid(candidate))
+
+    def test_player_texts_use_one_word_for_leadership(self):
+        """The hero has Leadership and a stack fights at some strength; neither has a second name."""
+        retired = re.compile(r"effective leadership|effective fighting|full-efficiency|leadership efficiency", re.IGNORECASE)
+        for path in ("config/newHorizonsSkills.json", "config/newHorizonsPerks.json",
+                     "config/newHorizonsCombatTexts.json", "Mods/new-horizons/mod.json"):
+            with self.subTest(path=path):
+                self.assertEqual(retired.findall((ROOT / path).read_text(encoding="utf-8")), [])
 
     def test_authority_values_raise_leadership_without_slot_bonuses(self):
         skill = self.perks["skills"][AUTHORITY]

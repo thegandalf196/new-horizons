@@ -109,9 +109,9 @@ std::string commandHelp(const CGHeroInstance & hero)
 			text += "- Authority Skill: +" + std::to_string(authorityPercent) + "%\n";
 		if(trainedLeadership > 0)
 			text += "- Bonus Leadership: +" + std::to_string(trainedLeadership) + "\n";
-		text += "- Effective rating: " + std::to_string(cap->capacity) + "\n\n";
-		text += "Stacks exceeding full-efficiency capacity (C = floor(L / R)) deal smoothly scaled damage via square root:\n";
-		text += "N_eff = C + (N - C) * sqrt(C / N)\n";
+		text += "- Total: " + std::to_string(cap->capacity) + "\n\n";
+		text += "Stacks exceeding their full-strength capacity (C = floor(L / R)) deal smoothly scaled damage via square root:\n";
+		text += "Fights as = C + (N - C) * sqrt(C / N)\n";
 		text += "Defense, health, speed, and spells remain fully intact.";
 		return text;
 	}

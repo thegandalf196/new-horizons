@@ -114,12 +114,10 @@ std::string detailText(const newHorizonsHeroes::LeadershipStackReadout & readout
 	};
 	const double percentage = readout.efficiency >= 1.0 ? 100.0
 		: std::floor(readout.efficiency * 10000.0) / 100.0;
-	boost::replace_all(text, "%EFFICIENCY%", decimal(percentage));
+	boost::replace_all(text, "%STRENGTH%", decimal(percentage));
 	boost::replace_all(text, "%COUNT%", std::to_string(readout.count));
 	boost::replace_all(text, "%CAPACITY%", std::to_string(readout.capacity));
-	boost::replace_all(text, "%BASE_LEADERSHIP%", std::to_string(readout.baseLeadership));
-	boost::replace_all(text, "%EFFECTIVE_LEADERSHIP%", std::to_string(readout.effectiveLeadership));
-	boost::replace_all(text, "%REQUIREMENT%", std::to_string(readout.requirement));
+	boost::replace_all(text, "%LEADERSHIP%", std::to_string(readout.effectiveLeadership));
 	boost::replace_all(text, "%EFFECTIVE_COUNT%", decimal(readout.effectiveCount()));
 	if(readout.bypassed)
 		text += "\n\nLeadership bypass is enabled. All creatures contribute their full damage.";
@@ -132,9 +130,8 @@ std::string heroDetailText(const CGHeroInstance & hero)
 	// Soft explains reduced damage beyond capacity; Hard explains the stack maximum.
 	auto text = LIBRARY->generaltexth->translate(leadershipModes::capsStackAdmission(newHorizonsHeroes::matchLeadershipMode(&hero))
 		? "new-horizons.leadership.hard.heroHelp" : "new-horizons.leadership.heroHelp");
-	boost::replace_all(text, "%BASE%", std::to_string(readout.baseLeadership));
+	boost::replace_all(text, "%LEADERSHIP%", std::to_string(readout.effectiveLeadership));
 	boost::replace_all(text, "%AUTHORITY%", std::to_string(readout.authorityBonusPercent));
-	boost::replace_all(text, "%RANK_EFFECTIVE%", std::to_string(readout.effectiveLeadership));
 	return text;
 }
 

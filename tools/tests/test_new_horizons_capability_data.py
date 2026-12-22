@@ -176,7 +176,7 @@ class CapabilityDataTest(unittest.TestCase):
     def test_module_description_identifies_current_command_policy(self):
         module = json.loads((ROOT / 'Mods/new-horizons/mod.json').read_text())
         self.assertIn('Leadership', module['description'])
-        self.assertIn('Authority raises effective Leadership', module['description'])
+        self.assertIn('Authority increases Leadership', module['description'])
         self.assertIn('configured starting Skills and perks', module['description'])
         self.assertIn('four fixed weighted offers', module['description'])
         self.assertIn('one Skill or perk advancement', module['description'])

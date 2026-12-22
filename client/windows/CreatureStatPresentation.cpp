@@ -243,7 +243,7 @@ void CStackWindow::MainSection::initializeStatMetadata()
 		LIBRARY->generaltexth->translate("new-horizons.creature.stat.magicalResistance.name"),
 		showNewHorizonsStats ? std::string("Casts") : LIBRARY->generaltexth->allTexts[399],//MANA: creature spell casts
 		"Leadership Cost",
-		"Leadership Efficiency",
+		"Fighting Strength",
 		"Rank",
 		LIBRARY->generaltexth->translate("new-horizons.combat.stat.rangedAttack"),
 		LIBRARY->generaltexth->translate("new-horizons.creature.stat.range")
