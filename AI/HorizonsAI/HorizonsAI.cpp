@@ -169,6 +169,7 @@ void HorizonsAI::battleEnded()
 {
 	inCombat = false;
 	strategyStale = true;
+	answerUnresolved();
 	advance();
 }
 

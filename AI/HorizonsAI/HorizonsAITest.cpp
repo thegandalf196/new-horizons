@@ -134,6 +134,21 @@ TEST_F(HorizonsAIController, rejectedReplyIsAnsweredAgainWithTheSafeAnswer)
 	EXPECT_EQ(authority.requests.size(), 2u);
 }
 
+TEST_F(HorizonsAIController, anAnswerRefusedBecauseABattleBeganIsGivenAgainAfterIt)
+{
+	startField();
+	const QueryID covered(7);
+	authority.controller->showBlockingDialog("", {Component(ComponentType::RESOURCE, GameResID(GameResID::GOLD), 500)},
+		covered, 0, true, false, false);
+	authority.controller->playerBlocked(PlayerBlocked::UPCOMING_BATTLE, true);
+	authority.realize(authority.requests.back(), false);
+	EXPECT_EQ(answersTo(covered), std::vector<int>({1})) << "no answer can close it while the battle lasts";
+	authority.controller->battleEnded();
+	EXPECT_EQ(answersTo(covered), std::vector<int>({1, 1})) << "the choice itself was never wrong";
+	authority.realize(authority.requests.back(), true);
+	EXPECT_EQ(authority.requests.size(), 2u);
+}
+
 TEST_F(HorizonsAIController, aQueryThatRefusesEveryAnswerBoundsTheTurnAndAnAcceptedAnswerResumesIt)
 {
 	startField();

@@ -53,6 +53,7 @@ class HorizonsAI final : public CAdventureAI
 	void reply(QueryID id, int answer, int fallback = 0);
 	bool submit(Answer answer);
 	void settleAnswer(Answer answer, bool accepted);
+	void answerUnresolved();
 	void settleEndTurn(bool accepted);
 	void settleCommand(int request, int packType, bool accepted);
 	bool commandHero();

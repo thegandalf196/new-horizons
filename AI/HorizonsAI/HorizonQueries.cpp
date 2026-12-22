@@ -105,6 +105,15 @@ bool HorizonsAI::submit(Answer answer)
 	return true;
 }
 
+void HorizonsAI::answerUnresolved()
+{
+	if(!unresolved)
+		return;
+	auto retry = *std::exchange(unresolved, std::nullopt);
+	retry.sends = 0;
+	submit(retry);
+}
+
 void HorizonsAI::settleAnswer(Answer answer, bool accepted)
 {
 	if(accepted)
@@ -113,6 +122,15 @@ void HorizonsAI::settleAnswer(Answer answer, bool accepted)
 		rejectedEndTurns = 0;
 		if(unresolved && unresolved->query == answer.query)
 			unresolved.reset();
+		else
+			answerUnresolved(); // The query just closed may have lain on top of it.
+		return;
+	}
+	if(inCombat)
+	{
+		// An enemy attacked before the answer arrived. The battle lies on top of the query until it ends.
+		answer.sends = 0;
+		unresolved = answer;
 		return;
 	}
 	logAi->warn("HorizonsAI player %s: the server refused answer %d to query %d (attempt %d)",
