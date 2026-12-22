@@ -166,7 +166,7 @@ std::optional<int> keyOf(const CGObjectInstance & lock)
 	return quest->mission.requiredKeys.front().getNum();
 }
 
-void demand(CCallback & cb, Goal & goal, const CGObjectInstance & object, const CGHeroInstance * carrier)
+void demand(CCallback & cb, Goal & goal, const CGObjectInstance & object, const CGHeroInstance * carrier, double power)
 {
 	if(!carrier)
 	{
@@ -178,7 +178,7 @@ void demand(CCallback & cb, Goal & goal, const CGObjectInstance & object, const 
 	const auto & settings = adventureSettings().goals;
 	goal.required = requiredPower(guard.expected, guard.largest, settings.powerMargin, settings.expectedMargin);
 	goal.carrier = carrier->id;
-	goal.held = fieldPower(*carrier);
+	goal.held = power;
 	goal.status = goal.held >= goal.required ? Goal::Status::ACCEPTED : Goal::Status::SHORT_OF_POWER;
 }
 }
@@ -210,11 +210,17 @@ void Strategy::reconsider(CCallback & cb)
 	const auto heroes = cb.getHeroesInfo();
 	std::vector<int3> starts;
 	const CGHeroInstance * carrier = nullptr;
+	double power = 0;
 	for(const auto * hero : heroes)
 	{
 		starts.push_back(hero->visitablePos());
-		if(!hero->isGarrisoned() && (!carrier || fieldPower(*hero) > fieldPower(*carrier)))
+		if(hero->isGarrisoned())
+			continue;
+		if(const double own = fieldPower(*hero); !carrier || own > power)
+		{
 			carrier = hero;
+			power = own;
+		}
 	}
 	for(const auto * town : cb.getTownsInfo())
 		starts.push_back(town->visitablePos());
@@ -253,7 +259,7 @@ void Strategy::reconsider(CCallback & cb)
 				keys[*key] = std::max(keys[*key], goal.value);
 		}
 		else
-			demand(cb, goal, *blocker, carrier);
+			demand(cb, goal, *blocker, carrier, power);
 		for(const auto & [area, depth] : regions.beyond(exit))
 			if(const auto known = wayWorth.find(area); known == wayWorth.end() || known->second < goal.value)
 			{
@@ -272,7 +278,7 @@ void Strategy::reconsider(CCallback & cb)
 		goal.tile = object->visitablePos();
 		goal.value = townWorth(cb, *object);
 		const int area = regions.areaAt(goal.tile);
-		demand(cb, goal, *object, carrier);
+		demand(cb, goal, *object, carrier, power);
 		if(area >= 0 && !regions.areas()[area].reached)
 		{
 			const auto way = wayTo.find(area);

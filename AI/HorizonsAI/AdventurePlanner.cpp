@@ -163,7 +163,7 @@ double objectiveReward(const CGObjectInstance & obj, const CGHeroInstance & hero
 	}
 }
 
-std::optional<Candidate> objectCandidate(const CGObjectInstance & obj, double reward, double strength,
+std::optional<Candidate> objectCandidate(const CGObjectInstance & obj, double reward, double strength, double multiplier,
 	const CGHeroInstance & hero, CCallback & cb, const CPathsInfo & paths, const HeroCampaign & campaign, const Strategy & strategy)
 {
 	const auto pos = obj.visitablePos();
@@ -208,7 +208,7 @@ std::optional<Candidate> objectCandidate(const CGObjectInstance & obj, double re
 	// Beating an enemy army or taking a held town is worth more the more it removes.
 	if(!friendly && (obj.ID == Obj::HERO || obj.ID == Obj::TOWN))
 		reward = conquestReward(reward,danger);
-	const double heroPower = strength * std::max(1.0, hero.getHeroStrength());
+	const double heroPower = strength * multiplier;
 	const double ratio = danger / heroPower;
 	// A blocker counts for what it opens once the hero has the power its goal requires, whoever
 	// else stands guard over it. Below that it keeps its own small reward, so a large prize never
@@ -511,7 +511,7 @@ std::optional<Advance> planAdventure(CCallback & cb, const CGHeroInstance & hero
 		const auto pos = object->visitablePos();
 		if(!cb.isVisible(pos) || (!paths.getPathInfo(pos)->reachable() && cb.getGuardingCreatures(pos, &hero).empty())) continue;
 		const double reward = objectiveReward(*object, hero, cb, invasions, ownedMines, campaign, strategy);
-		if(auto option = objectCandidate(*object, reward, strength, hero, cb, paths, campaign, strategy))
+		if(auto option = objectCandidate(*object, reward, strength, multiplier, hero, cb, paths, campaign, strategy))
 		{
 			if(defending && (option->path.lastNode().turns || invasions.at(station->id).attackers.size() > 1)) continue;
 			// Whoever is called to hold a town goes there because of the enemy.

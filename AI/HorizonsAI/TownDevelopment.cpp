@@ -232,6 +232,7 @@ std::vector<BuildingID> missingFor(const CGTownInstance & town, BuildingID goal)
 BuildOrder readBuildOrder(CCallback & cb, const CGTownInstance & town)
 {
 	BuildOrder order;
+	order.income = town.dailyIncome()[GameResID::GOLD];
 	order.hall = nextHall(cb,town);
 	auto steps = missingFor(town,order.hall);
 	for(const auto & [id, building] : town.getTown()->buildings)
@@ -305,7 +306,7 @@ int hallReserve(CCallback & cb, TownLedger & ledger)
 	const int gold = cb.getResourceAmount(GameResID::GOLD);
 	int income = 0;
 	for(const auto * town : cb.getTownsInfo())
-		income += town->dailyIncome()[GameResID::GOLD];
+		income += ledger.of(cb,*town).income;
 	for(const auto * town : cb.getTownsInfo())
 		reserve = std::max(reserve, treasuryReserve(ledger.of(cb,*town).hallGold, ledger.of(cb,*town).hallTotal, gold, income));
 	return reserve;
