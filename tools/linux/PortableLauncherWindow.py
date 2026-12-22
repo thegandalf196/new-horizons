@@ -142,7 +142,7 @@ class LauncherWindow(Gtk.ApplicationWindow):
             GLib.idle_add(self.check_clicked, None)
 
     def banner_view(self, path):
-        """The text-free release artwork with the title and the status drawn over its dark left side."""
+        """The untitled release artwork with the title and the status drawn over its dark left side."""
         height = BANNER_HEIGHT
         try:  # On a small screen the artwork is cropped so the controls stay visible.
             monitor = self.get_display().get_monitors().get_item(0)

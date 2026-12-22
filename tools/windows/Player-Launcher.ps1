@@ -466,7 +466,7 @@ function Set-NHPlayerTone($View, [string]$Tone) {
 }
 
 function Read-NHPlayerBanner([string]$CodeRoot) {
-    # The package's own text-free release artwork; $null keeps the plain dark backdrop.
+    # The package's own untitled release artwork; $null keeps the plain dark backdrop.
     try {
         $path = Join-Path $CodeRoot 'launcher-banner.jpg'
         if (-not [IO.File]::Exists($path)) { return $null }

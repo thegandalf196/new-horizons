@@ -61,11 +61,12 @@ this behaviour.
 ## Launcher artwork
 
 The launcher window opens with release artwork. Each package carries
-`launcher-banner.jpg` from `tools/launcher-art/`, a text-free version of the
-release banner. The launcher draws the title and status over its dark left
-side. The window works without it and shows a dark backdrop. Its text uses the
-packaged Noto Serif from `Mods/vcmi/Content/Data/`, loaded for the launcher
-process only. The fonts' SIL Open Font License text is `Noto-OFL.txt` there.
+`launcher-banner.jpg` from `tools/launcher-art/`, the release banner without its
+title. It may carry a short release tagline below the launcher's title, kept
+clear of the title and status text. The launcher draws the title and status over
+its dark left side. The window works without it and shows a dark backdrop. Its
+text uses the packaged Noto Serif from `Mods/vcmi/Content/Data/`, loaded for the
+launcher process only. The fonts' SIL Open Font License text is `Noto-OFL.txt` there.
 
 When a Linux update check offers a newer release, the launcher can also show
 that release's artwork. It reads the release asset
@@ -85,10 +86,12 @@ only its package's artwork for now.
 Each release with a banner also does the following:
 
 1. Before tagging, replace `tools/launcher-art/launcher-banner.jpg` with the
-   release banner's text-free version. It is a 1280x640 baseline JPEG under
-   256 KiB, with the left third dark and free of detail.
+   release banner without its title. It is a 1280x640 baseline JPEG under
+   256 KiB, with the left third dark and free of detail apart from an optional
+   tagline. A picture with a tagline must be replaced for the next release, or
+   its launcher keeps the old tagline.
 2. Upload `new-horizons-<version>-launcher-banner.png` to the release, next to
-   the normal banner. It is the same text-free artwork as a 1280x640 PNG.
+   the normal banner. It is the same artwork as a 1280x640 PNG.
    Linux players on an older version see it as soon as their launcher finds
    the update.
 

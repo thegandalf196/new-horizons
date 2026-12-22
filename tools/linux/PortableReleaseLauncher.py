@@ -50,7 +50,7 @@ CHECK_PHASES = {'launch': 'starting the update check', 'request': 'contacting Gi
 TRACK_MEMORY = 'launcher-track.json'
 MAX_TRACK_MEMORY = 256
 # The window shows the newest release banner it can verify. Each package ships its own: a
-# text-free launcher variant, over which the window draws the title and status, or else the
+# untitled launcher variant, over which the window draws the title and status, or else the
 # release banner itself, which carries its own title. A newer offered release may publish
 # its launcher variant as BANNER_ASSET; it is verified like the package and cached per version.
 BANNER = 'launcher-banner.jpg'
@@ -352,7 +352,7 @@ def cached_file(path):
 
 
 def launcher_banner(code, installed):
-    """The text-free artwork the window opens with: a cached banner of a release newer than the
+    """The untitled artwork the window opens with: a cached banner of a release newer than the
     opening track's installed version, else the package's own. Missing art is None."""
     newest = None
     try:

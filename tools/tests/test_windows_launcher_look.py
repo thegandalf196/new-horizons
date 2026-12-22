@@ -88,7 +88,7 @@ class WindowsLauncherLookSourceTest(unittest.TestCase):
             with self.subTest(color=name):
                 self.assertIn(css + palette[name], linux)
         launcher = (WINDOWS / 'Player-Launcher.ps1').read_text()
-        # Both draw the title over the package's text-free release artwork.
+        # Both draw the title over the package's untitled release artwork.
         for text in ("'NEW HORIZONS'", "'VERSION TRACK'", "'launcher-banner.jpg'", "'New Horizons release artwork'"):
             self.assertIn(text, launcher)
         self.assertIn("'launcher-banner.jpg'", (ROOT / 'tools/linux/PortableReleaseLauncher.py').read_text())
