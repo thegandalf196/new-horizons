@@ -185,12 +185,11 @@ protected:
 		}
 	}
 
-	void expectBastionDamageWithinFinalFloor(const int64_t reducedDamage, const int64_t unprotectedDamage) const
+	/// Bastion adds 15 to the Resistance the stack has without it: Expert Armorer's 15, and the given Order's.
+	void expectBastionDamage(const int64_t reducedDamage, const int64_t unprotectedDamage, const int orderResistance = 0) const
 	{
-		// Bastion multiplies before the damage calculator's final floor; flooring the baseline first can differ by one HP.
-		const auto flooredBaseline = unprotectedDamage * 70 / 100;
-		EXPECT_GE(reducedDamage, flooredBaseline - 1);
-		EXPECT_LE(reducedDamage, flooredBaseline + 1);
+		const int open = 100 - 15 - orderResistance;
+		EXPECT_NEAR(reducedDamage, unprotectedDamage * (open - 15) / open, 1);
 	}
 
 	bool defendThroughValidatedAction(CStack * stack)
@@ -271,7 +270,7 @@ TEST_F(NewHorizonsBastionTest, DefendingProtectionScalesOnlyTheFirstPhysicalAtta
 	const auto secondDamage = damageFromLastAttack(attackers[1], defender);
 	ASSERT_TRUE(secondDamage.has_value());
 	EXPECT_EQ(*secondDamage, unprotectedFirstRound);
-	expectBastionDamageWithinFinalFloor(*firstDamage, unprotectedFirstRound);
+	expectBastionDamage(*firstDamage, unprotectedFirstRound);
 
 	endRound();
 	const auto nextRound = battle()->getRound();
@@ -293,7 +292,7 @@ TEST_F(NewHorizonsBastionTest, DefendingProtectionScalesOnlyTheFirstPhysicalAtta
 	const auto renewedSecondDamage = damageFromLastAttack(renewalAttackers[1], defender);
 	ASSERT_TRUE(renewedSecondDamage.has_value());
 	EXPECT_EQ(*renewedSecondDamage, unprotectedNextRound);
-	expectBastionDamageWithinFinalFloor(*renewedFirstDamage, unprotectedNextRound);
+	expectBastionDamage(*renewedFirstDamage, unprotectedNextRound);
 }
 
 TEST_F(NewHorizonsBastionTest, NonDefendedAndSpellLikeAttacksDoNotSpendThePhysicalHit)
@@ -306,7 +305,7 @@ TEST_F(NewHorizonsBastionTest, NonDefendedAndSpellLikeAttacksDoNotSpendThePhysic
 	ASSERT_NE(defender, nullptr);
 	auto physicalAttackers = addAdjacentAttackers(BattleSide::ATTACKER, creatureByName("core:pikeman"),
 		defender->getPosition(), 1000, 3);
-	auto * spellLikeAttacker = addStack(BattleSide::ATTACKER, creatureByName("core:lich"), BattleHex(3, 5), 1);
+	auto * spellLikeAttacker = addStack(BattleSide::ATTACKER, creatureByName("core:lich"), BattleHex(6, 5), 1);
 	auto * reserve = addStack(BattleSide::ATTACKER, creatureByName("core:zombie"), BattleHex(8, 0), 1);
 	ASSERT_EQ(physicalAttackers.size(), 3u);
 	ASSERT_NE(spellLikeAttacker, nullptr);
@@ -362,7 +361,7 @@ TEST_F(NewHorizonsBastionTest, NonDefendedAndSpellLikeAttacksDoNotSpendThePhysic
 	const BattleAttackInfo unspentPhysicalIncoming(physicalAttackers[2], defender, 0, false);
 	const auto unprotectedAfterSpend = battle()->calculateDmgRange(unspentPhysicalIncoming).damage.max;
 	if(countBeforeProtectedHit == countOfUnspentBaselineAttacker)
-		expectBastionDamageWithinFinalFloor(*firstProtectedDamage, unprotectedAfterSpend);
+		expectBastionDamage(*firstProtectedDamage, unprotectedAfterSpend);
 }
 
 TEST_F(NewHorizonsBastionTest, HoldTheLineProtectsItsStacksWithoutMakingThemDefend)
@@ -406,7 +405,9 @@ TEST_F(NewHorizonsBastionTest, HoldTheLineProtectsItsStacksWithoutMakingThemDefe
 	const auto secondDamage = damageFromLastAttack(attackers[1], held);
 	ASSERT_TRUE(secondDamage.has_value());
 	EXPECT_EQ(*secondDamage, unprotectedDamage);
-	expectBastionDamageWithinFinalFloor(*firstDamage, unprotectedDamage);
+	// Hold the Line! gives 10 and a fifth of the hero's Defense, 15 at most.
+	const int hold = std::min(15, 10 + attackerSideHero->getPrimSkillLevel(PrimarySkill::DEFENSE) / 5);
+	expectBastionDamage(*firstDamage, unprotectedDamage, hold);
 }
 
 

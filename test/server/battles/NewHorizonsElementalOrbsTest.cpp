@@ -188,10 +188,9 @@ TEST_P(NewHorizonsElementalOrbDamageTest, MatchingOrbBoostsForecastAndAcceptedCa
 	ASSERT_TRUE(mechanics->canBeCastAt(destination, problem));
 	const auto rawDamage = mechanics->getEffectValue();
 	ASSERT_GT(rawDamage, 0);
-	const int64_t afterReduction = rawDamage * 80 / 100;
-	const int64_t expectedBoostedDamage = multipliedBy125Percent(afterReduction);
+	const int64_t expectedBoostedDamage = multipliedBy125Percent(rawDamage) * 80 / 100;
 	EXPECT_EQ(mechanics->adjustEffectValue(target), expectedBoostedDamage)
-		<< "Elemental damage is a final multiplier after ordinary magical reduction";
+		<< "Magic Resistance reduces the boosted damage once, at the end";
 
 	const auto healthBefore = target->getAvailableHealth();
 	submitCast(testCase);

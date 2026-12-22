@@ -131,7 +131,8 @@ TEST_F(NewHorizonsBreakthroughDefendReductionTest, LegalBreakthroughScalesBattle
 		return battle()->calculateDmgRange(attackInfo).damage;
 	});
 	ASSERT_GT(baseline.max, 0);
-	EXPECT_NEAR(withBreakthrough.max, beforeReduction.max * 0.9, 1.0);
+	// Battlecraft and Entrench give 20; Breakthrough takes 15 points off.
+	EXPECT_NEAR(withBreakthrough.max, beforeReduction.max * 0.95, 1.0);
 	EXPECT_NEAR(baseline.max, baselineBeforeReduction.max * 0.8, 1.0);
 
 	BattleAttackInfo ranged(attacker, defender, 0, true);

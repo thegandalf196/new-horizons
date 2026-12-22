@@ -351,9 +351,9 @@ TEST_F(FormationFightingTest, PhysicalReductionMatchesDetachedForecastAndAuthori
 	BattleAttackInfo unprotected = physical;
 	unprotected.defenderPos = BattleHex(rightHex + 3 * GameConstants::BFIELD_WIDTH);
 	const auto unprotectedDamage = battle()->calculateDmgRange(unprotected).damage;
-	EXPECT_NEAR(protectedDamage.min, unprotectedDamage.min * 90 / 100, 1);
-	EXPECT_NEAR(protectedDamage.max, unprotectedDamage.max * 90 / 100, 1)
-		<< "Formation Fighting is an independent additional 10% physical reduction";
+	EXPECT_NEAR(protectedDamage.min, unprotectedDamage.min * 85 / 90, 1);
+	EXPECT_NEAR(protectedDamage.max, unprotectedDamage.max * 85 / 90, 1)
+		<< "Formation Fighting adds 5 to Advanced Armorer's 10";
 
 	BattleAttackInfo nonphysical = physical;
 	nonphysical.physicalDamage = false;

@@ -58,8 +58,9 @@ protected:
 		payload.attackerHex = source.getPosition();
 		payload.defenderHex = recipient.getPosition();
 		payload.shooting = true;
-		payload.physicalDamageReductionCapPercent = 80;
-		payload.intrinsicPhysicalDamageReductionPercent = 50;
+		payload.damageKind = battle::DamageKind::RANGED;
+		payload.resistanceFacts.prepared = true;
+		payload.resistanceFacts.graveplatePercent = 20;
 		// Characterize the real shared calculator consumer, not hero entitlement.
 		payload.ordinaryCreatureSpecialtyDamagePercent = 100 + orcCasualtyDamagePercent(attack, percent);
 		return LIBRARY->scriptTypes()->getDamageCalculator()->calculate(*battle(), payload);

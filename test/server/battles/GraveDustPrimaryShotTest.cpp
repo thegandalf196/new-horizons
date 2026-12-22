@@ -165,7 +165,7 @@ TEST_P(GraveDustCurrentShotTest, ActualRainOfArrowsInjuryDoesNotDepositDustOnIts
 		for(const auto & record : originalRecords)
 		{
 			ASSERT_NE(record, nullptr);
-			if(record->type == BonusType::SPELL_LIKE_ATTACK) continue;
+			if(record->type == BonusType::SPELL_LIKE_ATTACK || record->type == BonusType::MAGIC_SHOT) continue;
 			ASSERT_FALSE(record->updater); ASSERT_FALSE(record->propagationUpdater);
 			ASSERT_FALSE(record->propagator); ASSERT_FALSE(record->limiter);
 			mirror.addNewBonus(std::make_shared<Bonus>(*record));

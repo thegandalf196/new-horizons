@@ -259,7 +259,7 @@ TEST_F(NewHorizonsMultipleOrdersTest, ExistingOrderAllowanceEnablesADistinctSeco
 }
 
 
-TEST_F(NewHorizonsMultipleOrdersTest, OffenseAddsWhileIndependentDefensesMultiplyUpToTheConfiguredCap)
+TEST_F(NewHorizonsMultipleOrdersTest, OffenseAddsAndTheDefensesAddAsResistance)
 {
 	ASSERT_NO_FATAL_FAILURE(startPairedGame(true));
 	selectAdvancedCommandPerk(attackerSideHero, combinedArmsPerk);
@@ -306,8 +306,10 @@ TEST_F(NewHorizonsMultipleOrdersTest, OffenseAddsWhileIndependentDefensesMultipl
 	EXPECT_EQ(bothDefense.damageBeforeDefense.min, bothOffense.damageBeforeDefense.min);
 	EXPECT_EQ(bothDefense.damageBeforeDefense.max, bothOffense.damageBeforeDefense.max);
 	EXPECT_LT(bothDefense.damage.max, riposteOnly.damage.max);
-	EXPECT_NEAR(bothDefense.damage.max, bothDefense.damageBeforeDefense.max * 0.88, 2.0)
-		<< "The independent 5% Riposte and 10% Hold reductions combine, then obey the 12% cap";
+	const double defense = defenderSideHero->getPrimSkillLevel(PrimarySkill::DEFENSE);
+	const double resistance = std::min(10.0, 5 + 0.1 * defense) + std::min(15.0, 10 + 0.2 * defense);
+	EXPECT_NEAR(bothDefense.damage.max, bothOffense.damage.max * (100 - resistance) / 100, 2.0)
+		<< "Riposte and Hold the Line! add as Melee Resistance";
 }
 
 TEST_F(NewHorizonsMultipleOrdersTest, CurrentSavePreservesTheCollection)

@@ -414,7 +414,6 @@ protected:
 	{
 		TinyMapGameTest::mapLoaded(loaded);
 		JsonNode rules(JsonPath::builtin("config/newHorizonsMagic"));
-		rules["physicalDamageReductionCapPercent"].Integer() = 80;
 		loaded->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, rules);
 	}
 
@@ -426,34 +425,13 @@ protected:
 	}
 };
 
-TEST_F(NewHorizonsPhysicalReductionTest, IndependentSourcesMultiplyInsteadOfAdding)
+TEST_F(NewHorizonsPhysicalReductionTest, SourcesAdd)
 {
 	auto * from = attacker(angel);
 	auto * to = defender(angel);
 	reduction(to, 20, SpellID::SHIELD);
-	reduction(to, 30, SpellID::AIR_SHIELD);
-	EXPECT_EQ(estimate(from, to).damage.min, 2800);
-}
-
-class HistoricalPhysicalReductionTest : public NewHorizonsPhysicalReductionTest
-{
-protected:
-	void mapLoaded(CMap * loaded) override
-	{
-		TinyMapGameTest::mapLoaded(loaded);
-		JsonNode rules(JsonPath::builtin("config/newHorizonsMagic"));
-		rules.Struct().erase("physicalDamageReductionCapPercent");
-		loaded->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, rules);
-	}
-};
-
-TEST_F(HistoricalPhysicalReductionTest, AbsentSettingRetainsHistoricalCombinedShieldFactor)
-{
-	auto * from = attacker(angel);
-	auto * to = defender(angel);
-	reduction(to, 20, SpellID::SHIELD);
-	reduction(to, 30, SpellID::AIR_SHIELD);
-	EXPECT_EQ(estimate(from, to).damage.min, 2500);
+	reduction(to, 15, SpellID::AIR_SHIELD);
+	EXPECT_EQ(estimate(from, to).damage.min, 3250);
 }
 
 TEST_F(NewHorizonsPhysicalReductionTest, ContributionsToOneSourceRemainOneCoefficient)
@@ -465,23 +443,23 @@ TEST_F(NewHorizonsPhysicalReductionTest, ContributionsToOneSourceRemainOneCoeffi
 	EXPECT_EQ(estimate(from, to).damage.min, 3500);
 }
 
-TEST_F(NewHorizonsPhysicalReductionTest, CombinedReductionCapsAtEightyPercent)
+TEST_F(NewHorizonsPhysicalReductionTest, TheSumIsCappedAtFifty)
 {
 	auto * from = attacker(angel);
 	auto * to = defender(angel);
 	reduction(to, 80, SpellID::SHIELD);
 	reduction(to, 80, SpellID::AIR_SHIELD);
-	EXPECT_EQ(estimate(from, to).damage.min, 1000);
+	EXPECT_EQ(estimate(from, to).damage.min, 2500);
 }
 
-TEST_F(NewHorizonsPhysicalReductionTest, PetrificationStaysOutsidePhysicalReductionCap)
+TEST_F(NewHorizonsPhysicalReductionTest, PetrificationCountsInsideTheCap)
 {
 	auto * from = attacker(angel);
 	auto * to = defender(angel);
 	reduction(to, 80, SpellID::SHIELD);
 	grant(to, BonusType::GENERAL_DAMAGE_REDUCTION, 50,
 		BonusSubtypeID(BonusCustomSubtype::damageTypeAll), BonusSource::SPELL_EFFECT);
-	EXPECT_EQ(estimate(from, to).damage.min, 500);
+	EXPECT_EQ(estimate(from, to).damage.min, 2500);
 }
 
 TEST_F(NewHorizonsPhysicalReductionTest, MeleeOnlyGeneralReductionDoesNotReduceRangedDamage)
@@ -1065,24 +1043,12 @@ TEST_F(HistoricalSpellDamageTest, BlindnessLowersTheDamageOfItsBearer)
 	EXPECT_EQ(estimate(source, defender(angel)).damage.min, 2500);
 }
 
-/// A reduction that swallows the whole attack still leaves the one point of damage every hit deals.
-/// No spell reduces damage that far, so the bonus is granted directly.
-TEST_F(HistoricalPhysicalReductionTest, DamageNeverDropsBelowOne)
+TEST_F(NewHorizonsPhysicalReductionTest, AFullMeleeReductionStillLeavesHalf)
 {
-	ASSERT_EQ(newHorizonsMagic::physicalDamageReductionCapPercent(battle()->getMagicRules()), -1);
 	auto * target = defender(titan);
 	grant(target, BonusType::GENERAL_DAMAGE_REDUCTION, 100, BonusSubtypeID(BonusCustomSubtype::damageTypeMelee));
 
-	EXPECT_EQ(estimate(attacker(titan), target).damage.min, 1);
-}
-
-TEST_F(NewHorizonsPhysicalReductionTest, FullMeleeReductionRetainsCurrentEightyPercentCap)
-{
-	ASSERT_EQ(newHorizonsMagic::physicalDamageReductionCapPercent(battle()->getMagicRules()), 80);
-	auto * target = defender(titan);
-	grant(target, BonusType::GENERAL_DAMAGE_REDUCTION, 100, BonusSubtypeID(BonusCustomSubtype::damageTypeMelee));
-
-	EXPECT_EQ(estimate(attacker(titan), target).damage.min, 800);
+	EXPECT_EQ(estimate(attacker(titan), target).damage.min, 2000);
 }
 
 /// A reduction limited to ranged combat has no business applying to a melee attack.
@@ -1167,13 +1133,14 @@ TEST_P(RangePenaltyDamageTest, halvesPenalisedAttacks)
 }
 
 INSTANTIATE_TEST_SUITE_P(Scenarios, RangePenaltyDamageTest, ::testing::Values(
-	// monks have as much attack as a crusader has defense, and shoot for 1000..1200 unpenalised
+	// A Magic Shot is measured against the reference Defense of 12, a Monk's own Ranged Attack: 1000..1200 unpenalised.
+	// In melee the Monk has Melee Attack 1 against Defense 11.
 	RangeCase{"monkShootsPointBlank", monk, crusader, true,  false, 1000, 1200},
 	RangeCase{"monkShootsFromAfar",   monk, crusader, true,  true,   500,  600},
-	RangeCase{"monkStruckInMelee",    monk, crusader, false, false,  500,  600},
+	RangeCase{"monkStruckInMelee",    monk, crusader, false, false,  750,  900},
 
-	// sharpshooters carry their own answer to the distance penalty
-	RangeCase{"sharpshooterShootsFromAfar", sharpshooter, crusader, true, true, 800, 1000},
+	// sharpshooters carry their own answer to the distance penalty; Ranged Attack 12 leads Defense 11 by one point
+	RangeCase{"sharpshooterShootsFromAfar", sharpshooter, crusader, true, true, 840, 1050},
 
 	// titans ignore the melee penalty instead
 	RangeCase{"titanStrikesInMelee", titan, titan, false, false, 4000, 6000}

@@ -268,13 +268,17 @@ TEST_F(NewHorizonsHeavenlyGaleTest, EmpowerScalesOnlyTheSpellPowerTerm)
 		<< "Empower scales only the Spell Power term; the fixed base remains 2500";
 }
 
-TEST_F(NewHorizonsHeavenlyGaleTest, PhysicalShotsAndSiegeProjectilesAreReducedButMeleeSpellLikeAndAreaDamageAreNot)
+TEST_F(NewHorizonsHeavenlyGaleTest, PhysicalShotsAndSiegeProjectilesAreReducedButMeleeMagicShotAndAreaDamageAreNot)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	const auto rangedBefore = physicalDamage(enemyShooter, friendly, true).max;
 	const auto ballistaBefore = physicalDamage(ballista, friendly, true).max;
 	const auto towerBefore = physicalDamage(tower, friendly, true).max;
 	const auto meleeBefore = physicalDamage(enemyMelee, friendly, false).max;
+	// A Magic Shot is not a physical projectile; a spell-like area shot is.
+	ASSERT_TRUE(BattleAttackInfo(enemySpellLike, friendly, 0, true).physicalDamage);
+	enemySpellLike->addNewBonus(std::make_shared<Bonus>(BonusDuration::ONE_BATTLE, BonusType::MAGIC_SHOT,
+		BonusSource::OTHER, 1, BonusSourceID()));
 	const BattleAttackInfo spellLikeAttack(enemySpellLike, friendly, 0, true);
 	ASSERT_FALSE(spellLikeAttack.physicalDamage);
 	const auto spellLikeBefore = battle()->calculateDmgRange(spellLikeAttack).damage.max;

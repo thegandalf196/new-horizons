@@ -233,8 +233,9 @@ TEST_F(NewHorizonsLivingArmorTest, CountdownAndPhysicalReductionUseOrdinaryLayer
 		BonusSource::OTHER, difference, BonusSourceID(), BonusSubtypeID(PrimarySkill::DEFENSE)));
 	const auto reduced = battle()->calculateDmgRange(BattleAttackInfo(attacker, target, 0, false)).damage;
 	const auto full = battle()->calculateDmgRange(BattleAttackInfo(attacker, ordinary, 0, false)).damage;
-	EXPECT_LE(std::abs(reduced.max * 4 - full.max), 4);
-	EXPECT_LE(std::abs(reduced.min * 4 - full.min), 4);
+	// Hollow Plate gives 50 Melee and Ranged Resistance.
+	EXPECT_LE(std::abs(reduced.max * 2 - full.max), 2);
+	EXPECT_LE(std::abs(reduced.min * 2 - full.min), 2);
 }
 
 TEST(LivingArmorSerialization, LegacySpawnDefaultsToCombatLongAndInvalidLifetimeFailsClosed)
@@ -296,8 +297,11 @@ TEST_F(NewHorizonsLivingArmorTest, MagicalCreatureShotUsesVulnerabilityOnceAndKe
 	target->addNewBonus(std::make_shared<Bonus>(BonusDuration::ONE_BATTLE, BonusType::DAMAGE_RECEIVED_CAP,
 		BonusSource::OTHER, 20, BonusSourceID()));
 	const auto capped = battle()->calculateDmgRange(magical);
-	EXPECT_EQ(capped.damage.min, 2);
-	EXPECT_EQ(capped.damage.max, 2);
+	const int64_t healthCap = target->getMaxHealth() * 20 / 100;
+	ASSERT_GT(healthCap, 0);
+	ASSERT_LT(healthCap, vulnerable.damage.min);
+	EXPECT_EQ(capped.damage.min, healthCap);
+	EXPECT_EQ(capped.damage.max, healthCap);
 	EXPECT_EQ(capped.kills.max, 1);
 }
 

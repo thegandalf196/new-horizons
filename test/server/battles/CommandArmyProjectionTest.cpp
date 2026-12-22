@@ -70,7 +70,8 @@ protected:
 		startBattle();
 		source = addStack(BattleSide::ATTACKER,
 			CreatureID(CreatureID::decode(shooting ? "core:magog" : "core:pikeman")), BattleHex(leftHex), 10);
-		target = addStack(BattleSide::DEFENDER, CreatureID(CreatureID::decode("core:pikeman")), BattleHex(rightHex), 1000);
+		target = addStack(BattleSide::DEFENDER, CreatureID(CreatureID::decode("core:pikeman")),
+			BattleHex(shooting ? leftHex + 4 : rightHex), 1000); // A shot stays within half of the Range.
 		ASSERT_NE(source, nullptr);
 		ASSERT_NE(target, nullptr);
 		for(const auto bound : {BonusValueType::INDEPENDENT_MIN, BonusValueType::INDEPENDENT_MAX})
@@ -158,7 +159,7 @@ TEST_F(CommandArmyProjectionTest, LordOfTheDeadChangesOnlySkeletonFamilyMaximumH
 	}
 }
 
-TEST_F(CommandArmyProjectionTest, ActualOrdinaryMagicalAttackAndRetaliationReduce1000To630ExactlyOnce)
+TEST_F(CommandArmyProjectionTest, ActualOrdinaryMagicalAttackAndRetaliationReduce1000To600ExactlyOnce)
 {
 	CStack * source = nullptr;
 	CStack * target = nullptr;
@@ -174,9 +175,9 @@ TEST_F(CommandArmyProjectionTest, ActualOrdinaryMagicalAttackAndRetaliationReduc
 		attack.retaliation = retaliation;
 		attack.physicalDamage = false;
 		const auto magical = battle()->calculateDmgRange(attack);
-		EXPECT_EQ(magical.damage.min, 630);
-		EXPECT_EQ(magical.damage.max, 630);
-		EXPECT_EQ(magical.kills.min, 630 / target->getMaxHealth());
+		EXPECT_EQ(magical.damage.min, 600);
+		EXPECT_EQ(magical.damage.max, 600);
+		EXPECT_EQ(magical.kills.min, 600 / target->getMaxHealth());
 		EXPECT_EQ(magical.kills.max, magical.kills.min);
 		attack.physicalDamage = true;
 		const auto physical = battle()->calculateDmgRange(attack);
@@ -185,20 +186,20 @@ TEST_F(CommandArmyProjectionTest, ActualOrdinaryMagicalAttackAndRetaliationReduc
 	}
 }
 
-TEST_F(CommandArmyProjectionTest, ActualMagicalAttackCombinesSourcesBeforeCapAndRelativePenetration)
+TEST_F(CommandArmyProjectionTest, ActualMagicalAttackAddsSourcesUpToTheCapAndPenetrationTakesPointsOff)
 {
 	CStack * source = nullptr;
 	CStack * target = nullptr;
 	ASSERT_NO_FATAL_FAILURE(controlledAttack(source, target));
 	BattleAttackInfo attack(source, target, 0, false);
 	attack.physicalDamage = false;
-	ward(*target, 10000, 10); // Sum of Warding awards bounds to 100%, total MDR caps at 95%.
+	ward(*target, 10000, 10); // Magic Resistance is capped at 50.
 	for(bool retaliation : {false, true})
 	{
 		attack.retaliation = retaliation;
 		const auto capped = battle()->calculateDmgRange(attack);
-		EXPECT_EQ(capped.damage.min, 50);
-		EXPECT_EQ(capped.damage.max, 50);
+		EXPECT_EQ(capped.damage.min, 500);
+		EXPECT_EQ(capped.damage.max, 500);
 	}
 	target->addNewBonus(std::make_shared<Bonus>(BonusDuration::ONE_BATTLE,
 		BonusType::TARGET_MAGICAL_DAMAGE_REDUCTION_PENETRATION, BonusSource::OTHER, 50, BonusSourceID()));
@@ -206,31 +207,35 @@ TEST_F(CommandArmyProjectionTest, ActualMagicalAttackCombinesSourcesBeforeCapAnd
 	{
 		attack.retaliation = retaliation;
 		const auto penetratedCap = battle()->calculateDmgRange(attack);
-		EXPECT_EQ(penetratedCap.damage.min, 525); // 1000 * (1 - .95 * .50).
-		EXPECT_EQ(penetratedCap.damage.max, 525);
+		EXPECT_EQ(penetratedCap.damage.min, 750); // Penetration is capped at 25 points.
+		EXPECT_EQ(penetratedCap.damage.max, 750);
 	}
 	ward(*target, 30, 10);
 	const auto penetrated = battle()->calculateDmgRange(attack);
-	EXPECT_EQ(penetrated.damage.min, 815); // 1000 * (1 - (1 - .70 * .90) * .50).
-	EXPECT_EQ(penetrated.damage.max, 815);
+	EXPECT_EQ(penetrated.damage.min, 850); // 30 + 10 - 25.
+	EXPECT_EQ(penetrated.damage.max, 850);
 	attack.physicalDamage = true;
 	EXPECT_EQ(battle()->calculateDmgRange(attack).damage.min, 1000);
 }
 
-TEST_F(CommandArmyProjectionTest, ActualSpellLikeCreatureShotUsesCommandMdrWithoutOtherMagicalProtection)
+TEST_F(CommandArmyProjectionTest, ActualMagicShotMeetsTheCommandResistance)
 {
 	CStack * source = nullptr;
 	CStack * target = nullptr;
 	ASSERT_NO_FATAL_FAILURE(controlledAttack(source, target, true));
+	// A spell-like area shot is physical; a Magic Shot is what meets Magic Resistance.
+	ASSERT_TRUE(BattleAttackInfo(source, target, 0, true).physicalDamage);
+	source->addNewBonus(std::make_shared<Bonus>(BonusDuration::ONE_BATTLE, BonusType::MAGIC_SHOT,
+		BonusSource::OTHER, 1, BonusSourceID()));
 	const BattleAttackInfo shot(source, target, 0, true);
-	ASSERT_FALSE(shot.physicalDamage); // Native Magog classification, not a test override.
+	ASSERT_FALSE(shot.physicalDamage);
 	const auto raw = battle()->calculateDmgRange(shot);
-	ASSERT_EQ(raw.damage.min, 1000);
-	ASSERT_EQ(raw.damage.max, 1000);
+	ASSERT_EQ(raw.damage.min, 950); // Attack 10 against the reference Defense of 12.
+	ASSERT_EQ(raw.damage.max, 950);
 	ward(*target, 30, 10);
 	const auto reduced = battle()->calculateDmgRange(shot);
-	EXPECT_EQ(reduced.damage.min, 630);
-	EXPECT_EQ(reduced.damage.max, 630);
+	EXPECT_EQ(reduced.damage.min, 570);
+	EXPECT_EQ(reduced.damage.max, 570);
 }
 
 TEST_F(CommandArmyProjectionTest, PrimordialHostCoversDirectAttackModesWithoutAnyAttunementFlag)

@@ -258,13 +258,13 @@ TEST_F(NewHorizonsSpellwardTest, AcceptedBasicOfferReducesPaidMagicalDamageAndMa
 	const auto raw = rawDamage(attackerSideHero);
 	ASSERT_GT(raw, 0);
 	const auto expectedProtectedDamage = raw * 90 / 100;
-	const auto expectedCombinedDamage = raw * 50 * 90 / 10000;
-	const auto expectedCappedDamage = raw * 5 / 100;
+	const auto expectedCombinedDamage = raw * 50 / 100;
+	const auto expectedCappedDamage = raw * 50 / 100;
 
 	EXPECT_EQ(forecastDamage(attackerSideHero, battle(), protectedStack), expectedProtectedDamage);
 	EXPECT_EQ(forecastDamage(attackerSideHero, battle(), independentlyProtectedStack), expectedCombinedDamage);
 	EXPECT_EQ(forecastDamage(attackerSideHero, battle(), cappedStack), expectedCappedDamage)
-		<< "A 95% independent source and Spellward cap total MDR at 95%";
+		<< "Magic Resistance is capped at 50 whatever its sources add to";
 	EXPECT_EQ(forecastDamage(defenderSideHero, battle(), attackerCaster), raw)
 		<< "The attacker's stack is controlled by a hero without Spellward";
 
@@ -282,7 +282,7 @@ TEST_F(NewHorizonsSpellwardTest, AcceptedBasicOfferReducesPaidMagicalDamageAndMa
 	ASSERT_TRUE(castPaid(BattleSide::ATTACKER, attackerCaster,
 		SpellID(SpellID::MAGIC_ARROW), independentlyProtectedStack));
 	EXPECT_EQ(combinedSourceHealthBefore - independentlyProtectedStack->getAvailableHealth(), expectedCombinedDamage)
-		<< "An independent 50% ANY reduction multiplies with Spellward";
+		<< "A 50-point source beside Spellward stays at the cap";
 	EXPECT_LT(attackerSideHero->getManaAvailable(), combinedManaBefore);
 }
 
@@ -532,7 +532,8 @@ TEST_F(MasterSpellwardTest, RealThorgrimScalesOneSpellwardSourceAndPaidDamageMat
 		EXPECT_EQ(battle()->battleGetPerkMagicalReductionBasisPoints(protectedStack), reduction);
 		CMemorySerializer before;
 		before.oser & *gameHandler->randomizer;
-		const auto expected = raw * (10000 - reduction) / 10000;
+		// Master Spellward makes the one source worth 15 Magic Resistance at every level.
+		const auto expected = raw * 85 / 100;
 		EXPECT_EQ(forecastDamage(attackerSideHero, battle(), protectedStack), expected);
 		CMemorySerializer after;
 		after.oser & *gameHandler->randomizer;
@@ -541,15 +542,15 @@ TEST_F(MasterSpellwardTest, RealThorgrimScalesOneSpellwardSourceAndPaidDamageMat
 		EXPECT_EQ(attackerSideHero->getNormalSpellPoints(), normalBefore);
 		EXPECT_EQ(attackerSideHero->getBufferSpellPoints(), bufferBefore);
 	}
-	// At the cap there is ONE20% Spellward source, not two independent10% layers.
-	EXPECT_EQ(forecastDamage(attackerSideHero, battle(), independentlyProtectedStack), raw * 40 / 100);
-	EXPECT_EQ(forecastDamage(attackerSideHero, battle(), cappedStack), raw * 5 / 100);
+	// With another source the sum is capped at 50.
+	EXPECT_EQ(forecastDamage(attackerSideHero, battle(), independentlyProtectedStack), raw * 50 / 100);
+	EXPECT_EQ(forecastDamage(attackerSideHero, battle(), cappedStack), raw * 50 / 100);
 	EXPECT_EQ(attackerSideHero->getMasterSpellwardExtraBasisPoints(1000), 0);
 	EXPECT_EQ(battle()->battleGetPerkMagicalReductionBasisPoints(attackerCaster), 1000);
 	const auto healthBefore = protectedStack->getAvailableHealth();
 	const auto manaBefore = attackerSideHero->getManaAvailable();
 	ASSERT_TRUE(castPaid(BattleSide::ATTACKER, attackerCaster, SpellID::MAGIC_ARROW, protectedStack));
-	EXPECT_EQ(healthBefore - protectedStack->getAvailableHealth(), raw * 80 / 100);
+	EXPECT_EQ(healthBefore - protectedStack->getAvailableHealth(), raw * 85 / 100);
 	EXPECT_LT(attackerSideHero->getManaAvailable(), manaBefore);
 	setThorgrimWarcasting(MasteryLevel::NONE);
 	EXPECT_EQ(battle()->battleGetPerkMagicalReductionBasisPoints(protectedStack), 0);
@@ -730,17 +731,17 @@ TEST_F(MasterSpellwardTest, CurrentFireContextReadsCanonicalLevelAndRankInsteadO
 	FireDamageContextProbe context(*battle());
 	(void)protectedStack->counterAttacks.total(); const auto before = protectedStack->save();
 	CMemorySerializer randomBefore; randomBefore.oser & *gameHandler->randomizer;
-	for(const auto & [level, expected] : {std::pair{1u, 8950}, {10u, 8500}, {20u, 8000}, {40u, 8000}})
+	constexpr int expected = 8500; // Master Spellward: 15 Magic Resistance.
+	for(const auto level : {1u, 10u, 20u, 40u})
 	{
 		defenderSideHero->level = level; context.clear();
 		EXPECT_EQ(newHorizonsMagicalAbilityDamage::adjustFireDamage(context, *protectedStack, 10000), expected);
-		EXPECT_THAT(context.calls, ::testing::ElementsAre("mode", "hold", "perk"));
 		EXPECT_EQ(newHorizonsMagicalAbilityDamage::adjustFireDamage(*battle(), *protectedStack, 10000), expected);
 	}
 	setThorgrimWarcasting(MasteryLevel::NONE); context.clear();
 	EXPECT_EQ(newHorizonsMagicalAbilityDamage::adjustFireDamage(context, *protectedStack, 10000), 10000);
 	setThorgrimWarcasting(MasteryLevel::ADVANCED); context.clear();
-	EXPECT_EQ(newHorizonsMagicalAbilityDamage::adjustFireDamage(context, *protectedStack, 10000), 8000);
+	EXPECT_EQ(newHorizonsMagicalAbilityDamage::adjustFireDamage(context, *protectedStack, 10000), expected);
 	EXPECT_EQ(protectedStack->save(), before);
 	CMemorySerializer randomAfter; randomAfter.oser & *gameHandler->randomizer;
 	EXPECT_EQ(randomAfter.extractBuffer(), randomBefore.extractBuffer());
@@ -752,17 +753,17 @@ TEST_F(MasterSpellwardTest, MagicalOrdinaryAttackUsesOnePassiveThorgrimSourceAnd
 	BattleAttackInfo incoming(attackerCaster, protectedStack, 0, true);
 	incoming.physicalDamage = false;
 	defenderSideHero->level = 10;
-	const auto evaluate = [&](const CStack * target)
+	// The damage beside what the same attack does to the same stack without Spellward.
+	const auto expectResistance = [&](int basisPoints)
 	{
-		auto shot = incoming;
-		shot.defender = target;
-		DamageEstimation damage;
-		damage.damage.min = damage.damage.max = 10000;
-		battle::applyMagicalAttackReduction(*battle(), shot, damage);
-		return damage.damage.min;
+		setThorgrimWarcasting(MasteryLevel::NONE);
+		const auto open = battle()->calculateDmgRange(incoming).damage.max;
+		setThorgrimWarcasting(MasteryLevel::ADVANCED);
+		ASSERT_GT(open, 100);
+		EXPECT_NEAR(battle()->calculateDmgRange(incoming).damage.max, open * (10000 - basisPoints) / 10000, 1);
 	};
 	// No Inspiration is required for the passive. Thorgrim strengthens its one source.
-	EXPECT_EQ(evaluate(protectedStack), 8500);
+	expectResistance(1500);
 	EXPECT_FALSE(protectedStack->hasBonus(CSelector(arcaneInspiration::isActive)));
 	SetStackEffect inspiration;
 	inspiration.battleID = BattleID(0);
@@ -770,6 +771,6 @@ TEST_F(MasterSpellwardTest, MagicalOrdinaryAttackUsesOnePassiveThorgrimSourceAnd
 		arcaneInspiration::activeMarker({15, arcaneInspiration::SUPREMACY, false},
 			PlayerColor(0), battle()->getRound())});
 	gameHandler->sendAndApply(inspiration);
-	// Ignore20% of the15% applicable magical reduction =>12%, not minus20points.
-	EXPECT_EQ(evaluate(protectedStack), 8800);
+	// Arcane Supremacy takes 10 points off the 15.
+	expectResistance(500);
 }

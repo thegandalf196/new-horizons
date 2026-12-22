@@ -154,6 +154,8 @@ protected:
 		info.attacker = actor; info.defender = victim;
 		info.attackerHex = actor->getPosition(); info.defenderHex = victim->getPosition();
 		info.physicalDamage = physical;
+		info.damageKind = physical ? battle::DamageKind::MELEE : battle::DamageKind::UNCLASSIFIED;
+		info.resistanceFacts.prepared = physical;
 		info.coordinatedMeleeDefenseIgnorePercent = mark; info.stormWingsDefenseIgnorePercent = storm;
 		info.attackFactorPerPoint = 0.05; info.attackFactorCap = 100;
 		info.defenseFactorPerPoint = 0.025; info.defenseFactorCap = 100;

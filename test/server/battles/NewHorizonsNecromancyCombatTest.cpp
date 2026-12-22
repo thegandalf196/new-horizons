@@ -14,6 +14,7 @@
 #include "../../../lib/battle/NewHorizonsMagicalAbilityDamage.h"
 #include "../../../lib/battle/MagicalCreatureAttackDamage.h"
 #include "../../../lib/battle/NewHorizonsNecromancyCombat.h"
+#include "../../../lib/battle/resistance/ResistanceCollect.h"
 #include "../../../lib/battle/ProjectedUnitEnvironmentState.h"
 #include "../../../lib/callback/CBattleCallback.h"
 #include "../../../lib/callback/GameRandomizer.h"
@@ -27,6 +28,7 @@
 #include "../../../lib/scripting/ScriptService.h"
 #include "../../../lib/spells/NewHorizonsMagic.h"
 #include "../../../lib/spells/BattleSpellMechanics.h"
+#include "../../../lib/spells/MagicHitForCast.h"
 #include "../../../lib/spells/CSpell.h"
 
 namespace
@@ -59,9 +61,7 @@ class NewHorizonsNecromancyCombatTest : public HeroCommandFixture
 {
 protected:
 	bool currentPolicy = true;
-	bool legacyMdr = false;
 	bool useGraveplate = false;
-	bool legacyPdr = false;
 	CStack * skeleton = nullptr;
 	CStack * warrior = nullptr;
 	CStack * ordinary = nullptr;
@@ -76,8 +76,6 @@ protected:
 		// Both captured Necromancy rosters predate Command/Authority and starting perks.
 		map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_CAPABILITIES, historicalCapabilityRulesV4());
 		auto heroes = historicalHeroFixture::rules(ESerializationVersion::NEW_HORIZONS_HERO_LUCK);
-		if(legacyMdr)
-			heroes["startingSkills"].Struct().erase("startingBookReplacements");
 		heroes.setOverrideFlag(true);
 		map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, heroes);
 		JsonNode perks(JsonPath::builtin("test/newHorizonsHistoricalHeroLuckPerks"));
@@ -93,10 +91,6 @@ protected:
 		perks.setOverrideFlag(true);
 		map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS, perks);
 		auto magic = JsonNode(JsonPath::builtin("config/newHorizonsMagic"));
-		if(legacyMdr)
-			magic["spells"].Struct().erase("new-horizons:holyArmor");
-		if(legacyPdr)
-			magic.Struct().erase("physicalDamageReductionCapPercent");
 		magic.setOverrideFlag(true);
 		map->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, magic);
 	}
@@ -158,22 +152,26 @@ protected:
 		environment = std::make_shared<NecromancyEnvironment>(gameState());
 	}
 
+	static void grantMeleeResistance(CStack * target, int basisPoints)
+	{
+		target->addNewBonus(std::make_shared<Bonus>(BonusDuration::ONE_BATTLE, BonusType::RESISTANCE,
+			BonusSource::OTHER, basisPoints, BonusSourceID(), resistance::subtypeFor(resistance::Kind::MELEE)));
+	}
+
 	// Calculator arithmetic witness; action legality is covered separately by the native melee test.
-	DamageEstimation physicalDamage(CStack * target, int cap = 80, int armorer = 0, int order = 0,
-		int intrinsic = -1, int output = 100, bool physical = true)
+	DamageEstimation physicalDamage(CStack * target, int armorer = 0, int holdTheLine = 0, int graveplate = -1, int output = 100)
 	{
 		DamageAttackInfo info;
 		info.attacker = physicalSource;
 		info.defender = target;
 		info.attackerHex = physicalSource->getPosition();
 		info.defenderHex = target->getPosition();
-		info.physicalDamage = physical;
-		info.physicalDamageReductionCapPercent = cap;
-		info.intrinsicPhysicalDamageReductionPercent = intrinsic >= 0 ? intrinsic
+		info.damageKind = battle::DamageKind::MELEE;
+		info.resistanceFacts.prepared = true;
+		info.resistanceFacts.graveplatePercent = graveplate >= 0 ? graveplate
 			: target->intrinsicPhysicalDamageReductionPercent();
 		info.newHorizonsArmorerReductionPercent = armorer;
-		info.heroOrderDamageReductionPercents = {order};
-		info.heroOrderDamageReductionPercent = order;
+		info.resistanceFacts.holdTheLinePercent = holdTheLine;
 		info.activationOutputPercent = output;
 		const auto * calculator = LIBRARY->scriptTypes()->getDamageCalculator();
 		if(!calculator)
@@ -265,7 +263,8 @@ TEST_F(NewHorizonsNecromancyCombatTest, BonewardIsIndependentFromSpellwardAndNev
 	const auto spellward = battle()->battleGetPerkMagicalReductionBasisPoints(skeleton);
 	ASSERT_EQ(spellward, 1000);
 	EXPECT_EQ(fireball->adjustRawDamage(nullptr, skeleton, 100, 0, 0, 100, true, true, false, spellward), 63);
-	EXPECT_EQ(newHorizonsMagicalAbilityDamage::adjustDamage(*battle(), *skeleton, 100), 63);
+	// Boneward 30 and Spellward 10 add.
+	EXPECT_EQ(newHorizonsMagicalAbilityDamage::adjustDamage(*battle(), *skeleton, 100), 60);
 }
 
 TEST_F(NewHorizonsNecromancyCombatTest, NativeSpellUsesSameMitigatedValueAsDetachedForecast)
@@ -284,22 +283,20 @@ TEST_F(NewHorizonsNecromancyCombatTest, NativeSpellUsesSameMitigatedValueAsDetac
 TEST_F(NewHorizonsNecromancyCombatTest, MagicalShotPredictionAndAppliedDamageAgreeWhilePhysicalDamageIsUnchanged)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare());
-	ASSERT_TRUE(magicalShooter->hasBonusOfType(BonusType::SPELL_LIKE_ATTACK));
+	// Within half of the Magog's Range.
+	magicalShooter->setPosition(BattleHex(7, 5));
+	skeleton->setPosition(BattleHex(10, 5));
+	// Only a Magic Shot is magical; a spell-like area shot is an ordinary one.
+	ASSERT_TRUE(BattleAttackInfo(magicalShooter, skeleton, 0, true).physicalDamage);
+	magicalShooter->addNewBonus(std::make_shared<Bonus>(BonusDuration::ONE_BATTLE, BonusType::MAGIC_SHOT,
+		BonusSource::OTHER, 1, BonusSourceID()));
 	BattleAttackInfo attack(magicalShooter, skeleton, 0, true);
 	ASSERT_FALSE(attack.physicalDamage);
 	const auto predicted = battle()->battleEstimateDamage(attack);
 	ASSERT_EQ(predicted.damage.min, predicted.damage.max);
-	DamageEstimation raw;
-	// Normalize the calculator output before the real native magical-attack stage.
-	raw.damage = {100, 100};
-	battle::applyMagicalAttackReduction(*battle(), attack, raw);
-	EXPECT_EQ(raw.damage.min, 70);
-	EXPECT_EQ(raw.damage.max, 70);
-	raw.damage = {100, 100};
-	attack.physicalDamage = true;
-	battle::applyMagicalAttackReduction(*battle(), attack, raw);
-	EXPECT_EQ(raw.damage.min, 100);
-	EXPECT_EQ(raw.damage.max, 100);
+	// Boneward gives 30 Magic Resistance; the ordinary stack has none, and a physical shot meets neither.
+	EXPECT_EQ(resistance::magicResistanceForAttack(*battle(), magicalShooter, *skeleton, 0, true), std::optional<int32_t>(3000));
+	EXPECT_EQ(resistance::magicResistanceForAttack(*battle(), magicalShooter, *ordinary, 0, true), std::optional<int32_t>(0));
 	BattleSetActiveStack active;
 	active.battleID = BattleID(0);
 	active.stack = magicalShooter->unitId();
@@ -313,51 +310,7 @@ TEST_F(NewHorizonsNecromancyCombatTest, MagicalShotPredictionAndAppliedDamageAgr
 // Beta 23: shooter Melee/Ranged Attack values changed the expected damage; numbers follow the balance sheet later.
 
 
-TEST_F(NewHorizonsNecromancyCombatTest, NewPassiveWithHistoricalMdrReducesMagicalDamageOnly)
-{
-	legacyMdr = true;
-	ASSERT_NO_FATAL_FAILURE(prepare());
-	ASSERT_FALSE(battle()->battleUsesNewHorizonsMultiplicativeMDR());
-	const auto * fireball = SpellID(SpellID::FIREBALL).toSpell();
-	for(auto * target : {skeleton, warrior})
-	{
-		ASSERT_EQ(target->intrinsicMagicalDamageReductionPercent(), 30);
-		EXPECT_EQ(fireball->adjustRawDamage(nullptr, target, 100, 0, 0, 100, false, false, false), 70);
-		EXPECT_EQ(newHorizonsMagicalAbilityDamage::adjustDamage(*battle(), *target, 100), 70);
-		BattleAttackInfo physical(magicalShooter, target, 0, false);
-		ASSERT_TRUE(physical.physicalDamage);
-		DamageEstimation raw;
-		// Physical calculator output bypasses the native magical-attack stage.
-		raw.damage = {100, 100};
-		battle::applyMagicalAttackReduction(*battle(), physical, raw);
-		EXPECT_EQ(raw.damage.min, 100);
-		EXPECT_EQ(raw.damage.max, 100);
-	}
-	EXPECT_EQ(newHorizonsMagicalAbilityDamage::adjustDamage(*battle(), *ordinary, 100), 100);
-	skeleton->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT, BonusType::SPELL_DAMAGE_REDUCTION,
-		BonusSource::OTHER, 20, BonusSourceID(), BonusSubtypeID(SpellSchool::ANY)));
-	EXPECT_EQ(fireball->adjustRawDamage(nullptr, skeleton, 100, 0, 0, 100, false, false, false), 56);
-	// Historical abilities ignored ordinary MDR; add only Boneward to that path.
-	EXPECT_EQ(newHorizonsMagicalAbilityDamage::adjustDamage(*battle(), *skeleton, 100), 70);
-}
-
-TEST_F(NewHorizonsNecromancyCombatTest, HistoricalMdrWithoutNewPassiveRetainsItsOriginalReductions)
-{
-	legacyMdr = true;
-	currentPolicy = false;
-	ASSERT_NO_FATAL_FAILURE(prepare());
-	ASSERT_FALSE(battle()->battleUsesNewHorizonsMultiplicativeMDR());
-	ASSERT_EQ(skeleton->intrinsicMagicalDamageReductionPercent(), 0);
-	const auto * fireball = SpellID(SpellID::FIREBALL).toSpell();
-	EXPECT_EQ(fireball->adjustRawDamage(nullptr, skeleton, 100, 0, 0, 100, false, false, false), 100);
-	EXPECT_EQ(newHorizonsMagicalAbilityDamage::adjustDamage(*battle(), *skeleton, 100), 100);
-	skeleton->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT, BonusType::SPELL_DAMAGE_REDUCTION,
-		BonusSource::OTHER, 20, BonusSourceID(), BonusSubtypeID(SpellSchool::ANY)));
-	EXPECT_EQ(fireball->adjustRawDamage(nullptr, skeleton, 100, 0, 0, 100, false, false, false), 80);
-	EXPECT_EQ(newHorizonsMagicalAbilityDamage::adjustDamage(*battle(), *skeleton, 100), 100);
-}
-
-TEST_F(NewHorizonsNecromancyCombatTest, GraveplateIsLegalAlternativeToTombGuardAndIndependentCappedPhysicalSource)
+TEST_F(NewHorizonsNecromancyCombatTest, GraveplateIsLegalAlternativeToTombGuardAndOnePhysicalSourceInsideTheCap)
 {
 	useGraveplate = true;
 	ASSERT_NO_FATAL_FAILURE(prepare());
@@ -367,31 +320,18 @@ TEST_F(NewHorizonsNecromancyCombatTest, GraveplateIsLegalAlternativeToTombGuardA
 	{
 		ASSERT_EQ(target->intrinsicPhysicalDamageReductionPercent(), 20);
 		EXPECT_EQ(target->counterAttacks.available(), 1);
-		ASSERT_EQ(physicalDamage(target, 80, 0, 0, 0).damage.min, 100);
+		ASSERT_EQ(physicalDamage(target, 0, 0, 0).damage.min, 100);
 		EXPECT_EQ(physicalDamage(target).damage.min, 80);
-		EXPECT_EQ(physicalDamage(target, 80, 25, 30).damage.min, 42);
-		EXPECT_EQ(physicalDamage(target, 80, 100).damage.min, 20)
-			<< "Graveplate belongs before the cap, never after the already capped result";
-		EXPECT_EQ(physicalDamage(target, 80, 0, 30, -1, 9).damage.min, 5)
-			<< "Independent sources and activation output reach one final floor";
-		EXPECT_EQ(physicalDamage(target, 80, 0, 0, -1, 100, false).damage.min, 100);
+		EXPECT_EQ(physicalDamage(target, 15, 10).damage.min, 55) << "Graveplate, Armorer and Hold the Line add";
+		grantMeleeResistance(target, 3000);
+		EXPECT_EQ(physicalDamage(target, 15, 10).damage.min, 50)
+			<< "Graveplate counts inside the cap, never after the already capped result";
+		EXPECT_EQ(physicalDamage(target, 15, 10, -1, 11).damage.min, 5)
+			<< "The Resistance and the activation output reach one final floor";
 		EXPECT_EQ(newHorizonsMagicalAbilityDamage::adjustDamage(*battle(), *target, 100), 70);
 	}
 	EXPECT_EQ(ordinary->intrinsicPhysicalDamageReductionPercent(), 0);
 	EXPECT_EQ(physicalDamage(ordinary).damage.min, 100);
-}
-
-TEST_F(NewHorizonsNecromancyCombatTest, GraveplateCoexistsWithHistoricalPhysicalRulesWithoutReinterpretingOldSources)
-{
-	useGraveplate = true;
-	legacyPdr = true;
-	ASSERT_NO_FATAL_FAILURE(prepare());
-	ASSERT_EQ(newHorizonsMagic::physicalDamageReductionCapPercent(battle()->getMagicRules()), -1);
-	EXPECT_EQ(physicalDamage(skeleton, -1, 0, 0, 0).damage.min, 100);
-	EXPECT_EQ(physicalDamage(skeleton, -1).damage.min, 80);
-	// The legacy path retains strict flooring: (0.7 * 0.75) * 0.8 * 100 is just below 42.
-	EXPECT_EQ(physicalDamage(skeleton, -1, 25, 30).damage.min, 41);
-	EXPECT_EQ(physicalDamage(skeleton, -1, 25, 30, 0).damage.min, 52);
 }
 
 TEST_F(NewHorizonsNecromancyCombatTest, HistoricalNecromancyCaptureDoesNotAcquireGraveplate)
@@ -401,8 +341,7 @@ TEST_F(NewHorizonsNecromancyCombatTest, HistoricalNecromancyCaptureDoesNotAcquir
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	EXPECT_EQ(skeleton->intrinsicPhysicalDamageReductionPercent(), 0);
 	EXPECT_EQ(physicalDamage(skeleton).damage.min, 100);
-	EXPECT_EQ(physicalDamage(skeleton, 80, 25, 30).damage.min, 52);
-	EXPECT_EQ(physicalDamage(skeleton, -1, 25, 30).damage.min, 52);
+	EXPECT_EQ(physicalDamage(skeleton, 15, 10).damage.min, 75);
 }
 
 TEST_F(NewHorizonsNecromancyCombatTest, GraveplateNativePhysicalHitMatchesDetachedForecast)

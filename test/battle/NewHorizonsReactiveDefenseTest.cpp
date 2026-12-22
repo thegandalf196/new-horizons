@@ -69,8 +69,8 @@ protected:
 		if(const auto marker = newHorizonsReactiveDefense::ironHideSpending(*battle(), hit)) markSpent(*marker);
 		const auto spentRange = battle()->calculateDmgRange(hit);
 		ASSERT_EQ(spentRange.damage.min, 2000); ASSERT_EQ(spentRange.damage.max, 2000);
-		EXPECT_EQ(protectedRange.damage.min, enabled() ? 1400 : 2000);
-		EXPECT_EQ(protectedRange.damage.max, enabled() ? 1400 : 2000);
+		EXPECT_EQ(protectedRange.damage.min, enabled() ? 1700 : 2000);
+		EXPECT_EQ(protectedRange.damage.max, enabled() ? 1700 : 2000);
 		EXPECT_EQ(protectedRange.damageBeforeDefense.min, 2000);
 		EXPECT_EQ(protectedRange.damageBeforeDefense.max, 2000);
 		EXPECT_EQ(enemy->getAttack(false), attack); EXPECT_EQ(subject->getDefense(false), defense);
