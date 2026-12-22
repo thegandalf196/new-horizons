@@ -122,6 +122,12 @@ hover and release behavior intact; hover styling must not erase the pressed stat
 needed for selection. A disabled control may retain explicitly read-only help,
 but never its action or shortcut. Rendering a fallback frame does not unblock input.
 
+Escape leaves every window. Bind the cancel or close button to
+`EShortcut::GLOBAL_CANCEL`, and a button that is the only way out to
+`EShortcut::GLOBAL_RETURN`, which Enter presses as well; `GLOBAL_ACCEPT` alone
+ignores Escape. When the player must answer, Escape does nothing and the window
+is listed with its reason in `CI/check_window_escape.py`, which checks the rule.
+
 Measure actual font width, line height, translated text and image-native bounds;
 JSON rectangles are not implicit sprite scaling. Check selected, disabled and
 repeated-click states, scrolling and minimum supported viewports in the renderer.
