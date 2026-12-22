@@ -9,6 +9,7 @@
  *
  */
 #include "StdInc.h"
+#include "../../../lib/battle/resistance/ResistanceMath.h"
 #include "../../PerkTestSetup.h"
 #include "../../../lib/battle/CPlayerBattleCallback.h"
 #include "../../../lib/battle/CUnitState.h"
@@ -200,18 +201,6 @@ protected:
 		return result;
 	}
 
-	std::map<uint32_t, bool> mirrorAdvanceResistance(GameRandomizer & randomizer)
-	{
-		std::map<uint32_t, bool> result;
-		for(const auto * unit : battle()->battleGetAllUnits(false))
-		{
-			if(battle()->battleGetOwner(unit) == PlayerColor(0))
-				continue;
-			result.emplace(unit->unitId(), randomizer.getDefault().nextInt(0, 99) < unit->magicResistance());
-		}
-		return result;
-	}
-
 	void mirrorPrepareResources(const CStack * active, SpellID spell)
 	{
 		for(auto * hero : {attackerSideHero, defenderSideHero})
@@ -236,20 +225,6 @@ protected:
 		ASSERT_EQ(battle()->battleGetActionController(battle()->battleActiveUnit()), PlayerColor(0));
 		ASSERT_TRUE(newHorizonsMagic::spellAllowedBySavedRoster(battle()->getMagicRules(), spell));
 		ASSERT_TRUE(battle()->battleGetSpellActionAllowance(BattleSide::ATTACKER, spell));
-	}
-
-	void mirrorSelectResistanceBranch(uint32_t recipientId, bool resisted)
-	{
-		// Life Drain uses the first hostile minstd_rand draw: adjacent small seeds all roll zero.
-		// Spread candidates, then verify the genuine branch with the cloned engine RNG.
-		for(int candidateSeed = 0; candidateSeed < 256; ++candidateSeed)
-		{
-			gameHandler->randomizer->setSeed(candidateSeed * 104729);
-			auto expected = mirrorCloneRandomizer();
-			if(mirrorAdvanceResistance(*expected).at(recipientId) == resisted)
-				return;
-		}
-		FAIL() << "Could not select the requested genuine 75% resistance branch";
 	}
 
 	void mirrorPrepareTriggeredHeroLuck()
@@ -292,9 +267,8 @@ protected:
 	{
 		bool mirror = false;
 		bool reciprocalMirror = false;
-		std::optional<bool> originalResistance = std::nullopt;
+		bool enemyResistance = false;
 		bool friendlyResistance = false;
-		std::optional<bool> redirectedResistance = std::nullopt;
 		bool bloodDrinker = false;
 		bool triggeredHeroLuck = false;
 		bool hypnotizedLegs = false;
@@ -307,7 +281,6 @@ protected:
 		std::vector<std::byte> random;
 		std::optional<newHorizonsHeroLuck::Receipt> heroLuck = std::nullopt;
 		std::set<uint32_t> reflected;
-		std::set<uint32_t> resisted;
 		std::vector<uint32_t> affected;
 		std::vector<std::pair<uint32_t, int64_t>> injuries;
 		BattleHex tile;
@@ -336,19 +309,11 @@ protected:
 			enemy->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT,
 				BonusType::MAGIC_MIRROR, BonusSource::OTHER, 100, BonusSourceID()));
 		}
-		if(scenario.originalResistance)
-		{
-			ASSERT_FALSE(scenario.mirror);
-			enemy->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT,
-				BonusType::MAGIC_RESISTANCE, BonusSource::OTHER, 75, BonusSourceID()));
-			ASSERT_NO_FATAL_FAILURE(mirrorSelectResistanceBranch(enemy->unitId(), *scenario.originalResistance));
-		}
-		if(scenario.friendlyResistance || scenario.redirectedResistance)
-			friendly->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT,
-				BonusType::MAGIC_RESISTANCE, BonusSource::OTHER, 75, BonusSourceID()));
-		ASSERT_EQ(friendly->magicResistance(), scenario.friendlyResistance || scenario.redirectedResistance ? 75 : 0);
-		ASSERT_EQ(enemy->magicResistance(), scenario.originalResistance ? 75 : 0);
-		ASSERT_EQ(otherEnemy->magicResistance(), 0);
+		// More than the cap on purpose: a hit loses at most half.
+		for(const auto & [unit, resistant] : {std::pair{enemy, scenario.enemyResistance}, std::pair{friendly, scenario.friendlyResistance}})
+			if(resistant)
+				unit->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT,
+					BonusType::MAGIC_RESISTANCE, BonusSource::OTHER, 75, BonusSourceID()));
 		ASSERT_FALSE(friendly->hasBonusOfType(BonusType::MAGIC_MIRROR));
 		if(scenario.reciprocalMirror)
 		{
@@ -377,11 +342,6 @@ protected:
 			ASSERT_EQ(battle()->battleGetOwner(enemy), PlayerColor(1));
 			ASSERT_EQ(battle()->battleGetActionController(enemy), PlayerColor(0));
 		}
-		if(scenario.redirectedResistance)
-		{
-			ASSERT_TRUE(scenario.mirror);
-			ASSERT_NO_FATAL_FAILURE(mirrorSelectRedirectedResistanceBranch(*scenario.redirectedResistance));
-		}
 		if(scenario.triggeredHeroLuck)
 		{
 			ASSERT_TRUE(scenario.mirror);
@@ -389,22 +349,6 @@ protected:
 			ASSERT_EQ(enemy->getMaxHealth(), 300); // Missing260 leaves heal246 unsaturated.
 			ASSERT_NO_FATAL_FAILURE(mirrorPrepareTriggeredHeroLuck());
 		}
-	}
-
-	void mirrorSelectRedirectedResistanceBranch(bool resisted)
-	{
-		const std::vector<const battle::Unit *> recipients{friendly};
-		for(int candidate = 0; candidate < 256; ++candidate)
-		{
-			gameHandler->randomizer->setSeed(candidate * 104729);
-			auto expected = mirrorCloneRandomizer();
-			mirrorAdvanceResistance(*expected);
-			expected->getDefault().nextInt(0, 99);
-			RandomGeneratorUtil::nextItem(recipients, expected->getDefault());
-			if((expected->getDefault().nextInt(0, 99) < 75) == resisted)
-				return;
-		}
-		FAIL() << "Could not select redirected genuine 75% resistance branch";
 	}
 
 	void mirrorExpectedResolution(const MirrorScenario & scenario, MirrorExpected & expected)
@@ -422,53 +366,33 @@ protected:
 				expected.heroLuck->mark(proc);
 			}
 		}
-		const auto resistance = mirrorAdvanceResistance(*random);
-		bool resisted = resistance.at(enemy->unitId());
-		if(scenario.originalResistance)
-		{
-			ASSERT_EQ(resisted, *scenario.originalResistance);
-		}
 		const CStack * damageTarget = enemy;
 		const CStack * healTarget = friendly;
 		if(scenario.mirror)
 		{
-			ASSERT_LT(random->getDefault().nextInt(0, 99), 100);
-			const std::vector<const battle::Unit *> recipients{friendly};
-			ASSERT_EQ(*RandomGeneratorUtil::nextItem(recipients, random->getDefault()), friendly);
-			resisted = random->getDefault().nextInt(0, 99) < friendly->magicResistance();
-			if(scenario.redirectedResistance)
-			{
-				ASSERT_EQ(resisted, *scenario.redirectedResistance);
-			}
+			// Mirror Scales turn the spell onto the nearest enemy of the bearer and draw nothing.
 			damageTarget = friendly;
 			healTarget = enemy;
 			expected.tile = friendly->getPosition();
 			expected.reflected.insert(enemy->unitId());
 		}
-		if(resisted)
-		{
-			expected.resisted.insert(damageTarget->unitId());
-			if(!scenario.mirror)
-				expected.affected.push_back(friendly->unitId());
-		}
-		else
-		{
-			expected.affected = {damageTarget->unitId(), healTarget->unitId()};
-			auto damaged = damageTarget->acquireState();
-			int64_t damage = scenario.bloodDrinker ? 232 : 205;
-			if(scenario.triggeredHeroLuck)
-				damage *= 2;
-			damaged->damage(damage);
-			expected.damage = damage;
-			expected.injuries.emplace_back(damageTarget->unitId(), damage);
-			expected.units.at(damageTarget->unitId()) = {damaged->getAvailableHealth(), damaged->getCount()};
-			auto healed = healTarget->acquireState();
-			int64_t healing = damage * (scenario.bloodDrinker ? 75 : 60) / 100;
-			// This matrix has wounds-only recipients: the independent HEAL oracle
-			// must agree with permanent recovery without adding any creatures.
-			expected.healing = healed->heal(healing, EHealLevel::HEAL, EHealPower::PERMANENT).healedHealthPoints;
-			expected.units.at(healTarget->unitId()) = {healed->getAvailableHealth(), healed->getCount()};
-		}
+		expected.affected = {damageTarget->unitId(), healTarget->unitId()};
+		auto damaged = damageTarget->acquireState();
+		int64_t damage = scenario.bloodDrinker ? 232 : 205;
+		if(scenario.triggeredHeroLuck)
+			damage *= 2;
+		if(damageTarget == enemy ? scenario.enemyResistance : scenario.friendlyResistance)
+			damage = resistance::applyToDamage(damage, 5000);
+		expected.damage = damage;
+		expected.injuries.emplace_back(damageTarget->unitId(), damage);
+		damaged->damage(damage);
+		expected.units.at(damageTarget->unitId()) = {damaged->getAvailableHealth(), damaged->getCount()};
+		auto healed = healTarget->acquireState();
+		int64_t healing = expected.damage * (scenario.bloodDrinker ? 75 : 60) / 100;
+		// This matrix has wounds-only recipients: the independent HEAL oracle
+		// must agree with permanent recovery without adding any creatures.
+		expected.healing = healed->heal(healing, EHealLevel::HEAL, EHealPower::PERMANENT).healedHealthPoints;
+		expected.units.at(healTarget->unitId()) = {healed->getAvailableHealth(), healed->getCount()};
 		expected.random = mirrorRandomizerBytes(*random);
 	}
 
@@ -540,7 +464,7 @@ protected:
 		EXPECT_EQ(receipt.paidHeroManaCost, 5);
 		EXPECT_EQ(receipt.reflectedCres, expected.reflected);
 		EXPECT_EQ(receipt.affectedCres, expected.affected);
-		EXPECT_EQ(receipt.resistedCres, expected.resisted);
+		EXPECT_TRUE(receipt.resistedCres.empty());
 		EXPECT_EQ(receipt.tile, expected.tile);
 		EXPECT_EQ(casts.back().damage, expected.damage);
 		std::vector<std::pair<uint32_t, int64_t>> injuries;
@@ -552,7 +476,7 @@ protected:
 		{
 			EXPECT_EQ(enemy->getAvailableHealth() - beforeUnits.at(enemy->unitId()).first, expected.healing);
 			EXPECT_EQ(enemy->getCount(), beforeUnits.at(enemy->unitId()).second);
-			if(expected.damage > 0)
+			if(!scenario.friendlyResistance)
 			{
 				EXPECT_EQ(expected.healing, scenario.triggeredHeroLuck ? 246 : (scenario.bloodDrinker ? 174 : 123));
 				if(scenario.triggeredHeroLuck)

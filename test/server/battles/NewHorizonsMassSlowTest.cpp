@@ -600,7 +600,7 @@ TEST_F(NewHorizonsMassSlowTest, MassSlowScalesTheFinalCappedSpecializedSlowAndMa
 	EXPECT_EQ(variantMechanics->getEffectDuration(), 3)
 		<< "Mass Slow retains Slow's two-round base plus Temporalist's one additional round";
 	EXPECT_EQ(affectedIds(*variantMechanics, massAim()),
-		(std::set<uint32_t>{firstEnemy->unitId(), secondEnemy->unitId()}));
+		(std::set<uint32_t>{firstEnemy->unitId(), secondEnemy->unitId(), resistantEnemy->unitId()}));
 
 	const auto realManaBefore = attackerSideHero->getManaAvailable();
 	ASSERT_TRUE(castSpell(variant));
@@ -617,8 +617,9 @@ TEST_F(NewHorizonsMassSlowTest, MassSlowScalesTheFinalCappedSpecializedSlowAndMa
 	EXPECT_EQ(slowEffect(friendly), nullptr);
 	EXPECT_EQ(slowEffect(baseImmuneEnemy), nullptr);
 	EXPECT_EQ(slowEffect(variantImmuneEnemy), nullptr);
-	EXPECT_EQ(slowEffect(resistantEnemy), nullptr)
-		<< "Ordinary magic resistance excludes the target";
+	ASSERT_NE(slowEffect(resistantEnemy), nullptr);
+	EXPECT_EQ(slowEffect(resistantEnemy)->val, -18)
+		<< "Magic Resistance at its cap keeps out half of the Slow";
 	EXPECT_FALSE(battle()->getSide(BattleSide::ATTACKER).temporalFieldUsed)
 		<< "The distinct spell does not consume the legacy Temporal Field toggle budget";
 }

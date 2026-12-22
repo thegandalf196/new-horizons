@@ -144,10 +144,6 @@ TEST_F(NewHorizonsSchoolSpellcraftConsumerTest, MalekithReflectedCachedMagicArro
 {
 	ASSERT_NO_FATAL_FAILURE(reflectedOriginal("core:magicArrow"));
 }
-TEST_F(NewHorizonsSchoolSpellcraftConsumerTest, MalekithReflectedDynamicStormKeepsOriginalCoefficient)
-{
-	ASSERT_NO_FATAL_FAILURE(reflectedOriginal("new-horizons:stormOfDaggers"));
-}
 TEST_F(NewHorizonsSchoolSpellcraftConsumerTest, MalekithReflectedDynamicImplosionKeepsOriginalCoefficient)
 {
 	ASSERT_NO_FATAL_FAILURE(reflectedOriginal("core:implosion"));

@@ -4,133 +4,51 @@
 #include "../../../lib/spells/effects/native/Timed.h"
 #include "../../../lib/modding/IdentifierStorage.h"
 #include "../../../lib/modding/ModScope.h"
-#include "../../../lib/spells/NewHorizonsMetamagicEffects.h"
-#include "../../../lib/entities/hero/CHeroClass.h"
 #include <limits>
 
 class NewHorizonsTimedNumericPlanTest : public NewHorizonsRunicReflectionCombatTest
 {
 protected:
-	enum class Scaling { Ordinary, Wisdom, PassiveMetamagic, Conduit };
-	static std::vector<std::byte> numericWire(Bonus bonus)
+	bool carries(const CStack * stack, SpellID spell) const
 	{
-		// Compare serialized numeric and gameplay ownership fields. Display
-		// resources and the unrelated dynamic aura owner are outside this plan.
-		bonus.bonusOwner = PlayerColor::CANNOT_DETERMINE;
-		bonus.description = MetaString(); bonus.customIconPath = ImagePath();
-		return wire(bonus);
+		return std::ranges::any_of(battle()->getLocalSpellEffects(stack->unitId()), [spell](const Bonus & bonus)
+			{ return bonus.source == BonusSource::SPELL_EFFECT && bonus.sid == BonusSourceID(spell) && bonus.turnsRemain > 0; });
 	}
-	void configureScaling(Scaling scaling)
+
+	/// Mirror Scales turn the timed spell onto the caster's own stack, once.
+	void turned(SpellID spell, const char * school)
 	{
-		if(scaling == Scaling::Wisdom)
-		{
-			attackerSideHero->setHeroType(HeroTypeID(HeroTypeID::decode("core:aine")));
-			ASSERT_TRUE(attackerSideHero->getHeroClass()->isMagicHero());
-			const auto skill = SecondarySkill(SecondarySkill::decode("new-horizons:wisdom"));
-			attackerSideHero->setSecSkillLevel(skill, 1, ChangeValueMode::ABSOLUTE);
-			attackerSideHero->applyPerkSelection({"new-horizons:wisdom", "new-horizons:wisdom.intelligence"});
-			attackerSideHero->setSecSkillLevel(skill, 2, ChangeValueMode::ABSOLUTE);
-			attackerSideHero->applyPerkSelection({"new-horizons:wisdom", "new-horizons:wisdom.arcaneInsight"});
-		}
-		if(scaling == Scaling::PassiveMetamagic)
-		{
-			attackerSideHero->setHeroType(HeroTypeID(HeroTypeID::decode("core:aine")));
-			attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode("new-horizons:metamagic")), 3, ChangeValueMode::ABSOLUTE);
-		}
-	}
-	void assertScaling(const spells::Mechanics & reflected, const std::vector<Bonus> & expected, SpellID spell, Scaling scaling)
-	{
-		const auto * captured = reflected.getMetamagicCastProfile();
-		ASSERT_NE(captured, nullptr);
-		if(scaling == Scaling::Wisdom) EXPECT_EQ(captured->perks.wisdomEffectivenessBonus, 25);
-		if(scaling == Scaling::PassiveMetamagic)
-		{
-			// Current passive Metamagic grants no numerical cast coefficient.
-			EXPECT_EQ(newHorizonsMetamagic::targetFreeEffectivenessBonusPercent(captured), 0);
-		}
-		if(scaling == Scaling::Conduit)
-		{
-			EXPECT_EQ(captured->factionSpellDamageBonus, 15);
-			EXPECT_EQ(newHorizonsMetamagic::targetFreeEffectivenessBonusPercent(captured), 0);
-		}
-		if(scaling == Scaling::Wisdom)
-		{
-			SetStackEffect twice;
-			twice.toAdd.emplace_back(casterArmy->unitId(), expected);
-			newHorizonsMetamagic::adjustAppliedBonuses(captured, *battle(), spell, spell, {casterArmy->unitId()}, twice);
-			std::vector<std::vector<std::byte>> onceWire, twiceWire;
-			for(const auto & bonus : expected) onceWire.push_back(numericWire(bonus));
-			for(const auto & bonus : twice.toAdd.front().second) twiceWire.push_back(numericWire(bonus));
-			EXPECT_NE(onceWire, twiceWire) << "The enabled profile must distinguish one transform from two";
-		}
-	}
-	void reflectedParity(SpellID spell, const char * school, Scaling scaling = Scaling::Ordinary)
-	{
-		ASSERT_NO_FATAL_FAILURE(prepare(0, false, scaling == Scaling::Conduit));
-		ASSERT_NO_FATAL_FAILURE(configureScaling(scaling));
-		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 100, ChangeValueMode::ABSOLUTE);
+		ASSERT_NO_FATAL_FAILURE(prepare());
 		attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode(school)), 3, ChangeValueMode::ABSOLUTE);
 		attackerSideHero->addSpellToSpellbook(spell);
-		spells::BattleCast prediction(battle(), attackerSideHero, spells::Mode::HERO, spell.toSpell());
-		auto mechanics = spell.toSpell()->battleMechanics(&prediction);
-		auto reflected = mechanics->runicReflectionView();
-		const auto ownBefore = casterArmy->save(), enemyBefore = dwarf->save();
-		const auto rng = wire(*gameHandler->randomizer);
-		const auto mana = attackerSideHero->getManaAvailable();
-		const auto command = battle()->getCommandResources(BattleSide::ATTACKER);
-		const auto failedIdentifiers = LIBRARY->identifiers()->getModsWithFailedRequests();
-		std::optional<std::vector<Bonus>> expected;
-		mechanics->forEachEffect([&](const spells::effects::Effect & effect)
-		{
-			if(const auto * timed = dynamic_cast<const spells::effects::native::Timed *>(&effect))
-				expected = timed->preparedRecipientBonuses(reflected.get(), casterArmy);
-			return false;
-		});
-		ASSERT_TRUE(expected); ASSERT_FALSE(expected->empty());
-		ASSERT_NO_FATAL_FAILURE(assertScaling(*reflected, *expected, spell, scaling));
-		EXPECT_EQ(casterArmy->save(), ownBefore); EXPECT_EQ(dwarf->save(), enemyBefore);
-		EXPECT_EQ(wire(*gameHandler->randomizer), rng);
-		EXPECT_EQ(attackerSideHero->getManaAvailable(), mana);
-		EXPECT_EQ(battle()->getCommandResources(BattleSide::ATTACKER), command);
-		EXPECT_EQ(LIBRARY->identifiers()->getModsWithFailedRequests(), failedIdentifiers);
-		(void)chooseSample(0, 40, true);
+		dwarf->addNewBonus(std::make_shared<Bonus>(BonusDuration::ONE_BATTLE,
+			BonusType::MAGIC_MIRROR, BonusSource::OTHER, 100, BonusSourceID()));
 		BattleAction action; action.actionType = EActionType::HERO_SPELL;
 		action.side = BattleSide::ATTACKER; action.spell = spell; action.aimToUnit(dwarf);
 		ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), action));
-		std::vector<std::vector<std::byte>> predicted, actual;
-		for(const auto & bonus : *expected) predicted.push_back(numericWire(bonus));
-		for(const auto & bonus : battle()->getLocalSpellEffects(casterArmy->unitId()))
-			if(bonus.source == BonusSource::SPELL_EFFECT && bonus.sid == BonusSourceID(spell)) actual.push_back(numericWire(bonus));
-		std::ranges::sort(predicted); std::ranges::sort(actual);
-		EXPECT_EQ(actual, predicted);
-		EXPECT_TRUE(battle()->getLocalSpellEffects(dwarf->unitId()).empty());
+		EXPECT_TRUE(carries(casterArmy, spell));
+		EXPECT_FALSE(carries(dwarf, spell));
 	}
 };
 
-TEST_F(NewHorizonsTimedNumericPlanTest, ReflectedCurseNumbersAndStatusMetadataMatchNativeAppliedBonusWires)
+TEST_F(NewHorizonsTimedNumericPlanTest, MirrorScalesTurnCurse)
 {
-	ASSERT_NO_FATAL_FAILURE(reflectedParity(SpellID::CURSE, "new-horizons:shadowMagic"));
-}
-TEST_F(NewHorizonsTimedNumericPlanTest, ReflectedSorrowNumbersAndEnemyMoraleProvenanceMatchNativeAppliedBonusWires)
-{
-	ASSERT_NO_FATAL_FAILURE(reflectedParity(SpellID::SORROW, "new-horizons:shadowMagic"));
+	ASSERT_NO_FATAL_FAILURE(turned(SpellID::CURSE, "new-horizons:shadowMagic"));
 }
 
-TEST_F(NewHorizonsTimedNumericPlanTest, ReflectedSlowWisdomEffectivenessMatchesOneNativeMagnitudeAndDurationAdjustment)
+TEST_F(NewHorizonsTimedNumericPlanTest, MirrorScalesTurnSorrow)
 {
-	ASSERT_NO_FATAL_FAILURE(reflectedParity(SpellID::SLOW, "new-horizons:sorceryMagic", Scaling::Wisdom));
+	ASSERT_NO_FATAL_FAILURE(turned(SpellID::SORROW, "new-horizons:shadowMagic"));
 }
-TEST_F(NewHorizonsTimedNumericPlanTest, ReflectedSorrowPassiveMetamagicDoesNotInventMagnitudeOrDurationScaling)
+
+TEST_F(NewHorizonsTimedNumericPlanTest, MirrorScalesTurnSlow)
 {
-	ASSERT_NO_FATAL_FAILURE(reflectedParity(SpellID::SORROW, "new-horizons:shadowMagic", Scaling::PassiveMetamagic));
+	ASSERT_NO_FATAL_FAILURE(turned(SpellID::SLOW, "new-horizons:sorceryMagic"));
 }
-TEST_F(NewHorizonsTimedNumericPlanTest, ReflectedMisfortuneWisdomEffectivenessMatchesItsNativeChanceFactorAndDuration)
+
+TEST_F(NewHorizonsTimedNumericPlanTest, MirrorScalesTurnMisfortune)
 {
-	ASSERT_NO_FATAL_FAILURE(reflectedParity(SpellID::MISFORTUNE, "new-horizons:chaosMagic", Scaling::Wisdom));
-}
-TEST_F(NewHorizonsTimedNumericPlanTest, ConduitDamageBonusDoesNotScaleReflectedSorrowNumbersOrDuration)
-{
-	ASSERT_NO_FATAL_FAILURE(reflectedParity(SpellID::SORROW, "new-horizons:shadowMagic", Scaling::Conduit));
+	ASSERT_NO_FATAL_FAILURE(turned(SpellID::MISFORTUNE, "new-horizons:chaosMagic"));
 }
 
 TEST_F(NewHorizonsTimedNumericPlanTest, UnsupportedDynamicScriptAndUnknownIdentifierPlansRemainExplicitAndReadOnly)

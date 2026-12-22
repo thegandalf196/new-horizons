@@ -114,58 +114,6 @@ protected:
 		CMemorySerializer bytes; bytes.oser & value; return bytes.extractBuffer();
 	}
 
-	void seedProbe(GameRandomizer & probe, int seed) const
-	{
-		// Battle setup may have populated per-actor streams. setSeed only changes the global stream.
-		CMemorySerializer copy;
-		copy.oser & *gameHandler->randomizer;
-		copy.iser & probe;
-		probe.setSeed(seed);
-	}
-
-	std::vector<std::byte> chooseSample(int low, int high, bool reflected, int redirectedLow = 0, int redirectedHigh = 100)
-	{
-		for(int seed = 0; seed != 4096; ++seed)
-		{
-			GameRandomizer expected(*gameState());
-			seedProbe(expected, seed);
-			int sample = -1;
-			for(const auto * unit : battle()->battleGetAllUnits(false))
-			{
-				const auto value = expected.getDefault().nextInt(0, 99);
-				if(unit == dwarf) sample = value;
-			}
-			if(sample < low || sample >= high) continue;
-			if(reflected)
-			{
-				const std::vector<const battle::Unit *> candidates{casterArmy};
-				(void)RandomGeneratorUtil::nextItem(candidates, expected.getDefault());
-				const int redirected = expected.getDefault().nextInt(0, 99);
-				if(redirected < redirectedLow || redirected >= redirectedHigh) continue;
-			}
-			gameHandler->randomizer->setSeed(seed);
-			return wire(expected);
-		}
-		throw std::logic_error("No deterministic resistance sample found");
-	}
-	std::vector<std::byte> chooseSingleHostileSample()
-	{
-		if(battle()->battleGetAllUnits(false).size() != 2)
-			throw std::logic_error("Hostile-only RNG fixture requires exactly two stacks");
-		for(int seed = 0; seed != 4096; ++seed)
-		{
-			GameRandomizer expected(*gameState());
-			seedProbe(expected, seed);
-			if(expected.getDefault().nextInt(0, 99) >= 40) continue;
-			const std::vector<const battle::Unit *> candidates{casterArmy};
-			(void)RandomGeneratorUtil::nextItem(candidates, expected.getDefault());
-			(void)expected.getDefault().nextInt(0, 99);
-			gameHandler->randomizer->setSeed(seed);
-			return wire(expected);
-		}
-		throw std::logic_error("No hostile-only deterministic sample found");
-	}
-
 	bool castArrow()
 	{
 		BattleAction action; action.actionType = EActionType::HERO_SPELL;

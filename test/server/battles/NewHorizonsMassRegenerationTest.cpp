@@ -522,9 +522,8 @@ TEST_F(NewHorizonsMassRegenerationTest, AcceptedMassCastUsesThreeTimesTheListedC
 	spells::BattleCast variantCast(battle(), attackerSideHero, spells::Mode::HERO, variantDefinition);
 	const auto variantMechanics = variantDefinition->battleMechanics(&variantCast);
 	ASSERT_TRUE(variantMechanics->isMassive());
-	// Ordinary resistance allows positive spells. Both explicit immunities still block.
+	// Magic Resistance never refuses a spell. Both explicit immunities still block.
 	ASSERT_EQ(resistantFriendly->valOfBonuses(BonusType::MAGIC_RESISTANCE), 100);
-	ASSERT_EQ(resistantFriendly->magicResistance(), 75);
 	ASSERT_TRUE(variantMechanics->isReceptive(resistantFriendly));
 	const std::set<uint32_t> eligible{firstFriendly->unitId(), secondFriendly->unitId(), resistantFriendly->unitId()};
 	EXPECT_EQ(affectedIds(*variantMechanics, massAim()), eligible)

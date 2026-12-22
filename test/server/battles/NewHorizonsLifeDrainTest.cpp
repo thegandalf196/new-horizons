@@ -304,29 +304,19 @@ TEST_F(NewHorizonsLifeDrainTest, MirrorScalesWithoutAnEligibleEnemyLetTheDrainLa
 	EXPECT_TRUE(newHorizonsMirrorScales::ready(*enemy));
 }
 
-TEST_F(NewHorizonsLifeDrainTest, MirrorCharacterizationSeventyFivePercentResistanceRejectsDamageAndDependentHeal)
+TEST_F(NewHorizonsLifeDrainTest, MagicResistanceReducesTheDrainAndItsHealing)
 {
-	ASSERT_NO_FATAL_FAILURE(verifyDesiredMirrorCase({.originalResistance = true}));
+	ASSERT_NO_FATAL_FAILURE(verifyDesiredMirrorCase({.enemyResistance = true}));
 }
 
-TEST_F(NewHorizonsLifeDrainTest, MirrorCharacterizationSeventyFivePercentResistanceCanFailAndHeal)
-{
-	ASSERT_NO_FATAL_FAILURE(verifyDesiredMirrorCase({.originalResistance = false}));
-}
-
-TEST_F(NewHorizonsLifeDrainTest, MirrorCharacterizationFriendlySeventyFivePercentResistanceDoesNotRejectHealing)
+TEST_F(NewHorizonsLifeDrainTest, FriendlyMagicResistanceDoesNotReduceHealing)
 {
 	ASSERT_NO_FATAL_FAILURE(verifyDesiredMirrorCase({.friendlyResistance = true}));
 }
 
-TEST_F(NewHorizonsLifeDrainTest, MirrorResolutionRedirectedSeventyFivePercentResistanceRejectsBothLegs)
+TEST_F(NewHorizonsLifeDrainTest, TurnedDrainMeetsTheMagicResistanceOfItsReceiver)
 {
-	ASSERT_NO_FATAL_FAILURE(verifyDesiredMirrorCase({.mirror = true, .redirectedResistance = true}));
-}
-
-TEST_F(NewHorizonsLifeDrainTest, MirrorResolutionRedirectedSeventyFivePercentResistanceCanFailAndHeal)
-{
-	ASSERT_NO_FATAL_FAILURE(verifyDesiredMirrorCase({.mirror = true, .redirectedResistance = false}));
+	ASSERT_NO_FATAL_FAILURE(verifyDesiredMirrorCase({.mirror = true, .friendlyResistance = true}));
 }
 
 TEST_F(NewHorizonsLifeDrainTest, MirrorResolutionUsesOriginBloodDrinkerForExistingWounds)
@@ -346,12 +336,12 @@ TEST_F(NewHorizonsLifeDrainTest, MirrorResolutionPuppetControlsActionsWithoutCha
 
 TEST_F(NewHorizonsLifeDrainTest, CompoundNoMirrorHypnotizedTargetRetainsHostileResistance)
 {
-	ASSERT_NO_FATAL_FAILURE(verifyDesiredMirrorCase({.originalResistance = true, .hypnotizedLegs = true}));
+	ASSERT_NO_FATAL_FAILURE(verifyDesiredMirrorCase({.enemyResistance = true, .hypnotizedLegs = true}));
 }
 
 TEST_F(NewHorizonsLifeDrainTest, CompoundNoMirrorPuppetTargetRetainsHostileResistance)
 {
-	ASSERT_NO_FATAL_FAILURE(verifyDesiredMirrorCase({.originalResistance = true, .puppetDamageTarget = true}));
+	ASSERT_NO_FATAL_FAILURE(verifyDesiredMirrorCase({.enemyResistance = true, .puppetDamageTarget = true}));
 }
 
 TEST_F(NewHorizonsLifeDrainTest, ReflectedCompoundInheritsTriggeredDamageLuckAndRefundsOnlyOriginalPayment)

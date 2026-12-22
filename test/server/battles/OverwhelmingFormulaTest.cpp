@@ -8,7 +8,6 @@
 #include "HeroCommandFixture.h"
 #include "../../hero/NewHorizonsHeroRulesFixture.h"
 
-#include "../../../lib/CRandomGenerator.h"
 #include "../../../lib/GameConstants.h"
 #include "../../../lib/battle/CPlayerBattleCallback.h"
 #include "../../../lib/battle/CObstacleInstance.h"
@@ -170,23 +169,6 @@ protected:
 		return gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), action);
 	}
 
-	std::optional<int> resistanceSeed(const CStack * victim) const
-	{
-		// Match the mechanics' eager one-draw-per-unit order, including units
-		// that are not recipients. The NH cap is 75%, not guaranteed resistance.
-		for(int seed = 1; seed < 100000; ++seed)
-		{
-			CRandomGenerator random(seed);
-			for(const auto * unit : battle()->battleGetAllUnits(false))
-			{
-				const int draw = random.nextInt(0, 99);
-				if(unit->unitId() == victim->unitId() && draw == 0)
-					return seed;
-			}
-		}
-		return std::nullopt;
-	}
-
 	std::shared_ptr<const SpellCreatedObstacle> createHazard(SpellID spell)
 	{
 		BattleAction action;
@@ -200,7 +182,11 @@ protected:
 		}
 		else
 		{
-			action.aimToHex(BattleHex::INVALID);
+			// The caster chooses the mined hexes, away from both stacks.
+			spells::BattleCast event(battle(), attackerSideHero, spells::Mode::HERO, spell.toSpell());
+			const int patches = spell.toSpell()->battleMechanics(&event)->getNewHorizonsLandMinePatchCount();
+			for(int index = 0; index < patches; ++index)
+				action.aimToHex(BattleHex(8, index));
 		}
 		if(!gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), action))
 		{
@@ -249,7 +235,7 @@ protected:
 		EXPECT_EQ(battle()->getOverwhelmingFormulaState(side).winningCastToken, 0u);
 		const auto hostileBefore = target->getAvailableHealth();
 		ASSERT_NO_FATAL_FAILURE(trigger(*obstacle, target));
-		EXPECT_EQ(hostileBefore - target->getAvailableHealth(), obstacle->minimalDamage * 60 / 100);
+		EXPECT_EQ(hostileBefore - target->getAvailableHealth(), obstacle->minimalDamage * 65 / 100);
 		EXPECT_EQ(battle()->getOverwhelmingFormulaState(side).winningCastToken, identity->token);
 		EXPECT_EQ(battle()->getOverwhelmingFormulaState(side).lastCandidateCastToken, identity->token)
 			<< "PASSIVE damage uses the creation token, not another registered Hero cast";
@@ -268,7 +254,7 @@ protected:
 		const auto raw = rawDamage(SpellID::MAGIC_ARROW);
 		const auto directBefore = target->getAvailableHealth();
 		ASSERT_TRUE(cast(SpellID::MAGIC_ARROW, target));
-		EXPECT_EQ(directBefore - target->getAvailableHealth(), raw * 75 / 100);
+		EXPECT_EQ(directBefore - target->getAvailableHealth(), raw * 65 / 100);
 		const auto winner = battle()->getOverwhelmingFormulaState(side);
 		EXPECT_EQ(winner.winningCastToken, 2u);
 		EXPECT_NE(winner.winningCastToken, identity->token);
@@ -288,13 +274,14 @@ protected:
 		target->addNewBonus(reduction(80));
 		const auto liveBefore = target->getAvailableHealth();
 		ASSERT_NO_FATAL_FAILURE(trigger(*obstacle, target));
-		EXPECT_EQ(liveBefore - target->getAvailableHealth(), obstacle->minimalDamage * 60 / 100);
+		EXPECT_EQ(liveBefore - target->getAvailableHealth(), obstacle->minimalDamage * 65 / 100);
 		EXPECT_EQ(battle()->getOverwhelmingFormulaState(side).winningCastToken, pending.lastCandidateCastToken);
 	}
 };
 }
 
-TEST_F(OverwhelmingFormulaTest, FirstActualProtectedInjuryIgnoresHalfMdrButSecondCastDoesNot)
+// Magic Resistance of 50 or more counts as 50; Overwhelming Formula takes 15 points off, leaving 35.
+TEST_F(OverwhelmingFormulaTest, FirstActualProtectedInjuryIgnoresFifteenPointsButSecondCastDoesNot)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	target->addNewBonus(reduction(50));
@@ -302,7 +289,7 @@ TEST_F(OverwhelmingFormulaTest, FirstActualProtectedInjuryIgnoresHalfMdrButSecon
 	ASSERT_GT(firstRaw, 0);
 	const auto before = target->getAvailableHealth();
 	ASSERT_TRUE(cast(SpellID::MAGIC_ARROW, target));
-	EXPECT_EQ(before - target->getAvailableHealth(), firstRaw * 75 / 100);
+	EXPECT_EQ(before - target->getAvailableHealth(), firstRaw * 65 / 100);
 	const auto winner = battle()->getOverwhelmingFormulaState(side);
 	EXPECT_EQ(winner.lastCandidateCastToken, 1u);
 	EXPECT_EQ(winner.winningCastToken, 1u);
@@ -330,7 +317,7 @@ TEST_F(OverwhelmingFormulaTest, UnprotectedFirstDamageRegistersButDoesNotConsume
 	const auto protectedRaw = rawDamage(SpellID::MAGIC_ARROW);
 	const auto protectedBefore = target->getAvailableHealth();
 	ASSERT_TRUE(cast(SpellID::MAGIC_ARROW, target));
-	EXPECT_EQ(protectedBefore - target->getAvailableHealth(), protectedRaw * 60 / 100);
+	EXPECT_EQ(protectedBefore - target->getAvailableHealth(), protectedRaw * 65 / 100);
 	EXPECT_EQ(battle()->getOverwhelmingFormulaState(side).winningCastToken, 2u);
 }
 
@@ -350,36 +337,11 @@ TEST_F(OverwhelmingFormulaTest, ImmuneRejectedRequestDoesNotRegisterOrConsume)
 	target->removeBonus(immunity);
 	const auto raw = rawDamage(SpellID::MAGIC_ARROW);
 	ASSERT_TRUE(cast(SpellID::MAGIC_ARROW, target));
-	EXPECT_EQ(before - target->getAvailableHealth(), raw * 75 / 100);
+	EXPECT_EQ(before - target->getAvailableHealth(), raw * 65 / 100);
 	EXPECT_EQ(battle()->getOverwhelmingFormulaState(side).winningCastToken, 1u);
 }
 
-TEST_F(OverwhelmingFormulaTest, AcceptedResistedCastWithZeroInjuryDoesNotConsume)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare());
-	target->addNewBonus(reduction(50));
-	auto resistance = std::make_shared<Bonus>(BonusDuration::PERMANENT, BonusType::MAGIC_RESISTANCE,
-		BonusSource::OTHER, 100, BonusSourceID());
-	target->addNewBonus(resistance);
-	ASSERT_GT(target->magicResistance(), 0);
-	const auto seed = resistanceSeed(target);
-	ASSERT_TRUE(seed.has_value());
-	gameHandler->randomizer->setSeed(*seed);
-	const auto before = target->getAvailableHealth();
-	ASSERT_TRUE(cast(SpellID::MAGIC_ARROW, target));
-	EXPECT_EQ(target->getAvailableHealth(), before);
-	EXPECT_EQ(battle()->getOverwhelmingFormulaState(side).lastCandidateCastToken, 1u);
-	EXPECT_EQ(battle()->getOverwhelmingFormulaState(side).winningCastToken, 0u);
-
-	nextHeroAction();
-	target->removeBonus(resistance);
-	const auto raw = rawDamage(SpellID::MAGIC_ARROW);
-	ASSERT_TRUE(cast(SpellID::MAGIC_ARROW, target));
-	EXPECT_EQ(before - target->getAvailableHealth(), raw * 75 / 100);
-	EXPECT_EQ(battle()->getOverwhelmingFormulaState(side).winningCastToken, 2u);
-}
-
-TEST_F(OverwhelmingFormulaTest, WinningAreaCastKeepsHalfPenetrationForEveryProtectedTarget)
+TEST_F(OverwhelmingFormulaTest, WinningAreaCastKeepsItsPenetrationForEveryProtectedTarget)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	target->addNewBonus(reduction(50));
@@ -392,21 +354,21 @@ TEST_F(OverwhelmingFormulaTest, WinningAreaCastKeepsHalfPenetrationForEveryProte
 	const auto firstBefore = target->getAvailableHealth();
 	const auto secondBefore = second->getAvailableHealth();
 	ASSERT_TRUE(cast(SpellID::FIREBALL, target, true));
-	EXPECT_EQ(firstBefore - target->getAvailableHealth(), raw * 75 / 100);
-	EXPECT_EQ(secondBefore - second->getAvailableHealth(), raw * 60 / 100);
+	EXPECT_EQ(firstBefore - target->getAvailableHealth(), raw * 65 / 100);
+	EXPECT_EQ(secondBefore - second->getAvailableHealth(), raw * 65 / 100);
 	EXPECT_EQ(battle()->getOverwhelmingFormulaState(side).lastCandidateCastToken, 1u);
 	EXPECT_EQ(battle()->getOverwhelmingFormulaState(side).winningCastToken, 1u);
 }
 
 
-// Beta 23: magical damage meets one Magic Resistance in place of the older reductions; rewrite pending.
-TEST_F(OverwhelmingFormulaTest, DISABLED_MineCreationDoesNotConsumeAndPassiveDamageUsesCurrentHostilityAndMdr)
+// Pending a ruling: a hazard trigger spends the perk but gets no penetration (50% instead of 65%).
+TEST_F(OverwhelmingFormulaTest, DISABLED_MineCreationDoesNotConsumeAndPassiveDamageUsesCurrentHostilityAndResistance)
 {
 	ASSERT_NO_FATAL_FAILURE(checkHazardFriendlyThenHostile(SpellID::LAND_MINE));
 }
 
-// Beta 23: magical damage meets one Magic Resistance in place of the older reductions; rewrite pending.
-TEST_F(OverwhelmingFormulaTest, DISABLED_FireWallCreationDoesNotConsumeAndPassiveDamageUsesCurrentHostilityAndMdr)
+// Pending a ruling: a hazard trigger spends the perk but gets no penetration (50% instead of 65%).
+TEST_F(OverwhelmingFormulaTest, DISABLED_FireWallCreationDoesNotConsumeAndPassiveDamageUsesCurrentHostilityAndResistance)
 {
 	ASSERT_NO_FATAL_FAILURE(checkHazardFriendlyThenHostile(SpellID::FIRE_WALL));
 }
@@ -421,13 +383,13 @@ TEST_F(OverwhelmingFormulaTest, DirectProtectedInjuryPreemptsPreviouslyCreatedFi
 	ASSERT_NO_FATAL_FAILURE(checkDirectCastPreemptsPendingHazard(SpellID::FIRE_WALL));
 }
 
-// Beta 23: magical damage meets one Magic Resistance in place of the older reductions; rewrite pending.
+// Pending a ruling: a hazard trigger spends the perk but gets no penetration (50% instead of 65%).
 TEST_F(OverwhelmingFormulaTest, DISABLED_DetachedMineTriggerClaimsOnlyItsOwnStateAndMatchesRealPassiveDamage)
 {
 	ASSERT_NO_FATAL_FAILURE(checkDetachedHazard(SpellID::LAND_MINE));
 }
 
-// Beta 23: magical damage meets one Magic Resistance in place of the older reductions; rewrite pending.
+// Pending a ruling: a hazard trigger spends the perk but gets no penetration (50% instead of 65%).
 TEST_F(OverwhelmingFormulaTest, DISABLED_DetachedFireWallTriggerClaimsOnlyItsOwnStateAndMatchesRealPassiveDamage)
 {
 	ASSERT_NO_FATAL_FAILURE(checkDetachedHazard(SpellID::FIRE_WALL));

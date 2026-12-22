@@ -272,21 +272,17 @@ TEST_F(NewHorizonsChaosBlinkTest, FriendlyBlinkIgnoresResistanceAndMirrorAndOnly
 	EXPECT_EQ(enemy->getPosition(), BattleHex(14, 5)) << "A friendly Mirror must not reflect Blink.";
 }
 
-TEST_F(NewHorizonsChaosBlinkTest, HostileBlinkStillUsesOrdinaryMagicResistance)
+TEST_F(NewHorizonsChaosBlinkTest, HostileBlinkIsNotStoppedByMagicResistance)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	enemy->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT,
 		BonusType::MAGIC_RESISTANCE, BonusSource::OTHER, 100, BonusSourceID()));
 	const auto origin = enemy->getPosition();
 	const auto manaBefore = attackerSideHero->getManaAvailable();
-	const auto round = battle()->battleGetRound();
-	const auto actionBefore = battle()->getHeroActionAllowances(BattleSide::ATTACKER)
-		.remainingCounts(round);
 
-	EXPECT_FALSE(castBlink(enemy));
-	EXPECT_EQ(enemy->getPosition(), origin);
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBefore);
-	EXPECT_EQ(battle()->getHeroActionAllowances(BattleSide::ATTACKER).remainingCounts(round), actionBefore);
+	EXPECT_TRUE(castBlink(enemy));
+	EXPECT_NE(enemy->getPosition(), origin);
+	EXPECT_LT(attackerSideHero->getManaAvailable(), manaBefore);
 }
 
 TEST_F(NewHorizonsChaosBlinkTest, FriendlyBlinkStillRespectsAbsoluteSpellImmunity)

@@ -102,6 +102,9 @@ protected:
 				: JsonNode(JsonPath::builtin("config/newHorizonsMagic"));
 			if(resistanceRules())
 				resistanceRulesForTests::optIn(rules);
+			else
+				resistanceRulesForTests::optOut(rules);
+			rules.setOverrideFlag(true);
 			loaded->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, rules);
 		}
 		else
@@ -345,15 +348,14 @@ TEST_F(MagicRejectionRollsRetiredTest, APrayingTargetHasNoChanceEither)
 }
 
 
-TEST_F(NewHorizonsMagicResistanceTest, PositiveSpellRemainsReceptiveToAnArtifactAndAuraProtectedAlly)
+TEST_F(MagicRejectionRollsRetiredTest, PositiveSpellRemainsReceptiveToAnArtifactAndAuraProtectedAlly)
 {
 	historicalHaste = true;
 	prepareBattle(BattleSide::ATTACKER, SpellID::HASTE);
 	ASSERT_NE(protectedStack, nullptr);
-	ASSERT_EQ(protectedStack->valOfBonuses(BonusType::MAGIC_RESISTANCE), 70);
-	ASSERT_EQ(protectedStack->magicResistance(), 75);
+	ASSERT_EQ(resistance::shownMagicResistance(*battle(), *protectedStack), std::optional<int32_t>(5000));
 	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), attackerSideHero->getOwner());
-	EXPECT_EQ(callback->battleGetMagicResistance(protectedStack), 75);
+	EXPECT_EQ(callback->battleGetMagicResistance(protectedStack), 0);
 	const auto * spell = SpellID(SpellID::HASTE).toSpell();
 	ASSERT_NE(spell, nullptr);
 
