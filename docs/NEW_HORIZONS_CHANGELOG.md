@@ -60,6 +60,7 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
   Enter or the button applies them, as before.
 - **A bug report you have started is not lost by accident.** Escape or Cancel
   now asks before it discards text you typed. An untouched form closes at once.
+- **The Temporal Field window shows its buttons.** Their frames were missing.
 - **Vanguard no longer crashes a battle in a later round.** When a hero's
   Vanguard lasted two or three rounds and that side then used another Order,
   such as Charge or Hold the Line, the battle could stop with an error as soon
