@@ -41,6 +41,15 @@ class LinuxPlayerReleaseArchiveTest(unittest.TestCase):
             finally:
                 stage.chmod(0o755)
 
+    def test_library_with_the_development_seat_is_refused(self):
+        with tempfile.TemporaryDirectory() as directory:
+            library = Path(directory) / 'libvcmi.so'
+            library.write_bytes(b'ordinary library')
+            packaging.refuse_development_seat(library)
+            library.write_bytes(b'...NH_BRIDGE_AI_SEAT...')
+            with self.assertRaises(ValueError):
+                packaging.refuse_development_seat(library)
+
 
 if __name__ == '__main__':
     unittest.main()

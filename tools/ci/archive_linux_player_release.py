@@ -23,6 +23,12 @@ def public_mode(info):
     return info
 
 
+def refuse_development_seat(library):
+    """The bridge that lets another program play a seat is a development tool, never a player's."""
+    if b'NH_BRIDGE_AI_SEAT' in library.read_bytes():
+        raise ValueError('The game library was built with ENABLE_BRIDGE_AI; rebuild it without')
+
+
 def archive_stage(stage, output):
     if stage.is_symlink() or stage.name != PACKAGE_ROOT:
         raise ValueError('Expected an ordinary Linux player stage')
@@ -33,6 +39,7 @@ def archive_stage(stage, output):
     if not isinstance(revision, str) or not re.fullmatch(r'[a-f0-9]{40}', revision):
         raise ValueError('Expected the full staged source revision')
     verify_player_files(stage)
+    refuse_development_seat(stage / 'libvcmi.so')
     target = output / f'{PACKAGE_ROOT}-{revision[:12]}.tar.gz'
     with target.open('xb') as stream:
         try:
