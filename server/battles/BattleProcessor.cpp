@@ -140,6 +140,7 @@ void BattleProcessor::restartBattle(const BattleID & battleID, const CArmedInsta
 {
 	auto battle = gameHandler->gameState().getBattle(battleID);
 	const auto preservedTraining = battle->trainingEntrySnapshot;
+	const BattleField preservedBattlefield = battle->battlefieldType;
 	BattleSideArray<int32_t> preservedFirstRoundMoraleModifiers{};
 	for(const auto side : {BattleSide::ATTACKER, BattleSide::DEFENDER})
 		preservedFirstRoundMoraleModifiers[side] = battle->getSide(side).firstRoundMoraleModifier;
@@ -172,14 +173,15 @@ void BattleProcessor::restartBattle(const BattleID & battleID, const CArmedInsta
 	gameHandler->sendAndApply(bc);
 
 	startBattle(army1, army2, tile, hero1, hero2, layout, town, true,
-		preservedFirstRoundMoraleModifiers, preservedTraining);
+		preservedFirstRoundMoraleModifiers, preservedTraining, preservedBattlefield);
 }
 
 void BattleProcessor::startBattle(const CArmedInstance *army1, const CArmedInstance *army2, int3 tile,
 								const CGHeroInstance *hero1, const CGHeroInstance *hero2, const BattleLayout & layout,
 								const CGTownInstance *town, bool restarted,
 								std::optional<BattleSideArray<int32_t>> preservedFirstRoundMoraleModifiers,
-	std::optional<newHorizonsTraining::Batch> preservedTraining)
+	std::optional<newHorizonsTraining::Batch> preservedTraining,
+	std::optional<BattleField> preservedBattlefield)
 {
 	assert(gameHandler->gameState().getBattle(army1->getOwner()) == nullptr);
 	assert(gameHandler->gameState().getBattle(army2->getOwner()) == nullptr);
@@ -188,7 +190,7 @@ void BattleProcessor::startBattle(const CArmedInstance *army1, const CArmedInsta
 	BattleSideArray<const CGHeroInstance*>heroes{hero1, hero2};
 
 	auto battleID = setupBattle(tile, armies, heroes, layout, town,
-		preservedFirstRoundMoraleModifiers, preservedTraining); //initializes stacks, places creatures on battlefield, blocks and informs player interfaces
+		preservedFirstRoundMoraleModifiers, preservedTraining, preservedBattlefield); //initializes stacks, places creatures on battlefield, blocks and informs player interfaces
 
 	const auto * battle = gameHandler->gameState().getBattle(battleID);
 	assert(battle);
@@ -280,7 +282,8 @@ void BattleProcessor::startBattle(const CArmedInstance *army1, const CArmedInsta
 BattleID BattleProcessor::setupBattle(int3 tile, BattleSideArray<const CArmedInstance *> armies,
 	BattleSideArray<const CGHeroInstance *> heroes, const BattleLayout & layout, const CGTownInstance *town,
 	std::optional<BattleSideArray<int32_t>> preservedFirstRoundMoraleModifiers,
-	std::optional<newHorizonsTraining::Batch> preservedTraining)
+	std::optional<newHorizonsTraining::Batch> preservedTraining,
+	std::optional<BattleField> preservedBattlefield)
 {
 	const auto & t = *gameHandler->gameInfo().getTile(tile);
 	TerrainId terrain = t.getTerrainID();
@@ -321,6 +324,10 @@ BattleID BattleProcessor::setupBattle(int3 tile, BattleSideArray<const CArmedIns
 		terrain = ETerrainId::SAND;
 	else if (heroes[BattleSide::ATTACKER] && heroes[BattleSide::ATTACKER]->inBoat() && heroes[BattleSide::DEFENDER] && heroes[BattleSide::DEFENDER]->inBoat())
 		battlefieldType = BattleField(*LIBRARY->identifiers()->getIdentifier("core", "battlefield.ship_to_ship"));
+
+	// The battlefield is drawn at random among those of the terrain. A replay keeps the first one.
+	if(preservedBattlefield)
+		battlefieldType = *preservedBattlefield;
 
 	//send info about battles
 	BattleStart bs;

@@ -33,6 +33,8 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
   and fight yourself. The army may still offer to join you, or flee, after you
   choose to fight. Turn the window off with "Ask Before Attacking" in the
   adventure options. "Show Grid" moved to the bottom left of that page.
+- **A replayed battle keeps its battlefield.** The replay could show another
+  background than the first attempt.
 - **Escape closes the windows that ignored it.** The hero exchange, garrison,
   Hill Fort, University and House of Wisdom windows closed only with Enter or
   the mouse. So did the statistics, battle log, key bindings and stack

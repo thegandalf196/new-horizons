@@ -4,6 +4,7 @@
 #include "../mock/GameHandlerTestServer.h"
 #include "../../lib/CPlayerState.h"
 #include "../../lib/battle/BattleInfo.h"
+#include "../../lib/battle/BattleLayout.h"
 #include "../../lib/callback/BattleAISelection.h"
 #include "../../lib/gameState/CGameState.h"
 #include "../../lib/mapObjects/CGCreature.h"
@@ -13,6 +14,7 @@
 #include "../../lib/pathfinder/PathfinderCache.h"
 #include "../../lib/pathfinder/PathfinderOptions.h"
 #include "../../server/CGameHandler.h"
+#include "../../server/battles/BattleProcessor.h"
 
 #include <numeric>
 
@@ -244,6 +246,24 @@ TEST_F(NeutralEncounterTest, TheShownArmyIsTheArmyInTheBattle)
 		handler.reset();
 		TearDown();
 		SetUp();
+	}
+}
+
+TEST_F(NeutralEncounterTest, AReplayKeepsTheBattlefield)
+{
+	ASSERT_NO_FATAL_FAILURE(start());
+	handler->battles->startBattle(hero, army);
+	const auto * battle = gameState()->getBattle(PLAYER);
+	ASSERT_NE(battle, nullptr);
+	const auto battlefield = battle->battlefieldType;
+	for(int attempt = 0; attempt < 12; ++attempt)
+	{
+		battle = gameState()->getBattle(PLAYER);
+		const auto layout = battle->getLayout();
+		handler->battles->restartBattle(battle->getBattleID(), hero, army, battle->getLocation(), hero, nullptr, layout, nullptr);
+		battle = gameState()->getBattle(PLAYER);
+		ASSERT_NE(battle, nullptr);
+		EXPECT_EQ(battle->battlefieldType, battlefield);
 	}
 }
 
