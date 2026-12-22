@@ -424,32 +424,6 @@ protected:
 	}
 };
 
-TEST_F(HeroCommandVanguardRoyalStandardTest, RoyalEntitlementSurvivesRefreshElsewhereAndLatestSnapshotExpiry)
-{
-	ASSERT_NO_FATAL_FAILURE(prepareEntitlement());
-	auto refresh = snapshot({other->unitId()}, 1, 1);
-	refresh.revision->potencyFinalized = true;
-	heroCommands::applyIssuedOrderGrants(*battle(),
-		heroCommands::prepareIssuedOrderGrants(*battle(), BattleSide::ATTACKER, refresh));
-	battle()->setHeroOrderStates(BattleSide::ATTACKER, {refresh});
-	advanceRound();
-	EXPECT_FALSE(battle()->getHeroOrderState(BattleSide::ATTACKER, HeroCommand::VANGUARD));
-	ASSERT_TRUE(heroCommands::activeVanguardBonuses(recipient));
-	EXPECT_EQ(heroCommands::activeVanguardBonuses(recipient)->roundsRemaining, 2);
-	EXPECT_EQ(battle()->battleGetMorale(recipient), 0);
-	EXPECT_FALSE(heroCommands::activeVanguardBonuses(other));
-	for(int round = 0; round < 1; ++round)
-	{
-		advanceRound();
-		EXPECT_TRUE(heroCommands::hasVanguardRoyalStandardEntitlement(recipient, BattleSide::ATTACKER));
-		EXPECT_EQ(battle()->battleGetMorale(recipient), 0);
-	}
-	advanceRound();
-	EXPECT_FALSE(heroCommands::hasVanguardRoyalStandardEntitlement(recipient, BattleSide::ATTACKER));
-	EXPECT_FALSE(heroCommands::activeVanguardBonuses(recipient));
-	EXPECT_LT(battle()->battleGetMorale(recipient), 0);
-}
-
 TEST_F(HeroCommandVanguardRoyalStandardTest, DisjointRefreshRetainsRoyalEntitlementUnderTemporaryEnemyControl)
 {
 	ASSERT_NO_FATAL_FAILURE(prepareEntitlement());

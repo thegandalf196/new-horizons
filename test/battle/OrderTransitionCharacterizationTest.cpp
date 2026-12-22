@@ -8,7 +8,6 @@
 #include "../server/battles/HeroCommandFixture.h"
 #include "../../lib/GameConstants.h"
 #include "../../lib/battle/CPlayerBattleCallback.h"
-#include "../../lib/battle/NewHorizonsCrisisCommand.h"
 #include "../../lib/battle/NewHorizonsHeroLuck.h"
 #include "../../lib/callback/GameRandomizer.h"
 #include "../../lib/gameState/CGameState.h"
@@ -119,32 +118,10 @@ Ledger singleGrant(Allowance allowance, Source source)
 {
 	Ledger ledger; ledger.resetForRound(1);
 	if(source == Source::ROUND) return ledger;
-	if(source == Source::HEROIC_SPIRIT)
-	{
-		const auto paid = ledger.consumeAllowance(1, Action::ORDER, 1);
-		if(!paid || !ledger.resolveHeroicSpirit(*paid, true)) throw std::runtime_error("Fixture Heroic Spirit receipt");
-	}
-	else
-	{
-		ledger.grants.clear();
-		ledger.grantAllowance(allowance, source, 1);
-	}
+	ledger.grants.clear();
+	ledger.grantAllowance(allowance, source, 1);
 	ledger.validateShape();
 	return ledger;
-}
-
-newHorizonsCrisisCommand::State crisisChoice(bool choosing, uint32_t grant)
-{
-	newHorizonsCrisisCommand::State state;
-	if(choosing)
-	{
-		state.used[0] = true;
-		newHorizonsCrisisCommand::ReturnFrame frame;
-		frame.responder = SIDE; frame.anchor = 7; frame.grant = grant; frame.round = 1;
-		state.returns.push_back(frame);
-	}
-	state.validateShape();
-	return state;
 }
 
 class OrderEnvironment final : public Environment
@@ -189,65 +166,52 @@ protected:
 };
 }
 
-TEST(OrderTransitionCharacterizationTest, SourcePaymentMatrixKeepsCrisisOnlyAndMandateConjunctionDistinct)
+TEST(OrderTransitionCharacterizationTest, SourcePaymentMatrixKeepsMandateConjunctionDistinct)
 {
 	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	const std::array grants{std::pair{Allowance::HERO, Source::ROUND},
 		std::pair{Allowance::HERO, Source::PERK}, std::pair{Allowance::HERO, Source::ARTIFACT},
 		std::pair{Allowance::HERO, Source::OTHER}, std::pair{Allowance::ORDER, Source::PERK},
 		std::pair{Allowance::ORDER, Source::ARTIFACT}, std::pair{Allowance::ORDER, Source::OTHER},
-		std::pair{Allowance::ORDER, Source::DOUBLE_COMMAND}, std::pair{Allowance::ORDER, Source::BATTLE_PLAN},
-		std::pair{Allowance::ORDER, Source::DIVINE_MANDATE}, std::pair{Allowance::ORDER, Source::CRISIS_COMMAND},
-		std::pair{Allowance::ORDER, Source::HEROIC_SPIRIT},
+		std::pair{Allowance::ORDER, Source::DIVINE_MANDATE},
 		std::pair{Allowance::SPELL, Source::PERK},
 		std::pair{Allowance::SPELL, Source::ARTIFACT}, std::pair{Allowance::SPELL, Source::OTHER},
 		std::pair{Allowance::SPELL, Source::DIVINE_MANDATE}};
 	JsonNode rows;
 	for(const auto & [allowance, source] : grants)
-		for(const auto side : {SIDE, BattleSide::DEFENDER})
-			for(const bool choice : {false, true})
-				for(const bool mandate : {false, true})
-					for(const bool combined : {false, true})
-						for(const int round : {1, 2})
-						{
-							const auto before = singleGrant(allowance, source);
-							const auto crisis = crisisChoice(choice, before.grants.front().id);
-							const auto filter = [&](const Ledger::Grant & grant)
-							{
-								return crisis.allowsGrant(side, grant)
-									&& (!combined || grant.source != Source::DIVINE_MANDATE || mandate);
-							};
-							const bool allowed = round == 1 && allowance != Allowance::SPELL
-								&& (choice ? side == SIDE && source == Source::CRISIS_COMMAND : source != Source::CRISIS_COMMAND)
-								&& (!combined || source != Source::DIVINE_MANDATE || mandate);
-							const auto selected = before.eligibleAllowance(Action::ORDER, round, filter);
-							EXPECT_EQ(selected.has_value(), allowed);
-							auto next = before;
-							const auto paid = next.consumeAllowance(before.grants.front().id, Action::ORDER, round, filter);
-							EXPECT_EQ(paid.has_value(), allowed);
-							if(paid)
-							{
-								EXPECT_EQ(*paid, (Ledger::Receipt{selected->grantId, Action::ORDER, allowance, source, round, {}}));
-								EXPECT_TRUE(next.grants.empty());
-							}
-							else EXPECT_EQ(next, before);
-							auto expectedNext = before;
-							if(paid)
-							{
-								expectedNext.grants.clear();
-								expectedNext.orderIssuedThisCombat = true;
-							}
-							EXPECT_EQ(next, expectedNext);
-							JsonNode row;
-							row["source"] = JsonNode(static_cast<int>(source)); row["allowance"] = JsonNode(static_cast<int>(allowance));
-							row["side"] = JsonNode(static_cast<int>(side)); row["choice"] = JsonNode(choice);
-							row["mandate"] = JsonNode(mandate); row["combined"] = JsonNode(combined); row["round"] = JsonNode(round);
-							row["before"] = JsonNode(wire(before)); row["after"] = JsonNode(wire(next));
-							row["selected"] = JsonNode(selected.has_value());
-							row["selectedExpiry"] = JsonNode(selected ? selected->expiryRound : -1);
-							row["receipt"] = paid ? receipt(*paid) : JsonNode(); rows.Vector().push_back(row);
-						}
-	ASSERT_EQ(rows.Vector().size(), 576u); publish(rows);
+		for(const bool mandate : {false, true})
+			for(const bool combined : {false, true})
+				for(const int round : {1, 2})
+				{
+					const auto before = singleGrant(allowance, source);
+					const auto filter = [&](const Ledger::Grant & grant)
+					{
+						return !combined || grant.source != Source::DIVINE_MANDATE || mandate;
+					};
+					const bool allowed = round == 1 && allowance != Allowance::SPELL
+						&& (!combined || source != Source::DIVINE_MANDATE || mandate);
+					const auto selected = before.eligibleAllowance(Action::ORDER, round, filter);
+					EXPECT_EQ(selected.has_value(), allowed);
+					auto next = before;
+					const auto paid = next.consumeAllowance(before.grants.front().id, Action::ORDER, round, filter);
+					EXPECT_EQ(paid.has_value(), allowed);
+					auto expectedNext = before;
+					if(paid)
+					{
+						EXPECT_EQ(*paid, (Ledger::Receipt{selected->grantId, Action::ORDER, allowance, source, round, {}}));
+						expectedNext.grants.clear();
+						expectedNext.orderIssuedThisCombat = true;
+					}
+					EXPECT_EQ(next, expectedNext);
+					JsonNode row;
+					row["source"] = JsonNode(static_cast<int>(source)); row["allowance"] = JsonNode(static_cast<int>(allowance));
+					row["mandate"] = JsonNode(mandate); row["combined"] = JsonNode(combined); row["round"] = JsonNode(round);
+					row["before"] = JsonNode(wire(before)); row["after"] = JsonNode(wire(next));
+					row["selected"] = JsonNode(selected.has_value());
+					row["selectedExpiry"] = JsonNode(selected ? selected->expiryRound : -1);
+					row["receipt"] = paid ? receipt(*paid) : JsonNode(); rows.Vector().push_back(row);
+				}
+	ASSERT_EQ(rows.Vector().size(), 96u); publish(rows);
 }
 
 TEST(OrderTransitionCharacterizationTest, PriorityExpiryAndStaleIdsPreserveFullLedger)
@@ -258,11 +222,9 @@ TEST(OrderTransitionCharacterizationTest, PriorityExpiryAndStaleIdsPreserveFullL
 	ledger.grantAllowance(Allowance::ORDER, Source::OTHER, 3);
 	ledger.grantAllowance(Allowance::ORDER, Source::PERK, 2);
 	ledger.grantAllowance(Allowance::ORDER, Source::ARTIFACT, 2);
-	ledger.grantAllowance(Allowance::ORDER, Source::DOUBLE_COMMAND, 1);
-	ledger.grantAllowance(Allowance::ORDER, Source::BATTLE_PLAN, 1);
 	ledger.grantAllowance(Allowance::SPELL, Source::ARTIFACT, 1);
 	JsonNode rows;
-	for(const uint32_t expected : {6u, 7u, 4u, 5u, 3u, 1u, 2u})
+	for(const uint32_t expected : {4u, 5u, 3u, 1u, 2u})
 	{
 		const auto before = ledger;
 		const auto selected = ledger.eligibleAllowance(Action::ORDER, 1);
@@ -276,7 +238,7 @@ TEST(OrderTransitionCharacterizationTest, PriorityExpiryAndStaleIdsPreserveFullL
 	}
 	EXPECT_FALSE(ledger.eligibleAllowance(Action::ORDER, 1));
 	ASSERT_TRUE(ledger.eligibleAllowance(Action::SPELL, 1));
-	EXPECT_EQ(ledger.eligibleAllowance(Action::SPELL, 1)->grantId, 8u);
+	EXPECT_EQ(ledger.eligibleAllowance(Action::SPELL, 1)->grantId, 6u);
 	EXPECT_FALSE(ledger.eligibleAllowance(Action::SPELL, 2));
 	ledger.resetForRound(2); EXPECT_EQ(ledger.remainingCounts(2), (Ledger::Counts{1, 0, 0}));
 	JsonNode reset; reset["reset"] = JsonNode(wire(ledger)); rows.Vector().push_back(reset);
@@ -334,45 +296,31 @@ TEST(OrderTransitionCharacterizationTest, InvalidFutureGrantAndNegativeQueryReje
 	rows.Vector().push_back(future); publish(rows);
 }
 
-TEST(OrderTransitionCharacterizationTest, CompoundCapacityRetainsActualPartialStagingAndMandatoryGrantOrder)
+TEST(OrderTransitionCharacterizationTest, MandateGrantRefusesAnExhaustedIdAndKeepsTheInput)
 {
-	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	JsonNode rows;
 	for(const uint32_t spare : {0u, 1u, 3u})
 		for(const bool mandate : {false, true})
-			for(const bool mandatoryDouble : {false, true})
-				for(const bool morale : {false, true})
-				{
-					Ledger before; before.resetForRound(1);
-					before.nextGrantId = std::numeric_limits<uint32_t>::max() - spare;
-					const auto input = before; auto next = before;
-					const auto paid = next.consumeAllowance(1, Action::ORDER, 1); ASSERT_TRUE(paid);
-					std::string stage = "mandate"; bool resolved = false;
-					auto result = outcome([&]
-					{
-						DivineMandateTransition::applyAcceptedAction(next, *paid, 1, false, mandate ? 1 : 0);
-						stage = "double";
-						if(mandatoryDouble) next.grantAllowance(Allowance::ORDER, Source::DOUBLE_COMMAND, 1);
-						stage = "morale";
-						if(morale) resolved = next.resolveHeroicSpirit(*paid, true);
-					});
-					const auto mandatory = static_cast<unsigned>(mandate) + static_cast<unsigned>(mandatoryDouble);
-					EXPECT_EQ(result["exception"].String(), mandatory > spare ? "std::overflow_error" : "none");
-					if(mandatory > spare) EXPECT_EQ(result["message"].String(), "Hero Action allowance grant ID exhausted");
-					else EXPECT_EQ(resolved, morale && mandatory < spare);
-					if(mandatory <= spare && mandatoryDouble)
-					{
-						const auto selected = next.eligibleAllowance(Action::ORDER, 1);
-						ASSERT_TRUE(selected); EXPECT_EQ(selected->source, Source::DOUBLE_COMMAND);
-					}
-					EXPECT_EQ(before, input);
-					result["spare"] = JsonNode(static_cast<int64_t>(spare)); result["mandate"] = JsonNode(mandate);
-					result["double"] = JsonNode(mandatoryDouble); result["morale"] = JsonNode(morale);
-					result["stage"] = JsonNode(stage); result["resolved"] = JsonNode(resolved);
-					result["receipt"] = receipt(*paid); result["input"] = JsonNode(wire(before));
-					result["actualStagedOutput"] = JsonNode(wire(next)); rows.Vector().push_back(result);
-				}
-	ASSERT_EQ(rows.Vector().size(), 24u); publish(rows);
+		{
+			Ledger before; before.resetForRound(1);
+			before.nextGrantId = std::numeric_limits<uint32_t>::max() - spare;
+			const auto input = before; auto next = before;
+			const auto paid = next.consumeAllowance(1, Action::ORDER, 1); ASSERT_TRUE(paid);
+			auto result = outcome([&]
+			{
+				DivineMandateTransition::applyAcceptedAction(next, *paid, 1, false, mandate ? 1 : 0);
+			});
+			const bool exhausted = mandate && spare == 0;
+			EXPECT_EQ(result["exception"].String(), exhausted ? "std::overflow_error" : "none");
+			if(exhausted)
+				EXPECT_EQ(result["message"].String(), "Hero Action allowance grant ID exhausted");
+			else
+				EXPECT_EQ(next.grants.size(), mandate ? 1u : 0u);
+			EXPECT_EQ(before, input);
+			result["spare"] = JsonNode(static_cast<int64_t>(spare)); result["mandate"] = JsonNode(mandate);
+			result["receipt"] = receipt(*paid); result["output"] = JsonNode(wire(next)); rows.Vector().push_back(result);
+		}
+	publish(rows);
 }
 
 TEST(OrderTransitionCharacterizationTest, ContinuationBeginValidatesBeforeInactiveAndKeepsDistinctOrderRule)

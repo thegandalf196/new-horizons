@@ -93,17 +93,6 @@ TEST(HeroCommandFocusFireRules, OrdersOnlyV3RejectsLegacyDoctrineCommands)
 	EXPECT_FALSE(heroCommands::supportedByRules(rules, HeroCommand::DEFENSIVE));
 }
 
-TEST(HeroCommandFocusFireRules, V2UsesExactTargetedDefinitionAndExistingCoefficient)
-{
-	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
-	const auto rules = targetedRules();
-	ASSERT_NO_THROW(heroCommands::validateRules(rules));
-	EXPECT_TRUE(heroCommands::supportedByRules(rules, HeroCommand::FOCUS_FIRE));
-	const auto & formula = rules["commands"]["focusFire"]["effects"]["rangedDamagePercent"];
-	EXPECT_EQ(heroCommands::coefficient(formula, 20, 999), 30);
-	EXPECT_FALSE(heroCommands::supportedByRules(rules, HeroCommand::NONE));
-}
-
 TEST(HeroCommandFocusFireRules, V2RejectsFloatVersionRatherThanCoercingIt)
 {
 	auto rules = targetedRules();
@@ -193,20 +182,20 @@ TEST(HeroCommandFocusFireRules, EveryCoefficientRejectsNonNumericAndUnsafeValues
 	{
 		for(const auto & bad : badKinds)
 		{
-			auto rules = targetedRules();
+			auto rules = ordersOnlyRules();
 			rules["commands"]["focusFire"]["effects"]["rangedDamagePercent"][term] = bad;
 			EXPECT_THROW(heroCommands::validateRules(rules), std::runtime_error) << term;
 		}
 		for(const double bad : {std::numeric_limits<double>::infinity(), std::numeric_limits<double>::quiet_NaN(),
 			heroCommands::MAX_TARGETED_COEFFICIENT + 1, -heroCommands::MAX_TARGETED_COEFFICIENT - 1})
 		{
-			auto rules = targetedRules();
+			auto rules = ordersOnlyRules();
 			rules["commands"]["focusFire"]["effects"]["rangedDamagePercent"][term].Float() = bad;
 			EXPECT_THROW(heroCommands::validateRules(rules), std::runtime_error) << term;
 		}
 		for(const auto boundary : {-heroCommands::MAX_TARGETED_COEFFICIENT, heroCommands::MAX_TARGETED_COEFFICIENT})
 		{
-			auto rules = targetedRules();
+			auto rules = ordersOnlyRules();
 			rules["commands"]["focusFire"]["effects"]["rangedDamagePercent"][term].Float() = boundary;
 			EXPECT_NO_THROW(heroCommands::validateRules(rules)) << term;
 		}

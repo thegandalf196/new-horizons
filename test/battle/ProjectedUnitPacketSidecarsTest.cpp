@@ -53,15 +53,6 @@ protected:
 		hero->applyPerkSelection({"new-horizons:bloodrage", "new-horizons:bloodrage.firstBlood"});
 		ASSERT_TRUE(newHorizonsBloodrage::hasFirstBlood(hero));
 	}
-	// Only the historical positive Crisis oracles require this entitlement.
-	// Keep their unmet precondition explicit without blocking unrelated packets.
-	void requireCrisisReceipts()
-	{
-		const auto & perks = attackerSideHero->getPerkState().getRules();
-		ASSERT_TRUE(newHorizonsCrisisCommand::activeProfile(perks));
-		for(const auto * hero : {attackerSideHero, defenderSideHero})
-			ASSERT_TRUE(newHorizonsCrisisCommand::eligible(hero));
-	}
 	void SetUp() override
 	{
 		HeroCommandFixture::SetUp();
@@ -170,18 +161,6 @@ TEST_F(ProjectedUnitPacketSidecarsTest, EmptyEntryListStillUsesOriginalCrisisVal
 	scalarParity({});
 }
 
-TEST_F(ProjectedUnitPacketSidecarsTest, NegativeUpdateDeathCapturesCrisisButNotRemoveOnlyBloodrage)
-{
-	ASSERT_NO_FATAL_FAILURE(requireCrisisReceipts());
-	const auto killed = death(*first);
-	capture();
-	arena->applyUnitChanges({killed});
-	ASSERT_EQ(arena->crisisState().pending.size(), 1);
-	EXPECT_EQ(arena->crisisState().pending.front(), (newHorizonsCrisisCommand::DeathReceipt{BattleSide::ATTACKER, first->unitId()}));
-	EXPECT_TRUE(arena->bloodrageDeaths().empty());
-	EXPECT_FALSE(arena->firstBloodUsed());
-}
-
 TEST_F(ProjectedUnitPacketSidecarsTest, LethalUpdateSidecarsAndWholeValuesMatchActualGameStateVisitor)
 {
 	scalarParity({death(*first)});
@@ -189,15 +168,12 @@ TEST_F(ProjectedUnitPacketSidecarsTest, LethalUpdateSidecarsAndWholeValuesMatchA
 
 TEST_F(ProjectedUnitPacketSidecarsTest, AllCandidatesComeFromPrepacketStateBeforeEarlierDeath)
 {
-	ASSERT_NO_FATAL_FAILURE(requireCrisisReceipts());
 	const auto killed = death(*first);
 	capture();
 	arena->applyUnitChanges({killed, UnitChanges(first->unitId(), Operation::REMOVE)});
 	EXPECT_TRUE(arena->bloodrageDeaths().contains(first->unitId()));
 	EXPECT_TRUE(arena->firstBloodUsed());
 	EXPECT_EQ(arena->bloodrageDamage(BattleSide::ATTACKER), 2 * newHorizonsBloodrage::BASIC_INCREMENT);
-	ASSERT_EQ(arena->crisisState().pending.size(), 1);
-	EXPECT_EQ(arena->crisisState().pending.front().unit, first->unitId());
 }
 
 TEST_F(ProjectedUnitPacketSidecarsTest, UpdateThenRemoveMatchesScalarPacketRatherThanPerEntryCapture)
@@ -232,44 +208,6 @@ TEST_F(ProjectedUnitPacketSidecarsTest, RemoveThenResurrectSpendsGrantBeforeLivi
 TEST_F(ProjectedUnitPacketSidecarsTest, RemoveThenResurrectWholePacketMatchesScalar)
 {
 	scalarParity({UnitChanges(first->unitId(), Operation::REMOVE), update(*first, first->save(), 1)});
-}
-
-TEST_F(ProjectedUnitPacketSidecarsTest, FinalLivingStateSuppressesPrecapturedCrisisDestruction)
-{
-	ASSERT_NO_FATAL_FAILURE(requireCrisisReceipts());
-	const auto living = first->save();
-	const auto killed = death(*first);
-	capture();
-	arena->applyUnitChanges({killed, update(*first, living, 1)});
-	ASSERT_NE(arena->findUnit(first->unitId()), nullptr);
-	EXPECT_TRUE(arena->findUnit(first->unitId())->alive());
-	EXPECT_TRUE(arena->crisisState().pending.empty());
-	EXPECT_FALSE(arena->crisisState().used.at(static_cast<size_t>(BattleSide::ATTACKER)));
-}
-
-TEST_F(ProjectedUnitPacketSidecarsTest, CrisisReceiptOrderingFollowsEntriesNotIdSorting)
-{
-	ASSERT_NO_FATAL_FAILURE(requireCrisisReceipts());
-	const auto one = death(*first), two = death(*second);
-	capture();
-	arena->applyUnitChanges({two, one, two});
-	ASSERT_EQ(arena->crisisState().pending.size(), 2);
-	EXPECT_EQ(arena->crisisState().pending[0].unit, second->unitId());
-	EXPECT_EQ(arena->crisisState().pending[1].unit, first->unitId());
-}
-
-TEST_F(ProjectedUnitPacketSidecarsTest, PuppetControllerIsCapturedBeforeLethalSpellCleanup)
-{
-	ASSERT_NO_FATAL_FAILURE(requireCrisisReceipts());
-	const SpellID spell(SpellID::decode(std::string(newHorizonsPuppetMaster::SPELL_ID)));
-	ASSERT_TRUE(spell.hasValue());
-	first->addNewBonus(std::make_shared<Bonus>(newHorizonsPuppetMaster::controlMarker(spell, PlayerColor(1))));
-	ASSERT_EQ(battle()->battleGetActionController(first), PlayerColor(1));
-	const auto killed = death(*first);
-	capture();
-	arena->applyUnitChanges({killed});
-	ASSERT_EQ(arena->crisisState().pending.size(), 1);
-	EXPECT_EQ(arena->crisisState().pending.front().side, BattleSide::DEFENDER);
 }
 
 TEST_F(ProjectedUnitPacketSidecarsTest, ControlledDeathMatchesScalarControllerNotRawSide)

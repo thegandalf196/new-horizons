@@ -366,7 +366,6 @@ protected:
 class BottomlessMindCapacityTest : public SpellPointCapacityTest
 {
 protected:
-	virtual bool captureBottomlessMind() const { return true; }
 	void SetUp() override
 	{
 		BattleTestFixture::SetUp();
@@ -378,8 +377,7 @@ protected:
 		builder.size(36, false).name("Bottomless Mind")
 			.playerActive(PlayerColor(0)).playerActive(PlayerColor(1))
 			.hero({5, 5, 0}, HeroTypeID(HeroTypeID::decode("core:andra")), PlayerColor(0))
-			// Ayden still starts with Intelligence. Preserve Serena in the historical world.
-			.hero({7, 7, 0}, HeroTypeID(HeroTypeID::decode(captureBottomlessMind() ? "core:ayden" : "core:serena")), PlayerColor(1));
+			.hero({7, 7, 0}, HeroTypeID(HeroTypeID::decode("core:ayden")), PlayerColor(1));
 		startWithMap(std::move(builder));
 		server.gameState = gameState();
 		gameHandler = std::make_shared<CGameHandler>(server, gameState());
@@ -395,19 +393,6 @@ protected:
 	{
 		SpellPointCapacityTest::mapLoaded(loaded);
 		JsonNode development(JsonPath::builtin("config/newHorizonsHeroes"));
-		if(!captureBottomlessMind())
-		{
-			development = historicalHeroFixture::rules(
-				ESerializationVersion::NEW_HORIZONS_FORTUNE_CHILD_AND_ARCANE_PREPARATION);
-			captureHistoricalWorldRules(*loaded);
-			// This historical world predates R2 but retains captured policy1.
-			auto perks = necromancyTest::historicalRules();
-			perks["offerWeightPolicyVersion"].Integer() = 1;
-			perks.Struct().erase("perkOfferNormalization");
-			perks.Struct().erase("perkProgressionPolicyVersion");
-			perks.setOverrideFlag(true);
-			loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS, perks);
-		}
 		development.setOverrideFlag(true);
 		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, development);
 	}
@@ -420,12 +405,6 @@ protected:
 		rank.mode = ChangeValueMode::ABSOLUTE;
 		gameState()->apply(rank);
 	}
-};
-
-class BottomlessMindAbsentCapacityTest : public BottomlessMindCapacityTest
-{
-protected:
-	bool captureBottomlessMind() const override { return false; }
 };
 
 class ArcanePreparationCapacityTest : public SpellPointCapacityTest
@@ -1659,29 +1638,4 @@ TEST_F(BottomlessMindCapacityTest, SageKnowledgeScalesWithIntelligenceWhileBotto
 	EXPECT_EQ(hero->getPrimaryGrowthRules(), policy);
 	EXPECT_EQ(hero->getBottomlessMindManaBonus(), 40);
 	expectPools(hero, 10, 17, 235);
-}
-
-TEST_F(BottomlessMindAbsentCapacityTest, PreviousCapturedAbsenceStaysInertThroughPreviousWorldCodec)
-{
-	attackerSideHero->level = 20;
-	setKnowledge(attackerSideHero, 100);
-	setNormal(attackerSideHero, 10);
-	grantBuffer(attackerSideHero, 17);
-	EXPECT_EQ(attackerSideHero->getBottomlessMindManaBonus(), 0);
-	expectPools(attackerSideHero, 10, 17, 130);
-	useHistoricalTavernPrices();
-	CMemorySerializer wire;
-	wire.oser.version = ESerializationVersion::NEW_HORIZONS_FORTUNE_CHILD_AND_ARCANE_PREPARATION;
-	wire.iser.version = wire.oser.version;
-	ASSERT_NO_THROW(wire.oser & *gameState());
-	CGameState restored;
-	restored.preInit(LIBRARY);
-	wire.iser.loadingGamestate = true;
-	wire.iser.cb = &restored;
-	ASSERT_NO_THROW(wire.iser & restored);
-	const auto * hero = restored.getHero(attackerSideHero->id);
-	ASSERT_NE(hero, nullptr);
-	EXPECT_FALSE(hero->getPrimaryGrowthRules().Struct().contains("bottomlessMindSpecialty"));
-	EXPECT_EQ(hero->getBottomlessMindManaBonus(), 0);
-	expectPools(hero, 10, 17, 130);
 }

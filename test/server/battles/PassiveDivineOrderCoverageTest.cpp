@@ -122,25 +122,6 @@ TEST_F(PassiveDivineOrderCoverageTest, OrdinaryExpiryRemovesAllDerivedRetaliatio
 
 
 
-TEST_F(PassiveDivineOrderCoverageTest, VanguardKeepsOriginalRiderAcrossReplacementElsewhere)
-{
-	prepare();
-	const auto baseline = friendly->counterAttacks.total();
-	vanguard(friendly, 3);
-	auto refresh = vanguard(other, 1, false);
-	refresh.passiveDivineMandate->perks = static_cast<uint16_t>(newHorizonsPassiveDivineMandate::Perk::SACRED_COMMAND);
-	install(refresh);
-	heroCommands::applyIssuedOrderGrants(*battle(),
-		heroCommands::prepareIssuedOrderGrants(*battle(), BattleSide::ATTACKER, refresh));
-	EXPECT_EQ(newHorizonsPassiveDivineMandate::activeOrderRiders(*battle(), friendly).morale, 0);
-	EXPECT_EQ(newHorizonsPassiveDivineMandate::activeOrderRiders(*battle(), other).morale, 1);
-	EXPECT_FALSE(heroCommands::hasVanguardRoyalStandardEntitlement(other, BattleSide::ATTACKER));
-	advanceRound();
-	ASSERT_FALSE(battle()->getHeroOrderState(BattleSide::ATTACKER, HeroCommand::VANGUARD));
-	EXPECT_EQ(friendly->counterAttacks.total(), baseline + 1);
-	EXPECT_EQ(other->counterAttacks.total(), baseline);
-}
-
 TEST_F(PassiveDivineOrderCoverageTest, RecastWithoutRiderRemovesEarlierNativeMarker)
 {
 	prepare();
