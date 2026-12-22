@@ -33,7 +33,7 @@ void addWeeklyTownIncome(CGameHandler & gameHandler, const PlayerState & state, 
 		income[EGameResID::GOLD] += treasuryIncome;
 	}
 
-	if(const auto specialty = newHorizonsTowns::specialization(town);
+	if(const auto specialty = newHorizonsTowns::specializationRule(town);
 		specialty && specialty->activeWeeklyResource() > 0 && specialty->resource.hasValue())
 		income[specialty->resource] += specialty->activeWeeklyResource();
 

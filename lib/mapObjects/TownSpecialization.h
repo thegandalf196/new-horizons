@@ -31,11 +31,9 @@ enum class SpecializationEffect
 	WEEKLY_VISIT_EXPERIENCE
 };
 
-struct DLL_LINKAGE Specialization
+/// What a specialization does. Prices, income and growth ask only for this.
+struct DLL_LINKAGE SpecializationRule
 {
-	std::string id;
-	std::string name;
-	std::string lore;
 	SpecializationEffect effect = SpecializationEffect::NONE;
 	int governorExperience = 0;
 	GameResID resource;
@@ -60,17 +58,28 @@ struct DLL_LINKAGE Specialization
 	/// Governor experience with nobody to receive it: the match has Governors off.
 	bool inactiveWithoutGovernors = false;
 
-	std::string description() const;
 	/// Daily resource income actually active today (zero if Resource Silo is required and not built).
 	bool resourceProductionActive() const { return !requiresResourceSilo || resourceSiloBuilt; }
 	int activeDailyResource() const { return resourceProductionActive() ? dailyResource : 0; }
 	int activeWeeklyResource() const { return resourceProductionActive() ? weeklyResource : 0; }
 };
 
+/// The rule with the texts a window shows; finding them searches the town names.
+struct DLL_LINKAGE Specialization : SpecializationRule
+{
+	std::string id;
+	std::string name;
+	std::string lore;
+
+	std::string description() const;
+};
+
 inline constexpr auto SPECIALIZATION_SETTING = "specializations";
 inline constexpr auto SPECIALIZATION_NONE_OVERRIDE = "none";
 
 DLL_LINKAGE std::optional<Specialization> specialization(const CGTownInstance & town);
+/// The same specialization without its texts.
+DLL_LINKAGE std::optional<SpecializationRule> specializationRule(const CGTownInstance & town);
 DLL_LINKAGE bool isTownNameMode(const IGameSettings & settings);
 DLL_LINKAGE bool rulesRequireFormat1204(const JsonNode & rules);
 void serializeSpecializationId(JsonSerializeFormat & handler, std::string & id);
@@ -88,8 +97,9 @@ DLL_LINKAGE void validateSpecializationOverrides(const JsonNode & overrides, boo
 namespace detail
 {
 bool matchesFaction(const CGTownInstance & town, const JsonNode & definition);
-bool matchesCreatureLine(const CGTownInstance & town, const Specialization & specialization);
-Specialization resolveDefinition(const std::string & id, const JsonNode & definition);
+bool matchesCreatureLine(const CGTownInstance & town, const SpecializationRule & specialization);
+SpecializationRule resolveDefinition(const JsonNode & definition);
+std::string resolveName(const JsonNode & definition);
 std::string resolveLore(const CGTownInstance & town, const JsonNode & rules, const std::string & id);
 }
 }

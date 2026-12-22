@@ -25,7 +25,7 @@ int townRecruitGoldDiscountPercent(const CGDwelling & dwelling, const CCreature 
 	const auto * town = dynamic_cast<const CGTownInstance *>(&dwelling);
 	if(!town)
 		return 0;
-	if(const auto specialty = newHorizonsTowns::specialization(*town);
+	if(const auto specialty = newHorizonsTowns::specializationRule(*town);
 		specialty && specialty->recruitDiscountPercent > 0)
 		return std::min(100, specialty->recruitDiscountPercent);
 	return 0;

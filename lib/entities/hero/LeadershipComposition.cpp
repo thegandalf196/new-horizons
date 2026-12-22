@@ -3,6 +3,8 @@
 #include "NewHorizonsLeadership.h"
 #include "../creature/NewHorizonsCreatureCategoryRules.h"
 #include "../../CCreatureHandler.h"
+#include "../../callback/IGameInfoCallback.h"
+#include "../../nativeRules/CompiledLeadershipRules.h"
 #include "../../mapObjects/CGHeroInstance.h"
 #include <set>
 
@@ -23,26 +25,22 @@ LeadershipComposition captureLeadershipComposition(const CGHeroInstance & hero,
 LeadershipComposition captureLeadershipComposition(const CGHeroInstance & hero,
 	std::span<const CreatureID> stacks)
 {
-	const auto & rules = hero.getCapabilityRules();
-	if(!usesLeadershipEfficiency(rules)) return {};
+	const auto * rules = hero.compiledLeadership();
+	if(!rules || !rules->usesEfficiency()) return {};
 	LeadershipComposition result;
 	result.captured = true;
-	std::set<std::string> lines;
+	std::set<CreatureID> lines;
 	bool repeated = false, core = false, elite = false, champion = false;
-	const auto & capturedLines = rules["leadership"]["resolvedCreatureLines"].Struct();
 	for(const auto creatureID : stacks)
 	{
 		if(!creatureID.hasValue()) continue;
-		const auto * creature = creatureID.toCreature();
-		if(!creature) continue;
-		const auto found = capturedLines.find(creature->getJsonKey());
-		const auto line = found != capturedLines.end() ? found->second.String() : creature->getJsonKey();
-		repeated |= !lines.insert(line).second;
-		const auto traits = hero.getCommandCreatureTraits(creatureID);
-		if(!traits.category) continue;
-		core |= *traits.category == newHorizonsCreatures::CreatureCategory::CORE;
-		elite |= *traits.category == newHorizonsCreatures::CreatureCategory::ELITE;
-		champion |= *traits.category == newHorizonsCreatures::CreatureCategory::CHAMPION;
+		if(!creatureID.toCreature()) continue;
+		repeated |= !lines.insert(rules->line(creatureID)).second;
+		const auto category = hero.cb ? newHorizonsCreatures::creatureCategory(hero.cb->getCreatureCategoryRules(), creatureID) : std::nullopt;
+		if(!category) continue;
+		core |= *category == newHorizonsCreatures::CreatureCategory::CORE;
+		elite |= *category == newHorizonsCreatures::CreatureCategory::ELITE;
+		champion |= *category == newHorizonsCreatures::CreatureCategory::CHAMPION;
 	}
 	result.regimentalOrganization = !repeated && lines.size() >= 3;
 	result.combinedArms = core && elite && champion;

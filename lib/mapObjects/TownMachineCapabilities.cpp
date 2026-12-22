@@ -58,7 +58,7 @@ std::vector<CGTownInstance::WarMachineShopOffer> CGTownInstance::getWarMachineSh
 
 	if(hasBuilt(BuildingID::BLACKSMITH))
 	{
-		if(const auto specialty = newHorizonsTowns::specialization(*this);
+		if(const auto specialty = newHorizonsTowns::specializationRule(*this);
 			specialty && specialty->machinePricePercent > 0 && specialty->machineArtifact.hasValue())
 		{
 			if(const auto * target = specialty->machineArtifact.toArtifact();

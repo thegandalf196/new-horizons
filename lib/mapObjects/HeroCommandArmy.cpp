@@ -3,6 +3,7 @@
 #include "CGHeroInstance.h"
 #include "../callback/IGameInfoCallback.h"
 #include "../entities/creature/NewHorizonsAssimilation.h"
+#include "../entities/creature/NewHorizonsCreatureCategoryRules.h"
 #include "../entities/hero/NewHorizonsCommandArmy.h"
 
 newHorizonsHeroes::CommandCreatureTraits CGHeroInstance::getCommandCreatureTraits(CreatureID creature) const
@@ -10,7 +11,7 @@ newHorizonsHeroes::CommandCreatureTraits CGHeroInstance::getCommandCreatureTrait
 	newHorizonsHeroes::CommandCreatureTraits traits;
 	traits.assimilation = newHorizonsCreatures::hasIntrinsicAssimilation(creature);
 	if(cb)
-		if(const auto category = cb->getCreatureCategory(creature)) traits.category = category->category;
+		traits.category = newHorizonsCreatures::creatureCategory(cb->getCreatureCategoryRules(), creature);
 	return traits;
 }
 

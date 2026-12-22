@@ -59,7 +59,7 @@ std::string text(const JsonNode & node)
 	return node.String();
 }
 
-CreatureCategory category(const JsonNode & node)
+CreatureCategory readCategory(const JsonNode & node)
 {
 	require(node.isString(), "named category required, not a numerical tier");
 	const auto found = std::find(categoryNames.begin(), categoryNames.end(), node.String());
@@ -90,7 +90,7 @@ CreatureCategoryRules::CreatureCategoryRules(const JsonNode & snapshot)
 	for(const auto & [key, value] : rules["creatures"].Struct())
 	{
 		require(qualified(key), "qualified creature identifier required");
-		assignments.emplace(key, category(value));
+		assignments.emplace(key, readCategory(value));
 	}
 
 	if(rulesetVersion == 1)
@@ -140,10 +140,18 @@ CreatureCategoryRules::CreatureCategoryRules(const JsonNode & snapshot)
 
 std::optional<CreatureCategoryView> CreatureCategoryRules::lookup(std::string_view scopedCreatureKey) const
 {
+	const auto found = category(scopedCreatureKey);
+	if(!found)
+		return std::nullopt;
+	return definitions.at(static_cast<size_t>(*found));
+}
+
+std::optional<CreatureCategory> CreatureCategoryRules::category(std::string_view scopedCreatureKey) const
+{
 	const auto found = assignments.find(scopedCreatureKey);
 	if(found == assignments.end())
 		return std::nullopt;
-	return definitions.at(static_cast<size_t>(found->second));
+	return found->second;
 }
 
 std::optional<int> CreatureCategoryRules::weeklyBaseGrowth(std::string_view scopedCreatureKey) const

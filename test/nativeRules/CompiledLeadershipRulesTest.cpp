@@ -29,6 +29,10 @@ TEST_F(CompiledLeadershipRules, HistoricalAndCurrentRatingAndEveryCreatureRequir
 			EXPECT_EQ(leadership->growthPerLevel(), newHorizonsHeroes::capabilityLeadershipPerLevel(raw));
 			LIBRARY->creatures()->forEach([&](const Creature * creature, bool &)
 			{
+				const auto & lines = raw["leadership"]["resolvedCreatureLines"].Struct();
+				const auto line = lines.find(creature->getJsonKey());
+				if(leadership->usesEfficiency())
+					EXPECT_EQ(leadership->line(creature->getId()), line == lines.end() ? creature->getId() : CreatureID(CreatureID::decode(line->second.String())));
 				EXPECT_EQ(leadership->requirement(creature->getId()),
 					newHorizonsHeroes::capabilityCreatureLeadershipRequirement(raw, creature->getId()));
 			});

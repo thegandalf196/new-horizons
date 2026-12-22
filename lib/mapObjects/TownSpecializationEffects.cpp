@@ -176,7 +176,7 @@ ArtifactID resolveDisplayMachineArtifact(const CGTownInstance & town, ArtifactID
 	return baseArtifact;
 }
 
-std::optional<Specialization> resolveTownSpecialization(const CGTownInstance & town, const IGameSettings & settings, bool nameModeSupported)
+std::optional<SpecializationRule> resolveTownSpecialization(const CGTownInstance & town, const IGameSettings & settings, bool nameModeSupported)
 {
 	const auto & id = town.getSpecializationId();
 	if(id.empty())
@@ -193,7 +193,7 @@ std::optional<Specialization> resolveTownSpecialization(const CGTownInstance & t
 		throw std::runtime_error("Unknown town specialization " + id);
 	if(!nameModeSupported && definitionRequiresFormat1204(definition))
 		throw std::runtime_error("Extended town specialization " + id + " requires save format 1204");
-	auto result = detail::resolveDefinition(id, definition);
+	auto result = detail::resolveDefinition(definition);
 	if(town.ID == Obj::RANDOM_TOWN)
 		return result; // Check faction eligibility after the placeholder resolves.
 	if(!detail::matchesFaction(town, definition))
@@ -212,7 +212,7 @@ bool matchesFaction(const CGTownInstance & town, const JsonNode & definition)
 	return faction.isNull() || faction.String() == town.getFaction()->getJsonKey();
 }
 
-bool matchesCreatureLine(const CGTownInstance & town, const Specialization & specialization)
+bool matchesCreatureLine(const CGTownInstance & town, const SpecializationRule & specialization)
 {
 	return specialization.weeklyGrowth == 0 || vstd::contains_if(town.getTown()->creatures, [&specialization](const auto & line)
 	{
@@ -220,15 +220,17 @@ bool matchesCreatureLine(const CGTownInstance & town, const Specialization & spe
 	});
 }
 
-Specialization resolveDefinition(const std::string & id, const JsonNode & definition)
+std::string resolveName(const JsonNode & definition)
 {
-	Specialization result;
-	result.id = id;
-	result.name = definition["name"].String();
 	const TextIdentifier nameText(definition["nameTextId"].String());
 	if(LIBRARY->generaltexth->identifierExists(nameText))
-		result.name = LIBRARY->generaltexth->translateString(nameText);
+		return LIBRARY->generaltexth->translateString(nameText);
+	return definition["name"].String();
+}
 
+SpecializationRule resolveDefinition(const JsonNode & definition)
+{
+	SpecializationRule result;
 	const auto & effect = definition["effect"].String();
 	const int amount = definition["amount"].isNull() ? 0 : static_cast<int>(definition["amount"].Integer());
 	const int percent = definition["percent"].isNull() ? 0 : static_cast<int>(definition["percent"].Integer());
@@ -371,7 +373,7 @@ std::string Specialization::description() const
 	return text.toString(LIBRARY->staticTexts());
 }
 
-std::optional<Specialization> specialization(const CGTownInstance & town)
+std::optional<SpecializationRule> specializationRule(const CGTownInstance & town)
 {
 	if(town.getSpecializationId().empty() || town.getSpecializationId() == SPECIALIZATION_NONE_OVERRIDE)
 		return std::nullopt;
@@ -399,11 +401,23 @@ std::optional<Specialization> specialization(const CGTownInstance & town)
 			const int32_t currentWeek = newHorizonsGovernors::foundryWeek(town.cb->getCalendar());
 			result->weeklyVisitClaimed = town.getSpecializationVisitLastWeek() == currentWeek;
 		}
-		result->lore = detail::resolveLore(town, town.cb->getSettings().getValue(EGameSettings::TOWNS_SPECIALIZATIONS),
-			result->id);
 		result->inactiveWithoutGovernors = result->governorExperience > 0 && !town.cb->areGovernorsEnabled()
 			&& !town.cb->getSettings().getBoolean(EGameSettings::TOWNS_GOVERNOR_RESEARCH_POC);
 	}
+	return result;
+}
+
+std::optional<Specialization> specialization(const CGTownInstance & town)
+{
+	auto rule = specializationRule(town);
+	if(!rule)
+		return std::nullopt;
+	const auto & rules = town.cb->getSettings().getValue(EGameSettings::TOWNS_SPECIALIZATIONS);
+	Specialization result;
+	static_cast<SpecializationRule &>(result) = std::move(*rule);
+	result.id = town.getSpecializationId();
+	result.name = detail::resolveName(rules["definitions"][result.id]);
+	result.lore = detail::resolveLore(town, rules, result.id);
 	return result;
 }
 
