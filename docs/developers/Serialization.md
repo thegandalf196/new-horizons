@@ -7,12 +7,17 @@ the minimum accepted format stays **1209**.
 
 ### Movement from worn items
 
-Each hero stores what worn items added to Movement when the day began
+Each hero stores how much of the Movement they have now comes from worn items
 (`ItemMovement`, [ItemMovement.h](../../lib/mapObjects/ItemMovement.h)): land or sea,
-and an amount per artifact type. `NewTurn` writes it after the refill. A packet that
+and an amount per artifact type. `recordRefill` writes it anew whenever Movement is set
+or rescaled from a daily limit: each morning, on boarding and landing, in the tavern, and
+for a refill during the day (`SetMovePoints::dailyLimitRefill`, Pursuit March). Each item
+then accounts for its part of the limit, in the proportion of the limit that the hero has.
+A new place that refills Movement from the limit must do the same. A fixed gift of
+Movement goes through `recordGift` and gives the items no part. A packet that
 changes equipment takes away the recorded amount of an item that comes off, once
 after the complete packet, and removes it from the record. Without the record a save
-could not tell boots worn since morning from boots put on later, which cost nothing.
+could not tell boots worn at the refill from boots put on later, which cost nothing.
 
 A hero from format 1214 or earlier has no record. Every item worn at that moment then
 counts as worn since morning. A writer of an older format omits the record. The same

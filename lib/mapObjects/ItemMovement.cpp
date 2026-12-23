@@ -24,6 +24,13 @@ int32_t dailyLimit(const CGHeroInstance & hero, const TConstBonusListPtr & land,
 	return atSea ? limits.sea.limit : limits.land.limit;
 }
 
+void scale(ItemMovement & record, int64_t part, int64_t whole)
+{
+	for(auto & [item, given] : record.given)
+		given = static_cast<int32_t>(given * part / whole);
+	std::erase_if(record.given, [](const auto & entry) { return entry.second <= 0; });
+}
+
 /// The worn item in the slot and the parts it is made of.
 std::set<ArtifactID> itemsIn(const CGHeroInstance & hero, ArtifactPosition slot)
 {
@@ -78,6 +85,34 @@ ItemMovement recordOfDay(const CGHeroInstance & hero)
 	if(!boat || result.sea)
 		result.given = added(hero, result.sea);
 	return result;
+}
+
+void recordRefill(CGHeroInstance & hero)
+{
+	if(!hero.usesNewHorizonsMovement())
+		return;
+	auto record = recordOfDay(hero);
+	if(!record.given.empty())
+	{
+		const int32_t limit = hero.movementPointsLimit();
+		// Movement above the limit, such as that carried over from yesterday, is not the items'.
+		if(limit > 0)
+			scale(record, std::min(hero.movementPointsRemaining(), limit), limit);
+	}
+	hero.recordItemMovement(std::move(record));
+}
+
+void recordGift(CGHeroInstance & hero, int32_t before)
+{
+	if(!hero.usesNewHorizonsMovement())
+		return;
+	auto record = hero.getItemMovement();
+	int64_t total = 0;
+	for(const auto & [item, given] : record.given)
+		total += given;
+	if(total > before)
+		scale(record, std::max(0, before), total);
+	hero.recordItemMovement(std::move(record));
 }
 
 int32_t settle(ItemMovement & day, const std::map<ArtifactID, int32_t> & before, const std::map<ArtifactID, int32_t> & after)

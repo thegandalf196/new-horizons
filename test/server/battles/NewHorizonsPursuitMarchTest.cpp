@@ -300,3 +300,22 @@ TEST_F(NewHorizonsPursuitMarchTest, CurrentSaveAndPacketPersistUseAndGuardOlderF
 	EXPECT_EQ(previousHero->getHeroTypeID(), legacy.getHeroTypeID());
 	EXPECT_EQ(previousHero->getNewHorizonsPursuitMarchLastUseDay(), -1);
 }
+
+TEST_F(NewHorizonsPursuitMarchTest, RecoveryCountsTheShareOfItemsWornThen)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare());
+	NewTurn next;
+	next.day = gameState()->getCalendar().getCurrentDay() + 1;
+	gameHandler->sendAndApply(next);
+	giveArtifact(attackerSideHero, ArtifactID(ArtifactID::decode("core:bootsOfSpeed")), ArtifactPosition::FEET);
+	gameHandler->setMovePoints(attackerSideHero->id, 40);
+	const int limit = attackerSideHero->movementPointsLimit();
+	ASSERT_NO_FATAL_FAILURE(finish());
+	const int kept = attackerSideHero->movementPointsRemaining();
+	ASSERT_EQ(kept, 40 + limit / 10);
+	BulkEraseArtifacts erase;
+	erase.artHolder = attackerSideHero->id;
+	erase.posPack.push_back(ArtifactPosition::FEET);
+	gameHandler->sendAndApply(erase);
+	EXPECT_EQ(attackerSideHero->movementPointsRemaining(), kept - 60 * kept / limit);
+}

@@ -812,6 +812,7 @@ void GameStatePackVisitor::visitSetMovePoints(SetMovePoints & pack)
 		// All provenance and amount checks precede either mutation.
 		hero->setMovementPoints(pack.val);
 		hero->setNewHorizonsPursuitMarchLastUseDay(*pack.pursuitMarchUseDay);
+		newHorizonsItemMovement::recordRefill(*hero);
 		return;
 	}
 	assert(hero);
@@ -822,7 +823,12 @@ void GameStatePackVisitor::visitSetMovePoints(SetMovePoints & pack)
 		hero->setMovementPoints(pack.val);
 		return;
 	}
+	const int before = hero->movementPointsRemaining();
 	hero->setMovementPoints(pack.val);
+	if(pack.dailyLimitRefill)
+		newHorizonsItemMovement::recordRefill(*hero);
+	else if(pack.val > before)
+		newHorizonsItemMovement::recordGift(*hero, before);
 	newHorizonsMarchLeft::recordMarch(*hero, gs.getCalendar().getCurrentDay());
 }
 
@@ -1173,6 +1179,9 @@ void GameStatePackVisitor::visitTryMoveHero(TryMoveHero & pack)
 
 	if (fromTile.getTerrainID() != destTile.getTerrainID())
 		h->nodeHasChanged(); // update bonuses with terrain limiter
+	// The Movement was rescaled to the daily limit of the other element.
+	if(pack.result == TryMoveHero::EMBARK || pack.result == TryMoveHero::DISEMBARK)
+		newHorizonsItemMovement::recordRefill(*h);
 	newHorizonsMarchLeft::recordMarch(*h, gs.getCalendar().getCurrentDay());
 }
 
@@ -1236,7 +1245,6 @@ void GameStatePackVisitor::visitHeroRecruited(HeroRecruited & pack)
 {
 	spellPointBonusGraphChanged = true;
 	auto h = gs.heroesPool->takeHeroFromPool(pack.hid);
-	h->recordItemMovement(std::nullopt);
 	h->setProtectedAdventureFlightLayer(EPathfindingLayer::LAND);
 	CGTownInstance *t = gs.getTown(pack.tid);
 	PlayerState *p = gs.getPlayerState(pack.player);
@@ -1299,6 +1307,7 @@ void GameStatePackVisitor::visitGiveHero(GiveHero & pack)
 
 	h->setOwner(pack.player);
 	h->setMovementPoints(h->movementPointsLimit());
+	newHorizonsItemMovement::recordRefill(*h);
 	h->setAnchorPos(h->convertFromVisitablePos(oldVisitablePos));
 	gs.getPlayerState(h->getOwner())->addOwnedObject(h);
 
@@ -1889,7 +1898,7 @@ void GameStatePackVisitor::visitNewTurn(NewTurn & pack)
 		if(auto * hero = gs.getHero(movePack.hid))
 			hero->setProtectedAdventureFlightLayer(EPathfindingLayer::LAND);
 	for(auto * hero : gs.getMap().getObjects<CGHeroInstance>())
-		hero->recordItemMovement(newHorizonsItemMovement::recordOfDay(*hero));
+		newHorizonsItemMovement::recordRefill(*hero);
 
 	gs.heroesPool->onNewDay(pack.day > 1);
 

@@ -1005,7 +1005,9 @@ bool CGameHandler::moveHero(ObjectInstanceID hid, int3 dst, EMovementMode moveme
 				sendAndApply(forcedMarchState);
 
 				const int extraMovement = std::max(0, h->movementPointsLimit()) / 10;
-				setMovePoints(h->id, extraMovement);
+				SetMovePoints refill(h->id, extraMovement);
+				refill.dailyLimitRefill = true;
+				sendAndApply(refill);
 			}
 		}
 

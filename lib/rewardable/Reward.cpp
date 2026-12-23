@@ -109,6 +109,11 @@ si32 Rewardable::Reward::calculateMovePoints(const CGHeroInstance * hero) const
 	return std::max(0, moveOutput);
 }
 
+bool Rewardable::Reward::refillsToDailyLimit() const
+{
+	return movePercentage > 0 || (movePoints > 0 && moveOverflowFactor < 100);
+}
+
 ResourceSet Rewardable::Reward::visitResources(const CGHeroInstance * hero, std::optional<Obj> sourceObject) const
 {
 	return sourceObject ? newHorizonsEstates::visitReward(resources, hero)

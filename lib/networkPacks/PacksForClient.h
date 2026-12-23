@@ -533,6 +533,8 @@ struct DLL_LINKAGE SetMovePoints : public CPackForClient
 	std::optional<int32_t> pursuitMarchUseDay;
 	/// A lowered limit after receiving marched troops; it is not a march of its own.
 	bool marchLeftLimit = false;
+	/// A refill measured by the hero's daily limit, so that worn items account for their part of it.
+	bool dailyLimitRefill = false;
 
 	void validatePursuitMarchShape() const
 	{
@@ -554,6 +556,10 @@ struct DLL_LINKAGE SetMovePoints : public CPackForClient
 		h & hid;
 		h & pursuitMarchUseDay;
 		h & marchLeftLimit;
+		if(h.hasFeature(Handler::Version::NEW_HORIZONS_ITEM_MOVEMENT))
+			h & dailyLimitRefill;
+		else if(!h.saving)
+			dailyLimitRefill = false;
 		if(!h.saving)
 			validatePursuitMarchShape();
 	}
