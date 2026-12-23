@@ -3,6 +3,7 @@
 #include "../../lib/constants/EntityIdentifiers.h"
 #include <map>
 #include <memory>
+#include <vector>
 
 class CCallback;
 class CGHeroInstance;
@@ -14,10 +15,11 @@ namespace horizons
 /// commands several plans ask for the same hero: its own work and a meeting with another army.
 class RouteBook
 {
-	std::map<ObjectInstanceID,std::shared_ptr<const CPathsInfo>> pages;
+	std::map<ObjectInstanceID,std::shared_ptr<CPathsInfo>> pages;
+	std::vector<std::shared_ptr<CPathsInfo>> blank; ///< Used pages: a map's worth of nodes is slow to allocate.
 public:
 	const CPathsInfo & of(CCallback & cb, const CGHeroInstance & hero);
 	/// After every command: it may have moved a hero or removed an object.
-	void clear() { pages.clear(); }
+	void clear();
 };
 }

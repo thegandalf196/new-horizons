@@ -90,7 +90,7 @@ KnownMap readKnownMap(CCallback & cb)
 		for(pos.y = 0; pos.y < known.size.y; ++pos.y)
 			for(pos.x = 0; pos.x < known.size.x; ++pos.x)
 			{
-				const auto * tile = cb.isVisible(pos) ? cb.getTile(pos, false) : nullptr;
+				const auto * tile = cb.getTile(pos, false); // None in the fog.
 				if(!tile)
 					continue;
 				auto & kind = known.tiles[known.index(pos)];

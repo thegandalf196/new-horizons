@@ -188,26 +188,34 @@ bool sendCaravan(CCallback & cb, const Strategy & strategy, std::set<std::pair<O
 	if(relieve(cb, strategy, attempts))
 		return true;
 	const auto * leader = cb.getHero(strategy.leader());
-	const auto muster = leader ? musterTown(cb, strategy) : ObjectInstanceID();
-	const auto * town = muster.hasValue() ? cb.getTown(muster) : nullptr;
-	if(!town || leader->getArmyCommand())
+	if(!leader || leader->getArmyCommand())
 		return false;
-	if(redirect(cb, muster, attempts))
-		return true;
-	const double approach = daysTo(cb, strategy, *leader, town->visitablePos());
+	std::vector<std::pair<const CGObjectInstance *,Shipment>> offers;
 	for(const auto * origin : cb.getMyObjects())
 	{
 		const auto * source = dynamic_cast<const CGTownInstance *>(origin);
 		const auto * dwelling = dynamic_cast<const CGDwelling *>(origin);
-		if(origin == town || (!source && !caravans::isExternalDwelling(dwelling)) || attempts.contains({origin->id, dispatched}))
-			continue;
-		// Where the leading hero comes by about as soon, it takes the troops itself.
-		if(daysTo(cb, strategy, *leader, origin->visitablePos()) < approach + settings.detour)
+		if((!source && !caravans::isExternalDwelling(dwelling)) || attempts.contains({origin->id, dispatched}))
 			continue;
 		if(source && (source->getGarrisonHero() || source->getVisitingHero() == leader || strategy.threats().exposes(*source, 2)))
 			continue;
-		const auto shipment = source ? garrisonFor(cb, *source, *leader) : recruitsFor(cb, *dwelling, *leader, reserve);
-		if(shipment.strength < settings.minimumStrength || !cb.canReceiveCaravanCargo(town, shipment.cargo))
+		if(auto shipment = source ? garrisonFor(cb, *source, *leader) : recruitsFor(cb, *dwelling, *leader, reserve); shipment.strength >= settings.minimumStrength)
+			offers.emplace_back(origin, std::move(shipment));
+	}
+	// The leading hero's routes are looked up only when something waits for them.
+	if(offers.empty() && cb.getActiveCaravans().empty())
+		return false;
+	const auto muster = musterTown(cb, strategy);
+	const auto * town = muster.hasValue() ? cb.getTown(muster) : nullptr;
+	if(!town)
+		return false;
+	if(redirect(cb, muster, attempts))
+		return true;
+	const double approach = daysTo(cb, strategy, *leader, town->visitablePos());
+	for(const auto & [origin, shipment] : offers)
+	{
+		// Where the leading hero comes by about as soon, it takes the troops itself.
+		if(origin == town || daysTo(cb, strategy, *leader, origin->visitablePos()) < approach + settings.detour || !cb.canReceiveCaravanCargo(town, shipment.cargo))
 			continue;
 		attempts.emplace(origin->id, dispatched);
 		const auto travel = cb.estimateCaravanTravel(origin->visitablePos(), town);

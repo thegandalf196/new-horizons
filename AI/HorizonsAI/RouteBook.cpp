@@ -14,12 +14,28 @@ const CPathsInfo & RouteBook::of(CCallback & cb, const CGHeroInstance & hero)
 	if(!page)
 	{
 		constexpr int daysAhead = 5;
-		auto paths = std::make_shared<CPathsInfo>(cb.getMapSize(), &hero);
+		std::shared_ptr<CPathsInfo> paths;
+		if(blank.empty())
+			paths = std::make_shared<CPathsInfo>(cb.getMapSize(), &hero);
+		else
+		{
+			paths = std::move(blank.back());
+			blank.pop_back();
+			paths->prepareForReuse(&hero);
+		}
 		auto config = std::make_shared<SingleHeroPathfinderConfig>(*paths, cb, &hero);
 		config->options.turnLimit = daysAhead;
 		cb.calculatePaths(config);
 		page = std::move(paths);
 	}
 	return *page;
+}
+
+void RouteBook::clear()
+{
+	for(auto & [hero, page] : pages)
+		if(page)
+			blank.push_back(std::move(page));
+	pages.clear();
 }
 }
