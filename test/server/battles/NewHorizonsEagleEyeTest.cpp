@@ -534,3 +534,61 @@ TEST_F(NewHorizonsEagleEyeTest, CurrentNimbusKeepsAncientOathsAndDoesNotAcquireH
 	EXPECT_EQ(newHorizonsHeroes::ancientOathsDiscountPercent(attackerSideHero), 19);
 	EXPECT_EQ(attackerSideHero->calculateXp(1000), 1100);
 }
+
+/// The three learning artifacts: one victory over a hero, one spell, no dice.
+class NewHorizonsLearningArtifactTest : public NewHorizonsEagleEyeTest
+{
+protected:
+	/// The attacker wears the artifacts, the enemy hero cast these spells, and the attacker wins.
+	std::set<SpellID> learnedAfterVictory(const std::vector<const char *> & artifacts, const std::vector<SpellID> & enemyCasts,
+		bool eagleEyePerk = false)
+	{
+		prepareEnemyBlessCast(eagleEyePerk);
+		if(HasFatalFailure())
+			return {};
+		std::array<ArtifactPosition, 2> slots{ArtifactPosition::MISC1, ArtifactPosition::MISC2};
+		for(size_t i = 0; i < artifacts.size(); ++i)
+			giveArtifact(attackerSideHero, ArtifactID(ArtifactID::decode(artifacts[i])), slots.at(i));
+		battle()->getSide(BattleSide::DEFENDER).usedSpellsHistory = enemyCasts;
+		const auto known = attackerSideHero->getSpellsInSpellbook();
+		const auto * learner = attackerSideHero;
+		finishWinner(BattleSide::ATTACKER);
+		std::set<SpellID> learned;
+		for(const auto & spell : learner->getSpellsInSpellbook())
+			if(!known.contains(spell))
+				learned.insert(spell);
+		return learned;
+	}
+	/// Levels 1, 2, 3 and 4 in the current roster.
+	const std::vector<SpellID> everyLevel{SpellID::BLESS, SpellID::FROST_RING, SpellID::INFERNO, SpellID::CHAIN_LIGHTNING};
+};
+
+TEST_F(NewHorizonsLearningArtifactTest, BirdOfPerceptionTeachesTheHighestSpellUpToLevelTwo)
+{
+	EXPECT_EQ(learnedAfterVictory({"core:birdOfPerception"}, everyLevel), std::set<SpellID>{SpellID::FROST_RING});
+}
+
+TEST_F(NewHorizonsLearningArtifactTest, StoicWatchmanTeachesTheHighestSpellUpToLevelThree)
+{
+	EXPECT_EQ(learnedAfterVictory({"core:stoicWatchman"}, everyLevel), std::set<SpellID>{SpellID::INFERNO});
+}
+
+TEST_F(NewHorizonsLearningArtifactTest, EmblemOfCognizanceTeachesTheHighestSpellOfAnyLevel)
+{
+	EXPECT_EQ(learnedAfterVictory({"core:emblemOfCognizance"}, everyLevel), std::set<SpellID>{SpellID::CHAIN_LIGHTNING});
+}
+
+TEST_F(NewHorizonsLearningArtifactTest, TwoLearningArtifactsTeachOneSpellByTheBetterLimit)
+{
+	EXPECT_EQ(learnedAfterVictory({"core:birdOfPerception", "core:stoicWatchman"}, everyLevel), std::set<SpellID>{SpellID::INFERNO});
+}
+
+TEST_F(NewHorizonsLearningArtifactTest, EagleEyePerkStillTeachesEverySpell)
+{
+	EXPECT_EQ(learnedAfterVictory({"core:birdOfPerception"}, everyLevel, true), std::set<SpellID>(everyLevel.begin(), everyLevel.end()));
+}
+
+TEST_F(NewHorizonsLearningArtifactTest, AVictoryWithoutALearnableSpellTeachesNothing)
+{
+	EXPECT_TRUE(learnedAfterVictory({"core:birdOfPerception"}, {SpellID::CHAIN_LIGHTNING}).empty());
+}

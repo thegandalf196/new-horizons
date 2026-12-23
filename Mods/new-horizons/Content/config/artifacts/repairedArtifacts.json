@@ -1,0 +1,170 @@
+{
+	"core:quietEyeOfTheDragon": {
+		"instanceBonuses": {
+			"attack": {
+				"val": 5
+			},
+			"defence": {
+				"val": 5
+			}
+		},
+		"text": {
+			"description": "While equipped, increases the hero's Attack and Defense by 5 each. Two of these rings add up."
+		}
+	},
+	"core:pendantOfLife": {
+		"bonuses": {
+			"plague": {
+				"type": "SPELL_IMMUNITY",
+				"subtype": "new-horizons:plague",
+				"val": 0,
+				"valueType": "BASE_NUMBER"
+			},
+			"lifeDrain": {
+				"type": "SPELL_IMMUNITY",
+				"subtype": "new-horizons:lifeDrain",
+				"val": 0,
+				"valueType": "BASE_NUMBER"
+			}
+		},
+		"text": {
+			"description": "While equipped, makes every creature stack in the hero's army immune to Plague and Life Drain."
+		}
+	},
+	"core:pendantOfDeath": {
+		"bonuses": {
+			"holyWrath": {
+				"type": "SPELL_IMMUNITY",
+				"subtype": "new-horizons:holyWrath",
+				"val": 0,
+				"valueType": "BASE_NUMBER",
+				"limiters": [
+					"IS_UNDEAD"
+				]
+			},
+			"fire": {
+				"type": "ELEMENTAL_SPELL_DAMAGE_RECEIVED",
+				"subtype": "spellElementFire",
+				"val": -25,
+				"valueType": "ADDITIVE_VALUE",
+				"limiters": [
+					"IS_UNDEAD"
+				]
+			}
+		},
+		"text": {
+			"description": "While equipped, makes every Undead stack in the hero's army immune to Holy Wrath and reduces the magical damage it takes from Fire by 25%."
+		}
+	},
+	"core:pendantOfFreeWill": {
+		"bonuses": {
+			"puppetMaster": {
+				"type": "SPELL_IMMUNITY",
+				"subtype": "new-horizons:puppetMaster",
+				"val": 0,
+				"valueType": "BASE_NUMBER"
+			},
+			"polymorph": {
+				"type": "SPELL_IMMUNITY",
+				"subtype": "new-horizons:polymorph",
+				"val": 0,
+				"valueType": "BASE_NUMBER"
+			}
+		},
+		"text": {
+			"description": "While equipped, makes every creature stack in the hero's army immune to Puppet Master and Polymorph."
+		}
+	},
+	"core:armorOfTheDamned": {
+		"bonuses": {
+			"slow": {
+				"val": 3
+			},
+			"curse": {
+				"val": 3
+			},
+			"misfortune": {
+				"val": 3
+			},
+			"weakness": null,
+			"frailty": {
+				"type": "OPENING_BATTLE_SPELL",
+				"subtype": "new-horizons:frailty",
+				"val": 3,
+				"valueType": "BASE_NUMBER"
+			}
+		},
+		"text": {
+			"description": "While equipped, opens every battle with Slow, Curse, Misfortune and Frailty on all enemy stacks for 3 rounds."
+		}
+	},
+	"core:amuletOfTheUndertaker": {
+		"text": {
+			"description": "While equipped, a hero with Necromancy raises 5 percentage points more of the fallen as Skeletons. All artifacts together add at most 15 points."
+		}
+	},
+	"core:vampiresCowl": {
+		"text": {
+			"description": "While equipped, a hero with Necromancy raises 10 percentage points more of the fallen as Skeletons. All artifacts together add at most 15 points."
+		}
+	},
+	"core:deadMansBoots": {
+		"text": {
+			"description": "While equipped, a hero with Necromancy raises 15 percentage points more of the fallen as Skeletons. All artifacts together add at most 15 points."
+		}
+	},
+	"core:cloakOfTheUndeadKing": {
+		"bonuses": {
+			"skeleton": {
+				"val": 1
+			},
+			"walkingDead": null,
+			"wight": null,
+			"lich": null,
+			"necromancy": {
+				"type": "UNDEAD_RAISE_PERCENTAGE",
+				"val": 10,
+				"valueType": "ADDITIVE_VALUE"
+			}
+		},
+		"text": {
+			"description": "While equipped, the hero raises 10 percentage points more of the fallen as Skeletons, also without Necromancy: then as if at Basic rank. All artifacts together add at most 15 points."
+		}
+	},
+	"core:birdOfPerception": {
+		"bonuses": {
+			"eagleEye": {
+				"type": "LEARN_BATTLE_SPELL_LEVEL_LIMIT",
+				"val": 2,
+				"valueType": "INDEPENDENT_MAX"
+			}
+		},
+		"text": {
+			"description": "While equipped, a victory over a hero teaches your hero the highest spell of level 1 or 2 that the enemy hero cast and your hero can learn. Several artifacts of this kind do not add up."
+		}
+	},
+	"core:stoicWatchman": {
+		"bonuses": {
+			"eagleEye": {
+				"type": "LEARN_BATTLE_SPELL_LEVEL_LIMIT",
+				"val": 3,
+				"valueType": "INDEPENDENT_MAX"
+			}
+		},
+		"text": {
+			"description": "While equipped, a victory over a hero teaches your hero the highest spell of level 1 to 3 that the enemy hero cast and your hero can learn. Several artifacts of this kind do not add up."
+		}
+	},
+	"core:emblemOfCognizance": {
+		"bonuses": {
+			"eagleEye": {
+				"type": "LEARN_BATTLE_SPELL_LEVEL_LIMIT",
+				"val": 5,
+				"valueType": "INDEPENDENT_MAX"
+			}
+		},
+		"text": {
+			"description": "While equipped, a victory over a hero teaches your hero the highest spell of any level that the enemy hero cast and your hero can learn. Several artifacts of this kind do not add up."
+		}
+	}
+}

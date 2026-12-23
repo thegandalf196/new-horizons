@@ -304,3 +304,87 @@ TEST_F(NewHorizonsNecromancyAmplifierBattleTest, ComputerWinnerWithoutAmplifierR
 {
 	EXPECT_EQ(skeletonsAfterComputerVictory(false), 1 + 5);
 }
+
+namespace
+{
+/// Artifacts that raise more Skeletons, through an ordinary victory over 100 Pikemen.
+class NewHorizonsNecromancyArtifactTest : public NewHorizonsNecromancyAmplifierBattleTest
+{
+protected:
+	struct Worn
+	{
+		const char * artifact;
+		ArtifactPosition slot;
+	};
+	const Worn amulet{"core:amuletOfTheUndertaker", ArtifactPosition::NECK};
+	const Worn cowl{"core:vampiresCowl", ArtifactPosition::SHOULDERS};
+	const Worn boots{"core:deadMansBoots", ArtifactPosition::FEET};
+	const Worn cloak{"core:cloakOfTheUndeadKing", ArtifactPosition::SHOULDERS};
+
+	/// Skeletons a hero with this rank of Necromancy (0: without the Skill) raises.
+	int32_t raised(int rank, const std::vector<Worn> & equipment, bool amplifier = false)
+	{
+		const SecondarySkill necromancy(SecondarySkill::decode(newHorizonsNecromancy::SKILL_ID));
+		attackerSideHero->setSecSkillLevel(necromancy, rank, ChangeValueMode::ABSOLUTE);
+		for(const auto & worn : equipment)
+			giveArtifact(attackerSideHero, ArtifactID(ArtifactID::decode(worn.artifact)), worn.slot);
+		if(amplifier)
+			EXPECT_TRUE(gameHandler->buildStructure(findAll<CGTownInstance>().front()->id, BuildingID::SPECIAL_2, true));
+		const auto skeleton = creature("core:skeleton");
+		attackerSideHero->clearSlots();
+		defenderSideHero->clearSlots();
+		EXPECT_TRUE(attackerSideHero->setCreature(SlotID(0), creature("core:angel"), 1));
+		EXPECT_TRUE(defenderSideHero->setCreature(SlotID(0), creature("core:pikeman"), 100));
+		gameHandler->battles->startBattle(attackerSideHero, defenderSideHero);
+		gameHandler->battles->cheatBattleVictory(PlayerColor(0));
+		resolveBattleDialogsAndProgression();
+		EXPECT_EQ(gameState()->getBattle(PlayerColor(0)), nullptr);
+		int32_t others = 0;
+		for(const auto & [slot, stack] : attackerSideHero->Slots())
+			if(stack->getCreatureID() != skeleton && stack->getCreatureID() != creature("core:angel"))
+				others += stack->getCount();
+		EXPECT_EQ(others, 0) << "Only Skeletons rise";
+		return armyCreatureCount(*attackerSideHero, skeleton);
+	}
+};
+}
+
+TEST_F(NewHorizonsNecromancyArtifactTest, AmuletOfTheUndertakerAddsFivePoints)
+{
+	EXPECT_EQ(raised(MasteryLevel::BASIC, {amulet}), 15);
+}
+
+TEST_F(NewHorizonsNecromancyArtifactTest, VampiresCowlAddsTenPoints)
+{
+	EXPECT_EQ(raised(MasteryLevel::BASIC, {cowl}), 20);
+}
+
+TEST_F(NewHorizonsNecromancyArtifactTest, DeadMansBootsAddFifteenPoints)
+{
+	EXPECT_EQ(raised(MasteryLevel::EXPERT, {boots}), 45);
+}
+
+TEST_F(NewHorizonsNecromancyArtifactTest, AllArtifactsTogetherAddAtMostFifteenPoints)
+{
+	EXPECT_EQ(raised(MasteryLevel::BASIC, {amulet, cowl, boots}), 25);
+}
+
+TEST_F(NewHorizonsNecromancyArtifactTest, TheAmplifierCountsBesideTheArtifactLimit)
+{
+	EXPECT_EQ(raised(MasteryLevel::BASIC, {amulet, cowl, boots}, true), 35);
+}
+
+TEST_F(NewHorizonsNecromancyArtifactTest, ThePartsDoNothingForAHeroWithoutNecromancy)
+{
+	EXPECT_EQ(raised(MasteryLevel::NONE, {amulet, cowl, boots}), 0);
+}
+
+TEST_F(NewHorizonsNecromancyArtifactTest, CloakOfTheUndeadKingServesANecromancer)
+{
+	EXPECT_EQ(raised(MasteryLevel::EXPERT, {cloak}), 45);
+}
+
+TEST_F(NewHorizonsNecromancyArtifactTest, CloakOfTheUndeadKingRaisesForAnyHeroAsBasicNecromancy)
+{
+	EXPECT_EQ(raised(MasteryLevel::NONE, {cloak}), 25);
+}
