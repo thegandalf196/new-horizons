@@ -7,6 +7,17 @@ and revisions as the game develops.
 For individual perk effects, spell formulas, creature statistics and Order rules,
 read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 
+## 0.95.0 — Released 2026-12-23
+
+The AI Update
+
+0.95.0 is a Stable release. It brings the changes of 0.95.0-beta.1, listed in
+the next entry, to the Stable track.
+
+**Saves from 0.94.x and from Beta 23 to Beta 26 load.** 0.95.0 writes save
+format 1214 and accepts format 1209 and later. A game saved in it does not
+open in 0.94.3 or earlier versions.
+
 ## 0.95.0-beta.1 — Released 2026-12-23
 
 The AI Update
