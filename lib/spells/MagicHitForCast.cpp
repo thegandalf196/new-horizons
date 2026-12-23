@@ -82,14 +82,6 @@ std::optional<MagicHitRecord> magicHitWithCasterPerks(const CBattleInfoCallback 
 	return resolveMagicHit(magicRules, *hit);
 }
 
-/// Overwhelming Formula: the points belong to the cast that holds the side's
-/// entitlement (the first one to injure), and to a cast that may still win it.
-int64_t overwhelmingFormulaPenetration(const CBattleInfoCallback & battle, const spells::Mechanics & mechanics)
-{
-	const auto formula = spells::capturedOverwhelmingFormula(mechanics.getCapturedMdrPenetration());
-	return formula && battle.getBattle()->getOverwhelmingFormulaState(formula->side).canPenetrate(formula->token)
-		? OVERWHELMING_FORMULA_PENETRATION_BASIS_POINTS : 0;
-}
 }
 
 std::optional<MagicHitRecord> magicHitFor(const CBattleInfoCallback & battle, const CSpell & spell,
@@ -101,20 +93,11 @@ std::optional<MagicHitRecord> magicHitFor(const CBattleInfoCallback & battle, co
 std::optional<MagicHitRecord> magicHitFor(const CBattleInfoCallback & battle, const CSpell & spell,
 	const spells::Mechanics & mechanics, const battle::Unit & target)
 {
-	if(mechanics.isRunicReflectionShare())
-	{
-		auto hit = magicHitBasisOf(battle, spell, target);
-		if(!hit)
-			return std::nullopt;
-		hit->origin = MagicOrigin::REFLECTED;
-		hit->penetrationOfTheHitBasisPoints = 0;
-		return resolveMagicHit(battle.getBattle()->getMagicRules(), *hit);
-	}
 	const auto * caster = mechanics.caster;
 	const auto mode = mechanics.isGenuineHeroCast() ? spells::Mode::HERO
 		: mechanics.isMagicMirror() ? spells::Mode::MAGIC_MIRROR
 		: dynamic_cast<const spells::ObstacleCasterProxy *>(caster) ? spells::Mode::PASSIVE : spells::Mode::CREATURE_ACTIVE;
-	const auto formula = mode == spells::Mode::HERO && battle.getBattle() ? overwhelmingFormulaPenetration(battle, mechanics) : 0;
+	const auto formula = mechanics.carriesOverwhelmingFormula() ? OVERWHELMING_FORMULA_PENETRATION_BASIS_POINTS : 0;
 	return magicHitWithCasterPerks(battle, spell, caster, mode, target, formula);
 }
 

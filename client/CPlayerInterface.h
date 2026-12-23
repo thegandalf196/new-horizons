@@ -14,6 +14,7 @@
 
 #include "../lib/callback/CGameInterface.h"
 #include "../lib/battle/BattleUnitTurnReason.h"
+#include "../lib/pathfinder/NeutralEncounter.h"
 #include "../lib/gameState/GameStatistics.h"
 #include "../lib/FunctionList.h"
 #include "gui/CIntObject.h"
@@ -86,11 +87,19 @@ class CPlayerInterface : public CGameInterface
 	bool levelUpChainPendingContinuation = false;
 
 	std::unique_ptr<HeroMovementController> movementController;
+	std::optional<neutralEncounter::FightChoice> neutralFightChoice;
 	std::unique_ptr<PathfinderCache> pathfinderCache;
 public: // TODO: make private
 	void queueCommandEnhancement(CommandEnhancementOfferView offer, QueryID query,
 		std::function<int(int)> submit);
 	void commandProgressionChanged(ObjectInstanceID hero) override;
+	void heroChoicePending(const CGHeroInstance * hero) override;
+	void heroChoicesChanged(const CGHeroInstance * hero) override;
+	/// Opens the hero's oldest unanswered choice on the player's demand.
+	/// Returns false if the hero has nothing to choose, or no window can open now.
+	bool openHeroChoice(const CGHeroInstance * hero);
+	/// Closes the window of an open choice. It does not open by itself again.
+	void postponeHeroChoice(QueryID id);
 	std::unique_ptr<ArtifactsUIController> artifactController;
 	std::shared_ptr<Environment> env;
 
@@ -248,7 +257,12 @@ public: // public interface for use by client via GAME->interface() access
 	void showInfoDialogAndWait(std::vector<Component> & components, const MetaString & text);
 	void showYesNoDialog(const std::string &text, CFunctionList<void()> onYes, CFunctionList<void()> onNo, const std::vector<std::shared_ptr<CComponent>> & components = std::vector<std::shared_ptr<CComponent>>());
 
-	void moveHero(const CGHeroInstance *h, const CGPath& path);
+	/// `choice` is the player's answer about a neutral army on this path, if there was a question.
+	void moveHero(const CGHeroInstance * h, const CGPath & path, const std::optional<neutralEncounter::FightChoice> & choice = std::nullopt);
+	/// Shows the neutral army that the hero is about to fight and moves on only if the player wants to.
+	void askBeforeNeutralFight(const CGHeroInstance & hero, const CGCreature & army);
+	/// Quick combat for a battle between these armies: the player's choice for it, or the general setting.
+	bool wantsQuickCombat(const CCreatureSet * army1, const CCreatureSet * army2) const;
 
 	void tryDigging(const CGHeroInstance *h);
 	void showShipyardDialogOrProblemPopup(const IShipyard *obj); //obj may be town or shipyard;
@@ -294,6 +308,12 @@ private:
 
 	void heroKilled(const CGHeroInstance* hero);
 	void closeActiveLevelUpDialog();
+	bool canShowHeroChoice() const;
+	void showNewHeroChoice();
+	/// Takes the window away without an answer and without recording that the player declined.
+	void withdrawHeroChoice(QueryID id);
+	void withdrawHeroChoices();
+	void closeWithdrawnHeroChoice();
 	void levelUpRequestApplied(uint32_t requestID, bool success);
 	void levelUpQueryResolved(QueryID queryID);
 	bool drainFourOfferLevelDialogs();

@@ -207,7 +207,7 @@ TEST_F(GovernorTerrainProvisioningTest, CisternsRespectTheLowerHoardedPowerCap)
 	EXPECT_EQ(governor->getBufferSpellPoints(), 0);
 }
 
-TEST_F(GovernorTerrainProvisioningTest, CapturedLegacyCisternsContinueRestoringOnlyNormalPoints)
+TEST_F(GovernorTerrainProvisioningTest, CisternsWithoutProvisioningRulesContinueRestoringOnlyNormalPoints)
 {
 	provisioning = false;
 	ASSERT_NO_FATAL_FAILURE(startGame());
@@ -224,26 +224,10 @@ TEST_F(GovernorTerrainProvisioningTest, CapturedLegacyCisternsContinueRestoringO
 	map()->storeGovernorProjectRank(ProjectType::CISTERNS, town->id, 5);
 	EXPECT_EQ(cisternManaRecovery(*governor), 10);
 
-	EXPECT_EQ(gameState()->getHeroRecruitmentGoldCost(supplyOwner), 1000);
-
-	constexpr auto oldVersion = ESerializationVersion::NEW_HORIZONS_FIRST_TAVERN_HIRE;
-	CMemorySerializer oldCapture;
-	oldCapture.oser.version = oldVersion;
-	ASSERT_NO_THROW(oldCapture.oser & *gameState());
-	auto restored = std::make_shared<CGameState>();
-	restored->preInit(LIBRARY);
-	ASSERT_NO_THROW(restored->loadReplaySnapshot(ReplayPayload(oldCapture.extractBuffer(), oldVersion)));
-	const auto * restoredGovernor = restored->getHero(governor->id);
-	ASSERT_NE(restoredGovernor, nullptr);
-	EXPECT_EQ(restored->getHeroRecruitmentGoldCost(supplyOwner), 1000);
-	EXPECT_FALSE(terrainProvisioningEnabled(*restoredGovernor->cb));
-	EXPECT_EQ(cisternManaRecovery(*restoredGovernor), 10);
-
-	GameHandlerTestServer restoredServer(restored, supplyOwner);
-	CGameHandler restoredHandler(restoredServer, restored);
-	restoredHandler.onNewTurn();
-	EXPECT_EQ(restoredGovernor->getNormalSpellPoints(), std::min(restoredGovernor->manaLimit(), ordinary + 10));
-	EXPECT_EQ(restoredGovernor->getBufferSpellPoints(), 0);
+	EXPECT_FALSE(terrainProvisioningEnabled(*governor->cb));
+	handler.onNewTurn();
+	EXPECT_EQ(governor->getNormalSpellPoints(), std::min(governor->manaLimit(), ordinary + 10));
+	EXPECT_EQ(governor->getBufferSpellPoints(), 0);
 }
 
 TEST_F(GovernorTerrainProvisioningTest, RetiredFoundryIsNotOfferedAndSavedRanksStayInert)

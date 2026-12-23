@@ -808,38 +808,22 @@ struct DLL_LINKAGE QueryReply : public CPackForServer
 	}
 };
 
-/// Dedicated mandatory mastery reply. Generic QueryReply cannot consume it.
-struct DLL_LINKAGE HeroMasteryReply : public CPackForServer
+/// Answers or postpones the current choice of one hero. Open queries never block it.
+struct DLL_LINKAGE HeroChoiceReply : public CPackForServer
 {
-	QueryID qid;
 	ObjectInstanceID hero;
-	uint64_t sequence = 0;
-	int32_t choice = -1;
-	void visitTyped(ICPackVisitor & visitor) override;
-	template<typename Handler> void serialize(Handler & h)
-	{
-		h & static_cast<CPackForServer &>(*this);
-		h & qid;
-		h & hero;
-		newHorizonsHeroes::serializeMasterySequence(h, sequence);
-		h & choice;
-	}
-};
+	QueryID id = QueryID::NONE;
+	/// No option: the player closed the window and decides later.
+	std::optional<int32_t> option;
 
-struct DLL_LINKAGE HeroCommandEnhancementReply : public CPackForServer
-{
-	QueryID qid;
-	ObjectInstanceID hero;
-	int64_t milestone = 0;
-	int32_t choice = -1;
 	void visitTyped(ICPackVisitor & visitor) override;
+
 	template<typename Handler> void serialize(Handler & h)
 	{
 		h & static_cast<CPackForServer &>(*this);
-		h & qid;
 		h & hero;
-		h & milestone;
-		h & choice;
+		h & id;
+		h & option;
 	}
 };
 

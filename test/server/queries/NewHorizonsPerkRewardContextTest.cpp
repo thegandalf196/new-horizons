@@ -14,7 +14,7 @@
 #include "../../../lib/networkPacks/PacksForClient.h"
 #include "../../../server/CGameHandler.h"
 #include "../../../server/queries/HeroLevelUpOffer.h"
-#include "../../../server/queries/MapQueries.h"
+#include "../../HeroLevelUpTestReplies.h"
 #include "../../../server/queries/QueriesProcessor.h"
 
 namespace
@@ -56,6 +56,7 @@ protected:
 		HeroLevelUp packet;
 		packet.player = hero->getOwner();
 		packet.heroId = hero->id;
+		packet.reachedLevel = static_cast<int32_t>(hero->level) + 1;
 		// An ordinary mixed offer includes Skills. A perk-only packet is the
 		// follow-up to a Skill choice and cannot grant another level.
 		GameHandlerTestServer server(gameState(), hero->getOwner());
@@ -90,14 +91,19 @@ TEST_F(NewHorizonsPerkRewardContextTest, ExperienceRewardAppliesCapturedWeighted
 	EXPECT_NO_THROW(handler.giveExperience(hero, targetExperience - hero->exp));
 	EXPECT_EQ(hero->exp, targetExperience);
 	EXPECT_EQ(hero->level, oldLevel + 1);
-	const auto query = std::dynamic_pointer_cast<CHeroLevelUpDialogQuery>(
-		handler.queries->topQuery(hero->getOwner()));
+	const auto query = openLevelUp(handler, hero->getOwner());
 	ASSERT_NE(query, nullptr);
-	ASSERT_FALSE(query->hlu.perks.empty());
-	EXPECT_EQ(query->hlu.perks, hero->getPerkState().prepareOffer([hero](const std::string & skill)
-	{
-		return hero->getPerkSkillRank(skill);
-	}, query->hlu.perkOfferSeed, hero->getPerkOfferWeightContext()));
+	// A level offers Skills; the chosen rank then opens its own perk choice.
+	ASSERT_FALSE(query->hlu.skills.empty());
+	EXPECT_TRUE(query->hlu.perks.empty());
+	const auto chosen = query->hlu.skills.front();
+	ASSERT_TRUE(answerChoice(handler, query, 0));
+	const auto followup = openLevelUp(handler, hero->getOwner());
+	ASSERT_NE(followup, nullptr);
+	EXPECT_TRUE(followup->hlu.skills.empty());
+	EXPECT_EQ(followup->hlu.perks, hero->getPerkState().candidatesForSkillTier(
+		SecondarySkill::encode(chosen.getNum()), hero->getSecSkillLevel(chosen)));
+	EXPECT_EQ(hero->level, oldLevel + 1);
 }
 
 TEST_F(NewHorizonsPerkRewardContextTest, ForgedWeightedPacketIsRejectedBeforeLevelOrPrimaryMutation)

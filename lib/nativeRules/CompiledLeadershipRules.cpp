@@ -65,6 +65,8 @@ CompiledLeadershipRules::CompiledLeadershipRules(const JsonNode & rules)
 					requirements.try_emplace(child, static_cast<int>(((value.Integer() * multiplier + 50LL * rounding) / (100LL * rounding)) * rounding));
 	}
 	if(!efficiency) return;
+	for(const auto & [key, value] : leadership["resolvedCreatureLines"].Struct())
+		lines.emplace(creature(key), creature(value.String()));
 	const auto & policy = leadership["efficiencyPolicy"];
 	for(size_t rank = 0; rank < ranks.size(); ++rank)
 		ranks[rank] = static_cast<int>(policy["authorityRankBonusPercent"][rank].Integer());
@@ -95,6 +97,11 @@ int CompiledLeadershipRules::requirement(CreatureID id) const
 {
 	const auto found = requirements.find(id);
 	return found == requirements.end() ? 0 : found->second;
+}
+CreatureID CompiledLeadershipRules::line(CreatureID id) const
+{
+	const auto found = lines.find(id);
+	return found == lines.end() ? id : found->second;
 }
 int CompiledLeadershipRules::authorityRankBonus(int rank) const
 {

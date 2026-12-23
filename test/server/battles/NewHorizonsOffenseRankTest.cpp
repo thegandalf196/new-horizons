@@ -9,6 +9,7 @@
  */
 #include "StdInc.h"
 #include "HeroCommandFixture.h"
+#include "../../hero/NewHorizonsHeroRulesFixture.h"
 
 #include "../../../lib/CSkillHandler.h"
 #include "../../../lib/LeadershipMode.h"
@@ -20,7 +21,7 @@
 #include "../../../lib/battle/CPlayerBattleCallback.h"
 #include "../../../lib/bonuses/Bonus.h"
 #include "../../../lib/mapObjects/CGHeroInstance.h"
-#include "../../../server/queries/MapQueries.h"
+#include "../../HeroLevelUpTestReplies.h"
 #include "../../../server/queries/QueriesProcessor.h"
 
 namespace
@@ -30,7 +31,7 @@ class NewHorizonsOffenseRankTest : public HeroCommandFixture
 protected:
 	bool acquisitionOnly = false;
 	bool perksEnabled = false;
-	bool fixedClassGrowth = false;
+	bool startedWithSkillGrowth = false;
 	bool isolateDamagePercentages = false;
 
 	void configureWorldInitialization(StartInfo & info, GameRandomizer &) const override
@@ -44,10 +45,9 @@ protected:
 	{
 		HeroCommandFixture::mapLoaded(map);
 		auto rules = JsonNode(JsonPath::builtin("config/newHorizonsHeroes"));
-		if(fixedClassGrowth)
+		if(startedWithSkillGrowth)
 		{
-			// Retain the fixed-growth profile for its two historical controls.
-			rules["extraGrowth"].Vector().clear();
+			captureEarlierSkillGrowth(rules);
 			rules.setOverrideFlag(true);
 		}
 		map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, rules);
@@ -246,8 +246,9 @@ TEST_F(NewHorizonsOffenseRankTest, BreakthroughDoesNotPierceUnrelatedTemporaryOr
 	EXPECT_EQ(withBreakthrough.max, withoutBreakthrough.max);
 }
 
-TEST_F(NewHorizonsOffenseRankTest, InstalledOffenseGrowthUsesRankedAttackChances)
+TEST_F(NewHorizonsOffenseRankTest, CapturedOffenseGrowthUsesRankedAttackChances)
 {
+	startedWithSkillGrowth = true;
 	startGame();
 	const auto rules = attackerSideHero->getPrimaryGrowthRules();
 	const auto skill = offense();
@@ -267,7 +268,6 @@ TEST_F(NewHorizonsOffenseRankTest, InstalledOffenseGrowthUsesRankedAttackChances
 
 TEST_F(NewHorizonsOffenseRankTest, CanonicalGrowthHasNoSkillBasedChanceRows)
 {
-	fixedClassGrowth = true;
 	startGame();
 	const auto rules = attackerSideHero->getPrimaryGrowthRules();
 	for(const int rank : {0, 1, 2, 3})
@@ -282,7 +282,6 @@ TEST_F(NewHorizonsOffenseRankTest, CanonicalGrowthHasNoSkillBasedChanceRows)
 
 TEST_F(NewHorizonsOffenseRankTest, SkillChosenAtCurrentLevelKeepsFixedClassGrowth)
 {
-	fixedClassGrowth = true;
 	acquisitionOnly = true;
 	startGame();
 	const auto skill = offense();
@@ -291,21 +290,19 @@ TEST_F(NewHorizonsOffenseRankTest, SkillChosenAtCurrentLevelKeepsFixedClassGrowt
 	const auto profile = attackerSideHero->getPrimaryGrowthView()->profile;
 	const auto attackBefore = attackerSideHero->getBasePrimarySkillValue(PrimarySkill::ATTACK);
 	attackerSideHero->setExperience(LIBRARY->heroh->reqExp(attackerSideHero->level + 1), ChangeValueMode::ABSOLUTE);
-	gameHandler->levelUpHero(attackerSideHero);
-	const auto * firstQuery = dynamic_cast<const CHeroLevelUpDialogQuery *>(
-		gameHandler->queries->topQuery(attackerSideHero->getOwner()).get());
+	gameHandler->expGiven(attackerSideHero);
+	const auto firstQuery = openLevelUp(*gameHandler, attackerSideHero->getOwner());
 	ASSERT_NE(firstQuery, nullptr);
 	EXPECT_EQ(attackerSideHero->getBasePrimarySkillValue(PrimarySkill::ATTACK) - attackBefore,
 		profile.growth[PrimarySkill(PrimarySkill::ATTACK).getNum()]);
 	const auto choice = std::find(firstQuery->hlu.fourOffers.skills.begin(), firstQuery->hlu.fourOffers.skills.end(), skill);
 	ASSERT_NE(choice, firstQuery->hlu.fourOffers.skills.end());
-	ASSERT_TRUE(gameHandler->queryReply(firstQuery->queryID,
-		static_cast<int>(std::distance(firstQuery->hlu.fourOffers.skills.begin(), choice)), attackerSideHero->getOwner()));
+	ASSERT_TRUE(answerChoice(*gameHandler, firstQuery, static_cast<int>(std::distance(firstQuery->hlu.fourOffers.skills.begin(), choice))));
 	ASSERT_EQ(attackerSideHero->getSecSkillLevel(skill), 1);
 
 	const auto attackAfterLearning = attackerSideHero->getBasePrimarySkillValue(PrimarySkill::ATTACK);
 	attackerSideHero->setExperience(LIBRARY->heroh->reqExp(attackerSideHero->level + 1), ChangeValueMode::ABSOLUTE);
-	gameHandler->levelUpHero(attackerSideHero);
+	gameHandler->expGiven(attackerSideHero);
 	EXPECT_EQ(attackerSideHero->getBasePrimarySkillValue(PrimarySkill::ATTACK) - attackAfterLearning,
 		profile.growth[PrimarySkill(PrimarySkill::ATTACK).getNum()]);
 }
@@ -321,14 +318,12 @@ TEST_F(NewHorizonsOffenseRankTest, CanonicalOffenseIsDefaultAllowedAndLegallyOff
 
 	gameHandler->onAdvInterfaceReady(attackerSideHero->getOwner());
 	attackerSideHero->setExperience(LIBRARY->heroh->reqExp(attackerSideHero->level + 1), ChangeValueMode::ABSOLUTE);
-	gameHandler->levelUpHero(attackerSideHero);
-	const auto * query = dynamic_cast<const CHeroLevelUpDialogQuery *>(
-		gameHandler->queries->topQuery(attackerSideHero->getOwner()).get());
+	gameHandler->expGiven(attackerSideHero);
+	const auto query = openLevelUp(*gameHandler, attackerSideHero->getOwner());
 	ASSERT_NE(query, nullptr);
 	const auto choice = std::find(query->hlu.fourOffers.skills.begin(), query->hlu.fourOffers.skills.end(), skill);
 	ASSERT_NE(choice, query->hlu.fourOffers.skills.end());
-	ASSERT_TRUE(gameHandler->queryReply(query->queryID,
-		static_cast<int>(std::distance(query->hlu.fourOffers.skills.begin(), choice)), attackerSideHero->getOwner()));
+	ASSERT_TRUE(answerChoice(*gameHandler, query, static_cast<int>(std::distance(query->hlu.fourOffers.skills.begin(), choice))));
 	EXPECT_EQ(attackerSideHero->getSecSkillLevel(skill), 1);
 }
 

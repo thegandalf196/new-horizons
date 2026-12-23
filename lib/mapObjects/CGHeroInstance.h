@@ -11,6 +11,7 @@
 
 #include "../bonuses/BonusSerializationContext.h"
 
+#include "../entities/hero/HeroChoices.h"
 #include "../entities/hero/NewHorizonsHeroRules.h"
 #include "../pathfinder/NewHorizonsLighthouse.h"
 #include "../entities/hero/NewHorizonsCapabilityRules.h"
@@ -344,6 +345,13 @@ public:
 	size_t captureCommandProgression();
 	void initializeCommandProgression();
 	void normalizeStartingCommandArmy();
+	const HeroChoiceQueue & getChoices() const { return choices; }
+	/// For the packs that change the choices of every game state copy alike.
+	HeroChoiceQueue & accessChoices() { return choices; }
+	/// The level up to which this hero's choices have been opened; levels above it only wait in the queue.
+	int32_t openedLevel() const { return choices.openedLevel(static_cast<int32_t>(level)); }
+	JsonNode choicesToJson() const;
+	void restoreChoices(const JsonNode & node);
 	void beginCommandLevelEvent();
 	bool hasPendingCommandLevelEvent() const { return commandLevelEventPending; }
 	void completeCommandLevelEvent(uint32_t acquiredLevel, int authorityRank);
@@ -741,9 +749,9 @@ private:
 	bool captureInitialDevelopmentRules(bool isFake);
 	nativeRules::CapturedRuleRef<nativeRules::CapturedRuleKind::ResolvedCapability> capabilityRules;
 	newHorizonsHeroes::CommandState commandState;
-	// An ordinary level must finish its Skill/perk choice before earning Command.
-	// Such queries cannot be saved; enhancement entitlements, once captured, can.
+	/// The opened level still waits for its Skill or perk choice before it earns Command.
 	bool commandLevelEventPending = false;
+	HeroChoiceQueue choices;
 	bool masteryRulesCaptured = false;
 	newHorizonsHeroes::MasteryState masteryState;
 	bool perkRulesCaptured = false;
@@ -991,11 +999,23 @@ public:
 		h & newHorizonsHoarderLastWeek;
 		newHorizonsEstates::validateHoarderReceipt(newHorizonsHoarderLastWeek);
 		serializeBattleTestedProgression(h);
-		if(!h.saving)
+		if(h.hasFeature(Handler::Version::NEW_HORIZONS_PENDING_HERO_CHOICES))
 		{
-			commandLevelEventPending = false;
-			validateCommandSerialization();
+			h & choices;
+			h & commandLevelEventPending;
 		}
+		else if(h.saving)
+		{
+			if(!choices.empty() || commandLevelEventPending)
+				throw std::runtime_error("Cannot write pending hero choices to an older format");
+		}
+		else
+		{
+			choices = {};
+			commandLevelEventPending = false;
+		}
+		if(!h.saving)
+			validateCommandSerialization();
 		rulesEnvelope.verify(*this);
 	}
 };

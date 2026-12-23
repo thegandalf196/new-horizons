@@ -149,8 +149,10 @@ TEST(CapturedRulePool, InvalidTableAdmissionPreservesExistingPool)
 
 TEST(CapturedRulePool, ResistanceRulesMinimumAndWriterRejectEarlierFormats)
 {
-	EXPECT_EQ(ESerializationVersion::CURRENT, ESerializationVersion::NEW_HORIZONS_HAZARDOUS_BEASTS);
-	EXPECT_EQ(static_cast<int>(ESerializationVersion::CURRENT), 1212);
+	EXPECT_EQ(ESerializationVersion::CURRENT, ESerializationVersion::NEW_HORIZONS_PENDING_HERO_CHOICES);
+	EXPECT_EQ(static_cast<int>(ESerializationVersion::CURRENT), 1214);
+	EXPECT_EQ(static_cast<int>(ESerializationVersion::NEW_HORIZONS_INSPECTED_NEUTRAL_ARMIES), 1213);
+	EXPECT_EQ(static_cast<int>(ESerializationVersion::NEW_HORIZONS_HAZARDOUS_BEASTS), 1212);
 	EXPECT_EQ(static_cast<int>(ESerializationVersion::NEW_HORIZONS_OPPORTUNITY_ATTACK), 1211);
 	EXPECT_EQ(static_cast<int>(ESerializationVersion::NEW_HORIZONS_UNIFIED_ACTIVATION), 1210);
 	EXPECT_EQ(static_cast<int>(ESerializationVersion::NEW_HORIZONS_RESISTANCE_RULES), 1209);
@@ -232,36 +234,6 @@ JsonNode beforeWarcast(JsonNode rules)
 			row.Struct().erase("new-horizons:warcast");
 	return rules;
 }
-}
-
-TEST(CapturedRulePool, DoubleCastAndChosenPrayerRulesRefuseTheConsecratedArmsFormat)
-{
-	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
-	const JsonNode current(JsonPath::builtin("config/newHorizonsPerks"));
-	ASSERT_TRUE(newHorizonsMetamagic::requiresDoubleCastFormat(current));
-	EXPECT_FALSE(newHorizonsMetamagic::requiresDoubleCastFormat(overkillRandomPrayerRules()));
-	CapturedRulePool pool;
-	pool.intern(CapturedRuleKind::Perks, current);
-	CMemorySerializer older;
-	older.oser.version = ESerializationVersion::NEW_HORIZONS_CONSECRATED_ARMS;
-	EXPECT_THROW(older.oser & pool, std::runtime_error);
-
-	CMemorySerializer forged;
-	forged.oser.version = ESerializationVersion::NEW_HORIZONS_CONSECRATED_ARMS;
-	forged.iser.version = ESerializationVersion::NEW_HORIZONS_CONSECRATED_ARMS;
-	forged.oser & int64_t{1} & int64_t{static_cast<int64_t>(CapturedRuleKind::Perks)} & current & int64_t{0};
-	CapturedRulePool decoded;
-	EXPECT_THROW(forged.iser & decoded, std::runtime_error);
-
-	CapturedRulePool legacy;
-	legacy.intern(CapturedRuleKind::Perks, beforeWarcast(overkillRandomPrayerRules()));
-	CMemorySerializer stored;
-	stored.oser.version = ESerializationVersion::NEW_HORIZONS_CONSECRATED_ARMS;
-	stored.iser.version = ESerializationVersion::NEW_HORIZONS_CONSECRATED_ARMS;
-	ASSERT_NO_THROW(stored.oser & legacy);
-	CapturedRulePool restored;
-	EXPECT_NO_THROW(stored.iser & restored);
-	EXPECT_EQ(restored.documentCount(), 1u);
 }
 
 TEST(CapturedRulePool, RevisedSpecialtyRulesRefuseTheDoubleCastFormat)

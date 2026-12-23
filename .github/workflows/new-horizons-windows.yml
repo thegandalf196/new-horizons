@@ -565,6 +565,45 @@ jobs:
           compression-level: 0
           retention-days: 30
 
+      # A crash report names a fault as module+0xOFFSET. These are the linker's
+      # PDBs for exactly the binaries above; they stay out of the player package.
+      # A failure here must not withhold the package: the summary says so instead.
+      - name: Collect debug symbols for crash reports
+        id: crash-symbols
+        if: ${{ !inputs.preflight_only && inputs.repack_run_id == '' }}
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          python -m unittest discover -s tools/ci -p test_collect_windows_symbols.py
+          python tools/ci/collect_windows_symbols.py \
+            --build-root build/new-horizons-windows-x64 \
+            --install-dir build/new-horizons-windows-x64/install \
+            --output-dir build/new-horizons-windows-x64/crash-symbols \
+            --source-revision "$GITHUB_SHA"
+
+      - name: Retain debug symbols for crash reports (not a player download)
+        id: crash-symbols-upload
+        if: ${{ !inputs.preflight_only && inputs.repack_run_id == '' && steps.crash-symbols.outcome == 'success' }}
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: New-Horizons-Windows-x64-symbols-${{ github.sha }}
+          path: build/new-horizons-windows-x64/crash-symbols
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Report whether crash symbols were retained
+        if: ${{ !inputs.preflight_only && inputs.repack_run_id == '' }}
+        env:
+          SYMBOLS_OUTCOME: ${{ steps.crash-symbols.outcome }}/${{ steps.crash-symbols-upload.outcome }}
+        run: |
+          if [ "$SYMBOLS_OUTCOME" = "success/success" ]; then
+            echo "Crash symbols retained as New-Horizons-Windows-x64-symbols-$GITHUB_SHA (90 days)." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "::warning::Crash symbols were NOT retained ($SYMBOLS_OUTCOME); crash reports from this build cannot be resolved to functions."
+            echo "**Crash symbols were NOT retained** ($SYMBOLS_OUTCOME)." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
       - name: Summarize artifact scope
         if: ${{ !inputs.preflight_only }}
         shell: pwsh

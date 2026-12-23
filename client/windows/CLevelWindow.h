@@ -1,6 +1,7 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #pragma once
 #include "CWindowObject.h"
+#include "HeroChoiceWindow.h"
 #include "../../lib/constants/EntityIdentifiers.h"
 #include "../../lib/constants/NumericConstants.h"
 #include "../../lib/entities/hero/NewHorizonsPerkState.h"
@@ -24,7 +25,7 @@ class CSelectableComponent;
 class CTextBox;
 
 /// Raised up level window where you can select one out of two skills
-class CLevelWindow : public CWindowObject
+class CLevelWindow : public CWindowObject, public IHeroChoiceWindow
 {
 	// Native content640x568 plus CWindowObject's28x29 border fits800x600.
 public:
@@ -40,6 +41,7 @@ private:
 	std::vector<std::shared_ptr<CLabel>> choiceHeaders;
 	std::shared_ptr<CHeroArea> portrait;
 	std::shared_ptr<CButton> ok;
+	std::shared_ptr<CButton> later;
 	std::shared_ptr<CLabel> mainTitle;
 	std::shared_ptr<CLabel> levelTitle;
 	std::shared_ptr<CLabel> choiceInstruction;
@@ -90,6 +92,8 @@ public:
 	bool matchesHero(const CGHeroInstance * heroInstance) const;
 	void rerollRequestApplied(uint32_t requestID, bool success);
 
+	QueryID choiceID() const override { return levelQuery; }
+	void withdraw() override { CWindowObject::close(); }
 	void close() override;
 
 private:

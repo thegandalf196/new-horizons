@@ -94,7 +94,7 @@ protected:
 			for(size_t index = 0; index < offers.size(); ++index)
 				if(offers[index].selection.perkId == prerequisite)
 				{
-					gameHandler->levelUpHero(hero, offers, index, seed, false);
+					gameHandler->levelUpHero(hero, offers, index, seed);
 					break;
 				}
 		}
@@ -258,7 +258,7 @@ protected:
 			for(size_t index = 0; index < offers.size(); ++index)
 				if(offers[index].selection.perkId == newHorizonsPlague::PLAGUEBEARER)
 				{
-					gameHandler->levelUpHero(attackerSideHero, offers, index, seed, false);
+					gameHandler->levelUpHero(attackerSideHero, offers, index, seed);
 					ASSERT_TRUE(attackerSideHero->hasActivePerk(newHorizonsPlague::SKILL, newHorizonsPlague::PLAGUEBEARER));
 					return;
 				}

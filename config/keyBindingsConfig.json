@@ -69,6 +69,7 @@
 		"battleDefend":             [ "D", "Space"],
 		"battleOpenActiveUnit":     "I",
 		"battleOpenHoveredUnit":    "V",
+		"battleReplay":             "R",
 		"battleRetreat":            "R",
 		"battleToggleQuickSpell":   "T",
 		"battleToggleGrid":         "F6",

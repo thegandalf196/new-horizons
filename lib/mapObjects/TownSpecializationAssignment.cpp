@@ -312,7 +312,7 @@ void assignRandomSpecializations(CMap & map, vstd::RNG & random)
 			const int chance = static_cast<int>(definition["randomWeight"].Integer());
 			if(chance <= 0 || !detail::matchesFaction(*town, definition))
 				continue;
-			const auto specialty = detail::resolveDefinition(id, definition);
+			const auto specialty = detail::resolveDefinition(definition);
 			if(detail::matchesCreatureLine(*town, specialty))
 			{
 				weight += chance;

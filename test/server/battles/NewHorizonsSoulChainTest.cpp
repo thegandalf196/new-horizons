@@ -224,36 +224,21 @@ protected:
 };
 }
 
-// Beta 23: magical damage meets one Magic Resistance in place of the older reductions; rewrite pending.
-TEST_F(NewHorizonsSoulChainTest, DISABLED_SpellPenetrationEchoUsesSerializedCapture)
+TEST_F(NewHorizonsSoulChainTest, EchoIsNotReducedByTheResistanceOfItsRecipientAgain)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare());
-	const auto spellcraft = SecondarySkill(SecondarySkill::decode("new-horizons:spellcraft"));
-	ASSERT_TRUE(spellcraft.hasValue());
-	attackerSideHero->setSecSkillLevel(spellcraft, MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
-	attackerSideHero->applyPerkSelection({"new-horizons:spellcraft", "new-horizons:spellcraft.spellPenetration"});
 	primary->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT,
 		BonusType::SPELL_DAMAGE_REDUCTION, BonusSource::CREATURE_ABILITY, 50,
 		BonusSourceID(), BonusSubtypeID(SpellSchool::ANY)));
 	ASSERT_TRUE(cast(BattleSide::ATTACKER, {primary, secondary}));
 	const auto link = newHorizonsSoulChain::linkFor(secondary);
 	ASSERT_TRUE(link.has_value());
-	EXPECT_EQ(spells::capturedMdrPenetrations(link->mdrPenetration, primary->unitId()), (std::vector<int>{20}));
-	attackerSideHero->setSecSkillLevel(spellcraft, MasteryLevel::NONE, ChangeValueMode::ABSOLUTE);
-	const auto raw = newHorizonsSoulChain::echoDamage(500, link->echoBasisPoints);
-	const auto expected = spells::calculateMagicalDamageReduction(raw, {50}, std::vector<int>{20}).damageWithPenetration;
+	const auto echo = newHorizonsSoulChain::echoDamage(500, link->echoBasisPoints);
+	ASSERT_GT(echo, 0);
 	const auto before = primary->getAvailableHealth();
 	injure(secondary, 500, attacker);
-	EXPECT_EQ(before - primary->getAvailableHealth(), expected);
-	CMemorySerializer wire;
-	wire.oser.version = ESerializationVersion::CURRENT;
-	wire.iser.version = ESerializationVersion::CURRENT;
-	Bonus saved(*status(secondary));
-	wire.oser & saved;
-	Bonus restored;
-	wire.iser & restored;
-	ASSERT_NE(restored.parameters, nullptr);
-	EXPECT_EQ(restored.parameters->toCustom<JsonNode>()["mdrPenetration"], link->mdrPenetration);
+	EXPECT_EQ(before - primary->getAvailableHealth(), echo)
+		<< "The echo is a share of damage already dealt";
 }
 
 TEST_F(NewHorizonsSoulChainTest, CanonicalRegistrationAndEchoFormulaUseSavedSchoolCoefficient)

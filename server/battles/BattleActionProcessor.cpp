@@ -337,6 +337,27 @@ static bool walkAndCastTargetValid(const CBattleInfoCallback & battle, const CSt
 	return mechanics && mechanics->canBeCastAt(target);
 }
 
+/// The stack a walk-and-cast is aimed at. A request that names its unit gets that unit. One that
+/// only names a hex gets the stack there the spell accepts: several corpses can share a hex, and
+/// the first of them is not always the one that can be chosen.
+static const CStack * walkAndCastTarget(const CBattleInfoCallback & battle, const CStack & caster,
+	const Bonus & ability, const battle::Destination & aim)
+{
+	if(aim.unitValue)
+		return battle.battleGetStackByID(aim.unitValue->unitId(), false);
+	const CStack * first = nullptr;
+	for(const auto * candidate : battle.battleGetAllStacks(true))
+	{
+		if(!candidate->getHexes().contains(aim.hexValue))
+			continue;
+		if(!first)
+			first = candidate;
+		if(walkAndCastTargetValid(battle, caster, ability, {battle::Destination(candidate)}))
+			return candidate;
+	}
+	return first;
+}
+
 static bool actionDirectlyTargetsSanctified(const CBattleInfoCallback & battle,
 	const BattleAction & action, const CStack * stack)
 {
@@ -1679,19 +1700,18 @@ bool BattleActionProcessor::doWalkAndSpellcastAction(const CBattleInfoCallback &
 	}
 
 	BattleHex movementDestinationTile = target.at(0).hexValue;
-	BattleHex targetUnitTile = target.at(1).hexValue;
-	const CStack * destinationStack = battle.battleGetStackByPos(targetUnitTile, false);
-
-	if(!destinationStack)
-	{
-		gameHandler->complain("Invalid target for walk and spellcast");
-		return false;
-	}
 
 	auto bonus = stack->getBonus(Selector::typeSubtype(BonusType::ADJACENT_SPELLCASTER, BonusSubtypeID(spellID)));
 	if (!bonus)
 	{
 		gameHandler->complain("Creature cannot walk and spellcast.");
+		return false;
+	}
+	const CStack * destinationStack = walkAndCastTarget(battle, *stack, *bonus, target.at(1));
+
+	if(!destinationStack)
+	{
+		gameHandler->complain("Invalid target for walk and spellcast");
 		return false;
 	}
 	battle::Target spellTarget;

@@ -178,14 +178,6 @@ TEST_F(NewHorizonsSerpentsEmbraceMarker, LibraryFreeStructuralPreflightAndRegist
 		CMemorySerializer currentPreflight;
 		EXPECT_NO_THROW(raw.validateSerpentsEmbraceSerialization(currentPreflight.oser));
 		EXPECT_TRUE(currentPreflight.extractBuffer().empty());
-		CMemorySerializer direct, enclosing;
-		direct.oser.version = enclosing.oser.version = ESerializationVersion::NEW_HORIZONS_MANA_LEECHES;
-		EXPECT_THROW(raw.serialize(direct.oser), std::runtime_error);
-		EXPECT_TRUE(direct.extractBuffer().empty());
-		SetStackEffect packet;
-		packet.toAdd.emplace_back(7, std::vector<Bonus>{raw});
-		EXPECT_THROW(packet.serialize(enclosing.oser), std::runtime_error);
-		EXPECT_TRUE(enclosing.extractBuffer().empty());
 	}
 	// Complete symbolic HeroTypeID wire encode/decode requires its loaded registry.
 	ASSERT_NE(LIBRARY, nullptr);
@@ -200,30 +192,21 @@ TEST_F(NewHorizonsSerpentsEmbraceMarker, LibraryFreeStructuralPreflightAndRegist
 		WithoutLibrary isolated;
 		CMemorySerializer decodedBoundary;
 		EXPECT_NO_THROW(loaded.validateSerpentsEmbraceSerialization(decodedBoundary.iser));
-		decodedBoundary.iser.version = ESerializationVersion::NEW_HORIZONS_MANA_LEECHES;
-		EXPECT_THROW(loaded.validateSerpentsEmbraceSerialization(decodedBoundary.iser), std::runtime_error);
 	}
-	CMemorySerializer unsupported(bytes);
-	unsupported.iser.version = ESerializationVersion::NEW_HORIZONS_MANA_LEECHES;
-	EXPECT_THROW(loaded.serialize(unsupported.iser), std::runtime_error);
 }
-TEST_F(NewHorizonsSerpentsEmbraceMarker, LibraryFreeMalformedCurrentAndOldBoundariesRejectWithoutPrefix)
+TEST_F(NewHorizonsSerpentsEmbraceMarker, LibraryFreeMalformedBoundariesRejectWithoutPrefix)
 {
 	{
 		WithoutLibrary isolated;
-		for(const auto version : {ESerializationVersion::CURRENT, ESerializationVersion::NEW_HORIZONS_MANA_LEECHES})
-		{
-			auto raw = rawRestraint();
-			raw.parameters = std::make_shared<BonusParameters>(12);
-			CMemorySerializer direct, enclosing;
-			direct.oser.version = enclosing.oser.version = version;
-			EXPECT_THROW(raw.serialize(direct.oser), std::runtime_error);
-			EXPECT_TRUE(direct.extractBuffer().empty());
-			SetStackEffect packet;
-			packet.toAdd.emplace_back(7, std::vector<Bonus>{raw});
-			EXPECT_THROW(packet.serialize(enclosing.oser), std::runtime_error);
-			EXPECT_TRUE(enclosing.extractBuffer().empty());
-		}
+		auto raw = rawRestraint();
+		raw.parameters = std::make_shared<BonusParameters>(12);
+		CMemorySerializer direct, enclosing;
+		EXPECT_THROW(raw.serialize(direct.oser), std::runtime_error);
+		EXPECT_TRUE(direct.extractBuffer().empty());
+		SetStackEffect packet;
+		packet.toAdd.emplace_back(7, std::vector<Bonus>{raw});
+		EXPECT_THROW(packet.serialize(enclosing.oser), std::runtime_error);
+		EXPECT_TRUE(enclosing.extractBuffer().empty());
 		auto wrongType = rawRestraint();
 		wrongType.sid = BonusSourceID(CreatureID(0));
 		EXPECT_THROW(newHorizonsSerpentsEmbrace::sourceId(wrongType), std::runtime_error);

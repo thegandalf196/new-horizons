@@ -185,9 +185,9 @@ EffectCast effectCastFor(const Mechanics & mechanics, const CBattleInfoCallback 
 	result.beneficial = castSpell && castSpell->isPositive();
 	result.magical = castSpell && castSpell->isMagical();
 	const auto * hero = mechanics.getHeroCaster();
-	// No caster perks for a caster that cannot be named, a copy or a Runic share.
+	// No caster perks for a caster that cannot be named, or a copy.
 	if(caster == PlayerColor::CANNOT_DETERMINE || !hero || !mechanics.isGenuineHeroCast()
-		|| mechanics.isRunicReflectionShare() || !battle.getBattle())
+		|| !battle.getBattle())
 		return result;
 	const auto rules = resistance::MagicRules::fromCapturedRules(battle.getBattle()->getMagicRules());
 	if(newHorizonsHeroes::usesResistancePreciseCasting(hero->getPerkState().getRules())

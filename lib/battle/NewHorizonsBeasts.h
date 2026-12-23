@@ -75,6 +75,9 @@ DLL_LINKAGE bool clutchPending(const battle::Unit & wyverns);
 DLL_LINKAGE int64_t hatched(const battle::Unit & wyverns);
 /// The most Wyverns `wyverns` may hatch this battle (half its starting number, more with Prolific Brood).
 DLL_LINKAGE int64_t hatchLimit(const battle::Unit & wyverns);
+/// The smallest starting number whose limit lets this stack's kind hatch at all. There is no
+/// minimum hatch: a smaller stack never breeds (owner decision).
+DLL_LINKAGE int64_t smallestBreedingStack(const battle::Unit & wyverns);
 /// Wyverns the next hatching yields; 0 once the battle's limit is reached or without the ability.
 DLL_LINKAGE int64_t hatchCount(const battle::Unit & wyverns);
 /// The key of a brood's hidden `marker` record (Oviposition: the parent's unit id); none when

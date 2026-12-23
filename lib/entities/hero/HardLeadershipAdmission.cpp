@@ -16,7 +16,6 @@
 #include <map>
 #include <optional>
 #include <set>
-#include <string>
 
 namespace newHorizonsHeroes::hardLeadership
 {
@@ -50,12 +49,10 @@ ArmySlots flatten(const Projection & projection)
 	return result;
 }
 
-std::string lineOf(const CGHeroInstance & hero, CreatureID creature)
+CreatureID lineOf(const CGHeroInstance & hero, CreatureID creature)
 {
-	const auto * definition = creature.toCreature();
-	const auto & lines = hero.getCapabilityRules()["leadership"]["resolvedCreatureLines"].Struct();
-	const auto found = lines.find(definition->getJsonKey());
-	return found != lines.end() ? found->second.String() : definition->getJsonKey();
+	const auto * rules = hero.compiledLeadership();
+	return rules ? rules->line(creature) : creature;
 }
 
 struct MaximumCache
@@ -75,7 +72,7 @@ struct MaximumCache
 /// One row placed against fixed maxima. Returns the count that did not fit.
 int64_t placeRow(Projection & slots, std::vector<IntakePlacement> & placements, size_t row,
 	CreatureID creature, int64_t count, int64_t maximumCount, Distribution distribution,
-	const std::set<std::string> * forbiddenNewLines, const std::string & line, Verdict & shortfall)
+	const std::set<CreatureID> * forbiddenNewLines, CreatureID line, Verdict & shortfall)
 {
 	int64_t remaining = count;
 	const auto put = [&](int index, int64_t amount)
@@ -154,7 +151,7 @@ IntakePlan planWith(const CGHeroInstance & hero, std::span<const RecruitmentSlot
 	plan.accepted.assign(rows.size(), 0);
 	auto slots = project(army);
 	MaximumCache maxima{hero, assumed, {}};
-	std::set<std::string> lines;
+	std::set<CreatureID> lines;
 	if(forbidRepeatedLines)
 		for(const auto & entry : slots)
 			if(entry) lines.insert(lineOf(hero, entry->creature));
@@ -162,7 +159,7 @@ IntakePlan planWith(const CGHeroInstance & hero, std::span<const RecruitmentSlot
 	{
 		const auto & incoming = rows[row];
 		if(incoming.count <= 0 || !incoming.creature.toCreature()) continue;
-		const auto line = forbidRepeatedLines ? lineOf(hero, incoming.creature) : std::string();
+		const auto line = forbidRepeatedLines ? lineOf(hero, incoming.creature) : CreatureID();
 		auto tentative = slots;
 		std::vector<IntakePlacement> placed;
 		const int64_t remaining = placeRow(tentative, placed, row, incoming.creature, incoming.count,

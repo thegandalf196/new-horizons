@@ -10,6 +10,7 @@
 #include "StdInc.h"
 
 #include "BattleTestFixture.h"
+#include "../../../lib/battle/resistance/ResistanceAttack.h"
 
 namespace
 {
@@ -51,6 +52,8 @@ TEST_P(AcidBreathTest, dealsExpectedDamage)
 
 	startGame();
 	startBattle();
+
+	ASSERT_TRUE(resistance::rulesActive(battle()->getMagicRules()));
 
 	CStack * target = addStack(BattleSide::ATTACKER, CreatureID(scenario.defendingCreature), BattleHex(targetHex), targetCount);
 	CStack * dragon = addStack(BattleSide::DEFENDER, creatureByName("core:rustDragon"), BattleHex(dragonHex), dragonCount);
@@ -118,12 +121,12 @@ constexpr int diamondGolem = 117;
 }
 
 // The rust dragon deals 25 acid damage per creature in its stack, so 10 of them deal 250 to a
-// target with no magic damage reduction. Golems reduce it by their own percentage, which is why
+// target without Magic Resistance. These Golems have 50, the most that counts, which is why
 // they are here: the ability is cast as a spell, and a script dealing raw damage would skip that.
 INSTANTIATE_TEST_SUITE_P(Scenarios, AcidBreathTest, ::testing::Values(
 	AcidBreathCase{"plainTarget",  pikeman,      250, "The Acid breath does 250 damage."},
-	AcidBreathCase{"ironGolem",    ironGolem,     62, "The Acid breath does 62 damage."},
-	AcidBreathCase{"goldGolem",    goldGolem,     37, "The Acid breath does 37 damage."},
-	AcidBreathCase{"diamondGolem", diamondGolem,  12, "The Acid breath does 12 damage."}
+	AcidBreathCase{"ironGolem",    ironGolem,    125, "The Acid breath does 125 damage."},
+	AcidBreathCase{"goldGolem",    goldGolem,    125, "The Acid breath does 125 damage."},
+	AcidBreathCase{"diamondGolem", diamondGolem, 125, "The Acid breath does 125 damage."}
 ),
 	[](const ::testing::TestParamInfo<AcidBreathCase> & info) { return info.param.name; });

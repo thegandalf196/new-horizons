@@ -8,6 +8,7 @@
  *
  */
 #pragma once
+#include "HeroChoicePresentation.h"
 #include "../entities/hero/NewHorizonsMasteryRules.h"
 #include "../entities/hero/NewHorizonsCommandOffer.h"
 #include "../entities/hero/NewHorizonsPerkState.h"
@@ -35,6 +36,11 @@ public:
 	virtual void yourTurn(QueryID askID){}; //called AFTER playerStartsTurn(player)
 
 	//pskill is gained primary skill, interface has to choose one of given skills and call callback with selection id
+	/// A choice of this hero can be made now. Nothing waits for the answer: the receiver may choose later,
+	/// see HeroChoicePresentation. The default asks through the call that belongs to the choice.
+	virtual void heroChoicePending(const CGHeroInstance * hero) { presentHeroChoice(*this, *hero); }
+	/// The number of pending choices or their state changed.
+	virtual void heroChoicesChanged(const CGHeroInstance * hero) {}
 	virtual void heroGotMastery(const newHorizonsHeroes::MasteryOffer & offer, QueryID queryID) {}
 	virtual void heroGotCommandEnhancement(const newHorizonsHeroes::CommandEnhancementOffer & offer, QueryID queryID) {}
 	virtual void commandProgressionChanged(ObjectInstanceID hero) {}

@@ -14,6 +14,7 @@
 #include "Images.h"
 #include "TextControls.h"
 #include "../GameEngine.h"
+#include "../gui/Shortcut.h"
 #include "../gui/WindowHandler.h"
 
 ComboBox::DropDown::Item::Item(const JsonNode & config, ComboBox::DropDown & _dropDown, Point position)
@@ -68,7 +69,7 @@ void ComboBox::DropDown::Item::clickReleased(const Point & cursorPosition)
 }
 
 ComboBox::DropDown::DropDown(const JsonNode & config, ComboBox & _comboBox, Point dropDownPosition):
-	InterfaceObjectConfigurable(LCLICK | HOVER),
+	InterfaceObjectConfigurable(LCLICK | HOVER | KEYBOARD),
 	comboBox(_comboBox)
 {
 	REGISTER_BUILDER("item", &ComboBox::DropDown::buildItem);
@@ -77,6 +78,11 @@ ComboBox::DropDown::DropDown(const JsonNode & config, ComboBox & _comboBox, Poin
 		comboBox.onConstructItems(curItems);
 	
 	addCallback("sliderMove", std::bind(&ComboBox::DropDown::sliderMove, this, std::placeholders::_1));
+	addShortcut(EShortcut::GLOBAL_CANCEL, [this]()
+	{
+		assert(ENGINE->windows().isTopWindow(this));
+		ENGINE->windows().popWindows(1);
+	});
 	
 	pos = comboBox.pos + dropDownPosition;
 	

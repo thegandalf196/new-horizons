@@ -35,6 +35,7 @@ class ServerCallback;
 struct StartInfo;
 struct TerrainTile;
 struct CPackForServer;
+struct HeroChoiceReply;
 struct NewTurn;
 struct CArtifactOperationPack;
 struct CGarrisonOperationPack;
@@ -219,25 +220,26 @@ public:
 	bool teleportHero(ObjectInstanceID hid, ObjectInstanceID dstid, ui8 source, PlayerColor asker = PlayerColor::NEUTRAL);
 	void visitCastleObjects(const CGTownInstance * obj, const CGHeroInstance * hero) override;
 	void visitCastleObjects(const CGTownInstance * obj, const std::vector<const CGHeroInstance * > & visitors);
-	void heroLevelUpChoiceDone(const CGHeroInstance * hero);
-	bool offerHeroMastery(const CGHeroInstance * hero);
-	bool offerHeroCommandEnhancement(const CGHeroInstance * hero);
-	bool heroCommandEnhancementReply(QueryID qid, ObjectInstanceID hero, int64_t milestone, int32_t choice, PlayerColor player);
-	void resumeMasteryQueries(PlayerColor player);
-	bool offerHeroRequiredPerk(const CGHeroInstance * hero);
-	bool restoreHeroProgressionOffer(const CGHeroInstance * hero);
-	void rememberHeroProgressionOffer(const HeroLevelUp & offer);
-	void validatePendingHeroProgression() const;
-	void detachHeroProgression(const CGHeroInstance * hero, bool removed);
-	void completeHeroOwnerMutation(PlayerColor previousOwner, PlayerColor currentOwner = PlayerColor::NEUTRAL);
-	void resumeTransferredHeroProgression(const CGHeroInstance * hero, PlayerColor previousOwner);
-	bool heroMasteryReply(QueryID qid, ObjectInstanceID hero, uint64_t sequence, int32_t choice, PlayerColor player);
-	/// Set continueProgression=false when the caller must acknowledge a query only after the choice pack.
-	void levelUpHero(const CGHeroInstance * hero, SecondarySkill skill,
-		bool continueProgression = true);//handle client respond and send one more request if needed
+	/// Whether a player decides for this hero; the simulation chooses for every other one.
+	bool isAskedForHeroChoices(const CGHeroInstance * hero) const;
+	/// From the start of the player's battle until its results and dialogs are done.
+	bool isFighting(PlayerColor player) const;
+	/// Opens the oldest thing the hero has to choose, unless a choice is open. Returns whether one is open.
+	bool openNextHeroChoice(const CGHeroInstance * hero);
+	/// A hero changed outside its level-ups: replaces the cards nobody can take any more.
+	void refreshHeroChoice(const CGHeroInstance * hero);
+	bool heroChoiceReply(const HeroChoiceReply & reply);
+	void applyHeroChoice(const CGHeroInstance * hero, int32_t option);
+	/// Applies answers held during a battle and continues whatever the player's heroes still owe.
+	void resumeHeroProgression(PlayerColor player);
+	/// The hero leaves its player with its choices; the new player gets them under new numbers.
+	void releaseHeroChoices(const CGHeroInstance * hero);
+	void adoptHeroChoices(const CGHeroInstance * hero);
+	/// Takes over the level-up offer that formats before 1214 kept beside the heroes.
+	void adoptSavedHeroProgression(const std::map<ObjectInstanceID, HeroLevelUp> & saved);
+	void levelUpHero(const CGHeroInstance * hero, SecondarySkill skill);
 	void levelUpHero(const CGHeroInstance * hero, const std::vector<newHorizonsHeroes::PerkOfferCandidate> & offer,
-		size_t choice, uint64_t seed, bool continueProgression = true);
-	void levelUpHero(const CGHeroInstance * hero);//initial call - check if hero have remaining levelups & handle them
+		size_t choice, uint64_t seed);
 	void levelUpCommander (const CCommanderInstance * c, int skill); //secondary skill 1 to 6, special skill : skill - 100
 	void levelUpCommander (const CCommanderInstance * c);
 
@@ -317,37 +319,33 @@ public:
 	bool moveArmy(const CArmedInstance *src, const CArmedInstance *dst, bool allowMerging);
 
 	std::map<ObjectInstanceID, uint8_t> pendingProdigyLevels;
-	/// Persist offer values, never live query pointers. Rank/perk debt is also
-	/// recoverable from the hero's captured ranks and selected tiers.
-	std::map<ObjectInstanceID, HeroLevelUp> pendingHeroLevelUps;
-	std::set<ObjectInstanceID> deferredPerkPrompts;
+	/// Heroes whose choice is being applied right now: nothing further opens for them yet.
+	std::set<ObjectInstanceID> decidingHeroes;
 	void validatePendingProdigyLevels() const;
-	void validatePendingHeroProgressionSerialization(bool fourOfferSupported) const;
+	bool grantProdigyLevel(const CGHeroInstance * hero);
+	void gainHeroLevel(const CGHeroInstance * hero);
+	bool openRequiredPerk(const CGHeroInstance * hero, bool asked);
+	bool openHeroMastery(const CGHeroInstance * hero);
+	void withdrawHeroChoice(const CGHeroInstance * hero);
+	bool rerollHeroChoice(const CGHeroInstance * hero, size_t skillIndex);
 
 	template <typename Handler> void serialize(Handler &h)
 	{
 		if(h.saving)
 		{
-			newHorizonsLevelUp::validateNoPendingOptionalOffer(*this);
 			validatePendingProdigyLevels();
-			validatePendingHeroProgression();
-			validatePendingHeroProgressionSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_FOUR_OFFER_PROGRESSION));
-			if(!h.hasFeature(Handler::Version::NEW_HORIZONS_LEADERSHIP_EFFICIENCY) && !pendingHeroLevelUps.empty())
-				throw std::runtime_error("Cannot write pending unified progression to an older format");
 		}
 		if(h.saving && turnStartVisitScheduler->hasPending())
 			throw std::runtime_error("Cannot discard pending town visits in an older save");
 		h & QID;
 		h & pendingProdigyLevels;
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_LEADERSHIP_EFFICIENCY))
-			h & pendingHeroLevelUps;
-		else if(!h.saving)
-			pendingHeroLevelUps.clear();
+		std::map<ObjectInstanceID, HeroLevelUp> savedLevelUps;
+		if(!h.hasFeature(Handler::Version::NEW_HORIZONS_PENDING_HERO_CHOICES))
+			h & savedLevelUps;
 		if(!h.saving)
 		{
 			validatePendingProdigyLevels();
-			validatePendingHeroProgression();
-			deferredPerkPrompts.clear();
+			adoptSavedHeroProgression(savedLevelUps);
 		}
 		h & *randomizer;
 		h & *battles;

@@ -84,7 +84,7 @@ protected:
 			{
 				if(offers[choice].selection.skillId != skill || offers[choice].selection.perkId != perk)
 					continue;
-				gameHandler->levelUpHero(attackerSideHero, offers, choice, seed, false);
+				gameHandler->levelUpHero(attackerSideHero, offers, choice, seed);
 				return attackerSideHero->hasActivePerk(skill, perk);
 			}
 		}

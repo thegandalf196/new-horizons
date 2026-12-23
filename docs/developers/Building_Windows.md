@@ -368,7 +368,8 @@ the game library skip themselves, as described in
 [Building on Linux](Building_Linux.md). `tools/ci/run_gtest_batches.py` runs
 the cases in suite batches. A debug-CRT assertion or a crash ends the process,
 so the case that was running is reported as crashed and its batch resumes after
-it. The job summary counts the passed, failed, skipped and crashed cases and
+it. It gives the binary a temporary [profile of its own](Testing.md). The job
+summary counts the passed, failed, skipped and crashed cases and
 lists every case that did not pass. The `Windows-test-logs` artifact keeps the
 CTest logs, JUnit files, the `vcmitest` log, the case list and `.ninja_log`.
 

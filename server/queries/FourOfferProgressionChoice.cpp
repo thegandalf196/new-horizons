@@ -21,14 +21,14 @@ void applyFourOfferChoice(CGameHandler & handler, const CGHeroInstance * hero,
 	if(selected->exhausted) return;
 	if(selected->skill != SecondarySkill::NONE)
 	{
-		handler.levelUpHero(hero, selected->skill, false);
+		handler.levelUpHero(hero, selected->skill);
 		return;
 	}
 	for(const auto & group : newHorizonsHeroes::fourOfferPerkGroups(offer, candidates))
 	{
 		const auto candidate = std::find(group.begin(), group.end(), *selected->perk);
 		if(candidate == group.end()) continue;
-		handler.levelUpHero(hero, group, std::distance(group.begin(), candidate), 0, false);
+		handler.levelUpHero(hero, group, std::distance(group.begin(), candidate), 0);
 		return;
 	}
 	throw std::runtime_error("Missing selected four-offer perk group");

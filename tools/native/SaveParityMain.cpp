@@ -6,6 +6,7 @@
 #include "SaveParityInput.h"
 #include "SaveParityEvidence.h"
 #include "../../lib/GameLibrary.h"
+#include "../../test/ProfileIsolation.h"
 #include "../../lib/bonuses/NativeBonusGraphAccess.h"
 #include "../../lib/modding/CModHandler.h"
 #include <algorithm>
@@ -76,6 +77,8 @@ int main(int argc, char ** argv)
 	}
 	try
 	{
+		if(const auto refusal = profileIsolation::refusal())
+			throw std::runtime_error(*refusal);
 		NativeBonusGraphAccess graphAccess;
 		auto library = std::make_unique<GameLibrary>();
 		LIBRARY = library.get();

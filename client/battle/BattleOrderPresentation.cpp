@@ -17,6 +17,31 @@
 
 namespace
 {
+struct OrderEffect
+{
+	HeroCommand command;
+	const char * animation;
+	const char * mirroredAnimation; // For the right-hand army, when the picture faces the enemy.
+	const char * sound;
+	float transparency;
+};
+
+// Each Order has its own animation and sound, shared with no spell and no other Order.
+// CI/check_order_effects.py reads these rows. Protect and Flank are retired: current rules
+// never issue them, and they keep the spell resources they always had.
+constexpr std::array orderEffects = {
+	OrderEffect{HeroCommand::CHARGE, "NH_order_charge", "NH_order_charge_mirrored", "nh_order_charge.wav", 1.f},
+	OrderEffect{HeroCommand::HOLD_THE_LINE, "NH_order_holdTheLine", nullptr, "nh_order_holdTheLine.wav", 1.f},
+	OrderEffect{HeroCommand::RIPOSTE, "NH_order_riposte", nullptr, "nh_order_riposte.wav", 1.f},
+	OrderEffect{HeroCommand::BRACE, "NH_order_brace", nullptr, "nh_order_brace.wav", 1.f},
+	OrderEffect{HeroCommand::FOCUS_FIRE, "NH_order_focusFire", nullptr, "nh_order_focusFire.wav", 1.f},
+	OrderEffect{HeroCommand::FEINT, "NH_order_feint", "NH_order_feint_mirrored", "nh_order_feint.wav", 1.f},
+	OrderEffect{HeroCommand::VANGUARD, "NH_order_vanguard", nullptr, "nh_order_vanguard.wav", 1.f},
+	OrderEffect{HeroCommand::SECOND_WIND, "NH_order_secondWind", nullptr, "nh_order_secondWind.wav", 1.f},
+	OrderEffect{HeroCommand::PROTECT, "C01SPA0", nullptr, "AIRSHELD", 1.f},
+	OrderEffect{HeroCommand::FLANK, "C07SPA1", nullptr, "DISRUPTR", 0.5f},
+};
+
 // Own the existing nonmagical raise-arm gesture through the ordinary battle
 // barrier, including Orders with no visible troop recipients.
 class HeroOrderGestureAnimation final : public BattleAnimation
@@ -99,25 +124,11 @@ void BattleInterface::presentAcceptedHeroOrder(const BattleAction & action)
 			state->heroLuck ? &*state->heroLuck : nullptr,
 			nullptr, 0);
 
-	// Reuse presentation resources only, never spell definitions/mechanics.
-	// Each Order has a distinct troop effect; Second Wind uses retired Mirth.
-	const char * animation = nullptr;
-	const char * sound = nullptr;
-	float transparency = 1.f;
-	switch(action.command)
-	{
-		case HeroCommand::CHARGE: animation = "C15SPA0"; sound = "TAILWIND"; break; // Haste
-		case HeroCommand::HOLD_THE_LINE: animation = "C16SPE"; sound = "TUFFSKIN"; break; // Stone Skin
-		case HeroCommand::RIPOSTE: animation = "C04SPA0"; sound = "CNTRSTRK"; break;
-		case HeroCommand::BRACE: animation = "C13SPE0"; sound = "SHIELD"; break;
-		case HeroCommand::PROTECT: animation = "C01SPA0"; sound = "AIRSHELD"; break;
-		case HeroCommand::FOCUS_FIRE: animation = "C12SPA0"; sound = "PRECISON"; break;
-		case HeroCommand::FLANK: animation = "C07SPA1"; sound = "DISRUPTR"; transparency = 0.5f; break;
-		case HeroCommand::FEINT: break; // Native creature defence, without a spell overlay.
-		case HeroCommand::VANGUARD: animation = "C01SPW"; sound = "BLESS"; break; // Rally cue, resources only.
-		case HeroCommand::SECOND_WIND: animation = "C09SPW0"; sound = "MIRTH"; break;
-		default: return;
-	}
+	const auto effect = std::ranges::find(orderEffects, action.command, &OrderEffect::command);
+	if(effect == orderEffects.end())
+		return;
+	const bool mirrored = action.side == BattleSide::DEFENDER && effect->mirroredAnimation;
+	const char * animation = mirrored ? effect->mirroredAnimation : effect->animation;
 
 	BattleHexArray targets;
 	const auto addTarget = [this, &targets](uint32_t unitId)
@@ -140,7 +151,7 @@ void BattleInterface::presentAcceptedHeroOrder(const BattleAction & action)
 				&& !stack->isTurret() && !stack->hasBonusOfType(BonusType::SIEGE_WEAPON)
 				&& stack->unitSlot() != SlotID::COMMANDER_SLOT_PLACEHOLDER
 				&& !stack->isFrozen() && !newHorizonsFrozen::isFrozen(*stack))
-				stacksController->addNewAnim(new DefenceAnimation(*this, stack));
+				addTarget(stack->unitId());
 	}
 	else if(state && state->primaryTargetUnitId != HeroOrderState::INVALID_UNIT_ID)
 	{
@@ -171,6 +182,6 @@ void BattleInterface::presentAcceptedHeroOrder(const BattleAction & action)
 			[this]() { heroOrderGesture.reset(); });
 		stacksController->addNewAnim(heroOrderGesture.get());
 	}
-	if(animation && !targets.empty())
-		effectsController->displayAnimation(AnimationPath::builtin(animation), AudioPath::builtin(sound), targets, transparency);
+	if(!targets.empty())
+		effectsController->displayAnimation(AnimationPath::builtin(animation), AudioPath::builtin(effect->sound), targets, effect->transparency);
 }

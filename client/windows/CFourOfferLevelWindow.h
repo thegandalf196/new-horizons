@@ -2,6 +2,7 @@
 #pragma once
 
 #include "CWindowObject.h"
+#include "HeroChoiceWindow.h"
 #include "../../lib/constants/NumericConstants.h"
 #include "../../lib/entities/hero/NewHorizonsFourOfferProgression.h"
 
@@ -36,7 +37,7 @@ constexpr int CONTROLS = 432;
 
 /// A single saved advancement. Opening a perk group is local navigation;
 /// only a final Skill or perk choice replies to the authoritative query.
-class CFourOfferLevelWindow : public CWindowObject
+class CFourOfferLevelWindow : public CWindowObject, public IHeroChoiceWindow
 {
 public:
 	struct PrimaryGainSnapshot
@@ -64,6 +65,7 @@ private:
 	std::shared_ptr<CLabel> instruction;
 	std::shared_ptr<CButton> confirm;
 	std::shared_ptr<CButton> back;
+	std::shared_ptr<CButton> later;
 	std::shared_ptr<CButton> previousPage;
 	std::shared_ptr<CButton> nextPage;
 	std::optional<uint32_t> request;
@@ -109,5 +111,7 @@ public:
 	bool refreshEligibility();
 	void requestApplied(uint32_t requestID, bool success);
 	void queryResolved(QueryID queryID);
+	QueryID choiceID() const override { return query; }
+	void withdraw() override { CWindowObject::close(); }
 	void close() override;
 };

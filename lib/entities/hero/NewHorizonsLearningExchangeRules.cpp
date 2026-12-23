@@ -65,7 +65,9 @@ std::optional<LearningExchangeSpecialtyRules> learningExchangeSpecialtyRules(con
 	if(hero->getHeroTypeID() == HeroTypeID(HeroTypeID::decode("core:sanya"))
 		&& !hero->compiledDevelopment()->castleSpecialties.quickStudy)
 		return hero->compiledDevelopment()->learningExchange.at(static_cast<size_t>(LearningExchangeSpecialtyKind::ECUMENICAL_SCHOLAR));
-	if(hero->getHeroTypeID() == HeroTypeID(HeroTypeID::decode("core:geon")))
+	// Mindtap replaces Geon's Occult Scholar.
+	if(hero->getHeroTypeID() == HeroTypeID(HeroTypeID::decode("core:geon"))
+		&& !hero->compiledDevelopment()->dungeonSpecialties.mindtapManaPermille)
 		return hero->compiledDevelopment()->learningExchange.at(static_cast<size_t>(LearningExchangeSpecialtyKind::OCCULT_SCHOLAR));
 	return std::nullopt;
 }

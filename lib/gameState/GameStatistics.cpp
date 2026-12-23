@@ -30,10 +30,13 @@
 void StatisticDataSet::add(StatisticDataSetEntry entry)
 {
 	// One line per player and day: AI-only benchmark matches read their standings from the log.
-	logGlobal->debug("Standing day=%d player=%s status=%d towns=%d heroes=%d army=%d level=%d experience=%d income=%d explored=%d",
+	int mines = 0;
+	for(const auto & [resource, count] : entry.numMines)
+		mines += count;
+	logGlobal->debug("Standing day=%d player=%s status=%d towns=%d heroes=%d army=%d level=%d experience=%d income=%d explored=%d mines=%d gold=%d moved=%d",
 		entry.day, entry.player.toString(), static_cast<int>(entry.status), entry.numberTowns, entry.numberHeroes,
 		entry.armyStrength, entry.maxHeroLevel, entry.totalExperience, entry.income,
-		static_cast<int>(entry.mapExploredRatio * 100));
+		static_cast<int>(entry.mapExploredRatio * 100), mines, entry.resources[EGameResID::GOLD], entry.movementPointsUsed);
 	data.push_back(entry);
 }
 

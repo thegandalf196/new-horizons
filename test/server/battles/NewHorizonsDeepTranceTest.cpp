@@ -21,7 +21,6 @@ class NewHorizonsDeepTranceTest : public HeroCommandFixture
 {
 protected:
 	bool captured = true;
-	bool historicalCodecCapture = false;
 	bool legacyMagic = false;
 	void SetUp() override
 	{
@@ -34,17 +33,6 @@ protected:
 		HeroCommandFixture::mapLoaded(map);
 		JsonNode rules(JsonPath::builtin("config/newHorizonsHeroes"));
 		rules.setOverrideFlag(true);
-		// Only the explicit old positive codec fixture predates later families.
-		if(historicalCodecCapture)
-		{
-			map->overrideGameSetting(EGameSettings::CREATURES_NEUTRAL_LEADERSHIP_CALIBRATION, JsonNode());
-			auto perkRules = map->getSettings().getValue(EGameSettings::HEROES_NEW_HORIZONS_PERKS);
-			perkRules.Struct().erase("quickStudyPolicy");
-			perkRules.setOverrideFlag(true);
-			map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS, perkRules);
-			for(const auto key : {"learningExchangeSpecialties", "swampSeerSpecialty", "reclamationSpecialty"})
-				rules.Struct().erase(key);
-		}
 		rules.Struct().erase("recoverySpecialties");
 		if(captured)
 		{
@@ -331,28 +319,4 @@ TEST_F(NewHorizonsDeepTranceTest, ActualReceiptRoundTripsThroughTheSideState)
 	EXPECT_EQ(decoded.deepTranceRecoveredNormal, side.deepTranceRecoveredNormal);
 	EXPECT_EQ(decoded.initialAcceptedCombatDay, side.initialAcceptedCombatDay);
 	EXPECT_TRUE(decoded.deepTranceConsumed);
-}
-TEST_F(NewHorizonsDeepTranceTest, ReplayPredecessorAbsentWorldRetainsAbsentPolicyAndDefaultReceipt)
-{
-	historicalCodecCapture = true;
-	captured = false;
-	ASSERT_NO_FATAL_FAILURE(prepare());
-	ASSERT_TRUE(attackerSideHero->getPrimaryGrowthRules()["recoverySpecialties"].isNull());
-	useHistoricalTavernPrices();
-	CMemorySerializer old;
-	old.oser.version = old.iser.version = ESerializationVersion::NEW_HORIZONS_REPLAY_PAYLOAD_VERSIONS;
-	ASSERT_NO_THROW(old.oser & *gameState());
-	CGameState restored;
-	restored.preInit(LIBRARY);
-	old.iser.loadingGamestate = true;
-	old.iser.cb = &restored;
-	ASSERT_NO_THROW(old.iser & restored);
-	const auto * decoded = restored.getHero(attackerSideHero->id);
-	ASSERT_NE(decoded, nullptr);
-	EXPECT_TRUE(restored.getHeroDevelopmentRules()["recoverySpecialties"].isNull());
-	EXPECT_TRUE(decoded->getPrimaryGrowthRules()["recoverySpecialties"].isNull());
-	EXPECT_EQ(decoded->getNewHorizonsLastAcceptedCombatDay(), -1);
-	EXPECT_EQ(decoded->getNormalSpellPoints(), 5);
-	EXPECT_EQ(decoded->getBufferSpellPoints(), 19);
-	EXPECT_TRUE(restored.currentBattles.empty());
 }

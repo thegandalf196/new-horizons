@@ -281,7 +281,7 @@ TEST_F(AcademyStartingProfiles, RevisedSpecialtiesPresentTheirNameLevelValuesAnd
 		{"core:josephine", "Gold Standard", "10% at hero level 1, +1% per further level, up to 30%"},
 		{"core:halon", "Nullifying Shot", "a 20% chance to dispel"},
 		{"core:theodorus", "Inexhaustible Knowledge", "4% at hero level 1, +0.2% per further level, up to 20%"},
-		{"core:cyra", "Arcane Aim", "10 additional percentage points"},
+		{"core:cyra", "Arcane Aim", "2 more Ranged Attack (2 at hero level 1, +1 every 10 further levels, up to 4)"},
 		{"core:thane", "Sage of the Ages", "+2 Spell Power and +2 Knowledge"}};
 	for(const auto & [key, name, scaling] : expected)
 	{

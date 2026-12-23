@@ -16,14 +16,15 @@ void newHorizonsHeroes::applyFourOfferLevelUp(CGHeroInstance & hero, const HeroL
 	if(pack.replacesQueryID != QueryID::NONE)
 	{
 		const bool confirmation = pack.queryID == pack.replacesQueryID;
-		if(!quickStudyRerollInterval(hero.getPerkState().getRules()) || pack.queryID < 0
-			|| pack.reachedLevel != hero.level || (!confirmation && pack.optionalRerollAvailable))
+		if((!pack.restoredOffer && !quickStudyRerollInterval(hero.getPerkState().getRules())) || pack.queryID < 0
+			|| pack.reachedLevel != hero.openedLevel()
+			|| (!confirmation && !pack.restoredOffer && pack.optionalRerollAvailable))
 			throw std::runtime_error("Invalid four-offer Connoisseur replacement");
 		return;
 	}
 	if(pack.restoredOffer)
 	{
-		if(pack.reachedLevel != hero.level)
+		if(pack.reachedLevel != hero.openedLevel())
 			throw std::runtime_error("Saved four-offer level does not match the hero");
 		return;
 	}
@@ -53,7 +54,7 @@ bool newHorizonsHeroes::applyCapturedLevelUpOffer(CGHeroInstance & hero, const H
 			const auto expected = hero.getPerkState().nextRequiredPerkOffer([&hero](const std::string & skill)
 				{ return hero.getPerkSkillRank(skill); });
 			if(!pack.skills.empty() || expected.empty() || pack.perks != expected
-				|| pack.reachedLevel != hero.level || pack.optionalRerollAvailable)
+				|| pack.reachedLevel != hero.openedLevel() || pack.optionalRerollAvailable)
 				throw std::runtime_error("Invalid mandatory perk follow-up");
 			return true;
 		}
@@ -61,12 +62,12 @@ bool newHorizonsHeroes::applyCapturedLevelUpOffer(CGHeroInstance & hero, const H
 			throw std::runtime_error("Unified level-up must offer only Skills");
 		if(pack.restoredOffer)
 		{
-			if(pack.reachedLevel != hero.level)
+			if(pack.reachedLevel != hero.openedLevel())
 				throw std::runtime_error("Saved level-up offer does not match the hero level");
 			return true;
 		}
 	}
-	else if(pack.perkOnly || pack.restoredOffer)
+	else if(pack.perkOnly)
 		throw std::runtime_error("Unified level-up flags without captured policy");
 	if(!unified && pack.skills.empty() && !pack.perks.empty())
 	{

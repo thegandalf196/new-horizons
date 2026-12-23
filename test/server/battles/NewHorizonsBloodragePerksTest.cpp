@@ -92,7 +92,7 @@ protected:
 				if(offers[choice].selection.skillId == BLOODRAGE_SKILL
 					&& offers[choice].selection.perkId == perkId)
 				{
-					gameHandler->levelUpHero(hero, offers, choice, seed, false);
+					gameHandler->levelUpHero(hero, offers, choice, seed);
 					ASSERT_TRUE(hero->hasActivePerk(std::string(BLOODRAGE_SKILL), std::string(perkId)));
 					return;
 				}

@@ -56,8 +56,7 @@ class SolidarityShotDamageTypeTest : public SolidarityDamageTypeFixture,
 class SolidarityMeleeDamageTypeTest : public SolidarityDamageTypeFixture,
 	public ::testing::WithParamInterface<std::tuple<int, int>> {};
 }
-// Beta 23: the Magog's main shot and splash are ordinary ranged hits now; rewrite pending.
-TEST_P(SolidarityShotDamageTypeTest, DISABLED_PublishedGuardLeavesMagicalMainAndSplashUnchangedButProtectsPhysicalShots)
+TEST_P(SolidarityShotDamageTypeTest, PublishedGuardLeavesMagicalMainAndSplashUnchangedButProtectsPhysicalShots)
 {
 	const auto [creature, policy, mode] = GetParam();
 	prepare(true, mode, false, policy);
@@ -69,10 +68,12 @@ TEST_P(SolidarityShotDamageTypeTest, DISABLED_PublishedGuardLeavesMagicalMainAnd
 	fixedValue(*shooter, BonusType::STACKS_INITIATIVE_BASE, BonusSubtypeID(), 2000);
 	beginCombat(); ASSERT_EQ(battle()->battleActiveUnit(), shooter);
 	ASSERT_TRUE(shooter->isShooter());
-	const bool magical = shooter->hasBonusOfType(BonusType::SPELL_LIKE_ATTACK);
+	// Of the two shots that work like a spell only the Lich's is a Magic Shot; the Magog's is physical.
+	const bool spellLike = shooter->hasBonusOfType(BonusType::SPELL_LIKE_ATTACK);
+	const bool magical = shooter->hasBonusOfType(BonusType::MAGIC_SHOT);
 	const BattleAttackInfo mainInfo(shooter, subject, 0, true);
 	ASSERT_EQ(mainInfo.physicalDamage, !magical);
-	if(magical)
+	if(spellLike)
 	{
 		const auto ability = shooter->getBonus(Selector::type()(BonusType::SPELL_LIKE_ATTACK));
 		ASSERT_NE(ability, nullptr); ASSERT_TRUE(ability->subtype.hasValue());
@@ -85,7 +86,11 @@ TEST_P(SolidarityShotDamageTypeTest, DISABLED_PublishedGuardLeavesMagicalMainAnd
 	const auto plain = battle()->calculateDmgRange(mainInfo);
 	unrelatedGeneralReduction(*subject); unrelatedGeneralReduction(*splash);
 	const auto before = battle()->calculateDmgRange(mainInfo);
-	ASSERT_LT(before.damage.max, plain.damage.max) << "Unrelated same-source protection keeps its historical behavior";
+	// A general reduction gives Melee and Ranged Resistance; a Magic Shot meets neither.
+	if(magical)
+		ASSERT_EQ(before.damage.max, plain.damage.max);
+	else
+		ASSERT_LT(before.damage.max, plain.damage.max);
 	BattleAttackInfo splashInfo(shooter, splash, 0, true); splashInfo.secondaryAttack = true;
 	const auto splashBefore = battle()->calculateDmgRange(splashInfo);
 	injure({{ally, ally->getAvailableHealth()}});
@@ -106,9 +111,9 @@ TEST_P(SolidarityShotDamageTypeTest, DISABLED_PublishedGuardLeavesMagicalMainAnd
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(1), BattleAction::makeShotAttack(shooter, subject)));
 	const auto packet = std::ranges::find(server.attacks, shooter->unitId(), &BattleAttack::stackAttacking);
 	ASSERT_NE(packet, server.attacks.end());
-	ASSERT_TRUE(packet->shot()); EXPECT_EQ(packet->spellLike(), magical);
+	ASSERT_TRUE(packet->shot()); EXPECT_EQ(packet->spellLike(), spellLike);
 	ASSERT_NO_FATAL_FAILURE(checkNativeHit(*packet, *subject, after, false));
-	if(magical) ASSERT_NO_FATAL_FAILURE(checkNativeHit(*packet, *splash, splashAfter, true));
+	if(spellLike) ASSERT_NO_FATAL_FAILURE(checkNativeHit(*packet, *splash, splashAfter, true));
 }
 TEST_P(SolidarityMeleeDamageTypeTest, PublishedGuardRetainsPhysicalMeleeProtectionAndOtherContributors)
 {

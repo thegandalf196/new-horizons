@@ -1,7 +1,12 @@
 #include "StdInc.h"
 #include "HeroActions.h"
+#include "DecisionCensus.h"
 #include "BeastValuations.h"
+#include "OrderForecast.h"
 #include "RejectionRecovery.h"
+#include "RoundOutlook.h"
+#include "SpellAims.h"
+#include "SpellForecast.h"
 #include "FocusMagicTactics.h"
 #include "../../lib/CStack.h"
 #include "../../lib/GameLibrary.h"
@@ -15,12 +20,9 @@
 #include "../../lib/spells/CSpell.h"
 #include "../../lib/spells/CSpellHandler.h"
 #include "../../lib/spells/ISpellMechanics.h"
-#include "../../lib/spells/MagicHitForCast.h"
 #include "../../lib/spells/MirrorScales.h"
-#include "../../lib/spells/SpellBonusProvenance.h"
-#include "../../lib/battle/resistance/ResistanceAttack.h"
-#include "../../lib/battle/resistance/ResistanceEffects.h"
 #include "../../lib/spells/NewHorizonsMagic.h"
+#include "../../lib/spells/NewHorizonsPurify.h"
 #include "../../lib/spells/NewHorizonsMagicArrow.h"
 #include "../../lib/spells/NewHorizonsSpellAvailability.h"
 #include "../../lib/spells/effects/Effect.h"
@@ -33,11 +35,14 @@ struct Offer
 	std::optional<BattleAction> best;
 	double score = 0;
 	const std::set<HeroCommand> * refusedOrders = nullptr;
+	horizonsCombat::DecisionCensus * census = nullptr;
 
 	void consider(BattleAction action, double value)
 	{
 		if(refusedOrders && action.actionType == EActionType::HERO_COMMAND && refusedOrders->contains(action.command))
 			return;
+		if(census)
+			census->scored(action, value);
 		if(value > score)
 		{
 			score = value;
@@ -46,95 +51,50 @@ struct Offer
 	}
 };
 
-double strength(const battle::Unit & unit)
-{
-	return horizonsCombat::healthValue(unit, unit.getAvailableHealth());
-}
+/// Every Order an older or current rule set can offer, for the debug record.
+constexpr std::array LISTED_ORDERS{HeroCommand::CHARGE, HeroCommand::HOLD_THE_LINE, HeroCommand::FOCUS_FIRE, HeroCommand::RIPOSTE,
+	HeroCommand::BRACE, HeroCommand::FEINT, HeroCommand::VANGUARD, HeroCommand::SECOND_WIND, HeroCommand::PROTECT, HeroCommand::FLANK};
 
-void orders(Offer & result, const CPlayerBattleCallback & battle, const CStack & actor, const BattleAction & stackAction)
+/// Built on first use: a hero with nothing to choose from costs no estimate.
+class LazyOutlook
+{
+	const CPlayerBattleCallback & battle;
+	const CStack & actor;
+	std::optional<horizonsCombat::RoundOutlook> outlook;
+
+public:
+	LazyOutlook(const CPlayerBattleCallback & battle, const CStack & actor)
+		: battle(battle), actor(actor)
+	{
+	}
+	const horizonsCombat::RoundOutlook & get()
+	{
+		if(!outlook)
+			outlook.emplace(battle, actor);
+		return *outlook;
+	}
+};
+
+void orders(Offer & result, const CPlayerBattleCallback & battle, const CStack & actor, const BattleAction & stackAction,
+	LazyOutlook & outlook)
 {
 	if(!battle.battleUsesHeroCommands())
 		return;
 	const auto side = battle.battleGetMySide();
-	const bool striking = stackAction.actionType == EActionType::WALK_AND_ATTACK;
-	const bool shooting = stackAction.actionType == EActionType::SHOOT;
-	const bool advancing = stackAction.actionType == EActionType::WALK;
-	const double active = strength(actor);
-	if(battle.battleCanUseHeroCommand(side, HeroCommand::CHARGE))
-	{
-		// The ordinary melee hit must follow at least three hexes of travel.
-		// Other stacks can use this side-wide Order later in the same round.
-		constexpr unsigned minimumTravel = 3;
-		double charge = 0;
-		if(striking && !stackAction.target.empty())
+	bool any = false;
+	for(const auto command : LISTED_ORDERS)
+		if(battle.battleCanBeginHeroCommand(side, command))
 		{
-			const auto landing = stackAction.target.front().hexValue;
-			if(landing.isAvailable() && landing != actor.getPosition())
-			{
-				const auto reach = battle.getReachability(&actor);
-				const auto steps = reach.distances[landing.toInt()];
-				if(steps >= minimumTravel && steps < ReachabilityInfo::INFINITE_DIST)
-					charge += active * 0.13;
-			}
+			any = true;
+			if(result.census && result.census->enabled())
+				result.census->reached("order:" + heroCommands::key(command), horizonsCombat::DecisionCensus::LEGAL);
 		}
-		const auto enemies = battle.battleAliveUnits(CBattleInfoEssentials::otherSide(side));
-		for(const auto * ally : battle.battleAliveUnits(side))
-		{
-			if(ally == &actor || !ally->willMove() || !ally->getPosition().isAvailable()
-				|| !ally->isMeleeAttacker() || battle.battleCanShoot(ally))
-				continue;
-			const auto reach = battle.getReachability(ally);
-			const auto landings = battle.battleGetAvailableHexes(reach, ally, false);
-			const bool approaches = std::ranges::any_of(enemies, [&](const auto * enemy)
-			{
-				if(!battle.battleCanAttackUnitAction(ally, enemy) || !enemy->getPosition().isAvailable())
-					return false;
-				BattleHex landing;
-				const auto steps = reach.distToNearestNeighbour(ally, enemy, &landing);
-				return steps >= minimumTravel && landing.isAvailable() && landings.contains(landing)
-					&& battle.isMeleeAttackPossibleWithLongReach(ally, enemy, landing);
-			});
-			if(approaches)
-				charge += strength(*ally) * 0.065;
-		}
-		result.consider(BattleAction::makeHeroCommand(side, HeroCommand::CHARGE), charge);
-	}
-	for(const auto & [command, weight] : std::initializer_list<std::pair<HeroCommand, double>>{
-		{HeroCommand::HOLD_THE_LINE, shooting ? 0.08 : 0.04},
-		{HeroCommand::RIPOSTE, striking ? 0.09 : 0.03}, {HeroCommand::BRACE, !advancing && !shooting ? 0.07 : 0.03},
-		{HeroCommand::VANGUARD, advancing ? 0.09 : 0.02}, {HeroCommand::FEINT, striking ? 0.06 : 0.03}})
-		if(battle.battleCanUseHeroCommand(side, command))
-			result.consider(BattleAction::makeHeroCommand(side, command), active * weight);
-
-	for(const auto command : {HeroCommand::FOCUS_FIRE, HeroCommand::FLANK, HeroCommand::SECOND_WIND, HeroCommand::PROTECT})
-	{
-		const auto candidates = battle.battleGetHeroCommandTargets(side, command);
-		for(const auto id : candidates)
-		{
-			const auto * target = battle.battleGetUnitByID(id);
-			if(!target)
-				continue;
-			if(command == HeroCommand::PROTECT)
-			{
-				for(const auto ward : candidates)
-				{
-					const auto * protectedUnit = battle.battleGetUnitByID(ward);
-					if(id != ward && protectedUnit && battle.battlePrepareHeroOrderState(side, command, {id, ward}))
-						result.consider(BattleAction::makePairedHeroCommand(side, command, id, ward),
-							std::min(strength(*target), strength(*protectedUnit)) * (protectedUnit->isShooter() ? 0.09 : 0.045));
-				}
-				continue;
-			}
-			if(!battle.battlePrepareHeroOrderState(side, command, {id})
-				&& !(command == HeroCommand::FOCUS_FIRE && battle.battleCanConfirmHeroCommand(side, command, id)))
-				continue;
-			const double value = command == HeroCommand::SECOND_WIND ? strength(*target) * 0.14
-				: std::min(strength(*target), active) * ((shooting && command == HeroCommand::FOCUS_FIRE) ? 0.14 : 0.065);
-			result.consider(BattleAction::makeTargetedHeroCommand(side, command, id), value);
-		}
-	}
+	if(any)
+		for(auto & [order, value] : horizonsCombat::orderForecasts(battle, actor, outlook.get(), stackAction))
+			result.consider(std::move(order), value);
 }
 
+/// Lasting spells as creatures cast them, weighed by the target's own worth.
 double durationWeight(const CSpell & spell)
 {
 	switch(spell.getId().getNum())
@@ -146,30 +106,7 @@ double durationWeight(const CSpell & spell)
 	case SpellID::COUNTERSTRIKE: case SpellID::FORGETFULNESS: return 0.10;
 	default: break;
 	}
-	const auto key = spell.getJsonKey();
-	if(key == "new-horizons:entangle" || key == "new-horizons:frailty" || key == "new-horizons:holyArmor"
-		|| key == "new-horizons:heavenlyGale" || key == "new-horizons:crusade" || key == "new-horizons:shieldOfChaos"
-		|| key == "new-horizons:guardianSpirit" || key == "new-horizons:hexOfPain")
-		return 0.16;
 	return 0;
-}
-
-/// The share of a hostile magical effect that lands on the unit. Under the
-/// Resistance rules nothing rolls: Magic Resistance shrinks the effect, after the
-/// caster's penetration and Insistent floor, as the server applies it.
-double effectShareLanding(const CPlayerBattleCallback & battle, const spells::Mechanics & mechanics, const battle::Unit & unit)
-{
-	if(!mechanics.isNegativeSpell() || !mechanics.isMagicalEffect())
-		return 1.0;
-	const auto * state = battle.getBattle();
-	if(!state || !resistance::rulesActive(state->getMagicRules()))
-		return 1.0 - std::clamp(battle.battleGetMagicResistanceBasisPoints(&unit), 0, 10000) / 10000.0;
-	const auto caster = mechanics.getCasterColor();
-	const auto cast = spells::effectCastFor(mechanics, battle, caster, mechanics.getSpellId(), mechanics.getSpellId());
-	if(cast.beneficial || !cast.magical || battle.battleGetOwner(&unit) == caster)
-		return 1.0;
-	return 1.0 - resistance::effectBasisPoints(resistance::shownMagicResistance(battle, unit).value_or(0),
-		cast.penetrationBasisPoints, cast.floorPercent) / 10000.0;
 }
 
 double affectedValue(const CPlayerBattleCallback & battle, const CStack & actor, const CSpell & spell,
@@ -191,7 +128,7 @@ double affectedValue(const CPlayerBattleCallback & battle, const CStack & actor,
 		// Damage carries its Magic Resistance in the projected amount already.
 		const double chance = spell.isDamage() ? (mechanics.isNegativeSpell() && mechanics.isMagicalEffect()
 			? 1.0 - std::clamp(battle.battleGetMagicResistanceBasisPoints(unit), 0, 10000) / 10000.0 : 1.0)
-			: effectShareLanding(battle, mechanics, *unit);
+			: horizonsCombat::effectShareLanding(battle, mechanics, *unit);
 		if(spell.isDamage())
 		{
 			const auto amount = std::clamp<int64_t>(mechanics.adjustEffectValue(unit), 0, unit->getAvailableHealth());
@@ -200,7 +137,7 @@ double affectedValue(const CPlayerBattleCallback & battle, const CStack & actor,
 		else if(spell.getId() == SpellID(SpellID::CURE) && friendly)
 			score += horizonsCombat::healthValue(*unit, std::min(unit->getSurvivingMissingHealth(), mechanics.getTargetAwareEffectValue(unit)));
 		else if(weight > 0 && !unit->hasBonusFrom(BonusSource::SPELL_EFFECT, BonusSourceID(spell.getId())))
-			score += chance * strength(*unit) * weight * (friendly == spell.isPositive() ? 1 : -1);
+			score += chance * horizonsCombat::armyValue(*unit) * weight * (friendly == spell.isPositive() ? 1 : -1);
 	}
 	return score;
 }
@@ -214,9 +151,7 @@ bool raisesCreatures(const CSpell & spell)
 bool summonsCreatures(const CSpell & spell)
 {
 	const auto id = spell.getId();
-	const auto key = spell.getJsonKey();
-	return (id.getNum() >= SpellID::SUMMON_FIRE_ELEMENTAL && id.getNum() <= SpellID::SUMMON_AIR_ELEMENTAL)
-		|| key == "new-horizons:summonTrolls" || key == "new-horizons:elementalConvergence" || key == "new-horizons:livingArmor";
+	return id.getNum() >= SpellID::SUMMON_FIRE_ELEMENTAL && id.getNum() <= SpellID::SUMMON_AIR_ELEMENTAL;
 }
 
 double reinforcementValue(spells::BattleCast & cast, const battle::Target & aim, const CSpell & spell)
@@ -310,7 +245,50 @@ void selectedVariant(Offer & result, const CPlayerBattleCallback & battle, const
 				consider({battle::Destination(unit)});
 }
 
-void spellsForHero(Offer & result, const CPlayerBattleCallback & battle, const CGHeroInstance & hero, const CStack & actor)
+/// The mana a cast costs beside the value it wins. Keeping a small pool has campaign value even without an Order.
+double manaPrice(const CGHeroInstance & hero, int cost)
+{
+	return cost * (2LL * cost > hero.getManaAvailable() ? 3.0 : 1.0);
+}
+
+void forecastSpell(Offer & result, const CPlayerBattleCallback & battle, const CGHeroInstance & hero, const CStack & actor,
+	const CSpell & spell, const horizonsCombat::RoundOutlook & outlook)
+{
+	spells::BattleCast cast(&battle, &hero, spells::Mode::HERO, &spell);
+	const auto mechanics = spell.battleMechanics(&cast);
+	const double shown = horizonsCombat::shownStrength(battle, hero, spell);
+	for(const auto & aim : horizonsCombat::spellAims(battle, outlook, hero, spell, *mechanics, shown))
+	{
+		BattleAction action;
+		action.actionType = EActionType::HERO_SPELL;
+		action.side = battle.battleGetMySide();
+		action.spell = spell.getId();
+		if(newHorizonsPurify::enabled(battle.getBattle()->getMagicRules(), spell.getId()))
+		{
+			action.spellPurifyChoices = horizonsCombat::purifyChoices(battle, hero, aim.front().hexValue);
+			cast.setPurifyChoices(action.spellPurifyChoices);
+		}
+		mechanics->setStormOfDaggersTargetCount(static_cast<int32_t>(aim.size()));
+		if(!mechanics->canBeCastAt(aim))
+			continue;
+		const int cost = mechanics->getTargetAwareManaCost(aim);
+		if(cost > hero.getManaAvailable())
+			continue;
+		const double benefit = horizonsCombat::spellForecast({battle, actor, hero, spell, outlook, *mechanics, aim, shown});
+		if(spell.getId() == SpellID(SpellID::FIRE_WALL) && aim.size() > 1)
+		{
+			// The action names one end of the line and its direction.
+			action.spellFireWallDirection = BattleHex::mutualPosition(aim[0].hexValue, aim[1].hexValue);
+			action.setTarget({aim.front()});
+		}
+		else
+			action.setTarget(aim);
+		result.consider(std::move(action), benefit - manaPrice(hero, cost));
+	}
+}
+
+void spellsForHero(Offer & result, const CPlayerBattleCallback & battle, const CGHeroInstance & hero, const CStack & actor,
+	LazyOutlook & outlook)
 {
 	const auto side = battle.battleGetMySide();
 	if(battle.battleCanCastSpell(&hero, spells::Mode::HERO) != ESpellCastProblem::OK)
@@ -320,6 +298,9 @@ void spellsForHero(Offer & result, const CPlayerBattleCallback & battle, const C
 		const auto * spell = registered.get();
 		if(!spell || !spell->isCombat() || !hero.canCastThisSpell(spell))
 			continue;
+		if(result.census && result.census->enabled())
+			result.census->reached(spell->getJsonKey(), spell->canBeCast(&battle, spells::Mode::HERO, &hero)
+				? horizonsCombat::DecisionCensus::LEGAL : horizonsCombat::DecisionCensus::KNOWN);
 		const auto id = spell->getId();
 		const auto & rules = battle.getBattle()->getMagicRules();
 		if(spell->getJsonKey() == newHorizonsShadowGift::SPELL_ID && newHorizonsMagic::shadowGiftEnabled(rules, id))
@@ -340,6 +321,12 @@ void spellsForHero(Offer & result, const CPlayerBattleCallback & battle, const C
 		if(id == SpellID::SLOW && !newHorizonsMagic::hasDistinctMassSlow(rules) && !battle.battleWasTemporalFieldUsed(side)
 			&& hero.hasActivePerk("new-horizons:sorceryMagic", "new-horizons:sorceryMagic.temporalField"))
 			selectedVariant(result, battle, hero, actor, *spell, 0, 0, true);
+		if(horizonsCombat::hasForecast(*spell))
+		{
+			if(hero.getManaAvailable() > 0 && spell->canBeCast(&battle, spells::Mode::HERO, &hero))
+				forecastSpell(result, battle, hero, actor, *spell, outlook.get());
+			continue;
+		}
 		const double weight = durationWeight(*spell);
 		const bool healing = id == SpellID(SpellID::CURE);
 		const bool revive = raisesCreatures(*spell);
@@ -352,9 +339,6 @@ void spellsForHero(Offer & result, const CPlayerBattleCallback & battle, const C
 		const auto types = mechanics->getTargetTypes();
 		if(types.size() != 1 || (types.front() != spells::AimType::CREATURE && types.front() != spells::AimType::NOTHING
 			&& types.front() != spells::AimType::LOCATION))
-			continue;
-		// Choose only single-step casts. Obstacles and sacrifices require dedicated wire choices.
-		if(id == SpellID(SpellID::FIRE_WALL) || id == SpellID(SpellID::LAND_MINE) || id == SpellID(SpellID::QUICKSAND))
 			continue;
 		auto scoreAim = [&](const battle::Target & aim)
 		{
@@ -381,8 +365,7 @@ void spellsForHero(Offer & result, const CPlayerBattleCallback & battle, const C
 						nearest = std::min(nearest, int(BattleHex::getDistance(aim.front().hexValue, enemy->getPosition())));
 				score *= 1.0 + 0.20 / std::max(nearest, 1);
 			}
-			// Keeping a small mana pool has campaign value even when no Order is available.
-			score -= cost * (cost * 2 > hero.getManaAvailable() ? 3.0 : 1.0);
+			score -= manaPrice(hero, cost);
 			BattleAction action;
 			action.actionType = EActionType::HERO_SPELL;
 			action.stackNumber = -1;
@@ -484,24 +467,30 @@ bool horizonsCombat::orderRequired(const CPlayerBattleCallback & battle)
 }
 
 std::optional<BattleAction> horizonsCombat::heroAction(const CPlayerBattleCallback & battle, const CStack & actor,
-	const BattleAction & stackAction, bool useSpells)
+	const BattleAction & stackAction, bool useSpells, DecisionCensus * census)
 {
 	const auto * hero = battle.battleGetMyHero();
 	if(!hero)
 		return std::nullopt;
 	Offer choices;
+	choices.census = census;
+	if(census)
+		census->openHeroPrompt();
 	if(orderRequired(battle))
 		choices.score = -std::numeric_limits<double>::infinity();
-	orders(choices, battle, actor, stackAction);
+	LazyOutlook outlook(battle, actor);
+	orders(choices, battle, actor, stackAction, outlook);
 	if(useSpells && !orderRequired(battle))
-		spellsForHero(choices, battle, *hero, actor);
+		spellsForHero(choices, battle, *hero, actor, outlook);
+	if(census)
+		census->closeHeroPrompt(choices.best ? &*choices.best : nullptr);
 	if(choices.best)
 	{
 		const auto request = consecratedArms::choiceRequest(battle, *choices.best);
 		if(request.prayers && !request.recipients.empty())
 		{
 			choices.best->prayerRecipient = *std::max_element(request.recipients.begin(), request.recipients.end(),
-				[&](auto left, auto right) { return strength(*battle.battleGetUnitByID(left)) < strength(*battle.battleGetUnitByID(right)); });
+				[&](auto left, auto right) { return horizonsCombat::armyValue(*battle.battleGetUnitByID(left)) < horizonsCombat::armyValue(*battle.battleGetUnitByID(right)); });
 			choices.best->prayerChoices.push_back(static_cast<uint8_t>(consecratedArms::Prayer::DAUNTLESS_ASSAULT));
 			if(request.prayers > 1)
 				choices.best->prayerChoices.push_back(static_cast<uint8_t>(consecratedArms::Prayer::STEADFAST_SOUL));
@@ -518,6 +507,7 @@ std::optional<BattleAction> horizonsCombat::orderExcept(const CPlayerBattleCallb
 	Offer choices;
 	choices.score = -std::numeric_limits<double>::infinity();
 	choices.refusedOrders = &refusedOrders;
-	orders(choices, battle, actor, BattleAction::makeDefend(&actor));
+	LazyOutlook outlook(battle, actor);
+	orders(choices, battle, actor, BattleAction::makeDefend(&actor), outlook);
 	return choices.best;
 }

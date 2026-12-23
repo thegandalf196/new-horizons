@@ -124,7 +124,7 @@ protected:
 
 			ASSERT_EQ(selected->requiredRank, requiredRank);
 			const auto choice = static_cast<size_t>(std::distance(offer.begin(), selected));
-			gameHandler->levelUpHero(hero, offer, choice, seed, false);
+			gameHandler->levelUpHero(hero, offer, choice, seed);
 			ASSERT_TRUE(hero->hasActivePerk(std::string(newHorizonsMagic::HAVOC_MAGIC_SKILL),
 				std::string(perkId)));
 			return;
@@ -142,7 +142,7 @@ protected:
 
 		ASSERT_TRUE(hero->getPerkState().canAdvanceSkillNormally(newHorizonsMagic::HAVOC_MAGIC_SKILL,
 			static_cast<int>(MasteryLevel::BASIC)));
-		gameHandler->levelUpHero(hero, skill, false);
+		gameHandler->levelUpHero(hero, skill);
 		ASSERT_EQ(hero->getSecSkillLevel(skill), MasteryLevel::ADVANCED);
 		acceptPerkThroughOffer(hero, mineLayerPerk, mineLayerRequiredRank);
 		ASSERT_TRUE(hero->getPerkState().hasSelection(std::string(newHorizonsMagic::HAVOC_MAGIC_SKILL),
@@ -186,7 +186,7 @@ TEST_F(NewHorizonsMineLayerTest, PyromancerUnlocksLegalAdvancedMineLayerOfferInS
 	EXPECT_TRUE(attackerSideHero->getPerkState().canAdvanceSkillNormally(newHorizonsMagic::HAVOC_MAGIC_SKILL,
 		static_cast<int>(MasteryLevel::BASIC)));
 
-	gameHandler->levelUpHero(attackerSideHero, skill, false);
+	gameHandler->levelUpHero(attackerSideHero, skill);
 	ASSERT_EQ(attackerSideHero->getSecSkillLevel(skill), MasteryLevel::ADVANCED);
 	acceptPerkThroughOffer(attackerSideHero, mineLayerPerk, mineLayerRequiredRank);
 

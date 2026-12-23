@@ -53,6 +53,8 @@ Some notes:
 
 The above code is an example on how to configure logging. It sets the log level to debug globally and the log level of the domain ai to trace. In addition, it tells the console to log debug messages as well with the threshold attribute. Finally, it configures the console so that it logs network trace messages in magenta.
 
+Without this setting `global`, and `network` and every other domain without an entry of its own, log at `debug`, and `rng` at `info`. A trace line for every packet costs a computer turn about a fifth of its time, so ask for it only where it is needed. The game stores the setting only when it differs from the default.
+
 ### Configuration
 
 The following code shows how the logging system can be configured:

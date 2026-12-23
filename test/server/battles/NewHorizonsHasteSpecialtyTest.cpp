@@ -180,7 +180,7 @@ protected:
 			const bool arcaneAim = attackerSideHero->getHeroType()->getJsonKey() == "core:cyra";
 			EXPECT_EQ(selected.name, arcaneAim ? std::string("Arcane Aim") : focus.toSpell()->getNameTranslated());
 			EXPECT_EQ(captured.name, selected.name);
-			EXPECT_NE(captured.description.find("+10 additional percentage points of ranged damage"), std::string::npos);
+			EXPECT_NE(captured.description.find("grants 2 more Ranged Attack"), std::string::npos);
 			EXPECT_EQ(captured.description.find("Arcane Breach"), std::string::npos);
 			EXPECT_EQ(hastePrototype(attackerSideHero), nullptr);
 		}

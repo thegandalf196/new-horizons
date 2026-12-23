@@ -3,18 +3,37 @@
 #include "Reinforcements.h"
 #include "../../lib/entities/hero/HardLeadershipAdmission.h"
 #include "../../lib/entities/hero/NewHorizonsCommandArmy.h"
+#include "../../lib/entities/hero/NewHorizonsLeadership.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
 #include "../../lib/mapObjects/army/CStackInstance.h"
 #include "../../lib/pathfinder/NewHorizonsMarchLeft.h"
 
 namespace horizons
 {
+int64_t commandCapacity(const CGHeroInstance & hero)
+{
+	return newHorizonsHeroes::hardLeadership::active(hero) ? newHorizonsHeroes::leadershipHeroReadout(hero).effectiveLeadership : 0;
+}
+
+bool poolsInto(const CGHeroInstance & donor, const CGHeroInstance & receiver)
+{
+	const auto smaller = commandCapacity(donor);
+	const auto larger = commandCapacity(receiver);
+	if(smaller != larger)
+		return smaller < larger;
+	const auto give = donor.getArmyStrength();
+	const auto take = receiver.getArmyStrength();
+	return give < take || (give == take && donor.id > receiver.id);
+}
+
 std::optional<Delivery> planDelivery(const CArmedInstance & donor, const CGHeroInstance & receiver,
-	int day, std::optional<int> donorMovementOnArrival)
+	int day, std::optional<int> donorMovementOnArrival, Handover purpose)
 {
 	if(donor.getOwner() != receiver.getOwner() || donor.id == receiver.id || !donor.stacksCount()) return {};
 	const auto * courier = dynamic_cast<const CGHeroInstance *>(&donor);
-	if(courier && (courier->getArmyStrength() * 1.5 >= receiver.getArmyStrength() || courier->isGarrisoned()))
+	const bool pooling = purpose == Handover::POOLING && courier;
+	if(courier && (courier->isGarrisoned() || (pooling ? !poolsInto(*courier,receiver)
+		: courier->getArmyStrength() * 1.5 >= receiver.getArmyStrength())))
 		return {};
 	auto incoming = newHorizonsHeroes::commandArmySlots(donor);
 	if(incoming.empty()) return {};
@@ -74,7 +93,7 @@ std::optional<Delivery> planDelivery(const CArmedInstance & donor, const CGHeroI
 		}
 	}
 	if(gain <= 0) return {};
-	if(newHorizonsMarchLeft::appliesTo(receiver))
+	if(!pooling && newHorizonsMarchLeft::appliesTo(receiver))
 	{
 		int movement = receiver.movementPointsRemaining();
 		const auto full = newHorizonsMarchLeft::fullDailyMovement(receiver);

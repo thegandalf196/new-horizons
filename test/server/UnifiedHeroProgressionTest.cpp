@@ -18,7 +18,7 @@
 #include "../../server/processors/HeroPoolProcessor.h"
 #include "../../server/processors/PlayerMessageProcessor.h"
 #include "../../server/processors/TurnOrderProcessor.h"
-#include "../../server/queries/MapQueries.h"
+#include "../HeroLevelUpTestReplies.h"
 #include "../../server/queries/QueriesProcessor.h"
 #include <algorithm>
 #include <numeric>
@@ -108,16 +108,16 @@ protected:
 		server.reset();
 		TinyMapGameTest::TearDown();
 	}
-	std::shared_ptr<CHeroLevelUpDialogQuery> current(PlayerColor player = HUMAN) const
+	std::shared_ptr<OpenHeroChoice> current(PlayerColor player = HUMAN) const
 	{
-		return std::dynamic_pointer_cast<CHeroLevelUpDialogQuery>(handler->queries->topQuery(player));
+		return openLevelUp(*handler, player);
 	}
 	void reply(size_t choice = 0, PlayerColor player = HUMAN)
 	{
 		const auto query = current(player);
 		ASSERT_TRUE(query);
-		ASSERT_TRUE(query->isValidReply(static_cast<int32_t>(choice)));
-		ASSERT_TRUE(handler->queryReply(query->queryID, static_cast<int32_t>(choice), player));
+		ASSERT_TRUE(isValidReply(*handler, *query, static_cast<int32_t>(choice)));
+		ASSERT_TRUE(answerChoice(*handler, query, static_cast<int32_t>(choice)));
 	}
 	void drain(PlayerColor player)
 	{
@@ -168,13 +168,13 @@ TEST_F(UnifiedHeroProgressionTest, ExternalMultiRankGrantOffersOneCompleteTierAt
 		EXPECT_TRUE(query->hlu.perkOnly);
 		ASSERT_EQ(query->hlu.perks.size(), size);
 		EXPECT_EQ(query->hlu.perks.front().requiredRank, rank);
-		EXPECT_EQ(handler->pendingHeroLevelUps.size(), 1u);
-		EXPECT_FALSE(query->isValidReply(-1));
-		EXPECT_FALSE(query->isValidReply(static_cast<int32_t>(size)));
+		EXPECT_EQ(hero->getChoices().count(), 1u);
+		EXPECT_FALSE(isValidReply(*handler, *query, -1));
+		EXPECT_FALSE(isValidReply(*handler, *query, static_cast<int32_t>(size)));
 		ASSERT_NO_FATAL_FAILURE(reply());
 	}
 	EXPECT_FALSE(current());
-	EXPECT_TRUE(handler->pendingHeroLevelUps.empty());
+	EXPECT_TRUE(hero->getChoices().empty());
 	const auto choices = hero->getPerkState().getSelected();
 	handler->changeSecSkill(hero, authority(), 3, ChangeValueMode::ABSOLUTE);
 	EXPECT_EQ(hero->getPerkState().getSelected(), choices);
@@ -187,10 +187,10 @@ TEST_F(UnifiedHeroProgressionTest, AuthoredStartingExperienceResolvesAllLevelsAn
 	EXPECT_EQ(hero->exp, 4600);
 	EXPECT_EQ(hero->level, 5);
 	EXPECT_FALSE(current());
-	EXPECT_TRUE(handler->pendingHeroLevelUps.empty());
+	EXPECT_TRUE(hero->getChoices().empty());
 	EXPECT_TRUE(hero->getPerkState().nextRequiredPerkOffer([&](const std::string & skill)
 		{ return hero->getPerkSkillRank(skill); }).empty());
-	handler->resumeMasteryQueries(HUMAN);
+	handler->resumeHeroProgression(HUMAN);
 	EXPECT_EQ(hero->level, 5);
 	EXPECT_EQ(hero->exp, 4600);
 }
@@ -212,15 +212,14 @@ TEST_F(UnifiedHeroProgressionTest, OrdinarySkillThenPerkIsOneLevelAndStaleReplyC
 	EXPECT_EQ(hero->movementPointsLimit(), oldMovementLimit + 1);
 	EXPECT_EQ(hero->movementPointsRemaining(), oldRemaining);
 	EXPECT_GT(hero->getTreeVersion(), oldTreeVersion);
-	EXPECT_TRUE(handler->pendingHeroLevelUps.at(hero->id).restoredOffer);
-	EXPECT_NO_THROW(handler->validatePendingHeroProgression());
+	EXPECT_NO_THROW(hero->getChoices().validate(hero->level));
 	ASSERT_NO_FATAL_FAILURE(reply());
 	const auto perk = current();
 	ASSERT_TRUE(perk);
 	EXPECT_TRUE(perk->hlu.perkOnly);
 	EXPECT_EQ(hero->level, oldLevel + 1);
 	const auto before = hero->getPerkState().getSelected();
-	EXPECT_FALSE(handler->queryReply(skill->queryID, 0, HUMAN));
+	EXPECT_FALSE(answerChoice(*handler, skill, 0));
 	EXPECT_EQ(hero->getPerkState().getSelected(), before);
 	ASSERT_NO_FATAL_FAILURE(reply());
 	EXPECT_EQ(hero->level, oldLevel + 1);
@@ -236,49 +235,46 @@ TEST_F(UnifiedHeroProgressionTest, PendingOrdinaryOfferRoundtripResumesWithoutRe
 	const auto level = hero->level;
 	const auto qid = handler->QID;
 	CMemorySerializer memory;
-	memory.oser & handler->pendingHeroLevelUps;
-	std::map<ObjectInstanceID, HeroLevelUp> restored;
+	memory.oser & hero->getChoices();
+	HeroChoiceQueue restored;
 	memory.iser & restored;
+	EXPECT_EQ(restored, hero->getChoices());
 	handler.reset();
 	handler = std::make_unique<CGameHandler>(*server, gameState());
 	handler->QID = qid;
-	handler->pendingHeroLevelUps = std::move(restored);
+	hero->accessChoices() = std::move(restored);
 	handler->onAdvInterfaceReady(HUMAN);
 	ASSERT_TRUE(current());
 	EXPECT_EQ(hero->level, level);
 	EXPECT_EQ(current()->hlu.skills, expected.skills);
 	EXPECT_EQ(current()->hlu.optionalRerollAvailable, expected.optionalRerollAvailable);
-	EXPECT_NE(current()->queryID, expected.queryID);
-	EXPECT_TRUE(current()->hlu.restoredOffer);
+	EXPECT_EQ(current()->queryID, expected.queryID);
 	ASSERT_NO_FATAL_FAILURE(drain(HUMAN));
 	EXPECT_EQ(hero->level, level);
 }
 
-TEST_F(UnifiedHeroProgressionTest, PendingPerkRoundtripRetainsExactTierAndPermitsSafeSaveOnly)
+TEST_F(UnifiedHeroProgressionTest, PendingPerkRoundtripRetainsExactTierAndBlocksNothing)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	handler->changeSecSkill(hero, authority(), 2, ChangeValueMode::ABSOLUTE);
 	ASSERT_NO_FATAL_FAILURE(reply()); // Basic selected; Advanced is pending.
 	ASSERT_TRUE(current());
 	const auto expected = current()->hlu.perks;
+	const auto qid = handler->QID;
 	CMemorySerializer memory;
-	memory.oser & handler->pendingHeroLevelUps;
-	std::map<ObjectInstanceID, HeroLevelUp> restored;
+	memory.oser & hero->getChoices();
+	HeroChoiceQueue restored;
 	memory.iser & restored;
+	EXPECT_EQ(restored, hero->getChoices());
 	handler.reset();
 	handler = std::make_unique<CGameHandler>(*server, gameState());
-	handler->pendingHeroLevelUps = std::move(restored);
+	handler->QID = qid;
+	hero->accessChoices() = std::move(restored);
 	handler->onAdvInterfaceReady(HUMAN);
 	ASSERT_TRUE(current());
 	EXPECT_EQ(current()->hlu.perks, expected);
-	SaveGame save;
-	EXPECT_FALSE(current()->blocksPack(&save));
-	EXPECT_NO_THROW(newHorizonsLevelUp::validateNoPendingOptionalOffer(*handler));
-	const auto other = std::make_shared<CGenericQuery>(handler.get(), AI_PLAYER,
-		[](std::optional<int32_t>) {});
-	handler->queries->addQuery(other);
-	EXPECT_TRUE(current()->blocksPack(&save));
-	EXPECT_THROW(newHorizonsLevelUp::validateNoPendingOptionalOffer(*handler), std::runtime_error);
+	const auto open = handler->queries->allQueries();
+	EXPECT_TRUE(open.begin() == open.end()) << "a pending choice blocks no command, a save included";
 }
 
 TEST_F(UnifiedHeroProgressionTest, FullNativeSaveLoadsPendingPerkIntoNewWorldAndGrantsExactlyOnce)
@@ -330,33 +326,33 @@ TEST_F(UnifiedHeroProgressionTest, FullNativeSaveLoadsPendingPerkIntoNewWorldAnd
 	EXPECT_EQ(loadedHero->getPerkState().getSelected(), selected);
 	EXPECT_EQ(loadedHero->getCapabilityRules(), hero->getCapabilityRules());
 	EXPECT_EQ(loadedHero->getPerkState().getRules(), hero->getPerkState().getRules());
-	ASSERT_EQ(loadedHandler->pendingHeroLevelUps.at(hero->id).perks, offer.perks);
+	ASSERT_EQ(loadedHero->getChoices(), hero->getChoices());
 	EXPECT_FALSE(loadedHandler->queries->topQuery(HUMAN));
 	loadedHandler->onAdvInterfaceReady(HUMAN);
-	const auto restored = std::dynamic_pointer_cast<CHeroLevelUpDialogQuery>(loadedHandler->queries->topQuery(HUMAN));
+	const auto restored = openLevelUp(*loadedHandler, HUMAN);
 	ASSERT_TRUE(restored);
 	EXPECT_EQ(restored->hero, loadedHero);
 	EXPECT_EQ(restored->hlu.perks, offer.perks);
-	EXPECT_NE(restored->queryID, offer.queryID);
+	EXPECT_EQ(restored->queryID, offer.queryID) << "the choice is saved with its number";
 	EXPECT_EQ(loadedHero->level, level);
-	EXPECT_FALSE(loadedHandler->queryReply(offer.queryID, 0, HUMAN));
+	EXPECT_FALSE(loadedHandler->queryReply(offer.queryID, 0, HUMAN)) << "no query carries the choice";
 	EXPECT_EQ(loadedHero->getPerkState().getSelected(), selected);
-	ASSERT_TRUE(loadedHandler->queryReply(restored->queryID, 0, HUMAN));
+	ASSERT_TRUE(answerChoice(*loadedHandler, restored, 0));
 	EXPECT_TRUE(loadedHero->getPerkState().hasSelection(AUTHORITY, offer.perks.front().selection.perkId));
 	EXPECT_EQ(loadedHero->getPerkState().getSelected().size(), selected.size() + 1);
-	EXPECT_TRUE(loadedHandler->pendingHeroLevelUps.empty());
+	EXPECT_TRUE(loadedHero->getChoices().empty());
 	EXPECT_FALSE(loadedHandler->queries->topQuery(HUMAN));
-	EXPECT_FALSE(loadedHandler->queryReply(restored->queryID, 0, HUMAN));
-	loadedHandler->resumeMasteryQueries(HUMAN);
+	EXPECT_FALSE(answerChoice(*loadedHandler, restored, 0));
+	loadedHandler->resumeHeroProgression(HUMAN);
 	EXPECT_EQ(loadedHero->getPerkState().getSelected().size(), selected.size() + 1);
 	EXPECT_EQ(loadedHero->level, level);
 	for(size_t index = 0; index < primary.size(); ++index)
 		EXPECT_EQ(loadedHero->getBasePrimarySkillValue(PrimarySkill(index)), primary[index]);
 	EXPECT_EQ(hero->getPerkState().getSelected(), selected); // Original world is isolated.
-	EXPECT_EQ(handler->pendingHeroLevelUps.at(hero->id).perks, offer.perks);
+	EXPECT_EQ(hero->getChoices().current->perks, offer.perks);
 }
 
-TEST_F(UnifiedHeroProgressionTest, ExternalGrantDefersPromptUntilObjectContinuationCompletes)
+TEST_F(UnifiedHeroProgressionTest, ExternalGrantDuringAVisitLeavesTheVisitItsQuery)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	bool completed = false;
@@ -365,16 +361,17 @@ TEST_F(UnifiedHeroProgressionTest, ExternalGrantDefersPromptUntilObjectContinuat
 	handler->queries->addQuery(visit);
 	handler->changeSecSkill(hero, authority(), 1, ChangeValueMode::ABSOLUTE);
 	EXPECT_EQ(handler->queries->topQuery(HUMAN), visit);
-	EXPECT_TRUE(handler->pendingHeroLevelUps.empty());
+	ASSERT_TRUE(current());
+	EXPECT_FALSE(completed);
 	ASSERT_TRUE(handler->queryReply(visit->queryID, 0, HUMAN));
 	EXPECT_TRUE(completed);
-	handler->resumeMasteryQueries(HUMAN);
+	handler->resumeHeroProgression(HUMAN);
 	ASSERT_TRUE(current());
 	EXPECT_TRUE(current()->hlu.perkOnly);
 	ASSERT_NO_FATAL_FAILURE(reply());
 }
 
-TEST_F(UnifiedHeroProgressionTest, AIStartingSkillsUseRealCallbackQueryWithoutHumanReadiness)
+TEST_F(UnifiedHeroProgressionTest, AIStartingSkillsUseTheHerosChoiceWithoutHumanReadiness)
 {
 	completeStartingTiers = true; // Unified profile with both starting Basic perks authored.
 	ASSERT_NO_FATAL_FAILURE(prepare());
@@ -382,7 +379,7 @@ TEST_F(UnifiedHeroProgressionTest, AIStartingSkillsUseRealCallbackQueryWithoutHu
 	ASSERT_NE(aiHero, nullptr);
 	ASSERT_FALSE(gameState()->getPlayerState(AI_PLAYER)->isHuman());
 	// Authored starting tiers are complete and must not prompt on game entry.
-	handler->resumeMasteryQueries(AI_PLAYER);
+	handler->resumeHeroProgression(AI_PLAYER);
 	EXPECT_FALSE(current(AI_PLAYER));
 	EXPECT_TRUE(aiHero->getPerkState().nextRequiredPerkOffer([&](const std::string & skill)
 		{ return aiHero->getPerkSkillRank(skill); }).empty());
@@ -390,12 +387,11 @@ TEST_F(UnifiedHeroProgressionTest, AIStartingSkillsUseRealCallbackQueryWithoutHu
 	const std::string parent = "new-horizons:havocMagic";
 	ASSERT_EQ(aiHero->getPerkSkillRank(parent), MasteryLevel::BASIC);
 	// A legitimate advance of a starting Skill must still use the real AI
-	// callback/query path without waiting for human interface readiness.
+	// choice without waiting for human interface readiness.
 	handler->changeSecSkill(aiHero, SecondarySkill(SecondarySkill::decode(parent)),
 		MasteryLevel::ADVANCED, ChangeValueMode::ABSOLUTE);
 	const auto query = current(AI_PLAYER);
 	ASSERT_TRUE(query);
-	EXPECT_TRUE(query->prompted);
 	EXPECT_TRUE(query->hlu.perkOnly);
 	ASSERT_EQ(query->hlu.perks.size(), newHorizonsHeroes::PERK_ADVANCED_POOL_SIZE);
 	for(const auto & candidate : query->hlu.perks)
@@ -502,7 +498,7 @@ TEST_F(UnifiedHeroProgressionTest, NullPerkRulesFullExpertInteractiveEmptyChoice
 	EXPECT_EQ(hero->level, level + 1);
 	EXPECT_EQ(primaryValues(), grown);
 	EXPECT_EQ(hero->exp, experience);
-	EXPECT_FALSE(handler->queryReply(query->queryID, 0, HUMAN));
+	EXPECT_FALSE(answerChoice(*handler, query, 0));
 	EXPECT_EQ(primaryValues(), grown);
 }
 
@@ -527,7 +523,7 @@ TEST_F(UnifiedHeroProgressionTest, HistoricalDedicatedPerkOfferDoesNotAdvanceLev
 	EXPECT_EQ(hero->level, level);
 	EXPECT_EQ(primaryValues(), primary);
 	EXPECT_EQ(hero->getPerkState().getSelected(), selected);
-	handler->levelUpHero(hero, pool, 0, 0, false);
+	handler->levelUpHero(hero, pool, 0, 0);
 	EXPECT_EQ(hero->getPerkState().getSelected().size(), selected.size() + 1);
 	EXPECT_TRUE(hero->getPerkState().hasSelection(AUTHORITY, pool.front().selection.perkId));
 	EXPECT_EQ(hero->level, level);
@@ -567,34 +563,38 @@ TEST_F(UnifiedHeroProgressionTest, ProdigyCounterAndPendingChoiceRoundtripComple
 	ASSERT_NO_FATAL_FAILURE(reply()); // Basic Learning perk.
 	ASSERT_NO_FATAL_FAILURE(reply()); // Advanced Learning perk.
 	ASSERT_TRUE(current());
-	const auto & expert = current()->hlu.perks;
+	const auto expert = current()->hlu.perks;
 	const auto prodigy = std::find_if(expert.begin(), expert.end(), [](const auto & candidate)
 		{ return candidate.selection.perkId == "new-horizons:learning.prodigy"; });
 	ASSERT_NE(prodigy, expert.end());
 	const auto level = hero->level;
 	ASSERT_NO_FATAL_FAILURE(reply(std::distance(expert.begin(), prodigy)));
 	ASSERT_TRUE(current());
-	EXPECT_EQ(hero->level, level + 1);
-	ASSERT_EQ(handler->pendingProdigyLevels.at(hero->id), 2);
+	EXPECT_EQ(hero->level, level + 3) << "all three levels count at once";
+	EXPECT_FALSE(handler->pendingProdigyLevels.contains(hero->id));
+	EXPECT_EQ(hero->getChoices().count(), 3u);
+	handler->pendingProdigyLevels[hero->id] = 1; // As a save of an earlier format may still hold it.
+	const auto qid = handler->QID;
 	CMemorySerializer memory;
-	memory.oser & handler->pendingHeroLevelUps;
+	memory.oser & hero->getChoices();
 	memory.oser & handler->pendingProdigyLevels;
-	std::map<ObjectInstanceID, HeroLevelUp> restoredOffers;
+	HeroChoiceQueue restoredOffers;
 	std::map<ObjectInstanceID, uint8_t> restoredProdigy;
 	memory.iser & restoredOffers;
 	memory.iser & restoredProdigy;
 	handler.reset();
 	handler = std::make_unique<CGameHandler>(*server, gameState());
-	handler->pendingHeroLevelUps = std::move(restoredOffers);
+	handler->QID = qid;
+	hero->accessChoices() = std::move(restoredOffers);
 	handler->pendingProdigyLevels = std::move(restoredProdigy);
 	handler->validatePendingProdigyLevels();
 	handler->onAdvInterfaceReady(HUMAN);
 	ASSERT_NO_FATAL_FAILURE(drain(HUMAN));
-	EXPECT_EQ(hero->level, level + 3);
+	EXPECT_EQ(hero->level, level + 4);
 	EXPECT_TRUE(handler->pendingProdigyLevels.empty());
-	EXPECT_TRUE(handler->pendingHeroLevelUps.empty());
-	handler->resumeMasteryQueries(HUMAN);
-	EXPECT_EQ(hero->level, level + 3);
+	EXPECT_TRUE(hero->getChoices().empty());
+	handler->resumeHeroProgression(HUMAN);
+	EXPECT_EQ(hero->level, level + 4);
 }
 
 TEST_F(UnifiedHeroProgressionTest, TwoHeroesRetainSeparateMandatoryTierDebtWithoutOverwritingOffers)
@@ -612,7 +612,8 @@ TEST_F(UnifiedHeroProgressionTest, TwoHeroesRetainSeparateMandatoryTierDebtWitho
 	ASSERT_NO_FATAL_FAILURE(reply());
 	ASSERT_TRUE(current());
 	EXPECT_EQ(current()->hero->id, other->id);
-	EXPECT_EQ(handler->pendingHeroLevelUps.size(), 1u);
+	EXPECT_EQ(other->getChoices().count(), 1u);
+	EXPECT_TRUE(hero->getChoices().empty());
 	ASSERT_NO_FATAL_FAILURE(reply());
 	EXPECT_FALSE(current());
 	EXPECT_TRUE(hero->getPerkState().hasPerkForTier(AUTHORITY, 1));
@@ -622,7 +623,7 @@ TEST_F(UnifiedHeroProgressionTest, TwoHeroesRetainSeparateMandatoryTierDebtWitho
 TEST_F(UnifiedHeroProgressionTest, ScriptedTransferPreservesExactOrdinaryOfferAndAppliedLevel)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare(true));
-	handler->resumeMasteryQueries(AI_PLAYER);
+	handler->resumeHeroProgression(AI_PLAYER);
 	ASSERT_NO_FATAL_FAILURE(drain(AI_PLAYER));
 	handler->giveExperience(hero, LIBRARY->heroh->reqExp(hero->level + 1) - hero->exp);
 	const auto previous = current();
@@ -631,8 +632,7 @@ TEST_F(UnifiedHeroProgressionTest, ScriptedTransferPreservesExactOrdinaryOfferAn
 	const auto level = hero->level;
 	handler->setOwner(hero, AI_PLAYER);
 	EXPECT_FALSE(current());
-	EXPECT_EQ(previous->hero, nullptr);
-	EXPECT_FALSE(previous->isValidReply(0));
+	EXPECT_FALSE(isValidReply(*handler, *previous, 0));
 	ASSERT_TRUE(current(AI_PLAYER));
 	EXPECT_EQ(current(AI_PLAYER)->hero, hero);
 	EXPECT_EQ(current(AI_PLAYER)->hlu.skills, expected.skills);
@@ -643,13 +643,13 @@ TEST_F(UnifiedHeroProgressionTest, ScriptedTransferPreservesExactOrdinaryOfferAn
 	EXPECT_EQ(hero->level, level);
 	ASSERT_NO_FATAL_FAILURE(drain(AI_PLAYER));
 	EXPECT_EQ(hero->level, level);
-	EXPECT_TRUE(handler->pendingHeroLevelUps.empty());
+	EXPECT_TRUE(hero->getChoices().empty());
 }
 
-TEST_F(UnifiedHeroProgressionTest, CoveredMandatoryQueryTransfersWithoutExecutingUnrelatedContinuation)
+TEST_F(UnifiedHeroProgressionTest, MandatoryChoiceTransfersWithoutExecutingUnrelatedContinuation)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare(true));
-	handler->resumeMasteryQueries(AI_PLAYER);
+	handler->resumeHeroProgression(AI_PLAYER);
 	ASSERT_NO_FATAL_FAILURE(drain(AI_PLAYER));
 	handler->changeSecSkill(hero, authority(), 1, ChangeValueMode::ABSOLUTE);
 	const auto previous = current();
@@ -662,8 +662,7 @@ TEST_F(UnifiedHeroProgressionTest, CoveredMandatoryQueryTransfersWithoutExecutin
 	handler->setOwner(hero, AI_PLAYER);
 	EXPECT_EQ(handler->queries->topQuery(HUMAN), cover);
 	EXPECT_FALSE(continued);
-	EXPECT_EQ(previous->hero, nullptr);
-	EXPECT_FALSE(handler->queries->getQuery(previous->queryID));
+	EXPECT_FALSE(isValidReply(*handler, *previous, 0));
 	ASSERT_TRUE(current(AI_PLAYER));
 	EXPECT_EQ(current(AI_PLAYER)->hlu.perks, pool);
 	ASSERT_NO_FATAL_FAILURE(reply(0, AI_PLAYER));
@@ -682,22 +681,20 @@ TEST_F(UnifiedHeroProgressionTest, ScriptedRemovalErasesOnlyRemovedHeroAndResume
 	const auto previous = current();
 	ASSERT_TRUE(previous);
 	const auto removedId = hero->id;
+	const auto late = choiceReply(*previous, 0);
 	handler->changeSecSkill(other, authority(), 1, ChangeValueMode::ABSOLUTE);
 	ASSERT_TRUE(handler->removeObject(hero, HUMAN));
 	hero = nullptr;
 	EXPECT_FALSE(gameState()->getHero(removedId));
-	EXPECT_EQ(previous->hero, nullptr);
-	EXPECT_FALSE(previous->isValidReply(0));
-	EXPECT_FALSE(handler->pendingHeroLevelUps.contains(removedId));
 	ASSERT_TRUE(current());
 	EXPECT_EQ(current()->hero, other);
-	EXPECT_FALSE(handler->queryReply(previous->queryID, 0, HUMAN));
+	EXPECT_FALSE(handler->heroChoiceReply(late));
 	ASSERT_NO_FATAL_FAILURE(reply());
 	EXPECT_TRUE(other->getPerkState().hasPerkForTier(AUTHORITY, 1));
-	EXPECT_TRUE(handler->pendingHeroLevelUps.empty());
+	EXPECT_TRUE(other->getChoices().empty());
 }
 
-TEST_F(UnifiedHeroProgressionTest, TransferToNeutralCompletesPendingChoiceWithoutRepeatingLevelGrowth)
+TEST_F(UnifiedHeroProgressionTest, TransferToNeutralKeepsPendingChoiceWithoutRepeatingLevelGrowth)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare(true));
 	handler->giveExperience(hero, LIBRARY->heroh->reqExp(hero->level + 1) - hero->exp);
@@ -707,8 +704,11 @@ TEST_F(UnifiedHeroProgressionTest, TransferToNeutralCompletesPendingChoiceWithou
 	handler->setOwner(hero, PlayerColor::NEUTRAL);
 	EXPECT_EQ(hero->level, level);
 	EXPECT_FALSE(current());
-	EXPECT_EQ(previous->hero, nullptr);
-	EXPECT_TRUE(handler->pendingHeroLevelUps.empty());
-	EXPECT_TRUE(hero->getPerkState().nextRequiredPerkOffer([&](const std::string & skill)
-		{ return hero->getPerkSkillRank(skill); }).empty());
+	EXPECT_EQ(hero->getChoices().count(), 1u);
+	EXPECT_FALSE(answerChoice(*handler, previous, 0)) << "nobody owns the hero";
+	handler->setOwner(hero, HUMAN);
+	ASSERT_TRUE(current());
+	EXPECT_NE(current()->queryID, previous->queryID);
+	EXPECT_EQ(current()->hlu.skills, previous->hlu.skills);
+	EXPECT_EQ(hero->level, level);
 }

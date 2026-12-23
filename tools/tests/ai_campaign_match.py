@@ -104,7 +104,7 @@ def run(args):
         "default": {"mods": ["vcmi", "core", "new-horizons"], "settings": {}}}}))
     (config / "settings.json").write_text(json.dumps({"server": {"seed": args.seed}, "logging": {
         "console": {"threshold": "debug", "coloredOutputEnabled": False},
-        "loggers": [{"domain": "global", "level": "debug"}, {"domain": "ai", "level": "debug" if args.trace else "info"},
+        "loggers": [{"domain": "global", "level": "trace" if args.trace else "debug"}, {"domain": "ai", "level": "trace" if args.trace else "info"},
                     {"domain": "network", "level": "trace" if args.trace else "debug"}, {"domain": "bonus", "level": "info"}]}}))
     cache = (args.cache or out / "cache").resolve()
     cache.mkdir(parents=True, exist_ok=True)

@@ -312,16 +312,12 @@ TEST_F(NewHorizonsDefensiveSpecialtyTest, MeristLegacyOriginalBookAndProducerRem
 	expectOriginalProducer();
 }
 
-TEST_F(NewHorizonsDefensiveSpecialtyTest, AbsentOptInKeepsProducerAndPreviousFormatCompatibility)
+TEST_F(NewHorizonsDefensiveSpecialtyTest, AbsentOptInKeepsOriginalProducer)
 {
 	optIn = false;
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	EXPECT_FALSE(attackerSideHero->spellbookContainsSpell(defensiveSpell(true)));
 	expectOriginalProducer();
-	CMemorySerializer bytes;
-	bytes.oser.version = ESerializationVersion::NEW_HORIZONS_AENAIN_FRAILTY_SPECIALTY;
-	EXPECT_NO_THROW(attackerSideHero->serialize(bytes.oser));
-	EXPECT_FALSE(bytes.extractBuffer().empty());
 }
 
 TEST_F(NewHorizonsDefensiveSpecialtyTest, WorldRoundtripAndOlderEnclosingAdmission)

@@ -162,7 +162,7 @@ protected:
 			});
 			if(found == offers.end())
 				continue;
-			handler.levelUpHero(teacher, offers, std::distance(offers.begin(), found), seed, false);
+			handler.levelUpHero(teacher, offers, std::distance(offers.begin(), found), seed);
 			ASSERT_TRUE(teacher->hasActivePerk(learningId, id));
 			return;
 		}
@@ -198,12 +198,15 @@ protected:
 		handler.onAdvInterfaceReady(PlayerColor(0));
 		for(int n = 0; n < 32; ++n)
 		{
+			if(!hasOpenQuestion(handler, PlayerColor(0))) return;
+			if(openChoice(handler, PlayerColor(0)))
+			{
+				ASSERT_TRUE(answerOrdinaryLevelUp(handler, PlayerColor(0)));
+				continue;
+			}
 			const auto query = handler.queries->topQuery(PlayerColor(0));
-			if(!query) return;
-			const auto levelUp = std::dynamic_pointer_cast<CHeroLevelUpDialogQuery>(query);
-			ASSERT_TRUE(levelUp || std::dynamic_pointer_cast<CGarrisonDialogQuery>(query));
-			const auto reply = levelUp ? ordinaryLevelUpReply(*levelUp, *gameState()) : std::optional<int32_t>(0);
-			ASSERT_TRUE(reply && handler.queryReply(query->queryID, *reply, PlayerColor(0)));
+			ASSERT_TRUE(std::dynamic_pointer_cast<CGarrisonDialogQuery>(query));
+			ASSERT_TRUE(handler.queryReply(query->queryID, 0, PlayerColor(0)));
 		}
 		FAIL() << "Bounded current Mentor query settlement exceeded";
 	}
@@ -213,7 +216,7 @@ protected:
 
 TEST_F(NewHorizonsLearningMasterTeacherTest, ExpertLearningWithMentorAwardsOnlyOneRecipientAndRenewsNextWeek)
 {
-	// Persistent progression waits for exchange closure. This checks the older nested query.
+	// The older rules gain the level inside the exchange. Its choice waits on the hero.
 	immediateLevelUp = true;
 	startGame();
 	GameHandlerTestServer server(gameState(), PlayerColor(0));
@@ -228,15 +231,15 @@ TEST_F(NewHorizonsLearningMasterTeacherTest, ExpertLearningWithMentorAwardsOnlyO
 	EXPECT_EQ(recipients[0]->exp - firstBefore, expected);
 	EXPECT_EQ(teacher->level, levelAtMeeting);
 	EXPECT_EQ(teacher->getNewHorizonsLearningMentorRecipients(), (Recipients{recipients[0]->id, ObjectInstanceID::NONE}));
-	ASSERT_NE(std::dynamic_pointer_cast<CHeroLevelUpDialogQuery>(handler.queries->topQuery(PlayerColor(0))), nullptr);
-	bool exchangeBelowLevelUp = false;
+	ASSERT_NE(openLevelUp(handler, PlayerColor(0)), nullptr);
+	bool exchangeStaysOpen = false;
 	for(const auto & query : handler.queries->allQueries())
 	{
 		const auto exchange = std::dynamic_pointer_cast<CGarrisonDialogQuery>(query);
 		if(exchange && exchange->exchangingArmies[0] == teacher && exchange->exchangingArmies[1] == recipients[0])
-			exchangeBelowLevelUp = true;
+			exchangeStaysOpen = true;
 	}
-	EXPECT_TRUE(exchangeBelowLevelUp);
+	EXPECT_TRUE(exchangeStaysOpen);
 	const auto firstAfter = recipients[0]->exp;
 	handler.heroExchange(teacher->id, recipients[0]->id);
 	EXPECT_EQ(recipients[0]->exp, firstAfter);

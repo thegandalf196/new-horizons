@@ -49,7 +49,7 @@ bool singleTargetSpell(const spells::Mechanics & mechanics)
 
 bool empoweredDamage(const spells::Mechanics & mechanics)
 {
-	if(!mechanics.isGenuineHeroCast() || mechanics.isRunicReflectionShare()
+	if(!mechanics.isGenuineHeroCast()
 		|| !nativeRules::hasMetamagicPerk(mechanics.getHeroCaster(), nativeRules::MetamagicPerk::EmpoweredSpells)) return false;
 	const auto * spell = mechanics.getSpell();
 	return spell && spell->isDamage() && spell->isMagical() && singleTargetSpell(mechanics);
@@ -57,7 +57,7 @@ bool empoweredDamage(const spells::Mechanics & mechanics)
 
 int debuffRetryChance(const spells::Mechanics & mechanics)
 {
-	if(!mechanics.isGenuineHeroCast() || mechanics.isRunicReflectionShare()) return 0;
+	if(!mechanics.isGenuineHeroCast()) return 0;
 	const auto * hero = mechanics.getHeroCaster();
 	const auto * policy = nativeRules::metamagicRules(hero);
 	const int chance = policy ? policy->debuffRetryPercent(nativeRules::metamagicSkillRank(hero)) : 0;
@@ -122,7 +122,6 @@ bool halvedByPreciseCasting(const spells::Mechanics & mechanics, const battle::U
 	const auto * hero = mechanics.getHeroCaster();
 	const auto * spell = mechanics.getSpell();
 	return hero && spell && !spell->isCreatureAbility() && mechanics.isGenuineHeroCast()
-		&& !mechanics.isRunicReflectionShare()
 		&& mechanics.battle()->battleGetOwner(&recipient) != mechanics.battle()->sideToPlayer(mechanics.getEffectCasterSide())
 		&& newHorizonsHeroes::usesResistancePreciseCasting(hero->getPerkState().getRules())
 		&& hero->hasActivePerk(std::string(newHorizonsMagic::SPELLCRAFT_SKILL),
@@ -205,7 +204,7 @@ int friendlyDamagePercent(const spells::Mechanics & mechanics)
 	const auto * spell = dynamic_cast<const CSpell *>(mechanics.getSpell());
 	const auto * hero = mechanics.getHeroCaster();
 	if(!spell || !spell->isMagical()) return 100;
-	if(mechanics.isGenuineHeroCast() && hero && !mechanics.isRunicReflectionShare())
+	if(mechanics.isGenuineHeroCast() && hero)
 	{
 		if(nativeRules::hasMetamagicPerk(hero, nativeRules::MetamagicPerk::SpellSculpting)) return 0;
 		const auto * rules = nativeRules::metamagicRules(hero);

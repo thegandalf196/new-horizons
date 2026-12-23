@@ -272,11 +272,6 @@ TEST_F(TransfigureMatterPerkTest, SchoolRankScalesOnlySpellPowerTermAndPreviewMa
 	EXPECT_TRUE(battle()->obstacles.empty());
 }
 
-TEST_F(TransfigureMatterPerkTest, VersionOneSnapshotKeepsBasePowerTerm)
-{
-	expectLegacyMagicRulesKeepBasePowerTerm(newHorizonsMagic::RULESET_VERSION);
-}
-
 TEST_F(TransfigureMatterPerkTest, VersionTwoSnapshotKeepsBasePowerTerm)
 {
 	expectLegacyMagicRulesKeepBasePowerTerm(newHorizonsMagic::DIRECT_DAMAGE_RULESET_VERSION);

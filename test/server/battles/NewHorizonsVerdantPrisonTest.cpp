@@ -444,17 +444,16 @@ TEST_F(NewHorizonsVerdantPrisonTest, SavedV2RejectsBeforeManaOrHeroAction)
 	ASSERT_TRUE(castHaste()) << "A saved-v2 rejection must preserve the Hero Action";
 }
 
-TEST_F(NewHorizonsVerdantPrisonTest, FullMagicResistanceRejectsBeforeResourcesOrSummoning)
+TEST_F(NewHorizonsVerdantPrisonTest, MagicResistanceDoesNotStopThePrison)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	enemy->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT,
 		BonusType::MAGIC_RESISTANCE, BonusSource::OTHER, 100, BonusSourceID()));
 	const auto manaBefore = attackerSideHero->getManaAvailable();
-	EXPECT_FALSE(castAtUnit(enemy))
-		<< "Normal target receptivity rejects 100% spell resistance before a cast is accepted";
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBefore);
-	EXPECT_TRUE(temporaryGuards().empty())
-		<< "A fully resistant target must not be transformed into a ring-only summon target";
+	EXPECT_TRUE(castAtUnit(enemy))
+		<< "Magic Resistance weakens damage and effects; it never refuses a spell";
+	EXPECT_LT(attackerSideHero->getManaAvailable(), manaBefore);
+	EXPECT_FALSE(temporaryGuards().empty());
 }
 
 TEST_F(NewHorizonsVerdantPrisonTest, MagicMirrorRedirectsTheAnchorToTheCasterSide)

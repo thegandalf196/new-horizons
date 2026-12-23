@@ -12,13 +12,13 @@
 
 class CBattleInfoCallback;
 class CSpell;
-class JsonNode;
 
 namespace spells
 {
 /// Build, but do not apply, the side's first qualifying actual-damage claim.
-/// Call before publishing injuries, so nested echoes observe the selected cast.
+/// Only a direct hero cast claims: call it with that cast's token, before
+/// publishing its injuries.
 DLL_LINKAGE std::optional<SetOverwhelmingFormulaState> overwhelmingFormulaClaim(
 	const CBattleInfoCallback & battle, const CSpell * spell,
-	const JsonNode & captured, const std::vector<BattleStackAttacked> & hits);
+	BattleSide casterSide, uint64_t castToken, const std::vector<BattleStackAttacked> & hits);
 }

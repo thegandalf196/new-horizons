@@ -15,6 +15,13 @@ struct Draft
 	std::string buildInfo;
 	// Only explicitly reviewed, consented text belongs here; never a log path.
 	std::string reviewedLog = {};
+	// Crash named by the previous session's own record ("access violation in
+	// NH_Client.exe+0x1a2b"); empty when the cause is unknown.
+	std::string crashSummary = {};
+	// Sanitized facts about the game: map, date, rules, screen, recent actions.
+	std::string context = {};
+	// Local files the reporter was asked to attach; names only, never a path.
+	std::string attachmentNote = {};
 };
 
 // Contains reviewed report text, including the optional user-approved log.

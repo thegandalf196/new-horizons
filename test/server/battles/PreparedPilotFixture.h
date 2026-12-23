@@ -1,6 +1,7 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #pragma once
 #include "HeroCommandFixture.h"
+#include "../../hero/NewHorizonsHeroRulesFixture.h"
 #include "FullGameSnapshotTypes.h"
 #include "../../../lib/nativeRules/PreparedPilotRules.h"
 #include "../../../lib/CSkillHandler.h"
@@ -13,6 +14,7 @@ class PreparedPilotFixture : public HeroCommandFixture
 protected:
 	bool authored = true;
 	bool customValues = false;
+	bool startedWithSkillGrowth = false;
 	std::string heroName = "core:fiona";
 	std::string creatureName = "core:hellHound";
 	void mapLoaded(CMap * map) override
@@ -43,6 +45,7 @@ protected:
 			}
 			heroes["additionalSpecialties"]["preparedCreatureSpecialties"]["heroes"]["core:fiona"]["mechanics"]["operations"].Vector()[0]["value"].Integer() = 13;
 		}
+		if(startedWithSkillGrowth) captureEarlierSkillGrowth(heroes);
 		perks.setOverrideFlag(true);
 		heroes.setOverrideFlag(true);
 		map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS, perks);

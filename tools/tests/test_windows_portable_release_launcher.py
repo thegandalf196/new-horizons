@@ -202,6 +202,80 @@ $selected=(Select-NHPortableRelease $env:TEST_RUNTIME $false).runtime
         self.assertTrue(Path(report['resolved']).samefile(self.original))
         self.assertFalse(self.selector.exists())
 
+    def select_track(self, version, digest, name):
+        runtime = self.store / 'r' / digest[:24] / 'runtime'
+        self.make_runtime(runtime, version)
+        (self.store / name).write_text(json.dumps({'format': 1, 'version': version, 'sha256': digest}))
+        return runtime
+
+    # Self-tests are replaced: TEST_FAILING names the versions whose test fails.
+    CROSS_TRACK = r'''
+$script:tested=@()
+function Test-NHLauncherSelfTest([string]$Runtime, [int]$Wait, [string]$Mode) {
+    $version = Get-NHProductVersionText $Runtime
+    $script:tested += $Mode + ' ' + $version
+    return -not (@($env:TEST_FAILING -split ',') -ccontains $version)
+}
+$newer=Get-NHNewerLauncher $env:TEST_RUNTIME
+$tested=$script:tested
+$accepted=@(foreach ($path in @($env:TEST_STABLE, $env:TEST_BETA)) {
+    if ($path) { -not (Test-Rejected { Resolve-NHLauncherOriginal $path $env:TEST_RUNTIME }) }
+})
+$again=$null
+if ($newer) { $again=Get-NHNewerLauncher $env:TEST_RUNTIME ([IO.Path]::GetDirectoryName($newer)) }
+[ordered]@{newer=$newer;tested=@($tested);accepted=@($accepted);again=$again} | ConvertTo-Json -Compress
+'''
+
+    def cross_track(self, stable=None, beta=None, failing=''):
+        return self.run_tracks(self.CROSS_TRACK, TEST_STABLE=str(stable or ''), TEST_BETA=str(beta or ''),
+                               TEST_FAILING=failing)
+
+    def assert_entry(self, entry, runtime):
+        self.assertIsNotNone(entry)
+        self.assertTrue(Path(entry).samefile(runtime / 'Start-New-Horizons.ps1'))
+
+    def test_beta_package_hands_over_to_a_newer_stable_launcher(self):
+        self.make_beta_original('0.94.0-beta.19')
+        beta = self.select_track('0.94.0-beta.26', 'b' * 64, 'beta.json')
+        stable = self.select_track('0.94.3', 'c' * 64, 'current.json')
+        report = self.cross_track(stable, beta)
+        self.assert_entry(report['newer'], stable)
+        self.assertEqual(report['tested'], ['OtherTrackSelfTest 0.94.3'])
+        self.assertEqual(report['accepted'], [True, True])
+        self.assertIsNone(report['again'])
+        # A stable launcher that fails its self-test leaves the newer beta one.
+        report = self.cross_track(stable, beta, '0.94.3')
+        self.assert_entry(report['newer'], beta)
+        # Asked again from the beta launcher, the failing stable one is tried once more and refused.
+        self.assertEqual(report['tested'], ['OtherTrackSelfTest 0.94.3', 'SelfTest 0.94.0-beta.26',
+                                            'OtherTrackSelfTest 0.94.3'])
+        self.assertIsNone(report['again'])
+        self.assertIsNone(self.cross_track(stable, beta, '0.94.3,0.94.0-beta.26')['newer'])
+
+    def test_stable_package_hands_over_only_to_a_newer_beta_launcher(self):
+        (self.original / 'config/newHorizonsVersion.json').write_text(json.dumps({'version': '0.94.3'}))
+        older = self.select_track('0.94.0-beta.26', 'b' * 64, 'beta.json')
+        report = self.cross_track(beta=older)
+        self.assertIsNone(report['newer'])
+        self.assertEqual(report['tested'], [])
+        newer = self.select_track('0.95.0-beta.1', 'd' * 64, 'beta.json')
+        report = self.cross_track(beta=newer)
+        self.assert_entry(report['newer'], newer)
+        # The replaced selection is no longer accepted.
+        self.assertEqual(self.cross_track(beta=older)['accepted'], [False])
+
+    def test_tampered_other_track_selection_keeps_this_launcher(self):
+        self.make_beta_original('0.94.0-beta.19')
+        stable = self.select_track('0.94.3', 'c' * 64, 'current.json')
+        for selection in ({'format': 1, 'version': '0.94.4', 'sha256': 'c' * 64},
+                          {'format': 1, 'version': '0.94.3', 'sha256': '../' + 'c' * 61}, 'text'):
+            with self.subTest(selection=selection):
+                self.selector.write_text(json.dumps(selection))
+                report = self.cross_track(stable)
+                self.assertIsNone(report['newer'])
+                self.assertEqual(report['tested'], [])
+                self.assertEqual(report['accepted'], [False])
+
     @unittest.skipUnless(WINDOWS_POWERSHELL, 'The launcher self-test child is Windows PowerShell 5.1')
     def test_launcher_hands_over_to_the_selected_stable_launcher_after_its_self_test(self):
         hand_over = "$newer = Get-NHNewerLauncher $env:TEST_RUNTIME; ConvertTo-Json -InputObject @{newer=$newer} -Compress"

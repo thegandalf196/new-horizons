@@ -675,6 +675,14 @@ void ApplyClientNetPackVisitor::visitHeroLevelUp(HeroLevelUp & pack)
 {
 	const CGHeroInstance * hero = cl.gameInfo().getHero(pack.heroId);
 	assert(hero);
+	if(!pack.queryID.hasValue())
+		return;
+	if(pack.replacesQueryID == QueryID::NONE || pack.restoredOffer)
+	{
+		callOnlyThatInterface(cl, pack.player, &CGameInterface::heroChoicePending, hero);
+		return;
+	}
+	// Another card in the window that is open, or in the controller's record of the offer.
 	if(newHorizonsHeroes::usesFourOfferProgression(hero->getPerkState().getRules()))
 	{
 		callOnlyThatInterface(cl, pack.player, &CGameInterface::heroGotFourOfferLevel, hero, pack.primskill, pack.fourOffers,
@@ -689,10 +697,8 @@ void ApplyClientNetPackVisitor::visitCommanderLevelUp(CommanderLevelUp & pack)
 {
 	const CGHeroInstance * hero = cl.gameInfo().getHero(pack.heroId);
 	assert(hero);
-	const auto & commander = hero->getCommander();
-	assert(commander);
-	assert(commander->getArmy()); //is it possible for Commander to exist beyond armed instance?
-	callOnlyThatInterface(cl, pack.player, &CGameInterface::commanderGotLevel, commander, pack.skills, pack.queryID);
+	if(pack.queryID.hasValue())
+		callOnlyThatInterface(cl, pack.player, &CGameInterface::heroChoicePending, hero);
 }
 
 void ApplyClientNetPackVisitor::visitBlockingDialog(BlockingDialog & pack)
@@ -815,6 +821,15 @@ void ApplyFirstClientNetPackVisitor::visitBattleResult(BattleResult & pack)
 		{
 			const auto winner = pack.winner == BattleSide::NONE ? std::string("draw") : battle->getSide(pack.winner).color.toString();
 			logNetwork->debug("Battle %d at %s ended with winner %s", pack.battleID.getNum(), battle->tile.toString(), winner);
+			// Who fought whom: lets a log reader tell a neutral guard from a hero or a town, and how a hero was lost.
+			for(const auto side : {BattleSide::ATTACKER, BattleSide::DEFENDER})
+			{
+				const auto * army = battle->getSideArmy(side);
+				const auto * hero = battle->getSideHero(side);
+				logNetwork->debug("Battle %d side %d owner %s object kind %d hero %d result %d", pack.battleID.getNum(),
+					static_cast<int>(side), battle->getSide(side).color.toString(), army ? army->ID.getNum() : -1,
+					hero ? hero->id.getNum() : -1, static_cast<int>(pack.result));
+			}
 			if(gs.getMap().battleOnly)
 			{
 				for(const auto * unit : battle->battleGetAllUnits(false))

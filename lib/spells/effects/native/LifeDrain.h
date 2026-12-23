@@ -7,7 +7,6 @@ namespace spells::effects::native
 class DLL_LINKAGE LifeDrain final : public Damage
 {
 public:
-	ResistanceShareKind resistanceShareKind() const override { return ResistanceShareKind::LifeDrain; }
 	void adjustTargetTypes(std::vector<TargetType> &, const Mechanics *) const override;
 	bool applicableGeneral(Problem &, const Mechanics *) const override;
 	bool applicableTarget(Problem &, const Mechanics *, const Target &) const override;

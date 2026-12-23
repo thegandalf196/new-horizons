@@ -132,12 +132,22 @@ TEST_F(NewHorizonsSorceryEffects, FocusConsumesHardChargesAndRemovesOnlyItsOwnBu
 	}
 }
 
-TEST_F(NewHorizonsSorceryEffects, NativeFocusRecastEmitsOneReplacementWithExactlyThreeCharges)
+TEST_F(NewHorizonsSorceryEffects, FocusRecastReplacesTheWholeEnchantmentOnce)
 {
 	auto & target = unit();
-	auto previous = newHorizonsFocusMagic::enchantment(target, focus);
-	previous[0].val = 1;
+	// Rank 1 turns a melee creature into a Magic Shot shooter: Ranged Attack, ammunition, the shot itself,
+	// its Range and the Magic Shot.
+	const auto previous = newHorizonsFocusMagic::magicShotEnchantment(target, focus, 1);
+	ASSERT_EQ(previous.size(), 5);
 	add(target, previous);
+	EXPECT_CALL(target, isShooter()).WillRepeatedly(Return(true));
+	EXPECT_CALL(target, unitBaseAmount()).WillRepeatedly(Return(1));
+	EXPECT_CALL(target, acquireState()).WillRepeatedly(Invoke([&]
+	{
+		auto state = std::make_shared<::battle::CUnitStateDetached>(&target, &target);
+		state->localInit(&environment);
+		return state;
+	}));
 	subject = nativeSpells::createFocusEnchantmentEffect("spells/focusMagicEnchantment");
 	ASSERT_TRUE(subject);
 	subject->init(JsonNode());
@@ -145,14 +155,13 @@ TEST_F(NewHorizonsSorceryEffects, NativeFocusRecastEmitsOneReplacementWithExactl
 	EXPECT_CALL(mechanicsMock, isNegativeSpell()).WillRepeatedly(Return(false));
 	EXPECT_CALL(mechanicsMock, isReceptive(&target)).WillRepeatedly(Return(true));
 	EXPECT_CALL(mechanicsMock, getSpellId()).WillRepeatedly(Return(focus));
+	EXPECT_CALL(mechanicsMock, getEffectLevel()).WillRepeatedly(Return(1));
 	EXPECT_CALL(serverMock, apply(Matcher<SetStackEffect &>(_))).WillOnce(Invoke([&](SetStackEffect & packet)
 	{
 		ASSERT_EQ(packet.toRemove.size(), 1);
-		EXPECT_EQ(packet.toRemove[0].second.size(), 2);
+		EXPECT_THAT(packet.toRemove[0].second, UnorderedElementsAreArray(previous)) << "The old records go, whatever their order";
 		ASSERT_EQ(packet.toAdd.size(), 1);
-		ASSERT_EQ(packet.toAdd[0].second.size(), 2);
-		EXPECT_EQ(packet.toAdd[0].second[0].val, 3);
-		EXPECT_EQ(packet.toAdd[0].second[1].type, BonusType::SHOOTER);
+		EXPECT_EQ(packet.toAdd[0].second, previous);
 	}));
 	subject->apply(&serverMock, &mechanicsMock, {::battle::Destination(&target)});
 }

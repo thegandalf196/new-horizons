@@ -160,7 +160,7 @@ protected:
 				if(offers[choice].selection.skillId == BLOODRAGE_SKILL
 					&& offers[choice].selection.perkId == RAGE_THROUGH_PAIN)
 				{
-					gameHandler->levelUpHero(hero, offers, choice, seed, false);
+					gameHandler->levelUpHero(hero, offers, choice, seed);
 					ASSERT_TRUE(hero->hasActivePerk(std::string(BLOODRAGE_SKILL), std::string(RAGE_THROUGH_PAIN)));
 					return;
 				}

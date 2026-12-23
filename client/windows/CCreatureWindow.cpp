@@ -356,6 +356,15 @@ CStackWindow::ButtonsSection::ButtonsSection(CStackWindow * owner, int yOffset)
 		parent->switchButtons[parent->activeTab]->disable();
 	}
 
+	if(parent->info->levelupInfo)
+	{
+		exit = std::make_shared<CButton>(Point(heroChoiceButtons::confirmX(pos.w), 8), AnimationPath::builtin("IOKAY"),
+			LIBRARY->generaltexth->zelp[447], [this](){ parent->submitSelection(); }, EShortcut::GLOBAL_ACCEPT);
+		later = std::make_shared<CButton>(Point(heroChoiceButtons::laterX(pos.w), 8), AnimationPath::builtin("ICANCEL"),
+			CButton::tooltip(GAME->translator().translate("new-horizons.heroChoice.later"), GAME->translator().translate("new-horizons.heroChoice.later.help")),
+			[this](){ parent->postponeChoice(); }, EShortcut::GLOBAL_CANCEL);
+		return;
+	}
 	exit = std::make_shared<CButton>(Point(382, 5), AnimationPath::builtin("hsbtns.def"), LIBRARY->generaltexth->zelp[447], [this](){ parent->submitSelection(); }, EShortcut::GLOBAL_RETURN);
 }
 
@@ -726,6 +735,12 @@ void CStackWindow::init()
 
 	background->pos = pos;
 	addUsedEvents(KEYBOARD);
+}
+
+void CStackWindow::postponeChoice()
+{
+	if(choice.hasValue() && !selectionSubmitted)
+		GAME->interface()->postponeHeroChoice(choice);
 }
 
 void CStackWindow::keyPressed(EShortcut key)

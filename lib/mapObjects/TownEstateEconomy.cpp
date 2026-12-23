@@ -156,7 +156,7 @@ ResourceSet accumulateTownIncome(const CGTownInstance & town, std::vector<TownIn
 	if(!town.getOwner().isValidPlayer())
 		return ret;
 
-	if(const auto specialty = newHorizonsTowns::specialization(town))
+	if(const auto specialty = newHorizonsTowns::specializationRule(town))
 	{
 		if(const int amount = specialty->activeDailyResource(); amount > 0)
 		{
@@ -227,7 +227,7 @@ int CGTownInstance::getMarketEfficiency() const
 	{
 		if(!ownedTown || !ownedTown->hasBuiltResourceMarketplace())
 			continue;
-		if(const auto specialty = newHorizonsTowns::specialization(*ownedTown);
+		if(const auto specialty = newHorizonsTowns::specializationRule(*ownedTown);
 			specialty && specialty->marketplaceCount > 0)
 			marketCount += specialty->marketplaceCount;
 	}
@@ -253,7 +253,7 @@ TResources CGTownInstance::getBuildingCost(const BuildingID & buildingID) const
 			newHorizonsEstates::townHasPerk(*this, "new-horizons:estates.architect"));
 		cost = newHorizonsGovernors::applyQuarryConstructionDiscount(*this, std::move(cost));
 		cost = newHorizonsGovernors::applyForestryConstructionDiscount(*this, std::move(cost));
-		if(const auto specialty = newHorizonsTowns::specialization(*this);
+		if(const auto specialty = newHorizonsTowns::specializationRule(*this);
 			specialty && specialty->constructionDiscountPercent > 0 && cost[EGameResID::GOLD] > 0)
 		{
 			const int remaining = std::max(0, 100 - specialty->constructionDiscountPercent);

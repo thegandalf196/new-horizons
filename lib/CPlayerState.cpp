@@ -54,7 +54,7 @@ int IGameInfoCallback::getHeroRecruitmentGoldCost(PlayerColor player, const CGTo
 	int cost = state && state->firstTavernHireAvailable
 		? GameConstants::FIRST_HERO_GOLD_COST : GameConstants::HERO_GOLD_COST;
 	if(town)
-		if(const auto specialty = newHorizonsTowns::specialization(*town);
+		if(const auto specialty = newHorizonsTowns::specializationRule(*town);
 			specialty && specialty->heroHireDiscountPercent > 0)
 		{
 			const int remaining = std::max(0, 100 - specialty->heroHireDiscountPercent);

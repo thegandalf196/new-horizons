@@ -85,7 +85,7 @@ protected:
 			});
 			if(selected == offers.end())
 				continue;
-			gameHandler->levelUpHero(hero, offers, static_cast<size_t>(std::distance(offers.begin(), selected)), seed, false);
+			gameHandler->levelUpHero(hero, offers, static_cast<size_t>(std::distance(offers.begin(), selected)), seed);
 			ASSERT_TRUE(newHorizonsDiscipline::hasEspritDeCorps(hero));
 			return;
 		}

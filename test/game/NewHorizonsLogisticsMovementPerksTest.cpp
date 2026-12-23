@@ -160,7 +160,7 @@ protected:
 			if(candidate == offer.end())
 				continue;
 			const auto choice = static_cast<size_t>(std::distance(offer.begin(), candidate));
-			handler->levelUpHero(hero, offer, choice, seed, false);
+			handler->levelUpHero(hero, offer, choice, seed);
 			return true;
 		}
 		return false;
@@ -207,7 +207,7 @@ protected:
 
 	void advanceLogistics()
 	{
-		handler->levelUpHero(hero, logisticsSkill(), false);
+		handler->levelUpHero(hero, logisticsSkill());
 	}
 
 	void installLegacyPlannedSnapshot()

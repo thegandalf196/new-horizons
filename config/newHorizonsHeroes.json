@@ -60,13 +60,7 @@
 		"core:necromancy", "core:pathfinding", "core:resistance", "core:scholar",
 		"core:scouting", "core:sorcery", "core:tactics", "core:wisdom"
 	],
-	"extraGrowth": [
-		{"skill": "new-horizons:offense", "primary": 0, "chances": [0, 10, 20, 30]},
-		{"skill": "new-horizons:armorer", "primary": 1, "chances": [0, 10, 20, 30]},
-		{"skill": "new-horizons:archery", "primary": 0, "chances": [0, 10, 20, 30]},
-		{"skill": "new-horizons:spellcraft", "primary": 2, "chances": [0, 10, 20, 30]},
-		{"skill": "new-horizons:wisdom", "primary": 3, "chances": [0, 10, 20, 30]}
-	],
+	"extraGrowth": [],
 	"genieSageSpecialties": {"version": 1},
 	"chosenSpecialties": {"version": 1, "inteusDurationBonus": 1, "loynisManaDiscountPercent": 20},
 	"revisedSpecialties": {

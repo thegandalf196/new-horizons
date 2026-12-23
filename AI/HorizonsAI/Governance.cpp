@@ -1,6 +1,7 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "Governance.h"
+#include "RewardRows.h"
 #include "../../lib/CCreatureHandler.h"
 #include "../../lib/IGameSettings.h"
 #include "../../lib/callback/CCallback.h"
@@ -15,9 +16,42 @@
 #include "../../lib/mapObjects/GovernorResearch.h"
 #include "../../lib/mapObjects/MiscObjects.h"
 #include "../../lib/spells/CSpell.h"
+#include <map>
+#include <sstream>
 
 namespace horizons
 {
+namespace
+{
+/// The row in the settings for a project whose quote does not say all it gives.
+const char * effectName(newHorizonsGovernors::ProjectType type)
+{
+	using newHorizonsGovernors::ProjectType;
+	switch(type)
+	{
+		case ProjectType::FORTIFICATIONS: return "fortifications";
+		case ProjectType::MINE_GUARDS: return "mineGuards";
+		case ProjectType::CISTERNS: return "cisterns";
+		case ProjectType::MYSTIC_POND: return "mysticPond";
+		case ProjectType::ARCANE_RESERVOIR: return "arcaneReservoir";
+		case ProjectType::PUBLIC_WORKS: return "publicWorks";
+		case ProjectType::COMMODITY_EXCHANGE: return "commodityExchange";
+		case ProjectType::OSSUARY_RITES: return "ossuaryRites";
+		case ProjectType::ARMORY_DRILLS: return "armoryDrills";
+		case ProjectType::POST_HORSES: return "postHorses";
+		case ProjectType::ROYAL_STABLES: return "royalStables";
+		case ProjectType::FOUNTAIN_PILGRIMAGE: return "fountainPilgrimage";
+		case ProjectType::FIRE_ADEPTS: return "fireAdepts";
+		case ProjectType::INFERNAL_PACT: return "infernalPact";
+		case ProjectType::AMPLIFIER_ATTUNEMENT: return "amplifierAttunement";
+		case ProjectType::WAR_SEMINARS: return "warSeminars";
+		case ProjectType::BALLISTA_CREWS: return "ballistaCrews";
+		case ProjectType::BLOOD_RITES: return "bloodRites";
+		default: return "";
+	}
+}
+}
+
 std::optional<int> administerGovernors(CCallback & callback)
 {
 	using namespace newHorizonsGovernors;
@@ -57,7 +91,9 @@ std::optional<int> administerGovernors(CCallback & callback)
 		int64_t surplus;
 		std::vector<int3> tiles;
 	};
+	const auto & settings = adventureSettings();
 	std::optional<Investment> best;
+	std::map<std::pair<ObjectInstanceID,ProjectType>,std::pair<int64_t,int64_t>> weighed; ///< each type's best return and surplus, for the log
 	const auto week = callback.getCalendar().getDaysInWeek();
 	auto holdings = callback.getMyObjects();
 	std::ranges::sort(holdings, {}, &CGObjectInstance::id);
@@ -96,8 +132,13 @@ std::optional<int> administerGovernors(CCallback & callback)
 			if(spell.hasValue())
 				for(const auto * hero : heroes)
 					if(hero->canLearnSpell(spell.toSpell()))
-						value += 1000 * callback.getSpellLevel(spell);
+						value += static_cast<int64_t>(settings.visits.spellLevel * callback.getSpellLevel(spell) * (hero == *fieldCommander ? 1 : settings.escortExperience));
+			if(const auto effect = settings.projects.find(effectName(type)); effect != settings.projects.end())
+				value += static_cast<int64_t>(static_cast<double>(days) * effect->second / static_cast<double>(week));
 			const auto surplus = value - quote->cost.marketValue();
+			auto & line = weighed.try_emplace({town->id, type}, std::pair{value, surplus}).first->second;
+			if(surplus > line.second)
+				line = {value, surplus};
 			if(surplus > 0 && (!best || surplus > best->surplus))
 				best = Investment{town->id, target, type, spell, surplus, tiles};
 		};
@@ -136,6 +177,12 @@ std::optional<int> administerGovernors(CCallback & callback)
 	if(best)
 	{
 		const int request = callback.commissionGovernorProject(best->town, best->type, best->target, best->spell, best->tiles);
+		std::ostringstream others;
+		for(const auto & [key, worth] : weighed)
+			if(key.first == best->town)
+				others << ' ' << static_cast<int>(key.second) << ':' << worth.first << '/' << worth.second;
+		logAi->debug("HorizonsAI project town %d takes %d, surplus %lld, of type:return/surplus%s", best->town.getNum(), static_cast<int>(best->type),
+			static_cast<long long>(best->surplus), others.str());
 		if(request >= 0)
 			return request;
 	}

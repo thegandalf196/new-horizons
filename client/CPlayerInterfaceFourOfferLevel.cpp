@@ -15,14 +15,17 @@ void CPlayerInterface::heroGotFourOfferLevel(const CGHeroInstance * hero, Primar
 	const newHorizonsHeroes::FourOfferProgressionOffer & offers, QueryID queryID,
 	bool optionalRerollAvailable, QueryID replacesQueryID, int reachedLevel)
 {
-	commandProgressionChanged(hero->id);
+	if(replacesQueryID >= 0) // The open window follows; a newly opened one shows the present state.
+		commandProgressionChanged(hero->id);
 	std::optional<CFourOfferLevelWindow::PrimaryGainSnapshot> gains;
 	if(const auto growth = hero->getPrimaryGrowthView())
-		gains = CFourOfferLevelWindow::PrimaryGainSnapshot{reachedLevel > 0 ? static_cast<ui32>(reachedLevel) : hero->level, growth->lastGains};
+		gains = CFourOfferLevelWindow::PrimaryGainSnapshot{reachedLevel > 0 ? static_cast<ui32>(reachedLevel) : hero->level,
+			hero->getChoices().isCurrent(queryID) ? hero->getChoices().current->gained.gains : growth->lastGains};
 	// Keep the received offer and actual gains, not the hero's later level-up.
-	auto show = [this, hero, primary, offers, queryID, optionalRerollAvailable, replacesQueryID, gains]()
+	const bool reopened = hero->getChoices().isCurrent(queryID) && hero->getChoices().current->postponed;
+	auto show = [this, hero, primary, offers, queryID, optionalRerollAvailable, replacesQueryID, gains, reopened]()
 	{
-		if(replacesQueryID < 0)
+		if(replacesQueryID < 0 && !reopened)
 			ENGINE->sound().playSound(soundBase::heroNewLevel);
 		auto choose = [callback = cb, queryID](int selection)
 		{

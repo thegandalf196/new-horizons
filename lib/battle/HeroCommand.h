@@ -176,6 +176,11 @@ struct DLL_LINKAGE HeroOrderState
 			&& divineDisciplineCompletedUnitIds.size() < divineDisciplineRecipientUnitIds.size());
 	}
 
+	/// Whether this Order may still be in its side's collection in `currentRound`. Vanguard stands until
+	/// its own expiry; every other Order stands for its round, or longer when it was issued with carry
+	/// recipients. A carried Order stays for the rest of the round in which the last of them completes.
+	bool standsInRound(int32_t currentRound) const;
+
 	bool completeDisciplineActivation(uint32_t unitId, int32_t currentRound);
 
 	template <typename Handler> void validateRoyalStandardSerialization(Handler & h) const

@@ -90,9 +90,14 @@ TEST_F(HorizonsBattleAITest, RangedAttackDamagesTheSelectedEnemy)
 
 TEST_F(HorizonsBattleAITest, HeroSelectsAndServerAppliesAnOrderWithoutASpellbook)
 {
-	prepareCommands();
+	startGame();
+	startBattle();
+	// Lines close enough that an Order changes something this round.
+	auto * infantry = addStack(BattleSide::ATTACKER, creatureByName("core:swordsman"), BattleHex(leftHex - 2), 50);
+	addStack(BattleSide::DEFENDER, creatureByName("core:swordsman"), BattleHex(rightHex), 45);
+	beginCombat();
 	connect();
-	controller->activeStack(BattleID(0), battle()->battleGetStackByID(battle()->battleActiveUnit()->unitId()));
+	select(infantry);
 	ASSERT_TRUE(callback->sent);
 	ASSERT_EQ(callback->sent->actionType, EActionType::HERO_COMMAND);
 	EXPECT_NE(callback->sent->command, HeroCommand::NONE);
@@ -201,10 +206,10 @@ TEST_F(HorizonsBattleAITest, SlowGoesToTheStackWhoseMagicResistanceShrinksItLeas
 	attackerSideHero->addSpellToSpellbook(SpellID::SLOW);
 	setTestSpellPointTotal(attackerSideHero, 100);
 	startBattle();
-	auto * ally = addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), BattleHex(1, 1), 1);
-	// The resistant stack comes first, so an even score would choose it.
-	auto * resistant = addStack(BattleSide::DEFENDER, creatureByName("core:swordsman"), BattleHex(14, 3), 40);
-	auto * plain = addStack(BattleSide::DEFENDER, creatureByName("core:swordsman"), BattleHex(14, 7), 40);
+	auto * ally = addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), BattleHex(7, 5), 60);
+	// The resistant stack comes first, so an even score would choose it. Both are about to attack.
+	auto * resistant = addStack(BattleSide::DEFENDER, creatureByName("core:swordsman"), BattleHex(10, 3), 40);
+	auto * plain = addStack(BattleSide::DEFENDER, creatureByName("core:swordsman"), BattleHex(10, 7), 40);
 	resistant->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT, BonusType::MAGIC_RESISTANCE,
 		BonusSource::OTHER, 40, BonusSourceID()));
 	beginCombat();

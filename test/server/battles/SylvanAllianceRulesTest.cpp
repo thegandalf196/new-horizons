@@ -387,7 +387,7 @@ TEST_F(SylvanHybridRulesTest, DappledCoverExpiresAtTheDelayedActivationAndDoesNo
 	const auto ordinary = damage(shooter, actor, true);
 	ASSERT_EQ(ordinary, 400); // Ten 40-minimum-damage Titans against matching Defense.
 	actor->afterWait();
-	EXPECT_EQ(damage(shooter, actor, true), 320); // floor(10 * 40 * 0.8).
+	EXPECT_EQ(damage(shooter, actor, true), 340); // floor(10 * 40 * 0.85).
 	auto & state = battle()->getSide(BattleSide::ATTACKER).sylvanLuck.tactics;
 	state.beginActivation(actor->unitId(), true, false, true);
 	EXPECT_EQ(damage(shooter, actor, true), ordinary);
@@ -460,7 +460,7 @@ TEST_F(SylvanHybridRulesTest, AcceptedMeleeAndNormalRetaliationBothApplyDisrupti
 	EXPECT_TRUE(server.attacks[1].fortuneState->tactics.disrupted.contains(actor->unitId()));
 }
 
-TEST_F(SylvanHybridRulesTest, ExplicitSpellLikeDamageCannotApplyOrForgeDisruptiveStrike)
+TEST_F(SylvanHybridRulesTest, MagicShotCannotApplyOrForgeDisruptiveStrike)
 {
 	perk("fortunateAim", 2);
 	startBattle();
@@ -468,7 +468,9 @@ TEST_F(SylvanHybridRulesTest, ExplicitSpellLikeDamageCannotApplyOrForgeDisruptiv
 	auto * target = stack("core:angel", BattleSide::DEFENDER, BattleHex(rightHex), 100);
 	BattleAttack packet;
 	packet.stackAttacking = actor->unitId();
-	packet.flags = BattleAttack::SPELL_LIKE;
+	actor->addNewBonus(std::make_shared<Bonus>(BonusDuration::ONE_BATTLE, BonusType::MAGIC_SHOT,
+		BonusSource::OTHER, 1, BonusSourceID()));
+	packet.flags = BattleAttack::SHOT | BattleAttack::SPELL_LIKE;
 	packet.fortuneSide = BattleSide::ATTACKER;
 	packet.fortuneState = battle()->getSylvanLuckState(BattleSide::ATTACKER);
 	BattleStackAttacked hit;

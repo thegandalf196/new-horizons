@@ -237,7 +237,7 @@ protected:
 				{ return stack->getPhantomInitialIntegrity() > 0; });
 			ASSERT_EQ(phantoms.size(), 1u);
 			EXPECT_EQ(phantoms.front()->getPhantomInitialIntegrity(),
-				newHorizonsSorcery::phantomArmyIntegrityWithModifiers(sourceHealth, power, false, coefficient, 0, 20));
+				newHorizonsSorcery::phantomArmyPool(battle()->getMagicRules(), sourceHealth, power, false, coefficient, 0, 20));
 			const auto * state = dynamic_cast<const battle::CUnitState *>(phantoms.front());
 			ASSERT_NE(state, nullptr);
 			EXPECT_EQ(state->getPhantomRoundsRemaining(), 2);

@@ -44,7 +44,7 @@ bool showsLeadership(const CGHeroInstance * hero);
 /// original description of the skill.
 Cell primary(const CGHeroInstance & hero, int skill, bool withGrowth);
 Experience experience(const CGHeroInstance & hero);
-/// Leadership rating with its next-level growth; "--" when the hero has none.
+/// Leadership including the Authority rank, with its next-level growth; "--" when the hero has none.
 Cell leadership(const CGHeroInstance & hero);
 Cell manaRegeneration(const CGHeroInstance & hero);
 Movement movement(const CGHeroInstance & hero);

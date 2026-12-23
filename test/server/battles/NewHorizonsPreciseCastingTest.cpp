@@ -132,7 +132,7 @@ protected:
 
 			ASSERT_EQ(selected->requiredRank, static_cast<int>(requiredRank));
 			const auto choice = static_cast<size_t>(std::distance(offer.begin(), selected));
-			gameHandler->levelUpHero(hero, offer, choice, seed, false);
+			gameHandler->levelUpHero(hero, offer, choice, seed);
 			EXPECT_TRUE(hero->hasActivePerk(std::string(spellcraftSkillId), std::string(perkId)));
 			return;
 		}
@@ -393,7 +393,7 @@ TEST_F(NewHorizonsPreciseCastingTest, ProtectedMeteorCenterDoesNotEraseStructura
 	EXPECT_FALSE(vstd::contains_if(battle()->obstacles, [](const auto & value) { return value->uniqueID == 700; }));
 }
 
-TEST_F(NewHorizonsPreciseCastingTest, ProtectedCenterIsExcludedBeforeResistanceDrawCountAndAffectedHistory)
+TEST_F(NewHorizonsPreciseCastingTest, ProtectedCenterIsExcludedFromTheAffectedHistoryWithoutAnyDraw)
 {
 	prepare("core:fireball");
 	const BattleHex aim(8, 5);
@@ -406,7 +406,6 @@ TEST_F(NewHorizonsPreciseCastingTest, ProtectedCenterIsExcludedBeforeResistanceD
 	testing::StrictMock<vstd::RNGMock> random;
 	testing::NiceMock<ServerCallbackMock> server;
 	ON_CALL(server, getRNG()).WillByDefault(testing::Return(&random));
-	EXPECT_CALL(random, nextInt(0, 99)).Times(1).WillOnce(testing::Return(99));
 	bool receiptSeen = false;
 	ON_CALL(server, apply(testing::Matcher<CPackForClient &>(testing::_))).WillByDefault([&](CPackForClient & packet)
 	{
@@ -463,7 +462,7 @@ TEST_F(NewHorizonsPreciseCastingTest, SharedScopeExcludesHostileCenterAndAllNonC
 			*center, center->getPosition(), BattleSide::ATTACKER));
 }
 
-TEST_F(NewHorizonsPreciseCastingTest, ControlledBlastOnlyKeepsThreeSpellScopeAndOriginalEagerResistanceDraws)
+TEST_F(NewHorizonsPreciseCastingTest, ControlledBlastOnlyKeepsThreeSpellScopeAndDrawsNothing)
 {
 	prepare("core:fireball", false);
 	const auto havoc = SecondarySkill(SecondarySkill::decode("new-horizons:havocMagic"));
@@ -490,7 +489,6 @@ TEST_F(NewHorizonsPreciseCastingTest, ControlledBlastOnlyKeepsThreeSpellScopeAnd
 		if(auto * charge = dynamic_cast<SetMana *>(&packet))
 			gameHandler->sendAndApply(*charge);
 	});
-	EXPECT_CALL(random, nextInt(0, 99)).Times(2).WillRepeatedly(testing::Return(99));
 	mechanics->cast(&server, {spells::Destination(aim)});
 }
 
@@ -504,13 +502,6 @@ protected:
 	{
 		historicalPreciseCasting = false;
 		useRevisedOrders = true; // Current Order rules; resistance does not depend on them.
-	}
-
-	int resistanceAgainst(const CStack * recipient) const
-	{
-		spells::BattleCast event(battle(), attackerSideHero, spells::Mode::HERO, spell);
-		const auto mechanics = spell->battleMechanics(&event);
-		return newHorizonsMetamagic::normalResistanceBasisPoints(*mechanics, recipient);
 	}
 };
 }
@@ -564,39 +555,6 @@ TEST_F(NewHorizonsPreciseCastingResistanceTest, PolicyTwoKeepsControlledBlastCen
 	for(const auto * key : {"core:frostRing", "new-horizons:purify"})
 		EXPECT_FALSE(newHorizonsMagic::isProtectedAreaCenter(*battle(), attackerSideHero, spellNamed(key),
 			*center, center->getPosition(), BattleSide::ATTACKER)) << key;
-}
-
-TEST_F(NewHorizonsPreciseCastingResistanceTest, HalvesNativeResistanceOfEnemiesOnly)
-{
-	prepare("core:slow");
-	auto * enemy = addStack(BattleSide::DEFENDER, creatureByName("core:battleDwarf"), BattleHex(12, 5), 10);
-	auto * ally = addStack(BattleSide::ATTACKER, creatureByName("core:battleDwarf"), BattleHex(2, 5), 10);
-	beginScenarioCombat();
-	const int native = std::clamp(battle()->battleGetMagicResistance(enemy), 0, 100) * 100;
-	ASSERT_GT(native, 0);
-	EXPECT_EQ(resistanceAgainst(enemy), newHorizonsMetamagic::halvedResistanceBasisPoints(native));
-	EXPECT_LT(resistanceAgainst(enemy), native);
-	EXPECT_EQ(resistanceAgainst(ally), std::clamp(battle()->battleGetMagicResistance(ally), 0, 100) * 100);
-}
-
-TEST_F(NewHorizonsPreciseCastingResistanceTest, HalvesDamageSpellResistanceToo)
-{
-	prepare("core:magicArrow");
-	auto * enemy = addStack(BattleSide::DEFENDER, creatureByName("core:dwarf"), BattleHex(12, 5), 10);
-	addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), BattleHex(2, 5), 10);
-	beginScenarioCombat();
-	const int native = std::clamp(battle()->battleGetMagicResistance(enemy), 0, 100) * 100;
-	ASSERT_GT(native, 0);
-	EXPECT_EQ(resistanceAgainst(enemy), newHorizonsMetamagic::halvedResistanceBasisPoints(native));
-}
-
-TEST_F(NewHorizonsPreciseCastingResistanceTest, WithoutThePerkResistanceIsUnchanged)
-{
-	prepare("core:slow", false);
-	auto * enemy = addStack(BattleSide::DEFENDER, creatureByName("core:battleDwarf"), BattleHex(12, 5), 10);
-	addStack(BattleSide::ATTACKER, creatureByName("core:archangel"), BattleHex(2, 5), 10);
-	beginScenarioCombat();
-	EXPECT_EQ(resistanceAgainst(enemy), std::clamp(battle()->battleGetMagicResistance(enemy), 0, 100) * 100);
 }
 
 namespace

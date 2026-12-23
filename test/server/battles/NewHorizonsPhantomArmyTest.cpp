@@ -25,6 +25,7 @@
 #include "../../../lib/spells/NewHorizonsMagic.h"
 #include "../../../lib/spells/NewHorizonsSpellAvailability.h"
 #include "../../../lib/spells/NewHorizonsSorcery.h"
+#include "../../../lib/spells/SpellEffectPreview.h"
 #include "../../../lib/spells/effects/Effect.h"
 
 namespace
@@ -323,6 +324,11 @@ TEST_F(NewHorizonsPhantomArmyTest, RealCastPreservesCountAndIntegrityAcrossUnitA
 	EXPECT_EQ(phantom->getPhantomInitialIntegrity(), expectedIntegrity);
 	EXPECT_TRUE(phantom->summoned);
 	EXPECT_EQ(phantom->getUnusableRemains(), 0);
+	// The spellbook states the Integrity per 10,000 Health of the source.
+	const auto shown = newHorizonsMagic::spellEffectPreview(*attackerSideHero, *spell.toSpell());
+	ASSERT_TRUE(shown.primary);
+	EXPECT_NEAR(expectedIntegrity, source->getAvailableHealth() * shown.primary->value / 10000,
+		source->getAvailableHealth() / 10000 + 1);
 
 	// The spawn profile is carried by the authoritative UnitInfo packet.
 	battle::UnitInfo outgoing;
@@ -658,8 +664,8 @@ TEST_F(NewHorizonsPhantomArmyTest, AttackPreviewAndAppliedHitUseThePhysicalDamag
 	const auto physicalRange = battle()->calculateDmgRange(physical).damage;
 	const auto magicalRange = battle()->calculateDmgRange(magical).damage;
 	ASSERT_GT(physicalRange.max, 0);
-	EXPECT_GT(magicalRange.max, physicalRange.max * 7);
-	EXPECT_LT(magicalRange.max, physicalRange.max * 9);
+	// Phantom Form gives 50 Melee and Ranged Resistance; magical damage counts twice.
+	EXPECT_NEAR(magicalRange.max, physicalRange.max * 4, 4);
 
 	// A lethal forecast must count the complete copied stack as casualties; ordinary
 	// per-creature HP prediction would otherwise report no kills for Integrity damage.

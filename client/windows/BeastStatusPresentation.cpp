@@ -91,8 +91,13 @@ std::string abilityState(const battle::Unit & unit, const Bonus & ability)
 	if(ability.subtype == beastAbility::subtypeFor(beastAbility::Ability::CAUDAL_AUTOTOMY))
 		return hazardousBeasts::tailShed(unit) ? "Used this battle." : "Ready.";
 	if(ability.subtype == beastAbility::subtypeFor(beastAbility::Ability::OVIPOSITION) && hazardousBeasts::laysEggs(unit))
+	{
+		if(hazardousBeasts::hatchLimit(unit) <= 0)
+			return "Too few to breed: needs at least " + std::to_string(hazardousBeasts::smallestBreedingStack(unit)) + " "
+				+ plural(unit.creatureId()) + " at the start of battle.";
 		return "Hatched " + std::to_string(hazardousBeasts::hatched(unit)) + " of "
 			+ std::to_string(hazardousBeasts::hatchLimit(unit)) + " this battle.";
+	}
 	return {};
 }
 

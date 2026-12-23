@@ -93,7 +93,7 @@ protected:
 
 			ASSERT_EQ(candidate->requiredRank, expectedRank);
 			const auto choice = static_cast<size_t>(std::distance(offers.begin(), candidate));
-			gameHandler->levelUpHero(hero, offers, choice, seed, false);
+			gameHandler->levelUpHero(hero, offers, choice, seed);
 			ASSERT_TRUE(hero->hasActivePerk(skillId, perkId));
 			return;
 		}
@@ -118,7 +118,7 @@ protected:
 		ASSERT_GE(decodedSorcery, 0);
 		const auto skill = SecondarySkill(decodedSorcery);
 
-		gameHandler->levelUpHero(hero, skill, false);
+		gameHandler->levelUpHero(hero, skill);
 		acceptPerkThroughOffer(hero, sorcerySkill, countermagePerk, static_cast<int>(MasteryLevel::ADVANCED));
 	}
 

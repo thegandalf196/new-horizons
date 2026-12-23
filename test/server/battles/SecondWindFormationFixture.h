@@ -32,14 +32,14 @@ protected:
 		ASSERT_EQ(rules["divineMandatePolicy"]["version"].Integer(), 2);
 		ASSERT_EQ(attackerSideHero->getPerkSkillRank(authority), 0);
 		// Use ordinary rank advancement and a real legal Basic-tier offer.
-		gameHandler->levelUpHero(attackerSideHero, SecondarySkill(SecondarySkill::decode(authority)), false);
+		gameHandler->levelUpHero(attackerSideHero, SecondarySkill(SecondarySkill::decode(authority)));
 		ASSERT_EQ(attackerSideHero->getPerkSkillRank(authority), MasteryLevel::BASIC);
 		const auto offers = attackerSideHero->getPerkState().candidatesForSkillTier(authority, 1);
 		ASSERT_EQ(offers.size(), 4u);
 		for(size_t choice = 0; choice < offers.size(); ++choice)
 		{
 			if(offers[choice].selection.perkId != massedRanks) continue;
-			gameHandler->levelUpHero(attackerSideHero, offers, choice, 0, false);
+			gameHandler->levelUpHero(attackerSideHero, offers, choice, 0);
 			ASSERT_TRUE(attackerSideHero->hasActivePerk(authority, massedRanks));
 			return;
 		}

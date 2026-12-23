@@ -5,6 +5,7 @@
  */
 #include "StdInc.h"
 #include "HeroCommandFixture.h"
+#include "../../hero/NewHorizonsHeroRulesFixture.h"
 #include "../../hero/HistoricalLevelOfferFixture.h"
 #include "../../../lib/LeadershipMode.h"
 #include "../../../lib/StartInfo.h"
@@ -160,6 +161,8 @@ protected:
 			ASSERT_EQ(starts.front()["perk"].String(), "new-horizons:armorer.shieldMaster");
 			starts.front()["perk"] = JsonNode("new-horizons:armorer.pavise");
 		}
+		// The growth rolls that this specialty scales exist only in games started before 0.95.0-beta.1.
+		captureEarlierSkillGrowth(rules);
 		// Each later personal specialty retires that hero's original Armorer alias.
 		for(const auto * key : {"useTheGround", "holdout", "hardened"})
 			rules["revisedSpecialties"].Struct().erase(key);

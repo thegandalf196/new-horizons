@@ -20,9 +20,14 @@ DLL_LINKAGE int charges(const battle::Unit & unit);
 DLL_LINKAGE bool active(const battle::Unit & unit);
 DLL_LINKAGE bool converted(const battle::Unit & unit);
 DLL_LINKAGE std::vector<Bonus> enchantment(const battle::Unit & unit, SpellID spell, int32_t additionalRangedPercent = 0);
-/// Beta 26 Focus Magic: +6/8/10 Ranged Attack, 3/4/5 ordinary ammo, Range 6 if none,
+/// Beta 26 Focus Magic: the Ranged Attack given (focusRangedAttack of the cast), 3/4/5 ordinary ammo, Range 6 if none,
 /// Magic Shot, and Superior Magic Shot (+15% Magic Penetration) when already bearing Magic Shot.
+DLL_LINKAGE std::vector<Bonus> magicShotEnchantment(const battle::Unit & unit, SpellID spell, int effectLevel, int rangedAttack);
+/// The same with the rank's own Ranged Attack.
 DLL_LINKAGE std::vector<Bonus> magicShotEnchantment(const battle::Unit & unit, SpellID spell, int effectLevel);
+/// Shots a stack counts as spent once a new cast replaced its records. Its own ammo is
+/// spent first, so a recast fills up what the last cast gave and never adds to it.
+DLL_LINKAGE int spentShotsAfterCast(const battle::Unit & unitBeforeCast);
 struct DLL_LINKAGE Consumption
 {
 	std::vector<Bonus> remove;

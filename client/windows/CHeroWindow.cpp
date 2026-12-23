@@ -34,6 +34,7 @@
 #include "../gui/Shortcut.h"
 #include "../gui/WindowHandler.h"
 #include "../widgets/GraphicalPrimitiveCanvas.h"
+#include "../widgets/HeroChoiceMarker.h"
 #include "../widgets/Images.h"
 #include "../widgets/MiscWidgets.h"
 #include "../widgets/CComponent.h"
@@ -210,11 +211,22 @@ void CHeroWindow::refreshHero(bool refreshArtifactInteraction)
 	dismissText.replaceTextID(curHero->getClassNameTextID());
 
 	dismissButton->addHoverText(EButtonState::NORMAL, dismissText.toString(&GAME->translator()));
+	const auto shownHoverText = portraitArea->hoverText;
 	portraitArea->hoverText = curHero->getObjectName().toString(&GAME->translator());
 	if(titleElided)
 		portraitArea->hoverText += " / " + fullTitle;
+	portraitArea->hoverText = HeroChoiceMarker::describe(portraitArea->hoverText, *curHero);
 	portraitArea->text = GAME->translator().translate(curHero->getBiographyTextID());
 	portraitImage->setFrame(curHero->getIconIndex());
+	choiceMarker->setHero(curHero);
+	choiceMarker->moveTo(portraitImage->pos.topLeft());
+	if(portraitArea->hoverText != shownHoverText)
+	{
+		// The mouse may rest on the portrait while its number changes.
+		statusbar->clearIfMatching(shownHoverText);
+		if(portraitArea->pos.isInside(ENGINE->getCursorPosition()))
+			statusbar->write(portraitArea->hoverText);
+	}
 
 	refreshGarrisonAndArtifacts();
 	refreshPrimarySkills();

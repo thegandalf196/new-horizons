@@ -2,6 +2,7 @@
 #include "StdInc.h"
 #include "NewHorizonsFocusMagic.h"
 #include "FocusMagicValueState.h"
+#include "CUnitState.h"
 #include "UnitHotStatsQuery.h"
 #include "resistance/ResistanceCollect.h"
 #include "../bonuses/BonusList.h"
@@ -80,6 +81,11 @@ int ammoForRank(int effectLevel)
 
 std::vector<Bonus> magicShotEnchantment(const battle::Unit & unit, SpellID spell, int effectLevel)
 {
+	return magicShotEnchantment(unit, spell, effectLevel, rangedAttackBonusForRank(effectLevel));
+}
+
+std::vector<Bonus> magicShotEnchantment(const battle::Unit & unit, SpellID spell, int effectLevel, int rangedAttack)
+{
 	bool nativeShooter = false;
 	for(const auto bonuses = unit.getBonusesOfType(BonusType::SHOOTER); const auto & bonus : *bonuses)
 		if(!isEnchantmentRecord(*bonus)) nativeShooter = true;
@@ -100,7 +106,7 @@ std::vector<Bonus> magicShotEnchantment(const battle::Unit & unit, SpellID spell
 		return b;
 	};
 
-	result.push_back(make(BonusType::PRIMARY_SKILL, rangedAttackBonusForRank(effectLevel),
+	result.push_back(make(BonusType::PRIMARY_SKILL, rangedAttack,
 		BonusSubtypeID(PrimarySkill::ATTACK), BonusLimitEffect::ONLY_DISTANCE_FIGHT));
 	result.push_back(make(BonusType::SHOTS, ammoForRank(effectLevel)));
 	if(!nativeShooter)
@@ -124,6 +130,17 @@ std::vector<Bonus> magicShotEnchantment(const battle::Unit & unit, SpellID spell
 		result.push_back(std::move(pen));
 	}
 	return result;
+}
+
+int spentShotsAfterCast(const battle::Unit & unitBeforeCast)
+{
+	int granted = 0;
+	for(const auto & record : nativeRecords(unitBeforeCast))
+		if(record.type == BonusType::SHOTS) granted += record.val;
+	const auto state = unitBeforeCast.acquireState();
+	const int own = std::max(0, state->shots.total() - granted);
+	const int ownLeft = std::clamp(state->shots.available() - granted, 0, own);
+	return own - ownLeft;
 }
 
 Consumption consume(const battle::Unit & unit)

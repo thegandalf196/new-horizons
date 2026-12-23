@@ -9,7 +9,6 @@
  */
 #include "StdInc.h"
 #include "HeroCommandFixture.h"
-#include "../../hero/HistoricalLevelOfferFixture.h"
 #include "../../../lib/entities/hero/NewHorizonsMasteryEffects.h"
 #include "../../../lib/entities/hero/CHeroHandler.h"
 #include "../../../lib/entities/building/TownFortifications.h"
@@ -31,7 +30,7 @@
 #include "../../../lib/mapping/CCastleEvent.h"
 #include "../../../lib/bonuses/Updaters.h"
 #include "../../../lib/callback/IClient.h"
-#include "../../../server/queries/MapQueries.h"
+#include "../../HeroLevelUpTestReplies.h"
 #include "../../../server/queries/QueriesProcessor.h"
 #include "../../../server/ServerNetPackVisitors.h"
 #include "../../../lib/callback/AIFactory.h"
@@ -50,20 +49,12 @@ class NewHorizonsMasteryTest : public HeroCommandFixture
 {
 protected:
 	bool enabled = true;
-	bool weightedOffers = false;
 
 	void mapLoaded(CMap * map) override
 	{
-		// Only the deferred perk offers require a complete class weight table.
-		useCommands = weightedOffers;
+		useCommands = false;
 		HeroCommandFixture::mapLoaded(map);
-		if(weightedOffers)
-		{
-			map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, historicalLevelOffer::heroes());
-			map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS, historicalLevelOffer::beforeRerolls());
-		}
-		else
-			map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_CAPABILITIES, JsonNode());
+		map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_CAPABILITIES, JsonNode());
 		map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_MASTERIES,
 			enabled ? JsonNode(JsonPath::builtin("config/newHorizonsMasteries")) : JsonNode());
 	}
@@ -110,10 +101,9 @@ protected:
 	void levelAndReply()
 	{
 		attackerSideHero->setExperience(LIBRARY->heroh->reqExp(attackerSideHero->level + 1), ChangeValueMode::ABSOLUTE);
-		gameHandler->levelUpHero(attackerSideHero);
-		const auto query = std::dynamic_pointer_cast<CHeroLevelUpDialogQuery>(gameHandler->queries->topQuery(attackerSideHero->getOwner()));
+		gameHandler->expGiven(attackerSideHero);
+		const auto query = openLevelUp(*gameHandler, attackerSideHero->getOwner());
 		ASSERT_TRUE(query);
-		ASSERT_TRUE(query->prompted);
 		EXPECT_FALSE(attackerSideHero->getMasteryState().pending);
 		// All other skills are Expert; Advanced Artillery must be the sole upgrade.
 		if(!query->hlu.skills.empty())
@@ -121,19 +111,19 @@ protected:
 			ASSERT_EQ(query->hlu.skills.size(), 1u);
 			ASSERT_EQ(query->hlu.skills.front(), SecondarySkill::ARTILLERY);
 		}
-		ASSERT_TRUE(gameHandler->queryReply(query->queryID, 0, attackerSideHero->getOwner()));
+		ASSERT_TRUE(answerChoice(*gameHandler, query, 0));
 	}
 
 	void choose(MasteryEffect effect)
 	{
-		const auto query = std::dynamic_pointer_cast<CHeroMasteryDialogQuery>(gameHandler->queries->topQuery(attackerSideHero->getOwner()));
+		const auto query = openChoice(attackerSideHero);
 		ASSERT_TRUE(query);
+		ASSERT_EQ(query->kind, HeroChoiceKind::MASTERY);
 		ASSERT_TRUE(attackerSideHero->getMasteryState().pending);
 		const auto offer = *attackerSideHero->getMasteryState().pending;
 		const auto option = std::find_if(offer.options.begin(), offer.options.end(), [effect](const auto & entry) { return entry.effect == effect; });
 		ASSERT_NE(option, offer.options.end());
-		ASSERT_TRUE(gameHandler->heroMasteryReply(query->queryID, offer.hero, offer.sequence,
-			static_cast<int>(option - offer.options.begin()), offer.player));
+		ASSERT_TRUE(answerChoice(*gameHandler, query, static_cast<int>(option - offer.options.begin())));
 	}
 
 	void reach(const CStack * unit)
@@ -157,25 +147,32 @@ TEST_F(NewHorizonsMasteryTest, SecondaryThenMasteryRejectsGenericForeignStaleAnd
 	startGame();
 	train();
 	levelAndReply();
-	const auto query = std::dynamic_pointer_cast<CHeroMasteryDialogQuery>(gameHandler->queries->topQuery(PlayerColor(0)));
+	const auto query = openChoice(attackerSideHero);
 	ASSERT_TRUE(query);
+	ASSERT_EQ(query->kind, HeroChoiceKind::MASTERY);
 	ASSERT_TRUE(attackerSideHero->getMasteryState().pending);
 	const auto offer = *attackerSideHero->getMasteryState().pending;
 	EXPECT_FALSE(gameHandler->queryReply(query->queryID, 0, offer.player));
-	EXPECT_FALSE(gameHandler->heroMasteryReply(QueryID(-1), offer.hero, offer.sequence, 0, offer.player));
-	EXPECT_FALSE(gameHandler->heroMasteryReply(query->queryID, defenderSideHero->id, offer.sequence, 0, offer.player));
-	EXPECT_FALSE(gameHandler->heroMasteryReply(query->queryID, offer.hero, offer.sequence, 0, PlayerColor(1)));
-	EXPECT_FALSE(gameHandler->heroMasteryReply(query->queryID, offer.hero, offer.sequence + 1, 0, offer.player));
+	const auto refused = [&](auto change)
+	{
+		auto reply = choiceReply(*query, 0);
+		change(reply);
+		return !gameHandler->heroChoiceReply(reply);
+	};
+	EXPECT_TRUE(refused([](HeroChoiceReply & reply) { reply.id = QueryID(-1); }));
+	EXPECT_TRUE(refused([&](HeroChoiceReply & reply) { reply.hero = defenderSideHero->id; }));
+	EXPECT_TRUE(refused([](HeroChoiceReply & reply) { reply.player = PlayerColor(1); }));
+	EXPECT_TRUE(refused([](HeroChoiceReply & reply) { reply.id = QueryID(reply.id.getNum() + 1); }));
 	for(int choice : {-1, 3})
-		EXPECT_FALSE(gameHandler->heroMasteryReply(query->queryID, offer.hero, offer.sequence, choice, offer.player));
-	EXPECT_EQ(gameHandler->queries->topQuery(offer.player), query);
+		EXPECT_FALSE(answerChoice(*gameHandler, query, choice));
+	EXPECT_TRUE(attackerSideHero->getChoices().isCurrent(query->queryID));
 	EXPECT_TRUE(attackerSideHero->getMasteryState().selected.empty());
 	ASSERT_EQ(server.masteryDialogSawPending.size(), 1u);
 	EXPECT_TRUE(server.masteryDialogSawPending.front());
 	choose(MasteryEffect::ARTILLERY_VOLLEY);
 	EXPECT_EQ(server.progressionPackets, (std::vector<std::string>{"level", "resolved", "offer", "dialog", "chosen", "resolved"}));
 	EXPECT_EQ(attackerSideHero->getSecSkillLevel(SecondarySkill::ARTILLERY), MasteryLevel::EXPERT);
-	EXPECT_FALSE(gameHandler->heroMasteryReply(query->queryID, offer.hero, offer.sequence, 0, offer.player));
+	EXPECT_FALSE(answerChoice(*gameHandler, query, 0));
 	ASSERT_EQ(attackerSideHero->getMasteryView()->choices.size(), 1u);
 	EXPECT_TRUE(attackerSideHero->getMasteryView()->choices.front().active);
 }
@@ -187,7 +184,7 @@ TEST_F(NewHorizonsMasteryTest, NewlyExpertWaitsUntilNextActualLevel)
 	levelAndReply();
 	EXPECT_EQ(attackerSideHero->level, 2u);
 	EXPECT_EQ(attackerSideHero->getSecSkillLevel(SecondarySkill::ARTILLERY), MasteryLevel::EXPERT);
-	EXPECT_FALSE(gameHandler->queries->topQuery(PlayerColor(0)));
+	EXPECT_FALSE(hasOpenQuestion(*gameHandler, PlayerColor(0)));
 	EXPECT_FALSE(attackerSideHero->getMasteryState().pending);
 	EXPECT_EQ(attackerSideHero->getMasteryView()->eligibleNextLevel, (std::vector<SecondarySkill>{SecondarySkill::ARTILLERY}));
 	levelAndReply();
@@ -196,7 +193,7 @@ TEST_F(NewHorizonsMasteryTest, NewlyExpertWaitsUntilNextActualLevel)
 	choose(MasteryEffect::ARTILLERY_PRECISION);
 }
 
-TEST_F(NewHorizonsMasteryTest, DeferredLevelDialogCannotReclassifyExpertGainedAfterTheLevelRequest)
+TEST_F(NewHorizonsMasteryTest, WaitingChoiceCannotReclassifyExpertGainedAfterTheLevel)
 {
 	startGame();
 	train(MasteryLevel::ADVANCED, false);
@@ -204,95 +201,86 @@ TEST_F(NewHorizonsMasteryTest, DeferredLevelDialogCannotReclassifyExpertGainedAf
 	const auto levelBeforeGain = attackerSideHero->level;
 	const auto primaryBeforeGain = basePrimaryValues();
 	attackerSideHero->setExperience(LIBRARY->heroh->reqExp(2), ChangeValueMode::ABSOLUTE);
-	gameHandler->levelUpHero(attackerSideHero);
-	const auto query = std::dynamic_pointer_cast<CHeroLevelUpDialogQuery>(gameHandler->queries->topQuery(PlayerColor(0)));
+	gameHandler->expGiven(attackerSideHero);
+	const auto query = openLevelUp(*gameHandler, PlayerColor(0));
 	ASSERT_TRUE(query);
-	ASSERT_FALSE(query->prompted);
 	ASSERT_EQ(query->hlu.skills, (std::vector<SecondarySkill>{SecondarySkill::ARTILLERY}));
-	EXPECT_EQ(attackerSideHero->level, levelBeforeGain);
+	EXPECT_EQ(attackerSideHero->level, levelBeforeGain + 1);
 	const auto savedPrimarySkill = query->hlu.primskill;
 	const auto savedPrimaryGains = query->hlu.primaryGains;
 	const auto savedSeed = query->hlu.perkOfferSeed;
-	const auto savedArtillerySnapshot = query->hlu.artilleryExpertBeforeGain;
-	const auto savedLogisticsSnapshot = query->hlu.logisticsExpertBeforeGain;
-	const auto levelBeforePrompt = attackerSideHero->level;
 	const auto primaryAfterGain = basePrimaryValues();
 	for(int i = 0; i < GameConstants::PRIMARY_SKILLS; ++i)
 		EXPECT_EQ(primaryAfterGain[i] - primaryBeforeGain[i], savedPrimaryGains[i]);
-	EXPECT_FALSE(query->hlu.artilleryExpertBeforeGain);
-	// Another reward can arrive while the level dialog waits for readiness.
+	// Another reward can arrive while the level waits for its choice.
 	gameHandler->changeSecSkill(attackerSideHero, SecondarySkill::ARTILLERY, MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);
-	gameHandler->onAdvInterfaceReady(PlayerColor(0));
-	ASSERT_TRUE(query->prompted);
-	EXPECT_TRUE(query->hlu.skills.empty());
-	EXPECT_TRUE(query->hlu.perks.empty());
-	EXPECT_EQ(query->hlu.primskill, savedPrimarySkill);
-	EXPECT_EQ(query->hlu.primaryGains, savedPrimaryGains);
-	EXPECT_EQ(query->hlu.perkOfferSeed, savedSeed);
-	EXPECT_EQ(query->hlu.artilleryExpertBeforeGain, savedArtillerySnapshot);
-	EXPECT_EQ(query->hlu.logisticsExpertBeforeGain, savedLogisticsSnapshot);
-	EXPECT_EQ(attackerSideHero->level, levelBeforePrompt + 1);
+	EXPECT_FALSE(isValidReply(*gameHandler, *query, 0)) << "the offer with the stale card is gone";
+	const auto refreshed = openLevelUp(*gameHandler, PlayerColor(0));
+	ASSERT_TRUE(refreshed);
+	EXPECT_TRUE(refreshed->hlu.skills.empty());
+	EXPECT_TRUE(refreshed->hlu.perks.empty());
+	EXPECT_EQ(refreshed->hlu.primskill, savedPrimarySkill);
+	EXPECT_EQ(refreshed->hlu.primaryGains, savedPrimaryGains);
+	EXPECT_EQ(refreshed->hlu.perkOfferSeed, savedSeed);
+	EXPECT_EQ(attackerSideHero->level, levelBeforeGain + 1);
 	EXPECT_EQ(basePrimaryValues(), primaryAfterGain);
-	EXPECT_TRUE(query->isValidReply(0));
-	EXPECT_FALSE(query->isValidReply(1));
-	ASSERT_TRUE(gameHandler->queryReply(query->queryID, 0, PlayerColor(0)));
+	EXPECT_TRUE(isValidReply(*gameHandler, *refreshed, 0));
+	EXPECT_FALSE(isValidReply(*gameHandler, *refreshed, 1));
+	ASSERT_TRUE(answerChoice(*gameHandler, refreshed, 0));
 	EXPECT_FALSE(attackerSideHero->getMasteryState().pending);
-	EXPECT_FALSE(gameHandler->queries->topQuery(PlayerColor(0)));
-	EXPECT_EQ(attackerSideHero->level, levelBeforePrompt + 1);
+	EXPECT_FALSE(hasOpenQuestion(*gameHandler, PlayerColor(0)));
+	EXPECT_EQ(attackerSideHero->level, levelBeforeGain + 1);
 	EXPECT_EQ(basePrimaryValues(), primaryAfterGain);
 	EXPECT_EQ(attackerSideHero->getMasteryView()->eligibleNextLevel, (std::vector<SecondarySkill>{SecondarySkill::ARTILLERY}));
 }
 
-TEST_F(NewHorizonsMasteryTest, FirstAddedPromptFiltersStaleSkillAndRetainsValidChoice)
+TEST_F(NewHorizonsMasteryTest, ExternalGrantRemovesStaleSkillAndRetainsValidChoice)
 {
 	startGame();
 	disablePerkOffers();
-	gameHandler->changeSecSkill(attackerSideHero, SecondarySkill::ARTILLERY, MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);
+	gameHandler->changeSecSkill(attackerSideHero, SecondarySkill::ARTILLERY, MasteryLevel::ADVANCED, ChangeValueMode::ABSOLUTE);
 	gameHandler->changeSecSkill(attackerSideHero, SecondarySkill::LOGISTICS, MasteryLevel::ADVANCED, ChangeValueMode::ABSOLUTE);
 	gameHandler->onAdvInterfaceReady(PlayerColor(0));
 
-	auto offer = makeLevelUpOffer({SecondarySkill::LOGISTICS, SecondarySkill::ARTILLERY});
-	auto query = std::make_shared<CHeroLevelUpDialogQuery>(gameHandler.get(), offer, attackerSideHero);
-	gameHandler->queries->addQuery(query);
-
-	ASSERT_TRUE(query->prompted);
+	const auto offer = makeLevelUpOffer({SecondarySkill::LOGISTICS, SecondarySkill::ARTILLERY});
+	presentOffer(*gameHandler, attackerSideHero, offer);
+	gameHandler->changeSecSkill(attackerSideHero, SecondarySkill::ARTILLERY, MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);
+	const auto query = openLevelUp(*gameHandler, PlayerColor(0));
+	ASSERT_TRUE(query);
 	EXPECT_EQ(query->hlu.skills, (std::vector<SecondarySkill>{SecondarySkill::LOGISTICS}));
 	EXPECT_EQ(query->hlu.primskill, offer.primskill);
 	EXPECT_EQ(query->hlu.primaryGains, offer.primaryGains);
 	EXPECT_EQ(query->hlu.perkOfferSeed, offer.perkOfferSeed);
-	EXPECT_EQ(query->hlu.artilleryExpertBeforeGain, offer.artilleryExpertBeforeGain);
-	EXPECT_EQ(query->hlu.logisticsExpertBeforeGain, offer.logisticsExpertBeforeGain);
 
-	ASSERT_TRUE(gameHandler->queryReply(query->queryID, 0, PlayerColor(0)));
+	ASSERT_TRUE(answerChoice(*gameHandler, query, 0));
 	EXPECT_EQ(attackerSideHero->getSecSkillLevel(SecondarySkill::ARTILLERY), MasteryLevel::EXPERT);
 	EXPECT_EQ(attackerSideHero->getSecSkillLevel(SecondarySkill::LOGISTICS), MasteryLevel::EXPERT);
 }
 
-TEST_F(NewHorizonsMasteryTest, FirstAddedPromptAcknowledgesWhenEverySkillChoiceWentStale)
+TEST_F(NewHorizonsMasteryTest, DrawsTheOfferAgainWhenEverySkillChoiceWentStale)
 {
 	startGame();
 	disablePerkOffers();
-	gameHandler->changeSecSkill(attackerSideHero, SecondarySkill::ARTILLERY, MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);
+	gameHandler->changeSecSkill(attackerSideHero, SecondarySkill::ARTILLERY, MasteryLevel::ADVANCED, ChangeValueMode::ABSOLUTE);
 	gameHandler->onAdvInterfaceReady(PlayerColor(0));
 
-	auto offer = makeLevelUpOffer({SecondarySkill::ARTILLERY});
-	auto query = std::make_shared<CHeroLevelUpDialogQuery>(gameHandler.get(), offer, attackerSideHero);
-	gameHandler->queries->addQuery(query);
-
-	ASSERT_TRUE(query->prompted);
-	EXPECT_TRUE(query->hlu.skills.empty());
-	EXPECT_TRUE(query->hlu.perks.empty());
-	EXPECT_EQ(query->hlu.perkOfferSeed, offer.perkOfferSeed);
-	EXPECT_EQ(query->hlu.artilleryExpertBeforeGain, offer.artilleryExpertBeforeGain);
-	EXPECT_EQ(query->hlu.logisticsExpertBeforeGain, offer.logisticsExpertBeforeGain);
-	EXPECT_TRUE(query->isValidReply(0));
-	EXPECT_FALSE(query->isValidReply(1));
-	ASSERT_TRUE(gameHandler->queryReply(query->queryID, 0, PlayerColor(0)));
-	EXPECT_FALSE(gameHandler->queries->topQuery(PlayerColor(0)));
+	const auto offer = makeLevelUpOffer({SecondarySkill::ARTILLERY});
+	const auto stale = presentOffer(*gameHandler, attackerSideHero, offer);
+	gameHandler->changeSecSkill(attackerSideHero, SecondarySkill::ARTILLERY, MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);
+	const auto query = openLevelUp(*gameHandler, PlayerColor(0));
+	ASSERT_TRUE(query);
+	EXPECT_FALSE(answerChoice(*gameHandler, stale, 0)) << "the earlier card is gone";
+	ASSERT_FALSE(query->hlu.skills.empty()) << "the level keeps a choice";
+	EXPECT_FALSE(vstd::contains(query->hlu.skills, SecondarySkill(SecondarySkill::ARTILLERY)));
+	EXPECT_EQ(query->hlu.primaryGains, offer.primaryGains);
+	const auto chosen = query->hlu.skills.front();
+	const auto rank = attackerSideHero->getSecSkillLevel(chosen);
+	ASSERT_TRUE(answerChoice(*gameHandler, query, 0));
+	EXPECT_EQ(attackerSideHero->getSecSkillLevel(chosen), rank + 1);
 	EXPECT_FALSE(attackerSideHero->getMasteryState().pending);
 }
 
-TEST_F(NewHorizonsMasteryTest, AlreadyPromptedChoicesKeepTheirIndicesOnReExposure)
+TEST_F(NewHorizonsMasteryTest, AnAnswerToTheEarlierCardsNeverPicksOneOfTheRefreshedCards)
 {
 	startGame();
 	disablePerkOffers();
@@ -300,137 +288,20 @@ TEST_F(NewHorizonsMasteryTest, AlreadyPromptedChoicesKeepTheirIndicesOnReExposur
 	gameHandler->changeSecSkill(attackerSideHero, SecondarySkill::ARTILLERY, MasteryLevel::ADVANCED, ChangeValueMode::ABSOLUTE);
 	gameHandler->onAdvInterfaceReady(PlayerColor(0));
 
-	auto offer = makeLevelUpOffer({SecondarySkill::LOGISTICS, SecondarySkill::ARTILLERY});
-	auto query = std::make_shared<CHeroLevelUpDialogQuery>(gameHandler.get(), offer, attackerSideHero);
-	gameHandler->queries->addQuery(query);
-	ASSERT_TRUE(query->prompted);
+	const auto offer = makeLevelUpOffer({SecondarySkill::LOGISTICS, SecondarySkill::ARTILLERY});
+	const auto query = presentOffer(*gameHandler, attackerSideHero, offer);
 	ASSERT_EQ(query->hlu.skills, offer.skills);
-	const auto promptedSkills = query->hlu.skills;
 
 	gameHandler->changeSecSkill(attackerSideHero, SecondarySkill::LOGISTICS, MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);
-	query->onExposure(query);
-	EXPECT_EQ(query->hlu.skills, promptedSkills);
-	EXPECT_FALSE(gameHandler->queryReply(query->queryID, 0, PlayerColor(0)));
-	EXPECT_EQ(gameHandler->queries->topQuery(PlayerColor(0)), query);
-	EXPECT_EQ(query->hlu.skills, promptedSkills);
+	EXPECT_FALSE(answerChoice(*gameHandler, query, 0));
+	EXPECT_FALSE(answerChoice(*gameHandler, query, 1));
+	const auto refreshed = openLevelUp(*gameHandler, PlayerColor(0));
+	ASSERT_TRUE(refreshed);
+	EXPECT_NE(refreshed->queryID, query->queryID);
+	EXPECT_EQ(refreshed->hlu.skills, (std::vector<SecondarySkill>{SecondarySkill::ARTILLERY}));
 
-	ASSERT_TRUE(gameHandler->queryReply(query->queryID, 1, PlayerColor(0)));
+	ASSERT_TRUE(answerChoice(*gameHandler, refreshed, 0));
 	EXPECT_EQ(attackerSideHero->getSecSkillLevel(SecondarySkill::ARTILLERY), MasteryLevel::EXPERT);
-}
-
-TEST_F(NewHorizonsMasteryTest, DeferredPerkOfferRebuildsFromCurrentTierOccupancyAndSavedSeed)
-{
-	weightedOffers = true;
-	startGame();
-	const std::string offenseId = "new-horizons:offense";
-	const int decodedOffense = SecondarySkill::decode(offenseId);
-	ASSERT_GE(decodedOffense, 0);
-	const SecondarySkill offense(decodedOffense);
-	gameHandler->changeSecSkill(attackerSideHero, offense, MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
-	const std::string warcastingId = "new-horizons:warcasting";
-	const int decodedWarcasting = SecondarySkill::decode(warcastingId);
-	ASSERT_GE(decodedWarcasting, 0);
-	const SecondarySkill warcasting(decodedWarcasting);
-	gameHandler->changeSecSkill(attackerSideHero, warcasting, MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
-
-	auto & state = const_cast<newHorizonsHeroes::PerkState &>(attackerSideHero->getPerkState());
-	state.replaceSelected({});
-	ASSERT_TRUE(newHorizonsHeroes::usesStrictPerkProgression(state.getRules()));
-	state.validate();
-	constexpr uint64_t offerSeed = 42;
-	const auto rankLookup = [this](const std::string & skillId)
-	{
-		return attackerSideHero->getPerkSkillRank(skillId);
-	};
-	const auto originalOffer = state.prepareOffer(rankLookup, offerSeed, attackerSideHero->getPerkOfferWeightContext());
-	ASSERT_FALSE(originalOffer.empty());
-
-	auto offer = makeLevelUpOffer();
-	offer.perkOfferSeed = offerSeed;
-	offer.perks = originalOffer;
-	auto query = std::make_shared<CHeroLevelUpDialogQuery>(gameHandler.get(), offer, attackerSideHero);
-	gameHandler->queries->addQuery(query);
-	ASSERT_FALSE(query->prompted);
-
-	const auto newlySelected = originalOffer.front().selection;
-	gameHandler->levelUpHero(attackerSideHero, originalOffer, 0, offerSeed, false);
-	const auto expectedOffer = state.prepareOffer(rankLookup, offerSeed, attackerSideHero->getPerkOfferWeightContext());
-	ASSERT_FALSE(expectedOffer.empty());
-	EXPECT_NE(expectedOffer, originalOffer);
-	EXPECT_FALSE(std::any_of(expectedOffer.begin(), expectedOffer.end(), [&newlySelected](const auto & candidate)
-	{
-		return candidate.selection == newlySelected;
-	}));
-	EXPECT_FALSE(std::any_of(expectedOffer.begin(), expectedOffer.end(), [&newlySelected, &originalOffer](const auto & candidate)
-	{
-		return candidate.selection.skillId == newlySelected.skillId
-			&& candidate.requiredRank == originalOffer.front().requiredRank;
-	}));
-
-	gameHandler->onAdvInterfaceReady(PlayerColor(0));
-	ASSERT_TRUE(query->prompted);
-	EXPECT_EQ(query->hlu.perks, expectedOffer);
-	EXPECT_EQ(query->hlu.perkOfferSeed, offerSeed);
-	EXPECT_EQ(query->hlu.primskill, offer.primskill);
-	EXPECT_EQ(query->hlu.primaryGains, offer.primaryGains);
-	EXPECT_EQ(query->hlu.artilleryExpertBeforeGain, offer.artilleryExpertBeforeGain);
-	EXPECT_EQ(query->hlu.logisticsExpertBeforeGain, offer.logisticsExpertBeforeGain);
-	ASSERT_TRUE(gameHandler->queryReply(query->queryID, 0, PlayerColor(0)));
-	EXPECT_TRUE(state.hasSelection(expectedOffer.front().selection.skillId, expectedOffer.front().selection.perkId));
-}
-
-TEST_F(NewHorizonsMasteryTest, DeferredEmptyPerkOfferCanBecomeEligibleBeforePrompt)
-{
-	weightedOffers = true;
-	startGame();
-	const std::string offenseId = "new-horizons:offense";
-	const int decodedOffense = SecondarySkill::decode(offenseId);
-	ASSERT_GE(decodedOffense, 0);
-	const SecondarySkill offense(decodedOffense);
-	const std::string warcastingId = "new-horizons:warcasting";
-	const int decodedWarcasting = SecondarySkill::decode(warcastingId);
-	ASSERT_GE(decodedWarcasting, 0);
-	const SecondarySkill warcasting(decodedWarcasting);
-
-	auto & state = const_cast<newHorizonsHeroes::PerkState &>(attackerSideHero->getPerkState());
-	state.replaceSelected({});
-	ASSERT_TRUE(newHorizonsHeroes::usesStrictPerkProgression(state.getRules()));
-	state.validate();
-	for(const auto & skillEntry : state.getRules()["skills"].Struct())
-	{
-		const auto & skillId = skillEntry.first;
-		const int decodedSkill = SecondarySkill::decode(skillId);
-		if(decodedSkill < 0)
-			continue;
-		const SecondarySkill skill(decodedSkill);
-		if(SecondarySkill::encode(skill.getNum()) == skillId)
-			gameHandler->changeSecSkill(attackerSideHero, skill, MasteryLevel::NONE, ChangeValueMode::ABSOLUTE);
-	}
-	constexpr uint64_t offerSeed = 42;
-	const auto rankLookup = [this](const std::string & skillId)
-	{
-		return attackerSideHero->getPerkSkillRank(skillId);
-	};
-	EXPECT_TRUE(state.prepareOffer(rankLookup, offerSeed, attackerSideHero->getPerkOfferWeightContext()).empty());
-
-	auto offer = makeLevelUpOffer();
-	offer.perkOfferSeed = offerSeed;
-	auto query = std::make_shared<CHeroLevelUpDialogQuery>(gameHandler.get(), offer, attackerSideHero);
-	gameHandler->queries->addQuery(query);
-	ASSERT_FALSE(query->prompted);
-	ASSERT_TRUE(query->hlu.perks.empty());
-
-	gameHandler->changeSecSkill(attackerSideHero, offense, MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
-	gameHandler->changeSecSkill(attackerSideHero, warcasting, MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
-	const auto expectedOffer = state.prepareOffer(rankLookup, offerSeed, attackerSideHero->getPerkOfferWeightContext());
-	ASSERT_FALSE(expectedOffer.empty());
-	gameHandler->onAdvInterfaceReady(PlayerColor(0));
-
-	ASSERT_TRUE(query->prompted);
-	EXPECT_EQ(query->hlu.perks, expectedOffer);
-	EXPECT_EQ(query->hlu.perkOfferSeed, offerSeed);
-	ASSERT_TRUE(gameHandler->queryReply(query->queryID, 0, PlayerColor(0)));
-	EXPECT_TRUE(state.hasSelection(expectedOffer.front().selection.skillId, expectedOffer.front().selection.perkId));
 }
 
 TEST_F(NewHorizonsMasteryTest, RankLossIsDormantAndRestorationDoesNotDuplicateChosenBonuses)
@@ -453,24 +324,26 @@ TEST_F(NewHorizonsMasteryTest, RankLossIsDormantAndRestorationDoesNotDuplicateCh
 	EXPECT_EQ(attackerSideHero->getMasteryState().selected.size(), 1u);
 }
 
-TEST_F(NewHorizonsMasteryTest, ChainedExperienceWaitsForMasteryBeforeNextLevel)
+TEST_F(NewHorizonsMasteryTest, ChainedExperienceOffersMasteryBeforeTheNextLevelsChoice)
 {
 	startGame();
 	train();
 	attackerSideHero->setExperience(LIBRARY->heroh->reqExp(3), ChangeValueMode::ABSOLUTE);
-	gameHandler->levelUpHero(attackerSideHero);
-	const auto normal = gameHandler->queries->topQuery(PlayerColor(0));
+	gameHandler->expGiven(attackerSideHero);
+	EXPECT_EQ(attackerSideHero->level, 3u) << "the attributes of both levels are applied at once";
+	const auto normal = openLevelUp(*gameHandler, PlayerColor(0));
 	ASSERT_TRUE(normal);
-	ASSERT_TRUE(gameHandler->queryReply(normal->queryID, 0, PlayerColor(0)));
+	EXPECT_EQ(normal->hlu.reachedLevel, 2);
+	ASSERT_TRUE(answerChoice(*gameHandler, normal, 0));
 	ASSERT_TRUE(attackerSideHero->getMasteryState().pending);
-	EXPECT_EQ(attackerSideHero->level, 2u);
+	EXPECT_EQ(attackerSideHero->getMasteryState().pending->level, 2u);
 	choose(MasteryEffect::ARTILLERY_VOLLEY);
 	EXPECT_EQ(attackerSideHero->level, 3u);
-	const auto next = gameHandler->queries->topQuery(PlayerColor(0));
+	const auto next = openLevelUp(*gameHandler, PlayerColor(0));
 	ASSERT_TRUE(next);
-	ASSERT_EQ(next->getType(), CHeroLevelUpDialogQuery::TYPE);
-	ASSERT_TRUE(gameHandler->queryReply(next->queryID, 0, PlayerColor(0)));
-	EXPECT_FALSE(gameHandler->queries->topQuery(PlayerColor(0)));
+	EXPECT_EQ(next->hlu.reachedLevel, 3);
+	ASSERT_TRUE(answerChoice(*gameHandler, next, 0));
+	EXPECT_FALSE(hasOpenQuestion(*gameHandler, PlayerColor(0)));
 	EXPECT_EQ(std::count(server.progressionPackets.begin(), server.progressionPackets.end(), "offer"), 1);
 }
 
@@ -505,7 +378,7 @@ TEST_F(NewHorizonsMasteryTest, FullWorldPendingAndSelectedSavesRetainIndependent
 		BonusSubtypeID(CreatureID(CreatureID::BALLISTA))));
 }
 
-TEST_F(NewHorizonsMasteryTest, LoadedPendingChoiceIsExposedWithoutApplyingAnotherLevelOrOffer)
+TEST_F(NewHorizonsMasteryTest, LoadedPendingChoiceIsOpenWithoutApplyingAnotherLevelOrOffer)
 {
 	startGame();
 	train();
@@ -520,15 +393,15 @@ TEST_F(NewHorizonsMasteryTest, LoadedPendingChoiceIsExposedWithoutApplyingAnothe
 	resumed.gameState = restored;
 	CGameHandler handler(resumed, restored);
 	handler.onAdvInterfaceReady(PlayerColor(0));
-	const auto query = handler.queries->topQuery(PlayerColor(0));
+	const auto query = openChoice(handler, PlayerColor(0));
 	ASSERT_TRUE(query);
-	ASSERT_EQ(query->getType(), CHeroMasteryDialogQuery::TYPE);
+	ASSERT_EQ(query->kind, HeroChoiceKind::MASTERY);
 	const auto * hero = restored->getHero(attackerSideHero->id);
 	ASSERT_TRUE(hero->getMasteryState().pending);
 	EXPECT_EQ(hero->level, 2u);
-	EXPECT_EQ(resumed.progressionPackets, (std::vector<std::string>{"dialog"}));
-	ASSERT_TRUE(handler.heroMasteryReply(query->queryID, hero->id, hero->getMasteryState().pending->sequence, 1, PlayerColor(0)));
-	EXPECT_FALSE(handler.queries->topQuery(PlayerColor(0)));
+	EXPECT_TRUE(resumed.progressionPackets.empty()) << "the client reads the choice from the hero";
+	ASSERT_TRUE(answerChoice(handler, query, 1));
+	EXPECT_FALSE(hasOpenQuestion(handler, PlayerColor(0)));
 	ASSERT_EQ(hero->getMasteryView()->choices.size(), 1u);
 	EXPECT_EQ(hero->getMasteryView()->choices.front().selection.option.effect, MasteryEffect::ARTILLERY_PRECISION);
 }
@@ -599,12 +472,12 @@ public:
 	int sendRequest(const CPackForServer & outgoing, PlayerColor player, bool waitTillRealize) override
 	{
 		constexpr int request = 17;
-		const auto * reply = dynamic_cast<const HeroMasteryReply *>(&outgoing);
+		const auto * reply = dynamic_cast<const HeroChoiceReply *>(&outgoing);
 		if(!reply || reply->player != player || !waitTillRealize)
 			throw std::runtime_error("Unexpected mastery AI request or callback delivery mode");
 		// The real final CCallback builds the packet. Only transport is looped back;
 		// preserve its full payload and execute the ordinary authoritative visitor.
-		HeroMasteryReply pack = *reply;
+		HeroChoiceReply pack = *reply;
 		pack.requestID = request;
 		const auto controller = ai.lock();
 		controller->requestSent(&pack, request);
@@ -613,10 +486,10 @@ public:
 		PackageApplied ack;
 		ack.player = player;
 		ack.requestID = request;
-		ack.packType = CTypeList::getInstance().getTypeID<HeroMasteryReply>(nullptr);
+		ack.packType = CTypeList::getInstance().getTypeID<HeroChoiceReply>(nullptr);
 		ack.result = visitor.getResult();
 		controller->requestRealized(&ack);
-		completed.set_value({pack.choice, visitor.getResult()});
+		completed.set_value({pack.option.value(), visitor.getResult()});
 		return request;
 	}
 };
@@ -631,7 +504,7 @@ TEST_P(NewHorizonsMasteryArmyAITest, ActualNullkillerCallbackValuesArmyThenSubmi
 	const int mode = GetParam();
 	ASSERT_TRUE(attackerSideHero->setCreature(SlotID(0), creatureByName(mode == 1 ? "core:archer" : "core:pikeman"), mode == 2 ? 1 : 100));
 	levelAndReply();
-	const auto query = gameHandler->queries->topQuery(PlayerColor(0));
+	const auto query = openChoice(attackerSideHero);
 	ASSERT_TRUE(query);
 	ASSERT_TRUE(attackerSideHero->getMasteryState().pending);
 	const auto offer = *attackerSideHero->getMasteryState().pending;
@@ -654,7 +527,7 @@ TEST_P(NewHorizonsMasteryArmyAITest, ActualNullkillerCallbackValuesArmyThenSubmi
 	EXPECT_EQ(offer.options[choice].effect, expected);
 	ASSERT_EQ(attackerSideHero->getMasteryState().selected.size(), 1u);
 	EXPECT_EQ(attackerSideHero->getMasteryState().selected.front().option.effect, expected);
-	EXPECT_FALSE(gameHandler->queries->topQuery(PlayerColor(0)));
+	EXPECT_FALSE(hasOpenQuestion(*gameHandler, PlayerColor(0)));
 }
 
 INSTANTIATE_TEST_SUITE_P(EscortRoles, NewHorizonsMasteryArmyAITest, ::testing::Values(0, 1, 2));

@@ -41,7 +41,8 @@ LATER_ADDITIONS = {
     'elementalTideArtwork': (29,), 'beta19SupportAndQuartermasterArtwork': (60,),
     'reportedPresentationFixes': (6,), 'elementalTideOrbMotion': (4,), 'resistanceAbilityArtwork': (2,),
     'elementResistanceArtwork': (16,), 'holdingStanceArtwork': (6,), 'priestessBoltArtwork': (1,),
-    'plasmaPaletteImport': (3,), 'hazardousBeastsArtwork': (96,),
+    'plasmaPaletteImport': (3,), 'hazardousBeastsArtwork': (96,), 'heroOrderEffectArtwork': (154,),
+    'heroChoiceMarkerArtwork': (1,),
 }
 
 

@@ -125,7 +125,7 @@ protected:
 					|| offers[choice].selection.perkId != perkId)
 					continue;
 
-				gameHandler->levelUpHero(hero, offers, choice, seed, false);
+				gameHandler->levelUpHero(hero, offers, choice, seed);
 				ASSERT_TRUE(hero->hasActivePerk(std::string(battlecraftSkill), std::string(perkId)));
 				return;
 			}

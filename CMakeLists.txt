@@ -54,6 +54,10 @@ option(ENABLE_GOLDMASTER "Build in public release mode in which some debug routi
 
 option(ENABLE_NULLKILLER2_AI "Enable compilation of Nullkiller2AI library" ON)
 option(ENABLE_STUPID_AI "Enable compilation of StupidAI library" ON)
+option(ENABLE_BRIDGE_AI "Build the development controller that lets an external program play a headless seat (Linux only, never packaged)" OFF)
+if(ENABLE_BRIDGE_AI AND NOT CMAKE_SYSTEM_NAME STREQUAL "Linux")
+	message(FATAL_ERROR "ENABLE_BRIDGE_AI is development tooling for Linux only")
+endif()
 
 # Compilation options
 

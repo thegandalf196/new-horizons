@@ -3,14 +3,17 @@
 
 A debug-CRT assertion or an access violation ends the whole process. The batch that
 contained it is resumed after the case that was running, which is reported as crashed.
+The engine's test binaries need a profile of their own; each run here gets a temporary one.
 Writes a Markdown summary to stdout and exits non-zero on any failed or crashed case.
 """
 # SPDX-License-Identifier: GPL-2.0-or-later
 
 import argparse
+import os
 import re
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 RESULT = re.compile(r'^\[ +(OK|FAILED|SKIPPED) +\] (\S+?)(?:, where .*)? \(\d+ ms\)\s*$')
@@ -85,7 +88,11 @@ def as_text(stream):
     return stream or ''
 
 
-def run(args):
+def run(args, profile):
+    environment = dict(os.environ, NH_ISOLATED_PROFILE_ROOT=profile)
+    # Leftover XDG directories would point outside the profile.
+    for name in ('XDG_CONFIG_HOME', 'XDG_DATA_HOME', 'XDG_CACHE_HOME'):
+        environment.pop(name, None)
     suites = list_tests(args.binary, args.cwd)
     results, queue = {}, [suite + '.*' for suite in suites]
     errors = []
@@ -95,7 +102,7 @@ def run(args):
             queue = queue[len(group):]
             command = [args.binary, '--gtest_filter=' + ':'.join(group), '--gtest_color=no']
             try:
-                process = subprocess.run(command, cwd=args.cwd, capture_output=True, text=True,
+                process = subprocess.run(command, cwd=args.cwd, env=environment, capture_output=True, text=True,
                                          errors='replace', timeout=args.timeout)
                 output, code = process.stdout + process.stderr, process.returncode
             except subprocess.TimeoutExpired as error:
@@ -147,7 +154,9 @@ def main(argv=None):
     parser.add_argument('--title', default='GoogleTest results')
     args = parser.parse_args(argv)
     args.binary = str(Path(args.binary).resolve())
-    suites, results, errors = run(args)
+    # The binary may still hold a log open for a moment on Windows.
+    with tempfile.TemporaryDirectory(prefix='nh-test-profile-', ignore_cleanup_errors=True) as profile:
+        suites, results, errors = run(args, profile)
     summary, passed = summarize(suites, results, args.title, errors)
     print(summary)
     return 0 if passed else 1

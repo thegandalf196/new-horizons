@@ -61,21 +61,23 @@ JsonNode originalModeSettings()
 	return result;
 }
 
-JsonNode targetedCommandRules()
+/// The shipped Orders with one authored coefficient changed.
+JsonNode authoredCommandRules()
 {
-	const JsonNode config(JsonPath::builtin("config/newHorizonsCombatV2"));
-	return config["combat"]["heroCommands"];
+	auto rules = baseSettings()["combat"]["heroCommands"];
+	rules["commands"]["focusFire"]["effects"]["rangedDamagePercent"]["base"].Integer() += 2;
+	return rules;
 }
 }
 
-TEST(GameSettings, VersionedHeroCommandOverrideReplacesCanonicalRulesAndRoundTrips)
+TEST(GameSettings, AuthoredHeroCommandOverrideReplacesCanonicalRulesAndRoundTrips)
 {
 	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	const auto base = baseSettings();
 	const auto canonicalRules = base["combat"]["heroCommands"];
-	const auto authoredRules = targetedCommandRules();
+	const auto authoredRules = authoredCommandRules();
 	ASSERT_EQ(canonicalRules["rulesetVersion"].Integer(), heroCommands::CURRENT_RULESET_VERSION);
-	ASSERT_EQ(authoredRules["rulesetVersion"].Integer(), 2);
+	ASSERT_NE(authoredRules, canonicalRules);
 
 	GameSettings source;
 	source.loadBase(base);

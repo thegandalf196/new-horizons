@@ -177,7 +177,7 @@ def base_metadata(settings, schools, skills, module_version):
         'name': 'New Horizons',
         'description': 'New Horizons adds six magic schools, revised Skills and perks, and 32 revised existing hero specialties. '
                        'Leadership coordinates arbitrarily large stacks through square-root direct-attack efficiency; all seven army slots are unrestricted. '
-                       'Authority raises effective Leadership; Discipline governs Morale and Warfare specializes in Orders. '
+                       'Authority increases Leadership; Discipline governs Morale and Warfare specializes in Orders. '
                        'Each ordinary level-up presents four fixed weighted offers for one Skill or perk advancement; '
                        'perk offers show the full live eligible pool for their captured parent Skill. '
                        'Fresh heroes use their configured starting Skills and perks. External Skill teaching grants no automatic perk. Revised Estates adds kingdom effects, '
@@ -363,7 +363,7 @@ def main():
     economy_translations = canonical('newHorizonsEconomyTexts.json')
     metadata = base_metadata(settings, schools, skills, module_version)
     metadata['description'] += (' Primary growth grants a fixed twenty-point class vector on every level, '
-                                'plus independent configured skill-based bonus rolls. '
+                                'with no bonus rolls from Skills. '
                                 'Future mastery and creature-tier work remains separate.')
     destination = root / 'Mods/new-horizons/mod.json'
     preview_output = args.mastery_preview_output or args.capability_only_control_output or args.capability_preview_output or args.hero_preview_output

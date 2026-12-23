@@ -103,6 +103,10 @@ public:
 	void visitSetScriptVariable(SetScriptVariable & pack) override;
 	void visitSetQuestHint(SetQuestHint & pack) override;
 	void visitHeroLevelUp(HeroLevelUp & pack) override;
+	void visitHeroLevelGained(HeroLevelGained & pack) override;
+	void visitHeroChoiceUpdate(HeroChoiceUpdate & pack) override;
+	void visitHeroMasteryDialog(HeroMasteryDialog & pack) override;
+	void visitHeroCommandEnhancementDialog(HeroCommandEnhancementDialog & pack) override;
 	void visitHeroPerkChosen(HeroPerkChosen & pack) override;
 	void visitHeroMasteryOffer(HeroMasteryOffer & pack) override;
 	void visitHeroMasteryChosen(HeroMasteryChosen & pack) override;

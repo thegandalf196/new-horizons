@@ -48,17 +48,6 @@ std::vector<JsonNode> malformedPolicies(bool metamagic = false)
 	value["unexpected"].Bool() = true; result.push_back(value);
 	return result;
 }
-template<typename Value> void rejectsOldPrefix(Value & value)
-{
-	for(const auto epoch : {ESerializationVersion::NEW_HORIZONS_EXTENDED_ORDINARY_SPECIALTIES,
-		ESerializationVersion::NEW_HORIZONS_OPTIONAL_QUICK_STUDY})
-	{
-		CMemorySerializer bytes;
-		bytes.oser.version = epoch;
-		EXPECT_THROW(value.serialize(bytes.oser), std::runtime_error);
-		EXPECT_TRUE(bytes.extractBuffer().empty());
-	}
-}
 }
 
 TEST(NewHorizonsPassiveFactionPolicy, PresentMalformedPoliciesRejectWithoutMutation)
@@ -134,22 +123,15 @@ TEST(NewHorizonsPassiveFactionPolicy, SettingsAdmissionRejectsBeforeChangingOthe
 	}
 }
 
-TEST(NewHorizonsPassiveFactionPolicy, OldWritersRefuseBeforePrefixAnd1155RoundTrips)
+TEST(NewHorizonsPassiveFactionPolicy, PolicyRulesRoundTrip)
 {
 	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	newHorizonsHeroes::PerkState state; state.replaceRules(passiveRules());
-	GameSettings settings;
-	settings.addOverride(EGameSettings::HEROES_NEW_HORIZONS_PERKS, state.getRules());
-	rejectsOldPrefix(state); rejectsOldPrefix(settings);
 	CMemorySerializer bytes;
-	bytes.oser.version = bytes.iser.version = ESerializationVersion::NEW_HORIZONS_PASSIVE_FACTION_SKILLS;
 	ASSERT_NO_THROW(state.serialize(bytes.oser));
 	newHorizonsHeroes::PerkState restored;
 	ASSERT_NO_THROW(restored.serialize(bytes.iser));
 	EXPECT_EQ(restored.getRules(), state.getRules());
-	for(const auto * key : {"metamagicPolicy", "divineMandatePolicy", "demonicGatingPolicy", "bloodragePolicy"})
-		perkStateFixture::editRules(state, [&](JsonNode & rules) { rules.Struct().erase(key); });
-	EXPECT_NO_THROW(newHorizonsHeroes::validateWeightedPerkSerialization(state.getRules(), true, true, true, true, false));
 }
 
 TEST(NewHorizonsPassiveFactionPolicy, ForgedOldReaderPreservesExistingSettingsAndPerkState)

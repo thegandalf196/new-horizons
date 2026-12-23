@@ -161,7 +161,7 @@ protected:
 				if(offers[choice].selection.skillId == newHorizonsShroud::SKILL_ID
 					&& offers[choice].selection.perkId == perkId)
 				{
-					gameHandler->levelUpHero(hero, offers, choice, seed, false);
+					gameHandler->levelUpHero(hero, offers, choice, seed);
 					ASSERT_TRUE(hero->hasActivePerk(std::string(newHorizonsShroud::SKILL_ID), std::string(perkId)));
 					return;
 				}

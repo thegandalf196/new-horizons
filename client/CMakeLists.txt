@@ -225,6 +225,7 @@ set(vcmiclientcommon_SRCS
 	widgets/CTextInput.cpp
 	widgets/GraphicalPrimitiveCanvas.cpp
 	widgets/Images.cpp
+	widgets/HeroChoiceMarker.cpp
 	widgets/MiscWidgets.cpp
 	widgets/BattleMoraleLuckBox.cpp
 	widgets/CreaturePic.cpp
@@ -312,8 +313,12 @@ set(vcmiclientcommon_SRCS
 	windows/wiki/WikiArtifactContent.cpp
 	windows/wiki/WikiModContent.cpp
 	windows/wiki/WikiTownContent.cpp
+	bugreport/BugReportContext.cpp
 	bugreport/BugReportData.cpp
 	bugreport/BugReportDraft.cpp
+	bugreport/BugReportLogSelection.cpp
+	bugreport/BugReportSanitizer.cpp
+	bugreport/BugReportTrail.cpp
 	windows/BugReportWindow.cpp
 	windows/BugReportNoticeWindow.cpp
 	windows/BugReportLogWindow.cpp
@@ -346,6 +351,7 @@ set(vcmiclientcommon_SRCS
 	windows/KingdomHeroHelp.cpp
 	windows/CaravanTownButton.cpp
 	windows/TownSpecialBuildingsUI.cpp
+	windows/NeutralArmyWindow.cpp
 	windows/CaravanWindow.cpp
 	windows/CaravanWindowPages.cpp
 	windows/QuickRecruitmentWindow.cpp
@@ -373,6 +379,7 @@ set(vcmiclientcommon_SRCS
 	ClientRequestSubmission.cpp
 	InitialAutofightTask.cpp
 	battle/BattleWindowAutofight.cpp
+	CPlayerInterfaceHeroChoice.cpp
 	CPlayerInterfaceLevelUp.cpp
 	EstatesNetPacks.cpp
 	widgets/GarrisonBulkTransfer.cpp
@@ -416,6 +423,7 @@ set(vcmiclientcommon_SRCS
 	mapView/MapRendererOverlay.cpp
 	CPlayerInterfaceFourOfferLevel.cpp
 	CPlayerInterfaceDialogGate.cpp
+	CPlayerInterfaceNeutralFight.cpp
 	CPlayerInterfaceLevelDialogs.cpp
 	PlayerLocalState.cpp
 	CServerHandler.cpp
@@ -670,6 +678,7 @@ set(vcmiclientcommon_HEADERS
 	widgets/GraphicalPrimitiveCanvas.h
 	widgets/Images.h
 	widgets/CreaturePreviewFit.h
+	widgets/HeroChoiceMarker.h
 	widgets/MiscWidgets.h
 	widgets/NewHorizonsMoraleLuckPresentation.h
 	widgets/CViewport.h
@@ -776,8 +785,12 @@ set(vcmiclientcommon_HEADERS
 	windows/wiki/WikiArtifactContent.h
 	windows/wiki/WikiModContent.h
 	windows/wiki/WikiTownContent.h
+	bugreport/BugReportContext.h
 	bugreport/BugReportData.h
 	bugreport/BugReportDraft.h
+	bugreport/BugReportLogSelection.h
+	bugreport/BugReportSanitizer.h
+	bugreport/BugReportTrail.h
 	windows/BugReportWindow.h
 	windows/BugReportNoticeWindow.h
 	windows/BugReportLogWindow.h
@@ -786,12 +799,14 @@ set(vcmiclientcommon_HEADERS
 	windows/CreaturePurchaseCard.h
 	windows/GUIClasses.h
 	windows/CLevelWindow.h
+	windows/HeroChoiceWindow.h
 	windows/CFourOfferLevelWindow.h
 	windows/LevelUpChoiceCards.h
 	windows/NewHorizonsMusterUI.h
 	windows/InfoWindows.h
 	windows/CaravanTownButton.h
 	windows/TownSpecialBuildingsUI.h
+	windows/NeutralArmyWindow.h
 	windows/CaravanWindow.h
 	windows/QuickRecruitmentWindow.h
 	windows/CHeroBackpackWindow.h

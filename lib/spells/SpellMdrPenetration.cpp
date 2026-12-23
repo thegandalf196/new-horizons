@@ -38,8 +38,7 @@ JsonNode BaseMechanics::getCapturedMdrPenetration() const
 	// of penetration eligibility, before the existing hostile-only guard below.
 	if(metamagic && (newHorizonsMagic::isLandMine(owner->getId()) || newHorizonsMagic::isFireWall(owner->getId())))
 		result["effectivenessBonusPercent"].Integer() = newHorizonsMetamagic::targetFreeEffectivenessBonusPercent(metamagic);
-	if(!isNegativeSpell() && !overwhelmingFormulaEligible
-		&& !newHorizonsNaturesWrath::enabled(*this))
+	if(!isNegativeSpell() && !newHorizonsNaturesWrath::enabled(*this))
 		return result;
 	const auto add = [&result](int percent)
 	{
@@ -52,21 +51,7 @@ JsonNode BaseMechanics::getCapturedMdrPenetration() const
 		add(20);
 	if(newHorizonsMagic::hasAnnihilatorPerk(hero, owner))
 		add(20);
-	if(overwhelmingFormulaEligible && overwhelmingFormulaToken != 0)
-	{
-		result["overwhelmingFormulaSide"].Integer() = static_cast<int32_t>(casterSide);
-		// A decimal string survives Lua's double-only numerical representation.
-		result["overwhelmingFormulaToken"].String() = std::to_string(overwhelmingFormulaToken);
-	}
-	else if(overwhelmingFormulaEligible && cb && cb->getBattle()
-		&& cb->getBattle()->getOverwhelmingFormulaState(casterSide).winningCastToken == 0
-		&& cb->getBattle()->getOverwhelmingFormulaState(casterSide).lastCandidateCastToken
-			!= std::numeric_limits<uint64_t>::max())
-	{
-		// Unaccepted UI prediction is read-only. Execution registers above before
-		// preparing effects, so this temporary contribution is never saved on one.
-		add(50);
-	}
+	// Overwhelming Formula is not captured: only the direct cast has it.
 	return result;
 }
 

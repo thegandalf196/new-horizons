@@ -68,7 +68,7 @@ protected:
 				if(offers[choice].selection.skillId != requestedSkill
 					|| offers[choice].selection.perkId != requestedPerk)
 					continue;
-				gameHandler->levelUpHero(hero, offers, choice, seed, false);
+				gameHandler->levelUpHero(hero, offers, choice, seed);
 				ASSERT_TRUE(hero->hasActivePerk(requestedSkill, requestedPerk));
 				return;
 			}
@@ -255,7 +255,7 @@ TEST_F(NewHorizonsBattlefieldMasteryTest, FirstEligibleWaitIsOneShotPerSideAndRe
 	EXPECT_EQ(newHorizonsBattlecraft::waitDamagePercent(attackerSideHero, second), 30);
 }
 
-TEST_F(NewHorizonsBattlefieldMasteryTest, DefendDoublesOnlyRankReductionAndExpiresAtNextActivation)
+TEST_F(NewHorizonsBattlefieldMasteryTest, DefendAddsFourDefenseBesideTheRankReductionAndExpiresAtNextActivation)
 {
 	startGame();
 	selectExpertMastery(attackerSideHero, true);
@@ -280,23 +280,32 @@ TEST_F(NewHorizonsBattlefieldMasteryTest, DefendDoublesOnlyRankReductionAndExpir
 	ASSERT_TRUE(defended->defended());
 	ASSERT_TRUE(defended->battlecraftDefendMasteryDoubled);
 	EXPECT_EQ(battle()->getBattlecraftMasteryAwardRound(BattleSide::ATTACKER), 1);
-	EXPECT_EQ(newHorizonsBattlecraft::defendReductionPercent(attackerSideHero, defended), 35)
-		<< "Expert Battlecraft's 15% rank term doubles to 30%; Entrench adds 5 separately";
+	const auto mastered = battle()->calculateDmgRange(attackInfo).damage.max;
+	defended->battlecraftDefendMasteryDoubled = false;
 	EXPECT_EQ(battle()->calculateDmgRange(attackInfo).damage.max,
-		battle()->calculateDmgRange(nonPhysical).damage.max * 65 / 100);
+		battle()->calculateDmgRange(nonPhysical).damage.max * 80 / 100)
+		<< "Expert Battlecraft gives 15% while defending; Entrench adds 5";
+	// Four Attack less on the striker weighs the same; Defense given as a bonus would grow with Defend.
+	const auto weaker = std::make_shared<Bonus>(BonusDuration::ONE_BATTLE, BonusType::PRIMARY_SKILL,
+		BonusSource::OTHER, -4, BonusSourceID(), BonusSubtypeID(PrimarySkill::ATTACK));
+	striker->addNewBonus(weaker);
+	EXPECT_EQ(battle()->calculateDmgRange(attackInfo).damage.max, mastered)
+		<< "Battlefield Mastery is worth 4 Defense";
+	striker->removeBonus(weaker);
+	defended->battlecraftDefendMasteryDoubled = true;
 
 	endRound();
 	ASSERT_EQ(battle()->getRound(), 2);
 	EXPECT_TRUE(defended->defended());
 	EXPECT_TRUE(defended->battlecraftDefendMasteryDoubled)
-		<< "The captured Defend rank contribution survives rollover until the normal activation";
-	EXPECT_EQ(newHorizonsBattlecraft::defendReductionPercent(attackerSideHero, defended), 35);
+		<< "The captured mastery survives rollover until the normal activation";
+	EXPECT_EQ(battle()->calculateDmgRange(attackInfo).damage.max, mastered);
 
 	advanceUntilActive(defended);
 	EXPECT_FALSE(defended->battlecraftDefendMasteryDoubled);
 	EXPECT_FALSE(defended->defended());
-	EXPECT_EQ(newHorizonsBattlecraft::defendReductionPercent(attackerSideHero, defended), 20)
-		<< "At the next queue activation, only the undoubled rank bonus and Entrench remain";
+	EXPECT_EQ(newHorizonsBattlecraft::defendReductionPercent(attackerSideHero), 20)
+		<< "At the next queue activation, only the rank bonus and Entrench remain";
 }
 
 TEST_F(NewHorizonsBattlefieldMasteryTest, WarMachineWaitDoesNotReceiveOrConsumeAward)

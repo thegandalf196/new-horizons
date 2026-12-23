@@ -57,7 +57,7 @@ protected:
 				if(offers[choice].selection.skillId != skillId
 					|| offers[choice].selection.perkId != requestedPerk)
 					continue;
-				gameHandler->levelUpHero(hero, offers, choice, seed, false);
+				gameHandler->levelUpHero(hero, offers, choice, seed);
 				ASSERT_TRUE(hero->hasActivePerk(skillId, requestedPerk));
 				return;
 			}

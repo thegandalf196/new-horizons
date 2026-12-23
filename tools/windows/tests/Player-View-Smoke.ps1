@@ -50,6 +50,33 @@ function Save-ViewDrawing($View, [string]$Name) {
     } finally { $image.Dispose() }
 }
 
+function Get-BannerSeamFault($Banner) {
+    # The left shade ends at 66% of the artwork. '' unless one column around that edge is
+    # much darker than the columns two pixels to each side (the fault measured 104 to 162).
+    $image = New-Object Drawing.Bitmap($Banner.Width, $Banner.Height)
+    try {
+        $Banner.DrawToBitmap($image, (New-Object Drawing.Rectangle(0, 0, $Banner.Width, $Banner.Height)))
+        $edge = [int][Math]::Floor($Banner.ClientSize.Width * 0.66)
+        $means = @{}
+        for ($x = $edge - 6; $x -le $edge + 6; $x++) {
+            $sum = 0
+            for ($y = 0; $y -lt $image.Height; $y++) {
+                $pixel = $image.GetPixel($x, $y)
+                $sum += [int]$pixel.R + [int]$pixel.G + [int]$pixel.B
+            }
+            $means[$x] = $sum / $image.Height
+        }
+        $brightest = ($means.Values | Measure-Object -Maximum).Maximum
+        if ($brightest -lt 30) { return 'the artwork was not drawn' }
+        for ($x = $edge - 4; $x -le $edge + 4; $x++) {
+            if ($means[$x] -lt 0.8 * [Math]::Min($means[$x - 2], $means[$x + 2])) {
+                return ('column ' + $x + ' is ' + [int]$means[$x] + ' between ' + [int]$means[$x - 2] + ' and ' + [int]$means[$x + 2])
+            }
+        }
+        return ''
+    } finally { $image.Dispose() }
+}
+
 $codeRoot = Join-Path ([IO.Path]::GetTempPath()) ('NH-player-view-' + [guid]::NewGuid().ToString('N'))
 $null = [IO.Directory]::CreateDirectory($codeRoot)
 try {
@@ -90,6 +117,10 @@ try {
         Assert-ViewCheck ($view.Dot.Tag -ceq 'ready') 'the status dot starts ready'
         Assert-ViewCheck ($view.Version.Text -ceq 'Installed version: 0.94.2') 'the version line shows the installed version'
         Save-ViewDrawing $view 'ready'
+        if ([IO.File]::Exists($art)) {
+            $seam = Get-BannerSeamFault $view.Banner
+            Assert-ViewCheck ($seam -ceq '') ('no dark line where the shade over the artwork ends ' + $seam)
+        }
         Complete-NHPlayerCheck $view ([PSCustomObject]@{version='0.94.3'})
         Set-NHPlayerBusy $view $false
         Assert-ViewCheck ($view.Dot.Tag -ceq 'offer' -and $view.Install.Enabled) 'an offer enables Install update'

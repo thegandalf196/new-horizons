@@ -45,6 +45,7 @@
 #include "../../spells/NewHorizonsMagic.h"
 #include "../../spells/NewHorizonsSorceryRevision.h"
 #include "../../bonuses/Bonus.h"
+#include "../../bonuses/BonusSelector.h"
 #include "../../GameLibrary.h"
 
 namespace newHorizonsHeroes
@@ -54,7 +55,7 @@ namespace
 std::string nonDamageSpecialtySummary(SpellID source, SpellID target, const std::string & name)
 {
 	return name + (target.toSpell()->getJsonKey() == "new-horizons:focusMagic"
-		? " strengthens native shooters' ranged damage while its three charges remain."
+		? " grants more Ranged Attack."
 		: target.toSpell()->getJsonKey() == newHorizonsMagic::SHADOW_FRAILTY_SPELL
 		? " removes more enemy Defense through its Spell Power contribution."
 		: source == SpellID::BLESS || source == SpellID::HASTE
@@ -78,15 +79,16 @@ bool resolveFocusPresentation(const CHero & hero, const JsonNode & magic,
 		if(bonus->type == BonusType::SPECIAL_SPELL_LEV && bonus->subtype == BonusSubtypeID(focus))
 			premium += bonus->val;
 	if(premium <= 0) return false;
-	if(captured) premium = captured->valOfBonuses(BonusType::SPECIAL_SPELL_LEV, BonusSubtypeID(focus));
+	// The perk that adds to the same row is not the specialty's.
+	if(captured) premium = captured->valOfBonuses(Selector::typeSubtype(BonusType::SPECIAL_SPELL_LEV, BonusSubtypeID(focus))
+		.And(Selector::sourceTypeSel(BonusSource::HERO_SPECIAL)));
+	const auto attack = std::to_string(premium / newHorizonsSorceryRevision::FOCUS_PERCENT_PER_RANGED_ATTACK);
 	result.spell = focus;
 	result.artwork = detail::resolvedSpecialtyArtwork(hero.getJsonKey(),
 		detail::SpecialtyArtworkFamily::Spell, focus.toSpell()->getJsonKey());
 	result.name = focus.toSpell()->getNameTranslated();
-	result.description = "Focus Magic grants native shooters +" + std::to_string(premium)
-		+ " additional percentage points of ranged damage while its three hard charges remain. "
-		"Converted nonshooters gain the same additional ranged damage; all stacks keep three charges.";
-	result.summary = result.name + " strengthens native shooters' ranged damage; its three charges are unchanged.";
+	result.description = "Focus Magic cast by this hero grants " + attack + " more Ranged Attack. This stacks with Arcane Arsenal.";
+	result.summary = result.name + " grants " + attack + " more Ranged Attack.";
 	return true;
 }
 

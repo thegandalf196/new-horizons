@@ -30,7 +30,7 @@ std::optional<SpellEffectPreview> utilityActionSpellEffectPreview(const CGHeroIn
 	static const std::map<std::string, std::string> categorical{
 		{"core:berserk", "berserk"}, {"new-horizons:realityWarp", "realityWarp"},
 		{"new-horizons:confusion", "confusion"}, {"new-horizons:puppetMaster", "puppetMaster"},
-		{"core:teleport", "teleport"}};
+		{"core:teleport", "teleport"}, {"new-horizons:forcedRecall", "forcedRecall"}};
 	if(const auto found = categorical.find(spell.getJsonKey()); found != categorical.end())
 		return action(found->second);
 	const bool extend = callback && heroCastExtendAvailable(hero, spell, *callback, std::clamp(hero.getEffectLevel(&spell), 0, 3));

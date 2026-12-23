@@ -18,6 +18,7 @@ class CGTownInstance;
 class CListBox;
 class CButton;
 class CAnimImage;
+class HeroChoiceMarker;
 
 /// Base UI Element for hero\town lists
 class CList : public Scrollable
@@ -114,6 +115,7 @@ class CHeroList	: public CList
 		std::shared_ptr<CAnimImage> movement;
 		std::shared_ptr<CAnimImage> mana;
 		std::shared_ptr<CAnimImage> portrait;
+		std::shared_ptr<HeroChoiceMarker> choiceMarker;
 	public:
 		const CGHeroInstance * const hero;
 
@@ -121,6 +123,8 @@ class CHeroList	: public CList
 
 		std::shared_ptr<CIntObject> genSelection() override;
 		void update();
+		/// On a portrait that shows waiting choices, opens the oldest one.
+		void clickPressed(const Point & cursorPosition) override;
 		void select(bool on) override;
 		void open() override;
 		void showTooltip() override;

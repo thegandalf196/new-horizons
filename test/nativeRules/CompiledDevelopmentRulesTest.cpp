@@ -1,6 +1,7 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "../OriginalDataRequirement.h"
+#include "../hero/NewHorizonsHeroRulesFixture.h"
 #include "../../lib/nativeRules/CapturedRuleRef.h"
 #include "../../lib/nativeRules/CompiledDevelopmentRules.h"
 #include "../../lib/entities/hero/NewHorizonsPrimaryGrowth.h"
@@ -12,7 +13,8 @@
 TEST(CompiledDevelopmentRules, CurrentClassesPreserveProfilesOrderedGrowthAndLiveRanks)
 {
 	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
-	const JsonNode world(JsonPath::builtin("config/newHorizonsHeroes"));
+	JsonNode world(JsonPath::builtin("config/newHorizonsHeroes"));
+	captureEarlierSkillGrowth(world);
 	for(const auto & [key, definition] : world["classProfiles"].Struct())
 	{
 		SCOPED_TRACE(key);
@@ -62,6 +64,7 @@ TEST(CompiledDevelopmentRules, MissingHistoricalPoliciesStayAbsentAndImmutableOw
 	EXPECT_FALSE(absent.skillOfferWeight(SecondarySkill::WISDOM));
 	EXPECT_TRUE(absent.skillGrowthChances([](SecondarySkill) { return 3; }).empty());
 	JsonNode world(JsonPath::builtin("config/newHorizonsHeroes"));
+	captureEarlierSkillGrowth(world);
 	const auto knight = HeroClassID(HeroClassID::decode("core:knight"));
 	auto raw = newHorizonsHeroes::resolveHeroRules(world, knight);
 	nativeRules::CapturedRulePool pool;
@@ -86,7 +89,8 @@ TEST(CompiledDevelopmentRules, MissingHistoricalPoliciesStayAbsentAndImmutableOw
 TEST(CompiledDevelopmentRules, HistoricalGrowthVersionsRetainNoExtraDrawsAndTheirOwnRounding)
 {
 	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
-	const JsonNode world(JsonPath::builtin("config/newHorizonsHeroes"));
+	JsonNode world(JsonPath::builtin("config/newHorizonsHeroes"));
+	captureEarlierSkillGrowth(world);
 	const auto initial = newHorizonsHeroes::resolveHeroRules(world, HeroClassID(HeroClassID::decode("core:knight")));
 	for(const int version : {1, 2, 3})
 	{

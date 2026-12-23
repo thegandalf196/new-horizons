@@ -110,10 +110,10 @@ TEST(HazardousBeastsMigration, StartingPerkRowsNamingARemovedPerkTakeTheShippedR
 	EXPECT_EQ(profiles["core:gem"].Vector()[0]["perk"].String(), "new-horizons:luck.serendipity");
 }
 
-TEST(HazardousBeastsMigration, OnlyFormat1212HoldsTheMarker)
+TEST(HazardousBeastsMigration, FormatsFrom1212HoldTheMarker)
 {
 	EXPECT_EQ(static_cast<int>(ESerializationVersion::NEW_HORIZONS_HAZARDOUS_BEASTS), 1212);
-	EXPECT_EQ(ESerializationVersion::CURRENT, ESerializationVersion::NEW_HORIZONS_HAZARDOUS_BEASTS);
+	EXPECT_GE(ESerializationVersion::CURRENT, ESerializationVersion::NEW_HORIZONS_HAZARDOUS_BEASTS);
 	EXPECT_EQ(static_cast<int>(ESerializationVersion::MINIMAL), 1209);
 	const auto marked = shipped();
 	newHorizonsHeroes::RosterFormatSupport older{true, true, true, true, false};

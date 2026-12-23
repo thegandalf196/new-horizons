@@ -9,7 +9,7 @@
 #include "../../../lib/pathfinder/TurnInfo.h"
 #include "../../../lib/mapping/TerrainTile.h"
 #include "../../../lib/callback/CCallback.h"
-#include "../../../server/queries/MapQueries.h"
+#include "../../HeroLevelUpTestReplies.h"
 #include "../../../server/queries/QueriesProcessor.h"
 #include "../../../lib/serializer/CMemorySerializer.h"
 #include "../../../lib/CPlayerState.h"
@@ -62,23 +62,23 @@ protected:
 	void level()
 	{
 		attackerSideHero->setExperience(LIBRARY->heroh->reqExp(attackerSideHero->level + 1), ChangeValueMode::ABSOLUTE);
-		gameHandler->levelUpHero(attackerSideHero);
-		const auto query = std::dynamic_pointer_cast<CHeroLevelUpDialogQuery>(gameHandler->queries->topQuery(PlayerColor(0)));
+		gameHandler->expGiven(attackerSideHero);
+		const auto query = openLevelUp(*gameHandler, PlayerColor(0));
 		ASSERT_TRUE(query);
 		ASSERT_TRUE(query->hlu.skills.empty());
-		ASSERT_TRUE(gameHandler->queryReply(query->queryID, 0, PlayerColor(0)));
+		ASSERT_TRUE(answerChoice(*gameHandler, query, 0));
 	}
 
 	void choose(MasteryEffect effect)
 	{
-		const auto query = std::dynamic_pointer_cast<CHeroMasteryDialogQuery>(gameHandler->queries->topQuery(PlayerColor(0)));
+		const auto query = openChoice(*gameHandler, PlayerColor(0));
 		ASSERT_TRUE(query);
+		ASSERT_EQ(query->kind, HeroChoiceKind::MASTERY);
 		ASSERT_TRUE(attackerSideHero->getMasteryState().pending);
 		const auto offer = *attackerSideHero->getMasteryState().pending;
 		const auto found = std::find_if(offer.options.begin(), offer.options.end(), [effect](const auto & option) { return option.effect == effect; });
 		ASSERT_NE(found, offer.options.end());
-		ASSERT_TRUE(gameHandler->heroMasteryReply(query->queryID, offer.hero, offer.sequence,
-			static_cast<int>(found - offer.options.begin()), offer.player));
+		ASSERT_TRUE(answerChoice(*gameHandler, query, static_cast<int>(found - offer.options.begin())));
 	}
 };
 
@@ -91,7 +91,7 @@ TEST_F(NewHorizonsLogisticsMasteryTest, ActualQueriesDrainBothFamiliesBeforeFurt
 	ASSERT_TRUE(attackerSideHero->getMasteryState().pending);
 	EXPECT_EQ(attackerSideHero->getMasteryState().pending->skill, SecondarySkill::LOGISTICS);
 	choose(MasteryEffect::LOGISTICS_FORCED_MARCH);
-	EXPECT_FALSE(gameHandler->queries->topQuery(PlayerColor(0)));
+	EXPECT_FALSE(hasOpenQuestion(*gameHandler, PlayerColor(0)));
 	EXPECT_EQ(attackerSideHero->getMasteryState().selected.size(), 2);
 	EXPECT_EQ(attackerSideHero->level, 2);
 }
@@ -321,7 +321,7 @@ TEST_P(NewHorizonsLogisticsMasteryAITest, ActualNullkillerValuesVisibleContextAn
 	level();
 	ASSERT_TRUE(attackerSideHero->getMasteryState().pending);
 	const auto offer = *attackerSideHero->getMasteryState().pending;
-	const auto query = gameHandler->queries->topQuery(PlayerColor(0));
+	const auto query = openChoice(*gameHandler, PlayerColor(0));
 	ASSERT_TRUE(query);
 	const auto expected = GetParam() == 0 ? MasteryEffect::LOGISTICS_FORCED_MARCH
 		: GetParam() == 1 ? MasteryEffect::LOGISTICS_PATHFINDER : MasteryEffect::LOGISTICS_QUARTERMASTER;
@@ -340,7 +340,7 @@ TEST_P(NewHorizonsLogisticsMasteryAITest, ActualNullkillerValuesVisibleContextAn
 	EXPECT_EQ(offer.options.at(choice).effect, expected);
 	ASSERT_EQ(attackerSideHero->getMasteryState().selected.size(), 1);
 	EXPECT_EQ(attackerSideHero->getMasteryState().selected.front().option.effect, expected);
-	EXPECT_FALSE(gameHandler->queries->topQuery(PlayerColor(0)));
+	EXPECT_FALSE(hasOpenQuestion(*gameHandler, PlayerColor(0)));
 }
 
 INSTANTIATE_TEST_SUITE_P(VisibleMovementContexts, NewHorizonsLogisticsMasteryAITest, ::testing::Values(0, 1, 2));

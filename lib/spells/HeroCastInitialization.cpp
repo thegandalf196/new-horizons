@@ -44,8 +44,8 @@ void BaseMechanics::initializeHeroCastContext(const IBattleCast * event)
 		}
 
 		overwhelmingFormulaEligible = battleInfo && hero && owner
-			&& (owner->isNegative() || newHorizonsMagic::isLandMine(owner->getId())
-				|| newHorizonsMagic::isFireWall(owner->getId()))
+			&& owner->isNegative() && !newHorizonsMagic::isLandMine(owner->getId())
+			&& !newHorizonsMagic::isFireWall(owner->getId())
 			&& owner->isMagical() && newHorizonsMagic::rulesActive(battleInfo->getMagicRules())
 			&& battleInfo->getSideHero(casterSide) == hero
 			&& hero->hasActivePerk(std::string(newHorizonsMagic::SPELLCRAFT_SKILL),

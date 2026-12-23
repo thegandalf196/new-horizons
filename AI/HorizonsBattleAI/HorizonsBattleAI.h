@@ -1,6 +1,7 @@
 #pragma once
 #include "../../lib/callback/CBattleGameInterface.h"
 #include "../../lib/battle/BattleAction.h"
+#include "DecisionCensus.h"
 
 class CPlayerBattleCallback;
 
@@ -30,10 +31,14 @@ private:
 		bool finalRelocation;
 	};
 	std::optional<PendingDeployment> pendingDeployment;
+	/// Stacks this tactics phase has placed; each moves at most once.
+	std::set<uint32_t> settledStacks;
+	void relocateNext(const BattleID &);
 	/// The unit whose prompt the server returned after refusing the last request for it.
 	std::optional<uint32_t> rejectedUnit;
 	int rejections = 0;
 	std::optional<HeroCommand> lastOrder;
 	std::set<HeroCommand> refusedOrders;
+	horizonsCombat::DecisionCensus census;
 	void recoverFromRejection(const BattleID &, const CPlayerBattleCallback &, const CStack &);
 };

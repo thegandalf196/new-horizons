@@ -49,8 +49,9 @@ const battle::Unit * turnedTo(const spells::Mechanics & cast, const battle::Unit
 	const auto * spell = dynamic_cast<const CSpell *>(cast.getSpell());
 	if(!state || !spell || !resistance::rulesActive(state->getMagicRules()))
 		return nullptr;
-	// Only an original hero cast: a turned spell is never turned again.
-	if(!cast.isGenuineHeroCast() || !cast.isNegativeSpell() || cast.isMassive()
+	// Only an original hero cast: a turned spell is never turned again. Storm of Daggers
+	// picks its stacks from the whole field, so it is an area spell even with one of them.
+	if(!cast.isGenuineHeroCast() || !cast.isNegativeSpell() || cast.isMassive() || cast.isNewHorizonsStormOfDaggers()
 		|| spell->getJsonKey() == "new-horizons:forceLance"
 		|| spell->getLevelInfo(cast.getRangeLevel()).range != std::vector<int>{0})
 		return nullptr;

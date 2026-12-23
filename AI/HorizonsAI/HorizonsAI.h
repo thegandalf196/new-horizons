@@ -2,6 +2,9 @@
 #pragma once
 #include "../../lib/callback/CAdventureAI.h"
 #include "AdventurePlanner.h"
+#include "BattleRecord.h"
+#include "Strategy.h"
+#include "TownPlan.h"
 
 class HorizonsAI final : public CAdventureAI
 {
@@ -12,12 +15,11 @@ class HorizonsAI final : public CAdventureAI
 	/// A query answer in flight. A rejected one is sent again with `fallback`.
 	struct Answer
 	{
-		enum class Kind { SELECTION, MASTERY, ENHANCEMENT };
+		enum class Kind { SELECTION, HERO_CHOICE };
 		QueryID query;
 		int choice = 0, fallback = 0;
 		Kind kind = Kind::SELECTION;
 		ObjectInstanceID hero = ObjectInstanceID::NONE;
-		int64_t serial = 0;
 		int sends = 0;
 	};
 	static constexpr int maximumActions = 256, maximumLandings = 32, maximumAnswerSends = 3, maximumRejectedEndTurns = 3, maximumRejectedCommands = 3;
@@ -29,27 +31,69 @@ class HorizonsAI final : public CAdventureAI
 	std::set<std::pair<ObjectInstanceID,int>> townAttempts;
 	std::map<ObjectInstanceID,horizons::HeroCampaign> campaigns;
 	std::set<ObjectInstanceID> resting;
+	/// Heroes already sent to hand their army over today, and whether the hero now walking is one.
+	std::set<ObjectInstanceID> pooled;
+	bool pooling = false;
+	/// The player's goals. Worked out again when a battle, a capture or a hand-over changed what they rest on.
+	horizons::Strategy strategy;
+	bool strategyStale = true;
+	double reviewedTroops = 0; ///< the strongest army when the goals were last worked out
+	/// Every hero rests while a goal lacks power: the gold kept for halls buys troops today.
+	bool powerFirst = false;
+	horizons::TownLedger ledger;
+	std::vector<int64_t> settledTowns; ///< the outlook with which the towns last found nothing to do
+	horizons::BattleRecord record;
+	std::set<BattleID> fled; ///< battles in progress a retreat was already asked for in
+	/// Where each hero stood and how far it could walk when the turn began.
+	std::map<ObjectInstanceID,std::pair<int3,int>> dawn;
 	ObjectInstanceID movingHero = ObjectInstanceID::NONE;
 	std::optional<horizons::Advance> route;
 	int3 origin;
 	void advance();
+	HeroChoiceAsker choices;
+	/// Decides what the player's heroes have pending. Returns whether an answer is under way.
+	bool decideHeroChoices();
+	bool isOpenChoice(const Answer & answer) const;
+	void choose(ObjectInstanceID hero, QueryID id, int option, int fallback = 0);
 	void reply(QueryID id, int answer, int fallback = 0);
 	bool submit(Answer answer);
 	void settleAnswer(Answer answer, bool accepted);
+	void answerUnresolved();
 	void settleEndTurn(bool accepted);
-	void settleCommand(int request, bool accepted);
+	void settleCommand(int request, int packType, bool accepted);
 	bool commandHero();
+	void reviewStrategy();
+	/// Replaces the donor's route when its troops are worth more to the player's goal.
+	bool gatherForGoal(const CGHeroInstance & donor);
+	bool poolArmies();
+	bool handOver(const CGHeroInstance & donor, const CGHeroInstance & carrier);
+	bool idle(const CGHeroInstance & hero) const;
+	bool everyoneIdle() const;
+	void reportIdleHeroes();
+	horizons::Spending spending() const;
+	/// What the towns' decisions rest on: treasury, garrisons and the heroes standing in them.
+	std::vector<int64_t> townOutlook() const;
+	bool developTowns();
+	/// Has a hero put on what it carries about, and what a hero in the same town can spare it.
+	bool shareArtifacts();
+	void dispatch(const CGHeroInstance & hero);
 	bool landTraveler();
+	/// Orders a boat where a hero stands in the yard that is worth one, or in an own town with a shipyard.
+	bool launchBoat();
 	void reconcileMove();
 public:
 	void initGameInterface(std::shared_ptr<Environment>, std::shared_ptr<CCallback>) override;
 	std::string getBattleAIName() const override;
 	void yourTurn(QueryID) override;
+	void heroChoicePending(const CGHeroInstance * hero) override;
 	void heroMoved(const TryMoveHero &, bool) override;
 	void requestSent(const CPackForServer *, int id) override;
 	void requestRealized(PackageApplied *) override;
 	void playerBlocked(int reason, bool start) override;
 	void battleEnded() override;
+	void activeStack(const BattleID &, const CStack *) override;
+	void battleStart(const BattleID &, const CCreatureSet *, const CCreatureSet *, int3, const CGHeroInstance *,
+		const CGHeroInstance *, BattleSide, bool) override;
 	void battleEnd(const BattleID &, const BattleResult *, QueryID) override;
 	void playerEndsTurn(PlayerColor p) override;
 	void finish() override;

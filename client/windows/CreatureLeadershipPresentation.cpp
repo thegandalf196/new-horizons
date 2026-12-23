@@ -48,7 +48,7 @@ void CStackWindow::MainSection::addLeadershipReadout(int rowY, const CGHeroInsta
 	leadershipArea = std::make_shared<LRClickableAreaWText>(Rect(114, rowY, 194, 20),
 		hover, leadershipPresentation::detailText(readout));
 
-	// Leadership Efficiency, immediately below Leadership Cost (canon #efficiency-presentation).
+	// Fighting Strength, immediately below Leadership Cost (canon #efficiency-presentation).
 	if(!readout.active)
 	{
 		addStatLabel(EStat::LEADERSHIP_EFFICIENCY, "--");
@@ -59,11 +59,11 @@ void CStackWindow::MainSection::addLeadershipReadout(int rowY, const CGHeroInsta
 	auto shown = row.value == "100%" || statValueFits(EStat::LEADERSHIP_EFFICIENCY, row.value) ? row.value
 		: leadershipEfficiencyRow::wholePercentText(readout.efficiency);
 	if(!statValueFits(EStat::LEADERSHIP_EFFICIENCY, shown))
-		statNames[static_cast<size_t>(EStat::LEADERSHIP_EFFICIENCY)] = "Leadership Eff.";
+		statNames[static_cast<size_t>(EStat::LEADERSHIP_EFFICIENCY)] = "Strength";
 	addStatLabel(EStat::LEADERSHIP_EFFICIENCY, shown);
 	leadershipEfficiencyArea = std::make_shared<LRClickableAreaWText>(
 		Rect(114, statIconY(EStat::LEADERSHIP_EFFICIENCY), 194, 20),
-		"Leadership Efficiency: " + row.value, row.help);
+		"Fighting Strength: " + row.value, row.help);
 }
 
 void CStackWindow::MainSection::addHardLeadershipReadout(int rowY, const CGHeroInstance & hero,
@@ -80,8 +80,7 @@ void CStackWindow::MainSection::addHardLeadershipReadout(int rowY, const CGHeroI
 		boost::replace_all(text, "%COUNT%", std::to_string(count));
 		boost::replace_all(text, "%CAPACITY%", std::to_string(maximum));
 		boost::replace_all(text, "%MAXIMUM%", std::to_string(maximum));
-		boost::replace_all(text, "%BASE_LEADERSHIP%", std::to_string(readout.baseLeadership));
-		boost::replace_all(text, "%EFFECTIVE_LEADERSHIP%", std::to_string(readout.effectiveLeadership));
+		boost::replace_all(text, "%LEADERSHIP%", std::to_string(readout.effectiveLeadership));
 		return text;
 	};
 	const auto translate = [](const char * id) { return LIBRARY->generaltexth->translate(id); };

@@ -100,14 +100,6 @@ int waitDamagePercent(const CGHeroInstance * hero, const battle::CUnitState * st
 		? bonus * 2 : bonus;
 }
 
-int defendReductionPercent(const CGHeroInstance * hero, const battle::CUnitState * stack)
-{
-	const int rankBonus = rankPercent(rank(hero));
-	const int reduction = stack && stack->holding() && stack->battlecraftDefendMasteryDoubled
-		? rankBonus * 2 : rankBonus;
-	return reduction > 0 ? reduction + (hasEntrench(hero) ? 5 : 0) : 0;
-}
-
 bool hasPreemptiveStrike(const CGHeroInstance * hero)
 {
 	return rank(hero) >= 2

@@ -306,7 +306,7 @@ std::string effectDetail(const newHorizonsMagic::SpellEffectPreview & preview, c
 	heading.replaceRawString(value);
 	return heading.toString(&translator) + (preview.qualificationKey.empty()
 		? "" : "\n" + translated(translator, preview.qualificationKey))
-		+ (preview.narrowLabelKey.empty() || preview.labelKey == "new-horizons.spellbook.effect.focus"
+		+ (preview.narrowLabelKey.empty() || preview.labelKey == "new-horizons.spellbook.effect.focusConverted"
 			? "" : "\n" + translated(translator,"new-horizons.spellbook.compactNotation"));
 }
 }

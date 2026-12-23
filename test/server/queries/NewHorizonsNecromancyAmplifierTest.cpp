@@ -154,14 +154,9 @@ protected:
 				ASSERT_TRUE(gameHandler->queryReply(dialog->queryID, 0, player));
 			}
 		}
-		for(int remainingLevelUps = 10; remainingLevelUps > 0; --remainingLevelUps)
-		{
-			auto followup = gameHandler->queries->topQuery(PlayerColor(0));
-			if(!followup)
-				break;
-			ASSERT_TRUE(answerOrdinaryLevelUp(*gameHandler, followup, *gameState(), PlayerColor(0)));
-		}
-		EXPECT_EQ(gameHandler->queries->topQuery(PlayerColor(0)), nullptr);
+		for(int remainingLevelUps = 10; remainingLevelUps > 0 && openChoice(*gameHandler, PlayerColor(0)); --remainingLevelUps)
+			ASSERT_TRUE(answerOrdinaryLevelUp(*gameHandler, PlayerColor(0)));
+		EXPECT_FALSE(hasOpenQuestion(*gameHandler, PlayerColor(0)));
 	}
 
 	/// One Necromancer Skeleton defeats 50 Pikemen; returns the Skeletons the
@@ -170,7 +165,7 @@ protected:
 	{
 		const int necromancyIndex = SecondarySkill::decode(newHorizonsNecromancy::SKILL_ID);
 		EXPECT_GE(necromancyIndex, 0);
-		gameHandler->levelUpHero(attackerSideHero, SecondarySkill(necromancyIndex), false);
+		gameHandler->levelUpHero(attackerSideHero, SecondarySkill(necromancyIndex));
 		EXPECT_EQ(attackerSideHero->getSecSkillLevel(SecondarySkill(necromancyIndex)), MasteryLevel::BASIC);
 		EXPECT_TRUE(attackerSideHero->usesNewHorizonsNecromancy());
 
@@ -261,7 +256,7 @@ TEST_F(NewHorizonsNecromancyAmplifierVisitTest, OwnedAmplifierIsPermanentKingdom
 	for(auto * hero : {first, second})
 	{
 		hero->setSecSkillLevel(necromancy, MasteryLevel::NONE, ChangeValueMode::ABSOLUTE);
-		gameHandler.levelUpHero(hero, necromancy, false);
+		gameHandler.levelUpHero(hero, necromancy);
 		ASSERT_TRUE(hero->usesNewHorizonsNecromancy());
 		EXPECT_EQ(hero->getNewHorizonsNecromancyAmplifierBonusPercent(), 0);
 	}

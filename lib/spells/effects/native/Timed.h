@@ -12,7 +12,6 @@ class DLL_LINKAGE Timed final : public UnitEffect
 {
 public:
 	explicit Timed(bool bindPatch = true, bool shieldPatch = true) : bindPatch(bindPatch), shieldPatch(shieldPatch) {}
-	ResistanceShareKind resistanceShareKind() const override { return ResistanceShareKind::Timed; }
 	void apply(ServerCallback *, const Mechanics *, const Target &) const override;
 	/// Raw descriptor safety before recipient enumeration, including empty aims.
 	bool supportsFiniteForecastPayload() const;

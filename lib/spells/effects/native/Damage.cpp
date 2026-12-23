@@ -40,11 +40,6 @@ bool Damage::supportsFiniteForecast() const
 	return true;
 }
 
-ResistanceShareKind Damage::resistanceShareKind() const
-{
-	return typeid(*this) == typeid(Damage) ? ResistanceShareKind::Damage : ResistanceShareKind::Unsupported;
-}
-
 bool Damage::isReceptive(const Mechanics * mechanics, const battle::Unit * unit) const
 {
 	if(infernoSpellSpecialties::bloodfireProtects(*mechanics, *unit)) return true;

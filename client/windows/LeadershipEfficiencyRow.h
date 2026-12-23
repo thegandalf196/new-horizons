@@ -6,7 +6,7 @@
 #include <algorithm>
 #include <string>
 
-/// Creature-inspector "Leadership Efficiency" row and its right-click help.
+/// Creature-inspector "Fighting Strength" row (Restrained Leadership) and its right-click help.
 /// Wording follows private canon game-design.md #efficiency-presentation.
 namespace leadershipEfficiencyRow
 {
@@ -52,7 +52,7 @@ inline Row describe(int64_t count, int64_t capacity, double efficiency, bool byp
 	if(efficiency >= 1.0 || count <= capacity)
 	{
 		return {"100%",
-			"{Your stack is within capacity.}\n\n"
+			"{Your stack is within its full-strength capacity.}\n\n"
 			"All creatures contribute their full damage. Adding creatures increases health and damage. "
 			"Once the stack exceeds capacity, each extra creature contributes less damage."};
 	}
@@ -64,10 +64,10 @@ inline Row describe(int64_t count, int64_t capacity, double efficiency, bool byp
 	const auto above = "The " + std::to_string(excess) + " above capacity " + (excess == 1 ? "adds" : "add");
 	const auto percent = percentText(efficiency);
 	return {percent,
-		"{Your stack exceeds its capacity.}\n\n"
+		"{Your stack exceeds its full-strength capacity.}\n\n"
 		+ first + " full damage. " + above + " another " + oneDecimal(total - static_cast<double>(capacity))
 		+ " creatures' worth of damage.\n\n"
-		"{Result:} " + oneDecimal(total) + " creatures' worth of damage. {" + percent + " efficiency} compares that with what all "
+		"{Result:} " + oneDecimal(total) + " creatures' worth of damage, {" + percent + "} of what all "
 		+ std::to_string(count) + " would deal at full strength. Adding creatures still increases total damage and health."};
 }
 

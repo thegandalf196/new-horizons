@@ -1,0 +1,264 @@
+{
+	// What a computer player's hero expects from visiting an object, in creature AI value.
+	// A blocker with a goal is worth what lies behind it instead, and a town what it yields (see "goals").
+	// Leave out what hides its guards and what can be visited again without gain:
+	// heroes would come back every day. "price": what a visit may cost, spent only beyond the gold saved for the next hall.
+	// "once": "player" - worth nothing after any hero of the player visited it; "hero" - per hero.
+	"rewards" : {
+		"core:hero" : { "value" : 5000 },
+		"core:mine" : { "value" : 4200 },
+		"core:artifact" : { "value" : 3000 },
+		"core:creatureGeneratorCommon" : { "value" : 2500 },
+		"core:creatureGeneratorSpecial" : { "value" : 2500 },
+		"core:treasureChest" : { "value" : 1600 },
+		"core:subterraneanGate" : { "value" : 1400 },
+		"core:keymasterTent" : { "value" : 1100, "once" : "player" },
+		"core:stables" : { "value" : 1100, "once" : "hero" },
+		"core:mercenaryCamp" : { "value" : 1100, "once" : "hero" },
+		"core:starAxis" : { "value" : 1100, "once" : "hero" },
+		"core:gardenOfRevelation" : { "value" : 1100, "once" : "hero" },
+		"core:arena" : { "value" : 2500, "once" : "hero" },
+		"core:learningStone" : { "value" : 2000, "once" : "hero" },
+		"core:schoolOfWar" : { "value" : 2200, "once" : "hero", "price" : { "core:gold" : 1000 } },
+		"core:schoolOfMagic" : { "value" : 2200, "once" : "hero", "price" : { "core:gold" : 1000 } },
+		"core:treeOfKnowledge" : { "value" : 5000, "once" : "hero", "price" : { "core:gold" : 2000, "core:gems" : 10 } },
+		"core:marlettoTower" : { "value" : 1100, "once" : "hero" },
+		"core:witchHut" : { "value" : 600, "once" : "hero" },
+		"core:waterWheel" : { "value" : 1000, "once" : "player" },
+		"core:windmill" : { "value" : 900, "once" : "player" },
+		"core:mysticalGarden" : { "value" : 900, "once" : "player" },
+		"core:wagon" : { "value" : 500, "once" : "player" },
+		"core:corpse" : { "value" : 400, "once" : "player" },
+		"core:leanTo" : { "value" : 400, "once" : "player" },
+		"core:scholar" : { "value" : 800 },
+		"core:resource" : { "value" : 900 },
+		"core:flotsam" : { "value" : 700 },
+		"core:seaChest" : { "value" : 1500 },
+		"core:shipwreckSurvivor" : { "value" : 2500 },
+		"core:campfire" : { "value" : 800 },
+		"core:monster" : { "value" : 400 },
+		"core:garrisonHorizontal" : { "value" : 400 },
+		"core:garrisonVertical" : { "value" : 400 }
+	},
+	// Worth of one point of experience from beating a guard. A level raises a hero's attributes and
+	// what every stack may hold, for the rest of the game.
+	"experiencePoint" : 4,
+	// Share of it for a hero other than the strongest.
+	"escortExperience" : 0.35,
+	// Creatures that as guards fight above or below their AI value, as a multiple of it. Measured on about
+	// 2000 headless fights on three maps: the square root of the actual over the projected loss, drawn towards 1 where
+	// the fights are few. The upgraded creature stands in the same guard and shares the entry's reasoning.
+	"guardStrength" : {
+		"core:griffin" : 2.3,
+		"core:royalGriffin" : 2.7,
+		"core:fireElemental" : 2.5,
+		"core:energyElemental" : 2.8,
+		"core:waterElemental" : 3.0,
+		"core:earthElemental" : 2.1,
+		"core:magmaElemental" : 2.1,
+		"core:airElemental" : 1.85,
+		"core:stormElemental" : 1.7,
+		"core:iceElemental" : 1.6,
+		"core:primitiveLizardman" : 1.2,
+		"core:lizardWarrior" : 1.2,
+		"core:hornedDemon" : 1.25,
+		"core:dendroidGuard" : 1.85,
+		"core:dendroidSoldier" : 1.8,
+		"core:ogre" : 1.6,
+		"core:ogreMage" : 1.7,
+		"core:mage" : 1.6,
+		"core:archMage" : 1.8,
+		"core:gnoll" : 1.5,
+		"core:cyclop" : 1.45,
+		"core:cyclopKing" : 1.45,
+		"core:minotaur" : 1.2,
+		"core:gremlin" : 1.2,
+		"core:troglodyte" : 1.2,
+		"core:dwarf" : 1.2,
+		"core:pikeman" : 1.3,
+		"core:halberdier" : 1.2,
+		"core:gnollMarauder" : 1.1,
+		"core:skeleton" : 1.15,
+		"core:blackKnight" : 1.2,
+		"core:dreadKnight" : 1.25,
+		"core:unicorn" : 1.15,
+		"core:archer" : 0.75,
+		"core:marksman" : 0.9,
+		"core:woodElf" : 0.7,
+		"core:grandElf" : 1.0,
+		"core:battleDwarf" : 0.8,
+		"core:masterGremlin" : 0.85,
+		"core:obsidianGargoyle" : 0.85,
+		"core:imp" : 0.75,
+		"core:familiar" : 0.7,
+		"core:magog" : 0.85,
+		"core:hellHound" : 0.8,
+		"core:skeletonWarrior" : 0.75,
+		"core:wraith" : 0.8,
+		"core:infernalTroglodyte" : 0.85,
+		"core:harpyHag" : 0.75,
+		"core:goblin" : 0.85,
+		"core:hobgoblin" : 0.7,
+		"core:goblinWolfRider" : 0.9,
+		"core:hobgoblinWolfRider" : 0.9,
+		"core:serpentFly" : 0.8,
+		"core:fireDragonFly" : 0.85,
+		"core:sprite" : 0.7
+	},
+	"goals" : {
+		// Days a captured town is expected to pay, and what it is assumed to earn a day in gold
+		// and a week in troops when the player may not look inside.
+		"horizonDays" : 28,
+		"townDailyGold" : 500,
+		"townWeeklyTroops" : 1500,
+		// Share of its worth land keeps when it lies behind the first blocker, and again behind every further one.
+		"beyondShare" : 0.6,
+		// Worth of each known tile bordering unexplored land behind a blocker, and the most they add up to.
+		"unexploredTile" : 150,
+		"unexploredLimit" : 4000,
+		// Fighting power a goal requires: a multiple of the largest guard its visible number allows,
+		// and at least a multiple of the expected one.
+		"powerMargin" : 1.0,
+		"expectedMargin" : 1.1,
+		// A goal refused for so many days no longer waits for the largest guard, only for the multiple of the expected one.
+		"patienceDays" : 14,
+		// Share of the gold saved for the next hall that stays untouched by recruits and heroes while a goal is short of power.
+		"shortHallShare" : 0,
+		// Gold is saved for the next hall only when it and all it still requires cost at most so many days of income.
+		"hallDays" : 5,
+		// A town seen without a known way counts for the nearest land an army gets to, so many tiles across the
+		// fog at most, at this share of its worth.
+		"leadSteps" : 16,
+		"leadShare" : 0.5
+	},
+	"fights" : {
+		// A fight is refused when the guard's expected strength exceeds this share of the hero's power.
+		"acceptRatio" : 1.0,
+		// Scales the projected loss. Measured on headless games: fights lose less than the square of the ratio says.
+		"lossShare" : 0.41,
+		// The projected loss grows with this power of the guard's share of the hero's power.
+		"lossExponent" : 1.3,
+		// The experience of a guard counts from this multiple of its strength.
+		"experienceMargin" : 2,
+		// An enemy hero's army counts for this many times its troops at level one, more with each further level up to a limit:
+		// its skills, spells and mana are not visible. In headless games such fights cost about three times the loss the troops alone suggest.
+		"heroFactor" : 1.9,
+		"heroLevelFactor" : 0.05,
+		"heroFactorLimit" : 3
+	},
+	"heroes" : {
+		// How many heroes a player with one town wants from a day on, and how many more for each further town.
+		"targets" : [
+			{ "day" : 1, "heroes" : 3 },
+			{ "day" : 7, "heroes" : 4 },
+			{ "day" : 14, "heroes" : 5 }
+		],
+		"perTown" : 1,
+		// A hire is worth its troops, its days of walking over the horizon (shared by the heroes there are),
+		// and a governor where a town has none; it must be worth its price at "goldWorth" for a gold coin.
+		"dayWorth" : 150,
+		"seatWorth" : 1000,
+		// Of each point of Leadership a hired hero has above every hero the player already leads with.
+		"commandWorth" : 6,
+		"goldWorth" : 1,
+		// A hero other than the leading and the strongest one carries at most this share of the strongest army, or so much
+		// if that is more: what a courier carries about is lost with it, and the walls and the leading hero need it more.
+		// It leaves the rest in an own town. A way to one is worth the last share of what it leaves there.
+		"escortArmy" : 0.03,
+		"escortTroops" : 1000,
+		"stationShare" : 0.3,
+		// Once the towns hold troops worth this share of the strongest army, which has no room for them, the hero with the
+		// next largest command leads a second army and is no longer held to the limits above.
+		"secondArmy" : 0.6,
+		// An artifact handed to the hero it helps more counts at this share of its price.
+		"artifactShare" : 0.2
+	},
+	"safety" : {
+		// An enemy's movement is hidden: it is taken to get so many times as far in a day as a hero without travel skills,
+		// first for the leading and the strongest hero, then for all others.
+		"reachMargin" : 1.2,
+		"escortReach" : 2,
+		// The strongest army an enemy has shown may come out of any of its towns, seen or not, and get so many days far.
+		// All but the leading and the strongest hero count land in that reach as the outer circle.
+		"townReach" : 1,
+		// An errand that ends the day outside the inner but within the outer circle must be worth so much for each day it takes.
+		"boldScore" : 300,
+		// An enemy that went out of sight is still reckoned with for so many days, in a circle that grows every day.
+		"memoryDays" : 2,
+		// A hero of this level or above flees a battle once its side has less than this share of the enemy's strength.
+		// It keeps its experience and artifacts and can be hired again.
+		"fleeRatio" : 0.35,
+		"fleeLevel" : 1,
+		// No hero is hired while an enemy the town cannot stop is so many days away, unless it is the last town.
+		"hireDays" : 2,
+		// A rival whose army nobody saw yet is taken to have this share of our own strongest.
+		"unseenShare" : 0.6,
+		// A hero with nothing to do walks to the nearest own town when that is no more than so many days away.
+		"homeDays" : 3
+	},
+	"attacks" : {
+		// Enemy towns and heroes further away than so many days are left alone.
+		"reachDays" : 7,
+		// A town is worth up to this share more the weaker its owner's strongest known army is next to our own.
+		"weakOwnerBonus" : 0.5,
+		// Beating a hero that could take an own town is worth this share of that town.
+		"threatShare" : 0.5
+	},
+	"boats" : {
+		// Heroes a player sends to sea on one water at a time, and how near the yard an empty boat saves building another.
+		"fleet" : 2,
+		"nearby" : 12,
+		// Within so many tiles of the yard the strongest army sails itself, and no other hero takes the boat.
+		"reserved" : 30,
+		// What the land across the water is worth to a hero other than the leading and the strongest one.
+		"escortShare" : 0.35
+	},
+	"caravans" : {
+		// Troops worth less, or on the road for longer than so many days, stay where they are.
+		"minimumStrength" : 600,
+		"maximumDays" : 5,
+		// Nor does a caravan go where the leading hero gets within so many days after the town it goes to.
+		"detour" : 1.5
+	},
+	"visits" : {
+		// What the buildings of an own town give a hero that enters: a point of a primary skill, another lasting bonus,
+		// one that ends with the week or the next battle, and a missing or additional spell point.
+		"primaryPoint" : 220,
+		"training" : 1100,
+		"blessing" : 300,
+		"spellPoint" : 8,
+		// A spell of the guild the hero can learn, for each level of the spell. Heroes other than the leading and the
+		// strongest one count all of this at the share of their experience.
+		"spellLevel" : 500
+	},
+	// What a governor project gives each week beyond the income, growth and discounts in its quote.
+	"projects" : {
+		"fortifications" : 60,
+		"mineGuards" : 60,
+		"cisterns" : 40,
+		"publicWorks" : 400,
+		"commodityExchange" : 100,
+		"ossuaryRites" : 300,
+		"mysticPond" : 500,
+		"arcaneReservoir" : 80,
+		"armoryDrills" : 150,
+		"postHorses" : 100,
+		"royalStables" : 100,
+		"fountainPilgrimage" : 100,
+		"fireAdepts" : 110,
+		"infernalPact" : 60,
+		"amplifierAttunement" : 150,
+		"warSeminars" : 80,
+		"ballistaCrews" : 40,
+		"bloodRites" : 120
+	},
+	"exploration" : {
+		// Worth of each of the eight points on a hero's sight circle that is still hidden, more for a
+		// player who knows no town to take, and of each hidden tile an observatory shows.
+		"sample" : 180,
+		"townlessFactor" : 1.5,
+		"tile" : 4,
+		// A hero other than the leading and the strongest one looks into the fog only for more than this share of its army.
+		"armyRisk" : 0.05
+	}
+}

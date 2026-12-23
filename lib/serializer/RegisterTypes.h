@@ -51,6 +51,7 @@
 #include "../networkPacks/GovernorResearchPacks.h"
 #include "../networkPacks/GovernorProjectPacks.h"
 #include "../networkPacks/ElementalNexusPacks.h"
+#include "../networkPacks/NeutralArmyPacks.h"
 
 /// This method defines all types that are part of Serializeable hieararchy and can be serialized as their base type
 /// Each class is registered with a unique index that is used to determine correct type on deserialization
@@ -319,7 +320,7 @@ void registerTypes(Serializer &s)
 	s.template registerType<HeroMasteryOffer>(270);
 	s.template registerType<HeroMasteryDialog>(271);
 	s.template registerType<HeroMasteryChosen>(272);
-	s.template registerType<HeroMasteryReply>(273);
+	// 273 reserved: retired HeroMasteryReply packet.
 	s.template registerType<HeroPerkChosen>(274);
 	// Append new polymorphic netpack types only; these numeric IDs are part of
 	// the save/replay wire format and must never be reused or reordered.
@@ -361,7 +362,7 @@ void registerTypes(Serializer &s)
 	s.template registerType<HeroCommandProgression>(310);
 	s.template registerType<HeroCommandEnhancementDialog>(311);
 	s.template registerType<HeroCommandEnhancementChosen>(312);
-	s.template registerType<HeroCommandEnhancementReply>(313);
+	// 313 reserved: retired HeroCommandEnhancementReply packet.
 	s.template registerType<EstatesKingdomChanged>(314);
 	s.template registerType<AssignTownSteward>(315);
 	s.template registerType<SetNewHorizonsSpellPractice>(316);
@@ -379,4 +380,8 @@ void registerTypes(Serializer &s)
 	s.template registerType<GovernorAllowanceSpent>(328);
 	s.template registerType<SetElementalNexusMode>(329);
 	s.template registerType<ChangeElementalNexusMode>(330);
+	s.template registerType<InspectNeutralArmy>(331);
+	s.template registerType<HeroLevelGained>(332);
+	s.template registerType<HeroChoiceUpdate>(333);
+	s.template registerType<HeroChoiceReply>(334);
 }

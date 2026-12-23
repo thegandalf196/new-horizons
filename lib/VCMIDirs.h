@@ -56,4 +56,13 @@ public:
 namespace VCMIDirs
 {
 	extern DLL_LINKAGE const IVCMIDirs & get();
+
+	/// The same directories, without creating any of them. For checks that must run before get().
+	extern DLL_LINKAGE const IVCMIDirs & uncreated();
+
+#ifdef VCMI_WINDOWS
+	/// Places every user directory below `root`, for test runs. Windows has no environment variables
+	/// that do this. Call it before get().
+	extern DLL_LINKAGE void placeUserDirectories(const boost::filesystem::path & root);
+#endif
 }

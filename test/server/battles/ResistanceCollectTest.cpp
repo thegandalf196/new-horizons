@@ -16,6 +16,7 @@
 #include "../../../lib/networkPacks/PacksForClientBattle.h"
 #include "../../../lib/serializer/CMemorySerializer.h"
 #include "../../../lib/texts/CGeneralTextHandler.h"
+#include "../../../server/CGameHandler.h"
 
 // With data: a fixture creature granted Resistance and penetration by its JSON
 // abilities, from the bonus loader through the battle unit to the resolved

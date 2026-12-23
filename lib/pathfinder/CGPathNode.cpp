@@ -165,10 +165,8 @@ void PathNodeInfo::setNode(const IGameInfoCallback & gameInfo, CGPathNode * n)
 
 void PathNodeInfo::updateInfo(CPathfinderHelper * hlp, const IGameInfoCallback & gameInfo)
 {
-	if(!gameInfo.getGuardingCreatures(node->coord, hlp->hero).empty() && !isInitialPosition)
-	{
+	if(!isInitialPosition && hlp->isTileGuarded(node->coord))
 		guarded = true;
-	}
 
 	if(nodeObject)
 	{
@@ -202,6 +200,7 @@ void CDestinationNodeInfo::setNode(const IGameInfoCallback & gameInfo, CGPathNod
 	blocked = false;
 	action = EPathNodeAction::UNKNOWN;
 	lighthouseDeparture = false;
+	step = {};
 }
 
 bool CDestinationNodeInfo::isBetterWay() const

@@ -25,22 +25,25 @@ void CPlayerInterface::heroGotLevel(const CGHeroInstance * hero, PrimarySkill ps
 void CPlayerInterface::heroGotLevelWithReroll(const CGHeroInstance *hero, PrimarySkill pskill, std::vector<SecondarySkill>& skills,
 	const std::vector<newHorizonsHeroes::PerkOfferCandidate> & perks, QueryID queryID, bool optionalRerollAvailable, QueryID replacesQueryID, int reachedLevel)
 {
-	commandProgressionChanged(hero->id);
+	if(replacesQueryID >= 0) // The open window follows; a newly opened one shows the present state.
+		commandProgressionChanged(hero->id);
 	auto availableSkills = skills;
 	auto availablePerks = perks;
 	std::optional<CLevelWindow::PrimaryGainSnapshot> primaryGains;
 	if(const auto growth = hero->getPrimaryGrowthView())
-		primaryGains = CLevelWindow::PrimaryGainSnapshot{hero->level, growth->lastGains};
+		primaryGains = CLevelWindow::PrimaryGainSnapshot{hero->level,
+			hero->getChoices().isCurrent(queryID) ? hero->getChoices().current->gained.gains : growth->lastGains};
 
 	if(primaryGains && reachedLevel > 0)
 		primaryGains->level = reachedLevel;
 
 	// Capture the already-applied level packet's values before queuing the UI;
 	// a later level-up must not replace this dialog's actual gain readback.
-	auto showLevelUpDialog = [this, hero, pskill, availableSkills = std::move(availableSkills),
+	const bool reopened = hero->getChoices().isCurrent(queryID) && hero->getChoices().current->postponed;
+	auto showLevelUpDialog = [this, reopened, hero, pskill, availableSkills = std::move(availableSkills),
 		availablePerks = std::move(availablePerks), queryID, primaryGains, optionalRerollAvailable, replacesQueryID]() mutable
 	{
-		if(replacesQueryID < 0 && (availablePerks.empty() || !availableSkills.empty()))
+		if(replacesQueryID < 0 && !reopened && (availablePerks.empty() || !availableSkills.empty()))
 			ENGINE->sound().playSound(soundBase::heroNewLevel);
 		auto reroll = [this, queryID](size_t skillIndex)
 		{

@@ -9,7 +9,6 @@ class DLL_LINKAGE Damage : public UnitEffect
 {
 public:
 	void apply(ServerCallback *, const Mechanics *, const Target &) const override;
-	ResistanceShareKind resistanceShareKind() const override;
 	SpellEffectValue getHealthChange(const Mechanics *, const Target &) const override;
 	ForecastImplementation forecastImplementation(const Mechanics *) const override { return ForecastImplementation::CANONICAL_DAMAGE; }
 	/// Exact finite HP-damage recipe; excludes stochastic/counted/destructive variants.

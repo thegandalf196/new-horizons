@@ -50,7 +50,7 @@ void TurnStartVisitScheduler::processNext(PlayerColor player)
 
 void TurnStartVisitScheduler::onQueryStackChanged(PlayerColor player)
 {
-	gameHandler.resumeMasteryQueries(player);
+	gameHandler.resumeHeroProgression(player);
 	processNext(player);
 }
 

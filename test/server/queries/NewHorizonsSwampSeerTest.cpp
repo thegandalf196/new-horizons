@@ -169,10 +169,9 @@ protected:
 	{
 		for(ui32 i = 0; i < LIBRARY->heroh->maxSupportedLevel(); ++i)
 		{
-			const auto query = handler->queries->topQuery(PLAYER);
-			if(!query)
+			if(!hasOpenQuestion(*handler, PLAYER))
 				return true;
-			if(!answerOrdinaryLevelUp(*handler, query, *gameState(), PLAYER))
+			if(!answerOrdinaryLevelUp(*handler, PLAYER))
 				return false;
 		}
 		return false;

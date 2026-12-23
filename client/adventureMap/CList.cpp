@@ -13,6 +13,7 @@
 
 #include "AdventureMapInterface.h"
 
+#include "../widgets/HeroChoiceMarker.h"
 #include "../widgets/Images.h"
 #include "../widgets/Buttons.h"
 #include "../widgets/ObjectLists.h"
@@ -227,6 +228,9 @@ CHeroList::CHeroItem::CHeroItem(CHeroList *parent, const CGHeroInstance * Hero)
 	pos.w = mana->pos.w + mana->pos.x - pos.x;
 	pos.h = std::max(std::max<int>(movement->pos.h + 1, mana->pos.h + 1), portrait->pos.h);
 
+	choiceMarker = std::make_shared<HeroChoiceMarker>(hero, Rect(Point(movement->pos.w + 1, 0), portrait->pos.dimensions()),
+		HeroChoiceMarker::Click::LEFT_TO_PARENT);
+
 	update();
 
 	addUsedEvents(GESTURE | KEYBOARD);
@@ -242,6 +246,7 @@ void CHeroList::CHeroItem::update()
 		: 0;
 	movement->setFrame(movementFrame);
 	mana->setFrame(std::min<size_t>(mana->size()-1, hero->getManaAvailable() / 5));
+	choiceMarker->update();
 	redraw();
 }
 
@@ -254,6 +259,21 @@ void CHeroList::CHeroItem::select(bool on)
 {
 	if(on)
 		GAME->interface()->localState->setSelection(hero);
+}
+
+void CHeroList::CHeroItem::clickPressed(const Point & cursorPosition)
+{
+	if(!choiceMarker->isMarkedPortrait(cursorPosition))
+	{
+		CListItem::clickPressed(cursorPosition);
+		return;
+	}
+	const auto self = shared_from_this(); // Selecting may replace this item in its list.
+	const bool alreadySelected = parent->selected == self;
+	if(!alreadySelected)
+		CListItem::clickPressed(cursorPosition);
+	if(!GAME->interface()->openHeroChoice(hero) && alreadySelected)
+		CListItem::clickPressed(cursorPosition);
 }
 
 void CHeroList::CHeroItem::open()
@@ -271,7 +291,7 @@ std::string CHeroList::CHeroItem::getHoverText()
 	MetaString hoverText = hero->getObjectName();
 	hoverText.append(hero->getMovementPointsTextIfOwner(hero->getOwner()));
 
-	return hoverText.toString(&GAME->translator());
+	return HeroChoiceMarker::describe(hoverText.toString(&GAME->translator()), *hero);
 }
 
 void CHeroList::CHeroItem::gesture(bool on, const Point & initialPosition, const Point & finalPosition)

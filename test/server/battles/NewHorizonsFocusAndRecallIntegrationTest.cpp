@@ -171,7 +171,10 @@ TEST_F(NewHorizonsFocusAndRecallIntegrationTest, ConvertedRecastRefreshesThreeCh
 	advanceRound();
 	ASSERT_TRUE(castOn(attackerSideHero, focus, ally));
 	EXPECT_TRUE(newHorizonsFocusMagic::active(*ally));
-	EXPECT_EQ(ally->shots.available(), 2);
+	EXPECT_EQ(ally->shots.available(), 3) << "A recast fills the spell's shots up again";
+	advanceRound();
+	ASSERT_TRUE(castOn(attackerSideHero, focus, ally));
+	EXPECT_EQ(ally->shots.available(), 3) << "and never stacks above them";
 	EXPECT_TRUE(ally->hasBonus(CSelector([&](const Bonus * bonus)
 		{ return battle::exactBattleEffectEqual(*bonus, blessing); })));
 }
@@ -193,6 +196,26 @@ TEST_F(NewHorizonsFocusAndRecallIntegrationTest, NativeShooterRetainsOrdinaryAmm
 	}
 	EXPECT_TRUE(ally->isShooter());
 	EXPECT_TRUE(ally->canShoot());
+}
+
+TEST_F(NewHorizonsFocusAndRecallIntegrationTest, RecastOnANativeShooterNeverReturnsItsOwnAmmo)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare(true));
+	const auto own = ally->shots.total();
+	ASSERT_TRUE(castOn(attackerSideHero, focus, ally));
+	acceptedStrike(true);
+	acceptedStrike(true);
+	ASSERT_EQ(ally->shots.available(), own + 1);
+	advanceRound();
+	ASSERT_TRUE(castOn(attackerSideHero, focus, ally));
+	EXPECT_EQ(ally->shots.available(), own + 1) << "The shots from the spell are all still there";
+
+	// Down to one shot: only what the spell gave comes back.
+	ally->shots.use(own);
+	ASSERT_EQ(ally->shots.available(), 1);
+	advanceRound();
+	ASSERT_TRUE(castOn(attackerSideHero, focus, ally));
+	EXPECT_EQ(ally->shots.available(), 3);
 }
 
 TEST_F(NewHorizonsFocusAndRecallIntegrationTest, InvalidAndUnaffordableCastsLeaveStateManaAndHeroAllowanceUntouched)

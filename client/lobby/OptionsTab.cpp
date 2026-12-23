@@ -338,7 +338,7 @@ std::string OptionsTab::CPlayerSettingsHelper::getDescription()
 OptionsTab::SelectionWindow::SelectionWindow(const PlayerColor & color, SelType _type, int sliderPos)
 	: CWindowObject(BORDERED), color(color)
 {
-	addUsedEvents(LCLICK | SHOW_POPUP);
+	addUsedEvents(LCLICK | SHOW_POPUP | KEYBOARD);
 
 	type = _type;
 
@@ -742,6 +742,12 @@ void OptionsTab::SelectionWindow::notFocusedClick()
 	close();
 }
 
+void OptionsTab::SelectionWindow::keyPressed(EShortcut key)
+{
+	if(key == EShortcut::GLOBAL_CANCEL)
+		close();
+}
+
 void OptionsTab::SelectionWindow::clickReleased(const Point & cursorPosition)
 {
 	if(slider && slider->pos.isInside(cursorPosition))
@@ -767,7 +773,7 @@ OptionsTab::HandicapWindow::HandicapWindow()
 {
 	OBJECT_CONSTRUCTION;
 
-	addUsedEvents(LCLICK);
+	addUsedEvents(LCLICK | KEYBOARD);
 
 	pos = Rect(0, 0, 660, 100 + SEL->getStartInfo()->playerInfos.size() * 30);
 
@@ -859,7 +865,7 @@ OptionsTab::HandicapWindow::HandicapWindow()
 		}
 	    		
 		close();
-	}, EShortcut::GLOBAL_RETURN));
+	}, EShortcut::GLOBAL_ACCEPT));
 
 	updateShadow();
 	center();
@@ -868,6 +874,12 @@ OptionsTab::HandicapWindow::HandicapWindow()
 void OptionsTab::HandicapWindow::notFocusedClick()
 {
 	close();
+}
+
+void OptionsTab::HandicapWindow::keyPressed(EShortcut key)
+{
+	if(key == EShortcut::GLOBAL_CANCEL)
+		close(); // the changes are applied only by the button
 }
 
 OptionsTab::SelectedBox::SelectedBox(Point position, PlayerSettings & playerSettings, SelType type)

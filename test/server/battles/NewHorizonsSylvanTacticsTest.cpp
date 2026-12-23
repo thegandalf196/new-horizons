@@ -80,17 +80,16 @@ TEST_F(NewHorizonsSylvanTacticsTest, PatientHunterUsesExistingFirstPhysicalAttac
 	source->afterAttack(false, false, true);
 	EXPECT_EQ(damage(), neutral);
 }
-// Beta 23: Dappled Cover is Ranged Resistance now and the shooter's Attack penetrates it; expectations follow in F6.
-TEST_F(NewHorizonsSylvanTacticsTest, DISABLED_DappledAndCoveringFireComposeAndGuardExpiresAtRealActivation)
+TEST_F(NewHorizonsSylvanTacticsTest, DappledAndCoveringFireComposeAndGuardExpiresAtRealActivation)
 {
 	prepare(true);
 	const auto neutral = damage(true);
 	auto & guard = tactics(BattleSide::DEFENDER);
 	guard.enabled = guard.dappledCover = guard.coveringFire = true;
 	victim->afterWait();
-	EXPECT_EQ(damage(true), neutral * 80 / 100);
+	EXPECT_EQ(damage(true), neutral * 85 / 100);
 	guard.covered.insert(victim->unitId());
-	EXPECT_EQ(damage(true), neutral * 80 * 85 / 10000);
+	EXPECT_EQ(damage(true), neutral * 70 / 100) << "Dappled Cover and Covering Fire give 15 Ranged Resistance each";
 	guard.beginActivation(victim->unitId(), true);
 	EXPECT_FALSE(guard.covered.contains(victim->unitId()));
 }

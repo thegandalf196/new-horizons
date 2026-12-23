@@ -7,6 +7,8 @@
  */
 #include "StdInc.h"
 #include "Exploration.h"
+#include "RewardRows.h"
+#include "Strategy.h"
 #include "../../lib/callback/CCallback.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
 #include "../../lib/mapObjects/MiscObjects.h"
@@ -40,7 +42,7 @@ std::optional<Advance> activateCurrentGate(CCallback & cb, const CGHeroInstance 
 		const Destination entrance{object->id, here};
 		if(campaign.exhausted.contains(entrance) || !unexploredGate(*object, cb, hero, campaign))
 			continue;
-		Advance step{entrance, {here}, EPathfindingLayer::LAND, static_cast<float>(unexploredGateReward), 0,
+		Advance step{entrance, {here}, EPathfindingLayer::LAND, static_cast<float>(adventureSettings().value(Obj::SUBTERRANEAN_GATE)), 0,
 			std::nullopt, true, SpellID::NONE};
 		return step;
 	}
@@ -49,21 +51,6 @@ std::optional<Advance> activateCurrentGate(CCallback & cb, const CGHeroInstance 
 
 namespace
 {
-// Fog alone should not draw a scout closer to an army it would refuse to fight.
-// Use the defense radius as a warning, not an exact enemy movement prediction.
-bool approachesThreat(const int3 & pos, const int3 & here, const std::vector<int3> & enemies)
-{
-	for(const auto & enemy : enemies)
-	{
-		if(enemy.z != pos.z)
-			continue;
-		const auto distance = pos.dist2d(enemy);
-		if(distance <= marchRadius && (here.z != pos.z || distance <= here.dist2d(enemy)))
-			return true;
-	}
-	return false;
-}
-
 bool crossesBattle(const CGPath & path)
 {
 	return std::ranges::any_of(path.nodes, [](const auto & node)
@@ -86,12 +73,28 @@ int hiddenSamples(CCallback & cb, const int3 & pos, int radius)
 }
 }
 
-std::optional<Frontier> exploreFrontiers(CCallback & cb, const CGHeroInstance & hero,
-	const CPathsInfo & paths, const HeroCampaign & campaign, const std::vector<int3> & enemies)
+int hiddenAround(CCallback & cb, const int3 & center)
 {
+	constexpr int radius = 20; // An observatory's sight.
+	constexpr int stride = 4; // One point stands for the tiles around it.
+	int hidden = 0;
+	for(int x = -radius; x <= radius; x += stride)
+		for(int y = -radius; y <= radius; y += stride)
+			if(const int3 tile = center + int3(x, y, 0); x * x + y * y <= radius * radius && cb.isInTheMap(tile) && !cb.isVisible(tile))
+				hidden += stride * stride;
+	return hidden;
+}
+
+std::optional<Frontier> exploreFrontiers(CCallback & cb, const CGHeroInstance & hero,
+	const CPathsInfo & paths, const HeroCampaign & campaign, const std::function<bool(const CGPath &)> & endangered, const Strategy & strategy)
+{
+	const auto & settings = adventureSettings().exploration;
+	const double sample = settings.sample * (strategy.knowsTown() ? 1 : settings.townlessFactor);
 	const auto size = cb.getMapSize();
 	const auto here = hero.visitablePos();
 	const int radius = hero.getSightRadius();
+	// Nobody knows what waits beyond the fog: an escort does not carry an army into it for a look around.
+	const double risk = strategy.commands(hero) ? 0 : settings.armyRisk * hero.getArmyStrength();
 	std::optional<Frontier> best;
 	// Prefer this level on a tie. Known gates may connect to unexplored land
 	// beyond an already revealed exit, even when this level is fully mapped.
@@ -106,13 +109,13 @@ std::optional<Frontier> exploreFrontiers(CCallback & cb, const CGHeroInstance & 
 				if(!node->reachable() || node->turns > 2 || pos == here
 					|| node->accessible != EPathAccessibility::ACCESSIBLE || !cb.isVisible(pos))
 					continue;
-				const double score = 180 * hiddenSamples(cb, pos, radius) / (0.6 + node->cost);
+				const int hidden = hiddenSamples(cb, pos, radius);
+				const double score = hidden ? (sample * hidden + strategy.leadWorth(pos, radius) - risk) / (0.6 + node->cost) : 0;
 				const Destination goal{ObjectInstanceID::NONE, pos};
-				if(score <= (best ? best->score : 0) || campaign.exhausted.contains(goal)
-					|| approachesThreat(pos, here, enemies))
+				if(score <= (best ? best->score : 0) || campaign.exhausted.contains(goal))
 					continue;
 				CGPath route;
-				if(!paths.getPath(route, pos) || !routeAllowed(route, campaign) || crossesBattle(route))
+				if(!paths.getPath(route, pos) || !routeAllowed(route, campaign) || crossesBattle(route) || endangered(route))
 					continue;
 				best = Frontier{goal, std::move(route), score};
 			}

@@ -9,6 +9,9 @@
 #include "ISpellMechanics.h"
 #include "NewHorizonsSpellAvailability.h"
 #include "CSpell.h"
+#include "../battle/NewHorizonsFocusMagic.h"
+#include "../battle/resistance/ResistanceAttack.h"
+#include "../bonuses/BonusSelector.h"
 #include "../mapObjects/CGHeroInstance.h"
 #include "../entities/hero/NewHorizonsAcademySpecialties.h"
 #include <cmath>
@@ -96,12 +99,18 @@ int32_t spellbinderBonus(const CGHeroInstance * hero, SpellID spell)
 int32_t focusAdditionalRangedPercent(const CGHeroInstance * hero, SpellID spell)
 {
 	if(!hero) return 0;
-	const int perk = hero->hasActivePerk(newHorizonsSorcery::SORCERY_MAGIC_SKILL, newHorizonsSorcery::ARCANE_BALLISTICS_PERK) ? 20 : 0;
+	const auto rows = Selector::typeSubtype(BonusType::SPECIAL_SPELL_LEV, BonusSubtypeID(spell));
 	// Cyra's revised Focus Magic scales with her level (rounded down to whole points).
 	if(const auto permille = newHorizonsHeroes::focusMagicSpecialtyPermille(hero);
 		permille && spell.hasValue() && spell.toSpell() && spell.toSpell()->getJsonKey() == "new-horizons:focusMagic")
-		return perk + *permille / 10;
-	return perk + hero->valOfBonuses(BonusType::SPECIAL_SPELL_LEV, BonusSubtypeID(spell));
+		return hero->valOfBonuses(rows.And(Selector::sourceTypeSel(BonusSource::SECONDARY_SKILL))) + *permille / 10;
+	return hero->valOfBonuses(rows);
+}
+
+int32_t focusRangedAttack(const CGHeroInstance * hero, SpellID spell, int32_t effectLevel)
+{
+	return newHorizonsFocusMagic::rangedAttackBonusForRank(effectLevel)
+		+ focusAdditionalRangedPercent(hero, spell) / FOCUS_PERCENT_PER_RANGED_ATTACK;
 }
 
 int64_t livingArmorHitPoints(int64_t baseHitPoints, int64_t powerCoefficient, int32_t power,
@@ -111,6 +120,15 @@ int64_t livingArmorHitPoints(int64_t baseHitPoints, int64_t powerCoefficient, in
 		return 0;
 	return baseHitPoints + spells::scaleSpellPowerComponentWithCoefficientBasisPoints(
 		powerCoefficient * std::max(0, power), divisor, coefficient, empower);
+}
+
+int64_t livingArmorPool(const JsonNode & magicRules, int32_t power, int32_t divisor, int32_t coefficient, int32_t empower)
+{
+	const auto & row = magicRules["spells"]["new-horizons:summonLivingArmor"]["livingArmor"];
+	if(!row.isStruct() || row["version"].Integer() != 1)
+		return 0;
+	return livingArmorHitPoints(row["baseHitPoints"].Integer(), row["spellPowerCoefficient"].Integer(),
+		power, divisor, coefficient, empower) * resistance::summonHealthFactor(magicRules);
 }
 
 bool usesFocusEnchantment(const JsonNode & rules)

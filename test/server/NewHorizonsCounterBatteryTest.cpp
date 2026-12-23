@@ -62,7 +62,7 @@ protected:
 			});
 			if(selected == offer.end())
 				continue;
-			gameHandler->levelUpHero(hero, offer, std::distance(offer.begin(), selected), seed, false);
+			gameHandler->levelUpHero(hero, offer, std::distance(offer.begin(), selected), seed);
 			ASSERT_TRUE(hero->hasActivePerk(WAR_MACHINES, perk));
 			return;
 		}
@@ -75,7 +75,7 @@ protected:
 		for(const auto rank : {MasteryLevel::BASIC, MasteryLevel::ADVANCED, MasteryLevel::EXPERT})
 		{
 			ASSERT_TRUE(hero->getPerkState().canAdvanceSkillNormally(WAR_MACHINES, hero->getSecSkillLevel(skill)));
-			gameHandler->levelUpHero(hero, skill, false);
+			gameHandler->levelUpHero(hero, skill);
 			ASSERT_EQ(hero->getPerkSkillRank(WAR_MACHINES), rank);
 			if(rank == MasteryLevel::BASIC)
 			{

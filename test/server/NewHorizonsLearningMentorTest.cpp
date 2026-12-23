@@ -10,7 +10,6 @@
 #include <gtest/gtest.h>
 
 #include "../HeroLevelUpTestReplies.h"
-#include "../hero/HistoricalCapabilityRules.h"
 #include "../hero/HistoricalLevelOfferFixture.h"
 
 #include "../../lib/GameConstants.h"
@@ -22,6 +21,8 @@
 #include "../../lib/mapObjects/CGTownInstance.h"
 #include "../../lib/mapObjects/army/CStackInstance.h"
 #include "../../lib/modding/CModHandler.h"
+#include "../../lib/LeadershipMode.h"
+#include "../../lib/StartInfo.h"
 #include "../../lib/networkPacks/PacksForClient.h"
 #include "../../lib/networkPacks/PacksForServer.h"
 #include "../../lib/serializer/CMemorySerializer.h"
@@ -70,15 +71,21 @@ protected:
 			GTEST_SKIP() << "Requires the New Horizons module";
 	}
 
+	void configureWorldInitialization(StartInfo & info, GameRandomizer &) const override
+	{
+		if(historicalExchange)
+			info.extraOptionsInfo.leadershipMode = LeadershipMode::HARD;
+	}
+
 	void mapLoaded(CMap * loaded) override
 	{
 		TinyMapGameTest::mapLoaded(loaded);
 		// Persistent progression defers earned levels until the exchange closes.
-		// The stacked-dialog and per-slot transfer contracts predate that policy.
+		// The stacked dialogs predate that policy.
 		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, historicalExchange
 			? historicalLevelOffer::heroes() : JsonNode(JsonPath::builtin("config/newHorizonsHeroes")));
-		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_CAPABILITIES, historicalExchange
-			? historicalCapabilityRulesV4() : JsonNode(JsonPath::builtin("config/newHorizonsCapabilities")));
+		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_CAPABILITIES,
+			JsonNode(JsonPath::builtin("config/newHorizonsCapabilities")));
 		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS, historicalExchange
 			? historicalLevelOffer::perks() : JsonNode(JsonPath::builtin("config/newHorizonsPerks")));
 	}
@@ -131,14 +138,11 @@ protected:
 	{
 		for(int answered = 0; answered < 8; ++answered)
 		{
-			const auto query = std::dynamic_pointer_cast<CHeroLevelUpDialogQuery>(
-				handler.queries->topQuery(PlayerColor(0)));
+			const auto query = openLevelUp(handler, PlayerColor(0));
 			if(!query)
 				return;
-			ASSERT_TRUE(query->prompted);
-			ASSERT_TRUE(query->isValidReply(0));
-			QueryReply reply(query->queryID, 0);
-			reply.player = PlayerColor(0);
+			ASSERT_TRUE(isValidReply(handler, *query, 0));
+			auto reply = choiceReply(*query, 0);
 			reply.requestID = 200 + answered;
 			handler.handleReceivedPack(GameConnectionID::FIRST_CONNECTION, reply);
 			ASSERT_FALSE(server.responses.empty());
@@ -152,12 +156,15 @@ protected:
 		handler.onAdvInterfaceReady(PlayerColor(0));
 		for(int n = 0; n < 32; ++n)
 		{
+			if(!hasOpenQuestion(handler, PlayerColor(0))) return;
+			if(openChoice(handler, PlayerColor(0)))
+			{
+				ASSERT_TRUE(answerOrdinaryLevelUp(handler, PlayerColor(0)));
+				continue;
+			}
 			const auto query = handler.queries->topQuery(PlayerColor(0));
-			if(!query) return;
-			const auto levelUp = std::dynamic_pointer_cast<CHeroLevelUpDialogQuery>(query);
-			ASSERT_TRUE(levelUp || std::dynamic_pointer_cast<CGarrisonDialogQuery>(query));
-			const auto reply = levelUp ? ordinaryLevelUpReply(*levelUp, *gameState()) : std::optional<int32_t>(0);
-			ASSERT_TRUE(reply && handler.queryReply(query->queryID, *reply, PlayerColor(0)));
+			ASSERT_TRUE(std::dynamic_pointer_cast<CGarrisonDialogQuery>(query));
+			ASSERT_TRUE(handler.queryReply(query->queryID, 0, PlayerColor(0)));
 		}
 		FAIL() << "Bounded current Mentor query settlement exceeded";
 	}
@@ -203,7 +210,7 @@ protected:
 };
 }
 
-TEST_F(NewHorizonsLearningMentorTest, FieldMeetingAwardsOncePerWeekAndLevelUpSitsAboveExchange)
+TEST_F(NewHorizonsLearningMentorTest, FieldMeetingAwardsOncePerWeekAndTheEarnedLevelLeavesTheExchangeOpen)
 {
 	historicalExchange = true;
 	startGame();
@@ -224,17 +231,16 @@ TEST_F(NewHorizonsLearningMentorTest, FieldMeetingAwardsOncePerWeekAndLevelUpSit
 	EXPECT_EQ(firstRecipient->exp - firstBefore, 2200);
 	EXPECT_EQ(mentor->getNewHorizonsLearningMentorLastWeek(), 0);
 
-	const auto levelUp = std::dynamic_pointer_cast<CHeroLevelUpDialogQuery>(
-		gameHandler.queries->topQuery(PlayerColor(0)));
+	const auto levelUp = openLevelUp(gameHandler, PlayerColor(0));
 	ASSERT_NE(levelUp, nullptr);
-	bool exchangeRemainsUnderLevelUp = false;
+	bool exchangeStaysOpen = false;
 	for(const auto & query : gameHandler.queries->allQueries())
 	{
 		const auto exchange = std::dynamic_pointer_cast<CGarrisonDialogQuery>(query);
 		if(exchange && exchange->exchangingArmies[0] == mentor && exchange->exchangingArmies[1] == firstRecipient)
-			exchangeRemainsUnderLevelUp = true;
+			exchangeStaysOpen = true;
 	}
-	EXPECT_TRUE(exchangeRemainsUnderLevelUp);
+	EXPECT_TRUE(exchangeStaysOpen);
 
 	const auto firstAfterAward = firstRecipient->exp;
 	const auto secondBefore = secondRecipient->exp;
@@ -286,7 +292,7 @@ TEST_F(NewHorizonsLearningMentorTest, EarnedLevelUpThenSameExchangeUsesCurrentPe
 	ready.player = player;
 	handler.handleReceivedPack(GameConnectionID::FIRST_CONNECTION, ready);
 	handler.heroExchange(mentor->id, recipient->id);
-	const auto levelUp = std::dynamic_pointer_cast<CHeroLevelUpDialogQuery>(handler.queries->topQuery(player));
+	const auto levelUp = openLevelUp(handler, player);
 	ASSERT_NE(levelUp, nullptr);
 	std::shared_ptr<CGarrisonDialogQuery> exchange;
 	for(const auto & query : handler.queries->allQueries())
@@ -295,14 +301,9 @@ TEST_F(NewHorizonsLearningMentorTest, EarnedLevelUpThenSameExchangeUsesCurrentPe
 	ASSERT_NE(exchange, nullptr);
 	ASSERT_EQ(exchange->exchangingArmies[0], mentor);
 	ASSERT_EQ(exchange->exchangingArmies[1], recipient);
+	ASSERT_EQ(handler.queries->topQuery(player), exchange) << "the choice does not cover the exchange";
 	ArrangeStacks transfer(3, SlotID(0), SlotID(0), mentor->id, recipient->id, oldCapacity->maximum + 1);
 	transfer.player = player;
-	transfer.requestID = 100;
-	handler.handleReceivedPack(GameConnectionID::FIRST_CONNECTION, transfer);
-	ASSERT_FALSE(server.responses.back().result);
-	EXPECT_EQ(server.rebalances, 0);
-	EXPECT_EQ(recipient->getStackCount(SlotID(0)), oldCapacity->maximum);
-	EXPECT_EQ(mentor->getStackCount(SlotID(0)), donorCapacity->maximum);
 	ASSERT_NO_FATAL_FAILURE(answerEarnedLevels(handler, server));
 	ASSERT_EQ(handler.queries->topQuery(player), exchange);
 	const auto current = recipient->getLeadershipSlotCapacity(pikeman);

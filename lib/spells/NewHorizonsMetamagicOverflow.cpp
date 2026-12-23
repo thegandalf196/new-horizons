@@ -70,7 +70,7 @@ const CSpell * ordinarySpell(const spells::Mechanics & mechanics)
 	const auto * callback = mechanics.battle();
 	if(!spell || !hero || mechanics.caster != hero || !callback || !callback->getBattle()
 		|| !mechanics.isGenuineHeroCast() || mechanics.getAutomaticHeroCast().automatic()
-		|| mechanics.isRunicReflectionShare() || !spell->isCommonHeroSpell()
+		|| !spell->isCommonHeroSpell()
 		|| !spell->isDamage() || !spell->isMagical() || mechanics.isMassive()
 		|| callback->battleGetFightingHero(mechanics.getCasterSide()) != hero
 		|| !singleTargetSpell(mechanics) || singleRecipientEffectPayload(mechanics) != true

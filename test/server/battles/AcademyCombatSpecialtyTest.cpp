@@ -11,6 +11,9 @@
 #include "../../../lib/spells/CSpell.h"
 #include "../../../lib/spells/ISpellMechanics.h"
 #include "../../../lib/spells/NewHorizonsSorceryRevision.h"
+#include "../../../lib/spells/NewHorizonsMagic.h"
+#include "../../../lib/spells/SpellEffectPreview.h"
+#include "../../../lib/battle/NewHorizonsFocusMagic.h"
 #include "../../../lib/battle/NewHorizonsSpecialtyProcs.h"
 #include "../../SpellPointTestUtils.h"
 
@@ -343,6 +346,52 @@ TEST_F(AcademyCombatSpecialtyTest, CyrasFocusMagicPremiumGrowsHalfAPointPerLevel
 	attackerSideHero->setHeroType(HeroTypeID(HeroTypeID::decode("core:brissa")));
 	EXPECT_EQ(newHorizonsSorceryRevision::focusAdditionalRangedPercent(attackerSideHero, focus), 0)
 		<< "Brissa's flat bonus belongs to her own hero prototype, not this hero's bonuses";
+}
+
+TEST_F(AcademyCombatSpecialtyTest, CyraAndArcaneArsenalRaiseTheRangedAttackOfFocusMagic)
+{
+	ASSERT_NO_FATAL_FAILURE(specialist("core:cyra"));
+	const SpellID focus(SpellID::decode("new-horizons:focusMagic"));
+	constexpr auto sorcery = "new-horizons:sorceryMagic";
+	ASSERT_NO_FATAL_FAILURE(book(attackerSideHero, focus, sorcery));
+	attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
+	setTestSpellPointTotal(attackerSideHero, 1000);
+	ASSERT_NO_FATAL_FAILURE(emptyField());
+	auto * archers = place(ACADEMY_ATTACKER, "core:archer", BattleHex(1, 1), 50, 900);
+	ASSERT_TRUE(archers && place(ACADEMY_DEFENDER, "core:pikeman", BattleHex(14, 9), 200, 300));
+	ASSERT_NO_FATAL_FAILURE(beginCombat());
+	const int own = archers->getAttack(true), melee = archers->getAttack(false);
+	const auto castFocus = [&](int expected)
+	{
+		ASSERT_NO_FATAL_FAILURE(activate(archers));
+		const auto preview = newHorizonsMagic::spellEffectPreview(*attackerSideHero, *focus.toSpell(), battle());
+		ASSERT_TRUE(preview.secondary);
+		EXPECT_EQ(preview.secondary->value, expected) << "The spellbook";
+		EXPECT_NE(newHorizonsMagic::spellDescriptionForHero(attackerSideHero, focus.toSpell(), 0)
+			.find("+" + std::to_string(expected) + " Ranged Attack"), std::string::npos);
+		BattleAction action;
+		action.actionType = EActionType::HERO_SPELL;
+		action.side = ACADEMY_ATTACKER;
+		action.spell = focus;
+		action.aimToUnit(archers);
+		ASSERT_TRUE(submit(action));
+		EXPECT_EQ(archers->getAttack(true), own + expected);
+		EXPECT_EQ(archers->getAttack(false), melee);
+		advanceRound();
+	};
+	attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode(sorcery)), MasteryLevel::NONE, ChangeValueMode::ABSOLUTE);
+	ASSERT_NO_FATAL_FAILURE(castFocus(8)); // 6 of the lowest rank, and 2 for Cyra at level 1.
+	attackerSideHero->level = 11;
+	ASSERT_NO_FATAL_FAILURE(castFocus(9));
+	attackerSideHero->level = 21;
+	ASSERT_NO_FATAL_FAILURE(castFocus(10));
+	attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode(sorcery)), MasteryLevel::ADVANCED, ChangeValueMode::ABSOLUTE);
+	const int rank = newHorizonsFocusMagic::rangedAttackBonusForRank(attackerSideHero->getEffectLevel(focus.toSpell()));
+	ASSERT_NO_FATAL_FAILURE(castFocus(rank + 4));
+	attackerSideHero->applyPerkSelection({sorcery, "new-horizons:sorceryMagic.overcharger"});
+	attackerSideHero->applyPerkSelection({sorcery, "new-horizons:sorceryMagic.countermage"});
+	ASSERT_TRUE(attackerSideHero->hasActivePerk(sorcery, "new-horizons:sorceryMagic.countermage"));
+	ASSERT_NO_FATAL_FAILURE(castFocus(rank + 8)); // Arcane Arsenal adds its own 4.
 }
 
 TEST_F(AcademyCombatSpecialtyTest, HistoricalCyraKeepsTheFlatTenPoints)

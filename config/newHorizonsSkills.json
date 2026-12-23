@@ -482,7 +482,7 @@
 			"magic": 1
 		},
 		"basic": {
-			"description": "Increases effective Leadership by +15%.",
+			"description": "Increases Leadership by +15%.",
 			"images": {
 				"small": "NH_authority_rankart_v2_basic_small.png",
 				"medium": "NH_authority_rankart_v2_basic_medium.png",
@@ -492,7 +492,7 @@
 			"effects": {}
 		},
 		"advanced": {
-			"description": "Increases effective Leadership by +30% total.",
+			"description": "Increases Leadership by +30% total.",
 			"images": {
 				"small": "NH_authority_rankart_v2_advanced_small.png",
 				"medium": "NH_authority_rankart_v2_advanced_medium.png",
@@ -502,7 +502,7 @@
 			"effects": {}
 		},
 		"expert": {
-			"description": "Increases effective Leadership by +45% total.",
+			"description": "Increases Leadership by +45% total.",
 			"images": {
 				"small": "NH_authority_rankart_v2_expert_small.png",
 				"medium": "NH_authority_rankart_v2_expert_medium.png",

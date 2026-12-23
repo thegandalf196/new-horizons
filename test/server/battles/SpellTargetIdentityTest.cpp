@@ -137,7 +137,9 @@ TEST_F(SpellTargetIdentityTest, RejectedExplicitGhostNeverFallsBackToAnotherCorp
 	const auto mechanics = spell->battleMechanics(&cast);
 	ASSERT_TRUE(mechanics->canBeCastAt({spells::Destination(corpse)}));
 	::testing::NiceMock<UnitMock> missing;
-	const auto missingId = selected->unitId() + 1;
+	auto missingId = selected->unitId() + 1;
+	while(battle()->battleGetUnitByID(missingId))
+		++missingId;
 	ASSERT_EQ(battle()->battleGetUnitByID(missingId), nullptr);
 	ON_CALL(missing, unitId()).WillByDefault(::testing::Return(missingId));
 	ON_CALL(missing, getPosition()).WillByDefault(::testing::Return(corpse->getPosition()));

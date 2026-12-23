@@ -105,7 +105,7 @@ CHeroQuickBackpackWindow::CHeroQuickBackpackWindow(const CGHeroInstance * hero, 
 	addSet(arts);
 	arts->setHero(hero);
 	addUsedEvents(GESTURE);
-	addUsedEvents(LCLICK);
+	addUsedEvents(LCLICK | KEYBOARD);
 	pos.w = stretchedBackground->pos.w = arts->pos.w + 2 * windowMargin;
 	pos.h = stretchedBackground->pos.h = arts->pos.h + windowMargin;
 }
@@ -128,6 +128,12 @@ void CHeroQuickBackpackWindow::gesturePanning(const Point & initialPosition, con
 void CHeroQuickBackpackWindow::notFocusedClick()
 {
 	close();
+}
+
+void CHeroQuickBackpackWindow::keyPressed(EShortcut key)
+{
+	if(key == EShortcut::GLOBAL_CANCEL)
+		close();
 }
 
 void CHeroQuickBackpackWindow::showAll(Canvas & to)

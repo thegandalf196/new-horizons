@@ -182,7 +182,7 @@ ServiceExperienceBreakdown serviceExperienceBreakdown(const CGTownInstance & tow
 		const auto tier = std::clamp(town.hallLevel(), 0, 3);
 		rate.base = detail::balanceAt(*town.cb, "hallExperience", tier, 50 + 25 * tier);
 	}
-	if(const auto specialty = newHorizonsTowns::specialization(town))
+	if(const auto specialty = newHorizonsTowns::specializationRule(town))
 		rate.specialization = specialty->governorExperience;
 
 	const auto rawExperience = rate.base + rate.development + rate.specialization;

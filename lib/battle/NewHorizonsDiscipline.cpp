@@ -61,6 +61,7 @@ TConstBonusListPtr espritDeCorpsMoraleBonuses(TConstBonusListPtr unstacked,
 	{
 		const bool hostile = bonus->appliedByEnemy
 			|| (bonus->bonusOwner != PlayerColor::CANNOT_DETERMINE && bonus->bonusOwner != owner);
+		// Every penalty from the army's composition counts here, the one for undead as well as the one for mixed factions.
 		if(bonus->source == BonusSource::ARMY && bonus->val < 0 && !hostile)
 		{
 			auto & copy = copies[bonus.get()];

@@ -1,0 +1,477 @@
+/* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
+#include "StdInc.h"
+#include "HeroCommandFixture.h"
+#include "../../HeroLevelUpTestReplies.h"
+#include "../../mock/GameHandlerTestServer.h"
+#include "../../../lib/CPlayerState.h"
+#include "../../../lib/GameLibrary.h"
+#include "../../../lib/campaign/CampaignState.h"
+#include "../../../lib/entities/hero/CHeroHandler.h"
+#include "../../../lib/entities/hero/NewHorizonsPerkOperation.h"
+#include "../../../lib/gameState/TavernHeroesPool.h"
+#include "../../../lib/serializer/CMemorySerializer.h"
+#include "../../../lib/GameSettings.h"
+#include "../../../lib/mapObjects/CGTownInstance.h"
+#include "../../../server/TurnTimerHandler.h"
+#include "../../../server/processors/HeroPoolProcessor.h"
+#include "../../../server/processors/PlayerMessageProcessor.h"
+#include "../../../server/processors/TurnOrderProcessor.h"
+#include "../../../server/queries/BattleQueries.h"
+
+// The choices of gained levels wait on the hero: docs/developers/Serialization.md, format 1214.
+
+namespace
+{
+using namespace newHorizonsHeroes;
+constexpr PlayerColor OWNER(0);
+constexpr PlayerColor OTHER(1);
+constexpr auto LEARNING_ID = "new-horizons:learning";
+
+/// Counts what a player would see as a refused command.
+class CountingServer final : public RecordingGameServer
+{
+public:
+	int refused = 0;
+	int accepted = 0;
+	void sendPack(CPackForClient & pack, GameConnectionID) override
+	{
+		if(const auto * applied = dynamic_cast<const PackageApplied *>(&pack))
+			++(applied->result ? accepted : refused);
+	}
+};
+
+class PendingHeroChoiceTest : public HeroCommandFixture
+{
+protected:
+	CountingServer counting;
+	CGHeroInstance * hero = nullptr;
+
+	void mapLoaded(CMap * loaded) override
+	{
+		HeroCommandFixture::mapLoaded(loaded);
+		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, JsonNode(JsonPath::builtin("config/newHorizonsHeroes")));
+		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_CAPABILITIES,
+			JsonNode(JsonPath::builtin("config/newHorizonsCapabilities")));
+		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS, JsonNode(JsonPath::builtin("config/newHorizonsPerks")));
+	}
+	void prepare(const std::function<void(TinyH3M::TinyH3MBuilder &)> & extend = {})
+	{
+		TinyH3M::TinyH3MBuilder map(EMapFormat::SOD);
+		map.size(36, false).playerActive(OWNER).playerActive(OTHER)
+			.hero({5, 5, 0}, HeroTypeID(HeroTypeID::decode("core:orrin")), OWNER).heroGarrison({{CreatureID(0), 20}})
+			.hero({8, 5, 0}, HeroTypeID(HeroTypeID::decode("core:solmyr")), OTHER).heroGarrison({{CreatureID(0), 1}});
+		if(extend)
+			extend(map);
+		startWithMap(std::move(map));
+		attackerSideHero = hero = findHeroAt({5, 5, 0});
+		defenderSideHero = findHeroAt({8, 5, 0});
+		ASSERT_TRUE(hero && defenderSideHero);
+		ASSERT_TRUE(usesFourOfferProgression(hero->getPerkState().getRules()));
+		counting.gameState = gameState();
+		gameHandler = makeHandler(counting, gameState());
+		ASSERT_TRUE(hero->getChoices().empty());
+	}
+	static std::shared_ptr<CGameHandler> makeHandler(IGameServer & where, const std::shared_ptr<CGameState> & state)
+	{
+		auto result = std::make_shared<CGameHandler>(where, state);
+		result->randomizer->setSeed(seed);
+		result->onAdvInterfaceReady(OWNER);
+		result->onAdvInterfaceReady(OTHER);
+		return result;
+	}
+	static void gainLevels(CGameHandler & handler, const CGHeroInstance * who, int levels)
+	{
+		handler.giveExperience(who, LIBRARY->heroh->reqExp(who->level + levels) - who->exp);
+	}
+	static int skillRanks(const CGHeroInstance & who)
+	{
+		int total = 0;
+		for(const auto & [skill, rank] : who.secSkills)
+			total += rank;
+		return total + static_cast<int>(who.getPerkState().getSelected().size());
+	}
+	/// A command as the client sends it, so that a refusal is counted.
+	bool send(CGameHandler & handler, const HeroChoiceReply & reply)
+	{
+		const int before = counting.accepted;
+		auto pack = reply;
+		pack.requestID = 1;
+		handler.handleReceivedPack(GameConnectionID::FIRST_CONNECTION, pack);
+		return counting.accepted > before;
+	}
+	void openBattle()
+	{
+		startBattle();
+		beginCombat();
+		gameHandler->queries->addQuery(std::make_shared<CBattleQuery>(gameHandler.get(), battle()));
+	}
+	/// Answers the results dialogs; 1 fights the battle again.
+	void leaveResults(int answer)
+	{
+		for(const auto player : {OWNER, OTHER})
+			if(const auto dialog = gameHandler->queries->topQuery(player); dialog && dialog->getType() == QueryType::BattleDialog)
+				ASSERT_TRUE(gameHandler->queryReply(dialog->queryID, answer, player));
+	}
+	struct Loaded
+	{
+		std::shared_ptr<CGameState> world;
+		std::unique_ptr<GameHandlerTestServer> server;
+		std::shared_ptr<CGameHandler> handler;
+		CGHeroInstance * hero = nullptr;
+	};
+	Loaded reload(const CGameHandler & source) const
+	{
+		CMemorySerializer memory;
+		memory.oser & *gameState();
+		memory.oser & const_cast<CGameHandler &>(source);
+		Loaded result;
+		result.world = std::make_shared<CGameState>();
+		result.world->preInit(LIBRARY);
+		result.server = std::make_unique<GameHandlerTestServer>(result.world, OWNER);
+		result.handler = std::make_shared<CGameHandler>(*result.server, result.world);
+		memory.iser.cb = result.world.get();
+		memory.iser.loadingGamestate = true;
+		memory.iser & *result.world;
+		memory.iser & *result.handler;
+		result.hero = result.world->getHero(hero->id);
+		return result;
+	}
+};
+}
+
+TEST_F(PendingHeroChoiceTest, SeveralLevelsApplyAtOnceAndTheirChoicesWaitOldestFirst)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare());
+	const auto before = hero->getPrimaryGrowthView()->base;
+	gainLevels(*gameHandler, hero, 3);
+	EXPECT_EQ(hero->level, 4);
+	EXPECT_FALSE(gameHandler->queries->topQuery(OWNER)) << "no level asks a query";
+	const auto & choices = hero->getChoices();
+	EXPECT_EQ(choices.count(), 3u);
+	ASSERT_TRUE(choices.current);
+	ASSERT_EQ(choices.levels.size(), 2u);
+	auto expected = before;
+	for(const auto * gained : {&choices.current->gained, &choices.levels[0], &choices.levels[1]})
+		for(size_t i = 0; i < expected.size(); ++i)
+			expected[i] += gained->gains[i];
+	EXPECT_EQ(hero->getPrimaryGrowthView()->base, expected) << "every level's attributes are applied already";
+
+	for(int level = 2; level <= 4; ++level)
+	{
+		const auto choice = openLevelUp(*gameHandler, OWNER);
+		ASSERT_TRUE(choice);
+		EXPECT_EQ(choice->hlu.reachedLevel, level);
+		const int ranks = skillRanks(*hero);
+		ASSERT_TRUE(answerOrdinaryLevelUp(*gameHandler, OWNER));
+		EXPECT_EQ(skillRanks(*hero), ranks + 1) << "each level is worth one rank or one perk";
+		EXPECT_EQ(choices.count(), static_cast<size_t>(4 - level));
+	}
+	EXPECT_TRUE(choices.empty());
+	EXPECT_EQ(hero->level, 4);
+	EXPECT_EQ(hero->getPrimaryGrowthView()->base, expected) << "the choices add no second growth";
+}
+
+TEST_F(PendingHeroChoiceTest, OffersDependOnTheLevelAndNotOnWhenTheyAreOpened)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare());
+	gainLevels(*gameHandler, hero, 4);
+	const auto saved = hero->getChoices();
+	auto later = reload(*gameHandler);
+	ASSERT_TRUE(later.hero);
+	EXPECT_EQ(later.hero->getChoices(), saved) << "loading changes no pending choice";
+
+	// The other world waits: it looks at the choice, puts it off, draws for other things and loads again.
+	later.handler->onAdvInterfaceReady(OWNER);
+	ASSERT_TRUE(later.handler->heroChoiceReply(choiceReply(*openChoice(later.hero), std::nullopt)));
+	later.world->day += 9;
+	for(int i = 0; i < 17; ++i)
+		later.handler->randomizer->getDefault().nextInt();
+	for(int i = 0; i < 5; ++i)
+	{
+		later.handler->randomizer->rollSecondarySkills(later.hero);
+		later.handler->randomizer->rollPrimarySkillsForLevelup(later.hero);
+	}
+	EXPECT_TRUE(later.hero->getChoices().current->postponed);
+
+	for(int level = 2; level <= 5; ++level)
+	{
+		SCOPED_TRACE(level);
+		const auto now = openChoice(hero);
+		const auto then = openChoice(later.hero);
+		ASSERT_TRUE(now && then);
+		EXPECT_EQ(now->hlu.reachedLevel, level);
+		EXPECT_EQ(now->hlu.fourOffers, then->hlu.fourOffers);
+		EXPECT_EQ(now->hlu.primaryGains, then->hlu.primaryGains);
+		const auto reply = ordinaryLevelUpReply(*now, *gameState());
+		ASSERT_TRUE(reply);
+		ASSERT_TRUE(answerChoice(*gameHandler, now, *reply));
+		ASSERT_TRUE(answerChoice(*later.handler, then, *reply));
+	}
+	EXPECT_EQ(hero->secSkills, later.hero->secSkills);
+	EXPECT_EQ(hero->getPerkState().getSelected(), later.hero->getPerkState().getSelected());
+}
+
+TEST_F(PendingHeroChoiceTest, PostponingBelongsToOneChoiceAndIsSaved)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare());
+	gainLevels(*gameHandler, hero, 2);
+	const auto first = openChoice(hero);
+	ASSERT_TRUE(first);
+	EXPECT_FALSE(hero->getChoices().current->postponed);
+	ASSERT_TRUE(send(*gameHandler, choiceReply(*first, std::nullopt)));
+	ASSERT_TRUE(send(*gameHandler, choiceReply(*first, std::nullopt))) << "closing the reopened window is no error";
+	EXPECT_EQ(hero->getChoices().count(), 2u);
+	EXPECT_TRUE(hero->getChoices().current->postponed);
+	EXPECT_EQ(openChoice(hero)->hlu.fourOffers, first->hlu.fourOffers);
+	const auto loaded = reload(*gameHandler);
+	EXPECT_TRUE(loaded.hero->getChoices().current->postponed) << "loading does not show the window again";
+	ASSERT_TRUE(answerOrdinaryLevelUp(*gameHandler, OWNER));
+	ASSERT_TRUE(hero->getChoices().current);
+	EXPECT_FALSE(hero->getChoices().current->postponed) << "the next level was never shown";
+	EXPECT_EQ(counting.refused, 0);
+}
+
+TEST_F(PendingHeroChoiceTest, RefusesAnotherPlayersHeroAnUnofferedOptionAndAChoiceThatIsNotFirst)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare());
+	gainLevels(*gameHandler, hero, 2);
+	const auto choice = openChoice(hero);
+	ASSERT_TRUE(choice);
+	const auto before = hero->getChoices();
+	const auto skills = hero->secSkills;
+	const auto perks = hero->getPerkState().getSelected();
+	const auto refused = [&](const std::function<void(HeroChoiceReply &)> & change)
+	{
+		auto reply = choiceReply(*choice, *ordinaryLevelUpReply(*choice, *gameState()));
+		change(reply);
+		const bool result = gameHandler->heroChoiceReply(reply);
+		return !result && hero->getChoices() == before && hero->secSkills == skills
+			&& hero->getPerkState().getSelected() == perks;
+	};
+	EXPECT_TRUE(refused([](HeroChoiceReply & reply) { reply.player = OTHER; }));
+	EXPECT_TRUE(refused([&](HeroChoiceReply & reply) { reply.hero = defenderSideHero->id; }));
+	EXPECT_TRUE(refused([](HeroChoiceReply & reply) { reply.hero = ObjectInstanceID::NONE; }));
+	EXPECT_TRUE(refused([](HeroChoiceReply & reply) { reply.id = QueryID::NONE; }));
+	EXPECT_TRUE(refused([](HeroChoiceReply & reply) { reply.id = QueryID(reply.id.getNum() + 1); }));
+	for(const int32_t option : {-1, 99, 100000, std::numeric_limits<int32_t>::max(), std::numeric_limits<int32_t>::min()})
+		EXPECT_TRUE(refused([option](HeroChoiceReply & reply) { reply.option = option; })) << option;
+	EXPECT_TRUE(refused([](HeroChoiceReply & reply) { reply.option = newHorizonsLevelUp::rerollReply(0); }))
+		<< "only Connoisseur offers another card";
+	ASSERT_TRUE(answerOrdinaryLevelUp(*gameHandler, OWNER));
+	EXPECT_FALSE(answerChoice(*gameHandler, choice, 0)) << "an answered choice is gone";
+}
+
+TEST_F(PendingHeroChoiceTest, ABattleThatOpensWhileAChoiceWaitsRefusesNothing)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare());
+	gainLevels(*gameHandler, hero, 1);
+	gainLevels(*gameHandler, defenderSideHero, 2);
+	const auto mine = openChoice(hero);
+	const auto theirs = openChoice(defenderSideHero);
+	ASSERT_TRUE(mine && theirs);
+	const auto option = ordinaryLevelUpReply(*theirs, *gameState());
+	const int ranks = skillRanks(*defenderSideHero);
+	ASSERT_TRUE(option);
+	ASSERT_NO_FATAL_FAILURE(openBattle());
+
+	// This is the refused request of the two earlier defects: the answer was already on its way.
+	EXPECT_TRUE(send(*gameHandler, choiceReply(*theirs, *option)));
+	EXPECT_TRUE(send(*gameHandler, choiceReply(*theirs, std::nullopt)));
+	EXPECT_EQ(counting.refused, 0);
+	EXPECT_EQ(skillRanks(*defenderSideHero), ranks) << "a fighting hero does not change";
+	ASSERT_TRUE(defenderSideHero->getChoices().current->answer);
+	EXPECT_EQ(defenderSideHero->getChoices().count(), 1u) << "the answered choice is no longer asked";
+
+	gameHandler->battles->cheatBattleVictory(OTHER);
+	ASSERT_NO_FATAL_FAILURE(leaveResults(0));
+	EXPECT_EQ(gameState()->getBattle(OTHER), nullptr);
+	EXPECT_EQ(skillRanks(*defenderSideHero), ranks + 1);
+	ASSERT_TRUE(defenderSideHero->getChoices().current);
+	EXPECT_FALSE(defenderSideHero->getChoices().current->answer);
+	EXPECT_NE(defenderSideHero->getChoices().current->id, theirs->queryID) << "the second level's choice follows";
+	EXPECT_EQ(counting.refused, 0);
+}
+
+TEST_F(PendingHeroChoiceTest, AnAnswerHeldInABattleSurvivesTheReplayAndCountsOnce)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare());
+	gameState()->getPlayerState(OTHER)->human = false; // Only a fight with a computer player can be replayed.
+	gainLevels(*gameHandler, hero, 1);
+	const auto choice = openChoice(hero);
+	ASSERT_TRUE(choice);
+	const int ranks = skillRanks(*hero);
+	ASSERT_NO_FATAL_FAILURE(openBattle());
+	ASSERT_TRUE(send(*gameHandler, choiceReply(*choice, *ordinaryLevelUpReply(*choice, *gameState()))));
+	const auto held = hero->getChoices();
+	ASSERT_TRUE(held.current->answer);
+
+	gameHandler->battles->cheatBattleVictory(OWNER);
+	const auto results = gameHandler->queries->topQuery(OWNER);
+	ASSERT_TRUE(results);
+	ASSERT_EQ(results->getType(), QueryType::BattleDialog);
+	ASSERT_NO_FATAL_FAILURE(leaveResults(1));
+	ASSERT_NE(gameState()->getBattle(OWNER), nullptr) << "the battle is fought again";
+	EXPECT_EQ(hero->getChoices(), held);
+	EXPECT_EQ(skillRanks(*hero), ranks);
+
+	gameHandler->battles->cheatBattleVictory(OWNER);
+	ASSERT_NO_FATAL_FAILURE(leaveResults(0));
+	ASSERT_EQ(gameState()->getBattle(OWNER), nullptr);
+	EXPECT_EQ(skillRanks(*hero), ranks + 1);
+	EXPECT_FALSE(hero->getChoices().isCurrent(choice->queryID));
+	EXPECT_EQ(counting.refused, 0);
+}
+
+TEST_F(PendingHeroChoiceTest, AnAnswerHeldInABattleIsPartOfTheSave)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare());
+	gainLevels(*gameHandler, hero, 2);
+	const auto choice = openChoice(hero);
+	ASSERT_TRUE(choice);
+	const auto option = ordinaryLevelUpReply(*choice, *gameState());
+	const int ranks = skillRanks(*hero);
+	ASSERT_NO_FATAL_FAILURE(openBattle());
+	ASSERT_TRUE(send(*gameHandler, choiceReply(*choice, *option)));
+	const auto held = hero->getChoices();
+	const auto loaded = reload(*gameHandler);
+	ASSERT_TRUE(loaded.hero);
+	EXPECT_EQ(loaded.hero->getChoices(), held);
+	// A loaded game goes on before the battle, so the answer is applied at the first quiet moment.
+	ASSERT_EQ(loaded.world->getBattle(OWNER), nullptr);
+	loaded.handler->onAdvInterfaceReady(OWNER);
+	EXPECT_EQ(skillRanks(*loaded.hero), ranks + 1);
+	ASSERT_TRUE(loaded.hero->getChoices().current);
+	EXPECT_EQ(loaded.hero->getChoices().current->gained.level, 3);
+	EXPECT_FALSE(loaded.hero->getChoices().current->answer);
+	EXPECT_EQ(skillRanks(*hero), ranks) << "the running battle is untouched";
+}
+
+TEST_F(PendingHeroChoiceTest, TheConnoisseurRerollIsNeitherUndoneNorRepeated)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare());
+	const SecondarySkill learning(SecondarySkill::decode(LEARNING_ID));
+	const auto take = [&](const char * wanted, int rank)
+	{
+		for(const auto & candidate : PerkSelectionOperation(hero->getPerkState()).eligibleCandidates(LEARNING_ID, rank))
+			if(candidate.requiredRank == rank && (!wanted || candidate.selection.perkId == wanted))
+			{
+				hero->applyPerkSelection(candidate.selection);
+				return true;
+			}
+		return false;
+	};
+	gameHandler->changeSecSkill(hero, learning, 1, ChangeValueMode::ABSOLUTE);
+	ASSERT_TRUE(take(nullptr, 1));
+	gameHandler->changeSecSkill(hero, learning, 2, ChangeValueMode::ABSOLUTE);
+	ASSERT_TRUE(take("new-horizons:learning.connoisseur", 2));
+	gainLevels(*gameHandler, hero, 1);
+	const auto choice = openChoice(hero);
+	ASSERT_TRUE(choice);
+	ASSERT_TRUE(choice->hlu.optionalRerollAvailable);
+	const size_t card = choice->hlu.fourOffers.skills[1] != SecondarySkill::NONE ? 1 : 0;
+
+	// The same request from the same save gives the same card.
+	const auto twin = reload(*gameHandler);
+	twin.handler->onAdvInterfaceReady(OWNER);
+	twin.handler->randomizer->getDefault().nextInt();
+	ASSERT_TRUE(answerChoice(*gameHandler, choice, newHorizonsLevelUp::rerollReply(card)));
+	ASSERT_TRUE(answerChoice(*twin.handler, openChoice(twin.hero), newHorizonsLevelUp::rerollReply(card)));
+	const auto rerolled = openChoice(hero);
+	EXPECT_NE(rerolled->hlu.fourOffers.skills[card], choice->hlu.fourOffers.skills[card]);
+	EXPECT_EQ(openChoice(twin.hero)->hlu.fourOffers, rerolled->hlu.fourOffers);
+
+	ASSERT_TRUE(gameHandler->heroChoiceReply(choiceReply(*rerolled, std::nullopt)));
+	const auto loaded = reload(*gameHandler);
+	loaded.handler->onAdvInterfaceReady(OWNER);
+	const auto reopened = openChoice(loaded.hero);
+	ASSERT_TRUE(reopened);
+	EXPECT_EQ(reopened->hlu.fourOffers, rerolled->hlu.fourOffers);
+	EXPECT_FALSE(reopened->hlu.optionalRerollAvailable);
+	EXPECT_FALSE(answerChoice(*loaded.handler, reopened, newHorizonsLevelUp::rerollReply(0)));
+	EXPECT_FALSE(answerChoice(*loaded.handler, reopened, newHorizonsLevelUp::rerollReply(1)));
+	EXPECT_EQ(openChoice(loaded.hero)->hlu.fourOffers, rerolled->hlu.fourOffers);
+}
+
+TEST_F(PendingHeroChoiceTest, ADefeatedHeroTakesItsChoicesToTheTavernAndItsNextOwner)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare([](TinyH3M::TinyH3MBuilder & map) { map.town({20, 20, 0}, FactionID::CASTLE, OWNER); }));
+	gainLevels(*gameHandler, defenderSideHero, 2);
+	const auto pending = defenderSideHero->getChoices();
+	const auto type = defenderSideHero->getHeroTypeID();
+	const auto late = choiceReply(*openChoice(defenderSideHero), 0);
+	ASSERT_NO_FATAL_FAILURE(openBattle());
+	gameHandler->battles->cheatBattleVictory(OWNER);
+	ASSERT_NO_FATAL_FAILURE(leaveResults(0));
+	ASSERT_EQ(gameState()->getHero(late.hero), nullptr);
+	EXPECT_FALSE(gameHandler->heroChoiceReply(late)) << "nobody answers for a hero that is gone";
+
+	SetAvailableHero offer;
+	offer.player = OWNER;
+	offer.slotID = TavernHeroSlot::NATIVE;
+	offer.roleID = TavernSlotRole::SINGLE_UNIT;
+	offer.hid = type;
+	offer.replenishPoints = false;
+	offer.army.setCreature(SlotID(0), CreatureID(0), 1);
+	gameHandler->sendAndApply(offer);
+	gameHandler->giveResource(OWNER, EGameResID::GOLD, 100000);
+	auto * town = findFirst<CGTownInstance>();
+	ASSERT_TRUE(town);
+	ASSERT_TRUE(gameHandler->heroPool->hireHero(town->id, type, OWNER, HeroTypeID::NONE));
+	const auto * hired = town->getVisitingHero();
+	ASSERT_TRUE(hired);
+	ASSERT_EQ(hired->getHeroTypeID(), type);
+	ASSERT_EQ(hired->getChoices().count(), pending.count());
+	EXPECT_NE(hired->getChoices().current->id, pending.current->id) << "the new owner is asked anew";
+	EXPECT_EQ(hired->getChoices().current->fourOffers, pending.current->fourOffers);
+	EXPECT_EQ(hired->getChoices().levels, pending.levels);
+	const auto choice = openChoice(hired);
+	EXPECT_TRUE(answerChoice(*gameHandler, choice, *ordinaryLevelUpReply(*choice, *gameState())));
+}
+
+TEST_F(PendingHeroChoiceTest, TheNextScenarioKeepsTheChoicesUnderNewNumbers)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare());
+	gainLevels(*gameHandler, hero, 3);
+	CampaignState campaign;
+	const auto node = campaign.crossoverSerialize(hero);
+	const auto transferred = campaign.crossoverDeserialize(node, &gameState()->getMap());
+	ASSERT_TRUE(transferred);
+	const auto & choices = transferred->getChoices();
+	ASSERT_TRUE(choices.current);
+	EXPECT_FALSE(choices.current->id.hasValue()) << "query numbers belong to one game";
+	EXPECT_EQ(choices.current->fourOffers, hero->getChoices().current->fourOffers);
+	EXPECT_EQ(choices.current->gained, hero->getChoices().current->gained);
+	EXPECT_EQ(choices.levels, hero->getChoices().levels);
+
+	hero->accessChoices() = choices;
+	gameHandler->resumeHeroProgression(OWNER);
+	const auto choice = openChoice(hero);
+	ASSERT_TRUE(choice);
+	EXPECT_TRUE(choice->queryID.hasValue());
+	EXPECT_TRUE(answerChoice(*gameHandler, choice, *ordinaryLevelUpReply(*choice, *gameState())));
+}
+
+TEST_F(PendingHeroChoiceTest, AnOfferOfAnEarlierFormatBecomesTheHerosChoice)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare());
+	gainLevels(*gameHandler, hero, 1);
+	const auto stored = newHorizonsLevelUp::currentOffer(*hero);
+	std::map<ObjectInstanceID, HeroLevelUp> saved{{hero->id, stored}};
+	saved.begin()->second.restoredOffer = true;
+	CMemorySerializer memory;
+	memory.oser.version = memory.iser.version = ESerializationVersion::NEW_HORIZONS_INSPECTED_NEUTRAL_ARMIES;
+	memory.oser & saved;
+	std::map<ObjectInstanceID, HeroLevelUp> read;
+	memory.iser & read;
+	hero->accessChoices() = {};
+	const auto level = hero->level;
+	gameHandler->adoptSavedHeroProgression(read);
+	const auto choice = openChoice(hero);
+	ASSERT_TRUE(choice);
+	EXPECT_EQ(hero->level, level) << "the level was applied before the save";
+	EXPECT_EQ(choice->hlu.fourOffers, stored.fourOffers);
+	EXPECT_EQ(choice->hlu.primaryGains, stored.primaryGains);
+	EXPECT_EQ(hero->getChoices().count(), 1u);
+	EXPECT_TRUE(answerChoice(*gameHandler, choice, *ordinaryLevelUpReply(*choice, *gameState())));
+	EXPECT_TRUE(hero->getChoices().empty());
+}

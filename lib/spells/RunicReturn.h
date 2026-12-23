@@ -10,7 +10,8 @@ namespace nativeEvents { struct Context; }
 /// with NATIVE_RESISTANCE_REFLECTION returns the hostile spell damage its
 /// Magic Resistance kept out to the nearest enemy stack. The return is
 /// magical damage of origin REFLECTED: the receiver's Magic Resistance reduces
-/// it, Spell Grounding does not stop it, and it is never returned again.
+/// it, a receiver the cast itself could not hurt (immunity or Spell Grounding)
+/// takes none of it, and it is never returned again.
 /// A grounded hit returns nothing. Without the Resistance rules nothing is returned.
 namespace newHorizonsRunicReturn
 {

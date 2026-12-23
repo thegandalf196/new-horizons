@@ -123,7 +123,7 @@ protected:
 				continue;
 
 			const auto choice = static_cast<size_t>(std::distance(offer.begin(), selected));
-			gameHandler->levelUpHero(hero, offer, choice, seed, false);
+			gameHandler->levelUpHero(hero, offer, choice, seed);
 			ASSERT_TRUE(hero->hasActivePerk(warMachinesSkillId, std::string(perkId)));
 			return;
 		}
@@ -136,21 +136,21 @@ protected:
 		const auto skill = warMachines();
 		ASSERT_TRUE(hero->getPerkState().canAdvanceSkillNormally(warMachinesSkillId,
 			hero->getSecSkillLevel(skill)));
-		gameHandler->levelUpHero(hero, skill, false);
+		gameHandler->levelUpHero(hero, skill);
 		ASSERT_EQ(hero->getPerkSkillRank(warMachinesSkillId), MasteryLevel::BASIC);
 		acceptPerkThroughOffer(hero, surgeonPerkId);
 
 		int currentRank = hero->getPerkSkillRank(warMachinesSkillId);
 		ASSERT_EQ(currentRank, MasteryLevel::BASIC);
 		ASSERT_TRUE(hero->getPerkState().canAdvanceSkillNormally(warMachinesSkillId, currentRank));
-		gameHandler->levelUpHero(hero, skill, false);
+		gameHandler->levelUpHero(hero, skill);
 		ASSERT_EQ(hero->getPerkSkillRank(warMachinesSkillId), MasteryLevel::ADVANCED);
 		acceptPerkThroughOffer(hero, piercingBoltsPerkId);
 
 		currentRank = hero->getPerkSkillRank(warMachinesSkillId);
 		ASSERT_EQ(currentRank, MasteryLevel::ADVANCED);
 		ASSERT_TRUE(hero->getPerkState().canAdvanceSkillNormally(warMachinesSkillId, currentRank));
-		gameHandler->levelUpHero(hero, skill, false);
+		gameHandler->levelUpHero(hero, skill);
 		ASSERT_EQ(hero->getPerkSkillRank(warMachinesSkillId), MasteryLevel::EXPERT);
 
 		if(selectFortificationEngineer)

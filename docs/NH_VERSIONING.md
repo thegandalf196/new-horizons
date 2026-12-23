@@ -2,19 +2,33 @@
 
 The single product/module authoring value is [config/newHorizonsVersion.json](../config/newHorizonsVersion.json). Menu and generated module read it; development versions may be ahead of the published releases. The version alone does not establish release publication or playable acceptance.
 
-Current source metadata targets **0.94.3**. Each release tag
+Current source metadata targets **0.95.0-beta.1**. Each release tag
 identifies its own source revision.
 
-The current writer is **1212**, while the minimum accepted save format stays **1209**:
+The current writer is **1214**, while the minimum accepted save format stays **1209**:
 Beta 23 to Beta 26 and 0.94.x saves continue to load; games started before
 Handling of Hazardous Beasts are converted on load.
 Earlier save formats are rejected without conversion or modification. See the
 [save boundary](developers/Serialization.md#current-save-boundary) and
-[changelog](NEW_HORIZONS_CHANGELOG.md#0943--released-2026-12-21).
+[changelog](NEW_HORIZONS_CHANGELOG.md#0950-beta1--released-2026-12-23).
 
 Product version, VCMI engine revision, save-schema version and Git commit are separate identities. Save epochs change only for actual compatibility boundaries. Source-matched Windows/Linux packages must record the same full source revision; selected playable promotion is a separate validated operation.
 
-Before 1.0 use `0.MINOR.PATCH`: meaningful player capability checkpoints increase MINOR/reset PATCH; fixes/compatibility/packaging increase PATCH. Reserve 1.0 for explicit scope and delivery acceptance, not the value alone. The menu label uses native small yellow text anchored within the loaded menu background.
+Before 1.0 use `0.MINOR.PATCH`: meaningful player capability checkpoints increase MINOR/reset PATCH; fixes and packaging increase PATCH. Reserve 1.0 for explicit scope and delivery acceptance, not the value alone. The menu label uses native small yellow text anchored within the loaded menu background.
+
+### Choosing the number
+
+- **The number follows the content.** Raise the last digit for fixes only. Raise
+  the middle digit for new features, or for a save format the previous version
+  cannot open.
+- **A beta always previews the next Stable.** When Stable ships a version, the
+  beta line moves above it at once.
+- **A beta series may raise its number.** If the work outgrows the planned
+  version, the next beta takes the higher number.
+- **The beta counter restarts with each version**, at `-beta.1`.
+
+These rules apply from 0.95.0-beta.1. Before them, 0.94.1 and 0.94.2 carried new
+features although only the last digit changed.
 
 ### Version numbers
 
@@ -44,12 +58,12 @@ The repository has two long-lived branches. `beta` is the development and Beta
 line: development commits, the Windows tests and the repository-contract checks
 run there, and beta tags are cut on it. `main` is the Stable line and receives
 only Stable promotions and Stable hotfixes. `main` is currently at 0.94.3
-(Stable), the 0.94.0 promotion of the beta series with its third update.
+(Stable).
 
 Stable releases are ordinary GitHub releases; the launchers' Stable track only
 accepts the official latest release, never a release candidate. Betas are
 GitHub prereleases built from tags on `beta`, versioned `MAJOR.MINOR.0-beta.N`
-for the next stable MINOR (0.94.0-beta.1 … while Stable is 0.92.x). Release
+for the next stable MINOR (0.95.0-beta.1 … while Stable is 0.94.x). Release
 candidates are prereleases built on `main` (see below). The Beta track offers
 only prereleases with a `-beta.N` or `-rc.N` version: the newest one, when it is
 newer than both installed tracks (an empty Beta track therefore needs one newer
@@ -132,8 +146,9 @@ the head of `beta` while an experiment is still in beta.
   `main` into `beta`.
 
 From 0.92.6 the launcher extracted by the player hands over to the launcher in
-the selected stable update after a self-test, so launcher changes reach existing
-installations through ordinary updates. Launchers extracted before 0.92.6
+its selected update after a self-test, so launcher changes reach existing
+installations through ordinary updates. See
+[Launcher hand-over](NH_RELEASE_UPDATES.md#launcher-hand-over) for the rule. Launchers extracted before 0.92.6
 cannot hand over; from 0.92.7 the selected update's game setup step, which they
 do run on Play, replaces their launcher scripts once (backup kept in the update
 store, restored if the new launcher fails its self-test).

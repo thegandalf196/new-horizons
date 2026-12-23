@@ -3,13 +3,19 @@
 #include "AdventurePlanner.h"
 #include "Reinforcements.h"
 #include "GuardForecast.h"
+#include "Marketplace.h"
+#include "RewardRows.h"
+#include "../../test/OriginalDataRequirement.h"
 #include "../../test/mock/TinyMapGameTest.h"
 #include "../../lib/GameLibrary.h"
 #include "../../lib/callback/CCallback.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
 #include "../../lib/mapObjects/CGCreature.h"
 #include "../../lib/mapObjects/CGTownInstance.h"
+#include "../../lib/networkPacks/PacksForClient.h"
 #include "../../lib/pathfinder/NewHorizonsMarchLeft.h"
+#include "../../lib/entities/hero/HardLeadershipAdmission.h"
+#include "../../lib/StartInfo.h"
 
 class HorizonsAdventurePlanner : public TinyMapGameTest
 {
@@ -61,6 +67,37 @@ TEST_F(HorizonsAdventurePlanner, anIdleHeroClearsTheCheapestBeatableGuardInstead
 	EXPECT_GT(0.8 * static_cast<double>(advance->loss),400.0) << "The scenario must reproduce a non-positive score";
 	ASSERT_FALSE(advance->steps.empty());
 	EXPECT_TRUE(hero->visitablePos().areNeighbours(advance->steps.front()));
+}
+
+TEST_F(HorizonsAdventurePlanner, aKeymastersTentIsAGoalOnlyUntilThePlayerHasVisitedIt)
+{
+	// A tent remembers the player, not the hero. Asked about the hero it always answered
+	// "not visited", so every hero of a computer player walked back to it day after day.
+	const PlayerColor player(0);
+	TinyH3M::TinyH3MBuilder map(EMapFormat::SOD);
+	map.size(36,false).playerActive(player).playerActive(PlayerColor(1))
+		.hero({10,10,0},HeroTypeID(0),player).heroGarrison({{CreatureID::ARCHER,5}})
+		.keymaster({15,10,0},0);
+	startWithMap(std::move(map));
+	revealMap(player); // Nothing to scout: the tent is the only goal.
+	auto * hero = findHeroByOwner(player);
+	ASSERT_NE(hero,nullptr);
+	hero->setMovementPoints(2000);
+	const auto * tent = findObjectAt({15,10,0});
+	ASSERT_NE(tent,nullptr);
+	auto cb = makeCallback(player);
+	const auto first = horizons::planAdventure(*cb,*hero,{});
+	ASSERT_TRUE(first);
+	EXPECT_EQ(first->objective.object,tent->id);
+
+	ChangeObjectVisitors visit;
+	visit.mode = ChangeObjectVisitors::VISITOR_ADD_PLAYER;
+	visit.hero = hero->id;
+	visit.object = tent->id;
+	apply(visit);
+	ASSERT_TRUE(tent->wasVisited(player));
+	const auto again = horizons::planAdventure(*cb,*hero,{});
+	EXPECT_TRUE(!again || again->objective.object != tent->id) << "The visited tent must not draw the hero back";
 }
 
 TEST_F(HorizonsAdventurePlanner, consumedDirectedEdgeCannotSpendMovementAgain)
@@ -122,7 +159,7 @@ TEST_F(HorizonsAdventurePlanner, residentHoldsLastTownWhenAnInvadingArmyIsTooStr
 	ASSERT_NE(town,nullptr);
 	if(!town->getVisitingHero()) town->setVisitingHero(hero);
 	ASSERT_EQ(hero->getVisitedTown(),town);
-	hero->setMovementPoints(1800);
+	hero->setMovementPoints(40); // out for the gold, but not back
 	auto cb = makeCallback(red);
 	EXPECT_FALSE(horizons::planAdventure(*cb,*hero,{}));
 }
@@ -147,6 +184,74 @@ TEST_F(HorizonsAdventurePlanner, courierDeliveryPricesTheRecipientsLostMarch)
 	EXPECT_EQ(horizons::planDelivery(*courier,*receiver,day,0).has_value(),!newHorizonsMarchLeft::appliesTo(*receiver));
 }
 
+TEST_F(HorizonsAdventurePlanner, equalArmiesNeverMergeAsCouriersButPoolOneWayWhenEveryoneWouldRest)
+{
+	const PlayerColor player(0);
+	TinyH3M::TinyH3MBuilder scenario(EMapFormat::SOD);
+	scenario.size(36,false).playerActive(player)
+		.hero({8,8,0},HeroTypeID(0),player).heroGarrison({{CreatureID::ARCHER,50}})
+		.hero({11,8,0},HeroTypeID(1),player).heroGarrison({{CreatureID::ARCHER,50}});
+	startWithMap(std::move(scenario));
+	auto * first = findHeroAt({8,8,0});
+	auto * second = findHeroAt({11,8,0});
+	ASSERT_TRUE(first && second);
+	ASSERT_EQ(first->getArmyStrength(),second->getArmyStrength());
+	const auto day = gameState()->getCalendar().getCurrentDay();
+	EXPECT_FALSE(horizons::planDelivery(*first,*second,day)) << "A courier feeds a clearly stronger army only";
+	EXPECT_FALSE(horizons::planDelivery(*second,*first,day));
+	const auto * donor = first->id > second->id ? first : second;
+	const auto * carrier = donor == first ? second : first;
+	const auto pooled = horizons::planDelivery(*donor,*carrier,day,std::nullopt,horizons::Handover::POOLING);
+	ASSERT_TRUE(pooled) << "Two equal armies that would both rest become one";
+	EXPECT_GT(pooled->value,0);
+	EXPECT_FALSE(horizons::planDelivery(*carrier,*donor,day,std::nullopt,horizons::Handover::POOLING))
+		<< "Only one of them gives, or they would trade armies back and forth";
+	// Day's March: the carrier would rest anyway, so a tired donor does not cancel the pooling.
+	EXPECT_TRUE(horizons::planDelivery(*donor,*carrier,day,0,horizons::Handover::POOLING));
+}
+
+namespace
+{
+class HorizonsCappedPlanner : public TinyMapGameTest
+{
+	Services * gameServices() override { return LIBRARY; }
+	void configureWorldInitialization(StartInfo & info, GameRandomizer &) const override
+	{
+		info.extraOptionsInfo.leadershipMode = LeadershipMode::HARD;
+	}
+};
+}
+
+TEST_F(HorizonsCappedPlanner, poolingGivesTheCarrierOnlyWhatItsStackLimitsAdmit)
+{
+	namespace hard = newHorizonsHeroes::hardLeadership;
+	const PlayerColor player(0);
+	const CreatureID cavalier(CreatureID::decode("core:cavalier"));
+	TinyH3M::TinyH3MBuilder scenario(EMapFormat::SOD);
+	// The carrier's seven slots are taken, so Archers can only join its Archers.
+	scenario.size(36,false).playerActive(player)
+		.hero({8,8,0},HeroTypeID(0),player).heroGarrison({{CreatureID::ARCHER,300}})
+		.hero({11,8,0},HeroTypeID(1),player).heroGarrison({{CreatureID::ARCHER,2},{cavalier,40},
+			{CreatureID(CreatureID::decode("core:pikeman")),1},{CreatureID(CreatureID::decode("core:griffin")),1},
+			{CreatureID(CreatureID::decode("core:swordsman")),1},{CreatureID(CreatureID::decode("core:monk")),1},
+			{CreatureID(CreatureID::decode("core:angel")),1}});
+	startWithMap(std::move(scenario));
+	auto * donor = findHeroAt({8,8,0});
+	auto * carrier = findHeroAt({11,8,0});
+	ASSERT_TRUE(donor && carrier);
+	ASSERT_TRUE(hard::active(*carrier));
+	ASSERT_EQ(carrier->stacksCount(),7);
+	ASSERT_TRUE(horizons::poolsInto(*donor,*carrier));
+	const auto limit = hard::maximum(*carrier,CreatureID::ARCHER,hard::slotsOf(*carrier));
+	ASSERT_GT(limit,2);
+	ASSERT_LT(limit,300) << "The scenario must offer more Archers than the carrier may command";
+	const auto pooled = horizons::planDelivery(*donor,*carrier,gameState()->getCalendar().getCurrentDay(),
+		std::nullopt,horizons::Handover::POOLING);
+	ASSERT_TRUE(pooled);
+	const double archer = CreatureID(CreatureID::ARCHER).toCreature()->getAIValue();
+	EXPECT_DOUBLE_EQ(pooled->value,static_cast<double>(limit - 2) * archer) << "Up to the Archers' limit and not one more";
+}
+
 TEST(HorizonsTownEconomy, hallUpgradesAndTheirRequirementsAreBuiltFirst)
 {
 	const int dwelling = horizons::buildingPriority(BuildingID::DWELL_LVL_7,false);
@@ -158,20 +263,60 @@ TEST(HorizonsTownEconomy, hallUpgradesAndTheirRequirementsAreBuiltFirst)
 
 TEST(HorizonsTownEconomy, recruitmentLeavesTheGoldOfANearHallUpgrade)
 {
-	EXPECT_EQ(horizons::treasuryReserve(5000,4000,1000),5000) << "One day short: keep the price";
-	EXPECT_EQ(horizons::treasuryReserve(5000,9000,1000),5000) << "Affordable but not yet built today";
-	EXPECT_EQ(horizons::treasuryReserve(10000,2000,1000),0) << "More than a week away: the army comes first";
-	EXPECT_EQ(horizons::treasuryReserve(0,2000,1000),0);
+	const auto days = static_cast<int>(horizons::adventureSettings().goals.hallDays);
+	ASSERT_GE(days,1);
+	EXPECT_EQ(horizons::treasuryReserve(5000,5000,4000,1000),5000) << "One day short: keep the price";
+	EXPECT_EQ(horizons::treasuryReserve(5000,5000,9000,1000),5000) << "Affordable but not yet built today";
+	EXPECT_EQ(horizons::treasuryReserve(5000,2000 + 1000 * (days + 1),2000,1000),0)
+		<< "The hall and what it still requires are further away than that: dwellings and the army come first";
+	EXPECT_EQ(horizons::treasuryReserve(0,0,2000,1000),0);
 }
 
-TEST(HorizonsTownEconomy, theSecondHeroIsHiredAtOnceAndLaterOnesKeepABuildingFund)
+TEST(HorizonsTownEconomy, aHireIsWorthItsTroopsItsWalkingAndAnEmptyOffice)
 {
-	EXPECT_TRUE(horizons::affordsAnotherHero(1,1,2500,2500));
-	EXPECT_FALSE(horizons::affordsAnotherHero(1,1,2499,2500));
-	EXPECT_FALSE(horizons::affordsAnotherHero(2,1,6000,2500));
-	EXPECT_TRUE(horizons::affordsAnotherHero(2,1,6500,2500));
-	EXPECT_FALSE(horizons::affordsAnotherHero(3,1,50000,2500)) << "At most two more heroes than towns";
-	EXPECT_TRUE(horizons::affordsAnotherHero(3,2,50000,2500));
+	const auto & settings = horizons::adventureSettings();
+	const double walking = settings.goals.horizonDays * settings.heroes.dayWorth;
+	EXPECT_DOUBLE_EQ(horizons::hireWorth(1200,1,false),1200 + walking);
+	EXPECT_DOUBLE_EQ(horizons::hireWorth(1200,1,true),1200 + walking + settings.heroes.seatWorth);
+	EXPECT_LT(horizons::hireWorth(1200,6,false),horizons::hireWorth(1200,2,false)) << "each further hero finds less to do";
+}
+
+TEST(HorizonsTownEconomy, theWantedNumberOfHeroesGrowsWithTheDaysAndTheTowns)
+{
+	horizons::HeroSettings settings;
+	settings.targets = {{1,2},{7,4}};
+	settings.perTown = 1;
+	EXPECT_EQ(settings.target(1,1),2);
+	EXPECT_EQ(settings.target(6,1),2);
+	EXPECT_EQ(settings.target(7,1),4);
+	EXPECT_EQ(settings.target(30,3),6);
+}
+
+TEST_F(HorizonsCappedPlanner, theHeroWhoMayCommandMoreReceivesTheArmy)
+{
+	const PlayerColor player(0);
+	TinyH3M::TinyH3MBuilder scenario(EMapFormat::SOD);
+	scenario.size(36,false).playerActive(player)
+		.hero({8,8,0},HeroTypeID(0),player).heroGarrison({{CreatureID::ARCHER,2}})
+		.hero({11,8,0},HeroTypeID(8),player).heroGarrison({{CreatureID::ARCHER,9}});
+	startWithMap(std::move(scenario));
+	auto * knight = findHeroAt({8,8,0});
+	auto * cleric = findHeroAt({11,8,0});
+	ASSERT_TRUE(knight && cleric);
+	ASSERT_GT(horizons::commandCapacity(*knight),horizons::commandCapacity(*cleric));
+	EXPECT_TRUE(horizons::poolsInto(*cleric,*knight)) << "even though the cleric's army is the larger one";
+	EXPECT_FALSE(horizons::poolsInto(*knight,*cleric));
+	EXPECT_TRUE(horizons::planDelivery(*cleric,*knight,gameState()->getCalendar().getCurrentDay(),
+		std::nullopt,horizons::Handover::POOLING));
+}
+
+TEST(HorizonsRewards, aChoiceOfRewardsGoesToTheDearerOne)
+{
+	const std::vector<Component> chest{Component(ComponentType::RESOURCE,GameResID(GameResID::GOLD),1500), Component(ComponentType::EXPERIENCE,1000)};
+	EXPECT_EQ(horizons::chooseReward(chest,3,1),2);
+	EXPECT_EQ(horizons::chooseReward(chest,1,1),1);
+	EXPECT_EQ(horizons::chooseReward({},3,1),0) << "nothing offered: the answer that declines";
+	EXPECT_EQ(horizons::chooseReward({Component(ComponentType::ARTIFACT,ArtifactID(7))},3,1),1) << "an offer without a price is still taken";
 }
 
 TEST(HorizonsAdventureStakes, conquestIsWorthMoreTheLargerTheBeatenArmy)
@@ -184,8 +329,111 @@ TEST(HorizonsAdventureStakes, conquestIsWorthMoreTheLargerTheBeatenArmy)
 
 TEST(HorizonsAdventureStakes, aVeteranEnemyHeroCountsForMoreThanANovice)
 {
-	EXPECT_DOUBLE_EQ(horizons::enemyHeroFactor(1), 1.25);
-	EXPECT_DOUBLE_EQ(horizons::enemyHeroFactor(5), 1.25);
+	const auto & fights = horizons::adventureSettings().fights;
+	EXPECT_DOUBLE_EQ(horizons::enemyHeroFactor(1), fights.heroFactor);
 	EXPECT_GT(horizons::enemyHeroFactor(15), horizons::enemyHeroFactor(5));
-	EXPECT_DOUBLE_EQ(horizons::enemyHeroFactor(60), 2.0);
+	EXPECT_DOUBLE_EQ(horizons::enemyHeroFactor(1000), fights.heroFactorLimit);
+}
+
+namespace
+{
+ResourceSet stock(int wood, int ore, int gems, int gold)
+{
+	ResourceSet result;
+	result[GameResID::WOOD] = wood;
+	result[GameResID::ORE] = ore;
+	result[GameResID::GEMS] = gems;
+	result[GameResID::GOLD] = gold;
+	return result;
+}
+/// A treasury is sized by the game's resource types, so these tests need the game library.
+using HorizonsMarketplace = vcmiTestData::OriginalDataTest;
+const std::vector<GameResID> marketGoods{GameResID::WOOD, GameResID::ORE, GameResID::GEMS, GameResID::GOLD};
+/// One marketplace: ten of a common resource, five gems or 2500 gold for one wood or ore.
+std::optional<horizons::MarketRate> singleMarket(GameResID sell, GameResID buy)
+{
+	if(buy == GameResID::GOLD || buy == GameResID::GEMS)
+		return std::nullopt;
+	if(sell == GameResID::GOLD)
+		return horizons::MarketRate{2500, 1};
+	return horizons::MarketRate{sell == GameResID::GEMS ? 5 : 10, 1};
+}
+int bought(const std::vector<horizons::Exchange> & plan, GameResID resource)
+{
+	int total = 0;
+	for(const auto & step : plan)
+		total += step.buy == resource ? step.received : 0;
+	return total;
+}
+int sold(const std::vector<horizons::Exchange> & plan, GameResID resource)
+{
+	int total = 0;
+	for(const auto & step : plan)
+		total += step.sell == resource ? step.units : 0;
+	return total;
+}
+}
+
+TEST_F(HorizonsMarketplace, onlyTheShortfallIsBoughtAndTheBuildingsOwnStockIsNotSold)
+{
+	// The structure costs ten wood, ten ore and 5000 gold; two wood are in the treasury.
+	const auto plan = horizons::planExchanges(stock(2,80,0,10000), stock(10,10,0,5000), {}, marketGoods, singleMarket);
+	EXPECT_EQ(bought(plan,GameResID::WOOD), 8) << "exactly the eight missing wood";
+	EXPECT_EQ(sold(plan,GameResID::ORE), 70) << "the ten ore the structure needs stay";
+	EXPECT_EQ(sold(plan,GameResID::GOLD), 2500) << "gold covers the wood the ore could not";
+	EXPECT_EQ(bought(plan,GameResID::ORE), 0);
+}
+
+TEST_F(HorizonsMarketplace, nothingIsTradedWhenTheStructureIsAlreadyPayable)
+{
+	EXPECT_TRUE(horizons::planExchanges(stock(10,80,0,10000), stock(10,10,0,5000), {}, marketGoods, singleMarket).empty());
+}
+
+TEST_F(HorizonsMarketplace, stockAnotherPlannedStructureNeedsIsNeverSold)
+{
+	// Another open structure counts on sixty of the ore and the hall reserve on 5000 gold.
+	const auto keep = stock(0,60,0,5000);
+	EXPECT_TRUE(horizons::planExchanges(stock(2,80,0,10000), stock(10,10,0,5000), keep, marketGoods, singleMarket).empty())
+		<< "ten spare ore buy one wood of eight: a partial purchase is not made";
+	const auto plan = horizons::planExchanges(stock(2,80,35,10000), stock(10,10,0,5000), keep, marketGoods, singleMarket);
+	EXPECT_EQ(bought(plan,GameResID::WOOD), 8);
+	EXPECT_EQ(sold(plan,GameResID::ORE), 10) << "only the ore beyond both structures";
+	EXPECT_EQ(sold(plan,GameResID::GEMS), 35);
+	EXPECT_EQ(sold(plan,GameResID::GOLD), 0) << "the reserved gold stays";
+}
+
+TEST_F(HorizonsMarketplace, spareStockIsSoldForMissingGold)
+{
+	EXPECT_TRUE(horizons::planExchanges(stock(10,200,0,4000), stock(10,10,0,5000), {}, marketGoods, singleMarket).empty())
+		<< "this market does not sell gold";
+	const auto forGold = [](GameResID, GameResID buy) -> std::optional<horizons::MarketRate>
+	{
+		return buy == GameResID::GOLD ? std::optional(horizons::MarketRate{1, 25}) : std::nullopt;
+	};
+	const auto plan = horizons::planExchanges(stock(10,200,0,4000), stock(10,10,0,5000), {}, marketGoods, forGold);
+	EXPECT_EQ(sold(plan,GameResID::ORE), 40);
+	EXPECT_EQ(bought(plan,GameResID::GOLD), 1000);
+	EXPECT_TRUE(horizons::planExchanges(stock(10,200,0,4000), stock(10,10,0,5000), stock(0,170,0,0), marketGoods, forGold).empty())
+		<< "twenty ore beyond both structures do not pay for it";
+}
+
+TEST_F(HorizonsMarketplace, withoutAQuoteThereIsNoTrade)
+{
+	const auto closed = [](GameResID, GameResID) -> std::optional<horizons::MarketRate> { return std::nullopt; };
+	EXPECT_TRUE(horizons::planExchanges(stock(2,80,0,10000), stock(10,10,0,5000), {}, marketGoods, closed).empty());
+}
+
+TEST_F(HorizonsMarketplace, afterTheTradeThereIsNothingLeftToTradeBack)
+{
+	auto treasury = stock(2,80,0,10000);
+	const auto cost = stock(10,10,0,5000);
+	for(const auto & step : horizons::planExchanges(treasury, cost, {}, marketGoods, singleMarket))
+	{
+		treasury[step.sell] -= step.units;
+		treasury[step.buy] += step.received;
+	}
+	EXPECT_TRUE(treasury.canAfford(cost));
+	EXPECT_TRUE(horizons::planExchanges(treasury, cost, {}, marketGoods, singleMarket).empty());
+	// The wood just bought is the structure's own: no later plan may sell it for the ore of another one.
+	EXPECT_TRUE(horizons::planExchanges(treasury, stock(0,40,0,1000), cost, marketGoods, singleMarket).empty());
 }

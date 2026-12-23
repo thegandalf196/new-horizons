@@ -59,7 +59,11 @@ Cell primary(const CGHeroInstance & hero, int skill, bool withGrowth)
 		result.growth = "+" + std::to_string(growth->profile.growth[skill] + growth->fixedSpecialtyGrowth[skill]);
 		result.help += " Saved class growth per level: +" + std::to_string(growth->profile.growth[skill])
 			+ "; specialty growth: +" + std::to_string(growth->fixedSpecialtyGrowth[skill])
-			+ ". Before caps and extra Skill rolls. Open Hero development for actual last-level gains.";
+			+ ". Before caps";
+		// Only games started before 0.95.0-beta.1 saved Skill rolls.
+		if(!hero.getPrimaryGrowthRules()["extraGrowth"].Vector().empty())
+			result.help += " and extra Skill rolls";
+		result.help += ".";
 	}
 	return result;
 }
@@ -87,12 +91,15 @@ Cell leadership(const CGHeroInstance & hero)
 	result.help = commandPresentation::commandHelp(hero);
 	if(newHorizonsHeroes::usesLeadershipEfficiency(hero.getCapabilityRules()))
 	{
-		result.value = std::to_string(newHorizonsHeroes::leadershipHeroReadout(hero).baseLeadership);
+		const auto readout = newHorizonsHeroes::leadershipHeroReadout(hero);
+		result.value = std::to_string(readout.effectiveLeadership);
 		if(const auto * rules = hero.compiledLeadership();
 			rules && hero.level < static_cast<uint32_t>(std::numeric_limits<int>::max()))
 		{
 			const int level = static_cast<int>(hero.level);
-			const int growth = rules->rating(level + 1) - rules->rating(level);
+			// The Authority rank applies to the next level too, so the gain is what the shown value will rise by.
+			const auto growth = newHorizonsHeroes::leadershipWithBonusPercent(readout.baseLeadership
+				+ rules->rating(level + 1) - rules->rating(level), readout.authorityBonusPercent) - readout.effectiveLeadership;
 			result.growth = "+" + std::to_string(growth);
 			result.help += "\nNext level grants +" + std::to_string(growth) + " Leadership.";
 		}

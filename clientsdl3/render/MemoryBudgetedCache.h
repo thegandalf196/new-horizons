@@ -10,18 +10,14 @@
 #pragma once
 
 #include "render/ICacheableAsset.h"
-#include "render/ImageLocator.h"
 
 /// Keeps recently used assets alive under a memory budget, so that an asset is not decoded
 /// again right after its last user dropped it.
 /// Reached from several threads: netpacks load assets, workers upscale them.
+/// Key is whatever identifies an asset to its owner; it only has to be ordered.
+template<typename Key>
 class MemoryBudgetedCache
 {
-public:
-	/// Def files and images share one budget, so an asset is identified by either key
-	using Key = std::variant<AnimationPath, SharedImageLocator>;
-
-private:
 	struct Entry
 	{
 		Key key;
@@ -31,7 +27,7 @@ private:
 
 	std::mutex mutex;
 	std::list<Entry> order; // front = most recently used
-	std::map<Key, std::list<Entry>::iterator> index;
+	std::map<Key, typename std::list<Entry>::iterator> index;
 	size_t usedBytes = 0;
 	size_t budgetBytes = 0;
 
@@ -41,7 +37,7 @@ private:
 	static constexpr size_t storesBetweenRefreshes = 512;
 
 	/// Assets this cache gave up. Held until the rendering thread reclaims them: another owner may
-	/// still point at one, and only that thread may free what a draw could be reading.
+	/// still point at one, so they are released under the lock their users hold - see releaseEvicted().
 	std::vector<std::shared_ptr<ICacheableAsset>> evictedAssets;
 
 	/// Moves entries over budget out of the index and onto the reclaim list
@@ -125,7 +121,7 @@ public:
 		evict();
 	}
 
-	/// Hands over what was evicted since the last call, for the rendering thread to reclaim
+	/// Hands over what was evicted since the last call. Releasing them is releaseEvicted()'s job.
 	std::vector<std::shared_ptr<ICacheableAsset>> takeEvicted()
 	{
 		std::lock_guard lock(mutex);
@@ -133,6 +129,21 @@ public:
 		std::vector<std::shared_ptr<ICacheableAsset>> result;
 		result.swap(evictedAssets);
 		return result;
+	}
+
+	/// Frees what the evicted assets can build again. An evicted asset may still have another
+	/// owner, and that owner reads it while it holds the lock all users of the assets share - so
+	/// the caller holds that lock too, and hands it in to say so: no reader ever meets an asset
+	/// halfway through its release. Rendering thread only. Returns how many assets were released.
+	template<typename HeldLock>
+	size_t releaseEvicted(const HeldLock & /*accessLock*/)
+	{
+		const auto evicted = takeEvicted();
+
+		for(const auto & asset : evicted)
+			asset->releaseMemory();
+
+		return evicted.size();
 	}
 
 };

@@ -176,7 +176,7 @@ function Select-NHPortableRelease([string]$Original, [bool]$ApplyRequest = $fals
 $script:NHLauncherSelfTestToken = 'NH_WINDOWS_PORTABLE_LAUNCHER_V2'
 
 # A cold Windows PowerShell start with antivirus scans can take many seconds.
-function Test-NHLauncherSelfTest([string]$Runtime, [int]$TimeoutMilliseconds = 30000) {
+function Test-NHLauncherSelfTest([string]$Runtime, [int]$TimeoutMilliseconds = 30000, [string]$Mode = 'SelfTest') {
     $operation = Join-Path $Runtime 'Player-Launcher-Operation.ps1'
     Assert-PlainPath $operation
     if (-not [IO.File]::Exists($operation)) { return $false }
@@ -187,7 +187,7 @@ function Test-NHLauncherSelfTest([string]$Runtime, [int]$TimeoutMilliseconds = 3
     $info.CreateNoWindow = $true
     $info.RedirectStandardOutput = $true
     $info.RedirectStandardError = $true
-    $all = @('-NoLogo','-NoProfile','-NonInteractive','-ExecutionPolicy','Bypass','-File',$operation,'-Operation','SelfTest')
+    $all = @('-NoLogo','-NoProfile','-NonInteractive','-ExecutionPolicy','Bypass','-File',$operation,'-Operation',$Mode)
     $info.Arguments = (@($all | ForEach-Object { ConvertTo-NativeArgument $_ }) -join ' ')
     foreach ($name in @('NH_PORTABLE_UPDATE_REQUEST','NH_LAUNCHER_READY_EVENT','NH_WINDOWS_PORTABLE_UPDATE_CHILD',
                         'NH_WINDOWS_LAUNCHER_DELEGATED','NH_WINDOWS_BOOTSTRAP_ARGUMENTS_V1','NH_WINDOWS_BOOTSTRAP_UI')) {
@@ -214,22 +214,43 @@ function Test-NHLauncherSelfTest([string]$Runtime, [int]$TimeoutMilliseconds = 3
     }
 }
 
-function Get-NHNewerLauncher([string]$Original) {
-    # Hand over to the launcher inside the selected update of the original's own
-    # track, so launcher improvements arrive with updates. Any doubt keeps this
-    # launcher; an older release on the other track never takes over.
+function Get-NHNewerLauncher([string]$Original, [string]$Current = $Original) {
+    # Hand over to the launcher inside the newest selected update of either track, so
+    # launcher improvements arrive with any update. Current is the running launcher's
+    # package; only a strictly newer one takes over, so a chain of hand-overs ends.
+    # A candidate with any doubt is passed over; without one this launcher stays.
     try {
-        $runtime = (Select-NHPortableRelease $Original $false).runtime
-        if ($runtime -ieq $Original -or (Get-NHProductVersion $runtime) -le (Get-NHProductVersion $Original)) { return $null }
-        $entry = Join-Path $runtime 'Start-New-Horizons.ps1'
-        Assert-PlainPath $entry
-        if (-not [IO.File]::Exists($entry) -or -not (Test-NHLauncherSelfTest $runtime)) { return $null }
-        Write-UpdateLog ('Handing over to the launcher of the selected update ' + (Get-NHProductVersionText $runtime))
-        return $entry
+        $own = Get-NHPackageChannel $Original
+        $running = Get-NHProductVersion $Current
     } catch {
-        Write-UpdateLog 'The selected update launcher is unavailable; keeping this launcher' $_
+        Write-UpdateLog 'This launcher has no readable version; keeping it' $_
         return $null
     }
+    $candidates = @(foreach ($track in @('stable', 'beta')) {
+        try {
+            $runtime = Get-NHTrackRuntime $Original $track
+            if (-not $runtime -or $runtime -ieq $Original -or $runtime -ieq $Current) { continue }
+            $version = Get-NHProductVersion $runtime
+            if ($version -gt $running) { [PSCustomObject]@{ track = $track; runtime = $runtime; version = $version } }
+        } catch { Write-UpdateLog ('The selected ' + $track + ' update launcher is unavailable') $_ }
+    })
+    foreach ($candidate in @($candidates | Sort-Object -Property version -Descending)) {
+        try {
+            $entry = Join-Path $candidate.runtime 'Start-New-Horizons.ps1'
+            Assert-PlainPath $entry
+            # Launchers up to 0.94.3 refuse an installation of the other track; they
+            # do not know this operation, so they fail the test instead of the start.
+            $test = if ($candidate.track -ceq $own) { 'SelfTest' } else { 'OtherTrackSelfTest' }
+            if ([IO.File]::Exists($entry) -and (Test-NHLauncherSelfTest $candidate.runtime 30000 $test)) {
+                Write-UpdateLog ('Handing over to the launcher of the selected ' + $candidate.track + ' update ' +
+                    (Get-NHProductVersionText $candidate.runtime))
+                return $entry
+            }
+            Write-UpdateLog ('Not handing over to the ' + $candidate.track + ' update launcher: its self-test did not pass')
+        } catch { Write-UpdateLog ('The selected ' + $candidate.track + ' update launcher is unavailable') $_ }
+    }
+    if ($candidates.Count -ne 0) { Write-UpdateLog 'No newer launcher is usable; keeping this launcher' }
+    return $null
 }
 
 function Resolve-NHLauncherOriginal([string]$PackageRoot, [string]$Delegated) {
@@ -238,8 +259,10 @@ function Resolve-NHLauncherOriginal([string]$PackageRoot, [string]$Delegated) {
     if (-not [IO.Path]::IsPathRooted($Delegated)) { throw 'Invalid handed-over launcher installation.' }
     $original = [IO.Path]::GetFullPath($Delegated)
     Assert-PlainPath $original
-    if ($original -ieq $PackageRoot -or (Select-NHPortableRelease $original $false).runtime -ine $PackageRoot) {
-        throw 'The handed-over launcher is not the selected update of its installation.'
+    # Accept only the verified selected update of either track in the original's own store.
+    $selected = @(foreach ($track in @('stable', 'beta')) { Get-NHTrackRuntime $original $track })
+    if ($original -ieq $PackageRoot -or -not ($selected -icontains $PackageRoot)) {
+        throw 'The handed-over launcher is not a selected update of its installation.'
     }
     return $original
 }

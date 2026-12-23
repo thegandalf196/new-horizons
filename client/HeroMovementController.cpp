@@ -27,6 +27,8 @@
 #include "../lib/callback/CCallback.h"
 #include "../lib/bonuses/BonusList.h"
 #include "../lib/pathfinder/CGPathNode.h"
+#include "../lib/pathfinder/NeutralEncounter.h"
+#include "../lib/mapObjects/CGCreature.h"
 #include "../lib/mapObjects/CGHeroInstance.h"
 #include "../lib/mapping/TerrainTile.h"
 #include "../lib/networkPacks/PacksForClient.h"
@@ -357,9 +359,17 @@ bool HeroMovementController::canHeroStopAtNode(const CGPathNode & node) const
 	return true;
 }
 
-void HeroMovementController::requestMovementStart(const CGHeroInstance * h, const CGPath & path)
+const CGCreature * HeroMovementController::armyToAskAbout(const CGHeroInstance * hero, const std::vector<CGPathNode> & nodes, size_t from) const
+{
+	const bool enabled = settings["adventure"]["askBeforeNeutralFight"].Bool() && !settings["session"]["autoSkip"].Bool();
+	return neutralEncounter::armyToAskAbout(*GAME->interface()->cb, *hero, nodes, from, enabled, agreedFight);
+}
+
+void HeroMovementController::requestMovementStart(const CGHeroInstance * h, const CGPath & path, ObjectInstanceID agreedFight)
 {
 	assert(duringMovement == false);
+
+	this->agreedFight = agreedFight;
 
 	duringMovement = true;
 	currentlyMovingHero = h;
@@ -381,6 +391,14 @@ void HeroMovementController::sendMovementRequest(const CGHeroInstance * h, const
 
 	assert(nextNode.turns == 0);
 	assert(currNode.coord == h->visitablePos());
+
+	if(const auto * army = armyToAskAbout(h, path.nodes, path.nodes.size() - 1))
+	{
+		// The hero stays here, with the path still set, until the player decides.
+		endMove(h);
+		GAME->interface()->askBeforeNeutralFight(*h, *army);
+		return;
+	}
 
 	if(nextNode.isTeleportAction())
 	{
@@ -409,8 +427,9 @@ void HeroMovementController::sendMovementRequest(const CGHeroInstance * h, const
 	bool useTransit = currentLayer == EPathfindingLayer::AIR || currentLayer == EPathfindingLayer::WATER;
 	std::vector<int3> pathToMove;
 
-	for (auto const & node : std::views::reverse(path.nodes))
+	for (size_t index = path.nodes.size(); index-- > 0;)
 	{
+			const auto & node = path.nodes[index];
 			if (node.coord == h->visitablePos())
 				continue; // first node, ignore - this is hero current position
 			if (node.isTeleportAction())
@@ -429,6 +448,9 @@ void HeroMovementController::sendMovementRequest(const CGHeroInstance * h, const
 
 			if (!GAME->interface()->cb->getVisitableObjs(node.coord).empty())
 				break; // we reached event, garrison or some other visitable object - end this movement batch
+
+			if (neutralEncounter::canStandAt(node) && armyToAskAbout(h, path.nodes, index))
+				break; // the player decides here whether to fight
 	}
 
 	assert(!pathToMove.empty());

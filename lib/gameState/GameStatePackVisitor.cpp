@@ -85,6 +85,7 @@
 #include "../entities/building/CBuilding.h"
 #include "../entities/faction/CTown.h"
 #include "../mapObjects/CGHeroInstance.h"
+#include "../mapObjects/NewHorizonsLevelUpOffer.h"
 #include "../mapObjects/CGMarket.h"
 #include "../mapObjects/CGTownInstance.h"
 #include "../mapObjects/Quest.h"
@@ -1906,6 +1907,7 @@ void GameStatePackVisitor::visitCommanderLevelUp(CommanderLevelUp & pack)
 	const auto & commander = hero->getCommander();
 	assert(commander);
 	commander->levelUp();
+	newHorizonsHeroes::openDerivedChoice(hero, HeroChoiceKind::COMMANDER, pack.queryID, pack.skills);
 }
 
 void GameStatePackVisitor::visitBattleStart(BattleStart & pack)
@@ -2684,8 +2686,7 @@ void GameStatePackVisitor::visitBattleHeroOrderStateChanged(BattleHeroOrderState
 		for(const auto & order : *pack.states)
 		{
 			order.validateShape();
-			if((order.issuedRound != battle->getRound() && order.divineDisciplineRecipientUnitIds.empty())
-				|| order.issuedRound > battle->getRound()
+			if(!order.standsInRound(battle->getRound())
 				|| !heroCommands::supportedByRules(battle->getHeroCommandRules(), order.command))
 				throw std::runtime_error("Canonical Hero Order state update does not match battle context");
 		}
@@ -3304,8 +3305,7 @@ void BattleStatePackVisitor::visitBattleHeroOrderStateChanged(BattleHeroOrderSta
 	for(const auto & order : *pack.states)
 	{
 		order.validateShape();
-		if((order.issuedRound != battleState.getRound() && order.divineDisciplineRecipientUnitIds.empty())
-				|| order.issuedRound > battleState.getRound()
+		if(!order.standsInRound(battleState.getRound())
 			|| !heroCommands::supportedByRules(battleState.getHeroCommandRules(), order.command))
 			throw std::runtime_error("Canonical Hero Order state update does not match battle context");
 	}

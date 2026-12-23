@@ -150,7 +150,6 @@ Target UnitEffect::transformByChain(const Mechanics * mechanics, const Target & 
 		const auto * unit = mechanics->battle()->battleGetUnitByPos(destination, true);
 		if(!unit) break;
 		const bool resists = mechanics->wouldResist(unit);
-		if(resists) mechanics->recordResistanceShare(this, unit, static_cast<size_t>(index));
 		if(alwaysFirst && index == 0) result.emplace_back(unit);
 		if(resists && index == 0)
 		{

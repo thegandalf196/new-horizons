@@ -29,7 +29,7 @@
 						"onVisitedMessage": "This hero has already received training from the Brotherhood of the Sword.",
 						"rewards": [
 							{
-								"message": "The Brotherhood of the Sword permanently increases this hero's Leadership by 100.",
+								"message": "The Brotherhood of the Sword permanently increases this hero's Leadership by 100 (more with Authority).",
 								"bonuses": [ { "type": "LEADERSHIP", "val": 100 } ]
 							}
 						]

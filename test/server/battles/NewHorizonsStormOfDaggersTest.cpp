@@ -9,6 +9,8 @@
 #include "StdInc.h"
 #include "../../../lib/battle/CPlayerBattleCallback.h"
 #include "../../../lib/battle/CUnitState.h"
+#include "../../../lib/battle/resistance/ResistanceMath.h"
+#include "../../../lib/spells/MirrorScales.h"
 #include "../../../lib/battle/NewHorizonsPuppetMaster.h"
 #include "../../../lib/battle/NewHorizonsHeroLuck.h"
 #include "../../../lib/networkPacks/SetStackEffect.h"
@@ -133,7 +135,6 @@ protected:
 		beginCombat();
 	}
 
-	// Desired provisional compound-Mirror behavior. Ordinary legality remains unchanged.
 	std::array<int64_t, 8> mirrorResources() const
 	{
 		const auto & attacker = battle()->getSide(BattleSide::ATTACKER);
@@ -150,16 +151,6 @@ protected:
 		wire.oser & *gameHandler->randomizer;
 		auto result = std::make_unique<GameRandomizer>(*gameState());
 		wire.iser & *result;
-		return result;
-	}
-
-	std::map<uint32_t, bool> mirrorAdvanceResistance(GameRandomizer & randomizer)
-	{
-		std::map<uint32_t, bool> result;
-		for(const auto * unit : battle()->battleGetAllUnits(false))
-		{
-			result.emplace(unit->unitId(), randomizer.getDefault().nextInt(0, 99) < unit->magicResistance());
-		}
 		return result;
 	}
 
@@ -187,48 +178,6 @@ protected:
 		ASSERT_EQ(battle()->battleGetActionController(battle()->battleActiveUnit()), PlayerColor(0));
 		ASSERT_TRUE(newHorizonsMagic::spellAllowedBySavedRoster(battle()->getMagicRules(), spell));
 		ASSERT_TRUE(battle()->battleGetSpellActionAllowance(BattleSide::ATTACKER, spell));
-	}
-
-	void mirrorSelectResistanceBranch(uint32_t recipientId, bool resisted)
-	{
-		for(int candidateSeed = 0; candidateSeed < 256; ++candidateSeed)
-		{
-			gameHandler->randomizer->setSeed(candidateSeed);
-			auto expected = mirrorCloneRandomizer();
-			if(mirrorAdvanceResistance(*expected).at(recipientId) == resisted)
-				return;
-		}
-		FAIL() << "Could not select the requested genuine 75% resistance branch";
-	}
-
-	void mirrorPrepareNativeFaerieDragonProducer()
-	{
-		// Authored-map creature identity, with its shipped intrinsic ability:
-		// no test-added MAGIC_MIRROR bonus and no hero-access override.
-		auto * dragon = addStack(BattleSide::DEFENDER, creatureByName("core:fairieDragon"),
-			BattleHex(12, 9), 10);
-		ASSERT_NE(dragon, nullptr);
-		const auto mirrors = dragon->getAllBonuses(Selector::type()(BonusType::MAGIC_MIRROR));
-		ASSERT_EQ(mirrors->size(), 1u);
-		const auto mirror = dragon->getBonus(Selector::type()(BonusType::MAGIC_MIRROR));
-		ASSERT_TRUE(mirror);
-		ASSERT_EQ(mirror->source, BonusSource::CREATURE_ABILITY);
-		ASSERT_EQ(mirror->sid, BonusSourceID(dragon->creatureId()));
-		ASSERT_EQ(mirror->val, 20);
-		ASSERT_EQ(dragon->valOfBonuses(BonusType::MAGIC_MIRROR), 20);
-		ASSERT_EQ(dragon->magicResistance(), 0);
-		ASSERT_TRUE(newHorizonsMagic::spellAllowedBySavedRoster(battle()->getMagicRules(), SpellID::MAGIC_MIRROR));
-		ASSERT_FALSE(newHorizonsMagic::spellAllowedByHeroRoster(battle()->getMagicRules(), SpellID::MAGIC_MIRROR));
-		enemies[0] = dragon;
-		for(int candidateSeed = 0; candidateSeed < 256; ++candidateSeed)
-		{
-			gameHandler->randomizer->setSeed(candidateSeed);
-			auto expected = mirrorCloneRandomizer();
-			mirrorAdvanceResistance(*expected);
-			if(expected->getDefault().nextInt(0, 99) < 20)
-				return; // Leave the live stream at this seed, before any resistance draw.
-		}
-		FAIL() << "Could not select the shipped Faerie Dragon's genuine 20% Mirror branch";
 	}
 
 	void mirrorPrepareTriggeredHeroLuck()
@@ -267,58 +216,38 @@ protected:
 		FAIL() << "No genuine jointly triggered parent Hero Luck branch in bounded seeds";
 	}
 
-	struct MirrorScenario
+	struct StormScenario
 	{
-		int mirrorIndex = -1; // 0 first, 1 later, 2 both original recipients.
-		std::optional<bool> originalResistance = std::nullopt;
-		bool nativeProducer = false;
-		std::optional<bool> redirectedResistance = std::nullopt;
-		bool mirrorOnRedirect = false;
-		bool puppetReflector = false;
+		bool mirrorScales = false; // On both selected recipients.
+		bool resistance = false; // On the first selected recipient.
+		bool puppetTarget = false;
 		bool triggeredHeroLuck = false;
 		bool hypnotizedLegs = false;
 	};
 
-	struct MirrorExpected
+	struct StormExpected
 	{
 		MirrorRecipientSnapshot units;
 		std::vector<std::byte> random;
 		std::optional<newHorizonsHeroLuck::Receipt> heroLuck = std::nullopt;
-		std::set<uint32_t> reflected;
-		std::set<uint32_t> resisted;
 		std::vector<uint32_t> affected;
 		std::vector<std::pair<uint32_t, int64_t>> injuries;
 		BattleHex tile;
 		int64_t damage = 0;
 	};
 
-	void mirrorPrepareDesiredScenario(const MirrorScenario & scenario)
+	void prepareStormScenario(const StormScenario & scenario)
 	{
 		ASSERT_NO_FATAL_FAILURE(prepare(100, 6, scenario.hypnotizedLegs));
-		if(scenario.nativeProducer)
-		{
-			ASSERT_EQ(scenario.mirrorIndex, 0);
-			ASSERT_NO_FATAL_FAILURE(mirrorPrepareNativeFaerieDragonProducer());
-		}
 		ASSERT_NO_FATAL_FAILURE(mirrorPrepareResources(friendly, stormOfDaggersSpell()));
-		for(int index = 0; index < 2; ++index)
-			if(!scenario.nativeProducer && (scenario.mirrorIndex == index || scenario.mirrorIndex == 2))
+		if(scenario.mirrorScales)
+			for(int index = 0; index < 2; ++index)
 				enemies[index]->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT,
 					BonusType::MAGIC_MIRROR, BonusSource::OTHER, 100, BonusSourceID()));
-		if(scenario.originalResistance)
-		{
-			ASSERT_EQ(scenario.mirrorIndex, -1);
+		if(scenario.resistance) // More than the cap on purpose: a hit loses at most half.
 			enemies[0]->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT,
 				BonusType::MAGIC_RESISTANCE, BonusSource::OTHER, 75, BonusSourceID()));
-			ASSERT_NO_FATAL_FAILURE(mirrorSelectResistanceBranch(enemies[0]->unitId(), *scenario.originalResistance));
-		}
-		if(scenario.redirectedResistance)
-			friendly->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT,
-				BonusType::MAGIC_RESISTANCE, BonusSource::OTHER, 75, BonusSourceID()));
-		if(scenario.mirrorOnRedirect)
-			friendly->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT,
-				BonusType::MAGIC_MIRROR, BonusSource::OTHER, 100, BonusSourceID()));
-		if(scenario.puppetReflector)
+		if(scenario.puppetTarget)
 		{
 			const SpellID puppet(SpellID::decode(std::string(newHorizonsPuppetMaster::SPELL_ID)));
 			SetStackEffect control;
@@ -339,39 +268,14 @@ protected:
 			ASSERT_EQ(battle()->battleGetActionController(friendly), PlayerColor(0));
 			ASSERT_EQ(battle()->battleGetActionController(enemies[0]), PlayerColor(1));
 		}
-		ASSERT_EQ(enemies[0]->magicResistance(), scenario.originalResistance ? 75 : 0);
-		ASSERT_EQ(enemies[1]->magicResistance(), 0);
-		// Absolute Spell Lock is recognized by its marker; ordinary chance is still capped.
-		ASSERT_EQ(friendly->magicResistance(), scenario.redirectedResistance ? 75 : 0);
-		if(scenario.redirectedResistance)
-		{
-			ASSERT_EQ(scenario.mirrorIndex, 0);
-			ASSERT_NO_FATAL_FAILURE(mirrorSelectRedirectedResistanceBranch(*scenario.redirectedResistance));
-		}
 		if(scenario.triggeredHeroLuck)
 		{
 			ASSERT_NO_FATAL_FAILURE(mirrorPrepareTriggeredHeroLuck());
 		}
 	}
 
-	void mirrorSelectRedirectedResistanceBranch(bool resisted)
-	{
-		const std::vector<const battle::Unit *> recipients{friendly};
-		for(int candidate = 0; candidate < 256; ++candidate)
-		{
-			gameHandler->randomizer->setSeed(candidate * 104729);
-			auto expected = mirrorCloneRandomizer();
-			mirrorAdvanceResistance(*expected);
-			expected->getDefault().nextInt(0, 99);
-			RandomGeneratorUtil::nextItem(recipients, expected->getDefault());
-			if((expected->getDefault().nextInt(0, 99) < 75) == resisted)
-				return;
-		}
-		FAIL() << "Could not select redirected genuine 75% resistance branch";
-	}
-
-	void mirrorExpectedResolution(const MirrorScenario & scenario,
-		const std::vector<CStack *> & selected, MirrorExpected & expected)
+	void expectedStorm(const StormScenario & scenario,
+		const std::vector<CStack *> & selected, StormExpected & expected)
 	{
 		expected.units = mirrorRecipientSnapshot(*battle());
 		expected.tile = selected[0]->getPosition();
@@ -386,52 +290,28 @@ protected:
 				expected.heroLuck->mark(proc);
 			}
 		}
-		const auto resistance = mirrorAdvanceResistance(*random);
-		if(scenario.originalResistance)
-		{
-			ASSERT_EQ(resistance.at(selected[0]->unitId()), *scenario.originalResistance);
-		}
 		std::map<uint32_t, decltype(friendly->acquireState())> states;
-		const std::vector<const battle::Unit *> recipients{friendly};
 		for(int index = 0; index < 2; ++index)
 		{
 			const auto * recipient = selected[index];
-			bool resisted = resistance.at(recipient->unitId());
-			if(scenario.mirrorIndex == index || scenario.mirrorIndex == 2)
-			{
-				ASSERT_LT(random->getDefault().nextInt(0, 99), scenario.nativeProducer ? 20 : 100);
-				ASSERT_EQ(*RandomGeneratorUtil::nextItem(recipients, random->getDefault()), friendly);
-				expected.reflected.insert(recipient->unitId());
-				expected.tile = friendly->getPosition();
-				recipient = friendly;
-				resisted = random->getDefault().nextInt(0, 99) < friendly->magicResistance();
-				if(scenario.redirectedResistance)
-				{
-					ASSERT_EQ(resisted, *scenario.redirectedResistance);
-				}
-			}
-			if(resisted)
-			{
-				expected.resisted.insert(recipient->unitId());
-				continue;
-			}
 			const auto id = recipient->unitId();
-			if(!vstd::contains(expected.affected, id))
-				expected.affected.push_back(id);
+			expected.affected.push_back(id);
 			states.try_emplace(id, recipient->acquireState());
-			int64_t damage = scenario.triggeredHeroLuck ? 224 : 112; // N remains the original two selected stacks.
-			states.at(id)->damage(damage);
+			int64_t damage = scenario.triggeredHeroLuck ? 224 : 112;
+			if(index == 0 && scenario.resistance)
+				damage = resistance::applyToDamage(damage, 5000);
 			expected.damage += damage;
 			expected.injuries.emplace_back(id, damage);
+			states.at(id)->damage(damage);
 		}
 		for(const auto & [id, state] : states)
 			expected.units.at(id) = {state->getAvailableHealth(), state->getCount()};
 		expected.random = mirrorRandomizerBytes(*random);
 	}
 
-	void verifyDesiredMirrorCase(const MirrorScenario & scenario)
+	void verifyStormCase(const StormScenario & scenario)
 	{
-		ASSERT_NO_FATAL_FAILURE(mirrorPrepareDesiredScenario(scenario));
+		ASSERT_NO_FATAL_FAILURE(prepareStormScenario(scenario));
 		const std::vector<CStack *> selected{enemies[0], enemies[1]};
 		const spells::Target aim{spells::Destination(selected[0]), spells::Destination(selected[1])};
 		const auto recipients = battle()->getUnitsIf([this](const battle::Unit * unit)
@@ -470,8 +350,8 @@ protected:
 		}
 
 
-		MirrorExpected expected;
-		ASSERT_NO_FATAL_FAILURE(mirrorExpectedResolution(scenario, selected, expected));
+		StormExpected expected;
+		ASSERT_NO_FATAL_FAILURE(expectedStorm(scenario, selected, expected));
 		ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), action(selected)));
 		EXPECT_EQ(mirrorRecipientSnapshot(*battle()), expected.units);
 		EXPECT_EQ(mirrorRandomizerBytes(*gameHandler->randomizer), expected.random);
@@ -494,9 +374,9 @@ protected:
 		EXPECT_TRUE(receipt.activeCast);
 		EXPECT_EQ(receipt.heroLuck, expected.heroLuck);
 		EXPECT_EQ(receipt.paidHeroManaCost, 8);
-		EXPECT_EQ(receipt.reflectedCres, expected.reflected);
+		EXPECT_TRUE(receipt.reflectedCres.empty());
 		EXPECT_EQ(receipt.affectedCres, expected.affected);
-		EXPECT_EQ(receipt.resistedCres, expected.resisted);
+		EXPECT_TRUE(receipt.resistedCres.empty());
 		EXPECT_EQ(receipt.tile, expected.tile);
 		EXPECT_EQ(casts.back().damage, expected.damage);
 		std::vector<std::pair<uint32_t, int64_t>> injuries;
@@ -504,6 +384,9 @@ protected:
 			for(const auto & injury : server.injuries[index].stacks)
 				injuries.emplace_back(injury.stackAttacked, injury.damageAmount);
 		EXPECT_EQ(injuries, expected.injuries);
+		if(scenario.mirrorScales)
+			for(const auto * recipient : selected)
+				EXPECT_TRUE(newHorizonsMirrorScales::ready(*recipient));
 	}
 
 	BattleAction action(const std::vector<CStack *> & targets) const
@@ -635,13 +518,11 @@ TEST_F(NewHorizonsStormOfDaggersTest, CombatLogNamesEveryResolvedTargetWithMitig
 TEST_F(NewHorizonsStormOfDaggersTest, CombatLogNamesNoCasualtyRecipientWithoutInventingKills)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare(1));
-	const auto * selected = enemies.front();
-	enemies.front()->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT,
-		BonusType::SPELL_DAMAGE_REDUCTION, BonusSource::OTHER, 95, BonusSourceID(),
-		BonusSubtypeID(SpellSchool::ANY)));
+	auto * selected = addStack(BattleSide::DEFENDER, creatureByName("core:angel"), BattleHex(12, 9), 10);
+	ASSERT_NE(selected, nullptr);
 	const auto health = selected->getAvailableHealth();
 	const auto count = selected->getCount();
-	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), action({enemies.front()})));
+	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), action({selected})));
 	const auto damage = health - selected->getAvailableHealth();
 	ASSERT_GT(damage, 0);
 	ASSERT_EQ(selected->getCount(), count);
@@ -675,83 +556,50 @@ TEST_F(NewHorizonsStormOfDaggersTest, InvalidFullTargetVectorRejectsAtomicallyBe
 	EXPECT_TRUE(server.castsOf(stormOfDaggersSpell()).empty());
 }
 
-// Current-defect characterizations: update only after a reviewed compound-Mirror
-// policy and corresponding production fix, not to declare these outcomes correct.
-TEST_F(NewHorizonsStormOfDaggersTest, MirrorCharacterizationOrdinaryPairControl)
+TEST_F(NewHorizonsStormOfDaggersTest, OrdinaryPairReceivesEqualSharesWithoutADraw)
 {
-	ASSERT_NO_FATAL_FAILURE(verifyDesiredMirrorCase({}));
+	ASSERT_NO_FATAL_FAILURE(verifyStormCase({}));
 }
 
-TEST_F(NewHorizonsStormOfDaggersTest, MirrorResolutionFirstRecipientRedirectsOnlyItsFixedShare)
+// Mirror Scales turn only a spell cast on a single target.
+TEST_F(NewHorizonsStormOfDaggersTest, MirrorScalesDoNotTurnTheStormAndStayReady)
 {
-	ASSERT_NO_FATAL_FAILURE(verifyDesiredMirrorCase({.mirrorIndex = 0}));
+	ASSERT_NO_FATAL_FAILURE(verifyStormCase({.mirrorScales = true}));
 }
 
-TEST_F(NewHorizonsStormOfDaggersTest, MirrorResolutionLaterRecipientRedirectsOnlyItsFixedShare)
+// One selected stack does not make it a single-target spell; the hover, the
+// friendly-fire warning and the AI ask the same function as the cast.
+TEST_F(NewHorizonsStormOfDaggersTest, AStormOfOneTargetIsNeitherTurnedNorForecastAsTurned)
 {
-	ASSERT_NO_FATAL_FAILURE(verifyDesiredMirrorCase({.mirrorIndex = 1}));
+	ASSERT_NO_FATAL_FAILURE(prepare());
+	auto * bearer = addStack(BattleSide::DEFENDER, creatureByName("core:fairieDragon"), BattleHex(10, 9), 50);
+	ASSERT_NE(bearer, nullptr);
+	ASSERT_TRUE(newHorizonsMirrorScales::ready(*bearer));
+	const auto * spell = stormOfDaggersSpell().toSpell();
+	spells::BattleCast cast(battle(), attackerSideHero, spells::Mode::HERO, spell);
+	EXPECT_EQ(newHorizonsMirrorScales::turnedTo(*spell->battleMechanics(&cast), *bearer), nullptr);
+	const auto before = bearer->getAvailableHealth();
+	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), action({bearer})));
+	EXPECT_LT(bearer->getAvailableHealth(), before);
+	EXPECT_TRUE(newHorizonsMirrorScales::ready(*bearer));
 }
 
-TEST_F(NewHorizonsStormOfDaggersTest, MirrorCharacterizationSeventyFivePercentResistanceRejectsOnlyItsRecipient)
+TEST_F(NewHorizonsStormOfDaggersTest, MagicResistanceReducesOnlyTheShareOfItsBearer)
 {
-	ASSERT_NO_FATAL_FAILURE(verifyDesiredMirrorCase({.originalResistance = true}));
+	ASSERT_NO_FATAL_FAILURE(verifyStormCase({.resistance = true}));
 }
 
-TEST_F(NewHorizonsStormOfDaggersTest, MirrorCharacterizationSeventyFivePercentResistanceCanFailWithoutChangingSplit)
+TEST_F(NewHorizonsStormOfDaggersTest, HypnotizedTargetKeepsItsMagicResistance)
 {
-	ASSERT_NO_FATAL_FAILURE(verifyDesiredMirrorCase({.originalResistance = false}));
+	ASSERT_NO_FATAL_FAILURE(verifyStormCase({.resistance = true, .hypnotizedLegs = true}));
 }
 
-TEST_F(NewHorizonsStormOfDaggersTest, MirrorResolutionInnateFaerieDragonTwentyPercentProducer)
+TEST_F(NewHorizonsStormOfDaggersTest, PuppetTargetKeepsItsMagicResistance)
 {
-	// Real shipped creature producer; current defect expectations stay separate
-	// from any future decision about the compound spell's desired Mirror policy.
-	ASSERT_NO_FATAL_FAILURE(verifyDesiredMirrorCase({.mirrorIndex = 0, .nativeProducer = true}));
+	ASSERT_NO_FATAL_FAILURE(verifyStormCase({.resistance = true, .puppetTarget = true}));
 }
 
-TEST_F(NewHorizonsStormOfDaggersTest, MirrorResolutionBothRecipientsCollideWithoutMergingShares)
+TEST_F(NewHorizonsStormOfDaggersTest, SharesInheritOneTriggeredLuckReceiptAndOneRefund)
 {
-	ASSERT_NO_FATAL_FAILURE(verifyDesiredMirrorCase({.mirrorIndex = 2}));
-}
-
-TEST_F(NewHorizonsStormOfDaggersTest, MirrorResolutionRedirectedSeventyFivePercentResistanceRejectsShare)
-{
-	ASSERT_NO_FATAL_FAILURE(verifyDesiredMirrorCase({.mirrorIndex = 0, .redirectedResistance = true}));
-}
-
-TEST_F(NewHorizonsStormOfDaggersTest, MirrorResolutionRedirectedSeventyFivePercentResistanceCanFail)
-{
-	ASSERT_NO_FATAL_FAILURE(verifyDesiredMirrorCase({.mirrorIndex = 0, .redirectedResistance = false}));
-}
-
-
-
-TEST_F(NewHorizonsStormOfDaggersTest, MirrorResolutionOneBounceEvenWhenBothArmiesHaveMirror)
-{
-	ASSERT_NO_FATAL_FAILURE(verifyDesiredMirrorCase({.mirrorIndex = 0, .mirrorOnRedirect = true}));
-}
-
-TEST_F(NewHorizonsStormOfDaggersTest, MirrorResolutionPuppetReflectorRetainsTrueAllegiance)
-{
-	ASSERT_NO_FATAL_FAILURE(verifyDesiredMirrorCase({.mirrorIndex = 0, .puppetReflector = true}));
-}
-
-TEST_F(NewHorizonsStormOfDaggersTest, MirrorResolutionHypnotizeUsesEffectiveAllegianceForBothLegs)
-{
-	ASSERT_NO_FATAL_FAILURE(verifyDesiredMirrorCase({.mirrorIndex = 0, .hypnotizedLegs = true}));
-}
-
-TEST_F(NewHorizonsStormOfDaggersTest, CompoundNoMirrorHypnotizedTargetRetainsHostileResistance)
-{
-	ASSERT_NO_FATAL_FAILURE(verifyDesiredMirrorCase({.originalResistance = true, .hypnotizedLegs = true}));
-}
-
-TEST_F(NewHorizonsStormOfDaggersTest, CompoundNoMirrorPuppetTargetRetainsHostileResistance)
-{
-	ASSERT_NO_FATAL_FAILURE(verifyDesiredMirrorCase({.originalResistance = true, .puppetReflector = true}));
-}
-
-TEST_F(NewHorizonsStormOfDaggersTest, MixedReflectedSharesInheritOneTriggeredLuckReceiptAndOneRefund)
-{
-	ASSERT_NO_FATAL_FAILURE(verifyDesiredMirrorCase({.mirrorIndex = 0, .triggeredHeroLuck = true}));
+	ASSERT_NO_FATAL_FAILURE(verifyStormCase({.mirrorScales = true, .triggeredHeroLuck = true}));
 }

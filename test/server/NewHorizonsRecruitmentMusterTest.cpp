@@ -152,7 +152,7 @@ protected:
 					continue;
 				if(offer[index].requiredRank != requiredRank)
 					return false;
-				handler.levelUpHero(candidate, offer, index, seed, false);
+				handler.levelUpHero(candidate, offer, index, seed);
 				return true;
 			}
 		}
@@ -213,7 +213,7 @@ TEST_F(NewHorizonsRecruitmentMusterTest, BroadMusterSplitsOneUseAtomicallyBetwee
 	EXPECT_FALSE(split(archer, 1)); // Rank alone never enables the split perk.
 	untouched();
 	handler.changeSecSkill(hero, recruitment, MasteryLevel::NONE, ChangeValueMode::ABSOLUTE);
-	handler.levelUpHero(hero, recruitment, false);
+	handler.levelUpHero(hero, recruitment);
 	ASSERT_TRUE(selectOfferedPerk(handler, hero, "new-horizons:recruitment.broadMuster", MasteryLevel::BASIC));
 	ASSERT_TRUE(hero->hasActivePerk("new-horizons:recruitment", "new-horizons:recruitment.broadMuster"));
 	for(const int amount : {-1, 0, 2, 3})
@@ -266,13 +266,13 @@ TEST_F(NewHorizonsRecruitmentMusterTest, BroadMusterSplitsOneUseAtomicallyBetwee
 	EXPECT_EQ(restored.getTown(town->id)->creatures.at(3).first, 1u);
 
 	gameState()->day = 8;
-	handler.levelUpHero(hero, recruitment, false);
+	handler.levelUpHero(hero, recruitment);
 	ASSERT_TRUE(selectOfferedPerk(handler, hero, "new-horizons:recruitment.eliteDraft", MasteryLevel::ADVANCED));
 	ASSERT_TRUE(split(archer, 1));
 	EXPECT_EQ(town->creatures.at(0).first, 2u);
 	EXPECT_EQ(town->creatures.at(3).first, 4u); // Advanced four split 1/3.
 	gameState()->day = 15;
-	handler.levelUpHero(hero, recruitment, false);
+	handler.levelUpHero(hero, recruitment);
 	ASSERT_TRUE(selectOfferedPerk(handler, hero, "new-horizons:recruitment.masterRecruiter", MasteryLevel::EXPERT));
 	ASSERT_TRUE(split(archer, 2));
 	EXPECT_EQ(town->creatures.at(0).first, 4u);
@@ -317,7 +317,7 @@ TEST_F(NewHorizonsRecruitmentMusterTest, ExternalMusterUsesExactVisitAndSharedAl
 	// acquisition. Only this fixture's saved perk rules activate the planned perk.
 	handler.changeSecSkill(hero, recruitment, MasteryLevel::NONE, ChangeValueMode::ABSOLUTE);
 	ASSERT_EQ(hero->getPerkSkillRank("new-horizons:recruitment"), 0);
-	handler.levelUpHero(hero, recruitment, false);
+	handler.levelUpHero(hero, recruitment);
 	ASSERT_EQ(hero->getSecSkillLevel(recruitment), MasteryLevel::BASIC);
 	ASSERT_TRUE(selectOfferedPerk(handler, hero, externalRecruiter, MasteryLevel::BASIC));
 	ASSERT_TRUE(hero->getPerkState().hasSelection("new-horizons:recruitment", externalRecruiter));
@@ -359,10 +359,10 @@ TEST_F(NewHorizonsRecruitmentMusterTest, ExternalMusterUsesExactVisitAndSharedAl
 
 	// Higher Recruitment ranks still produce exactly two outside towns.
 	gameState()->day = 8;
-	handler.levelUpHero(hero, recruitment, false);
+	handler.levelUpHero(hero, recruitment);
 	ASSERT_EQ(hero->getSecSkillLevel(recruitment), MasteryLevel::ADVANCED);
 	ASSERT_TRUE(selectOfferedPerk(handler, hero, "new-horizons:recruitment.eliteDraft", MasteryLevel::ADVANCED));
-	handler.levelUpHero(hero, recruitment, false);
+	handler.levelUpHero(hero, recruitment);
 	ASSERT_EQ(hero->getSecSkillLevel(recruitment), MasteryLevel::EXPERT);
 	ASSERT_TRUE(selectOfferedPerk(handler, hero, "new-horizons:recruitment.masterRecruiter", MasteryLevel::EXPERT));
 	ASSERT_TRUE(muster());
@@ -531,7 +531,7 @@ TEST_F(NewHorizonsRecruitmentMusterTest, FourRecruitmentPerksModifyOnlyAuthorita
 
 	clearPerks();
 	ASSERT_TRUE(selectOfferedPerk(gameHandler, hero, "new-horizons:recruitment.volunteerNetwork", MasteryLevel::BASIC));
-	gameHandler.levelUpHero(hero, recruitment, false);
+	gameHandler.levelUpHero(hero, recruitment);
 	ASSERT_EQ(hero->getSecSkillLevel(recruitment), MasteryLevel::ADVANCED);
 	ASSERT_TRUE(selectOfferedPerk(gameHandler, hero, "new-horizons:recruitment.eliteDraft", MasteryLevel::ADVANCED));
 	ASSERT_TRUE(muster(town, creature("core:griffin")));
@@ -541,7 +541,7 @@ TEST_F(NewHorizonsRecruitmentMusterTest, FourRecruitmentPerksModifyOnlyAuthorita
 	clearPerks();
 	ASSERT_TRUE(selectOfferedPerk(gameHandler, hero, "new-horizons:recruitment.volunteerNetwork", MasteryLevel::BASIC));
 	ASSERT_TRUE(selectOfferedPerk(gameHandler, hero, "new-horizons:recruitment.eliteDraft", MasteryLevel::ADVANCED));
-	gameHandler.levelUpHero(hero, recruitment, false);
+	gameHandler.levelUpHero(hero, recruitment);
 	ASSERT_EQ(hero->getSecSkillLevel(recruitment), MasteryLevel::EXPERT);
 	ASSERT_TRUE(selectOfferedPerk(gameHandler, hero, "new-horizons:recruitment.championSCall", MasteryLevel::EXPERT));
 	ASSERT_TRUE(muster(town, creature("core:angel")));

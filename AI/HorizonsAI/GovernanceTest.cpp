@@ -9,6 +9,7 @@
 #include "../../lib/GameSettings.h"
 #include "../../lib/callback/CCallback.h"
 #include "../../lib/callback/IClient.h"
+#include "../../lib/CPlayerState.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
 #include "../../lib/mapObjects/CGTownInstance.h"
 #include "../../lib/mapObjects/EstatesStewardship.h"
@@ -116,4 +117,121 @@ TEST_F(HorizonsGovernance, spareResidentReceivesOfficeAndAnAffordableProject)
 	EXPECT_FALSE(callback->getGovernorProject(town->id).empty());
 	EXPECT_FALSE(horizons::administerGovernors(*callback));
 }
+}
+
+namespace
+{
+/// Forwards every request to the simulation except the trades it is told to refuse, and records them.
+class MarketAuthority final : public IClient
+{
+	CGameHandler & server;
+	int nextRequest = 10;
+public:
+	bool refuseTrades = false;
+	std::vector<TradeOnMarketplace> trades;
+	explicit MarketAuthority(CGameHandler & handler) : server(handler) {}
+	std::optional<BattleAction> makeSurrenderRetreatDecision(PlayerColor, const BattleID &, const BattleStateInfoForRetreat &) override { return {}; }
+	int sendRequest(const CPackForServer & request, PlayerColor player, bool) override
+	{
+		const auto * trade = dynamic_cast<const TradeOnMarketplace *>(&request);
+		if(trade)
+			trades.push_back(*trade);
+		if(trade && refuseTrades)
+			return ++nextRequest;
+		auto packet = CMemorySerializer::deepCopy(request);
+		packet->player = player;
+		packet->requestID = ++nextRequest;
+		server.handleReceivedPack(GameConnectionID::FIRST_CONNECTION, *packet);
+		return nextRequest;
+	}
+};
+
+class HorizonsMarketTrade : public TinyMapGameTest
+{
+	Services * gameServices() override { return LIBRARY; }
+protected:
+	CGTownInstance * town = nullptr;
+	void start(bool marketplace)
+	{
+		TinyH3M::TinyH3MBuilder map(EMapFormat::SOD);
+		map.size(36).playerActive(owner).playerActive(opponent)
+			.town({8,10,0}, FactionID::CASTLE, owner).townGarrison({})
+			.town({31,31,0}, FactionID::CASTLE, opponent).townGarrison({});
+		startWithMap(std::move(map));
+		town = expectAt<CGTownInstance>({8,10,0});
+		ASSERT_TRUE(town);
+		// With the Town Hall standing, the City Hall's requirements lead the build order.
+		town->addBuilding(BuildingID::TAVERN);
+		town->addBuilding(BuildingID::TOWN_HALL);
+		if(marketplace)
+			town->addBuilding(BuildingID::MARKETPLACE);
+		ASSERT_EQ(town->allowsTrade(EMarketMode::RESOURCE_RESOURCE), marketplace);
+		// Plenty of gold and ore, no wood: whatever the town wants next lacks wood alone.
+		for(const auto resource : {GameResID::WOOD, GameResID::MERCURY, GameResID::ORE, GameResID::SULFUR, GameResID::CRYSTAL, GameResID::GEMS, GameResID::GOLD})
+			grantResources(owner, resource, -gameState()->getPlayerState(owner)->resources[resource]);
+		grantResources(owner, GameResID::ORE, 400);
+		grantResources(owner, GameResID::GOLD, 30000);
+	}
+	int have(GameResID resource) const { return gameState()->getPlayerState(owner)->resources[resource]; }
+	/// Runs the town decisions of one turn and returns how many structures the town gained.
+	size_t developFor(MarketAuthority & authority)
+	{
+		const auto before = town->getBuildings().size();
+		auto callback = makeCallback(owner, &authority);
+		std::set<std::pair<ObjectInstanceID,int>> attempts;
+		for(int action = 0; action < 20 && horizons::developTowns(*callback, attempts); ++action);
+		return town->getBuildings().size() - before;
+	}
+};
+}
+
+TEST_F(HorizonsMarketTrade, aStructureShortOfWoodIsTradedForAtTheOwnMarketplaceAndBuilt)
+{
+	ASSERT_NO_FATAL_FAILURE(start(true));
+	GameHandlerTestServer host(gameState(), owner);
+	CGameHandler handler(host, gameState());
+	handler.turnOrder->addPlayer(owner);
+	handler.turnOrder->addPlayer(opponent);
+	handler.turnOrder->onGameStarted();
+	MarketAuthority authority(handler);
+	EXPECT_EQ(developFor(authority), 1u) << "the traded-for structure is built in the same turn";
+	ASSERT_FALSE(authority.trades.empty());
+	for(const auto & trade : authority.trades)
+	{
+		EXPECT_EQ(trade.marketId, town->id);
+		EXPECT_EQ(trade.mode, EMarketMode::RESOURCE_RESOURCE);
+		ASSERT_EQ(trade.r2.size(), 1u);
+		EXPECT_EQ(trade.r2.front().as<GameResID>(), GameResID(GameResID::WOOD));
+	}
+	EXPECT_EQ(have(GameResID::WOOD), 0) << "exactly the missing wood was bought and then spent";
+	EXPECT_LT(have(GameResID::ORE), 400);
+}
+
+TEST_F(HorizonsMarketTrade, withoutAMarketplaceNothingIsTraded)
+{
+	ASSERT_NO_FATAL_FAILURE(start(false));
+	GameHandlerTestServer host(gameState(), owner);
+	CGameHandler handler(host, gameState());
+	handler.turnOrder->addPlayer(owner);
+	handler.turnOrder->addPlayer(opponent);
+	handler.turnOrder->onGameStarted();
+	MarketAuthority authority(handler);
+	developFor(authority);
+	EXPECT_TRUE(authority.trades.empty());
+	EXPECT_EQ(have(GameResID::WOOD), 0);
+}
+
+TEST_F(HorizonsMarketTrade, aRefusedTradeIsNotSentAgainInTheSameTurn)
+{
+	ASSERT_NO_FATAL_FAILURE(start(true));
+	GameHandlerTestServer host(gameState(), owner);
+	CGameHandler handler(host, gameState());
+	handler.turnOrder->addPlayer(owner);
+	handler.turnOrder->addPlayer(opponent);
+	handler.turnOrder->onGameStarted();
+	MarketAuthority authority(handler);
+	authority.refuseTrades = true;
+	developFor(authority);
+	EXPECT_EQ(authority.trades.size(), 1u) << "the unchanged request must not be repeated";
+	EXPECT_EQ(have(GameResID::WOOD), 0);
 }

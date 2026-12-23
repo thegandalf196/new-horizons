@@ -97,7 +97,7 @@ protected:
 		const auto decoded = SecondarySkill::decode(logisticsSkillId);
 		ASSERT_GE(decoded, 0);
 		const SecondarySkill logistics(decoded);
-		gameHandler->levelUpHero(attackerSideHero, logistics, false);
+		gameHandler->levelUpHero(attackerSideHero, logistics);
 		ASSERT_EQ(attackerSideHero->getPerkSkillRank(logisticsSkillId), MasteryLevel::BASIC);
 
 		const auto rankLookup = [this](const std::string & skillId)
@@ -117,7 +117,7 @@ protected:
 
 			ASSERT_EQ(found->requiredRank, MasteryLevel::BASIC);
 			const auto choice = static_cast<size_t>(std::distance(offer.begin(), found));
-			gameHandler->levelUpHero(attackerSideHero, offer, choice, seed, false);
+			gameHandler->levelUpHero(attackerSideHero, offer, choice, seed);
 			ASSERT_TRUE(attackerSideHero->hasActivePerk(logisticsSkillId, forcedMarchPerkId));
 			return;
 		}

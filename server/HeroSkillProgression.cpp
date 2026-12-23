@@ -1,8 +1,6 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "queries/HeroLevelUpOffer.h"
-#include "queries/MapQueries.h"
-#include "queries/QueriesProcessor.h"
 #include "CGameHandler.h"
 #include "../lib/GameLibrary.h"
 #include "../lib/CSkillHandler.h"
@@ -10,6 +8,7 @@
 #include "../lib/callback/IGameInfoCallback.h"
 #include "../lib/entities/hero/NewHorizonsHeroRules.h"
 #include "../lib/mapObjects/CGHeroInstance.h"
+#include "../lib/networkPacks/PacksForClient.h"
 #include <algorithm>
 
 bool newHorizonsLevelUp::admitExternalSkillRank(const CGHeroInstance & hero, SecondarySkill skill, int targetRank)
@@ -48,14 +47,14 @@ void newHorizonsLevelUp::completeSkillRank(CGameHandler & handler, const CGHeroI
 		return; // Revised progression spends one advancement, never backfills perks.
 	if(newHorizonsHeroes::usesUnifiedSkillProgression(state.getRules()))
 	{
-		handler.offerHeroRequiredPerk(hero);
-		return;
+		return; // The owed tier follows from the ranks: openNextHeroChoice asks for it.
 	}
 	const auto * definition = LIBRARY->skillh->getById(skill);
 	if(!definition) return;
 	const auto & skillId = definition->getJsonKey();
 	const auto * player = handler.gameInfo().getPlayerState(hero->getOwner());
 	const bool human = player && player->isHuman();
+	auto owed = hero->getChoices().owedPerks;
 	for(int rank = 1; rank <= hero->getSecSkillLevel(skill) && rank <= 3; ++rank)
 	{
 		if(state.hasPerkForTier(skillId, rank)) continue;
@@ -63,14 +62,16 @@ void newHorizonsLevelUp::completeSkillRank(CGameHandler & handler, const CGHeroI
 		if(candidates.empty()) continue;
 		if(!human)
 		{
-			handler.levelUpHero(hero, candidates, 0, 0, false);
+			handler.levelUpHero(hero, candidates, 0, 0);
 			continue;
 		}
-		HeroLevelUp offer;
-		offer.player = hero->getOwner();
-		offer.heroId = hero->id;
-		offer.perks = candidates;
-		offer.reachedLevel = hero->level;
-		handler.queries->addQuery(std::make_shared<CHeroLevelUpDialogQuery>(&handler, offer, hero));
+		if(const OwedPerkTier tier{skillId, rank}; !vstd::contains(owed, tier))
+			owed.push_back(tier);
 	}
+	if(owed == hero->getChoices().owedPerks) return;
+	HeroChoiceUpdate update;
+	update.hero = hero->id;
+	update.action = HeroChoiceUpdate::Action::OWED_PERKS;
+	update.owedPerks = std::move(owed);
+	handler.sendAndApply(update);
 }

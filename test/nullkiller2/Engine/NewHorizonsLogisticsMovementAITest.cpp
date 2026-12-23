@@ -140,7 +140,7 @@ protected:
 	{
 		const int currentRank = hero->getPerkSkillRank(LOGISTICS_SKILL);
 		ASSERT_TRUE(hero->getPerkState().canAdvanceSkillNormally(LOGISTICS_SKILL, currentRank));
-		handler->levelUpHero(hero, logisticsSkill(), false);
+		handler->levelUpHero(hero, logisticsSkill());
 	}
 
 	bool chooseOfferedPerk(std::string_view perkId)
@@ -160,7 +160,7 @@ protected:
 				continue;
 
 			const auto choice = static_cast<size_t>(std::distance(offer.begin(), candidate));
-			handler->levelUpHero(hero, offer, choice, seed, false);
+			handler->levelUpHero(hero, offer, choice, seed);
 			return true;
 		}
 		return false;

@@ -121,7 +121,7 @@ protected:
 				if(selected == offers.end())
 					continue;
 				const auto choice = static_cast<size_t>(std::distance(offers.begin(), selected));
-				gameHandler->levelUpHero(hero, offers, choice, seed, false);
+				gameHandler->levelUpHero(hero, offers, choice, seed);
 				return true;
 			}
 			return false;
@@ -404,32 +404,30 @@ TEST_F(NewHorizonsForgetfulnessTest, BaseForgetfulnessSuppressesSpecialAttackMod
 		<< "Hydra’s special all-adjacent attack is disabled at base suppression level";
 }
 
-// Beta 23: NO_MELEE_PENALTY is retired, and this test used it as its sample native passive; rewrite pending.
-TEST_F(NewHorizonsForgetfulnessTest, DISABLED_BaseForgetfulnessLeavesASeparateNativePassiveAbilityEnabled)
+TEST_F(NewHorizonsForgetfulnessTest, BaseForgetfulnessLeavesASeparateNativePassiveAbilityEnabled)
 {
-	prepare("core:medusa");
-	ASSERT_TRUE(afflicted->hasBonusOfType(BonusType::NO_MELEE_PENALTY));
+	prepare("core:enchanter");
+	ASSERT_TRUE(afflicted->hasBonusOfType(BonusType::NO_WALL_PENALTY));
 	ASSERT_TRUE(castForgetfulness());
 	expectRealSuppressionMarker(1);
 	const auto nativePassive = afflicted->getBonusesBeforeCreatureAbilitySuppression(
-		Selector::type()(BonusType::NO_MELEE_PENALTY), {}, true);
+		Selector::type()(BonusType::NO_WALL_PENALTY), {}, true);
 	ASSERT_NE(nativePassive, nullptr);
 	ASSERT_EQ(nativePassive->size(), 1u);
 	EXPECT_EQ(nativePassive->front()->source, BonusSource::CREATURE_ABILITY);
 	EXPECT_EQ(nativePassive->front()->sid, BonusSourceID(afflicted->creatureId()));
-	EXPECT_TRUE(afflicted->hasBonusOfType(BonusType::NO_MELEE_PENALTY))
+	EXPECT_TRUE(afflicted->hasBonusOfType(BonusType::NO_WALL_PENALTY))
 		<< "Base suppression disables special/triggered abilities but not Mindbreaker’s passive tier";
 }
 
-// Beta 23: NO_MELEE_PENALTY is retired, and this test used it as its sample native passive; rewrite pending.
-TEST_F(NewHorizonsForgetfulnessTest, DISABLED_SuppressionFilterPreservesSameBonusTypeFromNonNativeSources)
+TEST_F(NewHorizonsForgetfulnessTest, SuppressionFilterPreservesSameBonusTypeFromNonNativeSources)
 {
-	prepare("core:medusa");
-	Bonus native(BonusDuration::PERMANENT, BonusType::NO_MELEE_PENALTY,
+	prepare("core:enchanter");
+	Bonus native(BonusDuration::PERMANENT, BonusType::NO_WALL_PENALTY,
 		BonusSource::CREATURE_ABILITY, 0, BonusSourceID(afflicted->creatureId()));
-	Bonus otherCreature(BonusDuration::PERMANENT, BonusType::NO_MELEE_PENALTY,
+	Bonus otherCreature(BonusDuration::PERMANENT, BonusType::NO_WALL_PENALTY,
 		BonusSource::CREATURE_ABILITY, 0, BonusSourceID(creatureByName("core:ogre")));
-	Bonus spellEffect(BonusDuration::N_TURNS, BonusType::NO_MELEE_PENALTY,
+	Bonus spellEffect(BonusDuration::N_TURNS, BonusType::NO_WALL_PENALTY,
 		BonusSource::SPELL_EFFECT, 0, BonusSourceID(SpellID(SpellID::HASTE)));
 	auto sourceBonuses = std::make_shared<BonusList>();
 	sourceBonuses->push_back(std::make_shared<Bonus>(native));
@@ -448,20 +446,19 @@ TEST_F(NewHorizonsForgetfulnessTest, DISABLED_SuppressionFilterPreservesSameBonu
 }
 
 
-// Beta 23: NO_MELEE_PENALTY is retired, and this test used it as its sample native passive; rewrite pending.
-TEST_F(NewHorizonsForgetfulnessTest, DISABLED_MindbreakerRequiresAnAdvancedOfferAndSuppressesPassiveOffense)
+TEST_F(NewHorizonsForgetfulnessTest, MindbreakerRequiresAnAdvancedOfferAndSuppressesPassiveOffense)
 {
-	prepare("core:medusa", true);
-	ASSERT_TRUE(afflicted->hasBonusOfType(BonusType::NO_MELEE_PENALTY));
+	prepare("core:enchanter", true);
+	ASSERT_TRUE(afflicted->hasBonusOfType(BonusType::NO_WALL_PENALTY));
 	ASSERT_TRUE(castForgetfulness());
 	expectRealSuppressionMarker(2);
 	EXPECT_EQ(newHorizonsCreatureAbilitySuppression::suppressionLevel(*afflicted), 2);
 	const auto nativePassive = afflicted->getBonusesBeforeCreatureAbilitySuppression(
-		Selector::type()(BonusType::NO_MELEE_PENALTY), {}, true);
+		Selector::type()(BonusType::NO_WALL_PENALTY), {}, true);
 	ASSERT_NE(nativePassive, nullptr);
 	ASSERT_EQ(nativePassive->size(), 1u);
 	EXPECT_EQ(nativePassive->front()->sid, BonusSourceID(afflicted->creatureId()));
-	EXPECT_FALSE(afflicted->hasBonusOfType(BonusType::NO_MELEE_PENALTY))
+	EXPECT_FALSE(afflicted->hasBonusOfType(BonusType::NO_WALL_PENALTY))
 		<< "The actual Mindbreaker offer sets the stronger suppression level";
 }
 

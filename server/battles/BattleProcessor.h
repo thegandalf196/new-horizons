@@ -59,7 +59,8 @@ class BattleProcessor : boost::noncopyable
 	BattleID setupBattle(int3 tile, BattleSideArray<const CArmedInstance *> armies,
 		BattleSideArray<const CGHeroInstance *> heroes, const BattleLayout & layout, const CGTownInstance *town,
 		std::optional<BattleSideArray<int32_t>> preservedFirstRoundMoraleModifiers = std::nullopt,
-		std::optional<newHorizonsTraining::Batch> preservedTraining = std::nullopt);
+		std::optional<newHorizonsTraining::Batch> preservedTraining = std::nullopt,
+		std::optional<BattleField> preservedBattlefield = std::nullopt);
 
 	bool makeAutomaticBattleAction(const CBattleInfoCallback & battle, const BattleAction & ba);
 	/// After a rejected action, prompts the still-active stack again unless the
@@ -79,7 +80,8 @@ public:
 		const CGHeroInstance *hero1, const CGHeroInstance *hero2, const BattleLayout & layout,
 		const CGTownInstance *town, bool restarted = false,
 		std::optional<BattleSideArray<int32_t>> preservedFirstRoundMoraleModifiers = std::nullopt,
-		std::optional<newHorizonsTraining::Batch> preservedTraining = std::nullopt);
+		std::optional<newHorizonsTraining::Batch> preservedTraining = std::nullopt,
+		std::optional<BattleField> preservedBattlefield = std::nullopt);
 	/// Starts battle between two armies (which can also be heroes) at position of 2nd object
 	void startBattle(const CArmedInstance *army1, const CArmedInstance *army2);
 	/// Restart ongoing battle and end previous battle

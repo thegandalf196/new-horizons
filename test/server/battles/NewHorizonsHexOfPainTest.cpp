@@ -145,7 +145,7 @@ protected:
 
 			ASSERT_EQ(selected->requiredRank, static_cast<int>(MasteryLevel::BASIC));
 			const auto choice = static_cast<size_t>(std::distance(offers.begin(), selected));
-			gameHandler->levelUpHero(hero, offers, choice, seed, false);
+			gameHandler->levelUpHero(hero, offers, choice, seed);
 			ASSERT_TRUE(hero->hasActivePerk(shadowMagicSkillKey, painweaverPerkKey));
 			return;
 		}
@@ -464,31 +464,21 @@ TEST_F(NewHorizonsHexOfPainTest, NonfiniteStringAndUnknownPayloadFieldsAreNotCoe
 
 TEST_F(NewHorizonsHexOfPainTest, OtherRegisteredNumberNestedAndAnyOfParametersKeepTheirRepresentation)
 {
-	for(const auto * key : {"core:attachCombatScript", "core:focusMagic"})
+	for(const auto * key : {"core:attachCombatScript"})
 	{
 		const auto identifier = LIBRARY->identifiers()->getIdentifier(
 			ModScope::scopeGame(), "script", std::string(key));
 		ASSERT_TRUE(identifier.has_value());
 		const ScriptID script(*identifier);
 		JsonNode parameters;
-		if(std::string_view(key) == "core:attachCombatScript")
-		{
-			parameters["eventValue"].Float() = 12.0;
-			parameters["eventParameters"]["nested"].Float() = 1.0;
-		}
-		else
-			parameters["beneficiarySide"].Float() = 1.0;
+		parameters["eventValue"].Float() = 12.0;
+		parameters["eventParameters"]["nested"].Float() = 1.0;
 		const auto before = parameters.toCompactString();
 		LIBRARY->scriptTypes()->prepareParameters(script, parameters, TextIdentifier(""));
 		EXPECT_EQ(parameters.toCompactString(), before);
 		EXPECT_TRUE(JsonUtils::validate(parameters,
 			LIBRARY->scriptTypes()->getById(script).parametersSchema, "unchanged script numeric payload"));
-		if(std::string_view(key) == "core:attachCombatScript")
-		{
-			EXPECT_EQ(parameters["eventValue"].getType(), JsonNode::JsonType::DATA_FLOAT);
-			EXPECT_EQ(parameters["eventParameters"]["nested"].getType(), JsonNode::JsonType::DATA_FLOAT);
-		}
-		else
-			EXPECT_EQ(parameters["beneficiarySide"].getType(), JsonNode::JsonType::DATA_FLOAT);
+		EXPECT_EQ(parameters["eventValue"].getType(), JsonNode::JsonType::DATA_FLOAT);
+		EXPECT_EQ(parameters["eventParameters"]["nested"].getType(), JsonNode::JsonType::DATA_FLOAT);
 	}
 }

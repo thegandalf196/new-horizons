@@ -58,8 +58,11 @@ jobs:
           "$PYTHON" -B -m unittest discover -s tools/tests -p test_unit_state_writes.py
           "$PYTHON" -B -m unittest discover -s tools/tests -p test_damage_producers.py
           "$PYTHON" -B -m unittest discover -s tools/tests -p test_class_key_mismatches.py
+          "$PYTHON" -B -m unittest discover -s tools/tests -p test_window_escape.py
+          "$PYTHON" -B -m unittest discover -s tools/tests -p test_order_effects.py
           "$PYTHON" -B -m unittest discover -s tools/tests -p test_faction_skill_first.py
           "$PYTHON" -B -m unittest discover -s tools/tests -p test_test_inventory.py
+          "$PYTHON" -B -m unittest discover -s tools/tests -p test_profile_isolation.py
           "$PYTHON" -B -m unittest discover -s tools/tests -p test_text_line_endings.py
           "$PYTHON" -B -m unittest discover -s tools/tests -p test_validate_json.py
           "$PYTHON" -B -m unittest discover -s tools/tests -p test_changed_markdown.py
@@ -121,6 +124,8 @@ jobs:
           "$PYTHON" -B CI/check_damage_producers.py
           "$PYTHON" -B CI/check_attack_state_writers.py
           "$PYTHON" -B CI/check_class_key_mismatches.py
+          "$PYTHON" -B CI/check_window_escape.py
+          "$PYTHON" -B CI/check_order_effects.py
           "$PYTHON" -B CI/check_faction_skill_first.py
           "$PYTHON" -B tools/ci/source_export_policy.py
       - name: Validate changed Markdown

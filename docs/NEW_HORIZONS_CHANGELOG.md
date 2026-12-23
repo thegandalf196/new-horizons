@@ -7,6 +7,234 @@ and revisions as the game develops.
 For individual perk effects, spell formulas, creature statistics and Order rules,
 read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 
+## 0.95.0-beta.1 — Released 2026-12-23
+
+The AI Update
+
+**Saves from 0.94.x and from Beta 23 to Beta 26 load.** 0.95.0-beta.1 writes save
+format 1214 and accepts format 1209 and later. A game saved in it does not
+open in 0.94.3 or earlier versions.
+
+### Crashes fixed
+
+- **A second caravan no longer crashes the game when it empties a garrison with undead.**
+  After one caravan had left a town whose garrison held undead troops, a later
+  caravan that took the last of them stopped the game with an error. Troops that
+  joined such a garrison after a caravan could also lose the undead morale
+  penalty. 0.94.3 has this fault too.
+- **Vanguard no longer crashes a battle in a later round.** When a hero's
+  Vanguard lasted two or three rounds and that side then used another Order,
+  such as Charge or Hold the Line, the battle could stop with an error as soon
+  as a stack acted on it. This could happen to you or to a computer player, and
+  0.94.3 has this fault too.
+- **One cause of the game closing right after a load is removed.** When
+  memory for pictures ran short, the game could free pictures while the screen
+  of the loaded game was still being built from them. A quickload was the
+  likeliest place to meet it. 0.94.3 has this fault too.
+
+### Computer players on the map
+
+- **They open stronger and grow faster.** They hire more heroes in the first
+  weeks, build up one leading hero, and take neutral towns and mines earlier.
+  Saving for a hall no longer keeps them from buying troops they need. Their
+  heroes seek out guards they can beat safely, visit Learning Stones, Arenas,
+  windmills and similar places they used to pass by, and keep away from
+  elementals that would beat them.
+- **They gather their troops into real armies.** Heroes that only collect and
+  scout leave their troops in the nearest town, and caravans bring them to the
+  leading hero or to a threatened town. When no hero finds anything to do, the
+  weaker armies hand their troops to the strongest one instead of standing
+  still. A hero in a town swaps weak stacks for the best troops waiting there
+  and has older creatures upgraded. They judge a guard by what lies behind it
+  and gather enough troops to beat it. Once the towns hold enough, a second
+  hero leads an army of its own.
+- **They watch your armies and choose their wars.** A computer hero no longer
+  ends its turn within reach of a visible army that would beat it when it can
+  get away, shelter in a town or join another army. A threatened town calls a
+  defender and buys troops first. They attack the town of a weak neighbour or a
+  hero that threatens their own, and flee from a battle they cannot win.
+- **They use their towns, artifacts and markets.** Heroes visit the town
+  buildings that train them, learn new guild spells, and hand the better
+  artifacts to the leading hero. When a building is held up only by wood, ore or
+  another resource, they buy what is missing at the same rates you get. They no
+  longer walk back to a Keymaster's Tent they have already visited.
+- **They make their level-up choices at the start of their turn.** When a
+  computer hero gained a level and another player attacked at that moment, its
+  choice was refused and made again after the battle, and its next move or the
+  end of its turn could be refused as well. A level no longer holds up anything.
+- **They build boats.** When land or a town lies across the water, they order a
+  boat at a shipyard, sail there and pick up what floats by. They fight for a
+  guarded shipyard when it opens the sea.
+- **They are better, not finished.** Computer players are still weak on maps
+  with a lot of water and on maps with many players.
+- **Their turns are faster through less logging.** The game log no longer records
+  every command and every step of the computer players, which took about a fifth
+  of their turn and filled the log with tens of megabytes per game. Reports and
+  crash records keep everything they had. If you are asked for a detailed log,
+  "Detailed log" in the Bug Reporting guide
+  (`docs/players/Bug_Reporting_Guidelines.md`) shows the lines to add to
+  `settings.json`.
+
+### Computer players in battle
+
+- **Computer heroes use their whole spellbook.** They ignored about half of the
+  spells they knew, among them Confusion, Entangle, Life Drain, Vengeful Vines,
+  Poison, Regeneration, Blink, Sanctuary and Summon Living Armor. They now weigh
+  every combat spell except Earthquake. They also price a summoned stack by what
+  it will do in the rest of the battle, so Summon Trolls no longer comes before
+  almost everything else.
+- **Computer heroes choose Orders by what the Order would do.** Charge counts the
+  stacks that can really charge, Brace the enemies about to run in, and Feint,
+  which they never issued, the answers their attacks will draw. An Order that
+  would help nobody is no longer given.
+- **Computer heroes with Tactics arrange their whole line.** They used to move one
+  stack. Now shooters stand back behind other troops, fast troops stand forward
+  and slow ones guard the shooters.
+
+### Before and during battle
+
+- **See a neutral army before you fight it.** When your hero is about to fight
+  a neutral army on the adventure map, a window shows its stacks with their exact
+  numbers beside your own army. You can **Attack** and fight yourself, use
+  **Quick Combat**, or **Retreat**: the hero stops before the fight and spends no
+  Movement on it. If you do not like the result of the quick combat, replay it
+  and fight yourself. The army may still offer to join you, or flee, after you
+  choose to fight. Turn the window off with "Ask Before Attacking" in the
+  adventure options. "Show Grid" moved to the bottom left of that page.
+- **A neutral army you have faced shows its real numbers.** Once that window has
+  shown you an army, even if you retreated, the status bar and the right-click
+  text on the map name its current numbers instead of "Several" or "Pack". Only
+  you see them, not the other players, and saved games remember it.
+- **Escape accepts a battle result instead of replaying the battle.** When the
+  result of a quick combat offered a replay, Escape started it. Now Escape and
+  Enter both accept the result, and R starts the replay. You can change the key
+  in the key bindings. A replayed battle also keeps its battlefield; it could
+  show another background than the first attempt.
+- **Every Order has its own look and sound in battle.** Charge, Focus Fire,
+  Riposte, Hold the Line, Brace, Feint, Vanguard and Second Wind used to borrow
+  the effects of spells such as Haste and Shield, so an Order could be mistaken
+  for a spell. Each now has a new animation and a new sound that nothing else
+  uses. Feint no longer makes your creatures play their Defend movement. Charge
+  and Feint face the enemy from either side of the field.
+  The sounds are edited from recordings released under CC0 1.0. Thanks to
+  roemergruft for "Viking Horn in D", heard in Second Wind.
+- **Devour works when several stacks died on the same spot.** The Gnolls could
+  be refused the corpse they aimed at when another one lay on the same hex,
+  and a computer player's Gnolls then lost their action.
+- **A Wyvern stack too small to breed now says so.** Oviposition hatches at most
+  half the stack's starting number per battle, rounded down, so a single Wyvern
+  never hatches any. Its card now tells you that, and the Skill, perk and
+  ability descriptions state the limit. The rule itself is unchanged.
+
+### Hero levels and Leadership
+
+- **You can put off a level-up choice.** A new level gives its attribute points at
+  once. The window for the Skill or perk still opens by itself, as soon as it is
+  your turn and nothing else is going on. Escape or Cancel closes it without
+  choosing. The choice then waits on the hero, and the window does not come back
+  by itself for that level. You can end the turn, fight, save and load
+  meanwhile. The offers of a level stay the same whenever you open them, and a
+  Connoisseur reroll stays used. The choices of a Mastery, a Command improvement
+  and a commander's level wait in the same way.
+- **A golden arrow marks a hero with waiting choices.** It stands on the hero's
+  portrait in the hero list on the map, the hero window and the kingdom
+  overview, with the number of choices that wait. Click the portrait to make the
+  oldest one.
+- **Several levels at once give all their attribute points first.** Their choices
+  then follow one after another, the oldest level first.
+- **Five Skills no longer give a chance of a bonus attribute point at level-up.**
+  Offense and Archery (Attack), Armorer (Defense), Spellcraft (Spell Power) and
+  Wisdom (Knowledge) had a 10%, 20% or 30% chance by rank. In new games a level
+  gives only the hero's fixed growth. A game you have already started keeps the
+  old chance.
+- **Leadership is explained with one word per idea.** The hero and exchange
+  windows show one Leadership number that already includes the hero's Authority
+  rank, and its help says how much of it comes from Authority. Authority's ranks
+  and perks simply say how much Leadership they add. The creature window shows
+  the Leadership for that stack, and under Restrained Leadership its full-strength
+  capacity and how many creatures it fights as. No limit or damage changes.
+- **A hero who cannot lead a town's garrison can still be given part of it.**
+  With Capped Leadership, moving a visiting hero into the garrison was refused
+  when the town's troops were more than the hero can lead. The army window
+  opens now, as it already did when there were not enough slots.
+
+### Spells, Skills and heroes
+
+- **Casting Focus Magic again refills its Magic Shots.** A second cast on the
+  same stack cost full Mana and gave back none of the shots already used. Now
+  the stack has the full number of your rank again. It never goes above it.
+- **Arcane Arsenal and Cyra's Arcane Aim work again.** Since Focus Magic changed
+  to Magic Shots, both did nothing. Arcane Arsenal now makes your Focus Magic
+  grant 4 more Ranged Attack. Cyra's grants 2 more, 3 from hero level 11 and 4
+  from level 21. The two add up. A game saved earlier keeps its old perk rules,
+  so Arcane Arsenal works only in new games; Cyra's works in both.
+- **Overwhelming Formula belongs to the spells you cast.** A Fire Wall, a Land
+  Mine, a Plague or a Soul Chain could use up the perk's once-per-battle bonus
+  without gaining anything from it. Now only a spell cast directly at the enemy
+  uses it and has it, and the damage preview shows it, which it did not before.
+- **The spellbook shows what these spells really do.** Summon Living Armor and
+  Phantom Army showed half the Health and Integrity they give, because the
+  doubled Health of summoned creatures was left out. Focus Magic showed the
+  numbers of its old version instead of the Magic Shots and Ranged Attack of
+  your rank, and Forced Recall showed no effect line. The spells themselves
+  are unchanged.
+- **Runic Endurance returns its full share and respects immunity.** The damage
+  returned now grows with the same bonuses as the spell itself, such as
+  Elemental Conduit. A stack that is immune to the spell, or protected from it
+  by Spell Grounding, takes none of it.
+- **Mirror Scales and Storm of Daggers.** With one target chosen, the preview
+  said the scales would turn the Storm, and they never did. The preview is
+  right now, and the card says that area spells and Storm of Daggers are never
+  turned. Computer heroes made the same mistake.
+- **Geon no longer learns faster than his card says.** He kept the experience
+  bonus of his former specialty beside Mindtap.
+
+### Windows and keys
+
+- **Escape closes the windows that ignored it.** The hero exchange, garrison,
+  Hill Fort, University and House of Wisdom windows closed only with Enter or
+  the mouse. So did the statistics, battle log, key bindings and stack
+  experience windows, the battle result when it has only an OK button, and the
+  drop-down lists and the town, hero and bonus choices in the lobby. Windows
+  that need an answer, such as a treasure chest, still wait for one.
+- **Escape discards the handicap changes in the lobby.** It used to apply them.
+  Enter or the button applies them, as before.
+- **A bug report you have started is not lost by accident.** Escape or Cancel
+  now asks before it discards text you typed. An untouched form closes at once.
+- **The Temporal Field window shows its buttons.** Their frames were missing.
+
+### Crash and bug reports
+
+- **A crash report now says where the game crashed.** The game records the
+  kind of fault, the place in the program and the calls that led there, on
+  Windows and on Linux. The report's title is written from that, for example
+  "Crash: access violation in new-horizons.exe+0x1a2b3c after quickload".
+- **Reports keep the useful lines of the log.** Before, any line with a file
+  path or the word "player" was removed whole, and only the end of the log was
+  sent. Now your account name and personal folders are replaced inside the
+  line and the rest stays; every error and warning of the session is kept,
+  with the last moments in full; and the report says how many lines it left
+  out. Passwords, tokens, addresses and chat are still removed. You still
+  review the text before anything is shared.
+- **Reports describe the game you were playing.** Map and size, date, the New
+  Horizons options in force, screen size, whether a battle was open and your
+  last few actions are added. **Details** in the report window shows them.
+- **The report window tells you which files help.** After a crash, **Details**
+  shows where the crash dump and the save you loaded are, and how to attach
+  them on GitHub. The game uploads nothing by itself.
+
+### Launcher
+
+- **The newest launcher you have installed is the one that opens.** Until now
+  the launcher only moved on to updates of the track your package came from,
+  so a Beta package kept an older window after a newer Stable was installed,
+  and a Stable package did the same with a newer Beta. Both tracks count now.
+  The window still opens on the track you last played, and each track keeps
+  its own installed version. An existing installation gains this with the next
+  update of its own track.
+- **No dark line over the launcher artwork.** On Windows a thin vertical line
+  crossed the picture where its left shade ends.
+
 ## 0.94.3 — Released 2026-12-21
 
 - **Parasitism is visible and hatches flies in ordinary fights.** An

@@ -206,7 +206,7 @@ public:
 	{
 		// Reflected Runic/compound components share this recorder but are never
 		// another original cast or a source of excess.
-		if(mechanics.isGenuineHeroCast() && !mechanics.isRunicReflectionShare()) overflow.observe(damage);
+		if(mechanics.isGenuineHeroCast()) overflow.observe(damage);
 	}
 	const std::optional<newHorizonsMetamagic::OverflowPreview> & overflowReceipt() const { return overflowPreview; }
 	void recordResolvedSpellRecipient(uint32_t id) override
@@ -226,7 +226,7 @@ public:
 		if(!acceptedManualCaster && !mechanics.isGenuineHeroCast())
 			publishDelayedHeroDamage();
 		overflowPreview = newHorizonsMetamagic::completeOverflow(delegate, battle, mechanics, overflow, overflowOutcome);
-		if(!residualLifePublished && mechanics.isGenuineHeroCast() && !mechanics.isRunicReflectionShare()
+		if(!residualLifePublished && mechanics.isGenuineHeroCast()
 			&& residualLifeDamage > 0 && newHorizonsHeroes::residualLifeThreshold(mechanics.getHeroCaster()) > 0)
 		{
 			RecordResidualLife receipt;
@@ -527,7 +527,7 @@ private:
 	void applyInjuries(StacksInjured & pack)
 	{
 		std::map<uint32_t, int64_t> bodyBefore;
-		if(mechanics.isGenuineHeroCast() && !mechanics.isRunicReflectionShare()
+		if(mechanics.isGenuineHeroCast()
 			&& newHorizonsHeroes::residualLifeThreshold(mechanics.getHeroCaster()) > 0)
 			for(const auto & injury : pack.stacks)
 				if(const auto * unit = battle.battleGetUnitByID(injury.stackAttacked); unit && unit->getPhantomInitialIntegrity() <= 0)
@@ -551,9 +551,10 @@ private:
 	void record(const StacksInjured & pack)
 	{
 		const auto * spell = dynamic_cast<const CSpell *>(mechanics.getSpell());
-		if(auto claim = overwhelmingFormulaClaim(battle, spell,
-			mechanics.getCapturedMdrPenetration(), pack.stacks))
-			delegate.apply(*claim);
+		if(mechanics.carriesOverwhelmingFormula())
+			if(auto claim = overwhelmingFormulaClaim(battle, spell, mechanics.getCasterSide(),
+				mechanics.getOverwhelmingFormulaToken(), pack.stacks))
+				delegate.apply(*claim);
 		for(const auto & injury : pack.stacks)
 			recordResolvedSpellRecipient(injury.stackAttacked);
 		recordedInjuries.insert(recordedInjuries.end(), pack.stacks.begin(), pack.stacks.end());
@@ -1042,7 +1043,6 @@ BattleSpellMechanics::~BattleSpellMechanics() = default;
 
 void BattleSpellMechanics::applyEffects(ServerCallback * server, const Target & targets, bool indirect, bool ignoreImmunity) const
 {
-	if(runicReadOnly || runicRetiredCaster) throw std::logic_error("Read-only Runic view cannot apply effects");
 	spellCasualtyQuotas.clear();
 	spellRedemption = battle::RedemptionEvent{};
 	Target unlockedTargets = targets;
@@ -1680,7 +1680,6 @@ void BattleSpellMechanics::cast(ServerCallback * server, const Target & target)
 	evaluatedOverflow.reset();
 	spellCasualtyQuotas.clear();
 	spellRedemption = battle::RedemptionEvent{};
-	if(runicReadOnly || runicRetiredCaster) throw std::logic_error("Read-only Runic view cannot cast");
 	if(eventSnapshot && !eventSnapshot->hasSpellcraftTargetSnapshot()
 		&& mode == Mode::HERO && getHeroCaster()
 		&& getHeroCaster()->hasActivePerk(std::string(newHorizonsMagic::SPELLCRAFT_SKILL),
@@ -1689,10 +1688,6 @@ void BattleSpellMechanics::cast(ServerCallback * server, const Target & target)
 		eventSnapshot->mechanicsForTarget(target)->cast(server, target);
 		return;
 	}
-	runicCreatureCaster.reset();
-	runicOffensiveProfile.reset();
-	pendingRunicShares.clear();
-	reflectedRunicShares.clear();
 	// wouldResist may be called from script target preparation or from a
 	// secondary-hit consumer while an authoritative cast is running. Keep its
 	// callback and RNG access strictly inside this cast, including all early
@@ -1700,10 +1695,6 @@ void BattleSpellMechanics::cast(ServerCallback * server, const Target & target)
 	const auto clearResistanceContext = vstd::makeScopeGuard([this]()
 	{
 		clearPandemoniumDebuffs();
-		if(!runicRetiredCaster) runicCreatureCaster.reset();
-		runicOffensiveProfile.reset();
-		pendingRunicShares.clear();
-		reflectedRunicShares.clear();
 		activeResistanceServer = nullptr;
 		activeResistanceRng = nullptr;
 		resistanceRolls.clear();
@@ -1867,11 +1858,7 @@ void BattleSpellMechanics::cast(ServerCallback * server, const Target & target)
 
 	std::vector<CompoundMirrorEffect> compoundMirrorEffects;
 	registerOverwhelmingFormulaCast(server);
-	{
-		beforeCast(server, sc, *server->getRNG(), target, &compoundMirrorEffects);
-		prepareRunicReflections(sc, *server->getRNG());
-	}
-	RunicCasterLifetime casterLifetime(*this);
+	beforeCast(server, sc, *server->getRNG(), target, &compoundMirrorEffects);
 
 
 	BattleLogMessage castDescription;
@@ -1980,17 +1967,6 @@ void BattleSpellMechanics::cast(ServerCallback * server, const Target & target)
 			for(const auto & effect : part.effects)
 				effect.first->apply(&effectRecorder, this, effect.second);
 		}
-		if(!pendingRunicShares.empty())
-		{
-			mode = previousMode;
-			prepareRunicReflections(sc, *server->getRNG(), true);
-		}
-		if(!reflectedRunicShares.empty())
-		{
-			mode = Mode::MAGIC_MIRROR;
-			effectRecorder.setCasterOwner(battle()->sideToPlayer(effectiveCasterSide()));
-			applyRunicReflections(&effectRecorder);
-		}
 	}
 	if(newHorizonsRegeneration)
 		newHorizonsRegenerationEffects::applyRateSnapshot(&effectRecorder, battle(), affectedUnits, newHorizonsRegenerationEffects::rate(*this),
@@ -2090,7 +2066,7 @@ void BattleSpellMechanics::cast(ServerCallback * server, const Target & target)
 		const int32_t bufferBeforePayment = originalHeroCast ? casterHero->getBufferSpellPoints() : 0;
 		const int32_t temporaryBeforePayment = originalHeroCast
 			? battleInfo->getTemporaryBufferRemaining(originalCasterSide) : 0;
-		casterLifetime.spendMana(server, spellCost);
+		caster->spendMana(server, spellCost);
 		newHorizonsMetamagic::ManaPayment actualPayment;
 		newHorizonsMetamagic::ManaPayment alreadyRefunded;
 		if(originalHeroCast)
@@ -2285,9 +2261,6 @@ void BattleSpellMechanics::beforeCast(ServerCallback * server, BattleSpellCast &
 		filterUnit(unit);
 	}
 
-	// Retain each rejected recipient's own component before filtering it out.
-	recordResistanceShares(effectsToApply);
-
 	//and update targets
 	for(auto & p : effectsToApply)
 	{
@@ -2338,7 +2311,6 @@ void BattleSpellMechanics::castEval(ServerCallback * server, const Target & targ
 	evaluatedOverflow.reset();
 	spellCasualtyQuotas.clear();
 	spellRedemption = battle::RedemptionEvent{};
-	if(runicReadOnly || runicRetiredCaster) throw std::logic_error("Read-only Runic view cannot execute a projection");
 	vinesProjectionReceipt.reset();
 	lifeDrainReceipt.reset();
 	if(delegateConcentratedProjection(server, target, evaluationToken))

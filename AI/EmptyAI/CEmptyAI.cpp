@@ -32,7 +32,14 @@ void CEmptyAI::initGameInterface(std::shared_ptr<Environment> ENV, std::shared_p
 void CEmptyAI::yourTurn(QueryID queryID)
 {
 	cb->selectionMade(0, queryID);
+	for(const auto * hero : cb->getHeroesInfo())
+		choices.ask(*this, *hero);
 	cb->endTurn();
+}
+
+void CEmptyAI::heroChoicePending(const CGHeroInstance * hero)
+{
+	choices.ask(*this, *hero);
 }
 
 void CEmptyAI::activeStack(const BattleID & battleID, const CStack * stack)

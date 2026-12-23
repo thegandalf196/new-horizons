@@ -22,6 +22,7 @@
 #include "adventureMap/CList.h"
 
 #include "battle/BattleEffectsController.h"
+#include "bugreport/BugReportTrail.h"
 #include "battle/BattleFieldController.h"
 #include "battle/BattleInterface.h"
 #include "battle/BattleResultWindow.h"
@@ -170,6 +171,7 @@ void CPlayerInterface::initGameInterface(std::shared_ptr<Environment> ENV, std::
 {
 	cb = CB;
 	env = ENV;
+	bugReport::noteGame(*cb);
 	hasQuickSave = checkQuickLoadingGame();
 
 	pathfinderCache = std::make_unique<PathfinderCache>(cb.get(), PathfinderOptions(*cb));
@@ -229,9 +231,11 @@ void CPlayerInterface::playerEndsTurn(PlayerColor player)
 	EVENT_HANDLER_CALLED_BY_CLIENT;
 	if (player == playerID)
 	{
+		bugReport::noteAction("turn end");
 		makingTurn = false;
 		delayQueuedDialogsUntilInputSettles = false;
 		levelUpChainPendingContinuation = false;
+		withdrawHeroChoices();
 		closeAllDialogs();
 
 		// remove all pending dialogs that do not expect query answer
@@ -286,6 +290,8 @@ void CPlayerInterface::yourTurn(QueryID queryID)
 	CTutorialWindow::openWindowFirstTime(TutorialMode::TOUCH_ADVENTUREMAP);
 
 	EVENT_HANDLER_CALLED_BY_CLIENT;
+	bugReport::noteAction("turn start");
+	bugReport::noteDate(*cb);
 
 	int humanPlayersCount = 0;
 	for(const auto & info : cb->getStartInfo()->playerInfos)
@@ -639,14 +645,17 @@ void CPlayerInterface::battleStartBefore(const BattleID & battleID, const CCreat
 void CPlayerInterface::battleStart(const BattleID & battleID, const CCreatureSet *army1, const CCreatureSet *army2, int3 tile, const CGHeroInstance *hero1, const CGHeroInstance *hero2, BattleSide side, bool replayAllowed)
 {
 	EVENT_HANDLER_CALLED_BY_CLIENT;
+	bugReport::noteAction("battle start");
 
 	const bool automatic = battleAISelection::automaticBattle(true, replayAllowed,
-		settings["adventure"]["quickCombat"].Bool(), GAME->map().getMap()->battleOnly,
+		wantsQuickCombat(army1, army2), GAME->map().getMap()->battleOnly,
 		settings["adventure"]["forceQuickCombat"].Bool());
 	if(automatic)
 	{
 		prepareAutoFightingAI(battleID, army1, army2, tile, hero1, hero2, side, automatic);
 	}
+	neutralFightChoice.reset();
+	withdrawHeroChoices();
 
 	waitForAllDialogs();
 
@@ -809,6 +818,7 @@ void CPlayerInterface::activeStack(const BattleID & battleID, const CStack * sta
 void CPlayerInterface::battleEnd(const BattleID & battleID, const BattleResult *br, QueryID queryID)
 {
 	EVENT_HANDLER_CALLED_BY_CLIENT;
+	bugReport::noteAction("battle end");
 	if(isAutoFightOn || autofightingAI)
 	{
 		isAutoFightOn = false;
@@ -1297,9 +1307,10 @@ void CPlayerInterface::heroBonusChanged( const CGHeroInstance *hero, const Bonus
 		localState->verifyPath(hero);
 }
 
-void CPlayerInterface::moveHero( const CGHeroInstance *h, const CGPath& path )
+void CPlayerInterface::moveHero(const CGHeroInstance * h, const CGPath & path, const std::optional<neutralEncounter::FightChoice> & choice)
 {
 	LOG_TRACE(logGlobal);
+	neutralFightChoice.reset();
 	if (!GAME->interface()->makingTurn)
 		return;
 
@@ -1316,7 +1327,8 @@ void CPlayerInterface::moveHero( const CGHeroInstance *h, const CGPath& path )
 	if (localState->isHeroSleeping(h))
 		localState->setHeroAwaken(h);
 
-	movementController->requestMovementStart(h, path);
+	neutralFightChoice = choice;
+	movementController->requestMovementStart(h, path, choice ? choice->army : ObjectInstanceID());
 }
 
 void CPlayerInterface::showGarrisonDialog(const CArmedInstance * up, const CGHeroInstance * down, bool removableUnits, QueryID queryID, const MetaString & customTitle)
@@ -1359,12 +1371,12 @@ void CPlayerInterface::requestRealized( PackageApplied *pa )
 	// in-flight failure. A successful ACK never closes an enhancement query.
 	for(const auto & window : ENGINE->windows().findWindows<CommandEnhancementWindow>())
 		window->requestApplied(pa->requestID, pa->result);
-	if(pa->packType == CTypeList::getInstance().getTypeID<QueryReply>(nullptr))
+	if(pa->packType == CTypeList::getInstance().getTypeID<HeroChoiceReply>(nullptr))
+	{
 		levelUpRequestApplied(pa->requestID, pa->result);
-
-	if(pa->packType == CTypeList::getInstance().getTypeID<HeroMasteryReply>(nullptr))
 		for(const auto & window : ENGINE->windows().findWindows<HeroMasteryWindow>())
 			window->requestApplied(pa->requestID, pa->result);
+	}
 
 	if(pa->packType == CTypeList::getInstance().getTypeID<MoveHero>(nullptr))
 		movementController->onMoveHeroApplied();
@@ -1611,6 +1623,9 @@ void CPlayerInterface::update()
 	if(!GAME->server().client || !GAME->server().client->pollInitialAutofight())
 		return;
 	tryShowNextPendingDialog();
+	if(!delayQueuedDialogsUntilInputSettles)
+		closeWithdrawnHeroChoice();
+	showNewHeroChoice();
 }
 
 void CPlayerInterface::endNetwork()
@@ -2045,6 +2060,7 @@ void CPlayerInterface::quickSaveGame()
 	txt.appendTextID("vcmi.adventureMap.savingQuickSave");
 	txt.replaceRawString(quickSavePath);
 	GAME->server().getGameChat().sendMessageGameplay(txt.toString(&GAME->translator()));
+	bugReport::noteAction("quicksave");
 	GAME->interface()->cb->save(quickSavePath, false);
 }
 
@@ -2085,6 +2101,7 @@ void CPlayerInterface::proposeQuickLoadingGame()
 	const std::string quickSavePath = getQuickSavePath();
 	auto onYes = [quickSavePath]() -> void
 	{
+		bugReport::noteAction("quickload " + quickSavePath);
 		GAME->server().quickLoadGame(quickSavePath);
 	};
 

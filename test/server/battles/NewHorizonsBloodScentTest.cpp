@@ -47,7 +47,6 @@ class NewHorizonsBloodScentTest : public BattleTestFixture
 {
 protected:
 	bool revisedBloodrage = false;
-	bool absentMagicRules = false;
 	void SetUp() override
 	{
 		BattleTestFixture::SetUp();
@@ -58,16 +57,6 @@ protected:
 	void mapLoaded(CMap * loaded) override
 	{
 		BattleTestFixture::mapLoaded(loaded);
-		if(absentMagicRules)
-		{
-			loaded->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, JsonNode());
-			// The current book table requires current magic. Isolate only that future
-			// metadata, retaining every other captured hero profile and rule.
-			JsonNode heroRules(JsonPath::builtin("config/newHorizonsHeroes"));
-			heroRules["startingSkills"].Struct().erase("startingBookReplacements");
-			heroRules.setOverrideFlag(true);
-			loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, std::move(heroRules));
-		}
 		JsonNode rules(JsonPath::builtin("config/newHorizonsPerks"));
 		if(!revisedBloodrage)
 			rules.Struct().erase("bloodragePolicy");
@@ -111,7 +100,7 @@ protected:
 				if(offers[choice].selection.skillId == BLOODRAGE_SKILL
 					&& offers[choice].selection.perkId == BLOOD_SCENT)
 				{
-					gameHandler->levelUpHero(hero, offers, choice, seed, false);
+					gameHandler->levelUpHero(hero, offers, choice, seed);
 					ASSERT_TRUE(hero->hasActivePerk(std::string(BLOODRAGE_SKILL), std::string(BLOOD_SCENT)));
 					return;
 				}
@@ -344,7 +333,7 @@ TEST_F(NewHorizonsBloodScentLegacySerializationTest, CurrentRoundTripPreservesIn
 	EXPECT_EQ(restored->getBloodrageLowHealthIncrement(BattleSide::DEFENDER), 0);
 }
 
-TEST_F(NewHorizonsBloodScentTest, ElementalCollateralRetainsHistoricalDamage)
+TEST_F(NewHorizonsBloodScentTest, BloodrageScalesTheCollateralOfAMagicShot)
 {
 	startGame();
 	ASSERT_NO_FATAL_FAILURE(selectBloodScent(attackerSideHero));
@@ -358,30 +347,14 @@ TEST_F(NewHorizonsBloodScentTest, ElementalCollateralRetainsHistoricalDamage)
 	const auto zero = battle()->calculateDmgRange(collateral).damage;
 	battle()->getSide(BattleSide::ATTACKER).bloodrageDamagePercent = 10;
 	const auto withRage = battle()->calculateDmgRange(collateral).damage;
-	EXPECT_EQ(withRage.min, zero.min);
-	EXPECT_EQ(withRage.max, zero.max);
-	EXPECT_EQ(battle()->getBloodrageDamagePercent(BattleSide::ATTACKER), 10);
-}
-
-TEST_F(NewHorizonsBloodScentTest, AbsentCapturedPolicyRetainsHistoricalElementalPrimaryDamage)
-{
-	absentMagicRules = true;
-	startGame();
-	ASSERT_NO_FATAL_FAILURE(selectBloodScent(attackerSideHero));
-	startBattle();
-	ASSERT_TRUE(battle()->getMagicRules().isNull());
-	auto * source = addStack(BattleSide::ATTACKER, creatureByName("core:lich"), BattleHex(3, 5), 100);
-	auto * target = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(12, 5), 1000);
-	ASSERT_NO_FATAL_FAILURE(setAvailableHealth(target, target->getTotalHealth() / 2 - 1));
-	BattleAttackInfo primary(source, target, 0, true);
-	ASSERT_FALSE(primary.physicalDamage);
+	battle()->getSide(BattleSide::ATTACKER).bloodrageDamagePercent = 20;
+	const auto withTwiceTheRage = battle()->calculateDmgRange(collateral).damage;
 	battle()->getSide(BattleSide::ATTACKER).bloodrageDamagePercent = 10;
-	const auto historical = battle()->calculateDmgRange(primary).damage;
-	battle()->getSide(BattleSide::ATTACKER).bloodrageDamagePercent = 0;
-	const auto historicalZero = battle()->calculateDmgRange(primary).damage;
-	EXPECT_EQ(historical.min, historicalZero.min);
-	EXPECT_EQ(historical.max, historicalZero.max);
-	EXPECT_EQ(battle()->getBloodrageDamagePercent(BattleSide::ATTACKER), 0);
+	EXPECT_GT(withRage.min, zero.min);
+	EXPECT_GT(withRage.max, zero.max);
+	EXPECT_GT(withTwiceTheRage.min, withRage.min);
+	EXPECT_GT(withTwiceTheRage.max, withRage.max);
+	EXPECT_EQ(battle()->getBloodrageDamagePercent(BattleSide::ATTACKER), 10);
 }
 
 TEST_F(NewHorizonsBloodScentTest, ActualActiveCreatureCastDoesNotReceiveRankOrBloodScentPremium)

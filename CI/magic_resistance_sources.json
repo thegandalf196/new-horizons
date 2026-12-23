@@ -725,11 +725,6 @@
 					"status": "notYet",
 					"missing": "Reads the bonus as the chance to turn a hostile spell and draws it (isReflected, and the Life Drain path), also under the Resistance rules."
 				},
-				"lib/spells/BattleSpellRunicReflection.cpp": {
-					"count": 7,
-					"status": "outside",
-					"reason": "The cast mode spells::Mode::MAGIC_MIRROR of a turned or reflected spell, not the bonus; the roll is recorded under rolls.isReflected."
-				},
 				"lib/spells/ISpellMechanics.cpp": {
 					"count": 1,
 					"status": "outside",
@@ -980,7 +975,6 @@
 				"lib/spells/BattleSpellMechanics.cpp": 3,
 				"lib/spells/BattleSpellMechanics.h": 3,
 				"lib/spells/BattleSpellMirror.cpp": 7,
-				"lib/spells/BattleSpellRunicReflection.cpp": 1,
 				"lib/spells/ISpellMechanics.h": 1,
 				"lib/spells/NewHorizonsMetamagicOverflow.cpp": 1,
 				"lib/spells/effects/native/DamageApplication.cpp": 1,
@@ -994,7 +988,6 @@
 			"files": {
 				"lib/spells/BattleSpellMechanics.h": 2,
 				"lib/spells/BattleSpellMirror.cpp": 9,
-				"lib/spells/BattleSpellRunicReflection.cpp": 3,
 				"lib/spells/ResistanceSample.h": 1
 			}
 		},
@@ -1022,7 +1015,6 @@
 				"lib/battle/ScopedStackEffectQueryState.cpp": 1,
 				"lib/battle/UnitEnvironmentQueries.cpp": 1,
 				"lib/battle/UnitEnvironmentQueries.h": 1,
-				"lib/spells/BattleSpellRunicReflection.cpp": 2,
 				"lib/spells/TargetCondition.cpp": 2
 			}
 		},
@@ -1031,6 +1023,7 @@
 			"missing": "Under the Resistance rules the chance is none: UnitMagicResistanceQuery::queryBasisPoints answers 0 in the live, projected, owned and forecast environments, no rejection is drawn and nobody resists (see rolls.offSwitch). This reader then says that the spell lands. Remaining until the flip: remove the dead chance arithmetic and show Magic Resistance instead where it is displayed.",
 			"files": {
 				"AI/HorizonsBattleAI/HeroActions.cpp": 1,
+				"AI/HorizonsBattleAI/SpellForecast.cpp": 1,
 				"lib/battle/CBattleInfoCallback.h": 2,
 				"lib/battle/LiveUnitEnvironmentContext.cpp": 1,
 				"lib/battle/StackUnitEnvironment.cpp": 1,
@@ -1045,7 +1038,6 @@
 			"missing": "Under the Resistance rules the chance is none: the query answers 0 in every environment and newHorizonsMetamagic::normalResistanceBasisPoints answers 0 before any prayer adds to it, so this reader says that the spell lands. Remaining until the flip: remove the dead chance arithmetic and show Magic Resistance instead where it is displayed.",
 			"files": {
 				"lib/spells/BattleSpellMirror.cpp": 2,
-				"lib/spells/BattleSpellRunicReflection.cpp": 1,
 				"lib/spells/NewHorizonsMetamagicCore.cpp": 3,
 				"lib/spells/NewHorizonsMetamagicCore.h": 1,
 				"lib/spells/NewHorizonsMetamagicOverflow.cpp": 2
@@ -1173,6 +1165,7 @@
 				"lib/spells/NewHorizonsNaturesWrath.cpp": 1,
 				"lib/spells/NewHorizonsPandemonium.cpp": 1,
 				"lib/spells/ResistanceManaRefund.cpp": 1,
+				"lib/spells/RunicReturn.cpp": 1,
 				"lib/spells/SpellHitNotes.cpp": 1,
 				"lib/spells/SpellRecipientDamage.cpp": 2
 			}
@@ -1214,6 +1207,7 @@
 			"status": "migrated",
 			"files": {
 				"AI/HorizonsBattleAI/HeroActions.cpp": 1,
+				"AI/HorizonsBattleAI/SpellForecast.cpp": 1,
 				"client/battle/BattleMagicArrowUI.cpp": 1,
 				"client/windows/CreatureSupplementalStats.cpp": 2,
 				"lib/spells/MagicHitForCast.cpp": 2,
@@ -1718,7 +1712,7 @@
 		},
 		{
 			"name": "rolls.offSwitch",
-			"missing": "Under the Resistance rules no rejection roll is made. Draws that no longer happen: one per candidate unit of a hostile magical cast (prepareResistanceRolls), the Metamagic retry and the adverse reroll of a rejection (wouldResist, wouldResistOrdinary: nothing is cached for them), one per uncached spill target of an overflow (wouldResistOverflow), the draws of a Runic reflection (it starts from a rejected roll, so it never starts) and the Unshakable Faith draw of a creature affliction (creatureAbilityApplication::resisted). The chance that newHorizonsMetamagic::normalResistanceBasisPoints reports is none, prayers included, so the battle AI, the Runic reflection and the overflow read that a spell lands. Without the rules every draw is made as before. Still rolling under the rules: the Magic Mirror and Mirror Scales (rolls.isReflected, BattleSpellMechanics::isReflected in lib/spells/BattleSpellMirror.cpp, called from lib/spells/BattleSpellMechanics.cpp and from the Life Drain path of BattleSpellMirror.cpp, which also draws a random recipient and one resistance sample whose result is ignored): a turned spell still goes to a randomly drawn unit until the mirror has its form without a roll. Not replaced yet, so under the rules these do nothing: the ward of Unshakable Faith, the refund of a resisted cast and the Runic return of prevented damage. Precise Casting and the Insistent Formula floor now act on how far a hostile effect shrinks (spells::effectCastFor), not on a roll. A raw chance of 100 no longer refuses a target (TargetCondition reads the chance as 0); whether such a stack becomes immune is decided with the content. A hostile effect's magnitude or duration shrinks with the target's Magic Resistance as its effect row says (hostileTimedEffects); the sites recorded notYet there still land whole."
+			"missing": "Under the Resistance rules no rejection roll is made. Draws that no longer happen: one per candidate unit of a hostile magical cast (prepareResistanceRolls), the Metamagic retry and the adverse reroll of a rejection (wouldResist, wouldResistOrdinary: nothing is cached for them), one per uncached spill target of an overflow (wouldResistOverflow) and the Unshakable Faith draw of a creature affliction (creatureAbilityApplication::resisted). The chance that newHorizonsMetamagic::normalResistanceBasisPoints reports is none, prayers included, so the battle AI and the overflow read that a spell lands. Without the rules every draw is made as before. Still rolling under the rules: the Magic Mirror and Mirror Scales (rolls.isReflected, BattleSpellMechanics::isReflected in lib/spells/BattleSpellMirror.cpp, called from lib/spells/BattleSpellMechanics.cpp and from the Life Drain path of BattleSpellMirror.cpp, which also draws a random recipient and one resistance sample whose result is ignored): a turned spell still goes to a randomly drawn unit until the mirror has its form without a roll. Not replaced yet, so under the rules these do nothing: the ward of Unshakable Faith, the refund of a resisted cast and the Runic return of prevented damage. Precise Casting and the Insistent Formula floor now act on how far a hostile effect shrinks (spells::effectCastFor), not on a roll. A raw chance of 100 no longer refuses a target (TargetCondition reads the chance as 0); whether such a stack becomes immune is decided with the content. A hostile effect's magnitude or duration shrinks with the target's Magic Resistance as its effect row says (hostileTimedEffects); the sites recorded notYet there still land whole."
 		},
 		{
 			"name": "rolls.overflowAuraGate",

@@ -17,6 +17,7 @@
 #include "RestorationSpellEffectPreview.h"
 #include "CSpell.h"
 #include "../mapObjects/CGHeroInstance.h"
+#include "../battle/NewHorizonsFocusMagic.h"
 #include "../battle/NewHorizonsSoulChain.h"
 namespace newHorizonsMagic
 {
@@ -42,21 +43,18 @@ std::optional<SpellEffectPreview> knownUtilitySpellEffectPreview(const CGHeroIns
 	if(spell.getJsonKey() == newHorizonsSorcery::FOCUS_MAGIC_SPELL)
 	{
 		if(!newHorizonsSorceryRevision::usesFocusEnchantment(rules)) return SpellEffectPreview{};
-		auto result = quantity("focus", 3);
+		const int rank = hero.getEffectLevel(&spell);
+		auto result = quantity("focusConverted", newHorizonsFocusMagic::ammoForRank(rank));
 		result.secondary = SpellEffectPreview::Quantity{
-			20 + newHorizonsSorceryRevision::focusAdditionalRangedPercent(&hero, spell.getId()), 1,
-			"new-horizons.spellbook.unit.number"};
+			newHorizonsSorceryRevision::focusRangedAttack(&hero, spell.getId(), rank), 1, "new-horizons.spellbook.unit.number"};
 		result.qualificationKey = "new-horizons.spellbook.focusRecipient";
 		return result;
 	}
 	if(spell.getJsonKey() == "new-horizons:summonLivingArmor")
 	{
-		const auto & profile = rules["spells"][spell.getJsonKey()]["livingArmor"];
-		if(!profile.isStruct() || profile["version"].Integer() != 1)
-			return SpellEffectPreview{};
-		return quantity("livingArmor", newHorizonsSorceryRevision::livingArmorHitPoints(
-			profile["baseHitPoints"].Integer(), profile["spellPowerCoefficient"].Integer(), power,
-			std::max(1, hero.getEffectPowerDivisor(&spell)), coefficient, empower));
+		const auto pool = newHorizonsSorceryRevision::livingArmorPool(rules, power,
+			std::max(1, hero.getEffectPowerDivisor(&spell)), coefficient, empower);
+		return pool > 0 ? quantity("livingArmor", pool) : SpellEffectPreview{};
 	}
 	if(spell.getJsonKey() == SHADOW_VAMPIRISM_SPELL)
 		return quantity("vampirism", vampirismHealBasisPoints(power, coefficient, empower,
@@ -102,7 +100,7 @@ std::optional<SpellEffectPreview> knownUtilitySpellEffectPreview(const CGHeroIns
 	if(spell.getJsonKey() == newHorizonsSorcery::PHANTOM_ARMY_SPELL)
 	{
 		const bool illusionist = hero.hasActivePerk("new-horizons:sorceryMagic", "new-horizons:sorceryMagic.illusionist");
-		auto result = quantity("phantom", newHorizonsSorcery::phantomArmyIntegrityWithModifiers(10000, power,
+		auto result = quantity("phantom", newHorizonsSorcery::phantomArmyPool(rules, 10000, power,
 			illusionist, coefficient, empower, hero.getNonDamageSpellSpecialtyBonusPercent(spell.getId())), 100);
 		result.qualificationKey = "new-horizons.spellbook.phantomRecipient";
 		return result;

@@ -130,7 +130,7 @@ protected:
 				if(offers[choice].selection.skillId == newHorizonsMagic::HAVOC_MAGIC_SKILL
 					&& offers[choice].selection.perkId == perk)
 				{
-					gameHandler->levelUpHero(attackerSideHero, offers, choice, seed, false);
+					gameHandler->levelUpHero(attackerSideHero, offers, choice, seed);
 					ASSERT_TRUE(attackerSideHero->hasActivePerk(std::string(newHorizonsMagic::HAVOC_MAGIC_SKILL), std::string(perk)));
 					return;
 				}

@@ -164,3 +164,35 @@ TEST(OverwhelmingFormulaState, InvalidSavedWinnerIsRejectedOnSaveAndLoad)
 	FormulaStateHandler reader{false, {0, 1, 0, 2}};
 	EXPECT_THROW(restored.serialize(reader), std::runtime_error);
 }
+
+TEST(OverwhelmingFormulaState, ForecastOfTheNextCastIsOpenUntilADifferentCastClaims)
+{
+	OverwhelmingFormulaState state;
+	EXPECT_TRUE(state.canNextCastPenetrate()) << "Nothing has been cast yet";
+	const auto harmless = state.registerAcceptedEligibleCast();
+	ASSERT_NE(harmless, OverwhelmingFormulaState::INVALID_CAST_TOKEN);
+	EXPECT_TRUE(state.canNextCastPenetrate()) << "A cast that injured nobody protected claims nothing";
+	ASSERT_TRUE(state.claimActualDamage(harmless, true, 10, true));
+	EXPECT_TRUE(state.canPenetrate(harmless)) << "The winner keeps it for its other targets";
+	EXPECT_FALSE(state.canNextCastPenetrate());
+}
+
+TEST(OverwhelmingFormulaState, ForecastOfTheNextCastSpendsNoToken)
+{
+	OverwhelmingFormulaState state;
+	state.registerAcceptedEligibleCast();
+	const auto before = state;
+	EXPECT_TRUE(state.canNextCastPenetrate());
+	EXPECT_TRUE(state.canNextCastPenetrate());
+	EXPECT_EQ(state, before);
+}
+
+TEST(OverwhelmingFormulaState, ForecastOfTheNextCastFollowsExhaustedAndInvalidState)
+{
+	OverwhelmingFormulaState exhausted;
+	exhausted.lastCandidateCastToken = std::numeric_limits<OverwhelmingFormulaState::CastToken>::max();
+	EXPECT_FALSE(exhausted.canNextCastPenetrate()) << "The cast itself would get no token";
+	OverwhelmingFormulaState invalid;
+	invalid.winningCastToken = 3; // A winner nobody registered.
+	EXPECT_FALSE(invalid.canNextCastPenetrate());
+}

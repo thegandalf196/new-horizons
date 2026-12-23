@@ -38,6 +38,7 @@ public:
 	void visitCommissionGovernorResearch(CommissionGovernorResearch & pack) override;
 	void visitCommissionGovernorProject(CommissionGovernorProject & pack) override;
 	void visitChangeElementalNexusMode(ChangeElementalNexusMode & pack) override;
+	void visitInspectNeutralArmy(InspectNeutralArmy & pack) override;
 	void visitDismissHero(DismissHero & pack) override;
 	void visitMoveHero(MoveHero & pack) override;
 	void visitCastleTeleportHero(CastleTeleportHero & pack) override;
@@ -72,8 +73,7 @@ public:
 	void visitHireHero(HireHero & pack) override;
 	void visitBuildBoat(BuildBoat & pack) override;
 	void visitQueryReply(QueryReply & pack) override;
-	void visitHeroMasteryReply(HeroMasteryReply & pack) override;
-	void visitHeroCommandEnhancementReply(HeroCommandEnhancementReply & pack) override;
+	void visitHeroChoiceReply(HeroChoiceReply & pack) override;
 	void visitMakeAction(MakeAction & pack) override;
 	void visitDigWithHero(DigWithHero & pack) override;
 	void visitCastAdvSpell(CastAdvSpell & pack) override;

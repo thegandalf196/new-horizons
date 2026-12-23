@@ -1,7 +1,9 @@
 /* Part of New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "HorizonsAI.h"
+#include "Artifacts.h"
 #include "Reinforcements.h"
+#include "RewardRows.h"
 #include "../CommandEnhancementChoice.h"
 #include "../PerkChoice.h"
 #include "../../lib/battle/BattleAction.h"
@@ -48,6 +50,8 @@ struct HeroRole
 		else if(key == "logistics") specialty = SecondarySkill::LOGISTICS;
 		double value = 2 + 0.5 * hero.getSecSkillLevel(skill)
 			+ std::min(3.0,hero.getSkillSpecialtyCoreBonusPercent(specialty) / 10.0);
+		// Under hard limits Leadership decides how much of the kingdom's army one hero can lead at all.
+		if(key == "authority" || key.starts_with("authority.")) return value + (horizons::commandCapacity(hero) ? 4 : 1);
 		if(key == "archery") return value + 4 * ranged;
 		if(key == "offense" || key == "offence") return value + 3 * (1-ranged);
 		if(key == "armorer" || key == "battlecraft") return value + 1.75;
@@ -86,13 +90,9 @@ void HorizonsAI::reply(QueryID id, int answer, int fallback)
 
 bool HorizonsAI::submit(Answer answer)
 {
-	int receipt = -1;
-	if(answer.kind == Answer::Kind::MASTERY)
-		receipt = cb->chooseHeroMastery(answer.hero,answer.query,static_cast<uint64_t>(answer.serial),answer.choice);
-	else if(answer.kind == Answer::Kind::ENHANCEMENT)
-		receipt = cb->chooseCommandEnhancement(answer.hero,answer.query,answer.serial,answer.choice);
-	else
-		receipt = cb->selectionMade(answer.choice,answer.query);
+	const int receipt = answer.kind == Answer::Kind::HERO_CHOICE
+		? cb->chooseForHero(answer.hero,answer.query,answer.choice)
+		: cb->selectionMade(answer.choice,answer.query);
 	if(receipt < 0)
 	{
 		logAi->error("HorizonsAI player %s: answer %d to query %d could not be sent", playerID.toString(), answer.choice, answer.query.getNum());
@@ -105,6 +105,41 @@ bool HorizonsAI::submit(Answer answer)
 	return true;
 }
 
+void HorizonsAI::heroChoicePending(const CGHeroInstance * hero)
+{
+	// During a battle nothing is sent; battleEnded() looks through the heroes.
+	if(!inCombat)
+		choices.ask(*this,*hero);
+}
+
+bool HorizonsAI::decideHeroChoices()
+{
+	for(const auto * hero : cb->getHeroesInfo())
+		choices.ask(*this,*hero);
+	return !pending.empty();
+}
+
+bool HorizonsAI::isOpenChoice(const Answer & answer) const
+{
+	const auto * hero = cb->getHero(answer.hero);
+	return hero && hero->getOwner() == playerID && hero->getChoices().isCurrent(answer.query);
+}
+
+void HorizonsAI::choose(ObjectInstanceID hero, QueryID id, int option, int fallback)
+{
+	ledger.clear();
+	submit({id,option,fallback,Answer::Kind::HERO_CHOICE,hero});
+}
+
+void HorizonsAI::answerUnresolved()
+{
+	if(!unresolved)
+		return;
+	auto retry = *std::exchange(unresolved, std::nullopt);
+	retry.sends = 0;
+	submit(retry);
+}
+
 void HorizonsAI::settleAnswer(Answer answer, bool accepted)
 {
 	if(accepted)
@@ -113,6 +148,20 @@ void HorizonsAI::settleAnswer(Answer answer, bool accepted)
 		rejectedEndTurns = 0;
 		if(unresolved && unresolved->query == answer.query)
 			unresolved.reset();
+		else
+			answerUnresolved(); // The query just closed may have lain on top of it.
+		return;
+	}
+	if(answer.kind == Answer::Kind::HERO_CHOICE && !isOpenChoice(answer))
+	{
+		logAi->debug("HorizonsAI player %s: choice %d is gone, nothing to answer", playerID.toString(), answer.query.getNum());
+		return;
+	}
+	if(inCombat)
+	{
+		// An enemy attacked before the answer arrived. The battle lies on top of the query until it ends.
+		answer.sends = 0;
+		unresolved = answer;
 		return;
 	}
 	logAi->warn("HorizonsAI player %s: the server refused answer %d to query %d (attempt %d)",
@@ -140,7 +189,7 @@ void HorizonsAI::heroGotMastery(const newHorizonsHeroes::MasteryOffer & offer, Q
 	{
 		logAi->error("HorizonsAI player %s: Mastery choice failed (%s), taking the first", playerID.toString(), error.what());
 	}
-	submit({id,std::clamp(choice,0,2),0,Answer::Kind::MASTERY,offer.hero,static_cast<int64_t>(offer.sequence)});
+	choose(offer.hero,id,std::clamp(choice,0,2));
 }
 
 void HorizonsAI::heroGotCommandEnhancement(const newHorizonsHeroes::CommandEnhancementOffer & offer, QueryID id)
@@ -158,7 +207,7 @@ void HorizonsAI::heroGotCommandEnhancement(const newHorizonsHeroes::CommandEnhan
 		logAi->error("HorizonsAI player %s: Command enhancement choice failed (%s), taking the first", playerID.toString(), error.what());
 	}
 	const int last = std::max(0,static_cast<int>(offer.options.size()) - 1);
-	submit({id,std::clamp(choice,0,last),0,Answer::Kind::ENHANCEMENT,offer.hero,offer.milestone});
+	choose(offer.hero,id,std::clamp(choice,0,last));
 }
 
 void HorizonsAI::heroGotLevel(const CGHeroInstance * hero, PrimarySkill, std::vector<SecondarySkill> & skills,
@@ -180,7 +229,7 @@ void HorizonsAI::heroGotLevel(const CGHeroInstance * hero, PrimarySkill, std::ve
 		if(score > bestScore) { bestScore = score; best = static_cast<int>(skills.size()+i); }
 	}
 	// An empty or wholly ineligible offer is closed with 0, the only reply the server accepts.
-	reply(id,std::max(0,best));
+	choose(hero->id,id,std::max(0,best));
 }
 
 void HorizonsAI::heroGotFourOfferLevel(const CGHeroInstance * hero, PrimarySkill,
@@ -202,13 +251,18 @@ void HorizonsAI::heroGotFourOfferLevel(const CGHeroInstance * hero, PrimarySkill
 			: role.skillValue(selection->skill,SecondarySkill::encode(selection->skill.getNum()));
 		if(score > bestScore) { bestScore = score; best = choice; }
 	}
-	reply(id,best,first);
+	choose(hero->id,id,best,first);
 }
 
 void HorizonsAI::showBlockingDialog(const std::string &, const std::vector<Component> & components,
 	QueryID id, int, bool selection, bool cancel, bool)
 {
-	if(selection) { reply(id,components.empty() ? 0 : 1); return; }
+	if(selection)
+	{
+		const auto * hero = movingHero != ObjectInstanceID::NONE ? cb->getHero(movingHero) : nullptr;
+		reply(id, horizons::chooseReward(components, hero ? strategy.experienceWorth(*hero) : 0, horizons::adventureSettings().heroes.goldWorth));
+		return;
+	}
 	if(const auto * hero = movingHero != ObjectInstanceID::NONE ? cb->getHero(movingHero) : nullptr)
 		for(const auto & component : components)
 			if(component.type == ComponentType::SEC_SKILL)
@@ -251,12 +305,17 @@ void HorizonsAI::heroExchangeStarted(ObjectInstanceID left, ObjectInstanceID rig
 	const auto * receiver = movingHero == left ? cb->getHero(right) : cb->getHero(left);
 	if(route && courier && receiver && receiver->id == route->objective.object && (left == movingHero || right == movingHero))
 	{
-		if(const auto delivery = horizons::planDelivery(*courier,*receiver,cb->getCalendar().getCurrentDay()))
+		const auto purpose = pooling ? horizons::Handover::POOLING : horizons::Handover::COURIER;
+		if(const auto delivery = horizons::planDelivery(*courier,*receiver,cb->getCalendar().getCurrentDay(),std::nullopt,purpose))
 		{
 			// BulkMoveArmy returns a status. The queued dialog reply below
 			// is the FIFO barrier for both the transfer and the visit.
 			cb->bulkMoveArmy(courier->id,receiver->id,delivery->keep);
+			// The stronger army may reach what it could not before: everyone looks again today.
+			if(pooling) resting.clear();
 		}
+		const bool back = strategy.commands(*courier) && !strategy.commands(*receiver);
+		horizons::equip(*cb, back ? *courier : *receiver, back ? receiver : courier);
 	}
 	reply(id,0);
 }

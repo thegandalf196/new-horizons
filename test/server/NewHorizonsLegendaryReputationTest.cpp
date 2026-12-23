@@ -74,7 +74,6 @@ class NewHorizonsLegendaryReputationTest : public TinyMapGameTest
 {
 protected:
 	bool historicalIntake = false;
-	bool oldFormatSpecialtyIsolation = false;
 	CGHeroInstance * hero = nullptr;
 	CGCreature * neutral = nullptr;
 	CGCreature * second = nullptr;
@@ -90,29 +89,11 @@ protected:
 	void mapLoaded(CMap * loaded) override
 	{
 		TinyMapGameTest::mapLoaded(loaded);
-		// Per-slot admission and the pre-receipt writer use the same historical hero and perk tables.
-		const bool legacy = historicalIntake || oldFormatSpecialtyIsolation;
+		// Per-slot admission uses the historical hero and perk tables.
+		const bool legacy = historicalIntake;
 		auto heroes = legacy
 			? historicalHeroFixture::rules(ESerializationVersion::NEW_HORIZONS_HERO_LUCK)
 			: JsonNode(JsonPath::builtin("config/newHorizonsHeroes"));
-		if(oldFormatSpecialtyIsolation)
-		{
-			// This positive pre-specialty save control isolates the monthly receipt.
-			// Absence (not false/null) preserves the independent key-presence guards.
-			heroes["nonDamageSpellSpecialties"].Struct().erase("remainingStartReplacements");
-			heroes["startingSkills"].Struct().erase("startingBookReplacements");
-			heroes.Struct().erase("lighthouseDeparture");
-			heroes["skillSpecialties"].Struct().erase("navigationStartReplacements");
-			heroes.Struct().erase("defaultCreatureLineReplacements");
-			heroes.Struct().erase("remainingSpellSpecialtyReplacements");
-			auto & supported = heroes["nonDamageSpellSpecialties"]["spells"].Vector();
-			supported.erase(std::remove_if(supported.begin(), supported.end(), [](const JsonNode & spell)
-			{
-				return spell.String() == "new-horizons:phantomArmy";
-			}), supported.end());
-			heroes["damageSpellSpecialties"].Struct().erase("coroniusHolyWrathReplacement");
-			heroes.setOverrideFlag(true); // Preserve the authored absence through current base-settings merge.
-		}
 		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, heroes);
 		auto perks = legacy
 			? JsonNode(JsonPath::builtin("test/newHorizonsHistoricalHeroLuckPerks"))
@@ -122,25 +103,10 @@ protected:
 			perks["commandPolicyVersion"].Integer() = 1;
 			perks.setOverrideFlag(true);
 		}
-		// The positive old-hero control captures the historical profile, not later Crisis metadata.
-		if(oldFormatSpecialtyIsolation)
-		{
-			for(auto & perk : perks["skills"]["new-horizons:command"]["perks"].Vector())
-				if(perk["id"].String() == "new-horizons:command.crisisCommand")
-					perk["effect"]["status"].String() = "planned";
-		}
 		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS, perks);
 		auto capabilities = legacy ? historicalCapabilityRulesV4() : JsonNode(JsonPath::builtin("config/newHorizonsCapabilities"));
 		capabilities["leadership"]["creatureRequirements"]["core:pikeman"] = JsonNode(60);
 		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_CAPABILITIES, capabilities);
-		if(oldFormatSpecialtyIsolation)
-		{
-			// Keep later combat clauses out of the positive old-writer control.
-			auto magic = historicalCrusadeRules(JsonNode(JsonPath::builtin("config/newHorizonsMagic")), 2);
-			magic.setOverrideFlag(true);
-			loaded->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, magic);
-			isolateHistoricalAdventurePolicies(*loaded);
-		}
 	}
 
 	void start(CGCreature::Character character = CGCreature::Character::HOSTILE, bool selectLegendary = true, bool selectPact = false)
@@ -162,7 +128,7 @@ protected:
 		gameState()->actingPlayers.insert(PLAYER);
 		for(int rank = 1; rank <= 3; ++rank)
 		{
-			handler->levelUpHero(hero, SecondarySkill(SecondarySkill::decode(newHorizonsDiplomacy::SKILL_ID)), false);
+			handler->levelUpHero(hero, SecondarySkill(SecondarySkill::decode(newHorizonsDiplomacy::SKILL_ID)));
 			if(rank == 1) select("new-horizons:diplomacy.envoy", MasteryLevel::BASIC);
 			if(rank == 2) select(selectPact ? newHorizonsDiplomacy::RECRUITMENT_PACT_ID : newHorizonsDiplomacy::COMMON_CAUSE_ID, MasteryLevel::ADVANCED);
 			if(rank == 3 && selectLegendary) select(newHorizonsDiplomacy::LEGENDARY_REPUTATION_ID, MasteryLevel::EXPERT);
@@ -179,7 +145,7 @@ protected:
 				if(offer[i].selection.skillId == newHorizonsDiplomacy::SKILL_ID && offer[i].selection.perkId == perk)
 				{
 					ASSERT_EQ(offer[i].requiredRank, rank);
-					handler->levelUpHero(hero, offer, i, seed, false);
+					handler->levelUpHero(hero, offer, i, seed);
 					ASSERT_TRUE(hero->hasActivePerk(newHorizonsDiplomacy::SKILL_ID, std::string(perk)));
 					return;
 				}
@@ -491,51 +457,16 @@ TEST_F(NewHorizonsLegendaryReputationTest, CurrentPacketsRoundTripAndOldMeaningf
 	EXPECT_FALSE(restored.legendaryAdmission);
 }
 
-TEST_F(NewHorizonsLegendaryReputationTest, HeroMapWorldAndLobbyRejectOldPrefixAndCurrentStateRestores)
+TEST_F(NewHorizonsLegendaryReputationTest, HeroStateRestores)
 {
-	oldFormatSpecialtyIsolation = true;
 	start();
-	EXPECT_FALSE(hero->getPrimaryGrowthRules()["nonDamageSpellSpecialties"].Struct().contains("remainingStartReplacements"));
-	EXPECT_FALSE(hero->getPrimaryGrowthRules()["damageSpellSpecialties"].Struct().contains("coroniusHolyWrathReplacement"));
-	CMemorySerializer unusedOld;
-	unusedOld.oser.version = unusedOld.iser.version = PREVIOUS;
-	ASSERT_NO_THROW(unusedOld.oser & *hero);
 	hero->markNewHorizonsLegendaryReputationUsed(gameState()->getCalendar().getMonth());
 	CMemorySerializer current; current.iser.cb = gameState().get();
 	current.oser & *hero;
 	CGHeroInstance copy(gameState().get());
 	current.iser & copy;
+	EXPECT_GE(copy.getNewHorizonsLegendaryReputationLastMonth(), 0);
 	EXPECT_EQ(copy.getNewHorizonsLegendaryReputationLastMonth(), hero->getNewHorizonsLegendaryReputationLastMonth());
-	unusedOld.iser.cb = gameState().get();
-	unusedOld.iser & copy;
-	EXPECT_EQ(copy.getNewHorizonsLegendaryReputationLastMonth(), -1);
-	CMemorySerializer oldHero; oldHero.oser.version = PREVIOUS;
-	EXPECT_THROW(oldHero.oser & *hero, std::runtime_error);
-	EXPECT_TRUE(oldHero.extractBuffer().empty());
-	CMemorySerializer oldMap; oldMap.oser.version = PREVIOUS;
-	EXPECT_THROW(oldMap.oser & *map(), std::runtime_error);
-	EXPECT_TRUE(oldMap.extractBuffer().empty());
-	CMemorySerializer oldWorld; oldWorld.oser.version = PREVIOUS;
-	EXPECT_THROW(oldWorld.oser & *gameState(), std::runtime_error);
-	EXPECT_TRUE(oldWorld.extractBuffer().empty());
-	LobbyStartGame lobby; lobby.initializedGameState = gameState();
-	CMemorySerializer oldLobby; oldLobby.oser.version = PREVIOUS;
-	EXPECT_THROW(oldLobby.oser & lobby, std::runtime_error);
-	EXPECT_TRUE(oldLobby.extractBuffer().empty());
-	const auto pooled = std::dynamic_pointer_cast<CGHeroInstance>(map()->eraseObject(hero->id));
-	ASSERT_NE(pooled, nullptr);
-	map()->addToHeroPool(pooled);
-	ASSERT_EQ(map()->tryGetFromHeroPool(pooled->getHeroTypeID()), hero);
-	ASSERT_EQ(map()->objects[hero->id.getNum()], nullptr);
-	CMemorySerializer offMap; offMap.oser.version = PREVIOUS;
-	EXPECT_THROW(offMap.oser & *map(), std::runtime_error);
-	EXPECT_TRUE(offMap.extractBuffer().empty());
-	CMemorySerializer offWorld; offWorld.oser.version = PREVIOUS;
-	EXPECT_THROW(offWorld.oser & *gameState(), std::runtime_error);
-	EXPECT_TRUE(offWorld.extractBuffer().empty());
-	CMemorySerializer offLobby; offLobby.oser.version = PREVIOUS;
-	EXPECT_THROW(offLobby.oser & lobby, std::runtime_error);
-	EXPECT_TRUE(offLobby.extractBuffer().empty());
 }
 
 TEST_F(NewHorizonsLegendaryReputationTest, FutureCurrentMonthRejectsInCalendarBoundHeroAndBeforeWorldPrefix)

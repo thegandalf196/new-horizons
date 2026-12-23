@@ -121,8 +121,8 @@ void GameEngine::fakeMouseMove()
 		// network thread needs to produce the next one. The time bound is only a safety net.
 		const auto now = std::chrono::steady_clock::now();
 
-		if(!guiTaskFailureShutdown.load() && !engineUser->wantsFrameRendered()
-			&& now - lastFrameRendered < maxFrameSkipDuration)
+		if(!guiTaskFailureShutdown.load() && now - lastFrameRendered < maxFrameSkipDuration
+			&& !frameWanted())
 		{
 			// Nothing to show yet - sleep 1ms, just enough to stop the SDL_PollEvent busy-spin.
 			// Not framerateDelay(): it pads to a full frame every call, delaying the netpack
@@ -136,6 +136,16 @@ void GameEngine::fakeMouseMove()
 		screenHandlerInstance->presentScreenTexture();
 		framerate().framerateDelay(); // holds a constant FPS
 	}
+}
+
+bool GameEngine::frameWanted()
+{
+	// The answer is read from windows, the player interface and the map view, all of which the
+	// network thread builds and tears down under this lock - a quickload replaces every one of
+	// them. While that thread holds the lock there is nothing to draw yet, so the question is
+	// not worth waiting for: a waiter would only cost the network thread a wake-up per pack.
+	std::unique_lock interfaceLock(interfaceMutex, std::try_to_lock);
+	return interfaceLock.owns_lock() && engineUser->wantsFrameRendered();
 }
 
 void GameEngine::updateFrame()
@@ -171,6 +181,11 @@ void GameEngine::updateFrame()
 
 	windows().onFrameRendered();
 	ENGINE->cursor().update();
+
+	// Last, and still under the interface lock: the memory cache gives assets up on whichever
+	// thread loaded one, and what they hold may only be freed while nobody draws from them or
+	// reads them - this frame is drawn, and the network thread is waiting for the lock.
+	renderHandler().reclaimEvictedAssets(interfaceLock);
 }
 
 GameEngine::~GameEngine()

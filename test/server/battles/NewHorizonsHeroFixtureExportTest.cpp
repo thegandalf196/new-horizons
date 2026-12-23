@@ -76,7 +76,7 @@ protected:
 			for(size_t choice = 0; choice < offer.size(); ++choice)
 				if(offer[choice].selection.skillId == skill && offer[choice].selection.perkId == perk)
 				{
-					handler->levelUpHero(hero, offer, choice, offerSeed, false);
+					handler->levelUpHero(hero, offer, choice, offerSeed);
 					ASSERT_TRUE(hero->hasActivePerk(skill, perk));
 					return;
 				}

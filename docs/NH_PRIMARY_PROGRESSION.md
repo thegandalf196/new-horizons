@@ -21,8 +21,10 @@ in Attack / Defense / Spell Power / Knowledge order.
   starting + (L − 1) × growth.
 - Version 3 requires starting total100, positive growth totaling20 and
   starting = 5 × growth per attribute, so deterministic base is growth × (L + 4).
-  Configured extraGrowth opportunities are independent of that fixed vector.
-  Skill/rank chance rows come from captured rules, not newly installed defaults.
+  Since 0.95.0-beta.1 the installed extraGrowth list is empty, so no Skill adds
+  a bonus roll in a new game. Games started earlier keep the Skill/rank chance
+  rows and the specialty scaling they captured, independent of the fixed vector;
+  rows always come from captured rules, not newly installed defaults.
 - Unsupported versions and malformed/nonintegral ratings are rejected.
   Calculations use 64-bit intermediates and the existing primary cap when ratings
   are installed. Neither a new mutable counter nor per-update polling is needed.
@@ -31,7 +33,10 @@ The discriminator belongs inside the JSON profile already captured for each hero
 Do not add current progression or extra-roll policies to historical absent rules
 during reload, campaign crossover or fixture setup. Preserve the serialized
 randomizer and authoritative level-up order; a selected perk must not retroactively
-change a roll taken from the pre-offer view.
+change a roll taken from the pre-offer view. Every gained level rolls its
+attributes at once, before any of the waiting choices. In a game started before
+0.95.0-beta.1, which still rolls for Skills, a Skill rank chosen for an earlier
+level therefore counts from the next level gained.
 
 Class IDs and displayed names are different concerns: Tower core:alchemist is
 Battle Mage, Stronghold core:battlemage is Shaman, Conflux core:planeswalker

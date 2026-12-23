@@ -86,6 +86,27 @@ inline JsonNode testHeroRules()
 	return rules;
 }
 
+/// The Skill growth rolls that games started before 0.95.0-beta.1 captured. The
+/// installed rules have none, so a test of those rolls has to put them back.
+inline void captureEarlierSkillGrowth(JsonNode & rules)
+{
+	auto & rows = rules["extraGrowth"].Vector();
+	rows.clear();
+	for(const auto & [skill, primary] : {std::pair<const char *, PrimarySkill>{"new-horizons:offense", PrimarySkill::ATTACK},
+		std::pair<const char *, PrimarySkill>{"new-horizons:armorer", PrimarySkill::DEFENSE},
+		std::pair<const char *, PrimarySkill>{"new-horizons:archery", PrimarySkill::ATTACK},
+		std::pair<const char *, PrimarySkill>{"new-horizons:spellcraft", PrimarySkill::SPELL_POWER},
+		std::pair<const char *, PrimarySkill>{"new-horizons:wisdom", PrimarySkill::KNOWLEDGE}})
+	{
+		JsonNode row;
+		row["skill"].String() = skill;
+		row["primary"].Integer() = primary.getNum();
+		for(int chance : {0, 10, 20, 30})
+			row["chances"].Vector().emplace_back(chance);
+		rows.push_back(std::move(row));
+	}
+}
+
 /// Use only in fixtures that explicitly capture testHeroRules() (or their
 /// corresponding empty legacy development context), after final perk overrides.
 /// Keep every perk definition/status/rank unchanged; do not fabricate a current

@@ -2,8 +2,54 @@
 
 ## Current save boundary
 
-The current writer uses format **1212**, `NEW_HORIZONS_HAZARDOUS_BEASTS`; the
-minimum accepted format stays **1209**. Perk captures carry the
+The current writer uses format **1214**, `NEW_HORIZONS_PENDING_HERO_CHOICES`;
+the minimum accepted format stays **1209**.
+
+### Pending hero choices
+
+Each hero stores the choices of its gained levels (`HeroChoiceQueue`,
+[HeroChoices.h](../../lib/entities/hero/HeroChoices.h)). A level applies its
+attributes when it is gained and queues its choice. No query opens.
+
+- `current` is the oldest choice with its materialized offer: kind, number, Skills,
+  perks or four offers, whether a reroll is left, whether the player put it off,
+  and an answer that arrived during a battle.
+- `levels` holds the later levels: level number, attribute gains and an offer seed.
+- `owedPerks` holds perk tiers that an outside Skill grant still owes.
+
+**Offers do not depend on when they are opened.** The seed is drawn from the
+hero's own random stream when the level is gained, and it alone drives the draws of
+that level's offer (`GameRandomizer::withHeroOfferSeed`). A reroll uses the same
+seed with a fixed mask. A later level's offer is drawn when the earlier choice is
+made, because it depends on the Skills the hero has then. An offer is drawn again,
+under a new number, only when an outside Skill grant leaves none of its options legal.
+
+The client answers with `HeroChoiceReply` (type 334): hero, number and option. No
+option means "later". The server checks the owner, the number and the option
+(`newHorizonsLevelUp::isValidOption`), and replicates the result with
+`HeroLevelGained` (332), `HeroChoiceUpdate` (333) and the existing offer packs.
+An answer sent during a battle is stored on the hero and applied after it, so
+a replayed battle or a load cannot lose it. Packets 273 and 313 are retired.
+
+The choices stay with the hero through defeat, dismissal, prison, a new owner and
+the next campaign scenario. A new owner is asked under a new number, so that a late
+answer of the former owner is refused.
+
+A format 1213 or earlier save loads with nothing pending. The level-up offers it
+stored in the game handler become the hero's current choice. An older writer
+refuses a hero with a waiting choice.
+
+### Inspected neutral armies
+
+Since format 1213 each neutral wandering army
+(`CGCreature`) stores the set of players who saw its exact numbers in the question
+before a fight (`inspectedBy`). The client reports it with `InspectNeutralArmy`
+(type 331), and the server answers with `SetObjectProperty`
+(`NEW_HORIZONS_ARMY_INSPECTED`, the player). A format 1212 or earlier army loads with
+nobody in the set. An older writer refuses an army with a non-empty set and the
+property update.
+
+Format **1212** is `NEW_HORIZONS_HAZARDOUS_BEASTS`. Perk captures carry the
 `hazardousBeastsPolicy` marker: the Fortress Skill `new-horizons:bulwarkOfTheMire`
 is Handling of Hazardous Beasts and Shroud of Nighon has Permanent Shadow. An older
 writer refuses the marker and an older reader rejects it. A capture without the

@@ -161,7 +161,7 @@ class TownSpecializationWindow final : public CWindowObject
 			rename->setTextOverlay(specializationText("new-horizons.town.rename.action"), FONT_SMALL, Colors::YELLOW);
 		}
 		back = std::make_shared<CButton>(Point(pos.w - 78, pos.h - 40), AnimationPath::builtin("IOKAY.DEF"),
-			CButton::tooltip(), [this] { close(); }, EShortcut::GLOBAL_ACCEPT);
+			CButton::tooltip(), [this] { close(); }, EShortcut::GLOBAL_RETURN);
 	}
 
 	void layoutContent(const CGTownInstance & town, int maximumHeight, int footer)
@@ -263,17 +263,10 @@ public:
 		}
 		else
 		{
-			addUsedEvents(KEYBOARD);
 			addButtons(town.getOwner() == GAME->interface()->playerID);
 			center();
 		}
 		updateShadow();
-	}
-
-	void keyPressed(EShortcut key) override
-	{
-		if(key == EShortcut::GLOBAL_CANCEL)
-			close();
 	}
 };
 }

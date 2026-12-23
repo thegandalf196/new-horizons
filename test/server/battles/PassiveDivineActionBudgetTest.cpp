@@ -53,7 +53,7 @@ protected:
 	}
 	void prepareFixedProtection(const char * key, int32_t power)
 	{
-		ASSERT_NO_FATAL_FAILURE(prepare(true));
+		ASSERT_NO_FATAL_FAILURE(prepare());
 		attackerSideHero->removeAllSpells();
 		attackerSideHero->addSpellToSpellbook(SpellID(SpellID::decode(key)));
 		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, power, ChangeValueMode::ABSOLUTE);
@@ -97,9 +97,6 @@ protected:
 		EXPECT_TRUE(newHorizonsPassiveDivineMandate::buildSpellPool(*battle(), *attackerSideHero,
 			receipt, {target->unitId()}).empty());
 		EXPECT_EQ(utilityRngState(), rng);
-		ASSERT_TRUE(battle()->battleHasPendingDoubleCommand(BattleSide::ATTACKER));
-		ASSERT_TRUE(issue(HeroCommand::RIPOSTE));
-		EXPECT_EQ(server.casts.size(), 1);
 		EXPECT_EQ(battle()->getPassiveDivineMandateUses(BattleSide::ATTACKER), 1);
 		EXPECT_EQ(battle()->battleCastSpells(BattleSide::ATTACKER), 1);
 		EXPECT_EQ(attackerSideHero->getManaAvailable(), 0);
@@ -115,7 +112,7 @@ protected:
 				EXPECT_EQ(found->turnsRemain, effect.turnsRemain);
 			}
 	}
-	void prepare(bool doubleCommand = false)
+	void prepare()
 	{
 		useRevisedOrders = true;
 		startGame();
@@ -126,16 +123,6 @@ protected:
 		ASSERT_GE(light, 0);
 		attackerSideHero->setSecSkillLevel(SecondarySkill(mandate), MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
 		attackerSideHero->setSecSkillLevel(SecondarySkill(light), MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
-		if(doubleCommand)
-		{
-			const auto skill = SecondarySkill(SecondarySkill::decode("new-horizons:command"));
-			attackerSideHero->setSecSkillLevel(skill, MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
-			attackerSideHero->applyPerkSelection({"new-horizons:command", "new-horizons:command.aggressiveCommander"});
-			attackerSideHero->setSecSkillLevel(skill, MasteryLevel::ADVANCED, ChangeValueMode::ABSOLUTE);
-			attackerSideHero->applyPerkSelection({"new-horizons:command", "new-horizons:command.veteranCommander"});
-			attackerSideHero->setSecSkillLevel(skill, MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);
-			attackerSideHero->applyPerkSelection({"new-horizons:command", "new-horizons:command.doubleCommand"});
-		}
 		attackerSideHero->removeAllSpells();
 		attackerSideHero->addSpellToSpellbook(SpellID::BLESS);
 		giveArtifact(attackerSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
@@ -146,7 +133,7 @@ protected:
 	}
 };
 
-TEST_F(HistoricalPassiveDivineActionBudgetTest, OrderAutomaticLightAndTypedSecondOrderDoNotInventThirdAction)
+TEST_F(HistoricalPassiveDivineActionBudgetTest, OrderAndItsAutomaticLightCastDoNotInventASecondAction)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	const SecondarySkill wisdom(SecondarySkill::decode("new-horizons:wisdom"));
@@ -195,31 +182,11 @@ TEST_F(HistoricalPassiveDivineActionBudgetTest, OrderAutomaticLightAndTypedSecon
 	EXPECT_EQ(battle()->battleCastSpells(BattleSide::ATTACKER), 1);
 	EXPECT_FALSE(battle()->battleGetDivineMandateStatus(BattleSide::ATTACKER).active);
 
-	// A legitimate typed exception must survive descriptive spell history.
-	battle()->getSide(BattleSide::ATTACKER).heroActionAllowances.grantAllowance(
-		HeroActionAllowanceState::AllowanceKind::ORDER,
-		HeroActionAllowanceState::GrantSource::PERK, battle()->getRound());
-	ASSERT_TRUE(issue(HeroCommand::RIPOSTE));
-	EXPECT_EQ(server.casts.size(), 1); // Basic's one successful activation is exhausted.
-	EXPECT_FALSE(issue(HeroCommand::BRACE));
+	// The free cast neither spends nor grants a Hero Action.
+	EXPECT_FALSE(issue(HeroCommand::RIPOSTE));
+	EXPECT_EQ(server.casts.size(), 1);
 	EXPECT_EQ(battle()->getPassiveDivineMandateUses(BattleSide::ATTACKER), 1);
 	EXPECT_EQ(attackerSideHero->getManaAvailable(), 0);
-}
-
-TEST_F(HistoricalPassiveDivineActionBudgetTest, AutomaticLightPreservesRealDoubleCommandContinuation)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare(true));
-	ASSERT_TRUE(issue(HeroCommand::CHARGE));
-	ASSERT_EQ(server.casts.size(), 1);
-	ASSERT_EQ(battle()->battleCastSpells(BattleSide::ATTACKER), 1);
-	ASSERT_TRUE(battle()->battleHasPendingDoubleCommand(BattleSide::ATTACKER));
-	const auto continuation = battle()->battleGetOrderActionAllowance(BattleSide::ATTACKER);
-	ASSERT_TRUE(continuation);
-	EXPECT_EQ(continuation->source, HeroActionAllowanceState::GrantSource::DOUBLE_COMMAND);
-	ASSERT_TRUE(issue(HeroCommand::RIPOSTE));
-	EXPECT_EQ(server.casts.size(), 1);
-	EXPECT_FALSE(issue(HeroCommand::BRACE));
-	EXPECT_EQ(battle()->getPassiveDivineMandateUses(BattleSide::ATTACKER), 1);
 }
 
 TEST_F(HistoricalPassiveDivineActionBudgetTest, ExplicitlyEnabledCrusadeIsNotAUsefulGenericDurationRefresh)
@@ -387,13 +354,6 @@ TEST_F(HistoricalPassiveDivineActionBudgetTest, PartiallyDepletedFullDurationGua
 		receipt, {target->unitId()});
 	EXPECT_EQ(choices.size(), 1);
 	EXPECT_EQ(utilityRngState(), rng);
-	ASSERT_TRUE(battle()->battleHasPendingDoubleCommand(BattleSide::ATTACKER));
-	ASSERT_TRUE(issue(HeroCommand::RIPOSTE));
-	EXPECT_EQ(server.casts.size(), 2);
-	EXPECT_EQ(battle()->getPassiveDivineMandateUses(BattleSide::ATTACKER), 2);
-	EXPECT_EQ(target->getGuardianSpiritHitPoints(), pool);
-	EXPECT_EQ(target->getGuardianSpiritRoundsRemaining(), 2);
-	EXPECT_EQ(target->getAvailableHealth(), health);
 	EXPECT_EQ(attackerSideHero->getManaAvailable(), 0);
 }
 
@@ -421,9 +381,6 @@ TEST_F(HistoricalPassiveDivineActionBudgetTest, FixedProtectionAppliesExtendOnce
 	EXPECT_EQ(mechanics->getExtendSpellBonusRounds(), 0);
 	EXPECT_TRUE(newHorizonsPassiveDivineMandate::buildSpellPool(*battle(), *attackerSideHero,
 		receipt, {target->unitId()}).empty());
-	ASSERT_TRUE(issue(HeroCommand::RIPOSTE));
-	EXPECT_EQ(server.casts.size(), 1);
-	EXPECT_EQ(battle()->getPassiveDivineMandateUses(BattleSide::ATTACKER), 1);
 	EXPECT_EQ(bonuses->front()->turnsRemain, 3);
 }
 
@@ -438,8 +395,6 @@ TEST_F(HistoricalPassiveDivineActionBudgetTest, ShortFixedTimerRefreshRetainsNat
 	ASSERT_EQ(initial->size(), 1);
 	const auto value = initial->front()->val;
 	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 0, ChangeValueMode::ABSOLUTE);
-	ASSERT_TRUE(issue(HeroCommand::RIPOSTE));
-	ASSERT_EQ(server.casts.size(), 1); // Lower proposed potency is not itself a useful recast.
 	advanceRound();
 	const auto before = target->getBonuses(Selector::source(BonusSource::SPELL_EFFECT, BonusSourceID(spell)));
 	ASSERT_EQ(before->size(), 1);
@@ -452,9 +407,6 @@ TEST_F(HistoricalPassiveDivineActionBudgetTest, ShortFixedTimerRefreshRetainsNat
 	EXPECT_EQ(after->front()->turnsRemain, 2);
 	EXPECT_EQ(after->front()->val, value); // Native ordinary refresh keeps the old stronger amount.
 }
-
-
-
 
 TEST_F(HistoricalPassiveDivineActionBudgetTest, RecalculatedRefreshRequiresWisdomEffectiveness)
 {

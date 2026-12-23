@@ -24,6 +24,7 @@ class DLL_LINKAGE CompiledLeadershipRules final
 	int minimumMovementPercent = 100;
 	std::array<int, 4> legacySkillBonus{};
 	std::map<CreatureID, int> requirements;
+	std::map<CreatureID, CreatureID> lines;
 	std::array<int, 4> ranks{};
 	std::array<int, 10> perks{};
 public:
@@ -35,6 +36,8 @@ public:
 	int rating(int level) const;
 	int growthPerLevel() const;
 	int requirement(CreatureID) const;
+	/// The base creature of the captured upgrade line; a creature outside every line stands for itself.
+	CreatureID line(CreatureID) const;
 	int authorityRankBonus(int rank) const;
 	int authorityPerkBonus(std::string_view) const;
 };

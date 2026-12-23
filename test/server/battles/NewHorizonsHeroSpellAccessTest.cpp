@@ -87,8 +87,6 @@ bool hasEffect(const CStack * stack, SpellID spell)
 class NewHorizonsHeroSpellAccessTest : public BattleTestFixture
 {
 protected:
-	bool useOlderRowsWithoutHeroAccess = false;
-
 	void SetUp() override
 	{
 		BattleTestFixture::SetUp();
@@ -101,31 +99,6 @@ protected:
 	{
 		BattleTestFixture::mapLoaded(loaded);
 		JsonNode rules(JsonPath::builtin("config/newHorizonsMagic"));
-		if(useOlderRowsWithoutHeroAccess)
-		{
-			// Labetha still started with Stone Skin when this roster was captured.
-			JsonNode heroes(JsonPath::builtin("config/newHorizonsHeroes"));
-			auto & books = heroes["startingSkills"]["startingBookReplacements"];
-			ASSERT_EQ(books["core:labetha"]["from"].String(), "core:stoneSkin");
-			ASSERT_EQ(books.Struct().erase("core:labetha"), 1u);
-			ASSERT_EQ(books["core:piquedram"]["from"].String(), "core:shield");
-			// The whole replacement table postdates these two authored starts.
-			// Removing just Labetha would leave an incomplete Conflux revision.
-			ASSERT_EQ(heroes["startingSkills"].Struct().erase("startingBookReplacements"), 1u);
-			heroes.setOverrideFlag(true);
-			loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, heroes);
-
-			for(const auto identifier : HERO_RESTRICTED_SPELLS)
-			{
-				auto & row = rules["spells"][std::string(identifier)].Struct();
-				row.erase("active");
-				row.erase("ordinaryAcquisition");
-				row.erase("heroAccess");
-			}
-			// This models the actual saved snapshot rather than merging missing
-			// fields back from the currently installed profile.
-			rules.setOverrideFlag(true);
-		}
 		loaded->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, std::move(rules));
 
 		// Exercise the real guild producer's authored-mandatory and possible-spell
@@ -399,50 +372,6 @@ TEST_F(NewHorizonsHeroSpellAccessTest, RejectedHeroActionDoesNotSpendManaOrActio
 	ASSERT_TRUE(protectionMechanics->canBeCastAt(creatureTarget));
 	confluxProtection.cast(gameHandler->spellEnv.get(), creatureTarget);
 	EXPECT_TRUE(hasEffect(friendly, protectAir));
-}
-
-TEST_F(NewHorizonsHeroSpellAccessTest, OlderSavedRowsWithoutNewMarkersRetainKnownSpellAndRoundTrip)
-{
-	useOlderRowsWithoutHeroAccess = true;
-	ASSERT_NO_FATAL_FAILURE(startRosterGame());
-	ASSERT_FALSE(gameState()->getHeroDevelopmentRules()["startingSkills"].Struct().contains("startingBookReplacements"));
-	auto * hero = heroNamed("core:labetha");
-	ASSERT_NE(hero, nullptr);
-	const auto stoneSkin = spellNamed("core:stoneSkin");
-	const auto & oldRules = gameState()->getMagicRules();
-	ASSERT_TRUE(oldRules["spells"]["core:stoneSkin"]["heroAccess"].isNull());
-	EXPECT_TRUE(newHorizonsMagic::spellAllowedBySavedRoster(oldRules, stoneSkin));
-	EXPECT_TRUE(newHorizonsMagic::spellAllowedByHeroRoster(oldRules, stoneSkin));
-	EXPECT_TRUE(newHorizonsMagic::spellAvailableForOrdinaryAcquisition(oldRules, stoneSkin));
-	EXPECT_TRUE(hero->spellbookContainsSpell(stoneSkin));
-	EXPECT_TRUE(hero->isSpellInscribedForCasting(stoneSkin));
-	EXPECT_FALSE(hero->getSourcesForSpell(stoneSkin).empty());
-	EXPECT_TRUE(hero->canCastThisSpell(stoneSkin.toSpell()));
-
-	// A prior save with no hero-access field retains authored Shield starters.
-	auto * shieldStarter = heroNamed("core:piquedram");
-	ASSERT_NE(shieldStarter, nullptr);
-	const auto shield = spellNamed("core:shield");
-	ASSERT_TRUE(oldRules["spells"]["core:shield"]["heroAccess"].isNull());
-	EXPECT_TRUE(shieldStarter->spellbookContainsSpell(shield));
-	EXPECT_TRUE(shieldStarter->isSpellInscribedForCasting(shield));
-	EXPECT_TRUE(shieldStarter->canCastThisSpell(shield.toSpell()));
-
-	const auto saved = gameState()->saveToMemory();
-	CGameState restored;
-	restored.preInit(LIBRARY);
-	restored.loadFromMemory(saved);
-	auto * restoredHero = restored.getHero(hero->id);
-	ASSERT_NE(restoredHero, nullptr);
-	EXPECT_FALSE(restored.getHeroDevelopmentRules()["startingSkills"].Struct().contains("startingBookReplacements"));
-	EXPECT_TRUE(restoredHero->getMagicRules()["spells"]["core:stoneSkin"]["heroAccess"].isNull());
-	EXPECT_TRUE(restoredHero->spellbookContainsSpell(stoneSkin));
-	EXPECT_TRUE(newHorizonsMagic::spellAllowedByHeroRoster(restoredHero->getMagicRules(), stoneSkin));
-	EXPECT_TRUE(restoredHero->canCastThisSpell(stoneSkin.toSpell()));
-	const auto * restoredShieldStarter = restored.getHero(shieldStarter->id);
-	ASSERT_NE(restoredShieldStarter, nullptr);
-	EXPECT_TRUE(restoredShieldStarter->spellbookContainsSpell(shield));
-	EXPECT_TRUE(restoredShieldStarter->canCastThisSpell(shield.toSpell()));
 }
 
 TEST_F(NewHorizonsHeroSpellAccessTest, CurrentV3ParserRejectsNonBooleanHeroAccess)

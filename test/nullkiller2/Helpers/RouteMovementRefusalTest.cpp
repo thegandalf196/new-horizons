@@ -63,12 +63,7 @@ public:
 	{
 		const auto * hero = gateway->cc->getHero(pack.heroId);
 		ASSERT_NE(hero, nullptr);
-		if(newHorizonsHeroes::usesFourOfferProgression(hero->getPerkState().getRules()))
-			return gateway->heroGotFourOfferLevel(hero, pack.primskill, pack.fourOffers, pack.queryID,
-				pack.optionalRerollAvailable, pack.replacesQueryID, pack.reachedLevel);
-		auto skills = pack.skills;
-		gateway->heroGotLevelWithReroll(hero, pack.primskill, skills, pack.perks, pack.queryID,
-			pack.optionalRerollAvailable, pack.replacesQueryID, pack.reachedLevel);
+		gateway->heroChoicePending(hero);
 	}
 };
 
@@ -99,7 +94,7 @@ public:
 			if(moves++ == 0 && beforeFirstMove)
 				beforeFirstMove();
 		}
-		else if(dynamic_cast<const QueryReply *>(&request))
+		else if(dynamic_cast<const HeroChoiceReply *>(&request) || dynamic_cast<const QueryReply *>(&request))
 			++replies;
 		else
 			throw std::runtime_error("Route fixture submitted an unsupported request");
@@ -189,7 +184,8 @@ TEST_F(RouteMovementRefusalTest, LevelUpDeliveredBehindFirstStepIsAnsweredThenTh
 	{
 		// A won battle issues its deferred level-up after the AI already chose this step.
 		handler->giveExperience(hero, LIBRARY->heroh->reqExp(level + 1) - hero->exp);
-		EXPECT_NE(handler->queries->topQuery(PLAYER), nullptr);
+		EXPECT_TRUE(hero->getChoices().current);
+		EXPECT_EQ(handler->queries->topQuery(PLAYER), nullptr);
 	};
 	bool reached = false;
 	EXPECT_NO_THROW(reached = moveToTarget());
@@ -198,8 +194,9 @@ TEST_F(RouteMovementRefusalTest, LevelUpDeliveredBehindFirstStepIsAnsweredThenTh
 	EXPECT_EQ(hero->visitablePos(), target);
 	EXPECT_EQ(hero->level, level + 1);
 	EXPECT_EQ(client->replies, 1);
-	EXPECT_EQ(client->moves, 4); // The refused first step, its resubmission, then the remaining two.
-	EXPECT_EQ(server->acknowledgements, (std::vector<bool>{false, true, true, true, true}));
+	EXPECT_EQ(client->moves, 3); // The choice blocks no step.
+	EXPECT_EQ(server->acknowledgements, (std::vector<bool>{true, true, true, true}));
+	EXPECT_TRUE(hero->getChoices().empty());
 	EXPECT_EQ(handler->queries->topQuery(PLAYER), nullptr);
 	EXPECT_EQ(gateway->status.getQueriesCount(), 0);
 }
@@ -221,4 +218,25 @@ TEST_F(RouteMovementRefusalTest, RefusedStepStopsTheRouteInsteadOfSendingNonNeig
 	EXPECT_EQ(client->moves, 1);
 	EXPECT_EQ(server->acknowledgements, (std::vector<bool>{false}));
 	EXPECT_EQ(hero->visitablePos(), start);
+}
+
+TEST_F(RouteMovementRefusalTest, DialogDeliveredBehindFirstStepIsAnsweredThenTheRouteContinues)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare());
+	client->beforeFirstMove = [&]()
+	{
+		const auto dialog = std::make_shared<CGenericQuery>(handler.get(), PLAYER, [](std::optional<int32_t>) {});
+		handler->queries->addQuery(dialog);
+		gateway->showBlockingDialog("", {}, dialog->queryID, 0, false, false, false);
+	};
+	bool reached = false;
+	EXPECT_NO_THROW(reached = moveToTarget());
+	EXPECT_TRUE(reached);
+	EXPECT_EQ(client->nonNeighbouringMoves, 0);
+	EXPECT_EQ(hero->visitablePos(), target);
+	EXPECT_EQ(client->replies, 1);
+	EXPECT_EQ(client->moves, 4); // The refused first step, its resubmission, then the remaining two.
+	EXPECT_EQ(server->acknowledgements, (std::vector<bool>{false, true, true, true, true}));
+	EXPECT_EQ(handler->queries->topQuery(PLAYER), nullptr);
+	EXPECT_EQ(gateway->status.getQueriesCount(), 0);
 }

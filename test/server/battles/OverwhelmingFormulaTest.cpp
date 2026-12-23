@@ -8,10 +8,10 @@
 #include "HeroCommandFixture.h"
 #include "../../hero/NewHorizonsHeroRulesFixture.h"
 
-#include "../../../lib/CRandomGenerator.h"
 #include "../../../lib/GameConstants.h"
 #include "../../../lib/battle/CPlayerBattleCallback.h"
 #include "../../../lib/battle/CObstacleInstance.h"
+#include "../../../lib/battle/NewHorizonsPlague.h"
 #include "../../../lib/bonuses/Bonus.h"
 #include "../../../lib/modding/CModHandler.h"
 #include "../../../lib/spells/CSpell.h"
@@ -82,7 +82,7 @@ protected:
 				continue;
 			ASSERT_EQ(found->requiredRank, rank);
 			gameHandler->levelUpHero(attackerSideHero, offers,
-				static_cast<size_t>(std::distance(offers.begin(), found)), seed, false);
+				static_cast<size_t>(std::distance(offers.begin(), found)), seed);
 			ASSERT_TRUE(attackerSideHero->hasActivePerk(spellcraft, perk));
 			return;
 		}
@@ -99,9 +99,9 @@ protected:
 		// Real prerequisites, without Spell Penetration's independent 20%.
 		// Their numerical spell bonuses are included in each cast's raw value.
 		ASSERT_NO_FATAL_FAILURE(acquire("new-horizons:spellcraft.arcaneFocus", MasteryLevel::BASIC));
-		gameHandler->levelUpHero(attackerSideHero, skill, false);
+		gameHandler->levelUpHero(attackerSideHero, skill);
 		ASSERT_NO_FATAL_FAILURE(acquire("new-horizons:spellcraft.empowerSpell", MasteryLevel::ADVANCED));
-		gameHandler->levelUpHero(attackerSideHero, skill, false);
+		gameHandler->levelUpHero(attackerSideHero, skill);
 		ASSERT_NO_FATAL_FAILURE(acquire(formula, MasteryLevel::EXPERT));
 		ASSERT_FALSE(attackerSideHero->hasActivePerk(spellcraft, "new-horizons:spellcraft.spellPenetration"));
 		const int fireMagic = SecondarySkill::decode("new-horizons:fireMagic");
@@ -170,23 +170,6 @@ protected:
 		return gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), action);
 	}
 
-	std::optional<int> resistanceSeed(const CStack * victim) const
-	{
-		// Match the mechanics' eager one-draw-per-unit order, including units
-		// that are not recipients. The NH cap is 75%, not guaranteed resistance.
-		for(int seed = 1; seed < 100000; ++seed)
-		{
-			CRandomGenerator random(seed);
-			for(const auto * unit : battle()->battleGetAllUnits(false))
-			{
-				const int draw = random.nextInt(0, 99);
-				if(unit->unitId() == victim->unitId() && draw == 0)
-					return seed;
-			}
-		}
-		return std::nullopt;
-	}
-
 	std::shared_ptr<const SpellCreatedObstacle> createHazard(SpellID spell)
 	{
 		BattleAction action;
@@ -200,7 +183,11 @@ protected:
 		}
 		else
 		{
-			action.aimToHex(BattleHex::INVALID);
+			// The caster chooses the mined hexes, away from both stacks.
+			spells::BattleCast event(battle(), attackerSideHero, spells::Mode::HERO, spell.toSpell());
+			const int patches = spell.toSpell()->battleMechanics(&event)->getNewHorizonsLandMinePatchCount();
+			for(int index = 0; index < patches; ++index)
+				action.aimToHex(BattleHex(8, index));
 		}
 		if(!gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), action))
 		{
@@ -227,32 +214,29 @@ protected:
 		event.cast(gameHandler->spellEnv.get(), aim);
 	}
 
-	void checkHazardFriendlyThenHostile(SpellID spell)
+	/// Only a direct cast has the perk: what a hazard deals later neither uses it up nor gains from it.
+	void checkHazardLeavesThePerkAlone(SpellID spell)
 	{
 		ASSERT_NO_FATAL_FAILURE(prepare());
 		const auto obstacle = createHazard(spell);
 		ASSERT_NE(obstacle, nullptr);
 		ASSERT_TRUE(obstacle->damageSnapshot);
-		const auto identity = spells::capturedOverwhelmingFormula(obstacle->capturedMdrPenetration);
-		ASSERT_TRUE(identity.has_value());
-		EXPECT_EQ(identity->side, side);
-		EXPECT_EQ(identity->token, 1u);
-		EXPECT_EQ(battle()->getOverwhelmingFormulaState(side).lastCandidateCastToken, identity->token);
-		EXPECT_EQ(battle()->getOverwhelmingFormulaState(side).winningCastToken, 0u);
-		// Defense is installed AFTER creation: the stored payload is identity,
-		// not a snapshot of a particular target's reduction.
+		// Magic Resistance is installed AFTER creation: the trigger meets the current one.
 		actor->addNewBonus(reduction(50));
 		target->addNewBonus(reduction(80));
-		const auto friendlyBefore = actor->getAvailableHealth();
-		ASSERT_NO_FATAL_FAILURE(trigger(*obstacle, actor));
-		EXPECT_EQ(friendlyBefore - actor->getAvailableHealth(), obstacle->minimalDamage * 50 / 100);
-		EXPECT_EQ(battle()->getOverwhelmingFormulaState(side).winningCastToken, 0u);
-		const auto hostileBefore = target->getAvailableHealth();
-		ASSERT_NO_FATAL_FAILURE(trigger(*obstacle, target));
-		EXPECT_EQ(hostileBefore - target->getAvailableHealth(), obstacle->minimalDamage * 60 / 100);
-		EXPECT_EQ(battle()->getOverwhelmingFormulaState(side).winningCastToken, identity->token);
-		EXPECT_EQ(battle()->getOverwhelmingFormulaState(side).lastCandidateCastToken, identity->token)
-			<< "PASSIVE damage uses the creation token, not another registered Hero cast";
+		for(auto * victim : {actor, target})
+		{
+			const auto before = victim->getAvailableHealth();
+			ASSERT_NO_FATAL_FAILURE(trigger(*obstacle, victim));
+			EXPECT_EQ(before - victim->getAvailableHealth(), obstacle->minimalDamage * 50 / 100);
+			EXPECT_EQ(battle()->getOverwhelmingFormulaState(side).winningCastToken, 0u);
+		}
+		nextHeroAction();
+		const auto raw = rawDamage(SpellID::MAGIC_ARROW);
+		const auto before = target->getAvailableHealth();
+		ASSERT_TRUE(cast(SpellID::MAGIC_ARROW, target));
+		EXPECT_EQ(before - target->getAvailableHealth(), raw * 65 / 100) << "The first direct cast still has the perk";
+		EXPECT_NE(battle()->getOverwhelmingFormulaState(side).winningCastToken, 0u);
 	}
 
 	void checkDirectCastPreemptsPendingHazard(SpellID spell)
@@ -260,41 +244,31 @@ protected:
 		ASSERT_NO_FATAL_FAILURE(prepare());
 		const auto obstacle = createHazard(spell);
 		ASSERT_NE(obstacle, nullptr);
-		const auto identity = spells::capturedOverwhelmingFormula(obstacle->capturedMdrPenetration);
-		ASSERT_TRUE(identity.has_value());
 		EXPECT_EQ(battle()->getOverwhelmingFormulaState(side).winningCastToken, 0u);
 		target->addNewBonus(reduction(50));
 		nextHeroAction();
 		const auto raw = rawDamage(SpellID::MAGIC_ARROW);
 		const auto directBefore = target->getAvailableHealth();
 		ASSERT_TRUE(cast(SpellID::MAGIC_ARROW, target));
-		EXPECT_EQ(directBefore - target->getAvailableHealth(), raw * 75 / 100);
+		EXPECT_EQ(directBefore - target->getAvailableHealth(), raw * 65 / 100);
 		const auto winner = battle()->getOverwhelmingFormulaState(side);
-		EXPECT_EQ(winner.winningCastToken, 2u);
-		EXPECT_NE(winner.winningCastToken, identity->token);
+		EXPECT_NE(winner.winningCastToken, 0u);
 		const auto triggerBefore = target->getAvailableHealth();
 		ASSERT_NO_FATAL_FAILURE(trigger(*obstacle, target));
 		EXPECT_EQ(triggerBefore - target->getAvailableHealth(), obstacle->minimalDamage * 50 / 100);
 		EXPECT_EQ(battle()->getOverwhelmingFormulaState(side), winner);
 	}
 
-	void checkDetachedHazard(SpellID spell)
+	int64_t forecast(SpellID spell, const CStack * victim) const
 	{
-		ASSERT_NO_FATAL_FAILURE(prepare());
-		const auto obstacle = createHazard(spell);
-		ASSERT_NE(obstacle, nullptr);
-		const auto pending = battle()->getOverwhelmingFormulaState(side);
-		ASSERT_EQ(pending.winningCastToken, 0u);
-		target->addNewBonus(reduction(80));
-		const auto liveBefore = target->getAvailableHealth();
-		ASSERT_NO_FATAL_FAILURE(trigger(*obstacle, target));
-		EXPECT_EQ(liveBefore - target->getAvailableHealth(), obstacle->minimalDamage * 60 / 100);
-		EXPECT_EQ(battle()->getOverwhelmingFormulaState(side).winningCastToken, pending.lastCandidateCastToken);
+		spells::BattleCast event(battle(), attackerSideHero, spells::Mode::HERO, spell.toSpell());
+		return spell.toSpell()->battleMechanics(&event)->adjustEffectValue(victim);
 	}
 };
 }
 
-TEST_F(OverwhelmingFormulaTest, FirstActualProtectedInjuryIgnoresHalfMdrButSecondCastDoesNot)
+// Magic Resistance of 50 or more counts as 50; Overwhelming Formula takes 15 points off, leaving 35.
+TEST_F(OverwhelmingFormulaTest, FirstActualProtectedInjuryIgnoresFifteenPointsButSecondCastDoesNot)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	target->addNewBonus(reduction(50));
@@ -302,7 +276,7 @@ TEST_F(OverwhelmingFormulaTest, FirstActualProtectedInjuryIgnoresHalfMdrButSecon
 	ASSERT_GT(firstRaw, 0);
 	const auto before = target->getAvailableHealth();
 	ASSERT_TRUE(cast(SpellID::MAGIC_ARROW, target));
-	EXPECT_EQ(before - target->getAvailableHealth(), firstRaw * 75 / 100);
+	EXPECT_EQ(before - target->getAvailableHealth(), firstRaw * 65 / 100);
 	const auto winner = battle()->getOverwhelmingFormulaState(side);
 	EXPECT_EQ(winner.lastCandidateCastToken, 1u);
 	EXPECT_EQ(winner.winningCastToken, 1u);
@@ -330,7 +304,7 @@ TEST_F(OverwhelmingFormulaTest, UnprotectedFirstDamageRegistersButDoesNotConsume
 	const auto protectedRaw = rawDamage(SpellID::MAGIC_ARROW);
 	const auto protectedBefore = target->getAvailableHealth();
 	ASSERT_TRUE(cast(SpellID::MAGIC_ARROW, target));
-	EXPECT_EQ(protectedBefore - target->getAvailableHealth(), protectedRaw * 60 / 100);
+	EXPECT_EQ(protectedBefore - target->getAvailableHealth(), protectedRaw * 65 / 100);
 	EXPECT_EQ(battle()->getOverwhelmingFormulaState(side).winningCastToken, 2u);
 }
 
@@ -350,36 +324,11 @@ TEST_F(OverwhelmingFormulaTest, ImmuneRejectedRequestDoesNotRegisterOrConsume)
 	target->removeBonus(immunity);
 	const auto raw = rawDamage(SpellID::MAGIC_ARROW);
 	ASSERT_TRUE(cast(SpellID::MAGIC_ARROW, target));
-	EXPECT_EQ(before - target->getAvailableHealth(), raw * 75 / 100);
+	EXPECT_EQ(before - target->getAvailableHealth(), raw * 65 / 100);
 	EXPECT_EQ(battle()->getOverwhelmingFormulaState(side).winningCastToken, 1u);
 }
 
-TEST_F(OverwhelmingFormulaTest, AcceptedResistedCastWithZeroInjuryDoesNotConsume)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare());
-	target->addNewBonus(reduction(50));
-	auto resistance = std::make_shared<Bonus>(BonusDuration::PERMANENT, BonusType::MAGIC_RESISTANCE,
-		BonusSource::OTHER, 100, BonusSourceID());
-	target->addNewBonus(resistance);
-	ASSERT_GT(target->magicResistance(), 0);
-	const auto seed = resistanceSeed(target);
-	ASSERT_TRUE(seed.has_value());
-	gameHandler->randomizer->setSeed(*seed);
-	const auto before = target->getAvailableHealth();
-	ASSERT_TRUE(cast(SpellID::MAGIC_ARROW, target));
-	EXPECT_EQ(target->getAvailableHealth(), before);
-	EXPECT_EQ(battle()->getOverwhelmingFormulaState(side).lastCandidateCastToken, 1u);
-	EXPECT_EQ(battle()->getOverwhelmingFormulaState(side).winningCastToken, 0u);
-
-	nextHeroAction();
-	target->removeBonus(resistance);
-	const auto raw = rawDamage(SpellID::MAGIC_ARROW);
-	ASSERT_TRUE(cast(SpellID::MAGIC_ARROW, target));
-	EXPECT_EQ(before - target->getAvailableHealth(), raw * 75 / 100);
-	EXPECT_EQ(battle()->getOverwhelmingFormulaState(side).winningCastToken, 2u);
-}
-
-TEST_F(OverwhelmingFormulaTest, WinningAreaCastKeepsHalfPenetrationForEveryProtectedTarget)
+TEST_F(OverwhelmingFormulaTest, WinningAreaCastKeepsItsPenetrationForEveryProtectedTarget)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	target->addNewBonus(reduction(50));
@@ -392,23 +341,21 @@ TEST_F(OverwhelmingFormulaTest, WinningAreaCastKeepsHalfPenetrationForEveryProte
 	const auto firstBefore = target->getAvailableHealth();
 	const auto secondBefore = second->getAvailableHealth();
 	ASSERT_TRUE(cast(SpellID::FIREBALL, target, true));
-	EXPECT_EQ(firstBefore - target->getAvailableHealth(), raw * 75 / 100);
-	EXPECT_EQ(secondBefore - second->getAvailableHealth(), raw * 60 / 100);
+	EXPECT_EQ(firstBefore - target->getAvailableHealth(), raw * 65 / 100);
+	EXPECT_EQ(secondBefore - second->getAvailableHealth(), raw * 65 / 100);
 	EXPECT_EQ(battle()->getOverwhelmingFormulaState(side).lastCandidateCastToken, 1u);
 	EXPECT_EQ(battle()->getOverwhelmingFormulaState(side).winningCastToken, 1u);
 }
 
 
-// Beta 23: magical damage meets one Magic Resistance in place of the older reductions; rewrite pending.
-TEST_F(OverwhelmingFormulaTest, DISABLED_MineCreationDoesNotConsumeAndPassiveDamageUsesCurrentHostilityAndMdr)
+TEST_F(OverwhelmingFormulaTest, MineNeitherConsumesNorReceivesThePenetration)
 {
-	ASSERT_NO_FATAL_FAILURE(checkHazardFriendlyThenHostile(SpellID::LAND_MINE));
+	ASSERT_NO_FATAL_FAILURE(checkHazardLeavesThePerkAlone(SpellID::LAND_MINE));
 }
 
-// Beta 23: magical damage meets one Magic Resistance in place of the older reductions; rewrite pending.
-TEST_F(OverwhelmingFormulaTest, DISABLED_FireWallCreationDoesNotConsumeAndPassiveDamageUsesCurrentHostilityAndMdr)
+TEST_F(OverwhelmingFormulaTest, FireWallNeitherConsumesNorReceivesThePenetration)
 {
-	ASSERT_NO_FATAL_FAILURE(checkHazardFriendlyThenHostile(SpellID::FIRE_WALL));
+	ASSERT_NO_FATAL_FAILURE(checkHazardLeavesThePerkAlone(SpellID::FIRE_WALL));
 }
 
 TEST_F(OverwhelmingFormulaTest, DirectProtectedInjuryPreemptsPreviouslyCreatedMine)
@@ -421,14 +368,71 @@ TEST_F(OverwhelmingFormulaTest, DirectProtectedInjuryPreemptsPreviouslyCreatedFi
 	ASSERT_NO_FATAL_FAILURE(checkDirectCastPreemptsPendingHazard(SpellID::FIRE_WALL));
 }
 
-// Beta 23: magical damage meets one Magic Resistance in place of the older reductions; rewrite pending.
-TEST_F(OverwhelmingFormulaTest, DISABLED_DetachedMineTriggerClaimsOnlyItsOwnStateAndMatchesRealPassiveDamage)
+TEST_F(OverwhelmingFormulaTest, ATriggeredMineDoesNotTakeTheClaimFromAnEarlierCastWithoutProtectedTargets)
 {
-	ASSERT_NO_FATAL_FAILURE(checkDetachedHazard(SpellID::LAND_MINE));
+	ASSERT_NO_FATAL_FAILURE(prepare());
+	const auto obstacle = createHazard(SpellID::LAND_MINE);
+	ASSERT_NE(obstacle, nullptr);
+	nextHeroAction();
+	ASSERT_TRUE(cast(SpellID::MAGIC_ARROW, target)); // No Magic Resistance yet: nothing claimed.
+	target->addNewBonus(reduction(50));
+	ASSERT_NO_FATAL_FAILURE(trigger(*obstacle, target));
+	EXPECT_EQ(battle()->getOverwhelmingFormulaState(side).winningCastToken, 0u);
 }
 
-// Beta 23: magical damage meets one Magic Resistance in place of the older reductions; rewrite pending.
-TEST_F(OverwhelmingFormulaTest, DISABLED_DetachedFireWallTriggerClaimsOnlyItsOwnStateAndMatchesRealPassiveDamage)
+TEST_F(OverwhelmingFormulaTest, FireWallTriggerAfterTheClaimStaysAtTheFullResistance)
 {
-	ASSERT_NO_FATAL_FAILURE(checkDetachedHazard(SpellID::FIRE_WALL));
+	ASSERT_NO_FATAL_FAILURE(prepare());
+	target->addNewBonus(reduction(50));
+	ASSERT_TRUE(cast(SpellID::MAGIC_ARROW, target));
+	const auto winner = battle()->getOverwhelmingFormulaState(side);
+	ASSERT_NE(winner.winningCastToken, 0u);
+	nextHeroAction();
+	const auto obstacle = createHazard(SpellID::FIRE_WALL);
+	ASSERT_NE(obstacle, nullptr);
+	const auto before = target->getAvailableHealth();
+	ASSERT_NO_FATAL_FAILURE(trigger(*obstacle, target));
+	EXPECT_EQ(before - target->getAvailableHealth(), obstacle->minimalDamage * 50 / 100);
+	EXPECT_EQ(battle()->getOverwhelmingFormulaState(side).winningCastToken, winner.winningCastToken);
+}
+
+TEST_F(OverwhelmingFormulaTest, PlagueTicksNeitherConsumeNorReceiveThePenetration)
+{
+	const SpellID plague(SpellID::decode("new-horizons:plague"));
+	ASSERT_TRUE(plague.hasValue());
+	ASSERT_NO_FATAL_FAILURE(prepare());
+	attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode("new-horizons:shadowMagic")),
+		MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->addSpellToSpellbook(plague);
+	target->addNewBonus(reduction(50));
+	ASSERT_TRUE(cast(plague, target));
+	const auto afterCast = target->getAvailableHealth();
+	const auto winnerAfterCast = battle()->getOverwhelmingFormulaState(side).winningCastToken;
+	EXPECT_EQ(winnerAfterCast, 0u) << "The plague deals its damage later";
+	newHorizonsPlague::completeActivation(*battle(), *gameHandler->spellEnv, target->unitId());
+	ASSERT_LT(target->getAvailableHealth(), afterCast) << "The plague ticked";
+	EXPECT_EQ(battle()->getOverwhelmingFormulaState(side).winningCastToken, 0u);
+	nextHeroAction();
+	EXPECT_EQ(forecast(SpellID::MAGIC_ARROW, target), rawDamage(SpellID::MAGIC_ARROW) * 65 / 100);
+}
+
+TEST_F(OverwhelmingFormulaTest, TheForecastHasThePenetrationExactlyWhenTheCastHasIt)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare());
+	target->addNewBonus(reduction(50));
+	const auto untouched = battle()->getOverwhelmingFormulaState(side);
+	const auto raw = rawDamage(SpellID::MAGIC_ARROW);
+	const auto first = forecast(SpellID::MAGIC_ARROW, target);
+	EXPECT_EQ(first, raw * 65 / 100);
+	EXPECT_EQ(battle()->getOverwhelmingFormulaState(side), untouched) << "Asking spends nothing";
+	auto before = target->getAvailableHealth();
+	ASSERT_TRUE(cast(SpellID::MAGIC_ARROW, target));
+	EXPECT_EQ(before - target->getAvailableHealth(), first);
+
+	nextHeroAction();
+	const auto second = forecast(SpellID::MAGIC_ARROW, target);
+	EXPECT_EQ(second, rawDamage(SpellID::MAGIC_ARROW) * 50 / 100);
+	before = target->getAvailableHealth();
+	ASSERT_TRUE(cast(SpellID::MAGIC_ARROW, target));
+	EXPECT_EQ(before - target->getAvailableHealth(), second);
 }

@@ -146,6 +146,31 @@ TEST_F(MirrorScalesAndRunicReturnTest, TheRunicReturnIsForecastAsItIsDealt)
 	EXPECT_LT(neighbour->getAvailableHealth(), healthBefore);
 }
 
+// The same arrow aimed at the receiver would do nothing, so the return does nothing either.
+TEST_F(MirrorScalesAndRunicReturnTest, AnImmuneReceiverTakesNoReturn)
+{
+	prepare(SpellID::MAGIC_ARROW, 0);
+	runicBearer(50);
+	const std::vector<std::shared_ptr<Bonus>> immunities{
+		scalesTestBonus(BonusType::LEVEL_SPELL_IMMUNITY, 5),
+		std::make_shared<Bonus>(BonusDuration::PERMANENT, BonusType::SPELL_IMMUNITY, BonusSource::OTHER, 1,
+			BonusSourceID(), BonusSubtypeID(SpellID(SpellID::MAGIC_ARROW))),
+		scalesTestBonus(BonusType::SPELL_GROUNDING, 5)};
+	for(const auto & immunity : immunities)
+	{
+		neighbour->addNewBonus(immunity);
+		const auto bearerHealth = bearer->getAvailableHealth();
+		const auto neighbourHealth = neighbour->getAvailableHealth();
+		ASSERT_TRUE(castAgain(SpellID::MAGIC_ARROW, bearer));
+		EXPECT_LT(bearer->getAvailableHealth(), bearerHealth);
+		EXPECT_EQ(neighbour->getAvailableHealth(), neighbourHealth) << static_cast<int>(immunity->type);
+		neighbour->removeBonus(immunity);
+	}
+	const auto neighbourHealth = neighbour->getAvailableHealth();
+	ASSERT_TRUE(castAgain(SpellID::MAGIC_ARROW, bearer));
+	EXPECT_LT(neighbour->getAvailableHealth(), neighbourHealth) << "Without an immunity it does return";
+}
+
 class MirrorScalesWithoutTheRulesTest : public MirrorScalesAndRunicReturnTest
 {
 protected:

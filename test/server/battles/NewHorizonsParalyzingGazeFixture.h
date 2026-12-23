@@ -90,7 +90,7 @@ protected:
 			const auto choice = std::ranges::find_if(offer, [perk](const auto & entry)
 				{ return entry.selection.skillId == "new-horizons:armorer" && entry.selection.perkId == perk; });
 			if(choice == offer.end()) continue;
-			gameHandler->levelUpHero(hero, offer, std::distance(offer.begin(), choice), seed, false);
+			gameHandler->levelUpHero(hero, offer, std::distance(offer.begin(), choice), seed);
 			ASSERT_TRUE(hero->hasActivePerk("new-horizons:armorer", perk));
 			return;
 		}

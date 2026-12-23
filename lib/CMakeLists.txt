@@ -50,6 +50,7 @@ set(lib_SRCS
 
 	CConfigHandler.cpp
 	CConsoleHandler.cpp
+	CrashLocation.cpp
 	CThreadHelper.cpp
 	ExceptionsCommon.cpp
 	VCMIDirs.cpp
@@ -725,6 +726,7 @@ set(lib_MAIN_SRCS
 	callback/GameRandomizer.cpp
 	callback/GameRandomizerSecondarySkills.cpp
 	callback/GameRandomizerFourOffers.cpp
+	callback/HeroChoicePresentation.cpp
 	callback/HeroPrimaryGrowth.cpp
 	callback/MapInfoCallback.cpp
 	callback/EditorCallback.cpp
@@ -824,6 +826,7 @@ set(lib_MAIN_SRCS
 	entities/hero/NewHorizonsLegacyPerkOffers.h
 	mapObjects/RecruitmentBasketAdmission.cpp
 	mapObjects/RecruitmentBasketAdmission.h
+	entities/hero/HeroChoices.cpp
 	entities/hero/NewHorizonsFourOfferProgression.cpp
 	entities/hero/NewHorizonsFourOfferCandidates.cpp
 	entities/hero/NewHorizonsDefaultHeroRoster.cpp
@@ -977,6 +980,7 @@ set(lib_MAIN_SRCS
 	networkPacks/GovernorResearchPacks.cpp
 	networkPacks/GovernorProjectPacks.cpp
 	networkPacks/ElementalNexusPacks.cpp
+	networkPacks/NeutralArmyPacks.cpp
 	gameState/EstatesPacks.cpp
 	networkPacks/NecropolisSpecialtyPacks.cpp
 	networkPacks/CartStoresPacks.cpp
@@ -1081,6 +1085,7 @@ set(lib_MAIN_SRCS
 	pathfinder/PathfinderFrontier.cpp
 	pathfinder/CaravanRouting.cpp
 	pathfinder/NewHorizonsTravelSafety.cpp
+	pathfinder/NeutralEncounter.cpp
 	pathfinder/NewHorizonsElusive.cpp
 	pathfinder/NodeStorage.cpp
 	pathfinder/PathfinderCache.cpp
@@ -1161,12 +1166,10 @@ set(lib_MAIN_SRCS
 	spells/BattleSpellMechanics.cpp
 	spells/BattleSpellTargetProtection.cpp
 	spells/BattleSpellMirror.cpp
-	spells/BattleSpellRunicReflection.cpp
 	spells/NewHorizonsRunicReflection.cpp
 	spells/MirrorScales.cpp
 	spells/SpellHitNotes.cpp
 	spells/RunicReturn.cpp
-	spells/RunicCreatureCaster.cpp
 	spells/BonusCaster.cpp
 	spells/IncomingSpellDamage.cpp
 	spells/ElementalResistanceRows.cpp
@@ -1424,6 +1427,7 @@ set(lib_HEADERS
 
 	CConfigHandler.h
 	CConsoleHandler.h
+	CrashLocation.h
 	CThreadHelper.h
 	VCMIDirs.h
 )
@@ -1920,6 +1924,7 @@ set(lib_MAIN_HEADERS
 	callback/IGameInfoCallback.h
 	callback/IGameRandomizer.h
 	callback/GameRandomizer.h
+	callback/HeroChoicePresentation.h
 	callback/SkillOfferLayout.h
 	callback/MapInfoCallback.h
 	callback/EditorCallback.h
@@ -2146,7 +2151,9 @@ set(lib_MAIN_HEADERS
 	networkPacks/GovernorResearchPacks.h
 	networkPacks/GovernorProjectPacks.h
 	networkPacks/ElementalNexusPacks.h
+	networkPacks/NeutralArmyPacks.h
 	gameState/EstatesState.h
+	entities/hero/HeroChoices.h
 	entities/hero/NewHorizonsFourOfferProgression.h
 	mapObjects/Quest.h
 	mapObjects/CRewardableObject.h
@@ -2167,6 +2174,7 @@ set(lib_MAIN_HEADERS
 	mapObjects/army/CSimpleArmy.h
 	mapObjects/army/CStackBasicDescriptor.h
 	mapObjects/army/CStackInstance.h
+	mapObjects/army/TroopMorale.h
 
 	mapping/CDrawRoadsOperation.h
 	mapping/CCastleEvent.h
@@ -2229,6 +2237,7 @@ set(lib_MAIN_HEADERS
 	pathfinder/CPathfinder.h
 	pathfinder/CaravanRouting.h
 	pathfinder/NewHorizonsTravelSafety.h
+	pathfinder/NeutralEncounter.h
 	pathfinder/NewHorizonsElusive.h
 	pathfinder/NodeStorage.h
 	pathfinder/PathfinderCache.h
@@ -2407,7 +2416,6 @@ set(lib_MAIN_HEADERS
 	spells/RunicReturn.h
 	spells/ResistanceSample.h
 	spells/SpellBonusProvenance.h
-	spells/RunicCreatureCaster.h
 	spells/ObstacleCasterProxy.h
 	spells/Problem.h
 	spells/ProxyCaster.h
@@ -2546,6 +2554,13 @@ target_include_directories(vcmiMain
 	PUBLIC ${CMAKE_SOURCE_DIR}
 	PUBLIC ${CMAKE_SOURCE_DIR}/include
 )
+
+# Only the factory needs to know: switching the option must not rebuild the tree. A source with its own
+# definitions leaves the unity batches, so keep it out always; otherwise the batches would shift.
+set_property(SOURCE callback/AIFactory.cpp PROPERTY SKIP_UNITY_BUILD_INCLUSION ON)
+if(ENABLE_BRIDGE_AI)
+	set_property(SOURCE callback/AIFactory.cpp APPEND PROPERTY COMPILE_DEFINITIONS ENABLE_BRIDGE_AI)
+endif()
 
 if(MINGW)
 	# Link Windows system libs: WinSock2 (ws2_32) + socket extensions (mswsock) + Debug Help API (dbghelp)

@@ -111,9 +111,22 @@ protected:
 		start(std::move(map));
 	}
 
+	/// What the server stores on a hero when it opens a choice.
+	static void openChoice(CGHeroInstance & hero, QueryID id, HeroChoiceKind kind)
+	{
+		HeroChoice choice;
+		choice.id = id;
+		choice.kind = kind;
+		choice.gained.level = static_cast<int32_t>(hero.level);
+		hero.accessChoices().current = std::move(choice);
+	}
+
 	std::vector<int> answersTo(QueryID query) const
 	{
 		std::vector<int> result;
+		for(const auto * reply : authority.sent<HeroChoiceReply>())
+			if(reply->id == query)
+				result.push_back(reply->option.value_or(-99));
 		for(const auto * reply : authority.sent<QueryReply>())
 			if(reply->qid == query)
 				result.push_back(reply->reply.value_or(-99));
@@ -130,6 +143,21 @@ TEST_F(HorizonsAIController, rejectedReplyIsAnsweredAgainWithTheSafeAnswer)
 	ASSERT_EQ(answersTo(query), std::vector<int>({1}));
 	authority.realize(authority.requests.back(), false);
 	ASSERT_EQ(answersTo(query), std::vector<int>({1, 0}));
+	authority.realize(authority.requests.back(), true);
+	EXPECT_EQ(authority.requests.size(), 2u);
+}
+
+TEST_F(HorizonsAIController, anAnswerRefusedBecauseABattleBeganIsGivenAgainAfterIt)
+{
+	startField();
+	const QueryID covered(7);
+	authority.controller->showBlockingDialog("", {Component(ComponentType::RESOURCE, GameResID(GameResID::GOLD), 500)},
+		covered, 0, true, false, false);
+	authority.controller->playerBlocked(PlayerBlocked::UPCOMING_BATTLE, true);
+	authority.realize(authority.requests.back(), false);
+	EXPECT_EQ(answersTo(covered), std::vector<int>({1})) << "no answer can close it while the battle lasts";
+	authority.controller->battleEnded();
+	EXPECT_EQ(answersTo(covered), std::vector<int>({1, 1})) << "the choice itself was never wrong";
 	authority.realize(authority.requests.back(), true);
 	EXPECT_EQ(authority.requests.size(), 2u);
 }
@@ -227,16 +255,45 @@ TEST_F(HorizonsAIController, masteryOfferThatCannotBeScoredStillGetsALegalAnswer
 	offer.hero = hero->id;
 	offer.player = aiPlayer;
 	offer.sequence = 4;
+	openChoice(*hero, QueryID(12), HeroChoiceKind::MASTERY);
 	authority.controller->heroGotMastery(offer, QueryID(12));
-	const auto replies = authority.sent<HeroMasteryReply>();
+	const auto replies = authority.sent<HeroChoiceReply>();
 	ASSERT_EQ(replies.size(), 1u);
-	EXPECT_EQ(replies.front()->qid, QueryID(12));
-	EXPECT_EQ(replies.front()->sequence, 4u);
-	EXPECT_EQ(replies.front()->choice, 0);
+	EXPECT_EQ(replies.front()->hero, hero->id);
+	EXPECT_EQ(replies.front()->id, QueryID(12));
+	EXPECT_EQ(replies.front()->option, 0);
 	// A refused dedicated reply is repeated with the first choice, a bounded number of times.
 	authority.accepts = [](const CPackForServer &) { return false; };
 	ASSERT_TRUE(authority.settle());
-	EXPECT_EQ(authority.sent<HeroMasteryReply>().size(), 3u);
+	EXPECT_EQ(authority.sent<HeroChoiceReply>().size(), 3u);
+}
+
+TEST_F(HorizonsAIController, aHerosChoiceIsNeverAnsweredDuringABattle)
+{
+	startField();
+	auto * hero = findHeroByOwner(aiPlayer);
+	ASSERT_TRUE(hero);
+	authority.controller->playerBlocked(PlayerBlocked::UPCOMING_BATTLE, true);
+	openChoice(*hero, QueryID(13), HeroChoiceKind::ADVANCEMENT);
+	authority.controller->heroChoicePending(hero);
+	EXPECT_TRUE(authority.requests.empty()) << "the battle covers every other command of this player";
+	authority.controller->battleEnded();
+	EXPECT_EQ(answersTo(QueryID(13)), std::vector<int>({0}));
+	authority.controller->heroChoicePending(hero);
+	EXPECT_EQ(authority.requests.size(), 1u) << "one choice is answered once";
+}
+
+TEST_F(HorizonsAIController, aWaitingChoiceIsMadeBeforeTheTurnIsPlayed)
+{
+	startField();
+	auto * hero = findHeroByOwner(aiPlayer);
+	ASSERT_TRUE(hero);
+	openChoice(*hero, QueryID(14), HeroChoiceKind::ADVANCEMENT);
+	authority.controller->yourTurn(QueryID::NONE);
+	ASSERT_FALSE(authority.requests.empty());
+	const auto * first = dynamic_cast<const HeroChoiceReply *>(authority.requests.front().pack.get());
+	ASSERT_TRUE(first);
+	EXPECT_EQ(first->id, QueryID(14));
 }
 
 TEST_F(HorizonsAIController, garrisonSwapIsOnlySentWhenTheArmiesCanMerge)

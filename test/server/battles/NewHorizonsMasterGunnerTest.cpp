@@ -132,7 +132,7 @@ protected:
 				continue;
 
 			const auto choice = static_cast<size_t>(std::distance(offer.begin(), selected));
-			gameHandler->levelUpHero(hero, offer, choice, seed, false);
+			gameHandler->levelUpHero(hero, offer, choice, seed);
 			ASSERT_TRUE(hero->hasActivePerk(warMachinesSkillId, masterGunnerPerkId));
 			return;
 		}
@@ -145,7 +145,7 @@ protected:
 		const auto skill = warMachines();
 		ASSERT_TRUE(hero->getPerkState().canAdvanceSkillNormally(warMachinesSkillId,
 			hero->getSecSkillLevel(skill)));
-		gameHandler->levelUpHero(hero, skill, false);
+		gameHandler->levelUpHero(hero, skill);
 		ASSERT_EQ(hero->getPerkSkillRank(warMachinesSkillId), MasteryLevel::BASIC);
 
 		if(selectMasterGunner)

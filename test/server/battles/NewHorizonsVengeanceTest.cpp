@@ -290,7 +290,7 @@ TEST_F(NewHorizonsVengeanceTest, BonusExpiresAtRoundEndAndCanBeIssuedAgain)
 	EXPECT_EQ(ally->counterAttacks.total(), 2);
 }
 
-TEST_F(NewHorizonsVengeanceTest, BonusAndSpentCounterSurviveBattleStartRoundTrip)
+TEST_F(NewHorizonsVengeanceTest, BonusSurvivesBattleStartRoundTrip)
 {
 	prepare();
 	auto * ally = addStack(BattleSide::ATTACKER, creatureByName("core:angel"), BattleHex(70), 5);
@@ -309,7 +309,8 @@ TEST_F(NewHorizonsVengeanceTest, BonusAndSpentCounterSurviveBattleStartRoundTrip
 	restoredAlly->localInit(restored.get());
 	EXPECT_TRUE(newHorizonsOffense::hasVengeanceRetaliationBonus(restoredAlly));
 	EXPECT_EQ(restoredAlly->counterAttacks.total(), 2);
-	EXPECT_EQ(restoredAlly->counterAttacks.available(), 1);
+	// Binding a stack to its battle starts the ordinary retaliations afresh, as at the start of a round.
+	EXPECT_EQ(restoredAlly->counterAttacks.available(), 2);
 
 	BattleStart outgoing;
 	outgoing.battleID = BattleID(0);
@@ -327,5 +328,5 @@ TEST_F(NewHorizonsVengeanceTest, BonusAndSpentCounterSurviveBattleStartRoundTrip
 	packetAlly->localInit(incoming.info.get());
 	EXPECT_TRUE(newHorizonsOffense::hasVengeanceRetaliationBonus(packetAlly));
 	EXPECT_EQ(packetAlly->counterAttacks.total(), 2);
-	EXPECT_EQ(packetAlly->counterAttacks.available(), 1);
+	EXPECT_EQ(packetAlly->counterAttacks.available(), 2);
 }

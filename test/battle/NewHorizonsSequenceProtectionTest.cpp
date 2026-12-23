@@ -4,6 +4,7 @@
 #include "../server/battles/HeroCommandFixture.h"
 #include "../../lib/battle/BattleAttackInfo.h"
 #include "../../lib/battle/CPlayerBattleCallback.h"
+#include "../../lib/spells/MagicHitForCast.h"
 #include "../../lib/spells/NewHorizonsRunicReflection.h"
 #include "../../lib/entities/hero/NewHorizonsOrdinaryCreatureSpecialties.h"
 #include "../../lib/bonuses/Bonus.h"
@@ -201,10 +202,10 @@ TEST_F(NewHorizonsSequenceProtectionTest, RunicNativeShareTracksEffectiveFormWit
 {
 	ASSERT_NO_FATAL_FAILURE(prepare(false));
 	EXPECT_EQ(newHorizonsRunicReflection::nativeChance(*target), 40);
-	EXPECT_EQ(target->magicResistance(), 40);
+	EXPECT_EQ(resistance::shownMagicResistance(*battle(), *target), std::optional<int32_t>(3500));
 	auto * dwarf = addStack(BattleSide::DEFENDER, creatureByName("core:dwarf"), BattleHex(7, 6), 10);
 	EXPECT_EQ(newHorizonsRunicReflection::nativeChance(*dwarf), 20);
-	EXPECT_EQ(dwarf->magicResistance(), 20);
+	EXPECT_EQ(resistance::shownMagicResistance(*battle(), *dwarf), std::optional<int32_t>(2500));
 	const auto runicRows = [&]()
 	{
 		return std::ranges::count_if(defenderSideHero->getExportedBonusList(), [this](const auto & bonus)
@@ -224,7 +225,7 @@ TEST_F(NewHorizonsSequenceProtectionTest, RunicNativeShareTracksEffectiveFormWit
 	}
 	target->beginBattleForm(creatureByName("core:pikeman"), 2);
 	EXPECT_EQ(newHorizonsRunicReflection::nativeChance(*target), 0);
-	EXPECT_EQ(target->magicResistance(), 0);
+	EXPECT_EQ(resistance::shownMagicResistance(*battle(), *target), std::optional<int32_t>(0));
 	target->endBattleForm();
 	EXPECT_EQ(newHorizonsRunicReflection::nativeChance(*target), 40);
 	auto * borrowed = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(8, 6), 10);

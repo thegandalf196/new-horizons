@@ -226,7 +226,7 @@ TEST_F(NewHorizonsMagicDescriptionTest, ImplosionKeepsSixDecimalFormattingAndSch
 		"displacement causes no retaliation.\n\nNo School Rank: 100% of normal damage from Spell Power.");
 }
 
-TEST_F(NewHorizonsMagicDescriptionTest, FocusReadoutDescribesHardChargesAndNativeRangedEnhancementWithoutPowerScaling)
+TEST_F(NewHorizonsMagicDescriptionTest, FocusReadoutDescribesTheMagicShotsOfTheRankWithoutPowerScaling)
 {
 	const auto * focus = descriptionSpell("new-horizons:focusMagic");
 	std::string first;
@@ -235,9 +235,9 @@ TEST_F(NewHorizonsMagicDescriptionTest, FocusReadoutDescribesHardChargesAndNativ
 		hero.setPrimarySkill(PrimarySkill::SPELL_POWER, power, ChangeValueMode::ABSOLUTE);
 		rank(focus, 1, 1);
 		const auto readout = describe(focus);
-		EXPECT_NE(readout.find("3 hard ranged-strike charges"), std::string::npos);
-		EXPECT_NE(readout.find("native shooters gain +20% ranged damage"), std::string::npos);
-		EXPECT_NE(readout.find("Ammo Cart cannot replenish"), std::string::npos);
+		EXPECT_NE(readout.find("+3 ordinary ammo (Ammo Cart refills)"), std::string::npos);
+		EXPECT_NE(readout.find("+6 Ranged Attack"), std::string::npos);
+		EXPECT_NE(readout.find("upgrades it to Superior Magic Shot"), std::string::npos);
 		EXPECT_EQ(readout.find("each mark"), std::string::npos);
 		if(first.empty()) first = readout;
 		else EXPECT_EQ(readout, first);
@@ -312,7 +312,7 @@ TEST_F(NewHorizonsMagicDescriptionTest, LivingArmorUsesCapturedPoolAndLifetimeAn
 	ASSERT_EQ(hero.getEffectPower(spell), 80);
 	ASSERT_EQ(hero.getEffectPowerDivisor(spell), 1);
 	ASSERT_EQ(newHorizonsMagic::spellPowerCoefficientBasisPoints(callback.rules, &hero, spell->getId()), 12650);
-	EXPECT_NE(describe(spell).find("Current pool: 141 HP. Lifetime: 3 rounds"), std::string::npos);
+	EXPECT_NE(describe(spell).find("Current pool: 282 HP. Lifetime: 3 rounds"), std::string::npos);
 	auto & profile = callback.rules["spells"]["new-horizons:summonLivingArmor"]["livingArmor"];
 	profile["baseHitPoints"].Integer() = 7;
 	profile["spellPowerCoefficient"].Integer() = 2;
@@ -321,11 +321,11 @@ TEST_F(NewHorizonsMagicDescriptionTest, LivingArmorUsesCapturedPoolAndLifetimeAn
 	{
 		const auto actualReadout = describe(spell);
 		SCOPED_TRACE(actualReadout);
-		EXPECT_NE(actualReadout.find("Current pool: 209 HP. Lifetime: 5 rounds"), std::string::npos);
+		EXPECT_NE(actualReadout.find("Current pool: 418 HP. Lifetime: 5 rounds"), std::string::npos);
 	}
 	EXPECT_NE(describe(spell).find("Extend Spell, Spellbinder and Wisdom duration modifiers"), std::string::npos);
 	profile["spellPowerCoefficient"].Integer() = 0;
-	EXPECT_NE(describe(spell).find("Current pool: 7 HP"), std::string::npos);
+	EXPECT_NE(describe(spell).find("Current pool: 14 HP"), std::string::npos);
 	callback.rules["spells"]["new-horizons:summonLivingArmor"].Struct().erase("livingArmor");
 	EXPECT_EQ(describe(spell), spell->getDescriptionTranslated(0) + spellcraftSuffix);
 }

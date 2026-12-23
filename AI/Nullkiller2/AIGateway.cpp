@@ -545,8 +545,7 @@ void AIGateway::requestRealized(PackageApplied * pa)
 
 	// Every reply pack that answers a registered query must release it here, or waitTillFree never returns.
 	if(pa->packType == CTypeList::getInstance().getTypeID<QueryReply>(nullptr)
-		|| pa->packType == CTypeList::getInstance().getTypeID<HeroMasteryReply>(nullptr)
-		|| pa->packType == CTypeList::getInstance().getTypeID<HeroCommandEnhancementReply>(nullptr))
+		|| pa->packType == CTypeList::getInstance().getTypeID<HeroChoiceReply>(nullptr))
 		status.receivedAnswerConfirmation(pa->requestID, pa->result);
 	routeActorObservation.requestRealized(*pa, status.getQueriesCount() > 0);
 }
@@ -585,6 +584,20 @@ void AIGateway::battleEnded()
 	LOG_TRACE(logAi);
 	assert(status.getBattle() == ENDING_BATTLE);
 	status.setBattle(NO_BATTLE);
+	decideHeroChoices();
+}
+
+void AIGateway::heroChoicePending(const CGHeroInstance * hero)
+{
+	// The heroes are looked through again after the battle and when the turn starts.
+	if(status.getBattle() == NO_BATTLE)
+		heroChoices.ask(*this, *hero);
+}
+
+void AIGateway::decideHeroChoices()
+{
+	for(const auto * hero : cc->getHeroesInfo())
+		heroChoicePending(hero);
 }
 
 void AIGateway::beforeObjectPropertyChanged(const SetObjectProperty * sop)
@@ -686,6 +699,7 @@ void AIGateway::yourTurn(QueryID queryID)
 	status.addQuery(queryID, "YourTurn");
 	executeActionAsync("yourTurn", [this, queryID](){ answerQuery(queryID, 0); });
 	status.startedTurn();
+	decideHeroChoices();
 
 	nullkiller->makingTurnInterruption.reset();
 
@@ -1922,10 +1936,8 @@ void AIGateway::requestSent(const CPackForServer * pack, int requestID)
 	{
 		status.attemptedAnsweringQuery(reply->qid, requestID);
 	}
-	if(auto reply = dynamic_cast<const HeroMasteryReply *>(pack))
-		status.attemptedAnsweringQuery(reply->qid, requestID);
-	if(auto reply = dynamic_cast<const HeroCommandEnhancementReply *>(pack))
-		status.attemptedAnsweringQuery(reply->qid, requestID);
+	if(auto reply = dynamic_cast<const HeroChoiceReply *>(pack))
+		status.attemptedAnsweringQuery(reply->id, requestID);
 }
 
 std::string AIGateway::getBattleAIName() const

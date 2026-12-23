@@ -22,6 +22,7 @@
 #include "../gui/TextAlignment.h"
 #include "../gui/Shortcut.h"
 #include "../gui/WindowHandler.h"
+#include "../widgets/HeroChoiceMarker.h"
 #include "../widgets/Images.h"
 #include "../widgets/MiscWidgets.h"
 #include "../widgets/CComponent.h"
@@ -430,6 +431,7 @@ void CHeroWindow::createHeroControls(const CGHeroInstance * hero)
 			WikiWindow::Style::BROWN,
 			WikiEntryKey{WikiCategory::HERO, curHero->getHeroType()->getJsonKey()});
 	});
+	choiceMarker = std::make_shared<HeroChoiceMarker>(hero, Rect(19, 19, 58, 64));
 }
 
 void CHeroWindow::createHeroSkillSlots(const CGHeroInstance * hero)

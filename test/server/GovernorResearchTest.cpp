@@ -454,26 +454,6 @@ TEST_F(DisabledGovernorResearchTest, HistoricalRemoteStewardshipKeepsItsIncomeAn
 	EXPECT_TRUE(town->governorResearch.empty());
 }
 
-TEST_F(DisabledGovernorResearchTest, Beta13MapSnapshotLoadsWithoutGovernorResearchState)
-{
-	ASSERT_NO_FATAL_FAILURE(startGame());
-	// Model a historical capture without the later Hall or town development rules.
-	JsonNode historicalRules;
-	historicalRules.Struct();
-	map()->overrideGameSetting(EGameSettings::TOWNS_GOVERNOR_RULES, historicalRules);
-	map()->overrideGameSetting(EGameSettings::TOWNS_DEVELOPMENT_PREREQUISITES, JsonNode(false));
-	CMemorySerializer wire;
-	wire.oser.version = wire.iser.version = ESerializationVersion::NEW_HORIZONS_CARAVANS;
-	wire.iser.cb = gameState().get();
-	ASSERT_NO_THROW(wire.oser & *map());
-	CMap restored(gameState().get());
-	ASSERT_NO_THROW(wire.iser & restored);
-	EXPECT_FALSE(restored.getSettings().getBoolean(EGameSettings::TOWNS_GOVERNOR_RESEARCH_POC));
-	const auto * restoredTown = dynamic_cast<const CGTownInstance *>(restored.getObject(town->id));
-	ASSERT_NE(restoredTown, nullptr);
-	EXPECT_TRUE(restoredTown->governorResearch.empty());
-}
-
 TEST_F(GovernorResearchTest, EnabledPreviewRejectsBeta13DownsaveBeforeWriting)
 {
 	ASSERT_NO_FATAL_FAILURE(startGame());

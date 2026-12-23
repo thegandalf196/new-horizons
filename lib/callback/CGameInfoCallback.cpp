@@ -268,7 +268,7 @@ void CGameInfoCallback::getThievesGuildInfo(SThievesGuildInfo & thi, const CGObj
 		int taverns = playerState.valOfBonuses(BonusType::THIEVES_GUILD_ACCESS);
 		for(const auto * ownedTown : playerState.getTowns())
 			if(ownedTown && ownedTown->hasBuilt(BuildingID::TAVERN))
-				if(const auto specialty = newHorizonsTowns::specialization(*ownedTown);
+				if(const auto specialty = newHorizonsTowns::specializationRule(*ownedTown);
 					specialty && specialty->thievesGuildCount > 0)
 					taverns += specialty->thievesGuildCount;
 		gameState().obtainPlayersStats(thi, taverns);

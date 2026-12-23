@@ -29,6 +29,10 @@ A directory containing only `nhSaveParity`, `config` and `Mods` does not qualify
 otherwise the ordinary installed/XDG data paths apply. Merely changing the working
 directory does not select a profile or supply missing original resources.
 
+Set `NH_ISOLATED_PROFILE_ROOT` to the absolute path of that separate profile. Both
+tools refuse to run without it, because loading the engine writes settings and
+caches. See [Running tests](../../docs/developers/Testing.md).
+
 ## Compare
 
 Invoke the built executable by its absolute path, using three trusted save paths:

@@ -88,7 +88,7 @@ class WindowsLauncherLookSourceTest(unittest.TestCase):
             with self.subTest(color=name):
                 self.assertIn(css + palette[name], linux)
         launcher = (WINDOWS / 'Player-Launcher.ps1').read_text()
-        # Both draw the title over the package's text-free release artwork.
+        # Both draw the title over the package's untitled release artwork.
         for text in ("'NEW HORIZONS'", "'VERSION TRACK'", "'launcher-banner.jpg'", "'New Horizons release artwork'"):
             self.assertIn(text, launcher)
         self.assertIn("'launcher-banner.jpg'", (ROOT / 'tools/linux/PortableReleaseLauncher.py').read_text())
@@ -149,6 +149,12 @@ class WindowsLauncherLookSourceTest(unittest.TestCase):
         # Test doubles without a status dot still work.
         self.assertIn("if (-not $View.PSObject.Properties['Dot'] -or $null -eq $View.Dot) { return }",
                       functions_['Set-NHPlayerTone'])
+
+    def test_every_gradient_mirrors_past_its_edge(self):
+        # A plain gradient brush repeats its first color at the far edge: a dark line over the artwork.
+        self.assertIn('$brush.WrapMode = [Drawing.Drawing2D.WrapMode]::TileFlipXY', self.look['New-NHGradient'])
+        brushes = sum(path.read_text().count('Drawing2D.LinearGradientBrush(') for path in WINDOWS.glob('*.ps1'))
+        self.assertEqual(brushes, 1, 'Create gradient brushes with New-NHGradient')
 
     def test_track_list_and_notes_scroll_bars_use_the_dark_theme(self):
         theme = self.look['Set-NHControlTheme']

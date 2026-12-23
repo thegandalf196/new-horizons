@@ -72,7 +72,7 @@ protected:
 				if(offers[choice].selection.skillId == "new-horizons:command"
 					&& offers[choice].selection.perkId == perk)
 				{
-					gameHandler->levelUpHero(attackerSideHero, offers, choice, seed, false);
+					gameHandler->levelUpHero(attackerSideHero, offers, choice, seed);
 					ASSERT_TRUE(attackerSideHero->hasActivePerk("new-horizons:command", perk));
 					return;
 				}
@@ -108,7 +108,7 @@ protected:
 					for(size_t choice = 0; choice < offers.size(); ++choice)
 						if(offers[choice].selection.perkId == step.first)
 						{
-							gameHandler->levelUpHero(attackerSideHero, offers, choice, seed, false);
+							gameHandler->levelUpHero(attackerSideHero, offers, choice, seed);
 							found = true;
 							break;
 						}

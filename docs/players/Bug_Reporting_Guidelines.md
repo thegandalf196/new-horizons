@@ -25,6 +25,23 @@ silently shorten the report. Review the public draft before submitting it.
 An unexpected-exit report uses the same review and consent steps. An unexpected
 exit alone does not establish the cause of a crash.
 
+## Detailed log
+
+The game leaves its most detailed log lines out, because writing them slows the
+computer players' turns. If you are asked to reproduce a bug with a detailed
+log, close the game, add this to `settings.json` in the configuration folder,
+and play until the bug happens:
+
+```json
+"logging" : { "loggers" : [
+	{ "domain" : "global", "level" : "trace" },
+	{ "domain" : "ai", "level" : "trace" }
+] }
+```
+
+The `global` line brings back the record of every command the game carries out,
+the `ai` line every step the computer players take. Remove the block afterwards.
+
 ## Useful evidence
 
 A small map or save with precise reproduction steps is especially helpful.

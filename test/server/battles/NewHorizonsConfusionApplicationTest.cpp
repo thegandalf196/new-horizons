@@ -82,6 +82,8 @@ protected:
 			throw std::runtime_error("Registered Confusion profile is missing");
 		if(!useShippedRegistration)
 			magic["spells"][CONFUSION]["active"].Bool() = privateActive;
+		for(auto & chance : magic["morale"]["badChance"].Vector())
+			chance.Integer() = 100;
 		newHorizonsMagic::validateRules(magic);
 		map->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, std::move(magic));
 		if(!useShippedRegistration && !privateActive)
@@ -107,10 +109,6 @@ protected:
 		map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS, std::move(perks));
 		if(!useCommands)
 			captureLegacyPerkOfferPolicy(*map); // The final local override replaced the legacy offer policy.
-		JsonNode badChance;
-		for(int i = 0; i < 10; ++i) badChance.Vector().emplace_back(100);
-		map->overrideGameSetting(EGameSettings::COMBAT_BAD_MORALE_CHANCE, badChance);
-		map->overrideGameSetting(EGameSettings::COMBAT_MORALE_DICE_SIZE, JsonNode(100));
 	}
 
 	void acquirePerk(CGHeroInstance * hero, const std::string & skill, const std::string & perk)
@@ -124,7 +122,7 @@ protected:
 			for(size_t i = 0; i < offer.size(); ++i)
 				if(offer[i].selection.skillId == skill && offer[i].selection.perkId == perk)
 				{
-					gameHandler->levelUpHero(hero, offer, i, seed, false);
+					gameHandler->levelUpHero(hero, offer, i, seed);
 					ASSERT_TRUE(hero->hasActivePerk(skill, perk));
 					return;
 				}

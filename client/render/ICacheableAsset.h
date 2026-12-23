@@ -17,7 +17,8 @@ public:
 
 	/// Frees whatever the asset can build again on demand. Called when a cache drops the asset
 	/// while another owner still holds it - without this, evicting only releases a pointer.
-	/// Rendering thread only.
+	/// Rendering thread only, and only while holding the lock the asset's users hold (the interface
+	/// mutex): the other owner may be reading the asset from the network thread at that moment.
 	virtual void releaseMemory() {}
 
 	virtual ~ICacheableAsset() = default;

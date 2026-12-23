@@ -62,7 +62,8 @@ enum class ObjProperty : int8_t
 	NEW_HORIZONS_COMPANY_DEFENSE_OWNER,
 	NEW_HORIZONS_COMPANY_DEFENSE_SLOT,
 	NEW_HORIZONS_BATTLE_TESTED_POWER,
-	NEW_HORIZONS_TOWN_SPEC_VISIT_WEEK
+	NEW_HORIZONS_TOWN_SPEC_VISIT_WEEK,
+	NEW_HORIZONS_ARMY_INSPECTED // the player who has now seen a neutral army's exact numbers
 };
 
 class NumericID : public StaticIdentifier<NumericID>

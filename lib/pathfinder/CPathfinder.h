@@ -91,6 +91,11 @@ class DLL_LINKAGE CPathfinderHelper : boost::noncopyable
 
 	const IGameInfoCallback & gameInfo;
 	const PathfinderRuleSnapshot ruleSnapshot;
+	const CGPathNode * expandedNode = nullptr;
+	mutable std::optional<NeighbourTilesVector> expandedNeighbours;
+	enum class Guarded : uint8_t { UNKNOWN, NO, YES };
+	mutable std::vector<Guarded> guardedTiles;
+	void findNeighbourTiles(NeighbourTilesVector & result, const PathNodeInfo & source) const;
 	std::optional<newHorizonsTravel::Plan> planWaterLanding(const int3 & source, int movement) const;
 	std::optional<newHorizonsTravel::Plan> planAirLanding(const int3 & source, int movement, bool ordinary) const;
 public:
@@ -134,6 +139,12 @@ public:
 	bool canMoveBetween(const int3 & a, const int3 & b) const; //checks only for visitable objects that may make moving between tiles impossible, not other conditions (like tiles itself accessibility)
 
 	void calculateNeighbourTiles(NeighbourTilesVector & result, const PathNodeInfo & source) const;
+	/// Every layer asks for the neighbours of the node being expanded. Between these two calls they are worked out once.
+	void beginExpansion(const CGPathNode * node);
+	void endExpansion();
+	/// Whether a monster this hero does not ignore guards the tile. The map stays as it is during a search,
+	/// so each tile is looked at once.
+	bool isTileGuarded(const int3 & tile) const;
 	TeleporterTilesVector getTeleportExits(const PathNodeInfo & source) const;
 
 	void getNeighbours(

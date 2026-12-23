@@ -156,6 +156,73 @@ TEST_F(CaravanTest, PropagatedAlignmentMixUsesDepartingAndArrivingGraph)
 	EXPECT_EQ(target->valOfBonuses(BonusType::MORALE), arrivedMorale);
 }
 
+namespace
+{
+struct GarrisonMorale
+{
+	int troops = 0;  ///< of one or several alignments
+	int undead = 0;  ///< the debuff, 0 without it
+	int bonuses = 0; ///< how many the town has from its troops
+};
+
+GarrisonMorale garrisonMorale(const CGTownInstance & town)
+{
+	GarrisonMorale result;
+	for(const auto & bonus : town.getExportedBonusList())
+		if(bonus->source == BonusSource::ARMY && bonus->type == BonusType::MORALE)
+		{
+			(bonus->sid == BonusSourceID(BonusCustomSource::undeadMoraleDebuff) ? result.undead : result.troops) += bonus->val;
+			++result.bonuses;
+		}
+	return result;
+}
+
+void expectMorale(const CGTownInstance & town, int troops, int undead)
+{
+	const auto morale = garrisonMorale(town);
+	EXPECT_EQ(morale.troops, troops);
+	EXPECT_EQ(morale.undead, undead);
+	EXPECT_EQ(morale.bonuses, undead ? 2 : 1);
+}
+}
+
+TEST_F(CaravanTest, TwoCaravansEmptyAnUndeadGarrisonAndKeepItsMoraleRight)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare());
+	const CreatureID skeleton(CreatureID::decode("core:skeleton"));
+	origin->clearSlots();
+	origin->setCreature(SlotID(0), skeleton, 5);
+	expectMorale(*origin, 1, -1);
+	auto order = transfer();
+	order.transfers = {{SlotID(0), skeleton, 2}};
+	ASSERT_TRUE(handler->handleCaravanCommand(order));
+	expectMorale(*origin, 1, -1);
+	order = transfer();
+	order.transfers = {{SlotID(0), skeleton, 3}};
+	ASSERT_TRUE(handler->handleCaravanCommand(order));
+	EXPECT_TRUE(origin->Slots().empty());
+	EXPECT_EQ(garrisonMorale(*origin).undead, 0);
+	EXPECT_EQ(garrisonMorale(*origin).bonuses, 1);
+	advanceUntilDelivered();
+	EXPECT_EQ(troopCount(*target, skeleton), 5);
+	expectMorale(*target, 1, -1);
+}
+
+TEST_F(CaravanTest, TroopsJoiningAnUndeadGarrisonAfterACaravanLeaveTheUndeadDebuffAlone)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare());
+	const CreatureID skeleton(CreatureID::decode("core:skeleton"));
+	origin->clearSlots();
+	origin->setCreature(SlotID(0), skeleton, 5);
+	auto order = transfer();
+	order.transfers = {{SlotID(0), skeleton, 2}};
+	ASSERT_TRUE(handler->handleCaravanCommand(order));
+	origin->setCreature(SlotID(1), archer, 1);
+	expectMorale(*origin, 0, -1);
+	origin->eraseStack(SlotID(0));
+	expectMorale(*origin, 1, 0);
+}
+
 TEST_F(CaravanTest, ExperienceOverflowRejectsDeliveryBeforeAnyCargoOrArmyChange)
 {
 	stackExperience = true;

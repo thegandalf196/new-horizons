@@ -40,7 +40,7 @@ Charge! rewards troops that advance far enough before making a melee attack. Foc
 
 And every ordinary Order competes with your spellcasting for that round. Sometimes saving Mana is sensible. Sometimes the spell is worth far more than the command you’d otherwise issue. That does not mean Might Heroes only use orders while Magic Heroes only use spells. No, the Knight keeps his spellbook, and the Wizard can give orders (I wrote this, and immediately thought to myself ‘this reads too much like AI’, but I liked the contrast, and the imagery it provoked in me, so I kept it).
 
-Their specializations make the choice different. Might heroes can develop Warfare, which increases the contribution their attributes make to Orders. Magic heroes can develop Wisdom, which reduces ordinary spell costs and supports their magical endurance. Both can learn Authority to improve their army’s effective Leadership.
+Their specializations make the choice different. Might heroes can develop Warfare, which increases the contribution their attributes make to Orders. Magic heroes can develop Wisdom, which reduces ordinary spell costs and supports their magical endurance. Both can learn Authority to improve their army’s Leadership.
 
 ### Primary skills -> Attributes
 
@@ -78,7 +78,7 @@ An angel should remain an extraordinary thing to have at your side.
 
 Current development restores Leadership while leaving all seven army slots unrestricted. Heroes may recruit and command enormous stacks. Creatures within capacity deal full damage; additional creatures keep adding damage with square-root diminishing returns. Every creature retains its full HP, and Leadership does not reduce adventure Movement.
 
-Authority improves effective Leadership, Necromancy lowers Skeleton Requirements, Discipline governs Morale, and Warfare strengthens battlefield Orders. Persistent Command slot unlocks and repeating enhancements are retired.
+Authority increases Leadership, Necromancy lowers Skeleton Requirements, Discipline governs Morale, and Warfare strengthens battlefield Orders. Persistent Command slot unlocks and repeating enhancements are retired.
 
 The early battles in Heroes already give me reasons to count carefully. I’d like to carry that attention further into the game, through armies whose size leaves room for their character.
 

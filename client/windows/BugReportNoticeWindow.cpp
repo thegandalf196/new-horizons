@@ -7,20 +7,20 @@
 #include "../widgets/Images.h"
 #include "../widgets/TextControls.h"
 
-BugReportNoticeWindow::BugReportNoticeWindow(const std::string & message)
+BugReportNoticeWindow::BugReportNoticeWindow(const std::string & message, const std::string & title, int height)
 	: CWindowObject(0)
 {
 	pos.w = 620;
-	pos.h = 250;
+	pos.h = height;
 	updateShadow();
 	center();
 	OBJECT_CONSTRUCTION;
 	texture = std::make_shared<CFilledTexture>(ImagePath::builtin("DiBoxBck"), Rect(0, 0, pos.w, pos.h));
 	controls.push_back(std::make_shared<CLabel>(310, 28, FONT_BIG,
-		ETextAlignment::CENTER, Colors::YELLOW, "Diagnostic attachment saved"));
-	controls.push_back(std::make_shared<CMultiLineLabel>(Rect(28, 55, 564, 140),
+		ETextAlignment::CENTER, Colors::YELLOW, title));
+	controls.push_back(std::make_shared<CMultiLineLabel>(Rect(28, 55, 564, height - 110),
 		FONT_SMALL, ETextAlignment::TOPLEFT, Colors::WHITE, message));
-	auto closeButton = std::make_shared<CButton>(Point(270, 202), AnimationPath::builtin("settingsWindow/button80"),
+	auto closeButton = std::make_shared<CButton>(Point(270, height - 48), AnimationPath::builtin("settingsWindow/button80"),
 		CButton::tooltip("Back"), [this] { close(); }, EShortcut::GLOBAL_RETURN);
 	closeButton->setTextOverlay("Back", FONT_SMALL, Colors::WHITE);
 	controls.push_back(closeButton);

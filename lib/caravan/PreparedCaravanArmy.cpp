@@ -7,6 +7,7 @@
 #include "../bonuses/PreparedBonusGraphFinalization.h"
 #include "../bonuses/ProjectedBonusGraph.h"
 #include "../mapObjects/CGTownInstance.h"
+#include "../mapObjects/army/TroopMorale.h"
 #include "../entities/faction/CTownHandler.h"
 #include "../GameLibrary.h"
 #include "../gameState/CGameState.h"
@@ -113,11 +114,12 @@ struct PreparedCaravanArmy::Data
 			if(mixable) count -= mixable - 1;
 		}
 		std::shared_ptr<Bonus> oldMorale, oldUndead;
+		const auto troopMorale = troopMoraleSelector();
 		for(const auto & bonus : graph.values(town).exported)
 		{
 			if(bonus->source != BonusSource::ARMY) continue;
 			if(bonus->sid == BonusSourceID(BonusCustomSource::undeadMoraleDebuff)) oldUndead = bonus;
-			if(!oldMorale && bonus->type == BonusType::MORALE) oldMorale = bonus;
+			if(!oldMorale && troopMorale(bonus.get())) oldMorale = bonus;
 		}
 		auto morale = oldMorale ? std::make_shared<Bonus>(*oldMorale) :
 			std::make_shared<Bonus>(BonusDuration::PERMANENT, BonusType::MORALE, BonusSource::ARMY, 0, BonusSourceID());

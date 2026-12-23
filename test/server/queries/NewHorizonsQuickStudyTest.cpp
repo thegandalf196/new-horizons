@@ -75,15 +75,6 @@ public:
 	}
 };
 
-struct PrefixProbe
-{
-	using Version = ESerializationVersion;
-	bool saving = true;
-	size_t fields = 0;
-	bool hasFeature(Version feature) const { return feature <= Version::NEW_HORIZONS_OPTIONAL_QUICK_STUDY; }
-	template<class T> PrefixProbe & operator&(T &) { ++fields; return *this; }
-};
-
 struct ExpectedOffer
 {
 	std::vector<SecondarySkill> skills;
@@ -94,7 +85,8 @@ struct ExpectedOffer
 ExpectedOffer prepareExpectedOffer(GameRandomizer & randomizer, const CGHeroInstance * hero)
 {
 	ExpectedOffer result;
-	result.skills = randomizer.rollSecondarySkills(hero);
+	randomizer.withHeroOfferSeed(hero, randomizer.drawHeroOfferSeed(hero),
+		[&]() { result.skills = randomizer.rollSecondarySkills(hero); });
 	const auto & perkState = hero->getPerkState();
 	if(!newHorizonsHeroes::usesPerkRules(perkState.getRules()))
 		return result;
@@ -109,11 +101,7 @@ ExpectedOffer prepareExpectedOffer(GameRandomizer & randomizer, const CGHeroInst
 	if(result.skills.size() > maxSkillChoices)
 		result.skills.resize(maxSkillChoices);
 
-	result.perkOfferSeed = static_cast<uint32_t>(randomizer.getDefault().nextInt());
-	result.perks = perkState.prepareOffer([hero](const std::string & skillId)
-	{
-		return hero->getPerkSkillRank(skillId);
-	}, static_cast<uint64_t>(result.perkOfferSeed), hero->getPerkOfferWeightContext());
+	// Perks wait for the chosen rank, so a level draws no perk seed.
 	return result;
 }
 
@@ -209,10 +197,10 @@ protected:
 
 	void expectLevelUp(int reachedLevel, bool expectReroll)
 	{
+		const auto owner = hero->getOwner();
+		gameHandler->onAdvInterfaceReady(owner); // Would apply a level that is already earned.
 		hero->level = reachedLevel - 1;
 		hero->setExperience(LIBRARY->heroh->reqExp(reachedLevel), ChangeValueMode::ABSOLUTE);
-		const auto owner = hero->getOwner();
-		gameHandler->onAdvInterfaceReady(owner);
 
 		CMemorySerializer randomizerSnapshot;
 		randomizerSnapshot.oser & *gameHandler->randomizer;
@@ -222,9 +210,8 @@ protected:
 		auto expectedOffer = prepareExpectedOffer(expectedRandomizer, hero);
 		(void)expectReroll; // Connoisseur never redraws automatically.
 
-		gameHandler->levelUpHero(hero);
-		const auto query = std::dynamic_pointer_cast<CHeroLevelUpDialogQuery>(
-			gameHandler->queries->topQuery(owner));
+		gameHandler->expGiven(hero);
+		const auto query = openLevelUp();
 		ASSERT_NE(query, nullptr);
 		EXPECT_EQ(query->hlu.primaryGains, expectedPrimaryGains);
 		EXPECT_EQ(query->hlu.skills, expectedOffer.skills);
@@ -232,17 +219,40 @@ protected:
 		EXPECT_EQ(query->hlu.perkOfferSeed, expectedOffer.perkOfferSeed);
 		EXPECT_EQ(hero->level, reachedLevel);
 
-		// Re-exposure must not spend another draw. The same authoritative offer is
-		// passed through the level-up callback used by both human UI and AI.
-		query->onExposure(query);
+		// Asking again must not spend another draw.
+		gameHandler->resumeHeroProgression(owner);
+		EXPECT_EQ(openLevelUp()->hlu.skills, query->hlu.skills);
 		EXPECT_EQ(gameHandler->randomizer->rollSecondarySkills(hero),
 			expectedRandomizer.rollSecondarySkills(hero));
 		EXPECT_EQ(gameHandler->randomizer->getDefault().nextInt(),
 			expectedRandomizer.getDefault().nextInt());
 
 		ASSERT_FALSE(query->hlu.skills.empty());
-		ASSERT_TRUE(gameHandler->queryReply(query->queryID, 0, owner));
-		ASSERT_TRUE(finishGrantedTier(query->hlu.skills.front()));
+		// Another Skill than Learning, whose next rank could make a redraw available.
+		const auto & offered = query->hlu.skills;
+		const auto chosen = std::ranges::find_if(offered, [](SecondarySkill skill)
+			{ return SecondarySkill::encode(skill.getNum()) != LEARNING_SKILL; });
+		ASSERT_NE(chosen, offered.end());
+		const auto skill = *chosen;
+		ASSERT_TRUE(answerChoice(*gameHandler, query, static_cast<int32_t>(chosen - offered.begin())));
+		ASSERT_TRUE(finishGrantedTier(skill));
+	}
+
+	/// The open Skill or perk choice of the hero as it is now.
+	std::shared_ptr<OpenHeroChoice> openLevelUp() const { return ::openLevelUp(*gameHandler, hero->getOwner()); }
+	std::set<SecondarySkill> rerollCandidates() const
+	{
+		return newHorizonsLevelUp::rerollCandidates(*gameHandler, *hero, newHorizonsLevelUp::currentOffer(*hero), 0);
+	}
+	HeroChoice & stored() { return hero->accessChoices().current.value(); }
+	bool answer(QueryID id, int32_t option)
+	{
+		HeroChoiceReply reply;
+		reply.player = hero->getOwner();
+		reply.hero = hero->id;
+		reply.id = id;
+		reply.option = option;
+		return gameHandler->heroChoiceReply(reply);
 	}
 
 	void enableOptionalPolicy(int = 1)
@@ -252,18 +262,18 @@ protected:
 		const_cast<newHorizonsHeroes::PerkState &>(hero->getPerkState()).replaceRules(std::move(rules));
 	}
 
-	std::shared_ptr<CHeroLevelUpDialogQuery> openOptionalOffer(int level)
+	std::shared_ptr<OpenHeroChoice> openOptionalOffer(int level)
 	{
 		hero->level = level - 1;
 		hero->setExperience(LIBRARY->heroh->reqExp(level), ChangeValueMode::ABSOLUTE);
 		gameHandler->onAdvInterfaceReady(hero->getOwner());
-		gameHandler->levelUpHero(hero);
-		return std::dynamic_pointer_cast<CHeroLevelUpDialogQuery>(gameHandler->queries->topQuery(hero->getOwner()));
+		gameHandler->expGiven(hero);
+		return openLevelUp();
 	}
 
 	bool acquireProdigyFromCurrentOffer()
 	{
-		const auto query = std::dynamic_pointer_cast<CHeroLevelUpDialogQuery>(gameHandler->queries->topQuery(hero->getOwner()));
+		const auto query = openLevelUp();
 		if(!query)
 			return false;
 		for(uint64_t seed = 0; seed < perkTestSetup::seedLimit(hero->getPerkState(), 10000); ++seed)
@@ -273,9 +283,9 @@ protected:
 			for(size_t i = 0; i < offer.size(); ++i)
 				if(offer[i].selection.perkId == "new-horizons:learning.prodigy")
 				{
-					query->hlu.perks = offer;
-					query->hlu.perkOfferSeed = seed;
-					return gameHandler->queryReply(query->queryID, static_cast<int32_t>(query->hlu.skills.size() + i), hero->getOwner());
+					stored().perks = offer;
+					stored().perkOfferSeed = seed;
+					return answerChoice(*gameHandler, query, static_cast<int32_t>(query->hlu.skills.size() + i));
 				}
 		}
 		return false;
@@ -283,30 +293,35 @@ protected:
 
 	bool finishGrantedTier(SecondarySkill skill)
 	{
-		const auto query = std::dynamic_pointer_cast<CHeroLevelUpDialogQuery>(gameHandler->queries->topQuery(hero->getOwner()));
+		const auto query = openLevelUp();
 		if(!query || !query->hlu.skills.empty() || query->hlu.perks.empty()
-			|| query->hlu.reachedLevel != hero->level || query->hlu.optionalRerollAvailable)
+			|| query->hlu.reachedLevel != hero->getChoices().openedLevel(hero->level) || query->hlu.optionalRerollAvailable)
 			return false;
 		const auto expected = hero->getPerkState().candidatesForSkillTier(
 			SecondarySkill::encode(skill.getNum()), hero->getSecSkillLevel(skill));
 		if(query->hlu.perks != expected)
 			return false;
-		const auto selected = expected.front().selection;
-		return gameHandler->queryReply(query->queryID, 0, hero->getOwner())
+		// Prodigy grants a further level, which would disturb the authored level count.
+		const auto ordinary = std::find_if(expected.begin(), expected.end(), [](const auto & candidate)
+			{ return candidate.selection.perkId != "new-horizons:learning.prodigy"; });
+		if(ordinary == expected.end())
+			return false;
+		const auto selected = ordinary->selection;
+		return answerChoice(*gameHandler, query, static_cast<int32_t>(ordinary - expected.begin()))
 			&& hero->getPerkState().hasSelection(selected.skillId, selected.perkId);
 	}
 
 	int finishNormalChoices()
 	{
 		int count = 0;
-		while(const auto query = std::dynamic_pointer_cast<CHeroLevelUpDialogQuery>(gameHandler->queries->topQuery(hero->getOwner())))
+		while(const auto query = openLevelUp())
 		{
 			const auto reply = ordinaryLevelUpReply(*query, *gameState());
 			if(++count > 12 || !reply || static_cast<size_t>(*reply) >= query->hlu.skills.size())
 				return -1;
 			const auto skill = query->hlu.skills.at(*reply);
 			// Each earned level has a distinct, non-growing tier follow-up.
-			if(!gameHandler->queryReply(query->queryID, *reply, hero->getOwner()) || !finishGrantedTier(skill))
+			if(!answerChoice(*gameHandler, query, *reply) || !finishGrantedTier(skill))
 				return -1;
 		}
 		return count;
@@ -398,12 +413,12 @@ TEST_F(NewHorizonsQuickStudyTest, OptionalPolicyShowsInitialOfferAndDeclineConsu
 	EXPECT_EQ(query->hlu.perks, initial.perks);
 	EXPECT_EQ(query->hlu.perkOfferSeed, initial.perkOfferSeed);
 	const auto beforeExposure = randomizerBytes();
-	query->onExposure(query);
+	gameHandler->resumeHeroProgression(hero->getOwner());
 	EXPECT_EQ(randomizerBytes(), beforeExposure);
 	CMemorySerializer expectedSnapshot;
 	expectedSnapshot.oser & *expected;
 	EXPECT_EQ(randomizerBytes(), expectedSnapshot.extractBuffer());
-	ASSERT_TRUE(gameHandler->queryReply(query->queryID, 0, hero->getOwner()));
+	ASSERT_TRUE(answerChoice(*gameHandler, query, 0));
 	EXPECT_EQ(hero->level, 3);
 }
 
@@ -412,19 +427,19 @@ TEST_F(NewHorizonsQuickStudyTest, OptionalRerollReplacesOnlySelectedSkillOnceWit
 	startGame();
 	selectQuickStudy();
 	enableOptionalPolicy();
-	const auto query = openOptionalOffer(6);
+	auto query = openOptionalOffer(6);
 	ASSERT_NE(query, nullptr);
 	ASSERT_TRUE(query->hlu.optionalRerollAvailable);
 	const auto oldID = query->queryID;
 	const auto oldPrimary = query->hlu.primaryGains;
 	const auto selections = hero->getPerkState().getSelected();
-	auto expected = cloneRandomizer();
+	const auto beforeReroll = randomizerBytes();
 	const auto held = query->hlu;
-	const auto candidates = query->rerollCandidates();
+	const auto candidates = rerollCandidates();
 	ASSERT_FALSE(candidates.empty());
-	const auto expectedCard = expected->rollSecondarySkillForLevelup(hero, candidates);
-	ASSERT_TRUE(gameHandler->queryReply(oldID, CHeroLevelUpDialogQuery::REROLL_REPLY, hero->getOwner()));
-	EXPECT_EQ(gameHandler->queries->topQuery(hero->getOwner()), query);
+	ASSERT_TRUE(answer(oldID, newHorizonsLevelUp::REROLL_REPLY));
+	query = openLevelUp();
+	ASSERT_NE(query, nullptr);
 	EXPECT_NE(query->queryID, oldID);
 	EXPECT_EQ(query->hlu.replacesQueryID, QueryID::NONE);
 	ASSERT_GE(server->offers.size(), 2u);
@@ -432,7 +447,7 @@ TEST_F(NewHorizonsQuickStudyTest, OptionalRerollReplacesOnlySelectedSkillOnceWit
 	EXPECT_FALSE(query->hlu.optionalRerollAvailable);
 	ASSERT_EQ(query->hlu.skills.size(), held.skills.size());
 	EXPECT_NE(query->hlu.skills.front(), held.skills.front());
-	EXPECT_EQ(query->hlu.skills.front(), expectedCard);
+	EXPECT_TRUE(candidates.contains(query->hlu.skills.front()));
 	for(size_t i = 1; i < held.skills.size(); ++i)
 		EXPECT_EQ(query->hlu.skills[i], held.skills[i]);
 	EXPECT_EQ(query->hlu.perks, held.perks);
@@ -440,21 +455,15 @@ TEST_F(NewHorizonsQuickStudyTest, OptionalRerollReplacesOnlySelectedSkillOnceWit
 	EXPECT_EQ(query->hlu.primaryGains, oldPrimary);
 	EXPECT_EQ(hero->level, 6);
 	EXPECT_EQ(hero->getPerkState().getSelected(), selections);
-	const auto afterReroll = randomizerBytes();
-	PrefixProbe pendingSave;
-	EXPECT_THROW(gameHandler->serialize(pendingSave), std::runtime_error);
-	EXPECT_EQ(pendingSave.fields, 0u);
-	EXPECT_EQ(randomizerBytes(), afterReroll);
+	EXPECT_EQ(randomizerBytes(), beforeReroll) << "the reroll follows from the offer's own seed";
 	EXPECT_FALSE(query->hlu.optionalRerollAvailable);
-	EXPECT_FALSE(gameHandler->queryReply(oldID, 0, hero->getOwner()));
-	EXPECT_FALSE(gameHandler->queryReply(oldID, CHeroLevelUpDialogQuery::REROLL_REPLY, hero->getOwner()));
-	EXPECT_FALSE(gameHandler->queryReply(query->queryID, CHeroLevelUpDialogQuery::REROLL_REPLY, hero->getOwner()));
-	query->onExposure(query);
-	EXPECT_EQ(randomizerBytes(), afterReroll);
-	CMemorySerializer expectedSnapshot;
-	expectedSnapshot.oser & *expected;
-	EXPECT_EQ(randomizerBytes(), expectedSnapshot.extractBuffer());
-	ASSERT_TRUE(gameHandler->queryReply(query->queryID, 0, hero->getOwner()));
+	EXPECT_FALSE(answer(oldID, 0));
+	EXPECT_FALSE(answer(oldID, newHorizonsLevelUp::REROLL_REPLY));
+	EXPECT_FALSE(answerChoice(*gameHandler, query, newHorizonsLevelUp::REROLL_REPLY));
+	gameHandler->resumeHeroProgression(hero->getOwner());
+	EXPECT_EQ(randomizerBytes(), beforeReroll);
+	EXPECT_EQ(openLevelUp()->hlu.skills, query->hlu.skills);
+	ASSERT_TRUE(answerChoice(*gameHandler, query, 0));
 	EXPECT_EQ(hero->level, 6);
 }
 
@@ -469,7 +478,7 @@ TEST_F(NewHorizonsQuickStudyTest, OptionalCadenceAndEligibilityAreAuthoritative)
 		ASSERT_NE(query, nullptr);
 		EXPECT_TRUE(query->hlu.optionalRerollAvailable);
 		ASSERT_FALSE(query->hlu.skills.empty());
-		ASSERT_TRUE(gameHandler->queryReply(query->queryID, 0, hero->getOwner()));
+		ASSERT_TRUE(answerChoice(*gameHandler, query, 0));
 		ASSERT_TRUE(finishGrantedTier(query->hlu.skills.front()));
 		ASSERT_EQ(hero->level, level);
 	}
@@ -483,9 +492,11 @@ TEST_F(NewHorizonsQuickStudyTest, RerollRejectsLostRankPlannedPerkAndWrongPlayer
 	const auto query = openOptionalOffer(3);
 	ASSERT_NE(query, nullptr);
 	const auto before = randomizerBytes();
-	EXPECT_FALSE(query->requestReroll(PlayerColor(1)));
+	auto foreign = choiceReply(*query, newHorizonsLevelUp::REROLL_REPLY);
+	foreign.player = PlayerColor(1);
+	EXPECT_FALSE(gameHandler->heroChoiceReply(foreign));
 	setLearningRank(MasteryLevel::BASIC);
-	EXPECT_FALSE(gameHandler->queryReply(query->queryID, CHeroLevelUpDialogQuery::REROLL_REPLY, hero->getOwner()));
+	EXPECT_FALSE(answerChoice(*gameHandler, query, newHorizonsLevelUp::REROLL_REPLY));
 	setLearningRank(MasteryLevel::ADVANCED);
 	auto planned = hero->getPerkState().getRules();
 	for(auto & perk : planned["skills"][LEARNING_SKILL]["perks"].Vector())
@@ -498,11 +509,11 @@ TEST_F(NewHorizonsQuickStudyTest, RerollRejectsLostRankPlannedPerkAndWrongPlayer
 	// Only an older capture can retain a planned perk as a saved selection.
 	markQuickStudyPlanned(true);
 	ASSERT_FALSE(hero->hasActivePerk(LEARNING_SKILL, QUICK_STUDY));
-	EXPECT_FALSE(gameHandler->queryReply(query->queryID, CHeroLevelUpDialogQuery::REROLL_REPLY, hero->getOwner()));
+	EXPECT_FALSE(answerChoice(*gameHandler, query, newHorizonsLevelUp::REROLL_REPLY));
 	EXPECT_EQ(randomizerBytes(), before);
 }
 
-TEST_F(NewHorizonsQuickStudyTest, RerollRequiresTopQueryAndRejectsStaleOffer)
+TEST_F(NewHorizonsQuickStudyTest, RerollIsIndependentOfOpenQueriesAndRejectsStaleOffer)
 {
 	startGame();
 	selectQuickStudy();
@@ -512,27 +523,46 @@ TEST_F(NewHorizonsQuickStudyTest, RerollRequiresTopQueryAndRejectsStaleOffer)
 	const auto before = randomizerBytes();
 	auto blocking = std::make_shared<CGenericQuery>(gameHandler.get(), hero->getOwner(), [](auto) {});
 	gameHandler->queries->addQuery(blocking);
-	EXPECT_FALSE(gameHandler->queryReply(query->queryID, CHeroLevelUpDialogQuery::REROLL_REPLY, hero->getOwner()));
-	EXPECT_FALSE(gameHandler->queryReply(query->queryID, 0, hero->getOwner()));
+	ASSERT_TRUE(answerChoice(*gameHandler, query, newHorizonsLevelUp::REROLL_REPLY));
+	EXPECT_EQ(gameHandler->queries->topQuery(hero->getOwner()), blocking);
 	gameHandler->queries->popQuery(blocking);
-	query->hlu.perkOfferSeed = -1;
-	EXPECT_FALSE(gameHandler->queryReply(query->queryID, CHeroLevelUpDialogQuery::REROLL_REPLY, hero->getOwner()));
+	EXPECT_FALSE(answerChoice(*gameHandler, query, newHorizonsLevelUp::REROLL_REPLY));
+	EXPECT_FALSE(answerChoice(*gameHandler, query, 0));
 	EXPECT_EQ(randomizerBytes(), before);
 }
 
-TEST_F(NewHorizonsQuickStudyTest, PendingOptionalOfferRejectsSaveBeforeAnySerializedPrefix)
+TEST_F(NewHorizonsQuickStudyTest, PendingRerolledOfferIsSavedAndNeitherUndoneNorRepeated)
 {
 	startGame();
 	selectQuickStudy();
 	enableOptionalPolicy();
 	const auto query = openOptionalOffer(3);
 	ASSERT_NE(query, nullptr);
-	PrefixProbe probe;
-	EXPECT_THROW(gameHandler->serialize(probe), std::runtime_error);
-	EXPECT_EQ(probe.fields, 0u);
-	EXPECT_THROW(newHorizonsLevelUp::validateNoPendingOptionalOffer(*gameHandler), std::runtime_error);
-	EXPECT_FALSE(gameHandler->save("Saves/PendingOptionalQuickStudyMustReject", hero->getOwner()));
-	EXPECT_EQ(gameHandler->queries->topQuery(hero->getOwner()), query);
+	ASSERT_TRUE(answerChoice(*gameHandler, query, newHorizonsLevelUp::REROLL_REPLY));
+	const auto rerolled = openLevelUp();
+	ASSERT_TRUE(rerolled);
+	ASSERT_NE(rerolled->hlu.skills, query->hlu.skills);
+	ASSERT_TRUE(gameHandler->heroChoiceReply(choiceReply(*rerolled, std::nullopt)));
+	CMemorySerializer save;
+	save.oser & *gameState();
+	auto restored = std::make_shared<CGameState>();
+	restored->preInit(LIBRARY);
+	save.iser.loadingGamestate = true;
+	save.iser.cb = restored.get();
+	save.iser & *restored;
+	const auto * loaded = restored->getHero(hero->id);
+	ASSERT_NE(loaded, nullptr);
+	EXPECT_EQ(loaded->getChoices(), hero->getChoices());
+	GameHandlerTestServer loadedServer(restored, loaded->getOwner());
+	CGameHandler loadedHandler(loadedServer, restored);
+	loadedHandler.QID = gameHandler->QID;
+	loadedHandler.onAdvInterfaceReady(loaded->getOwner());
+	const auto reopened = openChoice(loaded);
+	ASSERT_TRUE(reopened);
+	EXPECT_EQ(reopened->hlu.skills, rerolled->hlu.skills);
+	EXPECT_FALSE(answerChoice(loadedHandler, reopened, newHorizonsLevelUp::REROLL_REPLY));
+	EXPECT_EQ(openChoice(loaded)->hlu.skills, rerolled->hlu.skills);
+	EXPECT_TRUE(answerChoice(loadedHandler, reopened, 0));
 }
 
 TEST_F(NewHorizonsQuickStudyTest, CompletedChoiceRoundTripsCapturedPolicyAtCurrentFormat)
@@ -540,13 +570,15 @@ TEST_F(NewHorizonsQuickStudyTest, CompletedChoiceRoundTripsCapturedPolicyAtCurre
 	startGame();
 	selectQuickStudy();
 	enableOptionalPolicy();
-	const auto query = openOptionalOffer(3);
+	auto query = openOptionalOffer(3);
 	ASSERT_NE(query, nullptr);
-	ASSERT_TRUE(gameHandler->queryReply(query->queryID, CHeroLevelUpDialogQuery::REROLL_REPLY, hero->getOwner()));
+	ASSERT_TRUE(answerChoice(*gameHandler, query, newHorizonsLevelUp::REROLL_REPLY));
+	query = openLevelUp();
+	ASSERT_NE(query, nullptr);
 	ASSERT_FALSE(query->hlu.skills.empty());
-	ASSERT_TRUE(gameHandler->queryReply(query->queryID, 0, hero->getOwner()));
+	ASSERT_TRUE(answerChoice(*gameHandler, query, 0));
 	ASSERT_TRUE(finishGrantedTier(query->hlu.skills.front()));
-	EXPECT_NO_THROW(newHorizonsLevelUp::validateNoPendingOptionalOffer(*gameHandler));
+	EXPECT_TRUE(hero->getChoices().empty());
 	CMemorySerializer save;
 	ASSERT_EQ(save.oser.version, ESerializationVersion::CURRENT);
 	ASSERT_NO_THROW(save.oser & *gameState());
@@ -582,12 +614,12 @@ TEST_F(NewHorizonsQuickStudyTest, CapturedPolicyIsConfigurableAndRejectsMalforme
 	EXPECT_THROW(newHorizonsHeroes::validatePerkRules(rules), std::runtime_error);
 }
 
-TEST_F(NewHorizonsQuickStudyTest, IssuedSkillOnlyRerollRejectsChangedCardsSeedAndPerksWithoutDraws)
+TEST_F(NewHorizonsQuickStudyTest, IssuedSkillOnlyRerollLeavesPerksEmptyAndDrawsNothing)
 {
 	startGame();
 	selectQuickStudy();
 	enableOptionalPolicy();
-	const auto query = openOptionalOffer(3);
+	auto query = openOptionalOffer(3);
 	ASSERT_NE(query, nullptr);
 	const auto held = query->hlu;
 	ASSERT_FALSE(held.skills.empty());
@@ -596,40 +628,25 @@ TEST_F(NewHorizonsQuickStudyTest, IssuedSkillOnlyRerollRejectsChangedCardsSeedAn
 	const auto pool = hero->getPerkState().prepareOffer([this](const std::string & skill)
 		{ return hero->getPerkSkillRank(skill); }, 0, hero->getPerkOfferWeightContext());
 	ASSERT_FALSE(pool.empty()); // The independent sampler would have offered perks.
-	const auto alternatives = query->rerollCandidates();
+	const auto alternatives = rerollCandidates();
 	ASSERT_FALSE(alternatives.empty());
 	const auto before = randomizerBytes();
 	const auto count = server->offers.size();
-	const auto reject = [&]()
-	{
-		EXPECT_FALSE(gameHandler->queryReply(held.queryID, CHeroLevelUpDialogQuery::REROLL_REPLY, hero->getOwner()));
-		EXPECT_EQ(randomizerBytes(), before);
-		EXPECT_EQ(query->queryID, held.queryID);
-		EXPECT_EQ(server->offers.size(), count);
-		EXPECT_EQ(hero->level, 3);
-		query->hlu = held;
-	};
-	query->hlu.skills.front() = *alternatives.begin();
-	reject();
-	query->hlu.perkOfferSeed = 1;
-	reject();
-	query->hlu.perks = pool;
-	reject();
-	query->hlu.heroId = ObjectInstanceID::NONE;
-	reject();
-	ASSERT_TRUE(gameHandler->queryReply(held.queryID, CHeroLevelUpDialogQuery::REROLL_REPLY, hero->getOwner()));
+	ASSERT_TRUE(answer(held.queryID, newHorizonsLevelUp::REROLL_REPLY));
+	query = openLevelUp();
+	ASSERT_NE(query, nullptr);
 	EXPECT_NE(query->queryID, held.queryID);
 	EXPECT_EQ(server->offers.size(), count + 1);
 	EXPECT_TRUE(query->hlu.perks.empty());
 	EXPECT_EQ(query->hlu.perkOfferSeed, 0);
-	const auto spent = randomizerBytes();
-	EXPECT_FALSE(gameHandler->queryReply(held.queryID, CHeroLevelUpDialogQuery::REROLL_REPLY, hero->getOwner()));
-	EXPECT_FALSE(gameHandler->queryReply(query->queryID, CHeroLevelUpDialogQuery::REROLL_REPLY, hero->getOwner()));
-	EXPECT_EQ(randomizerBytes(), spent);
+	EXPECT_EQ(randomizerBytes(), before);
+	EXPECT_FALSE(answer(held.queryID, newHorizonsLevelUp::REROLL_REPLY));
+	EXPECT_FALSE(answerChoice(*gameHandler, query, newHorizonsLevelUp::REROLL_REPLY));
+	EXPECT_EQ(randomizerBytes(), before);
 	EXPECT_EQ(hero->level, 3);
 }
 
-TEST_F(NewHorizonsQuickStudyTest, HistoricalMixedRerollStillRequiresTheCompleteSeededOffer)
+TEST_F(NewHorizonsQuickStudyTest, HistoricalMixedRerollKeepsTheCompleteSeededOffer)
 {
 	startGame();
 	selectQuickStudy();
@@ -642,32 +659,21 @@ TEST_F(NewHorizonsQuickStudyTest, HistoricalMixedRerollStillRequiresTheCompleteS
 	ASSERT_FALSE(offer.skills.empty());
 	ASSERT_FALSE(offer.perks.empty());
 	ASSERT_EQ(offer.perkOfferSeed, 0);
-	// Model an already exposed mixed transaction. Even a zero seed must
-	// keep its perk pool, and a generic constructor cannot claim provenance.
-	auto mixed = std::make_shared<CHeroLevelUpDialogQuery>(gameHandler.get(), offer, hero);
-	mixed->prompted = true;
-	mixed->hlu.queryID = mixed->queryID;
-	gameHandler->queries->addQuery(mixed);
+	// Model an already exposed mixed offer. Even a zero seed must keep its perk pool.
+	auto mixed = presentOffer(*gameHandler, hero, offer);
 	const auto id = mixed->queryID;
 	const auto before = randomizerBytes();
 	const auto count = server->offers.size();
-	mixed->hlu.perks.clear();
-	EXPECT_FALSE(gameHandler->queryReply(id, CHeroLevelUpDialogQuery::REROLL_REPLY, hero->getOwner()));
-	mixed->hlu.perks = offer.perks;
-	mixed->hlu.perks.front().description += " forged";
-	EXPECT_FALSE(gameHandler->queryReply(id, CHeroLevelUpDialogQuery::REROLL_REPLY, hero->getOwner()));
-	EXPECT_EQ(randomizerBytes(), before);
-	EXPECT_EQ(server->offers.size(), count);
-	EXPECT_EQ(mixed->queryID, id);
-	mixed->hlu.perks = offer.perks;
-	ASSERT_TRUE(gameHandler->queryReply(id, CHeroLevelUpDialogQuery::REROLL_REPLY, hero->getOwner()));
+	ASSERT_TRUE(answer(id, newHorizonsLevelUp::REROLL_REPLY));
+	EXPECT_EQ(server->offers.size(), count + 1);
+	mixed = openLevelUp();
+	ASSERT_NE(mixed, nullptr);
 	EXPECT_EQ(mixed->hlu.perks, offer.perks);
 	EXPECT_EQ(mixed->hlu.perkOfferSeed, 0);
 	EXPECT_NE(mixed->queryID, id);
 	EXPECT_EQ(hero->level, 3);
-	const auto after = randomizerBytes();
-	EXPECT_FALSE(gameHandler->queryReply(id, CHeroLevelUpDialogQuery::REROLL_REPLY, hero->getOwner()));
-	EXPECT_EQ(randomizerBytes(), after);
+	EXPECT_FALSE(answer(id, newHorizonsLevelUp::REROLL_REPLY));
+	EXPECT_EQ(randomizerBytes(), before);
 	EXPECT_EQ(hero->level, 3);
 }
 
@@ -699,7 +705,7 @@ TEST_F(NewHorizonsQuickStudyTest, ReplacementEnvelopeRoundTripsAndRejectsOldWire
 	EXPECT_EQ(defaultRestored.optionalRerollAvailable, offer.optionalRerollAvailable);
 }
 
-TEST_F(NewHorizonsQuickStudyTest, ExistingReplyCommandAcknowledgesRerollAfterOfferWithoutResolving)
+TEST_F(NewHorizonsQuickStudyTest, ReplyCommandAcknowledgesRerollAfterOfferWithoutResolving)
 {
 	startGame();
 	selectQuickStudy();
@@ -708,14 +714,14 @@ TEST_F(NewHorizonsQuickStudyTest, ExistingReplyCommandAcknowledgesRerollAfterOff
 	ASSERT_NE(query, nullptr);
 	const auto oldID = query->queryID;
 	server->events.clear();
-	QueryReply request(oldID, CHeroLevelUpDialogQuery::REROLL_REPLY);
-	request.player = hero->getOwner();
+	auto request = choiceReply(*query, newHorizonsLevelUp::REROLL_REPLY);
 	request.requestID = 17;
 	gameHandler->handleReceivedPack(GameConnectionID::FIRST_CONNECTION, request);
 	ASSERT_EQ(server->acknowledgements.size(), 1u);
 	EXPECT_TRUE(server->acknowledgements.back());
 	EXPECT_EQ(server->events, (std::vector<std::string>{"offer", "accepted"}));
-	EXPECT_EQ(gameHandler->queries->topQuery(hero->getOwner()), query);
+	ASSERT_TRUE(openLevelUp());
+	EXPECT_NE(openLevelUp()->queryID, oldID);
 	EXPECT_EQ(hero->level, 3);
 	server->events.clear();
 	request.requestID = 18;
@@ -781,16 +787,14 @@ TEST_F(NewHorizonsQuickStudyTest, RejectedRerollConfirmsHeldOfferBeforeAckWithou
 	enableOptionalPolicy();
 	const auto query = openOptionalOffer(4);
 	ASSERT_NE(query, nullptr);
-	query->hlu.optionalRerollAvailable = false;
-	const auto held = query->hlu;
+	stored().rerollAvailable = false;
+	const auto held = openLevelUp()->hlu;
 	const auto idCounter = gameHandler->QID;
-	query->hlu.optionalRerollAvailable = false;
 	const auto before = randomizerBytes();
 	CMemorySerializer globalBefore;
 	CRandomGenerator::getDefault().serialize(globalBefore.oser);
 	server->events.clear();
-	QueryReply request(query->queryID, CHeroLevelUpDialogQuery::REROLL_REPLY);
-	request.player = hero->getOwner();
+	auto request = choiceReply(*query, newHorizonsLevelUp::REROLL_REPLY);
 	request.requestID = 21;
 	gameHandler->handleReceivedPack(GameConnectionID::FIRST_CONNECTION, request);
 	EXPECT_EQ(server->events, (std::vector<std::string>{"offer", "rejected"}));
@@ -802,8 +806,7 @@ TEST_F(NewHorizonsQuickStudyTest, RejectedRerollConfirmsHeldOfferBeforeAckWithou
 	EXPECT_EQ(confirmed.perks, held.perks);
 	EXPECT_EQ(confirmed.perkOfferSeed, held.perkOfferSeed);
 	EXPECT_EQ(confirmed.primaryGains, held.primaryGains);
-	EXPECT_EQ(query->hlu.replacesQueryID, QueryID::NONE);
-	EXPECT_EQ(query->hlu.optionalRerollAvailable, held.optionalRerollAvailable);
+	EXPECT_EQ(openLevelUp()->hlu.optionalRerollAvailable, held.optionalRerollAvailable);
 	EXPECT_EQ(gameHandler->QID, idCounter);
 	EXPECT_EQ(hero->level, 4);
 	EXPECT_EQ(randomizerBytes(), before);
@@ -816,8 +819,8 @@ TEST_F(NewHorizonsQuickStudyTest, RejectedRerollConfirmsHeldOfferBeforeAckWithou
 	EXPECT_EQ(globalAfter.extractBuffer(), globalBefore.extractBuffer());
 	server->events.clear();
 	ASSERT_FALSE(query->hlu.skills.empty());
-	ASSERT_TRUE(gameHandler->queryReply(query->queryID, 0, hero->getOwner()));
-	EXPECT_EQ(server->events, (std::vector<std::string>{"offer", "resolved"}));
+	ASSERT_TRUE(answerChoice(*gameHandler, query, 0));
+	EXPECT_EQ(server->events, (std::vector<std::string>{"resolved", "offer"}));
 	server->events.clear();
 	ASSERT_TRUE(finishGrantedTier(query->hlu.skills.front()));
 	EXPECT_EQ(server->events, (std::vector<std::string>{"resolved"}));
@@ -825,33 +828,27 @@ TEST_F(NewHorizonsQuickStudyTest, RejectedRerollConfirmsHeldOfferBeforeAckWithou
 	EXPECT_EQ(randomizerBytes(), before);
 }
 
-TEST_F(NewHorizonsQuickStudyTest, RerollConfirmationRequiresCurrentOwnerAndQuery)
+TEST_F(NewHorizonsQuickStudyTest, RerollConfirmationRequiresCurrentOwnerAndNumber)
 {
 	startGame();
 	selectQuickStudy();
 	enableOptionalPolicy();
 	const auto query = openOptionalOffer(4);
 	ASSERT_NE(query, nullptr);
-	query->hlu.optionalRerollAvailable = false;
+	stored().rerollAvailable = false;
 	const auto before = randomizerBytes();
 	const auto count = server->offers.size();
-	EXPECT_FALSE(query->requestReroll(PlayerColor(1)));
-	EXPECT_FALSE(gameHandler->queryReply(QueryID(query->queryID.getNum() + 1), CHeroLevelUpDialogQuery::REROLL_REPLY, hero->getOwner()));
-	auto blocking = std::make_shared<CGenericQuery>(gameHandler.get(), hero->getOwner(), [](auto) {});
-	gameHandler->queries->addQuery(blocking);
-	EXPECT_FALSE(gameHandler->queryReply(query->queryID, CHeroLevelUpDialogQuery::REROLL_REPLY, hero->getOwner()));
-	gameHandler->queries->popQuery(blocking);
+	auto foreign = choiceReply(*query, newHorizonsLevelUp::REROLL_REPLY);
+	foreign.player = PlayerColor(1);
+	EXPECT_FALSE(gameHandler->heroChoiceReply(foreign));
+	EXPECT_FALSE(answer(QueryID(query->queryID.getNum() + 1), newHorizonsLevelUp::REROLL_REPLY));
 	EXPECT_EQ(server->offers.size(), count);
 	const auto idCounter = gameHandler->QID;
-	EXPECT_FALSE(gameHandler->queryReply(query->queryID, CHeroLevelUpDialogQuery::REROLL_REPLY, hero->getOwner()));
+	EXPECT_FALSE(answerChoice(*gameHandler, query, newHorizonsLevelUp::REROLL_REPLY));
 	EXPECT_EQ(server->offers.back().queryID, query->queryID);
 	EXPECT_EQ(server->offers.back().replacesQueryID, query->queryID);
 	EXPECT_FALSE(server->offers.back().optionalRerollAvailable);
-	EXPECT_EQ(query->hlu.replacesQueryID, QueryID::NONE);
 	EXPECT_EQ(gameHandler->QID, idCounter);
-	EXPECT_EQ(randomizerBytes(), before);
-	query->hlu.perkOfferSeed = -1;
-	EXPECT_FALSE(gameHandler->queryReply(query->queryID, CHeroLevelUpDialogQuery::REROLL_REPLY, hero->getOwner()));
 	EXPECT_EQ(server->offers.size(), count + 1);
 	EXPECT_EQ(randomizerBytes(), before);
 }
@@ -874,7 +871,7 @@ TEST_F(NewHorizonsQuickStudyTest, SameIdConfirmationRejectsWrongHeroOwnerAndLeve
 	EXPECT_TRUE(decoded.optionalRerollAvailable);
 	EXPECT_EQ(decoded.queryID, decoded.replacesQueryID);
 	EXPECT_NO_THROW(newHorizonsHeroes::applyLevelUpOffer(hero, decoded));
-	EXPECT_TRUE(query->hlu.optionalRerollAvailable);
+	EXPECT_TRUE(stored().rerollAvailable);
 	confirmation.player = PlayerColor(1);
 	EXPECT_THROW(newHorizonsHeroes::applyLevelUpOffer(hero, confirmation), std::runtime_error);
 	confirmation.player = hero->getOwner();
@@ -886,9 +883,10 @@ TEST_F(NewHorizonsQuickStudyTest, SameIdConfirmationRejectsWrongHeroOwnerAndLeve
 	EXPECT_EQ(hero->level, 3);
 	EXPECT_EQ(randomizerBytes(), before);
 	const auto originalID = query->queryID;
-	ASSERT_TRUE(gameHandler->queryReply(originalID, CHeroLevelUpDialogQuery::REROLL_REPLY, hero->getOwner()));
-	EXPECT_NE(query->queryID, originalID);
-	EXPECT_FALSE(query->hlu.optionalRerollAvailable);
+	ASSERT_TRUE(answer(originalID, newHorizonsLevelUp::REROLL_REPLY));
+	ASSERT_TRUE(openLevelUp());
+	EXPECT_NE(openLevelUp()->queryID, originalID);
+	EXPECT_FALSE(openLevelUp()->hlu.optionalRerollAvailable);
 	EXPECT_EQ(hero->level, 3);
 }
 
@@ -906,7 +904,7 @@ TEST_F(NewHorizonsQuickStudyTest, RejectedRegistryReplacementPreservesHeldReroll
 	const auto offers = server->offers.size();
 	EXPECT_THROW(state.replaceRules(rules), std::runtime_error);
 	EXPECT_EQ(server->offers.size(), offers);
-	EXPECT_EQ(gameHandler->queries->topQuery(hero->getOwner()), query);
+	EXPECT_TRUE(hero->getChoices().isCurrent(query->queryID));
 	EXPECT_EQ(hero->level, 4);
 	EXPECT_EQ(randomizerBytes(), before);
 }
@@ -920,19 +918,16 @@ TEST_F(NewHorizonsQuickStudyTest, ConnoisseurRejectsInvalidIndexAndNoAlternative
 	ASSERT_NE(query, nullptr);
 	const auto before = randomizerBytes();
 	const auto original = query->hlu;
-	EXPECT_FALSE(query->requestReroll(hero->getOwner(), original.skills.size()));
+	EXPECT_FALSE(answerChoice(*gameHandler, query, newHorizonsLevelUp::rerollReply(original.skills.size())));
 	EXPECT_EQ(randomizerBytes(), before);
-	EXPECT_TRUE(query->hlu.optionalRerollAvailable);
+	EXPECT_TRUE(stored().rerollAvailable);
 	ASSERT_NO_FATAL_FAILURE(restrictPoolTo(original.skills));
-	query->hlu.perks = hero->getPerkState().prepareOffer([this](const std::string & skill)
-		{ return hero->getPerkSkillRank(skill); }, query->hlu.perkOfferSeed, hero->getPerkOfferWeightContext());
-	const auto heldPerks = query->hlu.perks;
-	EXPECT_TRUE(query->rerollCandidates().empty());
-	EXPECT_FALSE(query->requestReroll(hero->getOwner(), 0));
+	EXPECT_TRUE(rerollCandidates().empty());
+	EXPECT_FALSE(answerChoice(*gameHandler, query, newHorizonsLevelUp::rerollReply(0)));
 	EXPECT_EQ(randomizerBytes(), before);
-	EXPECT_EQ(query->hlu.skills, original.skills);
-	EXPECT_EQ(query->hlu.perks, heldPerks);
-	EXPECT_TRUE(query->hlu.optionalRerollAvailable);
+	EXPECT_EQ(stored().skills, original.skills);
+	EXPECT_EQ(stored().perks, original.perks);
+	EXPECT_FALSE(stored().rerollAvailable) << "the refusal tells the window that no other Skill is left";
 }
 
 TEST_F(NewHorizonsQuickStudyTest, ConnoisseurCanReplaceSecondCardWithoutChangingFirstOrPerks)
@@ -940,11 +935,13 @@ TEST_F(NewHorizonsQuickStudyTest, ConnoisseurCanReplaceSecondCardWithoutChanging
 	startGame();
 	selectQuickStudy();
 	enableOptionalPolicy();
-	const auto query = openOptionalOffer(4);
+	auto query = openOptionalOffer(4);
 	ASSERT_NE(query, nullptr);
 	ASSERT_GE(query->hlu.skills.size(), 2u);
 	const auto held = query->hlu;
-	ASSERT_TRUE(gameHandler->queryReply(query->queryID, CHeroLevelUpDialogQuery::rerollReply(1), hero->getOwner()));
+	ASSERT_TRUE(answerChoice(*gameHandler, query, newHorizonsLevelUp::rerollReply(1)));
+	query = openLevelUp();
+	ASSERT_NE(query, nullptr);
 	EXPECT_EQ(query->hlu.skills[0], held.skills[0]);
 	EXPECT_NE(query->hlu.skills[1], held.skills[1]);
 	EXPECT_NE(query->hlu.skills[1], held.skills[0]);
@@ -1010,7 +1007,8 @@ TEST_F(NewHorizonsQuickStudyTest, ProdigyDefersUntilCurrentChoiceThenGrantsExact
 	ASSERT_TRUE(newHorizonsHeroes::hasSageOfTheAges(hero));
 	ASSERT_EQ(newHorizonsHeroes::sageGrowth(*hero), (std::array<int, 4>{0, 0, 1, 1}));
 	ASSERT_TRUE(acquireProdigyFromCurrentOffer());
-	EXPECT_EQ(hero->level, 7); // First new normal choice is already waiting.
+	EXPECT_EQ(hero->level, 9); // All three levels are gained; their choices wait in order.
+	EXPECT_EQ(hero->getChoices().count(), 3u);
 	EXPECT_EQ(finishNormalChoices(), 3);
 	EXPECT_EQ(hero->level, 9);
 	EXPECT_EQ(hero->exp, LIBRARY->heroh->reqExp(9) + 123);
@@ -1021,7 +1019,7 @@ TEST_F(NewHorizonsQuickStudyTest, ProdigyDefersUntilCurrentChoiceThenGrantsExact
 	gameHandler->expGiven(hero);
 	EXPECT_EQ(hero->level, 9);
 	EXPECT_EQ(hero->exp, experience);
-	EXPECT_FALSE(gameHandler->queries->topQuery(hero->getOwner()));
+	EXPECT_FALSE(hasOpenQuestion(*gameHandler, hero->getOwner()));
 	CMemorySerializer save;
 	ASSERT_NO_THROW(save.oser & *gameState());
 	auto restored = std::make_shared<CGameState>();
@@ -1038,7 +1036,7 @@ TEST_F(NewHorizonsQuickStudyTest, ProdigyDefersUntilCurrentChoiceThenGrantsExact
 	CGameHandler loadedHandler(loadedServer, restored);
 	loadedHandler.expGiven(loaded);
 	EXPECT_EQ(loaded->level, 9);
-	EXPECT_FALSE(loadedHandler.queries->topQuery(loaded->getOwner()));
+	EXPECT_FALSE(hasOpenQuestion(loadedHandler, loaded->getOwner()));
 }
 
 TEST_F(NewHorizonsQuickStudyTest, ProdigyDrainsAlreadyEarnedNaturalLevelsBeforeThreeBonusLevels)
@@ -1083,44 +1081,29 @@ TEST_F(NewHorizonsQuickStudyTest, ConnoisseurPublishesNoAlternativeAsUnavailable
 	startGame();
 	selectQuickStudy();
 	enableOptionalPolicy();
-	hero->level = 3;
-	hero->setExperience(LIBRARY->heroh->reqExp(4), ChangeValueMode::ABSOLUTE);
-	gameHandler->levelUpHero(hero); // Wait for the ordinary client-ready prompt boundary.
-	const auto query = std::dynamic_pointer_cast<CHeroLevelUpDialogQuery>(gameHandler->queries->topQuery(hero->getOwner()));
+	const auto query = openOptionalOffer(4);
 	ASSERT_NE(query, nullptr);
-	ASSERT_FALSE(query->prompted);
 	ASSERT_FALSE(query->hlu.skills.empty());
 	const auto skills = query->hlu.skills;
 	ASSERT_NO_FATAL_FAILURE(restrictPoolTo(skills));
-	ASSERT_TRUE(query->rerollCandidates().empty());
+	ASSERT_TRUE(rerollCandidates().empty());
+	EXPECT_FALSE(newHorizonsLevelUp::canReroll(*gameHandler, *hero));
 	const auto beforePrompt = randomizerBytes();
 	const auto selections = hero->getPerkState().getSelected();
-	gameHandler->onAdvInterfaceReady(hero->getOwner());
-	ASSERT_TRUE(query->prompted);
-	ASSERT_FALSE(server->offers.empty());
-	EXPECT_FALSE(server->offers.back().optionalRerollAvailable);
-	EXPECT_FALSE(query->hlu.optionalRerollAvailable);
-	EXPECT_EQ(randomizerBytes(), beforePrompt);
-	EXPECT_EQ(query->hlu.skills, skills);
-	EXPECT_EQ(hero->level, 4);
 	const auto idCounter = gameHandler->QID;
-	CMemorySerializer held;
-	held.oser & query->hlu;
-	const auto heldBytes = held.extractBuffer();
 	for(size_t index = 0; index < skills.size(); ++index)
 	{
-		EXPECT_FALSE(gameHandler->queryReply(query->queryID, CHeroLevelUpDialogQuery::rerollReply(index), hero->getOwner()));
+		EXPECT_FALSE(answerChoice(*gameHandler, query, newHorizonsLevelUp::rerollReply(index)));
 		EXPECT_FALSE(server->offers.back().optionalRerollAvailable);
 		EXPECT_EQ(server->offers.back().queryID, query->queryID);
 		EXPECT_EQ(server->offers.back().replacesQueryID, query->queryID);
-		EXPECT_EQ(gameHandler->queries->topQuery(hero->getOwner()), query);
+		EXPECT_TRUE(hero->getChoices().isCurrent(query->queryID));
 		EXPECT_EQ(gameHandler->QID, idCounter);
 		EXPECT_EQ(randomizerBytes(), beforePrompt);
 		EXPECT_EQ(hero->getPerkState().getSelected(), selections);
 		EXPECT_EQ(hero->level, 4);
-		CMemorySerializer unchanged;
-		unchanged.oser & query->hlu;
-		EXPECT_EQ(unchanged.extractBuffer(), heldBytes);
+		EXPECT_EQ(stored().skills, skills);
+		EXPECT_TRUE(stored().perks.empty());
 	}
 }
 
@@ -1134,7 +1117,7 @@ TEST_F(NewHorizonsQuickStudyTest, SharedConnoisseurPoolExcludesBothCardsAndConsu
 	ASSERT_EQ(query->hlu.skills.size(), 2u);
 	const auto before = randomizerBytes();
 	const auto pool = newHorizonsHeroes::connoisseurSkillCandidates(*gameState(), *hero, query->hlu.skills);
-	EXPECT_EQ(pool, query->rerollCandidates());
+	EXPECT_EQ(pool, rerollCandidates());
 	for(const auto skill : query->hlu.skills)
 		EXPECT_FALSE(pool.contains(skill));
 	auto reversed = query->hlu.skills;

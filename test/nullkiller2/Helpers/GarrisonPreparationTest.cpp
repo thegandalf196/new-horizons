@@ -142,10 +142,10 @@ protected:
 	void mapLoaded(CMap * loaded) override
 	{
 		TinyMapGameTest::mapLoaded(loaded);
-		// Use the original slot ceilings and pre-interactive authored XP progression.
+		// Use the original Leadership numbers and pre-interactive authored XP progression.
 		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS,
 			historicalHeroFixture::rules(ESerializationVersion::NEW_HORIZONS_HERO_LUCK));
-		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_CAPABILITIES, historicalCapabilityRulesV4());
+		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_CAPABILITIES, currentCapabilityRulesWithV4Numbers());
 		JsonNode perks(JsonPath::builtin("test/newHorizonsHistoricalHeroLuckPerks"));
 		perks["commandPolicyVersion"].Integer() = 1;
 		perks.setOverrideFlag(true);
@@ -453,7 +453,8 @@ TEST_F(GarrisonPreparationTest, MageSurplusIsSplitBeforeValidatedGarrisonSwap)
 	const auto cap = hero->getLeadershipSlotCapacity(mage);
 	ASSERT_TRUE(cap);
 	ASSERT_EQ(cap->maximum, 2);
-	ASSERT_FALSE(NK2AI::armyFormation::canSwapGarrisonHero(town));
+	// The swap itself would split the surplus the same way.
+	ASSERT_TRUE(NK2AI::armyFormation::canSwapGarrisonHero(town));
 	checkAdmission(true);
 	const auto initial = totals();
 	const auto rng = rngState();

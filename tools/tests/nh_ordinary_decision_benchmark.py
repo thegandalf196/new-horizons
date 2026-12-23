@@ -263,6 +263,7 @@ def main():
                 target = output / name
                 target.mkdir(mode=0o700)
                 candidate['environment'][key] = str(target)
+            candidate['environment']['NH_ISOLATED_PROFILE_ROOT'] = str(output)
             argv = ['--gtest_filter=' + FILTER, '--gtest_shuffle=0', '--gtest_repeat=1',
                     '--gtest_random_seed=1', '--gtest_output=xml:' + str(output / 'native.xml')]
             listing = output / 'listing'

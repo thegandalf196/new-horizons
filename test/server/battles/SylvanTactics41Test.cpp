@@ -115,7 +115,7 @@ TEST_F(SylvanTactics41Test, DappledCoverNeedsThreeVoluntaryHexesAndEndsAtTheNext
 	exactLeadership();
 	startBattle();
 	auto * actor = stack("core:titan", BattleSide::ATTACKER, BattleHex(leftHex), 100);
-	auto * shooter = stack("core:titan", BattleSide::DEFENDER, BattleHex(rightHex + 6), 10);
+	auto * shooter = stack("core:titan", BattleSide::DEFENDER, BattleHex(rightHex + 3), 10); // Within half of the Titan's Range even after the walk.
 	beginCombat();
 	const auto ordinary = damage(shooter, actor, true);
 	ASSERT_EQ(ordinary, 400);
@@ -126,7 +126,7 @@ TEST_F(SylvanTactics41Test, DappledCoverNeedsThreeVoluntaryHexesAndEndsAtTheNext
 	// Movement accumulates within one activation: the third hex earns cover.
 	apply(revision::dappledMovement(*battle(), *actor, true, 1));
 	EXPECT_EQ(dappledHexes(actor), 3);
-	EXPECT_EQ(damage(shooter, actor, true), 320); // floor(10 * 40 * 0.8).
+	EXPECT_EQ(damage(shooter, actor, true), 340); // floor(10 * 40 * 0.85).
 	const auto melee = BattleAttackInfo(shooter, actor, 0, false);
 	EXPECT_EQ(battle()->calculateDmgRange(melee).damage.min, ordinary);
 	battle()->nextTurn(actor->unitId(), BattleUnitTurnReason::TURN_QUEUE);
@@ -163,7 +163,7 @@ TEST_F(SylvanTactics41Test, ThreeHexWalkProtectsWhileForcedOrTeleportedMovementD
 	// Not adjacent to the shooter, so no ranged melee-range penalty.
 	ASSERT_TRUE(act(actor, BattleAction::makeMove(actor, BattleHex(10, 3))));
 	EXPECT_EQ(dappledHexes(actor), 3);
-	EXPECT_EQ(damage(shooter, actor, true), 320);
+	EXPECT_EQ(damage(shooter, actor, true), 340);
 	EXPECT_TRUE(revision::dappledMovement(*battle(), *actor, false, 5).add.empty());
 }
 

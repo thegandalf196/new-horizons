@@ -137,6 +137,9 @@ TEST_F(NewHorizonsCombatSkillsTest, ExpertArcheryAddsThirtyPercentOnlyToPhysical
 	defenderSideHero->setPrimarySkill(PrimarySkill::DEFENSE, 0, ChangeValueMode::ABSOLUTE);
 	attackerSideHero->setSecSkillLevel(skill("new-horizons:archery"), MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);
 	startBattle();
+	// Grass is home to the Angel and would add a point of Defense.
+	battle()->terrainType = TerrainId(ETerrainId::DIRT);
+	battle()->nodeHasChanged();
 	auto * attacker = addStack(BattleSide::ATTACKER, creatureByName("core:titan"), BattleHex(leftHex), 100);
 	auto * defender = addStack(BattleSide::DEFENDER, creatureByName("core:angel"), BattleHex(rightHex + 4), 100);
 	ASSERT_EQ(attacker->getAttack(true) - defender->getDefense(true), 4);
@@ -227,8 +230,9 @@ TEST_F(NewHorizonsCombatSkillsTest, PaviseIsIndependentAndOnlyProtectsDefendingT
 
 	defender->defending = true;
 	collateral->defending = true;
-	EXPECT_EQ(battle()->calculateDmgRange(shot).damage.max, baseline * 75 / 100);
-	EXPECT_EQ(battle()->calculateDmgRange(collateralShot).damage.max, collateralBaseline * 75 / 100)
+	// Basic Armorer gives 5 Resistance and Pavise adds 15.
+	EXPECT_NEAR(battle()->calculateDmgRange(shot).damage.max, baseline * 80 / 95, 1);
+	EXPECT_NEAR(battle()->calculateDmgRange(collateralShot).damage.max, collateralBaseline * 80 / 95, 1)
 		<< "Each separately evaluated qualifying collateral target receives Pavise reduction";
 	EXPECT_EQ(battle()->calculateDmgRange(melee).damage.max, baseline)
 		<< "Pavise never reduces melee physical damage";
@@ -965,7 +969,7 @@ TEST_F(NewHorizonsCombatSkillsTest, PaviseIsSuppressedForNonCreatureAttackersAnd
 	ASSERT_GT(baseline, 0);
 	defender->defending = true;
 	const auto pavised = battle()->calculateDmgRange(shot).damage.max;
-	EXPECT_EQ(pavised, baseline * 75 / 100);
+	EXPECT_NEAR(pavised, baseline * 80 / 95, 1); // Basic Armorer 5, Pavise 15.
 	auto siegeMarker = std::make_shared<Bonus>(BonusDuration::PERMANENT, BonusType::SIEGE_WEAPON,
 		BonusSource::OTHER, 1, BonusSourceID());
 	attacker->addNewBonus(siegeMarker);
@@ -997,10 +1001,10 @@ TEST_F(NewHorizonsCombatSkillsTest, PaviseIsSuppressedForNonCreatureAttackersAnd
 	ASSERT_GT(unmitigated, 0);
 	defender->addNewBonus(reduction);
 	const auto capped = battle()->calculateDmgRange(shot).damage.max;
-	EXPECT_GE(capped, unmitigated * 20 / 100 - 1)
-		<< "An exact 80% ranged reduction sets the lower damage bound even when Armorer and Pavise also apply";
-	EXPECT_LE(capped, unmitigated * 20 / 100 + 1)
-		<< "The same reduction reaches the 80% cap; integer damage rounding may differ by one point";
+	EXPECT_GE(capped, unmitigated * 50 / 100 - 1)
+		<< "Ranged Resistance never takes more than half, even when Armorer and Pavise also apply";
+	EXPECT_LE(capped, unmitigated * 50 / 100 + 1)
+		<< "The same sources reach the cap of 50; integer damage rounding may differ by one point";
 }
 
 TEST_F(NewHorizonsCombatSkillsTest, PaviseUsesTheCurrentlyControllingHeroAndDefendLifecycle)
@@ -1013,6 +1017,9 @@ TEST_F(NewHorizonsCombatSkillsTest, PaviseUsesTheCurrentlyControllingHeroAndDefe
 	attackerSideHero->setSecSkillLevel(skill("new-horizons:armorer"), MasteryLevel::BASIC,
 		ChangeValueMode::ABSOLUTE);
 	startBattle();
+	// Grass is home to the Angel and would add a point of Defense.
+	battle()->terrainType = TerrainId(ETerrainId::DIRT);
+	battle()->nodeHasChanged();
 	auto * attacker = addStack(BattleSide::ATTACKER, creatureByName("core:titan"), BattleHex(leftHex), 100);
 	auto * defender = addStack(BattleSide::DEFENDER, creatureByName("core:angel"), BattleHex(rightHex + 4), 100);
 	ASSERT_EQ(attacker->getAttack(true) - defender->getDefense(true), 4);
@@ -1022,7 +1029,8 @@ TEST_F(NewHorizonsCombatSkillsTest, PaviseUsesTheCurrentlyControllingHeroAndDefe
 	const auto baseline = battle()->calculateDmgRange(shot).damage.max;
 	ASSERT_GT(baseline, 0);
 	defender->defending = true;
-	EXPECT_EQ(battle()->calculateDmgRange(shot).damage.max, baseline * 75 / 100);
+	// Basic Armorer gives 5 Resistance and Pavise adds 15.
+	EXPECT_NEAR(battle()->calculateDmgRange(shot).damage.max, baseline * 80 / 95, 1);
 
 	auto control = std::make_shared<Bonus>(BonusDuration::ONE_BATTLE,
 		BonusType::HYPNOTIZED, BonusSource::OTHER, 1, BonusSourceID());
@@ -1031,7 +1039,7 @@ TEST_F(NewHorizonsCombatSkillsTest, PaviseUsesTheCurrentlyControllingHeroAndDefe
 	const auto * controlledHero = battle()->battleGetOwnerHero(defender);
 	EXPECT_EQ(newHorizonsCombatSkills::paviseReductionPercent(controlledHero), 0)
 		<< "After control changes, Pavise follows the current controller rather than the original side";
-	EXPECT_GT(battle()->calculateDmgRange(shot).damage.max, baseline * 75 / 100);
+	EXPECT_EQ(battle()->calculateDmgRange(shot).damage.max, baseline);
 	defender->removeBonus(control);
 
 	defender->defending = false;
@@ -1043,7 +1051,7 @@ TEST_F(NewHorizonsCombatSkillsTest, PaviseUsesTheCurrentlyControllingHeroAndDefe
 	defender->addNewBonus(control);
 	const auto equivalentDefendedDamageWithoutPavise = battle()->calculateDmgRange(shot).damage.max;
 	defender->removeBonus(control);
-	EXPECT_EQ(paviseDamageAfterDefend, equivalentDefendedDamageWithoutPavise * 75 / 100)
+	EXPECT_NEAR(paviseDamageAfterDefend, equivalentDefendedDamageWithoutPavise * 80 / 95, 1)
 		<< "Compare against an equivalent Defending stack: Defend also grants +20% Defense";
 	EXPECT_FALSE(server.battleLogLines.empty());
 	EXPECT_TRUE(std::ranges::any_of(server.battleLogLines, [](const std::string & line)

@@ -349,8 +349,7 @@ TEST_F(ElementalAttunementCombatTest, PlagueCapturesConduitInItsStoredTickWithou
 			target, marker->val, &captured), 28);
 }
 
-// Beta 23: magical damage meets one Magic Resistance in place of the older reductions; rewrite pending.
-TEST_F(ElementalAttunementCombatTest, DISABLED_SoulChainUsesSavedOffenseOnceAlongsideIndependentMitigation)
+TEST_F(ElementalAttunementCombatTest, SoulChainEchoMeetsNoResistanceAgain)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare("elementalConduit"));
 	auto * target = addStack(BattleSide::DEFENDER, creatureByName("core:angel"), BattleHex(82), 1000);
@@ -361,9 +360,9 @@ TEST_F(ElementalAttunementCombatTest, DISABLED_SoulChainUsesSavedOffenseOnceAlon
 	target->addNewBonus(std::make_shared<Bonus>(BonusDuration::ONE_BATTLE,
 		BonusType::SPELL_DAMAGE_REDUCTION, BonusSource::OTHER, 50, BonusSourceID(), BonusSubtypeID(SpellSchool::ANY)));
 	EXPECT_EQ(newHorizonsSoulChain::adjustedEchoDamage(*battle(), BattleSide::ATTACKER,
-		target, 1000, 2000, &captured), 115);
+		target, 1000, 2000, &captured), 230);
 	EXPECT_EQ(newHorizonsSoulChain::adjustedEchoDamage(*battle(), BattleSide::ATTACKER,
-		target, 1000, 2000, nullptr), 100);
+		target, 1000, 2000, nullptr), 200);
 }
 
 TEST_F(ElementalAttunementCombatTest, TriggeredHeroStatusesUseTheirOwnCaptureInsteadOfCurrentCreatureArmyPerks)

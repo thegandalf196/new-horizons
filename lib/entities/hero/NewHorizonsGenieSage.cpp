@@ -67,7 +67,7 @@ bool resolveGenieSagePresentation(const CHero & hero, const JsonNode & rules,
 		result.summary = "Gain +1 Spell Power and +1 Knowledge on each level gained, in addition to ordinary growth.";
 		result.artwork = detail::identitySpecialtyArtwork(hero.getJsonKey(), "sageOfTheAges");
 		result.skill = SecondarySkill(SecondarySkill::decode("new-horizons:learning"));
-		result.description = "Gain +1 Spell Power and +1 Knowledge on each level gained, in addition to normal class and Skill growth. No additional ratings are granted at level 1.";
+		result.description = "Gain +1 Spell Power and +1 Knowledge on each level gained, in addition to normal class growth. No additional ratings are granted at level 1.";
 		return true;
 	}
 	if(hero.getJsonKey() != "core:iona")

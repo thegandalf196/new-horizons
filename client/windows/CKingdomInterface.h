@@ -17,6 +17,7 @@ class CGObjectInstance;
 
 class CButton;
 class CAnimImage;
+class HeroChoiceMarker;
 class CToggleGroup;
 class CResDataBar;
 class CSlider;
@@ -313,6 +314,7 @@ class CHeroItem : public CIntObject, public IGarrisonHolder
 	std::vector<std::shared_ptr<CIntObject>> artTabs;
 
 	std::shared_ptr<CAnimImage> portrait;
+	std::shared_ptr<HeroChoiceMarker> choiceMarker;
 	std::shared_ptr<CLabel> name;
 	std::shared_ptr<CHeroArea> heroArea;
 

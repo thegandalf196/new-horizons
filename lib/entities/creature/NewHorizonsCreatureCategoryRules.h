@@ -71,6 +71,9 @@ public:
 	/// alternate-context argument exists: absent battle data cannot fall back here.
 	std::optional<CreatureCategoryView> lookup(std::string_view scopedCreatureKey) const;
 
+	/// The category alone, without the texts of its view.
+	std::optional<CreatureCategory> category(std::string_view scopedCreatureKey) const;
+
 	template <typename Handler> void serialize(Handler & h)
 	{
 		if(h.saving)
@@ -90,4 +93,5 @@ DLL_LINKAGE void validateCreatureCategoryEntities(const CreatureCategoryRules & 
 DLL_LINKAGE CreatureCategoryRules captureCreatureCategoryRules(const JsonNode & snapshot);
 /// Invalid IDs, missing contexts and unmapped creatures all return null.
 DLL_LINKAGE std::optional<CreatureCategoryView> creatureCategoryView(const CreatureCategoryRules & rules, CreatureID creature);
+DLL_LINKAGE std::optional<CreatureCategory> creatureCategory(const CreatureCategoryRules & rules, CreatureID creature);
 }

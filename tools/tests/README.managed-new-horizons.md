@@ -65,6 +65,7 @@ cp -- "$build/bin/vcmitest" "$profile/runner/vcmitest"
 sha256sum "$profile/runner/vcmitest" "$build/bin/libvcmi.so"
 (
   cd "$profile/runner"
+  NH_ISOLATED_PROFILE_ROOT="$profile" \
   XDG_DATA_HOME="$profile/data" XDG_CONFIG_HOME="$profile/config" \
   XDG_CACHE_HOME="$profile/cache" LD_LIBRARY_PATH="$build/bin" \
   NH_REQUIRE_MANAGED_MISSILE_PROFILE=1 NH_REQUIRE_MASTERY_TEXTS=1 \

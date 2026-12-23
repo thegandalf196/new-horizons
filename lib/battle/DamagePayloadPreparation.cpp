@@ -269,7 +269,7 @@ void CBattleInfoCallback::preparePhysicalDamageModifiers(const BattleAttackInfo 
 		if(ordinaryCreatureAttack && info.defender && p.defenderHolding(info))
 		{
 			p.payload.battlecraftDefendReductionPercent = newHorizonsBattlecraft::defendReductionPercent(
-				p.readDefenderHero(*this, info), dynamic_cast<const battle::CUnitState *>(info.defender));
+				p.readDefenderHero(*this, info));
 			if(info.shooting)
 				p.payload.paviseDamageReductionPercent = newHorizonsCombatSkills::paviseReductionPercent(
 					p.readDefenderHero(*this, info));

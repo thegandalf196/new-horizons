@@ -70,9 +70,9 @@ void addSettlementGrowth(GrowthInfo & growth, const CGTownInstance & town, int l
 	if(const int salted = newHorizonsGovernors::saltedGroundGrowth(town, creature))
 		growth.entries.emplace_back(salted, "\nSalted Ground +" + std::to_string(salted));
 
-	if(const auto specialty = newHorizonsTowns::specialization(town);
+	if(const auto specialty = newHorizonsTowns::specializationRule(town);
 		specialty && specialty->weeklyGrowth > 0 && vstd::contains(town.getTown()->creatures.at(level), specialty->creature))
-		growth.entries.emplace_back(specialty->weeklyGrowth, "\n" + specialty->name + " +" + std::to_string(specialty->weeklyGrowth));
+		growth.entries.emplace_back(specialty->weeklyGrowth, "\n" + newHorizonsTowns::specialization(town)->name + " +" + std::to_string(specialty->weeklyGrowth));
 }
 }
 

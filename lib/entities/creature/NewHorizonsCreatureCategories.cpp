@@ -92,15 +92,28 @@ CreatureCategoryRules captureCreatureCategoryRules(const JsonNode & snapshot)
 	return candidate;
 }
 
-std::optional<CreatureCategoryView> creatureCategoryView(const CreatureCategoryRules & rules, CreatureID creature)
+namespace
+{
+const CCreature * categorizedCreature(const CreatureCategoryRules & rules, CreatureID creature)
 {
 	const auto & snapshot = rules.getRules();
 	if(snapshot.isNull() || snapshot.Struct().empty() || !LIBRARY || !LIBRARY->creh)
-		return std::nullopt;
+		return nullptr;
 	const auto & creatures = LIBRARY->creh->objects;
 	const int index = creature.getNum();
-	if(index < 0 || static_cast<size_t>(index) >= creatures.size() || !creatures[index])
-		return std::nullopt;
-	return rules.lookup(creatures[index]->getJsonKey());
+	return index < 0 || static_cast<size_t>(index) >= creatures.size() ? nullptr : creatures[index].get();
+}
+}
+
+std::optional<CreatureCategoryView> creatureCategoryView(const CreatureCategoryRules & rules, CreatureID creature)
+{
+	const auto * entity = categorizedCreature(rules, creature);
+	return entity ? rules.lookup(entity->getJsonKey()) : std::nullopt;
+}
+
+std::optional<CreatureCategory> creatureCategory(const CreatureCategoryRules & rules, CreatureID creature)
+{
+	const auto * entity = categorizedCreature(rules, creature);
+	return entity ? rules.category(entity->getJsonKey()) : std::nullopt;
 }
 }

@@ -27,6 +27,22 @@ int main()
 		require(bugReport::issueBody(draft).find("crash") == std::string::npos);
 		draft.kind = "unclean-exit";
 		require(bugReport::issueBody(draft).find("crash cause is unconfirmed") != std::string::npos);
+		// A crash the session recorded replaces the "unconfirmed" wording; context and
+		// the attachment note follow the build identity, before the player's own text.
+		draft.crashSummary = "access violation in new-horizons.exe+0x1a2b3c";
+		draft.context = "Map: All for One, 72x72, one level\nRecent actions:\n- 22:09:18 quickload\n";
+		draft.attachmentNote = "A crash dump (new-horizons.exe_crashinfo.dmp) exists on the reporter's machine; the reporter was asked to attach it.";
+		const auto crashed = bugReport::issueBody(draft);
+		require(crashed.find("Previous session crashed: access violation in new-horizons.exe+0x1a2b3c.\n") != std::string::npos);
+		require(crashed.find("unconfirmed") == std::string::npos);
+		const auto context = crashed.find("### Game context\nMap: All for One, 72x72, one level\n");
+		require(context != std::string::npos && context < crashed.find("### What happened"));
+		require(crashed.find("new-horizons.exe_crashinfo.dmp") < crashed.find("### What happened"));
+		require(bugReport::issueURL(draft).find("Game%20context") != std::string::npos);
+		draft.crashSummary.clear();
+		draft.context.clear();
+		draft.attachmentNote.clear();
+		require(bugReport::issueBody(draft).find("Game context") == std::string::npos);
 		draft.fields[0] = " \n\t";
 		require(!bugReport::validationError(draft).empty());
 		draft.fields[0] = "Good title";

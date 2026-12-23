@@ -136,7 +136,10 @@ def run(args):
         "ai": {"adventureEnemyAI": args.adventure, "adventureAlliedAI": args.adventure,
                "combatAlliedAI": args.combat, "combatEnemyAI": args.combat,
                "combatNeutralAI": args.combat, "quickCombatAI": args.combat},
-        "logging": {"console": {"threshold": "debug", "coloredOutputEnabled": False}},
+        # The movement and packet counts below come from trace lines, which the game leaves out by default.
+        "logging": {"console": {"threshold": "debug", "coloredOutputEnabled": False},
+                    "loggers": [{"domain": "global", "level": "trace"}, {"domain": "rng", "level": "info"},
+                                {"domain": "ai", "level": "trace"}]},
         "server": {"seed": args.seed},
     }))
     env = dict(os.environ, XDG_DATA_HOME=str(out / "data"), XDG_CONFIG_HOME=str(out / "config"),

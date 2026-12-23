@@ -26,6 +26,7 @@
 #include "../../../lib/GameLibrary.h"
 #include "../../../lib/modding/CModHandler.h"
 #include "../../../lib/constants/StringConstants.h"
+#include "../../../lib/spells/MagicHitForCast.h"
 #include "../../../lib/spells/ISpellMechanics.h"
 #include "../../../lib/spells/Problem.h"
 #include "../../../lib/spells/NewHorizonsMagic.h"
@@ -867,10 +868,11 @@ TEST_F(NewHorizonsDirectDamageMechanicsTest, OverchargerExtendsPredictionAndAuth
 	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - 140);
 }
 
-TEST_F(NewHorizonsDirectDamageMechanicsTest, SpellPenetrationIgnoresTwentyPercentOfHostileTargetReductionAndMatchesPrediction)
+TEST_F(NewHorizonsDirectDamageMechanicsTest, SpellPenetrationIgnoresTenPointsOfHostileResistanceAndMatchesPrediction)
 {
 	forceRealHeroScale = true;
 	usePerks = true;
+	authoredRules = savedV3Formula();
 	prepare();
 	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 24, ChangeValueMode::ABSOLUTE);
 
@@ -880,7 +882,9 @@ TEST_F(NewHorizonsDirectDamageMechanicsTest, SpellPenetrationIgnoresTwentyPercen
 	target->addNewBonus(reduction);
 
 	spells::BattleCast withoutPerk(battle(), attackerSideHero, spells::Mode::HERO, spell);
-	EXPECT_EQ(spell->battleMechanics(&withoutPerk)->adjustEffectValue(target), 34);
+	const auto withoutPerkMechanics = spell->battleMechanics(&withoutPerk);
+	ASSERT_GT(withoutPerkMechanics->getEffectValue(), 0);
+	EXPECT_EQ(withoutPerkMechanics->adjustEffectValue(target), withoutPerkMechanics->getEffectValue() * 50 / 100);
 	const auto spellCostBefore = attackerSideHero->getSpellCost(spell);
 
 	selectSpellPenetration();
@@ -890,9 +894,9 @@ TEST_F(NewHorizonsDirectDamageMechanicsTest, SpellPenetrationIgnoresTwentyPercen
 	friendly->addNewBonus(std::make_shared<Bonus>(*reduction));
 	spells::BattleCast cast(battle(), attackerSideHero, spells::Mode::HERO, spell);
 	const auto mechanics = spell->battleMechanics(&cast);
-	EXPECT_EQ(mechanics->getEffectValue(), 68);
-	EXPECT_EQ(mechanics->adjustEffectValue(target), 40);
-	EXPECT_EQ(mechanics->adjustEffectValue(friendly), 34)
+	const auto raw = mechanics->getEffectValue(); // The rank of Spellcraft adds to it.
+	EXPECT_EQ(mechanics->adjustEffectValue(target), raw * 60 / 100);
+	EXPECT_EQ(mechanics->adjustEffectValue(friendly), raw * 50 / 100)
 		<< "Spell Penetration applies only to hostile targets";
 	ASSERT_EQ(attackerSideHero->getSpellCost(spell), spellCostBefore)
 		<< "Spell Penetration must not alter the Mana cost";
@@ -906,11 +910,11 @@ TEST_F(NewHorizonsDirectDamageMechanicsTest, SpellPenetrationIgnoresTwentyPercen
 	action.spell = spell->getId();
 	action.aimToUnit(target);
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), action));
-	EXPECT_EQ(targetHealthBefore - target->getAvailableHealth(), 40);
+	EXPECT_EQ(targetHealthBefore - target->getAvailableHealth(), raw * 60 / 100);
 	EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBefore - spellCostBefore);
 }
 
-TEST_F(NewHorizonsDirectDamageMechanicsTest, SpellPenetrationCaptureMatchesDelayedAndProjectedDamage)
+TEST_F(NewHorizonsDirectDamageMechanicsTest, SpellPenetrationBelongsToTheCastAndNotToDelayedDamage)
 {
 	forceRealHeroScale = true;
 	usePerks = true;
@@ -944,16 +948,18 @@ TEST_F(NewHorizonsDirectDamageMechanicsTest, SpellPenetrationCaptureMatchesDelay
 	EXPECT_EQ(captured->adjustEffectValue(friendly), 5000);
 
 	const auto delayedCapture = captured->getCapturedMdrPenetration();
+	// What a cast leaves behind meets Magic Resistance without the caster's perks;
+	// a Soul Chain echo is a share of damage already dealt and meets nothing again.
 	EXPECT_EQ(newHorizonsPlague::adjustedTickDamage(*battle(), BattleSide::ATTACKER,
 		target, 10000), 5000);
 	EXPECT_EQ(newHorizonsSoulChain::adjustedEchoDamage(*battle(), BattleSide::ATTACKER,
-		target, 40000, 2500), 5000);
+		target, 40000, 2500), 10000);
 	EXPECT_EQ(newHorizonsPlague::adjustedTickDamage(*battle(), BattleSide::ATTACKER,
-		target, 10000, &delayedCapture), 6000);
+		target, 10000, &delayedCapture), 5000);
 	EXPECT_EQ(newHorizonsPlague::adjustedTickDamage(*battle(), BattleSide::ATTACKER,
 		friendly, 10000, &delayedCapture), 5000);
 	EXPECT_EQ(newHorizonsSoulChain::adjustedEchoDamage(*battle(), BattleSide::ATTACKER,
-		friendly, 40000, 2500, &delayedCapture), 5000);
+		friendly, 40000, 2500, &delayedCapture), 10000);
 	const auto hypnosis = std::make_shared<Bonus>(BonusDuration::PERMANENT,
 		BonusType::HYPNOTIZED, BonusSource::OTHER, 1, BonusSourceID());
 	target->addNewBonus(hypnosis);
@@ -967,7 +973,7 @@ TEST_F(NewHorizonsDirectDamageMechanicsTest, SpellPenetrationCaptureMatchesDelay
 	EXPECT_EQ(newHorizonsPlague::adjustedTickDamage(*battle(), BattleSide::ATTACKER,
 		target, 10000, &delayedCapture), 5000);
 	EXPECT_EQ(newHorizonsSoulChain::adjustedEchoDamage(*battle(), BattleSide::ATTACKER,
-		friendly, 40000, 2500, &delayedCapture), 6000);
+		friendly, 40000, 2500, &delayedCapture), 10000);
 	target->removeBonus(hypnosis);
 	friendly->removeBonuses(Selector::type()(BonusType::HYPNOTIZED));
 	const auto healthBefore = target->getAvailableHealth();
@@ -1113,35 +1119,6 @@ TEST_F(NewHorizonsDirectDamageMechanicsTest, EmpowerSpellAppliesAtWisdomAdjusted
 	verifyEmpowerSpellCostThreshold(13, 12, 320, 25);
 }
 
-TEST_F(NewHorizonsDirectDamageMechanicsTest, OldV3SnapshotWithoutSpellcraftFieldKeepsSchoolOnlyCoefficient)
-{
-	forceRealHeroScale = true;
-	authoredRules = historicalCrusadeRules(savedV3Formula());
-	authoredRules.Struct().erase("spellcraftEfficiencyPercent");
-	authoredRules.setOverrideFlag(true);
-	prepare();
-	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 100, ChangeValueMode::ABSOLUTE);
-	attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode("new-horizons:sorceryMagic")),
-		MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);
-	attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode("new-horizons:spellcraft")),
-		MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);
-
-	EXPECT_EQ(newHorizonsMagic::spellPowerCoefficientBasisPoints(
-		battle()->getMagicRules(), attackerSideHero, spell->getId()), 14500);
-	spells::BattleCast cast(battle(), attackerSideHero, spells::Mode::PASSIVE, spell);
-	cast.setSpellLevel(0);
-	cast.setEffectPower(100);
-	EXPECT_EQ(spell->battleMechanics(&cast)->getEffectValue(), 165);
-	EXPECT_EQ(spell->calculateDamage(attackerSideHero), 165);
-
-	const auto * slow = SpellID(SpellID::SLOW).toSpell();
-	ASSERT_NE(slow, nullptr);
-	const int ordinaryDuration = attackerSideHero->getEnchantPower(slow);
-	spells::BattleCast oldProfileDuration(battle(), attackerSideHero, spells::Mode::HERO, slow);
-	EXPECT_EQ(slow->battleMechanics(&oldProfileDuration)->getEffectDuration(), ordinaryDuration)
-		<< "An older v3 profile without Spellcraft coefficients must keep its original duration formula";
-}
-
 TEST_F(NewHorizonsDirectDamageMechanicsTest, GenericDamageFormulaUsesTheSameRankCoefficientWithoutMovingItsBase)
 {
 	forceRealHeroScale = true;
@@ -1202,18 +1179,6 @@ TEST_F(NewHorizonsDirectDamageMechanicsTest, V2SavedDamageFormulaIgnoresInstalle
 	cast.setSpellLevel(0);
 	cast.setEffectPower(100);
 	EXPECT_EQ(spell->battleMechanics(&cast)->getEffectValue(), 220);
-}
-
-TEST_F(NewHorizonsDirectDamageMechanicsTest, V1IceBoltRetainsLegacySlowInAuthoritativeCastAndAiPreview)
-{
-	authoredRules = magicRulesForVersion(newHorizonsMagic::RULESET_VERSION);
-	verifyIceBoltSavedProfile(true, newHorizonsMagic::RULESET_VERSION);
-}
-
-TEST_F(NewHorizonsDirectDamageMechanicsTest, V2IceBoltRetainsLegacySlowInAuthoritativeCastAndAiPreview)
-{
-	authoredRules = savedFormula();
-	verifyIceBoltSavedProfile(true, newHorizonsMagic::DIRECT_DAMAGE_RULESET_VERSION);
 }
 
 TEST_F(NewHorizonsDirectDamageMechanicsTest, V3IceBoltIsDamageOnlyInAuthoritativeCastAndAiPreview)
@@ -1827,7 +1792,7 @@ TEST_F(NewHorizonsDirectDamageMechanicsTest, ConductorNeverReplacesBetterLevelSc
 	EXPECT_EQ(damages[3], initial * 658503 / 1000000);
 }
 
-TEST_F(NewHorizonsDirectDamageMechanicsTest, AnnihilatorIgnoresTwentyPercentMagicalReductionAndMatchesPrediction)
+TEST_F(NewHorizonsDirectDamageMechanicsTest, AnnihilatorIgnoresTenPointsOfMagicResistanceAndMatchesPrediction)
 {
 	forceRealHeroScale = true;
 	usePerks = true;
@@ -1854,33 +1819,36 @@ TEST_F(NewHorizonsDirectDamageMechanicsTest, AnnihilatorIgnoresTwentyPercentMagi
 		BonusSourceID(), BonusSubtypeID(SpellSchool::ANY));
 	target->addNewBonus(reduction);
 
-	ControlledCaster caster(attackerSideHero);
-	const auto baseline = apply(caster);
-	EXPECT_EQ(baseline, 120);
+	// Only the hero's own cast carries the perk.
+	const auto adjusted = [&](const CStack * recipient, int64_t value)
+	{
+		spells::BattleCast cast(battle(), attackerSideHero, spells::Mode::HERO, spell);
+		cast.setEffectValue(value);
+		return spell->battleMechanics(&cast)->adjustEffectValue(recipient);
+	};
+	EXPECT_EQ(adjusted(target, 240), 120);
 
-	auto * annihilatorTarget = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"),
-		BattleHex(rightHex - 1), 1000);
-	annihilatorTarget->addNewBonus(std::make_shared<Bonus>(*reduction));
 	attackerSideHero->applyPerkSelection({
 		"new-horizons:havocMagic", "new-horizons:havocMagic.annihilator"});
-	target = annihilatorTarget;
+	EXPECT_EQ(adjusted(target, 240), 144);
 
-	const auto predicted = predict(caster);
-	const auto actual = apply(caster);
-	EXPECT_EQ(predicted, actual);
-	EXPECT_EQ(actual, 144);
+	const auto before = target->getAvailableHealth();
+	spells::BattleCast applied(battle(), attackerSideHero, spells::Mode::HERO, spell);
+	applied.setEffectValue(240);
+	applied.cast(gameHandler->spellEnv.get(), spells::Target{spells::Destination(target)});
+	EXPECT_EQ(before - target->getAvailableHealth(), 144);
 	selectSpellPenetration();
 	spells::BattleCast combined(battle(), attackerSideHero, spells::Mode::HERO, spell);
 	combined.setEffectValue(10000);
 	const auto combinedMechanics = spell->battleMechanics(&combined);
 	ASSERT_EQ(combinedMechanics->getEffectValue(), 10000);
-	EXPECT_EQ(combinedMechanics->adjustEffectValue(target), 6800)
-		<< "Annihilator and Spell Penetration combine to 36%, rather than strongest-only 20%";
+	EXPECT_EQ(combinedMechanics->adjustEffectValue(target), 7000)
+		<< "Annihilator and Spell Penetration add to 20 points";
 }
 
 
 
-TEST_F(NewHorizonsDirectDamageMechanicsTest, SpellPenetrationDoesNotBypassMagicResistanceOrSpellImmunity)
+TEST_F(NewHorizonsDirectDamageMechanicsTest, MagicResistanceNeverRefusesTheSpellButSpellImmunityDoes)
 {
 	forceRealHeroScale = true;
 	usePerks = true;
@@ -1892,9 +1860,9 @@ TEST_F(NewHorizonsDirectDamageMechanicsTest, SpellPenetrationDoesNotBypassMagicR
 		BonusType::MAGIC_RESISTANCE, BonusSource::CREATURE_ABILITY, 100, BonusSourceID()));
 	spells::BattleCast resistanceCast(battle(), attackerSideHero, spells::Mode::HERO, spell);
 	const auto resistanceMechanics = spell->battleMechanics(&resistanceCast);
-	// Resistance remains a chance roll, not immunity, even at a raw100% bonus.
-	// Spell Penetration affects damage protection, not the capped75% chance.
-	EXPECT_EQ(target->magicResistance(), 75);
+	// Resistance lowers what lands and is never immunity, even at a raw 100.
+	EXPECT_EQ(target->magicResistance(), 0);
+	EXPECT_EQ(resistance::shownMagicResistance(*battle(), *target), std::optional<int32_t>(5000));
 	EXPECT_TRUE(resistanceMechanics->isReceptive(target));
 	EXPECT_TRUE(resistanceMechanics->canBeCastAt(spells::Target{spells::Destination(target)}));
 
@@ -2329,25 +2297,6 @@ protected:
 		return wire.extractBuffer();
 	}
 
-	void advanceOrdinaryArrowResistance(GameRandomizer & expected)
-	{
-		ASSERT_EQ(spell->getId(), SpellID::MAGIC_ARROW);
-		ASSERT_TRUE(spell->isNegative());
-		ASSERT_TRUE(spell->isMagical());
-		const auto units = battle()->battleGetAllUnits(false);
-		ASSERT_EQ(units.size(), 3u); // Two original garrison tokens and the explicit target.
-		for(const auto * unit : units)
-		{
-			ASSERT_EQ(unit->magicResistance(), 0);
-			ASSERT_FALSE(newHorizonsMagic::isProtectedAreaCenter(*battle(), attackerSideHero,
-				spell->getId(), *unit, target->getPosition(), BattleSide::ATTACKER, true));
-			// Ordinary negative spells eagerly draw once per battlefield unit,
-			// including zero-resistance units. Keep this global stream separate
-			// from the one accepted Hero Luck draw, without omitting either stream.
-			expected.getDefault().nextInt(0, 99);
-		}
-	}
-
 	BattleAction spellAction() const
 	{
 		BattleAction action;
@@ -2404,7 +2353,6 @@ TEST_F(HeroLuckSpellTest, PaidDiscountedSpellSharesOneLuckDrawForDamageAndRefund
 	ASSERT_TRUE(expectedReceipt);
 	expectedReceipt->mark(newHorizonsHeroLuck::Proc::ErraticMana);
 	expectedReceipt->mark(newHorizonsHeroLuck::Proc::DruidicLuck);
-	advanceOrdinaryArrowResistance(expected);
 	CMemorySerializer expectedWire;
 	expectedWire.oser & expected;
 	const auto hp = target->getAvailableHealth();
@@ -2479,11 +2427,7 @@ TEST_F(HeroLuckSpellTest, PaidMagicMirrorInheritsOneHeroLuckReceiptAndRefundsOnl
 	ASSERT_TRUE(receipt);
 	receipt->mark(newHorizonsHeroLuck::Proc::ErraticMana);
 	receipt->mark(newHorizonsHeroLuck::Proc::DruidicLuck);
-	advanceOrdinaryArrowResistance(expected);
-	expected.getDefault().nextInt(0, 99); // Guaranteed Mirror still draws once.
-	const auto chosen = RandomGeneratorUtil::nextItem(recipients, expected.getDefault());
-	ASSERT_EQ(*chosen, walker); // Singleton selection still uses the real RNG helper.
-	advanceOrdinaryArrowResistance(expected); // Reflected beforeCast's eager rolls.
+	// Neither Mirror Scales nor Magic Resistance draws: Hero Luck is the only roll.
 	CMemorySerializer expectedWire;
 	expectedWire.oser & expected;
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), spellAction()));
@@ -2539,8 +2483,7 @@ TEST_F(HeroLuckSpellTest, PaidRefundRestoresPermanentBufferBeforeTemporaryBuffer
 
 class NonpositiveHeroLuckSpellTest : public HeroLuckSpellTest, public ::testing::WithParamInterface<int> {};
 
-// Beta 23: spells no longer roll for rejection, so the expected random stream changes; rewrite pending.
-TEST_P(NonpositiveHeroLuckSpellTest, DISABLED_InvalidAndAcceptedCastsDoNotDrawLuckOrProc)
+TEST_P(NonpositiveHeroLuckSpellTest, InvalidAndAcceptedCastsDoNotDrawLuckOrProc)
 {
 	prepareLuckySpell(GetParam());
 	const auto beforeRandom = randomizerBytes();
@@ -2555,7 +2498,6 @@ TEST_P(NonpositiveHeroLuckSpellTest, DISABLED_InvalidAndAcceptedCastsDoNotDrawLu
 	copy.oser & *gameHandler->randomizer;
 	GameRandomizer expected(*gameState());
 	copy.iser & expected;
-	advanceOrdinaryArrowResistance(expected); // No Hero Luck seed or draw for nonpositive Luck.
 	CMemorySerializer expectedWire;
 	expectedWire.oser & expected;
 	const auto hp = target->getAvailableHealth();
@@ -2724,5 +2666,3 @@ TEST_F(HeroLuckSpellTest, PaidCriticalHexEffectCodecReplaysAfterAttackWithoutBra
 	ASSERT_EQ(decoded.toAdd.front().second.size(), 1u);
 	EXPECT_EQ(decoded.toAdd.front().second.front().toJsonNode(), marker->toJsonNode());
 }
-
-

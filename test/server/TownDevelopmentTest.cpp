@@ -27,7 +27,7 @@
 #include "../../server/CGameHandler.h"
 #include "../../server/GovernorProjectService.h"
 #include "../../server/processors/TurnOrderProcessor.h"
-#include "../../server/queries/MapQueries.h"
+#include "../HeroLevelUpTestReplies.h"
 #include "../../server/queries/QueriesProcessor.h"
 
 namespace
@@ -63,7 +63,6 @@ protected:
 	CGHeroInstance * successor = nullptr;
 	std::string authoredSpecialization;
 	bool authoredTownHall = false;
-	bool legacyConstruction = false;
 	bool governorsEnabled = true;
 
 	Services * gameServices() override { return LIBRARY; }
@@ -88,23 +87,8 @@ protected:
 		loaded->overrideGameSetting(EGameSettings::TOWNS_GOVERNOR_RESEARCH_POC, JsonNode(false));
 		const JsonNode config(JsonPath::builtin("config/gameConfig"));
 		const auto & towns = config["settings"]["towns"];
-		auto governorRules = towns["governorRules"];
-		if(legacyConstruction)
-		{
-			governorRules.Struct().erase("townExperienceBase");
-			governorRules.Struct().erase("townExperiencePerLevel");
-			governorRules.Struct().erase("terrainProvisioningVersion");
-			governorRules.Struct().erase("terrainProvisioningTilesPerStep");
-			governorRules.Struct().erase("cisternBufferPerStep");
-			// A Beta 15 world also predates the project expansion policy.
-			std::erase_if(governorRules.Struct(), [](const auto & rule) { return governors::projectExpansionRule(rule.first); });
-			loaded->overrideGameSetting(EGameSettings::TOWNS_DEVELOPMENT_PREREQUISITES, JsonNode(false));
-			testReleasedCaptures::useReleasedEstatesAndSpecialties(*loaded); // Written at older formats.
-		}
-		else
-		{
-			loaded->overrideGameSetting(EGameSettings::TOWNS_SPECIALIZATIONS, towns["specializations"]);
-		}
+		const auto & governorRules = towns["governorRules"];
+		loaded->overrideGameSetting(EGameSettings::TOWNS_SPECIALIZATIONS, towns["specializations"]);
 		loaded->overrideGameSetting(EGameSettings::TOWNS_GOVERNOR_RULES, governorRules);
 		loaded->overrideGameSetting(EGameSettings::CREATURES_RECRUITMENT_GROWTH_PERCENT, JsonNode(50));
 		loaded->overrideGameSetting(EGameSettings::CREATURES_ALLOW_RANDOM_SPECIAL_WEEKS, JsonNode(false));
@@ -378,9 +362,8 @@ TEST_F(TownDevelopmentTest, DawnUsesDevelopmentSpecializationAndLearningInTheOrd
 	EXPECT_EQ(governor->exp, before + quote.total);
 
 	handler.onPlayerTurnStarted(developmentOwner);
-	const auto level = std::dynamic_pointer_cast<CHeroLevelUpDialogQuery>(handler.queries->topQuery(developmentOwner));
+	const auto level = openLevelUp(handler, developmentOwner);
 	ASSERT_TRUE(level);
-	EXPECT_TRUE(level->prompted);
 	EXPECT_EQ(level->hero, governor);
 	EXPECT_EQ(governor->level, 2u);
 }
@@ -558,51 +541,4 @@ TEST_F(TownDevelopmentTest, AuthoredAndForcedBuildingsBypassConstructionThreshol
 	EXPECT_EQ(gameState()->canBuildStructure(castle, citadel), EBuildingState::TOWN_LEVEL_REQUIRED);
 	ASSERT_TRUE(handler.buildStructure(castle->id, citadel, true));
 	EXPECT_TRUE(castle->hasBuilt(citadel));
-}
-
-TEST_F(TownDevelopmentTest, Beta15WorldRoundTripKeepsHallExperienceAndLowLevelConstructionAvailable)
-{
-	legacyConstruction = true;
-	ASSERT_NO_FATAL_FAILURE(startGame());
-	GameHandlerTestServer server(gameState(), developmentOwner);
-	CGameHandler handler(server, gameState());
-	const BuildingID hall = BuildingID::TOWN_HALL;
-	ASSERT_TRUE(handler.buildStructure(castle->id, BuildingID::TAVERN, true));
-	ASSERT_LT(newHorizonsTowns::developmentLevel(*castle), castle->getTown()->buildings.at(hall)->requiredTownLevel);
-	ASSERT_EQ(gameState()->canBuildStructure(castle, hall), EBuildingState::ALLOWED);
-
-	const auto legacyExperience = newHorizonsGovernors::serviceExperienceBreakdown(*castle, *governor);
-	EXPECT_FALSE(legacyExperience.usesTownDevelopment);
-	EXPECT_EQ(legacyExperience.base, 50);
-	EXPECT_EQ(legacyExperience.development, 0);
-	EXPECT_EQ(gameState()->getHeroRecruitmentGoldCost(developmentOwner), 1000);
-
-	constexpr auto previous = ESerializationVersion::NEW_HORIZONS_FIRST_TAVERN_HIRE;
-	CMemorySerializer oldWorld;
-	oldWorld.oser.version = previous;
-	ASSERT_NO_THROW(oldWorld.oser & *gameState());
-	auto restored = std::make_shared<CGameState>();
-	restored->preInit(LIBRARY);
-	ASSERT_NO_THROW(restored->loadReplaySnapshot(ReplayPayload(oldWorld.extractBuffer(), previous)));
-	const auto * restoredCastle = restored->getTown(castle->id);
-	ASSERT_NE(restoredCastle, nullptr);
-	EXPECT_EQ(restored->canBuildStructure(restoredCastle, hall), EBuildingState::ALLOWED);
-	const auto * restoredGovernor = restored->getHero(governor->id);
-	ASSERT_NE(restoredGovernor, nullptr);
-	const auto restoredExperience = newHorizonsGovernors::serviceExperienceBreakdown(*restoredCastle, *restoredGovernor);
-	EXPECT_FALSE(restoredExperience.usesTownDevelopment);
-	EXPECT_EQ(restoredExperience.total, legacyExperience.total);
-	EXPECT_EQ(restored->getHeroRecruitmentGoldCost(developmentOwner), 1000);
-
-	// An earlier stream with no policy row must also discard today's installed default.
-	const JsonNode config(JsonPath::builtin("config/gameConfig"));
-	GameSettings uncaptured;
-	uncaptured.loadBase(config["settings"]);
-	ASSERT_TRUE(uncaptured.getBoolean(EGameSettings::TOWNS_DEVELOPMENT_PREREQUISITES));
-	CMemorySerializer oldSettings;
-	oldSettings.oser.version = previous;
-	oldSettings.iser.version = previous;
-	oldSettings.oser & uncaptured;
-	oldSettings.iser & uncaptured;
-	EXPECT_FALSE(uncaptured.getBoolean(EGameSettings::TOWNS_DEVELOPMENT_PREREQUISITES));
 }

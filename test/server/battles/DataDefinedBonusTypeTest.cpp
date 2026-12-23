@@ -3,6 +3,7 @@
 #include "BattleTestFixture.h"
 
 #include "../../../lib/CBonusTypeHandler.h"
+#include "../../../lib/GameSettings.h"
 #include "../../../lib/battle/BattleInfo.h"
 #include "../../../lib/bonuses/Bonus.h"
 #include "../../../lib/bonuses/BonusList.h"

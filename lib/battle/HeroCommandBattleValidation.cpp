@@ -72,9 +72,7 @@ void BattleInfo::validateFocusFireStates() const
 						if(!battleGetUnitByID(id))
 							throw std::runtime_error("Divine Discipline references a missing recipient");
 				}
-				if((order.command == HeroCommand::VANGUARD ? !order.hasScheduledRecipients(round)
-					: (order.issuedRound != round && order.divineDisciplineRecipientUnitIds.empty()))
-					|| order.issuedRound > round
+				if(!order.standsInRound(round)
 					|| !heroCommands::supportedByRules(heroCommandRules, order.command))
 					throw std::runtime_error("Invalid New Horizons canonical Order context");
 				if(order.revision && !order.revision->potencyFinalized)

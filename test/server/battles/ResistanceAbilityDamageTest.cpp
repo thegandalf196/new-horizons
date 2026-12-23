@@ -74,10 +74,11 @@ protected:
 	void mapLoaded(CMap * loaded) override
 	{
 		HeroCommandFixture::mapLoaded(loaded);
-		if(!optIn())
-			return;
 		JsonNode magic(JsonPath::builtin("config/newHorizonsMagic"));
-		resistanceRulesForTests::optIn(magic);
+		if(optIn())
+			resistanceRulesForTests::optIn(magic);
+		else
+			resistanceRulesForTests::optOut(magic);
 		magic.setOverrideFlag(true);
 		loaded->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, magic);
 	}

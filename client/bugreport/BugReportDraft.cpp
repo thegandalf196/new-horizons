@@ -43,9 +43,14 @@ std::string issueBody(const Draft & draft)
 		result += draft.buildInfo + "\n\n";
 	if(draft.kind == "unclean-exit")
 	{
-		result += "Previous session ended unexpectedly; crash cause is unconfirmed.\n\n";
+		result += draft.crashSummary.empty() ? "Previous session ended unexpectedly; crash cause is unconfirmed.\n\n"
+			: "Previous session crashed: " + draft.crashSummary + ".\n\n";
 		result += "Reporter build: New Horizons " + draft.reporterVersion + "\n\n";
 	}
+	if(!draft.context.empty())
+		result += "### Game context\n" + draft.context + "\n";
+	if(!draft.attachmentNote.empty())
+		result += draft.attachmentNote + "\n\n";
 	for(size_t index = 0; index < headings.size(); ++index)
 		result += "### " + headings[index] + "\n" + draft.fields[index + 1] + "\n\n";
 	if(!draft.reviewedLog.empty())

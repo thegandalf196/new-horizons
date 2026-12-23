@@ -10,6 +10,7 @@
 #include "StdInc.h"
 #include "NewHorizonsSorcery.h"
 #include "ISpellMechanics.h"
+#include "../battle/resistance/ResistanceAttack.h"
 
 #include <algorithm>
 #include <stdexcept>
@@ -88,6 +89,15 @@ int64_t phantomArmyIntegrityWithModifiers(int64_t sourceCurrentHealth, int32_t s
 		remainder %= denominator;
 	}
 	return sourceCurrentHealth / denominator * numerator + quotient;
+}
+
+int64_t phantomArmyPool(const JsonNode & magicRules, int64_t sourceCurrentHealth, int32_t spellPower,
+	bool illusionist, int32_t coefficientBasisPoints, int32_t empowerPercent,
+	int32_t specialtyPercent, bool sourceAlreadyDoubled)
+{
+	const auto ordinary = std::max<int64_t>(1, phantomArmyIntegrityWithModifiers(sourceCurrentHealth, spellPower,
+		illusionist, coefficientBasisPoints, empowerPercent, specialtyPercent));
+	return ordinary * (sourceAlreadyDoubled ? 1 : resistance::summonHealthFactor(magicRules));
 }
 
 int phantomArmyDamageTakenPercent(bool magical)

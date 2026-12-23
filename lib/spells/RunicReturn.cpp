@@ -7,6 +7,7 @@
 #include "MirrorScales.h"
 #include "../battle/CBattleInfoCallback.h"
 #include "../battle/IBattleState.h"
+#include "../battle/NewHorizonsPassiveSpecialties.h"
 #include "../battle/Unit.h"
 #include "../battle/resistance/ResistanceAttack.h"
 #include "../combatScripts/nativeEvents/NativeEventCommon.h"
@@ -21,6 +22,17 @@ const CSpell * magicalSpellOf(const spells::Mechanics & cast)
 	const auto * spell = dynamic_cast<const CSpell *>(cast.getSpell());
 	return spell && spell->isMagical() ? spell : nullptr;
 }
+
+/// The same cast aimed at the receiver would deal it nothing: an immunity to the
+/// spell, to its level or to magical damage, or Spell Grounding.
+bool immuneTo(const spells::Mechanics & cast, const CBattleInfoCallback & battle, const CSpell & spell,
+	const battle::Unit & receiver)
+{
+	if(!cast.isReceptive(&receiver) || newHorizonsPassiveSpecialties::magicalDamageImmune(receiver))
+		return true;
+	const auto direct = resistance::magicHitFor(battle, spell, cast, receiver);
+	return direct && direct->grounded;
+}
 }
 
 std::optional<Pending> prepare(const spells::Mechanics & cast, const battle::Unit & bearer, int64_t dealt)
@@ -28,7 +40,7 @@ std::optional<Pending> prepare(const spells::Mechanics & cast, const battle::Uni
 	const auto * battle = cast.battle();
 	const auto * state = battle ? battle->getBattle() : nullptr;
 	if(dealt <= 0 || !state || !resistance::rulesActive(state->getMagicRules()) || !magicalSpellOf(cast)
-		|| cast.isRunicReflectionShare() || bearer.valOfBonuses(BonusType::NATIVE_RESISTANCE_REFLECTION) <= 0)
+		|| bearer.valOfBonuses(BonusType::NATIVE_RESISTANCE_REFLECTION) <= 0)
 		return std::nullopt;
 	// Only what an enemy's spell does to the bearer comes back.
 	if(battle->battleGetOwner(&bearer) == battle->sideToPlayer(cast.getEffectCasterSide()))
@@ -51,7 +63,7 @@ int64_t defended(const spells::Mechanics & cast, const battle::Unit & receiver, 
 {
 	const auto * spell = magicalSpellOf(cast);
 	const auto * battle = cast.battle();
-	if(!spell || !battle || amount <= 0)
+	if(!spell || !battle || amount <= 0 || immuneTo(cast, *battle, *spell, receiver))
 		return 0;
 	auto hit = resistance::magicHitForReturn(*battle, *spell, receiver);
 	return spell->adjustRawDamage(nullptr, &receiver, amount, 0, 0, 100, false, false, false, 0, {}, hit ? &*hit : nullptr);

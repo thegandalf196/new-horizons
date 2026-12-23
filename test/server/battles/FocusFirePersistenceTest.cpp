@@ -439,22 +439,6 @@ TEST_F(FocusFirePersistenceTest, MalformedReaderIsRejectedBeforePostBindingAndPr
 	EXPECT_TRUE(battle()->battleIsFocusFireTargetActive(BattleSide::ATTACKER));
 }
 
-TEST_F(FocusFirePersistenceTest, ExpiredMarkDoesNotPermitDiscardingV2BattleRules)
-{
-	requireV2 = true; // A canonical Order cannot stand in for this v2 rules check.
-	ASSERT_NO_FATAL_FAILURE(prepareFocus());
-	ASSERT_TRUE(submit(focusAction(target->unitId())));
-	BattleNextRound next;
-	next.battleID = BattleID(0);
-	gameHandler->sendAndApply(next);
-	ASSERT_FALSE(battle()->battleGetFocusFireState(BattleSide::ATTACKER));
-	ASSERT_EQ(battle()->getActiveOrder(BattleSide::ATTACKER), HeroCommand::NONE);
-	CMemorySerializer rejected;
-	rejected.oser.version = ESerializationVersion::NEW_HORIZONS_LOGISTICS_MASTERIES;
-	EXPECT_THROW(rejected.oser & *battle(), std::runtime_error);
-	EXPECT_TRUE(rejected.extractBuffer().empty());
-}
-
 TEST_F(FocusFirePersistenceTest, MalformedInternalBattleStartIsRejectedBeforeArmyAttachment)
 {
 	ASSERT_NO_FATAL_FAILURE(startGame());

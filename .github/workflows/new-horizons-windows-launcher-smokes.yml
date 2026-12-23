@@ -42,6 +42,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "Managed preset smoke failed: $LASTEXITCODE" }
           powershell.exe -NoProfile -File tools/windows/tests/Player-View-Smoke.ps1
           if ($LASTEXITCODE -ne 0) { throw "Player view smoke failed: $LASTEXITCODE" }
+          powershell.exe -NoProfile -File tools/windows/tests/Launcher-Hand-Over-Smoke.ps1
+          if ($LASTEXITCODE -ne 0) { throw "Launcher hand-over smoke failed: $LASTEXITCODE" }
 
       - name: Keep the launcher window drawings
         if: always()

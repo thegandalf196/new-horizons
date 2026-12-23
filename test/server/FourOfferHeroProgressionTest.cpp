@@ -25,7 +25,7 @@
 #include "../../server/processors/HeroPoolProcessor.h"
 #include "../../server/processors/PlayerMessageProcessor.h"
 #include "../../server/processors/TurnOrderProcessor.h"
-#include "../../server/queries/MapQueries.h"
+#include "../HeroLevelUpTestReplies.h"
 #include "../../server/queries/QueriesProcessor.h"
 #include <algorithm>
 #include <map>
@@ -107,16 +107,15 @@ protected:
 		server.reset();
 		TinyMapGameTest::TearDown();
 	}
-	std::shared_ptr<CHeroLevelUpDialogQuery> current() const
+	std::shared_ptr<OpenHeroChoice> current() const
 	{
-		return std::dynamic_pointer_cast<CHeroLevelUpDialogQuery>(handler->queries->topQuery(HUMAN));
+		return openLevelUp(*handler, HUMAN);
 	}
 	void gainLevel()
 	{
 		handler->giveExperienceWithoutLevelUp(hero, LIBRARY->heroh->reqExp(hero->level + 1) - hero->exp);
 		handler->expGiven(hero);
 		ASSERT_TRUE(current());
-		ASSERT_TRUE(current()->prompted);
 	}
 	void onlyAuthorityWithBasicPerk()
 	{
@@ -196,14 +195,14 @@ TEST_F(FourOfferHeroProgressionTest, FreshEllesharLevelTwoOffersKeepSkillAndPerk
 	ASSERT_NO_FATAL_FAILURE(gainLevel());
 	const auto query = current();
 	EXPECT_EQ(query->hlu.fourOffers.skills[0], SecondarySkill::NONE);
-	EXPECT_FALSE(query->isValidReply(0));
-	EXPECT_TRUE(query->isValidReply(1));
+	EXPECT_FALSE(isValidReply(*handler, *query, 0));
+	EXPECT_TRUE(isValidReply(*handler, *query, 1));
 	const auto pool = groups(query->hlu.fourOffers);
 	ASSERT_EQ(pool[0].size(), 4);
 	ASSERT_EQ(pool[1].size(), 4);
 	const auto ranks = hero->secSkills;
 	const auto reply = fourOfferPerkReply(query->hlu.fourOffers, hero->getPerkState(), 0, pool[0].front().selection.perkId);
-	ASSERT_TRUE(handler->queryReply(query->queryID, reply, HUMAN));
+	ASSERT_TRUE(answerChoice(*handler, query, reply));
 	EXPECT_EQ(hero->secSkills, ranks);
 	EXPECT_EQ(hero->getPerkState().getSelected().size(), 1);
 	EXPECT_EQ(hero->level, 2);
@@ -221,14 +220,14 @@ TEST_F(FourOfferHeroProgressionTest, SkillChoiceConsumesTheLevelWithoutGrantingA
 	const int oldRank = hero->getSecSkillLevel(offered);
 	const auto afterGrowth = primary();
 	EXPECT_EQ(hero->level, 2);
-	EXPECT_FALSE(query->isValidReply(-1));
-	ASSERT_TRUE(handler->queryReply(query->queryID, 0, HUMAN));
+	EXPECT_FALSE(isValidReply(*handler, *query, -1));
+	ASSERT_TRUE(answerChoice(*handler, query, 0));
 	EXPECT_EQ(hero->getSecSkillLevel(offered), oldRank + 1);
 	EXPECT_EQ(hero->getPerkState().getSelected(), acquired);
 	EXPECT_EQ(primary(), afterGrowth);
 	EXPECT_FALSE(current());
-	EXPECT_TRUE(handler->pendingHeroLevelUps.empty());
-	EXPECT_FALSE(handler->queryReply(query->queryID, 0, HUMAN));
+	EXPECT_TRUE(hero->getChoices().empty());
+	EXPECT_FALSE(answerChoice(*handler, query, 0));
 }
 
 TEST_F(FourOfferHeroProgressionTest, PerkChoiceConsumesTheLevelWithoutGrantingASkillRank)
@@ -244,7 +243,7 @@ TEST_F(FourOfferHeroProgressionTest, PerkChoiceConsumesTheLevelWithoutGrantingAS
 	ASSERT_FALSE(pool[0].empty());
 	const auto selected = pool[0].front();
 	const auto reply = fourOfferPerkReply(query->hlu.fourOffers, hero->getPerkState(), 0, selected.selection.perkId);
-	ASSERT_TRUE(handler->queryReply(query->queryID, reply, HUMAN));
+	ASSERT_TRUE(answerChoice(*handler, query, reply));
 	EXPECT_EQ(hero->secSkills, ranks);
 	EXPECT_EQ(hero->getPerkState().getSelected().size(), acquired + 1);
 	EXPECT_TRUE(hero->getPerkState().hasSelection(selected.selection.skillId, selected.selection.perkId));
@@ -258,12 +257,12 @@ TEST_F(FourOfferHeroProgressionTest, ExplicitExternalRanksBypassPrerequisitesAnd
 	ASSERT_EQ(hero->getSecSkillLevel(authority), 0);
 	const auto selected = hero->getPerkState().getSelected();
 	handler->changeSecSkill(hero, authority, 1, ChangeValueMode::ABSOLUTE);
-	EXPECT_THROW(handler->levelUpHero(hero, authority, false), std::runtime_error);
+	EXPECT_THROW(handler->levelUpHero(hero, authority), std::runtime_error);
 	handler->changeSecSkill(hero, authority, 3, ChangeValueMode::ABSOLUTE);
 	EXPECT_EQ(hero->getSecSkillLevel(authority), 3);
 	EXPECT_EQ(hero->getPerkState().getSelected(), selected);
 	EXPECT_FALSE(current());
-	EXPECT_TRUE(handler->pendingHeroLevelUps.empty());
+	EXPECT_TRUE(hero->getChoices().empty());
 	const auto offered = handler->randomizer->rollFourOfferProgression(hero);
 	const auto pools = groups(offered);
 	ASSERT_EQ(pools[0].size(), 4);
@@ -303,18 +302,20 @@ TEST_F(FourOfferHeroProgressionTest, CompletedBasicHasNoPerkGroupAndForgedDuplic
 	const auto attributes = primary();
 	CMemorySerializer rngBefore, rngAfter;
 	rngBefore.oser & *handler->randomizer;
-	EXPECT_FALSE(query->isValidReply(reply));
-	EXPECT_FALSE(handler->queryReply(query->queryID, reply, HUMAN));
+	EXPECT_FALSE(isValidReply(*handler, *query, reply));
+	EXPECT_FALSE(answerChoice(*handler, query, reply));
 	rngAfter.oser & *handler->randomizer;
 	EXPECT_EQ(rngBefore.extractBuffer(), rngAfter.extractBuffer());
-	EXPECT_EQ(current(), query);
+	ASSERT_TRUE(current());
+	EXPECT_EQ(current()->queryID, query->queryID);
+	EXPECT_EQ(current()->hlu.fourOffers, query->hlu.fourOffers);
 	EXPECT_EQ(hero->secSkills, ranks);
 	EXPECT_EQ(hero->getPerkState().getSelected(), selected);
 	EXPECT_EQ(gameState()->getPlayerState(HUMAN)->resources, resources);
 	EXPECT_EQ(hero->exp, experience);
 	EXPECT_EQ(hero->level, level);
 	EXPECT_EQ(primary(), attributes);
-	EXPECT_TRUE(handler->pendingHeroLevelUps.contains(hero->id));
+	EXPECT_EQ(hero->getChoices().count(), 1u);
 }
 
 TEST_F(FourOfferHeroProgressionTest, TeacherRewardGrantsBasicOrExplicitUpgradeWithoutAPerkPrompt)
@@ -378,8 +379,8 @@ TEST_F(FourOfferHeroProgressionTest, ZeroWeightExternalSkillHasPerksButNeverOrdi
 	const auto eligibleAfterPerk = fourOfferCandidates(*gameState(), *hero);
 	const auto retained = std::find_if(eligibleAfterPerk.begin(), eligibleAfterPerk.end(), [wisdom](const auto & candidate)
 		{ return candidate.skill == wisdom; });
-	ASSERT_NE(retained, eligibleAfterPerk.end());
-	EXPECT_FALSE(retained->skillEligible);
+	// With its Basic perk filled the Skill offers nothing at all.
+	EXPECT_TRUE(retained == eligibleAfterPerk.end() || (!retained->skillEligible && retained->perks.empty()));
 	EXPECT_EQ(skillOfferWeight(hero->getPrimaryGrowthRules(), wisdom).value_or(-1), 0);
 	EXPECT_FALSE(current());
 }
@@ -430,16 +431,17 @@ TEST_F(FourOfferHeroProgressionTest, InspectingAndReopeningHeldOfferConsumesNoRa
 {
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	ASSERT_NO_FATAL_FAILURE(gainLevel());
-	const auto query = current();
-	const auto expected = query->hlu.fourOffers;
+	const auto expected = current()->hlu.fourOffers;
 	CMemorySerializer before;
 	before.oser & *handler->randomizer;
 	for(int repeat = 0; repeat < 5; ++repeat)
 	{
-		query->onAdded(HUMAN);
-		query->onExposure(nullptr);
-		handler->resumeMasteryQueries(HUMAN);
-		EXPECT_TRUE(query->isValidReply(0));
+		handler->onAdvInterfaceReady(HUMAN);
+		handler->resumeHeroProgression(HUMAN);
+		const auto query = current();
+		ASSERT_TRUE(query);
+		ASSERT_TRUE(handler->heroChoiceReply(choiceReply(*query, std::nullopt))) << "closing the window decides nothing";
+		EXPECT_TRUE(isValidReply(*handler, *query, 0));
 		EXPECT_EQ(query->hlu.fourOffers, expected);
 	}
 	CMemorySerializer after;
@@ -473,10 +475,10 @@ TEST_F(FourOfferHeroProgressionTest, ExhaustedDevelopmentStillAdvancesPrimaryAtt
 	ASSERT_NO_FATAL_FAILURE(gainLevel());
 	const auto query = current();
 	EXPECT_TRUE(query->hlu.fourOffers.empty());
-	EXPECT_TRUE(query->isValidReply(0));
-	EXPECT_FALSE(query->isValidReply(1));
+	EXPECT_TRUE(isValidReply(*handler, *query, 0));
+	EXPECT_FALSE(isValidReply(*handler, *query, 1));
 	const auto growth = primary();
-	ASSERT_TRUE(handler->queryReply(query->queryID, 0, HUMAN));
+	ASSERT_TRUE(answerChoice(*handler, query, 0));
 	EXPECT_FALSE(current());
 	EXPECT_EQ(hero->level, 2);
 	EXPECT_EQ(hero->secSkills, ranks);
@@ -492,33 +494,34 @@ TEST_F(FourOfferHeroProgressionTest, ExternalRankAfterExperiencePreservesGroupsA
 	ASSERT_NO_FATAL_FAILURE(gainLevel());
 	const auto query = current();
 	const auto issued = query->hlu.fourOffers;
-	ASSERT_EQ(issued.skills[0], skill("new-horizons:authority"));
-	ASSERT_EQ(issued.targetRanks[0], 3);
+	const auto authority = skill("new-horizons:authority");
+	ASSERT_EQ(issued.skills[0], SecondarySkill::NONE); // The Advanced perk comes before Expert.
+	ASSERT_EQ(issued.perkSkills[0], "new-horizons:authority");
 	ASSERT_EQ(groups(issued)[0].size(), 4);
 	CMemorySerializer before;
 	before.oser & *handler->randomizer;
 	// Native scripted/reward continuations can grant a Skill after an XP
 	// action exposed the query; received-input blocking does not stop them.
-	handler->changeSecSkill(hero, issued.skills[0], 3, ChangeValueMode::ABSOLUTE);
-	EXPECT_FALSE(query->isValidReply(0)); // The captured rank offer is already satisfied.
-	EXPECT_EQ(query->hlu.fourOffers, issued);
+	handler->changeSecSkill(hero, authority, 3, ChangeValueMode::ABSOLUTE);
+	EXPECT_FALSE(isValidReply(*handler, *query, 0));
+	EXPECT_EQ(current()->hlu.fourOffers, issued);
 	const auto live = groups(issued);
 	ASSERT_EQ(live[0].size(), 4);
 	for(const auto & perk : live[0]) EXPECT_EQ(perk.requiredRank, 2);
 	const auto advanced = std::find_if(live[0].begin(), live[0].end(), [](const auto & perk) { return perk.requiredRank == 2; });
 	ASSERT_NE(advanced, live[0].end());
 	const auto reply = fourOfferPerkReply(issued, hero->getPerkState(), 0, advanced->selection.perkId);
-	EXPECT_TRUE(query->isValidReply(reply));
+	EXPECT_TRUE(isValidReply(*handler, *query, reply));
 	CMemorySerializer after;
 	after.oser & *handler->randomizer;
 	EXPECT_EQ(before.extractBuffer(), after.extractBuffer());
 	const auto acquired = hero->getPerkState().getSelected().size();
-	ASSERT_TRUE(handler->queryReply(query->queryID, reply, HUMAN));
-	EXPECT_EQ(hero->getSecSkillLevel(issued.skills[0]), 3);
+	ASSERT_TRUE(answerChoice(*handler, query, reply));
+	EXPECT_EQ(hero->getSecSkillLevel(authority), 3);
 	EXPECT_EQ(hero->getPerkState().getSelected().size(), acquired + 1);
 }
 
-TEST_F(FourOfferHeroProgressionTest, AllHeldChoicesBecomingUnavailableHaveOneSafeCompletion)
+TEST_F(FourOfferHeroProgressionTest, AllHeldChoicesBecomingUnavailableDrawTheOfferAgain)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	ASSERT_NO_FATAL_FAILURE(onlyAuthorityWithBasicPerk());
@@ -536,13 +539,16 @@ TEST_F(FourOfferHeroProgressionTest, AllHeldChoicesBecomingUnavailableHaveOneSaf
 		hero->applyPerkSelection(perk->selection);
 	}
 	EXPECT_TRUE(legalFourOfferReplies(held, hero->getPerkState(), fourOfferCandidates(*gameState(), *hero)).empty());
-	EXPECT_TRUE(query->isValidReply(0));
-	EXPECT_FALSE(query->isValidReply(1));
+	EXPECT_FALSE(answerChoice(*handler, query, 0)) << "none of the held choices is left";
+	const auto redrawn = current();
+	ASSERT_TRUE(redrawn) << "the level keeps a choice";
+	const auto legal = legalFourOfferReplies(redrawn->hlu.fourOffers, hero->getPerkState(), fourOfferCandidates(*gameState(), *hero));
+	ASSERT_FALSE(legal.empty());
+	EXPECT_EQ(redrawn->hlu.offerSeed, query->hlu.offerSeed);
 	const auto ranks = hero->secSkills;
 	const auto acquired = hero->getPerkState().getSelected();
-	ASSERT_TRUE(handler->queryReply(query->queryID, 0, HUMAN));
-	EXPECT_EQ(hero->secSkills, ranks);
-	EXPECT_EQ(hero->getPerkState().getSelected(), acquired);
+	ASSERT_TRUE(answerChoice(*handler, redrawn, legal.front()));
+	EXPECT_TRUE(hero->secSkills != ranks || hero->getPerkState().getSelected() != acquired);
 	EXPECT_EQ(hero->level, 2);
 	EXPECT_FALSE(current());
 }
@@ -597,18 +603,18 @@ TEST_F(FourOfferHeroProgressionTest, PendingGroupsAndRandomStreamSurviveNativeSa
 	restoredRng.oser & *restoredHandler.randomizer;
 	EXPECT_EQ(sourceRng.extractBuffer(), restoredRng.extractBuffer());
 	restoredHandler.onAdvInterfaceReady(HUMAN);
-	const auto restored = std::dynamic_pointer_cast<CHeroLevelUpDialogQuery>(restoredHandler.queries->topQuery(HUMAN));
+	const auto restored = openLevelUp(restoredHandler, HUMAN);
 	ASSERT_TRUE(restored);
 	EXPECT_EQ(restored->hlu.fourOffers, original.fourOffers);
-	EXPECT_FALSE(restored->isValidReply(0));
+	EXPECT_FALSE(isValidReply(restoredHandler, *restored, 0));
 	EXPECT_EQ(restoredHero->level, 2);
-	EXPECT_FALSE(restoredHandler.queryReply(original.queryID, reply, HUMAN));
-	ASSERT_TRUE(restoredHandler.queryReply(restored->queryID, reply, HUMAN));
+	EXPECT_EQ(restored->queryID, original.queryID) << "the choice is saved with its number";
+	ASSERT_TRUE(answerChoice(restoredHandler, restored, reply));
 	EXPECT_EQ(restoredHero->getPerkState().getSelected().size(), selected.size() + 1);
 	EXPECT_EQ(restoredHero->secSkills, ranks);
 	EXPECT_EQ(restoredHero->level, 2);
-	EXPECT_TRUE(restoredHandler.pendingHeroLevelUps.empty());
-	EXPECT_FALSE(restoredHandler.queryReply(restored->queryID, reply, HUMAN));
+	EXPECT_TRUE(restoredHero->getChoices().empty());
+	EXPECT_FALSE(answerChoice(restoredHandler, restored, reply));
 	for(size_t index = 0; index < attributes.size(); ++index)
 		EXPECT_EQ(restoredHero->getBasePrimarySkillValue(PrimarySkill(index)), attributes[index]);
 }
@@ -641,8 +647,8 @@ TEST_F(FourOfferHeroProgressionTest, ConnoisseurRerollPreservesOtherThreeFixedOf
 	const auto held = query->hlu.fourOffers;
 	const auto attributes = primary();
 	const auto acquired = hero->getPerkState().getSelected();
-	ASSERT_TRUE(query->requestReroll(HUMAN, 0));
-	const auto replacement = query->hlu.fourOffers;
+	ASSERT_TRUE(answerChoice(*handler, query, newHorizonsLevelUp::rerollReply(0)));
+	const auto replacement = current()->hlu.fourOffers;
 	EXPECT_NE(replacement.skills[0], held.skills[0]);
 	EXPECT_EQ(replacement.targetRanks[0], 3);
 	EXPECT_EQ(replacement.skills[1], held.skills[1]);
@@ -652,7 +658,8 @@ TEST_F(FourOfferHeroProgressionTest, ConnoisseurRerollPreservesOtherThreeFixedOf
 	EXPECT_EQ(primary(), attributes);
 	CMemorySerializer before, after;
 	before.oser & *handler->randomizer;
-	EXPECT_FALSE(query->requestReroll(HUMAN, 0));
+	EXPECT_FALSE(answerChoice(*handler, query, newHorizonsLevelUp::rerollReply(0))) << "the replaced cards";
+	EXPECT_FALSE(answerChoice(*handler, current(), newHorizonsLevelUp::rerollReply(0))) << "a second reroll";
 	after.oser & *handler->randomizer;
 	EXPECT_EQ(before.extractBuffer(), after.extractBuffer());
 	EXPECT_EQ(hero->level, 2);

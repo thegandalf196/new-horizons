@@ -569,7 +569,7 @@ class HeroDataTest(unittest.TestCase):
                 self.assertEqual(WARCAST_WEIGHTS[class_id], 10 - imbalance // 2)
         self.assertLessEqual(max(WARCAST_WEIGHTS.values()), 2 * min(WARCAST_WEIGHTS.values()))
 
-    def test_retired_skills_are_excluded_and_only_explicit_skills_grant_growth(self):
+    def test_retired_skills_are_excluded_and_no_skill_grants_growth(self):
         self.assertEqual(set(self.rules['excludedSkills']), {
             'core:airMagic', 'core:earthMagic', 'core:fireMagic', 'core:waterMagic',
             'core:artillery', 'core:ballistics', 'core:firstAid', 'core:eagleEye',
@@ -577,12 +577,7 @@ class HeroDataTest(unittest.TestCase):
             'core:necromancy', 'core:pathfinding', 'core:resistance', 'core:scholar',
             'core:scouting', 'core:sorcery', 'core:tactics', 'core:wisdom',
         })
-        self.assertEqual(self.rules['extraGrowth'], [
-            {'skill': 'new-horizons:' + skill, 'primary': primary,
-             'chances': [0, 10, 20, 30]}
-            for skill, primary in [('offense', 0), ('armorer', 1), ('archery', 0),
-                                   ('spellcraft', 2), ('wisdom', 3)]
-        ])
+        self.assertEqual(self.rules['extraGrowth'], [])
 
     def test_rashka_fresh_roster_has_demonic_gating_and_no_legacy_wisdom(self):
         heroes = json.loads((ROOT / 'config/heroes/inferno.json').read_text())

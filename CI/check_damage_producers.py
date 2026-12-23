@@ -97,7 +97,6 @@ DAMAGE_CALLERS = {
         (MAGIC, "retribution on the unit itself"),
         (MAGIC, "retribution on each listed target"),
     ],
-    "lib/spells/BattleSpellRunicReflection.cpp": [(SPELL, "reflected damage of the cast spell")],
     "lib/spells/NewHorizonsMetamagicCompletion.cpp": [(SPELL, "deferred metamagic damage of the cast spell")],
     "lib/spells/NewHorizonsMetamagicOverflow.cpp": [(MAGIC, "overflow onto the secondary target")],
     "lib/spells/RunicReturn.cpp": [(MAGIC, "the Runic return of damage Magic Resistance kept out of a spell")],

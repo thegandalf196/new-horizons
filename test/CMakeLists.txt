@@ -1,4 +1,9 @@
 include(GoogleTest)
+
+# Executables built from main.cpp refuse to run without their own profile (see ProfileIsolation.h).
+set(NH_TEST_PROFILE_ROOT "${CMAKE_BINARY_DIR}/test-profile")
+file(MAKE_DIRECTORY "${NH_TEST_PROFILE_ROOT}")
+set(NH_TEST_PROFILE_ENVIRONMENT "NH_ISOLATED_PROFILE_ROOT=${NH_TEST_PROFILE_ROOT}")
 include(CheckCXXCompilerFlag)
 find_package(Threads REQUIRED)
 
@@ -23,6 +28,13 @@ add_executable(nhMapCacheBandsTest ../client/tests/MapCacheBandsTest.cpp)
 target_link_libraries(nhMapCacheBandsTest PRIVATE vcmi)
 add_test(NAME nhMapCacheBandsTest COMMAND nhMapCacheBandsTest)
 set_tests_properties(nhMapCacheBandsTest PROPERTIES TIMEOUT 30 LABELS "client;render")
+# Evicted assets against their other owners on a second thread; stand-in assets, no SDL.
+add_executable(nhAssetCacheReclaimTest ../client/tests/AssetCacheReclaimTest.cpp)
+target_include_directories(nhAssetCacheReclaimTest PRIVATE "${CMAKE_SOURCE_DIR}/client")
+target_link_libraries(nhAssetCacheReclaimTest PRIVATE Threads::Threads)
+target_compile_features(nhAssetCacheReclaimTest PRIVATE cxx_std_20)
+add_test(NAME nhAssetCacheReclaimTest COMMAND nhAssetCacheReclaimTest)
+set_tests_properties(nhAssetCacheReclaimTest PROPERTIES TIMEOUT 60 LABELS "nh-pure;client;render")
 
 # Pure saved-view navigation state; no renderer or gameplay fixture implied.
 add_executable(nhHeroDevelopmentNavigationTest ../client/tests/HeroDevelopmentNavigationTest.cpp)
@@ -625,7 +637,7 @@ set(test_SRCS
 		server/battles/NewHorizonsPassiveSpecialtyTest.cpp
 		server/battles/NewHorizonsSpecialtyProcTest.cpp
 		server/battles/NewHorizonsAttackControllerTest.cpp
-		spells/NewHorizonsRunicReflectionTest.cpp
+		spells/ResistanceSampleTest.cpp
 		server/battles/NewHorizonsRunicReflectionCombatTest.cpp
 		server/battles/NewHorizonsRunicPairedReflectionTest.cpp
 		server/battles/NewHorizonsRunicCasterLifetimeTest.cpp
@@ -800,6 +812,7 @@ set(test_SRCS
 		server/battles/NewHorizonsPursuitMarchTest.cpp
 		server/battles/NewHorizonsCutpurseCompletionTest.cpp
 		server/battles/PostBattleLevelUpOrderTest.cpp
+		server/battles/PendingHeroChoiceTest.cpp
 		server/battles/NewHorizonsRunningStartTest.cpp
 		server/battles/ConfluxAdventureCompletionTest.cpp
 		server/battles/NewHorizonsElementalRebirthTest.cpp
@@ -1013,6 +1026,7 @@ set(test_SRCS
 		server/battles/NewHorizonsGuardianSpiritTest.cpp
 		server/battles/NewHorizonsCommandTest.cpp
 		server/battles/HeroOrderTargetRejectionTest.cpp
+		server/battles/HeroOrderLifetimeUpdateTest.cpp
 		server/battles/NewHorizonsCombatSkillsTest.cpp
 		server/battles/NewHorizonsFormationFightingTest.cpp
 		server/battles/NewHorizonsArmorerVeteranTest.cpp
@@ -1237,6 +1251,7 @@ set(test_SRCS
 		server/GovernorResearchTest.cpp
 		server/ForcedMarchSpecialtyTest.cpp
 		server/RampartAdventureSpecialtyTest.cpp
+		server/NeutralEncounterTest.cpp
 		server/AcademyAdventureSpecialtyTest.cpp
 		server/WellConnectedSpecialtyTest.cpp
 		server/AlmsOfTheFaithfulTest.cpp
@@ -1557,8 +1572,13 @@ endif()
 add_executable(vcmitest ${test_SRCS} ${test_HEADERS} ${mock_HEADERS})
 target_sources(vcmitest PRIVATE ../AI/HorizonsAI/AdventurePlannerTest.cpp
 	../AI/HorizonsAI/GovernanceTest.cpp ../AI/HorizonsAI/HorizonsAITest.cpp
-	battleAI/HorizonsBattleAITest.cpp battleAI/HorizonsBattleAIRejectionTest.cpp
+	../AI/HorizonsAI/RegionsTest.cpp ../AI/HorizonsAI/StrategyTest.cpp ../AI/HorizonsAI/ThreatsTest.cpp
+	../AI/HorizonsAI/SystemsUseTest.cpp
+	battleAI/HorizonsBattleAITest.cpp battleAI/HorizonsBattleAIPlanTest.cpp battleAI/HorizonsBattleAISpellUseTest.cpp battleAI/HorizonsBattleAIRejectionTest.cpp
 	bonus/TownStructureBonusIdentifierTest.cpp)
+if(ENABLE_BRIDGE_AI)
+	target_sources(vcmitest PRIVATE ../AI/BridgeAI/BridgeAITest.cpp)
+endif()
 nh_enable_test_unity_build(vcmitest)
 
 add_executable(nhIndependentPlannerTest EXCLUDE_FROM_ALL
@@ -1567,7 +1587,8 @@ add_executable(nhIndependentPlannerTest EXCLUDE_FROM_ALL
 	mock/TinyMapGameTest.cpp mock/TinyH3MWriter.cpp mock/TinyH3MBuilder.cpp
 	mock/GameHandlerTestServer.cpp server/battles/BattleTestFixture.cpp
 	../AI/HorizonsAI/AdventurePlannerTest.cpp ../AI/HorizonsAI/GovernanceTest.cpp
-	../AI/HorizonsAI/HorizonsAITest.cpp battleAI/HorizonsBattleAITest.cpp
+	../AI/HorizonsAI/HorizonsAITest.cpp ../AI/HorizonsAI/RegionsTest.cpp
+	../AI/HorizonsAI/StrategyTest.cpp ../AI/HorizonsAI/SystemsUseTest.cpp ../AI/HorizonsAI/ThreatsTest.cpp battleAI/HorizonsBattleAITest.cpp
 	battleAI/HorizonsBattleAIRejectionTest.cpp bonus/TownStructureBonusIdentifierTest.cpp)
 target_include_directories(nhIndependentPlannerTest PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
 target_link_libraries(nhIndependentPlannerTest PRIVATE gtest gmock vcmi vcmiservercommon TBB::tbb Threads::Threads ${SYSTEM_LIBS})
@@ -1742,7 +1763,7 @@ if(ENABLE_NULLKILLER2_AI)
 	endif()
 	target_sources(vcmitest PRIVATE $<TARGET_OBJECTS:Nullkiller2>)
 	set(vcmitest_LIBS gtest gmock vcmiMain vcmiservercommon TBB::tbb ${SYSTEM_LIBS})
-	foreach(optional_vcmitest_target IN ITEMS EmptyAI HorizonsAI HorizonsBattleAI StupidAI)
+	foreach(optional_vcmitest_target IN ITEMS EmptyAI HorizonsAI HorizonsBattleAI StupidAI BridgeAI)
 		if(TARGET ${optional_vcmitest_target})
 			list(APPEND vcmitest_LIBS ${optional_vcmitest_target})
 		endif()
@@ -1807,7 +1828,8 @@ target_include_directories(vcmitest
 # Running tests one by one using ctest not recommended due to vcmi having
 # slow global initialization.
 gtest_discover_tests(vcmitest
-	WORKING_DIRECTORY "${CMAKE_BINARY_DIR}/bin/")
+	WORKING_DIRECTORY "${CMAKE_BINARY_DIR}/bin/"
+	PROPERTIES ENVIRONMENT "${NH_TEST_PROFILE_ENVIRONMENT}")
 
 vcmi_set_output_dir(vcmitest "")
 
@@ -1844,7 +1866,10 @@ if(ENABLE_NH_BUG_REPORT_REGRESSION)
 	add_test(NAME nhBugReportDraftTest COMMAND nhBugReportDraftTest)
 	add_executable(nhBugReportDataTest
 		../client/tests/BugReportDataTest.cpp
-		../client/bugreport/BugReportData.cpp)
+		../client/bugreport/BugReportContext.cpp
+		../client/bugreport/BugReportData.cpp
+		../client/bugreport/BugReportLogSelection.cpp
+		../client/bugreport/BugReportSanitizer.cpp)
 	target_link_libraries(nhBugReportDataTest PRIVATE vcmi)
 	set_target_properties(nhBugReportDataTest PROPERTIES
 		RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
@@ -1857,3 +1882,12 @@ include(StartingPerkTests.cmake)
 include(ReplayDayZeroTests.cmake)
 include(SethRoyalTests.cmake)
 include(CreatureProtectionTests.cmake)
+
+# Every other test built from main.cpp. Add new ones here. Their configuration and mods are staged in bin.
+foreach(profile_test IN ITEMS nhCaravanTest nhCaravanAITest nhInitialAutofightTaskTest nhStartingPerkTest
+	nhReplayDayZeroMergeTest nhSethRoyalRecruitmentTest nhCreatureProtectionTest)
+	if(TARGET ${profile_test})
+		set_property(TEST ${profile_test} APPEND PROPERTY ENVIRONMENT "${NH_TEST_PROFILE_ENVIRONMENT}")
+		set_property(TEST ${profile_test} PROPERTY WORKING_DIRECTORY "${CMAKE_BINARY_DIR}/bin/")
+	endif()
+endforeach()

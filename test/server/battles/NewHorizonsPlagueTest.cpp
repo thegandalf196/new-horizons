@@ -225,8 +225,7 @@ protected:
 };
 }
 
-// Beta 23: magical damage meets one Magic Resistance in place of the older reductions; rewrite pending.
-TEST_F(NewHorizonsPlagueTest, DISABLED_SpellPenetrationIsSavedOnMarkerAndRetainedForDelayedDamage)
+TEST_F(NewHorizonsPlagueTest, SpellPenetrationDoesNotReachTheDelayedTicks)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	const auto spellcraft = SecondarySkill(SecondarySkill::decode("new-horizons:spellcraft"));
@@ -239,26 +238,12 @@ TEST_F(NewHorizonsPlagueTest, DISABLED_SpellPenetrationIsSavedOnMarkerAndRetaine
 	ASSERT_TRUE(castOn(attackerSideHero, plagueSpell(), afflicted));
 	const auto marker = plagueStatus(afflicted);
 	ASSERT_NE(marker, nullptr);
-	ASSERT_NE(marker->parameters, nullptr);
-	const auto parameters = marker->parameters->toCustom<JsonNode>();
-	const auto & captured = parameters["mdrPenetration"];
-	EXPECT_EQ(spells::capturedMdrPenetrations(captured, afflicted->unitId()), (std::vector<int>{20}));
-	attackerSideHero->setSecSkillLevel(spellcraft, MasteryLevel::NONE, ChangeValueMode::ABSOLUTE);
-	const auto expected = spells::calculateMagicalDamageReduction(marker->val, {50}, std::vector<int>{20}).damageWithPenetration;
-	EXPECT_EQ(newHorizonsPlague::adjustedTickDamage(*battle(), BattleSide::ATTACKER,
-		afflicted, marker->val, &captured), expected);
+	// A tick is not the hero's own cast: it meets the whole Magic Resistance of 50.
+	const auto expected = marker->val * 50 / 100;
+	EXPECT_EQ(newHorizonsPlague::adjustedTickDamage(*battle(), BattleSide::ATTACKER, afflicted, marker->val), expected);
 	const auto firstInjury = server.injuries.size();
 	ASSERT_TRUE(finishTargetTurn(afflicted));
 	EXPECT_EQ(damageTo(afflicted->unitId(), firstInjury), expected);
-	CMemorySerializer wire;
-	wire.oser.version = ESerializationVersion::CURRENT;
-	wire.iser.version = ESerializationVersion::CURRENT;
-	Bonus saved(*marker);
-	wire.oser & saved;
-	Bonus restored;
-	wire.iser & restored;
-	ASSERT_NE(restored.parameters, nullptr);
-	EXPECT_EQ(restored.parameters->toCustom<JsonNode>()["mdrPenetration"], captured);
 }
 
 TEST_F(NewHorizonsPlagueTest, CanonicalShadowRosterAndRawDamageAreRegistered)

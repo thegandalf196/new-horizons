@@ -42,6 +42,7 @@ public:
 	std::vector<BlockingDialog> dialogs;
 	NK2AI::AIGateway * moving = nullptr;
 	int movementReplies = 0;
+	bool offerOpen = false;
 	explicit NeutralOfferServer(std::shared_ptr<CGameState> state)
 		: GameHandlerTestServer(std::move(state), PLAYER) {}
 	void applyPack(CPackForClient & pack) override
@@ -61,7 +62,9 @@ public:
 	{
 		if(auto * reply = dynamic_cast<PackageApplied *>(&pack); reply && moving)
 		{
-			EXPECT_TRUE(reply->result);
+			// The offer is answered after the plan here, so a step sent behind it is refused.
+			EXPECT_EQ(reply->result, !offerOpen);
+			offerOpen = !dialogs.empty();
 			++movementReplies;
 			moving->requestRealized(reply);
 		}

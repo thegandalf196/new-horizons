@@ -392,12 +392,21 @@ void ScalableImageShared::releaseMemory()
 	// The source at scale 1 stays: everything else is generated from it, and dropping it would
 	// turn a rebuild into a file decode. The rest - upscales, mirrored copies, player colours,
 	// grayscale - is what actually weighs, and it can all be made again.
-	std::shared_ptr<const ISharedImage> source = scaled[1].body[0];
+	// The source is never written here, not even to put it back: dimensions(), getPalette() and
+	// the like read it without asking anyone, so it has to stay valid at every instant.
+	for(size_t scale = 0; scale < scaled.size(); ++scale)
+	{
+		ScaledImage & variant = scaled[scale];
 
-	for(ScaledImage & variant : scaled)
-		variant = ScaledImage{};
+		variant.shadow = {};
+		variant.overlay = {};
+		variant.bodyGrayscale = {};
+		variant.playerColored = {};
 
-	scaled[1].body[0] = source;
+		for(size_t flip = scale == 1 ? 1 : 0; flip < variant.body.size(); ++flip)
+			variant.body[flip] = nullptr;
+	}
+
 	variantsReleased = true;
 }
 
