@@ -237,6 +237,7 @@ function Complete-NHPlayerInstall($View, [string]$Original) {
     foreach ($track in @('stable','beta')) { $View.State.Runtimes[$track] = Get-NHTrackRuntime $Original $track }
     $View.State.Runtime = $View.State.Runtimes[$View.State.Track]
     Update-NHPlayerVersion $View
+    Update-NHPlayerBanner $View
     $View.Status.Text = 'Update installed. Select Play to start.'
 }
 
@@ -485,6 +486,37 @@ function Read-NHPlayerBanner([string]$CodeRoot) {
         } finally { $stream.Dispose() }
     } catch { Write-NHLauncherLog ('Banner not shown: ' + $_.Exception.Message) }
     return $null
+}
+
+function Get-NHNewestLauncherRoot($View) {
+    # The newest of this launcher's package and the installed tracks: the package whose
+    # launcher, and so whose artwork, opens next time.
+    $newest = $View.State.Code
+    $version = Get-NHProductVersion $newest
+    foreach ($track in @('stable','beta')) {
+        $runtime = $View.State.Runtimes[$track]
+        if ($null -eq $runtime) { continue }
+        $installed = Get-NHProductVersion $runtime
+        if ($installed -gt $version) { $newest = $runtime; $version = $installed }
+    }
+    return $newest
+}
+
+function Update-NHPlayerBanner($View) {
+    # After an installation, shows the artwork the window would open with next time.
+    # Artwork that is missing or damaged keeps the one shown.
+    if (-not $View.PSObject.Properties['Banner'] -or $null -eq $View.Banner) { return }
+    try {
+        $root = Get-NHNewestLauncherRoot $View
+        if ($root -ceq $View.State.Code) { return }
+        $image = Read-NHPlayerBanner $root
+        if ($null -eq $image) { return }
+        $previous = $View.Banner.Tag
+        $View.Banner.Tag = $image
+        $View.Banner.Invalidate($true) # The status and version labels paint the artwork behind them.
+        if ($previous -is [IDisposable]) { $previous.Dispose() }
+        Write-NHLauncherLog 'Banner of the installed update shown'
+    } catch { Write-NHLauncherLog ('Banner not refreshed: ' + $_.Exception.Message) }
 }
 
 function Write-NHPlayerBanner($Banner, $Paint) {

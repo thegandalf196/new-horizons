@@ -866,6 +866,44 @@ class LauncherBannerTest(unittest.TestCase):
         launcher.download_banner(banner, self.opener()[0]).write_bytes(b'changed')
         self.assertEqual(launcher.launcher_banner(code, '0.95.0-beta.1'), code / 'launcher-banner.jpg')
 
+    def package(self, name, version, art=True):
+        package = self.root / name
+        (package / 'config').mkdir(parents=True)
+        (package / 'config/newHorizonsVersion.json').write_text(json.dumps({'version': version}))
+        if art:
+            (package / 'launcher-banner.jpg').write_bytes(version.encode())
+        return package
+
+    def install(self, code, packages, channel, updated):
+        """Finish an installation in an open window double; returns the artwork and version it shows."""
+        window = launcher_window()
+        state = SimpleNamespace(packages=packages, package=packages[channel], channel=channel, busy=False,
+                                offer={'channel': channel}, status=unittest.mock.Mock(),
+                                version_label=unittest.mock.Mock(), show_banner=unittest.mock.Mock())
+        for name in ('refresh_version', 'refresh_banner', 'installed_version'):
+            setattr(state, name, getattr(window.LauncherWindow, name).__get__(state))
+        state.begin = lambda kind, operation, finished: finished(updated)
+        with patch.object(window, 'CODE', code):
+            window.LauncherWindow.install_clicked(state, None)
+        state.show_banner.assert_called_once()
+        return state.show_banner.call_args.args[0], state.version_label.set_text.call_args.args[0]
+
+    def test_an_installation_shows_the_updates_artwork_and_version_without_a_restart(self):
+        old, new = self.package('old', '0.95.0'), self.package('new', '0.95.1')
+        shown, label = self.install(old, {'stable': old, 'beta': None}, 'stable', new)
+        self.assertEqual(shown, new / 'launcher-banner.jpg')
+        self.assertEqual(label, 'Installed version 0.95.1')
+
+    def test_an_installation_older_than_the_launcher_keeps_the_launchers_artwork(self):
+        code, stable = self.package('code', '0.96.0-beta.1'), self.package('stable', '0.95.1')
+        shown, label = self.install(code, {'stable': None, 'beta': code}, 'stable', stable)
+        self.assertEqual(shown, code / 'launcher-banner.jpg')
+        self.assertEqual(label, 'Installed version 0.95.1')
+
+    def test_an_update_without_artwork_keeps_the_artwork_shown(self):
+        old, new = self.package('old', '0.95.0'), self.package('new', '0.95.1', art=False)
+        self.assertIsNone(self.install(old, {'stable': old, 'beta': None}, 'stable', new)[0])
+
     def test_bounded_check_keeps_only_the_offers_valid_banner(self):
         banner = launcher.release_banner({'assets': [self.asset()]}, '0.94.3')
         offer = {'version': '0.94.3'}

@@ -60,7 +60,11 @@ this behaviour.
 
 ## Launcher artwork
 
-The launcher window opens with release artwork. Each package carries
+The launcher window opens with release artwork. When an update is installed, the
+open window changes to that release's artwork together with the version line, as
+long as it is newer than the launcher itself. This is done by the running
+launcher, so an update installed from 0.95.0, 0.95.0 Beta 1 or an older launcher
+still shows its artwork only when the launcher is opened again. Each package carries
 `launcher-banner.jpg` from `tools/launcher-art/`, the release banner without its
 title. It may carry a short release tagline below the launcher's title, kept
 clear of the title and status text. The launcher draws the title and status over
@@ -78,8 +82,9 @@ size and digest after download. It accepts only an 8-bit RGB or RGBA PNG of
 image is cached per version and digest in `~/.cache/new-horizons/launcher-banners/`,
 or `$XDG_CACHE_HOME/new-horizons/launcher-banners/`, and checked again on every
 use. Art of an installed version is removed. The download runs in the
-background. A failure leaves the package's artwork. The Windows launcher shows
-only its package's artwork for now.
+background. A failure leaves the package's artwork. The Windows launcher does
+not download artwork; it shows its package's and, after an installation, the
+update's.
 
 ### Publishing a release's artwork
 

@@ -375,6 +375,17 @@ def launcher_banner(code, installed):
         return None
 
 
+def newest_package(running, packages):
+    """The newest of the running launcher's package and the installed ones: the package whose
+    launcher, and so whose artwork, opens next time (newer_launcher)."""
+    def precedence(package):
+        try:
+            return version(package)
+        except (OSError, ValueError, KeyError, TypeError):
+            return ()
+    return max((running, *(package for package in packages if package)), key=precedence)
+
+
 def release_offer(current, release, channel):
     if not isinstance(release, dict):
         raise ValueError('Invalid official release response')

@@ -137,6 +137,30 @@ try {
         Set-NHPlayerTrack $view $codeRoot 1
         Assert-ViewCheck ($view.Dot.Tag -ceq 'ready' -and $view.Version.ForeColor.ToArgb() -eq (Get-NHLookColor 'Beta').ToArgb()) 'the beta track is ready and blue'
         Save-ViewDrawing $view 'beta'
+        # An installed update changes the picture and the version line of the open window.
+        $updated = Join-Path $codeRoot 'updated'
+        $null = [IO.Directory]::CreateDirectory((Join-Path $updated 'config'))
+        [IO.File]::WriteAllText((Join-Path $updated 'config\newHorizonsVersion.json'), '{"version":"0.94.3"}')
+        $stand = New-Object Drawing.Bitmap(1000, 500)
+        try {
+            $paint = [Drawing.Graphics]::FromImage($stand)
+            try { $paint.Clear([Drawing.Color]::FromArgb(40, 90, 160)) } finally { $paint.Dispose() }
+            $stand.Save((Join-Path $updated 'launcher-banner.jpg'), [Drawing.Imaging.ImageFormat]::Jpeg)
+        } finally { $stand.Dispose() }
+        $view.Track.SelectedIndex = 0
+        Set-NHPlayerTrack $view $codeRoot 0
+        $view.State.Runtimes['stable'] = $updated
+        $view.State.Runtime = $updated
+        Update-NHPlayerVersion $view
+        Update-NHPlayerBanner $view
+        Assert-ViewCheck ($view.Banner.Tag.Width -eq 1000) 'the artwork of an installed update replaces the picture'
+        Assert-ViewCheck ($view.Version.Text -ceq 'Installed version: 0.94.3') 'the version line shows the installed update'
+        Save-ViewDrawing $view 'update-installed'
+        $pixel = New-Object Drawing.Bitmap($view.Banner.Width, $view.Banner.Height)
+        try {
+            $view.Banner.DrawToBitmap($pixel, (New-Object Drawing.Rectangle(0, 0, $pixel.Width, $pixel.Height)))
+            Assert-ViewCheck ($pixel.GetPixel(($pixel.Width - 40), 60).B -gt 120) 'the new artwork is painted'
+        } finally { $pixel.Dispose() }
     } finally {
         $view.Form.Dispose()
     }
