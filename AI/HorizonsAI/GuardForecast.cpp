@@ -125,8 +125,9 @@ Opposition assessOpposition(const CGObjectInstance & obj, const CGHeroInstance &
 					defenders.largest += visitor->largest;
 				}
 			}
-			const double walls = 1 + 0.2 * std::max(0, info.fortLevel);
-			return {defenders.expected * walls, defenders.largest * walls};
+			const auto & fights = adventureSettings().fights;
+			const auto level = static_cast<size_t>(std::clamp<int>(info.fortLevel, 0, static_cast<int>(fights.walls.size()) - 1));
+			return {defenders.expected * fights.walls[level], defenders.largest * fights.walls[level], fights.wallLoss[level]};
 		}
 	}
 	switch(obj.ID.toEnum())

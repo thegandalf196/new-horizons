@@ -24,8 +24,33 @@
 		"escortExperience" : { "type" : "number", "minimum" : 0, "maximum" : 1, "description" : "Share of it for a hero other than the strongest" },
 		"guardStrength" : {
 			"type" : "object",
-			"description" : "Creatures that fight above or below their AI value, as a multiple of it",
-			"additionalProperties" : { "type" : "number", "minimum" : 0.5 }
+			"description" : "How strong a creature fights as a guard, as a multiple of its AI value",
+			"required" : [ "scale", "body", "value", "abilities", "creatures" ],
+			"additionalProperties" : false,
+			"properties" : {
+				"scale" : { "type" : "number", "minimum" : 0 },
+				"body" : { "type" : "number", "description" : "Exponent of the statistics" },
+				"value" : { "type" : "number", "description" : "Exponent of the AI value" },
+				"abilities" : {
+					"type" : "object",
+					"additionalProperties" : false,
+					"properties" : {
+						"shooter" : { "type" : "number", "minimum" : 0 },
+						"flying" : { "type" : "number", "minimum" : 0 },
+						"noRetaliation" : { "type" : "number", "minimum" : 0 },
+						"breath" : { "type" : "number", "minimum" : 0 },
+						"moreRetaliation" : { "type" : "number", "minimum" : 0 },
+						"unlimitedRetaliation" : { "type" : "number", "minimum" : 0 },
+						"extraAttack" : { "type" : "number", "minimum" : 0 },
+						"caster" : { "type" : "number", "minimum" : 0 }
+					}
+				},
+				"creatures" : {
+					"type" : "object",
+					"description" : "What the general terms leave unexplained for one creature",
+					"additionalProperties" : { "type" : "number", "minimum" : 0.25 }
+				}
+			}
 		},
 		"goals" : {
 			"type" : "object",
@@ -49,12 +74,16 @@
 		},
 		"fights" : {
 			"type" : "object",
-			"required" : [ "acceptRatio", "lossShare", "lossExponent", "experienceMargin", "heroFactor", "heroLevelFactor", "heroFactorLimit" ],
+			"required" : [ "acceptRatio", "lossShare", "lossExponent", "ruinFrom", "ruinAtParity", "walls", "wallLoss", "experienceMargin", "heroFactor", "heroLevelFactor", "heroFactorLimit" ],
 			"additionalProperties" : false,
 			"properties" : {
 				"acceptRatio" : { "type" : "number", "minimum" : 0 },
 				"lossShare" : { "type" : "number", "minimum" : 0 },
 				"lossExponent" : { "type" : "number", "minimum" : 1 },
+				"walls" : { "type" : "array", "minItems" : 4, "maxItems" : 4, "items" : { "type" : "number", "minimum" : 0 } },
+				"wallLoss" : { "type" : "array", "minItems" : 4, "maxItems" : 4, "items" : { "type" : "number", "minimum" : 0 } },
+				"ruinFrom" : { "type" : "number", "minimum" : 0, "maximum" : 1 },
+				"ruinAtParity" : { "type" : "number", "minimum" : 0, "maximum" : 1 },
 				"experienceMargin" : { "type" : "number", "minimum" : 1 },
 				"heroFactor" : { "type" : "number", "minimum" : 1 },
 				"heroLevelFactor" : { "type" : "number", "minimum" : 0 },

@@ -1,6 +1,7 @@
 /* Part of New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "RewardRows.h"
+#include "../../lib/CCreatureHandler.h"
 #include "../../lib/GameLibrary.h"
 #include "../../lib/json/JsonNode.h"
 #include "../../lib/json/JsonUtils.h"
@@ -11,6 +12,7 @@
 namespace horizons
 {
 AdventureSettings::AdventureSettings(const JsonNode & node)
+	: guardStrength(node["guardStrength"])
 {
 	for(const auto & [name, row] : node["rewards"].Struct())
 	{
@@ -24,9 +26,6 @@ AdventureSettings::AdventureSettings(const JsonNode & node)
 			if(const auto id = LIBRARY->identifiers()->getIdentifier(ModScope::scopeGame(), "resource", resource))
 				rewards[MapObjectID(*type)].price[GameResID(*id)] = static_cast<int>(amount.Integer());
 	}
-	for(const auto & [name, factor] : node["guardStrength"].Struct())
-		if(const auto creature = LIBRARY->identifiers()->getIdentifier(ModScope::scopeGame(), "creature", name))
-			guardStrength[CreatureID(*creature)] = factor.Float();
 	experiencePoint = node["experiencePoint"].Float();
 	const auto & source = node["goals"];
 	goals.horizonDays = source["horizonDays"].Float();
@@ -47,6 +46,13 @@ AdventureSettings::AdventureSettings(const JsonNode & node)
 	fights.acceptRatio = fight["acceptRatio"].Float();
 	fights.lossExponent = fight["lossExponent"].Float();
 	fights.lossShare = fight["lossShare"].Float();
+	for(size_t level = 0; level < fights.walls.size(); ++level)
+	{
+		fights.walls[level] = fight["walls"][level].Float();
+		fights.wallLoss[level] = fight["wallLoss"][level].Float();
+	}
+	fights.ruinFrom = fight["ruinFrom"].Float();
+	fights.ruinAtParity = fight["ruinAtParity"].Float();
 	fights.experienceMargin = fight["experienceMargin"].Float();
 	fights.heroFactor = fight["heroFactor"].Float();
 	fights.heroLevelFactor = fight["heroLevelFactor"].Float();
@@ -123,8 +129,7 @@ const ResourceSet * AdventureSettings::priceOf(MapObjectID type) const
 
 double AdventureSettings::strengthOf(CreatureID creature) const
 {
-	const auto entry = guardStrength.find(creature);
-	return entry == guardStrength.end() ? 1 : entry->second;
+	return guardStrength.of(*creature.toCreature());
 }
 
 double AdventureSettings::rewardFor(const CGObjectInstance & object, PlayerColor player, const CGHeroInstance * hero) const

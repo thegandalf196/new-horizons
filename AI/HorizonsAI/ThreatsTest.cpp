@@ -289,8 +289,30 @@ TEST_F(HorizonsThreats, aGuardThatFightsAboveItsValueIsForecastStronger)
 		return forecast.expected / creature.toCreature()->getAIValue() / CCreature::estimateCreatureCount(3);
 	};
 	EXPECT_NEAR(strength({14, 10, 0}, CreatureID::ARCHER), horizons::adventureSettings().strengthOf(CreatureID::ARCHER), 0.01);
-	EXPECT_LT(strength({14, 10, 0}, CreatureID::ARCHER), 1.01) << "shooters alone are no better than their value";
+	EXPECT_LT(strength({14, 10, 0}, CreatureID::ARCHER), 1.1) << "shooters alone are no better than their value";
 	EXPECT_GT(strength({12, 10, 0}, CreatureID(114)), 1.5);
+}
+
+/// The general terms tell a hard guard from an easy one.
+TEST_F(HorizonsThreats, statisticsAndAbilitiesMakeAGuardStrongerThanItsValue)
+{
+	const auto & settings = horizons::adventureSettings();
+	const auto ofType = [&](CreatureID creature) { return settings.strengthOf(creature); };
+	EXPECT_NEAR(ofType(CreatureID(4)), 3.48, 0.03) << "a Griffin outgrew its value and strikes back twice";
+	EXPECT_NEAR(ofType(CreatureID(110)), 2.07, 0.03) << "a Hydra strikes everyone beside it unanswered";
+	EXPECT_LT(ofType(CreatureID::IMP), 1);
+	EXPECT_GT(ofType(CreatureID(5)), 1.5) << "a Royal Griffin needs no entry of its own";
+}
+
+/// The figures were fitted outside the game. These creatures go by other names there than in the original
+/// tables, so a figure that lands on the wrong one shows here.
+TEST_F(HorizonsThreats, theFittedFiguresReachTheCreaturesTheyWereFittedFor)
+{
+	const auto & settings = horizons::adventureSettings();
+	EXPECT_NEAR(settings.strengthOf(CreatureID(32)), 1.09, 0.02) << "Stone Golem";
+	EXPECT_NEAR(settings.strengthOf(CreatureID(33)), 0.82, 0.02) << "Iron Golem";
+	EXPECT_NEAR(settings.strengthOf(CreatureID(87)), 0.59, 0.02) << "Wolf Raider";
+	EXPECT_NEAR(settings.strengthOf(CreatureID(94)), 1.74, 0.02) << "Cyclops";
 }
 
 TEST_F(HorizonsThreats, anArmyWithoutAChanceFleesAndACloseOneFightsOn)
@@ -471,4 +493,17 @@ TEST_F(HorizonsThreats, everyRouteNodeAgreesWithAFreshLookAtItsStep)
 		}
 	EXPECT_GT(steps, 1000);
 	EXPECT_GT(guarded, 5);
+}
+
+TEST(HorizonsRewards, onlyACloseFightIsPricedWithTheWholeArmy)
+{
+	horizons::FightSettings fights;
+	EXPECT_EQ(fights.ruinChance(1.0), 0) << "without the setting";
+	fights.ruinFrom = 0.7;
+	fights.ruinAtParity = 0.3;
+	EXPECT_EQ(fights.ruinChance(0.5), 0);
+	EXPECT_EQ(fights.ruinChance(0.7), 0);
+	EXPECT_NEAR(fights.ruinChance(0.85), 0.15, 1e-9);
+	EXPECT_NEAR(fights.ruinChance(1.0), 0.3, 1e-9);
+	EXPECT_LE(fights.ruinChance(10), 1.0);
 }

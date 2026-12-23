@@ -45,65 +45,57 @@
 	"experiencePoint" : 4,
 	// Share of it for a hero other than the strongest.
 	"escortExperience" : 0.35,
-	// Creatures that as guards fight above or below their AI value, as a multiple of it. Measured on about
-	// 2000 headless fights on three maps: the square root of the actual over the projected loss, drawn towards 1 where
-	// the fights are few. The upgraded creature stands in the same guard and shares the entry's reasoning.
+	// How strong a creature fights as a guard, as a multiple of its AI value: scale, times the statistics
+	// (health, damage, attack and defence in one figure) to the power "body", times the AI value to the power
+	// "value", times a factor for each ability. Fitted to the losses of about 11700 headless fights; the general
+	// terms predict a creature left out of the fit almost as well as one in it.
+	// "creatures" holds what is left for one creature, where 20 fights or more show 15 percent.
 	"guardStrength" : {
-		"core:griffin" : 2.3,
-		"core:royalGriffin" : 2.7,
-		"core:fireElemental" : 2.5,
-		"core:energyElemental" : 2.8,
-		"core:waterElemental" : 3.0,
-		"core:earthElemental" : 2.1,
-		"core:magmaElemental" : 2.1,
-		"core:airElemental" : 1.85,
-		"core:stormElemental" : 1.7,
-		"core:iceElemental" : 1.6,
-		"core:primitiveLizardman" : 1.2,
-		"core:lizardWarrior" : 1.2,
-		"core:hornedDemon" : 1.25,
-		"core:dendroidGuard" : 1.85,
-		"core:dendroidSoldier" : 1.8,
-		"core:ogre" : 1.6,
-		"core:ogreMage" : 1.7,
-		"core:mage" : 1.6,
-		"core:archMage" : 1.8,
-		"core:gnoll" : 1.5,
-		"core:cyclop" : 1.45,
-		"core:cyclopKing" : 1.45,
-		"core:minotaur" : 1.2,
-		"core:gremlin" : 1.2,
-		"core:troglodyte" : 1.2,
-		"core:dwarf" : 1.2,
-		"core:pikeman" : 1.3,
-		"core:halberdier" : 1.2,
-		"core:gnollMarauder" : 1.1,
-		"core:skeleton" : 1.15,
-		"core:blackKnight" : 1.2,
-		"core:dreadKnight" : 1.25,
-		"core:unicorn" : 1.15,
-		"core:archer" : 0.75,
-		"core:marksman" : 0.9,
-		"core:woodElf" : 0.7,
-		"core:grandElf" : 1.0,
-		"core:battleDwarf" : 0.8,
-		"core:masterGremlin" : 0.85,
-		"core:obsidianGargoyle" : 0.85,
-		"core:imp" : 0.75,
-		"core:familiar" : 0.7,
-		"core:magog" : 0.85,
-		"core:hellHound" : 0.8,
-		"core:skeletonWarrior" : 0.75,
-		"core:wraith" : 0.8,
-		"core:infernalTroglodyte" : 0.85,
-		"core:harpyHag" : 0.75,
-		"core:goblin" : 0.85,
-		"core:hobgoblin" : 0.7,
-		"core:goblinWolfRider" : 0.9,
-		"core:hobgoblinWolfRider" : 0.9,
-		"core:serpentFly" : 0.8,
-		"core:fireDragonFly" : 0.85,
-		"core:sprite" : 0.7
+		"scale" : 13.53,
+		"body" : 1.457,
+		"value" : -1.171,
+		"abilities" : {
+			"shooter" : 1.44,
+			"flying" : 1.0,
+			"noRetaliation" : 1.23,
+			"breath" : 1.09,
+			"moreRetaliation" : 1.63,
+			"unlimitedRetaliation" : 1.63,
+			"extraAttack" : 1.31,
+			"caster" : 1.12
+		},
+		"creatures" : {
+			"core:airElemental" : 0.79,
+			"core:champion" : 0.87,
+			"core:dendroidGuard" : 1.16,
+			"core:familiar" : 0.84,
+			"core:fireElemental" : 1.47,
+			"core:gnollMarauder" : 1.17,
+			"core:grandElf" : 1.25,
+			"core:halfling" : 1.37,
+			"core:hobgoblinWolfRider" : 0.84,
+			"core:hydra" : 1.51,
+			"core:infernalTroglodyte" : 0.79,
+			"core:ironGolem" : 0.87,
+			"core:lizardman" : 0.75,
+			"core:mage" : 1.3,
+			"core:magog" : 1.17,
+			"core:minotaur" : 1.28,
+			"core:monk" : 0.85,
+			"core:nomad" : 0.78,
+			"core:ogreMage" : 1.24,
+			"core:pitLord" : 0.86,
+			"core:pixie" : 1.26,
+			"core:serpentFly" : 0.87,
+			"core:skeleton" : 1.37,
+			"core:skeletonWarrior" : 0.8,
+			"core:sprite" : 0.82,
+			"core:stormElemental" : 0.7,
+			"core:troglodyte" : 1.72,
+			"core:waterElemental" : 1.32,
+			"core:wyvern" : 0.78,
+			"core:zombieLord" : 0.86
+		}
 	},
 	"goals" : {
 		// Days a captured town is expected to pay, and what it is assumed to earn a day in gold
@@ -138,6 +130,17 @@
 		"lossShare" : 0.41,
 		// The projected loss grows with this power of the guard's share of the hero's power.
 		"lossExponent" : 1.3,
+		// A close fight may destroy the whole army, which the projected loss does not say. The chance is nothing up to the first
+		// share of the hero's power and grows evenly to the second at equal strength; that share of the rest of the army
+		// is added to the price. Measured on 3700 headless fights: 0.6% were lost where at most a quarter of the
+		// army was projected as the loss, 15% where it was 30% or more.
+		"ruinFrom" : 0.7,
+		"ruinAtParity" : 0.3,
+		// A town's defenders count for so many times their troops, and storming it costs so many times the loss of an equal
+		// fight in the open: without a Fort, with a Fort, a Citadel, a Castle. Measured on 700 headless sieges:
+		// with one rule for all levels, a Castle cost three times the projected loss and a Fort a third of it.
+		"walls" : [ 1, 1.2, 1.7, 2.4 ],
+		"wallLoss" : [ 1, 0.5, 1.3, 1.65 ],
 		// The experience of a guard counts from this multiple of its strength.
 		"experienceMargin" : 2,
 		// An enemy hero's army counts for this many times its troops at level one, more with each further level up to a limit:

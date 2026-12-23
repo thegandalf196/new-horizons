@@ -57,6 +57,9 @@ Saves from 0.95.0 load. This version writes save format 1216.
   they lose far fewer armies on maps with a lot of water.
 - **Besiegers no longer wait in front of the towers.** Troops that cannot reach
   a defender yet move up to the gate or the breach.
+- **Computer players judge guards better.** They weigh what a creature can do
+  in a fight and how strong a town's walls are, and avoid fights that could cost
+  them the whole army.
 
 ## 0.95.0-beta.1 — Released 2026-12-23
 

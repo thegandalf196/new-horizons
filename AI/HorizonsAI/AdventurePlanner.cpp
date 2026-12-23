@@ -257,7 +257,8 @@ std::optional<Candidate> objectCandidate(const CGObjectInstance & obj, double re
 			|| danger + strategy.threats().relief(pos, travel, obj.ID == Obj::HERO ? obj.id : ObjectInstanceID::NONE) >= fights.acceptRatio * heroPower))
 		return {};
 	const double ashore = free ? 0 : strategy.landingCost(hero, firstLanding(path));
-	double score = (reward - ashore - 0.8 * loss) / (0.6 + travel);
+	const double price = loss + fights.ruinChance(ratio) * (strength - loss);
+	double score = (reward - ashore - 0.8 * price) / (0.6 + travel);
 	if(score <= 0 && pursued && !ashore) score = lastResortScore(loss);
 	if(score <= 0) return {};
 	return Candidate{destination, std::move(path), reward, danger, loss, score};

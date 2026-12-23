@@ -1,8 +1,11 @@
 /* Part of New Horizons. GPL-2.0-or-later; see license.txt. */
 #pragma once
+#include "GuardStrength.h"
 #include "../../lib/constants/EntityIdentifiers.h"
 #include "../../lib/ResourceSet.h"
 #include "../../lib/networkPacks/Component.h"
+#include <algorithm>
+#include <array>
 #include <map>
 #include <vector>
 
@@ -47,7 +50,13 @@ struct FightSettings
 	double heroFactor = 1;      ///< strength of an enemy hero's army over its troops, at level one
 	double heroLevelFactor = 0; ///< more of it for each further level
 	double heroFactorLimit = 1;
+	std::array<double,4> walls{1, 1, 1, 1};    ///< strength of a town's defenders over their troops: no Fort, Fort, Citadel, Castle
+	std::array<double,4> wallLoss{1, 1, 1, 1}; ///< and the loss of whoever storms it, over that of a fight in the open
 	double experienceMargin = 1; ///< power over the guard's strength from which its experience counts
+	double ruinFrom = 1;        ///< from this share of the hero's power on, a guard may destroy the whole army
+	double ruinAtParity = 0;    ///< the chance of that when both are equal; it grows evenly up to there
+
+	double ruinChance(double ratio) const { return ratio <= ruinFrom || ruinFrom >= 1 ? 0 : std::min(1.0, ruinAtParity * (ratio - ruinFrom) / (1 - ruinFrom)); }
 };
 
 struct HeroSettings
@@ -133,7 +142,7 @@ struct DLL_LINKAGE AdventureSettings
 	CaravanSettings caravans;
 	VisitSettings visits;
 	std::map<std::string, double> projects; ///< weekly worth of a governor project's effect that its quote does not price
-	std::map<CreatureID,double> guardStrength; ///< multiple of the AI value; 1 for a creature without an entry
+	GuardStrength guardStrength;
 	double experiencePoint = 0; ///< worth of one point of experience from a beaten guard
 	double escortExperience = 1; ///< share of it for a hero other than the strongest, when a reward offers a choice
 
