@@ -1037,6 +1037,7 @@ set(lib_MAIN_SRCS
 	mapObjects/IMarket.cpp
 	mapObjects/SkeletonTransformer.cpp
 	mapObjects/IObjectInterface.cpp
+	mapObjects/ItemMovement.cpp
 	mapObjects/MiscObjects.cpp
 	mapObjects/MineEstate.cpp
 	mapObjects/ObjectTemplate.cpp
@@ -2167,6 +2168,7 @@ set(lib_MAIN_HEADERS
 	mapObjects/IObjectInterface.h
 	mapObjects/IOwnableObject.h
 	mapObjects/MapObjects.h
+	mapObjects/ItemMovement.h
 	mapObjects/MiscObjects.h
 	mapObjects/CompoundMapObjectID.h
 	mapObjects/ObjectTemplate.h

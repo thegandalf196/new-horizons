@@ -2,12 +2,26 @@
 
 ## Current save boundary
 
-The current writer uses format **1214**, `NEW_HORIZONS_PENDING_HERO_CHOICES`;
+The current writer uses format **1215**, `NEW_HORIZONS_ITEM_MOVEMENT`;
 the minimum accepted format stays **1209**.
+
+### Movement from worn items
+
+Each hero stores what worn items added to Movement when the day began
+(`ItemMovement`, [ItemMovement.h](../../lib/mapObjects/ItemMovement.h)): land or sea,
+and an amount per artifact type. `NewTurn` writes it after the refill. A packet that
+changes equipment takes away the recorded amount of an item that comes off, once
+after the complete packet, and removes it from the record. Without the record a save
+could not tell boots worn since morning from boots put on later, which cost nothing.
+
+A hero from format 1214 or earlier has no record. Every item worn at that moment then
+counts as worn since morning. A writer of an older format omits the record. The same
+load gives each artifact the current values of its type's `instanceBonuses`, which are
+stored with the artifact.
 
 ### Pending hero choices
 
-Each hero stores the choices of its gained levels (`HeroChoiceQueue`,
+Since format 1214 each hero stores the choices of its gained levels (`HeroChoiceQueue`,
 [HeroChoices.h](../../lib/entities/hero/HeroChoices.h)). A level applies its
 attributes when it is gained and queues its choice. No query opens.
 

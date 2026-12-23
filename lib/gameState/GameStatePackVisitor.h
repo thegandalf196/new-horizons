@@ -35,13 +35,19 @@ private:
 	CGameState & gs;
 	std::set<ObjectInstanceID> spellPointHeroes;
 	bool spellPointBonusGraphChanged = false;
+	/// What the items of each hero with changed equipment added to Movement before the packet.
+	std::map<ObjectInstanceID, std::map<ArtifactID, int32_t>> itemMovementBefore;
 
 	void removeDefeatedHero(CGObjectInstance * obj, PlayerColor initiator);
 	void applyPrevalidatedRebalanceStacks(RebalanceStacks & pack);
+	/// Every packet that changes equipment calls this before the change.
+	void equipmentChanges(const ObjectInstanceID & artHolder);
 
 public:
 	/// Reconcile once after the complete packet, never during a bulk equipment swap.
 	void reconcileSpellPointCapacity();
+	/// Takes away the Movement of removed items, once after the complete packet.
+	void settleItemMovement();
 	bool needsSpellPointReconciliation() const
 	{
 		return spellPointBonusGraphChanged || !spellPointHeroes.empty();

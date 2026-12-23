@@ -90,6 +90,8 @@ class DLL_LINKAGE CArtifactInstance final
 	ArtifactID artTypeID;
 
 	void init();
+	/// An artifact of an older save takes the values its type has now.
+	void refreshInstanceBonuses();
 	/// Retired Ammo Cart Stores: formats since Cart Stores carry one byte per artifact.
 	/// Writers store "full" (-1); readers validate an older value and discard it.
 	static constexpr int8_t LEGACY_FULL_CART_STORES = -1;
@@ -129,6 +131,8 @@ public:
 		if(!h.saving && h.loadingGamestate)
 		{
 			init();
+			if(!h.hasFeature(Handler::Version::NEW_HORIZONS_ITEM_MOVEMENT))
+				refreshInstanceBonuses();
 		}
 	}
 };

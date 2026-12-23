@@ -166,6 +166,19 @@ void CArtifactInstance::init()
 	attachToSource(*art);
 }
 
+void CArtifactInstance::refreshInstanceBonuses()
+{
+	for(const auto & current : getType()->instanceBonuses)
+	{
+		const auto stored = getExportedBonusList().getFirst(Selector::typeSubtypeValueType(current->type, current->subtype, current->valType));
+		if(stored && stored->val != current->val)
+		{
+			stored->val = current->val;
+			nodeHasChanged();
+		}
+	}
+}
+
 CArtifactInstance::CArtifactInstance(IGameInfoCallback *cb, const CArtifact * art)
 	:CArtifactInstance(cb)
 {

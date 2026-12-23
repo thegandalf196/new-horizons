@@ -446,6 +446,16 @@ void CGHeroInstance::setMovementPoints(int points)
 		movement = std::max(0, points);
 }
 
+ItemMovement CGHeroInstance::getItemMovement() const
+{
+	return itemMovement ? *itemMovement : newHorizonsItemMovement::recordOfDay(*this);
+}
+
+void CGHeroInstance::recordItemMovement(std::optional<ItemMovement> day)
+{
+	itemMovement = std::move(day);
+}
+
 int CGHeroInstance::movementPointsLimit() const
 {
 	auto layer = inBoat() ? getBoat()->layer : EPathfindingLayer::LAND;

@@ -25,7 +25,9 @@
 #include "../../lib/entities/artifact/CArtifact.h"
 #include "../../lib/entities/artifact/CArtifactFittingSet.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
+#include "../../lib/mapObjects/ItemMovement.h"
 #include "../../lib/networkPacks/ArtifactLocation.h"
+#include "../../lib/texts/MetaString.h"
 
 CArtifactsOfHeroBase::CArtifactsOfHeroBase()
 	: curHero(nullptr)
@@ -276,6 +278,27 @@ void CArtifactsOfHeroBase::enableKeyboardShortcuts()
 	addUsedEvents(AEventsReceiver::KEYBOARD);
 }
 
+namespace
+{
+/// The status bar names what the hero loses at once when this worn item comes off.
+std::string removalCostText(const CGHeroInstance & hero, const ArtifactPosition & slot)
+{
+	if(!ArtifactUtils::isSlotEquipment(slot))
+		return {};
+	const auto movement = newHorizonsItemMovement::movementCostOfRemoval(hero, slot);
+	const auto mana = newHorizonsItemMovement::manaCostOfRemoval(hero, slot);
+	if(movement <= 0 && mana <= 0)
+		return {};
+	auto text = MetaString::createFromTextID(movement > 0 && mana > 0 ? "new-horizons.artifact.removalCost.both"
+		: movement > 0 ? "new-horizons.artifact.removalCost.movement" : "new-horizons.artifact.removalCost.mana");
+	if(movement > 0)
+		text.replaceNumber(movement);
+	if(mana > 0)
+		text.replaceNumber(mana);
+	return ". " + text.toString(&GAME->translator());
+}
+}
+
 void CArtifactsOfHeroBase::setSlotData(ArtPlacePtr artPlace, const ArtifactPosition & slot)
 {
 	// Spurious call from artifactMoved in attempt to update hidden backpack slot
@@ -297,6 +320,7 @@ void CArtifactsOfHeroBase::setSlotData(ArtPlacePtr artPlace, const ArtifactPosit
 			artPlace->text = supportEquipmentPresentation::description(*curArt->getType(), curHero);
 		if(slotInfo->locked)
 			return;
+		artPlace->hoverText += removalCostText(*curHero, slot);
 
 		// If the artifact has charges, add charges information
 		if(curArt->getType()->isCharged())

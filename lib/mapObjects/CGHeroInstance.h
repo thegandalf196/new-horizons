@@ -11,6 +11,7 @@
 
 #include "../bonuses/BonusSerializationContext.h"
 
+#include "ItemMovement.h"
 #include "../entities/hero/HeroChoices.h"
 #include "../entities/hero/NewHorizonsHeroRules.h"
 #include "../pathfinder/NewHorizonsLighthouse.h"
@@ -345,6 +346,9 @@ public:
 	size_t captureCommandProgression();
 	void initializeCommandProgression();
 	void normalizeStartingCommandArmy();
+	/// What worn items added to today's Movement. Without a record every item worn now counts as worn since morning.
+	ItemMovement getItemMovement() const;
+	void recordItemMovement(std::optional<ItemMovement> day);
 	const HeroChoiceQueue & getChoices() const { return choices; }
 	/// For the packs that change the choices of every game state copy alike.
 	HeroChoiceQueue & accessChoices() { return choices; }
@@ -752,6 +756,7 @@ private:
 	/// The opened level still waits for its Skill or perk choice before it earns Command.
 	bool commandLevelEventPending = false;
 	HeroChoiceQueue choices;
+	std::optional<ItemMovement> itemMovement;
 	bool masteryRulesCaptured = false;
 	newHorizonsHeroes::MasteryState masteryState;
 	bool perkRulesCaptured = false;
@@ -1014,6 +1019,11 @@ public:
 			choices = {};
 			commandLevelEventPending = false;
 		}
+		// An older format has no record: every item worn now counts as worn since morning.
+		if(h.hasFeature(Handler::Version::NEW_HORIZONS_ITEM_MOVEMENT))
+			h & itemMovement;
+		else if(!h.saving)
+			itemMovement.reset();
 		if(!h.saving)
 			validateCommandSerialization();
 		rulesEnvelope.verify(*this);

@@ -85,6 +85,7 @@
 #include "../entities/building/CBuilding.h"
 #include "../entities/faction/CTown.h"
 #include "../mapObjects/CGHeroInstance.h"
+#include "../mapObjects/ItemMovement.h"
 #include "../mapObjects/NewHorizonsLevelUpOffer.h"
 #include "../mapObjects/CGMarket.h"
 #include "../mapObjects/CGTownInstance.h"
@@ -501,6 +502,32 @@ void GameStatePackVisitor::reconcileSpellPointCapacity()
 	else
 		for(const auto id : spellPointHeroes)
 			reconcile(gs.getHero(id));
+}
+
+void GameStatePackVisitor::equipmentChanges(const ObjectInstanceID & artHolder)
+{
+	auto * hero = gs.getHero(artHolder);
+	if(!hero || !hero->usesNewHorizonsMovement() || itemMovementBefore.contains(artHolder))
+		return;
+	const auto day = hero->getItemMovement();
+	itemMovementBefore.emplace(artHolder, newHorizonsItemMovement::added(*hero, day.sea));
+	hero->recordItemMovement(day);
+}
+
+void GameStatePackVisitor::settleItemMovement()
+{
+	for(const auto & [id, before] : itemMovementBefore)
+	{
+		auto * hero = gs.getHero(id);
+		if(!hero)
+			continue;
+		auto day = hero->getItemMovement();
+		const int32_t lost = newHorizonsItemMovement::settle(day, before, newHorizonsItemMovement::added(*hero, day.sea));
+		hero->recordItemMovement(std::move(day));
+		if(lost > 0)
+			hero->setMovementPoints(hero->movementPointsRemaining() - lost);
+	}
+	itemMovementBefore.clear();
 }
 
 void GameStatePackVisitor::visitSetPrimarySkill(SetPrimarySkill & pack)
@@ -1209,6 +1236,7 @@ void GameStatePackVisitor::visitHeroRecruited(HeroRecruited & pack)
 {
 	spellPointBonusGraphChanged = true;
 	auto h = gs.heroesPool->takeHeroFromPool(pack.hid);
+	h->recordItemMovement(std::nullopt);
 	h->setProtectedAdventureFlightLayer(EPathfindingLayer::LAND);
 	CGTownInstance *t = gs.getTown(pack.tid);
 	PlayerState *p = gs.getPlayerState(pack.player);
@@ -1518,6 +1546,7 @@ void GameStatePackVisitor::visitGrowUpArtifact(GrowUpArtifact & pack)
 void GameStatePackVisitor::visitPutArtifact(PutArtifact & pack)
 {
 	spellPointBonusGraphChanged = true;
+	equipmentChanges(pack.al.artHolder);
 	auto art = gs.getArtInstance(pack.id);
 	assert(!art->getParentNodes().empty());
 	auto hero = gs.getHero(pack.al.artHolder);
@@ -1532,6 +1561,7 @@ void GameStatePackVisitor::visitPutArtifact(PutArtifact & pack)
 void GameStatePackVisitor::visitBulkEraseArtifacts(BulkEraseArtifacts & pack)
 {
 	spellPointBonusGraphChanged = true;
+	equipmentChanges(pack.artHolder);
 	const auto artSet = gs.getArtSet(pack.artHolder);
 	assert(artSet);
 
@@ -1576,6 +1606,8 @@ void GameStatePackVisitor::visitBulkEraseArtifacts(BulkEraseArtifacts & pack)
 void GameStatePackVisitor::visitBulkMoveArtifacts(BulkMoveArtifacts & pack)
 {
 	spellPointBonusGraphChanged = true;
+	equipmentChanges(pack.srcArtHolder);
+	equipmentChanges(pack.dstArtHolder);
 	const auto bulkArtsRemove = [this](std::vector<MoveArtifactInfo> & artsPack, CArtifactSet & artSet)
 	{
 		std::vector<ArtifactPosition> packToRemove;
@@ -1640,6 +1672,7 @@ void GameStatePackVisitor::visitDischargeArtifact(DischargeArtifact & pack)
 void GameStatePackVisitor::visitAssembledArtifact(AssembledArtifact & pack)
 {
 	spellPointBonusGraphChanged = true;
+	equipmentChanges(pack.al.artHolder);
 	auto artSet = gs.getArtSet(pack.al.artHolder);
 	assert(artSet);
 	const auto transformedArt = artSet->getArt(pack.al.slot);
@@ -1710,6 +1743,7 @@ void GameStatePackVisitor::visitAssembledArtifact(AssembledArtifact & pack)
 void GameStatePackVisitor::visitDisassembledArtifact(DisassembledArtifact & pack)
 {
 	spellPointBonusGraphChanged = true;
+	equipmentChanges(pack.al.artHolder);
 	auto hero = gs.getHero(pack.al.artHolder);
 	assert(hero);
 	auto disassembledArtID = hero->getArtID(pack.al.slot);
@@ -1854,6 +1888,8 @@ void GameStatePackVisitor::visitNewTurn(NewTurn & pack)
 	for(const auto & movePack : pack.heroesMovement)
 		if(auto * hero = gs.getHero(movePack.hid))
 			hero->setProtectedAdventureFlightLayer(EPathfindingLayer::LAND);
+	for(auto * hero : gs.getMap().getObjects<CGHeroInstance>())
+		hero->recordItemMovement(newHorizonsItemMovement::recordOfDay(*hero));
 
 	gs.heroesPool->onNewDay(pack.day > 1);
 

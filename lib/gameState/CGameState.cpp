@@ -1292,6 +1292,7 @@ void CGameState::apply(CPackForClient & pack)
 	GameStatePackVisitor visitor(*this);
 	pack.visit(visitor);
 	visitor.reconcileSpellPointCapacity();
+	visitor.settleItemMovement();
 	if(sightWatch.active())
 		sightWatch.follow(*this, pack, visitor.needsSpellPointReconciliation());
 }

@@ -112,6 +112,7 @@ OwnedBonusCaptureCodec OwnedBonusCaptureCodec::fromSourceEpoch(ESerializationVer
 	case Version::NEW_HORIZONS_MAGIC_SHOT_AND_GROUNDING: // The Magic Shot and Spell Grounding bonus types, refused by older writers.
 		profile = Version::NEW_HORIZONS_MAGIC_SHOT_AND_GROUNDING;
 		break;
+	case Version::NEW_HORIZONS_ITEM_MOVEMENT: // Hero item Movement of the day only; the Hazardous Beasts bonus profile.
 	case Version::NEW_HORIZONS_PENDING_HERO_CHOICES: // Hero choice queue only; the Hazardous Beasts bonus profile.
 	case Version::NEW_HORIZONS_INSPECTED_NEUTRAL_ARMIES: // Neutral army state only; the Hazardous Beasts bonus profile.
 	case Version::NEW_HORIZONS_HAZARDOUS_BEASTS: // The two Hazardous Beasts bonus types, refused by older writers.
