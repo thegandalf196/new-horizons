@@ -15,7 +15,9 @@
 
 namespace
 {
-constexpr int DIGIT_GAP = 1;
+/// The arrow is narrow beside its stem, so the digits may stand close to it.
+constexpr int DIGIT_GAP = -1;
+constexpr int DIGITS_WIDTH = 15; ///< two digits with their outline
 
 const std::array<Point, 4> & outlineOffsets()
 {
@@ -63,8 +65,8 @@ HeroChoiceMarker::HeroChoiceMarker(const CGHeroInstance * hero, const Rect & por
 	arrow->moveBy(Point(pos.w - arrow->pos.w - 1, pos.h - arrow->pos.h - 1));
 	const Point digits(pos.w - arrow->pos.w - 2 - DIGIT_GAP, pos.h - arrow->pos.h / 2 - 1);
 	for(const auto & offset : outlineOffsets())
-		number.push_back(std::make_shared<CLabel>(digits.x + offset.x, digits.y + offset.y, FONT_TINY, ETextAlignment::CENTERRIGHT, Colors::BLACK));
-	number.push_back(std::make_shared<CLabel>(digits.x, digits.y, FONT_TINY, ETextAlignment::CENTERRIGHT, Colors::WHITE));
+		number.push_back(std::make_shared<CLabel>(digits.x + offset.x, digits.y + offset.y, FONT_SMALL, ETextAlignment::CENTERRIGHT, Colors::BLACK));
+	number.push_back(std::make_shared<CLabel>(digits.x, digits.y, FONT_SMALL, ETextAlignment::CENTERRIGHT, Colors::WHITE));
 	update();
 }
 
@@ -84,7 +86,7 @@ void HeroChoiceMarker::update()
 
 Rect HeroChoiceMarker::markedArea() const
 {
-	return arrow->pos.include(number.back()->pos);
+	return Rect(arrow->pos.x - DIGITS_WIDTH, arrow->pos.y, arrow->pos.w + DIGITS_WIDTH, arrow->pos.h);
 }
 
 bool HeroChoiceMarker::receiveEvent(const Point & position, int eventType) const
