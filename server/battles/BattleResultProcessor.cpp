@@ -8,6 +8,7 @@
  *
  */
 #include "StdInc.h"
+#include "../../lib/entities/hero/NecromancyItems.h"
 #include "../../lib/entities/hero/NewHorizonsNecropolisCombatSpecialties.h"
 #include "BattleDungeonRewards.h"
 #include "BattleWisdomRecovery.h"
@@ -440,7 +441,7 @@ bool BattleResultProcessor::applyNewHorizonsNecromancy(const BattleResult & resu
 	int32_t initialMana, const CGHeroInstance * winnerHero,
 	BattleResultsApplied & resultsApplied)
 {
-	if(!winnerHero || !winnerHero->usesNewHorizonsNecromancy())
+	if(!winnerHero || newHorizonsNecromancy::raisingRank(*winnerHero) == 0)
 		return false;
 	const auto * ownerState = gameHandler->gameInfo().getPlayerState(winnerHero->tempOwner);
 	const auto * activeBattle = gameHandler->gameState().getBattle(winnerHero->getOwner());
@@ -600,7 +601,7 @@ void BattleResultProcessor::battleFinalize(const BattleID & battleID, const Batt
 
 		// Necromancy handling.  New Horizons uses a count-based, server-owned
 		// resolver; legacy heroes retain the original health-weighted path.
-		if(winnerHero->usesNewHorizonsNecromancy())
+		if(newHorizonsNecromancy::raisingRank(*winnerHero) > 0)
 			applyNewHorizonsNecromancy(result, (*battle)->getCreatureCategoryRules(),
 				(*battle)->getSide(result.winner).initialMana, winnerHero, resultsApplied);
 		else

@@ -35,6 +35,7 @@
 #include "../entities/hero/NewHorizonsAerialSupremacy.h"
 #include "../entities/hero/NewHorizonsLearningSpecialties.h"
 #include "../entities/hero/HeroStartingProjection.h"
+#include "../entities/hero/NecromancyItems.h"
 #include "../entities/hero/NewHorizonsHeroRules.h"
 #include "../entities/hero/NewHorizonsSkillSpecialtyMarker.h"
 #include "../entities/hero/NewHorizonsLeadership.h"
@@ -2613,7 +2614,7 @@ int CGHeroInstance::getNewHorizonsNecromancyRank() const
 
 int32_t CGHeroInstance::getNewHorizonsNecromancyAmplifierBonusPercent() const
 {
-	if(!usesNewHorizonsNecromancy())
+	if(newHorizonsNecromancy::raisingRank(*this) == 0)
 		return 0;
 
 	int32_t result = 0;
