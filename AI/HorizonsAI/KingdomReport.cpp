@@ -89,11 +89,19 @@ void reportUnpriced(CCallback & cb)
 void reportHero(const CGHeroInstance & hero, const char * moment)
 {
 	const auto * home = newHorizonsEstates::stewardedTown(hero);
-	logAi->trace("HorizonsAI kingdom %s hero %d level %d at %s movement %d/%d mana %d/%d army %llu power %.2f garrisoned %d governs %d leadership %lld troops%s",
+	int skills = 0;
+	int ranks = 0;
+	for(const auto & [skill, rank] : hero.secSkills)
+		if(skill.hasValue())
+		{
+			++skills;
+			ranks += rank;
+		}
+	logAi->trace("HorizonsAI kingdom %s hero %d level %d at %s movement %d/%d mana %d/%d army %llu power %.2f garrisoned %d governs %d leadership %lld skills %d ranks %d troops%s",
 		moment, hero.id.getNum(), hero.level, hero.visitablePos().toString(), hero.movementPointsRemaining(),
 		hero.movementPointsLimit(), static_cast<int>(hero.getManaAvailable()), hero.manaLimit(), static_cast<unsigned long long>(hero.getArmyStrength()),
 		hero.getHeroStrength(), hero.isGarrisoned() ? 1 : 0, home ? home->id.getNum() : -1,
-		static_cast<long long>(newHorizonsHeroes::leadershipHeroReadout(hero).effectiveLeadership), armyText(hero, &hero));
+		static_cast<long long>(newHorizonsHeroes::leadershipHeroReadout(hero).effectiveLeadership), skills, ranks, armyText(hero, &hero));
 }
 }
 
@@ -111,10 +119,13 @@ void reportKingdom(CCallback & cb, const char * moment)
 	int income = 0;
 	for(const auto * town : towns)
 		income += town->dailyIncome()[EGameResID::GOLD];
+	size_t waiting = 0;
+	for(const auto * hero : heroes)
+		waiting += hero->getChoices().count();
 	const char * mode = heroes.empty() ? "unknown" : leadershipModes::key(newHorizonsHeroes::matchLeadershipMode(heroes.front()));
-	logAi->debug("HorizonsAI kingdom %s player %s day %d leadership %s resources %s town income %d towns %d heroes %d mines %d explored %d%%",
+	logAi->debug("HorizonsAI kingdom %s player %s day %d leadership %s resources %s town income %d towns %d heroes %d mines %d explored %d%% choices waiting %d",
 		moment, cb.getPlayerID()->toString(), cb.getCalendar().getCurrentDay(), mode, cb.getResourceAmount().toString(), income,
-		static_cast<int>(towns.size()), static_cast<int>(heroes.size()), mines, exploredPercent(cb));
+		static_cast<int>(towns.size()), static_cast<int>(heroes.size()), mines, exploredPercent(cb), static_cast<int>(waiting));
 	// A line for each town and hero twice a turn is for those who study the play.
 	if(!logAi->isTraceEnabled())
 		return;
