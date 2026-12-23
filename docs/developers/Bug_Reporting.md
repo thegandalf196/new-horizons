@@ -192,6 +192,11 @@ the PDB beside the module from that release:
 llvm-symbolizer --relative-address --obj=new-horizons.exe 0x1a2b3c
 ```
 
+The game is `runtime/new-horizons.exe`; the small `new-horizons.exe` above it only
+starts the launcher. Both were linked with a `new-horizons.pdb`, so the starter's
+is stored as `bootstrap-new-horizons.pdb`. Rename a stored file to its `linkedAs`
+name in `SYMBOLS.json` before use.
+
 WinDbg does the same with `ln new-horizons+0x1a2b3c` after loading the module
 or the dump with the PDB on its symbol path. For a Linux frame, use the binary
 of that build: `addr2line -Cfie libvcmi.so 0x55e21`.

@@ -134,7 +134,9 @@ def checked_artifact(directory, player_archive=None):
                             digest.update(block)
                     shipped[info.filename] = digest.hexdigest()
         for entry in expected.values():
-            matches = [digest for name, digest in shipped.items() if name == entry['module'] or name.endswith('/' + entry['module'])]
+            # Packaging moves modules to other folders, so the file name and the content decide.
+            file_name = entry['module'].rsplit('/', 1)[-1]
+            matches = [digest for name, digest in shipped.items() if name.rsplit('/', 1)[-1] == file_name]
             if entry['moduleSha256'] not in matches:
                 raise RuntimeError('The player archive ships a different ' + entry['module'])
     return manifest, [MANIFEST] + sorted(expected)

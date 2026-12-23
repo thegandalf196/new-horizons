@@ -10,6 +10,7 @@ import zipfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'ci'))
+import collect_windows_symbols
 import package_windows_symbols as symbols
 
 REVISION = 'ac05244ead3f' + '0' * 28
@@ -52,6 +53,28 @@ class PackageWindowsSymbolsTest(unittest.TestCase):
         self.assertEqual(target.read_bytes(), again.read_bytes())
         with self.assertRaisesRegex(RuntimeError, 'already exists'):
             symbols.package(self.artifact, self.root / 'out', self.player)
+
+    def test_collected_symbols_match_the_player_archive_layout(self):
+        # The archive starts from the portable entry points and keeps the game under runtime/.
+        build, install = self.root / 'build', self.root / 'build/install'
+        shipped = {'new-horizons.exe': 'runtime/new-horizons.exe', 'VCMI_lib.dll': 'runtime/VCMI_lib.dll',
+                   'bootstrap/new-horizons.exe': 'new-horizons.exe', 'bootstrap/Setup.exe': 'Setup.exe'}
+        with zipfile.ZipFile(self.player, 'w') as archive:
+            for installed, packed in shipped.items():
+                folder = build / ('bootstrap' if installed.startswith('bootstrap/') else 'bin')
+                pdb = (folder / Path(installed).name).with_suffix('.pdb').resolve()
+                binary = install / installed
+                for path, data in ((pdb, b'pdb ' + installed.encode()),
+                                   (binary, b'MZ ' + installed.encode() + b'RSDS' + bytes(20) + str(pdb).encode() + b'\0')):
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    path.write_bytes(data)
+                archive.write(binary, 'New-Horizons-Windows-x64-ac05244ead3f/' + packed)
+        collected = self.root / 'collected'
+        collect_windows_symbols.collect(build, install, collected, REVISION)
+        target, _ = symbols.package(collected, self.root / 'out', self.player)
+        with zipfile.ZipFile(target) as archive:
+            self.assertEqual({Path(name).name for name in archive.namelist()},
+                             {'SYMBOLS.json', 'Setup.pdb', 'VCMI_lib.pdb', 'bootstrap-new-horizons.pdb', 'new-horizons.pdb'})
 
     def test_personal_profile_paths_are_refused_in_either_encoding(self):
         for text in ('C:\\Users\\alice\\src\\x.cpp', '/home/alice/src/x.cpp', '/c/Users/alice/x'):

@@ -71,31 +71,40 @@ def collect(build_root, install_dir, output_dir, source_revision):
         raise RuntimeError('Symbol output directory must be new or empty')
     output_dir.mkdir(parents=True, exist_ok=True)
     by_name = find_symbols(build_root, (install_dir, output_dir))
-    modules, without = [], []
+    linked, without = [], []
     for binary in files_below(install_dir):
         if binary.suffix.lower() not in ('.exe', '.dll') or binary.is_symlink() or not binary.is_file():
             continue
+        module = binary.relative_to(install_dir)
         record = codeview(binary)
         # Prefer the file the module itself names: two targets may share a file name.
         pdb = Path(record[1]) if record else None
         if pdb is None or not pdb.is_file() or build_root not in pdb.resolve().parents:
-            pdb = by_name.get(binary.stem.lower()) if record or binary.name in REQUIRED else None
+            pdb = by_name.get(binary.stem.lower()) if record or module.as_posix() in REQUIRED else None
         if pdb is None:
-            without.append(binary.relative_to(install_dir).as_posix())
+            without.append(module.as_posix())
             continue
-        target = output_dir / pdb.name
+        linked.append((binary, module, record, pdb))
+    names = [pdb.name.lower() for _, _, _, pdb in linked]
+    modules = []
+    for binary, module, record, pdb in linked:
+        # The portable entry point links a new-horizons.pdb like the client's. The
+        # module at the top keeps the linker's name; the other adds its folder.
+        shared = names.count(pdb.name.lower()) > 1
+        target = output_dir / ('-'.join((*module.parent.parts, pdb.name)) if shared else pdb.name)
         if target.exists():
-            raise RuntimeError('Two shipped modules share the symbol file name ' + pdb.name)
+            raise RuntimeError('Two shipped modules share the symbol file name ' + target.name)
         shutil.copyfile(pdb, target)
         modules.append({
-            'module': binary.relative_to(install_dir).as_posix(),
+            'module': module.as_posix(),
             'moduleSha256': sha256(binary),
             'moduleBytes': binary.stat().st_size,
-            'symbols': pdb.name,
+            'symbols': target.name,
+            'linkedAs': pdb.name,
             'symbolsSha256': sha256(target),
             'symbolIdentity': record[0] if record else None,
         })
-    missing = [name for name in REQUIRED if name.lower() not in {Path(entry['module']).name.lower() for entry in modules}]
+    missing = [name for name in REQUIRED if name not in {entry['module'] for entry in modules}]
     if missing:
         raise RuntimeError('No debug symbols were linked for: ' + ', '.join(missing))
     manifest = {
