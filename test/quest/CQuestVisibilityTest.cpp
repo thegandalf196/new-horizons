@@ -48,6 +48,41 @@ TEST_F(QuestVisibilityTest, QuestSource_FogOfWarVisibility_questHolderRemainsAcc
 		<< "a quest source in the player's log must stay accessible under fog of war";
 }
 
+TEST_F(QuestVisibilityTest, anObjectIsVisibleExactlyWhenOneOfItsCoveredTilesIsRevealed)
+{
+	auto s = seerArmy();
+	ASSERT_NO_FATAL_FAILURE(startWithMap(std::move(s.builder)));
+	const PlayerColor player(0);
+	auto & fog = gameState()->teams.at(gameState()->players.at(player).team).fogOfWarMap;
+	const auto check = [&](const CGObjectInstance & object)
+	{
+		bool expected = false;
+		for(int y = 0; y < object.getHeight(); ++y)
+			for(int x = 0; x < object.getWidth(); ++x)
+				if(const auto tile = object.anchorPos() - int3(x, y, 0); object.coveringAt(tile))
+					expected |= gameState()->isVisibleFor(tile, player);
+		EXPECT_EQ(object.isVisibleFor(player), expected) << object.anchorPos().toString();
+		EXPECT_FALSE(object.isVisibleFor(PlayerColor::NEUTRAL));
+		EXPECT_TRUE(object.isVisibleFor(PlayerColor::SPECTATOR));
+	};
+	for(const auto & object : gameState()->getMap().getObjects())
+	{
+		for(auto & tile : fog)
+			tile = 0;
+		check(*object);
+		for(int y = 0; y < object->getHeight(); ++y)
+			for(int x = 0; x < object->getWidth(); ++x)
+			{
+				const auto tile = object->anchorPos() - int3(x, y, 0);
+				if(!gameState()->isInTheMap(tile))
+					continue;
+				fog[tile] = 1;
+				check(*object);
+				fog[tile] = 0;
+			}
+	}
+}
+
 TEST_F(QuestVisibilityTest, QuestSource_RemovedSourceErasesQuestLogEntry)
 {
 	auto s = seerArmy();
