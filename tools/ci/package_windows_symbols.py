@@ -25,8 +25,9 @@ from binary_privacy import PATTERNS
 MANIFEST = 'SYMBOLS.json'
 # What both launchers accept as the player's Windows update; the symbols must never match it.
 PLAYER_ARCHIVE = re.compile(r'New-Horizons-Windows-x64-[a-f0-9]{12}\.zip\Z')
-# The account GitHub's hosted Windows runners build under. It names no person.
-SERVICE_ACCOUNTS = frozenset(('runneradmin',))
+# The account GitHub's hosted Windows runners build under, and the short name Windows
+# gives its folder in the linker's temporary paths. Neither names a person.
+SERVICE_ACCOUNTS = frozenset(('runneradmin', 'runner~1'))
 CHUNK = 8 << 20
 OVERLAP = 1 << 10
 FIXED_TIME = (1980, 1, 1, 0, 0, 0)

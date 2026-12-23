@@ -85,6 +85,15 @@ class PackageWindowsSymbolsTest(unittest.TestCase):
                 self.assertNotIn('alice', str(raised.exception))
         self.assertFalse((self.root / 'out').exists() and any((self.root / 'out').iterdir()))
 
+    def test_short_name_of_the_build_account_is_not_personal(self):
+        # The linker records its temporary files under the 8.3 name of the profile folder.
+        temporary = 'C:\\Users\\{}\\AppData\\Local\\Temp\\lnk{{0}}.tmp'
+        path = self.root / 'short.pdb'
+        path.write_bytes(temporary.format('RUNNER~1').encode())
+        self.assertEqual(symbols.personal_paths(path), (0, 1))
+        path.write_bytes(temporary.format('ALICE~1').encode())
+        self.assertEqual(symbols.personal_paths(path), (1, 0))
+
     def test_path_across_a_read_boundary_is_found(self):
         path = self.root / 'large.pdb'
         with open(path, 'wb') as stream:
