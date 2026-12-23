@@ -117,15 +117,20 @@ void reportKingdom(CCallback & cb, const char * moment)
 	for(const auto * object : cb.getMyObjects())
 		mines += object->ID == Obj::MINE ? 1 : 0;
 	int income = 0;
+	uint64_t walls = 0; // Without a resident hero, whose army is listed with the heroes.
 	for(const auto * town : towns)
+	{
 		income += town->dailyIncome()[EGameResID::GOLD];
+		walls += town->getArmyStrength();
+	}
 	size_t waiting = 0;
 	for(const auto * hero : heroes)
 		waiting += hero->getChoices().count();
 	const char * mode = heroes.empty() ? "unknown" : leadershipModes::key(newHorizonsHeroes::matchLeadershipMode(heroes.front()));
-	logAi->debug("HorizonsAI kingdom %s player %s day %d leadership %s resources %s town income %d towns %d heroes %d mines %d explored %d%% choices waiting %d",
+	logAi->debug("HorizonsAI kingdom %s player %s day %d leadership %s resources %s town income %d towns %d heroes %d mines %d explored %d%% choices waiting %d garrisons %llu",
 		moment, cb.getPlayerID()->toString(), cb.getCalendar().getCurrentDay(), mode, cb.getResourceAmount().toString(), income,
-		static_cast<int>(towns.size()), static_cast<int>(heroes.size()), mines, exploredPercent(cb), static_cast<int>(waiting));
+		static_cast<int>(towns.size()), static_cast<int>(heroes.size()), mines, exploredPercent(cb), static_cast<int>(waiting),
+		static_cast<unsigned long long>(walls));
 	// A line for each town and hero twice a turn is for those who study the play.
 	if(!logAi->isTraceEnabled())
 		return;
