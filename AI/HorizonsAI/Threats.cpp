@@ -52,15 +52,18 @@ std::vector<int> marchCosts(const KnownMap & known, const int3 & from, int movem
 		exits.emplace(known.index(entrance), exit);
 	using Step = std::pair<int,size_t>;
 	std::priority_queue<Step,std::vector<Step>,std::greater<>> pending;
+	const auto element = known.tiles[known.index(from)] == KnownMap::Tile::WATER ? KnownMap::Tile::WATER : KnownMap::Tile::OPEN;
 	const auto arrive = [&](const int3 & tile, int spent)
 	{
 		if(!known.contains(tile) || spent > movement)
 			return;
 		const size_t index = known.index(tile);
-		if(known.tiles[index] != KnownMap::Tile::OPEN || closed[index] || spent >= best[index])
+		const auto kind = known.tiles[index];
+		if((kind != KnownMap::Tile::OPEN && kind != KnownMap::Tile::WATER) || closed[index] || spent >= best[index])
 			return;
 		best[index] = spent;
-		pending.emplace(spent, index);
+		if(kind == element)
+			pending.emplace(spent, index);
 	};
 	best[known.index(from)] = 0;
 	pending.emplace(0, known.index(from));

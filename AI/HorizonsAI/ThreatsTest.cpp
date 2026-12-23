@@ -67,6 +67,20 @@ TEST(HorizonsMarch, landInTheFogIsNotCrossed)
 	EXPECT_FALSE(reaches(reach, map, 6, 0));
 }
 
+TEST(HorizonsMarch, theShoreIsReachedFromBothSidesButNotCrossed)
+{
+	KnownMap map(int3(12, 1, 1), KnownMap::Tile::OPEN);
+	for(int x = 5; x < 12; ++x)
+		map.tiles[map.index(int3(x, 0, 0))] = KnownMap::Tile::WATER;
+	const auto walker = horizons::marchCosts(map, int3(0, 0, 0), 200);
+	EXPECT_TRUE(reaches(walker, map, 5, 0)) << "a boat beside the shore";
+	EXPECT_FALSE(reaches(walker, map, 6, 0));
+	const auto sailor = horizons::marchCosts(map, int3(11, 0, 0), 200);
+	EXPECT_TRUE(reaches(sailor, map, 5, 0));
+	EXPECT_TRUE(reaches(sailor, map, 4, 0)) << "an army beside the water";
+	EXPECT_FALSE(reaches(sailor, map, 3, 0));
+}
+
 TEST_F(HorizonsThreats, aHeroNextToAStrongerArmyWalksOutOfItsReach)
 {
 	startWithMap(meeting(400));

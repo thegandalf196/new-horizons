@@ -19,7 +19,9 @@ struct KnownMap;
 inline constexpr int beyondReach = std::numeric_limits<int>::max();
 
 /// Movement an army needs over the known land to each tile, `beyondReach` where it exceeds the
-/// allowance. Blockers stop it, and land the player cannot see is not guessed at.
+/// allowance. Blockers stop it, and land the player cannot see is not guessed at. It also strikes
+/// from the shore at a boat beside it, and an army at sea sails and strikes at the shore; neither
+/// goes on from there the same day.
 DLL_LINKAGE std::vector<int> marchCosts(const KnownMap & known, const int3 & from, int movement);
 
 /// A visible enemy hero with the land it reaches in the next two turns.

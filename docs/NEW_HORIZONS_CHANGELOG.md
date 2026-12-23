@@ -7,6 +7,14 @@ and revisions as the game develops.
 For individual perk effects, spell formulas, creature statistics and Order rules,
 read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 
+## Unreleased
+
+### Computer players
+
+- **Computer players watch the shore.** They now see that an army at sea can
+  strike a hero on the coast, and that a hero on the coast can strike a boat, so
+  they lose far fewer armies on maps with a lot of water.
+
 ## 0.95.0-beta.1 — Released 2026-12-23
 
 The AI Update
