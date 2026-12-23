@@ -21,16 +21,16 @@ Primary growth is deterministic: every level grants the hero class's fixed
 four-attribute vector. Skills do not add probabilistic primary-stat points, and
 there is no level-10 growth transition. Knowledge supplies base mana;
 spell-power terms use the saved divisor. Expanded Attack/Defense ratings do not
-blindly increase creature statistics. The read-only growth panel distinguishes
-base/total ratings, proposed class growth and actual last-level gains.
+blindly increase creature statistics. No window opens the older read-only growth
+panel any more; the hero window shows the ratings.
 
 Ordinary Linux testing verified equipment changes, quest XP, four-gain level-up,
-save/restart and a subsequent turn. Legacy saves retain their saved rules and
-omit the growth entry. These are not native Windows gameplay or full-redesign
-acceptance claims. Post-Expert masteries and the unimplemented new spell roster
-remain subsequent work. New games snapshot the complete standard-faction
-Core/Elite/Champion classification and expose it in recruitment presentation;
-individual mechanics that consume those categories are tracked separately.
+save/restart and a subsequent turn. Legacy saves retain their saved rules. These
+are not native Windows gameplay or full-redesign acceptance claims. Post-Expert
+masteries and the unimplemented new spell roster remain subsequent work. New
+games snapshot the complete standard-faction Core/Elite/Champion classification
+and expose it in recruitment presentation; individual mechanics that consume
+those categories are tracked separately.
 
 ## Capability preview (0.4)
 

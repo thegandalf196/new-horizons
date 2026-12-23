@@ -7,7 +7,7 @@ and revisions as the game develops.
 For individual perk effects, spell formulas, creature statistics and Order rules,
 read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 
-## 0.95.0-beta.1 — Released 2026-12-22
+## 0.95.0-beta.1 — Released 2026-12-23
 
 The AI Update
 
@@ -58,6 +58,10 @@ open in 0.94.3 or earlier versions.
   artifacts to the leading hero. When a building is held up only by wood, ore or
   another resource, they buy what is missing at the same rates you get. They no
   longer walk back to a Keymaster's Tent they have already visited.
+- **They make their level-up choices at the start of their turn.** When a
+  computer hero gained a level and another player attacked at that moment, its
+  choice was refused and made again after the battle, and its next move or the
+  end of its turn could be refused as well. A level no longer holds up anything.
 - **They build boats.** When land or a town lies across the water, they order a
   boat at a shipyard, sail there and pick up what floats by. They fight for a
   guarded shipyard when it opens the sea.
@@ -70,11 +74,6 @@ open in 0.94.3 or earlier versions.
   "Detailed log" in the Bug Reporting guide
   (`docs/players/Bug_Reporting_Guidelines.md`) shows the lines to add to
   `settings.json`.
-
-- **A battle no longer interrupts their level-up choice.** When a computer hero
-  gained a level and another player attacked at that moment, its choice was
-  refused and made again after the battle, and its next move or the end of its
-  turn could be refused as well. A level no longer holds up anything.
 
 ### Computer players in battle
 
@@ -127,19 +126,20 @@ open in 0.94.3 or earlier versions.
   never hatches any. Its card now tells you that, and the Skill, perk and
   ability descriptions state the limit. The rule itself is unchanged.
 
-### Spells, Skills and heroes
+### Hero levels and Leadership
 
 - **You can put off a level-up choice.** A new level gives its attribute points at
   once. The window for the Skill or perk still opens by itself, as soon as it is
   your turn and nothing else is going on. Escape or Cancel closes it without
   choosing. The choice then waits on the hero, and the window does not come back
-  by itself for that level. A golden arrow with a number on the hero's
-  portrait counts the choices that wait: click the portrait to make the oldest
-  one. It shows in the hero list on the map, the hero window and the kingdom
-  overview. You can end the turn, fight,
-  save and load meanwhile. The offers of a level stay the same whenever you open
-  them, and a Connoisseur reroll stays used. The choices of a Mastery, a Command improvement and a commander's level
-  wait in the same way.
+  by itself for that level. You can end the turn, fight, save and load
+  meanwhile. The offers of a level stay the same whenever you open them, and a
+  Connoisseur reroll stays used. The choices of a Mastery, a Command improvement
+  and a commander's level wait in the same way.
+- **A golden arrow marks a hero with waiting choices.** It stands on the hero's
+  portrait in the hero list on the map, the hero window and the kingdom
+  overview, with the number of choices that wait. Click the portrait to make the
+  oldest one.
 - **Several levels at once give all their attribute points first.** Their choices
   then follow one after another, the oldest level first.
 - **Five Skills no longer give a chance of a bonus attribute point at level-up.**
@@ -147,6 +147,19 @@ open in 0.94.3 or earlier versions.
   Wisdom (Knowledge) had a 10%, 20% or 30% chance by rank. In new games a level
   gives only the hero's fixed growth. A game you have already started keeps the
   old chance.
+- **Leadership is explained with one word per idea.** The hero and exchange
+  windows show one Leadership number that already includes the hero's Authority
+  rank, and its help says how much of it comes from Authority. Authority's ranks
+  and perks simply say how much Leadership they add. The creature window shows
+  the Leadership for that stack, and under Restrained Leadership its full-strength
+  capacity and how many creatures it fights as. No limit or damage changes.
+- **A hero who cannot lead a town's garrison can still be given part of it.**
+  With Capped Leadership, moving a visiting hero into the garrison was refused
+  when the town's troops were more than the hero can lead. The army window
+  opens now, as it already did when there were not enough slots.
+
+### Spells, Skills and heroes
+
 - **Casting Focus Magic again refills its Magic Shots.** A second cast on the
   same stack cost full Mana and gave back none of the shots already used. Now
   the stack has the full number of your rank again. It never goes above it.
@@ -175,16 +188,6 @@ open in 0.94.3 or earlier versions.
   turned. Computer heroes made the same mistake.
 - **Geon no longer learns faster than his card says.** He kept the experience
   bonus of his former specialty beside Mindtap.
-- **A hero who cannot lead a town's garrison can still be given part of it.**
-  With Capped Leadership, moving a visiting hero into the garrison was refused
-  when the town's troops were more than the hero can lead. The army window
-  opens now, as it already did when there were not enough slots.
-- **Leadership is explained with one word per idea.** The hero and exchange
-  windows show one Leadership number that already includes the hero's Authority
-  rank, and its help says how much of it comes from Authority. Authority's ranks
-  and perks simply say how much Leadership they add. The creature window shows
-  the Leadership for that stack, and under Restrained Leadership its full-strength
-  capacity and how many creatures it fights as. No limit or damage changes.
 
 ### Windows and keys
 

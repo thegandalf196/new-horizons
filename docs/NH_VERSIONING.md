@@ -10,7 +10,7 @@ Beta 23 to Beta 26 and 0.94.x saves continue to load; games started before
 Handling of Hazardous Beasts are converted on load.
 Earlier save formats are rejected without conversion or modification. See the
 [save boundary](developers/Serialization.md#current-save-boundary) and
-[changelog](NEW_HORIZONS_CHANGELOG.md#0950-beta1--released-2026-12-22).
+[changelog](NEW_HORIZONS_CHANGELOG.md#0950-beta1--released-2026-12-23).
 
 Product version, VCMI engine revision, save-schema version and Git commit are separate identities. Save epochs change only for actual compatibility boundaries. Source-matched Windows/Linux packages must record the same full source revision; selected playable promotion is a separate validated operation.
 
