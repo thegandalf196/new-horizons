@@ -55,6 +55,8 @@ Saves from 0.95.0 load. This version writes save format 1216.
 - **Computer players watch the shore.** They now see that an army at sea can
   strike a hero on the coast, and that a hero on the coast can strike a boat, so
   they lose far fewer armies on maps with a lot of water.
+- **Besiegers no longer wait in front of the towers.** Troops that cannot reach
+  a defender yet move up to the gate or the breach.
 
 ## 0.95.0-beta.1 — Released 2026-12-23
 

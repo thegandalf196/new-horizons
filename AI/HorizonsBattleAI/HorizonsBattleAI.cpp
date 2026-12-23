@@ -11,6 +11,7 @@
 #include "AttackForecast.h"
 #include "OpportunityTolls.h"
 #include "ShooterDisengagement.h"
+#include "SiegeTactics.h"
 #include "../../lib/battle/NewHorizonsDemonicGating.h"
 #include "../../lib/callback/CBattleCallback.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
@@ -134,16 +135,11 @@ double suppressibleVolley(const CPlayerBattleCallback & battle, const CStack & b
 
 BattleAction siege(const CPlayerBattleCallback & battle, const CStack & actor)
 {
-	for(const auto part : {EWallPart::GATE, EWallPart::KEEP, EWallPart::UPPER_TOWER, EWallPart::BOTTOM_TOWER,
-		EWallPart::OVER_GATE, EWallPart::BELOW_GATE, EWallPart::UPPER_WALL, EWallPart::BOTTOM_WALL})
+	if(const auto part = horizonsCombat::catapultTarget(battle))
 	{
-		if(part == EWallPart::GATE && battle.battleGetGateState() != EGateState::CLOSED)
-			continue;
-		if(!battle.isWallPartAttackable(part))
-			continue;
 		auto action = BattleAction::makeNoAction(&actor);
 		action.actionType = EActionType::CATAPULT;
-		action.aimToHex(battle.wallPartToBattleHex(part));
+		action.aimToHex(battle.wallPartToBattleHex(*part));
 		return action;
 	}
 	return BattleAction::makeDefend(&actor);
@@ -412,7 +408,11 @@ BattleAction chooseStackAction(const CPlayerBattleCallback & battle, const CStac
 		return movement.action;
 	if(canWait)
 		return BattleAction::makeWait(&actor);
-	return continuation ? BattleAction::makeNoAction(&actor) : BattleAction::makeDefend(&actor);
+	if(continuation)
+		return BattleAction::makeNoAction(&actor);
+	if(auto advance = horizonsCombat::closeUpToTheWalls(battle, actor, reach, destinations))
+		return *advance;
+	return BattleAction::makeDefend(&actor);
 }
 }
 
