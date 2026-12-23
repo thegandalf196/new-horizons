@@ -379,12 +379,18 @@ TEST_F(NewHorizonsNecromancyArtifactTest, ThePartsDoNothingForAHeroWithoutNecrom
 	EXPECT_EQ(raised(MasteryLevel::NONE, {amulet, cowl, boots}), 0);
 }
 
-TEST_F(NewHorizonsNecromancyArtifactTest, CloakOfTheUndeadKingServesANecromancer)
+// The parts still count, limited to 15; the Cloak's own 10 come on top of that limit.
+TEST_F(NewHorizonsNecromancyArtifactTest, CloakOfTheUndeadKingAddsTenPointsAboveTheLimitOfItsParts)
 {
-	EXPECT_EQ(raised(MasteryLevel::EXPERT, {cloak}), 45);
+	EXPECT_EQ(raised(MasteryLevel::EXPERT, {cloak}), 30 + 15 + 10);
+}
+
+TEST_F(NewHorizonsNecromancyArtifactTest, ALooseArtifactBesideTheCloakAddsNothing)
+{
+	EXPECT_EQ(raised(MasteryLevel::EXPERT, {cloak, amulet}), 30 + 15 + 10);
 }
 
 TEST_F(NewHorizonsNecromancyArtifactTest, CloakOfTheUndeadKingRaisesForAnyHeroAsBasicNecromancy)
 {
-	EXPECT_EQ(raised(MasteryLevel::NONE, {cloak}), 25);
+	EXPECT_EQ(raised(MasteryLevel::NONE, {cloak}), 10 + 15 + 10);
 }

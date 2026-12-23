@@ -11,12 +11,13 @@ class CGHeroInstance;
 /// Worn items in the Necromancy of the New Horizons rules.
 namespace newHorizonsNecromancy
 {
-/// All items together raise at most this many percentage points more of the fallen.
+/// Single items together raise at most this many percentage points more of the fallen.
+/// What a combined artifact adds of its own comes on top.
 inline constexpr int32_t MAX_ITEM_PERCENTAGE_POINTS = 15;
 
 /// The rank at which the hero raises Skeletons: the Skill's, or without the Skill the rank
 /// a worn item lends. 0 when the hero raises none, and for a hero outside these rules.
 DLL_LINKAGE int raisingRank(const CGHeroInstance & hero);
-/// Percentage points from worn items, limited to MAX_ITEM_PERCENTAGE_POINTS.
+/// Percentage points from worn items, within that limit.
 DLL_LINKAGE int32_t itemPercentagePoints(const CGHeroInstance & hero);
 }

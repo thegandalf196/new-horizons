@@ -7,6 +7,7 @@
 
 #include "../../bonuses/BonusList.h"
 #include "../../mapObjects/CGHeroInstance.h"
+#include "../artifact/CArtifact.h"
 
 namespace newHorizonsNecromancy
 {
@@ -26,11 +27,13 @@ int raisingRank(const CGHeroInstance & hero)
 
 int32_t itemPercentagePoints(const CGHeroInstance & hero)
 {
-	int64_t result = 0;
+	int64_t single = 0;
+	int64_t combined = 0;
 	const TConstBonusListPtr bonuses = hero.getBonusesOfType(BonusType::UNDEAD_RAISE_PERCENTAGE);
 	for(const auto & bonus : *bonuses)
 		if(bonus->source == BonusSource::ARTIFACT)
-			result += bonus->val;
-	return static_cast<int32_t>(std::clamp<int64_t>(result, 0, MAX_ITEM_PERCENTAGE_POINTS));
+			(bonus->sid.as<ArtifactID>().toArtifact()->isCombined() ? combined : single) += bonus->val;
+	return static_cast<int32_t>(std::clamp<int64_t>(single, 0, MAX_ITEM_PERCENTAGE_POINTS)
+		+ std::clamp<int64_t>(combined, 0, 100));
 }
 }
