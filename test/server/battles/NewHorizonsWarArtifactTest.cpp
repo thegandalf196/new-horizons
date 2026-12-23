@@ -89,6 +89,33 @@ TEST_F(NewHorizonsWarArtifactTest, ArmorOfTheDamnedOpensWithFourCursesForThreeRo
 		EXPECT_EQ(roundsLeft(enemy, key), -1) << key << " is over in the fourth round";
 }
 
+TEST_F(NewHorizonsWarArtifactTest, MagicResistanceWeakensTheCursesOfTheArmorOfTheDamned)
+{
+	ASSERT_NO_FATAL_FAILURE(startBattleWearing("core:armorOfTheDamned", ArtifactPosition::TORSO));
+	const auto * plain = addStack(BattleSide::DEFENDER, creatureByName("core:angel"), BattleHex(rightHex), 100);
+	auto * resistant = addStack(BattleSide::DEFENDER, creatureByName("core:angel"), BattleHex(rightHex - 2 * GameConstants::BFIELD_WIDTH), 100);
+	resistant->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT, BonusType::MAGIC_RESISTANCE,
+		BonusSource::OTHER, 40, BonusSourceID()));
+	beginCombat();
+	for(const auto * key : {"core:slow", "core:curse", "core:misfortune", "new-horizons:frailty"})
+		EXPECT_EQ(roundsLeft(plain, key), 3) << key;
+	// The game's rule for every hostile effect: numbers shrink, on/off effects end sooner.
+	for(const auto * key : {"core:slow", "new-horizons:frailty"})
+		EXPECT_EQ(roundsLeft(resistant, key), 3) << key;
+	for(const auto * key : {"core:curse", "core:misfortune"})
+		EXPECT_EQ(roundsLeft(resistant, key), 2) << key;
+	const auto slowed = [](const CStack * stack)
+	{
+		int percent = 0;
+		const auto effects = stack->getAllBonuses(Selector::source(BonusSource::SPELL_EFFECT, BonusSourceID(spell("core:slow"))));
+		for(const auto & effect : *effects)
+			percent = std::min(percent, effect->val);
+		return percent;
+	};
+	EXPECT_LT(slowed(plain), slowed(resistant));
+	EXPECT_LT(slowed(resistant), 0);
+}
+
 TEST_F(NewHorizonsWarArtifactTest, PendantOfLifeStopsPlagueAndLifeDrain)
 {
 	ASSERT_NO_FATAL_FAILURE(startBattleWearing("core:pendantOfLife", ArtifactPosition::NECK));
