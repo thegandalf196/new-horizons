@@ -593,6 +593,12 @@ void BattleCast::setEffectDuration(BattleCast::Value value)
 	effectDuration = std::make_optional(value);
 }
 
+void BattleCast::setExactEffectDuration(BattleCast::Value value)
+{
+	setEffectDuration(value);
+	effectDurationExact = true;
+}
+
 void BattleCast::setOvercharge(BattleCast::Value value)
 {
 	overcharge = std::make_optional(value);
@@ -834,6 +840,8 @@ BaseMechanics::BaseMechanics(const IBattleCast * event):
 		&& newHorizonsMagic::heroCastExtendAvailable(*extendingHero, *owner, *cb, effectLevel);
 
 	initializeEffectDuration(event);
+	if(event->isEffectDurationExact())
+		exactEffectDuration = event->getEffectDuration();
 	overcharge = event->getOvercharge().value_or(0);
 	cureAffliction = event->getCureAffliction();
 	curePhysicalAffliction = event->getCurePhysicalAffliction();

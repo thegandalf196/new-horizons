@@ -34,7 +34,7 @@ void BattleFlowProcessor::castOpeningSpells(const CBattleInfoCallback & battle)
 			spells::BattleCast parameters(&battle, &caster, spells::Mode::PASSIVE, spell);
 			int32_t spellLevel = b->parameters ? b->parameters->toNumber() : 3;
 			parameters.setSpellLevel(spellLevel);
-			parameters.setEffectDuration(b->val);
+			parameters.setExactEffectDuration(b->val);
 			parameters.forceMassive = true;
 			parameters.castIfPossible(gameHandler->spellcastEnvironment(), spells::Target());
 		}

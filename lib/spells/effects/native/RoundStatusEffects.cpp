@@ -25,7 +25,10 @@ class RoundStatus final : public UnitEffect
 		const auto plan = mechanics->getRecipientFrailtyPlan(&unit);
 		if(!old.empty()) nativeEvents::removeBonuses(context, unit, old);
 		auto record = status::bonus("PRIMARY_SKILL", -plan.defenseLoss, key, 0, "defence", true);
-		record["duration"].String() = "ONE_BATTLE";
+		if(const auto rounds = mechanics->getExactEffectDuration())
+			record["turns"].Integer() = *rounds;
+		else
+			record["duration"].String() = "ONE_BATTLE";
 		record["addInfo"].Integer() = plan.totalBasisPoints;
 		status::add(context, unit, std::move(record));
 	}

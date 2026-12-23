@@ -142,6 +142,8 @@ public:
 
 	virtual OptionalValue getEffectPower() const = 0;
 	virtual OptionalValue getEffectDuration() const = 0;
+	/// The given duration replaces every duration that the spell computes itself.
+	virtual bool isEffectDurationExact() const { return false; }
 	virtual bool isConcentrated() const { return false; }
 	virtual bool hasSpellcraftTargetSnapshot() const { return false; }
 	virtual std::optional<newHorizonsHeroes::SpellcraftCastContext> getSpellcraftContext() const { return std::nullopt; }
@@ -192,6 +194,7 @@ public:
 
 	OptionalValue getEffectPower() const override;
 	OptionalValue getEffectDuration() const override;
+	bool isEffectDurationExact() const override { return effectDurationExact; }
 	bool isConcentrated() const override { return concentration; }
 	bool hasSpellcraftTargetSnapshot() const override { return concentrationClassified; }
 	std::optional<newHorizonsHeroes::SpellcraftCastContext> getSpellcraftContext() const override { return spellcraftContext; }
@@ -219,6 +222,7 @@ public:
 
 	void setEffectPower(Value value);
 	void setEffectDuration(Value value);
+	void setExactEffectDuration(Value value);
 	void setOvercharge(Value value);
 	void setCureAffliction(SpellID value);
 	void setCurePhysicalAffliction(std::string value);
@@ -255,6 +259,7 @@ private:
 	OptionalValue effectPower;
 	///actual spell-power affecting effect duration
 	OptionalValue effectDuration;
+	bool effectDurationExact = false;
 
 	bool concentration = false;
 	bool concentrationClassified = false;
@@ -448,6 +453,8 @@ public:
 	/// for a zero-based target index, or -1 otherwise.
 	int32_t getNewHorizonsChainLightningRetentionPercent(int32_t targetIndex) const;
 	virtual IBattleCast::Value getEffectDuration() const = 0;
+	/// Rounds that an item or other source fixed for this cast, instead of the spell's own rule.
+	virtual std::optional<int32_t> getExactEffectDuration() const { return std::nullopt; }
 	/// Applies cast-specific modifiers to a script-supplied fixed duration.
 	virtual IBattleCast::Value adjustEffectDuration(IBattleCast::Value baseDuration) const { return baseDuration; }
 	virtual int32_t getExtendSpellBonusRounds() const { return 0; }
@@ -636,6 +643,7 @@ public:
 	int32_t getConsecratedCastingBonusPercent() const;
 	int32_t getCastSpellPowerComponentBonusPercent() const override;
 	IBattleCast::Value getEffectDuration() const override;
+	std::optional<int32_t> getExactEffectDuration() const override { return exactEffectDuration; }
 	IBattleCast::Value adjustEffectDuration(IBattleCast::Value baseDuration) const override;
 	int32_t getExtendSpellBonusRounds() const override { return extendSpellEligible ? 1 : 0; }
 	IBattleCast::Value64 getEffectValue() const override;
@@ -721,6 +729,7 @@ protected:
 private:
 	void initializeEffectDuration(const IBattleCast * event);
 	newHorizonsHeroes::SpellcraftCastContext spellcraftContext;
+	std::optional<int32_t> exactEffectDuration;
 	int32_t herbalSurgeonRegenerationPercent = 0;
 	void captureOriginalSpellSpecialties(const IBattleCast * event);
 	void initializeHeroCastContext(const IBattleCast * event);
