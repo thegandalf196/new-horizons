@@ -100,17 +100,17 @@
 	},
 	"core:amuletOfTheUndertaker": {
 		"text": {
-			"description": "While equipped, a hero with Necromancy raises 5 percentage points more of the fallen as Skeletons. All artifacts together add at most 15 points."
+			"description": "While equipped, a hero with Necromancy raises 5 percentage points more of the fallen as Skeletons. Artifacts add at most 15 points in total."
 		}
 	},
 	"core:vampiresCowl": {
 		"text": {
-			"description": "While equipped, a hero with Necromancy raises 10 percentage points more of the fallen as Skeletons. All artifacts together add at most 15 points."
+			"description": "While equipped, a hero with Necromancy raises 10 percentage points more of the fallen as Skeletons. Artifacts add at most 15 points in total."
 		}
 	},
 	"core:deadMansBoots": {
 		"text": {
-			"description": "While equipped, a hero with Necromancy raises 15 percentage points more of the fallen as Skeletons. All artifacts together add at most 15 points."
+			"description": "While equipped, a hero with Necromancy raises 15 percentage points more of the fallen as Skeletons. Artifacts add at most 15 points in total."
 		}
 	},
 	"core:cloakOfTheUndeadKing": {
@@ -128,7 +128,7 @@
 			}
 		},
 		"text": {
-			"description": "While equipped, the hero raises 10 percentage points more of the fallen as Skeletons, also without Necromancy: then as if at Basic rank. All artifacts together add at most 15 points."
+			"description": "While equipped, the hero raises 10 percentage points more of the fallen as Skeletons. A hero without Necromancy raises Skeletons as if at Basic rank. Artifacts add at most 15 points in total."
 		}
 	},
 	"core:birdOfPerception": {
