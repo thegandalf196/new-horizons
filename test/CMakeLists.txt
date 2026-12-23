@@ -122,6 +122,7 @@ set(test_SRCS
 		client/BattleForecastBadgesTest.cpp
 		client/SpellSchoolBadgeLayoutTest.cpp
 		client/WarMachineShopRowLayoutTest.cpp
+		client/HeroChoiceMarkerLayoutTest.cpp
 		client/NewHorizonsLobbyDefaultsTest.cpp
 		../client/lobby/NewHorizonsLobbyDefaults.cpp
 		client/CreatureAbilityGroupingTest.cpp

@@ -431,7 +431,7 @@ void CHeroWindow::createHeroControls(const CGHeroInstance * hero)
 			WikiWindow::Style::BROWN,
 			WikiEntryKey{WikiCategory::HERO, curHero->getHeroType()->getJsonKey()});
 	});
-	choiceMarker = std::make_shared<HeroChoiceMarker>(hero, Rect(19, 19, 58, 64));
+	choiceMarker = std::make_shared<HeroChoiceMarker>(hero, Rect(19, 19, 58, 64), *portraitArea);
 }
 
 void CHeroWindow::createHeroSkillSlots(const CGHeroInstance * hero)

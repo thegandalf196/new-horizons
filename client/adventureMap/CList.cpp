@@ -228,7 +228,7 @@ CHeroList::CHeroItem::CHeroItem(CHeroList *parent, const CGHeroInstance * Hero)
 	pos.w = mana->pos.w + mana->pos.x - pos.x;
 	pos.h = std::max(std::max<int>(movement->pos.h + 1, mana->pos.h + 1), portrait->pos.h);
 
-	choiceMarker = std::make_shared<HeroChoiceMarker>(hero, Rect(Point(movement->pos.w + 1, 0), portrait->pos.dimensions()),
+	choiceMarker = std::make_shared<HeroChoiceMarker>(hero, Rect(Point(movement->pos.w + 1, 0), portrait->pos.dimensions()), *this,
 		HeroChoiceMarker::Click::LEFT_TO_PARENT);
 
 	update();
@@ -263,7 +263,7 @@ void CHeroList::CHeroItem::select(bool on)
 
 void CHeroList::CHeroItem::clickPressed(const Point & cursorPosition)
 {
-	if(!choiceMarker->isMarkedPortrait(cursorPosition))
+	if(!choiceMarker->isOnArrow(cursorPosition))
 	{
 		CListItem::clickPressed(cursorPosition);
 		return;

@@ -507,7 +507,7 @@
 	"new-horizons.leadership.hard.maximum.row": "Maximum Stack",
 	"new-horizons.leadership.hard.maximum.detail": "{Maximum stack size: %MAXIMUM%}\n\nCreatures: %COUNT%\nLeadership for this stack: %LEADERSHIP%\nLeadership needed per creature: %REQUIREMENT%\n\nIn Capped Leadership, the hero's Leadership limits how many creatures of this kind one stack can hold. Every admitted creature fights at full strength.",
 	"new-horizons.heroChoice.later": "Choose later",
-	"new-horizons.heroChoice.later.help": "Close this window without choosing. The choice stays with the hero: click the hero's portrait to make it.",
+	"new-horizons.heroChoice.later.help": "Close this window without choosing. The choice stays with the hero: click the golden arrow on the hero's portrait to make it.",
 	"new-horizons.heroChoice.marker": "Level-up choices to make: %d",
 	"new-horizons.heroChoice.marker.help": "%d level choices waiting. Click to choose.",
 	"new-horizons.heroChoice.marker.help.one": "%d level choice waiting. Click to choose.",

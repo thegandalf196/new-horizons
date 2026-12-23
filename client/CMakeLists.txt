@@ -679,6 +679,7 @@ set(vcmiclientcommon_HEADERS
 	widgets/Images.h
 	widgets/CreaturePreviewFit.h
 	widgets/HeroChoiceMarker.h
+	widgets/HeroChoiceMarkerLayout.h
 	widgets/MiscWidgets.h
 	widgets/NewHorizonsMoraleLuckPresentation.h
 	widgets/CViewport.h
