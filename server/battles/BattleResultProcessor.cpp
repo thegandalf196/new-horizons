@@ -549,7 +549,7 @@ void BattleResultProcessor::battleFinalize(const BattleID & battleID, const Batt
 	if(winnerHero && winnerHasUnitsLeft)
 	{
 		// Eagle Eye handling
-		if(newHorizonsEagleEye::enabled(winnerHero))
+		if(newHorizonsEagleEye::learns(winnerHero))
 		{
 			if(const auto spells = newHorizonsEagleEye::selectSpells(winnerHero,
 				(*battle)->getUsedSpells(CBattleInfoEssentials::otherSide(result.winner))); !spells.empty())
