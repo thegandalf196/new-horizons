@@ -78,6 +78,7 @@ public:
 		std::string titleTextId;
 		std::string helpTextId;
 		int helpHeight = 28;
+		int boxY = 0; ///< moves the checkbox down beside its texts
 		std::function<bool(const StartInfo &)> enabled;
 		std::function<void(ExtraOptionsInfo &, bool)> apply;
 		/// For a checkbox that is not a match rule: called instead of submitting `apply`.

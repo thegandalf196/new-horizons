@@ -7,6 +7,7 @@
  */
 #include "StdInc.h"
 #include "NewHorizonsOptionsTab.h"
+#include "NewHorizonsOptionsLayout.h"
 #include "NewHorizonsOptionsRows.h"
 #include "CSelectionBase.h"
 #include "../CServerHandler.h"
@@ -122,6 +123,7 @@ void NewHorizonsOptionsTab::applyCommandLineRequest()
 
 NewHorizonsOptionsTab::NewHorizonsOptionsTab()
 	: OptionsTabBase(JsonPath::builtin("config/widgets/newHorizonsOptionsTab.json"))
+	, nextRowY(newHorizonsOptionsLayout::FIRST_ROW_Y)
 {
 	if(auto textureCampaignOverdraw = widget<CFilledTexture>("textureCampaignOverdraw"))
 		textureCampaignOverdraw->disable();
@@ -137,7 +139,8 @@ void NewHorizonsOptionsTab::buildRows()
 	addGovernorsRow();
 	addMarchRow();
 	addCaravansRow();
-	// Not a match rule: the player's own default for the rows above. Keep it last.
+	// Not match rules: the footer keeps the player's own default for the rows above.
+	addFooterLine();
 	addDefaultsRow();
 	addRestoreButton();
 }
@@ -156,7 +159,7 @@ void NewHorizonsOptionsTab::addLeadershipRow()
 	NewHorizonsSliderRow::Definition row;
 	row.titleTextId = "vcmi.optionsTab.leadershipMode.title";
 	row.positions = static_cast<int>(selectableModes().size());
-	row.helpHeight = 40;
+	row.helpHeight = newHorizonsOptionsLayout::LEADERSHIP_HELP;
 	row.position = [](const StartInfo & start)
 	{
 		const auto modes = selectableModes();
@@ -192,7 +195,7 @@ void NewHorizonsOptionsTab::addNeutralArmyRow()
 	NewHorizonsSliderRow::Definition row;
 	row.titleTextId = "vcmi.optionsTab.neutralArmySize.title";
 	row.positions = 100;
-	row.helpHeight = 52;
+	row.helpHeight = newHorizonsOptionsLayout::NEUTRAL_ARMY_HELP;
 	row.position = [installedPercent](const StartInfo & start)
 	{
 		return start.extraOptionsInfo.neutralArmySizePercent.value_or(installedPercent()) - 1;
@@ -251,7 +254,7 @@ void NewHorizonsOptionsTab::addRecruitmentGrowthRow()
 	NewHorizonsSliderRow::Definition row;
 	row.titleTextId = "vcmi.optionsTab.recruitmentGrowth.title";
 	row.positions = static_cast<int>(ExtraOptionsInfo::RECRUITMENT_GROWTH_CHOICES.size());
-	row.helpHeight = 28;
+	row.helpHeight = newHorizonsOptionsLayout::RECRUITMENT_GROWTH_HELP;
 	row.position = [percent](const StartInfo & start)
 	{
 		const auto & choices = ExtraOptionsInfo::RECRUITMENT_GROWTH_CHOICES;
@@ -292,7 +295,7 @@ void NewHorizonsOptionsTab::addGovernorsRow()
 	NewHorizonsToggleRow::Definition row;
 	row.titleTextId = "vcmi.optionsTab.governors.title";
 	row.helpTextId = "vcmi.optionsTab.governors.help";
-	row.helpHeight = 28;
+	row.helpHeight = newHorizonsOptionsLayout::TOGGLE_HELP;
 	row.enabled = [](const StartInfo & start)
 	{
 		// In a running game the captured rule is exact: saves older than the
@@ -313,7 +316,7 @@ void NewHorizonsOptionsTab::addMarchRow()
 	NewHorizonsToggleRow::Definition row;
 	row.titleTextId = "vcmi.optionsTab.daysMarch.title";
 	row.helpTextId = "vcmi.optionsTab.daysMarch.help";
-	row.helpHeight = 28;
+	row.helpHeight = newHorizonsOptionsLayout::TOGGLE_HELP;
 	row.enabled = [](const StartInfo & start) { return start.extraOptionsInfo.requestedDaysMarch(); };
 	row.apply = [](ExtraOptionsInfo & info, bool on) { info.daysMarch = on; };
 	addRow<NewHorizonsToggleRow>(std::move(row));
@@ -324,7 +327,7 @@ void NewHorizonsOptionsTab::addCaravansRow()
 	NewHorizonsToggleRow::Definition row;
 	row.titleTextId = "vcmi.optionsTab.caravans.title";
 	row.helpTextId = "vcmi.optionsTab.caravans.help";
-	row.helpHeight = 28;
+	row.helpHeight = newHorizonsOptionsLayout::TOGGLE_HELP;
 	row.enabled = [](const StartInfo & start)
 	{
 		// A running game shows the captured rule: installed rules may also disable caravans.
@@ -336,13 +339,24 @@ void NewHorizonsOptionsTab::addCaravansRow()
 	addRow<NewHorizonsToggleRow>(std::move(row));
 }
 
+void NewHorizonsOptionsTab::addFooterLine()
+{
+	OBJECT_CONSTRUCTION;
+	// A piece of the panel's own lower frame line.
+	constexpr Point LINE_IN_BACKGROUND(63, 567);
+	constexpr int LINE_WIDTH = 318;
+	footerLine = std::make_shared<CPicture>(ImagePath::builtin("AdventureOptionsBackgroundClear"),
+		Rect(LINE_IN_BACKGROUND, Point(LINE_WIDTH, 3)), LINE_IN_BACKGROUND.x, newHorizonsOptionsLayout::FOOTER_LINE_Y);
+	footerLine->disable();
+}
+
 void NewHorizonsOptionsTab::addDefaultsRow()
 {
-	defaultsRowY = nextRowY;
 	NewHorizonsToggleRow::Definition row;
 	row.titleTextId = "vcmi.optionsTab.newHorizonsDefaults.title";
 	row.helpTextId = "vcmi.optionsTab.newHorizonsDefaults.help";
-	row.helpHeight = 14;
+	row.helpHeight = newHorizonsOptionsLayout::FOOTER_HELP;
+	row.boxY = newHorizonsOptionsLayout::FOOTER_BOX_Y;
 	row.enabled = [](const StartInfo &) { return storedLobbyDefaults().has_value(); };
 	row.toggled = [](bool on)
 	{
@@ -352,8 +366,9 @@ void NewHorizonsOptionsTab::addDefaultsRow()
 		storeLobbyDefaults(on ? newHorizonsLobbyDefaults::write(newHorizonsLobbyDefaults::capture(start->extraOptionsInfo))
 			: newHorizonsLobbyDefaults::cleared());
 	};
-	addRow<NewHorizonsToggleRow>(std::move(row));
-	defaultsRow = rows.back();
+	OBJECT_CONSTRUCTION;
+	defaultsRow = std::make_shared<NewHorizonsToggleRow>(
+		Point(NewHorizonsOptionsRow::LEFT, newHorizonsOptionsLayout::FOOTER_ROW_Y), std::move(row));
 	// Saved games, guests and the in-game scenario information never show it.
 	defaultsRow->disable();
 }
@@ -361,9 +376,9 @@ void NewHorizonsOptionsTab::addDefaultsRow()
 void NewHorizonsOptionsTab::addRestoreButton()
 {
 	OBJECT_CONSTRUCTION;
-	// Right end of the "Use as default" line: the tab has no free line below it.
-	constexpr int BUTTON_WIDTH = 108; // config/widgets/buttons/nhOptionsRestore.json
-	const Point origin(NewHorizonsOptionsRow::LEFT + NewHorizonsOptionsRow::WIDTH - BUTTON_WIDTH, defaultsRowY - 3);
+	constexpr int BUTTON_WIDTH = 102; // config/widgets/buttons/nhOptionsRestore.json
+	const Point origin(NewHorizonsOptionsRow::LEFT + NewHorizonsOptionsRow::WIDTH - BUTTON_WIDTH,
+		newHorizonsOptionsLayout::FOOTER_ROW_Y + newHorizonsOptionsLayout::FOOTER_BOX_Y);
 	restoreButton = std::make_shared<CButton>(origin, AnimationPath::builtin("nhOptionsRestore"),
 		CButton::tooltipLocalized("vcmi.optionsTab.newHorizonsRestore"),
 		[]() { NewHorizonsOptionsRow::submit(newHorizonsLobbyDefaults::restoreBuiltIn); });
@@ -393,6 +408,8 @@ void NewHorizonsOptionsTab::recreate(bool campaign)
 		synchronizeLobbyDefaults(*start);
 	for(const auto & row : rows)
 		row->refresh(*start, editable);
+	defaultsRow->refresh(*start, editable);
+	footerLine->setEnabled(editable);
 	defaultsRow->setEnabled(editable);
 	restoreButton->setEnabled(editable);
 	// Nothing to restore: the button stays visible but cannot be pressed.

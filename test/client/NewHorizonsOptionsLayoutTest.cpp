@@ -1,0 +1,39 @@
+/* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
+#include "StdInc.h"
+#include "../../client/lobby/NewHorizonsOptionsLayout.h"
+
+using namespace newHorizonsOptionsLayout;
+
+namespace
+{
+constexpr int TINY_LINE = 13;
+constexpr int CHECKBOX_HEIGHT = 23;
+
+int rowsBottom(int toggles)
+{
+	return FIRST_ROW_Y + sliderRowHeight(LEADERSHIP_HELP) + sliderRowHeight(NEUTRAL_ARMY_HELP)
+		+ sliderRowHeight(RECRUITMENT_GROWTH_HELP) + toggles * toggleRowHeight(TOGGLE_HELP);
+}
+}
+
+TEST(NewHorizonsOptionsLayout, AFourthCheckboxRowFitsAboveTheFooter)
+{
+	EXPECT_LT(rowsBottom(4), FOOTER_LINE_Y);
+	EXPECT_GT(rowsBottom(5), FOOTER_LINE_Y) << "a fifth row needs a new layout";
+}
+
+TEST(NewHorizonsOptionsLayout, TheFooterStaysInsideThePanel)
+{
+	EXPECT_LT(FOOTER_LINE_Y + 3, FOOTER_ROW_Y);
+	EXPECT_LT(FOOTER_ROW_Y + TOGGLE_HELP_Y + FOOTER_HELP, PANEL_BOTTOM);
+	EXPECT_LT(FOOTER_ROW_Y + FOOTER_BOX_Y + CHECKBOX_HEIGHT, PANEL_BOTTOM);
+}
+
+TEST(NewHorizonsOptionsLayout, HelpTextsKeepTheirLines)
+{
+	EXPECT_GE(LEADERSHIP_HELP, 3 * TINY_LINE);
+	EXPECT_GE(NEUTRAL_ARMY_HELP, 3 * TINY_LINE);
+	EXPECT_GE(RECRUITMENT_GROWTH_HELP, 2 * TINY_LINE);
+	EXPECT_GE(TOGGLE_HELP, 2 * TINY_LINE);
+	EXPECT_GT(toggleRowHeight(TOGGLE_HELP), CHECKBOX_HEIGHT);
+}

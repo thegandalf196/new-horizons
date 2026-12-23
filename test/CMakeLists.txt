@@ -124,6 +124,7 @@ set(test_SRCS
 		client/WarMachineShopRowLayoutTest.cpp
 		client/HeroChoiceMarkerLayoutTest.cpp
 		client/NewHorizonsLobbyDefaultsTest.cpp
+		client/NewHorizonsOptionsLayoutTest.cpp
 		../client/lobby/NewHorizonsLobbyDefaults.cpp
 		client/CreatureAbilityGroupingTest.cpp
 		client/ShortcutSharedBindingTest.cpp

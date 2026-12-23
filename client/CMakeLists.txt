@@ -573,6 +573,7 @@ set(vcmiclientcommon_HEADERS
 	lobby/TurnOptionsTab.h
 	lobby/ExtraOptionsTab.h
 	lobby/NewHorizonsLobbyDefaults.h
+	lobby/NewHorizonsOptionsLayout.h
 	lobby/NewHorizonsOptionsRows.h
 	lobby/NewHorizonsOptionsTab.h
 	lobby/OptionsTab.h
