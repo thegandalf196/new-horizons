@@ -514,8 +514,11 @@ void ApplyClientNetPackVisitor::visitTryMoveHero(TryMoveHero & pack)
 		if(i->first != PlayerColor::SPECTATOR && gs.checkForStandardLoss(i->first)) // Do not notify vanquished pack.player's interface
 			continue;
 
-		if(gs.isVisibleFor(h->convertToVisitablePos(pack.start), i->first)
-			|| gs.isVisibleFor(h->convertToVisitablePos(pack.end), i->first))
+		const auto noticed = [&](const int3 & tile)
+		{
+			return gs.isVisibleFor(tile, i->first) && !gs.sightWatch.conceals(gs, *h, tile, i->first);
+		};
+		if(noticed(h->convertToVisitablePos(pack.start)) || noticed(h->convertToVisitablePos(pack.end)))
 		{
 			// pack.src and pack.dst of enemy hero move may be not visible => 'verbose' should be false
 			const bool verbose = cl.gameInfo().getPlayerRelations(i->first, player) != PlayerRelations::ENEMIES;

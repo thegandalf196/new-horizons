@@ -348,7 +348,8 @@ bool CGameInfoCallback::getHeroInfo(const CGObjectInstance * hero, InfoAboutHero
 		if(ourBattle && ourBattle->playerHasAccessToHeroInfo(*getPlayerID(), h)) //if it's battle we can get enemy hero full data
 			infoLevel = InfoAboutHero::EInfoLevel::INBATTLE;
 		else
-			ERROR_RET_VAL_IF(!isVisible(h->visitablePos()), "That hero is not visible!", false);
+			ERROR_RET_VAL_IF(!isVisible(h->visitablePos())
+				|| gameState().sightWatch.conceals(gameState(), *h, h->visitablePos(), *getPlayerID()), "That hero is not visible!", false);
 	}
 
 	if( (infoLevel == InfoAboutHero::EInfoLevel::BASIC) && nullptr != selectedObject)
@@ -501,7 +502,8 @@ std::vector <const CGObjectInstance *> CGameInfoCallback::getBlockingObjs( int3 
 	ERROR_RET_VAL_IF(!t, "Not a valid tile requested!", ret);
 
 	for(const auto & objID : t->blockingObjects)
-		ret.push_back(getObj(objID));
+		if(const auto * object = getObj(objID, false)) // a hero or boat out of sight is left out
+			ret.push_back(object);
 	return ret;
 }
 
@@ -545,8 +547,8 @@ std::vector <const CGObjectInstance *> CGameInfoCallback::getFlaggableObjects(in
 	ERROR_RET_VAL_IF(!t, "Not a valid tile requested!", ret);
 	for(const auto & objectID : t->blockingObjects)
 	{
-		const auto * obj = getObj(objectID);
-		if(obj->tempOwner != PlayerColor::UNFLAGGABLE)
+		const auto * obj = getObj(objectID, false);
+		if(obj && obj->tempOwner != PlayerColor::UNFLAGGABLE)
 			ret.push_back(obj);
 	}
 	return ret;

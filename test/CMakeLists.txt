@@ -487,6 +487,7 @@ set(test_SRCS
 		server/NeutralArmyLobbyOptionsTest.cpp
 		game/HeroRecruitmentTest.cpp
 		game/HeroSecondarySkillsTest.cpp
+		game/SightWatchTest.cpp
 		creatures/NewHorizonsCreatureCategoryRulesTest.cpp
 		creatures/NewHorizonsCreatureCategorySchemaTest.cpp
 		hero/NewHorizonsPrimaryProfileTest.cpp

@@ -46,6 +46,7 @@
 #include "GameStatistics.h"
 #include "NewHorizonsAstrology.h"
 #include "ReplayLog.h"
+#include "SightWatch.h"
 #include "BattleRootLifetime.h"
 #include <optional>
 #include "RumorState.h"
@@ -156,6 +157,9 @@ public:
 	std::map<TeamID, TeamState> teams;
 	CBonusSystemNode globalEffects;
 	RumorState currentRumor;
+
+	/// Which tiles each team sees at this moment; derived, not saved.
+	SightWatch sightWatch;
 
 	/// recording of this game, filled by the server and stored as part of every savegame
 	ReplayLog replayLog;

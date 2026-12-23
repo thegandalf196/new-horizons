@@ -904,6 +904,7 @@ set(lib_MAIN_SRCS
 	gameState/BattleRootLifetime.cpp
 	gameState/BattleRootCommitAdmission.cpp
 	gameState/RumorState.cpp
+	gameState/SightWatch.cpp
 	gameState/TavernHeroesPool.cpp
 	gameState/GameStatistics.cpp
 	gameState/UpgradeInfo.cpp
@@ -2060,6 +2061,7 @@ set(lib_MAIN_HEADERS
 	gameState/InfoAboutArmy.h
 	gameState/ReplayLog.h
 	gameState/ReplayPayload.h
+	gameState/SightWatch.h
 	gameState/PreparedReplayAppend.h
 	gameState/PreparedReplaySnapshot.h
 	gameState/BattleRootLifetime.h

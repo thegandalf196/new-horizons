@@ -322,6 +322,7 @@ void CGameState::init(const IMapService * mapService, StartInfo * si, IGameRando
 	buildBonusSystemTree();
 	initVisitingAndGarrisonedHeroes();
 	initFogOfWar();
+	sightWatch.start(*this, SightWatch::configuredStage());
 
 	for(auto & elem : teams)
 	{
@@ -1291,6 +1292,8 @@ void CGameState::apply(CPackForClient & pack)
 	GameStatePackVisitor visitor(*this);
 	pack.visit(visitor);
 	visitor.reconcileSpellPointCapacity();
+	if(sightWatch.active())
+		sightWatch.follow(*this, pack, visitor.needsSpellPointReconciliation());
 }
 
 void CGameState::calculatePaths(const std::shared_ptr<PathfinderConfig> & config) const
@@ -1379,7 +1382,7 @@ bool CGameState::isVisibleFor(const CGObjectInstance * obj, PlayerColor player) 
 	if(player == PlayerColor::NEUTRAL) //-> TODO ??? needed?
 		return false;
 
-	return obj->isVisibleFor(player);
+	return obj->isVisibleFor(player) && !sightWatch.conceals(*this, *obj, obj->visitablePos(), player);
 }
 
 EVictoryLossCheckResult CGameState::checkForVictoryAndLoss(const PlayerColor & player) const
@@ -1815,6 +1818,7 @@ void CGameState::restoreBonusSystemTree()
 		campaign->setGamestate(this);
 
 	rebuildObjectControlHistory();
+	sightWatch.start(*this, SightWatch::configuredStage());
 }
 
 void CGameState::buildGlobalTeamPlayerTree()
