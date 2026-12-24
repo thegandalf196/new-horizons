@@ -317,7 +317,7 @@ void CHeroWindow::refreshPerkRow(size_t g, int offset)
 		}
 		area->text = slot.text;
 		area->details = slot.details;
-		area->hoverText = slot.text;
+		area->hoverText = slot.hint;
 		area->setEnabled(slot.shown);
 		if(slot.icon)
 			provisionalAbilityIcons[g][ability]->setAnimationPath(AnimationPath::builtin(*slot.icon), 0);

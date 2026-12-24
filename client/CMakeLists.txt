@@ -686,6 +686,7 @@ set(vcmiclientcommon_HEADERS
 	widgets/NewHorizonsMoraleLuckPresentation.h
 	widgets/CViewport.h
 	widgets/ObjectLists.h
+	widgets/StatusBarText.h
 	widgets/TextControls.h
 	widgets/Scrollable.h
 	widgets/Slider.h

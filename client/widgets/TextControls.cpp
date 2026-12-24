@@ -9,6 +9,7 @@
  */
 #include "StdInc.h"
 #include "TextControls.h"
+#include "StatusBarText.h"
 
 #include "Slider.h"
 #include "Images.h"
@@ -500,7 +501,7 @@ void CGStatusBar::setEnteringMode(bool on)
 		//assert(enteringText == true);
 		alignment = ETextAlignment::CENTER;
 		ENGINE->input().stopTextInput();
-		setText(hoverText);
+		setText(statusBarText::singleLine(hoverText));
 	}
 	enteringText = on;
 }
@@ -517,7 +518,7 @@ void CGStatusBar::write(const std::string & Text)
 	hoverText = Text;
 
 	if (enteringText == false)
-		setText(hoverText);
+		setText(statusBarText::singleLine(hoverText));
 }
 
 void CGStatusBar::clearIfMatching(const std::string & Text)

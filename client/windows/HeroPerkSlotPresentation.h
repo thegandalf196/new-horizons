@@ -20,6 +20,7 @@ struct HeroPerkSlotView
 	/// Up to three caption lines: a one-line name, or a two-word name split over lines 2 and 3.
 	std::array<std::string, 3> captions;
 	std::string text; // right-click text
+	std::string hint; // one line for the status bar
 	std::string details;
 };
 

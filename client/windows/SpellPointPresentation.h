@@ -25,6 +25,15 @@ inline std::string readout(int64_t total, int32_t maximum, int32_t buffer)
 	return result;
 }
 
+/// One line for the status bar.
+inline std::string hint(int64_t total, int32_t maximum, int32_t buffer)
+{
+	std::string result = "Spell Points: " + readout(total, maximum, 0);
+	if(buffer > 0)
+		result += "  (+" + std::to_string(buffer) + " Buffer)";
+	return result;
+}
+
 inline std::string tooltip(int64_t total, int32_t maximum, int32_t buffer)
 {
 	std::string result = "{Spell Points}\n\n" + readout(total, maximum, buffer)

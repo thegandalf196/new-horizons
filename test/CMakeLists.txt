@@ -143,6 +143,7 @@ set(test_SRCS
 		../client/windows/CreatureSupplementalStats.cpp
 		../client/windows/BeastStatusPresentation.cpp
 		../client/tests/LeadershipEfficiencyBadgeTest.cpp
+		../client/tests/StatusBarTextTest.cpp
 		../client/tests/CreaturePreviewFitTest.cpp
 		../client/tests/ReachCursorTest.cpp
 		../client/render/ReachCursorBody.cpp

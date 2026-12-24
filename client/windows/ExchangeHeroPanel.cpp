@@ -342,7 +342,7 @@ void ExchangeHeroPanel::refreshSkills()
 			skill.perkIcons[ability]->setEnabled(slot.icon.has_value());
 			skill.perkAreas[ability]->text = slot.text;
 			skill.perkAreas[ability]->details = slot.details;
-			skill.perkAreas[ability]->hoverText = slot.text;
+			skill.perkAreas[ability]->hoverText = slot.hint;
 			skill.perkAreas[ability]->setEnabled(slot.shown);
 		}
 	}

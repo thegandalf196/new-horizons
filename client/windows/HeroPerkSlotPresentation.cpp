@@ -66,6 +66,7 @@ HeroPerkSlotView heroPerkSlotView(const CGHeroInstance & hero, std::size_t skill
 		view.text = newHorizonsPerkHelp::format(&hero, skillId, perk.name,
 			newHorizonsPerkAvailability::tierName(slot.requiredRank), perk.description)
 			+ "\n\n" + newHorizonsPerkAvailability::explanation(evaluation, skillName);
+		view.hint = skillName + ": " + perk.name;
 		view.details = perk.details;
 	}
 	else
@@ -75,6 +76,7 @@ HeroPerkSlotView heroPerkSlotView(const CGHeroInstance & hero, std::size_t skill
 				+ newHorizonsPerkAvailability::explanation(evaluation, skillName)
 			: tierSlotText(slot, skillName))
 			+ "\nClick the Skill to browse its ten perks; browsing never acquires a perk.";
+		view.hint = skillName + ": " + view.captions[0];
 	}
 	return view;
 }

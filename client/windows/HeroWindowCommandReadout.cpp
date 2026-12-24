@@ -16,6 +16,7 @@
 #include "render/CanvasImage.h"
 #include "../widgets/Images.h"
 #include "../widgets/MiscWidgets.h"
+#include "../widgets/StatusBarText.h"
 #include "../widgets/TextControls.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
 #include "../../lib/callback/IGameInfoCallback.h"
@@ -58,7 +59,7 @@ void CHeroWindow::refreshLegacyCommandReadout()
 			label = LIBRARY->generaltexth->translate("new-horizons.command.value");
 			boost::replace_all(label, "%COMMAND%", std::to_string(command->effective()));
 		}
-		legacyCommandArea->hoverText = efficiency ? legacyCommandArea->text : label;
+		legacyCommandArea->hoverText = efficiency ? statusBarText::heading(legacyCommandArea->text) : label;
 		legacyLeadershipLabel->setText(label);
 	}
 }
@@ -74,7 +75,7 @@ void CHeroWindow::refreshCommandReadout()
 	commandValue->setText(readout.value);
 	leadershipGrowthValue->setText(readout.growth);
 	commandArea->text = readout.help;
-	commandArea->hoverText = readout.help;
+	commandArea->hoverText = statusBarText::heading(readout.help);
 }
 
 void CHeroWindow::alignAttributeReadouts()
@@ -114,7 +115,7 @@ void CHeroWindow::refreshMiddlePaneReadout()
 		if(expArea)
 		{
 			expArea->text = readout.help;
-			expArea->hoverText = readout.help;
+			expArea->hoverText = statusBarText::heading(readout.help);
 		}
 	}
 
@@ -130,7 +131,8 @@ void CHeroWindow::refreshMiddlePaneReadout()
 		{
 			spellPointsArea->text = spellPointPresentation::tooltip(curHero->getManaAvailable(),
 				curHero->manaLimit(), curHero->getBufferSpellPoints());
-			spellPointsArea->hoverText = spellPointsArea->text;
+			spellPointsArea->hoverText = spellPointPresentation::hint(curHero->getManaAvailable(),
+				curHero->manaLimit(), curHero->getBufferSpellPoints());
 		}
 	}
 
@@ -142,7 +144,7 @@ void CHeroWindow::refreshMiddlePaneReadout()
 		if(manaRegenArea)
 		{
 			manaRegenArea->text = readout.help;
-			manaRegenArea->hoverText = readout.help;
+			manaRegenArea->hoverText = statusBarText::heading(readout.help);
 		}
 	}
 
@@ -156,7 +158,7 @@ void CHeroWindow::refreshMiddlePaneReadout()
 		if(visionArea)
 		{
 			visionArea->text = readout.help;
-			visionArea->hoverText = readout.help;
+			visionArea->hoverText = statusBarText::heading(readout.help);
 		}
 	}
 }
@@ -175,7 +177,7 @@ void CHeroWindow::refreshMovementReadout()
 	if(movementArea)
 	{
 		movementArea->text = readout.help;
-		movementArea->hoverText = readout.help;
+		movementArea->hoverText = statusBarText::heading(readout.help);
 	}
 }
 
