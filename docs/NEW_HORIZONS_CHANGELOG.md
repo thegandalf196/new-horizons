@@ -38,6 +38,18 @@ Saves from 0.95.0 load. This version writes save format 1216.
   item's effect on the map begins tomorrow.
 - **Putting on boots late in the day no longer changes how far newly received
   troops have marched.**
+- **An item that grants a way to travel serves one hero a day.** Flight, water
+  walking, free boarding and protection from whirlpools work at once for the
+  first hero who wears the item that day, and for another hero from the next
+  morning. The status bar names the hero it serves.
+
+### Leadership
+
+- **With Capped Leadership, creatures over a stack's limit wait outside the
+  battle.** Only as many as the hero can command take the field; the rest
+  rejoin the army after a victory. They are lost with a defeat or a retreat
+  and kept in a surrender, whose price counts them. A gold badge on the stack
+  shows how many fight.
 
 ### Interface
 
