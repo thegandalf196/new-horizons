@@ -13,7 +13,7 @@
 #include "../lib/mapObjects/CGHeroInstance.h"
 #include "../lib/networkPacks/PacksForClient.h"
 
-#define COMPLAIN_RET_FALSE_IF(cond, txt) do { if(cond) { complain(txt); return false; } } while(0)
+#define OUTFIT_COMPLAIN_RET_FALSE_IF(cond, txt) do { if(cond) { complain(txt); return false; } } while(0)
 
 // Two commands dress a hero in many items at once: the switch between the two outfits of a hero, and
 // the costumes of a player, which name kinds of items for any hero. Both follow one plan.
@@ -71,9 +71,9 @@ bool CGameHandler::dressHero(const PlayerColor & player, const CGHeroInstance & 
 bool CGameHandler::switchHeroOutfit(const PlayerColor & player, const ObjectInstanceID & heroID)
 {
 	const auto * hero = gameInfo().getHero(heroID);
-	COMPLAIN_RET_FALSE_IF(hero == nullptr, "switchHeroOutfit: wrong hero's ID");
+	OUTFIT_COMPLAIN_RET_FALSE_IF(hero == nullptr, "switchHeroOutfit: wrong hero's ID");
 	// An item on the cursor belongs to neither outfit.
-	COMPLAIN_RET_FALSE_IF(hero->artifactsTransitionPos.artifactID.hasValue(), "Cannot switch outfits while an item is being moved!");
+	OUTFIT_COMPLAIN_RET_FALSE_IF(hero->artifactsTransitionPos.artifactID.hasValue(), "Cannot switch outfits while an item is being moved!");
 
 	const auto taken = newHorizonsOutfits::wornNow(*hero);
 	const auto & outfits = hero->getOutfits();
@@ -91,7 +91,7 @@ bool CGameHandler::switchHeroOutfit(const PlayerColor & player, const ObjectInst
 bool CGameHandler::saveArtifactsCostume(const PlayerColor & player, const ObjectInstanceID & heroID, uint32_t costumeIdx)
 {
 	const auto * artSet = gameState().getArtSet(heroID);
-	COMPLAIN_RET_FALSE_IF(artSet == nullptr, "saveArtifactsCostume: wrong hero's ID");
+	OUTFIT_COMPLAIN_RET_FALSE_IF(artSet == nullptr, "saveArtifactsCostume: wrong hero's ID");
 
 	ChangeArtifactsCostume costume(player, costumeIdx);
 	for(const auto & slot : ArtifactUtils::commonWornSlots())
@@ -107,9 +107,9 @@ bool CGameHandler::saveArtifactsCostume(const PlayerColor & player, const Object
 bool CGameHandler::switchArtifactsCostume(const PlayerColor & player, const ObjectInstanceID & heroID, uint32_t costumeIdx)
 {
 	const auto * hero = gameInfo().getHero(heroID);
-	COMPLAIN_RET_FALSE_IF(hero == nullptr, "switchArtifactsCostume: wrong hero's ID");
+	OUTFIT_COMPLAIN_RET_FALSE_IF(hero == nullptr, "switchArtifactsCostume: wrong hero's ID");
 	const auto * playerState = gameInfo().getPlayerState(player);
-	COMPLAIN_RET_FALSE_IF(playerState == nullptr, "switchArtifactsCostume: wrong player");
+	OUTFIT_COMPLAIN_RET_FALSE_IF(playerState == nullptr, "switchArtifactsCostume: wrong player");
 
 	const auto costume = playerState->costumesArtifacts.find(costumeIdx);
 	if(costume != playerState->costumesArtifacts.end())
