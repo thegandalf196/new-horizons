@@ -271,7 +271,12 @@ std::optional<int> keyOf(const CGObjectInstance & lock)
 	return quest->mission.requiredKeys.front().getNum();
 }
 
-void demand(CCallback & cb, Goal & goal, const CGObjectInstance & object, const CGHeroInstance * carrier, double power, bool patient)
+std::optional<Attacker> attackerWith(const CGHeroInstance * carrier)
+{
+	return carrier ? std::optional<Attacker>(std::in_place, *carrier) : std::nullopt;
+}
+
+void demand(CCallback & cb, Goal & goal, const CGObjectInstance & object, const std::optional<Attacker> & carrier, double power, bool patient)
 {
 	if(!carrier)
 	{
@@ -284,7 +289,7 @@ void demand(CCallback & cb, Goal & goal, const CGObjectInstance & object, const 
 	const double cautious = requiredPower(guard.expected, guard.largest, settings.powerMargin, settings.expectedMargin);
 	goal.required = patient ? settings.expectedMargin * guard.expected : cautious;
 	goal.overdue = patient && power < cautious;
-	goal.carrier = carrier->id;
+	goal.carrier = carrier->hero.id;
 	goal.held = power;
 	goal.status = goal.held >= goal.required ? Goal::Status::ACCEPTED : Goal::Status::SHORT_OF_POWER;
 }
@@ -341,6 +346,7 @@ void Strategy::planCrossings(CCallback & cb, const Regions & regions, std::vecto
 		starts.push_back(town->visitablePos());
 	if(carrier)
 		starts.push_back(carrier->visitablePos());
+	const auto attacker = attackerWith(carrier);
 	Expedition army{regions.walkable(starts), [&](ObjectInstanceID id)
 	{
 		const auto * blocker = cb.getObj(id, false);
@@ -348,7 +354,7 @@ void Strategy::planCrossings(CCallback & cb, const Regions & regions, std::vecto
 			return false;
 		if(const auto key = keyOf(*blocker))
 			return cb.getPlayerState(*cb.getPlayerID())->wasKeymasterVisited(MapObjectSubID(*key));
-		return blocker->ID != Obj::QUEST_GUARD && power >= adventureSettings().goals.expectedMargin * assessOpposition(*blocker, *carrier, cb).expected;
+		return blocker->ID != Obj::QUEST_GUARD && power >= adventureSettings().goals.expectedMargin * assessOpposition(*blocker, *attacker, cb).expected;
 	}};
 	crossings = planVoyages(cb, known, regions, worth, leads, army);
 	// A guard in front of a yard keeps the sea shut, unless another yard leads there already.
@@ -420,6 +426,7 @@ void Strategy::reconsider(CCallback & cb)
 	danger.reconsider(cb, known);
 
 	wanted.clear();
+	const auto attacker = attackerWith(carrier);
 	std::map<int,ObjectInstanceID> wayTo; // area behind an exit -> the most valuable exit that leads there
 	std::map<int,double> wayWorth;
 	for(const int exit : regions.exits())
@@ -442,7 +449,7 @@ void Strategy::reconsider(CCallback & cb)
 					goal.key = tent->visitablePos();
 		}
 		else
-			demand(cb, goal, *blocker, carrier, power, overdue(cb, goal.target));
+			demand(cb, goal, *blocker, attacker, power, overdue(cb, goal.target));
 		for(const auto & [area, depth] : regions.beyond(exit))
 			if(const auto known = wayWorth.find(area); known == wayWorth.end() || known->second < goal.value)
 			{
@@ -461,7 +468,7 @@ void Strategy::reconsider(CCallback & cb)
 		goal.tile = object->visitablePos();
 		goal.value = conquestWorth(cb, *object);
 		const int area = regions.areaAt(goal.tile);
-		demand(cb, goal, *object, carrier, power, overdue(cb, goal.target));
+		demand(cb, goal, *object, attacker, power, overdue(cb, goal.target));
 		if(area >= 0 && !regions.areas()[area].reached)
 		{
 			const auto way = wayTo.find(area);
@@ -529,7 +536,7 @@ void Strategy::planDefence(CCallback & cb)
 			goal.target = id;
 			goal.tile = enemy->visitablePos();
 			goal.value = threatWorth(cb, id);
-			demand(cb, goal, *enemy, strongest, strongest ? fieldPower(*strongest) : 0, false);
+			demand(cb, goal, *enemy, attackerWith(strongest), strongest ? fieldPower(*strongest) : 0, false);
 			wanted.push_back(goal);
 		}
 	std::ranges::sort(wanted, [](const Goal & left, const Goal & right)

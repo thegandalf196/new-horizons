@@ -16,17 +16,10 @@ namespace horizons
 {
 namespace
 {
-struct RangedProfile
-{
-	double health = 0;
-	double volleyDamage = 0;
-	double fastestApproach = 1;
-};
-
-RangedProfile rangedProfile(const CCreatureSet & army, const CGHeroInstance & hero)
+RangedProfile rangedProfile(const CGHeroInstance & hero)
 {
 	RangedProfile result;
-	for(const auto & [slot, stack] : army.Slots())
+	for(const auto & [slot, stack] : hero.Slots())
 	{
 		const double count = stack->getCount();
 		result.health += count * stack->getMaxHealth();
@@ -34,7 +27,7 @@ RangedProfile rangedProfile(const CCreatureSet & army, const CGHeroInstance & he
 		if(stack->hasBonusOfType(BonusType::SHOOTER))
 		{
 			const double efficiency = newHorizonsHeroes::stackLeadershipEfficiency(
-				&hero, stack->getCreatureID(), stack->getCount(), &army);
+				&hero, stack->getCreatureID(), stack->getCount(), &hero);
 			result.volleyDamage += count * efficiency * (0.5 * stack->getMinDamage(true) + 0.5 * stack->getMaxDamage(true));
 		}
 	}
@@ -69,9 +62,15 @@ double largestStrength(const ArmyDescriptor & army)
 }
 }
 
-GuardForecast forecastGuard(const CGHeroInstance & hero, const CCreatureSet & army, const CArmedInstance & defender)
+const RangedProfile & Attacker::profile() const
 {
-	const auto attacker = rangedProfile(army, hero);
+	if(!shooting)
+		shooting = rangedProfile(hero);
+	return *shooting;
+}
+
+GuardForecast forecastGuard(const Attacker & attacker, const CArmedInstance & defender)
+{
 	RangedProfile guard;
 	double visibleStrength = 0;
 	const ArmyDescriptor visible(&defender, false);
@@ -87,12 +86,13 @@ GuardForecast forecastGuard(const CGHeroInstance & hero, const CCreatureSet & ar
 		if(creature->getBaseShots() > 0)
 			guard.volleyDamage += count * (0.5 * creature->getBaseDamageMin() + 0.5 * creature->getBaseDamageMax());
 	}
-	return {static_cast<uint64_t>(visibleStrength), 1.0 + openingAttrition(guard, attacker) - openingAttrition(attacker, guard),
+	return {static_cast<uint64_t>(visibleStrength), 1.0 + openingAttrition(guard, attacker.profile()) - openingAttrition(attacker.profile(), guard),
 		static_cast<uint64_t>(largestStrength(visible)), guard.health};
 }
 
-Opposition assessOpposition(const CGObjectInstance & obj, const CGHeroInstance & hero, CCallback & cb)
+Opposition assessOpposition(const CGObjectInstance & obj, const Attacker & attacker, CCallback & cb)
 {
+	const auto & hero = attacker.hero;
 	const auto fromHero = [&](const CGObjectInstance & enemy) -> std::optional<Opposition>
 	{
 		InfoAboutHero info;
@@ -137,7 +137,7 @@ Opposition assessOpposition(const CGObjectInstance & obj, const CGHeroInstance &
 	case Obj::CREATURE_GENERATOR3: case Obj::CREATURE_GENERATOR4:
 		if(const auto * guards = dynamic_cast<const CArmedInstance *>(&obj); guards && guards->stacksCount())
 		{
-			const auto forecast = forecastGuard(hero, hero, *guards);
+			const auto forecast = forecastGuard(attacker, *guards);
 			return {static_cast<double>(forecast.visibleStrength), static_cast<double>(forecast.largestStrength),
 				forecast.lossFactor, forecast.health};
 		}

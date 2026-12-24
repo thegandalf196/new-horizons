@@ -203,7 +203,8 @@ bool sendCaravan(CCallback & cb, const Strategy & strategy, std::set<std::pair<O
 			offers.emplace_back(origin, std::move(shipment));
 	}
 	// The leading hero's routes are looked up only when something waits for them.
-	if(offers.empty() && cb.getActiveCaravans().empty())
+	const auto waits = [](const auto * caravan) { return caravan->status == caravans::Status::AwaitingRedirection; };
+	if(offers.empty() && std::ranges::none_of(cb.getActiveCaravans(), waits))
 		return false;
 	const auto muster = musterTown(cb, strategy);
 	const auto * town = muster.hasValue() ? cb.getTown(muster) : nullptr;

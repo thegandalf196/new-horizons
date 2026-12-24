@@ -137,8 +137,8 @@ TEST_F(HorizonsAdventurePlanner, shootersForecastLowerAttritionAgainstSlowMeleeT
 	const auto * melee = expectAt<CGCreature>({10,10,0});
 	const auto * shooters = expectAt<CGCreature>({18,10,0});
 	ASSERT_TRUE(hero && melee && shooters);
-	const auto slow = horizons::forecastGuard(*hero,*hero,*melee);
-	const auto ranged = horizons::forecastGuard(*hero,*hero,*shooters);
+	const auto slow = horizons::forecastGuard(*hero,*melee);
+	const auto ranged = horizons::forecastGuard(*hero,*shooters);
 	EXPECT_LT(slow.lossFactor,ranged.lossFactor);
 }
 

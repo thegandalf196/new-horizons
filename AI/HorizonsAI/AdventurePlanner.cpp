@@ -185,8 +185,9 @@ int3 firstLanding(const CGPath & path)
 
 /// `free`: going ashore on the way costs nothing.
 std::optional<Candidate> objectCandidate(const CGObjectInstance & obj, double reward, bool free, double strength, double multiplier,
-	const CGHeroInstance & hero, CCallback & cb, const CPathsInfo & paths, const HeroCampaign & campaign, const Strategy & strategy)
+	const Attacker & attacker, CCallback & cb, const CPathsInfo & paths, const HeroCampaign & campaign, const Strategy & strategy)
 {
+	const auto & hero = attacker.hero;
 	const auto pos = obj.visitablePos();
 	const Destination destination{obj.id, pos};
 	if(reward <= 0 || !cb.isVisible(pos) || campaign.exhausted.contains(destination) || hero.visitablePos() == pos)
@@ -199,7 +200,7 @@ std::optional<Candidate> objectCandidate(const CGObjectInstance & obj, double re
 				return {};
 	const bool friendly = obj.getOwner().isValidPlayer()
 		&& cb.getPlayerRelations(obj.getOwner(), hero.getOwner()) != PlayerRelations::ENEMIES;
-	const auto opposition = friendly ? Opposition{} : assessOpposition(obj, hero, cb);
+	const auto opposition = friendly ? Opposition{} : assessOpposition(obj, attacker, cb);
 	double factor = opposition.lossFactor;
 	double danger = opposition.expected;
 	double experience = opposition.experience;
@@ -210,7 +211,7 @@ std::optional<Candidate> objectCandidate(const CGObjectInstance & obj, double re
 	{
 		if(!cb.isVisible(guard)) return {};
 		if(guard == &obj) continue;
-		const auto stationed = assessOpposition(*guard, hero, cb);
+		const auto stationed = assessOpposition(*guard, attacker, cb);
 		const double guardPower = stationed.expected;
 		experience += stationed.experience;
 		if(guardPower > 0) factor = (danger * factor + guardPower * stationed.lossFactor) / (danger + guardPower);
@@ -572,6 +573,7 @@ std::optional<Advance> planAdventure(CCallback & cb, const CGHeroInstance & hero
 	const auto * menace = threats.endangers(cb, hero.visitablePos(), strength * multiplier, wide);
 	const int refuge = menace ? distanceToRefuge(hero, paths, cb.getMapSize(), endangered(0, wide)) : noRefuge;
 	const int nearRefuge = menace && narrow < wide ? distanceToRefuge(hero, paths, cb.getMapSize(), endangered(0, narrow)) : refuge;
+	const Attacker attacker(hero);
 	std::vector<Candidate> options;
 	// Second choices: `bold` ends the day where an enemy arrives the day after, `risky` where it arrives next turn.
 	std::optional<Candidate> bold, risky;
@@ -583,7 +585,7 @@ std::optional<Advance> planAdventure(CCallback & cb, const CGHeroInstance & hero
 			const auto pos = object->visitablePos();
 			if(!cb.isVisible(pos) || (!paths.getPathInfo(pos)->reachable() && cb.getGuardingCreatures(pos, &hero).empty())) continue;
 			const double reward = objectiveReward(*object, hero, cb, invasions, ownedMines, campaign, strategy);
-			if(auto option = objectCandidate(*object, reward, !aboard || invasions.contains(object->id), strength, multiplier, hero, cb, paths, campaign, strategy))
+			if(auto option = objectCandidate(*object, reward, !aboard || invasions.contains(object->id), strength, multiplier, attacker, cb, paths, campaign, strategy))
 			{
 				if(defending && !maySally(*option, *object, hero, *station, invasions.at(station->id), cb.getTownsInfo().size() == 1)) continue;
 				// Whoever is called to hold a town goes there because of the enemy.

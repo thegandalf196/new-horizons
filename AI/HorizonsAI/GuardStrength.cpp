@@ -52,9 +52,19 @@ GuardStrength::GuardStrength(const JsonNode & node)
 	for(const auto & [name, factor] : node["creatures"].Struct())
 		if(const auto creature = LIBRARY->identifiers()->getIdentifier(ModScope::scopeGame(), "creature", name))
 			remainder[CreatureID(*creature)] = factor.Float();
+	if(!LIBRARY->creh)
+		return; // Tests read the settings without any creatures.
+	for(const auto & creature : LIBRARY->creh->objects)
+		table.push_back(creature ? workedOut(*creature) : 1);
 }
 
 double GuardStrength::of(const CCreature & creature) const
+{
+	const auto number = static_cast<size_t>(creature.getId().getNum());
+	return number < table.size() ? table[number] : workedOut(creature);
+}
+
+double GuardStrength::workedOut(const CCreature & creature) const
 {
 	const double worth = creature.getAIValue();
 	const double fight = bodyOf(creature);

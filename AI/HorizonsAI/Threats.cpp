@@ -8,7 +8,8 @@
 #include "../../lib/mapObjects/CGHeroInstance.h"
 #include "../../lib/mapObjects/CGTownInstance.h"
 #include "../../lib/pathfinder/NewHorizonsMovement.h"
-#include <queue>
+#include <array>
+#include <limits>
 
 namespace horizons
 {
@@ -38,8 +39,31 @@ std::vector<const CGHeroInstance *> visibleEnemies(CCallback & cb)
 }
 }
 
+namespace
+{
+/// The cost of a step from one kind of ground to a neighbour, worked out once: a flood asks for it at every edge.
+class StepCosts
+{
+	std::array<std::array<std::array<int,2>,2>,4> costs; ///< by ground, whether both tiles have a road, and diagonal
+public:
+	StepCosts()
+	{
+		for(const auto ground : {KnownMap::Ground::PLAIN, KnownMap::Ground::ROUGH, KnownMap::Ground::SAND, KnownMap::Ground::ROAD})
+			for(const bool road : {false, true})
+				for(const bool diagonal : {false, true})
+					costs[static_cast<size_t>(ground)][road][diagonal] = newHorizonsMovement::stepCost(diagonal,
+						ground != KnownMap::Ground::ROUGH && ground != KnownMap::Ground::SAND, ground == KnownMap::Ground::SAND, road);
+	}
+	int of(KnownMap::Ground from, KnownMap::Ground to, bool diagonal) const
+	{
+		return costs[static_cast<size_t>(from)][from == KnownMap::Ground::ROAD && to == KnownMap::Ground::ROAD][diagonal];
+	}
+};
+}
+
 std::vector<int> marchCosts(const KnownMap & known, const int3 & from, int movement)
 {
+	static const StepCosts steps;
 	std::vector<int> best(known.tiles.size(), beyondReach);
 	if(!known.contains(from))
 		return best;
@@ -47,48 +71,58 @@ std::vector<int> marchCosts(const KnownMap & known, const int3 & from, int movem
 	for(const auto & blocker : known.blockers)
 		for(const auto & tile : blocker.tiles)
 			closed[known.index(tile)] = true;
-	std::multimap<size_t,int3> exits;
+	std::multimap<size_t,size_t> exits;
 	for(const auto & [entrance, exit] : known.passages)
-		exits.emplace(known.index(entrance), exit);
-	using Step = std::pair<int,size_t>;
-	std::priority_queue<Step,std::vector<Step>,std::greater<>> pending;
-	const auto element = known.tiles[known.index(from)] == KnownMap::Tile::WATER ? KnownMap::Tile::WATER : KnownMap::Tile::OPEN;
-	const auto arrive = [&](const int3 & tile, int spent)
+		if(known.contains(exit))
+			exits.emplace(known.index(entrance), known.index(exit));
+	// Every tile waits in the list of its cost, so the next one is found without sorting.
+	constexpr size_t none = std::numeric_limits<size_t>::max();
+	struct Waiting
 	{
-		if(!known.contains(tile) || spent > movement)
+		size_t tile, next;
+	};
+	std::vector<Waiting> waiting;
+	std::vector<size_t> first(static_cast<size_t>(std::max(0, movement)) + 1, none); // by cost, into `waiting`
+	const auto wait = [&](size_t tile, int spent)
+	{
+		waiting.push_back({tile, first[spent]});
+		first[spent] = waiting.size() - 1;
+	};
+	const auto element = known.tiles[known.index(from)] == KnownMap::Tile::WATER ? KnownMap::Tile::WATER : KnownMap::Tile::OPEN;
+	const auto arrive = [&](size_t index, int spent)
+	{
+		if(spent > movement || spent >= best[index])
 			return;
-		const size_t index = known.index(tile);
 		const auto kind = known.tiles[index];
-		if((kind != KnownMap::Tile::OPEN && kind != KnownMap::Tile::WATER) || closed[index] || spent >= best[index])
+		if((kind != KnownMap::Tile::OPEN && kind != KnownMap::Tile::WATER) || closed[index])
 			return;
 		best[index] = spent;
 		if(kind == element)
-			pending.emplace(spent, index);
+			wait(index, spent);
 	};
 	best[known.index(from)] = 0;
-	pending.emplace(0, known.index(from));
-	while(!pending.empty())
-	{
-		const auto [spent, index] = pending.top();
-		pending.pop();
-		if(spent != best[index])
-			continue;
-		const int3 here(static_cast<int>(index % known.size.x), static_cast<int>(index / known.size.x % known.size.y),
-			static_cast<int>(index / known.size.x / known.size.y));
-		for(auto [exit, end] = exits.equal_range(index); exit != end; ++exit)
-			arrive(exit->second, spent);
-		const auto ground = known.ground[index];
-		for(int dx = -1; dx <= 1; ++dx)
-			for(int dy = -1; dy <= 1; ++dy)
-			{
-				const int3 next(here.x + dx, here.y + dy, here.z);
-				if((!dx && !dy) || !known.contains(next))
-					continue;
-				const bool road = ground == KnownMap::Ground::ROAD && known.ground[known.index(next)] == KnownMap::Ground::ROAD;
-				arrive(next, spent + newHorizonsMovement::stepCost(dx && dy, ground != KnownMap::Ground::ROUGH
-					&& ground != KnownMap::Ground::SAND, ground == KnownMap::Ground::SAND, road));
-			}
-	}
+	wait(known.index(from), 0);
+	const int width = known.size.x, height = known.size.y;
+	for(int spent = 0; spent < static_cast<int>(first.size()); ++spent)
+		while(first[spent] != none) // A passage costs nothing and adds to this very list.
+		{
+			const auto [index, next] = waiting[first[spent]];
+			first[spent] = next;
+			if(spent != best[index])
+				continue;
+			for(auto [exit, end] = exits.equal_range(index); exit != end; ++exit)
+				arrive(exit->second, spent);
+			const int x = static_cast<int>(index % width), y = static_cast<int>(index / width % height);
+			const auto ground = known.ground[index];
+			for(int dy = y > 0 ? -1 : 0; dy <= (y + 1 < height ? 1 : 0); ++dy)
+				for(int dx = x > 0 ? -1 : 0; dx <= (x + 1 < width ? 1 : 0); ++dx)
+					if(dx || dy)
+					{
+						const auto neighbour = static_cast<size_t>(static_cast<int>(index) + dy * width + dx);
+						if(best[neighbour] > spent)
+							arrive(neighbour, spent + steps.of(ground, known.ground[neighbour], dx && dy));
+					}
+		}
 	return best;
 }
 

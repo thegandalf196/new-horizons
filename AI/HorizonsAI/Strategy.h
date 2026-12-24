@@ -81,6 +81,8 @@ public:
 	/// Where the hero can walk from here, worked out once until the next command changes the map.
 	const CPathsInfo & routes(CCallback & cb, const CGHeroInstance & hero) const { return routeBook.of(cb, hero); }
 	void forgetRoutes() { routeBook.clear(); }
+	/// Instead of forgetting them, after a command that left the map as it was.
+	void recheckRoutes(CCallback & cb) { routeBook.recheck(cb); }
 	/// Most valuable first.
 	const std::vector<Goal> & goals() const { return wanted; }
 	/// The goal that sends a hero to this object from outside: a blocker or a foreign town.

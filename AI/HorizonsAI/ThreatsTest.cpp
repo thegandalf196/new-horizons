@@ -237,6 +237,41 @@ TEST_F(HorizonsThreats, theLastTownIsLeftOnlyUntilTheEveningWhileAnEnemyInSightC
 	EXPECT_EQ(errand->objective.object, findObjectAt({17, 26, 0})->id);
 }
 
+TEST_F(HorizonsThreats, routesOutliveATownsCommandUnlessItChangedTheHeroOrTheMap)
+{
+	TinyH3M::TinyH3MBuilder scenario(EMapFormat::SOD);
+	scenario.size(72, false).playerActive(red).playerActive(blue)
+		.town({20, 20, 0}, FactionID::CASTLE, red).townGarrison({})
+		.hero({12, 24, 0}, HeroTypeID(0), red).heroGarrison({{CreatureID::ARCHER, 5}})
+		.hero({30, 24, 0}, HeroTypeID(1), red).heroGarrison({{CreatureID::ARCHER, 5}})
+		.hero({50, 20, 0}, HeroTypeID(2), blue).heroGarrison({{CreatureID::ARCHER, 200}});
+	startWithMap(std::move(scenario));
+	revealMap(red);
+	auto * walker = findHeroAt({12, 24, 0});
+	auto * other = findHeroAt({30, 24, 0});
+	ASSERT_TRUE(walker && other);
+	walker->setMovementPoints(1000);
+	const auto cb = makeCallback(red);
+	horizons::RouteBook book;
+	const auto left = [&] { return book.of(*cb, *walker).getPathInfo(walker->visitablePos() + int3(1, 0, 0))->moveRemains; };
+	const int first = left();
+	// The page is told from a new one by what it says: this hero has more movement than its page knows of.
+	walker->setMovementPoints(500);
+	EXPECT_EQ(left(), first) << "asked again within one decision";
+	book.recheck(*cb);
+	EXPECT_LT(left(), first) << "its movement changed";
+	const auto * page = book.of(*cb, *walker).getPathInfo(walker->visitablePos());
+	book.recheck(*cb);
+	EXPECT_EQ(book.of(*cb, *walker).getPathInfo(walker->visitablePos()), page) << "nothing changed";
+	const auto * stands = &book.of(*cb, *other);
+	walker->setStackCount(SlotID(0), 7);
+	book.recheck(*cb);
+	EXPECT_EQ(&book.of(*cb, *other), stands) << "the other hero's army is no concern of this one's";
+	other->setMovementPoints(100);
+	book.recheck(*cb);
+	EXPECT_EQ(book.of(*cb, *other).getPathInfo(other->visitablePos())->moveRemains, 100);
+}
+
 TEST_F(HorizonsThreats, theLastTownCallsItsHeroBack)
 {
 	TinyH3M::TinyH3MBuilder scenario(EMapFormat::SOD);

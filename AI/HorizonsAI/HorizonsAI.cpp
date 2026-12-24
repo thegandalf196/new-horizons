@@ -288,7 +288,8 @@ bool HorizonsAI::developTowns()
 	if(townOutlook() == settledTowns)
 		return false;
 	settledTowns.clear();
-	strategy.saveForHall(horizons::hallReserve(*cb, ledger));
+	const int reserve = horizons::hallReserve(*cb, ledger);
+	strategy.saveForHall(reserve);
 	horizons::TownNeeds needs;
 	for(const auto & [town, invasion] : strategy.threats().invasions())
 		needs.besieged.insert(town);
@@ -303,9 +304,18 @@ bool HorizonsAI::developTowns()
 		if(const auto * visitor = town->getVisitingHero(); visitor && !strategy.commands(*visitor))
 			needs.escorts.emplace(visitor->id, strategy.troopRoom(*cb, *visitor));
 	if(horizons::developTowns(*cb, townAttempts, spending(), needs, ledger) || shareArtifacts()
-		|| horizons::sendCaravan(*cb, strategy, townAttempts, spending() == horizons::Spending::GROWTH ? horizons::hallReserve(*cb, ledger) : 0))
+		|| horizons::sendCaravan(*cb, strategy, townAttempts, spending() == horizons::Spending::GROWTH ? reserve : 0))
 		return true;
 	settledTowns = townOutlook();
+	return false;
+}
+
+bool HorizonsAI::developTownsOnly()
+{
+	samePaths = true; // Until the command's effects say otherwise.
+	if(developTowns())
+		return true;
+	samePaths = false;
 	return false;
 }
 
@@ -335,7 +345,10 @@ void HorizonsAI::advance()
 	submittingAdventure = this;
 	const auto reset = vstd::makeScopeGuard([&](){ submittingAdventure = nullptr; submitting = false; });
 	reconcileMove();
-	strategy.forgetRoutes();
+	if(std::exchange(samePaths, false))
+		strategy.recheckRoutes(*cb);
+	else
+		strategy.forgetRoutes();
 	if(cb->getPlayerStatus(playerID) != EPlayerStatus::INGAME)
 	{
 		playing = false;
@@ -354,7 +367,7 @@ void HorizonsAI::advance()
 	if(++actions <= maximumActions)
 	{
 		reviewStrategy();
-		if(developTowns())
+		if(developTownsOnly())
 			return;
 		if(!skipGovernors)
 		{
@@ -371,7 +384,7 @@ void HorizonsAI::advance()
 		if(!powerFirst && strategy.shortOfPower() && everyoneIdle())
 		{
 			powerFirst = true;
-			if(developTowns())
+			if(developTownsOnly())
 			{
 				resting.clear();
 				return;

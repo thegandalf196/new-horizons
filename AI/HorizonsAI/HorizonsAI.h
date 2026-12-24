@@ -37,6 +37,8 @@ class HorizonsAI final : public CAdventureAI
 	/// The player's goals. Worked out again when a battle, a capture or a hand-over changed what they rest on.
 	horizons::Strategy strategy;
 	bool strategyStale = true;
+	/// The last command was one for the towns, and nothing it did was reported to change where heroes can walk.
+	bool samePaths = false;
 	double reviewedTroops = 0; ///< the strongest army when the goals were last worked out
 	/// Every hero rests while a goal lacks power: the gold kept for halls buys troops today.
 	bool powerFirst = false;
@@ -74,6 +76,8 @@ class HorizonsAI final : public CAdventureAI
 	/// What the towns' decisions rest on: treasury, garrisons and the heroes standing in them.
 	std::vector<int64_t> townOutlook() const;
 	bool developTowns();
+	/// The same, noting that a command for the towns leaves the heroes' routes as they are.
+	bool developTownsOnly();
 	/// Has a hero put on what it carries about, and what a hero in the same town can spare it.
 	bool shareArtifacts();
 	void dispatch(const CGHeroInstance & hero);
@@ -87,6 +91,7 @@ public:
 	void yourTurn(QueryID) override;
 	void heroChoicePending(const CGHeroInstance * hero) override;
 	void heroMoved(const TryMoveHero &, bool) override;
+	void invalidatePaths() override { samePaths = false; }
 	void requestSent(const CPackForServer *, int id) override;
 	void requestRealized(PackageApplied *) override;
 	void playerBlocked(int reason, bool start) override;

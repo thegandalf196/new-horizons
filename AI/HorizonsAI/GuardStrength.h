@@ -20,6 +20,7 @@ public:
 	double of(const CCreature & creature) const;
 
 private:
+	double workedOut(const CCreature & creature) const;
 	struct Ability
 	{
 		BonusType type;
@@ -31,5 +32,6 @@ private:
 	double value = 0; ///< exponent of the AI value
 	std::vector<Ability> abilities;
 	std::map<CreatureID, double> remainder;
+	std::vector<double> table; ///< by creature: asked for every guard a hero looks at, and the same all game
 };
 }
