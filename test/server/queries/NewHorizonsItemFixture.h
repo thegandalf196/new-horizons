@@ -55,7 +55,7 @@ protected:
 		other = findHeroAt({6, 5, 0});
 		ASSERT_TRUE(hero && other);
 		ASSERT_TRUE(hero->usesNewHorizonsMovement());
-		// A random starting bonus may be an artifact, in a slot that a test needs.
+		// Items that a hero starts with would take slots that a test needs.
 		for(const auto * bare : {hero, other})
 			undress(*bare);
 		own = hero->movementPointsLimit();

@@ -90,6 +90,9 @@ void TinyMapGameTest::startWithMap(TinyH3M::TinyH3MBuilder builder, EMapDifficul
 		settings.name = "Player";
 		settings.castle = playerInfo.defaultCastle();
 		settings.hero = playerInfo.defaultHero();
+		// The default is a random choice that may give the first hero a random artifact, which a
+		// test would then meet in a slot, in the day's record of worn items or in a sum of bonuses.
+		settings.bonus = PlayerStartingBonus::GOLD;
 		configurePlayer(settings);
 	}
 
